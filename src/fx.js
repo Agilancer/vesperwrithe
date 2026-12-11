@@ -1,82 +1,205 @@
-// Effects: animated one-shots, blood, severed pieces, stains that stay, damage numbers, light pools.
-import { ART, draw, animAt, animLen } from './assets.js';
-import { G, rnd, irnd, pickOf } from './state.js';
-import { floorAt, solid } from './world.js';
+// Effects: animated one-shots, blood (droplets, arterial jets, pools, wall splats, drips), severed pieces that
+// tumble and come to rest, the weapon-keyed kill, damage numbers, light pools.
+import { ART, draw, frame, animAt, animLen } from './assets.js';
+import { G, ZOMBIES, rnd, irnd, pickOf, clamp } from './state.js';
+import { floorAt, solid, tile } from './world.js';
+import { T } from './rooms.js';
 import { text } from './font.js';
 import { sfx } from './audio.js';
 
-const BLOOD = ['#d42a2a', '#981020', '#981020', '#5e0818'];
+// the blood ramp (tools/art/palette.mjs GORE.blood): rim, dark, body, bright, glint
+const BLOOD = ['#2a0410', '#5e0818', '#981020', '#d42a2a', '#ff7a6a'];
 export const spawnFx = (name, x, y, o = {}) => G.fx.push({ name, x, y, t: 0, flip: !!o.flip, vx: o.vx || 0, vy: o.vy || 0, front: o.front !== false });
 export const number = (x, y, n, color = '#ffffff', big = false) => G.nums.push({ x: x + rnd(-4, 4), y, n: String(n), color, big, t: 0 });
-export const stain = (x, y) => { G.decals.push({ k: 'splat_' + irnd(0, 5), x: Math.round(x), y: Math.round(y), flip: Math.random() < 0.5 }); if (G.decals.length > 160) G.decals.shift(); };
-export const wallStain = (x, y) => { if (G.room.theme === 'road' && x < 2290) return; G.wallDecals.push({ k: 'wallsplat_' + irnd(0, 2), x: Math.round(x), y: Math.round(y), flip: Math.random() < 0.5 }); if (G.wallDecals.length > 70) G.wallDecals.shift(); };
 
-// blood: square droplets under gravity that stain where they land
-export function blood(x, y, n, dir = 0, force = 1) {
-  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rnd(-1.3, 1.3) + dir * 0.7, s = rnd(0.8, 3.6) * force; G.parts.push({ x, y, vx: Math.cos(a) * s + dir * rnd(0, 1.5) * force, vy: Math.sin(a) * s, c: pickOf(BLOOD), s: Math.random() < 0.3 ? 2 : 1, life: irnd(40, 90), blood: true }); }
-  if (G.parts.length > 420) G.parts.splice(0, G.parts.length - 420);
+// ---- blood on the floor. Pools are flat and they grow: blood landing on a pool feeds it up through six sizes
+// instead of stacking another sprite, and no stretch of floor takes more than a few, so the stone still shows.
+const isFloor = (x, y) => { const t = tile(x, y + 1); return (t === T.SOLID || t === T.PLAT) && tile(x, y - 1) !== T.SOLID && Math.abs((floorAt(x, y - 3, y + 3) ?? 1e9) - y) < 0.5; };
+function fitPool(d) {
+  const P = ART.atlases.props.pools, w = P[d.n].w; let l = d.cx - (w >> 1), r = l + w - 1;
+  const l0 = l, r0 = r; while (l < d.cx && !isFloor(l, d.y)) l++; while (r > d.cx && !isFloor(r, d.y)) r--;
+  d.l = l; d.r = r; d.sl = l - l0; d.sr = r0 - r;
+  // where a pool reaches an open edge it runs over and hangs there
+  for (const [cutBy, ex] of [[d.sl, l - 1], [d.sr, r + 1]]) if (cutBy > 0 && !solid(ex, d.y + 2) && !solid(ex, d.y - 2) && !G.decals.some((o) => o.drip && o.y === d.y + 1 && Math.abs(o.x - ex) < 4)) G.decals.push({ drip: true, k: 'drip_' + irnd(0, ART.atlases.props.drips - 1), x: ex + (ex < d.cx ? 1 : -1), y: d.y + 1, flip: ex > d.cx, t: 0 });
 }
-export const debris = (x, y, n, colors) => { for (let i = 0; i < n; i++) G.parts.push({ x, y, vx: rnd(-1.8, 1.8), vy: rnd(-3, -0.5), c: pickOf(colors), s: Math.random() < 0.4 ? 2 : 1, life: irnd(24, 50) }); };
-export function gib(kind, part, x, y, vx, vy) { const frames = ART.atlases.zombie.kinds[kind].gibs[part]; G.gibs.push({ kind, part, frames, x, y, vx, vy, a: irnd(0, frames.length - 1), spin: (Math.random() < 0.5 ? -1 : 1) * rnd(0.12, 0.3), t: 0, rest: 0, bounces: 0 }); if (G.gibs.length > 46) G.gibs.shift(); }
+export function stain(x, y, feed = 1) {
+  x = Math.round(x); y = Math.round(y); if (!isFloor(x, y)) return;
+  const P = ART.atlases.props.pools; let near = 0;
+  for (const d of G.decals) { if (d.drip || d.y !== y) continue;
+    if (x >= d.l - 3 && x <= d.r + 3) { d.q += feed; if (d.q >= 3 + d.n * 2 && d.n < P.length - 1) { d.q = 0; d.n++; d.cx = Math.round((d.cx * 2 + x) / 3); fitPool(d); } return; }
+    if (Math.abs(d.cx - x) < 64) near++; }
+  if (near >= 2 && feed < 2) return; if (near >= 3) return;
+  const d = { cx: x, y, n: feed > 2 ? 2 : feed > 1 ? 1 : 0, q: 0 }; fitPool(d); G.decals.push(d);
+  if (G.decals.length > 110) G.decals.splice(0, G.decals.length - 110);
+}
+// wall splats only where there is a wall behind: indoors, or on the gatehouse at the end of the road
+export function wallStain(x, y, dir = 1) {
+  if (G.room.theme === 'road' && x < 2290) return; if (solid(x, y)) return;
+  x = Math.round(x); y = Math.round(y); if (G.wallDecals.some((d) => Math.abs(d.x - x) < 20 && Math.abs(d.y - y) < 16)) return;
+  G.wallDecals.push({ k: 'wallsplat_' + irnd(0, ART.atlases.props.wallsplats - 1), x, y, flip: dir < 0 }); if (G.wallDecals.length > 40) G.wallDecals.shift();
+}
 
-// a zombie comes apart. how = the weapon class that did it
-export function gore(z, how, dir) {
-  const k = z.kind, cx = z.x, top = z.y - 56, mid = z.y - 30;
-  sfx('gore'); G.shake = Math.max(G.shake, how === 'heavy' ? 9 : 5); G.freeze = Math.max(G.freeze, how === 'heavy' ? 7 : 4);
-  spawnFx('burst', cx, mid); spawnFx('burst', cx + dir * 6, top + 8, { flip: true });
-  blood(cx, mid, how === 'heavy' ? 70 : 44, dir, how === 'heavy' ? 1.5 : 1.1);
-  for (let i = 0; i < (how === 'heavy' ? 4 : 2); i++) wallStain(cx + rnd(-26, 26), z.y - rnd(20, 64));
-  for (let i = 0; i < 3; i++) stain(cx + rnd(-22, 22), z.y);
-  const f = how === 'heavy' ? 1.5 : 1, toss = (part, px, py, sx, sy) => gib(k, part, px, py, (sx + rnd(-0.8, 0.8)) * f + dir * rnd(0.6, 2.2) * f, (sy + rnd(-1, 0.4)) * f);
-  toss('head', cx + 2 * z.face, top, dir * 0.6, -4.2);
-  toss('arm', cx + 6 * z.face, mid - 8, 1.6 * z.face, -3.2); toss('arm', cx - 2, mid - 6, -1.2 * z.face, -2.6);
-  for (let i = 0; i < (how === 'heavy' ? 7 : 4); i++) toss('chunk', cx + rnd(-6, 6), mid + rnd(-10, 6), rnd(-2, 2), rnd(-4.4, -1.5));
-  if (how === 'heavy' || Math.random() < 0.35) { toss('torso', cx, mid, 0, -3.4); toss('leg', cx - 3, z.y - 14, -1, -2.4); toss('leg', cx + 3, z.y - 14, 1, -2.8); }
-  else { // the legs stay up a moment, pumping, then fold
-    toss('torso', cx, mid - 2, dir * 0.4, -3);
-    G.fx.push({ stump: true, kind: k, x: cx, y: z.y, face: z.face, t: 0, front: false });
+// ---- blood in the air: teardrops that point along their own flight. s = length in px (3..5)
+const drop = (x, y, vx, vy, s = 3) => { G.parts.push({ x, y, vx, vy, s, life: irnd(50, 110), blood: true }); if (G.parts.length > 520) G.parts.splice(0, G.parts.length - 520); };
+export function blood(x, y, n, dir = 0, force = 1) {
+  n = Math.max(2, Math.round(n * 0.55));
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rnd(-1.2, 1.2) + dir * 0.75, s = rnd(1, 3.4) * force; drop(x + rnd(-2, 2), y + rnd(-3, 3), Math.cos(a) * s + dir * rnd(0.2, 1.4) * force, Math.sin(a) * s, pickOf([3, 3, 4, 4, 5])); }
+}
+// an arterial jet: a pulsing stream of heavy drops along one line, so it reads as a long streak hanging in the air
+export function jet(x, y, ax, ay, pow = 3, life = 16, o = {}) { (G.jets || (G.jets = [])).push({ x, y, ax, ay, pow, life, t: 0, ...o }); }
+export const debris = (x, y, n, colors) => { for (let i = 0; i < n; i++) G.parts.push({ x, y, vx: rnd(-1.8, 1.8), vy: rnd(-3, -0.5), c: pickOf(colors), s: Math.random() < 0.4 ? 2 : 1, life: irnd(24, 50) }); };
+// the impact: a white cut across the body along the blade's path and a short red burst off the far side
+export function impact(x, y, cls, dir, big = false) {
+  spawnFx(cls === 'heavy' ? 'hit_heavy' : cls === 'thrust' ? 'hit_thrust' : cls === 'stab' ? 'hit_stab' : 'hit_slash', x, y, { flip: dir < 0 });
+  spawnFx(big ? 'burst_big' : 'burst', x + dir * 3, y, { flip: dir < 0 });
+}
+
+// ---- severed pieces
+export function gib(kind, part, x, y, vx, vy) {
+  const GB = ART.atlases.zombie.kinds[kind].gibs, def = typeof part === 'object' ? part : GB[part]; if (!def) return;
+  G.gibs.push({ def, x, y, vx, vy, a: irnd(0, 7), spin: (vx < 0 ? -1 : 1) * rnd(0.14, 0.3), t: 0, rest: 0, bounces: 0, big: !GB.chunks.includes(def), flip: Math.random() < 0.5 });
+  if (G.gibs.length > 70) { const i = G.gibs.findIndex((g) => g.rest); G.gibs.splice(i < 0 ? 0 : i, 1); }
+}
+
+// A zombie is killed. how = the weapon class that did it; returns the death animation the body should play,
+// or null when nothing is left standing to play one.
+//   heavy, or any critical hit: cleaved apart along the swing line, everything flies
+//   slash: takes the head or an arm; the body falls
+//   thrust, stab: run through; the body stays whole, a spurt leaves by the far side, and it falls
+export function gore(z, how, dir, o = {}) {
+  const k = z.kind, st = ZOMBIES[k], GB = ART.atlases.zombie.kinds[k].gibs, cx = z.x, h = st.h, top = z.y - h, mid = z.y - h * 0.55, hy = o.hy ?? mid;
+  const cleave = how === 'heavy' || o.crit, toss = (part, px, py, vx, vy) => gib(k, part, px, py, vx + rnd(-0.5, 0.5), vy + rnd(-0.6, 0.3));
+  sfx('gore');
+  if (cleave) {
+    G.shake = Math.max(G.shake, 9); G.freeze = Math.max(G.freeze, 8);
+    spawnFx('hit_heavy', cx, mid, { flip: dir < 0 }); spawnFx('burst_big', cx + dir * 4, mid, { flip: dir < 0 }); spawnFx('burst', cx - dir * 2, mid - 6, { flip: dir > 0 });
+    // the blade came down and through: the sprays follow it, forward and up off the top half, down off the cut
+    jet(cx, mid, dir * 0.75, -0.66, 4.6, 20); jet(cx, mid - 4, dir * 0.96, -0.28, 5.2, 16); jet(cx, mid + 2, dir * 0.4, -0.92, 4.2, 22); jet(cx, mid, -dir * 0.5, -0.86, 3.2, 14);
+    blood(cx, mid, 34, dir, 1.5);
+    for (let i = 0; i < 4; i++) wallStain(cx + dir * rnd(4, 44), z.y - rnd(12, h + 16), dir);
+    stain(cx, z.y, 3); stain(cx + dir * rnd(14, 26), z.y, 2);
+    toss('torso', cx, mid - 4, dir * 2.1, -4.1); toss('head', cx + z.face * 3, top + 5, dir * 1.3, -5.4);
+    toss('arm', cx + z.face * 5, mid - 6, dir * 3.2, -3.2); toss('arm', cx - z.face * 2, mid - 4, -dir * 1.5, -3.8);
+    if (GB.haft) toss('haft', cx + z.face * 6, mid, dir * 1.2, -4.6);
+    for (const c of GB.chunks) toss(c, cx + rnd(-5, 5), mid + rnd(-10, 6), dir * rnd(0.4, 3.4) + rnd(-1.2, 1.2), rnd(-5, -1.8));
+    for (let i = 0; i < 3; i++) toss(pickOf(GB.chunks), cx + rnd(-5, 5), mid + rnd(-8, 8), rnd(-2.4, 2.4), rnd(-4.4, -1.5));
+    if (Math.random() < 0.6) G.fx.push({ stump: true, kind: k, x: cx, y: z.y, face: z.face, t: 0, front: false });
+    else { toss('leg', cx - 3, z.y - h * 0.3, -dir * 0.6 - 0.8, -2.8); toss('leg', cx + 3, z.y - h * 0.3, dir * 1.8, -3.4); }
+    return null;
   }
+  G.shake = Math.max(G.shake, 5); G.freeze = Math.max(G.freeze, 5);
+  if (how === 'slash') {
+    if (Math.random() < 0.62) { // the head comes off and the neck fountains as the body goes down
+      toss('head', cx + z.face * 4, top + 6, dir * rnd(1.4, 2.6), -rnd(4, 5)); jet(cx + z.face * 4, top + 8, dir * 0.5, -0.87, 4.4, 14); jet(cx + z.face * 4, top + 8, dir * 0.9, -0.44, 3.6, 10);
+      blood(cx + z.face * 4, top + 8, 16, dir, 1.2); toss(GB.chunks[3], cx, top + 10, dir * 1.6, -3); wallStain(cx + dir * rnd(8, 30), top + rnd(-6, 12), dir);
+      z.spurt = { t: 64, pow: 3.6 }; return 'death_nohead';
+    }
+    toss('arm', cx + z.face * 5, mid - 6, dir * rnd(1.8, 3), -rnd(3.2, 4.4)); if (GB.haft) toss('haft', cx + z.face * 7, mid, dir * 1.4, -3.6);
+    jet(cx + z.face * 2, mid - 8, dir * 0.86, -0.5, 4, 14); blood(cx, mid - 6, 14, dir, 1.2); toss(GB.chunks[1], cx, mid - 4, dir * 2.2, -2.6); wallStain(cx + dir * rnd(8, 30), mid - rnd(0, 16), dir);
+    z.spurt = { t: 54, pow: 3 }; return 'death_noarm';
+  }
+  // run through: one long spurt out of the far side, level with the wound
+  jet(cx + dir * 3, hy, dir * 0.97, -0.24, how === 'thrust' ? 5 : 3.8, how === 'thrust' ? 16 : 11); jet(cx + dir * 3, hy, dir * 0.9, -0.44, 3.2, 9);
+  blood(cx + dir * 3, hy, 9, dir, 1.2); wallStain(cx + dir * rnd(12, 34), hy + rnd(-6, 6), dir);
+  z.spurt = { t: 34, pow: 2.2 }; return 'death';
+}
+// blood from a falling body: called each tick with the wound's place on the current death frame
+export function spurt(z, s) {
+  const w = z.spurt; if (!w || w.t-- <= 0 || !s) return; const beat = (w.t % 14) < 6 ? 1 : 0.35, x = z.x + s[0] * z.face, y = z.y + s[1];
+  if (w.t % 2 === 0) drop(x, y, s[2] * z.face * w.pow * beat + rnd(-0.3, 0.3), s[3] * w.pow * beat + rnd(-0.3, 0.2) - 0.4, beat > 0.5 ? 5 : 3);
+  if (w.t % 16 === 0 && floorAt(x, z.y - 4, z.y + 4) !== null) stain(x + rnd(-4, 4), z.y);
 }
 
 export function updateFx() {
+  const K = ART.atlases.zombie.kinds;
   for (const f of G.fx) {
     f.t++; f.x += f.vx || 0; f.y += f.vy || 0;
-    if (f.stump) { if (f.t < 46 && f.t % 3 === 0) blood(f.x, f.y - 30, 3, 0, 1.25); if (f.t === 46) { gib(f.kind, 'leg', f.x - 3, f.y - 14, -0.8, -1.6); gib(f.kind, 'leg', f.x + 3, f.y - 14, 0.9, -2); stain(f.x, f.y); sfx('squelch'); f.dead = true; } continue; }
-    const an = ART.atlases.props.anims[f.name]; if (f.t >= animLen(an)) f.dead = true;
+    if (f.stump) { // the legs stand a moment, the cut fountaining, then fold and stay where they fall
+      const an = K[f.kind].stump, [i] = animAt(an, f.t), up = i < 4;
+      if (up && f.t % 2 === 0) { const beat = (f.t % 12) < 6 ? 1 : 0.4; drop(f.x + rnd(-2, 2), f.y - ZOMBIES[f.kind].h * 0.5, rnd(-0.7, 0.7), -rnd(2.6, 4.2) * beat, 4); }
+      if (f.t >= animLen(an)) { f.dead = true; sfx('thud'); stain(f.x - f.face * 6, f.y, 3); G.gibs.push({ def: { rest: an.frames[an.frames.length - 1] }, x: f.x, y: f.y, fy: f.y, rest: 1, flip: f.face < 0, big: true, t: 0 }); }
+      continue;
+    }
+    const an = ART.atlases.props.anims[f.name]; if (!an || f.t >= animLen(an)) f.dead = true;
   }
   G.fx = G.fx.filter((f) => !f.dead);
+  if (G.jets) { for (const j of G.jets) { j.t++; const k = 1 - (j.t / j.life) * 0.55, beat = (j.t % 8) < 5 ? 1 : 0.6, sp = j.pow * k * beat; drop(j.x, j.y, j.ax * sp + rnd(-0.12, 0.12), j.ay * sp + rnd(-0.12, 0.12), j.t < j.life * 0.6 ? 5 : 4); } G.jets = G.jets.filter((j) => j.t < j.life); }
   for (const p of G.parts) {
-    p.vy += 0.2; p.x += p.vx; p.y += p.vy; p.life--;
-    if (p.blood && p.vy > 0 && solid(p.x, p.y)) { if (Math.random() < 0.1) stain(p.x, floorAt(p.x, p.y - 12, p.y + 4, false) ?? p.y); p.life = 0; }
-    else if (!p.blood && p.vy > 0 && solid(p.x, p.y)) { p.vy *= -0.4; p.vx *= 0.6; p.y -= 2; }
+    p.vy += p.blood ? 0.17 : 0.2; p.x += p.vx; p.y += p.vy; p.life--;
+    if (p.blood) { if (solid(p.x, p.y)) { if (p.vy > 0) { const f = floorAt(p.x, p.y - 10, p.y + 4, true); if (f !== null && Math.random() < (p.s > 4 ? 0.6 : p.s > 3 ? 0.3 : 0.12)) stain(p.x, f, p.s > 4 ? 1 : 0.5); } p.life = 0; }
+      else if (p.vy > 1 && tile(p.x, p.y) === T.PLAT && (p.y % 16) < p.vy + 1) { stain(p.x, Math.floor(p.y / 16) * 16, 0.5); p.life = 0; } }
+    else if (p.vy > 0 && solid(p.x, p.y)) { p.vy *= -0.4; p.vx *= 0.6; p.y -= 2; }
   }
   G.parts = G.parts.filter((p) => p.life > 0);
+  for (const d of G.decals) if (d.drip && ++d.t < 420 && d.t % 70 === 30) drop(d.x, d.y + 8, 0, 0.4, 3);
   for (const g of G.gibs) {
     g.t++;
     if (!g.rest) {
       g.vy += 0.22; g.x += g.vx; g.y += g.vy; g.a += g.spin;
-      if (g.t % 4 === 0 && g.bounces < 2) G.parts.push({ x: g.x, y: g.y, vx: rnd(-0.3, 0.3), vy: rnd(-0.4, 0.3), c: pickOf(BLOOD), s: 1, life: 30, blood: true });
-      if (solid(g.x + Math.sign(g.vx) * 5, g.y - 6)) { g.vx *= -0.5; g.x += g.vx * 2; }
+      if (g.big && g.t % 3 === 0 && g.bounces < 2) drop(g.x, g.y, g.vx * 0.3 + rnd(-0.3, 0.3), g.vy * 0.3 - rnd(0, 0.6), 3);
+      if (solid(g.x + Math.sign(g.vx) * 5, g.y - 6)) { g.vx *= -0.5; g.x += g.vx * 2; if (g.big) wallStain(g.x - Math.sign(g.vx) * 6, g.y - 8, -Math.sign(g.vx)); }
       const fl = g.vy > 0 ? floorAt(g.x, g.y - 8, g.y + 5) : null;
-      if (fl !== null) { g.y = fl - 3; if (g.vy > 2 && g.bounces < 3) { g.vy *= -0.38; g.vx *= 0.6; g.spin *= 0.6; g.bounces++; stain(g.x, fl); if (g.bounces === 1) sfx('thud'); } else { g.rest = 1; g.vx = g.vy = 0; stain(g.x, fl); } }
-      if (g.y > G.rh + 40) g.rest = 500;
+      if (fl !== null) { g.y = fl - 3;
+        if (g.vy > 2 && g.bounces < 3) { g.vy *= -0.36; g.vx *= 0.6; g.spin *= 0.6; g.bounces++; if (g.big) { stain(g.x, fl, 1); if (g.bounces === 1) { sfx('thud'); spawnFx('burst', g.x, fl - 2, { flip: g.vx < 0 }); } } }
+        else { g.rest = 1; g.fy = fl; g.vx = g.vy = 0; stain(g.x, fl, g.big ? 2 : 1); } } // comes to rest: lies flat over a small pool
+      if (g.y > G.rh + 40) g.rest = 9000;
     } else g.rest++;
   }
-  G.gibs = G.gibs.filter((g) => g.rest < 420);
+  G.gibs = G.gibs.filter((g) => g.rest < 720);
   for (const n of G.nums) n.t++; G.nums = G.nums.filter((n) => n.t < 46);
 }
 
-export function drawDecals(ctx, list, cx, cy) { for (const d of list) { if (d.x - cx < -40 || d.x - cx > G.vw + 40) continue; draw(ctx, 'props', d.k, d.x - cx, d.y - cy + (list === G.decals ? 3 : 0), d.flip); } }
-export function drawGibs(ctx, cx, cy) { for (const g of G.gibs) { if (g.rest > 330 && (g.rest >> 2) & 1) continue; const n = g.frames.length; draw(ctx, 'zombie', g.frames[((Math.floor(g.a) % n) + n) % n], g.x - cx, g.y - cy); } }
+export function drawDecals(ctx, list, cx, cy) {
+  const A = ART.atlases.props;
+  for (const d of list) {
+    if (list !== G.decals || d.drip) { if (d.x - cx < -40 || d.x - cx > G.vw + 40) continue; draw(ctx, 'props', d.k, d.x - cx, d.y - cy, d.flip); continue; }
+    if (d.r - cx < -4 || d.l - cx > G.vw + 4) continue;
+    // a pool, cropped to the floor it lies on
+    const P = A.pools[d.n], f = A.frames[P.k], w = d.r - d.l + 1; if (w < 2) continue;
+    const sx = f.x + f.ox + d.sl, lead = d.sl ? 0 : f.ox, tail = d.sr ? 0 : f.w - f.ox - P.w;
+    ctx.drawImage(A.img, sx - lead, f.y, w + lead + tail, f.h, d.l - cx - lead, d.y - cy - 1, w + lead + tail, f.h);
+  }
+}
+export function drawGibs(ctx, cx, cy) {
+  for (const g of G.gibs) {
+    if (g.rest > 630 && (g.rest >> 2) & 1) continue;
+    if (g.rest) draw(ctx, 'zombie', g.def.rest, g.x - cx, g.fy - cy, g.flip);
+    else { const n = g.def.frames.length; draw(ctx, 'zombie', g.def.frames[((Math.floor(g.a) % n) + n) % n], g.x - cx, g.y - cy); }
+  }
+}
+// one airborne drop: bright head, darker tail trailing back along its path, the head two pixels wide
+function drawDrop(ctx, p, cx, cy) {
+  const sp = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / sp, uy = p.vy / sp, n = sp < 0.7 ? 2 : p.s, x = p.x - cx, y = p.y - cy;
+  for (let k = n - 1; k >= 0; k--) { ctx.fillStyle = BLOOD[k === 0 ? 3 : k < n - 1 ? 2 : 1]; ctx.fillRect(Math.round(x - ux * k), Math.round(y - uy * k), 1, 1); }
+  if (n > 3) { ctx.fillStyle = BLOOD[2]; ctx.fillRect(Math.round(x - ux - uy), Math.round(y - uy + ux), 1, 1); ctx.fillStyle = BLOOD[3]; ctx.fillRect(Math.round(x - uy), Math.round(y + ux), 1, 1); }
+  if (n > 4) { ctx.fillStyle = BLOOD[4]; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+}
 export function drawFx(ctx, cx, cy, front) {
-  for (const f of G.fx) { if (f.front !== front) continue; if (f.stump) { draw(ctx, 'zombie', ART.atlases.zombie.kinds[f.kind].gibs.stand, f.x - cx + (f.t > 30 ? Math.sin(f.t) * 1 : 0), f.y - cy, f.face < 0); continue; } const an = ART.atlases.props.anims[f.name], [i] = animAt(an, f.t); draw(ctx, 'props', an.frames[i], f.x - cx, f.y - cy, f.flip); }
+  for (const f of G.fx) { if (f.front !== front) continue; if (f.stump) { const an = ART.atlases.zombie.kinds[f.kind].stump; draw(ctx, 'zombie', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.face < 0); continue; } const an = ART.atlases.props.anims[f.name]; if (!an) continue; draw(ctx, 'props', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.flip); }
   if (!front) return;
-  for (const p of G.parts) { ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), p.s, p.s); }
+  for (const p of G.parts) { if (p.blood) drawDrop(ctx, p, cx, cy); else { ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), p.s, p.s); } }
   for (const n of G.nums) { const k = n.t / 46, y = n.y - cy - 18 * (1 - (1 - k) * (1 - k)) - (n.t < 5 ? (5 - n.t) : 0); if (n.t > 36 && n.t & 1) continue; text(ctx, n.n, n.x - cx, y, n.color, { align: 0.5, scale: n.big ? 2 : 1 }); }
 }
-// warm pools of light around every flame, laid on additively with a slow gutter
+// Warm halos, one disc per flame. main.js lays them on the wall and floor BEFORE any prop or actor is drawn, so a
+// glow can never sit in front of a character. No blending: each disc is built once as a small canvas of dark
+// flame-ramp pixels in rings of ordered dither (a half-tone core, a quarter-tone skirt), so the masonry shows
+// through and the screen never leaves the palette. Discs sit on a 4 px world grid so neighbours mesh, and each
+// flame gutters now and then between two states.
 export function drawLights(ctx, lights, cx, cy) {
-  ctx.globalCompositeOperation = 'lighter';
-  for (const l of lights) { const x = l.x - cx, y = l.y - cy; if (x < -60 || x > G.vw + 60 || y < -60 || y > G.vh + 60) continue; const fl = ((G.tick + l.x * 7) >> 3) % 5 === 0 ? 0.62 : 0.8; ctx.globalAlpha = fl * (l.a || 1); draw(ctx, 'props', l.big ? 'glow_warm' : 'glow_small', x, y); }
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  const cache = drawLights.cache || (drawLights.cache = new Map()), BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const disc = (R, low) => {
+    const key = R + (low ? 'l' : 'h'); let c = cache.get(key); if (c) return c;
+    const S = (Math.ceil(R / 4) * 4 + 4) * 2, k = low ? 0.84 : 1; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const d = Math.hypot(i + 0.5 - S / 2, j + 0.5 - S / 2) / (R * k); if (d >= 1) continue;
+      const level = d < 0.5 ? 4 : 2; if (BAYER[(j & 3) * 4 + (i & 3)] >= level) continue;
+      x.fillStyle = d < 0.3 && !low ? '#c83a0c' : '#7a1608'; x.fillRect(i, j, 1, 1);
+    }
+    cache.set(key, c); return c;
+  };
+  for (const l of lights) {
+    const R = l.big ? 30 : l.flame ? 9 : 14, ly = Math.round(l.y) + (l.flame ? 2 : 0), x = l.x - cx, y = ly - cy; if (x < -R - 8 || x > G.vw + R + 8 || y < -R - 8 || y > G.vh + R + 8) continue;
+    const low = ((G.tick + Math.round(l.x) * 13) >> 4) % 7 === 0, c = disc(R, low), h = c.width / 2;
+    ctx.drawImage(c, ((Math.round(l.x) - h + 2) & ~3) - cx, ((ly - h + 2) & ~3) - cy);
+  }
 }

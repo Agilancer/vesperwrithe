@@ -1,15 +1,15 @@
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
-import { ART, draw, animAt, animLen } from './assets.js';
-import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave } from './state.js';
+import { ART, draw, animAt, animLen, twoTone } from './assets.js';
+import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT } from './state.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
-import { spawnFx, number, blood, gore, debris, stain } from './fx.js';
+import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
 import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
 
 // ---- room furniture
 export function spawnRoom() {
-  G.ents = []; G.enemies = []; G.drops = []; G.gibs = []; G.parts = []; G.fx = []; G.decals = []; G.wallDecals = []; G.nums = [];
+  G.ents = []; G.enemies = []; G.drops = []; G.gibs = []; G.parts = []; G.fx = []; G.decals = []; G.wallDecals = []; G.nums = []; G.jets = [];
   G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, a: 0.45 }));
   for (const e of G.room.ents) {
     const o = { ...e, t: irnd(0, 60) };
@@ -42,7 +42,7 @@ function updateProps() {
     if (d.t > 14 && overlap(pb, [d.x - 7, d.y - 14, 14, 14])) {
       d.dead = true; const s = G.save;
       if (d.type === 'coin') { s.gold += d.v; sfx('coin'); number(d.x, d.y - 12, '+' + d.v, '#f7d564'); }
-      else if (d.type === 'vial') { s.vials++; sfx('vial'); number(d.x, d.y - 12, 'BLOOD VIAL', '#ff7a6a'); }
+      else if (d.type === 'vial') { s.vials++; sfx('vial'); number(d.x, d.y - 12, DRAUGHT.name, '#ff7a6a'); }
       else if (d.type === 'weapon') { if (!s.weapons.includes(d.item)) s.weapons.push(d.item); if (WEAPONS[d.item].atk > WEAPONS[s.equip].atk) s.equip = d.item; sfx('get'); G.banner = { text: WEAPONS[d.item].name, sub: 'ATTACK ' + WEAPONS[d.item].atk, t: 0, icon: 'icon_' + d.item }; storeSave(); }
     }
     if (d.type !== 'weapon' && d.t > 600) d.dead = true;
@@ -51,6 +51,16 @@ function updateProps() {
 }
 
 // ---- zombies
+// Each kind plays its own baked animations. Walk cycles carry their own root motion (`adv`, px per frame), applied
+// as each pose gives way to the next, so a planted foot stays exactly where it was put and nobody skates.
+const zbox = (z, st) => [z.x - st.hw, z.y - st.h, st.hw * 2, st.h];
+const setState = (z, s) => { z.state = s; z.at = 0; };
+function canStep(z, st, dx) {
+  const nx = z.x + z.face * dx; if (wallAt(nx, z.y, st.hw, Math.min(40, st.h))) return false;
+  if (floorAt(nx + z.face * 8, z.y - 10, z.y + 12, false) === null) return false;
+  return nx > z.zone.x0 - 40 && nx < z.zone.x1 + 40;
+}
+const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 10, z.y + 12, false); if (f !== null) z.y = f; };
 function spawnZombie(zone) {
   const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face;
   for (let tries = 0; tries < 6; tries++) {
@@ -58,19 +68,24 @@ function spawnZombie(zone) {
     if (y === null || Math.abs(x - p.x) < 40 || x < G.cam.x - 20 || x > G.cam.x + G.vw + 20) continue;
     if (G.enemies.some((e) => Math.abs(e.x - x) < 22)) continue;
     const kind = pickOf(zone.kinds), st = ZOMBIES[kind];
-    G.enemies.push({ kind, zone, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'rise', at: 0, flash: 0, cd: irnd(20, 60), stagger: 0 });
+    G.enemies.push({ kind, zone, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'rise', at: 0, flash: 0, cd: irnd(20, 60), block: 0 });
     spawnFx('mound', x, y + 1, { front: true }); sfx('rise'); return true;
   }
   return false;
 }
 function hitZombie(z, a, p) {
-  const crit = Math.random() * 100 < G.save.lck * 1.5, dmg = Math.max(1, Math.round((atkPower() + irnd(0, 2)) * (crit ? 2 : 1))), dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - 58, z.y - 10);
-  z.hp -= dmg; z.flash = 5; a.hits.add(z);
-  number(z.x, z.y - 62, dmg, crit ? '#ffd84a' : '#ffffff', crit); spawnFx('spark', z.x - dir * 4, hy); spawnFx('burst', z.x, hy, { flip: dir < 0 });
-  blood(z.x, hy, a.cls === 'heavy' ? 22 : 12, dir, a.cls === 'heavy' ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(4, 18), z.y);
-  G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : 2);
-  if (z.hp <= 0) { z.dead = true; z.zone.alive--; G.save.kills++; gore(z, a.cls, dir); gainXp(ZOMBIES[z.kind].xp); const g = ZOMBIES[z.kind].gold; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: irnd(g[0], g[1]) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24); }
-  else { sfx(a.cls === 'heavy' ? 'squelch' : 'hit'); if (z.state !== 'rise') { z.state = 'hurt'; z.at = 0; } z.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
+  const st = ZOMBIES[z.kind], heavy = a.cls === 'heavy', crit = Math.random() * 100 < G.save.lck * 1.5, dmg = Math.max(1, Math.round((atkPower() + irnd(0, 2)) * (crit ? 2 : 1)));
+  const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10);
+  z.hp -= dmg; z.flash = 6; a.hits.add(z);
+  number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
+  blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
+  G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2);
+  if (z.hp <= 0) {
+    z.zone.alive--; G.save.kills++; gainXp(st.xp); const g = st.gold; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: irnd(g[0], g[1]) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
+    // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
+    const fall = gore(z, a.cls, dir, { crit, hy });
+    if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
+  } else { sfx(heavy ? 'squelch' : 'hit'); if (z.state !== 'rise') setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); }
 }
 function updateZombies() {
   const p = G.player, K = ART.atlases.zombie.kinds, ab = attackBox(p), pb = hbox(p);
@@ -79,21 +94,43 @@ function updateZombies() {
     if (inside && zone.alive < zone.max && --zone.timer <= 0) { if (spawnZombie(zone)) { zone.alive++; zone.timer = zone.every * rnd(0.6, 1.2); } else zone.timer = 30; }
   }
   for (const z of G.enemies) {
-    const st = ZOMBIES[z.kind], A = K[z.kind]; z.at++; if (z.flash > 0) z.flash--;
-    const box = [z.x - 7, z.y - 54, 14, 54];
-    if (ab && !p.atk.hits.has(z) && !(z.state === 'rise' && z.at < 24) && overlap(ab, box)) { hitZombie(z, p.atk, p); if (z.dead) continue; }
-    if (z.state === 'rise') { if (z.at >= animLen(A.rise)) { z.state = 'walk'; z.at = 0; } }
-    else if (z.state === 'hurt') { z.x += z.vx; z.vx *= 0.82; if (wallAt(z.x, z.y, 6, 40)) z.x -= z.vx; if (z.at >= 14) { z.state = 'walk'; z.at = 0; } }
-    else if (z.state === 'attack') { const [i] = animAt(A.attack, z.at); if (i === 1 || i === 2) { const nx = z.x + z.face * 1.5; if (!wallAt(nx, z.y, 6, 40) && floorAt(nx + z.face * 6, z.y - 8, z.y + 8) !== null) z.x = nx; } if (z.at >= animLen(A.attack)) { z.state = 'walk'; z.at = 0; z.cd = irnd(50, 110); } }
-    else {
-      const dx = p.x - z.x; if (Math.abs(dx) > 10) z.face = Math.sign(dx);
-      const nx = z.x + z.face * st.speed, ahead = floorAt(nx + z.face * 8, z.y - 10, z.y + 12, false);
-      if (!wallAt(nx, z.y, 6, 40) && ahead !== null && nx > z.zone.x0 - 40 && nx < z.zone.x1 + 40) { z.x = nx; const f = floorAt(z.x, z.y - 10, z.y + 12, false); if (f !== null) z.y = f; }
-      if (z.cd > 0) z.cd--; if (Math.abs(dx) < 44 && Math.abs(p.y - z.y) < 30 && z.cd <= 0) { z.state = 'attack'; z.at = 0; sfx('groan'); }
-      if (z.at % 240 === 120 && Math.random() < 0.5) sfx('groan');
+    const st = ZOMBIES[z.kind], A = K[z.kind]; if (z.flash > 0) z.flash--;
+    if (z.state === 'death') { // the body going down: knocked back, then it lies and bleeds and is gone
+      const an = A[z.anim], [i] = animAt(an, ++z.at);
+      if (i < 3 && Math.abs(z.vx) > 0.1) { if (!wallAt(z.x + z.vx, z.y, st.hw, 30) && floorAt(z.x + z.vx * 4, z.y - 8, z.y + 8) !== null) z.x += z.vx; z.vx *= 0.84; }
+      spurt(z, an.spurt[i]);
+      if (i === 5 && !z.down) { z.down = true; sfx('thud'); G.shake = Math.max(G.shake, 2); spawnFx('dust', z.x + z.face * 10, z.y, { front: false }); stain(z.x + z.face * 8, z.y, 3); stain(z.x + z.face * 20, z.y, 1); }
+      if (z.at >= animLen(an)) z.dead = true; continue;
+    }
+    if (ab && p.atk && !p.atk.hits.has(z) && !(z.state === 'rise' && z.at < 24) && overlap(ab, zbox(z, st))) { hitZombie(z, p.atk, p); if (z.dead || z.state === 'death') continue; }
+    const dx = p.x - z.x, away = Math.sign(dx) !== z.face && Math.abs(dx) > 12, inReach = Math.abs(dx) < st.reach && Math.abs(p.y - z.y) < 34 && !p.dead;
+    if (z.cd > 0) z.cd--;
+    if (z.state === 'rise') { if (++z.at >= animLen(A.rise)) setState(z, 'walk'); }
+    else if (z.state === 'hurt') { z.at++; z.x += z.vx; z.vx *= 0.82; if (wallAt(z.x, z.y, st.hw, 30)) z.x -= z.vx; if (z.at >= animLen(A.hurt)) setState(z, 'walk'); }
+    else if (z.state === 'turn') { const half = animLen(A.turn) / 2; if (z.at < half && z.at + 1 >= half) z.face = -z.face; if (++z.at >= animLen(A.turn)) setState(z, 'walk'); }
+    else if (z.state === 'attack') {
+      // telegraph, then the lunge: the damage box is live on the lunge and the hold only
+      const an = A.attack, [i] = animAt(an, z.at), step = (an.adv ? an.adv[i] : 0) / an.dur[i];
+      if (step && Math.abs(dx) > st.hw + 10 && canStep(z, st, step)) moveZ(z, step);
+      if (i >= an.active[0] && i <= an.active[1]) { const b = an.box; if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) hurtPlayer(st.atk, z.x); }
+      if (an.slam !== undefined && i === an.slam && animAt(an, z.at - 1)[0] !== i) { G.shake = Math.max(G.shake, 5); sfx('thud'); spawnFx('dust', z.x + z.face * 44, z.y, { front: false }); }
+      if (++z.at >= animLen(an)) { setState(z, 'idle'); z.cd = irnd(50, 110); }
+    }
+    else if (away) setState(z, 'turn');
+    else if (inReach && z.cd <= 0) { setState(z, 'attack'); sfx('groan'); }
+    else if (z.state === 'idle') { // swaying on the spot: blocked by a wall, a ledge or the edge of its ground, or waiting to strike again
+      z.at++; if (z.block > 0) z.block--;
+      const close = Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12);
+      if (!close && z.block <= 0) { if (canStep(z, st, 3)) setState(z, 'walk'); else z.block = 24; }
+    } else { // walking: the cycle plays at the kind's own pace and each new pose brings its step with it
+      const an = A.walk, rate = st.speed / an.speed, [i0] = animAt(an, z.at); z.at += rate; const [i1] = animAt(an, z.at);
+      if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else { setState(z, 'idle'); z.block = 30; } }
+      if (Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12)) setState(z, 'idle'); // never walks through its prey
+      if (Math.random() < 0.002) sfx('groan');
       if (Math.abs(dx) > 420) { z.dead = true; z.zone.alive--; }
     }
-    if (z.state !== 'rise' && overlap(pb, [z.x - 6 + (z.state === 'attack' ? z.face * 8 : 0), z.y - 50, 12 + (z.state === 'attack' ? 8 : 0), 50])) hurtPlayer(st.atk, z.x);
+    // touching the dead hurts, but less than being struck
+    if (z.state !== 'rise' && z.state !== 'hurt' && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }
@@ -111,8 +148,8 @@ export function drawProps(ctx, cx, cy) {
   for (const l of G.lights) if (l.flame) draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, G.tick + l.x)[0]], l.x - cx, l.y - cy + 8);
 }
 export function drawEnemies(ctx, cx, cy) {
-  const K = ART.atlases.zombie.kinds;
-  for (const z of G.enemies) { const an = K[z.kind][z.state === 'walk' ? 'walk' : z.state], [i] = animAt(an, z.at); draw(ctx, 'zombie', an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash ? '#ffffff' : null); }
+  const K = ART.atlases.zombie.kinds; twoTone('zombie', 'hit1', '#ffffff', '#ff7a6a', 50); twoTone('zombie', 'hit2', '#ff7a6a', '#981020', 50);
+  for (const z of G.enemies) { const an = K[z.kind][z.state === 'death' ? z.anim : z.state], [i] = animAt(an, z.at); draw(ctx, 'zombie', an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); }
 }
 export function drawDrops(ctx, cx, cy) {
   const P = ART.atlases.props.anims;

@@ -7,28 +7,51 @@ export const INK = C('#140d1f');
 export const HERO = {
   skin: ramp('#6e3440', '#a85c4e', '#d88f6a', '#f4c097', '#ffe3c6'),
   hair: ramp('#3a1218', '#6d2318', '#a8431f', '#d8702c', '#f6a650'),
-  buzz: ramp('#2c1f2b', '#46323f', '#62495a'),
-  coat: ramp('#0a1520', '#0f2733', '#17404b', '#226169', '#3c8d8a', '#7fc4b4'),
+  buzz: ramp('#5a2f24', '#7a4632', '#96604a'),              // the undercut: the same ginger, shaved down to a shadow
+  stubble: ramp('#54404a', '#6b5058', '#8a6866'),           // cool grey-brown along the jaw, chin and upper lip
+  coat: ramp('#0a1520', '#0f2733', '#17404b', '#226169', '#3c8d8a', '#7fc4b4'), // body in the first three; the rest only on lit crests
   lining: ramp('#2a0f24', '#4a1836', '#742746'),
   scarf: ramp('#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'),
   shirt: ramp('#5e6a92', '#98a4c6', '#d3daee', '#fbfcff'),
   trouser: ramp('#110f1c', '#1d1b2f', '#2e2b47', '#454266'),
   leather: ramp('#14080e', '#26101a', '#3e1620', '#5c2226', '#844030'),
-  glove: ramp('#150d14', '#2a1a22', '#473039', '#6a4a52'),
+  glove: ramp('#2a1620', '#4a2a30', '#74473f', '#a06a52'),
   steel: ramp('#262c44', '#4a587a', '#8394b4', '#c3d1e4', '#f4fbff'),
   gold: ramp('#5a3510', '#9a6417', '#d69d2e', '#f7d564', '#fff7c2'),
+  iron: ramp('#0c0e18', '#1c2030', '#343c54', '#5d6c88', '#93a3b8'), // black iron: mace head, great-sword hilt
+  rust: ramp('#4a2416', '#8a4a22', '#b86a30'),
+  verdigris: ramp('#1c4a48', '#3c8d8a', '#7fc4b4'),
+  smear: ramp('#5b63c8', '#8fb4ee', '#cfeeff', '#ffffff'),   // the light a blade leaves behind
 };
 
 export const ZOMBIE = {
-  flesh: ramp('#1b2a2a', '#2f4a43', '#4e7460', '#7fa37a', '#b5c99a'),
-  fleshB: ramp('#2a2233', '#473a52', '#6d5e78', '#9a8ea0', '#c8c0c0'),
-  rot: ramp('#2a0d14', '#541722', '#8a2a2a'),
-  rag: ramp('#1c1622', '#31283a', '#4b4156', '#6b6278'),
+  // Gravewalker: tallow-and-clay flesh, burial rags gone to mouldy ochre
+  flesh: ramp('#261a28', '#4d3d42', '#7c6c5a', '#aa9c78', '#d6cc9e'),
+  rag: ramp('#2a1a22', '#4e3628', '#765838', '#9e7e4a', '#c2a462'),
+  // Mourner: ash-violet winding sheet, grey-lilac skin, hair like wet soot
+  fleshB: ramp('#2a2036', '#4c3e58', '#7a6c84', '#a89cac', '#d8d0d4'),
+  shroud: ramp('#2c2142', '#4c3a6a', '#786496', '#a894bc', '#d6cae4'),
+  hair: ramp('#110b19', '#231a2e', '#3b2e4a'),
+  // Gate Corpse: leather-dry skin, a buff gambeson, the wine tabard of the gate, a helm gone to rust
+  fleshC: ramp('#24161e', '#47312e', '#705242', '#9a7c5e', '#c2a882'),
+  gambeson: ramp('#33283c', '#5f4f54', '#917f6e', '#c0af8e', '#e8dcb6'),
+  rust: ramp('#2e1612', '#5a2c18', '#8a4a22', '#b86c2c', '#dc9a48'),
+  tabard: ramp('#2c0c22', '#5a1632', '#88263a', '#ae4a46'),
+  hose: ramp('#1a1424', '#2e2438', '#463850', '#62506a'),
+  boot: ramp('#1c0e14', '#34181c', '#522622', '#74402c', '#96603c'),
+  // shared
   ragB: ramp('#1f1a12', '#3a301f', '#5a4b30', '#7d6c48'),
-  shroud: ramp('#3a3a52', '#5d6080', '#8c92ac', '#bfc6d6'),
+  rot: ramp('#2a0d14', '#541722', '#8a2a2a'),
+  gut: ramp('#4a1020', '#8a2a36', '#c05a5a', '#e89a88'),
   bone: ramp('#4a4258', '#857c8c', '#c2bab4', '#efe8d6'),
   dirt: ramp('#140e14', '#2a1a1c', '#44291f', '#634027', '#84603a'),
   eye: C('#ffd95e'), eyeGlow: C('#ff7a2a'),
+};
+
+// Blood and impact colours (effects, gibs, pools). The game's particle code uses the same hexes.
+export const GORE = {
+  blood: ramp('#2a0410', '#5e0818', '#981020', '#d42a2a', '#ff7a6a'),
+  flash: ramp('#5b63c8', '#8fb4ee', '#cfeeff', '#ffffff'),
 };
 
 export const ENV = {
@@ -56,4 +79,10 @@ export const ENV = {
   mist: ramp('#1a2040', '#2a3560', '#44588a'),
   water: ramp('#060a1c', '#0c1632', '#152850', '#234474'),
   blood: ramp('#2a0410', '#5e0818', '#981020', '#d42a2a'),
+  // old bell bronze (the castle's device) and the green that creeps over it
+  bronze: ramp('#150b12', '#2b1919', '#48291c', '#6b4421', '#8f662a', '#b58d3e', '#dcbf6c'),
+  verdigris: ramp('#122e2d', '#1e4944', '#346e5f'),
+  // hall stone where blue glass light falls on it (index-parallel to `hall`)
+  pool: ramp('#0f0c20', '#1a1736', '#28254e', '#3a386c', '#53528c', '#7375aa', '#999cc6', '#c3c8e2'),
+  wax: ramp('#8a7c68', '#c4b594', '#efe4c4'),
 };

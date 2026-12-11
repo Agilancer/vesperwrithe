@@ -34,8 +34,9 @@ export function drawSky(ctx, cx, cy) {
   if (th === 'road') {
     const lift = (G.rh - G.vh - cy); // how far above the bottom of the room the camera sits
     ctx.drawImage(S.night.img, 0, 0); if (G.vw > 512) ctx.drawImage(S.night.img, 512, 0);
-    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 18 + lift * 0.03);
-    tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 46 + lift * 0.05);
+    // the far layer keeps clear of the moon (streaks above it, a shelf below); the near bank sits behind the castle
+    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.03);
+    tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
     tileX(ctx, S.mountains, -cx * 0.08, G.vh - 150 + lift * 0.08);
     ctx.drawImage(S.castle.img, Math.round(G.vw * 0.78 - cx * 0.115), Math.round(G.vh - 262 + lift * 0.1));
     tileX(ctx, S.firs_far, -cx * 0.2, G.vh - 132 + lift * 0.2);

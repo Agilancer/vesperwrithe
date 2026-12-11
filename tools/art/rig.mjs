@@ -114,3 +114,23 @@ export function track(keys, t) {
   return last.pose;
 }
 export const jitter = (seed, i, amp) => (hash(seed, i) - 0.5) * 2 * amp;
+
+// ---- additions for the revision (nothing above changes) ----
+// two-bone IK that bends to a chosen side of the root -> target line. bend = +1 puts the joint on the side reached by
+// turning the direction of travel a quarter turn clockwise on screen (y down): elbows of a hanging arm go back,
+// of a reaching arm go down. bend = -1 is the other side: knees go forward, and up when the body lies down.
+export function ikp(root, target, l1, l2, bend = 1) {
+  let dx = target[0] - root[0], dy = target[1] - root[1], d = Math.hypot(dx, dy);
+  const dmax = l1 + l2 - 0.01, dmin = Math.abs(l1 - l2) + 0.01;
+  if (d > dmax) { dx *= dmax / d; dy *= dmax / d; d = dmax; } else if (d < dmin) { const k = dmin / (d || 1); dx = (dx || 0.01) * k; dy *= k; d = dmin; }
+  const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)), ux = dx / d, uy = dy / d;
+  return { mid: [root[0] + ux * a - uy * h * bend, root[1] + uy * a + ux * h * bend], end: [root[0] + dx, root[1] + dy] };
+}
+// flat tone with a one-step lit edge and a one-step shadow edge: R[i] in the middle, R[i + 1] along the side of the
+// strip that faces the light, R[i - 1] along the other. hi / lo are how far across (0..1) the edges start.
+export const band = (R, i, o = {}) => (s, u, x, y, nx, ny) => {
+  const k = nx * LIGHT[0] + ny * LIGHT[1], q = Math.abs(k) < 0.12 ? 0 : s * Math.sign(k);
+  return R[clamp(i + (q > (o.hi ?? 0.5) ? (o.up ?? 1) : q < -(o.lo ?? 0.5) ? -(o.down ?? 1) : 0), 0, R.length - 1)];
+};
+// erase everything below a row (the floor) before the outline goes on, so nothing can sink into the ground
+export const clipBelow = (img, row) => { for (let y = Math.max(0, row); y < img.h; y++) for (let x = 0; x < img.w; x++) img.d[y * img.w + x] = 0; return img; };

@@ -20,10 +20,14 @@ export const WEAPONS = {
   saber: { name: 'Gallery Sabre', cls: 'slash', atk: 11, text: 'A curved blade from the castle wall. Still keen.' },
   claymore: { name: 'Undercroft Claymore', cls: 'heavy', atk: 17, text: 'Two hands, one great arc. Nothing stays whole.' },
 };
+// the healing flask of this castle (the save field is still `vials`)
+export const DRAUGHT = { name: 'Vesper Draught', heal: 30 };
 export const ZOMBIES = {
-  walker: { name: 'Gravewalker', hp: 14, atk: 7, xp: 6, speed: 0.42, gold: [1, 6] },
-  mourner: { name: 'Mourner', hp: 11, atk: 6, xp: 7, speed: 0.6, gold: [1, 8] },
-  guard: { name: 'Gate Corpse', hp: 34, atk: 11, xp: 16, speed: 0.36, gold: [6, 20] },
+  // speed = mean ground speed (px per tick) of the kind's own baked walk cycle: change it and the cycle plays
+  // faster or slower to match, feet still planted. hw, h = body box; reach = how close before it winds up to strike
+  walker: { name: 'Gravewalker', hp: 14, atk: 7, xp: 6, speed: 0.414, gold: [1, 6], hw: 8, h: 40, reach: 50 },
+  mourner: { name: 'Mourner', hp: 11, atk: 6, xp: 7, speed: 0.5625, gold: [1, 8], hw: 6, h: 58, reach: 42 },
+  guard: { name: 'Gate Corpse', hp: 34, atk: 11, xp: 16, speed: 0.3226, gold: [6, 20], hw: 8, h: 66, reach: 50 },
 };
 export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, weapons: ['shortsword'], equip: 'shortsword', room: 'road', opened: [], seen: {}, kills: 0, time: 0 });
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));

@@ -30,9 +30,9 @@ layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
 
 const sky = (name, img, o) => { img.save(`${out}/sky/${name}.png`); data.sky[name] = { src: `sky/${name}.png`, w: img.w, h: img.h, ...o }; };
-{ const s = V.sky(512, 288); s.blit(V.moon(), 352, 6); sky('night', s, {}); }
-sky('clouds', V.clouds(512, 110, 5, { at: 0.55 }), {});
-sky('clouds2', V.clouds(512, 80, 19, { at: 0.5, th: 0.76, lift: -1 }), {});
+sky('night', V.sky(512, 288), {}); // flat bands, the moon and the one cloud that crosses it
+sky('clouds', V.clouds(512, 60, V.CLOUDS.near), {});
+sky('clouds2', V.clouds(512, 130, V.CLOUDS.far, { lift: -1 }), {});
 sky('mountains', V.mountains(512, 96, 3), {});
 sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});

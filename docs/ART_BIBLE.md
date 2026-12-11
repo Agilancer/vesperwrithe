@@ -56,8 +56,10 @@ are original designs.
    wall stays two or three steps darker than anything you can touch.
 7. **Animation.** Feet that are planted track the ground exactly (no skating). Cloth lags the body and
    settles after it. Attacks: 2 to 5 ticks of wind-up, the cut inside 4 to 6, a settle you can cancel.
-8. **Jamie** has a man bun riding at the back of the crown over a buzzed undercut, stubble, a petrol coat
-   with gold trim, oxblood boots and a long purple scarf.
+8. **Jamie** has a man bun riding at the back of the crown over a buzzed undercut, stubble, a long dark coat
+   (deep petrol, teal only on lit crests) with a gold hem, oxblood boots and a long purple scarf.
+9. **The castle's device is a bell.** It is on the banners, in the glass, on the far tower and hangs cracked in
+   the Grand Entrance. New areas should carry it somewhere.
 
 ## Sources
 

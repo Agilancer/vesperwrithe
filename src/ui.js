@@ -1,101 +1,411 @@
-// HUD, banners, the pause book (status, arms, the castle map), all drawn on the pixel canvas with the game's own type.
-import { ART, draw } from './assets.js';
-import { G, WEAPONS, xpFor, storeSave, clamp } from './state.js';
-import { text, textW } from './font.js';
-import { held, pressed, label } from './input.js';
+// HUD, banners, the pause book (status, arms, the castle map), the death screen and the touch controls.
+// Everything here is pixel art drawn at runtime onto small cached canvases from the master palette: no image files,
+// no alpha blends (things appear and leave as ordered-dither wipes), nothing scaled.
+import { ART, draw, canvasOf, screen, veil } from './assets.js';
+import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
+import { text, textW, title, titleW, wrap } from './font.js';
+import { pressed, label, lastDevice, touchUI, touchActive, taps } from './input.js';
 import { atkPower } from './player.js';
 import { ROOMS, TILE } from './rooms.js';
 import { sfx } from './audio.js';
 
-const INK = '#140d1f', PANEL = '#0e0a18', GOLD = ['#5a3510', '#9a6417', '#d69d2e', '#f7d564'], MOON = '#f1f8f6', DIM = '#8f98b5';
-function frameBox(ctx, x, y, w, h, fill = PANEL) {
-  ctx.fillStyle = INK; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = GOLD[1]; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
-  ctx.fillStyle = GOLD[3]; for (const [cx, cy] of [[x, y], [x + w - 2, y], [x, y + h - 2], [x + w - 2, y + h - 2]]) ctx.fillRect(cx, cy, 2, 2);
-  ctx.fillStyle = GOLD[0]; ctx.fillRect(x + 2, y + h - 2, w - 4, 1);
+// ---- colours, copied from tools/art/palette.mjs (dark -> light)
+const INK = '#140d1f', NIGHT = '#04030c';
+const IRON = ['#090a14', '#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
+const GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
+const RED = ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a', '#ee7a55'];
+const BLUE = ['#0c1030', '#16215a', '#24408c', '#3d6cc0', '#74a8e8', '#c2e2ff'];
+const PURPLE = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
+const DEEP = ['#0a0814', '#110e20', '#1a1730', '#252342', '#333358', '#45486e'];
+const STONE = ['#0d0b18', '#17152a', '#24223f', '#353558', '#4c4f76', '#6a7095', '#8f98b5', '#b9c4d6'];
+const HALL = ['#120a16', '#201224', '#321c30', '#4a2a3c', '#683f48', '#8a5a55', '#b07e66', '#d6aa80'];
+const MOON = '#fffbe6', PALE = '#ecebd2', DIM = '#8f98b5', FAINT = '#6a7095';
+const NOSAFE = { l: 0, r: 0, t: 0, b: 0 };
+
+// ---- pixel tools
+const R = (c, col, x, y, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+// paint a character grid; pal maps each character to a colour ('.' and anything unmapped is left clear)
+function grid(c, x, y, rows, pal, fx = false, fy = false) {
+  const h = rows.length, w = rows[0].length;
+  for (let j = 0; j < h; j++) { const row = rows[fy ? h - 1 - j : j]; for (let i = 0; i < w; i++) { const col = pal[row[fx ? w - 1 - i : i]]; if (col) R(c, col, x + i, y + j); } }
 }
-function bar(ctx, x, y, w, v, max, tones, lag) {
-  ctx.fillStyle = INK; ctx.fillRect(x - 1, y - 1, w + 2, 7); ctx.fillStyle = '#241a30'; ctx.fillRect(x, y, w, 5);
-  const fw = Math.round((w * clamp(v, 0, max)) / max), lw = Math.round((w * clamp(lag ?? v, 0, max)) / max);
-  if (lw > fw) { ctx.fillStyle = '#f4f0ff'; ctx.fillRect(x + fw, y, lw - fw, 5); }
-  ctx.fillStyle = tones[1]; ctx.fillRect(x, y, fw, 5); ctx.fillStyle = tones[2]; ctx.fillRect(x, y, fw, 2); ctx.fillStyle = tones[3]; ctx.fillRect(x, y + 1, fw, 1); ctx.fillStyle = tones[0]; ctx.fillRect(x, y + 4, fw, 1);
-  ctx.fillStyle = GOLD[2]; ctx.fillRect(x - 2, y - 1, 1, 7); ctx.fillRect(x + w + 1, y - 1, 1, 7);
+const memo = new Map();
+const cached = (key, w, h, paint) => { let c = memo.get(key); if (!c) { if (memo.size > 240) memo.clear(); c = canvasOf(w, h); paint(c.getContext('2d'), w, h); memo.set(key, c); } return c; };
+const GP = { o: INK, 0: GOLD[0], 1: GOLD[1], 2: GOLD[2], 3: GOLD[3], 4: GOLD[4], 5: GOLD[5], p: PURPLE[2], P: PURPLE[4], k: PURPLE[0], i: IRON[2], I: IRON[4], n: NIGHT };
+// a framed plate: ink outline with nipped corners, a gold band lit from the upper left, an ink line, a dark inset
+function plate(c, x, y, w, h, fill = IRON[0]) {
+  R(c, INK, x + 1, y, w - 2, h); R(c, INK, x, y + 1, w, h - 2);
+  R(c, GOLD[2], x + 1, y + 1, w - 2, h - 2); R(c, GOLD[4], x + 1, y + 1, w - 3, 1); R(c, GOLD[3], x + 1, y + 2, 1, h - 4);
+  R(c, GOLD[1], x + 2, y + h - 2, w - 3, 1); R(c, GOLD[1], x + w - 2, y + 2, 1, h - 3);
+  R(c, INK, x + 2, y + 2, w - 4, h - 4); R(c, fill, x + 3, y + 3, w - 6, h - 6);
 }
-let hpLag = 0;
-export function drawHud(ctx) {
-  const s = G.save; hpLag = hpLag < s.hp ? s.hp : Math.max(s.hp, hpLag - 0.35);
-  const x = 8, y = 8;
-  // level medallion
-  ctx.fillStyle = INK; ctx.fillRect(x - 1, y - 1, 24, 24); ctx.fillStyle = '#2a1147'; ctx.fillRect(x, y, 22, 22); ctx.fillStyle = '#4a1d7a'; ctx.fillRect(x + 1, y + 1, 20, 9);
-  ctx.fillStyle = GOLD[2]; ctx.fillRect(x, y, 22, 1); ctx.fillRect(x, y + 21, 22, 1); ctx.fillRect(x, y, 1, 22); ctx.fillRect(x + 21, y, 1, 22); ctx.fillStyle = GOLD[3]; ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 20, y, 2, 2); ctx.fillRect(x, y + 20, 2, 2); ctx.fillRect(x + 20, y + 20, 2, 2);
-  text(ctx, 'LV', x + 11, y + 3, '#c995ff', { align: 0.5 }); text(ctx, s.lvl, x + 11, y + 12, MOON, { align: 0.5 });
-  bar(ctx, x + 30, y + 2, 92, s.hp, s.hpMax, ['#5e0818', '#981020', '#d42a2a', '#ff7a6a'], hpLag); text(ctx, s.hp, x + 126, y + 1, s.hp < s.hpMax * 0.3 && (G.tick >> 3) & 1 ? '#ff7a6a' : MOON);
-  bar(ctx, x + 30, y + 11, 62, s.mp, s.mpMax, ['#16215a', '#24408c', '#3d6cc0', '#74a8e8']); 
-  ctx.fillStyle = INK; ctx.fillRect(x + 29, y + 19, 64, 3); ctx.fillStyle = GOLD[2]; ctx.fillRect(x + 30, y + 20, Math.round((62 * s.xp) / xpFor(s.lvl)), 1);
-  // weapon in hand, coin
-  ctx.fillStyle = INK; ctx.fillRect(x - 1, y + 25, 24, 24); ctx.fillStyle = PANEL; ctx.fillRect(x, y + 26, 22, 22); ctx.fillStyle = GOLD[1]; ctx.fillRect(x, y + 26, 22, 1); ctx.fillRect(x, y + 47, 22, 1); ctx.fillRect(x, y + 26, 1, 22); ctx.fillRect(x + 21, y + 26, 1, 22);
-  const ic = ART.atlases.props.frames['icon_' + s.equip]; ctx.drawImage(ART.atlases.props.img, ic.x, ic.y, ic.w, ic.h, x + 11 - Math.min(20, ic.w) / 2 | 0, y + 37 - Math.min(20, ic.h) / 2 | 0, Math.min(20, ic.w), Math.min(20, ic.h));
-  draw(ctx, 'props', 'coin_0', x + 33, y + 35); text(ctx, s.gold, x + 39, y + 27, '#f7d564');
-  draw(ctx, 'props', 'vial', x + 70, y + 35); text(ctx, s.vials, x + 76, y + 27, '#ff9a8a');
-  // minimap of the room in the corner
-  miniMap(ctx, G.vw - 8, 8);
-  if (G.prompt) { const w = textW(G.prompt.text) + 8, px = Math.round(G.prompt.x - G.cam.x - w / 2), py = Math.round(G.prompt.y - G.cam.y - 6 + Math.sin(G.tick * 0.12) * 2); frameBox(ctx, px, py, w, 13); text(ctx, G.prompt.text, px + 4, py + 3, GOLD[3]); }
-  if (G.banner) { const b = G.banner, k = b.t < 14 ? b.t / 14 : b.t > 130 ? Math.max(0, 1 - (b.t - 130) / 20) : 1, w = Math.max(textW(b.text) * 2, textW(b.sub || '')) + 36, bx = Math.round(G.vw / 2 - w / 2), by = 52; ctx.globalAlpha = k; frameBox(ctx, bx, by, w, b.sub ? 38 : 26);  text(ctx, b.text, G.vw / 2, by + 6, b.gold ? GOLD[3] : MOON, { align: 0.5, scale: 2 }); if (b.sub) text(ctx, b.sub, G.vw / 2, by + 26, DIM, { align: 0.5 }); ctx.globalAlpha = 1; if (++b.t > 150) G.banner = null; }
-  if (G.msg) { const m = G.msg, w = textW(m.text) + 16, bx = Math.round(G.vw / 2 - w / 2), by = G.vh - 40; frameBox(ctx, bx, by, w, 17); text(ctx, m.text, G.vw / 2, by + 5, MOON, { align: 0.5 }); if (++m.t > 150) G.msg = null; }
+// an octagonal slab (a rectangle with its corners cut by `cut` pixels), shrunk by `inset` on every side
+function oct(c, col, x, y, w, h, cut, inset = 0) {
+  c.fillStyle = col; const k = Math.max(0, cut - Math.ceil(inset * 0.42));
+  for (let j = inset; j < h - inset; j++) { const d = Math.max(0, k - (j - inset), k - (h - 1 - inset - j)); c.fillRect(x + inset + d, y + j, w - 2 * (inset + d), 1); }
+}
+function disc(c, col, cx, cy, r) { c.fillStyle = col; for (let j = -r; j <= r; j++) { const hw = Math.round(Math.sqrt(r * r + r * 0.8 - j * j)); c.fillRect(cx - hw, cy + j, hw * 2 + 1, 1); } }
+// centre a frame of an atlas in a box, cropping (never scaling) anything that is too big for it
+function iconIn(ctx, atlas, name, x, y, w, h) {
+  const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f) return;
+  const sw = Math.min(w, f.w), sh = Math.min(h, f.h);
+  ctx.drawImage(a.img, f.x + ((f.w - sw) >> 1), f.y + ((f.h - sh) >> 1), sw, sh, x + ((w - sw) >> 1), y + ((h - sh) >> 1), sw, sh);
 }
 
-// ---- the castle map: one cell per screen, blue rooms with pale walls, as the genre has drawn it since 1997
+// ---- the BELL of Velscour, the castle's device. Small, for ornaments:
+const BELL_S = ['....3....', '...3.3...', '...454...', '..45332..', '..45332..', '.4553322.', '.4533322.', '.4533322.', '455333221', '.1111111.', '....3....', '...343...'];
+// and large, cast in gold with a dark field for the hero's level, for the head of the HUD
+function bigBell(c, ox, oy) {
+  const hw = [2, 3, 3, 3, 5, 7, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 11, 12, 13, 13, 12, 1, 2, 2, 1], cx = ox + 14;
+  for (let pass = 0; pass < 2; pass++) hw.forEach((w, j) => {
+    const y = oy + 1 + j;
+    if (!pass) { R(c, INK, cx - w - 1, y - 1, w * 2 + 2, 3); return; }
+    for (let i = -w; i < w; i++) {
+      const t = (i + w + 0.5) / (2 * w); let k = t < 0.1 ? 2 : t < 0.26 ? 4 : t < 0.36 ? 5 : t < 0.62 ? 3 : t < 0.84 ? 2 : 1;
+      if (j === 22) k = Math.min(5, k + 1); if (j === 24 || j === 6 || j === 18) k = Math.max(0, k - 2); if (j >= 25) k = Math.max(1, k - 1);
+      R(c, GOLD[k], cx + i, y);
+    }
+  });
+  R(c, INK, cx - 1, oy + 2, 2, 2);                                   // the eye of the crown
+  R(c, INK, cx - 8, oy + 8, 16, 11); R(c, PURPLE[0], cx - 7, oy + 9, 14, 9); R(c, PURPLE[1], cx - 7, oy + 17, 14, 1); // the field
+}
+const slotArt = (sel) => cached('slot' + sel, 28, 28, (c) => {
+  R(c, INK, 1, 0, 26, 28); R(c, INK, 0, 1, 28, 26);
+  R(c, sel ? GOLD[4] : GOLD[2], 1, 1, 26, 26); R(c, sel ? GOLD[5] : GOLD[3], 1, 1, 25, 1); R(c, sel ? GOLD[5] : GOLD[3], 1, 1, 1, 25); R(c, sel ? GOLD[2] : GOLD[1], 2, 26, 25, 1); R(c, sel ? GOLD[2] : GOLD[1], 26, 2, 1, 25);
+  R(c, sel ? DEEP[3] : DEEP[1], 2, 2, 24, 24); R(c, INK, 2, 2, 24, 1); R(c, INK, 2, 2, 1, 24); R(c, sel ? DEEP[4] : DEEP[2], 3, 25, 23, 1);
+  for (const [x, y] of [[1, 1], [26, 1], [1, 26], [26, 26]]) R(c, GOLD[5], x, y);
+  if (sel) for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) grid(c, fx ? 20 : 3, fy ? 20 : 3, ['55555', '5....', '5....', '5....', '5....'], GP, !!fx, !!fy);
+});
+
+// ---- dither wipes. A plate appears from its middle outwards and leaves the same way, 4 px columns at a time
+let wipeCv = null;
+function wipeDraw(ctx, src, x, y, k) {
+  if (k >= 1) { ctx.drawImage(src, x, y); return; } if (k <= 0) return;
+  if (!wipeCv || wipeCv.width < src.width || wipeCv.height < src.height) wipeCv = canvasOf(Math.max(src.width, 320), Math.max(src.height, 64));
+  const w = src.width, h = src.height, c = wipeCv.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'destination-out';
+  for (let sx = 0; sx < w; sx += 4) { const d = Math.abs(sx + 2 - w / 2) / (w / 2), lv = Math.round(16 * clamp(k * 2 - d, 0, 1)); if (lv >= 16) continue; c.fillStyle = lv <= 0 ? '#000' : screen('#000', lv, true); c.fillRect(sx, 0, 4, h); }
+  ctx.drawImage(wipeCv, 0, 0, w, h, x, y, w, h);
+}
+const inOut = (t, tin, life, tout) => (t < tin ? t / tin : t > life - tout ? Math.max(0, (life - t) / tout) : 1);
+
+// ---- HUD. One reliquary frame: the bell carries the level, the plate behind the bars is a dark inset so life, mana and
+// experience read over any wall, the weapon in hand hangs in a slot at the end.
+const HUD_W = 190, HUD_H = 34, BAR_X = 31, HP_W = 96, MP_W = 60;
+const hudArt = () => cached('hud', HUD_W, HUD_H, (c) => {
+  for (let x = 38; x < 156; x += 14) grid(c, x, 0, ['..o..', '.o4o.', 'o424o'], GP);          // a ridge of small finials
+  plate(c, 20, 3, 142, 30);
+  for (const x of [26, 157]) { R(c, GOLD[5], x, 4); R(c, GOLD[0], x, 31); }
+  for (const [y, w, h, col] of [[8, HP_W, 6, IRON[1]], [17, MP_W, 4, IRON[1]], [24, HP_W, 3, GOLD[0]]]) { R(c, IRON[2], BAR_X - 1, y - 1, w + 2, h + 2); R(c, NIGHT, BAR_X - 1, y - 1, w + 1, h + 1); R(c, col, BAR_X, y, w, h); }
+  bigBell(c, 0, 2);
+  c.drawImage(slotArt(0), 161, 4);
+});
+const BANDS = { 6: [3, 2, 2, 1, 1, 0], 4: [3, 2, 1, 0], 3: [2, 1, 0] };
+function bar(ctx, x, y, w, h, v, max, tones, step, lag) {
+  const fw = v > 0 ? Math.max(1, Math.round((w * clamp(v, 0, max)) / max)) : 0, lw = Math.round((w * clamp(lag ?? v, 0, max)) / max);
+  if (lw > fw) R(ctx, MOON, x + fw, y, lw - fw, h);
+  BANDS[h].forEach((t, j) => R(ctx, tones[t], x, y + j, fw, 1)); if (fw > 1 && fw < w) R(ctx, tones[3], x + fw - 1, y, 1, h - 1);
+  // tick marks: cut into the fill, standing in the empty trough
+  while ((w * step) / max < 6) step *= 2;
+  for (let k = step; k < max; k += step) { const tx = x + Math.round((w * k) / max); if (tx < x + fw - 1) R(ctx, tones[0], tx, y + 1, 1, h - 1); else if (tx >= x + Math.max(fw, lw)) R(ctx, IRON[3], tx, y + h - Math.max(1, h >> 1), 1, Math.max(1, h >> 1)); }
+}
+let hpLag = 0;
+// game-tick side of the HUD: called from update(), so nothing here depends on the frame rate
+export function tickHud() {
+  const s = G.save; hpLag = hpLag < s.hp ? s.hp : Math.max(s.hp, hpLag - 0.35);
+  if (G.banner && ++G.banner.t > BANNER_LIFE) G.banner = null;
+  if (G.msg && ++G.msg.t > MSG_LIFE) G.msg = null;
+}
+const BANNER_LIFE = 112, MSG_LIFE = 150;
+export function drawHud(ctx) {
+  const s = G.save, safe = G.safe || NOSAFE, x = 4 + safe.l, y = 3 + safe.t;
+  ctx.drawImage(hudArt(), x, y);
+  text(ctx, s.lvl, x + 14, y + 12, MOON, { align: 0.5 });
+  const low = s.hp < s.hpMax * 0.3 && (G.tick >> 3) & 1;
+  bar(ctx, x + BAR_X, y + 8, HP_W, 6, s.hp, s.hpMax, low ? [RED[2], RED[3], RED[4], RED[5]] : [RED[1], RED[3], RED[4], RED[5]], 10, hpLag);
+  text(ctx, s.hp, x + 157, y + 7, low ? RED[5] : MOON, { align: 1, shadow: null });
+  bar(ctx, x + BAR_X, y + 17, MP_W, 4, s.mp, s.mpMax, [BLUE[1], BLUE[2], BLUE[3], BLUE[4]], 5);
+  bar(ctx, x + BAR_X, y + 24, HP_W, 3, s.xp, xpFor(s.lvl), [GOLD[1], GOLD[2], GOLD[4], GOLD[5]], xpFor(s.lvl) / 4);
+  iconIn(ctx, 'props', 'coin_0', x + 95, y + 15, 8, 8); text(ctx, s.gold, x + 104, y + 15, GOLD[4], { shadow: null });
+  iconIn(ctx, 'props', 'vial', x + 136, y + 14, 8, 9); text(ctx, s.vials, x + 157, y + 15, RED[5], { align: 1, shadow: null });
+  iconIn(ctx, 'props', 'icon_' + s.equip, x + 163, y + 6, 24, 24);
+  miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
+  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text); ctx.drawImage(p, Math.round(G.prompt.x - G.cam.x - p.width / 2), Math.round(G.prompt.y - G.cam.y - 56) + ((G.tick >> 4) & 1)); }
+  if (G.banner) { const b = G.banner, a = bannerArt(b); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), 42 + safe.t, inOut(b.t, 12, BANNER_LIFE, 14)); }
+  if (G.msg) { const m = G.msg, a = msgArt(m.text); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), G.vh - 34 - safe.b - (touchActive() ? 14 : 0), inOut(m.t, 8, MSG_LIFE, 10)); }
+}
+const promptArt = (s) => cached('prompt|' + s, textW(s) + 12, 15, (c, w, h) => { plate(c, 0, 0, w, h, DEEP[1]); text(c, s, 6, 4, GOLD[4], { shadow: null }); });
+const msgArt = (s) => cached('msg|' + s, Math.min(textW(s), 300) + 28, 21 + (wrap(s, 300).length - 1) * 10, (c, w, h) => {
+  plate(c, 4, 0, w - 8, h, DEEP[0]); for (const fx of [0, 1]) grid(c, fx ? w - 9 : 0, (h >> 1) - 4, ['....o', '...o4', '..o42', '.o422', 'o4221', '.o211', '..o11', '...o1', '....o'], GP, !!fx);
+  wrap(s, 300).forEach((l, i) => text(c, l, w / 2, 7 + i * 10, PALE, { align: 0.5 }));
+});
+// the title plate: a dark bar with spear-point ends and gold rules; room names wear the bell above the name
+const bannerCache = new WeakMap();
+function bannerArt(b) {
+  let a = bannerCache.get(b); if (a) return a;
+  const ic = b.icon ? 32 : 0, tw = Math.max(titleW(b.text), b.sub ? textW(b.sub) : 0), w = (tw + ic + 56) & ~1, bh = b.sub ? 34 : 22, crown = !b.sub && !b.icon ? 7 : 0, h = bh + crown;
+  a = canvasOf(w, h); const c = a.getContext('2d'), y0 = crown, mid = y0 + (bh >> 1);
+  for (let j = 0; j < bh; j++) { const d = Math.abs(j + 0.5 - bh / 2), ins = Math.round((d / (bh / 2)) * 9); R(c, INK, ins, y0 + j, w - ins * 2, 1); if (j > 0 && j < bh - 1) R(c, DEEP[1], ins + 2, y0 + j, w - ins * 2 - 4, 1); }
+  R(c, GOLD[2], 12, y0 + 2, w - 24, 1); R(c, GOLD[4], 12, y0 + 2, (w - 24) >> 1, 1); R(c, GOLD[1], 12, y0 + bh - 3, w - 24, 1); R(c, DEEP[2], 12, y0 + 3, w - 24, 1);
+  for (const fx of [0, 1]) grid(c, fx ? w - 13 : 6, mid - 3, ['...o...', '..o4o..', '.o452o.', 'o45p21o', '.o221o.', '..o1o..', '...o...'], GP, !!fx);
+  if (crown) { R(c, INK, w / 2 - 7, 0, 14, 12); R(c, DEEP[1], w / 2 - 6, 1, 12, 10); R(c, GOLD[2], w / 2 - 6, y0 + 2, 1, 1); R(c, GOLD[2], w / 2 + 5, y0 + 2, 1, 1); grid(c, w / 2 - 5, 0, BELL_S, GP); }
+  const tx = w / 2 + ic / 2, ty = y0 + (b.sub ? 4 : 5) + (crown ? 1 : 0);
+  if (ic) { c.drawImage(slotArt(1), tx - tw / 2 - 34, y0 + 3); iconIn(c, 'props', b.icon, tx - tw / 2 - 32, y0 + 5, 24, 24); }
+  title(c, b.text, tx, ty, b.gold ? GOLD[4] : MOON, { align: 0.5 });
+  if (b.sub) text(c, b.sub, tx, y0 + 21, b.gold ? PALE : DIM, { align: 0.5 });
+  bannerCache.set(b, a); return a;
+}
+
+// ---- the castle map: one cell per screen, room walls drawn round the cells you have walked, gaps where the doors are
 const CW = 8, CH = 6;
 export const cellOf = () => { const r = G.room, p = G.player; return [r.mapX + clamp(Math.floor(p.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), r.mapY + clamp(Math.floor((p.y - 20) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1)]; };
 export const markSeen = () => { const [cx, cy] = cellOf(); G.save.seen[cx + ',' + cy] = 1; };
-function drawMap(ctx, ox, oy, s = 1, onlyRoom = null) {
-  const w = CW * s, h = CH * s, [pcx, pcy] = cellOf();
+const MINI = { fill: BLUE[1], lit: BLUE[2], wall: STONE[7], seam: BLUE[0] }, CHART = { fill: HALL[5], lit: HALL[6], wall: INK, seam: HALL[4] };
+function drawMap(ctx, ox, oy, s, K, onlyRoom = null) {
+  const w = CW * s, h = CH * s, t = s >= 3 ? 2 : 1, seen = G.save.seen;
   for (const r of Object.values(ROOMS)) { if (onlyRoom && r !== onlyRoom) continue;
-    for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) { const cx = r.mapX + i, cy = r.mapY + j; if (!G.save.seen[cx + ',' + cy]) continue; const x = ox + cx * w, y = oy + cy * h;
-      ctx.fillStyle = '#2438a8'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#3d5ad8'; ctx.fillRect(x + 1, y + 1, w - 1, 1);
-      ctx.fillStyle = '#dfe8ff'; if (i === 0) ctx.fillRect(x, y, 1, h); if (i === r.mapW - 1) ctx.fillRect(x + w, y, 1, h + 1); if (j === 0) ctx.fillRect(x, y, w, 1); if (j === r.mapH - 1) ctx.fillRect(x, y + h, w + 1, 1);
+    const has = (i, j) => i >= 0 && j >= 0 && i < r.mapW && j < r.mapH && seen[r.mapX + i + ',' + (r.mapY + j)];
+    for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) { if (!has(i, j)) continue; const x = ox + (r.mapX + i) * w, y = oy + (r.mapY + j) * h;
+      R(ctx, K.fill, x, y, w + 1, h + 1); R(ctx, K.lit, x + t, y + t, w - t, 1);
+      if (s > 1) { if (has(i + 1, j)) for (let k = 2; k < h; k += 4) R(ctx, K.seam, x + w, y + k, 1, 2); if (has(i, j + 1)) for (let k = 2; k < w; k += 4) R(ctx, K.seam, x + k, y + h, 2, 1); }
     }
-    // doorways cut the wall
-    for (const d of r.doors) { const cx = r.mapX + (d.x <= 0 ? 0 : r.mapW), cy = r.mapY + clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!G.save.seen[(d.x <= 0 ? cx : cx - 1) + ',' + cy]) continue; ctx.fillStyle = '#2438a8'; ctx.fillRect(ox + cx * w, oy + cy * h + Math.floor(h / 2) - s, 1, 2 * s); }
+    // walls go on after every floor of the room, so a neighbour never paints over them
+    for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) { if (!has(i, j)) continue; const x = ox + (r.mapX + i) * w, y = oy + (r.mapY + j) * h;
+      if (i === 0) R(ctx, K.wall, x, y, t, h + 1); if (i === r.mapW - 1) R(ctx, K.wall, x + w + 1 - t, y, t, h + 1); if (j === 0) R(ctx, K.wall, x, y, w + 1, t); if (j === r.mapH - 1) R(ctx, K.wall, x, y + h + 1 - t, w + 1, t);
+      // the ragged edge of what has not been walked yet
+      if (i > 0 && !has(i - 1, j)) for (let k = 0; k <= h; k += 2) R(ctx, K.wall, x, y + k); if (i < r.mapW - 1 && !has(i + 1, j)) for (let k = 0; k <= h; k += 2) R(ctx, K.wall, x + w, y + k);
+      if (j > 0 && !has(i, j - 1)) for (let k = 0; k <= w; k += 2) R(ctx, K.wall, x + k, y); if (j < r.mapH - 1 && !has(i, j + 1)) for (let k = 0; k <= w; k += 2) R(ctx, K.wall, x + k, y + h);
+    }
+    for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;
+      const x = ox + (r.mapX + (left ? 0 : r.mapW)) * w, y = oy + (r.mapY + j) * h + (h >> 1) - s; R(ctx, K.fill, left ? x : x + 1 - t, y + 1, t, 2 * s - 1); R(ctx, K.lit, left ? x : x + 1 - t, y + 1, t, 1); }
   }
-  if ((G.tick >> 3) & 1) { ctx.fillStyle = '#ffffff'; ctx.fillRect(ox + pcx * w + (w >> 1) - 1, oy + pcy * h + (h >> 1) - 1, 3, 3); }
+}
+function marker(ctx, x, y, big) {
+  const on = (G.tick >> 3) & 1;
+  if (!big) { R(ctx, INK, x - 2, y - 1, 5, 3); R(ctx, INK, x - 1, y - 2, 3, 5); R(ctx, on ? MOON : '#ffc23c', x - 1, y, 3, 1); R(ctx, on ? MOON : '#ffc23c', x, y - 1, 1, 3); return; }
+  grid(ctx, x - 4, y - 4, ['....o....', '...oao...', '..oabao..', '.oabbbao.', 'oabbcbbao', '.oabbbao.', '..oabao..', '...oao...', '....o....'], { o: INK, a: on ? RED[5] : RED[3], b: on ? MOON : RED[4], c: on ? MOON : RED[5] });
 }
 function miniMap(ctx, right, top) {
-  const r = G.room, w = r.mapW * CW + 5, h = r.mapH * CH + 5, x = right - w, y = top;
-  ctx.globalAlpha = 0.82; ctx.fillStyle = INK; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#080614'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
-  drawMap(ctx, x + 2 - r.mapX * CW, y + 2 - r.mapY * CH, 1, r);
+  const r = G.room, w = r.mapW * CW + 9, h = r.mapH * CH + 9, x = right - w, y = top, [pcx, pcy] = cellOf();
+  ctx.drawImage(cached('mini' + w + 'x' + h, w, h, (c) => { plate(c, 0, 0, w, h, NIGHT); for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) R(c, DEEP[3], 4 + i * CW + 4, 4 + j * CH + 3); }), x, y);
+  drawMap(ctx, x + 4 - r.mapX * CW, y + 4 - r.mapY * CH, 1, MINI, r);
+  marker(ctx, x + 4 + (pcx - r.mapX) * CW + 4, y + 4 + (pcy - r.mapY) * CH + 3, false);
 }
 
-// ---- pause book
-const PAGES = ['STATUS', 'ARMS', 'MAP'];
-export function openMenu() { G.menu = { page: 0, sel: Math.max(0, G.save.weapons.indexOf(G.save.equip)) }; sfx('ok'); }
+// ---- the pause book
+const PAGES = ['Status', 'Arms', 'Map'];
+const setMenu = (m) => { G.menu = m; document.body.classList.toggle('menu', !!m); };
+export function openMenu() { setMenu({ page: 0, sel: Math.max(0, G.save.weapons.indexOf(G.save.equip)), hot: [] }); taps.length = 0; sfx('ok'); }
+function drink() { const s = G.save; if (s.vials > 0 && s.hp < s.hpMax) { s.vials--; s.hp = Math.min(s.hpMax, s.hp + DRAUGHT.heal); sfx('vial'); } else sfx('deny'); }
 export function updateMenu() {
-  const m = G.menu, s = G.save;
-  if (pressed.menu || pressed.dash) { G.menu = null; storeSave(); sfx('tick'); return; }
+  const m = G.menu, s = G.save, n = s.weapons.length; let act = null;
+  for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
+  if (pressed.menu || pressed.dash || (act && act.close)) { setMenu(null); storeSave(); sfx('tick'); return; }
   if (pressed.right) { m.page = (m.page + 1) % PAGES.length; sfx('tick'); } if (pressed.left) { m.page = (m.page + PAGES.length - 1) % PAGES.length; sfx('tick'); }
-  if (m.page === 1) { if (pressed.down) { m.sel = (m.sel + 1) % s.weapons.length; sfx('tick'); } if (pressed.up) { m.sel = (m.sel + s.weapons.length - 1) % s.weapons.length; sfx('tick'); } if (pressed.jump || pressed.attack) { s.equip = s.weapons[m.sel]; sfx('ok'); } }
-  if (m.page === 0 && (pressed.jump || pressed.attack)) { if (s.vials > 0 && s.hp < s.hpMax) { s.vials--; s.hp = Math.min(s.hpMax, s.hp + 30); sfx('vial'); } else sfx('deny'); }
-}
-export function drawMenu(ctx) {
-  const m = G.menu, s = G.save, W = Math.min(G.vw - 24, 420), H = G.vh - 28, x = Math.round((G.vw - W) / 2), y = 14;
-  ctx.fillStyle = 'rgba(6,4,14,.78)'; ctx.fillRect(0, 0, G.vw, G.vh); frameBox(ctx, x, y, W, H);
-  PAGES.forEach((p, i) => { const tx = x + 14 + i * 74; if (i === m.page) { ctx.fillStyle = '#2a1147'; ctx.fillRect(tx - 6, y + 5, 66, 15); ctx.fillStyle = GOLD[2]; ctx.fillRect(tx - 6, y + 19, 66, 1); } text(ctx, p, tx, y + 9, i === m.page ? GOLD[3] : DIM); });
-  ctx.fillStyle = GOLD[1]; ctx.fillRect(x + 6, y + 24, W - 12, 1);
-  text(ctx, 'LEFT / RIGHT: PAGE   ' + label('menu') + ': CLOSE', x + W - 8, y + 9, DIM, { align: 1 });
-  const cy = y + 34;
-  if (m.page === 0) {
-    const rows = [['LEVEL', s.lvl], ['LIFE', s.hp + ' / ' + s.hpMax], ['MANA', s.mp + ' / ' + s.mpMax], ['', ''], ['STRENGTH', s.str], ['CONSTITUTION', s.con], ['LUCK', s.lck], ['', ''], ['ATTACK', atkPower()], ['DEFENCE', Math.floor(s.con / 3)], ['', ''], ['EXPERIENCE', s.xp], ['NEXT LEVEL', xpFor(s.lvl) - s.xp], ['GOLD', s.gold], ['SLAIN', s.kills]];
-    rows.forEach(([k, v], i) => { if (!k) return; text(ctx, k, x + 18, cy + i * 12, DIM); text(ctx, v, x + 170, cy + i * 12, MOON, { align: 1 }); });
-    const rx = x + 200; text(ctx, 'IN HAND', rx, cy, DIM); { const ic = ART.atlases.props.frames['icon_' + s.equip]; ctx.drawImage(ART.atlases.props.img, ic.x, ic.y, ic.w, ic.h, rx + 14 - (ic.w >> 1), cy + 24 - (ic.h >> 1), ic.w, ic.h); } text(ctx, WEAPONS[s.equip].name, rx + 34, cy + 16, GOLD[3]); text(ctx, 'ATTACK +' + WEAPONS[s.equip].atk, rx + 34, cy + 28, MOON);
-    text(ctx, 'BLOOD VIALS', rx, cy + 66, DIM); draw(ctx, 'props', 'vial', rx + 4, cy + 90); text(ctx, 'X ' + s.vials, rx + 14, cy + 82, MOON); text(ctx, label('jump') + ': DRINK (+30 LIFE)', rx, cy + 98, s.vials ? GOLD[2] : DIM);
-    const t = Math.floor(s.time / 60); text(ctx, 'TIME ' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'), rx, cy + 160, DIM);
-  } else if (m.page === 1) {
-    s.weapons.forEach((id, i) => { const ry = cy + i * 24, w = WEAPONS[id]; if (i === m.sel) { ctx.fillStyle = '#2a1147'; ctx.fillRect(x + 10, ry - 3, W - 20, 22); ctx.fillStyle = GOLD[2]; ctx.fillRect(x + 10, ry - 3, 2, 22); } { const ic = ART.atlases.props.frames['icon_' + id]; ctx.drawImage(ART.atlases.props.img, ic.x, ic.y, ic.w, ic.h, x + 32 - (ic.w >> 1), ry + 8 - (ic.h >> 1), ic.w, ic.h); } text(ctx, w.name, x + 54, ry + 1, i === m.sel ? GOLD[3] : MOON); text(ctx, w.cls.toUpperCase() + '   ATTACK +' + w.atk, x + 54, ry + 10, DIM); if (id === s.equip) text(ctx, 'IN HAND', x + W - 16, ry + 5, '#c995ff', { align: 1 }); });
-    const w = WEAPONS[s.weapons[m.sel]]; ctx.fillStyle = GOLD[0]; ctx.fillRect(x + 6, y + H - 30, W - 12, 1); text(ctx, w.text, x + 14, y + H - 22, MOON); text(ctx, label('jump') + ': TAKE IN HAND', x + W - 12, y + H - 11, GOLD[2], { align: 1 });
-  } else {
-    text(ctx, 'CASTLE VELSCOUR', x + W / 2, cy, GOLD[3], { align: 0.5 }); text(ctx, G.room.name, x + W / 2, cy + 12, DIM, { align: 0.5 });
-    const all = Object.values(ROOMS), mw = Math.max(...all.map((r) => r.mapX + r.mapW)), mh = Math.max(...all.map((r) => r.mapY + r.mapH)), sc = 3;
-    ctx.fillStyle = '#080614'; ctx.fillRect(x + 12, cy + 28, W - 24, H - 74); drawMap(ctx, Math.round(x + W / 2 - (mw * CW * sc) / 2), Math.round(cy + 28 + (H - 74) / 2 - (mh * CH * sc) / 2), sc);
-    const seen = Object.keys(s.seen).length, total = all.reduce((n, r) => n + r.mapW * r.mapH, 0); text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', x + W / 2, y + H - 16, MOON, { align: 0.5 });
+  if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; sfx('tick'); }
+  if (m.page === 1) {
+    if (pressed.down) { m.sel = (m.sel + 1) % n; sfx('tick'); } if (pressed.up) { m.sel = (m.sel + n - 1) % n; sfx('tick'); }
+    if (act && act.sel !== undefined) { if (m.sel === act.sel && s.equip !== s.weapons[m.sel]) { s.equip = s.weapons[m.sel]; sfx('ok'); } else { m.sel = act.sel; sfx('tick'); } }
+    if (pressed.jump || pressed.attack || (act && act.equip)) { s.equip = s.weapons[m.sel]; sfx('ok'); }
   }
+  if (m.page === 0 && (pressed.jump || pressed.attack || (act && act.drink))) drink();
+}
+
+// The book's cover: gold moulding, a band of riveted iron, a hairline, and a cast corner guard at each corner
+// (drawn once for the top left and mirrored). The guard is an L that flares into a boss at the elbow.
+function cornerGuard(c, fx, fy, W, H) {
+  const N = 30, boss = (i, j) => Math.hypot(i - 8, j - 8), inside = (i, j) => i >= 0 && j >= 0 && i < N && j < N && i + j >= 2 && (i * j < 96 || boss(i, j) < 8.4), P = (col, i, j) => R(c, col, fx ? W - 1 - i : i, fy ? H - 1 - j : j);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    if (!inside(i, j)) continue;
+    const edge = !inside(i + 1, j) || !inside(i, j + 1) || !inside(i - 1, j) || !inside(i, j - 1) || !inside(i + 1, j + 1), lip = !inside(i + 2, j) || !inside(i, j + 2) || !inside(i + 2, j + 2), b = boss(i, j);
+    let col = GOLD[3];
+    if (edge) col = INK; else if (i === 1 || j === 1) col = GOLD[5]; else if (lip) col = GOLD[1];
+    else if (b < 3.4) col = i + j < 14 ? PURPLE[4] : i + j < 17 ? PURPLE[2] : PURPLE[1];           // the gem
+    else if (b < 4.5) col = i + j < 16 ? GOLD[1] : GOLD[5];                                        // its setting
+    else if ((j === 4 && i > 16) || (i === 4 && j > 16)) col = GOLD[1]; else if ((j === 3 && i > 16) || (i === 3 && j > 16)) col = GOLD[4];   // a chased line down each arm
+    else if (i === 2 || j === 2) col = GOLD[4];
+    P(col, i, j);
+  }
+  P(MOON, 7, 6); P(MOON, 6, 7);
+}
+const bookArt = (W, H) => cached('book' + W + 'x' + H, W, H, (c) => {
+  R(c, INK, 2, 0, W - 4, H); R(c, INK, 0, 2, W, H - 4); R(c, INK, 1, 1, W - 2, H - 2);
+  R(c, GOLD[2], 2, 1, W - 4, H - 2); R(c, GOLD[2], 1, 2, W - 2, H - 4);
+  R(c, GOLD[4], 2, 1, W - 5, 1); R(c, GOLD[4], 1, 2, 1, H - 5); R(c, GOLD[1], 3, H - 2, W - 5, 1); R(c, GOLD[1], W - 2, 3, 1, H - 5);
+  R(c, GOLD[2], 3, 2, W - 6, 1); R(c, GOLD[2], 2, 3, 1, H - 6); R(c, GOLD[0], 3, H - 3, W - 6, 1); R(c, GOLD[0], W - 3, 3, 1, H - 6);
+  R(c, INK, 3, 3, W - 6, H - 6);
+  R(c, IRON[2], 4, 4, W - 8, H - 8); R(c, IRON[3], 4, 4, W - 8, 1); R(c, IRON[3], 4, 4, 1, H - 8); R(c, IRON[1], 4, H - 6, W - 8, 2); R(c, IRON[1], W - 6, 4, 2, H - 8);   // the iron band
+  for (let x = 34; x < W - 30; x += 16) { for (const y of [5, H - 6]) { R(c, IRON[4], x, y); R(c, IRON[0], x + 1, y); } }
+  for (let y = 34; y < H - 30; y += 16) { for (const x of [5, W - 6]) { R(c, IRON[4], x, y); R(c, IRON[0], x, y + 1); } }
+  R(c, INK, 7, 7, W - 14, H - 14); R(c, GOLD[1], 8, 8, W - 16, H - 16); R(c, DEEP[1], 9, 9, W - 18, H - 18);
+  // the page: a faint diaper of small lozenges, darker under the head
+  for (let y = 42, k = 0; y < H - 12; y += 9, k++) for (let x = 16 + (k & 1) * 9; x < W - 14; x += 18) grid(c, x - 1, y - 1, ['.#.', '#.#', '.#.'], { '#': DEEP[2] });
+  R(c, DEEP[0], 9, 9, W - 18, 22); R(c, GOLD[1], 9, 31, W - 18, 1); R(c, INK, 9, 32, W - 18, 1); R(c, DEEP[0], 9, 33, W - 18, 1);
+  for (const x of [26, W - 29]) grid(c, x, 30, ['.4.', '454', '.2.'], GP);
+  for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) cornerGuard(c, fx, fy, W, H);
+  for (const [x, y] of [[W >> 1, H - 5], [4, H >> 1], [W - 5, H >> 1]]) grid(c, x - 3, y - 3, ['..ooo..', '.o454o.', 'o45p32o', 'o4ppp2o', 'o3pp21o', '.o221o.', '..ooo..'], GP);
+});
+// a sunk panel on the page
+function panel(ctx, x, y, w, h) {
+  ctx.drawImage(cached('panel' + w + 'x' + h, w, h, (c) => {
+    R(c, DEEP[3], 1, 0, w - 2, h); R(c, DEEP[3], 0, 1, w, h - 2); R(c, DEEP[0], 1, 1, w - 2, h - 2); R(c, INK, 1, 1, w - 2, 1); R(c, INK, 1, 1, 1, h - 2); R(c, DEEP[4], 2, h - 1, w - 4, 1); R(c, DEEP[4], w - 1, 2, 1, h - 4);
+    for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) grid(c, fx ? w - 4 : 0, fy ? h - 4 : 0, ['.ggg', 'gg..', 'g...', 'g...'], { g: GOLD[1] }, !!fx, !!fy);
+  }), x, y);
+}
+// a pointed-arch niche in cold stone, for the hero to stand in
+const nicheArt = (w, h) => cached('niche' + w + 'x' + h, w, h, (c) => {
+  R(c, INK, 0, 0, w, h); R(c, STONE[3], 1, 1, w - 2, h - 2); R(c, STONE[5], 1, 1, w - 2, 1); R(c, STONE[4], 1, 2, 1, h - 3); R(c, STONE[1], w - 2, 2, 1, h - 3); R(c, STONE[1], 2, h - 2, w - 3, 1);
+  const iw = w - 10, span = iw, x0 = 5, top = 5, base = h - 9;
+  for (let i = 0; i < iw; i++) {   // an equilateral arch: each side is struck from the opposite springing
+    const dx = i < iw / 2 ? iw - i - 0.5 : i + 0.5, rise = Math.sqrt(Math.max(0, span * span - dx * dx)), ay = Math.max(top, Math.round(top + span * 0.87 - rise));
+    R(c, INK, x0 + i, ay - 1, 1, base - ay + 1); R(c, DEEP[1], x0 + i, ay, 1, base - ay);
+    R(c, i < iw / 2 ? STONE[6] : STONE[1], x0 + i, ay - 2, 1, 1);
+  }
+  R(c, INK, x0 - 1, top + Math.round(span * 0.87) - 2, 1, base - top - Math.round(span * 0.87) + 2); R(c, INK, x0 + iw, top + Math.round(span * 0.87) - 2, 1, base - top - Math.round(span * 0.87) + 2);
+  // light from the upper left falls across the back of the niche in two hard bands
+  c.save(); c.beginPath(); for (let i = 0; i < iw; i++) { const dx = i < iw / 2 ? iw - i - 0.5 : i + 0.5, ay = Math.max(top, Math.round(top + span * 0.87 - Math.sqrt(Math.max(0, span * span - dx * dx)))); c.rect(x0 + i, ay, 1, base - ay); } c.clip();
+  for (let j = top; j < base; j++) { const e = x0 + Math.round((j - top) * 0.55); R(c, DEEP[2], e - 8, j, Math.round(iw * 0.5), 1); R(c, DEEP[3], e, j, Math.round(iw * 0.22), 1); }
+  c.fillStyle = screen(DEEP[0], 8); c.fillRect(x0, base - 14, iw, 14); R(c, DEEP[0], x0, base - 5, iw, 5);
+  c.restore();
+  // the plinth he stands on
+  R(c, INK, 3, base - 1, w - 6, 1); R(c, STONE[6], 3, base, w - 6, 1); R(c, STONE[4], 3, base + 1, w - 6, 2); R(c, STONE[2], 4, base + 3, w - 8, 3); R(c, INK, 3, base + 3, 1, 3); R(c, INK, w - 4, base + 3, 1, 3);
+  for (let x = 8; x < w - 8; x += 7) R(c, STONE[1], x, base + 3, 1, 3);
+});
+// parchment for the castle map: clusters of foxing, a burnt edge, a deckle
+const parchArt = (w, h) => cached('parch' + w + 'x' + h, w, h, (c) => {
+  let seed = 7 + w * 31 + h; const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) >>> 8) / 16777216;
+  R(c, HALL[7], 1, 0, w - 2, h); R(c, HALL[7], 0, 1, w, h - 2);
+  const BLOT = [['.##..', '####.', '.####', '..##.'], ['.###...', '######.', '.######', '..###..'], ['##.', '###', '.##'], ['..##....', '.#####..', '########', '.######.', '...###..']];
+  for (let i = 0; i < (w * h) / 2600; i++) grid(c, Math.floor(rnd() * (w - 10)) + 1, Math.floor(rnd() * (h - 8)) + 1, BLOT[Math.floor(rnd() * BLOT.length)], { '#': HALL[6] }, rnd() < 0.5, rnd() < 0.5);
+  // the edge: a burnt band whose depth wanders in runs, then nicks out of the outline itself
+  const edge = (len, put) => { let d = 2, run = 0; for (let i = 0; i < len; i++) { if (--run < 0) { d = 1 + Math.floor(rnd() * 3); run = 3 + Math.floor(rnd() * 9); } put(i, d); } };
+  edge(w, (i, d) => { R(c, HALL[6], i, 0, 1, d + 2); R(c, HALL[5], i, 0, 1, d); }); edge(w, (i, d) => { R(c, HALL[6], i, h - d - 2, 1, d + 2); R(c, HALL[5], i, h - d, 1, d); });
+  edge(h, (i, d) => { R(c, HALL[6], 0, i, d + 2, 1); R(c, HALL[5], 0, i, d, 1); }); edge(h, (i, d) => { R(c, HALL[6], w - d - 2, i, d + 2, 1); R(c, HALL[5], w - d, i, d, 1); });
+  for (let i = 0; i < (w + h) / 26; i++) { const along = rnd() < w / (w + h), far = rnd() < 0.5, p = 6 + Math.floor(rnd() * ((along ? w : h) - 16)), n = 2 + Math.floor(rnd() * 4); if (along) { c.clearRect(p, far ? h - 1 : 0, n, 1); R(c, HALL[4], p - 1, far ? h - 2 : 1, n + 2, 1); } else { c.clearRect(far ? w - 1 : 0, p, 1, n); R(c, HALL[4], far ? w - 2 : 1, p - 1, 1, n + 2); } }
+  c.clearRect(0, 0, 2, 1); c.clearRect(0, 0, 1, 2); c.clearRect(w - 2, 0, 2, 1); c.clearRect(w - 1, 0, 1, 2); c.clearRect(0, h - 1, 2, 1); c.clearRect(0, h - 2, 1, 2); c.clearRect(w - 2, h - 1, 2, 1); c.clearRect(w - 1, h - 2, 1, 2);
+});
+// a button the book draws for touch and mouse; on a keyboard or pad the same place names the key instead
+function action(ctx, m, s, x, y, act, live = true) {
+  const w = textW(s) + 14;
+  ctx.drawImage(cached('act' + s + live, w, 15, (c) => { oct(c, INK, 0, 0, w, 15, 3); oct(c, live ? GOLD[3] : IRON[3], 0, 0, w, 15, 3, 1); oct(c, live ? PURPLE[1] : IRON[1], 0, 0, w, 15, 3, 2); R(c, live ? PURPLE[2] : IRON[2], 4, 2, w - 8, 1); text(c, s, 7, 4, live ? MOON : FAINT); }), x, y);
+  m.hot.push({ x: x - 3, y: y - 4, w: w + 6, h: 23, ...act }); return w;
+}
+const row = (ctx, k, v, x, y, w, col = MOON) => { text(ctx, k, x, y, DIM); text(ctx, v, x + w, y, col, { align: 1 }); for (let dx = x + textW(k) + 4; dx < x + w - textW(v) - 4; dx += 4) R(ctx, DEEP[3], dx, y + 6); };
+
+const CLASS_NOTE = { slash: 'ONE HAND. A FLAT CUT ACROSS THE BODY.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
+const PENNANT = ['ooooooo', 'oPPpppo', 'oPppppo', 'opppppo', '.oppko.', '..oko..', '...o...'];
+export function drawMenu(ctx) {
+  const m = G.menu, s = G.save, safe = G.safe || NOSAFE, touch = lastDevice === 'touch';
+  const W = Math.min(G.vw - 8 - safe.l - safe.r, 428) & ~1, H = Math.min(G.vh - 8 - safe.t - safe.b, 206), x = safe.l + ((G.vw - safe.l - safe.r - W) >> 1), y = safe.t + ((G.vh - safe.t - safe.b - H) >> 1);
+  veil(ctx, 0, 0, G.vw, G.vh, NIGHT, 12); ctx.drawImage(bookArt(W, H), x, y); m.hot = [];
+  // page names across the head; the castle's bell hangs between them and the way out
+  let tx = x + 30;
+  PAGES.forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } m.hot.push({ x: tx - 12, y: y + 4, w: w + 24, h: 30, page: i }); tx += w + 24; });
+  if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
+  else text(ctx, label('menu') + ' CLOSE', x + W - 16, y + 17, FAINT, { align: 1 });
+  grid(ctx, Math.min(x + W - 16 - (touch ? 30 : textW(label('menu') + ' CLOSE') + 8) - 12, Math.max(tx, x + (W >> 1) - 4)), y + 13, BELL_S, GP);
+  const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10), pitch = Hc >= 150 ? 10 : 9;
+  if (!touch) text(ctx, (m.page === 1 ? '↑ ↓ CHOOSE    ' : '') + '← → TURN THE PAGE', x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  if (m.page === 0) {
+    // the hero in his niche
+    const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
+    ctx.drawImage(nicheArt(nw, nh), X, Y); draw(ctx, 'hero', 'idle_0', X + (nw >> 1) + 1, Y + nh - 9);
+    ctx.drawImage(cached('name' + nw, nw, 11, (c) => { oct(c, INK, 0, 0, nw, 11, 2); oct(c, GOLD[1], 0, 0, nw, 11, 2, 1); oct(c, DEEP[0], 0, 0, nw, 11, 2, 2); text(c, 'JAMIE', nw / 2, 2, GOLD[4], { align: 0.5, shadow: null }); }), X, Y + nh + 2);
+    const ax = X + nw + 8, aw = clamp(Math.round((Wc - nw - 16) * 0.44), 124, 160); let ry = Y + 6;
+    panel(ctx, ax, Y, aw, Hc);
+    for (const r of [['LEVEL', s.lvl, GOLD[4]], ['LIFE', s.hp + ' / ' + s.hpMax, RED[5]], ['MANA', s.mp + ' / ' + s.mpMax, BLUE[4]], 0, ['STRENGTH', s.str], ['CONSTITUTION', s.con], ['LUCK', s.lck], 0, ['ATTACK', atkPower()], ['DEFENCE', Math.floor(s.con / 3)], 0, ['EXPERIENCE', s.xp], ['NEXT LEVEL', xpFor(s.lvl) - s.xp]]) { if (!r) { R(ctx, DEEP[2], ax + 6, ry + 1, aw - 12, 1); ry += 5; continue; } row(ctx, r[0], r[1], ax + 7, ry, aw - 14, r[2]); ry += pitch; }
+    { const bw = aw - 14, fw = Math.round((bw * s.xp) / xpFor(s.lvl)); if (ry + 6 < Y + Hc) { R(ctx, INK, ax + 6, ry, bw + 2, 5); R(ctx, GOLD[0], ax + 7, ry + 1, bw, 3); R(ctx, GOLD[4], ax + 7, ry + 1, fw, 1); R(ctx, GOLD[2], ax + 7, ry + 2, fw, 2); for (let k = 1; k < 4; k++) R(ctx, fw > (bw * k) / 4 ? GOLD[1] : GOLD[1], ax + 7 + Math.round((bw * k) / 4), ry + 2, 1, 2); } }
+    // in hand, the draught, the tally
+    const bx = ax + aw + 6, bw = X + Wc - bx, wpn = WEAPONS[s.equip]; let by = Y + 6;
+    panel(ctx, bx, Y, bw, 76 + (touch ? 6 : 0)); panel(ctx, bx, Y + 80 + (touch ? 6 : 0), bw, Hc - 80 - (touch ? 6 : 0));
+    ctx.drawImage(slotArt(0), bx + 6, by); iconIn(ctx, 'props', 'icon_' + s.equip, bx + 8, by + 2, 24, 24);
+    { const nm = wrap(wpn.name, bw - 46); if (nm.length > 1) { text(ctx, nm[0], bx + 40, by + 1, GOLD[4]); text(ctx, nm[1], bx + 40, by + 11, GOLD[4]); } else { text(ctx, 'IN HAND', bx + 40, by + 1, DIM); text(ctx, nm[0], bx + 40, by + 11, GOLD[4]); } text(ctx, 'ATTACK +' + wpn.atk, bx + 40, by + 21, PALE); }
+    by += 34; ctx.drawImage(slotArt(0), bx + 6, by); iconIn(ctx, 'props', 'vial', bx + 8, by + 2, 24, 24);
+    text(ctx, DRAUGHT.name, bx + 40, by + 1, DIM); text(ctx, '× ' + s.vials, bx + 40, by + 11, s.vials ? RED[5] : FAINT); text(ctx, '+' + DRAUGHT.heal + ' LIFE', bx + 40 + textW('× ' + s.vials) + 10, by + 11, PALE);
+    const can = s.vials > 0 && s.hp < s.hpMax;
+    if (touch) action(ctx, m, 'DRINK', bx + 40, by + 21, { drink: true }, can); else text(ctx, label('jump') + ': DRINK', bx + 40, by + 21, can ? GOLD[4] : FAINT);
+    by = Y + 86 + (touch ? 6 : 0); const t = Math.floor(s.time / 60);
+    for (const r of [['GOLD', s.gold, GOLD[4]], ['SLAIN', s.kills], ['TIME', String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')], ['ARMS FOUND', s.weapons.length + ' / ' + Object.keys(WEAPONS).length]]) { if (by + 9 > Y + Hc) break; row(ctx, r[0], r[1], bx + 7, by, bw - 14, r[2]); by += pitch; }
+  } else if (m.page === 1) {
+    // the rack: every weapon centred in a 24 x 24 slot on a fixed grid
+    const cols = 3, P = 32, n = s.weapons.length, rows = Math.max(Math.ceil(n / cols), Math.floor((Hc - 8) / P)), gx = X + 6, gy = Y + 6 + ((Hc - 12 - rows * P + 4) >> 1);
+    panel(ctx, X, Y, cols * P + 8, Hc);
+    for (let i = 0; i < rows * cols; i++) { const sx = gx + (i % cols) * P, sy = gy + Math.floor(i / cols) * P, id = s.weapons[i];
+      if (!id) { ctx.drawImage(cached('slotE', 28, 28, (c) => { R(c, INK, 1, 0, 26, 28); R(c, INK, 0, 1, 28, 26); R(c, DEEP[3], 1, 1, 26, 26); R(c, DEEP[1], 2, 2, 24, 24); R(c, INK, 2, 2, 24, 1); R(c, INK, 2, 2, 1, 24); grid(c, 12, 12, ['.#.', '#.#', '.#.'], { '#': DEEP[3] }); }), sx, sy); continue; }
+      ctx.drawImage(slotArt(i === m.sel ? 1 : 0), sx, sy); iconIn(ctx, 'props', 'icon_' + id, sx + 2, sy + 2, 24, 24);
+      if (id === s.equip) grid(ctx, sx + 20, sy - 2, PENNANT, GP);   // a scarf-purple pennant marks the one in hand
+      m.hot.push({ x: sx - 2, y: sy - 2, w: P, h: P, sel: i }); }
+    const dx = X + cols * P + 14, dw = X + Wc - dx, id = s.weapons[m.sel], w = WEAPONS[id], inHand = id === s.equip;
+    panel(ctx, dx, Y, dw, Hc); const px = dx + 8, pw = dw - 16;
+    if (titleW(w.name) <= pw) title(ctx, w.name, px, Y + 6, GOLD[4]); else text(ctx, w.name, px, Y + 9, GOLD[4]);
+    R(ctx, GOLD[1], px, Y + 21, pw, 1); grid(ctx, px + pw - 3, Y + 20, ['.4.', '454', '.2.'], GP);
+    text(ctx, w.cls, px, Y + 27, PURPLE[4]); text(ctx, 'ATTACK +' + w.atk, px + pw, Y + 27, MOON, { align: 1 });
+    if (!inHand) { const d = w.atk - WEAPONS[s.equip].atk; text(ctx, (d >= 0 ? '+' : '') + d + ' ON THE ONE IN HAND', px + pw, Y + 37, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
+    let ly = Y + (Hc >= 140 ? 51 : 48); for (const l of wrap(w.text, pw)) { text(ctx, l, px, ly, PALE); ly += 10; }
+    ly += 4; for (const l of wrap(CLASS_NOTE[w.cls] || '', pw)) { if (ly + 28 > Y + Hc) break; text(ctx, l, px, ly, DIM); ly += 10; }
+    const ay = Y + Hc - 22;
+    if (inHand) { grid(ctx, px, ay + 3, PENNANT, GP); text(ctx, 'IN HAND', px + 11, ay + 4, PURPLE[4]); }
+    else if (touch) action(ctx, m, 'TAKE IN HAND', px, ay, { equip: true }); else text(ctx, label('jump') + ': TAKE IN HAND', px, ay + 4, GOLD[4]);
+  } else {
+    // the chart of the castle, a grid of screens inked on parchment
+    const all = Object.values(ROOMS), mw = Math.max(...all.map((r) => r.mapX + r.mapW)), mh = Math.max(...all.map((r) => r.mapY + r.mapH));
+    const sc = clamp(Math.min(Math.floor((Wc - 36) / (mw * CW)), Math.floor((Hc - 58) / (mh * CH))), 1, 4), cw = CW * sc, ch = CH * sc;
+    const ox = X + Math.round((Wc - mw * cw) / 2), oy = Y + 26 + Math.round((Hc - 46 - mh * ch) / 2);
+    ctx.drawImage(parchArt(Wc, Hc), X, Y);
+    // the neatline, ticked off in screens, and the surveyor's lattice inside it
+    const nx = X + 7, ny = Y + 23, nw = Wc - 14, nh = Hc - 43;
+    R(ctx, HALL[4], nx, ny, nw, 1); R(ctx, HALL[4], nx, ny + nh - 1, nw, 1); R(ctx, HALL[4], nx, ny, 1, nh); R(ctx, HALL[4], nx + nw - 1, ny, 1, nh);
+    for (let gx = ox - Math.floor((ox - nx - 2) / cw) * cw; gx < nx + nw - 2; gx += cw) { R(ctx, HALL[4], gx, ny + 1, 1, 2); R(ctx, HALL[4], gx, ny + nh - 3, 1, 2); for (let gy = oy - Math.floor((oy - ny - 4) / ch) * ch; gy < ny + nh - 3; gy += ch) R(ctx, HALL[5], gx, gy); }
+    for (let gy = oy - Math.floor((oy - ny - 2) / ch) * ch; gy < ny + nh - 2; gy += ch) { R(ctx, HALL[4], nx + 1, gy, 2, 1); R(ctx, HALL[4], nx + nw - 3, gy, 2, 1); }
+    drawMap(ctx, ox, oy, sc, CHART);
+    const [pcx, pcy] = cellOf(); marker(ctx, ox + pcx * cw + (cw >> 1), oy + pcy * ch + (ch >> 1), true);
+    title(ctx, 'Castle Velscour', X + 9, Y + 6, INK, { shadow: HALL[6] });
+    text(ctx, G.room.name, X + Wc - 9, Y + 10, HALL[3], { align: 1, shadow: null });
+    const seen = Object.keys(s.seen).length, total = all.reduce((n, r) => n + r.mapW * r.mapH, 0);
+    text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', X + Wc - 9, Y + Hc - 14, INK, { align: 1, shadow: null });
+    grid(ctx, X + 9, Y + Hc - 17, BELL_S, { 1: HALL[4], 2: HALL[4], 3: HALL[3], 4: HALL[3], 5: HALL[4] }); marker(ctx, X + 30, Y + Hc - 11, true); text(ctx, 'YOU', X + 38, Y + Hc - 14, HALL[3], { shadow: null });
+  }
+}
+
+// ---- death: the screen closes in as a blood-dark dither, then the castle has its say
+export function drawDeath(ctx) {
+  const p = G.player; if (!p || !(p.dead > 60)) return;
+  veil(ctx, 0, 0, G.vw, G.vh, RED[0], Math.min(12, Math.floor((p.dead - 60) / 10) * 2));
+  if (p.dead <= 110) return;
+  const s = 'The Castle Keeps You', w = (titleW(s) + 80) & ~1, a = cached('death', w, 40, (c) => {
+    for (let j = 0; j < 30; j++) { const ins = Math.round((Math.abs(j + 0.5 - 15) / 15) * 12); R(c, INK, ins, 10 + j, w - ins * 2, 1); if (j > 0 && j < 29) R(c, RED[0], ins + 2, 10 + j, w - ins * 2 - 4, 1); }
+    R(c, RED[3], 16, 13, w - 32, 1); R(c, RED[2], 16, 36, w - 32, 1);
+    R(c, INK, w / 2 - 7, 0, 14, 14); R(c, RED[0], w / 2 - 6, 1, 12, 12); grid(c, w / 2 - 5, 1, BELL_S, { 1: RED[2], 2: RED[3], 3: RED[4], 4: RED[5], 5: MOON });
+    title(c, s, w / 2, 19, RED[4], { align: 0.5 });
+  });
+  wipeDraw(ctx, a, Math.round(G.vw / 2 - w / 2), Math.round(G.vh / 2) - 30, clamp((p.dead - 110) / 16, 0, 1));
+  if (p.dead > 150 && (G.tick >> 4) & 1) text(ctx, (lastDevice === 'touch' ? 'TAP JUMP' : 'PRESS ' + label('jump')) + ' TO RISE AGAIN', G.vw / 2, Math.round(G.vh / 2) + 16, MOON, { align: 0.5 });
+}
+
+// ---- touch controls, drawn in the HUD's iron and gold wherever input.js has put their hit areas
+const ACCENT = { jump: BLUE, attack: RED, dash: PURPLE, menu: GOLD };
+const keyArt = (a, w, h, on) => cached('key' + a + w + 'x' + h + on, w, h, (c) => {
+  const cut = h > 20 ? 5 : 3, A = ACCENT[a], s = label(a) || a.toUpperCase();
+  oct(c, INK, 0, 0, w, h, cut); oct(c, on ? GOLD[5] : GOLD[2], 0, 0, w, h, cut, 1); oct(c, INK, 0, 0, w, h, cut, 2); oct(c, on ? A[1] : IRON[1], 0, 0, w, h, cut, 3);
+  if (!on) { R(c, GOLD[4], cut + 1, 1, w - cut * 2 - 2, 1); R(c, GOLD[1], cut + 1, h - 2, w - cut * 2 - 2, 1); R(c, IRON[2], cut + 2, 3, w - cut * 2 - 4, 1); }
+  const ty = ((h - 7) >> 1) + (on ? 1 : 0) - (h > 20 ? 2 : 0); text(c, s, w / 2, ty, on ? MOON : PALE, { align: 0.5 });
+  if (h > 20) { const bw = Math.min(w - 16, 18); R(c, INK, (w - bw) / 2 - 1, ty + 10, bw + 2, 4); R(c, A[on ? 4 : 2], (w - bw) / 2, ty + 11, bw, 2); R(c, A[on ? 5 : 3], (w - bw) / 2, ty + 11, bw - 4, 1); }
+});
+const stickArt = (r) => cached('stick' + r, r * 2 + 3, r * 2 + 3, (c) => {
+  const m = r + 1; disc(c, INK, m, m, r + 1); disc(c, GOLD[2], m, m, r);
+  c.save(); c.beginPath(); c.rect(0, 0, m * 2 + 1, m); c.clip(); disc(c, GOLD[4], m, m, r); c.restore(); c.save(); c.beginPath(); c.rect(m + (r >> 1), m, r, r + 2); c.clip(); disc(c, GOLD[1], m, m, r); c.restore();
+  disc(c, INK, m, m, r - 2); c.globalCompositeOperation = 'destination-out'; disc(c, '#000', m, m, r - 3); c.globalCompositeOperation = 'source-over';
+  c.save(); c.beginPath(); for (let j = -r; j <= r; j++) { const hw = Math.round(Math.sqrt((r - 3) * (r - 3) + (r - 3) * 0.8 - j * j)) || 0; if (hw > 0) c.rect(m - hw, m + j, hw * 2 + 1, 1); } c.clip(); c.fillStyle = screen(IRON[0], 8); c.fillRect(0, 0, m * 2 + 1, m * 2 + 1); c.restore();
+  const A = ['..3..', '.343.', '34443']; grid(c, m - 2, 5, A, GP); grid(c, m - 2, m * 2 - 7, A, GP, false, true);
+  const S = ['..3', '.34', '344', '.34', '..3']; grid(c, 5, m - 2, S, GP); grid(c, m * 2 - 7, m - 2, S, GP, true);
+});
+const nubArt = (r, on) => cached('nub' + r + on, r * 2 + 3, r * 2 + 3, (c) => {
+  const m = r + 1; disc(c, INK, m, m, r + 1); disc(c, on ? GOLD[4] : GOLD[2], m, m, r); disc(c, INK, m, m, r - 1); disc(c, on ? PURPLE[2] : IRON[2], m, m, r - 2);
+  c.save(); c.beginPath(); c.rect(0, 0, m * 2, m - 1); c.clip(); disc(c, on ? PURPLE[3] : IRON[3], m, m, r - 2); c.restore();
+  grid(c, m - 2, m - 2, ['..4..', '.454.', '45554', '.454.', '..4..'], GP);
+});
+export function drawTouch(ctx) {
+  if (!touchActive()) return; const T = touchUI, st = T.stick;
+  const bx = Math.round(st.on ? st.x : st.restX), by = Math.round(st.on ? st.y : st.restY), nr = Math.round(st.r * 0.42);
+  ctx.drawImage(stickArt(st.r), bx - st.r - 1, by - st.r - 1); ctx.drawImage(nubArt(nr, st.on ? 1 : 0), bx + Math.round(st.on ? st.nx : 0) - nr - 1, by + Math.round(st.on ? st.ny : 0) - nr - 1);
+  for (const a of Object.keys(T.btn)) { const b = T.btn[a]; ctx.drawImage(keyArt(a, b.w, b.h, T.down(a) ? 1 : 0), b.x, b.y); }
 }

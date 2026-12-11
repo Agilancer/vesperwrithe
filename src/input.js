@@ -5,7 +5,7 @@ const src = { key: {}, pad: {}, touch: {} };
 export const held = {}, pressed = {}; let prev = {};
 export let lastDevice = 'key';
 
-addEventListener('keydown', (e) => { const a = KEYS[e.code]; if (a) { src.key[a] = true; lastDevice = 'key'; e.preventDefault(); } });
+addEventListener('keydown', (e) => { const a = KEYS[e.code]; if (a) { src.key[a] = true; lastDevice = 'key'; document.body.classList.remove('pad'); e.preventDefault(); } });
 addEventListener('keyup', (e) => { const a = KEYS[e.code]; if (a) { src.key[a] = false; e.preventDefault(); } });
 addEventListener('blur', () => { src.key = {}; src.touch = {}; });
 
@@ -52,25 +52,54 @@ function pollPad() {
   if (any && lastDevice !== 'pad') { lastDevice = 'pad'; document.body.classList.add('pad'); }
 }
 export function poll() {
-  pollPad();
+  pollPad(); taps.length = 0; if (tapQ.length) { taps.push(...tapQ); tapQ = []; }
   for (const a of ACTIONS) { const h = !!(src.key[a] || src.pad[a] || src.touch[a]); pressed[a] = h && !prev[a]; held[a] = h; }
   prev = { ...held };
 }
-// button names for prompts on whatever is in the player's hands
-export const label = (a) => (lastDevice === 'pad' ? ({ ps: { jump: 'CROSS', attack: 'SQUARE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS' }, switch: { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: '+' } }[padFamily] || { jump: 'A', attack: 'X', dash: 'B', up: 'UP', menu: 'START' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', dash: 'DASH', up: 'UP', menu: 'MENU' }[a] : { jump: 'SPACE', attack: 'J', dash: 'SHIFT', up: 'UP', menu: 'ENTER' }[a]);
+// button names for prompts on whatever is in the player's hands (8BitDo pads carry Nintendo's lettering)
+const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS' }, switch: { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: '+' }, '8bitdo': { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: 'START' } };
+export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', dash: 'B', up: 'UP', menu: 'START' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', dash: 'DASH', up: 'UP', menu: 'MENU' }[a] : { jump: 'SPACE', attack: 'J', dash: 'SHIFT', up: 'UP', menu: 'ENTER' }[a]);
 
-// ---- touch: a stick on the left, three buttons and a menu key on the right
+// ---- touch: a thumb stick on the left, JUMP / STRIKE / DASH on the right and a MENU key under the minimap.
+// The controls are pixel art drawn on the game canvas (ui.js, drawTouch). What lives in the DOM is only a set of
+// invisible hit areas laid exactly over them. `touchUI` is the one description both sides read, in logical pixels.
 export const isTouch = () => /[?&]touch=1/.test(location.search) || (!/[?&]touch=0/.test(location.search) && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window));
+export const touchUI = { on: false, zone: { x: 0, y: 0, w: 0, h: 0 }, stick: { on: false, x: 0, y: 0, nx: 0, ny: 0, r: 26, restX: 40, restY: 150 }, btn: {}, down: (a) => !!src.touch[a] };
+export const touchActive = () => touchUI.on && lastDevice === 'touch';
+// taps and clicks that landed on the game canvas since the last tick, in logical pixels (the pause book reads them)
+export const taps = []; let tapQ = [];
+let view = { vw: 480, vh: 270, css: 2, left: 0, top: 0, safe: { l: 0, r: 0, t: 0, b: 0 } }, hits = null;
+addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch' && lastDevice !== 'touch') { lastDevice = 'touch'; document.body.classList.remove('pad'); }
+  tapQ.push({ x: (e.clientX - view.left) / view.css, y: (e.clientY - view.top) / view.css }); if (tapQ.length > 8) tapQ.shift();
+});
+// main.js calls this whenever the canvas is resized: v = { vw, vh, css (CSS px per logical px), left, top, safe }
+export function layoutTouch(v) {
+  view = v; const T = touchUI, cl = (x, a, b) => Math.max(a, Math.min(b, x));
+  const u = cl(Math.round(58 / v.css), 26, 58), m = 5, R = v.vw - m - v.safe.r, B = v.vh - m - v.safe.b, jw = u + 6, sw = u + 12, dw = u + 6, dh = Math.round(u * 0.74);
+  T.btn.jump = { x: R - jw, y: B - u, w: jw, h: u };
+  T.btn.attack = { x: R - jw - 4 - sw, y: B - u - 3, w: sw, h: u };
+  T.btn.dash = { x: R - dw, y: B - u - 4 - dh, w: dw, h: dh };
+  T.btn.menu = { x: R - 35, y: v.safe.t + 28, w: 35, h: 15 };     // the minimap ends at y = 23; this sits clear below it
+  T.stick.r = cl(Math.round(50 / v.css), 22, 50); T.stick.restX = m + v.safe.l + T.stick.r + 6; T.stick.restY = B - T.stick.r - 4;
+  T.zone = { x: 0, y: 40 + v.safe.t, w: Math.floor(v.vw * 0.46), h: v.vh - 40 - v.safe.t };
+  if (!hits) return;
+  const put = (el, r) => { el.style.left = v.left + r.x * v.css + 'px'; el.style.top = v.top + r.y * v.css + 'px'; el.style.width = r.w * v.css + 'px'; el.style.height = r.h * v.css + 'px'; };
+  put(hits.zone, T.zone); for (const a of Object.keys(T.btn)) put(hits[a], T.btn[a]);
+}
 export function initTouch() {
-  if (!isTouch()) return; document.body.classList.add('touch');
+  if (!isTouch()) return; document.body.classList.add('touch'); touchUI.on = true; lastDevice = 'touch';
   const el = document.createElement('div'); el.id = 'touch';
-  el.innerHTML = '<div class="tzone"><div class="tpad"><i></i></div></div><div class="tact"><button class="tbtn t-jump" data-a="jump">Jump</button><button class="tbtn t-attack" data-a="attack">Strike</button><button class="tbtn t-dash" data-a="dash">Dash</button><button class="tbtn t-menu" data-a="menu">Menu</button></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
+  el.innerHTML = '<div class="hit tzone"></div><div class="hit tbtn" data-a="jump" aria-label="Jump"></div><div class="hit tbtn" data-a="attack" aria-label="Strike"></div><div class="hit tbtn" data-a="dash" aria-label="Dash"></div><div class="hit tbtn" data-a="menu" aria-label="Menu"></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
   document.body.appendChild(el);
-  const zone = el.querySelector('.tzone'), pad = el.querySelector('.tpad'), nub = pad.querySelector('i'); let id = null, cx = 0, cy = 0;
-  const set = (dx, dy) => { const d = Math.hypot(dx, dy), r = 46, k = d > r ? r / d : 1; nub.style.transform = `translate(${dx * k}px,${dy * k}px)`; src.touch.left = dx < -14; src.touch.right = dx > 14; src.touch.up = dy < -26; src.touch.down = dy > 22; };
-  zone.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; id = t.identifier; cx = t.clientX; cy = t.clientY; pad.style.left = cx + 'px'; pad.style.top = cy + 'px'; pad.classList.add('on'); set(0, 0); lastDevice = 'touch'; document.body.classList.remove('pad'); e.preventDefault(); }, { passive: false });
+  const zone = el.querySelector('.tzone'), st = touchUI.stick; let id = null, cx = 0, cy = 0; hits = { zone };
+  const touched = () => { lastDevice = 'touch'; document.body.classList.remove('pad'); };
+  // the stick floats: it centres itself wherever the thumb lands. Thresholds are in CSS pixels, so the throw feels the same on every screen
+  const set = (dx, dy) => { const d = Math.hypot(dx, dy), r = st.r * view.css, k = d > r ? r / d : 1; st.nx = (dx * k) / view.css; st.ny = (dy * k) / view.css; src.touch.left = dx < -14; src.touch.right = dx > 14; src.touch.up = dy < -26; src.touch.down = dy > 22; };
+  zone.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; id = t.identifier; cx = t.clientX; cy = t.clientY; st.on = true; st.x = (cx - view.left) / view.css; st.y = (cy - view.top) / view.css; set(0, 0); touched(); e.preventDefault(); }, { passive: false });
   zone.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === id) set(t.clientX - cx, t.clientY - cy); e.preventDefault(); }, { passive: false });
-  const end = (e) => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; set(0, 0); pad.classList.remove('on'); } };
+  const end = (e) => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; set(0, 0); st.on = false; } };
   zone.addEventListener('touchend', end); zone.addEventListener('touchcancel', end);
-  for (const b of el.querySelectorAll('.tbtn')) { const a = b.dataset.a, on = (e) => { src.touch[a] = true; b.classList.add('on'); lastDevice = 'touch'; e.preventDefault(); }, off = (e) => { src.touch[a] = false; b.classList.remove('on'); e.preventDefault(); }; b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); }
+  for (const b of el.querySelectorAll('.tbtn')) { const a = b.dataset.a, on = (e) => { src.touch[a] = true; touched(); e.preventDefault(); }, off = (e) => { src.touch[a] = false; e.preventDefault(); }; hits[a] = b; b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off, { passive: false }); b.addEventListener('touchcancel', off, { passive: false }); }
+  layoutTouch(view);
 }

@@ -39,7 +39,7 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **Six weapons** across those classes, each drawn at the angle every frame needs, with its own smear.
 * **The dead**: Gravewalkers, Mourners and Gate Corpses claw up through the floor, shamble, lunge, and come
   apart: heads, arms, legs and torsos fly, the legs stand pumping for a heartbeat, blood stays where it lands.
-* **RPG**: life, mana, experience and levels, strength / constitution / luck, crits, gold, blood vials, chests,
+* **RPG**: life, mana, experience and levels, strength / constitution / luck, crits, gold, Vesper Draughts, chests,
   a three-page pause book (status, arms, castle map), autosave.
 * **Sound**: every effect and both pieces of music are synthesised in the browser.
 
