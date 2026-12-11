@@ -1,6 +1,6 @@
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
-import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, saveRules, saveSpot, clamp } from './state.js';
+import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES } from './castle.js';
@@ -178,8 +178,8 @@ function loop(now) {
   while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; }
   if (n >= 5 || acc < 0) acc = 0; if (n) render();
 }
-function start(fresh) {
-  if (fresh) wipeSave(); G.save = (!fresh && loadSave()) || newSave(); G.player = null;
+function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
+  useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
   unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
@@ -202,10 +202,10 @@ async function boot() {
   resize(); initTouch(); document.body.classList.add('title');
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
-  titleScreen = makeTitle((fresh) => start(fresh)); last = performance.now(); requestAnimationFrame(titleLoop);
+  titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
-  titleScreen.setReady(loadSave());
-  if (Q.has('play')) start(Q.get('play') === 'new');
+  titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
+  if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new');
 }
 boot();

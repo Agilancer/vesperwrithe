@@ -98,7 +98,7 @@ class CastleRoom extends Room {
 }
 
 const occ = new Map(), K = (x, y) => x + ',' + y;
-for (const [id, x, y, w, h] of [['road', 0, 1, 6, 1], ['hall', 6, 0, 4, 2], ['library', 10, 0, 3, 1]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ.set(K(x + i, y + j), id);
+for (const [id, x, y, w, h] of [['road', 0, 1, 6, 1], ['hall', 6, 0, 4, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ.set(K(x + i, y + j), id);
 const cellsOf = (r) => { const c = []; for (let j = 0; j < r.ch; j++) for (let i = 0; i < r.cw; i++) c.push([r.mapX + i, r.mapY + j]); return c; };
 const fits = (x, y, w, h, ok) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (occ.has(K(x + i, y + j)) || !ok(x + i, y + j)) return false; return true; };
 let serial = 0;
@@ -217,19 +217,22 @@ const ITEMS = ['life', 'life', 'mana'];
 function layout() {
   for (const A of AREAS) { A.rooms = []; A.target = 172; }
   const lib = ROOMS.library, hall = ROOMS.hall;
-  // The Marble Cloister opens off the library's east end; a passage under the library joins it to the sealed door
-  // at the east end of the hall's ground floor (the Black Iron Sigil opens it, from the hall side).
+  // The hall's gallery opens east onto the cloister walk, and that onto the Marble Cloister; a passage below joins the
+  // cloister to the sealed door at the east end of the hall's ground floor (the Black Iron Sigil opens it, from the
+  // hall side). The Library is far from here, deep in the Long Library (placed last, below).
   const C3 = AREA.cloister, R3 = rng(1003);
-  const v = place(C3, 13, 0, 2, 1, 'vest'); v.gate = 'none'; v.exits = [{ i: 0, j: 0, dir: 'S' }]; C3.vest = v;
+  const walk = place(C3, 10, 0, 3, 1, 'room');
+  walk.links.push({ dir: 'W', i: 0, j: 0, to: 'hall', ti: 3, tj: 0, f: 15, tf: 18, hx: 12 });
+  Object.assign(hall.doors.find((d) => d.to === 'library'), { to: walk.id, tx: 24, ty: 15 * TILE });
+  const v = place(C3, 13, 0, 2, 1, 'vest'); v.gate = 'none'; C3.vest = v;
   v.exits = [{ i: 1, j: 0, dir: 'E' }, { i: 1, j: 0, dir: 'N' }];
-  v.links.push({ dir: 'W', i: 0, j: 0, to: 'library', ti: 2, tj: 0, f: 15, tf: 16, hx: 12 });
-  lib.door(63, 11, 1, 5, v.id, 1, 15);
+  link(walk, 12, 0, v, 13, 0); walk.fixed = true;
   const passage = place(C3, 10, 1, 3, 1, 'room'); passage.fixed = true;
   passage.links.push({ dir: 'W', i: 0, j: 0, to: 'hall', ti: 3, tj: 1, f: 15, tf: 27, hx: 12 });
   hall.door(111, 22, 1, 5, passage.id, 1, 15);
   passage.fixed = false; const under = place(C3, 13, 1, 2, 1, 'room'); link(passage, 12, 1, under, 13, 1); passage.fixed = true;
   link(v, 13, 0, under, 13, 1);
-  grow(C3, R3); bossRooms(C3, R3);
+  C3.rooms.splice(C3.rooms.indexOf(walk), 1); grow(C3, R3); bossRooms(C3, R3); C3.rooms.unshift(walk);   // the walk takes no part in the growing
   for (const A of AREAS.slice(1)) { const R = rng(1000 + A.k); attachVestibule(A, R); grow(A, R); bossRooms(A, R); }
   // loops inside each area, a warp room near each vestibule, and secrets behind later gates
   for (const A of AREAS) {
@@ -256,6 +259,23 @@ function layout() {
     }
     // chests: one in about every fifth room, some with arms, most with gold
     for (const r of A.rooms) if (r.kind === 'room' && R() < 0.2) r.chest = R() < 0.3 ? 'arms' : 'gold';
+  }
+  // The Library, where the librarian keeps his desk, stands deep in the Long Library: off one of the deeper rooms of
+  // the stacks, with a place to rest beyond its far door.
+  {
+    const S = AREA.stacks, R = rng(3006), [bx, by, bw, bh] = S.box, ok = (x, y) => x >= bx - 2 && y >= by - 2 && x < bx + bw + 2 && y < by + bh + 2, D = depths(S), cand = [];
+    for (const r of S.rooms) if (r.kind === 'room') for (const [cx, cy] of cellsOf(r)) for (const d of [1, -1]) {
+      const i = cx - r.mapX, j = cy - r.mapY; if (j !== r.ch - 1 || !canLink(r, i, j, d > 0 ? 'E' : 'W')) continue;
+      if (fits(d > 0 ? cx + 1 : cx - 4, cy, 4, 1, ok)) cand.push([D.get(r.id) || 0, r, cx, cy, d]);
+    }
+    if (!cand.length) throw new Error('no room for the library in the stacks');
+    cand.sort((a, b) => b[0] - a[0]); const [, r, cx, cy, d] = cand[Math.floor(R() * Math.min(cand.length, Math.max(1, cand.length >> 2)))];
+    lib.mapX = d > 0 ? cx + 1 : cx - 3; lib.mapY = cy; for (let i = 0; i < 3; i++) occ.set(K(lib.mapX + i, cy), 'library');
+    const j = cy - r.mapY, near = { dir: d > 0 ? 'E' : 'W', i: cx - r.mapX, j, to: 'library', ti: d > 0 ? 0 : 2, tj: 0, f: 15, tf: 16, hx: 12 }; r.links.push(near);
+    const sv = place(S, d > 0 ? cx + 4 : cx - 4, cy, 1, 1, 'save'); sv.links.push({ dir: d > 0 ? 'W' : 'E', i: 0, j: 0, to: 'library', ti: d > 0 ? 2 : 0, tj: 0, f: 15, tf: 16, hx: 12 }); sv.side = d > 0 ? 'W' : 'E';
+    const west = d > 0 ? r : sv, east = d > 0 ? sv : r, wy = west === r ? j * CH + 15 : 15, ey = east === r ? j * CH + 15 : 15;
+    Object.assign(lib.doors.find((dd) => dd.to === 'hall'), { to: west.id, tx: west.w * TILE - 24, ty: wy * TILE });
+    lib.door(63, 11, 1, 5, east.id, 1, ey);
   }
 }
 layout();
