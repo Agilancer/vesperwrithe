@@ -1,6 +1,6 @@
 // Keyboard, gamepad and touch, folded into one set of actions.
-export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'dash', 'menu'];
-const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyK: 'jump', KeyZ: 'jump', KeyJ: 'attack', KeyX: 'attack', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyC: 'dash', Enter: 'menu', KeyI: 'menu', Tab: 'menu', Escape: 'menu', KeyE: 'up' };
+export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'dash', 'menu', 'spell'];
+const KEYS = { KeyI: 'spell', KeyV: 'spell', KeyF: 'spell',  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyK: 'jump', KeyZ: 'jump', KeyJ: 'attack', KeyX: 'attack', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyC: 'dash', Enter: 'menu', Tab: 'menu', Escape: 'menu', KeyE: 'up' };
 const src = { key: {}, pad: {}, touch: {} };
 export const held = {}, pressed = {}; let prev = {};
 export let lastDevice = 'key';
@@ -45,7 +45,7 @@ function pollPad() {
     if (p.mapping === 'standard' || k.hat < 0) { d.up ||= btn(12); d.down ||= btn(13); d.left ||= btn(14); d.right ||= btn(15); }
     if (p.axes.length >= 8 && Math.abs(k.rest[6] || 0) < 0.1 && Math.abs(k.rest[7] || 0) < 0.1) { d.left ||= p.axes[6] < -0.5; d.right ||= p.axes[6] > 0.5; d.up ||= p.axes[7] < -0.5; d.down ||= p.axes[7] > 0.5; }
     if (padDebug) padDebug.textContent = `${p.id} | map:'${p.mapping}' | btn:[${p.buttons.map((b, i) => (b.pressed || b.value > 0.5 ? i : -1)).filter((i) => i >= 0)}] | axes:[${Array.from(p.axes).map((a) => a.toFixed(2))}] | hat:${k.hat}`;
-    const ps = { left: d.left || st.left, right: d.right || st.right, up: d.up || st.up || btn(3), down: d.down || st.down, jump: btn(0), attack: btn(2), dash: btn(1) || btn(4) || btn(5) || btn(6) || btn(7), menu: btn(9) || btn(8) };
+    const ps = { left: d.left || st.left, right: d.right || st.right, up: d.up || st.up || btn(3), down: d.down || st.down, jump: btn(0), attack: btn(2), spell: btn(5) || btn(7), dash: btn(1) || btn(4) || btn(6), menu: btn(9) || btn(8) };
     for (const a of ACTIONS) if (ps[a]) { s[a] = true; any = true; padFamily = k.family; }
   }
   known.forEach((v, i) => { if (!seen.has(i)) known.delete(i); });
@@ -60,8 +60,8 @@ export function poll() {
   prev = { ...held };
 }
 // button names for prompts on whatever is in the player's hands (8BitDo pads carry Nintendo's lettering)
-const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS' }, switch: { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: '+' }, '8bitdo': { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: 'START' } };
-export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', dash: 'B', up: 'UP', menu: 'START' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', dash: 'DASH', up: 'UP', menu: 'MENU' }[a] : { jump: 'SPACE', attack: 'J', dash: 'SHIFT', up: 'UP', menu: 'ENTER' }[a]);
+const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS', spell: 'R1' }, switch: { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: '+', spell: 'R' }, '8bitdo': { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: 'START', spell: 'R' } };
+export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', dash: 'B', up: 'UP', menu: 'START', spell: 'RB' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', dash: 'DASH', up: 'UP', menu: 'MENU', spell: 'CAST' }[a] : { jump: 'SPACE', attack: 'J', dash: 'SHIFT', up: 'UP', menu: 'ENTER', spell: 'I' }[a]);
 
 // ---- touch: a thumb stick on the left, JUMP / STRIKE / DASH on the right and a MENU key under the minimap.
 // The controls are pixel art drawn on the game canvas (ui.js, drawTouch). What lives in the DOM is only a set of
@@ -84,6 +84,7 @@ export function layoutTouch(v) {
   T.btn.jump = { x: R - jw, y: B - u, w: jw, h: u };
   T.btn.attack = { x: R - jw - 4 - sw, y: B - u - 3, w: sw, h: u };
   T.btn.dash = { x: R - dw, y: B - u - 4 - dh, w: dw, h: dh };
+  T.btn.spell = { x: R - jw - 4 - sw, y: B - u - 3 - 4 - dh, w: sw, h: dh };
   T.btn.menu = { x: R - 35, y: v.safe.t + 28, w: 35, h: 15 };     // the minimap ends at y = 23; this sits clear below it
   T.stick.r = cl(Math.round(50 / v.css), 22, 50); T.stick.restX = m + v.safe.l + T.stick.r + 6; T.stick.restY = B - T.stick.r - 4;
   T.zone = { x: 0, y: 40 + v.safe.t, w: Math.floor(v.vw * 0.46), h: v.vh - 40 - v.safe.t };
@@ -94,7 +95,7 @@ export function layoutTouch(v) {
 export function initTouch() {
   if (!isTouch()) return; document.body.classList.add('touch'); touchUI.on = true; lastDevice = 'touch';
   const el = document.createElement('div'); el.id = 'touch';
-  el.innerHTML = '<div class="hit tzone"></div><div class="hit tbtn" data-a="jump" aria-label="Jump"></div><div class="hit tbtn" data-a="attack" aria-label="Strike"></div><div class="hit tbtn" data-a="dash" aria-label="Dash"></div><div class="hit tbtn" data-a="menu" aria-label="Menu"></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
+  el.innerHTML = '<div class="hit tzone"></div><div class="hit tbtn" data-a="jump" aria-label="Jump"></div><div class="hit tbtn" data-a="attack" aria-label="Strike"></div><div class="hit tbtn" data-a="dash" aria-label="Dash"></div><div class="hit tbtn" data-a="spell" aria-label="Cast"></div><div class="hit tbtn" data-a="menu" aria-label="Menu"></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
   document.body.appendChild(el);
   const zone = el.querySelector('.tzone'), st = touchUI.stick; let id = null, cx = 0, cy = 0; hits = { zone };
   const touched = () => { lastDevice = 'touch'; document.body.classList.remove('pad'); };

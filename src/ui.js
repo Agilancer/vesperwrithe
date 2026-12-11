@@ -6,7 +6,10 @@ import { G, WEAPONS, DRAUGHT, RELICS, xpFor, storeSave, clamp } from './state.js
 import { text, textW, title, titleW, wrap } from './font.js';
 import { pressed, label, lastDevice, touchUI, touchActive, taps } from './input.js';
 import { atkPower } from './player.js';
+import { SLOTS, ITEM, SPELLS, FAMILIARS, RINGS, ARMOUR, CLOAKS, BOOTS, kindOf, ALL_IDS } from './gear.js';
+import { iconOf, equip, wornIn, stat, gift, defence, spellPower } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
+import { forSale, toSell, buy, sell, buyPrice, sellPrice, worn as isWorn, MAX_DRAUGHTS } from './shop.js';
 import { sfx } from './audio.js';
 
 // ---- colours, copied from tools/art/palette.mjs (dark -> light)
@@ -127,9 +130,10 @@ export function drawHud(ctx) {
   bar(ctx, x + BAR_X, y + 24, HP_W, 3, s.xp, xpFor(s.lvl), [GOLD[1], GOLD[2], GOLD[4], GOLD[5]], xpFor(s.lvl) / 4);
   iconIn(ctx, 'props', 'coin_0', x + 95, y + 15, 8, 8); text(ctx, s.gold, x + 104, y + 15, GOLD[4], { shadow: null });
   iconIn(ctx, 'props', 'vial', x + 136, y + 14, 8, 9); text(ctx, s.vials, x + 157, y + 15, RED[5], { align: 1, shadow: null });
-  iconIn(ctx, 'props', 'icon_' + s.equip, x + 163, y + 6, 24, 24);
+  { const [at, fr] = iconOf(s.equip); iconIn(ctx, at, fr, x + 163, y + 6, 24, 24); }
+  if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = x + HUD_W + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
-  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text); ctx.drawImage(p, Math.round(G.prompt.x - G.cam.x - p.width / 2), Math.round(G.prompt.y - G.cam.y - 56) + ((G.tick >> 4) & 1)); }
+  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); ctx.drawImage(p, Math.round(G.prompt.x - G.cam.x - p.width / 2), Math.round(G.prompt.y - G.cam.y - 56) + ((G.tick >> 4) & 1)); }
   if (G.banner) { const b = G.banner, a = bannerArt(b); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), 42 + safe.t, inOut(b.t, 12, BANNER_LIFE, 14)); }
   if (G.msg) { const m = G.msg, a = msgArt(m.text); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), G.vh - 34 - safe.b - (touchActive() ? 14 : 0), inOut(m.t, 8, MSG_LIFE, 10)); }
 }
@@ -192,20 +196,37 @@ function miniMap(ctx, right, top) {
 }
 
 // ---- the pause book
-const PAGES = ['Status', 'Arms', 'Map'];
+const PAGES = ['Status', 'Equipment', 'Map'];
 const setMenu = (m) => { G.menu = m; document.body.classList.toggle('menu', !!m); };
-export function openMenu() { setMenu({ page: 0, sel: Math.max(0, G.save.weapons.indexOf(G.save.equip)), hot: [] }); taps.length = 0; sfx('ok'); }
+export function openMenu() { setMenu({ page: 0, slot: 0, focus: 'slots', sel: 0, cols: 8, hot: [] }); taps.length = 0; sfx('ok'); }
 function drink() { const s = G.save; if (s.vials > 0 && s.hp < s.hpMax) { s.vials--; s.hp = Math.min(s.hpMax, s.hp + DRAUGHT.heal); sfx('vial'); } else sfx('deny'); }
+// what he has that fits a place on him; every place but the weapon hand may also be left empty (null)
+const TABLE = { weapon: WEAPONS, armour: ARMOUR, cloak: CLOAKS, boots: BOOTS, ring1: RINGS, ring2: RINGS, spell: SPELLS, fam: FAMILIARS };
+function choices(slot) { const s = G.save, S = SLOTS.find((q) => q.id === slot), ids = s[S.own].filter((id) => TABLE[slot][id]); return slot === 'weapon' ? ids : [null, ...ids]; }
 export function updateMenu() {
-  const m = G.menu, s = G.save, n = s.weapons.length; let act = null;
+  const m = G.menu, s = G.save; let act = null;
   for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
-  if (pressed.menu || pressed.dash || (act && act.close)) { setMenu(null); storeSave(); sfx('tick'); return; }
-  if (pressed.right) { m.page = (m.page + 1) % PAGES.length; sfx('tick'); } if (pressed.left) { m.page = (m.page + PAGES.length - 1) % PAGES.length; sfx('tick'); }
-  if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; sfx('tick'); }
+  const inList = m.page === 1 && m.focus === 'list';
+  if (pressed.menu || (pressed.dash && !inList) || (act && act.close)) { setMenu(null); storeSave(); sfx('tick'); return; }
+  if (!inList) { if (pressed.right) { m.page = (m.page + 1) % PAGES.length; sfx('tick'); } if (pressed.left) { m.page = (m.page + PAGES.length - 1) % PAGES.length; sfx('tick'); } }
+  if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; m.focus = 'slots'; sfx('tick'); }
   if (m.page === 1) {
-    if (pressed.down) { m.sel = (m.sel + 1) % n; sfx('tick'); } if (pressed.up) { m.sel = (m.sel + n - 1) % n; sfx('tick'); }
-    if (act && act.sel !== undefined) { if (m.sel === act.sel && s.equip !== s.weapons[m.sel]) { s.equip = s.weapons[m.sel]; sfx('ok'); } else { m.sel = act.sel; sfx('tick'); } }
-    if (pressed.jump || pressed.attack || (act && act.equip)) { s.equip = s.weapons[m.sel]; sfx('ok'); }
+    const slot = SLOTS[m.slot].id, list = choices(slot), n = list.length, C = m.cols || 8;
+    const open = () => { m.focus = 'list'; m.sel = Math.max(0, choices(SLOTS[m.slot].id).indexOf(wornIn(SLOTS[m.slot].id))); };
+    const wear = () => { const id = list[m.sel]; if (id === wornIn(slot)) { sfx('tick'); return; } equip(slot, id); sfx(id ? 'ok' : 'tick'); };
+    if (act && act.slot !== undefined) { m.slot = act.slot; open(); sfx('tick'); }
+    else if (act && act.item !== undefined) { if (m.focus === 'list' && m.sel === act.item) wear(); else { m.focus = 'list'; m.sel = act.item; sfx('tick'); } }
+    else if (act && act.equip) wear();
+    else if (m.focus === 'slots') {
+      if (pressed.down) { m.slot = (m.slot + 1) % SLOTS.length; sfx('tick'); } if (pressed.up) { m.slot = (m.slot + SLOTS.length - 1) % SLOTS.length; sfx('tick'); }
+      if (pressed.jump || pressed.attack) { open(); sfx('tick'); }
+    } else {
+      if (pressed.right && m.sel < n - 1) { m.sel++; sfx('tick'); } if (pressed.left) { if (m.sel % C === 0) m.focus = 'slots'; else m.sel--; sfx('tick'); }
+      if (pressed.down && m.sel + C < n) { m.sel += C; sfx('tick'); } else if (pressed.down && Math.floor(m.sel / C) < Math.floor((n - 1) / C)) { m.sel = n - 1; sfx('tick'); }
+      if (pressed.up && m.sel - C >= 0) { m.sel -= C; sfx('tick'); }
+      if (pressed.jump || pressed.attack) wear(); if (pressed.dash) { m.focus = 'slots'; sfx('tick'); }
+      m.sel = clamp(m.sel, 0, n - 1);
+    }
   }
   if (m.page === 0 && (pressed.jump || pressed.attack || (act && act.drink))) drink();
 }
@@ -291,7 +312,28 @@ function action(ctx, m, s, x, y, act, live = true) {
 }
 const row = (ctx, k, v, x, y, w, col = MOON) => { text(ctx, k, x, y, DIM); text(ctx, v, x + w, y, col, { align: 1 }); for (let dx = x + textW(k) + 4; dx < x + w - textW(v) - 4; dx += 4) R(ctx, DEEP[3], dx, y + 6); };
 
+// what a thing is and does: its name, its facts and gifts, its story (the arms page and the librarian's desk)
+function describe(ctx, id, px, py, pw, yMax, worn) {
+  const s = G.save, it = ITEM(id), kind = id ? kindOf(id) : null; let ly = py + 22;
+  if (!it) { text(ctx, 'NOTHING', px, py, GOLD[4]); text(ctx, 'LEAVE THIS PLACE EMPTY.', px, py + 12, DIM); }
+  else {
+    text(ctx, fit(it.name, pw), px, py, GOLD[4]); R(ctx, GOLD[1], px, py + 9, pw, 1);
+    const facts = kind === 'weapon' ? [[it.kind || it.cls, PURPLE[4]], ['ATTACK +' + it.atk, MOON]] : kind === 'spell' ? [[it.el + ' ' + it.kind, PURPLE[4]], ['MANA ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['POWER ' + spellPower(it), MOON]])] : kind === 'fam' ? [[FAM_NOTE[it.kind], PURPLE[4]], ...(it.pow ? [['POWER ' + it.pow, MOON]] : [])] : [];
+    let fx = px; for (const [t, c] of facts) { text(ctx, t, fx, py + 12, c); fx += textW(t) + 8; }
+    const gifts = GIFTS.filter(([k]) => typeof it[k] === 'number' && it[k]).map(([k, nm, suf]) => nm + ' +' + it[k] + (suf || ''));
+    if (gifts.length) { let gx2 = fx, gy = py + 12; for (const g of gifts) { if (gx2 + textW(g) > px + pw) { gx2 = px; gy += 9; ly += 9; } text(ctx, g, gx2, gy, BLUE[4]); gx2 += textW(g) + 8; } }
+    if (kind === 'weapon' && id !== worn) { const d = it.atk - WEAPONS[s.equip].atk, t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
+    for (const l of wrap(it.text, pw)) { if (ly + 8 > yMax) break; text(ctx, l, px, ly, PALE); ly += 9; }
+    if (kind === 'weapon' && CLASS_NOTE[it.kind || it.cls]) for (const l of wrap(CLASS_NOTE[it.kind || it.cls], pw)) { if (ly + 8 > yMax) break; text(ctx, l, px, ly, DIM); ly += 9; }
+  }
+}
+
 const CLASS_NOTE = { slash: 'ONE HAND. AN OVERHEAD CUT THAT CARRIES THROUGH.', crush: 'ONE HAND. BROUGHT DOWN FROM OVERHEAD. IT BREAKS THEM APART.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
+const FAM_NOTE = { strike: 'IT DIVES ON THEM', shoot: 'IT LOOSES BOLTS', ground: 'IT RUNS AT HIS HEEL', aid: 'IT DOES NOT FIGHT' };
+const GIFTS = [['def', 'DEF'], ['str', 'STR'], ['con', 'CON'], ['lck', 'LCK'], ['int', 'INT'], ['speed', 'SWIFT'], ['jump', 'LEAP'], ['regen', 'MANA REGEN'], ['mend', 'MENDING'], ['leech', 'LEECH'], ['gold', 'GOLD', '%'], ['xp', 'EXP', '%'], ['thorns', 'THORNS'], ['firm', 'FIRM', '%'], ['stun', 'STUN']];
+const fit = (t, w) => { if (textW(t) <= w) return t; while (t.length > 3 && textW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
+// an 18 x 18 socket for a 16 x 16 icon: 0 plain, 1 marked, 2 chosen
+const tinySlot = (k = 0) => cached('tslot' + k, 18, 18, (c) => { R(c, INK, 1, 0, 16, 18); R(c, INK, 0, 1, 18, 16); R(c, k === 2 ? GOLD[4] : k === 1 ? GOLD[1] : DEEP[4], 1, 1, 16, 16); R(c, k === 2 ? PURPLE[0] : DEEP[1], 2, 2, 14, 14); R(c, INK, 2, 2, 14, 1); R(c, INK, 2, 2, 1, 14); });
 const PENNANT = ['ooooooo', 'oPPpppo', 'oPppppo', 'opppppo', '.oppko.', '..oko..', '...o...'];
 export function drawMenu(ctx) {
   const m = G.menu, s = G.save, safe = G.safe || NOSAFE, touch = lastDevice === 'touch';
@@ -304,48 +346,50 @@ export function drawMenu(ctx) {
   else text(ctx, label('menu') + ' CLOSE', x + W - 16, y + 17, FAINT, { align: 1 });
   grid(ctx, Math.min(x + W - 16 - (touch ? 30 : textW(label('menu') + ' CLOSE') + 8) - 12, Math.max(tx, x + (W >> 1) - 4)), y + 13, BELL_S, GP);
   const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10), pitch = Hc >= 150 ? 10 : 9;
-  if (!touch) text(ctx, (m.page === 1 ? '↑ ↓ CHOOSE    ' : '') + '← → TURN THE PAGE', x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  if (!touch) text(ctx, (m.page === 1 ? (m.focus === 'list' ? label('dash') + ': BACK' : '↑ ↓ CHOOSE    ← → TURN THE PAGE') : '← → TURN THE PAGE'), x + W / 2, y + H - 21, FAINT, { align: 0.5 });
   if (m.page === 0) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
     ctx.drawImage(nicheArt(nw, nh), X, Y); draw(ctx, 'hero', 'idle_0', X + (nw >> 1) + 1, Y + nh - 9);
-    { const HA = ART.atlases.hero, an = HA.anims.idle, Wp = HA.weapons[s.equip], wa = an && Wp && an.hd ? (Wp.reach > 30 ? an.wl : Wp.reach > 21 ? an.wm : an.wa)[0] : -1; if (wa >= 0) draw(ctx, 'hero', Wp.frames[wa], X + (nw >> 1) + 1 + an.hd[0][0], Y + nh - 9 + an.hd[0][1]); } // the blade he is carrying
     ctx.drawImage(cached('name' + nw, nw, 11, (c) => { oct(c, INK, 0, 0, nw, 11, 2); oct(c, GOLD[1], 0, 0, nw, 11, 2, 1); oct(c, DEEP[0], 0, 0, nw, 11, 2, 2); text(c, 'JAMIE', nw / 2, 2, GOLD[4], { align: 0.5, shadow: null }); }), X, Y + nh + 2);
     const ax = X + nw + 8, aw = clamp(Math.round((Wc - nw - 16) * 0.44), 124, 160); let ry = Y + 6;
     panel(ctx, ax, Y, aw, Hc);
-    for (const r of [['LEVEL', s.lvl, GOLD[4]], ['LIFE', s.hp + ' / ' + s.hpMax, RED[5]], ['MANA', s.mp + ' / ' + s.mpMax, BLUE[4]], 0, ['STRENGTH', s.str], ['CONSTITUTION', s.con], ['LUCK', s.lck], 0, ['ATTACK', atkPower()], ['DEFENCE', Math.floor(s.con / 3)], 0, ['EXPERIENCE', s.xp], ['NEXT LEVEL', xpFor(s.lvl) - s.xp]]) { if (!r) { R(ctx, DEEP[2], ax + 6, ry + 1, aw - 12, 1); ry += 5; continue; } row(ctx, r[0], r[1], ax + 7, ry, aw - 14, r[2]); ry += pitch; }
+    for (const r of [['LEVEL', s.lvl, GOLD[4]], ['LIFE', s.hp + ' / ' + s.hpMax, RED[5]], ['MANA', s.mp + ' / ' + s.mpMax, BLUE[4]], 0, ['STRENGTH', stat('str')], ['CONSTITUTION', stat('con')], ['INTELLECT', stat('int')], ['LUCK', stat('lck')], 0, ['ATTACK', atkPower()], ['DEFENCE', defence()], 0, ['EXPERIENCE', s.xp], ['NEXT LEVEL', xpFor(s.lvl) - s.xp]]) { if (!r) { R(ctx, DEEP[2], ax + 6, ry + 1, aw - 12, 1); ry += 5; continue; } row(ctx, r[0], r[1], ax + 7, ry, aw - 14, r[2]); ry += pitch; }
     { const bw = aw - 14, fw = Math.round((bw * s.xp) / xpFor(s.lvl)); if (ry + 6 < Y + Hc) { R(ctx, INK, ax + 6, ry, bw + 2, 5); R(ctx, GOLD[0], ax + 7, ry + 1, bw, 3); R(ctx, GOLD[4], ax + 7, ry + 1, fw, 1); R(ctx, GOLD[2], ax + 7, ry + 2, fw, 2); for (let k = 1; k < 4; k++) R(ctx, fw > (bw * k) / 4 ? GOLD[1] : GOLD[1], ax + 7 + Math.round((bw * k) / 4), ry + 2, 1, 2); } }
     // in hand, the draught, the tally
     const bx = ax + aw + 6, bw = X + Wc - bx, wpn = WEAPONS[s.equip]; let by = Y + 6;
     panel(ctx, bx, Y, bw, 76 + (touch ? 6 : 0)); panel(ctx, bx, Y + 80 + (touch ? 6 : 0), bw, Hc - 80 - (touch ? 6 : 0));
-    ctx.drawImage(slotArt(0), bx + 6, by); iconIn(ctx, 'props', 'icon_' + s.equip, bx + 8, by + 2, 24, 24);
+    ctx.drawImage(slotArt(0), bx + 6, by); { const [at, fr] = iconOf(s.equip); iconIn(ctx, at, fr, bx + 8, by + 2, 24, 24); }
     { const nm = wrap(wpn.name, bw - 46); if (nm.length > 1) { text(ctx, nm[0], bx + 40, by + 1, GOLD[4]); text(ctx, nm[1], bx + 40, by + 11, GOLD[4]); } else { text(ctx, 'IN HAND', bx + 40, by + 1, DIM); text(ctx, nm[0], bx + 40, by + 11, GOLD[4]); } text(ctx, 'ATTACK +' + wpn.atk, bx + 40, by + 21, PALE); }
     by += 34; ctx.drawImage(slotArt(0), bx + 6, by); iconIn(ctx, 'props', 'vial', bx + 8, by + 2, 24, 24);
     text(ctx, DRAUGHT.name, bx + 40, by + 1, DIM); text(ctx, '× ' + s.vials, bx + 40, by + 11, s.vials ? RED[5] : FAINT); text(ctx, '+' + DRAUGHT.heal + ' LIFE', bx + 40 + textW('× ' + s.vials) + 10, by + 11, PALE);
     const can = s.vials > 0 && s.hp < s.hpMax;
     if (touch) action(ctx, m, 'DRINK', bx + 40, by + 21, { drink: true }, can); else text(ctx, label('jump') + ': DRINK', bx + 40, by + 21, can ? GOLD[4] : FAINT);
     by = Y + 86 + (touch ? 6 : 0); const t = Math.floor(s.time / 60);
-    for (const r of [['GOLD', s.gold, GOLD[4]], ['ARMS FOUND', s.weapons.length + ' / ' + Object.keys(WEAPONS).length], ['RELICS', Object.keys(RELICS).filter((k) => s.abil[k]).length + ' / ' + Object.keys(RELICS).length, PURPLE[4]], ['SLAIN', s.kills], ['TIME', String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')]]) { if (by + 9 > Y + Hc) break; row(ctx, r[0], r[1], bx + 7, by, bw - 14, r[2]); by += pitch; }
+    for (const r of [['GOLD', s.gold, GOLD[4]], ['THINGS FOUND', (s.weapons.length + s.items.length + s.spells.length + s.fams.length) + ' / ' + (Object.keys(WEAPONS).length + ALL_IDS.length - Object.keys(WEAPONS).length)], ['RELICS', Object.keys(RELICS).filter((k) => s.abil[k]).length + ' / ' + Object.keys(RELICS).length, PURPLE[4]], ['SLAIN', s.kills], ['TIME', String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')]]) { if (by + 9 > Y + Hc) break; row(ctx, r[0], r[1], bx + 7, by, bw - 14, r[2]); by += pitch; }
   } else if (m.page === 1) {
-    // the rack: every weapon centred in a 24 x 24 slot on a fixed grid
-    const cols = 3, P = 32, n = s.weapons.length, rows = Math.max(Math.ceil(n / cols), Math.floor((Hc - 8) / P)), gx = X + 6, gy = Y + 6 + ((Hc - 12 - rows * P + 4) >> 1);
-    panel(ctx, X, Y, cols * P + 8, Hc);
-    for (let i = 0; i < rows * cols; i++) { const sx = gx + (i % cols) * P, sy = gy + Math.floor(i / cols) * P, id = s.weapons[i];
-      if (!id) { ctx.drawImage(cached('slotE', 28, 28, (c) => { R(c, INK, 1, 0, 26, 28); R(c, INK, 0, 1, 28, 26); R(c, DEEP[3], 1, 1, 26, 26); R(c, DEEP[1], 2, 2, 24, 24); R(c, INK, 2, 2, 24, 1); R(c, INK, 2, 2, 1, 24); grid(c, 12, 12, ['.#.', '#.#', '.#.'], { '#': DEEP[3] }); }), sx, sy); continue; }
-      ctx.drawImage(slotArt(i === m.sel ? 1 : 0), sx, sy); iconIn(ctx, 'props', 'icon_' + id, sx + 2, sy + 2, 24, 24);
-      if (id === s.equip) grid(ctx, sx + 20, sy - 2, PENNANT, GP);   // a scarf-purple pennant marks the one in hand
-      m.hot.push({ x: sx - 2, y: sy - 2, w: P, h: P, sel: i }); }
-    const dx = X + cols * P + 14, dw = X + Wc - dx, id = s.weapons[m.sel], w = WEAPONS[id], inHand = id === s.equip;
-    panel(ctx, dx, Y, dw, Hc); const px = dx + 8, pw = dw - 16;
-    if (titleW(w.name) <= pw) title(ctx, w.name, px, Y + 6, GOLD[4]); else text(ctx, w.name, px, Y + 9, GOLD[4]);
-    R(ctx, GOLD[1], px, Y + 21, pw, 1); grid(ctx, px + pw - 3, Y + 20, ['.4.', '454', '.2.'], GP);
-    text(ctx, w.kind || w.cls, px, Y + 27, PURPLE[4]); text(ctx, 'ATTACK +' + w.atk, px + pw, Y + 27, MOON, { align: 1 });
-    if (!inHand) { const d = w.atk - WEAPONS[s.equip].atk; text(ctx, (d >= 0 ? '+' : '') + d + ' ON THE ONE IN HAND', px + pw, Y + 37, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
-    let ly = Y + (Hc >= 140 ? 51 : 48); for (const l of wrap(w.text, pw)) { text(ctx, l, px, ly, PALE); ly += 10; }
-    ly += 4; for (const l of wrap(CLASS_NOTE[w.kind || w.cls] || '', pw)) { if (ly + 28 > Y + Hc) break; text(ctx, l, px, ly, DIM); ly += 10; }
-    const ay = Y + Hc - 22;
-    if (inHand) { grid(ctx, px, ay + 3, PENNANT, GP); text(ctx, 'IN HAND', px + 11, ay + 4, PURPLE[4]); }
-    else if (touch) action(ctx, m, 'TAKE IN HAND', px, ay, { equip: true }); else text(ctx, label('jump') + ': TAKE IN HAND', px, ay + 4, GOLD[4]);
+    // on the left the eight places on him; on the right what he owns that fits the chosen place, and what it does
+    const lw = clamp(Math.round(Wc * 0.36), 118, 150), rh = Math.floor((Hc - 6) / SLOTS.length), slotId = SLOTS[m.slot].id, list = choices(slotId), worn = wornIn(slotId);
+    panel(ctx, X, Y, lw, Hc);
+    SLOTS.forEach((S, i) => { const ry = Y + 3 + i * rh, id = wornIn(S.id), it = ITEM(id), on = i === m.slot;
+      if (on) { R(ctx, m.focus === 'slots' ? PURPLE[1] : DEEP[2], X + 2, ry, lw - 4, rh - 1); R(ctx, m.focus === 'slots' ? GOLD[4] : GOLD[1], X + 2, ry, 1, rh - 1); }
+      ctx.drawImage(tinySlot(), X + 5, ry + ((rh - 18) >> 1)); if (id) { const [at, fr] = iconOf(id); iconIn(ctx, at, fr, X + 6, ry + ((rh - 18) >> 1) + 1, 16, 16); }
+      text(ctx, it ? fit(it.name, lw - 32) : 'NO ' + S.name, X + 27, ry + ((rh - 8) >> 1), it ? (on ? GOLD[4] : PALE) : on ? PURPLE[4] : FAINT);
+      m.hot.push({ x: X, y: ry, w: lw, h: rh, slot: i }); });
+    const dx = X + lw + 6, dw = X + Wc - dx, P = 20, C = Math.max(4, Math.floor((dw - 8) / P)), rowsV = Hc >= 140 ? 3 : 2, gh = rowsV * P + 6; m.cols = C;
+    panel(ctx, dx, Y, dw, gh); panel(ctx, dx, Y + gh + 4, dw, Hc - gh - 4);
+    const sel = m.focus === 'list' ? clamp(m.sel, 0, list.length - 1) : Math.max(0, list.indexOf(worn)), top = clamp(Math.floor(sel / C) - rowsV + 1, 0, Math.max(0, Math.ceil(list.length / C) - rowsV)), gx = dx + ((dw - C * P) >> 1) + 1;
+    for (let k = 0; k < rowsV * C; k++) { const i = top * C + k, sx = gx + (k % C) * P, sy = Y + 4 + Math.floor(k / C) * P; if (i >= list.length) { R(ctx, DEEP[1], sx + 8, sy + 8, 2, 2); continue; } const id = list[i];
+      ctx.drawImage(tinySlot(i === sel && m.focus === 'list' ? 2 : i === sel ? 1 : 0), sx, sy); if (id) { const [at, fr] = iconOf(id); iconIn(ctx, at, fr, sx + 1, sy + 1, 16, 16); } else { R(ctx, FAINT, sx + 6, sy + 8, 6, 1); }
+      if (id === worn && id) grid(ctx, sx + 12, sy - 2, PENNANT, GP);
+      m.hot.push({ x: sx - 1, y: sy - 1, w: P, h: P, item: i }); }
+    if (top > 0) grid(ctx, dx + dw - 9, Y + 3, ['..4..', '.444.', '44444'], GP); if ((top + rowsV) * C < list.length) grid(ctx, dx + dw - 9, Y + gh - 6, ['44444', '.444.', '..4..'], GP);
+    // what the chosen thing is and does
+    const id = list[sel], px = dx + 7, pw = dw - 14, py = Y + gh + 8;
+    describe(ctx, id, px, py, pw, Y + Hc - (touch ? 20 : 12), worn);
+    const ay = Y + Hc - 19, isWorn = id === worn;
+    if (m.focus === 'list') { if (isWorn) { if (id) { grid(ctx, px + pw - textW('IN USE') - 11, ay + 5, PENNANT, GP); text(ctx, 'IN USE', px + pw, ay + 6, PURPLE[4], { align: 1 }); } } else if (touch) action(ctx, m, id ? 'USE THIS' : 'TAKE OFF', px + pw - textW(id ? 'USE THIS' : 'TAKE OFF') - 14, ay, { equip: true }); else text(ctx, label('jump') + ': ' + (id ? 'USE THIS' : 'TAKE OFF'), px + pw, ay + 6, GOLD[4], { align: 1 }); }
+    else if (!touch) text(ctx, label('jump') + ': CHOOSE', px + pw, ay + 6, FAINT, { align: 1 });
   } else {
     // the chart of the castle, a grid of screens inked on parchment
     const all = Object.values(ROOMS), mw = Math.max(...all.map((r) => r.mapX + r.mapW)), mh = Math.max(...all.map((r) => r.mapY + r.mapH));
@@ -385,7 +429,7 @@ export function drawDeath(ctx) {
 }
 
 // ---- touch controls, drawn in the HUD's iron and gold wherever input.js has put their hit areas
-const ACCENT = { jump: BLUE, attack: RED, dash: PURPLE, menu: GOLD };
+const ACCENT = { jump: BLUE, attack: RED, dash: PURPLE, menu: GOLD, spell: BLUE };
 const keyArt = (a, w, h, on) => cached('key' + a + w + 'x' + h + on, w, h, (c) => {
   const cut = h > 20 ? 5 : 3, A = ACCENT[a], s = label(a) || a.toUpperCase();
   oct(c, INK, 0, 0, w, h, cut); oct(c, on ? GOLD[5] : GOLD[2], 0, 0, w, h, cut, 1); oct(c, INK, 0, 0, w, h, cut, 2); oct(c, on ? A[1] : IRON[1], 0, 0, w, h, cut, 3);
@@ -411,4 +455,76 @@ export function drawTouch(ctx) {
   const bx = Math.round(st.on ? st.x : st.restX), by = Math.round(st.on ? st.y : st.restY), nr = Math.round(st.r * 0.42);
   ctx.drawImage(stickArt(st.r), bx - st.r - 1, by - st.r - 1); ctx.drawImage(nubArt(nr, st.on ? 1 : 0), bx + Math.round(st.on ? st.nx : 0) - nr - 1, by + Math.round(st.on ? st.ny : 0) - nr - 1);
   for (const a of Object.keys(T.btn)) { const b = T.btn[a]; ctx.drawImage(keyArt(a, b.w, b.h, T.down(a) ? 1 : 0), b.x, b.y); }
+}
+
+// ---- the librarian's desk: a second book, with BUY and SELL for its pages
+const SHOP_TABS = ['Buy', 'Sell'];
+const SAY = {
+  hello: ['BOOKS, DRAUGHTS, THE ODD RING.', 'I BUY WHAT THE DEAD DROP.', 'MIND THE CANDLES. WHAT DO YOU NEED?'],
+  bought: ['A FAIR TRADE.', 'IT WAS GATHERING DUST.', 'USE IT WELL.'],
+  sold: ['IT GOES ON THE SHELF.', 'I WILL FIND IT A READER.', 'SHOULD YOU WANT IT BACK, IT IS HERE.'],
+  poor: ['NOT ENOUGH GOLD. I DO NOT LEND.'], full: ['YOU CANNOT CARRY MORE THAN ' + MAX_DRAUGHTS + '.'], inhand: ['NOT THE ONE IN YOUR HAND.'],
+  empty: ['YOU HAVE NOTHING I WANT.'], bare: ['THE SHELVES ARE BARE FOR YOU.'],
+};
+const say = (k) => { const a = SAY[k]; return a[G.tick % a.length]; };
+const shopList = (m) => (m.tab ? toSell() : forSale());
+const nameOf = (id) => (id === 'draught' ? DRAUGHT.name : ITEM(id).name);
+export function openShop(who) { G.shop = { who, tab: 0, sel: 0, top: 0, hot: [], sure: null, say: say('hello'), t: 0 }; taps.length = 0; sfx('ok'); }
+export function updateShop() {
+  const m = G.shop; m.t++; if (m.t < 6) return;                 // the press that opened the desk is not a choice
+  let act = null; for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
+  if (pressed.menu || pressed.dash || (act && act.close)) { G.shop = null; storeSave(); sfx('tick'); return; }
+  const turn = (tab) => { if (tab === m.tab) return; m.tab = tab; m.sel = 0; m.top = 0; m.sure = null; m.say = shopList(m).length ? m.say : say(tab ? 'empty' : 'bare'); sfx('tick'); };
+  if (act && act.tab !== undefined) turn(act.tab); else if (pressed.left) turn(0); else if (pressed.right) turn(1);
+  let list = shopList(m);
+  const deal = () => {
+    const id = list[m.sel]; if (!id) { sfx('deny'); return; }
+    if (!m.tab) { const r = buy(id); if (r === 'ok') { sfx(id === 'draught' ? 'vial' : 'get'); m.say = say('bought'); } else { sfx('deny'); m.say = say(r === 'full' ? 'full' : 'poor'); } return; }
+    if (m.sure !== id) { m.sure = id; sfx('tick'); m.say = sellPrice(id) + ' GOLD FOR THAT. SAY YES AND IT IS MINE.'; return; }
+    const r = sell(id); m.sure = null; if (r === 'ok') { sfx('coin'); m.say = say('sold'); } else { sfx('deny'); m.say = say(r === 'inhand' ? 'inhand' : 'empty'); }
+  };
+  if (act && act.item !== undefined) { if (act.item === m.sel) deal(); else { m.sel = act.item; m.sure = null; sfx('tick'); } }
+  else if (act && act.deal) deal();
+  else if (pressed.jump || pressed.attack) deal();
+  else if (pressed.down && m.sel < list.length - 1) { m.sel++; m.sure = null; sfx('tick'); }
+  else if (pressed.up && m.sel > 0) { m.sel--; m.sure = null; sfx('tick'); }
+  list = shopList(m); m.sel = clamp(m.sel, 0, Math.max(0, list.length - 1));
+}
+export function drawShop(ctx) {
+  const m = G.shop, s = G.save, safe = G.safe || NOSAFE, touch = lastDevice === 'touch', list = shopList(m);
+  const W = Math.min(G.vw - 8 - safe.l - safe.r, 428) & ~1, H = Math.min(G.vh - 8 - safe.t - safe.b, 206), x = safe.l + ((G.vw - safe.l - safe.r - W) >> 1), y = safe.t + ((G.vh - safe.t - safe.b - H) >> 1);
+  veil(ctx, 0, 0, G.vw, G.vh, NIGHT, 12); ctx.drawImage(bookArt(W, H), x, y); m.hot = [];
+  let tx = x + 30;
+  SHOP_TABS.forEach((p, i) => { const on = i === m.tab, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } m.hot.push({ x: tx - 12, y: y + 4, w: w + 24, h: 30, tab: i }); tx += w + 24; });
+  // his gold, and the way out
+  const gx = x + W - (touch ? 46 : textW(label('menu') + ' LEAVE') + 24), gs = String(s.gold);
+  if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
+  else text(ctx, label('menu') + ' LEAVE', x + W - 16, y + 17, FAINT, { align: 1 });
+  text(ctx, gs, gx, y + 17, GOLD[4], { align: 1 }); iconIn(ctx, 'props', 'coin_0', gx - textW(gs) - 12, y + 15, 9, 10);
+  const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10);
+  if (!touch) text(ctx, '← → BUY OR SELL    ↑ ↓ CHOOSE    ' + label('jump') + (m.tab ? ': SELL' : ': BUY'), x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  // the shelf (or his pack) on the left
+  const lw = clamp(Math.round(Wc * 0.52), 150, 210), rh = 19, rowsV = Math.max(3, Math.floor((Hc - 6) / rh));
+  if (m.sel < m.top) m.top = m.sel; if (m.sel >= m.top + rowsV) m.top = m.sel - rowsV + 1; m.top = clamp(m.top, 0, Math.max(0, list.length - rowsV));
+  panel(ctx, X, Y, lw, Hc);
+  if (!list.length) text(ctx, m.tab ? 'NOTHING TO SELL' : 'NOTHING FOR YOU HERE', X + lw / 2, Y + Hc / 2 - 4, FAINT, { align: 0.5 });
+  for (let k = 0; k < rowsV; k++) { const i = m.top + k, id = list[i]; if (!id) break; const ry = Y + 3 + k * rh, on = i === m.sel, price = m.tab ? sellPrice(id) : buyPrice(id), can = m.tab || s.gold >= price;
+    if (on) { R(ctx, PURPLE[1], X + 2, ry, lw - 4, rh - 1); R(ctx, GOLD[4], X + 2, ry, 1, rh - 1); }
+    ctx.drawImage(tinySlot(), X + 5, ry); if (id === 'draught') iconIn(ctx, 'props', 'vial', X + 6, ry + 1, 16, 16); else { const [at, fr] = iconOf(id); iconIn(ctx, at, fr, X + 6, ry + 1, 16, 16); }
+    const ps = String(price), pw2 = textW(ps) + 12, nm = id === 'draught' && m.tab ? nameOf(id) + ' ×' + s.vials : nameOf(id);
+    text(ctx, fit(nm, lw - 34 - pw2), X + 27, ry + 5, on ? GOLD[4] : PALE);
+    if (m.tab && isWorn(id)) grid(ctx, X + 15, ry - 2, PENNANT, GP);
+    text(ctx, ps, X + lw - 7, ry + 5, can ? GOLD[4] : RED[4], { align: 1 }); iconIn(ctx, 'props', 'coin_0', X + lw - 9 - textW(ps) - 9, ry + 4, 9, 10);
+    m.hot.push({ x: X, y: ry, w: lw, h: rh, item: i }); }
+  if (m.top > 0) grid(ctx, X + lw - 10, Y - 2, ['..4..', '.444.', '44444'], GP); if (m.top + rowsV < list.length) grid(ctx, X + lw - 10, Y + Hc - 3, ['44444', '.444.', '..4..'], GP);
+  // on the right: what it is, then the desk: the price, the deal, and what he says
+  const dx = X + lw + 6, dw = X + Wc - dx, dh = 49, px = dx + 7, pw = dw - 14, id = list[m.sel];
+  panel(ctx, dx, Y, dw, Hc - dh - 4); panel(ctx, dx, Y + Hc - dh, dw, dh);
+  if (id === 'draught') { text(ctx, DRAUGHT.name, px, Y + 6, GOLD[4]); R(ctx, GOLD[1], px, Y + 15, pw, 1); text(ctx, '+' + DRAUGHT.heal + ' LIFE', px, Y + 18, BLUE[4]); text(ctx, 'YOU CARRY ' + s.vials + ' OF ' + MAX_DRAUGHTS, px + textW('+' + DRAUGHT.heal + ' LIFE') + 8, Y + 18, MOON); let ly = Y + 30; for (const l of wrap('DISTILLED UNDER THE CHAPEL. ONE SWALLOW CLOSES A WOUND.', pw)) { text(ctx, l, px, ly, PALE); ly += 9; } }
+  else if (id) describe(ctx, id, px, Y + 6, pw, Y + Hc - dh - 8, s.equip);
+  const by = Y + Hc - dh + 5;
+  if (id) { const price = m.tab ? sellPrice(id) : buyPrice(id), can = m.tab || s.gold >= price, verb = m.tab ? (m.sure === id ? 'YES, SELL' : 'SELL') : 'BUY';
+    text(ctx, (m.tab ? 'HE OFFERS ' : 'PRICE ') + price, px, by + 4, can ? GOLD[4] : RED[4]);
+    if (touch) action(ctx, m, verb, px + pw - textW(verb) - 14, by, { deal: true }, can); else text(ctx, label('jump') + ': ' + verb, px + pw, by + 4, can ? GOLD[4] : FAINT, { align: 1 }); }
+  wrap('"' + m.say + '"', pw).slice(0, 2).forEach((l, i) => text(ctx, l, px, by + 18 + i * 9, DIM));
 }

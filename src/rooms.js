@@ -61,8 +61,8 @@ function hall() {
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
   r.up(58, 26, 9, 26);                          // the great stair
   r.solid(67, 18, 111, 18); r.solid(67, 19, 72, 26); // gallery slab and the stair's mass
-  r.air(92, 18, 95, 18); r.plat(92, 95, 18);    // the drop-through
-  r.plat(100, 103, 24); r.plat(96, 99, 21);    // the way back up
+  r.air(91, 18, 96, 18); r.plat(91, 96, 18);    // the drop-through
+  r.plat(91, 93, 24); r.plat(94, 96, 21);      // the way back up: two brackets right under the grate, so no slab is ever over his head
   r.plat(9, 13, 23); r.plat(43, 47, 23);       // stone brackets on the wall: the first step up from either end
   r.plat(17, 21, 19); r.plat(26, 30, 16); r.plat(35, 39, 19); // the chandeliers, hung well clear of anyone's head
   r.solid(1, 14, 12, 14);                       // high balcony
@@ -80,9 +80,28 @@ function hall() {
   r.ent('chest', 86, 27, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.' });
-  r.ent('seal', 110, 18, { text: 'THE CASTLE WAITS BEYOND. TO BE CONTINUED.' });
   r.door(0, 22, 1, 5, 'road', 164, 11);
+  r.door(111, 12, 1, 6, 'library', 1, 16);       // the gallery's east door
   return r;
 }
 
-export const ROOMS = { road: road(), hall: hall() };
+// ------------------------------------------------------------------ The Library
+// One tall room of shelves off the gallery. Nothing is buried here, so nothing rises: the librarian keeps the desk,
+// buys what is brought to him and sells a few books. A low case is the step up to the reading gallery.
+function library() {
+  const r = new Room('library', 'The Library', 64, 19, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 16 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
+  r.solid(0, 16, 63, 18);                       // floor
+  r.solid(0, 0, 63, 1);                         // vault
+  r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 15); // end walls; the door from the hall gallery is in the west one
+  r.plat(35, 37, 13);                           // the top of a low bookcase
+  r.plat(40, 60, 10);                           // the reading gallery
+  for (const x of [8, 28, 46, 58]) r.ent('candle', x, 16);
+  r.ent('candle', 44, 10); r.ent('candle', 56, 10);
+  r.ent('npc', 18, 16, { who: 'librarian' });   // behind his desk
+  r.ent('chest', 52, 10, { item: 'rimelance' });
+  r.ent('seal', 62, 16, { text: 'THE STACKS GO ON BEYOND. TO BE CONTINUED.' });
+  r.door(0, 11, 1, 5, 'hall', 110, 18);
+  return r;
+}
+
+export const ROOMS = { road: road(), hall: hall(), library: library() };

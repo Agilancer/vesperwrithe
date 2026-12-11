@@ -20,6 +20,7 @@ const SFX = {
   step: () => noise(0.035, 0.07, 420, 160, 0.7, 'lowpass'), dash: () => noise(0.2, 0.26, 2600, 500, 0.9), hurt: () => { tone('sawtooth', 220, 70, 0.25, 0.3); noise(0.12, 0.3, 400, 120, 1, 'lowpass'); },
   candle: () => { noise(0.08, 0.3, 3000, 1200, 3); tone('triangle', 1400, 500, 0.1, 0.12); }, coin: () => { tone('square', 1320, 0, 0.05, 0.12); tone('square', 1760, 0, 0.14, 0.12, { at: 0.05 }); },
   vial: () => { [520, 660, 880].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.18, { at: i * 0.06 })); }, chest: () => { tone('square', 140, 90, 0.12, 0.2); noise(0.2, 0.2, 500, 2500, 1, 'bandpass', 0.1); },
+  cast: () => { tone('sine', 520, 1040, 0.16, 0.16); tone('triangle', 780, 390, 0.22, 0.1, { at: 0.04 }); }, shot: () => { noise(0.12, 0.34, 300, 5000, 1, 'bandpass', 0); tone('square', 110, 50, 0.1, 0.2); },
   get: () => { [392, 494, 587, 784, 988].forEach((f, i) => tone('triangle', f, 0, 0.28, 0.2, { at: i * 0.075 })); }, level: () => { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => { tone('square', f, 0, 0.3, 0.1, { at: i * 0.07 }); tone('triangle', f / 2, 0, 0.4, 0.16, { at: i * 0.07 }); }); },
   rise: () => { noise(0.5, 0.3, 120, 500, 1.5, 'lowpass'); tone('sawtooth', 70, 110, 0.5, 0.1); }, groan: () => { const f = 90 + Math.random() * 40; tone('sawtooth', f, f * 0.7, 0.5, 0.09); tone('sawtooth', f * 1.5, f, 0.5, 0.05); },
   tick: () => tone('square', 880, 0, 0.03, 0.08), ok: () => { tone('square', 660, 0, 0.05, 0.1); tone('square', 990, 0, 0.08, 0.1, { at: 0.05 }); }, deny: () => tone('square', 140, 100, 0.15, 0.14),

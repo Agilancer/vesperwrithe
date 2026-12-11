@@ -4,7 +4,7 @@
 // Heads and hands are pixelled by hand as character grids; everything else is rasterised at the angle each frame needs.
 import { Img, C, grid, clamp, lerp, Atlas, sheet } from './px.mjs';
 import { Frame, ribbon, dir, add, sub, vlerp, blend, len, LIGHT, ikp, band, clipBelow } from './rig.mjs';
-import { HERO as P, INK } from './palette.mjs';
+import { HERO as P, INK, ENV as ENVP } from './palette.mjs';
 
 const TORSO = 17, UA = 8.5, FA = 7.5, TH = 15, SH = 14.5, ANK = 3;
 export const STAND_H = 31.5, S = 1;
@@ -249,7 +249,7 @@ export function drawHero(p, o = {}) {
 // ---------------------------------------------------------------- animation
 // Every frame below is a drawn key or a named breakdown with its own duration (ticks at 60/s). Nothing is resampled.
 const ST = STAND_H, rad = (d) => (d * Math.PI) / 180;
-const base = { hip: [0, ST], lean: 2, tw: 0, fn: [6, ANK, 0], ff: [-6, ANK, 0], an: [-4, 36], af: [9, 14], hd: 0, face: 'n', handN: 'grip', handF: 'open', cw: 2, w: 24 };
+const base = { hip: [0, ST], lean: 2, tw: 0, fn: [6, ANK, 0], ff: [-6, ANK, 0], an: [-8, 12], af: [9, 14], hd: 0, face: 'n', handN: 'open', handF: 'open', cw: 2, w: 24 };
 const P_ = (o) => ({ ...base, ...o });
 // a planted foot whose heel peels: the toe stays where it stood (x0 = ankle x when flat)
 const peel = (x0, p) => { const r = rad(p); return [x0 + 6.4 - (6.4 * Math.cos(r) - 3 * Math.sin(r)), footNeed(p), p]; };
@@ -287,14 +287,14 @@ function def(name, frames, o = {}) {
 export function buildAnims() {
   for (const k of Object.keys(A)) delete A[k];
   // idle: on guard. Twelve frames, three seconds a breath; the breath lives in the chest and shoulders, hem and scabbard follow late.
-  def('idle', Array.from({ length: 12 }, (_, i) => { const ph = (i / 12) * Math.PI * 2, b = Math.sin(ph), l2 = Math.sin(ph - Math.PI / 3); return { d: 15, hip: [-0.6, ST - 0.3], lean: 2 - b * 0.7, sy: b > 0.3 ? 1 : 0, br: (b + 1) / 2, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-4 - b * 1.5, 36 + b * 3], af: [9 + b * 1.5, 14], cw: 2 + l2 * 4, scab: Math.sin(ph - Math.PI * 0.6) * 3, w: 24 }; }), { loop: true, coat: { rip: 0.8 } });
+  def('idle', Array.from({ length: 12 }, (_, i) => { const ph = (i / 12) * Math.PI * 2, b = Math.sin(ph), l2 = Math.sin(ph - Math.PI / 3); return { d: 15, hip: [-0.6, ST - 0.3], lean: 2 - b * 0.7, sy: b > 0.3 ? 1 : 0, br: (b + 1) / 2, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-8 - b * 1.5, 12 + b * 2], af: [9 + b * 1.5, 14], cw: 2 + l2 * 4, scab: Math.sin(ph - Math.PI * 0.6) * 3, w: 24 }; }), { loop: true, coat: { rip: 0.8 } });
 
   // run: 16 frames, 2 ticks each. Each foot stands for 6 frames (travelling 4 px a frame = 2 px a tick, the speed he runs at) and swings for 10,
   // so two frames in every step are flight. The body is lowest as the weight lands and highest in the air.
   const RF = [[12, ANK, -14], [8, ANK, 0], [4, ANK, 0], [0, ANK, 0], [-4, ANK, 8], [-8, 4.2, 26], [-12.8, 5.5, 55], [-13.5, 10, 75], [-11, 13.5, 80], [-6, 14, 70], [-0.5, 12.5, 55], [5, 11, 35], [9.5, 10, 15], [13, 8.5, -5], [14.5, 6.5, -18], [13.5, 4.6, -20]];
   const runFoot = (k) => RF[((k % 16) + 16) % 16];
   def('run', Array.from({ length: 16 }, (_, i) => { const t = i / 16, th = t * Math.PI * 2, c = Math.cos(th);
-    return { d: 2, hip: [0, 28.8 + 2.1 * Math.cos((t + 0.07) * Math.PI * 4)], lean: 12 + Math.sin(t * Math.PI * 4) * 1.5, tw: 0.55 * c, fn: runFoot(i), ff: runFoot(i + 8), an: [-40 - 3 * c, 22 - 3 * c], af: [-6 + 34 * c, 55 + 18 * c], handF: 'fist', cw: 50 - 12 * Math.cos(th * 2 - 0.9), pk: Math.max(0, -Math.cos(th - 0.5)) * 16, bun: i % 8 === 4 || i % 8 === 5 ? 1 : 0, w: RUNW - 6 * Math.cos(th * 2 - 0.6) }; }), { loop: true, coat: { rip: 5, freq: 2 } });
+    return { d: 2, hip: [0, 28.8 + 2.1 * Math.cos((t + 0.07) * Math.PI * 4)], lean: 12 + Math.sin(t * Math.PI * 4) * 1.5, tw: 0.55 * c, fn: runFoot(i), ff: runFoot(i + 8), an: [-10 - 38 * c, 50 - 20 * c], af: [-6 + 34 * c, 55 + 18 * c], handN: 'fist', handF: 'fist', cw: 50 - 12 * Math.cos(th * 2 - 0.9), pk: Math.max(0, -Math.cos(th - 0.5)) * 16, bun: i % 8 === 4 || i % 8 === 5 ? 1 : 0, w: RUNW - 6 * Math.cos(th * 2 - 0.6) }; }), { loop: true, coat: { rip: 5, freq: 2 } });
   def('runStart', [
     { d: 2, hip: [1.5, 29.2], lean: 9, fn: [6, ANK, 0], ff: peel(-6, 24), an: [-14, 38], af: [-8, 40], cw: 10, w: -45 },
     { d: 2, hip: [2.5, 29.4], lean: 15, fn: [10, 7, -12], ff: peel(-8, 44), an: [-32, 28], af: [20, 60], handF: 'fist', cw: 30, w: -120 },
@@ -308,8 +308,8 @@ export function buildAnims() {
   ], { coat: { lag: 0.5, rip: 3 } });
   // skid: heel dug in, then the counter-lean and the coat's overshoot, then the settle
   def('stop', [
-    { d: 4, hip: [-2.5, 28.2], lean: -10, hd: 8, fn: [10.5, ANK, -18], ff: [-3, ANK, 0], an: [24, 34], af: [-16, 40], cw: 22, w: -18 },
-    { d: 3, hip: [0, 29.4], lean: 6, fn: [8.5, ANK, 0], ff: [-4.5, ANK, 0], an: [8, 34], af: [2, 26], cw: -18, w: 0 },
+    { d: 4, hip: [-2.5, 28.2], lean: -10, hd: 8, fn: [10.5, ANK, -18], ff: [-3, ANK, 0], an: [30, 68], af: [-20, 44], cw: 22, w: -18 },
+    { d: 3, hip: [0, 29.4], lean: 6, fn: [8.5, ANK, 0], ff: [-4.5, ANK, 0], an: [14, 48], af: [0, 28], cw: -18, w: 0 },
     { d: 3, hip: [-0.3, 30.8], lean: 1, fn: [7.5, ANK, 0], ff: [-5.5, ANK, 0], an: [-2, 34], af: [8, 16], cw: 8, w: 18 },
     { d: 4, hip: [-0.6, ST - 0.3], lean: 2, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], cw: 1, w: 24 },
   ], { coat: { rip: 1.5 } });
@@ -317,17 +317,17 @@ export function buildAnims() {
   // jump: launch, then a long stretch held all the way up; a four-frame tuck over the top; a fall that reaches for the floor
   def('jump', [
     { d: 2, air: true, hip: [1.5, ST - 1.4], lean: 10, hd: 4, fn: [5, 5.4, 8], ff: [-6.5, 2.6, 48], an: [18, 36], af: [-26, 44], handF: 'fist', cw: 2, w: -8 },                 // push-off: chest low, the rear leg driving
-    { d: 3, air: true, hip: [0.8, ST + 0.4], lean: 3, hd: -4, fn: [6.5, 8, 14], ff: [-6, 1.6, 58], an: [-12, 30], af: [34, 52], handF: 'open', cw: -6, pk: 8, w: -45 },          // breakdown: the lead knee starts up, the arms change over
-    { d: 99, air: true, hip: [0, ST + 1], lean: -6, hd: -10, fn: [7.5, 11.5, 20], ff: [-7.5, 1.6, 70], an: [-44, 16], af: [112, 30], handF: 'open', cw: -16, pk: 16, w: -135 }, // the rise: lead knee high, the trailing leg long, off hand thrown up, sword low and behind
+    { d: 3, air: true, hip: [0.8, ST + 0.4], lean: 3, hd: -4, fn: [6.5, 8, 14], ff: [-6, 1.6, 58], an: [-12, 30], af: [20, 34], handF: 'open', cw: -6, pk: 8, w: -45 },          // breakdown: the lead knee starts up, the arms change over
+    { d: 99, air: true, hip: [0, ST + 1], lean: -6, hd: -10, fn: [7.5, 11.5, 20], ff: [-7.5, 1.6, 70], an: [-30, 34], af: [24, 36], handF: 'open', cw: -16, pk: 16, w: -135 }, // the rise: lead knee high, the trailing leg long, the arms drawn in
   ], { coat: { rip: 1, lag: 1 } });
   def('apex', [
-    { d: 5, air: true, hip: [0, ST + 0.5], lean: 3, fn: [5, 9, 24], ff: [-4, 8, 55], an: [-48, 30], af: [36, 40], cw: 6, w: 6 },
-    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12.5, 16], ff: [-3, 10, 58], an: [-66, 32], af: [56, 46], cw: 24, w: 30 },
-    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12, 12], ff: [-3.5, 9.5, 56], an: [-78, 36], af: [68, 44], cw: 44, w: 44 },
-    { d: 99, air: true, hip: [0, ST], lean: 4, fn: [5.5, 9, 4], ff: [-5, 8, 46], an: [-86, 32], af: [74, 40], cw: 66, w: 52 },
+    { d: 5, air: true, hip: [0, ST + 0.5], lean: 3, fn: [5, 9, 24], ff: [-4, 8, 55], an: [-28, 56], af: [22, 30], cw: 6, w: 6 },
+    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12.5, 16], ff: [-3, 10, 58], an: [-38, 58], af: [26, 30], cw: 24, w: 30 },
+    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12, 12], ff: [-3.5, 9.5, 56], an: [-46, 58], af: [30, 28], cw: 44, w: 44 },
+    { d: 99, air: true, hip: [0, ST], lean: 4, fn: [5.5, 9, 4], ff: [-5, 8, 46], an: [-52, 54], af: [32, 26], cw: 66, w: 52 },
   ], { coat: { rip: 2 } });
-  def('fall', [0, 1, 2].map((i) => { const b = Math.sin((i / 3) * Math.PI * 2); return { d: 4, air: true, hip: [0, ST + 0.5], lean: 3, hd: 6, fn: [4.5, 1.2, -10], ff: [-5, 6.5, 42], an: [-96 + b * 5, 30], af: [72 - b * 5, 36], handF: 'splay', cw: 104 + b * 6, w: 62 }; }), { loop: true, coat: { rip: 7, freq: 1 } });
-  def('preland', [{ d: 99, air: true, hip: [0, ST], lean: 6, hd: 8, fn: [5.5, 2.6, -12], ff: [-4.5, 3.2, 12], an: [-70, 44], af: [50, 44], handF: 'splay', cw: 92, w: 50 }]);
+  def('fall', [0, 1, 2].map((i) => { const b = Math.sin((i / 3) * Math.PI * 2); return { d: 4, air: true, hip: [0, ST + 0.5], lean: 3, hd: 6, fn: [4.5, 1.2, -10], ff: [-5, 6.5, 42], an: [-62 + b * 6, 42], af: [34 - b * 6, 26], handF: 'splay', cw: 104 + b * 6, w: 62 }; }), { loop: true, coat: { rip: 7, freq: 1 } });
+  def('preland', [{ d: 99, air: true, hip: [0, ST], lean: 6, hd: 8, fn: [5.5, 2.6, -12], ff: [-4.5, 3.2, 12], an: [-48, 50], af: [28, 30], handF: 'splay', cw: 92, w: 50 }]);
   def('land', [
     { d: 3, hip: [0.5, 23.6], lean: 18, hd: 12, bun: 1, fn: [7, ANK, 0], ff: peel(-7, 14), an: [6, 46], af: [-18, 50], cw: 64, w: -8 },
     { d: 2, hip: [0.5, 24.4], lean: 16, hd: 6, fn: [7, ANK, 0], ff: peel(-7, 10), an: [4, 44], af: [-14, 46], cw: -12, w: -4 },
@@ -377,7 +377,7 @@ export function buildAnims() {
 
   // death: thrown back and held in the air until the floor arrives; then the landing is played on the stone:
   // shoulders hit with the legs still up, a small bounce, the legs drop one after the other, the arm flops, the head
-  // rolls, and the coat settles last. The sword leaves the hand on impact and comes to rest past his boots.
+  // rolls, and the coat settles last. His hands are empty: no weapon falls with him.
   def('deathAir', [   // he turns over slowly along the whole arc (4 + 4 + 7 ticks rising, the rest falling); the limbs are left behind, low on the way up and high on the way down
     { d: 4, air: true, hip: [2, 28], lean: -22, hd: -14, face: 'hurt', fn: [10.5, 8, 4], ff: [-1, 2.6, 38], an: [-128, 22], af: [58, 28], handF: 'splay', cw: -50, scab: -30, w: 126 },
     { d: 4, air: true, hip: [2.5, 24], lean: -37, hd: -16, face: 'hurt', fn: [15, 10.5, -6], ff: [5, 3.6, 28], an: [-150, 30], af: [74, 22], handF: 'splay', cw: -68, scab: -50, w: 150 },
@@ -388,13 +388,13 @@ export function buildAnims() {
   ], { coat: { rip: 2, lag: 0.6 } });
   const LIE = { hip: [3, 4.8], lean: -90, headK: 'lie', face: 'hurt', handN: 'open', handF: 'open', scab: -106 }, flat = [-82, -88, -90, -90, -90];
   def('deathLand', [
-    { d: 2, ...LIE, hip: [4, 9.5], lean: -106, fn: [19, 21, -30], ff: [15, 14, -6], an: [150, -30], af: [96, 30], handF: 'splay', coatA: [-60, -70, -76, -80, -84], panA: [-40, -52, -62, -70, -76], w: 110, wpos: [-2, 20] },
-    { d: 3, ...LIE, hip: [3.4, 7.8], fn: [21, 15, -24], ff: [17, 10, -4], an: [120, -20], af: [84, 36], handF: 'splay', coatA: [-70, -80, -86, -90, -92], panA: [-52, -64, -74, -80, -84], w: 45, wpos: [14, 26] },
-    { d: 4, ...LIE, fn: [30.5, 3.1, -80], ff: [18, 10.5, -8], an: [100, -8], af: [80, 40], coatA: flat, panA: [-64, -76, -82, -86, -88], w: -18, wpos: [30, 16] },
-    { d: 4, ...LIE, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [88, 4], af: [82, 44], coatA: flat, panA: [-74, -82, -86, -88, -90], w: 14, wpos: [44, 5] },
-    { d: 5, ...LIE, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-80, -86, -88, -90, -90], w: 0, wpos: [50, 2] },
-    { d: 6, ...LIE, face: 'dead', hy: 2, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-84, -88, -90, -90, -90], w: 0, wpos: [50, 2] },
-    { d: 99, ...LIE, face: 'dead', hy: 2, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-88, -90, -90, -90, -90], w: 0, wpos: [50, 2] },
+    { d: 2, ...LIE, hip: [4, 9.5], lean: -106, fn: [19, 21, -30], ff: [15, 14, -6], an: [150, -30], af: [96, 30], handF: 'splay', coatA: [-60, -70, -76, -80, -84], panA: [-40, -52, -62, -70, -76], w: 110 },
+    { d: 3, ...LIE, hip: [3.4, 7.8], fn: [21, 15, -24], ff: [17, 10, -4], an: [120, -20], af: [84, 36], handF: 'splay', coatA: [-70, -80, -86, -90, -92], panA: [-52, -64, -74, -80, -84], w: 45 },
+    { d: 4, ...LIE, fn: [30.5, 3.1, -80], ff: [18, 10.5, -8], an: [100, -8], af: [80, 40], coatA: flat, panA: [-64, -76, -82, -86, -88], w: -18 },
+    { d: 4, ...LIE, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [88, 4], af: [82, 44], coatA: flat, panA: [-74, -82, -86, -88, -90], w: 14 },
+    { d: 5, ...LIE, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-80, -86, -88, -90, -90], w: 0 },
+    { d: 6, ...LIE, face: 'dead', hy: 2, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-84, -88, -90, -90, -90], w: 0 },
+    { d: 99, ...LIE, face: 'dead', hy: 2, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-88, -90, -90, -90, -90], w: 0 },
   ]);
 
   // ---- attacks. Upper bodies are keyed per class (hn = sword hand from the shoulder, w = blade angle); the legs and
@@ -404,7 +404,7 @@ export function buildAnims() {
     crouch: () => (k) => ({ hip: [-1 + (k.lean - 10) * 0.18, 17.6 - Math.max(0, k.lean - 10) * 0.05], fn: [8, ANK, 0], ff: [-15.5, 6.9, 62] }),
     air: (feet) => (k, i) => ({ hip: [0, ST], air: true, cw: k.cw + 40, ...feet[i] }),
   };
-  const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ ...k, ...legs(k, i), face: i < U.length - 2 ? 'atk' : 'n', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { rip: 1.5, lag: 0.7 } });
+  const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ ...k, ...legs(k, i), face: i < U.length - 2 ? 'atk' : 'n', handN: 'grip', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { rip: 1.5, lag: 0.7 } });
   const F0 = { fn: [6, ANK, 0], ff: [-6, ANK, 0] };
 
   // slash: anticipation, one smear, the extreme, overshoot, a held settle, and the blade rises back to guard (20 ticks)
@@ -413,39 +413,55 @@ export function buildAnims() {
   // point is it held out level at arm's length.
   const SL = [
     { d: 3, hn: [-6, -9.5], w: 153, lean: -8, tw: 0.6, open: 0.5, af: [34, 40], cw: -10 },
-    { d: 2, hn: [-3, -12], w: 112, lean: -1, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
-    { d: 2, hn: [13, -1], w: -34, lean: 16, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [116, -34], hit: 1 },   // the chest is square to us as the cut passes, the weight already over the front foot
-    { d: 2, hn: [9, 8], w: -45, lean: 21, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
-    { d: 3, hn: [6, 13], w: -72, lean: 24, tw: 0.8, open: 0.2, hd: 6, af: [-44, 34], cw: 26, hit: 1 },           // through the target and on down
-    { d: 4, hn: [3, 15], w: -100, lean: 22, tw: 0.6, af: [-38, 36], cw: 20 },                                    // the head of the weapon ends past his lead knee
-    { d: 3, hn: [5, 10], w: -50, lean: 12, tw: 0.3, af: [-18, 30], cw: 10 },
-    { d: 3, hn: [6, 5], w: 20, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },                                          // drawn back up close to the body: it never crosses the level
+    { d: 2, hn: [-3, -12], w: 112, lean: -3, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
+    { d: 2, hn: [14.6, -3], w: -20, lean: 13, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [116, -20], hit: 1 },   // the chest is square to us as the cut passes, the weight already over the front foot
+    { d: 3, hn: [15.4, -0.5], w: -24, lean: 16, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },             // CONTACT: the arm at full stretch, the edge in the target
+    { d: 3, hn: [11.5, 7.5], w: -60, lean: 19, tw: 0.8, open: 0.2, hd: 6, af: [-44, 34], cw: 26, hit: 1 },                      // through it and on down
+    { d: 3, hn: [5, 14], w: -100, lean: 21, tw: 0.6, af: [-38, 36], cw: 20 },                                              // the point ends past his lead knee
+    { d: 3, hn: [2, 13], w: -118, lean: 12, tw: 0.3, af: [-18, 30], cw: 10 },
+    { d: 3, hn: [-1.5, 11], w: -140, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },                                               // the arm falls back to his side, the weapon with it; then his hand is empty again
+  ];
+  // crush: the mace. A longer heave up, the same arc over, and the head is driven down and HELD low; it is dragged back, never lifted
+  const CRU = [
+    { d: 5, hn: [-6.5, -9], w: 153, lean: -11, tw: 0.7, open: 0.6, af: [38, 40], cw: -14 },
+    { d: 3, hn: [-3, -12.5], w: 124, lean: -8, tw: 0.4, open: 1, af: [20, 44], cw: -8 },
+    { d: 2, hn: [14.4, -2], w: -30, lean: 13, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [124, -30], hit: 1 },
+    { d: 2, hn: [14.6, 1.5], w: -36, lean: 17, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
+    { d: 5, hn: [12.5, 9.5], w: -75, lean: 24, tw: 0.8, open: 0.2, hd: 8, af: [-46, 34], cw: 30, hit: 1 },                      // the head near the flags, the whole back behind it
+    { d: 4, hn: [8.5, 10.5], w: -90, lean: 19, tw: 0.6, af: [-38, 36], cw: 22 },
+    { d: 3, hn: [3, 12], w: -100, lean: 11, tw: 0.3, af: [-18, 30], cw: 10 },
+    { d: 3, hn: [0, 11], w: -122, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },
   ];
   atk('slash_stand', SL, LG.stand([[-2, 30.6], [-0.5, 30.8], [5.5, 28.8], [6, 28.4], [6.4, 28.2], [5.5, 28.8], [2.5, 30.2], [0.5, 31]],
     [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [10, ANK, 0], ff: peel(-6, 30) }, { fn: [10, ANK, 0], ff: peel(-6, 24) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0]));   // a half step into the cut, and back
   atk('slash_air', SL, LG.air([{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10.5, 3.5, -14], ff: [-10, 8, 70] }, { fn: [10, 3, -12], ff: [-10.5, 8.5, 70] }, { fn: [9, 4, -8], ff: [-9, 8, 64] }, { fn: [7, 6.5, 6], ff: [-6.5, 8, 58] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }]));
+  atk('crush_stand', CRU, LG.stand([[-2, 30.6], [-0.5, 30.8], [5.5, 28.8], [6, 28.4], [6.4, 28.2], [5.5, 28.8], [2.5, 30.2], [0.5, 31]],
+    [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [10, ANK, 0], ff: peel(-6, 30) }, { fn: [10, ANK, 0], ff: peel(-6, 24) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0]));
+  atk('crush_air', CRU, LG.air([{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10.5, 3.5, -14], ff: [-10, 8, 70] }, { fn: [10, 3, -12], ff: [-10.5, 8.5, 70] }, { fn: [9, 4, -8], ff: [-9, 8, 64] }, { fn: [7, 6.5, 6], ff: [-6.5, 8, 58] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }]));
   // crouching: a short chop from behind the shoulder down to the flags in front of his knee
-  atk('slash_crouch', [
+  const SLC = [
     { d: 3, hn: [-5.5, -5], w: 146, lean: 2, tw: 0.7, af: [34, 40], cw: 10 },
     { d: 2, hn: [1.5, -8.5], w: 104, lean: 6, tw: 0.4, af: [20, 44], cw: 12 },
-    { d: 2, hn: [12.5, 1], w: -18, lean: 16, tw: 0.4, af: [-10, 50], cw: 22, smear: [108, -18], hit: 1 },
-    { d: 2, hn: [9.5, 6], w: -42, lean: 20, tw: 0.7, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
-    { d: 3, hn: [6, 8], w: -74, lean: 22, tw: 0.7, af: [-36, 40], cw: 30, hit: 1 },
+    { d: 2, hn: [15, 0], w: -18, lean: 17, tw: 0.4, af: [-10, 50], cw: 22, smear: [108, -18], hit: 1 },
+    { d: 2, hn: [13.4, 5.5], w: -42, lean: 21, tw: 0.7, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
+    { d: 3, hn: [9.5, 8], w: -74, lean: 22, tw: 0.7, af: [-36, 40], cw: 30, hit: 1 },
     { d: 4, hn: [1, 8], w: -108, lean: 20, tw: 0.6, af: [-30, 42], cw: 26 },
-    { d: 3, hn: [5, 7], w: -50, lean: 14, tw: 0.2, af: [-6, 44], cw: 20 },
-    { d: 3, hn: [6, 4], w: 20, lean: 11, tw: 0, af: [14, 44], cw: 17 },
-  ], LG.crouch());
+    { d: 3, hn: [0, 8], w: -125, lean: 14, tw: 0.2, af: [-6, 44], cw: 20 },
+    { d: 3, hn: [-2, 7], w: -150, lean: 11, tw: 0, af: [14, 44], cw: 17 },
+  ];
+  atk('slash_crouch', SLC, LG.crouch());
+  atk('crush_crouch', SLC.map((k, i) => ({ ...k, d: [5, 3, 2, 2, 5, 4, 3, 3][i] })), LG.crouch());
 
   // heavy: up on the toes, the stomp, the drop, a bounce, and back to guard (30 ticks)
   const HV = [
-    { d: 5, hn: [5, 2], w: 80, lean: -2, tw: 0.3, cw: -4 },
-    { d: 4, hn: [-3, -11.5], w: 150, lean: -9, tw: 0.6, open: 0.8, cw: -12 },
-    { d: 2, hn: [10, -6.5], w: -34, lean: 14, tw: 0, open: 1.3, hd: 10, cw: 0, smear: [150, -34], hit: 1 },
-    { d: 2, hn: [12.5, 4], w: -55, lean: 21, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
-    { d: 5, hn: [12, 6], w: -58, lean: 24, tw: -0.6, cw: 30, hit: 1 },
-    { d: 4, hn: [11, 4], w: -35, lean: 19, tw: -0.5, cw: 22 },
-    { d: 4, hn: [5, 8], w: 27, lean: 10, tw: -0.2, cw: 12 },
-    { d: 4, hn: [7.5, 3.5], w: 72, lean: 4, tw: 0.2, cw: 4 },
+    { d: 4, hn: [-2, -6], w: 125, lean: -5, tw: 0.4, cw: -6 },
+    { d: 5, hn: [-3, -11.5], w: 160, lean: -10, tw: 0.6, open: 0.8, cw: -12 },
+    { d: 2, hn: [13.4, -6], w: -34, lean: 15, tw: 0, open: 1.3, hd: 10, cw: 0, smear: [150, -34], hit: 1 },
+    { d: 2, hn: [15.2, 3], w: -55, lean: 22, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
+    { d: 5, hn: [14.8, 5.5], w: -58, lean: 24, tw: -0.6, cw: 30, hit: 1 },
+    { d: 4, hn: [12, 7.5], w: -66, lean: 17, tw: -0.5, cw: 22 },
+    { d: 3, hn: [2, 10], w: -95, lean: 10, tw: -0.2, cw: 12 },
+    { d: 3, hn: [-4, 12], w: -150, lean: 4, tw: 0.2, cw: 4 },
   ];
   atk('heavy_stand', HV, LG.stand([[-1, 31], [-2, 32.8], [3.8, 29.6], [4.8, 27], [4.6, 26.8], [4, 27.8], [2, 29.6], [0.5, 31]],
     [F0, { fn: peel(6, 22), ff: peel(-6, 22) }, { fn: [10, 6, -10], ff: peel(-6, 14) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 22) }, { fn: [9.5, 4.4, 0], ff: peel(-6, 10) }, { fn: [7, ANK, 0], ff: [-6, ANK, 0] }]), { grip2: true });
@@ -501,21 +517,50 @@ export function buildAnims() {
     { d: 3, hn: [8.6, 10], w: 14, lean: 11, af: [16, 44], cw: 17 },
   ], LG.crouch());
 
-  // ---- the long-blade carry. A great sword is never held out one-handed: it rides on the near shoulder with both hands
-  // on the grip, lifts off as he falls and thumps back down on landing. Same legs, spines and timing as the frames these
-  // replace; the game plays `<name>_L` when the weapon in hand is long.
-  const SHO = { hn: [8, 6.5], w: 146 };
-  const two = (name, over) => def(name + '_L', RAW[name].f.map((f, i) => ({ ...f, grip2: true, afFront: true, ...SHO, ...(typeof over === 'function' ? over(f, i) : Array.isArray(over) ? over[i] : over || {}) })), RAW[name].o);
-  two('idle'); two('idleTurn'); two('landSoft'); two('crouchIn'); two('crouch'); two('crouchOut');
-  // At a run a great sword comes off the shoulder and is dragged behind him like any other blade (run, runStart, turn
-  // and landRun have no two-handed version), and goes back up when he stops.
-  two('stop', [{ w: 162 }, { w: 135 }, {}, {}]);
-  two('dash', [{}, { w: 162 }, { w: 162 }, { w: 135 }, {}]);
-  two('jump', [{ w: 153 }, {}, { hn: [8, 7], w: 162 }]);
-  two('apex', [{ w: 153 }, {}, { hn: [8, 5.5] }, { hn: [7, 6], w: 135 }]);       // never steeper than the diagonal: the blade stays clear of the bun and the face
-  two('fall', { hn: [6.5, 5.5], w: 135 });
-  two('preland', { hn: [7, 6], w: 135 });
-  two('land', [{ hn: [8.5, 7.5], w: 162 }, { hn: [8, 7], w: 153 }, {}, {}]);
+  // whip: the arm goes back over the shoulder with the lash trailing, comes over, and the lash runs out level and cracks;
+  // it hangs a moment, then falls. `lash` = points from the hand as fractions of the whip's length (x ahead, y down).
+  const WH = (dy) => [
+    { d: 4, hn: [-6.5, -8 + dy], w: 150, lean: -9, tw: 0.6, open: 0.5, af: [34, 40], cw: -12, lash: [[-0.12, 0.02], [-0.3, 0.16], [-0.36, 0.36], [-0.3, 0.52]] },
+    { d: 2, hn: [0, -13 + dy], w: 84, lean: -4, tw: 0.3, open: 1, af: [18, 44], cw: -6, lash: [[-0.14, -0.2], [-0.4, -0.26], [-0.62, -0.12], [-0.7, 0.1]] },          // the stock is over his head, the lash still behind
+    { d: 2, hn: [9, -9 + dy], w: 42, lean: 9, tw: 0.5, open: 1.3, hd: 8, af: [-16, 44], cw: 8, lash: [[0.08, -0.3], [0.36, -0.5], [0.72, -0.4], [0.94, -0.12]], hit: 1 },   // it comes OVER in a high arc
+    { d: 3, hn: [12, 2 + dy], w: -18, lean: 17, tw: 0.8, open: 0.6, hd: 6, af: [-38, 38], cw: 20, lash: [[0.28, -0.1], [0.58, -0.13], [0.84, -0.02], [1, 0.12]], crack: 1, hit: 1 },   // the arm has come down past level; the tip snaps
+    { d: 4, hn: [9, 8 + dy], w: -55, lean: 20, tw: 0.6, af: [-34, 36], cw: 22, lash: [[0.22, 0.12], [0.46, 0.3], [0.64, 0.5], [0.7, 0.66]] },                         // and on down: the lash falls to the floor
+    { d: 3, hn: [2, 11 + dy], w: -100, lean: 7, tw: 0.2, af: [-4, 24], cw: 8, lash: [[0.05, 0.12], [0.12, 0.24], [0.14, 0.36]] },
+  ];
+  const H6 = [[-2, 30.6], [-0.5, 30.8], [5, 29], [5.6, 28.6], [3, 30], [0.5, 31]], FT6 = [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0];
+  const AIR6 = [{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10, 3.5, -12], ff: [-10, 8, 70] }, { fn: [8, 5.5, 0], ff: [-7.5, 8, 62] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }];
+  atk('whip_stand', WH(0), LG.stand(H6, FT6)); atk('whip_air', WH(0), LG.air(AIR6));
+  atk('whip_crouch', WH(6).map((k) => ({ ...k, lean: k.lean + 8, cw: k.cw + 12 })), LG.crouch());
+  // throw: back, over, and it leaves the hand on the third frame (`gone`): the game flies the boomerang from there
+  const TH = (dy) => [
+    { d: 3, hn: [-6, -6 + dy], w: 140, lean: -7, tw: 0.6, open: 0.5, af: [34, 40], cw: -10 },
+    { d: 2, hn: [1, -11.5 + dy], w: 96, lean: -2, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
+    { d: 2, hn: [12, -3 + dy], w: 10, lean: 13, tw: 0.5, open: 1.2, hd: 8, af: [-18, 44], cw: 8, hit: 1, gone: 1 },
+    { d: 4, hn: [12, 1 + dy], w: -10, lean: 17, tw: 0.8, open: 0.5, hd: 6, af: [-38, 38], cw: 18, gone: 1 },
+    { d: 3, hn: [8, 6 + dy], w: -40, lean: 10, tw: 0.4, af: [-18, 30], cw: 10, gone: 1 },
+    { d: 3, hn: [2, 10 + dy], w: -80, lean: 4, tw: 0.1, af: [2, 20], cw: 4, gone: 1 },
+  ];
+  atk('throw_stand', TH(0), LG.stand(H6, FT6)); atk('throw_air', TH(0), LG.air(AIR6));
+  atk('throw_crouch', TH(6).map((k) => ({ ...k, lean: k.lean + 8, cw: k.cw + 12 })), LG.crouch());
+  // shoot: the pistol comes up level, fires on the third frame, kicks, and is a long while coming down
+  const SH = (dy) => [
+    { d: 4, hn: [6, 3 + dy], w: -30, lean: 0, tw: 0.2, af: [10, 20], cw: 2 },
+    { d: 4, hn: [12, -1.5 + dy], w: 0, lean: 3, tw: 0.5, af: [-14, 30], cw: 4 },
+    { d: 2, hn: [12, -1.5 + dy], w: 0, lean: 3, tw: 0.5, af: [-14, 30], cw: 4, hit: 1 },
+    { d: 4, hn: [8.5, -4 + dy], w: 28, lean: -5, tw: 0.4, hd: -6, af: [-4, 26], cw: -8 },
+    { d: 6, hn: [10, -1 + dy], w: 8, lean: 0, tw: 0.3, af: [2, 22], cw: 0 },
+    { d: 5, hn: [4, 8 + dy], w: -70, lean: 2, tw: 0.1, af: [8, 16], cw: 2 },
+  ];
+  const H6S = [[-0.6, 31], [-0.6, 31], [-1, 31], [-2, 30.6], [-1, 31], [-0.6, 31]], FT6S = [F0, F0, F0, F0, F0, F0];
+  atk('shoot_stand', SH(0), LG.stand(H6S, FT6S)); atk('shoot_air', SH(0), LG.air(AIR6));
+  atk('shoot_crouch', SH(6).map((k) => ({ ...k, lean: k.lean + 8, cw: k.cw + 12 })), LG.crouch());
+
+  // casting: the far hand is thrown out open, the near arm back for balance (the game holds this while a spell leaves him)
+  def('cast', [
+    { d: 3, hip: [0, 30.6], lean: 4, tw: 0.5, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-24, 30], af: [50, 40], handF: 'splay', cw: 8 },
+    { d: 99, hip: [0.6, 30.2], lean: 8, tw: 0.8, hd: 4, fn: [7, ANK, 0], ff: [-6.5, ANK, 0], an: [-34, 24], af: [78, 14], handF: 'splay', cw: 18 },
+  ], { coat: { rip: 1.5 } });
+  // No weapon is carried in the hand: it is drawn only for the length of an attack, as in the games this one answers to.
   return A;
 }
 const RUNW = -152; // at a run the blade trails low behind him
@@ -523,7 +568,7 @@ const RUNW = -152; // at a run the blade trails low behind him
 // ---------------------------------------------------------------- weapons
 // Each weapon is rasterised straight onto the grid at every allowed angle, grip at the origin. u runs hilt to tip,
 // n is the back of the blade (the cutting edge is on the other side). k scales the design (used for the menu icons).
-const STL = P.steel, GD = P.gold, IR = P.iron;
+const STL = P.steel, GD = P.gold, IR = P.iron, E_WOOD = ENVP.wood;
 function blade(L, h, u, n, o) {
   const pts = [], ws = [], N = 12;
   for (let i = 0; i <= N; i++) { const t = i / N, d = lerp(o.from, o.to, t), rem = o.to - d; pts.push(add(add(h, u, d), n, (o.curve || 0) * t * t)); ws.push(rem < o.tip ? lerp(o.point ?? 0.9, o.w, rem / o.tip) : o.w); }
@@ -537,40 +582,50 @@ const bar = (L, a, b, w, R, i = 2) => rb(L, [a, b], [w, w], band(R, i, { hi: 0.2
 const knob = (L, c, r, R, i = 2) => L.ellipse(c[0], c[1], r, r, (x, y, a, b) => R[clamp(i + (a * 0.5 - b * 0.7 > 0.3 ? 1 : a * 0.5 - b * 0.7 < -0.45 ? -1 : 0), 0, R.length - 1)]);
 export const WEAPONS = {
   // plain road steel: brass cross, worn leather, a nick in the edge
-  shortsword: { cls: 'slash', reach: 20, draw: (L, h, u, n, k = 1) => {
+  shortsword: { cls: 'slash', reach: 26, draw: (L, h, u, n, k = 1) => {
     bar(L, add(h, u, -2.6 * k), add(h, u, 2.4 * k), 2 * k, P.leather, 3); knob(L, add(h, u, -3.8 * k), 1.5 * k, GD, 2);
-    blade(L, h, u, n, { from: 3.2 * k, to: 20 * k, w: 3.3 * k, tip: 4.5 * k }); bar(L, add(add(h, u, 2.8 * k), n, -3.8 * k), add(add(h, u, 2.8 * k), n, 3.8 * k), 1.9 * k, GD, 2);
-    L.px(...add(add(h, u, 12 * k), n, -1.6 * k), STL[1]); } },
+    blade(L, h, u, n, { from: 3.2 * k, to: 26 * k, w: 3.3 * k, tip: 5 * k }); bar(L, add(add(h, u, 2.8 * k), n, -3.8 * k), add(add(h, u, 2.8 * k), n, 3.8 * k), 1.9 * k, GD, 2);
+    L.px(...add(add(h, u, 15 * k), n, -1.6 * k), STL[1]); } },
   // the gallery sabre: a curved single edge with a dark fuller and a brass D-guard over the knuckles
-  saber: { cls: 'slash', reach: 24, draw: (L, h, u, n, k = 1) => {
+  saber: { cls: 'slash', reach: 31, draw: (L, h, u, n, k = 1) => {
     bar(L, add(h, u, -2.6 * k), add(h, u, 2.2 * k), 2 * k, P.leather, 2);
-    blade(L, h, u, n, { from: 3 * k, to: 24 * k, w: 3 * k, tip: 6 * k, curve: 3.4 * k, single: true, fuller: 14 * k, point: 0.7 });
+    blade(L, h, u, n, { from: 3 * k, to: 31 * k, w: 3 * k, tip: 7 * k, curve: 4.2 * k, single: true, fuller: 19 * k, point: 0.7 });
     const g0 = add(add(h, u, 2.8 * k), n, 1.6 * k), g1 = add(add(h, u, 2.8 * k), n, -3.4 * k), g2 = add(add(h, u, -0.6 * k), n, -4.2 * k), g3 = add(add(h, u, -3.4 * k), n, -1.4 * k);
     rb(L, [g0, g1, g2, g3], [1.8 * k, 1.8 * k, 1.5 * k, 1.5 * k], band(GD, 2, { hi: 0.2, lo: 0.2 }), { flat: true }); knob(L, add(h, u, -3.4 * k), 1.3 * k, GD, 3); } },
   // the mourner's mace: black iron flanges on an oxblood haft, two cold highlights and a bloom of rust
-  mace: { cls: 'slash', reach: 20, head: 16, draw: (L, h, u, n, k = 1) => {
-    bar(L, add(h, u, -3 * k), add(h, u, 13 * k), 2 * k, P.leather, 3); knob(L, add(h, u, -3.6 * k), 1.3 * k, IR, 3); bar(L, add(h, u, 11.4 * k), add(h, u, 12.8 * k), 3 * k, IR, 3);
-    const c = add(h, u, 16 * k);
+  mace: { cls: 'slash', anim: 'crush', reach: 27, head: 22, draw: (L, h, u, n, k = 1) => {
+    bar(L, add(h, u, -3 * k), add(h, u, 19 * k), 2 * k, P.leather, 3); knob(L, add(h, u, -3.6 * k), 1.3 * k, IR, 3); bar(L, add(h, u, 17.4 * k), add(h, u, 18.8 * k), 3 * k, IR, 3);
+    const c = add(h, u, 22 * k);
     for (const a of [0, 60, 120, 180, 240, 300]) { const r = rad(a), d = [u[0] * Math.cos(r) - u[1] * Math.sin(r), u[1] * Math.cos(r) + u[0] * Math.sin(r)], lit = d[0] * LIGHT[0] + d[1] * LIGHT[1]; rb(L, [add(c, d, 1.5 * k), add(c, d, 4.6 * k)], [3 * k, 2 * k], () => IR[lit > 0.35 ? 3 : lit > -0.2 ? 2 : 1], { flat: true }); if (lit > 0.5) L.px(...add(c, d, 4.2 * k), IR[4]); }
     L.ellipse(c[0], c[1], 2.7 * k, 2.7 * k, (x, y, a, b) => IR[a * 0.5 - b * 0.7 > 0.25 ? 2 : 1]); L.px(c[0] + 0.8 * k, c[1] - 1.2 * k, IR[4]); L.px(c[0] - 1.4 * k, c[1] + 1.4 * k, P.rust[1]); L.px(c[0] - 0.4 * k, c[1] + 2.2 * k, P.rust[0]);
-    bar(L, add(h, u, 20.4 * k), add(h, u, 21.6 * k), 1.6 * k, IR, 3); } },
+    bar(L, add(h, u, 26.4 * k), add(h, u, 27.6 * k), 1.6 * k, IR, 3); } },
   // the vesper rapier: a needle of a blade behind a gilt cup, straight quillons and a knuckle bow
-  rapier: { cls: 'thrust', reach: 29, draw: (L, h, u, n, k = 1) => {
+  rapier: { cls: 'thrust', reach: 37, draw: (L, h, u, n, k = 1) => {
     bar(L, add(h, u, -2.6 * k), add(h, u, 2 * k), 1.8 * k, IR, 2); knob(L, add(h, u, -3.8 * k), 1.5 * k, GD, 3);
-    blade(L, h, u, n, { from: 3.6 * k, to: 29 * k, w: 1.9 * k, tip: 9 * k, point: 0.8 });
+    blade(L, h, u, n, { from: 3.6 * k, to: 37 * k, w: 1.9 * k, tip: 11 * k, point: 0.8 });
     bar(L, add(add(h, u, 1.9 * k), n, -4.6 * k), add(add(h, u, 1.9 * k), n, 4.6 * k), 1.2 * k, GD, 2);
     rb(L, [add(add(h, u, 2.4 * k), n, -3.2 * k), add(add(h, u, -1 * k), n, -4 * k), add(add(h, u, -3.6 * k), n, -1.2 * k)], [1.2 * k, 1.2 * k, 1.2 * k], band(GD, 2, { hi: 0.2, lo: 0.2 }), { flat: true });
     rb(L, [add(add(h, u, 3 * k), n, -3.4 * k), add(h, u, 4.4 * k), add(add(h, u, 3 * k), n, 3.4 * k)], [2.2 * k, 3.4 * k, 2.2 * k], (s, uu, x, y, nx, ny) => GD[s > 0.2 ? 4 : s < -0.5 ? 2 : 3], { flat: true }); } },
   // the undercroft claymore: a long grip in oxblood leather, down-swept iron quillons, a blunt ricasso, a fuller
-  claymore: { cls: 'heavy', reach: 38, draw: (L, h, u, n, k = 1) => {
+  claymore: { cls: 'heavy', reach: 47, draw: (L, h, u, n, k = 1) => {
     bar(L, add(h, u, -7 * k), add(h, u, 2.4 * k), 2.3 * k, P.leather, 3); for (let d = -5.5; d < 2; d += 2.5) L.px(...add(h, u, d * k), P.leather[1]); knob(L, add(h, u, -8.4 * k), 2 * k, IR, 3);
-    blade(L, h, u, n, { from: 3 * k, to: 9 * k, w: 3 * k, tip: 0.01, dark: 1 }); blade(L, h, u, n, { from: 8.6 * k, to: 38 * k, w: 5 * k, tip: 7 * k, fuller: 18 * k });
+    blade(L, h, u, n, { from: 3 * k, to: 9 * k, w: 3 * k, tip: 0.01, dark: 1 }); blade(L, h, u, n, { from: 8.6 * k, to: 47 * k, w: 5 * k, tip: 8 * k, fuller: 24 * k });
     for (const s of [-1, 1]) { const e = add(add(h, u, 5.6 * k), n, s * 6 * k); rb(L, [add(add(h, u, 2.8 * k), n, s * 0.6 * k), e], [2.4 * k, 1.8 * k], band(IR, 3, { hi: 0.2, lo: 0.2 }), { flat: true }); knob(L, e, 1.3 * k, IR, 3); }
     L.px(...add(h, u, 2.8 * k), IR[4]); } },
   // the gravedigger's bodkin: a narrow spike on a green-bronze hilt
-  dagger: { cls: 'stab', reach: 13, draw: (L, h, u, n, k = 1) => {
+  dagger: { cls: 'stab', reach: 17, draw: (L, h, u, n, k = 1) => {
     bar(L, add(h, u, -2.4 * k), add(h, u, 1.8 * k), 1.9 * k, P.leather, 2); knob(L, add(h, u, -3.3 * k), 1.4 * k, P.verdigris, 1);
-    blade(L, h, u, n, { from: 2.6 * k, to: 13 * k, w: 2.8 * k, tip: 9.4 * k, point: 0.6 }); bar(L, add(add(h, u, 2.2 * k), n, -2.6 * k), add(add(h, u, 2.2 * k), n, 2.6 * k), 1.7 * k, P.verdigris, 1); } },
+    blade(L, h, u, n, { from: 2.6 * k, to: 17 * k, w: 2.8 * k, tip: 10 * k, point: 0.6 }); bar(L, add(add(h, u, 2.2 * k), n, -2.6 * k), add(add(h, u, 2.2 * k), n, 2.6 * k), 1.7 * k, P.verdigris, 1); } },
+  // whips: only the stock is rigid; the lash is painted per frame by the bake (see `lash`)
+  lash: { cls: 'whip', reach: 6, lash: { len: 56, R: P.leather, a: 4, b: 2 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4), 2, P.leather, 3); knob(L, add(h, u, -3.6), 1.4, GD, 2); } },
+  thornchain: { cls: 'whip', reach: 6, lash: { len: 62, R: IR, a: 4, b: 2, barb: 1 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4), 2.2, P.leather, 2); knob(L, add(h, u, -3.6), 1.5, IR, 3); } },
+  scourge: { cls: 'whip', reach: 6, lash: { len: 68, R: GD, a: 3, b: 1, bob: 1 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4.4), 2.2, P.lining, 2); knob(L, add(h, u, -3.8), 1.6, GD, 3); } },
+  // boomerangs, as they sit in the hand before the throw
+  crossblade: { cls: 'throw', reach: 7, draw: (L, h, u, n) => { const c = add(h, u, 4); bar(L, add(c, u, -5), add(c, u, 5), 2, STL, 3); bar(L, add(c, n, -5), add(c, n, 5), 2, STL, 2); knob(L, c, 1.6, GD, 2); } },
+  ravenwing: { cls: 'throw', reach: 8, draw: (L, h, u, n) => { const c = add(h, u, 3); bar(L, c, add(add(c, u, 6), n, 2), 2.4, IR, 3); bar(L, c, add(add(c, u, -3), n, 6), 2.4, IR, 2); L.px(...add(add(c, u, 6), n, 2), STL[3]); } },
+  // pistols: a short barrel on a curved stock, the lock on top
+  flintlock: { cls: 'shoot', reach: 9, draw: (L, h, u, n) => { bar(L, add(h, n, -3), add(h, u, 1), 2.4, E_WOOD, 3); bar(L, add(h, u, 1), add(h, u, 9.5), 2, IR, 3); knob(L, add(add(h, u, 2), n, 1.6), 1.1, GD, 2); } },
+  twinbore: { cls: 'shoot', reach: 10, draw: (L, h, u, n) => { bar(L, add(h, n, -3.4), add(h, u, 1), 2.6, E_WOOD, 2); bar(L, add(add(h, u, 1), n, 0.9), add(add(h, u, 10.5), n, 0.9), 1.6, STL, 2); bar(L, add(add(h, u, 1), n, -0.9), add(add(h, u, 10.5), n, -0.9), 1.6, IR, 3); knob(L, add(add(h, u, 2), n, 2), 1.1, GD, 3); } },
 };
 // a weapon as an image with its grip at (ox, oy). gloved = lay the knuckles of the sword hand over the grip.
 export function weaponImg(id, ai, o = {}) {
@@ -581,8 +636,8 @@ export function weaponImg(id, ai, o = {}) {
 }
 
 // menu and pickup icons: every weapon laid on the same diagonal and scaled to the same span, so they sit on one grid
-const SPAN = { shortsword: 24, saber: 31, mace: 25.5, rapier: 33, claymore: 46.5, dagger: 16.6 };
-for (const id of Object.keys(WEAPONS)) WEAPONS[id].icon = () => { const F = weaponImg(id, 5, { k: clamp(23.5 / SPAN[id], 0.5, 1.35), gloved: false }), b = F.img.bounds(); return { img: F.img, ox: b.x - 1, oy: b.y + b.h + 1 }; };
+const SPAN = { shortsword: 30, saber: 38, mace: 32.5, rapier: 41, claymore: 55.5, dagger: 20.6 };
+for (const id of Object.keys(SPAN)) WEAPONS[id].icon = () => { const F = weaponImg(id, 5, { k: clamp(23.5 / SPAN[id], 0.5, 1.35), gloved: false }), b = F.img.bounds(); return { img: F.img, ox: b.x - 1, oy: b.y + b.h + 1 }; };
 
 // ---- smears: what the eye is given instead of the blade on the one frame it moves too fast to draw
 const TR = P.smear, dseg = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / l2); return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t); };
@@ -626,7 +681,18 @@ function spike(img, p0, p1, o = {}) {
 }
 function flash(img, c, r) { const cx = Math.floor(c[0]), cy = Math.floor(c[1]); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const m = Math.abs(x) + Math.abs(y); if (m <= r) img.px(cx + x, cy + y, m < r ? TR[3] : TR[2]); } }
 
-// ---------------------------------------------------------------- bake
+// the lash of a whip on one frame: a smoothed line from the hand through the keyed points, two pixels thick inside an
+// ink edge, never below the floor; on the crack frame a small star at the tip
+function lashOn(img, h, pose, W, floorY) {
+  let pts = [[h[0], h[1]], ...pose.lash.map(([x, y]) => [h[0] + x * W.len, Math.min(pose.air ? 1e9 : floorY, h[1] + y * W.len)])];
+  for (let k = 0; k < 2; k++) { const q = [pts[0]]; for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } q.push(pts[pts.length - 1]); pts = q; }
+  const cells = []; for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let k = 0; k < n; k++) cells.push([Math.floor(a[0] + ((b[0] - a[0]) * k) / n), Math.floor(a[1] + ((b[1] - a[1]) * k) / n)]); }
+  for (const [x, y] of cells) for (let j = -1; j <= 2; j++) for (let i = -1; i <= 1; i++) img.px(x + i, y + j, INK);
+  cells.forEach(([x, y], k) => { img.px(x, y, W.R[W.a]); img.px(x, y + 1, W.R[W.b]); if (W.barb && k % 7 === 5) { img.px(x, y - 1, W.R[W.a + 1] || W.R[W.a]); img.px(x, y + 2, W.R[W.b]); } });
+  const [tx, ty] = cells[cells.length - 1];
+  if (W.bob) for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) img.px(tx + i, ty + j, (i === -1 || i === 2) && (j === -1 || j === 2) ? 0 : i + j < 1 ? W.R[4] : W.R[2]);
+  if (pose.crack) for (const [i, j, c] of [[2, 0, 3], [3, 0, 3], [4, 0, 2], [1, -2, 2], [2, -3, 1], [1, 2, 2], [2, 3, 1], [5, 0, 1], [0, 0, 3]]) img.px(tx + i, ty + j, TR[c]);
+}
 const boxOf = (img, F, pad = 0) => { const b = img.bounds(); return b ? [b.x - F.ox - pad, b.y - F.oy - pad, b.w + pad * 2, b.h + pad * 2] : null; };
 const union = (a, b) => { if (!a) return b; if (!b) return a; const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]); return [x0, y0, Math.max(a[0] + a[2], b[0] + b[2]) - x0, Math.max(a[1] + a[3], b[1] + b[3]) - y0]; };
 // the weapon angle for a blade of this reach: the keyed angle, or the nearest allowed angle that keeps the point off the floor
@@ -640,23 +706,25 @@ export function bakeHero() {
     const out = (anims[name] = { frames: [], dur: an.dur, loop: !!an.loop, sc: [], sh: [], hd: [], wa: [], wm: [], wl: [], ey: [] }); drawn[name] = [];
     an.frames.forEach((pose, i) => {
       const F = drawHero(pose), key = `${name}_${i}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
-      const hand = pose.wpos ? [pose.wpos[0], -pose.wpos[1]] : F.anchors.hand;
-      out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 21], ['wm', 30], ['wl', 39]]) out[k].push(pose.smear ? -1 : floorSafe(pose, hand, reach)); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
+      const hand = F.anchors.hand;
+      out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 27], ['wm', 37], ['wl', 47]]) out[k].push(pose.smear || pose.gone || !/^(slash|crush|thrust|heavy|stab|whip|throw|shoot)_/.test(name) ? -1 : floorSafe(pose, hand, reach)); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
       drawn[name].push({ F, pose, hand }); preview.push({ img: F.img, ox: F.ox, oy: F.oy, name, i, pose, F });
     });
   }
   // the blink: two pixels laid over the eye by the game at random
   { const b = new Img(2, 1); b.px(0, 0, FACES.blink.w); b.px(1, 0, FACES.blink.e); atlas.add('blink', b, { ox: 0, oy: 0 }); }
   for (const [id, wp] of Object.entries(WEAPONS)) {
-    const out = (weapons[id] = { cls: wp.cls, reach: wp.reach, frames: [], trails: {}, hit: {} });
+    const out = (weapons[id] = { cls: wp.cls, anim: wp.anim || wp.cls, reach: wp.reach, frames: [], trails: {}, hit: {} });
     ANGLES.forEach((a, ai) => { const F = weaponImg(id, ai), key = `w_${id}_${ai}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy }); out.frames.push(key); });
     for (const st of ['stand', 'crouch', 'air']) {
-      const name = `${wp.cls}_${st}`, D = drawn[name]; out.trails[name] = {}; out.hit[name] = {};
+      const name = `${wp.anim || wp.cls}_${st}`, D = drawn[name]; out.trails[name] = {}; out.hit[name] = {};
       D.forEach(({ F, pose, hand }, i) => {
-        const T = (q) => [q[0] + F.ox, q[1] + F.oy], hc = [Math.floor(hand[0]) + 0.5, Math.floor(hand[1]) + 0.5], u = ANGLES[floorSafe(pose, hand, wp.reach > 30 ? 39 : wp.reach > 21 ? 30 : 21)].u, tip = add(hc, u, wp.reach), thr = wp.cls === 'thrust' || wp.cls === 'stab';
+        const T = (q) => [q[0] + F.ox, q[1] + F.oy], hc = [Math.floor(hand[0]) + 0.5, Math.floor(hand[1]) + 0.5], u = ANGLES[floorSafe(pose, hand, wp.reach > 37 ? 47 : wp.reach > 27 ? 37 : 27)].u, tip = add(hc, u, wp.reach), thr = wp.cls === 'thrust' || wp.cls === 'stab';
         const wbox = [Math.min(hc[0], tip[0]) - 3, Math.min(hc[1], tip[1]) - 3, Math.abs(tip[0] - hc[0]) + 6, Math.abs(tip[1] - hc[1]) + 6].map(Math.round);
-        let img = null;
-        if (pose.smear) {
+        let img = null, pad = [0, 0];
+        if (pose.lash && wp.lash) { pad = [80, 30]; img = new Img(F.w + 160, F.h + 30); const q = T(hc); lashOn(img, [q[0] + 80, q[1] + 30], pose, wp.lash, F.oy + 30 - 2); }
+        else if (pose.lash) { /* not a whip */ }
+        else if (pose.smear) {
           img = new Img(F.w, F.h); const prev = D[i - 1], h0 = [Math.floor(prev.hand[0]) + 0.5, Math.floor(prev.hand[1]) + 0.5];
           if (thr) spike(img, T(add(h0, u, 2)), T(add(hc, u, wp.reach + 3)), { w: wp.cls === 'stab' ? 1.7 : 2.1 });
           else { const [a0, a1] = pose.smear, path = sweepPath(T, h0, hc, a0, a1, wp.reach, pose.sweep || 1); if (wp.head) comet(img, path, wp.head); else crescent(img, path, wp.reach, { thick: wp.cls === 'heavy' ? 0.34 : 0.4 }); }
@@ -665,8 +733,8 @@ export function bakeHero() {
           if (thr) { flash(img, T(add(hc, u, wp.reach + 1)), 1); const a = T(add(h1, u, 4)), b = T(add(hc, u, 1)); for (let x = Math.floor(a[0]); x < b[0]; x += 2) img.px(x, Math.floor(a[1]) + 2, TR[0]); }
           else { const [a0, a1] = pp.pose.smear, path = sweepPath(T, h0, h1, a0, a1, wp.head || wp.reach, pp.pose.sweep || 1); remnant(img, path, 0.45); }
         }
-        if (img && img.bounds()) { const key = `t_${id}_${st}_${i}`; atlas.add(key, img, { ox: F.ox, oy: F.oy }); out.trails[name][i] = key; }
-        if (pose.hit) out.hit[name][i] = pose.smear ? union(boxOf(img, F), null) : wbox;
+        if (img && img.bounds()) { const key = `t_${id}_${st}_${i}`; atlas.add(key, img, { ox: F.ox + pad[0], oy: F.oy + pad[1] }); out.trails[name][i] = key; }
+        if (pose.hit) out.hit[name][i] = pose.smear || (pose.lash && img) ? union(boxOf(img, { ox: F.ox + pad[0], oy: F.oy + pad[1] }, pose.lash ? 2 : 0), null) : wbox;
       });
     }
   }
@@ -679,10 +747,10 @@ if (process.argv[1] && process.argv[1].endsWith('hero.mjs')) {
   const fr = (k) => { const f = built.frames[k]; return [built.img.crop(f.x, f.y, f.w, f.h), f]; };
   const pickF = process.env.FR ? process.env.FR.split(',').map(Number) : null;
   const list = preview.filter((p) => p.name.startsWith(only) && (!pickF || pickF.includes(p.i))).map((p) => {
-    const m = /^(slash|thrust|heavy|stab)_/.exec(p.name), id = wid || (m ? { slash: 'shortsword', thrust: 'rapier', heavy: 'claymore', stab: 'dagger' }[m[1]] : 'shortsword'), W = weapons[id], an = anims[p.name];
+    const m = /^(slash|crush|thrust|heavy|stab|whip|throw|shoot)_/.exec(p.name), id = wid || (m ? { whip: 'lash', throw: 'crossblade', shoot: 'flintlock', crush: 'mace', slash: 'shortsword', thrust: 'rapier', heavy: 'claymore', stab: 'dagger' }[m[1]] : 'shortsword'), W = weapons[id], an = anims[p.name];
     const img = new Img(p.img.w + 80, p.img.h), ox = p.ox + 40; img.blit(p.img, 40, 0);
     const tk = W.trails[p.name] && W.trails[p.name][p.i]; if (tk) { const [im, f] = fr(tk); img.blit(im, ox - f.ox, p.oy - f.oy); }
-    const wa = W.reach > 30 ? an.wl : W.reach > 21 ? an.wm : an.wa; if (wa[p.i] >= 0) { const [im, f] = fr(W.frames[wa[p.i]]); img.blit(im, ox + an.hd[p.i][0] - f.ox, p.oy + an.hd[p.i][1] - f.oy); }
+    const wa = W.reach > 37 ? an.wl : W.reach > 27 ? an.wm : an.wa; if (m && wa[p.i] >= 0) { const [im, f] = fr(W.frames[wa[p.i]]); img.blit(im, ox + an.hd[p.i][0] - f.ox, p.oy + an.hd[p.i][1] - f.oy); }
     if (process.env.HITS && W.hit[p.name] && W.hit[p.name][p.i]) { const h = W.hit[p.name][p.i]; for (let x = 0; x < h[2]; x++) { img.px(ox + h[0] + x, p.oy + h[1], C('#ff3060')); img.px(ox + h[0] + x, p.oy + h[1] + h[3] - 1, C('#ff3060')); } for (let y = 0; y < h[3]; y++) { img.px(ox + h[0], p.oy + h[1] + y, C('#ff3060')); img.px(ox + h[0] + h[2] - 1, p.oy + h[1] + y, C('#ff3060')); } }
     return { img, ox, oy: p.oy };
   });

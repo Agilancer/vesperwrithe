@@ -1,9 +1,9 @@
 // The hero: movement in the old castle manner (held jumps, a backdash hop, attacks that plant the feet on the ground and
 // ride the jump in the air), the simulated scarf, dithered afterimages, and the RPG sheet.
 // Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (near shoulder),
-// hd (sword-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
+// hd (striking-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
 // weapons[id] = { cls, reach, frames (one per angle index), trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet }.
-// anims[name + '_L'], where it exists, is the same animation carried two-handed (a long blade on the shoulder): same frame count and timing.
+// His hands are empty until he strikes: the weapon is drawn only for the length of an attack.
 import { ART, draw, animAt, animLen, canvasOf, screen } from './assets.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
@@ -11,15 +11,17 @@ import { floorAt, wallAt, solid, tile } from './world.js';
 import { T, TILE } from './rooms.js';
 import { spawnFx, number, blood } from './fx.js';
 import { sfx } from './audio.js';
+import { stat, gift, defence, loose, cast, boomOut, thorns } from './magic.js';
 
-const RUN = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
-   JUMP = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34;
+const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
+   JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34;
 const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
-const CANCEL = { slash: 12, heavy: 19, thrust: 13, stab: 7 };              // the tick from which a new attack may cut the settle short
+const CANCEL = { slash: 12, crush: 17, heavy: 19, thrust: 13, stab: 7, whip: 13, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts
 // scarf: two tails from the knot, wide at the neck, tapering to a forked tip
 const TAIL_A = [6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [5, 5, 5, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
 
+let RUN = RUN0, JUMP = JUMP0;
 export function makePlayer(x, y) {
   const p = { x, y, vx: 0, vy: 0, face: 1, onGround: true, state: 'idle', anim: 'idle', at: 0, inv: 0, atk: null, dashT: 0, dashCd: 0, coyote: 0, jumpBuf: 0, airJumps: 0, dropT: 0, safe: [x, y], dead: 0, trail: [], scarf: [], scarf2: [], flash: 0, turnT: 0, landT: 0, landKind: 'land', skidT: 0, hurtT: 0, pivot: false, blink: irnd(90, 240) };
   for (let i = 0; i < TAIL_A.length; i++) p.scarf.push({ x: x - 7, y: y - 48 + i * 2.8, px: x - 7, py: y - 48 + i * 2.8 });
@@ -28,7 +30,7 @@ export function makePlayer(x, y) {
   return p;
 }
 export const hbox = (p) => { const h = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT; return [p.x - HW, p.y - h, HW * 2, h]; };
-export const atkPower = () => { const s = G.save; return WEAPONS[s.equip].atk + Math.floor(s.str * 0.6); };
+export const atkPower = () => WEAPONS[G.save.equip].atk + Math.floor(stat('str') * 0.6);
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // push the scarf tails: an impulse that grows towards the tips
 const kick = (p, vx, vy) => { for (const tail of [p.scarf, p.scarf2]) for (let i = 1; i < tail.length; i++) { const k = i / tail.length; tail[i].px -= vx * k; tail[i].py -= vy * k; } };
@@ -40,22 +42,23 @@ export function gainXp(n) {
 }
 export function hurtPlayer(dmg, fromX) {
   const p = G.player, s = G.save; if (p.inv > 0 || p.dead) return;
-  const d = Math.max(1, dmg - Math.floor(s.con / 3) + irnd(-1, 1)), away = Math.sign(p.x - fromX || -p.face); s.hp = Math.max(0, s.hp - d);
+  const d = Math.max(1, dmg - defence() + irnd(-1, 1)), away = Math.sign(p.x - fromX || -p.face); s.hp = Math.max(0, s.hp - d);
   number(p.x, p.y - 58, d, '#ff5a5a'); blood(p.x, p.y - 34, 10, away); sfx('hurt'); G.shake = Math.max(G.shake, 5); G.freeze = Math.max(G.freeze, 3);
-  p.atk = null; p.flash = 6; p.turnT = 0; p.skidT = 0; p.landT = 0;
-  if (s.hp > 0 && p.onGround && d * 12 < s.hpMax) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5; p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
+  p.atk = null; p.flash = 6; p.turnT = 0; p.skidT = 0; p.landT = 0; thorns(fromX);
+  if (s.hp > 0 && p.onGround && d * 12 < s.hpMax) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5 * (1 - gift('firm') / 100); p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
   else { p.state = 'hurt'; setAnim(p, 'hurt'); p.at = 0; p.vx = away * 2.3; p.vy = -3.1; p.onGround = false; p.inv = 80; p.hurtT = 26; kick(p, -away * 2, -2); }
   if (s.hp <= 0) { p.dead = 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
 }
 
 function startAttack(p) {
+  if (WEAPONS[G.save.equip].cls === 'throw' && boomOut()) return;               // it has not come back to his hand yet
   const id = G.save.equip, w = ART.atlases.hero.weapons[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
-  p.atk = { id, cls: w.cls, stance, name: `${w.cls}_${stance}`, t: 0, hits: new Set(), swung: false };
+  p.atk = { id, cls: w.cls, stance, name: `${w.anim || w.cls}_${stance}`, t: 0, hits: new Set(), swung: false };
   p.state = 'attack'; setAnim(p, p.atk.name); p.at = 0; p.turnT = 0; p.skidT = 0; if (p.onGround) p.vx = 0;
 }
 // world-space box of the blade on this tick, or null
 export function attackBox(p) {
-  const a = p.atk; if (!a) return null; const H = ART.atlases.hero, [i] = animAt(H.anims[a.name], a.t), h = H.weapons[a.id].hit[a.name][i]; if (!h) return null;
+  const a = p.atk; if (!a || a.cls === 'throw' || a.cls === 'shoot') return null; const H = ART.atlases.hero, [i] = animAt(H.anims[a.name], a.t), h = H.weapons[a.id].hit[a.name][i]; if (!h) return null;
   return p.face > 0 ? [p.x + h[0], p.y + h[1], h[2], h[3]] : [p.x - h[0] - h[2], p.y + h[1], h[2], h[3]];
 }
 
@@ -82,6 +85,7 @@ export function updatePlayer() {
   p.at++; if (p.inv > 0) p.inv--; if (p.flash > 0) p.flash--; if (p.dashCd > 0) p.dashCd--; if (p.dropT > 0) p.dropT--;
   if (p.dead) { p.dead++; p.vx *= p.onGround ? 0.8 : 0.985; }
   const crouching = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch');
+  RUN = RUN0 + gift('speed') + (G.buffs.haste ? G.buffs.haste.pow : 0); JUMP = JUMP0 + gift('jump');   // boots, cloaks and a following wind
   let mv = (held.right ? 1 : 0) - (held.left ? 1 : 0);
   if (pressed.jump) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
 
@@ -92,11 +96,14 @@ export function updatePlayer() {
     if (p.atk) {
       const a = p.atk, an = A[a.name], w = H.weapons[a.id]; a.t++;
       const [i] = animAt(an, a.t);
+      if (!a.swung && w.hit[a.name][i] && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; loose(p, a); }
       if (!a.swung && w.hit[a.name][i]) { a.swung = true; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.cls === 'heavy' && a.stance === 'stand') spawnFx('dust', p.x + p.face * 12, p.y, { front: false }); }
       if (a.stance !== 'air') { p.vx *= 0.8; mv = 0; }
       if (a.t >= animLen(an) || (a.stance === 'air' && p.onGround)) { p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall'; }
-      else if (pressed.attack && a.t >= CANCEL[a.cls]) startAttack(p);
+      else if (pressed.attack && a.t >= (CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p);
     } else if (pressed.attack && p.state !== 'dash') startAttack(p);
+    if (pressed.spell && !p.atk && p.state !== 'dash') cast(p);
+    if (p.castT > 0) p.castT--;
     // ---- backdash: a hop. Airborne for the first twelve ticks, then the heel catches and he skids to a stop.
     if (pressed.dash && p.onGround && !p.atk && p.dashCd <= 0 && p.state !== 'dash') { p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 4.6; p.dashCd = 26; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
     if (p.state === 'dash') { p.dashT++; p.vx *= p.dashT > 12 ? 0.66 : 0.9; mv = 0; if (p.dashT === 12) { spawnFx('dust', p.x - p.face * 9, p.y, { front: false }); sfx('step'); } if (p.dashT >= 20 || !p.onGround) p.state = 'idle'; }
@@ -182,6 +189,7 @@ export function updatePlayer() {
       else setAnim(p, 'idle');
     }
   }
+  if (p.castT > 0 && !p.atk && !p.dead && p.onGround && p.state === 'idle') setAnim(p, 'cast');   // the open hand thrown out
   if (--p.blink < -4) p.blink = irnd(150, 320);
 
   // ---- afterimages and scarf
@@ -198,15 +206,15 @@ export function updatePlayer() {
 // ---- drawing
 const curIndex = (p) => animAt(ART.atlases.hero.anims[p.anim], p.atk ? p.atk.t : p.at)[0];
 // the animation as drawn: with a long blade in hand, the two-handed carry where one has been drawn
-const shown = (p, W) => { const A = ART.atlases.hero.anims; return (W.reach > 30 && A[p.anim + '_L']) || A[p.anim]; };
-// the body, the smear if there is one, and the weapon in his hand, with the feet at (x, y)
+const shown = (p) => ART.atlases.hero.anims[p.anim];
+// the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, i = curIndex(p), W = H.weapons[p.atk ? p.atk.id : G.save.equip], an = shown(p, W), flip = p.face < 0;
+  const H = ART.atlases.hero, i = curIndex(p), W = H.weapons[p.atk ? p.atk.id : G.save.equip], an = shown(p), flip = p.face < 0;
   draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   const tk = !bare && W.trails[p.anim] && W.trails[p.anim][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip);
-  const wa = (W.reach > 30 ? an.wl : W.reach > 21 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
-  if (wa >= 0) draw(ctx, 'hero', W.frames[wa], x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
+  const wa = (W.reach > 37 ? an.wl : W.reach > 27 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
+  if (p.atk && wa >= 0) draw(ctx, 'hero', W.frames[wa], x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
 }
 // a scarf tail as hard pixels: an ink edge, the mid purple cloth, the light only along the crest of the lit face and
 // the dark beneath; where the curve turns over, the other (shaded) face shows. The tip is forked.

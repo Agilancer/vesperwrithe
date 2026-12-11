@@ -19,9 +19,10 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 | Move, crouch | Arrows / WASD | D-pad or left stick | Left thumb stick |
 | Jump (hold for height; down + jump drops through ledges; again in the air with the Raven Step) | Space / K / Z | A / Cross | JUMP |
 | Attack (standing, crouching, in the air) | J / X | X / Square | STRIKE |
-| Backdash | Shift / L / C | B / Circle, bumpers, triggers | DASH |
-| Open a chest | Up / E | D-pad up, Y / Triangle | Stick up |
-| Status, arms, castle map | Enter / I / Tab | Start / Select | MENU |
+| Backdash | Shift / L / C | B / Circle, left bumper or trigger | DASH |
+| Cast the readied spell | I / V / F | right bumper or trigger | CAST |
+| Open a chest, trade with the librarian | Up / E | D-pad up, Y / Triangle | Stick up |
+| Status, arms, castle map | Enter / Tab | Start / Select | MENU |
 
 **Controllers** work in desktop and phone browsers over Bluetooth or USB: Xbox, PlayStation (DualShock 4,
 DualSense), Switch Pro, 8BitDo (including the **Micro**; use its Switch `S` or D-input `D` mode, not keyboard
@@ -30,13 +31,17 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 
 ## What is in this first stretch
 
-* **Two areas**: the Vesper Road (forest track, graveyard, a broken bridge, the chapel terrace, drawbridge
-  and gate) and the Grand Entrance (a two-storey hall: great stair, gallery, undercroft, chandelier ledges).
-  The far end of the hall's ground floor is only reachable by dropping through the gallery.
+* **Three areas**: the Vesper Road (forest track, graveyard, a broken bridge, the chapel terrace, drawbridge
+  and gate), the Grand Entrance (a two-storey hall: great stair, gallery, undercroft, chandelier ledges) and the
+  Library off the gallery's east door. The far end of the hall's ground floor is only reachable by dropping
+  through the gallery; two brackets under the grate are the way back up.
+* **The librarian** keeps the desk in the library. He sells draughts, books of spells, a few rings and quiet
+  things, and buys anything Jamie carries but the weapon in his hand; what he is sold stays on his shelf and can
+  be bought back.
 * **The hero**, Jamie: about 64 px tall, some thirty-four animations. Idle, a 16-frame run with a start, turns
   and a skid, jump / apex / fall / pre-land and three landings, crouch, a backdash hop, hurt, flinch, death, and
-  four attack classes (slash, thrust, two-handed heavy, stab), each standing, crouching and airborne. He
-  carries his weapon in hand (great swords on the shoulder); the long purple scarf is simulated.
+  four attack classes (slash, thrust, two-handed heavy, stab), each standing, crouching and airborne. His
+  hands are empty until he strikes, and the weapon is seen only in the swing; the long purple scarf is simulated.
 * **Six weapons** across those classes, each drawn at the angle every frame needs, with its own smear.
 * **The dead**: Gravewalkers, Mourners and Gate Corpses claw up through the floor, shamble, lunge, and come
   apart: heads, arms, legs and torsos fly, the legs stand pumping for a heartbeat, blood stays where it lands.

@@ -32,6 +32,26 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 
 **Changes since this handoff was written** (read these before trusting the sections below):
 
+* His hands are empty until he strikes: the weapon is drawn only during an attack (`paint()` in `src/player.js`; the
+  bake emits no weapon angle for other animations). The two-handed carry (`_L`) is gone. The mace has its own `crush_*`
+  animation, chosen by `anim` on the art's weapon entry.
+* Gear, spells and familiars: the tables are `src/gear.js`, the behaviour is `src/magic.js`, the art is
+  `tools/art/gear.mjs` (icons, spell effects, boomerangs, the pistol ball) and `tools/art/familiars.mjs`.
+  The save holds `items`, `spells`, `fams` and `eq` (armour, cloak, boots, ring1, ring2, spell, fam); the weapon is
+  still `equip`. Whips (`whip_*`, the lash is painted per frame by the hero bake), boomerangs (`throw_*`) and pistols
+  (`shoot_*`) are weapon classes; the last two leave the hand through `loose()`. A ninth input action, `spell`, casts.
+  The dead drop things he does not own yet (`loot()`); `?all` in the address gives everything, `?spell=`, `?fam=` and
+  `?weapon=` equip one thing for a test. Gear never changes how Jamie is drawn.
+* The library (`library()` in `src/rooms.js`, painted by `tools/art/library.mjs`) opens off the hall gallery's east
+  door. Its librarian is an `npc` entity (`who: 'librarian'`, art in the `npc` atlas). Up at his desk opens the shop
+  (`src/shop.js` for stock, prices and the deal; `openShop` / `updateShop` / `drawShop` in `src/ui.js`). Prices come
+  from one `worth()` for the whole castle; he pays 40 %. Selling takes a second press. Sold things go on `save.shelf`.
+* Blades were lengthened by about a third (shortsword 26, sabre 31, mace 27, rapier 37, claymore 47, dagger 17) and
+  the cuts are keyed with the arm near full stretch; the angle buckets for keeping the point off the floor are now
+  27 / 37 / 47 (`wa` / `wm` / `wl`). Whips grew by 10 px so they still out-reach every blade.
+* A ledge must never sit under a solid ceiling closer than his height (54 px): he cannot land on it and it traps
+  him. The undercroft's way up was rebuilt for this reason.
+
 * The road gate is passed THROUGH: a front-layer near jamb hides him as he steps off the drawbridge, and the
   portcullis hangs out of its slot in the gateway head with solid points (tile 145,6). Never paint a gate on a back wall.
 * The title screen is no longer the 3D game's. `src/title.js` draws it on the game canvas in the game's pixels;
