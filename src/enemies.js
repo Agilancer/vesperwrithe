@@ -77,7 +77,7 @@ function spawnZombie(zone) {
   // The dead only claw up out of EARTH. On flagstones, bridge decks and carpet they come shambling in from beyond the
   // edge of the light instead: from whichever end of their ground is off the screen.
   if (zone.from === 'edge') {
-    for (const sd of [side, -side]) { let x = sd > 0 ? G.cam.x + G.vw + 22 : G.cam.x - 22; if (x <= zone.x0 + 8 || x >= zone.x1 - 8) { x = sd > 0 ? zone.x1 - 10 : zone.x0 + 10; if (Math.abs(x - p.x) < 170) continue; }   // short ground: from its far end
+    for (const sd of [side, -side]) { let x = sd > 0 ? G.cam.x + G.ww + 22 : G.cam.x - 22; if (x <= zone.x0 + 8 || x >= zone.x1 - 8) { x = sd > 0 ? zone.x1 - 10 : zone.x0 + 10; if (Math.abs(x - p.x) < 170) continue; }   // short ground: from its far end
       const y = floorAt(x, zone.y - 20, zone.y + 20, false);
       if (y === null || G.enemies.some((e) => Math.abs(e.x - x) < 30)) continue;
       
@@ -87,7 +87,7 @@ function spawnZombie(zone) {
   }
   for (let tries = 0; tries < 6; tries++) {
     const x = clamp(p.x + side * rnd(46, 150) * (tries > 2 ? -1 : 1), zone.x0 + 12, zone.x1 - 12), y = floorAt(x, zone.y - 20, zone.y + 20, false);
-    if (y === null || Math.abs(x - p.x) < 40 || x < G.cam.x - 20 || x > G.cam.x + G.vw + 20) continue;
+    if (y === null || Math.abs(x - p.x) < 40 || x < G.cam.x - 20 || x > G.cam.x + G.ww + 20) continue;
     if (G.enemies.some((e) => Math.abs(e.x - x) < 22)) continue;
     const kind = pickOf(zone.kinds), st = ZOMBIES[kind];
     G.enemies.push({ kind, zone, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'rise', at: 0, flash: 0, cd: irnd(20, 60), block: 0 });
@@ -175,7 +175,7 @@ export function updateEnemies() { updateProps(); updateZombies(); }
 export function drawProps(ctx, cx, cy) {
   const P = ART.atlases.props.anims;
   for (const e of G.ents) {
-    const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.vw + 40) continue;
+    const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
