@@ -173,7 +173,7 @@ export function paintHall(room) {
     for (let y = yb - 86; y < yb; y++) for (let x = cx - 20; x < cx + 20; x++) { const d = -archD(x, y, cx, yb, 40, 84, 0.8); if (d < 0) continue; const bar = (x - cx + 20) % 8, cross = (yb - y) % 28;
       back.px(x, y, d < 3 ? idx(Hh, x + 0.5 < cx ? 1 : 0) : bar === 3 ? I[4] : bar === 4 ? I[2] : cross === 9 ? I[3] : cross === 8 ? I[1] : D[d < 6 ? 1 : 0]); }
     for (let x = cx - 26; x < cx + 26; x++) for (let j = 0; j < 3; j++) back.px(x, yb + j, idx(Hh, j === 0 ? 5 : 3 - j)); }
-  for (const [cx, len] of [[1320, 40], [1480, 64], [1640, 52]]) { vchain(back, cx, GAL + 16, GAL + 16 + len); for (const [i, j] of [[-1, 0], [2, 0], [-1, 1], [2, 1], [0, 2], [1, 2]]) back.px(cx + i, GAL + 16 + len + j, I[3]); }
+  for (const [cx, len] of [[1320, 40], [1420, 28], [1640, 52]]) { vchain(back, cx, GAL + 16, GAL + 16 + len); for (const [i, j] of [[-1, 0], [2, 0], [-1, 1], [2, 1], [0, 2], [1, 2]]) back.px(cx + i, GAL + 16 + len + j, I[3]); }
   // the bell hangs in the second bay, where you see it as you come in
   greatBell(back, 408, 240, lm);
   // balcony balustrade and the stair's rail and newels (all behind the hero)
@@ -204,11 +204,11 @@ export function paintHall(room) {
   const CP = E.carpet;
   const floorTop = (x, y, carpet) => { for (let j = 0; j < 6; j++) tiles.px(x, y + j, idx(Hh, j === 0 ? 7 : j === 1 ? 6 : j === 5 ? 2 : x % 32 === 31 ? 3 : 4));
     if (carpet) { tiles.px(x, y, CP[x % 7 === 3 ? 5 : 4]); tiles.px(x, y + 1, CP[3]); tiles.px(x, y + 2, CP[x % 11 === 5 ? 2 : 3]); tiles.px(x, y + 3, G[x % 4 === 3 ? 2 : x % 4 === 1 ? 4 : 3]); tiles.px(x, y + 4, CP[1]); tiles.px(x, y + 5, Hh[6]); tiles.px(x, y + 6, Hh[3]); } };
-  const RUN = [[20, X0 + 4, FL], [SX + 4, 92 * TILE - 6, GAL], [96 * TILE + 6, W - 26, GAL]], onRun = (x, y) => RUN.some(([a, b, yy]) => yy === y && x >= a && x < b);
+  const RUN = [[20, X0 + 4, FL], [SX + 4, 91 * TILE - 6, GAL], [97 * TILE + 6, W - 26, GAL]], onRun = (x, y) => RUN.some(([a, b, yy]) => yy === y && x >= a && x < b);
   for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) if (sp(x, y) && !sp(x, y - 1) && room.at(x >> 4, (y - 1) >> 4) !== T.SOLID && room.at(x >> 4, y >> 4) === T.SOLID) floorTop(x, y, onRun(x, y));
   for (const [a, b, yy] of RUN) for (const [ex, s] of [[a, -1], [b - 1, 1]]) { if (ex === X0 + 3) continue; for (let i = 1; i <= 4; i++) { tiles.px(ex + s * i, yy, i % 2 ? G[4] : CP[3]); tiles.px(ex + s * i, yy + 1, i % 2 ? G[3] : 0 || Hh[6]); if (i % 2) tiles.px(ex + s * i, yy + 2, G[2]); } }
   // gallery slab: cornice and dentils on its underside; vault and balcony soffits
-  for (let x = SX; x < W - TILE; x++) { if (x >= 92 * TILE && x < 96 * TILE) continue; const y = GAL + 15; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, Hh[0]); tiles.px(x, y - 1, Hh[2]); tiles.px(x, y - 2, x % 6 < 3 ? Hh[4] : Hh[1]); tiles.px(x, y - 3, x % 6 < 3 ? Hh[5] : Hh[1]); tiles.px(x, y - 4, Hh[5]); } }
+  for (let x = SX; x < W - TILE; x++) { if (x >= 91 * TILE && x < 97 * TILE) continue; const y = GAL + 15; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, Hh[0]); tiles.px(x, y - 1, Hh[2]); tiles.px(x, y - 2, x % 6 < 3 ? Hh[4] : Hh[1]); tiles.px(x, y - 3, x % 6 < 3 ? Hh[5] : Hh[1]); tiles.px(x, y - 4, Hh[5]); } }
   for (let x = 0; x < W; x++) { const y = 31; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, Hh[0]); tiles.px(x, y - 1, Hh[2]); tiles.px(x, y - 2, x % 8 < 4 ? Hh[3] : Hh[1]); } }
   const yb0 = 14 * TILE + 15; for (let x = TILE; x < 13 * TILE; x++) { tiles.px(x, yb0, Hh[0]); tiles.px(x, yb0 - 1, Hh[2]); tiles.px(x, yb0 - 2, x % 6 < 3 ? Hh[4] : Hh[1]); }
 
@@ -220,6 +220,16 @@ export function paintHall(room) {
     doorLeaf(back, 26, 38, dT + 2, FL);                                                                                                         // the leaf, swung in and seen nearly edge-on
     for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(38 + i, y, idx(Hh, i === 0 ? 2 : i === 4 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0))); // the hanging jamb
     lm.region(0, FL, 70, FL + 4, (x, y) => (x < 40 - (y - FL) * 6 ? 0 : 0)); for (let y = FL; y < FL + 5; y++) for (let x = 0; x < 64 - (y - FL) * 5; x++) lm.cool(x, y);   // the night's cold light across the threshold
+  }
+  // the gallery's east door, into the library: the same build as the great door, the leaf swung back against the
+  // wall, and candle-warm dark beyond instead of the night
+  { const dT = 12 * TILE, Wd = E.wood;
+    for (let y = dT; y < GAL; y++) for (let x = W - 26; x < W; x++) back.px(x, y, idx(Hh, y > GAL - 8 ? 2 : x > W - 10 ? 0 : 1));        // the passage beyond
+    for (let y = dT + 10; y < GAL - 8; y += 9) for (let x = W - 24; x < W - 12; x++) back.px(x, y, Wd[x % 4 === 0 ? 2 : 1]);            // the first shelves of the library, glimpsed
+    for (let x = W - 44; x < W; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : x % 18 === 17 ? 3 : 5)); // the lintel
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(W - 26 + i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                  // the haunch of its arch
+    doorLeaf(back, W - 38, W - 26, dT + 2, GAL);
+    for (let y = dT; y < GAL; y++) for (let i = 0; i < 5; i++) back.px(W - 43 + i, y, idx(Hh, i === 4 ? 2 : i === 0 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0)));
   }
   // ============ front: door jambs the hero passes behind
   for (const [x0, y0d, h] of [[0, 22 * TILE, 5 * TILE], [W - 10, 22 * TILE, 5 * TILE], [W - 10, 12 * TILE, 6 * TILE]]) { dressed(front, x0, y0d - 12, 10, h + 12, Hh, { bh: 12, bw: 20, base: 4, seed: 2, gy: 0 }); for (let y = y0d - 12; y < y0d + h; y++) front.px(x0 === 0 ? 9 : x0, y, Hh[x0 === 0 ? 6 : 2]); }

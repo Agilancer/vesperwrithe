@@ -42,7 +42,7 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: ['ember'], fams: [], eq: { armour: null, cloak: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, spell: 'ember', fam: null }, room: 'road', opened: [], seen: {}, kills: 0, time: 0, abil: {} });
+export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: ['ember'], fams: [], eq: { armour: null, cloak: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, spell: 'ember', fam: null }, shelf: [], room: 'road', opened: [], seen: {}, kills: 0, time: 0, abil: {} });
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 // ---- the save. One slot in localStorage, written on its own: at every door, pickup, level and relic, when the book is
 // closed, every few seconds on safe footing, and when the page is hidden or closed (phones kill tabs without warning).
@@ -62,6 +62,7 @@ export function loadSave() {
     for (const k of ['items', 'spells', 'fams']) s[k] = Array.isArray(s[k]) ? s[k].filter((id) => typeof id === 'string' && gearOk(id, k)) : d[k].slice();
     s.eq = { ...d.eq, ...(raw.eq && typeof raw.eq === 'object' ? raw.eq : {}) }; for (const k of Object.keys(s.eq)) { const own = k === 'spell' ? s.spells : k === 'fam' ? s.fams : s.items; if (!(k in d.eq) || (s.eq[k] && (!own.includes(s.eq[k]) || !gearOk(s.eq[k], k)))) { if (k in d.eq) s.eq[k] = null; else delete s.eq[k]; } }
     if (s.eq.ring1 && s.eq.ring1 === s.eq.ring2) s.eq.ring2 = null;
+    s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
     s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
     if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }   // the page was closed on the death screen: he wakes at the door

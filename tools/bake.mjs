@@ -30,6 +30,11 @@ const layers = (id, painted) => {
 };
 layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
+// the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
+if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
+  const m = await import('./art/library.mjs'); layers('library', m.paintLibrary(ROOMS.library));
+  if (m.librarianFrames) { const L = m.librarianFrames(), a = new Atlas(256); L.frames.forEach((im, i) => a.add('librarian_' + i, im, { ox: L.ox, oy: L.oy })); saveAtlas('npc', a, { who: { librarian: { n: L.frames.length, dur: L.dur } } }); }
+}
 
 const sky = (name, img, o) => { img.save(`${out}/sky/${name}.png`); data.sky[name] = { src: `sky/${name}.png`, w: img.w, h: img.h, ...o }; };
 sky('night', V.sky(512, 288), {}); // flat bands, the moon and the one cloud that crosses it

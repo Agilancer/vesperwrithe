@@ -9,6 +9,7 @@ import { atkPower } from './player.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, RINGS, ARMOUR, CLOAKS, BOOTS, kindOf, ALL_IDS } from './gear.js';
 import { iconOf, equip, wornIn, stat, gift, defence, spellPower } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
+import { forSale, toSell, buy, sell, buyPrice, sellPrice, worn as isWorn, MAX_DRAUGHTS } from './shop.js';
 import { sfx } from './audio.js';
 
 // ---- colours, copied from tools/art/palette.mjs (dark -> light)
@@ -132,7 +133,7 @@ export function drawHud(ctx) {
   { const [at, fr] = iconOf(s.equip); iconIn(ctx, at, fr, x + 163, y + 6, 24, 24); }
   if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = x + HUD_W + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
-  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text); ctx.drawImage(p, Math.round(G.prompt.x - G.cam.x - p.width / 2), Math.round(G.prompt.y - G.cam.y - 56) + ((G.tick >> 4) & 1)); }
+  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); ctx.drawImage(p, Math.round(G.prompt.x - G.cam.x - p.width / 2), Math.round(G.prompt.y - G.cam.y - 56) + ((G.tick >> 4) & 1)); }
   if (G.banner) { const b = G.banner, a = bannerArt(b); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), 42 + safe.t, inOut(b.t, 12, BANNER_LIFE, 14)); }
   if (G.msg) { const m = G.msg, a = msgArt(m.text); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), G.vh - 34 - safe.b - (touchActive() ? 14 : 0), inOut(m.t, 8, MSG_LIFE, 10)); }
 }
@@ -311,6 +312,22 @@ function action(ctx, m, s, x, y, act, live = true) {
 }
 const row = (ctx, k, v, x, y, w, col = MOON) => { text(ctx, k, x, y, DIM); text(ctx, v, x + w, y, col, { align: 1 }); for (let dx = x + textW(k) + 4; dx < x + w - textW(v) - 4; dx += 4) R(ctx, DEEP[3], dx, y + 6); };
 
+// what a thing is and does: its name, its facts and gifts, its story (the arms page and the librarian's desk)
+function describe(ctx, id, px, py, pw, yMax, worn) {
+  const s = G.save, it = ITEM(id), kind = id ? kindOf(id) : null; let ly = py + 22;
+  if (!it) { text(ctx, 'NOTHING', px, py, GOLD[4]); text(ctx, 'LEAVE THIS PLACE EMPTY.', px, py + 12, DIM); }
+  else {
+    text(ctx, fit(it.name, pw), px, py, GOLD[4]); R(ctx, GOLD[1], px, py + 9, pw, 1);
+    const facts = kind === 'weapon' ? [[it.kind || it.cls, PURPLE[4]], ['ATTACK +' + it.atk, MOON]] : kind === 'spell' ? [[it.el + ' ' + it.kind, PURPLE[4]], ['MANA ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['POWER ' + spellPower(it), MOON]])] : kind === 'fam' ? [[FAM_NOTE[it.kind], PURPLE[4]], ...(it.pow ? [['POWER ' + it.pow, MOON]] : [])] : [];
+    let fx = px; for (const [t, c] of facts) { text(ctx, t, fx, py + 12, c); fx += textW(t) + 8; }
+    const gifts = GIFTS.filter(([k]) => typeof it[k] === 'number' && it[k]).map(([k, nm, suf]) => nm + ' +' + it[k] + (suf || ''));
+    if (gifts.length) { let gx2 = fx, gy = py + 12; for (const g of gifts) { if (gx2 + textW(g) > px + pw) { gx2 = px; gy += 9; ly += 9; } text(ctx, g, gx2, gy, BLUE[4]); gx2 += textW(g) + 8; } }
+    if (kind === 'weapon' && id !== worn) { const d = it.atk - WEAPONS[s.equip].atk, t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
+    for (const l of wrap(it.text, pw)) { if (ly + 8 > yMax) break; text(ctx, l, px, ly, PALE); ly += 9; }
+    if (kind === 'weapon' && CLASS_NOTE[it.kind || it.cls]) for (const l of wrap(CLASS_NOTE[it.kind || it.cls], pw)) { if (ly + 8 > yMax) break; text(ctx, l, px, ly, DIM); ly += 9; }
+  }
+}
+
 const CLASS_NOTE = { slash: 'ONE HAND. AN OVERHEAD CUT THAT CARRIES THROUGH.', crush: 'ONE HAND. BROUGHT DOWN FROM OVERHEAD. IT BREAKS THEM APART.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
 const FAM_NOTE = { strike: 'IT DIVES ON THEM', shoot: 'IT LOOSES BOLTS', ground: 'IT RUNS AT HIS HEEL', aid: 'IT DOES NOT FIGHT' };
 const GIFTS = [['def', 'DEF'], ['str', 'STR'], ['con', 'CON'], ['lck', 'LCK'], ['int', 'INT'], ['speed', 'SWIFT'], ['jump', 'LEAP'], ['regen', 'MANA REGEN'], ['mend', 'MENDING'], ['leech', 'LEECH'], ['gold', 'GOLD', '%'], ['xp', 'EXP', '%'], ['thorns', 'THORNS'], ['firm', 'FIRM', '%'], ['stun', 'STUN']];
@@ -368,18 +385,8 @@ export function drawMenu(ctx) {
       m.hot.push({ x: sx - 1, y: sy - 1, w: P, h: P, item: i }); }
     if (top > 0) grid(ctx, dx + dw - 9, Y + 3, ['..4..', '.444.', '44444'], GP); if ((top + rowsV) * C < list.length) grid(ctx, dx + dw - 9, Y + gh - 6, ['44444', '.444.', '..4..'], GP);
     // what the chosen thing is and does
-    const id = list[sel], it = ITEM(id), px = dx + 7, pw = dw - 14, py = Y + gh + 8, kind = id ? kindOf(id) : null; let ly = py + 22;
-    if (!it) { text(ctx, 'NOTHING', px, py, GOLD[4]); text(ctx, 'LEAVE THIS PLACE EMPTY.', px, py + 12, DIM); }
-    else {
-      text(ctx, fit(it.name, pw), px, py, GOLD[4]); R(ctx, GOLD[1], px, py + 9, pw, 1);
-      const facts = kind === 'weapon' ? [[it.kind || it.cls, PURPLE[4]], ['ATTACK +' + it.atk, MOON]] : kind === 'spell' ? [[it.el + ' ' + it.kind, PURPLE[4]], ['MANA ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['POWER ' + spellPower(it), MOON]])] : kind === 'fam' ? [[FAM_NOTE[it.kind], PURPLE[4]], ...(it.pow ? [['POWER ' + it.pow, MOON]] : [])] : [];
-      let fx = px; for (const [t, c] of facts) { text(ctx, t, fx, py + 12, c); fx += textW(t) + 8; }
-      const gifts = GIFTS.filter(([k]) => typeof it[k] === 'number' && it[k]).map(([k, nm, suf]) => nm + ' +' + it[k] + (suf || ''));
-      if (gifts.length) { let gx2 = fx, gy = py + 12; for (const g of gifts) { if (gx2 + textW(g) > px + pw) { gx2 = px; gy += 9; ly += 9; } text(ctx, g, gx2, gy, BLUE[4]); gx2 += textW(g) + 8; } }
-      if (kind === 'weapon' && id !== worn) { const d = it.atk - WEAPONS[s.equip].atk, t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
-      for (const l of wrap(it.text, pw)) { if (ly + 8 > Y + Hc - (touch ? 20 : 12)) break; text(ctx, l, px, ly, PALE); ly += 9; }
-      if (kind === 'weapon' && CLASS_NOTE[it.kind || it.cls]) for (const l of wrap(CLASS_NOTE[it.kind || it.cls], pw)) { if (ly + 8 > Y + Hc - (touch ? 20 : 12)) break; text(ctx, l, px, ly, DIM); ly += 9; }
-    }
+    const id = list[sel], px = dx + 7, pw = dw - 14, py = Y + gh + 8;
+    describe(ctx, id, px, py, pw, Y + Hc - (touch ? 20 : 12), worn);
     const ay = Y + Hc - 19, isWorn = id === worn;
     if (m.focus === 'list') { if (isWorn) { if (id) { grid(ctx, px + pw - textW('IN USE') - 11, ay + 5, PENNANT, GP); text(ctx, 'IN USE', px + pw, ay + 6, PURPLE[4], { align: 1 }); } } else if (touch) action(ctx, m, id ? 'USE THIS' : 'TAKE OFF', px + pw - textW(id ? 'USE THIS' : 'TAKE OFF') - 14, ay, { equip: true }); else text(ctx, label('jump') + ': ' + (id ? 'USE THIS' : 'TAKE OFF'), px + pw, ay + 6, GOLD[4], { align: 1 }); }
     else if (!touch) text(ctx, label('jump') + ': CHOOSE', px + pw, ay + 6, FAINT, { align: 1 });
@@ -448,4 +455,76 @@ export function drawTouch(ctx) {
   const bx = Math.round(st.on ? st.x : st.restX), by = Math.round(st.on ? st.y : st.restY), nr = Math.round(st.r * 0.42);
   ctx.drawImage(stickArt(st.r), bx - st.r - 1, by - st.r - 1); ctx.drawImage(nubArt(nr, st.on ? 1 : 0), bx + Math.round(st.on ? st.nx : 0) - nr - 1, by + Math.round(st.on ? st.ny : 0) - nr - 1);
   for (const a of Object.keys(T.btn)) { const b = T.btn[a]; ctx.drawImage(keyArt(a, b.w, b.h, T.down(a) ? 1 : 0), b.x, b.y); }
+}
+
+// ---- the librarian's desk: a second book, with BUY and SELL for its pages
+const SHOP_TABS = ['Buy', 'Sell'];
+const SAY = {
+  hello: ['BOOKS, DRAUGHTS, THE ODD RING.', 'I BUY WHAT THE DEAD DROP.', 'MIND THE CANDLES. WHAT DO YOU NEED?'],
+  bought: ['A FAIR TRADE.', 'IT WAS GATHERING DUST.', 'USE IT WELL.'],
+  sold: ['IT GOES ON THE SHELF.', 'I WILL FIND IT A READER.', 'SHOULD YOU WANT IT BACK, IT IS HERE.'],
+  poor: ['NOT ENOUGH GOLD. I DO NOT LEND.'], full: ['YOU CANNOT CARRY MORE THAN ' + MAX_DRAUGHTS + '.'], inhand: ['NOT THE ONE IN YOUR HAND.'],
+  empty: ['YOU HAVE NOTHING I WANT.'], bare: ['THE SHELVES ARE BARE FOR YOU.'],
+};
+const say = (k) => { const a = SAY[k]; return a[G.tick % a.length]; };
+const shopList = (m) => (m.tab ? toSell() : forSale());
+const nameOf = (id) => (id === 'draught' ? DRAUGHT.name : ITEM(id).name);
+export function openShop(who) { G.shop = { who, tab: 0, sel: 0, top: 0, hot: [], sure: null, say: say('hello'), t: 0 }; taps.length = 0; sfx('ok'); }
+export function updateShop() {
+  const m = G.shop; m.t++; if (m.t < 6) return;                 // the press that opened the desk is not a choice
+  let act = null; for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
+  if (pressed.menu || pressed.dash || (act && act.close)) { G.shop = null; storeSave(); sfx('tick'); return; }
+  const turn = (tab) => { if (tab === m.tab) return; m.tab = tab; m.sel = 0; m.top = 0; m.sure = null; m.say = shopList(m).length ? m.say : say(tab ? 'empty' : 'bare'); sfx('tick'); };
+  if (act && act.tab !== undefined) turn(act.tab); else if (pressed.left) turn(0); else if (pressed.right) turn(1);
+  let list = shopList(m);
+  const deal = () => {
+    const id = list[m.sel]; if (!id) { sfx('deny'); return; }
+    if (!m.tab) { const r = buy(id); if (r === 'ok') { sfx(id === 'draught' ? 'vial' : 'get'); m.say = say('bought'); } else { sfx('deny'); m.say = say(r === 'full' ? 'full' : 'poor'); } return; }
+    if (m.sure !== id) { m.sure = id; sfx('tick'); m.say = sellPrice(id) + ' GOLD FOR THAT. SAY YES AND IT IS MINE.'; return; }
+    const r = sell(id); m.sure = null; if (r === 'ok') { sfx('coin'); m.say = say('sold'); } else { sfx('deny'); m.say = say(r === 'inhand' ? 'inhand' : 'empty'); }
+  };
+  if (act && act.item !== undefined) { if (act.item === m.sel) deal(); else { m.sel = act.item; m.sure = null; sfx('tick'); } }
+  else if (act && act.deal) deal();
+  else if (pressed.jump || pressed.attack) deal();
+  else if (pressed.down && m.sel < list.length - 1) { m.sel++; m.sure = null; sfx('tick'); }
+  else if (pressed.up && m.sel > 0) { m.sel--; m.sure = null; sfx('tick'); }
+  list = shopList(m); m.sel = clamp(m.sel, 0, Math.max(0, list.length - 1));
+}
+export function drawShop(ctx) {
+  const m = G.shop, s = G.save, safe = G.safe || NOSAFE, touch = lastDevice === 'touch', list = shopList(m);
+  const W = Math.min(G.vw - 8 - safe.l - safe.r, 428) & ~1, H = Math.min(G.vh - 8 - safe.t - safe.b, 206), x = safe.l + ((G.vw - safe.l - safe.r - W) >> 1), y = safe.t + ((G.vh - safe.t - safe.b - H) >> 1);
+  veil(ctx, 0, 0, G.vw, G.vh, NIGHT, 12); ctx.drawImage(bookArt(W, H), x, y); m.hot = [];
+  let tx = x + 30;
+  SHOP_TABS.forEach((p, i) => { const on = i === m.tab, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } m.hot.push({ x: tx - 12, y: y + 4, w: w + 24, h: 30, tab: i }); tx += w + 24; });
+  // his gold, and the way out
+  const gx = x + W - (touch ? 46 : textW(label('menu') + ' LEAVE') + 24), gs = String(s.gold);
+  if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
+  else text(ctx, label('menu') + ' LEAVE', x + W - 16, y + 17, FAINT, { align: 1 });
+  text(ctx, gs, gx, y + 17, GOLD[4], { align: 1 }); iconIn(ctx, 'props', 'coin_0', gx - textW(gs) - 12, y + 15, 9, 10);
+  const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10);
+  if (!touch) text(ctx, '← → BUY OR SELL    ↑ ↓ CHOOSE    ' + label('jump') + (m.tab ? ': SELL' : ': BUY'), x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  // the shelf (or his pack) on the left
+  const lw = clamp(Math.round(Wc * 0.52), 150, 210), rh = 19, rowsV = Math.max(3, Math.floor((Hc - 6) / rh));
+  if (m.sel < m.top) m.top = m.sel; if (m.sel >= m.top + rowsV) m.top = m.sel - rowsV + 1; m.top = clamp(m.top, 0, Math.max(0, list.length - rowsV));
+  panel(ctx, X, Y, lw, Hc);
+  if (!list.length) text(ctx, m.tab ? 'NOTHING TO SELL' : 'NOTHING FOR YOU HERE', X + lw / 2, Y + Hc / 2 - 4, FAINT, { align: 0.5 });
+  for (let k = 0; k < rowsV; k++) { const i = m.top + k, id = list[i]; if (!id) break; const ry = Y + 3 + k * rh, on = i === m.sel, price = m.tab ? sellPrice(id) : buyPrice(id), can = m.tab || s.gold >= price;
+    if (on) { R(ctx, PURPLE[1], X + 2, ry, lw - 4, rh - 1); R(ctx, GOLD[4], X + 2, ry, 1, rh - 1); }
+    ctx.drawImage(tinySlot(), X + 5, ry); if (id === 'draught') iconIn(ctx, 'props', 'vial', X + 6, ry + 1, 16, 16); else { const [at, fr] = iconOf(id); iconIn(ctx, at, fr, X + 6, ry + 1, 16, 16); }
+    const ps = String(price), pw2 = textW(ps) + 12, nm = id === 'draught' && m.tab ? nameOf(id) + ' ×' + s.vials : nameOf(id);
+    text(ctx, fit(nm, lw - 34 - pw2), X + 27, ry + 5, on ? GOLD[4] : PALE);
+    if (m.tab && isWorn(id)) grid(ctx, X + 15, ry - 2, PENNANT, GP);
+    text(ctx, ps, X + lw - 7, ry + 5, can ? GOLD[4] : RED[4], { align: 1 }); iconIn(ctx, 'props', 'coin_0', X + lw - 9 - textW(ps) - 9, ry + 4, 9, 10);
+    m.hot.push({ x: X, y: ry, w: lw, h: rh, item: i }); }
+  if (m.top > 0) grid(ctx, X + lw - 10, Y - 2, ['..4..', '.444.', '44444'], GP); if (m.top + rowsV < list.length) grid(ctx, X + lw - 10, Y + Hc - 3, ['44444', '.444.', '..4..'], GP);
+  // on the right: what it is, then the desk: the price, the deal, and what he says
+  const dx = X + lw + 6, dw = X + Wc - dx, dh = 49, px = dx + 7, pw = dw - 14, id = list[m.sel];
+  panel(ctx, dx, Y, dw, Hc - dh - 4); panel(ctx, dx, Y + Hc - dh, dw, dh);
+  if (id === 'draught') { text(ctx, DRAUGHT.name, px, Y + 6, GOLD[4]); R(ctx, GOLD[1], px, Y + 15, pw, 1); text(ctx, '+' + DRAUGHT.heal + ' LIFE', px, Y + 18, BLUE[4]); text(ctx, 'YOU CARRY ' + s.vials + ' OF ' + MAX_DRAUGHTS, px + textW('+' + DRAUGHT.heal + ' LIFE') + 8, Y + 18, MOON); let ly = Y + 30; for (const l of wrap('DISTILLED UNDER THE CHAPEL. ONE SWALLOW CLOSES A WOUND.', pw)) { text(ctx, l, px, ly, PALE); ly += 9; } }
+  else if (id) describe(ctx, id, px, Y + 6, pw, Y + Hc - dh - 8, s.equip);
+  const by = Y + Hc - dh + 5;
+  if (id) { const price = m.tab ? sellPrice(id) : buyPrice(id), can = m.tab || s.gold >= price, verb = m.tab ? (m.sure === id ? 'YES, SELL' : 'SELL') : 'BUY';
+    text(ctx, (m.tab ? 'HE OFFERS ' : 'PRICE ') + price, px, by + 4, can ? GOLD[4] : RED[4]);
+    if (touch) action(ctx, m, verb, px + pw - textW(verb) - 14, by, { deal: true }, can); else text(ctx, label('jump') + ': ' + verb, px + pw, by + 4, can ? GOLD[4] : FAINT, { align: 1 }); }
+  wrap('"' + m.say + '"', pw).slice(0, 2).forEach((l, i) => text(ctx, l, px, by + 18 + i * 9, DIM));
 }

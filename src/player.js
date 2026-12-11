@@ -213,7 +213,7 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
   draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   const tk = !bare && W.trails[p.anim] && W.trails[p.anim][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip);
-  const wa = (W.reach > 30 ? an.wl : W.reach > 21 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
+  const wa = (W.reach > 37 ? an.wl : W.reach > 27 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
   if (p.atk && wa >= 0) draw(ctx, 'hero', W.frames[wa], x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
 }
 // a scarf tail as hard pixels: an ink edge, the mid purple cloth, the light only along the crest of the lit face and
