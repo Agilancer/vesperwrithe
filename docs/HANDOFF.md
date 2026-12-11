@@ -32,6 +32,17 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 
 **Changes since this handoff was written** (read these before trusting the sections below):
 
+* His hands are empty until he strikes: the weapon is drawn only during an attack (`paint()` in `src/player.js`; the
+  bake emits no weapon angle for other animations). The two-handed carry (`_L`) is gone. The mace has its own `crush_*`
+  animation, chosen by `anim` on the art's weapon entry.
+* Gear, spells and familiars: the tables are `src/gear.js`, the behaviour is `src/magic.js`, the art is
+  `tools/art/gear.mjs` (icons, spell effects, boomerangs, the pistol ball) and `tools/art/familiars.mjs`.
+  The save holds `items`, `spells`, `fams` and `eq` (armour, cloak, boots, ring1, ring2, spell, fam); the weapon is
+  still `equip`. Whips (`whip_*`, the lash is painted per frame by the hero bake), boomerangs (`throw_*`) and pistols
+  (`shoot_*`) are weapon classes; the last two leave the hand through `loose()`. A ninth input action, `spell`, casts.
+  The dead drop things he does not own yet (`loot()`); `?all` in the address gives everything, `?spell=`, `?fam=` and
+  `?weapon=` equip one thing for a test. Gear never changes how Jamie is drawn.
+
 * The road gate is passed THROUGH: a front-layer near jamb hides him as he steps off the drawbridge, and the
   portcullis hangs out of its slot in the gateway head with solid points (tile 145,6). Never paint a gate on a back wall.
 * The title screen is no longer the 3D game's. `src/title.js` draws it on the game canvas in the game's pixels;

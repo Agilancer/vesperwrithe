@@ -1,6 +1,6 @@
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
-import { G, VH, newSave, loadSave, storeSave, wipeSave, saveRules, saveSpot, clamp } from './state.js';
+import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { enterRoom, camera, drawSky, drawLayer } from './world.js';
@@ -10,6 +10,8 @@ import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen } from './ui.js';
 import { unlock, sfx, music } from './audio.js';
 import { makeTitle } from './title.js';
+import { ALL_IDS } from './gear.js';
+import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
 
 const cv = document.getElementById('view'), ctx = cv.getContext('2d', { alpha: false });
 const Q = new URLSearchParams(location.search);
@@ -41,7 +43,7 @@ function goRoom(id, x, y, face) {
   enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
-  G.save.room = id; spawnRoom(); camera(true); markSeen();
+  G.save.room = id; spawnRoom(); resetMagic(); camera(true); markSeen();
   G.banner = { text: G.room.name, t: 0 }; music(G.room.music); G.fade = 1; storeSave();
 }
 // Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
@@ -69,7 +71,7 @@ function update() {
   if (pressed.menu && !G.player.dead) { openMenu(); return; }
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
-  updatePlayer(); updateEnemies(); updateFx(); checkDoors(); camera(); if (G.tick % 20 === 0) markSeen();
+  updatePlayer(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   const p = G.player;
@@ -91,6 +93,7 @@ function render() {
   drawDrops(ctx, cx, cy);
   drawEnemies(ctx, cx, cy);
   drawPlayer(ctx, cx, cy);
+  drawMagic(ctx, cx, cy);
   drawFx(ctx, cx, cy, true);
   drawLayer(ctx, 'front', cx, cy);
   if (G.menu) drawMenu(ctx); else { drawDeath(ctx); drawHud(ctx); drawTouch(ctx); }
@@ -120,7 +123,9 @@ function start(fresh) {
   if (fresh) wipeSave(); G.save = (!fresh && loadSave()) || newSave(); G.player = null;
   unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
-  if (Q.get('weapon')) { G.save.weapons = ['shortsword', 'dagger', 'mace', 'rapier', 'saber', 'claymore']; G.save.equip = Q.get('weapon'); }
+  if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
+  for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }
+  if (WEAPONS[Q.get('weapon')]) { if (!G.save.weapons.includes(Q.get('weapon'))) G.save.weapons.push(Q.get('weapon')); G.save.equip = Q.get('weapon'); }
   document.body.classList.remove('title'); document.body.classList.add('playing');
   running = true; started = true; acc = 0; last = performance.now(); requestAnimationFrame(loop);
 }

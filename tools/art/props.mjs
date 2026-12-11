@@ -267,7 +267,7 @@ export function bakeProps(atlas = new Atlas(1024)) {
   A('coin', COIN.map((rows) => { const g = grid(rows, GP), img = new Img(9, 9); img.blit(g, 4 - (g.w >> 1), 1); img.outline(INK); return img; }), 4, 9, 5);
   { const g = grid(FLASK, { M: Z.boot[2], m: Z.boot[1], N: Z.boot[4], w: E.iron[5], W: C('#cfe0ee'), r: BLD[3], R: BLD[4], X: C('#ffffff'), d: BLD[2] }), img = new Img(10, 14); img.blit(g, 1, 1); img.outline(INK); one('vial', img, 5, 14); }
   // weapon icons: the real sprites, each laid on the same diagonal and scaled to one common span (see WEAPONS[id].icon in hero.mjs)
-  for (const [id, wp] of Object.entries(WEAPONS)) { const ic = wp.icon(); one(`icon_${id}`, ic.img, ic.ox, ic.oy); meta.icons[id] = `icon_${id}`; }
+  for (const [id, wp] of Object.entries(WEAPONS)) { if (!wp.icon) continue; const ic = wp.icon(); one(`icon_${id}`, ic.img, ic.ox, ic.oy); meta.icons[id] = `icon_${id}`; }
   // the earth breaking where one claws up: clods thrown, a mound left
   A('mound', Array.from({ length: 6 }, (_, f) => { const img = new Img(36, 22), r = rng(40 + f), t = f / 5, R = E.earth; const hgt = f < 4 ? 2 + f * 1.6 : 7 - (f - 3) * 1.2; for (let x = 0; x < 36; x++) { const d = Math.abs(x - 18) / (10 + f * 1.4), h = Math.round(hgt * Math.max(0, 1 - d * d) + (hash(x, f, 3) > 0.7 ? 1 : 0)); for (let j = 0; j < h; j++) img.px(x, 21 - j, idx(R, 2 + (j === h - 1 ? 2 : j > h - 3 ? 1 : 0) + (x > 20 ? 1 : 0) - (hash(x >> 1, j, 5) > 0.7 ? 1 : 0))); }
     if (f > 0 && f < 5) for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.2 + r() * 0.6), d = t * (10 + r() * 14), x = 18 + Math.cos(a) * d, y = 20 + Math.sin(a) * d + t * t * 14; img.rect(x, y, 2, 2, idx(R, 3 + (r() > 0.5 ? 1 : 0))); img.px(x, y + 1, R[1]); } return img; }), 18, 22, 5);

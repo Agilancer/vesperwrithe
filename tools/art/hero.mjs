@@ -4,7 +4,7 @@
 // Heads and hands are pixelled by hand as character grids; everything else is rasterised at the angle each frame needs.
 import { Img, C, grid, clamp, lerp, Atlas, sheet } from './px.mjs';
 import { Frame, ribbon, dir, add, sub, vlerp, blend, len, LIGHT, ikp, band, clipBelow } from './rig.mjs';
-import { HERO as P, INK } from './palette.mjs';
+import { HERO as P, INK, ENV as ENVP } from './palette.mjs';
 
 const TORSO = 17, UA = 8.5, FA = 7.5, TH = 15, SH = 14.5, ANK = 3;
 export const STAND_H = 31.5, S = 1;
@@ -517,6 +517,49 @@ export function buildAnims() {
     { d: 3, hn: [8.6, 10], w: 14, lean: 11, af: [16, 44], cw: 17 },
   ], LG.crouch());
 
+  // whip: the arm goes back over the shoulder with the lash trailing, comes over, and the lash runs out level and cracks;
+  // it hangs a moment, then falls. `lash` = points from the hand as fractions of the whip's length (x ahead, y down).
+  const WH = (dy) => [
+    { d: 4, hn: [-6, -8 + dy], w: 150, lean: -7, tw: 0.6, open: 0.5, af: [34, 40], cw: -10, lash: [[-0.12, 0.02], [-0.3, 0.16], [-0.36, 0.36], [-0.3, 0.52]] },
+    { d: 2, hn: [-1, -12 + dy], w: 100, lean: -2, tw: 0.3, open: 1, af: [16, 44], cw: -4, lash: [[-0.1, -0.2], [-0.3, -0.28], [-0.5, -0.16], [-0.6, 0.08]] },
+    { d: 2, hn: [11, -2 + dy], w: 0, lean: 13, tw: 0.5, open: 1.2, hd: 8, af: [-18, 44], cw: 8, lash: [[0.3, -0.05], [0.65, -0.02], [1, 0]], crack: 1, hit: 1 },
+    { d: 4, hn: [12.5, 0 + dy], w: -6, lean: 16, tw: 0.8, open: 0.6, hd: 6, af: [-38, 38], cw: 18, lash: [[0.3, 0.03], [0.62, 0.07], [0.86, 0.06], [1, 0.03]], hit: 1 },
+    { d: 3, hn: [9, 4 + dy], w: -30, lean: 14, tw: 0.6, af: [-30, 36], cw: 16, lash: [[0.2, 0.1], [0.42, 0.26], [0.56, 0.44], [0.6, 0.6]] },
+    { d: 3, hn: [3, 9 + dy], w: -80, lean: 5, tw: 0.2, af: [-4, 24], cw: 6, lash: [[0.06, 0.12], [0.14, 0.24], [0.16, 0.36]] },
+  ];
+  const H6 = [[-2, 30.6], [-0.5, 30.8], [5, 29], [5.6, 28.6], [3, 30], [0.5, 31]], FT6 = [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0];
+  const AIR6 = [{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10, 3.5, -12], ff: [-10, 8, 70] }, { fn: [8, 5.5, 0], ff: [-7.5, 8, 62] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }];
+  atk('whip_stand', WH(0), LG.stand(H6, FT6)); atk('whip_air', WH(0), LG.air(AIR6));
+  atk('whip_crouch', WH(6).map((k) => ({ ...k, lean: k.lean + 8, cw: k.cw + 12 })), LG.crouch());
+  // throw: back, over, and it leaves the hand on the third frame (`gone`): the game flies the boomerang from there
+  const TH = (dy) => [
+    { d: 3, hn: [-6, -6 + dy], w: 140, lean: -7, tw: 0.6, open: 0.5, af: [34, 40], cw: -10 },
+    { d: 2, hn: [1, -11.5 + dy], w: 96, lean: -2, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
+    { d: 2, hn: [12, -3 + dy], w: 10, lean: 13, tw: 0.5, open: 1.2, hd: 8, af: [-18, 44], cw: 8, hit: 1, gone: 1 },
+    { d: 4, hn: [12, 1 + dy], w: -10, lean: 17, tw: 0.8, open: 0.5, hd: 6, af: [-38, 38], cw: 18, gone: 1 },
+    { d: 3, hn: [8, 6 + dy], w: -40, lean: 10, tw: 0.4, af: [-18, 30], cw: 10, gone: 1 },
+    { d: 3, hn: [2, 10 + dy], w: -80, lean: 4, tw: 0.1, af: [2, 20], cw: 4, gone: 1 },
+  ];
+  atk('throw_stand', TH(0), LG.stand(H6, FT6)); atk('throw_air', TH(0), LG.air(AIR6));
+  atk('throw_crouch', TH(6).map((k) => ({ ...k, lean: k.lean + 8, cw: k.cw + 12 })), LG.crouch());
+  // shoot: the pistol comes up level, fires on the third frame, kicks, and is a long while coming down
+  const SH = (dy) => [
+    { d: 4, hn: [6, 3 + dy], w: -30, lean: 0, tw: 0.2, af: [10, 20], cw: 2 },
+    { d: 4, hn: [12, -1.5 + dy], w: 0, lean: 3, tw: 0.5, af: [-14, 30], cw: 4 },
+    { d: 2, hn: [12, -1.5 + dy], w: 0, lean: 3, tw: 0.5, af: [-14, 30], cw: 4, hit: 1 },
+    { d: 4, hn: [8.5, -4 + dy], w: 28, lean: -5, tw: 0.4, hd: -6, af: [-4, 26], cw: -8 },
+    { d: 6, hn: [10, -1 + dy], w: 8, lean: 0, tw: 0.3, af: [2, 22], cw: 0 },
+    { d: 5, hn: [4, 8 + dy], w: -70, lean: 2, tw: 0.1, af: [8, 16], cw: 2 },
+  ];
+  const H6S = [[-0.6, 31], [-0.6, 31], [-1, 31], [-2, 30.6], [-1, 31], [-0.6, 31]], FT6S = [F0, F0, F0, F0, F0, F0];
+  atk('shoot_stand', SH(0), LG.stand(H6S, FT6S)); atk('shoot_air', SH(0), LG.air(AIR6));
+  atk('shoot_crouch', SH(6).map((k) => ({ ...k, lean: k.lean + 8, cw: k.cw + 12 })), LG.crouch());
+
+  // casting: the far hand is thrown out open, the near arm back for balance (the game holds this while a spell leaves him)
+  def('cast', [
+    { d: 3, hip: [0, 30.6], lean: 4, tw: 0.5, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-24, 30], af: [50, 40], handF: 'splay', cw: 8 },
+    { d: 99, hip: [0.6, 30.2], lean: 8, tw: 0.8, hd: 4, fn: [7, ANK, 0], ff: [-6.5, ANK, 0], an: [-34, 24], af: [78, 14], handF: 'splay', cw: 18 },
+  ], { coat: { rip: 1.5 } });
   // No weapon is carried in the hand: it is drawn only for the length of an attack, as in the games this one answers to.
   return A;
 }
@@ -525,7 +568,7 @@ const RUNW = -152; // at a run the blade trails low behind him
 // ---------------------------------------------------------------- weapons
 // Each weapon is rasterised straight onto the grid at every allowed angle, grip at the origin. u runs hilt to tip,
 // n is the back of the blade (the cutting edge is on the other side). k scales the design (used for the menu icons).
-const STL = P.steel, GD = P.gold, IR = P.iron;
+const STL = P.steel, GD = P.gold, IR = P.iron, E_WOOD = ENVP.wood;
 function blade(L, h, u, n, o) {
   const pts = [], ws = [], N = 12;
   for (let i = 0; i <= N; i++) { const t = i / N, d = lerp(o.from, o.to, t), rem = o.to - d; pts.push(add(add(h, u, d), n, (o.curve || 0) * t * t)); ws.push(rem < o.tip ? lerp(o.point ?? 0.9, o.w, rem / o.tip) : o.w); }
@@ -573,6 +616,16 @@ export const WEAPONS = {
   dagger: { cls: 'stab', reach: 13, draw: (L, h, u, n, k = 1) => {
     bar(L, add(h, u, -2.4 * k), add(h, u, 1.8 * k), 1.9 * k, P.leather, 2); knob(L, add(h, u, -3.3 * k), 1.4 * k, P.verdigris, 1);
     blade(L, h, u, n, { from: 2.6 * k, to: 13 * k, w: 2.8 * k, tip: 9.4 * k, point: 0.6 }); bar(L, add(add(h, u, 2.2 * k), n, -2.6 * k), add(add(h, u, 2.2 * k), n, 2.6 * k), 1.7 * k, P.verdigris, 1); } },
+  // whips: only the stock is rigid; the lash is painted per frame by the bake (see `lash`)
+  lash: { cls: 'whip', reach: 6, lash: { len: 46, R: P.leather, a: 4, b: 2 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4), 2, P.leather, 3); knob(L, add(h, u, -3.6), 1.4, GD, 2); } },
+  thornchain: { cls: 'whip', reach: 6, lash: { len: 52, R: IR, a: 4, b: 2, barb: 1 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4), 2.2, P.leather, 2); knob(L, add(h, u, -3.6), 1.5, IR, 3); } },
+  scourge: { cls: 'whip', reach: 6, lash: { len: 58, R: GD, a: 3, b: 1, bob: 1 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4.4), 2.2, P.lining, 2); knob(L, add(h, u, -3.8), 1.6, GD, 3); } },
+  // boomerangs, as they sit in the hand before the throw
+  crossblade: { cls: 'throw', reach: 7, draw: (L, h, u, n) => { const c = add(h, u, 4); bar(L, add(c, u, -5), add(c, u, 5), 2, STL, 3); bar(L, add(c, n, -5), add(c, n, 5), 2, STL, 2); knob(L, c, 1.6, GD, 2); } },
+  ravenwing: { cls: 'throw', reach: 8, draw: (L, h, u, n) => { const c = add(h, u, 3); bar(L, c, add(add(c, u, 6), n, 2), 2.4, IR, 3); bar(L, c, add(add(c, u, -3), n, 6), 2.4, IR, 2); L.px(...add(add(c, u, 6), n, 2), STL[3]); } },
+  // pistols: a short barrel on a curved stock, the lock on top
+  flintlock: { cls: 'shoot', reach: 9, draw: (L, h, u, n) => { bar(L, add(h, n, -3), add(h, u, 1), 2.4, E_WOOD, 3); bar(L, add(h, u, 1), add(h, u, 9.5), 2, IR, 3); knob(L, add(add(h, u, 2), n, 1.6), 1.1, GD, 2); } },
+  twinbore: { cls: 'shoot', reach: 10, draw: (L, h, u, n) => { bar(L, add(h, n, -3.4), add(h, u, 1), 2.6, E_WOOD, 2); bar(L, add(add(h, u, 1), n, 0.9), add(add(h, u, 10.5), n, 0.9), 1.6, STL, 2); bar(L, add(add(h, u, 1), n, -0.9), add(add(h, u, 10.5), n, -0.9), 1.6, IR, 3); knob(L, add(add(h, u, 2), n, 2), 1.1, GD, 3); } },
 };
 // a weapon as an image with its grip at (ox, oy). gloved = lay the knuckles of the sword hand over the grip.
 export function weaponImg(id, ai, o = {}) {
@@ -584,7 +637,7 @@ export function weaponImg(id, ai, o = {}) {
 
 // menu and pickup icons: every weapon laid on the same diagonal and scaled to the same span, so they sit on one grid
 const SPAN = { shortsword: 24, saber: 31, mace: 25.5, rapier: 33, claymore: 46.5, dagger: 16.6 };
-for (const id of Object.keys(WEAPONS)) WEAPONS[id].icon = () => { const F = weaponImg(id, 5, { k: clamp(23.5 / SPAN[id], 0.5, 1.35), gloved: false }), b = F.img.bounds(); return { img: F.img, ox: b.x - 1, oy: b.y + b.h + 1 }; };
+for (const id of Object.keys(SPAN)) WEAPONS[id].icon = () => { const F = weaponImg(id, 5, { k: clamp(23.5 / SPAN[id], 0.5, 1.35), gloved: false }), b = F.img.bounds(); return { img: F.img, ox: b.x - 1, oy: b.y + b.h + 1 }; };
 
 // ---- smears: what the eye is given instead of the blade on the one frame it moves too fast to draw
 const TR = P.smear, dseg = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / l2); return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t); };
@@ -628,7 +681,18 @@ function spike(img, p0, p1, o = {}) {
 }
 function flash(img, c, r) { const cx = Math.floor(c[0]), cy = Math.floor(c[1]); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const m = Math.abs(x) + Math.abs(y); if (m <= r) img.px(cx + x, cy + y, m < r ? TR[3] : TR[2]); } }
 
-// ---------------------------------------------------------------- bake
+// the lash of a whip on one frame: a smoothed line from the hand through the keyed points, two pixels thick inside an
+// ink edge, never below the floor; on the crack frame a small star at the tip
+function lashOn(img, h, pose, W, floorY) {
+  let pts = [[h[0], h[1]], ...pose.lash.map(([x, y]) => [h[0] + x * W.len, Math.min(pose.air ? 1e9 : floorY, h[1] + y * W.len)])];
+  for (let k = 0; k < 2; k++) { const q = [pts[0]]; for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } q.push(pts[pts.length - 1]); pts = q; }
+  const cells = []; for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let k = 0; k < n; k++) cells.push([Math.floor(a[0] + ((b[0] - a[0]) * k) / n), Math.floor(a[1] + ((b[1] - a[1]) * k) / n)]); }
+  for (const [x, y] of cells) for (let j = -1; j <= 2; j++) for (let i = -1; i <= 1; i++) img.px(x + i, y + j, INK);
+  cells.forEach(([x, y], k) => { img.px(x, y, W.R[W.a]); img.px(x, y + 1, W.R[W.b]); if (W.barb && k % 7 === 5) { img.px(x, y - 1, W.R[W.a + 1] || W.R[W.a]); img.px(x, y + 2, W.R[W.b]); } });
+  const [tx, ty] = cells[cells.length - 1];
+  if (W.bob) for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) img.px(tx + i, ty + j, (i === -1 || i === 2) && (j === -1 || j === 2) ? 0 : i + j < 1 ? W.R[4] : W.R[2]);
+  if (pose.crack) for (const [i, j, c] of [[2, 0, 3], [3, 0, 3], [4, 0, 2], [1, -2, 2], [2, -3, 1], [1, 2, 2], [2, 3, 1], [5, 0, 1], [0, 0, 3]]) img.px(tx + i, ty + j, TR[c]);
+}
 const boxOf = (img, F, pad = 0) => { const b = img.bounds(); return b ? [b.x - F.ox - pad, b.y - F.oy - pad, b.w + pad * 2, b.h + pad * 2] : null; };
 const union = (a, b) => { if (!a) return b; if (!b) return a; const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]); return [x0, y0, Math.max(a[0] + a[2], b[0] + b[2]) - x0, Math.max(a[1] + a[3], b[1] + b[3]) - y0]; };
 // the weapon angle for a blade of this reach: the keyed angle, or the nearest allowed angle that keeps the point off the floor
@@ -643,7 +707,7 @@ export function bakeHero() {
     an.frames.forEach((pose, i) => {
       const F = drawHero(pose), key = `${name}_${i}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
       const hand = F.anchors.hand;
-      out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 21], ['wm', 30], ['wl', 39]]) out[k].push(pose.smear || !/^(slash|crush|thrust|heavy|stab)_/.test(name) ? -1 : floorSafe(pose, hand, reach)); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
+      out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 21], ['wm', 30], ['wl', 39]]) out[k].push(pose.smear || pose.gone || !/^(slash|crush|thrust|heavy|stab|whip|throw|shoot)_/.test(name) ? -1 : floorSafe(pose, hand, reach)); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
       drawn[name].push({ F, pose, hand }); preview.push({ img: F.img, ox: F.ox, oy: F.oy, name, i, pose, F });
     });
   }
@@ -657,8 +721,10 @@ export function bakeHero() {
       D.forEach(({ F, pose, hand }, i) => {
         const T = (q) => [q[0] + F.ox, q[1] + F.oy], hc = [Math.floor(hand[0]) + 0.5, Math.floor(hand[1]) + 0.5], u = ANGLES[floorSafe(pose, hand, wp.reach > 30 ? 39 : wp.reach > 21 ? 30 : 21)].u, tip = add(hc, u, wp.reach), thr = wp.cls === 'thrust' || wp.cls === 'stab';
         const wbox = [Math.min(hc[0], tip[0]) - 3, Math.min(hc[1], tip[1]) - 3, Math.abs(tip[0] - hc[0]) + 6, Math.abs(tip[1] - hc[1]) + 6].map(Math.round);
-        let img = null;
-        if (pose.smear) {
+        let img = null, pad = [0, 0];
+        if (pose.lash && wp.lash) { pad = [80, 30]; img = new Img(F.w + 160, F.h + 30); const q = T(hc); lashOn(img, [q[0] + 80, q[1] + 30], pose, wp.lash, F.oy + 30 - 2); }
+        else if (pose.lash) { /* not a whip */ }
+        else if (pose.smear) {
           img = new Img(F.w, F.h); const prev = D[i - 1], h0 = [Math.floor(prev.hand[0]) + 0.5, Math.floor(prev.hand[1]) + 0.5];
           if (thr) spike(img, T(add(h0, u, 2)), T(add(hc, u, wp.reach + 3)), { w: wp.cls === 'stab' ? 1.7 : 2.1 });
           else { const [a0, a1] = pose.smear, path = sweepPath(T, h0, hc, a0, a1, wp.reach, pose.sweep || 1); if (wp.head) comet(img, path, wp.head); else crescent(img, path, wp.reach, { thick: wp.cls === 'heavy' ? 0.34 : 0.4 }); }
@@ -667,8 +733,8 @@ export function bakeHero() {
           if (thr) { flash(img, T(add(hc, u, wp.reach + 1)), 1); const a = T(add(h1, u, 4)), b = T(add(hc, u, 1)); for (let x = Math.floor(a[0]); x < b[0]; x += 2) img.px(x, Math.floor(a[1]) + 2, TR[0]); }
           else { const [a0, a1] = pp.pose.smear, path = sweepPath(T, h0, h1, a0, a1, wp.head || wp.reach, pp.pose.sweep || 1); remnant(img, path, 0.45); }
         }
-        if (img && img.bounds()) { const key = `t_${id}_${st}_${i}`; atlas.add(key, img, { ox: F.ox, oy: F.oy }); out.trails[name][i] = key; }
-        if (pose.hit) out.hit[name][i] = pose.smear ? union(boxOf(img, F), null) : wbox;
+        if (img && img.bounds()) { const key = `t_${id}_${st}_${i}`; atlas.add(key, img, { ox: F.ox + pad[0], oy: F.oy + pad[1] }); out.trails[name][i] = key; }
+        if (pose.hit) out.hit[name][i] = pose.smear || (pose.lash && img) ? union(boxOf(img, { ox: F.ox + pad[0], oy: F.oy + pad[1] }, pose.lash ? 2 : 0), null) : wbox;
       });
     }
   }
@@ -681,7 +747,7 @@ if (process.argv[1] && process.argv[1].endsWith('hero.mjs')) {
   const fr = (k) => { const f = built.frames[k]; return [built.img.crop(f.x, f.y, f.w, f.h), f]; };
   const pickF = process.env.FR ? process.env.FR.split(',').map(Number) : null;
   const list = preview.filter((p) => p.name.startsWith(only) && (!pickF || pickF.includes(p.i))).map((p) => {
-    const m = /^(slash|crush|thrust|heavy|stab)_/.exec(p.name), id = wid || (m ? { crush: 'mace', slash: 'shortsword', thrust: 'rapier', heavy: 'claymore', stab: 'dagger' }[m[1]] : 'shortsword'), W = weapons[id], an = anims[p.name];
+    const m = /^(slash|crush|thrust|heavy|stab|whip|throw|shoot)_/.exec(p.name), id = wid || (m ? { whip: 'lash', throw: 'crossblade', shoot: 'flintlock', crush: 'mace', slash: 'shortsword', thrust: 'rapier', heavy: 'claymore', stab: 'dagger' }[m[1]] : 'shortsword'), W = weapons[id], an = anims[p.name];
     const img = new Img(p.img.w + 80, p.img.h), ox = p.ox + 40; img.blit(p.img, 40, 0);
     const tk = W.trails[p.name] && W.trails[p.name][p.i]; if (tk) { const [im, f] = fr(tk); img.blit(im, ox - f.ox, p.oy - f.oy); }
     const wa = W.reach > 30 ? an.wl : W.reach > 21 ? an.wm : an.wa; if (m && wa[p.i] >= 0) { const [im, f] = fr(W.frames[wa[p.i]]); img.blit(im, ox + an.hd[p.i][0] - f.ox, p.oy + an.hd[p.i][1] - f.oy); }

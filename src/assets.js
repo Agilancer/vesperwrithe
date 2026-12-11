@@ -32,7 +32,7 @@ export async function loadArt(onProgress = () => {}) {
 
 // draw a named frame with its origin at (x, y); flip mirrors it about the origin
 export function draw(ctx, atlas, name, x, y, flip = false, tint = null) {
-  const a = ART.atlases[atlas], f = a.frames[name]; if (!f) return;
+  const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f) return;
   let src = flip ? a.flip : a.img;
   if (tint) { const key = tint + (flip ? 'f' : ''); src = a.tints[key] || (a.tints[key] = tinted(flip ? a.flip : a.img, tint)); }
   if (flip) ctx.drawImage(src, a.img.width - f.x - f.w, f.y, f.w, f.h, Math.round(x) - (f.w - f.ox), Math.round(y) - f.oy, f.w, f.h);

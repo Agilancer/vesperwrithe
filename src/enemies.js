@@ -6,6 +6,7 @@ import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
 import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
+import { gift, stat, grant, loot, onKill, reserve, iconOf } from './magic.js';
 
 // ---- room furniture
 export function spawnRoom() {
@@ -15,7 +16,7 @@ export function spawnRoom() {
     const o = { ...e, t: irnd(0, 60) };
     if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
-    if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); }
+    if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
     if (e.type === 'candle') G.lights.push({ x: e.x, y: e.y - 34, ent: o });
     if (e.type === 'brazier') G.lights.push({ x: e.x, y: e.y - 36, big: true });
     G.ents.push(o);
@@ -50,7 +51,7 @@ function updateProps() {
       d.dead = true; const s = G.save;
       if (d.type === 'coin') { s.gold += d.v; sfx('coin'); number(d.x, d.y - 12, '+' + d.v, '#f7d564'); }
       else if (d.type === 'vial') { s.vials++; sfx('vial'); number(d.x, d.y - 12, DRAUGHT.name, '#ff7a6a'); }
-      else if (d.type === 'weapon') { if (!s.weapons.includes(d.item)) s.weapons.push(d.item); if (WEAPONS[d.item].atk > WEAPONS[s.equip].atk) s.equip = d.item; sfx('get'); G.banner = { text: WEAPONS[d.item].name, sub: 'ATTACK ' + WEAPONS[d.item].atk, t: 0, icon: 'icon_' + d.item }; storeSave(); }
+      else if (d.type === 'weapon') grant(d.item);                                  // any thing that can be owned: a weapon, a ring, a spell, a familiar
     }
     if (d.type !== 'weapon' && d.t > 600) d.dead = true;
   }
@@ -91,17 +92,29 @@ function spawnZombie(zone) {
   }
   return false;
 }
+// alive, risen dead and their boxes, for whatever else can hurt them (spells, familiars, things thrown)
+export const foes = () => G.enemies.filter((z) => !z.dead && z.state !== 'death' && !(z.state === 'rise' && z.at < 24));
+export const foeBox = (z) => zbox(z, ZOMBIES[z.kind]);
+// a blow that is not the weapon in his hand. o: cls, hits, slow / stun (ticks), push, soft (no hit-stop), heavy, onKill
+export function smite(z, dmg, fromX, y, o = {}) {
+  if (z.dead || z.state === 'death') return false;
+  hitZombie(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', id: null, hits: o.hits || new Set(), dmg, soft: o.soft }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 });
+  if (z.dead || z.state === 'death') { if (o.onKill) o.onKill(); return true; }
+  if (o.slow) z.slow = Math.max(z.slow || 0, o.slow); if (o.stun) z.stun = Math.max(z.stun || 0, o.stun); if (o.push) z.vx = Math.sign(z.x - fromX || 1) * o.push;
+  return true;
+}
 function hitZombie(z, a, p) {
-  const st = ZOMBIES[z.kind], heavy = a.cls === 'heavy', crit = Math.random() * 100 < G.save.lck * 1.5, dmg = Math.max(1, Math.round((atkPower() + irnd(0, 2)) * (crit ? 2 : 1)));
+  const st = ZOMBIES[z.kind], heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5, dmg = Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
   const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10);
   z.hp -= dmg; z.flash = 6; a.hits.add(z);
   number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
-  G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2);
+  if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }
   if (z.hp <= 0) {
-    z.zone.alive--; G.save.kills++; gainXp(st.xp); const g = st.gold; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: irnd(g[0], g[1]) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
+    z.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
+    { const it = loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
-    const fall = gore(z, WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
+    const fall = gore(z, a.id && WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls === 'whip' || a.cls === 'throw' ? 'slash' : a.cls === 'shoot' ? 'stab' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
   } else { sfx(heavy ? 'squelch' : 'hit'); if (z.state !== 'rise') setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); }
 }
@@ -120,8 +133,10 @@ function updateZombies() {
       if (i === 5 && !z.down) { z.down = true; sfx('thud'); G.shake = Math.max(G.shake, 2); spawnFx('dust', z.x + z.face * 10, z.y, { front: false }); stain(z.x + z.face * 8, z.y, 3); stain(z.x + z.face * 20, z.y, 1); }
       if (z.at >= animLen(an)) z.dead = true; continue;
     }
+    if (z.stun > 0) z.stun--; if (z.slow > 0) z.slow--;
     if (ab && p.atk && !p.atk.hits.has(z) && !(z.state === 'rise' && z.at < 24) && overlap(ab, zbox(z, st))) { hitZombie(z, p.atk, p); if (z.dead || z.state === 'death') continue; }
     const dx = p.x - z.x, away = Math.sign(dx) !== z.face && Math.abs(dx) > 12, inReach = Math.abs(dx) < st.reach && Math.abs(p.y - z.y) < 34 && !p.dead;
+    if (z.stun > 0 || (z.slow > 0 && (G.tick & 1))) continue;                       // held by a bell, or wading through frost
     if (z.cd > 0) z.cd--;
     if (z.state === 'rise') { if (++z.at >= animLen(A.rise)) setState(z, 'walk'); }
     else if (z.state === 'hurt') { z.at++; z.x += z.vx; z.vx *= 0.82; if (wallAt(z.x, z.y, st.hw, 30)) z.x -= z.vx; if (z.at >= animLen(A.hurt)) setState(z, 'walk'); }
@@ -175,6 +190,6 @@ export function drawDrops(ctx, cx, cy) {
   for (const d of G.drops) { const x = d.x - cx, y = d.y - cy; if (d.t > 480 && d.type !== 'weapon' && (d.t >> 2) & 1) continue;
     if (d.type === 'coin') draw(ctx, 'props', P.coin.frames[animAt({ ...P.coin, loop: true }, d.t)[0]], x, y);
     else if (d.type === 'vial') draw(ctx, 'props', 'vial', x, y);
-    else if (d.type === 'weapon') { const bob = d.rest ? Math.round(Math.sin(d.t * 0.08) * 2) - 6 : 0; if (d.rest && (d.t >> 3) % 4 === 0) spawnFx('spark', d.x + rnd(-8, 8), d.y - 10 + rnd(-8, 4)); draw(ctx, 'props', 'icon_' + d.item, x - 8, y + bob); } }
+    else if (d.type === 'weapon') { const bob = d.rest ? Math.round(Math.sin(d.t * 0.08) * 2) - 6 : 0; if (d.rest && (d.t >> 3) % 4 === 0) spawnFx('spark', d.x + rnd(-8, 8), d.y - 10 + rnd(-8, 4)); const [at, fr] = iconOf(d.item); if (at === 'props') draw(ctx, at, fr, x - 8, y + bob); else draw(ctx, at, fr, x - 8, y + bob - 17); } }
 }
 export const liveLights = () => G.lights.filter((l) => !(l.ent && l.ent.broken));
