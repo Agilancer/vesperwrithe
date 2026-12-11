@@ -54,6 +54,18 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   door. Its librarian is an `npc` entity (`who: 'librarian'`, art in the `npc` atlas). Up at his desk opens the shop
   (`src/shop.js` for stock, prices and the deal; `openShop` / `updateShop` / `drawShop` in `src/ui.js`). Prices come
   from one `worth()` for the whole castle; he pays 40 %. Selling takes a second press. Sold things go on `save.shelf`.
+* Jamie's hair is dark brown (`HERO.hair` and `HERO.buzz` in `tools/art/palette.mjs`), no longer ginger.
+* The camera is zoomed out: the world is drawn on its own canvas (`#world`) one whole-pixel scale coarser than the HUD,
+  so it shows about a third more each way (1920x1080: world 640x360 x3 under a 480x270 x4 HUD; an 844x390 phone:
+  630x290 x4 under 504x232 x5). The HUD, the book and the touch controls keep their old size. World code measures the
+  screen with `G.ww` / `G.wh`; HUD code with `G.vw` / `G.vh`; something pinned to the world but drawn on the HUD maps
+  through `G.view` (`wx`, `wy`, `k`; see the prompt in `drawHud`). A room shorter than the view is centred between bands
+  of night, or drawn one scale finer if the bands would be deep (`fitWorld()` in `main.js`). New rooms should be at
+  least 25 tiles (400 px) tall so they fill the screen.
+* **Boss fights get a wider view.** Mark an arena room `wide: true`, or set `G.boss` while a boss fights (it is
+  cleared on every room change): the screen closes, the world steps out one more scale (1920x1080: 960x540 x2) and
+  opens again; it steps back in when the flag clears. Nothing sets it yet, because no boss exists. Test with
+  `eval:window.__game.G.boss={}` in `tools/shot.mjs`; `DPR=3` in its environment runs it at a phone's pixel ratio.
 * A ledge must never sit under a solid ceiling closer than his height (54 px): he cannot land on it and it traps
   him. The undercroft's way up was rebuilt for this reason.
 
@@ -98,8 +110,9 @@ node tools/shot.mjs "<query>" <out-prefix> "<script>" [w] [h]     # headless pla
 
 ## 3. How the game is put together
 
-Plain ES modules, no dependencies, one fixed 60 Hz update loop, a canvas whose pixels are the logical screen
-(about 480 x 270; it follows the window's aspect and is scaled by a whole number of device pixels).
+Plain ES modules, no dependencies, one fixed 60 Hz update loop, and two canvases whose pixels are logical screens,
+each scaled by a whole number of device pixels: the world (`#world`, about 640 x 360, `G.ww` x `G.wh`) and over it
+the HUD, book, touch controls and title (`#view`, about 480 x 270, `G.vw` x `G.vh`). Both follow the window's aspect.
 
 | File | What it holds |
 |---|---|

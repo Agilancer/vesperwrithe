@@ -152,8 +152,8 @@ export function updateFx() {
 export function drawDecals(ctx, list, cx, cy) {
   const A = ART.atlases.props;
   for (const d of list) {
-    if (list !== G.decals || d.drip) { if (d.x - cx < -40 || d.x - cx > G.vw + 40) continue; draw(ctx, 'props', d.k, d.x - cx, d.y - cy, d.flip); continue; }
-    if (d.r - cx < -4 || d.l - cx > G.vw + 4) continue;
+    if (list !== G.decals || d.drip) { if (d.x - cx < -40 || d.x - cx > G.ww + 40) continue; draw(ctx, 'props', d.k, d.x - cx, d.y - cy, d.flip); continue; }
+    if (d.r - cx < -4 || d.l - cx > G.ww + 4) continue;
     // a pool, cropped to the floor it lies on
     const P = A.pools[d.n], f = A.frames[P.k], w = d.r - d.l + 1; if (w < 2) continue;
     const sx = f.x + f.ox + d.sl, lead = d.sl ? 0 : f.ox, tail = d.sr ? 0 : f.w - f.ox - P.w;
@@ -198,7 +198,7 @@ export function drawLights(ctx, lights, cx, cy) {
     cache.set(key, c); return c;
   };
   for (const l of lights) {
-    const R = l.big ? 15 : l.flame ? 5 : 8, ly = Math.round(l.y) + (l.flame ? 3 : 2), x = Math.round(l.x) - cx, y = ly - cy; if (x < -R - 8 || x > G.vw + R + 8 || y < -R - 8 || y > G.vh + R + 8) continue;
+    const R = l.big ? 15 : l.flame ? 5 : 8, ly = Math.round(l.y) + (l.flame ? 3 : 2), x = Math.round(l.x) - cx, y = ly - cy; if (x < -R - 8 || x > G.ww + R + 8 || y < -R - 8 || y > G.wh + R + 8) continue;
     const low = ((G.tick + Math.round(l.x) * 13) >> 4) % 7 === 0, c = disc(R, low), h = c.width >> 1;
     ctx.drawImage(c, ((Math.round(l.x) - h) & ~1) - cx, ((ly - h) & ~1) - cy);
   }

@@ -12,9 +12,9 @@ games' well-documented conventions. Nothing was traced or copied: the hero, the 
 are original designs.
 
 * **Scale and screen.** The PlayStation game runs at roughly 256 x 224 with a hero close to 48 px tall. The
-  GBA games run at 240 x 160 with heroes around 40 px. Vesperwrithe uses a 480 x 270 logical screen (whole
-  multiples of it fill 1080p and 4K) and a hero about 64 px tall, by the owner's choice, for more room for
-  faces, trim and folds.
+  GBA games run at 240 x 160 with heroes around 40 px. Vesperwrithe draws its world on a 640 x 360 logical screen (whole
+  multiples of it fill 1080p and 4K; the HUD sits over it at 480 x 270) and a hero about 64 px tall, by the
+  owner's choice, for more room for faces, trim and folds, with room around him to see what is coming.
 * **Why the PlayStation hero feels alive.** Many frames (the run cycle is sixteen), secondary motion that
   never stops (hair, cape), a turn and a brake, and the blue afterimages that trail fast moves. The game
   draws six duplicates of the current frame behind the player, alternating three at a time and fading
