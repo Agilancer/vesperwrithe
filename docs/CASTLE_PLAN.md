@@ -20,16 +20,17 @@ The castle's full layout, its gates and its relics are built (see below); the bo
 
 ## The twenty areas (built: layout, gates, relics, bosses' arenas)
 
-Areas 1 and 2 (and the Library) are hand-made rooms in `src/rooms.js`. Areas 3 to 20 are grown by
+Areas 1 and 2 and the Library are hand-made rooms in `src/rooms.js`; the Library is set deep in the Long
+Library stacks (the deepest quarter of area 6), joined to them by its two side doors. Areas 3 to 20 are grown by
 `src/castle.js` from a fixed seed: about 172 map cells each, 1,322 rooms and 3,215 cells in all. Each area's
 first room (its vestibule) holds the gate that only the relic from the area before it opens, and each area
 ends in a boss arena (portcullis shuts when the boss wakes) and a relic room.
 
 | # | Area | Gate in | Relic or key found | Boss |
 |---|------|---------|--------------------|------|
-| 1 | The Vesper Road | | | |
-| 2 | The Grand Entrance (+ Library) | | Raven Step (double jump) | |
-| 3 | Marble Cloister | (library east door) | Slide | |
+| 1 | The Vesper Road | | | The Sexton of the Vesper Road |
+| 2 | The Grand Entrance | | Raven Step (double jump) | The Gatewarden |
+| 3 | Marble Cloister | (the cloister walk off the hall gallery) | Slide | The Marble Warden |
 | 4 | The Undercroft | slide tunnel | life vessel | The Larder Butcher |
 | 5 | Royal Chapel | raven ledge | Black Iron Sigil (opens iron seals) | The Hollow Abbess |
 | 6 | The Long Library | iron seal | Reading Glass (reveals false walls) | The Last Archivist |
