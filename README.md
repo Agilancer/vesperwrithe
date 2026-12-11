@@ -3,7 +3,7 @@
 A 2D gothic action RPG in hand-placed pixels: run, jump, backdash and cut your way up the Vesper Road and
 into **Castle Velscour**. Explore, find weapons, level up, and leave a great deal of the dead on the floor.
 
-This is the 2D rebirth of the project. The 3D game is gone; only the title screen was kept.
+This is the 2D rebirth of the project. Nothing of the 3D game remains.
 
 **Play online:** https://agilancer.github.io/vesperwrithe/ (every push to `main` republishes it).
 
@@ -69,7 +69,7 @@ slice is the first step of.
 ## Layout
 
 ```
-index.html, src/title.*   the title screen (kept from the 3D game)
+index.html, src/title.js   the page and the title screen (drawn on the game canvas)
 src/main.js               boot, fixed 60 Hz loop, frame
 src/rooms.js              room collision grids, doors, spawn zones (shared with the art bake)
 src/world.js              collision queries, camera, parallax and room layers

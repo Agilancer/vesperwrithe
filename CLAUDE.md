@@ -10,5 +10,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Test with `node tools/shot.mjs "<query>" <out> "<script>"` (serve first: `python tools/serve.py 8410`).
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
-- Nothing from the old 3D game comes back except the title screen (`src/title.js`, `src/title.css`, the logo).
+- Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
+  canvas (`src/title.js`).
+- Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing
+  hangs at head height, weapons are swung the way their kind is swung, the dead only claw up out of earth.
 - The hero is Jamie: man bun at the back of the crown, buzzed undercut, purple scarf. Keep him that way.

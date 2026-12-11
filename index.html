@@ -6,34 +6,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#07050a">
+<meta name="theme-color" content="#04030c">
 <title>Vesperwrithe</title>
-<link rel="stylesheet" href="src/title.css">
 <link rel="stylesheet" href="src/game.css">
-<link rel="preload" as="image" href="assets/ui/logo.webp">
 </head>
 <body>
-<canvas id="view"></canvas>
-
-<div id="title">
-  <div class="t-sky"></div>
-  <div class="t-moon"></div>
-  <div class="t-rays"></div>
-  <canvas class="t-fog back"></canvas>
-  <h1 class="t-logo"><img src="assets/ui/logo.webp" alt="Vesperwrithe" draggable="false"></h1>
-  <canvas class="t-fog front"></canvas>
-  <div class="t-menu">
-    <p id="loadMsg">Summoning the castle…</p>
-    <button id="startBtn" class="hidden">Enter the Castle</button>
-    <button id="newBtn" class="hidden">New Journey</button>
-  </div>
-  <div class="controls">
-    <span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd>↓</kbd> crouch</span><span><kbd>Space</kbd> jump</span><span><kbd>J</kbd> strike</span><span><kbd>Shift</kbd> backdash</span><span><kbd>↑</kbd> open</span><span><kbd>Enter</kbd> status · arms · map</span>
-    <span class="pad-only"><kbd>D-pad</kbd> move · <kbd>A</kbd>/<kbd>Cross</kbd> jump · <kbd>X</kbd>/<kbd>Square</kbd> strike · <kbd>B</kbd>/<kbd>Circle</kbd> backdash · <kbd>Start</kbd> status · arms · map</span>
-    <span class="touch-only">Play sideways · left thumb moves · JUMP, STRIKE and DASH under the right · controllers welcome</span>
-  </div>
-</div>
-<script type="module" src="src/title.js"></script>
+<canvas id="view" role="img" aria-label="Vesperwrithe: a pixel-art action game. Press Space, Enter or a controller button, or tap, to begin."></canvas>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

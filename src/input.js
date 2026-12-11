@@ -52,9 +52,11 @@ function pollPad() {
   src.pad = s;
   if (any && lastDevice !== 'pad') { lastDevice = 'pad'; document.body.classList.add('pad'); }
 }
+// while the game walks him itself (through a door), the player's hands are off: force({ right: true }), then force(null)
+let forced = null; export const force = (f) => { forced = f; };
 export function poll() {
   pollPad(); taps.length = 0; if (tapQ.length) { taps.push(...tapQ); tapQ = []; }
-  for (const a of ACTIONS) { const h = !!(src.key[a] || src.pad[a] || src.touch[a]); pressed[a] = h && !prev[a]; held[a] = h; }
+  for (const a of ACTIONS) { const h = forced ? !!forced[a] : !!(src.key[a] || src.pad[a] || src.touch[a]); pressed[a] = h && !prev[a]; held[a] = h; }
   prev = { ...held };
 }
 // button names for prompts on whatever is in the player's hands (8BitDo pads carry Nintendo's lettering)

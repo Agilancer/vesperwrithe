@@ -12,7 +12,8 @@ import { T, TILE } from './rooms.js';
 import { spawnFx, number, blood } from './fx.js';
 import { sfx } from './audio.js';
 
-const RUN = 1.85, JUMP = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34;
+const RUN = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
+   JUMP = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34;
 const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
 const CANCEL = { slash: 12, heavy: 19, thrust: 13, stab: 7 };              // the tick from which a new attack may cut the settle short
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts

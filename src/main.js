@@ -1,7 +1,7 @@
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
 import { G, VH, newSave, loadSave, storeSave, wipeSave, saveRules, clamp } from './state.js';
-import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput } from './input.js';
+import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { enterRoom, camera, drawSky, drawLayer } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -9,6 +9,7 @@ import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen } from './ui.js';
 import { unlock, sfx, music } from './audio.js';
+import { makeTitle } from './title.js';
 
 const cv = document.getElementById('view'), ctx = cv.getContext('2d', { alpha: false });
 const Q = new URLSearchParams(location.search);
@@ -43,16 +44,28 @@ function goRoom(id, x, y, face) {
   G.save.room = id; spawnRoom(); camera(true); markSeen();
   G.banner = { text: G.room.name, t: 0 }; music(G.room.music); G.fade = 1; storeSave();
 }
+// Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
+// and he comes out of the matching door on the other side still walking, as it opens again.
+const WALK_OUT = 20, WALK_IN = 24;
 function checkDoors() {
-  const p = G.player, b = hbox(p);
-  for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) { sfx('door'); goRoom(d.to, d.tx, d.ty, d.tx < 200 ? 1 : -1); return; }
+  const p = G.player, b = hbox(p); if (p.dead || G.cut) return;
+  for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) {
+    const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
+    force({ [dir > 0 ? 'right' : 'left']: true }); sfx('door'); return; }
 }
-
+function walkThrough() {
+  const c = G.cut, p = G.player; c.t++;
+  if (c.out) { G.fade = Math.min(1, c.t / (WALK_OUT - 4)); if (c.t < WALK_OUT) return;
+    const d = c.d, into = d.tx < ROOMS[d.to].w * TILE / 2 ? 1 : -1; goRoom(d.to, into > 0 ? 9 : ROOMS[d.to].w * TILE - 9, d.ty, into);
+    G.player.anim = 'run'; G.player.state = 'run'; G.cut = { out: false, t: 0, dir: into }; force({ [into > 0 ? 'right' : 'left']: true }); return; }
+  if (c.t >= WALK_IN) { G.cut = null; force(null); p.safe = [p.x, p.y]; storeSave(); }
+}
 function update() {
   poll(); G.tick++;
-  if (G.fade > 0) G.fade = Math.max(0, G.fade - 0.06);
+  if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
   if (G.menu) { updateMenu(); return; }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
+  if (G.cut) { walkThrough(); updatePlayer(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead) { openMenu(); return; }
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
@@ -87,40 +100,47 @@ function render() {
 let last = 0, acc = 0, running = false, started = false;
 // Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
 // held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
-function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.cut && G.player && !G.player.dead && running) openMenu(); storeSave(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
 addEventListener('pagehide', away);
 // on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu
-document.addEventListener('touchmove', (e) => { if (document.body.classList.contains('playing')) e.preventDefault(); }, { passive: false });
-for (const ev of ['gesturestart', 'gesturechange', 'contextmenu']) document.addEventListener(ev, (e) => { if (document.body.classList.contains('playing')) e.preventDefault(); });
+document.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'contextmenu']) document.addEventListener(ev, (e) => { e.preventDefault(); });
 function loop(now) {
   if (!running) return; requestAnimationFrame(loop);
-  acc += Math.min(100, now - last); last = now; let n = 0;
-  while (acc >= 1000 / 60 && n++ < 5) { update(); acc -= 1000 / 60; }
-  if (n >= 5) acc = 0; render();
+  // A screen's frames never arrive exactly 16.67 ms apart. Left alone, that drift makes the fixed-step loop run no step
+  // on one frame and two on the next, which is felt as a stutter. So when the time owed is within a quarter step of a
+  // whole number of steps, it IS that number: one step a frame at 60 Hz, one every other frame at 120 Hz.
+  const STEP = 1000 / 60; acc += Math.min(100, now - last); last = now; let n = 0;
+  const whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
+  while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; }
+  if (n >= 5 || acc < 0) acc = 0; if (n) render();
 }
 function start(fresh) {
   if (fresh) wipeSave(); G.save = (!fresh && loadSave()) || newSave(); G.player = null;
   unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.get('weapon')) { G.save.weapons = ['shortsword', 'dagger', 'mace', 'rapier', 'saber', 'claymore']; G.save.equip = Q.get('weapon'); }
-  document.body.classList.add('playing'); const t = document.getElementById('title'); if (Q.has('play')) t.classList.add('hidden'); else { t.classList.add('leaving'); setTimeout(() => t.classList.add('hidden'), 900); }
-  running = true; started = true; last = performance.now(); requestAnimationFrame(loop);
+  document.body.classList.remove('title'); document.body.classList.add('playing');
+  running = true; started = true; acc = 0; last = performance.now(); requestAnimationFrame(loop);
 }
 
+// The title is drawn on the same canvas by the same loop of fixed steps; the game takes over when a journey is chosen.
+let titleScreen = null;
+function titleLoop(now) {
+  if (started) return; requestAnimationFrame(titleLoop);
+  acc += Math.min(100, now - last); last = now; let n = 0; const STEP = 1000 / 60, whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
+  while (acc >= STEP - 0.001 && n++ < 5 && !started) { poll(); titleScreen.update(); acc -= STEP; }
+  if (n >= 5 || acc < 0) acc = 0; if (n && !started) titleScreen.draw(ctx);
+}
 async function boot() {
-  const msg = document.getElementById('loadMsg'), startBtn = document.getElementById('startBtn'), newBtn = document.getElementById('newBtn');
-  resize(); initTouch();
-  try { await loadArt((k) => { msg.textContent = 'Summoning the castle… ' + Math.round(k * 100) + '%'; }); } catch (e) { msg.textContent = 'The castle would not come: ' + e.message; throw e; }
-  const sv = loadSave(), has = !!sv, clock = (t) => { const m = Math.floor(t / 3600); return (m >= 60 ? Math.floor(m / 60) + 'h ' : '') + String(m % 60).padStart(m >= 60 ? 2 : 1, '0') + 'm'; };
-  msg.textContent = has ? `Saved journey · Level ${sv.lvl} · ${ROOMS[sv.room].name} · ${clock(sv.time)}` : '';
-  startBtn.textContent = has ? 'Return to the Castle' : 'Enter the Castle'; startBtn.classList.remove('hidden'); if (has) newBtn.classList.remove('hidden');
-  startBtn.onclick = () => start(false);
-  // a new journey erases the saved one, so it asks once before it does
-  let sure = !has; newBtn.onclick = () => { if (sure) return start(true); sure = true; newBtn.textContent = 'Erase the saved journey?'; newBtn.classList.add('warn'); msg.textContent = 'This cannot be undone.'; };
-  // a controller or the keyboard can start the game too
-  const wait = () => { if (started) return; poll(); if (pressed.jump || pressed.attack || pressed.menu) return start(false); requestAnimationFrame(wait); }; requestAnimationFrame(wait);
+  resize(); initTouch(); document.body.classList.add('title');
+  // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
+  for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
+  titleScreen = makeTitle((fresh) => start(fresh)); last = performance.now(); requestAnimationFrame(titleLoop);
+  window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
+  try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
+  titleScreen.setReady(loadSave());
   if (Q.has('play')) start(Q.get('play') === 'new');
-  window.__game = { G, ART, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
 }
 boot();

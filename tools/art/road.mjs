@@ -1,10 +1,10 @@
 // The Vesper Road, painted: forest track, graveyard, the broken bridge, the chapel terrace, drawbridge and gate.
 import { Img, clamp, hash, vnoise, rng } from './px.mjs';
 import { ENV as E } from './palette.mjs';
-import { idx, coursed, dressed, rubble, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, earth, rock, buried, tuft, steps, stepTop, deadTree, chain, banner, LightMap, shifter, damp, soot } from './env.mjs';
+import { idx, coursed, dressed, rubble, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, earth, rock, buried, tuft, steps, stepTop, deadTree, chain, banner, LightMap, shifter, damp, soot, doorLeaf } from './env.mjs';
 import { T, TILE } from '../../src/rooms.js';
 
-const S = E.stone, I = E.iron, mod = (a, n) => ((a % n) + n) % n;
+const S = E.stone, I = E.iron, G = E.gold, mod = (a, n) => ((a % n) + n) % n;
 
 export const solidPx = (room, x, y) => { const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), t = room.at(tx, ty), lx = x - tx * TILE, ly = y - ty * TILE; return t === T.SOLID || (t === T.UP && ly >= 15 - lx) || (t === T.DOWN && ly >= lx); };
 export const topAt = (room, x) => { for (let y = 0; y < room.h * TILE; y++) if (solidPx(room, x, y)) return y; return room.h * TILE; };
@@ -154,35 +154,32 @@ export function paintRoad(room) {
       if (refl && r % 3 !== 2 && mod(x + r * 2, 6) < (r < 10 ? 4 : 2)) c = r < 8 ? E.sky[7] : Wa[3];
       if (x > 2244 && r > 2 && !(r % 2 === 0 && mod(x + ph, P) < 3)) c = Wa[0]; // the gate tower stands in the water, dark
       back.px(x, y, c); } }
-  // gatehouse: a coursed curtain wall with quoined corner and a plinth, the drum tower standing proud of it, the great gate
-  const gx = 142 * TILE, acx = 155 * TILE, aw = 124, ah = 148, AK = 0.95, tX = gx + 24, tW = 64, GW = { bh: 12, bw: 24, base: 3, seed: 9, gy: 0, arris: 1 };
-  const gateD = (x, y) => archD(x, y, acx, ty, aw, ah, AK);
-  coursed(back, gx, 0, W - gx, ty, S, { ...GW, mask: (x, y) => gateD(x, y) > 0, shade: (x, y) => (y < 24 ? -1 : 0) });
-  for (const [k, x, y] of [['crack', 2390, 120], ['bell', 2402, 70], ['patch', 2284, 90], ['chipTR', 2376, 150], ['hollow', 2582, 100], ['arrow', 2626, 140], ['crackB', 2600, 40]]) heroStone(back, k, x, y, S, GW);
-  const wall0 = Img.from(back);
-  for (let x = gx; x < W; x++) { if (gateD(x, ty - 1) <= 13) continue; for (let j = 0; j < 10; j++) back.px(x, ty - 10 + j, idx(S, j === 0 ? 6 : j === 1 ? 5 : j === 9 ? 2 : x % 32 === 31 ? 3 : 4)); }
-  for (let x = gx; x < W; x++) for (let j = 0; j < 5; j++) if (gateD(x, 40 + j) > 14) back.px(x, 40 + j, idx(S, j === 0 ? 6 : j === 1 ? 5 : j === 4 ? 1 : 3));
-  for (let y = 0; y < ty - 10; y++) { const j = Math.floor(y / 12), ly = y - j * 12, qw = j % 2 ? 11 : 18; for (let i = 0; i < qw; i++) back.px(gx + i, y, idx(S, i === 0 ? 2 : ly === 11 || i === qw - 1 ? 3 : ly === 0 ? 6 : j % 2 ? 4 : 5)); }
+  // ---- the gatehouse, cut through from the side. The drawbridge lands at the foot of a round gate tower; the road runs
+  // on INTO the wall: under the raised portcullis in the gate's throat, along the gate passage, to the great door of the
+  // hall standing open at its far end. Nothing here is a picture of a gate to be walked past.
+  const gx = 142 * TILE, fx = 144 * TILE, thr = 147 * TILE, tX = gx, tW = 56, GW = { bh: 12, bw: 24, base: 3, seed: 9, gy: 0, arris: 1 }, PT = 80, LT = 112;
   drum(back, tX, tW, 0, ty, S, 4);
   for (const yy of [40, 108]) for (let j = 0; j < 5; j++) for (let i = -2; i < tW + 2; i++) { const u = (i + 0.5) / tW, bow = drumSag(clamp((i + 0.5 - tW / 2) / (tW / 2), -1, 1), yy, ty); back.px(tX + i, yy + j + bow, idx(S, (j === 0 ? 6 : j === 4 ? 2 : 4) + (u < 0.05 ? -2 : u < 0.25 ? -1 : u > 0.68 && u < 0.95 ? 1 : 0))); }
-  for (const yy of [62, 128]) { for (let j = 0; j < 18; j++) for (let i = 0; i < 3; i++) back.px(tX + 38 + i, yy + j, S[i === 2 ? 2 : 0]); for (let i = -2; i < 5; i++) { back.px(tX + 38 + i, yy + 7, S[0]); back.px(tX + 38 + i, yy + 8, S[i > 2 ? 2 : 0]); } back.px(tX + 37, yy + 18, S[6]); back.px(tX + 38, yy + 18, S[6]); back.px(tX + 39, yy + 18, S[6]); back.px(tX + 40, yy + 18, S[6]); }
-  for (const [k, x, y] of [['moss', tX + 14, ty - 20], ['moss2', tX + 44, 108]]) heroStone(back, k, x, y, S, { rect: { x, y, w: 14, h: 6 }, force: true });
-  for (let y = 0; y < ty - 14; y++) { back.px(tX - 1, y, S[1]); back.px(tX + tW, y, S[1]); } // contact lines
-  lm.region(gx, 0, tX - 2, ty - 1, (x) => (x >= tX - 4 ? -2 : -1)); lm.region(tX + tW + 1, 0, tX + tW + 3, ty - 11, () => -1); // the tower's shadow on the curtain
-  // the gate: a hood mould, a ring of voussoirs with its keystone, two receding orders, the passage, the portcullis
-  for (let y = 0; y < ty; y++) for (let x = acx - aw / 2 - 16; x < acx + aw / 2 + 16; x++) { const d = gateD(x, y); if (d > 10 && d <= 13 && ty - y > 60) back.px(x, y, idx(S, d <= 11 ? 1 : d <= 12 ? 6 : 4)); }
-  archRing(back, acx, ty, aw, ah, AK, S, { t: 10, base: 4, len: 13, key: 6, quoin: 5, jh: 12 });
-  archReveal(back, acx, ty, aw, ah, AK, S, { ow: 5, orders: 2, base: 4 });
-  for (let y = 0; y < ty; y++) for (let x = acx - aw / 2; x < acx + aw / 2; x++) { const d = -gateD(x, y); if (d < 10) continue; back.px(x, y, d >= 18 && d < 20 ? S[1] : d >= 30 && d < 31 && ty - y > 8 ? S[1] : S[0]); }
-  const pEnd = ty - ah + 66;
-  for (const yy of [ty - ah + 34, ty - ah + 54]) for (let x = acx - aw / 2; x < acx + aw / 2; x++) if (gateD(x, yy) <= -10) { back.px(x, yy, I[4]); back.px(x, yy + 1, I[1]); }
-  for (let x = acx - 45; x < acx + 46; x += 10) { for (let y = ty - ah; y < pEnd; y++) if (gateD(x, y) <= -10) { back.px(x, y, I[2]); back.px(x + 1, y, I[4]); }
-    if (gateD(x, pEnd) <= -10) { for (let i = -1; i <= 2; i++) { back.px(x + i, pEnd - 4, I[5]); back.px(x + i, pEnd - 3, I[2]); } back.px(x, pEnd, I[2]); back.px(x + 1, pEnd, I[4]); back.px(x, pEnd + 1, I[3]); back.px(x + 1, pEnd + 1, I[4]); back.px(x + 1, pEnd + 2, I[4]); back.px(x + 1, pEnd + 3, I[5]); } }
-  banner(back, tX + tW + 17, 50, 14, 58);
-  [[2300, 45, 1], [2440, 45, 3], [2596, 45, 0], [2650, 45, 4], [2384, 14, 2]].forEach(([x, y, k], i) => damp(lm, x, y, k, i % 2 === 1));
-  // the drawbridge chains: BOTH hang behind whoever crosses. The far one is a tone darker and thinner in the air.
-  chain(back, 131 * TILE, ty - 2, tX + 8, 58, [I[0], I[0], I[1], I[2], I[3], I[4]], 9);
-  chain(back, 131 * TILE + 6, ty - 1, tX + 30, 50, I, 9);
+  for (const yy of [62, 128]) { for (let j = 0; j < 18; j++) for (let i = 0; i < 3; i++) back.px(tX + 12 + i, yy + j, S[i === 2 ? 2 : 0]); for (let i = -2; i < 5; i++) { back.px(tX + 12 + i, yy + 7, S[0]); back.px(tX + 12 + i, yy + 8, S[i > 2 ? 2 : 0]); } }
+  heroStone(back, 'moss', tX + 6, ty - 20, S, { rect: { x: tX + 6, y: ty - 20, w: 14, h: 6 }, force: true });
+  // the passage: its far wall in shadow, piers carrying the vault ribs, loops, the castle's banners
+  coursed(back, fx, 0, W - fx, ty, S, { ...GW, base: 2, shade: (x, y) => (y < PT + 14 ? -1 : 0) });
+  for (const [k, x, y] of [['crack', 2420, 120], ['patch', 2520, 100], ['chipTR', 2470, 150], ['hollow', 2582, 112]]) heroStone(back, k, x, y, S, { ...GW, base: 2 });
+  for (let x = thr; x < W; x++) for (let j = 0; j < 10; j++) back.px(x, ty - 10 + j, idx(S, j === 0 ? 5 : j === 1 ? 4 : j === 9 ? 1 : x % 32 === 31 ? 2 : 3));   // plinth course
+  const PIER = [thr + 2, 2432, 2528, 2624];
+  for (const px of PIER) { for (let y = PT; y < ty; y++) for (let i = 0; i < 12; i++) { const cap = y < PT + 9, foot = y >= ty - 12; back.px(px + i - (cap || foot ? 0 : 0), y, idx(S, (cap ? 5 : foot ? 4 : 4) + (i < 2 ? -2 : i > 9 ? 1 : 0) - (y === PT + 9 || y === ty - 13 ? 2 : 0) - ((y - PT) % 24 === 23 ? 1 : 0))); }
+    for (let j = 0; j < 9; j++) for (const s of [-1, 1]) for (let i = 0; i < 9 - j; i++) back.px(s < 0 ? px - 1 - i : px + 12 + i, PT + j, idx(S, j === 0 ? 4 : i === 8 - j ? 1 : 3)); }   // the springers of the ribs
+  for (const lx of [2390, 2486, 2582]) { for (let j = 0; j < 20; j++) for (let i = 0; i < 3; i++) back.px(lx + i, 104 + j, S[i === 2 ? 3 : 0]); for (let i = -2; i < 5; i++) { back.px(lx + i, 111, S[0]); back.px(lx + i, 112, S[i > 2 ? 3 : 0]); } for (let i = -1; i < 4; i++) back.px(lx + i, 124, S[5]); }
+  banner(back, 2452, PT + 8, 14, 54); banner(back, 2548, PT + 8, 14, 54);
+  // the great door at the far end: one leaf swung back flat against the passage wall, iron-bound, and the warm light of the hall beyond it
+  { const dx0 = 2638, dx1 = 2674, dt = PT + 12;
+    doorLeaf(back, dx0, dx1, dt, ty);
+    for (let y = PT; y < ty; y++) for (let x = dx1; x < W; x++) back.px(x, y, idx(E.hall, 4 + Math.floor((x - dx1) / 5) + (y > ty - 30 ? 0 : y < PT + 20 ? -1 : 0)));   // the hall, seen through the door: warm stone, brighter inward
+    for (let x = dx1; x < W; x++) { back.px(x, ty - 30, E.hall[2]); back.px(x, ty - 1, E.carpet[2]); back.px(x, ty - 2, E.carpet[3]); } }
+  // the drawbridge chains run up to the windlass slots in the face of the tower; both hang behind whoever crosses
+  chain(back, 131 * TILE, ty - 2, tX + 6, 60, [I[0], I[0], I[1], I[2], I[3], I[4]], 9);
+  chain(back, 131 * TILE + 6, ty - 1, tX + 16, 52, I, 9);
+  for (const [cx, cy] of [[tX + 4, 56], [tX + 14, 48]]) for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) back.px(cx + i, cy + j, j === 6 ? S[6] : S[0]);
 
   // ============ tiles
   earth(tiles, 0, 0, W, H, { mask: (x, y) => sp(x, y) && mat(x) === 'earth', topAt: (x) => tcache[x] });
@@ -221,16 +218,25 @@ export function paintRoad(room) {
   for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { if (!tiles.a(x, y) || !sp(x, y)) continue; const m = mat(x); if (m === 'wood' || m === 'steps') continue; if (!sp(x + 1, y) && room.at((x + 1) >> 4, y >> 4) === T.AIR) tiles.px(x, y, m === 'earth' ? E.earth[4] : S[5]); else if (!sp(x - 1, y) && room.at((x - 1) >> 4, y >> 4) === T.AIR) tiles.px(x, y, m === 'earth' ? E.earth[0] : S[1]); }
   // underside of the bridge deck and of the gate passage
   for (let x = bx0; x < bx1; x++) { const y = deck + 15; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, S[0]); tiles.px(x, y - 1, S[1]); } }
-  for (let x = 160 * TILE; x < W; x++) { tiles.px(x, 79, S[0]); tiles.px(x, 78, S[2]); tiles.px(x, 77, x % 8 < 4 ? S[4] : S[2]); }
+  for (let x = thr; x < W; x++) { tiles.px(x, PT - 1, S[0]); tiles.px(x, PT - 2, S[2]); tiles.px(x, PT - 3, x % 8 < 4 ? S[4] : S[2]); if (x > thr + 20 && x < W - 60 && (x - thr) % 48 < 7) for (let j = 1; j <= 4; j++) tiles.px(x, PT - j, (x - thr) % 48 === 6 ? S[4] : S[0]); }   // murder holes in the vault
+  // the face of the gate: quoins up the corner, a corbelled gallery overhanging the bridge, the head of the gateway
+  for (let y = 0; y < LT; y++) { const j = Math.floor(y / 12), ly = y - j * 12, qw = j % 2 ? 11 : 18; for (let i = 0; i < qw; i++) tiles.px(fx + i, y, idx(S, i === 0 ? 6 : ly === 11 || i === qw - 1 ? 3 : ly === 0 ? 6 : j % 2 ? 4 : 5)); }
+  for (let j = 0; j < 18; j++) { const out = j < 8 ? 10 : 10 - Math.ceil((j - 7) * 0.9); for (let i = 1; i <= out; i++) tiles.px(fx - i, 22 + j, idx(S, j === 0 ? 7 : j === 7 ? 2 : j < 8 ? (i === out ? 6 : 4) : ((j - 8) % 4 === 3 || i === out ? 2 : 4))); }
+  for (let y = 0; y < 22; y++) for (let i = 1; i <= 10; i++) tiles.px(fx - i, y, idx(S, i === 10 ? 6 : y % 12 === 11 ? 3 : 4));
+  // THE PORTCULLIS, raised: an iron-shod grate hanging in its slot in the gate's throat, the points just over his head
+  { const x0 = fx + 2, x1 = thr - 2, top = PT + 2, bot = LT + 2;
+    for (let y = PT; y < LT; y++) for (let x = x0 - 1; x <= x1; x++) tiles.px(x, y, y < PT + 2 ? S[1] : S[0]);                      // the slot it runs in
+    for (let x = fx; x < thr; x++) { tiles.px(x, LT, 0); tiles.px(x, LT + 1, 0); }
+    for (const yy of [top + 4, top + 16]) for (let x = x0; x < x1; x++) { tiles.px(x, yy, I[5]); tiles.px(x, yy + 1, I[4]); tiles.px(x, yy + 2, I[3]); tiles.px(x, yy + 3, I[1]); }
+    for (let x = x0 + 2; x < x1 - 3; x += 8) { for (let y = top; y < bot; y++) { tiles.px(x, y, I[5]); tiles.px(x + 1, y, I[4]); tiles.px(x + 2, y, I[2]); }
+      for (const yy of [top + 4, top + 16]) { tiles.px(x, yy + 1, G[5]); tiles.px(x + 1, yy + 1, G[4]); tiles.px(x, yy + 2, G[3]); tiles.px(x + 1, yy + 2, G[2]); }      // gilt rivets where the bars cross
+      const PTS = ['abc', 'abc', 'abc', 'abc', 'ab.', 'ab.', '.b.', '.a.', '.a.']; PTS.forEach((row, j) => { for (let i = 0; i < 3; i++) if (row[i] !== '.') tiles.px(x + i, bot + j, I[{ a: 5, b: 4, c: 2 }[row[i]]]); }); }   // the points
+    for (let y = LT; y < ty; y++) { tiles.px(fx, y, y % 12 === 11 ? S[3] : S[6]); tiles.px(fx + 1, y, S[4]); }                          // the groove in the near jamb
+  }
 
   // ============ front layer: tufts in front of the boots, the near jamb of the gate
   { const GAP = [9, 14, 6, 21, 11, 17, 8, 26, 13, 7, 19]; let i = 0; for (let x = 4; x < W - 8; x += GAP[i++ % GAP.length]) { if (mat(x) !== 'earth' || tcache[x] >= H || worn(x) || worn(x + 8) || Math.abs(tcache[x + 8] - tcache[x]) > 2) continue; tuft(front, x, tcache[x], i * 3 + (i >> 2)); } }
-  const jx = 160 * TILE - 10;
-  coursed(front, jx, 0, W - jx, ty, S, { ...GW, shade: (x, y) => (y < 24 ? -1 : 0) });
-  for (let x = jx; x < W; x++) for (let j = 0; j < 10; j++) front.px(x, ty - 10 + j, idx(S, j === 0 ? 6 : j === 1 ? 5 : j === 9 ? 2 : x % 32 === 31 ? 3 : 4));
-  for (let y = 0; y < ty - 10; y++) { const j = Math.floor(y / 12), ly = y - j * 12, qw = j % 2 ? 12 : 19; for (let i = 0; i < qw; i++) front.px(jx + i, y, idx(S, i === 0 ? 1 : ly === 11 || i === qw - 1 ? 3 : ly === 0 ? 6 : j % 2 ? 4 : 5)); }
-  for (let x = jx; x < W; x++) for (let j = 0; j < 5; j++) front.px(x, 40 + j, idx(S, j === 0 ? 6 : j === 1 ? 5 : j === 4 ? 1 : 3));
-  banner(front, jx + 30, 50, 14, 58); heroStone(front, 'crack', jx + 70, 110, S, GW); heroStone(front, 'chipBL', jx + 60, 150, S, GW);
+  dressed(front, W - 8, PT, 8, ty - PT, E.hall, { bh: 12, bw: 20, base: 5, seed: 2, gy: 0 }); for (let y = PT; y < ty; y++) front.px(W - 8, y, E.hall[7]);   // the door's near jamb: he passes behind it into the hall
 
   // ============ light, baked: each flame lifts what stands round it up its own ramp in hard bands
   const LENS = [18, 18, 16, 14, 10, 6];
@@ -238,7 +244,8 @@ export function paintRoad(room) {
   // and bowed with the courses, so it lies on the curve instead of on the picture.
   const form = (x, y) => { if (x < tX || x >= tX + tW || y >= ty - 14) return null; const u = clamp((x + 0.5 - tX - tW / 2) / (tW / 2), -1, 1); return [tX + tW / 2 + Math.asin(u) * (tW / 2), y + 0.5 - drumSag(u, y, ty)]; };
   for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[11, 2], [26, 1]], 1, form, true); lm.region(e.x - 20, e.y, e.x + 20, e.y + 5, (x, y) => (Math.abs(x + 0.5 - e.x) < LENS[y - e.y] ? 1 : 0)); }
-  for (let y = 0; y < ty; y++) for (let x = acx - aw / 2; x < acx + aw / 2; x++) if (gateD(x, y) <= -10) lm.up[y * W + x] = 0; // the passage stays dark
+  lm.region(fx + 2, LT, thr, ty - 1, () => -1);                                             // the throat under the grate is in shadow
+  lm.region(W - 110, ty, W - 1, ty + 4, (x, y) => (x > W - 56 + (y - ty) * 8 ? 2 : x > W - 110 + (y - ty) * 10 ? 1 : 0));   // light from the hall falls down the passage
   const sh = shifter([S, E.earth, E.grass, E.wood, I, E.bark, E.leaf, E.carpet, E.gold]);
   const warm = { from: S, to: E.hall }; // stone inside a candle's pool takes the hall's candle-warmed ramp, step for step
   lm.apply(back, sh, warm); lm.apply(tiles, sh, warm);

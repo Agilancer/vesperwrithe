@@ -69,6 +69,15 @@ function canStep(z, st, dx) {
 const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 10, z.y + 12, false); if (f !== null) z.y = f; };
 function spawnZombie(zone) {
   const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face;
+  // The dead only claw up out of EARTH. On flagstones, bridge decks and carpet they come shambling in from beyond the
+  // edge of the light instead: from whichever end of their ground is off the screen.
+  if (zone.from === 'edge') {
+    for (const sd of [side, -side]) { const x = sd > 0 ? G.cam.x + G.vw + 22 : G.cam.x - 22, y = x > zone.x0 + 8 && x < zone.x1 - 8 ? floorAt(x, zone.y - 20, zone.y + 20, false) : null;
+      if (y === null || G.enemies.some((e) => Math.abs(e.x - x) < 30)) continue;
+      const kind = pickOf(zone.kinds), st = ZOMBIES[kind];
+      G.enemies.push({ kind, zone, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'walk', at: 0, flash: 0, cd: irnd(20, 60), block: 0 }); if (Math.random() < 0.6) sfx('groan'); return true; }
+    return false;
+  }
   for (let tries = 0; tries < 6; tries++) {
     const x = clamp(p.x + side * rnd(46, 150) * (tries > 2 ? -1 : 1), zone.x0 + 12, zone.x1 - 12), y = floorAt(x, zone.y - 20, zone.y + 20, false);
     if (y === null || Math.abs(x - p.x) < 40 || x < G.cam.x - 20 || x > G.cam.x + G.vw + 20) continue;

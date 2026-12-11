@@ -25,7 +25,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 export function enterRoom(id) { G.roomId = id; G.room = ROOMS[id]; G.rw = G.room.w * TILE; G.rh = G.room.h * TILE; G.art = ART.rooms[id]; }
 export function camera(snap = false) {
   const p = G.player, tx = clamp(p.x + p.face * 26 - G.vw / 2, 0, Math.max(0, G.rw - G.vw)), ty = clamp(p.y - G.vh * 0.66, 0, Math.max(0, G.rh - G.vh));
-  if (snap) { G.cam.x = tx; G.cam.y = ty; } else { G.cam.x += (tx - G.cam.x) * 0.12; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }
+  if (snap) { G.cam.x = tx; G.cam.y = ty; } else { G.cam.x += (tx - G.cam.x) * 0.12; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }
 }
 
 const tileX = (ctx, s, x, y) => { const w = s.w; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.vw; sx += w) ctx.drawImage(s.img, sx, Math.round(y)); };
