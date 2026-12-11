@@ -29,7 +29,11 @@ export const ZOMBIES = {
   mourner: { name: 'Mourner', hp: 11, atk: 6, xp: 7, speed: 0.5625, gold: [1, 8], hw: 6, h: 58, reach: 42 },
   guard: { name: 'Gate Corpse', hp: 34, atk: 11, xp: 16, speed: 0.3226, gold: [6, 20], hw: 8, h: 66, reach: 50 },
 };
-export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, weapons: ['shortsword'], equip: 'shortsword', room: 'road', opened: [], seen: {}, kills: 0, time: 0 });
+// Relics: each one found sets a flag on the save (`abil`) that the hero's moves and the castle's gates test.
+export const RELICS = {
+  raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
+};
+export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, weapons: ['shortsword'], equip: 'shortsword', room: 'road', opened: [], seen: {}, kills: 0, time: 0, abil: {} });
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 const KEY = 'vesperwrithe.2d.v1';
 export const loadSave = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.weapons ? { ...newSave(), ...s } : null; } catch (e) { return null; } };

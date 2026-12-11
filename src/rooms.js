@@ -64,6 +64,7 @@ function hall() {
   r.plat(8, 13, 23); r.plat(18, 22, 20); r.plat(28, 32, 17); r.plat(38, 42, 20); r.plat(46, 51, 23); // chandelier ledges
   r.solid(1, 14, 12, 14);                       // high balcony
   r.plat(15, 18, 14); r.plat(22, 25, 14);
+  r.plat(3, 7, 9);                              // the ringer's perch: too high for one jump from the balcony
   r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard'], max: 4, every: 120 });
   r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 200 });
   r.zone(70, 108, 18, { kinds: ['guard'], max: 2, every: 220 });
@@ -71,7 +72,8 @@ function hall() {
   for (const x of [72, 82, 100, 108]) r.ent('candle', x, 18);
   for (const x of [78, 88, 104]) r.ent('candle', x, 27);
   r.ent('candle', 30, 17); r.ent('candle', 4, 14);
-  r.ent('chest', 6, 14, { item: 'rapier' });
+  r.ent('chest', 5, 9, { item: 'rapier' });
+  r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
   r.ent('chest', 86, 27, { item: 'claymore' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.' });

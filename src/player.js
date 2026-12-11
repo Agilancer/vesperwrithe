@@ -20,7 +20,7 @@ const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // ru
 const TAIL_A = [6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [5, 5, 5, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
 
 export function makePlayer(x, y) {
-  const p = { x, y, vx: 0, vy: 0, face: 1, onGround: true, state: 'idle', anim: 'idle', at: 0, inv: 0, atk: null, dashT: 0, dashCd: 0, coyote: 0, jumpBuf: 0, dropT: 0, safe: [x, y], dead: 0, trail: [], scarf: [], scarf2: [], flash: 0, turnT: 0, landT: 0, landKind: 'land', skidT: 0, hurtT: 0, pivot: false, blink: irnd(90, 240) };
+  const p = { x, y, vx: 0, vy: 0, face: 1, onGround: true, state: 'idle', anim: 'idle', at: 0, inv: 0, atk: null, dashT: 0, dashCd: 0, coyote: 0, jumpBuf: 0, airJumps: 0, dropT: 0, safe: [x, y], dead: 0, trail: [], scarf: [], scarf2: [], flash: 0, turnT: 0, landT: 0, landKind: 'land', skidT: 0, hurtT: 0, pivot: false, blink: irnd(90, 240) };
   for (let i = 0; i < TAIL_A.length; i++) p.scarf.push({ x: x - 7, y: y - 48 + i * 2.8, px: x - 7, py: y - 48 + i * 2.8 });
   for (let i = 0; i < TAIL_B.length; i++) p.scarf2.push({ x: x - 8, y: y - 46 + i * 2.8, px: x - 8, py: y - 46 + i * 2.8 });
   p.fresh = true;                                                            // the tails are hung and relaxed on the first update (see settleScarf)
@@ -112,11 +112,16 @@ export function updatePlayer() {
       }
     } else if (p.atk && p.atk.stance === 'air') { p.vx = mv * RUN; }
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
-    if (p.onGround) p.coyote = 6; else if (p.coyote > 0) p.coyote--;
+    if (p.onGround) { p.coyote = 6; p.airJumps = 0; } else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0 && p.state !== 'dash' && !(p.atk && p.atk.stance !== 'air')) {
       if (held.down && tile(p.x, p.y + 1) === T.PLAT) { p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; }
       else { p.vy = -JUMP; p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }
       p.jumpBuf = 0;
+    }
+    // the Raven Step: one more jump off nothing, a little lower than the first, shedding feathers
+    if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.raven && p.airJumps < 1 && p.dropT <= 0) {
+      p.airJumps++; p.jumpBuf = 0; p.vy = -JUMP * 0.92; sfx('jump'); spawnFx('plumes', p.x, p.y - 6, { front: false }); kick(p, 0, 2.2);
+      if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; }
     }
     if (!held.jump && p.vy < -1.6 && !p.onGround) p.vy = -1.6;
   }

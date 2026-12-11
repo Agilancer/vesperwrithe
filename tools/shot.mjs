@@ -1,18 +1,36 @@
 // Headless playtest: node tools/shot.mjs "<query>" <out-prefix> "<script>" [w] [h]
 // script steps, space separated: wait:N (ticks) down:Action up:Action tap:Action shot eval:<js>   (actions: left right up down jump attack dash menu)
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+// real fingers (with touch=1 in the query): tdown:Button tup:Button ttap:Button (jump attack dash menu), stick:dx,dy (CSS px from where the
+// thumb lands) stick:off, tapat:x,y (logical pixels, for the pause book). Several fingers can be down at once.
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+// Playwright and Chrome are looked for where Claude's cloud workspaces keep them, then wherever `playwright` resolves.
+const req = createRequire(import.meta.url), PW = ['/opt/node-tools/node_modules/playwright', '/opt/npm-tools/node_modules/playwright'].find(existsSync) || 'playwright';
+const { chromium } = req(PW), CHROME = ['/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find(existsSync);
 const [query = '', out = '/tmp/out/shot', script = 'wait:60 shot', w = '960', h = '540'] = process.argv.slice(2);
 const KEY = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', jump: 'Space', attack: 'KeyJ', dash: 'ShiftLeft', menu: 'Enter' };
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-networking', '--disable-sync', '--disable-component-update', '--no-first-run'] });
-const page = await b.newPage({ viewport: { width: +w, height: +h } }); const errs = [];
+const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-networking', '--disable-sync', '--disable-component-update', '--no-first-run'] });
+const page = await b.newPage({ viewport: { width: +w, height: +h }, hasTouch: /touch=1/.test(query) }); const errs = [];
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e))); page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });
 await page.goto(`http://127.0.0.1:8410/index.html?play=new&${query}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 15000 }).catch(() => {});
 await page.evaluate(() => window.__game.stop()); let n = 0;
+// touch: every finger is a CDP touch point; each event carries all the fingers still on the glass
+const cdp = await page.context().newCDPSession(page), fingers = new Map(); let stick0 = null;
+const touch = async (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...fingers.entries()].map(([k, p], i) => ({ x: p.x, y: p.y, id: p.id })) });
+let fid = 0; const put = async (k, x, y) => { const had = fingers.has(k); fingers.set(k, { x: Math.round(x), y: Math.round(y), id: had ? fingers.get(k).id : ++fid }); await touch(had ? 'touchMove' : 'touchStart'); };
+const lift = async (k) => { if (!fingers.delete(k)) return; await touch('touchEnd'); };
+const centre = (sel) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+const tick = (k) => page.evaluate((j) => window.__game.step(j), k);
 for (const st of script.split(/\s+/).filter(Boolean)) {
   const [cmd, ...rest] = st.split(':'), arg = rest.join(':');
   if (cmd === 'wait') await page.evaluate((k) => window.__game.step(k), +arg);
   else if (cmd === 'down') await page.keyboard.down(KEY[arg]); else if (cmd === 'up') await page.keyboard.up(KEY[arg]);
   else if (cmd === 'tap') { await page.keyboard.down(KEY[arg]); await page.evaluate(() => window.__game.step(2)); await page.keyboard.up(KEY[arg]); await page.evaluate(() => window.__game.step(1)); }
+  else if (cmd === 'tdown') { const [x, y] = await centre(`.tbtn[data-a=${arg}]`); await put(arg, x, y); }
+  else if (cmd === 'tup') await lift(arg);
+  else if (cmd === 'ttap') { const [x, y] = await centre(`.tbtn[data-a=${arg}]`); await put(arg, x, y); await tick(2); await lift(arg); await tick(1); }
+  else if (cmd === 'stick') { if (arg === 'off') { await lift('stick'); stick0 = null; } else { const [dx, dy] = arg.split(',').map(Number); if (!stick0) { stick0 = await centre('.tzone'); await put('stick', stick0[0], stick0[1]); } await put('stick', stick0[0] + dx, stick0[1] + dy); } }
+  else if (cmd === 'tapat') { const [lx, ly] = arg.split(',').map(Number), v = await page.evaluate(() => window.__game.G.view); await page.touchscreen.tap(v.left + lx * v.css, v.top + ly * v.css); }
   else if (cmd === 'eval') await page.evaluate(arg);
   else if (cmd === 'shot') await page.screenshot({ path: `${out}${n++}.png` });
 }

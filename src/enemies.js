@@ -1,6 +1,6 @@
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
 import { ART, draw, animAt, animLen, twoTone } from './assets.js';
-import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT } from './state.js';
+import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
@@ -13,6 +13,8 @@ export function spawnRoom() {
   G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, a: 0.45 }));
   for (const e of G.room.ents) {
     const o = { ...e, t: irnd(0, 60) };
+    if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
+    if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); }
     if (e.type === 'candle') G.lights.push({ x: e.x, y: e.y - 34, ent: o });
     if (e.type === 'brazier') G.lights.push({ x: e.x, y: e.y - 36, big: true });
@@ -33,6 +35,10 @@ function updateProps() {
     if (e.type === 'chest' && !e.open && Math.abs(p.x - e.x) < 18 && Math.abs(p.y - e.y) < 8 && p.onGround) {
       G.prompt = { x: e.x, y: e.y - 30, text: 'UP' };
       if (pressed.up) { e.open = true; G.save.opened.push(e.id); sfx('chest'); spawnFx('spark', e.x, e.y - 14); drop('weapon', e.x, e.y - 16, { item: e.item, vx: 0, vy: -3.4 }); }
+    }
+    if (e.type === 'relic' && !e.taken) {
+      if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
+      if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; const r = RELICS[e.abil]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); G.freeze = Math.max(G.freeze, 10); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); }
     }
     if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && Math.abs(p.y - e.y) < 30) { if (p.x > e.x - 16) { p.x = e.x - 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
   }
@@ -143,6 +149,7 @@ export function drawProps(ctx, cx, cy) {
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
+    else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) draw(ctx, 'props', 'relic_' + e.abil, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); }
     else if (e.type === 'seal') draw(ctx, 'props', 'seal', x, y);
   }
   for (const l of G.lights) if (l.flame) draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, G.tick + l.x)[0]], l.x - cx, l.y - cy + 8);
