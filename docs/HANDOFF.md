@@ -19,7 +19,7 @@ about half a megabyte of baked pixel art.
 | Weapons | Six (shortsword, sabre, mace, rapier, claymore, dagger) in four classes, carried in hand, each with its own hilt, single-frame smear and icon |
 | Enemies | Three risen dead with separate skeletons, walks, attacks and wounds: Gravewalker, Mourner, Gate Corpse. They claw up through the floor inside spawn zones |
 | Gore | Kills are keyed to the weapon class: heavy hits and crits cleave everything apart, slashes take a head or an arm, thrusts and stabs leave the body whole with a spurt. Pieces tumble, rest and pool |
-| RPG | Life, mana, experience and levels, strength / constitution / luck, crits, gold, Vesper Draughts, chests with weapons, autosave in `localStorage` |
+| RPG | Life, mana, experience and levels, strength / constitution / luck, crits, gold, Vesper Draughts, chests with weapons, one relic (the Raven Step), a save in `localStorage` (see `src/state.js`: written at doors, pickups, levels, relics, every five seconds on safe footing and when the page is hidden; resumes at the last safe footing; validated on load) |
 | UI | Framed HUD, dither-wiped banners, a three-page pause book (status with portrait, arms, castle map), death screen |
 | Input | Keyboard, gamepads (Xbox, PlayStation, Switch Pro, 8BitDo including the Micro in S or D mode, MFi) on desktop and phone, and pixel-art touch controls |
 | Sound | Every effect and two pieces of music are synthesised in `src/audio.js`. Nothing has been listened to by a person yet: see section 7 |

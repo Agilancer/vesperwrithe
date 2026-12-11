@@ -1,7 +1,7 @@
 /* The game canvas and the touch hit areas. The title screen has its own sheet (title.css). */
 /* main.js sizes and places the canvas itself: a whole number of device pixels per game pixel, letterboxed. */
 #view{position:fixed;left:0;top:0;display:block;background:#04030c;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-body.playing{background:#04030c;touch-action:none;overscroll-behavior:none}
+body.playing{background:#04030c;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body:not(.playing) #view{visibility:hidden}
 /* reads the notch / home-bar insets for main.js */
 #safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -17,3 +17,5 @@ body.menu #touch .hit{pointer-events:none}
 .controls .pad-only{display:none}
 body.pad .controls>span:not(.pad-only){display:none}
 body.pad .controls .pad-only{display:inline}
+/* the "New Journey" button once it is asking whether to erase the save */
+#title #newBtn.warn{color:#ff8a7a;text-shadow:0 0 14px rgba(216,65,58,.8)}

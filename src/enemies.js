@@ -34,7 +34,7 @@ function updateProps() {
     }
     if (e.type === 'chest' && !e.open && Math.abs(p.x - e.x) < 18 && Math.abs(p.y - e.y) < 8 && p.onGround) {
       G.prompt = { x: e.x, y: e.y - 30, text: 'UP' };
-      if (pressed.up) { e.open = true; G.save.opened.push(e.id); sfx('chest'); spawnFx('spark', e.x, e.y - 14); drop('weapon', e.x, e.y - 16, { item: e.item, vx: 0, vy: -3.4 }); }
+      if (pressed.up) { e.open = true; G.save.opened.push(e.id); storeSave(); sfx('chest'); spawnFx('spark', e.x, e.y - 14); drop('weapon', e.x, e.y - 16, { item: e.item, vx: 0, vy: -3.4 }); }
     }
     if (e.type === 'relic' && !e.taken) {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
