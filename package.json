@@ -1,1 +1,1 @@
-{ "name": "vesperwrithe", "private": true, "type": "module" }
+{ "name": "vesperwrithe", "private": true, "type": "module", "scripts": { "bake": "node tools/bake.mjs", "serve": "python tools/serve.py 8410" } }

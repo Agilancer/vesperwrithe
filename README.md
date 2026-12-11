@@ -1,91 +1,79 @@
 # VESPERWRITHE
 
-A 2.5D side-scrolling action RPG set in **Castle Velscour** (Velscour universe): 3D models on a 2D plane, Symphony-of-the-Night movement, Diablo 2-style loot with socketable gems, and non-linear, ability-gated exploration.
+A 2D gothic action RPG in hand-placed pixels: run, jump, backdash and cut your way up the Vesper Road and
+into **Castle Velscour**. Explore, find weapons, level up, and leave a great deal of the dead on the floor.
 
-## Run
+This is the 2D rebirth of the project. The 3D game is gone; only the title screen was kept.
 
-**Online:** https://agilancer.github.io/vesperwrithe/ (game) · https://agilancer.github.io/vesperwrithe/viewer.html (Attack Viewer). Every push to `main` republishes it (`.github/workflows/pages.yml`, built by `tools/build_site.py`).
+**Play online:** https://agilancer.github.io/vesperwrithe/ (every push to `main` republishes it).
 
 ```
-play.bat            # or: python tools/serve.py 8410  →  http://localhost:8410
+python tools/serve.py 8410        # then open http://localhost:8410
+python tools/serve.py 8410 --lan  # prints an address to open on your phone
 ```
 
-Controls: ←/→ move · ↓ crouch · Space/K jump · J attack · hold L shield · Shift backdash · E interact (save coffin, chests, mirrors, the Librarian) · Q potion · I/Tab pack (1-4 spend attribute points, S socket a gem, U unequip) · M map. Gamepad: A jump, X attack, LB/LT shield, RB/RT dash, Y interact, B potion, Start pack, Back map.
+## Controls
 
-**Phone / tablet:** touch controls appear automatically on touch devices (force with `?touch=1`, hide with `?touch=0`). Play in landscape. To play on a phone over your network, run `python tools/serve.py 8410 --lan` and open the address it prints on the phone.
+| | Keyboard | Controller | Phone |
+|---|---|---|---|
+| Move, crouch | Arrows / WASD | D-pad or left stick | Left thumb stick |
+| Jump (hold for height; down + jump drops through ledges) | Space / K / Z | A / Cross | JUMP |
+| Attack (standing, crouching, in the air) | J / X | X / Square | STRIKE |
+| Backdash | Shift / L / C | B / Circle, bumpers, triggers | DASH |
+| Open a chest | Up / E | D-pad up, Y / Triangle | Stick up |
+| Status, arms, castle map | Enter / I / Tab | Start / Select | MENU |
 
-## The castle
+**Controllers** work in desktop and phone browsers over Bluetooth or USB: Xbox, PlayStation (DualShock 4,
+DualSense), Switch Pro, 8BitDo (including the **Micro**; use its Switch `S` or D-input `D` mode, not keyboard
+mode) and MFi pads. Press any button and the on-screen touch controls step aside. Pads that do not report
+the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` shows the raw readout.
 
-102 rooms (581 map squares) across 24 named areas, laid out as six districts in `src/areas/`. You begin with a single jump. Seven silent **bells** hang in the castle; each one a boss guards, and each teaches a new way to move that opens new ground:
+## What is in this first stretch
 
-| Bell | Ability | Guardian | Where |
-|------|---------|----------|-------|
-| Bell of the Low Hour | **Slide** (↓ + Shift) under low stone | Oathbreaker Sir Caddoc | Hall of the Oathbreaker |
-| Vesper Bell | **Double jump** | Sirelle, Queen of the Belfry Roost (flying) | Prison of Bells |
-| Drowned Bell | **Dive** (↓ + attack in the air): shatters cracked floors, sink in deep water | The Drowned Hydra | Cistern of Echoes |
-| Briar Bell | **Thornstep**: kick off walls | Gravehart, the Antlered Grief (lure its charge into the pillars) | Thornbound Gardens |
-| Cinder Bell | **Ember Ward**: wade through molten rock | Brannoch, the Cinder Warden | Emberworks |
-| Bell of Echoes | **Echo Sight**: hidden ledges appear, false walls vanish | Malgrave, the Last Archivist (hides among mirror-copies) | Forbidden Athenaeum |
-| Tempest Bell | **Shade Dash** (Shift + direction / in the air): pass spirit gates and foes | Vhalgor, Storm of the Belfry (a flying dragon) | Tempest Belfry |
+* **Two areas**: the Vesper Road (forest track, graveyard, a broken bridge, the chapel terrace, drawbridge
+  and gate) and the Grand Entrance (a two-storey hall: great stair, gallery, undercroft, chandelier ledges).
+  The far end of the hall's ground floor is only reachable by dropping through the gallery.
+* **The hero**, Jamie: about 64 px tall, 145 frames. Idle, a 16-frame run, brake, jump / apex / fall / land,
+  crouch, backdash, hurt, death, and four attack classes (slash, thrust, two-handed heavy, stab), each
+  standing, crouching and airborne. His coat tails drag and settle on their own; the purple scarf is simulated.
+* **Six weapons** across those classes, each drawn at the angle every frame needs, with its own smear.
+* **The dead**: Gravewalkers, Mourners and Gate Corpses claw up through the floor, shamble, lunge, and come
+  apart: heads, arms, legs and torsos fly, the legs stand pumping for a heartbeat, blood stays where it lands.
+* **RPG**: life, mana, experience and levels, strength / constitution / luck, crits, gold, blood vials, chests,
+  a three-page pause book (status, arms, castle map), autosave.
+* **Sound**: every effect and both pieces of music are synthesised in the browser.
 
-Then the Starless Sanctum tests every bell in turn on the way to **Velscour, King of the Hollow Sun**. Optional minibosses guard treasure along the way (the Moonbitten Warden, the Larder Ogre, the Sluice Maw, the Brood-Mother, three more dragons, the Ossein Colossus, the Abyssal Mouth).
+## How the art is made
 
-Districts: `west.js` (Causeway, Gatehouse, Chapel of Cinders, Moonlit Courtyard, Grand Vestibule, Servants Quarter) · `waterworks.js` (Sunken Aqueduct, Fungal Reservoir, Cistern of Echoes, Catacombs of the Nameless, Royal Crypts) · `towers.js` (Ossuary Stair, Prison of Bells, Portrait Gallery, Forbidden Athenaeum, Scribes Labyrinth) · `gardens.js` (Thornbound Gardens, Royal Menagerie, Clockwork Arsenal, Pendulum Spire, Mirror Palace) · `depths.js` (Obsidian Mines, Emberworks, Execution Foundry, Magma Reliquary) · `heights.js` (Astral Observatory, Gargoyle Ramparts, Tempest Belfry, Starless Sanctum, Throne of the Hollow Sun).
+Nothing here is drawn by an image model and nothing is a rotated or scaled bitmap. `tools/art/` is a small
+pixel studio in code:
 
-Save coffins heal and record progress; warp mirrors link the districts once touched; the Librarian in the Athenaeum buys and sells. Life and mana vessels are hidden in secrets (cracked walls, false walls, echo ledges, drowned vaults).
+* `palette.mjs` holds the master ramps (hue-shifted: plum and night-blue shadows, warm or moon-teal lights).
+* `rig.mjs` poses characters as skeletons and rasterises each body part straight onto the pixel grid with
+  banded ramp shading from one fixed light, separation lines between overlapping parts and a selective
+  outline. Heads and small details are pixelled by hand as character grids.
+* `hero.mjs`, `zombie.mjs` hold the designs, key poses and animation timing; `props.mjs` the flames,
+  pickups, blood and light pools; `env.mjs`, `road.mjs`, `hall.mjs` paint masonry, trees, glass and whole
+  rooms from each room's collision grid, so the art and the footing always agree.
+* `node tools/bake.mjs` writes everything to `assets/` (about 450 KB in total).
 
-## Monsters, weapons, RPG
+See `docs/ART_BIBLE.md` for the research behind the style and the rules every new sprite follows, and
+`docs/CASTLE_PLAN.md` for the full castle this slice is the first step of.
 
-- **Bestiary** (`src/catalog.js`, table in `docs/ROOM_SPEC.md`): every regular foe has one signature pattern and dies in 1-2 swings (fodder), 2-3 (common) or 4-6 (elite) at any level. 48 enemy types built from every Bellmourn monster model — shamblers, dead children, thralls, goblins and kobolds (armed, bone-throwing), warlocks, shield knights, lancers, spiders that drop from ceilings, harpies and werebats, weeping-angel mannequins, necromancers that raise the dead, goatmen, plague knights and giants, burrowing worms, fire- and frost-breathing dragonlings, witches, night demons that step out behind you, silver paladins — each with its own behaviour archetype in `src/enemies.js`, plus a move-list boss engine with phases (charges, leaps, slams, breath cones and floor-sweeping breath, volleys, rains, eruptions, summons, blinks, mirror images, dive-bombs, strafing runs).
-- **Weapons**: all 252 Bellmourn weapon and shield models, the hand-made swords and greatswords, and all 95 staves are item bases: swords, greatswords, axes, greataxes, maces, mauls, spears, lances, **paired daggers**, **staves**, **bows** (arrows), **boomerangs** (return to hand), kite and tower shields, plus two relic classes, the **scythe** and the **rapier**. Item level 1-30 by class.
-  - **One swing per class** (`src/swing.js`), after Symphony of the Night: a two-frame wind-up, the cut inside ten frames, a settle you can cancel. The same swing standing, crouching and in the air; a planted swing stops your feet, an air swing keeps the jump and is cancelled by landing, so you can cut again at once. The crescent is the blade's own sweep.
-  - **Sword / axe / mace**: an overhead arc down through the front. **Greatsword, greataxe, maul, scythe**: both hands, a half-circle to the floor (the maul's head shakes the room, the scythe hooks what it catches). **Dagger**: a flick. **Rapier, spear, lance**: a drawn-back thrust on a dead-level line with a needle of light from the point.
-  - **Staff**: a crack with the head, and the bolt leaves the head itself (2 MP): a bursting fireball, three ice splinters, a forking lightning stroke, homing grave-wisps, a line of briars, or a piercing orb (`staffBolt` in `src/main.js`). **Bow**: the bow hand goes out, the string hand draws to the cheek and looses. **Boomerang**: an overhand throw that leaves the hand as it passes the shoulder.
-- **Secret rooms**: eight hidden rooms, spread from act 1 to act 8, behind sealed doorways.
-  - **Finding them**: a sealed doorway has later stone infill. The hidden room's light leaks through its crack and pools under the door, mortar sifts down, and the stone rings hollow when struck; plain walls answer with a dull tock.
-  - **Breaking in**: it takes three blows, and a half-broken seal stays half-broken. One seal, frost-locked in the Emberworks, yields only to fire.
-  - **Rewards**: each room holds a **relic** on its altar: the Needle, the Pale Reaper, Tidecaller, the Huntsman's Signet (it makes hollow walls hum) and Rimebound. Relics re-forge to the hero's level at every rest.
-  - **The map**: it never shows a door into a secret room you haven't found, and it counts them (`secrets n/N`).
-- **Boss signatures**: every great foe and miniboss has a move of its own, with its own tell. Its wind-up rims the boss in the move's element colour, a floor sigil marks the strike, and afterimages trail charges:
-  - **Great foes**: Caddoc's Fissure and his wall-cracking ram, Sirelle's Cyclone, the Hydra's Geyser and Tide, Gravehart's Wild Hunt, Brannoch's Forgefall, Malgrave's Grimoire, Vhalgor's Stormcall, and Velscour's Eclipse.
-  - **Minibosses**: the werewolf's frenzy, the crab's shell-spin, the spider's web net, miasma, the bone palisade, the maw, meteors and frost nova.
-  - **Where they live**: `MOVE` in `src/enemies.js`, the move tables in `src/catalog.js`, and the hazards (`column`, `cyclone`, `tide`, `blackSun`, `cloud`) in `src/main.js`.
-- **Random abilities ("echoes")**: magic and rare weapons roll one of 20 — Vesper Crescent (every third swing throws a wave), Twin Knell, Stormcall chain lightning, Winter's Toll nova on kill, Cinderbrand, Blood Tithe, Headsman execute, Gravefall, Belfry Brood bats on crit, Bellringer stun, Briarbite, Falling Star, Blood Frenzy, Soul Harvest, Shade-Twin, Far-Reaching, Guardbreaker, Volley, Piercing, Circling. 20 uniques have fixed ones.
-- **Affixes, sockets, gems**: Diablo 2-style prefixes/suffixes scaled by item level; 8 gems whose effect depends on the host (weapon / armour / shield).
-- **Levelling**: XP scaled by level difference (grinding trivial foes pays little), 3 attribute points per level to put into Strength (damage), Constitution (life), Intellect (mana, elemental damage) or Luck (crits, magic find).
+## Layout
 
-## Attack Viewer
+```
+index.html, src/title.*   the title screen (kept from the 3D game)
+src/main.js               boot, fixed 60 Hz loop, frame
+src/rooms.js              room collision grids, doors, spawn zones (shared with the art bake)
+src/world.js              collision queries, camera, parallax and room layers
+src/player.js             movement, attacks, scarf, afterimages, levels
+src/enemies.js            zombies, candles, chests, drops
+src/fx.js                 blood, gibs, stains, sparks, numbers, light pools
+src/ui.js, src/font.js    HUD, pause book, castle map, the game's own pixel type
+src/audio.js              synthesised effects and music
+src/input.js              keyboard, gamepads, touch
+tools/bake.mjs, tools/art the art pipeline        tools/shot.mjs  headless playtests and screenshots
+```
 
-Open `viewer.html` to browse the hero's body clips with a weapon in hand. The game's weapon swings are no longer clips (see `src/swing.js`), so the viewer's "Use for this weapon class" choice no longer changes what the game swings with.
-
-## Reviewing rooms
-
-`node tools/dev/shoot.cjs <outDir> <roomId>…` (with the game served on localhost:8410) writes gameplay-camera views of every screen of a room, a whole-room overview, and the overview with the collision drawn over it (red solid, yellow one-way). Red with nothing drawn under it is an invisible wall.
-
-## Code map
-
-- `src/swing.js` — the weapon swings: a few keys per class (where the fist is, where the blade points, how the chest turns), solved onto the arm every frame.
-- `src/moves.js` + `tools/build_anims.py` — the hero's authored body clips. The script runs in Blender on `assets/player/vesper_player_rig.blend` (`blender -b assets/player/vesper_player_rig.blend --python tools/build_anims.py`) and writes `assets/player/vesper_moves.glb` and `moves.json`: guard stance, stride-matched run, velocity-scrubbed jump, landing, and attack clips with wind-up / strike / follow-through / recovery, hit windows and cancel frames. `moves.js` maps weapon styles to chains of those clips, pins the finger grip and reaches the off hand onto two-handed weapons.
-- `src/title.js` + `src/theme.css` — the title screen (logo, WebGL mist, moonlight) and the UI theme that every HUD element and panel takes from the logo.
-
-- `src/rooms.js` — grid constants, the bells, room expansion and shared collision (`roomSolids`). `docs/ROOM_SPEC.md` is the authoring format.
-- `src/areas/*.js` — the six districts (pure data).
-- `tools/validate_rooms.mjs` — proves the castle: door reciprocity, overlaps, catalog names, and a jump-model walk that collects the bells in order and reports anything unreachable. `node tools/validate_rooms.mjs --map --acts`.
-- `src/world.js` — raises a room's geometry on demand from its data: 31 area themes, hazards (spikes, lava, water, pendulum blades, moving platforms), gates, ~50 prop types, a pooled lighting system (constant light count), far rooms are unloaded.
-- `src/catalog.js` — themes, props and the bestiary. `src/enemies.js` — behaviours and bosses.
-- `src/items.js` — bases, affixes, echoes, uniques, gems. `src/player.js` — SotN-tuned physics, bell abilities, layered animation.
-- `src/main.js` — loop, input, camera, missiles, eruptions, shockwaves, boss arenas, bells, loot, shop, warps, save. `src/ui.js` — HUD, pack, map, menus. `src/touch.js` — touch controls.
-- `tools/build_textures.py` — converts the raw Bellmourn texture batches (190 colour-only PNGs) into game-ready colour + generated normal/height maps in `assets/game/tex2/`.
-- `assets/game/props/gothic_kit.glb` — tracery windows, rose window, chandelier and sarcophagus modelled in Blender.
-- `tools/build_castle_kit.py` → `assets/game/props/castle_kit.glb` — the Gothic architecture kit, modelled in Blender with baked ambient occlusion: compound piers (base, shaft, stiff-leaf capital), pointed arcade bays (spandrel, roll-moulded archivolt, hood mould), two-light lancets with tracery, corbels, the pilgrim's stone, the face-on barbican and the castle skyline. Run it with Blender (`blender -b --python tools/build_castle_kit.py`) or any Python with the `bpy` wheel. `world.js` bakes each piece into world space with real-scale UVs (`kitPiece`) and merges them per material per room.
-- How rooms are dressed (`world.js`): every surface uses world-space UVs at the texture's real size (`TILE`); stone interiors get a Gothic elevation (`arcade()`: piers only where an arch lands, lower arches or panels under ledges, galleries and clerestories in tall rooms, corbelled responds where a pier can't stand); windows and hangings claim a clear piece of wall (`findWall`); ledges are slabs on corbels, timber decks on posts, or cloister bays in the open air.
-- `assets/game/tex3/` and `assets/game/glass/` — from the bm repo: the Velscour/Phobos castle stones (castle, keep, ossuary, undercroft, sewer, iron, damask, rugs) and the cut-out art (the Velscour rose window, stained-glass lancets, Velscour heraldic banners).
-- `docs/research/` — design research (`design_rules_2026.md`: rules from 34 articles; `sotn_swing_frames.md`: SotN frame data and the BM knights' swing rules; SotN, the GBA/DS games, Bloodstained, Silksong, Hollow Knight, Metroid Dread, Blasphemous).
-
-## Asset pipeline
-
-**Phone-safe budget:** textures ≤ 2048 px, `.glb` ≤ 30 MB. After adding assets run `python tools/check_assets.py` (add `--fix` to shrink oversize textures automatically). GitHub runs the same check on every push. At runtime `src/assets.js` also caps textures (1024 px on phones; test with `?lowmem=1`).
-
-
-- `assets/` — imported from the BM repo (`Agilancer/bm`): weapons (+ `weapons.json`, `grips.json` computed grip points), monsters, armor/knights, textures (`*_c` colour, `*_d` normal+height), interior sets, audio, music.
-- `assets/player/vesper_player.glb` — hero with 97 clips. Built in Blender (`assets/player/vesper_player_rig.blend`): every Mixamo FBX was imported and **retargeted in world space** onto the hero's rest pose (direct copying distorts because the source rest pose differs), hip motion scaled to the hero and made in-place. A `WeaponSocket_R` empty sits in the right palm; weapons are re-centred on their grip at runtime from `grips.json`.
+Debug: `?play=new` skips the title, `&room=hall`, `&x=<tile>&y=<tile>`, `&weapon=claymore` (gives every weapon).

@@ -1,0 +1,19 @@
+/* The game canvas and the touch controls. The title screen has its own sheet (title.css). */
+#view{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:block;background:#04030c;image-rendering:pixelated;image-rendering:crisp-edges}
+body:not(.playing) #view{visibility:hidden}
+#touch{position:fixed;inset:0;pointer-events:none;z-index:50;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body:not(.playing) #touch,body.pad #touch .tzone,body.pad #touch .tact{display:none}
+#touch .tzone{position:absolute;left:0;top:0;width:46%;height:100%;pointer-events:auto}
+#touch .tpad{position:absolute;left:calc(64px + env(safe-area-inset-left));top:68%;width:0;height:0;opacity:.45;transition:opacity .15s}
+#touch .tpad.on{opacity:.85}
+#touch .tpad::before{content:"";position:absolute;left:-56px;top:-56px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(196,240,233,.42);background:radial-gradient(circle,rgba(4,9,12,.35),rgba(4,9,12,.12) 70%)}
+#touch .tpad i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 40% 30%,rgba(154,87,216,.55),rgba(36,16,63,.6));border:1px solid rgba(241,248,246,.6)}
+#touch .tact{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:190px;height:170px}
+#touch .tbtn{position:absolute;pointer-events:auto;border-radius:50%;width:68px;height:68px;color:#f1f8f6;font:400 11px/1 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;background:radial-gradient(circle at 40% 30%,rgba(154,87,216,.2),rgba(4,9,12,.5));border:1px solid rgba(196,240,233,.42);box-shadow:0 0 14px rgba(0,0,0,.55);opacity:.72;padding:0}
+#touch .tbtn.on{background:radial-gradient(circle,rgba(154,87,216,.6),rgba(36,16,63,.6));border-color:#fff;opacity:1}
+#touch .t-jump{right:0;bottom:0}
+#touch .t-attack{right:76px;bottom:22px;border-color:rgba(255,160,175,.75)}
+#touch .t-dash{right:10px;bottom:78px;width:54px;height:54px;font-size:9px}
+#touch .t-menu{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(46px + env(safe-area-inset-top));bottom:auto;width:auto;height:28px;border-radius:14px;padding:0 14px;font-size:9px}
+#rotate{display:none}
+@media (orientation:portrait){body.touch #rotate{display:grid;position:fixed;inset:0;z-index:60;place-content:center;text-align:center;background:#04070a;color:#f1f8f6;letter-spacing:.3em;text-transform:uppercase;font:12px Georgia,serif;pointer-events:auto}#rotate div{font-size:64px;letter-spacing:0;margin-bottom:12px}}

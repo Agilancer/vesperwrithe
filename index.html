@@ -8,69 +8,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#07050a">
 <title>Vesperwrithe</title>
-<link rel="stylesheet" href="src/style.css">
-<link rel="stylesheet" href="src/theme.css">
+<link rel="stylesheet" href="src/title.css">
+<link rel="stylesheet" href="src/game.css">
 <link rel="preload" as="image" href="assets/ui/logo.webp">
-<script type="importmap">
-{ "imports": {
-  "three": "./vendor/three/build/three.module.js",
-  "three/addons/": "./vendor/three/examples/jsm/"
-} }
-</script>
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="fade"></div>
-
-<div id="hud" class="hidden">
-  <div class="frame">
-    <div class="portrait"><span id="lvl">1</span></div>
-    <div class="bars">
-      <div class="bar hp" id="hpBar"><s id="hpTrail"></s><i id="hpFill"></i><b id="hpText">100</b></div>
-      <div id="flasks"></div>
-      <div class="bar mp" id="mpBar"><i id="mpFill"></i><u class="ticks"></u><b id="mpText">40</b></div>
-      <div class="bar xp"><i id="xpFill"></i></div>
-      <div id="bells"></div>
-    </div>
-  </div>
-  <div id="gold">0 <small>GOLD</small></div>
-  <canvas id="minimap" width="216" height="132"></canvas>
-  <div id="bellGet"></div>
-  <div id="roomName"></div>
-  <div id="prompt"></div>
-  <div id="toasts"></div>
-  <div id="bossBar" class="hidden"><span id="bossName"></span><div><s id="bossTrail"></s><i id="bossFill"></i><u class="notch" style="left:60%"></u><u class="notch" id="bossN3" style="left:33%"></u></div></div>
-</div>
-
-<div id="inv" class="hidden">
-  <div class="inv-wrap">
-    <header><h2>Equipment</h2><span class="hint">I / Tab close &nbsp;·&nbsp; Arrows select &nbsp;·&nbsp; Enter equip &nbsp;·&nbsp; S socket gem &nbsp;·&nbsp; 1-4 spend points</span></header>
-    <div class="inv-body">
-      <div class="paper">
-        <div class="stats" id="stats"></div>
-        <div class="slots" id="slots"></div>
-      </div>
-      <div class="pack">
-        <div class="tabs" id="tabs"></div>
-        <ul id="packList"></ul>
-      </div>
-      <div class="detail" id="detail"></div>
-    </div>
-  </div>
-</div>
-
-<div id="mapScreen" class="hidden"><h2 class="maptitle">Castle Velscour</h2><canvas id="bigmap" width="1500" height="860"></canvas><div class="maphint" id="mapHint">M close</div></div>
-
-<div id="menu" class="hidden">
-  <div class="inv-wrap">
-    <header><h2 id="menuTitle"></h2><span class="hint" id="menuHint"></span></header>
-    <div class="inv-body two">
-      <div class="pack"><ul id="menuList"></ul></div>
-      <div class="detail" id="menuDetail"></div>
-    </div>
-  </div>
-</div>
-<div id="ending" class="hidden"></div>
 
 <div id="title">
   <div class="t-sky"></div>
@@ -85,10 +28,9 @@
     <button id="newBtn" class="hidden">New Journey</button>
   </div>
   <div class="controls">
-    <span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd>↓</kbd> crouch</span><span><kbd>Space</kbd> jump</span><span><kbd>J</kbd> attack</span><span><kbd>L</kbd> guard</span><span><kbd>Shift</kbd> dash</span><span><kbd>Q</kbd> potion</span><span><kbd>E</kbd> interact</span><span><kbd>I</kbd> pack</span><span><kbd>M</kbd> map</span>
-    <span class="touch-only">Play sideways · left thumb to move · buttons on the right</span>
+    <span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd>↓</kbd> crouch</span><span><kbd>Space</kbd> jump</span><span><kbd>J</kbd> attack</span><span><kbd>Shift</kbd> backdash</span><span><kbd>↑</kbd> open</span><span><kbd>Enter</kbd> status · arms · map</span>
+    <span class="touch-only">Play sideways · left thumb to move · buttons on the right · controllers welcome</span>
   </div>
-  <div class="controls pad-controls" id="padControls"></div>
 </div>
 <script type="module" src="src/title.js"></script>
 <script type="module" src="src/main.js"></script>

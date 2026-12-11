@@ -1,85 +1,83 @@
-// Castle Velscour, laid on a grid (1 square = 1 camera screen, 13.33 m x 7.5 m). Rows grow downward; row 0 is the
-// Pilgrim Causeway line. Room contents use room-local metres: x from the room's left edge, y from its bottom edge
-// (the floor's top surface is y = FLOOR). See docs/ROOM_SPEC.md for the full authoring format.
-import west from './areas/west.js';
-import waterworks from './areas/waterworks.js';
-import towers from './areas/towers.js';
-import gardens from './areas/gardens.js';
-import depths from './areas/depths.js';
-import heights from './areas/heights.js';
-import { THEMES_OPEN } from './catalog.js';
+// Room layouts: collision grids, doors, spawns. Pure data, shared by the game and by the art bake
+// (tools/art/env.mjs paints each room from the same grid, so what you see is what you stand on).
+export const TILE = 16;
+export const T = { AIR: 0, SOLID: 1, PLAT: 2, UP: 3, DOWN: 4 }; // UP rises to the right, DOWN falls to the right
 
-export const SW = 13.333, SH = 7.5, FLOOR = 0.5;
-export const DOOR_H = 3.8, HOLE_W = 3.2, GATE_W = 1.6, GATE_H = 4.3;
+class Room {
+  constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
+  at(x, y) { return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
+  set(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.g[y * this.w + x] = t; return this; }
+  solid(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.SOLID); return this; }
+  air(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.AIR); return this; }
+  plat(x0, x1, y) { for (let x = x0; x <= x1; x++) this.set(x, y, T.PLAT); return this; }
+  // stairs climbing to the right from (x, y): n steps, filled underneath down to `floor`
+  up(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y - i, T.UP); if (floor !== undefined) this.solid(x + i, y - i + 1, x + i, floor); } return this; }
+  down(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y + i, T.DOWN); if (floor !== undefined) this.solid(x + i, y + i + 1, x + i, floor); } return this; }
+  ent(type, x, y, o = {}) { this.ents.push({ type, x: x * TILE + 8, y: y * TILE, ...o }); return this; }
+  door(x, y, w, h, to, tx, ty, o = {}) { this.doors.push({ x: x * TILE, y: y * TILE, w: w * TILE, h: h * TILE, to, tx: tx * TILE + 8, ty: ty * TILE, ...o }); return this; }
+  // zombies keep clawing up inside a zone while the player is in it
+  zone(x0, x1, y, o = {}) { this.zones.push({ x0: x0 * TILE, x1: x1 * TILE, y: y * TILE, max: 3, every: 150, kinds: ['walker'], ...o }); return this; }
+}
 
-// The bells, in the order the castle is meant to give them up.
-export const BELLS = {
-  slide:    { name: 'Bell of the Low Hour', verb: 'SLIDE', color: 0xc8b070, how: 'Hold DOWN and press DASH to slide under low stone.' },
-  djump:    { name: 'Vesper Bell', verb: 'DOUBLE JUMP', color: 0x9ab0ff, how: 'Press JUMP again in mid-air.' },
-  dive:     { name: 'Drowned Bell', verb: 'DIVE', color: 0x4ac8d8, how: 'In the air, hold DOWN and press ATTACK to plunge. Shatters cracked floors; hold DOWN to sink in deep water.' },
-  wallkick: { name: 'Briar Bell', verb: 'THORNSTEP', color: 0x7ad060, how: 'Press JUMP against a wall in mid-air to kick off it.' },
-  ember:    { name: 'Cinder Bell', verb: 'EMBER WARD', color: 0xff7a30, how: 'Molten rock and furnace heat no longer harm you.' },
-  echo:     { name: 'Bell of Echoes', verb: 'ECHO SIGHT', color: 0xb090ff, how: 'Hidden ledges answer the bell; false walls fall silent.' },
-  dash:     { name: 'Tempest Bell', verb: 'SHADE DASH', color: 0xc070ff, how: 'Press DASH while moving or in the air to surge forward as a shade — through spirit gates and foes.' },
-};
-export const BELL_ORDER = ['slide', 'djump', 'dive', 'wallkick', 'ember', 'echo', 'dash'];
-
-// ---- sugar: expand stairs etc. into plain lists. Returns a normalised copy of a room definition.
-export function expand(def) {
-  const r = { platforms: [], blocks: [], cracks: [], gates: [], spikes: [], lava: [], water: [], shallow: [], echo: [], movers: [], blades: [], enemies: [], chests: [], items: [], breakables: [], props: [], lore: [], ...def };
-  r.blocks = [...r.blocks];
-  for (const s of def.stairs || []) {
-    // a solid staircase: `steps` courses climbing in direction dir (1 = rising to the right) from the near edge x at height y
-    const dir = s.dir || 1, run = s.run || 1.0, rise = s.rise || 0.5, y0 = s.y ?? FLOOR, far = s.x + dir * s.steps * run;
-    for (let i = 0; i < s.steps; i++) {
-      const near = s.x + dir * i * run;
-      r.blocks.push({ x: Math.min(near, far), y: y0 + i * rise, w: Math.abs(far - near), h: rise, stair: true, tex: s.tex });
-    }
-  }
-  r.open = !!THEMES_OPEN[r.theme];
+// ------------------------------------------------------------------ The Vesper Road
+// Forest track, a graveyard, a broken bridge, the chapel terrace, then the drawbridge and the gate.
+function road() {
+  const r = new Room('road', 'The Vesper Road', 168, 19, { theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
+  r.solid(0, 16, 43, 18);                       // forest track and graveyard
+  r.plat(25, 31, 12);                           // mausoleum roof
+  r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
+  r.up(44, 15, 2, 18); r.solid(46, 14, 61, 18); // the rise to the bridgehead
+  r.solid(62, 14, 71, 14); r.solid(75, 14, 86, 14); // bridge deck with the span fallen in
+  r.solid(62, 15, 63, 18); r.solid(85, 15, 86, 18); // piers
+  r.solid(87, 14, 99, 18);
+  r.up(100, 13, 3, 18); r.solid(103, 11, 125, 18); // chapel terrace
+  r.plat(108, 110, 8); r.plat(113, 116, 6); r.plat(119, 121, 8); // what is left of the chapel
+  r.solid(126, 11, 129, 18);                    // forecourt lip
+  r.solid(130, 11, 141, 11);                    // drawbridge
+  r.solid(142, 11, 167, 18);                    // gatehouse floor
+  r.solid(160, 0, 167, 4);                      // gate passage ceiling
+  r.pits = [[72 * TILE, 75 * TILE]];
+  r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 3 });
+  r.zone(88, 99, 14, { kinds: ['walker'], max: 2 });
+  r.zone(104, 124, 11, { kinds: ['mourner', 'walker'], max: 3 });
+  r.ent('candle', 9, 16); r.ent('candle', 18, 16); r.ent('candle', 38, 16); r.ent('candle', 52, 14); r.ent('candle', 66, 14); r.ent('candle', 80, 14);
+  r.ent('candle', 93, 14); r.ent('candle', 106, 11); r.ent('candle', 123, 11); r.ent('candle', 146, 11); r.ent('candle', 156, 11);
+  r.ent('chest', 28, 12, { item: 'dagger' });
+  r.ent('chest', 114.5, 6, { item: 'mace' });
+  r.ent('sign', 3, 16, { text: 'CASTLE VELSCOUR' });
+  r.door(166, 5, 2, 6, 'hall', 2, 27);
   return r;
 }
 
-export const ROOMS = [...west, ...waterworks, ...towers, ...gardens, ...depths, ...heights].map(expand);
-export const roomById = Object.fromEntries(ROOMS.map(r => [r.id, r]));
-
-// World-space bounds of a room (y up). A room spanning rows row..row+h-1 sits below y = -row*SH + SH.
-export function bounds(r) {
-  const x0 = r.col * SW, top = -r.row * SH + SH, y0 = top - r.h * SH;
-  return { x0, x1: x0 + r.w * SW, y0, y1: top };
-}
-export function rowFloorY(row) { return -row * SH; }
-
-// Collision rectangles of a room in world space, shared by the game and the validator.
-// Each: { x0,y0,x1,y1, oneway?, kind?, ref? }. kinds: floor, ceil, wall, ledge, block, plat, crack, gate, echo, mover.
-export function roomSolids(r) {
-  const b = bounds(r), out = [], S = (x0, y0, x1, y1, extra) => { const s = { x0, y0, x1, y1, room: r.id, ...extra }; out.push(s); return s; };
-  const spans = (s, e, gaps) => { let o = [[s, e]]; for (const [a, c] of gaps) o = o.flatMap(([p, q]) => (c <= p || a >= q) ? [[p, q]] : [[p, a], [c, q]].filter(([u, v]) => v - u > 0.01)); return o; };
-  const side = sd => r.doors.filter(d => d.side === sd).map(d => [rowFloorY(d.row) + FLOOR, rowFloorY(d.row) + FLOOR + DOOR_H]);
-  const vert = sd => r.doors.filter(d => d.side === sd).map(d => [d.col * SW + SW / 2 - HOLE_W / 2, d.col * SW + SW / 2 + HOLE_W / 2]);
-  for (const [p, q] of spans(b.x0, b.x1, vert('S'))) S(p, b.y0 - FLOOR, q, b.y0 + FLOOR, { kind: 'floor' }); // 1 m slab, shared exactly with the ceiling of any room below
-  if (!r.open) for (const [p, q] of spans(b.x0, b.x1, vert('N'))) S(p, b.y1 - FLOOR, q, b.y1 + FLOOR, { kind: 'ceil' });
-  for (const sd of ['W', 'E']) {
-    const x0 = sd === 'W' ? b.x0 - 0.6 : b.x1 - 0.5, x1 = sd === 'W' ? b.x0 + 0.5 : b.x1 + 0.6;
-    for (const [p, q] of spans(b.y0 - FLOOR, b.y1 + (r.open ? 30 : FLOOR), side(sd))) S(x0, p, x1, q, { kind: 'wall', side: sd });
-    for (const d of r.doors.filter(d => d.side === sd)) {
-      const fy = rowFloorY(d.row);
-      if (fy > b.y0 + 1 && !d.noledge) { const lx0 = sd === 'W' ? b.x0 : b.x1 - 3; S(lx0, fy - 0.6, lx0 + 3, fy + FLOOR, { kind: 'ledge', side: sd }); }
-    }
-  }
-  for (const p of r.platforms) S(b.x0 + p.x, b.y0 + p.y - 0.45, b.x0 + p.x + p.w, b.y0 + p.y, { kind: 'plat', oneway: true, ref: p });
-  for (const k of r.blocks) S(b.x0 + k.x, b.y0 + k.y, b.x0 + k.x + k.w, b.y0 + k.y + k.h, { kind: 'block', ref: k });
-  for (const k of r.cracks) S(b.x0 + k.x, b.y0 + k.y, b.x0 + k.x + k.w, b.y0 + k.y + k.h, { kind: 'crack', by: k.by || 'hit', ref: k });
-  for (const g of r.gates) { const y = b.y0 + (g.y ?? FLOOR); S(b.x0 + g.x - GATE_W / 2, y, b.x0 + g.x + GATE_W / 2, y + (g.h || GATE_H), { kind: 'gate', gate: g.kind, ref: g }); }
-  for (const p of r.echo) S(b.x0 + p.x, b.y0 + p.y - 0.45, b.x0 + p.x + p.w, b.y0 + p.y, { kind: 'echo', oneway: true, ref: p });
-  for (const m of r.movers) S(b.x0 + m.x, b.y0 + m.y - 0.45, b.x0 + m.x + m.w, b.y0 + m.y, { kind: 'mover', oneway: true, ref: m, bx: b.x0 + m.x, by: b.y0 + m.y, w: m.w });
-  return out;
+// ------------------------------------------------------------------ The Grand Entrance
+// Two storeys. The great stair climbs to a gallery; the far end of the ground floor can only be
+// reached by dropping through the gallery, and the high balcony by the chandelier ledges.
+function hall() {
+  const r = new Room('hall', 'The Grand Entrance', 112, 30, { theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
+  r.solid(0, 27, 111, 29);                      // floor
+  r.solid(0, 0, 111, 1);                        // vault
+  r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
+  r.up(58, 26, 9, 26);                          // the great stair
+  r.solid(67, 18, 111, 18); r.solid(67, 19, 72, 26); // gallery slab and the stair's mass
+  r.air(92, 18, 95, 18); r.plat(92, 95, 18);    // the drop-through
+  r.plat(100, 103, 24); r.plat(96, 99, 21);    // the way back up
+  r.plat(8, 13, 23); r.plat(18, 22, 20); r.plat(28, 32, 17); r.plat(38, 42, 20); r.plat(46, 51, 23); // chandelier ledges
+  r.solid(1, 14, 12, 14);                       // high balcony
+  r.plat(15, 18, 14); r.plat(22, 25, 14);
+  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard'], max: 4, every: 120 });
+  r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 200 });
+  r.zone(70, 108, 18, { kinds: ['guard'], max: 2, every: 220 });
+  for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);
+  for (const x of [72, 82, 100, 108]) r.ent('candle', x, 18);
+  for (const x of [78, 88, 104]) r.ent('candle', x, 27);
+  r.ent('candle', 30, 17); r.ent('candle', 4, 14);
+  r.ent('chest', 6, 14, { item: 'rapier' });
+  r.ent('chest', 86, 27, { item: 'claymore' });
+  r.ent('chest', 106, 18, { item: 'saber' });
+  r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.' });
+  r.ent('seal', 110, 18, { text: 'THE CASTLE WAITS BEYOND. TO BE CONTINUED.' });
+  r.door(-1, 22, 1, 5, 'road', 164, 11);
+  return r;
 }
 
-// Where a moving platform is at time t (metres offset from its rest position).
-export function moverOffset(m, t) {
-  const per = m.period || 4, ph = (t / per + (m.phase || 0)) * Math.PI * 2;
-  if (m.orbit) return { x: Math.cos(ph) * m.orbit, y: Math.sin(ph) * m.orbit };
-  const k = (1 - Math.cos(ph)) / 2; // ease in/out between the two ends
-  return { x: (m.dx || 0) * k, y: (m.dy || 0) * k };
-}
+export const ROOMS = { road: road(), hall: hall() };
