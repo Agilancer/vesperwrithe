@@ -520,12 +520,12 @@ export function buildAnims() {
   // whip: the arm goes back over the shoulder with the lash trailing, comes over, and the lash runs out level and cracks;
   // it hangs a moment, then falls. `lash` = points from the hand as fractions of the whip's length (x ahead, y down).
   const WH = (dy) => [
-    { d: 4, hn: [-6, -8 + dy], w: 150, lean: -7, tw: 0.6, open: 0.5, af: [34, 40], cw: -10, lash: [[-0.12, 0.02], [-0.3, 0.16], [-0.36, 0.36], [-0.3, 0.52]] },
-    { d: 2, hn: [-1, -12 + dy], w: 100, lean: -2, tw: 0.3, open: 1, af: [16, 44], cw: -4, lash: [[-0.1, -0.2], [-0.3, -0.28], [-0.5, -0.16], [-0.6, 0.08]] },
-    { d: 2, hn: [11, -2 + dy], w: 0, lean: 13, tw: 0.5, open: 1.2, hd: 8, af: [-18, 44], cw: 8, lash: [[0.3, -0.05], [0.65, -0.02], [1, 0]], crack: 1, hit: 1 },
-    { d: 4, hn: [12.5, 0 + dy], w: -6, lean: 16, tw: 0.8, open: 0.6, hd: 6, af: [-38, 38], cw: 18, lash: [[0.3, 0.03], [0.62, 0.07], [0.86, 0.06], [1, 0.03]], hit: 1 },
-    { d: 3, hn: [9, 4 + dy], w: -30, lean: 14, tw: 0.6, af: [-30, 36], cw: 16, lash: [[0.2, 0.1], [0.42, 0.26], [0.56, 0.44], [0.6, 0.6]] },
-    { d: 3, hn: [3, 9 + dy], w: -80, lean: 5, tw: 0.2, af: [-4, 24], cw: 6, lash: [[0.06, 0.12], [0.14, 0.24], [0.16, 0.36]] },
+    { d: 4, hn: [-6.5, -8 + dy], w: 150, lean: -9, tw: 0.6, open: 0.5, af: [34, 40], cw: -12, lash: [[-0.12, 0.02], [-0.3, 0.16], [-0.36, 0.36], [-0.3, 0.52]] },
+    { d: 2, hn: [0, -13 + dy], w: 84, lean: -4, tw: 0.3, open: 1, af: [18, 44], cw: -6, lash: [[-0.14, -0.2], [-0.4, -0.26], [-0.62, -0.12], [-0.7, 0.1]] },          // the stock is over his head, the lash still behind
+    { d: 2, hn: [9, -9 + dy], w: 42, lean: 9, tw: 0.5, open: 1.3, hd: 8, af: [-16, 44], cw: 8, lash: [[0.08, -0.3], [0.36, -0.5], [0.72, -0.4], [0.94, -0.12]], hit: 1 },   // it comes OVER in a high arc
+    { d: 3, hn: [12, 2 + dy], w: -18, lean: 17, tw: 0.8, open: 0.6, hd: 6, af: [-38, 38], cw: 20, lash: [[0.28, -0.1], [0.58, -0.13], [0.84, -0.02], [1, 0.12]], crack: 1, hit: 1 },   // the arm has come down past level; the tip snaps
+    { d: 4, hn: [9, 8 + dy], w: -55, lean: 20, tw: 0.6, af: [-34, 36], cw: 22, lash: [[0.22, 0.12], [0.46, 0.3], [0.64, 0.5], [0.7, 0.66]] },                         // and on down: the lash falls to the floor
+    { d: 3, hn: [2, 11 + dy], w: -100, lean: 7, tw: 0.2, af: [-4, 24], cw: 8, lash: [[0.05, 0.12], [0.12, 0.24], [0.14, 0.36]] },
   ];
   const H6 = [[-2, 30.6], [-0.5, 30.8], [5, 29], [5.6, 28.6], [3, 30], [0.5, 31]], FT6 = [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0];
   const AIR6 = [{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10, 3.5, -12], ff: [-10, 8, 70] }, { fn: [8, 5.5, 0], ff: [-7.5, 8, 62] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }];
