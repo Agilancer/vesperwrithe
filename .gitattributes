@@ -1,4 +1,2 @@
-*.glb binary
-*.bin binary
+*.png binary
 *.webp binary
-*.fbx binary

@@ -1,165 +1,62 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { initBases, swordKind } from './items.js';
+// Loads the baked art (assets/art.json + PNG atlases and room strips) and draws frames from it.
+// Everything is small pixel art: the whole game is well under a megabyte, so phones have nothing to fear.
+export const ART = { atlases: {}, rooms: {}, sky: {} };
+const BASE = 'assets/';
 
-const gltfLoader = new GLTFLoader();
-const texLoader = new THREE.TextureLoader();
-const gltfCache = new Map(), texCache = new Map();
-export let GRIPS = {}, WEAPONS = {};
-
-// --- phone safety -------------------------------------------------------------------------
-// Phones (iPhone Safari especially) kill the page when it runs out of memory ("A problem
-// repeatedly occurred"). Textures are the big cost, so every texture the game loads is capped
-// here, whatever size the source file is. ?lowmem=1 / ?lowmem=0 force the mode for testing.
-const q = new URLSearchParams(location.search).get('lowmem');
-export const LOW_MEM = q != null ? q === '1' :
-  /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || // iPadOS reports as a Mac
-  (navigator.deviceMemory != null && navigator.deviceMemory <= 4);
-export const TEX_MAX = LOW_MEM ? 1024 : 2048;
-const fitted = new WeakSet();
-export function fitTexture(t) {
-  const img = t?.image;
-  if (!img || fitted.has(t)) return;
-  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  if (!w || !h) return; // not decoded yet
-  fitted.add(t);
-  if (Math.max(w, h) <= TEX_MAX) return;
-  const k = TEX_MAX / Math.max(w, h), c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  img.close?.(); // free an ImageBitmap's memory right away
-  t.image = c; t.needsUpdate = true;
-  console.info(`[assets] texture ${w}x${h} reduced to ${c.width}x${c.height}`);
+const loadImg = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('missing ' + src)); im.src = BASE + src; });
+export const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+// ---- ordered dither, the only kind of transparency the game uses: every pixel is a palette colour or it is not drawn
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const screens = new Map(); let scratch = null;
+// a repeating 4 x 4 screen that paints `level` of every 16 pixels in one colour (invert: paints the other 16 - level)
+export function screen(color, level, invert = false) {
+  level = Math.max(0, Math.min(16, Math.round(level))); const key = color + '|' + level + '|' + invert; let p = screens.get(key); if (p) return p;
+  const c = canvasOf(4, 4), x = c.getContext('2d'); x.fillStyle = color; for (let i = 0; i < 16; i++) if ((BAYER[i] < level) !== invert) x.fillRect(i & 3, i >> 2, 1, 1);
+  scratch = scratch || canvasOf(1, 1).getContext('2d'); p = scratch.createPattern(c, 'repeat'); screens.set(key, p); return p;
 }
-function fitMaterialTextures(root) {
-  root.traverse(o => {
-    for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) if (v?.isTexture) fitTexture(v);
-  });
+// cover a rectangle with a dither screen (level 16 = solid)
+export function veil(ctx, x, y, w, h, color, level) { if (level <= 0) return; ctx.fillStyle = level >= 16 ? color : screen(color, level); ctx.fillRect(x, y, w, h); }
+// a copy of an image filled with one colour (hit flashes, afterimages)
+export function tinted(img, color) { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c; }
+const mirrored = (img) => { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.translate(img.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0); return c; };
+
+export async function loadArt(onProgress = () => {}) {
+  const data = await (await fetch(BASE + 'art.json')).json();
+  const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
+  for (const [name, a] of Object.entries(data.atlases)) jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); }));
+  for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadImg(src).then((im) => { r.img[k][i] = im; tick(); })); }); }
+  for (const [name, s] of Object.entries(data.sky)) jobs.push(loadImg(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
+  await Promise.all(jobs);
+  return ART;
 }
 
-export function loadGLTF(url) {
-  if (!gltfCache.has(url)) gltfCache.set(url, new Promise((res, rej) => gltfLoader.load(url, g => { fitMaterialTextures(g.scene); res(g); }, undefined, rej)));
-  return gltfCache.get(url);
+// draw a named frame with its origin at (x, y); flip mirrors it about the origin
+export function draw(ctx, atlas, name, x, y, flip = false, tint = null) {
+  const a = ART.atlases[atlas], f = a.frames[name]; if (!f) return;
+  let src = flip ? a.flip : a.img;
+  if (tint) { const key = tint + (flip ? 'f' : ''); src = a.tints[key] || (a.tints[key] = tinted(flip ? a.flip : a.img, tint)); }
+  if (flip) ctx.drawImage(src, a.img.width - f.x - f.w, f.y, f.w, f.h, Math.round(x) - (f.w - f.ox), Math.round(y) - f.oy, f.w, f.h);
+  else ctx.drawImage(src, f.x, f.y, f.w, f.h, Math.round(x) - f.ox, Math.round(y) - f.oy, f.w, f.h);
 }
-export async function cloneGLTF(url) {
-  const g = await loadGLTF(url);
-  return { scene: SkeletonUtils.clone(g.scene), animations: g.animations };
-}
+export const frame = (atlas, name) => ART.atlases[atlas].frames[name];
 
-// Stone/wood surfaces from the BM texture sets: *_c = colour, *_d = tangent normal (rgb) + height (a).
-// One image per file: every repeat/tint variant is a clone sharing the same Source, so the GPU holds it once.
-const baseTex = new Map();
-function tiled(url, srgb, repX, repY) {
-  let b = baseTex.get(url);
-  if (!b) { b = { clones: [], ready: false }; b.tex = texLoader.load(url, t => { fitTexture(t); b.ready = true; for (const c of b.clones) c.needsUpdate = true; b.clones.length = 0; }); baseTex.set(url, b); }
-  const t = b.tex.clone(); if (!b.ready) b.clones.push(t); else t.needsUpdate = true;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repX, repY); t.anisotropy = LOW_MEM ? 2 : 8;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+// frame index and "finished" flag for an animation played from tick 0 (dur may be a number or one per frame)
+export function animAt(an, t) {
+  const n = an.frames.length, d = an.dur;
+  if (typeof d === 'number') { const i = Math.floor(t / d); return an.loop ? [i % n, false] : [Math.min(n - 1, i), i >= n]; }
+  let acc = 0; for (let i = 0; i < n; i++) { acc += d[i]; if (t < acc) return [i, false]; }
+  if (an.loop) return animAt(an, t % acc); return [n - 1, true];
 }
-// Large-scale breakup so a tiling wall never reads as wallpaper: a slow world-space mottle in value and a little hue,
-// darker toward the foot of walls (grime and occlusion where stone meets the floor).
-function weather(m) {
-  m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWP;
-float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }`).replace('#include <map_fragment>', `#include <map_fragment>
-{ vec2 q = vWP.xy + vWP.zz * 0.7; float n = vn(q * 0.09) * 0.6 + vn(q * 0.31) * 0.4; float m2 = vn(q * 0.9 + 7.0);
-  diffuseColor.rgb *= mix(0.74, 1.1, n) * mix(0.9, 1.04, m2);
-  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.96, 0.98, 1.05), smoothstep(0.55, 0.9, n)); }`);
-  };
-  m.customProgramCacheKey = () => 'weather';
-  return m;
-}
-// rim: { col: THREE.Color, k: number } shared by all of a character's materials; the shader reads it every frame
-export function addRim(m, rim) {
-  if (!m.isMeshStandardMaterial) return m;
-  m.onBeforeCompile = sh => {
-    sh.uniforms.rimCol = { get value() { return rim.col; } }; sh.uniforms.rimK = { get value() { return rim.k; } };
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rimCol; uniform float rimK;')
-      .replace('#include <opaque_fragment>', 'outgoingLight += rimCol * rimK * pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), ' + (rim.p || 2.4).toFixed(2) + ');\n#include <opaque_fragment>');
-  };
-  m.customProgramCacheKey = () => 'rim' + (rim.p || 2.4); m.needsUpdate = true;
-  return m;
-}
-export function surface(name, repX = 1, repY = 1, opts = {}) {
-  const key = `${name}|${repX}|${repY}|${opts.tint || ''}|${opts.rough ?? ''}|${opts.dir || ''}|${opts.vc ? 1 : 0}|${opts.ns ?? ''}`;
-  if (texCache.has(key)) return texCache.get(key);
-  const dir = opts.dir || 'assets/game/tex/';
-  const m = new THREE.MeshStandardMaterial({ map: tiled(`${dir}${name}_c.webp`, true, repX, repY), normalMap: tiled(`${dir}${name}_d.webp`, false, repX, repY), roughness: opts.rough ?? 0.92, metalness: 0, color: opts.tint ?? 0xffffff, vertexColors: !!opts.vc });
-  m.normalScale.setScalar(opts.ns ?? 1.2);
-  if (opts.weather !== false) weather(m);
-  texCache.set(key, m);
-  return m;
-}
-
-// A plain colour/mask texture by URL, cached, with the phone memory cap applied.
-const plainCache = new Map();
-export function texture(url) { if (!plainCache.has(url)) { const t = texLoader.load(url, fitTexture); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LOW_MEM ? 2 : 4; plainCache.set(url, t); } return plainCache.get(url); }
-
-export async function loadMeta() {
-  const [g, w] = await Promise.all([fetch('assets/game/weapons/grips.json').then(r => r.json()), fetch('assets/game/weapons/weapons.json').then(r => r.json())]);
-  GRIPS = g; WEAPONS = w;
-  // the hand-made swords and greatswords: blade along +Y from the grip at the origin
-  const sw = (await fetch('assets/game/items/swords.json').then(r => r.json())).swords;
-  // staves (hands 3) have no hilt: the hand takes the shaft a little above its middle (a scythe low, so the blade swings wide)
-  for (const [id, s] of Object.entries(sw)) { if (!s.file || WEAPONS[id]) continue; const kind = swordKind(id, s), y = s.frame?.y || [0, 1], gy = s.hands === 3 ? y[0] + (y[1] - y[0]) * (kind === 'scythe' ? 0.34 : 0.56) : 0; WEAPONS[id] = { id, file: s.file, kind }; GRIPS[id] = { kind, grip: [0, gy, 0], dir: [0, 1, 0], len: y[1] - gy }; }
-  initBases(w, sw);
-}
-
-// A weapon model re-centred on its grip with the blade along +Y, ready to parent to a hand socket.
-export async function weaponModel(modelId, scale = 1) {
-  const W = WEAPONS[modelId] || WEAPONS.iron_sword, G = GRIPS[modelId] || GRIPS.iron_sword;
-  const g = await loadGLTF(W.file);
-  const inner = g.scene.clone(true);
-  inner.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); } });
-  const holder = new THREE.Group();
-  const pivot = new THREE.Group();
-  if (G.grip) {
-    inner.position.set(-G.grip[0], -G.grip[1], -G.grip[2]);
-    // rotate so that G.dir becomes +Y
-    const from = new THREE.Vector3(...G.dir);
-    pivot.quaternion.setFromUnitVectors(from, new THREE.Vector3(0, 1, 0));
-  } else {
-    inner.position.set(-G.center[0], -G.center[1], -G.center[2]);
+export const animLen = (an) => (typeof an.dur === 'number' ? an.dur * an.frames.length : an.dur.reduce((s, v) => s + v, 0));
+// Two-tone hit flash for a whole atlas, stored as a named tint that draw() can be asked for: lit pixels go to
+// `light`, dark pixels and outlines to `dark`, so the drawing inside the silhouette survives the flash.
+export function twoTone(atlas, key, light, dark, cut = 92) {
+  const a = ART.atlases[atlas]; if (!a || a.tints[key]) return;
+  const rgbOf = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], L = rgbOf(light), D = rgbOf(dark);
+  for (const [src, k] of [[a.img, key], [a.flip, key + 'f']]) {
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), q = d.data;
+    for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const t = q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11 > cut ? L : D; q[i] = t[0]; q[i + 1] = t[1]; q[i + 2] = t[2]; }
+    x.putImageData(d, 0, 0); a.tints[k] = c;
   }
-  pivot.add(inner); holder.add(pivot); holder.scale.setScalar(scale);
-  holder.userData = { modelId, len: (G.len || 0.8) * scale, grip: G };
-  return holder;
 }
-
-// --- audio ---------------------------------------------------------------------------------
-const AC = window.AudioContext ? new AudioContext() : null;
-const bufs = new Map();
-export const audio = {
-  master: AC ? AC.createGain() : null,
-  musicEl: null,
-  init() { if (!AC) return; this.master.gain.value = 0.7; this.master.connect(AC.destination); },
-  resume() { AC?.resume(); },
-  // a sound start refused for want of a gesture (a pad press isn't one): retry on the next real tap or key
-  asleep() { return (!!AC && AC.state !== 'running') || !!this.musicEl?.paused; },
-  wake() { if (AC && AC.state !== 'running') AC.resume().catch?.(() => {}); if (this.musicEl?.paused) this.musicEl.play().catch(() => {}); },
-  async load(name) {
-    if (!AC) return null;
-    if (!bufs.has(name)) bufs.set(name, fetch(`assets/game/audio/${name}.mp3`).then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).catch(() => null));
-    return bufs.get(name);
-  },
-  async play(name, vol = 0.6, rate = 1) {
-    const b = await this.load(name); if (!b) return;
-    const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
-    const g = AC.createGain(); g.gain.value = vol; s.connect(g).connect(this.master); s.start();
-  },
-  music(file, vol = 0.35) {
-    if (this.musicEl?.dataset.f === file) return;
-    const old = this.musicEl;
-    if (old) { const fade = setInterval(() => { old.volume = Math.max(0, old.volume - 0.03); if (old.volume <= 0) { old.pause(); clearInterval(fade); } }, 50); }
-    const el = new Audio(`assets/game/music/${file}.mp3`); el.loop = true; el.volume = 0; el.dataset.f = file; el.play().catch(() => {});
-    const up = setInterval(() => { el.volume = Math.min(vol, el.volume + 0.02); if (el.volume >= vol) clearInterval(up); }, 60);
-    this.musicEl = el;
-  },
-};
-audio.init();

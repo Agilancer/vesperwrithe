@@ -1,0 +1,78 @@
+/* Vesperwrithe title screen. Carried over unchanged in look from the 3D game; everything else is new. */
+:root{--gold:#d9b46a;--bone:#e9e0cc;--blood:#a3162a;--ink:#07060a;--panel:rgba(12,9,16,.92);--line:#5b4a2e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;color:var(--bone)}
+.hidden{display:none!important}
+#title{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#2a0d18 0%,#07050a 70%)}
+.controls{margin-top:34px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;max-width:720px;font-size:13px;opacity:.75}
+kbd{border:1px solid #6b5a3a;border-radius:3px;padding:0 5px;font-size:11px;margin-right:2px;font-family:inherit}
+body:not(.playing) #touch{display:none}
+body.touch .controls>span:not(.touch-only){display:none}
+body.touch .controls .touch-only{font-size:14px;opacity:.9}
+:root{
+  --ink:#04070a; --ink2:#0a1418; --glass:rgba(6,13,17,.78); --glass2:rgba(10,22,27,.86);
+  --moon:#f1f8f6; --mist:#a9c2c0; --dim:#6f8a8a; --teal:#74e6d8; --teal2:#2c8f88; --violet:#b9a2ff;
+  --hair:rgba(196,240,233,.2); --hair2:rgba(196,240,233,.42); --blood:#d9596d;
+  --gold:var(--moon); --bone:var(--moon); --line:var(--hair); --panel:var(--glass);
+  --serif:"Cormorant Garamond","Cormorant","Cinzel","Trajan Pro","Perpetua Titling MT","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --glow:0 0 14px rgba(116,230,216,.45);
+}
+html,body{font-family:var(--serif);color:var(--moon);background:var(--ink)}
+::selection{background:rgba(116,230,216,.3)}
+*{scrollbar-width:thin;scrollbar-color:rgba(196,240,233,.25) transparent}
+kbd{border:1px solid var(--hair2);border-radius:2px;padding:1px 6px;font-size:10px;letter-spacing:.08em;color:var(--moon);background:rgba(196,240,233,.05);font-family:inherit}
+#title{background:#020507;display:block;overflow:hidden;isolation:isolate}
+#title>*{position:absolute}
+.t-sky{inset:0;background:
+  radial-gradient(ellipse 62% 78% at 100% 0%,rgba(214,246,240,.5) 0%,rgba(120,196,190,.26) 22%,rgba(40,92,98,.16) 46%,transparent 72%),
+  radial-gradient(ellipse 120% 70% at 50% 108%,rgba(18,52,58,.75),transparent 70%),
+  linear-gradient(200deg,#0c1f25 0%,#06101a 38%,#020507 78%)}
+.t-moon{right:-12vmax;top:-14vmax;width:44vmax;height:44vmax;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.97) 0%,rgba(240,253,250,.9) 7%,rgba(206,246,239,.64) 14%,rgba(158,228,219,.38) 25%,rgba(104,186,182,.19) 41%,rgba(60,130,132,.08) 58%,transparent 72%);
+  filter:blur(7px);animation:moonPulse 9s ease-in-out infinite alternate}
+@keyframes moonPulse{from{opacity:.88;transform:scale(1)}to{opacity:1;transform:scale(1.04)}}
+/* broad volumetric shafts falling from the moon across the fog and the lettering (down and to the left only) */
+.t-rays{inset:-12%;pointer-events:none;mix-blend-mode:screen;filter:blur(18px);
+  background:conic-gradient(from 0deg at 90% 12%,transparent 0deg,transparent 198deg,rgba(196,246,238,.2) 206deg,rgba(196,246,238,.03) 214deg,rgba(196,246,238,.26) 224deg,rgba(196,246,238,.05) 233deg,rgba(196,246,238,.18) 241deg,rgba(196,246,238,.02) 250deg,rgba(196,246,238,.12) 258deg,transparent 268deg,transparent 360deg);
+  -webkit-mask-image:radial-gradient(circle at 90% 12%,#000 0%,rgba(0,0,0,.7) 34%,rgba(0,0,0,.25) 62%,transparent 86%);mask-image:radial-gradient(circle at 90% 12%,#000 0%,rgba(0,0,0,.7) 34%,rgba(0,0,0,.25) 62%,transparent 86%);
+  animation:rays 19s ease-in-out infinite alternate}
+@keyframes rays{from{opacity:.55;transform:rotate(-.8deg)}to{opacity:.95;transform:rotate(.9deg)}}
+.t-fog{inset:0;width:100%;height:100%;pointer-events:none}
+.t-fog.back{z-index:1}.t-fog.front{z-index:3;mix-blend-mode:screen}
+.t-logo{z-index:2;left:50%;top:43%;width:min(1180px,92vw);margin:0;transform:translate(-50%,-50%);line-height:0;animation:logoIn 3.2s cubic-bezier(.2,.6,.2,1) both}
+.t-logo img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 16px rgba(150,240,228,.42)) drop-shadow(-10px 18px 30px rgba(0,0,0,.6))}
+/* moonlight falls from the upper right: the far side of the word sits in shade, and a slow glint crosses it */
+.t-logo::before,.t-logo::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:url(../assets/ui/logo.webp) center/100% 100% no-repeat;mask:url(../assets/ui/logo.webp) center/100% 100% no-repeat}
+.t-logo::before{background:linear-gradient(248deg,transparent 30%,rgba(2,8,11,.5) 78%,rgba(2,8,11,.72) 100%)}
+.t-logo::after{background:linear-gradient(248deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) no-repeat;background-size:260% 100%;animation:glint 11s cubic-bezier(.4,0,.2,1) infinite;mix-blend-mode:screen}
+@keyframes glint{0%,58%{background-position:-160% 0}100%{background-position:160% 0}}
+@keyframes logoIn{from{opacity:0;filter:blur(14px);letter-spacing:0}to{opacity:1;filter:blur(0)}}
+.t-menu{z-index:4;left:50%;top:67%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(560px,90vw);text-align:center}
+#loadMsg{margin:0 0 14px;min-height:1.4em;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--mist);text-shadow:0 0 12px rgba(0,0,0,.9);animation:breathe 2.6s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.45}to{opacity:1}}
+#title button{font:300 19px/1 var(--serif);letter-spacing:.46em;text-indent:.46em;text-transform:uppercase;color:var(--mist);background:none;border:0;padding:13px 30px;margin:0;cursor:pointer;position:relative;transition:color .35s,letter-spacing .5s cubic-bezier(.2,.7,.2,1),text-shadow .35s;text-shadow:0 0 12px rgba(0,0,0,.9)}
+#title button::after{content:"";position:absolute;left:50%;bottom:5px;width:0;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#fff,transparent);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+#title button:hover,#title button:focus-visible,#startBtn{color:#fff;text-shadow:0 0 18px rgba(116,230,216,.85),0 0 4px rgba(255,255,255,.5);outline:0}
+#title button:hover,#title button:focus-visible{letter-spacing:.56em;background:none}
+#title button:hover::after,#title button:focus-visible::after,#startBtn::after{width:72%}
+#newBtn{font-size:14px!important;margin-left:0}
+#title .controls{z-index:4;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;width:min(1100px,94vw);max-width:none;gap:7px 20px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);opacity:1;text-shadow:0 1px 4px #000}
+#title .controls .lore{flex-basis:100%;text-align:center;text-transform:none;letter-spacing:.1em;font-style:italic;font-size:13px;color:var(--mist);margin-bottom:4px}
+#title.leaving{animation:titleOut .9s ease-in forwards}
+@keyframes titleOut{to{opacity:0;filter:blur(6px)}}
+@media (max-height:520px){
+  .t-logo{top:36%;width:min(760px,80vw)}.t-menu{top:60%}
+  #title button{font-size:15px;padding:8px 20px}#newBtn{font-size:12px!important}
+  #title .controls{font-size:9px;gap:4px 12px;bottom:8px}#title .controls .lore{display:none}
+}
+@media (prefers-reduced-motion:reduce){.t-logo,.t-logo::after,.t-rays,.t-moon,#loadMsg{animation:none}}
+:root{--dim:#93adac}
+/* title: one quiet row of controls, no second line of text under the logo */
+#title .controls{flex-wrap:nowrap;justify-content:center;gap:0 18px;font-size:11px;letter-spacing:.14em;opacity:.5;white-space:nowrap;transition:opacity .4s}
+#title .controls:hover{opacity:.9}
+#title .controls kbd{font-size:10px;padding:1px 5px}
+@media (max-width:1000px){#title .controls{flex-wrap:wrap;gap:4px 14px;white-space:normal}}
+.t-logo::before{background:linear-gradient(248deg,transparent 22%,rgba(2,8,11,.42) 55%,rgba(2,8,11,.7) 80%,rgba(2,8,11,.84) 100%)}
+.t-logo img{filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(14px -10px 26px rgba(190,250,240,.4)) drop-shadow(-12px 20px 30px rgba(0,0,0,.65))}
+#title .controls{font-size:12px;opacity:.64}#title .controls kbd{font-size:11px}

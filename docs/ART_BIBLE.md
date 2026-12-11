@@ -1,0 +1,74 @@
+# Vesperwrithe art bible
+
+What the research said, and the rules every sprite and room in this game follows.
+
+## What was studied
+
+Symphony of the Night (1997) and the three Game Boy Advance games that followed it (Circle of the Moon 2001,
+Harmony of Dissonance 2002, Aria of Sorrow 2003), through written analyses, developer interviews, sprite
+histories and technical wikis, plus pixel-art craft writing on palettes, clusters and attack animation.
+Videos could not be watched from this environment; the notes below come from text sources and from the
+games' well-documented conventions. Nothing was traced or copied: the hero, the dead and the castle here
+are original designs.
+
+* **Scale and screen.** The PlayStation game runs at roughly 256 x 224 with a hero close to 48 px tall. The
+  GBA games run at 240 x 160 with heroes around 40 px. Vesperwrithe uses a 480 x 270 logical screen (whole
+  multiples of it fill 1080p and 4K) and a hero about 64 px tall, by the owner's choice, for more room for
+  faces, trim and folds.
+* **Why the PlayStation hero feels alive.** Many frames (the run cycle is sixteen), secondary motion that
+  never stops (hair, cape), a turn and a brake, and the blue afterimages that trail fast moves. The game
+  draws six duplicates of the current frame behind the player, alternating three at a time and fading
+  through blue. Here: a 16-frame run, coat tails with their own lag and ripple, a simulated scarf, and
+  tinted afterimages on the backdash, falls and air attacks.
+* **Attack stance.** From this game on the series shows the hero's chest: a back-hand cut across the front
+  of the body. Weapons belong to classes that share an animation: one-handed swords and maces swing in a
+  flat arc, great swords take two hands and are slower, short blades and rapiers thrust. Here: slash,
+  thrust, heavy and stab, each laid over standing, crouching and airborne legs, as in the original where a
+  planted swing stops the feet and an air swing keeps the jump.
+* **Melee animation craft.** Anticipation, a smear, a follow-through held a touch longer, recovery with a
+  little overshoot. One smear frame is usually enough; grade its colour; keep anticipation short or the
+  button feels late. A cut that sweeps from overhead to straight ahead also covers enemies above.
+* **The three GBA palettes are a lesson.** The first was too dark for its screen, the second answered
+  with garish brightness and a heavy blue outline that flattened the hero, the third found the middle.
+  Rule taken: backgrounds sit in the dark-to-mid values and lean cool; characters carry the brightest and
+  warmest pixels on screen; outlines are tinted darks, never a flat coloured halo.
+* **Backgrounds.** The castle reads as architecture, not tiles: arcades, glass, columns and stairs with a
+  second, deeper space behind them, and outdoor layers that slide at different speeds (firs, then sky and
+  cloud). Rooms have breathing room. Here every room is painted whole from its collision grid, with a far
+  parallax layer seen through openings in the near wall.
+* **The entrance.** The classic opening is a run across a drawbridge into a hall where the lights come up
+  and the dead rise out of the floor. Zombies that keep rising in the first corridor are a series
+  tradition; this slice keeps it.
+
+## Rules
+
+1. **Master ramps only** (`tools/art/palette.mjs`). Every ramp shifts hue as it climbs: shadows towards plum
+   and night blue, lights towards warm (skin, torch) or moon teal. No colour outside the ramps.
+2. **One light**, upper front. Bands, not gradients: shading steps are hard-edged clusters.
+3. **No single-pixel noise.** Texture is made of clusters (weathering patches, chips, courses), and dither
+   is reserved for sky, glow and smears.
+4. **Nothing is rotated or scaled as a bitmap.** Limbs, blades and gibs are rasterised at the angle needed;
+   heads and small parts are pixelled by hand as character grids.
+5. **Selective outline.** A deep plum line outside; where the light falls the line takes a tinted dark of
+   the surface it borders. Overlapping parts get a separation line in their own darkest tone, on the
+   shadow side only.
+6. **Readability first.** Hero brightest; enemies next; walkable surfaces carry a lit top edge; the back
+   wall stays two or three steps darker than anything you can touch.
+7. **Animation.** Feet that are planted track the ground exactly (no skating). Cloth lags the body and
+   settles after it. Attacks: 2 to 5 ticks of wind-up, the cut inside 4 to 6, a settle you can cancel.
+8. **Jamie** has a man bun riding at the back of the crown over a buzzed undercut, stubble, a long dark coat
+   (deep petrol, teal only on lit crests) with a gold hem, oxblood boots and a long purple scarf.
+9. **The castle's device is a bell.** It is on the banners, in the glass, on the far tower and hangs cracked in
+   the Grand Entrance. New areas should carry it somewhere.
+
+## Sources
+
+* Sprite history of the series (attack stance, GBA outline and palette notes): https://nfgworld.com/castlevania-a-sprite-history/
+* Afterimage effect internals: https://www.sotn.fun/wiki/Alucard
+* Entrance sequence and art direction, developer interview: https://www.pushsquare.com/news/2012/09/feature_the_making_of_castlevania_symphony_of_the_night
+* Level structure and background layering: https://www.gamedeveloper.com/design/economy-and-thematic-structure-symphony-of-the-night-s-level-design
+* GBA trilogy retrospectives: https://www.denofgeek.com/games/castlevania-game-boy-advance , https://www.nintendojo.com/?p=27803
+* Weapon classes and shared attack motions: https://www.siliconera.com/?p=581356 , https://castlevania.fandom.com/wiki/Swords
+* Melee attack animation: https://slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks , https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation
+* Palettes and ramps: https://slynyrd.com/blog/2018/1/10/pixelblog-1-color-palettes , https://gamedev.net/tutorials/visual-arts/color-palettes-r4964
+* Castle entrances in the series: https://castlevania.fandom.com/wiki/File:Castlevania_-_NES_-_Stage_1.png

@@ -1,0 +1,688 @@
+// The hero: Jamie. A stubbled swordsman: ginger hair scraped back to a bun at the back of the crown over a shaved
+// undercut, a long dark coat to mid-shin with a gold hem, tall oxblood boots and a heavy purple scarf (the wrap and
+// knot are drawn here; the tails are simulated in the game). Faces right; feet on y = 0; units are pixels.
+// Heads and hands are pixelled by hand as character grids; everything else is rasterised at the angle each frame needs.
+import { Img, C, grid, clamp, lerp, Atlas, sheet } from './px.mjs';
+import { Frame, ribbon, dir, add, sub, vlerp, blend, len, LIGHT, ikp, band, clipBelow } from './rig.mjs';
+import { HERO as P, INK } from './palette.mjs';
+
+const TORSO = 17, UA = 8.5, FA = 7.5, TH = 15, SH = 14.5, ANK = 3;
+export const STAND_H = 31.5, S = 1;
+const rb = ribbon, rnd = Math.round, mixv = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+
+// ---------------------------------------------------------------- hand-pixelled heads
+// Five angles of the one head, redrawn pixel by pixel: thrown back, level, nodding, tucked, and lying face-up.
+// w e = eye (white, pupil), N M = mouth (corner, front): the expressions repaint those four pixels.
+const HEADS = {
+  back: { pivot: [10.5, 12], bun: [0, 4, 4, 7], px: `
+    .........344......
+    .......344443.....
+    ......255533m.....
+    ....t34443mlL.....
+    .2454t3422m222....
+    24554t12yzmweL....
+    13443xyyLylllLl...
+    .1221xyllymlvu....
+    .....xxsmvmlMm....
+    ......xxammNvuv...
+    .......auuuvuu....
+    ........aaUu......
+    .........sms......` },
+  level: { pivot: [10, 11], bun: [1, 1, 5, 4], px: `
+    ........234443..
+    ..2454t34555443.
+    .24554t3444333m.
+    .13443t12223mlL.
+    ..1221xyyyzm222.
+    ......xylLylweL.
+    ......xxslymllLl
+    ......xxamvmlvu.
+    .......aummmNMm.
+    ........auuvvuv.
+    .........aUuuu..
+    ........asms....` },
+  nod: { pivot: [9, 11], bun: [0, 0, 4, 3], px: `
+    .2454..2344.......
+    24554t3455543.....
+    13443t34443443....
+    .1221x1222333m....
+    .....xyyyzmmlL....
+    .....xylLyl222....
+    .....xxslymweL....
+    ......xamvmllLl...
+    ......aummmlvu....
+    .......auuvNMm....
+    ........aUuvuv....
+    .......asmsuu.....` },
+  tuck: { pivot: [7.5, 12], bun: [0, 0, 4, 3], px: `
+    .2454............
+    24554t34554......
+    13443t3455543....
+    .1221t1234443....
+    ....xyy223333....
+    ....xylLzmmlL....
+    ....xxslyl222....
+    ....xxamymweL....
+    .....aumvmllL....
+    .....ammmlvul....
+    ......uuvNMu.....
+    .....aaUuvuv.....
+    ......smsuuv.....` },
+  lie: { pivot: [16, 6.5], bun: [0, 6, 4, 9], px: `
+    ..........l.....
+    ......mL2LLuvv..
+    ....354l2elvMvu.
+    ....454m2wllNuu.
+    ....4543mlmmmvus
+    ....3432zyyvmuUm
+    .22.3432yLlmmuas
+    2454t332ylsaua.a
+    24543t31yyxxa...
+    .2332.ttxxxx....` },
+};
+const HP = {
+  1: P.hair[0], 2: P.hair[1], 3: P.hair[2], 4: P.hair[3], 5: P.hair[4], x: P.buzz[0], y: P.buzz[1], z: P.buzz[2],
+  a: P.skin[0], s: P.skin[1], m: P.skin[2], l: P.skin[3], L: P.skin[4], U: P.stubble[0], u: P.stubble[1], v: P.stubble[2], t: P.leather[1],
+};
+const FACES = {
+  n: { w: C('#f4f0ff'), e: C('#1b1024'), N: P.skin[3], M: P.skin[0] },
+  blink: { w: P.skin[1], e: P.skin[0], N: P.skin[3], M: P.skin[0] },
+  atk: { w: P.skin[1], e: C('#1b1024'), N: P.skin[0], M: C('#fbfcff') },      // brow down, teeth set
+  hurt: { w: P.skin[0], e: P.skin[0], N: C('#7a2f38'), M: P.hair[0] },        // eyes screwed shut, mouth open
+  dead: { w: P.skin[1], e: P.skin[0], N: P.skin[3], M: P.skin[0] },
+};
+const headRows = (k) => HEADS[k].px.split('\n').map((r) => r.trim()).filter(Boolean);
+const HEAD = {};
+for (const k of Object.keys(HEADS)) { HEAD[k] = {}; const rows = headRows(k); let eye = null; rows.forEach((r, y) => { const x = r.indexOf('w'); if (x >= 0) eye = [x, y, r.indexOf('e') - x, 0]; }); if (k === 'lie') eye = null; HEADS[k].eye = eye; for (const [f, map] of Object.entries(FACES)) HEAD[k][f] = grid(rows, { ...HP, ...map }); }
+const headFor = (a) => (a < -60 ? 'lie' : a < -11 ? 'back' : a < 9 ? 'level' : a < 22 ? 'nod' : 'tuck');
+
+// ---------------------------------------------------------------- hand-pixelled hands
+// Gloved hands in four shapes. Each is drawn pointing down, level and on the diagonal; the other directions are
+// mirror images (never rotations). H h d = lit, mid and shaded leather; the far hand sits a step down the ramp.
+const HANDS = {
+  fist: { d: ['.Hh.', 'Hhhd', 'hhdd', '.dd.'], r: ['.HH.', 'Hhhh', 'hhdd', '.dd.'], dr: ['.Hh.', 'Hhhh', 'hhdd', '.dd.'] },
+  open: { d: ['Hhd', 'Hhd', 'hhd', 'hhd', '.d.'], r: ['HHHh.', 'hhhhd', 'ddd..'], dr: ['Hh..', 'hHh.', '.hhd', '..dd'] },
+  splay: { d: ['.Hh.', 'Hhhd', 'h.hd', 'h.d.d'], r: ['.H.H', 'Hhh.', 'hhhh', 'dd.d'], dr: ['Hh.H', 'hhh.', '.hhd', 'H.d.d'] },
+};
+HANDS.grip = HANDS.fist;
+const flipRows = (rows, fx, fy) => { let r = rows.map((s) => (fx ? [...s].reverse().join('') : s)); if (fy) { r = r.reverse().map((s) => s.replace(/[Hd]/g, (c) => (c === 'H' ? 'd' : 'H'))); } return r; };
+function handImg(shape, ux, uy, far) {
+  const a = (Math.atan2(uy, ux) * 180) / Math.PI, o = ((Math.round(a / 45) % 8) + 8) % 8, H = HANDS[shape] || HANDS.fist; // 0 = right, 2 = down, 4 = left, 6 = up
+  const rows = [flipRows(H.r, 0, 0), flipRows(H.dr, 0, 0), H.d, flipRows(H.dr, 1, 0), flipRows(H.r, 1, 0), flipRows(H.dr, 1, 1), flipRows(H.d, 0, 1), flipRows(H.dr, 0, 1)][o], G = P.glove;
+  return grid(rows, far ? { H: G[2], h: G[1], d: G[0] } : { H: G[3], h: G[2], d: G[1] });
+}
+
+// ---------------------------------------------------------------- skeleton
+// Pose fields: hip [x, height], lean (deg, + forward), tw (chest twist, + turns the chest to the camera),
+// fn / ff near and far foot [x, ankle height, pitch (+ = toes down)], an / af arm angles [upper, bend] or hn / hf hand
+// targets relative to the shoulder, both (far hand grips at near hand + offset), sy shoulder lift, br breath,
+// open (0..1.5: the chest swung square to the camera: the shirt front slides to the middle, the far lapel and shoulder come into view),
+// hd head angle offset, face, handN / handF, cw coat sweep, w weapon angle (0 = level ahead, 90 = straight up).
+const footNeed = (p) => { const r = (p * Math.PI) / 180, s = Math.sin(r), c = Math.cos(r); return Math.max(-2.6 * s + 3 * c, 6.2 * s + 3 * c, 1.4 * c + 6.4 * s) ; };
+export function solve(p) {
+  const hip = [p.hip[0], -p.hip[1]], up = dir(180 - p.lean), fr = [-up[1], up[0]], tw = p.tw || 0, sy = p.sy || 0, op = p.open || 0;
+  const neck = add(hip, up, TORSO), shN = add(add(neck, up, -2.4 + sy), fr, -4.6 - tw * 1.6 - op * 0.8), shF = add(add(neck, up, -2.6 + sy * 0.7), fr, 5.2 + tw * 1.4 + op * 1.5);
+  const floor = (q, m = 1.6) => (p.air ? q : [q[0], Math.min(q[1], -m)]);
+  const arm = (sh, a, tgt, flip) => {
+    if (tgt) { const r = ikp(sh, add(sh, tgt), UA, FA, flip ? -1 : 1); return { sh, el: floor(r.mid), hand: floor(r.end) }; }
+    const el = floor(add(sh, dir(a[0]), UA)), hand = floor(add(el, dir(a[0] + a[1]), FA)); return { sh, el, hand };
+  };
+  const armN = arm(shN, p.an, p.hn, p.elN), armF = p.both ? arm(shF, null, sub(add(armN.hand, p.both), shF), p.elF) : arm(shF, p.af, p.hf, p.elF);
+  const leg = (root, f, kb) => { const pitch = f[2] || 0, h = p.air ? f[1] : Math.max(f[1], footNeed(pitch)), r = ikp(root, [f[0], -h], TH, SH, kb ?? -1); return { root, knee: floor(r.mid, 2.4), ankle: r.end, pitch }; };
+  return { hip, up, fr, neck, tw, armN, armF, legN: leg(add(hip, fr, 0.8), p.fn, p.kn), legF: leg(add(hip, fr, -0.6), p.ff, p.kf) };
+}
+
+// ---------------------------------------------------------------- drawing
+const CO = P.coat, far1 = { hi: 0.55, lo: 0.3 };
+const dot = (L, q, c) => { if (L.a(q[0] | 0, q[1] | 0)) L.px(q[0], q[1], c); };
+
+function drawLeg(L, T, g, f) {
+  const TR = P.trouser, BT = P.leather, d = sub(g.ankle, g.knee), dl = len(d) || 1, u = [d[0] / dl, d[1] / dl], n = [-u[1], u[0]], bk = n[0] <= 0 ? 1 : -1; // bk: which way along n is the back of the leg
+  rb(L, [T(g.root), T(vlerp(g.root, g.knee, 0.45)), T(g.knee)], [7.2, 6.4, 5.2], band(TR, f ? 1 : 2, { hi: 0.45, lo: 0.4 }));
+  // tall boot: a turned cuff under the knee, a calf that swells to the back, a narrow ankle
+  const at = (t, back = 0) => T(add(vlerp(g.knee, g.ankle, t), n, bk * back));
+  rb(L, [at(-0.04), at(0.14, 0.2), at(0.4, 0.7), at(0.78, 0.2), at(1)], [5.8, 6, 5.4, 4, 3.8], band(BT, f ? 2 : 3, { hi: 0.42, lo: 0.36 }));
+  const a = (g.pitch * Math.PI) / 180, fa = [Math.cos(a), Math.sin(a)], fb = [-fa[1], fa[0]], Q = (x, y) => T(add(add(g.ankle, fa, x), fb, y));
+  L.poly([Q(-2.4, -1.2), Q(2.2, -1.4), Q(6.4, 1.3), Q(6.6, 3), Q(-2.7, 3)], (x, y) => { const w = sub([x + 0.5, y + 0.5], T(g.ankle)), lx = w[0] * fa[0] + w[1] * fa[1], ly = w[0] * fb[0] + w[1] * fb[1]; return ly > 2 ? BT[f ? 0 : 1] : lx > 3 && ly < 1.9 ? BT[f ? 3 : 4] : BT[f ? 2 : 3]; });
+  // cuff lip, ankle strap and buckle
+  const mark = (t, col, from, to) => { for (let s = from; s <= to; s += 0.5) dot(L, T(add(vlerp(g.knee, g.ankle, t), n, s)), col); };
+  mark(0.02, BT[f ? 3 : 4], -3, 3); mark(0.13, BT[f ? 1 : 2], -3, 3); mark(0.8, BT[f ? 1 : 2], -2, 2);
+  if (!f) { dot(L, T(add(vlerp(g.knee, g.ankle, 0.8), n, -bk * 1.2)), P.gold[3]); dot(L, T(add(g.knee, n, -bk * 1.5)), TR[3]); }
+}
+function drawArm(L, T, g, f, shape = 'fist') {
+  const R = CO, i = f ? 1 : 2, d = sub(g.hand, g.el), dl = len(d) || 1, u = [d[0] / dl, d[1] / dl], n = [-u[1], u[0]];
+  // sleeve: a full shoulder, tapering to the elbow; the forearm tapers to a turned-back cuff
+  rb(L, [T(add(g.sh, [0, 0.3])), T(vlerp(g.sh, g.el, 0.4)), T(g.el)], [f ? 5 : 6.6, f ? 4.6 : 5.4, f ? 3.8 : 4.2], band(R, i, f ? far1 : { hi: 0.6, lo: 0.34 }));
+  rb(L, [T(g.el), T(add(g.hand, u, -2.2))], [f ? 3.8 : 4.2, f ? 3.2 : 3.4], band(R, i, f ? far1 : { hi: 0.6, lo: 0.34 }));
+  rb(L, [T(add(g.hand, u, -2.4)), T(add(g.hand, u, -0.6))], [f ? 4 : 4.6, f ? 4 : 4.6], band(f ? P.shirt.slice(0, 3) : P.shirt.slice(1), 1, { hi: 0.3, lo: 0.3 }), { flat: true });
+  const hi = handImg(shape, u[0], u[1], f), hc = T(add(g.hand, u, shape === 'open' || shape === 'splay' ? 1.6 : 1.2));
+  L.blit(hi, rnd(hc[0] - hi.w / 2), rnd(hc[1] - hi.h / 2));
+  if (!f) { dot(L, T(add(g.sh, [0.5, -2.2])), R[4]); dot(L, T(add(g.sh, [1.5, -1.6])), R[3]); dot(L, T(add(add(g.hand, u, -3.4), n, 1.2)), P.gold[3]); } // the light on the shoulder seam, a cuff button
+}
+// cloth chain: nodes hang from an anchor at the given angles (deg from straight down, + = streaming behind)
+const chain = (a, angs, seg) => { const pts = [a]; let p = a; for (const g of angs) { p = add(p, dir(-g), seg); pts.push([p[0], Math.min(p[1], -1.2)]); p = pts[pts.length - 1]; } return pts; };
+// a skirt panel, built from a few large planes instead of lines: the shaded back edge, the body, the lit plane along
+// the leading edge with its rim, and fold wedges [u0, u1, f at top, f at hem, width at top, width at hem, ramp step]
+// that open towards the hem (f runs -1 at the back edge to +1 at the leading edge, u is pixels down the cloth).
+function panel(L, T, pts, ws, o = {}) {
+  const base = o.base ?? 1, N = pts.length, dk = CO[Math.max(0, base - 1)];
+  ws = ws.map((w, i) => (pts[i][1] > -1.6 ? Math.min(w, 3.4) : w)); // cloth lying on the floor is seen edge-on
+  rb(L, pts.map(T), ws, (s, u, x, y, nx, ny) => {
+    const f = nx > 0 ? s : -s; // + = towards the leading (front) edge
+    if (o.wedges) for (const [u0, u1, fa, fb, wa, wb, c] of o.wedges) { if (u < u0 || u > u1) continue; const t = (u - u0) / (u1 - u0); if (Math.abs(f - lerp(fa, fb, t)) < lerp(wa, wb, t) / 2) return CO[clamp(base + c, 0, 5)]; }
+    if (o.lit) { const l0 = lerp(o.lit[0], o.lit[1], clamp(u / 23)); if (f > l0) return CO[base + (f > l0 + (o.rim ?? 9) && u < (o.rimTo ?? 99) ? 2 : 1)]; }
+    const bk = o.back ?? -0.6; if (f < (Array.isArray(bk) ? lerp(bk[0], bk[1], clamp(u / 23)) : bk)) return dk; // the shadow mass along the back edge; given two values it opens on a diagonal towards the hem
+    return CO[base];
+  }, { flat: true });
+  // hem: gold braid, with the plum lining showing where the cloth lifts
+  const e = pts[N - 1], d = sub(e, pts[N - 2]), dl = len(d) || 1, u = [d[0] / dl, d[1] / dl], n = [-u[1], u[0]], hw = ws[N - 1] / 2;
+  for (let s = -hw; s <= hw; s += 0.4) { dot(L, T(add(add(e, n, s), u, -0.6)), o.far ? P.gold[1] : P.gold[Math.abs(Math.round(s)) % 3 === 0 ? 3 : 2]); dot(L, T(add(add(e, n, s), u, -1.6)), o.far ? P.gold[0] : P.gold[1]); if (o.lining) dot(L, T(add(add(e, n, s), u, 0.4)), P.lining[s > 0 ? 2 : 1]); }
+}
+
+export function drawHero(p, o = {}) {
+  const F = new Frame(208, 172, 96, 140), g = solve(p), T = (q) => F.P(q), tw = g.tw, br = p.br || 0, op = p.open || 0;
+  const coatA = p.coatA || [3, 4, 5, 5, 5], panA = p.panA || [1, 2, 2, 2, 2];
+  const tail = chain(add(add(g.hip, g.fr, -2), g.up, 2.5), coatA, 4.7), pan = chain(add(add(g.hip, g.fr, 0.3), g.up, 2.2), panA, 4.7), panF = chain(add(add(g.hip, g.fr, 3.4), g.up, 2), panA.map((a) => a * 0.7 - 2), 4.7);
+  const farArm = (L) => drawArm(L, T, g.armF, true, p.handF || 'open');
+  if (!p.afFront) F.part(farArm);
+  F.part((L) => panel(L, T, panF, [3, 3.6, 4, 4.4, 4.6, 4.6], { base: 0, far: true }));
+  // the scabbard rides the far hip under the coat; its chape shows below the hem and swings a beat behind the cloth
+  F.part((L) => { const a0 = add(add(g.hip, g.fr, -2.5), g.up, 3), sd = dir(-(16 + (p.scab ?? coatA[2] * 0.5))), a1r = add(a0, sd, 27), a1 = p.air ? a1r : [a1r[0], Math.min(a1r[1], -2)]; rb(L, [T(a0), T(a1)], [3, 2.4], band(P.leather, 3, { hi: 0.3, lo: 0.4 }), { flat: true }); for (let k = 0; k < 3; k++) { const t = T(add(a1, sd, -k)); dot(L, t, P.gold[3 - k]); dot(L, [t[0] + 1, t[1]], P.gold[2 - (k > 0 ? 1 : 0)]); } }, { sep: P.leather[0] });
+  F.part((L) => panel(L, T, tail, [7.4, 7.8, 8.2, 8.6, 9, 9], { base: 1, back: [-0.7, 0.05], wedges: [[13, 24, 0.5, 0.62, 0.1, 0.5, -1]], lining: true }), { sep: CO[0] });
+  F.part((L) => drawLeg(L, T, g.legF, true), { sep: P.trouser[0] });
+  F.part((L) => drawLeg(L, T, g.legN, false), { sep: P.trouser[0] });
+  // torso, drawn in three-quarter view in its own space: u up the spine from the hip, v towards the chest
+  F.part((L) => {
+    const c0 = T(add(g.hip, g.up, 8)), SHt = P.shirt;
+    L.fill(c0[0] - 16, c0[1] - 16, c0[0] + 16, c0[1] + 16, (x, y) => {
+      const w = [x + 0.5 - F.ox - g.hip[0], y + 0.5 - F.oy - g.hip[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
+      if (u < -1.6 || u > 17.6) return 0;
+      const back = u < 4 ? -4.4 : u < 11 ? lerp(-4.2, -6, (u - 4) / 7) : u < 15.2 ? -6.2 - tw * 0.6 : lerp(-6.2 - tw * 0.6, -2.8, (u - 15.2) / 2.4);
+      const front = (u < 4 ? 3.8 : u < 11 ? lerp(3.7, 5.2 + br * 0.7, (u - 4) / 7) : u < 14.6 ? lerp(5.2 + br * 0.7 + op * 0.5, 7.2 + tw * 0.8 + br * 0.5 + op * 1.1, (u - 11) / 3.6) : lerp(7.2 + tw * 0.8 + br * 0.5 + op * 1.1, 3.4, (u - 14.6) / 3));
+      if (v < back || v > front) return 0;
+      if (u >= 3.2 && u < 5) return v > 1.4 + tw && v < 3.2 + tw ? P.gold[u > 4 ? 3 : 2] : P.leather[v < back + 1.6 ? 1 : u > 4.2 ? 3 : 2];        // belt and buckle
+      const vL = lerp(3.3, 0.7, clamp((u - 4.6) / 12)) + tw * 1.1 - op * 1.5, vF = u < 13.2 ? front - 1.5 - op * 1.3 : lerp(front - 1.5 - op * 1.3, 2.4 + tw - op, clamp((u - 13.2) / 3.4));
+      if (u >= 5 && v > vL && v < vF) return SHt[v < vL + 1 || u > 15.6 ? 1 : u > 11.5 && v > vL + 1.6 ? 3 : 2];                                  // shirt
+      if (u >= 5 && v >= vF) return u > 13.2 ? CO[u > 15.4 + (v - 4) * -0.3 ? 3 : 2] : CO[op > 0.5 && v > vF + 0.9 && u > 7 ? 1 : 0];                                                   // far lapel, far shoulder
+      if (u >= 5.6 && v > vL - 1.15) return CO[3];                                                                                                // the lapel's lit crest
+      if (u > 16.1) return CO[3];
+      if (v < back + 1.7 || (u < 3.2 && v < -1)) return CO[0];
+      if (u >= 5.6 && v > vL - 1.15 - lerp(1.2, 3.6, clamp((u - 5.6) / 9))) return CO[2];                                                         // the chest plane that faces the light, widest under the shoulder
+      if (u > 5.2 && u < 12.5 && Math.abs(v - lerp(-3.4, -1.2, (u - 5.2) / 7.3)) < lerp(0.4, 0.9, (u - 5.2) / 7.3)) return CO[0];              // one fold, pulled from the waist to the armpit
+      return CO[1];
+    });
+    const put = (u, v, c) => dot(L, T(add(add(g.hip, g.up, u), g.fr, v)), c);
+    put(7.2, lerp(3.3, 0.7, 2.6 / 12) + tw * 1.1 - op * 1.5 - 2.3, P.gold[2]); put(10.2, lerp(3.3, 0.7, 5.6 / 12) + tw * 1.1 - op * 1.5 - 2.3, P.gold[2]);
+  }, { sep: CO[0] });
+  F.part((L) => panel(L, T, pan, [7.6, 7.6, 7.8, 8, 8.4, 8.6], { base: 1, back: [-0.8, -0.12], lit: [0.1, 0.5], rim: 0.5, rimTo: 13, wedges: [[1.5, 8, 0.8, 0.0, 0.36, 0.1, -1], [15, 22.4, -0.52, -0.62, 0.1, 0.42, 0]] }), { sep: CO[0] });
+  if (p.afFront) F.part(farArm, { sep: CO[0], sepAll: true });
+  // head: one of the five hand-pixelled angles; the bun can ride a pixel behind the skull
+  const hk = p.headK || headFor(p.ha ?? p.lean * 0.6 + (p.hd || 0)), HM = HEADS[hk], him = HEAD[hk][p.face || 'n'], hb = T(add(add(g.neck, g.up, 3.3), g.fr, 0.6)), hx = rnd(hb[0] - HM.pivot[0]), hy = rnd(hb[1] - HM.pivot[1] + (p.hy || 0));
+  F.part((L) => { const bd = p.bun || 0, [bx0, by0, bx1, by1] = HM.bun; for (let y = 0; y < him.h; y++) for (let x = 0; x < him.w; x++) { const c = him.d[y * him.w + x]; if (!(c >>> 24)) continue; const inBun = x >= bx0 && x <= bx1 && y >= by0 && y <= by1; L.px(hx + x, hy + y + (inBun ? bd : 0), c); } }, { sep: P.skin[0] });
+  // scarf: a heavy wrap from collar to chin, drawn in the neck's own space, and the knot behind the neck the tails fly from
+  const SC = P.scarf, nk = add(g.neck, g.up, 0.6), kn = add(add(nk, g.fr, -5.4), g.up, 1.2);
+  F.part((L) => {
+    const c0 = T(nk);
+    L.fill(c0[0] - 11, c0[1] - 10, c0[0] + 11, c0[1] + 10, (x, y) => {
+      const w = [x + 0.5 - F.ox - nk[0], y + 0.5 - F.oy - nk[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
+      if (v < -5.2 || v > 6.2) return 0;
+      let top = 4.1 - 0.17 * (v + 5), bot = -1.5 - 0.15 * (v + 5);
+      if (v < -4) { const k = (-4 - v) * 0.9; top -= k; bot += k; } if (v > 4.8) { const k = (v - 4.8) * 1.2; top -= k; bot += k * 0.7; }
+      if (u > top || u < bot) return 0;
+      const t = (u - bot) / (top - bot), cr = 0.5 - v * 0.035;      // the crease between the two turns of the wrap runs down towards the chest
+      if (t > 0.8) return SC[3];
+      if (Math.abs(t - cr) < 0.075) return SC[v > 3 ? 0 : 1];
+      if (t < cr && t > cr - 0.2 && v > -2.5 && v < 3.5) return SC[3];  // the lower roll catches the light under the crease
+      return t < 0.15 ? SC[1] : SC[2];
+    });
+    const k = T(kn); L.ellipse(k[0], k[1], 2.5, 2.7, (x, y, a, b) => SC[b < -0.3 ? 3 : b > 0.4 ? 1 : 2]);
+    dot(L, T(add(add(nk, g.fr, 1.8), g.up, 3)), SC[4]); dot(L, T(add(add(nk, g.fr, 2.8), g.up, 2.8)), SC[4]);
+  }, { sep: SC[0] });
+  if (!o.noArm) F.part((L) => drawArm(L, T, g.armN, false, p.handN || 'grip'), { sep: CO[0] });
+  if (!p.air) clipBelow(F.img, F.oy);
+  F.finish();
+  const R2 = (q) => q.map((v) => rnd(v)), fd = sub(g.armN.hand, g.armN.el), fl = len(fd) || 1;
+  F.anchors = { scarf: R2(add(kn, g.fr, -1.4)), hand: add(g.armN.hand, fd, 1.2 / fl), sh: R2(g.armN.sh), eye: HM.eye ? [hx + HM.eye[0] - F.ox, hy + HM.eye[1] - F.oy] : null, head: hk };
+  return F;
+}
+
+// ---------------------------------------------------------------- animation
+// Every frame below is a drawn key or a named breakdown with its own duration (ticks at 60/s). Nothing is resampled.
+const ST = STAND_H, rad = (d) => (d * Math.PI) / 180;
+const base = { hip: [0, ST], lean: 2, tw: 0, fn: [6, ANK, 0], ff: [-6, ANK, 0], an: [-4, 36], af: [9, 14], hd: 0, face: 'n', handN: 'grip', handF: 'open', cw: 2, w: 24 };
+const P_ = (o) => ({ ...base, ...o });
+// a planted foot whose heel peels: the toe stays where it stood (x0 = ankle x when flat)
+const peel = (x0, p) => { const r = rad(p); return [x0 + 6.4 - (6.4 * Math.cos(r) - 3 * Math.sin(r)), footNeed(p), p]; };
+
+// Weapons are only ever drawn at these angles, where a line steps evenly across the grid (slopes of 1:4, 1:3, 1:2, 2:3, 1:1 ...).
+const RATIOS = [[1, 0], [4, 1], [3, 1], [2, 1], [3, 2], [1, 1], [2, 3], [1, 2], [1, 3], [1, 4]];
+export const ANGLES = []; for (let q = 0; q < 4; q++) for (const [x, y] of RATIOS) { const v = [[x, y], [-y, x], [-x, -y], [y, -x]][q], l = Math.hypot(v[0], v[1]); ANGLES.push({ deg: (Math.atan2(v[1], v[0]) * 180) / Math.PI, u: [v[0] / l, -v[1] / l] }); }
+export const snapA = (deg) => { let b = 0, bd = 999; ANGLES.forEach((a, i) => { const d = Math.abs(((deg - a.deg + 540) % 360) - 180); if (d < bd) { bd = d; b = i; } }); return b; };
+
+// coat: every frame carries a sweep `cw` (deg the cloth streams behind; negative = thrown forward). Nodes further down
+// the cloth answer later and a ripple runs along it, so hem and scabbard drag behind the body and settle after it.
+function coats(frames, loop, o = {}) {
+  const n = frames.length, lag = o.lag ?? 0.8, rip = o.rip ?? 2, freq = o.freq ?? 1;
+  const at = (k) => { if (loop) { const a = ((k % n) + n) % n, i = Math.floor(a), f = a - i; return lerp(frames[i].cw, frames[(i + 1) % n].cw, f); } const a = clamp(k, 0, n - 1), i = Math.floor(a), f = a - i; return lerp(frames[i].cw, frames[Math.min(n - 1, i + 1)].cw, f); };
+  frames.forEach((p, k) => {
+    const t = k / n, w = (i) => Math.sin((t * freq - i * 0.17) * Math.PI * 2) * rip * (0.3 + i * 0.25);
+    if (!p.coatA) p.coatA = [0, 1, 2, 3, 4].map((i) => at(k - i * lag) * (0.42 + i * 0.17) + w(i));
+    if (!p.panA) p.panA = [0, 1, 2, 3, 4].map((i) => at(k - i * lag) * (0.3 + i * 0.12) + w(i) * 0.6 - (p.pk || 0) * (0.5 + i * 0.12));
+    if (p.scab === undefined) p.scab = at(k - 2.5 * lag) * 0.45;
+  });
+}
+const A = {}, RAW = {};
+function def(name, frames, o = {}) {
+  RAW[name] = { f: frames, o };
+  const fs = frames.map((f) => P_(f)), n = fs.length;
+  fs.forEach((f, i) => {
+    // the head follows the spine at six tenths, one frame late, plus whatever the key asks for
+    const prev = o.loop ? fs[(i + n - 1) % n] : fs[Math.max(0, i - 1)]; if (f.ha === undefined) f.ha = prev.lean * 0.6 + (f.hd || 0);
+    f.wi = snapA(f.w); if (f.grip2) { const u = ANGLES[f.wi].u; f.both = [-u[0] * 5.4, -u[1] * 5.4]; f.handF = 'fist'; }
+  });
+  coats(fs, !!o.loop, o.coat);
+  A[name] = { frames: fs, dur: fs.map((f) => f.d), loop: !!o.loop };
+}
+
+export function buildAnims() {
+  for (const k of Object.keys(A)) delete A[k];
+  // idle: on guard. Twelve frames, three seconds a breath; the breath lives in the chest and shoulders, hem and scabbard follow late.
+  def('idle', Array.from({ length: 12 }, (_, i) => { const ph = (i / 12) * Math.PI * 2, b = Math.sin(ph), l2 = Math.sin(ph - Math.PI / 3); return { d: 15, hip: [-0.6, ST - 0.3], lean: 2 - b * 0.7, sy: b > 0.3 ? 1 : 0, br: (b + 1) / 2, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-4 - b * 1.5, 36 + b * 3], af: [9 + b * 1.5, 14], cw: 2 + l2 * 4, scab: Math.sin(ph - Math.PI * 0.6) * 3, w: 24 }; }), { loop: true, coat: { rip: 0.8 } });
+
+  // run: 16 frames, 2 ticks each. Each foot stands for 6 frames (travelling 3.7 px a frame = 1.85 px a tick) and swings for 10,
+  // so two frames in every step are flight. The body is lowest as the weight lands and highest in the air.
+  const RF = [[11.1, ANK, -14], [7.4, ANK, 0], [3.7, ANK, 0], [0, ANK, 0], [-3.7, ANK, 8], [-7.4, 4.2, 26], [-12.5, 5.5, 55], [-13.5, 10, 75], [-11, 13.5, 80], [-6, 14, 70], [-0.5, 12.5, 55], [5, 11, 35], [9.5, 10, 15], [13, 8.5, -5], [14.5, 6.5, -18], [13.5, 4.6, -20]];
+  const runFoot = (k) => RF[((k % 16) + 16) % 16];
+  def('run', Array.from({ length: 16 }, (_, i) => { const t = i / 16, th = t * Math.PI * 2, c = Math.cos(th);
+    return { d: 2, hip: [0, 28.8 + 2.1 * Math.cos((t + 0.07) * Math.PI * 4)], lean: 12 + Math.sin(t * Math.PI * 4) * 1.5, tw: 0.55 * c, fn: runFoot(i), ff: runFoot(i + 8), an: [-14 - 24 * c, 47.5 - 22.5 * c], af: [-6 + 34 * c, 55 + 18 * c], handF: 'fist', cw: 50 - 12 * Math.cos(th * 2 - 0.9), pk: Math.max(0, -Math.cos(th - 0.5)) * 16, bun: i % 8 === 4 || i % 8 === 5 ? 1 : 0, w: RUNW + 7 * c }; }), { loop: true, coat: { rip: 5, freq: 2 } });
+  def('runStart', [
+    { d: 2, hip: [1.5, 29.2], lean: 9, fn: [6, ANK, 0], ff: peel(-6, 24), an: [0, 44], af: [-8, 40], cw: 10, w: 0 },
+    { d: 2, hip: [2.5, 29.4], lean: 15, fn: [10, 7, -12], ff: peel(-8, 44), an: [-24, 40], af: [20, 60], handF: 'fist', cw: 30, w: RUNW > -90 ? RUNW : -100 },
+  ]);
+  def('idleTurn', [{ d: 3, hip: [0, 30.6], lean: 0, tw: 1, fn: [3.5, ANK, 0], ff: [-3, ANK, 0], an: [-10, 30], af: [16, 20], cw: -30, w: 45 }], { coat: { lag: 0.4 } });
+  // the pivot when he reverses at a run: the rear leg braces, the coat and scarf carry on the old way and whip through
+  def('turn', [
+    { d: 3, hip: [-1, 27.4], lean: 5, tw: 0.9, hd: -6, fn: [3, ANK, 0], ff: [-13, ANK, -10], an: [-52, 24], af: [-34, 30], cw: -58, w: -100 },
+    { d: 3, hip: [0, 28.4], lean: 10, tw: 0.4, fn: [5, ANK, 0], ff: peel(-12, 26), an: [-36, 36], af: [-6, 44], cw: -30, w: -130 },
+    { d: 2, hip: [1.5, 29.2], lean: 14, tw: 0, fn: [10, 6.5, -12], ff: peel(-11, 46), an: [-26, 40], af: [18, 58], handF: 'fist', cw: 8, w: RUNW },
+  ], { coat: { lag: 0.5, rip: 3 } });
+  // skid: heel dug in, then the counter-lean and the coat's overshoot, then the settle
+  def('stop', [
+    { d: 4, hip: [-2.5, 28.2], lean: -10, hd: 8, fn: [10.5, ANK, -18], ff: [-3, ANK, 0], an: [24, 34], af: [-16, 40], cw: 22, w: -18 },
+    { d: 3, hip: [0, 29.4], lean: 6, fn: [8.5, ANK, 0], ff: [-4.5, ANK, 0], an: [8, 34], af: [2, 26], cw: -18, w: 0 },
+    { d: 3, hip: [-0.3, 30.8], lean: 1, fn: [7.5, ANK, 0], ff: [-5.5, ANK, 0], an: [-2, 34], af: [8, 16], cw: 8, w: 18 },
+    { d: 4, hip: [-0.6, ST - 0.3], lean: 2, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], cw: 1, w: 24 },
+  ], { coat: { rip: 1.5 } });
+
+  // jump: launch, then a long stretch held all the way up; a four-frame tuck over the top; a fall that reaches for the floor
+  def('jump', [
+    { d: 2, air: true, hip: [1.5, ST - 1.4], lean: 10, hd: 4, fn: [5, 5.4, 8], ff: [-6.5, 2.6, 48], an: [18, 36], af: [-26, 44], handF: 'fist', cw: 2, w: -8 },                 // push-off: chest low, the rear leg driving
+    { d: 3, air: true, hip: [0.8, ST + 0.4], lean: 3, hd: -4, fn: [6.5, 8, 14], ff: [-6, 1.6, 58], an: [-12, 30], af: [34, 52], handF: 'open', cw: -6, pk: 8, w: -45 },          // breakdown: the lead knee starts up, the arms change over
+    { d: 99, air: true, hip: [0, ST + 1], lean: -6, hd: -10, fn: [7.5, 11.5, 20], ff: [-7.5, 1.6, 70], an: [-44, 16], af: [112, 30], handF: 'open', cw: -16, pk: 16, w: -135 }, // the rise: lead knee high, the trailing leg long, off hand thrown up, sword low and behind
+  ], { coat: { rip: 1, lag: 1 } });
+  def('apex', [
+    { d: 5, air: true, hip: [0, ST + 0.5], lean: 3, fn: [5, 9, 24], ff: [-4, 8, 55], an: [-48, 30], af: [36, 40], cw: 6, w: 6 },
+    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12.5, 16], ff: [-3, 10, 58], an: [-66, 32], af: [56, 46], cw: 24, w: 30 },
+    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12, 12], ff: [-3.5, 9.5, 56], an: [-78, 36], af: [68, 44], cw: 44, w: 44 },
+    { d: 99, air: true, hip: [0, ST], lean: 4, fn: [5.5, 9, 4], ff: [-5, 8, 46], an: [-86, 32], af: [74, 40], cw: 66, w: 52 },
+  ], { coat: { rip: 2 } });
+  def('fall', [0, 1, 2].map((i) => { const b = Math.sin((i / 3) * Math.PI * 2); return { d: 4, air: true, hip: [0, ST + 0.5], lean: 3, hd: 6, fn: [4.5, 1.2, -10], ff: [-5, 6.5, 42], an: [-96 + b * 5, 30], af: [72 - b * 5, 36], handF: 'splay', cw: 104 + b * 6, w: 62 }; }), { loop: true, coat: { rip: 7, freq: 1 } });
+  def('preland', [{ d: 99, air: true, hip: [0, ST], lean: 6, hd: 8, fn: [5.5, 2.6, -12], ff: [-4.5, 3.2, 12], an: [-70, 44], af: [50, 44], handF: 'splay', cw: 92, w: 50 }]);
+  def('land', [
+    { d: 3, hip: [0.5, 23.6], lean: 18, hd: 12, bun: 1, fn: [7, ANK, 0], ff: peel(-7, 14), an: [6, 46], af: [-18, 50], cw: 64, w: -8 },
+    { d: 2, hip: [0.5, 24.4], lean: 16, hd: 6, fn: [7, ANK, 0], ff: peel(-7, 10), an: [4, 44], af: [-14, 46], cw: -12, w: -4 },
+    { d: 3, hip: [0, ST + 0.6], lean: 0, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-8, 30], af: [12, 12], cw: 6, w: 30 },
+    { d: 4, hip: [-0.6, ST - 0.3], lean: 2, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], cw: 1, w: 24 },
+  ], { coat: { rip: 1.5 } });
+  def('landSoft', [
+    { d: 3, hip: [0.3, 28.2], lean: 9, hd: 4, fn: [6.8, ANK, 0], ff: [-6, ANK, 0], an: [0, 40], af: [-4, 34], cw: 22, w: 8 },
+    { d: 3, hip: [0, 30.6], lean: 4, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-4, 36], af: [8, 18], cw: -5, w: 20 },
+  ]);
+  def('landRun', [
+    { d: 2, hip: [1, 25.6], lean: 20, hd: 6, fn: [9, ANK, -6], ff: [-8, 7, 56], an: [-38, 36], af: [28, 62], handF: 'fist', cw: 62, w: RUNW },
+    { d: 2, hip: [1, 27.4], lean: 16, fn: [4, ANK, 0], ff: [-3, 12.5, 72], an: [-34, 30], af: [24, 66], handF: 'fist', cw: 56, w: RUNW },
+  ]);
+
+  // crouch: the back knee to the stone, the toe tucked on the floor (never under it)
+  const CR = (b = 0) => ({ hip: [-1, 17.6], lean: 10 - b * 0.5, sy: b > 0.3 ? 1 : 0, br: (b + 1) / 2, fn: [8, ANK, 0], ff: [-15.5, 6.9, 62], an: [16, 52], af: [26, 44], cw: 16, w: 14 });
+  def('crouchIn', [{ d: 2, hip: [-0.5, 25], lean: 8, fn: [7, ANK, 0], ff: peel(-10, 30), an: [6, 44], af: [18, 30], cw: -8, w: 20 }, { d: 3, ...CR(), cw: 26 }], { coat: { rip: 1 } });
+  def('crouch', Array.from({ length: 6 }, (_, i) => ({ d: 14, ...CR(Math.sin((i / 6) * Math.PI * 2)), cw: 16 + Math.sin((i / 6 - 0.2) * Math.PI * 2) * 2 })), { loop: true, coat: { rip: 0.6 } });
+  def('crouchOut', [{ d: 2, hip: [-0.5, 23], lean: 9, fn: [7.5, ANK, 0], ff: peel(-11, 34), an: [8, 46], af: [20, 32], cw: 26, w: 18 }, { d: 2, hip: [-0.5, 29.5], lean: 4, fn: [6.5, ANK, 0], ff: peel(-6.5, 8), an: [-2, 38], af: [10, 18], cw: -6, w: 22 }]);
+
+  // backdash: a hop. Push-off stamp, two frames with both heels off the floor, the rear heel catches, recover.
+  def('dash', [
+    { d: 2, hip: [1, 28.2], lean: 8, hd: 4, fn: [7, ANK, 0], ff: peel(-5.5, 30), an: [-6, 50], af: [16, 40], cw: 4, w: 30 },
+    { d: 5, hip: [-1, 30.4], lean: -9, hd: 4, fn: [9.5, 5.6, -10], ff: [-6, 7.5, 34], an: [38, 14], af: [-58, 22], handF: 'splay', cw: -46, w: -14 },
+    { d: 5, hip: [-2, 29.8], lean: -13, hd: 8, fn: [8.5, 5.2, 4], ff: [-10, 5, -16], an: [46, 10], af: [-70, 16], handF: 'splay', cw: -64, w: -10 },
+    { d: 4, hip: [-3.5, 26.6], lean: 6, hd: 6, fn: [7.5, ANK, -12], ff: [-10.5, ANK, 0], an: [26, 34], af: [-30, 44], cw: -44, w: 6 },
+    { d: 4, hip: [-1.2, 30.2], lean: 2, fn: [6.5, ANK, 0], ff: [-6.5, ANK, 0], an: [2, 36], af: [4, 20], cw: -12, w: 20 },
+  ], { coat: { rip: 3, freq: 2, lag: 0.6 } });
+
+  // hurt: the hips go first and the chin drops, then the head whips back as the sword arm is flung up and the other
+  // folds across the gut; one knee comes up, the other leg trails
+  def('hurt', [
+    { d: 3, air: true, hip: [2.5, 29.6], lean: -13, hd: 22, face: 'hurt', fn: [7.5, 6, 8], ff: [-4.5, 2.6, 32], an: [-46, 56], afFront: true, hf: [-3.6, 9.6], handF: 'fist', cw: -26, w: 70 },
+    { d: 4, air: true, hip: [1.5, 30.2], lean: -22, hd: -12, face: 'hurt', fn: [8.5, 11, 18], ff: [-7, 2, 52], an: [-122, 28], afFront: true, hf: [-4.4, 9], handF: 'fist', cw: -56, w: 118 },
+    { d: 99, air: true, hip: [1, 30], lean: -17, hd: -6, face: 'hurt', fn: [7.5, 8.5, 22], ff: [-6.5, 1.6, 46], an: [-104, 40], afFront: true, hf: [-4, 9.4], handF: 'fist', cw: -40, w: 96 },
+  ], { coat: { rip: 3 } });
+  def('hurtLand', [
+    { d: 4, hip: [-1, 25.5], lean: 15, hd: 4, face: 'hurt', fn: [6.5, ANK, 0], ff: peel(-8, 14), an: [22, 30], af: [-10, 50], cw: 30, w: -30 },
+    { d: 4, hip: [-0.8, 29.4], lean: 6, fn: [6.5, ANK, 0], ff: [-6.5, ANK, 0], an: [4, 36], af: [4, 26], cw: -8, w: 8 },
+  ]);
+  def('flinch', [
+    { d: 3, hip: [-2, 30.2], lean: -10, hd: 20, face: 'hurt', fn: [5, ANK, -10], ff: [-8.5, ANK, 0], an: [34, 84], afFront: true, hf: [-3, 8], handF: 'fist', cw: -16, w: 80 },
+    { d: 4, hip: [-2.4, 30.4], lean: -7, hd: -6, face: 'hurt', fn: [5, ANK, 0], ff: [-8.5, ANK, 0], an: [26, 76], afFront: true, hf: [-2, 9], handF: 'fist', cw: -22, w: 66 },
+    { d: 4, hip: [-1.4, 30.8], lean: 0, fn: [6, ANK, 0], ff: [-7, ANK, 0], an: [6, 50], af: [6, 24], cw: -6, w: 40 },
+  ]);
+
+  // death: thrown back and held in the air until the floor arrives; then the landing is played on the stone:
+  // shoulders hit with the legs still up, a small bounce, the legs drop one after the other, the arm flops, the head
+  // rolls, and the coat settles last. The sword leaves the hand on impact and comes to rest past his boots.
+  def('deathAir', [   // he turns over slowly along the whole arc (4 + 4 + 7 ticks rising, the rest falling); the limbs are left behind, low on the way up and high on the way down
+    { d: 4, air: true, hip: [2, 28], lean: -22, hd: -14, face: 'hurt', fn: [10.5, 8, 4], ff: [-1, 2.6, 38], an: [-128, 22], af: [58, 28], handF: 'splay', cw: -50, scab: -30, w: 126 },
+    { d: 4, air: true, hip: [2.5, 24], lean: -37, hd: -16, face: 'hurt', fn: [15, 10.5, -6], ff: [5, 3.6, 28], an: [-150, 30], af: [74, 22], handF: 'splay', cw: -68, scab: -50, w: 150 },
+    { d: 7, air: true, hip: [3, 19.5], lean: -50, hd: -18, face: 'hurt', fn: [18.5, 13, -14], ff: [10.5, 6, 16], an: [176, 26], af: [90, 18], handF: 'splay', cw: -84, scab: -70, w: 124 },
+    { d: 5, hip: [3, 15.5], lean: -63, headK: 'back', face: 'hurt', fn: [20.5, 19, -26], ff: [15, 11.5, 2], an: [150, 16], af: [106, 16], handF: 'splay', cw: -96, scab: -90, w: 108 },
+    { d: 5, hip: [3.2, 12], lean: -76, headK: 'lie', face: 'hurt', fn: [20, 22.5, -40], ff: [16.5, 16, -14], an: [140, 4], af: [122, 14], handF: 'splay', cw: -104, scab: -100, w: 96 },
+    { d: 99, hip: [3.6, 9.6], lean: -90, headK: 'lie', face: 'hurt', fn: [18.5, 25, -52], ff: [16, 19.5, -24], an: [146, -10], af: [130, 10], handF: 'splay', cw: -108, scab: -104, w: 108 },
+  ], { coat: { rip: 2, lag: 0.6 } });
+  const LIE = { hip: [3, 4.8], lean: -90, headK: 'lie', face: 'hurt', handN: 'open', handF: 'open', scab: -106 }, flat = [-82, -88, -90, -90, -90];
+  def('deathLand', [
+    { d: 2, ...LIE, hip: [4, 9.5], lean: -106, fn: [19, 21, -30], ff: [15, 14, -6], an: [150, -30], af: [96, 30], handF: 'splay', coatA: [-60, -70, -76, -80, -84], panA: [-40, -52, -62, -70, -76], w: 110, wpos: [-2, 20] },
+    { d: 3, ...LIE, hip: [3.4, 7.8], fn: [21, 15, -24], ff: [17, 10, -4], an: [120, -20], af: [84, 36], handF: 'splay', coatA: [-70, -80, -86, -90, -92], panA: [-52, -64, -74, -80, -84], w: 45, wpos: [14, 26] },
+    { d: 4, ...LIE, fn: [30.5, 3.1, -80], ff: [18, 10.5, -8], an: [100, -8], af: [80, 40], coatA: flat, panA: [-64, -76, -82, -86, -88], w: -18, wpos: [30, 16] },
+    { d: 4, ...LIE, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [88, 4], af: [82, 44], coatA: flat, panA: [-74, -82, -86, -88, -90], w: 14, wpos: [44, 5] },
+    { d: 5, ...LIE, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-80, -86, -88, -90, -90], w: 0, wpos: [50, 2] },
+    { d: 6, ...LIE, face: 'dead', hy: 2, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-84, -88, -90, -90, -90], w: 0, wpos: [50, 2] },
+    { d: 99, ...LIE, face: 'dead', hy: 2, fn: [30.5, 3.1, -80], ff: [27.5, 3.3, -62], an: [84, 8], afFront: true, hf: [9, 0.6], coatA: flat, panA: [-88, -90, -90, -90, -90], w: 0, wpos: [50, 2] },
+  ]);
+
+  // ---- attacks. Upper bodies are keyed per class (hn = sword hand from the shoulder, w = blade angle); the legs and
+  // pelvis are keyed per stance and act under every one of them. smear = the one frame where a crescent replaces the blade.
+  const LG = {
+    stand: (hips, feet) => (k, i) => ({ hip: hips[i], ...(feet[i] || {}) }),
+    crouch: () => (k) => ({ hip: [-1 + (k.lean - 10) * 0.18, 17.6 - Math.max(0, k.lean - 10) * 0.05], fn: [8, ANK, 0], ff: [-15.5, 6.9, 62] }),
+    air: (feet) => (k, i) => ({ hip: [0, ST], air: true, cw: k.cw + 40, ...feet[i] }),
+  };
+  const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ ...k, ...legs(k, i), face: i < U.length - 2 ? 'atk' : 'n', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { rip: 1.5, lag: 0.7 } });
+  const F0 = { fn: [6, ANK, 0], ff: [-6, ANK, 0] };
+
+  // slash: anticipation, one smear, the extreme, overshoot, a held settle, and the blade rises back to guard (20 ticks)
+  const SL = [
+    { d: 3, hn: [-5, -10], w: 138, lean: -6, tw: 0.6, open: 0.5, af: [34, 40], cw: -8 },
+    { d: 1, hn: [3, -12.5], w: 96, lean: 2, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
+    { d: 2, hn: [14.6, 1], w: -20, lean: 17, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [110, -20], hit: 1 },   // the chest is square to us as the cut passes, the weight already over the front foot
+    { d: 2, hn: [15.2, 3.4], w: -30, lean: 20, tw: 0.8, open: 0.7, hd: 4, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
+    { d: 2, hn: [14.6, 5.2], w: -42, lean: 22, tw: 0.8, open: 0.2, af: [-44, 34], cw: 24, hit: 1 },
+    { d: 4, hn: [14.8, 4], w: -30, lean: 18, tw: 0.6, af: [-38, 36], cw: 18 },
+    { d: 3, hn: [10, 4.6], w: -4, lean: 9, tw: 0.3, af: [-18, 30], cw: 10 },
+    { d: 3, hn: [6.5, 5.4], w: 22, lean: 3, tw: 0.1, af: [2, 20], cw: 4 },
+  ];
+  atk('slash_stand', SL, LG.stand([[-2, 30.6], [-0.5, 30.8], [5.5, 28.8], [6, 28.4], [6.4, 28.2], [5.5, 28.8], [2.5, 30.2], [0.5, 31]],
+    [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [10, ANK, 0], ff: peel(-6, 30) }, { fn: [10, ANK, 0], ff: peel(-6, 24) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0]));   // a half step into the cut, and back
+  atk('slash_air', SL, LG.air([{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10.5, 3.5, -14], ff: [-10, 8, 70] }, { fn: [10, 3, -12], ff: [-10.5, 8.5, 70] }, { fn: [9, 4, -8], ff: [-9, 8, 64] }, { fn: [7, 6.5, 6], ff: [-6.5, 8, 58] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }]));
+  // crouching: a flat sweep at shin height, back to front; nothing is lifted overhead
+  atk('slash_crouch', [
+    { d: 3, hn: [-6.5, 7], w: 166, lean: 6, tw: 0.8, af: [36, 40], cw: 14 },
+    { d: 1, hn: [-5, 9.5], w: -166, lean: 9, tw: 0.6, af: [30, 44], cw: 16 },
+    { d: 2, hn: [10, 11], w: 4, lean: 16, tw: -0.4, af: [-10, 50], cw: 22, smear: [-170, 4], sweep: 0.42, hit: 1 },
+    { d: 2, hn: [14.4, 9.5], w: 4, lean: 20, tw: -0.8, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
+    { d: 2, hn: [14, 8.4], w: 14, lean: 21, tw: -0.8, af: [-36, 40], cw: 30, hit: 1 },
+    { d: 4, hn: [14.2, 9], w: 6, lean: 19, tw: -0.7, af: [-30, 42], cw: 26 },
+    { d: 3, hn: [11, 9.6], w: 10, lean: 14, tw: -0.2, af: [-6, 44], cw: 20 },
+    { d: 3, hn: [8.6, 10], w: 14, lean: 11, tw: 0, af: [14, 44], cw: 17 },
+  ], LG.crouch());
+
+  // heavy: up on the toes, the stomp, the drop, a bounce, and back to guard (30 ticks)
+  const HV = [
+    { d: 5, hn: [3, -3], w: 96, lean: -2, tw: 0.3, cw: -4 },
+    { d: 4, hn: [-3, -11.5], w: 150, lean: -9, tw: 0.6, open: 0.8, cw: -12 },
+    { d: 2, hn: [10, -6.5], w: -34, lean: 14, tw: 0, open: 1.3, hd: 10, cw: 0, smear: [150, -34], hit: 1 },
+    { d: 2, hn: [12.5, 3], w: -44, lean: 21, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
+    { d: 5, hn: [12, 4.6], w: -46, lean: 22, tw: -0.6, cw: 30, hit: 1 },
+    { d: 4, hn: [12, 3.4], w: -38, lean: 19, tw: -0.5, cw: 22 },
+    { d: 4, hn: [9.5, 3], w: 4, lean: 10, tw: -0.2, cw: 12 },
+    { d: 4, hn: [7.5, 3.5], w: 72, lean: 4, tw: 0.2, cw: 4 },
+  ];
+  atk('heavy_stand', HV, LG.stand([[-1, 31], [-2, 32.8], [3.8, 29.6], [4.8, 27], [4.6, 26.8], [4, 27.8], [2, 29.6], [0.5, 31]],
+    [F0, { fn: peel(6, 22), ff: peel(-6, 22) }, { fn: [10, 6, -10], ff: peel(-6, 14) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 22) }, { fn: [9.5, 4.4, 0], ff: peel(-6, 10) }, { fn: [7, ANK, 0], ff: [-6, ANK, 0] }]), { grip2: true });
+  atk('heavy_air', HV, LG.air([{ fn: [6, 10, 20], ff: [-4, 8.5, 56] }, { fn: [7, 14, 14], ff: [-2, 12, 60] }, { fn: [8, 9, 0], ff: [-4, 8, 50] }, { fn: [7.5, 1.6, -16], ff: [1, 2.6, 4] }, { fn: [7, 1.2, -14], ff: [0.5, 2.2, 6] }, { fn: [7, 3, -6], ff: [-2, 4, 20] }, { fn: [6.5, 6, 8], ff: [-4.5, 7, 44] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }]), { grip2: true });
+  atk('heavy_crouch', [
+    { d: 5, hn: [5, 1], w: 56, lean: 8, tw: 0.3, cw: 12 },
+    { d: 4, hn: [1.5, -5], w: 80, lean: 2, tw: 0.5, cw: 8 },
+    { d: 2, hn: [11, 2], w: -6, lean: 14, tw: -0.2, cw: 16, smear: [80, -6], hit: 1 },
+    { d: 2, hn: [13, 7.5], w: -14, lean: 22, tw: -0.6, cw: 24, hit: 1, rem: 1 },
+    { d: 5, hn: [12.6, 8.6], w: -16, lean: 24, tw: -0.6, cw: 30, hit: 1 },
+    { d: 4, hn: [12.6, 7.8], w: -12, lean: 21, cw: 24 },
+    { d: 4, hn: [10.5, 8.5], w: 2, lean: 15, cw: 20 },
+    { d: 4, hn: [8.6, 10], w: 14, lean: 11, cw: 17 },
+  ], LG.crouch(), { grip2: true });
+
+  // thrust: a true lunge. The rear foot never moves; the hips travel, the front foot flies out and lands, and he
+  // recovers back along the same line to en garde (20 ticks)
+  const TU = [
+    { d: 4, hn: [-4.5, 6], w: 4, lean: -6, tw: 0.8, af: [-46, 64], cw: -10 },
+    { d: 2, hn: [11, 3.6], w: 0, lean: 10, tw: -0.5, af: [-60, 30], cw: 10, smear: 1, hit: 1 },
+    { d: 5, hn: [15.6, 2.6], w: 0, lean: 21, tw: -1, af: [-76, 14], cw: 26, hit: 1, rem: 1 },
+    { d: 3, hn: [15.4, 3], w: 0, lean: 20, tw: -1, af: [-72, 16], cw: 20, hit: 1 },
+    { d: 3, hn: [9, 4.4], w: 2, lean: 9, tw: -0.2, af: [-40, 40], cw: 8 },
+    { d: 3, hn: [4, 6.4], w: 10, lean: 1, tw: 0.4, af: [-10, 40], cw: 2 },
+  ];
+  atk('thrust_stand', TU, LG.stand([[-3, 30.2], [4, 28.4], [13, 23], [13.2, 22.6], [7, 27], [1, 30.6]],
+    [{ fn: [7, ANK, 0], ff: [-6, ANK, 0] }, { fn: [14, 5.2, -14], ff: [-6, ANK, 0] }, { fn: [22, ANK, 0], ff: [-6, ANK, 0] }, { fn: [22, ANK, 0], ff: [-6, ANK, 0] }, { fn: [15, 4.6, -8], ff: [-6, ANK, 0] }, { fn: [8, ANK, 0], ff: [-6, ANK, 0] }]));
+  atk('thrust_air', TU, LG.air([{ fn: [6, 10, 20], ff: [-4, 8.5, 56] }, { fn: [3, 7, 40], ff: [-7, 9, 66] }, { fn: [-2, 5.5, 58], ff: [-11, 9.5, 78] }, { fn: [-2.5, 5.5, 60], ff: [-11.5, 9.5, 78] }, { fn: [2, 6.5, 40], ff: [-8, 9, 66] }, { fn: [5.5, 8.5, 18], ff: [-5, 8, 54] }]));
+  atk('thrust_crouch', [
+    { d: 4, hn: [-3, 9], w: 2, lean: 6, tw: 0.8, af: [30, 44], cw: 12 },
+    { d: 2, hn: [11, 8], w: 0, lean: 18, tw: -0.5, af: [-10, 50], cw: 20, smear: 1, hit: 1 },
+    { d: 5, hn: [15.6, 7], w: 0, lean: 27, tw: -1, af: [-50, 40], cw: 30, hit: 1, rem: 1 },
+    { d: 3, hn: [15.4, 7.4], w: 0, lean: 26, tw: -1, af: [-46, 40], cw: 26, hit: 1 },
+    { d: 3, hn: [10, 8.6], w: 4, lean: 16, tw: -0.2, af: [-10, 46], cw: 20 },
+    { d: 3, hn: [8.6, 10], w: 12, lean: 11, tw: 0, af: [16, 44], cw: 17 },
+  ], LG.crouch());
+
+  // stab: a short, fast jab with a half step (12 ticks)
+  const SB = [
+    { d: 2, hn: [-2, 4], w: 14, lean: -3, tw: 0.5, af: [20, 40], cw: -4 },
+    { d: 2, hn: [11, 2.4], w: 0, lean: 8, tw: -0.4, af: [-20, 44], cw: 8, smear: 1, hit: 1 },
+    { d: 3, hn: [15.2, 2.2], w: 0, lean: 13, tw: -0.8, af: [-40, 34], cw: 14, hit: 1, rem: 1 },
+    { d: 2, hn: [9, 3.6], w: 6, lean: 6, tw: -0.2, af: [-16, 36], cw: 8 },
+    { d: 3, hn: [5, 5.4], w: 20, lean: 2, tw: 0.2, af: [4, 22], cw: 3 },
+  ];
+  atk('stab_stand', SB, LG.stand([[-1, 31], [2, 30], [3.6, 29.4], [2, 30.2], [0.5, 31]], [F0, { fn: [8.5, 4.2, -8], ff: peel(-6, 8) }, { fn: [9.5, ANK, 0], ff: peel(-6, 18) }, { fn: [9.5, ANK, 0], ff: peel(-6, 8) }, { fn: [7, 3.5, 0], ff: [-6, ANK, 0] }]));
+  atk('stab_air', SB, LG.air([{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [8, 7, 0], ff: [-7, 8, 62] }, { fn: [9.5, 4.5, -10], ff: [-9.5, 8.5, 70] }, { fn: [8, 6, 0], ff: [-7.5, 8, 62] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }]));
+  atk('stab_crouch', [
+    { d: 2, hn: [0, 9], w: 10, lean: 8, tw: 0.5, af: [28, 44], cw: 14 },
+    { d: 2, hn: [11, 8], w: 0, lean: 15, tw: -0.4, af: [0, 50], cw: 20, smear: 1, hit: 1 },
+    { d: 3, hn: [15.2, 7.4], w: 0, lean: 20, tw: -0.8, af: [-30, 44], cw: 24, hit: 1, rem: 1 },
+    { d: 2, hn: [10, 8.6], w: 6, lean: 14, af: [0, 46], cw: 20 },
+    { d: 3, hn: [8.6, 10], w: 14, lean: 11, af: [16, 44], cw: 17 },
+  ], LG.crouch());
+
+  // ---- the long-blade carry. A great sword is never held out one-handed: it rides on the near shoulder with both hands
+  // on the grip, lifts off as he falls and thumps back down on landing. Same legs, spines and timing as the frames these
+  // replace; the game plays `<name>_L` when the weapon in hand is long.
+  const SHO = { hn: [8, 6.5], w: 146 };
+  const two = (name, over) => def(name + '_L', RAW[name].f.map((f, i) => ({ ...f, grip2: true, afFront: true, ...SHO, ...(typeof over === 'function' ? over(f, i) : Array.isArray(over) ? over[i] : over || {}) })), RAW[name].o);
+  two('idle'); two('idleTurn'); two('runStart'); two('turn'); two('landSoft'); two('landRun'); two('crouchIn'); two('crouch'); two('crouchOut');
+  two('run', (f, i) => ({ hn: [8, i % 8 === 3 || i % 8 === 4 ? 7.5 : 6.5], w: i % 8 >= 2 && i % 8 <= 4 ? 153 : 146 }));           // the blade bounces on the shoulder as each foot takes the weight
+  two('stop', [{ w: 162 }, { w: 135 }, {}, {}]);
+  two('dash', [{}, { w: 162 }, { w: 162 }, { w: 135 }, {}]);
+  two('jump', [{ w: 153 }, {}, { hn: [8, 7], w: 162 }]);
+  two('apex', [{ w: 153 }, {}, { hn: [8, 5.5] }, { hn: [7, 6], w: 135 }]);       // never steeper than the diagonal: the blade stays clear of the bun and the face
+  two('fall', { hn: [6.5, 5.5], w: 135 });
+  two('preland', { hn: [7, 6], w: 135 });
+  two('land', [{ hn: [8.5, 7.5], w: 162 }, { hn: [8, 7], w: 153 }, {}, {}]);
+  return A;
+}
+const RUNW = -152; // at a run the blade trails low behind him
+
+// ---------------------------------------------------------------- weapons
+// Each weapon is rasterised straight onto the grid at every allowed angle, grip at the origin. u runs hilt to tip,
+// n is the back of the blade (the cutting edge is on the other side). k scales the design (used for the menu icons).
+const STL = P.steel, GD = P.gold, IR = P.iron;
+function blade(L, h, u, n, o) {
+  const pts = [], ws = [], N = 12;
+  for (let i = 0; i <= N; i++) { const t = i / N, d = lerp(o.from, o.to, t), rem = o.to - d; pts.push(add(add(h, u, d), n, (o.curve || 0) * t * t)); ws.push(rem < o.tip ? lerp(o.point ?? 0.9, o.w, rem / o.tip) : o.w); }
+  rb(L, pts, ws, (s, uu, x, y, nx, ny) => {
+    if (o.single) { if (s > 0.25) return STL[4]; if (o.fuller && s < -0.05 && s > -0.6 && uu < o.fuller) return STL[1]; return s < -0.55 ? STL[2] : STL[3]; }
+    if (o.fuller && Math.abs(s) < 0.24 && uu < o.fuller) return STL[1];
+    const lit = (nx * LIGHT[0] + ny * LIGHT[1]) * s; return lit > 0.1 ? STL[4] : lit < -0.1 ? STL[o.dark ?? 2] : STL[3];
+  }, { flat: true });
+}
+const bar = (L, a, b, w, R, i = 2) => rb(L, [a, b], [w, w], band(R, i, { hi: 0.2, lo: 0.2 }), { flat: true });
+const knob = (L, c, r, R, i = 2) => L.ellipse(c[0], c[1], r, r, (x, y, a, b) => R[clamp(i + (a * 0.5 - b * 0.7 > 0.3 ? 1 : a * 0.5 - b * 0.7 < -0.45 ? -1 : 0), 0, R.length - 1)]);
+export const WEAPONS = {
+  // plain road steel: brass cross, worn leather, a nick in the edge
+  shortsword: { cls: 'slash', reach: 20, draw: (L, h, u, n, k = 1) => {
+    bar(L, add(h, u, -2.6 * k), add(h, u, 2.4 * k), 2 * k, P.leather, 3); knob(L, add(h, u, -3.8 * k), 1.5 * k, GD, 2);
+    blade(L, h, u, n, { from: 3.2 * k, to: 20 * k, w: 3.3 * k, tip: 4.5 * k }); bar(L, add(add(h, u, 2.8 * k), n, -3.8 * k), add(add(h, u, 2.8 * k), n, 3.8 * k), 1.9 * k, GD, 2);
+    L.px(...add(add(h, u, 12 * k), n, -1.6 * k), STL[1]); } },
+  // the gallery sabre: a curved single edge with a dark fuller and a brass D-guard over the knuckles
+  saber: { cls: 'slash', reach: 24, draw: (L, h, u, n, k = 1) => {
+    bar(L, add(h, u, -2.6 * k), add(h, u, 2.2 * k), 2 * k, P.leather, 2);
+    blade(L, h, u, n, { from: 3 * k, to: 24 * k, w: 3 * k, tip: 6 * k, curve: 3.4 * k, single: true, fuller: 14 * k, point: 0.7 });
+    const g0 = add(add(h, u, 2.8 * k), n, 1.6 * k), g1 = add(add(h, u, 2.8 * k), n, -3.4 * k), g2 = add(add(h, u, -0.6 * k), n, -4.2 * k), g3 = add(add(h, u, -3.4 * k), n, -1.4 * k);
+    rb(L, [g0, g1, g2, g3], [1.8 * k, 1.8 * k, 1.5 * k, 1.5 * k], band(GD, 2, { hi: 0.2, lo: 0.2 }), { flat: true }); knob(L, add(h, u, -3.4 * k), 1.3 * k, GD, 3); } },
+  // the mourner's mace: black iron flanges on an oxblood haft, two cold highlights and a bloom of rust
+  mace: { cls: 'slash', reach: 20, head: 16, draw: (L, h, u, n, k = 1) => {
+    bar(L, add(h, u, -3 * k), add(h, u, 13 * k), 2 * k, P.leather, 3); knob(L, add(h, u, -3.6 * k), 1.3 * k, IR, 3); bar(L, add(h, u, 11.4 * k), add(h, u, 12.8 * k), 3 * k, IR, 3);
+    const c = add(h, u, 16 * k);
+    for (const a of [0, 60, 120, 180, 240, 300]) { const r = rad(a), d = [u[0] * Math.cos(r) - u[1] * Math.sin(r), u[1] * Math.cos(r) + u[0] * Math.sin(r)], lit = d[0] * LIGHT[0] + d[1] * LIGHT[1]; rb(L, [add(c, d, 1.5 * k), add(c, d, 4.6 * k)], [3 * k, 2 * k], () => IR[lit > 0.35 ? 3 : lit > -0.2 ? 2 : 1], { flat: true }); if (lit > 0.5) L.px(...add(c, d, 4.2 * k), IR[4]); }
+    L.ellipse(c[0], c[1], 2.7 * k, 2.7 * k, (x, y, a, b) => IR[a * 0.5 - b * 0.7 > 0.25 ? 2 : 1]); L.px(c[0] + 0.8 * k, c[1] - 1.2 * k, IR[4]); L.px(c[0] - 1.4 * k, c[1] + 1.4 * k, P.rust[1]); L.px(c[0] - 0.4 * k, c[1] + 2.2 * k, P.rust[0]);
+    bar(L, add(h, u, 20.4 * k), add(h, u, 21.6 * k), 1.6 * k, IR, 3); } },
+  // the vesper rapier: a needle of a blade behind a gilt cup, straight quillons and a knuckle bow
+  rapier: { cls: 'thrust', reach: 29, draw: (L, h, u, n, k = 1) => {
+    bar(L, add(h, u, -2.6 * k), add(h, u, 2 * k), 1.8 * k, IR, 2); knob(L, add(h, u, -3.8 * k), 1.5 * k, GD, 3);
+    blade(L, h, u, n, { from: 3.6 * k, to: 29 * k, w: 1.9 * k, tip: 9 * k, point: 0.8 });
+    bar(L, add(add(h, u, 1.9 * k), n, -4.6 * k), add(add(h, u, 1.9 * k), n, 4.6 * k), 1.2 * k, GD, 2);
+    rb(L, [add(add(h, u, 2.4 * k), n, -3.2 * k), add(add(h, u, -1 * k), n, -4 * k), add(add(h, u, -3.6 * k), n, -1.2 * k)], [1.2 * k, 1.2 * k, 1.2 * k], band(GD, 2, { hi: 0.2, lo: 0.2 }), { flat: true });
+    rb(L, [add(add(h, u, 3 * k), n, -3.4 * k), add(h, u, 4.4 * k), add(add(h, u, 3 * k), n, 3.4 * k)], [2.2 * k, 3.4 * k, 2.2 * k], (s, uu, x, y, nx, ny) => GD[s > 0.2 ? 4 : s < -0.5 ? 2 : 3], { flat: true }); } },
+  // the undercroft claymore: a long grip in oxblood leather, down-swept iron quillons, a blunt ricasso, a fuller
+  claymore: { cls: 'heavy', reach: 38, draw: (L, h, u, n, k = 1) => {
+    bar(L, add(h, u, -7 * k), add(h, u, 2.4 * k), 2.3 * k, P.leather, 3); for (let d = -5.5; d < 2; d += 2.5) L.px(...add(h, u, d * k), P.leather[1]); knob(L, add(h, u, -8.4 * k), 2 * k, IR, 3);
+    blade(L, h, u, n, { from: 3 * k, to: 9 * k, w: 3 * k, tip: 0.01, dark: 1 }); blade(L, h, u, n, { from: 8.6 * k, to: 38 * k, w: 5 * k, tip: 7 * k, fuller: 18 * k });
+    for (const s of [-1, 1]) { const e = add(add(h, u, 5.6 * k), n, s * 6 * k); rb(L, [add(add(h, u, 2.8 * k), n, s * 0.6 * k), e], [2.4 * k, 1.8 * k], band(IR, 3, { hi: 0.2, lo: 0.2 }), { flat: true }); knob(L, e, 1.3 * k, IR, 3); }
+    L.px(...add(h, u, 2.8 * k), IR[4]); } },
+  // the gravedigger's bodkin: a narrow spike on a green-bronze hilt
+  dagger: { cls: 'stab', reach: 13, draw: (L, h, u, n, k = 1) => {
+    bar(L, add(h, u, -2.4 * k), add(h, u, 1.8 * k), 1.9 * k, P.leather, 2); knob(L, add(h, u, -3.3 * k), 1.4 * k, P.verdigris, 1);
+    blade(L, h, u, n, { from: 2.6 * k, to: 13 * k, w: 2.8 * k, tip: 9.4 * k, point: 0.6 }); bar(L, add(add(h, u, 2.2 * k), n, -2.6 * k), add(add(h, u, 2.2 * k), n, 2.6 * k), 1.7 * k, P.verdigris, 1); } },
+};
+// a weapon as an image with its grip at (ox, oy). gloved = lay the knuckles of the sword hand over the grip.
+export function weaponImg(id, ai, o = {}) {
+  const F = new Frame(144, 144, 72, 72), a = ANGLES[ai], u = a.u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5], k = o.k || 1;
+  F.part((L) => { WEAPONS[id].draw(L, h, u, n, k); if (o.gloved !== false) { const G = P.glove; for (const [s, c] of [[1.3, G[3]], [0.3, G[3]], [-0.7, G[2]], [-1.7, G[1]]]) L.px(...add(add(h, n, s), u, 0.2), c); L.px(...add(add(h, n, 0.4), u, 1.2), G[2]); L.px(...add(add(h, n, 0.4), u, -0.9), G[2]); } });
+  F.finish({ selout: false });
+  return F;
+}
+
+// menu and pickup icons: every weapon laid on the same diagonal and scaled to the same span, so they sit on one grid
+const SPAN = { shortsword: 24, saber: 31, mace: 25.5, rapier: 33, claymore: 46.5, dagger: 16.6 };
+for (const id of Object.keys(WEAPONS)) WEAPONS[id].icon = () => { const F = weaponImg(id, 5, { k: clamp(23.5 / SPAN[id], 0.5, 1.35), gloved: false }), b = F.img.bounds(); return { img: F.img, ox: b.x - 1, oy: b.y + b.h + 1 }; };
+
+// ---- smears: what the eye is given instead of the blade on the one frame it moves too fast to draw
+const TR = P.smear, dseg = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / l2); return Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t); };
+function sweepPath(T, h0, h1, a0, a1, reach, sq = 1, N = 40) { const pts = []; for (let s = 0; s <= N; s++) { const t = s / N, a = rad(lerp(a0, a1, t)), h = mixv(h0, h1, Math.min(1, t * 1.15)), u = [Math.cos(a), -Math.sin(a) * sq]; pts.push({ t, h: T(h), u, tip: T(add(h, u, reach)) }); } return pts; }
+// a bold crescent: white along its leading edge, thick where the blade is now, tapering to a point where it began, the tail breaking into slivers
+function crescent(img, path, reach, o = {}) {
+  const N = path.length - 1, th = (t) => reach * (o.thick ?? 0.38) * Math.pow(t, 1.25) + 0.9 * t, inner = path.map((p) => add(p.tip, p.u, -th(p.t))), last = path[N];
+  img.poly([...path.map((p) => p.tip), ...inner.slice().reverse()], (x, y) => {
+    const px = x + 0.5, py = y + 0.5; let best = 0, bd = Infinity; for (let s = 0; s <= N; s++) { const d = dseg(px, py, inner[s], path[s].tip); if (d < bd) { bd = d; best = s; } }
+    const p = path[best], t = p.t, dout = Math.hypot(px - p.tip[0], py - p.tip[1]);
+    if (t < 0.46) { if (Math.floor(dout / 1.5) % 2 === 1) return 0; if (t < 0.2 && ((x + y) & 1)) return 0; }
+    if (dseg(px, py, inner[N], last.tip) < 2.1) return TR[3];
+    if (dout < 1.6) return TR[t > 0.5 ? 3 : t > 0.24 ? 2 : 1];
+    return TR[t > 0.74 ? 2 : t > 0.44 ? 1 : 0];
+  });
+  // the blade on this frame: a bare white streak, no hilt detail
+  rb(img, [add(last.h, last.u, 3), add(last.tip, last.u, -th(1) + 1)], [2, 2], () => TR[3], { flat: true });
+  rb(img, [add(last.h, last.u, 1), add(last.h, last.u, 3)], [2, 2], () => TR[2], { flat: true });
+}
+const remnant = (img, path, from = 0.4) => { for (const p of path) { if (p.t < from) continue; const x = Math.floor(p.tip[0]), y = Math.floor(p.tip[1]); if (p.t > 0.78 || ((x + y) & 1) === 0) img.px(x, y, TR[p.t > 0.78 ? 1 : 0]); } };
+// the mace: a round-headed comet
+function comet(img, path, head) {
+  const N = path.length - 1, c = path.map((p) => add(p.h, p.u, head)), r = (t) => 0.5 + 3.4 * Math.pow(t, 0.85), end = c[N], b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+  for (const q of c) { b.x0 = Math.min(b.x0, q[0] - 6); b.y0 = Math.min(b.y0, q[1] - 6); b.x1 = Math.max(b.x1, q[0] + 6); b.y1 = Math.max(b.y1, q[1] + 6); }
+  img.fill(b.x0, b.y0, b.x1, b.y1, (x, y) => {
+    const px = x + 0.5, py = y + 0.5, de = Math.hypot(px - end[0], py - end[1]); if (de < 2.6) return TR[3]; if (de < 4.3) return TR[2];
+    let best = -1, bm = 1; for (let s = 0; s <= N; s++) { const m = Math.hypot(px - c[s][0], py - c[s][1]) / r(path[s].t); if (m < bm) { bm = m; best = s; } }
+    if (best < 0) return 0; const t = path[best].t;
+    if (t < 0.5 && ((bm > 0.35 && bm < 0.7) || (t < 0.22 && ((x + y) & 1)))) return 0;
+    return TR[t > 0.8 ? (bm < 0.5 ? 3 : 2) : t > 0.5 ? (bm < 0.45 ? 2 : 1) : t > 0.25 ? 1 : 0];
+  });
+  rb(img, [add(path[N].h, path[N].u, 2), add(end, path[N].u, -3)], [1.4, 1.4], () => TR[1], { flat: true });
+}
+// thrust and stab: a long tapered spike along the line, a diamond of light at the point
+function spike(img, p0, p1, o = {}) {
+  const d = sub(p1, p0), l = len(d) || 1, u = [d[0] / l, d[1] / l], n = [-u[1], u[0]], hw = (e) => lerp(o.w ?? 2, 0.45, e);
+  const poly = []; for (let i = 0; i <= 8; i++) poly.push(add(add(p0, u, (l * i) / 8), n, hw(i / 8))); for (let i = 8; i >= 0; i--) poly.push(add(add(p0, u, (l * i) / 8), n, -hw(i / 8)));
+  img.poly(poly, (x, y) => { const w = sub([x + 0.5, y + 0.5], p0), e = (w[0] * u[0] + w[1] * u[1]) / l, s = Math.abs(w[0] * n[0] + w[1] * n[1]); if (e < 0.16 && ((x + y) & 1)) return 0; return s < 0.62 ? TR[e > 0.3 ? 3 : 2] : TR[e > 0.55 ? 2 : e > 0.25 ? 1 : 0]; });
+  for (const [e, off, ln, c] of [[0.05, 3.2, 0.2, 0], [0.24, -3.4, 0.26, 1], [0.5, 2.6, 0.13, 1]]) rb(img, [add(add(p0, u, l * e), n, off), add(add(p0, u, l * (e + ln)), n, off)], [1, 1], () => TR[c], { flat: true });
+  flash(img, p1, 2);
+}
+function flash(img, c, r) { const cx = Math.floor(c[0]), cy = Math.floor(c[1]); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const m = Math.abs(x) + Math.abs(y); if (m <= r) img.px(cx + x, cy + y, m < r ? TR[3] : TR[2]); } }
+
+// ---------------------------------------------------------------- bake
+const boxOf = (img, F, pad = 0) => { const b = img.bounds(); return b ? [b.x - F.ox - pad, b.y - F.oy - pad, b.w + pad * 2, b.h + pad * 2] : null; };
+const union = (a, b) => { if (!a) return b; if (!b) return a; const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]); return [x0, y0, Math.max(a[0] + a[2], b[0] + b[2]) - x0, Math.max(a[1] + a[3], b[1] + b[3]) - y0]; };
+// the weapon angle for a blade of this reach: the keyed angle, or the nearest allowed angle that keeps the point off the floor
+function floorSafe(pose, hand, reach) {
+  if (pose.air || hand[1] + ANGLES[pose.wi].u[1] * reach <= -1) return pose.wi;
+  let b = pose.wi, bd = 999; ANGLES.forEach((a, i) => { if (hand[1] + a.u[1] * reach > -1) return; const d = Math.abs(((ANGLES[pose.wi].deg - a.deg + 540) % 360) - 180); if (d < bd) { bd = d; b = i; } }); return b;
+}
+export function bakeHero() {
+  const AN = buildAnims(), atlas = new Atlas(1024), anims = {}, preview = [], weapons = {}, drawn = {};
+  for (const [name, an] of Object.entries(AN)) {
+    const out = (anims[name] = { frames: [], dur: an.dur, loop: !!an.loop, sc: [], sh: [], hd: [], wa: [], wm: [], wl: [], ey: [] }); drawn[name] = [];
+    an.frames.forEach((pose, i) => {
+      const F = drawHero(pose), key = `${name}_${i}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
+      const hand = pose.wpos ? [pose.wpos[0], -pose.wpos[1]] : F.anchors.hand;
+      out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 21], ['wm', 30], ['wl', 39]]) out[k].push(pose.smear ? -1 : floorSafe(pose, hand, reach)); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
+      drawn[name].push({ F, pose, hand }); preview.push({ img: F.img, ox: F.ox, oy: F.oy, name, i, pose, F });
+    });
+  }
+  // the blink: two pixels laid over the eye by the game at random
+  { const b = new Img(2, 1); b.px(0, 0, FACES.blink.w); b.px(1, 0, FACES.blink.e); atlas.add('blink', b, { ox: 0, oy: 0 }); }
+  for (const [id, wp] of Object.entries(WEAPONS)) {
+    const out = (weapons[id] = { cls: wp.cls, reach: wp.reach, frames: [], trails: {}, hit: {} });
+    ANGLES.forEach((a, ai) => { const F = weaponImg(id, ai), key = `w_${id}_${ai}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy }); out.frames.push(key); });
+    for (const st of ['stand', 'crouch', 'air']) {
+      const name = `${wp.cls}_${st}`, D = drawn[name]; out.trails[name] = {}; out.hit[name] = {};
+      D.forEach(({ F, pose, hand }, i) => {
+        const T = (q) => [q[0] + F.ox, q[1] + F.oy], hc = [Math.floor(hand[0]) + 0.5, Math.floor(hand[1]) + 0.5], u = ANGLES[floorSafe(pose, hand, wp.reach > 30 ? 39 : wp.reach > 21 ? 30 : 21)].u, tip = add(hc, u, wp.reach), thr = wp.cls === 'thrust' || wp.cls === 'stab';
+        const wbox = [Math.min(hc[0], tip[0]) - 3, Math.min(hc[1], tip[1]) - 3, Math.abs(tip[0] - hc[0]) + 6, Math.abs(tip[1] - hc[1]) + 6].map(Math.round);
+        let img = null;
+        if (pose.smear) {
+          img = new Img(F.w, F.h); const prev = D[i - 1], h0 = [Math.floor(prev.hand[0]) + 0.5, Math.floor(prev.hand[1]) + 0.5];
+          if (thr) spike(img, T(add(h0, u, 2)), T(add(hc, u, wp.reach + 3)), { w: wp.cls === 'stab' ? 1.7 : 2.1 });
+          else { const [a0, a1] = pose.smear, path = sweepPath(T, h0, hc, a0, a1, wp.reach, pose.sweep || 1); if (wp.head) comet(img, path, wp.head); else crescent(img, path, wp.reach, { thick: wp.cls === 'heavy' ? 0.34 : 0.4 }); }
+        } else if (pose.rem) {
+          img = new Img(F.w, F.h); const pp = D[i - 1], p0 = D[i - 2], h0 = [Math.floor(p0.hand[0]) + 0.5, Math.floor(p0.hand[1]) + 0.5], h1 = [Math.floor(pp.hand[0]) + 0.5, Math.floor(pp.hand[1]) + 0.5];
+          if (thr) { flash(img, T(add(hc, u, wp.reach + 1)), 1); const a = T(add(h1, u, 4)), b = T(add(hc, u, 1)); for (let x = Math.floor(a[0]); x < b[0]; x += 2) img.px(x, Math.floor(a[1]) + 2, TR[0]); }
+          else { const [a0, a1] = pp.pose.smear, path = sweepPath(T, h0, h1, a0, a1, wp.head || wp.reach, pp.pose.sweep || 1); remnant(img, path, 0.45); }
+        }
+        if (img && img.bounds()) { const key = `t_${id}_${st}_${i}`; atlas.add(key, img, { ox: F.ox, oy: F.oy }); out.trails[name][i] = key; }
+        if (pose.hit) out.hit[name][i] = pose.smear ? union(boxOf(img, F), null) : wbox;
+      });
+    }
+  }
+  return { atlas, anims, weapons, preview };
+}
+
+if (process.argv[1] && process.argv[1].endsWith('hero.mjs')) {
+  const { preview, atlas, weapons, anims } = bakeHero(), built = atlas.build();
+  const only = process.argv[2] || '', cols = +(process.argv[3] || 8), wid = process.argv[4], bg = process.argv[5];
+  const fr = (k) => { const f = built.frames[k]; return [built.img.crop(f.x, f.y, f.w, f.h), f]; };
+  const pickF = process.env.FR ? process.env.FR.split(',').map(Number) : null;
+  const list = preview.filter((p) => p.name.startsWith(only) && (!pickF || pickF.includes(p.i))).map((p) => {
+    const m = /^(slash|thrust|heavy|stab)_/.exec(p.name), id = wid || (m ? { slash: 'shortsword', thrust: 'rapier', heavy: 'claymore', stab: 'dagger' }[m[1]] : 'shortsword'), W = weapons[id], an = anims[p.name];
+    const img = new Img(p.img.w + 80, p.img.h), ox = p.ox + 40; img.blit(p.img, 40, 0);
+    const tk = W.trails[p.name] && W.trails[p.name][p.i]; if (tk) { const [im, f] = fr(tk); img.blit(im, ox - f.ox, p.oy - f.oy); }
+    const wa = W.reach > 30 ? an.wl : W.reach > 21 ? an.wm : an.wa; if (wa[p.i] >= 0) { const [im, f] = fr(W.frames[wa[p.i]]); img.blit(im, ox + an.hd[p.i][0] - f.ox, p.oy + an.hd[p.i][1] - f.oy); }
+    if (process.env.HITS && W.hit[p.name] && W.hit[p.name][p.i]) { const h = W.hit[p.name][p.i]; for (let x = 0; x < h[2]; x++) { img.px(ox + h[0] + x, p.oy + h[1], C('#ff3060')); img.px(ox + h[0] + x, p.oy + h[1] + h[3] - 1, C('#ff3060')); } for (let y = 0; y < h[3]; y++) { img.px(ox + h[0], p.oy + h[1] + y, C('#ff3060')); img.px(ox + h[0] + h[2] - 1, p.oy + h[1] + y, C('#ff3060')); } }
+    return { img, ox, oy: p.oy };
+  });
+  const cell = [+(process.env.CW || 112), +(process.env.CH || 92)];
+  sheet(list, { cols, cell, origin: [+(process.env.OX || 46), cell[1] - 8], bg: bg === 'hall' ? ['#3a2030', '#4a2a3c'] : bg === 'night' ? ['#17152a', '#1f1d36'] : undefined }).save(process.env.OUT || '/tmp/out/hero_sheet.png', +(process.env.SC || 3));
+  console.log('frames', preview.length, 'atlas', built.img.w, built.img.h, 'sprites', Object.keys(built.frames).length);
+}
