@@ -75,15 +75,22 @@ function ledge(img, x0, x1, y, R = S, base = 4) { // stone ledge 6 px thick with
   for (let x = x0; x < x1; x++) for (let j = 0; j < 6; j++) img.px(x, y + j, idx(R, j === 0 ? base + 3 : j === 1 ? base + 1 : j === 5 ? base - 3 : base - (j === 4 ? 1 : 0) - ((x - x0) % 16 === 15 ? 1 : 0)));
   for (const cx of [x0 + 3, x1 - 8]) for (let j = 0; j < 7; j++) for (let i = 0; i < 5 - (j >> 1); i++) img.px(cx + i + (cx === x0 + 3 ? 0 : (j >> 1)), y + 6 + j, idx(R, base - 1 - (j > 4 ? 1 : 0) + (i === 0 ? 1 : 0)));
 }
-// The gate tower: a drum. Its stones are set out by angle, so they narrow toward both edges as the wall turns away.
+// The gate tower: a drum, seen from its foot. Its stones are set out by angle, so they narrow toward both edges as
+// the wall turns away; its courses are rings seen from below, so they bow: level in the middle, dropping at the edges,
+// more the higher they are. Each stone takes ONE tone from where its middle faces, so the turn of the light steps
+// along the joints from course to course and never cuts a stone in two.
+export const drumSag = (u, y, yb) => Math.round((1.2 + 3.2 * (1 - y / yb)) * (1 - Math.sqrt(Math.max(0, 1 - u * u))));
 function drum(img, x0, w, y0, y1, R, base) {
-  const r = w / 2, n = 9, bh = 12, at = (i) => (Math.asin(clamp((i - r) / r, -1, 1)) / Math.PI + 0.5) * n;
-  for (let y = y0; y < y1; y++) { const j = Math.floor(y / bh), ly = y - j * bh, off = j % 2 ? 0.5 : 0, foot = y > y1 - 14 ? (y > y1 - 6 ? 3 : 2) : 0;
-    for (let i = -foot; i < w + foot; i++) { const ii = clamp(i, 0, w - 1), u = (ii + 0.5 - r) / r, k = Math.floor(at(ii) + off), joint = Math.floor(at(ii + 1) + off) !== k;
-      const band = u < -0.9 ? -2 : u < -0.5 ? -1 : u < 0.36 ? 0 : u < 0.9 ? 1 : 0; let t;
-      if (foot) t = base + (y === y1 - 14 || y === y1 - 6 ? 2 : y === y1 - 1 ? -2 : 0);
-      else if (ly === bh - 1 || joint) t = base - 1; else { const hv = hash(k, j, 12); t = base + (hv < 0.12 ? -1 : hv > 0.92 ? 1 : 0); if (ly === 0 && u > -0.4 && hv > 0.5) t += 1; }
-      img.px(x0 + i, y, idx(R, t + band)); } }
+  const r = w / 2, n = 9, bh = 12, at = (i) => (Math.asin(clamp((i + 0.5 - r) / r, -1, 1)) / Math.PI + 0.5) * n;
+  const edge = (u) => (u < -0.9 ? -2 : u < -0.45 ? -1 : u < 0.3 ? 0 : u < 0.9 ? 1 : 0);
+  for (let i = -3; i < w + 3; i++) { const ii = clamp(i, 0, w - 1), u = (ii + 0.5 - r) / r, course = (y) => Math.floor((y - drumSag(u, y, y1)) / bh);
+    for (let y = y0; y < y1; y++) { const foot = y > y1 - 14 ? (y > y1 - 6 ? 3 : 2) : 0;
+      if (i < -foot || i >= w + foot) continue;
+      if (foot) { img.px(x0 + i, y, idx(R, base + (y === y1 - 14 || y === y1 - 6 ? 2 : y === y1 - 1 ? -2 : 0) + edge(u))); continue; }
+      if (i !== ii) continue;
+      const j = course(y), off = j % 2 ? 0.5 : 0, k = Math.floor(at(i) + off), joint = i < w - 1 && Math.floor(at(i + 1) + off) !== k, uc = Math.sin((clamp((k + 0.5 - off) / n, 0, 1) - 0.5) * Math.PI); let t;
+      if (course(y + 1) !== j || joint) t = base - 1; else { const hv = hash(k, j, 12); t = base + (hv < 0.12 ? -1 : hv > 0.92 ? 1 : 0); if (course(y - 1) !== j && uc > -0.4 && hv > 0.5) t += 1; }
+      img.px(x0 + i, y, idx(R, t + edge(uc))); } }
 }
 const WORN = [[0, 96], [150, 236], [330, 524], [600, 704], [736, 992], [1392, 1600], [1690, 1996]], COB = [7, 9, 6, 8, 10, 7, 6, 9, 8];
 const worn = (x) => WORN.some(([a, b]) => x >= a && x < b);
@@ -157,7 +164,7 @@ export function paintRoad(room) {
   for (let x = gx; x < W; x++) for (let j = 0; j < 5; j++) if (gateD(x, 40 + j) > 14) back.px(x, 40 + j, idx(S, j === 0 ? 6 : j === 1 ? 5 : j === 4 ? 1 : 3));
   for (let y = 0; y < ty - 10; y++) { const j = Math.floor(y / 12), ly = y - j * 12, qw = j % 2 ? 11 : 18; for (let i = 0; i < qw; i++) back.px(gx + i, y, idx(S, i === 0 ? 2 : ly === 11 || i === qw - 1 ? 3 : ly === 0 ? 6 : j % 2 ? 4 : 5)); }
   drum(back, tX, tW, 0, ty, S, 4);
-  for (const yy of [40, 108]) for (let j = 0; j < 5; j++) for (let i = -2; i < tW + 2; i++) { const u = (i + 0.5) / tW; back.px(tX + i, yy + j, idx(S, (j === 0 ? 6 : j === 4 ? 2 : 4) + (u < 0.05 ? -2 : u < 0.25 ? -1 : u > 0.68 && u < 0.95 ? 1 : 0))); }
+  for (const yy of [40, 108]) for (let j = 0; j < 5; j++) for (let i = -2; i < tW + 2; i++) { const u = (i + 0.5) / tW, bow = drumSag(clamp((i + 0.5 - tW / 2) / (tW / 2), -1, 1), yy, ty); back.px(tX + i, yy + j + bow, idx(S, (j === 0 ? 6 : j === 4 ? 2 : 4) + (u < 0.05 ? -2 : u < 0.25 ? -1 : u > 0.68 && u < 0.95 ? 1 : 0))); }
   for (const yy of [62, 128]) { for (let j = 0; j < 18; j++) for (let i = 0; i < 3; i++) back.px(tX + 38 + i, yy + j, S[i === 2 ? 2 : 0]); for (let i = -2; i < 5; i++) { back.px(tX + 38 + i, yy + 7, S[0]); back.px(tX + 38 + i, yy + 8, S[i > 2 ? 2 : 0]); } back.px(tX + 37, yy + 18, S[6]); back.px(tX + 38, yy + 18, S[6]); back.px(tX + 39, yy + 18, S[6]); back.px(tX + 40, yy + 18, S[6]); }
   for (const [k, x, y] of [['moss', tX + 14, ty - 20], ['moss2', tX + 44, 108]]) heroStone(back, k, x, y, S, { rect: { x, y, w: 14, h: 6 }, force: true });
   for (let y = 0; y < ty - 14; y++) { back.px(tX - 1, y, S[1]); back.px(tX + tW, y, S[1]); } // contact lines
@@ -173,7 +180,9 @@ export function paintRoad(room) {
     if (gateD(x, pEnd) <= -10) { for (let i = -1; i <= 2; i++) { back.px(x + i, pEnd - 4, I[5]); back.px(x + i, pEnd - 3, I[2]); } back.px(x, pEnd, I[2]); back.px(x + 1, pEnd, I[4]); back.px(x, pEnd + 1, I[3]); back.px(x + 1, pEnd + 1, I[4]); back.px(x + 1, pEnd + 2, I[4]); back.px(x + 1, pEnd + 3, I[5]); } }
   banner(back, tX + tW + 17, 50, 14, 58);
   [[2300, 45, 1], [2440, 45, 3], [2596, 45, 0], [2650, 45, 4], [2384, 14, 2]].forEach(([x, y, k], i) => damp(lm, x, y, k, i % 2 === 1));
-  chain(back, 131 * TILE, ty - 2, tX + 8, 58, I, 9);
+  // the drawbridge chains: BOTH hang behind whoever crosses. The far one is a tone darker and thinner in the air.
+  chain(back, 131 * TILE, ty - 2, tX + 8, 58, [I[0], I[0], I[1], I[2], I[3], I[4]], 9);
+  chain(back, 131 * TILE + 6, ty - 1, tX + 30, 50, I, 9);
 
   // ============ tiles
   earth(tiles, 0, 0, W, H, { mask: (x, y) => sp(x, y) && mat(x) === 'earth', topAt: (x) => tcache[x] });
@@ -214,7 +223,7 @@ export function paintRoad(room) {
   for (let x = bx0; x < bx1; x++) { const y = deck + 15; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, S[0]); tiles.px(x, y - 1, S[1]); } }
   for (let x = 160 * TILE; x < W; x++) { tiles.px(x, 79, S[0]); tiles.px(x, 78, S[2]); tiles.px(x, 77, x % 8 < 4 ? S[4] : S[2]); }
 
-  // ============ front layer: tufts in front of the boots, the near jamb of the gate, the near chain
+  // ============ front layer: tufts in front of the boots, the near jamb of the gate
   { const GAP = [9, 14, 6, 21, 11, 17, 8, 26, 13, 7, 19]; let i = 0; for (let x = 4; x < W - 8; x += GAP[i++ % GAP.length]) { if (mat(x) !== 'earth' || tcache[x] >= H || worn(x) || worn(x + 8) || Math.abs(tcache[x + 8] - tcache[x]) > 2) continue; tuft(front, x, tcache[x], i * 3 + (i >> 2)); } }
   const jx = 160 * TILE - 10;
   coursed(front, jx, 0, W - jx, ty, S, { ...GW, shade: (x, y) => (y < 24 ? -1 : 0) });
@@ -222,18 +231,16 @@ export function paintRoad(room) {
   for (let y = 0; y < ty - 10; y++) { const j = Math.floor(y / 12), ly = y - j * 12, qw = j % 2 ? 12 : 19; for (let i = 0; i < qw; i++) front.px(jx + i, y, idx(S, i === 0 ? 1 : ly === 11 || i === qw - 1 ? 3 : ly === 0 ? 6 : j % 2 ? 4 : 5)); }
   for (let x = jx; x < W; x++) for (let j = 0; j < 5; j++) front.px(x, 40 + j, idx(S, j === 0 ? 6 : j === 1 ? 5 : j === 4 ? 1 : 3));
   banner(front, jx + 30, 50, 14, 58); heroStone(front, 'crack', jx + 70, 110, S, GW); heroStone(front, 'chipBL', jx + 60, 150, S, GW);
-  chain(front, 131 * TILE + 6, ty - 1, tX + 30, 50, I, 9);
 
   // ============ light, baked: each flame lifts what stands round it up its own ramp in hard bands
-  const RUINW = { bh: 8, bw: 18, gy: ty }, snap = (x, y) => {
-    if (x >= tX && x < tX + tW && y >= 0 && y < ty - 14) return [tX + Math.floor((x - tX) / 8) * 8 + 4, Math.floor(y / 12) * 12 + 6]; // the drum lights course by course
-    if (x >= gx && x < W && y >= 0 && y < ty) { if (back.get(x, y) !== wall0.get(x, y)) return null; const r = stoneRect(x, y, GW); return [r.x + r.w / 2, r.y + r.h / 2]; }
-    if (x >= 1696 && x < 1984 && y < ty) { const r = stoneRect(x, y, RUINW); return [r.x + r.w / 2, r.y + r.h / 2]; }
-    if (x >= bx0 && x < bx1 && y >= deck - 14 && y < deck) { const j = Math.floor((deck - 1 - y) / 6), o = (j % 2) * 9; return [Math.floor((x - o) / 18) * 18 + o + 9, deck - 4 - j * 6]; }
-    return null; };
-  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[11, 2], [26, 1]], 1, snap); if (e.x > gx) soot(lm, e.x, e.y - 46); lm.region(e.x - 20, e.y, e.x + 20, e.y + 5, (x) => (Math.abs(x - e.x) < 12 ? 1 : 0)); }
+  const LENS = [18, 18, 16, 14, 10, 6];
+  // Pools are clean stepped discs. On the drum the pool is measured on the unrolled wall: squeezed toward the edges
+  // and bowed with the courses, so it lies on the curve instead of on the picture.
+  const form = (x, y) => { if (x < tX || x >= tX + tW || y >= ty - 14) return null; const u = clamp((x + 0.5 - tX - tW / 2) / (tW / 2), -1, 1); return [tX + tW / 2 + Math.asin(u) * (tW / 2), y + 0.5 - drumSag(u, y, ty)]; };
+  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[11, 2], [26, 1]], 1, form, true); lm.region(e.x - 20, e.y, e.x + 20, e.y + 5, (x, y) => (Math.abs(x + 0.5 - e.x) < LENS[y - e.y] ? 1 : 0)); }
   for (let y = 0; y < ty; y++) for (let x = acx - aw / 2; x < acx + aw / 2; x++) if (gateD(x, y) <= -10) lm.up[y * W + x] = 0; // the passage stays dark
   const sh = shifter([S, E.earth, E.grass, E.wood, I, E.bark, E.leaf, E.carpet, E.gold]);
-  lm.apply(back, sh); lm.apply(tiles, sh);
+  const warm = { from: S, to: E.hall }; // stone inside a candle's pool takes the hall's candle-warmed ramp, step for step
+  lm.apply(back, sh, warm); lm.apply(tiles, sh, warm);
   return { back, tiles, front };
 }

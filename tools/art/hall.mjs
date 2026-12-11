@@ -183,13 +183,13 @@ export function paintHall(room) {
   for (const [nx, ny] of [[X0 - 12, FL], [SX + 4, GAL]]) { for (let j = 0; j < 36; j++) for (let i = 0; i < 8; i++) back.px(nx + i, ny - 36 + j, idx(Hh, 4 + (i > 5 ? 1 : i < 2 ? -1 : 0) + (j === 0 ? 1 : 0) - (j === 5 || j === 30 ? 2 : 0)));
     for (let j = 0; j < 3; j++) for (let i = -1; i < 9; i++) back.px(nx + i, ny - 39 + j, idx(Hh, j === 0 ? 6 : 4)); for (let j = 0; j < 5; j++) for (let i = 1 + (j === 0 || j === 4 ? 1 : 0); i < 7 - (j === 0 || j === 4 ? 1 : 0); i++) back.px(nx + i, ny - 44 + j, idx(Hh, i > 4 ? 6 : 4)); }
   // chandeliers (their rings are the ledges)
-  const plats = [];
+  const plats = [], rings = [];
   for (let ty = 0; ty < room.h; ty++) { let s = -1; for (let tx = 0; tx <= room.w; tx++) { const p = tx < room.w && room.at(tx, ty) === T.PLAT; if (p && s < 0) s = tx; if (!p && s >= 0) { plats.push([s, tx, ty]); s = -1; } } }
   for (const [x0, x1, ty] of plats) {
     const px0 = x0 * TILE, px1 = x1 * TILE, y = ty * TILE;
     if (ty === 18) { for (let x = px0; x < px1; x++) for (let j = 0; j < 6; j++) tiles.px(x, y + j, (x - px0) % 6 < 2 ? I[j === 0 ? 5 : 3] : j === 0 || j === 5 ? I[j === 0 ? 4 : 1] : 0); continue; } // iron grate over the drop
     if (px0 > SX || ty === 14) { for (let x = px0; x < px1; x++) for (let j = 0; j < 6; j++) tiles.px(x, y + j, idx(Hh, j === 0 ? 7 : j === 1 ? 6 : j === 5 ? 1 : 4 - ((x - px0) % 16 === 15 ? 1 : 0))); for (const cx of [px0 + 3, px1 - 9]) for (let j = 0; j < 8; j++) for (let i = 0; i < 6 - (j >> 1); i++) tiles.px(cx + i + (cx === px0 + 3 ? 0 : j >> 1), y + 6 + j, idx(Hh, 3 - (j > 5 ? 1 : 0) + (i === 0 ? 1 : 0))); continue; }
-    for (const l of chandelier(back, px0, px1, y, 32)) lights.push(l);
+    for (const l of chandelier(back, px0, px1, y, 32)) lights.push(l); rings.push([(px0 + px1) / 2, y, px1 - px0]);
   }
 
   // ============ tiles: dressed stone, lighter than any wall, sinking to ink below the floor line
@@ -215,17 +215,30 @@ export function paintHall(room) {
   // ============ front: door jambs the hero passes behind
   for (const [x0, y0d, h] of [[0, 22 * TILE, 5 * TILE], [W - 10, 22 * TILE, 5 * TILE], [W - 10, 12 * TILE, 6 * TILE]]) { dressed(front, x0, y0d - 12, 10, h + 12, Hh, { bh: 12, bw: 20, base: 4, seed: 2, gy: 0 }); for (let y = y0d - 12; y < y0d + h; y++) front.px(x0 === 0 ? 9 : x0, y, Hh[x0 === 0 ? 6 : 2]); }
 
-  // ============ light, baked: every flame lifts the stone round it up its own ramp in hard bands; soot above wall
-  // candles, damp under the string courses, and blue pools where the great windows throw their glass on the gallery
-  const snap = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H || back.get(x, y) !== wall0.get(x, y)) return null; if (x >= SX + 96 && y >= GAL + 16 && y < FL) return rubbleSite(x, y, UC); const r = stoneRect(x, y, WALL); return [r.x + r.w / 2, r.y + r.h / 2]; };
-  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[15, 2], [34, 1]], 1, snap); soot(lm, e.x, e.y - 46); lm.region(e.x - 16, e.y, e.x + 16, e.y + 5, (x) => (Math.abs(x - e.x) < 9 ? 1 : 0)); }
-  for (const l of lights) lm.disc(l.x, l.y + 4, [[9, 2], [22, 1]], 1, snap);
+  // ============ light, baked. Every flame lifts what stands round it up its own ramp in two hard, clean bands. A pool
+  // follows what it falls on: it wraps the shafts (the flank that faces the flame takes more, the far flank less, and
+  // the wall just behind a shaft is left in its shadow), keeps the relief of the panels, and lies on the floor as a
+  // stepped lens. Soot above wall candles, damp under the string courses.
+  const SHAFTS = [...PIERS.map((c) => [c, 11, FL]), ...GCOL.map((c) => [c, 9, GAL])];
+  const form = (x, y, lx) => { if (y < 66) return null;
+    for (const [c, hw, yb] of SHAFTS) { if (y >= yb || x < c - hw - 9 || x >= c + hw + 9) continue; const side = clamp((lx - c) / hw, -1, 1), u = (x + 0.5 - c) / hw;
+      if (Math.abs(u) <= 1) return [x + 0.5, y + 0.5, 7 * u * side + 3 * Math.sqrt(1 - u * u) - 4 * Math.abs(side)];
+      if (u * side < 0 && Math.abs(side) === 1) return [x + 0.5, y + 0.5, -99]; }                       // the shaft's shadow on the wall
+    return null; };
+  const LENS = [16, 16, 14, 12, 10, 6];
+  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[15, 2], [34, 1]], 1, form); soot(lm, e.x, e.y - 46); lm.region(e.x - 16, e.y, e.x + 16, e.y + 5, (x, y) => (Math.abs(x + 0.5 - e.x) < LENS[y - e.y] ? 1 : 0)); }
+  for (const [cx, y, w] of rings) lm.disc(cx, y + 7, [[w / 2 + 4, 2], [w / 2 + 18, 1]], 0.42, form); // one low pool to a chandelier
   [[70, 156, 0], [196, 156, 1], [330, 156, 3], [470, 156, 2], [596, 156, 4], [700, 156, 1], [846, 156, 0], [960, 156, 3], [120, 66, 2], [540, 66, 1], [900, 66, 4], [1190, 66, 3], [1340, 66, 0], [1500, 66, 1], [1660, 66, 2], [1250, GAL + 16, 1], [1450, GAL + 16, 3], [1600, GAL + 16, 0], [1730, GAL + 16, 4]].forEach(([x, y, k], i) => damp(lm, x, y, k, i % 2 === 1));
-  for (const [cx, col] of [[1150, 1080], [1290, 1220], [1560, 1430], [1700, 1630]]) {
-    for (const s of [-15, 15]) for (let j = 0; j < 30; j++) { const y = GAL - 22 + j, sx = cx + s - 30 - Math.round(j * 0.5); for (let i = 0; i < 20; i++) { lm.cool(sx + i, y); if (i > 4 && i < 16 && j > 3) lm.add(sx + i, y, 1); } }
-    for (let y = 120; y < 236; y++) for (let i = 0; i < 6; i++) { if (col < cx - 100 && i > 2) continue; if ((y - 120) % 26 > 2) lm.cool(col + 3 + i, y); }
-  }
-  const sh = shifter([Hh, E.carpet, G, I, E.bronze, E.wood, E.wax, E.verdigris]), tint = { from: Hh, to: E.pool };
+  // Moonlight through the great windows: ONE shape to a window. The twin lights leave the foot of the glass, rake west
+  // down across the sill and the wainscot, and turn onto the floor, where they run faster (the floor lies away from the
+  // wall). The mullion's shadow stays between them. Edge band: the stone only cools. Core: it cools and lifts a step.
+  // The runner takes its own moonlit ramp, so the pool crosses stone and carpet without a break.
+  for (const cx of [1150, 1290, 1560, 1700]) { const yb = GAL - 28;
+    for (let y = yb; y < GAL + 7; y++) { const fl = y - GAL, shift = fl >= 0 ? 14 + fl * 2 : (y - yb) >> 1;
+      for (const a0 of [cx - 27, cx + 4]) { const a = a0 - shift, b = a + 23 + (fl > 0 ? fl : 0); for (let x = a; x <= b; x++) { lm.cool(x, y); if (x >= a + 2 && x <= b - 2 && y > yb + 5 && y < GAL + 6) lm.add(x, y, 1); } } } }
+  // a flame's inner band stays warm where it meets a moon pool
+  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') for (let y = e.y - 46; y < e.y + 6; y++) for (let x = e.x - 16; x <= e.x + 16; x++) if (x >= 0 && x < W && y >= 0 && y < H && Math.hypot(x + 0.5 - e.x, y + 0.5 - (e.y - 30)) <= 15) lm.tint[y * W + x] = 0;
+  const sh = shifter([Hh, E.carpet, G, I, E.bronze, E.wood, E.wax, E.verdigris]), tint = [{ from: Hh, to: E.pool }, { from: E.carpet, to: E.carpetPool }];
   lm.apply(back, sh, tint); lm.apply(tiles, sh, tint);
   return { back, tiles, front, lights };
 }

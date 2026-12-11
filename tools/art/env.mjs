@@ -12,15 +12,17 @@ const mod = (a, n) => ((a % n) + n) % n;
 // painted, then applies them once: every lit pixel moves along its OWN ramp, so nothing leaves the palette.
 export const shifter = (ramps) => {
   const m = new Map(); for (const R of ramps) R.forEach((c, i) => { if (!m.has(c)) m.set(c, [R, i]); });
-  return (c, d, tint) => { const e = m.get(c); if (!e) return c; const R = tint && e[0] === tint.from ? tint.to : e[0]; return R[d > 0 ? Math.min(e[1] + d, Math.max(e[1], R.length - 2)) : clamp(e[1] + d, 0, R.length - 1)]; };
+  return (c, d, tint) => { const e = m.get(c); if (!e) return c; const tt = tint && (Array.isArray(tint) ? tint.find((t) => t.from === e[0]) : tint.from === e[0] ? tint : null), R = tt ? tt.to : e[0]; return R[d > 0 ? Math.min(e[1] + d, Math.max(e[1], R.length - 2)) : clamp(e[1] + d, 0, R.length - 1)]; };
 };
 export class LightMap {
   constructor(w, h) { this.w = w; this.h = h; this.up = new Int8Array(w * h); this.dn = new Int8Array(w * h); this.tint = new Uint8Array(w * h); }
   add(x, y, d) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; if (d > 0) { if (d > this.up[i]) this.up[i] = d; } else if (d < this.dn[i]) this.dn[i] = d; }
   // concentric hard bands round a flame: bands = [[radius, shift], ...] smallest first. sy squashes the disc.
-  // snap(x, y) may return the centre of the stone a pixel belongs to: then whole stones light or stay dark, and the
-  // edge of the pool follows the bond instead of drawing a circle on the wall.
-  disc(cx, cy, bands, sy = 1, snap = null) { const rm = bands[bands.length - 1][0] + (snap ? 16 : 0); for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) { const p = snap ? snap(x, y) : null, d = p ? Math.hypot(p[0] - cx, (p[1] - cy) / sy) : Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); for (const [r, s] of bands) if (d <= r) { this.add(x, y, s); break; } } }
+  // A pool is a clean stepped disc on a flat wall. form(x, y, cx, cy) lets it follow what it falls on: it may return
+  // [px, py, reach]: the point to measure from (a surface bent like a drum tower's courses) and a reach added to every
+  // radius (the flank of a column that faces the flame takes more light, the far flank and the wall behind it less).
+  // tint marks the whole pool for the room's tint ramp as well (candle-warm stone out of doors).
+  disc(cx, cy, bands, sy = 1, form = null, tint = false) { const rm = bands[bands.length - 1][0] + (form ? 16 : 0); for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) { const p = form ? form(x, y, cx, cy) : null, d = p ? Math.hypot(p[0] - cx, (p[1] - cy) / sy) - (p[2] || 0) : Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); for (const [r, s] of bands) if (d <= r) { this.add(x, y, s); if (tint) this.cool(x, y); break; } } }
   region(x0, y0, x1, y1, fn) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d = fn(x, y); if (d) this.add(x, y, d); } }
   cool(x, y) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.tint[y * this.w + x] = 1; }
   apply(img, sh, tint) { for (let i = 0; i < img.d.length; i++) { const c = img.d[i]; if (!(c >>> 24)) continue; const d = this.up[i] + this.dn[i], t = this.tint[i]; if (d || t) img.d[i] = sh(c, d, t ? tint : null); } }
@@ -378,69 +380,92 @@ export function mountains(w, h, seed) {
 }
 
 // ---------------------------------------------------------------- the far castle
-// Castle Velscour on its crag: the emblem. Three planes painted back to front (far spires pale with distance, the
-// great hall and its towers, then the keep and the Bell Tower), and a moon rim on edges that face east or up-east.
+// Castle Velscour on its crag: the emblem. Three planes painted back to front (far spires, the great hall and its
+// towers, then the keep and the Bell Tower). It is a moonlit thing seen through haze: every tone is a blue from the
+// sky, cloud or mist ramps and none is darker than the sky behind it, so it can never step in front of the playfield.
+// Each plane has a shade, a body and a lit tone, and the shade of one plane is the body of the plane behind it.
+// The moon stands EAST of the castle for the whole road (see drawSky), so east faces are lit and east edges rimmed.
 export function farCastle(w = 280, h = 190) {
-  const img = new Img(w, h), S = E.sky, P = new Uint8Array(w * h), L = new Int8Array(w * h), F = 1, M = 2, N = 3, G = 4;
-  const set = (p, x, y) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < w && y < h) { P[y * w + x] = p; L[y * w + x] = 0; } };
-  const rect = (p, x, y, ww, hh) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) set(p, x + i, y + j); };
-  const lit = (x, y, ww, hh, d = 1) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) if (x + i >= 0 && x + i < w && y + j >= 0 && y + j < h) L[(y + j) * w + x + i] = d; };
+  const img = new Img(w, h), S = E.sky, CL = E.cloud, P = new Uint8Array(w * h), L = new Int8Array(w * h), F = 1, M = 2, N = 3, G = 4;
+  const set = (p, x, y, l = 0) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < w && y < h) { P[y * w + x] = p; L[y * w + x] = l; } };
+  const rect = (p, x, y, ww, hh, l = 0) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) set(p, x + i, y + j, l); };
+  const tone = (x, y, ww, hh, d) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) if (x + i >= 0 && x + i < w && y + j >= 0 && y + j < h && P[(y + j) * w + x + i]) L[(y + j) * w + x + i] = d; };
+  const lit = (x, y, ww, hh) => tone(x, y, ww, hh, 1), shade = (x, y, ww, hh) => tone(x, y, ww, hh, -1);
   const clear = (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) P[y * w + x] = 0; };
-  // roofs. cone: a spire on a tower x..x+ww, apex `hh` above y and `skew` px east of centre. Row widths come from a
-  // hand-tuned curve so the flanks are straight runs, with a 1 px eave.
-  const cone = (p, x, y, ww, hh, skew = 0) => { for (let j = 0; j < hh; j++) { const k = j / hh, half = (ww / 2 + 1) * (1 - k), c = x + ww / 2 + skew * k; for (let i = Math.round(c - half); i < Math.round(c + half) || i === Math.round(c - half); i++) set(p, i, y - 1 - j); } };
+  // roofs. cone: a spire on a tower x..x+ww, apex `hh` above y. Its west face is in shade, its east face in the body tone.
+  const cone = (p, x, y, ww, hh) => { for (let j = 0; j < hh; j++) { const k = j / hh, half = (ww / 2 + 1) * (1 - k), c = x + ww / 2; for (let i = Math.round(c - half); i < Math.round(c + half) || i === Math.round(c - half); i++) set(p, i, y - 1 - j, i < c - 0.5 && half > 1 ? -1 : 0); } };
   const hat = (p, x, y, ww, hh) => { rect(p, x - 2, y - 1, ww + 4, 1); rect(p, x - 1, y - 2, ww + 2, 1); cone(p, x, y - 2, ww, hh - 2); };
   const crenel = (p, x, y, ww, m = 3, g = 2) => { for (let i = 0; i < ww; i += m + g) rect(p, x + i, y - 2, Math.min(m, ww - i), 2); };
   const tops = (p, x, list, yb) => list.forEach((ty, i) => rect(p, x + i, ty, 1, yb - ty)); // an authored broken skyline
 
-  // ---- far plane: needle spires, the west curtain stepping down the ridge, the viaduct to the lone east tower
-  rect(F, 66, 62, 6, 90); cone(F, 66, 62, 6, 21); rect(F, 149, 46, 7, 106); cone(F, 149, 46, 7, 23); rect(F, 161, 70, 5, 80); cone(F, 161, 70, 5, 12); rect(F, 198, 80, 6, 70); cone(F, 198, 80, 6, 15);
+  // ---- far plane: needle spires, the west curtain stepping down the ridge, the viaduct to the low east tower.
+  // Nothing east of x = 195 rises above y = 90: that is the air the moon travels through as the castle slides west.
+  rect(F, 66, 62, 6, 90); cone(F, 66, 62, 6, 21); rect(F, 149, 46, 7, 106); cone(F, 149, 46, 7, 23); rect(F, 161, 70, 5, 80); cone(F, 161, 70, 5, 12);
+  rect(F, 198, 100, 6, 52); cone(F, 198, 100, 6, 9);
   rect(F, 60, 78, 3, 70); cone(F, 60, 78, 3, 7); rect(F, 156, 60, 5, 4);
-  rect(F, 34, 124, 36, 30); crenel(F, 34, 124, 36); rect(F, 14, 132, 22, 30); crenel(F, 14, 132, 22); rect(F, 24, 116, 7, 40); cone(F, 24, 116, 7, 7);
+  rect(F, 34, 124, 36, 52); crenel(F, 34, 124, 36); rect(F, 14, 132, 22, 56); crenel(F, 14, 132, 22); rect(F, 24, 116, 7, 40); cone(F, 24, 116, 7, 7);
   rect(F, 202, 108, 62, 3); for (const px of [214, 230, 246]) { rect(F, px, 111, 2, 60); set(F, px - 1, 111); set(F, px + 2, 111); set(F, px - 2, 111); set(F, px + 3, 111); set(F, px - 1, 112); set(F, px + 2, 112); }
-  rect(F, 258, 90, 8, 80); rect(F, 257, 88, 10, 2); cone(F, 258, 88, 8, 13);
-  // ---- middle plane: the round west tower, the great hall with its transept gable, the broken east tower
-  rect(M, 72, 84, 16, 70); hat(M, 72, 84, 16, 27); lit(83, 84, 5, 70);
-  rect(M, 52, 126, 22, 28); for (let j = 0; j < 12; j++) rect(M, 51 + j, 125 - j, 24 - j * 2 + (j > 9 ? 1 : 0), 1);
-  rect(M, 92, 106, 72, 46); for (let j = 0; j < 20; j++) rect(M, 90 + Math.round(j * 0.36), 105 - j, 76 - Math.round(j * 0.72), 1); // the long steep roof
+  rect(F, 258, 104, 8, 70); rect(F, 257, 102, 10, 2); cone(F, 258, 102, 8, 11);
+  // ---- middle plane: the round west tower, the great hall with its transept gable, the broken east tower.
+  // Slate roofs are in the shade tone, walls in the body tone, east faces and buttress edges lit.
+  rect(M, 72, 84, 16, 70); hat(M, 72, 84, 16, 27); shade(72, 84, 3, 70); lit(83, 84, 5, 70); shade(72, 84, 11, 2);
+  rect(M, 52, 126, 22, 28); for (let j = 0; j < 12; j++) rect(M, 51 + j, 125 - j, 24 - j * 2 + (j > 9 ? 1 : 0), 1, -1);
+  rect(M, 92, 106, 72, 46); shade(92, 106, 72, 2); for (let j = 0; j < 20; j++) rect(M, 90 + Math.round(j * 0.36), 105 - j, 76 - Math.round(j * 0.72), 1, -1); // the long steep roof
   for (const dx of [104, 150]) { rect(M, dx, 90, 3, 3); set(M, dx + 1, 89); } // dormers
   for (let j = 0; j < 30; j++) rect(M, 116 + Math.round(j * 0.43), 105 - j, 26 - Math.round(j * 0.86), 1); set(M, 128, 74); set(M, 128, 73); set(M, 127, 74); set(M, 129, 74); // transept gable and its finial
-  for (const bx of [95, 110, 145, 159]) { rect(M, bx, 112, 3, 40); rect(M, bx - 1, 124, 5, 28); rect(M, bx - 2, 138, 7, 14); } // stepped buttresses
-  tops(M, 170, [80, 78, 76, 74, 74, 75, 81, 84, 83, 80, 75, 73, 73, 76, 85, 87], 152); lit(182, 73, 4, 80);
+  for (const bx of [95, 110, 145, 159]) { rect(M, bx, 112, 3, 40); rect(M, bx - 1, 124, 5, 28); rect(M, bx - 2, 138, 7, 14); lit(bx + 2, 112, 1, 12); lit(bx + 3, 124, 1, 14); lit(bx + 4, 138, 1, 14); } // stepped buttresses
+  tops(M, 170, [80, 78, 76, 74, 74, 75, 81, 84, 83, 80, 75, 73, 73, 76, 85, 87], 152); shade(170, 73, 3, 80); lit(182, 73, 4, 80);
   rect(M, 186, 128, 20, 24); crenel(M, 186, 128, 20);
   // ---- near plane: the keep and gate, the causeway, and the Bell Tower
-  rect(N, 140, 120, 54, 36); crenel(N, 140, 120, 54); lit(184, 118, 10, 38);
+  rect(N, 140, 120, 54, 36); crenel(N, 140, 120, 54); shade(140, 120, 3, 36); shade(143, 123, 41, 1); lit(184, 118, 10, 38);
   for (const bx of [136, 191]) { rect(N, bx, 110, 7, 17); rect(N, bx + 1, 127, 5, 2); rect(N, bx + 2, 129, 3, 2); cone(N, bx, 110, 7, 10); }
-  for (let i = 0; i < 70; i++) { const y = 144 + Math.round(i * 0.3); rect(N, 194 + i, y, 1, 3); } for (const [px, py] of [[212, 150], [234, 157], [254, 163]]) { rect(N, px, py, 3, 34); set(N, px - 1, py); set(N, px + 3, py); set(N, px - 2, py - 1 + 1); set(N, px + 4, py); }
+  shade(136, 110, 2, 21); lit(195, 110, 3, 17);
+  for (let i = 0; i < 70; i++) { const y = 144 + Math.round(i * 0.3); rect(N, 194 + i, y, 1, 3); set(N, 194 + i, y + 2, -1); } for (const [px, py] of [[212, 150], [234, 157], [254, 163]]) { rect(N, px, py, 3, 34); set(N, px - 1, py); set(N, px + 3, py); set(N, px - 2, py - 1 + 1); set(N, px + 4, py); set(N, px, py + 1, -1); set(N, px, py + 2, -1); shade(px, py + 3, 1, 31); }
   // the Bell Tower: battered foot, a stair turret clinging to the west flank, a corbelled belfry open to the sky
   // with the great bell hanging in it, corner pinnacles, and a spire knocked askew with its tip gone
-  rect(N, 100, 142, 28, 14); rect(N, 102, 122, 24, 20); rect(N, 104, 78, 20, 44); lit(118, 78, 6, 44); lit(120, 122, 6, 20); lit(122, 142, 6, 14);
-  rect(N, 96, 40, 6, 66); rect(N, 97, 106, 5, 3); rect(N, 98, 109, 4, 2); rect(N, 99, 111, 3, 2); cone(N, 96, 40, 6, 13, -1);
-  rect(N, 102, 76, 24, 2); rect(N, 101, 74, 26, 2); rect(N, 101, 50, 26, 24); lit(121, 50, 6, 24); rect(N, 100, 48, 28, 2);
+  rect(N, 100, 142, 28, 14); rect(N, 102, 122, 24, 20); rect(N, 104, 78, 20, 44);
+  shade(104, 78, 3, 44); shade(102, 122, 3, 20); shade(100, 142, 3, 14); shade(107, 78, 11, 2); shade(107, 100, 11, 1);
+  lit(118, 78, 6, 44); lit(120, 122, 6, 20); lit(122, 142, 6, 14);
+  rect(N, 96, 40, 6, 66, -1); rect(N, 97, 106, 5, 3, -1); rect(N, 98, 109, 4, 2, -1); rect(N, 99, 111, 3, 2, -1); cone(N, 96, 40, 6, 13); // the turret stands in the tower's shadow
+  rect(N, 102, 76, 24, 2); rect(N, 101, 74, 26, 2); rect(N, 101, 50, 26, 24); shade(101, 50, 2, 26); lit(121, 50, 6, 24); rect(N, 100, 48, 28, 2);
   rect(N, 100, 44, 2, 4); set(N, 100, 43); rect(N, 126, 44, 2, 4); set(N, 127, 43);
-  for (let j = 0; j < 36; j++) { const k = j / 36, half = 12 * (1 - k) + 0.6, c = 114 + 4 * k; for (let i = Math.round(c - half); i <= Math.round(c + half) - 1; i++) set(N, i, 47 - j); } // the spire leans east
-  for (const [x, y] of [[117, 12], [118, 12], [118, 11], [119, 13], [116, 13], [119, 12]]) clear(x, y); set(N, 117, 10); set(N, 117, 11); // its broken tip
+  // the spire leans east: the west flank climbs one pixel in two rows, the east flank one in four, so both run clean.
+  // Its two faces meet on the line from the middle of the eave to the apex: west face body, east face lit.
+  for (let j = 0; j < 36; j++) { const a = 101 + (j >> 1), b = 127 - (j >> 2), mid = 114 + Math.round(j / 8); for (let i = a; i <= b; i++) set(N, i, 47 - j, i > mid ? 1 : 0); }
+  for (const [x, y] of [[118, 12], [119, 12], [119, 13]]) clear(x, y); set(N, 118, 11, 1); set(N, 118, 10, 1); // its broken tip
   for (let y = 53; y < 72; y++) for (let x = 107; x < 121; x++) if (inArch(x, y, 114, 72, 12, 18, 1.0)) clear(x, y);
-  ['...x...', '..xxx..', '..xxx..', '.xxxxx.', '.xxxxx.', '.xxxxx.', 'xxxxxxx', 'xxxxxxx', '.......', '...x...'].forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === 'x') set(N, 111 + i, 54 + j); });
+  ['...x...', '..xxx..', '..xxx..', '.xxxxx.', '.xxxxx.', '.xxxxx.', 'xxxxxxx', 'xxxxxxx', '.......', '...x...'].forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === 'x') set(N, 111 + i, 54 + j, i > 3 ? 0 : -1); });
   rect(N, 127, 58, 12, 1); set(N, 127, 59); set(N, 128, 60); set(N, 129, 61); set(N, 127, 60); set(N, 127, 61); rect(N, 136, 59, 1, 2); rect(N, 135, 61, 3, 2); rect(N, 134, 63, 5, 1); set(N, 136, 65); // the outrigger and the passing bell
-  // ---- the crag: cliffs and ledges stepping away east and west; the east ledges catch the moon
-  const CR = [[0, 190], [8, 186], [16, 186], [18, 178], [30, 178], [32, 170], [44, 168], [46, 160], [56, 160], [58, 154], [92, 152], [204, 152], [206, 158], [216, 158], [218, 166], [230, 168], [232, 174], [246, 174], [248, 182], [262, 182], [264, 188], [280, 190]];
-  for (let x = 0; x < w; x++) { let i = 0; while (i < CR.length - 2 && CR[i + 1][0] <= x) i++; const [ax, ay] = CR[i], [bx, by] = CR[i + 1], top = Math.round(lerp(ay, by, (x - ax) / (bx - ax)) / 2) * 2; for (let y = top; y < h; y++) { set(G, x, y); if (x > 200 && y < top + 3 && y > top) L[y * w + x] = 1; } }
-  for (const [x, y, ww, hh] of [[206, 160, 3, 9], [218, 168, 3, 8], [232, 176, 3, 8], [248, 184, 3, 6], [60, 157, 2, 6], [34, 172, 2, 7]]) lit(x, y, ww, hh, x > 200 ? 1 : -1);
+  // ---- the crag. Its skyline is authored: ledges, raking cliffs, and outcrops that rise in front of the wall feet so
+  // the castle grows out of the rock. The face is built of buttresses (BUT: width, lean, depth of its ledge), each
+  // with a shaded west flank and a lit east flank, broken by a ledge whose lip catches the moon; firs cling to the ledges.
+  const CR = [[0, 186], [6, 186], [12, 180], [22, 180], [28, 172], [38, 172], [44, 166], [54, 166], [60, 158], [68, 158], [76, 152], [80, 148], [88, 148], [92, 152], [100, 152], [102, 156], [128, 156], [132, 150], [138, 150], [142, 154], [160, 154], [162, 156], [170, 156], [172, 154], [190, 154], [196, 150], [204, 150], [208, 156], [216, 156], [222, 162], [232, 162], [238, 170], [246, 170], [250, 174], [260, 174], [268, 182], [280, 184]];
+  const BUT = [[13, 1, 7], [9, 0, 12], [15, -1, 5], [8, 1, 10], [12, 0, 15], [17, -1, 8], [10, 0, 4], [14, 1, 11], [9, -1, 6], [16, 0, 13], [11, 1, 9], [13, -1, 5], [8, 0, 14], [15, 1, 7], [12, -1, 11], [10, 0, 6], [17, 1, 9], [9, 0, 13], [14, -1, 5], [11, 0, 10], [16, 1, 8], [12, -1, 12], [10, 0, 6], [14, 0, 9]];
+  const cragTop = (x) => { let i = 0; while (i < CR.length - 2 && CR[i + 1][0] <= x) i++; const [ax, ay] = CR[i], [bx, by] = CR[i + 1]; return Math.round(lerp(ay, by, (x - ax) / (bx - ax))); };
+  for (let x = 0; x < w; x++) { const top = cragTop(x), rise = cragTop(x + 1) - top, fall = top - cragTop(x - 1);
+    for (let y = top; y < h; y++) { const d = y - top, v = y - 150; let a = -4, l = 0;
+      for (const [bw, lean, ledge] of BUT) { const a0 = a + lean * (v >> 2), a1 = a0 + bw; if (x < a1) { const lx = x - a0; l = v === ledge ? 1 : v === ledge + 1 || v === ledge + 2 ? -1 : lx < 2 ? -1 : lx >= bw - 3 && v < ledge + 12 ? 1 : 0; break; } a += bw; }
+      if (d === 0 && rise >= 0 && fall >= 0) l = 2;                 // the lip of a ledge, and every slope that falls to the east
+      else if (d < 3 && rise < 0) l = -1;                            // slopes that climb to the east turn from the moon
+      else if (v > 26) l = Math.min(l, 0) - (v > 32 ? 1 : 0);       // the foot sinks into the firs
+      set(G, x, y, Math.max(l, -1)); } }
+  const FIR = [['..x..', '..x..', '.xx..', '.xxx.', '.xxx.', 'xxxxx', '..x..'], ['.x.', '.x.', 'xxx', 'xxx', '.x.'], ['..x..', '.xx..', '.xxx.', 'xxxx.', 'xxxxx', '..x..']];
+  for (const [fx, k] of [[8, 1], [17, 0], [21, 2], [33, 1], [37, 0], [53, 2], [64, 1], [210, 1], [213, 0], [227, 2], [231, 0], [241, 1], [250, 0], [259, 2], [263, 1], [270, 0]]) { const g = FIR[k], yb = cragTop(fx + 2); g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === 'x') set(G, fx + i, yb - g.length + 1 + j, i > 2 && j < g.length - 1 ? 0 : -1); }); }
 
-  // ---- colour: body by plane, lit faces one step up, the moon rim, then the windows
-  const body = [0, S[4], S[2], S[0], S[1]], rim = [0, S[6], S[6], S[7], S[4]], A = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? P[y * w + x] : 0);
+  // ---- colour. tones per plane: shade, body, lit, rim
+  const TN = [null, [S[4], S[4], CL[2], CL[2]], [S[4], CL[2], S[5], CL[3]], [CL[2], S[5], CL[3], E.mist[2]], [S[2], S[3], S[4], CL[2]]], A = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? P[y * w + x] : 0);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = P[y * w + x]; if (!p) continue;
-    const eastOpen = A(x + 1, y) < p && A(x + 1, y) !== p, upOpen = A(x, y - 1) < p, westOpen = A(x - 1, y) < p;
-    const isRim = p === G ? eastOpen && upOpen : eastOpen || (upOpen && !westOpen);
-    img.px(x, y, isRim ? rim[p] : L[y * w + x] > 0 ? (p === F ? S[5] : p === M ? S[3] : p === G ? S[2] : S[1]) : L[y * w + x] < 0 ? S[0] : body[p]); }
+    const l = L[y * w + x], eastOpen = A(x + 1, y) < p, upOpen = A(x, y - 1) < p, westOpen = A(x - 1, y) < p;
+    // the rim: east edges of everything west of the moon's path, and tops that do not also face west
+    const isRim = p === G ? l === 2 : p === F && x >= 195 ? upOpen && !westOpen && !eastOpen : eastOpen || (p !== F && upOpen && !westOpen);
+    img.px(x, y, TN[p][isRim ? 3 : l + 1]); }
   const AM = E.flame[3], DIM = E.gold[2], win = (x, y, ww = 1, hh = 2, c = AM) => img.rect(x, y, ww, hh, c);
   // Bell Tower: a stack of three lit slits and one low; the hall: two lit pairs and the rose; the keep: a cluster and the gate
   win(110, 88); win(110, 94); win(114, 91); win(108, 114, 1, 2, DIM); win(98, 62, 1, 2, DIM);
   win(100, 116, 1, 4); win(103, 116, 1, 4); win(151, 116, 1, 4); win(154, 116, 1, 4); win(137, 117, 1, 3, DIM);
   for (const [i, j] of [[-1, -2], [0, -2], [1, -2], [-2, -1], [2, -1], [-2, 0], [2, 0], [-2, 1], [2, 1], [-1, 2], [0, 2], [1, 2], [0, 0]]) img.px(128 + i, 92 + j, AM); img.px(127, 91, E.flame[2]); img.px(129, 91, E.flame[2]); img.px(127, 93, E.flame[2]); img.px(129, 93, E.flame[2]);
   win(150, 128); win(153, 128); win(152, 134); win(178, 130, 1, 2, DIM); win(165, 146, 3, 6, E.flame[2]); img.px(166, 145, E.flame[2]); win(166, 147, 1, 5, AM);
-  win(79, 98); win(79, 104); win(82, 101, 1, 2, DIM); win(261, 96, 1, 2, DIM); win(152, 58, 1, 2, DIM); win(60, 134, 1, 2, DIM); win(64, 134, 1, 2, DIM);
+  win(79, 98); win(79, 104); win(82, 101, 1, 2, DIM); win(261, 112, 1, 2, DIM); win(152, 58, 1, 2, DIM); win(60, 134, 1, 2, DIM); win(64, 134, 1, 2, DIM);
   return img;
 }
 

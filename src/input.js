@@ -65,7 +65,8 @@ export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { j
 // invisible hit areas laid exactly over them. `touchUI` is the one description both sides read, in logical pixels.
 export const isTouch = () => /[?&]touch=1/.test(location.search) || (!/[?&]touch=0/.test(location.search) && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window));
 export const touchUI = { on: false, zone: { x: 0, y: 0, w: 0, h: 0 }, stick: { on: false, x: 0, y: 0, nx: 0, ny: 0, r: 26, restX: 40, restY: 150 }, btn: {}, down: (a) => !!src.touch[a] };
-export const touchActive = () => touchUI.on && lastDevice === 'touch';
+const forceTouch = /[?&]touch=1/.test(location.search);
+export const touchActive = () => touchUI.on && (forceTouch || lastDevice === 'touch');
 // taps and clicks that landed on the game canvas since the last tick, in logical pixels (the pause book reads them)
 export const taps = []; let tapQ = [];
 let view = { vw: 480, vh: 270, css: 2, left: 0, top: 0, safe: { l: 0, r: 0, t: 0, b: 0 } }, hits = null;

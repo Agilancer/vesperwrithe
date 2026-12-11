@@ -309,6 +309,7 @@ export function drawMenu(ctx) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
     ctx.drawImage(nicheArt(nw, nh), X, Y); draw(ctx, 'hero', 'idle_0', X + (nw >> 1) + 1, Y + nh - 9);
+    { const HA = ART.atlases.hero, an = HA.anims.idle, Wp = HA.weapons[s.equip], wa = an && Wp && an.hd ? (Wp.reach > 30 ? an.wl : Wp.reach > 21 ? an.wm : an.wa)[0] : -1; if (wa >= 0) draw(ctx, 'hero', Wp.frames[wa], X + (nw >> 1) + 1 + an.hd[0][0], Y + nh - 9 + an.hd[0][1]); } // the blade he is carrying
     ctx.drawImage(cached('name' + nw, nw, 11, (c) => { oct(c, INK, 0, 0, nw, 11, 2); oct(c, GOLD[1], 0, 0, nw, 11, 2, 1); oct(c, DEEP[0], 0, 0, nw, 11, 2, 2); text(c, 'JAMIE', nw / 2, 2, GOLD[4], { align: 0.5, shadow: null }); }), X, Y + nh + 2);
     const ax = X + nw + 8, aw = clamp(Math.round((Wc - nw - 16) * 0.44), 124, 160); let ry = Y + 6;
     panel(ctx, ax, Y, aw, Hc);
@@ -369,7 +370,9 @@ export function drawMenu(ctx) {
 // ---- death: the screen closes in as a blood-dark dither, then the castle has its say
 export function drawDeath(ctx) {
   const p = G.player; if (!p || !(p.dead > 60)) return;
-  veil(ctx, 0, 0, G.vw, G.vh, RED[0], Math.min(12, Math.floor((p.dead - 60) / 10) * 2));
+  // two solid bands close in from above and below; the scene between them stays clean
+  const band = Math.min(Math.round(G.vh * 0.17), Math.round((p.dead - 60) * 0.9));
+  R(ctx, INK, 0, 0, G.vw, band); R(ctx, INK, 0, G.vh - band, G.vw, band); R(ctx, RED[2], 0, band, G.vw, 1); R(ctx, RED[2], 0, G.vh - band - 1, G.vw, 1);
   if (p.dead <= 110) return;
   const s = 'The Castle Keeps You', w = (titleW(s) + 80) & ~1, a = cached('death', w, 40, (c) => {
     for (let j = 0; j < 30; j++) { const ins = Math.round((Math.abs(j + 0.5 - 15) / 15) * 12); R(c, INK, ins, 10 + j, w - ins * 2, 1); if (j > 0 && j < 29) R(c, RED[0], ins + 2, 10 + j, w - ins * 2 - 4, 1); }

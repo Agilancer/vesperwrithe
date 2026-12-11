@@ -38,8 +38,8 @@ const KINDS = {
 const HAFT = 38;
 const pal = (k, far = false) => {
   const f = far ? [k.flesh[0], k.flesh[0], k.flesh[1], k.flesh[2], k.flesh[3]] : k.flesh, c = k.cloth;
-  return { 1: f[0], 2: f[1], 3: f[2], 4: f[3], 5: f[4], a: c[0], b: c[1], c: c[2], d: c[3], e: c[4], h: Z.hair[0], H: Z.hair[1], j: Z.hair[2], k: VOID, o: k.eye, O: k.eye2,
-    t: Z.bone[2], T: Z.bone[3], s: Z.bone[1], S: Z.bone[2], r: Z.rot[1], R: Z.rot[2], u: Z.rust[0], v: Z.rust[1], w: Z.rust[2], x: Z.rust[3], y: Z.rust[4], g: ENV.iron[5], G: ENV.iron[3],
+  return { 1: f[0], 2: f[1], 3: f[2], 4: f[3], 5: f[4], a: c[0], b: c[1], c: c[2], d: c[3], e: c[4], h: Z.hair[0], H: Z.hair[1], j: Z.hair[2], k: VOID, o: k.eye, O: k.eye2, X: BL[3], Y: BL[2], z: Z.rot[0],
+    t: Z.bone[2], T: Z.bone[3], s: Z.bone[1], S: Z.bone[2], r: Z.rot[1], R: Z.rot[2], u: Z.rust[0], v: Z.rust[1], w: Z.rust[2], x: Z.rust[3], y: Z.rust[4], g: ENV.iron[5], G: ENV.iron[3], l: Z.helm[0], i: Z.helm[1], I: Z.helm[2], f: Z.helm[3], F: Z.helm[4], W: Z.helm[5],
     m: Z.boot[1], M: Z.boot[2], n: Z.boot[3], N: Z.boot[4], D: Z.dirt[2], q: Z.dirt[3] };
 };
 const bonePal = { 1: Z.bone[0], 2: Z.bone[0], 3: Z.bone[1], 4: Z.bone[2], 5: Z.bone[2] };
@@ -101,81 +101,76 @@ const HEADS = {
       .h12tkok44.
       ..12Ttkk4..` },
   },
+  // The Mourner's face is hand-pixelled: a peaked cowl with a nape tail, two wet locks of hair hanging out of it
+  // across the face and past the chin, ONE eye glint in the gap between them, and the pale strip that binds the jaw.
   mourner: {
-    level: { at: [4, 12], g: `
-      ....bcdd.....
-      ..abccddde...
-      .abbcdddeed..
-      .abccddeeeed.
-      abbcddhH5hHe.
-      abccdhH5hH5e.
-      abccdHh5Hho4.
-      abbcdhH4hH44.
-      .abcdHh4hH4..
-      .abccdh4Hh3..
-      .aabcdeeeHe..
-      ..abccddhH...
-      ..aabccd.h...
-      ...aabbc.....` },
-    shut: { at: [4, 12], g: `
-      ....bcdd.....
-      ..abccddde...
-      .abbcdddeed..
-      .abccddeeeed.
-      abbcddhHhHee.
-      abccdhH4hH5e.
-      abccdHhkHh4..
-      abbcdhHkhH5..
-      .abcdHh4hH4..
-      .abccdh4Hhd..
-      .aabcdh3hHe..
-      ..abccddee...
-      ..aabccd.....
-      ...aabbc.....` },
-    hang: { at: [3, 11], g: `
-      ......bcdd....
-      ...abccddde...
-      ..abbcddddeed.
-      .abbccdddeeeed
-      .abccddeeeedd.
-      abbccdhH5hH4e.
-      abbcdhH5hHo4..
-      abccdHh4Hh44..
-      .abcdhH4hH3...
-      .abccdeeHhe...
-      .aabccddhH....
-      ..aabbc.h.H...
-      ...aab..h.....` },
-    back: { at: [4, 11], g: `
-      ...bccdd......
-      .abbcdddee....
-      abbccddeeeed..
-      abccddeeehH5..
-      abccdddhHo45..
-      abbcchHh4455k.
-      .abchHh44ddkT.
-      .abhHhh3deekt.
-      .ahHhabcde3T..
-      ..hh.aabcd3...
-      ..h...aabc....
-      ......aab.....` },
+    level: { at: [6, 13], g: `
+      ......bccd......
+      ....abccddde....
+      ...abbcdddeeed..
+      ..abbccddeeeeed.
+      ..abccdddeedeeee
+      .abbccddcahHkjH4
+      .abccddcahH2jH45
+      .abccddbahHojHk4
+      .abbcddbahH3jH44
+      ..abcddcahH3jH4.
+      ..abccdcaTTTjTT.
+      ..aabcddahSSjS3.
+      ...abccdahH3jH3.
+      ...aabcc.hH.jH..
+      ..aab....hH.j.H.
+      .aa......h..j...
+      ............h...` },
+    hang: { at: [6, 12], g: `
+      .......bccd.....
+      .....abccddde...
+      ...abbccdddeed..
+      ..abbccdddeeeed.
+      ..abccdddeeeeeed
+      .abbccddceedeee.
+      .abccddcahHkjHe.
+      .abccdcahH2ojH..
+      ..abcdca4hH3jH..
+      ..abccdTTT4.jH..
+      ..aabcdaSSh.jH..
+      ...abcc33.H.j.h.
+      ...aab....h.j.h.
+      ..aa......h...h.
+      ..........h.....` },
+    back: { at: [5, 11], g: `
+      ....bccdd.......
+      ..abbcdddee.....
+      .abbccddeeeed...
+      .abccddeeedee5..
+      abbccddca34455..
+      abccdcahHkko4k..
+      abbcdahHh24445..
+      .abcahHhTT34k...
+      .abchHhaSTTT4...
+      ..ahHhabcSS3....
+      ..hHh.aabc3.....
+      .hH.h..aab......
+      .h..............` },
     down: { at: [1, 4], g: `
-      ...abbccdd....
-      .aabccddddee..
-      abbccdddeeeed.
-      abccddeehHhHe.
-      .abccdhHh4o4h.
-      ..abdhH34Hh...
-      ...hHh.hH.....` },
+      ...abbccdd.......
+      .aabccddddee.....
+      abbccdddeeeeed...
+      abccddeeeeeeeeh..
+      .abccdcahHhT4Hh..
+      ..abdahHhHST3hHh.
+      ...ahHh.hH.hH.hHh` },
   },
+  // The Gate Corpse wears an iron kettle helm: flat crown, wide straight brim with a lit top edge and a dark
+  // underside, steel-grey with rust blooming up from the brim, one glint.
   guard: {
     level: { at: [5, 11], g: `
-      ....vvwwxwv....
-      ...uvvgGwxwv...
-      ...uuvvwwwvu...
-      .uuuvvvwwwwvvu.
-      uvvwwwxxyxxwwvu
-      .uuuuuvvvvuuuu.
+      ....iIfffFfi...
+      ...iIIfFWWFfi..
+      ...iIIffFFffi..
+      ...ivwIffffvi..
+      IfFFFFFFFwFFFFf
+      .luviiilliivul.
       ...bc1kkkk23...
       ...bc12kok34...
       ...bdM234k4k...
@@ -184,12 +179,12 @@ const HEADS = {
       ....bc1MtTt....
       .....b1223.....` },
     shut: { at: [5, 10], g: `
-      ....vvwwxwv....
-      ...uvvgGwxwv...
-      ...uuvvwwwvu...
-      .uuuvvvwwwwvvu.
-      uvvwwwxxyxxwwvu
-      .uuuuuvvvvuuuu.
+      ....iIfffFfi...
+      ...iIIfFWWFfi..
+      ...iIIffFFffi..
+      ...ivwIffffvi..
+      IfFFFFFFFwFFFFf
+      .luviiilliivul.
       ...bc1kkkk23...
       ...bc12kok34...
       ...bdM234k4k...
@@ -197,42 +192,69 @@ const HEADS = {
       ...bcdMktTt....
       ....bc1223.....` },
     hang: { at: [5, 11], g: `
-      ......vvwwxv....
-      ....uvvgGwxwv...
-      ...uuvvwwwwvu...
-      .uuuvvvwwwwv....
-      uvvwwwwxxyxwv...
-      .uuvvvwwxxyxxwvu
-      ...b1uuuuvvvvuu.
-      ...bc12kkok4u...
+      .....iIfffFi....
+      ....iIIfFWWFi...
+      ...iIIffFFffi...
+      IfFivIIfffvwi...
+      .lIfFFFvwIfffi..
+      ...liIfFFFFFFFFf
+      ...b1lliiiivull.
+      ...bc12kkok4l...
       ...bdM23k4k.....
       ...cdM2tTt......
       ...bcdMkkT......
       ....bc1Mtt......
       .....b122.......` },
     back: { at: [5, 10], g: `
-      ...vvwwxv......
-      ..uvgGwxwv..wv.
-      ..uuvvwwwvwxwu.
-      .uuvvwwwxxwvu..
-      uvvwwxyxwvuu...
-      uuuvvvvuukk23..
-      .uubc.1kok34...
+      ...iIffFi......
+      ..iIfFWWFi...Ff
+      ..iIIfFFffiFFfl
+      .ivIIffffFFfil.
+      IfFFFFFFFfiil..
+      liuviilllkk23..
+      .llbc.1kok34...
       ...bcd123k44kT.
       ...bcdM2334kkT.
       ....bcdM23kktT.
       ....bcd1M2334..
       .....bc.1223...` },
     down: { at: [1, 5], g: `
-      ....uvvwwv....
-      ..uuvvwwxxwv..
-      .uuvgGwwwwwvvw
-      uvvwwwxyxwwvuw
-      bcuuuvvvvvuuv.
-      bcd1kkk23.uu..
+      ....iIfFFi....
+      ..iIIfFWFffi..
+      .iIvwIfffffIIf
+      IfFFFFFFFFFflF
+      bcliiuviiillf.
+      bcd1kkk23.ll..
       .cdM2kok4.....
       ..dMtTk4......` },
+    // helm gone, lying on its back: crown to the left, face to the sky, jaw fallen open
+    lieup: { at: [11, 5], g: `
+      ...344..4.....
+      ..34455k4tT...
+      .23445ko4kk3..
+      .23444444tT23.
+      .1233334432bc.
+      ..11223322bcd.
+      ....1122.bccd.` },
   },
+};
+HEADS.mourner.shut = { at: HEADS.mourner.level.at, g: HEADS.mourner.level.g.replace('o', '2') };
+// the helm on its own, for when it leaves the head: sitting on its brim, and tipped as it rolls
+const HELM = {
+  up: { at: [7, 5], g: `
+      ....iIfffFfi...
+      ...iIIfFWWFfi..
+      ...iIIffFFffi..
+      ...ivwIffffvi..
+      IfFFFFFFFwFFFFf
+      .luviiilliivul.` },
+  tip: { at: [7, 5], g: `
+      ...iIffFi......
+      ..iIfFWWFi...Ff
+      ..iIIfFFffiFFfl
+      .ivIIffffFFfil.
+      IfFFFFFFFfiil..
+      liuviilll......` },
 };
 // hands: `at` is the wrist. hang = fingers down, claw = reaching forward, up = raised, plant = flat on the ground, fist
 const HANDS = {
@@ -374,15 +396,19 @@ function wound(L, c, out, w = 3) {
   for (let s = -h; s <= h; s += 0.5) { const q = add(c, n, s); P(add(q, out, -1), Z.rot[0]); P(q, s < 0 ? BL[3] : BL[2]); }
   P(c, Z.bone[2]); P(add(c, out, 1), Z.bone[3]); P(add(add(c, out, 1), n, h), BL[2]); P(add(add(c, out, 1), n, -h), BL[3]);
 }
-// the broken halberd haft; hnd, u in pixel space
+// the broken halberd; hnd, u in pixel space. The head is still on it: an iron socket with langets riveted down the
+// shaft, the axe blade snapped across a hand's width out, a back fluke, and the stump of the top spike.
 function haft(L, hnd, a, g) {
-  const u = dir(a), n = [-u[1], u[0]], butt = add(hnd, u, -g), top = add(hnd, u, HAFT - g), W = ENV.wood;
-  ribbon(L, [butt, top], [2.4, 2.4], (s) => W[s > 0.2 ? 5 : s < -0.4 ? 3 : 4], { flat: true });
-  const cap = add(butt, u, 1); L.rect(Math.round(cap[0]) - 1, Math.round(cap[1]) - 1, 3, 3, ENV.iron[3]); L.px(Math.round(cap[0]), Math.round(cap[1]) - 1, ENV.iron[5]);
-  // the socket where the blade broke away: rusted langets, splinters above
-  for (let i = 0; i < 6; i++) { const q = add(top, u, -7 + i); for (const s of [-1.6, 0, 1.6]) L.px(q[0] + n[0] * s, q[1] + n[1] * s, Z.rust[i === 2 ? 4 : s > 0 ? 3 : i % 3 === 0 ? 1 : 2]); }
-  for (const [o, s, c] of [[1, -1, W[4]], [2, -1, W[3]], [1, 1, W[2]], [3, 0.2, W[5]]]) { const q = add(add(top, u, o), n, s); L.px(q[0], q[1], c); }
-  const st = add(add(top, u, -3), n, 2.6); L.px(st[0], st[1], Z.rust[1]); L.px(st[0] + n[0], st[1] + n[1], Z.rust[2]);
+  const u = dir(a), n = [-u[1], u[0]], butt = add(hnd, u, -g), top = add(hnd, u, HAFT - g), W = ENV.wood, I = Z.helm, R = Z.rust;
+  const at = (s, t) => add(add(top, u, s), n, t), st = (x, y) => [(x + 0.5 - top[0]) * u[0] + (y + 0.5 - top[1]) * u[1], (x + 0.5 - top[0]) * n[0] + (y + 0.5 - top[1]) * n[1]];
+  L.poly([at(-10.5, 1), at(-11.5, 6), at(-8, 8.2), at(-6.6, 5.4), at(-4.6, 7), at(-2.6, 4.2), at(-2.4, 1)], (x, y) => { const [s, t] = st(x, y); return s < -9.6 && t > 2.5 ? R[t > 5 ? 3 : 2] : t > 5.6 || s > -3.4 ? I[4] : t < 2.4 ? I[2] : I[3]; });
+  { const q = at(-6, 3.4); L.px(q[0], q[1], I[5]); }
+  L.poly([at(-8.4, -1), at(-7, -5), at(-5, -1)], (x, y) => { const [, t] = st(x, y); return t < -3.4 ? R[3] : I[2]; });
+  ribbon(L, [butt, add(top, u, -3)], [2.4, 2.4], (s) => W[s > 0.2 ? 5 : s < -0.4 ? 3 : 4], { flat: true });
+  const cap = add(butt, u, 1); L.rect(Math.round(cap[0]) - 1, Math.round(cap[1]) - 1, 3, 3, I[2]); L.px(Math.round(cap[0]), Math.round(cap[1]) - 1, I[4]);
+  for (let i = 0; i < 7; i++) { const q = at(-19 + i, 0); for (const sd of [-1.3, 1.3]) L.px(q[0] + n[0] * sd, q[1] + n[1] * sd, i === 3 ? I[4] : I[sd > 0 ? 3 : 1]); }
+  ribbon(L, [at(-12, 0), at(-1.5, 0)], [4, 3.6], (s, uu) => (uu < 1 || uu > 9.4 ? I[1] : (uu > 4.4 && uu < 5.6) ? R[2] : s > 0.3 ? I[4] : s < -0.35 ? I[2] : I[3]), { flat: true });
+  ribbon(L, [at(-1.5, 0), at(2.4, 0.4)], [2.4, 1.2], (s, uu) => (uu > 2.8 ? R[3] : s > 0 ? I[4] : I[2]), { flat: true });
 }
 // motion smear: white on the leading end, breaking up towards the tail
 function smear(L, pts, ws) {
@@ -410,7 +436,7 @@ function drawArm(L, kind, A, B, Cc, far, o = {}) {
   if (o.hand !== 'none') hand(L, k, B, Cc, far, o.hand, far);
   if (!far && kind === 'walker' && !o.bare) { // the grave-bell: corded to the wrist when they buried him, in case he woke
     const u = unit(B, Cc), w = [Math.round(Cc[0] - u[0] * 2), Math.round(Cc[1] - u[1] * 2)], bx = w[0] - Math.round(sw * 0.8) - 2;
-    L.line(w[0], w[1], bx + 1, w[1] + 4, Z.dirt[4]); L.rect(bx, w[1] + 5, 3, 2, ENV.gold[3]); L.px(bx + 1, w[1] + 4, ENV.gold[4]); L.px(bx + 2, w[1] + 5, ENV.gold[5]); L.px(bx, w[1] + 6, ENV.gold[1]); L.px(bx + 1, w[1] + 7, ENV.gold[2]);
+    L.line(w[0], w[1], bx + 1, w[1] + 4, Z.dirt[4]); L.rect(bx, w[1] + 5, 3, 2, ENV.bronze[3]); L.px(bx + 1, w[1] + 4, ENV.bronze[4]); L.px(bx + 2, w[1] + 5, ENV.bronze[6]); L.px(bx, w[1] + 6, ENV.verdigris[2]); L.px(bx, w[1] + 5, ENV.verdigris[1]); L.px(bx + 1, w[1] + 7, ENV.bronze[1]);
   }
 }
 // leg: A hip, B knee, Cc ankle. o.toe (a unit vector) draws the foot at any angle for severed legs
@@ -419,6 +445,10 @@ function drawLeg(L, kind, A, B, Cc, far, o = {}) {
   if (boots) { seg(L, A, B, k.lw[0], k.lw[1], k.leg, bias); seg(L, B, Cc, k.lw[2], k.lw[3], Z.boot, bias); const u = unit(B, Cc); ribbon(L, [add(B, u, 0.5), add(B, u, 2.5)], [k.lw[2] + 1.8, k.lw[2] + 1.4], cyl(Z.boot, { bias: bias + 0.14 }), { flat: true }); }
   else if (kind === 'walker') { seg(L, A, B, k.lw[0], k.lw[1], k.cloth, bias - 0.1); seg(L, B, Cc, k.lw[2], k.lw[3], fl, bias); if (!far && !o.toe) strip(L, [B[0] - 1.5, B[1]], 2.4, 4, o.sw || 0, k.cloth, 11); }
   else { seg(L, A, B, k.lw[0], k.lw[1], fl, bias - 0.1); seg(L, B, Cc, k.lw[2], k.lw[3], fl, bias); }
+  // the Gate Corpse's legs carry a lit front edge so they hold against a dark wall
+  if (boots && !far) { const R = (x, y) => (y < B[1] - 0.5 ? k.leg[3] : Z.boot[4]);
+    if (Math.abs(A[1] - Cc[1]) >= Math.abs(A[0] - Cc[0])) { for (let y = 0; y < L.h; y++) { let x = L.w - 1; while (x >= 0 && !L.a(x, y)) x--; if (x > 0 && L.a(x - 1, y)) L.px(x, y, R(x, y)); } }
+    else for (let x = 0; x < L.w; x++) { let y = 0; while (y < L.h && !L.a(x, y)) y++; if (y < L.h - 1 && L.a(x, y + 1)) L.px(x, y, x < B[0] === A[0] < B[0] ? k.leg[3] : Z.boot[4]); } }
   if (o.toe) { const t = o.toe, R = boots ? Z.boot : fl; ribbon(L, [add(Cc, t, -1), add(Cc, t, boots ? 5.5 : 5)], [k.lw[3] + 0.6, k.lw[3] - 0.4], cyl(R, { bias: 0.06 })); return; }
   const set = FEET[boots ? 'boot' : 'bare'], f = o.drag ? set.drag : o.pitch > 14 ? set.tip : o.pitch < -10 ? set.heel : set.flat;
   stamp(L, spr(f, k, far), f.at, Cc);
@@ -465,8 +495,9 @@ const arrows = (L, at, lean) => { for (const [u, a, n] of [[17, -50, 14], [12, -
 export function drawZombie(kind, pose, o = {}) {
   const k = KINDS[kind], p = { ...k.base, ...pose }, d = k.d, F = new Frame(184, 156, 80, 124), g = solve(k, p), T = (q) => F.P(q), sw = p.sway || 0, sepC = k.cloth[0];
   const arm = (L, a, far) => drawArm(L, kind, T(a.sh), T(a.el), T(a.hand), far, { sw, hand: far ? p.hf : p.hn });
-  const leg = (L, a, far) => drawLeg(L, kind, T(a.root), T(a.knee), T(a.ankle), far, { sw, pitch: a.pitch, drag: a.drag });
+  const leg = (L, a, far) => drawLeg(L, kind, T(a.root), T(a.knee), T(a.ankle), far, { sw, pitch: a.pitch, drag: a.drag, toe: p.toeUp ? [0.12, -0.99] : undefined });
   const at = (u, v) => T(g.at(u, v));
+  if (p.haftFree && !o.noNear && !o.lower) F.part((L) => haft(L, T([p.haftFree.x, -(p.haftFree.y || 0) - 1]), p.haftFree.a, 0), { sep: INK });
   if (!o.lower) F.part((L) => arm(L, g.armF, true));
   if (kind === 'guard' && !o.lower) F.part((L) => arrows(L, at, p.lean));
   F.part((L) => leg(L, g.legF, true), { sep: sepC });
@@ -477,6 +508,8 @@ export function drawZombie(kind, pose, o = {}) {
     ribbon(L, [T(a), T(knee), T(hem)], [7.6, 10, 13.5], (s, u, x, y, nx, ny) => { const v = lit(s, nx, ny) + Math.sin(s * 2.6 * Math.PI + u * 0.12 + sw * 0.3) * 0.2; const b = ((u * 0.9 + s * 2.6) % 9 + 9) % 9; return b < 1 ? tone(k.cloth, v, -1) : tone(k.cloth, v); }, { flat: true });
     for (let x = 0; x < L.w; x++) { let y = L.h - 1; while (y > 0 && !L.a(x, y)) y--; if (!y) continue; const n = Math.floor(hash(x >> 1, 31) * 3.4); for (let j = 0; j < n; j++) L.px(x, y - j, 0); }
     strip(L, T([hem[0] - 5, -4.5]), 2.4, 4, sw * 0.5 + 2, k.cloth, 21);
+    // the sheet pooled on the floor round a body that has gone down inside it
+    if (p.pool) { const [x0, x1, hh] = p.pool; ribbon(L, [T([x0, -hh * 0.4]), T([(x0 + x1) / 2, -hh * 0.5]), T([x1, -hh * 0.35])], [hh * 0.8, hh, hh * 0.7], (s, u, x) => { const fold = ((x + (x0 | 0)) % 5 + 5) % 5; return fold === 0 ? k.cloth[1] : tone(k.cloth, 0.5 - s * 0.32 + (fold === 1 ? 0.14 : 0)); }); }
   }, { sep: sepC });
   if (kind === 'walker') F.part((L) => { strip(L, at(1.5, -3.4), 3.2, 9, sw + 1, k.cloth, 1); strip(L, at(1, 0.4), 2.6, 5.5, sw * 0.8, k.cloth, 2); strip(L, at(1.5, 3.6), 3, 7.5, sw * 1.2, k.cloth, 4); }, { sep: sepC });
   if (kind === 'guard') F.part((L) => { const a = g.at(2), b = add(a, [-sw * 0.3, 8]); ribbon(L, [T(a), T(b)], [12, 13.4], (s, u, x, y, nx, ny) => { const q = Math.floor((s * 0.5 + 0.5) * 12); return tone(k.cloth, lit(s, nx, ny) - 0.12, q % 3 === 0 ? -1 : 0); }, { flat: true }); }, { sep: sepC });
@@ -485,13 +518,20 @@ export function drawZombie(kind, pose, o = {}) {
   } else {
     F.part((L) => drawTorso(L, kind, at, { sw, occ: (x, y) => F.img.a(x, y) }), { sep: sepC, sepAll: true });
     const hd = HEADS[kind][p.head] || HEADS[kind].level, hq = add(add(g.neck, g.u2, 2.6), [p.hx || 0, p.hy || 0]);
-    if (!o.noHead) {
-      F.part((L) => seg(L, T(add(g.neck, g.u2, -1.5)), T(hq), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18));
-      F.part((L) => { stamp(L, spr(hd, k), hd.at, T(hq)); if (p.eyeOff) L.recolor((c) => (c === k.eye || c === k.eye2 ? VOID : c)); }, { sep: INK, sepAll: true });
-    } else F.part((L) => { seg(L, T(add(g.neck, g.u2, -1.5)), T(add(g.neck, g.u2, 1.4)), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18); wound(L, T(add(g.neck, g.u2, 2.4)), [g.u2[0], g.u2[1]], 4); }, { sep: sepC });
+    if (o.pierced) F.part((L) => { const q = at(d.T * 0.62, 1.5), x = Math.round(q[0]), y = Math.round(q[1]); L.rect(x - 1, y - 1, 3, 3, Z.rot[0]); L.rect(x, y - 1, 2, 2, BL[2]); L.px(x, y, BL[3]); L.px(x, y + 2, BL[2]); L.px(x, y + 3, BL[1]); });
+    const headPart = () => {
+      if (!o.noHead) {
+        F.part((L) => seg(L, T(add(g.neck, g.u2, -1.5)), T(hq), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18));
+        F.part((L) => { stamp(L, spr(hd, k), hd.at, T(hq)); if (p.eyeOff) L.recolor((c) => (c === k.eye || c === k.eye2 ? VOID : c)); }, { sep: INK, sepAll: true });
+        if (p.helm) F.part((L) => { const h = HELM[p.helm.s || 'up']; stamp(L, spr(h, k), h.at, T([p.helm.x, -p.helm.y])); }, { sep: INK, sepAll: true });
+      } else F.part((L) => { seg(L, T(add(g.neck, g.u2, -1.5)), T(add(g.neck, g.u2, 1.4)), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18); wound(L, T(add(g.neck, g.u2, 2.4)), [g.u2[0], g.u2[1]], 4); }, { sep: sepC });
+    };
+    // a body lying on its face keeps its head: the skull is drawn over the arm that lies beside it
+    if (!p.headOver) headPart();
     if (!o.noNear) { if (g.haft && !o.noHaft) F.part((L) => haft(L, T(g.armN.hand), g.haft.a, g.haft.g), { sep: INK });
       F.part((L) => { arm(L, g.armN, false); if (kind === 'guard') spaulder(L, T(add(g.armN.sh, g.u2, 0.5))); }, { sep: sepC, sepAll: true }); }
     else F.part((L) => { const u = unit([0, 0], add(dir(20), g.f2, -0.6)), a = T(g.armN.sh), b = add(a, u, 3); seg(L, a, b, k.aw[0], k.aw[0] - 0.4, kind === 'walker' ? k.flesh : k.cloth, 0); wound(L, add(b, u, 1.4), u, 4); }, { sep: sepC });
+    if (p.headOver) headPart();
     if (p.smear) F.part((L) => { for (const m of p.smear) smear(L, m.pts.map((q) => T([q[0], -q[1]])), m.w); });
   }
   if (o.clip !== false) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
@@ -509,10 +549,15 @@ export function zombieAnims(kind) {
   const k = KINDS[kind], B = k.base, H = B.hip[1], L0 = B.lean, C0 = B.curl, d = k.d, LEG = d.TH + d.SH - 2, A = {};
   const f = (dur, p, x = {}) => ({ dur, p, ...x }), below = (hy) => ({ fn: [2, hy - LEG, 0], ff: [-2, hy - LEG - 1, 0] });
   const flail = kind === 'guard' ? {} : { an: [44, 30] };
+  // In-betweens: a walk key that travels more than `max` px is split into smaller steps, each pose blended exactly
+  // as far along as the root has moved, so planted feet stay planted and the body never jumps 3-4 px in one tick.
+  const full = (p) => ({ hx: 0, hy: 0, ...B, ...p });
+  const steps = (frames, max = 2) => { const out = []; frames.forEach((fr, i) => { const nx = frames[(i + 1) % frames.length], a = fr.adv || 0, n = Math.max(1, Math.ceil(a / max)); let done = 0, dd = 0;
+    for (let j = 0; j < n; j++) { const to = Math.round((a * (j + 1)) / n), dt = Math.round((fr.dur * (j + 1)) / n); out.push({ ...fr, dur: dt - dd, p: j ? blend(full(fr.p), full(nx.p), done / a) : fr.p, adv: to - done }); done = to; dd = dt; } }); return out; };
   // ---- walk, idle, turn, attack: each kind's own
   if (kind === 'walker') {
     // a lurch: swings the good leg out, falls onto it, then hitches the dead one up behind
-    A.walk = { loop: true, frames: [
+    A.walk = { loop: true, frames: steps([
       f(5, { hip: [-1, H + 0.5], lean: 34, fn: [-7, 3, 25], ff: [-3, 0, 0], an: [-10, 14], af: [76, -20], sway: 1 }, { adv: 1 }),
       f(5, { hip: [0, H + 1], lean: 38, fn: [3, 4, -15], ff: [-4, 0, 0], an: [4, 10], af: [68, -24], sway: 2 }, { adv: 2 }),
       f(8, { hip: [3, H - 3], lean: 47, fn: [10, 0, 0], ff: [-6, 0.6, 20], an: [24, 4], af: [58, -30], sway: -2, hn: 'hang' }, { adv: 3 }),
@@ -523,7 +568,7 @@ export function zombieAnims(kind) {
       f(8, { hip: [-1, H + 1], lean: 32, fn: [-7, 0, 0], ff: [1, 0, 0], an: [-12, 16], af: [78, -16], sway: 0 }, { adv: 2 }),
       f(6, { hip: [-1, H + 0.5], lean: 34, fn: [-9, 0, 0], ff: [-1, 0, 0], an: [-14, 16], af: [78, -18], sway: -1 }, { adv: 1 }),
       f(5, { hip: [-1, H + 0.5], lean: 34, fn: [-10, 1, 30], ff: [-2, 0, 0], an: [-13, 15], af: [77, -19], sway: 0 }, { adv: 1 }),
-    ] };
+    ]) };
     A.idle = { loop: true, frames: [f(11, {}), f(11, { lean: 38, hip: [0.5, H - 0.5], head: 'hang', an: [9, 14], sway: 1 }), f(11, { lean: 37, head: 'shut', an: [8, 15], af: [66, -26] }), f(11, { lean: 34, hip: [-0.5, H + 0.4], an: [4, 17], af: [72, -20], sway: -1 })] };
     A.turn = { loop: false, frames: [f(5, { lean: 18, curl: 14, an: [4, 10], af: [24, 8], fn: [2, 0, 0], ff: [-2, 0, 0], hip: [0, H + 1] }), f(5, { lean: 28, curl: 22, an: [5, 13], af: [50, -10], fn: [4, 0, 0], ff: [-3, 0, 0] })] };
     const rear = { hip: [-3, H + 2.5], lean: 16, curl: 2, head: 'back', an: [158, 62], af: [96, 46], fn: [4, 0, 0], ff: [-6, 0, 0], sway: -2 };
@@ -539,27 +584,37 @@ export function zombieAnims(kind) {
       f(6, { lean: 38, an: [8, 16] }),
     ] };
   } else if (kind === 'mourner') {
-    // small quick steps, head down, the sheet swinging a beat behind the legs
-    const sws = [-1.5, 0.5, 2.5, 1.5, -1, 0.5, 2, 1], ad = [2, 2, 3, 2, 2, 2, 3, 2], N = [[5, 0, -12], [3, 0, 0], [1, 0, 0], [-2, 0, 0], [-4, 0.6, 25], [-3, 2, 20], [1, 2.5, 0], [4, 1, -12]];
-    A.walk = { loop: true, frames: ad.map((a, i) => f(4, { hip: [0, H + [-0.6, -0.2, 0.3, 0, -0.5, -0.2, 0.3, 0][i]], lean: 7 + (i % 4 === 0 ? 2 : i % 4 === 1 ? 1 : 0), fn: N[i], ff: N[(i + 4) % 8], an: [-4 + (i < 4 ? 2 : -2), 118], af: [10 + [6, 2, -4, -8, -4, 2, 6, 9][i], 12], sway: sws[i], hy: i % 4 === 1 ? 1 : 0 }, { adv: a })) };
+    // a head-down stagger: she pitches onto each footfall (a long lurch onto the near foot, a short catch on the far),
+    // the head lolls a frame late, the near hand paws at the air, the bone arm swings, and the sheet's hem trails
+    // on the pass and swings through after the foot has landed
+    A.walk = { loop: true, frames: steps([
+      f(5, { hip: [1, H - 2], lean: 12, curl: 17, fn: [6, 0, -12], ff: [-5, 0.4, 22], an: [5, 106], af: [-10, 14], sway: -1 }, { adv: 2 }),
+      f(4, { hip: [1, H - 1.4], lean: 10, curl: 19, fn: [4, 0, 0], ff: [-5, 2, 24], an: [1, 112], af: [-3, 12], sway: -3, hy: 2 }, { adv: 3 }),
+      f(4, { hip: [0, H + 0.4], lean: 6, curl: 14, fn: [1, 0, 0], ff: [-1, 3, 6], an: [-6, 120], af: [10, 12], sway: 1, hy: 1 }, { adv: 3 }),
+      f(4, { hip: [0, H + 0.2], lean: 3, curl: 11, fn: [-2, 0, 0], ff: [3, 1.5, -10], an: [-9, 127], af: [22, 10], sway: 4 }, { adv: 2 }),
+      f(5, { hip: [0, H - 1.8], lean: 10, curl: 16, fn: [-4, 0.4, 20], ff: [5, 0, -12], an: [-7, 123], af: [30, 8], sway: 2 }, { adv: 2 }),
+      f(4, { hip: [0, H - 1.2], lean: 8, curl: 18, fn: [-5, 1.8, 24], ff: [3, 0, 0], an: [-2, 116], af: [24, 10], sway: -2, hy: 2 }, { adv: 2 }),
+      f(4, { hip: [0, H + 0.3], lean: 5, curl: 14, fn: [-1, 2.6, 6], ff: [1, 0, 0], an: [2, 110], af: [12, 12], sway: 0, hy: 1 }, { adv: 3 }),
+      f(4, { hip: [1, H], lean: 4, curl: 12, fn: [3, 1.5, -10], ff: [-2, 0, 0], an: [6, 104], af: [0, 14], sway: 4 }, { adv: 3 }),
+    ]) };
     A.idle = { loop: true, frames: [f(12, {}), f(12, { lean: 7, sway: 1, an: [-3, 116], af: [12, 12] }), f(12, { lean: 6, curl: 8, head: 'shut', af: [14, 10] }), f(12, { lean: 7, sway: -1, an: [-5, 119], af: [11, 12] })] };
     A.turn = { loop: false, frames: [f(5, { lean: 2, curl: 8, sway: -3, af: [4, 8] }), f(5, { lean: 4, curl: 12, sway: 3, af: [16, 10] })] };
     const rear = { hip: [-1, H + 1.5], lean: -5, curl: -6, head: 'back', an: [136, 78], af: [174, 12], sway: -2, fn: [3, 0, 0], ff: [-4, 0, 0] };
     const ext = { hip: [5, H - 2], lean: 34, curl: 4, an: [76, 8], af: [100, -6], head: 'level', fn: [9, 0, 0], ff: [-7, 0.6, 25], sway: 6 };
     A.attack = { loop: false, active: [5, 7], box: [2, -52, 34, 34], frames: [
-      f(6, rear), f(3, { ...rear, hx: -1 }), f(3, { ...rear, hx: 1, sway: -3, an: [146, 50], af: [168, 24] }), f(2, { ...rear, hx: -1 }),
-      f(4, { hip: [-2, H - 2.5], lean: 12, curl: 22, head: 'hang', an: [178, 64], af: [-166, 52], sway: -4, fn: [3, 0, 0], ff: [-4, 0, 0] }),
+      f(9, rear), f(2, { ...rear, hx: -1 }), f(2, { ...rear, hx: 1, sway: -3, an: [146, 50], af: [168, 24] }), f(2, { ...rear, hx: -1 }),
+      f(5, { hip: [-2, H - 2.5], lean: 12, curl: 22, head: 'hang', an: [178, 64], af: [-166, 52], sway: -4, fn: [3, 0, 0], ff: [-4, 0, 0] }),
       f(2, { hip: [3, H - 1], lean: 28, curl: 4, an: [84, 0], af: [106, 4], head: 'level', fn: [7, 1.5, -12], ff: [-6, 1, 25], sway: 6 }, { adv: 8, sm: 1 }),
-      f(2, { ...ext }, { adv: 5, sm: 1 }),
-      f(6, { ...ext, an: [72, 22], af: [94, 6], hn: 'fist', hf: 'fist', sway: -3 }),
-      f(5, { hip: [5, H - 1], lean: 22, curl: 14, an: [40, 44], af: [52, 18], head: 'hang', fn: [9, 0, 0], ff: [-7, 0, 0, 1], sway: 2 }, { adv: 5 }),
-      f(5, { lean: 12, fn: [4, 0, 0], ff: [-2, 1.5, 0], an: [10, 84], sway: -1 }),
-      f(6, {}),
+      f(3, { ...ext }, { adv: 5, sm: 1 }),
+      f(4, { ...ext, an: [72, 22], af: [94, 6], hn: 'fist', hf: 'fist', sway: -3 }),
+      f(7, { hip: [5, H - 1], lean: 22, curl: 14, an: [40, 44], af: [52, 18], head: 'hang', fn: [9, 0, 0], ff: [-7, 0, 0, 1], sway: 2 }, { adv: 5 }),
+      f(6, { lean: 12, fn: [4, 0, 0], ff: [-2, 1.5, 0], an: [10, 84], sway: -1 }),
+      f(5, {}),
     ] };
   } else {
     // a slow stamp; the helm nods a frame after each footfall and the haft drags behind
     const ad = [2, 3, 3, 2, 2, 3, 3, 2], N = [[6, 0, 0], [4, 0, 0], [1, 0, 0], [-2, 0, 0], [-4, 1, 22], [-4, 3, 22], [1, 5, 0], [5, 3, -14]];
-    A.walk = { loop: true, frames: ad.map((a, i) => f([9, 7, 7, 8, 9, 7, 7, 8][i], { hip: [i % 4 === 0 ? 1 : 0, H + [-1.6, -0.8, 0.4, 0.2][i % 4]], lean: 4 + [3, 2, 0, 0][i % 4], fn: N[i], ff: N[(i + 4) % 8], an: [-8 + [2, 0, -2, -3, -2, 0, 2, 3][i], 14], af: [16 + [-10, -6, 0, 6, 10, 6, 0, -6][i], 22], hy: i % 4 === 1 ? 1 : 0, head: i % 4 === 1 ? 'hang' : 'level', sway: [2, 1, -1, 0][i % 4] }, { adv: a })) };
+    A.walk = { loop: true, frames: steps(ad.map((a, i) => f([9, 7, 7, 8, 9, 7, 7, 8][i], { hip: [i % 4 === 0 ? 1 : 0, H + [-1.6, -0.8, 0.4, 0.2][i % 4]], lean: 4 + [3, 2, 0, 0][i % 4], fn: N[i], ff: N[(i + 4) % 8], an: [-8 + [2, 0, -2, -3, -2, 0, 2, 3][i], 14], af: [16 + [-10, -6, 0, 6, 10, 6, 0, -6][i], 22], hy: i % 4 === 1 ? 1 : 0, head: i % 4 === 1 ? 'hang' : 'level', sway: [2, 1, -1, 0][i % 4] }, { adv: a }))) };
     A.idle = { loop: true, frames: [f(14, {}), f(14, { lean: 5, hip: [0, H - 0.4], af: [18, 22] }), f(14, { lean: 6, hip: [0.5, H - 0.6], hy: 1, af: [20, 20], sway: 1, head: 'shut' }), f(14, { lean: 5, hip: [0, H - 0.2], af: [17, 23] })] };
     A.turn = { loop: false, frames: [f(6, { lean: 1, curl: 2, an: [-4, 10], af: [8, 12], fn: [2, 0, 0], ff: [-2, 0, 0] }), f(6, { lean: 3, curl: 4, an: [-5, 16], af: [12, 18], fn: [4, 0, 0], ff: [-3, 0, 0] })] };
     const up = { hip: [-1, H + 0.5], lean: -5, curl: -2, head: 'level', an: [172, -14], haft: { a: 214, g: 8, f: 17 }, fn: [5, 0, 0], ff: [-5, 0, 0], sway: 1 };
@@ -581,42 +636,112 @@ export function zombieAnims(kind) {
     const one = (a, b, w) => { const m = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.22, (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.22], e = unit(m, b); return { pts: [fl(a), fl(m), fl(add(b, e, 3))], w }; };
     const tip = (g) => add(g.armN.hand, dir(g.haft.a), HAFT - g.haft.g);
     fr.p = { ...fr.p, smear: kind === 'guard' ? [one(tip(g0), tip(g1), [1.5, 5, 7])] : [one(g0.armN.hand, g1.armN.hand, [1, 3.4, 4.6]), one(g0.armF.hand, g1.armF.hand, [1, 2.6, 3.6])] }; });
-  // ---- rise: the hands come up, plant and push; it strains, heaves its chest out, drags its legs after, shakes the earth off
+  // ---- rise, hurt and death are each kind's own performance: different key order, different beats
   const D = d.T, pl = { anT: [9, 3], afT: [13.5, 3], hn: 'plant', hf: 'plant' }, nh = { o: { noHaft: 1 } };
-  const s3 = { hip: [0, -(D - 9)], lean: 12, curl: 12, head: 'hang', ...pl, ...below(-(D - 9)) };
-  A.rise = { loop: false, frames: [
-    f(5, { hip: [0, -(D + 8)], lean: 3, curl: 0, head: 'hang', af: [178, 4], an: [150, 40], ...below(-(D + 8)) }, nh),
-    f(5, { hip: [0, -(D + 5)], lean: 4, curl: 0, head: 'hang', af: [158, -56], an: [176, 2], ...below(-(D + 5)) }, nh),
-    f(5, { hip: [0, -(D - 4)], lean: 8, curl: 6, head: 'hang', ...pl, ...below(-(D - 4)) }, nh),
-    f(4, s3, nh), f(3, { ...s3, hip: [0.6, -(D - 10)], hx: 1 }, nh), f(3, s3, nh),
-    f(4, { hip: [1, -D * 0.3], lean: -3, curl: -8, head: 'back', ...pl, ...below(-D * 0.3) }, nh),
-    f(5, { hip: [2, 1], lean: 38, curl: 24, head: 'level', ...pl, fn: [5, -3, 0], ff: [-2, -9, 0] }, nh),
-    f(5, { hip: [2, H * 0.48], lean: 46, curl: 26, head: 'level', ...pl, fn: [6, 0, 0], ff: [-3, -4, 0] }, nh),
-    f(5, { hip: [1, H * 0.8], lean: L0 + 12, curl: C0, head: 'hang', ...flail, af: [30, 10], fn: [5, 0, 0], ff: [-5, 0, 0] }),
-    f(4, { hip: [0, H + 1], lean: L0 - 12, curl: C0 - 10, head: 'back', af: [40, 10] }),
-    f(3, { lean: L0 - 5, hx: -1, head: 'level', sway: 2 }), f(3, { lean: L0 + 3, hx: 1, head: 'hang', sway: -2 }), f(4, {}),
-  ] };
-  // ---- hurt: the chest goes back first, the head whips after it, a stagger step
-  A.hurt = { loop: false, frames: [
-    f(3, { hip: [-2, H], lean: L0 - 14, curl: C0 - 8, head: 'hang', ...flail, af: [82, 10], sway: 3 }),
-    f(5, { hip: [-3, H + 0.5], lean: L0 - 26, curl: C0 - 22, head: 'back', an: kind === 'guard' ? B.an : [-24, 52], af: [124, 18], fn: [3, 2, -15], ff: [-8, 0, 0], sway: 5 }),
-    f(6, { hip: [-2, H - 0.5], lean: L0 - 8, fn: [4, 0, 0], ff: [-7, 0, 0], sway: -2 }),
-  ] };
-  // ---- death: knocked back, the knees go, it kneels a moment, then pitches onto its face; the head whips on landing
-  const flatH = k.tw[1] / 2 + 0.6, lie = { hip: [5, flatH], lean: 90, curl: 0, head: 'down', an: [87, 5], af: [99, -6], fn: [-15, 0.4, 0, 1], ff: [-18, 0.4, 0, 1], hn: 'plant', hf: 'plant', haft: null, sway: 0 };
-  const kn = d.TH * 0.86, nhft = kind === 'guard' ? { haft: null } : {};
-  const death = [
-    f(3, { hip: [-2, H], lean: L0 - 22, curl: C0 - 14, head: 'hang', ...flail, af: [92, 8], sway: 4 }),
-    f(4, { hip: [-5, H + 0.5], lean: L0 - 38, curl: -10, head: 'back', an: kind === 'guard' ? [-30, 30] : [132, 30], af: [152, 10], fn: [3, 0, -20], ff: [-8, 0, 0], sway: 6 }),
-    f(5, { hip: [-5, H * 0.66], lean: 8, curl: 22, head: 'hang', an: [30, 20], af: [52, 8], fn: [4, 0, 0], ff: [-8, 0.6, 22], sway: 2, ...nhft }),
-    f(5, { hip: [-3, kn], lean: 20, curl: 24, head: 'hang', an: [10, 12], af: [22, 10], fn: [-7, 0, 0, 1], ff: [-11, 0, 0, 1], sway: -1, ...nhft }),
-    f(4, { hip: [1, kn * 0.78], lean: 56, curl: 10, head: 'level', an: [36, 12], af: [58, 8], fn: [-9, 0, 0, 1], ff: [-13, 0, 0, 1], sway: -4, ...nhft }),
-    f(3, { ...lie }), f(3, { ...lie, hip: [5, flatH + 1.6], lean: 85, head: 'level', hy: -2, an: [70, 22], fn: [-16, 2.4, 0, 1], hn: null }), f(5, { ...lie }), f(46, { ...lie }),
-    f(6, { ...lie, eyeOff: 1 }, { o: { dissolve: 0.3 } }), f(6, { ...lie, eyeOff: 1 }, { o: { dissolve: 0.56 } }), f(6, { ...lie, eyeOff: 1 }, { o: { dissolve: 0.8 } }),
-  ];
-  A.death = { loop: false, frames: death };
-  A.death_nohead = { loop: false, frames: death.map((fr) => ({ ...fr, o: { ...fr.o, noHead: 1 } })) };
-  A.death_noarm = { loop: false, frames: death.map((fr) => ({ ...fr, o: { ...fr.o, noNear: 1 } })) };
+  const kn = d.TH * 0.86, flatH = k.tw[1] / 2 + 0.6, gone = (fr) => [0.3, 0.56, 0.8].map((dd) => f(fr.dur, { ...fr.p, eyeOff: 1 }, { o: { dissolve: dd } }));
+  let death, down = 5, lieX = 14, clang;
+  if (kind === 'walker') {
+    // the hands come up, plant and push; it strains, heaves its chest out, drags its legs after, shakes the earth off
+    const s3 = { hip: [0, -(D - 9)], lean: 12, curl: 12, head: 'hang', ...pl, ...below(-(D - 9)) };
+    A.rise = { loop: false, frames: [
+      f(5, { hip: [0, -(D + 8)], lean: 3, curl: 0, head: 'hang', af: [178, 4], an: [150, 40], ...below(-(D + 8)) }),
+      f(5, { hip: [0, -(D + 5)], lean: 4, curl: 0, head: 'hang', af: [158, -56], an: [176, 2], ...below(-(D + 5)) }),
+      f(5, { hip: [0, -(D - 4)], lean: 8, curl: 6, head: 'hang', ...pl, ...below(-(D - 4)) }),
+      f(4, s3), f(3, { ...s3, hip: [0.6, -(D - 10)], hx: 1 }), f(3, s3),
+      f(4, { hip: [1, -D * 0.3], lean: -3, curl: -8, head: 'back', ...pl, ...below(-D * 0.3) }),
+      f(5, { hip: [2, 1], lean: 38, curl: 24, head: 'level', ...pl, fn: [5, -3, 0], ff: [-2, -9, 0] }),
+      f(5, { hip: [2, H * 0.48], lean: 46, curl: 26, head: 'level', ...pl, fn: [6, 0, 0], ff: [-3, -4, 0] }),
+      f(5, { hip: [1, H * 0.8], lean: L0 + 12, curl: C0, head: 'hang', ...flail, af: [30, 10], fn: [5, 0, 0], ff: [-5, 0, 0] }),
+      f(4, { hip: [0, H + 1], lean: L0 - 12, curl: C0 - 10, head: 'back', af: [40, 10] }),
+      f(3, { lean: L0 - 5, hx: -1, head: 'level', sway: 2 }), f(3, { lean: L0 + 3, hx: 1, head: 'hang', sway: -2 }), f(4, {}),
+    ] };
+    // the chest goes back first, the head whips after it, a stagger step
+    A.hurt = { loop: false, frames: [
+      f(3, { hip: [-2, H], lean: L0 - 14, curl: C0 - 8, head: 'hang', ...flail, af: [82, 10], sway: 3 }),
+      f(5, { hip: [-3, H + 0.5], lean: L0 - 26, curl: C0 - 22, head: 'back', an: [-24, 52], af: [124, 18], fn: [3, 2, -15], ff: [-8, 0, 0], sway: 5 }),
+      f(6, { hip: [-2, H - 0.5], lean: L0 - 8, fn: [4, 0, 0], ff: [-7, 0, 0], sway: -2 }),
+    ] };
+    // knocked back, the knees go, it kneels a moment, then pitches onto its face. It lies with its cheek on the ground,
+    // the skull over the arm that reaches past it
+    const lie = { hip: [5, flatH], lean: 90, curl: 0, head: 'down', headOver: 1, anT: [5 + D + 19, 1.4], anS: 'back', af: [-84, 4], fn: [-15, 0.4, 0, 1], ff: [-18, 0.4, 0, 1], hn: 'plant', hf: 'plant', sway: 0 };
+    death = [
+      f(3, { hip: [-2, H], lean: L0 - 22, curl: C0 - 14, head: 'hang', ...flail, af: [92, 8], sway: 4 }),
+      f(4, { hip: [-5, H + 0.5], lean: L0 - 38, curl: -10, head: 'back', an: [132, 30], af: [152, 10], fn: [3, 0, -20], ff: [-8, 0, 0], sway: 6 }),
+      f(5, { hip: [-5, H * 0.66], lean: 8, curl: 22, head: 'hang', an: [30, 20], af: [52, 8], fn: [4, 0, 0], ff: [-8, 0.6, 22], sway: 2 }),
+      f(5, { hip: [-3, kn], lean: 20, curl: 24, head: 'hang', an: [10, 12], af: [22, 10], fn: [-7, 0, 0, 1], ff: [-11, 0, 0, 1], sway: -1 }),
+      f(4, { hip: [1, kn * 0.78], lean: 56, curl: 10, head: 'level', an: [36, 12], af: [58, 8], fn: [-9, 0, 0, 1], ff: [-13, 0, 0, 1], sway: -4 }),
+      f(3, { ...lie }), f(3, { ...lie, hip: [5, flatH + 1.6], lean: 85, head: 'level', hy: -2, anT: [5 + D + 16, 6], af: [-60, 30], fn: [-16, 2.4, 0, 1], hn: null }), f(5, { ...lie }), f(46, { ...lie }), ...gone(f(6, lie)),
+    ];
+  } else if (kind === 'mourner') {
+    // drawn up out of the ground straight as a plank, one hand first, the head bowed until the last
+    const up = (h) => ({ fn: [2, Math.min(0, h - LEG), 0], ff: [-2, Math.min(0, h - LEG - 1), 0] }), st = (h, { dur, ...p }) => f(dur, { hip: [0, h], ...up(h), ...p });
+    A.rise = { loop: false, frames: [
+      st(-(D + 9), { dur: 7, lean: 0, curl: 0, head: 'hang', an: [176, 4], af: [8, 4] }),
+      st(-(D + 5), { dur: 5, lean: 0, curl: 0, head: 'hang', an: [168, 22], af: [8, 4], hn: 'claw' }),
+      st(-(D - 8), { dur: 6, lean: 2, curl: 8, head: 'hang', an: [150, 52], af: [20, 8] }),
+      st(-D * 0.35, { dur: 5, lean: 3, curl: 10, head: 'hang', an: [64, 80], af: [12, 10], sway: 1 }),
+      st(3, { dur: 5, lean: 4, curl: 12, head: 'hang', an: [10, 112], sway: 2 }),
+      st(H * 0.45, { dur: 5, lean: 5, curl: 14, head: 'hang', sway: 3 }),
+      st(H * 0.8, { dur: 4, lean: 6, head: 'hang', sway: 3 }),
+      st(H + 1, { dur: 5, lean: -1, curl: 0, head: 'back', an: [-10, 100], af: [22, 20], sway: -2 }),
+      f(3, { hx: -1, sway: 2 }), f(3, { hx: 1, head: 'shut', sway: -2 }), f(5, {}),
+    ] };
+    // she recoils far: thrown back off her feet with the arms up, then folds forward over the blow
+    A.hurt = { loop: false, frames: [
+      f(2, { hip: [-2, H + 0.5], lean: L0 - 16, curl: C0 - 12, head: 'back', an: [-30, 80], af: [60, 30], sway: 4 }),
+      f(4, { hip: [-5, H], lean: L0 - 30, curl: C0 - 26, head: 'back', hx: -1, an: [150, 40], af: [128, 24], fn: [2, 1.5, -12], ff: [-8, 0, 0], sway: 7 }),
+      f(5, { hip: [-5, H - 1], lean: L0 - 12, curl: C0, head: 'hang', an: [20, 60], af: [50, 20], fn: [1, 0, 0], ff: [-8, 0, 0], sway: -3 }),
+      f(5, { hip: [-2, H - 0.5], lean: L0 + 6, curl: C0 + 6, head: 'hang', hy: 1, fn: [3, 0, 0], ff: [-5, 0, 0], sway: -2 }),
+    ] };
+    // she crumples straight down inside the sheet: a jolt, the knees give, she sinks onto her heels and folds over
+    // them, and the cloth comes down and spreads two frames after the body has stopped
+    const heap = { hip: [-3, 5.4], lean: 76, curl: 42, head: 'down', hy: -1, headOver: 1, anT: [4, 1.2], anS: 'back', afT: [32, 1.2], afS: 'back', hn: 'plant', hf: 'plant', fn: [-9, 0, 0, 1], ff: [-12, 0, 0, 1], sway: 0, pool: [-14, 13, 4.5] };
+    death = [
+      f(2, { hip: [-1, H + 0.5], lean: -6, curl: 2, head: 'back', an: [-22, 96], af: [34, 28], sway: 3 }),
+      f(4, { hip: [-1, H * 0.8], lean: 1, curl: 16, head: 'hang', an: [-2, 40], af: [10, 12], fn: [3, 0, 0], ff: [-3, 0, 0], sway: 5 }),
+      f(4, { hip: [-1.5, H * 0.56], lean: 8, curl: 26, head: 'hang', hy: 1, an: [4, 14], af: [10, 6], fn: [3, 0, 0], ff: [-4, 0.5, 20], sway: 6 }),
+      f(5, { hip: [-2, kn * 0.8], lean: 22, curl: 34, head: 'hang', hy: 2, an: [10, 8], af: [16, 4], fn: [-6, 0, 0, 1], ff: [-9, 0, 0, 1], sway: 5 }),
+      f(4, { hip: [-3, 7], lean: 52, curl: 40, head: 'hang', hy: 1, an: [24, 6], af: [40, 4], fn: [-8, 0, 0, 1], ff: [-11, 0, 0, 1], sway: 2, pool: [-8, 5, 3] }),
+      f(3, { ...heap, hip: [-3, 5], pool: [-9, 8, 6], sway: -3 }), f(3, { ...heap, pool: [-12, 11, 5.5], sway: -1 }), f(4, { ...heap, pool: [-13, 12, 5] }), f(48, heap), ...gone(f(6, heap)),
+    ];
+    lieX = 6;
+  } else {
+    // the helm comes up through the floor first and looks about; then shoulders, hands, one long heave, a boot stamped out
+    const lo = (h, x = {}) => ({ hip: [0, h], lean: 2, curl: 0, an: [4, 4], af: [6, 4], ...below(h), ...x });
+    A.rise = { loop: false, frames: [
+      f(8, lo(-(D + 10), { head: 'level' }), nh), f(5, lo(-(D + 4), { head: 'level' }), nh), f(5, lo(-(D + 4), { head: 'hang', hx: 1 }), nh),
+      f(6, { hip: [0, -(D - 7)], lean: 6, curl: 4, head: 'hang', ...pl, ...below(-(D - 7)) }, nh),
+      f(4, { hip: [0.6, -(D - 9)], lean: 9, curl: 8, head: 'hang', hx: 1, ...pl, ...below(-(D - 9)) }, nh),
+      f(7, { hip: [1, -D * 0.25], lean: -2, curl: -6, head: 'back', ...pl, ...below(-D * 0.25) }, nh),
+      f(6, { hip: [3, 2], lean: 30, curl: 16, head: 'level', ...pl, fn: [7, -2, 0], ff: [-2, -10, 0] }, nh),
+      f(6, { hip: [3, H * 0.5], lean: 34, curl: 14, head: 'level', anT: [10, 3], afT: [14, 3], hn: 'plant', hf: 'plant', fn: [8, 0, 0], ff: [-3, -4, 0] }, nh),
+      f(6, { hip: [2, H * 0.82], lean: 16, curl: 10, head: 'hang', af: [30, 10], fn: [6, 0, 0], ff: [-5, 0, 0] }),
+      f(6, { hip: [0, H], lean: 8, head: 'level' }), f(7, {}),
+    ] };
+    // it barely rocks: the helm goes back, then nods
+    A.hurt = { loop: false, frames: [
+      f(4, { hip: [-1, H], lean: L0 - 8, curl: -3, head: 'back', af: [34, 26], sway: 2 }),
+      f(6, { hip: [-0.5, H - 0.5], lean: L0 - 3, head: 'hang', hy: 1, af: [22, 24], sway: -1 }),
+    ] };
+    // it topples backward stiff as a post: rocked onto its heels, a long teeter, down flat on its back. The helm
+    // jumps off on the impact and rolls clear; the halberd is left standing and falls on its own beat afterwards
+    const bx = -18, ft = (y = 0.2) => ({ fn: [bx + LEG + 1.6, y, -14], ff: [bx + LEG + 0.2, y, -14], toeUp: 1 });
+    const back = { hip: [bx, flatH], lean: -90, curl: 0, head: 'lieup', hy: 4, an: [80, 8], af: [97, -8], hn: 'plant', hf: 'plant', ...ft(), haft: null, sway: 0, helm: { x: bx - D - 23, y: 0, s: 'up' }, haftFree: { x: 13, a: 101 } };
+    death = [
+      f(5, { hip: [-2, H], lean: -8, curl: -2, head: 'back', af: [44, 30], fn: [5, 0, 0], ff: [-5, 0, 0], sway: 2 }),
+      f(6, { hip: [-7, H - 0.6], lean: -19, curl: -2, head: 'back', an: [34, 24], af: [72, 22], fn: [5, 0, -14], ff: [-4, 0, -14], sway: 3, haft: null, haftFree: { x: 9, a: 178 } }),
+      f(3, { hip: [-14, H * 0.8], lean: -44, curl: 0, head: 'back', an: [66, 12], af: [96, 10], fn: [6, 0, -14], ff: [-2, 0, -14], sway: 5, haft: null, haftFree: { x: 9, a: 175 } }),
+      f(2, { hip: [-18, H * 0.46], lean: -70, curl: 0, head: 'back', an: [88, 4], af: [112, 4], fn: [8, 0, -14], ff: [2, 0, -14], sway: 6, haft: null, haftFree: { x: 10, a: 168 } }),
+      f(3, { ...back, an: [124, 10], af: [134, 6], ...ft(4), helm: { x: bx - D - 15, y: 8, s: 'tip' }, haftFree: { x: 11, a: 154 } }),
+      f(3, { ...back, hip: [bx, flatH + 1.5], lean: -86, ...ft(1.6), an: [102, 10], helm: { x: bx - D - 20, y: 3, s: 'tip' }, haftFree: { x: 12, a: 134 } }),
+      f(4, { ...back, helm: { x: bx - D - 23, y: 0, s: 'tip' }, haftFree: { x: 13, a: 112 } }),
+      f(4, { ...back, haftFree: { x: 13, y: 1.5, a: 97 } }), f(50, back), ...gone(f(7, back)),
+    ];
+    down = 4; lieX = -34; clang = 7;
+  }
+  A.death = { loop: false, down, lieX, clang, frames: death.map((fr) => ({ ...fr, o: { ...fr.o, pierced: 1 } })) };
+  A.death_nohead = { loop: false, down, lieX, clang, frames: death.map((fr) => ({ ...fr, o: { ...fr.o, noHead: 1 } })) };
+  A.death_noarm = { loop: false, down, lieX, frames: death.map((fr) => ({ ...fr, o: { ...fr.o, noNear: 1 } })) };
   // ---- the legs left standing when the top is cut away: a heartbeat upright, a wobble, then they fold
   const lo = { o: { lower: 1 } };
   A.stump = { loop: false, frames: [
@@ -639,17 +764,23 @@ function gibHead(kind, deg) {
     // the cut neck: a stub of skin, the rim, the wet, the bone
     if (x > -3.3 && x < -1.9 && y > 7 && y < 8.3) return Z.bone[3];
     if (x > -4.4 && x < -0.7 && y > 4.6 && y <= 7.1) return y < 5.5 ? fl[1] : y < 6.2 ? Z.rot[0] : x > -3.3 && x < -1.9 ? Z.bone[2] : BL[x < -2.6 ? 3 : 2];
-    if (kind === 'guard') {
-      if (Math.hypot(x - 2.2, y + 5.4) < 0.9) return ENV.iron[5];
-      if (capsule(x, y, [-7.2, -2.2], [7.2, -1.5], 1.25)) return sh(Z.rust.slice(0, 4), x, y, 0, -1.2, 7.5, 1.6, 0.05);
-      if (Math.abs(x) < 4.5 - (y < -6.4 ? 0.8 : 0) && y > -7.6 && y < -2) return sh(Z.rust.slice(0, 4), x, y, 0, -4.6, 5.2, 3.6, y < -6.6 ? 0.12 : -0.04);
+    if (kind === 'guard') { // iron kettle helm: flat crown, straight brim lit along its top, rust creeping up from the brim
+      if (Math.hypot(x - 2.2, y + 5.6) < 0.9) return Z.helm[5];
+      if (capsule(x, y, [-7.4, -2.2], [7.4, -1.6], 1.25)) return Math.abs(x + 3) < 0.8 ? Z.rust[2] : y < -1.9 + x * 0.04 ? Z.helm[4] : Z.helm[1];
+      if (Math.abs(x) < 4.6 && y > -7.4 && y < -2) return (x < -2.2 && y > -4.4) || (x > 3 && y > -3.6) ? Z.rust[x < -3.4 ? 1 : 2] : sh(Z.helm.slice(1, 5), x, y, 0, -4.6, 5.2, 3.6, 0.04);
       if (ell(x, y, -3.4, 3.2, 2.6, 4)) return sh(k.cloth, x, y, -3.4, 3.2, 2.6, 4, -0.1);
     }
-    if (kind === 'mourner') {
-      if (capsule(x, y, [2.5, -3], [2.2, 6.6], 0.8) || capsule(x, y, [4.7, -2.4], [4.5, 4.6], 0.65)) return Z.hair[x < 3.4 ? 1 : 0];
-      if (capsule(x, y, [0.4, 5.3], [4.4, 6.4], 0.75)) return k.cloth[3];
-      const face = x > 1.5 && y > -3.6 && y < 7.2;
-      if (!face && (ell(x, y, -1.2, -0.7, 7, 6.8) || capsule(x, y, [-4, 4], [-7.6, 7.6], 1.7))) return x > 0.6 && y > -3.6 ? k.cloth[4] : sh(k.cloth, x, y, -1.2, -0.7, 7, 6.8);
+    if (kind === 'mourner') { // the cowl with its peak and nape tail, the face sunk in its opening: one eye, the jaw strip
+      const open = ell(x, y, 4.4, 1.3, 3.3, 5.3);
+      if (open) {
+        if (Math.hypot(x - 4.5, y + 0.5) < 0.72) return k.eye;
+        if (Math.hypot(x - 4.2, y + 0.6) < 1.7) return VOID;
+        if (capsule(x, y, [1.6, 4.3], [7, 4.7], 0.95)) return Z.bone[y < 4.5 ? 3 : 2];
+        return x < 2.6 ? k.cloth[0] : sh(fl, x, y, 4.4, 1.3, 3.3, 5.3, -0.1);
+      }
+      if (capsule(x, y, [-0.5, -5.8], [6.8, -4.6], 1.5)) return sh(k.cloth, x, y, 3, -5.2, 5, 1.8, 0.12);
+      if (ell(x, y, -1.2, -0.7, 7, 6.8) || capsule(x, y, [-4, 4], [-8.6, 8.6], 1.5)) return x > 0.2 && Math.abs(y - 1.3) < 5 ? k.cloth[1] : sh(k.cloth, x, y, -1.2, -0.7, 7, 6.8);
+      return 0;
     }
     if (kind === 'walker') {
       if (capsule(x, y, [-5, -2.2], [-6.4, 4.8], 1.1)) return Z.hair[x < -5.6 ? 0 : 1];
@@ -667,6 +798,9 @@ function gibHead(kind, deg) {
     return 0;
   };
   F.part((L) => { for (let py = -20; py < 20; py++) for (let px = -20; px < 20; px++) { const wx = px + 0.5, wy = py + 0.5, c = at(wx * ca + wy * sa, -wx * sa + wy * ca); if (c) L.px(22 + px, 22 + py, c); } });
+  // her hair is not part of the turning head: two wet locks hang out of the cowl straight down whichever way it tumbles
+  if (kind === 'mourner') F.part((L) => { for (const [hx, hy, n, bend, c, c2] of [[2.8, -3, 11, -1, Z.hair[0], Z.hair[1]], [5.6, -2.6, 9, 1, Z.hair[1], Z.hair[2]], [4.2, -3.2, 6, 0, Z.hair[0], Z.hair[0]]]) {
+    const x0 = 22 + hx * ca - hy * sa, y0 = 22 + hx * sa + hy * ca; for (let j = 0; j < n; j++) { const x = Math.round(x0 + bend * (j / n) * (j / n) * 2.4), y = Math.round(y0) + j; L.px(x, y, c); if (j < n - 3) L.px(x + 1, y, c2); } } });
   F.finish({ selout: false }); return F;
 }
 // small pieces, pixelled by hand: two tumbling views and one lying at rest
@@ -843,7 +977,7 @@ export function bakeZombies(atlas = new Atlas(1024)) {
       const m = (meta[kind][name] = { frames: [], dur: an.frames.map((fr) => fr.dur), loop: an.loop });
       if (an.frames.some((fr) => fr.adv)) m.adv = an.frames.map((fr) => fr.adv || 0);
       if (an.active) { m.active = an.active; m.box = an.box; } if (an.slam) m.slam = an.slam;
-      if (name.startsWith('death')) m.spurt = [];
+      if (name.startsWith('death')) { m.spurt = []; m.down = an.down; m.lieX = an.lieX; if (an.clang) m.clang = an.clang; }
       an.frames.forEach((fr) => {
         const id = JSON.stringify([fr.p, fr.o || 0]); let hit = seen.get(id);
         if (!hit) { const F = drawZombie(kind, fr.p, { clip: true, ...(fr.o || {}) }), key = `z_${kind}_${n++}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy }); const g = F.g, q = name === 'death_noarm' ? g.armN.sh : name === 'death' ? g.at(k.d.T * 0.62, 1) : add(g.neck, g.u2, 1); hit = { key, img: F.img, ox: F.ox, oy: F.oy, q: [Math.round(q[0]), Math.round(q[1])], up: [g.u2[0], g.u2[1]] }; seen.set(id, hit); }
@@ -858,12 +992,17 @@ export function bakeZombies(atlas = new Atlas(1024)) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('zombie.mjs')) {
-  const mode = process.argv[2] || 'walker', out = '/tmp/out/enemy/', bgs = ['#24223f', '#2c2848'];
+  const mode = process.argv[2] || 'walker', out = process.env.ZOUT || '/tmp/out/enemy/', bgs = ['#24223f', '#2c2848'];
   if (mode === 'heads') {
     const fr = []; for (const kind of Object.keys(KINDS)) for (const h of Object.values(HEADS[kind])) { const im = spr(h, KINDS[kind]); fr.push({ img: im, ox: im.w >> 1, oy: im.h }); }
     for (const kind of ['walker', 'guard']) for (const far of [false, true]) { for (const h of Object.values(HANDS)) { const im = spr(h, KINDS[kind], far, far); fr.push({ img: im, ox: im.w >> 1, oy: im.h }); } }
     for (const kind of ['walker', 'guard']) for (const h of Object.values(FEET[kind === 'guard' ? 'boot' : 'bare'])) { const im = spr(h, KINDS[kind]); fr.push({ img: im, ox: im.w >> 1, oy: im.h }); }
-    sheet(fr, { cols: 10, cell: [20, 20], origin: [10, 18] }).save(out + 'heads.png', 10);
+    for (const h of Object.values(HELM)) { const im = spr(h, KINDS.guard); fr.push({ img: im, ox: im.w >> 1, oy: im.h }); }
+    sheet(fr, { cols: 8, cell: [22, 22], origin: [11, 20], bg: ['#24223f', '#321c30'] }).save(out + 'heads.png', 8);
+  } else if (mode === 'pick') { // node zombie.mjs pick <anim> <i,j,..> [scale]: chosen frames of all three kinds on wide cells
+    const an = process.argv[3] || 'death', idx = (process.argv[4] || '8').split(',').map(Number), fr = [];
+    for (const kind of Object.keys(KINDS)) { const A = zombieAnims(kind)[an]; for (const i of idx) { const q = A.frames[i]; if (!q) continue; const F = drawZombie(kind, q.p, { clip: true, ...(q.o || {}) }); fr.push({ img: F.img, ox: F.ox, oy: F.oy }); } }
+    sheet(fr, { cols: idx.length, cell: [184, 100], origin: [84, 92], bg: ['#24223f', '#321c30'] }).save(`${out}pick_${an}.png`, +(process.argv[5] || 4));
   } else if (mode === 'base') {
     const fr = Object.keys(KINDS).map((kind) => { const F = drawZombie(kind, {}); return { img: F.img, ox: F.ox, oy: F.oy }; });
     sheet(fr, { cols: 3, cell: [72, 96], origin: [30, 88], bg: ['#24223f', '#321c30'] }).save(out + 'base.png', 6);

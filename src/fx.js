@@ -186,20 +186,20 @@ export function drawFx(ctx, cx, cy, front) {
 // through and the screen never leaves the palette. Discs sit on a 4 px world grid so neighbours mesh, and each
 // flame gutters now and then between two states.
 export function drawLights(ctx, lights, cx, cy) {
-  const cache = drawLights.cache || (drawLights.cache = new Map()), BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  // A small amber checker hugging each flame; the masonry around it is already lit in the room art.
+  const cache = drawLights.cache || (drawLights.cache = new Map());
   const disc = (R, low) => {
     const key = R + (low ? 'l' : 'h'); let c = cache.get(key); if (c) return c;
-    const S = (Math.ceil(R / 4) * 4 + 4) * 2, k = low ? 0.84 : 1; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+    const S = R * 2 + 2, k = low ? 0.8 : 1; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-      const d = Math.hypot(i + 0.5 - S / 2, j + 0.5 - S / 2) / (R * k); if (d >= 1) continue;
-      const level = d < 0.5 ? 4 : 2; if (BAYER[(j & 3) * 4 + (i & 3)] >= level) continue;
-      x.fillStyle = d < 0.3 && !low ? '#c83a0c' : '#7a1608'; x.fillRect(i, j, 1, 1);
+      const d = Math.hypot(i + 0.5 - S / 2, j + 0.5 - S / 2) / (R * k); if (d >= 1 || ((i + j) & 1)) continue;
+      x.fillStyle = d < 0.5 ? '#f47a18' : '#c83a0c'; x.fillRect(i, j, 1, 1);
     }
     cache.set(key, c); return c;
   };
   for (const l of lights) {
-    const R = l.big ? 30 : l.flame ? 9 : 14, ly = Math.round(l.y) + (l.flame ? 2 : 0), x = l.x - cx, y = ly - cy; if (x < -R - 8 || x > G.vw + R + 8 || y < -R - 8 || y > G.vh + R + 8) continue;
-    const low = ((G.tick + Math.round(l.x) * 13) >> 4) % 7 === 0, c = disc(R, low), h = c.width / 2;
-    ctx.drawImage(c, ((Math.round(l.x) - h + 2) & ~3) - cx, ((ly - h + 2) & ~3) - cy);
+    const R = l.big ? 15 : l.flame ? 5 : 8, ly = Math.round(l.y) + (l.flame ? 3 : 2), x = Math.round(l.x) - cx, y = ly - cy; if (x < -R - 8 || x > G.vw + R + 8 || y < -R - 8 || y > G.vh + R + 8) continue;
+    const low = ((G.tick + Math.round(l.x) * 13) >> 4) % 7 === 0, c = disc(R, low), h = c.width >> 1;
+    ctx.drawImage(c, ((Math.round(l.x) - h) & ~1) - cx, ((ly - h) & ~1) - cy);
   }
 }

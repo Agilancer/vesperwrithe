@@ -37,8 +37,11 @@ export function drawSky(ctx, cx, cy) {
     // the far layer keeps clear of the moon (streaks above it, a shelf below); the near bank sits behind the castle
     tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.03);
     tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
-    tileX(ctx, S.mountains, -cx * 0.08, G.vh - 150 + lift * 0.08);
-    ctx.drawImage(S.castle.img, Math.round(G.vw * 0.78 - cx * 0.115), Math.round(G.vh - 262 + lift * 0.1));
+    // The castle rides with the mountains and is anchored to the moon (x 401 in the sky image), not to the screen: its
+    // towers stay WEST of the moon from the first step of the road to the gate, so the rim painted on their east
+    // edges always faces the light.
+    tileX(ctx, S.mountains, -cx * 0.05, G.vh - 150 + lift * 0.08);
+    ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.vh - 262 + lift * 0.1));
     tileX(ctx, S.firs_far, -cx * 0.2, G.vh - 132 + lift * 0.2);
     tileX(ctx, S.firs_near, -cx * 0.42, G.vh - 118 + lift * 0.42);
   } else {

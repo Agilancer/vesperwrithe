@@ -9,7 +9,7 @@ export const HERO = {
   hair: ramp('#3a1218', '#6d2318', '#a8431f', '#d8702c', '#f6a650'),
   buzz: ramp('#5a2f24', '#7a4632', '#96604a'),              // the undercut: the same ginger, shaved down to a shadow
   stubble: ramp('#54404a', '#6b5058', '#8a6866'),           // cool grey-brown along the jaw, chin and upper lip
-  coat: ramp('#0a1520', '#0f2733', '#17404b', '#226169', '#3c8d8a', '#7fc4b4'), // body in the first three; the rest only on lit crests
+  coat: ramp('#0e1f2c', '#143543', '#1c4e58', '#2a7076', '#48a096', '#90d4be'), // dark petrol, a step above the night sky: shadow, body, the lit front plane, its rim; the last two only as glints
   lining: ramp('#2a0f24', '#4a1836', '#742746'),
   scarf: ramp('#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'),
   shirt: ramp('#5e6a92', '#98a4c6', '#d3daee', '#fbfcff'),
@@ -25,19 +25,20 @@ export const HERO = {
 };
 
 export const ZOMBIE = {
-  // Gravewalker: tallow-and-clay flesh, burial rags gone to mouldy ochre
-  flesh: ramp('#261a28', '#4d3d42', '#7c6c5a', '#aa9c78', '#d6cc9e'),
-  rag: ramp('#2a1a22', '#4e3628', '#765838', '#9e7e4a', '#c2a462'),
+  // Gravewalker: sickly grave-green flesh (kept under the hero's lights), burial rags stained dark with earth
+  flesh: ramp('#16222a', '#2a4240', '#466656', '#6c8a68', '#93a67e'),
+  rag: ramp('#1c1218', '#34221e', '#523626', '#6e4c2e', '#88663a'),
   // Mourner: ash-violet winding sheet, grey-lilac skin, hair like wet soot
   fleshB: ramp('#2a2036', '#4c3e58', '#7a6c84', '#a89cac', '#d8d0d4'),
   shroud: ramp('#2c2142', '#4c3a6a', '#786496', '#a894bc', '#d6cae4'),
   hair: ramp('#110b19', '#231a2e', '#3b2e4a'),
-  // Gate Corpse: leather-dry skin, a buff gambeson, the wine tabard of the gate, a helm gone to rust
+  // Gate Corpse: leather-dry skin, a buff gambeson, the wine tabard of the gate, an iron kettle helm going to rust
   fleshC: ramp('#24161e', '#47312e', '#705242', '#9a7c5e', '#c2a882'),
   gambeson: ramp('#33283c', '#5f4f54', '#917f6e', '#c0af8e', '#e8dcb6'),
   rust: ramp('#2e1612', '#5a2c18', '#8a4a22', '#b86c2c', '#dc9a48'),
+  helm: ramp('#161a2a', '#2a3248', '#465470', '#6c7c98', '#9aaac0', '#d0dcea'), // cold iron, one glint at the top
   tabard: ramp('#2c0c22', '#5a1632', '#88263a', '#ae4a46'),
-  hose: ramp('#1a1424', '#2e2438', '#463850', '#62506a'),
+  hose: ramp('#221a30', '#3a3050', '#584c72', '#7a6e96'),
   boot: ramp('#1c0e14', '#34181c', '#522622', '#74402c', '#96603c'),
   // shared
   ragB: ramp('#1f1a12', '#3a301f', '#5a4b30', '#7d6c48'),
@@ -84,5 +85,7 @@ export const ENV = {
   verdigris: ramp('#122e2d', '#1e4944', '#346e5f'),
   // hall stone where blue glass light falls on it (index-parallel to `hall`)
   pool: ramp('#0f0c20', '#1a1736', '#28254e', '#3a386c', '#53528c', '#7375aa', '#999cc6', '#c3c8e2'),
+  // the red runner under the same light (index-parallel to `carpet`)
+  carpetPool: ramp('#220a26', '#3e1240', '#5e1f5a', '#823576', '#a65a92', '#c88fb6'),
   wax: ramp('#8a7c68', '#c4b594', '#efe4c4'),
 };

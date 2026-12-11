@@ -33,9 +33,10 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **Two areas**: the Vesper Road (forest track, graveyard, a broken bridge, the chapel terrace, drawbridge
   and gate) and the Grand Entrance (a two-storey hall: great stair, gallery, undercroft, chandelier ledges).
   The far end of the hall's ground floor is only reachable by dropping through the gallery.
-* **The hero**, Jamie: about 64 px tall, 145 frames. Idle, a 16-frame run, brake, jump / apex / fall / land,
-  crouch, backdash, hurt, death, and four attack classes (slash, thrust, two-handed heavy, stab), each
-  standing, crouching and airborne. His coat tails drag and settle on their own; the purple scarf is simulated.
+* **The hero**, Jamie: about 64 px tall, some thirty-four animations. Idle, a 16-frame run with a start, turns
+  and a skid, jump / apex / fall / pre-land and three landings, crouch, a backdash hop, hurt, flinch, death, and
+  four attack classes (slash, thrust, two-handed heavy, stab), each standing, crouching and airborne. He
+  carries his weapon in hand (great swords on the shoulder); the long purple scarf is simulated.
 * **Six weapons** across those classes, each drawn at the angle every frame needs, with its own smear.
 * **The dead**: Gravewalkers, Mourners and Gate Corpses claw up through the floor, shamble, lunge, and come
   apart: heads, arms, legs and torsos fly, the legs stand pumping for a heartbeat, blood stays where it lands.
@@ -57,8 +58,9 @@ pixel studio in code:
   rooms from each room's collision grid, so the art and the footing always agree.
 * `node tools/bake.mjs` writes everything to `assets/` (about 450 KB in total).
 
-See `docs/ART_BIBLE.md` for the research behind the style and the rules every new sprite follows, and
-`docs/CASTLE_PLAN.md` for the full castle this slice is the first step of.
+See `docs/HANDOFF.md` for the state of the project and how to continue it, `docs/ART_BIBLE.md` for the research
+behind the style and the rules every new sprite follows, and `docs/CASTLE_PLAN.md` for the full castle this
+slice is the first step of.
 
 ## Layout
 

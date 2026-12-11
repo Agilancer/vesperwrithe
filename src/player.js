@@ -3,6 +3,7 @@
 // Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (near shoulder),
 // hd (sword-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
 // weapons[id] = { cls, reach, frames (one per angle index), trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet }.
+// anims[name + '_L'], where it exists, is the same animation carried two-handed (a long blade on the shoulder): same frame count and timing.
 import { ART, draw, animAt, animLen, canvasOf, screen } from './assets.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
@@ -20,8 +21,9 @@ const TAIL_A = [6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [5, 5, 5, 4,
 
 export function makePlayer(x, y) {
   const p = { x, y, vx: 0, vy: 0, face: 1, onGround: true, state: 'idle', anim: 'idle', at: 0, inv: 0, atk: null, dashT: 0, dashCd: 0, coyote: 0, jumpBuf: 0, dropT: 0, safe: [x, y], dead: 0, trail: [], scarf: [], scarf2: [], flash: 0, turnT: 0, landT: 0, landKind: 'land', skidT: 0, hurtT: 0, pivot: false, blink: irnd(90, 240) };
-  for (let i = 0; i < TAIL_A.length; i++) p.scarf.push({ x: x - i * 2, y: y - 50 + i * 2, px: x - i * 2, py: y - 50 + i * 2 });
-  for (let i = 0; i < TAIL_B.length; i++) p.scarf2.push({ x: x - i * 2, y: y - 49 + i * 2, px: x - i * 2, py: y - 49 + i * 2 });
+  for (let i = 0; i < TAIL_A.length; i++) p.scarf.push({ x: x - 7, y: y - 48 + i * 2.8, px: x - 7, py: y - 48 + i * 2.8 });
+  for (let i = 0; i < TAIL_B.length; i++) p.scarf2.push({ x: x - 8, y: y - 46 + i * 2.8, px: x - 8, py: y - 46 + i * 2.8 });
+  p.fresh = true;                                                            // the tails are hung and relaxed on the first update (see settleScarf)
   return p;
 }
 export const hbox = (p) => { const h = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT; return [p.x - HW, p.y - h, HW * 2, h]; };
@@ -66,6 +68,12 @@ function chain(nodes, p, ax, ay, sx, wind, t, phase) {
     if (b.y < ay - 1 && (b.x - p.x) * p.face > sx - 11) b.y = ay - 1;                                                // never up over the bun
     const fl = p.onGround ? p.y - 1 : p.y + 14; if (b.y > fl) b.y = fl;
   }
+}
+
+// hang both tails from the knot behind him and let them come to rest, so a room never opens on a tangle
+function settleScarf(p, ax, ay, sx) {
+  for (const [tail, o] of [[p.scarf, 0], [p.scarf2, 1]]) tail.forEach((n, i) => { n.x = n.px = ax - p.face * (o + i * 1.2); n.y = n.py = ay + o * 2 + i * 2.7; });
+  for (let k = 0; k < 70; k++) { chain(p.scarf, p, ax, ay, sx, [-p.face * 0.9, 0], k, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sx - 1, [-p.face * 0.9, 0], k, 2.1); }
 }
 
 export function updatePlayer() {
@@ -172,19 +180,22 @@ export function updatePlayer() {
 
   // ---- afterimages and scarf
   const fast = !p.dead && (p.state === 'dash' || (!p.onGround && Math.abs(p.vy) > 2.4) || (p.atk && p.atk.stance === 'air'));
-  const lastG = p.trail[p.trail.length - 1]; if (fast && G.tick % 3 === 0 && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) >= 7)) ghost(p);   // one every few ticks, and only where he has actually moved on
-  for (const t of p.trail) { t.t++; if (t.t === 4 || t.t === 7) tone(t.c, t.t === 4 ? 1 : 2); }
-  while (p.trail.length && p.trail[0].t >= 10) pool.push(p.trail.shift().c);
+  const lastG = p.trail[p.trail.length - 1]; if (fast && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) >= GAP)) { ghost(p); if (p.trail.length > 2) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than two
+  for (const t of p.trail) { t.t++; if (t.t === 7) tone(t.c, 1); }
+  while (p.trail.length && p.trail[0].t >= 12) pool.push(p.trail.shift().c);
   const an = A[p.anim], [fi] = animAt(an, p.atk ? p.atk.t : p.at), sc = an.sc[fi], ax = p.x + sc[0] * p.face, ay = p.y + sc[1];
   const gust = 0.9 + 0.5 * Math.sin(G.tick * 0.013) + 0.3 * Math.sin(G.tick * 0.031 + 1), wind = [-p.face * gust - p.vx * 1.3, -p.vy * 0.5];
+  if (p.fresh || Math.abs(p.scarf[1].x - ax) + Math.abs(p.scarf[1].y - ay) > 24) { settleScarf(p, ax, ay, sc[0]); p.fresh = false; }   // a new room, or he was put somewhere else
   chain(p.scarf, p, ax, ay, sc[0], wind, G.tick, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sc[0] - 1, wind, G.tick, 2.1);
 }
 
 // ---- drawing
 const curIndex = (p) => animAt(ART.atlases.hero.anims[p.anim], p.atk ? p.atk.t : p.at)[0];
+// the animation as drawn: with a long blade in hand, the two-handed carry where one has been drawn
+const shown = (p, W) => { const A = ART.atlases.hero.anims; return (W.reach > 30 && A[p.anim + '_L']) || A[p.anim]; };
 // the body, the smear if there is one, and the weapon in his hand, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, an = H.anims[p.anim], i = curIndex(p), W = H.weapons[p.atk ? p.atk.id : G.save.equip], flip = p.face < 0;
+  const H = ART.atlases.hero, i = curIndex(p), W = H.weapons[p.atk ? p.atk.id : G.save.equip], an = shown(p, W), flip = p.face < 0;
   draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   const tk = !bare && W.trails[p.anim] && W.trails[p.anim][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip);
@@ -209,27 +220,28 @@ function drawScarf(ctx, nodes, widths, cx, cy, face, S) {
 }
 const drawTails = (ctx, p, cx, cy) => { drawScarf(ctx, p.scarf2, TAIL_B, cx, cy, p.face, [SCARF[0], SCARF[0], SCARF[1], SCARF[2]]); drawScarf(ctx, p.scarf, TAIL_A, cx, cy, p.face, SCARF); };
 
-// afterimages: each is a snapshot of the whole figure (scarf and weapon too) flattened to a solid two-tone silhouette in
-// the smear ramp. It ages by stepping down the ramp and being eaten away by a dither screen; nothing is ever translucent.
-const GW = 200, GH = 150, GOX = 100, GOY = 116, pool = []; let mask = null;
-const GHOST = [['#8fb4ee', '#5b63c8'], ['#5b63c8', '#3f1b6e'], ['#3f1b6e', '#24103f']];
+// afterimages: each is a snapshot of the figure and his weapon (not the scarf: its purple must stay his alone) flattened to
+// a solid silhouette darker than he is: deep night blue with a thin rim, then only a quarter of its pixels. There are never more than two,
+// one is dropped for every GAP pixels he covers, and none is shown until he is well clear of it. Nothing is translucent.
+const GW = 200, GH = 150, GOX = 100, GOY = 116, GAP = 30, pool = []; let mask = null;
+const GHOST = [['#24408c', '#16215a'], ['#16215a', '#16215a']];   // the deep blues of the glass ramp: well under the coat's value, and never the scarf's purple
 function tone(c, stage) {
   const x = c.getContext('2d'), m = mask.getContext('2d');
-  m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, GW, GH); m.drawImage(c, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = GHOST[stage][0]; m.fillRect(0, 0, GW, GH);
-  x.globalCompositeOperation = 'source-in'; x.fillStyle = GHOST[stage][1]; x.fillRect(0, 0, GW, GH);                 // the dark tone everywhere,
-  x.globalCompositeOperation = 'source-atop'; x.drawImage(mask, -2, -2);                                              // the light tone over all but the lower back edge
-  if (stage) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = screen('#000000', stage === 1 ? 5 : 10); x.fillRect(0, 0, GW, GH); }
+  m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, GW, GH); m.drawImage(c, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = GHOST[stage][1]; m.fillRect(0, 0, GW, GH);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = GHOST[stage][0]; x.fillRect(0, 0, GW, GH);                 // the rim tone everywhere,
+  x.globalCompositeOperation = 'source-atop'; x.drawImage(mask, 1, 2);                                                // the body tone over all but the upper edge
+  if (stage === 1) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = screen('#000000', 12); x.fillRect(0, 0, GW, GH); }
   x.globalCompositeOperation = 'source-over';
 }
 function ghost(p) {
   mask = mask || canvasOf(GW, GH); const c = pool.pop() || canvasOf(GW, GH), x = c.getContext('2d');
-  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, GW, GH); drawTails(x, p, p.x - GOX, p.y - GOY); paint(x, p, GOX, GOY, null, true);
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, GW, GH); paint(x, p, GOX, GOY, null, true);
   tone(c, 0); p.trail.push({ c, x: Math.round(p.x), y: Math.round(p.y), t: 0 });
 }
 
 export function drawPlayer(ctx, cx, cy) {
   const p = G.player;
-  for (const t of p.trail) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);
+  for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= GAP - 4) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has left it behind
   if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch') return;
   drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
