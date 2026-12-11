@@ -28,7 +28,7 @@ about half a megabyte of baked pixel art.
 of the genre's benchmark, 20 areas, 100 enemies, 16 bosses, 800 pieces of gear, a dozen or more traversal
 abilities, with the Dark Lord Velscour in the throne room at the top of the tower above the keep. The slice
 is roughly two of twenty areas, three of a hundred enemies, six of eight hundred items, no bosses and no
-abilities beyond the backdash. Section 8 gives the order to build the rest.
+abilities beyond the backdash and the first relic, the Raven Step (added after this handoff was written). Section 8 gives the order to build the rest.
 
 ## 2. Running, testing, publishing
 
@@ -43,8 +43,11 @@ node tools/shot.mjs "<query>" <out-prefix> "<script>" [w] [h]     # headless pla
   `down:A` `up:A` `tap:A` `shot` `eval:<js>` with actions left right up down jump attack dash menu. It must
   finish with `no console errors`. Ignore lines about `accounts.google.com` or the agent proxy: that is
   Chrome phoning home in the sandbox.
-  It expects Playwright at `/opt/npm-tools/node_modules/playwright` and Chrome at `/usr/bin/google-chrome`
-  (true in Claude's cloud workspace; change the two paths at the top of the file elsewhere).
+  With `touch=1` it can also press the touch controls with real fingers (several at once): `tdown:B` `tup:B`
+  `ttap:B` for jump attack dash menu, `stick:dx,dy` / `stick:off` for the thumb stick (CSS pixels from where
+  the thumb lands), and `tapat:x,y` (logical pixels) for the pause book.
+  It looks for Playwright under `/opt/node-tools` or `/opt/npm-tools` (else wherever `playwright` resolves)
+  and Chrome at `/usr/bin/google-chrome` or `/opt/pw-browsers/chromium`; the list is at the top of the file.
 * `window.__game` exposes `{ G, ART, step, stop }` for tests. `?play=new` skips the title, `?paddebug`
   shows the raw gamepad readout.
 * Sprite previews: `node tools/art/hero.mjs <anim-prefix> <cols> [weaponId] [hall|night]` and
@@ -125,9 +128,11 @@ single-pixel noise, nothing rotated or scaled, readability first, the castle's b
   durations, baked root motion so feet stay planted; behaviour in `src/enemies.js`; stats in `ZOMBIES`.
   New enemy families should get their own file and their own update function, not more branches in the
   zombie code.
-* **An ability.** Not built yet. Plan: flags on the save (`G.save.abil`), checks in `updatePlayer`, gate
-  entities in rooms that test a flag. Start with the Raven Step (double jump): the Grand Entrance balcony
-  and the chapel roof are already out of reach without it.
+* **An ability.** Add it to `RELICS` in `src/state.js`, bake a `relic_<id>` sprite in `props.mjs`, place it
+  with `r.ent('relic', x, y, { abil: '<id>' })`, and test `G.save.abil.<id>` where the move lives in
+  `updatePlayer`. A seal with `needs: '<id>'` is gone once that relic is held. The first one is built: the
+  Raven Step (a second jump in the air), on the far side of the Grand Entrance's ground floor. It opens the
+  ringer's perch above the balcony, where the rapier now lies.
 
 ## 6. The critic process, and what the critics said
 
@@ -219,7 +224,7 @@ Also open:
 ## 8. What to build next, in order
 
 1. **Listen and play on real hardware**, then fix what that turns up (section 7).
-2. **Engine for a whole castle**: ability flags and gates, save rooms, warp rooms, a merchant, sub-weapons
+2. **Engine for a whole castle**: ability flags and gates (done: `RELICS`, the Raven Step), save rooms, warp rooms, a merchant, sub-weapons
    and spells on mana, many-room transitions, the full castle map with save and warp marks, bestiary and
    item ledger, a boss framework (phases, tells, arena locks, a life bar).
 3. **Gear system**: weapon classes beyond the four here, armour, helms, capes, rings, with drawn icons and

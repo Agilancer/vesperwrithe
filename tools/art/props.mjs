@@ -202,6 +202,52 @@ const BAT = [`
   Mm...m...m...m...mM
   m.................m`];
 
+// ---- relics. A relic rests on a low plinth of hall stone banded in brass; the thing itself hangs above it.
+// The Raven Step is one flight feather: black vanes with a cold sheen down the lit side of the shaft, a pale quill.
+const PLINTH_P = { 1: E.hall[1], 2: E.hall[2], 3: E.hall[3], 4: E.hall[4], 5: E.hall[5], 6: E.hall[6], g: G[2], G: G[3], y: G[4] };
+const PLINTH = [
+  '..6666666666666655..',
+  '.655555555555555443.',
+  '.443333333333333322.',
+  '...5444444444433....',
+  '...5443444434432....',
+  '...GyGGGGGGGGGGg....',
+  '...5444344444332....',
+  '...4433333343322....',
+  '..65555555555544....',
+  '.6554444444444433...',
+  '.4433333333333322...'];
+const FEATHER_P = { a: I[1], b: I[2], c: I[3], s: E.glass[3], S: E.glass[4], q: Z.bone[2], Q: Z.bone[3] };
+const FEATHER = `
+  .......bs.
+  ......abS.
+  .....abSc.
+  ....aabSc.
+  ....abScb.
+  ...aabScb.
+  ...abScb..
+  ..aabScb..
+  ..abSccb..
+  ..absSb...
+  .aabScb...
+  .abScb....
+  .absb.....
+  ..aSb.....
+  ..aq......
+  ..Q.......
+  .q........
+  .q........`;
+// what is shed when he beats the air: small flight feathers, three hand-pixelled attitudes, thrown out and down
+// (lifted two steps up the iron ramp so they read against a night sky as well as a lit wall)
+const PLUME_P = { a: I[3], b: I[4], s: E.glass[4], S: E.glass[5], q: Z.bone[3] };
+const PLUME = [['..bs', '.bSs', 'abS.', 'ab..', 'q...'], ['abs..', '.bSss', '..bSq'], ['...a', '..bS', '.bSs', 'bs..', 'q...']];
+function plumes(frames) {
+  const P = PLUME.map((rows) => grid(rows, PLUME_P)), D = [[-13, 0.5, 0], [-7, 1.5, 1], [-1, 2.2, 2], [6, 1.4, 1], [12, 0.6, 0], [3, 0.2, 2]];
+  return Array.from({ length: frames }, (_, f) => { const img = new Img(45, 30), t = (f + 1) / frames;
+    D.forEach(([dx, fall, k], i) => { if (f >= frames - 1 && i % 2) return; if (f >= frames - 2 && i === 5) return; const g = P[(k + (f >> 1)) % 3]; img.blit(g, Math.round(22 + dx * (0.45 + 0.55 * t) - g.w / 2), Math.round(2 + fall * f * 1.7 + t * t * 9)); });
+    img.outline(INK); return img; });
+}
+
 // dithered light pool, drawn additively by the game
 function glow(r, col) { const img = new Img(r * 2, r * 2); img.fill(0, 0, r * 2 - 1, r * 2 - 1, (x, y) => { const d = Math.hypot(x + 0.5 - r, y + 0.5 - r) / r; if (d >= 1) return 0; const v = (1 - d) * (1 - d); return bayer(x, y) < v * 1.25 ? col[v > 0.5 ? 2 : v > 0.2 ? 1 : 0] : 0; }); return img; }
 
@@ -244,6 +290,10 @@ export function bakeProps(atlas = new Atlas(1024)) {
   one('glow_cold', glow(30, [C('#0c1438'), C('#1c2c6a'), C('#3858a8')]), 30, 30);
   // the black iron seal over a barred way
   { const img = new Img(18, 80); for (let y = 0; y < 80; y++) for (let x = 0; x < 18; x++) { const bar = x % 6 < 2, band = y % 20 < 3; img.px(x, y, bar ? idx(I, 3 + (x % 6 === 0 ? 1 : -1)) : band ? idx(I, y % 20 === 0 ? 4 : 2) : (bayer(x, y) < 0.5 ? C('#0a0612') : 0)); } for (const y of [28, 48]) img.ellipse(9, y, 5, 5, (x, yy, u, v) => idx(E.glassR, u * 0.5 - v * 0.5 > 0.2 ? 3 : u * u + v * v > 0.6 ? 0 : 2)); one('seal', img, 9, 80); }
+  // relics: the plinth, the Raven Step's feather, and the feathers shed by a second jump
+  { const g = grid(PLINTH, PLINTH_P), img = new Img(g.w + 2, g.h + 1); img.blit(g, 1, 1); img.outline(INK); one('plinth', img, 11, g.h + 1); }
+  { const g = grid(FEATHER, FEATHER_P), img = new Img(g.w + 2, g.h + 2); img.blit(g, 1, 1); img.outline(INK); one('relic_raven', img, 6, g.h + 2); }
+  A('plumes', plumes(6), 22, 4, 4);
   // bat: leather wings with finger bones and a scalloped trailing edge, ember eyes
   A('bat', [0, 1, 2, 1].map((f) => { const g = grid(BAT[f], BATP), img = new Img(21, 10); img.blit(g, 1, 1); img.outline(INK); return img; }), 10, 5, 5);
   return { atlas, meta };
