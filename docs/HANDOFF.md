@@ -32,6 +32,8 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 
 **Changes since this handoff was written** (read these before trusting the sections below):
 
+* The road gate is passed THROUGH: a front-layer near jamb hides him as he steps off the drawbridge, and the
+  portcullis hangs out of its slot in the gateway head with solid points (tile 145,6). Never paint a gate on a back wall.
 * The title screen is no longer the 3D game's. `src/title.js` draws it on the game canvas in the game's pixels;
   `src/title.css` and `assets/ui/logo.webp` are gone. Nothing of the 3D game remains.
 * The castle entrance is a side-on cut through the gatehouse: drawbridge, gate tower, the gateway's throat with
