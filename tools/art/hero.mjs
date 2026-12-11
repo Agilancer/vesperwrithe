@@ -407,30 +407,34 @@ export function buildAnims() {
   const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ ...k, ...legs(k, i), face: i < U.length - 2 ? 'atk' : 'n', handN: 'grip', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { rip: 1.5, lag: 0.7 } });
   const F0 = { fn: [6, ANK, 0], ff: [-6, ANK, 0] };
 
-  // slash: anticipation, one smear, the extreme, overshoot, a held settle, and the blade rises back to guard (20 ticks)
-  // It is a CUT, never a poke: the weapon goes up and back behind the head, comes over in one arc and carries on down
-  // past the target until its head is low in front of him; it is drawn back up to guard close to the body. At no
-  // point is it held out level at arm's length.
+  // slash: anticipation, one smear, the extreme, overshoot, a held settle, and the blade rises back to guard (22 ticks)
+  // An overhand CUT, never a poke and never an ice-pick stab. The grip runs through his fist with the blade coming out
+  // of the thumb side, so the blade is only ever the forearm carried on, give or take what a wrist can bend (no more
+  // than about 60 deg off the line of the arm): it is lifted until it stands above his head, the elbow leads, the arm
+  // straightens and the blade comes over the top; at contact the arm is at full stretch at head height and the blade
+  // angles down from it onto the target; it carries on down past the target with the point still in FRONT of him,
+  // never swung behind or hanging straight down from the fist, then rises back to guard.
   const SL = [
-    { d: 3, hn: [-6, -9.5], w: 153, lean: -8, tw: 0.6, open: 0.5, af: [34, 40], cw: -10 },
-    { d: 2, hn: [-3, -12], w: 112, lean: -3, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
-    { d: 2, hn: [14.6, -3], w: -20, lean: 13, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [116, -20], hit: 1 },   // the chest is square to us as the cut passes, the weight already over the front foot
-    { d: 3, hn: [15.4, -0.5], w: -24, lean: 16, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },             // CONTACT: the arm at full stretch, the edge in the target
-    { d: 3, hn: [11.5, 7.5], w: -60, lean: 19, tw: 0.8, open: 0.2, hd: 6, af: [-44, 34], cw: 26, hit: 1 },                      // through it and on down
-    { d: 3, hn: [5, 14], w: -100, lean: 21, tw: 0.6, af: [-38, 36], cw: 20 },                                              // the point ends past his lead knee
-    { d: 3, hn: [2, 13], w: -118, lean: 12, tw: 0.3, af: [-18, 30], cw: 10 },
-    { d: 3, hn: [-1.5, 11], w: -140, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },                                               // the arm falls back to his side, the weapon with it; then his hand is empty again
+    { d: 4, hn: [-3, -13.5], w: 118, lean: -6, tw: 0.5, open: 0.4, af: [34, 40], cw: -10 },                              // chambered: the hand above his head, the blade standing up out of the top of the fist
+    { d: 2, hn: [3, -14.5], w: 100, lean: -2, tw: 0.3, open: 1, af: [16, 44], cw: -4 },                                  // the elbow leads forward, the blade still up
+    { d: 2, hn: [14, -6], w: -30, lean: 13, tw: 0.3, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [100, -30], hit: 1 }, // the blade comes over the top as the arm straightens
+    { d: 3, hn: [14.8, -4], w: -38, lean: 16, tw: 0.2, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },     // CONTACT: the arm at full stretch, the edge angled down into the target
+    { d: 3, hn: [13, 6.5], w: -50, lean: 19, tw: 0.4, open: 0.2, hd: 6, af: [-44, 34], cw: 26, hit: 1 },                // through it and on down
+    { d: 3, hn: [9.5, 11], w: -62, lean: 20, tw: 0.5, af: [-38, 36], cw: 20 },                                          // the point ends low in front of his lead foot
+    { d: 3, hn: [8, 8.5], w: -22, lean: 12, tw: 0.3, af: [-18, 30], cw: 10 },                                           // and rises
+    { d: 2, hn: [6, 7], w: 30, lean: 5, tw: 0.1, af: [2, 20], cw: 4 },                                                   // back to guard, point up and forward; then his hand is empty again
   ];
-  // crush: the mace. A longer heave up, the same arc over, and the head is driven down and HELD low; it is dragged back, never lifted
+  // crush: the mace. The same overhand blow with a longer heave up: the head is raised high over him, comes over the top
+  // and is brought down onto the target (a bonk, never a jab), driven on down in front of him, then lifted back to guard
   const CRU = [
-    { d: 5, hn: [-6.5, -9], w: 153, lean: -11, tw: 0.7, open: 0.6, af: [38, 40], cw: -14 },
-    { d: 3, hn: [-3, -12.5], w: 124, lean: -8, tw: 0.4, open: 1, af: [20, 44], cw: -8 },
-    { d: 2, hn: [14.4, -2], w: -30, lean: 13, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [124, -30], hit: 1 },
-    { d: 2, hn: [14.6, 1.5], w: -36, lean: 17, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
-    { d: 5, hn: [12.5, 9.5], w: -75, lean: 24, tw: 0.8, open: 0.2, hd: 8, af: [-46, 34], cw: 30, hit: 1 },                      // the head near the flags, the whole back behind it
-    { d: 4, hn: [8.5, 10.5], w: -90, lean: 19, tw: 0.6, af: [-38, 36], cw: 22 },
-    { d: 3, hn: [3, 12], w: -100, lean: 11, tw: 0.3, af: [-18, 30], cw: 10 },
-    { d: 3, hn: [0, 11], w: -122, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },
+    { d: 5, hn: [-4, -12.5], w: 124, lean: -10, tw: 0.7, open: 0.6, af: [38, 40], cw: -14 },
+    { d: 3, hn: [2, -14.5], w: 104, lean: -6, tw: 0.4, open: 1, af: [20, 44], cw: -8 },
+    { d: 2, hn: [14, -5], w: -40, lean: 13, tw: 0.3, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [104, -40], hit: 1 },
+    { d: 2, hn: [14.8, -3], w: -45, lean: 17, tw: 0.2, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
+    { d: 5, hn: [12.5, 7.5], w: -58, lean: 24, tw: 0.5, open: 0.2, hd: 8, af: [-46, 34], cw: 30, hit: 1 },              // the head driven down, the whole back behind it
+    { d: 4, hn: [10, 10.5], w: -66, lean: 19, tw: 0.5, af: [-38, 36], cw: 22 },
+    { d: 3, hn: [7.5, 9], w: -30, lean: 11, tw: 0.3, af: [-18, 30], cw: 10 },
+    { d: 3, hn: [5.5, 8], w: 14, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },
   ];
   atk('slash_stand', SL, LG.stand([[-2, 30.6], [-0.5, 30.8], [5.5, 28.8], [6, 28.4], [6.4, 28.2], [5.5, 28.8], [2.5, 30.2], [0.5, 31]],
     [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [10, ANK, 0], ff: peel(-6, 30) }, { fn: [10, ANK, 0], ff: peel(-6, 24) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0]));   // a half step into the cut, and back
@@ -438,30 +442,31 @@ export function buildAnims() {
   atk('crush_stand', CRU, LG.stand([[-2, 30.6], [-0.5, 30.8], [5.5, 28.8], [6, 28.4], [6.4, 28.2], [5.5, 28.8], [2.5, 30.2], [0.5, 31]],
     [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [10, ANK, 0], ff: peel(-6, 30) }, { fn: [10, ANK, 0], ff: peel(-6, 24) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0]));
   atk('crush_air', CRU, LG.air([{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10.5, 3.5, -14], ff: [-10, 8, 70] }, { fn: [10, 3, -12], ff: [-10.5, 8.5, 70] }, { fn: [9, 4, -8], ff: [-9, 8, 64] }, { fn: [7, 6.5, 6], ff: [-6.5, 8, 58] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }]));
-  // crouching: a short chop from behind the shoulder down to the flags in front of his knee
+  // crouching: a short overhand chop: the blade raised above his shoulder, over the top and down to the flags in front of his knee
   const SLC = [
-    { d: 3, hn: [-5.5, -5], w: 146, lean: 2, tw: 0.7, af: [34, 40], cw: 10 },
-    { d: 2, hn: [1.5, -8.5], w: 104, lean: 6, tw: 0.4, af: [20, 44], cw: 12 },
-    { d: 2, hn: [15, 0], w: -18, lean: 17, tw: 0.4, af: [-10, 50], cw: 22, smear: [108, -18], hit: 1 },
-    { d: 2, hn: [13.4, 5.5], w: -42, lean: 21, tw: 0.7, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
-    { d: 3, hn: [9.5, 8], w: -74, lean: 22, tw: 0.7, af: [-36, 40], cw: 30, hit: 1 },
-    { d: 4, hn: [1, 8], w: -108, lean: 20, tw: 0.6, af: [-30, 42], cw: 26 },
-    { d: 3, hn: [0, 8], w: -125, lean: 14, tw: 0.2, af: [-6, 44], cw: 20 },
-    { d: 3, hn: [-2, 7], w: -150, lean: 11, tw: 0, af: [14, 44], cw: 17 },
+    { d: 3, hn: [-2, -11], w: 115, lean: 2, tw: 0.7, af: [34, 40], cw: 10 },
+    { d: 2, hn: [4, -11.5], w: 100, lean: 6, tw: 0.4, af: [20, 44], cw: 12 },
+    { d: 2, hn: [15, -1], w: -25, lean: 17, tw: 0.4, af: [-10, 50], cw: 22, smear: [100, -25], hit: 1 },
+    { d: 2, hn: [14, 4.5], w: -40, lean: 21, tw: 0.5, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
+    { d: 3, hn: [11.5, 7.5], w: -52, lean: 22, tw: 0.5, af: [-36, 40], cw: 30, hit: 1 },
+    { d: 4, hn: [9, 8.5], w: -56, lean: 20, tw: 0.5, af: [-30, 42], cw: 26 },
+    { d: 3, hn: [7, 7], w: -22, lean: 14, tw: 0.2, af: [-6, 44], cw: 20 },
+    { d: 3, hn: [5, 6], w: 20, lean: 11, tw: 0, af: [14, 44], cw: 17 },
   ];
   atk('slash_crouch', SLC, LG.crouch());
   atk('crush_crouch', SLC.map((k, i) => ({ ...k, d: [5, 3, 2, 2, 5, 4, 3, 3][i] })), LG.crouch());
 
-  // heavy: up on the toes, the stomp, the drop, a bounce, and back to guard (30 ticks)
+  // heavy: two hands on the claymore. Up on the toes with it raised over his head, the stomp, the blade brought over the
+  // top and down in front of him, a bounce, and back to guard (31 ticks)
   const HV = [
-    { d: 4, hn: [-2, -6], w: 125, lean: -5, tw: 0.4, cw: -6 },
-    { d: 5, hn: [-3, -11.5], w: 160, lean: -10, tw: 0.6, open: 0.8, cw: -12 },
-    { d: 2, hn: [13.4, -6], w: -34, lean: 15, tw: 0, open: 1.3, hd: 10, cw: 0, smear: [150, -34], hit: 1 },
-    { d: 2, hn: [15.2, 3], w: -55, lean: 22, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
-    { d: 5, hn: [14.8, 5.5], w: -58, lean: 24, tw: -0.6, cw: 30, hit: 1 },
-    { d: 4, hn: [12, 7.5], w: -66, lean: 17, tw: -0.5, cw: 22 },
-    { d: 3, hn: [2, 10], w: -95, lean: 10, tw: -0.2, cw: 12 },
-    { d: 3, hn: [-4, 12], w: -150, lean: 4, tw: 0.2, cw: 4 },
+    { d: 4, hn: [0, -8], w: 112, lean: -5, tw: 0.4, cw: -6 },
+    { d: 5, hn: [-2.5, -12.5], w: 128, lean: -10, tw: 0.6, open: 0.8, cw: -12 },
+    { d: 2, hn: [13.4, -6], w: -34, lean: 15, tw: 0, open: 1.3, hd: 10, cw: 0, smear: [128, -34], hit: 1 },
+    { d: 2, hn: [15.2, 2], w: -48, lean: 22, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
+    { d: 5, hn: [14.6, 5], w: -55, lean: 24, tw: -0.6, cw: 30, hit: 1 },
+    { d: 4, hn: [12, 7.5], w: -60, lean: 17, tw: -0.5, cw: 22 },
+    { d: 4, hn: [8, 9], w: -26, lean: 10, tw: -0.2, cw: 12 },
+    { d: 3, hn: [5, 9], w: 16, lean: 4, tw: 0.2, cw: 4 },
   ];
   atk('heavy_stand', HV, LG.stand([[-1, 31], [-2, 32.8], [3.8, 29.6], [4.8, 27], [4.6, 26.8], [4, 27.8], [2, 29.6], [0.5, 31]],
     [F0, { fn: peel(6, 22), ff: peel(-6, 22) }, { fn: [10, 6, -10], ff: peel(-6, 14) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 22) }, { fn: [9.5, 4.4, 0], ff: peel(-6, 10) }, { fn: [7, ANK, 0], ff: [-6, ANK, 0] }]), { grip2: true });
