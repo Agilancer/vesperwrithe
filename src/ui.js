@@ -2,7 +2,7 @@
 // Everything here is pixel art drawn at runtime onto small cached canvases from the master palette: no image files,
 // no alpha blends (things appear and leave as ordered-dither wipes), nothing scaled.
 import { ART, draw, canvasOf, screen, veil } from './assets.js';
-import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
+import { G, WEAPONS, DRAUGHT, RELICS, xpFor, storeSave, clamp } from './state.js';
 import { text, textW, title, titleW, wrap } from './font.js';
 import { pressed, label, lastDevice, touchUI, touchActive, taps } from './input.js';
 import { atkPower } from './player.js';
@@ -325,7 +325,7 @@ export function drawMenu(ctx) {
     const can = s.vials > 0 && s.hp < s.hpMax;
     if (touch) action(ctx, m, 'DRINK', bx + 40, by + 21, { drink: true }, can); else text(ctx, label('jump') + ': DRINK', bx + 40, by + 21, can ? GOLD[4] : FAINT);
     by = Y + 86 + (touch ? 6 : 0); const t = Math.floor(s.time / 60);
-    for (const r of [['GOLD', s.gold, GOLD[4]], ['SLAIN', s.kills], ['TIME', String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')], ['ARMS FOUND', s.weapons.length + ' / ' + Object.keys(WEAPONS).length]]) { if (by + 9 > Y + Hc) break; row(ctx, r[0], r[1], bx + 7, by, bw - 14, r[2]); by += pitch; }
+    for (const r of [['GOLD', s.gold, GOLD[4]], ['ARMS FOUND', s.weapons.length + ' / ' + Object.keys(WEAPONS).length], ['RELICS', Object.keys(RELICS).filter((k) => s.abil[k]).length + ' / ' + Object.keys(RELICS).length, PURPLE[4]], ['SLAIN', s.kills], ['TIME', String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')]]) { if (by + 9 > Y + Hc) break; row(ctx, r[0], r[1], bx + 7, by, bw - 14, r[2]); by += pitch; }
   } else if (m.page === 1) {
     // the rack: every weapon centred in a 24 x 24 slot on a fixed grid
     const cols = 3, P = 32, n = s.weapons.length, rows = Math.max(Math.ceil(n / cols), Math.floor((Hc - 8) / P)), gx = X + 6, gy = Y + 6 + ((Hc - 12 - rows * P + 4) >> 1);

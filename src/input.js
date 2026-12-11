@@ -7,7 +7,8 @@ export let lastDevice = 'key';
 
 addEventListener('keydown', (e) => { const a = KEYS[e.code]; if (a) { src.key[a] = true; lastDevice = 'key'; document.body.classList.remove('pad'); e.preventDefault(); } });
 addEventListener('keyup', (e) => { const a = KEYS[e.code]; if (a) { src.key[a] = false; e.preventDefault(); } });
-addEventListener('blur', () => { src.key = {}; src.touch = {}; });
+export const clearInput = () => { src.key = {}; src.touch = {}; touchUI.stick.on = false; touchUI.stick.nx = touchUI.stick.ny = 0; };
+addEventListener('blur', () => clearInput());
 
 // ---- gamepads: Xbox, PlayStation, Switch Pro, 8BitDo (Micro included, in its Switch or D-input Bluetooth mode) and
 // MFi pads, on desktop and phone browsers alike. Standard layout: face 0-3 (0 bottom, 1 right, 2 left, 3 top),

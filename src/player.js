@@ -35,7 +35,7 @@ const mirrorScarf = (p) => { for (const tail of [p.scarf, p.scarf2]) for (const 
 
 export function gainXp(n) {
   const s = G.save; s.xp += n;
-  while (s.xp >= xpFor(s.lvl)) { s.xp -= xpFor(s.lvl); s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; G.banner = { text: 'LEVEL UP', sub: 'LEVEL ' + s.lvl, t: 0, gold: true }; sfx('level'); const p = G.player; for (let i = 0; i < 10; i++) spawnFx('spark', p.x + rnd(-16, 16), p.y - rnd(8, 60)); }
+  while (s.xp >= xpFor(s.lvl)) { s.xp -= xpFor(s.lvl); s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; G.banner = { text: 'LEVEL UP', sub: 'LEVEL ' + s.lvl, t: 0, gold: true }; sfx('level'); storeSave(); const p = G.player; for (let i = 0; i < 10; i++) spawnFx('spark', p.x + rnd(-16, 16), p.y - rnd(8, 60)); }
 }
 export function hurtPlayer(dmg, fromX) {
   const p = G.player, s = G.save; if (p.inv > 0 || p.dead) return;

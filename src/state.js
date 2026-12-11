@@ -35,7 +35,29 @@ export const RELICS = {
 };
 export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, weapons: ['shortsword'], equip: 'shortsword', room: 'road', opened: [], seen: {}, kills: 0, time: 0, abil: {} });
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
+// ---- the save. One slot in localStorage, written on its own: at every door, pickup, level and relic, when the book is
+// closed, every few seconds on safe footing, and when the page is hidden or closed (phones kill tabs without warning).
+// It holds the whole sheet plus where he last stood (`px`, `py` in `room`), so a journey resumes where it was left.
 const KEY = 'vesperwrithe.2d.v1';
-export const loadSave = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.weapons ? { ...newSave(), ...s } : null; } catch (e) { return null; } };
-export const storeSave = () => { try { localStorage.setItem(KEY, JSON.stringify(G.save)); } catch (e) { /* private mode */ } };
+let roomOk = () => true;                                    // main.js supplies the test for "is this a room, and is that floor"
+export const saveRules = (fn) => { roomOk = fn; };
+export function loadSave() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw || !Array.isArray(raw.weapons)) return null;
+    const d = newSave(), s = { ...d, ...raw };
+    for (const k of ['lvl', 'xp', 'hp', 'hpMax', 'mp', 'mpMax', 'str', 'con', 'lck', 'gold', 'vials', 'kills', 'time']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = d[k];
+    s.weapons = s.weapons.filter((w) => WEAPONS[w]); if (!s.weapons.length) s.weapons = d.weapons; if (!s.weapons.includes(s.equip)) s.equip = s.weapons[0];
+    if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
+    if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }   // the page was closed on the death screen: he wakes at the door
+    if (!roomOk(s.room)) { s.room = d.room; delete s.px; delete s.py; } else if (!roomOk(s.room, s.px, s.py)) { delete s.px; delete s.py; }
+    return s;
+  } catch (e) { return null; }
+}
+export function storeSave() {
+  const s = G.save, p = G.player; if (!s) return false;
+  if (p && !p.dead && s.room === G.roomId) { s.px = Math.round(p.safe[0]); s.py = Math.round(p.safe[1]); }
+  s.saved = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; /* private mode, or storage is full */ }
+}
 export const wipeSave = () => { try { localStorage.removeItem(KEY); } catch (e) { /* */ } };

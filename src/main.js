@@ -1,8 +1,8 @@
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
-import { G, VH, newSave, loadSave, storeSave, wipeSave, clamp } from './state.js';
-import { poll, pressed, held, initTouch, layoutTouch, lastDevice } from './input.js';
-import { ROOMS, TILE } from './rooms.js';
+import { G, VH, newSave, loadSave, storeSave, wipeSave, saveRules, clamp } from './state.js';
+import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput } from './input.js';
+import { ROOMS, TILE, T } from './rooms.js';
 import { enterRoom, camera, drawSky, drawLayer } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights } from './enemies.js';
@@ -12,6 +12,8 @@ import { unlock, sfx, music } from './audio.js';
 
 const cv = document.getElementById('view'), ctx = cv.getContext('2d', { alpha: false });
 const Q = new URLSearchParams(location.search);
+// what a save may point at: a room that exists and, if it names a spot, solid floor under it
+saveRules((id, x, y) => { const r = ROOMS[id]; if (!r) return false; if (x === undefined) return true; return Number.isFinite(x) && Number.isFinite(y) && x > 8 && x < r.w * TILE - 8 && r.at(Math.floor(x / TILE), Math.floor((y + 2) / TILE)) === T.SOLID && r.at(Math.floor(x / TILE), Math.floor((y - 8) / TILE)) === T.AIR; });
 
 // Whole-pixel scaling. The canvas is the logical screen; CSS blows it up by a whole number of DEVICE pixels (so it
 // stays sharp at any devicePixelRatio, fractional ones included) and letterboxes whatever is left over.
@@ -55,6 +57,7 @@ function update() {
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   updatePlayer(); updateEnemies(); updateFx(); checkDoors(); camera(); if (G.tick % 20 === 0) markSeen();
+  if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   const p = G.player;
   if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.gold = Math.floor(s.gold * 0.8); G.player = null; goRoom(s.room); }
@@ -82,6 +85,14 @@ function render() {
 }
 
 let last = 0, acc = 0, running = false, started = false;
+// Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
+// held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
+function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
+addEventListener('pagehide', away);
+// on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu
+document.addEventListener('touchmove', (e) => { if (document.body.classList.contains('playing')) e.preventDefault(); }, { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'contextmenu']) document.addEventListener(ev, (e) => { if (document.body.classList.contains('playing')) e.preventDefault(); });
 function loop(now) {
   if (!running) return; requestAnimationFrame(loop);
   acc += Math.min(100, now - last); last = now; let n = 0;
@@ -90,7 +101,7 @@ function loop(now) {
 }
 function start(fresh) {
   if (fresh) wipeSave(); G.save = (!fresh && loadSave()) || newSave(); G.player = null;
-  unlock(); resize(); goRoom(Q.get('room') || G.save.room);
+  unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.get('weapon')) { G.save.weapons = ['shortsword', 'dagger', 'mace', 'rapier', 'saber', 'claymore']; G.save.equip = Q.get('weapon'); }
   document.body.classList.add('playing'); const t = document.getElementById('title'); if (Q.has('play')) t.classList.add('hidden'); else { t.classList.add('leaving'); setTimeout(() => t.classList.add('hidden'), 900); }
@@ -101,9 +112,12 @@ async function boot() {
   const msg = document.getElementById('loadMsg'), startBtn = document.getElementById('startBtn'), newBtn = document.getElementById('newBtn');
   resize(); initTouch();
   try { await loadArt((k) => { msg.textContent = 'Summoning the castle… ' + Math.round(k * 100) + '%'; }); } catch (e) { msg.textContent = 'The castle would not come: ' + e.message; throw e; }
-  msg.textContent = ''; const has = !!loadSave();
+  const sv = loadSave(), has = !!sv, clock = (t) => { const m = Math.floor(t / 3600); return (m >= 60 ? Math.floor(m / 60) + 'h ' : '') + String(m % 60).padStart(m >= 60 ? 2 : 1, '0') + 'm'; };
+  msg.textContent = has ? `Saved journey · Level ${sv.lvl} · ${ROOMS[sv.room].name} · ${clock(sv.time)}` : '';
   startBtn.textContent = has ? 'Return to the Castle' : 'Enter the Castle'; startBtn.classList.remove('hidden'); if (has) newBtn.classList.remove('hidden');
-  startBtn.onclick = () => start(false); newBtn.onclick = () => start(true);
+  startBtn.onclick = () => start(false);
+  // a new journey erases the saved one, so it asks once before it does
+  let sure = !has; newBtn.onclick = () => { if (sure) return start(true); sure = true; newBtn.textContent = 'Erase the saved journey?'; newBtn.classList.add('warn'); msg.textContent = 'This cannot be undone.'; };
   // a controller or the keyboard can start the game too
   const wait = () => { if (started) return; poll(); if (pressed.jump || pressed.attack || pressed.menu) return start(false); requestAnimationFrame(wait); }; requestAnimationFrame(wait);
   if (Q.has('play')) start(Q.get('play') === 'new');
