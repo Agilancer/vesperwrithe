@@ -3,7 +3,7 @@
 // Value plan: back wall on hall[0..2], architecture on [3..5], anything you can stand on carries [6..7] on top.
 import { Img, clamp, lerp } from './px.mjs';
 import { ENV as E } from './palette.mjs';
-import { idx, coursed, dressed, rubble, rubbleSite, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, steps, stepTop, chain, banner, LightMap, shifter, damp, soot } from './env.mjs';
+import { idx, coursed, dressed, rubble, rubbleSite, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, steps, stepTop, chain, banner, LightMap, shifter, damp, soot, doorLeaf } from './env.mjs';
 import { solidPx } from './road.mjs';
 import { T, TILE } from '../../src/rooms.js';
 
@@ -188,7 +188,7 @@ export function paintHall(room) {
   for (const [x0, x1, ty] of plats) {
     const px0 = x0 * TILE, px1 = x1 * TILE, y = ty * TILE;
     if (ty === 18) { for (let x = px0; x < px1; x++) for (let j = 0; j < 6; j++) tiles.px(x, y + j, (x - px0) % 6 < 2 ? I[j === 0 ? 5 : 3] : j === 0 || j === 5 ? I[j === 0 ? 4 : 1] : 0); continue; } // iron grate over the drop
-    if (px0 > SX || ty === 14) { for (let x = px0; x < px1; x++) for (let j = 0; j < 6; j++) tiles.px(x, y + j, idx(Hh, j === 0 ? 7 : j === 1 ? 6 : j === 5 ? 1 : 4 - ((x - px0) % 16 === 15 ? 1 : 0))); for (const cx of [px0 + 3, px1 - 9]) for (let j = 0; j < 8; j++) for (let i = 0; i < 6 - (j >> 1); i++) tiles.px(cx + i + (cx === px0 + 3 ? 0 : j >> 1), y + 6 + j, idx(Hh, 3 - (j > 5 ? 1 : 0) + (i === 0 ? 1 : 0))); continue; }
+    if (px0 > SX || ty === 14 || ty >= 23 || ty < 12) { for (let x = px0; x < px1; x++) for (let j = 0; j < 6; j++) tiles.px(x, y + j, idx(Hh, j === 0 ? 7 : j === 1 ? 6 : j === 5 ? 1 : 4 - ((x - px0) % 16 === 15 ? 1 : 0))); for (const cx of [px0 + 3, px1 - 9]) for (let j = 0; j < 8; j++) for (let i = 0; i < 6 - (j >> 1); i++) tiles.px(cx + i + (cx === px0 + 3 ? 0 : j >> 1), y + 6 + j, idx(Hh, 3 - (j > 5 ? 1 : 0) + (i === 0 ? 1 : 0))); continue; }
     for (const l of chandelier(back, px0, px1, y, 32)) lights.push(l); rings.push([(px0 + px1) / 2, y, px1 - px0]);
   }
 
@@ -212,6 +212,15 @@ export function paintHall(room) {
   for (let x = 0; x < W; x++) { const y = 31; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, Hh[0]); tiles.px(x, y - 1, Hh[2]); tiles.px(x, y - 2, x % 8 < 4 ? Hh[3] : Hh[1]); } }
   const yb0 = 14 * TILE + 15; for (let x = TILE; x < 13 * TILE; x++) { tiles.px(x, yb0, Hh[0]); tiles.px(x, yb0 - 1, Hh[2]); tiles.px(x, yb0 - 2, x % 6 < 3 ? Hh[4] : Hh[1]); }
 
+  // the way in from the gate passage: the great door's leaf swung back against the wall, the night's cold light on the threshold
+  { const dT = 22 * TILE, N = E.sky;
+    for (let y = dT; y < FL; y++) for (let x = 0; x < 26; x++) back.px(x, y, idx(E.stone, y > FL - 8 ? 2 : x < 10 ? 0 : 1));                    // the gate passage beyond: night-dark
+    for (let x = 0; x < 44; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : x % 18 === 17 ? 3 : 5)); // the lintel
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(25 - i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                           // the haunch of its arch
+    doorLeaf(back, 26, 38, dT + 2, FL);                                                                                                         // the leaf, swung in and seen nearly edge-on
+    for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(38 + i, y, idx(Hh, i === 0 ? 2 : i === 4 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0))); // the hanging jamb
+    lm.region(0, FL, 70, FL + 4, (x, y) => (x < 40 - (y - FL) * 6 ? 0 : 0)); for (let y = FL; y < FL + 5; y++) for (let x = 0; x < 64 - (y - FL) * 5; x++) lm.cool(x, y);   // the night's cold light across the threshold
+  }
   // ============ front: door jambs the hero passes behind
   for (const [x0, y0d, h] of [[0, 22 * TILE, 5 * TILE], [W - 10, 22 * TILE, 5 * TILE], [W - 10, 12 * TILE, 6 * TILE]]) { dressed(front, x0, y0d - 12, 10, h + 12, Hh, { bh: 12, bw: 20, base: 4, seed: 2, gy: 0 }); for (let y = y0d - 12; y < y0d + h; y++) front.px(x0 === 0 ? 9 : x0, y, Hh[x0 === 0 ? 6 : 2]); }
 

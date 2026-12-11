@@ -35,13 +35,15 @@ function road() {
   r.solid(126, 11, 129, 18);                    // forecourt lip
   r.solid(130, 11, 141, 11);                    // drawbridge
   r.solid(142, 11, 167, 18);                    // gatehouse floor
-  r.solid(160, 0, 167, 4);                      // gate passage ceiling
+  r.solid(144, 0, 167, 4);                      // the gatehouse over the gate passage
+  r.solid(144, 5, 146, 5);                      // the head of the gateway: the raised portcullis hangs here
+  r.solid(145, 6, 145, 6);                      // the points of the grate hang below the head: solid iron
   r.pits = [[72 * TILE, 75 * TILE]];
-  r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 3 });
-  r.zone(88, 99, 14, { kinds: ['walker'], max: 2 });
-  r.zone(104, 124, 11, { kinds: ['mourner', 'walker'], max: 3 });
+  r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
+  r.zone(88, 99, 14, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge
+  r.zone(104, 124, 11, { kinds: ['mourner', 'walker'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
   r.ent('candle', 9, 16); r.ent('candle', 18, 16); r.ent('candle', 38, 16); r.ent('candle', 52, 14); r.ent('candle', 66, 14); r.ent('candle', 80, 14);
-  r.ent('candle', 93, 14); r.ent('candle', 106, 11); r.ent('candle', 123, 11); r.ent('candle', 146, 11); r.ent('candle', 156, 11);
+  r.ent('candle', 93, 14); r.ent('candle', 106, 11); r.ent('candle', 123, 11); r.ent('candle', 150, 11); r.ent('candle', 157, 11);
   r.ent('chest', 28, 12, { item: 'dagger' });
   r.ent('chest', 114.5, 6, { item: 'mace' });
   r.ent('sign', 3, 16, { text: 'CASTLE VELSCOUR' });
@@ -61,24 +63,25 @@ function hall() {
   r.solid(67, 18, 111, 18); r.solid(67, 19, 72, 26); // gallery slab and the stair's mass
   r.air(92, 18, 95, 18); r.plat(92, 95, 18);    // the drop-through
   r.plat(100, 103, 24); r.plat(96, 99, 21);    // the way back up
-  r.plat(8, 13, 23); r.plat(18, 22, 20); r.plat(28, 32, 17); r.plat(38, 42, 20); r.plat(46, 51, 23); // chandelier ledges
+  r.plat(9, 13, 23); r.plat(43, 47, 23);       // stone brackets on the wall: the first step up from either end
+  r.plat(17, 21, 19); r.plat(26, 30, 16); r.plat(35, 39, 19); // the chandeliers, hung well clear of anyone's head
   r.solid(1, 14, 12, 14);                       // high balcony
-  r.plat(15, 18, 14); r.plat(22, 25, 14);
+  r.plat(15, 18, 14); r.plat(21, 23, 14);
   r.plat(3, 7, 9);                              // the ringer's perch: too high for one jump from the balcony
-  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard'], max: 4, every: 120 });
-  r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 200 });
-  r.zone(70, 108, 18, { kinds: ['guard'], max: 2, every: 220 });
+  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard'], max: 2, every: 240, from: 'edge' });
+  r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
+  r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
   for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);
   for (const x of [72, 82, 100, 108]) r.ent('candle', x, 18);
   for (const x of [78, 88, 104]) r.ent('candle', x, 27);
-  r.ent('candle', 30, 17); r.ent('candle', 4, 14);
-  r.ent('chest', 5, 9, { item: 'rapier' });
+  r.ent('candle', 4, 14);
+  r.ent('chest', 5, 9, { item: 'claymore' });    // the best blade here is the one the Raven Step is needed for
   r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
-  r.ent('chest', 86, 27, { item: 'claymore' });
+  r.ent('chest', 86, 27, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.' });
   r.ent('seal', 110, 18, { text: 'THE CASTLE WAITS BEYOND. TO BE CONTINUED.' });
-  r.door(-1, 22, 1, 5, 'road', 164, 11);
+  r.door(0, 22, 1, 5, 'road', 164, 11);
   return r;
 }
 

@@ -30,6 +30,21 @@ abilities, with the Dark Lord Velscour in the throne room at the top of the towe
 is roughly two of twenty areas, three of a hundred enemies, six of eight hundred items, no bosses and no
 abilities beyond the backdash and the first relic, the Raven Step (added after this handoff was written). Section 8 gives the order to build the rest.
 
+**Changes since this handoff was written** (read these before trusting the sections below):
+
+* The road gate is passed THROUGH: a front-layer near jamb hides him as he steps off the drawbridge, and the
+  portcullis hangs out of its slot in the gateway head with solid points (tile 145,6). Never paint a gate on a back wall.
+* The title screen is no longer the 3D game's. `src/title.js` draws it on the game canvas in the game's pixels;
+  `src/title.css` and `assets/ui/logo.webp` are gone. Nothing of the 3D game remains.
+* The castle entrance is a side-on cut through the gatehouse: drawbridge, gate tower, the gateway's throat with
+  the raised portcullis overhead, the gate passage, the hall's door. Doors are walked through (`walkThrough` in
+  `main.js`): the game takes his feet, the screen closes, and he walks out of the matching door.
+* Run speed is 2 px a tick and the loop snaps frame time to whole steps, so scrolling is even.
+* The slash is an overhead cut with a low follow-through; at a run the weapon trails behind him.
+* Only earth zones raise the dead from the ground. Zones marked `from: 'edge'` (stone floors) send them walking in
+  from off screen. Zone sizes were cut by about a third.
+* The two lowest footings in the Grand Entrance are stone brackets; chandeliers start a storey higher.
+
 ## 2. Running, testing, publishing
 
 ```

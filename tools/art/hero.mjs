@@ -289,22 +289,22 @@ export function buildAnims() {
   // idle: on guard. Twelve frames, three seconds a breath; the breath lives in the chest and shoulders, hem and scabbard follow late.
   def('idle', Array.from({ length: 12 }, (_, i) => { const ph = (i / 12) * Math.PI * 2, b = Math.sin(ph), l2 = Math.sin(ph - Math.PI / 3); return { d: 15, hip: [-0.6, ST - 0.3], lean: 2 - b * 0.7, sy: b > 0.3 ? 1 : 0, br: (b + 1) / 2, fn: [6.5, ANK, 0], ff: [-6, ANK, 0], an: [-4 - b * 1.5, 36 + b * 3], af: [9 + b * 1.5, 14], cw: 2 + l2 * 4, scab: Math.sin(ph - Math.PI * 0.6) * 3, w: 24 }; }), { loop: true, coat: { rip: 0.8 } });
 
-  // run: 16 frames, 2 ticks each. Each foot stands for 6 frames (travelling 3.7 px a frame = 1.85 px a tick) and swings for 10,
+  // run: 16 frames, 2 ticks each. Each foot stands for 6 frames (travelling 4 px a frame = 2 px a tick, the speed he runs at) and swings for 10,
   // so two frames in every step are flight. The body is lowest as the weight lands and highest in the air.
-  const RF = [[11.1, ANK, -14], [7.4, ANK, 0], [3.7, ANK, 0], [0, ANK, 0], [-3.7, ANK, 8], [-7.4, 4.2, 26], [-12.5, 5.5, 55], [-13.5, 10, 75], [-11, 13.5, 80], [-6, 14, 70], [-0.5, 12.5, 55], [5, 11, 35], [9.5, 10, 15], [13, 8.5, -5], [14.5, 6.5, -18], [13.5, 4.6, -20]];
+  const RF = [[12, ANK, -14], [8, ANK, 0], [4, ANK, 0], [0, ANK, 0], [-4, ANK, 8], [-8, 4.2, 26], [-12.8, 5.5, 55], [-13.5, 10, 75], [-11, 13.5, 80], [-6, 14, 70], [-0.5, 12.5, 55], [5, 11, 35], [9.5, 10, 15], [13, 8.5, -5], [14.5, 6.5, -18], [13.5, 4.6, -20]];
   const runFoot = (k) => RF[((k % 16) + 16) % 16];
   def('run', Array.from({ length: 16 }, (_, i) => { const t = i / 16, th = t * Math.PI * 2, c = Math.cos(th);
-    return { d: 2, hip: [0, 28.8 + 2.1 * Math.cos((t + 0.07) * Math.PI * 4)], lean: 12 + Math.sin(t * Math.PI * 4) * 1.5, tw: 0.55 * c, fn: runFoot(i), ff: runFoot(i + 8), an: [-14 - 24 * c, 47.5 - 22.5 * c], af: [-6 + 34 * c, 55 + 18 * c], handF: 'fist', cw: 50 - 12 * Math.cos(th * 2 - 0.9), pk: Math.max(0, -Math.cos(th - 0.5)) * 16, bun: i % 8 === 4 || i % 8 === 5 ? 1 : 0, w: RUNW + 7 * c }; }), { loop: true, coat: { rip: 5, freq: 2 } });
+    return { d: 2, hip: [0, 28.8 + 2.1 * Math.cos((t + 0.07) * Math.PI * 4)], lean: 12 + Math.sin(t * Math.PI * 4) * 1.5, tw: 0.55 * c, fn: runFoot(i), ff: runFoot(i + 8), an: [-40 - 3 * c, 22 - 3 * c], af: [-6 + 34 * c, 55 + 18 * c], handF: 'fist', cw: 50 - 12 * Math.cos(th * 2 - 0.9), pk: Math.max(0, -Math.cos(th - 0.5)) * 16, bun: i % 8 === 4 || i % 8 === 5 ? 1 : 0, w: RUNW - 6 * Math.cos(th * 2 - 0.6) }; }), { loop: true, coat: { rip: 5, freq: 2 } });
   def('runStart', [
-    { d: 2, hip: [1.5, 29.2], lean: 9, fn: [6, ANK, 0], ff: peel(-6, 24), an: [0, 44], af: [-8, 40], cw: 10, w: 0 },
-    { d: 2, hip: [2.5, 29.4], lean: 15, fn: [10, 7, -12], ff: peel(-8, 44), an: [-24, 40], af: [20, 60], handF: 'fist', cw: 30, w: RUNW > -90 ? RUNW : -100 },
+    { d: 2, hip: [1.5, 29.2], lean: 9, fn: [6, ANK, 0], ff: peel(-6, 24), an: [-14, 38], af: [-8, 40], cw: 10, w: -45 },
+    { d: 2, hip: [2.5, 29.4], lean: 15, fn: [10, 7, -12], ff: peel(-8, 44), an: [-32, 28], af: [20, 60], handF: 'fist', cw: 30, w: -120 },
   ]);
   def('idleTurn', [{ d: 3, hip: [0, 30.6], lean: 0, tw: 1, fn: [3.5, ANK, 0], ff: [-3, ANK, 0], an: [-10, 30], af: [16, 20], cw: -30, w: 45 }], { coat: { lag: 0.4 } });
   // the pivot when he reverses at a run: the rear leg braces, the coat and scarf carry on the old way and whip through
   def('turn', [
     { d: 3, hip: [-1, 27.4], lean: 5, tw: 0.9, hd: -6, fn: [3, ANK, 0], ff: [-13, ANK, -10], an: [-52, 24], af: [-34, 30], cw: -58, w: -100 },
     { d: 3, hip: [0, 28.4], lean: 10, tw: 0.4, fn: [5, ANK, 0], ff: peel(-12, 26), an: [-36, 36], af: [-6, 44], cw: -30, w: -130 },
-    { d: 2, hip: [1.5, 29.2], lean: 14, tw: 0, fn: [10, 6.5, -12], ff: peel(-11, 46), an: [-26, 40], af: [18, 58], handF: 'fist', cw: 8, w: RUNW },
+    { d: 2, hip: [1.5, 29.2], lean: 14, tw: 0, fn: [10, 6.5, -12], ff: peel(-11, 46), an: [-36, 26], af: [18, 58], handF: 'fist', cw: 8, w: RUNW },
   ], { coat: { lag: 0.5, rip: 3 } });
   // skid: heel dug in, then the counter-lean and the coat's overshoot, then the settle
   def('stop', [
@@ -408,40 +408,43 @@ export function buildAnims() {
   const F0 = { fn: [6, ANK, 0], ff: [-6, ANK, 0] };
 
   // slash: anticipation, one smear, the extreme, overshoot, a held settle, and the blade rises back to guard (20 ticks)
+  // It is a CUT, never a poke: the weapon goes up and back behind the head, comes over in one arc and carries on down
+  // past the target until its head is low in front of him; it is drawn back up to guard close to the body. At no
+  // point is it held out level at arm's length.
   const SL = [
-    { d: 3, hn: [-5, -10], w: 138, lean: -6, tw: 0.6, open: 0.5, af: [34, 40], cw: -8 },
-    { d: 1, hn: [3, -12.5], w: 96, lean: 2, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
-    { d: 2, hn: [14.6, 1], w: -20, lean: 17, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [110, -20], hit: 1 },   // the chest is square to us as the cut passes, the weight already over the front foot
-    { d: 2, hn: [15.2, 3.4], w: -30, lean: 20, tw: 0.8, open: 0.7, hd: 4, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
-    { d: 2, hn: [14.6, 5.2], w: -42, lean: 22, tw: 0.8, open: 0.2, af: [-44, 34], cw: 24, hit: 1 },
-    { d: 4, hn: [14.8, 4], w: -30, lean: 18, tw: 0.6, af: [-38, 36], cw: 18 },
-    { d: 3, hn: [10, 4.6], w: -4, lean: 9, tw: 0.3, af: [-18, 30], cw: 10 },
-    { d: 3, hn: [6.5, 5.4], w: 22, lean: 3, tw: 0.1, af: [2, 20], cw: 4 },
+    { d: 3, hn: [-6, -9.5], w: 153, lean: -8, tw: 0.6, open: 0.5, af: [34, 40], cw: -10 },
+    { d: 2, hn: [-3, -12], w: 112, lean: -1, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
+    { d: 2, hn: [13, -1], w: -34, lean: 16, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [116, -34], hit: 1 },   // the chest is square to us as the cut passes, the weight already over the front foot
+    { d: 2, hn: [9, 8], w: -45, lean: 21, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
+    { d: 3, hn: [6, 13], w: -72, lean: 24, tw: 0.8, open: 0.2, hd: 6, af: [-44, 34], cw: 26, hit: 1 },           // through the target and on down
+    { d: 4, hn: [3, 15], w: -100, lean: 22, tw: 0.6, af: [-38, 36], cw: 20 },                                    // the head of the weapon ends past his lead knee
+    { d: 3, hn: [5, 10], w: -50, lean: 12, tw: 0.3, af: [-18, 30], cw: 10 },
+    { d: 3, hn: [6, 5], w: 20, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },                                          // drawn back up close to the body: it never crosses the level
   ];
   atk('slash_stand', SL, LG.stand([[-2, 30.6], [-0.5, 30.8], [5.5, 28.8], [6, 28.4], [6.4, 28.2], [5.5, 28.8], [2.5, 30.2], [0.5, 31]],
     [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [10, ANK, 0], ff: peel(-6, 30) }, { fn: [10, ANK, 0], ff: peel(-6, 24) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0]));   // a half step into the cut, and back
   atk('slash_air', SL, LG.air([{ fn: [6, 11, 22], ff: [-4, 8.5, 56] }, { fn: [6.5, 12, 18], ff: [-4.5, 9, 58] }, { fn: [9, 6, -6], ff: [-8, 7, 64] }, { fn: [10.5, 3.5, -14], ff: [-10, 8, 70] }, { fn: [10, 3, -12], ff: [-10.5, 8.5, 70] }, { fn: [9, 4, -8], ff: [-9, 8, 64] }, { fn: [7, 6.5, 6], ff: [-6.5, 8, 58] }, { fn: [6, 8.5, 16], ff: [-5, 8, 54] }]));
-  // crouching: a flat sweep at shin height, back to front; nothing is lifted overhead
+  // crouching: a short chop from behind the shoulder down to the flags in front of his knee
   atk('slash_crouch', [
-    { d: 3, hn: [-6.5, 7], w: 166, lean: 6, tw: 0.8, af: [36, 40], cw: 14 },
-    { d: 1, hn: [-5, 9.5], w: -166, lean: 9, tw: 0.6, af: [30, 44], cw: 16 },
-    { d: 2, hn: [10, 11], w: 4, lean: 16, tw: -0.4, af: [-10, 50], cw: 22, smear: [-170, 4], sweep: 0.42, hit: 1 },
-    { d: 2, hn: [14.4, 9.5], w: 4, lean: 20, tw: -0.8, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
-    { d: 2, hn: [14, 8.4], w: 14, lean: 21, tw: -0.8, af: [-36, 40], cw: 30, hit: 1 },
-    { d: 4, hn: [14.2, 9], w: 6, lean: 19, tw: -0.7, af: [-30, 42], cw: 26 },
-    { d: 3, hn: [11, 9.6], w: 10, lean: 14, tw: -0.2, af: [-6, 44], cw: 20 },
-    { d: 3, hn: [8.6, 10], w: 14, lean: 11, tw: 0, af: [14, 44], cw: 17 },
+    { d: 3, hn: [-5.5, -5], w: 146, lean: 2, tw: 0.7, af: [34, 40], cw: 10 },
+    { d: 2, hn: [1.5, -8.5], w: 104, lean: 6, tw: 0.4, af: [20, 44], cw: 12 },
+    { d: 2, hn: [12.5, 1], w: -18, lean: 16, tw: 0.4, af: [-10, 50], cw: 22, smear: [108, -18], hit: 1 },
+    { d: 2, hn: [9.5, 6], w: -42, lean: 20, tw: 0.7, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
+    { d: 3, hn: [6, 8], w: -74, lean: 22, tw: 0.7, af: [-36, 40], cw: 30, hit: 1 },
+    { d: 4, hn: [1, 8], w: -108, lean: 20, tw: 0.6, af: [-30, 42], cw: 26 },
+    { d: 3, hn: [5, 7], w: -50, lean: 14, tw: 0.2, af: [-6, 44], cw: 20 },
+    { d: 3, hn: [6, 4], w: 20, lean: 11, tw: 0, af: [14, 44], cw: 17 },
   ], LG.crouch());
 
   // heavy: up on the toes, the stomp, the drop, a bounce, and back to guard (30 ticks)
   const HV = [
-    { d: 5, hn: [3, -3], w: 96, lean: -2, tw: 0.3, cw: -4 },
+    { d: 5, hn: [5, 2], w: 80, lean: -2, tw: 0.3, cw: -4 },
     { d: 4, hn: [-3, -11.5], w: 150, lean: -9, tw: 0.6, open: 0.8, cw: -12 },
     { d: 2, hn: [10, -6.5], w: -34, lean: 14, tw: 0, open: 1.3, hd: 10, cw: 0, smear: [150, -34], hit: 1 },
-    { d: 2, hn: [12.5, 3], w: -44, lean: 21, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
-    { d: 5, hn: [12, 4.6], w: -46, lean: 22, tw: -0.6, cw: 30, hit: 1 },
-    { d: 4, hn: [12, 3.4], w: -38, lean: 19, tw: -0.5, cw: 22 },
-    { d: 4, hn: [9.5, 3], w: 4, lean: 10, tw: -0.2, cw: 12 },
+    { d: 2, hn: [12.5, 4], w: -55, lean: 21, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
+    { d: 5, hn: [12, 6], w: -58, lean: 24, tw: -0.6, cw: 30, hit: 1 },
+    { d: 4, hn: [11, 4], w: -35, lean: 19, tw: -0.5, cw: 22 },
+    { d: 4, hn: [5, 8], w: 27, lean: 10, tw: -0.2, cw: 12 },
     { d: 4, hn: [7.5, 3.5], w: 72, lean: 4, tw: 0.2, cw: 4 },
   ];
   atk('heavy_stand', HV, LG.stand([[-1, 31], [-2, 32.8], [3.8, 29.6], [4.8, 27], [4.6, 26.8], [4, 27.8], [2, 29.6], [0.5, 31]],
@@ -503,8 +506,9 @@ export function buildAnims() {
   // replace; the game plays `<name>_L` when the weapon in hand is long.
   const SHO = { hn: [8, 6.5], w: 146 };
   const two = (name, over) => def(name + '_L', RAW[name].f.map((f, i) => ({ ...f, grip2: true, afFront: true, ...SHO, ...(typeof over === 'function' ? over(f, i) : Array.isArray(over) ? over[i] : over || {}) })), RAW[name].o);
-  two('idle'); two('idleTurn'); two('runStart'); two('turn'); two('landSoft'); two('landRun'); two('crouchIn'); two('crouch'); two('crouchOut');
-  two('run', (f, i) => ({ hn: [8, i % 8 === 3 || i % 8 === 4 ? 7.5 : 6.5], w: i % 8 >= 2 && i % 8 <= 4 ? 153 : 146 }));           // the blade bounces on the shoulder as each foot takes the weight
+  two('idle'); two('idleTurn'); two('landSoft'); two('crouchIn'); two('crouch'); two('crouchOut');
+  // At a run a great sword comes off the shoulder and is dragged behind him like any other blade (run, runStart, turn
+  // and landRun have no two-handed version), and goes back up when he stops.
   two('stop', [{ w: 162 }, { w: 135 }, {}, {}]);
   two('dash', [{}, { w: 162 }, { w: 162 }, { w: 135 }, {}]);
   two('jump', [{ w: 153 }, {}, { hn: [8, 7], w: 162 }]);

@@ -481,3 +481,11 @@ export function banner(img, x, y, w, h, o = {}) {
   bellDevice(img, x + (w >> 1), y + Math.round(h * 0.3), Gd, 3);
 }
 
+
+// An oak door leaf swung back flat against the wall it hangs on: planks, three iron straps, a ring. Lit from the west.
+export function doorLeaf(img, x0, x1, yTop, yBot) {
+  const Wd = E.wood, I = E.iron;
+  for (let y = yTop; y < yBot; y++) for (let x = x0; x < x1; x++) { const i = x - x0, pl = i % 9, k = (y - yTop) % 28, strap = k >= 8 && k < 12;
+    img.px(x, y, y === yTop || x === x0 ? Wd[5] : x === x1 - 1 || y === yBot - 1 ? Wd[0] : strap ? idx(I, k === 8 ? 5 : k === 11 ? 1 : pl === 4 ? 5 : 3) : pl === 8 ? Wd[1] : idx(Wd, 3 + (pl === 0 ? 1 : 0) - ((x * 7 + y * 3) % 23 === 0 ? 1 : 0))); }
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if ((i === 0 || i === 6 || j === 0 || j === 6) && !((i === 0 || i === 6) && (j === 0 || j === 6))) img.px(x0 + 8 + i, yTop + 44 + j, I[j < 3 ? 5 : 3]);
+}

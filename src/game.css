@@ -1,21 +1,13 @@
-/* The game canvas and the touch hit areas. The title screen has its own sheet (title.css). */
-/* main.js sizes and places the canvas itself: a whole number of device pixels per game pixel, letterboxed. */
+/* One canvas and, on touch screens, the invisible hit areas over its drawn controls. The title screen is drawn on the
+   canvas too (src/title.js). main.js sizes and places the canvas: a whole number of device pixels per game pixel. */
+html,body{margin:0;height:100%;background:#04030c;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #view{position:fixed;left:0;top:0;display:block;background:#04030c;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-body.playing{background:#04030c;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-body:not(.playing) #view{visibility:hidden}
 /* reads the notch / home-bar insets for main.js */
 #safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 /* Touch: the stick and buttons are pixel art on the canvas (ui.js). These are their invisible hit areas, placed by
-   layoutTouch() in input.js exactly over the drawn controls. The pause book takes taps directly, so they step aside. */
-#touch{position:fixed;inset:0;pointer-events:none;z-index:50;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+   layoutTouch() in input.js exactly over the drawn controls. The pause book and the title take taps directly, so they step aside. */
+#touch{position:fixed;inset:0;pointer-events:none;z-index:50;touch-action:none}
 #touch .hit{position:absolute;pointer-events:auto;background:none;border:0;touch-action:none}
-body:not(.playing) #touch{display:none}
-body.menu #touch .hit{pointer-events:none}
+body:not(.playing) #touch .hit,body.menu #touch .hit{pointer-events:none}
 #rotate{display:none}
-@media (orientation:portrait){body.touch #rotate{display:grid;position:fixed;inset:0;z-index:60;place-content:center;text-align:center;background:#04070a;color:#f1f8f6;letter-spacing:.3em;text-transform:uppercase;font:12px Georgia,serif;pointer-events:auto}#rotate div{font-size:64px;letter-spacing:0;margin-bottom:12px}}
-/* title hints follow the device in hand: a controller swaps the keyboard row for its own */
-.controls .pad-only{display:none}
-body.pad .controls>span:not(.pad-only){display:none}
-body.pad .controls .pad-only{display:inline}
-/* the "New Journey" button once it is asking whether to erase the save */
-#title #newBtn.warn{color:#ff8a7a;text-shadow:0 0 14px rgba(216,65,58,.8)}
+@media (orientation:portrait){body.touch #rotate{display:grid;position:fixed;inset:0;z-index:60;place-content:center;text-align:center;background:#04030c;color:#ecebd2;letter-spacing:.3em;text-transform:uppercase;font:12px Georgia,serif;pointer-events:auto}#rotate div{font-size:64px;letter-spacing:0;margin-bottom:12px}}

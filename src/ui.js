@@ -291,7 +291,7 @@ function action(ctx, m, s, x, y, act, live = true) {
 }
 const row = (ctx, k, v, x, y, w, col = MOON) => { text(ctx, k, x, y, DIM); text(ctx, v, x + w, y, col, { align: 1 }); for (let dx = x + textW(k) + 4; dx < x + w - textW(v) - 4; dx += 4) R(ctx, DEEP[3], dx, y + 6); };
 
-const CLASS_NOTE = { slash: 'ONE HAND. A FLAT CUT ACROSS THE BODY.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
+const CLASS_NOTE = { slash: 'ONE HAND. AN OVERHEAD CUT THAT CARRIES THROUGH.', crush: 'ONE HAND. BROUGHT DOWN FROM OVERHEAD. IT BREAKS THEM APART.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
 const PENNANT = ['ooooooo', 'oPPpppo', 'oPppppo', 'opppppo', '.oppko.', '..oko..', '...o...'];
 export function drawMenu(ctx) {
   const m = G.menu, s = G.save, safe = G.safe || NOSAFE, touch = lastDevice === 'touch';
@@ -339,10 +339,10 @@ export function drawMenu(ctx) {
     panel(ctx, dx, Y, dw, Hc); const px = dx + 8, pw = dw - 16;
     if (titleW(w.name) <= pw) title(ctx, w.name, px, Y + 6, GOLD[4]); else text(ctx, w.name, px, Y + 9, GOLD[4]);
     R(ctx, GOLD[1], px, Y + 21, pw, 1); grid(ctx, px + pw - 3, Y + 20, ['.4.', '454', '.2.'], GP);
-    text(ctx, w.cls, px, Y + 27, PURPLE[4]); text(ctx, 'ATTACK +' + w.atk, px + pw, Y + 27, MOON, { align: 1 });
+    text(ctx, w.kind || w.cls, px, Y + 27, PURPLE[4]); text(ctx, 'ATTACK +' + w.atk, px + pw, Y + 27, MOON, { align: 1 });
     if (!inHand) { const d = w.atk - WEAPONS[s.equip].atk; text(ctx, (d >= 0 ? '+' : '') + d + ' ON THE ONE IN HAND', px + pw, Y + 37, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
     let ly = Y + (Hc >= 140 ? 51 : 48); for (const l of wrap(w.text, pw)) { text(ctx, l, px, ly, PALE); ly += 10; }
-    ly += 4; for (const l of wrap(CLASS_NOTE[w.cls] || '', pw)) { if (ly + 28 > Y + Hc) break; text(ctx, l, px, ly, DIM); ly += 10; }
+    ly += 4; for (const l of wrap(CLASS_NOTE[w.kind || w.cls] || '', pw)) { if (ly + 28 > Y + Hc) break; text(ctx, l, px, ly, DIM); ly += 10; }
     const ay = Y + Hc - 22;
     if (inHand) { grid(ctx, px, ay + 3, PENNANT, GP); text(ctx, 'IN HAND', px + 11, ay + 4, PURPLE[4]); }
     else if (touch) action(ctx, m, 'TAKE IN HAND', px, ay, { equip: true }); else text(ctx, label('jump') + ': TAKE IN HAND', px, ay + 4, GOLD[4]);

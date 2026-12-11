@@ -18,7 +18,7 @@ await page.evaluate(() => window.__game.stop()); let n = 0;
 const cdp = await page.context().newCDPSession(page), fingers = new Map(); let stick0 = null;
 const touch = async (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...fingers.entries()].map(([k, p], i) => ({ x: p.x, y: p.y, id: p.id })) });
 let fid = 0; const put = async (k, x, y) => { const had = fingers.has(k); fingers.set(k, { x: Math.round(x), y: Math.round(y), id: had ? fingers.get(k).id : ++fid }); await touch(had ? 'touchMove' : 'touchStart'); };
-const lift = async (k) => { if (!fingers.delete(k)) return; await touch('touchEnd'); };
+const lift = async (k) => { if (!fingers.delete(k)) return; await touch(fingers.size ? 'touchMove' : 'touchEnd'); };   // lifting one of several: the fingers still down are the whole of the next event
 const centre = (sel) => page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
 const tick = (k) => page.evaluate((j) => window.__game.step(j), k);
 for (const st of script.split(/\s+/).filter(Boolean)) {
