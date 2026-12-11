@@ -61,9 +61,9 @@ export function poll() {
 }
 // button names for prompts on whatever is in the player's hands (8BitDo pads carry Nintendo's lettering)
 const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS', spell: 'R1' }, switch: { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: '+', spell: 'R' }, '8bitdo': { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: 'START', spell: 'R' } };
-export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', dash: 'B', up: 'UP', menu: 'START', spell: 'RB' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', dash: 'DASH', up: 'UP', menu: 'MENU', spell: 'CAST' }[a] : { jump: 'SPACE', attack: 'J', dash: 'SHIFT', up: 'UP', menu: 'ENTER', spell: 'I' }[a]);
+export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', dash: 'B', up: 'UP', menu: 'START', spell: 'RB' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', dash: 'DODGE', up: 'UP', menu: 'MENU', spell: 'CAST' }[a] : { jump: 'SPACE', attack: 'J', dash: 'SHIFT', up: 'UP', menu: 'ENTER', spell: 'I' }[a]);
 
-// ---- touch: a thumb stick on the left, JUMP / STRIKE / DASH on the right and a MENU key under the minimap.
+// ---- touch: a thumb stick on the left, JUMP / STRIKE / DODGE on the right and a MENU key under the minimap.
 // The controls are pixel art drawn on the game canvas (ui.js, drawTouch). What lives in the DOM is only a set of
 // invisible hit areas laid exactly over them. `touchUI` is the one description both sides read, in logical pixels.
 export const isTouch = () => /[?&]touch=1/.test(location.search) || (!/[?&]touch=0/.test(location.search) && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window));
@@ -95,7 +95,7 @@ export function layoutTouch(v) {
 export function initTouch() {
   if (!isTouch()) return; document.body.classList.add('touch'); touchUI.on = true; lastDevice = 'touch';
   const el = document.createElement('div'); el.id = 'touch';
-  el.innerHTML = '<div class="hit tzone"></div><div class="hit tbtn" data-a="jump" aria-label="Jump"></div><div class="hit tbtn" data-a="attack" aria-label="Strike"></div><div class="hit tbtn" data-a="dash" aria-label="Dash"></div><div class="hit tbtn" data-a="spell" aria-label="Cast"></div><div class="hit tbtn" data-a="menu" aria-label="Menu"></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
+  el.innerHTML = '<div class="hit tzone"></div><div class="hit tbtn" data-a="jump" aria-label="Jump"></div><div class="hit tbtn" data-a="attack" aria-label="Strike"></div><div class="hit tbtn" data-a="dash" aria-label="Dodge"></div><div class="hit tbtn" data-a="spell" aria-label="Cast"></div><div class="hit tbtn" data-a="menu" aria-label="Menu"></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
   document.body.appendChild(el);
   const zone = el.querySelector('.tzone'), st = touchUI.stick; let id = null, cx = 0, cy = 0; hits = { zone };
   const touched = () => { lastDevice = 'touch'; document.body.classList.remove('pad'); };

@@ -104,9 +104,9 @@ export function updatePlayer() {
     } else if (pressed.attack && p.state !== 'dash') startAttack(p);
     if (pressed.spell && !p.atk && p.state !== 'dash') cast(p);
     if (p.castT > 0) p.castT--;
-    // ---- backdash: a hop. Airborne for the first twelve ticks, then the heel catches and he skids to a stop.
-    if (pressed.dash && p.onGround && !p.atk && p.dashCd <= 0 && p.state !== 'dash') { p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 4.6; p.dashCd = 26; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
-    if (p.state === 'dash') { p.dashT++; p.vx *= p.dashT > 12 ? 0.66 : 0.9; mv = 0; if (p.dashT === 12) { spawnFx('dust', p.x - p.face * 9, p.y, { front: false }); sfx('step'); } if (p.dashT >= 20 || !p.onGround) p.state = 'idle'; }
+    // ---- the dodge (a backdash): a long hop back. Airborne for the first fourteen ticks, then the heel catches and he skids to a stop (about 55 px in all).
+    if (pressed.dash && p.onGround && !p.atk && p.dashCd <= 0 && p.state !== 'dash') { p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 6.2; p.dashCd = 28; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
+    if (p.state === 'dash') { p.dashT++; p.vx *= p.dashT > 14 ? 0.66 : 0.93; mv = 0; if (p.dashT === 14) { spawnFx('dust', p.x - p.face * 9, p.y, { front: false }); sfx('step'); } if (p.dashT >= 22 || !p.onGround) p.state = 'idle'; }
     // ---- running, the skid, crouching, turning
     if (!p.atk && p.state !== 'dash') {
       if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; mirrorScarf(p); } }
@@ -213,7 +213,7 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
   draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   const tk = !bare && W.trails[p.anim] && W.trails[p.anim][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip);
-  const wa = (W.reach > 37 ? an.wl : W.reach > 27 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
+  const wa = (W.reach > 45 ? an.wl : W.reach > 34 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
   if (p.atk && wa >= 0) draw(ctx, 'hero', W.frames[wa], x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
 }
 // a scarf tail as hard pixels: an ink edge, the mid purple cloth, the light only along the crest of the lit face and

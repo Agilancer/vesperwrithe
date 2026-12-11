@@ -76,7 +76,7 @@ export function makeTitle(onStart) {
         title(ctx, T.sure && i === 1 ? 'Keep it' : s, cx, y, warn ? (on ? '#ee7a55' : RED) : on ? GOLD[4] : FAINT, { align: 0.5 });
         if (on) { const ww = T.sure && i === 1 ? titleW('Keep it') : w, bob = (t >> 4) & 1; gem(ctx, cx - (ww >> 1) - 13 - bob, y + 4); gem(ctx, cx + (ww >> 1) + 8 + bob, y + 4); }
         T.hot.push({ x: cx - 110, y: y - 5, w: 220, h: 21, i }); });
-      const hint = lastDevice === 'touch' ? 'TAP TO CHOOSE' + DOT + 'PLAY SIDEWAYS' + DOT + 'CONTROLLERS WELCOME' : lastDevice === 'pad' ? label('jump') + ' CHOOSE' + DOT + 'D-PAD MOVE' : 'ARROWS MOVE' + DOT + 'SPACE JUMP' + DOT + 'J STRIKE' + DOT + 'SHIFT BACKDASH' + DOT + 'ENTER BOOK';
+      const hint = lastDevice === 'touch' ? 'TAP TO CHOOSE' + DOT + 'PLAY SIDEWAYS' + DOT + 'CONTROLLERS WELCOME' : lastDevice === 'pad' ? label('jump') + ' CHOOSE' + DOT + 'D-PAD MOVE' : 'ARROWS MOVE' + DOT + 'SPACE JUMP' + DOT + 'J STRIKE' + DOT + 'SHIFT DODGE' + DOT + 'ENTER BOOK';
       text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 13 - safe.b, FAINT, { align: 0.5 });
     }
     if (T.t < 16 && T.ready) veil(ctx, 0, 0, vw, vh, NIGHT, 16 - T.t);
