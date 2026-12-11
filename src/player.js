@@ -16,7 +16,7 @@ import { stat, gift, defence, loose, cast, boomOut, thorns } from './magic.js';
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34;
 const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
-const CANCEL = { slash: 12, crush: 17, heavy: 19, thrust: 13, stab: 7, whip: 13, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short
+const CANCEL = { slash: 14, crush: 17, heavy: 19, thrust: 13, stab: 7, whip: 13, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts
 // scarf: two tails from the knot, wide at the neck, tapering to a forked tip
 const TAIL_A = [6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [5, 5, 5, 4, 4, 4, 3, 3, 3, 3], SEG = 3;

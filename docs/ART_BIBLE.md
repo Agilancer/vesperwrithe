@@ -30,12 +30,13 @@ are original designs.
   button feels late. A cut that sweeps from overhead to straight ahead also covers enemies above.
 * **How a blade sits in the fist.** A swung weapon is held the way a person holds a sword or a hammer: the
   grip runs through the fist and the blade comes out of the thumb side, so in every frame the blade is the
-  forearm carried on, give or take what a wrist bends (about 60 degrees off the line of the arm at most). An
-  overhand cut or a mace blow is raised until the blade stands above the head, the elbow leads, the arm
-  straightens as the blade comes over the top, and at contact the arm is at full stretch at head height with
-  the blade angled down from it (fencing texts give about 135 degrees between arm and blade). It follows
-  through down past the target with the point still in front of him, then rises back to guard. Never a blade
-  hanging straight down from the fist or swung behind him: that reads as an ice-pick stab, not a cut.
+  forearm carried on, give or take what a wrist bends. Never a blade hanging straight down out of the bottom of
+  the fist or jabbed downward: that reads as an ice-pick stab, not a cut.
+* **The one-handed swing** (swords and maces, standing, crouching and in the air) is the series' classic: a
+  short wind-up with the weapon raised over the shoulder behind the head, one smear as it whips over the top,
+  and the extreme HELD with the arm at full stretch and the weapon straight out level at chest height in
+  front of him (a mace head a touch under level, where its weight pulls), then drawn back to guard. The
+  held, level extreme is what gives it its reach and its look.
 * **The three GBA palettes are a lesson.** The first was too dark for its screen, the second answered
   with garish brightness and a heavy blue outline that flattened the hero, the third found the middle.
   Rule taken: backgrounds sit in the dark-to-mid values and lean cool; characters carry the brightest and

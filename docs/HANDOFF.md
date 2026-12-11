@@ -35,9 +35,10 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 * His hands are empty until he strikes: the weapon is drawn only during an attack (`paint()` in `src/player.js`; the
   bake emits no weapon angle for other animations). The two-handed carry (`_L`) is gone. The mace has its own `crush_*`
   animation, chosen by `anim` on the art's weapon entry.
-* The cuts (`slash_*`, `crush_*`, `heavy_*` stand and air) are overhand blows: raised above the head, over the top,
-  down in front of him, back to guard. Keep the blade within about 60 degrees of the forearm in every key; see
-  "How a blade sits in the fist" in `docs/ART_BIBLE.md`.
+* One-handed swords and maces (`slash_*`, `crush_*`) wind up over the shoulder, whip over the top and HOLD the
+  extreme with the arm at full stretch and the weapon straight out level; the claymore (`heavy_*`) is a two-handed
+  overhead chop. The blade always comes out of the thumb side of the fist; see "How a blade sits in the fist" and
+  "The one-handed swing" in `docs/ART_BIBLE.md`.
 * Gear, spells and familiars: the tables are `src/gear.js`, the behaviour is `src/magic.js`, the art is
   `tools/art/gear.mjs` (icons, spell effects, boomerangs, the pistol ball) and `tools/art/familiars.mjs`.
   The save holds `items`, `spells`, `fams` and `eq` (armour, cloak, boots, ring1, ring2, spell, fam); the weapon is
