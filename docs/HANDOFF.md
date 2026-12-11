@@ -138,6 +138,10 @@ layers cut into strips of at most 1024 px).
   around every flame, arches, stairs, earth strata and buried props, authored trees, the sky and the far
   castle; each room painted whole from its collision grid into `back`, `tiles` and `front` layers.
 * `props.mjs`: flames, candle stand, brazier, chest, coin, flask, weapon icons, blood, impacts, bat.
+* `icon.mjs`: the game's icon, one 32×32 picture (Jamie's head in profile against the moon, the castle's
+  spires behind) written to `assets/icon/` as the 32 px favicon and whole-pixel blow-ups for the home screen
+  (180, 192, 512). `index.html` links them and `assets/manifest.webmanifest` (it lives in `assets/` because
+  Pages only publishes `index.html`, `src` and `assets`). Preview: `node tools/art/icon.mjs [outDir]`.
 
 `docs/ART_BIBLE.md` holds the research and the binding rules (master ramps only, one light, hard bands, no
 single-pixel noise, nothing rotated or scaled, readability first, the castle's bell device).

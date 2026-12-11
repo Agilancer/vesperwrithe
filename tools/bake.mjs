@@ -8,6 +8,7 @@ import { bakeZombies } from './art/zombie.mjs';
 import { bakeProps } from './art/props.mjs';
 import { paintRoad } from './art/road.mjs';
 import { paintHall, hallFar } from './art/hall.mjs';
+import { bakeIcon } from './art/icon.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E } from './art/palette.mjs';
 import { ROOMS } from '../src/rooms.js';
@@ -45,6 +46,9 @@ sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
+
+// the game's icon: Jamie against the moon (browser tab, home screen, installed app)
+fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));
 
 fs.writeFileSync(`${out}/art.json`, JSON.stringify(data));
 const total = fs.readdirSync(out, { recursive: true }).filter((f) => /\.(png|json)$/.test(f)).reduce((s, f) => s + fs.statSync(`${out}/${f}`).size, 0);
