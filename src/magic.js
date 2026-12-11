@@ -118,7 +118,7 @@ function updateFam() {
     return;
   }
   // fliers and floaters keep station over his shoulder, bobbing
-  const hx = p.x - p.face * 18, hy = p.y - 54 + Math.sin(m.t * 0.07) * 3;
+  const hx = p.x - p.face * 22, hy = p.y - 70 + Math.sin(m.t * 0.07) * 3;
   if (m.state === 'dive') {
     const z = m.target; if (!z || z.dead || z.state === 'death' || m.t - m.t0 > 70) { m.state = 'follow'; }
     else { const dx = z.x - m.x, dy = z.y - 30 - m.y, d = Math.hypot(dx, dy) || 1; m.x += (dx / d) * 4.2; m.y += (dy / d) * 4.2; m.face = Math.sign(dx) || m.face; if (d < 10) { hit(z); m.state = 'follow'; m.cd = F.cd; } }

@@ -34,5 +34,6 @@ for (const st of script.split(/\s+/).filter(Boolean)) {
   else if (cmd === 'eval') await page.evaluate(arg);
   else if (cmd === 'shot') await page.screenshot({ path: `${out}${n++}.png` });
 }
+if (process.env.DUMP) console.log(await page.evaluate(process.env.DUMP));
 if (errs.length) console.log('ERRORS:\n' + errs.join('\n')); else console.log('no console errors');
 await b.close();

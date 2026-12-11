@@ -1,6 +1,6 @@
 // Keyboard, gamepad and touch, folded into one set of actions.
 export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'dash', 'menu', 'spell'];
-const KEYS = { KeyI: 'spell', KeyV: 'spell', KeyF: 'spell',  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyK: 'jump', KeyZ: 'jump', KeyJ: 'attack', KeyX: 'attack', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyC: 'dash', Enter: 'menu', KeyI: 'menu', Tab: 'menu', Escape: 'menu', KeyE: 'up' };
+const KEYS = { KeyI: 'spell', KeyV: 'spell', KeyF: 'spell',  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyK: 'jump', KeyZ: 'jump', KeyJ: 'attack', KeyX: 'attack', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyC: 'dash', Enter: 'menu', Tab: 'menu', Escape: 'menu', KeyE: 'up' };
 const src = { key: {}, pad: {}, touch: {} };
 export const held = {}, pressed = {}; let prev = {};
 export let lastDevice = 'key';

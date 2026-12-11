@@ -22,7 +22,7 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 | Backdash | Shift / L / C | B / Circle, left bumper or trigger | DASH |
 | Cast the readied spell | I / V / F | right bumper or trigger | CAST |
 | Open a chest | Up / E | D-pad up, Y / Triangle | Stick up |
-| Status, arms, castle map | Enter / I / Tab | Start / Select | MENU |
+| Status, arms, castle map | Enter / Tab | Start / Select | MENU |
 
 **Controllers** work in desktop and phone browsers over Bluetooth or USB: Xbox, PlayStation (DualShock 4,
 DualSense), Switch Pro, 8BitDo (including the **Micro**; use its Switch `S` or D-input `D` mode, not keyboard

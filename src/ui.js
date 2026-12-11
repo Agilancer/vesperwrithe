@@ -357,7 +357,7 @@ export function drawMenu(ctx) {
     SLOTS.forEach((S, i) => { const ry = Y + 3 + i * rh, id = wornIn(S.id), it = ITEM(id), on = i === m.slot;
       if (on) { R(ctx, m.focus === 'slots' ? PURPLE[1] : DEEP[2], X + 2, ry, lw - 4, rh - 1); R(ctx, m.focus === 'slots' ? GOLD[4] : GOLD[1], X + 2, ry, 1, rh - 1); }
       ctx.drawImage(tinySlot(), X + 5, ry + ((rh - 18) >> 1)); if (id) { const [at, fr] = iconOf(id); iconIn(ctx, at, fr, X + 6, ry + ((rh - 18) >> 1) + 1, 16, 16); }
-      text(ctx, S.name, X + 27, ry + ((rh - 16) >> 1), on ? PURPLE[4] : FAINT); text(ctx, it ? fit(it.name, lw - 32) : '—', X + 27, ry + ((rh - 16) >> 1) + 8, it ? (on ? GOLD[4] : PALE) : FAINT);
+      text(ctx, it ? fit(it.name, lw - 32) : 'NO ' + S.name, X + 27, ry + ((rh - 8) >> 1), it ? (on ? GOLD[4] : PALE) : on ? PURPLE[4] : FAINT);
       m.hot.push({ x: X, y: ry, w: lw, h: rh, slot: i }); });
     const dx = X + lw + 6, dw = X + Wc - dx, P = 20, C = Math.max(4, Math.floor((dw - 8) / P)), rowsV = Hc >= 140 ? 3 : 2, gh = rowsV * P + 6; m.cols = C;
     panel(ctx, dx, Y, dw, gh); panel(ctx, dx, Y + gh + 4, dw, Hc - gh - 4);
