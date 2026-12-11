@@ -430,7 +430,7 @@ export function drawMenu(ctx) {
     const seen = Object.keys(s.seen).length, total = all.reduce((n, r) => n + r.mapW * r.mapH, 0);
     text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', X + Wc - 9, Y + Hc - 14, INK, { align: 1, shadow: null });
     grid(ctx, X + 9, Y + Hc - 17, BELL_S, { 1: HALL[4], 2: HALL[4], 3: HALL[3], 4: HALL[3], 5: HALL[4] }); marker(ctx, X + 30, Y + Hc - 11, true); text(ctx, 'YOU', X + 38, Y + Hc - 14, HALL[3], { shadow: null });
-    { let lx = X + 62; for (const [k, label] of [['save', 'REST'], ['warp', 'WARP'], ['shop', 'LIBRARIAN'], ['boss', 'BOSS']]) { R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 14 + label.length * 5; } }
+    { let lx = X + 38 + textW('YOU') + 9; for (const [k, label] of [['save', 'REST'], ['warp', 'WARP'], ['shop', 'LIBRARIAN'], ['boss', 'BOSS']]) { R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
   }
 }
 
