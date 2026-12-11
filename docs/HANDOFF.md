@@ -35,6 +35,10 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 * His hands are empty until he strikes: the weapon is drawn only during an attack (`paint()` in `src/player.js`; the
   bake emits no weapon angle for other animations). The two-handed carry (`_L`) is gone. The mace has its own `crush_*`
   animation, chosen by `anim` on the art's weapon entry.
+* One-handed swords and maces (`slash_*`, `crush_*`) wind up over the shoulder, whip over the top and HOLD the
+  extreme with the arm at full stretch and the weapon straight out level; the claymore (`heavy_*`) is a two-handed
+  overhead chop. The blade always comes out of the thumb side of the fist; see "How a blade sits in the fist" and
+  "The one-handed swing" in `docs/ART_BIBLE.md`.
 * Gear, spells and familiars: the tables are `src/gear.js`, the behaviour is `src/magic.js`, the art is
   `tools/art/gear.mjs` (icons, spell effects, boomerangs, the pistol ball) and `tools/art/familiars.mjs`.
   The save holds `items`, `spells`, `fams` and `eq` (armour, cloak, boots, ring1, ring2, spell, fam); the weapon is
@@ -138,6 +142,10 @@ layers cut into strips of at most 1024 px).
   around every flame, arches, stairs, earth strata and buried props, authored trees, the sky and the far
   castle; each room painted whole from its collision grid into `back`, `tiles` and `front` layers.
 * `props.mjs`: flames, candle stand, brazier, chest, coin, flask, weapon icons, blood, impacts, bat.
+* `icon.mjs`: the game's icon, one 32×32 picture (Jamie's head in profile against the moon, the castle's
+  spires behind) written to `assets/icon/` as the 32 px favicon and whole-pixel blow-ups for the home screen
+  (180, 192, 512). `index.html` links them and `assets/manifest.webmanifest` (it lives in `assets/` because
+  Pages only publishes `index.html`, `src` and `assets`). Preview: `node tools/art/icon.mjs [outDir]`.
 
 `docs/ART_BIBLE.md` holds the research and the binding rules (master ramps only, one light, hard bands, no
 single-pixel noise, nothing rotated or scaled, readability first, the castle's bell device).
