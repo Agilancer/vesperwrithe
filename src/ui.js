@@ -184,7 +184,7 @@ function drawMap(ctx, ox, oy, s, K, view = null) {
       for (const l of r.links) { if (!has(l.i, l.j)) continue; const x = ox + (r.mapX + l.i) * w, y = oy + (r.mapY + l.j) * h;
         if (l.dir === 'W' || l.dir === 'E') { const xx = l.dir === 'W' ? x : x + w + 1 - t; R(ctx, K.fill, xx, y + (h >> 1) - s + 1, t, 2 * s - 1); }
         else { const yy = l.dir === 'N' ? y : y + h + 1 - t; R(ctx, K.fill, x + (w >> 1) - s, yy, 2 * s, t); } }
-      const mk = r.kind === 'warp' ? '#9a57d8' : r.kind === 'boss' ? (G.save.bosses && G.save.bosses[r.area] ? K.wall : '#d42a2a') : r.kind === 'relic' ? '#f7d564' : null;
+      const mk = r.kind === 'warp' ? '#9a57d8' : r.kind === 'save' ? '#5fb0ff' : r.kind === 'boss' ? (G.save.bosses && G.save.bosses[r.area] ? K.wall : '#d42a2a') : r.kind === 'relic' ? '#f7d564' : null;
       if (mk) for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) if (has(i, j)) R(ctx, mk, ox + (r.mapX + i) * w + (w >> 1) - s, oy + (r.mapY + j) * h + (h >> 1) - s + 1, 2 * s, 2 * s - (s > 1 ? 0 : 0));
       continue;
     }

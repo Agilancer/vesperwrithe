@@ -88,4 +88,10 @@ export const ENV = {
   // the red runner under the same light (index-parallel to `carpet`)
   carpetPool: ramp('#220a26', '#3e1240', '#5e1f5a', '#823576', '#a65a92', '#c88fb6'),
   wax: ramp('#8a7c68', '#c4b594', '#efe4c4'),
+  // cool pale marble (the cloister, the gallery): night-blue in the joints, a warm white where the light lies
+  marble: ramp('#16152a', '#25253e', '#393a56', '#525670', '#6f758c', '#9198aa', '#b8bec8', '#dfe1dc'),
+  // ice and hoar frost: deep sea-blue cores, moon-teal faces
+  ice: ramp('#0a1430', '#122a52', '#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'),
+  // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
+  glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };

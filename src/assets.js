@@ -23,16 +23,42 @@ export const mirrored = (img) => { const c = canvasOf(img.width, img.height), x 
 export async function loadArt(onProgress = () => {}) {
   const data = await (await fetch(BASE + 'art.json')).json(); ART.palette = data.palette || null;
   const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
-  for (const [name, a] of Object.entries(data.atlases)) jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); }));
+  for (const [name, a] of Object.entries(data.atlases)) { if (a.lazy) { LAZY[name] = a; continue; } jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); })); }
   for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadImg(src).then((im) => { r.img[k][i] = im; tick(); })); }); }
   for (const [name, s] of Object.entries(data.sky)) jobs.push(loadImg(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
   await Promise.all(jobs);
   return ART;
 }
 
+// ---- atlases loaded only when wanted (foes, bosses, arms, spell effects): `need(name)` is true once it is ready and
+// starts the load if it is not. Lazy atlases are flipped and tinted a frame at a time, and the least lately drawn are
+// let go past a dozen, so a phone never holds every foe in the castle at once.
+const LAZY = {}, MAXLAZY = 12;
+export function need(name) {
+  if (ART.atlases[name]) { ART.atlases[name].used = performance.now(); return true; }
+  const a = LAZY[name]; if (!a || a.loading) return false;
+  a.loading = true;
+  loadImg(a.src).then((im) => {
+    a.loading = false; a.img = im; a.flip = null; a.tints = {}; a.fc = {}; a.used = performance.now(); ART.atlases[name] = a;
+    const live = Object.keys(ART.atlases).filter((k) => LAZY[k]); if (live.length > MAXLAZY) { live.sort((x, y) => ART.atlases[x].used - ART.atlases[y].used); for (const k of live.slice(0, live.length - MAXLAZY)) { const o = ART.atlases[k]; o.img = o.fc = o.tints = null; delete ART.atlases[k]; } }
+  }, () => { a.loading = false; });
+  return false;
+}
+export const isLazy = (name) => !!LAZY[name];
+// one frame of a lazy atlas on its own small canvas, mirrored and/or tinted (cached per frame)
+function lazyFrame(a, name, f, flip, tint) {
+  const key = name + (flip ? '|f' : '|') + (tint || ''); let c = a.fc[key]; if (c) return c;
+  c = canvasOf(f.w, f.h); const x = c.getContext('2d'); if (flip) { x.translate(f.w, 0); x.scale(-1, 1); } x.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+  if (tint) { const td = a.tdefs && a.tdefs[tint]; x.setTransform(1, 0, 0, 1, 0, 0);
+    if (td) { const d = x.getImageData(0, 0, f.w, f.h), q = d.data; for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const t = q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11 > td[2] ? td[0] : td[1]; q[i] = t[0]; q[i + 1] = t[1]; q[i + 2] = t[2]; } x.putImageData(d, 0, 0); }
+    else { x.globalCompositeOperation = 'source-in'; x.fillStyle = tint; x.fillRect(0, 0, f.w, f.h); } }
+  return (a.fc[key] = c);
+}
+
 // draw a named frame with its origin at (x, y); flip mirrors it about the origin
 export function draw(ctx, atlas, name, x, y, flip = false, tint = null) {
   const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f) return;
+  if (a.fc) { a.used = performance.now(); const c = lazyFrame(a, name, f, flip, tint); ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy); return; }
   let src = flip ? a.flip : a.img;
   if (tint) { const key = tint + (flip ? 'f' : ''); src = a.tints[key] || (a.tints[key] = tinted(flip ? a.flip : a.img, tint)); }
   if (flip) ctx.drawImage(src, a.img.width - f.x - f.w, f.y, f.w, f.h, Math.round(x) - (f.w - f.ox), Math.round(y) - f.oy, f.w, f.h);
@@ -52,6 +78,7 @@ export const animLen = (an) => (typeof an.dur === 'number' ? an.dur * an.frames.
 // `light`, dark pixels and outlines to `dark`, so the drawing inside the silhouette survives the flash.
 export function twoTone(atlas, key, light, dark, cut = 92) {
   const a = ART.atlases[atlas]; if (!a || a.tints[key]) return;
+  if (a.fc) { const h = (v) => [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)]; (a.tdefs || (a.tdefs = {}))[key] = [h(light), h(dark), cut]; a.tints[key] = true; return; }
   const rgbOf = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], L = rgbOf(light), D = rgbOf(dark);
   for (const [src, k] of [[a.img, key], [a.flip, key + 'f']]) {
     const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);

@@ -9,8 +9,10 @@ import { bakeProps } from './art/props.mjs';
 import { paintRoad } from './art/road.mjs';
 import { paintHall, hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
+import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import * as V from './art/env.mjs';
-import { ENV as E } from './art/palette.mjs';
+import { ENV as E, ZOMBIE as ZR } from './art/palette.mjs';
+import { bakePacks } from './bake_packs.mjs';
 import { ROOMS } from '../src/rooms.js';
 
 const out = 'assets';
@@ -23,6 +25,9 @@ const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta });
 const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
 // gear icons, spell effects and things thrown; then the familiars
 for (const [name, file, fn] of [['gear', './art/gear.mjs', 'bakeGear'], ['fam', './art/familiars.mjs', 'bakeFamiliars']]) { if (!fs.existsSync(new URL(file, import.meta.url))) { console.log('(no ' + file + ' yet)'); continue; } const m = await import(file), r = m[fn](); saveAtlas(name, r.atlas, r.meta); }
+// the generated castle: a tileset per area, and the gates and fittings every area shares
+for (const [th, t] of Object.entries(bakeTiles())) saveAtlas('tiles_' + th, t.atlas, t.meta);
+{ const g = bakeGates(); saveAtlas('gates', g.atlas, g.meta); }
 
 const layers = (id, painted) => {
   const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [] };
@@ -50,6 +55,12 @@ sky('nave', hallFar(), {});
 // the game's icon: Jamie against the moon (browser tab, home screen, installed app)
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));
 
+// the packs (foes, bosses, arms, spell effects), loaded only when the game wants them: tools/bake_packs.mjs
+await bakePacks(data, out);
+// the master ramps, for the game's own recolours (the risen dead in each area's colours)
+const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
+const ramps = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.every((c) => typeof c === 'number')).map(([k, v]) => [k, v.map(hex)]));
+data.palette = { ZOMBIE: ramps(ZR), ENV: ramps(E) };
 fs.writeFileSync(`${out}/art.json`, JSON.stringify(data));
 const total = fs.readdirSync(out, { recursive: true }).filter((f) => /\.(png|json)$/.test(f)).reduce((s, f) => s + fs.statSync(`${out}/${f}`).size, 0);
 console.log('assets:', (total / 1024).toFixed(0), 'KB');

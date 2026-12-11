@@ -1,0 +1,40 @@
+// Bakes the packs: foe families (tools/art/foes/<family>.mjs -> atlas foe_<family>), bosses (tools/art/bosses/<area>.mjs
+// -> boss_<area>) and any other pack (tools/art/packs/<name>.mjs: arms, spell effects...). Pack atlases are lazy: the
+// game loads one the first time it wants it (src/assets.js need()), so a phone never holds the whole castle at once.
+//
+//   tools/art/foes/<family>.mjs, tools/art/bosses/<area>.mjs   export function bake() -> { atlas, meta }
+//       atlas: an Atlas (tools/art/px.mjs); meta: anything the game reads, e.g. { kinds: { kindId: { animName:
+//       { frames: [names], dur: n | [...], loop } } } } for a family, the same under the boss's own id for a boss
+//   tools/art/packs/<name>.mjs   export function bakePack() -> [{ name, atlas, meta, lazy = true }]
+//
+// Run alone to bake only packs, merged into the existing assets/art.json:  node tools/bake_packs.mjs [name filter]
+// tools/bake.mjs runs it too, after everything else.
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+export async function bakePacks(data, out = 'assets', filter = '') {
+  fs.mkdirSync(`${out}/packs`, { recursive: true });
+  const save = (name, atlas, meta = {}, lazy = true) => {
+    const b = atlas.build(); if (b.img.w > 2048 || b.img.h > 2048) throw new Error(`${name} is ${b.img.w} x ${b.img.h}: keep every image at most 2048 px on a side (split it)`);
+    b.img.save(`${out}/packs/${name}.png`); data.atlases[name] = { ...meta, src: `packs/${name}.png`, frames: b.frames, lazy };
+    console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
+  };
+  for (const [dir, prefix] of [['foes', 'foe_'], ['bosses', 'boss_']]) {
+    const d = new URL(`./art/${dir}/`, import.meta.url); if (!fs.existsSync(d)) continue;
+    for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
+      const name = prefix + f.slice(0, -4); if (filter && !name.includes(filter)) continue;
+      const m = await import(new URL(f, d)); if (!m.bake) continue; const r = await m.bake(); save(name, r.atlas, r.meta);
+    }
+  }
+  const d = new URL('./art/packs/', import.meta.url);
+  if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
+    const m = await import(new URL(f, d)); if (!m.bakePack) continue;
+    for (const p of await m.bakePack({ filter })) if (!filter || p.name.includes(filter) || f.includes(filter)) save(p.name, p.atlas, p.meta, p.lazy !== false);
+  }
+  return data;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const f = 'assets/art.json', data = JSON.parse(fs.readFileSync(f, 'utf8'));
+  await bakePacks(data, 'assets', process.argv[2] || ''); fs.writeFileSync(f, JSON.stringify(data));
+}
