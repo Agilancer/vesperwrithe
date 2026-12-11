@@ -40,7 +40,8 @@ function updateProps() {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
       if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; const r = RELICS[e.abil]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); G.freeze = Math.max(G.freeze, 10); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); }
     }
-    if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && Math.abs(p.y - e.y) < 30) { if (p.x > e.x - 16) { p.x = e.x - 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
+    if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0 }; else G.msg.t = Math.min(G.msg.t, 40); }
+    if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { if (p.x > e.x - 16) { p.x = e.x - 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
   }
   for (const d of G.drops) {
     d.t++;
@@ -72,8 +73,10 @@ function spawnZombie(zone) {
   // The dead only claw up out of EARTH. On flagstones, bridge decks and carpet they come shambling in from beyond the
   // edge of the light instead: from whichever end of their ground is off the screen.
   if (zone.from === 'edge') {
-    for (const sd of [side, -side]) { const x = sd > 0 ? G.cam.x + G.vw + 22 : G.cam.x - 22, y = x > zone.x0 + 8 && x < zone.x1 - 8 ? floorAt(x, zone.y - 20, zone.y + 20, false) : null;
+    for (const sd of [side, -side]) { let x = sd > 0 ? G.cam.x + G.vw + 22 : G.cam.x - 22; if (x <= zone.x0 + 8 || x >= zone.x1 - 8) { x = sd > 0 ? zone.x1 - 10 : zone.x0 + 10; if (Math.abs(x - p.x) < 170) continue; }   // short ground: from its far end
+      const y = floorAt(x, zone.y - 20, zone.y + 20, false);
       if (y === null || G.enemies.some((e) => Math.abs(e.x - x) < 30)) continue;
+      
       const kind = pickOf(zone.kinds), st = ZOMBIES[kind];
       G.enemies.push({ kind, zone, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'walk', at: 0, flash: 0, cd: irnd(20, 60), block: 0 }); if (Math.random() < 0.6) sfx('groan'); return true; }
     return false;
@@ -98,7 +101,7 @@ function hitZombie(z, a, p) {
   if (z.hp <= 0) {
     z.zone.alive--; G.save.kills++; gainXp(st.xp); const g = st.gold; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: irnd(g[0], g[1]) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
-    const fall = gore(z, a.cls, dir, { crit, hy });
+    const fall = gore(z, WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
   } else { sfx(heavy ? 'squelch' : 'hit'); if (z.state !== 'rise') setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); }
 }

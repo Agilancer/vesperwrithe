@@ -1,6 +1,6 @@
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
-import { G, VH, newSave, loadSave, storeSave, wipeSave, saveRules, clamp } from './state.js';
+import { G, VH, newSave, loadSave, storeSave, wipeSave, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { enterRoom, camera, drawSky, drawLayer } from './world.js';
@@ -73,7 +73,7 @@ function update() {
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   const p = G.player;
-  if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.gold = Math.floor(s.gold * 0.8); G.player = null; goRoom(s.room); }
+  if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
 }
 
 function render() {

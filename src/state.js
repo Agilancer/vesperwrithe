@@ -15,7 +15,7 @@ export const overlap = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1
 export const WEAPONS = {
   shortsword: { name: 'Road-worn Shortsword', cls: 'slash', atk: 6, text: 'Plain steel. It has seen you this far.' },
   dagger: { name: "Gravedigger's Bodkin", cls: 'stab', atk: 4, text: 'Quick as a blink. Strikes before they finish rising.' },
-  mace: { name: "Mourner's Mace", cls: 'slash', atk: 9, text: 'Flanged iron. Breaks what is already dead.' },
+  mace: { name: "Mourner's Mace", cls: 'slash', kind: 'crush', atk: 9, text: 'Flanged iron. Breaks what is already dead.' },   // swung like a sword, but it breaks rather than cuts
   rapier: { name: 'Vesper Rapier', cls: 'thrust', atk: 8, text: 'A long, level thrust that keeps the dead at arm\'s length.' },
   saber: { name: 'Gallery Sabre', cls: 'slash', atk: 11, text: 'A curved blade from the castle wall. Still keen.' },
   claymore: { name: 'Undercroft Claymore', cls: 'heavy', atk: 17, text: 'Two hands, one great arc. Nothing stays whole.' },
@@ -41,6 +41,7 @@ export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 const KEY = 'vesperwrithe.2d.v1';
 let roomOk = () => true;                                    // main.js supplies the test for "is this a room, and is that floor"
 export const saveRules = (fn) => { roomOk = fn; };
+export const saveSpot = (s) => (roomOk(s.room, s.px, s.py) ? [s.px, s.py] : []);   // where he last stood, if that is still good ground
 export function loadSave() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw || !Array.isArray(raw.weapons)) return null;

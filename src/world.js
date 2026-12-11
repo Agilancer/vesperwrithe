@@ -41,7 +41,8 @@ export function drawSky(ctx, cx, cy) {
     // towers stay WEST of the moon from the first step of the road to the gate, so the rim painted on their east
     // edges always faces the light.
     tileX(ctx, S.mountains, -cx * 0.05, G.vh - 150 + lift * 0.08);
-    ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.vh - 262 + lift * 0.1));
+    // Seen from the road the castle is far off; by the bridge he is under its walls, so the far view of it sinks away behind the firs.
+    const sink = clamp((cx - 1500) / 520, 0, 1) * 170; if (sink < 170) ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.vh - 262 + lift * 0.1 + sink));
     tileX(ctx, S.firs_far, -cx * 0.2, G.vh - 132 + lift * 0.2);
     tileX(ctx, S.firs_near, -cx * 0.42, G.vh - 118 + lift * 0.42);
   } else {

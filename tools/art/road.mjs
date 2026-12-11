@@ -157,7 +157,7 @@ export function paintRoad(room) {
   // ---- the gatehouse, cut through from the side. The drawbridge lands at the foot of a round gate tower; the road runs
   // on INTO the wall: under the raised portcullis in the gate's throat, along the gate passage, to the great door of the
   // hall standing open at its far end. Nothing here is a picture of a gate to be walked past.
-  const gx = 142 * TILE, fx = 144 * TILE, thr = 147 * TILE, tX = gx, tW = 56, GW = { bh: 12, bw: 24, base: 3, seed: 9, gy: 0, arris: 1 }, PT = 80, LT = 112;
+  const gx = 142 * TILE, fx = 144 * TILE, thr = 147 * TILE, tX = gx - 24, tW = 56, GW = { bh: 12, bw: 24, base: 3, seed: 9, gy: 0, arris: 1 }, PT = 80, LT = 96;
   drum(back, tX, tW, 0, ty, S, 4);
   for (const yy of [40, 108]) for (let j = 0; j < 5; j++) for (let i = -2; i < tW + 2; i++) { const u = (i + 0.5) / tW, bow = drumSag(clamp((i + 0.5 - tW / 2) / (tW / 2), -1, 1), yy, ty); back.px(tX + i, yy + j + bow, idx(S, (j === 0 ? 6 : j === 4 ? 2 : 4) + (u < 0.05 ? -2 : u < 0.25 ? -1 : u > 0.68 && u < 0.95 ? 1 : 0))); }
   for (const yy of [62, 128]) { for (let j = 0; j < 18; j++) for (let i = 0; i < 3; i++) back.px(tX + 12 + i, yy + j, S[i === 2 ? 2 : 0]); for (let i = -2; i < 5; i++) { back.px(tX + 12 + i, yy + 7, S[0]); back.px(tX + 12 + i, yy + 8, S[i > 2 ? 2 : 0]); } }
@@ -172,14 +172,17 @@ export function paintRoad(room) {
   for (const lx of [2390, 2486, 2582]) { for (let j = 0; j < 20; j++) for (let i = 0; i < 3; i++) back.px(lx + i, 104 + j, S[i === 2 ? 3 : 0]); for (let i = -2; i < 5; i++) { back.px(lx + i, 111, S[0]); back.px(lx + i, 112, S[i > 2 ? 3 : 0]); } for (let i = -1; i < 4; i++) back.px(lx + i, 124, S[5]); }
   banner(back, 2452, PT + 8, 14, 54); banner(back, 2548, PT + 8, 14, 54);
   // the great door at the far end: one leaf swung back flat against the passage wall, iron-bound, and the warm light of the hall beyond it
-  { const dx0 = 2638, dx1 = 2674, dt = PT + 12;
-    doorLeaf(back, dx0, dx1, dt, ty);
-    for (let y = PT; y < ty; y++) for (let x = dx1; x < W; x++) back.px(x, y, idx(E.hall, 4 + Math.floor((x - dx1) / 5) + (y > ty - 30 ? 0 : y < PT + 20 ? -1 : 0)));   // the hall, seen through the door: warm stone, brighter inward
-    for (let x = dx1; x < W; x++) { back.px(x, ty - 30, E.hall[2]); back.px(x, ty - 1, E.carpet[2]); back.px(x, ty - 2, E.carpet[3]); } }
+  { const ox = W - 30, dt = PT + 10, Hl = E.hall;
+    for (let y = dt; y < ty; y++) for (let x = ox; x < W; x++) back.px(x, y, idx(Hl, 5 + Math.min(2, Math.floor((x - ox) / 9)) - (y < dt + 16 ? 1 : 0)));     // the hall beyond: candle-warm, brighter inward
+    for (let x = ox; x < W; x++) { back.px(x, ty - 1, E.carpet[3]); back.px(x, ty - 2, E.carpet[4]); back.px(x, ty - 3, G[3]); }                        // the runner starts at the threshold
+    for (let x = ox - 18; x < W; x++) for (let j = 0; j < 10; j++) back.px(x, PT + j, idx(S, j === 0 ? 5 : j === 9 ? 1 : (x - ox) % 18 === 17 ? 2 : 4)); // the lintel
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8 - j; i++) back.px(ox + i, dt + j, idx(S, i === 7 - j ? 1 : 3));                                  // the haunch of its arch
+    doorLeaf(back, ox - 12, ox, dt + 2, ty);                                                                                                           // the leaf, swung back and seen nearly edge-on
+    for (let y = dt; y < ty; y++) for (let i = 0; i < 5; i++) back.px(ox - 17 + i, y, idx(S, i === 0 ? 5 : i === 4 ? 1 : 3 - ((y - dt) % 14 === 13 ? 1 : 0))); }
   // the drawbridge chains run up to the windlass slots in the face of the tower; both hang behind whoever crosses
-  chain(back, 131 * TILE, ty - 2, tX + 6, 60, [I[0], I[0], I[1], I[2], I[3], I[4]], 9);
-  chain(back, 131 * TILE + 6, ty - 1, tX + 16, 52, I, 9);
-  for (const [cx, cy] of [[tX + 4, 56], [tX + 14, 48]]) for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) back.px(cx + i, cy + j, j === 6 ? S[6] : S[0]);
+  chain(back, 131 * TILE, ty - 2, tX + 30, 60, [I[0], I[0], I[1], I[2], I[3], I[4]], 9);
+  chain(back, 131 * TILE + 6, ty - 1, tX + 40, 52, I, 9);
+  for (const [cx, cy] of [[tX + 28, 56], [tX + 38, 48]]) for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) back.px(cx + i, cy + j, j === 6 ? S[6] : S[0]);
 
   // ============ tiles
   earth(tiles, 0, 0, W, H, { mask: (x, y) => sp(x, y) && mat(x) === 'earth', topAt: (x) => tcache[x] });
@@ -224,19 +227,19 @@ export function paintRoad(room) {
   for (let j = 0; j < 18; j++) { const out = j < 8 ? 10 : 10 - Math.ceil((j - 7) * 0.9); for (let i = 1; i <= out; i++) tiles.px(fx - i, 22 + j, idx(S, j === 0 ? 7 : j === 7 ? 2 : j < 8 ? (i === out ? 6 : 4) : ((j - 8) % 4 === 3 || i === out ? 2 : 4))); }
   for (let y = 0; y < 22; y++) for (let i = 1; i <= 10; i++) tiles.px(fx - i, y, idx(S, i === 10 ? 6 : y % 12 === 11 ? 3 : 4));
   // THE PORTCULLIS, raised: an iron-shod grate hanging in its slot in the gate's throat, the points just over his head
-  { const x0 = fx + 2, x1 = thr - 2, top = PT + 2, bot = LT + 2;
-    for (let y = PT; y < LT; y++) for (let x = x0 - 1; x <= x1; x++) tiles.px(x, y, y < PT + 2 ? S[1] : S[0]);                      // the slot it runs in
-    for (let x = fx; x < thr; x++) { tiles.px(x, LT, 0); tiles.px(x, LT + 1, 0); }
-    for (const yy of [top + 4, top + 16]) for (let x = x0; x < x1; x++) { tiles.px(x, yy, I[5]); tiles.px(x, yy + 1, I[4]); tiles.px(x, yy + 2, I[3]); tiles.px(x, yy + 3, I[1]); }
-    for (let x = x0 + 2; x < x1 - 3; x += 8) { for (let y = top; y < bot; y++) { tiles.px(x, y, I[5]); tiles.px(x + 1, y, I[4]); tiles.px(x + 2, y, I[2]); }
-      for (const yy of [top + 4, top + 16]) { tiles.px(x, yy + 1, G[5]); tiles.px(x + 1, yy + 1, G[4]); tiles.px(x, yy + 2, G[3]); tiles.px(x + 1, yy + 2, G[2]); }      // gilt rivets where the bars cross
-      const PTS = ['abc', 'abc', 'abc', 'abc', 'ab.', 'ab.', '.b.', '.a.', '.a.']; PTS.forEach((row, j) => { for (let i = 0; i < 3; i++) if (row[i] !== '.') tiles.px(x + i, bot + j, I[{ a: 5, b: 4, c: 2 }[row[i]]]); }); }   // the points
-    for (let y = LT; y < ty; y++) { tiles.px(fx, y, y % 12 === 11 ? S[3] : S[6]); tiles.px(fx + 1, y, S[4]); }                          // the groove in the near jamb
+  { const x0 = fx + 3, x1 = thr - 3, top = PT - 14, bot = LT - 2;
+    for (let y = top - 2; y < LT; y++) for (let x = x0 - 1; x <= x1; x++) tiles.px(x, y, y < top ? S[1] : S[0]);                    // the slot it hangs in, cut up into the gatehouse
+    for (const yy of [top + 3, top + 11, top + 19, top + 27]) for (let x = x0; x < x1; x++) { tiles.px(x, yy, I[4]); tiles.px(x, yy + 1, I[3]); tiles.px(x, yy + 2, I[1]); }
+    for (let x = x0 + 1; x < x1 - 2; x += 7) { for (let y = top; y < bot; y++) { tiles.px(x, y, I[4]); tiles.px(x + 1, y, I[3]); tiles.px(x + 2, y, I[1]); }
+      for (const yy of [top + 3, top + 11, top + 19, top + 27]) tiles.px(x + 1, yy + 1, I[5]);                                            // a rivet where the bars cross
+      ['abc', 'abc', 'abc', 'ab.', 'ab.', '.b.', '.a.', '.a.'].forEach((row, j) => { for (let i = 0; i < 3; i++) if (row[i] !== '.') tiles.px(x + i, bot + j, I[{ a: 5, b: 3, c: 1 }[row[i]]]); }); }   // the points
+    for (const jx of [fx, thr - 3]) for (let y = PT - 16; y < ty; y++) { tiles.px(jx, y, y % 12 === 11 ? S[3] : S[jx === fx ? 6 : 4]); tiles.px(jx + 1, y, S[0]); tiles.px(jx + 2, y, S[jx === fx ? 4 : 2]); }   // the grooves it drops in, one in each jamb
   }
+  for (let x = fx; x < W; x++) for (let j = 0; j < 4; j++) tiles.px(x, 40 + j, idx(S, j === 0 ? 6 : j === 3 ? 1 : 4));                 // a string course across the face of the gatehouse
 
   // ============ front layer: tufts in front of the boots, the near jamb of the gate
   { const GAP = [9, 14, 6, 21, 11, 17, 8, 26, 13, 7, 19]; let i = 0; for (let x = 4; x < W - 8; x += GAP[i++ % GAP.length]) { if (mat(x) !== 'earth' || tcache[x] >= H || worn(x) || worn(x + 8) || Math.abs(tcache[x + 8] - tcache[x]) > 2) continue; tuft(front, x, tcache[x], i * 3 + (i >> 2)); } }
-  dressed(front, W - 8, PT, 8, ty - PT, E.hall, { bh: 12, bw: 20, base: 5, seed: 2, gy: 0 }); for (let y = PT; y < ty; y++) front.px(W - 8, y, E.hall[7]);   // the door's near jamb: he passes behind it into the hall
+  dressed(front, W - 6, PT, 6, ty - PT, E.hall, { bh: 12, bw: 20, base: 5, seed: 2, gy: 0 }); for (let y = PT; y < ty; y++) front.px(W - 6, y, E.hall[7]);   // the door's near jamb: he passes behind it into the hall
 
   // ============ light, baked: each flame lifts what stands round it up its own ramp in hard bands
   const LENS = [18, 18, 16, 14, 10, 6];
@@ -244,7 +247,7 @@ export function paintRoad(room) {
   // and bowed with the courses, so it lies on the curve instead of on the picture.
   const form = (x, y) => { if (x < tX || x >= tX + tW || y >= ty - 14) return null; const u = clamp((x + 0.5 - tX - tW / 2) / (tW / 2), -1, 1); return [tX + tW / 2 + Math.asin(u) * (tW / 2), y + 0.5 - drumSag(u, y, ty)]; };
   for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[11, 2], [26, 1]], 1, form, true); lm.region(e.x - 20, e.y, e.x + 20, e.y + 5, (x, y) => (Math.abs(x + 0.5 - e.x) < LENS[y - e.y] ? 1 : 0)); }
-  lm.region(fx + 2, LT, thr, ty - 1, () => -1);                                             // the throat under the grate is in shadow
+  lm.region(fx + 3, LT + 8, thr - 4, ty - 1, () => -1);                                             // the throat under the grate is in shadow
   lm.region(W - 110, ty, W - 1, ty + 4, (x, y) => (x > W - 56 + (y - ty) * 8 ? 2 : x > W - 110 + (y - ty) * 10 ? 1 : 0));   // light from the hall falls down the passage
   const sh = shifter([S, E.earth, E.grass, E.wood, I, E.bark, E.leaf, E.carpet, E.gold]);
   const warm = { from: S, to: E.hall }; // stone inside a candle's pool takes the hall's candle-warmed ramp, step for step

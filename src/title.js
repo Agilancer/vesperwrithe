@@ -59,7 +59,7 @@ export function makeTitle(onStart) {
       tileX(ctx, S.clouds2, -t * 0.02, 4); tileX(ctx, S.clouds, -t * 0.045, 118);
       tileX(ctx, S.mountains, 0, vh - 150); if (S.castle && S.castle.img) ctx.drawImage(S.castle.img, 200, vh - 262 + Math.round(Math.max(0, 270 - vh) * 0.6));
       tileX(ctx, S.firs_far, -t * 0.006, vh - 132); tileX(ctx, S.firs_near, -t * 0.012, vh - 118);
-      veil(ctx, 0, vh - 96, vw, 96, NIGHT, 6); veil(ctx, 0, vh - 60, vw, 60, NIGHT, 5);          // the foot of the picture sinks into the dark, so the words stand clear
+      ctx.fillStyle = NIGHT; ctx.fillRect(0, vh - 22 - safe.b, vw, 22 + safe.b); ctx.fillStyle = INK; ctx.fillRect(0, vh - 23 - safe.b, vw, 1);   // a plain foot for the hint line
     }
     const sc = titleW(NAME) * 3 + 6 <= vw - 24 - safe.l - safe.r ? 3 : 2, lg = logo(sc), ly = Math.max(safe.t + 10, Math.round(vh * 0.2) - (lg.height >> 1));
     ctx.drawImage(lg, cx - (lg.width >> 1), ly);
@@ -70,6 +70,7 @@ export function makeTitle(onStart) {
     else if (!T.ready) { const bw = 120, f = Math.round(bw * T.load); text(ctx, 'SUMMONING THE CASTLE', cx, my, DIM, { align: 0.5 }); ctx.fillStyle = INK; ctx.fillRect(cx - 61, my + 13, bw + 2, 5); ctx.fillStyle = GOLD[0]; ctx.fillRect(cx - 60, my + 14, bw, 3); ctx.fillStyle = GOLD[4]; ctx.fillRect(cx - 60, my + 14, f, 1); ctx.fillStyle = GOLD[2]; ctx.fillRect(cx - 60, my + 15, f, 2); }
     else {
       const it = items(), sv = T.save;
+      { const line = T.sure ? 'THIS CANNOT BE UNDONE' : sv ? 'x' : '', pw = Math.max(textW(T.sure ? 'THIS CANNOT BE UNDONE' : sv ? 'SAVED JOURNEY' + DOT + 'LEVEL ' + sv.lvl + DOT + ROOMS[sv.room].name + DOT + clock(sv.time) : ''), ...it.map((s) => titleW(s))) + 44, ph = 26 + it.length * 21; if (line || it.length) { ctx.fillStyle = INK; ctx.fillRect(cx - (pw >> 1), my - 22, pw, ph); ctx.fillStyle = '#110e20'; ctx.fillRect(cx - (pw >> 1) + 1, my - 21, pw - 2, ph - 2); ctx.fillStyle = GOLD[2]; ctx.fillRect(cx - (pw >> 1) + 6, my - 19, pw - 12, 1); ctx.fillStyle = GOLD[1]; ctx.fillRect(cx - (pw >> 1) + 6, my - 22 + ph - 4, pw - 12, 1); } }
       text(ctx, T.sure ? 'THIS CANNOT BE UNDONE' : sv ? 'SAVED JOURNEY' + DOT + 'LEVEL ' + sv.lvl + DOT + ROOMS[sv.room].name + DOT + clock(sv.time) : '', cx, my - 15, T.sure ? RED : DIM, { align: 0.5 });
       it.forEach((s, i) => { const y = my + i * 21, w = titleW(s), on = i === T.sel, warn = T.sure && i === 0;
         title(ctx, T.sure && i === 1 ? 'Keep it' : s, cx, y, warn ? (on ? '#ee7a55' : RED) : on ? GOLD[4] : FAINT, { align: 0.5 });
