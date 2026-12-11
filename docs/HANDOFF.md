@@ -39,6 +39,10 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   extreme with the arm at full stretch and the weapon straight out level; the claymore (`heavy_*`) is a two-handed
   overhead chop. The blade always comes out of the thumb side of the fist; see "How a blade sits in the fist" and
   "The one-handed swing" in `docs/ART_BIBLE.md`.
+* Blade lengths (from the grip): dagger 21, shortsword 33, mace 34 (head at 29), sabre 39, rapier 45, claymore 56;
+  whips 64 / 70 / 76. The floor-safe angle buckets `wa` / `wm` / `wl` are 34 / 45 / 56 (`src/player.js` picks by
+  `reach`). The backdash is called the dodge wherever a player reads it, and hops about 55 px. A new game starts
+  with no spell; Ember is sold by the librarian and can drop.
 * Gear, spells and familiars: the tables are `src/gear.js`, the behaviour is `src/magic.js`, the art is
   `tools/art/gear.mjs` (icons, spell effects, boomerangs, the pistol ball) and `tools/art/familiars.mjs`.
   The save holds `items`, `spells`, `fams` and `eq` (armour, cloak, boots, ring1, ring2, spell, fam); the weapon is
@@ -50,9 +54,6 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   door. Its librarian is an `npc` entity (`who: 'librarian'`, art in the `npc` atlas). Up at his desk opens the shop
   (`src/shop.js` for stock, prices and the deal; `openShop` / `updateShop` / `drawShop` in `src/ui.js`). Prices come
   from one `worth()` for the whole castle; he pays 40 %. Selling takes a second press. Sold things go on `save.shelf`.
-* Blades were lengthened by about a third (shortsword 26, sabre 31, mace 27, rapier 37, claymore 47, dagger 17) and
-  the cuts are keyed with the arm near full stretch; the angle buckets for keeping the point off the floor are now
-  27 / 37 / 47 (`wa` / `wm` / `wl`). Whips grew by 10 px so they still out-reach every blade.
 * A ledge must never sit under a solid ceiling closer than his height (54 px): he cannot land on it and it traps
   him. The undercroft's way up was rebuilt for this reason.
 

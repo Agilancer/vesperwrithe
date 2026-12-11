@@ -1,6 +1,6 @@
 # VESPERWRITHE
 
-A 2D gothic action RPG in hand-placed pixels: run, jump, backdash and cut your way up the Vesper Road and
+A 2D gothic action RPG in hand-placed pixels: run, jump, dodge and cut your way up the Vesper Road and
 into **Castle Velscour**. Explore, find weapons, level up, and leave a great deal of the dead on the floor.
 
 This is the 2D rebirth of the project. Nothing of the 3D game remains.
@@ -19,7 +19,7 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 | Move, crouch | Arrows / WASD | D-pad or left stick | Left thumb stick |
 | Jump (hold for height; down + jump drops through ledges; again in the air with the Raven Step) | Space / K / Z | A / Cross | JUMP |
 | Attack (standing, crouching, in the air) | J / X | X / Square | STRIKE |
-| Backdash | Shift / L / C | B / Circle, left bumper or trigger | DASH |
+| Dodge (a long hop back) | Shift / L / C | B / Circle, left bumper or trigger | DODGE |
 | Cast the readied spell | I / V / F | right bumper or trigger | CAST |
 | Open a chest, trade with the librarian | Up / E | D-pad up, Y / Triangle | Stick up |
 | Status, arms, castle map | Enter / Tab | Start / Select | MENU |

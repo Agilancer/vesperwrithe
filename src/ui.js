@@ -328,7 +328,7 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
   }
 }
 
-const CLASS_NOTE = { slash: 'ONE HAND. AN OVERHEAD CUT THAT CARRIES THROUGH.', crush: 'ONE HAND. BROUGHT DOWN FROM OVERHEAD. IT BREAKS THEM APART.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
+const CLASS_NOTE = { slash: 'ONE HAND. FROM OVER THE SHOULDER, OUT AT FULL STRETCH.', crush: 'ONE HAND. HEAVED OVER THE SHOULDER. IT BREAKS THEM APART.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
 const FAM_NOTE = { strike: 'IT DIVES ON THEM', shoot: 'IT LOOSES BOLTS', ground: 'IT RUNS AT HIS HEEL', aid: 'IT DOES NOT FIGHT' };
 const GIFTS = [['def', 'DEF'], ['str', 'STR'], ['con', 'CON'], ['lck', 'LCK'], ['int', 'INT'], ['speed', 'SWIFT'], ['jump', 'LEAP'], ['regen', 'MANA REGEN'], ['mend', 'MENDING'], ['leech', 'LEECH'], ['gold', 'GOLD', '%'], ['xp', 'EXP', '%'], ['thorns', 'THORNS'], ['firm', 'FIRM', '%'], ['stun', 'STUN']];
 const fit = (t, w) => { if (textW(t) <= w) return t; while (t.length > 3 && textW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };

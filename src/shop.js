@@ -5,7 +5,7 @@ import { ITEM, kindOf, ownList } from './gear.js';
 import { owns, grant, equip } from './magic.js';
 
 // what he always keeps: books of spells, a few quiet things, a pistol off a pilgrim who did not need it, and the draught
-export const STOCK = ['draught', 'frostshard', 'vesperlight', 'gust', 'hailfall', 'benediction', 'sapphire', 'scholar', 'mourning', 'hareboots', 'grimoire', 'owl', 'moth', 'flintlock'];
+export const STOCK = ['draught', 'ember', 'frostshard', 'vesperlight', 'gust', 'hailfall', 'benediction', 'sapphire', 'scholar', 'mourning', 'hareboots', 'grimoire', 'owl', 'moth', 'flintlock'];
 export const MAX_DRAUGHTS = 9;
 const r5 = (v) => Math.max(5, Math.round(v / 5) * 5);
 const n = (v) => (typeof v === 'number' ? v : 0);
