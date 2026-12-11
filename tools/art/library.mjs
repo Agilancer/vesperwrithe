@@ -121,7 +121,7 @@ function ladder(img, xTop, yTop, xBot, yBot) {
 // ---------------------------------------------------------------- the room
 export function paintLibrary(room) {
   const W = room.w * TILE, H = room.h * TILE, back = new Img(W, H), tiles = new Img(W, H), front = new Img(W, H), lights = [], lm = new LightMap(W, H);
-  const FL = 16 * TILE, GAL = 10 * TILE, GX0 = 40 * TILE, GX1 = 61 * TILE, LC0 = 34 * TILE, LC1 = 37 * TILE, LCT = 13 * TILE;
+  const FL = 16 * TILE, GAL = 10 * TILE, GX0 = 40 * TILE, GX1 = 61 * TILE, LC0 = 35 * TILE, LC1 = 38 * TILE, LCT = 13 * TILE;
   const sp = (x, y) => solidPx(room, x, y);
   const PIERS = [58, 238, 342, 530, 638, 808, 956], CT = 60, WIN = 585, WYB = 178;
 
@@ -131,7 +131,7 @@ export function paintLibrary(room) {
   // stone wainscot along the foot of the wall (the cases and the panelling cover most of it)
   for (let x = 0; x < W; x++) for (let j = 0; j < 30; j++) back.px(x, FL - 30 + j, idx(Hh, j === 0 ? 5 : j === 1 ? 3 : j === 29 ? 1 : 2));
   for (let x = 6; x < W; x += 40) panel(back, x, FL - 25, 34, 20, Hh, 2);
-  for (const x of [546, 586]) panel(back, x, FL - 25, 34, 20, Hh, 2);
+  for (const x of [562, 602]) panel(back, x, FL - 25, 34, 20, Hh, 2);
   // vault ribs down to the pier heads
   const rib = (x0, x1) => { const half = (x1 - x0) / 2; for (const s of [0, 1]) for (let t = 0; t < half * 2; t++) { const a = ((t / (half * 2)) * Math.PI) / 2, x = s ? x1 - (half - Math.cos(a) * half) : x0 + (half - Math.cos(a) * half), y = 50 - Math.sin(a) * 19; if (y < 32) continue; back.px(x, y, Hh[5]); back.px(x, y + 1, Hh[3]); back.px(x, y + 2, Hh[1]); } };
   for (let i = 0; i < PIERS.length - 1; i++) rib(PIERS[i], PIERS[i + 1]); rib(-60, 58); rib(956, 1060);

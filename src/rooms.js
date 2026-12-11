@@ -93,7 +93,7 @@ function library() {
   r.solid(0, 16, 63, 18);                       // floor
   r.solid(0, 0, 63, 1);                         // vault
   r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 15); // end walls; the door from the hall gallery is in the west one
-  r.plat(34, 36, 13);                           // the top of a low bookcase
+  r.plat(35, 37, 13);                           // the top of a low bookcase
   r.plat(40, 60, 10);                           // the reading gallery
   for (const x of [8, 28, 46, 58]) r.ent('candle', x, 16);
   r.ent('candle', 44, 10); r.ent('candle', 56, 10);
