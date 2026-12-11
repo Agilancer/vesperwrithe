@@ -1,12 +1,43 @@
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
-import { ART, draw, animAt, animLen, twoTone } from './assets.js';
+import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from './assets.js';
+import { TILE, T } from './rooms.js';
+import { AREA } from './castle.js';
 import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
-import { floorAt, wallAt, solid } from './world.js';
+import { floorAt, wallAt, solid, eraseTiles, themeMeta } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
 import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
-import { gift, stat, grant, loot, onKill, reserve, iconOf } from './magic.js';
+import { gift, stat, grant, loot, onKill, reserve, iconOf, owns } from './magic.js';
+import { ALL_IDS } from './gear.js';
+
+// ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
+// deeper into the castle they stand. Recoloured once per area, the last few kept.
+const TINT = { cloister: ['stone', 'hall'], undercroft: ['earth', 'wood'], chapel: ['hall', 'carpet'], stacks: ['bark', 'wood'], lab: ['verdigris', 'bronze'], aqueduct: ['glass', 'mist'], ossuary: ['bone', 'earth'], armoury: ['iron', 'carpet'], conservatory: ['grass', 'leaf'], menagerie: ['earth', 'bark'], mirrors: ['pool', 'carpetPool'], foundry: ['carpet', 'iron'], clock: ['bronze', 'iron'], observatory: ['glass', 'cloud'], ramparts: ['stone', 'sky'], oubliette: ['deep', 'deep'], keep: ['hall', 'carpet'], spire: ['sky', 'glassR'], boss: ['gold', 'carpet'] };
+const tintsKept = [];
+export function tintedZombies(key) {
+  const id = 'zombie@' + key; if (ART.atlases[id]) return id; const P = ART.palette, base = ART.atlases.zombie; if (!P || !TINT[key]) return 'zombie';
+  const hex = (h) => parseInt(h.slice(1, 7), 16), ramp = (n) => P.ENV[n] || P.ZOMBIE[n], map = new Map();
+  const add = (src, dst) => { const a = P.ZOMBIE[src], b = ramp(dst); if (a && b) a.forEach((h, i) => map.set(hex(h), hex(b[Math.round((i * (b.length - 1)) / Math.max(1, a.length - 1))]))); };
+  for (const k of ['flesh', 'fleshB', 'fleshC']) add(k, TINT[key][0]); for (const k of ['rag', 'shroud', 'gambeson', 'tabard', 'ragB', 'hose']) add(k, TINT[key][1]);
+  const c = canvasOf(base.img.width, base.img.height), x = c.getContext('2d'); x.drawImage(base.img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), q = d.data;
+  for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const v = map.get((q[i] << 16) | (q[i + 1] << 8) | q[i + 2]); if (v !== undefined) { q[i] = v >> 16; q[i + 1] = (v >> 8) & 255; q[i + 2] = v & 255; } }
+  x.putImageData(d, 0, 0); ART.atlases[id] = { ...base, img: c, flip: mirrored(c), tints: {} };
+  tintsKept.push(id); while (tintsKept.length > 3) { const old = tintsKept.shift(); if (old !== G.zatlas && old !== 'zombie@boss') delete ART.atlases[old]; else tintsKept.push(old); if (tintsKept.length > 5) break; }
+  return id;
+}
+const scaled = new Map();
+// a kind's numbers at a depth: lv 0 is the cloister, 17 the throne spire
+export function zst(z) {
+  const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
+  st = { ...b, hp: Math.round(b.hp * (1 + 0.55 * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv)), xp: Math.round(b.xp * (1 + 0.7 * lv)), gold: [Math.round(b.gold[0] * (1 + 0.4 * lv)), Math.round(b.gold[1] * (1 + 0.4 * lv))] };
+  if (z.boss) Object.assign(st, { hp: Math.round(150 * (1 + 0.6 * lv)), atk: Math.round(14 * (1 + 0.22 * lv)), xp: Math.round(160 * (1 + 0.8 * lv)), gold: [40 + lv * 20, 90 + lv * 40], speed: b.speed * 1.5, reach: b.reach + 6 });
+  scaled.set(k, st); return st;
+}
+// the locked things: shut means its cells are solid
+const setBar = (o, open) => { const r = G.room; for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) r.set(x, y, open ? T.AIR : T.SOLID); o.open = open; };
+const flag = (f) => !!(G.save.abil[f]);
 
 // ---- room furniture
 export function spawnRoom() {
@@ -22,9 +53,63 @@ export function spawnRoom() {
     G.ents.push(o);
   }
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
+  const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
+  if (!r.gen) return;
+  G.save.bosses = G.save.bosses || {}; G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
+  for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
+  for (const g of r.rings) G.ents.push({ type: 'ring', x: g.x, y: g.y, t: 0 });
+  if (r.bridge) { G.ents.push({ type: 'bridge', ...r.bridge, t: 0, on: 0, down: 0 }); for (let x = r.bridge.x0; x < r.bridge.x1; x += TILE) r.set(x / TILE, r.bridge.y / TILE, T.SOLID); }
+  if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); }
+  if (r.kind === 'warp') G.save.warps[r.id] = 1;
+  for (const e of G.ents) {
+    if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
+    if (e.type === 'boss' && !G.save.bosses[r.area]) {
+      const z = { kind: 'guard', boss: true, name: e.name, lv: AREA[r.area].k - 3, atlas: tintedZombies('boss'), x: e.x + 90, y: e.y, vx: 0, face: -1, state: 'idle', at: 0, flash: 0, cd: 60, block: 0, asleep: true };
+      z.hp = z.hpMax = zst(z).hp; z.zone = { x0: 40, x1: G.rw - 40, y: e.y, alive: 1, max: 0 }; G.enemies.push(z); G.boss = z;
+      G.bossZone = { x0: 48, x1: G.rw - 48, y: e.y, max: 2, every: 420, kinds: ['walker', 'mourner'], from: 'edge', lv: z.lv, alive: 0, timer: 300, off: true };
+    }
+  }
+}
+function updateBar(e, p) {
+  const k = e.kind, x0 = e.x0 * TILE, x1 = (e.x1 + 1) * TILE, y0 = e.y0 * TILE, y1 = (e.y1 + 1) * TILE; e.t++;
+  if (k === 'spirit') { const through = flag('shade') && p.state === 'dash'; if (through !== e.open) { const inside = p.x + 6 > x0 && p.x - 6 < x1 && p.y > y0; if (through || !inside) setBar(e, through); else p.x += p.x < (x0 + x1) / 2 ? -1 : 1; } }
+  if (k === 'portc') {
+    const B = G.boss, fight = B && !B.dead && B.state !== 'death', inside = p.x > 3 * TILE && p.x < G.rw - 3 * TILE;
+    if (fight && inside && e.open) { setBar(e, false); if (B.asleep) { B.asleep = false; G.banner = { text: B.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = 4; if (G.bossZone) G.bossZone.off = false; } }
+    if (!fight && !e.open) setBar(e, true);
+    return;
+  }
+  if (!e.open && e.needs && flag(e.needs)) setBar(e, true);   // opened by what he has just found
+  if (e.open || !e.text) return;
+  if (p.x + 20 > x0 && p.x - 20 < x1 && p.y > y0 - 10 && p.y < y1 + 40) { if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
+}
+// The rotten bridge holds for a while once he is on it, then all of it goes. A long way down, then it is back as it was.
+function updateBridge(e, p) {
+  const on = p.x > e.x0 && p.x < e.x1 && p.y <= e.y + 2;
+  if (e.down) { if (++e.down > 260 && !(p.x > e.x0 - 8 && p.x < e.x1 + 8)) { e.down = 0; e.on = 0; for (let x = e.x0; x < e.x1; x += TILE) G.room.set(x / TILE, e.y / TILE, T.SOLID); } return; }
+  if (on || e.on) e.on++;
+  if (e.on > 200) { e.down = 1; for (let x = e.x0; x < e.x1; x += TILE) { G.room.set(x / TILE, e.y / TILE, T.AIR); if ((x / TILE) % 3 === 0) debris(x + 8, e.y + 4, 3, ['#45271a', '#653c22', '#8a5a30']); } sfx('thud'); G.shake = 5; }
+  else if (e.on && e.on % 40 === 0) sfx('step');
+  if (!on && e.on && (p.x < e.x0 - 20 || p.x > e.x1 + 20) && p.onGround) e.on = 0;
+}
+// a plunge lands: a cracked floor under him gives way for good
+export function plungeLand(p) {
+  const r = G.room, c = r.crack; G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
+  for (const z of foes()) if (Math.abs(z.x - p.x) < 40 && Math.abs(z.y - p.y) < 20) smite(z, Math.round(atkPower() * 1.5), p.x, p.y, { heavy: true });
+  if (!c || G.save.broken[r.id]) return false;
+  if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
+  G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
+  eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 
+function chestDrop(e) {
+  const lv = G.room.gen ? AREA[G.room.area].k - 3 : 0;
+  let item = e.item;
+  if (item === 'arms') { const pool = [...Object.keys(WEAPONS), ...ALL_IDS].filter((id) => !owns(id) && !G.drops.some((d) => d.item === id)); item = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'gold'; }
+  if (item === 'gold') { for (let i = 0; i < 6 + Math.min(14, lv); i++) drop('coin', e.x, e.y - 16, { v: irnd(3, 8) + lv * 2 }); return; }
+  drop('weapon', e.x, e.y - 16, { item, vx: 0, vy: -3.4 });
+}
 function updateProps() {
   const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
   for (const e of G.ents) {
@@ -35,7 +120,7 @@ function updateProps() {
     }
     if (e.type === 'chest' && !e.open && Math.abs(p.x - e.x) < 18 && Math.abs(p.y - e.y) < 8 && p.onGround) {
       G.prompt = { x: e.x, y: e.y - 30, text: 'UP' };
-      if (pressed.up) { e.open = true; G.save.opened.push(e.id); storeSave(); sfx('chest'); spawnFx('spark', e.x, e.y - 14); drop('weapon', e.x, e.y - 16, { item: e.item, vx: 0, vy: -3.4 }); }
+      if (pressed.up) { e.open = true; G.save.opened.push(e.id); storeSave(); sfx('chest'); spawnFx('spark', e.x, e.y - 14); chestDrop(e); }
     }
     if (e.type === 'relic' && !e.taken) {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
@@ -45,7 +130,12 @@ function updateProps() {
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
     }
     if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0 }; else G.msg.t = Math.min(G.msg.t, 40); }
-    if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { if (p.x > e.x - 16) { p.x = e.x - 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
+    if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
+    if (e.type === 'bar') { updateBar(e, p); continue; }
+    if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += 10; s.hp = s.hpMax; } else { s.mpMax += 5; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }
+    if (e.type === 'warp' && Math.abs(p.x - e.x) < 24 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 70, text: 'WARP' }; if (pressed.up) G.wantWarp = e.id; continue; }
+    if (e.type === 'bridge') { updateBridge(e, p); continue; }
+    if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { const side = p.x < e.x ? -1 : 1; if (Math.abs(p.x - e.x) < 16) { p.x = e.x + side * 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
   }
   for (const d of G.drops) {
     d.t++;
@@ -81,23 +171,23 @@ function spawnZombie(zone) {
       const y = floorAt(x, zone.y - 20, zone.y + 20, false);
       if (y === null || G.enemies.some((e) => Math.abs(e.x - x) < 30)) continue;
       
-      const kind = pickOf(zone.kinds), st = ZOMBIES[kind];
-      G.enemies.push({ kind, zone, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'walk', at: 0, flash: 0, cd: irnd(20, 60), block: 0 }); if (Math.random() < 0.6) sfx('groan'); return true; }
+      const kind = pickOf(zone.kinds), st = zst({ kind, lv: zone.lv });
+      G.enemies.push({ kind, zone, lv: zone.lv || 0, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'walk', at: 0, flash: 0, cd: irnd(20, 60), block: 0 }); if (Math.random() < 0.6) sfx('groan'); return true; }
     return false;
   }
   for (let tries = 0; tries < 6; tries++) {
     const x = clamp(p.x + side * rnd(46, 150) * (tries > 2 ? -1 : 1), zone.x0 + 12, zone.x1 - 12), y = floorAt(x, zone.y - 20, zone.y + 20, false);
     if (y === null || Math.abs(x - p.x) < 40 || x < G.cam.x - 20 || x > G.cam.x + G.vw + 20) continue;
     if (G.enemies.some((e) => Math.abs(e.x - x) < 22)) continue;
-    const kind = pickOf(zone.kinds), st = ZOMBIES[kind];
-    G.enemies.push({ kind, zone, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'rise', at: 0, flash: 0, cd: irnd(20, 60), block: 0 });
+    const kind = pickOf(zone.kinds), st = zst({ kind, lv: zone.lv });
+    G.enemies.push({ kind, zone, lv: zone.lv || 0, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'rise', at: 0, flash: 0, cd: irnd(20, 60), block: 0 });
     spawnFx('mound', x, y + 1, { front: true }); sfx('rise'); return true;
   }
   return false;
 }
 // alive, risen dead and their boxes, for whatever else can hurt them (spells, familiars, things thrown)
 export const foes = () => G.enemies.filter((z) => !z.dead && z.state !== 'death' && !(z.state === 'rise' && z.at < 24));
-export const foeBox = (z) => zbox(z, ZOMBIES[z.kind]);
+export const foeBox = (z) => zbox(z, zst(z));
 // a blow that is not the weapon in his hand. o: cls, hits, slow / stun (ticks), push, soft (no hit-stop), heavy, onKill
 export function smite(z, dmg, fromX, y, o = {}) {
   if (z.dead || z.state === 'death') return false;
@@ -107,13 +197,14 @@ export function smite(z, dmg, fromX, y, o = {}) {
   return true;
 }
 function hitZombie(z, a, p) {
-  const st = ZOMBIES[z.kind], heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5, dmg = Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
+  const st = zst(z), heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5, dmg = Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
   const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10);
   z.hp -= dmg; z.flash = 6; a.hits.add(z);
   number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }
   if (z.hp <= 0) {
+    if (z.boss) bossDown(z);
     z.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     { const it = loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
@@ -121,14 +212,21 @@ function hitZombie(z, a, p) {
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
   } else { sfx(heavy ? 'squelch' : 'hit'); if (z.state !== 'rise') setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); }
 }
+function bossDown(z) {
+  const r = G.room, A = AREA[r.area]; G.save.bosses[r.area] = 1; if (A.gives === 'keepboss') G.save.abil.keepboss = true;
+  G.banner = { text: z.name.toUpperCase() + ' FALLS', t: 0, gold: true }; G.shake = 10; G.freeze = 30; sfx('level'); G.bossZone = null;
+  for (const e of G.enemies) if (e !== z && !e.dead) { e.dead = true; }
+  storeSave();
+}
 function updateZombies() {
   const p = G.player, K = ART.atlases.zombie.kinds, ab = attackBox(p), pb = hbox(p);
-  for (const zone of G.room.zones) {
+  for (const zone of G.bossZone && !G.bossZone.off ? [...G.room.zones, G.bossZone] : G.room.zones) {
     const inside = p.x > zone.x0 - 30 && p.x < zone.x1 + 30 && Math.abs(p.y - zone.y) < 70;
     if (inside && zone.alive < zone.max && --zone.timer <= 0) { if (spawnZombie(zone)) { zone.alive++; zone.timer = zone.every * rnd(0.6, 1.2); } else zone.timer = 30; }
   }
   for (const z of G.enemies) {
-    const st = ZOMBIES[z.kind], A = K[z.kind]; if (z.flash > 0) z.flash--;
+    const st = zst(z), A = K[z.kind]; if (z.flash > 0) z.flash--;
+    if (z.asleep) { z.at++; continue; }
     if (z.state === 'death') { // the body going down: knocked back, then it lies and bleeds and is gone
       const an = A[z.anim], [i] = animAt(an, ++z.at);
       if (i < 3 && Math.abs(z.vx) > 0.1) { if (!wallAt(z.x + z.vx, z.y, st.hw, 30) && floorAt(z.x + z.vx * 4, z.y - 8, z.y + 8) !== null) z.x += z.vx; z.vx *= 0.84; }
@@ -163,7 +261,7 @@ function updateZombies() {
       if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else { setState(z, 'idle'); z.block = 30; } }
       if (Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12)) setState(z, 'idle'); // never walks through its prey
       if (Math.random() < 0.002) sfx('groan');
-      if (Math.abs(dx) > 420) { z.dead = true; z.zone.alive--; }
+      if (Math.abs(dx) > 420 && !z.boss) { z.dead = true; z.zone.alive--; }
     }
     // touching the dead hurts, but less than being struck
     if (z.state !== 'rise' && z.state !== 'hurt' && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
@@ -181,13 +279,38 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
     else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) draw(ctx, 'props', 'relic_' + e.abil, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); }
-    else if (e.type === 'seal') draw(ctx, 'props', 'seal', x, y);
+    else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }
+    else if (e.type === 'bar') drawBar(ctx, e, cx, cy);
+    else if (e.type === 'ring') { const g = ART.atlases.gates; if (g) { for (let yy = 2 * TILE; yy < e.y; yy += 16) draw(ctx, 'gates', 'chain', x - 2, yy - cy); draw(ctx, 'gates', 'ring', x, y); } else { ctx.fillStyle = '#93a3b8'; ctx.fillRect(x - 6, y, 12, 2); ctx.fillRect(x - 6, y + 10, 12, 2); ctx.fillRect(x - 6, y, 2, 12); ctx.fillRect(x + 4, y, 2, 12); } }
+    else if (e.type === 'bridge') { if (!e.down) { const sh = e.on > 150 ? (G.tick >> 1) & 1 : 0; for (let xx = e.x0; xx < e.x1; xx += TILE) { if (xx - cx < -16 || xx - cx > G.vw) continue; if (ART.atlases['tiles_' + G.room.theme]) draw(ctx, 'tiles_' + G.room.theme, 'crumble', xx - cx, e.y - cy + sh); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx - cx, e.y - cy + sh, 15, 5); } } } }
+    else if (e.type === 'vessel') { if (!e.taken) { const b = [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]; if (ART.atlases.gates) draw(ctx, 'gates', e.what === 'life' ? 'vesselL' : 'vesselM', x, y - 4 - b); else { ctx.fillStyle = e.what === 'life' ? '#d42a2a' : '#3d6cc0'; ctx.fillRect(x - 5, y - 18 - b, 10, 12); } } }
+    else if (e.type === 'warp') { if (ART.atlases.gates) draw(ctx, 'gates', 'warp', x, y); else { ctx.fillStyle = '#74a8e8'; ctx.fillRect(x - 12, y - 48, 24, 48); } }
   }
   for (const l of G.lights) if (l.flame) draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, G.tick + l.x)[0]], l.x - cx, l.y - cy + 8);
 }
+function drawBar(ctx, e, cx, cy) {
+  const x0 = e.x0 * TILE - cx, y0 = e.y0 * TILE - cy, w = (e.x1 - e.x0 + 1) * TILE, h = (e.y1 - e.y0 + 1) * TILE, x = e.x - cx, y = e.y - cy, g = !!ART.atlases.gates, k = e.kind;
+  if (k === 'grate') { if (g) draw(ctx, 'gates', 'grate', x, y); else for (let i = 0; i < 4; i++) { ctx.fillStyle = '#232a40'; ctx.fillRect(x0 + 1 + i * 4, y0, 2, h); } }
+  else if (k === 'portc') { if (!e.open) { if (g) draw(ctx, 'gates', 'portc', x, y); else { ctx.fillStyle = '#3a4560'; ctx.fillRect(x0, y0, w, h); } } }
+  else if (k === 'seal') { if (!e.open) draw(ctx, 'props', 'seal', x, y); }
+  else if (k === 'gaol' || k === 'keep') { if (!e.open) { if (g) draw(ctx, 'gates', k === 'gaol' ? 'sealGaol' : 'sealKeep', x, y); else { ctx.fillStyle = '#141828'; ctx.fillRect(x0 - 8, y0 - 16, w + 16, h + 16); } } }
+  else if (k === 'dark') { if (!e.open) { veil(ctx, x0, y0, w, h, '#04030c', 16); for (let i = 0; i < 6; i++) { const yy = y0 + ((e.t * 0.6 + i * 13) % h); veil(ctx, x0 - 6, yy, w + 12, 6, '#04030c', 9); } } }
+  else if (k === 'spirit') { const lv = e.open ? 3 : 8 + Math.round(Math.sin(e.t * 0.1) * 2); veil(ctx, x0 - 2, y0, w + 4, h, '#c995ff', lv); veil(ctx, x0 + w / 2 - 2, y0, 4, h, '#ffffff', e.open ? 3 : 10); }
+  else if (k === 'fake' && e.open) { const m = themeMeta(G.room.theme); veil(ctx, x0, y0, w, h, m.lit || '#b9c4d6', 3); ctx.fillStyle = m.lit || '#b9c4d6'; for (let i = 0; i < w; i += 2) { ctx.fillRect(x0 + i, y0, 1, 1); ctx.fillRect(x0 + i, y0 + h - 1, 1, 1); } }
+}
+export function drawLiquids(ctx, cx, cy) {
+  const r = G.room; if (!r.gen || !r.liquids.length) return;
+  for (const l of r.liquids) {
+    const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE, lava = l.kind === 'lava';
+    veil(ctx, x0, y0 + 2, w, h - 2, lava ? '#c83a0c' : '#152850', lava ? 12 : 10); veil(ctx, x0, y0 + 6, w, h - 6, lava ? '#7a1608' : '#060a1c', lava ? 6 : 5);
+    ctx.fillStyle = lava ? '#ffc23c' : '#3d6cc0'; for (let x = 0; x < w; x += 8) { const yy = Math.round(Math.sin((x + G.tick * (lava ? 0.6 : 1.2)) * 0.09) * 1.2); ctx.fillRect(x0 + x, y0 + yy, 6, 1); }
+    if (lava && G.tick % 6 === 0) spawnFx('spark', l.x0 * TILE + Math.random() * w, l.y0 * TILE + 2);
+  }
+}
 export function drawEnemies(ctx, cx, cy) {
-  const K = ART.atlases.zombie.kinds; twoTone('zombie', 'hit1', '#ffffff', '#ff7a6a', 50); twoTone('zombie', 'hit2', '#ff7a6a', '#981020', 50);
-  for (const z of G.enemies) { const an = K[z.kind][z.state === 'death' ? z.anim : z.state], [i] = animAt(an, z.at); draw(ctx, 'zombie', an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); }
+  const K = ART.atlases.zombie.kinds;
+  for (const z of G.enemies) { const at = z.atlas || G.zatlas || 'zombie'; if (!ART.atlases[at]) z.atlas = null; const atl = ART.atlases[at] ? at : 'zombie'; twoTone(atl, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(atl, 'hit2', '#ff7a6a', '#981020', 50);
+    const an = K[z.kind][z.state === 'death' ? z.anim : z.state], [i] = animAt(an, z.asleep ? 0 : z.at); draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); }
 }
 export function drawDrops(ctx, cx, cy) {
   const P = ART.atlases.props.anims;

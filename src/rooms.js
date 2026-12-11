@@ -3,8 +3,8 @@
 export const TILE = 16;
 export const T = { AIR: 0, SOLID: 1, PLAT: 2, UP: 3, DOWN: 4 }; // UP rises to the right, DOWN falls to the right
 
-class Room {
-  constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
+export class Room {
+  constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = o.lazy ? null : new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
   at(x, y) { return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
   set(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.g[y * this.w + x] = t; return this; }
   solid(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.SOLID); return this; }
@@ -79,7 +79,7 @@ function hall() {
   r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
   r.ent('chest', 86, 27, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
-  r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.' });
+  r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
   r.door(0, 22, 1, 5, 'road', 164, 11);
   r.door(111, 12, 1, 6, 'library', 1, 16);       // the gallery's east door
   return r;
@@ -92,14 +92,13 @@ function library() {
   const r = new Room('library', 'The Library', 64, 19, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 16 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
   r.solid(0, 16, 63, 18);                       // floor
   r.solid(0, 0, 63, 1);                         // vault
-  r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 15); // end walls; the door from the hall gallery is in the west one
+  r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 10); // end walls: the door from the hall gallery is in the west one, the way on to the cloister in the east
   r.plat(35, 37, 13);                           // the top of a low bookcase
   r.plat(40, 60, 10);                           // the reading gallery
   for (const x of [8, 28, 46, 58]) r.ent('candle', x, 16);
   r.ent('candle', 44, 10); r.ent('candle', 56, 10);
   r.ent('npc', 18, 16, { who: 'librarian' });   // behind his desk
   r.ent('chest', 52, 10, { item: 'rimelance' });
-  r.ent('seal', 62, 16, { text: 'THE STACKS GO ON BEYOND. TO BE CONTINUED.' });
   r.door(0, 11, 1, 5, 'hall', 110, 18);
   return r;
 }

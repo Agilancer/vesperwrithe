@@ -18,10 +18,10 @@ export function screen(color, level, invert = false) {
 export function veil(ctx, x, y, w, h, color, level) { if (level <= 0) return; ctx.fillStyle = level >= 16 ? color : screen(color, level); ctx.fillRect(x, y, w, h); }
 // a copy of an image filled with one colour (hit flashes, afterimages)
 export function tinted(img, color) { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c; }
-const mirrored = (img) => { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.translate(img.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0); return c; };
+export const mirrored = (img) => { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.translate(img.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0); return c; };
 
 export async function loadArt(onProgress = () => {}) {
-  const data = await (await fetch(BASE + 'art.json')).json();
+  const data = await (await fetch(BASE + 'art.json')).json(); ART.palette = data.palette || null;
   const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
   for (const [name, a] of Object.entries(data.atlases)) jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); }));
   for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadImg(src).then((im) => { r.img[k][i] = im; tick(); })); }); }

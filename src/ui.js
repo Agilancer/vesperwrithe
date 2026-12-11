@@ -4,7 +4,7 @@
 import { ART, draw, canvasOf, screen, veil } from './assets.js';
 import { G, WEAPONS, DRAUGHT, RELICS, xpFor, storeSave, clamp } from './state.js';
 import { text, textW, title, titleW, wrap } from './font.js';
-import { pressed, label, lastDevice, touchUI, touchActive, taps } from './input.js';
+import { pressed, held, label, lastDevice, touchUI, touchActive, taps } from './input.js';
 import { atkPower } from './player.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, RINGS, ARMOUR, CLOAKS, BOOTS, kindOf, ALL_IDS } from './gear.js';
 import { iconOf, equip, wornIn, stat, gift, defence, spellPower } from './magic.js';
@@ -164,9 +164,10 @@ const CW = 8, CH = 6;
 export const cellOf = () => { const r = G.room, p = G.player; return [r.mapX + clamp(Math.floor(p.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), r.mapY + clamp(Math.floor((p.y - 20) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1)]; };
 export const markSeen = () => { const [cx, cy] = cellOf(); G.save.seen[cx + ',' + cy] = 1; };
 const MINI = { fill: BLUE[1], lit: BLUE[2], wall: STONE[7], seam: BLUE[0] }, CHART = { fill: HALL[5], lit: HALL[6], wall: INK, seam: HALL[4] };
-function drawMap(ctx, ox, oy, s, K, onlyRoom = null) {
+// view = [x0, y0, x1, y1] in cells: only rooms that cross it are drawn (the castle has over a thousand)
+function drawMap(ctx, ox, oy, s, K, view = null) {
   const w = CW * s, h = CH * s, t = s >= 3 ? 2 : 1, seen = G.save.seen;
-  for (const r of Object.values(ROOMS)) { if (onlyRoom && r !== onlyRoom) continue;
+  for (const r of Object.values(ROOMS)) { if (view && (r.mapX > view[2] || r.mapY > view[3] || r.mapX + r.mapW < view[0] || r.mapY + r.mapH < view[1])) continue;
     const has = (i, j) => i >= 0 && j >= 0 && i < r.mapW && j < r.mapH && seen[r.mapX + i + ',' + (r.mapY + j)];
     for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) { if (!has(i, j)) continue; const x = ox + (r.mapX + i) * w, y = oy + (r.mapY + j) * h;
       R(ctx, K.fill, x, y, w + 1, h + 1); R(ctx, K.lit, x + t, y + t, w - t, 1);
@@ -179,6 +180,14 @@ function drawMap(ctx, ox, oy, s, K, onlyRoom = null) {
       if (i > 0 && !has(i - 1, j)) for (let k = 0; k <= h; k += 2) R(ctx, K.wall, x, y + k); if (i < r.mapW - 1 && !has(i + 1, j)) for (let k = 0; k <= h; k += 2) R(ctx, K.wall, x + w, y + k);
       if (j > 0 && !has(i, j - 1)) for (let k = 0; k <= w; k += 2) R(ctx, K.wall, x + k, y); if (j < r.mapH - 1 && !has(i, j + 1)) for (let k = 0; k <= w; k += 2) R(ctx, K.wall, x + k, y + h);
     }
+    if (r.gen) {   // doorways and hatches from the plan (a room's tiles are only laid out once he walks into it)
+      for (const l of r.links) { if (!has(l.i, l.j)) continue; const x = ox + (r.mapX + l.i) * w, y = oy + (r.mapY + l.j) * h;
+        if (l.dir === 'W' || l.dir === 'E') { const xx = l.dir === 'W' ? x : x + w + 1 - t; R(ctx, K.fill, xx, y + (h >> 1) - s + 1, t, 2 * s - 1); }
+        else { const yy = l.dir === 'N' ? y : y + h + 1 - t; R(ctx, K.fill, x + (w >> 1) - s, yy, 2 * s, t); } }
+      const mk = r.kind === 'warp' ? '#9a57d8' : r.kind === 'boss' ? (G.save.bosses && G.save.bosses[r.area] ? K.wall : '#d42a2a') : r.kind === 'relic' ? '#f7d564' : null;
+      if (mk) for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) if (has(i, j)) R(ctx, mk, ox + (r.mapX + i) * w + (w >> 1) - s, oy + (r.mapY + j) * h + (h >> 1) - s + 1, 2 * s, 2 * s - (s > 1 ? 0 : 0));
+      continue;
+    }
     for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;
       const x = ox + (r.mapX + (left ? 0 : r.mapW)) * w, y = oy + (r.mapY + j) * h + (h >> 1) - s; R(ctx, K.fill, left ? x : x + 1 - t, y + 1, t, 2 * s - 1); R(ctx, K.lit, left ? x : x + 1 - t, y + 1, t, 1); }
   }
@@ -188,11 +197,14 @@ function marker(ctx, x, y, big) {
   if (!big) { R(ctx, INK, x - 2, y - 1, 5, 3); R(ctx, INK, x - 1, y - 2, 3, 5); R(ctx, on ? MOON : '#ffc23c', x - 1, y, 3, 1); R(ctx, on ? MOON : '#ffc23c', x, y - 1, 1, 3); return; }
   grid(ctx, x - 4, y - 4, ['....o....', '...oao...', '..oabao..', '.oabbbao.', 'oabbcbbao', '.oabbbao.', '..oabao..', '...oao...', '....o....'], { o: INK, a: on ? RED[5] : RED[3], b: on ? MOON : RED[4], c: on ? MOON : RED[5] });
 }
+// the corner map: the five screens by three round him, whatever rooms they belong to
 function miniMap(ctx, right, top) {
-  const r = G.room, w = r.mapW * CW + 9, h = r.mapH * CH + 9, x = right - w, y = top, [pcx, pcy] = cellOf();
-  ctx.drawImage(cached('mini' + w + 'x' + h, w, h, (c) => { plate(c, 0, 0, w, h, NIGHT); for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) R(c, DEEP[3], 4 + i * CW + 4, 4 + j * CH + 3); }), x, y);
-  drawMap(ctx, x + 4 - r.mapX * CW, y + 4 - r.mapY * CH, 1, MINI, r);
-  marker(ctx, x + 4 + (pcx - r.mapX) * CW + 4, y + 4 + (pcy - r.mapY) * CH + 3, false);
+  const NW = 5, NH = 3, w = NW * CW + 9, h = NH * CH + 9, x = right - w, y = top, [pcx, pcy] = cellOf(), vx = pcx - 2, vy = pcy - 1;
+  ctx.drawImage(cached('mini' + w + 'x' + h, w, h, (c) => { plate(c, 0, 0, w, h, NIGHT); for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) R(c, DEEP[3], 4 + i * CW + 4, 4 + j * CH + 3); }), x, y);
+  ctx.save(); ctx.beginPath(); ctx.rect(x + 3, y + 3, w - 6, h - 6); ctx.clip();
+  drawMap(ctx, x + 4 - vx * CW, y + 4 - vy * CH, 1, MINI, [vx - 1, vy - 1, vx + NW + 1, vy + NH + 1]);
+  ctx.restore();
+  marker(ctx, x + 4 + 2 * CW + 4, y + 4 + CH + 3, false);
 }
 
 // ---- the pause book
@@ -208,7 +220,8 @@ export function updateMenu() {
   for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
   const inList = m.page === 1 && m.focus === 'list';
   if (pressed.menu || (pressed.dash && !inList) || (act && act.close)) { setMenu(null); storeSave(); sfx('tick'); return; }
-  if (!inList) { if (pressed.right) { m.page = (m.page + 1) % PAGES.length; sfx('tick'); } if (pressed.left) { m.page = (m.page + PAGES.length - 1) % PAGES.length; sfx('tick'); } }
+  if (m.page === 2) { m.pan = m.pan || [0, 0]; if (G.tick % 3 === 0) { if (held.up) m.pan[1]--; if (held.down) m.pan[1]++; if (held.attack && held.left) m.pan[0] -= 2; if (held.attack && held.right) m.pan[0] += 2; } }   // up and down slide the chart; strike held, left and right do
+  if (!inList && !(m.page === 2 && held.attack)) { if (pressed.right) { m.page = (m.page + 1) % PAGES.length; sfx('tick'); } if (pressed.left) { m.page = (m.page + PAGES.length - 1) % PAGES.length; sfx('tick'); } }
   if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; m.focus = 'slots'; sfx('tick'); }
   if (m.page === 1) {
     const slot = SLOTS[m.slot].id, list = choices(slot), n = list.length, C = m.cols || 8;
@@ -392,17 +405,21 @@ export function drawMenu(ctx) {
     else if (!touch) text(ctx, label('jump') + ': CHOOSE', px + pw, ay + 6, FAINT, { align: 1 });
   } else {
     // the chart of the castle, a grid of screens inked on parchment
-    const all = Object.values(ROOMS), mw = Math.max(...all.map((r) => r.mapX + r.mapW)), mh = Math.max(...all.map((r) => r.mapY + r.mapH));
-    const sc = clamp(Math.min(Math.floor((Wc - 36) / (mw * CW)), Math.floor((Hc - 58) / (mh * CH))), 1, 4), cw = CW * sc, ch = CH * sc;
-    const ox = X + Math.round((Wc - mw * cw) / 2), oy = Y + 26 + Math.round((Hc - 46 - mh * ch) / 2);
+    // the whole castle will not go on one page: the chart is centred on him, and the arrows slide it about
+    const all = Object.values(ROOMS), sc = 1, cw = CW * sc, ch = CH * sc, [pcx0, pcy0] = cellOf();
+    m.pan = m.pan || [0, 0]; const pcx = pcx0 + m.pan[0], pcy = pcy0 + m.pan[1];
+    const ox = X + Math.round(Wc / 2 - (pcx + 0.5) * cw), oy = Y + 23 + Math.round((Hc - 43) / 2 - (pcy + 0.5) * ch);
     ctx.drawImage(parchArt(Wc, Hc), X, Y);
     // the neatline, ticked off in screens, and the surveyor's lattice inside it
     const nx = X + 7, ny = Y + 23, nw = Wc - 14, nh = Hc - 43;
     R(ctx, HALL[4], nx, ny, nw, 1); R(ctx, HALL[4], nx, ny + nh - 1, nw, 1); R(ctx, HALL[4], nx, ny, 1, nh); R(ctx, HALL[4], nx + nw - 1, ny, 1, nh);
     for (let gx = ox - Math.floor((ox - nx - 2) / cw) * cw; gx < nx + nw - 2; gx += cw) { R(ctx, HALL[4], gx, ny + 1, 1, 2); R(ctx, HALL[4], gx, ny + nh - 3, 1, 2); for (let gy = oy - Math.floor((oy - ny - 4) / ch) * ch; gy < ny + nh - 3; gy += ch) R(ctx, HALL[5], gx, gy); }
     for (let gy = oy - Math.floor((oy - ny - 2) / ch) * ch; gy < ny + nh - 2; gy += ch) { R(ctx, HALL[4], nx + 1, gy, 2, 1); R(ctx, HALL[4], nx + nw - 3, gy, 2, 1); }
-    drawMap(ctx, ox, oy, sc, CHART);
-    const [pcx, pcy] = cellOf(); marker(ctx, ox + pcx * cw + (cw >> 1), oy + pcy * ch + (ch >> 1), true);
+    ctx.save(); ctx.beginPath(); ctx.rect(nx + 3, ny + 3, nw - 6, nh - 6); ctx.clip();
+    const vw = Math.ceil(nw / cw / 2) + 1, vh = Math.ceil(nh / ch / 2) + 1;
+    drawMap(ctx, ox, oy, sc, CHART, [pcx - vw, pcy - vh, pcx + vw, pcy + vh]);
+    marker(ctx, ox + pcx0 * cw + (cw >> 1), oy + pcy0 * ch + (ch >> 1), true);
+    ctx.restore();
     title(ctx, 'Castle Velscour', X + 9, Y + 6, INK, { shadow: HALL[6] });
     text(ctx, G.room.name, X + Wc - 9, Y + 10, HALL[3], { align: 1, shadow: null });
     const seen = Object.keys(s.seen).length, total = all.reduce((n, r) => n + r.mapW * r.mapH, 0);

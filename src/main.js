@@ -3,9 +3,12 @@ import { loadArt, ART, draw, veil } from './assets.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
-import { enterRoom, camera, drawSky, drawLayer } from './world.js';
+import { CW, CH, ABILITIES } from './castle.js';
+import { enterRoom, camera, drawSky, drawLayer, floorAt } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
-import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights } from './enemies.js';
+import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids } from './enemies.js';
+import { text } from './font.js';
+import { AREA } from './castle.js';
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen, openShop, updateShop, drawShop } from './ui.js';
 import { unlock, sfx, music } from './audio.js';
@@ -39,12 +42,26 @@ function resize() {
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
 
+// the area's name goes up as he comes into it, not at every door inside it
+function arrive() { const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; } music(r.music); }
 function goRoom(id, x, y, face) {
   enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   G.save.room = id; spawnRoom(); resetMagic(); camera(true); markSeen();
-  G.banner = { text: G.room.name, t: 0 }; music(G.room.music); G.fade = 1; storeSave();
+  arrive(); G.fade = 1; storeSave();
+}
+// Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and the camera keeps its place in
+// the castle, so the climb reads as one shaft.
+function crossHatch() {
+  const p = G.player, r = G.room; if (!r.gen || p.dead || G.cut) return;
+  const dir = p.y < 0 && p.vy < 0 ? 'N' : p.y > G.rh ? 'S' : null; if (!dir) return;
+  const l = r.links.find((k) => k.dir === dir && k.i === Math.floor(p.x / (CW * TILE))); if (!l) return;
+  const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy };
+  const cam = { x: G.cam.x + ox, y: G.cam.y + oy };
+  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; spawnRoom(); resetMagic();
+  const f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null; p.safe = [p.x, f ?? p.y];
+  G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.vw)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.vh)); markSeen(); arrive();
 }
 // Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
 // and he comes out of the matching door on the other side still walking, as it opens again.
@@ -66,20 +83,58 @@ function update() {
   poll(); G.tick++;
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
   if (G.menu) { updateMenu(); return; }
+  if (G.warpSel) { updateWarp(); return; }
   if (G.shop) { updateShop(); return; }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { walkThrough(); updatePlayer(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead) { openMenu(); return; }
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
-  updatePlayer(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); camera(); if (G.tick % 20 === 0) markSeen();
+  updatePlayer(); crossHatch(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
+  if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   const p = G.player;
   if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
 }
 
+// ---- the warp stones: every one he has stood by is a way back to it
+const warpArea = (id) => AREA[ROOMS[id].area];
+function openWarp(from) {
+  const ids = Object.keys(G.save.warps || {}).filter((id) => ROOMS[id]).sort((a, b) => warpArea(a).k - warpArea(b).k);
+  if (ids.length < 2) { G.msg = { text: 'THE STONE IS AWAKE. FIND ANOTHER AND IT WILL TAKE YOU THERE.', t: 0 }; return; }
+  G.warpSel = { ids, i: Math.max(0, ids.indexOf(from)), from }; sfx('tick');
+}
+function updateWarp() {
+  const w = G.warpSel, n = w.ids.length;
+  if (pressed.left) { w.i = (w.i + n - 1) % n; sfx('tick'); } if (pressed.right) { w.i = (w.i + 1) % n; sfx('tick'); }
+  if (pressed.dash || pressed.menu) { G.warpSel = null; return; }
+  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { sfx('door'); goRoom(id, 15 * TILE, 15 * TILE); } }   // he steps off beside the far stone
+}
+function drawWarp(ctx) {
+  const w = G.warpSel, a = warpArea(w.ids[w.i]), bw = 220, x = (G.vw - bw) >> 1, y = (G.vh >> 1) - 26;
+  veil(ctx, x, y, bw, 52, '#04030c', 14); ctx.fillStyle = '#6a30a6'; ctx.fillRect(x, y, bw, 1); ctx.fillRect(x, y + 51, bw, 1);
+  text(ctx, 'WARP TO', G.vw >> 1, y + 8, '#c995ff', { align: 0.5 }); text(ctx, '< ' + a.name.toUpperCase() + ' >', G.vw >> 1, y + 22, '#f2e6c8', { align: 0.5 });
+  text(ctx, (w.i + 1) + ' / ' + w.ids.length + (w.ids[w.i] === w.from ? '   (HERE)' : ''), G.vw >> 1, y + 36, '#8f98b5', { align: 0.5 });
+}
+// a boss's life, along the foot of the screen
+function drawBossBar(ctx) {
+  const b = G.boss; if (!b || b.asleep || b.dead || b.state === 'death') return;
+  const w = Math.min(220, G.vw - 80), x = (G.vw - w) >> 1, y = G.vh - 18 - (G.safe ? G.safe.b : 0), f = Math.max(0, b.hp / b.hpMax);
+  veil(ctx, x - 2, y - 11, w + 4, 18, '#04030c', 12); ctx.fillStyle = '#2a0410'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#d42a2a'; ctx.fillRect(x, y, Math.round(w * f), 4); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(x, y, Math.round(w * f), 1);
+  text(ctx, b.name.toUpperCase(), G.vw >> 1, y - 9, '#f2e6c8', { align: 0.5 });
+}
+// a dark room: black but for a pool of sight round him (wider with the Soul Lantern), its edge dithered
+function drawDark(ctx, px, py, R) {
+  for (let y = 0; y < G.vh; y += 2) {
+    const dy = y - py, w0 = R * R - dy * dy, w1 = (R + 18) * (R + 18) - dy * dy;
+    if (w1 <= 0) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, y, G.vw, 2); continue; }
+    const a = Math.sqrt(w1), b = w0 > 0 ? Math.sqrt(w0) : 0;
+    ctx.fillStyle = '#04030c'; ctx.fillRect(0, y, Math.max(0, px - a), 2); ctx.fillRect(px + a, y, G.vw, 2);
+    veil(ctx, px - a, y, a - b, 2, '#04030c', 10); veil(ctx, px + b, y, a - b, 2, '#04030c', 10);
+  }
+}
 function render() {
   const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
@@ -96,9 +151,11 @@ function render() {
   drawEnemies(ctx, cx, cy);
   drawPlayer(ctx, cx, cy);
   drawMagic(ctx, cx, cy);
+  drawLiquids(ctx, cx, cy);
   drawFx(ctx, cx, cy, true);
   drawLayer(ctx, 'front', cx, cy);
-  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawTouch(ctx); }
+  if (G.room.dark) drawDark(ctx, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
+  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 
@@ -127,6 +184,7 @@ function start(fresh) {
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
   for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }
+  if (Q.get('abil')) for (const k of Q.get('abil') === 'all' ? Object.keys(ABILITIES) : Q.get('abil').split(',')) if (ABILITIES[k]) G.save.abil[k] = 1;   // relics, for trying the gates
   if (WEAPONS[Q.get('weapon')]) { if (!G.save.weapons.includes(Q.get('weapon'))) G.save.weapons.push(Q.get('weapon')); G.save.equip = Q.get('weapon'); }
   document.body.classList.remove('title'); document.body.classList.add('playing');
   running = true; started = true; acc = 0; last = performance.now(); requestAnimationFrame(loop);
