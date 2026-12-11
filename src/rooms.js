@@ -37,6 +37,7 @@ function road() {
   r.solid(142, 11, 167, 18);                    // gatehouse floor
   r.solid(144, 0, 167, 4);                      // the gatehouse over the gate passage
   r.solid(144, 5, 146, 5);                      // the head of the gateway: the raised portcullis hangs here
+  r.solid(145, 6, 145, 6);                      // the points of the grate hang below the head: solid iron
   r.pits = [[72 * TILE, 75 * TILE]];
   r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
   r.zone(88, 99, 14, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge

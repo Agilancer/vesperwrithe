@@ -419,7 +419,7 @@ export function buildAnims() {
     { d: 3, hn: [6, 13], w: -72, lean: 24, tw: 0.8, open: 0.2, hd: 6, af: [-44, 34], cw: 26, hit: 1 },           // through the target and on down
     { d: 4, hn: [3, 15], w: -100, lean: 22, tw: 0.6, af: [-38, 36], cw: 20 },                                    // the head of the weapon ends past his lead knee
     { d: 3, hn: [5, 10], w: -50, lean: 12, tw: 0.3, af: [-18, 30], cw: 10 },
-    { d: 3, hn: [5, 7], w: -18, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },                                          // drawn back up close to the body: it never crosses the level
+    { d: 3, hn: [6, 5], w: 20, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },                                          // drawn back up close to the body: it never crosses the level
   ];
   atk('slash_stand', SL, LG.stand([[-2, 30.6], [-0.5, 30.8], [5.5, 28.8], [6, 28.4], [6.4, 28.2], [5.5, 28.8], [2.5, 30.2], [0.5, 31]],
     [F0, F0, { fn: [9, 4.4, -8], ff: peel(-6, 18) }, { fn: [10, ANK, 0], ff: peel(-6, 26) }, { fn: [10, ANK, 0], ff: peel(-6, 30) }, { fn: [10, ANK, 0], ff: peel(-6, 24) }, { fn: [8, 3.6, 0], ff: peel(-6, 8) }, F0]));   // a half step into the cut, and back
@@ -429,11 +429,11 @@ export function buildAnims() {
     { d: 3, hn: [-5.5, -5], w: 146, lean: 2, tw: 0.7, af: [34, 40], cw: 10 },
     { d: 2, hn: [1.5, -8.5], w: 104, lean: 6, tw: 0.4, af: [20, 44], cw: 12 },
     { d: 2, hn: [12.5, 1], w: -18, lean: 16, tw: 0.4, af: [-10, 50], cw: 22, smear: [108, -18], hit: 1 },
-    { d: 2, hn: [12.5, 6.5], w: -34, lean: 20, tw: 0.7, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
-    { d: 3, hn: [11.5, 8.5], w: -45, lean: 22, tw: 0.7, af: [-36, 40], cw: 30, hit: 1 },
-    { d: 4, hn: [5, 9], w: -63, lean: 20, tw: 0.6, af: [-30, 42], cw: 26 },
-    { d: 3, hn: [4, 8], w: -45, lean: 14, tw: 0.2, af: [-6, 44], cw: 20 },
-    { d: 3, hn: [4, 6], w: -27, lean: 11, tw: 0, af: [14, 44], cw: 17 },
+    { d: 2, hn: [9.5, 6], w: -42, lean: 20, tw: 0.7, af: [-30, 44], cw: 28, hit: 1, rem: 1 },
+    { d: 3, hn: [6, 8], w: -74, lean: 22, tw: 0.7, af: [-36, 40], cw: 30, hit: 1 },
+    { d: 4, hn: [1, 8], w: -108, lean: 20, tw: 0.6, af: [-30, 42], cw: 26 },
+    { d: 3, hn: [5, 7], w: -50, lean: 14, tw: 0.2, af: [-6, 44], cw: 20 },
+    { d: 3, hn: [6, 4], w: 20, lean: 11, tw: 0, af: [14, 44], cw: 17 },
   ], LG.crouch());
 
   // heavy: up on the toes, the stomp, the drop, a bounce, and back to guard (30 ticks)
@@ -441,9 +441,9 @@ export function buildAnims() {
     { d: 5, hn: [5, 2], w: 80, lean: -2, tw: 0.3, cw: -4 },
     { d: 4, hn: [-3, -11.5], w: 150, lean: -9, tw: 0.6, open: 0.8, cw: -12 },
     { d: 2, hn: [10, -6.5], w: -34, lean: 14, tw: 0, open: 1.3, hd: 10, cw: 0, smear: [150, -34], hit: 1 },
-    { d: 2, hn: [12.5, 3], w: -44, lean: 21, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
-    { d: 5, hn: [12, 4.6], w: -46, lean: 22, tw: -0.6, cw: 30, hit: 1 },
-    { d: 4, hn: [12, 3.4], w: -38, lean: 19, tw: -0.5, cw: 22 },
+    { d: 2, hn: [12.5, 4], w: -55, lean: 21, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
+    { d: 5, hn: [12, 6], w: -58, lean: 24, tw: -0.6, cw: 30, hit: 1 },
+    { d: 4, hn: [11, 4], w: -35, lean: 19, tw: -0.5, cw: 22 },
     { d: 4, hn: [5, 8], w: 27, lean: 10, tw: -0.2, cw: 12 },
     { d: 4, hn: [7.5, 3.5], w: 72, lean: 4, tw: 0.2, cw: 4 },
   ];
