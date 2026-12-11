@@ -317,17 +317,17 @@ export function buildAnims() {
   // jump: launch, then a long stretch held all the way up; a four-frame tuck over the top; a fall that reaches for the floor
   def('jump', [
     { d: 2, air: true, hip: [1.5, ST - 1.4], lean: 10, hd: 4, fn: [5, 5.4, 8], ff: [-6.5, 2.6, 48], an: [18, 36], af: [-26, 44], handF: 'fist', cw: 2, w: -8 },                 // push-off: chest low, the rear leg driving
-    { d: 3, air: true, hip: [0.8, ST + 0.4], lean: 3, hd: -4, fn: [6.5, 8, 14], ff: [-6, 1.6, 58], an: [-12, 30], af: [34, 52], handF: 'open', cw: -6, pk: 8, w: -45 },          // breakdown: the lead knee starts up, the arms change over
-    { d: 99, air: true, hip: [0, ST + 1], lean: -6, hd: -10, fn: [7.5, 11.5, 20], ff: [-7.5, 1.6, 70], an: [-30, 34], af: [42, 78], handF: 'fist', cw: -16, pk: 16, w: -135 }, // the rise: lead knee high, the trailing leg long, the arms drawn in
+    { d: 3, air: true, hip: [0.8, ST + 0.4], lean: 3, hd: -4, fn: [6.5, 8, 14], ff: [-6, 1.6, 58], an: [-12, 30], af: [20, 34], handF: 'open', cw: -6, pk: 8, w: -45 },          // breakdown: the lead knee starts up, the arms change over
+    { d: 99, air: true, hip: [0, ST + 1], lean: -6, hd: -10, fn: [7.5, 11.5, 20], ff: [-7.5, 1.6, 70], an: [-30, 34], af: [24, 36], handF: 'open', cw: -16, pk: 16, w: -135 }, // the rise: lead knee high, the trailing leg long, the arms drawn in
   ], { coat: { rip: 1, lag: 1 } });
   def('apex', [
-    { d: 5, air: true, hip: [0, ST + 0.5], lean: 3, fn: [5, 9, 24], ff: [-4, 8, 55], an: [-28, 56], af: [30, 60], cw: 6, w: 6 },
-    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12.5, 16], ff: [-3, 10, 58], an: [-38, 58], af: [38, 60], cw: 24, w: 30 },
-    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12, 12], ff: [-3.5, 9.5, 56], an: [-46, 58], af: [46, 58], cw: 44, w: 44 },
-    { d: 99, air: true, hip: [0, ST], lean: 4, fn: [5.5, 9, 4], ff: [-5, 8, 46], an: [-52, 54], af: [50, 56], cw: 66, w: 52 },
+    { d: 5, air: true, hip: [0, ST + 0.5], lean: 3, fn: [5, 9, 24], ff: [-4, 8, 55], an: [-28, 56], af: [22, 30], cw: 6, w: 6 },
+    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12.5, 16], ff: [-3, 10, 58], an: [-38, 58], af: [26, 30], cw: 24, w: 30 },
+    { d: 5, air: true, hip: [0, ST], lean: 5, fn: [6.5, 12, 12], ff: [-3.5, 9.5, 56], an: [-46, 58], af: [30, 28], cw: 44, w: 44 },
+    { d: 99, air: true, hip: [0, ST], lean: 4, fn: [5.5, 9, 4], ff: [-5, 8, 46], an: [-52, 54], af: [32, 26], cw: 66, w: 52 },
   ], { coat: { rip: 2 } });
-  def('fall', [0, 1, 2].map((i) => { const b = Math.sin((i / 3) * Math.PI * 2); return { d: 4, air: true, hip: [0, ST + 0.5], lean: 3, hd: 6, fn: [4.5, 1.2, -10], ff: [-5, 6.5, 42], an: [-62 + b * 6, 42], af: [58 - b * 6, 42], handF: 'splay', cw: 104 + b * 6, w: 62 }; }), { loop: true, coat: { rip: 7, freq: 1 } });
-  def('preland', [{ d: 99, air: true, hip: [0, ST], lean: 6, hd: 8, fn: [5.5, 2.6, -12], ff: [-4.5, 3.2, 12], an: [-48, 50], af: [40, 50], handF: 'splay', cw: 92, w: 50 }]);
+  def('fall', [0, 1, 2].map((i) => { const b = Math.sin((i / 3) * Math.PI * 2); return { d: 4, air: true, hip: [0, ST + 0.5], lean: 3, hd: 6, fn: [4.5, 1.2, -10], ff: [-5, 6.5, 42], an: [-62 + b * 6, 42], af: [34 - b * 6, 26], handF: 'splay', cw: 104 + b * 6, w: 62 }; }), { loop: true, coat: { rip: 7, freq: 1 } });
+  def('preland', [{ d: 99, air: true, hip: [0, ST], lean: 6, hd: 8, fn: [5.5, 2.6, -12], ff: [-4.5, 3.2, 12], an: [-48, 50], af: [28, 30], handF: 'splay', cw: 92, w: 50 }]);
   def('land', [
     { d: 3, hip: [0.5, 23.6], lean: 18, hd: 12, bun: 1, fn: [7, ANK, 0], ff: peel(-7, 14), an: [6, 46], af: [-18, 50], cw: 64, w: -8 },
     { d: 2, hip: [0.5, 24.4], lean: 16, hd: 6, fn: [7, ANK, 0], ff: peel(-7, 10), an: [4, 44], af: [-14, 46], cw: -12, w: -4 },
@@ -415,7 +415,7 @@ export function buildAnims() {
     { d: 3, hn: [-6, -9.5], w: 153, lean: -8, tw: 0.6, open: 0.5, af: [34, 40], cw: -10 },
     { d: 2, hn: [-3, -12], w: 112, lean: -3, tw: 0.3, open: 1, af: [16, 44], cw: -4 },
     { d: 2, hn: [12, -2], w: -20, lean: 12, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [116, -20], hit: 1 },   // the chest is square to us as the cut passes, the weight already over the front foot
-    { d: 3, hn: [11, 1], w: -24, lean: 15, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },             // CONTACT: the arm at full stretch, the edge in the target
+    { d: 3, hn: [12.5, 0], w: -24, lean: 15, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },             // CONTACT: the arm at full stretch, the edge in the target
     { d: 3, hn: [8, 7], w: -60, lean: 19, tw: 0.8, open: 0.2, hd: 6, af: [-44, 34], cw: 26, hit: 1 },                      // through it and on down
     { d: 3, hn: [3, 14], w: -100, lean: 21, tw: 0.6, af: [-38, 36], cw: 20 },                                              // the point ends past his lead knee
     { d: 3, hn: [2, 13], w: -118, lean: 12, tw: 0.3, af: [-18, 30], cw: 10 },
@@ -427,7 +427,7 @@ export function buildAnims() {
     { d: 3, hn: [-3, -12.5], w: 124, lean: -8, tw: 0.4, open: 1, af: [20, 44], cw: -8 },
     { d: 2, hn: [11, -1], w: -30, lean: 12, tw: 0.5, open: 1.4, hd: 10, af: [-18, 44], cw: 8, smear: [124, -30], hit: 1 },
     { d: 2, hn: [10, 2], w: -36, lean: 16, tw: 0.8, open: 0.7, hd: 6, af: [-38, 38], cw: 18, hit: 1, rem: 1 },
-    { d: 5, hn: [8, 8], w: -75, lean: 22, tw: 0.8, open: 0.2, hd: 8, af: [-46, 34], cw: 30, hit: 1 },                      // the head near the flags, the whole back behind it
+    { d: 5, hn: [9, 9], w: -75, lean: 24, tw: 0.8, open: 0.2, hd: 8, af: [-46, 34], cw: 30, hit: 1 },                      // the head near the flags, the whole back behind it
     { d: 4, hn: [6, 10], w: -90, lean: 19, tw: 0.6, af: [-38, 36], cw: 22 },
     { d: 3, hn: [3, 12], w: -100, lean: 11, tw: 0.3, af: [-18, 30], cw: 10 },
     { d: 3, hn: [0, 11], w: -122, lean: 4, tw: 0.1, af: [2, 20], cw: 4 },
@@ -460,8 +460,8 @@ export function buildAnims() {
     { d: 2, hn: [12.5, 4], w: -55, lean: 21, tw: -0.6, open: 0.5, cw: 18, hit: 1, rem: 1 },
     { d: 5, hn: [12, 6], w: -58, lean: 24, tw: -0.6, cw: 30, hit: 1 },
     { d: 4, hn: [10, 7], w: -66, lean: 17, tw: -0.5, cw: 22 },
-    { d: 4, hn: [7, 10], w: -85, lean: 10, tw: -0.2, cw: 12 },
-    { d: 4, hn: [3, 12], w: -106, lean: 4, tw: 0.2, cw: 4 },
+    { d: 3, hn: [2, 10], w: -95, lean: 10, tw: -0.2, cw: 12 },
+    { d: 3, hn: [-4, 12], w: -150, lean: 4, tw: 0.2, cw: 4 },
   ];
   atk('heavy_stand', HV, LG.stand([[-1, 31], [-2, 32.8], [3.8, 29.6], [4.8, 27], [4.6, 26.8], [4, 27.8], [2, 29.6], [0.5, 31]],
     [F0, { fn: peel(6, 22), ff: peel(-6, 22) }, { fn: [10, 6, -10], ff: peel(-6, 14) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 28) }, { fn: [11, ANK, 0], ff: peel(-6, 22) }, { fn: [9.5, 4.4, 0], ff: peel(-6, 10) }, { fn: [7, ANK, 0], ff: [-6, ANK, 0] }]), { grip2: true });
@@ -642,7 +642,7 @@ export function bakeHero() {
     const out = (anims[name] = { frames: [], dur: an.dur, loop: !!an.loop, sc: [], sh: [], hd: [], wa: [], wm: [], wl: [], ey: [] }); drawn[name] = [];
     an.frames.forEach((pose, i) => {
       const F = drawHero(pose), key = `${name}_${i}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
-      const hand = pose.wpos ? [pose.wpos[0], -pose.wpos[1]] : F.anchors.hand;
+      const hand = F.anchors.hand;
       out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 21], ['wm', 30], ['wl', 39]]) out[k].push(pose.smear || !/^(slash|crush|thrust|heavy|stab)_/.test(name) ? -1 : floorSafe(pose, hand, reach)); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
       drawn[name].push({ F, pose, hand }); preview.push({ img: F.img, ox: F.ox, oy: F.oy, name, i, pose, F });
     });

@@ -1,7 +1,7 @@
 // The hero: movement in the old castle manner (held jumps, a backdash hop, attacks that plant the feet on the ground and
 // ride the jump in the air), the simulated scarf, dithered afterimages, and the RPG sheet.
 // Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (near shoulder),
-// hd (sword-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
+// hd (striking-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
 // weapons[id] = { cls, reach, frames (one per angle index), trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet }.
 // His hands are empty until he strikes: the weapon is drawn only for the length of an attack.
 import { ART, draw, animAt, animLen, canvasOf, screen } from './assets.js';
@@ -15,7 +15,7 @@ import { sfx } from './audio.js';
 const RUN = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34;
 const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
-const CANCEL = { slash: 12, heavy: 19, thrust: 13, stab: 7 };              // the tick from which a new attack may cut the settle short
+const CANCEL = { slash: 12, crush: 17, heavy: 19, thrust: 13, stab: 7 };              // the tick from which a new attack may cut the settle short
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts
 // scarf: two tails from the knot, wide at the neck, tapering to a forked tip
 const TAIL_A = [6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [5, 5, 5, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
@@ -95,7 +95,7 @@ export function updatePlayer() {
       if (!a.swung && w.hit[a.name][i]) { a.swung = true; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.cls === 'heavy' && a.stance === 'stand') spawnFx('dust', p.x + p.face * 12, p.y, { front: false }); }
       if (a.stance !== 'air') { p.vx *= 0.8; mv = 0; }
       if (a.t >= animLen(an) || (a.stance === 'air' && p.onGround)) { p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall'; }
-      else if (pressed.attack && a.t >= CANCEL[a.cls]) startAttack(p);
+      else if (pressed.attack && a.t >= (CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p);
     } else if (pressed.attack && p.state !== 'dash') startAttack(p);
     // ---- backdash: a hop. Airborne for the first twelve ticks, then the heel catches and he skids to a stop.
     if (pressed.dash && p.onGround && !p.atk && p.dashCd <= 0 && p.state !== 'dash') { p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 4.6; p.dashCd = 26; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
