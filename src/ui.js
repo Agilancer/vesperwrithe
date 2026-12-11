@@ -309,7 +309,6 @@ export function drawMenu(ctx) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
     ctx.drawImage(nicheArt(nw, nh), X, Y); draw(ctx, 'hero', 'idle_0', X + (nw >> 1) + 1, Y + nh - 9);
-    { const HA = ART.atlases.hero, an = HA.anims.idle, Wp = HA.weapons[s.equip], wa = an && Wp && an.hd ? (Wp.reach > 30 ? an.wl : Wp.reach > 21 ? an.wm : an.wa)[0] : -1; if (wa >= 0) draw(ctx, 'hero', Wp.frames[wa], X + (nw >> 1) + 1 + an.hd[0][0], Y + nh - 9 + an.hd[0][1]); } // the blade he is carrying
     ctx.drawImage(cached('name' + nw, nw, 11, (c) => { oct(c, INK, 0, 0, nw, 11, 2); oct(c, GOLD[1], 0, 0, nw, 11, 2, 1); oct(c, DEEP[0], 0, 0, nw, 11, 2, 2); text(c, 'JAMIE', nw / 2, 2, GOLD[4], { align: 0.5, shadow: null }); }), X, Y + nh + 2);
     const ax = X + nw + 8, aw = clamp(Math.round((Wc - nw - 16) * 0.44), 124, 160); let ry = Y + 6;
     panel(ctx, ax, Y, aw, Hc);

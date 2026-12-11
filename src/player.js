@@ -3,7 +3,7 @@
 // Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (near shoulder),
 // hd (sword-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
 // weapons[id] = { cls, reach, frames (one per angle index), trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet }.
-// anims[name + '_L'], where it exists, is the same animation carried two-handed (a long blade on the shoulder): same frame count and timing.
+// His hands are empty until he strikes: the weapon is drawn only for the length of an attack.
 import { ART, draw, animAt, animLen, canvasOf, screen } from './assets.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
@@ -50,7 +50,7 @@ export function hurtPlayer(dmg, fromX) {
 
 function startAttack(p) {
   const id = G.save.equip, w = ART.atlases.hero.weapons[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
-  p.atk = { id, cls: w.cls, stance, name: `${w.cls}_${stance}`, t: 0, hits: new Set(), swung: false };
+  p.atk = { id, cls: w.cls, stance, name: `${w.anim || w.cls}_${stance}`, t: 0, hits: new Set(), swung: false };
   p.state = 'attack'; setAnim(p, p.atk.name); p.at = 0; p.turnT = 0; p.skidT = 0; if (p.onGround) p.vx = 0;
 }
 // world-space box of the blade on this tick, or null
@@ -198,15 +198,15 @@ export function updatePlayer() {
 // ---- drawing
 const curIndex = (p) => animAt(ART.atlases.hero.anims[p.anim], p.atk ? p.atk.t : p.at)[0];
 // the animation as drawn: with a long blade in hand, the two-handed carry where one has been drawn
-const shown = (p, W) => { const A = ART.atlases.hero.anims; return (W.reach > 30 && A[p.anim + '_L']) || A[p.anim]; };
-// the body, the smear if there is one, and the weapon in his hand, with the feet at (x, y)
+const shown = (p) => ART.atlases.hero.anims[p.anim];
+// the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, i = curIndex(p), W = H.weapons[p.atk ? p.atk.id : G.save.equip], an = shown(p, W), flip = p.face < 0;
+  const H = ART.atlases.hero, i = curIndex(p), W = H.weapons[p.atk ? p.atk.id : G.save.equip], an = shown(p), flip = p.face < 0;
   draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   const tk = !bare && W.trails[p.anim] && W.trails[p.anim][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip);
   const wa = (W.reach > 30 ? an.wl : W.reach > 21 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
-  if (wa >= 0) draw(ctx, 'hero', W.frames[wa], x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
+  if (p.atk && wa >= 0) draw(ctx, 'hero', W.frames[wa], x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
 }
 // a scarf tail as hard pixels: an ink edge, the mid purple cloth, the light only along the crest of the lit face and
 // the dark beneath; where the curve turns over, the other (shaded) face shows. The tip is forked.
