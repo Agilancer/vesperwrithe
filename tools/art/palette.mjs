@@ -95,3 +95,29 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The second set of bosses (the stacks, the laboratory, the aqueduct, the ossuary, the armoury). Each ramp runs dark to
+// light and leans plum / night blue in its shadows and warm or moon-teal in its lights, as the rest.
+export const BOSSES_2 = {
+  // The Last Archivist: robes of old vellum gone grey with ink, the ink itself, and the lamp-glass of his spectacles
+  vellum: ramp('#1f1628', '#3a2c3c', '#5e4c56', '#8a7a74', '#b6a68e', '#dcd0ae', '#f4ecd0'),
+  ink: ramp('#06061a', '#0d1030', '#182252', '#26387a', '#3d58a6'),
+  ashen: ramp('#2a1e2c', '#4e3c48', '#7c6a6c', '#a8988e', '#d2c6b0'),
+  lens: ramp('#5a2a10', '#a85a14', '#e8a028', '#ffe070', '#fffbd0'),
+  // The Homunculus Choir: the alchemical liquor (a bottle green going to acid light), the little bodies, the glass
+  liquor: ramp('#081a18', '#0e3026', '#17482e', '#2a6a34', '#4c923c', '#8cbc4c', '#d0e888'),
+  homun: ramp('#2e1424', '#572a3a', '#8a4a52', '#bc7a72', '#e2ae98', '#f8dcc4'),
+  vessel: ramp('#0a1426', '#132a44', '#1e4a62', '#3a7a86', '#76b2b0', '#c8ecdc'),
+  // The Sluice Leviathan: its hide, its pale belly, the glow of its blind eyes
+  hide: ramp('#05090f', '#0b1820', '#132b34', '#1d434a', '#2c6260', '#4a8a7a', '#86bca0'),
+  belly: ramp('#231c2a', '#463a48', '#706270', '#9c8e90', '#c8bcae', '#ece2cc'),
+  blind: ramp('#0e3a44', '#1a6a6e', '#3aa8a0', '#8ae4cc', '#e2fff0'),
+  // The Bone Colossus: old bone from the dark of the pit to the candle's edge, and the cold fire in its sockets
+  ossein: ramp('#120e1a', '#2a2232', '#4a3e4a', '#726458', '#9c8c74', '#c6b896', '#e8dcbc', '#fff8e2'),
+  wisp: ramp('#10283c', '#1c4c66', '#2e8296', '#62c0c4', '#b2f0e4'),
+  // The Twin Castellans: blued plate, the Elder's oxblood surcoat, the Younger's night-blue one, and the ash inside
+  plate: ramp('#0b0c18', '#171b2e', '#262f48', '#3c4a66', '#5c6e8c', '#8a9cb6', '#c4d2e2', '#f2f8ff'),
+  oxblood: ramp('#1c0610', '#3a0c1c', '#5e1426', '#86222e', '#ac3c38'),
+  nightcoat: ramp('#080a1e', '#10183a', '#1a2a5a', '#2a427c', '#40609e'),
+  ash: ramp('#141018', '#2a242c', '#48404a', '#6e6668', '#9a9290'),
+};
