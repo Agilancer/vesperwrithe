@@ -33,6 +33,63 @@ listed below.
 - The owner's two critics now are a 30-year pixel-art and animation veteran and a young hit-making metroidvania
   designer; both must approve before a merge.
 
+### 0.0 The area-by-area rework (the owner's standing order, 13 December 2026)
+
+Rework every area in the order the player meets it: design, textures, assets, foes. **Per area: one review by the two
+critics, at most one round of fixes from it, then a PR to `main` and a merge, and on to the next area.** What the
+critics still want after that round is written here, per area, for a later pass. The critics are a 30-year pixel-art
+and animation veteran and a young hit-making metroidvania designer (run as review-only agents on screenshots and
+contact sheets, asked for a `FIX NOW` list of at most eight items and a `NEXT ITERATION` list). Human-shaped foes go
+onto the hero's body and swings as their area comes up (`docs/briefs/humanoid-foes-rework.md`). Run at most two
+workers at a time: five at once exhausted the usage window before any of them had changed a file.
+
+| # | Area | State |
+|---|---|---|
+| 1 | Bellmourn (town, villagers, save point, warp) | **Merged** (PR #38), both critics approved |
+| 2 | The Gallowswood (16 rooms; rogues, ghouls, lycans, merfolk, the hanged shade) | Rebuilt; the one fix round is in hand |
+| 3 | The Gate of Phobos and the eleven districts (foes: cutpurses, magi, city dead, soldiery, lords; 11 bosses) | Not started |
+| 4 | The Vesper Road, the Grand Entrance (the three risen dead, the Sexton, the Gatewarden) | Not started |
+| 5+ | The castle's eighteen areas, cloister to spire, with their foes and bosses; the library and its librarian | Not started |
+
+#### Next iteration: Bellmourn (the critics' leftover notes)
+- Lamp pools on the darkest stone (the gate wall) are close to reading as a rust stain: brighten the core a step or
+  thin the outer ring by a course. The battlement brazier's pool is a brown block on one merlon: shrink it to the cap.
+- The Wayring stands in front of the tower door and reads as a trough at rest in town: move it a few tiles, keep its
+  runes faintly lit, thin its rim. A small door lantern throws warm light across it; only cold light should live there.
+- The town Heartfont is cramped between the wagon lamp and the cross: give it a tile of air. The red shutters behind
+  its stele read as banners: make them banners or recolour them. During the rite Straker's back overlaps the lamp-post.
+- The HUD's level badge is still a gold bell; decide whether the bell stays as the town's emblem only.
+- Smith: no visible fist on the tongs' reins in idle and walk; the tongs do not swing with the arm; he stands on top of
+  Straker when they talk (add a minimum talk distance). Smithy east half wants one more authored object; the forge
+  fire is small for its hood (the fire is drawn at run time, src/folk.js).
+- Lily is the stiffest figure (one more step of knee break, a silver line at hem and cuff against her dark stall).
+  Malakor's gesture is the smallest in the cast (have him lift the hung lantern or a ware).
+- The belfry bell is barely hero-height for the town's namesake (about 1.5x, which means rebuilding its frame). The
+  cathedral's lowest scaffold plank is at chest height: raise it or drop it to a step. The curtain wall outside the
+  gate is the only perspective-drawn structure in a side-on town.
+
+#### Next iteration: the Gallowswood (the critics' leftover notes)
+- Lycans: lengthen the muzzle, enlarge the ears, add a brow shadow (the head reads bear or cat); the grey lycan 15%
+  broader in the shoulder, jaws open at idle, a less plank-like tail, a proper howl telegraph; the run curls into a
+  ball: stretch it into a gallop.
+- Ghouls are three palette swaps: give each its own head, posture and one behaviour; one a low grab. The mire ghoul and
+  the grindylow are both green and get confused where they meet: shift a hue or keep ghouls from the pools.
+- The Gallowshade reads as a purple-headed man in a blue coat: desaturate, cant a broken neck, trail a rope stub
+  upward, hollow eyes, hang him higher, a larger noose; keep him off the early stretches so Gallows Hill introduces
+  him. In woods_1 he appeared white-grey, unlike his sheet: check.
+- Rogues: a second death pose; the hedge-knife's blade is small.
+- The scarecrow is 2.4 men tall (about 95 px is right), the wayside cross too monumental (about 160 px).
+- Birches are identical ruler-straight poles (lean, taper, forks); the birch leaf clouds, the far hill bands and some
+  moonbeams are large checker dithers (use solid clusters and hard bands).
+- The moon's size and place jump between rooms: plan one arc that sinks and reddens eastward, size constant.
+- The hanging tree's nooses drop from off screen (show the bough and trunk); the gibbet's ladder looks climbable (break
+  its rungs or make it climbable); the Heartfont's stone ring reads as three scattered stones (close the ring).
+- The coppice bush repeats through two stretches (variants); the oakwood pool has a hard rectangular bank (a reed or
+  root lip); the blight's causeway does not show wading depth from deep water; the crypt is bland (arches, niches);
+  the sett is unchanged and plain.
+- woods_4 and the east of woods_8 still read as staircases of slopes: re-plan the profiles.
+- The critics never saw the fallen bridge, the mill or the barrow clearly: review them next time.
+
 **Before that (12 December 2026, later):** the owner cut every area by 75% (the castle was about three times Symphony of
 the Night; now it is a quarter of that, still bigger than SotN) and everything went to `main` (PRs #30 to #33). The
 journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end` -> `phobos_gate`
