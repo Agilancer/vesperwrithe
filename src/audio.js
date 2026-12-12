@@ -30,6 +30,11 @@ const SFX = {
   // the smith's yard: hammer on hot iron over the anvil's ring, and the quench
   anvil: () => { tone('triangle', 1870, 1830, 0.42, 0.06); tone('sine', 2490, 2470, 0.3, 0.035); noise(0.05, 0.16, 2600, 900, 2); tone('sine', 140, 70, 0.08, 0.12); },
   hiss: () => { noise(1.2, 0.1, 5400, 2600, 0.7); noise(0.25, 0.08, 900, 300, 1, 'lowpass'); },
+  // an iron door squeals on dry pins, rings against its stop and clangs home; a stone one grinds
+  squeal: () => { tone('sawtooth', 410, 640, 0.4, 0.03, { a: 0.05 }); tone('square', 617, 905, 0.3, 0.012, { a: 0.08, at: 0.06 }); noise(0.36, 0.06, 2300, 3100, 11, 'bandpass'); },
+  clank: () => { tone('square', 310, 292, 0.07, 0.07); tone('triangle', 1240, 1190, 0.22, 0.04); noise(0.1, 0.18, 1800, 600, 3, 'bandpass'); },
+  clang: () => { noise(0.3, 0.45, 900, 120, 1, 'lowpass'); tone('triangle', 196, 188, 0.6, 0.16); tone('triangle', 523, 511, 0.45, 0.07); tone('sine', 70, 38, 0.3, 0.4); noise(0.1, 0.16, 3200, 1400, 5, 'bandpass', 0.01); },
+  grind: () => { noise(0.7, 0.24, 170, 90, 2, 'bandpass'); noise(0.6, 0.07, 950, 520, 3, 'bandpass', 0.04); tone('sine', 47, 40, 0.6, 0.2); },
   knock: () => { tone('sine', 120, 60, 0.14, 0.22); noise(0.09, 0.2, 700, 180, 1, 'lowpass'); },
   slam: () => { noise(0.45, 0.55, 420, 50, 1, 'lowpass'); tone('sine', 85, 32, 0.4, 0.55); tone('square', 58, 40, 0.12, 0.12); noise(0.12, 0.18, 2400, 900, 4, 'bandpass', 0.02); }, die: () => { [392, 370, 330, 294, 262, 196].forEach((f, i) => tone('sawtooth', f, f * 0.97, 0.5, 0.12, { at: i * 0.22 })); },
 };

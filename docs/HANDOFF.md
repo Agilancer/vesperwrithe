@@ -213,14 +213,33 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   cleared on every room change): the screen closes, the world steps out one more scale (1920x1080: 960x540 x2) and
   opens again; it steps back in when the flag clears. Nothing sets it yet, because no boss exists. Test with
   `eval:window.__game.G.boss={}` in `tools/shot.mjs`; `DPR=3` in its environment runs it at a phone's pixel ratio.
-* **Doors swing in 3D.** Every doorway with `leaf: { hinge, top }` (src/rooms.js) holds an oak leaf that is a slab
-  rendered with three.js (`src/vendor/three.min.js`, r187, bundled and minified once with esbuild, about 130 KB
-  gzipped, imported only when the game boots). `src/doors.js` keeps the room on the picture plane z = 0 seen from
-  `DCAM` = 330 px, so a shut leaf, square to the picture and hung on its near edge, is a wedge in perspective. It
-  creaks open as he walks up to it (he is held at a shut leaf), lies flat over the doorway while he passes, and the
-  door he comes out of slams shut behind him (dust, a small shake). Faces come from `tools/art/door.mjs` (`door`
-  atlas, four light bands each); textures are sampled nearest and colour management is off, so the pixels stay in
-  the palette. Without WebGL a door is drawn flat. The painted leaves in the room art are gone.
+* **Doors: 2D when shut, 3D when they swing.** Every built doorway in the game holds a leaf (about 1,100 of them).
+  `src/doorkinds.js` is the one place that says which: thirteen kinds in wood (oak, batten, panel, studded, gate),
+  metal (iron, grille, bronze, glazed, dread) and stone (slab, marble, crypt), each with its thickness, weight and
+  sounds. A generated room (castle, Phobos) gets a leaf in every doorway by itself, 28 x 64 under the arch's lintel,
+  hung on the room-side face of the jamb, its kind from the room's theme (`THEME`); the way into a boss's arena is
+  the `dread` door on both sides (inside, it hangs one column in from the portcullis and is held shut while the
+  portcullis is down). A hand-made room names its own with `leaf: { hinge, top, kind?, D?, out?, frame? }`. One
+  door is the same kind seen from both of its rooms (`kindOf`). Only open air has none: `bare`, `leaf: false`, the
+  woods (`NO_DOORS`).
+  The behaviour follows the genre's PlayStation benchmark, whose shut door is a plain edge-on sprite that is
+  swapped for polygons only while it moves. `src/doors.js`: SHUT, the leaf is its `edge` picture, T px wide, drawn
+  in 2D; nothing 3D is on screen. It opens only to a man WALKING INTO it (moving or pushing at it, from either
+  side, within `NEAR` px plus a lead for his speed), never to one who merely faces it; he is held at it until it
+  is `PASS` degrees open, so a heavy door costs a few ticks of push. Swinging, it is a three.js slab
+  (`src/vendor/three.min.js`, r187, about 130 KB gzipped, imported when the game boots): the edge narrows and the
+  face unfolds beside it, foreshortened. OPEN, it is its `face` picture, flat, in 2D; he walks through in front of
+  it and the door he comes out of shuts the moment he is clear of it (slam, dust, a small shake by weight). The
+  eye that sees a leaf stands in front of that leaf's own hinge (`DCAM` = 200 px, level with the door's middle),
+  not at the middle of the screen: that is why a shut door shows no face at any scroll.
+  `hinge` is the face of the post the leaf hangs on; the leaf stays on the swing side of it at every angle, so the
+  post and lintel are never covered. Doors open INTO the room and lie on its back wall. The exception is a
+  hand-made doorway painted with a deep recess for its leaf (the hall, the library, Bellmourn): `out: true` swings
+  it out into the recess, whose back wall is coursed (`recessWall`, tools/art/env.mjs) so the leaf lies on masonry.
+  Where a room paints no jamb, `frame: 'timber' | 'hall' | 'stone'` stands a post and head behind the leaf.
+  Pictures come from `tools/art/door.mjs` (`door` atlas, frames `<kind>_<D>x<H>_<face|edge>_<band>`, three light
+  bands, and `frame_<mat>_<H>`); `tools/bake.mjs` builds every room and bakes each kind and size any doorway asks
+  for. Preview a sheet with `node tools/art/door.mjs out.png [H] [D]`. Without WebGL a door snaps from shut to open.
 * **Candle light is not baked into the rooms any more.** `candlePools` (tools/art/env.mjs) lights each candle's
   pool on its own and bakes it as a patch (`pools` atlas, `rooms[id].pools`), drawn over the back and tiles layers
   only while that candle stands (`drawPools` in src/enemies.js). Pools, the runtime glow discs (`drawLights` in
