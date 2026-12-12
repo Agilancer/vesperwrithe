@@ -105,8 +105,7 @@ export default {
     for (const c of e.cages) drawCage(ctx, e, F, c, cx, cy, armY);
     if (e.mantleObj) { const o = e.mantleObj; if (o.lie) F.drawFrame(ctx, e, 'mantle_lie', ...at(o.x, o.y), e.face > 0, null); else F.drawFrame(ctx, e, 'mantle_fly' + ((o.t >> 3) % 3), ...at(o.x, o.y), false, null); }
     // the mantle behind him (until he tears it off), the body, the chain from his fist, the burning eyes
-    const i = F.frame(e), A = F.an(e), M = A && G && F.an({ ...e, anim: 'mantle_' + e.anim });
-    if (e.ph === 1 && !(e.st === 'roar' && e.tm >= 14) && M) F.drawFrame(ctx, e, M.frames[Math.min(i, M.frames.length - 1)], sx, sy);
+    if (e.ph === 1 && !(e.st === 'roar' && e.tm >= 14)) F.drawAnim(ctx, e, sx, sy, 'mantle_' + e.anim);
     F.drawAnim(ctx, e, sx, sy);
     if (!e.remains) {
       drawChain(ctx, F, e, chainView(e), sx, sy, 0, e.flash ? null : null);

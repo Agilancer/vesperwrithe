@@ -179,3 +179,18 @@ export function contact(file, rows, { scale = 3, maxW = 1300 } = {}) {
 export function keyed(keys) { const ks = []; let t = 0; for (const [d, pose, e] of keys) { ks.push({ t, pose, e: e || 'io' }); t += d; } return { at: (tt) => track(ks, tt), len: t, ks }; }
 // sample a keyed motion into frames: times = list of ticks to sample, durs = how long each frame shows
 export const sampleAt = (K, times) => times.map((t) => K.at(t));
+
+// an animation painted in layers: o.body(p) -> { F, ...anchors (named in o.keys) }; o.layers: [{ pre, fn(p) -> Frame,
+// under }], each its own animation `<pre>_<name>` frame for frame with the body (the game draws it under or over the
+// body, or not at all: a mantle torn off, a mask broken). The contact sheet shows them laid together.
+export function layered(pk, name, poses, durs, loop, o) {
+  const list = [], ls = (o.layers || []).map(() => []);
+  poses.forEach((p, i) => { const d = Array.isArray(durs) ? durs[i] : durs, b = o.body(p); list.push({ ...b, dur: d }); (o.layers || []).forEach((l, k) => ls[k].push({ F: l.fn(p), dur: d })); });
+  pk.anim(name, list, loop, o.keys || [], { noSheet: true });
+  (o.layers || []).forEach((l, k) => pk.anim(l.pre + '_' + name, ls[k], loop, [], { noSheet: true }));
+  list.forEach((f, i) => {
+    const c = new Img(f.F.w, f.F.h); (o.layers || []).forEach((l, k) => { if (l.under) c.blit(ls[k][i].F.img, 0, 0); });
+    c.blit(f.F.img, 0, 0); (o.layers || []).forEach((l, k) => { if (!l.under) c.blit(ls[k][i].F.img, 0, 0); });
+    pk.row(name).items.push({ img: c, ox: f.F.ox, oy: f.F.oy, name: i + ':' + f.dur });
+  });
+}
