@@ -244,7 +244,7 @@ const HG = P2.hedge, LEAF = [...P2.hedge, ENV.grass[5]];
 // a hound of clipped box: a deep chest, a lean waist, a long head, ears, a tail like a plume; pose: 0 sitting, 1 the
 // leap stretched out, 2 gathered to land, 3 bare (its plinth's iron frame: the hound gone)
 function hound(k) {
-  const I = new Img(96, 72), ox = 46, oy = 70, tex = (x, y) => (Math.sin(x * 0.9 + y * 0.3) * Math.sin(y * 0.8 - x * 0.2) > 0.35 ? -0.14 : 0);
+  const I = new Img(96, 72), ox = 46, oy = 70, tex = clusters(2.5, 0.2, 11);   // clipped box: little clumps of leaf
   const S = (list, bias = 0) => pillowShapes(I, list.map(([x, y, rx, ry]) => (rx === undefined ? x : [ox + x, oy + y, rx, ry])), LEAF, { r: 5, bias, tex });
   if (k === 0) {   // sitting up on its haunches, head high, a guard dog
     S([[-12, -14, 14, 13], [-20, -6, 10, 7]], -0.12);                          // haunch, back paw
@@ -266,13 +266,13 @@ function hound(k) {
     const Ir = ENV.iron; for (const [a, b] of [[[-14, 0], [-14, -26]], [[-14, -26], [6, -40]], [[6, -40], [12, -56]], [[12, -56], [22, -46]], [[6, 0], [6, -40]], [[-14, -14], [6, -24]]]) ribbon(I, [[ox + a[0], oy + a[1]], [ox + b[0], oy + b[1]]], [3, 3], cyl(Ir, { bias: 0.1 }));
     S([[-14, -4, 7, 4], [8, -4, 6, 3]], -0.18);
   }
-  I.outline(K.ink); return [I, ox, oy];
+  despeckle(I); I.outline(K.ink); return [I, ox, oy];
 }
 function props(B) {
   for (let k = 0; k < 4; k++) { const [I, ox, oy] = hound(k); B.still('dk_hound' + k, I, ox, oy, 'hound'); }
   // a hound regrowing on its frame: leaves clumped on the iron, two stages
-  for (let k = 0; k < 2; k++) { const [I0, ox, oy] = hound(3), I = I0; const tex = (x, y) => (Math.sin(x * 0.9 + y * 0.3) > 0.3 ? -0.12 : 0);
-    pillowShapes(I, (k ? [[ox - 12, oy - 16, 12, 12], [ox + 4, oy - 30, 9, 13], [ox + 12, oy - 50, 7, 6]] : [[ox - 12, oy - 10, 9, 8], [ox + 4, oy - 24, 6, 8]]), LEAF, { r: 4, bias: -0.1, tex }); I.outline(K.ink); B.still('dk_grow' + k, I, ox, oy, 'hound'); }
+  for (let k = 0; k < 2; k++) { const [I0, ox, oy] = hound(3), I = I0; const tex = clusters(2.5, 0.2, 12 + k);
+    pillowShapes(I, (k ? [[ox - 12, oy - 16, 12, 12], [ox + 4, oy - 30, 9, 13], [ox + 12, oy - 50, 7, 6]] : [[ox - 12, oy - 10, 9, 8], [ox + 4, oy - 24, 6, 8]]), LEAF, { r: 4, bias: -0.1, tex }); despeckle(I); I.outline(K.ink); B.still('dk_grow' + k, I, ox, oy, 'hound'); }
   // a ducat in the air, four turns (face, three-quarter, edge, three-quarter)
   for (let k = 0; k < 4; k++) { const I = new Img(18, 18), rx = [7, 5, 2, 5][k]; pillowShapes(I, [[9, 9, rx, 7]], K.gold, { r: 3, bias: 0.1 }); if (k !== 2) I.rect(9 - (k === 1 ? 1 : 0) - 1, 7, 2, 4, K.gold[2]); I.outline(K.ink); B.still('dk_coin' + k, I, 9, 9, 'coin'); }
   // the glint where a ducat will land: a dithered gold star on the ground, two sizes
@@ -282,7 +282,8 @@ function props(B) {
   // the periwig flung away: tumbling (two turns) and lying on the lawn
   for (let k = 0; k < 3; k++) { const I = new Img(60, 50), c = [30, 26];
     const list = k === 2 ? [[18, 38, 12, 8], [30, 36, 13, 9], [42, 39, 11, 7], [24, 30, 10, 8], [36, 30, 10, 8]] : [[30, 18, 13, 10], [20, 26, 10, 10], [40, 26, 10, 10], [24, 36, 9, 8], [36, 36, 9, 8], [30, 30, 10, 9]].map(([x, y, a, b]) => k ? [60 - x, 50 - y, a, b] : [x, y, a, b]);
-    pillowShapes(I, list, K.wig, { r: 5, tex: (x, y) => (Math.sin(x * 0.7) * Math.sin(y * 0.6) > 0.45 ? -0.12 : 0) }); I.outline(K.ink); B.still('dk_wig' + k, I, 30, k === 2 ? 46 : 26, 'wig'); }
+    // in curls, as it sat on his head: each roll pillowed on its own, the far ones first and darker
+    list.forEach(([x, y, rx, ry], i) => pillowShapes(I, [[x, y, rx, ry]], K.wig, { r: Math.min(rx, ry) * 0.8, bias: -0.12 + i * 0.03 })); I.outline(K.ink); B.still('dk_wig' + k, I, 30, k === 2 ? 46 : 26, 'wig'); }
   // the burst rivet: a gilt boss spinning off
   { const I = new Img(14, 14); pillowShapes(I, [[7, 7, 5, 5]], K.gold, { r: 3, bias: 0.1 }); I.outline(K.ink); B.still('dk_rivet', I, 7, 7, 'wig'); }
   // a blade dropped point first into the lawn (where they fall when he dies), as it stands
@@ -336,7 +337,7 @@ function gardenList() {
     pillowShapes(I, [[w - 11, 6, 8, 6]], GLD, { r: 4, bias: -0.18 }); I.rect(w - 12, 0, 3, 2, GLD[3]);
     list.push(['wall', I, w / 2, h]); }
   // a clipped yew: three balls up a stem, the last a point
-  { const w = 64, h = 168, I = new Img(w, h), Y = P2.hedge, tex = (x, y) => (Math.sin(x * 0.8 + y * 0.4) * Math.sin(y * 0.7) > 0.4 ? -0.1 : 0);
+  { const w = 64, h = 168, I = new Img(w, h), Y = P2.hedge, tex = clusters(3, 0.16, 21);
     I.rect(w / 2 - 3, 40, 6, h - 40, ENV.bark[2]); I.rect(w / 2 - 3, 40, 2, h - 40, ENV.bark[3]);
     for (const [y, r] of [[h - 30, 28], [h - 88, 22], [h - 134, 16]]) pillowShapes(I, [[w / 2, y, r, r * 0.9]], Y, { r: 10, bias: -0.04, tex });
     pillowPoly(I, [[w / 2 - 8, 26], [w / 2 + 8, 26], [w / 2, 2]], Y, { r: 4, tex });

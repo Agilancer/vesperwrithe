@@ -218,6 +218,8 @@ export function drawSky(ctx, cx, cy) {
     // the whole land (map x), so the skyline runs on unbroken from room to room; `at` pins one picture (the castle)
     const m = themeMeta(G.room.sky || th), lift = G.rh - G.wh - cy, gx = cx + (G.room.mapX || 0) * 640;
     for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    // a view deeper than the night picture (a boss's garden in the wide view): its horizon band (palette sky[5]) carries on down
+    if (G.wh > S.night.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, S.night.h, G.ww, G.wh - S.night.h); }
     for (const L of G.room.skyl || m.sky || []) { const s = S[L.s]; if (!s) continue; const y = L.top !== undefined ? L.top : G.wh - L.y + lift * L.p;
       if (L.at !== undefined) ctx.drawImage(s.img, Math.round(G.ww / 2 + L.at - gx * L.p), Math.round(y)); else tileX(ctx, s, -gx * L.p - t * (L.drift || 0), y); }
   } else if (G.room.gen) {
