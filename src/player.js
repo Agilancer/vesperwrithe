@@ -115,7 +115,7 @@ export function updatePlayer() {
   if (p.kickT > 0) p.kickT--; if (p.flingT > 0) p.flingT--;
   // water and molten metal: what is under the surface at his feet
   const wet = liquidAt(p.x, p.y - 4);
-  if (wet && !p.dead && !(wet.kind === 'water' ? s.abil.tide : s.abil.ward)) {
+  if (wet && !p.dead && !(wet.kind === 'water' ? s.abil.tide || wet.wade : s.abil.ward)) {   // a ford's shallows (wade) are walked through
     if (wet.kind === 'lava') hurtPlayer(20, p.x + p.face); else if (!G.msg || G.msg.t > 60) G.msg = { text: 'THE WATER IS TOO DEEP AND TOO COLD.', t: 0 };
     p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.state = 'idle'; G.fade = 1; return;
   }

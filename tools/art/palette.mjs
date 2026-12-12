@@ -96,6 +96,39 @@ export const ENV = {
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
 
+// The City State of Phobos: the liveries of Velscour's own (blood red, royal blue, white with skulls, forest green, grey
+// with gold: the owner's five; royal blue and grey-with-gold are never put on one figure or in one district), the
+// thieves' leathers and rags, the mages' robes and their fires, and the city's dead. Every ramp dark -> light, shadows
+// to plum and night blue, lights warm (or to the moon's teal for the cold ones).
+export const PHOBOS = {
+  blood: ramp('#22040f', '#480a1c', '#76122a', '#a41f30', '#cc3c3c', '#ec7058'),          // his blood red: tabards, cloaks, plumes
+  royal: ramp('#0c0a26', '#141a52', '#1e2e88', '#2c4cb6', '#4e78d8', '#94b8f2'),           // royal blue (the Rise's guard)
+  bone: ramp('#2e2838', '#5a5262', '#8e8692', '#bdb6b4', '#e2dccc', '#fcf8ea'),             // white with skulls
+  forest: ramp('#081216', '#0e241c', '#183e24', '#285a2c', '#3e7a38', '#6ca452'),           // forest green (the Wharf's and the Steps')
+  grey: ramp('#121219', '#24242f', '#3c3c4a', '#5a5a68', '#80808c', '#b0b0b6'),             // the grey of grey-with-gold (gold from ENV.gold)
+  plate: ramp('#0e0f1c', '#1c2034', '#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'), // the knights' plate: blue-black shadow, one cold glint
+  black: ramp('#060509', '#100d17', '#1c1726', '#2c2438', '#443850', '#64587a'),            // the black knight's blacked iron
+  leather: ramp('#140a0c', '#26141a', '#3c2020', '#583026', '#7a4630', '#9e6440'),          // jerkins, belts, scabbards
+  rag: ramp('#100c12', '#1e1820', '#2e2630', '#423842', '#5a4e56', '#76686c'),              // the thieves' greys and soot
+  ochre: ramp('#2a1408', '#52280c', '#7e4414', '#a8661e', '#cc8e34', '#ecbe62'),            // the Chain Duke's men: an ochre sash
+  hose: ramp('#14101c', '#221c2e', '#342a44', '#4a3e5c', '#645676'),                         // breeches and hose under the liveries
+  violet: ramp('#12061c', '#240c34', '#3c1450', '#58206c', '#7a348a', '#a058aa'),           // the evil mages' robes
+  ember: ramp('#1a0606', '#3a0c0a', '#62160e', '#8e2a12', '#bc4a18', '#e47a2c'),            // the pyromancers' robes
+  frost: ramp('#0a1024', '#142246', '#1e3c6a', '#30608e', '#5290b0', '#94c6d6'),            // the rime magi
+  storm: ramp('#0c0c1e', '#16183a', '#22285a', '#343e7a', '#505e9c', '#7c8cc0'),            // the storm magi: slate indigo
+  grave: ramp('#080c0e', '#101a1a', '#1a2a26', '#283c34', '#3c5444', '#587056'),            // the necromancers' black-green
+  ash: ramp('#16141a', '#2a2630', '#423c46', '#5e5660', '#7e7680', '#a8a0a4'),              // the augurs' ash grey; the burnt
+  necro: ramp('#0a2014', '#164a24', '#2a7a30', '#58b03c', '#9ade5a', '#e2ffa8'),            // grave-light: necromancy's green fire
+  spark: ramp('#3a3c9a', '#6a7ee0', '#a8c4ff', '#e4f2ff', '#ffffff'),                       // lightning
+  rune: ramp('#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'),                        // wards and blinks
+  char: ramp('#07050a', '#130d12', '#22161a', '#36221e', '#4e3224', '#6c4630'),             // burnt flesh and charcoal
+  plague: ramp('#1a1a10', '#30301a', '#4c4a24', '#6c6630', '#908642', '#b8aa5c'),           // plague flesh, yellowed
+  boil: ramp('#3a1a14', '#6e3020', '#a04e2c', '#d0844a'),                                    // its boils
+  drowned: ramp('#0e1422', '#1a2638', '#2a3e50', '#405a68', '#5e7a84', '#88a2a4'),          // the drowned: blue-grey, bloated
+  rope: ramp('#1e140e', '#3a2818', '#5c4426', '#806238', '#a8884e'),                         // noose and banner cord
+  smear: ramp('#6a3a5a', '#b67890', '#eac2c6', '#fff6f0'),                                   // the light a foe's blade leaves (warm, not the hero's blue)
+};
+
 // The bosses of the observatory, the ramparts, the oubliette, the keep and the spire (tools/art/bosses/: observatory,
 // ramparts, oubliette, keep, spire). Shadows lean to plum and night blue, lights to warm or to the moon's teal.
 export const BOSSES_4 = {
@@ -226,6 +259,24 @@ export const ARMS = {
   plum: ramp('#1c0a1e', '#36123a', '#562054', '#7c3a6e', '#a8608c'),            // dyed cloth and lacquer, a redder purple than the scarf
   teal: ramp('#081822', '#0e2e38', '#16504e', '#2a7a6a', '#56aa8e'),
   ochre: ramp('#2a160e', '#5a3414', '#8e5a1c', '#c08a2c', '#e8be5a'),
+};
+
+// The folk of Bellmourn (tools/art/folk.mjs): what they wear and the skins they wear it in. Same rule as every ramp: dark to
+// light, shadows to plum or night blue, lights warm. Kept apart from the hero's petrol coat and purple scarf.
+export const FOLK = {
+  skinD: ramp('#24121a', '#3e1f20', '#5e3126', '#80482f', '#a2653e', '#c4875a'),   // deep brown skin (the smith, the lapidary)
+  skinP: ramp('#262232', '#454056', '#6c667c', '#958ea0', '#bdb6c0'),               // the ash-wanderer's grey pallor
+  olive: ramp('#151a12', '#232d18', '#34431f', '#4b5d2a', '#677a3a', '#8a9a58'),      // the smith's shirt
+  apron: ramp('#1a0d0e', '#331a16', '#4e2a1c', '#6c3e24', '#8e5a32', '#b07e4c'),      // smith's leather, worn pale on the bib
+  grey: ramp('#15141e', '#24232f', '#383747', '#4f4e62', '#6c6b80'),                  // trousers
+  pink: ramp('#2c0c24', '#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'),       // the smith's scarf: rose, never the hero's violet
+  ochre: ramp('#24160a', '#47300e', '#6e4c16', '#987022', '#c09634', '#e2c060'),      // the lapidary's robe
+  teal: ramp('#061614', '#0b2826', '#123e3a', '#1c5a52', '#2a7a6c', '#46a08a'),       // his turban and stole
+  blonde: ramp('#2e1e0c', '#5a3e16', '#8a6420', '#b88e34', '#e0b858', '#f8e09a'),     // the armorer's hair
+  indigo: ramp('#0e0a20', '#1a1438', '#281f56', '#3a2e78', '#52449a', '#7262b8'),     // the enchanter's robe
+  cream: ramp('#3c3028', '#66563e', '#94805c', '#bfac84', '#e2d6b2'),                  // homespun linen
+  black: ramp('#07060c', '#0f0e18', '#1a1826', '#282638', '#3c3a50'),                 // the ash-wanderer's coat
+  slate: ramp('#0a0c16', '#141a2a', '#202a40', '#2e3c58', '#43567a'),                 // the armorer's tabard
 };
 
 // The garrison and the household (src/foes/{knights,servants,constructs,casters}.js): armour, livery, porcelain,
@@ -438,4 +489,16 @@ export const FOES_ELEMENTS = {
   owl: ramp('#1a1212', '#382820', '#5c442e', '#846842', '#b2925a', '#dec48a'),
   harpy: ramp('#0e161e', '#1a2a36', '#2a424e', '#446266', '#688a80', '#a2bea6'),
   jelly: ramp('#26184a', '#46387a', '#7064a8', '#a49ed0', '#dad6f0'),
+};
+
+// ---- the bosses of five districts of Phobos (the Bone Yards, the Barracks Ward, the Mages' Rise, Dukes' Row, the
+// Castle Approach): blackened plate, Velscour's blood red, grave flesh, wolf's fur and the Rise's cold fire.
+export const PHOBOS_B2 = {
+  plate: ramp('#07070e', '#12121e', '#20202f', '#333447', '#4d4f66', '#737891', '#a8aec0'),     // blackened plate: a cold grey crest on the lit edge
+  red: ramp('#1a0410', '#3a0818', '#621024', '#8e1c2c', '#bc3438', '#e2684e'),                  // his blood-red livery
+  fur: ramp('#0a070c', '#1a1218', '#2c2026', '#423236', '#5e4a46', '#806a5c', '#a68e78'),       // the hound's grizzled coat
+  pale: ramp('#2a1828', '#4e3240', '#7a5660', '#a8848a', '#d2b6b2', '#f0e0d6'),                 // a duke's powdered skin
+  cold: ramp('#061220', '#0c2c3c', '#145252', '#20806e', '#40b494', '#8ee8c4', '#e4fff0'),       // the Rise's cold fire
+  grave: ramp('#120c14', '#221824', '#382a34', '#544248', '#74625e', '#988676', '#beae96'),      // grave flesh gone to clay
+  hedge: ramp('#040c0c', '#081a16', '#10281e', '#1a3a26', '#285030', '#3c6a3a'),                // clipped yew in the dark
 };

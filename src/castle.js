@@ -62,24 +62,24 @@ export const GATES = {
 // Oubliette from the Ossuary, the Undercroft and the Chapel), and the passages below join neighbours a second way.
 // The order he can find them in is worked out below (SPHERES) and checked room by room by tools/check_castle.mjs.
 export const AREAS = [
-  { k: 3, id: 'cloister', name: 'Marble Cloister', box: [13, -6, 18, 14], gate: 'none', gives: 'slide', spot: 'mid', boss: 'The Marble Warden' },
-  { k: 4, id: 'undercroft', name: 'The Undercroft', box: [13, 8, 18, 14], from: ['cloister'], gate: 'slide', gives: 'dive', boss: 'The Larder Butcher' },
-  { k: 5, id: 'chapel', name: 'Royal Chapel', box: [31, -6, 18, 14], from: ['cloister'], gate: 'raven', gives: 'sigil', boss: 'The Hollow Abbess' },
-  { k: 6, id: 'stacks', name: 'The Long Library', box: [49, -6, 18, 14], from: ['chapel'], gate: 'seal', gives: 'glass', spot: 'mid', boss: 'The Last Archivist' },
-  { k: 7, id: 'lab', name: "Alchemist's Laboratory", box: [67, -6, 18, 14], from: ['stacks'], gate: 'fake', gives: 'mist', boss: 'The Homunculus Choir' },
-  { k: 8, id: 'aqueduct', name: 'Drowned Aqueduct', box: [67, 8, 18, 14], from: ['lab'], gate: 'grate', gives: 'tide', boss: 'The Sluice Leviathan' },
-  { k: 9, id: 'ossuary', name: 'Ossuary Catacombs', box: [49, 8, 18, 14], from: ['stacks'], gate: 'dive', gives: 'life', boss: 'The Bone Colossus' },
-  { k: 10, id: 'armoury', name: 'The Armoury', box: [85, -6, 18, 14], from: ['lab'], gate: 'dive', gives: 'kick', spot: 'mid', boss: 'The Twin Castellans' },
-  { k: 11, id: 'conservatory', name: 'Thorn Conservatory', box: [85, -20, 18, 14], from: ['armoury'], gate: 'kick', gives: 'grapple', spot: 'mid', boss: 'Mother Nettle' },
-  { k: 12, id: 'menagerie', name: 'The Menagerie', box: [103, -6, 18, 14], from: ['armoury'], gate: 'grapple', gives: 'wolf', boss: 'The Chimera' },
-  { k: 13, id: 'mirrors', name: 'Gallery of Mirrors', box: [103, 8, 18, 14], from: ['menagerie'], gate: 'wolf', gives: 'shade', boss: 'The Reflection' },
-  { k: 14, id: 'foundry', name: 'The Foundry', box: [85, 8, 18, 14], from: ['aqueduct'], gate: 'tide', gives: 'ward', boss: 'The Forge Tyrant' },
-  { k: 15, id: 'clock', name: 'Clockwork Tower', box: [67, -20, 18, 14], from: ['conservatory'], gate: 'ward', gives: 'leap', spot: 'mid', boss: 'The Pendulum Knight' },
-  { k: 16, id: 'observatory', name: 'Frozen Observatory', box: [49, -20, 18, 14], from: ['stacks'], gate: 'leap', gives: 'wing', boss: 'The Starless Seer' },
-  { k: 17, id: 'ramparts', name: 'Outer Ramparts', box: [103, -20, 18, 14], from: ['menagerie'], gate: 'leap', gives: 'gaolkey', boss: 'The Rampart Wyvern' },
-  { k: 18, id: 'oubliette', name: 'The Oubliette', box: [31, 8, 18, 14], from: ['ossuary'], gate: 'gaol', gives: 'lantern', boss: 'The Gaoler' },
-  { k: 19, id: 'keep', name: 'The Castle Keep', box: [13, -20, 18, 14], from: ['cloister'], gate: 'dark', gives: 'keepboss', boss: 'The Black Seneschal' },
-  { k: 20, id: 'spire', name: 'The Throne Spire', box: [31, -20, 18, 14], from: ['keep'], gate: 'keep', gives: null, boss: 'Velscour, the Dark Lord' },
+  { k: 3, id: 'cloister', name: 'Marble Cloister', box: [13, -3, 10, 7], gate: 'none', gives: 'slide', spot: 'mid', boss: 'The Marble Warden' },
+  { k: 4, id: 'undercroft', name: 'The Undercroft', box: [13, 4, 10, 7], from: ['cloister'], gate: 'slide', gives: 'dive', boss: 'The Larder Butcher' },
+  { k: 5, id: 'chapel', name: 'Royal Chapel', box: [23, -3, 10, 7], from: ['cloister'], gate: 'raven', gives: 'sigil', boss: 'The Hollow Abbess' },
+  { k: 6, id: 'stacks', name: 'The Long Library', box: [33, -3, 10, 7], from: ['chapel'], gate: 'seal', gives: 'glass', spot: 'mid', boss: 'The Last Archivist' },
+  { k: 7, id: 'lab', name: "Alchemist's Laboratory", box: [43, -3, 10, 7], from: ['stacks'], gate: 'fake', gives: 'mist', boss: 'The Homunculus Choir' },
+  { k: 8, id: 'aqueduct', name: 'Drowned Aqueduct', box: [43, 4, 10, 7], from: ['lab'], gate: 'grate', gives: 'tide', boss: 'The Sluice Leviathan' },
+  { k: 9, id: 'ossuary', name: 'Ossuary Catacombs', box: [33, 4, 10, 7], from: ['stacks'], gate: 'dive', gives: 'life', boss: 'The Bone Colossus' },
+  { k: 10, id: 'armoury', name: 'The Armoury', box: [53, -3, 10, 7], from: ['lab'], gate: 'dive', gives: 'kick', spot: 'mid', boss: 'The Twin Castellans' },
+  { k: 11, id: 'conservatory', name: 'Thorn Conservatory', box: [53, -10, 10, 7], from: ['armoury'], gate: 'kick', gives: 'grapple', spot: 'mid', boss: 'Mother Nettle' },
+  { k: 12, id: 'menagerie', name: 'The Menagerie', box: [63, -3, 10, 7], from: ['armoury'], gate: 'grapple', gives: 'wolf', boss: 'The Chimera' },
+  { k: 13, id: 'mirrors', name: 'Gallery of Mirrors', box: [63, 4, 10, 7], from: ['menagerie'], gate: 'wolf', gives: 'shade', boss: 'The Reflection' },
+  { k: 14, id: 'foundry', name: 'The Foundry', box: [53, 4, 10, 7], from: ['aqueduct'], gate: 'tide', gives: 'ward', boss: 'The Forge Tyrant' },
+  { k: 15, id: 'clock', name: 'Clockwork Tower', box: [43, -10, 10, 7], from: ['conservatory'], gate: 'ward', gives: 'leap', spot: 'mid', boss: 'The Pendulum Knight' },
+  { k: 16, id: 'observatory', name: 'Frozen Observatory', box: [33, -10, 10, 7], from: ['stacks'], gate: 'leap', gives: 'wing', boss: 'The Starless Seer' },
+  { k: 17, id: 'ramparts', name: 'Outer Ramparts', box: [63, -10, 10, 7], from: ['menagerie'], gate: 'leap', gives: 'gaolkey', boss: 'The Rampart Wyvern' },
+  { k: 18, id: 'oubliette', name: 'The Oubliette', box: [23, 4, 10, 7], from: ['ossuary'], gate: 'gaol', gives: 'lantern', boss: 'The Gaoler' },
+  { k: 19, id: 'keep', name: 'The Castle Keep', box: [13, -10, 10, 7], from: ['cloister'], gate: 'dark', gives: 'keepboss', boss: 'The Black Seneschal' },
+  { k: 20, id: 'spire', name: 'The Throne Spire', box: [23, -10, 10, 7], from: ['keep'], gate: 'keep', gives: null, boss: 'Velscour, the Dark Lord' },
 ];
 // Second ways between neighbouring areas: a short passage with a gate in it, walked from either side. Some are another
 // road into an area (the Gallery of Mirrors from the Foundry, the Outer Ramparts from the Conservatory); the rest are
@@ -282,7 +282,7 @@ const sphereOf = (g) => Math.min(...NEEDS[g].map((n) => SPHERES.abil[n] ?? 99));
 // ---------------------------------------------------------------- the whole castle
 const ITEMS = ['life', 'life', 'mana'];
 function layout() {
-  for (const A of AREAS) { A.rooms = []; A.target = 172; }
+  for (const A of AREAS) { A.rooms = []; A.target = 43; }
   const lib = ROOMS.library, hall = ROOMS.hall;
   // The hall's gallery opens east onto the cloister walk, and that onto the Marble Cloister; a passage below joins the
   // cloister to the sealed door at the east end of the hall's ground floor (the Black Iron Sigil opens it, from the
@@ -300,7 +300,7 @@ function layout() {
   passage.fixed = false; const under = place(C3, 13, 1, 2, 1, 'room'); link(passage, 12, 1, under, 13, 1); passage.fixed = true;
   link(v, 13, 0, under, 13, 1);
   C3.rooms.splice(C3.rooms.indexOf(walk), 1); grow(C3, R3); bossRooms(C3, R3); C3.rooms.unshift(walk);   // the walk takes no part in the growing
-  for (const A of AREAS.slice(1)) { const R = rng(1000 + A.k); attachVestibule(A, R); grow(A, R); bossRooms(A, R); }
+  for (const A of AREAS.slice(1)) { const R = rng(1000 + A.k); attachVestibule(A, R); grow(A, R); bossRooms(A, R); if (A.id === 'stacks') placeLibrary(); }
   const RP = rng(4004), passes = [];
   for (const [a, b, g] of PASSAGES) { const v = passageBetween(AREA[a], AREA[b], g, RP); if (v) passes.push(v); else console.warn('no passage between ' + a + ' and ' + b); }
   solve(passes);
@@ -338,6 +338,10 @@ function layout() {
     // chests: one in about every fifth room, some with arms, most with gold
     for (const r of A.rooms) if (r.kind === 'room' && R() < 0.2) r.chest = R() < 0.3 ? 'arms' : 'gold';
   }
+}
+// The Library, placed as soon as the stacks have grown (before their neighbours crowd round them)
+function placeLibrary() {
+  const lib = ROOMS.library;
   // The Library, where the librarian keeps his desk, stands deep in the Long Library: off one of the deeper rooms of
   // the stacks, with a place to rest beyond its far door.
   {

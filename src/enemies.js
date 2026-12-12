@@ -11,6 +11,7 @@ import { sfx } from './audio.js';
 import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
 import { spawnFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith } from './foes.js';
+import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
 // deeper into the castle they stand. Recoloured once per area, the last few kept.
@@ -38,7 +39,7 @@ export function zst(z) {
 }
 // the locked things: shut means its cells are solid
 const setBar = (o, open) => { const r = G.room; for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) r.set(x, y, open ? T.AIR : T.SOLID); o.open = open; };
-const flag = (f) => !!(G.save.abil[f]);
+const flag = (f) => (typeof f === 'function' ? f(G.save) : !!(G.save.abil[f]));   // a gate may ask more than one relic (the Castle Gate of Phobos: how many lords are dead)
 
 // ---- room furniture
 export function spawnRoom() {
@@ -72,6 +73,7 @@ export function spawnRoom() {
   if (r.kind === 'warp') G.save.warps[r.id] = 1;
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
+    if (e.type === 'boss' && G.save.bosses[r.area] && BOSSES[r.area] && BOSSES[r.area].remains) { spawnBoss(r.area, e.x, e.y, roomLv(r)); continue; }   // a beaten boss that leaves something behind (its body, its arena's fittings): asleep for good, never G.boss
     if (e.type === 'boss' && !G.save.bosses[r.area]) {
       const mb = spawnBoss(r.area, e.x, e.y, roomLv(r)); if (mb) { G.boss = mb; continue; }   // its own boss, once it is built
       const z = { kind: 'guard', boss: true, name: e.name, lv: roomLv(r), atlas: tintedZombies('boss'), x: e.x + 90, y: e.y, vx: 0, face: -1, state: 'idle', at: 0, flash: 0, cd: 60, block: 0, asleep: true };
@@ -91,7 +93,8 @@ function updateBar(e, p) {
   }
   if (!e.open && e.needs && flag(e.needs)) setBar(e, true);   // opened by what he has just found
   if (e.open || !e.text) return;
-  if (p.x + 20 > x0 && p.x - 20 < x1 && p.y > y0 - 10 && p.y < y1 + 40) { if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
+  const text = typeof e.text === 'function' ? e.text(G.save) : e.text;
+  if (p.x + 20 > x0 && p.x - 20 < x1 && p.y > y0 - 10 && p.y < y1 + 40) { if (!G.msg || G.msg.text !== text) { G.msg = { text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
 }
 // The rotten bridge holds for a while once he is on it, then all of it goes. A long way down, then it is back as it was.
 function updateBridge(e, p) {
@@ -137,6 +140,7 @@ function updateProps() {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
       if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; const r = RELICS[e.abil]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); G.freeze = Math.max(G.freeze, 10); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); }
     }
+    if (e.type === 'folk') { updateFolk(e); continue; }   // the folk of Bellmourn (src/folk.js)
     if (e.type === 'npc' && Math.abs(p.x - e.x) < 30 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead && !p.atk) {   // the librarian: walk up to his desk and press up
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
     }
@@ -293,17 +297,18 @@ function updateZombies() {
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }
-export function updateEnemies() { updateProps(); updateZombies(); updateFoes(bossDown); }
+export function updateEnemies() { updateProps(); townTick(); updateZombies(); updateFoes(bossDown); }
 
 export function drawProps(ctx, cx, cy) {
-  const P = ART.atlases.props.anims;
+  const P = ART.atlases.props.anims; drawTownBack(ctx, cx, cy);
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
+    else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
-    else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) draw(ctx, 'props', 'relic_' + e.abil, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); }
+    else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil; draw(ctx, ART.atlases.props.frames[rf] ? 'props' : 'phobos', rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // a land's keys and levers: atlas phobos
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }
     else if (e.type === 'bar') drawBar(ctx, e, cx, cy);
     else if (e.type === 'ring') { const g = ART.atlases.gates; if (g) { for (let yy = 2 * TILE; yy < e.y; yy += 16) draw(ctx, 'gates', 'chain', x - 2, yy - cy); draw(ctx, 'gates', 'ring', x, y); } else { ctx.fillStyle = '#93a3b8'; ctx.fillRect(x - 6, y, 12, 2); ctx.fillRect(x - 6, y + 10, 12, 2); ctx.fillRect(x - 6, y, 2, 12); ctx.fillRect(x + 4, y, 2, 12); } }
@@ -316,6 +321,7 @@ export function drawProps(ctx, cx, cy) {
 }
 function drawBar(ctx, e, cx, cy) {
   const x0 = e.x0 * TILE - cx, y0 = e.y0 * TILE - cy, w = (e.x1 - e.x0 + 1) * TILE, h = (e.y1 - e.y0 + 1) * TILE, x = e.x - cx, y = e.y - cy, g = !!ART.atlases.gates, k = e.kind;
+  if (e.look) { if (!e.open) draw(ctx, e.atlas || 'phobos', e.look, x, y); return; }   // a land's own gates (src/phobos.js), drawn whole while shut
   if (k === 'grate') { if (g) draw(ctx, 'gates', 'grate', x, y); else for (let i = 0; i < 4; i++) { ctx.fillStyle = '#232a40'; ctx.fillRect(x0 + 1 + i * 4, y0, 2, h); } }
   else if (k === 'portc') { if (!e.open) { if (g) draw(ctx, 'gates', 'portc', x, y); else { ctx.fillStyle = '#3a4560'; ctx.fillRect(x0, y0, w, h); } } }
   else if (k === 'seal') { if (!e.open) draw(ctx, 'props', 'seal', x, y); }

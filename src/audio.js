@@ -27,6 +27,9 @@ const SFX = {
   door: () => { noise(0.5, 0.3, 200, 80, 1, 'lowpass'); tone('sine', 60, 40, 0.5, 0.3); },
   // an oak door: iron hinges groan as it starts to move, it knocks against its stop, it slams shut
   creak: () => { tone('sawtooth', 150, 260, 0.42, 0.05, { a: 0.05 }); tone('sawtooth', 223, 330, 0.36, 0.035, { a: 0.06, at: 0.05 }); noise(0.4, 0.08, 1100, 1700, 9, 'bandpass'); noise(0.3, 0.12, 260, 120, 1, 'lowpass', 0.12); },
+  // the smith's yard: hammer on hot iron over the anvil's ring, and the quench
+  anvil: () => { tone('triangle', 1870, 1830, 0.42, 0.06); tone('sine', 2490, 2470, 0.3, 0.035); noise(0.05, 0.16, 2600, 900, 2); tone('sine', 140, 70, 0.08, 0.12); },
+  hiss: () => { noise(1.2, 0.1, 5400, 2600, 0.7); noise(0.25, 0.08, 900, 300, 1, 'lowpass'); },
   knock: () => { tone('sine', 120, 60, 0.14, 0.22); noise(0.09, 0.2, 700, 180, 1, 'lowpass'); },
   slam: () => { noise(0.45, 0.55, 420, 50, 1, 'lowpass'); tone('sine', 85, 32, 0.4, 0.55); tone('square', 58, 40, 0.12, 0.12); noise(0.12, 0.18, 2400, 900, 4, 'bandpass', 0.02); }, die: () => { [392, 370, 330, 294, 262, 196].forEach((f, i) => tone('sawtooth', f, f * 0.97, 0.5, 0.12, { at: i * 0.22 })); },
 };
@@ -40,8 +43,10 @@ const pad = (n, t, dur, vol) => { for (const [m, d] of [[1, 0], [2, 3], [0.5, -4
 const bell = (n, t, vol) => { for (const [m, v] of [[1, 1], [2.76, 0.35], [5.4, 0.14]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(n) * m; env(g, t, 0.004, 2.4 / m + 0.4, vol * v); o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + 3); } };
 const bass = (n, t, dur, vol) => { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = hz(n) / 2; f.type = 'lowpass'; f.frequency.value = 420; env(g, t, 0.01, dur, vol); o.connect(f); f.connect(g); g.connect(musicGain); o.start(t); o.stop(t + dur + 0.05); };
 // chords as [root, third, fifth] above D2; each bar arpeggiates its chord in a set figure
-const CH = { Dm: [12, 15, 19], Bb: [8, 12, 15], Gm: [5, 8, 12], A: [7, 11, 14], F: [3, 7, 12], C: [10, 14, 17], Em7b5: [2, 5, 8], A7: [7, 11, 17] };
+const CH = { Dm: [12, 15, 19], Bb: [8, 12, 15], Gm: [5, 8, 12], A: [7, 11, 14], F: [3, 7, 12], C: [10, 14, 17], Em7b5: [2, 5, 8], A7: [7, 11, 17], Am: [7, 10, 14] };
 const SONGS = {
+  // Bellmourn: the town at night, in the major, slow enough to walk to; the bell over it
+  town: { bpm: 76, bars: ['F', 'C', 'Dm', 'Bb', 'F', 'Am', 'Gm', 'C'], fig: [0, -1, 1, -1, 2, -1, 1, -1, 0, -1, 1, -1, 2, -1, 1, -1], mel: [[31, 0, 0, 0, 29, 0, 27, 0, 0, 0, 29, 0, 31, 0, 0, 0], [34, 0, 0, 0, 0, 0, 31, 0, 29, 0, 0, 0, 26, 0, 0, 0], [29, 0, 0, 0, 31, 0, 29, 0, 27, 0, 0, 0, 24, 0, 0, 0], [26, 0, 0, 0, 27, 0, 29, 0, 0, 0, 0, 0, 32, 0, 0, 0], [31, 0, 0, 0, 34, 0, 36, 0, 0, 0, 34, 0, 31, 0, 0, 0], [36, 0, 0, 0, 0, 0, 34, 0, 31, 0, 0, 0, 26, 0, 0, 0], [29, 0, 0, 0, 31, 0, 32, 0, 0, 0, 31, 0, 29, 0, 0, 0], [26, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 0]], bellMel: true, padVol: 0.045 },
   // the road: slow, bare, a bell over open fifths and wind
   road: { bpm: 66, bars: ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'Gm', 'Em7b5', 'A'], fig: [0, -1, -1, -1, 2, -1, -1, -1, 1, -1, -1, -1, 2, -1, 0, -1], mel: [[24, 0, 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 27, 0, 0, 0], [24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0], [20, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 24, 0, 0, 0], [23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 0, 19, 0], [24, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 31, 0, 0, 0], [29, 0, 0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 26, 0, 0, 0], [26, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 20, 0, 0, 0], [21, 0, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0]], bellMel: true, padVol: 0.05 },
   // the hall: a driving minor toccata figure with a singing line over it

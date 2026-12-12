@@ -40,8 +40,9 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **Castle Velscour, all twenty areas**: the hand-made Vesper Road, Grand Entrance and Library, then eighteen
   more grown from `src/castle.js`: the Marble Cloister, Undercroft, Royal Chapel, Long Library stacks, Alchemist's
   Laboratory, Drowned Aqueduct, Ossuary, Armoury, Thorn Conservatory, Menagerie, Gallery of Mirrors, Foundry,
-  Clockwork Tower, Frozen Observatory, Outer Ramparts, Oubliette, Castle Keep and the Throne Spire. About 1,300
-  rooms over some 3,200 map screens (roughly three times the genre's benchmark castle), laid out from a fixed
+  Clockwork Tower, Frozen Observatory, Outer Ramparts, Oubliette, Castle Keep and the Throne Spire. About 500
+  rooms over some 1,000 map screens (each area cut to a quarter of its first size: bigger than the genre's
+  benchmark castle, not three times it), laid out from a fixed
   seed so every journey walks the same castle. Each area is shut behind a gate (slide tunnel, iron seal, false
   wall, grate, flooded hall, cracked floor, smooth shaft, ring chasm, crumbling bridge, spirit gate, molten floor,
   high hatch, gaol door, dark ward, the keep door) and ends with a boss behind a portcullis. The castle opens out

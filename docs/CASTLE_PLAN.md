@@ -1,6 +1,7 @@
 # Castle Velscour: the full plan
 
-The owner's brief: a castle about three times the size of Symphony of the Night, 20 areas, 100 enemies,
+The owner's brief: a castle about three times the size of Symphony of the Night (since cut: each area is a quarter
+of that, about 500 rooms over 1,000 screens, still bigger than SotN), 20 areas, 100 enemies,
 16 unique boss fights, 800 pieces of gear (mostly weapons), a dozen or more abilities that gate a
 non-linear map, and the Dark Lord Velscour in his throne room at the top of the tower above the keep.
 The castle's full layout, its gates and its relics are built (see below); the bosses, enemies and gear land next.

@@ -1,0 +1,101 @@
+// Bellmourn, the market town on the Long Road where the journey starts, a long way west of the castle. Night, lamplight,
+// the cathedral's bell. Hand-made rooms, painted by tools/art/bellmourn.mjs; nothing hostile lives here.
+//
+// West to east, on the map's row 1 (the cathedral's tower climbs into row 0):
+//   bellmourn_lodge      the room over the Tolling Bell's stable where Lord Straker wakes: a gallery with his bed, the stair
+//   bellmourn_market     the market street: seven stalls (Garrick, Stevie, Lily, Wren, Zafir, Jamie, Fortunato)
+//   bellmourn_smithy     Homunculus's yard before his house: forge, anvil, trough, rack; Dusty sweeping
+//   bellmourn_cathedral  the cathedral's west front and its scaffolded tower, the bell up top; Silas Crane
+//   bellmourn_inn        the Tolling Bell (Bram at the door), Malakor's cart, the rest stone and the first warp stone,
+//                        then the east gate: a passage under the gatehouse he walks through
+//   bellmourn_gate       outside the walls: the Long Road east, on into the woods (woods_0)
+import { Room, ROOMS, TILE } from './rooms.js';
+import { addPlace, occ, K, FL } from './castle.js';
+
+export const PLACE = addPlace({ id: 'bellmourn', name: 'Bellmourn', land: 'Bellmourn', order: 1, lv: 0 });
+const X0 = -76;   // the town's west edge on the map
+const town = (id, name, w, h, mx, my, mw, mh, o = {}) => {
+  const r = new Room(id, name, w, h, { area: 'bellmourn', land: 'Bellmourn', lv: 0, theme: 'bellmourn', music: 'town', mapX: X0 + mx, mapY: my, mapW: mw, mapH: mh, town: true, ...o });
+  r.solid(0, h - 2, w - 1, h - 1);   // the street
+  ROOMS[id] = r; for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) occ.set(K(r.mapX + i, my + j), id);
+  return r;
+};
+const F = FL;   // the floor row of a one-cell room
+
+// Homunculus's yard, in px from the room's west edge: where he stands at each station, and where the things are.
+// Facing: at the forge he faces left (west), everywhere else right. Shared by the painter and src/folk.js.
+export const SMITHY = {
+  forge: 26 * TILE, anvil: 26 * TILE + 40, trough: 26 * TILE + 92, rack: 26 * TILE + 142,
+  // x from the room's west edge, y up from the floor (negative)
+  coals: [26 * TILE - 20, -27], bellows: [26 * TILE - 66, -18], lever: [26 * TILE - 88, -70],
+  anvilTop: [26 * TILE + 58, -24], water: [26 * TILE + 110, -14], hooks: [26 * TILE + 158, -40],
+};
+
+// ---------------------------------------------------------------- where he wakes
+{
+  const r = town('bellmourn_lodge', 'The Tolling Bell', 40, 25, 0, 1, 1, 1, { start: [8 * TILE + 8, 12 * TILE], inside: true });
+  r.solid(0, 0, 39, 1);                         // the roof timbers
+  r.solid(0, 2, 0, F - 1);                      // the west wall
+  r.solid(39, 2, 39, 17);                       // the east wall over the door
+  r.plat(1, 16, 12);                            // the gallery's boards: his bed is up here
+  r.down(17, 12, 11);                           // the stair down to the stable floor
+  r.ent('candle', 2, 12); r.ent('candle', 11, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
+  r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
+  r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2 } });
+}
+// ---------------------------------------------------------------- the market street
+{
+  const r = town('bellmourn_market', 'Bellmourn Market', 120, 25, 1, 1, 3, 1, { start: [3 * TILE, F * TILE] });
+  r.door(0, 18, 1, 5, 'bellmourn_lodge', 38, F, { leaf: { hinge: 30, top: 18 * TILE + 2 } });
+  r.door(119, 16, 1, 7, 'bellmourn_smithy', 1, F);
+  r.solid(35, 21, 37, 22); r.plat(38, 40, 21);  // a stack of crates and the cart's bed beside it
+  r.plat(33, 38, 16);                           // the cloth merchant's balcony over them
+  r.solid(70, 21, 71, 22);                      // barrels by the well
+  r.plat(66, 75, 15);                           // the well house's roof ridge... the gallery of the old guildhall
+  for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 46], ['wren', 62], ['zafir', 81], ['jamie', 97], ['fortunato', 111]]) r.ent('folk', x, F, { who });
+  r.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
+}
+// ---------------------------------------------------------------- the smithy
+{
+  const r = town('bellmourn_smithy', 'The Smithy', 80, 25, 4, 1, 2, 1, { start: [3 * TILE, F * TILE] });
+  r.door(0, 16, 1, 7, 'bellmourn_market', 118, F);
+  r.door(79, 16, 1, 7, 'bellmourn_cathedral', 1, 48);
+  r.ent('folk', 26, F, { who: 'homunculus', smith: true });
+  r.ent('folk', 50, F, { who: 'dusty' });
+  r.solid(64, 21, 66, 22); r.plat(62, 63, 21);  // the coal heap and the step onto it... a woodpile
+  r.plat(60, 70, 15);                           // the lean-to roof over the woodpile
+}
+// ---------------------------------------------------------------- the cathedral
+{
+  const r = town('bellmourn_cathedral', 'The Cathedral of Bellmourn', 40, 50, 6, 0, 1, 2, { start: [3 * TILE, 48 * TILE] });
+  r.door(0, 41, 1, 7, 'bellmourn_smithy', 78, F);
+  r.door(39, 41, 1, 7, 'bellmourn_inn', 1, F);
+  // the scaffold up the tower: boards he climbs to the belfry, where the bell hangs that tolls itself at midnight
+  for (const [x0, x1, y] of [[4, 9, 45], [11, 15, 42], [5, 10, 39], [12, 17, 36], [20, 25, 36], [27, 32, 33], [21, 26, 30], [14, 19, 27], [8, 12, 24], [14, 18, 21], [20, 25, 18], [13, 27, 14]]) r.plat(x0, x1, y);
+  r.ent('folk', 31, 48, { who: 'silas' });
+  r.ent('chest', 24, 14, { item: 'dagger' });
+}
+// ---------------------------------------------------------------- the inn, the rest stone, the warp stone, the east gate
+{
+  const r = town('bellmourn_inn', 'The East Gate', 80, 25, 7, 1, 2, 1, { start: [3 * TILE, F * TILE] });
+  r.door(0, 16, 1, 7, 'bellmourn_cathedral', 38, 48);
+  r.ent('folk', 12, F, { who: 'bram' });
+  r.ent('folk', 27, F, { who: 'malakor' });
+  r.ent('save', 41, F);
+  r.ent('warp', 51, F);
+  r.ent('folk', 60, F, { who: 'jory' });
+  r.plat(18, 22, 18);                           // the inn's sign bracket and the stable roof
+  r.solid(66, 0, 79, 15);                       // the gatehouse over the passage
+  r.door(79, 16, 1, 7, 'bellmourn_gate', 1, F, { leaf: { hinge: 80 * TILE - 30, top: 16 * TILE + 2 } });
+}
+// ---------------------------------------------------------------- outside the walls
+{
+  const r = town('bellmourn_gate', 'The Long Road', 40, 25, 9, 1, 1, 1, { start: [3 * TILE, F * TILE] });
+  r.solid(0, 0, 5, 15);                         // the gatehouse's outer arch
+  r.door(0, 16, 1, 7, 'bellmourn_inn', 78, F);
+  r.door(39, 16, 1, 7, 'woods_0', 1, F);        // on into the woods (another land; until it is built the way is not open)
+  r.ent('sign', 16, F, { text: 'THE LONG ROAD EAST. THE WOODS, THEN PHOBOS, THEN THE CASTLE.' });
+}
+
+export const TOWN_ROOMS = Object.keys(ROOMS).filter((id) => id.startsWith('bellmourn'));
+export const START_ROOM = 'bellmourn_lodge';

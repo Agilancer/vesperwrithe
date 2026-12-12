@@ -11,10 +11,15 @@ import { paintHall, hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
+import { bakeWoods, bakeWoodsSky } from './art/woods.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
 import { ROOMS } from '../src/rooms.js';
+import { TOWN_ROOMS } from '../src/town.js';
+import '../src/phobos.js';   // the City State of Phobos: its hand-made gate room joins ROOMS
+import { paintGate } from './art/phobos/gate.mjs';
+import { phobosSkies } from './art/phobos/sky.mjs';
 
 const out = 'assets';
 fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`, { recursive: true }); fs.mkdirSync(`${out}/sky`, { recursive: true });
@@ -31,12 +36,14 @@ for (const [name, file, fn] of [['gear', './art/gear.mjs', 'bakeGear'], ['fam', 
 // the generated castle: a tileset per area, and the gates and fittings every area shares
 for (const [th, t] of Object.entries(bakeTiles())) saveAtlas('tiles_' + th, t.atlas, t.meta);
 { const g = bakeGates(); saveAtlas('gates', g.atlas, g.meta); }
+// the Gallowswood (src/woods.js): its ground, trees and camp, and the cave and crypt under it
+for (const [th, t] of Object.entries(bakeWoods())) saveAtlas('tiles_' + th, t.atlas, t.meta);
 
 // Each candle's light pool is a patch over the back and tiles layers, shown only while that candle burns:
 // frames <room>_<n>_<layer> in the `pools` atlas, and rooms[id].pools = [{ at: [candle x, y], x, y, back, tiles }].
 const pools = new Atlas(1024), poolMeta = {};
 const layers = (id, painted) => {
-  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [] };
+  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [], ...(painted.smoke ? { smoke: painted.smoke } : {}) };
   const candles = ROOMS[id].ents.filter((e) => e.type === 'candle');
   (painted.pools || []).forEach((p, n) => { const o = { at: [candles[n].x, candles[n].y], x: p.x, y: p.y };
     for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
@@ -46,12 +53,16 @@ const layers = (id, painted) => {
 };
 layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
+layers('phobos_gate', paintGate(ROOMS.phobos_gate));   // the Gate of Phobos, seen from outside
 // (the pools atlas is written once every room is painted, below)
 // the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
 if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
   const m = await import('./art/library.mjs'); layers('library', m.paintLibrary(ROOMS.library));
   if (m.librarianFrames) { const L = m.librarianFrames(), a = new Atlas(256); L.frames.forEach((im, i) => a.add('librarian_' + i, im, { ox: L.ox, oy: L.oy })); saveAtlas('npc', a, { who: { librarian: { n: L.frames.length, dur: L.dur } } }); }
 }
+
+// Bellmourn, where the journey starts (src/town.js, tools/art/bellmourn.mjs)
+const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, town.paintTown(ROOMS[id]));
 
 saveAtlas('pools', pools);
 
@@ -64,6 +75,9 @@ sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
+sky('bm_roofs', town.farRoofs(), {});
+for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, {});   // the night wood, far to near, and the trunks before it
+for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: its wall, the castle over it, each district's roofs
 
 // the game's icon: Straker against the moon (browser tab, home screen, installed app)
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));
