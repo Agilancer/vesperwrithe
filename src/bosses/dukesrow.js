@@ -30,8 +30,8 @@ const PLINTHS = [27, 33, 47, 53], PH = 40;
 // the Snip's jaw as the art opens it (frame space, facing right): the rivet, the two blades' angles (dir(): 0 down,
 // 90 forward), the blades' reach from the rivet. Kept in step with poses() in tools/art/bosses/dukesrow.mjs (s2).
 const JAW = { pv: [100, -106], lo: 40, hi: 104, len: 136 };
-// the Lunge: the point is about LUNGE_TIP px out in front of him at full stretch; he drives at most LUNGE_MAX px, LUNGE_V a tick
-const LUNGE_TIP = 300, LUNGE_MAX = 280, LUNGE_V = 32;
+// the Lunge: the point is about LUNGE_TIP px out in front of him at full stretch; he drives LUNGE_MIN..LUNGE_MAX px, LUNGE_V a tick
+const LUNGE_TIP = 300, LUNGE_MIN = 72, LUNGE_MAX = 280, LUNGE_V = 32;
 const dirv = (a) => [Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
 
 function go(e, F, state, anim = state) { e.state = state; e.st = 0; e.hitDone = false; e.wasStrike = false; e.fired = false; F.anim(e, anim, true); }
@@ -91,6 +91,7 @@ export default {
     const p = F.p, s = F.st(e), dx = p.x - e.x, ad = Math.abs(dx), rw = F.G.rw; e.st++;
     e.box = [e.x - 40, e.y - 236, 80, 236];
     tickWorld(e, F);
+    if (e.state !== 'call' && e.state !== 'call2') for (const h of e.hounds) h.stir = 0;   // a whistle cut off (by the rage) leaves no hound stirring
     if (e.ph === 1 && e.state !== 'rage' && e.hp <= e.hpMax * 0.5 && e.ground && (e.state === 'idle' || e.state === 'walk' || e.st > 40)) { go(e, F, 'rage'); F.sfx('groan'); }
     const two = e.ph === 2, idleA = two ? 'idle2' : 'idle', walkA = two ? 'walk2' : 'walk', high = p.y < e.fy - 40;
     switch (e.state) {
@@ -158,9 +159,13 @@ export default {
       }
       case 'lunge': {
         const strike = frameIn(e, F, 'hit');
-        // the drive: far enough that the point (LUNGE_TIP on from him) just reaches where the hero stood, never more than
-        // LUNGE_MAX, and never past him or into the wall
-        if (strike && !e.wasStrike) { F.sfx('stab'); F.sfx('dash'); e.go = Math.max(0, Math.min(LUNGE_MAX, ad - LUNGE_TIP)); }
+        // too close for a drive: he steps back through the wind-up (as far as the wall lets him), so the lunge always
+        // travels at least LUNGE_MIN and the travel is the tell, never a stab from where he stands
+        if (e.st === 1) e.back = Math.max(0, LUNGE_MIN - (ad - LUNGE_TIP));
+        if (!strike && !e.wasStrike && e.back > 0 && e.st < 30) { const v = Math.min(e.back, 6); e.face = -e.face; const ok = F.walk(e, v); e.face = -e.face; e.back = ok ? e.back - v : 0; }
+        // the drive: far enough that the point (LUNGE_TIP on from him) just reaches where the hero stood, never less than
+        // LUNGE_MIN nor more than LUNGE_MAX, and never past him or into the wall
+        if (strike && !e.wasStrike) { F.sfx('stab'); F.sfx('dash'); e.go = Math.max(LUNGE_MIN, Math.min(LUNGE_MAX, ad - LUNGE_TIP)); }
         if (strike) { const v = Math.min(e.go, LUNGE_V); if (v > 0 && e.face * (p.x - e.x) > 60 && F.walk(e, v)) e.go -= v; else e.go = 0;
           blade(e, F, 'A', Math.round(s.atk * DMG.lunge)); if (e.st % 3 === 0) F.spawnFx('dust', e.x - e.face * 70, e.y); }
         if (e.st === 10) F.sfx('creak');
@@ -184,7 +189,7 @@ export default {
       for (const d of e.dropped) { F.spawnFx('dust', d.x, e.fy); F.debris(d.x, e.fy - 4, 6, LEAF); }
     }
     e.box = [e.x - 40, e.y - 120, 80, 120];
-    tickWorld(e, F);
+    tickWorld(e, F); for (const h of e.hounds) h.stir = 0;
     if (e.st === 30 || e.st === 58) { F.sfx('thud'); F.shake(5); }
     if (e.st === 80) { F.sfx('slam'); F.shake(12); F.spawnFx('dust', e.x + e.face * 60, e.y); F.spawnFx('dust', e.x - e.face * 40, e.y); burst(e.bits, e.x + e.face * 30, e.y - 20, 26, GOLD, { sx: 6, sy: 5 }); for (const k of [-1, 1]) e.heaps.push({ x: e.x + e.face * 40 + k * 34, t: -9999 }); }
     if (e.state === 'dying' && F.done(e)) e.state = 'death';
@@ -206,8 +211,24 @@ export default {
     for (const c of e.coins) if (c.t >= 0 && !c.landed) F.drawFrame(ctx, e, 'dk_coin' + ((c.t >> 2) & 3), ...at(c.x, c.y), false, null);
     if (e.rivet) F.drawFrame(ctx, e, 'dk_rivet', ...at(e.rivet.x, e.rivet.y), false, null);
     drawBits(ctx, e.bits, e, sx, sy);
+    for (const h of e.hounds) if (h.st === 'sit' && h.stir) houndMark(ctx, h, e, cx, cy, G);
   },
 };
+
+// A called hound's tell that no thumb can cover: a gold chevron high over it, out of the touch buttons' corner (in the
+// top half of the view, inside the safe insets), pointing down at it; at the view's edge, pointing out, when it is
+// beyond. Plain rows of the gold ramp, outlined in ink, bobbing and flashing as the hound stirs.
+const INK = '#140d1f';
+function houndMark(ctx, h, e, cx, cy, G) {
+  const v = G.view || {}, k = v.k || 1, sl = ((G.safe && G.safe.l) || 0) / k + 10, sr = G.ww - ((G.safe && G.safe.r) || 0) / k - 10;
+  const top = e.fy - PH - 64 - cy, hx = Math.round(h.x - cx), bob = (G.tick >> 3) & 1, col = (G.tick >> 2) & 1 ? GOLD[3] : GOLD[2];
+  const y = Math.round(Math.max(36, Math.min(top - 14, G.wh * 0.4))) + bob * 2;
+  const tri = (x, y, s, c, side) => { ctx.fillStyle = c; for (let r = 0; r < s; r++) { const w = (s - r) * 2 - 1; if (side) ctx.fillRect(x + side * r, y - (s - r) + 1, 1, w); else ctx.fillRect(x - (s - r) + 1, y + r, w, 1); } };
+  if (hx < sl || hx > sr) { const side = hx < sl ? -1 : 1, x = side < 0 ? Math.round(sl) : Math.round(sr); tri(x - side, y, 9, INK, side); tri(x, y, 7, col, side); return; }
+  tri(hx, y - 1, 9, INK, 0); tri(hx, y, 7, col, 0); ctx.fillStyle = INK; ctx.fillRect(hx - 2, y - 14, 4, 10); ctx.fillStyle = col; ctx.fillRect(hx - 1, y - 13, 2, 8);
+  // lifted well clear of it: a dashed line down toward the hound
+  ctx.fillStyle = GOLD[1]; for (let yy = y + 10; yy < top - 4; yy += 8) ctx.fillRect(hx - 1, yy, 2, 4);
+}
 
 // ---------------------------------------------------------------- his garden: the hounds, the ducats, the wig
 // the sitting hounds nearest him (he calls the one he can see best), n of them; two in the second phase from both sides

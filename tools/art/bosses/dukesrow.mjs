@@ -102,25 +102,26 @@ function body(L, B, p) {
 }
 // the head: a powdered face in profile, a long nose, a rouged cheek, the gilt half-mask; the periwig over all (or bald)
 function head(L, B, p, back) {
-  const tilt = (p.nod || 0) + p.lean * 0.3, A = axes(B.head, 180 - tilt), at = (s, t) => A.at(s, t);
+  // bare of the wig the head is drawn a tenth larger, so the face that was under it carries at a distance
+  const tilt = (p.nod || 0) + p.lean * 0.3, hk = p.bald ? 1.1 : 1, A = axes(B.head, 180 - tilt, hk), at = (s, t) => A.at(s, t);
   const wig = !p.bald, curls = (list, bias) => { for (const [s, t, rx, ry] of list) { const q = at(s, t); pillowShapes(L, [[q[0], q[1], rx, ry]], K.wig, { r: Math.min(rx, ry) * 0.8, bias }); } };
   if (back) {   // the full bottom of the wig: curls down his back behind the shoulders
     if (wig) curls([[-12, -14, 10, 9], [-24, -20, 10, 9], [-36, -22, 9, 9], [-48, -20, 9, 8], [-58, -16, 8, 7], [-18, -6, 9, 9], [-30, -10, 9, 9], [-42, -10, 8, 8], [-54, -6, 7, 7]], -0.14);
     return;
   }
   // bald: the whole skull first (the back of the head, the nape), the face over it
-  if (!wig) pillowShapes(L, [[at(4, -4)[0], at(4, -4)[1], 17, 16]], K.skin, { r: 7, bias: -0.04 });
+  if (!wig) pillowShapes(L, [[at(4, -4)[0], at(4, -4)[1], 17 * hk, 16 * hk]], K.skin, { r: 7, bias: -0.04 });
   // the face
   A.poly(L, [[14, -6], [12, 6], [8, 12], [4, 13], [1, 15], [-3, 21], [-6, 16], [-9, 15], [-12, 14], [-16, 12], [-20, 6], [-22, -2], [-18, -10], [0, -12]], (s, t) => tone(K.skin, 0.55 + t * 0.012 + s * 0.006 + (s < -18 ? -0.12 : 0)));
   // the jaw's shadow plane, gone blue with a day's stubble under the powder (stronger when the wig is off)
   A.poly(L, [[-7, -12], [-6, 2], [-12, 8], [-18, 7], [-22, 0], [-19, -10]], (s, t) => tone(K.skin, (wig ? 0.36 : 0.24) + t * 0.006));
-  { const q = at(-5, 6); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) - 1, 4, 3, K.rouge[3]); }
+  { const q = at(-5, 6); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) - 1, 4, 3, K.rouge[wig ? 3 : 2]); }   // rouge (cooler on the bare, angry face)
   { const q = at(-10, 9); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2, K.ink); }
   // the mouth: a hard line, its corner turned down; the nose: a lit ridge and a nostril
   A.line(L, -11, 4, -11, 14, K.skin[0]); A.line(L, -12, 4, -13, 3, K.skin[0]);
   A.line(L, -1, 15, -3, 19, K.skin[5]); { const q = at(-4, 16); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 1, K.skin[1]); }
   // the ear, at the side of the head (under the wig's side curls when it is on)
-  { const q = at(-3, -8); pillowShapes(L, [[q[0], q[1], 4, 6]], K.skin, { r: 2, bias: -0.08 }); A.line(L, 1, -7, -5, -7, K.skin[1]); A.line(L, 1, -7, 1, -9, K.skin[1]); }
+  { const q = at(-3, -8); pillowShapes(L, [[q[0], q[1], 4 * hk, 6 * hk]], K.skin, { r: 2, bias: -0.08 }); A.line(L, 1, -7, -5, -7, K.skin[1]); A.line(L, 1, -7, 1, -9, K.skin[1]); }
   // the gilt half-mask across the eyes, its brow peaked
   A.poly(L, [[8, -2], [10, 6], [9, 13], [4, 15], [1, 14], [0, 6], [0, -4], [4, -6]], (s, t) => tone(K.gold, 0.5 + t * 0.02 + s * 0.02 + (p.crack && Math.abs(s - t * 0.5 - 2) < 0.8 ? -0.4 : 0)));
   // the brow over the mask, heavy and drawn down toward the nose
@@ -152,6 +153,10 @@ function half(L, h, edge, o = {}) {
   });
   // a gilt scroll at the blade's root
   A.poly(L, [[0, -10 * e], [16, -9 * e], [22, -5 * e], [10, -3 * e], [0, -2 * e]], (s, t) => tone(K.gold, 0.6 - s * 0.01 + b));
+  if (o.sheen) {   // the open jaw held up to the light (the whole of the Snip's tell): a pale line along each blade's upper edge
+    const sg = A.at(BL * 0.5, 6)[1] < A.at(BL * 0.5, -6)[1] ? 1 : -1, c = K.steel[K.steel.length - 2];
+    for (const d of [0, 1]) { A.line(L, 10, sg * (6 - d), BL * 0.7, sg * (4 - d), c); A.line(L, BL * 0.7, sg * (4 - d), BL - 6, sg * (1 - d * 0.5), c); }   // two rows, so it survives as a line
+  }
   if (o.glint) {   // the held jaw catching the light: the whole edge pale, a star at the point
     const top = K.steel[K.steel.length - 1]; A.line(L, 8, 5 * e, BL * 0.62, 4 * e, top); A.line(L, BL * 0.62, 4 * e, BL - 2, 1 * e, top);
     const q = A.at(BL - 4, 0), x = Math.round(q[0]), y = Math.round(q[1]);
@@ -187,8 +192,8 @@ export function paintDuke(p) {
   if (p.smB && hB) Fr.part((L) => fan(L, Q(p.smB[0]), p.smB[1], Q([p.B[0], p.B[1]]), p.B[2], HL, HL + BL - 4, P2_SMEAR));
   if (p.thrust && hA) Fr.part((L) => { const a = Q(add(hA.pv, hA.u, 10)), b = Q(add(hA.tip, hA.u, -10)); for (const k of [-14, 0, 14]) { const n = perp(hA.u); smear(L, [add(add(a, hA.u, -60 - Math.abs(k) * 2), n, k), add(b, n, k * 0.6)], [2, 4], P2_SMEAR); } });
   if (p.sh) {
-    if (p.two && !farBehind) Fr.part((L) => { half(L, QH(p.B), -1, { far: !p.whole, glint: p.glint }); hand(L, qB('handF'), K.skin, 8, dir(p.B[2])); }, { sep });
-    Fr.part((L) => { half(L, QH(p.A), 1, { glint: p.glint }); if (p.whole) rivet(L, Q(hA.pv), p.popped); }, { sep });
+    if (p.two && !farBehind) Fr.part((L) => { half(L, QH(p.B), -1, { far: !p.whole, glint: p.glint, sheen: p.sheen }); hand(L, qB('handF'), K.skin, 8, dir(p.B[2])); }, { sep });
+    Fr.part((L) => { half(L, QH(p.A), 1, { glint: p.glint, sheen: p.sheen }); if (p.whole) rivet(L, Q(hA.pv), p.popped); }, { sep });
   }
   Fr.part((L) => { arm(L, qB('shN'), qB('elbN'), qB('handN'), false); hand(L, qB('handN'), K.skin, 9, p.sh ? dir(p.A[2]) : [0, 1]); }, { sep });
   for (let y = Fr.oy; y < Fr.h; y++) for (let x = 0; x < Fr.w; x++) Fr.img.d[y * Fr.w + x] = 0;
@@ -231,8 +236,8 @@ export function poses() {
   // turf, and opened wide (held: the tell); then snapped shut on whatever is in the jaw: the blades bite the turf and he
   // stays bent over them
   const s0 = P(st(-4, HIP + 6, 2, [24, 0], [-24, 0]), both([70, -150], 120, 4), { nod: -2 });
-  const s1 = P(st(-8, HIP + 14, 16, [34, 0], [-28, 0]), both([100, -106], 70, 60), { nod: 10, sk: -0.4 });
-  const s2 = P(st(-10, HIP + 16, 19, [36, 0], [-28, 0]), both([100, -106], 72, 64), { nod: 12, sk: -0.5 });
+  const s1 = P(st(-8, HIP + 14, 16, [34, 0], [-28, 0]), both([100, -106], 70, 60), { nod: 10, sk: -0.4, sheen: 1 });
+  const s2 = P(st(-10, HIP + 16, 19, [36, 0], [-28, 0]), both([100, -106], 72, 64), { nod: 12, sk: -0.5, sheen: 1 });
   const sc = P(st(2, HIP + 20, 26, [44, 0], [-28, 0]), both([106, -104], 54, 28), { nod: 14, sk: 0.4, sm: [[56, -118], 104] });
   const sx = P(st(6, HIP + 22, 30, [46, 0], [-28, 0]), both([110, -100], 41, 2), { nod: 16, sk: 0.7 });
   // (the last 10 ticks of the hold the open blades catch the light: a pale edge and a star at each point)
@@ -353,11 +358,13 @@ export function bakeArena() { return bakeAtlas(gardenList()); }
 // lit gold for a masque that never ends, box and yew clipped hard. Everything back here sits two or three steps darker
 // than what he can touch.
 const ST = AR.stone, GLD = ENV.gold, GLASS = ENV.glassG, LEAD = PHOBOS.grey, WATER = ENV.water;
+// lit: 1 lit gold, 0 dark, -1 deep dark (the band behind his lane: glass, bars and surround each a step lower)
 function window_(I, x, y, w, h, lit = 1) {   // a tall sash window in a moulded surround, lit gold, its glazing bars dark
-  I.rect(x - 3, y - 3, w + 6, h + 6, ST[5]); I.rect(x - 3, y - 3, w + 6, 2, ST[6]); I.rect(x - 1, y - 1, w + 2, h + 2, ST[2]);
-  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) I.px(x + xx, y + yy, lit ? GLASS[clamp(Math.floor(1 + (1 - yy / h) * 1.6 + (bayer(xx, yy) - 0.5) * 0.8), 0, 3)] : ST[1]);
-  for (let yy = 8; yy < h; yy += 12) I.rect(x, y + yy, w, 2, ST[1]); I.rect(x + (w >> 1) - 1, y, 2, h, ST[1]);
-  I.rect(x - 5, y + h + 3, w + 10, 4, ST[5]); I.rect(x - 5, y + h + 3, w + 10, 1, ST[6]);   // the sill
+  const d = lit < 0 ? 1 : 0;
+  I.rect(x - 3, y - 3, w + 6, h + 6, ST[5 - d]); I.rect(x - 3, y - 3, w + 6, 2, ST[6 - d]); I.rect(x - 1, y - 1, w + 2, h + 2, ST[2 - d]);
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) I.px(x + xx, y + yy, lit > 0 ? GLASS[clamp(Math.floor(1 + (1 - yy / h) * 1.6 + (bayer(xx, yy) - 0.5) * 0.8), 0, 3)] : ST[1 - d]);
+  for (let yy = 8; yy < h; yy += 12) I.rect(x, y + yy, w, 2, ST[1 - d]); I.rect(x + (w >> 1) - 1, y, 2, h, ST[1 - d]);
+  I.rect(x - 5, y + h + 3, w + 10, 4, ST[5 - d]); I.rect(x - 5, y + h + 3, w + 10, 1, ST[6 - d]);   // the sill
 }
 function gardenList() {
   const list = [];
@@ -368,8 +375,9 @@ function gardenList() {
     ashlar(I, 0, base, w, h, ST, { v: 0.34, bw: 48, course: 22, seed: 12 });   // the rusticated base
     for (const x of [0, w - 14, 200, 362]) for (let y = top; y < base; y += 22) { I.rect(x, y, 14, 10, ST[5]); I.rect(x, y, 14, 1, ST[6]); I.rect(x, y + 10, 14, 1, ST[2]); }   // quoins
     I.rect(0, mid0, w, 6, ST[5]); I.rect(0, mid0, w, 1, GLD[3]); I.rect(0, mid0 + 6, w, 2, ST[2]);   // the string course, gilt-edged
-    // the rooms behind where he stands (the middle bays) are dark, so his plum and gold never sink into a lit window
-    for (let k = 0; k < 8; k++) { const x = 24 + k * 70 + (k > 3 ? 4 : 0); window_(I, x, mid0 + 26, 34, base - mid0 - 46, (k < 2 || k > 5) && k !== 6); window_(I, x, top + 24, 34, mid0 - top - 42, (k < 3 || k > 4) && k !== 6); }
+    // the rooms behind his lane are dark, the ground floor's deep dark but for the end bays, so his plum and gold keep
+    // a clean edge against them wherever he walks or lunges
+    for (let k = 0; k < 8; k++) { const x = 24 + k * 70 + (k > 3 ? 4 : 0); window_(I, x, mid0 + 26, 34, base - mid0 - 46, k === 0 || k === 7 ? 1 : -1); window_(I, x, top + 24, 34, mid0 - top - 42, (k < 3 || k > 4) && k !== 6 ? 1 : 0); }
     // the cornice and the balustrade on it
     I.rect(0, top - 10, w, 10, ST[5]); I.rect(0, top - 10, w, 2, ST[6]); I.rect(0, top - 1, w, 2, ST[1]);
     I.rect(0, top - 30, w, 4, ST[5]); for (let x = 4; x < w; x += 10) { I.rect(x, top - 26, 5, 16, ST[4]); I.rect(x, top - 26, 2, 16, ST[5]); }
