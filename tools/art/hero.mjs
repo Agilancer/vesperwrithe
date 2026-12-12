@@ -39,8 +39,8 @@ const HEADS = {
     ......xxslymllLl
     ......xxamUmlvv.
     .......aUummNMu.
-    ........aUuuuuv.
-    .........aUuuuv.
+    .......aUuuuuuv.
+    ........aUUuuuv.
     ........asmms...` },
   nod: { pivot: [9, 11], bun: [2, 0, 4, 2], px: `
     ...34..12333......
@@ -53,7 +53,7 @@ const HEADS = {
     ......xamUmllLl...
     ......aUumllvv....
     .......aUuuNMu....
-    ........aUuuuv....
+    .......aUUuuuv....
     .......asmmsU.....` },
   tuck: { pivot: [7.5, 12], bun: [2, 0, 4, 2], px: `
     ...34............
@@ -191,7 +191,7 @@ function drawTorso(L, F, g, p) {
     const w = [x + 0.5 - F.ox - g.hip[0], y + 0.5 - F.oy - g.hip[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
     if (u < -1.6 || u > 17.6) return 0;
     const sh = 6.2 + tw * 0.8 + br * 0.4 + op * 1.1;                                 // the front at the far shoulder
-    const back = u < 4 ? -5 : u < 12 ? lerp(-5, -6, (u - 4) / 8) : u < 15.6 ? -6.2 - tw * 0.6 : lerp(-6.2 - tw * 0.6, -3.6, (u - 15.6) / 2);
+    const back = u < 4 ? -5 : u < 11 ? lerp(-5, -6, (u - 4) / 7) : u < 13 ? lerp(-6, -6.8 - tw * 0.6, (u - 11) / 2) : u < 15.6 ? -6.8 - tw * 0.6 : lerp(-6.8 - tw * 0.6, -3.6, (u - 15.6) / 2);   // square shoulders, the yoke sloping up to the neck
     const front = u < 4 ? 4.4 : u < 13 ? lerp(4.4, 5.4 + br * 0.4 + op * 0.6, (u - 4) / 9) : u < 15.8 ? lerp(5.4 + br * 0.4 + op * 0.6, sh, (u - 13) / 2.8) : lerp(sh, 4, (u - 15.8) / 1.8);
     if (v < back || v > front) return 0;
     if (u >= 3.2 && u < 5) return v > 1.4 + tw && v < 3.2 + tw ? P.gold[u > 4 ? 3 : 2] : P.leather[v < back + 1.6 ? 1 : u > 4.2 ? 3 : 2];        // belt and buckle
@@ -213,16 +213,16 @@ function drawWrap(L, F, g, nk, kn) {
   const SC = P.scarf, T = (q) => F.P(q), c0 = T(nk);
   L.fill(c0[0] - 9, c0[1] - 8, c0[0] + 9, c0[1] + 8, (x, y) => {
     const w = [x + 0.5 - F.ox - nk[0], y + 0.5 - F.oy - nk[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
-    if (v < -4.4 || v > 5) return 0;
-    let top = 3.2 - 0.12 * (v + 4), bot = -0.6 - 0.12 * (v + 4);
-    if (v < -3.4) { const k = (-3.4 - v) * 0.9; top -= k; bot += k; } if (v > 4) { const k = (v - 4) * 1.2; top -= k; bot += k * 0.6; }
+    if (v < -3.8 || v > 4.4) return 0;
+    let top = 3 - 0.12 * (v + 4), bot = -0.4 - 0.12 * (v + 4);
+    if (v < -3) { const k = (-3 - v) * 0.9; top -= k; bot += k; } if (v > 3.4) { const k = (v - 3.4) * 1.2; top -= k; bot += k * 0.6; }
     if (u > top || u < bot) return 0;
     const t = (u - bot) / (top - bot);
     if (t > 0.72) return SC[3];
     if (t < 0.28) return SC[1];
     return SC[2];
   });
-  const k = T(kn); L.ellipse(k[0] + 0.5, k[1], 2, 2.2, (x, y, a, b) => SC[b < -0.3 ? 3 : b > 0.4 ? 1 : 2]);
+  const k = T(add(kn, g.fr, 0.8)); L.ellipse(k[0], k[1], 1.9, 2.1, (x, y, a, b) => SC[b < -0.3 ? 3 : b > 0.4 ? 1 : 2]);
   dot(L, T(add(add(nk, g.fr, 2.2), g.up, 2.4)), SC[4]);
 }
 
