@@ -71,7 +71,7 @@ listed below.
 | Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | Early (core hooks) |
 | Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | In progress (heads family) |
 | Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | **Merged.** 56 kinds (14 per family). Polish left: black steel reads dark, the crossbow is small. foe_knights atlas is 1023x1684 (under the 2048 limit) |
-| Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | Well along (plants) |
+| Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | **Merged.** 61 kinds; bats, wolves, boars, moths, wasps, ticks, centipedes and forest plants also list area `woods`. Low foes have hit boxes at least 20 px tall. Ceiling spawns now look 360 px up for a vault (src/foes.js). Its quadruped rig in tools/art/foes/beasts.mjs suits werewolves |
 | Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | Well along (many files) |
 | Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | In progress |
 | Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | In progress (Sluice Leviathan done; Bone Colossus next) |
