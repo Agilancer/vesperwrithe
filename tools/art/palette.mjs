@@ -95,3 +95,31 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The dead and the haunted (src/foes/{bones,spectres,heads,gaol,mimics}.js): bone, grave light, the gaol's flesh,
+// hemp and hoods, the household things that wake. Shadows run to plum and night blue; lights to ivory, ember or moon teal.
+export const FOES_DEAD = {
+  bone: ramp('#2a1b2c', '#584456', '#8f7c7c', '#c5b59a', '#ebe1c2', '#fffaea'),      // clean bone: plum hollows, ivory crowns
+  boneOld: ramp('#21131b', '#47292b', '#764f36', '#a5804c', '#cfb376', '#eedcaa'),   // ossuary bone, stained with the earth
+  boneAsh: ramp('#141428', '#30304a', '#585c7c', '#8e94ac', '#c8cedb', '#f0f4f4'),   // bone burned grey (the keep, the spire)
+  marrow: ramp('#12060e', '#2c0e1a', '#4c1824', '#6e2630'),                           // the dark inside: sockets, rib gaps, throats
+  soul: ramp('#0a1e2e', '#12485a', '#228480', '#56c8ac', '#b6f8e0', '#f2fff8'),      // grave light: teal fire in empty sockets
+  ghost: ramp('#121430', '#222c56', '#3a5482', '#628aaa', '#9fc4d0', '#e0f4ee'),     // a shade: night blue to moon white
+  ghostV: ramp('#170c2a', '#311e4c', '#573a78', '#896ea8', '#c2b0d6', '#eee6f4'),    // a keening one: grief violet
+  ecto: ramp('#091c1a', '#113a32', '#1f644c', '#3e9866', '#80cc86', '#ccf2ac'),      // grave-slime green
+  hood: ramp('#0d060d', '#200f17', '#38151f', '#561f29', '#7a3033', '#a04a40'),      // the headsman's hood, oxblood black
+  sack: ramp('#19110f', '#31241b', '#513d2b', '#755d3e', '#9c8156', '#c2a674'),      // sackcloth, prison rags
+  skin: ramp('#23131d', '#4b2c2f', '#795043', '#a5785c', '#cfa380', '#efcda6'),      // gaol flesh: grimed and wan
+  skinR: ramp('#250f19', '#501e23', '#82382d', '#b25e3c', '#d88a5b', '#f3ba88'),     // the brute and the headsman: ruddy
+  hemp: ramp('#1f150d', '#3c2a19', '#604628', '#88683c', '#b29058', '#d6b87c'),      // rope, straw, wicker
+  parch: ramp('#291b23', '#554037', '#8c7454', '#c2a878', '#eadaac', '#fff5da'),     // paper and vellum
+  ebony: ramp('#09050f', '#160c17', '#271725', '#3c2734', '#583c46', '#7a5858'),     // black lacquered wood
+  bookG: ramp('#07151a', '#0d2b2b', '#19493b', '#2b6b4b', '#4b9357'),
+  bookB: ramp('#0b0d25', '#151d47', '#23336b', '#374d8d', '#5771ab'),
+  snake: ramp('#07130e', '#11311f', '#1f572f', '#398137', '#6fad45', '#bbd777'),     // the gorgon's tresses
+  stoneG: ramp('#141920', '#293533', '#49594f', '#71836f', '#a1af93', '#ced5b7'),    // a face gone half to stone
+  porcelain: ramp('#251f35', '#534b65', '#8d859b', '#c7bfcb', '#ede7e4', '#fdfaf2'), // masks, a bust's lacquer
+  rosy: ramp('#2f1329', '#692b3f', '#a75359', '#db897b', '#f7c3a7', '#fff0dc'),      // the cherub's cheeks
+  bile: ramp('#151709', '#2d330f', '#515f17', '#859925', '#c3cf3f', '#eef2a0'),      // what the bloated head spits
+  gaze: ramp('#290517', '#690b23', '#b71b2f', '#ef593b', '#ffaf6f', '#ffe8c0'),      // the watching eye
+};
