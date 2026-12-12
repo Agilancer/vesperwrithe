@@ -584,7 +584,7 @@ export function drawTouch(ctx) {
 // ---- the librarian's desk: a second book, with BUY and SELL for its pages
 const SHOP_TABS = ['Buy', 'Sell'];
 const SAY = {
-  hello: ['BOOKS, DRAUGHTS, THE ODD RING.', 'I BUY WHAT THE DEAD DROP.', 'MIND THE CANDLES. WHAT DO YOU NEED?'],
+  hello: ['BOOKS, DRAUGHTS, THE ODD RING.', 'I BUY WHAT THE DEAD DROP.', 'MIND THE CANDLES. WHAT DO YOU NEED?', 'LORD STRAKER. WHAT WILL IT BE?'],
   bought: ['A FAIR TRADE.', 'IT WAS GATHERING DUST.', 'USE IT WELL.'],
   sold: ['IT GOES ON THE SHELF.', 'I WILL FIND IT A READER.', 'SHOULD YOU WANT IT BACK, IT IS HERE.'],
   poor: ['NOT ENOUGH GOLD. I DO NOT LEND.'], full: ['YOU CANNOT CARRY MORE THAN ' + MAX_DRAUGHTS + '.'], inhand: ['NOT THE ONE IN YOUR HAND.'],

@@ -179,6 +179,37 @@ function drawDark(ctx, px, py, R) {
     veil(ctx, px - a, y, a - b, 2, '#04030c', 10); veil(ctx, px + b, y, a - b, 2, '#04030c', 10);
   }
 }
+// core: lights carried into a dark room. A foe may carry pools of sight (e.glows = [[x, y, r], ...], world px) and a foe's
+// missile one (s.glow = r): the dark is cleared in each as round him, their edges dithered the same way. Spans are
+// merged row by row in reused buffers (no allocation in the frame); with no pools the plain drawDark above is used.
+const POOL = new Float32Array(96), SPO = new Float32Array(64), SPI = new Float32Array(64);
+function darkPools(cx, cy) {
+  let n = 0;
+  for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < 93 && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
+  for (const s of G.foeShots || []) if (s.glow && !s.dead && n < 93) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
+  return n;
+}
+// sorted, merged spans [x0, x1, x0, x1, ...] in place; returns how many numbers are left
+function mergeSpans(S, n) {
+  for (let i = 2; i < n; i += 2) { const a = S[i], b = S[i + 1]; let j = i - 2; while (j >= 0 && S[j] > a) { S[j + 2] = S[j]; S[j + 3] = S[j + 1]; j -= 2; } S[j + 2] = a; S[j + 3] = b; }
+  let m = 0; for (let i = 0; i < n; i += 2) { if (m && S[i] <= S[m - 1]) S[m - 1] = Math.max(S[m - 1], S[i + 1]); else { S[m++] = S[i]; S[m++] = S[i + 1]; } }
+  return m;
+}
+function drawDarkPools(ctx, px, py, R, n) {
+  const VW = G.ww || G.vw, VH = G.wh || G.vh; POOL[n] = px; POOL[n + 1] = py; POOL[n + 2] = R; n += 3;
+  for (let y = 0; y < VH; y += 2) {
+    let no = 0, ni = 0;
+    for (let k = 0; k < n; k += 3) { const r = POOL[k + 2], dy = y - POOL[k + 1], w1 = (r + 18) * (r + 18) - dy * dy; if (w1 <= 0 || no > 62) continue;
+      const a = Math.sqrt(w1), w0 = r * r - dy * dy; SPO[no++] = POOL[k] - a; SPO[no++] = POOL[k] + a; if (w0 > 0) { const b = Math.sqrt(w0); SPI[ni++] = POOL[k] - b; SPI[ni++] = POOL[k] + b; } }
+    ctx.fillStyle = '#04030c';
+    if (!no) { ctx.fillRect(0, y, VW, 2); continue; }
+    no = mergeSpans(SPO, no); ni = mergeSpans(SPI, ni);
+    let x = 0; for (let i = 0; i < no; i += 2) { if (SPO[i] > x) ctx.fillRect(x, y, SPO[i] - x, 2); x = Math.max(x, SPO[i + 1]); } if (x < VW) ctx.fillRect(x, y, VW - x, 2);
+    // the dithered rims: what the outer spans hold that no inner span clears
+    let j = 0; for (let i = 0; i < no; i += 2) { let a = SPO[i]; const b = SPO[i + 1];
+      while (a < b) { while (j < ni && SPI[j + 1] <= a) j += 2; if (j >= ni || SPI[j] >= b) { veil(ctx, a, y, b - a, 2, '#04030c', 10); break; } if (SPI[j] > a) veil(ctx, a, y, SPI[j] - a, 2, '#04030c', 10); a = SPI[j + 1]; } }
+  }
+}
 function render() {
   const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
@@ -205,7 +236,7 @@ function render() {
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
   drawLayer(w, 'front', cx, cy);
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
-  if (G.room.dark) drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
+  if (G.room.dark) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend

@@ -25,7 +25,7 @@ const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c9
 const CANCEL = { slash: 14, crush: 17, heavy: 19, thrust: 13, stab: 7, whip: 13, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts
 // scarf: two tails from the knot, wide at the neck, tapering to a forked tip
-const TAIL_A = [6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [5, 5, 5, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
+const TAIL_A = [5, 5, 5, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [4, 4, 4, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
 
 let RUN = RUN0, JUMP = JUMP0;
 export function makePlayer(x, y) {
@@ -258,7 +258,7 @@ export function updatePlayer() {
   if (--p.blink < -4) p.blink = irnd(150, 320);
 
   // ---- afterimages and scarf
-  const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && Math.abs(p.vy) > 2.4) || (p.atk && p.atk.stance === 'air'));
+  const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && Math.abs(p.vy) > 2.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
   const lastG = p.trail[p.trail.length - 1]; if (fast && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) >= GAP)) { ghost(p); if (p.trail.length > 2) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than two
   for (const t of p.trail) { t.t++; if (t.t === 7) tone(t.c, 1); }
   while (p.trail.length && p.trail[0].t >= 12) pool.push(p.trail.shift().c);

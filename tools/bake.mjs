@@ -70,7 +70,7 @@ sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin
 sky('nave', hallFar(), {});
 sky('bm_roofs', town.farRoofs(), {});
 
-// the game's icon: Jamie against the moon (browser tab, home screen, installed app)
+// the game's icon: Straker against the moon (browser tab, home screen, installed app)
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));
 
 // the packs (foes, bosses, arms, spell effects), loaded only when the game wants them: tools/bake_packs.mjs
