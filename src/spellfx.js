@@ -115,7 +115,7 @@ function syncLights() {
 
 // ---------------------------------------------------------------- screen moments
 let FL = null;   // a flash over the whole view, coming down in dithered steps
-const flash = (col, lv = 12, step = 2) => { const now = FL ? FL.lv - 4 * Math.floor((G.tick - FL.t0) / FL.step) : 0; if (lv >= now) FL = { col, lv: Math.min(col === '#ffffff' ? 10 : 8, lv), step, t0: G.tick }; };   // counted in G.tick, so it fades through a hit-stop
+const flash = (col, lv = 12, step = 2) => { const now = FL ? FL.lv - 4 * Math.floor((G.tick - FL.t0) / FL.step) : 0; if (lv >= now) FL = { col, lv: Math.min(col === '#ffffff' || col === '#fffbe6' ? 10 : col === '#fff3a8' || col === '#fff6c4' || col === '#cfeeff' ? 8 : 6, lv), step, t0: G.tick }; };   // counted in G.tick, so it fades through a hit-stop
 const shake = (n) => { G.shake = Math.max(G.shake || 0, n); };
 const freeze = (n) => { G.freeze = Math.max(G.freeze || 0, n); };
 
@@ -695,7 +695,7 @@ S.leech = {
       if (d < 8) { if (b.fat) heal(Math.round(c.dmg * 0.6)); burst(tx, ty, 12, 'blood', { sp: 2, k: 2, life: 22 }); glow(tx, ty, 40, 'blood', 14); c.back = null; c.hold = false; } }
   },
   draw(c, ctx) {
-    if (c.on) { const p = G.player, o = c.on, hx = p.x + p.face * 14, hy = p.y - 38, n = 10; for (let k = 1; k < n; k++) { const u = k / n, x = o.x + (hx - o.x) * u, y = o.y + (hy - o.y) * u - Math.sin(u * Math.PI) * 18 + Math.sin(u * 9 - o.t * 0.4) * 2; ctx.fillStyle = (k + (o.t >> 1)) % 3 ? '#981020' : '#ff7a6a'; ctx.fillRect(Math.round(x) - CX - 1, Math.round(y) - CY - 1, 2, 2); } lite(o.x, o.y, 30, 'blood'); fr(ctx, c.a, o.t > 45 ? 'fat' : 'latch', (o.t >> 2) % 4, o.x, o.y); }
+    if (c.on) { const p = G.player, o = c.on, hx = p.x + p.face * 14, hy = p.y - 38, n = Math.max(8, Math.round(Math.abs(hx - o.x) / 5)); for (let k = 1; k < n; k++) { const u = k / n, x = o.x + (hx - o.x) * u, y = o.y + (hy - o.y) * u - Math.sin(u * Math.PI) * 22 + Math.sin(u * 9 - o.t * 0.4) * 2, hot = (k + (o.t >> 1)) % 4 === 0; ctx.fillStyle = '#5e0818'; ctx.fillRect(Math.round(x) - CX - 2, Math.round(y) - CY - 2, 4, 4); ctx.fillStyle = hot ? '#ff7a6a' : '#d42a2a'; ctx.fillRect(Math.round(x) - CX - 1, Math.round(y) - CY - 1, 2, 2); } lite(o.x, o.y, 30, 'blood'); fr(ctx, c.a, o.t > 45 ? 'fat' : 'latch', (o.t >> 2) % 4, o.x, o.y); }
     if (c.back) fr(ctx, c.a, c.back.fat ? 'fat' : 'orb', (c.t >> 2) % 4, c.back.x, c.back.y, c.back.f); },
 };
 S.sanguineward = {
