@@ -29,7 +29,7 @@
 import { G, WEAPONS, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
 import { TILE } from './rooms.js';
-import { floorAt, wallAt, solid } from './world.js';
+import { floorAt, wallAt, solid, treadDy } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, impact, debris, blood } from './fx.js';
 import { sfx } from './audio.js';
@@ -227,7 +227,8 @@ export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
     if (!e.fam || e.dead || !ART.atlases[e.atlas]) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50);
-    if (fam.draw) fam.draw(ctx, e, e.x - cx, e.y - cy, F); else F.drawAnim(ctx, e, e.x - cx, e.y - cy);
+    const ty = e.ground && !e.boss ? Math.round(treadDy(e.x, e.y)) : 0;   // on a stair, standing on the painted tread
+    if (fam.draw) fam.draw(ctx, e, e.x - cx, e.y + ty - cy, F); else F.drawAnim(ctx, e, e.x - cx, e.y + ty - cy);
   }
 }
 export function drawFoeShots(ctx, cx, cy) {

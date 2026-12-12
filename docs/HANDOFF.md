@@ -429,7 +429,7 @@ Also open:
 * **Not tested on a real iPhone or with real controllers.** Scaling, safe areas, touch and the gamepad code
   were exercised in headless Chrome and by mocked pads only. `?paddebug` exists for the first real test.
 * Candle light pools go out with their candle (fixed: drawPools in src/enemies.js skips a broken candle's patch).
-* Stair treads: collision stays a smooth 45-degree ramp, but the hero is drawn standing on the painted tread under him (treadDy in src/world.js; `r.treads` is the tread phase, 4 for composed rooms, 0 for the baked hall and road). Foes are still drawn on the ramp.
+* Stair treads: collision stays a smooth 45-degree ramp, but the hero is drawn standing on the painted tread under him (treadDy in src/world.js; `r.treads` is the tread phase, 4 for composed rooms, 0 for the baked hall and road). Walking foes get the same (drawFoes in src/foes.js); bosses and the old zombie roster are left on the ramp.
 * The thrust lunge now carries the hurt box forward with the shoulders (hbox in src/player.js).
 * The bat sprite is baked but unused. Tumbling heads are constructed at eight angles rather than pixelled.
 * Missing hero animations the animation critic listed for later: second combo cut, air down-cut, stair
