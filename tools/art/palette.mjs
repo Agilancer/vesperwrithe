@@ -8,7 +8,7 @@ export const HERO = {
   skin: ramp('#6e3440', '#a85c4e', '#d88f6a', '#f4c097', '#ffe3c6'),
   hair: ramp('#1f0f15', '#361a1a', '#4f2a1f', '#6b3f28', '#8c5a36'),   // dark brown: plum in the shadow, a warm chestnut crest
   buzz: ramp('#3e2724', '#56392f', '#704d3d'),              // the undercut: the same brown, shaved down to a shadow
-  stubble: ramp('#54404a', '#6b5058', '#8a6866'),           // cool grey-brown along the jaw, chin and upper lip
+  stubble: ramp('#583a42', '#7e5654', '#a27264'),           // a dark beard shadow along the jaw, chin and upper lip: the skin's own browns, greyed
   coat: ramp('#0e1f2c', '#143543', '#1c4e58', '#2a7076', '#48a096', '#90d4be'), // dark petrol, a step above the night sky: shadow, body, the lit front plane, its rim; the last two only as glints
   lining: ramp('#2a0f24', '#4a1836', '#742746'),
   scarf: ramp('#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'),
@@ -96,6 +96,92 @@ export const ENV = {
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
 
+// The dead and the haunted (src/foes/{bones,spectres,heads,gaol,mimics}.js): bone, grave light, the gaol's flesh,
+// hemp and hoods, the household things that wake. Shadows run to plum and night blue; lights to ivory, ember or moon teal.
+export const FOES_DEAD = {
+  bone: ramp('#2a1b2c', '#584456', '#8f7c7c', '#c5b59a', '#ebe1c2', '#fffaea'),      // clean bone: plum hollows, ivory crowns
+  boneOld: ramp('#21131b', '#47292b', '#764f36', '#a5804c', '#cfb376', '#eedcaa'),   // ossuary bone, stained with the earth
+  boneAsh: ramp('#141428', '#30304a', '#585c7c', '#8e94ac', '#c8cedb', '#f0f4f4'),   // bone burned grey (the keep, the spire)
+  marrow: ramp('#12060e', '#2c0e1a', '#4c1824', '#6e2630'),                           // the dark inside: sockets, rib gaps, throats
+  soul: ramp('#0a1e2e', '#12485a', '#228480', '#56c8ac', '#b6f8e0', '#f2fff8'),      // grave light: teal fire in empty sockets
+  ghost: ramp('#121430', '#222c56', '#3a5482', '#628aaa', '#9fc4d0', '#e0f4ee'),     // a shade: night blue to moon white
+  ghostV: ramp('#170c2a', '#311e4c', '#573a78', '#896ea8', '#c2b0d6', '#eee6f4'),    // a keening one: grief violet
+  ecto: ramp('#091c1a', '#113a32', '#1f644c', '#3e9866', '#80cc86', '#ccf2ac'),      // grave-slime green
+  hood: ramp('#0d060d', '#200f17', '#38151f', '#561f29', '#7a3033', '#a04a40'),      // the headsman's hood, oxblood black
+  sack: ramp('#19110f', '#31241b', '#513d2b', '#755d3e', '#9c8156', '#c2a674'),      // sackcloth, prison rags
+  skin: ramp('#23131d', '#4b2c2f', '#795043', '#a5785c', '#cfa380', '#efcda6'),      // gaol flesh: grimed and wan
+  skinR: ramp('#250f19', '#501e23', '#82382d', '#b25e3c', '#d88a5b', '#f3ba88'),     // the brute and the headsman: ruddy
+  hemp: ramp('#1f150d', '#3c2a19', '#604628', '#88683c', '#b29058', '#d6b87c'),      // rope, straw, wicker
+  parch: ramp('#291b23', '#554037', '#8c7454', '#c2a878', '#eadaac', '#fff5da'),     // paper and vellum
+  ebony: ramp('#09050f', '#160c17', '#271725', '#3c2734', '#583c46', '#7a5858'),     // black lacquered wood
+  bookG: ramp('#07151a', '#0d2b2b', '#19493b', '#2b6b4b', '#4b9357'),
+  bookB: ramp('#0b0d25', '#151d47', '#23336b', '#374d8d', '#5771ab'),
+  snake: ramp('#07130e', '#11311f', '#1f572f', '#398137', '#6fad45', '#bbd777'),     // the gorgon's tresses
+  stoneG: ramp('#141920', '#293533', '#49594f', '#71836f', '#a1af93', '#ced5b7'),    // a face gone half to stone
+  porcelain: ramp('#251f35', '#534b65', '#8d859b', '#c7bfcb', '#ede7e4', '#fdfaf2'), // masks, a bust's lacquer
+  rosy: ramp('#2f1329', '#692b3f', '#a75359', '#db897b', '#f7c3a7', '#fff0dc'),      // the cherub's cheeks
+  bile: ramp('#151709', '#2d330f', '#515f17', '#859925', '#c3cf3f', '#eef2a0'),      // what the bloated head spits
+  gaze: ramp('#290517', '#690b23', '#b71b2f', '#ef593b', '#ffaf6f', '#ffe8c0'),      // the watching eye
+  gown: ramp('#1c0f24', '#3e1d3d', '#6b3156', '#9c4f6e', '#cc8296', '#f0c4cc'),      // a ball-gown gone cold: dusk rose
+};
+
+// ---- Bosses, part 1 (the road, the hall, the cloister, the undercroft, the chapel): tools/art/bosses/*.mjs. Each ramp runs
+// dark -> light, its shadows leaning to plum and night blue, its lights warm (or to the moon's teal for the soulfire).
+export const BOSSES_1 = {
+  // the Sexton: a rusty black frock coat gone brown at the seams, grave-grey skin, a felt hat greened with mould
+  sexCoat: ramp('#100a14', '#1e1420', '#2f1f26', '#45302d', '#5e4434', '#7c5e40'),
+  sexSkin: ramp('#1e1a2a', '#363244', '#585466', '#857f84', '#b2aaa0', '#dcd2c0'),
+  sexHat: ramp('#0e0c16', '#1a1a24', '#2a2c30', '#3e443c', '#5a6448'),
+  // the Gatewarden: blackened plate worn bright at the edges, and the soulfire burning in the empty helm
+  plate: ramp('#0b0a14', '#171a2a', '#262c42', '#3a4660', '#566886', '#8094b0', '#bccbdc'),
+  soul: ramp('#0e2236', '#14485e', '#1e7c86', '#4cb8b0', '#9ae8d4', '#e8fff4'),
+  // the Marble Warden: the gold that runs in its veins once it splits
+  ichor: ramp('#4a2208', '#8a4a10', '#c8841c', '#f0c040', '#fff0a0'),
+  // the Larder Butcher: pallid, bruised meat-pink skin, and a leather apron black with use
+  meat: ramp('#2a1020', '#4e1e2e', '#7c3a40', '#a8605a', '#cc8c7a', '#ecbca0'),
+  apron: ramp('#140c10', '#26161a', '#3c2420', '#583828', '#785034'),
+  // the Hollow Abbess: the black habit, the wimple, the porcelain face, and the violet dark inside her
+  habit: ramp('#07060e', '#100e1c', '#1a182c', '#28263e', '#3a3854', '#52506c'),
+  wimple: ramp('#3a3a54', '#64667e', '#9a9cae', '#cccdd6', '#f0f0ee'),
+  porcelain: ramp('#3c3040', '#6e6274', '#a89ea8', '#d8cfd0', '#fbf4ea'),
+  hollow: ramp('#05030a', '#14081e', '#2a0e3a', '#4a1a5e', '#7a3088', '#b25ab4'),
+};
+
+// The bosses of the conservatory, the menagerie, the gallery of mirrors, the foundry and the clock tower
+// (tools/art/bosses/{conservatory,menagerie,mirrors,foundry,clock}.mjs).
+export const BOSSES_3 = {
+  // Mother Nettle: briar stems going to plum in the dark, serrated nettle leaves, the bark of her face and root,
+  // bone-yellow thorns, a bloom from plum to blush, and the pollen that glows in her eyes
+  briar: ramp('#0b0f16', '#132020', '#1d3426', '#2b4c2c', '#456632', '#6e843a'),
+  nettle: ramp('#0a1620', '#10302c', '#1a4a32', '#2c6a36', '#4e8c3c', '#88b04e'),
+  root: ramp('#120a14', '#22121a', '#381e22', '#523026', '#6e4830', '#906638'),
+  thorn: ramp('#3a2632', '#7a5e54', '#bba686', '#ece0ba'),
+  bloom: ramp('#260822', '#521238', '#8c2452', '#c8466e', '#ec8c9c', '#ffd4c8'),
+  pollen: ramp('#5e3a0c', '#a8781a', '#e8b832', '#fff094'),
+  // The Chimera: a scarred tawny hide, a mane matted dark, the ram's wool and horn, the viper's scales and belly
+  hide: ramp('#1a0e16', '#34201e', '#583826', '#82582e', '#a87e3c', '#cca45a'),
+  mane: ramp('#0e0812', '#1e1018', '#341a1c', '#4e2a20', '#6c3e24'),
+  wool: ramp('#2a2234', '#4e4454', '#7c7078', '#aaa098', '#d8d0bc'),
+  horn: ramp('#2a1a1c', '#4e3428', '#7a5636', '#a88452', '#d4b47a'),
+  scale: ramp('#08121a', '#102428', '#1a3a30', '#2a5638', '#46743c', '#789a4c'),
+  belly: ramp('#4a3a2c', '#7e6a46', '#b4a066', '#ddd096'),
+  // The Reflection: Lord Straker cast in shadow. shade runs night-violet to a cold rim; his scarf keeps a deep purple
+  shade: ramp('#05040a', '#0b0914', '#141024', '#1f1838', '#2c2450', '#40366e', '#5e548e', '#8a82b4'),
+  shadeScarf: ramp('#12061e', '#220a34', '#36104e', '#4e1c6a', '#6a2c8a'),
+  shadeEye: ramp('#a01830', '#ff5a6a', '#ffd0d8'),
+  // mirror glass under gilt: night blue in the depths, a cold sheen across the face
+  mirror: ramp('#101628', '#1a2642', '#2a3e62', '#46628a', '#7896b4', '#b4d0e0', '#e6f4f4'),
+  // The Forge Tyrant: black plate, iron at a dull red heat, molten metal, soot
+  plate: ramp('#08070e', '#12121e', '#1e2032', '#30364c', '#4a5470', '#76849c'),
+  heat: ramp('#2a0a0e', '#5a1410', '#8e2410', '#c4420e', '#ec7a1a'),
+  molten: ramp('#8a2008', '#d4500c', '#fa9020', '#ffd050', '#fff6b0'),
+  soot: ramp('#0a080e', '#16121c', '#241e28', '#36303c'),
+  // The Pendulum Knight: polished brass and its tarnish, the enamel of a clock face, blued steel
+  brass: ramp('#1a0e10', '#3a2216', '#6a4418', '#a07024', '#d0a038', '#f4d470', '#fff4c0'),
+  enamel: ramp('#4a4452', '#8a8492', '#c8c2c0', '#f0ece0'),
+  blued: ramp('#0a0c1c', '#141c36', '#1f2e56', '#2e467a', '#4a6aa0', '#7a9cc8'),
+};
+
 // ---- arms and armour: the metals, woods, horn and stones the castle's 800 weapons and its harness are made of.
 // Each runs dark -> light with the same hue drift as the master ramps: shadows to plum or night blue, lights warm or moon-teal.
 export const ARMS = {
@@ -114,4 +200,216 @@ export const ARMS = {
   plum: ramp('#1c0a1e', '#36123a', '#562054', '#7c3a6e', '#a8608c'),            // dyed cloth and lacquer, a redder purple than the scarf
   teal: ramp('#081822', '#0e2e38', '#16504e', '#2a7a6a', '#56aa8e'),
   ochre: ramp('#2a160e', '#5a3414', '#8e5a1c', '#c08a2c', '#e8be5a'),
+};
+
+// The garrison and the household (src/foes/{knights,servants,constructs,casters}.js): armour, livery, porcelain,
+// clockwork and the coven's cloth and fire. Every ramp dark -> light, shadows to plum and night blue, lights warm or teal.
+export const FOES_GARRISON = {
+  // armour: cold blue steel for the rank and file, black steel for the great and the hollow, a burnished war-steel
+  steel: ramp('#121424', '#23283f', '#38425f', '#56668a', '#8094b2', '#b6c8dc', '#eaf4fc'),
+  black: ramp('#08070f', '#13121f', '#1f1f33', '#30334c', '#495070', '#727ea0', '#a8b6d0'),
+  burnish: ramp('#1c1418', '#36282a', '#56423a', '#7c644e', '#a68a66', '#d2b88c', '#f6e6c0'),
+  // the oath-light that walks the empty armour (eyes, seams, what escapes when it falls)
+  oath: ramp('#14304a', '#1e5e86', '#36a0c8', '#82dcf0', '#e0fcff'),
+  // livery: the castle's wine, a night-blue, a moss green; cloth for squires and sergeants
+  wine: ramp('#1e0816', '#3c0e24', '#641a32', '#8e2c3e', '#b6504c'),
+  nightblue: ramp('#0a0c1e', '#141a38', '#202c58', '#30437c', '#4c64a0'),
+  moss: ramp('#0c140e', '#16261a', '#243a24', '#3a5430', '#58723e'),
+  plume: ramp('#2a0610', '#5a0e1c', '#8e1c26', '#c4382e', '#ec6c44'),
+  hide: ramp('#140a0c', '#2a1614', '#46261c', '#683c26', '#8c5a34', '#b07e4c'),
+  // the household: a butler's black, a maid's grey-violet frock, linen, porcelain, rose silk, birch puppet-wood
+  tails: ramp('#09080f', '#15131f', '#221f31', '#343047', '#4a4562', '#66607e'),
+  frock: ramp('#140f22', '#251b38', '#3a2c52', '#54426e', '#72628c'),
+  linen: ramp('#3e3c5a', '#6e7090', '#a4aac2', '#d4dae8', '#f8fbff'),
+  porcelain: ramp('#2e2a3c', '#5a5468', '#8e8898', '#c4bec6', '#ece6e6', '#fffdf8'),
+  rose: ramp('#26081e', '#4c1434', '#78244c', '#a43e62', '#cc6a7c', '#eea2a2'),
+  birch: ramp('#1e1010', '#3a2216', '#603a22', '#8a5c34', '#b68650', '#dcb478'),
+  motley: ramp('#1c0614', '#3e0a1e', '#6c1428', '#a0242e', '#d24a3a'),
+  mustard: ramp('#2a1a08', '#4e360c', '#7c5a14', '#a8841e', '#d4b23a', '#f4dc70'),
+  teal: ramp('#08161c', '#0e2a30', '#164446', '#24625c', '#3c8676'),
+  // the wrought: brass, copper, clay and the furnace iron (ENV.iron and ENV.flame do the rest)
+  brass: ramp('#22120a', '#422410', '#6a4016', '#966422', '#c08e36', '#e4bc5e', '#fce69a'),
+  copper: ramp('#200a0c', '#401416', '#6a2a1c', '#985028', '#c4783c', '#e6a462'),
+  clay: ramp('#1e0f12', '#3a1e1e', '#5e3428', '#844e36', '#a86c48', '#c88e62'),
+  // the coven: a witch's violet-black, a cultist's ember red, a hexer's ash green, an astrologer's star blue,
+  // a priest's gold-shot purple, an alchemist's oiled apron
+  witch: ramp('#0c0812', '#1a1026', '#2a1a3c', '#3e2856', '#563c72', '#745a90'),
+  ember: ramp('#1c060c', '#3a0a14', '#64121c', '#921e22', '#c03a2a', '#e86e3a'),
+  ash: ramp('#0e1210', '#1a221e', '#2a362e', '#3e4e40', '#5a6a56', '#7e8c72'),
+  star: ramp('#070a22', '#0e1640', '#18265e', '#26387e', '#3c54a0', '#5e7cc4'),
+  vest: ramp('#14081c', '#28103a', '#401a58', '#5c2a78', '#7e4498'),
+  apron: ramp('#140c0a', '#281a14', '#3e2a1e', '#58402a', '#76583a'),
+  // what they throw and cast: hex green, frost, star-fire, storm, holy gold
+  hex: ramp('#0a200e', '#16421a', '#2a7026', '#52a43a', '#94d65a', '#d8fca0'),
+  frost: ramp('#0e1c3a', '#1c3e6a', '#3474a0', '#6cb0d0', '#b4e4ee', '#f4ffff'),
+  starfire: ramp('#2a1a50', '#4a3a9a', '#7c74dc', '#b4b4f8', '#ecf0ff'),
+  storm: ramp('#1a1a4a', '#2c3a8a', '#4c7ad0', '#94c4f4', '#e8f8ff'),
+  holy: ramp('#4a2e0e', '#8a6420', '#c8a038', '#f0d87a', '#fffadc'),
+};
+
+
+// The beasts and the growing things (tools/art/foes/bats, beasts, insects, plants, slimes). Dark ends lean to plum and
+// night blue like every ramp above; light ends lean warm on fur, leaf and flesh, to moon teal on stone, glass and gel.
+export const FOES_BEASTS = {
+  // wing and fur: bats' leather, the brood mother's mane, the vampire's wine-red; the harpy's slate pinions; the crow
+  batFur: ramp('#120a16', '#22142a', '#382236', '#523444', '#6e4a52', '#8e6862'),
+  batSkin: ramp('#1a0c1c', '#30162c', '#4c2238', '#6c3446', '#904e56', '#b8786c'),
+  vamp: ramp('#1a0612', '#360a1e', '#5a1228', '#86202e', '#b23a36', '#de6a4c'),
+  ember: ramp('#3a0e0a', '#7a1e0c', '#c04412', '#f08a22', '#ffc84e', '#fff0a6'),
+  feather: ramp('#0e0c20', '#1c1a36', '#2e2c4e', '#46446a', '#646088', '#8a84a6', '#b6aec4'),
+  crow: ramp('#08080e', '#10101e', '#1a1c32', '#282e4a', '#3c4868', '#5a6c8e'),
+  beak: ramp('#2a1a12', '#4e3418', '#7e5a24', '#b48a36', '#e0be5c'),
+  harpySkin: ramp('#2a1a26', '#4a2e3a', '#6e4a4e', '#946c62', '#bc957c', '#e0c0a0'),
+  // weathered stone with lichen: gargoyles, grotesques, the chapel's cherubs
+  grot: ramp('#121019', '#211d29', '#332e3b', '#4a4450', '#655e68', '#857d84', '#aaa1a2', '#d0c8c0'),
+  lichen: ramp('#16201c', '#24362a', '#3a5236', '#587244'),
+  // fur and hide
+  rat: ramp('#120c16', '#211824', '#342630', '#4c3a40', '#685250', '#8a7064'),
+  pink: ramp('#3a1424', '#64283a', '#94464e', '#c06e68', '#e4a08c', '#f8cab0'),
+  wolf: ramp('#141220', '#24202f', '#38323f', '#524955', '#706570', '#958a90', '#c0b6b2'),
+  hound: ramp('#0e0a14', '#1a1420', '#2a2030', '#3e3040', '#564456', '#74606c'),
+  boar: ramp('#160c10', '#2a1816', '#42281e', '#5e3c28', '#7e5634', '#a27646'),
+  bear: ramp('#140a10', '#261414', '#3c221c', '#563426', '#744c32', '#946a44'),
+  cat: ramp('#1e0e14', '#3a1c1a', '#5e3420', '#88542a', '#b07a38', '#d4a452', '#f0cc7a'),
+  ape: ramp('#100c14', '#1e1820', '#30282e', '#463a3e', '#5e5050', '#7c6a64'),
+  apeSkin: ramp('#2a1824', '#46282e', '#6a4038', '#8e5e48', '#b2805c'),
+  mole: ramp('#0e0a14', '#1a1424', '#2a2236', '#3c324a', '#544760'),
+  quill: ramp('#1a1418', '#3a2e2c', '#6a5a4c', '#a8967c', '#dcd0b4', '#fbf4e0'),
+  tusk: ramp('#4a3e40', '#857a72', '#c2b8a6', '#ece4cc'),
+  claw: ramp('#16101a', '#2e2630', '#544a50', '#8a8282'),
+  // chitin and wing
+  beetle: ramp('#0a0c16', '#101c24', '#162e30', '#1e463c', '#2e6248', '#4c8650', '#84ae62'),
+  wasp: ramp('#200a0c', '#4a160e', '#82300e', '#c06218', '#f0a030', '#ffdc6a'),
+  sting: ramp('#0c0a12', '#16141e', '#22202c', '#34303e'),
+  scorp: ramp('#1a0c10', '#381a14', '#5c3018', '#844c20', '#ac6e2e', '#d29a48', '#f0c872'),
+  spider: ramp('#0c0814', '#181024', '#281a38', '#3c284c', '#563a62', '#76547a'),
+  moth: ramp('#221a24', '#3e3038', '#5e4a4a', '#84685c', '#aa8c70', '#cfb48e', '#eedcb4'),
+  mantis: ramp('#0a1612', '#12281c', '#1c4226', '#2c602e', '#468236', '#6ea442', '#a6c85a'),
+  centi: ramp('#1a0810', '#361016', '#5a1c1c', '#823222', '#a8502c', '#cc7a3c'),
+  grub: ramp('#2e2028', '#544040', '#806454', '#a88a6c', '#cab08a', '#e8d6b0'),
+  fly: ramp('#0a0e16', '#121c26', '#1c3030', '#28483c', '#3c6646'),
+  wingGlass: ramp('#2c3a5a', '#4a6488', '#7aa0be', '#b4d4e4', '#e6f6fa'),
+  bile: ramp('#2a2a08', '#4e4c0e', '#7c7616', '#aaa224', '#d6cc44', '#f6ee8a'),
+  // leaf, stem, petal, root and cap
+  leaf: ramp('#0a1416', '#102822', '#18402c', '#245a34', '#367638', '#56963e', '#86b450', '#bcd270'),
+  stem: ramp('#121410', '#1e2618', '#2e3c1e', '#425424', '#5c6e2c', '#7c8a3a'),
+  petal: ramp('#24061a', '#4a0c28', '#7a1838', '#a82e44', '#d0524e', '#ee8466', '#fcbc8e'),
+  violet: ramp('#160a26', '#2a1442', '#44205e', '#62307a', '#844696', '#a86aae', '#d09ac4'),
+  root: ramp('#1e1218', '#382420', '#56382a', '#765036', '#986c46', '#ba8e5c', '#dcb67c'),
+  bark: ramp('#100c14', '#1e1620', '#30222a', '#443034', '#5c423e', '#7a5a4c', '#9c785e'),
+  spore: ramp('#30200e', '#5a4014', '#8a661c', '#b88e2a', '#dcb440', '#f4dc78', '#fff4bc'),
+  cap: ramp('#22060e', '#480e16', '#76181c', '#a42c22', '#ce4a2c', '#ea7a42'),
+  gill: ramp('#3a2a28', '#6a5248', '#9c826a', '#c8b08e', '#ece0c0'),
+  thorn: ramp('#1a1014', '#34221e', '#56382a', '#7c5a3a', '#a4824e'),
+  // gel, ooze, metal and fire
+  slime: ramp('#081a18', '#0e2e28', '#164a36', '#226a3e', '#3a8e44', '#68b252', '#a8d672', '#e0f6b0'),
+  acid: ramp('#141e0c', '#2a3a10', '#465816', '#6a7c1c', '#94a426', '#c2cc3a', '#ecf27e'),
+  jelly: ramp('#100c28', '#1c1a4a', '#2c3070', '#3e4e98', '#5a7cc0', '#8ab2e0', '#c8e6f8'),
+  tar: ramp('#060509', '#0c0a12', '#14121c', '#1e1c2a', '#2c2c40', '#464a64', '#6e7890'),
+  mercury: ramp('#1a1e30', '#2e3650', '#4e5c7a', '#7c8ca8', '#b2c0d4', '#e2ecf4', '#ffffff'),
+  slag: ramp('#1a0a0c', '#341410', '#56200e', '#8a3410', '#c45614', '#f08c22', '#ffc85a', '#fff2b0'),
+  mold: ramp('#121614', '#1e2820', '#2e3c2c', '#425438', '#5c7046', '#7c8e58', '#a2b072'),
+  cube: ramp('#0a1a20', '#10302e', '#18483e', '#24644c', '#38845c', '#5ea474', '#94c89a', '#d0ecd0'),
+  ink: ramp('#05050c', '#0a0c1a', '#11162c', '#1a2244', '#263460', '#3a4c80'),
+  eye: ramp('#5a4a52', '#94827e', '#cabcae', '#f2ead8'),
+  iris: ramp('#3a0a10', '#7a1414', '#c03a1a', '#f08a2a', '#ffd25a'),
+  bubble: ramp('#16304a', '#285676', '#4a86a2', '#84bccc', '#c6eaee', '#ffffff'),
+  silk: ramp('#4a4658', '#8a8698', '#c6c2cc', '#eeeaf0'),
+  chain: ramp('#0c0e18', '#1c2232', '#343e56', '#5a6a86', '#94a4b8'),
+};
+
+// The second set of bosses (the stacks, the laboratory, the aqueduct, the ossuary, the armoury). Each ramp runs dark to
+// The second set of bosses (the stacks, the laboratory, the aqueduct, the ossuary, the armoury). Each ramp runs dark to
+// light and leans plum / night blue in its shadows and warm or moon-teal in its lights, as the rest.
+export const BOSSES_2 = {
+  // The Last Archivist: robes of old vellum gone grey with ink, the ink itself, and the lamp-glass of his spectacles
+  vellum: ramp('#1f1628', '#3a2c3c', '#5e4c56', '#8a7a74', '#b6a68e', '#dcd0ae', '#f4ecd0'),
+  ink: ramp('#06061a', '#0d1030', '#182252', '#26387a', '#3d58a6'),
+  ashen: ramp('#2a1e2c', '#4e3c48', '#7c6a6c', '#a8988e', '#d2c6b0'),
+  lens: ramp('#5a2a10', '#a85a14', '#e8a028', '#ffe070', '#fffbd0'),
+  // The Homunculus Choir: the alchemical liquor (a bottle green going to acid light), the little bodies, the glass
+  liquor: ramp('#081a18', '#0e3026', '#17482e', '#2a6a34', '#4c923c', '#8cbc4c', '#d0e888'),
+  homun: ramp('#2e1424', '#572a3a', '#8a4a52', '#bc7a72', '#e2ae98', '#f8dcc4'),
+  vessel: ramp('#0a1426', '#132a44', '#1e4a62', '#3a7a86', '#76b2b0', '#c8ecdc'),
+  // The Sluice Leviathan: its hide, its pale belly, the glow of its blind eyes
+  hide: ramp('#05090f', '#0b1820', '#132b34', '#1d434a', '#2c6260', '#4a8a7a', '#86bca0'),
+  belly: ramp('#231c2a', '#463a48', '#706270', '#9c8e90', '#c8bcae', '#ece2cc'),
+  blind: ramp('#0e3a44', '#1a6a6e', '#3aa8a0', '#8ae4cc', '#e2fff0'),
+  // The Bone Colossus: old bone from the dark of the pit to the candle's edge, and the cold fire in its sockets
+  ossein: ramp('#120e1a', '#2a2232', '#4a3e4a', '#726458', '#9c8c74', '#c6b896', '#e8dcbc', '#fff8e2'),
+  wisp: ramp('#10283c', '#1c4c66', '#2e8296', '#62c0c4', '#b2f0e4'),
+  // The Twin Castellans: blued plate, the Elder's oxblood surcoat, the Younger's night-blue one, and the ash inside
+  plate: ramp('#0b0c18', '#171b2e', '#262f48', '#3c4a66', '#5c6e8c', '#8a9cb6', '#c4d2e2', '#f2f8ff'),
+  oxblood: ramp('#1c0610', '#3a0c1c', '#5e1426', '#86222e', '#ac3c38'),
+  nightcoat: ramp('#080a1e', '#10183a', '#1a2a5a', '#2a427c', '#40609e'),
+  ash: ramp('#141018', '#2a242c', '#48404a', '#6e6668', '#9a9290'),
+};
+
+// The foes of the elements and the deep (tools/art/foes/{deep,drakes,demons,frost,sky}.mjs). Every ramp runs dark ->
+// light; shadows sink to plum and night blue, lights warm towards torch and skin or cool to the moon's teal.
+export const FOES_ELEMENTS = {
+  // ---- the Drowned: wet greens and sea blues, coral fins, pale drowned flesh, bone-white barnacles
+  gill: ramp('#0c1424', '#142c38', '#1c4644', '#2c6656', '#4c8c6c', '#8cbc8c'),        // fish-man hide
+  belly: ramp('#262c40', '#44545e', '#6c8278', '#9cb494', '#d0e0b8'),                  // pale undersides, throats
+  merrow: ramp('#0c1230', '#18244e', '#26406c', '#38608a', '#5888a8', '#96c0cc'),      // merrow blue
+  fin: ramp('#240a24', '#4c1430', '#7c243c', '#b04446', '#dc7a5c', '#f8b07c'),         // coral fins and crests
+  crab: ramp('#200a18', '#441222', '#741e26', '#a83828', '#d4642e', '#f29e54'),        // boiled-red shell
+  toad: ramp('#12160e', '#222a16', '#38421e', '#545e26', '#7a8232', '#acaa54'),        // olive toad
+  toadB: ramp('#382a26', '#64503a', '#968056', '#c6b07c', '#ece0b0'),                  // toad belly
+  drown: ramp('#1a1a32', '#303654', '#505c78', '#7a8a9e', '#aebec4', '#dceae4'),       // drowned skin, blue-white
+  wool: ramp('#121630', '#1e2848', '#2c3c64', '#42588a', '#6680b0'),                   // a sailor's sodden navy
+  kelp: ramp('#0c1a14', '#16301e', '#22482a', '#336634', '#4e8640', '#7aa654'),
+  eel: ramp('#120c1c', '#241c36', '#3a3454', '#585474', '#848498', '#bcbec6'),         // lamprey grey-violet
+  barn: ramp('#262230', '#48444c', '#78746e', '#aea894', '#e2d8bc'),                   // barnacle and bone
+  lure: ramp('#2a4a1c', '#5e8c2c', '#a8d850', '#eaffb0'),                              // the angler's light
+  ink: ramp('#06040c', '#120a1c', '#20163a', '#342858'),
+  water: ramp('#0c2246', '#1a4474', '#3474a4', '#72b0d2', '#c4ecee'),
+  // ---- the Scaled: green bronze, ember reds, dusk-purple membranes, stone-grey basilisk, rooster comb
+  scale: ramp('#0e1418', '#1a281e', '#2a4024', '#465e28', '#6e8432', '#a4ae4c'),
+  scaleB: ramp('#382822', '#644830', '#966e40', '#c49e5e', '#eacc8a'),                 // lizard bellies and throats
+  salam: ramp('#180812', '#360c16', '#641818', '#9c2c1a', '#d2561e', '#f6923a'),
+  wyrm: ramp('#140a1a', '#2a1426', '#442238', '#683846', '#945656', '#c4866e'),
+  web: ramp('#260a1a', '#4c1828', '#7c2c36', '#b04e44', '#d87a5c'),                    // wing membrane, lit through
+  basil: ramp('#12121a', '#22262e', '#383e3e', '#565e50', '#7e866a', '#b2b690'),
+  gaze: ramp('#2e3a0c', '#5c7a18', '#9cc436', '#d8f27a', '#f8ffd0'),
+  chame: ramp('#0a1a1c', '#103028', '#18482e', '#286a34', '#4a9038', '#8cbc4c'),
+  frill: ramp('#3a0c1c', '#741c22', '#b0401e', '#e07a24', '#f8b840', '#fff08a'),
+  comb: ramp('#2a0614', '#560c1c', '#8a1624', '#c22a2a', '#ec5a3e'),
+  plume: ramp('#2c2430', '#544a4c', '#86786a', '#b8a88a', '#e6dab4'),                  // cockatrice feathers
+  shell: ramp('#120c10', '#241816', '#3a2618', '#583a20', '#7c562a'),                  // tortoise shell
+  // ---- the Infernal: crimson hides, black iron, bull leather, a wine-velvet gown, bile and gremlin green
+  imp: ramp('#1a0612', '#3a0c1c', '#661426', '#9a262e', '#ca4634', '#f07c4c'),
+  hell: ramp('#0a0810', '#181020', '#2a1c2e', '#423040', '#664856', '#9a7276'),        // hell-forged iron
+  brute: ramp('#120a10', '#26141a', '#40221e', '#623826', '#8a5634', '#b6824a'),
+  horn: ramp('#262020', '#4e4234', '#867454', '#c0ac80', '#ece0bc'),
+  lilac: ramp('#261230', '#462246', '#6e3860', '#9e5a7e', '#cc8a9c', '#f2c2c0'),      // the temptress's skin
+  gown: ramp('#180616', '#320a28', '#561440', '#822256', '#b03e6e', '#d8709a'),
+  gold: ramp('#3a200e', '#6e4214', '#a8701e', '#d8a436', '#f6d870'),
+  grem: ramp('#12160e', '#222c14', '#3a4a1a', '#5a6e22', '#84962e', '#bcc256'),
+  homun: ramp('#281a2a', '#4a2e44', '#76485c', '#a2727a', '#d0a49c', '#f2d6c2'),
+  hound: ramp('#08060c', '#161018', '#261a22', '#3c2a32', '#5a4248'),
+  bile: ramp('#1a200e', '#344416', '#566e1e', '#84a22a', '#bed64a'),
+  gargo: ramp('#100e18', '#1e1c2a', '#302e40', '#46465a', '#62647a', '#8c90a2'),
+  hellfire: ramp('#4a0a1c', '#8a1630', '#c8323a', '#f06c3c', '#ffb85a', '#fff0b0'),   // demon flame, redder than a torch
+  // ---- the Rime: robes of frozen blue, starlight, snow, violet crystal, wolf grey, the aurora's green
+  rimecloth: ramp('#0c1236', '#182856', '#28467c', '#446ea2', '#72a0c8', '#b6d8ea'),
+  star: ramp('#2e2460', '#5c50a2', '#9a92d6', '#d8d4f4', '#fff8de'),
+  snow: ramp('#26344e', '#425878', '#6a84a2', '#9cb6cc', '#d0e2ea', '#f6fcfc'),
+  crys: ramp('#180e3a', '#301e66', '#523896', '#7c5cc0', '#ae92e0', '#e6d8fa'),
+  wolf: ramp('#161a2c', '#2a3048', '#444e6a', '#6a7690', '#9ca8bc', '#d2dce6'),
+  aurora: ramp('#0a2434', '#12504e', '#1e8070', '#40b488', '#94e6aa', '#e0ffd8'),
+  moth: ramp('#241e38', '#443c60', '#706a8e', '#a2a0be', '#d6d6e8'),
+  astro: ramp('#0a0a24', '#141640', '#20245e', '#30387c', '#48529c'),               // the astronomer's midnight robe
+  // ---- the High Wind: blue-black ravens, crow grey, falcon tawny, storm violet, lightning, the gale's pale teal
+  raven: ramp('#06050c', '#110e1c', '#1e1a2e', '#2e2c46', '#46486a', '#6a72a0'),
+  crow: ramp('#0e0a10', '#1e1820', '#342c30', '#524842', '#7a6e60'),
+  falcon: ramp('#180e10', '#341e1a', '#583422', '#84522e', '#b27c42', '#dcac6c'),
+  cream: ramp('#4a3a36', '#7c6a5a', '#b0a084', '#dcd0b0', '#f8f0dc'),
+  storm: ramp('#121226', '#222446', '#383c66', '#58608c', '#8890b4', '#c2cada'),
+  bolt: ramp('#3e2c96', '#7c80ea', '#c0daff', '#ffffff'),
+  gale: ramp('#1a2c3c', '#345466', '#628690', '#9cc0bc', '#dcf0e6'),
+  kite: ramp('#280a14', '#4c1420', '#782a2a', '#a24a36', '#c87c52', '#ecb47a'),
+  owl: ramp('#1a1212', '#382820', '#5c442e', '#846842', '#b2925a', '#dec48a'),
+  harpy: ramp('#0e161e', '#1a2a36', '#2a424e', '#446266', '#688a80', '#a2bea6'),
+  jelly: ramp('#26184a', '#46387a', '#7064a8', '#a49ed0', '#dad6f0'),
 };

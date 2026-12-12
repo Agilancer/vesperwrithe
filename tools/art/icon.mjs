@@ -1,4 +1,4 @@
-// The game's icon: Jamie in profile against the full moon, facing Castle Velscour's spires. One light, the moon:
+// The game's icon: Straker in profile against the full moon, facing Castle Velscour's spires. One light, the moon:
 // it rims his face and the front of his scarf; the back of his head and the castle stand dark against it.
 // Painted once at 32 x 32 and written only at whole-number multiples (never resampled):
 //   icon-32 (browser tab), icon-180 (iPhone home screen: the middle 30 x 30 at x6), icon-192 (x6), icon-512 (x16).
@@ -8,15 +8,15 @@ import { INK, HERO as P, ENV as E } from './palette.mjs';
 
 const N = 32, S = E.sky, M = E.moon;
 
-// Jamie's bust, 20 x 29 from (0, 3): bun at the back of the crown, the buzzed undercut on the side of his head, his
+// Straker's bust, 20 x 29 from (0, 3): a small bun at the back of the crown, the buzzed undercut on the side of his head, his
 // face to the moon on the right, the scarf wound at the throat with its tail blown back, the coat's shoulders
 const BUST = [
-  '...ooo..............',
-  '..oBBbo.............',
-  '.oBBbbho............',
-  '.obbbhkKooooooo.....',
-  '.ohbhkKkhBBBbbboo...',
-  '..okkKkhhbbbbbbBBo..',
+  '....................',
+  '....................',
+  '..ooo...............',
+  '.oBBbokKooooooo.....',
+  '.obhoKKkhBBBbbboo...',
+  '..ooKKkhhbbbbbbBBo..',
   '...oKkkhhhhhbbbbBBo.',
   '...ozkkkhhhhhhbbbBo.',
   '..ozuukkkhhhhhhbdSo.',
@@ -26,11 +26,11 @@ const BUST = [
   '..ozuuuuudDdsssssSSo',
   '..ozuuuuuDddssssssSo',
   '..ozzuuuuDddsssssSo.',
-  '...ozzuuDdddssssDSo.',
-  '....ozuDdddssssssSo.',
-  '.....ooDDdttddssSo..',
-  '......oDDDdtttDoo...',
-  '..oqqpppqqpppppPPo..',
+  '...ozzuuDdttsssttSo.',
+  '....ozuTTttttttttSo.',
+  '.....ooTTtttttttSo..',
+  '......oTTTtttttoo...',
+  '..ooooDDDdddDoooo...',
   '.oQqqqppqqqqppppPo..',
   'oQQgQqqqQqqqqqppPPo.',
   'QgQQgQQQgQQqqqqqpPo.',
@@ -60,7 +60,7 @@ export function paintIcon() {
   img.rect(25, 16, 3, 9, K); img.poly([[24.5, 16], [26.5, 10], [28.5, 16]], K);            // the keep and its spire
   img.rect(29, 18, 3, 7, K); img.poly([[28.5, 18], [30.5, 14], [32.5, 18]], K);            // the east tower
   for (const [x, y] of [[26, 18], [30, 21]]) img.rect(x, y, 1, 2, E.flame[3]);           // two lit windows
-  // Jamie over all of it
+  // Straker over all of it
   BUST.forEach((row, j) => { if (row.length !== 20) throw new Error('icon bust row ' + j + ' is ' + row.length + ' wide'); for (let i = 0; i < 20; i++) { const c = BP[row[i]]; if (c) img.px(i, 3 + j, c); } });
   return img;
 }

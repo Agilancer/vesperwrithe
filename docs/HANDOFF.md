@@ -19,8 +19,8 @@ listed below.
 * **800 unique weapons** across all weapon types, plus armour, rings and other gear. **30 spells** with spectacular
   effects. Use critic agents on all of it.
 * **Three save files** on the title screen, with a name entry for each new save. (Done earlier.)
-* **The hero is now Straker** ("Lord Straker"), not Jamie. He should look less feminine (no breast-like shape),
-  with a smaller bun and a thinner scarf at the neck. Keep his animations and game feel exactly as they are.
+* **The hero is now Straker** ("Lord Straker"), not Jamie. (Done: a man's build, a bun half the size, a close wrap
+  at the neck; every pose, timing, anchor, hand point and hit box is unchanged.)
 * **"Capes" become "scarves"**, each with its own colour, pattern and texture, plus a checkbox in the inventory to
   keep the default purple. (Done: arms and armour.)
 * **Auto-equip:** never auto-equip except into an empty slot, and never the familiar slot. (Done.)
@@ -60,22 +60,22 @@ listed below.
 
 | Part | Agent id | Status |
 |---|---|---|
-| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged.** Second pass in progress: enlarging Tailwind, Bulwark, Tremor, Leech, Frost Shard and Stone Fist (Tremor, Bulwark and Leech under way; Stone Fist next) |
+| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged, second pass done.** Stone Fist, Tremor, Bulwark, Leech, Tailwind, Frost Shard, Vesper Light and Halo Ward rebuilt big; spellPower grows 6% a level. Open: Leech still smallest; Bulwark walls do not block missiles; Stone Fist runs off the top of a phone view |
 | Arms and armour: 800 weapons, 350 harness, scarves, purple box, auto-equip rule, shop API `itemsBy` | ad052f0b6576b6fb4 | **Merged.** Polish left: the bow's hands sit close together, thrown arms and pistols are small, and swiftness shows as a decimal |
-| Hero: Straker, less feminine | ae1c67acd0cfa464b | In progress (scarf wrap being reworked); told to merge the arms work into hero.mjs and player.js |
+| Hero: Straker, less feminine | ae1c67acd0cfa464b | **Merged.** Small high bun, stubble, square jaw, flat buttoned coat, thinner neck wrap; anchors and animations proved identical. New saves are named STRAKER; old JAMIE saves keep their name |
 | Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | In progress (painting the smith); arms merged in; told to use `itemsBy` and set `land: 'Bellmourn'` |
 | Woods: trek, rivers, merfolk | ab5ceebf90d7ed06b | Early: land module begun; no commits yet |
 | Phobos: districts and layout | ad528eb402a10f20e | Early: no commits yet |
 | Phobos foes: thieves, mages, soldiers, city dead, lords | ac0070dc0e2c787c6 | Early: core kit being written |
 | Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | In progress (the Chain Duke painter) |
 | Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | Early (core hooks) |
-| Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | In progress (heads family) |
-| Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | Well along (garrison done) |
-| Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | Well along (plants) |
-| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | Well along (many files) |
-| Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | In progress |
-| Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | In progress (Sluice Leviathan done; Bone Colossus next) |
-| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | In progress (the Reflection) |
+| Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | **Merged.** 60 kinds (ids `inkshade` and `putto` renamed to avoid clashes). Open: Weeping Mask's ribbon reads as a stick; Janus Head's icicles vanish mid-turn |
+| Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | **Merged.** 56 kinds (14 per family). Polish left: black steel reads dark, the crossbow is small. foe_knights atlas is 1023x1684 (under the 2048 limit) |
+| Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | **Merged.** 61 kinds; bats, wolves, boars, moths, wasps, ticks, centipedes and forest plants also list area `woods`. Low foes have hit boxes at least 20 px tall. Ceiling spawns now look 360 px up for a vault (src/foes.js). Its quadruped rig in tools/art/foes/beasts.mjs suits werewolves |
+| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | **Merged.** 63 kinds. All 240 castle kinds now have unique ids and names; look-alikes (gargoyle, harpy, crow, headsman) are kept to different areas. Open: chain fiend smears, falcon stoop pose, sleet sprite wings, low contrast on the hell knight and gargoyle |
+| Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | **Merged.** The Sexton (road), the Gatewarden (hall), the Marble Warden, the Larder Butcher, the Hollow Abbess. Open: cloister_22 and undercroft_42 share one ledge layout |
+| Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | **Merged.** The Last Archivist, the Homunculus Choir, the Sluice Leviathan, the Bone Colossus, the Twin Castellans. Open: on a phone the Colossus's skull and the Castellans' helms go above the view; lab death shards float briefly |
+| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Open: the Reflection's echo is often off-screen in its 80-tile room; the boss life bar overlaps the floor in the wide view |
 | Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | In progress (Velscour himself, the spire, next) |
 | Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | In progress (kit extended with flames and lift) |
 | Castle props 2: menagerie to spire, 20+ per area | a42b7e050c12904e0 | Early |
@@ -122,9 +122,8 @@ what is already merged (the commit log of the integration branch shows it).
 4. Commit (assets too) and push the integration branch.
 5. At the end of a batch: open a PR to `main` and merge it, then restart the integration branch from `origin/main`.
 
-Still to do at the end: a critic pass over every new part; update README, CASTLE_PLAN and the rest of this file for
-Straker, Bellmourn, the woods and Phobos; replace the hero line in CLAUDE.md (Jamie becomes Straker, as the hero
-agent's brief says). Jamie is now one of the Bellmourn NPCs.
+Still to do at the end: a balance pass (castle areas are levels 6 to 23 and foes scale hp by 1+0.55..0.6 per level, atk by 1+0.24 per level in `fst()` in src/foes.js; check the hero's expected level on arrival at each area against that), a critic pass over every new part; update README, CASTLE_PLAN and the rest of this file for
+Straker, Bellmourn, the woods and Phobos; the hero line in CLAUDE.md now names Straker. Jamie is now one of the Bellmourn NPCs.
 
 ## 1. Where things stand
 
@@ -138,7 +137,7 @@ about half a megabyte of baked pixel art.
 | | |
 |---|---|
 | Areas | The Vesper Road (forest track, graveyard, broken bridge, chapel terrace, drawbridge, gate) and the Grand Entrance (two-storey hall, great stair, gallery, undercroft, chandelier ledges, the cracked Passing Bell) |
-| Hero | Jamie, about 64 px: man bun at the back of the crown, buzzed undercut, stubble, long dark coat with gold hem, oxblood boots, simulated purple scarf. About 34 animations (idle, run and run start, turns, skid, jump / apex / fall / pre-land, three landings, crouch in and out, backdash hop, hurt, flinch, death in the air then on the ground, and slash / heavy / thrust / stab each standing, airborne and crouching) |
+| Hero | Straker ("Lord Straker"), about 64 px: a man's build, a small man bun at the back of the crown, buzzed undercut, stubble, long dark coat with gold hem, oxblood boots, simulated purple scarf. About 34 animations (idle, run and run start, turns, skid, jump / apex / fall / pre-land, three landings, crouch in and out, backdash hop, hurt, flinch, death in the air then on the ground, and slash / heavy / thrust / stab each standing, airborne and crouching) |
 | Weapons | Six (shortsword, sabre, mace, rapier, claymore, dagger) in four classes, carried in hand, each with its own hilt, single-frame smear and icon |
 | Enemies | Three risen dead with separate skeletons, walks, attacks and wounds: Gravewalker, Mourner, Gate Corpse. They claw up through the floor inside spawn zones |
 | Gore | Kills are keyed to the weapon class: heavy hits and crits cleave everything apart, slashes take a head or an arm, thrusts and stabs leave the body whole with a spurt. Pieces tumble, rest and pool |
@@ -172,12 +171,12 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   still `equip`. Whips (`whip_*`, the lash is painted per frame by the hero bake), boomerangs (`throw_*`) and pistols
   (`shoot_*`) are weapon classes; the last two leave the hand through `loose()`. A ninth input action, `spell`, casts.
   The dead drop things he does not own yet (`loot()`); `?all` in the address gives everything, `?spell=`, `?fam=` and
-  `?weapon=` equip one thing for a test. Gear never changes how Jamie is drawn.
+  `?weapon=` equip one thing for a test. Gear never changes how Straker is drawn (bar the colours of his scarf).
 * The library (`library()` in `src/rooms.js`, painted by `tools/art/library.mjs`) opens off the hall gallery's east
   door. Its librarian is an `npc` entity (`who: 'librarian'`, art in the `npc` atlas). Up at his desk opens the shop
   (`src/shop.js` for stock, prices and the deal; `openShop` / `updateShop` / `drawShop` in `src/ui.js`). Prices come
   from one `worth()` for the whole castle; he pays 40 %. Selling takes a second press. Sold things go on `save.shelf`.
-* Jamie's hair is dark brown (`HERO.hair` and `HERO.buzz` in `tools/art/palette.mjs`), no longer ginger.
+* Straker's hair is dark brown (`HERO.hair` and `HERO.buzz` in `tools/art/palette.mjs`), no longer ginger.
 * The camera is zoomed out: the world is drawn on its own canvas (`#world`) one whole-pixel scale coarser than the HUD,
   so it shows about a third more each way (1920x1080: world 640x360 x3 under a 480x270 x4 HUD; an 844x390 phone:
   630x290 x4 under 504x232 x5). The HUD, the book and the touch controls keep their old size. World code measures the
@@ -291,7 +290,7 @@ layers cut into strips of at most 1024 px).
   around every flame, arches, stairs, earth strata and buried props, authored trees, the sky and the far
   castle; each room painted whole from its collision grid into `back`, `tiles` and `front` layers.
 * `props.mjs`: flames, candle stand, brazier, chest, coin, flask, weapon icons, blood, impacts, bat.
-* `icon.mjs`: the game's icon, one 32×32 picture (Jamie's head in profile against the moon, the castle's
+* `icon.mjs`: the game's icon, one 32×32 picture (Straker's head in profile against the moon, the castle's
   spires behind) written to `assets/icon/` as the 32 px favicon and whole-pixel blow-ups for the home screen
   (180, 192, 512). `index.html` links them and `assets/manifest.webmanifest` (it lives in `assets/` because
   Pages only publishes `index.html`, `src` and `assets`). Preview: `node tools/art/icon.mjs [outDir]`.
@@ -428,7 +427,9 @@ Also open:
 
 ## 9. Standing rules from the owner
 
-* Jamie keeps his man bun at the back of the crown, the buzzed undercut, and the long **purple** scarf.
+* Straker keeps his small man bun at the back of the crown, the buzzed undercut, the stubbled square jaw, a man's
+  build (`drawTorso` in `tools/art/hero.mjs`: no pinched waist, no curve on the chest) and the long **purple** scarf
+  with its slim wrap at the neck (`drawWrap`, painted only in `HERO.scarf`, which the game recolours for other scarves).
 * Lots of blood, gore and severed limbs when enemies die.
 * Detailed sprites at about 64 px for the hero; award-level pixel art that nobody would take for filler.
 * Controllers over Bluetooth (Xbox, PlayStation, 8BitDo Micro) on desktop and phone, always.
