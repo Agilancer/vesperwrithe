@@ -9,6 +9,7 @@ import { atkPower } from './player.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, RINGS, ARMOUR, CLOAKS, BOOTS, kindOf, ALL_IDS } from './gear.js';
 import { iconOf, equip, wornIn, stat, gift, defence, spellPower } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
+import { AREA } from './castle.js';
 import { forSale, toSell, buy, sell, buyPrice, sellPrice, worn as isWorn, MAX_DRAUGHTS } from './shop.js';
 import { sfx } from './audio.js';
 
@@ -425,7 +426,7 @@ export function drawMenu(ctx) {
     drawMap(ctx, ox, oy, sc, CHART, [pcx - vw, pcy - vh, pcx + vw, pcy + vh]);
     marker(ctx, ox + pcx0 * cw + (cw >> 1), oy + pcy0 * ch + (ch >> 1), true);
     ctx.restore();
-    title(ctx, 'Castle Velscour', X + 9, Y + 6, INK, { shadow: HALL[6] });
+    title(ctx, landOf(G.room), X + 9, Y + 6, INK, { shadow: HALL[6] });
     text(ctx, G.room.name, X + Wc - 9, Y + 10, HALL[3], { align: 1, shadow: null });
     const seen = Object.keys(s.seen).length, total = all.reduce((n, r) => n + r.mapW * r.mapH, 0);
     text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', X + Wc - 9, Y + Hc - 14, INK, { align: 1, shadow: null });
@@ -433,6 +434,9 @@ export function drawMenu(ctx) {
     { let lx = X + 38 + textW('YOU') + 9; for (const [k, label] of [['save', 'REST'], ['warp', 'WARP'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
   }
 }
+
+// the land a room lies in names the chart: a room or its area may say (Bellmourn, the Wilds, City State of Phobos); the castle is the default
+export const landOf = (r) => (r && (r.land || (r.area && AREA[r.area] && AREA[r.area].land))) || 'Castle Velscour';
 
 // ---- death: the screen closes in as a blood-dark dither, then the castle has its say
 export function drawDeath(ctx) {
