@@ -3,7 +3,7 @@ import { loadArt, ART, draw, veil } from './assets.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
-import { CW, CH, ABILITIES } from './castle.js';
+import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { enterRoom, camera, drawSky, drawLayer, floorAt, decoReady } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
@@ -16,6 +16,7 @@ import { unlock, sfx, music } from './audio.js';
 import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
+import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -222,6 +223,7 @@ function render() {
   drawProps(w, cx, cy);
   drawFx(w, cx, cy, false);
   drawDecals(w, G.decals, cx, cy);
+  drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(w, cx, cy);
   drawDrops(w, cx, cy);
   drawEnemies(w, cx, cy);
@@ -230,6 +232,7 @@ function render() {
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
   drawLayer(w, 'front', cx, cy);
+  drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
@@ -258,6 +261,7 @@ function loop(now) {
 function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
   unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
+  if (Q.get('arena')) { const r = testArena(Q.get('arena')); if (r) goRoom(r.id); }   // a boss's arena on its own, for trying it
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
   for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }

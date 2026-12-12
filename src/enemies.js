@@ -8,7 +8,7 @@ import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
 import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
-import { gift, stat, grant, loot, onKill, reserve, iconOf, owns } from './magic.js';
+import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
 import { spawnFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith } from './foes.js';
 
@@ -117,7 +117,7 @@ dropWith(drop);
 function chestDrop(e) {
   const lv = roomLv(G.room);
   let item = e.item;
-  if (item === 'arms') { const pool = [...Object.keys(WEAPONS), ...ALL_IDS].filter((id) => !owns(id) && !G.drops.some((d) => d.item === id)); item = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'gold'; }
+  if (item === 'arms') { const t = tierAt(lv); item = pickTiered(t - 1, t + 2) || 'gold'; }   // arms and harness of about this depth (src/magic.js tierAt)
   if (item === 'gold') { for (let i = 0; i < 6 + Math.min(14, lv); i++) drop('coin', e.x, e.y - 16, { v: irnd(3, 8) + lv * 2 }); return; }
   drop('weapon', e.x, e.y - 16, { item, vx: 0, vy: -3.4 });
 }
@@ -220,9 +220,10 @@ export function smite(z, dmg, fromX, y, o = {}) {
   return true;
 }
 function hitZombie(z, a, p) {
-  const st = zst(z), heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5, dmg = Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
+  const st = zst(z), heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), dmg =   // core: + gift('crit')
+    Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
   const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10);
-  z.hp -= dmg; z.flash = 6; a.hits.add(z);
+  z.hp -= dmg; z.flash = 6; a.hits.add(z); if (a.onHit) a.onHit(z, dmg, crit);   // core: the weapon's special (src/player.js)
   number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }

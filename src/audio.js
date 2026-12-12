@@ -31,6 +31,7 @@ const SFX = {
   slam: () => { noise(0.45, 0.55, 420, 50, 1, 'lowpass'); tone('sine', 85, 32, 0.4, 0.55); tone('square', 58, 40, 0.12, 0.12); noise(0.12, 0.18, 2400, 900, 4, 'bandpass', 0.02); }, die: () => { [392, 370, 330, 294, 262, 196].forEach((f, i) => tone('sawtooth', f, f * 0.97, 0.5, 0.12, { at: i * 0.22 })); },
 };
 export const sfx = (name) => { if (ac && SFX[name]) SFX[name](); };
+export const voice = { tone, noise };   // core: the two voices, for sounds made elsewhere (the spells)
 
 // ---- music. Notes are semitones from D2; 0 or '.' rests. Sixteen steps to the bar.
 const hz = (n) => 73.416 * Math.pow(2, n / 12);
