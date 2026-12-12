@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesperwrithe — hero animator</title>
+<link rel="stylesheet" href="animator.css">
+<!-- The bake's painters import Node's zlib / fs / path for writing PNGs; the editor never writes PNGs, so they are stubbed. -->
+<script>window.process = { argv: [], env: {} };</script>
+<script type="importmap">{ "imports": { "node:zlib": "./node_stub.js", "node:fs": "./node_stub.js", "node:path": "./node_stub.js" } }</script>
+<script type="module" src="animator.js"></script>
+</head>
+<body>
+<header>
+  <b>Hero animator</b>
+  <span class="grp">
+    <button id="bPrev" title="Previous frame (←)">◀</button>
+    <button id="bPlay" title="Play / pause (Space)">▶ Play</button>
+    <button id="bNext" title="Next frame (→)">▶</button>
+    <span id="fLabel" class="lbl"></span>
+  </span>
+  <span class="grp">
+    <label title="Play the animation over and over">repeat <input type="checkbox" id="cRepeat" checked></label>
+    <label>speed <select id="sSpeed"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+    <label title="Attacks play at the weapon's own speed, as in the game">weapon speed <input type="checkbox" id="cWspeed" checked></label>
+  </span>
+  <span class="grp">
+    <label>zoom <input type="range" id="rZoom" min="2" max="12" step="1" value="6"></label>
+    <label>sprite <input type="checkbox" id="cSprite" checked></label>
+    <label>rig <input type="checkbox" id="cRig" checked></label>
+    <label>weapon <input type="checkbox" id="cWeapon" checked></label>
+    <label title="Ghost of the previous frame (red) and next frame (blue)">onion <input type="checkbox" id="cOnion"></label>
+    <label>grid <input type="checkbox" id="cGrid"></label>
+  </span>
+  <span class="grp right">
+    <button id="bUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button id="bRedo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button id="bLoad" title="Open a saved .json to keep working on it">Open…</button>
+    <button id="bSave" class="hot" title="Download every changed animation as one .json">Save .json</button>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  </span>
+</header>
+<div id="banner" hidden></div>
+<main>
+  <nav id="list"></nav>
+  <section id="mid">
+    <div id="stageBar">
+      <span id="animTitle"></span>
+      <span id="weaponPick" hidden>weapon <select id="sWeapon"></select> <span id="wInfo" class="lbl"></span></span>
+      <span class="right lbl" id="hint">drag the joints · Shift+drag the hip moves the feet too</span>
+    </div>
+    <div id="stageWrap"><canvas id="stage"></canvas></div>
+    <div id="tlBar">
+      <button id="bCopy" title="Copy this frame (Ctrl+C)">Copy</button>
+      <button id="bPaste" title="Paste over this frame (Ctrl+V)">Paste here</button>
+      <button id="bPasteNext" title="Paste into the next frame and go to it; adds a frame at the end (Ctrl+Shift+V)">Paste → next</button>
+      <button id="bInsert" title="Insert the copied frame after this one">Insert after</button>
+      <label title="Which part of the copied pose to paste">paste <select id="sFilter"><option value="all">whole pose</option><option value="upper">upper body + weapon</option><option value="lower">hips + legs</option><option value="weapon">weapon only</option></select></label>
+      <span class="sep"></span>
+      <button id="bDup" title="Duplicate this frame">Duplicate</button>
+      <button id="bDel" title="Delete this frame">Delete</button>
+      <button id="bLeft" title="Move this frame earlier">◀ Move</button>
+      <button id="bRight" title="Move this frame later">Move ▶</button>
+      <span class="sep"></span>
+      <button id="bCopyAnim" title="Copy every frame of this animation">Copy anim</button>
+      <button id="bPasteAnim" title="Paste a copied animation over this one (uses the paste filter, frame by frame)">Paste anim</button>
+      <button id="bRevert" title="Throw away the edits to this animation">Revert anim</button>
+      <label title="Loop this animation in the game">loops <input type="checkbox" id="cLoop"></label>
+    </div>
+    <div id="timeline"></div>
+  </section>
+  <aside id="insp"></aside>
+</main>
+</body>
+</html>
