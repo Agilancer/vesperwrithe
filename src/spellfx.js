@@ -840,6 +840,13 @@ function updateWard(p) {
     if (w.id === 'haloward' && w.age % 10 === 0) spawn(p.x + rnd(-10, 10), p.y - 62, 0, 0.4, 'holy', 30, { k: 2 }); }
   if (h && h.id) { h.age = (h.age || 0) + 1; if (Math.abs(p.vx) > 1 && p.onGround && h.age % 3 === 0) spawn(p.x - p.face * 8, p.y - rnd(6, 44), -p.face * rnd(1, 3), 0, 'wind', 14, { k: 1 }); if (Math.abs(p.vx) > 1 && p.onGround && h.age % 10 === 0) play(AT('tailwind'), 'puff', p.x - p.face * 10, p.y, { dur: 3, flip: p.face < 0 }); }
 }
+// a foe's missile meeting a standing slab of the Bulwark: the slab takes it (and cracks) instead of him
+export function slabCatch(x, y, r) {
+  const w = G.buffs && G.buffs.ward, p = G.player; if (!w || w.id !== 'bulwark' || !p || !w.slabs) return false;
+  for (const s of w.slabs) { if (s.hp <= 0 || s.t < 10) continue; const sx = p.x + s.dx, top = p.y - (s.low ? 70 : 104);
+    if (x + r > sx - 16 && x - r < sx + 16 && y + r > top && y - r < p.y) { wardStruck(p.x + s.dx * 2); return true; } }
+  return false;
+}
 // a blow he took while warded: the ward answers it
 export function wardStruck(fromX) {
   const w = G.buffs && G.buffs.ward, p = G.player; if (!w || !w.id || !p) return;

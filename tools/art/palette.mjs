@@ -456,7 +456,7 @@ export const FOES_ELEMENTS = {
   shell: ramp('#120c10', '#241816', '#3a2618', '#583a20', '#7c562a'),                  // tortoise shell
   // ---- the Infernal: crimson hides, black iron, bull leather, a wine-velvet gown, bile and gremlin green
   imp: ramp('#1a0612', '#3a0c1c', '#661426', '#9a262e', '#ca4634', '#f07c4c'),
-  hell: ramp('#0a0810', '#181020', '#2a1c2e', '#423040', '#664856', '#9a7276'),        // hell-forged iron
+  hell: ramp('#0e0a14', '#221830', '#3a2a42', '#5a4258', '#86627a', '#b88e94'),        // hell-forged iron (lifted: it read as a hole against the keep's walls)
   brute: ramp('#120a10', '#26141a', '#40221e', '#623826', '#8a5634', '#b6824a'),
   horn: ramp('#262020', '#4e4234', '#867454', '#c0ac80', '#ece0bc'),
   lilac: ramp('#261230', '#462246', '#6e3860', '#9e5a7e', '#cc8a9c', '#f2c2c0'),      // the temptress's skin
@@ -466,7 +466,7 @@ export const FOES_ELEMENTS = {
   homun: ramp('#281a2a', '#4a2e44', '#76485c', '#a2727a', '#d0a49c', '#f2d6c2'),
   hound: ramp('#08060c', '#161018', '#261a22', '#3c2a32', '#5a4248'),
   bile: ramp('#1a200e', '#344416', '#566e1e', '#84a22a', '#bed64a'),
-  gargo: ramp('#100e18', '#1e1c2a', '#302e40', '#46465a', '#62647a', '#8c90a2'),
+  gargo: ramp('#14121e', '#282638', '#403e54', '#5c5e74', '#7e8298', '#aab0c2'),   // lifted for contrast against dark stone
   hellfire: ramp('#4a0a1c', '#8a1630', '#c8323a', '#f06c3c', '#ffb85a', '#fff0b0'),   // demon flame, redder than a torch
   // ---- the Rime: robes of frozen blue, starlight, snow, violet crystal, wolf grey, the aurora's green
   rimecloth: ramp('#0c1236', '#182856', '#28467c', '#446ea2', '#72a0c8', '#b6d8ea'),
