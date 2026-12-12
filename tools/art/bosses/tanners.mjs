@@ -17,11 +17,24 @@ const WOAD = PH.royal, LIME = PH.bone;
 // the poses below are keyed for a man of the full proportions; he is drawn at K of them (render scales the skeleton, not
 // the picture: every part is still painted at its own size)
 const K_ = 0.88, kd = (d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Math.round(v * K_)]));
-export const STYLE = { plate: FG.tails, coat: FG.tails, red: P2.red, gold: FG.brass, skin: FD.skinR, rag: PH.rag, hat: PH.black, hair: PH.ash,
-  helm: 'brim', weapon: 'bill', haft: Math.round(140 * K_), haftBack: Math.round(46 * K_), blade: Math.round(176 * K_), lantern: true, lampK: 1.2, lampPt: true, cape: true, capeR: PH.rag, capeLen: 136,
-  smearR: [PH.smear[0], PH.smear[0], PH.smear[1], PH.smear[2]], billR: FG.steel, thin: 1.02, d: kd({ torso: 80, ua: 50, fa: 48, th: 60, sh: 58, ankle: 10, head: 32 }) };
-// soaked: the black coat gone blue-black, the red gone to woad, the muffle and cloak dark blue
-export const STYLE2 = { ...STYLE, plate: FG.nightblue, coat: FG.nightblue, red: WOAD, rag: PH.storm, capeR: PH.storm };
+// the black of the Watch, a step up from the darkest so that it holds against the night behind him
+const BLK = FG.tails.slice(1);
+// a stroke's light: three solid arcs of pale steel, no dither (the dimmest at the inside)
+const SMEAR = FG.steel.slice(-3);
+export const STYLE = { plate: BLK, coat: BLK, red: P2.red, gold: FG.brass, skin: FD.skinR, rag: PH.rag, hat: PH.black, hair: PH.ash,
+  helm: 'brim', weapon: 'bill', haft: Math.round(140 * K_), haftBack: Math.round(46 * K_), blade: Math.round(176 * K_), lantern: true, lampK: 1.8, lampHot: true, lampOver: true, lampPt: true, cape: true, capeR: PH.rag.slice(1), capeLen: 136,
+  smearFn: arcBands, billR: FG.steel, billClear: true, thin: 1.02, joint: 0.55, fistK: 0.62, capTop: true, mantle: BLK,
+  d: kd({ torso: 80, ua: 50, fa: 48, th: 60, sh: 58, ankle: 10, head: 32 }) };
+// soaked: the black coat gone blue-black, the red gone to woad, the muffle and cloak dark blue; the bare head plain
+export const STYLE2 = { ...STYLE, plate: FG.nightblue, coat: FG.nightblue, mantle: FG.nightblue, red: WOAD, rag: PH.storm, capeR: PH.storm,
+  faceFlat: [FD.skinR[1], FD.skinR[2], WOAD[1], PH.black[0]] };
+// the sweep of the bill's head between where it was (grip g0, rig angle a0) and where it is (g1, a1): three solid bands
+// from r1 inward, thin at the trailing end and full at the leading one
+function arcBands(L, g0, a0, g1, a1, r0, r1) {
+  const n = Math.max(4, Math.ceil(Math.abs(a1 - a0) / 7)), at = (t, r) => add([lerp(g0[0], g1[0], t), lerp(g0[1], g1[1], t)], dir(lerp(a0, a1, t)), r);
+  for (let i = 1; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, w0 = (r1 - r0) * 0.3 * (0.2 + 0.8 * t0), w1 = (r1 - r0) * 0.3 * (0.2 + 0.8 * t1);
+    for (let j = 0; j < 3; j++) L.poly([at(t0, r1 - (w0 * j) / 3), at(t1, r1 - (w1 * j) / 3), at(t1, r1 - (w1 * (j + 1)) / 3), at(t0, r1 - (w0 * (j + 1)) / 3)], SMEAR[2 - j]); }
+}
 
 const sp = (g, wa, o = {}) => ({ g, wa, hn: g, hf: add(g, dir(wa), -34), two: 1, bf: 1, noshield: 1, ...o });
 const st = (hx, hy, lean, fn, ff, o = {}) => ({ hip: [hx, hy], lean, fn, ff, ...o });
@@ -72,9 +85,12 @@ export function poses() {
   }
   // the signal: the bill held upright in one fist, the lantern lifted off its crook and swung over his head: his men in
   // the loft tip a vat where it points. He stands open the whole time.
-  { const up = (hx, hy, o = {}) => P(st(-2, H, -4, [24, 0], [-24, 0]), { g: [38, -124], wa: 176, hn: [38, -124], hf: [hx, hy], two: 0, bf: -1, noshield: 1, hl: 1, nod: -12 }, o);
-    const sig = K([[guard(0), 4], [up(-14, -282), 14, 1, 'out', 7], [up(-50, -270, { lean: -8 }), 12, 1, 'io', 6, 'sw'], [up(16, -280, { lean: 0 }), 12, 1, 'io', 6], [up(-50, -270, { lean: -8 }), 12, 1, 'io', 6], [up(16, -280, { lean: 0 }), 12, 1, 'io', 6], [up(-14, -282), 10, 1], [guard(0), 12, 1]]);
-    A.signal = { k: sig.k, extra: { sw: [sig.at.sw] } }; }
+  // Two: the lantern drowned, he shakes his fist up at them instead
+  // (swung up and back, clear of the hat's brim, so it shows whole)
+  for (const [sfx, X] of [['', {}], ['2', II]]) {
+    const up = (hx, hy, o = {}) => P(st(-2, H, -4, [24, 0], [-24, 0]), { g: [38, -124], wa: 176, hn: [38, -124], hf: [hx, hy], two: 0, bf: -1, noshield: 1, hl: 1, nod: -12 }, X, o);
+    const sig = K([[guard(0, X), 4], [up(-34, -284), 14, 1, 'out', 7], [up(-76, -258, { lean: -8 }), 12, 1, 'io', 6, 'sw'], [up(-30, -286, { lean: 0 }), 12, 1, 'io', 6], [up(-76, -258, { lean: -8 }), 12, 1, 'io', 6], [up(-30, -286, { lean: 0 }), 12, 1, 'io', 6], [up(-34, -284), 10, 1], [guard(0, X), 12, 1]]);
+    A['signal' + sfx] = { k: sig.k, extra: { sw: [sig.at.sw] } }; }
   // the ambush: he looks up; the woad comes down on him; the hat is knocked off, the lantern drowned; he staggers, shakes
   // it off and roars, the bill up in one fist
   { const d1 = P(st(-6, H + 18, 24, [28, 0], [-26, 0]), { g: [30, -96], wa: 150, hn: [30, -96], hf: [12, -222], two: 0, bf: -1, noshield: 1, nod: 22 }, II);
@@ -112,17 +128,35 @@ function render(p) {
   p = { ...p }; for (const k of ['hip', 'fn', 'ff', 'g', 'hn', 'hf']) if (p[k]) p[k] = sc(p[k]);
   if (p.sm) p.sm = sc(p.sm); if (p.rsm) p.rsm = sc(p.rsm, 3);
   if (p.dyed) p.dye = WOAD;
-  const r = paintKnight(p, p.dyed ? STYLE2 : STYLE);
+  const S = p.dyed ? STYLE2 : STYLE, r = paintKnight(p, S);
+  rim(r.img, S);
   if (p.rsm) {
-    const [x0, x1, y, h] = p.rsm, I = r.img, R = PH.smear;
+    // three solid bands along the stones, thin at the trailing end, full at the leading one
+    const [x0, x1, y, h] = p.rsm, I = r.img;
     for (let yy = Math.round(y - h / 2); yy < y + h / 2; yy++) for (let x = Math.round(x0); x < x1; x++) {
-      const X = x + r.ox, Y = yy + r.oy, t = (x - x0) / (x1 - x0), v = Math.abs(yy - y) / (h / 2), edge = v < 0.25 && t > 0.6;
-      if (!I.in(X, Y) || I.a(X, Y) || Y >= r.oy) continue;
-      if (v > 1 - t * 0.5) continue;
-      if (edge) I.px(X, Y, t > 0.85 ? R[3] : R[2]); else if (bayer(X, Y) < t * 1.2 - 0.1) I.px(X, Y, R[t > 0.5 ? 2 : 1]);
+      const X = x + r.ox, Y = yy + r.oy, t = (x - x0) / (x1 - x0), v = Math.abs(yy - y) / (h / 2), w = 0.25 + t * 0.75;
+      if (!I.in(X, Y) || I.a(X, Y) || Y >= r.oy || v > w) continue;
+      I.px(X, Y, SMEAR[v < w / 3 ? 2 : v < (w * 2) / 3 ? 1 : 0]);
     }
   }
   return r;
+}
+
+// the night's light along his top and front edges (the light comes from the upper front): the outermost two pixels of
+// his cloth and plate inside the outline, a step up the cool rim ramp (his red a step up its own)
+const RIM = FG.black;
+function rim(I, S) {
+  const body = new Set([...S.plate, ...S.coat, ...S.rag, ...S.capeR, ...S.hat, ...(S.mantle || [])]), red = new Set(S.red), ink = INK >>> 0;
+  const out = (x, y) => { if (!I.a(x, y)) return true; return I.get(x, y) >>> 0 === ink && (!I.a(x + 1, y) || !I.a(x, y - 1) || !I.a(x + 1, y - 1)); };
+  const lum = (c) => (c & 255) + ((c >> 8) & 255) + ((c >> 16) & 255), hits = [];
+  for (let y = 1; y < I.h - 1; y++) for (let x = 1; x < I.w - 1; x++) {
+    if (!I.a(x, y)) continue; const c = I.get(x, y) >>> 0, isR = red.has(c); if (!isR && !body.has(c)) continue;
+    const d1 = out(x + 1, y) || out(x, y - 1) || out(x + 1, y - 1), d2 = !d1 && (out(x + 2, y) || out(x, y - 2) || out(x + 2, y - 2));
+    if (!d1 && !d2) continue;
+    const R = isR ? S.red : RIM, k = R.length - 1 - (d1 ? 0 : 1), nc = R[k];
+    if (lum(nc) > lum(c)) hits.push(x, y, nc);
+  }
+  for (let i = 0; i < hits.length; i += 3) I.px(hits[i], hits[i + 1], hits[i + 2]);
 }
 
 // ---------------------------------------------------------------- the loft's vats, the pours, what falls and lies
@@ -150,7 +184,10 @@ function puddle(Lq, steam, k) { const I = new Img(76, 22); I.ellipse(38, 18, 36,
   if (steam) for (const [x, y] of [[18 + k * 4, 6 + k * 3], [40 - k * 3, 2 + ((k + 1) % 3) * 3], [56 + k * 2, 8 - k * 2]]) { I.rect(x, y, 3, 2, steam[3]); I.rect(x + 1, y - 2, 2, 2, steam[4]); }
   return I; }
 // a run of liquor thrown along the stones (jump it): a low wave, two phases
-function runner(Lq, k) { const I = new Img(40, 18); I.poly([[0, 17], [40, 17], [34, 8 - k * 2], [22, 2 + k * 2], [12, 6], [4, 12]], (x, y) => Lq[y < 7 ? 5 : y < 12 ? 4 : 3]); I.outline(INK); return I; }
+// three solid arcs stacked, the brightest at the crest
+function runner(Lq, k) { const I = new Img(40, 18), n = Lq.length;
+  for (let j = 0; j < 3; j++) { const h = 15 - j * 4 - k * 2 * (j === 0 ? 1 : 0); I.poly([[2 + j * 4, 17], [38 - j * 2, 17], [32 - j * 2, 17 - h * 0.6], [22 - j, 17 - h], [12 + j * 2, 17 - h * 0.7]], Lq[n - 3 + j]); }
+  I.outline(INK); return I; }
 // his hat, tumbling (painted at each turn) and lying on the stones
 function hat(turn, S = STYLE) { const I = new Img(100, 100), A = axes([50, 50], 180 - turn);
   A.poly(I, [[4, -12], [28, -11], [31, -5], [32, 5], [29, 12], [4, 14]], (s, t) => { const band = s < 11; return tone(band ? S.red : S.hat, lit(t / 12 * 0.85, -0.3, 0.7) + (band ? -0.05 : 0.02)); });
@@ -193,7 +230,7 @@ function props() {
 // Two atlases: one would pass 2048 px. boss_tanners holds the man until the ambush (and the ambush itself) and every
 // prop; boss_tanners2 (src: tools/art/packs/tanners.mjs) the man after it, soaked, and a set piece of the yard (the woad
 // vat on its trestle) so that the arena room, which paints it, has that atlas in before the fight can need it.
-export const TWO = ['idle2', 'walk2', 'chop2', 'reap2', 'hook2', 'rset', 'rush', 'rstop', 'death'];
+export const TWO = ['idle2', 'walk2', 'chop2', 'reap2', 'hook2', 'signal2', 'rset', 'rush', 'rstop', 'death'];
 function bakeMan(id, names) {
   const B = new Bake(id, render), A = poses();
   for (const n of names) B.anim(n, A[n].k, { loop: !!A[n].loop, extra: A[n].extra });
@@ -290,7 +327,7 @@ export function bakeArena() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const r = bake(), b = r.atlas.build(), r2 = bakeTwo(), b2 = r2.atlas.build(), out = process.argv[2] || '/tmp/boss_tanners';
   console.log('atlas', b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames;', 'two', b2.img.w, 'x', b2.img.h, Object.keys(b2.frames).length, 'frames');
-  saveSheets(r2.B, out, [['p3', ['idle2', 'walk2', 'chop2', 'reap2', 'hook2'], 8], ['p4', ['rset', 'rush', 'rstop', 'death', 'trestle'], 8]], 2);
+  saveSheets(r2.B, out, [['p3', ['idle2', 'walk2', 'chop2', 'reap2', 'hook2'], 8], ['p4', ['signal2', 'rset', 'rush', 'rstop', 'death', 'trestle'], 8]], 2);
   saveSheets(r.B, out, [['p1', ['idle', 'walk', 'chop', 'reap', 'hook'], 8], ['p2', ['signal', 'doused'], 8],
     ['props', ['vat_l0', 'vat_l1', 'vat_l2', 'vat_l3', 'vat_l4', 'vat_le', 'vat_w3', 'pour_l0', 'pour_w0', 'splash_l2', 'splash_w2', 'puddle_l0', 'run_l0', 'hat0', 'hat1', 'hat2', 'hat_down', 'bill_down', 'lamp_down', 'watch0'], 10]], 2);
 }

@@ -14,15 +14,18 @@
 //                 vat over where Straker stands, slopping lime on the stones under it (the tell), then tips it. The lime
 //                 comes down in a sheet, splashes out along the stones (jump it) and lies steaming a while.
 //   Two (at half his life): the Quiet Watch, up in the loft too, tip their vat of woad on him. The hat goes, the lantern
-//     drowns, his coat and livery come out blue; no more of his men's vats. He is quicker; his chop throws woad out along
-//     the stones both ways (jump it), his reap lunges, and from afar he levels the bill and rushes, spike low (jump it,
-//     or get up on a landing), and drives it into the stones at the end of the run.
+//     drowns, his coat and livery come out blue. He is quicker; his chop throws woad out along the stones both ways (jump
+//     it), his reap lunges, every fourth move he bellows his men on with a fist up (their vats rock for less time now),
+//     and from afar he levels the bill and stamps, the dust showing the lane he will run (the tell), then rushes, spike
+//     low (jump it, or get up on a landing), and drives it into the stones at the end of the run; or, one time in three,
+//     pulls up short and reaps.
+// He cannot be cut down before the woad: in one his life stops at RALLY of it until the drench.
 // A boss module: see the contract at the top of src/bosses/index.js.
 import { zap, frameStart } from './_phobos.js';
 
 const T = 16, AT = 'arena_tanners', A2 = 'boss_tanners2';
 const DMG = { chop: 1.25, reap: 1.0, hook: 0.9, rush: 1.2, lime: 0.9, run: 0.6, burn: 0.35, woad: 0.7 };
-const LOFT = 140;                                  // the top of the loft's boards, where his men's vats stand (px)
+const LOFT = 140, RALLY = 0.35, ROCK = [46, 30];   // the rocking vat's tell, one and two (ticks)                                  // the top of the loft's boards, where his men's vats stand (px)
 const VATS = [10, 20, 30, 40, 50, 60, 70];         // where they stand (tiles)
 const LIMEC = ['#e2dccc', '#bdb6b4', '#fcf8ea'], WOADC = ['#2c4cb6', '#4e78d8', '#94b8f2'], STONE = ['#24223f', '#353558', '#4c4f76'];
 
@@ -30,6 +33,7 @@ function go(e, F, state, anim = state) { e.state = state; e.st = 0; e.hitDone = 
 const frameIn = (e, F, name) => { const an = F.an(e); return !!(an && an[name] && an[name].includes(F.frame(e))); };
 // the first tick of a frame named in the anim's extra list (the moment a thing happens)
 const onFrame = (e, F, name, k = 0) => { const an = F.an(e); return !!(an && an[name] && an[name][k] !== undefined && e.at === frameStart(F, e, an[name][k])); };
+const LANE = ['#8e8692', '#5a5262'], ARC = ['#bdb6b4', '#8e8692'], DRIP = '#fcf8ea';
 const lim = (e, F) => [5 * T + 40, F.G.rw - 5 * T - 40];
 // the bill: boxes along it from part way down the haft (q0 of the way from his fist to the tip) out past the head
 function bill(e, F, dmg, q0 = 0.45, sz = 34) {
@@ -74,16 +78,19 @@ export default {
     e.ph = 1; e.cd = 60; e.n = 0; e.fy = e.y; e.A1 = e.atlas; e.last = '';
     e.vats = VATS.map((x) => ({ x: x * T, st: 'full', t: 0 })); e.amb = null;
     e.pours = []; e.puddles = []; e.runs = []; e.drips = []; e.hat = null; e.lamp = null; e.billDown = null;
+    e.lit = { x: 0, y: 0, cy: 0, draw: (ctx, l, cx, cy) => halo(ctx, e, F, cx, cy) };   // his lantern's light, laid with the room's
   },
 
   // the woad coming down on him: he is under it, not to be struck through it
-  hit(e, dmg, a, F) { if (e.state === 'doused') return false; },
+  // in one he is not cut down before the woad comes: his life holds at RALLY of it until the drench
+  hit(e, dmg, a, F) { if (e.state === 'doused') return false; if (e.ph === 1) { const fl = Math.ceil(e.hpMax * RALLY); if (e.hp - dmg < fl) e.hp = fl + dmg; } },
 
   think(e, F) {
     if (!F.an(e)) return;   // his second atlas not in yet (it is the yard's too, so this is a moment at most)
     const p = F.p, s = F.st(e), dx = p.x - e.x, ad = Math.abs(dx), two = e.ph === 2, [x0, x1] = lim(e, F); e.st++;
     e.box = [e.x - 32, e.y - (two ? 200 : 210), 64, two ? 200 : 210];
     tickWorld(e, F);
+    { const L = F.G.lights; if (L && !L.includes(e.lit)) L.push(e.lit); }
     if (e.ph === 1 && e.hp <= e.hpMax * 0.5 && (e.state === 'idle' || e.state === 'walk')) return go(e, F, 'doused');
     const idleA = two ? 'idle2' : 'idle', walkA = two ? 'walk2' : 'walk', A = (n) => (two ? n + '2' : n);
     switch (e.state) {
@@ -92,11 +99,11 @@ export default {
         const high = p.y < e.fy - 50 && !p.dead;
         if (e.cd <= 0 && e.ground) {
           const full = e.vats.some((v) => v.st === 'full'), pick = (k, anim = k) => { e.n++; e.last = k; return go(e, F, k, anim); };
-          if (!two && full && (e.n % 3 === 2 || (ad > 380 && e.last !== 'signal'))) return pick('signal');
+          if (full && (two ? e.n % 4 === 3 : e.n % 3 === 2 || (ad > 380 && e.last !== 'signal'))) return pick('signal', A('signal'));
           if (high) { if (ad < 130) return pick('chop', A('chop')); if (ad < 250) return pick('hook', A('hook')); }
           else {
             if (ad < 170) return pick('chop', A('chop'));
-            if (ad < 360) return pick('reap', A('reap'));
+            if (ad < 360) { if (Math.random() < 0.2) { e.stepIn = true; return pick('chop', A('chop')); } return pick('reap', A('reap')); }   // one in five he closes in under the chop's wind-up instead
             if (two && ad < 720 && e.last !== 'rush') return pick('rset');
           }
         }
@@ -106,6 +113,8 @@ export default {
         break;
       }
       case 'chop': {
+        if (e.stepIn && !frameIn(e, F, 'hit') && !frameIn(e, F, 'bit') && e.at < frameStart(F, e, F.an(e).hit[0])) { if (ad > 140) e.x += e.face * 2.4; else e.stepIn = false; }   // striding in, the bill up
+        if (frameIn(e, F, 'hit')) e.stepIn = false;
         if (frameIn(e, F, 'hit')) { if (e.at === frameStart(F, e, F.an(e).hit[0])) F.sfx('swingHeavy'); bill(e, F, Math.round(s.atk * DMG.chop), 0.4); }
         if (onFrame(e, F, 'bit')) {   // it bites into the cobbles
           const [hx] = tip(e, F); F.shake(two ? 9 : 7); F.sfx('slam'); F.spawnFx('dust', hx, e.fy); F.debris(hx, e.fy - 4, 10, STONE);
@@ -136,7 +145,7 @@ export default {
       case 'signal': {   // the lantern swung: his man in the loft rocks the vat over where Straker stands, then tips it
         if (onFrame(e, F, 'sw')) {
           let best = null; for (const v of e.vats) if (v.st === 'full' && (!best || Math.abs(v.x - p.x) < Math.abs(best.x - p.x))) best = v;
-          if (best) { best.st = 'rock'; best.t = 0; F.sfx('creak'); }
+          if (best) { best.st = 'rock'; best.t = 0; best.rk = ROCK[two ? 1 : 0]; F.sfx('creak'); }
         }
         if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 26; }
         break;
@@ -144,7 +153,7 @@ export default {
       case 'doused': {   // the Quiet Watch's woad
         if (e.st === 1) { e.amb = { x: e.x, t: 0 }; F.sfx('creak'); }
         if (onFrame(e, F, 'hit')) {
-          F.sfx('squelch'); F.shake(6); F.freeze(4);
+          F.sfx('squelch'); F.shake(6);
           e.hat = { x: e.x + e.face * 8, y: e.y - 214, vx: -e.face * 1.8, vy: -2.6, t: 0, face: e.face };
           e.lamp = { x: e.x - e.face * 70, y: e.y - 180, vy: 0, face: e.face };
           e.puddles.push({ x: e.x, t: 0, life: 260, kind: 'w', k: 0 });
@@ -155,16 +164,17 @@ export default {
         break;
       }
       case 'rset': {   // the bill levelled, spike low; he stamps (the tell)
-        if (e.st === 1) F.sfx('groan');
+        if (e.st === 1) { F.sfx('groan'); e.rushFrom = e.x; e.rushTo = Math.max(x0, Math.min(x1, p.x + e.face * 160)); }   // the lane, shown in dust
         if (e.st % 16 === 8) { F.sfx('thud'); F.spawnFx('dust', e.x - e.face * 20, e.fy, { front: false }); F.shake(2); }
-        if (F.done(e)) { e.rushTo = Math.max(x0, Math.min(x1, p.x + e.face * 160)); go(e, F, 'rush'); }
+        if (F.done(e)) { e.feint = Math.random() < 0.35; e.feintTo = e.x + (e.rushTo - e.x) * 0.45; go(e, F, 'rush'); }
         break;
       }
       case 'rush': {
-        const nx = Math.max(x0, Math.min(x1, e.x + e.face * 5.6)), end = nx === e.x || (e.face > 0 ? nx >= e.rushTo : nx <= e.rushTo) || e.st > 110; e.x = nx;
+        const to = e.feint ? e.feintTo : e.rushTo, nx = Math.max(x0, Math.min(x1, e.x + e.face * 5.6)), end = nx === e.x || (e.face > 0 ? nx >= to : nx <= to) || e.st > 110; e.x = nx;
         if (e.st % 10 === 0) { F.sfx('thud'); F.spawnFx('dust', e.x - e.face * 20, e.fy, { front: false }); }
         bill(e, F, Math.round(s.atk * DMG.rush), 0.6, 30);
-        if (end) { go(e, F, 'rstop'); const [hx] = tip(e, F); F.shake(9); F.sfx('slam'); F.debris(hx, e.fy - 4, 10, STONE); F.spawnFx('dust', hx, e.fy); }
+        if (end && e.feint) { e.rushTo = null; F.sfx('step'); F.spawnFx('dust', e.x + e.face * 10, e.fy); F.face(e); e.n++; e.last = 'reap'; go(e, F, 'reap', 'reap2'); break; }   // the feint: pulled up short, into a reap
+        if (end) { e.rushTo = null; go(e, F, 'rstop'); const [hx] = tip(e, F); F.shake(9); F.sfx('slam'); F.debris(hx, e.fy - 4, 10, STONE); F.spawnFx('dust', hx, e.fy); }
         break;
       }
       case 'rstop': if (F.done(e)) { go(e, F, 'idle', 'idle2'); e.cd = 26; } break;
@@ -195,8 +205,13 @@ export default {
     }
     if (e.amb) prop(ctx, e, F, 'vat_w' + (e.state === 'doused' && frameIn(e, F, 'hit') ? 4 : (e.amb.t >> 3) & 1 ? 1 : 2), ...at(e.amb.x, LOFT));
     for (const q of e.puddles) prop(ctx, e, F, `puddle_${q.kind}${((G.tick >> 4) + q.k) % 3}`, ...at(q.x, e.fy));
-    // lime slopping over the rocking vat's lip and spattering the stones under it (the tell)
-    for (const d of e.drips) { ctx.fillStyle = d.c; ctx.fillRect(Math.round(d.x - cx), Math.round(d.y - cy), 3, 6); }
+    // lime slopping over the rocking vat's lip and spattering the stones under it (the tell); white just before it tips
+    for (const d of e.drips) { ctx.fillStyle = d.c; ctx.fillRect(Math.round(d.x - cx), Math.round(d.y - cy), d.big ? 4 : 3, d.big ? 8 : 6); }
+    // the rush's lane: dust along the stones from his feet to where the run will end, filling out ahead as he stamps
+    if (e.state === 'rset' && e.rushTo != null) { const an = F.an(e), tot = an ? an.dur.reduce((a, b) => a + b, 0) : 40, k = Math.min(1, e.st / (tot * 0.6)), L = (e.rushTo - e.rushFrom) * k;
+      for (let d = 24; d < Math.abs(L); d += 12) { ctx.fillStyle = LANE[((d >> 2) + (G.tick >> 2)) & 1]; ctx.fillRect(Math.round(e.rushFrom + Math.sign(L) * d - cx) - 4, Math.round(e.fy - cy) - 3, 8, 3); } }
+    // the reap, as it begins: a low arc of dust thrown along the floor where the bill will sweep (read on a small screen)
+    if (e.state === 'reap' && e.st < 10) for (let i = 0; i <= 14; i++) { const q = i / 14, x = e.x + e.face * (50 + q * 180), y = e.fy - 3 - Math.sin(q * Math.PI) * 10; ctx.fillStyle = ARC[i & 1]; ctx.fillRect(Math.round(x - cx) - 3, Math.round(y - cy), 7, 3); }
     for (const v of e.vats) if (v.st === 'rock' && (G.tick >> 2) & 1) prop(ctx, e, F, 'splash_l0', ...at(v.x + 20, e.fy));
     if (e.lamp) prop(ctx, e, F, 'lamp_down', ...at(e.lamp.x, e.lamp.y), e.lamp.face < 0);
     if (e.billDown) prop(ctx, e, F, 'bill_down', ...at(e.billDown.x, e.fy), e.billDown.face < 0);
@@ -215,8 +230,9 @@ function tickWorld(e, F) {
   for (const v of e.vats) {
     v.t++;
     if (v.st === 'rock') {
-      if (v.t % 3 === 0) e.drips.push({ x: v.x + 12 + ((v.t * 7) % 16), y: LOFT + 4, vy: 2, c: LIMEC[(v.t >> 2) % 3] });
-      if (v.t === 46) { v.st = 'pour'; v.t = 0; F.sfx('squelch'); e.pours.push({ x: v.x + 20, y0: LOFT + 4, y1: fy, t: 0, life: 30, kind: 'l' }); }
+      const rk = v.rk || ROCK[0], late = v.t >= rk - 12;
+      if (v.t % (late ? 2 : 3) === 0) e.drips.push({ x: v.x + 12 + ((v.t * 7) % 16), y: LOFT + 4, vy: 2, c: late ? DRIP : LIMEC[(v.t >> 2) % 3], big: late });
+      if (v.t >= rk) { v.st = 'pour'; v.t = 0; F.sfx('squelch'); e.pours.push({ x: v.x + 20, y0: LOFT + 4, y1: fy, t: 0, life: 30, kind: 'l' }); }
     } else if (v.st === 'pour' && v.t > 40) v.st = 'empty';
   }
   for (const d of e.drips) { d.vy += 0.3; d.y += d.vy; }
@@ -234,4 +250,23 @@ function tickWorld(e, F) {
   if (e.amb) e.amb.t++;
   if (e.hat && e.hat.t >= 0) { const h = e.hat; h.t++; h.vy += 0.25; h.x += h.vx; h.y += h.vy; if (h.y >= fy - 4) { h.y = fy - 4; h.t = -1; F.sfx('thud'); } }
   if (e.lamp && e.lamp.y < fy) { e.lamp.vy += 0.3; e.lamp.y = Math.min(fy, e.lamp.y + e.lamp.vy); if (e.lamp.y >= fy) { F.sfx('thud'); F.debris(e.lamp.x, fy - 6, 5, ['#5d6c88', '#94b8f2']); } }
+}
+
+// his lantern's light, laid on the wall behind everything like a candle's (src/fx.js drawLights): a disc of flame-ramp
+// pixels in an ordered checker keyed to the world grid; on the crook a small steady one, and in the Signal a great one
+// that flares hard every few ticks while he swings it (the tell)
+const DISCS = new Map();
+function disc(R, hot, par) {
+  const key = R + (hot ? 'h' : 'l') + par; let c = DISCS.get(key); if (c) return c;
+  const S = R * 2 + 1; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const d = Math.hypot(i - R, j - R) / R; if (d > 1 || ((i + j + par) & 1)) continue;
+    x.fillStyle = hot ? (d < 0.4 ? '#fff3a8' : d < 0.7 ? '#ffc23c' : '#f47a18') : d < 0.55 ? '#f47a18' : '#c83a0c'; x.fillRect(i, j, 1, 1); }
+  DISCS.set(key, c); return c;
+}
+function halo(ctx, e, F, cx, cy) {
+  if (e.ph !== 1 || e.dying || e.asleep || e.state === 'doused') return;
+  const an = F.an(e), q = an && an.pt && an.pt.lamp && an.pt.lamp[F.frame(e)]; if (!q) return;
+  const sig = e.state === 'signal', fl = sig && ((F.G.tick >> 2) & 1), R = sig ? (fl ? 34 : 24) : 11;
+  const lx = Math.round(e.x + e.face * q[0]), ly = Math.round(e.y + q[1]), x = lx - R, y = ly - R;
+  ctx.drawImage(disc(R, sig && fl, (x + y) & 1), x - cx, y - cy);
 }
