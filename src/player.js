@@ -2,16 +2,21 @@
 // ride the jump in the air), the simulated scarf, dithered afterimages, and the RPG sheet.
 // Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (near shoulder),
 // hd (striking-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
-// weapons[id] = { cls, reach, frames (one per angle index), trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet }.
+// tsets[set] = { trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet } (the smears shared by every weapon swung
+// alike, src/arms.js tsetOf); the weapons themselves are in the arms packs (frames w_<id>_<angle>, see packOf below).
 // His hands are empty until he strikes: the weapon is drawn only for the length of an attack.
-import { ART, draw, animAt, animLen, canvasOf, screen } from './assets.js';
+import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from './assets.js';
+import { EL_TOUCH } from './arms.js';
+import { DYES } from './kit.js';
+import { ITEM } from './gear.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
 import { floorAt, wallAt, solid, tile } from './world.js';
 import { T, TILE } from './rooms.js';
+import { roomLv } from './castle.js';
 import { spawnFx, number, blood } from './fx.js';
 import { sfx } from './audio.js';
-import { stat, gift, defence, loose, cast, boomOut, thorns } from './magic.js';
+import { stat, gift, defence, loose, cast, boomOut, thorns, packOf } from './magic.js';
 import { plungeLand } from './enemies.js';
 
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
@@ -31,7 +36,7 @@ export function makePlayer(x, y) {
   return p;
 }
 export const hbox = (p) => { const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT; return [p.x - HW, p.y - h, HW * 2, h]; };
-export const atkPower = () => WEAPONS[G.save.equip].atk + Math.floor(stat('str') * 0.6);
+export const atkPower = () => WEAPONS[G.save.equip].atk + gift('atk') + Math.floor(stat('str') * 0.6);
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // push the scarf tails: an impulse that grows towards the tips
 const kick = (p, vx, vy) => { for (const tail of [p.scarf, p.scarf2]) for (let i = 1; i < tail.length; i++) { const k = i / tail.length; tail[i].px -= vx * k; tail[i].py -= vy * k; } };
@@ -51,15 +56,33 @@ export function hurtPlayer(dmg, fromX) {
   if (s.hp <= 0) { p.dead = 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
 }
 
+// ---- arms (src/arms.js). Each weapon's pictures are in the lazy pack of its kind (tools/art/packs/arms.mjs): loaded
+// when it is in his hand, and a swing whose pack is not in yet is still a swing (the frame is simply not drawn). The
+// smears and hit boxes are shared by every weapon swung the same way and as far (hero atlas `tsets`); whips carry their own.
+function hitOf(a, i) {
+  const w = WEAPONS[a.id]; if (w.cls === 'whip') { const m = atlasMeta(packOf(a.id)), h = m && m.hit && m.hit[a.id]; return (h && h[a.name] && h[a.name][i]) || null; }
+  const t = ART.atlases.hero.tsets[w.tset]; return (t && t.hit[a.name] && t.hit[a.name][i]) || null;
+}
+// what a blow does besides its damage: the weapon's special, and the touch of its element (called by the foes' hit code)
+function weaponHit(e, dmg, crit) {
+  const p = G.player, a = p.atk, w = a && WEAPONS[a.id]; if (!w) return;
+  const t = w.el ? EL_TOUCH[w.el] : null, drain = (w.drain || 0) + ((t && t.drain) || 0), slow = Math.max(w.slow || 0, (t && t.slow) || 0), stun = (w.stun || 0) + ((t && t.stun) || 0), knock = Math.max(w.knock || 0, (t && t.knock) || 0), s = G.save;
+  if (drain && s.hp < s.hpMax) { const v = Math.min(drain, s.hpMax - s.hp); s.hp += v; number(p.x, p.y - 60, '+' + v, '#7fe08a'); }
+  if (w.mana) s.mp = Math.min(s.mpMax, s.mp + w.mana);
+  if (slow) e.slow = Math.max(e.slow || 0, slow);
+  if (!e.boss && stun && Math.random() * 100 < stun) e.stun = Math.max(e.stun || 0, 40);
+  if (!e.boss && knock) e.vx = Math.sign(e.x - p.x || p.face) * knock;
+}
 function startAttack(p) {
   if (WEAPONS[G.save.equip].cls === 'throw' && boomOut()) return;               // it has not come back to his hand yet
-  const id = G.save.equip, w = ART.atlases.hero.weapons[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
-  p.atk = { id, cls: w.cls, stance, name: `${w.anim || w.cls}_${stance}`, t: 0, hits: new Set(), swung: false };
+  const id = G.save.equip, w = WEAPONS[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
+  need(packOf(id));
+  p.atk = { id, cls: w.cls, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit };
   p.state = 'attack'; setAnim(p, p.atk.name); p.at = 0; p.turnT = 0; p.skidT = 0; if (p.onGround) p.vx = 0;
 }
 // world-space box of the blade on this tick, or null
 export function attackBox(p) {
-  const a = p.atk; if (!a || a.cls === 'throw' || a.cls === 'shoot') return null; const H = ART.atlases.hero, [i] = animAt(H.anims[a.name], a.t), h = H.weapons[a.id].hit[a.name][i]; if (!h) return null;
+  const a = p.atk; if (!a || a.cls === 'throw' || a.cls === 'shoot') return null; const H = ART.atlases.hero, [i] = animAt(H.anims[a.name], a.t), h = hitOf(a, i); if (!h) return null;
   return p.face > 0 ? [p.x + h[0], p.y + h[1], h[2], h[3]] : [p.x - h[0] - h[2], p.y + h[1], h[2], h[3]];
 }
 
@@ -86,6 +109,7 @@ export function updatePlayer() {
   p.at++; if (p.inv > 0) p.inv--; if (p.flash > 0) p.flash--; if (p.dashCd > 0) p.dashCd--; if (p.dropT > 0) p.dropT--;
   if (p.dead) { p.dead++; p.vx *= p.onGround ? 0.8 : 0.985; }
   const crouching = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch');
+  if ((G.tick & 15) === 0) { need(packOf(G.save.equip)); const lv = roomLv(G.room); if (lv > (G.save.deep || 0)) G.save.deep = lv; }   // the deepest he has been, for the librarian's stock                    // the pack of the weapon in his hand is kept loaded
   RUN = RUN0 + gift('speed') + (G.buffs.haste ? G.buffs.haste.pow : 0); JUMP = JUMP0 + gift('jump');   // boots, cloaks and a following wind
   if (s.abil.wolf) RUN *= 1 + clamp((p.runT - 30) / 20, 0, 1);              // Wolf's Stride: run on and the pace doubles
   if (p.kickT > 0) p.kickT--; if (p.flingT > 0) p.flingT--;
@@ -113,10 +137,11 @@ export function updatePlayer() {
       else { p.vx = (dx / d) * 6.5; p.vy = (dy / d) * 6.5; } }
     // ---- attacks
     if (p.state === 'dive' || p.state === 'grapple') { /* committed */ } else if (p.atk) {
-      const a = p.atk, an = A[a.name], w = H.weapons[a.id]; a.t++;
+      const a = p.atk, an = A[a.name]; a.t += a.sp;
       const [i] = animAt(an, a.t);
-      if (!a.swung && w.hit[a.name][i] && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; loose(p, a); }
-      if (!a.swung && w.hit[a.name][i]) { a.swung = true; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.cls === 'heavy' && a.stance === 'stand') spawnFx('dust', p.x + p.face * 12, p.y, { front: false }); }
+      const hb = !a.swung && hitOf(a, i);
+      if (hb && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; loose(p, a); }
+      if (!a.swung && hb) { a.swung = true; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.cls === 'heavy' && a.stance === 'stand') spawnFx('dust', p.x + p.face * 12, p.y, { front: false }); }
       if (a.stance !== 'air') { p.vx *= 0.8; mv = 0; }
       if (a.t >= animLen(an) || (a.stance === 'air' && p.onGround)) { p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall'; }
       else if (pressed.attack && a.t >= (CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p);
@@ -249,30 +274,93 @@ const curIndex = (p) => animAt(ART.atlases.hero.anims[p.anim], p.atk ? p.atk.t :
 const shown = (p) => ART.atlases.hero.anims[p.anim];
 // the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, i = curIndex(p), W = H.weapons[p.atk ? p.atk.id : G.save.equip], an = shown(p), flip = p.face < 0;
-  draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
+  const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
+  if (!tint && !bare && L.key !== 'purple') heroFrame(ctx, an.frames[i], x, y, flip, L); else draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
-  const tk = !bare && W.trails[p.anim] && W.trails[p.anim][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip);
-  const wa = (W.reach > 45 ? an.wl : W.reach > 34 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
-  if (p.atk && wa >= 0) draw(ctx, 'hero', W.frames[wa], x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
+  if (!a) return;
+  const w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
+  if (!bare) { if (w.cls === 'whip') draw(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip); else { const ts = H.tsets[w.tset], tk = ts && ts.trails[p.anim] && ts.trails[p.anim][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip); } }
+  if (w.anim === 'bow') { draw(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); return; }
+  const wa = (w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
+  if (wa >= 0) draw(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
+}
+// ---- the scarf he wears (src/kit.js): its dye, the colour its pattern is worked in, and how the cloth reads. The tails
+// are drawn in it below; the wrap at his neck is painted in the hero sprite in the purple ramp, and recoloured here once
+// per frame and scarf into a cached canvas (never per tick).
+const LOOKS = new Map(), WRAP = new Map(); let wrapKey = '';
+const ownPurple = (q) => q.dye === 'purple' && q.pattern === 'plain' && q.texture === 'wool';   // his own scarf needs nothing done
+const rampOf = (key) => { const [g, k] = DYES[key] || DYES.purple, R = (ART.palette && ART.palette[g] && ART.palette[g][k]) || SCARF; return R.length === 5 ? R : [0, 1, 2, 3, 4].map((n) => R[Math.round((n * (R.length - 1)) / 4)]); };
+export function scarfLook() {
+  const s = G.save, it = s && !s.purple && s.eq.scarf ? ITEM(s.eq.scarf) : null, look = it && it.look && !ownPurple(it.look) ? it.look : null, key = look ? s.eq.scarf : 'purple';
+  let L = LOOKS.get(key); if (L) return L;
+  const S = look ? rampOf(look.dye) : SCARF, A = look ? rampOf(look.alt) : SCARF;
+  L = { key, S, A, S2: [S[0], S[0], S[1], S[2], S[3]], A2: [A[0], A[0], A[1], A[2], A[3]], pattern: look ? look.pattern : 'plain', texture: look ? look.texture : 'wool' };
+  LOOKS.set(key, L); return L;
+}
+const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function heroFrame(ctx, name, x, y, flip, L) {
+  const a = ART.atlases.hero, f = a.frames[name]; if (!f) return;
+  if (wrapKey !== L.key) { WRAP.clear(); wrapKey = L.key; }
+  const key = flip ? name + '|f' : name; let c = WRAP.get(key);
+  if (!c) {
+    c = canvasOf(f.w, f.h); const g = c.getContext('2d'); if (flip) { g.translate(f.w, 0); g.scale(-1, 1); } g.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+    const from = ((ART.palette && ART.palette.HERO && ART.palette.HERO.scarf) || SCARF).map(hexRgb), to = L.S.map(hexRgb), d = g.getImageData(0, 0, f.w, f.h), q = d.data;
+    for (let k = 0; k < q.length; k += 4) { if (!q[k + 3]) continue; for (let m = 0; m < from.length; m++) if (q[k] === from[m][0] && q[k + 1] === from[m][1] && q[k + 2] === from[m][2]) { const t = to[Math.min(m, to.length - 1)]; q[k] = t[0]; q[k + 1] = t[1]; q[k + 2] = t[2]; break; } }
+    g.putImageData(d, 0, 0); WRAP.set(key, c);
+  }
+  ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);
 }
 // a scarf tail as hard pixels: an ink edge, the mid purple cloth, the light only along the crest of the lit face and
 // the dark beneath; where the curve turns over, the other (shaded) face shows. The tip is forked.
-function drawScarf(ctx, nodes, widths, cx, cy, face, S) {
-  const n = nodes.length;
+// A worn scarf's pattern and cloth are worked in as hard bands along the tail (d = pixels from the knot, j = across it):
+// stripes, chevrons, checks, an ombre dithered from one dye into the other, embroidered bands, dotted or knotted edges, a
+// fringe at the tip; silk carries a sheen that slides down it, frayed wool loses threads at the tip, beads sit along the
+// edges and rune-stitched silk has marks that glow in turn. Nothing is random: the same tail draws the same every tick.
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function scarfPx(L, S, A, d, D, j, w, lit, front, back) {
+  let R = S;
+  switch (L.pattern) {
+    case 'stripes': if (((d >> 1) & 3) === 0) R = A; break;
+    case 'chevrons': if ((((d + Math.abs(2 * j - (w - 1))) >> 1) & 3) === 0) R = A; break;
+    case 'checks': if (((d >> 1) + (j >> 1)) & 1) R = A; break;
+    case 'ombre': if (BAY[(j & 3) | ((d & 3) << 2)] < (d / D) * 22 - 3) R = A; break;
+    case 'embroidery': if ((d >= 8 && d < 11) || (D - d >= 6 && D - d < 9)) return (d + j) & 1 ? A[4] : A[2]; break;
+    case 'dotted': if ((j === 0 || j === w - 1) && d % 3 === 0) return A[3]; break;
+    case 'knotted': if ((j === 0 || j === w - 1) && d % 5 === 0) return A[1]; break;
+    case 'fringe': if (D - d < 4) { if (j & 1) return null; R = A; } break;
+  }
+  switch (L.texture) {
+    case 'silk': if (lit && !back && (d + (G.tick >> 2)) % 18 < 2) return S[4]; break;
+    case 'frayed': if (D - d < 6 && (j + d) % 3 === 0) return null; break;
+    case 'beaded': if ((front || back) && d % 4 === 2) return A[4]; break;
+    case 'runes': if (!front && !back && d % 9 === 4 && ((G.tick >> 4) + ((d / 9) | 0)) % 3) return A[4]; break;
+  }
+  return front ? R[lit ? 3 : 1] : back ? R[lit ? 1 : 0] : R[lit ? 2 : 1];
+}
+function drawScarf(ctx, nodes, widths, cx, cy, face, S, A, L) {
+  const n = nodes.length, plain = L.pattern === 'plain' && L.texture === 'wool'; let D = 0, d = 0;
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i + 1 < n; i++) {
     const a = nodes[i], b = nodes[i + 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))), steep = Math.abs(dy) > Math.abs(dx);
     const c = i > 0 ? (a.x - nodes[i - 1].x) * dy - (a.y - nodes[i - 1].y) * dx : 0, lit = c * face <= 0.6, last = i === n - 2;
     for (let k = 0; k < len; k++) {
       const t = k / len, x = Math.round(a.x + dx * t - cx), y = Math.round(a.y + dy * t - cy), w = Math.round(widths[i] + (widths[i + 1] - widths[i]) * t), h = w >> 1, fork = last && k >= len - 2 && w >= 3;
-      if (pass === 0) { ctx.fillStyle = INK; if (steep) ctx.fillRect(x - h - 1, y - 1, w + 2, 3); else ctx.fillRect(x - 1, y - h - 1, 3, w + 2); continue; }
+      if (pass === 0) { D++; ctx.fillStyle = INK; if (steep) ctx.fillRect(x - h - 1, y - 1, w + 2, 3); else ctx.fillRect(x - 1, y - h - 1, 3, w + 2); continue; }
+      d++;
+      if (!plain) {
+        for (let jj = 0; jj < w; jj++) {
+          const front = steep ? (face > 0 ? jj === w - 1 : jj === 0) : jj === 0, back = steep ? (face > 0 ? jj === 0 : jj === w - 1) : jj === w - 1;
+          const col = fork && jj === w >> 1 ? INK : scarfPx(L, S, A, d, D, steep ? (face > 0 ? w - 1 - jj : jj) : jj, w, lit, front, back); if (!col) continue;
+          ctx.fillStyle = col; if (steep) ctx.fillRect(x - h + jj, y, 1, 1); else ctx.fillRect(x, y - h + jj, 1, 1);
+        }
+        continue;
+      }
       const body = S[lit ? 2 : 1], crest = S[lit ? 3 : 1], under = S[lit ? 1 : 0];
       if (steep) { const front = face > 0 ? x - h + w - 1 : x - h, back = face > 0 ? x - h : x - h + w - 1; ctx.fillStyle = body; ctx.fillRect(x - h, y, w, 1); ctx.fillStyle = crest; ctx.fillRect(front, y, 1, 1); ctx.fillStyle = under; ctx.fillRect(back, y, 1, 1); if (fork) { ctx.fillStyle = INK; ctx.fillRect(x - h + (w >> 1), y, 1, 1); } }
       else { ctx.fillStyle = body; ctx.fillRect(x, y - h, 1, w); ctx.fillStyle = crest; ctx.fillRect(x, y - h, 1, 1); ctx.fillStyle = under; ctx.fillRect(x, y - h + w - 1, 1, 1); if (fork) { ctx.fillStyle = INK; ctx.fillRect(x, y - h + (w >> 1), 1, 1); } }
     }
   }
 }
-const drawTails = (ctx, p, cx, cy) => { drawScarf(ctx, p.scarf2, TAIL_B, cx, cy, p.face, [SCARF[0], SCARF[0], SCARF[1], SCARF[2]]); drawScarf(ctx, p.scarf, TAIL_A, cx, cy, p.face, SCARF); };
+const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(); drawScarf(ctx, p.scarf2, TAIL_B, cx, cy, p.face, L.S2, L.A2, L); drawScarf(ctx, p.scarf, TAIL_A, cx, cy, p.face, L.S, L.A, L); };
 
 // afterimages: each is a snapshot of the figure and his weapon (not the scarf: its purple must stay his alone) flattened to
 // a solid silhouette darker than he is: deep night blue with a thin rim, then only a quarter of its pixels. There are never more than two,

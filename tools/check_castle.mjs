@@ -3,7 +3,7 @@
 // A stand is a tile column with floor under it and four tiles of headroom (he is 54 px tall). From a stand he can walk,
 // step onto a slope, drop off an edge, and jump up to 4 tiles (8 with the Raven Step) and some 6 tiles across.
 import { ROOMS, T } from '../src/rooms.js';
-import { AREAS, NEEDS, SPHERES } from '../src/castle.js';
+import { AREAS, NEEDS, SPHERES, CW, CH } from '../src/castle.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 const passT = (t) => t !== T.SOLID;
@@ -35,7 +35,7 @@ function check(r, raven) {
   // every way in and out of the room: where he arrives, and how to tell he can leave by it
   const ways = [];
   for (const l of r.links) {
-    const f = l.j * 17 + l.f, hx = l.i * 30 + l.hx;
+    const f = l.j * CH + l.f, hx = l.i * CW + l.hx;
     if (l.dir === 'W') ways.push({ l, in: [1, f], out: (S) => S.has('1,' + f) || S.has('2,' + f) });
     else if (l.dir === 'E') ways.push({ l, in: [W - 2, f], out: (S) => S.has(W - 2 + ',' + f) || S.has(W - 3 + ',' + f) });
     else if (l.dir === 'N') ways.push({ l, in: [hx + 2, drop(hx + 2, 2)], out: (S) => { for (let x = hx; x <= hx + 5; x++) for (let y = 0; y <= (raven ? 6 : 2); y++) if (S.has(x + ',' + y) && free(x, x, 0, y - 1)) return true; return false; } });

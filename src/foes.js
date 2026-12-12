@@ -58,7 +58,7 @@ export const F = {
   dx: (e) => G.player.x - e.x, dy: (e) => G.player.y - e.y,
   dist: (e) => Math.hypot(G.player.x - e.x, G.player.y - e.y),
   face: (e) => { const d = G.player.x - e.x; if (Math.abs(d) > 2) e.face = Math.sign(d); },
-  seen: (e, m = 0) => e.x > G.cam.x - m && e.x < G.cam.x + G.vw + m && e.y > G.cam.y - m && e.y - fst(e).h < G.cam.y + G.vh + m,
+  seen: (e, m = 0) => e.x > G.cam.x - m && e.x < G.cam.x + G.ww + m && e.y > G.cam.y - m && e.y - fst(e).h < G.cam.y + G.wh + m,
   // animation: set (restarts only when it changes), the frame index, finished?
   anim: (e, name, restart = false) => { if (e.anim !== name || restart) { e.anim = name; e.at = 0; } },
   an: (e) => { const A = ART.atlases[e.atlas]; return A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][e.anim]; },
@@ -93,7 +93,7 @@ export const F = {
   gone: (e) => { e.dead = true; },
   shake: (n) => { G.shake = Math.max(G.shake, n); },
   freeze: (n) => { G.freeze = Math.max(G.freeze, n); },
-  light: (x, y, o = {}) => G.lights.push({ x, y, a: 0.45, ...o }),
+  light: (x, y, o = {}) => G.lights.push({ x, y, cy: y, ...o }),
   drawAnim(ctx, e, sx, sy, name = e.anim, tint) { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; if (!an) return; const [i] = animAt(an, e.at); draw(ctx, e.atlas, an.frames[i], sx, sy, e.face < 0, tint === undefined ? flashOf(e) : tint); },
   drawFrame: (ctx, e, name, sx, sy, flip = e.face < 0, tint) => draw(ctx, e.atlas, name, sx, sy, flip, tint === undefined ? flashOf(e) : tint),
 };
@@ -107,7 +107,7 @@ function makeFoe(kind, x, y, lv, zone, o = {}) {
 // a zone asks for one of its kinds: true if one came
 export function spawnFoe(zone, kind) {
   const K = KINDS[kind], fam = FAMILIES[K.family]; if (!need(atlasOf(fam))) return false;
-  const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face, sp = K.spawn || 'edge', L = G.cam.x - 24, R = G.cam.x + G.vw + 24;
+  const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face, sp = K.spawn || 'edge', L = G.cam.x - 24, R = G.cam.x + G.ww + 24;
   if (sp === 'place') return false;
   for (const sd of [side, -side]) {
     let x = sd > 0 ? R : L, y;
@@ -141,12 +141,14 @@ export function spawnBoss(area, x, y, lv) {
 const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue; if (K.immune && K.immune.includes(t)) return 0; if (K.weak && K.weak.includes(t)) m *= 1.5; if (K.resist && K.resist.includes(t)) m *= 0.5; } return m; };
 // a: { cls, el, dmg, hits, soft, id, kind } ; p: where the blow came from ({ x, y, face })
 export function hitFoe(e, a, p, onDown) {
-  const st = fst(e), fam = famOf(e), crit = Math.random() * 100 < stat('lck') * 1.5, m = MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
-  const dmg = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1) - (st.def || 0)) * m));
+  const st = fst(e), fam = famOf(e), crit = Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), m =   // core: + gift('crit') (arms and harness)
+    MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
+  const dmg = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1) - (a.pierce ? 0 : st.def || 0)) * m));   // core: a.pierce (arms that go through armour)
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   if (a.hits) a.hits.add(e); e.flash = 6;
   if (fam && fam.hit && fam.hit(e, dmg, a, F) === false) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); return; }   // a guard, a shell, a parry
-  e.hp -= dmg; number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff', crit);
+  e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
+  number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff', crit);
   impact(e.x - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit); if (st.bleeds !== false && !st.bloodless) blood(e.x, hy, a.cls === 'heavy' ? 10 : 5, dir, 1);
   if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : 2); }
   if (e.hp <= 0) { kill(e, dir, onDown); return; }
