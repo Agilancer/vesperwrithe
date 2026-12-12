@@ -9,7 +9,7 @@ import { drawTownFront } from './folk.js';
 import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
-import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
+import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
 import { AREA } from './castle.js';
@@ -222,6 +222,7 @@ function render() {
   drawDecals(w, G.wallDecals, cx, cy);
   drawLayer(w, 'tiles', cx, cy);
   drawPools(w, 'tiles', cx, cy);
+  drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawDoors(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);

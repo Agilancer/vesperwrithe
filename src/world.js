@@ -104,7 +104,7 @@ export function composeRoom(r) {
       out.img.front[out.layers.back.length] = fc; out.layers.front[out.layers.back.length] = 'c';
     }
     // the masonry: the fill texture over every solid cell, then its exposed edges and corners
-    const tp = patternOf(at, 'fill'); t.fillStyle = tp || '#45486e';
+    const tp = patternOf(at, r.fillF || 'fill'); t.fillStyle = tp || '#45486e';   // a room may take another earth of its tileset (src/woods.js)
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE));
     for (let y = 0; y < H; y++) for (let x = cx0; x <= cx1; x++) {
       const g = r.g[y * W + x], X = x * TILE - sx, Y = y * TILE;
@@ -122,6 +122,8 @@ export function composeRoom(r) {
         if (has('up')) { r.treads = 4; draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); } else for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }
       }
     }
+    // what a room lays over its ground once the tiles are down (src/woods.js: tufts, roots, stones, leaves along the boughs)
+    for (const o of r.over || []) { const f = has(o.k); if (f && o.x - f.ox + f.w >= sx && o.x - f.ox <= sx + sw) draw(t, at, o.k, o.x - sx, o.y); }
     // doorways: an arch over each, at the inner face of its wall
     for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a bare way (one street into the next) has no arch   // a shaft's walls stand in from the room's ends (src/castle.js)
       const x = west ? (inner ? inner[0] * TILE : TILE) - 16 : (inner ? inner[1] * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
@@ -215,14 +217,27 @@ export function drawSky(ctx, cx, cy) {
     else if (S.bm_roofs) tileX(ctx, S.bm_roofs, -(cx + ox) * 0.22, G.wh - S.bm_roofs.h - 18 + lift * 0.22);
   } else if (th === 'woods' && S.woods_far) {
     // the night wood (tools/art/woods.mjs): the moon over the far crowns, mist, the nearer wood, the great trunks;
-    // each layer rides on the ground he walks (the bottom of the room), so a room two screens high climbs into the crowns
-    const lift = G.rh - G.wh - cy;
-    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    // each layer rides on the ground he walks (the bottom of the room), so a room two screens high climbs into the crowns.
+    // The trek changes as it goes (src/woods.js wsky): open sky by the town, the mist thickening toward the city, and in
+    // the last rooms the glow of Phobos low in the east (anchored to the right of the view, like the moon to its place)
+    const lift = G.rh - G.wh - cy, o = G.room.wsky || {}, mist = o.mist || 0, glow = o.glow && S['woods_glow' + o.glow];
+    const N = S.woods_night || S.night; for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.02);
+    if (o.open) tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
+    if (glow) ctx.drawImage(glow.img, G.ww - glow.w, Math.round(G.wh - 66 - glow.h + lift * 0.08));
     tileX(ctx, S.woods_far, -cx * 0.08, G.wh - 196 + lift * 0.1);
     tileX(ctx, S.woods_mist, -cx * 0.12 - t * 0.05, G.wh - 92 + lift * 0.14);
+    if (mist >= 1 && S.woods_mist2) tileX(ctx, S.woods_mist2, -cx * 0.16 - t * 0.08 + 170, G.wh - 124 + lift * 0.18);
     tileX(ctx, S.woods_mid, -cx * 0.22, G.wh - 214 + lift * 0.24);
-    tileX(ctx, S.woods_near, -cx * 0.4, G.wh - 250 + lift * 0.42);
+    // the moon, whole: over the far and middle trees and every cloud, under the near boles and the room's own crowns,
+    // which keep above it (src/woods.js leafLine: it sinks below their lowest leaves, and is not shown high in a tall room, among the crowns)
+    if (S.woods_moon && S.woods_night) { const m = S.woods_moon, my0 = Math.max(34, Math.round(G.wh - 178 + lift * 0.1)), my = Math.max(my0, (G.room.leafLine || 0) + (m.h >> 1) + 2 - cy); if (my - my0 <= 48) for (let mx = 401; mx < G.ww + m.w; mx += 512) ctx.drawImage(m.img, mx - (m.w >> 1), my - (m.h >> 1)); }
+    // Phobos itself at the end of the trek, where the last trees thin: its wall and towers over the middle wood, slid in
+    // from the east so it stands whole at the right of the view when he reaches the room's east end, where the gate is
+    if (o.city && S.woods_city) { const c = S.woods_city; ctx.drawImage(c.img, Math.round(G.ww - c.w + Math.max(0, G.rw - G.ww - cx) * 0.12), Math.round(G.wh - 50 - c.h + lift * 0.26)); }
+    if (mist >= 2 && S.woods_fog) tileX(ctx, S.woods_fog, -cx * 0.3 - t * 0.06, G.wh - 100 + lift * 0.32);
+    tileX(ctx, S.woods_near, -cx * 0.4, G.wh - S.woods_near.h + 10 + lift * 0.42);
+    if (mist >= 3 && S.woods_fog) tileX(ctx, S.woods_fog, -cx * 0.45 - t * 0.1 + 256, G.wh - 74 + lift * 0.46);
   } else if (G.room.sky || (G.room.gen && (G.room.outdoor ?? themeMeta(th).outdoor) && themeMeta(th).sky)) {
     // a land's own sky: the night, then its layers far to near (ART.sky), each tiled and slid by how far east he is in
     // the whole land (map x), so the skyline runs on unbroken from room to room; `at` pins one picture (the castle)
