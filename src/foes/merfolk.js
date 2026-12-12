@@ -50,7 +50,7 @@ const fam = family('merfolk', 'The River Folk', {
       { range: 280, aim: 30, shots: 1, cd0: 100, cd1: 160 }),
   }),
   grindylow: {
-    name: 'Grindylow', areas: ['woods'], spawn: 'place', hp: 22, atk: 9, def: 0, xp: 12, gold: [1, 5], w: 9, h: 22, touch: 0.4, weak: ['storm', 'slash'], resist: ['ice'], first: 'under', reel: 6,
+    name: 'Grindylow', areas: ['woods'], spawn: 'place', hp: 22, atk: 9, def: 0, xp: 12, gold: [1, 5], w: 10, h: 30, touch: 0.4, weak: ['storm', 'slash'], resist: ['ice'], first: 'under', reel: 6,
     shots: { splash: { n: 5, dur: 4 } },
     init(e, F) { if (home(e, F)) { e.hang = true; hide(e, F); e.cd = F.irnd(20, 60); } },
     think(e, F) {

@@ -129,10 +129,10 @@ B.poacher = { poise: 0.25,
 // ------------------------------------------------------------------------------------------ the kinds (depth 0)
 const K = (name, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas: ['woods'], hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.3, ...o });
 const kinds = {
-  footpad: K('Gallows Footpad', 26, 10, 0, 12, [2, 7], 8, 52, { weak: ['thrust', 'fire'] }),
-  hedgeknife: K('Hedge-Knife', 18, 8, 0, 11, [2, 6], 8, 52, { weak: ['slash', 'fire'] }),
-  waylayer: K('Waylayer', 12, 4, 0, 8, [1, 4], 7, 44, { weak: ['slash', 'crush'] }),
-  poacher: K('Poacher', 20, 10, 0, 13, [3, 8], 8, 52, { weak: ['slash', 'storm'], rare: 0.3 }),
+  footpad: K('Gallows Footpad', 26, 10, 0, 12, [2, 7], 8, 58, { weak: ['thrust', 'fire'] }),
+  hedgeknife: K('Hedge-Knife', 18, 8, 0, 11, [2, 6], 8, 58, { weak: ['slash', 'fire'] }),
+  waylayer: K('Waylayer', 12, 4, 0, 8, [1, 4], 7, 50, { weak: ['slash', 'crush'] }),
+  poacher: K('Poacher', 20, 10, 0, 13, [3, 8], 8, 58, { weak: ['slash', 'storm'], rare: 0.3 }),
 };
 
 const IDLE = { idle: 1, walk: 1 };

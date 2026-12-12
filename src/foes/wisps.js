@@ -50,7 +50,7 @@ export default family('wisps', 'The Ghosts of the Wood', {
     },
   },
   gallowshade: {
-    name: 'Hanged Shade', areas: ['woods'], hp: 22, atk: 9, def: 0, xp: 12, gold: [1, 6], w: 7, h: 40, spawn: 'air', fly: true, ghost: true, touch: 0.3, bloodless: true,
+    name: 'Hanged Shade', areas: ['woods'], hp: 22, atk: 9, def: 0, xp: 12, gold: [1, 6], w: 8, h: 52, spawn: 'air', fly: true, ghost: true, touch: 0.3, bloodless: true,
     weak: ['holy', 'fire', 'slash'], resist: ['dark', 'thrust'], immune: ['blood'], bits: ['#170c2a', '#311e4c', '#896ea8', '#c2b0d6'],
     shots: { noose: { n: 4, dur: 3 } },
     hurtThink: soft,

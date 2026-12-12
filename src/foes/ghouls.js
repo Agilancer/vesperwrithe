@@ -24,7 +24,7 @@ const up = (e, F) => { if (e.spawned === 'earth' || e.placed) { go(e, F, 'rise')
 
 const fam = family('ghouls', 'The Grave-Eaters', {
   mireghoul: {
-    name: 'Mire Ghoul', areas: ['woods'], hp: 24, atk: 9, def: 0, xp: 11, gold: [1, 5], w: 9, h: 30, spawn: 'earth', touch: 0.4, weak: ['holy', 'fire'], resist: ['dark', 'blood'], reel: 6,
+    name: 'Mire Ghoul', areas: ['woods'], hp: 24, atk: 9, def: 0, xp: 11, gold: [1, 5], w: 10, h: 36, spawn: 'earth', touch: 0.4, weak: ['holy', 'fire'], resist: ['dark', 'blood'], reel: 6,
     init: up,
     think(e, F) {
       if (rising(e, F) || rake(e, F) || spring(e, F, 3.8, 2.8)) return;
@@ -35,7 +35,7 @@ const fam = family('ghouls', 'The Grave-Eaters', {
     },
   },
   lankghast: {
-    name: 'Lank Ghast', areas: ['woods'], hp: 36, atk: 12, def: 0, xp: 18, gold: [2, 7], w: 9, h: 50, spawn: 'earth', touch: 0.4, weak: ['holy', 'fire'], resist: ['dark', 'blood'], rare: 0.35, reel: 4,
+    name: 'Lank Ghast', areas: ['woods'], hp: 36, atk: 12, def: 0, xp: 18, gold: [2, 7], w: 10, h: 54, spawn: 'earth', touch: 0.4, weak: ['holy', 'fire'], resist: ['dark', 'blood'], rare: 0.35, reel: 4,
     // it does not walk: it bounds, high and far, at where he is standing, and rakes where it lands
     init: up,
     think(e, F) {
@@ -48,7 +48,7 @@ const fam = family('ghouls', 'The Grave-Eaters', {
     },
   },
   rootgnawer: {
-    name: 'Root-Gnawer', areas: ['woods'], hp: 28, atk: 10, def: 1, xp: 14, gold: [1, 6], w: 10, h: 28, spawn: 'earth', touch: 0.4, weak: ['fire', 'slash'], resist: ['earth', 'dark'], reel: 6,
+    name: 'Root-Gnawer', areas: ['woods'], hp: 28, atk: 10, def: 1, xp: 14, gold: [1, 6], w: 11, h: 36, spawn: 'earth', touch: 0.4, weak: ['fire', 'slash'], resist: ['earth', 'dark'], reel: 6,
     init: up,
     // it goes down into the ground (a mound running under the turf toward him) and comes up beneath him, jaws first
     think(e, F) {
