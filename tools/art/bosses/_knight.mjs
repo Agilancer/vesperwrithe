@@ -65,6 +65,8 @@ export function paintKnight(p, S, o = {}) {
     drape(L, top, low + (B.hip[1] + 100) * 0.4, red, { swing: 34 + sw, flare: 14, hem: p.torn ? 5 : 2, ph: p.cph || 0, folds: 4, bias: -0.18 });
     clipRow(L, Math.round(Fr.oy + Math.max(p.fn[1], p.ff[1])));
   });
+  // ---- the regimental standard slung across his back (Varkoth's, until he plants it)
+  if (S.standard && !p.nostd) Fr.part((L, Q) => standardPaint(L, Q(add(B.chest, B.T, -44)), B.T, p, S, { lean: -0.75, len: 150 }));
   // ---- far leg, far arm and what it holds
   Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); cap(L, Q(B.kneeF), 9, 8, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
   const farArm = (L, Q) => { tube(L, Q(B.shF), Q(B.elbF), 24, 19, S, { dark: 2 }); tube(L, Q(B.elbF), Q(B.handF), 18, 23, S, { dark: 2 }); cap(L, Q(B.elbF), 7, 7, shadeR(S.plate, 2)); cap(L, Q(B.handF), 10, 9, shadeR(S.plate, 1)); };
@@ -122,6 +124,16 @@ export function paintKnight(p, S, o = {}) {
   return { img: Fr.img, ox: Fr.ox, oy: Fr.oy, pts };
 }
 
+// the regimental standard: an ash pole with an iron finial, a red banner off its top with his ring and horns
+export function standardPaint(L, base, T, p, S, o = {}) {
+  const lean = o.lean ?? -0.32, u = unit([0, 0], [T[0] + lean, T[1]]), top = add(base, u, o.len || 150), n = [-u[1], u[0]];
+  seg(L, add(base, u, -20), top, 5, 4, ENV.wood, 0.05);
+  L.poly([add(top, u, 2), add(top, u, 14), add(add(top, u, 4), n, 3)], (x, y) => tone(S.gold, 0.7));
+  const sw = p.flag ?? 0, b0 = add(top, u, -4), w = 44, h = 52, A = axes(b0, 0);   // the banner hangs from a crossbar, down
+  L.line(...add(b0, [-w / 2 - 2, 0]), ...add(b0, [w / 2 + 2, 0]), S.gold[2]);
+  A.poly(L, [[0, -w / 2], [0, w / 2], [h - 6 + sw * 3, w / 2 - sw * 6], [h + 6, 2 - sw * 6], [h - 2, -w / 2 - sw * 6]], (s2, t) => tone(S.red, 0.48 + Math.sin(t * 0.3 + sw) * 0.1 - s2 * 0.003 + (t < -w / 2 + 3 ? -0.15 : 0)));
+  markPaint(L, A.at(22, -sw * 3), S, 1.5);
+}
 // his mark: an iron ring with two red flame horns rising off it (no letter, no cross)
 export function markPaint(L, c, S, k = 1) {
   const r = 5 * k; L.ellipse(c[0], c[1], r + 1.5, r + 1.5, (x, y) => { const d = Math.hypot(x + 0.5 - c[0], y + 0.5 - c[1]); return d > r - 1.5 ? tone(S.plate, 0.55 - (y - c[1]) * 0.06) : 0; });
@@ -157,10 +169,10 @@ function halberdPaint(L, Q, wp, p, S) {
   // the head: a broad axe blade forward of the haft, a beak behind, a spike on top (forward = n side)
   const h0 = add(top, u, -34), A = axes(h0, Math.atan2(u[0], u[1]) * 180 / Math.PI);
   A.poly(L, [[0, -4], [34, -4], [44, 0], [56, -2], [34, 4], [30, 4]], (s, t) => tone(S.plate, 0.5 + s * 0.006));
-  const bl = (s, t) => { const e = t > 28; return e ? HERO.steel[4] : tone(HERO.steel, 0.42 + (t / 40) * 0.4 - (s / 60) * 0.1); };
+  const bl = (s, t) => { const e = t > 30; return e ? HERO.steel[3] : tone(HERO.steel, 0.2 + (t / 40) * 0.35 - (s / 60) * 0.1); };
   A.poly(L, [[2, 4], [30, 4], [40, 22], [36, 34], [28, 38], [18, 33], [4, 22]], bl);   // the blade, curved edge forward
-  A.poly(L, [[12, -4], [22, -4], [16, -18], [12, -20]], (s, t) => tone(HERO.steel, 0.45 - t * 0.01));   // the beak
-  A.poly(L, [[30, -3], [30, 3], [70, 0]], (s, t) => tone(HERO.steel, 0.6 - t * 0.05));   // the spike
+  A.poly(L, [[12, -4], [22, -4], [16, -18], [12, -20]], (s, t) => tone(HERO.steel, 0.3 - t * 0.01));   // the beak
+  A.poly(L, [[30, -3], [30, 3], [70, 0]], (s, t) => tone(HERO.steel, 0.45 - t * 0.06));   // the spike
   A.line(L, 4, 22, 28, 38, HERO.steel[1]);
   if (p.bloodied) A.poly(L, [[20, 30], [36, 34], [28, 38], [18, 33]], () => GORE.blood[2]);
 }

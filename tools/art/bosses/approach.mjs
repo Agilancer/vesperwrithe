@@ -138,7 +138,7 @@ export function bakeArena() {
     ashlar(I, 0, top + 25, 26, h, AR.stone, { v: 0.36, bw: 26, course: 22, seed: 7, shade: (x) => (x < 4 ? 0.1 : x > 21 ? -0.12 : 0) });
     for (const y of [top + 120, top + 240]) { I.rect(0, y, 26, 4, AR.stone[4]); I.rect(0, y + 4, 26, 2, AR.stone[1]); }
     // an arrow loop, and a lantern on a bracket under the wall walk: the walk's red glass
-    { const x = 132; I.rect(x - 2, top + 70, 5, 26, C('#04030c')); I.rect(x - 6, top + 80, 13, 4, C('#04030c')); I.rect(x - 2, top + 70, 5, 1, AR.stone[2]); }
+    { const x = 132; I.rect(x - 2, top + 70, 5, 30, C('#04030c')); I.rect(x - 2, top + 70, 5, 1, AR.stone[2]); }   // an arrow slit
     { const x = 70, y = top + 44; I.rect(x - 1, y - 8, 12, 2, AR.iron[2]); I.rect(x + 9, y - 6, 2, 4, AR.iron[2]); I.rect(x + 6, y - 2, 8, 11, AR.iron[1]); I.rect(x + 7, y - 1, 6, 8, P2.red[4]); I.rect(x + 8, y, 3, 4, ENV.flame[3]); }
     out(list, 'wall', I, w / 2, h); }
   // the gallery over the yard, its slot where the teeth hang

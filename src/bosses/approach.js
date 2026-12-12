@@ -176,7 +176,7 @@ export default {
   },
 
   dieThink(e, F) {
-    e.st = (e.st || 0) + 1; if (e.state === 'death') { e.state = 'dying'; F.anim(e, 'death', true); e.st = 0; e.teeth.forEach((t) => (t.up = Math.max(t.up, 1))); e.marks = []; }
+    e.st = (e.st || 0) + 1; if (e.state === 'death' && !e.fell) { e.fell = true; e.state = 'dying'; F.anim(e, 'death', true); e.st = 0; e.teeth.forEach((t) => (t.up = Math.max(t.up, 1))); e.marks = []; }
     tickHazards(e, F, true);
     e.box = [e.x - 34, e.y - 120, 68, 120];
     if (e.st === 28 || e.st === 64) { F.sfx('thud'); F.shake(5); }
