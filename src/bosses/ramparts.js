@@ -135,7 +135,7 @@ export default {
 
 // ---------------------------------------------------------------- moving and the world it leaves behind
 const roomy = (e) => e.y > e.ceil + WTOP;
-const cruiseY = (e, F) => F.clamp(F.p.y - 70, e.ceil + 170, e.fl - 40);
+const cruiseY = (e, F) => F.clamp(F.p.y - 70, e.ceil + 192, e.fl - 40);
 function steer(e, F, tx, ty, sp, a = 0.16) {
   const dx = tx - e.x, dy = ty - e.y; e.vx = F.clamp(e.vx + Math.sign(dx) * Math.min(a, Math.abs(dx) * 0.02), -sp, sp); e.vy = F.clamp(e.vy + Math.sign(dy) * Math.min(a, Math.abs(dy) * 0.02), -sp, sp);
   if (Math.abs(dx) < 8) e.vx *= 0.85; if (Math.abs(dy) < 8) e.vy *= 0.85; e.x += e.vx; e.y = Math.min(e.y + e.vy, e.fl);
@@ -178,7 +178,7 @@ const anchor = (e, F, k) => { const an = F.an(e), i = F.frame(e), h = an && an[k
 
 // ---------------------------------------------------------------- the Stoop: up into the sky, the screech, the dive on the mark, the skim
 function swoop(e, F, tm, go, sp) {
-  const p = F.p, st = F.st(e), top = e.ceil + 165;
+  const p = F.p, st = F.st(e), top = e.ceil + 190;
   if (tm === 1) { e.side = p.x < e.x ? 1 : -1; if ((e.side > 0 && p.x > F.G.rw - 300) || (e.side < 0 && p.x < 300)) e.side = -e.side; e.wing = 'beat'; F.anim(e, 'hover'); }
   if (tm < 50) { steer(e, F, F.clamp(p.x + e.side * 230, 90, F.G.rw - 90), top, 3.2 * sp, 0.24); F.face(e); return; }
   if (tm === 50) { F.anim(e, 'screech', true); e.wing = 'Raise'; F.sfx('groan'); F.shake(3); e.vx = e.vy = 0;
@@ -204,7 +204,7 @@ function swoop(e, F, tm, go, sp) {
 
 // ---------------------------------------------------------------- the Breath: it draws breath, then pours fire on the stones, sweeping away
 function breath(e, F, tm, go, sp) {
-  const p = F.p, st = F.st(e), P2 = e.ph === 2, hy = F.clamp(p.y - 110, e.ceil + 165, e.fl - 60);
+  const p = F.p, st = F.st(e), P2 = e.ph === 2, hy = F.clamp(p.y - 110, e.ceil + 190, e.fl - 60);
   if (tm === 1) { e.side = p.x < e.x ? 1 : -1; if ((e.side > 0 && p.x > F.G.rw - 200) || (e.side < 0 && p.x < 200)) e.side = -e.side; F.anim(e, 'hover'); e.wing = 'beat'; }
   if (tm < 45) { steer(e, F, F.clamp(p.x + e.side * 110, 90, F.G.rw - 90), hy, 3 * sp, 0.22); F.face(e); return; }
   if (tm === 45) { F.anim(e, 'inhale', true); F.sfx('cast'); e.vx *= 0.3; e.vy = 0; }
@@ -231,7 +231,7 @@ function breath(e, F, tm, go, sp) {
 function stamp(e, F, tm, go, sp) {
   const p = F.p, st = F.st(e);
   if (tm === 1) { F.anim(e, 'hover'); e.wing = 'beat'; e.landed = 0; e.lash = 0; e.lx = F.clamp(p.x + (p.x < e.x ? 1 : -1) * F.rnd(70, 110), 100, F.G.rw - 100); }
-  if (tm < 40) { steer(e, F, e.lx, e.ceil + 170, 3 * sp, 0.24); F.face(e); return; }
+  if (tm < 40) { steer(e, F, e.lx, e.ceil + 192, 3 * sp, 0.24); F.face(e); return; }
   if (tm === 40) { F.anim(e, 'rear'); e.wing = 'Raise'; F.sfx('groan'); e.vx *= 0.2; e.vy = 0; const g = groundAt(F, e.x, e.y); e.mk = { x: e.x, y: g ?? e.fl, t: 0, life: 40 }; e.marks.push(e.mk); }
   if (tm < 40 + Math.round(30 / sp)) { F.face(e); e.y -= 0.3; return; }
   if (!e.landed) {
@@ -258,7 +258,7 @@ function stamp(e, F, tm, go, sp) {
 function rain(e, F, tm, go, sp) {
   const p = F.p, st = F.st(e), n = 6;
   if (tm === 1) { F.anim(e, 'hover'); e.wing = 'beat'; e.side = p.x < e.x ? 1 : -1; }
-  if (tm < 40) { steer(e, F, F.clamp(p.x + e.side * 150, 90, F.G.rw - 90), e.ceil + 165, 3 * sp, 0.24); F.face(e); return; }
+  if (tm < 40) { steer(e, F, F.clamp(p.x + e.side * 150, 90, F.G.rw - 90), e.ceil + 190, 3 * sp, 0.24); F.face(e); return; }
   if (tm === 40) { F.anim(e, 'screech', true); F.sfx('rise'); e.vx = e.vy = 0;
     e.drops = []; for (let i = 0; i < n; i++) { const x = F.clamp(p.x + (i - (n - 1) / 2) * 44 + F.rnd(-10, 10), 80, F.G.rw - 80), g = groundAt(F, x, p.y - 60); if (g !== null) { e.drops.push({ x, y: g }); e.marks.push({ x, y: g, t: 0, life: 130 }); } } }
   const k = tm - 52;
