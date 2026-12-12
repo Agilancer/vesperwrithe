@@ -3,6 +3,7 @@
 //  2. each of the wood's hidden things falls only to its relic: the high bough (Spire Leap or Bat Wing), the chest on the
 //     Blackbrook's bed (Tidebreath), the sett (the Low Road), the crypt behind the grate (Mist Form), the lookout's perch
 //     (the Raven Step); and every chest, vessel, save and warp stone falls to him once he has them all.
+//  3. every bough he can stand on is carried by a trunk (nothing he climbs hangs in the air).
 // The model is tools/check_castle.mjs's: a stand is a column with floor under it and four rows of headroom; from a stand
 // he walks, steps onto a slope, drops off an edge or down through a ledge, and jumps up to 4 rows and 6 columns across
 // (8 rows with the Raven Step, 17 with the Spire Leap). On top of that: deep water kills him without the Tidebreath (a
@@ -117,5 +118,7 @@ const missed = ids.filter((x) => !z.got.has(x)); if (missed.length) fail('out of
 if (z.rooms.size !== WOODS_ROOMS.length) fail('rooms never reached: ' + WOODS_ROOMS.filter((r) => !z.rooms.has(r.id)).map((r) => r.id).join(' '));
 const noneGot = ids.filter((x) => a.got.has(x));
 console.log(`with no relic: ${noneGot.length} of ${ids.length} things (${ids.filter((x) => !a.got.has(x)).join(', ')} wait for relics)`);
+// 4. every bough springs from a tree: a trunk stands in (or right beside) its run of columns, from the ground up past it
+for (const r of WOODS_ROOMS) { r.at(0, 0); for (const [a, b, y] of r.boughs || []) if (!(r.trunks || []).some(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g && y >= top)) fail(`${r.id}: the bough at columns ${a}..${b}, row ${y} hangs in the air (no trunk carries it)`); }
 console.log(fails ? fails + ' problems' : 'the Gallowswood is whole: crossable with nothing, every secret behind its relic');
 process.exit(fails ? 1 : 0);
