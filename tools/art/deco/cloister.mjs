@@ -296,4 +296,4 @@ export const bake = () => decoPack([
   { k: 'rubble', at: 'floor', layer: 'front', paint: rubble },
   { k: 'tuft', at: 'floor', layer: 'front', paint: tuft, weight: 1.5 },
   { k: 'fern', at: 'floor', layer: 'front', paint: fern },
-], { density: { floor: 4, wall: 2, ceil: 2, front: 1 } });
+], { density: { floor: 14, wall: 5, ceil: 2, front: 3 } });
