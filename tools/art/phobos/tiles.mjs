@@ -217,6 +217,16 @@ export function bakeDistrict(id) {
   put('doorW', doors.doorW, 0, 96); put('doorE', doors.doorE, 32, 96);
   const cols = L.timber ? colSet({ R: L.timber[0], b: L.timber[1] + 1, w: 12, kind: 'post' }) : colSet({ R: St, b: sb - 1, w: 14, kind: 'square' });
   put('col', cols.col); put('colTop', cols.colTop); put('colBase', cols.colBase);
+  // bare earth (a burnt plot, a physic bed, a tan-yard, the graves): the only ground the dead come up out of. Four
+  // crops side by side of one 64 px texture, top course with its lip (eaN0..3) and the course under it (ea0..3)
+  { const t = cells(new Tex(64, 64), 6, 6, { seed: 4400 + id.length, k: 1, gap: 0.7 }), Ea = id === 'cinder' ? AR.ash : E.earth, f = paint(t, Ea, { base: id === 'cinder' ? 1 : 2, joint: 1, top: 0, vary: vary3(4402, 0.3, 0.8) });
+    const clump = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w - (j === h - 1 ? 1 : 0); i++) wpx(f, x + i, y + j, c); };
+    if (id === 'cinder') { for (const [x, y] of [[6, 22], [38, 6], [22, 26], [50, 20]]) clump(x, y, 4, 2, AR.obsidian[0]); for (const [x, y] of [[12, 8], [44, 28]]) clump(x, y, 2, 1, E.flame[0]); }
+    else if (id === 'tanners') { for (const [x, y] of [[4, 9], [30, 12], [46, 7]]) for (let i = 0; i < 9; i++) wpx(f, x + i, y, E.water[2]); for (const [x, y] of [[20, 24], [52, 20]]) clump(x, y, 3, 2, E.earth[0]); }
+    else { for (const [x, y] of [[10, 20], [36, 26], [56, 8]]) clump(x, y, 4, 2, E.stone[3]); if (id === 'boneyards') for (const [x, y] of [[24, 10], [48, 28]]) clump(x, y, 6, 2, Z.bone[2]); }
+    const lipC = id === 'cinder' ? [AR.ash[4], AR.ash[3], AR.ash[2], AR.ash[1]] : id === 'tanners' ? [E.earth[5], E.earth[4], E.earth[3], E.earth[1]] : [E.grass[3], E.grass[2], E.earth[3], E.earth[2]];
+    for (let x = 0; x < 64; x++) for (let j = 0; j < 4; j++) wpx(f, x, j, lipC[j]);
+    for (let i = 0; i < 4; i++) { put('eaN' + i, f.crop(i * 16, 0, 16, 16)); put('ea' + i, f.crop(i * 16, 16, 16, 16)); } }
   put('crack', crackTile({ face: (x, y) => idx(R, y > 9 ? 2 : 3), joint: R[1], crack: R[0] }, edges.eN));
   put('crumble', crumbleTile({ kind: 'plank', c: [Wd[4], Wd[3], Wd[2], Wd[0]] }));
   furniture(id, L).forEach((f, i) => { const r = f(), img = r.img || r; add('feat' + i, img, { ox: img.w >> 1, oy: img.h, ...(r.light ? { light: r.light } : {}) }); });

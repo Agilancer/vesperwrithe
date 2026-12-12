@@ -24,7 +24,7 @@ export function decoPack(list, o = {}) {
     const r = p.paint(), img = r.img || r, at = p.at || 'floor', ox = p.ox ?? Math.floor(img.w / 2), oy = p.oy ?? (at === 'ceil' ? 0 : img.h);
     const flame = p.flame || (r.flames && r.flames.map(([x, y]) => [x - ox, y - oy]));   // paint() may hand back { img, flames: [[x, y]] } in its own pixels
     atlas.add(p.k, img, { ox, oy });
-    props.push({ k: p.k, at, layer: p.layer || 'back', weight: p.weight ?? 1, ...(flame && flame.length ? { flame } : {}), ...(p.lift ? { lift: p.lift } : {}) });
+    props.push({ k: p.k, at, layer: p.layer || 'back', weight: p.weight ?? 1, ...(flame && flame.length ? { flame } : {}), ...(p.lift ? { lift: p.lift } : {}), ...(p.where ? { where: p.where } : {}) });
   }
   return { atlas, meta: { props, ...(o.density ? { density: o.density } : {}) } };
 }

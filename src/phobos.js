@@ -59,12 +59,12 @@ const PASSES = [
 Object.assign(ABILITIES, {
   ph_winch: { name: 'The Barbican Winch', text: 'THE INNER GATES OF THE BARBICAN ARE UP.' },
   ph_curfew: { name: 'The Curfew Pass', text: 'THE CURFEW GATE OF BARRACKS WARD WILL OPEN.' },
-  ph_pennyless: { name: 'The Pennyless Mark', text: 'THE THIEVES\' WAY UNDER THE CINDER QUARTER OPENS.' },
+  ph_pennyless: { name: 'The Pennyless Mark', text: 'THE PENNYLESS TAKE YOU FOR A FRIEND. THEIR WAY UNDER THE CINDER QUARTER IS OPEN TO YOU.' },
   ph_rook: { name: 'The Rook Key', text: 'IT UNLOCKS THE LOW ROAD GATES.' },
   ph_parade: { name: "Varkoth's Seal", text: 'THE PARADE GATE WILL OPEN TO THE CASTLE APPROACH.' },
-  ph_charnel: { name: 'The Charnel Key', text: 'IT OPENS THE CHARNEL GATES.' },
+  ph_charnel: { name: 'The Charnel Key', text: 'THE ASHWARDENS\' KEY, TAKEN BACK. IT OPENS THE CHARNEL GATES.' },
   ph_sluice: { name: 'The Sluice Wheel', text: 'THE LOCK DRAINS. THE WAY TO TANNERS\' STEPS IS OPEN.' },
-  ph_quiet: { name: 'The Quiet Word', text: 'THE GARDEN GATES OF DUKES\' ROW WILL OPEN.' },
+  ph_quiet: { name: 'The Quiet Word', text: 'THE QUIET WATCH GIVE YOU THEIR WORD. THE GARDEN GATES OF DUKES\' ROW WILL OPEN.' },
   ph_wards: { name: 'The Ward-Breaker', text: 'THE WARDED GATE FALLS OPEN BEFORE YOU.' },
   ph_gilded: { name: 'The Gilded Key', text: 'IT OPENS THE DUKES\' REDOUBT ON THE CASTLE APPROACH.' },
 });
@@ -72,12 +72,12 @@ Object.assign(ABILITIES, {
 const PHG = {
   ph_winch: ['THE INNER PORTCULLIS IS DOWN. ITS WINCH IS IN THE BARBICAN, AND SOMEONE GUARDS IT.', 'gWinch'],
   ph_curfew: ['THE CURFEW GATE. NO ONE PASSES AFTER THE BELL WITHOUT A PASS FROM THE CHAIN DUKE.', 'gCurfew'],
-  ph_pennyless: ['A CELLAR DOOR UNDER THE BURNT CHANDLERY. IT OPENS ONLY TO THE PENNYLESS MARK.', 'gCellar'],
+  ph_pennyless: ['A CELLAR DOOR UNDER THE BURNT CHANDLERY. THE PENNYLESS OPEN IT TO A FRIEND WHO SHOWS THEIR MARK.', 'gCellar'],
   ph_rook: ['THE LOW ROAD GATE IS LOCKED FROM THE ROOFS. THE ROOF KING KEEPS ITS KEY.', 'gRook'],
   ph_parade: ['THE PARADE GATE. IT WANTS GENERAL VARKOTH\'S SEAL.', 'gParade'],
-  ph_charnel: ['THE CHARNEL GATE. THE ASHWARDENS KEEP ITS KEY.', 'gCharnel'],
+  ph_charnel: ['THE CHARNEL GATE. THE ASHWARDENS WOULD OPEN IT FOR YOU, BUT THEIR KEY WAS TAKEN FROM THEM.', 'gCharnel'],
   ph_sluice: ['THE LOCK IS FULL AND ITS GATE SHUT. SOMEONE MUST TURN THE GREAT SLUICE WHEEL.', 'gSluice'],
-  ph_quiet: ['A GARDEN GATE, BARRED FROM WITHIN. THE QUIET WATCH KNOW THE WORD.', 'gGarden'],
+  ph_quiet: ['A GARDEN GATE, BARRED FROM WITHIN. THE QUIET WATCH WILL GIVE A FRIEND THE WORD.', 'gGarden'],
   ph_wards: ['A WARDED GATE. ITS WARDS HOLD WHILE THEIR WARDEN LIVES.', 'gWard'],
   ph_gilded: ['THE DUKES\' REDOUBT. ITS GILDED LOCK WANTS A GILDED KEY.', 'gGilded'],
 };
@@ -90,17 +90,17 @@ const castleText = (save) => { const n = LORDS_NEEDED - lordsDown(save); return 
 
 // what a street of each district has in it (src/phobos.js buildStreet); the art is tools/art/phobos/
 const STYLE = {
-  barbican: { steps: 0.35, balc: 0.5 },
+  barbican: { steps: 0.35, balc: 0.4, walk: 0.5 },
   chainmarket: { stalls: 0.8, balc: 0.5, steps: 0.2 },
-  cinder: { steps: 0.3, balc: 0.3, rubble: 0.6 },
-  rookeries: { roofs: 0.9, balc: 0.7 },
+  cinder: { steps: 0.3, balc: 0.3, rubble: 0.6, lot: 0.6, door: 0.5 },
+  rookeries: { roofs: 0.9, balc: 0.7, door: 0.45 },
   barracks: { steps: 0.3, walk: 0.6 },
   boneyards: { earth: true, steps: 0.4, balc: 0.2 },
   wharf: { canal: 0.9, balc: 0.4 },
-  tanners: { steps: 0.9, balc: 0.4 },
-  magesrise: { steps: 0.5, balc: 0.5 },
+  tanners: { steps: 0.9, balc: 0.4, lot: 0.6, door: 0.4 },
+  magesrise: { steps: 0.5, balc: 0.5, lot: 0.55 },
   dukesrow: { steps: 0.4, hedge: 0.6, balc: 0.4 },
-  approach: { steps: 1, hill: true, balc: 0.3 },
+  approach: { steps: 1, hill: true, balc: 0.3, walk: 0.4 },
 };
 // the width in tiles of each house front (feats h0..h5 of a district's tileset) and of its landmark (feat 'mark')
 export const HOUSE_W = [6, 8, 7, 9, 5, 10], MARK_W = 16;
@@ -282,9 +282,17 @@ function summit(A) {
 }
 
 // ---------------------------------------------------------------- laying out a room's tiles
+// the city's foes that raise the dead (only where the dead can come up: a zone not walked into from the edge), and those
+// set in place by hand (never by a zone): the wall archer on a wall-walk, the garrotter in a doorway
+const RAISERS = ['necromancer', 'lich', 'bonewitch'];
+const placeable = (k, area) => !!(KINDS[k] && (KINDS[k].areas || []).includes(area));
 function buildPhobos(r) {
-  if (r.style === 'street') return buildStreet(r);
-  if (r.style === 'castlegate') return buildCastleGate(r);
+  if (r.style === 'street') buildStreet(r); else if (r.style === 'castlegate') buildCastleGate(r); else buildInside(r);
+  // the hanged man hangs from a ceiling low enough that his feet are over a man's head: only in the gibbet rooms
+  for (const z of r.zones) { if (!r.gibbet) z.kinds = z.kinds.filter((k) => k !== 'hanged'); if (z.from === 'edge') z.kinds = z.kinds.filter((k) => !RAISERS.includes(k) && !(KINDS[k] && KINDS[k].spawn === 'earth')); }
+  r.zones = r.zones.filter((z) => z.kinds.length);
+}
+function buildInside(r) {
   // indoors: the castle's builder, in the district's tileset (its inner wall, back frame `backIn`)
   const prize = r.kind === 'secret' && r.prize === 'arms'; if (prize) r.prize = 'life';
   buildRoom(r);
@@ -293,6 +301,17 @@ function buildPhobos(r) {
   if (prize) { const v = r.ents.find((e) => e.type === 'vessel'); if (v) Object.assign(v, { type: 'chest', item: 'arms', id: r.id }); }
   // the hand-made room on the far side of a door (the gate of the city) is walked into at its own floor
   for (const d of r.doors) { const t = ROOMS[d.to]; if (t && !t.gen) { const l = r.links.find((k) => k.to === d.to); if (l) d.ty = l.tf * TILE; } }
+  // indoors nobody is set in place: the archer keeps to the walls, the garrotter to the doors of the street
+  r.ents = r.ents.filter((e) => !(e.type === 'foe' && (e.kind === 'wallarcher' || e.kind === 'garrotter')));
+  // a gibbet room of the Barracks Ward or the Approach: its ceiling brought down to sixteen tiles over the floor, the
+  // hanged men under it
+  if (r.kind === 'room' && r.ch === 1 && placeable('hanged', r.area) && !r.links.some((l) => l.dir === 'N' || l.dir === 'S') && rng(hashStr(r.id + 'g'))() < 0.6) {
+    const top = FL - 16, W = r.w, low = r.ents.some((e) => e.y < (top + 2) * TILE) || r.liquids.length;
+    let clear = !low; for (let y = 0; clear && y < top; y++) for (let x = 0; x < W; x++) if (r.bm && r.bm[y * W + x]) { clear = false; break; }
+    if (clear) { for (let y = 0; y < top; y++) for (let x = 0; x < W; x++) if (r.at(x, y) !== T.SOLID) r.set(x, y, T.SOLID);
+      r.gibbet = true; r.feats = (r.feats || []).filter((f) => f.y > (top + 4) * TILE || !/^col/.test(f.k));
+      const z = r.zones[0]; if (z) { if (!z.kinds.includes('hanged')) z.kinds = [...z.kinds.slice(0, 2), 'hanged']; } else r.zone(3, W - 4, FL, { kinds: ['hanged'], max: 2, every: 260, from: 'edge', lv: AREA[r.area].lv }); }
+  }
 }
 // shared by the street and the castle gate: the doorways at the ends and the hatches, as the castle's builder makes them
 function ways(r, wall) {
@@ -315,7 +334,7 @@ function ways(r, wall) {
 const WALL = 3;   // a closed end is the flank of a house, three tiles thick
 function buildStreet(r) {
   const A = AREA[r.area], S = STYLE[A.id] || {}, R = rng(hashStr(r.id)), W = r.w, H = r.h, lv = A.lv;
-  Object.assign(r, { bars: [], liquids: [], rings: [], feats: [], outdoor: true, inner: [WALL, W - WALL] });
+  Object.assign(r, { bars: [], liquids: [], rings: [], feats: [], outdoor: true, inner: [WALL, W - WALL], earth: null, walks: null });
   r.air(WALL, 0, W - 1 - WALL, FL - 1);
   ways(r, WALL);
   // columns kept clear: the doorways, and a hatch's scaffold or trap
@@ -346,12 +365,14 @@ function buildStreet(r) {
     // a gallery or a jettied balcony over the street, and sometimes a second over it
     if (R() < (S.balc || 0)) { const len = 4 + Math.floor(R() * 4), a = span(len); if (a >= 0) { r.plat(a, a + len - 1, FL - 4); if (R() < 0.5) { const b = a + (R() < 0.5 ? -3 : 3); if (free(b, b + len - 1) || true) r.plat(Math.max(WALL + 1, b), Math.min(W - WALL - 2, b + len - 1), FL - 8); } } }
     // a wall-walk along the ward (Barracks): a long ledge high up, stairs of ledges to it
-    if (R() < (S.walk || 0)) { const len = 12 + Math.floor(R() * 8), a = span(len); if (a >= 0) { r.plat(a, a + 3, FL - 4); r.plat(a + 4, a + len - 1, FL - 8); } }
+    if (R() < (S.walk || 0)) { const len = 12 + Math.floor(R() * 8), a = span(len); if (a >= 0) { r.plat(a, a + 3, FL - 4); r.plat(a + 4, a + len - 1, FL - 8); (r.walks ||= []).push([a + 4, a + len - 1, FL - 8]); } }
     // a clipped hedge or a garden wall, low enough to vault
     if (R() < (S.hedge || 0)) { const len = 3 + Math.floor(R() * 4), a = span(len); if (a >= 0) r.solid(a, FL - 2, a + len - 1, FL - 1); }
     // fallen beams and rubble (the burnt quarter)
     if (R() < (S.rubble || 0)) { const len = 2 + Math.floor(R() * 3), a = span(len); if (a >= 0) r.solid(a, FL - 1, a + len - 1, FL - 1); }
   }
+  // a lot of bare earth (a burnt plot, a physic bed, a tan-yard): the only ground the dead rise from outside the Bone Yards
+  if (S.lot && R() < S.lot) { const len = 8 + Math.floor(R() * 6), a = span(len); if (a >= 0) r.earth = [[a, a + len - 1]]; }
   // the house fronts along the back, on whatever flat ground there is, alleys between some
   const floorRow = (x) => { for (let y = 1; y < H; y++) { const t = r.at(x, y); if (t !== T.AIR) return t === T.SOLID ? y : -1; } return -1; };
   for (let x = WALL + (R() < 0.5 ? 0 : 1); x < W - WALL - 2;) {
@@ -361,16 +382,20 @@ function buildStreet(r) {
     if (!ok) { x++; continue; }
     r.feats.push({ k: 'h' + k, x: (x + w / 2) * TILE, y: y * TILE }); x += w + (R() < 0.3 ? 1 + Math.floor(R() * 3) : 0);
   }
-  // the people of the place, and the dead: up out of the earth in the Bone Yards, else in from the ends of the street
-  const earth = !!S.earth, t = A.k - 3;
-  const pool = kindsFor(A.id).filter((k) => earth || KINDS[k].spawn !== 'earth');
+  // the people of the place, and the dead. The dead only claw up out of earth: the whole street in the Bone Yards, a
+  // lot of bare earth in the others that have one (a burnt plot, a physic bed, a tan-yard), and only there.
+  const t = A.k - 3, earthK = (k) => KINDS[k].spawn === 'earth' || RAISERS.includes(k);
+  const pool = kindsFor(A.id).filter((k) => KINDS[k].spawn !== 'ceiling' && (S.earth || KINDS[k].spawn !== 'earth'));
   const dead = t < 2 ? ['walker', 'walker', 'mourner'] : ['walker', 'mourner', 'guard'];
   const pick = (list, n) => { const o = []; for (let i = 0; i < 30 && o.length < n && list.length; i++) { const k = list[Math.floor(R() * list.length)]; if (!o.includes(k) && R() >= (KINDS[k].rare || 0)) o.push(k); } return o; };
-  const kinds = pool.length ? pick(pool, 2 + Math.floor(R() * 3)) : dead;
-  if (kinds.length) r.zone(WALL + 2, W - WALL - 3, FL, { kinds, max: Math.min(3, 1 + r.cw), every: Math.max(150, 260 - t * 8), from: earth ? undefined : 'edge', lv });
-  const sentries = Object.keys(KINDS).filter((k) => KINDS[k].spawn === 'place' && (KINDS[k].areas || []).includes(A.id));
+  const kinds = pool.length ? pick(pool.filter((k) => S.earth || !RAISERS.includes(k)), 2 + Math.floor(R() * 3)) : dead;
+  if (kinds.length) r.zone(WALL + 2, W - WALL - 3, FL, { kinds, max: Math.min(3, 1 + r.cw), every: Math.max(150, 260 - t * 8), from: S.earth ? undefined : 'edge', lv });
+  if (r.earth) { const [a, b] = r.earth[0], ek = kindsFor(A.id).filter(earthK); if (ek.length) r.zone(a, b, FL, { kinds: pick(ek, 2), max: 2, every: Math.max(170, 280 - t * 8), lv, earth: true }); }
   const stand = (x) => r.at(x, FL) === T.SOLID && r.at(x, FL - 1) === T.AIR && r.at(x, FL - 2) === T.AIR && r.at(x, FL - 3) === T.AIR && !busy[x];
-  if (sentries.length && R() < 0.4) for (let i = 0; i < 12; i++) { const x = WALL + 4 + Math.floor(R() * (W - 2 * WALL - 8)); if (stand(x)) { r.ents.push({ type: 'foe', kind: sentries[Math.floor(R() * sentries.length)], x: x * TILE + 8, y: FL * TILE }); break; } }
+  // set in place: an archer on the wall-walk, a strangler waiting in a house door
+  if (r.walks && placeable('wallarcher', A.id) && R() < 0.7) { const [a, b, y] = r.walks[0]; r.ents.push({ type: 'foe', kind: 'wallarcher', x: (R() < 0.5 ? b - 1 : a + 2) * TILE + 8, y: y * TILE }); }
+  if (S.door && placeable('garrotter', A.id) && R() < S.door) for (const f of r.feats) { if (f.k[0] !== 'h') continue; const k = +f.k.slice(1), half = (HOUSE_W[k] * TILE) / 2, x = Math.round((f.x + (k % 2 ? half - 18 : 17 - half)) / TILE);
+    if (x > WALL + 10 && x < W - WALL - 10 && f.y === FL * TILE && stand(x) && !r.ents.some((e) => Math.abs(e.x / TILE - x) < 3)) { r.ents.push({ type: 'foe', kind: 'garrotter', x: x * TILE + 8, y: FL * TILE }); break; } }
   if (r.chest) for (let i = 0; i < 12; i++) { const x = WALL + 4 + Math.floor(R() * (W - 2 * WALL - 8)); if (stand(x)) { r.ent('chest', x, FL, { item: r.chest === 'gold' ? 'gold' : 'arms', id: r.id }); break; } }
   for (let x = WALL + 8; x < W - WALL - 8; x += 18 + Math.floor(R() * 14)) if (stand(x) && R() < 0.6) r.ent('brazier', x, FL);   // fire baskets in the street
   if (hub) r.ent('sign', W / 2 - MARK_W / 2 - 2, FL, { text: (HUBS[A.id] || A.name).toUpperCase() });
@@ -387,8 +412,8 @@ function buildCastleGate(r) {
   r.solid(g0, 0, g1, FL - 6);   // the gate tower over the passage, out of sight above
   r.bars.push({ kind: 'phobos', look: 'gCastle', x0: MID, y0: FL - 5, x1: MID, y1: FL - 1, needs: castleNeeds, text: castleText });
   r.bm[(FL - 3) * W + MID] = 1; for (let y = FL - 5; y <= FL - 1; y++) r.bm[y * W + MID] = 1;
-  r.feats.push({ k: 'mark', x: MID * TILE, y: FL * TILE });
-  r.ent('brazier', MID - 8, FL); r.ent('brazier', MID + 7, FL);
+  r.feats.push({ k: 'gateL', x: g0 * TILE, y: FL * TILE }, { k: 'gateR', x: (g1 + 1) * TILE, y: FL * TILE });   // the drum towers either side of it
+  r.ent('brazier', MID - 12, FL); r.ent('brazier', MID + 11, FL);
   r.ent('sign', MID - 12, FL, { text: 'THE CASTLE GATE' });
 }
 
