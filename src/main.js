@@ -6,12 +6,13 @@ import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront } from './folk.js';
-import { enterRoom, camera, drawSky, drawLayer, floorAt, decoReady } from './world.js';
+import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
 import { AREA } from './castle.js';
+import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen, openShop, updateShop, drawShop } from './ui.js';
 import { unlock, sfx, music } from './audio.js';
@@ -235,6 +236,7 @@ function render() {
   drawFx(w, cx, cy, true);
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
   drawLayer(w, 'front', cx, cy);
+  drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it

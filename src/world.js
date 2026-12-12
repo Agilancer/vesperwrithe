@@ -186,6 +186,16 @@ export function drawSky(ctx, cx, cy) {
     tileX(ctx, S.mountains, -(cx + ox) * 0.05, G.wh - 150 + lift * 0.08);
     if (G.roomId === 'bellmourn_gate') { tileX(ctx, S.firs_far, -(cx + ox) * 0.2, G.wh - 140 + lift * 0.2); tileX(ctx, S.firs_near, -(cx + ox) * 0.42, G.wh - 128 + lift * 0.42); }
     else if (S.bm_roofs) tileX(ctx, S.bm_roofs, -(cx + ox) * 0.22, G.wh - S.bm_roofs.h - 18 + lift * 0.22);
+  } else if (th === 'woods' && S.woods_far) {
+    // the night wood (tools/art/woods.mjs): the moon over the far crowns, mist, the nearer wood, the great trunks;
+    // each layer rides on the ground he walks (the bottom of the room), so a room two screens high climbs into the crowns
+    const lift = G.rh - G.wh - cy;
+    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.02);
+    tileX(ctx, S.woods_far, -cx * 0.08, G.wh - 196 + lift * 0.1);
+    tileX(ctx, S.woods_mist, -cx * 0.12 - t * 0.05, G.wh - 92 + lift * 0.14);
+    tileX(ctx, S.woods_mid, -cx * 0.22, G.wh - 214 + lift * 0.24);
+    tileX(ctx, S.woods_near, -cx * 0.4, G.wh - 250 + lift * 0.42);
   } else if (G.room.gen) {
     const m = themeMeta(th);
     if (m.outdoor) { ctx.drawImage(S.night.img, 0, 0); for (let x = S.night.w; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0); tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4); tileX(ctx, S.mountains, -cx * 0.05, G.wh - 120); }
@@ -193,6 +203,12 @@ export function drawSky(ctx, cx, cy) {
   } else {
     const n = S.nave; tileX(ctx, n, -cx * 0.6, -cy * 0.8 - 14);
   }
+}
+// Over everything, in the wood: dark trunks and leaves close to the eye, passing faster than the room (src/main.js)
+export function drawFore(ctx, cx, cy) {
+  const f = ART.sky.woods_fore; if (G.room.theme !== 'woods' || !f) return;
+  const x = -Math.round(cx * 1.35) % (f.w * 2), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25);
+  for (let k = x; k < G.ww; k += f.w * 2) ctx.drawImage(f.img, k, y);
 }
 export function drawLayer(ctx, k, cx, cy) {
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
