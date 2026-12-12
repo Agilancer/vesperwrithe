@@ -2,6 +2,7 @@
 // the garden going wild between the flags, a bronze lamp or two. Cool marble (E.marble) in the dark-to-mid values the
 // tileset uses, bronze and moss for accents. One light, upper right, as the tileset (tools/art/tiles.mjs).
 import { decoPack } from './_kit.mjs';
+import { MORE } from './_cloister_more.mjs';
 import { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, candle, leaf, idx, E, Z, lerp, archD, hash } from './_brush.mjs';
 
 const M = E.marble, Gr = E.grass, Lf = E.leaf, Bz = E.bronze, I = E.iron, GL = E.glass, VG = E.verdigris, OL = M[0];
@@ -296,4 +297,5 @@ export const bake = () => decoPack([
   { k: 'rubble', at: 'floor', layer: 'front', paint: rubble },
   { k: 'tuft', at: 'floor', layer: 'front', paint: tuft, weight: 1.5 },
   { k: 'fern', at: 'floor', layer: 'front', paint: fern },
-], { density: { floor: 14, wall: 5, ceil: 2, front: 3 } });
+  ...MORE,
+], { density: { floor: 14, wall: 6, ceil: 2, front: 5 } });
