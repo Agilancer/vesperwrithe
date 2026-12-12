@@ -136,3 +136,13 @@ export function prop(w, h, fn, OL, o = {}) { const img = new Img(w, h); fn(img);
 // the castle's device, the bell (9 x 10), centred on cx; the X cells take the light
 const BELLG = ['....x....', '...xXx...', '..xxxXx..', '..xxxXx..', '..xxxXx..', '.xxxxXXx.', '.xxxxXXx.', 'xxxxxxxXx', '.........', '...xX....'];
 export function bellG(img, cx, y, R, b) { BELLG.forEach((row, j) => { for (let i = 0; i < 9; i++) { const ch = row[i]; if (ch !== '.') img.px(cx - 4 + i, y + j, idx(R, b + (ch === 'X' ? 1 : 0))); } }); }
+
+// a hanging mass of ivy: leaves in 2 x 2 clusters of three tones (lit to the upper right, dark gaps drawn as shapes),
+// never single pixels. It hangs from (cx, y0), `w` wide at the top, `len` long, tapering to a ragged tip.
+export function ivyMass(img, cx, y0, w, len, seed = 1, R0 = E.grass, R1 = E.leaf) {
+  for (let j = 0; j < len; j++) { const v = j / len, bj = j >> 1, hw = Math.max(1, (w / 2) * (1 - v * v * 0.85) + (hash(bj, seed, 4) - 0.5) * 2.4), off = Math.round((hash(j >> 3, seed, 8) - 0.5) * 3 * v);
+    for (let i = Math.round(-hw); i < Math.round(hw); i++) { const x = cx + i + off, bx = (x + (bj % 2)) >> 1, h = hash(bx, bj, seed), u = (i + hw) / (2 * hw);
+      if (h < 0.14 && j > 1) { img.px(x, y0 + j, R1[2]); continue; }                                   // a gap in the leaves, in the shade
+      let t = 3; if (u > 0.55 && h > 0.5) t = 4; if (u > 0.7 && h > 0.86 && v < 0.7) t = 5; if (u < 0.22 || h < 0.3) t = 2; if (j >= len - 2) t = Math.min(t, 3);
+      img.px(x, y0 + j, t === 2 ? R1[3] : R0[t]); } }
+}
