@@ -105,7 +105,7 @@ function updateSmith(e) {
 }
 
 // his scarf's two short tails, simulated like the hero's (src/player.js): verlet chains from the knot, behind his back
-const TAIL_A = [5, 5, 5, 4, 4, 4, 3, 3, 3], TAIL_B = [4, 4, 4, 3, 3, 3, 3], SEG = 3, PINK = ['#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'], INK = '#140d1f';
+const TAIL_A = [5, 5, 4, 4, 3, 3], TAIL_B = [4, 4, 3, 3], SEG = 3, PINK = ['#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'], INK = '#140d1f';
 function tail(nodes, e, ax, ay, sx, t, phase) {
   const n = nodes.length; nodes[0].x = ax; nodes[0].y = ay;
   for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n, vx = (q.x - q.px) * 0.86, vy = (q.y - q.py) * 0.86; q.px = q.x; q.py = q.y; q.x += vx - e.face * 0.05 * (0.5 + k) + Math.sin(t * 0.06 - i * 0.6 + phase) * 0.04 * (0.4 + k); q.y += vy + 0.13 + Math.cos(t * 0.06 - i * 0.6 + phase) * 0.03 * (0.4 + k); }

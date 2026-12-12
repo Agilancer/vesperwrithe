@@ -6,6 +6,7 @@ import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront } from './folk.js';
+import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
 import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -132,10 +133,11 @@ function update() {
   if (G.shop) { updateShop(); return; }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
-  if (pressed.menu && !G.player.dead) { openMenu(); return; }
+  if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
+  { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
   updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
@@ -156,8 +158,10 @@ function updateWarp() {
   const w = G.warpSel, n = w.ids.length;
   if (pressed.left) { w.i = (w.i + n - 1) % n; sfx('tick'); } if (pressed.right) { w.i = (w.i + 1) % n; sfx('tick'); }
   if (pressed.dash || pressed.menu) { G.warpSel = null; return; }
-  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { sfx('door'); const t = ROOMS[id]; t.at(0, 0); const st = t.ents.find((e) => e.type === 'warp'); if (st) goRoom(id, st.x - 3 * TILE, st.y); else goRoom(id); } }   // he steps off beside the far stone
+  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { const here = G.ents.find((e) => e.type === 'warp'); if (here) startWarp(here, id); else warpTo(id); } }   // the ring he stands on carries him (src/shrines.js)
 }
+// he is set down on the far ring
+function warpTo(id) { const t = ROOMS[id]; t.at(0, 0); const st = t.ents.find((e) => e.type === 'warp'); if (st) goRoom(id, st.x, st.y); else goRoom(id); const e = G.ents.find((q) => q.type === 'warp'); if (e) arriveWarp(e); }
 function drawWarp(ctx) {
   const w = G.warpSel, a = warpArea(w.ids[w.i]), bw = 220, x = (G.vw - bw) >> 1, y = (G.vh >> 1) - 26;
   veil(ctx, x, y, bw, 52, '#04030c', 14); ctx.fillStyle = '#6a30a6'; ctx.fillRect(x, y, bw, 1); ctx.fillRect(x, y + 51, bw, 1);
@@ -236,6 +240,7 @@ function render() {
   drawMagic(w, cx, cy);
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
+  drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)

@@ -137,7 +137,7 @@ person('stevie', {
   torso: (c) => { if (c.u >= 3.2 && c.u < 5) return belt(c, H.leather, GOLD); const tab = c.v > c.e - 3.4 && c.u < 14; if (tab) return Math.abs(c.v - (c.e - 3.4)) < 0.6 ? GOLD[4] : c.v > c.front - 1 ? F.indigo[2] : c.v >= c.e ? F.indigo[4] : F.indigo[3]; return c.u % 4 < 0.9 && c.u > 5 && c.u < 13 ? SILV[0] : planes(SILV, c, 1); },
   over: (L, T, g) => { const q = T(add(g.armN.sh, [0.4, 0.6])); L.ellipse(q[0], q[1], 5.6, 4.4, (x, y, a, b) => (b < -0.55 && a > -0.2 ? SILV[4] : b < -0.1 ? SILV[3] : a < -0.55 || b > 0.55 ? SILV[1] : SILV[2])); const s = T(bodyPt(g, 9.5, 3.4)); L.rect(rnd(s[0]) - 1, rnd(s[1]) - 2, 3, 1, GOLD[4]); L.rect(rnd(s[0]), rnd(s[1]) - 3, 1, 3, GOLD[5]); }, overSep: SILV[0],
   pose: { an: [-16, 10], holdN: { k: 'hammer', a: 20 }, hfA: [13, -36], elF: 1, holdF: { k: 'shield' }, shieldFront: true },
-  gesture: (b, P) => ({ keys: [[b, 6, 2], [P({ hnA: [-6, -50], holdN: { k: 'hammer', a: 150 }, lean: 0, hd: -3, sy: 1 }), 8, 1], [P({ hnA: [3, -51], holdN: { k: 'hammer', a: 92 }, lean: 5, hd: 4, face: 'talk', hip: [-0.6, 30.6] }), 4, 0], [P({ hnA: [0, -53], holdN: { k: 'hammer', a: 128 }, lean: 3 }), 6, 0], [P({ hnA: [3, -51], holdN: { k: 'hammer', a: 92 }, lean: 5, hd: 4, face: 'talk', hip: [-0.6, 30.6] }), 4, 0], [P({ hnA: [1, -52], holdN: { k: 'hammer', a: 116 }, lean: 3 }), 12, 3], [b, 10, 0]] }),
+  gesture: (b, P) => { const up = P({ hnA: [-3, -44], holdN: { k: 'hammer', a: 128 }, lean: 0, hd: 2 }), tap = P({ hnA: [2, -43.5], holdN: { k: 'hammer', a: 96 }, lean: 5, hd: 5, face: 'talk', hip: [-0.2, 30.8], hfA: [14, -35] }); return { keys: [[b, 6, 2], [up, 8, 1], [tap, 4, 0], [up, 5, 0], [tap, 4, 0], [P({ hnA: [-1, -44], holdN: { k: 'hammer', a: 110 }, lean: 3 }), 12, 3], [b, 10, 0]] }; },
 });
 
 // Lily Belle the Veiled, enchanter: a purple hooded robe worked with gold, a veil over the lower face; she raises a
@@ -211,7 +211,7 @@ person('malakor', {
   head: { skin: F.skinP, brow: F.skinP[0], eye: [0xffd8f0ff, 0xff241018] },
   legs: null, boot: F.black, sleeve: A.horn, si: 2, cuff: SILV, glove: F.skinP,
   skirt: { R: COAL, back: 6, front: 7, hem: 2, base: 2, folds: [[0.36, 0.28, 0.045, -1], [0.56, 0.5, 0.04, -1], [0.78, 0.86, 0.07, 1]] },
-  torso: (c) => (c.u > 3.2 && c.u < 5.4 ? ix(A.plum, c.v > 1 ? 4 : c.v < c.back + 1.6 ? 2 : 3) : c.u > 11.6 + (Math.floor((c.v + 8) / 3) & 1) ? planes(A.horn, c, 2) : c.u > 10.6 ? A.horn[1] : planes(COAL, c, 2)),
+  torso: (c) => (c.u > 3.2 && c.u < 5.4 ? ix(A.plum, c.v > 1 ? 4 : c.v < c.back + 1.6 ? 2 : 3) : c.u > 7.6 + (Math.floor((c.v + 8) / 3) & 1) ? planes(A.horn, c, 2) : c.u > 6.6 ? A.horn[1] : planes(COAL, c, 2)),
   over: (L, T, g) => { buttons(L, T, g, SILV[4], [7, 9.6, 12.2, 14.6]); }, overSep: 0,
   back: (L, T, g) => { const a = T(bodyPt(g, 9, -9.4)), x = rnd(a[0]), y = rnd(a[1]); L.rect(x - 4, y - 8, 9, 15, H.leather[2]); L.rect(x + 2, y - 8, 3, 15, H.leather[3]); L.rect(x - 4, y - 8, 9, 2, H.leather[4]); L.rect(x - 4, y - 1, 9, 1, H.leather[1]); L.rect(x - 5, y - 2, 1, 7, H.leather[1]); L.rect(x - 3, y - 11, 7, 3, F.grey[3]); L.rect(x - 3, y - 11, 7, 1, F.grey[4]);
     L.rect(x - 7, y + 7, 1, 4, IRON[3]); L.rect(x - 9, y + 11, 5, 5, A.copper[2]); L.rect(x - 9, y + 11, 5, 1, A.copper[4]); L.rect(x - 6, y + 12, 2, 3, A.copper[3]); L.rect(x - 2, y + 7, 1, 3, IRON[3]); L.rect(x - 3, y + 10, 4, 4, IRON[2]); L.rect(x - 2, y + 11, 2, 2, E.flame[3]); }, backSep: H.leather[0],
@@ -250,13 +250,13 @@ person('jory', {
 // Silas Crane, the undertaker: gaunt and pale under a tall hat, a black frock coat, a white stock at the throat; he
 // touches the brim and bows an inch.
 person('silas', {
-  Bx: { wd: -0.5, k: 0.94 }, skin: F.skinP, headSep: F.black[0],
-  head: { skin: F.skinP, hair: RAVEN, hat: [F.black[1], F.black[2], F.black[3], F.black[4]], trim: A.plum[2], brow: F.black[1] },
-  legs: COAL, ti: 2, boot: COAL, bi: 2, bootKind: 'shoe', sleeve: COAL, si: 2, cuff: LIN, glove: F.skinP,
+  Bx: { wd: -0.5, k: 0.94 }, skin: A.ivory, headSep: F.black[0],
+  head: { skin: A.ivory, hair: RAVEN, hat: [F.black[1], F.black[2], F.black[3], F.black[4]], trim: A.plum[2], brow: F.black[1] },
+  legs: COAL, ti: 2, boot: COAL, bi: 2, bootKind: 'shoe', sleeve: COAL, si: 2, cuff: LIN, glove: LIN,
   skirt: { R: COAL, back: 6.2, front: 5.6, hem: 13, base: 3, folds: [[0.4, 0.3, 0.05, -1], [0.72, 0.8, 0.04, -1]] },
   torso: (c) => throat(c, LIN) || planes(COAL, c, 2),
   over: (L, T, g) => buttons(L, T, g, SILV[3]), overSep: 0,
-  collar: (L, T, g) => { const q = T(bodyPt(g, 16.4, 3)); L.rect(rnd(q[0]) - 1, rnd(q[1]) - 1, 4, 2, LIN[4]); L.rect(rnd(q[0]), rnd(q[1]) + 1, 3, 3, LIN[3]); L.px(rnd(q[0]) + 1, rnd(q[1]) + 1, A.plum[3]); }, collarSep: F.black[0],
+  collar: (L, T, g) => { const q = T(bodyPt(g, 16.4, 3)); L.rect(rnd(q[0]) - 2, rnd(q[1]) - 1, 6, 2, LIN[4]); L.rect(rnd(q[0]) - 1, rnd(q[1]) + 1, 4, 4, LIN[4]); L.rect(rnd(q[0]) - 1, rnd(q[1]) + 3, 2, 2, LIN[3]); L.px(rnd(q[0]) + 1, rnd(q[1]) + 1, A.plum[3]); }, collarSep: F.black[0],
   pose: { hnA: [5, -29.5], elN: 1, hfA: [6.5, -30.5], elF: 1, handF: 'fist' },
   gesture: (b, P) => ({ keys: [[b, 6, 1], [P({ hnA: [13, -60], elN: 1, hd: 3 }), 8, 0], [P({ hnA: [15, -58], elN: 1, hd: 9, lean: 8, hip: [0, 30.8] }), 18, 1], [P({ hnA: [13, -60], elN: 1, hd: 4, lean: 3 }), 6, 1], [b, 12, 0]] }),
 });
