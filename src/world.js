@@ -1,7 +1,7 @@
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { ROOMS, TILE, T } from './rooms.js';
 import { rng, hashStr } from './castle.js';
-import { ART, draw, need, atlasMeta } from './assets.js';
+import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
@@ -26,7 +26,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 export function enterRoom(id) {
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
-  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) need('deco_' + t.theme);
+  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); }   // a land's tileset may be lazy too (src/phobos.js)
   G.art = G.room.gen ? composeRoom(G.room) : ART.rooms[id];
 }
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
@@ -46,7 +46,7 @@ function patternOf(atlas, name) {
   const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; c.getContext('2d').drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
   return (pats[key] = c.getContext('2d').createPattern(c, 'repeat'));
 }
-export const themeMeta = (th) => { const a = ART.atlases['tiles_' + th]; return (a && a.meta) || a || {}; };
+export const themeMeta = (th) => { const a = atlasMeta('tiles_' + th); return (a && a.meta) || a || {}; };
 export function composeRoom(r) {
   while (used.length) pool.push(used.pop());
   const W = r.w, H = r.h, pw = W * TILE, ph = H * TILE, at = 'tiles_' + r.theme, A = ART.atlases[at], save = G.save;
@@ -57,6 +57,7 @@ export function composeRoom(r) {
   const S = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; const i = y * W + x, m = r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
   const Sx = (x, y) => S(x, y) || (x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN));
   const out = { w: pw, h: ph, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: [], gen: true };
+  if (!A && isLazy(at) && !need(at)) { out.decoWait = at; return out; }   // a lazy tileset not in yet: painted again when it is
   // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
   const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = dm && dm.props ? placeDeco(r, dm, S) : [];
   if (deco.length && !need(dk)) { out.decoWait = dk; deco = []; }
@@ -65,7 +66,7 @@ export function composeRoom(r) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false;
     // the back wall
-    const bp = patternOf(at, 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph);
+    const bp = patternOf(at, r.backF || 'back');   // a room may take another back wall of its tileset (indoors in a land of streets) b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph);
     // columns and furnishings, only where they stand clear of the masonry
     const clear = (x0, y0, x1, y1) => { for (let y = Math.floor(y0 / TILE); y <= Math.floor((y1 - 1) / TILE); y++) for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) if (S(x, y)) return false; return true; };
     const taken = [];
@@ -94,6 +95,7 @@ export function composeRoom(r) {
         const n = !Sx(x, y - 1), s = !Sx(x, y + 1), w = !Sx(x - 1, y), e = !Sx(x + 1, y);
         if (n) draw(t, at, 'eN', X, Y); if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
         if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
+        if (r.earth && (n || !Sx(x, y - 2)) && r.earth.some(([a0, a1]) => x >= a0 && x <= a1) && has('ea0')) draw(t, at, (n ? 'eaN' : 'ea') + (x & 3), X, Y);   // bare earth, where the dead come up (src/phobos.js)
       } else if (g === T.PLAT && !r.bm[y * W + x]) {
         const l = r.at(x - 1, y) === T.PLAT, rr = r.at(x + 1, y) === T.PLAT;
         if (has('pm')) draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }
@@ -102,7 +104,7 @@ export function composeRoom(r) {
       }
     }
     // doorways: an arch over each, at the inner face of its wall
-    for (const d of r.doors) { const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a shaft's walls stand in from the room's ends (src/castle.js)
+    for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a bare way (one street into the next) has no arch   // a shaft's walls stand in from the room's ends (src/castle.js)
       const x = west ? (inner ? inner[0] * TILE : TILE) - 16 : (inner ? inner[1] * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
@@ -113,11 +115,12 @@ export function composeRoom(r) {
 // 'ceil' hangs from a vault or a ledge's underside, and only where its foot stays six rows (96 px) over the floor
 // below it, so nothing hangs at head height; layer 'front' is drawn over everyone (keep those low, or at the ends).
 // None stands in a doorway, a liquid, a gate, on a ledge, over a candle, chest or stone, or over another prop.
-// meta.density = { floor, wall, ceil, front }: tries per map cell (defaults 4, 3, 2, 1).
+// meta.density = { floor, wall, ceil, front }: tries per map cell (defaults 4, 3, 2, 1). A prop's `where` ('in', 'out',
+// 'any') keeps it indoors or in the open air of a room marked `outdoor` (a street of Phobos).
 function placeDeco(r, dm, S) {
   if (r.deco) return r.deco;
   const W = r.w, H = r.h, R = rng(hashStr(r.id + ':deco')), out = [], busy = new Uint8Array(W * H);
-  const fr = dm.frames, props = dm.props.filter((p) => fr[p.k]), den = { floor: 4, wall: 3, ceil: 2, front: 1, ...(dm.density || {}) };
+  const where = r.outdoor ? 'out' : 'in', fr = dm.frames, props = dm.props.filter((p) => fr[p.k] && (!p.where || p.where === 'any' || p.where === where)), den = { floor: 4, wall: 3, ceil: 2, front: 1, ...(dm.density || {}) };
   const take = (x0, y0, x1, y1) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) busy[y * W + x] = 1; };
   const open = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.AIR && !r.bm[y * W + x] && !busy[y * W + x];
   const ground = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.SOLID && S(x, y);
@@ -196,6 +199,13 @@ export function drawSky(ctx, cx, cy) {
     tileX(ctx, S.woods_mist, -cx * 0.12 - t * 0.05, G.wh - 92 + lift * 0.14);
     tileX(ctx, S.woods_mid, -cx * 0.22, G.wh - 214 + lift * 0.24);
     tileX(ctx, S.woods_near, -cx * 0.4, G.wh - 250 + lift * 0.42);
+  } else if (G.room.sky || (G.room.gen && (G.room.outdoor ?? themeMeta(th).outdoor) && themeMeta(th).sky)) {
+    // a land's own sky: the night, then its layers far to near (ART.sky), each tiled and slid by how far east he is in
+    // the whole land (map x), so the skyline runs on unbroken from room to room; `at` pins one picture (the castle)
+    const m = themeMeta(G.room.sky || th), lift = G.rh - G.wh - cy, gx = cx + (G.room.mapX || 0) * 640;
+    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    for (const L of G.room.skyl || m.sky || []) { const s = S[L.s]; if (!s) continue; const y = L.top !== undefined ? L.top : G.wh - L.y + lift * L.p;
+      if (L.at !== undefined) ctx.drawImage(s.img, Math.round(G.ww / 2 + L.at - gx * L.p), Math.round(y)); else tileX(ctx, s, -gx * L.p - t * (L.drift || 0), y); }
   } else if (G.room.gen) {
     const m = themeMeta(th);
     if (m.outdoor) { ctx.drawImage(S.night.img, 0, 0); for (let x = S.night.w; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0); tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4); tileX(ctx, S.mountains, -cx * 0.05, G.wh - 120); }

@@ -1,0 +1,102 @@
+// Walks the City State of Phobos the way the hero moves:  node tools/check_phobos.mjs
+// 1. Every room of the city, tile by tile: from every way in, every other way out can be reached (he jumps 4 tiles;
+//    he has no Raven Step yet, it lies in the castle hall beyond the city).
+// 2. The order of play: from the Gate of Phobos with nothing, walk everywhere he can; a lord whose room he reaches
+//    falls, and what the lord kept (a key, a seal, a lever) is his; go again. Every room but the secrets must fall in
+//    the end, the Castle Gate must open, and the road beyond it must be reached.
+// 3. With every relic of the castle his as well (coming back), every vessel and every secret of the city is reached.
+import { ROOMS, T, TILE } from '../src/rooms.js';
+import { AREA, NEEDS, ABILITIES, CW, CH } from '../src/castle.js';
+import { DISTRICTS, LORDS_NEEDED } from '../src/phobos.js';
+
+const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
+const passT = (t) => t !== T.SOLID;
+function check(r) {
+  const W = r.w, H = r.h, at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : r.at(x, y));
+  const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
+  const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };
+  const drop = (x, y) => { for (let yy = Math.max(1, y); yy < H; yy++) if (stand(x, yy)) return yy; return -1; };
+  const wet = new Set(); for (const q of r.liquids || []) for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) wet.add(x + ',' + y);
+  const up = 4;
+  const reach = (sx, sy) => {
+    const seen = new Set([sx + ',' + sy]), q = [[sx, sy]];
+    while (q.length) {
+      const [x, y] = q.pop(), push = (a, b) => { const k = a + ',' + b; if (b >= 0 && !seen.has(k) && !wet.has(a + ',' + (b - 1))) { seen.add(k); q.push([a, b]); } };
+      for (const d of [-1, 1]) {
+        const nx = x + d; if (nx < 0 || nx >= W) continue;
+        if (stand(nx, y)) push(nx, y);
+        else if (stand(nx, y - 1) && (at(nx, y - 1) === T.UP || at(nx, y - 1) === T.DOWN || at(x, y) === T.UP || at(x, y) === T.DOWN)) push(nx, y - 1);
+        else if (passT(at(nx, y - 1)) && passT(at(nx, y - 2)) && passT(at(nx, y - 3))) { const f = drop(nx, y + (at(nx, y) === T.PLAT ? 1 : 0)); if (f >= 0) push(nx, f); }
+      }
+      if (at(x, y) === T.PLAT) { const f = drop(x, y + 1); if (f >= 0) push(x, f); }
+      for (let ty = y - up; ty <= y + 6; ty++) for (let tx = x - 6; tx <= x + 6; tx++) {
+        if ((tx === x && ty === y) || !stand(tx, ty)) continue;
+        if (ty < y) { if (free(x, x, ty - 4, y - 1) && free(x, tx, ty - 4, ty - 1)) push(tx, ty); }
+        else if (free(x, tx, y - 4, y - 1) && free(tx, tx, y - 4, ty - 1)) push(tx, ty);
+      }
+    }
+    return seen;
+  };
+  const ways = [];
+  for (const l of r.links) {
+    const f = l.j * CH + l.f, hx = l.i * CW + l.hx;
+    if (l.dir === 'W') ways.push({ l, in: [1, f], out: (S) => S.has('1,' + f) || S.has('2,' + f) || S.has('3,' + f) || S.has('4,' + f) });
+    else if (l.dir === 'E') ways.push({ l, in: [W - 2, f], out: (S) => S.has(W - 2 + ',' + f) || S.has(W - 3 + ',' + f) || S.has(W - 4 + ',' + f) || S.has(W - 5 + ',' + f) });
+    else if (l.dir === 'N') ways.push({ l, in: [hx + 2, drop(hx + 2, 2)], out: (S) => { for (let x = hx; x <= hx + 5; x++) for (let y = 0; y <= 2; y++) if (S.has(x + ',' + y) && free(x, x, 0, y - 1)) return true; return false; } });
+    else ways.push({ l, in: [hx + 2, H - 2], out: (S) => { for (let x = hx; x <= hx + 5; x++) if (S.has(x + ',' + (H - 2))) return true; return false; } });
+  }
+  const bad = [];
+  for (const a of ways) { if (a.in[1] < 0) { bad.push(a.l.dir + ' lands nowhere'); continue; } const S = reach(...a.in); for (const b of ways) if (b !== a && !b.out(S)) bad.push(a.l.dir + a.l.i + ',' + a.l.j + ' -> ' + b.l.dir + b.l.i + ',' + b.l.j); }
+  // what lies in the room (a relic, a vessel, a chest, a stone) must be reachable from its first way in
+  if (ways.length && ways[0].in[1] >= 0) { const S = reach(...ways[0].in);
+    for (const e of r.ents) if (['relic', 'vessel', 'chest', 'save', 'warp'].includes(e.type) && !(r.kind === 'secret')) { const x = Math.floor(e.x / TILE), y = Math.round(e.y / TILE); let ok = false; for (let dx = -2; dx <= 2; dx++) if (S.has(x + dx + ',' + y)) ok = true; if (!ok) bad.push(e.type + ' at ' + x + ',' + y + ' out of reach'); } }
+  return bad;
+}
+const rooms = DISTRICTS.flatMap((D) => AREA[D.id].rooms);
+let n = 0, fails = 0;
+for (const r of rooms) {
+  if (r.kind === 'secret' || r.kind === 'vest') continue;   // their gates are meant to stop him (a gatehouse's gate is a thing, not tiles)
+  r.at(0, 0); n++; const bad = check(r);
+  if (bad.length) { fails++; if (fails <= 25) console.log(r.id, r.kind, r.style, r.cw + 'x' + r.ch, bad.slice(0, 4).join(' | ')); }
+}
+console.log(n, 'rooms of the city checked,', fails, 'with a way he cannot reach');
+
+// ---- the order of play
+const CASTLE = Object.keys(ABILITIES).filter((k) => !k.startsWith('ph_') && k !== 'life' && k !== 'mana');
+function play(start) {
+  const have = new Set(start), lords = new Set(), order = [];
+  const pass = (r) => {
+    if (!r.gen) return true;
+    if (r.kind === 'vest' && r.ph) return have.has(r.ph);
+    if (r.kind === 'secret') return !NEEDS[r.gate].length || NEEDS[r.gate].some((x) => have.has(x));
+    if (r.style === 'castlegate') return lords.size >= LORDS_NEEDED;
+    return true;
+  };
+  let seen;
+  for (let s = 0; s < 40; s++) {
+    seen = new Set(['phobos_gate']); const q = ['phobos_gate'];
+    while (q.length) { const r = ROOMS[q.pop()]; if (!pass(r)) continue; const outs = r.gen ? r.links.map((l) => l.to) : r.doors.map((d) => d.to); for (const t of outs) if (ROOMS[t] && !seen.has(t)) { seen.add(t); q.push(t); } }
+    const gain = [];
+    for (const id of seen) { const r = ROOMS[id]; if (!r.gen || !AREA[r.area] || !AREA[r.area].phobos) continue;
+      if (r.kind === 'boss' && !lords.has(r.area)) { lords.add(r.area); gain.push(r.area); }
+      if (r.kind === 'relic' && r.gives && !have.has(r.gives)) { have.add(r.gives); gain.push(r.gives); } }
+    order.push(`  sphere ${s}: ${gain.join(', ') || '(nothing new)'}`);
+    if (!gain.length) break;
+  }
+  return { seen, have, lords, order };
+}
+let pfail = 0;
+const first = play([]);
+console.log('order of play (each lord that falls opens the next):\n' + first.order.join('\n'));
+const missed = rooms.filter((r) => r.kind !== 'secret' && !first.seen.has(r.id));
+if (missed.length) { pfail++; console.log('rooms he never reaches:', missed.length, missed.slice(0, 10).map((r) => r.id + ':' + r.kind).join(' ')); }
+if (!first.seen.has('road')) { pfail++; console.log('the Castle Gate never opens onto the road'); }
+console.log(`${first.lords.size} of ${DISTRICTS.length} lords fall, the Castle Gate wants ${LORDS_NEEDED}`);
+const back = play([...CASTLE]);
+const secrets = rooms.filter((r) => r.kind === 'secret'), shut = secrets.filter((r) => !back.seen.has(r.id));
+const vessels = rooms.filter((r) => r.kind === 'secret' && r.prize !== 'arms').length;
+if (shut.length) { pfail++; console.log('secrets out of reach even with the castle\'s relics:', shut.map((r) => r.id + ':' + r.gate).join(' ')); }
+// the main way must need nothing of the castle's: the first walk reached every room but the secrets without any
+const gated = secrets.map((r) => r.gate); const per = {}; for (const g of gated) per[g] = (per[g] || 0) + 1;
+console.log(`${rooms.length} rooms, ${secrets.length} secrets (${vessels} vessels, the rest arms), behind: ${Object.entries(per).map(([g, k]) => g + ' ' + k).join(', ')}${pfail ? '' : ' (all reachable)'}`);
+process.exit(fails || pfail ? 1 : 0);

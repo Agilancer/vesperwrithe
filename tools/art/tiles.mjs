@@ -1444,3 +1444,5 @@ export function bakeGates() { const a = new Atlas(256);
   put(a, 'warp', gWarp(), 24, 64);
   a.items.push({ name: 'save', img: gSave(), ox: 24, oy: 64, meta: { light: [0, -14] } });   // light: the candles and the cloth
   return { atlas: a, meta: {} }; }
+// the pieces, for the tilesets of the lands on the way to the castle (tools/art/phobos/)
+export { Tex, courses, bond, coursedP, cells, weather, paint, vary3, wpx, Shape, render, stamp, ol, edgeSet, ledgeSet, stairSet, doorSet, colSet, crackTile, crumbleTile, strut, corbel, ironL, chainV, chainS, flame, candle, brazier, chandelier, hangBanner, archWindow, nightView, barrelUp, caskEnd, crate, skull, boneH, shield, up, dn, put, H128 };

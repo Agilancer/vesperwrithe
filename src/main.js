@@ -7,6 +7,7 @@ import { CW, CH, ABILITIES, testArena } from './castle.js';
 import './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront } from './folk.js';
 import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
+import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
