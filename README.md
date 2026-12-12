@@ -55,9 +55,9 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   gaol key and the Soul Lantern.
 * **The librarian** keeps the desk in the library, deep in the Long Library stacks (the hand-made reading
   room is reached from the stacks' deepest quarter, with a rest altar just past its far door). He sells draughts, books of spells, a few rings and quiet
-  things, and buys anything Jamie carries but the weapon in his hand; what he is sold stays on his shelf and can
+  things, and buys anything Straker carries but the weapon in his hand; what he is sold stays on his shelf and can
   be bought back.
-* **The hero**, Jamie: about 64 px tall, some thirty-four animations. Idle, a 16-frame run with a start, turns
+* **The hero**, Straker ("Lord Straker"): about 64 px tall, a man's build with a small bun, stubble and a slim purple scarf;, some thirty-four animations. Idle, a 16-frame run with a start, turns
   and a skid, jump / apex / fall / pre-land and three landings, crouch, a backdash hop, hurt, flinch, death, and
   four attack classes (slash, thrust, two-handed heavy, stab), each standing, crouching and airborne. His
   hands are empty until he strikes, and the weapon is seen only in the swing; the long purple scarf is simulated.
