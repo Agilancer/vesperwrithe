@@ -70,7 +70,7 @@ export default {
   // ---- the dusk bat: roosts in the vault until he walks under it, then swoops through him and flutters about
   duskbat(e, F, p) {
     const s = e.state;
-    if (s === 'hang') { F.anim(e, 'hang'); if (Math.abs(p.x - e.x) < 64 && p.y > e.y && p.y - e.y < 280 && e.tm > 20) { go(e, 'wake', F, 'wake'); F.sfx('jump'); } return; }
+    if (s === 'hang') { F.anim(e, 'hang'); if (Math.abs(p.x - e.x) < 64 && p.y > e.y && p.y - e.y < 420 && e.tm > 20) { go(e, 'wake', F, 'wake'); F.sfx('jump'); } return; }
     if (s === 'wake') { if (F.done(e)) this.swoop(e, F); return; }
     if (s === 'swoop') { if (!this.swooping(e, F)) { go(e, 'flutter', F, 'fly'); e.tm = -F.irnd(50, 110); e.n = (e.n || 0) + 1; } return; }
     if (s === 'flutter') {
