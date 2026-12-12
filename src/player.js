@@ -35,7 +35,14 @@ export function makePlayer(x, y) {
   p.fresh = true;                                                            // the tails are hung and relaxed on the first update (see settleScarf)
   return p;
 }
-export const hbox = (p) => { const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT; return [p.x - HW, p.y - h, HW * 2, h]; };
+// his hurt box; in a lunge (a thrust or a heavy blow that carries the shoulders out past the feet) it goes forward with
+// the body, so what is drawn is what can be struck
+export const hbox = (p) => {
+  const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT;
+  let dx = 0; const an = p.atk && ART.atlases.hero && ART.atlases.hero.anims[p.atk.name];
+  if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; if (lean > 6) dx = Math.min(14, lean - 4) * p.face; }
+  return [p.x - HW + dx, p.y - h, HW * 2, h];
+};
 export const atkPower = () => WEAPONS[G.save.equip].atk + gift('atk') + Math.floor(stat('str') * 0.6);
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // push the scarf tails: an impulse that grows towards the tips

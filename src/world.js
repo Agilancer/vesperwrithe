@@ -170,7 +170,11 @@ function placeDeco(r, dm, S) {
 // clear part of a room's painted masonry (a cracked floor broken by a plunge)
 export function eraseTiles(x0, y0, x1, y1) { const a = G.art; if (!a || !a.gen) return; for (let i = 0; i < a.img.tiles.length; i++) { const c = a.img.tiles[i].getContext('2d'); c.clearRect(x0 * TILE - i * 1024, y0 * TILE, (x1 - x0 + 1) * TILE, (y1 - y0 + 1) * TILE); } }
 export function camera(snap = false) {
-  const p = G.player, tx = clamp(p.x + p.face * 26 - G.ww / 2, 0, Math.max(0, G.rw - G.ww)), ty = clamp(p.y - G.wh * 0.66, 0, Math.max(0, G.rh - G.wh));
+  const p = G.player, b = G.boss, tx = clamp(p.x + p.face * 26 - G.ww / 2, 0, Math.max(0, G.rw - G.ww));
+  let ty = p.y - G.wh * 0.66;
+  // a boss awake: lift the view to take in its crown, as far as he stays in it (a short phone view is the one that needs it)
+  if (b && b.tall && !b.asleep && !b.dead && b.state !== 'death') ty = Math.max(Math.min(ty, b.y - b.tall - 16), p.y + 28 - G.wh);
+  ty = clamp(ty, 0, Math.max(0, G.rh - G.wh));
   if (snap) { G.cam.x = tx; G.cam.y = ty; } else { G.cam.x += (tx - G.cam.x) * 0.12; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }
 }
 
