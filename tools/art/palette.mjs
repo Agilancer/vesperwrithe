@@ -115,3 +115,15 @@ export const ARMS = {
   teal: ramp('#081822', '#0e2e38', '#16504e', '#2a7a6a', '#56aa8e'),
   ochre: ramp('#2a160e', '#5a3414', '#8e5a1c', '#c08a2c', '#e8be5a'),
 };
+
+// ---- the bosses of five districts of Phobos (the Bone Yards, the Barracks Ward, the Mages' Rise, Dukes' Row, the
+// Castle Approach): blackened plate, Velscour's blood red, grave flesh, wolf's fur and the Rise's cold fire.
+export const PHOBOS_B2 = {
+  plate: ramp('#07070e', '#12121e', '#20202f', '#333447', '#4d4f66', '#737891', '#a8aec0'),     // blackened plate: a cold grey crest on the lit edge
+  red: ramp('#1a0410', '#3a0818', '#621024', '#8e1c2c', '#bc3438', '#e2684e'),                  // his blood-red livery
+  fur: ramp('#0a070c', '#1a1218', '#2c2026', '#423236', '#5e4a46', '#806a5c', '#a68e78'),       // the hound's grizzled coat
+  pale: ramp('#2a1828', '#4e3240', '#7a5660', '#a8848a', '#d2b6b2', '#f0e0d6'),                 // a duke's powdered skin
+  cold: ramp('#061220', '#0c2c3c', '#145252', '#20806e', '#40b494', '#8ee8c4', '#e4fff0'),       // the Rise's cold fire
+  grave: ramp('#120c14', '#221824', '#382a34', '#544248', '#74625e', '#988676', '#beae96'),      // grave flesh gone to clay
+  hedge: ramp('#040c0c', '#081a16', '#10281e', '#1a3a26', '#285030', '#3c6a3a'),                // clipped yew in the dark
+};

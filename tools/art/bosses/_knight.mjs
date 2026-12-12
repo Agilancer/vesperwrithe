@@ -1,0 +1,193 @@
+// A huge man in plate, posed from a skeleton and painted part by part at the angle each pose needs (the Gate Captain
+// and General Varkoth). The look comes from a style: colours, helm, pauldrons, what he carries. Everything is in frame
+// space: facing right, feet on y = 0, the light from the upper front.
+import { Frame, Img, C, clamp, lerp, dir, add, sub, len, ang, ikp, axes, lump, tone, lit, seg, unit, mid, dot2, smear, bladeSmear, arcSmear, sweepSmear, ribbon, across, P, P2, ENV, HERO, GORE, INK, bayer, hash, clipRow } from './_pk.mjs';
+
+// the proportions of a man about 210 px tall
+export const D = { torso: 70, ua: 44, fa: 42, th: 54, sh: 50, ankle: 10, head: 32 };
+// the skeleton of a pose: p = { hip, lean, head, fn, ff, hn, hf } (feet: where the ankle stands over the ground, y = 0 floor)
+export function bones(p, d = D) {
+  const T = dir(180 - p.lean), F = [T[1] * -1, T[0]];   // up the spine, and forward across it
+  const hip = p.hip, chest = add(hip, T, d.torso), neck = add(chest, dir(180 - p.lean * 0.6 - (p.nod || 0) * 0.4), 7);
+  const head = add(neck, dir(180 - p.lean * 0.4 - (p.nod || 0)), d.head * 0.48);
+  const shN = add(add(chest, T, -12), [F[0] * -1, F[1] * -1], -4), shF = add(shN, [-9, -3]);
+  const hipN = add(hip, [3, 2]), hipF = add(hip, [-6, 0]);
+  const ank = (f) => [f[0], f[1] - d.ankle];
+  const legN = ikp(hipN, ank(p.fn), d.th, d.sh, -1), legF = ikp(hipF, ank(p.ff), d.th, d.sh, -1);
+  const armN = ikp(shN, p.hn, d.ua, d.fa, p.bn ?? 1), armF = ikp(shF, p.hf, d.ua, d.fa, p.bf ?? 1);
+  return { T, F, hip, chest, neck, head, shN, shF, hipN, hipF, kneeN: legN.mid, ankN: legN.end, kneeF: legF.mid, ankF: legF.end, elbN: armN.mid, handN: armN.end, elbF: armF.mid, handF: armF.end };
+}
+
+// ---------------------------------------------------------------- parts
+const shadeR = (R, k) => R.slice(0, Math.max(2, R.length - k));
+// a plate tube (cuisse, greave, vambrace): banded across, a hard crest of light along the lit side and a dark lame line
+function tube(L, a, b, w0, w1, S, o = {}) {
+  const R = o.dark ? shadeR(S.plate, o.dark) : S.plate;
+  ribbon(L, [a, b], [w0, w1], (s, u, x, y, nx, ny) => {
+    const k = Math.min(1, Math.abs(s)), l = lit(nx * s, ny * s, Math.sqrt(1 - k * k * 0.92));
+    let c = tone(R, l * 0.82 - 0.04);
+    if (l > 0.88 && Math.abs(s) < 0.7) c = R[R.length - 2];
+    for (const t of o.lames || []) if (Math.abs(u - t * len(sub(b, a))) < 1) c = R[1];
+    return c;
+  });
+}
+// a rounded plate (couter, poleyn, pauldron lame): an ellipse with its own light
+const cap = (L, c, rx, ry, R, bias = 0) => L.ellipse(c[0], c[1], rx, ry, lump(R, c[0], c[1], rx, ry, bias - 0.12));
+// the foot in a sabaton: heel at ankle, toe forward; lift > 0 raises the toe (rig degrees)
+function foot(L, ank, gy, S, o = {}) {
+  const R = o.dark ? shadeR(S.plate, o.dark) : S.plate, h = 10, x = ank[0], y = Math.min(gy, ank[1] + 9), tilt = o.tilt || 0;
+  const A = axes([x - 7, y], 90 - tilt);
+  A.poly(L, [[0, 0], [0, -h], [8, -h - 1], [20, -6], [27, -2], [27, 0]], (s, t) => tone(R, lit(0, -1, 0.5) - s * 0.012 + (t < -h + 3 ? 0.18 : t > -2 ? -0.25 : 0)));
+  cap(L, [ank[0], ank[1] + 2], 7, 6, R);
+}
+// cloth hanging from a line: top edge pts a..b, falling to length h, swung back by sw; folds from the light
+function drape(L, top, h, R, o = {}) {
+  const n = top.length, sw = o.swing || 0, pts = [...top];
+  for (let i = n - 1; i >= 0; i--) { const t = i / (n - 1 || 1), q = top[i]; pts.push([q[0] - sw * (0.4 + t * 0.6) + (o.flare || 0) * (t - 0.5) * 2, q[1] + h * (o.taper ? 1 - o.taper * Math.abs(t - 0.5) : 1) + (o.hem ? Math.sin(t * 9 + (o.ph || 0)) * o.hem : 0)]); }
+  const x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]));
+  L.poly(pts, (x, y) => { const u = (x - x0) / (x1 - x0 || 1), f = Math.sin(u * (o.folds || 5) * Math.PI + (o.ph || 0)); return tone(R, 0.42 + f * 0.2 + (o.bias || 0) + (u - 0.5) * 0.3); });
+}
+
+// ---------------------------------------------------------------- the whole man
+// S: style { plate, red, gold, helm: 'great'|'general', crest, shield, weapon: 'sword'|'halberd', cape } ; p: pose.
+// Returns { img, ox, oy, pts }
+export function paintKnight(p, S, o = {}) {
+  const W = 560, H = 440, OX = 250, OY = 400, Fr = new Frame(W, H, OX, OY), B = bones(p, S.d || D), at = (q) => Fr.P(q);
+  const red = S.red, gold = S.gold, sep = INK;
+  const pts = { hip: B.hip, head: B.head, hand: B.handN, chest: B.chest };
+  // ---- the weapon's line, worked out first (the hands follow it)
+  let wp = null;
+  if (p.g) { const u = dir(p.wa), g = p.g; wp = { u, g, pom: add(g, u, -(S.grip || 14)), guard: add(g, u, 9), tip: add(g, u, 9 + (S.blade || 120)) }; pts.tip = wp.tip; pts.hand = g; }
+  // ---- the cape, behind everything
+  if (S.cape && !p.nocape) Fr.part((L, Q) => {
+    const sw = (p.cape ?? 0) * 26, a = Q(add(B.shN, [-2, -4])), b = Q(add(B.shF, [-12, -2])), m = mid(B.shN, B.shF), low = (S.capeLen || 150) - (p.torn ? 30 : 0);
+    const top = [a, Q(add(m, [-8, -6])), b];
+    drape(L, top, low + (B.hip[1] + 100) * 0.4, red, { swing: 34 + sw, flare: 14, hem: p.torn ? 5 : 2, ph: p.cph || 0, folds: 4, bias: -0.18 });
+    clipRow(L, Math.round(Fr.oy + Math.max(p.fn[1], p.ff[1])));
+  });
+  // ---- far leg, far arm and what it holds
+  Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); cap(L, Q(B.kneeF), 9, 8, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
+  const farArm = (L, Q) => { tube(L, Q(B.shF), Q(B.elbF), 24, 19, S, { dark: 2 }); tube(L, Q(B.elbF), Q(B.handF), 18, 23, S, { dark: 2 }); cap(L, Q(B.elbF), 7, 7, shadeR(S.plate, 2)); cap(L, Q(B.handF), 10, 9, shadeR(S.plate, 1)); };
+  if (S.shield && p.sc && !p.noshield) {
+    Fr.part(farArm, { sep });
+    Fr.part((L, Q) => shieldPaint(L, Q, p, S), { sep });
+    pts.sc = p.sc; pts.sTop = add(p.sc, [0, -58]); pts.sBot = add(p.sc, [0, 52]);
+  } else Fr.part(farArm, { sep });
+  // ---- the body: tassets and tabard, cuirass, gorget
+  Fr.part((L, Q) => {
+    const A = axes(Q(B.hip), 180 - p.lean);
+    // the cuirass: waist to the top of the chest, its front bellied forward
+    A.poly(L, [[-6, -17], [20, -20], [44, -26], [62, -25], [74, -14], [76, 14], [60, 22], [32, 18], [6, 16], [-6, 14]], (s, t) => {
+      const u = t / 24, v = (s - 38) / 42, w = Math.max(0, 1 - u * u * 0.8 - v * v * 0.6); let l = lit(-u * 0.9 + (p.lean > 0 ? 0.1 : 0), -v * 0.4 - 0.2, Math.sqrt(w));
+      let c = tone(S.plate, l * 0.72 - 0.06); if (l > 0.9 && t > 6) c = S.plate[S.plate.length - 2]; if (Math.abs(s - 30) < 1 || Math.abs(s - 22) < 1) c = S.plate[1]; return c; });
+    // the plackart's gold edge and the belt
+    A.line(L, 30, -20, 30, 17, gold[1]); A.line(L, 31, -20, 31, 16, gold[3]);
+    A.poly(L, [[-2, -19], [6, -19], [6, 17], [-2, 17]], (s, t) => tone(HERO.leather, 0.5 - t * 0.02 + (s > 4 ? 0.2 : 0)));
+    A.poly(L, [[-2, -5], [7, -5], [7, 2], [-2, 2]], (s, t) => tone(gold, 0.7 - t * 0.03));
+    // faulds: three plates over the hips under the belt
+    for (let i = 0; i < 3; i++) { const s0 = -4 - i * 7; A.poly(L, [[s0, -19 - i], [s0 - 8, -20 - i * 1.5], [s0 - 8, 18 + i], [s0, 17]], (s, t) => tone(S.plate, lit(-t / 20, 0.3, 0.8) - 0.05 - i * 0.04)); A.line(L, s0 - 8, -18 - i * 1.5, s0 - 8, 16 + i, S.plate[1]); }
+    // the tabard of his livery over the cuirass front, falling between the legs
+    if (S.tabard !== false) {
+      const sw = p.tab ?? 0, tl = p.tabLen || 0;
+      // a panel of his red down the front of the cuirass and over the faulds to mid-thigh, its hem swinging
+      A.poly(L, [[64, -4], [64, 18], [40, 20], [6, 20], [-44 - tl, 18 + sw * 0.6], [-48 - tl, 4 + sw * 0.8], [-44 - tl, -8 + sw], [6, -6], [40, -10]], (s, t) => {
+        const f = Math.sin(t * 0.5 + s * 0.06 + (p.cph || 0)); return tone(red, 0.5 + (s < 0 ? f * 0.14 : 0) + t * 0.012 + (s > 6 ? 0.08 : -0.06)); });
+      A.line(L, 6, -6, 6, 20, red[1]);
+      markPaint(L, A.at(40, 7), S, 1);
+    }
+    // the gorget
+    cap(L, Q(add(B.chest, B.T, 2)), 19, 10, S.plate, 0.05);
+  }, { sep });
+  // ---- near leg
+  Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); cap(L, Q(B.kneeN), 10, 9, S.plate, 0.05); foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
+  // ---- the head
+  Fr.part((L, Q) => helmPaint(L, Q, B, p, S), { sep });
+  // ---- the near arm, and the weapon in its fist
+  const nearArm = (L, Q) => {
+    const pa = Q(B.shN);
+    tube(L, pa, Q(B.elbN), 26, 20, S); tube(L, Q(B.elbN), Q(B.handN), 19, 25, S, { lames: [0.72] }); cap(L, Q(B.elbN), 8, 8, S.plate, 0.05);
+    // the pauldron: three lames over the shoulder, gold-edged
+    for (let i = 2; i >= 0; i--) { const c = add(pa, [-1 + i * 1.5, -4 + i * 6]); cap(L, c, 23 - i * 3, 15 - i * 2, S.plate, 0.08 - i * 0.06); L.ellipse(c[0], c[1] + 10 - i * 2, 17 - i * 2.5, 2, (x, y) => (y > c[1] + 9 - i * 2 ? gold[1] : 0)); }
+    if (S.pauldronSpike) { const c = add(pa, [-6, -12]); L.poly([c, add(c, [-10, -14]), add(c, [6, -4])], (x, y) => tone(S.plate, 0.55 - (y - c[1]) * 0.02)); }
+  };
+  const fist = (L, Q, q) => { cap(L, Q(q), 10, 9, S.plate, 0.1); dot2(L, add(Q(q), [1, -3]), S.plate[S.plate.length - 1]); };
+  // ---- the smear of a stroke, behind the arm and blade: from angle a0 to a1 about the shoulder
+  if (p.sm && wp) Fr.part((L, Q) => sweepSmear(L, Q([p.sm[0], p.sm[1]]), p.sm[2], Q(wp.g), p.wa, 20, 9 + (S.blade || 120) + (S.weapon === 'halberd' ? 0 : 4)));
+  if (wp) {
+    Fr.part((L, Q) => { nearArm(L, Q); weaponPaint(L, Q, wp, p, S); fist(L, Q, B.handN); if (p.two) fist(L, Q, B.handF); }, { sep });
+  } else Fr.part((L, Q) => { nearArm(L, Q); fist(L, Q, B.handN); }, { sep });
+  if (p.clip) clipRow(Fr.img, Fr.oy);
+  Fr.finish();
+  if (o.clip !== undefined) clipRow(Fr.img, Fr.oy + o.clip);
+  return { img: Fr.img, ox: Fr.ox, oy: Fr.oy, pts };
+}
+
+// his mark: an iron ring with two red flame horns rising off it (no letter, no cross)
+export function markPaint(L, c, S, k = 1) {
+  const r = 5 * k; L.ellipse(c[0], c[1], r + 1.5, r + 1.5, (x, y) => { const d = Math.hypot(x + 0.5 - c[0], y + 0.5 - c[1]); return d > r - 1.5 ? tone(S.plate, 0.55 - (y - c[1]) * 0.06) : 0; });
+  for (const s of [-1, 1]) L.poly([add(c, [s * 3 * k, -r + 1]), add(c, [s * 9 * k, -r - 9 * k]), add(c, [s * 7 * k, -r - 2]), add(c, [s * 5 * k, -r + 2])], (x, y) => tone(S.red, 0.95 - (y - c[1] + r) * -0.04));
+}
+function shieldPaint(L, Q, p, S) {
+  const c = Q(p.sc), w = S.shieldW || 40, h = S.shieldH || 112, tilt = p.st || 0, A = axes(c, 180 + tilt);   // s up the shield, t across (toward the viewer's right is +)
+  const outline = [[-h / 2, -w / 2], [h / 2 - 12, -w / 2], [h / 2, -w / 4], [h / 2 + 3, 0], [h / 2, w / 4], [h / 2 - 12, w / 2], [-h / 2, w / 2], [-h / 2 - 5, 0]];
+  A.poly(L, outline, (s, t) => { const u = t / (w / 2), bow = lit(u * 0.75, -0.25, Math.sqrt(1 - u * u * 0.6)); const rim = Math.abs(u) > 0.84 || s > h / 2 - 5 || s < -h / 2 + 3;
+    if (rim) return tone(S.plate, bow + 0.08); const band = Math.abs(s - h * 0.22) < 2.5 || Math.abs(s + h * 0.25) < 2.5; if (band) return tone(S.plate, bow - 0.02);
+    return tone(S.shieldFace || S.red, bow * 0.7 + 0.02); });
+  for (const s of [h * 0.22, -h * 0.25]) for (const t of [-w / 2 + 5, w / 2 - 5]) dot2(L, A.at(s, t), S.plate[S.plate.length - 2]);
+  markPaint(L, A.at(h * 0.02, 1), S, 1.8);
+  if (p.crack) { A.line(L, h * 0.4, -4, h * 0.1, 3, INK); A.line(L, h * 0.1, 3, -h * 0.2, -2, INK); A.line(L, -h * 0.2, -2, -h * 0.45, 4, INK); }
+}
+function weaponPaint(L, Q, wp, p, S) {
+  const g = Q(wp.g), u = wp.u, n = [-u[1], u[0]];
+  if (S.weapon === 'halberd') return halberdPaint(L, Q, wp, p, S);
+  // the grip, wrapped; the pommel; the cross; the blade with its fuller
+  seg(L, Q(wp.pom), Q(wp.guard), 6, 6, HERO.leather, 0.1);
+  L.ellipse(...add(Q(wp.pom), u, -3), 5, 5, lump(S.gold, ...add(Q(wp.pom), u, -3), 5, 5));
+  const cg = Q(wp.guard); L.poly([add(add(cg, n, -14), u, -2), add(add(cg, n, 14), u, -2), add(add(cg, n, 16), u, 2), add(add(cg, n, -16), u, 2)], (x, y) => tone(S.gold, 0.55 + ((x - cg[0]) * n[0] + (y - cg[1]) * n[1]) * -0.02));
+  const bl = S.blade || 120, b0 = add(cg, u, 2), tip = Q(wp.tip), bw = S.bladeW || 6;
+  const A = axes(b0, Math.atan2(u[0], u[1]) * 180 / Math.PI);
+  A.poly(L, [[0, -bw], [bl - 18, -bw + 1], [bl, 0], [bl - 18, bw - 1], [0, bw]], (s, t) => { const side = t < 0 ? lit(n[0], n[1], 0.4) : lit(-n[0], -n[1], 0.4); if (Math.abs(t) < 1.2 && s < bl - 24) return HERO.steel[1]; return tone(HERO.steel, side * 0.9 + 0.15 + (Math.abs(t) > bw - 1.5 ? 0.2 : 0)); });
+  if (p.bloodied) A.poly(L, [[bl * 0.55, -bw], [bl, 0], [bl * 0.55, bw]], (s, t) => (bayer(Math.round(s), Math.round(t)) < 0.5 ? GORE.blood[2] : 0));
+}
+function halberdPaint(L, Q, wp, p, S) {
+  const u = wp.u, n = [-u[1], u[0]], g = Q(wp.g), butt = add(g, u, -(S.haftBack || 70)), top = add(g, u, S.haft || 120);
+  seg(L, butt, top, 6, 6, ENV.wood, 0.05);
+  for (const k of [0.15, 0.55]) { const q = add(g, u, (S.haft || 120) * k); seg(L, add(q, u, -2), add(q, u, 2), 8, 8, S.plate, 0.1); }
+  L.ellipse(butt[0], butt[1], 3.5, 3.5, lump(S.plate, butt[0], butt[1], 3.5, 3.5));
+  // the head: a broad axe blade forward of the haft, a beak behind, a spike on top (forward = n side)
+  const h0 = add(top, u, -34), A = axes(h0, Math.atan2(u[0], u[1]) * 180 / Math.PI);
+  A.poly(L, [[0, -4], [34, -4], [44, 0], [56, -2], [34, 4], [30, 4]], (s, t) => tone(S.plate, 0.5 + s * 0.006));
+  const bl = (s, t) => { const e = t > 28; return e ? HERO.steel[4] : tone(HERO.steel, 0.42 + (t / 40) * 0.4 - (s / 60) * 0.1); };
+  A.poly(L, [[2, 4], [30, 4], [40, 22], [36, 34], [28, 38], [18, 33], [4, 22]], bl);   // the blade, curved edge forward
+  A.poly(L, [[12, -4], [22, -4], [16, -18], [12, -20]], (s, t) => tone(HERO.steel, 0.45 - t * 0.01));   // the beak
+  A.poly(L, [[30, -3], [30, 3], [70, 0]], (s, t) => tone(HERO.steel, 0.6 - t * 0.05));   // the spike
+  A.line(L, 4, 22, 28, 38, HERO.steel[1]);
+  if (p.bloodied) A.poly(L, [[20, 30], [36, 34], [28, 38], [18, 33]], () => GORE.blood[2]);
+}
+function helmPaint(L, Q, B, p, S) {
+  const c = Q(B.head), tilt = (p.nod || 0) + p.lean * 0.3, A = axes(c, 180 - tilt);   // s up the face, t forward
+  const R = S.plate;
+  if (S.helm === 'great') {
+    // a great helm, its face plates drawn to a ridge, a sight slit and breaths; two flame horns of his mark off the crown
+    for (const sd of [-1]) { const h0 = A.at(14, -6), h1 = A.at(34, -22), h2 = A.at(22, -10); L.poly([h0, h1, add(h2, [0, 2])], (x, y) => tone(S.red, 0.6 + (y - h1[1]) * -0.01)); }
+    { const h0 = A.at(14, 4), h1 = A.at(36, 14), h2 = A.at(20, 10); L.poly([h0, h1, h2], (x, y) => tone(S.red, 0.85 + (y - h1[1]) * -0.012)); }
+    A.poly(L, [[-16, -13], [10, -15], [16, -11], [18, 0], [16, 12], [6, 15], [-6, 16], [-16, 15]], (s, t) => {
+      const u = t / 15, v = s / 16; let l = lit(u * 0.85, -v * 0.5, Math.sqrt(Math.max(0, 1 - u * u * 0.7))); let col = tone(R, l * 1.05);
+      if (Math.abs(s - 1) < 1.6 && t > -6) col = INK; if (t > 13 && s < 4) col = tone(R, l - 0.15);
+      if (s < -6 && t > 4 && (Math.round(s) % 4 === 0) && t < 13) col = R[0];
+      return col; });
+    // the eyes behind the slit
+    const e = A.at(1, 9); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 3, 2, p.glow ? C('#ffe08a') : C('#e2684e'));
+    if (p.glow) { const e2 = A.at(1, 3); L.rect(Math.round(e2[0]) - 1, Math.round(e2[1]) - 1, 2, 2, C('#ff7a2a')); }
+    A.line(L, 16, -11, 16, 10, R[R.length - 1]);
+    if (p.cracked) { A.line(L, 16, 2, 6, 6, INK); A.line(L, 6, 6, 0, 2, INK); }
+  } else {
+    // the general's close helm: a bowl with a comb, a raised visor of bars, a plume of his red; his face in shadow
+    A.poly(L, [[-14, -12], [8, -14], [16, -8], [18, 4], [12, 14], [-2, 16], [-14, 14]], (s, t) => { const u = t / 15, v = s / 16; return tone(R, lit(u * 0.85, -v * 0.5, Math.sqrt(Math.max(0, 1 - u * u * 0.7)))); });
+    A.poly(L, [[14, -10], [24, -6], [20, 4], [16, 2]], (s, t) => tone(R, 0.55 + t * 0.01));   // the comb
+    A.poly(L, [[-12, 4], [6, 6], [8, 16], [-6, 17], [-12, 14]], (s, t) => (Math.round(t) % 4 === 0 ? R[0] : tone(R, 0.6 + t * 0.01)));   // the bevor of bars over the jaw
+    const e = A.at(2, 10); L.rect(Math.round(e[0]) - 1, Math.round(e[1]), 3, 2, p.glow ? C('#ffe08a') : C('#bc3438'));
+    // the plume off the comb, thrown back
+    const pl0 = A.at(20, -2); ribbon(L, [pl0, add(pl0, [-12 - (p.plume || 0) * 6, -10]), add(pl0, [-34 - (p.plume || 0) * 10, 2 + (p.plume || 0) * 4]), add(pl0, [-50 - (p.plume || 0) * 12, 18])], [10, 12, 9, 3], (s, u2, x, y) => tone(S.red, 0.7 - u2 * 0.006 + s * 0.15));
+  }
+}
