@@ -92,16 +92,16 @@ export const stamp = (L, im, at, q, flip = false, flipY = false) => {
 // ------------------------------------------------------------------------------------------------ bodies
 // Proportions in pixels, for a man about 62 px to the crown. Kinds scale these (k), or set their own.
 export const BUILD = {
-  man: { ank: 3, sh: 12.5, th: 12.5, T: 17, ua: 10, fa: 9.5, neck: 2.5, hipW: 9, waistW: 8.6, chestW: 10.6, uaW: [4.4, 3.6], faW: [3.6, 3], thW: [5.6, 4.6], shW: [4.4, 3.4], neckW: 3.4 },
-  lean: { ank: 3, sh: 12.5, th: 12, T: 16.5, ua: 10, fa: 9.5, neck: 2.5, hipW: 8, waistW: 7.4, chestW: 9.2, uaW: [3.8, 3.2], faW: [3.2, 2.6], thW: [5, 4], shW: [4, 3], neckW: 3 },
-  big: { ank: 3.5, sh: 13, th: 13.5, T: 19, ua: 11, fa: 10.5, neck: 2.5, hipW: 11, waistW: 11.4, chestW: 13.6, uaW: [5.6, 4.8], faW: [5, 4.2], thW: [6.8, 5.6], shW: [5.4, 4.4], neckW: 4.4 },
-  knight: { ank: 3.5, sh: 13.5, th: 13.5, T: 19, ua: 10.5, fa: 10, neck: 2.5, hipW: 10, waistW: 10, chestW: 12.8, uaW: [5.4, 4.4], faW: [4.6, 4], thW: [6.4, 5.4], shW: [5.4, 4.4], neckW: 4 },
-  small: { ank: 2.5, sh: 11, th: 11, T: 15, ua: 9, fa: 8.5, neck: 2, hipW: 7.6, waistW: 7, chestW: 8.6, uaW: [3.6, 3], faW: [3, 2.6], thW: [4.8, 4], shW: [3.8, 3], neckW: 3 },
+  man: { ank: 4, sh: 12, th: 13, T: 18, ua: 10.5, fa: 10, neck: 2.5, hipW: 9.6, waistW: 9, chestW: 11.4, uaW: [4.4, 3.6], faW: [3.6, 3], thW: [5.6, 4.6], shW: [4.4, 3.4], neckW: 3.4 },
+  lean: { ank: 4, sh: 11.5, th: 12, T: 16.5, ua: 10, fa: 9.5, neck: 2.5, hipW: 8, waistW: 7.4, chestW: 9.2, uaW: [3.8, 3.2], faW: [3.2, 2.6], thW: [5, 4], shW: [4, 3], neckW: 3 },
+  big: { ank: 4, sh: 12.5, th: 13.5, T: 19, ua: 11, fa: 10.5, neck: 2.5, hipW: 11, waistW: 11.4, chestW: 13.6, uaW: [5.6, 4.8], faW: [5, 4.2], thW: [6.8, 5.6], shW: [5.4, 4.4], neckW: 4.4 },
+  knight: { ank: 4, sh: 13, th: 13.5, T: 19, ua: 10.5, fa: 10, neck: 2.5, hipW: 10, waistW: 10, chestW: 12.8, uaW: [5.4, 4.4], faW: [4.6, 4], thW: [6.4, 5.4], shW: [5.4, 4.4], neckW: 4 },
+  small: { ank: 4, sh: 10, th: 11, T: 15, ua: 9, fa: 8.5, neck: 2, hipW: 7.6, waistW: 7, chestW: 8.6, uaW: [3.6, 3], faW: [3, 2.6], thW: [4.8, 4], shW: [3.8, 3], neckW: 3 },
 };
 export const hipH = (b, bend = 0.97) => (b.sh + b.th) * bend + b.ank;
 
 // Resolve every joint of a pose (pixel space through T, but kept in world space here)
-export function solve(b, p) {
+export function solve(b, p, wpn) {
   const lean = (p.lean || 0) * D2R, u = [Math.sin(lean), -Math.cos(lean)], n = [Math.cos(lean), Math.sin(lean)];
   const H = p.hip, N = add(H, u, b.T), top = add(N, u, b.neck);
   const shN = add(add(N, u, -1.8), n, 0.6 + (b.shX || 0)), shF = add(add(N, u, -2.4), n, -1.6 + (b.shX || 0));
@@ -112,7 +112,7 @@ export function solve(b, p) {
   const aN = arm(shN, p.hn, p.eb);
   // the near hand's weapon: a unit along it, the fist round its grip
   let wN = null; if (aN) { const fd = unit(aN.el, aN.wr); aN.fist = add(aN.wr, fd, 1.6); if (p.w !== undefined) wN = { at: aN.fist, u: wv(p.w), a: p.w }; }
-  let hf = p.hf; if (p.grip2 && wN && b.wpn) { const g = add(wN.at, wN.u, -(b.wpn.grip2 ?? 8)); hf = sub(sub(g, unit(shF, g)), shF); }
+  let hf = p.hf; if (p.grip2 && wN && wpn) { const g = add(wN.at, wN.u, -(wpn.grip2 ?? 8)); hf = sub(sub(g, unit(shF, g)), shF); }
   const aF = arm(shF, hf, p.ebf); if (aF) aF.fist = add(aF.wr, unit(aF.el, aF.wr), 1.6);
   const wF = aF && p.wf !== undefined ? { at: aF.fist, u: wv(p.wf), a: p.wf } : null;
   return { u, n, H, N, top, shN, shF, hipN, hipF, legN: { root: hipN, knee: legN.mid, ank: legN.end, p: p.fn[2] || 'flat' }, legF: { root: hipF, knee: legF.mid, ank: legF.end, p: p.ff[2] || 'flat' }, aN, aF, wN, wF };
@@ -124,7 +124,7 @@ export function solve(b, p) {
 //         skirt {R, len}, cloak {R, len, inner}, pauldron R, collar R, wpn (weapon def), wpnF (far hand: shield, dagger..),
 //         over(F, g, T, pose) extra drawing on top, under(...) behind, eyes }
 export function paint(look, pose, o = {}) {
-  const b = look.b, p = pose, F = new Frame(o.w || 200, o.h || 150, o.ox || 100, o.oy || 128), g = solve(b, p), T = (q) => F.P(q);
+  const b = look.b, p = pose, F = new Frame(o.w || 200, o.h || 150, o.ox || 100, o.oy || 128), g = solve(b, p, look.wpn), T = (q) => F.P(q);
   const sepC = look.sep ?? INK, far = (Rm) => Rm, Ln = look;
   const hand = (L, a, kind, R0, d) => { if (!a) return; const fd = unit(a.el, a.wr); drawHand(L, T(a.wr), fd, kind || 'fist', R0, d); };
   const wpn = (L, W, w, which) => { if (W && w && !p.gone) W.draw(L, T(w.at), w.u, w, p, which); };
@@ -135,7 +135,7 @@ export function paint(look, pose, o = {}) {
   if (g.wF && Ln.wpnF && Ln.wpnF.behind) F.part((L) => wpn(L, Ln.wpnF, g.wF, 'f'), { sep: sepC });
   // 2. the far arm (a step darker), the far leg
   const armDraw = (L, a, far, hk) => { if (!a) return; const sl = far ? (Ln.armF || Ln.arm) : Ln.arm, d = far ? -1 : 0;
-    seg(L, T(a.sh), T(a.el), b.uaW[0], b.uaW[1], Ln.armMetal ? metal(sl, { d }) : band(sl, (Ln.armI ?? 2) + d));
+    seg(L, T(a.sh), T(a.el), b.uaW[0], b.uaW[1], Ln.armMetal ? metal(sl, { d: d - 1 }) : band(sl, (Ln.armI ?? 2) + d));
     const fa = Ln.glove ? metal(Ln.glove, { d }) : Ln.sleeve === 'short' ? band(Ln.skin, 2 + d) : band(sl, (Ln.armI ?? 2) + d);
     seg(L, T(a.el), T(a.wr), b.faW[0], b.faW[1], fa);
     if (Ln.cuff && !Ln.glove) seg(L, T(add(a.wr, unit(a.wr, a.el), 2.2)), T(add(a.wr, unit(a.wr, a.el), 0.4)), b.faW[1] + 1, b.faW[1] + 0.8, band(Ln.cuff, 2 + d));
@@ -162,6 +162,7 @@ export function paint(look, pose, o = {}) {
   if (g.aN) F.part((L) => armDraw(L, g.aN, false, p.hand), { sep: sepC });
   if (g.wN && p.wOver) F.part((L) => wpn(L, Ln.wpn, g.wN, 'n'), { sep: sepC });
   if (Ln.over) F.part((L) => Ln.over(L, g, T, p, F), { sep: sepC });
+  if (p.wire && g.aN && g.aF) { const a = T(g.aN.fist), c = T(g.aF.fist); F.part((L) => { L.line(R(a[0]), R(a[1]), R(c[0]), R(c[1]), p.wire === 2 ? HERO.steel[4] : HERO.steel[2]); }); }
   // 6. what is not the body: smears, glows (drawn after the outline: light has no outline)
   if (p.rise !== undefined) clipFloor(F, p.rise);
   if (p.dissolve) { const dd = p.dissolve; for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) if (bayer(x >> 1, y >> 1) * 0.6 + hash(x >> 2, y >> 2, 3) * 0.4 < dd) F.img.px(x, y, 0); }
@@ -169,6 +170,7 @@ export function paint(look, pose, o = {}) {
   if (p.rise !== undefined) for (let x = 0; x < F.w; x++) for (let y = F.oy; y < F.h; y++) F.img.px(x, y, 0);
   const L2 = F.layer();
   if (p.smear && g.wN && Ln.wpn) { const r = Ln.wpn.reach + len(sub(g.wN.at, g.shN)) - 2; arcSmear(L2, T(g.shN), r - 3, r, p.smear[0], p.smear[1], Ln.wpn.smearW || 5, Ln.smearR); }
+  if (p.streak && g.wN && Ln.wpn) { const tip = add(g.wN.at, g.wN.u, Ln.wpn.reach + 1); smear(L2, [T(add(tip, g.wN.u, -20 * p.streak)), T(add(tip, g.wN.u, -3))], [1, 3.4], Ln.smearR); }
   for (const fx of p.fx || []) FX[fx.k](L2, fx, g, T, Ln, p);
   if (p.dissolve) for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) if (bayer(x >> 1, y >> 1) * 0.6 + hash(x >> 2, y >> 2, 3) * 0.4 < p.dissolve) L2.px(x, y, 0);
   F.img.blit(L2, 0, 0);
@@ -383,12 +385,12 @@ export const W = {
     if (o.device) { const dv = DEVICES[o.device]; stamp(L, sprite(dv.g, { a: o.devR[0], b: o.devR[1], c: o.devR[2] ?? o.devR[1], __k: o.devR.join() }), dv.at, add(c, [0.5, -hh * 0.18])); }
     if (k === 'tower') { L.line(R(c[0] - ww * 0.5 + 1), R(c[1] - 1), R(c[0] + ww * 0.5 - 1), R(c[1] - 1), rim[3]); } } }),
   // the crossbow: a stock along u, the prod across it at the front, the string, a bolt when loaded
-  crossbow: (o = {}) => ({ reach: 16, draw(L, h, u, w, p) {
-    const wd = o.wood || ENV.wood, s = o.steel || ENV.iron, n = nrm(u), front = add(h, u, 11), sp = p.span ?? 1;
-    seg(L, add(h, u, -6), add(h, u, 13), 3, 2.4, (sx) => wd[sx > 0.2 ? 4 : sx > -0.3 ? 3 : 2]);
+  crossbow: (o = {}) => ({ reach: 18, draw(L, h, u, w, p) {
+    const wd = o.wood || ENV.wood, s = o.steel || ENV.iron, n = nrm(u), front = add(h, u, 13), sp = p.span ?? 1;
+    seg(L, add(h, u, -8), add(h, u, 15), 3.2, 2.6, (sx) => wd[sx > 0.2 ? 4 : sx > -0.3 ? 3 : 2]);
     // the prod is seen nearly end on: a short bar across, swept a little back
-    const ta = add(add(front, n, 6), u, -2 * sp), tb = add(add(front, n, -6), u, -2 * sp);
-    ribbon(L, [ta, front, tb], [1.4, 2.2, 1.4], solid(s[4]));
+    const ta = add(add(front, n, 8), u, -3 * sp), tb = add(add(front, n, -8), u, -3 * sp);
+    ribbon(L, [ta, front, tb], [1.6, 2.6, 1.6], metal(s, { base: 3 }));
     const nock = add(h, u, p.drawn === false ? 9 : 2);
     L.line(...ta.map(R), ...nock.map(R), PH.rope[4]); L.line(...tb.map(R), ...nock.map(R), PH.rope[3]);
     if (p.loaded !== false) seg(L, nock, add(front, u, 3), 1.2, 1.2, solid(HERO.steel[3]));
@@ -411,6 +413,16 @@ export const W = {
     L.line(R(h[0]), R(h[1]), R(c[0] - 2), R(c[1] - 4), m[3]); L.line(R(h[0]), R(h[1]), R(c[0] + 2), R(c[1] - 4), m[2]);
     L.rect(R(c[0] - 2.5), R(c[1] - 4), 6, 8, m[1]); L.rect(R(c[0] - 1.5), R(c[1] - 3), 4, 6, lit[p.unlit ? 2 : 3]); L.rect(R(c[0] - 0.5), R(c[1] - 2), 2, 3, lit[p.unlit ? 3 : 4]);
     L.hline(R(c[0] - 3), R(c[0] + 3), R(c[1] - 5), m[3]); L.hline(R(c[0] - 2), R(c[0] + 2), R(c[1] + 4), m[2]); L.px(R(c[0] + 0.5), R(c[1] - 6), m[4]); } }),
+  // a weighted chain (the Chain Duke's men) or a ball and chain (his champion): links along a sagging line
+  chain: (o = {}) => ({ reach: o.len ?? 30, smearW: 4, head: true, draw(L, h, u, w, p) {
+    const ln = (o.len ?? 30) * (p.reel ?? 1), m = o.metal || ENV.iron, sag = p.sag ?? 4, n = [0, 1]; let prev = null;
+    for (let t = 0; t <= 1.0001; t += 1 / Math.max(4, ln / 2)) { const q = add(add(h, u, ln * t), n, sag * Math.sin(Math.PI * t * 0.9)); const k = Math.round(t * ln / 2) & 1; L.px(R(q[0]), R(q[1]), m[k ? 4 : 2]); if (prev && Math.abs(prev[0] - q[0]) + Math.abs(prev[1] - q[1]) > 1.5) L.px(R((q[0] + prev[0]) / 2), R((q[1] + prev[1]) / 2), m[3]); prev = q; }
+    const end = add(add(h, u, ln), n, sag * Math.sin(Math.PI * 0.9));
+    if (o.ball) { ball(L, end, o.ball, m, { min: 1 }); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; L.px(R(end[0] + Math.cos(a) * (o.ball + 1)), R(end[1] + Math.sin(a) * (o.ball + 1)), m[4]); } }
+    else ball(L, end, 2, m, { min: 1 }); } }),
+  pot: (o = {}) => ({ reach: 4, draw(L, h, u, w, p) { const c = add(h, [0, -2.5]); ball(L, c, 3.2, o.R || ENV.earth.slice(2), {}); L.hline(R(c[0] - 1), R(c[0] + 1), R(c[1] - 3.5), PH.rag[1]); L.px(R(c[0]), R(c[1] - 4.5), ENV.flame[3]); L.px(R(c[0] + 1), R(c[1] - 5.5), ENV.flame[4]); } }),
+  purse: () => ({ reach: 3, draw(L, h) { const c = add(h, [0, 4]); ball(L, c, 2.8, PH.leather.slice(1), {}); L.px(R(c[0]), R(c[1] - 3), ENV.gold[3]); L.px(R(c[0] - 1), R(c[1] - 3), ENV.gold[4]); } }),
+  bone: (o = {}) => ({ reach: o.len ?? 18, smearW: 5, draw(L, h, u) { const ln = o.len ?? 18, n = nrm(u); seg(L, add(h, u, -3), add(h, u, ln - 2), 2.6, 2.2, band(PH.bone, 3)); ball(L, add(add(h, u, ln - 1), n, 1.4), 2, PH.bone, { min: 2 }); ball(L, add(add(h, u, ln - 1), n, -1.4), 2, PH.bone, { min: 1 }); } }),
   knife: (o = {}) => ({ reach: 9, smearW: 2, draw(L, h, u) { const s = HERO.steel; seg(L, add(h, u, -2), add(h, u, 1.5), 1.6, 1.6, solid(PH.leather[3])); ribbon(L, [add(h, u, 1.8), add(h, u, 9)], [2, 0.5], (sx) => (sx > 0 ? s[4] : s[2])); } }),
   hook: (o = {}) => ({ reach: 14, smearW: 4, draw(L, h, u) { const s = ENV.iron, n = nrm(u); seg(L, add(h, u, -3), add(h, u, 2), 2.6, 2.6, solid(ENV.wood[3])); seg(L, add(h, u, 2), add(h, u, 10), 1.8, 1.8, metal(s, { base: 3 })); ribbon(L, [add(h, u, 10), add(add(h, u, 13), n, -2), add(add(h, u, 11.5), n, -5), add(add(h, u, 9), n, -5.5)], [1.8, 1.8, 1.4, 0.8], solid(s[4])); } }),
 };
@@ -449,7 +461,7 @@ export function bakeFamily(prefix, defs, extra) {
         if (!fname) { fname = `${prefix}_${kind}_${seen.size}`; F = (K.paint || paint)(K.look, pose, K.frame); seen.set(key, fname); atlas.add(fname, F.img, { ox: F.ox, oy: F.oy }); }
         m.frames.push(fname); m.dur.push(dur);
         if (ev) {
-          const g = F ? F.g : solve(K.look.b, pose);
+          const g = F ? F.g : solve(K.look.b, pose, K.look.wpn);
           if (ev.hit) { (m.hit || (m.hit = {}))[i] = ev.hit === true ? weaponBox(K.look, g, pose) : ev.hit; }
           if (ev.rel) { const q = pointOf(g, ev.rel, K.look); (m.rel || (m.rel = {}))[i] = [R(q[0]), R(q[1])]; }
           const rest = { ...ev }; delete rest.hit; delete rest.rel; if (Object.keys(rest).length) (m.ev || (m.ev = {}))[i] = rest;
