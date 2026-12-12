@@ -348,7 +348,8 @@ function layout() {
     }
     if (!cand.length) throw new Error('no room for the library in the stacks');
     cand.sort((a, b) => b[0] - a[0]); const [, r, cx, cy, d] = cand[Math.floor(R() * Math.min(cand.length, Math.max(1, cand.length >> 2)))];
-    lib.mapX = d > 0 ? cx + 1 : cx - 3; lib.mapY = cy; for (let i = 0; i < 3; i++) occ.set(K(lib.mapX + i, cy), 'library');
+    lib.lv = S.lv; lib.mapX = d > 0 ? cx + 1 : cx - 3; lib.mapY = cy;   // the library is as deep as the stacks around it
+    for (let i = 0; i < 3; i++) occ.set(K(lib.mapX + i, cy), 'library');
     const j = cy - r.mapY, near = { dir: d > 0 ? 'E' : 'W', i: cx - r.mapX, j, to: 'library', ti: d > 0 ? 0 : 2, tj: 0, f: FL, tf: 16, hx: HX }; r.links.push(near);
     const sv = place(S, d > 0 ? cx + 4 : cx - 4, cy, 1, 1, 'save'); sv.links.push({ dir: d > 0 ? 'W' : 'E', i: 0, j: 0, to: 'library', ti: d > 0 ? 2 : 0, tj: 0, f: FL, tf: 16, hx: HX }); sv.side = d > 0 ? 'W' : 'E';
     const west = d > 0 ? r : sv, east = d > 0 ? sv : r, wy = west === r ? j * CH + FL : FL, ey = east === r ? j * CH + FL : FL;
@@ -357,6 +358,12 @@ function layout() {
   }
 }
 layout();
+// A boss's arena on its own, far off the map, for trying a boss before its land is built (?arena=<id>, tools/roster.mjs)
+export function testArena(id) {
+  const B = BOSSES[id], rid = 'arena_' + id; if (!B) return null; if (ROOMS[rid]) return ROOMS[rid];
+  const A = AREA[id] || addPlace({ id, name: B.name, lv: 3, k: 3, boss: B.name }); A.rooms = A.rooms || []; A.boss = A.boss || B.name;
+  const [cw, ch] = ARENAS[id] || [2, 1], r = new CastleRoom(rid, A, 900, 900, cw, ch, 'boss'); ROOMS[rid] = r; return r;
+}
 export const CASTLE_CELLS = AREAS.reduce((s, A) => s + A.rooms.reduce((n, r) => n + r.cw * r.ch, 0), 0);
 
 // ---------------------------------------------------------------- laying out a room's tiles
