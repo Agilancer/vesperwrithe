@@ -53,28 +53,42 @@ export const GATES = {
   portc: { needs: null, text: '' },
 };
 
-// The areas, in the order they open. box = where on the map grid the area grows; from = areas whose rooms may hold its
-// vestibule; gate = what the vestibule holds; gives = what lies in its relic room past the boss.
+// The areas. box = where on the map grid the area grows; from = the area whose rooms hold its vestibule; gate = what
+// the vestibule holds; gives = the relic found in it; spot = where that relic lies: past the boss (the default), or
+// 'mid', off a room partway in (the boss then guards a vessel). The castle is not a corridor: each relic opens two or
+// three ways at once, most of them back in areas already walked (the Grave Dive breaks floors in the Long Library and
+// the Laboratory, the Spire Leap clears the vault of the Long Library and the Menagerie, the Gaoler's Key opens the
+// Oubliette from the Ossuary, the Undercroft and the Chapel), and the passages below join neighbours a second way.
+// The order he can find them in is worked out below (SPHERES) and checked room by room by tools/check_castle.mjs.
 export const AREAS = [
-  { k: 3, id: 'cloister', name: 'Marble Cloister', box: [13, -6, 18, 14], gate: 'none', gives: 'slide', boss: 'The Marble Warden' },
-  { k: 4, id: 'undercroft', name: 'The Undercroft', box: [13, 8, 18, 14], from: ['cloister'], gate: 'slide', gives: 'life', boss: 'The Larder Butcher' },
+  { k: 3, id: 'cloister', name: 'Marble Cloister', box: [13, -6, 18, 14], gate: 'none', gives: 'slide', spot: 'mid', boss: 'The Marble Warden' },
+  { k: 4, id: 'undercroft', name: 'The Undercroft', box: [13, 8, 18, 14], from: ['cloister'], gate: 'slide', gives: 'dive', boss: 'The Larder Butcher' },
   { k: 5, id: 'chapel', name: 'Royal Chapel', box: [31, -6, 18, 14], from: ['cloister'], gate: 'raven', gives: 'sigil', boss: 'The Hollow Abbess' },
-  { k: 6, id: 'stacks', name: 'The Long Library', box: [49, -6, 18, 14], from: ['chapel'], gate: 'seal', gives: 'glass', boss: 'The Last Archivist' },
+  { k: 6, id: 'stacks', name: 'The Long Library', box: [49, -6, 18, 14], from: ['chapel'], gate: 'seal', gives: 'glass', spot: 'mid', boss: 'The Last Archivist' },
   { k: 7, id: 'lab', name: "Alchemist's Laboratory", box: [67, -6, 18, 14], from: ['stacks'], gate: 'fake', gives: 'mist', boss: 'The Homunculus Choir' },
   { k: 8, id: 'aqueduct', name: 'Drowned Aqueduct', box: [67, 8, 18, 14], from: ['lab'], gate: 'grate', gives: 'tide', boss: 'The Sluice Leviathan' },
-  { k: 9, id: 'ossuary', name: 'Ossuary Catacombs', box: [49, 8, 18, 14], from: ['aqueduct'], gate: 'tide', gives: 'dive', boss: 'The Bone Colossus' },
-  { k: 10, id: 'armoury', name: 'The Armoury', box: [85, -6, 18, 14], from: ['lab'], gate: 'dive', gives: 'kick', boss: 'The Twin Castellans' },
-  { k: 11, id: 'conservatory', name: 'Thorn Conservatory', box: [85, -20, 18, 14], from: ['armoury'], gate: 'kick', gives: 'grapple', boss: 'Mother Nettle' },
+  { k: 9, id: 'ossuary', name: 'Ossuary Catacombs', box: [49, 8, 18, 14], from: ['stacks'], gate: 'dive', gives: 'life', boss: 'The Bone Colossus' },
+  { k: 10, id: 'armoury', name: 'The Armoury', box: [85, -6, 18, 14], from: ['lab'], gate: 'dive', gives: 'kick', spot: 'mid', boss: 'The Twin Castellans' },
+  { k: 11, id: 'conservatory', name: 'Thorn Conservatory', box: [85, -20, 18, 14], from: ['armoury'], gate: 'kick', gives: 'grapple', spot: 'mid', boss: 'Mother Nettle' },
   { k: 12, id: 'menagerie', name: 'The Menagerie', box: [103, -6, 18, 14], from: ['armoury'], gate: 'grapple', gives: 'wolf', boss: 'The Chimera' },
   { k: 13, id: 'mirrors', name: 'Gallery of Mirrors', box: [103, 8, 18, 14], from: ['menagerie'], gate: 'wolf', gives: 'shade', boss: 'The Reflection' },
-  { k: 14, id: 'foundry', name: 'The Foundry', box: [85, 8, 18, 14], from: ['mirrors', 'armoury', 'aqueduct'], gate: 'spirit', gives: 'ward', boss: 'The Forge Tyrant' },
-  { k: 15, id: 'clock', name: 'Clockwork Tower', box: [67, -20, 18, 14], from: ['conservatory', 'lab'], gate: 'ward', gives: 'leap', boss: 'The Pendulum Knight' },
-  { k: 16, id: 'observatory', name: 'Frozen Observatory', box: [49, -20, 18, 14], from: ['clock', 'stacks'], gate: 'leap', gives: 'wing', boss: 'The Starless Seer' },
-  { k: 17, id: 'ramparts', name: 'Outer Ramparts', box: [103, -20, 18, 14], from: ['conservatory', 'menagerie'], gate: 'wing', gives: 'gaolkey', boss: 'The Rampart Wyvern' },
-  { k: 18, id: 'oubliette', name: 'The Oubliette', box: [31, 8, 18, 14], from: ['ossuary', 'undercroft'], gate: 'gaol', gives: 'lantern', boss: 'The Gaoler' },
-  { k: 19, id: 'keep', name: 'The Castle Keep', box: [13, -20, 18, 14], from: ['cloister', 'chapel'], gate: 'dark', gives: 'keepboss', boss: 'The Black Seneschal' },
+  { k: 14, id: 'foundry', name: 'The Foundry', box: [85, 8, 18, 14], from: ['aqueduct'], gate: 'tide', gives: 'ward', boss: 'The Forge Tyrant' },
+  { k: 15, id: 'clock', name: 'Clockwork Tower', box: [67, -20, 18, 14], from: ['conservatory'], gate: 'ward', gives: 'leap', spot: 'mid', boss: 'The Pendulum Knight' },
+  { k: 16, id: 'observatory', name: 'Frozen Observatory', box: [49, -20, 18, 14], from: ['stacks'], gate: 'leap', gives: 'wing', boss: 'The Starless Seer' },
+  { k: 17, id: 'ramparts', name: 'Outer Ramparts', box: [103, -20, 18, 14], from: ['menagerie'], gate: 'leap', gives: 'gaolkey', boss: 'The Rampart Wyvern' },
+  { k: 18, id: 'oubliette', name: 'The Oubliette', box: [31, 8, 18, 14], from: ['ossuary'], gate: 'gaol', gives: 'lantern', boss: 'The Gaoler' },
+  { k: 19, id: 'keep', name: 'The Castle Keep', box: [13, -20, 18, 14], from: ['cloister'], gate: 'dark', gives: 'keepboss', boss: 'The Black Seneschal' },
   { k: 20, id: 'spire', name: 'The Throne Spire', box: [31, -20, 18, 14], from: ['keep'], gate: 'keep', gives: null, boss: 'Velscour, the Dark Lord' },
 ];
+// Second ways between neighbouring areas: a short passage with a gate in it, walked from either side. Some are another
+// road into an area (the Gallery of Mirrors from the Foundry, the Outer Ramparts from the Conservatory); the rest are
+// ways home that a later relic opens.
+export const PASSAGES = [
+  ['ossuary', 'aqueduct', 'grate'], ['foundry', 'mirrors', 'seal'], ['armoury', 'foundry', 'spirit'], ['lab', 'clock', 'spirit'],
+  ['conservatory', 'ramparts', 'spirit'], ['clock', 'observatory', 'fake'], ['undercroft', 'oubliette', 'gaol'], ['chapel', 'oubliette', 'gaol'],
+];
+// what opens each kind of gate (a list: any one of them)
+export const NEEDS = { none: [], slide: ['slide'], raven: ['raven'], seal: ['sigil'], fake: ['glass'], grate: ['mist'], tide: ['tide'], dive: ['dive'], kick: ['kick'], grapple: ['grapple'], wolf: ['wolf'], spirit: ['shade'], ward: ['ward'], leap: ['leap'], wing: ['wing'], gaol: ['gaolkey'], dark: ['lantern'], keep: ['keepboss'], high: ['leap', 'wing'] };
 export const AREA = Object.fromEntries(AREAS.map((a) => [a.id, a]));
 Object.assign(RELICS, ABILITIES);
 // barrier gates fit in a doorway; the rest are built into the vestibule
@@ -82,9 +96,9 @@ const DOORWAY = { seal: 1, grate: 1, fake: 1, spirit: 1, dark: 1, gaol: 1, keep:
 // the vestibule's shape for each gate: H = a hall 2 or 3 cells long with the gate across its middle;
 // V2 = two cells high, cracked floor between; V3 = a smooth shaft three cells high
 const VEST = { kick: [1, 3], dive: [1, 2], wolf: [3, 1], wing: [3, 1] };
-// secret rooms off an area: a door with a later ability's barrier, and something worth having behind it
-const SECRET_GATES = ['slide', 'raven', 'seal', 'fake', 'grate', 'spirit', 'dark'];
-const GATE_FROM = { none: 0, slide: 3, raven: 2, seal: 5, fake: 6, grate: 7, tide: 8, dive: 9, kick: 10, grapple: 11, wolf: 12, spirit: 13, ward: 14, leap: 15, wing: 16, gaol: 17, dark: 18, keep: 19 };
+// secret rooms off an area: a door with a barrier that a relic from further on opens (or a ledge too high for
+// anything but the Spire Leap or the Bat Wing), and something worth having behind it
+const SECRET_GATES = ['slide', 'seal', 'fake', 'grate', 'spirit', 'dark', 'gaol', 'high', 'high'];
 
 // ---------------------------------------------------------------- rooms made from the plan
 class CastleRoom extends Room {
@@ -175,7 +189,7 @@ function attachVestibule(A, R) {
   }
   if (!cands.length) throw new Error('no room for the vestibule of ' + A.id);
   cands.sort((a, b) => b.score - a.score); const c = cands[0];
-  const v = place(A, c.x0, c.y0, vw, vh, 'vest'); v.gate = A.gate;
+  const v = place(A, c.x0, c.y0, vw, vh, 'vest'); v.gate = A.gate; A.vestFrom = c.P.area;
   v.flip = vh === 1 ? (c.dir === 'W' || ((c.dir === 'N' || c.dir === 'S') && c.ext < 0)) : c.dir === 'W';   // mirrored: entered from the east
   const lowF = A.gate === 'tide' ? 9 : A.gate === 'ward' ? 12 : 15, hx = A.gate === 'tide' || A.gate === 'ward' ? (v.flip ? 20 : 4) : 12;
   link(c.P, c.cx, c.cy, v, c.x0 + c.entryI, c.y0 + c.entryJ, { fb: lowF, hx });
@@ -203,14 +217,55 @@ function bossRooms(A, R) {
   for (const r of rooms) for (const [cx, cy] of cellsOf(r)) for (const dir of 'EW') {
     const i = cx - r.mapX, j = cy - r.mapY, d = DX[dir]; if (!canLink(r, i, j, dir)) continue;
     const [aw, ah] = ARENAS[A.id] || [2, 1], ax = d > 0 ? cx + 1 : cx - aw, ay = cy - ah + 1, relX = d > 0 ? cx + aw + 1 : cx - aw - 1;
-    if (!A.boss) { if (occ.has(K(cx + d, cy)) || !ok(cx + d, cy)) continue; const rel = place(A, cx + d, cy, 1, 1, 'relic'); link(r, cx, cy, rel, cx + d, cy); rel.side = OPP[dir]; A.relic = rel; return; }
+    if (!A.boss) { if (occ.has(K(cx + d, cy)) || !ok(cx + d, cy)) continue; const rel = place(A, cx + d, cy, 1, 1, 'relic'); link(r, cx, cy, rel, cx + d, cy); rel.side = OPP[dir]; rel.gives = A.gives; A.relic = rel; return; }
     if (!fits(ax, ay, aw, ah, ok) || occ.has(K(relX, cy)) || !ok(relX, cy)) continue;
     const arena = place(A, ax, ay, aw, ah, 'boss'); link(r, cx, cy, arena, cx + d, cy);   // both doors in the arena's bottom storey
-    const rel = place(A, relX, cy, 1, 1, 'relic'); link(arena, relX - d, cy, rel, relX, cy); rel.side = OPP[dir];
+    const rel = place(A, relX, cy, 1, 1, 'relic'); link(arena, relX - d, cy, rel, relX, cy); rel.side = OPP[dir]; rel.gives = A.gives;
     A.arena = arena; A.relic = rel; A.approach = r; return;
   }
   throw new Error('no room for the boss of ' + A.id);
 }
+
+// A passage between two neighbouring areas: a short hall (two cells; three for a pit) with the gate across it, one end
+// joined to a room of each. Its ends take side doors where they can, else a hatch above or below.
+function passageBetween(A, B, g, R) {
+  const pit = g === 'wolf' || g === 'wing', cands = [];
+  for (const wide of pit ? [3] : [2, 3, 4, 5]) {
+  const room = (x, y, P) => { const t = ROOMS[occ.get(K(x, y))]; return t && t.gen && t.area === P.id && t.kind === 'room' && !t.fixed ? t : null; };
+  const x0 = Math.min(A.box[0], B.box[0]) - 2, y0 = Math.min(A.box[1], B.box[1]) - 2, x1 = Math.max(A.box[0] + A.box[2], B.box[0] + B.box[2]) + 2, y1 = Math.max(A.box[1] + A.box[3], B.box[1] + B.box[3]) + 2;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    let free = true; for (let i = 0; i < wide; i++) if (occ.has(K(x + i, y))) free = false; if (!free) continue;
+    const ends = [[[x - 1, y, 'W'], [x, y - 1, 'N'], [x, y + 1, 'S']], [[x + wide, y, 'E'], [x + wide - 1, y - 1, 'N'], [x + wide - 1, y + 1, 'S']]];
+    for (const [P, Q] of [[A, B], [B, A]]) for (const [ax, ay, ad] of ends[0]) for (const [bx, by, bd] of ends[1]) {
+      if ((wide > 2 || g === 'tide' || g === 'ward' || g === 'grapple') && (ad !== 'W' || bd !== 'E')) continue;   // a pit or a trough runs the whole floor: side doors only
+      const ra = room(ax, ay, P), rb = room(bx, by, Q); if (!ra || !rb) continue;
+      if (!canLink(ra, ax - ra.mapX, ay - ra.mapY, OPP[ad]) || !canLink(rb, bx - rb.mapX, by - rb.mapY, OPP[bd])) continue;
+      cands.push({ score: (ad === 'W' ? 2 : 0) + (bd === 'E' ? 2 : 0) - wide + R(), x, y, wide, P, ra, ax, ay, rb, bx, by });
+    }
+  }
+  }
+  if (!cands.length) return null;
+  cands.sort((a, b) => b.score - a.score); const c = cands[0];
+  const v = place(c.P, c.x, c.y, c.wide, 1, 'vest'); v.gate = g; v.pass = [A.id, B.id];
+  link(v, c.x, c.y, c.ra, c.ax, c.ay); link(v, c.x + c.wide - 1, c.y, c.rb, c.bx, c.by);
+  return v;
+}
+
+// The order the castle can be won in: in sphere 0 he holds the Raven Step (the hall's) and walks into every area he can
+// reach; whatever relics those areas hold are his in sphere 1, and so on. SPHERES.area[id] / SPHERES.abil[id].
+export const SPHERES = { area: {}, abil: {} };
+function solve(passes) {
+  const way = Object.fromEntries(AREAS.map((A) => [A.id, [[A.vestFrom || 'hall', A.gate]]]));
+  for (const v of passes) { way[v.pass[0]].push([v.pass[1], v.gate]); way[v.pass[1]].push([v.pass[0], v.gate]); }
+  const area = { hall: 0 }, abil = { raven: 0 }, ok = (g) => !NEEDS[g].length || NEEDS[g].some((n) => n in abil);
+  for (let s = 0; s < 40; s++) {
+    for (let grew = true; grew;) { grew = false; for (const A of AREAS) if (!(A.id in area) && way[A.id].some(([f, g]) => f in area && ok(g))) { area[A.id] = s; grew = true; } }
+    const got = AREAS.filter((A) => A.id in area && A.gives && !(A.gives in abil)); if (!got.length) break;
+    for (const A of got) abil[A.gives] = s + 1;
+  }
+  delete area.hall; Object.assign(SPHERES, { area, abil });
+}
+const sphereOf = (g) => Math.min(...NEEDS[g].map((n) => SPHERES.abil[n] ?? 99));
 
 // ---------------------------------------------------------------- the whole castle
 const ITEMS = ['life', 'life', 'mana'];
@@ -234,6 +289,16 @@ function layout() {
   link(v, 13, 0, under, 13, 1);
   C3.rooms.splice(C3.rooms.indexOf(walk), 1); grow(C3, R3); bossRooms(C3, R3); C3.rooms.unshift(walk);   // the walk takes no part in the growing
   for (const A of AREAS.slice(1)) { const R = rng(1000 + A.k); attachVestibule(A, R); grow(A, R); bossRooms(A, R); }
+  const RP = rng(4004), passes = [];
+  for (const [a, b, g] of PASSAGES) { const v = passageBetween(AREA[a], AREA[b], g, RP); if (v) passes.push(v); else console.warn('no passage between ' + a + ' and ' + b); }
+  solve(passes);
+  // a relic found partway in, off a room about halfway to the boss; the boss then keeps a vessel
+  let vessel = 0;
+  for (const A of AREAS) if (A.spot === 'mid' && A.relic) {
+    const R = rng(5000 + A.k), D = depths(A), deep = Math.max(...A.rooms.map((r) => D.get(r.id) || 0)), [bx, by, bw, bh] = A.box, inBox = (x, y) => x >= bx && y >= by && x < bx + bw && y < by + bh;
+    const mids = A.rooms.filter((r) => r.kind === 'room' && !r.fixed && (D.get(r.id) ?? 0) >= Math.floor(deep * 0.35) && (D.get(r.id) ?? 0) <= Math.ceil(deep * 0.65)).sort(() => R() - 0.5);
+    for (const r of mids) { const m = annex(A, r, 'relic', inBox, R); if (m) { m.gives = A.gives; A.relic.gives = vessel++ % 2 ? 'mana' : 'life'; A.midRelic = m; break; } }
+  }
   // loops inside each area, a warp room near each vestibule, and secrets behind later gates
   for (const A of AREAS) {
     const R = rng(2000 + A.k), [bx, by, bw, bh] = A.box, inBox = (x, y) => x >= bx && y >= by && x < bx + bw && y < by + bh;
@@ -251,7 +316,8 @@ function layout() {
     A.warp = one('warp', at(0, 3)); one('warp', at(Math.ceil(deep * 0.55), deep));
     one('save', at(0, 2)); one('save', at(Math.floor(deep * 0.35), Math.ceil(deep * 0.6)));
     if (A.approach) { const n = A.approach, w = annex(A, n, 'save', (x, y) => inBox(x, y) || (x >= bx - 3 && y >= by - 3 && x < bx + bw + 3 && y < by + bh + 3), R); if (!w) one('save', at(Math.ceil(deep * 0.7), deep)); }
-    const later = SECRET_GATES.filter((g) => GATE_FROM[g] >= A.k);
+    // secrets: each behind a gate that a relic from a later sphere opens, so they are found on the way back
+    const here = SPHERES.area[A.id] ?? 0, later0 = SECRET_GATES.filter((g) => sphereOf(g) > here), later = later0.length ? later0 : SECRET_GATES.filter((g) => sphereOf(g) >= here);
     for (let s = 0, n = 0; s < 40 && n < 3; s++) {
       const r = A.rooms[Math.floor(R() * A.rooms.length)]; if (r.kind !== 'room' || !later.length) continue;
       const sec = annex(A, r, 'secret', inBox, R); if (!sec) continue;
@@ -348,8 +414,9 @@ function buildRoom(r) {
     r.ents.push({ type: 'boss', x: (W * TILE) / 2, y: F0 * TILE, area: r.area, name: A.boss });
     for (const l of r.links) { const x = l.dir === 'W' ? 1 : W - 2; bar('portc', x, Y(l.j, l.f) - 4, x, Y(l.j, l.f) - 1); }
   } else if (r.kind === 'relic') {
-    if (A.gives === 'life' || A.gives === 'mana') r.ent('vessel', 14.5, 15, { what: A.gives, id: r.id });
-    else if (A.gives && A.gives !== 'keepboss') r.ent('relic', 14.5, 15, { abil: A.gives });
+    const gv = r.gives;
+    if (gv === 'life' || gv === 'mana') r.ent('vessel', 14.5, 15, { what: gv, id: r.id });
+    else if (gv && gv !== 'keepboss') r.ent('relic', 14.5, 15, { abil: gv });
     r.ent('candle', 9, 15); r.ent('candle', 20, 15);
   } else if (r.kind === 'warp') {
     r.ent('warp', 14.5, 15, { id: r.id });
@@ -357,9 +424,10 @@ function buildRoom(r) {
     r.ent('save', 14.5, 15, { id: r.id }); r.ent('candle', 10, 15); r.ent('candle', 19, 15);
   } else if (r.kind === 'secret') {
     const from = r.side === 'W', bx = from ? 8 : 18, g = r.gate;           // the barrier stands a few steps in from the door
-    if (g === 'slide') solid(bx, 2, bx + 3, 12); else if (g === 'raven') solid(bx, 9, bx + 3, 14);
+    if (g === 'high') { plat(11, 18, 6); r.ent('vessel', 14.5, 6, { what: r.prize, id: r.id }); r.ent('candle', 12, 6); r.ent('candle', 17, 6); }   // a ledge nine rows up, clear of both walls: over the Raven Step's reach, under the vault for a leap
+    else if (g === 'slide') solid(bx, 2, bx + 3, 12); else if (g === 'raven') solid(bx, 9, bx + 3, 14);
     else { solid(bx, 2, bx + 3, 9); if (g === 'fake') bar('fake', bx, 10, bx + 3, 14); else if (g === 'dark') bar('dark', bx, 10, bx + 3, 14); else bar(g, bx + 1, 10, bx + 1, 14); }
-    r.ent('vessel', from ? 22.5 : 5.5, 15, { what: r.prize, id: r.id });
+    if (g !== 'high') r.ent('vessel', from ? 22.5 : 5.5, 15, { what: r.prize, id: r.id });
   }
 
   // ---- links: doorways at the foot of the end walls, hatches in vault and floor
@@ -426,6 +494,6 @@ function buildRoom(r) {
     const j = r.ch - 1, ck = (r.cellKind || [])[i] || 'plain';
     if (ck === 'plain' || ck === 'shelves') { r.feats.push({ k: 'col', x: X(i, 4) * TILE, y0: (Y(0, 2)) * TILE, y1: Y(j, 15) * TILE }); r.feats.push({ k: 'col', x: X(i, 26) * TILE, y0: Y(0, 2) * TILE, y1: Y(j, 15) * TILE }); }
     const n = 1 + Math.floor(R() * 2);
-    for (let t = 0; t < n; t++) { const fxx = X(i, 9 + Math.floor(R() * 12)); r.feats.push({ k: 'feat' + Math.floor(R() * 6), x: fxx * TILE + 8, y: Y(j, 15) * TILE }); }
+    for (let t = 0; t < n; t++) { const fxx = X(i, 9 + Math.floor(R() * 12)), k = 'feat' + Math.floor(R() * 6); if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, 15) * TILE }); }   // nothing stood in a trough
   }
 }

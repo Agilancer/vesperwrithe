@@ -42,10 +42,12 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   Laboratory, Drowned Aqueduct, Ossuary, Armoury, Thorn Conservatory, Menagerie, Gallery of Mirrors, Foundry,
   Clockwork Tower, Frozen Observatory, Outer Ramparts, Oubliette, Castle Keep and the Throne Spire. About 1,300
   rooms over some 3,200 map screens (roughly three times the genre's benchmark castle), laid out from a fixed
-  seed so every journey walks the same castle. Each area is shut behind a gate that only the previous area's
-  relic opens (slide tunnel, iron seal, false wall, grate, flooded hall, cracked floor, smooth shaft, ring chasm,
-  crumbling bridge, spirit gate, molten floor, high hatch, open sky, gaol door, dark ward, the keep door) and
-  ends with a boss behind a portcullis. Warp stones, life and mana vessels hidden behind later gates, chests,
+  seed so every journey walks the same castle. Each area is shut behind a gate (slide tunnel, iron seal, false
+  wall, grate, flooded hall, cracked floor, smooth shaft, ring chasm, crumbling bridge, spirit gate, molten floor,
+  high hatch, gaol door, dark ward, the keep door) and ends with a boss behind a portcullis. The castle opens out
+  rather than in a line: each relic opens two or three ways at once, most of them back in areas already walked,
+  eight gated passages join neighbouring areas a second way, some relics lie partway into an area, and every area
+  hides secrets that only a later relic opens. The order of play is in `docs/CASTLE_PLAN.md`. Warp stones, life and mana vessels hidden behind later gates, chests,
   candles and depth-scaled dead fill the rest. `node tools/check_castle.mjs` walks every room and fails if any
   doorway cannot be reached.
 * **Thirteen relics** past the Raven Step: Slide, Black Iron Sigil, Reading Glass, Mist Form, Tidebreath,
