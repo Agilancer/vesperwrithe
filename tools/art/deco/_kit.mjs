@@ -9,8 +9,10 @@
 //   ], { density: { floor: 4, wall: 3, ceil: 2, front: 1 } });
 //
 // paint() returns an Img (tools/art/px.mjs) painted from the master ramps (tools/art/palette.mjs) by the rules of
-// docs/ART_BIBLE.md. weight (default 1) makes a prop more or less common; flame: [[dx, dy]] puts a burning flame (the
-// game's own, animated, with its glow) at dx, dy px from the anchor, at the foot of the flame. src/world.js placeDeco
+// docs/ART_BIBLE.md (paint() may instead return { img, flames: [[x, y]] }, each flame's foot in the image's own pixels).
+// weight (default 1) makes a prop more or less common; flame: [[dx, dy]] puts a burning flame (the game's own, animated,
+// with its glow) at dx, dy px from the anchor, at the foot of the flame. lift: [min, max] (a wall prop) the rows its
+// foot may stand over the floor (default [2, 6]). src/world.js placeDeco
 // decides where each prop goes in a room, the same way every visit, and never in a doorway, a liquid, a gate, over a
 // candle, chest or stone, over another prop, or (a hanging prop) lower than six rows over the floor under it.
 // Preview every prop of one area: node tools/art/deco/_kit.mjs <theme> [out.png]
@@ -19,9 +21,10 @@ import { Atlas, Img } from '../px.mjs';
 export function decoPack(list, o = {}) {
   const atlas = new Atlas(1024), props = [];
   for (const p of list) {
-    const img = p.paint(), at = p.at || 'floor';
-    atlas.add(p.k, img, { ox: p.ox ?? Math.floor(img.w / 2), oy: p.oy ?? (at === 'ceil' ? 0 : img.h) });
-    props.push({ k: p.k, at, layer: p.layer || 'back', weight: p.weight ?? 1, ...(p.flame ? { flame: p.flame } : {}) });
+    const r = p.paint(), img = r.img || r, at = p.at || 'floor', ox = p.ox ?? Math.floor(img.w / 2), oy = p.oy ?? (at === 'ceil' ? 0 : img.h);
+    const flame = p.flame || (r.flames && r.flames.map(([x, y]) => [x - ox, y - oy]));   // paint() may hand back { img, flames: [[x, y]] } in its own pixels
+    atlas.add(p.k, img, { ox, oy });
+    props.push({ k: p.k, at, layer: p.layer || 'back', weight: p.weight ?? 1, ...(flame && flame.length ? { flame } : {}), ...(p.lift ? { lift: p.lift } : {}) });
   }
   return { atlas, meta: { props, ...(o.density ? { density: o.density } : {}) } };
 }

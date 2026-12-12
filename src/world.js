@@ -141,7 +141,7 @@ function placeDeco(r, dm, S) {
       let ok = true; for (let x = x0; x <= x1; x++) { for (let y = top; y < top + th; y++) if (!open(x, y)) ok = false; for (let y = top + th; y < top + th + 6; y++) if (y >= H || r.g[y * W + x] !== T.AIR) ok = false; }
       if (!ok) continue; take(x0 - 1, top, x1 + 1, top + th);
     } else {
-      if (!ys.length) continue; const fy = ys[Math.floor(R() * ys.length)], lift = p.at === 'wall' ? 2 + Math.floor(R() * 5) : 0; foot = fy - lift; top = foot - th;
+      if (!ys.length) continue; const fy = ys[Math.floor(R() * ys.length)], lift = p.at === 'wall' ? (p.lift ? p.lift[0] + Math.floor(R() * (p.lift[1] - p.lift[0] + 1)) : 2 + Math.floor(R() * 5)) : 0; foot = fy - lift; top = foot - th;
       let ok = top >= 1; for (let x = x0; x <= x1 && ok; x++) for (let y = top; y < foot; y++) if (!open(x, y)) { ok = false; break; }
       if (!ok) continue; take(x0 - 1, top, x1 + 1, foot - 1);
     }
