@@ -44,7 +44,7 @@ const CLASS_NOTE = { slash: 'swords, sabres, katanas', crush: 'maces, axes, hamm
 const STANCES = [['stand', 'stand'], ['crouch', 'crouch'], ['air', 'jump']];
 
 // ---------------------------------------------------------------- state
-const S = { name: 'idle', fi: 0, playing: false, t: 0, zoom: 6, clip: null, clipAnim: null, undo: [], redo: [], weapon: {}, drag: null, hover: null };
+const S = { autoZoom: true, name: 'idle', fi: 0, playing: false, t: 0, zoom: 6, clip: null, clipAnim: null, undo: [], redo: [], weapon: {}, drag: null, hover: null };
 const opt = () => ({ sprite: $('cSprite').checked, rig: $('cRig').checked, weapon: $('cWeapon').checked, onion: $('cOnion').checked, grid: $('cGrid').checked });
 const clsOf = (n) => (ATTACK.test(n) ? n.split('_')[0] : null);
 const frames = () => work(S.name).frames;
@@ -108,7 +108,7 @@ function weaponSprites(w, pose, F) {
 // ---------------------------------------------------------------- stage
 const cv = $('stage'), ctx = cv.getContext('2d');
 let VW = 0, VH = 0, DPR = 1, CX = 0, CY = 0;
-function resize() { const r = cv.getBoundingClientRect(); DPR = window.devicePixelRatio || 1; VW = r.width; VH = r.height; cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); draw(); }
+function resize() { const r = cv.getBoundingClientRect(); DPR = window.devicePixelRatio || 1; VW = r.width; VH = r.height; if (S.autoZoom && VH) { S.zoom = Math.max(2, Math.min(12, Math.floor((VH * 0.7) / 72))); $('rZoom').value = S.zoom; } cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); draw(); }
 const Z = () => S.zoom;
 const w2s = (q) => [CX + q[0] * Z(), CY + q[1] * Z()];
 const s2w = (x, y) => [(x - CX) / Z(), (y - CY) / Z()];
@@ -234,7 +234,7 @@ cv.addEventListener('pointermove', (e) => {
 const endDrag = () => { if (!S.drag) return; S.drag = null; changed(true); };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 cv.addEventListener('wheel', (e) => { e.preventDefault(); setZoom(S.zoom + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
-function setZoom(z) { S.zoom = Math.max(2, Math.min(12, z)); $('rZoom').value = S.zoom; draw(); }
+function setZoom(z) { S.autoZoom = false; S.zoom = Math.max(2, Math.min(12, z)); $('rZoom').value = S.zoom; draw(); }
 
 // ---------------------------------------------------------------- playback
 let raf = 0, last = 0;
@@ -383,12 +383,28 @@ function exportObj() {
   const anims = {}; for (const n of NAMES) if (isMod(n)) { const w = EDIT[n]; anims[n] = w.reset ? { reset: true } : { loop: w.loop, frames: w.frames }; }
   return { format: FORMAT, version: VERSION, about: 'Hero animation edits from the Vesperwrithe animator (tools/animator/index.html). To apply them to the repo: node tools/anim_import.mjs <this file>, then node tools/bake.mjs. Each entry replaces that animation\'s frames; field meanings are in docs/ANIMATOR.md.', savedAt: new Date().toISOString(), anims };
 }
-function save() {
+// Saved through the page's own download feature when the animator runs as a hosted claude.ai page (where plain
+// downloads are blocked), else as an ordinary download; if neither is allowed, the JSON is offered to copy.
+async function save() {
   const o = exportObj(), n = Object.keys(o.anims).length; if (!n) return flash('No animation has been changed yet');
-  const lines = JSON.stringify(o, null, 1).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (m, s) => '[' + s.replace(/\s*\n\s*/g, ' ') + ']');
-  const a = document.createElement('a'), d = new Date(), pad = (v) => String(v).padStart(2, '0');
-  a.href = URL.createObjectURL(new Blob([lines + '\n'], { type: 'application/json' })); a.download = `vesperwrithe-hero-anims-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash(`Saved ${n} animation${n > 1 ? 's' : ''}: ${Object.keys(o.anims).join(', ')}`);
+  const text = JSON.stringify(o, null, 1).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (m, s) => '[' + s.replace(/\s*\n\s*/g, ' ') + ']') + '\n';
+  const d = new Date(), pad = (v) => String(v).padStart(2, '0'), filename = `vesperwrithe-hero-anims-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  const done = `Saved ${n} animation${n > 1 ? 's' : ''}: ${Object.keys(o.anims).join(', ')}`;
+  if (window.claude && window.claude.use) {
+    let dl = null; try { dl = await Promise.race([window.claude.use('downloads'), new Promise((r) => setTimeout(() => r(null), 4000))]); } catch { dl = null; }
+    if (dl) { try { await dl.save({ filename, data: text }); return flash(done); } catch { /* declined or refused: offer it to copy */ } }
+    return offerCopy(text, filename);
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); flash(done);
+}
+function offerCopy(text, filename) {
+  clearTimeout(flashT); const b = $('banner'); b.hidden = false; b.textContent = `The download did not go through. Copy the JSON and save it as ${filename}: `;
+  const c = document.createElement('button'); c.textContent = 'Copy JSON';
+  c.onclick = async () => { try { await navigator.clipboard.writeText(text); c.textContent = 'Copied'; } catch { ta.hidden = false; ta.select(); c.textContent = 'Press Ctrl+C'; } };
+  const x = document.createElement('button'); x.textContent = 'Close'; x.onclick = () => { b.hidden = true; resize(); };
+  const ta = document.createElement('textarea'); ta.value = text; ta.hidden = true; ta.style.cssText = 'display:block;width:100%;height:120px;margin-top:6px';
+  b.append(c, x, ta); resize();
 }
 function load(o, quiet) {
   if (!o || o.format !== FORMAT || !o.anims) return flash('That file is not a hero animation export');
