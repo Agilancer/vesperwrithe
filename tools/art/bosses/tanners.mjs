@@ -9,7 +9,7 @@
 import { paintKnight, billPaint, lanternPaint } from './_knight.mjs';
 import { Bake, keys, saveSheets, P2, HERO, ENV, INK, Img, C, dir, add, bayer, hash, clamp, lerp, axes, lit } from './_pk.mjs';
 import { sky, keep, ashlar, tone, dith, R as AR, bake as bakeAtlas } from './_arena.mjs';
-import { PHOBOS as PH, FOES_GARRISON as FG, FOES_DEAD as FD, FOLK } from '../palette.mjs';
+import { PHOBOS as PH, FOES_GARRISON_RAW as FG, FOES_DEAD_RAW as FD, FOLK } from '../palette.mjs';
 import { pathToFileURL } from 'node:url';
 
 // the woad of the ambush, in the cloth it soaks and in the vat

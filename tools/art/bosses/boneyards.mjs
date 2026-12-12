@@ -6,7 +6,7 @@
 import { paintKnight, markPaint, lanternPaint } from './_knight.mjs';
 import { Bake, keys, saveSheets, P2, HERO, ENV, INK, Img, C, dir, add, bayer, hash } from './_pk.mjs';
 import { sky, keep, ashlar, tone, dith, R as AR, bake as bakeAtlas } from './_arena.mjs';
-import { FOES_DEAD as FD, FOES_GARRISON as FG } from '../palette.mjs';
+import { FOES_DEAD_RAW as FD, FOES_GARRISON_RAW as FG } from '../palette.mjs';
 import { pathToFileURL } from 'node:url';
 
 export const STYLE = { plate: FG.tails, coat: FD.hood, red: P2.red, gold: ENV.iron, bone: FD.bone, glow: FD.soul, helm: 'hood', weapon: 'spade', haft: 118, haftBack: 40, spadeW: 18, spadeL: 42, lantern: true, thin: 0.84,
