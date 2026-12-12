@@ -25,7 +25,25 @@ export class LightMap {
   disc(cx, cy, bands, sy = 1, form = null, tint = false) { const rm = bands[bands.length - 1][0] + (form ? 16 : 0); for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) { const p = form ? form(x, y, cx, cy) : null, d = p ? Math.hypot(p[0] - cx, (p[1] - cy) / sy) - (p[2] || 0) : Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); for (const [r, s] of bands) if (d <= r) { this.add(x, y, s); if (tint) this.cool(x, y); break; } } }
   region(x0, y0, x1, y1, fn) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d = fn(x, y); if (d) this.add(x, y, d); } }
   cool(x, y) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.tint[y * this.w + x] = 1; }
+  clone() { const o = new LightMap(this.w, this.h); o.up.set(this.up); o.dn.set(this.dn); o.tint.set(this.tint); return o; }
   apply(img, sh, tint) { for (let i = 0; i < img.d.length; i++) { const c = img.d[i]; if (!(c >>> 24)) continue; const d = this.up[i] + this.dn[i], t = this.tint[i]; if (d || t) img.d[i] = sh(c, d, t ? tint : null); } }
+}
+// Candles can be broken, so their light is NOT baked into the room. `lm` holds every other light, shadow and stain;
+// candlePools applies it to the layers, then for each candle lights a copy of the unlit layers with that candle's
+// pool added (pool(L, e) draws it into the LightMap L) and keeps only the pixels that changed: a patch the game lays
+// over the room while that candle burns (src/world.js drawPools). Patches are { x, y, layers: { back, tiles } }.
+export function candlePools(layers, lm, candles, pool, sh, tint) {
+  const keys = Object.keys(layers), unlit = {}; for (const k of keys) { unlit[k] = Img.from(layers[k]); lm.apply(layers[k], sh, tint); }
+  const W = lm.w, H = lm.h;
+  return candles.map((e) => {
+    const L = lm.clone(); pool(L, e); let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let i = 0; i < W * H; i++) if (L.up[i] !== lm.up[i] || L.dn[i] !== lm.dn[i] || L.tint[i] !== lm.tint[i]) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const out = { x: x0, y: y0, layers: {} }; if (x1 < 0) return out;
+    for (const k of keys) { const im = new Img(x1 - x0 + 1, y1 - y0 + 1), src = unlit[k], base = layers[k]; let any = false;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * W + x, c = src.d[i]; if (!(c >>> 24)) continue; const d = L.up[i] + L.dn[i], t = L.tint[i], lit = d || t ? sh(c, d, t ? tint : null) : c; if (lit !== base.d[i]) { im.d[(y - y0) * im.w + x - x0] = lit; any = true; } }
+      if (any) out.layers[k] = im; }
+    return out;
+  });
 }
 // damp that has run down a wall from a ledge: authored drip profiles (column heights)
 const DRIPS = [[3, 5, 9, 14, 12, 7, 4, 2], [2, 4, 4, 6, 11, 18, 23, 17, 9, 5, 3, 2, 2], [4, 7, 5, 3], [2, 3, 6, 6, 10, 15, 13, 13, 8, 4, 6, 9, 5, 2], [5, 9, 12, 8, 3]];
@@ -482,10 +500,3 @@ export function banner(img, x, y, w, h, o = {}) {
 }
 
 
-// An oak door leaf swung back flat against the wall it hangs on: planks, three iron straps, a ring. Lit from the west.
-export function doorLeaf(img, x0, x1, yTop, yBot) {
-  const Wd = E.wood, I = E.iron;
-  for (let y = yTop; y < yBot; y++) for (let x = x0; x < x1; x++) { const i = x - x0, pl = i % 9, k = (y - yTop) % 28, strap = k >= 8 && k < 12;
-    img.px(x, y, y === yTop || x === x0 ? Wd[5] : x === x1 - 1 || y === yBot - 1 ? Wd[0] : strap ? idx(I, k === 8 ? 5 : k === 11 ? 1 : pl === 4 ? 5 : 3) : pl === 8 ? Wd[1] : idx(Wd, 3 + (pl === 0 ? 1 : 0) - ((x * 7 + y * 3) % 23 === 0 ? 1 : 0))); }
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if ((i === 0 || i === 6 || j === 0 || j === 6) && !((i === 0 || i === 6) && (j === 0 || j === 6))) img.px(x0 + 8 + i, yTop + 44 + j, I[j < 3 ? 5 : 3]);
-}

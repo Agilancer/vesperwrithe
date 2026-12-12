@@ -152,8 +152,8 @@ export function updateFx() {
 export function drawDecals(ctx, list, cx, cy) {
   const A = ART.atlases.props;
   for (const d of list) {
-    if (list !== G.decals || d.drip) { if (d.x - cx < -40 || d.x - cx > G.vw + 40) continue; draw(ctx, 'props', d.k, d.x - cx, d.y - cy, d.flip); continue; }
-    if (d.r - cx < -4 || d.l - cx > G.vw + 4) continue;
+    if (list !== G.decals || d.drip) { if (d.x - cx < -40 || d.x - cx > G.ww + 40) continue; draw(ctx, 'props', d.k, d.x - cx, d.y - cy, d.flip); continue; }
+    if (d.r - cx < -4 || d.l - cx > G.ww + 4) continue;
     // a pool, cropped to the floor it lies on
     const P = A.pools[d.n], f = A.frames[P.k], w = d.r - d.l + 1; if (w < 2) continue;
     const sx = f.x + f.ox + d.sl, lead = d.sl ? 0 : f.ox, tail = d.sr ? 0 : f.w - f.ox - P.w;
@@ -182,24 +182,24 @@ export function drawFx(ctx, cx, cy, front) {
 }
 // Warm halos, one disc per flame. main.js lays them on the wall and floor BEFORE any prop or actor is drawn, so a
 // glow can never sit in front of a character. No blending: each disc is built once as a small canvas of dark
-// flame-ramp pixels in rings of ordered dither (a half-tone core, a quarter-tone skirt), so the masonry shows
-// through and the screen never leaves the palette. Discs sit on a 4 px world grid so neighbours mesh, and each
-// flame gutters now and then between two states.
+// flame-ramp pixels in an ordered checker (a hotter core, a darker skirt), so the masonry shows through and the screen
+// never leaves the palette. A disc is an odd number of pixels across with its middle pixel ON the middle of the flame
+// (l.x, l.cy), and its checker is keyed to the world grid, so neighbours mesh and it never crawls as the camera moves.
+// Each flame gutters now and then between two sizes.
 export function drawLights(ctx, lights, cx, cy) {
-  // A small amber checker hugging each flame; the masonry around it is already lit in the room art.
   const cache = drawLights.cache || (drawLights.cache = new Map());
-  const disc = (R, low) => {
-    const key = R + (low ? 'l' : 'h'); let c = cache.get(key); if (c) return c;
-    const S = R * 2 + 2, k = low ? 0.8 : 1; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  const disc = (R, low, par) => {
+    const key = R + (low ? 'l' : 'h') + par; let c = cache.get(key); if (c) return c;
+    const S = R * 2 + 1, r = R * (low ? 0.8 : 1); c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-      const d = Math.hypot(i + 0.5 - S / 2, j + 0.5 - S / 2) / (R * k); if (d >= 1 || ((i + j) & 1)) continue;
-      x.fillStyle = d < 0.5 ? '#f47a18' : '#c83a0c'; x.fillRect(i, j, 1, 1);
+      const d = Math.hypot(i - R, j - R) / r; if (d > 1 || ((i + j + par) & 1)) continue;
+      x.fillStyle = d < 0.55 ? '#f47a18' : '#c83a0c'; x.fillRect(i, j, 1, 1);
     }
     cache.set(key, c); return c;
   };
   for (const l of lights) {
-    const R = l.big ? 15 : l.flame ? 5 : 8, ly = Math.round(l.y) + (l.flame ? 3 : 2), x = Math.round(l.x) - cx, y = ly - cy; if (x < -R - 8 || x > G.vw + R + 8 || y < -R - 8 || y > G.vh + R + 8) continue;
-    const low = ((G.tick + Math.round(l.x) * 13) >> 4) % 7 === 0, c = disc(R, low), h = c.width >> 1;
-    ctx.drawImage(c, ((Math.round(l.x) - h) & ~1) - cx, ((ly - h) & ~1) - cy);
+    const R = l.big ? 15 : 6, lx = Math.round(l.x), ly = Math.round(l.cy), x = lx - R, y = ly - R; if (x - cx > G.ww || y - cy > G.wh || x - cx + 2 * R < 0 || y - cy + 2 * R < 0) continue;
+    const low = ((G.tick + lx * 13) >> 4) % 7 === 0;
+    ctx.drawImage(disc(R, low, (x + y) & 1), x - cx, y - cy);
   }
 }
