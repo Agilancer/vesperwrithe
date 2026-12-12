@@ -41,7 +41,7 @@ function stepMotes() {
 function drawMotes(ctx, cx, cy, front) {
   for (const m of motes) { if (!!m.front !== front) continue; const u = m.t / m.life, R = m.R, c = R[Math.min(R.length - 1, Math.floor((m.k === 'to' ? 0.35 + u * 0.65 : 1 - u) * R.length))];
     const x = Math.round(m.x - cx), y = Math.round(m.y - cy); ctx.fillStyle = c;
-    if (m.k === 'to') { ctx.fillRect(x, y, 2, 2); ctx.fillStyle = R[1]; ctx.fillRect(Math.round(m.px - cx), Math.round(m.py - cy), 1, 1); }   // a drop and the thread it draws behind it
+    if (m.k === 'to') { ctx.fillRect(x, y, 2, 2); ctx.fillStyle = R[1]; ctx.fillRect(Math.round(m.px - cx), Math.round(m.py - cy), 2, 2); }   // a drop and the thread it draws behind it
     else ctx.fillRect(x, y, 1, m.k === 'up' && u < 0.5 ? 2 : 1); }
 }
 // a hard dithered disc of light, cached (the way a flame's light is drawn: src/fx.js)
@@ -57,7 +57,7 @@ export function updateShrine(e, p) {
   fresh(); e.t = (e.t || 0) + 1;
   if (e.type === 'warp') {
     const busy = G.rite && G.rite.e === e, on = Math.abs(p.x - e.x) < DAIS_HALF && Math.abs(p.y - e.y) < 8 && p.onGround;
-    e.lit = busy ? 3 : on ? 2 : (e.t >> 5) % 6 === 0 ? 1 : 0;
+    e.lit = busy ? 3 : on ? 2 : (e.t >> 4) % 4 < 2 ? 1 : 0;
     if (e.t % (busy ? 1 : on ? 4 : 9) === 0) up(e.x + rnd(-24, 24), e.y - DAIS - 1, ICE, busy ? { vy: rnd(-2.6, -1.2), life: irnd(30, 60), front: Math.random() < 0.6 } : { front: Math.random() < 0.4 });
     if (on && !G.rite && !p.atk) { G.prompt = { x: e.x, y: e.y - 84, text: 'WARP' }; if (pressed.up) G.wantWarp = e.id || G.roomId; }
     return;
@@ -80,6 +80,7 @@ export function drawShrine(ctx, e, cx, cy) {
     if (castle() && G.room.kind === 'save') draw(ctx, 'gates', 'save_room', e.x - cx, y);
     draw(ctx, 'gates', town() ? 'save_town' : 'save', e.x - cx, y);
     const t = e.t || 0, bob = Math.round(Math.sin(t * 0.045) * 2), hy = y + heartY() + bob, f = flare > 0 ? 3 : (t >> 3) % 6;
+    if (flare > 36) { ctx.fillStyle = '#ffe6c8'; ctx.fillRect(Math.round(x) - 9, Math.round(hy) - 1, 19, 3); ctx.fillRect(Math.round(x) - 1, Math.round(hy) - 15, 3, 31); }   // the flare's one hard frame: a cross of light
     glow(ctx, x, hy, flare > 0 ? 24 : 13 + (f === 3 ? 2 : 0), '#5e0818', '#2a0410');
     for (let i = 0; i < 3; i++) { const a = t * 0.05 + i * 2.09; if (Math.sin(a) < 0) { ctx.fillStyle = BLOOD[1]; ctx.fillRect(Math.round(x + Math.cos(a) * 10), Math.round(hy + 3 + Math.sin(a) * 3), 1, 1); } }
     draw(ctx, 'gates', 'heart_' + f, e.x - cx, hy);
@@ -90,7 +91,7 @@ export function drawShrine(ctx, e, cx, cy) {
 
 // ---------------------------------------------------------------- the rites
 // tickRite runs once a tick while G.rite is set and returns { go: roomId } on the tick the Wayring carries him off.
-const SAVE_LEN = 132, WARP_LEN = 66, ARRIVE_LEN = 40;
+const STAND_OFF = 30, SAVE_LEN = 132, WARP_LEN = 66, ARRIVE_LEN = 40;
 export function startWarp(e, toRoom) { G.rite = { kind: 'warp', e, t: 0, to: toRoom }; sfx('cast'); }
 export function arriveWarp(e) { G.rite = { kind: 'arrive', e, t: 0 }; if (G.player) G.player.gone = true; fresh(); }
 export function tickRite() {
@@ -99,8 +100,12 @@ export function tickRite() {
   r.t++; const t = r.t, chest = [p.x + p.face * 2, p.y - 38];
   if (r.kind === 'save') {
     const hx = e.x, hy = e.y + heartY();
-    force({}); p.face = e.x >= p.x ? 1 : -1;
-    if (t === 1) sfx('cast');
+    // he stands a pace to one side of the font and faces it, so the blood crosses open air between them
+    if (r.side === undefined) r.side = p.x <= e.x ? -1 : 1;
+    const want = e.x + r.side * STAND_OFF, gap = want - p.x;
+    if (!r.set) { if (Math.abs(gap) > 2 && t < 90) { force({ [gap > 0 ? 'right' : 'left']: true }); r.t = 0; r.walk = (r.walk || 0) + 1; if (r.walk < 90) return null; } r.set = true; r.t = 1; }
+    force({}); p.face = -r.side;
+    if (r.t === 1) sfx('cast');
     if (t < 48 && t % 2 === 0) to(chest[0] + rnd(-4, 4), chest[1] + rnd(-10, 12), hx + rnd(-2, 2), hy + rnd(-4, 4), BLOOD, irnd(22, 32));          // out of him, into the shard
     if (t === 56) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.room = G.roomId; s.px = e.x; s.py = e.y; storeSave(); flare = 40; G.shake = Math.max(G.shake || 0, 3); sfx('rise'); for (let i = 0; i < 26; i++) out(hx, hy, BLOOD, rnd(0.8, 2.6)); }
     if (t > 62 && t < 112 && t % 2 === 0) to(hx + rnd(-3, 3), hy + rnd(-5, 5), chest[0] + rnd(-3, 3), chest[1] + rnd(-8, 10), [...BLOOD].reverse(), irnd(20, 30), { hit: (m) => { for (let i = 0; i < 2; i++) out(m.bx, m.by, BLOOD, 0.6, { life: 10 }); } });   // and back to him, bright
@@ -127,7 +132,7 @@ export function drawShrineFront(ctx, cx, cy) {
   if (r && (r.kind === 'warp' || r.kind === 'arrive')) {
     const e = r.e, k = r.kind === 'warp' ? Math.min(1, r.t / 40) : Math.max(0, 1 - r.t / ARRIVE_LEN), h = Math.round(k * 150), x0 = Math.round(e.x - cx), y0 = Math.round(e.y - cy) - DAIS, full = r.kind === 'warp' ? r.t > 34 : r.t < 14;
     for (let i = -4; i <= 4; i++) { const hh = Math.round(h * (1 - Math.abs(i) * 0.08) * (0.8 + 0.2 * Math.sin(r.t * 0.5 + i * 1.7))), x = x0 + i * 6;
-      for (let y = 0; y < hh; y++) { if ((y + x + r.t) & 1) continue; ctx.fillStyle = ICE[y < hh * 0.25 ? 4 : y < hh * 0.6 ? 3 : 2]; ctx.fillRect(x, y0 - y, full && Math.abs(i) < 3 ? 3 : 1, 1); } }
+      for (let y = 0; y < hh; y++) { if (Math.abs(i) > 1 && ((y + x + r.t) & 1)) continue; ctx.fillStyle = ICE[y < hh * 0.25 ? 4 : y < hh * 0.6 ? 3 : 2]; ctx.fillRect(x, y0 - y, full && Math.abs(i) < 3 ? 3 : 1, 1); } }
   }
   drawMotes(ctx, cx, cy, true);
 }

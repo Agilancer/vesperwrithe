@@ -8,7 +8,9 @@ import { LightMap, shifter, coursed, archD, idx } from './env.mjs';
 import { TILE } from '../../src/rooms.js';
 
 export const S = E.stone, W = E.wood, PL = A.linen, SL = F.slate, CL = F.apron, GL = E.flame, IR = E.iron, LF = E.leaf, GR = E.grass, ER = E.earth, BK = E.bark, SKY = E.sky;
-export const SH = shifter([S, W, PL, SL, CL, ER, GR, LF, IR, BK, A.crimson, F.teal, F.ochre, F.indigo, A.plum, A.jade, E.gold, F.olive, H.leather, E.water, F.cream, E.bronze, A.silver, F.black, F.grey, E.hall]);
+// stone in lamplight: the earth's browns climbing to warm oak, step for step with the cold stone ramp (amber, never rose)
+export const LAMPSTONE = [E.earth[0], E.earth[1], E.earth[2], E.earth[3], E.earth[4], E.earth[5], E.wood[4], E.wood[5]];
+export const SH = shifter([LAMPSTONE, S, W, PL, SL, CL, ER, GR, LF, IR, BK, A.crimson, F.teal, F.ochre, F.indigo, A.plum, A.jade, E.gold, F.olive, H.leather, E.water, F.cream, E.bronze, A.silver, F.black, F.grey, E.hall]);
 export const h2 = (x, y, s = 0) => hash(x, y, s);
 
 // ---------------------------------------------------------------- primitives
@@ -46,11 +48,18 @@ export function frame(room) {
 // cloth and thatch are warm ramps already. A pool is two hard bands, and it stays on the surface its flame stands
 // against: P.planes are the rects of surfaces that are nearer or farther than the wall round them (an alley's end wall,
 // a chimney breast); a pool lights only the plane its centre is on, and never the open sky (the sky ramp is not shifted).
-export const WARM = [{ from: S, to: E.hall }, { from: PL, to: F.cream }];
+export const WARM = [{ from: S, to: LAMPSTONE }, { from: PL, to: F.cream }];
 export const planeAt = (P, x, y) => { for (let i = P.planes.length - 1; i >= 0; i--) { const r = P.planes[i]; if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3]) return i; } return -1; };
 export function glow(P, cx, cy, bands, sy = 1, L = P.lm) {
   const rm = bands[bands.length - 1][0], pc = planeAt(P, cx, cy);
-  for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) { const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); for (const [r, s] of bands) if (d <= r) { if (planeAt(P, x, y) === pc && x >= 0 && y >= 0 && x < L.w && y < L.h) { if (s > 1 || d <= r * 0.74) { L.add(x, y, 1); L.cool(x, y); } } break; } }   // one warm step, kept close to the flame: a pool, not a floodlight
+  // two hard bands: a small brighter core, a fainter ring whose edge steps along the courses (8 px high, 6 px runs) so
+  // it ends on the masonry's own joints, never on a compass line
+  const core = bands.length > 1 ? bands[0][0] * 0.62 : 0, ring = rm * 0.8;
+  for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) {
+    if (x < 0 || y < 0 || x >= L.w || y >= L.h || planeAt(P, x, y) !== pc) continue;
+    const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy), dq = Math.hypot(Math.floor(x / 6) * 6 + 3 - cx, (Math.floor(y / 8) * 8 + 4 - cy) / sy);
+    if (d <= core) { L.add(x, y, 2); L.cool(x, y); } else if (dq <= ring) { L.add(x, y, 1); L.cool(x, y); }
+  }
 }
 export function warmth(L) { for (let i = 0; i < L.up.length; i++) if (L.up[i] > 0) L.tint[i] = 1; }
 export function finish(P, o = {}) {
