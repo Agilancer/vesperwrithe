@@ -61,7 +61,7 @@ function oak(D, H) {
   const gx = Math.round(D / 2) - 6, gy = 14, gw = 12, gh = 13;
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const fr = i === 0 || j === 0 || i === gw - 1 || j === gh - 1; img.px(gx + i, gy + j, fr ? I[j === 0 || i === 0 ? 4 : 1] : j < 3 ? I[0] : Wd[0]); }
   for (const bx of [gx + 3, gx + 6, gx + 9]) for (let j = 1; j < gh - 1; j++) { img.px(bx, gy + j, I[j === 1 ? 5 : 3]); img.px(bx + 1, gy + j, I[1]); }
-  bellDevice(img, Math.round(D / 2) - 2, gy + gh + 3, BZ, 4);
+  bellDevice(img, Math.round(D / 2) - 2, gy + gh + 3, BZ, 5);
   strap(img, 8, D - 3); strap(img, H - 10, D - 3); ring(img, D - 7, hand(H) + 4);
   rim(img, Wd[0]); return img;
 }
@@ -100,12 +100,28 @@ function studded(D, H) {
   rim(img, Wd[0]); return img;
 }
 
+// one leaf of a town gate: heavy oak under half a pointed head (the other half is its fellow's), four iron bands
+// with a great stud at every plank, a kick plate at the foot and a drop ring
+function gate(D, H) {
+  const img = new Img(D, H); planks(img, 0, 0, D, H, Wd, 2, 6, 5);
+  const bands = [1, Math.round(H * 0.36), Math.round(H * 0.66)];
+  for (const by of bands) { slabOf(img, 1, by, D - 2, 6, I, 3, { line: Wd[0] }); for (let u = 3; u < D - 4; u += 6) rivet(img, u, by + 2); }
+  slabOf(img, 1, H - 16, D - 2, 15, I, 2); for (let u = 3; u < D - 4; u += 6) { rivet(img, u, H - 14); rivet(img, u, H - 5); }                // the kick plate
+  for (let y = 1; y < H - 1; y++) { img.px(1, y, I[4]); img.px(2, y, I[2]); img.px(D - 3, y, I[3]); img.px(D - 2, y, I[1]); }
+  for (let k = 0; k < bands.length; k++) { const y0 = bands[k] + 10, y1 = (bands[k + 1] ?? H - 16) - 5; for (let y = y0, r = 0; y < y1; y += 9, r++) for (let u = 6 + (r % 2) * 3; u < D - 6; u += 6) rivet(img, u, y); }
+  ring(img, D - 9, hand(H) + 4);
+  rim(img, Wd[0]);
+  // the pointed head: the free corner is cut to a quarter arch, an iron rim following the cut
+  const R = D - 2; for (let j = 0; j < R; j++) for (let u = 0; u < D; u++) { const d = Math.hypot(u + 0.5, (R - j) * 0.8); if (d > R + 1.5) img.px(u, j, 0); else if (d > R) img.px(u, j, Wd[0]); else if (d > R - 2 && j < R - 2) img.px(u, j, I[d > R - 1 ? 4 : 2]); }
+  return img;
+}
+
 // ---------------------------------------------------------------- metal
 // riveted iron plate: three sheets lapped over each other, rivets down every seam, a bolt in its keeps
 function iron(D, H) {
   const img = new Img(D, H), n = H > 88 ? 4 : 3, ph = Math.floor((H - 2) / n);
-  for (let k = 0; k < n; k++) { const y = 1 + k * ph, h = k === n - 1 ? H - 1 - y : ph; slabOf(img, 1, y, D - 2, h, I, 2);
-    for (let j = 6; j < h - 5; j += 5) for (let i = 5; i < D - 6; i++) if ((i * 3 + j + k * 5) % 11 < 4) img.px(1 + i, y + j, I[(i + k) % 9 < 4 ? 3 : 1]);   // the hammer's planishing, in streaks
+  for (let k = 0; k < n; k++) { const y = 1 + k * ph, h = k === n - 1 ? H - 1 - y : ph; slabOf(img, 1, y, D - 2, h, I, 3);
+    { const dx = 6 + ((k * 7) % Math.max(1, D - 18)), dy = y + Math.round(h * 0.55); for (let i = 0; i < 6; i++) { img.px(dx + i, dy, I[1]); img.px(dx + i, dy + 1, I[i > 0 && i < 5 ? 1 : 2]); img.px(dx + i, dy + 2, I[4]); } }   // one dent a sheet, shaded above and lit below
     for (let u = 3; u < D - 3; u += 6) rivet(img, u, y + 2); }
   for (let y = 6; y < H - 5; y += 7) { rivet(img, 2, y); rivet(img, D - 4, y); }
   const by = hand(H); slabOf(img, D - 14, by, 13, 3, I, 4, { line: I[0] }); for (const kx of [D - 13, D - 6]) slabOf(img, kx, by - 2, 3, 7, I, 3); slabOf(img, D - 17, by - 1, 3, 5, BZ, 4);   // the bolt, its keeps, its bronze knob
@@ -132,9 +148,9 @@ function bronze(D, H) {
   sunk(img, m, m, D - 2 * m, top, BZ, 3); bellDevice(img, D >> 1, m + Math.max(2, (top - 9) >> 1), BZ, 5);
   for (let k = 0; k < 2; k++) { const y = m + top + 3 + k * (fh + 3); sunk(img, m, y, D - 2 * m, fh, BZ, 3); slabOf(img, m + 3, y + 3, D - 2 * m - 6, fh - 6, BZ, 4); }
   for (const [bx, by] of [[2, 2], [D - 5, 2], [2, H - 5], [D - 5, H - 5]]) { slabOf(img, bx, by, 3, 3, BZ, 5); }
-  // verdigris: clusters under the bosses and along the foot, never single pixels
-  for (let u = 3; u < D - 3; u++) { const h = 2 + ((u * 7) % 5); for (let j = 0; j < h; j++) if ((u + j) % 4 !== 3) img.px(u, H - 3 - j - 1, VG[j === h - 1 ? 0 : j > 1 ? 1 : 2]); }
-  for (const bx of [3, D - 5]) for (let j = 0; j < 7; j++) for (let i = 0; i < 2; i++) img.px(bx + i, 6 + j, VG[j > 4 ? 0 : 1]);
+  // verdigris: solid runs down from the upper bosses and three patches creeping up from the foot, never speckle
+  for (const [bx, len] of [[2, 9], [D - 5, 13]]) for (let j = 0; j < len; j++) for (let i = 0; i < (j > len - 3 ? 2 : 3); i++) img.px(bx + i, 5 + j, VG[i === 0 ? 2 : j > len - 3 ? 0 : 1]);
+  for (const [px0, w, h] of [[3, 7, 5], [Math.round(D / 2) - 2, 6, 3], [D - 10, 7, 6]]) for (let j = 0; j < h; j++) for (let i = Math.round(j * 0.6); i < w - Math.round(j * 0.6); i++) img.px(px0 + i, H - 4 - j, VG[j === h - 1 || i === Math.round(j * 0.6) ? 2 : j === 0 ? 0 : 1]);
   ring(img, D - 8, hand(H) + 3, BZ);
   rim(img, BZ[0]); return img;
 }
@@ -155,8 +171,8 @@ function dread(D, H) {
   const img = new Img(D, H); slabOf(img, 0, 0, D, H, I, 2);
   for (let y = 2; y < H - 2; y++) { img.px(2, y, G[3]); img.px(D - 3, y, G[1]); } for (let u = 2; u < D - 2; u++) { img.px(u, 2, G[3]); img.px(u, H - 3, G[1]); }
   const m = 5, n = 3, gap = 4, fh = Math.floor((H - 2 * m - (n - 1) * gap) / n);
-  for (let k = 0; k < n; k++) { const y = m + k * (fh + gap); sunk(img, m, y, D - 2 * m, fh, CP, 2);
-    for (let j = 2; j < fh - 1; j += 3) for (let i = 2; i < D - 2 * m - 2; i++) if ((i + j * 2 + k) % 6 < 2) img.px(m + i, y + j, CP[0]);                // damask, in short dashes
+  for (let k = 0; k < n; k++) { const y = m + k * (fh + gap); sunk(img, m, y, D - 2 * m, fh, CP, 3);
+    for (let j = 3; j < fh - 2; j += 4) for (let i = 2; i < D - 2 * m - 2; i++) if ((i + j + k) % 7 < 3) img.px(m + i, y + j, CP[3]);                // damask, in short dashes
     if (k < n - 1) for (let u = 4; u < D - 5; u += 7) rivet(img, u, y + fh + 1); }
   bellDevice(img, D >> 1, m + Math.max(1, (fh - 9) >> 1), G, 3);
   // the lord's lock: a gilt plate across the middle field, a dark keyhole
@@ -169,9 +185,9 @@ function dread(D, H) {
 // what a stone leaf is cut like: a chamfered border, weathering in patches, chips out of the arris
 function stoneLeaf(D, H, R, b, seed) {
   const img = new Img(D, H); slabOf(img, 0, 0, D, H, R, b);
-  // weathering: worn patches two rows deep and a few pixels long, a lighter fleck under some of them
-  for (let y = 4; y < H - 5; y += 5) for (let u = 3; u < D - 7; u += 4) { const h = (u * 7 + y * 13 + seed * 5 + ((u >> 2) * (y / 5 | 0)) % 5) % 19; if (h > 4) continue; const w = 3 + (h % 3), ox = (y * 3 + h) % 3;
-    for (let i = 0; i < w && u + ox + i < D - 3; i++) { img.px(u + ox + i, y, idx(R, b - 1)); if (i > 0 && i < w - 1) img.px(u + ox + i, y + 1, idx(R, b - 1)); else if (h < 2) img.px(u + ox + i, y + 2, idx(R, b + 1)); } }
+  // weathering: a few worn patches, each a solid cluster three rows deep, lit along its foot
+  for (let k = 0; k < Math.round(H / 22); k++) { const py = 9 + k * 22 + ((seed * 7 + k * 5) % 6), pxx = 4 + ((seed * 11 + k * 9) % Math.max(1, D - 14)), w = 5 + ((k + seed) % 3);
+    for (let j = 0; j < 3; j++) for (let i = (j === 0 ? 1 : 0); i < w - (j === 2 ? 1 : 0); i++) img.px(pxx + i, py + j, idx(R, b - 1)); for (let i = 1; i < w - 1; i++) img.px(pxx + i, py + 3, idx(R, b + 1)); }
   for (let y = 1; y < H - 1; y++) { img.px(1, y, idx(R, b + 2)); img.px(D - 2, y, idx(R, b - 2)); } for (let u = 1; u < D - 1; u++) { img.px(u, 1, idx(R, b + 2)); img.px(u, H - 2, idx(R, b - 2)); }
   for (const [cx, cy, w, h] of [[D - 4, 9 + seed, 3, 3], [1, H - 16 - seed, 2, 4], [9 + seed, H - 4, 4, 3]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(cx + i, cy + j, idx(R, b - 2 + (j === h - 1 ? 2 : 0)));   // chips
   return img;
@@ -181,7 +197,7 @@ function slab(D, H) {
   const img = stoneLeaf(D, H, St, 4, 1), cx = (D - 1) / 2, ay = 7, r = (D - 12) / 2, foot = H - 9;
   for (let y = ay; y <= foot; y++) for (let u = 5; u < D - 5; u++) { const dy = Math.max(0, ay + r * 1.5 - y) / 1.5, d = Math.hypot(u - cx, dy), inside = d < r && y < foot; if (!inside) continue;
     const edge = d > r - 1.3 || u === 5 || u === D - 6 || y === foot - 1; if (edge) img.px(u, y, St[u < cx && y < foot - 1 ? 2 : y === foot - 1 || u > cx ? 6 : 2]); }
-  for (let y = ay + Math.round(r * 1.5); y < foot - 1; y += 14) for (let u = 7; u < D - 7; u++) img.px(u, y, St[3]);                                  // the courses cut across the field
+  for (let y = ay + Math.round(r * 1.5) + 4; y < foot - 4; y += 13) for (let u = 6; u < D - 6; u++) { img.px(u, y, St[2]); img.px(u, y + 1, St[5]); }                                  // the courses cut across the field
   ring(img, D - 9, hand(H) + 2);
   for (const hy of [3, H - 8]) slabOf(img, 0, hy, 5, 5, I, 3);
   rim(img, St[0]); return img;
@@ -189,8 +205,10 @@ function slab(D, H) {
 // pale marble: two tall sunk fields, a vein wandering through each, bronze pivots and a bronze ring
 function marble(D, H) {
   const img = stoneLeaf(D, H, M, 5, 0), m = 4, gap = 3, pw = Math.floor((D - 2 * m - gap) / 2);
-  for (let c = 0; c < 2; c++) { const x = m + c * (pw + gap); sunk(img, x, m + 1, pw, H - 2 * m - 2, M, 5);
-    for (let y = m + 4; y < H - m - 5; y++) { const v = x + 3 + Math.round((pw - 7) * (0.5 + 0.5 * Math.sin(y / 9 + c * 2.1))); if ((y + c * 4) % 11 < 8) { img.px(v, y, M[3]); if (y % 3 === 0) img.px(v + 1, y, M[3]); } } }
+  for (let c = 0; c < 2; c++) { const x = m + c * (pw + gap), y0 = m + 1, ph = H - 2 * m - 2; sunk(img, x, y0, pw, ph, M, 5);
+    // veins: two or three long diagonal strokes a field, two pixels wide, one step down the ramp
+    for (let v = 0; v < (H > 80 ? 3 : 2); v++) { const vy = y0 + 5 + Math.round((ph - 26) * (v + (c ? 0.55 : 0.1)) / (H > 80 ? 3 : 2)), len = 13 + ((v + c) % 2) * 4, s0 = (v + c) % 2 ? 1 : -1;
+      for (let j = 0; j < len; j++) { const vx = x + (s0 > 0 ? 2 : pw - 4) + s0 * Math.floor(j * (pw - 6) / len); if (vx < x + 1 || vx > x + pw - 3) continue; img.px(vx, vy + j, M[3]); img.px(vx + 1, vy + j, M[3]); } } }
   for (const hy of [6, H - 12]) slabOf(img, 0, hy, 4, 6, BZ, 4);
   ring(img, D - 8, hand(H) + 2, BZ);
   rim(img, M[0]); return img;
@@ -215,44 +233,67 @@ const EDGE = {
   batten: { R: Wd, b: 2, bands: (H) => [[6, 6, Wd], [Math.round(H / 2) - 3, 6, Wd], [H - 12, 6, Wd]] },
   panel: { R: EB, b: 3, bands: (H) => [[9, 7, BZ], [H - 15, 7, BZ]] },
   studded: { R: Wd, b: 2, bands: (H) => [[1, 5, I], [H - 6, 5, I], ...(H > 70 ? [[Math.round(H * 0.36), 5, I], [Math.round(H * 0.68), 5, I]] : [[Math.round(H / 2) - 2, 5, I]])] },
-  iron: { R: I, b: 2, bands: (H) => { const n = H > 88 ? 4 : 3, ph = Math.floor((H - 2) / n); return Array.from({ length: n - 1 }, (_, k) => [ph * (k + 1) - 1, 3, I]); } },
-  grille: { R: I, b: 3, bands: (H) => [[7, 6, I], [H - 12, 6, I], [Math.round(H * 0.3), 4, I], [Math.round(H * 0.72), 4, I]] },
+  iron: { R: I, b: 3, lit: 2, bands: (H) => { const n = H > 88 ? 4 : 3, ph = Math.floor((H - 2) / n); return Array.from({ length: n - 1 }, (_, k) => [ph * (k + 1) - 1, 3, I]); } },
+  grille: { R: I, b: 3, lit: 2, bands: (H) => [[7, 6, I], [H - 12, 6, I], [Math.round(H * 0.3), 4, I], [Math.round(H * 0.72), 4, I]] },
   bronze: { R: BZ, b: 3, bands: (H) => [[8, 6, BZ], [H - 14, 6, BZ]], foot: VG },
-  glazed: { R: I, b: 3, bands: (H) => [[8, 5, BZ], [H - 13, 5, BZ]] },
-  dread: { R: I, b: 2, bands: (H) => [[8, 5, G], [H - 14, 5, G], [Math.round(H / 2) - 2, 4, CP]] },
+  glazed: { R: I, b: 3, lit: 2, bands: (H) => [[8, 5, BZ], [H - 13, 5, BZ]] },
+  gate: { R: Wd, b: 2, bands: (H) => [[1, 6, I], [H - 8, 7, I], [Math.round(H * 0.36), 6, I], [Math.round(H * 0.66), 6, I]] },
+  dread: { R: I, b: 2, lit: 2, bands: (H) => [[8, 5, G], [H - 14, 5, G], [Math.round(H / 2) - 2, 4, CP]] },
   slab: { R: St, b: 4, bands: (H) => [[3, 5, I], [H - 8, 5, I]], stone: 1 },
   marble: { R: M, b: 5, bands: (H) => [[6, 6, BZ], [H - 12, 6, BZ]], stone: 1 },
   crypt: { R: Hh, b: 4, bands: (H) => [[3, 5, I], [H - 8, 5, I]], stone: 1 },
 };
 function edge(kind, T, H) {
   const img = new Img(T, H), s = EDGE[kind], { R, b } = s;
-  for (let y = 0; y < H; y++) for (let i = 0; i < T; i++) { let c = i === 1 ? b + 1 : i === T - 2 ? b - 1 : b;
+  for (let y = 0; y < H; y++) for (let i = 0; i < T; i++) { let c = i === T - 2 ? b + (s.lit || 1) : i === 1 ? b - 1 : b;
     if (s.stone) { if (((y + 5) >> 2) % 6 === 0 && i > 1 && i < T - 2) c = b - 1; }                                // bedding lines in the stone, as short runs
     else if (i > 1 && i < T - 2 && (y >> 2) % 5 === 4) c = b - 1;                                                  // the grain's rings, or the hammer's laps
     img.px(i, y, idx(R, c)); }
-  for (const [by, bh, BR] of s.bands(H)) for (let j = 0; j < bh; j++) for (let i = 1; i < T - 1; i++) img.px(i, by + j, idx(BR, BR === R ? (j === 0 ? b + 2 : j === bh - 1 ? b - 1 : b + 1) : j === 0 ? 4 : j === bh - 1 ? 1 : i === 1 ? 4 : 3));
+  for (const [by, bh, BR] of s.bands(H)) for (let j = 0; j < bh; j++) for (let i = 1; i < T - 1; i++) img.px(i, by + j, idx(BR, BR === R ? (j === 0 ? b + 2 : j === bh - 1 ? b - 1 : i === T - 2 ? b + 2 : b + 1) : j === 0 ? 5 : j === bh - 1 ? 1 : i === T - 2 ? 5 : 3));
   if (s.foot) for (let j = 0; j < 5; j++) for (let i = 1; i < T - 1; i++) if ((i + j) % 3) img.px(i, H - 2 - j, s.foot[j > 3 ? 0 : 1]);
   rim(img, R[0]); return img;
 }
 
-const FACE = { oak, batten, panel, studded, iron, grille, bronze, glazed, dread, slab, marble, crypt };
+// ---------------------------------------------------------------- frames
+// Where a hand-made room paints no jamb for its door (src/doorkinds.js `frame`), the game stands this behind the
+// leaf: a post PW wide on the far side of the hinge from the leaf, with a plinth and a cap, and a head across the
+// top that reaches over the shut door. Drawn for a leaf that swings to +x; origin = the hinge at the door's head.
+const FRAME = { timber: { R: Wd, b: 3, PW: 6 }, hall: { R: Hh, b: 4, PW: 8 }, stone: { R: St, b: 4, PW: 8 } }, HEAD = 7, OVER = 12;
+function frame(mat, H) {
+  const { R, b, PW } = FRAME[mat], img = new Img(PW + OVER, H + HEAD);
+  for (let y = HEAD; y < H + HEAD; y++) for (let i = 0; i < PW; i++) { let c = i === 0 ? b - 2 : i === 1 ? b - 1 : i === PW - 1 ? b + 1 : b;
+    if (mat === 'timber') { if (i > 1 && i < PW - 1 && ((y * 3 + i * 5) % 17 < 5) && (y >> 2) % 3 === 0) c = b - 1; }             // grain, in short streaks
+    else if ((y - HEAD) % 16 === 15) c = b - 2;                                                                               // the post's courses
+    img.px(i, y, idx(R, c)); }
+  for (const [y0, h] of [[HEAD, 3], [H + HEAD - 6, 6]]) slabOf(img, 0, y0, PW + 1, h, R, b + 1);                              // cap and plinth, a pixel proud
+  slabOf(img, 0, 0, PW + OVER, HEAD, R, b + 1); for (let i = 0; i < PW + OVER; i++) img.px(i, HEAD - 1, idx(R, b - 2));       // the head
+  if (mat === 'timber') { rivet(img, 2, 2); rivet(img, PW + OVER - 4, 2); } else for (let i = PW + 5; i < PW + OVER; i += 9) for (let j = 1; j < HEAD - 1; j++) img.px(i, j, idx(R, b - 1));
+  rim(img, R[0]); return img;
+}
+export const FRAMES = Object.keys(FRAME);
+
+const FACE = { oak, batten, panel, studded, gate, iron, grille, bronze, glazed, dread, slab, marble, crypt };
 const shift = shifter(RAMPS);
 const banded = (img, d) => { const o = new Img(img.w, img.h); for (let i = 0; i < img.d.length; i++) { const c = img.d[i]; o.d[i] = c >>> 24 ? shift(c, d) : 0; } return o; };
 export const paintLeaf = (kind, D, H) => ({ face: FACE[kind](D, H), edge: edge(kind, KINDS[kind].T, H) });
 
-// Every leaf the game can ask for: `leaves` is a list of { kind, D, H } (tools/bake.mjs gathers it from every doorway
-// of every room with src/doorkinds.js leafOf). Frames <kind>_<D>x<H>_<face|edge>_<band>; meta.sizes lists the keys.
+// Every leaf the game can ask for: `leaves` is a list of { kind, D, H, frame? } (tools/bake.mjs gathers it from every
+// doorway of every room with src/doorkinds.js leafOf). Frames <kind>_<D>x<H>_<face|edge>_<band>, and frame_<mat>_<H>
+// for a post; meta.sizes lists the keys.
 export function bakeDoors(leaves, atlas = new Atlas(1024)) {
   const sizes = [];
-  for (const { kind, D, H } of leaves) { const key = `${kind}_${D}x${H}`; if (sizes.includes(key)) continue; sizes.push(key);
+  for (const { kind, D, H, frame: fr } of leaves) { const key = `${kind}_${D}x${H}`;
+    if (fr && FRAME[fr] && !sizes.includes(`frame_${fr}_${H}`)) { sizes.push(`frame_${fr}_${H}`); atlas.add(`frame_${fr}_${H}`, frame(fr, H), { ox: FRAME[fr].PW, oy: HEAD }); }
+    if (sizes.includes(key)) continue; sizes.push(key);
     for (const [p, img] of Object.entries(paintLeaf(kind, D, H))) for (let b = 0; b < 3; b++) atlas.add(`${key}_${p}_${b}`, banded(img, b - 2), { ox: 0, oy: 0 }); }
   return { atlas, meta: { sizes } };
 }
 
 // preview: node tools/art/door.mjs [out.png] [H] [D]   (every kind: its edge, then its face in each band, x4)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const H = +process.argv[3] || 64, D = +process.argv[4] || 28, S = 4, kinds = Object.keys(FACE), cell = D * 3 + 14 + 12, out = new Img(Math.ceil(kinds.length / 2) * cell * S, (H + 6) * 2 * S).clear(E.deep[2]);
-  kinds.forEach((k, n) => { const { face, edge: ed } = paintLeaf(k, D, H); let x0 = (n >> 1) * cell + 3; const y0 = (n & 1) * (H + 6) + 3;
+  const H = +process.argv[3] || 64, D = +process.argv[4] || 28, S = 4, kinds = Object.keys(FACE), cell = D * 3 + 14 + 12, out = new Img((Math.ceil(kinds.length / 2) * cell + 3 * 24) * S, (H + 10) * 2 * S).clear(E.deep[2]);
+  FRAMES.forEach((m, n) => { const im = frame(m, H); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const c = im.get(x, y); if (c >>> 24) out.rect((Math.ceil(kinds.length / 2) * cell + n * 24 + 2 + x) * S, (2 + y) * S, S, S, c); } });
+  kinds.forEach((k, n) => { const { face, edge: ed } = paintLeaf(k, D, H); let x0 = (n >> 1) * cell + 3; const y0 = (n & 1) * (H + 10) + 3;
     for (const im of [ed, banded(face, -2), banded(face, -1), face]) { for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const c = im.get(x, y); if (c >>> 24) out.rect((x0 + x) * S, (y0 + y) * S, S, S, c); } x0 += im.w + 3; } });
   out.save(process.argv[2] || '/tmp/door.png'); console.log('wrote', process.argv[2] || '/tmp/door.png', kinds.join(' '));
 }

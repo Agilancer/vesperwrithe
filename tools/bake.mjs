@@ -34,7 +34,7 @@ const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
 // asks for (src/doorkinds.js), its edge and its face in three light bands. Generated rooms are built here to be asked.
 { await import('../src/castle.js'); await import('../src/woods.js');
   const want = new Map();
-  for (const r of Object.values(ROOMS)) { if (r.gen && r.at) r.at(0, 0); for (const d of r.doors) { const l = leafOf(r, d); if (l) want.set(leafKey(l), l); } }
+  for (const r of Object.values(ROOMS)) { if (r.gen && r.at) r.at(0, 0); for (const d of r.doors) { const l = leafOf(r, d); if (l) want.set(leafKey(l) + (l.frame || ''), l); } }
   for (const k of Object.keys(KINDS)) want.set(`${k}_${GEN.D}x${GEN.H}`, { kind: k, D: GEN.D, H: GEN.H });   // every kind at the common size, used yet or not
   const doors = bakeDoors([...want.values()]); saveAtlas('door', doors.atlas, doors.meta); }
 // gear icons, spell effects and things thrown; then the familiars

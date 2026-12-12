@@ -4,7 +4,7 @@
 // Books are laid by rule but in SETS: runs of like volumes, a gap, a leaner, a few lying flat. No single-pixel noise.
 import { Img, rng, grid } from './px.mjs';
 import { ENV as E, HERO as HP, ZOMBIE as Z, INK } from './palette.mjs';
-import { idx, coursed, dressed, heroStone, column, archD, archRing, LightMap, shifter, damp, soot, banner, bellDevice, candlePools } from './env.mjs';
+import { idx, recessWall, coursed, dressed, heroStone, column, archD, archRing, LightMap, shifter, damp, soot, banner, bellDevice, candlePools } from './env.mjs';
 import { lancet } from './hall.mjs';
 import { solidPx } from './road.mjs';
 import { T, TILE } from '../../src/rooms.js';
@@ -158,12 +158,14 @@ export function paintLibrary(room) {
   // mirror, lit the same way: the jamb's east face takes the light)
   { const dT = 11 * TILE;
     for (let y = dT; y < FL; y++) for (let x = W - 30; x < W; x++) back.px(x, y, idx(D, y > FL - 7 ? 2 : x >= W - 12 ? 0 : 1));
+    recessWall(back, W - 30, W, dT, FL - 7, D);   // the passage's far wall, where the open leaf lies
     for (let x = W - 42; x < W; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : (W - 1 - x) % 18 === 17 ? 3 : 5));
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(W - 30 + i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));
     for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(W - 31 - i, y, idx(Hh, i === 0 ? 6 : i === 4 ? 2 : 4 - ((y - dT) % 14 === 13 ? 1 : 0))); }
   // the way in from the hall's gallery: the passage dark beyond, a lintel, a hanging jamb
   { const dT = 11 * TILE;
     for (let y = dT; y < FL; y++) for (let x = 0; x < 30; x++) back.px(x, y, idx(D, y > FL - 7 ? 2 : x < 12 ? 0 : 1));
+    recessWall(back, 0, 30, dT, FL - 7, D);
     for (let x = 0; x < 42; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : x % 18 === 17 ? 3 : 5));
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(29 - i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));
     for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(30 + i, y, idx(Hh, i === 0 ? 2 : i === 4 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0)));

@@ -5,8 +5,9 @@
 //
 //   SHUT   the leaf stands across its doorway, square to the picture, so all we see is its edge: a flat 2D side
 //          view T px thick, drawn straight from the atlas. No 3D is involved and no perspective shows.
-//   SWING  as he walks into it the leaf turns on its hinge and becomes a slab drawn with three.js
-//          (src/vendor/three.min.js, loaded on demand): the edge narrows, the face unfolds foreshortened beside it.
+//   SWING  when he walks INTO it (not when he merely looks at it) the leaf turns on its hinge and becomes a slab
+//          drawn with three.js (src/vendor/three.min.js, loaded on demand): the edge narrows, the face unfolds
+//          foreshortened beside it. He is held at it until it is open enough to pass: a heavy door costs a push.
 //   OPEN   it comes to rest flat, face to us (again a plain 2D picture); he walks through in front of it, and the
 //          door he comes out of on the far side shuts behind him with a slam and a puff of dust.
 //
@@ -20,11 +21,12 @@
 import { G } from './state.js';
 import { ART } from './assets.js';
 import { sfx } from './audio.js';
+import { held } from './input.js';
 import { spawnFx } from './fx.js';
 import { KINDS, leafOf, leafKey } from './doorkinds.js';
 
 const DCAM = 200;                                   // the eye's distance from the leaf's hinge, in world px
-const NEAR = 74;                                    // how close (px from the hinge, walking at it) he must be for a door to open
+const NEAR = 20, LEAD = 5;                          // a door opens to a man walking INTO it: within NEAR px, plus LEAD px for every px/tick of his speed
 const PASS = 55;                                    // degrees: open enough to walk through
 const CLEAR = 14;                                   // px past the hinge before the door he came out of may shut
 let THREE = null, failed = false, loading = null, gl = null, scene = null, cam = null, size = [0, 0];
@@ -78,36 +80,41 @@ const level = (l, p) => p.y > l.top + 10 && p.y <= l.bot + 2;
 
 export function updateDoors() {
   const p = G.player; if (!p || !G.leaves) return;
+  // an arena's doors are held shut while its portcullis is down (src/enemies.js: the fight)
+  const barred = G.ents && G.ents.some((e) => e.type === 'bar' && e.kind === 'portc' && !e.open);
   for (const l of G.leaves) {
-    const rel = p.x - l.hinge, dist = Math.abs(rel), at = level(l, p), K = l.K;
-    if (l.behind && (rel * -l.side > CLEAR || !at) && !G.cut) l.behind = false;
+    const mid = l.hinge + l.dir * l.T / 2, rel = p.x - mid, dist = Math.abs(rel), at = level(l, p), K = l.K, to = -Math.sign(rel);   // from the middle of the shut slab
+    // the door he came out of shuts the moment he is clear of it
+    if (l.behind && (rel * -l.side > CLEAR + l.T || !at)) { l.behind = false; l.want = false; l.hold = 0; }
     const going = G.cut && G.cut.out && G.cut.d === l.d;
-    // it opens to a man walking into it, from either side, and stays open while he stands in it
-    const wanted = l.behind || going || (at && !p.dead && dist < NEAR && (dist < 12 || p.face === -Math.sign(rel)));
-    if (wanted) { if (!l.want && l.a < 1) sfx(K.open); l.want = true; l.hold = 24; }
+    // It opens to a man walking into it, from either side: he must be moving at it or pushing at it, not just looking.
+    const push = to && p.face === to && ((to > 0 ? held.right : held.left) || p.vx * to > 0.3);
+    const wanted = l.behind || going || (!(l.arena && barred) && at && !p.dead && push && dist < NEAR + LEAD * Math.abs(p.vx));
+    if (wanted) { if (!l.want && l.a < 1) sfx(K.open); l.want = true; l.hold = 10; }
     else if (l.want && --l.hold <= 0) l.want = false;
     // the leaf is heavy: it gathers speed, strikes its stop and rebounds a little
     const pre = l.v; l.v = Math.max(-11, Math.min(10, l.v + (l.want ? K.acc : -K.acc * 1.1))); l.a += l.v;
     if (l.a >= 90) { l.a = 90; if (pre > 4) sfx(K.stop); l.v = Math.abs(l.v) > 1.2 ? -l.v * 0.3 : 0; }
     if (l.a <= 0) { l.a = 0; if (pre < -4) slam(l); l.v = Math.abs(l.v) > 1.2 ? -l.v * 0.22 : 0; }
     // a shut (or half-open) door is a wall, whichever side of it he is on
-    if (at && !G.cut && l.a < PASS && dist < 8) { const s = rel === 0 ? -l.side : Math.sign(rel); p.x = l.hinge + s * 8; if (Math.sign(p.vx) === -s) p.vx = 0; }
+    if (at && !G.cut && l.a < PASS && dist < 8) { const s = rel === 0 ? -l.side : Math.sign(rel); p.x = mid + s * 8; if (Math.sign(p.vx) === -s) p.vx = 0; }
   }
 }
 function slam(l) {
   sfx(l.K.shut); G.shake = Math.max(G.shake || 0, l.K.slam);
-  spawnFx('dust', l.hinge - l.side * 10, l.bot, { flip: l.side > 0 }); if (l.K.slam > 2) spawnFx('dust', l.hinge - l.side * 22, l.bot, { flip: l.side > 0 });
+  spawnFx('dust', l.hinge + l.dir * 10, l.bot, { flip: l.dir < 0 }); if (l.K.slam > 2) spawnFx('dust', l.hinge + l.dir * 22, l.bot, { flip: l.dir < 0 });
 }
 
 // ---- drawing
-// The slab in its pivot's own space: the hinge is the line x = 0, z = 0. Shut, the body runs from there straight
-// back into the screen (z 0 .. -D) and stands T thick on the side it will NOT swing to; turned 90 degrees its face
-// lies in the picture plane from the hinge to dir * D. Three's box faces: +x, -x, +y, -y, +z (the edge we see
-// when it is shut), -z.
+// The slab in its pivot's own space: the hinge is the line x = 0. The leaf hangs on the room-side face of its post:
+// shut, the body stands T thick on the side it WILL swing to and runs straight back into the screen (z 0 .. -D), so
+// the post beside it is never covered; turned 90 degrees its face lies in the picture plane from the hinge to
+// dir * D. (The pivot sinks T into the screen as it turns, so that face ends exactly in the plane, one texel to a
+// pixel.) Three's box faces: +x, -x, +y, -y, +z (the edge we see when it is shut), -z.
 function build(l) {
   const mats = []; for (let i = 0; i < 6; i++) mats.push(new THREE.MeshBasicMaterial({ alphaTest: 0.5 }));
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(l.T, l.H, l.D), mats), pivot = new THREE.Group();
-  mesh.position.set(-l.dir * l.T / 2, 0, -l.D / 2); pivot.add(mesh);
+  mesh.position.set(l.dir * l.T / 2, 0, -l.D / 2); pivot.add(mesh);
   Object.assign(l, { pivot, mesh, mats, bands: [] }); scene.add(pivot);
 }
 // which band each picture takes at this angle: the face comes out of deep shade as it turns to the light and to us,
@@ -116,25 +123,26 @@ const faceBand = (a) => (a < 16 ? 0 : a < 50 ? 1 : 2), edgeBand = (a) => (a > 72
 function dress(l) {
   const fi = l.dir > 0 ? 0 : 1, set = (i, part, b, mirror) => { const key = part + b; if (l.bands[i] === key) return; l.bands[i] = key; l.mats[i].map = texture(`${l.key}_${part}_${b}`, mirror); l.mats[i].needsUpdate = true; };
   set(fi, 'face', faceBand(l.a), l.dir < 0);           // three runs a -x face from the free edge to the hinge
-  set(4, 'edge', edgeBand(l.a), false);
+  set(4, 'edge', edgeBand(l.a), l.dir < 0);            // the edge's lit arris is on the room side
   for (const i of [1 - fi, 2, 3, 5]) set(i, 'edge', 0, false);   // the back, the caps and the free edge are never turned to this eye
 }
 
 export function drawDoors(ctx, cx, cy) {
   if (!G.leaves || !G.leaves.length) return;
   for (const l of G.leaves) {
-    const x0 = l.hinge - (l.dir > 0 ? l.T : l.D) - cx, y0 = l.top - cy, w = l.D + l.T;   // the box the leaf sweeps, on screen
+    const w = l.D + l.T, x0 = (l.dir > 0 ? l.hinge : l.hinge - w) - cx, y0 = l.top - cy;
+    if (l.frame) post(ctx, l, cx, cy);   // the box the leaf sweeps, on screen
     if (x0 + w < 0 || x0 > G.ww || y0 + l.H < 0 || y0 > G.wh) continue;
     const moving = l.a > 0.5 && l.a < 89.5;
     if (!moving || !ready()) { still(ctx, l, cx, cy, l.a >= (moving ? 45 : 89.5)); continue; }
     if (w > size[0] || l.H > size[1]) { size = [Math.max(size[0], (w + 31) & ~31), Math.max(size[1], (l.H + 31) & ~31)]; gl.setSize(size[0], size[1], false); }
     if (!l.pivot) build(l);
-    l.pivot.rotation.y = -l.dir * l.a * Math.PI / 180; dress(l);
+    const th = l.a * Math.PI / 180; l.pivot.rotation.y = -l.dir * th; l.pivot.position.z = -l.T * Math.sin(th); dress(l);
     for (const o of G.leaves) if (o.pivot) o.pivot.visible = o === l;
     // a view VW x VH centred on the hinge at the door's middle; only the leaf's own box of it is rendered
     const VW = 2 * w + 8, VH = l.H + 8;
     cam.fov = 2 * Math.atan(VH / 2 / DCAM) * 180 / Math.PI; cam.aspect = VW / VH; cam.position.set(0, 0, DCAM);
-    cam.setViewOffset(VW, VH, VW / 2 - (l.dir > 0 ? l.T : l.D), 4, size[0], size[1]); cam.updateProjectionMatrix();
+    cam.setViewOffset(VW, VH, VW / 2 - (l.dir > 0 ? 0 : w), 4, size[0], size[1]); cam.updateProjectionMatrix();
     gl.render(scene, cam);
     ctx.drawImage(gl.domElement, 0, 0, w, l.H, x0, y0, w, l.H);
   }
@@ -142,5 +150,11 @@ export function drawDoors(ctx, cx, cy) {
 // The door at rest, a plain 2D picture. Shut: its edge, standing in the doorway. Open: its face, flat beside it.
 function still(ctx, l, cx, cy, open) {
   if (open) ctx.drawImage(pic(`${l.key}_face_2`, l.dir < 0), (l.dir > 0 ? l.hinge : l.hinge - l.D) - cx, l.top - cy);
-  else ctx.drawImage(pic(`${l.key}_edge_2`, false), (l.dir > 0 ? l.hinge - l.T : l.hinge) - cx, l.top - cy);
+  else ctx.drawImage(pic(`${l.key}_edge_2`, l.dir < 0), (l.dir > 0 ? l.hinge : l.hinge - l.T) - cx, l.top - cy);
+}
+// A post and a head for the leaf to hang on, where the room's own art has none (leaf.frame): it stands on the far side
+// of the hinge from the leaf, its head reaching over the shut door.
+function post(ctx, l, cx, cy) {
+  const name = `frame_${l.frame}_${l.H}`, f = ART.atlases.door.frames[name]; if (!f) return;
+  const c = pic(name, l.dir < 0); ctx.drawImage(c, (l.dir > 0 ? l.hinge - f.ox : l.hinge - (f.w - f.ox)) - cx, l.top - f.oy - cy);
 }

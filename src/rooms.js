@@ -14,7 +14,7 @@ export class Room {
   up(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y - i, T.UP); if (floor !== undefined) this.solid(x + i, y - i + 1, x + i, floor); } return this; }
   down(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y + i, T.DOWN); if (floor !== undefined) this.solid(x + i, y + i + 1, x + i, floor); } return this; }
   ent(type, x, y, o = {}) { this.ents.push({ type, x: x * TILE + 8, y: y * TILE, ...o }); return this; }
-  // o.leaf = { hinge, top, kind?, D?, dir? } (px): the door hung in this doorway, hinged at x = hinge, its head at y = top (src/doorkinds.js
+  // o.leaf = { hinge, top, kind?, D?, out?, frame? } (px): the door hung in this doorway, hinged at x = hinge, its head at y = top (src/doorkinds.js
   // names the kinds and gives every generated doorway its leaf; src/doors.js swings them; tools/art/door.mjs paints them). `bare` or
   // `leaf: false` marks a way through the open air, the only kind with no door in it.
   door(x, y, w, h, to, tx, ty, o = {}) { this.doors.push({ x: x * TILE, y: y * TILE, w: w * TILE, h: h * TILE, to, tx: tx * TILE + 8, ty: ty * TILE, ...o }); return this; }
@@ -51,7 +51,7 @@ function road() {
   r.ent('chest', 28, 12, { item: 'dagger' });
   r.ent('chest', 114.5, 6, { item: 'mace' });
   r.ent('sign', 3, 16, { text: 'CASTLE VELSCOUR' });
-  r.door(166, 5, 2, 6, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 42, top: 92, kind: 'studded' } });   // the hall's great door, at the end of the gate passage
+  r.door(166, 5, 2, 6, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 65, top: 92, kind: 'studded', D: 36 } });   // the hall's great door, at the end of the gate passage
   return r;
 }
 
@@ -85,9 +85,9 @@ function hall() {
   r.ent('chest', 86, 27, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
-  r.door(0, 22, 1, 5, 'road', 164, 11, { leaf: { hinge: 38, top: 22 * TILE + 2 } });   // the great door again, from inside (its kind is named on the road's side)
-  r.door(111, 12, 1, 6, 'library', 1, 16, { leaf: { hinge: 112 * TILE - 38, top: 12 * TILE + 2 } });       // the gallery's east door
-  r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 38, top: 22 * TILE + 2 } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
+  r.door(0, 22, 1, 5, 'road', 164, 11, { leaf: { hinge: 38, top: 22 * TILE + 2, D: 36, out: true } });   // the great door again, from inside (its kind is named on the road's side)
+  r.door(111, 12, 1, 6, 'library', 1, 16, { leaf: { hinge: 112 * TILE - 38, top: 12 * TILE + 2, out: true } });       // the gallery's east door
+  r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 30, top: 22 * TILE + 2, out: true, frame: 'hall' } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
   return r;
 }
 
@@ -105,8 +105,8 @@ function library() {
   r.ent('candle', 44, 10); r.ent('candle', 56, 10);
   r.ent('npc', 18, 16, { who: 'librarian' });   // behind his desk
   r.ent('chest', 52, 10, { item: 'rimelance' });
-  r.door(0, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 30, top: 11 * TILE + 2 } });
-  r.door(63, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 30, top: 11 * TILE + 2 } });   // on into the stacks (src/castle.js leads it on)
+  r.door(0, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 30, top: 11 * TILE + 2, out: true } });
+  r.door(63, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 30, top: 11 * TILE + 2, out: true } });   // on into the stacks (src/castle.js leads it on)
   return r;
 }
 
