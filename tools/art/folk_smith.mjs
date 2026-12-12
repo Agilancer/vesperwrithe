@@ -5,10 +5,10 @@
 import { Img, grid, clamp, lerp } from './px.mjs';
 import { add, sub, vlerp, len, dir, band } from './rig.mjs';
 import { FOLK as F, HERO as P, ENV as E } from './palette.mjs';
-import { rb, dot, bodyPt, bodyFill, drawLeg, drawArm, panel, profileAt, headSet } from './folkrig.mjs';
+import { rb, rnd, dot, bodyPt, bodyFill, drawLeg, drawArm, panel, profileAt, headSet } from './folkrig.mjs';
 
 const SK = F.skinD, OL = F.olive, AP = F.apron, GR = F.grey, BT = F.apron, PK = F.pink, ST = P.stubble, IR = E.iron, WD = E.wood;
-export const B = { torso: 18, shDrop: 2.8, shN: 5.6, shF: 6.2, ua: 8.6, fa: 8.2, th: 13.6, sh: 13, ank: 3, hipN: 1.4, hipF: -1.2 };
+export const B = { torso: 18, shDrop: 2.8, shN: 6.4, shF: 6.8, ua: 8.6, fa: 8.2, th: 13.6, sh: 13, ank: 3, hipN: 1.4, hipF: -1.2 };
 export const STAND = 28.4;
 
 // ---------------------------------------------------------------- the head: three angles, pixelled by hand
@@ -84,41 +84,41 @@ export function hammer(L, T, hand, a, o = {}) {
   const u = dir(a), n = [-u[1], u[0]], butt = add(hand, u, -3), head = add(hand, u, 13);
   rb(L, [T(butt), T(add(head, u, 1))], [2, 2], band(WD, 3, { hi: 0.2, lo: 0.2 }), { flat: true });
   // the head: square across the handle, the face on the side the blow goes (o.face = +1: along n)
-  const fs = o.face ?? 1, h0 = add(head, n, -fs * 3.4), h1 = add(head, n, fs * 4.6);
-  rb(L, [T(h0), T(h1)], [5.2, 5.6], (s, uu, x, y) => (uu > len(sub(h1, h0)) - 1.6 ? IR[5] : s * fs * (u[0] > 0 ? 1 : -1) < -0.4 ? IR[2] : IR[uu < 1.5 ? 2 : 3]), { flat: true });
+  const fs = o.face ?? 1, h0 = add(head, n, -fs * 2.6), h1 = add(head, n, fs * 3.8);
+  rb(L, [T(h0), T(h1)], [4.2, 4.6], (s, uu, x, y) => (uu > len(sub(h1, h0)) - 1.6 ? IR[5] : s * fs * (u[0] > 0 ? 1 : -1) < -0.4 ? IR[2] : IR[uu < 1.5 ? 2 : 3]), { flat: true });
 }
 // The tongs: two long reins from the fist to a rivet, jaws past it that close on the bar. a = their way from the fist.
 // The bar itself is drawn by the game (it glows and cools): the anchor is the jaws' end.
-export function tongs(L, T, hand, a, o = {}) {
-  const u = dir(a), n = [-u[1], u[0]], riv = add(hand, u, 13), jaw = add(riv, u, 5.5), open = o.open || 0;
-  rb(L, [T(add(hand, n, 0.6)), T(add(riv, n, 0.5))], [1.6, 1.4], () => IR[3], { flat: true });
-  rb(L, [T(add(hand, n, -1.2)), T(add(riv, n, -0.5))], [1.6, 1.4], () => IR[2], { flat: true });
-  rb(L, [T(riv), T(add(jaw, n, 0.8 + open))], [1.8, 1.6], () => IR[4], { flat: true });
-  rb(L, [T(riv), T(add(jaw, n, -0.8 - open))], [1.8, 1.6], () => IR[2], { flat: true });
+export function tongs(L, T, hand, to, o = {}) {
+  const d = sub(to, hand), l = len(d) || 1, u = [d[0] / l, d[1] / l], n = [-u[1], u[0]], riv = add(hand, u, l * 0.7), open = o.open || 0;
+  rb(L, [T(add(hand, n, 0.5)), T(add(riv, n, 0.4))], [1.2, 1.1], () => IR[3], { flat: true });
+  rb(L, [T(add(hand, n, -1)), T(add(riv, n, -0.4))], [1.2, 1.1], () => IR[1], { flat: true });
+  rb(L, [T(riv), T(add(to, n, 0.7 + open))], [1.7, 1.5], () => IR[4], { flat: true });
+  rb(L, [T(riv), T(add(to, n, -0.7 - open))], [1.7, 1.5], () => IR[2], { flat: true });
   dot(L, T(riv), IR[5]);
-  return jaw;
+  return u;
 }
 
 // ---------------------------------------------------------------- the body
-const TORSO = [[-1.5, -5.4, 5.4], [3, -5.8, 6.8], [7, -6.2, 7.6], [11, -6.8, 7.8], [14.5, -7, 7], [16.8, -6, 5], [18.6, -3.4, 2.6]];
+const TORSO = [[-1.5, -6, 6], [3, -6.4, 7.6], [7, -6.8, 8.6], [11, -7.4, 8.8], [14.5, -7.8, 8], [16.8, -6.8, 5.8], [18.6, -3.8, 2.8]];
 export function drawSmith(Fr, g, p, T) {
-  const br = p.br || 0, far = { S: OL, skin: SK, sleeve: 'rolled', cuff: OL, w: [7, 6, 5], shape: p.handF || 'big', si: 1 };
-  const nearA = { S: OL, skin: SK, sleeve: 'rolled', cuff: OL, w: [7.6, 6.4, 5.2], shape: p.handN || 'big', si: 2 };
-  const holdOut = { jaw: null, hammer: null };
+  const br = p.br || 0, far = { S: OL, skin: SK, sleeve: 'rolled', cuff: OL, w: [7.8, 6.6, 5.4], shape: p.handF || 'big', si: 1 };
+  const nearA = { S: OL, skin: SK, sleeve: 'rolled', cuff: OL, w: [8.6, 7.2, 5.8], shape: p.handN || 'big', si: 2 };
+  const holdOut = { jaw: null, hammer: null, bar: null };
   const held = (L, side, hand, el) => { const h = side === 'N' ? p.holdN : p.holdF; if (!h) return; const fa = sub(hand, el), base = (Math.atan2(fa[0], fa[1]) * 180) / Math.PI;
-    if (h.k === 'hammer') { hammer(L, T, hand, h.abs ?? base + (h.a || 0), { face: h.face }); holdOut.hammer = add(hand, dir(h.abs ?? base + (h.a || 0)), 13); }
-    if (h.k === 'tongs') holdOut.jaw = tongs(L, T, hand, h.abs ?? base + (h.a || 0), h); };
+    if (h.k === 'hammer') { const a = h.to ? (Math.atan2(h.to[0] - hand[0], h.to[1] - hand[1]) * 180) / Math.PI : h.abs ?? base + (h.a || 0); hammer(L, T, hand, a, { face: h.face }); holdOut.hammer = add(hand, dir(a), 13); }
+    if (h.k === 'tongs') { const to = h.to || add(hand, dir(h.abs ?? base + (h.a || 0)), 14), u = tongs(L, T, hand, to, h), bu = h.barA !== undefined ? dir(h.barA) : u; holdOut.jaw = to; holdOut.bar = h.bar === false ? null : [to[0], to[1], to[0] + bu[0] * (h.barLen || 10), to[1] + bu[1] * (h.barLen || 10)]; } };
   // far arm and what it holds (behind the body unless he brings it across)
   const farArm = (L) => { drawArm(L, T, g.armF, true, far); held(L, 'F', g.armF.hand, g.armF.el); };
   if (!p.farFront) Fr.part(farArm);
-  Fr.part((L) => drawLeg(L, T, g.legF, true, { R: GR, boot: BT, w: [7.6, 6.4, 5.4], bootTop: 0.5, bi: 2, foot: 6.8 }), { sep: GR[0] });
-  Fr.part((L) => drawLeg(L, T, g.legN, false, { R: GR, boot: BT, w: [8, 6.8, 5.6], bootTop: 0.5, bi: 2, foot: 7 }), { sep: GR[0] });
+  Fr.part((L) => drawLeg(L, T, g.legF, true, { R: GR, boot: BT, w: [7.6, 6.4, 5.4], bootTop: 0.78, bi: 2, foot: 6.8 }), { sep: GR[0] });
+  Fr.part((L) => drawLeg(L, T, g.legN, false, { R: GR, boot: BT, w: [8, 6.8, 5.6], bootTop: 0.78, bi: 2, foot: 7 }), { sep: GR[0] });
   // the torso: a barrel of a chest over a belly, the apron's bib on the front, its strap over the far shoulder
   Fr.part((L) => bodyFill(L, Fr, g, [-1.5, 18.8], (u, v) => {
     const [bk, fr0] = profileAt(TORSO, u), fr = fr0 + (u > 8 && u < 15 ? br * 0.8 : 0); if (v < bk || v > fr) return 0;
     const bib = u < 15.2 && v > lerp(-1.2, 1.6, clamp((u - 4) / 11)), strap = u > 14 && Math.abs(v - lerp(1.4, -3.6, (u - 14) / 4.6)) < 1.1;
     if (u > 3.6 && u < 5.4) return v < bk + 1.6 ? AP[1] : v > fr - 1.6 ? AP[3] : AP[2];   // the apron's waist tie and his belt
-    if (bib) return v > fr - 1.4 ? AP[u > 10 ? 5 : 4] : v < lerp(-1.2, 1.6, clamp((u - 4) / 11)) + 1.2 ? AP[2] : u > 12.5 ? AP[4] : AP[3];
+    if (bib) return v > fr - 1.4 ? AP[u > 10 ? 4 : 3] : v < lerp(-1.2, 1.6, clamp((u - 4) / 11)) + 1.2 ? AP[1] : u > 12.5 ? AP[3] : AP[2];
     if (strap) return AP[3];
     if (v < bk + 1.8) return OL[1];
     if (u > 15.5) return OL[v > 1 ? 4 : 3];
@@ -129,7 +129,7 @@ export function drawSmith(Fr, g, p, T) {
   // the apron's skirt: from the tie down over the thighs to mid-shin, broad and stiff, scuffed pale where the iron rests
   Fr.part((L) => {
     const top = [4.2, -0.6, 6.6 + br * 0.3], hx = g.hip[0], lean = (p.lean || 0) * 0.1;
-    panel(L, T, g, top, [hx - 1.5 + lean, hx + 9.8 + lean * 2, 9 + (p.apronLift || 0)], AP, { base: 3, lit: 0.7, dark: 0.16, folds: [[0.42, 0.36, 0.05, -1]] });
+    panel(L, T, g, top, [hx - 0.8 + lean, hx + 9 + lean * 2, 15 + (p.apronLift || 0)], AP, { base: 2, lit: 0.74, dark: 0.16, folds: [[0.42, 0.36, 0.05, -1]] });
     const t = T(bodyPt(g, 2.6, 5.4)); L.px(t[0], t[1], AP[5]); L.px(t[0] - 1, t[1] + 1, AP[4]);
   }, { sep: AP[1] });
   // the head, and the scarf: a wrap about the thick neck, the knot behind it (the tail is the game's)
@@ -151,6 +151,6 @@ export function drawSmith(Fr, g, p, T) {
   if (p.farFront) Fr.part(farArm, { sep: OL[0] });
   Fr.part((L) => { drawArm(L, T, g.armN, false, nearA); held(L, 'N', g.armN.hand, g.armN.el); }, { sep: OL[0] });
   const R2 = (q) => q.map((v) => rnd(v));
-  Fr.anchors = { scarf: R2(add(kn, g.fr, -1.2)), jaw: holdOut.jaw && R2(holdOut.jaw), hammer: holdOut.hammer && R2(holdOut.hammer), head: hk };
+  Fr.anchors = { scarf: R2(add(kn, g.fr, -1.2)), jaw: holdOut.jaw && R2(holdOut.jaw), bar: holdOut.bar && holdOut.bar.map((v) => Math.round(v * 2) / 2), hammer: holdOut.hammer && R2(holdOut.hammer), hand: R2(g.armN.hand), head: hk };
 }
 export const SMITH = { id: 'homunculus', B, draw: drawSmith };
