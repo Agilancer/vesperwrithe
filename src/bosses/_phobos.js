@@ -7,8 +7,8 @@ const ZB = { x: 0, y: 0, face: 1 };
 export const zap = (F, x, y, w, h, dmg, fromX) => { ZB.x = fromX; ZB.y = 0; return F.strike(ZB, [x - fromX, y, w, h], dmg); };
 // is he inside the box (without hurting him)?
 export const inBox = (F, x, y, w, h) => { const p = F.p; return p.x + 6 > x && p.x - 6 < x + w && p.y > y && p.y - 54 < y + h; };
-// an anchor of the current frame ([x, y] from the feet, facing right) in world space, eased toward the next frame's
-export function anchor(e, F, key, ease = true) {
+// an anchor of the current frame ([x, y] from the feet, facing right) in world space (eased toward the next frame's if asked)
+export function anchor(e, F, key, ease = false) {
   const an = F.an(e); if (!an || !an[key]) return [e.x, e.y - 100];
   const i = F.frame(e), a = an[key][i] || [0, -100]; let x = a[0], y = a[1];
   if (ease && i + 1 < an.frames.length && an[key][i + 1]) {
