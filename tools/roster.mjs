@@ -41,13 +41,13 @@ for (const [fid, n] of fams) {
     const A = AS.ART.atlases[atl]; if (!A) return { error: 'atlas ' + atl + ' never loaded' };
     // the sheet
     const kinds = Object.keys(fam.kinds), cell = 2, rows = [];
-    let W = 0; for (const k of kinds) { const an = (A.kinds && A.kinds[k]) || {}; let w = 150; for (const a in an) { const f = A.frames[an[a].frames[0]]; w += (f ? f.w : 8) * cell + 10; } rows.push([k, an]); W = Math.max(W, w); }
-    const RH = kinds.map((k) => { const an = (A.kinds && A.kinds[k]) || {}; let h = 24; for (const a in an) { const f = A.frames[an[a].frames[0]]; if (f) h = Math.max(h, f.h * cell + 14); } return h; });
+    let W = 0; for (const k of kinds) { const an = (A.kinds && A.kinds[k]) || {}; let w = 150; for (const a in an) { if (!Array.isArray(an[a] && an[a].frames)) continue; const f = A.frames[an[a].frames[0]]; w += (f ? f.w : 8) * cell + 10; } rows.push([k, an]); W = Math.max(W, w); }
+    const RH = kinds.map((k) => { const an = (A.kinds && A.kinds[k]) || {}; let h = 24; for (const a in an) { if (!Array.isArray(an[a] && an[a].frames)) continue; const f = A.frames[an[a].frames[0]]; if (f) h = Math.max(h, f.h * cell + 14); } return h; });
     const c = document.createElement('canvas'); c.width = Math.max(300, W); c.height = RH.reduce((s, h) => s + h, 0) + 4; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
     x.fillStyle = '#5a5560'; x.fillRect(0, 0, c.width, c.height); let y = 0; const missing = [];
     rows.forEach(([k, an], i) => { x.fillStyle = i % 2 ? '#4d4853' : '#5a5560'; x.fillRect(0, y, c.width, RH[i]); x.fillStyle = '#fff'; x.font = '11px monospace'; x.fillText(k, 4, y + 12); x.fillStyle = '#ddd'; x.fillText(KINDS[k].name || '', 4, y + 24);
       let cx = 150; if (!Object.keys(an).length) missing.push(k);
-      for (const a in an) { const f = A.frames[an[a].frames[0]]; if (!f) { missing.push(k + '.' + a); continue; } x.drawImage(A.img, f.x, f.y, f.w, f.h, cx, y + 12, f.w * cell, f.h * cell); x.fillStyle = '#ccc'; x.font = '9px monospace'; x.fillText(a + ' ' + an[a].frames.length, cx, y + 10); cx += f.w * cell + 10; }
+      for (const a in an) { if (!Array.isArray(an[a] && an[a].frames)) continue; const f = A.frames[an[a].frames[0]]; if (!f) { missing.push(k + '.' + a); continue; } x.drawImage(A.img, f.x, f.y, f.w, f.h, cx, y + 12, f.w * cell, f.h * cell); x.fillStyle = '#ccc'; x.font = '9px monospace'; x.fillText(a + ' ' + an[a].frames.length, cx, y + 10); cx += f.w * cell + 10; }
       y += RH[i]; });
     const sheet = c.toDataURL();
     // behaviour: each kind alone, then killed
@@ -88,7 +88,7 @@ for (const area of areas) {
     const A = AS.ART.atlases[atl]; if (!A) return { error: 'atlas ' + atl + ' never loaded' };
     // sheet of every animation's frames (all of them, so the critics see the motion)
     const an = (A.kinds && A.kinds[B.id]) || {}; const cell = 1; let W = 0, H = 0, rows = [];
-    for (const a in an) { let w = 90, h = 0; for (const fn of an[a].frames) { const f = A.frames[fn]; if (f) { w += f.w * cell + 4; h = Math.max(h, f.h * cell); } } rows.push([a, w, h + 14]); W = Math.max(W, w); H += h + 14; }
+    for (const a in an) { if (!Array.isArray(an[a] && an[a].frames)) continue; let w = 90, h = 0; for (const fn of an[a].frames) { const f = A.frames[fn]; if (f) { w += f.w * cell + 4; h = Math.max(h, f.h * cell); } } rows.push([a, w, h + 14]); W = Math.max(W, w); H += h + 14; }
     const c = document.createElement('canvas'); c.width = Math.max(200, Math.min(4000, W)); c.height = Math.max(40, Math.min(4000, H)); const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#5a5560'; x.fillRect(0, 0, c.width, c.height);
     let y = 0; for (const [a, , h] of rows) { x.fillStyle = '#fff'; x.font = '10px monospace'; x.fillText(a, 4, y + 12); let cx = 90; for (const fn of an[a].frames) { const f = A.frames[fn]; if (!f) continue; x.drawImage(A.img, f.x, f.y, f.w, f.h, cx, y + 12, f.w, f.h); cx += f.w + 4; } y += h; }
     const sheet = c.toDataURL(), r = { anims: Object.keys(an), shots: 0, killed: false, err: null, woke: false, maxShots: 0, adds: 0 };
