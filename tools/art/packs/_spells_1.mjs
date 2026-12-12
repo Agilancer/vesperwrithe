@@ -166,28 +166,36 @@ function cluster(img, cx, cy, n, len, w, seed, o = {}) {
   return img;
 }
 
-// ---- FROST SHARD: a star of frost in the palm, three splinters fanned out, a shatter, rime where they break
+// ---- FROST SHARD: a star of frost in the palm, three long splinters of ice fanned out, each dragging a trail of frost
+// mist and glitter; where one breaks, a burst of crystal and a white star, and rime crystals standing on the floor
 P.frostshard = (add) => {
-  for (let i = 0; i < 3; i++) { const img = pad(18, 18), r = [3.5, 5.5, 7.5][i]; for (let k = 0; k < 6; k++) { const a = rad(k * 60 + 30); shard(img, 9, 9, 9 + Math.cos(a) * r, 9 + Math.sin(a) * r, 1.3 + i * 0.3, R.ice, { lo: 2, sh: 0.2 }); } outline(img, E.ice[1]); add('hand', img, 9, 9); }
+  for (let i = 0; i < 3; i++) { const img = pad(26, 26), r = [5, 8, 11][i]; for (let k = 0; k < 6; k++) { const a = rad(k * 60 + 30), l = k & 1 ? r * 0.7 : r; shard(img, 13, 13, 13 + Math.cos(a) * l, 13 + Math.sin(a) * l, 1.6 + i * 0.4, R.ice, { lo: 2, sh: 0.2 }); } outline(img, E.ice[1]); add('hand', img, 13, 13); }
   for (const deg of [-14, 0, 14]) for (let v = 0; v < 2; v++) {
-    const W = 44, Hh = 22, img = pad(W, Hh), ca = Math.cos(rad(deg)), sa = Math.sin(rad(deg)), tx = 38, ty = 11, bx = tx - ca * 23, by = ty - sa * 23;
-    const hf = heat(W, Hh); for (let k = 0; k < 2; k++) { const off = (k ? 2.2 : -2.2) + (v ? 0.8 : -0.4); hf.capsule(bx - ca * 3 - sa * off, by - sa * 3 + ca * off, bx - ca * (12 + v * 4 + k * 3) - sa * off, by - sa * (12 + v * 4 + k * 3) + ca * off, 1.2, 0.5, 0.5); }
-    const trail = clean(hf.img([E.ice[3], E.ice[4]], [0.25, 0.6], [E.ice[2], 0.02]));
-    shard(img, bx, by, tx, ty, 3.6, R.ice, { lo: 1, sh: 0.35 }); outline(img, E.ice[1], E.ice[3]); img.px(Math.round(tx - ca * 3), Math.round(ty - sa * 3 - 1), H.steel[4]);
-    trail.blit(img, 0, 0); withGhosts(add, 'shard', trail, tx, ty, E.ice[2]);
+    const W = 92, Hh = 40, img = pad(W, Hh), ca = Math.cos(rad(deg)), sa = Math.sin(rad(deg)), tx = 86, ty = 20, L2 = 36, bx = tx - ca * L2, by = ty - sa * L2;
+    // the mist behind it: a dithered wake that widens and thins, glitter in it
+    const hf = heat(W, Hh); for (let k = 0; k < 3; k++) { const off = (k - 1) * 3.2, l = 30 + k * 6 + v * 5; hf.capsule(bx - sa * off * 0.3, by + ca * off * 0.3, bx - ca * l - sa * off, by - sa * l + ca * off, 2.6, 4.5, 0.6, 0.5); }
+    const trail = clean(hf.img([E.ice[3], E.ice[4], E.ice[5]], [0.14, 0.3, 0.46], [E.ice[2], 0.02]));
+    trail.recolor((c, x, y) => (x < bx - 18 && (x + y) & 1 ? 0 : c));
+    for (let k = 0; k < 4; k++) { const u = (k + 0.5 + v * 0.5) / 4.5, x = Math.round(bx - ca * u * 40 + (hash(k, v, deg) - 0.5) * 8), y = Math.round(by - sa * u * 40 + (hash(k, v + 3, deg) - 0.5) * 8); trail.hline(x - 1, x + 1, y, H.steel[4]); trail.vline(x, y - 1, y + 1, H.steel[4]); }
+    const body = pad(W, Hh); shard(body, bx, by, tx, ty, 6.2, R.ice, { lo: 1, sh: 0.32 }); shard(body, bx + ca * 6 - sa * 4, by + sa * 6 + ca * 4, bx + ca * 20 - sa * 5, by + sa * 20 + ca * 5, 2.4, R.ice, { lo: 2 }); outline(body, E.ice[1], E.ice[3]);
+    body.line(Math.round(bx + ca * 4), Math.round(by + sa * 4 - 2), Math.round(tx - ca * 6), Math.round(ty - sa * 6 - 1), H.steel[4]);
+    trail.blit(body, 0, 0); withGhosts(add, 'shard', trail, tx, ty, E.ice[2]);
   }
-  for (let i = 0; i < 5; i++) {
-    const img = pad(34, 34), c = 17, r = [3, 7, 11, 14, 16][i], hf = heat(34, 34);
-    if (i < 2) hf.blob(c, c, 6 + i * 3, 6 + i * 3, 0.9, 0.8);
+  // the shatter: a white star, crystals flying out, a ring of frost, then glitter
+  for (let i = 0; i < 6; i++) {
+    const S2 = 80, c = 40, img = pad(S2, S2), hf = heat(S2, S2);
+    if (i < 3) { const r = [10, 7, 4][i]; hf.capsule(c - r * 2.4, c, c + r * 2.4, c, 1.6, 1.6, 1.2, 0.7); hf.capsule(c, c - r * 2.4, c, c + r * 2.4, 1.6, 1.6, 1.2, 0.7); hf.blob(c, c, r, r, 1.2, 0.6); }
+    if (i >= 1 && i < 5) hf.ring(c, c, 8 + i * 7, 8 + i * 7, 2 - i * 0.3, 0.6, (a) => hash(Math.floor((a + 4) * 5), i, 2) > 0.3);
     const fx = frostImg(hf);
-    if (i < 4) for (let k = 0; k < 6; k++) { const a = rad(k * 60 + 17 + i * 9), x = c + Math.cos(a) * r, y = c + Math.sin(a) * r + i * i * 0.4, s = [2.6, 2.4, 2, 1.5][i]; shard(img, x - Math.cos(a) * s * 1.6, y - Math.sin(a) * s * 1.6, x + Math.cos(a) * s * 1.6, y + Math.sin(a) * s * 1.6, s * 0.7, R.ice, { lo: 2 }); }
-    if (i === 0) cluster(img, c, c, 6, 7, 2.2, 3);
-    if (i < 4) outline(img, E.ice[1]);
-    fx.blit(img, 0, 0); add('shatter', i === 4 ? ghostCluster(c) : fx, c, c);
+    if (i < 5) for (let k = 0; k < 8; k++) { const a = rad(k * 45 + 12 + (k & 1) * 10), r = 6 + i * 6 + (k & 1) * 3, x = c + Math.cos(a) * r, y = c + Math.sin(a) * r + i * i * 0.5, s = [3.6, 3.4, 3, 2.4, 1.8][i]; shard(img, x - Math.cos(a) * s * 1.8, y - Math.sin(a) * s * 1.8, x + Math.cos(a) * s * 1.8, y + Math.sin(a) * s * 1.8, s * 0.7, R.ice, { lo: 2 }); }
+    if (i === 0) cluster(img, c, c, 7, 11, 3, 3);
+    if (i < 5) outline(img, E.ice[1]);
+    fx.blit(img, 0, 0); if (i === 5) for (let k = 0; k < 8; k++) { const a = rad(k * 45 + 30), x = Math.round(c + Math.cos(a) * 34), y = Math.round(c + Math.sin(a) * 34 + 10); fx.rect(x, y, 2, 2, E.ice[k & 1 ? 4 : 5]); }
+    add('shatter', fx, c, c);
   }
-  // rime: a frost flower where a shard broke, fading in steps
-  const rime = pad(18, 18); for (let k = 0; k < 6; k++) { const a = rad(k * 60 + 15), l = k & 1 ? 6 : 8; shard(rime, 9, 9, 9 + Math.cos(a) * l, 9 + Math.sin(a) * l, 1.5, R.ice, { lo: 2, sh: 0.25 }); } outline(rime, E.ice[1]);
-  for (const img of steps(rime)) add('rime', img, 9, 9);
+  // rime: crystals standing on the floor where it broke, fading in steps
+  const rime = pad(40, 26); cluster(rime, 20, 24, 7, 18, 3, 8, { from: 200, span: 140 }); rime.recolor((c, x, y) => (y > 24 ? 0 : c)); outline(rime, E.ice[1]);
+  for (const img of steps(rime)) add('rime', img, 20, 24);
 };
 const ghostCluster = (c) => { const img = pad(34, 34); for (let k = 0; k < 6; k++) { const a = rad(k * 60 + 50), x = c + Math.cos(a) * 15, y = c + Math.sin(a) * 15 + 7; img.rect(Math.round(x), Math.round(y), 2, 2, E.ice[k & 1 ? 4 : 5]); } return img; };
 
@@ -325,12 +333,21 @@ P.thunderring = (add) => {
 // ================================================================ HOLY
 const HOLY_CUTS = [0.1, 0.24, 0.4, 0.56, 0.72, 0.88];
 const holyImg = (hf, glow = true) => clean(hf.img(R.holy, HOLY_CUTS, glow ? [E.gold[1], 0.001] : null));
-// ---- VESPER LIGHT: a slow light with turning rays, and a cross of light where it finds them
+// ---- VESPER LIGHT: a slow star of evening light, its long rays turning, a ring about it, motes in its wake; where it
+// finds them a great cross of light stands up and rings go out from it
 P.vesperlight = (add) => {
-  for (let i = 0; i < 4; i++) { const hf = heat(28, 28), c = 14, a0 = (i * 22.5); hf.blob(c, c, 5, 5, 1.25, 0.6); hf.blob(c, c, 8, 8, 0.45, 1); for (let k = 0; k < 4; k++) { const a = rad(a0 + k * 90), l = k & 1 ? 9 : 12; hf.capsule(c, c, c + Math.cos(a) * l, c + Math.sin(a) * l, 1.8, 0.4, 0.85); } for (let k = 0; k < 4; k++) { const a = rad(a0 + 45 + k * 90); hf.capsule(c, c, c + Math.cos(a) * 6, c + Math.sin(a) * 6, 1.2, 0.4, 0.7); } withGhosts(add, 'orb', holyImg(hf), c, c, E.gold[1]); }
-  for (let i = 0; i < 6; i++) { const hf = heat(64, 64), c = 32, L2 = [10, 22, 30, 30, 24, 16][i], w = [3, 3.4, 3, 2.2, 1.5, 1][i], pk = [1.3, 1.2, 1, 0.8, 0.6, 0.45][i]; hf.capsule(c, c - L2, c, c + L2 * 0.6, w, w, pk, 0.7); hf.capsule(c - L2 * 0.7, c - 2, c + L2 * 0.7, c - 2, w * 0.8, w * 0.8, pk, 0.7); if (i < 3) hf.blob(c, c - 2, 8 - i * 2, 8 - i * 2, 1.2, 0.6); if (i >= 2) hf.ring(c, c - 2, 8 + i * 4, 8 + i * 4, 1.2, 0.7 - i * 0.08, (a) => hash(Math.floor((a + 4) * 4), i, 3) > 0.3); add('flare', holyImg(hf), c, c); }
-  const mark = pad(26, 7); mark.fill(0, 0, 25, 6, (x, y) => { const d = Math.hypot((x + 0.5 - 13) / 12, (y + 0.5 - 3.5) / 3); return Math.abs(d - 0.82) < 0.16 ? (y < 3 ? E.gold[3] : E.gold[2]) : 0; });
-  for (const im of steps(clean(mark))) add('mark', im, 13, 4);
+  for (let i = 0; i < 6; i++) { const S2 = 56, c = 28, hf = heat(S2, S2), a0 = i * 15; hf.blob(c, c, 6.5, 6.5, 1.3, 0.6); hf.blob(c, c, 11, 11, 0.42, 1);
+    for (let k = 0; k < 4; k++) { const a = rad(a0 + k * 90), l = k & 1 ? 17 : 24; hf.capsule(c, c, c + Math.cos(a) * l, c + Math.sin(a) * l, 2.4, 0.5, 0.95); }
+    for (let k = 0; k < 4; k++) { const a = rad(a0 + 45 + k * 90); hf.capsule(c, c, c + Math.cos(a) * 11, c + Math.sin(a) * 11, 1.5, 0.4, 0.75); }
+    hf.ring(c, c, 15, 15, 1.1, 0.5, (a) => ((a + rad(a0 * 2) + 10) % 1.57) < 1.1);
+    withGhosts(add, 'orb', holyImg(hf), c, c, E.gold[1]); }
+  for (let i = 0; i < 8; i++) { const W = 120, Hh = 150, c = 60, cy = 96, hf = heat(W, Hh), L2 = [16, 46, 80, 90, 88, 76, 58, 40][i], w = [4, 5, 4.5, 4, 3.2, 2.4, 1.6, 1.1][i], pk = [1.3, 1.3, 1.2, 1.05, 0.9, 0.75, 0.6, 0.48][i];
+    hf.capsule(c, cy - L2, c, cy + L2 * 0.45, w, w, pk, 0.7); hf.capsule(c - L2 * 0.5, cy - 12, c + L2 * 0.5, cy - 12, w * 0.8, w * 0.8, pk, 0.7);
+    if (i < 4) hf.blob(c, cy - 12, 14 - i * 3, 14 - i * 3, 1.2, 0.6);
+    if (i >= 2) for (const [r, th] of [[10 + i * 7, 1.6], [i * 5, 1.1]]) if (r > 6) hf.ring(c, cy - 12, r, r * 0.9, th, 0.85 - i * 0.07, (a) => hash(Math.floor((a + 4) * 4), i, 3) > 0.25);
+    const img = holyImg(hf, i < 6); if (i >= 6) img.recolor((col, x, y) => ((x + y) & 1 ? 0 : col)); add('flare', img, c, cy); }
+  const mark = pad(40, 9); mark.fill(0, 0, 39, 8, (x, y) => { const d = Math.hypot((x + 0.5 - 20) / 19, (y + 0.5 - 4.5) / 4); return Math.abs(d - 0.82) < 0.14 ? (y < 4 ? E.gold[3] : E.gold[2]) : Math.abs(x + 0.5 - 20) < 1.2 && d < 0.6 ? E.gold[3] : 0; });
+  for (const im of steps(clean(mark))) add('mark', im, 20, 5);
 };
 // ---- SANCTUS: the bell over him tolls; holy fire comes down out of the dark on every one of them in sight
 function holyColumn(W, Hh, t, seed) {
@@ -371,9 +388,13 @@ P.benediction = (add) => {
   for (let i = 0; i < 4; i++) { const img = pad(12, 12), a = rad(-60 + [0, 20, 40, 20][i]), c = 6; const hf = heat(12, 12); hf.capsule(c - Math.cos(a) * 4, c - Math.sin(a) * 4, c + Math.cos(a) * 4, c + Math.sin(a) * 4, 0.6, 2, 1, 0.7); img.blit(clean(hf.img(moon, [0.1, 0.3, 0.5, 0.7, 0.85])), 0, 0); add('feather', img, c, c); }
   for (let i = 0; i < 6; i++) { const hf = heat(64, 20), rx = 10 + i * 5, ry = 3 + i * 0.9; hf.ring(32, 10, rx, ry, [2.2, 2, 1.8, 1.5, 1.2, 1][i], [1.2, 1.1, 1, 0.85, 0.7, 0.55][i]); if (i < 2) hf.blob(32, 10, 12, 4, 1, 0.8); add('halo', holyImg(hf, false), 32, 10); }
 };
-// ---- HALO WARD: a great halo comes down over him and splits in three; the three turn about him
+// ---- HALO WARD: a shaft of light comes down on him and a great halo with it, which breaks into three that turn about him
 P.haloward = (add) => {
-  for (const w of [7, 5.5, 3.6, 1.6]) { const hf = heat(20, 20); hf.ring(10, 10, Math.max(0.9, w), 7, 1.3, 1); add('halo', holyImg(hf, false), 10, 10); }
-  for (let i = 0; i < 5; i++) { const hf = heat(60, 18); hf.ring(30, 9, 24 - i * 2, 6 - i * 0.4, [2.2, 1.8, 1.6, 1.6, 1.4][i], [1.3, 1.1, 1, 0.9, 0.8][i]); add('big', holyImg(hf), 30, 9); }
-  for (let i = 0; i < 4; i++) { const hf = heat(30, 30), c = 15; hf.blob(c, c, 5 - i, 5 - i, 1.3, 0.6); for (let k = 0; k < 4; k++) { const a = rad(45 + k * 90 + i * 10); hf.capsule(c, c, c + Math.cos(a) * (6 + i * 3), c + Math.sin(a) * (6 + i * 3), 1.6 - i * 0.3, 0.4, 1 - i * 0.2); } add('flash', holyImg(hf), c, c); }
+  for (const w of [10, 8, 5.5, 2.4]) { const hf = heat(28, 28); hf.ring(14, 14, Math.max(1.2, w), 10, 1.6, 1.15); add('halo', holyImg(hf, false), 14, 14); }
+  for (let i = 0; i < 6; i++) { const hf = heat(110, 30); hf.ring(55, 15, 48 - i * 5, 11 - i * 0.9, [2.8, 2.4, 2.2, 2, 1.8, 1.6][i], [1.35, 1.2, 1.1, 1, 0.9, 0.8][i]); add('big', holyImg(hf), 55, 15); }
+  for (let i = 0; i < 4; i++) { const hf = heat(40, 40), c = 20; hf.blob(c, c, 7 - i * 1.5, 7 - i * 1.5, 1.3, 0.6); for (let k = 0; k < 4; k++) { const a = rad(45 + k * 90 + i * 10); hf.capsule(c, c, c + Math.cos(a) * (9 + i * 4), c + Math.sin(a) * (9 + i * 4), 2 - i * 0.4, 0.4, 1 - i * 0.2); } add('flash', holyImg(hf), c, c); }
+  // the shaft that brings it down: light that pours down onto him, then thins away
+  for (let i = 0; i < 5; i++) { const W = 60, Hh = 200, cx = 30, hf = heat(W, Hh), hw = [18, 22, 20, 14, 8][i];
+    hf.each((x, y) => { const n = loopN(x / 6, y / 9, i / 5, 0, -6, 4); return (1 - Math.abs(x + 0.5 - cx) / hw) * (0.5 + 0.6 * (y / Hh)) * 1.2 - (n - 0.45) * 0.6; });
+    const img = holyImg(hf, true); if (i >= 3) img.recolor((col, x, y) => ((x + y) & 1 ? 0 : col)); add('shaft', img, cx, Hh); }
 };
