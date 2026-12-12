@@ -133,3 +133,6 @@ export const bay = (x, y) => [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13,
 // ---------------------------------------------------------------- the kit's prop helpers
 // build a prop: w x h, painter(img) -> optional extra; then the selective outline
 export function prop(w, h, fn, OL, o = {}) { const img = new Img(w, h); fn(img); if (OL) outline(img, OL, o); if (o.after) o.after(img); return img; }
+// the castle's device, the bell (9 x 10), centred on cx; the X cells take the light
+const BELLG = ['....x....', '...xXx...', '..xxxXx..', '..xxxXx..', '..xxxXx..', '.xxxxXXx.', '.xxxxXXx.', 'xxxxxxxXx', '.........', '...xX....'];
+export function bellG(img, cx, y, R, b) { BELLG.forEach((row, j) => { for (let i = 0; i < 9; i++) { const ch = row[i]; if (ch !== '.') img.px(cx - 4 + i, y + j, idx(R, b + (ch === 'X' ? 1 : 0))); } }); }
