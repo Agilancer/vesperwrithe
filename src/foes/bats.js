@@ -25,16 +25,16 @@ export default {
   kinds: {
     duskbat: { name: 'Dusk Bat', areas: ['cloister', 'undercroft', 'chapel', 'stacks', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 7, atk: 6, xp: 4, gold: [0, 2], w: 6, h: 20, fly: true, spawn: 'ceiling', weak: ['wind', 'fire'], touch: 0.7, reel: 12 },
     flitter: { name: 'Belfry Flitter', areas: ['cloister', 'chapel', 'clock', 'ramparts', 'keep'], hp: 3, atk: 5, xp: 2, gold: [0, 1], w: 5, h: 14, fly: true, spawn: 'wave', weak: ['wind'], touch: 0.8 },
-    broodmother: { name: 'Brood Mother', areas: ['darkwood', 'aqueduct', 'ossuary', 'oubliette', 'menagerie'], hp: 60, atk: 10, xp: 32, gold: [4, 12], w: 18, h: 44, fly: true, spawn: 'air', rare: 0.5, weak: ['fire', 'storm'], touch: 0.5, reel: 6 },
-    vampbat: { name: 'Vampire Bat', areas: ['darkwood', 'chapel', 'mirrors', 'oubliette', 'keep', 'spire'], hp: 14, atk: 8, xp: 10, gold: [1, 4], w: 7, h: 22, fly: true, spawn: 'air', weak: ['holy', 'fire'], resist: ['blood', 'dark'], touch: 0.5 },
-    screecher: { name: 'Screech Bat', areas: ['darkwood', 'stacks', 'aqueduct', 'ossuary', 'observatory', 'oubliette'], hp: 12, atk: 8, xp: 9, gold: [1, 3], w: 7, h: 22, fly: true, spawn: 'air', weak: ['wind'], touch: 0.5 },
+    broodmother: { name: 'Brood Mother', areas: ['woods', 'aqueduct', 'ossuary', 'oubliette', 'menagerie'], hp: 60, atk: 10, xp: 32, gold: [4, 12], w: 18, h: 44, fly: true, spawn: 'air', rare: 0.5, weak: ['fire', 'storm'], touch: 0.5, reel: 6 },
+    vampbat: { name: 'Vampire Bat', areas: ['woods', 'chapel', 'mirrors', 'oubliette', 'keep', 'spire'], hp: 14, atk: 8, xp: 10, gold: [1, 4], w: 7, h: 22, fly: true, spawn: 'air', weak: ['holy', 'fire'], resist: ['blood', 'dark'], touch: 0.5 },
+    screecher: { name: 'Screech Bat', areas: ['woods', 'stacks', 'aqueduct', 'ossuary', 'observatory', 'oubliette'], hp: 12, atk: 8, xp: 9, gold: [1, 3], w: 7, h: 22, fly: true, spawn: 'air', weak: ['wind'], touch: 0.5 },
     lanternbat: { name: 'Ember Bat', areas: ['undercroft', 'foundry', 'oubliette', 'keep'], hp: 12, atk: 9, xp: 10, gold: [1, 4], w: 7, h: 24, fly: true, spawn: 'air', weak: ['ice'], immune: ['fire'], touch: 0.5 },
-    batswarm: { name: 'Bat Cloud', areas: ['darkwood', 'undercroft', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 16, atk: 4, xp: 12, gold: [1, 4], w: 14, h: 28, fly: true, spawn: 'air', weak: ['fire', 'wind', 'storm'], touch: 0.6, reel: 0, bloodless: true },
+    batswarm: { name: 'Bat Cloud', areas: ['woods', 'undercroft', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 16, atk: 4, xp: 12, gold: [1, 4], w: 14, h: 28, fly: true, spawn: 'air', weak: ['fire', 'wind', 'storm'], touch: 0.6, reel: 0, bloodless: true },
     gargoyle: { name: 'Gargoyle', areas: ['cloister', 'chapel', 'clock', 'ramparts', 'keep', 'spire'], hp: 36, atk: 12, def: 2, xp: 24, gold: [3, 9], w: 10, h: 30, fly: true, spawn: 'place', armour: true, touch: 0.4, ...STONE },
     grotesque: { name: 'Rainspout Grotesque', areas: ['cloister', 'chapel', 'aqueduct', 'ramparts'], hp: 30, atk: 9, def: 2, xp: 16, gold: [2, 6], w: 10, h: 30, spawn: 'place', armour: true, touch: 0.3, ...STONE },
-    harpy: { name: 'Harpy', areas: ['darkwood', 'menagerie', 'clock', 'observatory', 'ramparts'], hp: 26, atk: 10, xp: 18, gold: [2, 7], w: 9, h: 40, fly: true, spawn: 'air', weak: ['storm', 'fire'], touch: 0.4 },
+    harpy: { name: 'Harpy', areas: ['woods', 'menagerie', 'clock', 'observatory', 'ramparts'], hp: 26, atk: 10, xp: 18, gold: [2, 7], w: 9, h: 40, fly: true, spawn: 'air', weak: ['storm', 'fire'], touch: 0.4 },
     cherub: { name: 'Stone Cherub', areas: ['cloister', 'chapel', 'mirrors'], hp: 18, atk: 8, def: 1, xp: 12, gold: [1, 5], w: 8, h: 34, fly: true, spawn: 'air', touch: 0.4, reel: 5, ...STONE },
-    crow: { name: 'Carrion Crow', areas: ['darkwood', 'cloister', 'ossuary', 'menagerie', 'ramparts'], hp: 6, atk: 5, xp: 3, gold: [0, 2], w: 6, h: 14, spawn: 'edge', weak: ['wind', 'storm'], touch: 0.4 },
+    crow: { name: 'Carrion Crow', areas: ['woods', 'cloister', 'ossuary', 'menagerie', 'ramparts'], hp: 6, atk: 5, xp: 3, gold: [0, 2], w: 6, h: 14, spawn: 'edge', weak: ['wind', 'storm'], touch: 0.4 },
   },
 
   init(e, F) {
