@@ -50,7 +50,7 @@ export function spawnRoom() {
   const pools = G.art.pools || [];
   G.foeShots = []; G.save.bosses = G.save.bosses || {};
   for (const e of G.room.ents) {
-    if (e.type === 'foe') { placeFoe(e, roomLv(G.room)); continue; }   // set in the room: sentries, things that wait
+    if (e.type === 'foe') { placeFoe(e, e.lv ?? roomLv(G.room)); continue; }   // a set piece may stand above the room's level (src/woods.js)   // set in the room: sentries, things that wait
     const o = { ...e, t: irnd(0, 60) };
     if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
@@ -330,9 +330,39 @@ function drawBar(ctx, e, cx, cy) {
   else if (k === 'spirit') { const lv = e.open ? 3 : 8 + Math.round(Math.sin(e.t * 0.1) * 2); veil(ctx, x0 - 2, y0, w + 4, h, '#c995ff', lv); veil(ctx, x0 + w / 2 - 2, y0, 4, h, '#ffffff', e.open ? 3 : 10); }
   else if (k === 'fake' && e.open) { const m = themeMeta(G.room.theme); veil(ctx, x0, y0, w, h, m.lit || '#b9c4d6', 3); ctx.fillStyle = m.lit || '#b9c4d6'; for (let i = 0; i < w; i += 2) { ctx.fillRect(x0 + i, y0, 1, 1); ctx.fillRect(x0 + i, y0 + h - 1, 1, 1); } }
 }
+// The Gallowswood's rivers (src/woods.js: liquids with look 'woods') are drawn in two passes, both in hard bands of the
+// water and moon ramps, never a dither: behind everyone the body of the river in three depth bands (each step wavering
+// in clusters), with the moon's streak laid on it under the moon (the sky's moon stands at x 401 of every 512); over
+// everyone only its lit surface edge and a few drifting ripple streaks, so what stands in it is seen in it.
+const WOOD_W = ['#152850', '#0c1632', '#060a1c'], WOOD_S = ['#234474', '#3d6cc0', '#74a8e8'], WOOD_M = ['#c9cbc4', '#ecebd2'];
+const woodsWater = (l, cx, cy) => ({ x0: l.x0 * TILE - cx, y0: l.y0 * TILE - cy, w: (l.x1 - l.x0 + 1) * TILE, h: (l.y1 - l.y0 + 1) * TILE });
+export function drawLiquidsBack(ctx, cx, cy) {
+  const r = G.room; if (!r.gen || !r.liquids || !r.liquids.length) return;
+  for (const l of r.liquids) { if (l.look !== 'woods') continue;
+    const { x0, y0, w, h } = woodsWater(l, cx, cy), wade = !!l.wade, b1 = wade ? 6 : Math.max(6, Math.round(h * 0.3)), b2 = wade ? 11 : Math.max(b1 + 4, Math.round(h * 0.64));
+    ctx.fillStyle = WOOD_W[0]; ctx.fillRect(x0, y0 + 2, w, h - 2);
+    for (let x = 0; x < w; x += 8) { const k = (l.x0 * TILE + x) >> 3, d1 = (k * 7 + (G.tick >> 5)) % 3 - 1, d2 = (k * 5 + 1 + (G.tick >> 6)) % 3 - 1;
+      ctx.fillStyle = WOOD_W[1]; ctx.fillRect(x0 + x, y0 + b1 + d1, Math.min(8, w - x), h - b1 - d1);
+      if (!wade) { ctx.fillStyle = WOOD_W[2]; ctx.fillRect(x0 + x, y0 + b2 + d2, Math.min(8, w - x), h - b2 - d2); } }
+    // the moon on the water: short bars under it, wide near the surface and narrowing down, trembling
+    // the bed: the deepest water darkens again over it (a last hard band), and silt hangs in it, drifting
+    if (!wade && h > 40) { const b3 = h - 7; for (let x = 0; x < w; x += 8) { const d3 = ((l.x0 * TILE + x) >> 3) % 2; ctx.fillStyle = '#04030c'; ctx.fillRect(x0 + x, y0 + b3 + d3, Math.min(8, w - x), h - b3 - d3); }
+      ctx.fillStyle = WOOD_W[1]; for (let k = 0; k < w / 28; k++) { const sx = (k * 53 + Math.round(G.tick * 0.12) + (k % 3) * 17) % w, sy = b2 + 3 + ((k * 11 + (G.tick >> 4)) % Math.max(1, h - b2 - 12)); ctx.fillRect(x0 + sx, y0 + sy, Math.min(3, w - sx), 1); } }
+    for (let mx = 401; mx < G.ww + 40; mx += 512) { if (mx < x0 - 20 || mx > x0 + w + 20) continue;
+      for (let j = 0, y = 4; y < Math.min(h - 3, wade ? 12 : 44); j++, y += 3) { const bw = Math.max(3, 14 - j * 1.4 + Math.sin(G.tick * 0.07 + j * 1.7) * 2), bx = Math.round(mx - bw / 2 + Math.sin(G.tick * 0.05 + j * 2.3) * 2);
+        const a = Math.max(x0, bx), e = Math.min(x0 + w, Math.round(bx + bw)); if (e <= a) continue; ctx.fillStyle = j < 2 ? WOOD_M[1] : j < 5 ? WOOD_M[0] : j < 8 ? WOOD_S[2] : WOOD_S[1]; ctx.fillRect(a, y0 + y, e - a, 1); } }
+  }
+}
 export function drawLiquids(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids.length) return;
   for (const l of r.liquids) {
+    if (l.look === 'woods') {   // over everyone: the lit surface, wavering in runs of six, and the ripples drifting with the stream
+      const { x0, y0, w, h } = woodsWater(l, cx, cy);
+      for (let x = 0; x < w; x += 6) { const yy = Math.round(Math.sin((l.x0 * TILE + x + G.tick * 0.5) * 0.05)), ww = Math.min(6, w - x); ctx.fillStyle = WOOD_S[2]; ctx.fillRect(x0 + x, y0 + yy, ww, 1); ctx.fillStyle = WOOD_S[1]; ctx.fillRect(x0 + x, y0 + yy + 1, ww, 1); }
+      ctx.fillStyle = WOOD_S[0];
+      for (let y = 7, j = 0; y < h - 2; y += 6, j++) for (let k = 0; k < w / 40; k++) { const len = 6 + ((k * 13 + j * 7) % 10), x = ((k * 40 + j * 23 + Math.round(G.tick * (0.25 + (j % 3) * 0.1))) % w); ctx.fillRect(x0 + x, y0 + y, Math.min(len, w - x), 1); }
+      continue;
+    }
     const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE, lava = l.kind === 'lava';
     veil(ctx, x0, y0 + 2, w, h - 2, lava ? '#c83a0c' : '#152850', lava ? 12 : 10); veil(ctx, x0, y0 + 6, w, h - 6, lava ? '#7a1608' : '#060a1c', lava ? 6 : 5);
     ctx.fillStyle = lava ? '#ffc23c' : '#3d6cc0'; for (let x = 0; x < w; x += 8) { const yy = Math.round(Math.sin((x + G.tick * (lava ? 0.6 : 1.2)) * 0.09) * 1.2); ctx.fillRect(x0 + x, y0 + yy, 6, 1); }

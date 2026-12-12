@@ -20,6 +20,17 @@ function spring(e, F, vy, vmax) {
   return false;
 }
 function swipe(e, F) { if (e.state !== 'attack') return false; blow(e, F); if (once(e, F) === 0) F.sfx('swing'); done(e, F, 40); return true; }
+// set on a bough to wait (a pack in the crowns, src/woods.js: placed with opt.perch): still, watching, till he passes
+// under it; then it drops through the bough on to him, claws out, and the hunt goes on from where it lands
+function perched(e, F) {
+  if (!e.perch) return false;
+  F.face(e); if (e.state !== 'idle') go(e, F, 'idle');
+  const dx = Math.abs(F.dx(e)), dy = F.dy(e);
+  if (!F.p.dead && dy > 40 && dy < 300 && dx < (e.perch.range || 64)) {
+    e.perch = null; e.y += 4; e.ground = false; e.vy = 0.5; e.vx = e.face * F.clamp(dx / 30, 0.4, 2); go(e, F, 'air'); F.sfx('jump');
+  }
+  return true;
+}
 // the first sight of him: it stands and howls (once)
 function sighted(e, F) { if (!e.howled && F.seen(e, -20) && level(e, F, 60)) { e.howled = true; F.face(e); go(e, F, 'howl'); return true; } return false; }
 
@@ -27,7 +38,7 @@ export default family('lycans', 'The Lycans', {
   lycan: {
     name: 'Gallowswood Lycan', areas: ['woods'], hp: 34, atk: 10, def: 1, xp: 16, gold: [2, 6], w: 9, h: 46, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], resist: ['dark'], reel: 4,
     think(e, F) {
-      if (swipe(e, F) || spring(e, F, 4.4, 3.2)) return;
+      if (perched(e, F) || swipe(e, F) || spring(e, F, 4.4, 3.2)) return;
       if (e.state === 'howl') { if (once(e, F) === 0) F.sfx('groan'); done(e, F, 20); return; }
       if (sighted(e, F)) return;
       const dx = Math.abs(F.dx(e));
@@ -57,7 +68,7 @@ export default family('lycans', 'The Lycans', {
     name: 'Lycan Whelp', areas: ['woods'], hp: 14, atk: 7, def: 0, xp: 7, gold: [1, 3], w: 8, h: 20, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], reel: 8,
     // all fours always: it darts in, snaps and skips back out of reach
     think(e, F) {
-      if (spring(e, F, 3.4, 2.6)) return;
+      if (perched(e, F) || spring(e, F, 3.4, 2.6)) return;
       if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('stab'); if (F.done(e)) { F.face(e); F.jump(e, 2.4, -e.face * 2); go(e, F, 'skip', 'air'); e.cd = 50; } return; }
       if (e.state === 'skip') { if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land'); } return; }
       if (e.state === 'howl') { done(e, F, 20); return; }
