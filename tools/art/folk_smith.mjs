@@ -8,8 +8,8 @@ import { FOLK as F, HERO as P, ENV as E } from './palette.mjs';
 import { rb, rnd, dot, bodyPt, bodyFill, drawLeg, drawArm, panel, profileAt, headSet } from './folkrig.mjs';
 
 const SK = F.skinD, OL = F.olive, AP = F.apron, GR = F.grey, BT = F.apron, PK = F.pink, ST = P.stubble, IR = E.iron, WD = E.wood;
-export const B = { torso: 18, shDrop: 2.8, shN: 6.4, shF: 6.8, ua: 8.6, fa: 8.2, th: 13.6, sh: 13, ank: 3, hipN: 1.4, hipF: -1.2 };
-export const STAND = 28.4;
+export const B = { torso: 18, shDrop: 2.8, shN: 0.6, shF: -2.4, ua: 8.6, fa: 8.2, th: 12.2, sh: 11.8, ank: 3, hipN: 1.4, hipF: -1.2 };
+export const STAND = 25.8;
 
 // ---------------------------------------------------------------- the head: three angles, pixelled by hand
 // k s m l L H = the skin ramp dark to light; U u = stubble; B = brow; w o = eye; N M = mouth; r = ear's inner shadow
@@ -106,8 +106,8 @@ export function drawSmith(Fr, g, p, T) {
   const nearA = { S: OL, skin: SK, sleeve: 'rolled', cuff: OL, w: [8.6, 7.2, 5.8], shape: p.handN || 'big', si: 2 };
   const holdOut = { jaw: null, hammer: null, bar: null };
   const held = (L, side, hand, el) => { const h = side === 'N' ? p.holdN : p.holdF; if (!h) return; const fa = sub(hand, el), base = (Math.atan2(fa[0], fa[1]) * 180) / Math.PI;
-    if (h.k === 'hammer') { const a = h.to ? (Math.atan2(h.to[0] - hand[0], h.to[1] - hand[1]) * 180) / Math.PI : h.abs ?? base + (h.a || 0); hammer(L, T, hand, a, { face: h.face }); holdOut.hammer = add(hand, dir(a), 13); }
-    if (h.k === 'tongs') { const to = h.to || add(hand, dir(h.abs ?? base + (h.a || 0)), 14), u = tongs(L, T, hand, to, h), bu = h.barA !== undefined ? dir(h.barA) : u; holdOut.jaw = to; holdOut.bar = h.bar === false ? null : [to[0], to[1], to[0] + bu[0] * (h.barLen || 10), to[1] + bu[1] * (h.barLen || 10)]; } };
+    if (h.k === 'hammer') { const ht = h.rel ? add(hand, h.rel) : h.to, a = ht ? (Math.atan2(ht[0] - hand[0], ht[1] - hand[1]) * 180) / Math.PI : h.abs ?? base + (h.a || 0); hammer(L, T, hand, a, { face: h.face }); holdOut.hammer = add(hand, dir(a), 13); }
+    if (h.k === 'tongs') { const to = h.rel ? add(hand, h.rel) : h.to || add(hand, dir(h.abs ?? base + (h.a || 0)), 14), u = tongs(L, T, hand, to, h), bu = h.barA !== undefined ? dir(h.barA) : u; holdOut.jaw = to; holdOut.bar = h.bar === false ? null : [to[0], to[1], to[0] + bu[0] * (h.barLen || 10), to[1] + bu[1] * (h.barLen || 10)]; } };
   // far arm and what it holds (behind the body unless he brings it across)
   const farArm = (L) => { drawArm(L, T, g.armF, true, far); held(L, 'F', g.armF.hand, g.armF.el); };
   if (!p.farFront) Fr.part(farArm);

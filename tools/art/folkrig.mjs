@@ -46,7 +46,7 @@ export function solve(p, B) {
     if (tgt) { const r = ikp(sh, add(sh, tgt), B.ua, B.fa, bend ?? 1); return { sh, el: floor(r.mid), hand: floor(r.end) }; }
     const el = floor(add(sh, dir(a[0]), B.ua)), hand = floor(add(el, dir(a[0] + a[1]), B.fa)); return { sh, el, hand };
   };
-  const armN = arm(shN, p.an || [0, 10], p.hn, p.elN), armF = arm(shF, p.af || [0, 10], p.hf, p.elF);
+  const armN = arm(shN, p.an || [0, 10], p.hnA ? sub(p.hnA, shN) : p.hn, p.elN), armF = arm(shF, p.af || [0, 10], p.hfA ? sub(p.hfA, shF) : p.hf, p.elF);
   const leg = (root, f, kb) => { const r = ikp(root, [f[0], -Math.max(f[1], B.ank)], B.th, B.sh, kb ?? -1); return { root, knee: floor(r.mid, 2.4), ankle: r.end, pitch: f[2] || 0 }; };
   return { hip, up, fr, neck, armN, armF, legN: leg(add(hip, fr, B.hipN ?? 0.8), p.fn || [5, B.ank, 0], p.kn), legF: leg(add(hip, fr, B.hipF ?? -0.8), p.ff || [-5, B.ank, 0], p.kf) };
 }
@@ -127,3 +127,29 @@ export function frameOf(spec, pose, size = [96, 96, 48, 88]) {
   F.finish({ color: INK });
   return { F, g };
 }
+
+// ---------------------------------------------------------------- clips
+// key poses held for a number of ticks, with in-betweens mixed from the keys around them
+function mixV(a, b, t) {
+  if (typeof a === 'number' && typeof b === 'number') return lerp(a, b, t);
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) return a.map((v, i) => mixV(v, b[i], t));
+  if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
+    const o = { ...(t < 0.5 ? a : b) }; for (const k of Object.keys(a)) if (k in b) o[k] = mixV(a[k], b[k], t); return o;
+  }
+  return t < 0.5 ? a : b;
+}
+export const mix = (a, b, t) => mixV(a, b, t);
+const ease = (t) => t * t * (3 - 2 * t);
+
+
+// a clip from keys: [pose, ticks, frames between (in-betweens to the next key), ev]
+export function clip(keys, o = {}) {
+  const out = [];
+  keys.forEach(([pose, ticks, between = 0, ev], i) => {
+    out.push({ pose, t: ticks, ev });
+    const nx = keys[i + 1] || (o.loop ? keys[0] : null);
+    if (nx && between) for (let k = 1; k <= between; k++) { const tt = ease(k / (between + 1)); out.push({ pose: mix(pose, nx[0], tt), t: o.tb || 3 }); }
+  });
+  return { frames: out, loop: !!o.loop, move: o.move || 0 };
+}
+
