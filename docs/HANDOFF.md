@@ -70,7 +70,7 @@ listed below.
 | Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | In progress (the Chain Duke painter) |
 | Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | Early (core hooks) |
 | Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | In progress (heads family) |
-| Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | Well along (garrison done) |
+| Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | **Merged.** 56 kinds (14 per family). Polish left: black steel reads dark, the crossbow is small. foe_knights atlas is 1023x1684 (under the 2048 limit) |
 | Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | Well along (plants) |
 | Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | Well along (many files) |
 | Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | In progress |
