@@ -6,8 +6,8 @@ export const INK = C('#140d1f');
 
 export const HERO = {
   skin: ramp('#6e3440', '#a85c4e', '#d88f6a', '#f4c097', '#ffe3c6'),
-  hair: ramp('#3a1218', '#6d2318', '#a8431f', '#d8702c', '#f6a650'),
-  buzz: ramp('#5a2f24', '#7a4632', '#96604a'),              // the undercut: the same ginger, shaved down to a shadow
+  hair: ramp('#1f0f15', '#361a1a', '#4f2a1f', '#6b3f28', '#8c5a36'),   // dark brown: plum in the shadow, a warm chestnut crest
+  buzz: ramp('#3e2724', '#56392f', '#704d3d'),              // the undercut: the same brown, shaved down to a shadow
   stubble: ramp('#54404a', '#6b5058', '#8a6866'),           // cool grey-brown along the jaw, chin and upper lip
   coat: ramp('#0e1f2c', '#143543', '#1c4e58', '#2a7076', '#48a096', '#90d4be'), // dark petrol, a step above the night sky: shadow, body, the lit front plane, its rim; the last two only as glints
   lining: ramp('#2a0f24', '#4a1836', '#742746'),
@@ -164,4 +164,24 @@ export const FOES_BEASTS = {
   bubble: ramp('#16304a', '#285676', '#4a86a2', '#84bccc', '#c6eaee', '#ffffff'),
   silk: ramp('#4a4658', '#8a8698', '#c6c2cc', '#eeeaf0'),
   chain: ramp('#0c0e18', '#1c2232', '#343e56', '#5a6a86', '#94a4b8'),
+};
+
+// ---- arms and armour: the metals, woods, horn and stones the castle's 800 weapons and its harness are made of.
+// Each runs dark -> light with the same hue drift as the master ramps: shadows to plum or night blue, lights warm or moon-teal.
+export const ARMS = {
+  silver: ramp('#2c2a44', '#55587a', '#8e94b0', '#c8d0de', '#f6faff'),          // polished, cooler and brighter than road steel
+  copper: ramp('#2e1018', '#5c2220', '#8e3e26', '#c26a3a', '#eea468'),
+  ember: ramp('#2e0812', '#6e140e', '#b23412', '#ec7022', '#ffc45a'),            // steel kept red-hot: an ember-forged edge
+  crimson: ramp('#22061a', '#4c0c24', '#801830', '#b8383c', '#ea7a66'),          // blood-dark steel
+  obsidian: ramp('#08060e', '#17112a', '#2a1f48', '#463a76', '#7c6cb4'),         // black glass with a violet glint
+  jade: ramp('#0a1c20', '#123c36', '#22644e', '#46946a', '#8ac69a'),
+  ivory: ramp('#3e2a30', '#7a6260', '#b8a48c', '#e2d6b6', '#fffbe8'),            // warm bone, old tusk
+  horn: ramp('#140a10', '#2c1618', '#4a2a22', '#6e4430', '#946642'),
+  ebony: ramp('#08060c', '#141018', '#221c28', '#342c3c', '#4c4256'),
+  ash: ramp('#2a1a1c', '#523a2e', '#7e603e', '#a88a58', '#d2b880'),             // pale ash wood for hafts and stocks
+  ray: ramp('#3a3848', '#6c6c7a', '#a4a2a8', '#d4d2cc', '#f4f2e8'),             // ray-skin under a wrap
+  linen: ramp('#2e2632', '#5a4e54', '#8c7e78', '#bcae9c', '#e6dcc4'),
+  plum: ramp('#1c0a1e', '#36123a', '#562054', '#7c3a6e', '#a8608c'),            // dyed cloth and lacquer, a redder purple than the scarf
+  teal: ramp('#081822', '#0e2e38', '#16504e', '#2a7a6a', '#56aa8e'),
+  ochre: ramp('#2a160e', '#5a3414', '#8e5a1c', '#c08a2c', '#e8be5a'),
 };

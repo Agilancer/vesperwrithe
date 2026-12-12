@@ -10,8 +10,9 @@ import { paintRoad } from './art/road.mjs';
 import { paintHall, hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
+import { bakeDoors } from './art/door.mjs';
 import * as V from './art/env.mjs';
-import { ENV as E, ZOMBIE as ZR } from './art/palette.mjs';
+import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
 import { ROOMS } from '../src/rooms.js';
 
@@ -20,27 +21,39 @@ fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`
 const data = { atlases: {}, rooms: {}, sky: {} }, STRIP = 1024;
 const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); b.img.save(`${out}/sprites/${name}.png`); data.atlases[name] = { src: `sprites/${name}.png`, frames: b.frames, ...extra }; console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames'); };
 
-const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, weapons: hero.weapons });
+const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, tsets: hero.tsets });
 const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta });
 const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
+// the oak leaves the game turns on their hinges (src/doors.js): every face in four light bands
+const doors = bakeDoors(ROOMS); saveAtlas('door', doors.atlas, doors.meta);
 // gear icons, spell effects and things thrown; then the familiars
 for (const [name, file, fn] of [['gear', './art/gear.mjs', 'bakeGear'], ['fam', './art/familiars.mjs', 'bakeFamiliars']]) { if (!fs.existsSync(new URL(file, import.meta.url))) { console.log('(no ' + file + ' yet)'); continue; } const m = await import(file), r = m[fn](); saveAtlas(name, r.atlas, r.meta); }
 // the generated castle: a tileset per area, and the gates and fittings every area shares
 for (const [th, t] of Object.entries(bakeTiles())) saveAtlas('tiles_' + th, t.atlas, t.meta);
 { const g = bakeGates(); saveAtlas('gates', g.atlas, g.meta); }
 
+// Each candle's light pool is a patch over the back and tiles layers, shown only while that candle burns:
+// frames <room>_<n>_<layer> in the `pools` atlas, and rooms[id].pools = [{ at: [candle x, y], x, y, back, tiles }].
+const pools = new Atlas(1024), poolMeta = {};
 const layers = (id, painted) => {
-  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [] };
+  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [] };
+  const candles = ROOMS[id].ents.filter((e) => e.type === 'candle');
+  (painted.pools || []).forEach((p, n) => { const o = { at: [candles[n].x, candles[n].y], x: p.x, y: p.y };
+    for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
+    r.pools.push(o); });
   for (const k of ['back', 'tiles', 'front']) { r.layers[k] = []; for (let x = 0; x < painted[k].w; x += STRIP) { const w = Math.min(STRIP, painted[k].w - x), im = painted[k].crop(x, 0, w, painted[k].h); if (!im.bounds()) { r.layers[k].push(null); continue; } const f = `rooms/${id}_${k}_${x / STRIP}.png`; im.save(`${out}/${f}`); r.layers[k].push(f); } }
   data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h);
 };
 layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
+// (the pools atlas is written once every room is painted, below)
 // the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
 if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
   const m = await import('./art/library.mjs'); layers('library', m.paintLibrary(ROOMS.library));
   if (m.librarianFrames) { const L = m.librarianFrames(), a = new Atlas(256); L.frames.forEach((im, i) => a.add('librarian_' + i, im, { ox: L.ox, oy: L.oy })); saveAtlas('npc', a, { who: { librarian: { n: L.frames.length, dur: L.dur } } }); }
 }
+
+saveAtlas('pools', pools);
 
 const sky = (name, img, o) => { img.save(`${out}/sky/${name}.png`); data.sky[name] = { src: `sky/${name}.png`, w: img.w, h: img.h, ...o }; };
 sky('night', V.sky(512, 288), {}); // flat bands, the moon and the one cloud that crosses it
@@ -60,7 +73,7 @@ await bakePacks(data, out);
 // the master ramps, for the game's own recolours (the risen dead in each area's colours)
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const ramps = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.every((c) => typeof c === 'number')).map(([k, v]) => [k, v.map(hex)]));
-data.palette = { ZOMBIE: ramps(ZR), ENV: ramps(E) };
+data.palette = { ZOMBIE: ramps(ZR), ENV: ramps(E), HERO: ramps(HR), ARMS: ramps(AR) };   // HERO and ARMS: the scarves' dyes (src/kit.js)
 fs.writeFileSync(`${out}/art.json`, JSON.stringify(data));
 const total = fs.readdirSync(out, { recursive: true }).filter((f) => /\.(png|json)$/.test(f)).reduce((s, f) => s + fs.statSync(`${out}/${f}`).size, 0);
 console.log('assets:', (total / 1024).toFixed(0), 'KB');

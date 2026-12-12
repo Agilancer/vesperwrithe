@@ -3,7 +3,7 @@
 // A stand is a tile column with floor under it and four tiles of headroom (he is 54 px tall). From a stand he can walk,
 // step onto a slope, drop off an edge, and jump up to 4 tiles (8 with the Raven Step) and some 6 tiles across.
 import { ROOMS, T } from '../src/rooms.js';
-import { AREAS } from '../src/castle.js';
+import { AREAS, NEEDS, SPHERES, CW, CH } from '../src/castle.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 const passT = (t) => t !== T.SOLID;
@@ -35,7 +35,7 @@ function check(r, raven) {
   // every way in and out of the room: where he arrives, and how to tell he can leave by it
   const ways = [];
   for (const l of r.links) {
-    const f = l.j * 17 + l.f, hx = l.i * 30 + l.hx;
+    const f = l.j * CH + l.f, hx = l.i * CW + l.hx;
     if (l.dir === 'W') ways.push({ l, in: [1, f], out: (S) => S.has('1,' + f) || S.has('2,' + f) });
     else if (l.dir === 'E') ways.push({ l, in: [W - 2, f], out: (S) => S.has(W - 2 + ',' + f) || S.has(W - 3 + ',' + f) });
     else if (l.dir === 'N') ways.push({ l, in: [hx + 2, drop(hx + 2, 2)], out: (S) => { for (let x = hx; x <= hx + 5; x++) for (let y = 0; y <= (raven ? 6 : 2); y++) if (S.has(x + ',' + y) && free(x, x, 0, y - 1)) return true; return false; } });
@@ -48,9 +48,47 @@ function check(r, raven) {
 }
 let n = 0, fails = 0;
 for (const A of AREAS) for (const r of A.rooms) {
-  if (r.kind === 'vest' || r.kind === 'secret') continue;   // their gates are meant to stop him
-  n++; const bad = check(r, A.k >= 5);
+  if (r.kind === 'secret' || (r.kind === 'vest' && !(r.pass && r.gate !== 'slide'))) continue;   // their gates are meant to stop him (a passage's barred gate is a thing, not tiles)
+  n++; const bad = check(r, A.k >= 5 || !!r.pass);
   if (bad.length) { fails++; if (fails <= 25) console.log(r.id, r.kind, r.cw + 'x' + r.ch, (r.cellKind || []).join(','), bad.slice(0, 4).join(' | ')); }
 }
 console.log(n, 'rooms checked,', fails, 'with a way he cannot reach');
-process.exit(fails ? 1 : 0);
+
+// ---- the order of play, room by room: from the road, with the Raven Step (it lies in the hall, his before the castle), walk everywhere he can; take
+// every relic he reaches; go again. Every room, relic and vessel must fall to him in the end, and the spheres must match
+// the ones castle.js worked out from the areas.
+const TILE = 16, have = new Set(['raven']), vessels = new Set(), seenArea = {}, order = [];
+const ok = (g) => !NEEDS[g].length || NEEDS[g].some((x) => have.has(x));
+const doorNeeds = (r, d) => { const s = r.ents.find((e) => e.type === 'seal' && e.needs && Math.abs(e.x - d.x) < 4 * TILE && e.y >= d.y && e.y <= d.y + d.h + TILE); return s ? s.needs : null; };
+function flood() {
+  const seen = new Set(['road']), q = ['road'];
+  while (q.length) {
+    const r = ROOMS[q.pop()];
+    if (r.gen && r.kind === 'vest' && r.gate && !ok(r.gate)) continue;   // he can stand in it, not pass it
+    const outs = r.gen ? r.links.map((l) => l.to) : r.doors.filter((d) => { const nd = doorNeeds(r, d); return !nd || have.has(nd); }).map((d) => d.to);
+    for (const t of outs) if (ROOMS[t] && !seen.has(t)) { seen.add(t); q.push(t); }
+  }
+  return seen;
+}
+let reached = new Set(), sphere = 0, pfail = 0;
+for (; sphere < 40; sphere++) {
+  reached = flood(); const gain = [], newAreas = [];
+  for (const id of reached) {
+    const r = ROOMS[id], a = r.area || id;
+    if (r.gen && r.kind !== 'vest' && !(a in seenArea)) { seenArea[a] = sphere; newAreas.push(a); }   // standing in a gate is not being in the area
+    if (!r.gen) for (const e of r.ents) if (e.type === 'relic' && e.abil && !have.has(e.abil)) gain.push(e.abil);
+    if (r.kind === 'relic' && r.gives) { if (r.gives === 'life' || r.gives === 'mana') vessels.add(r.id); else if (!have.has(r.gives)) gain.push(r.gives); }
+    if (r.kind === 'secret' && ok(r.gate)) vessels.add(r.id);
+  }
+  order.push(`  sphere ${sphere}: ${newAreas.join(', ') || '(no new area)'}${gain.length ? '  ->  ' + [...new Set(gain)].join(', ') : ''}`);
+  if (!gain.length) break; for (const g of gain) have.add(g);
+}
+console.log('order of play (each relic opens the next sphere):\n' + order.join('\n'));
+const gen = AREAS.flatMap((A) => A.rooms), missed = gen.filter((r) => !reached.has(r.id));
+if (missed.length) { pfail++; console.log('rooms he never reaches:', missed.length, missed.slice(0, 8).map((r) => r.id + ':' + r.kind).join(' ')); }
+const allV = gen.filter((r) => (r.kind === 'relic' && (r.gives === 'life' || r.gives === 'mana')) || r.kind === 'secret');
+if (vessels.size !== allV.length) { pfail++; console.log('vessels out of reach:', allV.filter((r) => !vessels.has(r.id)).map((r) => r.id + ':' + r.gate).join(' ')); }
+for (const A of AREAS) if (seenArea[A.id] !== SPHERES.area[A.id]) { pfail++; console.log(`sphere of ${A.id}: rooms say ${seenArea[A.id]}, castle.js says ${SPHERES.area[A.id]}`); }
+const per = {}; for (const a in seenArea) per[seenArea[a]] = (per[seenArea[a]] || 0) + 1;
+console.log(`${Object.keys(seenArea).length} areas, ${have.size} relics, ${vessels.size} vessels; areas opening per sphere: ${Object.values(per).join(' ')}${pfail ? '' : ' (all reachable)'}`);
+process.exit(fails || pfail ? 1 : 0);
