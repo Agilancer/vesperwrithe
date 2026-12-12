@@ -95,3 +95,73 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The beasts and the growing things (tools/art/foes/bats, beasts, insects, plants, slimes). Dark ends lean to plum and
+// night blue like every ramp above; light ends lean warm on fur, leaf and flesh, to moon teal on stone, glass and gel.
+export const FOES_BEASTS = {
+  // wing and fur: bats' leather, the brood mother's mane, the vampire's wine-red; the harpy's slate pinions; the crow
+  batFur: ramp('#120a16', '#22142a', '#382236', '#523444', '#6e4a52', '#8e6862'),
+  batSkin: ramp('#1a0c1c', '#30162c', '#4c2238', '#6c3446', '#904e56', '#b8786c'),
+  vamp: ramp('#1a0612', '#360a1e', '#5a1228', '#86202e', '#b23a36', '#de6a4c'),
+  ember: ramp('#3a0e0a', '#7a1e0c', '#c04412', '#f08a22', '#ffc84e', '#fff0a6'),
+  feather: ramp('#0e0c20', '#1c1a36', '#2e2c4e', '#46446a', '#646088', '#8a84a6', '#b6aec4'),
+  crow: ramp('#08080e', '#10101e', '#1a1c32', '#282e4a', '#3c4868', '#5a6c8e'),
+  beak: ramp('#2a1a12', '#4e3418', '#7e5a24', '#b48a36', '#e0be5c'),
+  harpySkin: ramp('#2a1a26', '#4a2e3a', '#6e4a4e', '#946c62', '#bc957c', '#e0c0a0'),
+  // weathered stone with lichen: gargoyles, grotesques, the chapel's cherubs
+  grot: ramp('#121019', '#211d29', '#332e3b', '#4a4450', '#655e68', '#857d84', '#aaa1a2', '#d0c8c0'),
+  lichen: ramp('#16201c', '#24362a', '#3a5236', '#587244'),
+  // fur and hide
+  rat: ramp('#120c16', '#211824', '#342630', '#4c3a40', '#685250', '#8a7064'),
+  pink: ramp('#3a1424', '#64283a', '#94464e', '#c06e68', '#e4a08c', '#f8cab0'),
+  wolf: ramp('#141220', '#24202f', '#38323f', '#524955', '#706570', '#958a90', '#c0b6b2'),
+  hound: ramp('#0e0a14', '#1a1420', '#2a2030', '#3e3040', '#564456', '#74606c'),
+  boar: ramp('#160c10', '#2a1816', '#42281e', '#5e3c28', '#7e5634', '#a27646'),
+  bear: ramp('#140a10', '#261414', '#3c221c', '#563426', '#744c32', '#946a44'),
+  cat: ramp('#1e0e14', '#3a1c1a', '#5e3420', '#88542a', '#b07a38', '#d4a452', '#f0cc7a'),
+  ape: ramp('#100c14', '#1e1820', '#30282e', '#463a3e', '#5e5050', '#7c6a64'),
+  apeSkin: ramp('#2a1824', '#46282e', '#6a4038', '#8e5e48', '#b2805c'),
+  mole: ramp('#0e0a14', '#1a1424', '#2a2236', '#3c324a', '#544760'),
+  quill: ramp('#1a1418', '#3a2e2c', '#6a5a4c', '#a8967c', '#dcd0b4', '#fbf4e0'),
+  tusk: ramp('#4a3e40', '#857a72', '#c2b8a6', '#ece4cc'),
+  claw: ramp('#16101a', '#2e2630', '#544a50', '#8a8282'),
+  // chitin and wing
+  beetle: ramp('#0a0c16', '#101c24', '#162e30', '#1e463c', '#2e6248', '#4c8650', '#84ae62'),
+  wasp: ramp('#200a0c', '#4a160e', '#82300e', '#c06218', '#f0a030', '#ffdc6a'),
+  sting: ramp('#0c0a12', '#16141e', '#22202c', '#34303e'),
+  scorp: ramp('#1a0c10', '#381a14', '#5c3018', '#844c20', '#ac6e2e', '#d29a48', '#f0c872'),
+  spider: ramp('#0c0814', '#181024', '#281a38', '#3c284c', '#563a62', '#76547a'),
+  moth: ramp('#221a24', '#3e3038', '#5e4a4a', '#84685c', '#aa8c70', '#cfb48e', '#eedcb4'),
+  mantis: ramp('#0a1612', '#12281c', '#1c4226', '#2c602e', '#468236', '#6ea442', '#a6c85a'),
+  centi: ramp('#1a0810', '#361016', '#5a1c1c', '#823222', '#a8502c', '#cc7a3c'),
+  grub: ramp('#2e2028', '#544040', '#806454', '#a88a6c', '#cab08a', '#e8d6b0'),
+  fly: ramp('#0a0e16', '#121c26', '#1c3030', '#28483c', '#3c6646'),
+  wingGlass: ramp('#2c3a5a', '#4a6488', '#7aa0be', '#b4d4e4', '#e6f6fa'),
+  bile: ramp('#2a2a08', '#4e4c0e', '#7c7616', '#aaa224', '#d6cc44', '#f6ee8a'),
+  // leaf, stem, petal, root and cap
+  leaf: ramp('#0a1416', '#102822', '#18402c', '#245a34', '#367638', '#56963e', '#86b450', '#bcd270'),
+  stem: ramp('#121410', '#1e2618', '#2e3c1e', '#425424', '#5c6e2c', '#7c8a3a'),
+  petal: ramp('#24061a', '#4a0c28', '#7a1838', '#a82e44', '#d0524e', '#ee8466', '#fcbc8e'),
+  violet: ramp('#160a26', '#2a1442', '#44205e', '#62307a', '#844696', '#a86aae', '#d09ac4'),
+  root: ramp('#1e1218', '#382420', '#56382a', '#765036', '#986c46', '#ba8e5c', '#dcb67c'),
+  bark: ramp('#100c14', '#1e1620', '#30222a', '#443034', '#5c423e', '#7a5a4c', '#9c785e'),
+  spore: ramp('#30200e', '#5a4014', '#8a661c', '#b88e2a', '#dcb440', '#f4dc78', '#fff4bc'),
+  cap: ramp('#22060e', '#480e16', '#76181c', '#a42c22', '#ce4a2c', '#ea7a42'),
+  gill: ramp('#3a2a28', '#6a5248', '#9c826a', '#c8b08e', '#ece0c0'),
+  thorn: ramp('#1a1014', '#34221e', '#56382a', '#7c5a3a', '#a4824e'),
+  // gel, ooze, metal and fire
+  slime: ramp('#081a18', '#0e2e28', '#164a36', '#226a3e', '#3a8e44', '#68b252', '#a8d672', '#e0f6b0'),
+  acid: ramp('#141e0c', '#2a3a10', '#465816', '#6a7c1c', '#94a426', '#c2cc3a', '#ecf27e'),
+  jelly: ramp('#100c28', '#1c1a4a', '#2c3070', '#3e4e98', '#5a7cc0', '#8ab2e0', '#c8e6f8'),
+  tar: ramp('#060509', '#0c0a12', '#14121c', '#1e1c2a', '#2c2c40', '#464a64', '#6e7890'),
+  mercury: ramp('#1a1e30', '#2e3650', '#4e5c7a', '#7c8ca8', '#b2c0d4', '#e2ecf4', '#ffffff'),
+  slag: ramp('#1a0a0c', '#341410', '#56200e', '#8a3410', '#c45614', '#f08c22', '#ffc85a', '#fff2b0'),
+  mold: ramp('#121614', '#1e2820', '#2e3c2c', '#425438', '#5c7046', '#7c8e58', '#a2b072'),
+  cube: ramp('#0a1a20', '#10302e', '#18483e', '#24644c', '#38845c', '#5ea474', '#94c89a', '#d0ecd0'),
+  ink: ramp('#05050c', '#0a0c1a', '#11162c', '#1a2244', '#263460', '#3a4c80'),
+  eye: ramp('#5a4a52', '#94827e', '#cabcae', '#f2ead8'),
+  iris: ramp('#3a0a10', '#7a1414', '#c03a1a', '#f08a2a', '#ffd25a'),
+  bubble: ramp('#16304a', '#285676', '#4a86a2', '#84bccc', '#c6eaee', '#ffffff'),
+  silk: ramp('#4a4658', '#8a8698', '#c6c2cc', '#eeeaf0'),
+  chain: ramp('#0c0e18', '#1c2232', '#343e56', '#5a6a86', '#94a4b8'),
+};

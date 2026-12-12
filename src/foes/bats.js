@@ -1,7 +1,325 @@
-// The Wing: bats, giant bats, gargoyles, harpies, vampire bats, gargoyle hounds.
+// The Wing: bats, the brood mother and her young, the vampire bat, the screech bat, the ember bat, the bat cloud,
+// gargoyles, rainspout grotesques, chapel cherubs, harpies and carrion crows.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/bats.mjs -> atlas foe_bats.
+const STONE = { weak: ['crush', 'heavy', 'earth'], resist: ['slash', 'thrust', 'stab', 'whip', 'shoot'], bloodless: true, bits: ['#211d29', '#4a4450', '#857d84', '#aaa1a2'] };
+const names = (b, n) => Array.from({ length: n }, (_, i) => [b + '_' + i]);
+const GUST = names('gust', 8), RING = [0, 1, 2].map((z) => names('ring' + z, 8)), FEATHER = names('feather', 16), ARROW = names('arrow', 16), SPOUT = names('spout', 8);
+const OIL = ['oil_0', 'oil_1', 'oil_2'], FIRE = ['oilfire_0', 'oilfire_1', 'oilfire_2', 'oilfire_3'], SPLASH = ['splash_0', 'splash_1', 'splash_2'];
+// the index of the frame drawn at a heading (frame i of n faces 360 / n * i degrees clockwise from x+, y down)
+const dirIdx = (vx, vy, n) => ((Math.round(Math.atan2(vy, vx) / ((Math.PI * 2) / n)) % n) + n) % n;
+const go = (e, s, F, anim, restart = true) => { e.state = s; e.tm = 0; if (anim) F.anim(e, anim, restart); };
+// which frame of the current animation is showing, and whether it has reached frame i (the meta's `hit`)
+const hitAt = (e, F) => { const an = F.an(e); return an && an.hit !== undefined ? an.hit : 2; };
+const past = (e, F, i = hitAt(e, F)) => F.frame(e) >= i;
+// a harmless shot that only shows (a splash, a puff): its box can never touch him
+const show = (e, F, frames, x, y, dur, life) => F.shoot(e, { x, y, frames, dur, life, r: -60, dmg: 0 });
+// aim at his chest from (x, y) at speed v
+const aim = (F, x, y, v, up = 30) => { const p = F.p, dx = p.x - x, dy = p.y - up - y, d = Math.hypot(dx, dy) || 1; return [(dx / d) * v, (dy / d) * v]; };
+// a missile that turns its picture to face where it flies
+const steer = (set) => (s) => { s.frames = set[dirIdx(s.vx, s.vy, set.length)]; };
+const steerF = steer(FEATHER), steerA = steer(ARROW), steerS = steer(SPOUT);
+const flyBox = [-9, -22, 18, 22], biteBox = [-2, -20, 16, 18];
+
 export default {
   id: 'bats', name: 'The Wing',
-  kinds: {},
-  think(e, F) {},
+  kinds: {
+    duskbat: { name: 'Dusk Bat', areas: ['cloister', 'undercroft', 'chapel', 'stacks', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 7, atk: 6, xp: 4, gold: [0, 2], w: 6, h: 20, fly: true, spawn: 'ceiling', weak: ['wind', 'fire'], touch: 0.7, reel: 12 },
+    flitter: { name: 'Belfry Flitter', areas: ['cloister', 'chapel', 'clock', 'ramparts', 'keep'], hp: 3, atk: 5, xp: 2, gold: [0, 1], w: 5, h: 14, fly: true, spawn: 'wave', weak: ['wind'], touch: 0.8 },
+    broodmother: { name: 'Brood Mother', areas: ['darkwood', 'aqueduct', 'ossuary', 'oubliette', 'menagerie'], hp: 60, atk: 10, xp: 32, gold: [4, 12], w: 18, h: 44, fly: true, spawn: 'air', rare: 0.5, weak: ['fire', 'storm'], touch: 0.5, reel: 6 },
+    vampbat: { name: 'Vampire Bat', areas: ['darkwood', 'chapel', 'mirrors', 'oubliette', 'keep', 'spire'], hp: 14, atk: 8, xp: 10, gold: [1, 4], w: 7, h: 22, fly: true, spawn: 'air', weak: ['holy', 'fire'], resist: ['blood', 'dark'], touch: 0.5 },
+    screecher: { name: 'Screech Bat', areas: ['darkwood', 'stacks', 'aqueduct', 'ossuary', 'observatory', 'oubliette'], hp: 12, atk: 8, xp: 9, gold: [1, 3], w: 7, h: 22, fly: true, spawn: 'air', weak: ['wind'], touch: 0.5 },
+    lanternbat: { name: 'Ember Bat', areas: ['undercroft', 'foundry', 'oubliette', 'keep'], hp: 12, atk: 9, xp: 10, gold: [1, 4], w: 7, h: 24, fly: true, spawn: 'air', weak: ['ice'], immune: ['fire'], touch: 0.5 },
+    batswarm: { name: 'Bat Cloud', areas: ['darkwood', 'undercroft', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 16, atk: 4, xp: 12, gold: [1, 4], w: 14, h: 28, fly: true, spawn: 'air', weak: ['fire', 'wind', 'storm'], touch: 0.6, reel: 0, bloodless: true },
+    gargoyle: { name: 'Gargoyle', areas: ['cloister', 'chapel', 'clock', 'ramparts', 'keep', 'spire'], hp: 36, atk: 12, def: 2, xp: 24, gold: [3, 9], w: 10, h: 30, fly: true, spawn: 'place', armour: true, touch: 0.4, ...STONE },
+    grotesque: { name: 'Rainspout Grotesque', areas: ['cloister', 'chapel', 'aqueduct', 'ramparts'], hp: 30, atk: 9, def: 2, xp: 16, gold: [2, 6], w: 10, h: 30, spawn: 'place', armour: true, touch: 0.3, ...STONE },
+    harpy: { name: 'Harpy', areas: ['darkwood', 'menagerie', 'clock', 'observatory', 'ramparts'], hp: 26, atk: 10, xp: 18, gold: [2, 7], w: 9, h: 40, fly: true, spawn: 'air', weak: ['storm', 'fire'], touch: 0.4 },
+    cherub: { name: 'Stone Cherub', areas: ['cloister', 'chapel', 'mirrors'], hp: 18, atk: 8, def: 1, xp: 12, gold: [1, 5], w: 8, h: 34, fly: true, spawn: 'air', touch: 0.4, reel: 5, ...STONE },
+    crow: { name: 'Carrion Crow', areas: ['darkwood', 'cloister', 'ossuary', 'menagerie', 'ramparts'], hp: 6, atk: 5, xp: 3, gold: [0, 2], w: 6, h: 14, spawn: 'edge', weak: ['wind', 'storm'], touch: 0.4 },
+  },
+
+  init(e, F) {
+    e.tm = 0; e.cd = F.irnd(40, 90); e.side = Math.random() < 0.5 ? -1 : 1;
+    switch (e.kind) {
+      case 'duskbat': if (e.spawned === 'ceiling' || e.placed) { e.x0 = e.x; e.y0 = e.y; go(e, 'hang', F, 'hang'); } else go(e, 'flutter', F, 'fly'); e.tm = F.irnd(40, 90); break;
+      case 'flitter': e.dir = e.x < F.p.x ? 1 : -1; e.face = e.dir; e.y0 = e.y; e.ph = F.rnd(0, 6); go(e, 'cross', F, 'fly'); break;
+      case 'gargoyle': go(e, 'perch', F, 'perch'); break;
+      case 'grotesque': go(e, 'sit', F, 'idle'); e.cd = F.irnd(20, 60); break;
+      case 'crow': go(e, 'walk', F, 'walk'); break;
+      case 'batswarm': { e.m = []; for (let i = 0; i < 8; i++) e.m.push({ a: (i / 8) * Math.PI * 2, s: F.rnd(0.04, 0.07) * (i & 1 ? 1 : -1), ph: F.irnd(0, 12), r: F.rnd(0.7, 1.15), dx: 0, dy: 0, vy: 0, up: (i % 3) - 1 }); e.rad = 16; go(e, 'drift', F, 'fly'); break; }
+      case 'lanternbat': go(e, 'hover', F, 'fly'); { const self = e; F.G.lights.push({ get x() { return self.x; }, get y() { return self.y - 4; }, a: 0.45, ent: { get broken() { return self.dead || self.dying; } } }); } break;
+      default: go(e, 'hover', F, 'fly');
+    }
+  },
+
+  think(e, F) {
+    if (!F.an(e)) return;                         // the art is still on its way
+    const p = F.p, st = F.st(e); e.tm++;
+    if (e.stag > 0) { e.stag--; return; }
+    if ((e.anim === 'hurt' || e.anim === 'hurtAir') && !F.done(e)) { if (st.fly || e.hang) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); } return; }
+    if (e.anim === 'hurt' || e.anim === 'hurtAir') { e.anim = ''; this.after(e, F); }
+    this[e.kind](e, F, p, st);
+  },
+  // where each kind picks up after a blow
+  after(e, F) {
+    const k = e.kind;
+    if (k === 'duskbat') go(e, 'flutter', F, 'fly'); else if (k === 'gargoyle') go(e, e.ground || e.state === 'land' ? 'leap' : 'hover', F, e.ground || e.state === 'land' ? 'leap' : 'idle');
+    else if (k === 'grotesque') go(e, 'sit', F, 'idle'); else if (k === 'crow') go(e, e.hang ? 'fly' : 'walk', F, e.hang ? 'fly' : 'walk');
+    else if (k === 'flitter') go(e, 'cross', F, 'fly'); else go(e, 'hover', F, 'fly');
+  },
+
+  // ---- the dusk bat: roosts in the vault until he walks under it, then swoops through him and flutters about
+  duskbat(e, F, p) {
+    const s = e.state;
+    if (s === 'hang') { F.anim(e, 'hang'); if (Math.abs(p.x - e.x) < 64 && p.y > e.y && p.y - e.y < 280 && e.tm > 20) { go(e, 'wake', F, 'wake'); F.sfx('jump'); } return; }
+    if (s === 'wake') { if (F.done(e)) this.swoop(e, F); return; }
+    if (s === 'swoop') { if (!this.swooping(e, F)) { go(e, 'flutter', F, 'fly'); e.tm = -F.irnd(50, 110); e.n = (e.n || 0) + 1; } return; }
+    if (s === 'flutter') {
+      const tx = p.x + Math.sin(e.t * 0.045 + e.side) * 56, ty = p.y - 74 + Math.sin(e.t * 0.11) * 12; F.fly(e, tx, ty, 0.12, 1.7); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx); F.anim(e, 'fly');
+      if (e.tm >= 0) { if (e.n >= 3 && e.y0 !== undefined) go(e, 'home', F, 'fly'); else { go(e, 'windup', F, 'attack'); F.face(e); } }
+      return;
+    }
+    if (s === 'windup') { e.vx *= 0.86; e.vy = e.vy * 0.86 - 0.04; F.move(e); if (past(e, F)) this.swoop(e, F); return; }
+    if (s === 'home') {
+      F.fly(e, e.x0, e.y0, 0.14, 1.8); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx);
+      if (Math.abs(e.x - e.x0) < 4 && Math.abs(e.y - e.y0) < 4) { e.x = e.x0; e.y = e.y0; e.vx = e.vy = 0; e.n = 0; go(e, 'hang', F, 'hang'); }
+      else if (e.tm > 300) { e.n = 0; go(e, 'flutter', F, 'fly'); }
+    }
+  },
+  // a swoop is a curve from where it is, down through his chest and up the far side
+  swoop(e, F) {
+    const p = F.p, st = F.st(e), tx = p.x, ty = p.y - 26 + st.h / 2, ex = tx + (tx - e.x) * 0.9, ey = Math.min(e.y, ty - 40) - 6;
+    e.sx = e.x; e.sy = e.y; e.ex = ex; e.ey = ey; e.cx = 2 * tx - (e.x + ex) / 2; e.cy = 2 * ty - (e.y + ey) / 2;
+    e.dur = F.clamp(Math.hypot(tx - e.x, ty - e.y) / 2.3, 26, 64) * 2; e.face = Math.sign(tx - e.x) || e.face; go(e, 'swoop', F, 'swoop'); F.sfx('dash');
+  },
+  swooping(e, F) {
+    const u = Math.min(1, e.tm / e.dur), a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u, nx = a * e.sx + b * e.cx + c * e.ex, ny = a * e.sy + b * e.cy + c * e.ey;
+    if (F.solid(nx, ny - 4) || F.solid(nx, ny - F.st(e).h)) { e.vx = e.vy = 0; return false; }
+    e.vx = nx - e.x; e.vy = ny - e.y; e.x = nx; e.y = ny; if (u > 0.55) F.anim(e, 'fly'); return u < 1;
+  },
+
+  // ---- the belfry flitter: comes across at his height in a wavering line and dips at him as it passes
+  flitter(e, F, p) {
+    if (e.state === 'cross') {
+      e.x += e.dir * 1.25; e.y = e.y0 + Math.sin(e.t * 0.075 + e.ph) * 14; F.anim(e, 'fly');
+      const ahead = (p.x - e.x) * e.dir; if (!e.dipped && ahead > 10 && ahead < 70 && Math.abs(p.y - 30 - e.y) < 60) { go(e, 'dip', F, 'attack'); e.dipped = true; }
+      if (F.solid(e.x + e.dir * 6, e.y - 6)) { e.dir = -e.dir; e.face = e.dir; }
+      return;
+    }
+    if (e.state === 'dip') {
+      if (!past(e, F)) { e.y -= 0.3; e.aimed = false; return; }
+      if (!e.aimed) { e.aimed = true; const [vx, vy] = aim(F, e.x, e.y, 2.6, 24); e.vx = Math.abs(vx) < 1 ? e.dir * 1.6 : vx; e.vy = vy; }
+      e.x += e.vx; e.y += e.vy; e.vy *= 0.96; e.face = Math.sign(e.vx) || e.dir;
+      if (F.done(e)) { e.y0 = e.y; e.dir = e.face; e.vx = 0; go(e, 'cross', F, 'fly'); }
+    }
+  },
+
+  // ---- the brood mother: hangs high over him beating slowly; throws the air at him and shakes her young loose
+  broodmother(e, F, p) {
+    if (e.state === 'hover') {
+      if (e.t % 240 === 0) e.side = -e.side;
+      F.fly(e, p.x + e.side * 70, p.y - 96 + Math.sin(e.t * 0.03) * 8, 0.05, 0.9); F.face(e); F.anim(e, 'fly');
+      if (--e.cd <= 0 && F.seen(e, -20)) { const pups = F.G.enemies.filter((o) => o.mom === e && !o.dead).length; if (pups < 3 && Math.random() < 0.45) go(e, 'shed', F, 'shed'); else go(e, 'buffet', F, 'attack'); }
+      return;
+    }
+    e.vx *= 0.9; e.vy *= 0.9; F.move(e);
+    if (e.state === 'buffet' && past(e, F) && !e.fired) { e.fired = true; const [vx, vy] = aim(F, e.x, e.y - 18, 2.6, 26); F.shoot(e, { x: e.x, y: e.y - 18, vx, vy, frames: GUST[dirIdx(vx, vy, 8)], dur: 99, r: 9, life: 150, dmg: F.st(e).atk }); F.shake(3); F.sfx('swingHeavy'); }
+    if (e.state === 'shed' && past(e, F) && !e.fired) { e.fired = true; this.pups(e, F, 2); }
+    if (F.done(e)) { e.fired = false; e.cd = F.irnd(120, 200); go(e, 'hover', F, 'fly'); }
+  },
+  pups(e, F, n) { for (let i = 0; i < n; i++) { const b = F.spawn('duskbat', e.x + (i ? 5 : -5), e.y - 14, { lv: e.lv, pup: true, mom: e }); if (b) { b.vy = 1.2; b.vx = (i ? 1 : -1) * 0.8; b.tm = -F.irnd(30, 60); } } F.sfx('squelch'); },
+
+  // ---- the vampire bat: darts about him in sharp zigzags, then cloaks itself, throws its wings open and lunges to drink
+  vampbat(e, F, p) {
+    const st = F.st(e);
+    if (e.state === 'hover') {
+      if (e.tm % 26 === 1) { e.tx = p.x + F.rnd(-80, 80); e.ty = p.y - F.rnd(34, 84); }
+      F.fly(e, e.tx ?? p.x, e.ty ?? p.y - 60, 0.16, 2.1); if (Math.abs(e.vx) > 0.3) e.face = Math.sign(e.vx); F.anim(e, 'fly');
+      if (--e.cd <= 0 && F.dist(e) < 120) { go(e, 'cloak', F, 'attack'); F.face(e); }
+      return;
+    }
+    if (e.state === 'cloak') { e.vx *= 0.85; e.vy *= 0.85; F.move(e); if (past(e, F)) { const [vx, vy] = aim(F, e.x, e.y - 11, 3.5, 30); e.vx = vx; e.vy = vy; e.face = Math.sign(vx) || e.face; go(e, 'lunge', F, null); F.sfx('dash'); } return; }
+    if (e.state === 'lunge') {
+      F.move(e); const hp0 = F.G.save.hp;
+      if (F.strike(e, biteBox, st.atk) && F.G.save.hp < hp0) { const d = hp0 - F.G.save.hp; e.hp = Math.min(e.hpMax, e.hp + d); F.number(e.x, e.y - 30, '+' + d, '#7ad46a'); go(e, 'drink', F, 'drink'); F.sfx('squelch'); return; }
+      if (e.tm > 26 || F.done(e)) { e.cd = F.irnd(70, 130); go(e, 'hover', F, 'fly'); }
+      return;
+    }
+    if (e.state === 'drink') { e.x += (p.x - e.face * 6 - e.x) * 0.3; e.y += (p.y - 26 - e.y) * 0.3; if (e.tm > 34) { e.vx = -e.face * 2; e.vy = -1.6; e.cd = F.irnd(90, 150); go(e, 'hover', F, 'fly'); } }
+  },
+
+  // ---- the screech bat: keeps its distance and shouts rings of sound down the line at him
+  screecher(e, F, p) {
+    if (e.state === 'hover') {
+      const sd = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + sd * 118, p.y - 70 + Math.sin(e.t * 0.05) * 10, 0.08, 1.4); F.face(e); F.anim(e, 'fly');
+      if (--e.cd <= 0 && F.seen(e, -10)) { go(e, 'shriek', F, 'attack'); e.fired = 0; }
+      return;
+    }
+    e.vx *= 0.86; e.vy *= 0.86; F.move(e); F.face(e);
+    const h = hitAt(e, F); if (past(e, F, h) && e.fired < 3 && e.tm >= (e.t0 ?? 0)) {
+      if (!e.fired) { const [vx, vy] = aim(F, e.x, e.y - 14, 2.1, 30); e.ax = vx; e.ay = vy; }
+      const set = RING.map((z) => z[dirIdx(e.ax, e.ay, 8)]);
+      F.shoot(e, { x: e.x + e.face * 4, y: e.y - 14, vx: e.ax, vy: e.ay, frames: set[0], dur: 99, r: 6, life: 120, ghost: true, think: (s) => { s.frames = set[Math.min(2, (s.t / 18) | 0)]; s.r = 6 + Math.min(2, (s.t / 18) | 0) * 2; } });
+      e.fired++; e.t0 = e.tm + 9; F.sfx('cast');
+    }
+    if (F.done(e)) { e.cd = F.irnd(100, 160); e.t0 = 0; go(e, 'hover', F, 'fly'); }
+  },
+
+  // ---- the ember bat: floats over him and lets fall drops of burning oil that cling to the floor
+  lanternbat(e, F, p) {
+    if (e.state === 'hover') {
+      F.fly(e, p.x + Math.sin(e.t * 0.02) * 40, p.y - 84, 0.07, 1.3); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx); F.anim(e, 'fly');
+      if (--e.cd <= 0 && Math.abs(p.x - e.x) < 40) { go(e, 'drip', F, 'attack'); e.fired = false; }
+      return;
+    }
+    e.vx *= 0.9; e.vy *= 0.9; F.move(e);
+    if (past(e, F) && !e.fired) {
+      e.fired = true; const dmg = F.st(e).atk;
+      F.shoot(e, { x: e.x, y: e.y + 2, vx: e.vx * 0.5, vy: 0.6, g: 0.16, frames: OIL, dur: 4, r: 3, life: 260, stick: 100, dmg, think: (s) => {
+        if (!s.stuck) return; if (!s.lit) { s.lit = true; s.frames = FIRE; const f = F.floorAt(s.x, s.y - 10, s.y + 18); if (f !== null) s.y = f - 4; F.sfx('candle'); }
+        const q = F.p; if (s.t % 20 === 0 && Math.abs(q.x - s.x) < 10 && s.y + 4 > q.y - 54 && s.y < q.y + 2) F.hurt(dmg, s.x); } });
+    }
+    if (F.done(e)) { e.cd = F.irnd(80, 140); go(e, 'hover', F, 'fly'); }
+  },
+
+  // ---- the bat cloud: a knot of tiny bats that drifts after him, gathers tight, then pours over him
+  batswarm(e, F, p) {
+    for (const m of e.m) m.a += m.s;
+    if (e.state === 'drift') { e.rad += (16 - e.rad) * 0.05; F.fly(e, p.x, p.y - 30, 0.05, 0.9); F.anim(e, 'fly'); if (--e.cd <= 0 && F.dist(e) < 90) go(e, 'gather', F, 'attack'); }
+    else if (e.state === 'gather') { e.rad += (5 - e.rad) * 0.12; e.vx *= 0.9; e.vy *= 0.9; F.move(e); if (e.tm > 26) { go(e, 'rush', F, 'attack'); F.sfx('dash'); } }
+    else if (e.state === 'rush') { e.rad += (11 - e.rad) * 0.1; F.fly(e, p.x, p.y - 28, 0.34, 2.7); if (e.tm > 50) { e.cd = F.irnd(80, 140); go(e, 'drift', F, 'fly'); } }
+    else { e.rad += (16 - e.rad) * 0.05; F.fly(e, p.x, p.y - 40, 0.05, 0.9); if (e.tm > 30) go(e, 'drift', F, 'fly'); }
+  },
+
+  // ---- the gargoyle: a statue on its perch until he comes near; then it leaps, hangs in the air, and stoops on him
+  gargoyle(e, F, p) {
+    const st = F.st(e), s = e.state;
+    if (s === 'perch') { F.anim(e, 'perch'); if (Math.abs(p.x - e.x) < 130 && Math.abs(p.y - e.y) < 110) { go(e, 'wake', F, 'wake'); F.face(e); F.sfx('rise'); } return; }
+    if (s === 'wake') { if (e.at === 30) F.debris(e.x, e.y - 20, 6, st.bits); if (F.done(e)) { go(e, 'leap', F, 'leap'); } return; }
+    if (s === 'leap') { if (F.frame(e) >= 2) { e.y -= 2.4 * Math.max(0.2, 1 - e.tm / 30); e.ground = false; } if (F.done(e)) { go(e, 'hover', F, 'idle'); e.tm = -F.irnd(30, 60); } return; }
+    if (s === 'hover') {
+      const sd = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + sd * 64, p.y - 86, 0.1, 1.5); F.face(e); F.anim(e, 'idle');
+      if (e.tm > 0 && F.seen(e, -16)) { go(e, 'aim', F, 'attack'); }
+      return;
+    }
+    if (s === 'aim') { e.vx *= 0.8; e.vy = e.vy * 0.8 - 0.05; F.move(e); F.face(e); if (past(e, F)) { const [vx, vy] = aim(F, e.x, e.y - 12, 4.2, 24); e.vx = vx; e.vy = Math.max(1.2, vy); e.face = Math.sign(vx) || e.face; go(e, 'dive', F, 'dive'); F.sfx('dash'); } return; }
+    if (s === 'dive') {
+      F.strike(e, [-4, -24, 22, 24], st.atk);
+      const f = e.vy > 0 ? F.floorAt(e.x, e.y - 4, e.y + e.vy + 2) : null;
+      if (f !== null || F.solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - 8) || e.tm > 70) { if (f !== null) e.y = f; else { const g = F.floorAt(e.x, e.y - 8, e.y + 300); if (g !== null && g - e.y < 30) e.y = g; } e.vx = e.vy = 0; e.ground = true; go(e, 'land', F, 'land'); F.shake(4); F.spawnFx('dust', e.x, e.y, { front: false }); F.sfx('thud'); return; }
+      e.x += e.vx; e.y += e.vy; return;
+    }
+    if (s === 'land') { if (F.done(e)) { go(e, 'leap', F, 'leap'); F.face(e); } }
+  },
+
+  // ---- the grotesque: sits where the builders set it and spits gutter-water at him in long arcs
+  grotesque(e, F, p) {
+    const dx = p.x - e.x;
+    if (e.state === 'sit') {
+      F.anim(e, 'idle');
+      if (Math.sign(dx) !== e.face && Math.abs(dx) < 180 && Math.abs(dx) > 8) { go(e, 'turn', F, 'turn'); return; }
+      if (--e.cd <= 0 && Math.abs(dx) > 30 && Math.abs(dx) < 250 && Math.abs(p.y - e.y) < 140) { go(e, 'spit', F, 'attack'); e.fired = false; }
+      return;
+    }
+    if (e.state === 'turn') { if (F.done(e)) { e.face = -e.face; go(e, 'sit', F, 'idle'); e.cd = Math.max(e.cd, 20); } return; }
+    if (e.state === 'spit') {
+      if (past(e, F) && !e.fired) {
+        e.fired = true; const x = e.x + e.face * 14, y = e.y - 22, g = 0.17, T = F.clamp(Math.abs(p.x - x) / 2.6, 22, 52), vx = (p.x - x) / T, vy = (p.y - 14 - y - 0.5 * g * T * T) / T;
+        F.shoot(e, { x, y, vx, vy, g, frames: SPOUT[0], dur: 99, r: 5, life: 160, think: steerS, onEnd: (s) => show(e, F, SPLASH, s.x, s.y - 4, 5, 15) }); F.sfx('squelch');
+      }
+      if (F.done(e)) { e.cd = F.irnd(70, 120); go(e, 'sit', F, 'idle'); }
+    }
+  },
+
+  // ---- the harpy: wheels over him; flings a fan of pinions, or drops on him talons first
+  harpy(e, F, p) {
+    const st = F.st(e), s = e.state;
+    if (s === 'hover') {
+      const sd = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + sd * 74, p.y - 84 + Math.sin(e.t * 0.06) * 8, 0.09, 1.6); F.face(e); F.anim(e, 'fly');
+      if (--e.cd <= 0 && F.seen(e, -10)) { e.alt = !e.alt; go(e, e.alt ? 'fan' : 'rise', F, e.alt ? 'attack' : 'talon'); e.fired = false; }
+      return;
+    }
+    if (s === 'fan') {
+      e.vx *= 0.88; e.vy *= 0.88; F.move(e); F.face(e);
+      if (past(e, F) && !e.fired) { e.fired = true; const [vx, vy] = aim(F, e.x, e.y - 30, 3, 28), a = Math.atan2(vy, vx);
+        for (const da of [-0.22, 0, 0.22]) { const ux = Math.cos(a + da) * 3, uy = Math.sin(a + da) * 3; F.shoot(e, { x: e.x + e.face * 6, y: e.y - 30, vx: ux, vy: uy, frames: FEATHER[dirIdx(ux, uy, 16)], dur: 99, r: 4, life: 140, parry: true, think: steerF }); } F.sfx('swing'); }
+      if (F.done(e)) { e.cd = F.irnd(70, 120); go(e, 'hover', F, 'fly'); }
+      return;
+    }
+    if (s === 'rise') { e.vx *= 0.88; e.vy = e.vy * 0.88 - 0.06; F.move(e); F.face(e); if (past(e, F)) { const [vx, vy] = aim(F, e.x, e.y - 10, 3.6, 20); e.vx = vx; e.vy = Math.max(1, vy); go(e, 'dive', F, 'dive'); F.sfx('dash'); } return; }
+    if (s === 'dive') {
+      F.strike(e, [-2, -18, 18, 20], st.atk); e.x += e.vx; e.y += e.vy;
+      const f = F.floorAt(e.x, e.y - 4, e.y + 4); if (f !== null || F.solid(e.x + e.vx + Math.sign(e.vx) * 8, e.y - 20) || e.tm > 50) { e.y = Math.min(e.y, f ?? e.y) - 2; e.vy = -2.2; e.cd = F.irnd(60, 110); go(e, 'hover', F, 'fly'); }
+    }
+  },
+
+  // ---- the cherub: drifts at the edge of the room and looses stone arrows
+  cherub(e, F, p) {
+    if (e.state === 'hover') {
+      const sd = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + sd * 104, p.y - 46 + Math.sin(e.t * 0.05) * 10, 0.05, 0.8); F.face(e); F.anim(e, 'fly');
+      if (--e.cd <= 0 && F.seen(e, -10)) { go(e, 'draw', F, 'attack'); e.fired = false; }
+      return;
+    }
+    e.vx *= 0.9; e.vy *= 0.9; F.move(e); F.face(e);
+    if (past(e, F) && !e.fired) { e.fired = true; const [vx, vy] = aim(F, e.x + e.face * 8, e.y - 26, 3.4, 30); F.shoot(e, { x: e.x + e.face * 8, y: e.y - 26, vx, vy, frames: ARROW[dirIdx(vx, vy, 16)], dur: 99, r: 3, life: 160, parry: true, think: steerA }); F.sfx('shot'); }
+    if (F.done(e)) { e.cd = F.irnd(90, 150); go(e, 'hover', F, 'fly'); }
+  },
+
+  // ---- the crow: struts and pecks on the floor; takes wing and stoops at his face, then lands and struts again
+  crow(e, F, p) {
+    const st = F.st(e), s = e.state, dx = p.x - e.x;
+    if (s === 'walk') {
+      if (Math.abs(dx) > 70) { F.face(e); F.anim(e, 'walk'); if (e.ground && (e.at % 16) < 8) F.walk(e, 0.9); }
+      else F.anim(e, 'idle');
+      if (--e.cd <= 0 && Math.abs(dx) < 120 && e.ground) { go(e, 'lift', F, 'takeoff'); F.face(e); }
+      return;
+    }
+    if (s === 'lift') { if (F.frame(e) >= 1) { e.hang = true; e.vy = -2.2; e.vx = -e.face * 0.6; } if (e.hang) F.move(e); if (F.done(e)) go(e, 'fly', F, 'fly'); return; }
+    if (s === 'fly') { const sd = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + sd * 50, p.y - 66, 0.12, 1.8); F.face(e); if (e.tm > 40) go(e, 'stoop', F, 'attack'); return; }
+    if (s === 'stoop') { e.vx *= 0.85; e.vy *= 0.85; F.move(e); F.face(e); if (past(e, F)) { const [vx, vy] = aim(F, e.x, e.y - 10, 3.3, 44); e.vx = vx; e.vy = Math.max(0.6, vy); go(e, 'dive', F, 'dive'); F.sfx('dash'); } return; }
+    if (s === 'dive') {
+      F.strike(e, [-2, -14, 14, 12], st.atk); F.move(e);
+      const f = F.floorAt(e.x, e.y - 3, e.y + e.vy + 2);
+      if (f !== null) { e.y = f; e.hang = false; e.vx = e.vy = 0; e.cd = F.irnd(80, 140); go(e, 'walk', F, 'walk'); }
+      else if (e.tm > 60) { e.hang = false; go(e, 'walk', F, 'fall'); }
+    }
+  },
+
+  // a blow lands: the kind's own flinch (stone things barely stagger)
+  hit(e, dmg, a, F) {
+    const k = e.kind;
+    if (k === 'batswarm') { e.rad = 34; return; }
+    if (k === 'broodmother' && !e.shedHurt && e.hp - dmg < e.hpMax * 0.5 && e.hp - dmg > 0) { e.shedHurt = true; this.pups(e, F, 3); }
+    if (k === 'gargoyle') { if (e.state === 'perch' || e.state === 'wake' || e.state === 'dive') return; F.anim(e, e.state === 'land' || e.state === 'leap' ? 'hurt' : 'hurtAir', true); e.stag = 8; return; }
+    if (k === 'grotesque') { F.anim(e, 'hurt', true); e.stag = 6; return; }
+    if (k === 'crow' && e.hang) { F.anim(e, 'hurtAir', true); return; }
+    if (k === 'duskbat' && e.state === 'hang') { e.y0 = undefined; }
+    F.anim(e, 'hurt', true);
+  },
+  // the dying: fliers drop out of the air and break on the floor; the stone ones crumble where they are
+  die(e, F) {
+    const st = F.st(e); e.vy = st.fly || e.hang ? Math.min(e.vy || 0, 0) - 0.8 : 0; e.hang = false;
+    if (e.kind === 'batswarm') { for (const m of e.m) { m.vy = F.rnd(-1.5, 0); m.dx = Math.cos(m.a) * e.rad * m.r; m.dy = Math.sin(m.a) * e.rad * m.r * 0.6; } F.anim(e, 'death', true); return true; }
+    if (e.kind === 'vampbat') { F.anim(e, 'death', true); F.blood(e.x, e.y - 12, 8, 0, 1); return true; }
+    if (e.kind === 'grotesque' || (e.kind === 'gargoyle' && (e.ground || e.state === 'perch' || e.state === 'land'))) { F.anim(e, 'death', true); F.debris(e.x, e.y - 16, 12, st.bits); F.shake(3); F.sfx('thud'); return true; }
+    F.anim(e, 'fall', true); return true;
+  },
+  dieThink(e, F) {
+    if (e.kind === 'batswarm') { for (const m of e.m) { m.vy += 0.2; m.dy += m.vy; const f = F.floorAt(e.x + m.dx, e.y + m.dy - 6, e.y + m.dy + 2); if (f !== null) { m.dy = f - e.y; m.vy = 0; } } if (e.at > 70) F.gone(e); return; }
+    if (e.anim === 'fall') {
+      e.vy = Math.min(5, e.vy + 0.22); e.x += (e.vx || 0) * 0.5; e.vx = (e.vx || 0) * 0.96;
+      const f = F.floorAt(e.x, e.y - 4, e.y + e.vy + 2); if (f !== null) { e.y = f; F.anim(e, 'death', true); F.sfx('thud'); if (e.kind === 'gargoyle' || e.kind === 'cherub') { F.debris(e.x, e.y - 10, 12, F.st(e).bits); F.shake(3); } return; }
+      e.y += e.vy; if (e.y > F.G.rh + 40) F.gone(e); return;
+    }
+    if (F.done(e)) F.gone(e);
+  },
+  // the bat cloud is drawn member by member; everything else is its animation
+  draw(ctx, e, sx, sy, F) {
+    if (e.kind !== 'batswarm') { F.drawAnim(ctx, e, sx, sy); return; }
+    const an = F.an(e); if (!an) return; const alive = e.dying ? e.m.length : Math.max(1, Math.ceil((e.hp / e.hpMax) * e.m.length)), cy = sy - 14;
+    for (let i = 0; i < alive; i++) {
+      const m = e.m[i], fr = an.frames[((((e.at + m.ph) / 3) | 0) % an.frames.length)];
+      const x = e.dying ? sx + m.dx : sx + Math.cos(m.a) * e.rad * m.r * 1.2, y = e.dying ? sy + m.dy : cy + Math.sin(m.a) * e.rad * m.r * 0.7 + m.up * 3;
+      F.drawFrame(ctx, e, fr, x, y, Math.sin(m.a) * m.s > 0);
+    }
+  },
 };
