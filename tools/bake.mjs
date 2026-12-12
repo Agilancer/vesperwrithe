@@ -11,6 +11,7 @@ import { paintHall, hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
+import { bakeWoods, bakeWoodsSky } from './art/woods.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
@@ -31,6 +32,8 @@ for (const [name, file, fn] of [['gear', './art/gear.mjs', 'bakeGear'], ['fam', 
 // the generated castle: a tileset per area, and the gates and fittings every area shares
 for (const [th, t] of Object.entries(bakeTiles())) saveAtlas('tiles_' + th, t.atlas, t.meta);
 { const g = bakeGates(); saveAtlas('gates', g.atlas, g.meta); }
+// the Gallowswood (src/woods.js): its ground, trees and camp, and the cave and crypt under it
+for (const [th, t] of Object.entries(bakeWoods())) saveAtlas('tiles_' + th, t.atlas, t.meta);
 
 // Each candle's light pool is a patch over the back and tiles layers, shown only while that candle burns:
 // frames <room>_<n>_<layer> in the `pools` atlas, and rooms[id].pools = [{ at: [candle x, y], x, y, back, tiles }].
@@ -64,6 +67,7 @@ sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
+for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, {});   // the night wood, far to near, and the trunks before it
 
 // the game's icon: Straker against the moon (browser tab, home screen, installed app)
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));

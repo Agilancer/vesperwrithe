@@ -134,7 +134,7 @@ function kit(r) {
     sign(x, text, y) { r.ent('sign', x, y ?? k.top(x), { text }); },
     // spawn zones along the ground from x0 to x1: split wherever the ground climbs or falls more than a row, or water runs
     zones(x0, x1, kinds, o = {}) {
-      const ks = kinds.filter((q) => KINDS[q] || q === 'walker' || q === 'mourner'); if (!ks.length) return;
+      const ks = kinds.filter((q) => (KINDS[q] && KINDS[q].spawn !== 'air' && KINDS[q].spawn !== 'place') || q === 'walker' || q === 'mourner'); if (!ks.length) return;
       const dry = (x) => { if (r.liquids.some((l) => x >= l.x0 - 1 && x <= l.x1 + 1) || (o.not && o.not.some(([a, b]) => x >= a && x <= b))) return false; for (let y = Math.max(0, r.surf[x] - 6); y <= r.surf[x]; y++) if (r.bm[y * W + x]) return false; return true; };
       let a = -1, base = 0;
       const end = (b) => { if (a >= 0 && b - a >= 8) r.zone(a, b, base, { kinds: ks, max: o.max ?? 2, every: o.every ?? 220, lv: r.lv }); a = -1; };
@@ -165,8 +165,8 @@ const BUILD = {
     k.rock(62, 3, 17);
     k.bough(83, 89, 15); k.bough(90, 96, 11); k.bough(100, 107, 14); k.bough(106, 112, 10);
     k.ent('chest', 108, 10, { item: 'gold', id: 'woods_0:gold' });
-    k.zones(48, 118, ['walker', 'footpad', 'lycan'], { max: 2, every: 260 });
-    k.air(30, 110, 19, ['wisp']);
+    k.zones(48, 118, ['walker', 'footpad', 'crow', 'bramble', 'lycan'], { max: 2, every: 260 });
+    k.air(30, 110, 19, ['willowisp']);
   },
   // the Elder Elms: two great trees, the way along their feet and a climb up their boughs into the crowns
   woods_1(k) {
@@ -181,8 +181,8 @@ const BUILD = {
     k.ent('chest', 51, 17, { item: 'gold', id: 'woods_1:gold' });
     // high in the west crown, out of reach of anything that only jumps: a life vessel
     k.bough(34, 40, 5); k.ent('vessel', 36.5, 5, { what: 'life', id: 'woods_vessel_elm' });
-    k.zones(2, 77, ['walker', 'lycan', 'mourner'], { max: 2 });
-    k.air(10, 70, 45, ['wisp']); k.air(20, 66, 21, ['wisp']);
+    k.zones(2, 77, ['walker', 'wolf', 'mourner', 'sporepod', 'tick'], { max: 2 });
+    k.air(10, 70, 45, ['willowisp']); k.air(20, 66, 21, ['willowisp']);
   },
   // the Blackbrook: a rope bridge, half of it fallen in; under it a chest on the bed that only the Tidebreath reaches
   woods_2(k) {
@@ -193,13 +193,13 @@ const BUILD = {
     k.stand('post', 35, { dx: 4, foot: 17 }); k.stand('post', 85, { dx: 12, foot: 17 });
     k.planks(36, 49, 17); k.planks(55, 67, 17); k.planks(72, 84, 17);
     k.feat('pkbrR', 50 * TILE, 18 * TILE); k.feat('pkbrL', 71 * TILE, 18 * TILE);
-    for (let x = 36; x <= 84; x++) k.feat('rope' + ((x * 3) % 2), x * TILE, (17 - 2) * TILE + 2 + Math.round(Math.sin(((x - 35) / 50) * Math.PI) * 10));
+    for (let x = 36; x <= 84; x++) if ((x < 50 || x > 54) && (x < 68 || x > 71)) k.feat('rope' + ((x * 3) % 2), x * TILE, (17 - 2) * TILE + 2 + Math.round(Math.sin(((x - 35) / 50) * Math.PI) * 10));
     k.rock(76, 2, 21, 24); k.rock(44, 3, 22, 24);
     k.ent('chest', 61, 24, { item: 'arms', id: 'woods_2:arms' });
-    for (const x of [42, 58, 70, 80]) k.foe(x === 70 ? 'leaper' : x === 58 ? 'spitter' : 'leaper', x, 24);
-    k.foe('knifer', 101, 20);
-    k.zones(2, 34, ['walker', 'footpad']); k.zones(86, 118, ['footpad', 'walker']);
-    k.air(30, 90, 17, ['wisp']);
+    for (const x of [42, 58, 70, 80]) k.foe(x === 70 ? 'grindylow' : x === 58 ? 'nix' : 'grindylow', x, 24);
+    k.foe('hedgeknife', 101, 20);
+    k.zones(2, 34, ['walker', 'footpad', 'crow']); k.zones(86, 118, ['footpad', 'boar', 'walker']);
+    k.air(30, 90, 17, ['willowisp']);
   },
   // the Woodcutters' Camp, taken over by the road's thieves
   woods_3(k) {
@@ -212,8 +212,8 @@ const BUILD = {
     k.stand('stump', 28); k.stand('sawbuck', 63);
     k.bough(57, 63, 13); k.bough(64, 70, 9);
     k.ent('chest', 41, 19, { item: 'gold', id: 'woods_3:gold' });
-    k.foe('knifer', 54, 16); k.foe('footpad', 32, 19);
-    k.zones(2, 77, ['footpad', 'cutpurse', 'knifer', 'poacher'], { max: 2, every: 240, not: [[50, 58]] });
+    k.foe('hedgeknife', 54, 16); k.foe('footpad', 32, 19);
+    k.zones(2, 77, ['footpad', 'snatcher', 'hedgeknife', 'poacher'], { max: 2, every: 240, not: [[50, 58]] });
   },
   // Rootfall Hollow: the ground falls away into a sinkhole and climbs out again; a low way under the roots to a sett
   woods_4(k) {
@@ -225,9 +225,9 @@ const BUILD = {
     k.tree(46, { crownY: 4 }); k.tree(24, { foot: k.top(24) }); k.sapling(68); k.sapling(54);
     k.bough(46, 52, 37); k.bough(40, 45, 33);
     k.stand('roots', 36, { foot: 42 });
-    k.zones(37, 52, ['ghoul', 'walker', 'gnawer', 'mourner'], { max: 3, every: 200 });
-    k.zones(2, 30, ['walker']); k.zones(53, 79, ['ghoul']);
-    k.air(20, 60, 45, ['wraith']);
+    k.zones(37, 52, ['mireghoul', 'walker', 'rootgnawer', 'mourner', 'centipede'], { max: 3, every: 200 });
+    k.zones(2, 30, ['walker', 'mandrake', 'shroom']); k.zones(53, 79, ['mireghoul', 'tick']);
+    k.air(20, 60, 45, ['woodwraith']);
   },
   // the Sallowrun: stepping stones, a fallen trunk laid over two of them, an islet with a dead willow
   woods_5(k) {
@@ -239,9 +239,9 @@ const BUILD = {
     k.rock(26, 3, 19); k.rock(33, 2, 18); k.rock(39, 3, 19); k.rock(43, 3, 18); k.rock(57, 3, 18); k.log(46, 56, 18, true);
     k.rock(64, 2, 19); k.rock(83, 2, 18); k.rock(89, 3, 19); k.rock(94, 2, 18);
     k.stand('willow', 74, { foot: 19 });
-    for (const x of [31, 50, 61, 81, 87]) k.foe(x === 61 ? 'trident' : x === 50 ? 'spitter' : 'leaper', x, 24);
-    k.zones(2, 20, ['walker']); k.zones(99, 118, ['lycan', 'footpad']);
-    k.air(20, 100, 19, ['wisp']);
+    for (const x of [31, 50, 61, 81, 87]) k.foe(x === 61 ? 'merrow' : x === 50 ? 'nix' : 'grindylow', x, 24);
+    k.zones(2, 20, ['walker', 'bramble']); k.zones(99, 118, ['lycan', 'footpad', 'boar']);
+    k.air(20, 100, 19, ['willowisp']);
   },
   // the Hunter's Hut: his porch roof and the boughs over it climb to the lookout in the crowns (woods_lookout)
   woods_6(k) {
@@ -254,8 +254,8 @@ const BUILD = {
     k.bough(45, 51, 11); k.bough(52, 58, 7); k.bough(45, 52, 3);
     k.bough(12, 19, 14); k.bough(20, 26, 10);
     k.stand('rack', 24); k.stand('lantern', 46, { foot: 18 });
-    k.zones(2, 77, ['lycan', 'whelp', 'lycan'], { max: 2, every: 240 });
-    k.foe('howler', 64, 18);
+    k.zones(2, 77, ['lycan', 'lycanwhelp', 'wolf'], { max: 2, every: 240 });
+    k.foe('moonhowler', 64, 18);
   },
   // the lookout, up in the crowns over the hut: a hunter's platform, and a perch only the Raven Step reaches
   woods_lookout(k) {
@@ -267,18 +267,18 @@ const BUILD = {
     k.bough(8, 14, 7); k.ent('chest', 11, 7, { item: 'arms', id: 'woods_lookout:arms' });
     k.tree(28, { foot: 26, crown: false }); k.tree(52, { foot: 26, crown: false });
     for (const [x, y] of [[4, 6], [30, 3], [60, 5], [76, 8], [46, 9]]) k.feat('cn' + (x % 4), x * TILE, y * TILE);
-    k.air(10, 70, 21, ['wisp'], { max: 2 });
+    k.air(10, 70, 21, ['willowisp'], { max: 2 });
   },
   // a wayside shrine of the Four Watches: its bell-cote stands, its bell has not rung in forty years
   woods_7(k) {
     k.ground([['f', 12], ['u', 1], ['f', 14], ['d', 1]], 20);
     k.canopy(3, 1);
     k.tree(5); k.tree(35);
-    k.block(15, 24, 18, 18, null); k.stand('shrine', 20, { foot: 19, dx: 0 }); k.feat('plinth', 15 * TILE, 19 * TILE);
+    k.block(15, 24, 18, 18, null); k.stand('shrine', 20, { foot: 18, dx: 0 }); k.feat('plinth', 15 * TILE, 19 * TILE);
     k.ent('candle', 14, 19); k.ent('candle', 25, 19);
     k.sign(19, 'A SHRINE OF THE FOUR WATCHES. WHILE ITS BELL RANG, THE DEAD OF THE WOOD KEPT THEIR BEDS.', 18);
     k.zones(2, 38, ['mourner', 'walker'], { max: 1, every: 300 });
-    k.air(2, 38, 19, ['wraith', 'hanged']);
+    k.air(2, 38, 19, ['woodwraith', 'hanged']);
   },
   // the Twisted Grove: a ravine, a cave at its foot that leads to the shrine's crypt, a hanging tree over it
   woods_8(k) {
@@ -292,23 +292,24 @@ const BUILD = {
     k.stand('gallows', 12);
     k.stand('cave', 18, { foot: 45, dx: 0 });
     k.rock(70, 3, 43); k.log(84, 90, 43);
-    k.zones(20, 94, ['ghoul', 'ghast', 'walker', 'gnawer'], { max: 3, every: 200 });
-    k.zones(1, 18, ['lycan', 'footpad']);
+    k.zones(20, 94, ['mireghoul', 'lankghast', 'walker', 'rootgnawer', 'shroom', 'treant'], { max: 3, every: 200 });
+    k.zones(1, 18, ['lycan', 'footpad', 'mandrake']);
     k.foe('greymuzzle', 76, 45);
-    k.air(20, 100, 45, ['wraith', 'wisp'], { max: 2 }); k.air(1, 18, 20, ['wisp']);
+    k.air(20, 100, 45, ['woodwraith', 'willowisp'], { max: 2 }); k.air(1, 18, 20, ['willowisp']);
   },
   // the Grey Ford on the Leat: shallows over the gravel, three deep runs to jump, the old ferry sunk at its post
   woods_9(k) {
     k.ground([['f', 6], ['u', 1], ['f', 16], ['d', 2], ['f', 72], ['u', 2], ['f', 14], ['d', 1]], 20);
     const runs = [[42, 46], [62, 66], [82, 86]];
-    let a = 23; for (const [x0, x1] of runs) { k.liquid(a, x0 - 1); k.water(x0, x1, 20, 24); a = x1 + 1; } k.liquid(a, 98);
+    // the shallows, a gravel bar (dry: he gets his breath, and the wood remembers where he stood) before each deep run
+    let a = 23; for (const [x0, x1] of runs) { k.liquid(a, x0 - 4); k.water(x0, x1, 20, 24); a = x1 + 1; } k.liquid(a, 98);
     k.canopy(4, 0.4);
     k.tree(10); k.tree(110); k.sapling(16); k.sapling(104);
     k.stand('willow', 56, { foot: 21 }); k.bough(52, 58, 17); k.stand('willow', 92, { foot: 21 });
     k.stand('ferrypost', 30, { foot: 21 }); k.stand('raft', 72, { foot: 21 });
-    for (const [x0, x1] of runs) k.foe(x0 === 62 ? 'trident' : x0 === 82 ? 'spitter' : 'leaper', (x0 + x1) >> 1, 24);
-    k.zones(2, 22, ['lycan', 'walker']); k.zones(99, 118, ['lycan', 'knifer']);
-    k.air(20, 100, 20, ['wisp']);
+    for (const [x0, x1] of runs) k.foe(x0 === 62 ? 'merrow' : x0 === 82 ? 'nix' : 'grindylow', (x0 + x1) >> 1, 24);
+    k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
+    k.air(20, 100, 20, ['willowisp']);
   },
   // a place to rest before the city: a stone of the Watches in a clearing
   woods_rest(k) {
@@ -328,7 +329,7 @@ const BUILD = {
     k.tree(6); k.tree(30); k.sapling(44); k.sapling(60);
     k.stand('milestone', 66); k.sign(66, 'PHOBOS. THE CITY STATE KEEPS ITS GATES, AND ITS GATES KEEP THE WOOD OUT.');
     k.stand('cart', 52);
-    k.zones(2, 70, ['footpad', 'cutpurse'], { max: 1, every: 320 });
+    k.zones(2, 70, ['footpad', 'snatcher'], { max: 1, every: 320 });
   },
   // the sett under the roots of Rootfall Hollow: what the badgers left, and what the thieves hid
   woods_sett(k) {

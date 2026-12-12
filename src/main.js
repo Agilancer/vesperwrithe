@@ -4,7 +4,7 @@ import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRu
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
-import { enterRoom, camera, drawSky, drawLayer, floorAt, decoReady } from './world.js';
+import { enterRoom, camera, drawSky, drawLayer, drawFore, floorAt, decoReady } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -202,6 +202,7 @@ function render() {
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
   drawLayer(w, 'front', cx, cy);
+  drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark) drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
