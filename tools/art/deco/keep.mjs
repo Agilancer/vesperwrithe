@@ -169,4 +169,4 @@ export const bake = () => decoPack([
   prop('lantern', 'ceil', lantern),
   prop('rushes', 'floor', rushes, { layer: 'front', weight: 2 }),
   prop('goblet', 'floor', goblet, { layer: 'front' }),
-], { density: { floor: 12, wall: 7, ceil: 4, front: 2 } });
+], { density: { floor: 20, wall: 10, ceil: 4, front: 2 } });

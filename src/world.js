@@ -127,13 +127,14 @@ function placeDeco(r, dm, S) {
   for (const e of r.ents) { const x = Math.floor(e.x / TILE), y = Math.floor(e.y / TILE); take(x - 2, y - 4, x + 2, y); }
   for (const f of r.feats || []) { const x = Math.floor(f.x / TILE); if (f.k === 'col') take(x - 2, Math.floor(f.y0 / TILE), x + 1, Math.floor(f.y1 / TILE)); else take(x - 3, Math.floor(f.y / TILE) - 5, x + 3, Math.floor(f.y / TILE)); }
   const pick = (at) => { const l = props.filter((p) => (at === 'front' ? p.layer === 'front' : p.layer !== 'front' && (p.at || 'floor') === at)); let v = R() * l.reduce((s, p) => s + (p.weight ?? 1), 0); for (const p of l) if ((v -= p.weight ?? 1) < 0) return p; return l[0]; };
-  const floorsIn = (x, y0, y1) => { const o = []; for (let y = Math.max(1, y0); y <= Math.min(H - 1, y1); y++) if (ground(x, y) && open(x, y - 1)) o.push(y); return o; };
+  // the floors in a column; a wall prop may hang over a floor prop or a candle (its own box is still kept clear)
+  const floorsIn = (x, y0, y1, wall) => { const o = []; for (let y = Math.max(1, y0); y <= Math.min(H - 1, y1); y++) if (ground(x, y) && (wall ? r.g[(y - 1) * W + x] === T.AIR && !r.bm[(y - 1) * W + x] : open(x, y - 1))) o.push(y); return o; };
   const cellsX = Math.max(1, Math.round(W / 40)), cellsY = Math.max(1, Math.round(H / 25)), cw = W / cellsX, ch = H / cellsY;
   for (let j = 0; j < cellsY; j++) for (let i = 0; i < cellsX; i++) for (const at of ['floor', 'wall', 'ceil', 'front']) for (let t = 0; t < den[at]; t++) {
     const p = pick(at); if (!p) continue;
     const f = fr[p.k], tw = Math.ceil(f.w / TILE), th = Math.ceil(f.h / TILE), x0 = Math.floor(i * cw + 1 + R() * (cw - tw - 2)), x1 = x0 + tw - 1;
     if (x0 < 1 || x1 > W - 2) continue;
-    const ys = floorsIn(x0, Math.floor(j * ch), Math.floor((j + 1) * ch)).filter((y) => { for (let x = x0; x <= x1; x++) if (!ground(x, y)) return false; return true; });
+    const ys = floorsIn(x0, Math.floor(j * ch), Math.floor((j + 1) * ch), p.at === 'wall').filter((y) => { for (let x = x0; x <= x1; x++) if (!ground(x, y)) return false; return true; });
     let top = -1, foot = -1;   // the prop's box in rows, and the row its anchor sits on
     if (p.at === 'ceil') {
       for (let y = Math.floor(j * ch) + 1; y < (j + 1) * ch; y++) { let ok = true; for (let x = x0; x <= x1; x++) if (!(S(x, y - 1) && r.g[(y - 1) * W + x] === T.SOLID) || !open(x, y)) ok = false; if (ok) { top = y; break; } }

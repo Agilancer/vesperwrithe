@@ -243,4 +243,4 @@ export const bake = () => decoPack([
   prop('strawFront', 'floor', strawFront, { layer: 'front', weight: 3 }),
   prop('chainFront', 'floor', chainFront, { layer: 'front' }),
   prop('gnawed', 'floor', gnawed, { layer: 'front' }),
-], { density: { floor: 12, wall: 7, ceil: 4, front: 3 } });
+], { density: { floor: 20, wall: 10, ceil: 4, front: 3 } });

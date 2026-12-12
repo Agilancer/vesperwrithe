@@ -173,4 +173,4 @@ export const bake = () => decoPack([
   prop('hangSphere', 'ceil', hangSphere),
   prop('drift', 'floor', drift, { layer: 'front', weight: 2 }),
   prop('iceShards', 'floor', iceShards, { layer: 'front' }),
-], { density: { floor: 12, wall: 7, ceil: 5, front: 2 } });
+], { density: { floor: 20, wall: 10, ceil: 5, front: 2 } });

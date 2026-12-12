@@ -135,4 +135,4 @@ export const bake = () => decoPack([
   prop('roots', 'ceil', roots, { weight: 2 }),
   prop('bonesFront', 'floor', bonesFront, { layer: 'front', weight: 2 }),
   prop('ratFront', 'floor', ratFront, { layer: 'front' }),
-], { density: { floor: 12, wall: 7, ceil: 4, front: 2 } });
+], { density: { floor: 20, wall: 10, ceil: 4, front: 2 } });

@@ -229,4 +229,4 @@ export const bake = () => decoPack([
   prop('chandelier', 'ceil', chandelier, { weight: 2 }),
   prop('shards', 'floor', shards, { layer: 'front', weight: 2 }),
   prop('toppled', 'floor', toppled, { layer: 'front' }),
-], { density: { floor: 12, wall: 7, ceil: 4, front: 2 } });
+], { density: { floor: 20, wall: 10, ceil: 4, front: 2 } });
