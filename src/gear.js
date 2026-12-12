@@ -1,6 +1,8 @@
-// What he can wear, cast and call: armour, cloaks, boots, rings, thirty spells and two dozen familiars.
-// Pure data. Weapons stay in state.js (WEAPONS); everything is looked up through ITEM(id) and worn in SLOTS.
+// What he can wear, cast and call: helms, armour, scarves, boots, rings, amulets, thirty spells and two dozen familiars.
+// Pure data. Weapons live in src/arms.js (re-exported by state.js as WEAPONS); the harness beyond the first pieces below
+// is made in src/kit.js. Everything is looked up through ITEM(id) and worn in SLOTS.
 import { WEAPONS, gearRules } from './state.js';
+import { HELMS, MORE_ARMOUR, SCARVES_NEW, MORE_BOOTS, MORE_RINGS, AMULETS, OLD_SCARF_LOOKS } from './kit.js';
 
 // stats a piece may carry: def str con lck int, and a few named gifts the game tests for (see `gift()` in magic.js):
 // speed (run, px/tick), jump (px/tick), regen (mana per 10 s), leech (life per kill), gold / xp (percent more),
@@ -13,14 +15,17 @@ export const ARMOUR = {
   cuirass: { name: "Pilgrim's Cuirass", def: 7, con: 1, text: 'Hammered steel, dented by other roads.' },
   moonplate: { name: 'Moonsteel Harness', def: 10, int: 2, text: 'Cold plate that drinks the light.' },
 };
+// the scarves the road began with (they were cloaks once: the ids stay, so old saves keep them). A scarf's look is the
+// hero's own long scarf (src/player.js) as well as its icon.
 export const CLOAKS = {
-  roadcloak: { name: 'Road Cloak', def: 1, text: 'Waxed wool. It has kept the rain off.' },
-  mourning: { name: 'Mourning Cape', def: 1, int: 2, text: 'Black crepe from the chapel.' },
-  ravenmantle: { name: 'Raven Mantle', lck: 3, jump: 0.3, text: 'Feathers sewn row on row. Light as a held breath.' },
-  embercoat: { name: 'Ember Coat', def: 2, str: 2, text: 'Lined with a smith\'s red flannel. Never cold.' },
-  vespercloak: { name: 'Vesper Cloak', int: 3, regen: 4, text: 'Evening-blue. Mana gathers in its folds.' },
-  pall: { name: "King's Pall", def: 4, con: 2, lck: 2, text: 'The cloth that covered a crowned coffin.' },
+  roadcloak: { name: 'Road Scarf', def: 1, text: 'His own purple wool, long enough to wind twice. It has kept the rain off.' },
+  mourning: { name: 'Mourning Scarf', def: 1, int: 2, text: 'Black silk from the chapel, fringed for a funeral.' },
+  ravenmantle: { name: 'Raven Scarf', lck: 3, jump: 0.3, text: 'Black wool frayed to feathers. Light as a held breath.' },
+  embercoat: { name: 'Ember Scarf', def: 2, str: 2, text: 'A smith\'s red wool, shading to blood. Never cold.' },
+  vespercloak: { name: 'Vesper Stole', int: 3, regen: 4, text: 'Wine silk stitched with silver runes. Mana gathers in its folds.' },
+  pall: { name: "King's Pall", def: 4, con: 2, lck: 2, text: 'Checked cloth of gold and night, beaded, from a crowned coffin.' },
 };
+for (const [id, look] of Object.entries(OLD_SCARF_LOOKS)) CLOAKS[id].look = look;
 export const BOOTS = {
   wornboots: { name: 'Worn Boots', def: 0, text: 'Oxblood leather, resoled twice.' },
   gravetreads: { name: 'Grave Treads', def: 2, firm: 40, text: 'Hobnailed. He is hard to shift.' },
@@ -73,21 +78,26 @@ export const FAMILIARS = {
   doll: { name: 'Porcelain Ward', kind: 'shoot', pow: 8, cd: 100, el: 'blood', text: 'Someone loved it. It remembers how to hate.' },
 };
 
-// the eight places on him; `from` is the table a slot draws on, `own` the list on the save that holds what he has found
+// every table of the harness: the first pieces and the made ones together
+export const ALL_ARMOUR = { ...ARMOUR, ...MORE_ARMOUR }, SCARVES = { ...CLOAKS, ...SCARVES_NEW }, ALL_BOOTS = { ...BOOTS, ...MORE_BOOTS }, ALL_RINGS = { ...RINGS, ...MORE_RINGS };
+export { HELMS, AMULETS };
+// the ten places on him; `from` is the table a slot draws on, `own` the list on the save that holds what he has found
 export const SLOTS = [
   { id: 'weapon', name: 'WEAPON', from: WEAPONS, own: 'weapons' },
-  { id: 'armour', name: 'ARMOUR', from: ARMOUR, own: 'items' },
-  { id: 'cloak', name: 'CLOAK', from: CLOAKS, own: 'items' },
-  { id: 'boots', name: 'BOOTS', from: BOOTS, own: 'items' },
-  { id: 'ring1', name: 'RING', from: RINGS, own: 'items' },
-  { id: 'ring2', name: 'RING', from: RINGS, own: 'items' },
+  { id: 'helm', name: 'HELM', from: HELMS, own: 'items' },
+  { id: 'armour', name: 'ARMOUR', from: ALL_ARMOUR, own: 'items' },
+  { id: 'scarf', name: 'SCARF', from: SCARVES, own: 'items' },
+  { id: 'boots', name: 'BOOTS', from: ALL_BOOTS, own: 'items' },
+  { id: 'ring1', name: 'RING', from: ALL_RINGS, own: 'items' },
+  { id: 'ring2', name: 'RING', from: ALL_RINGS, own: 'items' },
+  { id: 'amulet', name: 'AMULET', from: AMULETS, own: 'items' },
   { id: 'spell', name: 'SPELL', from: SPELLS, own: 'spells' },
   { id: 'fam', name: 'FAMILIAR', from: FAMILIARS, own: 'fams' },
 ];
-const TABLES = [WEAPONS, ARMOUR, CLOAKS, BOOTS, RINGS, SPELLS, FAMILIARS];
+const TABLES = [WEAPONS, HELMS, ALL_ARMOUR, SCARVES, ALL_BOOTS, ALL_RINGS, AMULETS, SPELLS, FAMILIARS];
 export const ITEM = (id) => { for (const t of TABLES) if (t[id]) return t[id]; return null; };
-export const kindOf = (id) => (WEAPONS[id] ? 'weapon' : ARMOUR[id] ? 'armour' : CLOAKS[id] ? 'cloak' : BOOTS[id] ? 'boots' : RINGS[id] ? 'ring' : SPELLS[id] ? 'spell' : FAMILIARS[id] ? 'fam' : null);
+export const kindOf = (id) => (WEAPONS[id] ? 'weapon' : HELMS[id] ? 'helm' : ALL_ARMOUR[id] ? 'armour' : SCARVES[id] ? 'scarf' : ALL_BOOTS[id] ? 'boots' : ALL_RINGS[id] ? 'ring' : AMULETS[id] ? 'amulet' : SPELLS[id] ? 'spell' : FAMILIARS[id] ? 'fam' : null);
 export const ownList = (id) => (WEAPONS[id] ? 'weapons' : SPELLS[id] ? 'spells' : FAMILIARS[id] ? 'fams' : 'items');
 export const ALL_IDS = TABLES.flatMap((t) => Object.keys(t));
-const SLOT_KIND = { armour: 'armour', cloak: 'cloak', boots: 'boots', ring1: 'ring', ring2: 'ring', spell: 'spell', fam: 'fam', items: null, spells: 'spell', fams: 'fam' };
-gearRules((id, where) => { const k = kindOf(id); if (!k || k === 'weapon') return false; return where === 'items' ? ['armour', 'cloak', 'boots', 'ring'].includes(k) : SLOT_KIND[where] === k; });
+const SLOT_KIND = { helm: 'helm', armour: 'armour', scarf: 'scarf', boots: 'boots', ring1: 'ring', ring2: 'ring', amulet: 'amulet', spell: 'spell', fam: 'fam', items: null, spells: 'spell', fams: 'fam' };
+gearRules((id, where) => { const k = kindOf(id); if (!k || k === 'weapon') return false; return where === 'items' ? ['helm', 'armour', 'scarf', 'boots', 'ring', 'amulet'].includes(k) : SLOT_KIND[where] === k; });
