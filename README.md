@@ -21,7 +21,13 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 | Attack (standing, crouching, in the air) | J / X | X / Square | STRIKE |
 | Dodge (a long hop back) | Shift / L / C | B / Circle, left bumper or trigger | DODGE |
 | Cast the readied spell | I / V / F | right bumper or trigger | CAST |
-| Open a chest, trade with the librarian | Up / E | D-pad up, Y / Triangle | Stick up |
+| Open a chest, trade with the librarian, use a warp stone | Up / E | D-pad up, Y / Triangle | Stick up |
+| Slide (Slide relic) | Down + dodge | Down + B / Circle | Stick down + DODGE |
+| Grave Dive (in the air: plunge, breaks cracked floors) | Down + attack | Down + X / Square | Stick down + STRIKE |
+| Wall Kick (in the air, against a wall) | Jump | A / Cross | JUMP |
+| Briar Grapple (in the air, near an iron ring) | Up | D-pad up | Stick up |
+| Spire Leap (standing on solid ground) | Down + jump | Down + A / Cross | Stick down + JUMP |
+| Bat Wing (after the Raven Step: flap; hold to glide) | Jump again | A / Cross | JUMP |
 | Status, arms, castle map | Enter / Tab | Start / Select | MENU |
 
 **Controllers** work in desktop and phone browsers over Bluetooth or USB: Xbox, PlayStation (DualShock 4,
@@ -31,11 +37,24 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 
 ## What is in this first stretch
 
-* **Three areas**: the Vesper Road (forest track, graveyard, a broken bridge, the chapel terrace, drawbridge
-  and gate), the Grand Entrance (a two-storey hall: great stair, gallery, undercroft, chandelier ledges) and the
-  Library off the gallery's east door. The far end of the hall's ground floor is only reachable by dropping
-  through the gallery; two brackets under the grate are the way back up.
-* **The librarian** keeps the desk in the library. He sells draughts, books of spells, a few rings and quiet
+* **Castle Velscour, all twenty areas**: the hand-made Vesper Road, Grand Entrance and Library, then eighteen
+  more grown from `src/castle.js`: the Marble Cloister, Undercroft, Royal Chapel, Long Library stacks, Alchemist's
+  Laboratory, Drowned Aqueduct, Ossuary, Armoury, Thorn Conservatory, Menagerie, Gallery of Mirrors, Foundry,
+  Clockwork Tower, Frozen Observatory, Outer Ramparts, Oubliette, Castle Keep and the Throne Spire. About 1,300
+  rooms over some 3,200 map screens (roughly three times the genre's benchmark castle), laid out from a fixed
+  seed so every journey walks the same castle. Each area is shut behind a gate (slide tunnel, iron seal, false
+  wall, grate, flooded hall, cracked floor, smooth shaft, ring chasm, crumbling bridge, spirit gate, molten floor,
+  high hatch, gaol door, dark ward, the keep door) and ends with a boss behind a portcullis. The castle opens out
+  rather than in a line: each relic opens two or three ways at once, most of them back in areas already walked,
+  eight gated passages join neighbouring areas a second way, some relics lie partway into an area, and every area
+  hides secrets that only a later relic opens. The order of play is in `docs/CASTLE_PLAN.md`. Warp stones, life and mana vessels hidden behind later gates, chests,
+  candles and depth-scaled dead fill the rest. `node tools/check_castle.mjs` walks every room and fails if any
+  doorway cannot be reached.
+* **Thirteen relics** past the Raven Step: Slide, Black Iron Sigil, Reading Glass, Mist Form, Tidebreath,
+  Grave Dive, Wall Kick, Briar Grapple, Wolf Stride, Shade Step, Ember Ward, Spire Leap, Bat Wing, plus the
+  gaol key and the Soul Lantern.
+* **The librarian** keeps the desk in the library, deep in the Long Library stacks (the hand-made reading
+  room is reached from the stacks' deepest quarter, with a rest altar just past its far door). He sells draughts, books of spells, a few rings and quiet
   things, and buys anything Jamie carries but the weapon in his hand; what he is sold stays on his shelf and can
   be bought back.
 * **The hero**, Jamie: about 64 px tall, some thirty-four animations. Idle, a 16-frame run with a start, turns
@@ -48,9 +67,14 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **RPG**: life, mana, experience and levels, strength / constitution / luck, crits, gold, Vesper Draughts, chests,
   a three-page pause book (status, arms, castle map).
 * **Relics**: the first, the Raven Step, gives a second jump in the air and opens the ringer's perch.
-* **Saving**: one journey, kept in the browser. It is written at every door, pickup, level and relic, every
-  few seconds while he is on his feet, and when the page is hidden or closed, and it resumes where he last
-  stood. The title screen shows the saved journey; *New Journey* asks before erasing it.
+* **Saving**: three journeys, kept in the browser. The title shows each one (name, level, room and time
+  played); an empty page starts a *New Journey* and asks for a name on a pixel keyboard (type it, pick letters
+  with the pad, or tap them). A journey is written at every door, pickup, level and relic, every few seconds
+  while he is on his feet, and when the page is hidden or closed, and it resumes where he last stood. Rest
+  altars (single-screen rooms with a bell) restore life and mana and write the journey; warp stones (single
+  screens too) carry him between every stone he has woken. A journey can be erased from its own menu.
+* **The castle map** marks rest altars (blue), warp stones (violet), the librarian (green) and bosses (red),
+  with a legend under the map.
 * **Sound**: every effect and both pieces of music are synthesised in the browser.
 
 ## How the art is made
@@ -77,6 +101,7 @@ slice is the first step of.
 index.html, src/title.js   the page and the title screen (drawn on the game canvas)
 src/main.js               boot, fixed 60 Hz loop, frame
 src/rooms.js              room collision grids, doors, spawn zones (shared with the art bake)
+src/castle.js             the generated castle: areas, gates, relics, room layout and contents
 src/world.js              collision queries, camera, parallax and room layers
 src/player.js             movement, attacks, scarf, afterimages, levels
 src/enemies.js            zombies, candles, chests, drops
@@ -85,6 +110,7 @@ src/ui.js, src/font.js    HUD, pause book, castle map, the game's own pixel type
 src/audio.js              synthesised effects and music
 src/input.js              keyboard, gamepads, touch
 tools/bake.mjs, tools/art the art pipeline        tools/shot.mjs  headless playtests and screenshots
+tools/check_castle.mjs    walks every generated room and reports any way in or out that cannot be reached
 ```
 
-Debug: `?play=new` skips the title, `&room=hall`, `&x=<tile>&y=<tile>`, `&weapon=claymore` (gives every weapon).
+Debug: `?play=new` skips the title, `&room=hall`, `&x=<tile>&y=<tile>`, `&weapon=claymore` (gives every weapon). `&abil=slide,raven` grants those relics (`&abil=all` every one); with a generated room id, `&room=chapel_42`.

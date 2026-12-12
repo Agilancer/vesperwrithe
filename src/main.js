@@ -1,18 +1,22 @@
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
-import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, saveRules, saveSpot, clamp } from './state.js';
+import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
-import { enterRoom, camera, drawSky, drawLayer } from './world.js';
+import { CW, CH, ABILITIES, testArena } from './castle.js';
+import { enterRoom, camera, drawSky, drawLayer, floorAt, decoReady } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
-import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawPools } from './enemies.js';
+import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
+import { text } from './font.js';
+import { AREA } from './castle.js';
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen, openShop, updateShop, drawShop } from './ui.js';
 import { unlock, sfx, music } from './audio.js';
 import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
+import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -65,9 +69,10 @@ function fitWorld() {
   wctx.imageSmoothingEnabled = false;
   wv.style.width = w * s / v.dpr + 'px'; wv.style.height = h * s / v.dpr + 'px'; wv.style.left = (v.dl + ox) / v.dpr + 'px'; wv.style.top = (v.dt + oy) / v.dpr + 'px';
 }
-// The wide view: a room marked `wide` (a boss arena) or a fight that sets G.boss. The screen closes, the world steps
-// out (or back in), and it opens again.
-const wantWide = () => !!(G.room && (G.room.wide || G.boss));
+// The wide view: a room marked `wide`, or a boss awake and fighting (G.boss is set as soon as a boss stands in the
+// room, asleep or not, for its life bar). The screen closes, the world steps out (or back in), and it opens again.
+const fighting = () => { const b = G.boss; return !!(b && !b.asleep && !b.dead && b.state !== 'death'); };
+const wantWide = () => !!(G.room && (G.room.wide || fighting()));
 function zoomCheck() {
   if (wantWide() === !!G.wide) return;
   G.fade = Math.min(1, G.fade + 0.3);
@@ -75,13 +80,28 @@ function zoomCheck() {
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
 
+// the area's name goes up as he comes into it, not at every door inside it
+function arriveArea() { const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; } music(r.music); }
 function goRoom(id, x, y, face) {
   enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   G.save.room = id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
   spawnRoom(); spawnDoors(); resetMagic(); camera(true); markSeen();
-  G.banner = { text: G.room.name, t: 0 }; music(G.room.music); G.fade = 1; storeSave();
+  arriveArea(); G.fade = 1; storeSave();
+}
+// Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and the camera keeps its place in
+// the castle, so the climb reads as one shaft.
+function crossHatch() {
+  const p = G.player, r = G.room; if (!r.gen || p.dead || G.cut) return;
+  const dir = p.y < 0 && p.vy < 0 ? 'N' : p.y > G.rh ? 'S' : null; if (!dir) return;
+  const l = r.links.find((k) => k.dir === dir && k.i === Math.floor(p.x / (CW * TILE))); if (!l) return;
+  const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy };
+  const cam = { x: G.cam.x + ox, y: G.cam.y + oy };
+  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  spawnRoom(); spawnDoors(); resetMagic();
+  const f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null; p.safe = [p.x, f ?? p.y];
+  G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); markSeen(); arriveArea();
 }
 // Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
 // and he comes out of the matching door on the other side still walking, as it opens again.
@@ -89,6 +109,7 @@ const WALK_OUT = 20, WALK_IN = 24;
 function checkDoors() {
   const p = G.player, b = hbox(p); if (p.dead || G.cut) return;
   for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) {
+    if (!ROOMS[d.to]) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; G.msg = { text: 'THE WAY ON IS NOT OPEN YET.', t: 0 }; return; }   // a way into a land not yet built
     const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
     force({ [dir > 0 ? 'right' : 'left']: true }); if (!d.leaf) sfx('door'); return; }   // a door with a leaf has already creaked open
 }
@@ -103,20 +124,59 @@ function update() {
   poll(); G.tick++;
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
   if (G.menu) { updateMenu(); return; }
+  if (G.warpSel) { updateWarp(); return; }
   if (G.shop) { updateShop(); return; }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead) { openMenu(); return; }
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
-  updatePlayer(); updateDoors(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
+  updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
+  if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   const p = G.player;
   if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
 }
 
+// ---- the warp stones: every one he has stood by is a way back to it
+const warpArea = (id) => { const r = ROOMS[id]; return AREA[r.area] || { name: r.name, order: r.order ?? 0 }; };   // a stone in a hand-made room names the room
+function openWarp(from) {
+  const ids = Object.keys(G.save.warps || {}).filter((id) => ROOMS[id]).sort((a, b) => warpArea(a).order - warpArea(b).order);
+  if (ids.length < 2) { G.msg = { text: 'THE STONE IS AWAKE. FIND ANOTHER AND IT WILL TAKE YOU THERE.', t: 0 }; return; }
+  G.warpSel = { ids, i: Math.max(0, ids.indexOf(from)), from }; sfx('tick');
+}
+function updateWarp() {
+  const w = G.warpSel, n = w.ids.length;
+  if (pressed.left) { w.i = (w.i + n - 1) % n; sfx('tick'); } if (pressed.right) { w.i = (w.i + 1) % n; sfx('tick'); }
+  if (pressed.dash || pressed.menu) { G.warpSel = null; return; }
+  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { sfx('door'); const t = ROOMS[id]; t.at(0, 0); const st = t.ents.find((e) => e.type === 'warp'); if (st) goRoom(id, st.x - 3 * TILE, st.y); else goRoom(id); } }   // he steps off beside the far stone
+}
+function drawWarp(ctx) {
+  const w = G.warpSel, a = warpArea(w.ids[w.i]), bw = 220, x = (G.vw - bw) >> 1, y = (G.vh >> 1) - 26;
+  veil(ctx, x, y, bw, 52, '#04030c', 14); ctx.fillStyle = '#6a30a6'; ctx.fillRect(x, y, bw, 1); ctx.fillRect(x, y + 51, bw, 1);
+  text(ctx, 'WARP TO', G.vw >> 1, y + 8, '#c995ff', { align: 0.5 }); text(ctx, '< ' + a.name.toUpperCase() + ' >', G.vw >> 1, y + 22, '#f2e6c8', { align: 0.5 });
+  text(ctx, (w.i + 1) + ' / ' + w.ids.length + (w.ids[w.i] === w.from ? '   (HERE)' : ''), G.vw >> 1, y + 36, '#8f98b5', { align: 0.5 });
+}
+// a boss's life, along the foot of the screen
+function drawBossBar(ctx) {
+  const b = G.boss; if (!b || b.asleep || b.dead || b.state === 'death') return;
+  const w = Math.min(220, G.vw - 80), x = (G.vw - w) >> 1, y = G.vh - 18 - (G.safe ? G.safe.b : 0), f = Math.max(0, b.hp / b.hpMax);
+  veil(ctx, x - 2, y - 11, w + 4, 18, '#04030c', 12); ctx.fillStyle = '#2a0410'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#d42a2a'; ctx.fillRect(x, y, Math.round(w * f), 4); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(x, y, Math.round(w * f), 1);
+  text(ctx, b.name.toUpperCase(), G.vw >> 1, y - 9, '#f2e6c8', { align: 0.5 });
+}
+// a dark room: black but for a pool of sight round him (wider with the Soul Lantern), its edge dithered
+function drawDark(ctx, px, py, R) {
+  for (let y = 0; y < G.wh; y += 2) {
+    const dy = y - py, w0 = R * R - dy * dy, w1 = (R + 18) * (R + 18) - dy * dy;
+    if (w1 <= 0) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, y, G.ww, 2); continue; }
+    const a = Math.sqrt(w1), b = w0 > 0 ? Math.sqrt(w0) : 0;
+    ctx.fillStyle = '#04030c'; ctx.fillRect(0, y, Math.max(0, px - a), 2); ctx.fillRect(px + a, y, G.ww, 2);
+    veil(ctx, px - a, y, a - b, 2, '#04030c', 10); veil(ctx, px + b, y, a - b, 2, '#04030c', 10);
+  }
+}
 function render() {
   const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
@@ -132,15 +192,19 @@ function render() {
   drawProps(w, cx, cy);
   drawFx(w, cx, cy, false);
   drawDecals(w, G.decals, cx, cy);
+  drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(w, cx, cy);
   drawDrops(w, cx, cy);
   drawEnemies(w, cx, cy);
   drawPlayer(w, cx, cy);
   drawMagic(w, cx, cy);
+  drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
   drawLayer(w, 'front', cx, cy);
+  drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
+  if (G.room.dark) drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
-  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawTouch(ctx); }
+  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 
@@ -163,12 +227,14 @@ function loop(now) {
   while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; }
   if (n >= 5 || acc < 0) acc = 0; if (n) render();
 }
-function start(fresh) {
-  if (fresh) wipeSave(); G.save = (!fresh && loadSave()) || newSave(); G.player = null;
+function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
+  useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
   unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
+  if (Q.get('arena')) { const r = testArena(Q.get('arena')); if (r) goRoom(r.id); }   // a boss's arena on its own, for trying it
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
   for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }
+  if (Q.get('abil')) for (const k of Q.get('abil') === 'all' ? Object.keys(ABILITIES) : Q.get('abil').split(',')) if (ABILITIES[k]) G.save.abil[k] = 1;   // relics, for trying the gates
   if (WEAPONS[Q.get('weapon')]) { if (!G.save.weapons.includes(Q.get('weapon'))) G.save.weapons.push(Q.get('weapon')); G.save.equip = Q.get('weapon'); }
   document.body.classList.remove('title'); document.body.classList.add('playing');
   running = true; started = true; acc = 0; last = performance.now(); requestAnimationFrame(loop);
@@ -186,10 +252,10 @@ async function boot() {
   resize(); initTouch(); document.body.classList.add('title'); loadDoors();
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
-  titleScreen = makeTitle((fresh) => start(fresh)); last = performance.now(); requestAnimationFrame(titleLoop);
+  titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
-  titleScreen.setReady(loadSave());
-  if (Q.has('play')) start(Q.get('play') === 'new');
+  titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
+  if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new');
 }
 boot();

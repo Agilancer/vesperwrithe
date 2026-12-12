@@ -154,10 +154,13 @@ export function paintLibrary(room) {
   for (let x = 354; x < 518; x++) { back.px(x, CT + 10, G[3]); back.px(x, CT + 11, G[1]); } for (const bx of [356, 436, 514]) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) back.px(bx + i, CT + 8 + j, G[2]);
   ladder(back, 462, CT + 12, 470, FL);
 
-  // the stacks beyond: an arched doorway in the back wall at the east end (the seal stands before it)
-  { const cx = 995, aw = 26, ah = 66;
-    archRing(back, cx, FL, aw, ah, 0.9, Hh, { t: 5, base: 3, len: 9, key: 4, quoin: 2, jh: 10 });
-    for (let y = FL - ah - 1; y < FL; y++) for (let x = cx - aw / 2; x < cx + aw / 2; x++) { const d = -archD(x, y, cx, FL, aw, ah, 0.9); if (d < 0) continue; back.px(x, y, d < 2 ? idx(Hh, x + 0.5 < cx ? 1 : 2) : y > FL - 4 ? D[2] : D[d < 5 ? 1 : 0]); } }
+  // the way on to the Marble Cloister: the east door, the passage dark beyond it, its lintel and its jamb (the west door's
+  // mirror, lit the same way: the jamb's east face takes the light)
+  { const dT = 11 * TILE;
+    for (let y = dT; y < FL; y++) for (let x = W - 30; x < W; x++) back.px(x, y, idx(D, y > FL - 7 ? 2 : x >= W - 12 ? 0 : 1));
+    for (let x = W - 42; x < W; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : (W - 1 - x) % 18 === 17 ? 3 : 5));
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(W - 30 + i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));
+    for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(W - 31 - i, y, idx(Hh, i === 0 ? 6 : i === 4 ? 2 : 4 - ((y - dT) % 14 === 13 ? 1 : 0))); }
   // the way in from the hall's gallery: the passage dark beyond, a lintel, a hanging jamb
   { const dT = 11 * TILE;
     for (let y = dT; y < FL; y++) for (let x = 0; x < 30; x++) back.px(x, y, idx(D, y > FL - 7 ? 2 : x < 12 ? 0 : 1));
@@ -194,7 +197,7 @@ export function paintLibrary(room) {
   for (const [ex, s] of [[RUN0, -1], [RUN1 - 1, 1]]) for (let i = 1; i <= 4; i++) { tiles.px(ex + s * i, FL, i % 2 ? G[4] : CP[3]); tiles.px(ex + s * i, FL + 1, i % 2 ? G[3] : Hh[6]); if (i % 2) tiles.px(ex + s * i, FL + 2, G[2]); }
   // soffits: the vault, the head of the west door
   for (let x = 0; x < W; x++) { const y = 31; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, Hh[0]); tiles.px(x, y - 1, Hh[2]); tiles.px(x, y - 2, x % 8 < 4 ? Hh[3] : Hh[1]); } }
-  for (let x = 0; x < TILE; x++) { tiles.px(x, 11 * TILE - 1, Hh[0]); tiles.px(x, 11 * TILE - 2, Hh[2]); }
+  for (let x = 0; x < TILE; x++) for (const xx of [x, W - 1 - x]) { tiles.px(xx, 11 * TILE - 1, Hh[0]); tiles.px(xx, 11 * TILE - 2, Hh[2]); }
   // the gallery deck: boards with a lit nosing, joist ends in the fascia
   for (let x = GX0; x < GX1; x++) { const u = x - GX0, je = u % 16 >= 6 && u % 16 < 11, end = x === GX1 - 1 ? 1 : x === GX0 ? -1 : 0;
     tiles.px(x, GAL, Wd[5]); tiles.px(x, GAL + 1, idx(Wd, 4 + (u % 28 === 27 ? -1 : 0))); tiles.px(x, GAL + 2, idx(Wd, 3 + (u % 28 === 27 ? -1 : 0))); tiles.px(x, GAL + 3, Wd[1]);
@@ -206,7 +209,8 @@ export function paintLibrary(room) {
   for (let j = 0; j < 4; j++) { tiles.px(LC0, LCT + j, Wd[3]); tiles.px(LC1 - 1, LCT + j, Wd[4]); }
 
   // ============ front: the door jamb the hero passes behind
-  { const y0d = 11 * TILE, h = 5 * TILE; dressed(front, 0, y0d - 12, 10, h + 12, Hh, { bh: 12, bw: 20, base: 4, seed: 2, gy: 0 }); for (let y = y0d - 12; y < y0d + h; y++) front.px(9, y, Hh[6]); }
+  { const y0d = 11 * TILE, h = 5 * TILE; dressed(front, 0, y0d - 12, 10, h + 12, Hh, { bh: 12, bw: 20, base: 4, seed: 2, gy: 0 }); for (let y = y0d - 12; y < y0d + h; y++) front.px(9, y, Hh[6]);
+    dressed(front, W - 10, y0d - 12, 10, h + 12, Hh, { bh: 12, bw: 20, base: 4, seed: 3, gy: 0 }); for (let y = y0d - 12; y < y0d + h; y++) front.px(W - 10, y, Hh[2]); }
 
   // ============ light, baked as in the hall: two hard bands round every flame, wrapped on the piers, a lens on the floor
   const SHAFTS = PIERS.map((c) => [c, 7, FL]);

@@ -3,8 +3,8 @@
 export const TILE = 16;
 export const T = { AIR: 0, SOLID: 1, PLAT: 2, UP: 3, DOWN: 4 }; // UP rises to the right, DOWN falls to the right
 
-class Room {
-  constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
+export class Room {
+  constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = o.lazy ? null : new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
   at(x, y) { return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
   set(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.g[y * this.w + x] = t; return this; }
   solid(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.SOLID); return this; }
@@ -23,7 +23,7 @@ class Room {
 // ------------------------------------------------------------------ The Vesper Road
 // Forest track, a graveyard, a broken bridge, the chapel terrace, then the drawbridge and the gate.
 function road() {
-  const r = new Room('road', 'The Vesper Road', 168, 19, { theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
+  const r = new Room('road', 'The Vesper Road', 168, 19, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
   r.solid(0, 16, 43, 18);                       // forest track and graveyard
   r.plat(25, 31, 12);                           // mausoleum roof
   r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
@@ -56,7 +56,7 @@ function road() {
 // Two storeys. The great stair climbs to a gallery; the far end of the ground floor can only be
 // reached by dropping through the gallery, and the high balcony by the chandelier ledges.
 function hall() {
-  const r = new Room('hall', 'The Grand Entrance', 112, 30, { theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
+  const r = new Room('hall', 'The Grand Entrance', 112, 30, { lv: 5, theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
   r.solid(0, 27, 111, 29);                      // floor
   r.solid(0, 0, 111, 1);                        // vault
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
@@ -80,9 +80,10 @@ function hall() {
   r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
   r.ent('chest', 86, 27, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
-  r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.' });
+  r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
   r.door(0, 22, 1, 5, 'road', 164, 11, { leaf: { hinge: 38, top: 22 * TILE + 2 } });
   r.door(111, 12, 1, 6, 'library', 1, 16, { leaf: { hinge: 112 * TILE - 38, top: 12 * TILE + 2 } });       // the gallery's east door
+  r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 38, top: 22 * TILE + 2 } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
   return r;
 }
 
@@ -93,15 +94,15 @@ function library() {
   const r = new Room('library', 'The Library', 64, 19, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 16 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
   r.solid(0, 16, 63, 18);                       // floor
   r.solid(0, 0, 63, 1);                         // vault
-  r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 15); // end walls; the door from the hall gallery is in the west one
+  r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 10); // end walls: the door from the hall gallery is in the west one, the way on to the cloister in the east
   r.plat(35, 37, 13);                           // the top of a low bookcase
   r.plat(40, 60, 10);                           // the reading gallery
   for (const x of [8, 28, 46, 58]) r.ent('candle', x, 16);
   r.ent('candle', 44, 10); r.ent('candle', 56, 10);
   r.ent('npc', 18, 16, { who: 'librarian' });   // behind his desk
   r.ent('chest', 52, 10, { item: 'rimelance' });
-  r.ent('seal', 62, 16, { text: 'THE STACKS GO ON BEYOND. TO BE CONTINUED.' });
   r.door(0, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 30, top: 11 * TILE + 2 } });
+  r.door(63, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 30, top: 11 * TILE + 2 } });   // on into the stacks (src/castle.js leads it on)
   return r;
 }
 

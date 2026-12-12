@@ -163,8 +163,8 @@ export function drawDecals(ctx, list, cx, cy) {
 export function drawGibs(ctx, cx, cy) {
   for (const g of G.gibs) {
     if (g.rest > 630 && (g.rest >> 2) & 1) continue;
-    if (g.rest) draw(ctx, 'zombie', g.def.rest, g.x - cx, g.fy - cy, g.flip);
-    else { const n = g.def.frames.length; draw(ctx, 'zombie', g.def.frames[((Math.floor(g.a) % n) + n) % n], g.x - cx, g.y - cy); }
+    if (g.rest) draw(ctx, G.zatlas || 'zombie', g.def.rest, g.x - cx, g.fy - cy, g.flip);
+    else { const n = g.def.frames.length; draw(ctx, G.zatlas || 'zombie', g.def.frames[((Math.floor(g.a) % n) + n) % n], g.x - cx, g.y - cy); }
   }
 }
 // one airborne drop: bright head, darker tail trailing back along its path, the head two pixels wide
@@ -175,7 +175,7 @@ function drawDrop(ctx, p, cx, cy) {
   if (n > 4) { ctx.fillStyle = BLOOD[4]; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
 }
 export function drawFx(ctx, cx, cy, front) {
-  for (const f of G.fx) { if (f.front !== front) continue; if (f.stump) { const an = ART.atlases.zombie.kinds[f.kind].stump; draw(ctx, 'zombie', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.face < 0); continue; } const an = ART.atlases.props.anims[f.name]; if (!an) continue; draw(ctx, 'props', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.flip); }
+  for (const f of G.fx) { if (f.front !== front) continue; if (f.stump) { const an = ART.atlases.zombie.kinds[f.kind].stump; draw(ctx, G.zatlas || 'zombie', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.face < 0); continue; } const an = ART.atlases.props.anims[f.name]; if (!an) continue; draw(ctx, 'props', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.flip); }
   if (!front) return;
   for (const p of G.parts) { if (p.blood) drawDrop(ctx, p, cx, cy); else { ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), p.s, p.s); } }
   for (const n of G.nums) { const k = n.t / 46, y = n.y - cy - 18 * (1 - (1 - k) * (1 - k)) - (n.t < 5 ? (5 - n.t) : 0); if (n.t > 36 && n.t & 1) continue; text(ctx, n.n, n.x - cx, y, n.color, { align: 0.5, scale: n.big ? 2 : 1 }); }
@@ -198,6 +198,7 @@ export function drawLights(ctx, lights, cx, cy) {
     cache.set(key, c); return c;
   };
   for (const l of lights) {
+    if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)
     const R = l.big ? 15 : 6, lx = Math.round(l.x), ly = Math.round(l.cy), x = lx - R, y = ly - R; if (x - cx > G.ww || y - cy > G.wh || x - cx + 2 * R < 0 || y - cy + 2 * R < 0) continue;
     const low = ((G.tick + lx * 13) >> 4) % 7 === 0;
     ctx.drawImage(disc(R, low, (x + y) & 1), x - cx, y - cy);

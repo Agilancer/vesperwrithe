@@ -3,7 +3,7 @@
 The owner's brief: a castle about three times the size of Symphony of the Night, 20 areas, 100 enemies,
 16 unique boss fights, 800 pieces of gear (mostly weapons), a dozen or more abilities that gate a
 non-linear map, and the Dark Lord Velscour in his throne room at the top of the tower above the keep.
-This slice (the Vesper Road and the Grand Entrance) is step one. The rest lands area by area.
+The castle's full layout, its gates and its relics are built (see below); the bosses, enemies and gear land next.
 
 ## Order of work
 
@@ -18,34 +18,64 @@ This slice (the Vesper Road and the Grand Entrance) is step one. The rest lands 
 3. **Areas in batches of three or four**, each batch with its enemies, bosses, music and abilities, each
    reviewed by the three critics before it merges.
 
-## The twenty areas
+## The twenty areas (built: layout, gates, relics, bosses' arenas)
 
-| # | Area | Ability or key found | Boss |
-|---|------|----------------------|------|
-| 1 | The Vesper Road | | |
-| 2 | The Grand Entrance | | The Gatewarden |
-| 3 | Marble Cloister | Slide | |
-| 4 | The Undercroft | Raven Step (double jump) | The Larder Butcher |
-| 5 | Royal Chapel | Black Iron Sigil (opens iron seals) | The Hollow Abbess |
-| 6 | The Long Library | Reading Glass (reveals false walls) | The Last Archivist |
-| 7 | Alchemist's Laboratory | Mist Form (passes grates) | The Homunculus Choir |
-| 8 | Drowned Aqueduct | Tidebreath (walk and breathe under water) | The Sluice Leviathan |
-| 9 | Ossuary Catacombs | Grave Dive (plunging strike, breaks floors) | The Bone Colossus |
-| 10 | The Armoury | Wall Kick | The Twin Castellans |
-| 11 | Thorn Conservatory | Briar Grapple (swing from rings) | Mother Nettle |
-| 12 | The Menagerie | Wolf Stride (fast low run through tunnels) | The Chimera |
-| 13 | Gallery of Mirrors | Shade Step (dash through spirit gates and foes) | The Reflection |
-| 14 | The Foundry | Ember Ward (wade through molten floors) | The Forge Tyrant |
-| 15 | Clockwork Tower | Spire Leap (super jump) | The Pendulum Knight |
-| 16 | Frozen Observatory | Bat Wing (glide, then flight) | The Starless Seer |
-| 17 | Outer Ramparts | | The Rampart Wyvern |
-| 18 | The Oubliette | Soul Lantern (lights dark rooms, shows hidden ledges) | The Gaoler |
-| 19 | The Castle Keep | | The Three Heralds, then the Black Seneschal |
-| 20 | The Throne Spire | | **The Dark Lord Velscour** |
+Areas 1 and 2 and the Library are hand-made rooms in `src/rooms.js`; the Library is set deep in the Long
+Library stacks (the deepest quarter of area 6), joined to them by its two side doors. Areas 3 to 20 are grown by
+`src/castle.js` from a fixed seed: about 172 map cells each, some 1,300 rooms in all. Each area's first room (its
+vestibule) holds the gate that keeps the area shut, and each area ends in a boss arena (the portcullis shuts when the
+boss wakes) with a relic room beyond it.
 
-Sixteen boss fights, each with its own mechanic. Backtracking is the spine: the Raven Step opens the
-Entrance balcony and the chapel roof, the Sigil opens the sealed doors in this slice, Mist Form opens the
-undercroft grates, and so on, with optional rooms holding life and mana vessels, relics and rare arms.
+**The castle is not a corridor.** Every relic opens two or three ways at once, and most of them are back in areas
+already walked: the Grave Dive breaks floors in the Long Library (down to the Ossuary) and in the Laboratory (down to
+the Armoury); the Spire Leap clears the vaults of the Long Library (up to the Observatory) and of the Menagerie (up to
+the Ramparts); the Gaoler's Key opens the Oubliette from the Ossuary, the Undercroft and the Chapel. Eight passages
+join neighbouring areas a second way (`PASSAGES`): some are another road in (the Gallery of Mirrors through a black
+iron door in the Foundry, the Ramparts through a spirit gate in the Conservatory, the Observatory through a false wall
+in the Clockwork Tower), the rest are ways home a later relic opens. Five relics lie partway into their area rather
+than past its boss (`spot: 'mid'`), and that boss keeps a vessel instead. Every area has three secret rooms, each
+behind a gate a relic from *later* in the order opens (or a ledge too high for anything but the Spire Leap or the
+Bat Wing), so the castle pays for going back.
+
+The order he can find things in, worked out by `castle.js` (`SPHERES`) and proved room by room by
+`node tools/check_castle.mjs` (every room, relic and vessel reachable). Each sphere's relics open the next:
+
+| Sphere | Areas that open (any order) | Relics found there |
+|---|---|---|
+| 0 | Marble Cloister, Royal Chapel | Slide (cloister, partway in), Black Iron Sigil (chapel) |
+| 1 | The Undercroft, The Long Library | Grave Dive (undercroft), Reading Glass (library stacks, partway in) |
+| 2 | Alchemist's Laboratory, The Armoury, Ossuary Catacombs | Mist Form (lab), Wall Kick (armoury, partway in), life vessel (ossuary) |
+| 3 | Drowned Aqueduct, Thorn Conservatory | Tidebreath (aqueduct), Briar Grapple (conservatory, partway in) |
+| 4 | The Foundry, Gallery of Mirrors, The Menagerie | Ember Ward, Shade Step, Wolf's Stride |
+| 5 | Clockwork Tower, Frozen Observatory, Outer Ramparts | Spire Leap (clock, partway in), Bat Wing, the Gaoler's Key |
+| 6 | The Oubliette (every room dark) | Soul Lantern |
+| 7 | The Castle Keep | (the keep's door opens on the Seneschal's fall) |
+| 8 | The Throne Spire | **The Dark Lord Velscour** |
+
+| # | Area | Way in (gate, from) | Other ways in | Boss |
+|---|------|---------|---|------|
+| 1 | The Vesper Road | | | The Sexton of the Vesper Road |
+| 2 | The Grand Entrance | | | The Gatewarden |
+| 3 | Marble Cloister | the cloister walk off the hall gallery | a sealed door at the foot of the hall | The Marble Warden |
+| 4 | The Undercroft | slide tunnel, cloister | | The Larder Butcher |
+| 5 | Royal Chapel | raven ledge, cloister | | The Hollow Abbess |
+| 6 | The Long Library | iron seal, chapel | | The Last Archivist |
+| 7 | Alchemist's Laboratory | false wall, library stacks | | The Homunculus Choir |
+| 8 | Drowned Aqueduct | grate, laboratory | grate, ossuary | The Sluice Leviathan |
+| 9 | Ossuary Catacombs | cracked floor, library stacks | grate, aqueduct | The Bone Colossus |
+| 10 | The Armoury | cracked floor, laboratory | spirit gate, foundry | The Twin Castellans |
+| 11 | Thorn Conservatory | smooth shaft, armoury | spirit gate, ramparts | Mother Nettle |
+| 12 | The Menagerie | ring chasm, armoury | | The Chimera |
+| 13 | Gallery of Mirrors | crumbling bridge, menagerie | iron seal, foundry | The Reflection |
+| 14 | The Foundry | flooded trough, aqueduct | iron seal, mirrors; spirit gate, armoury | The Forge Tyrant |
+| 15 | Clockwork Tower | molten floor, conservatory | spirit gate, laboratory; false wall, observatory | The Pendulum Knight |
+| 16 | Frozen Observatory | high hatch, library stacks | false wall, clockwork tower | The Starless Seer |
+| 17 | Outer Ramparts | high hatch, menagerie | spirit gate, conservatory | The Rampart Wyvern |
+| 18 | The Oubliette | gaol door, ossuary | gaol doors, undercroft and chapel | The Gaoler |
+| 19 | The Castle Keep | dark ward, cloister | | The Black Seneschal |
+| 20 | The Throne Spire | keep door | | **The Dark Lord Velscour** |
+
+Backtracking is the spine: optional rooms behind later gates hold life and mana vessels, and chests hold arms.
 
 ## Enemies
 
