@@ -29,7 +29,7 @@ export const gift = (k) => {
 export const setCount = (id) => { const s = G.save; let n = 0; for (const slot of WORN) { const it = ITEM(s.eq[slot]); if (it && it.set === id) n++; } return n; };
 export const stat = (k) => (G.save[k] || 0) + gift(k);
 export const defence = () => Math.floor(stat('con') / 3) + gift('def') + (G.buffs.ward ? G.buffs.ward.pow : 0);
-export const spellPower = (sp) => sp.pow + Math.floor(stat('int') * 0.8);
+export const spellPower = (sp) => Math.round(sp.pow * (1 + 0.06 * ((G.save.lvl || 1) - 1))) + Math.floor(stat('int') * 0.8);   // a spell grows with him: 6% of its power for every level past the first
 // icons: the arms and the harness have their own (lazy) icon atlases; the rest are in the old ones
 export const iconOf = (id) => (SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? ['fam', 'icon_' + id] : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
 export const owns = (id) => G.save[ownList(id)].includes(id);

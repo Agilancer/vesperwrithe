@@ -119,7 +119,7 @@ export function spawnFoe(zone, kind) {
     } else if (sp === 'air' || sp === 'wave') {
       y = sp === 'wave' ? p.y - rnd(24, 56) : zone.y - rnd(50, 150); if (y < 24 || solid(x, y)) continue;
     } else if (sp === 'ceiling') {
-      x = clamp(p.x + sd * rnd(60, 170), zone.x0 + 12, zone.x1 - 12); let c = null; for (let yy = zone.y - 40; yy > zone.y - 260 && yy > 0; yy -= 4) if (solid(x, yy)) { c = yy + 4; break; }
+      x = clamp(p.x + sd * rnd(60, 170), zone.x0 + 12, zone.x1 - 12); let c = null; for (let yy = zone.y - 40; yy > zone.y - 360 && yy > 0; yy -= 4) if (solid(x, yy)) { c = yy + 4; break; }
       if (c === null) continue; y = c + K.h;
     }
     if (G.enemies.some((o) => Math.abs(o.x - x) < 20 && Math.abs(o.y - y) < 30)) continue;
