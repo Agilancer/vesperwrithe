@@ -4,7 +4,7 @@
 import { Img, clamp, hash, vnoise, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
 import { coursed, idx, cylTone } from './env.mjs';
-import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, h2, rect, box, line, planks, beam, post, brace, sag, ICON } from './bm_kit.mjs';
+import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, h2, rect, box, line, planks, beam, post, brace, sag, ICON, glow } from './bm_kit.mjs';
 
 // ---------------------------------------------------------------- light
 // an iron lamp post: a stepped foot, a slim shaft with a collar and a ladder bar, a glazed lantern under a cap
@@ -17,7 +17,7 @@ export function lamp(P, x, o = {}) {
   rect(img, x - 3, top + 18, 7, 2, IR[3]); rect(img, x - 5, top + 16, 11, 2, IR[2]);
   for (let j = 0; j < 14; j++) { const hw = 4 + (j < 4 ? 1 : j > 10 ? 0 : 1); for (let k = -hw; k <= hw; k++) img.px(x + k, top + 2 + j, Math.abs(k) === hw || k === 0 ? IR[1] : j < 6 ? GL[4] : GL[3]); }
   rect(img, x - 7, top, 15, 2, IR[2]); rect(img, x - 7, top, 15, 1, IR[4]); rect(img, x - 5, top - 2, 11, 2, IR[2]); rect(img, x - 3, top - 4, 7, 2, IR[3]); rect(img, x - 1, top - 7, 3, 3, IR[2]); rect(img, x, top - 9, 1, 2, IR[4]);
-  if (!o.dead) { P.lights.push({ x, y: top - 1 }); P.lm.disc(x + 0.5, top + 9, [[20, 2], [46, 1]], 1); P.lm.region(x - 34, y0, x + 34, y0 + 3, (xx, yy) => (Math.abs(xx - x) < 34 - (yy - y0) * 8 ? 1 : 0)); }
+  if (!o.dead) { P.lights.push({ x, y: top - 1 }); if (!o.air) glow(P, x + 0.5, top + 9, [[17, 2], [38, 1]], 1); P.lm.region(x - 34, y0, x + 34, y0 + 3, (xx, yy) => (Math.abs(xx - x) < (o.air ? 8 : 28) - (yy - y0) * 8 ? 1 : 0)); }
 }
 
 // ---------------------------------------------------------------- casks, crates, sacks
@@ -69,7 +69,7 @@ export function wagon(P, x, o = {}) {
   planks(img, x, bed - 30, w, 38, W, 2, 7, true, 91); for (let k = 0; k < w; k++) { img.px(x + k, bed - 30, W[4]); img.px(x + k, bed - 29, W[3]); img.px(x + k, bed + 6, W[1]); img.px(x + k, bed + 7, W[0]); img.px(x + k, bed - 8, W[1]); img.px(x + k, bed - 7, W[4]); }
   for (const k of [0, 46, 100, w - 4]) post(img, x + k, bed - 30, 4, 38, 3);
   for (let k = 8; k < w - 8; k += 12) { rect(img, x + k, bed - 4, 6, 6, E.gold[2]); rect(img, x + k + 1, bed - 3, 4, 3, E.gold[4]); }
-  rect(img, x + 60, bed - 26, 26, 16, W[0]); rect(img, x + 62, bed - 24, 22, 12, GL[3]); rect(img, x + 62, bed - 24, 22, 4, GL[4]); rect(img, x + 72, bed - 24, 2, 12, W[0]); rect(img, x + 62, bed - 18, 22, 1, W[0]); P.lm.disc(x + 73, bed - 18, [[20, 1]], 0.8);
+  rect(img, x + 60, bed - 26, 26, 16, W[0]); rect(img, x + 62, bed - 24, 22, 12, GL[3]); rect(img, x + 62, bed - 24, 22, 4, GL[4]); rect(img, x + 72, bed - 24, 2, 12, W[0]); rect(img, x + 62, bed - 18, 22, 1, W[0]); glow(P, x + 73, bed - 18, [[20, 1]], 0.8);
   // the tilt: canvas over five hoops, sagging between them, laced at the tail
   for (let k = 0; k < w + 8; k++) { const kk = k - 4, t = (kk + 4) / (w + 8), hoop = (kk % 30 + 30) % 30, arch = Math.sin(Math.min(1, Math.max(0, t)) * Math.PI), yt = top + Math.round(10 * (1 - Math.sqrt(arch)) + (hoop > 4 ? Math.sin((hoop / 30) * Math.PI) * 2.5 : 0));
     for (let y = yt; y < bed - 30; y++) { const d = y - yt, hh = bed - 30 - yt; img.px(x + kk, y, idx(C, hoop < 2 ? 1 : d < 2 ? 4 : d < hh * 0.36 ? 3 : d > hh - 3 ? 1 : (hoop > 12 && hoop < 15 && d > hh * 0.5) ? 1 : 2)); } }
@@ -85,7 +85,7 @@ export function wagon(P, x, o = {}) {
   box(img, x + w, bed - 18, 18, 4, W, 3, { flat: 1 }); rect(img, x + w, bed - 14, 3, 20, W[1]); brace(img, x + w + 16, bed - 14, x + w + 4, bed + 4, 3); box(img, x + w, bed + 2, 22, 3, W, 2, { flat: 1 });
   line(img, x + w + 20, bed + 6, x + w + 58, y0 - 8, W[2], 3); line(img, x + w + 20, bed + 6, x + w + 58, y0 - 8, W[4], 1); rect(img, x + w + 54, y0 - 10, 3, 10, W[1]);
   for (let i = 0; i < 3; i++) box(img, x - 16 + i * 5, y0 - 10 - i * 10, 14, 3, W, 3, { flat: 1 }); line(img, x - 15, y0 - 8, x - 2, bed + 4, W[1], 2);
-  if (o.lantern !== false) { rect(img, x - 12, top + 34, 14, 2, IR[2]); rect(img, x - 11, top + 36, 1, 5, IR[3]); const lx = x - 11, ly = top + 41; rect(img, lx - 4, ly, 9, 2, IR[3]); rect(img, lx - 3, ly + 2, 7, 9, IR[1]); rect(img, lx - 2, ly + 3, 5, 7, GL[3]); rect(img, lx - 1, ly + 3, 3, 3, GL[4]); rect(img, lx - 4, ly + 11, 9, 2, IR[2]); P.lights.push({ x: lx, y: ly - 2 }); P.lm.disc(lx + 0.5, ly + 6, [[14, 2], [34, 1]], 1); }
+  if (o.lantern !== false) { rect(img, x - 12, top + 34, 14, 2, IR[2]); rect(img, x - 11, top + 36, 1, 5, IR[3]); const lx = x - 11, ly = top + 41; rect(img, lx - 4, ly, 9, 2, IR[3]); rect(img, lx - 3, ly + 2, 7, 9, IR[1]); rect(img, lx - 2, ly + 3, 5, 7, GL[3]); rect(img, lx - 1, ly + 3, 3, 3, GL[4]); rect(img, lx - 4, ly + 11, 9, 2, IR[2]); P.lights.push({ x: lx, y: ly - 2 }); glow(P, lx + 0.5, ly + 6, [[14, 2], [34, 1]], 1); }
 }
 export function wheelbarrow(img, x, y0) { wheel(img, x + 8, y0 - 8, 8, { spokes: 6 }); for (let j = 0; j < 14; j++) { const a = 12 + Math.round(j * 0.3), b = 46 + Math.round((14 - j) * 0.5); for (let k = a; k < b; k++) img.px(x + k, y0 - 26 + j, idx(W, j === 0 ? 4 : k === a ? 1 : j === 13 ? 1 : (k % 7 === 0) ? 2 : 3)); } line(img, x + 10, y0 - 10, x + 62, y0 - 24, W[2], 2); rect(img, x + 40, y0 - 12, 3, 12, W[1]); rect(img, x + 60, y0 - 26, 6, 2, W[4]); }
 
