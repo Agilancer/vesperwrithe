@@ -418,7 +418,7 @@ Also open:
   were exercised in headless Chrome and by mocked pads only. `?paddebug` exists for the first real test.
 * Baked light pools stay lit after a candle is broken.
 * Stair treads sit up to 4 px off the collision ramp.
-* The thrust lunge moves the sprite but not the hurt box.
+* The thrust lunge now carries the hurt box forward with the shoulders (hbox in src/player.js).
 * The bat sprite is baked but unused. Tumbling heads are constructed at eight angles rather than pixelled.
 * Missing hero animations the animation critic listed for later: second combo cut, air down-cut, stair
   climb, sheathe, chest-open and pickup beats, a level-up beat.
