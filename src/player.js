@@ -13,6 +13,7 @@ import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
 import { floorAt, wallAt, solid, tile } from './world.js';
 import { T, TILE } from './rooms.js';
+import { roomLv } from './castle.js';
 import { spawnFx, number, blood } from './fx.js';
 import { sfx } from './audio.js';
 import { stat, gift, defence, loose, cast, boomOut, thorns, packOf } from './magic.js';
@@ -108,7 +109,7 @@ export function updatePlayer() {
   p.at++; if (p.inv > 0) p.inv--; if (p.flash > 0) p.flash--; if (p.dashCd > 0) p.dashCd--; if (p.dropT > 0) p.dropT--;
   if (p.dead) { p.dead++; p.vx *= p.onGround ? 0.8 : 0.985; }
   const crouching = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch');
-  if ((G.tick & 15) === 0) need(packOf(G.save.equip));                    // the pack of the weapon in his hand is kept loaded
+  if ((G.tick & 15) === 0) { need(packOf(G.save.equip)); const lv = roomLv(G.room); if (lv > (G.save.deep || 0)) G.save.deep = lv; }   // the deepest he has been, for the librarian's stock                    // the pack of the weapon in his hand is kept loaded
   RUN = RUN0 + gift('speed') + (G.buffs.haste ? G.buffs.haste.pow : 0); JUMP = JUMP0 + gift('jump');   // boots, cloaks and a following wind
   if (s.abil.wolf) RUN *= 1 + clamp((p.runT - 30) / 20, 0, 1);              // Wolf's Stride: run on and the pace doubles
   if (p.kickT > 0) p.kickT--; if (p.flingT > 0) p.flingT--;

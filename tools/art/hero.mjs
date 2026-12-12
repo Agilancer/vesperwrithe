@@ -243,7 +243,8 @@ export function drawHero(p, o = {}) {
   if (!p.air) clipBelow(F.img, F.oy);
   F.finish();
   const R2 = (q) => q.map((v) => rnd(v)), fd = sub(g.armN.hand, g.armN.el), fl = len(fd) || 1;
-  F.anchors = { handF: g.armF.hand, scarf: R2(add(kn, g.fr, -1.4)), hand: add(g.armN.hand, fd, 1.2 / fl), sh: R2(g.armN.sh), eye: HM.eye ? [hx + HM.eye[0] - F.ox, hy + HM.eye[1] - F.oy] : null, head: hk };
+  F.anchors = { scarf: R2(add(kn, g.fr, -1.4)), hand: add(g.armN.hand, fd, 1.2 / fl), sh: R2(g.armN.sh), eye: HM.eye ? [hx + HM.eye[0] - F.ox, hy + HM.eye[1] - F.oy] : null, head: hk };
+  F.anchors.handF = g.armF.hand;   // arms: the far hand, which draws a bow's string (tools/art/packs/arms.mjs)
   return F;
 }
 

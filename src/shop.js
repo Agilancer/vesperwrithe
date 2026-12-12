@@ -2,9 +2,10 @@
 // Whatever he is sold goes onto his shelf (save.shelf), so nothing is lost for good: it can be bought back.
 import { G, WEAPONS, storeSave } from './state.js';
 import { ITEM, kindOf, ownList, ALL_IDS } from './gear.js';
-import { owns, grant, equip, tierOf } from './magic.js';
-import { ROOMS } from './rooms.js';
-import { AREA } from './castle.js';
+import { owns, grant, equip, tierOf, tierAt } from './magic.js';
+import { roomLv } from './castle.js';
+import { TYPES } from './arms.js';
+export { tierOf, tierAt };
 
 // what he always keeps: books of spells, a few quiet things, a pistol off a pilgrim who did not need it, and the draught
 export const STOCK = ['draught', 'ember', 'frostshard', 'vesperlight', 'gust', 'hailfall', 'benediction', 'sapphire', 'scholar', 'mourning', 'hareboots', 'grimoire', 'owl', 'moth', 'flintlock'];
@@ -27,14 +28,10 @@ export function worth(id) {
 export const buyPrice = (id) => worth(id);
 export const sellPrice = (id) => (id === 'draught' ? 15 : r5(worth(id) * 0.4));
 
-// how deep Lord Straker has been: the deepest part of the castle any screen he has seen lies in (0 = the cloister)
-let seenN = -1, deep = 0;
-export function depthReached() {
-  const s = G.save, keys = Object.keys(s.seen || {}); if (keys.length === seenN) return deep; seenN = keys.length; deep = 0;
-  const rooms = Object.values(ROOMS).filter((r) => r.gen && AREA[r.area]);
-  for (const k of keys) { const [cx, cy] = k.split(',').map(Number); for (const r of rooms) if (cx >= r.mapX && cx < r.mapX + r.mapW && cy >= r.mapY && cy < r.mapY + r.mapH) deep = Math.max(deep, AREA[r.area].k - 3); }
-  return deep;
-}
+// how deep Lord Straker has been: the highest foe level of any room he has stood in (save.deep, kept by src/player.js),
+// as a depth tier of the arms and harness (src/magic.js tierAt)
+export const lvReached = () => Math.max(G.save.deep || 0, G.room ? roomLv(G.room) : 0);
+export const depthReached = () => tierAt(lvReached());
 // what he has found further in, he stocks: a few arms and pieces of harness of each depth down to one past the deepest
 // Lord Straker has seen (the same few every time; never the relics, which only the castle's masters let fall)
 const BY_TIER = []; for (const id of ALL_IDS) { const it = ITEM(id); if (!it || it.rare || it.legacy || it.tier === undefined) continue; (BY_TIER[it.tier] = BY_TIER[it.tier] || []).push(id); }
@@ -74,3 +71,29 @@ export function sell(id) {
   s.gold += sellPrice(id); s.shelf = [...(s.shelf || []).filter((x) => x !== id), id]; storeSave(); return 'ok';
 }
 export const isWeapon = (id) => !!WEAPONS[id];
+
+// ---- for any shop's shelves (the town's vendors among them): what there is of a kind, shallowest first
+//   itemsBy({ kind, type, tierMin, tierMax, rare, unowned, where }) -> ids, by depth tier, then price
+//   kind     'weapon' 'helm' 'armour' 'scarf' 'boots' 'ring' 'amulet' 'spell' 'fam', or a list of them (all if left out)
+//   type     a weapon's kind (src/arms.js TYPE_IDS: 'sword' 'sabre' 'katana' 'rapier' 'estoc' 'dagger' 'knife' 'mace'
+//            'morningstar' 'hammer' 'axe' 'greatsword' 'greataxe' 'greathammer' 'spear' 'halberd' 'whip' 'chain' 'throw'
+//            'pistol' 'crossbow' 'fist' 'rod' 'bow'), or a list of them
+//   tierMin, tierMax   depth tiers 0-17 (tierOf(id) gives a thing's; tierAt(lv) turns a foe level into one)
+//   rare     false (the default) leaves out the relics only bosses let fall; true gives only them; 'any' both
+//   unowned  true leaves out what Lord Straker has;  where(it, id)  any further test (it.el, it.set, it.crit ...)
+// Prices are buyPrice(id) and sellPrice(id); buy(id) and sell(id) make the trade, and a bought thing is only put on
+// if its place on him is empty (src/magic.js grant).
+const asList = (v) => (v === undefined ? null : Array.isArray(v) ? v : [v]);
+export function itemsBy(o = {}) {
+  const kinds = asList(o.kind), types = asList(o.type), lo = o.tierMin ?? 0, hi = o.tierMax ?? 99, rare = o.rare ?? false, out = [];
+  for (const id of ALL_IDS) {
+    const it = ITEM(id), k = kindOf(id), t = tierOf(id);
+    if (!it || (kinds && !kinds.includes(k)) || (types && !(k === 'weapon' && types.includes(it.type))) || t < lo || t > hi) continue;
+    if (rare !== 'any' && !!it.rare !== !!rare) continue;
+    if ((o.unowned && owns(id)) || (o.where && !o.where(it, id))) continue;
+    out.push(id);
+  }
+  return out.sort((a, b) => tierOf(a) - tierOf(b) || worth(a) - worth(b) || (a < b ? -1 : 1));
+}
+export const WEAPON_TYPES = Object.keys(TYPES);
+

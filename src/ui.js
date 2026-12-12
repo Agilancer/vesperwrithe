@@ -395,7 +395,7 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
   ly += 2;
   for (const l of wrap(it.text, pw)) { if (ly + 8 > yMax) return; text(ctx, l, px, ly, PALE); ly += 9; }
   const note = kind === 'weapon' && (TYPE_NOTE[it.type] || TYPE_NOTE[it.cls]);
-  if (note) for (const l of wrap(note, pw)) { if (ly + 8 > yMax) return; text(ctx, l, px, ly, DIM); ly += 9; }
+  const nl = note ? wrap(note, pw) : null; if (nl && ly + nl.length * 9 - 1 <= yMax) for (const l of nl) { text(ctx, l, px, ly, DIM); ly += 9; }   // the note whole, or not at all
 }
 
 const TYPE_NOTE = { sword: 'ONE HAND. FROM OVER THE SHOULDER, OUT AT FULL STRETCH.', sabre: 'ONE HAND. A CURVED CUT FROM THE SHOULDER.', katana: 'ONE HAND. A LONG, CLEAN DRAWING CUT.', rapier: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', estoc: 'A STIFF POINT, DRIVEN STRAIGHT IN.',
