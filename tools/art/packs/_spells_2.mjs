@@ -175,24 +175,31 @@ P.crimsonrain = (add) => {
   for (let v = 0; v < 2; v++) { const hf = heat(7, 22); hf.capsule(3.5, 1 + v * 2, 3.5, 20, 0.6, 1.6, 1, 0.5); const img = bloodImg(hf); img.px(3, 20, B[4]); withGhosts(add, 'needle', img, 3, 20, B[1]); }
   for (let i = 0; i < 3; i++) { const hf = heat(20, 12), c = 10; for (let k = 0; k < 4; k++) { const a = rad(205 + k * 43), r = 3 + i * 3; hf.capsule(c, 10, c + Math.cos(a) * r, 10 + Math.sin(a) * r * (1 - i * 0.2), 1.4 - i * 0.3, 0.6, 1); } hf.blob(c, 10.5, 4 + i, 1.4, 1, 0.6); add('splash', bloodImg(hf), c, 10); }
 };
-// ---- LEECH: a mouth of blood that flies, fastens and drinks, and comes back to him fat
+// ---- LEECH: a fat orb of blood with a glossy skin and a ring of teeth flies out, fastens on one of them by a thick cord
+// and drinks; the cord pulses toward him, and it comes back to him gorged and bursts over him in a red pulse
 function leechImg(r, open, t, fat) {
-  const S = Math.ceil(r * 2 + 8), c = S / 2, hf = heat(S, S);
-  hf.blob(c - 0.5 + Math.sin(t * 6.28) * 0.6, c, r * (1 + Math.sin(t * 6.28) * 0.08), r * (1 - Math.sin(t * 6.28) * 0.08), 1.15, 0.7);
-  hf.capsule(c - r * 0.9, c, c - r - 3 - (t * 3) % 3, c + Math.sin(t * 6.28) * 2, r * 0.4, 0.6, 0.8);
-  const img = bloodImg(hf);
-  // the mouth, on the front: a dark ring of teeth
-  const mx = Math.round(c + r * 0.55), my = Math.round(c), mr = Math.max(1, Math.round(r * 0.45 * open));
-  for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) { const d = Math.hypot(x, y); if (d <= mr) img.px(mx + x, my + y, d > mr - 1 && ((Math.atan2(y, x) * 4 / Math.PI + 8) % 2) < 1 ? E.moon[1] : E.carpet[0]); }
-  img.px(Math.round(c - r * 0.3), Math.round(c - r * 0.5), B[4]); img.px(Math.round(c - r * 0.3) + 1, Math.round(c - r * 0.5), B[4]);
-  outline(img, E.carpet[0]); if (fat) rim(img, B[4], (x, y) => y < c);
+  const S2 = Math.ceil(r * 2 + 14), c = S2 / 2, hf = heat(S2, S2), wob = Math.sin(t * 6.28);
+  hf.blob(c, c, r * (1 + wob * 0.07), r * (1 - wob * 0.07), 1.2, 0.55);
+  hf.capsule(c - r * 0.8, c, c - r - 5 - (t * 4) % 4, c + wob * 2.5, r * 0.42, 0.8, 0.85);           // a tail of blood behind it
+  const img = clean(hf.img([B[0], B[1], B[2], B[3], B[4]], [0.06, 0.22, 0.45, 0.7, 0.9], [E.carpet[0], 0.001]));
+  const mx = Math.round(c + r * 0.5), my = Math.round(c + 1), mr = Math.max(2, Math.round(r * 0.48 * open));   // the mouth, a ring of teeth
+  for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) { const d = Math.hypot(x, y); if (d <= mr) img.px(mx + x, my + y, d > mr - 1.2 && ((Math.atan2(y, x) * 5 / Math.PI + 10) % 2) < 1 ? E.moon[2] : d < mr * 0.5 ? INK : E.carpet[0]); }
+  const gx = Math.round(c - r * 0.42), gy = Math.round(c - r * 0.5);                                  // the gloss on its skin, toward the light
+  img.rect(gx, gy, 2 + (r > 10 ? 1 : 0), 2, E.moon[3]); img.px(gx + 2 + (r > 10 ? 1 : 0), gy, B[4]); img.px(gx - 1, gy + 2, B[4]); if (r > 10) img.rect(gx + 4, gy - 1, 2, 1, B[4]);
+  for (let k = 0; k < (fat ? 4 : 2); k++) { const a = rad(200 + k * 50), x = Math.round(c + Math.cos(a) * r * 0.62), y = Math.round(c + Math.sin(a) * r * 0.62); img.rect(x, y, 2, 1, B[1]); }   // veins
+  outline(img, E.carpet[0]); if (fat) rim(img, B[4], (x, y) => y < c - 2);
   return img;
 }
 P.leech = (add) => {
-  for (let i = 0; i < 4; i++) withGhosts(add, 'orb', leechImg(5, 0.6 + (i & 1) * 0.4, i / 4, false), 9, 9, B[1]);
-  for (let i = 0; i < 4; i++) add('latch', leechImg(5.5, [1, 0.5, 1.2, 0.7][i], i / 4, false), 9, 9);
-  for (let i = 0; i < 4; i++) withGhosts(add, 'fat', leechImg(8.5, 0.5, i / 4, true), 12, 12, B[1]);
-  for (let i = 0; i < 2; i++) { const hf = heat(8, 8); hf.blob(4, 4, 2.6 - i * 0.5, 2.6 - i * 0.5, 1.2, 0.7); add('drop', bloodImg(hf), 4, 4); }
+  for (let i = 0; i < 3; i++) { const hf = heat(22, 22), r = [3, 4.5, 6][i]; hf.blob(11, 11, r, r, 1.2, 0.6); for (let k = 0; k < 5; k++) { const a = rad(k * 72 + i * 20), r0 = 10 - i; hf.capsule(11 + Math.cos(a) * r0, 11 + Math.sin(a) * r0, 11 + Math.cos(a) * (r0 - 3), 11 + Math.sin(a) * (r0 - 3), 0.5, 1.2, 0.6); } add('bead', bloodImg(hf, true), 11, 11); }
+  for (let i = 0; i < 4; i++) withGhosts(add, 'orb', leechImg(8, 0.6 + (i & 1) * 0.4, i / 4, false), 15, 15, B[1]);
+  for (let i = 0; i < 4; i++) add('latch', leechImg(9.5, [1.1, 0.5, 1.2, 0.7][i], i / 4, false), 16, 16);
+  for (let i = 0; i < 4; i++) withGhosts(add, 'fat', leechImg(14, 0.5, i / 4, true), 21, 21, B[1]);
+  for (let i = 0; i < 2; i++) { const hf = heat(8, 10); hf.blob(4, 6, 2.6 - i * 0.6, 3 - i * 0.6, 1.2, 0.7); hf.capsule(4, 6, 4, 1, 1.2, 0.3, 0.8); add('drop', bloodImg(hf), 4, 5); }
+  // a spurt of blood out of the one it drinks from
+  for (let i = 0; i < 4; i++) { const hf = heat(36, 30), c = 18; for (let k = 0; k < 6; k++) { const a = rad(-150 + k * 24 + i * 4), r0 = 2 + i * 3, r1 = 8 + i * 4; hf.capsule(c + Math.cos(a) * r0, 22 + Math.sin(a) * r0 + i * i * 0.4, c + Math.cos(a) * r1, 22 + Math.sin(a) * r1 + i * i * 0.8, 2 - i * 0.35, 0.6, 1.1); } add('spurt', bloodImg(hf), c, 22); }
+  // the red pulse when it comes home: a ring of blood light that goes out from him, thinning to dither
+  for (let i = 0; i < 6; i++) { const hf = heat(132, 72), r = 10 + i * 10; hf.ring(66, 38, r, r * 0.52, 3.2 - i * 0.3, 1.1 - i * 0.1); if (i < 2) hf.blob(66, 38, 18 - i * 4, 14 - i * 4, 1, 0.7); const img = clean(hf.img([B[1], B[2], B[3], B[4]], [0.1, 0.35, 0.6, 0.82], i < 4 ? [B[0], 0.001] : null)); if (i >= 4) img.recolor((col, x, y) => ((x + y) & 1 ? 0 : col)); add('pulse', img, 66, 38); }
 };
 // ---- SANGUINE WARD: blood rises round him in a spiral and sets into thorns that turn about him
 P.sanguineward = (add) => {
@@ -234,13 +241,30 @@ P.razorwind = (add) => {
   const gash = pad(22, 22); for (let k = 0; k < 3; k++) gash.line(3 + k * 5, 19, 10 + k * 5, 3, k === 1 ? INK : E.sky[1]); for (let k = 0; k < 3; k++) gash.line(4 + k * 5, 19, 11 + k * 5, 3, E.stone[4]);
   for (const im of steps(gash)) add('gash', im, 11, 11);
 };
-// ---- TAILWIND: wind winds about him, behind and before, and kicks up off his heels
+// ---- TAILWIND: a gust bursts out round his feet; ribbons of wind wind up about him, bright on the near side and dark
+// where they turn away, with leaves caught in them; while it lasts he leaves afterimages when he runs
+function ribbon(front, back, cx, by, t, n, rx, h, ph, w) {
+  let px = null, py = 0;
+  for (let k = 0; k <= 120; k++) {
+    const u = k / 120, a = u * Math.PI * 2 * n + t * Math.PI * 2 + ph, x = cx + Math.cos(a) * (rx + u * 8), y = by - 6 - u * h, near = Math.sin(a) > 0, thick = w * (0.5 + Math.sin(u * Math.PI) * 0.7) * (0.55 + 0.45 * Math.abs(Math.sin(a)));
+    if (px !== null) (near ? front : back).capsule(px, py, x, y, thick + 0.6, thick + 0.6, near ? 1.05 : 0.5, near ? 0.8 : 0.4);
+    px = x; py = y;
+  }
+}
 P.tailwind = (add) => {
   for (let i = 0; i < 6; i++) {
-    const W = 52, Hh = 74, cx = 26, by = 70, t = i / 6, back = heat(W, Hh), front = heat(W, Hh);
-    for (let k = 0; k < 40; k++) { const u = k / 40, a = u * Math.PI * 5 + t * Math.PI * 2, x = cx + Math.cos(a) * (14 + u * 6), y = by - 4 - u * 60, hf = Math.sin(a) > 0 ? front : back; hf.blob(x, y, 2.4, 1.6, Math.sin(a) > 0 ? 1 : 0.55, 0.6); }
-    add('wrapB', windImg(back, false), cx, by); add('wrapF', windImg(front, false), cx, by);
+    const W = 96, Hh = 112, cx = 48, by = 108, t = i / 6, back = heat(W, Hh), front = heat(W, Hh);
+    ribbon(front, back, cx, by, t, 1.6, 22, 92, 0, 2.6); ribbon(front, back, cx, by, t, 1.3, 30, 70, 2.4, 2.2); ribbon(front, back, cx, by, t, 1.1, 16, 100, 4.2, 1.6);
+    const fi = windImg(front, false), bi = clean(back.img([E.verdigris[0], H.verdigris[0], H.verdigris[1]], [0.08, 0.25, 0.42]));
+    rim(fi, E.moon[3], (x, y) => !fi.a(x, y - 1)); add('wrapB', bi, cx, by); add('wrapF', fi, cx, by);
   }
+  // a leaf, turning: painted at each angle (autumn colours, lit edge)
+  for (let i = 0; i < 8; i++) { const img = pad(12, 12), a = rad(i * 45), sq = 0.35 + 0.65 * Math.abs(Math.cos(rad(i * 22.5))), ca = Math.cos(a), sa = Math.sin(a);
+    img.fill(0, 0, 11, 11, (x, y) => { const dx = x + 0.5 - 6, dy = y + 0.5 - 6, u = dx * ca + dy * sa, v = (-dx * sa + dy * ca) / sq; if (Math.abs(u) > 4.6 || Math.abs(v) > 2.6 * (1 - Math.pow(u / 4.6, 2))) return 0; return Math.abs(v) < 0.6 ? E.bronze[3] : v < 0 ? E.bronze[6] : E.bronze[5]; });
+    outline(img, E.bronze[1]); add('leaf', clean(img), 6, 6); }
+  // the burst at his feet as it takes him: a flat ring of wind thrown out along the floor
+  for (let i = 0; i < 6; i++) { const hf = heat(176, 40), r = 16 + i * 13; hf.ring(88, 28, r, r * 0.2, 2.8 - i * 0.25, 1.1 - i * 0.12, (a) => (Math.sin(a * 3 + i) + 1.2) > 0.4); for (let k = 0; k < 6; k++) { const a = rad(k * 60 + i * 14), x = 88 + Math.cos(a) * r, y = 28 + Math.sin(a) * r * 0.2; hf.capsule(x, y, x - Math.sin(a) * 10, y - 6 - i, 1.4, 0.5, 0.8); }
+    const img = windImg(hf, i < 4); if (i >= 4) img.recolor((col, x, y) => ((x + y) & 1 ? 0 : col)); add('ring', img, 88, 28); }
   for (let i = 0; i < 4; i++) { const hf = heat(24, 12); for (let k = 0; k < 3; k++) hf.blob(8 + k * 5 + i * 2, 9 - k * 0.6, 3 + i * 0.6, 2.4 + i * 0.3, 1 - i * 0.22, 0.8); add('puff', clean(hf.img([Z.dirt[2], Z.dirt[3], Z.dirt[4]], [0.1, 0.4, 0.7])), 12, 10); }
 };
 
@@ -342,38 +366,70 @@ P.stonefist = (add) => {
   const cr = pad(80, 12); { const F = 8; cr.ellipse(40, F, 28, 3.5, INK); cr.ellipse(40, F - 1, 22, 2, E.sky[0]); for (let k = 0; k < 9; k++) { const x = 8 + k * 8 + hash(k, 2, 1) * 3, s = 2 + (k % 3); cr.rect(Math.round(x), F - s + 1, s + 1, s, S[(k & 1) + 3]); cr.hline(Math.round(x), Math.round(x) + s, F - s + 1, S[5]); } const p = zig(4, F + 1, 76, F, 8, 1.5, 5); for (let j = 0; j + 1 < p.length; j++) cr.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], INK); }
   for (const im of steps(clean(cr))) add('crater', im, 40, 8);
 };
-// ---- TREMOR: a crack runs along the floor ahead of him and stone spikes come up through it, one after another
-function spike(h, w, seed, broken = 0) {
-  const W = Math.ceil(w * 2 + 8), Hh = Math.ceil(h + 6), cx = W / 2, by = Hh - 2, img = pad(W, Hh);
-  if (h < 2) { img.rect(Math.round(cx - w * 0.6), by - 2, Math.round(w * 1.2), 3, S[3]); for (let k = 0; k < 3; k++) img.rect(Math.round(cx - w + k * w * 0.8), by - 3 - k % 2, 2, 2, S[5]); return clean(img); }
-  const lean = (hash(1, seed, 1) - 0.5) * w * 0.8, pts = [[cx - w, by], [cx - w * 0.55, by - h * 0.45], [cx + lean, by - h], [cx + w * 0.5, by - h * 0.5], [cx + w, by]];
-  facets(img, pts, [cx - w * 0.15 + lean * 0.4, by - h * 0.45], STONE);
-  for (let k = 1; k < h / 7; k++) { const y = Math.round(by - k * 7 - hash(k, seed, 2) * 2); for (let x = 0; x < W; x++) if (img.a(x, y) && hash(x >> 1, k, seed) > 0.4) img.px(x, y, S[3]); }
-  if (broken) for (let k = 0; k < broken * 4; k++) { const x = Math.round(cx - w + hash(k, seed, 5) * w * 2), y = Math.round(by - h * hash(k, seed, 6)); img.rect(x, y, 2, 3, 0); }
-  outline(img, INK, S[2]); return clean(img);
+// ---- TREMOR: the floor heaves up in a wave that runs away from him along it, flinging its slabs, the fire under it
+// showing through the crest, smaller swells rolling after it
+// The heave: a hump of the floor that runs along it, its slabs prised up on edge round a crest split open on the fire
+// beneath; behind it smaller swells as the floor settles. Each frame jostles the slabs, so it seems to roll.
+function heaveImg(W, Hh, h, i, seed, o = {}) {
+  const img = new Img(W, Hh), F = Hh - 4, cx = W / 2, hw = W * 0.42, hf = heat(W, Hh);
+  hf.stamp((x, y) => { const u = (x - cx) / hw; if (Math.abs(u) >= 1) return 0; const top = F - h * Math.pow(Math.cos((u * Math.PI) / 2), 1.6) * (1 + 0.08 * Math.sin(u * 9 + i * 2)); return y < top ? 0 : 0.2 + clamp((y - top) / 12) * 0.8; }, 0, 0, W - 1, F + 1);
+  const earth = shadeLit(hf, [Z.dirt[0], Z.dirt[1], Z.dirt[2], S[3], S[4], S[5]], 6, 0.02, 0.32); img.blit(earth, 0, 0);
+  if (o.seam !== false && h > 14) { const p = zig(cx - hw * 0.5, F - h * 0.7, cx + hw * 0.5, F - h * 0.72, 6, 2.5, seed + i); for (let j = 0; j + 1 < p.length; j++) { img.line(p[j][0], p[j][1] - 1, p[j + 1][0], p[j + 1][1] - 1, E.flame[3]); img.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], E.flame[2]); img.line(p[j][0], p[j][1] + 1, p[j + 1][0], p[j + 1][1] + 1, E.flame[1]); } }
+  const n = o.slabs ?? 7;
+  for (let k = 0; k < n; k++) {
+    const u = (k + 0.5) / n * 2 - 1, x = cx + u * hw * 0.92, top = F - h * Math.pow(Math.cos((u * Math.PI) / 2), 1.6), a = u * 52 + (hash(k, i, seed) - 0.5) * 22, w = (o.sw || 16) * (0.8 + 0.4 * hash(k, seed, 2));
+    block(img, x, top - 2 + hash(k, i + 9, seed) * 3, w, (o.sw || 16) * 0.45, a, { seam: S[6] });
+  }
+  { const src = Img.from(earth); for (let k = 1; k <= 3; k++) { const yy = F - h * k * 0.2; for (let x = 0; x < W; x++) { const y = Math.round(yy + Math.sin(x * 0.21 + k * 2 + i * 0.6) * 1.6); if (src.a(x, y) && src.a(x, y - 3) && img.get(x, y) === src.get(x, y)) { img.px(x, y, Z.dirt[0]); if (hash(x >> 1, k, i) > 0.55) img.px(x, y - 1, S[4]); } } } }
+  outline(img, INK, S[2]); for (let y = F + 2; y < Hh; y++) for (let x = 0; x < W; x++) img.px(x, y, 0);
+  return clean(img);
 }
 P.tremor = (add) => {
-  for (const [part, H2, w, sd] of [['spikeA', 50, 8, 3], ['spikeB', 40, 7, 8]]) [0, 0.32, 0.7, 1.08, 1, 0.96, 0.6].forEach((k, i) => add(part, spike(H2 * k, w * (i === 1 ? 0.75 : 1), sd, i >= 5 ? i - 4 : 0), Math.ceil(w * 2 + 8) / 2, Math.ceil(H2 * k + 6) - 2));
-  for (let i = 0; i < 4; i++) add('chunk', rock(2.2 + (i & 1), i * 70, 40 + i, 5), 4, 4);
-  for (let i = 0; i < 4; i++) { const hf = heat(40, 24), s = [1, 0.85, 0.6, 0.35][i]; for (let k = 0; k < 4; k++) hf.blob(10 + k * 7, 20 - (k & 1) * 3 - i * 2, 6 * s + 2, 4 * s + 2, s, 0.8); if (i >= 2) hf.sub((x, y) => (fbm(x / 3, y / 3, i, 2) > 0.6 ? 0.5 : 0.1)); add('dust', dustImg(hf), 20, 22); }
+  for (let i = 0; i < 6; i++) add('heave', heaveImg(144, 84, 54 + (i % 3) * 4, i, 3, { sw: 19, slabs: 8 }), 72, 80);
+  for (let i = 0; i < 4; i++) add('swell', heaveImg(80, 34, [18, 14, 10, 5][i], i, 7, { slabs: 5, sw: 12, seam: i < 2 }), 40, 30);
+  for (let i = 0; i < 8; i++) { const img = pad(28, 28); block(img, 14, 14, 20, 9, i * 22.5, { seam: S[6] }); outline(img, INK, S[2]); add('slab', clean(img), 14, 14); }
+  for (let i = 0; i < 4; i++) add('chunk', rock(2.6 + (i & 1) * 1.2, i * 70, 40 + i, 5), 5, 5);
+  for (let i = 0; i < 6; i++) add('dust', billow(130, 60, 65, 56, [12, 26, 38, 46, 52, 56][i], [0.45, 0.7, 0.8, 0.75, 0.65, 0.5][i], [0, 0, 0.3, 0.42, 0.52, 0.62][i], 6), 65, 56);
   crack(add, 'crack', 40, 9, E.flame[1]);
 };
-// ---- BULWARK: slabs of the floor tear up and stand about him, a rune burning in each; each blow he takes breaks one
-function slab(h, cracked, seed, rune) {
-  const W = 26, Hh = 50, by = 47, img = pad(W, Hh), x0 = 5, x1 = 19, top = by - h;
-  if (h > 0) {
-    img.poly([[x0, by], [x0 + 1, top + 2], [x1 - 1, top], [x1, by]], (x, y) => (x <= x0 + 2 ? S[6] : x >= x1 - 3 ? S[3] : y < top + 3 ? S[7] : (y + (x >> 2)) % 9 === 0 ? S[4] : S[5]));
-    img.poly([[x1, by], [x1 - 1, top], [x1 + 3, top + 2], [x1 + 3, by - 1]], S[2]);
-    if (rune && h > 20) { const cy = Math.round(top + h * 0.45), g = [E.bronze[5], E.gold[4], E.gold[5]][rune - 1]; img.vline(12, cy - 5, cy + 5, g); img.hline(9, 15, cy - 2, g); img.line(9, cy + 4, 12, cy + 1, g); img.line(15, cy + 4, 12, cy + 1, g); }
-    for (let k = 0; k < cracked; k++) { const p = zig(x0 + 3 + k * 4, top + 2 + k * 6, x1 - 2 - k * 3, by - 4 - k * 5, 4, 2, seed + k); for (let j = 0; j + 1 < p.length; j++) img.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], INK); }
-    outline(img, INK, S[3]);
-  }
-  for (let k = 0; k < 4; k++) img.rect(x0 - 2 + k * 6, by - 1 - (k & 1), 3, 2, S[4]);
+// ---- BULWARK: a wall of stone stands up out of the floor before him, course on course of blocks with a rune burning in
+// the middle, grit pouring off it; a lower one behind him. Each blow he takes cracks one, and at the last it comes down.
+const WW = 64, WH = 112, WX = 32, WY = 106;   // a wall's frames: the origin is the floor under its middle
+function wallImg(h, full, o = {}) {
+  const img = new Img(WW, WH), F = WY, T = F - h, w2 = 22, rows = [[0, 16], [16, 15], [31, 16], [47, 15], [62, 16], [78, 14], [92, 12]];
+  // the courses, from the foot up, each block its own faceted stone; the wall is `full` tall, `h` of it out of the floor
+  rows.forEach(([y0, hh], r) => {
+    if (y0 >= full) return; const yb = F + (full - h) - y0, yt = yb - hh, sh = r & 1 ? 9 : 0, taper = r === rows.length - 1 || y0 + hh >= full ? 3 : 0;
+    for (let x = -w2 - sh; x < w2; x += 18) {
+      const x0 = Math.max(-w2 + (r === 6 ? 4 : 0), x), x1 = Math.min(w2 - (r === 6 ? 4 : 0), x + 18) - 1; if (x1 - x0 < 4) continue;
+      const j = (hash(x, r, 7) - 0.5) * 2, pts = [[WX + x0, yb], [WX + x0 + (taper ? 1 : 0), yt + j], [WX + x1 - (taper ? 1 : 0), yt - j], [WX + x1, yb]];
+      const face = S[hash(x, r, 5) > 0.55 ? 5 : 4]; img.poly(pts, (px, py) => (px > WX + x1 - 3 || py > yb - 2 ? S[3] : (px + py * 3) % 11 === 0 && hash(px, py, r) > 0.5 ? S[3] : face));
+      img.hline(WX + x0 + 1, WX + x1 - 1, Math.round(yt + 1), S[7]); img.vline(WX + x0, Math.round(yt + 1), yb - 1, S[6]);
+      img.hline(WX + x0, WX + x1, yb, INK); img.vline(WX + x1, Math.round(yt), yb, S[2]);
+      if (hash(x, r, 9) > 0.6) img.line(WX + x0 + 3, Math.round(yt + 4), WX + x0 + 7, Math.round(yt + 7), S[3]);
+    }
+  });
+  // crenels on top, and the rune: a burning sign cut through the middle courses
+  if (full >= 92) for (const dx of [-20, -6, 8]) { const yb = F + (full - h) - 104 + 12; facets(img, [[WX + dx, yb], [WX + dx, yb - 8], [WX + dx + 11, yb - 8], [WX + dx + 11, yb]], [WX + dx + 4, yb - 5], STONE); img.hline(WX + dx, WX + dx + 10, yb - 8, S[7]); }
+  if (o.rune) { const cy = F + (full - h) - full * 0.5, g = [E.flame[2], E.gold[4], E.gold[5]][o.rune - 1], g2 = E.flame[1];
+    for (const [x0, y0, x1, y1] of [[0, -13, 0, 13], [-9, -5, 9, -5], [-8, 8, 0, 1], [8, 8, 0, 1], [-5, -13, 5, -13]]) { img.line(WX + x0 + 1, Math.round(cy + y0) + 1, WX + x1 + 1, Math.round(cy + y1) + 1, g2); img.line(WX + x0, Math.round(cy + y0), WX + x1, Math.round(cy + y1), g); } }
+  if (o.cracks) for (let k = 0; k < o.cracks * 2; k++) { const p = zig(WX - 18 + hash(k, 3, 1) * 36, F - full + 6 + hash(k, 3, 2) * 30, WX - 16 + hash(k, 3, 3) * 32, F - 10 - hash(k, 3, 4) * 30, 5, 3, 60 + k); for (let j = 0; j + 1 < p.length; j++) { img.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], INK); if (o.cracks > 1) img.line(p[j][0] + 1, p[j][1], p[j + 1][0] + 1, p[j + 1][1], E.flame[1]); } }
+  outline(img, INK, S[2]);
+  if (o.eat) { const src = Img.from(img); for (let y = 0; y < WH; y++) for (let x = 0; x < WW; x++) if (src.a(x, y) && fbm(x / 6, y / 6, 4, 2) < o.eat - (y - (F - h)) / 300) img.px(x, y, 0); }
+  // grit pouring off the top while it rises, and the broken floor at its foot
+  if (o.grit) for (let k = 0; k < 7; k++) { const x = WX - 24 + k * 8 + (k & 1) * 2; for (let y = F - h + 4 + k * 3; y < F - 2; y += 3 + (k % 3)) if (!img.a(x, y)) { img.px(x, y, k & 1 ? Z.dirt[3] : Z.gambeson[2]); img.px(x, y + 1, Z.dirt[2]); } }
+  for (const [dx, w, a] of [[-27, 12, -24 - h * 0.1], [-16, 10, -12], [16, 10, 14], [27, 12, 26 + h * 0.1]]) block(img, WX + dx, F - 3, w, 5, a, { seam: S[6] });
+  outline(img, INK, S[2]); for (let y = F + 2; y < WH; y++) for (let x = 0; x < WW; x++) img.px(x, y, 0);
   return clean(img);
 }
 P.bulwark = (add) => {
-  [0, 10, 22, 34, 38].forEach((h, i) => add('slab', slab(h, 0, 4, i >= 3 ? (i === 3 ? 3 : 2) : 0), 12, 47));
-  [1, 2, 3].forEach((c) => add('cracked', slab(38, c, 9, c === 3 ? 1 : 2), 12, 47));
-  for (let i = 0; i < 4; i++) { const img = slab(38 - i * 11, 3, 9, 0), hf = heat(26, 50); for (let k = 0; k < 3; k++) hf.blob(8 + k * 5, 46 - i * 2, 5 + i, 3 + i, 0.9 - i * 0.2, 0.8); const d = dustImg(hf); d.blit(img, 0, 0); add('crumble', d, 12, 47); }
+  [12, 40, 72, 100, 108, 104].forEach((h, i) => add('wall', wallImg(Math.min(h, 104), 104, { rune: i >= 4 ? 1 : 0, grit: i < 5 }), WX, WY));
+  [1, 2, 3].forEach((c) => add('cracked', wallImg(104, 104, { cracks: c, rune: 3 - c > 0 ? 2 : 0 }), WX, WY));
+  [[96, 0.4], [70, 0.55], [40, 0.7], [14, 0.85]].forEach(([h, e]) => add('crumble', wallImg(h, 104, { cracks: 3, eat: e, grit: true }), WX, WY));
+  [10, 30, 56, 74, 70].forEach((h, i) => add('low', wallImg(Math.min(h, 70), 70, { rune: i >= 4 ? 1 : 0, grit: i < 4 }), WX, WY));
+  [1, 2].forEach((c) => add('lowcracked', wallImg(70, 70, { cracks: c }), WX, WY));
+  [[50, 0.5], [24, 0.75]].forEach(([h, e]) => add('lowcrumble', wallImg(h, 70, { cracks: 3, eat: e, grit: true }), WX, WY));
+  for (let i = 0; i < 8; i++) { const img = pad(24, 24); block(img, 12, 12, 16, 9, i * 22.5, { seam: S[6] }); outline(img, INK, S[2]); add('block', clean(img), 12, 12); }
   for (let i = 0; i < 4; i++) add('chunk', rock(2.4 + (i & 1) * 0.8, i * 60, 50 + i, 5), 4.5, 4.5);
+  for (let i = 0; i < 6; i++) add('dust', billow(120, 50, 60, 46, [10, 22, 32, 40, 44, 48][i], [0.45, 0.65, 0.7, 0.65, 0.55, 0.45][i], [0, 0, 0.3, 0.42, 0.52, 0.62][i], 8), 60, 46);
 };
