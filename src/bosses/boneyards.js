@@ -108,7 +108,7 @@ export default {
       case 'call': {   // the lantern raised: the light runs along the earth where the hands will come
         // (in two the lantern is gone: the light in his skull calls them, quicker, four of them, and no risen man)
         if (e.st === 10) {
-          F.sfx('cast'); const far = p.x > e.x ? 1 : -1, xs = two ? [p.x, p.x - 70, p.x + 70, p.x + far * 150] : [p.x, p.x - 70, p.x + 70];
+          F.sfx('cast'); const far = p.x > rw / 2 ? -1 : 1, xs = two ? [p.x, p.x - 70, p.x + 70, p.x + far * 150] : [p.x, p.x - 70, p.x + 70];
           xs.forEach((x, i) => e.calls.push({ x: Math.max(4 * T, Math.min(rw - 4 * T, x)), t: two ? -30 : -50, hit: false, risen: !two && i === 1 }));
         }
         if (two ? e.st > 34 : F.done(e)) { go(e, F, 'idle', idleA); e.cd = 30; }

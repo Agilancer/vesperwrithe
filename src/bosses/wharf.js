@@ -29,7 +29,7 @@ export default {
     e.o = ((G.rw / TT - 80) >> 1) * TT; e.waves = []; e.planks = []; e.bits = []; e.wreckAt = null;
     e.remains = !!(G.save && G.save.bosses && G.save.bosses[e.area]);
     if (e.remains) { e.st = 'remains'; e.harmless = true; F.anim(e, 'death'); e.at = 9999; e.ph = 2; e.wreckAt = e.x - 140; }
-    else F.anim(e, 'idle');
+    else { F.anim(e, 'idle'); e.x -= 100; }   // it waits a little west of the middle, its stern in sight as he comes in
     setBox(e);
   },
 

@@ -34,7 +34,7 @@ function legs(L, Q, s, p, far) {
 // a claw: the arm in two segments, then the pincer laid along the forearm: a broad palm, a fixed finger and a moving one
 function claw(L, Q, sh, ik, open, k, far) {
   const b = far ? -0.22 : 0, a = Q(sh), m = Q(ik.mid), w = Q(ik.end), u = unit(m, w), n = perp(u);
-  seg(L, a, m, 18 * k, 15 * k, SHELL, b); seg(L, m, w, 16 * k, 18 * k, SHELL, b - 0.04);
+  seg(L, a, m, 26 * k, 22 * k, SHELL, b); seg(L, m, w, 22 * k, 22 * k, SHELL, b - 0.04);   // a thick arm, never a stalk
   const at = (x, y) => [w[0] + u[0] * x * k + n[0] * y * k, w[1] + u[1] * x * k + n[1] * y * k];
   pillowShapes(L, [[...at(18, 0), 24 * k, 17 * k]], SHELL, { r: 8, bias: b + 0.06, tex: clusters(9, 0.05, 3) });
   // the fixed finger (below), and the moving finger (above) opened by `open`
@@ -120,8 +120,8 @@ const THRUST = keyed([
 // the slam: both claws up high (the tell), then down on the planking with all its weight
 const SLAM = keyed([
   [6, IDLE[0], 'io'],
-  [12, P({ b: [-4, -66], tilt: -8, cN: [110, -200], oN: 0.6, cF: [90, -220], oF: 0.6 }), 'out'],
-  [12, P({ b: [-6, -70], tilt: -10, cN: [104, -214], oN: 0.7, cF: [84, -232], oF: 0.7 }), 'io'],
+  [12, P({ b: [-4, -66], tilt: -8, cN: [110, -150], oN: 0.6, cF: [90, -165], oF: 0.6 }), 'out'],
+  [12, P({ b: [-6, -70], tilt: -10, cN: [104, -160], oN: 0.7, cF: [84, -174], oF: 0.7 }), 'io'],
   [4, P({ b: [8, -44], tilt: 8, cN: [170, -8], oN: 0.1, cF: [150, -10], oF: 0.1 }), 'in'],
   [14, P({ b: [8, -42], tilt: 9, cN: [172, -6], oN: 0, cF: [152, -8], oF: 0 }), 'io'],
   [12, IDLE[0], 'io'],
@@ -129,10 +129,10 @@ const SLAM = keyed([
 // the grab: the great claw reaches up and over at what is above it, opens (the tell), and snaps shut
 const GRAB = keyed([
   [6, IDLE[0], 'io'],
-  [12, P({ b: [0, -62], tilt: -6, cN: [140, -210], oN: 1, cF: [110, -120] }), 'out'],
-  [10, P({ b: [0, -64], tilt: -7, cN: [146, -220], oN: 1, cF: [110, -124] }), 'io'],
-  [4, P({ b: [4, -64], tilt: -8, cN: [160, -232], oN: 0, cF: [112, -124] }), 'in'],
-  [10, P({ b: [4, -64], tilt: -8, cN: [160, -232], oN: 0, cF: [112, -124] }), 'io'],
+  [12, P({ b: [0, -62], tilt: -6, cN: [140, -158], oN: 1, cF: [110, -120] }), 'out'],
+  [10, P({ b: [0, -64], tilt: -7, cN: [146, -165], oN: 1, cF: [110, -124] }), 'io'],
+  [4, P({ b: [4, -64], tilt: -8, cN: [160, -174], oN: 0, cF: [112, -124] }), 'in'],
+  [10, P({ b: [4, -64], tilt: -8, cN: [160, -174], oN: 0, cF: [112, -124] }), 'io'],
   [12, IDLE[0], 'io'],
 ]);
 // the hull splits: it heaves, the planks spring apart and fall
