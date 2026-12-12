@@ -166,7 +166,7 @@ function drawWarp(ctx) {
 }
 // a boss's life, under the head of the screen (at the foot it lay over the floor he fights on in the wide view)
 function drawBossBar(ctx) {
-  const b = G.boss; if (!b || b.asleep || b.dead || b.state === 'death') return;
+  const b = G.boss; if (!b || b.asleep || b.dead || b.state === 'death' || G.banner) return;   // the banner (his name as he wakes) has the head of the screen first
   const w = Math.min(220, G.vw - 80), x = (G.vw - w) >> 1, y = 50 + (G.safe ? G.safe.t : 0), f = Math.max(0, b.hp / b.hpMax);
   veil(ctx, x - 2, y - 11, w + 4, 18, '#04030c', 12); ctx.fillStyle = '#2a0410'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#d42a2a'; ctx.fillRect(x, y, Math.round(w * f), 4); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(x, y, Math.round(w * f), 1);
   text(ctx, b.name.toUpperCase(), G.vw >> 1, y - 9, '#f2e6c8', { align: 0.5 });
