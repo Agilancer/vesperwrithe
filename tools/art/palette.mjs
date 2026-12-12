@@ -95,3 +95,48 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The garrison and the household (src/foes/{knights,servants,constructs,casters}.js): armour, livery, porcelain,
+// clockwork and the coven's cloth and fire. Every ramp dark -> light, shadows to plum and night blue, lights warm or teal.
+export const FOES_GARRISON = {
+  // armour: cold blue steel for the rank and file, black steel for the great and the hollow, a burnished war-steel
+  steel: ramp('#121424', '#23283f', '#38425f', '#56668a', '#8094b2', '#b6c8dc', '#eaf4fc'),
+  black: ramp('#08070f', '#13121f', '#1f1f33', '#30334c', '#495070', '#727ea0', '#a8b6d0'),
+  burnish: ramp('#1c1418', '#36282a', '#56423a', '#7c644e', '#a68a66', '#d2b88c', '#f6e6c0'),
+  // the oath-light that walks the empty armour (eyes, seams, what escapes when it falls)
+  oath: ramp('#14304a', '#1e5e86', '#36a0c8', '#82dcf0', '#e0fcff'),
+  // livery: the castle's wine, a night-blue, a moss green; cloth for squires and sergeants
+  wine: ramp('#1e0816', '#3c0e24', '#641a32', '#8e2c3e', '#b6504c'),
+  nightblue: ramp('#0a0c1e', '#141a38', '#202c58', '#30437c', '#4c64a0'),
+  moss: ramp('#0c140e', '#16261a', '#243a24', '#3a5430', '#58723e'),
+  plume: ramp('#2a0610', '#5a0e1c', '#8e1c26', '#c4382e', '#ec6c44'),
+  hide: ramp('#140a0c', '#2a1614', '#46261c', '#683c26', '#8c5a34', '#b07e4c'),
+  // the household: a butler's black, a maid's grey-violet frock, linen, porcelain, rose silk, birch puppet-wood
+  tails: ramp('#09080f', '#15131f', '#221f31', '#343047', '#4a4562', '#66607e'),
+  frock: ramp('#140f22', '#251b38', '#3a2c52', '#54426e', '#72628c'),
+  linen: ramp('#3e3c5a', '#6e7090', '#a4aac2', '#d4dae8', '#f8fbff'),
+  porcelain: ramp('#2e2a3c', '#5a5468', '#8e8898', '#c4bec6', '#ece6e6', '#fffdf8'),
+  rose: ramp('#26081e', '#4c1434', '#78244c', '#a43e62', '#cc6a7c', '#eea2a2'),
+  birch: ramp('#1e1010', '#3a2216', '#603a22', '#8a5c34', '#b68650', '#dcb478'),
+  motley: ramp('#1c0614', '#3e0a1e', '#6c1428', '#a0242e', '#d24a3a'),
+  mustard: ramp('#2a1a08', '#4e360c', '#7c5a14', '#a8841e', '#d4b23a', '#f4dc70'),
+  teal: ramp('#08161c', '#0e2a30', '#164446', '#24625c', '#3c8676'),
+  // the wrought: brass, copper, clay and the furnace iron (ENV.iron and ENV.flame do the rest)
+  brass: ramp('#22120a', '#422410', '#6a4016', '#966422', '#c08e36', '#e4bc5e', '#fce69a'),
+  copper: ramp('#200a0c', '#401416', '#6a2a1c', '#985028', '#c4783c', '#e6a462'),
+  clay: ramp('#1e0f12', '#3a1e1e', '#5e3428', '#844e36', '#a86c48', '#c88e62'),
+  // the coven: a witch's violet-black, a cultist's ember red, a hexer's ash green, an astrologer's star blue,
+  // a priest's gold-shot purple, an alchemist's oiled apron
+  witch: ramp('#0c0812', '#1a1026', '#2a1a3c', '#3e2856', '#563c72', '#745a90'),
+  ember: ramp('#1c060c', '#3a0a14', '#64121c', '#921e22', '#c03a2a', '#e86e3a'),
+  ash: ramp('#0e1210', '#1a221e', '#2a362e', '#3e4e40', '#5a6a56', '#7e8c72'),
+  star: ramp('#070a22', '#0e1640', '#18265e', '#26387e', '#3c54a0', '#5e7cc4'),
+  vest: ramp('#14081c', '#28103a', '#401a58', '#5c2a78', '#7e4498'),
+  apron: ramp('#140c0a', '#281a14', '#3e2a1e', '#58402a', '#76583a'),
+  // what they throw and cast: hex green, frost, star-fire, storm, holy gold
+  hex: ramp('#0a200e', '#16421a', '#2a7026', '#52a43a', '#94d65a', '#d8fca0'),
+  frost: ramp('#0e1c3a', '#1c3e6a', '#3474a0', '#6cb0d0', '#b4e4ee', '#f4ffff'),
+  starfire: ramp('#2a1a50', '#4a3a9a', '#7c74dc', '#b4b4f8', '#ecf0ff'),
+  storm: ramp('#1a1a4a', '#2c3a8a', '#4c7ad0', '#94c4f4', '#e8f8ff'),
+  holy: ramp('#4a2e0e', '#8a6420', '#c8a038', '#f0d87a', '#fffadc'),
+};
