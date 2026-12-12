@@ -139,12 +139,13 @@ export function drawHud(ctx) {
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
   if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ ctx.drawImage(p, Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2), Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height + ((G.tick >> 4) & 1)); }   // its foot stays 71 world px above the thing, clear of his head
   if (G.banner) { const b = G.banner, a = bannerArt(b); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), 42 + safe.t, inOut(b.t, 12, BANNER_LIFE, 14)); }
-  if (G.msg) { const m = G.msg, a = msgArt(m.text); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), G.vh - 34 - safe.b - (touchActive() ? 14 : 0), inOut(m.t, 8, MSG_LIFE, 10)); }
+  if (G.msg) { const m = G.msg, t = touchActive(), a = msgArt(m.text, t ? 220 : 300); wipeDraw(ctx, a, Math.round(G.vw / 2 - (t ? 8 : 0) - a.width / 2), G.vh - 34 - safe.b - (t ? 14 : 0) - (a.height - 21), inOut(m.t, 8, MSG_LIFE, 10)); }
 }
 const promptArt = (s) => cached('prompt|' + s, textW(s) + 12, 15, (c, w, h) => { plate(c, 0, 0, w, h, DEEP[1]); text(c, s, 6, 4, GOLD[4], { shadow: null }); });
-const msgArt = (s) => cached('msg|' + s, Math.min(textW(s), 300) + 28, 21 + (wrap(s, 300).length - 1) * 10, (c, w, h) => {
+// on a phone it wraps narrower, to sit between the stick and the buttons
+const msgArt = (s, ww = 300) => cached('msg|' + ww + '|' + s, Math.min(textW(s), ww) + 28, 21 + (wrap(s, ww).length - 1) * 10, (c, w, h) => {
   plate(c, 4, 0, w - 8, h, DEEP[0]); for (const fx of [0, 1]) grid(c, fx ? w - 9 : 0, (h >> 1) - 4, ['....o', '...o4', '..o42', '.o422', 'o4221', '.o211', '..o11', '...o1', '....o'], GP, !!fx);
-  wrap(s, 300).forEach((l, i) => text(c, l, w / 2, 7 + i * 10, PALE, { align: 0.5 }));
+  wrap(s, ww).forEach((l, i) => text(c, l, w / 2, 7 + i * 10, PALE, { align: 0.5 }));
 });
 // the title plate: a dark bar with spear-point ends and gold rules; room names wear the bell above the name
 const bannerCache = new WeakMap();
