@@ -4,7 +4,7 @@
 // Books are laid by rule but in SETS: runs of like volumes, a gap, a leaner, a few lying flat. No single-pixel noise.
 import { Img, rng, grid } from './px.mjs';
 import { ENV as E, HERO as HP, ZOMBIE as Z, INK } from './palette.mjs';
-import { idx, coursed, dressed, heroStone, column, archD, archRing, LightMap, shifter, damp, soot, banner, bellDevice } from './env.mjs';
+import { idx, coursed, dressed, heroStone, column, archD, archRing, LightMap, shifter, damp, soot, banner, bellDevice, candlePools } from './env.mjs';
 import { lancet } from './hall.mjs';
 import { solidPx } from './road.mjs';
 import { T, TILE } from '../../src/rooms.js';
@@ -220,17 +220,21 @@ export function paintLibrary(room) {
       if (u * side < 0 && Math.abs(side) === 1) return [x + 0.5, y + 0.5, -99]; }
     return null; };
   const LENS = [16, 16, 14, 12, 10, 6];
-  const flames = room.ents.filter((e) => e.type === 'candle' || e.type === 'brazier');
-  for (const e of flames) { lm.disc(e.x, e.y - 30, [[15, 2], [34, 1]], 1, form); soot(lm, e.x, e.y - 46); lm.region(e.x - 16, e.y, e.x + 16, e.y + 5, (x, y) => (Math.abs(x + 0.5 - e.x) < LENS[y - e.y] ? 1 : 0)); }
+  // pools centred on the flame (column e.x, row e.y - 33); a candle's own pool is a patch the game shows while it burns
+  const pool = (L, e) => { L.disc(e.x + 0.5, e.y - 32.5, [[15, 2], [34, 1]], 1, form); L.region(e.x - 16, e.y, e.x + 16, e.y + 5, (x, y) => (Math.abs(x - e.x) < LENS[y - e.y] ? 1 : 0)); };
+  const warmCore = (L, e) => { for (let y = e.y - 48; y < e.y - 16; y++) for (let x = e.x - 16; x <= e.x + 16; x++) if (x >= 0 && x < W && y >= 0 && y < H && Math.hypot(x - e.x, y - (e.y - 33)) <= 15) L.tint[y * W + x] = 0; };
+  const candles = room.ents.filter((e) => e.type === 'candle'), braziers = room.ents.filter((e) => e.type === 'brazier');
+  for (const e of [...candles, ...braziers]) soot(lm, e.x + 1, e.y - 46);
+  for (const e of braziers) pool(lm, e);
   [[30, 34, 0], [600, 34, 1], [990, 34, 3]].forEach(([x, y, k], i) => damp(lm, x, y, k, i % 2 === 1));
   // moonlight through the window: the twin lights rake west down the wall and turn onto the floor (the hall's rule)
   { const cx = WIN, yb = WYB, drop = (FL - yb) >> 1;
     for (let y = yb; y < FL + 7; y++) { const fl = y - FL, shift = fl >= 0 ? drop + fl * 2 : (y - yb) >> 1;
       for (const a0 of [cx - 27, cx + 4]) { const a = a0 - shift, b = a + 23 + (fl > 0 ? fl : 0); for (let x = Math.max(a, fl >= 0 ? 0 : 523); x <= b; x++) { lm.cool(x, y); if (x >= a + 2 && x <= b - 2 && y > yb + 5 && y < FL + 6) lm.add(x, y, 1); } } } }
-  for (const e of flames) for (let y = e.y - 46; y < e.y + 6; y++) for (let x = e.x - 16; x <= e.x + 16; x++) if (x >= 0 && x < W && y >= 0 && y < H && Math.hypot(x + 0.5 - e.x, y + 0.5 - (e.y - 30)) <= 15) lm.tint[y * W + x] = 0;
+  for (const e of braziers) warmCore(lm, e);
   const sh = shifter([Hh, E.carpet, G, I, Wd, WX, E.sky, E.grass, E.earth, Z.shroud, E.bronze]), tint = [{ from: Hh, to: E.pool }, { from: E.carpet, to: E.carpetPool }];
-  lm.apply(back, sh, tint); lm.apply(tiles, sh, tint);
-  return { back, tiles, front, lights };
+  const pools = candlePools({ back, tiles }, lm, candles, (L, e) => { pool(L, e); warmCore(L, e); }, sh, tint);
+  return { back, tiles, front, lights, pools };
 }
 
 // ---------------------------------------------------------------- the librarian, behind his desk
