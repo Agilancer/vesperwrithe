@@ -239,7 +239,7 @@ const BUILD = {
     k.rock(26, 3, 19); k.rock(33, 2, 18); k.rock(39, 3, 19); k.rock(43, 3, 18); k.rock(57, 3, 18); k.log(46, 56, 18, true);
     k.rock(64, 2, 19); k.rock(83, 2, 18); k.rock(89, 3, 19); k.rock(94, 2, 18);
     k.stand('willow', 74, { foot: 19 });
-    for (const x of [31, 50, 61, 81, 87]) k.foe(x === 61 ? 'merrow' : x === 50 ? 'nix' : 'grindylow', x, 24);
+    for (const x of [31, 50, 61, 81, 87]) k.foe(x === 61 ? 'weirwarden' : x === 50 ? 'nix' : 'grindylow', x, 24);
     k.zones(2, 20, ['walker', 'bramble']); k.zones(99, 118, ['lycan', 'footpad', 'boar']);
     k.air(20, 100, 19, ['willowisp']);
   },
@@ -294,7 +294,7 @@ const BUILD = {
     k.rock(70, 3, 43); k.log(84, 90, 43);
     k.zones(20, 94, ['mireghoul', 'lankghast', 'walker', 'rootgnawer', 'shroom', 'treant'], { max: 3, every: 200 });
     k.zones(1, 18, ['lycan', 'footpad', 'mandrake']);
-    k.foe('greymuzzle', 76, 45);
+    k.foe('lycan', 76, 45);
     k.air(20, 100, 45, ['woodwraith', 'willowisp'], { max: 2 }); k.air(1, 18, 20, ['willowisp']);
   },
   // the Grey Ford on the Leat: shallows over the gravel, three deep runs to jump, the old ferry sunk at its post
@@ -307,7 +307,7 @@ const BUILD = {
     k.tree(10); k.tree(110); k.sapling(16); k.sapling(104);
     k.stand('willow', 56, { foot: 21 }); k.bough(52, 58, 17); k.stand('willow', 92, { foot: 21 });
     k.stand('ferrypost', 30, { foot: 21 }); k.stand('raft', 72, { foot: 21 });
-    for (const [x0, x1] of runs) k.foe(x0 === 62 ? 'merrow' : x0 === 82 ? 'nix' : 'grindylow', (x0 + x1) >> 1, 24);
+    for (const [x0, x1] of runs) k.foe(x0 === 62 ? 'weirwarden' : x0 === 82 ? 'nix' : 'grindylow', (x0 + x1) >> 1, 24);
     k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
     k.air(20, 100, 20, ['willowisp']);
   },
