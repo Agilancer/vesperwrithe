@@ -45,15 +45,16 @@ export const B0 = { torso: 17, ua: 8.5, fa: 7.5, th: 15, sh: 14.5, ank: 3, shN: 
 export const STAND = 31.5;
 const footNeed = (p) => { const r = (p * Math.PI) / 180, s = Math.sin(r), c = Math.cos(r); return Math.max(-2.6 * s + 3 * c, 6.2 * s + 3 * c, 1.4 * c + 6.4 * s); };
 export function solve(p, B) {
-  const hip = [p.hip[0], -p.hip[1]], up = dir(180 - (p.lean || 0)), fr = [-up[1], up[0]], sy = p.sy || 0, tw = p.tw || 0;
-  const neck = add(hip, up, B.torso);
-  const shN = add(add(neck, up, -B.shDrop + sy), fr, -B.shN - tw * 1.6), shF = add(add(neck, up, -B.shDrop - 0.2 + sy * 0.7), fr, B.shF + tw * 1.4);
+  const hip = [p.hip[0], -p.hip[1]], up = dir(180 - (p.lean || 0)), fr = [-up[1], up[0]], sy = p.sy || 0, tw = p.tw || 0, op = p.open || 0;
+  const neck = add(hip, up, B.torso), bend = (f) => (p.heroIK ? (f ? -1 : 1) : f);   // heroIK: elN / elF are the hero's flip flags
+  const shN = add(add(neck, up, -B.shDrop + sy), fr, -B.shN - tw * 1.6 - op * 0.8), shF = add(add(neck, up, -B.shDrop - 0.2 + sy * 0.7), fr, B.shF + tw * 1.4 + op * 1.5);
   const floor = (q, m = 1.6) => (p.air ? q : [q[0], Math.min(q[1], -m)]);
   const arm = (sh, a, tgt, bend) => {
     if (tgt) { const r = ikp(sh, add(sh, tgt), B.ua, B.fa, bend ?? 1); return { sh, el: floor(r.mid), hand: floor(r.end) }; }
     const el = floor(add(sh, dir(a[0]), B.ua)), hand = floor(add(el, dir(a[0] + a[1]), B.fa)); return { sh, el, hand };
   };
-  const armN = arm(shN, p.an || [-8, 12], p.hnA ? sub(p.hnA, shN) : p.hn, p.elN), armF = arm(shF, p.af || [9, 14], p.hfA ? sub(p.hfA, shF) : p.hf, p.elF);
+  const armN = arm(shN, p.an || [-8, 12], p.hnA ? sub(p.hnA, shN) : p.hn, bend(p.elN));
+  const armF = p.both ? arm(shF, null, sub(add(armN.hand, p.both), shF), bend(p.elF)) : arm(shF, p.af || [9, 14], p.hfA ? sub(p.hfA, shF) : p.hf, bend(p.elF));
   const leg = (root, f, kb) => { const pitch = f[2] || 0, h = p.air ? f[1] : Math.max(f[1], footNeed(pitch)), r = ikp(root, [f[0], -h], B.th, B.sh, kb ?? -1); return { root, knee: floor(r.mid, 2.4), ankle: r.end, pitch }; };
   return { hip, up, fr, neck, tw, armN, armF, legN: leg(add(hip, fr, 0.8), p.fn || [6.5, B.ank, 0], p.kn), legF: leg(add(hip, fr, -0.6), p.ff || [-6, B.ank, 0], p.kf) };
 }
@@ -120,15 +121,15 @@ export function drawArm(L, T, g, far, o) {
 // chest). The back and the front run straight from the belt to square shoulders, the chest is one flat plane facing the
 // light. B.wd widens it (a smith, a man in plate), B.belly rounds the front under the ribs.
 // S.torso(c) colours a cell: c = { u, v, back, front, e (where the near front of a coat overlaps the far), p }.
-export const edgeAt = (u, tw = 0) => lerp(2.5, 1.5, clamp((u - 5) / 11)) + tw * 1.1;
+export const edgeAt = (u, tw = 0, op = 0) => lerp(2.5, 1.5, clamp((u - 5) / 11)) + tw * 1.1 - op * 1.5;
 export function drawTorso(L, F, g, p, S) {
-  const tw = g.tw, br = p.br || 0, wd = S.B.wd || 0, belly = S.B.belly || 0;
+  const tw = g.tw, br = p.br || 0, op = p.open || 0, wd = S.B.wd || 0, belly = S.B.belly || 0;
   bodyFill(L, F, g, [-1.6, 17.6], (u, v) => {
-    const sh = 6.2 + tw * 0.8 + br * 0.4 + wd;
+    const sh = 6.2 + tw * 0.8 + br * 0.4 + op * 1.1 + wd;
     const back = (u < 4 ? -5 : u < 11 ? lerp(-5, -6, (u - 4) / 7) : u < 13 ? lerp(-6, -6.8 - tw * 0.6, (u - 11) / 2) : u < 15.6 ? -6.8 - tw * 0.6 : lerp(-6.8 - tw * 0.6, -3.6, (u - 15.6) / 2)) - (u < 15.6 ? wd : wd * clamp((17.6 - u) / 2));
-    const front = (u < 4 ? 4.4 : u < 13 ? lerp(4.4, 5.4 + br * 0.4, (u - 4) / 9) : u < 15.8 ? lerp(5.4 + br * 0.4, sh - wd, (u - 13) / 2.8) : lerp(sh - wd, 4, (u - 15.8) / 1.8)) + (u < 15.8 ? wd : wd * clamp((17.6 - u) / 1.8)) + belly * Math.max(0, 1 - ((u - 6) / 6) ** 2);
+    const front = (u < 4 ? 4.4 : u < 13 ? lerp(4.4, 5.4 + br * 0.4 + op * 0.6, (u - 4) / 9) : u < 15.8 ? lerp(5.4 + br * 0.4 + op * 0.6, sh - wd, (u - 13) / 2.8) : lerp(sh - wd, 4, (u - 15.8) / 1.8)) + (u < 15.8 ? wd : wd * clamp((17.6 - u) / 1.8)) + belly * Math.max(0, 1 - ((u - 6) / 6) ** 2);
     if (v < back || v > front) return 0;
-    return S.torso({ u, v, back, front, e: edgeAt(u, tw), p, tw });
+    return S.torso({ u, v, back, front, e: edgeAt(u, tw, op), p, tw });
   });
 }
 // the hero's coat planes on any ramp: the far front one flat lit plane with the shoulder's crest above it, the near

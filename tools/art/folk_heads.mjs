@@ -210,7 +210,8 @@ export function makeHead(id, o) {
   const leg = { a: sk[0], s: sk[1], m: sk[2], l: sk[3], L: sk[4], 1: hr[0], 2: hr[1], 3: hr[2], 4: hr[3], 5: hr[4] ?? hr[3],
     U: bd[0], u: bd[1], v: bd[2], A: ht[0], B: ht[1], C: ht[2], D: ht[3], T: o.trim ?? ht[2], V: vl[vl.length - 3], W: vl[vl.length - 2], r: o.brow ?? hr[0] };
   const [ew, ep] = o.eye || [C('#f4f0ff'), C('#1b1024')];
-  const faces = { n: { w: ew, e: ep, N: sk[3], M: sk[0] }, blink: { w: sk[1], e: sk[0], N: sk[3], M: sk[0] }, talk: { w: ew, e: ep, N: sk[0], M: C('#2a0d14') }, ...(o.faces ? o.faces(sk) : {}) };
+  const faces = { n: { w: ew, e: ep, N: sk[3], M: sk[0] }, blink: { w: sk[1], e: sk[0], N: sk[3], M: sk[0] }, talk: { w: ew, e: ep, N: sk[0], M: C('#2a0d14') },
+    atk: { w: sk[1], e: ep, N: sk[0], M: C('#fbfcff') }, hurt: { w: sk[0], e: sk[0], N: C('#7a2f38'), M: C('#2a0d14') }, dead: { w: sk[1], e: sk[0], N: sk[3], M: sk[0] }, ...(o.faces ? o.faces(sk) : {}) };
   const extra = H.top || 0, pivot = [10, 11 + extra];
   return headSet(H.rows, leg, faces, pivot, { top: 3 + extra, jaw: 8 + extra });
 }

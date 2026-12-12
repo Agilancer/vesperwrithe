@@ -75,7 +75,7 @@ function drawPerson(Fr, g, p, T, S) {
   Fr.part((L) => drawNeck(L, T, g, S.skin, { w: S.B.neck || 5 * k }));
   Fr.part((L) => drawTorso(L, Fr, g, p, S), { sep: S.sleeve[0] });
   if (S.over) Fr.part((L) => S.over(L, T, g, p), { sep: S.overSep });
-  const Hd = S.headImg, him = Hd.tilt[headFor(p.hd || 0)][p.face || 'n'], hb = T(add(add(g.neck, g.up, 3.3), g.fr, 0.6));
+  const Hd = S.headImg, tl = Hd.tilt[headFor(p.ha ?? p.hd ?? 0)], him = tl[p.face || 'n'] || tl.n, hb = T(add(add(g.neck, g.up, 3.3), g.fr, 0.6));
   Fr.part((L) => L.blit(him, rnd(hb[0] - Hd.pivot[0]), rnd(hb[1] - Hd.pivot[1] + (p.hy || 0))), { sep: S.headSep ?? ix(S.skin, S.skin.length - 5) });
   if (S.collar) Fr.part((L) => S.collar(L, T, g, p, Fr), { sep: S.collarSep });
   if (p.shieldFront) Fr.part((L) => held(L, 'F', g.armF), { sep: F.indigo[0] });
