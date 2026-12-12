@@ -53,8 +53,10 @@ function drape(L, top, h, R, o = {}) {
 // Returns { img, ox, oy, pts }
 export function paintKnight(p, S, o = {}) {
   const W = 560, H = 440, OX = 250, OY = 400, Fr = new Frame(W, H, OX, OY), B = bones(p, S.d || D), at = (q) => Fr.P(q);
-  const red = S.red, gold = S.gold, sep = INK, J = S.thin ? 0.7 : 1;   // a thin man's joints are smaller knobs
-  const pts = { hip: B.hip, head: B.head, hand: B.handN, chest: B.chest };
+  const red = S.red, gold = S.gold, sep = INK, J = S.joint ?? (S.thin ? 0.7 : 1);   // a thin man's joints are smaller knobs
+  // a joint's plate; with S.capTop its top face catches the light (a flat facet, not a bead)
+  const jc = (L, c, rx, ry, R, b) => { cap(L, c, rx, ry, R, b); if (S.capTop) L.ellipse(c[0] + rx * 0.15, c[1] - ry * 0.42, rx * 0.62, ry * 0.36, R[R.length - 2]); };
+  const FK = S.fistK ?? J, pts = { hip: B.hip, head: B.head, hand: B.handN, chest: B.chest };
   // ---- the weapon's line, worked out first (the hands follow it)
   let wp = null;
   if (p.g) { const u = dir(p.wa), g = p.g; wp = { u, g, pom: add(g, u, -(S.grip || 14)), guard: add(g, u, 9), tip: add(g, u, 9 + (S.blade || 120)) }; pts.tip = wp.tip; pts.hand = g; }
@@ -62,20 +64,23 @@ export function paintKnight(p, S, o = {}) {
   if (S.cape && !p.nocape) Fr.part((L, Q) => {
     const sw = (p.cape ?? 0) * 26, a = Q(add(B.shN, [-2, -4])), b = Q(add(B.shF, [-12, -2])), m = mid(B.shN, B.shF), low = (S.capeLen || 150) - (p.torn ? 30 : 0);
     const top = [a, Q(add(m, [-8, -6])), b];
-    drape(L, top, low + (B.hip[1] + 100) * 0.4, red, { swing: 34 + sw, flare: 14, hem: p.torn ? 5 : 2, ph: p.cph || 0, folds: 4, bias: -0.18 });
+    drape(L, top, low + (B.hip[1] + 100) * 0.4, S.capeR || red, { swing: 34 + sw, flare: 14, hem: p.torn ? 5 : 2, ph: p.cph || 0, folds: 4, bias: -0.18 });
     clipRow(L, Math.round(Fr.oy + Math.max(p.fn[1], p.ff[1])));
   });
   // ---- the regimental standard slung across his back (Varkoth's, until he plants it)
-  if (S.lantern && !p.nolamp) Fr.part((L, Q) => { const base = Q(add(B.chest, B.T, -40)), top = add(base, [-34, -120]); seg(L, base, top, 5, 4, ENV.wood, 0); seg(L, top, add(top, [-16, 6]), 4, 4, ENV.wood, 0); lanternPaint(L, add(top, [-16, 10]), p, S); });
+  if (S.lantern && !p.nolamp) Fr.part((L, Q) => { const base = Q(add(B.chest, B.T, -40)), top = add(base, [-34, -120]); seg(L, base, top, 5, 4, ENV.wood, 0); seg(L, top, add(top, [-16, 6]), 4, 4, ENV.wood, 0); if (!p.hl) { lanternPaint(L, add(top, [-16, 10]), p, S, S.lampK); if (S.lampPt) pts.lamp = sub(add(top, [-16, 10 + 12 * (S.lampK || 1)]), [Fr.ox, Fr.oy]); } });
   if (S.standard && !p.nostd) Fr.part((L, Q) => standardPaint(L, Q(add(B.chest, B.T, -44)), B.T, p, S, { lean: -0.75, len: 150 }));
   // ---- far leg, far arm and what it holds
-  Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); cap(L, Q(B.kneeF), 9 * J, 8 * J, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
-  const farArm = (L, Q) => { tube(L, Q(B.shF), Q(B.elbF), 24, 19, S, { dark: 2 }); tube(L, Q(B.elbF), Q(B.handF), 18, 23, S, { dark: 2 }); cap(L, Q(B.elbF), 7 * J, 7 * J, shadeR(S.plate, 2)); cap(L, Q(B.handF), 10 * J, 9 * J, shadeR(S.plate, 1)); };
+  Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); jc(L, Q(B.kneeF), 9 * J, 8 * J, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
+  const farArm = (L, Q) => { tube(L, Q(B.shF), Q(B.elbF), 24, 19, S, { dark: 2 }); tube(L, Q(B.elbF), Q(B.handF), 18, 23, S, { dark: 2 }); jc(L, Q(B.elbF), 7 * J, 7 * J, shadeR(S.plate, 2)); jc(L, Q(B.handF), 10 * FK, 9 * FK, shadeR(S.plate, 1)); };
   if (S.shield && p.sc && !p.noshield) {
     Fr.part(farArm, { sep });
     Fr.part((L, Q) => shieldPaint(L, Q, p, S), { sep });
     pts.sc = p.sc; pts.sTop = add(p.sc, [0, -58]); pts.sBot = add(p.sc, [0, 52]);
   } else Fr.part(farArm, { sep });
+  // the lantern taken off its crook and held up in the far fist, hanging from it by its ring (the Lantern Provost's signal)
+  const heldLamp = (L, Q) => { const h = Q(B.handF), k = S.lampK || 1; lanternPaint(L, add(h, [0, 8 * k]), p, S, k); if (S.lampPt) pts.lamp = add(B.handF, [0, 20 * k]); };
+  if (S.lantern && p.hl && !p.nolamp && !S.lampOver) Fr.part(heldLamp, { sep });
   // ---- the body: tassets and tabard, cuirass, gorget
   Fr.part((L, Q) => {
     const A = axes(Q(B.hip), 180 - p.lean);
@@ -102,7 +107,7 @@ export function paintKnight(p, S, o = {}) {
     cap(L, Q(add(B.chest, B.T, 2)), 19, 10, S.plate, 0.05);
   }, { sep });
   // ---- near leg
-  Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); cap(L, Q(B.kneeN), 10 * J, 9 * J, S.plate, 0.05); foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
+  Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); jc(L, Q(B.kneeN), 10 * J, 9 * J, S.plate, 0.05); foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
   // ---- a long coat's skirts over both thighs (the Row Warden's), swinging with his stride
   if (S.coat) Fr.part((L, Q) => {
     const h = Q(B.hip), kn = Q(B.kneeN), kf = Q(B.kneeF), sw = p.tab ?? 0, low = Math.max(kn[1], kf[1]) + 14;
@@ -113,17 +118,19 @@ export function paintKnight(p, S, o = {}) {
   }, { sep });
   // ---- the head
   Fr.part((L, Q) => helmPaint(L, Q, B, p, S), { sep });
+  if (S.lantern && p.hl && !p.nolamp && S.lampOver) Fr.part(heldLamp, { sep });   // held up clear of him: over the hat's brim
   // ---- the near arm, and the weapon in its fist
   const nearArm = (L, Q) => {
     const pa = Q(B.shN);
-    tube(L, pa, Q(B.elbN), 26, 20, S); tube(L, Q(B.elbN), Q(B.handN), 19, 25, S, { lames: [0.72] }); cap(L, Q(B.elbN), 8 * J, 8 * J, S.plate, 0.05);
+    tube(L, pa, Q(B.elbN), 26, 20, S); tube(L, Q(B.elbN), Q(B.handN), 19, 25, S, { lames: [0.72] }); jc(L, Q(B.elbN), 8 * J, 8 * J, S.plate, 0.05);
+    if (S.mantle) return mantlePaint(L, pa, Q(B.neck), S);
     // the pauldron: three lames over the shoulder, gold-edged
     for (let i = 2; i >= 0; i--) { const c = add(pa, [-1 + i * 1.5, -4 + i * 6]); cap(L, c, 23 - i * 3, 15 - i * 2, S.plate, 0.08 - i * 0.06); L.ellipse(c[0], c[1] + 10 - i * 2, 17 - i * 2.5, 2, (x, y) => (y > c[1] + 9 - i * 2 ? gold[1] : 0)); }
     if (S.pauldronSpike) { const c = add(pa, [-6, -12]); L.poly([c, add(c, [-10, -14]), add(c, [6, -4])], (x, y) => tone(S.plate, 0.55 - (y - c[1]) * 0.02)); }
   };
-  const fist = (L, Q, q) => { cap(L, Q(q), 10 * J, 9 * J, S.plate, 0.1); dot2(L, add(Q(q), [1, -3]), S.plate[S.plate.length - 1]); };
+  const fist = (L, Q, q) => { jc(L, Q(q), 10 * FK, 9 * FK, S.plate, 0.1); dot2(L, add(Q(q), [1, -3]), S.plate[S.plate.length - 1]); };
   // ---- the smear of a stroke, behind the arm and blade: from angle a0 to a1 about the shoulder
-  if (p.sm && wp) Fr.part((L, Q) => sweepSmear(L, Q([p.sm[0], p.sm[1]]), p.sm[2], Q(wp.g), p.wa, 20, 9 + (S.blade || 120) + (S.weapon === 'halberd' ? 0 : 4)));
+  if (p.sm && wp) Fr.part((L, Q) => (S.smearFn || sweepSmear)(L, Q([p.sm[0], p.sm[1]]), p.sm[2], Q(wp.g), p.wa, 20, 9 + (S.blade || 120) + (S.weapon === 'halberd' ? 0 : 4), S.smearR));
   if (wp) {
     Fr.part((L, Q) => { nearArm(L, Q); weaponPaint(L, Q, wp, p, S); fist(L, Q, B.handN); if (p.two) fist(L, Q, B.handF); }, { sep });
   } else Fr.part((L, Q) => { nearArm(L, Q); fist(L, Q, B.handN); }, { sep });
@@ -162,6 +169,7 @@ function weaponPaint(L, Q, wp, p, S) {
   const g = Q(wp.g), u = wp.u, n = [-u[1], u[0]];
   if (S.weapon === 'halberd') return halberdPaint(L, Q, wp, p, S);
   if (S.weapon === 'spade') return spadePaint(L, Q, wp, p, S);
+  if (S.weapon === 'bill') return billPaint(L, Q, wp, p, S);
   // the grip, wrapped; the pommel; the cross; the blade with its fuller
   seg(L, Q(wp.pom), Q(wp.guard), 6, 6, HERO.leather, 0.1);
   L.ellipse(...add(Q(wp.pom), u, -3), 5, 5, lump(S.gold, ...add(Q(wp.pom), u, -3), 5, 5));
@@ -186,11 +194,55 @@ function spadePaint(L, Q, wp, p, S) {
   B.line(L, 8, -w + 2, 8, w - 2, ENV.iron[1]);
   if (p.bloodied) B.poly(L, [[l - 16, -w], [l + 3, 0], [l - 16, w]], () => ENV.earth[3]);
 }
+// a watchman's bill grown to his size (the Lantern Provost's): an ash haft shod with iron at the butt; at the head a
+// socket with long langets, a broad cleaver blade whose edge runs forward and curls over into a hook at the top, a spike
+// straight on up the haft's line and a short spur behind. Forward is the n side (the edge leads in a chop).
+export function billPaint(L, Q, wp, p, S) {
+  const u = wp.u, g = Q(wp.g), hl = S.haft || 150, butt = add(g, u, -(S.haftBack || 50)), top = add(g, u, hl), Ir = S.billR || HERO.steel;
+  seg(L, butt, top, 6, 6, S.haftR || ENV.wood, 0.05);
+  seg(L, butt, add(butt, u, 7), 7, 7, ENV.iron, 0.1);   // the butt's iron shoe
+  const A = axes(add(top, u, -44), Math.atan2(u[0], u[1]) * 180 / Math.PI), fw = u[1] < 0 ? 1 : -1;   // fw: is the blade's flat turned to the light
+  A.poly(L, [[-16, -3], [8, -4], [8, 4], [-16, 3]], (s, t) => tone(ENV.iron, 0.55 - t * 0.04));   // the langets down the haft
+  A.poly(L, [[4, -5], [14, -5], [14, 5], [4, 5]], (s, t) => tone(ENV.iron, 0.5 - t * 0.05));        // the socket
+  if (S.billClear) return billHead(L, A, p, S);
+  // the blade: its back straight on the haft's line, the edge running forward and up and curling over into the hook
+  A.poly(L, [[12, -4], [50, -4], [58, 2], [60, 10], [56, 20], [48, 28], [46, 20], [49, 14], [44, 11], [36, 13], [24, 17], [14, 14]], (s, t) => {
+    const e = (t > 13.5 && s < 40) || (s >= 40 && s < 46 && t > 9.5 && t < 13.5) || (s > 53 && t > 4);
+    if (e) return Ir[Ir.length - 2];
+    return tone(Ir, 0.36 + (t < 4 ? 0.1 * fw : -0.04 * fw) - (s > 46 && t > 16 ? 0.1 : 0)); });
+  A.line(L, 14, 1, 46, 1, Ir[0]);   // the fuller along the back
+  A.poly(L, [[52, -3], [54, 2], [84, -1]], (s, t) => tone(Ir, 0.55 - t * 0.06));                    // the spike
+  A.poly(L, [[22, -4], [30, -4], [22, -15], [19, -15]], (s, t) => tone(Ir, 0.3));                    // the spur behind
+  if (p.bloodied) A.poly(L, [[24, 17], [48, 28], [46, 20], [44, 11]], () => GORE.blood[2]);
+  if (p.dye) A.poly(L, [[12, -4], [40, -4], [36, 12], [16, 14]], (s, t) => (bayer(Math.round(s), Math.round(t)) < 0.4 ? p.dye[2] : 0));
+}
+// a short shoulder cape of his coat's cloth (S.mantle: its ramp), in place of the pauldron: from the neck over the
+// shoulder to the upper arm, lit on its top and front, its hem edged in his red
+function mantlePaint(L, pa, nk, S) {
+  const R = S.mantle, x0 = Math.min(nk[0], pa[0]) - 22, x1 = pa[0] + 24, y0 = Math.min(nk[1], pa[1] - 14);
+  const pts = [[nk[0] - 8, nk[1] - 2], [pa[0] + 6, pa[1] - 15], [pa[0] + 18, pa[1] - 8], [pa[0] + 24, pa[1] + 6], [pa[0] + 20, pa[1] + 20], [pa[0] + 6, pa[1] + 25], [pa[0] - 10, pa[1] + 23], [pa[0] - 22, pa[1] + 16], [x0, pa[1] + 2]];
+  L.poly(pts, (x, y) => { const u = (x - x0) / (x1 - x0 || 1), v = (y - y0) / 40; return tone(R, 0.3 + u * 0.4 - v * 0.25 + (Math.sin(u * 3 * Math.PI) > 0.7 ? -0.1 : 0)); });
+  for (let k = 0; k < 2; k++) L.line(pa[0] + 20 - k, pa[1] + 20 + k, pa[0] - 22, pa[1] + 16 + k, S.red[2 + k]);   // the hem, his red
+  L.line(pa[0] + 6, pa[1] - 15, pa[0] + 18, pa[1] - 8, R[R.length - 1]); L.line(pa[0] + 18, pa[1] - 8, pa[0] + 24, pa[1] + 6, R[R.length - 2]);   // its lit shoulder
+}
+// the bill's head drawn plain (S.billClear: three pale values of S.billR, darkest to brightest): the blade, its
+// forward edge running up into a hook that curls back down over a clear throat; the spike straight on up the haft's
+// line; the back-hook curving down behind. Big, flat shapes, so each part reads at a glance.
+function billHead(L, A, p, S) {
+  const Ir = S.billR || HERO.steel, n = Ir.length, V0 = Ir[n - 3], V1 = Ir[n - 2], V2 = Ir[n - 1];
+  A.poly(L, [[50, -4], [50, 4], [98, 0]], V1); A.line(L, 52, -3, 96, 0, V2);   // the spike
+  A.poly(L, [[18, -3], [29, -3], [26, -8], [20, -13], [13, -17], [12, -14], [16, -9], [18, -6]], V1); A.line(L, 27, -4, 13, -16, V2);   // the back-hook
+  A.poly(L, [[10, -3], [50, -3], [57, 2], [61, 10], [61, 20], [57, 28], [50, 33], [52, 24], [50, 18], [44, 14], [34, 19], [22, 23], [14, 21], [10, 15]], V0);   // the blade
+  for (let k = 0; k < 2; k++) { A.line(L, 10, 15 - k, 14, 21 - k, V2); A.line(L, 14, 21 - k, 22, 23 - k, V2); A.line(L, 22, 23 - k, 34, 19 - k, V2); A.line(L, 34, 19 - k, 44, 14 - k, V2);   // the edge, bright
+    A.line(L, 44 + k, 14, 50 + k, 18, V2); A.line(L, 50 + k, 18, 52 + k, 24, V2); A.line(L, 52 - k, 24, 50 - k, 33, V2); }
+  A.poly(L, [[50, -3], [57, 2], [61, 10], [61, 20], [57, 20], [55, 8]], V1);   // the hook's back, lit from above
+  if (p.bloodied) A.poly(L, [[22, 21], [34, 17], [44, 12], [40, 10], [24, 16]], () => GORE.blood[2]);
+}
 // a lantern of the Lantern Watch on a crook over his shoulder: an iron cage, its flame (grave light when he calls the rows)
 export function lanternPaint(L, at, p, S, k = 1) {
   const glow = p.lamp ? S.glow : ENV.flame, x = Math.round(at[0]), y = Math.round(at[1]);
   L.rect(x - 1, y - 6 * k, 3, 6 * k, ENV.iron[2]); L.rect(x - 8 * k, y, 16 * k, 3, ENV.iron[3]); L.rect(x - 7 * k, y + 3, 14 * k, 18 * k, ENV.iron[1]);
-  L.rect(x - 5 * k, y + 4, 10 * k, 15 * k, glow[3]); L.rect(x - 2 * k, y + 7, 5 * k, 9 * k, glow[5] || glow[4]); for (const dx of [-4, 0, 4]) L.rect(x + dx * k, y + 3, 1, 18 * k, ENV.iron[2]); L.rect(x - 8 * k, y + 20 * k, 16 * k, 3, ENV.iron[3]);
+  L.rect(x - 5 * k, y + 4, 10 * k, 15 * k, glow[S.lampHot ? 4 : 3]); L.rect(x - 2 * k, y + 7, 5 * k, 9 * k, glow[5] || glow[4]); for (const dx of [-4, 0, 4]) L.rect(x + dx * k, y + 3, 1, 18 * k, ENV.iron[2]); L.rect(x - 8 * k, y + 20 * k, 16 * k, 3, ENV.iron[3]);
 }
 function halberdPaint(L, Q, wp, p, S) {
   const u = wp.u, n = [-u[1], u[0]], g = Q(wp.g), butt = add(g, u, -(S.haftBack || 70)), top = add(g, u, S.haft || 120);
@@ -223,6 +275,38 @@ function helmPaint(L, Q, B, p, S) {
       A.poly(L, [[-14, -10], [6, -14], [14, -8], [16, 4], [12, 14], [-2, 16], [-14, 12]], (s, t) => tone(B2, lit(t / 15 * 0.85, -s / 16 * 0.5, 0.75)));
       A.poly(L, [[-10, 4], [8, 6], [12, 16], [-2, 18], [-10, 14]], (s, t) => (Math.round(t) % 3 === 0 && s > 10 ? B2[1] : tone(B2, 0.45)));
       const e = A.at(2, 9); L.rect(Math.round(e[0]) - 2, Math.round(e[1]) - 2, 5, 4, S.bone[0]); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 3, 2, glow[4]);
+    }
+  } else if (S.helm === 'brim') {
+    // the Lantern Watch's broad-brimmed hat, its tall crown banded in his red, over a face muffled to the eyes: the brim's
+    // shadow across the eyes and the lantern's light caught in them. Bare (p.bare): the hat gone, cropped grey hair and a
+    // shaved neck, the muffle still up over the nose.
+    const Sk = S.skin, Rg = S.rag || R, Ht = S.hat || R, eye = p.glow ? ENV.flame[4] : ENV.flame[3];
+    if (p.bare && S.faceFlat) {
+      // bare and plain (S.faceFlat = [shadow, lit, hair, slit]): the head in two tones split by the light, the muffle
+      // and the cropped hair one tone each, a dark slit for the eyes
+      const [f0, f1, hr, sl] = S.faceFlat;
+      A.poly(L, [[-14, -12], [4, -14], [14, -9], [16, 4], [12, 13], [-2, 15], [-14, 12]], (s, t) => (t > 2 && s > -6 ? f1 : f0));
+      A.poly(L, [[8, -14], [14, -10], [17, 0], [17, 8], [14, 12], [12, 2], [8, -4], [2, -10]], hr);
+      A.poly(L, [[-15, -11], [-13, 14], [-5, 17], [3, 17], [5, 6], [3, -12]], (s, t) => (t > 8 ? Rg[3] : Rg[2]));
+      A.poly(L, [[6, 4], [9, 4], [9, 16], [6, 16]], sl);
+      return;
+    }
+    // the head under it: brow and cheek in the hat's shadow, the muffle wound over the jaw and nose
+    A.poly(L, [[-14, -12], [4, -14], [14, -9], [16, 4], [12, 13], [-2, 15], [-14, 12]], (s, t) => tone(Sk, lit(t / 15 * 0.85, -s / 16 * 0.5, 0.75) - (p.bare ? 0.2 : 0.3)));
+    A.poly(L, [[-15, -11], [-13, 14], [-5, 17], [3, 17], [5, 6], [3, -12]], (s, t) => { const f = Math.sin(s * 0.7 + t * 0.2); return tone(Rg, lit(t / 16 * 0.8, -s / 14 * 0.5, 0.7) + (f > 0.6 ? 0.1 : 0) - 0.04); });
+    A.line(L, -9, 2, 1, 12, Rg[1]);
+    const e = A.at(7, 10); L.rect(Math.round(e[0]) - 2, Math.round(e[1]) - 1, 5, 3, Sk[0]); L.rect(Math.round(e[0]), Math.round(e[1]) - 1, 2, 2, eye);
+    if (p.bare) {
+      // cropped grey hair over the crown and the back of the head; an ear
+      A.poly(L, [[8, -14], [14, -10], [17, 0], [17, 8], [14, 12], [12, 2], [8, -4], [2, -10]], (s, t) => tone(S.hair || Rg, 0.34 + s * 0.02 + t * 0.01));
+      A.poly(L, [[-2, -7], [5, -8], [5, -2], [-2, -1]], (s, t) => tone(Sk, 0.35 - t * 0.02));
+      if (p.dye) A.poly(L, [[12, -10], [17, -2], [17, 8], [13, 10], [10, 0]], (s, t) => (Math.round(t + s * 0.5) % 4 === 0 ? 0 : tone(p.dye, 0.45 + s * 0.02)));
+    } else {
+      // the crown, banded, the brim wide and swept down a little at the front and back
+      A.poly(L, [[14, -12], [38, -11], [41, -5], [42, 5], [39, 12], [14, 14]], (s, t) => { const band = s < 21; const R2 = band ? S.red : Ht; return tone(R2, lit(t / 12 * 0.85, -0.3, 0.7) + (band ? -0.05 : 0.02) + (s > 33 ? 0.1 : 0)); });
+      A.poly(L, [[12, -36], [17, -36], [19, -16], [19, 16], [17, 40], [10, 43], [11, 26], [12, 0], [11, -28]], (s, t) => tone(Ht, lit(t / 30 * 0.5, -0.9, 0.4) + (s > 16 ? 0.12 : -0.08)));
+      A.line(L, 11, -28, 10, 43, Ht[0]);
+      A.line(L, 19, -14, 19, 12, Ht[Ht.length - 1]);
     }
   } else if (S.helm === 'great') {
     // a great helm, its face plates drawn to a ridge, a sight slit and breaths; two flame horns of his mark off the crown
