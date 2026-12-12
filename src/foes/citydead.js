@@ -156,8 +156,8 @@ B.hanged = {
   poise: 0.15, air: true,
   init(e, F) {
     if (e.spawned !== 'ceiling') return; const st = F.st(e), top = e.y - st.h, f = floorBelow(F, e.x, top + 20, 400);
-    if (f === null || f - top < st.h + 14) { e.hang = false; return; }
-    e.hang = true; e.top = top; e.y = Math.min(top + st.h + 28, f - 16); play(e, F, 'hang', 'hang'); e.harmless = true;
+    if (f === null || f - top < st.h + 72) { e.hang = false; return; }   // his feet hang above a man's head, or he is not hung
+    e.hang = true; e.top = top; e.y = Math.min(top + st.h + 28, f - 70); play(e, F, 'hang', 'hang'); e.harmless = true;
   },
   hang(e, F) {
     const adx = Math.abs(F.dx(e)), below = F.dy(e) > 0 && F.dy(e) < 140;
