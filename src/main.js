@@ -17,10 +17,12 @@ import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
 import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
+import { makePostFx } from './postfx.js';
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
 const cv = document.getElementById('view'), ctx = cv.getContext('2d');
+const post = makePostFx(wv);   // an optional screen filter over the world (src/postfx.js)
 const Q = new URLSearchParams(location.search);
 // what a save may point at: a room that exists and, if it names a spot, solid floor under it
 saveRules((id, x, y) => { const r = ROOMS[id]; if (!r) return false; if (x === undefined) return true; return Number.isFinite(x) && Number.isFinite(y) && x > 8 && x < r.w * TILE - 8 && r.at(Math.floor(x / TILE), Math.floor((y + 2) / TILE)) === T.SOLID && r.at(Math.floor(x / TILE), Math.floor((y - 8) / TILE)) === T.AIR; });
@@ -68,6 +70,7 @@ function fitWorld() {
   if (wv.width !== w || wv.height !== h) { wv.width = w; wv.height = h; }
   wctx.imageSmoothingEnabled = false;
   wv.style.width = w * s / v.dpr + 'px'; wv.style.height = h * s / v.dpr + 'px'; wv.style.left = (v.dl + ox) / v.dpr + 'px'; wv.style.top = (v.dt + oy) / v.dpr + 'px';
+  post.fit(s);
 }
 // The wide view: a room marked `wide`, or a boss awake and fighting (G.boss is set as soon as a boss stands in the
 // room, asleep or not, for its life bar). The screen closes, the world steps out (or back in), and it opens again.
@@ -203,6 +206,7 @@ function render() {
   drawLayer(w, 'front', cx, cy);
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark) drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
+  post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend

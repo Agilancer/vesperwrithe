@@ -1,9 +1,11 @@
 /* Two canvases: the world, and over it the HUD, book, touch controls and title (src/title.js); on touch screens, the
    invisible hit areas over the drawn controls. main.js sizes and places both: a whole number of device pixels per game pixel. */
 html,body{margin:0;height:100%;background:#04030c;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#world,#view{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+#world,#view,#fx{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
 #world{background:#04030c}
-body:not(.playing) #world{visibility:hidden}
+body:not(.playing) #world,body:not(.playing) #fx{visibility:hidden}
+/* the screen filter (src/postfx.js) is drawn at up to twice the world's pixels and is meant to be smoothed up */
+#fx{display:none;image-rendering:auto;pointer-events:none}
 /* reads the notch / home-bar insets for main.js */
 #safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 /* Touch: the stick and buttons are pixel art on the canvas (ui.js). These are their invisible hit areas, placed by
