@@ -15,7 +15,7 @@ const TT = 16, WATERC = ['#6fa7c4', '#a9d4e6', '#3b6a86'], WOODC = ['#5a3b26', '
 const LEDGES = [[6, 13, 6], [67, 74, 6], [34, 46, 9]];
 
 export default {
-  area: 'wharf', id: 'wharf', name: 'The Slough Hermit', remains: true,
+  area: 'wharf', id: 'wharf', name: 'The Slough Hermit', remains: true, outdoor: true,   // the wharf under the open sky
   hp: 160, atk: 10, def: 2, xp: 380, gold: [100, 180], w: 90, h: 170, armour: true, touch: 0.3,
   weak: ['crush'], resist: ['ice'], immune: [],
 
@@ -29,7 +29,7 @@ export default {
     e.o = ((G.rw / TT - 80) >> 1) * TT; e.waves = []; e.planks = []; e.bits = []; e.wreckAt = null;
     e.remains = !!(G.save && G.save.bosses && G.save.bosses[e.area]);
     if (e.remains) { e.st = 'remains'; e.harmless = true; F.anim(e, 'death'); e.at = 9999; e.ph = 2; e.wreckAt = e.x - 140; }
-    else F.anim(e, 'idle');
+    else { F.anim(e, 'idle'); e.x -= 100; }   // it waits a little west of the middle, its stern in sight as he comes in
     setBox(e);
   },
 
@@ -47,12 +47,12 @@ export default {
         if (e.ph === 1 && e.hp < e.hpMax * 0.5) { go('break', 'break'); e.harmless = true; F.sfx('creak'); break; }
         if (--e.cd > 0) { if (e.st === 'walk') walk(e, F, P2); else { F.anim(e, 'idle'); if (tm % 30 === 0) F.face(e); } break; }
         F.face(e); e.n++;
-        let k = high && ad < 260 ? 'grab' : ad < 300 ? (Math.random() < 0.55 ? 'thrust' : 'slam') : Math.random() < 0.5 ? 'walk' : 'slam';
-        if (P2 && ad > 320 && e.n % 3 === 0) k = 'hurl';
+        let k = high && ad < 260 ? 'grab' : high ? 'walk' : ad < 300 ? (Math.random() < 0.55 ? 'thrust' : 'slam') : Math.random() < 0.5 ? 'walk' : 'slam';   // up on the planking: it walks in to grab
+        if (P2 && ad > 260 && Math.random() < 0.5) k = 'hurl';
         if (k === e.last && Math.random() < 0.5) k = k === 'slam' ? 'walk' : 'slam';
         e.last = k; e.hitOnce = false;
         if (k === 'walk') { go('walk', 'walk'); e.cd = 40 + F.irnd(0, 30); }
-        else if (k === 'hurl') { go('hurl', 'thrust'); F.sfx('creak'); }
+        else if (k === 'hurl') { go('hurl', 'grab'); F.sfx('groan'); }   // the claw up and over, a plank in it
         else { go(k, k); F.sfx(k === 'slam' ? 'groan' : 'creak'); }
         break;
       }
@@ -66,9 +66,10 @@ export default {
       case 'slam': {
         const t0 = frameStart(F, e, 3);
         if (e.at === t0) {
-          const x = e.x + e.face * 165; F.shake(P2 ? 11 : 8); F.sfx('slam'); splash(e, x);
+          const x = e.x + e.face * 165; e.slamX = x; F.shake(P2 ? 11 : 8); F.sfx('slam'); splash(e, x);
           shock(e.waves, x, e.fl, P2 ? 5 : 4, 80, 20); if (P2) shock(e.waves, x, e.fl, 3, 110, 20);
         }
+        if (P2 && e.at === t0 + 30) { shock(e.waves, e.slamX, e.fl, 4.5, 90, 20); splash(e, e.slamX); F.sfx('squelch'); }   // the echo: a second wave as he lands from the first
         if (e.at >= t0 && e.at < t0 + 6 && !e.hitOnce && zap(F, Math.min(e.x, e.x + e.face * 230), e.fl - 90, 230, 90, Math.round(F.st(e).atk * 1.3), e.x)) e.hitOnce = true;
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 24 : 40; }
         break;
@@ -76,14 +77,14 @@ export default {
       case 'grab': {   // up and over: the claw shuts on the planking above him
         const t0 = frameStart(F, e, 3);
         if (e.at === t0) F.sfx('swingHeavy');
-        if (e.at >= t0 && e.at < t0 + 8 && !e.hitOnce) { const c = anchor(e, F, 'claw'); if (zap(F, c[0] - 70, e.fl - 320, 140, 170, Math.round(F.st(e).atk * 1.1), e.x)) e.hitOnce = true; }
-        if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 24 : 36; }
+        if (e.at >= t0 && e.at < t0 + 8 && !e.hitOnce) { const c = anchor(e, F, 'claw'); if (zap(F, c[0] - 70, e.fl - 260, 140, 230, Math.round(F.st(e).atk * 1.1), e.x)) e.hitOnce = true; }   // reaches the ledges' tops
+        if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 18 : 36; }
         break;
       }
       case 'hurl':       // bare of its hull, it tears planks off the wreck and flings them at him
         if (e.at === frameStart(F, e, 3)) {
           F.sfx('swingHeavy');
-          for (let i = 0; i < 3; i++) { const T = 36 + i * 6, tx = F.clamp(p.x + (i - 1) * 60, e.o + 30, e.o + 80 * TT - 30), x = e.x + e.face * 90, y = e.fl - 140; e.planks.push({ x, y, vx: (tx - x) / T, vy: (e.fl - y) / T - 0.5 * G_ * T, t: 0 }); }
+          for (let i = 0; i < 3; i++) { const T = 36 + i * 6, tx = F.clamp(p.x + (i - 1) * 60, e.o + 30, e.o + 80 * TT - 30), c = anchor(e, F, 'claw'), x = c[0], y = Math.min(e.fl - 140, c[1]); e.planks.push({ x, y, vx: (tx - x) / T, vy: (e.fl - y) / T - 0.5 * G_ * T, t: 0 }); }
         }
         if (F.done(e)) { go('idle', 'idle'); e.cd = 26; }
         break;

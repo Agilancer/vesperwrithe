@@ -53,7 +53,7 @@ function drape(L, top, h, R, o = {}) {
 // Returns { img, ox, oy, pts }
 export function paintKnight(p, S, o = {}) {
   const W = 560, H = 440, OX = 250, OY = 400, Fr = new Frame(W, H, OX, OY), B = bones(p, S.d || D), at = (q) => Fr.P(q);
-  const red = S.red, gold = S.gold, sep = INK;
+  const red = S.red, gold = S.gold, sep = INK, J = S.thin ? 0.7 : 1;   // a thin man's joints are smaller knobs
   const pts = { hip: B.hip, head: B.head, hand: B.handN, chest: B.chest };
   // ---- the weapon's line, worked out first (the hands follow it)
   let wp = null;
@@ -69,8 +69,8 @@ export function paintKnight(p, S, o = {}) {
   if (S.lantern && !p.nolamp) Fr.part((L, Q) => { const base = Q(add(B.chest, B.T, -40)), top = add(base, [-34, -120]); seg(L, base, top, 5, 4, ENV.wood, 0); seg(L, top, add(top, [-16, 6]), 4, 4, ENV.wood, 0); lanternPaint(L, add(top, [-16, 10]), p, S); });
   if (S.standard && !p.nostd) Fr.part((L, Q) => standardPaint(L, Q(add(B.chest, B.T, -44)), B.T, p, S, { lean: -0.75, len: 150 }));
   // ---- far leg, far arm and what it holds
-  Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); cap(L, Q(B.kneeF), 9, 8, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
-  const farArm = (L, Q) => { tube(L, Q(B.shF), Q(B.elbF), 24, 19, S, { dark: 2 }); tube(L, Q(B.elbF), Q(B.handF), 18, 23, S, { dark: 2 }); cap(L, Q(B.elbF), 7, 7, shadeR(S.plate, 2)); cap(L, Q(B.handF), 10, 9, shadeR(S.plate, 1)); };
+  Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); cap(L, Q(B.kneeF), 9 * J, 8 * J, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
+  const farArm = (L, Q) => { tube(L, Q(B.shF), Q(B.elbF), 24, 19, S, { dark: 2 }); tube(L, Q(B.elbF), Q(B.handF), 18, 23, S, { dark: 2 }); cap(L, Q(B.elbF), 7 * J, 7 * J, shadeR(S.plate, 2)); cap(L, Q(B.handF), 10 * J, 9 * J, shadeR(S.plate, 1)); };
   if (S.shield && p.sc && !p.noshield) {
     Fr.part(farArm, { sep });
     Fr.part((L, Q) => shieldPaint(L, Q, p, S), { sep });
@@ -102,7 +102,7 @@ export function paintKnight(p, S, o = {}) {
     cap(L, Q(add(B.chest, B.T, 2)), 19, 10, S.plate, 0.05);
   }, { sep });
   // ---- near leg
-  Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); cap(L, Q(B.kneeN), 10, 9, S.plate, 0.05); foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
+  Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); cap(L, Q(B.kneeN), 10 * J, 9 * J, S.plate, 0.05); foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
   // ---- a long coat's skirts over both thighs (the Row Warden's), swinging with his stride
   if (S.coat) Fr.part((L, Q) => {
     const h = Q(B.hip), kn = Q(B.kneeN), kf = Q(B.kneeF), sw = p.tab ?? 0, low = Math.max(kn[1], kf[1]) + 14;
@@ -116,12 +116,12 @@ export function paintKnight(p, S, o = {}) {
   // ---- the near arm, and the weapon in its fist
   const nearArm = (L, Q) => {
     const pa = Q(B.shN);
-    tube(L, pa, Q(B.elbN), 26, 20, S); tube(L, Q(B.elbN), Q(B.handN), 19, 25, S, { lames: [0.72] }); cap(L, Q(B.elbN), 8, 8, S.plate, 0.05);
+    tube(L, pa, Q(B.elbN), 26, 20, S); tube(L, Q(B.elbN), Q(B.handN), 19, 25, S, { lames: [0.72] }); cap(L, Q(B.elbN), 8 * J, 8 * J, S.plate, 0.05);
     // the pauldron: three lames over the shoulder, gold-edged
     for (let i = 2; i >= 0; i--) { const c = add(pa, [-1 + i * 1.5, -4 + i * 6]); cap(L, c, 23 - i * 3, 15 - i * 2, S.plate, 0.08 - i * 0.06); L.ellipse(c[0], c[1] + 10 - i * 2, 17 - i * 2.5, 2, (x, y) => (y > c[1] + 9 - i * 2 ? gold[1] : 0)); }
     if (S.pauldronSpike) { const c = add(pa, [-6, -12]); L.poly([c, add(c, [-10, -14]), add(c, [6, -4])], (x, y) => tone(S.plate, 0.55 - (y - c[1]) * 0.02)); }
   };
-  const fist = (L, Q, q) => { cap(L, Q(q), 10, 9, S.plate, 0.1); dot2(L, add(Q(q), [1, -3]), S.plate[S.plate.length - 1]); };
+  const fist = (L, Q, q) => { cap(L, Q(q), 10 * J, 9 * J, S.plate, 0.1); dot2(L, add(Q(q), [1, -3]), S.plate[S.plate.length - 1]); };
   // ---- the smear of a stroke, behind the arm and blade: from angle a0 to a1 about the shoulder
   if (p.sm && wp) Fr.part((L, Q) => sweepSmear(L, Q([p.sm[0], p.sm[1]]), p.sm[2], Q(wp.g), p.wa, 20, 9 + (S.blade || 120) + (S.weapon === 'halberd' ? 0 : 4)));
   if (wp) {

@@ -6,7 +6,7 @@
 import { C, clamp, lerp, Img, frame, finish, pillow, pillowPoly, pillowShapes, seg, rib, orb, glow, clusters,
   ikp, dir, add, sub, unit, perp, rot, keyed, Pack, layered, ZOMBIE, ENV, PAL } from './_phobos.mjs';
 
-const SHELL = ENV.bronze.slice(0, 5), SOFT = ZOMBIE.fleshC, WOOD = ENV.wood, BARN = ZOMBIE.bone, WEED = PAL.ARMS.jade, IRON = ENV.iron, WATER = ENV.pool, INK0 = C('#140d1f');
+const SHELL = ENV.bronze.slice(0, 5), LEGS = ENV.bronze.slice(0, 4), TOP = ENV.bronze.slice(1, 7), PALE = ENV.bronze.slice(2, 7), SOFT = ZOMBIE.fleshC, WOOD = ENV.wood, BARN = ZOMBIE.bone, WEED = PAL.ARMS.jade, IRON = ENV.iron, WATER = ENV.pool, INK0 = C('#140d1f');
 const W = 440, H = 300, OX = 220, OY = 288;
 
 // ---------------------------------------------------------------- the body
@@ -27,21 +27,20 @@ function legs(L, Q, s, p, far) {
   s.legRoots.forEach((r, i) => {
     const t = ph * Math.PI * 2 + i * 2.1 + (far ? Math.PI : 0), fx = r[0] + (far ? -30 : -10) + i * 26 + Math.cos(t) * 14, lift = Math.max(0, Math.sin(t)) * 14 * (ph !== 0 ? 1 : 0);
     const ik = ikp(r, [fx, -lift], 58, 62, far ? 1 : 1), a = Q(r), k = Q(ik.mid), e = Q(ik.end);
-    seg(L, a, k, 16, 12, SHELL, b); seg(L, k, e, 12, 4, SHELL, b - 0.05); orb(L, k[0], k[1], 7, 7, SHELL, b + 0.05);
+    seg(L, a, k, 22, 16, LEGS, b); seg(L, k, e, 16, 5, LEGS, b - 0.05); orb(L, k[0], k[1], 9, 9, LEGS, b + 0.05);
     for (const q of [0.3, 0.6]) { const z = [lerp(k[0], e[0], q), lerp(k[1], e[1], q)]; L.rect(Math.round(z[0]) + 3, Math.round(z[1]), 3, 2, SHELL[1]); }
   });
 }
 // a claw: the arm in two segments, then the pincer laid along the forearm: a broad palm, a fixed finger and a moving one
 function claw(L, Q, sh, ik, open, k, far) {
   const b = far ? -0.22 : 0, a = Q(sh), m = Q(ik.mid), w = Q(ik.end), u = unit(m, w), n = perp(u);
-  seg(L, a, m, 18 * k, 15 * k, SHELL, b); seg(L, m, w, 16 * k, 18 * k, SHELL, b - 0.04);
+  seg(L, a, m, 26 * k, 22 * k, SHELL, b); seg(L, m, w, 22 * k, 22 * k, SHELL, b - 0.04);   // a thick arm, never a stalk
   const at = (x, y) => [w[0] + u[0] * x * k + n[0] * y * k, w[1] + u[1] * x * k + n[1] * y * k];
-  pillowShapes(L, [[...at(18, 0), 24 * k, 17 * k]], SHELL, { r: 8, bias: b + 0.06, tex: clusters(4, 0.06, 3) });
+  pillowShapes(L, [[...at(18, 0), 24 * k, 17 * k]], SHELL, { r: 8, bias: b + 0.06, tex: clusters(9, 0.05, 3) });
   // the fixed finger (below), and the moving finger (above) opened by `open`
-  pillowPoly(L, [at(32, 4), at(66, 12), at(70, 18), at(40, 16)], SHELL, { r: 4, bias: b });
+  pillowPoly(L, [at(32, 4), at(66, 12), at(70, 18), at(40, 16)], PALE, { r: 4, bias: b });
   const o = open * 40, f = (x, y) => { const v = rot([x, y], -o); return at(30 + v[0], -4 + v[1]); };
-  pillowPoly(L, [f(0, 0), f(36, -8), f(42, -2), f(10, 8)], SHELL, { r: 4, bias: b + 0.08 });
-  for (let i = 0; i < 4; i++) { const q = at(40 + i * 7, 12); L.rect(Math.round(q[0]), Math.round(q[1]) - 2, 2, 2, BARN[2]); }
+  pillowPoly(L, [f(0, 0), f(36, -8), f(42, -2), f(10, 8)], PALE, { r: 4, bias: b + 0.08 });
   for (let i = 0; i < 3; i++) { const q = at(4 + i * 10, -14); L.rect(Math.round(q[0]), Math.round(q[1]), 3, 3, BARN[1 + (i & 1)]); }
 }
 function front(L, Q, s, p) {
@@ -49,7 +48,7 @@ function front(L, Q, s, p) {
   const c = Q(s.B([-70, -90]));
   pillowShapes(L, [[c[0], c[1], 74, 62], [c[0] + 70, c[1] + 30, 40, 34]], SOFT, { r: 26, bias: -0.04, tex: (x, y) => Math.sin(Math.hypot(x - c[0], y - c[1]) * 0.3) * 0.08 });
   const t = Q(s.thorax);
-  pillowShapes(L, [[t[0], t[1], 52, 38], [t[0] + 30, t[1] - 8, 30, 26]], SHELL, { r: 12, bias: 0.04, tex: clusters(5, 0.07, 7) });
+  pillowShapes(L, [[t[0], t[1], 52, 38], [t[0] + 30, t[1] - 8, 30, 26]], TOP, { r: 12, bias: 0.04, tex: clusters(10, 0.05, 7) });
   for (let i = 0; i < 5; i++) { const q = [t[0] - 30 + i * 13, t[1] - 22 + Math.abs(i - 2) * 3]; L.rect(Math.round(q[0]), Math.round(q[1]), 4, 3, BARN[2]); }
   // eye stalks and eyes, feelers, the working mouth
   const e = Q(s.eyes);
@@ -93,7 +92,7 @@ function hull(p) {
       const sheer = [[28, -154], [-40, -168], [-110, -184], [-176, -204]].map(sh).filter((q) => inside(Math.round(q[0]), Math.round(q[1]) + 4) || true);
       rib(L, sheer.filter((q, i) => { const xx = [28, -40, -110, -176][i]; return xx >= x0 && xx <= x1 + 40; }), [9, 9, 9, 9], WOOD, 0.1);
       const bs = []; for (let i = 0; i + 1 < BOT.length; i++) for (let t = 0; t < 1; t += 0.34) { const q = [lerp(BOT[i][0], BOT[i + 1][0], t), lerp(BOT[i][1], BOT[i + 1][1], t) - 6]; if (q[0] < x0 || q[0] > x1) continue; const z = sh(q); bs.push([z[0], z[1], 4 + ((i + t * 3) % 2), 3]); }
-      pillowShapes(L, bs, BARN, { r: 2, bias: 0.05 });
+      for (const [x, y] of bs) if (inside(Math.round(x), Math.round(y) - 10)) L.rect(Math.round(x), Math.round(y) - 10, 2, 2, IRON[1]);
       for (let i = 1; i < BOT.length - 1; i++) { if (BOT[i][0] < x0 || BOT[i][0] > x1) continue; const q = sh([BOT[i][0], BOT[i][1] - 4]); rib(L, [q, [q[0] - 2, q[1] + 12 + (i * 5) % 9]], [5, 2], WEED, -0.05); }
     }
     if (k === 0) { // the rudder hanging off the stern on its pintles
@@ -120,8 +119,8 @@ const THRUST = keyed([
 // the slam: both claws up high (the tell), then down on the planking with all its weight
 const SLAM = keyed([
   [6, IDLE[0], 'io'],
-  [12, P({ b: [-4, -66], tilt: -8, cN: [110, -200], oN: 0.6, cF: [90, -220], oF: 0.6 }), 'out'],
-  [12, P({ b: [-6, -70], tilt: -10, cN: [104, -214], oN: 0.7, cF: [84, -232], oF: 0.7 }), 'io'],
+  [12, P({ b: [-4, -66], tilt: -8, cN: [110, -150], oN: 0.6, cF: [90, -165], oF: 0.6 }), 'out'],
+  [12, P({ b: [-6, -70], tilt: -10, cN: [104, -160], oN: 0.7, cF: [84, -174], oF: 0.7 }), 'io'],
   [4, P({ b: [8, -44], tilt: 8, cN: [170, -8], oN: 0.1, cF: [150, -10], oF: 0.1 }), 'in'],
   [14, P({ b: [8, -42], tilt: 9, cN: [172, -6], oN: 0, cF: [152, -8], oF: 0 }), 'io'],
   [12, IDLE[0], 'io'],
@@ -129,10 +128,10 @@ const SLAM = keyed([
 // the grab: the great claw reaches up and over at what is above it, opens (the tell), and snaps shut
 const GRAB = keyed([
   [6, IDLE[0], 'io'],
-  [12, P({ b: [0, -62], tilt: -6, cN: [140, -210], oN: 1, cF: [110, -120] }), 'out'],
-  [10, P({ b: [0, -64], tilt: -7, cN: [146, -220], oN: 1, cF: [110, -124] }), 'io'],
-  [4, P({ b: [4, -64], tilt: -8, cN: [160, -232], oN: 0, cF: [112, -124] }), 'in'],
-  [10, P({ b: [4, -64], tilt: -8, cN: [160, -232], oN: 0, cF: [112, -124] }), 'io'],
+  [12, P({ b: [0, -62], tilt: -6, cN: [140, -158], oN: 1, cF: [110, -120] }), 'out'],
+  [10, P({ b: [0, -64], tilt: -7, cN: [146, -165], oN: 1, cF: [110, -124] }), 'io'],
+  [4, P({ b: [4, -64], tilt: -8, cN: [160, -174], oN: 0, cF: [112, -124] }), 'in'],
+  [10, P({ b: [4, -64], tilt: -8, cN: [160, -174], oN: 0, cF: [112, -124] }), 'io'],
   [12, IDLE[0], 'io'],
 ]);
 // the hull splits: it heaves, the planks spring apart and fall
