@@ -1,0 +1,446 @@
+// The Swarm: what crawls and flies in the castle. The vault spider on its thread, the roller beetle, the pall moth, the
+// spire wasp, the glasshouse mantis, the ossuary scorpion, the barrow centipede, the bombardier beetle, the plague
+// locust, the blood tick, the carrion grub and the blowfly it becomes, the stag beetle.
+// Atlas foe_insects; behaviour in src/foes/insects.js. Painter space: x forward, y down, the floor on y = 0.
+import { C, clamp, lerp, hash, bayer, INK, add, sub, mid, unit, perp, dv, along, vlen, ball, tube, plate, sheetShade, dot, line, smear, veilAt, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
+import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
+
+const VOID = C('#0e0814'), BONE = P.silk, RED = GORE.blood;
+// a body frame: c the centre, tilt in degrees (+ the front up). B(x, y): x along the body (forward), y across it (up)
+const frame = (c, tilt) => { const f = dv(90 + tilt), u = dv(180 + tilt); return (x, y) => [c[0] + f[0] * x + u[0] * y, c[1] + f[1] * x + u[1] * y]; };
+// a two-bone joint from a to b, the knee on the high side (an insect's leg) or the low side
+function knee(a, b, l1, l2, high = true) {
+  const d0 = vlen(sub(b, a)), d = clamp(d0, 0.5, l1 + l2 - 0.05), u = unit(a, b), x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), m = add(a, u, x), n = perp(u);
+  const k1 = add(m, n, h), k2 = add(m, n, -h), end = d0 > l1 + l2 ? add(a, u, l1 + l2) : b;
+  return [high ? (k1[1] < k2[1] ? k1 : k2) : (k1[1] > k2[1] ? k1 : k2), end];
+}
+// a jointed leg, thin, dark when far
+function leg(L, T, root, foot, l1, l2, R, far, o = {}) { const [k, e] = knee(root, foot, l1, l2, o.low !== true); tube(L, [T(root), T(k), T(e)], o.w || [2, 1.6, 1.1], R, { bias: far ? -0.3 : -0.05 }); return e; }
+// a wing of glass: a long oval veiled into a dither, veins on it
+function glassWing(L, T, root, a, len, wid, far) {
+  const tip = along(root, a, len), m = mid(root, tip, 0.55), n = perp(unit(root, tip)), pts = [];
+  for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(add(mid(root, tip, t), n, Math.sin(t * Math.PI) * wid * (t < 0.5 ? 0.8 : 1))); }
+  for (let i = 10; i >= 0; i--) { const t = i / 10; pts.push(add(mid(root, tip, t), n, -Math.sin(t * Math.PI) * wid * 0.35)); }
+  L.poly(pts.map(T), (x, y) => (veilAt(x, y, far ? 0.35 : 0.75) ? P.wingGlass[far ? 1 : 3] : 0));
+  line(L, T(root), T(tip), P.wingGlass[far ? 0 : 1]); line(L, T(add(root, n, wid * 0.3)), T(add(m, n, wid * 0.6)), P.wingGlass[far ? 0 : 2]);
+}
+const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [dur, { ...base, fade: [0.35, 0.65, 0.88][i] }]);
+
+// ------------------------------------------------------------------------------------------------ the vault spider
+// a long-legged purple-black spider with a bone-white skull mark on its back. Hanging head down on its thread, or on the
+// floor. Pose: m ('hang' | 'ground'), cy (body centre above y=0), tilt, spread (legs out), curl (legs in), tw (leg
+// twitch phase), fang (0..1), walk (gait phase), ab (abdomen pulse)
+function drawSpider(F, p) {
+  const R = P.spider, hang = p.m === 'hang', c = [p.cx || 0, -p.cy], B = frame(c, hang ? -90 : p.tilt || 0);
+  const ceph = B(4, 0), abd = B(-7 - (p.ab || 0), 0.6), curl = p.curl || 0, spread = p.spread ?? 1;
+  const feet = (s) => { // four legs a side: s +1 near, -1 far
+    const out = [];
+    for (let i = 0; i < 4; i++) {
+      const root = B(5.4 - i * 1.6, s * 0.4), reach = 17 * (1 - curl * 0.6);
+      if (hang) { const ph = Math.sin((p.tw || 0) + i * 1.7) * 6, ang = (-40 + i * 34 + ph) * spread, dir = [s * Math.cos((ang * Math.PI) / 180), Math.sin((ang * Math.PI) / 180) + curl * 0.8]; out.push([root, add(root, dir, reach)]); }
+      else { const g = p.walk ?? null, base = [15, 6, -5, -13][i] + (s < 0 ? -2 : 0), ph = g === null ? 0 : Math.sin(g * 6.28 + i * Math.PI + (s < 0 ? Math.PI : 0)), lift = g === null ? 0 : Math.max(0, ph) * 3;
+        out.push([root, curl ? add(root, [(base - root[0]) * 0.3, -8 * curl], 1) : [base + ph * 2.4 + (c[0] - 0) * 0, -lift]]); }
+    }
+    return out;
+  };
+  F.part((L, T) => { for (const [r, f] of feet(-1)) leg(L, T, r, f, 9, 10, R, true, { w: [2.2, 1.6, 1] }); });
+  F.part((L, T) => {
+    ball(L, T(abd), 8.4 + (p.ab || 0) * 0.4, 7, R, { bias: 0.04, pat: (x, y, u, v) => { const q = hang ? u : -v; return (Math.abs(hang ? v : u) < 0.18 && q > -0.6 && q < 0.5) || (Math.abs(q + 0.1) < 0.12 && Math.abs(hang ? v : u) < 0.45) ? BONE[(x + y) & 1 ? 2 : 1] : 0; } });
+    ball(L, T(ceph), 4.8, 4.2, R, { bias: 0.08 });
+    const eye = T(B(7.4, 1.2)); L.px(Math.round(eye[0]), Math.round(eye[1]), P.ember[4]); L.px(Math.round(eye[0]) + (hang ? 0 : -1), Math.round(eye[1]) + (hang ? -1 : 0), P.ember[2]);
+    const fo = (p.fang || 0) * 30; for (const s of [-1, 1]) { const r0 = B(8, s * 1.2), d = hang ? dv(0 + s * (10 + fo)) : dv(30 + s * 0 - fo * (s > 0 ? 1 : 0.3)); tube(L, [T(r0), T(add(r0, d, 3.4))], [1.8, 1], P.tusk, { bias: s > 0 ? 0 : -0.2 }); }
+  }, { sep: R[0] });
+  F.part((L, T) => { for (const [r, f] of feet(1)) leg(L, T, r, f, 9, 10, R, false, { w: [2.4, 1.8, 1.1] }); }, { sep: R[0] });
+}
+const spider = { size: [90, 90, 45, 70], base: { m: 'hang', cy: 16, tilt: 0, spread: 1, curl: 0, tw: 0, fang: 0, ab: 0 }, draw: (F, p) => drawSpider(F, p) };
+const G0 = { m: 'ground', cy: 9, tilt: 0, walk: null };
+spider.anims = {
+  hang: { loop: true, frames: [[12, { tw: 0 }], [12, { tw: 1.6 }], [12, { tw: 3.2, ab: 0.4 }]] },
+  drop: { loop: true, frames: [[4, { spread: 1.25, tw: 0 }], [4, { spread: 1.3, tw: 2 }]] },
+  climb: { loop: true, frames: cycle(4, 4, (t) => ({ tw: t * 6.28, spread: 0.85 + Math.sin(t * 6.28) * 0.1 })) },
+  // on its thread: the legs gather in, the body draws up, the fangs open; then it throws itself down at him
+  attack: { loop: false, hit: 3, frames: [[6, { curl: 0.4, cy: 20, fang: 0.4 }], [6, { curl: 0.55, cy: 22, fang: 0.8 }], [4, { curl: 0.6, cy: 23, fang: 1, tw: 1 }], [4, { spread: 1.35, cy: 10, fang: 1 }], [8, { spread: 1.2, cy: 12, fang: 0.3 }], [6, { cy: 16 }]] },
+  hurt: { loop: false, frames: [[3, { curl: 0.6, spread: 0.7, fang: 1, cy: 18 }], [6, { curl: 0.2, cy: 16 }]] },
+  fall: { loop: true, frames: [[4, { curl: 0.7, spread: 0.8, tw: 0 }], [4, { curl: 0.8, spread: 0.7, tw: 3 }]] },
+  walk: { loop: true, frames: cycle(4, 4, (t) => ({ ...G0, walk: t })), speed: 1.1 },
+  idleG: { loop: true, frames: [[10, { ...G0 }], [10, { ...G0, cy: 8.6, fang: 0.3 }]] },
+  bite: { loop: false, hit: 2, frames: [[6, { ...G0, tilt: 18, cy: 11, fang: 0.6 }], [4, { ...G0, tilt: 24, cy: 12, fang: 1 }], [4, { ...G0, tilt: -8, cy: 8, fang: 1, cx: 6 }], [8, { ...G0, tilt: -4, cy: 8.6, cx: 3 }]] },
+  hurtG: { loop: false, frames: [[3, { ...G0, tilt: 14, cy: 10, fang: 1, curl: 0.3 }], [6, { ...G0 }]] },
+  death: { loop: false, frames: [[4, { ...G0, curl: 0.5, cy: 7, tilt: 10 }], [4, { ...G0, curl: 1, cy: 6, tilt: 0 }], [30, { ...G0, curl: 1, cy: 5 }], ...fadeOut({ ...G0, curl: 1, cy: 5 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the roller beetle
+// a green-bronze dung beetle the size of a dog: it tucks itself into its own shell and comes rolling. Pose: curl (0 walking
+// .. 1 a ball), spin (the ball's turn, 0..1), walk, lift (head up), back (dead, on its back), kick
+function drawRoller(F, p, k) {
+  const R = k.R || P.beetle, cu = p.curl || 0;
+  if (p.back) return F.part((L, T) => { ball(L, T([0, -6]), 11, 6.4, R, { bias: -0.1, pat: (x, y, u, v) => (v < -0.2 ? -1 : 0) }); for (let i = 0; i < 6; i++) { const r = T([-7 + i * 2.8, -11]), f = add(r, [((i & 1) ? 2 : -2) * (p.kick ? 1 : 0.4), -5 - (p.kick && (i & 1) ? 2 : 0)]); line(L, r, f, R[1]); } });
+  const cx = 0, cy = -9 - cu * 2, rx = lerp(12, 10.6, cu), ry = lerp(8.4, 10.6, cu);
+  const legs = (far) => (L, T) => { for (let i = 0; i < 3; i++) { const root = [cx + 5 - i * 5, cy + ry * 0.5], g = p.walk ?? null, ph = g === null ? 0 : Math.sin(g * 6.28 + i * 2.1 + (far ? Math.PI : 0)), foot = cu > 0.5 ? add(root, [2 - i, 2], 1) : [root[0] + [5, 1, -4][i] + ph * 2.4 - (far ? 1.6 : 0), -Math.max(0, ph) * 2.4]; leg(L, T, root, foot, 5 * (1 - cu * 0.5), 6 * (1 - cu * 0.5), R, far, { w: [2.6, 2, 1.4] }); } };
+  F.part(legs(true));
+  F.part((L, T) => {
+    if (cu < 0.9) { const h = T([cx + rx - 1 + 3 * (1 - cu), cy + 2 + (p.lift || 0) * -1.5 + cu * 3]); ball(L, add(h, [2, 0]), 4.4 * (1 - cu * 0.5), 3.6, R, { bias: 0.06 }); line(L, add(h, [4, -2]), add(h, [7, -5 - (p.lift || 0)]), R[2]); L.px(Math.round(h[0]) + 4, Math.round(h[1]) - 1, P.ember[3]); }
+    const sp = (p.spin || 0) * Math.PI * 2;
+    ball(L, T([cx, cy]), rx, ry, R, { bias: 0.04, pat: (x, y, u, v) => { const q = u * Math.cos(sp) + v * Math.sin(sp); if (cu < 0.5 && Math.abs(u + 0.05) < 0.07 && v < 0.6) return -2; if (Math.abs(q) < 0.08 || Math.abs(q - 0.55) < 0.06 || Math.abs(q + 0.55) < 0.06) return -1; return (u > 0.1 && u < 0.4 && v < -0.3 && v > -0.6) ? 1 : 0; } });
+  }, { sep: R[0] });
+  F.part(legs(false), { sep: R[0] });
+}
+const roller = { size: [80, 70, 40, 56], base: { curl: 0, spin: 0, lift: 0 }, draw: (F, p, k) => drawRoller(F, p, k) };
+roller.anims = {
+  idle: { loop: true, frames: [[12, {}], [8, { lift: 1 }], [10, {}]] },
+  walk: { loop: true, frames: cycle(4, 4, (t) => ({ walk: t })), speed: 0.7 },
+  // it lowers its head, tucks its legs and closes into a ball; the ball rolls; then it opens out again
+  attack: { loop: false, frames: [[6, { lift: -1, curl: 0.2 }], [5, { curl: 0.5 }], [5, { curl: 0.8 }], [4, { curl: 1 }]] },
+  roll: { loop: true, frames: cycle(6, 3, (t) => ({ curl: 1, spin: t })), speed: 3.2 },
+  open: { loop: false, frames: [[5, { curl: 0.7 }], [5, { curl: 0.35 }], [6, { curl: 0 }]] },
+  hurt: { loop: false, frames: [[3, { lift: 2, curl: 0.2 }], [6, {}]] },
+  hurtB: { loop: false, frames: [[3, { curl: 1, spin: 0.1 }], [4, { curl: 1, spin: 0.2 }]] },
+  death: { loop: false, frames: [[4, { back: 1, kick: 1 }], [4, { back: 1 }], [4, { back: 1, kick: 1 }], [26, { back: 1 }], ...fadeOut({ back: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the pall moth
+// a dusty moth as wide as he is tall, eyes painted on its forewings; each downbeat sheds a cloud of grey scale.
+// Pose: wa (wing angle, dv degrees: 180 straight up, 90 out forward-flat, 20 down), hb (hind wing lag), cy, tilt, fold
+function mothWing(L, T, S, e, side, p) {
+  // seen from in front: the wing swings up and down about the body, e its elevation (degrees, + up)
+  const R = P.moth, r = (d) => (d * Math.PI) / 180, out = (a, l) => [S[0] + side * Math.cos(r(a)) * l, S[1] - Math.sin(r(a)) * l];
+  const fe = e, he = e - 34 - (p.hb || 0);
+  const hind = [S, out(he + 6, 12), out(he - 8, 17), out(he - 26, 15), out(he - 44, 9), [S[0] + side * 2, S[1] + 6]];
+  plate(L, hind.map(T), R, { bias: -0.12 + Math.sin(r(he)) * 0.1, pat: (x, y) => (hash(x >> 1, y >> 1, 5) > 0.78 ? -1 : 0) });
+  const fore = [S, out(fe + 16, 10), out(fe + 8, 22), out(fe - 4, 25), out(fe - 18, 20), out(fe - 30, 11)], sc = out(fe - 4, 14), sp = T(sc);
+  plate(L, fore.map(T), R, { bias: 0.02 + Math.sin(r(fe)) * 0.12, pat: (x, y) => { const d = Math.hypot(x + 0.5 - sp[0], y + 0.5 - sp[1]); if (d < 1.8) return P.ember[1]; if (d < 3) return P.moth[1]; if (d < 4.2) return P.moth[6]; const w = Math.hypot(x + 0.5 - T(S)[0], y + 0.5 - T(S)[1]); return Math.abs(w - 19) < 0.8 ? -2 : hash(x >> 1, y, 9) > 0.84 ? -1 : 0; } });
+}
+function drawMoth(F, p) {
+  const R = P.moth, c = [p.cx || 0, -(p.cy ?? 34)], S = [c[0], c[1] - 1];
+  if (p.flat) { F.part((L, T) => { for (const sd of [-1, 1]) plate(L, [T([sd * 2, -3]), T([sd * 22, -2]), T([sd * 24, 0]), T([sd * 3, 0])], R, { bias: sd > 0 ? 0 : -0.15, pat: (x, y) => (hash(x >> 1, y, 3) > 0.7 ? -1 : 0) }); tube(L, [T([0, -2]), T([0, -6])], [5, 4], R, { bias: 0.1 }); }); return; }
+  const wings = (L, T) => { mothWing(L, T, S, p.wa, -1, p); mothWing(L, T, S, p.wa, 1, p); };
+  if ((p.wa ?? 0) > 20) F.part(wings);   // raised, the wings are behind the body; lowered, in front of it
+  F.part((L, T) => {
+    tube(L, [T([c[0], c[1] + 2]), T([c[0], c[1] + 8]), T([c[0], c[1] + 13])], [6.4, 5, 2], R, { bias: -0.04, pat: (s0, u) => ((u | 0) % 3 === 0 ? -1 : 0) });
+    ball(L, T(c), 4.8, 4.6, R, { bias: 0.08, pat: (x, y) => (hash(x, y, 4) > 0.7 ? 1 : 0) });
+    const h = T([c[0], c[1] - 5]); ball(L, h, 3.2, 2.8, R, { bias: 0.06 });
+    for (const sd of [-1, 1]) { L.px(Math.round(h[0]) + sd * 2 - (sd > 0 ? 1 : 0), Math.round(h[1]), VOID); const a0 = add(h, [sd, -2]), a1 = add(a0, [sd * 5, -6]); line(L, a0, a1, R[2]); for (let i = 1; i < 4; i++) { const q = mid(a0, a1, i / 4); L.px(Math.round(q[0]) + sd, Math.round(q[1]), R[1]); } }
+    for (const sd of [-1, 1]) line(L, T([c[0] + sd * 2, c[1] + 3]), T([c[0] + sd * 4, c[1] + 7 + (p.legs || 0)]), R[1]);
+  }, { sep: R[0] });
+  if ((p.wa ?? 0) <= 20) F.part(wings, { sep: R[0] });
+}
+const moth = { size: [110, 110, 55, 90], base: { wa: 40, hb: 0, cy: 34, legs: 0 }, draw: (F, p) => drawMoth(F, p) };
+const mflap = (n, dur, o = {}) => cycle(n, dur, (t) => { const a = Math.cos(t * 6.28); return { wa: 10 + a * 46, hb: Math.sin(t * 6.28) * 12, cy: 34 + a * 2, ...o }; });
+moth.anims = {
+  idle: { loop: true, frames: mflap(6, 4) },
+  // wings raised high and held, then one heavy downbeat that sheds a cloud of scale under it
+  attack: { loop: false, hit: 3, frames: [[6, { wa: 62, hb: -6, cy: 32 }], [8, { wa: 70, hb: -10, cy: 30 }], [3, { wa: 10, hb: 10, cy: 33 }], [4, { wa: -44, hb: 16, cy: 38 }], [6, { wa: -20, hb: 8, cy: 36 }], [6, { wa: 30, cy: 34 }]] },
+  hurt: { loop: false, frames: [[3, { wa: -30, hb: 20, cy: 36, legs: 1 }], [6, { wa: 30, cy: 34 }]] },
+  fall: { loop: true, frames: [[4, { wa: 80, hb: -10, cy: 30, legs: 1 }], [4, { wa: 74, hb: -16, cy: 30, legs: 1 }]] },
+  death: { loop: false, frames: [[30, { flat: 1 }], ...fadeOut({ flat: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the spire wasp
+// a wasp as long as his forearm, banded orange and black. Pose: curl (abdomen under and forward, 0..1), wb (wing beat
+// phase), cy, tilt, legs (dangle), dead
+function drawWasp(F, p) {
+  const R = P.wasp, c = [0, -(p.cy ?? 26)], B = frame(c, p.tilt || 0), th = B(1, 0), cu = p.curl || 0;
+  const wings = (far) => (L, T) => { const a = 160 - (p.wb || 0) * 50 + (far ? 14 : 0); glassWing(L, T, B(1.4, 2.4), a, 15, 3.6, far); };
+  if (p.dead) { F.part((L, T) => { tube(L, [T([-11, -3]), T([-3, -3.4])], [5, 5.4], R, { pat: (s, u) => ((u | 0) % 4 < 2 ? 0 : P.sting[1]) }); ball(L, T([1, -3.6]), 3.8, 3.4, R); ball(L, T([5, -3]), 2.8, 2.6, R); for (let i = 0; i < 3; i++) line(L, T([-1 + i * 2, -6]), T([-2 + i * 2.6, -10]), P.sting[2]); }); return; }
+  F.part(wings(true));
+  F.part((L, T) => { for (let i = 0; i < 3; i++) { const r = B(2 - i * 1.4, -2.4), f = add(r, dv(10 - i * 14 + (p.legs || 0) * 20), 7); tube(L, [T(r), T(mid(r, f)), T(f)], [1.4, 1.2, 1], P.sting, { bias: -0.1 }); } });
+  F.part((L, T) => {
+    // the abdomen hangs off a thin waist: curled, it swings under the body and the sting points at him
+    const w0 = B(-3, -0.4), a = -96 + (p.tilt || 0) + cu * 150, a1 = a + 14 + cu * 20, m1 = along(w0, a, 6.6), tip = along(m1, a1, 6.4);
+    tube(L, [T(w0), T(m1), T(tip)], [5.4, 6.4, 2.6], R, { bias: 0.02, pat: (s, u) => (((u + 1) | 0) % 5 < 2 ? P.sting[s > 0.3 ? 2 : 1] : 0) });
+    const st = along(tip, a1, 3.4); line(L, T(tip), T(st), P.sting[3]);
+    ball(L, T(th), 4.2, 3.8, R, { bias: 0.1, pat: (x, y, u, v) => (v < -0.4 ? P.sting[2] : 0) });
+    const h = T(B(5.6, 0.4)); ball(L, h, 3.2, 3, R, { bias: 0.06 }); L.rect(Math.round(h[0]), Math.round(h[1]) - 2, 2, 3, P.sting[1]); L.px(Math.round(h[0]) + 1, Math.round(h[1]) - 1, P.ember[4]);
+    line(L, add(h, [1, -3]), add(h, [5, -6]), P.sting[2]); line(L, add(h, [3, 1]), add(h, [5, 2.6]), P.sting[3]);
+  }, { sep: P.sting[0] });
+  F.part(wings(false));
+}
+const wasp = { size: [80, 70, 40, 54], base: { curl: 0, wb: 0, cy: 26, tilt: 0, legs: 0 }, draw: (F, p) => drawWasp(F, p) };
+const buzz = (o = {}) => [[2, { wb: 0, ...o }], [2, { wb: 1, ...o }], [2, { wb: 0.5, cy: (o.cy ?? 26) - 0.6, ...o }]];
+wasp.anims = {
+  idle: { loop: true, frames: buzz() },
+  // the abdomen swings under and forward, sting out, and it holds there trembling, then darts
+  attack: { loop: false, frames: [[4, { wb: 0, curl: 0.35, tilt: 6 }], [4, { wb: 1, curl: 0.7, tilt: 10 }], [4, { wb: 0, curl: 1, tilt: 12 }], [3, { wb: 1, curl: 1, tilt: 12 }], [3, { wb: 0.5, curl: 1, tilt: 14 }]] },
+  dart: { loop: true, frames: [[2, { wb: 0.2, curl: 1, tilt: -6, legs: -1 }], [2, { wb: 0.8, curl: 1, tilt: -6, legs: -1 }]] },
+  hurt: { loop: false, frames: [[3, { wb: 1, curl: 0.5, tilt: 30, legs: 1 }], [5, { wb: 0, tilt: 10 }]] },
+  fall: { loop: true, frames: [[3, { wb: 1, curl: 0.6, tilt: -40, legs: 1 }], [3, { wb: 0, curl: 0.8, tilt: -60, legs: 1 }]] },
+  death: { loop: false, frames: [[30, { dead: 1 }], ...fadeOut({ dead: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the glasshouse mantis
+// a green mantis as tall as he is, praying arms folded under a narrow head. Pose: lean (the long prothorax, degrees
+// back from upright), arm (the femur's angle, dv degrees), fold (the tibia folded back onto it, degrees), arm2 / fold2
+// (the far arm), sway, walk (phase), head (tilt), dead
+function arm(L, T, root, a, fold, R, far) {
+  const el = along(root, a, 13), td = a + fold, wr = along(el, td, 11);
+  tube(L, [T(root), T(el)], [4.6, 3.4], R, { bias: far ? -0.25 : 0.04, pat: (s, u) => (s < -0.3 && (u | 0) % 3 === 0 ? -2 : 0) });
+  for (let i = 1; i < 4; i++) { const q = mid(root, el, 0.35 + i * 0.18), sp = add(q, dv(a - 90 + (fold > 90 ? 0 : 0)), -2.2); line(L, T(q), T(sp), R[far ? 2 : 5]); }
+  tube(L, [T(el), T(wr)], [3, 1.6], R, { bias: far ? -0.25 : 0.08 }); const hk = along(wr, td + 70, 2.6); line(L, T(wr), T(hk), R[far ? 2 : 6]);
+}
+function drawMantis(F, p) {
+  const R = P.mantis, sw = p.sway || 0, hip = [-2 + sw * 0.4, -18], up = dv(180 - (p.lean ?? 24)), top = add(hip, up, 19), H = add(top, dv(180 - (p.lean ?? 24) + 40), 3.4);
+  if (p.dead) { F.part((L, T) => { tube(L, [T([-24, -3]), T([-8, -4]), T([6, -4]), T([16, -3])], [6, 7, 3, 2.4], R, { bias: -0.05 }); ball(L, T([18, -4]), 3, 3, R); arm(L, T, [8, -5], 60, 150, R, false); for (let i = 0; i < 3; i++) line(L, T([-6 + i * 4, -6]), T([-8 + i * 5, -11]), R[2]); }); return; }
+  const walkLegs = (far) => (L, T) => { const g = p.walk ?? null; for (let i = 0; i < 2; i++) { const root = add(hip, [1 - i * 3, 1], 1), ph = g === null ? 0 : Math.sin(g * 6.28 + i * Math.PI + (far ? Math.PI : 0)); leg(L, T, root, [[8, -12][i] + ph * 3 - (far ? 2 : 0) + sw * 0.2, -Math.max(0, ph) * 3], 12, 12, R, far, { w: [2, 1.6, 1.2] }); } };
+  F.part((L, T) => arm(L, T, add(top, up, -3.4), p.arm2 ?? (p.arm ?? 40) + 6, p.fold2 ?? (p.fold ?? 150), R, true));
+  F.part(walkLegs(true), { sep: R[0] });
+  F.part((L, T) => {
+    // the abdomen and folded wings lie back from the hip, the prothorax rises from it
+    tube(L, [T(hip), T(add(hip, [-9, 2.4], 1)), T(add(hip, [-19, 5 + sw * 0.4], 1))], [7, 8, 3.4], R, { bias: -0.02, pat: (s, u) => (s > 0.4 ? 1 : (u | 0) % 4 === 0 ? -1 : 0) });
+    plate(L, [T(add(hip, [2, -3.4], 1)), T(add(hip, [-21, 0.4], 1)), T(add(hip, [-15, 3.4], 1)), T(add(hip, [1, 1], 1))], R, { bias: 0.14, pat: (x, y) => ((x + y) % 5 === 0 ? -1 : 0) });
+    tube(L, [T(hip), T(mid(hip, top)), T(top)], [4.6, 3, 3.4], R, { bias: 0.06 });
+    // the head: a wide triangle, two great eyes at its corners, the mouth at its point
+    const h = T(H), hd = p.head || 0, f = dv(100 + hd), u = dv(190 + hd);
+    plate(L, [add(h, u, 3.6), add(add(h, u, 2), f, 3.4), add(h, f, 4.2), add(add(h, u, -2.6), f, 1.6), add(h, u, -1)], R, { bias: 0.16 });
+    for (const q of [add(h, u, 3), add(add(h, u, 1.6), f, 2.6)]) { L.px(Math.round(q[0]), Math.round(q[1]), R[1]); L.px(Math.round(q[0]) + 1, Math.round(q[1]), P.leaf[7]); }
+    for (const s of [0, 1]) line(L, add(h, u, 3.4), add(add(h, u, 9), f, 6 - s * 4), R[s ? 3 : 4]);
+  }, { sep: R[0] });
+  F.part(walkLegs(false), { sep: R[0] });
+  F.part((L, T) => arm(L, T, add(top, up, -2.6), p.arm ?? 40, p.fold ?? 150, R, false), { sep: R[0] });
+}
+const mantis = { size: [110, 110, 55, 96], base: { lean: 24, arm: 25, fold: 155, sway: 0, head: 0 }, draw: (F, p) => drawMantis(F, p) };
+mantis.anims = {
+  idle: { loop: true, frames: cycle(6, 7, (t) => ({ sway: Math.sin(t * 6.28) * 2, head: Math.sin(t * 6.28 + 1) * 8, lean: 24 + Math.sin(t * 6.28) * 2 })) },
+  walk: { loop: true, frames: cycle(4, 5, (t) => ({ walk: t, sway: Math.sin(t * 12.56), lean: 30 })), speed: 0.85 },
+  // both arms rise and open over its head, it rocks back, then they come down one after the other
+  attack: { loop: false, hit: 3, hit2: 4, frames: [[6, { lean: 12, arm: 120, fold: 60, arm2: 126, fold2: 56, head: -10 }], [6, { lean: 6, arm: 150, fold: 20, arm2: 156, fold2: 18, head: -14, sway: -2 }], [4, { lean: 4, arm: 156, fold: 14, arm2: 162, fold2: 12, head: -16, sway: -3 }], [3, { lean: 40, arm: 86, fold: 20, arm2: 156, fold2: 16, head: 10, sway: 3 }], [3, { lean: 46, arm: 80, fold: 24, arm2: 88, fold2: 20, head: 14, sway: 4 }], [10, { lean: 40, arm: 70, fold: 150, arm2: 74, fold2: 150, head: 8, sway: 3 }], [8, { lean: 28, arm: 30, fold: 155 }]] },
+  hurt: { loop: false, frames: [[3, { lean: 0, arm: 110, fold: 90, head: -20, sway: -3 }], [6, { lean: 18 }]] },
+  death: { loop: false, frames: [[4, { lean: -10, arm: 130, fold: 60, head: -30 }], [4, { lean: -40, arm: 150, fold: 40, head: -40 }], [30, { dead: 1 }], ...fadeOut({ dead: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the ossuary scorpion
+// an amber scorpion longer than he is tall: its tail arches over its back, its pincers reach before it.
+// Pose: ta (the tail's base angle, dv degrees), tc (curl per segment), pinch (0 shut .. 1 open), reach (pincers out), walk
+function drawScorpion(F, p) {
+  const R = P.scorp, c = [0, -8 - (p.lift || 0)], walk = p.walk ?? null;
+  if (p.dead) { F.part((L, T) => { ball(L, T([0, -5]), 15, 4.6, R, { bias: -0.05 }); let q = [-14, -5], a = -80; for (let i = 0; i < 5; i++) { const n = along(q, a, 5); tube(L, [T(q), T(n)], [4.6 - i * 0.4, 4.2 - i * 0.4], R); q = n; a += 6; } ball(L, T(q), 3, 2.6, R); for (let i = 0; i < 4; i++) line(L, T([-8 + i * 5, -9]), T([-10 + i * 6, -14]), R[2]); }); return; }
+  const legs = (far) => (L, T) => { for (let i = 0; i < 4; i++) { const root = [6 - i * 4, -6], ph = walk === null ? 0 : Math.sin(walk * 6.28 + i * 1.6 + (far ? Math.PI : 0)); leg(L, T, root, [[13, 6, -4, -12][i] + ph * 2.6 - (far ? 1.6 : 0), -Math.max(0, ph) * 2.6], 6, 7, R, far, { w: [2.2, 1.8, 1.2] }); } };
+  const claw = (far) => (L, T) => {
+    const sh = [11, -8], el = add(sh, dv(far ? 40 : 60), 6 + (p.reach || 0) * 2), wr = add(el, dv(110 - (p.reach || 0) * 20), 7 + (p.reach || 0) * 3), op = (p.pinch || 0) * 30;
+    tube(L, [T(sh), T(el), T(wr)], [3, 3.2, 3.6], R, { bias: far ? -0.25 : 0.02 });
+    ball(L, T(wr), 4.4, 3.6, R, { bias: far ? -0.22 : 0.08 });
+    const a = 100 - (p.reach || 0) * 20; tube(L, [T(add(wr, dv(a + 30), 2)), T(along(add(wr, dv(a + 30), 2), a - op * 0.3, 6))], [2.6, 1], R, { bias: far ? -0.2 : 0.1 }); tube(L, [T(add(wr, dv(a - 30), 2)), T(along(add(wr, dv(a - 30), 2), a + op, 5.4))], [2.2, 1], R, { bias: far ? -0.3 : 0 });
+  };
+  F.part(claw(true)); F.part(legs(true), { sep: R[0] });
+  F.part((L, T) => {
+    // the tail: five segments from the rump, each turned a little more, then the bulb and the sting
+    let q = [-11, -9], a = p.ta ?? 200; const pts = [q];
+    for (let i = 0; i < 5; i++) { a -= p.tc ?? 26; q = along(q, a, 5.6 - i * 0.2); pts.push(q); }
+    for (let i = 0; i < 5; i++) ball(L, T(mid(pts[i], pts[i + 1])), 3.4 - i * 0.2, 3, R, { bias: 0.04 - i * 0.01 });
+    tube(L, pts.map(T), pts.map((_, i) => 5.4 - i * 0.5), R, { bias: 0.02, pat: (s, u) => ((u | 0) % 6 === 0 ? -1 : 0) });
+    const bulb = along(q, a - 20, 3); ball(L, T(bulb), 3.6, 3, P.scorp.slice(1), { bias: 0.12 }); const st = along(bulb, a - 60, 5); tube(L, [T(bulb), T(st)], [2.2, 0.8], P.sting, { bias: 0.2 });
+    // the body: a long flat plated back
+    ball(L, T(c), 14, 5.6, R, { bias: 0.04, pat: (x, y, u) => (Math.abs(((u + 1) * 5) % 1) < 0.14 ? -1 : 0) });
+    const e = T([9, -11]); L.px(Math.round(e[0]), Math.round(e[1]), VOID); L.px(Math.round(e[0]) + 1, Math.round(e[1]), P.ember[3]);
+  }, { sep: R[0] });
+  F.part(legs(false), { sep: R[0] }); F.part(claw(false), { sep: R[0] });
+}
+const scorpion = { size: [120, 100, 60, 80], base: { ta: 200, tc: 26, pinch: 0, reach: 0, lift: 0 }, draw: (F, p) => drawScorpion(F, p) };
+scorpion.anims = {
+  idle: { loop: true, frames: cycle(4, 8, (t) => ({ ta: 200 + Math.sin(t * 6.28) * 6, tc: 26 + Math.cos(t * 6.28) * 3, pinch: t > 0.5 ? 0.4 : 0 })) },
+  walk: { loop: true, frames: cycle(4, 4, (t) => ({ walk: t, ta: 198 + Math.sin(t * 12.56) * 3 })), speed: 0.9 },
+  // the claws open wide and snap shut on whatever is in front
+  pinch: { loop: false, hit: 2, frames: [[5, { pinch: 1, reach: 0.3 }], [4, { pinch: 1, reach: 0.5 }], [3, { pinch: 0, reach: 1 }], [8, { pinch: 0, reach: 0.8 }], [6, { reach: 0 }]] },
+  // the tail draws back over its body, quivers, and whips over to sting in front of it
+  attack: { loop: false, hit: 3, frames: [[6, { ta: 190, tc: 30, lift: 1 }], [6, { ta: 176, tc: 34, lift: 2 }], [4, { ta: 172, tc: 36, lift: 2, pinch: 0.6 }], [3, { ta: 216, tc: 22, lift: 0 }], [8, { ta: 226, tc: 18 }], [8, { ta: 204, tc: 26 }]] },
+  hurt: { loop: false, frames: [[3, { ta: 186, tc: 36, pinch: 1, lift: 2 }], [6, {}]] },
+  death: { loop: false, frames: [[4, { ta: 170, tc: 40, pinch: 1, lift: 3 }], [4, { dead: 1 }], [30, { dead: 1 }], ...fadeOut({ dead: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the bombardier beetle
+// a beetle with a red head and blue-black wing cases: it turns its back, cocks its rear and fires boiling spray over
+// its back at him. Pose: cock (the rear lifted, 0..1), glow (the tip heating), walk, back (dead)
+function drawBombardier(F, p) {
+  const R = P.spider, H = P.centi, ck = p.cock || 0, B = frame([0, -8], -ck * 26);
+  if (p.back) { F.part((L, T) => { ball(L, T([0, -5]), 11, 5.6, R, { bias: -0.1 }); ball(L, T([10, -4]), 4, 3.4, H); for (let i = 0; i < 6; i++) line(L, T([-6 + i * 3, -9]), T([-7 + i * 3.4 + (p.kick && i & 1 ? 2 : 0), -14]), H[2]); }); return; }
+  const legs = (far) => (L, T) => { for (let i = 0; i < 3; i++) { const root = B(5 - i * 5, -3), g = p.walk ?? null, ph = g === null ? 0 : Math.sin(g * 6.28 + i * 2.1 + (far ? Math.PI : 0)); leg(L, T, root, [[10, 1, -9][i] + ph * 2.6 - (far ? 1.6 : 0), -Math.max(0, ph) * 2.4], 5.4, 6, H, far, { w: [2.2, 1.8, 1.2] }); } };
+  F.part(legs(true));
+  F.part((L, T) => {
+    if (p.glow) { const tip = T(B(-12, -1)); ball(L, tip, 2.4 + p.glow, 2 + p.glow, P.ember, { bias: 0.3 }); }
+    ball(L, T(B(-2, 0.6)), 11, 7, R, { bias: 0.04, pat: (x, y, u, v) => (Math.abs(u + 0.1) < 0.06 && v < 0.5 ? -2 : (u > 0.15 && u < 0.45 && v < -0.35) ? 2 : 0) });
+    ball(L, T(B(9, 0)), 4.6, 4.4, H, { bias: 0.08 });
+    const h = T(B(13, -0.6)); ball(L, h, 3.2, 3, H, { bias: 0.1 }); L.px(Math.round(h[0]) + 1, Math.round(h[1]) - 1, VOID);
+    line(L, add(h, [2, -2]), add(h, [6, -6]), H[2]); line(L, add(h, [3, 1]), add(h, [5, 2]), H[1]);
+  }, { sep: R[0] });
+  F.part(legs(false), { sep: R[0] });
+}
+const bombardier = { size: [80, 70, 40, 56], base: { cock: 0, glow: 0 }, draw: (F, p) => drawBombardier(F, p) };
+bombardier.anims = {
+  idle: { loop: true, frames: [[14, {}], [8, { cock: 0.1 }]] },
+  walk: { loop: true, frames: cycle(4, 4, (t) => ({ walk: t })), speed: 0.8 },
+  attack: { loop: false, hit: 4, frames: [[6, { cock: 0.4 }], [6, { cock: 0.8, glow: 0.5 }], [4, { cock: 1, glow: 1 }], [4, { cock: 1, glow: 1.6 }], [3, { cock: 0.9, glow: 2.4 }], [8, { cock: 0.6, glow: 0.6 }], [6, { cock: 0.2 }]] },
+  hurt: { loop: false, frames: [[3, { cock: 0.6 }], [6, {}]] },
+  death: { loop: false, frames: [[4, { back: 1, kick: 1 }], [4, { back: 1 }], [26, { back: 1, kick: 1 }], ...fadeOut({ back: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the plague locust
+// a yellow locust a hand long; they come in a swarm across his path. Pose: wb (wing beat), tilt, kick (the big hind leg out)
+function drawLocust(F, p) {
+  const R = P.bile, c = [0, -(p.cy ?? 22)], B = frame(c, p.tilt || 0);
+  if (p.dead) { F.part((L, T) => { tube(L, [T([-8, -2]), T([5, -2.6])], [3.4, 4], R); ball(L, T([7, -2.6]), 2.6, 2.4, R); line(L, T([-2, -4]), T([-6, -8]), R[2]); line(L, T([0, -4]), T([4, -8]), R[2]); }); return; }
+  F.part((L, T) => glassWing(L, T, B(0, 1.4), 170 - (p.wb || 0) * 60 + (p.tilt || 0), 11, 4, true));
+  F.part((L, T) => {
+    tube(L, [T(B(-9, -0.4)), T(B(-2, 0)), T(B(4, 0.4))], [2.6, 4, 4.4], R, { bias: 0.02, pat: (s, u) => ((u | 0) % 3 === 0 ? -1 : 0) });
+    const h = T(B(6, 0)); ball(L, h, 2.6, 2.8, R, { bias: 0.08 }); L.px(Math.round(h[0]) + 1, Math.round(h[1]) - 1, VOID); line(L, add(h, [1, -2]), add(h, [5, -7]), R[2]);
+    // the hind leg: a thick drumstick femur, the shin folded under it or kicked out
+    const hip = B(-1, -1), kn = add(hip, dv(-150 + (p.tilt || 0) + (p.kick || 0) * 40), 6), ft = add(kn, dv(40 - (p.kick || 0) * 120 + (p.tilt || 0)), 6);
+    tube(L, [T(hip), T(kn)], [3, 1.6], R, { bias: 0.08 }); tube(L, [T(kn), T(ft)], [1.4, 1], P.scorp, { bias: 0 });
+    for (let i = 0; i < 2; i++) { const r = B(3 - i * 2, -2); line(L, T(r), T(add(r, [1 - i, 3.6])), R[1]); }
+    plate(L, [T(B(2, 1.6)), T(B(-10, 1)), T(B(-9, -0.6)), T(B(2, 0))], P.grub, { bias: 0.05 });
+  }, { sep: R[0] });
+  F.part((L, T) => glassWing(L, T, B(1, 1.6), 160 - (p.wb || 0) * 60 + (p.tilt || 0), 12, 4.4, false));
+}
+const locust = { size: [50, 50, 25, 40], base: { wb: 0, tilt: 0, kick: 0, cy: 22 }, draw: (F, p) => drawLocust(F, p) };
+locust.anims = {
+  idle: { loop: true, frames: [[2, { wb: 0 }], [2, { wb: 1 }], [2, { wb: 0.5, cy: 21.4 }]] },
+  attack: { loop: false, hit: 2, frames: [[4, { wb: 0, tilt: 14, kick: 0 }], [4, { wb: 1, tilt: 18 }], [3, { wb: 0.5, tilt: -20, kick: 1 }], [6, { wb: 0, tilt: -10, kick: 1 }]] },
+  hurt: { loop: false, frames: [[3, { wb: 1, tilt: 30, kick: 1 }], [5, { wb: 0 }]] },
+  fall: { loop: true, frames: [[3, { wb: 1, tilt: -50, kick: 1 }], [3, { wb: 0, tilt: -70 }]] },
+  death: { loop: false, frames: [[24, { dead: 1 }], ...fadeOut({ dead: 1 }, 3, 4)] },
+};
+
+// ------------------------------------------------------------------------------------------------ the blood tick
+// a flat tick the size of his fist that hops onto him and swells as it drinks. Pose: sw (swollen, 0..1), walk, hop
+// (legs splayed in the air), clutch (legs clamped), burst
+function drawTick(F, p) {
+  const R = p.sw > 0.5 ? P.pink : P.centi, s = p.sw || 0, rx = 5.4 + s * 5, ry = 3.8 + s * 5.4, c = [0, -ry - (p.hop ? 2 : 0.6)];
+  if (p.burst) { F.part((L, T) => { for (let i = 0; i < 7; i++) { const a = i * 52, q = T(add(c, dv(a), 4 + p.burst * 8)); ball(L, q, 2 - p.burst * 0.6, 1.8, RED.slice(0, 4), { bias: 0.1 }); } ball(L, T([0, -1.4]), 5, 1.6, P.centi, { bias: -0.15 }); }); return; }
+  const legs = (far) => (L, T) => { for (let i = 0; i < 4; i++) { const root = add(c, [3 - i * 2, ry * 0.4]), g = p.walk ?? null, ph = g === null ? 0 : Math.sin(g * 6.28 + i * 1.7 + (far ? 3 : 0)); let foot; if (p.hop) foot = add(root, dv(40 - i * 50 + (far ? 10 : 0)), 6); else if (p.clutch) foot = add(root, dv(170 - i * 40), 5); else foot = [[7, 3, -3, -7][i] + ph * 1.6 - (far ? 1 : 0), -Math.max(0, ph) * 1.4]; leg(L, T, root, foot, 3, 4, P.centi, far, { w: [1.6, 1.4, 1] }); } };
+  F.part(legs(true));
+  F.part((L, T) => { ball(L, T(c), rx, ry, R, { bias: 0.06, pat: (x, y, u, v) => (s < 0.5 && u > -0.5 && u < 0.3 && v < -0.2 ? -1 : (v < -0.55 && u > 0.1 ? 2 : 0)) }); const h = T(add(c, [rx - 0.4, ry * 0.3])); ball(L, h, 2, 1.6, P.centi, { bias: 0.1 }); L.px(Math.round(h[0]) + 2, Math.round(h[1]), P.tusk[1]); }, { sep: P.centi[0] });
+  F.part(legs(false), { sep: P.centi[0] });
+}
+const tick = { size: [44, 44, 22, 34], base: { sw: 0 }, draw: (F, p) => drawTick(F, p) };
+tick.anims = {
+  idle: { loop: true, frames: [[12, {}], [8, { walk: 0.25 }]] },
+  walk: { loop: true, frames: cycle(4, 3, (t) => ({ walk: t })), speed: 0.6 },
+  attack: { loop: false, frames: [[5, { walk: 0.5, sw: 0 }], [5, { walk: 0.75 }]] },
+  hop: { loop: true, frames: [[4, { hop: 1 }]] },
+  latch: { loop: true, frames: [[6, { clutch: 1, sw: 0.1 }], [6, { clutch: 1, sw: 0.18 }]] },
+  latch2: { loop: true, frames: [[6, { clutch: 1, sw: 0.45 }], [6, { clutch: 1, sw: 0.55 }]] },
+  latch3: { loop: true, frames: [[6, { clutch: 1, sw: 0.85 }], [6, { clutch: 1, sw: 0.95 }]] },
+  fat: { loop: true, frames: [[10, { sw: 0.9, walk: 0 }], [10, { sw: 0.92, walk: 0.5 }]] },
+  hurt: { loop: false, frames: [[3, { hop: 1 }], [5, {}]] },
+  death: { loop: false, frames: [[3, { burst: 0.2 }], [4, { burst: 0.6 }], [20, { burst: 1 }], ...fadeOut({ burst: 1 }, 3, 4)] },
+};
+
+// ------------------------------------------------------------------------------------------------ the carrion grub
+// a pale fat grub that inches along and spits bile; left alone it spins a cocoon and a blowfly comes out of it.
+// Pose: inch (the hump travelling along it, 0..1), rear (the front raised), gape, coc (cocooned, 0..1), split (the
+// cocoon tearing), dead
+function drawGrub(F, p) {
+  const R = P.grub;
+  if (p.coc) { F.part((L, T) => { ball(L, T([0, -9]), 8 + (p.coc - 1) * 2, 9, P.silk, { bias: 0.05, pat: (x, y, u, v) => (Math.abs(((u * 3 + v * 1.5) % 0.6)) < 0.12 ? -1 : 0) }); for (let i = 0; i < 3; i++) line(L, T([-6 + i * 5, -18]), T([-7 + i * 6, -22]), P.silk[1]); if (p.split) { line(L, T([-1, -16]), T([1, -10 + p.split * 4]), VOID, 2); if (p.split > 0.5) ball(L, T([0, -14]), 3, 3, P.fly, { bias: 0.1 }); } }); return; }
+  if (p.dead) { F.part((L, T) => { tube(L, [T([-11, -2]), T([0, -3]), T([10, -2])], [4, 6, 4.4], R, { bias: -0.1, pat: (s, u) => ((u | 0) % 4 === 0 ? -1 : 0) }); }); return; }
+  F.part((L, T) => {
+    const pts = [], ws = [], n = 7;
+    for (let i = 0; i <= n; i++) { const t = i / n, x = -12 + t * 22, hump = Math.max(0, Math.sin((t - (p.inch || 0)) * Math.PI * 2)) * 3, front = t > 0.7 ? (t - 0.7) / 0.3 * (p.rear || 0) * 10 : 0; pts.push(T([x, -3.6 - hump - front])); ws.push(4 + Math.sin(t * Math.PI) * 4.4); }
+    tube(L, pts, ws, R, { bias: 0.06, pat: (s, u) => ((u | 0) % 4 === 0 ? -1 : s > 0.6 ? 1 : 0) });
+    const h = pts[n], g = p.gape || 0; ball(L, h, 3.4, 3.2, P.grub.slice(1), { bias: 0.08 }); L.rect(Math.round(h[0]) + 1, Math.round(h[1]) + 1, 3, 1 + Math.round(g * 2), g > 0.3 ? VOID : R[1]); if (g > 0.3) L.px(Math.round(h[0]) + 3, Math.round(h[1]) + 1, P.bile[4]);
+    for (let i = 1; i < 4; i++) { const q = pts[n - i]; L.px(Math.round(q[0]), Math.round(q[1]) + 3, R[1]); }
+  });
+}
+const grub = { size: [60, 60, 30, 48], base: { inch: 0, rear: 0, gape: 0 }, draw: (F, p) => drawGrub(F, p) };
+grub.anims = {
+  idle: { loop: true, frames: [[12, { inch: 0.1 }], [12, { inch: 0.15, gape: 0.3 }]] },
+  walk: { loop: true, frames: cycle(6, 5, (t) => ({ inch: t })), speed: 0.3 },
+  // it rears its front end, the mouth opens and a gob of bile comes out
+  attack: { loop: false, hit: 3, frames: [[6, { rear: 0.4, gape: 0.3 }], [6, { rear: 0.8, gape: 0.6 }], [4, { rear: 1, gape: 1 }], [4, { rear: 0.6, gape: 1 }], [8, { rear: 0.2, gape: 0.2 }]] },
+  spin: { loop: false, frames: [[8, { rear: 0.6 }], [8, { coc: 0.6 }], [8, { coc: 0.8 }], [8, { coc: 1 }]] },
+  cocoon: { loop: true, frames: [[20, { coc: 1 }], [20, { coc: 1.04 }]] },
+  hatch: { loop: false, frames: [[6, { coc: 1.08 }], [6, { coc: 1, split: 0.3 }], [6, { coc: 1.04, split: 0.6 }], [8, { coc: 1, split: 1 }]] },
+  hurt: { loop: false, frames: [[3, { rear: 0.6, gape: 1, inch: 0.4 }], [6, {}]] },
+  hurtC: { loop: false, frames: [[3, { coc: 1.1 }], [5, { coc: 1 }]] },
+  death: { loop: false, frames: [[24, { dead: 1 }], ...fadeOut({ dead: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the blowfly
+// a fat green-black fly as big as a cat, red-eyed, all bristles; it lurches about and drops on him. Pose: wb, tilt, legs
+function drawFly(F, p) {
+  const R = P.fly, c = [0, -(p.cy ?? 24)], B = frame(c, p.tilt || 0);
+  if (p.dead) { F.part((L, T) => { ball(L, T([-2, -4]), 7, 4, R, { bias: -0.05 }); ball(L, T([6, -4]), 3.4, 3.2, R); L.rect(Math.round(T([6, -4])[0]) + 1, Math.round(T([6, -4])[1]) - 2, 2, 3, RED[2]); for (let i = 0; i < 3; i++) line(L, T([-3 + i * 3, -8]), T([-5 + i * 4, -12]), R[1]); }); return; }
+  F.part((L, T) => glassWing(L, T, B(0, 3.4), 170 - (p.wb || 0) * 70, 14, 5, true));
+  F.part((L, T) => { for (let i = 0; i < 3; i++) { const r = B(2 - i * 2.4, -3), f = add(r, dv(10 - i * 18 + (p.legs || 0) * 30), 7); tube(L, [T(r), T(mid(r, f)), T(f)], [1.6, 1.4, 1], R, { bias: -0.2 }); } });
+  F.part((L, T) => {
+    ball(L, T(B(-5, -0.5)), 7.4, 6.4, R, { bias: 0.04, pat: (x, y, u, v) => (u > -0.1 && u < 0.3 && v < -0.3 ? 2 : (x + y * 3) % 7 === 0 ? -1 : 0) });
+    ball(L, T(B(2, 0.6)), 5, 4.8, R, { bias: 0.1, pat: (x, y) => (hash(x, y, 2) > 0.8 ? -1 : 0) });
+    const h = T(B(7, 0)); ball(L, h, 3.8, 3.6, R, { bias: 0.04 }); ball(L, add(h, [0.6, -1]), 2.6, 2.6, RED.slice(0, 4), { bias: 0.18 }); L.px(Math.round(h[0]) + 3, Math.round(h[1]) + 2, R[1]);
+  }, { sep: R[0] });
+  F.part((L, T) => glassWing(L, T, B(0.5, 4), 160 - (p.wb || 0) * 70, 15, 5.4, false));
+}
+const blowfly = { size: [70, 70, 35, 54], base: { wb: 0, tilt: 0, cy: 24, legs: 0 }, draw: (F, p) => drawFly(F, p) };
+blowfly.anims = {
+  idle: { loop: true, frames: [[2, { wb: 0 }], [2, { wb: 1 }], [2, { wb: 0.4, cy: 23.4 }]] },
+  attack: { loop: false, hit: 3, frames: [[4, { wb: 0, tilt: 16, legs: 1 }], [4, { wb: 1, tilt: 22, legs: 1 }], [3, { wb: 0.5, tilt: 26, legs: 1.4 }], [3, { wb: 0, tilt: -24, legs: -1 }], [6, { wb: 1, tilt: -10 }]] },
+  hurt: { loop: false, frames: [[3, { wb: 1, tilt: 30, legs: 1 }], [5, { wb: 0 }]] },
+  fall: { loop: true, frames: [[3, { wb: 1, tilt: -60, legs: 1 }], [3, { wb: 0, tilt: -80, legs: 1 }]] },
+  death: { loop: false, frames: [[30, { dead: 1 }], ...fadeOut({ dead: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the stag beetle
+// a black-brown stag beetle as long as a man, its antler jaws half its length: it rears, opens them wide, and clamps.
+// Pose: rear (front up, degrees), jaw (0 shut .. 1 wide), walk, back
+function drawStag(F, p) {
+  const R = P.bark, J = P.centi, B = frame([0, -14], p.rear || 0), jaw = p.jaw || 0;
+  if (p.back) { F.part((L, T) => { ball(L, T([-2, -8]), 17, 8, R, { bias: -0.1 }); for (let i = 0; i < 6; i++) line(L, T([-12 + i * 5, -15]), T([-13 + i * 5.6 + (p.kick && i & 1 ? 3 : 0), -22]), R[2]); for (const s of [0, 1]) tube(L, [T([18, -8]), T([26, -10 - s * 3]), T([30, -6 - s * 5])], [3, 2.4, 1.4], J, { bias: -0.1 }); }); return; }
+  const legs = (far) => (L, T) => { for (let i = 0; i < 3; i++) { const root = B(8 - i * 8, -5), g = p.walk ?? null, ph = g === null ? 0 : Math.sin(g * 6.28 + i * 2.1 + (far ? Math.PI : 0)); leg(L, T, root, [[18, 3, -15][i] + ph * 3 - (far ? 2 : 0), -Math.max(0, ph) * 3], 9, 9, R, far, { w: [3.2, 2.4, 1.6] }); } };
+  const mand = (far) => (L, T) => { const r = B(19, far ? 1 : 0), a = 90 + (p.rear || 0) + (far ? 1 : -1) * (6 + jaw * 34), m = along(r, a, 9), tip = along(m, a + (far ? -1 : 1) * (40 + jaw * 10), 8); tube(L, [T(r), T(m), T(tip)], [4, 3.4, 1.6], J, { bias: far ? -0.25 : 0.06 }); const t2 = along(mid(r, m, 0.8), a + (far ? -90 : 90) * 0.6, 2.6); line(L, T(mid(r, m, 0.8)), T(t2), J[far ? 2 : 4]); };
+  F.part(mand(true)); F.part(legs(true), { sep: R[0] });
+  F.part((L, T) => {
+    ball(L, T(B(-6, 1)), 16, 9.6, R, { bias: 0.04, pat: (x, y, u, v) => (Math.abs(u + 0.05) < 0.05 && v < 0.6 ? -2 : (u > 0.1 && u < 0.5 && v < -0.4) ? 2 : 0) });
+    ball(L, T(B(11, 0.6)), 7, 6.4, R, { bias: 0.08 });
+    const h = T(B(17, 0)); ball(L, h, 4.4, 4, R, { bias: 0.04 }); L.px(Math.round(h[0]) + 1, Math.round(h[1]) - 2, P.ember[3]); line(L, add(h, [1, -3]), add(h, [3, -7]), R[3]);
+  }, { sep: R[0] });
+  F.part(legs(false), { sep: R[0] }); F.part(mand(false), { sep: R[0] });
+}
+const stag = { size: [120, 100, 60, 80], base: { rear: 0, jaw: 0 }, draw: (F, p) => drawStag(F, p) };
+stag.anims = {
+  idle: { loop: true, frames: [[14, {}], [8, { jaw: 0.3 }], [8, { jaw: 0.1, rear: 3 }]] },
+  walk: { loop: true, frames: cycle(4, 5, (t) => ({ walk: t })), speed: 0.7 },
+  // it rears up on its hind legs, the jaws open wide, it comes down and clamps
+  attack: { loop: false, hit: 3, frames: [[6, { rear: 12, jaw: 0.4 }], [6, { rear: 22, jaw: 0.9 }], [6, { rear: 26, jaw: 1 }], [3, { rear: -4, jaw: 0 }], [10, { rear: -2, jaw: 0 }], [8, { rear: 4, jaw: 0.2 }]] },
+  hurt: { loop: false, frames: [[3, { rear: 12, jaw: 1 }], [6, {}]] },
+  death: { loop: false, frames: [[4, { rear: 30, jaw: 1 }], [4, { back: 1, kick: 1 }], [26, { back: 1 }], ...fadeOut({ back: 1 })] },
+};
+
+// ------------------------------------------------------------------------------------------------ the barrow centipede
+// drawn link by link by the game: a head, body links and a tail, each at sixteen headings (no bitmap is turned).
+// The kind's own frames are the head alone, for its animations' timing.
+const centipede = { size: [40, 40, 20, 30], base: { a: 0, jaw: 0 }, draw: (F, p) => F.part((L, T) => centiHead(L, T([0, -8]), 0, p.jaw)) };
+centipede.anims = { idle: { loop: true, frames: [[10, {}], [10, { jaw: 1 }]] }, attack: { loop: false, hit: 2, frames: [[8, { jaw: 1 }], [6, { jaw: 1 }], [6, { jaw: 0 }], [8, {}]] }, hurt: { loop: false, frames: [[3, { jaw: 1 }], [6, {}]] }, death: { loop: false, frames: [[60, {}]] } };
+function centiLink(L, c, i, ph) { const a = 90 - i * 22.5, f = dv(a), n = perp(f), dn = n[1] > 0 ? n : [-n[0], -n[1]]; for (const s of [-1, 1]) { const r = add(c, f, s * 1.6), k = add(add(r, dn, 4), f, (ph ? 1 : -1) * s * 1.6), e = add(k, f, (ph ? -1 : 1) * 1.4); tube(L, [r, k, e], [1.4, 1.2, 1], P.centi.slice(0, 4), { bias: s > 0 ? -0.1 : -0.25 }); } tube(L, [add(c, f, -3), add(c, f, 3)], [6.4, 6.4], P.centi, { bias: 0.04, pat: (s) => (s < -0.6 ? -1 : 0) }); }
+function centiHead(L, c, i, jaw) { const a = 90 - i * 22.5, f = dv(a), n = perp(f), up = n[1] < 0 ? n : [-n[0], -n[1]]; for (const s of [-1, 1]) { const r = add(c, f, 3), t = add(add(r, f, 3), dv(a + s * (14 + (jaw || 0) * 30)), 2.6); tube(L, [r, add(r, f, 2), t], [1.8, 1.4, 1], P.scorp.slice(2), { bias: s > 0 ? 0 : -0.2 }); } tube(L, [add(c, f, -2.6), add(c, f, 3)], [6.6, 5.6], P.centi, { bias: 0.08 }); const e = add(add(c, f, 2), up, 1.4); L.px(Math.round(e[0]), Math.round(e[1]), P.ember[4]); for (const s of [0, 1]) line(L, add(add(c, f, 2), up, 2), add(add(add(c, f, 6), up, 6 - s * 2), f, s * 2), P.centi[3 + s]); }
+function centiTail(L, c, i) { const a = 90 - i * 22.5, f = dv(a); tube(L, [add(c, f, 3), add(c, f, -3)], [5.6, 3], P.centi, { bias: 0.02 }); for (const s of [-1, 1]) line(L, add(c, f, -3), add(add(c, f, -8), perp(f), s * 2.4), P.centi[2]); }
+
+const KINDS = { spider, roller, moth, wasp, mantis, scorpion, centipede, bombardier, locust, tick, grub, blowfly, stag };
+
+// ------------------------------------------------------------------------------------------------ missiles and links
+function bakeShots(atlas, meta, preview) {
+  for (let ph = 0; ph < 2; ph++) bakeShot(atlas, meta, preview, `cseg${ph}`, 16, 22, (L, i, T) => centiLink(L, T([0, 0]), i, ph));
+  for (let j = 0; j < 2; j++) bakeShot(atlas, meta, preview, `chead${j}`, 16, 26, (L, i, T) => centiHead(L, T([0, 0]), i, j));
+  bakeShot(atlas, meta, preview, 'ctail', 16, 24, (L, i, T) => centiTail(L, T([0, 0]), i));
+  // the moth's scale: a cloud of grey dust that grows as it drifts, dithered thin at its edge
+  bakeShot(atlas, meta, preview, 'scale', 4, 30, (L, i, T) => { const c = T([0, 0]), r = 4 + i * 2.6; L.ellipse(c[0], c[1], r, r * 0.8, (x, y, u, v) => { const d = u * u + v * v; return d < 0.45 - i * 0.08 || veilAt(x, y, 1 - d - i * 0.12) ? P.moth[d < 0.3 ? 5 : 4 - (i >> 1)] : 0; }); }, { outline: false });
+  // the wasp's sting dart is the wasp; the bombardier's boiling spray blob, and its scald on the floor
+  bakeShot(atlas, meta, preview, 'boil', 3, 16, (L, i, T) => { const c = T([0, 0]); ball(L, c, 3 + (i & 1) * 0.6, 2.8, P.ember, { bias: 0.25 }); if (i === 2) L.px(Math.round(c[0]) + 2, Math.round(c[1]) - 3, P.ember[5]); });
+  bakeShot(atlas, meta, preview, 'scald', 3, 28, (L, i, T) => { const c = T([0, 4]); for (let j = -2; j <= 2; j++) { const h = [3, 6, 4, 7][(i + j + 4) & 3] - Math.abs(j); L.ellipse(c[0] + j * 3, c[1] - h / 2, 1.4, h / 2, (x, y) => (veilAt(x, y, 0.6) ? P.silk[2] : 0)); } L.rect(Math.round(c[0]) - 7, Math.round(c[1]), 15, 1, P.ember[2]); L.rect(Math.round(c[0]) - 5, Math.round(c[1]) - 1, 11, 1, P.ember[3]); }, { outline: false });
+  // the grub's bile gob, eight headings
+  bakeShot(atlas, meta, preview, 'bilegob', 8, 16, (L, i, T) => { const d = dv(90 - i * 45), c = T([0, 0]); tube(L, [add(c, d, -3.4), add(c, d, 1.6)], [1.4, 4], P.bile, { bias: 0.2 }); });
+  bakeShot(atlas, meta, preview, 'bilesplat', 3, 20, (L, i, T) => { const c = T([0, 2]); for (let j = 0; j < 5; j++) { const q = add(c, dv(130 + j * 25), 2 + i * 2.4); ball(L, q, 1.6 - i * 0.3, 1.4, P.bile, { bias: 0.2 }); } });
+  // the silk thread: a short run of it, drawn by the game end to end
+  bakeShot(atlas, meta, preview, 'silk', 1, 8, (L, i, T) => { const c = T([0, 0]); L.rect(Math.round(c[0]), Math.round(c[1]) - 4, 1, 8, P.silk[2]); }, { outline: false });
+}
+
+export function bake() {
+  const { atlas, meta, preview } = bakeKinds(KINDS, 'i_');
+  bakeShots(atlas, meta, preview);
+  bake.preview = preview;
+  return { atlas, meta };
+}
+
+if (process.argv[1] && process.argv[1].endsWith('insects.mjs')) {
+  const out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_beasts/', only = process.argv[2];
+  const { atlas, meta } = bake(), b = atlas.build(); console.log('atlas', b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
+  for (const id of [...Object.keys(KINDS), 'shots']) if (!only || only === id) kindSheet(bake.preview, id, id, `${out}insects_${id}.png`, +(process.env.SCALE || 3));
+  if (process.argv[3]) zoom(bake.preview, only, process.argv[3].split(',').map((s) => s.split(':')).map(([a, i]) => [a, +i]), `${out}zoom.png`, 6);
+  if (!only) familySheet(bake.preview, Object.keys(KINDS), `${out}insects_family.png`, 3);
+}
