@@ -11,7 +11,7 @@ import { Frame, ribbon, cyl, dir } from '../rig.mjs';
 import { BOSSES_2 as B2, ENV } from '../palette.mjs';
 import { tone, lit3, ballShade, construct, Pack, sheetMain } from './stacks.mjs';
 
-const OS = B2.ossein, WI = B2.wisp, EA = ENV.earth, VOID = C('#07050c'), BONE = { bias: -0.1 }, bone3 = (R) => cyl(R, BONE);
+const OS = B2.ossein, WI = B2.wisp, EA = ENV.earth, VOID = C('#07050c'), BONE = { bias: -0.2 }, bone3 = (R) => cyl(R, BONE);
 const OSF = [OS[0], OS[0], OS[1], OS[2], OS[3], OS[4]];                 // the far side: the same bone a step into the dark
 export const HUM = 190, FORE = 176, NA = 32, PIECE = 30, NHAND = 16, HS = 1.5;   // arm bones, headings, the spacing of the pieces
 export const SHOULDER = 96, SHY = -266, NECKY = -300, LEANK = 0.06;    // from the pelvis (facing out): shoulders, neck; the lean's shear
@@ -29,7 +29,7 @@ function torso(lean, br, crumble = 0) {
   // the far halves of the ribs, behind the spine
   F.part((L) => { for (let k = 0; k < 7; k++) { if (lost(k)) continue; const { y, w } = RIB(k); for (const s of [-1, 1]) ribbon(L, [P([s * 4, y - 8]), P([s * w * 0.55, y - 14]), P([s * w * 0.95, y - 2])], [6, 6, 7], cyl(OSF, { bias: -0.18 })); } });
   // the spine: a column of vertebrae from the pelvis to the skull
-  F.part((L) => { for (let y = -44; y >= -300; y -= 15) { if (crumble >= 3 && y < -280) continue; const c = P([0, y]), w = y < -250 ? 9 : 12; L.ellipse(c[0], c[1], w, 6.5, ballShade(OS)); L.ellipse(c[0], c[1] - 1, 3, 2, (x, yy, u, v) => (v < 0 ? OS[6] : 0)); } }, { sep: OS[0] });
+  F.part((L) => { for (let y = -44; y >= -300; y -= 15) { if (crumble >= 3 && y < -280) continue; const c = P([0, y]), w = y < -250 ? 9 : 12; L.ellipse(c[0], c[1], w, 6.5, ballShade(OS, { bias: -0.15 })); L.ellipse(c[0], c[1] - 1, 3, 2, (x, yy, u, v) => (v < 0 ? OS[6] : 0)); } }, { sep: OS[0] });
   // the front ribs, nested arches from the sternum out and down
   for (let k = 0; k < 7; k++) {
     if (lost(k)) continue; const { y, w } = RIB(k);
@@ -65,7 +65,7 @@ function skull(look, fire) {
     // a crack across the crown
     if (y < -90 && y > -118 && Math.abs(x - (cx - 14 + (y + 90) * -0.4 + Math.sin(y * 0.4) * 2)) < 0.8) return OS[1];
     const nz = Math.sqrt(Math.max(0.05, 1 - u * u * 0.9 - Math.max(0, v) * v * 0.6)), cheek = face && Math.abs(x - fx * 0.7) > 26 ? -0.1 : 0;
-    return tone(OS, lit3(u * 0.9, v * 0.8, nz) + cheek - (y > -30 ? 0.2 : 0.12));
+    return tone(OS, lit3(u * 0.9, v * 0.8, nz) + cheek - (y > -30 ? 0.3 : 0.22));
   }));
   F.finish(); return F;
 }
@@ -96,7 +96,7 @@ function fore(deg) {
 }
 function knob(r, k = 1) {
   const F = new Frame(2 * r + 30, 2 * r + 10, r + 15, r + 5);
-  F.part((L) => { for (let i = 0; i < k; i++) { const x = F.ox + (k > 1 ? (i ? 1 : -1) * r * 0.55 : 0); L.ellipse(x, F.oy, r * (k > 1 ? 0.75 : 1), r * (k > 1 ? 0.8 : 1), ballShade(OS)); } });
+  F.part((L) => { for (let i = 0; i < k; i++) { const x = F.ox + (k > 1 ? (i ? 1 : -1) * r * 0.55 : 0); L.ellipse(x, F.oy, r * (k > 1 ? 0.75 : 1), r * (k > 1 ? 0.8 : 1), ballShade(OS, { bias: -0.15 })); } });
   F.finish(); return F;
 }
 // a hand at a heading (from the wrist toward the fingers), open (a claw, fingers spread) or shut (a fist); mirrored by
@@ -105,11 +105,11 @@ function hand(deg, open) {
   const F = new Frame(220, 220, 110, 110), u = dir(deg), n = [-u[1], u[0]], K = HS, at = (s, t) => F.P([u[0] * s * K + n[0] * t * K, u[1] * s * K + n[1] * t * K]), W = (a) => a.map((v) => v * 1.4);
   if (open) {
     F.part((L) => { for (const t of [-15, -5, 5, 15]) ribbon(L, [at(4, t * 0.3), at(34, t)], W([10, 8]), bone3(OSF)); });                  // the palm's bones
-    F.part((L) => { for (const t of [-15, -5, 5, 15]) { const sp = t * 0.25; ribbon(L, [at(34, t), at(52, t + sp), at(66, t + sp * 1.8), at(76 - Math.abs(t) * 0.3, t + sp * 2.4)], W([9, 8, 7, 4]), bone3(OS)); for (const s of [34, 52]) { const q = at(s, t + (s > 34 ? sp : 0)); L.ellipse(q[0], q[1], 7, 7, ballShade(OS)); } } }, { sep: OS[0] });
+    F.part((L) => { for (const t of [-15, -5, 5, 15]) { const sp = t * 0.25; ribbon(L, [at(34, t), at(52, t + sp), at(66, t + sp * 1.8), at(76 - Math.abs(t) * 0.3, t + sp * 2.4)], W([9, 8, 7, 4]), bone3(OS)); for (const s of [34, 52]) { const q = at(s, t + (s > 34 ? sp : 0)); L.ellipse(q[0], q[1], 7, 7, ballShade(OS, { bias: -0.15 })); } } }, { sep: OS[0] });
     F.part((L) => ribbon(L, [at(8, 14), at(26, 26), at(40, 34), at(50, 36)], W([10, 9, 7, 4]), bone3(OS)), { sep: OS[0] });                 // the thumb
   } else {
     F.part((L) => { for (const t of [-15, -5, 5, 15]) ribbon(L, [at(4, t * 0.3), at(34, t)], W([11, 10]), bone3(OSF)); });
-    F.part((L) => { for (const t of [-15, -5, 5, 15]) { ribbon(L, [at(34, t), at(46, t), at(40, t + 1), at(28, t + 1)], W([11, 10, 9, 8]), bone3(OS)); const q = at(42, t); L.ellipse(q[0], q[1], 10, 10, ballShade(OS)); } }, { sep: OS[0] });   // the fingers folded under the knuckles
+    F.part((L) => { for (const t of [-15, -5, 5, 15]) { ribbon(L, [at(34, t), at(46, t), at(40, t + 1), at(28, t + 1)], W([11, 10, 9, 8]), bone3(OS)); const q = at(42, t); L.ellipse(q[0], q[1], 10, 10, ballShade(OS, { bias: -0.15 })); } }, { sep: OS[0] });   // the fingers folded under the knuckles
     F.part((L) => ribbon(L, [at(8, 14), at(22, 22), at(34, 20), at(38, 12)], W([11, 10, 8, 6]), bone3(OS)), { sep: OS[0] });
   }
   F.finish(); return F;
@@ -141,7 +141,7 @@ function shard(deg) {
 // a small bone thrown loose in the death (and the shake), at 8 headings
 function bit(deg) {
   const F = new Frame(36, 36, 18, 18), u = dir(deg), h = 9;
-  F.part((L) => { ribbon(L, [F.P([-u[0] * h, -u[1] * h]), F.P([u[0] * h, u[1] * h])], [5, 5], bone3(OS)); for (const e of [-1, 1]) L.ellipse(F.ox + e * u[0] * h, F.oy + e * u[1] * h, 3.5, 3.5, ballShade(OS)); });
+  F.part((L) => { ribbon(L, [F.P([-u[0] * h, -u[1] * h]), F.P([u[0] * h, u[1] * h])], [5, 5], bone3(OS)); for (const e of [-1, 1]) L.ellipse(F.ox + e * u[0] * h, F.oy + e * u[1] * h, 3.5, 3.5, ballShade(OS, { bias: -0.15 })); });
   F.finish(); return F;
 }
 // one of the pit's dead clawing up out of the earth (k 0..4: the soil breaking, the hand, the arm to the elbow, then sinking)
