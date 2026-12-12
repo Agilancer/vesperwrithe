@@ -29,18 +29,18 @@ export default {
   hp: 170, atk: 13, def: 2, xp: 380, gold: [260, 420], w: 15, h: 110, fly: true, armour: true, touch: 0.35,
   weak: ['holy', 'fire'], resist: ['ice'], immune: [], bloodless: true,
 
-  // A round dome room two screens each way: a dais under the great telescope in the middle, ice ledges on either side
-  // and above it so he can be reached wherever he hangs, globes and charts along the floor, rime hanging in the vault.
+  // A round dome room two screens each way: a dais under the great telescope in the middle, and a lattice of ice
+  // ledges up the whole height of the dome, zigzagging from wall to middle and back, so he can be reached wherever he
+  // hangs; globes and charts along the floor, rime hanging in the vault. Everything is placed relative to the room.
   arena(r, A) {
-    const F0 = A.floor;
-    A.solid(25, F0 - 2, 34, F0 - 1); A.set(23, F0 - 1, A.T.UP); A.set(24, F0 - 2, A.T.UP); A.solid(24, F0 - 1, 24, F0 - 1); A.set(35, F0 - 2, A.T.DOWN); A.set(36, F0 - 1, A.T.DOWN); A.solid(35, F0 - 1, 35, F0 - 1);
-    A.plat(8, 14, F0 - 6); A.plat(45, 51, F0 - 6);          // first tier, a double jump up from the floor
-    A.plat(26, 33, F0 - 10);                                 // over the dais
-    A.plat(14, 20, F0 - 15); A.plat(39, 45, F0 - 15);       // the high galleries
-    A.plat(27, 32, F0 - 20);
-    A.feat('feat0', 30, F0 - 2); A.feat('feat1', 11, F0); A.feat('feat4', 48, F0); A.feat('feat2', 18, F0); A.feat('feat3', 41, F0);
-    A.feat('feat5', 9, F0 - 12); A.feat('feat5', 51, F0 - 12); A.feat('hang1', 22, 2); A.feat('hang1', 38, 2); A.feat('hang0', 30, 2); A.feat('hang0', 12, 2); A.feat('hang0', 47, 2);
-    A.ent('candle', 6, F0); A.ent('candle', 53, F0);
+    const F0 = A.floor, W = A.W, m = W >> 1, col = (f) => Math.round(W * f), T = A.T;
+    A.solid(m - 5, F0 - 2, m + 4, F0 - 1); A.set(m - 7, F0 - 1, T.UP); A.set(m - 6, F0 - 2, T.UP); A.solid(m - 6, F0 - 1, m - 6, F0 - 1); A.set(m + 5, F0 - 2, T.DOWN); A.set(m + 6, F0 - 1, T.DOWN); A.solid(m + 5, F0 - 1, m + 5, F0 - 1);
+    const ledge = (f, up) => { if (F0 - up >= 6) { const c = col(f); A.plat(c - 3, c + 2, F0 - up); } };
+    for (const [fs, up] of [[[0.12, 0.88], 5], [[0.25, 0.75], 9], [[0.38, 0.62], 13], [[0.5], 17], [[0.38, 0.62], 21], [[0.25, 0.75], 25], [[0.12, 0.88], 29], [[0.25, 0.75], 33], [[0.38, 0.62], 37], [[0.5], 41]]) for (const f of fs) ledge(f, up);
+    A.feat('feat0', m, F0 - 2); A.feat('feat1', col(0.2), F0); A.feat('feat4', col(0.8), F0); A.feat('feat2', col(0.31), F0); A.feat('feat3', col(0.69), F0);
+    A.feat('feat5', col(0.06) + 2, F0 - 12); A.feat('feat5', W - 3 - col(0.06), F0 - 12); if (F0 - 30 >= 12) { A.feat('feat5', col(0.06) + 2, F0 - 34); A.feat('feat5', W - 3 - col(0.06), F0 - 34); }
+    A.feat('hang1', col(0.3), 2); A.feat('hang1', col(0.7), 2); A.feat('hang0', m, 2); A.feat('hang0', col(0.15), 2); A.feat('hang0', col(0.85), 2);
+    A.ent('candle', 6, F0); A.ent('candle', W - 7, F0);
   },
 
   init(e, F) {
@@ -57,7 +57,7 @@ export default {
     const go = (s) => { e.st = s; e.tm = 0; e.aim = e.beam = null; e.glint = 0; };
     // the hover: he keeps his chest about level with Straker's head, never sunk into the floor
     const bob = Math.sin(e.t * 0.045) * 3, glide = (tx, ty, sp) => { e.vx += Math.sign(tx - e.x) * Math.min(0.12, Math.abs(tx - e.x) * 0.01); e.vx = F.clamp(e.vx, -sp, sp); if (Math.abs(tx - e.x) < 4) e.vx *= 0.8; e.x += e.vx; e.by += F.clamp((ty - e.by) * 0.04, -1.6, 1.6); };
-    const hoverY = () => F.clamp(p.y + 34, e.fl - 220, e.fl - 26);
+    const hoverY = () => F.clamp(p.y + 34, 190, e.fl - 26);
     e.y = e.by + bob; e.box = [e.x - 15, e.y - 112, 30, 104];
     if (P2 && e.st !== 'dying') icicles(e, F);
     switch (e.st) {
@@ -87,7 +87,7 @@ export default {
 
   draw(ctx, e, sx, sy, F) {
     const G = F.G, cx = e.x - sx, cy = e.y - sy;
-    if (e.dimv > 0.6) { ctx.fillStyle = dimmer(ctx, Math.round(e.dimv)); ctx.fillRect(0, 0, G.vw, G.vh); }
+    if (e.dimv > 0.6) { ctx.fillStyle = dimmer(ctx, Math.round(e.dimv)); ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); }
     for (const m of e.marks) { const k = m.t < 10 ? 0 : (m.t >> 2) % 3 === 0 ? 3 : m.left < 24 ? 2 + ((m.t >> 1) & 1) : 1; F.drawFrame(ctx, e, 'mark' + k, m.x - cx, m.y - 4 - cy, false, null); }
     for (const d of e.drops) if (d.t < d.warn) { F.drawFrame(ctx, e, 'mark' + ((d.t >> 2) & 1 ? 1 : 3), d.x - cx, d.y - 3 - cy, false, null); F.drawFrame(ctx, e, 'crack' + (d.t > d.warn * 0.6 ? 1 : 0), d.x - cx, 32 - cy, false, null); }
     if (e.aim) drawAim(ctx, e, cx, cy, F);
@@ -222,7 +222,7 @@ function orrery(e, F, tm, quick, go) {
 function eclipse(e, F, tm, go, glide) {
   const p = F.p, st = F.st(e);
   // he rises to one side of Straker and above him, where the camera still holds the black star
-  if (tm === 1) { F.anim(e, 'drift'); F.sfx('rise'); const s = p.x > F.G.rw / 2 ? -1 : 1; e.ex = F.clamp(p.x + s * 130, 90, F.G.rw - 90); e.ey = F.clamp(p.y - 24, e.fl - 230, e.fl - 50); }
+  if (tm === 1) { F.anim(e, 'drift'); F.sfx('rise'); const s = p.x > F.G.rw / 2 ? -1 : 1; e.ex = F.clamp(p.x + s * 130, 90, F.G.rw - 90); e.ey = F.clamp(p.y - 24, 200, e.fl - 50); }
   if (tm < 40) { glide(e.ex, e.ey, 2.4); F.face(e); return; }
   if (tm === 40) { F.anim(e, 'gather', true); e.vd = { x: e.x + e.face * 26, y: e.y - 80, k: 0 }; F.sfx('rise'); }
   if (tm < 140) { e.vd.x = e.x + e.face * 26; e.vd.y = e.y - 80; e.vd.k = Math.min(3, Math.floor((tm - 40) / 22));
@@ -245,6 +245,6 @@ function icicles(e, F) {
     for (const dx of [F.rnd(-50, 50), F.rnd(70, 120) * (Math.random() < 0.5 ? -1 : 1)]) { const x = F.clamp(p.x + dx, 60, F.G.rw - 60), y = groundAt(F, x, 40); if (y !== null) e.drops.push({ x, y, t: 0, warn: 46 }); } }
   for (const d of e.drops) { d.t++;
     if (d.t < d.warn && d.t % 6 === 0) spark(e, d.x + F.rnd(-6, 6), Math.max(F.G.cam.y - 10, 40), 0, 2.2, 60);
-    if (d.t === d.warn) { const s = F.shoot(e, { x: d.x, y: 40, vx: 0, vy: 1, g: 0.32, r: 5, dmg: F.st(e).atk, life: 200, frames: ['icicle0', 'icicle1'], dur: 6, ghost: true, glow: 14, think: (s) => { if (s.y > s.ty - 4) s.dead = true; }, onEnd: (s, F) => burst(e, F, s.x, s.ty) }); s.ty = d.y; } }
+    if (d.t === d.warn) { const s = F.shoot(e, { x: d.x, y: Math.max(40, F.G.cam.y - 30), vx: 0, vy: 1, g: 0.32, r: 5, dmg: F.st(e).atk, life: 200, frames: ['icicle0', 'icicle1'], dur: 6, ghost: true, glow: 14, think: (s) => { if (s.y > s.ty - 4) s.dead = true; }, onEnd: (s, F) => burst(e, F, s.x, s.ty) }); s.ty = d.y; } }
   e.drops = e.drops.filter((d) => d.t <= d.warn);
 }
