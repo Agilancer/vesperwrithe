@@ -4,7 +4,7 @@
 // nothing rotated or scaled, no blending (dither only). Fire and lantern light is warm, close to its flame and clipped
 // to the thing it falls on (`warm`).
 import { Img, hash, rng, clamp, lerp, bayer } from './px.mjs';
-import { ENV as E, FOES_BEASTS as FB, ZOMBIE as Z, PHOBOS as PH, PHOBOS_B2 as P2, FOES_DEAD as FD } from './palette.mjs';
+import { ENV as E, FOES_BEASTS_RAW as FB, ZOMBIE as Z, PHOBOS as PH, PHOBOS_B2 as P2, FOES_DEAD_RAW as FD } from './palette.mjs';
 import { idx, cylTone, shifter } from './env.mjs';
 import { LIGHT } from './rig.mjs';
 

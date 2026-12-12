@@ -12,7 +12,7 @@ import { bones } from './_knight.mjs';
 import { Bake, keys, saveSheets, axes, sweepSmear, smear, P2, HERO, ENV, Img, C, dir, add, sub, len, clamp, lerp, bayer, hash, Frame, ribbon } from './_pk.mjs';
 import { pillowPoly, pillowShapes, orb, glow, clusters, despeckle, tone, mid, unit, perp } from './_phobos.mjs';
 import { sky, keep, ashlar, dith, R as AR, bake as bakeAtlas } from './_arena.mjs';
-import { ARMS, PHOBOS, FOES_DEAD as FD, FOES_GARRISON as FG } from '../palette.mjs';
+import { ARMS, PHOBOS, FOES_DEAD_RAW as FD, FOES_GARRISON_RAW as FG } from '../palette.mjs';
 import { cyl } from '../rig.mjs';
 import { pathToFileURL } from 'node:url';
 

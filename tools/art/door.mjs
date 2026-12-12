@@ -9,7 +9,7 @@
 // Each comes in three light bands (0 deep shade, 1 shade, 2 as painted), every pixel moved along its OWN ramp, so a
 // door turning in the light never leaves the palette. The light is the one light: upper front.
 import { Img, Atlas } from './px.mjs';
-import { ENV as E, FOES_DEAD as FD } from './palette.mjs';
+import { ENV as E, FOES_DEAD_RAW as FD } from './palette.mjs';
 import { idx, shifter, bellDevice } from './env.mjs';
 import { KINDS } from '../../src/doorkinds.js';
 

@@ -2,8 +2,11 @@
 // bear, the menagerie leopard, the twin-headed dog, the cage ape, the barrow mole, the chained mastiff and the quill hog.
 // Most stand on one quadruped rig (spine, two IK legs a side, neck, head, tail) laid out for each body; the rat king and
 // the ape have their own. Atlas foe_beasts; behaviour in src/foes/beasts.js.
-import { C, clamp, lerp, Atlas, hash, bayer, Frame, ribbon, INK, add, sub, mid, unit, perp, dv, along, vlen, lum, tone, ball, tube, seg, plate, sheetShade, stamp, dot, line, erase, smear, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom, leg2, blend } from './_wild.mjs';
+import { C, clamp, lerp, Atlas, hash, bayer, Frame, ribbon, INK, add, sub, mid, unit, perp, dv, along, vlen, lum, tone, ball, tube, seg, plate, sheetShade, stamp, dot, line, erase, smear, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom, leg2, blend, pelt } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
+pelt('fur', P.wolf, P.bear, P.cat, P.ape, P.batFur, P.mole);
+pelt('bristle', P.boar, P.rat);
+pelt('hide', P.apeSkin);
 
 const VOID = C('#0e0814'), TOOTH = P.tusk[3], RED = GORE.blood;
 const ang = (a, b) => (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI;   // the dv() angle from a to b
@@ -25,6 +28,17 @@ function quad(F, p, k) {
   F.part((L, T) => {   // the trunk: haunch, barrel, chest
     tube(L, [T(add(hip, fw, -k.hw * 0.25)), T(mid(hip, S, 0.5)), T(add(S, fw, k.cw * 0.2))], [k.hw, k.mw, k.cw], R, { pat: k.coat ? (s0, u, x, y, v) => k.coat(s0, u / (k.len + 4), x, y, v, p) : null });
     if (k.trunk) k.trunk(L, T, hip, S, up, fw, p, k);
+    // the coat breaks the outline: locks along the spine swept back, a fringe under the belly, a ruff on the chest.
+    // Each lock sits at a fixed place on the body, so it rides the animation; hackles (p.fluff) stand them up.
+    const tf = k.tuft ?? (k.fur === P.boar || k.fur === P.rat || k.fur === P.cat || k.fur === CATR ? 0 : k.fur === P.hound ? 0.6 : 1); if (tf) {
+      const a0 = add(hip, fw, -k.hw * 0.25), a1 = mid(hip, S, 0.5), a2 = add(S, fw, k.cw * 0.2), top = R.length - 1, fl = 1 + (p.fluff || 0) * 0.8;
+      const at = (t) => (t < 0.5 ? [mid(a0, a1, t * 2), lerp(k.hw, k.mw, t * 2) / 2] : [mid(a1, a2, t * 2 - 1), lerp(k.mw, k.cw, t * 2 - 1) / 2]);
+      const lock = (q, d, len, w, c) => L.poly([T(add(q, fw, -w)), T(add(q, fw, w)), T(add(add(q, d, len), fw, -len * 0.9))], () => c);
+      const n = Math.max(6, Math.round(k.len / 2.2));
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, [c, r] = at(t), h = hash(i, 7, 5); if (h < 0.3) continue; lock(add(c, up, r - 0.9), up, (0.9 + h * 0.9) * tf * s * fl, 1.5 * s, R[Math.max(1, top - 1 - (i & 1))]); }
+      for (let i = 0; i < n; i++) { const t = 0.12 + (i / n) * 0.7, [c, r] = at(t), h = hash(i, 9, 5); if (h < 0.4) continue; lock(add(c, up, -r + 0.9), [-up[0], -up[1]], (0.9 + h * 1.1) * tf * s, 1.4 * s, R[1]); }
+      for (let i = 0; i < 3; i++) { const q = add(add(a2, up, -k.cw * (0.1 + i * 0.16)), fw, k.cw * (0.42 - i * 0.1)); lock(q, [-up[0], -up[1]], (2 + i * 0.5) * tf * s, 1.3 * s, R[Math.max(1, top - 2 - (i & 1))]); }
+    }
   }, { sep: R[0] });
   // the near legs, then the muscle of the near haunch and shoulder over their roots so no seam crosses the back
   F.part((L, T) => { hind(p.bn, false)(L, T); ball(L, T(add(add(hip, up, -k.hw * 0.12), fw, k.hw * 0.08)), k.bw[0] * 0.62, k.hw * 0.44, R, { bias: 0.02, pat: k.coat ? (x, y, u, v) => k.coat(u, 0.3, x, y, v, p) : null }); }, { sep: R[0] });
@@ -61,6 +75,7 @@ function dogHead(L, h, p, k) {
   ball(L, h, o.r, o.r * 0.86, R, { bias: 0.02, pat: o.skullPat });
   const mt = add(add(h, f, o.r * 0.4 + o.ml), u, -o.mw * 0.15);
   tube(L, [add(h, f, o.r * 0.3), mt], [o.mw, o.mw * 0.62], R, { bias: 0.04, pat: o.muzzlePat });
+  if (o.ml * (k.sc || 1) >= 4) { line(L, add(add(h, f, o.r * 0.55), u, -o.mw * 0.42), add(mt, u, -o.mw * 0.3), R[0]); line(L, add(add(h, f, o.r * 0.5), u, o.mw * 0.42), add(add(h, f, o.r * 0.3 + o.ml * 0.7), u, o.mw * 0.3), R[R.length - 1]); }   // the lip's dark line, the lit bridge of the nose
   dot(L, add(mt, f, 0.4), 0.9, o.nose || VOID);
   // eye under the brow, lit or shut
   const e = add(add(h, f, o.r * 0.45), u, o.r * 0.22); if ((p.eye ?? 1) > 0.5) { L.px(Math.round(e[0]), Math.round(e[1]), k.eye[1]); L.px(Math.round(e[0]) + 1, Math.round(e[1]), k.eye[0]); } else L.rect(Math.round(e[0]), Math.round(e[1]), 2, 1, R[1]);
@@ -124,15 +139,79 @@ function deadOnBack(F, p, k) {
   });
 }
 
+// ---- the hound's head, pixelled by hand like the risen dead's (zombie.mjs HEADS): a long narrow skull, a brow ridge
+// over an ember eye, a pricked ear, a black lip line with a fang showing, and a second drawing with the jaws wide.
+// '1'..'5' the coat's ramp from shadow to light, '0' the black of lip and nose, e/E the eye, t tooth, r the mouth.
+const HOUND_SHUT = [
+  '.....4..............',
+  '....45..............',
+  '....455.............',
+  '...4555.............',
+  '...35554............',
+  '..34555433..........',
+  '.3445511555443......',
+  '.34455eE555555443...',
+  '.33445545555555540..',
+  '.133444444455555400.',
+  '..13333333344444330.',
+  '..1110000t0000t001..',
+  '...233333333333332..',
+  '....2222233333322...',
+  '.....2222222222.....'];
+const HOUND_OPEN = [
+  '.....4..............',
+  '....45..............',
+  '....455.............',
+  '...4555.............',
+  '...35554............',
+  '..34555433..........',
+  '.3445511555443......',
+  '.34455eE555555443...',
+  '.33445545555555540..',
+  '.133444444455555400.',
+  '..13333333344444330.',
+  '..110RtRRtRRtRtt0...',
+  '..11RRRRRRRRRRRR....',
+  '...1RRrrrrrrrrR.....',
+  '...11RRRtRRtRtt.....',
+  '....2333333333330...',
+  '.....22333333332....',
+  '......222222222.....'];
+// the same drawing with the nose dipped or lifted: columns stepped by whole pixels about the skull (no resampling)
+const tilt = (rows, slope, ax = 4) => { const w = rows[0].length, dy = (x) => Math.round((x - ax) * slope), pad = Math.ceil(Math.abs(slope) * w) + 1, out = Array.from({ length: rows.length + pad * 2 }, () => Array(w).fill('.')); rows.forEach((r, y) => { for (let x = 0; x < w; x++) if (r[x] !== '.') out[y + pad + dy(x)][x] = r[x]; }); return { src: out.map((r) => r.join('')).join('\n'), at: [ax, 8 + pad] }; };
+const HOUND_HEADS = [-0.36, -0.18, 0, 0.18, 0.36].map((sl) => [tilt(HOUND_SHUT, sl), tilt(HOUND_OPEN, sl)]);
+function houndHead(L, h, p, k) {
+  const R = k.fur, n = R.length, hd = p.hd || 0, i = hd > 22 ? 0 : hd > 9 ? 1 : hd > -9 ? 2 : hd > -22 ? 3 : 4, g = HOUND_HEADS[i][(p.jaw || 0) > 0.35 ? 1 : 0], shut = (p.eye ?? 1) <= 0.5;
+  stamp(L, g.src, { 0: VOID, 1: R[n - 5], 2: R[n - 4], 3: R[n - 3], 4: R[n - 2], 5: R[n - 1], R: RED[0], e: shut ? R[1] : k.eye[1], E: shut ? R[1] : k.eye[0], t: TOOTH, r: RED[1] }, g.at, h);
+}
+// ribs you could count, each a dark groove with its lit edge; the knuckles of the spine; the point of the hip
+function houndTrunk(L, T, hip, S, up, fw, p, k) {
+  const R = k.fur, top = R.length - 1, a0 = add(hip, fw, -k.hw * 0.25), a2 = add(S, fw, k.cw * 0.2);
+  for (let i = 0; i < 4; i++) { const t = 0.5 + i * (3.4 / k.len), c = mid(a0, a2, t), r = lerp(k.mw, k.cw, (t - 0.5) * 2) / 2, q0 = add(add(c, up, r * 0.35), fw, -0.8), q1 = add(add(c, up, -r * 0.15), fw, 0.5), q2 = add(add(c, up, -r * 0.62), fw, -0.8); line(L, T(q0), T(q1), R[0]); line(L, T(q1), T(q2), R[0]); line(L, T(add(q0, fw, 1)), T(add(q1, fw, 1)), R[top]); line(L, T(add(q1, fw, 1)), T(add(q2, fw, 1)), R[top - 1]); }
+  for (let i = 0; i < 6; i++) { const t = 0.12 + i * 0.15, c = mid(a0, a2, t), r = (t < 0.5 ? lerp(k.hw, k.mw, t * 2) : lerp(k.mw, k.cw, t * 2 - 1)) / 2, q = T(add(c, up, r - 1)); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 1, R[top]); }
+  const hb = T(add(add(hip, up, k.hw * 0.3), fw, -k.hw * 0.05)); L.rect(Math.round(hb[0]), Math.round(hb[1]), 2, 2, R[top]); L.rect(Math.round(hb[0]) - 1, Math.round(hb[1]) + 2, 3, 1, R[0]);
+  // the tucked belly: a dark hollow behind the ribs
+  const bl = T(add(mid(a0, a2, 0.36), up, -k.mw * 0.34)); L.ellipse(bl[0], bl[1], k.len * 0.16, k.mw * 0.16, R[0]);
+}
+
+// what is left of the kennel: an iron collar gone to rust and four links of the chain it snapped, swinging as it moves
+function houndCollar(F, p, k, { S, Hd, up, fw }) {
+  const IR = ENV.iron, neck0 = add(add(S, up, k.cw * 0.2), fw, k.cw * 0.12), d = unit(neck0, Hd), n0 = perp(d), n = n0[1] > 0 ? n0 : [-n0[0], -n0[1]], c = mid(neck0, Hd, 0.34), w = k.nw[1] * 0.56;
+  F.part((L, T) => {
+    const a = T(add(c, n, -w)), b = T(add(c, n, w));
+    line(L, a, b, IR[2], 3); line(L, add(a, [1, 0]), mid(add(a, [1, 0]), add(b, [1, 0]), 0.6), IR[IR.length - 1]); L.px(Math.round(a[0]) + 1, Math.round(a[1]) + 1, IR[IR.length - 1]);
+    const sw = Math.sin((p.sw || 0)) * 1.2; let q = add(b, [0, 1]);
+    for (let i = 0; i < 4; i++) { const x = Math.round(q[0] + sw * (i + 1) * 0.5), y = Math.round(q[1]); if (i & 1) L.rect(x, y, 1, 2, IR[3]); else { L.rect(x - 1, y, 3, 2, IR[2]); L.px(x, y, IR[IR.length - 1]); } q = add(q, [0, 2]); }
+  });
+}
 // ------------------------------------------------------------------------------------------------ the gaunt hound
 // a kennel hound gone feral in the dark: black, all ribs and tendon, a long narrow skull, ember eyes, a whip of a tail
 const hound = {
   size: [150, 110, 76, 90], sc: 1.35, fur: P.hound, eye: [P.ember[3], P.ember[5]],
   len: 16, hw: 8.4, mw: 7, cw: 10.6, nl: 7, nw: [5.6, 4.6, 4], fl: [9.6, 9.6], fw: [3.6, 2.6, 2.2], bl: [8, 8], bw: [6, 3.2, 2.2, 2], hk: 6, rest: [13, -2], pw: 3,
   dh: { r: 3.6, ml: 7, mw: 3.4, earL: 5, earW: 1.8, earA: -10, gape: 34, brow: 1, nose: VOID },
-  paw: padFoot(true), head: dogHead, tail: tailFn(14, 2.6, 1, null, 4, { wave: 6, base: 44 }),
-  // ribs ladder down the flank, the spine knuckled along the back
-  coat: (s, t, x, y) => (t > 0.45 && t < 0.85 && s > -0.4 && s < 0.5 && ((x + y) % 3 === 0) ? 2 : s > 0.6 ? 1 : 0),
+  paw: padFoot(true), head: houndHead, tail: tailFn(14, 2.6, 1, null, 4, { wave: 6, base: 44 }),
+  tuft: 0, trunk: houndTrunk, extra: houndCollar,
   base: { hip: [-8, -20], sp: 2, nk: 26, hd: -6, jaw: 0, ear: 0, tl: 0, tc: 20, sw: 0, eye: 1 },
 };
 Object.assign(hound.base, stand(hound));

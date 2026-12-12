@@ -15,7 +15,7 @@ import { sweepSmear } from './_pk.mjs';
 import { ashlar, dith, R as AR, bake as bakeAtlas } from './_arena.mjs';
 import { pathToFileURL } from 'node:url';
 
-const ROBE = PAL.PHOBOS.violet.slice(0, 5), MANTLE = PAL.FOES_GARRISON.witch, SASH = PAL.PHOBOS.ochre, GOLD = ENV.gold, IRON = ENV.iron, SKIN = PAL.PHOBOS_B2.pale, MASK = PAL.FOES_DEAD.porcelain, WOOD = PAL.ARMS.ebony, STONE = ENV.marble;
+const ROBE = PAL.PHOBOS.violet.slice(0, 5), MANTLE = PAL.FOES_GARRISON_RAW.witch, SASH = PAL.PHOBOS.ochre, GOLD = ENV.gold, IRON = ENV.iron, SKIN = PAL.PHOBOS_B2.pale, MASK = PAL.FOES_DEAD_RAW.porcelain, WOOD = PAL.ARMS.ebony, STONE = ENV.marble;
 export const FIRE = { c: PAL.PHOBOS_B2.cold.slice(1), r: [PAL.PHOBOS.violet[2], ...PAL.PHOBOS.rune] };   // six steps each   // the Rise's cold fire (masked), rune violet (unmasked)
 const INK0 = C('#140d1f'), SMEAR = PAL.PHOBOS.smear;
 const W = 500, H = 460, OX = 240, OY = 430;
@@ -100,7 +100,7 @@ function headBare(L, Q, s, p) {
 function hoodPaint(L, Q, s, p) {
   const h = Q(s.head), t = p.nod + p.lean * 0.4, hd = (a, b) => { const v = rot([a * 1.22, b * 1.22], t); return [h[0] + v[0], h[1] + v[1]]; };
   pillowPoly(L, [hd(-30, -26), hd(-16, -29), hd(-2, -28), hd(10, -22), hd(18, -12), hd(21, 2), hd(19, 16), hd(15, 30), hd(-4, 34), hd(-22, 28), hd(-28, 12), hd(-28, -6), hd(-30, -16)], ROBE, { r: 10, bias: 0.04, tex: (x, y) => (Math.sin((x - h[0]) * 0.3 - (y - h[1]) * 0.12) > 0.72 ? -0.1 : 0) });
-  { const e = [hd(-16, -27), hd(-2, -26), hd(9, -20), hd(16, -11), hd(19, 2)]; rib(L, e, e.map(() => 3), [PAL.FOES_BEASTS.violet[4], PAL.FOES_BEASTS.violet[5]], 0.25); }   // the light on the crown of the hood
+  { const e = [hd(-16, -27), hd(-2, -26), hd(9, -20), hd(16, -11), hd(19, 2)]; rib(L, e, e.map(() => 3), [PAL.FOES_BEASTS_RAW.violet[4], PAL.FOES_BEASTS_RAW.violet[5]], 0.25); }   // the light on the crown of the hood
   pillowPoly(L, [hd(2, -14), hd(12, -12), hd(16, 0), hd(14, 14), hd(6, 18), hd(1, 4)], ROBE, { r: 3, bias: -0.55 });
   const rim = [hd(2, -15), hd(13, -13), hd(17, 0), hd(15, 15), hd(6, 19)]; rib(L, rim, rim.map(() => 2), GOLD, -0.05);
   pillowPoly(L, [hd(5, -10), hd(12, -8), hd(14, 1), hd(12, 10), hd(7, 14), hd(4, 5)], MASK, { r: 4, bias: 0.06 });
@@ -124,7 +124,7 @@ function robe(L, Q, s, p) {
   const pts = [at(s.neck, 8, 0), at(s.shN, 12, 8), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), ...hem, at(s.hip, -34, -16), at(s.hip, -30, 14), at(s.chest, -30, -2), at(s.shF, -8, 8), at(s.neck, -10, 0)];
   pillowPoly(L, pts, ROBE, { r: 24, bias: 0.0, flat: 0.12, tex: (x, y) => { const a = Math.atan2(x - hq[0] + p.sw * 0.3, y - hq[1] + 40), f = Math.sin(a * 13 + p.ph * 0.6), band = f > 0.55 ? 0.1 : f < -0.6 ? -0.12 : 0; if (y < hq[1] - 6) return Math.sin((x - hq[0]) * 0.18) > 0.7 ? 0.08 : 0; return (f * 0.16 + band) * clamp((y - hq[1] + 6) / 50); } });
   // the light catches the front of him, shoulder to hem, from the upper right
-  { const e = [at(s.shN, 12, 6), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), add(hem[0], [-1, -3])]; rib(L, e, e.map((_, i) => (i < 2 ? 4 : 5)), [PAL.PHOBOS.violet[5], PAL.FOES_BEASTS.violet[5]], 0.3, { flat: true }); }
+  { const e = [at(s.shN, 12, 6), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), add(hem[0], [-1, -3])]; rib(L, e, e.map((_, i) => (i < 2 ? 4 : 5)), [PAL.PHOBOS.violet[5], PAL.FOES_BEASTS_RAW.violet[5]], 0.3, { flat: true }); }
   // the orphrey down the front edge: gold, with the Rise's glyphs worked in it
   const h0 = add(hem[0], [-5, 0]), fe = [at(s.neck, 4, -2), at(s.chest, 17, -6), at(s.hip, 17, 22), at(s.hip, 22, -18), h0], ie = [add(h0, [-10, 0]), at(s.hip, 13, -18), at(s.hip, 9, 22), at(s.chest, 9, -6), at(s.neck, 0, -2)];
   pillowPoly(L, [...fe, ...ie], GOLD, { r: 3, bias: -0.32 });
@@ -320,7 +320,7 @@ export function pack() {
 export const bake = () => pack().bake();
 
 // ---------------------------------------------------------------- the crown of the Rise (atlas arena_magesrise)
-const AS = ENV.stone, ICE = ENV.ice, SLATE = ENV.deep, ROYAL = PAL.PHOBOS.royal, VERD = HERO.verdigris || ENV.verdigris, BRASS = PAL.FOES_GARRISON.brass;
+const AS = ENV.stone, ICE = ENV.ice, SLATE = ENV.deep, ROYAL = PAL.PHOBOS.royal, VERD = HERO.verdigris || ENV.verdigris, BRASS = PAL.FOES_GARRISON_RAW.brass;
 // a round tower of the Rise: tight cold ashlar, lit oriels of frost glass, a slate cone with a gilt finial and a pennant
 function tower(w, h, seed) {
   const I = new Img(w + 40, h + 120), cx = (w + 40) / 2, top = 120, cone = 110;
