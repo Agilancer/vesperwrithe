@@ -18,4 +18,6 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
 - Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing
   hangs at head height, weapons are swung the way their kind is swung, the dead only claw up out of earth.
-- The hero is Jamie: man bun at the back of the crown, buzzed undercut, purple scarf. Keep him that way.
+- The hero is Straker ("Lord Straker" where it reads naturally; Jamie is a townsman of Bellmourn): a small man bun
+  at the back of the crown, buzzed undercut, dark-brown hair, stubble, a man's build (square shoulders, a flat chest,
+  a coat that falls straight), a slim purple scarf at the neck. Keep him that way.
