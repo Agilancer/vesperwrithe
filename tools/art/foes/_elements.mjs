@@ -316,3 +316,8 @@ export const bez = (a, c, b, n = 6) => Array.from({ length: n + 1 }, (_, j) => {
 export function arcSmear(k, h, sm, r) { const pts = []; for (let j = 0; j <= 4; j++) pts.push(add(h, ray(lerp(sm[0], sm[1], j / 4)), r)); k.smear(pts, [0.5, 1.5, 2.5, 3.5, 4]); }
 // which side of a wing's arm its membrane or feathers trail on, so they always fall behind (toward the tail)
 export const trail = (a) => (-Math.sin((a * Math.PI) / 180) < 0 ? 1 : -1);
+
+// a biped's death: struck back, knees go, down on its face (d: the pose it lies in), and it breaks up
+export const down = (o) => ({ hip: [2, 4.5], lean: 88, curl: 0, ha: 12, anT: [24, 1], afT: [21, 1], fn: [-14, 0.5, 0], ff: [-16, 0.5, 0], ...o });
+export const bipedDeath = (H, d, o = {}) => [fr(5, { hip: [-2, H], lean: -10, curl: -8, ha: -18, an: [120, 30], af: [100, 30], mo: 1, jaw: 20, ...o.a }), fr(7, { hip: [-1, H * 0.65], lean: 20, curl: 12, ha: 4, an: [30, 20], af: [20, 20], fn: [5, 0, 0], ff: [-4, 0, 0], ...o.b }),
+  fr(6, { hip: [0, H * 0.4], lean: 50, curl: 12, ha: 8, an: [60, 10], af: [50, 10], fn: [-6, 0, 0], ff: [-8, 0, 0], ...o.b }), fr(30, d), ...fade(fr(5, d))];

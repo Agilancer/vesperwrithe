@@ -1,7 +1,7 @@
 // The Infernal (atlas foe_demons): what the keep let in. Imps and their betters, a knight in hell-forged iron, a bull
 // of a brute, a lady in a wine-dark gown, and the small, busy, horrible things of the laboratory.
 import { Pen, E, ENV, HERO, INK, WHITE, VOID, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
-  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, arcSmear, trail, dir, mid, band, lerp, clamp, bayer, hash, S, Cc } from './_elements.mjs';
+  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, arcSmear, trail, down, bipedDeath, dir, mid, band, lerp, clamp, bayer, hash, S, Cc } from './_elements.mjs';
 import { ZOMBIE } from '../palette.mjs';
 
 const HF = E.hellfire, HORN = E.horn, GOLD = E.gold, IRN = ENV.iron, LEATH = HERO.leather, GLASS = ENV.glass, STEEL = HERO.steel;
@@ -353,9 +353,6 @@ const bileShot = (k, a, f) => { k.ball([0, 0], 4.2 - (f === 1 ? 0.6 : 0), 4.2 + 
 const spillShot = (k, a, f) => { const w = [6, 10, 12, 13, 13, 12, 9, 6][f]; k.ball([0, -1], w, 1.8, E.bile, { i: 3 }); if (f >= 1 && f <= 6) for (let j = 0; j < 4; j++) tongue(k, [-w * 0.7 + j * w * 0.46, -1.5], -90 + ((j + f) % 3 - 1) * 10, 4 + ((j * 3 + f) % 4) * 1.6, 3, HF); };
 
 // ------------------------------------------------------------------------------------------------ the kinds
-const down = (o) => ({ hip: [2, 4.5], lean: 88, curl: 0, ha: 12, anT: [24, 1], afT: [21, 1], fn: [-14, 0.5, 0], ff: [-16, 0.5, 0], ...o });
-const bipedDeath = (H, d, o = {}) => [fr(5, { hip: [-2, H], lean: -10, curl: -8, ha: -18, an: [120, 30], af: [100, 30], mo: 1, jaw: 20, ...o.a }), fr(7, { hip: [-1, H * 0.65], lean: 20, curl: 12, ha: 4, an: [30, 20], af: [20, 20], fn: [5, 0, 0], ff: [-4, 0, 0], ...o.b }),
-  fr(6, { hip: [0, H * 0.4], lean: 50, curl: 12, ha: 8, an: [60, 10], af: [50, 10], fn: [-6, 0, 0], ff: [-8, 0, 0], ...o.b }), fr(30, d), ...fade(fr(5, d))];
 export const KINDS = {
   imp: {
     name: 'Imp', cell: [72, 64, 36, 50], base: { y: 13, wa: -100, ch: 0.8 }, draw: impDraw,
