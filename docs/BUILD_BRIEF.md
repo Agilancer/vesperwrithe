@@ -23,7 +23,7 @@ game's own. Copying any existing game's sprites, character designs, names or dis
 * Places must make sense: the dead only claw up out of earth (only `spawn: 'earth'` on earth floors; elsewhere they
   walk in or are already there), nothing hangs at head height, weapons are swung the way their kind is swung,
   doors and gates are walked through side-on.
-* The hero is Jamie (man bun at the back of the crown, buzzed undercut, purple scarf). He is 54 px tall, jumps about
+* The hero is Straker (a small man bun at the back of the crown, buzzed undercut, purple scarf). He is 54 px tall, jumps about
   70 px (about 130 with the second jump). One map cell (one screen) is 30 x 17 tiles of 16 px (480 x 272).
 * Phones (iPhone Safari is the strictest) and Bluetooth controllers must keep working. No per-frame allocations in hot
   loops, no huge canvases, nothing that needs a keyboard.
