@@ -249,7 +249,7 @@ export function build() {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('ramparts.mjs')) {
-  const out = (process.argv[2] || '/tmp/claude-0/s/590596291414/scratchpad/bosses_4').replace(/\/$/, ''), P = build();
+  const out = (process.argv[2] || process.env.OUT || '/tmp/out').replace(/\/$/, ''), P = build();
   console.log(ID, P.sheet(`${out}/sheet_${ID}.png`, 2));
 }
 export const bake = () => build().bake();
