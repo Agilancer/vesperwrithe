@@ -50,7 +50,7 @@ export const WARM = [{ from: S, to: E.hall }, { from: PL, to: F.cream }];
 export const planeAt = (P, x, y) => { for (let i = P.planes.length - 1; i >= 0; i--) { const r = P.planes[i]; if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3]) return i; } return -1; };
 export function glow(P, cx, cy, bands, sy = 1, L = P.lm) {
   const rm = bands[bands.length - 1][0], pc = planeAt(P, cx, cy);
-  for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) { const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); for (const [r, s] of bands) if (d <= r) { if (planeAt(P, x, y) === pc) { L.add(x, y, s); L.cool(x, y); } break; } }
+  for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) { const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); for (const [r, s] of bands) if (d <= r) { if (planeAt(P, x, y) === pc && x >= 0 && y >= 0 && x < L.w && y < L.h) { if (s > 1 || d <= r * 0.74) { L.add(x, y, 1); L.cool(x, y); } } break; } }   // one warm step, kept close to the flame: a pool, not a floodlight
 }
 export function warmth(L) { for (let i = 0; i < L.up.length; i++) if (L.up[i] > 0) L.tint[i] = 1; }
 export function finish(P, o = {}) {
