@@ -9,9 +9,19 @@ Updated 12 December 2026. This section is the running log for the expansion now 
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
 listed below.
 
+**Latest (12 December 2026):** the owner cut every area by 75% (the castle was about three times Symphony of the
+Night; now it is a quarter of that, still bigger than SotN). Then everything even partly finished went to `main` in
+one PR: the shrink, Bellmourn, the Gallowswood, the City State of Phobos, its foes, and the six Phobos bosses that
+are done. The journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end`
+-> `phobos_gate` -> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Still to build: five
+Phobos bosses (wharf, tanners, boneyards, magesrise, dukesrow are stubs), the woods' and Phobos's polish (rows
+below), critic passes on the new lands, and the balance pass. The owner said to wait for the next command after
+this merge: do not start new work until they ask.
+
 ### 0.1 What the owner has asked for (all still standing)
 
-* **The castle**, about three times Symphony of the Night: 18 areas, hundreds of unique foes suited to each area
+* **The castle**, bigger than Symphony of the Night but NOT three times it (the owner cut every area by 75%: each
+  grows 43 cells in a 10 x 7 box, about 500 rooms over 1,000 screens; Phobos's districts were cut with it): 18 areas, hundreds of unique foes suited to each area
   (SotN archetypes as reference only: axe knights, medusa-like flying heads, skeletons; all designs original), a huge
   unique boss with its own arena per area, single-screen save rooms and teleport rooms (fast travel), the library
   deep in the castle, with the librarian (shop), saves and warps marked on the map, and abilities placed so the
@@ -63,12 +73,12 @@ listed below.
 | Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged, second pass done.** Stone Fist, Tremor, Bulwark, Leech, Tailwind, Frost Shard, Vesper Light and Halo Ward rebuilt big; spellPower grows 6% a level. Open: Leech still smallest; Bulwark walls do not block missiles; Stone Fist runs off the top of a phone view |
 | Arms and armour: 800 weapons, 350 harness, scarves, purple box, auto-equip rule, shop API `itemsBy` | ad052f0b6576b6fb4 | **Merged.** Polish left: the bow's hands sit close together, thrown arms and pistols are small, and swiftness shows as a decimal |
 | Hero: Straker, less feminine | ae1c67acd0cfa464b | **Merged.** Small high bun, stubble, square jaw, flat buttoned coat, thinner neck wrap; anchors and animations proved identical. New saves are named STRAKER; old JAMIE saves keep their name |
-| Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | **Merged (integration branch only).** Six rooms (src/town.js, art tools/art/bellmourn.mjs), 13 folk with idle/gesture/talk (src/folk.js, src/vendors.js), Homunculus's full forge cycle with steam, vendor shops via itemsBy, save and first warp at the inn, new games start in `bellmourn_lodge` with 150 gold. Held off main until the woods exist, since the gate's east door leads to `woods_0`. Polish: Homunculus slighter than his burly Velscour sprite; smith's walk stiff; Stevie's mail reads as a shirt |
-| Woods: trek, rivers, merfolk | ab5ceebf90d7ed06b | Early: land module begun; no commits yet |
-| Phobos: districts and layout | ad528eb402a10f20e | Early: no commits yet |
+| Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | **Merged (integration branch only).** Six rooms (src/town.js, art tools/art/bellmourn.mjs), 13 folk with idle/gesture/talk (src/folk.js, src/vendors.js), Homunculus's full forge cycle with steam, vendor shops via itemsBy, save and first warp at the inn, new games start in `bellmourn_lodge` with 150 gold. On main since the woods merged: the gate's east door leads into `woods_0`. Polish: Homunculus slighter than his burly Velscour sprite; smith's walk stiff; Stevie's mail reads as a shirt |
+| Woods: trek, rivers, merfolk | ab5ceebf90d7ed06b | **Merged, unfinished (stopped on the usage limit).** The Gallowswood, 16 rooms `woods_0`..`woods_end` (src/woods.js, art tools/art/woods.mjs, sky layers, `drawFore` trunks), crossable with nothing, `node tools/check_woods.mjs`. Foes: lycans, ghouls, rogues (footpad, hedge-knife, **waylayer** (was `snatcher`, clashed with Phobos's Cutpurse), poacher), merfolk, wisps (the woods' hanged shade is **gallowshade**). Left to do: merfolk only stir in water (roster shows 0 moved), a critic pass on all woods art, the HUGE gates at the end, more rivers |
+| Phobos: districts and layout | ad528eb402a10f20e | **Merged, unfinished (stopped mid-rewrite of the gate painter, tools/art/phobos/gate.mjs).** Eleven districts, gatehouses, keys, streets, skyline (src/phobos.js, tools/art/phobos/), `node tools/check_phobos.mjs`: 11 of 11 lords fall, the Castle Gate wants 7. Cut with the castle: district `target`s are a fifth of the first ones (613 screens to 285). Left: finish the gate painter's right half, street `lot`/`door` features (STYLE keys added), critic pass |
 | Phobos foes: thieves, mages, soldiers, city dead, lords | ac0070dc0e2c787c6 | **Merged.** 46 kinds with district rosters (286 kinds in all, every id and name unique). The district builder must place `garrotter` (doorways) and `wallarcher` (wall-walks); earth kinds need non-edge zones; the hanged man needs a ceiling within 260 px. Lore: the Pennyless, Quiet Watch and Ashwardens are Straker's friends; foes are the Lantern Watch, the Chain Duke's men and Varkoth's Iron Ward |
-| Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | In progress (the Chain Duke painter) |
-| Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | Early (core hooks) |
+| Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | **Four merged and wired:** the Capstan Bull (barbican), the Burnt Chandler (cinder), the Plague Rook (rookeries), the Chain Duke (chainmarket); each fought and killed in the roster. Shared kit src/bosses/_phobos.js, tools/art/bosses/_phobos.mjs. **Not done:** wharf (the Slough Hermit: poses only, tools/art/bosses/wharf.mjs; no src module) and tanners (stub, renamed **the Lantern Provost**). A stub boss falls back to a tinted guard, so the district still completes |
+| Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | **Two merged and wired:** the Gate Captain (approach) and General Varkoth (barracks); core hooks for arena set pieces (`own` feats in src/world.js). **Not done:** boneyards (**the Row Warden** of the Lantern Watch: poses only, tools/art/bosses/boneyards.mjs, plus coat/lantern/thin options in _knight.mjs), magesrise (the Warden of Wards), dukesrow (the Gilded Duke): stubs |
 | Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | **Merged.** 60 kinds (ids `inkshade` and `putto` renamed to avoid clashes). Open: Weeping Mask's ribbon reads as a stick; Janus Head's icicles vanish mid-turn |
 | Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | **Merged.** 56 kinds (14 per family). Polish left: black steel reads dark, the crossbow is small. foe_knights atlas is 1023x1684 (under the 2048 limit) |
 | Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | **Merged.** 61 kinds; bats, wolves, boars, moths, wasps, ticks, centipedes and forest plants also list area `woods`. Low foes have hit boxes at least 20 px tall. Ceiling spawns now look 360 px up for a vault (src/foes.js). Its quadruped rig in tools/art/foes/beasts.mjs suits werewolves |
@@ -88,14 +98,16 @@ what is already merged (the commit log of the integration branch shows it).
 
 * **Castle cells are 40x25 tiles** (`CW`, `CH`, `FL = CH-2` the floor row, in `src/castle.js`). Room geometry in
   `buildRoom` is all relative to these. `node tools/check_castle.mjs` proves every room, relic and vessel reachable
-  in ability order (nine spheres, 18 areas, 17 relics, 57 vessels).
+  in ability order (nine spheres, 18 areas, 17 relics, 51 vessels). **Size (the owner's cut, 75%):** each area's `target`
+  is 43 cells in a 10 x 7 `box` (was 172 in 18 x 14), so about 500 rooms over 1,000 screens. The Library is placed by
+  `placeLibrary()` right after the stacks grow, before their neighbours crowd round. Do not grow the areas back.
 * **Places registry:** `addPlace({ id, name, order, lv, k, boss, build, land })` in `src/castle.js` registers a new
   land or district (woods, Bellmourn, Phobos districts); `roomLv(r)` gives a room's level (`r.lv` or its area's);
   castle areas are levels 6 and up (`CASTLE_LV`), the road and hall are level 5, the library takes the stacks' level.
   A place can supply its own `build(room)` instead of the castle's `buildRoom`.
 * **Fixed seam room ids:** `bellmourn_gate` leads to `woods_0` … `woods_end`, which leads to `phobos_gate` …
   `phobos_castlegate`, which leads to `road` at its west end. Map boxes: Bellmourn x -76..-67, y 0..1; Woods
-  x -66..-39, y -4..6; Phobos x -36..-1, y -14..14. Phobos district ids: barbican, cinder, rookeries,
+  x -66..-39, y -4..6; Phobos x -36..-1, y -14..14; the castle x 0..73, y -11..11. Phobos district ids: barbican, cinder, rookeries,
   chainmarket, wharf, tanners, boneyards, barracks, magesrise, dukesrow, approach (and optional sewers).
 * **Area props:** `tools/art/deco/<theme>.mjs` lists props with `{ k, at: floor|wall|ceil, layer: back|front,
   paint, weight, flame, ox, oy }` through `decoPack` in `tools/art/deco/_kit.mjs`. They bake to a lazy atlas,
@@ -108,7 +120,8 @@ what is already merged (the commit log of the integration branch shows it).
 * **Boss test hook:** `?arena=<boss id>` builds a boss's arena on its own; `PORT=<p> node tools/roster.mjs <out>
   [families|all|none] [bosses|all|none]` draws contact sheets of foes and bosses.
 * **Warps and saves anywhere:** a room with a `warp` entity registers its stone; map pins show save, warp and shop
-  entities in any room. The map's title follows `room.land` / `AREA[area].land` (`landOf` in src/ui.js).
+  entities in any room. The map's title follows `room.land` / `AREA[area].land` (`landOf` in src/ui.js), and the chart, corner map and
+  EXPLORED % show only the land he is in.
 * **Spells:** `src/spells.js` (the table), `src/spellfx.js` (runtime), art in `tools/art/packs/spells*.mjs`.
 * **Arms:** `src/arms.js`, `src/kit.js`, `tools/check_arms.mjs` (the uniqueness check); equipment page with ten
   slots, sorting and the purple-scarf box; `itemsBy()` in `src/shop.js` for vendors; `tierAt(level)` sets drops.
