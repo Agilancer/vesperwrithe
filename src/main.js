@@ -116,7 +116,7 @@ function checkDoors() {
   for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) {
     if (!ROOMS[d.to]) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; G.msg = { text: 'THE WAY ON IS NOT OPEN YET.', t: 0 }; return; }   // a way into a land not yet built
     const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
-    force({ [dir > 0 ? 'right' : 'left']: true }); if (!d.leaf) sfx('door'); return; }   // a door with a leaf has already creaked open
+    force({ [dir > 0 ? 'right' : 'left']: true }); if (!G.leaves || !G.leaves.some((l) => l.d === d)) sfx('door'); return; }   // a door with a leaf has already creaked open
 }
 function walkThrough() {
   const c = G.cut, p = G.player; c.t++;

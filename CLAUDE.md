@@ -16,8 +16,14 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
 - Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
   canvas (`src/title.js`).
-- Doors are oak slabs turned in 3D (`src/doors.js`, faces painted by `tools/art/door.mjs`); give a new doorway a
-  `leaf: { hinge, top }` in `src/rooms.js` and leave its leaf off the room painter. Candle light is a per-candle patch,
+- Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
+  `tools/art/door.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D slab (three.js)
+  only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it shuts behind him.
+  It hangs on the room-side face of its post and opens into the room, never covering its own jamb. Generated rooms
+  get their doors by themselves (kind by theme, the dread door before a boss); give a hand-made doorway a
+  `leaf: { hinge, top, kind?, out?, frame? }` in its `r.door(...)` and leave its leaf off the room painter. Only open
+  air (`bare`, `leaf: false`, the woods) has none. A new kind is a painter in `tools/art/door.mjs` plus a line in
+  `KINDS`. Candle light is a per-candle patch,
   never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
 - Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing
   hangs at head height, weapons are swung the way their kind is swung, the dead only claw up out of earth.

@@ -489,6 +489,12 @@ export function farCastle(w = 280, h = 190) {
 
 // ---------------------------------------------------------------- the house device and its banners
 const BELL = ['....x....', '...xXx...', '..xxxXx..', '..xxxXx..', '..xxxXx..', '.xxxxXXx.', '.xxxxXXx.', 'xxxxxxXXx', '.........', '...xX....'];
+// The back wall of a doorway's recess, where an open leaf comes to lie: the dark fill R[1] already laid there is cut
+// into courses (a dark joint, a faintly lit arris under it), so the leaf rests against masonry and not a void.
+export function recessWall(img, x0, x1, y0, y1, R) {
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (img.get(x, y) !== R[1]) continue; const row = Math.floor((y - y0) / 13), k = (y - y0) % 13, u = (x + (row % 2) * 9) % 18;
+    if (k === 12 || u === 0) img.px(x, y, R[0]); else if (k === 0 && u > 1) img.px(x, y, R[2]); }
+}
 export function bellDevice(img, cx, y, R = E.gold, b = 3) { BELL.forEach((row, j) => { for (let i = 0; i < 9; i++) { const ch = row[i]; if (ch !== '.') img.px(cx - 4 + i, y + j, idx(R, ch === 'X' ? b + 1 : b)); } }); }
 // cloth hangs in fixed folds (a tone per column), with a gold selvedge, a swallowtail and the bell
 const FOLD = [-1, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1, 0, 0];

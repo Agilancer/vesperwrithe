@@ -67,6 +67,7 @@ export function composeRoom(r) {
   const S = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; const i = y * W + x, m = r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
   const Sx = (x, y) => S(x, y) || (x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN));
   const out = { w: pw, h: ph, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: [], gen: true };
+  const kinds = (A && has('q0l') && themeMeta(r.theme).plats) || null;   // the area's other kinds of ledge (tools/art/plats.mjs)
   if (!A && isLazy(at) && !need(at)) { out.decoWait = at; return out; }   // a lazy tileset not in yet: painted again when it is
   // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
   const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = dm && dm.props ? placeDeco(r, dm, S) : [];
@@ -116,8 +117,11 @@ export function composeRoom(r) {
         if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
         if (r.earth && (n || !Sx(x, y - 2)) && r.earth.some(([a0, a1]) => x >= a0 && x <= a1) && has('ea0')) draw(t, at, (n ? 'eaN' : 'ea') + (x & 3), X, Y);   // bare earth, where the dead come up (src/phobos.js)
       } else if (g === T.PLAT && !r.bm[y * W + x]) {
-        const l = r.at(x - 1, y) === T.PLAT, rr = r.at(x + 1, y) === T.PLAT;
-        if (has('pm')) draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }
+        const l = r.at(x - 1, y) === T.PLAT, rr = r.at(x + 1, y) === T.PLAT, q = platKind(r, x, y, kinds);
+        if (q) { const n = q.x1 - q.x0 + 1, i = x - q.x0, k = 'q' + q.k;
+          draw(t, at, k + (n === 1 ? 's' : i === 0 ? 'l' : i === n - 1 ? 'r' : n % 2 && i === (n - 1) / 2 ? 'c' : i % 2 ? 'm' : 'a'), X, Y);
+          if (q.chain && (i === 0 || i === n - 1)) for (const cx of n === 1 ? [2, 10] : [i ? 10 : 2]) for (let yy = y - 1; yy >= q.chain; yy--) draw(t, at, 'qchain', X + cx, yy * TILE); }
+        else if (has('pm')) draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }
       } else if (g === T.UP || g === T.DOWN) {
         if (has('up')) { r.treads = 4; draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); } else for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }
       }
@@ -130,6 +134,24 @@ export function composeRoom(r) {
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return out;
+}
+// Which kind of ledge a run of T.PLAT is painted as (tools/art/plats.mjs; the same every visit): one of the area's kinds
+// that has the air it needs under it, or none (the tileset's plain ledge) for a run built into the masonry at an end,
+// a trapdoor, a ledge someone may break, or one in five of the rest (the kinds are taken in turn down a room, so a shaft shows them all). A kind on chains needs a vault straight over both
+// its ends, no more than twelve rows up. Hands back { k, x0, x1, chain: the row its chains run up to }.
+function platKind(r, x, y, kinds) {
+  if (!kinds) return null; const W = r.w, H = r.h, g = (a, b) => (a < 0 || a >= W || b < 0 || b >= H ? T.SOLID : r.g[b * W + a]);
+  let x0 = x, x1 = x; while (g(x0 - 1, y) === T.PLAT) x0--; while (g(x1 + 1, y) === T.PLAT) x1++;
+  const memo = r.platK || (r.platK = {}), key = x0 + ',' + y; if (key in memo) return memo[key];
+  let pick = null;
+  if (g(x0 - 1, y) === T.AIR && g(x1 + 1, y) === T.AIR) {
+    let free = 0; for (let d = 1; d <= 2; d++) { let ok = true; for (let i = x0; i <= x1; i++) if (g(i, y + d) !== T.AIR || r.bm[y * W + i]) ok = false; if (!ok) break; free = d; }
+    const up = (i) => { for (let yy = y - 1; yy >= Math.max(0, y - 12); yy--) { const c = g(i, yy); if (c === T.SOLID) return yy + 1; if (c !== T.AIR) return -1; } return -1; };
+    const top = up(x0) >= 0 && up(x0) === up(x1) ? up(x0) : -1, R = rng(hashStr(r.id + ':plat:' + key));
+    const fit = kinds.map((k, i) => ({ ...k, k: i })).filter((k) => k.deep <= free && (!k.chain || (top >= 0 && top < y)));
+    if (fit.length && R() > 0.2) { const k = fit[(hashStr(r.id + ':plats') + (r.platN = (r.platN || 0) + 1)) % fit.length]; pick = { k: k.k, x0, x1, chain: k.chain ? top : 0 }; }
+  }
+  return (memo[key] = pick);
 }
 // Where an area's props stand in a room: the same places every visit (seeded by the room's id). Each prop says where it
 // goes (at): 'floor' stands on solid ground; 'wall' hangs on the back wall, its foot two to six rows over a floor;
