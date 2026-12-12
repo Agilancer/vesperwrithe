@@ -16,6 +16,7 @@ import { unlock, sfx, music } from './audio.js';
 import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
+import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -191,6 +192,7 @@ function render() {
   drawProps(w, cx, cy);
   drawFx(w, cx, cy, false);
   drawDecals(w, G.decals, cx, cy);
+  drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(w, cx, cy);
   drawDrops(w, cx, cy);
   drawEnemies(w, cx, cy);
@@ -199,6 +201,7 @@ function render() {
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
   drawLayer(w, 'front', cx, cy);
+  drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark) drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
