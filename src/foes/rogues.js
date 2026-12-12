@@ -100,7 +100,7 @@ B.hedgeknife = { poise: 0.25,
   ev(e, F, n, x, y) { if (n === 'knife') { const [vx, vy] = aimAt(x, y, F, 4.4, -26); F.shoot(e, { x, y, vx, vy: vy - 0.6, g: 0.05, r: 4, stick: 40, parry: true, set: KNIFE, draw: drawAngled, life: 120 }); F.sfx('swing'); } },
 };
 // the cutpurse: runs at you bent low with his hand out; if the hand finds you he has your purse and is off with it
-B.snatcher = { poise: 0.15,
+B.waylayer = { poise: 0.15,
   free(e, F) {
     if (e.loot) { play(e, F, 'flee', 'flee'); e.face = -sgn(F.dx(e)); return; }
     if (!aware(e, F)) { if (e.state !== 'idle') rest(e, F); return; }
@@ -131,7 +131,7 @@ const K = (name, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas: ['wood
 const kinds = {
   footpad: K('Gallows Footpad', 26, 10, 0, 12, [2, 7], 8, 52, { weak: ['thrust', 'fire'] }),
   hedgeknife: K('Hedge-Knife', 18, 8, 0, 11, [2, 6], 8, 52, { weak: ['slash', 'fire'] }),
-  snatcher: K('Cutpurse', 12, 4, 0, 8, [1, 4], 7, 44, { weak: ['slash', 'crush'] }),
+  waylayer: K('Waylayer', 12, 4, 0, 8, [1, 4], 7, 44, { weak: ['slash', 'crush'] }),
   poacher: K('Poacher', 20, 10, 0, 13, [3, 8], 8, 52, { weak: ['slash', 'storm'], rare: 0.3 }),
 };
 

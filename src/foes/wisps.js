@@ -49,7 +49,7 @@ export default family('wisps', 'The Ghosts of the Wood', {
       F.fly(e, F.p.x, F.p.y + 2, 0.03, 0.6); if (e.state !== 'move') go(e, F, 'move');
     },
   },
-  hanged: {
+  gallowshade: {
     name: 'Hanged Shade', areas: ['woods'], hp: 22, atk: 9, def: 0, xp: 12, gold: [1, 6], w: 7, h: 40, spawn: 'air', fly: true, ghost: true, touch: 0.3, bloodless: true,
     weak: ['holy', 'fire', 'slash'], resist: ['dark', 'thrust'], immune: ['blood'], bits: ['#170c2a', '#311e4c', '#896ea8', '#c2b0d6'],
     shots: { noose: { n: 4, dur: 3 } },

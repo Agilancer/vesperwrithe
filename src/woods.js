@@ -213,7 +213,7 @@ const BUILD = {
     k.bough(57, 63, 13); k.bough(64, 70, 9);
     k.ent('chest', 41, 19, { item: 'gold', id: 'woods_3:gold' });
     k.foe('hedgeknife', 54, 16); k.foe('footpad', 32, 19);
-    k.zones(2, 77, ['footpad', 'snatcher', 'hedgeknife', 'poacher'], { max: 2, every: 240, not: [[50, 58]] });
+    k.zones(2, 77, ['footpad', 'waylayer', 'hedgeknife', 'poacher'], { max: 2, every: 240, not: [[50, 58]] });
   },
   // Rootfall Hollow: the ground falls away into a sinkhole and climbs out again; a low way under the roots to a sett
   woods_4(k) {
@@ -278,7 +278,7 @@ const BUILD = {
     k.ent('candle', 14, 19); k.ent('candle', 25, 19);
     k.sign(19, 'A SHRINE OF THE FOUR WATCHES. WHILE ITS BELL RANG, THE DEAD OF THE WOOD KEPT THEIR BEDS.', 18);
     k.zones(2, 38, ['mourner', 'walker'], { max: 1, every: 300 });
-    k.air(2, 38, 19, ['woodwraith', 'hanged']);
+    k.air(2, 38, 19, ['woodwraith', 'gallowshade']);
   },
   // the Twisted Grove: a ravine, a cave at its foot that leads to the shrine's crypt, a hanging tree over it
   woods_8(k) {
@@ -329,7 +329,7 @@ const BUILD = {
     k.tree(6); k.tree(30); k.sapling(44); k.sapling(60);
     k.stand('milestone', 66); k.sign(66, 'PHOBOS. THE CITY STATE KEEPS ITS GATES, AND ITS GATES KEEP THE WOOD OUT.');
     k.stand('cart', 52);
-    k.zones(2, 70, ['footpad', 'snatcher'], { max: 1, every: 320 });
+    k.zones(2, 70, ['footpad', 'waylayer'], { max: 1, every: 320 });
   },
   // the sett under the roots of Rootfall Hollow: what the badgers left, and what the thieves hid
   woods_sett(k) {

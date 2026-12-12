@@ -88,7 +88,7 @@ def('hedgeknife', { coat: DK, sleeve: DK, skin: SK, legs: LE, foot: ['boot', LE.
 
 // ---- Cutpurse: a boy in a cap, quick and thin. He runs at you bent low, a hand out for your purse; he takes it and
 // runs with it held high (kill him and it falls)
-def('snatcher', { k: 0.88, coat: RAG, sleeve: RAG, skin: SK, legs: HID, foot: ['shoe', LE.slice(0, 4)], hand: 'open', glove: SK,
+def('waylayer', { k: 0.88, coat: RAG, sleeve: RAG, skin: SK, legs: HID, foot: ['shoe', LE.slice(0, 4)], hand: 'open', glove: SK,
   head: head({ skin: SK, hair: HERO.hair, cut: 'crop', over: cap(FG.mustard) }) }, () => {
   const base = sc({ ...B0, an: [20, 50], af: [-10, 40], lean: 6, wn: null }, 0.88);
   const run = walk({ ...base, lean: 22, curl: 6 }, { n: 6, stride: 26, lift: 6, bob: 1.4, dur: 4, fx: (ph) => ({ an: [60 - cyc(ph) * 50, 70], af: [-30 + cyc(ph) * 50, 70], sway: syc(ph) * 2 }) });

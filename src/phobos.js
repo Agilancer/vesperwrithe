@@ -25,17 +25,17 @@ const MID = CW / 2, HX = MID - 3;
 // shapes: [w, h, weight] of the rooms it grows (streets are one storey and long, towers one cell wide and tall)
 const STREETS = [[3, 1, 5], [4, 1, 4], [2, 1, 3], [5, 1, 1], [1, 1, 3], [1, 2, 2], [1, 3, 1], [2, 2, 1]];
 export const DISTRICTS = [
-  { id: 'barbican', name: 'The Barbican', lv: 1, box: [-33, -2, 6, 7], target: 30, gives: 'ph_winch', hub: [4, 1], shapes: STREETS },
-  { id: 'chainmarket', name: 'The Chainmarket', lv: 2, box: [-27, -3, 8, 8], target: 44, gives: 'ph_curfew', hub: [4, 1], shapes: STREETS },
-  { id: 'cinder', name: 'The Cinder Quarter', lv: 2, box: [-34, -13, 11, 11], target: 50, gives: 'ph_pennyless', hub: [3, 1], shapes: STREETS },
-  { id: 'rookeries', name: 'The Rookeries', lv: 2, box: [-34, 5, 11, 10], target: 50, gives: 'ph_rook', hub: [3, 1], shapes: [[3, 1, 4], [4, 1, 3], [2, 1, 2], [1, 2, 3], [1, 3, 3], [1, 4, 1], [2, 2, 2], [1, 1, 1]] },
-  { id: 'barracks', name: 'Barracks Ward', lv: 3, box: [-19, -4, 9, 9], target: 46, gives: 'ph_parade', hub: [4, 1], shapes: STREETS },
-  { id: 'boneyards', name: 'The Bone Yards', lv: 3, box: [-23, -14, 10, 10], target: 50, gives: 'ph_charnel', hub: [4, 1], shapes: [[3, 1, 5], [4, 1, 4], [5, 1, 2], [2, 1, 3], [1, 1, 3], [1, 2, 2], [2, 2, 1]] },
-  { id: 'wharf', name: 'The Drowned Wharf', lv: 3, box: [-23, 5, 10, 4], target: 26, gives: 'ph_sluice', hub: [3, 1], shapes: [[3, 1, 5], [4, 1, 3], [2, 1, 3], [5, 1, 1], [1, 1, 2], [1, 2, 1]] },
-  { id: 'tanners', name: "Tanners' Steps", lv: 4, box: [-23, 9, 10, 6], target: 40, gives: 'ph_quiet', hub: [3, 1], shapes: STREETS },
-  { id: 'magesrise', name: "Mages' Rise", lv: 4, box: [-13, -14, 11, 10], target: 50, gives: 'ph_wards', hub: [3, 1], shapes: [[3, 1, 4], [2, 1, 3], [4, 1, 2], [1, 3, 3], [1, 4, 2], [1, 2, 2], [2, 2, 1], [1, 1, 2]] },
-  { id: 'dukesrow', name: "Dukes' Row", lv: 4, box: [-13, 5, 12, 10], target: 54, gives: 'ph_gilded', hub: [4, 1], shapes: STREETS },
-  { id: 'approach', name: 'The Castle Approach', lv: 5, box: [-10, -4, 9, 9], target: 42, gives: null, hub: [3, 1], shapes: [[3, 1, 3], [2, 1, 3], [4, 1, 2], [1, 2, 3], [2, 2, 3], [1, 3, 1], [3, 2, 1]] },
+  { id: 'barbican', name: 'The Barbican', lv: 1, box: [-33, -2, 6, 7], target: 6, gives: 'ph_winch', hub: [4, 1], shapes: STREETS },
+  { id: 'chainmarket', name: 'The Chainmarket', lv: 2, box: [-27, -3, 8, 8], target: 9, gives: 'ph_curfew', hub: [4, 1], shapes: STREETS },
+  { id: 'cinder', name: 'The Cinder Quarter', lv: 2, box: [-34, -13, 11, 11], target: 10, gives: 'ph_pennyless', hub: [3, 1], shapes: STREETS },
+  { id: 'rookeries', name: 'The Rookeries', lv: 2, box: [-34, 5, 11, 10], target: 10, gives: 'ph_rook', hub: [3, 1], shapes: [[3, 1, 4], [4, 1, 3], [2, 1, 2], [1, 2, 3], [1, 3, 3], [1, 4, 1], [2, 2, 2], [1, 1, 1]] },
+  { id: 'barracks', name: 'Barracks Ward', lv: 3, box: [-19, -4, 9, 9], target: 9, gives: 'ph_parade', hub: [4, 1], shapes: STREETS },
+  { id: 'boneyards', name: 'The Bone Yards', lv: 3, box: [-23, -14, 10, 10], target: 10, gives: 'ph_charnel', hub: [4, 1], shapes: [[3, 1, 5], [4, 1, 4], [5, 1, 2], [2, 1, 3], [1, 1, 3], [1, 2, 2], [2, 2, 1]] },
+  { id: 'wharf', name: 'The Drowned Wharf', lv: 3, box: [-23, 5, 10, 4], target: 6, gives: 'ph_sluice', hub: [3, 1], shapes: [[3, 1, 5], [4, 1, 3], [2, 1, 3], [5, 1, 1], [1, 1, 2], [1, 2, 1]] },
+  { id: 'tanners', name: "Tanners' Steps", lv: 4, box: [-23, 9, 10, 6], target: 8, gives: 'ph_quiet', hub: [3, 1], shapes: STREETS },
+  { id: 'magesrise', name: "Mages' Rise", lv: 4, box: [-13, -14, 11, 10], target: 10, gives: 'ph_wards', hub: [3, 1], shapes: [[3, 1, 4], [2, 1, 3], [4, 1, 2], [1, 3, 3], [1, 4, 2], [1, 2, 2], [2, 2, 1], [1, 1, 2]] },
+  { id: 'dukesrow', name: "Dukes' Row", lv: 4, box: [-13, 5, 12, 10], target: 11, gives: 'ph_gilded', hub: [4, 1], shapes: STREETS },
+  { id: 'approach', name: 'The Castle Approach', lv: 5, box: [-10, -4, 9, 9], target: 8, gives: null, hub: [3, 1], shapes: [[3, 1, 3], [2, 1, 3], [4, 1, 2], [1, 2, 3], [2, 2, 3], [1, 3, 1], [3, 2, 1]] },
 ];
 // Where each district is entered from and through what: a gatehouse of two cells with the city's gate across it. A
 // room of the district it is entered from (a stub, set down before anything grows) opens into it through a side door

@@ -102,7 +102,7 @@ export const KINDS = {
       };
     },
     shots: { wail } },
-  hanged: { name: 'Hanged Shade', cell: [64, 72, 30, 64], base: { y: 0, sw: 0, loll: 2 }, draw: ghostly(hangedDraw), finish: { clip: false },
+  gallowshade: { name: 'Hanged Shade', cell: [64, 72, 30, 64], base: { y: 0, sw: 0, loll: 2 }, draw: ghostly(hangedDraw), finish: { clip: false },
     anims() {
       return {
         idle: { loop: true, frames: cycle(4, 12, (t) => ({ y: S(t) * 1.2, sw: S(t) * 0.6, loll: 2 + S(t) * 0.6 })) },
