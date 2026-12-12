@@ -48,10 +48,11 @@ export const SMITHY = {
   const r = town('bellmourn_market', 'Bellmourn Market', 120, 25, 1, 1, 3, 1, { start: [3 * TILE, F * TILE] });
   r.door(0, 18, 1, 5, 'bellmourn_lodge', 38, F, { leaf: { hinge: 30, top: 18 * TILE + 2 } });
   r.door(119, 16, 1, 7, 'bellmourn_smithy', 1, F);
+  r.solid(0, 0, 0, 17);                         // the lodge's end wall over its door
   r.solid(35, 21, 37, 22); r.plat(38, 40, 21);  // a stack of crates and the cart's bed beside it
-  r.plat(33, 38, 16);                           // the cloth merchant's balcony over them
-  r.solid(70, 21, 71, 22);                      // barrels by the well
-  r.plat(66, 75, 15);                           // the well house's roof ridge... the gallery of the old guildhall
+  r.plat(33, 38, 17);                           // the cloth merchant's balcony over them
+  r.solid(70, 21, 71, 22);                      // the tun before the guildhall's arcade
+  r.plat(67, 78, 17);                           // the gallery of the old guildhall
   for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 46], ['wren', 62], ['zafir', 81], ['jamie', 97], ['fortunato', 111]]) r.ent('folk', x, F, { who });
   r.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
 }
@@ -62,8 +63,8 @@ export const SMITHY = {
   r.door(79, 16, 1, 7, 'bellmourn_cathedral', 1, 48);
   r.ent('folk', 26, F, { who: 'homunculus', smith: true });
   r.ent('folk', 50, F, { who: 'dusty' });
-  r.solid(64, 21, 66, 22); r.plat(62, 63, 21);  // the coal heap and the step onto it... a woodpile
-  r.plat(60, 70, 15);                           // the lean-to roof over the woodpile
+  r.solid(64, 21, 66, 22); r.plat(62, 63, 21);  // the coal bunker and the stacked logs beside it
+  r.plat(60, 70, 17);                           // the roof of the fuel store over them
 }
 // ---------------------------------------------------------------- the cathedral
 {
