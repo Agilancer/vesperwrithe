@@ -406,7 +406,7 @@ export function kin(k, K, p, o = {}) {
   if (K.back) k.part(() => K.back(k, g, p, T), { sep: K.backSep ?? sep });
   const farArm = () => arm(g.armF, true);
   if (!p.afFront) k.part(farArm, { sep });
-  k.part(() => leg(g.legF, true), { sep }); k.part(() => leg(g.legN, false), { sep });
+  if (K.legs !== false) { k.part(() => leg(g.legF, true), { sep }); k.part(() => leg(g.legN, false), { sep }); }
   if (K.lower) k.part(() => K.lower(k, g, p, T), { sep: K.lowerSep ?? sep });
   k.part(() => { const br = p.br || 0, wd = B.wd || 0, belly = B.belly || 0, c0 = F.P(bodyPt(g, 8 * tk, 0)), r = 22 * tk + 8 + wd;
     k.L.fill(c0[0] - r, c0[1] - r, c0[0] + r, c0[1] + r, (x, y) => {

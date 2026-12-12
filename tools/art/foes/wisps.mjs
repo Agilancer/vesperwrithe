@@ -5,7 +5,8 @@
 //                 wails (a ring of sound) and fades to nothing
 //   Hanged Shade  one of the gibbet's dead walking the wood with the broken rope still round its neck: it casts the
 //                 noose end at him
-import { fr, cycle, fade, bakeFamily, add, sub, vlerp, ray, perp, unit, loc, S, Cc, INK, WHITE, hash, bayer, bez } from './_elements.mjs';
+import { fr, cycle, fade, bakeFamily, add, sub, vlerp, ray, perp, unit, loc, S, Cc, INK, WHITE, hash, bayer, bez, kin, beastHead, planes, HB0 } from './_elements.mjs';
+import { heroAnim } from '../humanoid.mjs';
 import { FOES_DEAD as D, ENV, ZOMBIE as Z, FOES_BEASTS as BE } from '../palette.mjs';
 
 const EC = D.ecto, GH = D.ghost, GV = D.ghostV, HEMP = D.hemp, LEAF = BE.leaf, TWIG = BE.bark;
@@ -44,23 +45,44 @@ function wraithDraw(k, p) {
   }, { sep: INK });
 }
 // ------------------------------------------------------------------------------------------------ Hanged Shade
-// a thin grey-violet man in a shirt, feet trailing (it does not walk), head lolling, the rope round its neck
+// A hanged man, and a man still: above the waist he is built as the hero is (tools/art/foes/_elements.mjs kin: his trunk
+// and shoulders, his arms, a head pixelled on his skull, gone gaunt), in the shirt he was hanged in, the rope round his
+// neck. Below the waist he thins away: the legs trail, toes down, and are not there at the ends. The noose's end is
+// cast with the hero's own throw (humanoid.mjs heroAnim 'throw_stand').
+const SHADE_HEAD = { shut: [
+  '........12221...',
+  '.......1222221..',
+  '......122smmll..',
+  '......12ssmmllL.',
+  '......1assmmrrr.',
+  '......1aslLsoeo.',
+  '......1aaslsmllL',
+  '.......aaassall.',
+  '.......aasssqql.',
+  '.......aaassmm..',
+  '........aaassm..',
+  '........aasms...'] };
+const SHADE = {
+  B: { ...HB0, wd: -0.5, k: 0.86 }, R: { skin: GV, arm: GH, hand: GV }, si: 2, sep: GV[0], legs: false, neckW: 4.2,
+  head: beastHead(SHADE_HEAD, { 1: GV[0], 2: GV[1], a: GV[1], s: GV[2], m: GV[3], l: GV[4], L: GV[5], r: GV[0], o: INK, e: EC[4], q: INK }), hand: () => 'slack', handOff: 1.4,
+  // the shirt: his planes on the parchment of it, torn off ragged at the waist
+  torso: (c) => (c.u < 1.4 && ((c.x >> 1) & 1) ? 0 : c.u < 2.6 ? GH[1] : c.u > 14.4 && c.v > c.e && c.v < c.e + 1.8 ? GV[3] : planes(GH, c, 2)),
+  // the legs, trailing behind and below, gone to nothing at the feet
+  back: (k, g, p) => { const sw = p.sw || 0; for (const s of [-1, 1]) { const hp = add(g.hip, [s * 1.6, 0]), kn = add(hp, [-3 - sw * 1.4 + s, 11]), ft = add(kn, [-4 - sw * 2.4, 10]);
+    k.tube([hp, kn, ft], [5.4, 4, 2], GV, { i: s > 0 ? 2 : 1, fn: (q, u, t, x, yy) => (u > 9 && bayer(x, yy) < (u - 9) / 11 ? 0 : undefined) }); } },
+  // the rope: a turn round the neck, the knot under the ear, the long end down the back of him or run out to the casting hand
+  over: (k, g, p) => { const nk = add(g.neck, g.up, 1.2), kn = add(add(nk, g.fr, -3.6), g.up, 1), h = g.armN.hand;
+    k.tube([add(nk, g.fr, -3.6), add(nk, g.fr, 3.8)], [3, 3], HEMP, { i: 3, flat: true }); k.ball(kn, 2.2, 2.2, HEMP, { i: 4 });
+    if (p.rope === 'hand') { k.tube(bez(kn, add(kn, [-7, 12]), h, 6), [1.8, 1.8], HEMP, { i: 3 }); k.tube([h, add(h, ray(p.ra ?? 80), 7)], [1.6, 1], HEMP, { i: 4 }); }
+    else if (p.rope !== 'gone') k.tube(bez(kn, add(kn, [-8 - (p.sw || 0) * 2, 6]), add(kn, [-7 - (p.sw || 0) * 4, 21]), 5), [2, 1.6], HEMP, { i: 3 }); k.mark('fire', h); },
+  overSep: INK,
+};
+const TH = heroAnim('throw_stand').map((h) => h.pose);
+// p: y (the bob), sw (how far the legs and the rope stream), loll (the head: 'down' when it hangs), th (a frame of the throw)
 function hangedDraw(k, p) {
-  const y = p.y || 0, sw = p.sw || 0, nk = [1, -40 + y], hd = add(nk, [1 + (p.loll || 0), -5]), cast = p.cast || 0;
-  k.part(() => {   // legs, trailing, toes down, fading out
-    for (const s of [-1, 1]) { const hp = [s * 1.5, -24 + y], kn = add(hp, [-2 - sw + s, 9]), ft = add(kn, [-3 - sw * 2, 9]); k.tube([hp, kn, ft], [3.4, 2.6, 1.6], GV, { i: s > 0 ? 2 : 1, fn: (q, u, t, x, yy) => (u > 12 && bayer(x, yy) < (u - 12) / 8 ? 0 : undefined) }); }
-  }, { sep: GV[0] });
-  k.part(() => {   // the shirt and the body in it
-    k.poly([[-5, -40 + y], [5, -40 + y], [6, -24 + y], [3, -21 + y], [-2, -23 + y], [-6, -22 + y]], D.parch, { i: 2 }); k.line([-1, -38 + y], [0, -26 + y], D.parch[1]);
-  }, { sep: GV[0] });
-  k.part(() => {   // the head lolling to one side, the rope's knot under the ear, the rope's end in its hand
-    k.ball(hd, 3.6, 4, GV, { i: 3, hi: true }); k.dot(add(hd, [1.6, -0.6]), EC[4], 1, 1); k.dot(add(hd, [2.4, 1.6]), INK, 2, 1); k.line(add(hd, [-3, -2]), add(hd, [1, -4]), GV[1]);
-    k.tube([add(nk, [-3, 0]), add(nk, [3, -1])], [2, 2], HEMP, { i: 3, flat: true }); k.ball(add(nk, [-3, -1]), 1.6, 1.6, HEMP, { i: 4 });
-    const sh = [3, -37 + y], ang = cast ? -60 + cast * 70 : 70, el = add(sh, ray(ang), 8), h = add(el, ray(ang + (cast ? -10 : 20)), 8);
-    k.tube([sh, el, h], [2.6, 2, 1.6], GV, { i: 3 }); k.ball(h, 1.6, 1.6, GV, { i: 4 });
-    const end = cast ? add(h, ray(ang - 20), 6) : add(h, [-1, 8]); k.tube(bez(add(nk, [-3, -1]), add(nk, [-8, 10]), h, 5), [1.4, 1.4], HEMP, { i: 3 }); k.tube([h, end], [1.4, 1], HEMP, { i: 4 });
-    k.mark('fire', h);
-  }, { sep: INK });
+  const t = p.th === undefined ? null : TH[p.th], sw = p.sw || 0;
+  kin(k, SHADE, { hip: [(t ? t.hip[0] * 0.5 : 0) - sw * 0.6, 25 + (p.y || 0)], lean: t ? t.lean * 0.7 : 5 + sw * 3, air: true, heroIK: true, fn: [3, 3, 0], ff: [-3, 3, 0], sw,
+    an: [2 + sw * 6, 10], af: [10 + sw * 5, 14], ...(t ? { hn: t.hn } : p.hold ? { hn: [4, 9] } : {}), hd: p.loll > 1 ? 14 : p.loll < -1 ? -16 : 0, rope: p.rope, ra: p.ra });
 }
 
 // the noose: a loop of rope flying at him (drawn at its frame, spinning)
@@ -102,15 +124,15 @@ export const KINDS = {
       };
     },
     shots: { wail } },
-  gallowshade: { name: 'Hanged Shade', cell: [64, 72, 30, 64], base: { y: 0, sw: 0, loll: 2 }, draw: ghostly(hangedDraw), finish: { clip: false },
+  gallowshade: { name: 'Hanged Shade', cell: [128, 128, 64, 112], base: { y: 0, sw: 0, loll: 2 }, draw: ghostly(hangedDraw), finish: { clip: false },
     anims() {
       return {
-        idle: { loop: true, frames: cycle(4, 12, (t) => ({ y: S(t) * 1.2, sw: S(t) * 0.6, loll: 2 + S(t) * 0.6 })) },
-        move: { loop: true, frames: cycle(4, 8, (t) => ({ y: S(t) * 1.2, sw: 1 + S(t) * 0.4, loll: 2.4 })) },
-        // the noose end swung back, round, and cast
-        attack: { hit: 3, frames: [fr(8, { cast: 0.1, loll: 1 }), fr(12, { cast: 0.4, loll: 0, y: -1 }), fr(4, { cast: 0.8, loll: -1 }), fr(4, { cast: 1.3, loll: -1, sw: -0.6 }), fr(14, { cast: 1.3, loll: 0 }), fr(8, { cast: 0 })] },
+        idle: { loop: true, frames: cycle(4, 12, (t) => ({ y: S(t) * 1.2, sw: S(t) * 0.3, loll: 2 })) },
+        move: { loop: true, frames: cycle(4, 8, (t) => ({ y: S(t) * 1.2, sw: 1 + S(t) * 0.3, loll: 2.4 })) },
+        // the rope's end taken in the hand, drawn back to the ear (the tell, held), brought over, and cast
+        attack: { hit: 3, frames: [fr(8, { hold: 1, rope: 'hand', loll: 0, ra: 100 }), fr(12, { th: 0, rope: 'hand', ra: 170, loll: 0, y: -1 }), fr(4, { th: 1, rope: 'hand', ra: -120, loll: -2 }), fr(4, { th: 2, rope: 'gone', loll: 0, sw: -0.4 }), fr(14, { th: 3, rope: 'gone', loll: 0 }), fr(8, { th: 5, rope: 'gone', loll: 2 })] },
         hurt: { frames: [fr(3, { sw: -1, loll: -2 }), fr(8, { sw: 0.4 })] },
-        death: { frames: [fr(6, { loll: 4, y: -2 }), ...fade(fr(5, { loll: 4, y: -3, sw: 1 }), 5, 5)] },
+        death: { frames: [fr(6, { loll: -2, y: -2 }), ...fade(fr(5, { loll: -2, y: -3, sw: 1 }), 5, 5)] },
       };
     },
     shots: { noose } },
