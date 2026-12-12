@@ -29,6 +29,7 @@ export default {
     L(Math.round(W * 0.2), 5, F0 - 4);
     L(Math.round(W * 0.32), 5, F0 - 8);
     if (F0 - 12 - 5 >= 1) A.plat(Math.round(W / 2) - 4, Math.round(W / 2) + 3, F0 - 12);
+    if (F0 - 16 - 5 >= 1) L(Math.round(W * 0.32), 5, F0 - 16);   // the top pair, a jump up from the middle ledge
   },
 
   init(e, F) {

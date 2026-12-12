@@ -21,14 +21,16 @@ export default {
   hp: 240, atk: 16, def: 5, xp: 560, gold: [100, 170], w: 30, h: 140, touch: 0.4, armour: true,
   weak: ['ice', 'crush'], resist: ['fire', 'slash'],
 
-  // ---- the casting floor: two pits of molten iron, a ledge over each and a higher one beside it
+  // ---- the casting floor: two pits of molten iron, a ledge over each and a higher one beside it; over the middle of
+  // the hall the gantries climb in two more tiers, a jump apart
   arena(r, A) {
-    const F0 = A.floor, W = A.W;
-    for (const f of PITS) {
-      const x0 = Math.round(W * f) - 2; A.air(x0, F0, x0 + 3, F0); A.liquid('lava', x0, F0, x0 + 3, F0);
-      A.plat(x0 - 1, x0 + 4, F0 - 4);
-      const up = f < 0.5 ? x0 + 7 : x0 - 8; A.plat(up, up + 5, F0 - 8);
-    }
+    const F0 = A.floor, W = A.W, L = (x0, w, y) => { A.plat(x0, x0 + w, y); A.plat(W - 1 - x0 - w, W - 1 - x0, y); };
+    const x0 = Math.round(W * PITS[0]) - 2;
+    for (const x of [x0, W - 4 - x0]) { A.air(x, F0, x + 3, F0); A.liquid('lava', x, F0, x + 3, F0); }
+    L(x0 - 1, 5, F0 - 4);                       // a ledge over each pit
+    L(x0 + 7, 5, F0 - 8);                       // and a higher one beside it, inwards
+    L(x0 + 16, 5, F0 - 12);                     // the gantries
+    if (F0 - 16 - 5 >= 1) { const m = Math.round(W / 2); A.plat(m - 6, m + 5, F0 - 16); }
   },
 
   init(e, F) {

@@ -22,10 +22,13 @@ export default {
   hp: 220, atk: 14, def: 3, xp: 460, gold: [80, 140], w: 56, h: 96, touch: 0.4,
   weak: ['thrust', 'ice'], resist: ['fire'],
 
-  // ---- the beast house: a long hall, four ledges standing high over the floor (above its back when it charges)
+  // ---- the beast house: a long hall with viewing galleries in three tiers; the lowest stands above the beast's back
+  // when it charges (a Raven Step up from the floor), the others a jump apart over the gaps between
   arena(r, A) {
-    const F0 = A.floor, W = A.W;
-    for (const a of [14, 34, 50, 70]) A.plat(a, a + 5, F0 - 7);
+    const F0 = A.floor, W = A.W, at = (f, w, y) => { const x = Math.round(W * f - w / 2); A.plat(x, x + w - 1, y); };
+    for (const f of [0.14, 0.32, 0.5, 0.68, 0.86]) at(f, 6, F0 - 7);
+    for (const f of [0.23, 0.41, 0.59, 0.77]) at(f, 6, F0 - 11);
+    for (const f of [0.32, 0.68]) at(f, 6, F0 - 15);
   },
 
   init(e, F) {
@@ -193,14 +196,16 @@ function tickPatches(e, F) {
 function vault(e, F, n) {
   const p = F.p, W = F.G.rw;
   const xs = [F.clamp(p.x + F.rnd(-12, 12), 70, W - 70)]; for (let i = 1; i < n; i++) xs.push(F.rnd(90, W - 90));
-  xs.forEach((x, i) => { const y = F.floorAt(x, e.floor - 120, e.floor + 8); if (y !== null) e.rocks.push({ x, y, t: -46 - i * 8 }); });
+  // each falls on the first ledge or floor under it: its shadow lies there
+  xs.forEach((x, i) => { const y = F.floorAt(x, 44, e.floor + 8); if (y !== null) e.rocks.push({ x, y, t: -46 - i * 8 }); });
 }
 function tickRocks(e, F) {
   const top = 36;
   for (const r of e.rocks) {
     r.t++;
     if (r.t < 0 && r.t % 6 === 0) F.spawnFx('dust', r.x + F.rnd(-4, 4), top + 4);
-    if (r.t === 0) F.shoot(e, { x: r.x, y: top, vx: 0, vy: 1, g: 0.32, r: 8, dmg: Math.round(F.st(e).atk * 0.8), life: 120, k: F.irnd(0, 2), draw: (ctx, s, sx, sy, F2) => F2.drawFrame(ctx, s, 'rock_' + s.k, sx, sy, false, null),
+    if (r.t === 0) F.shoot(e, { x: r.x, y: top, vx: 0, vy: 1, g: 0.32, r: 8, dmg: Math.round(F.st(e).atk * 0.8), life: 120, k: F.irnd(0, 2), land: r.y, think: (s) => { if (s.y + s.vy + 6 >= s.land) s.dead = true; },
+      draw: (ctx, s, sx, sy, F2) => F2.drawFrame(ctx, s, 'rock_' + s.k, sx, sy, false, null),
       onEnd: (s, F2) => { F2.debris(s.x, s.y - 4, 7, ['#2c2a3a', '#4a4658', '#6a6478']); F2.sfx('thud'); } });
   }
   e.rocks = e.rocks.filter((r) => r.t <= 0);

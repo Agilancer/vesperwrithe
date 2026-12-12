@@ -21,21 +21,26 @@ export default {
   hp: 230, atk: 17, def: 4, xp: 620, gold: [110, 180], w: 16, h: 118, touch: 0.35, armour: true,
   weak: ['lightning', 'crush'], resist: ['thrust', 'slash'],
 
-  // ---- the works of the tower: ledges climbing both walls in a stagger, the middle of the floor left open
+  // ---- the works of the tower: ledges climbing both walls in a stagger, four tiles apart, the middle left open for the
+  // great pendulums; the top of the tower is left to their pivots and the wheels of the clock
   arena(r, A) {
     const F0 = A.floor, W = A.W;
-    for (let i = 1; F0 - 4 * i >= 6; i++) {
-      const y = F0 - 4 * i, x = i % 2 ? Math.round(W * 0.1) : Math.round(W * 0.2), w = 5;
+    for (let i = 1; F0 - 4 * i >= 12; i++) {
+      const y = F0 - 4 * i, x = i % 2 ? Math.round(W * 0.075) : Math.round(W * 0.16), w = 5;
       A.plat(x, x + w, y); A.plat(W - 1 - x - w, W - 1 - x, y);
-      if (i % 3 === 0 && y > 8) { const m = Math.round(W / 2) - 3; A.plat(m, m + 6, y); }   // a gallery over the middle now and then
     }
   },
 
   init(e, F) {
     const G = F.G, rw = G.rw; e.state = 'wait'; e.cd = 60; e.face = -1; e.phase = 1; e.last = []; e.hurtT = 0; e.floor = e.y;
-    const top = 2 * F.TILE, Lmax = e.y - 22 - top;
-    e.pends = [0.34, 0.66].map((f, i) => ({ x: Math.round(rw * f), y: top, L: 110, Lmax, a: 0, amp: 0, ph: i * Math.PI }));
-    e.wheels = [[0.5, 0.18], [0.27, 0.4], [0.73, 0.4]].map(([fx, fy], i) => ({ x: Math.round(rw * fx), y: Math.round(G.rh * fy), dir: i % 2 ? 1 : -1 }));
+    // the tower's great pendulums, stopped, their bobs hanging still over the hall (well over his head) until the knight
+    // winds the clock; they swing together, so there is always room to stand between them
+    const top = 2 * F.TILE, Lmax = e.y - 22 - top, L = Math.max(60, e.y - 300 - top);
+    e.pends = [0.344, 0.656].map((f) => ({ x: Math.round(rw * f), y: top, L, Lmax, a: 0, amp: 0, ph: 0 }));
+    // the wheels of the clock: three meshing in a column on the back wall between the middle pillars, each turning
+    // against the next
+    const mx = Math.round(rw / 2);
+    e.wheels = [e.y - 444, e.y - 380, e.y - 316].map((y, i) => ({ x: mx, y: Math.round(y), dir: i % 2 ? 1 : -1, spin: 0, vx: 0, vy: 0 }));
     e.box = [e.x - 16, e.y - 118, 32, 118];
   },
 
@@ -98,8 +103,9 @@ export default {
 
   draw(ctx, e, sx, sy, F) {
     const cx = e.x - sx, cy = e.y - sy;   // the camera
-    for (const w of e.wheels) F.drawFrame(ctx, e, 'wheel_' + ((((e.t >> 3) * w.dir) % 6) + 6) % 6, w.x - cx, w.y - cy, false, null);
+    for (const w of e.wheels) if (!w.broke) F.drawFrame(ctx, e, 'wheel_' + ((((w.fall ? w.spin : e.t >> 3) * w.dir) % 6) + 6) % 6, w.x - cx, w.y - cy, false, null);
     for (const q of e.pends) {
+      if (q.L < 24) continue;   // hauled up into the dark of the vault
       const b = bobAt(q), x0 = q.x - cx, y0 = q.y - cy, x1 = b[0] - cx, y1 = b[1] - cy;
       rod(ctx, x0, y0, x1, y1);
       F.drawFrame(ctx, e, 'pivot', x0, y0, false, null); F.drawFrame(ctx, e, 'bob', x1, y1, false, null);
@@ -123,7 +129,16 @@ export default {
     if (e.dt > 30 && e.dt < 90 && e.dt % 6 === 0) { e.bits.push({ x: e.x + F.rnd(-10, 10), y: e.y - F.rnd(50, 80), vx: F.rnd(-2.6, 2.6), vy: F.rnd(-4, -1.5), t: 0 }); F.spawnFx('spark', e.x + F.rnd(-16, 16), e.y - F.rnd(40, 90)); }
     if (e.dt === 70) { F.spawnFx('burst_big', e.x, e.y - 70); F.debris(e.x, e.y - 60, 16, ['#141c36', '#2e467a', '#a07024', '#f4d470']); F.sfx('hit'); }
     for (const g of e.bits) { g.t++; g.vy += 0.2; g.x += g.vx; g.y += g.vy; if (g.y > e.floor - 10) { g.y = e.floor - 10; g.vy *= -0.4; g.vx *= 0.7; } }
-    if (F.done(e) && e.dt > 120) F.gone(e);
+    // the clock dies with it: its wheels come off the wall one by one, fall, bounce once and break on the floor; the
+    // great pendulums swing down to stillness and are hauled up into the vault
+    e.wheels.forEach((w, i) => {
+      if (w.broke) return; if (!w.fall && e.dt === 20 + i * 12) { w.fall = true; w.vx = (i % 2 ? 1 : -1) * 0.6; F.sfx('tick'); F.spawnFx('spark', w.x, w.y); }
+      if (!w.fall) return; w.vy += 0.3; w.x += w.vx; w.y += w.vy; if (e.t % 3 === 0) w.spin++;
+      if (w.y > e.floor - 35) { w.y = e.floor - 35; F.shake(5); F.sfx('thud'); F.spawnFx('dust', w.x, e.floor - 4);
+        if (w.bounced) { w.broke = true; F.spawnFx('burst', w.x, w.y); F.debris(w.x, w.y, 12, ['#3a2216', '#6a4418', '#a07024', '#f4d470']); } else { w.bounced = true; w.vy = -w.vy * 0.35; w.vx *= 2; } }
+    });
+    if (e.dt > 60) for (const q of e.pends) q.L = Math.max(0, q.L - 9);
+    if (F.done(e) && e.dt > 120 && e.wheels.every((w) => w.broke)) F.gone(e);
   },
 };
 
@@ -141,9 +156,12 @@ function bobHit(e, F, r, m) {
 
 // ---- the gears: lobbed at him, then rolling along the floor they land on until a wall breaks them
 function gearShot(e, F, i) {
-  const p = F.p, h = anchor(e, F, 'fh'), x0 = e.x + h[0] * e.face, y0 = e.y + h[1], g = 0.2, T = 38 + i * 10;
-  const tx = F.clamp(p.x + i * 30 * e.face, 40, F.G.rw - 40), vx = (tx - x0) / T, vy = (p.y - 10 - y0 - 0.5 * g * T * T) / T;
-  F.shoot(e, { x: x0, y: y0, vx, vy, g, r: 9, dmg: Math.round(F.st(e).atk * 0.6), ghost: true, life: 420, roll: 0, d: Math.sign(vx) || e.face,
+  // an arc whose top clears his floor by a little (and never the tower's ceiling): up, then down onto him
+  const p = F.p, h = anchor(e, F, 'fh'), x0 = e.x + h[0] * e.face, y0 = e.y + h[1], g = 0.2, ty = p.y - 10;
+  const top = Math.max(3 * F.TILE, Math.min(y0, ty) - 50 - i * 24), up = y0 - top, down = ty - top;
+  const T = Math.sqrt((2 * up) / g) + Math.sqrt((2 * Math.max(0, down)) / g);
+  const tx = F.clamp(p.x + i * 34 * e.face, 40, F.G.rw - 40), vx = (tx - x0) / T, vy = -Math.sqrt(2 * g * up);
+  F.shoot(e, { x: x0, y: y0, vx, vy, g, r: 9, dmg: Math.round(F.st(e).atk * 0.6), ghost: true, parry: true, life: 480, d: Math.sign(vx) || e.face,
     think: (s, F2) => {
       if (s.rolling) {
         const fl = F2.floorAt(s.x, s.y + 4, s.y + 16); if (fl === null) { s.rolling = false; s.g = g; return; }
@@ -161,13 +179,20 @@ function tickPends(e, F, dying) {
   const p = F.p;
   for (const q of e.pends) {
     if (dying) { q.amp *= 0.985; }
-    else if (q.wake) { q.L = Math.min(q.Lmax, q.L + 4); if (q.L >= q.Lmax) q.amp = Math.min(0.24, q.amp + 0.002); }
+    else if (q.wake) { q.L = Math.min(q.Lmax, q.L + 4); if (q.L >= q.Lmax) q.amp = Math.min(0.18, q.amp + 0.0018); }
     q.ph += (Math.PI * 2) / 250; q.a = Math.sin(q.ph) * q.amp;
     if (!dying && q.amp > 0.05 && !p.dead) { const b = bobAt(q); if (F.overlap(hb(p), [b[0] - 15, b[1] - 15, 30, 30])) F.hurt(Math.round(F.st(e).atk * 0.8), b[0]); }
   }
 }
-// a pendulum's rod: a brass line two pixels wide with a dark edge under it, drawn a pixel at a time at whatever angle
+// a pendulum's rod: a brass line two pixels wide, dark at both edges, lit on the right (the light is from the upper
+// front); drawn as runs of rows at whatever angle it hangs, never as a rotated bitmap
 function rod(ctx, x0, y0, x1, y1) {
-  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
-  for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n); ctx.fillStyle = '#1a0e10'; ctx.fillRect(x - 1, y, 4, 1); ctx.fillStyle = '#a07024'; ctx.fillRect(x, y, 2, 1); ctx.fillStyle = '#f4d470'; ctx.fillRect(x, y, 1, 1); }
+  const n = Math.max(1, Math.round(y1 - y0)); let rx = Math.round(x0), ry = Math.round(y0), run = 0;
+  const put = (x, y, h) => { ctx.fillStyle = '#1a0e10'; ctx.fillRect(x - 1, y, 4, h); ctx.fillStyle = '#a07024'; ctx.fillRect(x, y, 2, h); ctx.fillStyle = '#f4d470'; ctx.fillRect(x + 1, y, 1, h); };
+  for (let i = 0; i <= n; i++) {
+    const x = Math.round(x0 + ((x1 - x0) * i) / n);
+    if (x !== rx) { put(rx, ry, run); rx = x; ry = Math.round(y0) + i; run = 0; }
+    run++;
+  }
+  put(rx, ry, run);
 }

@@ -18,13 +18,15 @@ export default {
   hp: 200, atk: 13, def: 2, xp: 420, gold: [70, 130], w: 26, h: 112, touch: 0.4, armour: true,
   weak: ['fire', 'slash'], resist: ['earth', 'thrust'],
 
-  // ---- the glasshouse: ledges up both sides, two grapple rings over the bed, and the bed itself in the middle
+  // ---- the glasshouse: potting galleries climbing both walls of the dome in a stagger, a jump apart; a gallery each side
+  // reaching in towards her bed, with a grapple ring above its end to swing over her and over the thorns; the bed itself
+  // in the middle
   arena(r, A) {
-    const F0 = A.floor, W = A.W;
-    for (const [a, b] of [[5, 11], [W - 12, W - 6]]) A.plat(a, b, F0 - 4);          // low ledges, one jump up
-    for (const [a, b] of [[13, 19], [W - 20, W - 14]]) A.plat(a, b, F0 - 9);        // middle ledges
-    for (const [a, b] of [[3, 9], [W - 10, W - 4]]) A.plat(a, b, F0 - 15);          // high ledges by the glass
-    A.ring(21, F0 - 18); A.ring(W - 22, F0 - 18);                                   // the rings: swing over her and over the thorns
+    const F0 = A.floor, W = A.W, L = (x0, w, y) => { A.plat(x0, x0 + w, y); A.plat(W - 1 - x0 - w, W - 1 - x0, y); };
+    const a = Math.round(W * 0.06), b = Math.round(W * 0.18);
+    for (let i = 1; i <= 8 && F0 - 4 * i >= 8; i++) L(i % 2 ? a : b, 6, F0 - 4 * i);   // the climb up the glass
+    const c = Math.round(W * 0.31); L(c, 5, F0 - 10);                                  // the galleries reaching in
+    const g = Math.round(W * 0.4), up = F0 - 17; A.ring(g, up); A.ring(W - 1 - g, up);   // the rings, over the bed's edge
   },
 
   init(e, F) {
@@ -185,7 +187,7 @@ function drawBramble(ctx, e, F, cx, cy) {
   if (!e.bramble) return; const W = F.G.rw;
   for (const [a, b] of BRAMBLE) {
     const x0 = a * W, x1 = b * W, left = a < 0.5, reach = (x1 - x0) * e.bramble, n = Math.floor(reach / 32);
-    for (let i = 0; i < n; i++) { const x = left ? x0 + i * 32 : x1 - (i + 1) * 32; if (x - cx < -40 || x - cx > F.G.vw + 8) continue; F.drawFrame(ctx, e, 'bramble_' + (i === 0 ? (left ? 3 : 2) : (i & 1)), x - cx, e.floor - cy, false, null); }
+    for (let i = 0; i < n; i++) { const x = left ? x0 + i * 32 : x1 - (i + 1) * 32; if (x - cx < -40 || x - cx > F.G.ww + 8) continue; F.drawFrame(ctx, e, 'bramble_' + (i === 0 ? (left ? 3 : 2) : (i & 1)), x - cx, e.floor - cy, false, null); }
     if (reach < x1 - x0 - 1) { const x = left ? x0 + n * 32 : x1 - (n + 1) * 32; F.drawFrame(ctx, e, 'bramble_4', x - cx, e.floor - cy, !left, null); }
   }
 }
