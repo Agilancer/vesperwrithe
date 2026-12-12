@@ -73,7 +73,8 @@ export const SMITHY = {
   r.door(0, 41, 1, 7, 'bellmourn_smithy', 78, F);
   r.door(39, 41, 1, 7, 'bellmourn_inn', 1, F);
   // the scaffold up the tower: boards he climbs to the belfry, where the bell hangs that tolls itself at midnight
-  for (const [x0, x1, y] of [[4, 9, 45], [11, 15, 42], [5, 10, 39], [12, 17, 36], [20, 25, 36], [27, 32, 33], [21, 26, 30], [14, 19, 27], [8, 12, 24], [14, 18, 21], [20, 25, 18], [13, 27, 14]]) r.plat(x0, x1, y);
+  // (the long stage on row 33 bridges the portal, so no pole stands in front of the doors)
+  for (const [x0, x1, y] of [[4, 9, 45], [11, 15, 42], [5, 10, 39], [11, 15, 36], [8, 31, 33], [24, 29, 30], [26, 31, 27], [20, 25, 24], [14, 19, 21], [20, 25, 18], [13, 27, 14]]) r.plat(x0, x1, y);
   r.ent('folk', 31, 48, { who: 'silas' });
   r.ent('chest', 24, 14, { item: 'dagger' });
 }
