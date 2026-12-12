@@ -107,7 +107,7 @@ export function composeRoom(r) {
     }
     // the masonry: the fill texture over every solid cell, then its exposed edges and corners
     // woods: a stretch of the wood has its own lip, slopes and boughs (frames named with the room's suffix r.edgeF, the lip in r.lipN variants)
-    const V = (n) => (r.edgeF && has(n + r.edgeF) ? n + r.edgeF : n), lipK = (x) => (r.lipN ? V('eN') + ((x * 7 + (x >> 2)) % r.lipN) : 'eN');
+    const V = (n) => (r.edgeF && has(n + r.edgeF) ? n + r.edgeF : n), lipK = (x) => (r.lipN ? V('eN') + ((x * 7 + (x >> 2)) % r.lipN) : V('eN'));
     const tp = patternOf(at, r.fillF || 'fill'); t.fillStyle = tp || '#45486e';   // a room may take another earth of its tileset (src/woods.js)
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE));
     for (let y = 0; y < H; y++) for (let x = cx0; x <= cx1; x++) {

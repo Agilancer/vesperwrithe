@@ -33,10 +33,10 @@ const P1 = {
     outline(img, OL); return [img, W >> 1, H - 1]; },
   // a scarecrow left standing in the last field: a pole, a cross-stick, a sack head under a slouch hat, a coat in rags
   scarecrow() { const W = 70, H = 112, img = new Img(W, H), cx = 35; post(img, cx - 2, 26, 4, H - 26, { b: 1 }); beam(img, 6, 40, 58, 4, { b: 1 });
-    img.poly([[cx - 16, 40], [cx + 16, 40], [cx + 20, 78], [cx + 8, 88], [cx - 4, 80], [cx - 14, 90], [cx - 20, 76]], (x, y) => idx(RAG, 1 + (x > cx + 4 ? 1 : 0) - (hash(x >> 2, y >> 3, 2) > 0.7 ? 1 : 0)));
+    img.poly([[cx - 16, 40], [cx + 16, 40], [cx + 20, 78], [cx + 8, 88], [cx - 4, 80], [cx - 14, 90], [cx - 20, 76]], (x, y) => idx(RAG, (x > cx + 4 ? 1 : 0) + (hash(x >> 2, y >> 3, 2) > 0.7 ? 0 : 1) - 1 + (x > cx + 12 ? 1 : 0)));
     for (const [x0, s] of [[6, -1], [64, 1]]) { for (let k = 0; k < 6; k++) R(img, x0 + s * (k % 3) - 1, 42 + k, 2, 7, THATCH[1 + (k % 2)]); R(img, x0 - (s < 0 ? 0 : 12), 38, 14, 8, RAG[1]); }
     img.ellipse(cx, 26, 8, 9, (x, y, u, v) => idx(SACK, 1 + (u > 0.2 ? 1 : 0) - (v > 0.5 ? 1 : 0))); R(img, cx - 4, 25, 2, 2, SACK[0]); R(img, cx + 2, 25, 2, 2, SACK[0]); R(img, cx - 3, 30, 6, 1, SACK[0]);
-    R(img, cx - 14, 16, 28, 3, RAG[1]); img.poly([[cx - 8, 16], [cx - 5, 5], [cx + 6, 7], [cx + 8, 16]], RAG[2]); for (let k = 0; k < 5; k++) R(img, cx - 6 + k * 3, 34, 2, 5, THATCH[2]);
+    R(img, cx - 14, 16, 28, 3, RAG[0]); img.poly([[cx - 8, 16], [cx - 5, 5], [cx + 6, 7], [cx + 8, 16]], RAG[1]); for (let k = 0; k < 5; k++) R(img, cx - 6 + k * 3, 34, 2, 5, THATCH[2]);
     crow(img, cx + 22, 39, true); outline(img, OL); return [img, cx, H - 1]; },
   // sheaves stooked in the stubble
   stook() { const W = 56, H = 46, img = new Img(W, H); for (const [x, l] of [[14, -5], [28, 0], [42, 5]]) { for (let j = 0; j < 38; j++) { const hw = j < 8 ? 3 + j * 0.5 : j < 14 ? 4 : 5 + (j - 14) * 0.16; for (let i = -hw; i < hw; i++) img.px(x + i + Math.round(l * (1 - j / 38)), 6 + j, idx(THATCH, j === 12 ? 0 : 1 + (i > 1 ? 1 : 0) + (hash((x + i) >> 1, j >> 3, 3) > 0.7 ? 1 : 0) - 1)); } }
@@ -189,8 +189,10 @@ const P4 = {
   // the porch posts that carry the roof he stands on (set under the ledge, 80 tall)
   porchpost() { const W = 16, H = 82, img = new Img(W, H); post(img, 5, 6, 6, H - 6, { R: WD, b: 2 }); for (let k = 0; k < 10; k++) { R(img, 1 + k * 0.4, 6 + k, 3, 2, WD[1]); R(img, 12 - k * 0.4, 6 + k, 3, 2, WD[3]); } R(img, 3, H - 5, 10, 5, ST[4]); R(img, 3, H - 5, 10, 1, ST[6]); outline(img, OL); return [img, 8, H - 1]; },
   // a trophy pole: wolves' skulls nailed up it, a warning or a boast
-  trophy() { const W = 26, H = 104, img = new Img(W, H); post(img, 11, 4, 4, H - 4, { R: BK, b: 3 }); for (const [y, s] of [[10, 1], [34, -1], [56, 1]]) { for (let j = 0; j < 8; j++) for (let i = 0; i < 12 - (j > 4 ? (j - 4) * 2 : 0); i++) img.px(13 + (s > 0 ? i - 3 : 3 - i), y + j, BONE[j === 0 ? 3 : (i > 6 ? 3 : 2)]); R(img, 13 + s * 2 - 1, y + 2, 2, 2, BONE[0]); for (let i = 0; i < 4; i++) img.px(13 + s * (6 + i), y + 7 + (i & 1), BONE[3]); }
-    outline(img, OL); return [img, 13, H - 1]; },
+  trophy() { const W = 34, H = 104, img = new Img(W, H); post(img, 15, 4, 4, H - 4, { R: BK, b: 3 });
+    for (const [y, s] of [[10, 1], [34, -1], [58, 1]]) { const cx = 17 + s * 3; img.ellipse(cx, y + 4, 6, 4.4, (x, yy, u, v) => idx(BONE, 2 + (v < -0.2 ? 1 : 0) - (v > 0.5 ? 1 : 0)));
+      for (let i = 0; i < 8; i++) for (let j2 = 0; j2 < 3 - (i > 5 ? 1 : 0); j2++) img.px(cx + s * (5 + i), y + 4 + j2, BONE[j2 === 0 ? 3 : 2]); R(img, cx + s * 1 - 1, y + 2, 3, 2, BONE[0]); for (const i of [7, 10]) { img.px(cx + s * i, y + 7, BONE[3]); img.px(cx + s * i, y + 8, BONE[2]); } R(img, 14, y + 2, 6, 1, ROPE[2]); }
+    outline(img, OL); return [img, 17, H - 1]; },
   // the wayside shrine of the Four Watches (about 124 tall): a little stone house for a bell, the bell green and bound
   shrine() { const W = 116, H = 126, img = new Img(W, H), cx = 58;
     drystone(img, 20, 44, 76, H - 44, 17, { b: 3, mask: (x, y) => x < 38 || x >= 78 || y < 60 }); for (let y = 60; y < H; y++) for (let x = 38; x < 78; x++) { const dx = Math.abs(x + 0.5 - cx), inA = y > 80 || Math.hypot(dx, 80 - y) < 20; img.px(x, y, inA ? (x > 72 ? ST[1] : EA[0]) : idx(ST, 3 + ((x + y) % 9 === 0 ? -1 : 0))); }

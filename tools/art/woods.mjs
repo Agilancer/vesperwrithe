@@ -8,7 +8,7 @@
 // woods_props.mjs (the set pieces). Rules (docs/ART_BIBLE.md): master ramps only, one light (the moon, upper right),
 // hard bands, clusters, nothing rotated or scaled, no blending. Warm light only at a fire or a lantern, and close to it.
 import { Img, Atlas, hash, rng, clamp, lerp, fbm, bayer } from './px.mjs';
-import { mod, idx, cylTone, trunk, knot, branch, leaves, fringe, hang, boulder, logSide, logEnd, outline, veilImg,
+import { mod, idx, cylTone, trunk, knot, branch, leaves, fringe, hang, boulder, drystone, logSide, logEnd, outline, veilImg,
   EA, GR, ST, WD, IR, BK, LF, RT, MO, CL, MN, FOL, OLV, BIR, YEW, CHAR, ASH, GRAVE, AUT, ROPE, GROT, BONE, RAG, DIRT, FLAME, HEATH, OL, NW, E, Z } from './woods_kit.mjs';
 import * as T from './woods_trees.mjs';
 import { PROPS } from './woods_props.mjs';
@@ -25,7 +25,9 @@ function fill(kind = 0) {
   const r = rng(77 + v * 31), P = (x, y, c) => img.px(mod(x, W), mod(y, H), c);
   const n = kind === 'rock' ? 11 : 4 + v, C = kind === 'rock' ? GROT : kind === 'char' ? ASH : EA, cb = kind === 'rock' ? 1 : kind === 'char' ? 1 : 2;
   for (let i = 0; i < n; i++) { const sx = Math.floor(r() * W), sy = Math.floor(r() * H), w = (kind === 'rock' ? 12 : 6) + Math.floor(r() * 8), h = (kind === 'rock' ? 5 : 3) + Math.floor(r() * 3);
-    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (kind === 'rock' ? Math.abs(u) + Math.abs(q) * 0.5 > 1.2 : u * u + q * q > 1) continue; P(sx + k, sy + j, idx(C, cb + (q < -0.3 && u > -0.2 ? 1 : 0) - (q > 0.5 ? 1 : 0))); } }
+    if (kind === 'rock') { const ww = 16 + Math.floor(r() * 22), hh = 5 + Math.floor(r() * 6), sk = (r() - 0.5) * 0.5; if (i > 6) continue;   // a few great slabs, each its own size, bedded at a slant
+      for (let j = 0; j < hh; j++) for (let k = Math.round(j * 0.7); k < ww - Math.round((hh - j) * 0.5); k++) P(sx + k, sy + j + Math.round(k * sk), idx(GROT, j === 0 ? 2 : j === hh - 1 ? 0 : k > ww - 6 ? 1 : 0)); continue; }
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; P(sx + k, sy + j, idx(C, cb + (q < -0.3 && u > -0.2 ? 1 : 0) - (q > 0.5 ? 1 : 0))); } }
   return img;
 }
 // The lip of each stretch: lip(X, d) is the colour at depth d under the walking line (d < 0 stands over it) at column X
@@ -46,9 +48,9 @@ const LIP = {
     if (d < 0) return -d <= up ? GR[d === -up ? 5 : -d > up - 3 ? 4 : 3] : 0; if (d === 0) return GR[up ? 4 : 5]; if (d === 1) return GR[4]; if (d < 5) return GR[3]; if (d === 5) return GR[2];
     return d < 9 ? DIRT[d === 6 ? 2 : H2(X >> 2, d, 9) > 0.6 ? 2 : 1] : d === 9 ? EA[0] : 0; },
   // Gallows Hill: thin dry turf over the rock's own ledge, cracked
-  d(X, d) { const up = [0, 1, 2, 1, 0, 0, 1, 0][(X >> 1) & 7], crack = H2(X >> 1, 3, 11) > 0.86 || X % 19 === 0;
-    if (d < 0) return -d <= up ? OLV[d === -up ? 5 : 4] : 0; if (d === 0) return OLV[5]; if (d === 1) return OLV[H2(X >> 2, 1, 11) > 0.5 ? 4 : 3]; if (d === 2) return H2(X >> 3, 5, 11) > 0.5 ? OLV[2] : GROT[5];
-    if (d === 3) return GROT[5]; if (d < 9) return crack ? GROT[1] : GROT[H2(X >> 3, (d + (X >> 3)) >> 1, 11) > 0.6 ? 4 : 3]; if (d === 9) return GROT[2]; return d < 12 ? EA[d === 10 ? 0 : 1] : 0; },
+  d(X, d) { const up = [0, 1, 2, 1, 0, 0, 1, 3, 2, 0, 1, 0, 0, 2, 1, 0][(X + (X >> 3)) & 15], crack = H2(X >> 1, 3, 11) > 0.93, rock = H2(X >> 4, 5, 11) > 0.42;
+    if (d < 0) return -d <= up ? OLV[d === -up ? 5 : 4] : 0; if (d === 0) return OLV[5]; if (d === 1) return OLV[H2(X >> 2, 1, 11) > 0.5 ? 4 : 3]; if (d === 2) return OLV[3]; if (d === 3) return rock ? GROT[5] : OLV[2];
+    if (d < 8) return !rock ? (d < 6 ? EA[d === 4 ? 1 : 2] : 0) : crack ? GROT[1] : GROT[d === 4 ? 4 : H2(X >> 3, d >> 1, 11) > 0.6 ? 4 : 3]; if (d === 8) return rock ? GROT[2] : 0; return rock && d < 11 ? EA[d === 9 ? 0 : 1] : 0; },
   // the barrows: pale frosted turf, flecks of chalk in the soil under it
   e(X, d) { const up = [1, 3, 2, 0, 1, 4, 2, 1, 0, 2, 3, 1, 0, 1, 2, 0][(X * 5 + (X >> 4)) & 15];
     if (d < 0) return -d <= up ? GRAVE[d === -up ? 5 : 4] : 0; if (d === 0) return GRAVE[5]; if (d === 1) return GRAVE[4]; if (d < 4) return GRAVE[3]; if (d === 4) return GRAVE[2];
@@ -59,7 +61,7 @@ const LIP = {
     if (d < 6) return CHAR[H2(X >> 2, d, 15) > 0.6 ? 2 : 1]; return d < 8 ? CHAR[0] : 0; },
   // the road paved again before Phobos: setts in two courses, grass in a joint here and there
   g(X, d) { const j1 = X % 9 === 0, j2 = (X + 4) % 9 === 0;
-    if (d < 0) return d === -1 && j1 && H2(X, 1, 17) > 0.6 ? GR[4] : 0; if (d === 0) return j1 ? ST[4] : ST[7 - (H2(Math.floor(X / 9), 0, 17) > 0.6 ? 1 : 0)]; if (d < 5) return j1 ? ST[2] : ST[H2(Math.floor(X / 9), 1, 17) > 0.5 ? 5 : 4]; if (d === 5) return ST[2];
+    if (d < 0) return d >= -2 && (X % 9 < 2) && H2(Math.floor(X / 9), 1, 17) > 0.66 ? GR[d === -2 ? 5 : 4] : 0; if (d === 0) return j1 ? ST[4] : ST[7 - (H2(Math.floor(X / 9), 0, 17) > 0.6 ? 1 : 0)]; if (d < 5) return j1 ? ST[2] : ST[H2(Math.floor(X / 9), 1, 17) > 0.5 ? 5 : 4]; if (d === 5) return ST[2];
     if (d < 11) return j2 ? ST[1] : ST[H2(Math.floor((X + 4) / 9), 2, 17) > 0.5 ? 4 : 3]; if (d === 11) return ST[1]; return d < 13 ? EA[0] : 0; },
 };
 const FILLOF = { a: 0, b: 1, c: 2, d: 'rock', e: 0, f: 'char', g: 2 };
@@ -77,6 +79,13 @@ function caveBack() {
   for (let i = 0; i < 8; i++) { const x = Math.floor(hash(i, 0, 3) * W), len = 30 + Math.floor(hash(i, 1, 3) * 60), y0 = Math.floor(hash(i, 2, 3) * H); let xx = x; for (let j = 0; j < len; j++) { xx += hash(i, j >> 2, 9) > 0.8 ? 1 : hash(i, j >> 2, 9) < 0.2 ? -1 : 0; img.px(mod(xx, W), mod(y0 + j, H), RT[1]); if (j % 9 === 0) img.px(mod(xx + 1, W), mod(y0 + j, H), RT[1]); } }
   return img;
 }
+// the barrow chamber's wall (128 x 128, laid from the top of the room: the chamber's eight rows take its lower half
+// first): great uprights shoulder to shoulder, dry-stone corbelling over them, all two steps under the floor
+function chamberBack() { const W = 128, H = 128, img = new Img(W, H); img.rect(0, 0, W, H, EA[0]);
+  drystone(img, 0, 64, W, 64, 9, { b: 2 });
+  let x = 0, k = 0; while (x < W) { const w = Math.min(W - x, 18 + Math.floor(hash(k, 1, 4) * 14)), top = Math.floor(hash(k, 2, 4) * 7); for (let y = top; y < 64; y++) for (let i = 0; i < w; i++) img.px(x + i, y, i === w - 1 ? ST[0] : idx(ST, 2 + (i > w - 5 ? 1 : i < 2 ? -1 : 0) + (y === top ? 1 : 0) - (hash((x + i) >> 2, y >> 3, 6) > 0.8 ? 1 : 0)));
+    if (k % 3 === 1) for (let j = 0; j < 3; j++) img.ellipse(x + w / 2, 18 + j * 13, 5, 4, (px, py, u, v) => (Math.abs(Math.hypot(u, v) - 0.7) < 0.25 ? ST[1] : 0)); x += w; k++; }
+  return img; }
 function edges(cave) {
   let eN = new Img(16, 16); const eS = new Img(16, 16), eW = new Img(16, 16), eE = new Img(16, 16);
   if (!cave) eN = lipTile('c', 0);
@@ -177,12 +186,12 @@ for (let v = 0; v < 2; v++) F['sf' + v] = () => { const img = new Img(14, 7); fo
 // roots breaking out of a bank's face where the ground steps down (bank0..2), and the rock's own face doing the same
 // (cf0..1): anchored on the bank's top corner, the face to the east (mirrored for a bank that faces west)
 for (let v = 0; v < 3; v++) F['bank' + v] = () => { const img = new Img(34, 60), r = rng(40 + v); for (let x = 0; x < 16; x++) { const h = 2 + Math.floor(hash(x >> 1, 1, v) * 3); for (let j = 0; j < h; j++) img.px(x + 4, 4 + j + Math.max(0, x - 12), j === 0 ? EA[4] : EA[2]); }
-  for (let k2 = 0; k2 < 5 + v; k2++) { const y0 = 6 + r() * 30, len = 10 + r() * 16, dr = 8 + r() * 22; branch(img, [[10, y0], [16 + len * 0.5, y0 + dr * 0.3], [15 + len, y0 + dr]], 4.2 - k2 * 0.4, 1.4, { R: RT, b: 2 }); }
+  for (let k2 = 0; k2 < 5 + v; k2++) { const y0 = 6 + r() * 30, len = 10 + r() * 16, dr = 8 + r() * 22; branch(img, [[10, y0], [16 + len * 0.5, y0 + dr * 0.3], [15 + len, y0 + dr]], 4.2 - k2 * 0.4, 1.4, { R: RT, b: 1 }); }
   return [img, 16, 4]; };
 for (let v = 0; v < 2; v++) F['cf' + v] = () => { const img = new Img(34, 54); for (let y = 2; y < 54; y++) { const band = Math.floor(y / 9), w = 6 + Math.round(hash(band, 1, v + 3) * 12) - (y > 44 ? (y - 44) : 0); for (let x = 8; x < 16 + w; x++) { const k2 = y % 9; img.px(x, y, idx(GROT, 3 + (x > 12 + w ? 1 : 0) + (k2 === 0 ? 1 : k2 === 8 ? -2 : 0) - (hash((x + band * 5) >> 2, band, v) > 0.75 ? 1 : 0))); } }
   return [img, 16, 2]; };
 // mist lying on the ford (laid in FRONT of him, a dither a few rows deep: his boots are in it)
-F.mistf = () => { const W = 224, img = new Img(W, 26); for (let y = 0; y < 26; y++) for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2), d = (1 - u * u) * (0.75 - Math.abs(y - 15) / 18) + Math.sin(x / 17) * 0.08; if (d > 0 && bayer(x, y) < d) img.px(x, y, y > 12 ? E.mist[1] : E.mist[2]); } return [img, 0, 26]; };
+F.mistf = () => { const W = 224, H = 36, img = new Img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2), d = (1 - u * u) * (0.95 - Math.abs(y - 20) / 20) + Math.sin(x / 17 + y / 9) * 0.1; if (d > 0 && bayer(x, y) < d) img.px(x, y, y > 22 ? E.mist[1] : y > 10 ? E.mist[2] : CL[4]); } return [img, 0, H]; };
 // fallen trunks: lg (two rows, lying on the ground), lp (one row, a way across a gap), fg (the fallen giant: one row to
 // walk, 40 deep): pieces L / M0..2 / R
 const LOGP = (d, end, mid, o = {}) => { const img = new Img(18, d + 2); logSide(img, end === 'R' ? 0 : end === 'L' ? 2 : 1, end === 'L' ? 18 : end === 'R' ? 17 : 17, 1, d, { moss: true, seed: o.seed });
@@ -217,7 +226,8 @@ function baseSet(a, cave) {
   const fi = cave ? caveFill() : fill(0); put(a, 'fill', fi); put(a, 'back', cave ? caveBack() : new Img(16, 16));
   const e = edges(cave); for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, e[k], 0, k === 'eN' && !cave ? 8 : 0);
   const b = boughs(); for (const k of ['pl', 'pm', 'pr', 'p1']) put(a, k, b[k]);
-  if (cave) { const mk = (rise) => { const img = new Img(16, 16); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let y = top; y < 16; y++) img.px(x, y, y - top < 2 ? ST[3] : fi.get(x, y)); } return img; }; put(a, 'up', mk(true)); put(a, 'dn', mk(false)); return; }
+  if (cave) { put(a, 'backS', chamberBack()); put(a, 'eNs', lipTile('g', 0), 0, 8);
+    const mk = (rise) => { const img = new Img(16, 16); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let y = top; y < 16; y++) img.px(x, y, y - top < 2 ? ST[3] : fi.get(x, y)); } return img; }; put(a, 'up', mk(true)); put(a, 'dn', mk(false)); return; }
   // each stretch's earth, lip (four variants), slopes and boughs
   const fills = {}; for (const k of [1, 2, 'rock', 'char']) { fills[k] = fill(k); put(a, 'fill' + k, fills[k]); } fills[0] = fi;
   put(a, 'up', slopeTile('c', true, fi), 0, 8); put(a, 'dn', slopeTile('c', false, fi), 0, 8);
@@ -233,10 +243,9 @@ const CF = {
   bones: () => { const img = new Img(40, 14); for (const [x, y, n] of [[4, 10, 10], [16, 12, 12], [26, 9, 8]]) for (let i = 0; i < n; i++) { img.px(x + i, y, BONE[3]); img.px(x + i, y + 1, BONE[1]); }
     img.ellipse(12, 6, 5, 4, (x, y, u, v) => (u < -0.2 && v > -0.2 && v < 0.3 && Math.abs(u + 0.5) < 0.2 ? BONE[0] : idx(BONE, 2 + (u > 0.3 ? 1 : 0)))); outline(img); return [img, 20, 14]; },
   rootcurtain: () => { const img = new Img(50, 70); for (let k = 0; k < 10; k++) { const x = 3 + k * 5, len = 30 + Math.floor(hash(k, 4, 6) * 40); for (let j = 0; j < len; j++) img.px(x + (j >> 4 & 1), j, idx(RT, 2 - (j > len - 6 ? 1 : 0))); } return [img, 25, 0]; },
-  tomb: () => { const img = new Img(96, 34); for (let y = 2; y < 34; y++) for (let x = 0; x < 96; x++) img.px(x, y, y === 2 ? ST[5] : y < 5 ? ST[4] : y === 33 ? ST[1] : (x % 24 === 23 ? ST[2] : ST[3]));
-    img.ellipse(48, 2, 30, 4, (x, y, u, v) => (v < 0 ? idx(ST, 4 + (u > 0.4 ? 1 : 0)) : 0)); outline(img, ST[0]); return [img, 0, 34]; },
-  // the chamber's own stones: orthostats along its wall, a corbel course
-  ortho: () => PROPS[5].ortho(),
+  tomb: () => { const img = new Img(100, 40); for (let y = 8; y < 40; y++) for (let x = 2; x < 98; x++) img.px(x, y, y === 8 ? ST[6] : y < 11 ? ST[5] : y === 39 ? ST[1] : x > 94 ? ST[5] : (x % 24 === 1 ? ST[2] : ST[4 - (hash(x >> 3, y >> 3, 3) > 0.7 ? 1 : 0)]));
+    for (let x = 0; x < 100; x++) for (let j = 0; j < 4; j++) img.px(x, 4 + j, j === 0 ? ST[6] : j === 3 ? ST[2] : ST[5]);   // the lid, overhanging
+    for (let k = 0; k < 3; k++) img.ellipse(26 + k * 24, 24, 6, 6, (x, y, u, v) => (Math.abs(Math.hypot(u, v) - 0.7) < 0.22 ? ST[2] : 0)); outline(img, ST[0]); return [img, 2, 40]; },
 };
 const many = (name, n, f) => Object.fromEntries(Array.from({ length: n }, (_, v) => [name + v, () => f(v)]));
 const crowns = (R) => many('crown', 6, (v) => T.crownPic(v % 3, v < 3 ? 0.82 : 1.08, 40 + v * 11, R));

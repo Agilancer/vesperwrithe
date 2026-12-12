@@ -326,7 +326,6 @@ const BUILD = {
     k.tree(50, { crown: false });
     k.bough(45, 51, 11); k.bough(51, 58, 7); k.bough(45, 52, 3);
     k.stand('peltrack', 24, { z: 2 }); k.stand('trophy', 47, { foot: 19 }); k.stand('cairn', 67); k.stand('thorn1', 73, { z: 0 });
-    k.crag(54, 3, 2);
     k.zones(30, 77, ['lycan', 'lycanwhelp', 'wolf'], { max: 1, every: 280 });
     k.foe('moonhowler', 64, 18);
   },
@@ -367,7 +366,7 @@ const BUILD = {
     // a yew grown up the ravine's side: its boughs are the way out
     k.tree(22, { foot: 45, crownY: 14 });
     k.bough(21, 24, 41); k.bough(19, 22, 37); k.bough(23, 26, 33); k.bough(19, 22, 29); k.bough(23, 26, 25); k.bough(19, 21, 22);
-    k.water(52, 63, 45, 46, { wade: true }); for (const x of [46, 58, 70]) k.feat('mistf', x * TILE, 46 * TILE - 6, { layer: 'front' });
+    k.water(52, 63, 45, 46, { wade: true }); for (const x of [46, 58, 70]) k.feat('mistf', x * TILE, 45 * TILE + 8, { layer: 'front' });
     k.tree(40, { foot: 45, crownY: 5 });
     k.bough(30, 50, 18); k.bough(41, 50, 26); k.bough(36, 42, 30);
     for (const [x, v] of [[30, 0], [48, 1], [58, 2], [67, 0], [80, 1], [92, 2]]) k.stand('birch' + v, x, { z: 0 });
@@ -435,7 +434,6 @@ const BUILD = {
     k.ground([['f', 40]], 20); k.solid(0, 0, 39, 11);
     k.solid(28, 12, 31, 14); for (let y = 15; y <= 19; y++) { k.set(29, y, T.SOLID); k.mark(29, y, 1); }
     k.bar(29, 15, 19);
-    for (const x of [2, 20, 33]) k.stand('ortho', x, { dx: 0, dy: 0 });
     k.block(10, 15, 18, 19, 'tomb'); k.ent('vessel', 12.5, 18, { what: 'life', id: 'woods_vessel_crypt' }); k.ent('candle', 6, 20); k.ent('candle', 19, 20);
   },
 };
@@ -447,7 +445,7 @@ const WSKY = {
   woods_4: () => sky(3, { moon: { fx: 0.72, y: 120 } }), woods_5: () => sky(3),
   woods_6: () => sky(4), woods_lookout: () => sky(4, { moon: { fx: 0.5, y: 120 } }), woods_7: () => sky(4, { moon: { fx: 0.82, y: 84 } }),
   woods_8: () => sky(5), woods_9: () => sky(6, { glow: 1, moon: { fx: 0.56, y: 58 } }), woods_rest: () => sky(6, { moon: { fx: 0.74, y: 50 } }), woods_warp: () => sky(6, { moon: { fx: 0.64, y: 60 } }),
-  woods_end: () => sky(6, { glow: 3, moon: { fx: 0.46, y: 66 }, add: [{ s: 'woods_city', slide: 0.12, y: 176, p: 0.26, after: 'woods_s6far' }] }),
+  woods_end: () => sky(6, { glow: 3, moon: { fx: 0.46, y: 66 }, add: [{ s: 'woods_city', slide: 0.12, y: 236, p: 0.1, after: 'woods_s6far' }] }),
 };
 
 // ------------------------------------------------------------------------------------------------ dressing the ground
@@ -503,6 +501,7 @@ function build(r) {
     r.feats.sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
     dress(k);
   }
+  if (r.id === 'woods_crypt') { r.backF = 'backS'; r.edgeF = 's'; }   // the barrow's chamber: orthostats and corbelling behind, flags underfoot
   if (r.id === 'woods_0') seam(r, WEST, true, 20);
   if (r.id === 'woods_end') seam(r, EAST, false, 20);
 }
