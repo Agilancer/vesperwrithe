@@ -9,6 +9,7 @@ import { bakeProps } from './art/props.mjs';
 import { paintRoad } from './art/road.mjs';
 import { paintHall, hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
+import { bakeDoors } from './art/door.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E } from './art/palette.mjs';
 import { ROOMS } from '../src/rooms.js';
@@ -21,21 +22,33 @@ const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); b.img.save(
 const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, weapons: hero.weapons });
 const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta });
 const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
+// the oak leaves the game turns on their hinges (src/doors.js): every face in four light bands
+const doors = bakeDoors(ROOMS); saveAtlas('door', doors.atlas, doors.meta);
 // gear icons, spell effects and things thrown; then the familiars
 for (const [name, file, fn] of [['gear', './art/gear.mjs', 'bakeGear'], ['fam', './art/familiars.mjs', 'bakeFamiliars']]) { if (!fs.existsSync(new URL(file, import.meta.url))) { console.log('(no ' + file + ' yet)'); continue; } const m = await import(file), r = m[fn](); saveAtlas(name, r.atlas, r.meta); }
 
+// Each candle's light pool is a patch over the back and tiles layers, shown only while that candle burns:
+// frames <room>_<n>_<layer> in the `pools` atlas, and rooms[id].pools = [{ at: [candle x, y], x, y, back, tiles }].
+const pools = new Atlas(1024), poolMeta = {};
 const layers = (id, painted) => {
-  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [] };
+  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [] };
+  const candles = ROOMS[id].ents.filter((e) => e.type === 'candle');
+  (painted.pools || []).forEach((p, n) => { const o = { at: [candles[n].x, candles[n].y], x: p.x, y: p.y };
+    for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
+    r.pools.push(o); });
   for (const k of ['back', 'tiles', 'front']) { r.layers[k] = []; for (let x = 0; x < painted[k].w; x += STRIP) { const w = Math.min(STRIP, painted[k].w - x), im = painted[k].crop(x, 0, w, painted[k].h); if (!im.bounds()) { r.layers[k].push(null); continue; } const f = `rooms/${id}_${k}_${x / STRIP}.png`; im.save(`${out}/${f}`); r.layers[k].push(f); } }
   data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h);
 };
 layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
+// (the pools atlas is written once every room is painted, below)
 // the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
 if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
   const m = await import('./art/library.mjs'); layers('library', m.paintLibrary(ROOMS.library));
   if (m.librarianFrames) { const L = m.librarianFrames(), a = new Atlas(256); L.frames.forEach((im, i) => a.add('librarian_' + i, im, { ox: L.ox, oy: L.oy })); saveAtlas('npc', a, { who: { librarian: { n: L.frames.length, dur: L.dur } } }); }
 }
+
+saveAtlas('pools', pools);
 
 const sky = (name, img, o) => { img.save(`${out}/sky/${name}.png`); data.sky[name] = { src: `sky/${name}.png`, w: img.w, h: img.h, ...o }; };
 sky('night', V.sky(512, 288), {}); // flat bands, the moon and the one cloud that crosses it

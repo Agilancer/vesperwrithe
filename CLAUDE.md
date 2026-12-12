@@ -1,6 +1,7 @@
 # Vesperwrithe — notes for Claude
 
-A 2D pixel-art action RPG in plain browser JavaScript (ES modules, no build step, no dependencies).
+A 2D pixel-art action RPG in plain browser JavaScript (ES modules, no build step, no dependencies). The one vendored
+library is three.js (`src/vendor/three.min.js`, loaded on demand), used only to turn the doors on their hinges (`src/doors.js`).
 The game must keep running on phones (iPhone Safari is the strictest) and with Bluetooth controllers.
 
 - **Art is baked, never hand-edited.** Change the painters in `tools/art/` and run `node tools/bake.mjs`;
@@ -12,6 +13,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
 - Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
   canvas (`src/title.js`).
+- Doors are oak slabs turned in 3D (`src/doors.js`, faces painted by `tools/art/door.mjs`); give a new doorway a
+  `leaf: { hinge, top }` in `src/rooms.js` and leave its leaf off the room painter. Candle light is a per-candle patch,
+  never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
 - Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing
   hangs at head height, weapons are swung the way their kind is swung, the dead only claw up out of earth.
 - The hero is Jamie: man bun at the back of the crown, buzzed undercut, purple scarf. Keep him that way.

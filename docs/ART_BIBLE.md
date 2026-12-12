@@ -58,6 +58,13 @@ are original designs.
    is reserved for sky, glow and smears.
 4. **Nothing is rotated or scaled as a bitmap.** Limbs, blades and gibs are rasterised at the angle needed;
    heads and small parts are pixelled by hand as character grids.
+   The one exception is the doors (`src/doors.js`): like the polygon doors among the sprites of the PlayStation
+   benchmark, each oak leaf is a slab turned in 3D on its hinge. Its faces are still painted from the master ramps
+   (`tools/art/door.mjs`), sampled nearest at one texel to a world pixel, and lit by picking one of four baked
+   bands per face, so the door never leaves the palette.
+10. **Light goes out with its flame.** A candle can be broken, so its pool of light on the masonry is not baked into
+   the room: each candle's pool is a patch (`pools` atlas) laid over the room while it stands. Every pool and
+   every glow is centred on the middle of its flame's hot core (column x, row y - 33 of a standing candle).
 5. **Selective outline.** A deep plum line outside; where the light falls the line takes a tinted dark of
    the surface it borders. Overlapping parts get a separation line in their own darkest tone, on the
    shadow side only.

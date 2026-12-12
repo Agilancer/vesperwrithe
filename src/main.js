@@ -5,7 +5,8 @@ import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, fo
 import { ROOMS, TILE, T } from './rooms.js';
 import { enterRoom, camera, drawSky, drawLayer } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
-import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights } from './enemies.js';
+import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawPools } from './enemies.js';
+import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen, openShop, updateShop, drawShop } from './ui.js';
 import { unlock, sfx, music } from './audio.js';
@@ -79,7 +80,7 @@ function goRoom(id, x, y, face) {
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   G.save.room = id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); resetMagic(); camera(true); markSeen();
+  spawnRoom(); spawnDoors(); resetMagic(); camera(true); markSeen();
   G.banner = { text: G.room.name, t: 0 }; music(G.room.music); G.fade = 1; storeSave();
 }
 // Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
@@ -89,13 +90,13 @@ function checkDoors() {
   const p = G.player, b = hbox(p); if (p.dead || G.cut) return;
   for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) {
     const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
-    force({ [dir > 0 ? 'right' : 'left']: true }); sfx('door'); return; }
+    force({ [dir > 0 ? 'right' : 'left']: true }); if (!d.leaf) sfx('door'); return; }   // a door with a leaf has already creaked open
 }
 function walkThrough() {
   const c = G.cut, p = G.player; c.t++;
   if (c.out) { G.fade = Math.min(1, c.t / (WALK_OUT - 4)); if (c.t < WALK_OUT) return;
     const d = c.d, into = d.tx < ROOMS[d.to].w * TILE / 2 ? 1 : -1; goRoom(d.to, into > 0 ? 9 : ROOMS[d.to].w * TILE - 9, d.ty, into);
-    G.player.anim = 'run'; G.player.state = 'run'; G.cut = { out: false, t: 0, dir: into }; force({ [into > 0 ? 'right' : 'left']: true }); return; }
+    G.player.anim = 'run'; G.player.state = 'run'; G.cut = { out: false, t: 0, dir: into }; arrive(G.player.x, G.player.y); force({ [into > 0 ? 'right' : 'left']: true }); return; }
   if (c.t >= WALK_IN) { G.cut = null; force(null); p.safe = [p.x, p.y]; storeSave(); }
 }
 function update() {
@@ -104,11 +105,11 @@ function update() {
   if (G.menu) { updateMenu(); return; }
   if (G.shop) { updateShop(); return; }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
-  if (G.cut) { walkThrough(); updatePlayer(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
+  if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead) { openMenu(); return; }
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
-  updatePlayer(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  updatePlayer(); updateDoors(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
@@ -122,9 +123,12 @@ function render() {
   const w = wctx;   // the world, on the lower canvas
   drawSky(w, cx, cy);
   drawLayer(w, 'back', cx, cy);
+  drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawDecals(w, G.wallDecals, cx, cy);
   drawLayer(w, 'tiles', cx, cy);
+  drawPools(w, 'tiles', cx, cy);
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
+  drawDoors(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
   drawFx(w, cx, cy, false);
   drawDecals(w, G.decals, cx, cy);
@@ -179,7 +183,7 @@ function titleLoop(now) {
   if (n >= 5 || acc < 0) acc = 0; if (n && !started) titleScreen.draw(ctx);
 }
 async function boot() {
-  resize(); initTouch(); document.body.classList.add('title');
+  resize(); initTouch(); document.body.classList.add('title'); loadDoors();
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
   titleScreen = makeTitle((fresh) => start(fresh)); last = performance.now(); requestAnimationFrame(titleLoop);
