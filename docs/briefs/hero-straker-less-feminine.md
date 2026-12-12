@@ -1,0 +1,19 @@
+# Brief: Hero: Straker, less feminine
+
+Agent id ae1c67acd0cfa464b, worktree branch `worktree-agent-ae1c67acd0cfa464b`.
+
+You are the HERO agent for Vesperwrithe. First read docs/briefs/common.md in full and follow it. Your port: 8431. Your scratch folder: /tmp/claude-0/s/590596291414/scratchpad/hero/.
+
+The owner's words: "Instead of Jamie, change the main character's name to Straker, sometimes referred to as 'Lord Straker' in the game." And: "make the character look a bit less feminine. He kinda looks like he has breasts. ... Maybe make the scarf a little less thick around the character's neck as well? Also, make the 'bun' smaller. My wife said the character looks like a chick, not a man, especially not a 'Lord Straker', lol. His animations look pretty good/solid though, and the game feels really good/solid, so don't change that."
+
+Your job:
+1. RENAME the hero to Straker everywhere the hero is named: UI strings, the default journey name (src/state.js uses 'JAMIE' in newSave/loadSave and the title's name entry), the title screen (src/title.js), death/level text, README.md, docs (HANDOFF, CASTLE_PLAN, ART_BIBLE where they name the hero) and CLAUDE.md (its line "The hero is Jamie: man bun at the back of the crown, buzzed undercut, purple scarf. Keep him that way." becomes a line about Straker with his new look: a small man bun at the back of the crown, buzzed undercut, dark-brown hair, a man's build, purple scarf). A few places may call him "Lord Straker" where it reads naturally (the librarian's greeting, a boss's taunt, the title's credits). Keep save compatibility: an old save named JAMIE simply keeps its name.
+2. REDESIGN his body in tools/art/hero.mjs (and palette.mjs ramps if needed), keeping EVERY animation's frame count, timing, pose, anchors, hand points, weapon attach points and hitboxes exactly as they are, so the game feel does not change:
+   - A man's torso: no breast-like curves or shading on the chest. A flatter, broader chest with the coat or tunic falling straight, broader shoulders, a slightly thicker neck, a squarer jaw and brow; stubble or a short beard shadow if it reads at this size. Study what makes the current sprite read feminine (likely chest shading, a cinched waist, narrow shoulders, wide hips, long lashes or face shape) and fix each cause.
+   - A SMALLER bun at the back of the crown (still a man bun, tied high at the back; about half its current volume).
+   - The scarf's wrap at the neck THINNER (fewer rows, sitting closer to the neck). The long tail is simulated in src/player.js (p.scarf, p.scarf2): make its band a pixel narrower near the neck if that helps, but keep its motion exactly.
+   - Paint the neck wrap only with the exact colours of the purple SCARF ramp in tools/art/palette.mjs (another agent recolours those exact colours at runtime when he wears a different scarf; do not paint other parts of the body with them).
+3. Coordination: the GEAR agent is editing tools/art/hero.mjs at the same time, only its weapon, far-hand, bow, lash and attack-data parts. You touch only the torso, head, hair, face, neck wrap and legs/coat. Keep your changes in clearly separate functions/blocks so a merge is clean, and say in your report exactly which functions you changed.
+4. Verify: render before/after contact sheets of every animation at x4 (idle, run, jump, fall, dash/dodge, crouch, slide, every attack stance, hurt, death, etc.) side by side, and look hard at them as a harsh critic. Does he read as a man, a lord, a vampire hunter, at game scale (x1) and at x4? Is the bun small? Is the neck wrap thinner? Did any pose, timing or anchor move? Then play-test in game (desktop 1920x1080 and phone 844x390 touch=1): walk, jump, attack, dodge, and check the scarf still flows. Iterate until it is right.
+
+Report as the common brief says, with the paths of your before/after sheets.

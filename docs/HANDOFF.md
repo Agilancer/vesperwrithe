@@ -3,6 +3,129 @@
 Written 11 December 2026, at the merge of the 2D rebuild (branch `pixel-rebirth`). Read this first if you are
 picking the project up, human or Claude.
 
+## 0. LIVE STATUS: the big expansion, in progress (read this first)
+
+Updated 12 December 2026. This section is the running log for the expansion now being built by a team of agents.
+If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
+listed below.
+
+### 0.1 What the owner has asked for (all still standing)
+
+* **The castle**, about three times Symphony of the Night: 18 areas, hundreds of unique foes suited to each area
+  (SotN archetypes as reference only: axe knights, medusa-like flying heads, skeletons; all designs original), a huge
+  unique boss with its own arena per area, single-screen save rooms and teleport rooms (fast travel), the library
+  deep in the castle, with the librarian (shop), saves and warps marked on the map, and abilities placed so the
+  castle opens non-linearly with backtracking.
+* **800 unique weapons** across all weapon types, plus armour, rings and other gear. **30 spells** with spectacular
+  effects. Use critic agents on all of it.
+* **Three save files** on the title screen, with a name entry for each new save. (Done earlier.)
+* **The hero is now Straker** ("Lord Straker"), not Jamie. He should look less feminine (no breast-like shape),
+  with a smaller bun and a thinner scarf at the neck. Keep his animations and game feel exactly as they are.
+* **"Capes" become "scarves"**, each with its own colour, pattern and texture, plus a checkbox in the inventory to
+  keep the default purple. (Done: arms and armour.)
+* **Auto-equip:** never auto-equip except into an empty slot, and never the familiar slot. (Done.)
+* **The new start: the town of Bellmourn.** Its shops are run by friendly NPCs: all of Velscour's main-town
+  characters (from the read-only `Agilancer/velscour` repo), redrawn in this game's 2D style, definitely
+  Homunculus, Lily, Jamie and Stevie. Homunculus works an outdoor smithy outside his house: he hammers on an
+  anvil, moves metal to and from the forge with tongs, and quenches it in a trough that throws up lots of steam
+  (his animations in the `Agilancer/bm` repo are the reference). He wears a pink scarf like Straker's but
+  shorter. The town has a save point and the first teleporter before the right-hand gate.
+* **The woods:** a long trek east from Bellmourn's gate through dense forest, with werewolves, zombies,
+  rogues and thieves, bats, ghouls and ghosts. Several rivers have merfolk (SotN fishmen as reference). A save
+  and a teleport stand at the end, before HUGE city gates.
+* **City State Phobos**, the last big area before the castle: big, with multiple wings built from the bm repo's
+  lore (districts, enemies, building styles), saves and teleporters in logical spots, and a boss in each main
+  district.
+* **At least 20 extra background and foreground props for every area**, so each place feels rich.
+* Pickups throughout the game that support metroidvania backtracking, especially in the castle. Use the same
+  animation techniques everywhere.
+* The owner's working pattern: when a batch is ready, **push, open a PR and merge it** (they have said so
+  explicitly each time), then keep going. Keep this log current in case work has to move to another account.
+
+### 0.2 Branches and how the work flows
+
+* `main` deploys to GitHub Pages.
+* Integration branch: `claude/empty-hands-17970162828424`. Agents' work is merged into it, then it goes to `main`
+  by PR. After each merge to main, restart it from `origin/main`.
+* Each agent works in a git worktree, `.claude/worktrees/agent-<id>`, on branch `worktree-agent-<id>`. **These live
+  only in the session's container.** They are not pushed. If the container is lost, so is unmerged agent work; the
+  brief in `docs/briefs/` is enough to redo it.
+* The shared rules every agent follows are in `docs/briefs/common.md`: seams, the view and grid, testing, git. Each
+  agent's own brief is `docs/briefs/<part>.md`. Paths in them under `/tmp/claude-0/...scratchpad` were the old
+  session's scratch space (contact sheets and screenshots); they will not exist for you.
+* Agents commit to their own branch, merge the integration branch in before reporting, and often leave `assets/`
+  uncommitted. After merging an agent, run `node tools/bake.mjs`, then commit `assets/`.
+
+### 0.3 Status of each part
+
+| Part | Agent id | Status |
+|---|---|---|
+| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged.** Second pass in progress: enlarging Tailwind, Bulwark, Tremor, Leech, Frost Shard and Stone Fist (Tremor, Bulwark and Leech under way; Stone Fist next) |
+| Arms and armour: 800 weapons, 350 harness, scarves, purple box, auto-equip rule, shop API `itemsBy` | ad052f0b6576b6fb4 | **Merged.** Polish left: the bow's hands sit close together, thrown arms and pistols are small, and swiftness shows as a decimal |
+| Hero: Straker, less feminine | ae1c67acd0cfa464b | In progress (scarf wrap being reworked); told to merge the arms work into hero.mjs and player.js |
+| Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | In progress (painting the smith); arms merged in; told to use `itemsBy` and set `land: 'Bellmourn'` |
+| Woods: trek, rivers, merfolk | ab5ceebf90d7ed06b | Early: land module begun; no commits yet |
+| Phobos: districts and layout | ad528eb402a10f20e | Early: no commits yet |
+| Phobos foes: thieves, mages, soldiers, city dead, lords | ac0070dc0e2c787c6 | Early: core kit being written |
+| Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | In progress (the Chain Duke painter) |
+| Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | Early (core hooks) |
+| Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | In progress (heads family) |
+| Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | Well along (garrison done) |
+| Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | Well along (plants) |
+| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | Well along (many files) |
+| Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | In progress |
+| Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | In progress (Sluice Leviathan done; Bone Colossus next) |
+| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | In progress (the Reflection) |
+| Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | In progress (Velscour himself, the spire, next) |
+| Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | In progress (kit extended with flames and lift) |
+| Castle props 2: menagerie to spire, 20+ per area | a42b7e050c12904e0 | Early |
+
+All agents stopped at once on a usage limit; each is resumed with SendMessage to its id ("continue from where you
+stopped"). From a new account the ids will not exist: start a fresh agent with the brief in `docs/briefs/` and tell it
+what is already merged (the commit log of the integration branch shows it).
+
+### 0.4 Engine pieces built for the expansion (merged)
+
+* **Castle cells are 40x25 tiles** (`CW`, `CH`, `FL = CH-2` the floor row, in `src/castle.js`). Room geometry in
+  `buildRoom` is all relative to these. `node tools/check_castle.mjs` proves every room, relic and vessel reachable
+  in ability order (nine spheres, 18 areas, 17 relics, 57 vessels).
+* **Places registry:** `addPlace({ id, name, order, lv, k, boss, build, land })` in `src/castle.js` registers a new
+  land or district (woods, Bellmourn, Phobos districts); `roomLv(r)` gives a room's level (`r.lv` or its area's);
+  castle areas are levels 6 and up (`CASTLE_LV`), the road and hall are level 5, the library takes the stacks' level.
+  A place can supply its own `build(room)` instead of the castle's `buildRoom`.
+* **Fixed seam room ids:** `bellmourn_gate` leads to `woods_0` … `woods_end`, which leads to `phobos_gate` …
+  `phobos_castlegate`, which leads to `road` at its west end. Map boxes: Bellmourn x -76..-67, y 0..1; Woods
+  x -66..-39, y -4..6; Phobos x -36..-1, y -14..14. Phobos district ids: barbican, cinder, rookeries,
+  chainmarket, wharf, tanners, boneyards, barracks, magesrise, dukesrow, approach (and optional sewers).
+* **Area props:** `tools/art/deco/<theme>.mjs` lists props with `{ k, at: floor|wall|ceil, layer: back|front,
+  paint, weight, flame, ox, oy }` through `decoPack` in `tools/art/deco/_kit.mjs`. They bake to a lazy atlas,
+  `deco_<theme>`, and `placeDeco` in `src/world.js` places them deterministically as each room is composed, clear of
+  doors, liquids and entities; candle flames on props become lights.
+* **Lazy atlases:** `tools/bake_packs.mjs` bakes `tools/art/foes/` to `foe_<family>`, `bosses/` to `boss_<area>`,
+  `deco/` to `deco_<theme>` and `packs/` to their own names; `need(name)` loads one at run time.
+* **Stub foe families** for the new lands (src/foes/: lycans, ghouls, rogues, merfolk, wisps; cutpurses, magi,
+  citydead, soldiery, lords) and **stub boss modules** for the 11 Phobos districts, ready to be filled in.
+* **Boss test hook:** `?arena=<boss id>` builds a boss's arena on its own; `PORT=<p> node tools/roster.mjs <out>
+  [families|all|none] [bosses|all|none]` draws contact sheets of foes and bosses.
+* **Warps and saves anywhere:** a room with a `warp` entity registers its stone; map pins show save, warp and shop
+  entities in any room. The map's title follows `room.land` / `AREA[area].land` (`landOf` in src/ui.js).
+* **Spells:** `src/spells.js` (the table), `src/spellfx.js` (runtime), art in `tools/art/packs/spells*.mjs`.
+* **Arms:** `src/arms.js`, `src/kit.js`, `tools/check_arms.mjs` (the uniqueness check); equipment page with ten
+  slots, sorting and the purple-scarf box; `itemsBy()` in `src/shop.js` for vendors; `tierAt(level)` sets drops.
+
+### 0.5 Integration checklist (after every agent merge)
+
+1. `git merge --no-edit worktree-agent-<id>`, resolve conflicts keeping both sides.
+2. `node tools/bake.mjs` (also runs bake_packs), then `node tools/check_castle.mjs` and `node tools/check_arms.mjs`,
+   plus any check the agent added (woods, Phobos).
+3. `python tools/serve.py 8410`; shots on desktop and phone (`... 844 390` with `touch=1`), with `no console errors`.
+4. Commit (assets too) and push the integration branch.
+5. At the end of a batch: open a PR to `main` and merge it, then restart the integration branch from `origin/main`.
+
+Still to do at the end: a critic pass over every new part; update README, CASTLE_PLAN and the rest of this file for
+Straker, Bellmourn, the woods and Phobos; replace the hero line in CLAUDE.md (Jamie becomes Straker, as the hero
+agent's brief says). Jamie is now one of the Bellmourn NPCs.
+
 ## 1. Where things stand
 
 Vesperwrithe was a 3D game. It was gutted to its title screen and rebuilt as an original 2D pixel-art action
