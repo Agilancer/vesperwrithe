@@ -357,6 +357,12 @@ function layout() {
   }
 }
 layout();
+// A boss's arena on its own, far off the map, for trying a boss before its land is built (?arena=<id>, tools/roster.mjs)
+export function testArena(id) {
+  const B = BOSSES[id], rid = 'arena_' + id; if (!B) return null; if (ROOMS[rid]) return ROOMS[rid];
+  const A = AREA[id] || addPlace({ id, name: B.name, lv: 3, k: 3, boss: B.name }); A.rooms = A.rooms || []; A.boss = A.boss || B.name;
+  const [cw, ch] = ARENAS[id] || [2, 1], r = new CastleRoom(rid, A, 900, 900, cw, ch, 'boss'); ROOMS[rid] = r; return r;
+}
 export const CASTLE_CELLS = AREAS.reduce((s, A) => s + A.rooms.reduce((n, r) => n + r.cw * r.ch, 0), 0);
 
 // ---------------------------------------------------------------- laying out a room's tiles
