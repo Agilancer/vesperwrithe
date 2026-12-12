@@ -198,6 +198,7 @@ export function drawLights(ctx, lights, cx, cy) {
     cache.set(key, c); return c;
   };
   for (const l of lights) {
+    if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)
     const R = l.big ? 15 : 6, lx = Math.round(l.x), ly = Math.round(l.cy), x = lx - R, y = ly - R; if (x - cx > G.ww || y - cy > G.wh || x - cx + 2 * R < 0 || y - cy + 2 * R < 0) continue;
     const low = ((G.tick + lx * 13) >> 4) % 7 === 0;
     ctx.drawImage(disc(R, low, (x + y) & 1), x - cx, y - cy);
