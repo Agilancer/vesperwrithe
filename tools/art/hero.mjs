@@ -14,71 +14,71 @@ const rb = ribbon, rnd = Math.round, mixv = (a, b, t) => [lerp(a[0], b[0], t), l
 // Five angles of the one head, redrawn pixel by pixel: thrown back, level, nodding, tucked, and lying face-up.
 // w e = eye (white, pupil), N M = mouth (corner, front): the expressions repaint those four pixels.
 const HEADS = {
-  back: { pivot: [10.5, 12], bun: [0, 4, 4, 7], px: `
+  back: { pivot: [10.5, 12], bun: [2, 4, 4, 6], px: `
     .........344......
     .......344443.....
-    ......255533m.....
-    ....t34443mlL.....
-    .2454t3422m222....
-    24554t12yzmweL....
-    13443xyyLylllLl...
-    .1221xyllymlvu....
-    .....xxsmvmlMm....
-    ......xxammNvuv...
-    .......auuuvuu....
-    ........aaUu......
-    .........sms......` },
-  level: { pivot: [10, 11], bun: [1, 1, 5, 4], px: `
-    ........234443..
-    ..2454t34555443.
-    .24554t3444333m.
-    .13443t12223mlL.
-    ..1221xyyyzm222.
+    ......234443m.....
+    .....t34443mlL....
+    ...34t3422m111....
+    ..245t12yzmweL....
+    ...21xyyLylllLl...
+    .....xyllyUmlvv...
+    .....xxsmUulMu....
+    ......xxaUuNvuv...
+    .......aUuuuuuv...
+    ........aUUuuu....
+    ........asmms.....` },
+  level: { pivot: [10, 11], bun: [3, 1, 5, 3], px: `
+    ........12333...
+    ....34t2344443..
+    ...245t234443mL.
+    ....21x12221mlL.
+    ......xyyyyz111.
     ......xylLylweL.
     ......xxslymllLl
-    ......xxamvmlvu.
-    .......aummmNMm.
-    ........auuvvuv.
-    .........aUuuu..
-    ........asms....` },
-  nod: { pivot: [9, 11], bun: [0, 0, 4, 3], px: `
-    .2454..2344.......
-    24554t3455543.....
-    13443t34443443....
-    .1221x1222333m....
+    ......xxamUmlvv.
+    .......aUummNMu.
+    ........aUuuuuv.
+    .........aUuuuv.
+    ........asmms...` },
+  nod: { pivot: [9, 11], bun: [2, 0, 4, 2], px: `
+    ...34..12333......
+    ..245t2344444.....
+    ...21t2344433m....
+    .....x1222333m....
     .....xyyyzmmlL....
-    .....xylLyl222....
+    .....xylLyl111....
     .....xxslymweL....
-    ......xamvmllLl...
-    ......aummmlvu....
-    .......auuvNMm....
-    ........aUuvuv....
-    .......asmsuu.....` },
-  tuck: { pivot: [7.5, 12], bun: [0, 0, 4, 3], px: `
-    .2454............
-    24554t34554......
-    13443t3455543....
-    .1221t1234443....
+    ......xamUmllLl...
+    ......aUumllvv....
+    .......aUuuNMu....
+    ........aUuuuv....
+    .......asmmsU.....` },
+  tuck: { pivot: [7.5, 12], bun: [2, 0, 4, 2], px: `
+    ...34............
+    ..245t34554......
+    ...21t3455543....
+    .....x1234443....
     ....xyy223333....
     ....xylLzmmlL....
-    ....xxslyl222....
-    ....xxamymweL....
-    .....aumvmllL....
-    .....ammmlvul....
-    ......uuvNMu.....
-    .....aaUuvuv.....
-    ......smsuuv.....` },
-  lie: { pivot: [16, 6.5], bun: [0, 6, 4, 9], px: `
+    ....xxslyl111....
+    ....xxamUmweL....
+    .....aUmvmllL....
+    .....aUmmlvvl....
+    ......UuuNMu.....
+    .....aaUuuuv.....
+    ......smmsuv.....` },
+  lie: { pivot: [16, 6.5], bun: [1, 7, 4, 9], px: `
     ..........l.....
-    ......mL2LLuvv..
-    ....354l2elvMvu.
-    ....454m2wllNuu.
-    ....4543mlmmmvus
-    ....3432zyyvmuUm
-    .22.3432yLlmmuas
-    2454t332ylsaua.a
-    24543t31yyxxa...
-    .2332.ttxxxx....` },
+    ......mL1LLuvv..
+    ....354l1elvMvu.
+    ....454m1wllNuu.
+    ....4543mlmmUvus
+    ....3432zyyUuuUm
+    ....3432yLlmuuas
+    ..34t332ylsaUa.a
+    .2454t31yyxxa...
+    ..22..ttxxxx....` },
 };
 const HP = {
   1: P.hair[0], 2: P.hair[1], 3: P.hair[2], 4: P.hair[3], 5: P.hair[4], x: P.buzz[0], y: P.buzz[1], z: P.buzz[2],
@@ -179,6 +179,52 @@ function panel(L, T, pts, ws, o = {}) {
   for (let s = -hw; s <= hw; s += 0.4) { dot(L, T(add(add(e, n, s), u, -0.6)), o.far ? P.gold[1] : P.gold[Math.abs(Math.round(s)) % 3 === 0 ? 3 : 2]); dot(L, T(add(add(e, n, s), u, -1.6)), o.far ? P.gold[0] : P.gold[1]); if (o.lining) dot(L, T(add(add(e, n, s), u, 0.4)), P.lining[s > 0 ? 2 : 1]); }
 }
 
+// ---------------------------------------------------------------- torso and neck wrap (the build of the man)
+// The torso in three-quarter view, in its own space: u up the spine from the hip, v towards the chest. A man's trunk:
+// the back and the front run straight from the belt to square shoulders (the belt does not pinch it in), the chest is
+// one flat plane facing the light, and the coat is buttoned to the breastbone, with only a short collar of shirt at the throat.
+function drawTorso(L, F, g, p) {
+  const T = (q) => F.P(q), tw = g.tw, br = p.br || 0, op = p.open || 0, SHt = P.shirt, c0 = T(add(g.hip, g.up, 8));
+  const edge = (u) => lerp(2.5, 1.5, clamp((u - 5) / 11)) + tw * 1.1 - op * 1.5;   // where the near front of the coat overlaps the far: straight, near-vertical
+  L.fill(c0[0] - 16, c0[1] - 16, c0[0] + 16, c0[1] + 16, (x, y) => {
+    const w = [x + 0.5 - F.ox - g.hip[0], y + 0.5 - F.oy - g.hip[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
+    if (u < -1.6 || u > 17.6) return 0;
+    const sh = 6.2 + tw * 0.8 + br * 0.4 + op * 1.1;                                 // the front at the far shoulder
+    const back = u < 4 ? -5 : u < 12 ? lerp(-5, -6, (u - 4) / 8) : u < 15.6 ? -6.2 - tw * 0.6 : lerp(-6.2 - tw * 0.6, -3.6, (u - 15.6) / 2);
+    const front = u < 4 ? 4.4 : u < 13 ? lerp(4.4, 5.4 + br * 0.4 + op * 0.6, (u - 4) / 9) : u < 15.8 ? lerp(5.4 + br * 0.4 + op * 0.6, sh, (u - 13) / 2.8) : lerp(sh, 4, (u - 15.8) / 1.8);
+    if (v < back || v > front) return 0;
+    if (u >= 3.2 && u < 5) return v > 1.4 + tw && v < 3.2 + tw ? P.gold[u > 4 ? 3 : 2] : P.leather[v < back + 1.6 ? 1 : u > 4.2 ? 3 : 2];        // belt and buckle
+    const e = edge(u), sw = u > 13.6 ? lerp(0.5, 2.4 + op * 0.6, (u - 13.6) / 4) : 0;
+    if (u >= 5 && v > e && v < e + sw) return SHt[v < e + 0.9 ? 1 : 2];                                                                     // the shirt, only at the throat
+    if (u >= 5 && v >= e) return u > 15.9 ? CO[3] : u > 13.6 && v > front - 1.4 ? CO[3] : v > front - 0.9 && u < 13.6 ? CO[1] : CO[2];       // the far front: one flat lit plane, the shoulder's crest above it
+    if (u >= 5.6 && v > e - 1.1) return CO[3];                                                                                               // the near front's lit edge
+    if (u > 16.1) return CO[3];
+    if (v < back + 1.7 || (u < 3.2 && v < -1)) return CO[0];
+    if (u >= 5.6 && v > e - 2.6) return CO[2];                                                                                               // the near front facing the light, an even band
+    return CO[1];
+  });
+  // buttons down the near front, to the breastbone
+  for (const u of [6.8, 9.4, 12]) dot(L, T(add(add(g.hip, g.up, u), g.fr, edge(u) - 1.8)), P.gold[2]);
+}
+// the wrap: one close turn of the scarf round the neck, from the collar to under the jaw, and the knot behind the neck
+// that the tails fly from. Only the scarf's own ramp is used here (the game recolours it when he wears another).
+function drawWrap(L, F, g, nk, kn) {
+  const SC = P.scarf, T = (q) => F.P(q), c0 = T(nk);
+  L.fill(c0[0] - 9, c0[1] - 8, c0[0] + 9, c0[1] + 8, (x, y) => {
+    const w = [x + 0.5 - F.ox - nk[0], y + 0.5 - F.oy - nk[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
+    if (v < -4.4 || v > 5) return 0;
+    let top = 3.2 - 0.12 * (v + 4), bot = -0.6 - 0.12 * (v + 4);
+    if (v < -3.4) { const k = (-3.4 - v) * 0.9; top -= k; bot += k; } if (v > 4) { const k = (v - 4) * 1.2; top -= k; bot += k * 0.6; }
+    if (u > top || u < bot) return 0;
+    const t = (u - bot) / (top - bot);
+    if (t > 0.72) return SC[3];
+    if (t < 0.28) return SC[1];
+    return SC[2];
+  });
+  const k = T(kn); L.ellipse(k[0] + 0.5, k[1], 2, 2.2, (x, y, a, b) => SC[b < -0.3 ? 3 : b > 0.4 ? 1 : 2]);
+  dot(L, T(add(add(nk, g.fr, 2.2), g.up, 2.4)), SC[4]);
+}
+
 export function drawHero(p, o = {}) {
   const F = new Frame(208, 172, 96, 140), g = solve(p), T = (q) => F.P(q), tw = g.tw, br = p.br || 0, op = p.open || 0;
   const coatA = p.coatA || [3, 4, 5, 5, 5], panA = p.panA || [1, 2, 2, 2, 2];
@@ -191,53 +237,15 @@ export function drawHero(p, o = {}) {
   F.part((L) => panel(L, T, tail, [7.4, 7.8, 8.2, 8.6, 9, 9], { base: 1, back: [-0.7, 0.05], wedges: [[13, 24, 0.5, 0.62, 0.1, 0.5, -1]], lining: true }), { sep: CO[0] });
   F.part((L) => drawLeg(L, T, g.legF, true), { sep: P.trouser[0] });
   F.part((L) => drawLeg(L, T, g.legN, false), { sep: P.trouser[0] });
-  // torso, drawn in three-quarter view in its own space: u up the spine from the hip, v towards the chest
-  F.part((L) => {
-    const c0 = T(add(g.hip, g.up, 8)), SHt = P.shirt;
-    L.fill(c0[0] - 16, c0[1] - 16, c0[0] + 16, c0[1] + 16, (x, y) => {
-      const w = [x + 0.5 - F.ox - g.hip[0], y + 0.5 - F.oy - g.hip[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
-      if (u < -1.6 || u > 17.6) return 0;
-      const back = u < 4 ? -4.4 : u < 11 ? lerp(-4.2, -6, (u - 4) / 7) : u < 15.2 ? -6.2 - tw * 0.6 : lerp(-6.2 - tw * 0.6, -2.8, (u - 15.2) / 2.4);
-      const front = (u < 4 ? 3.8 : u < 11 ? lerp(3.7, 5.2 + br * 0.7, (u - 4) / 7) : u < 14.6 ? lerp(5.2 + br * 0.7 + op * 0.5, 7.2 + tw * 0.8 + br * 0.5 + op * 1.1, (u - 11) / 3.6) : lerp(7.2 + tw * 0.8 + br * 0.5 + op * 1.1, 3.4, (u - 14.6) / 3));
-      if (v < back || v > front) return 0;
-      if (u >= 3.2 && u < 5) return v > 1.4 + tw && v < 3.2 + tw ? P.gold[u > 4 ? 3 : 2] : P.leather[v < back + 1.6 ? 1 : u > 4.2 ? 3 : 2];        // belt and buckle
-      const vL = lerp(3.3, 0.7, clamp((u - 4.6) / 12)) + tw * 1.1 - op * 1.5, vF = u < 13.2 ? front - 1.5 - op * 1.3 : lerp(front - 1.5 - op * 1.3, 2.4 + tw - op, clamp((u - 13.2) / 3.4));
-      if (u >= 5 && v > vL && v < vF) return SHt[v < vL + 1 || u > 15.6 ? 1 : u > 11.5 && v > vL + 1.6 ? 3 : 2];                                  // shirt
-      if (u >= 5 && v >= vF) return u > 13.2 ? CO[u > 15.4 + (v - 4) * -0.3 ? 3 : 2] : CO[op > 0.5 && v > vF + 0.9 && u > 7 ? 1 : 0];                                                   // far lapel, far shoulder
-      if (u >= 5.6 && v > vL - 1.15) return CO[3];                                                                                                // the lapel's lit crest
-      if (u > 16.1) return CO[3];
-      if (v < back + 1.7 || (u < 3.2 && v < -1)) return CO[0];
-      if (u >= 5.6 && v > vL - 1.15 - lerp(1.2, 3.6, clamp((u - 5.6) / 9))) return CO[2];                                                         // the chest plane that faces the light, widest under the shoulder
-      if (u > 5.2 && u < 12.5 && Math.abs(v - lerp(-3.4, -1.2, (u - 5.2) / 7.3)) < lerp(0.4, 0.9, (u - 5.2) / 7.3)) return CO[0];              // one fold, pulled from the waist to the armpit
-      return CO[1];
-    });
-    const put = (u, v, c) => dot(L, T(add(add(g.hip, g.up, u), g.fr, v)), c);
-    put(7.2, lerp(3.3, 0.7, 2.6 / 12) + tw * 1.1 - op * 1.5 - 2.3, P.gold[2]); put(10.2, lerp(3.3, 0.7, 5.6 / 12) + tw * 1.1 - op * 1.5 - 2.3, P.gold[2]);
-  }, { sep: CO[0] });
+  F.part((L) => drawTorso(L, F, g, p), { sep: CO[0] });
   F.part((L) => panel(L, T, pan, [7.6, 7.6, 7.8, 8, 8.4, 8.6], { base: 1, back: [-0.8, -0.12], lit: [0.1, 0.5], rim: 0.5, rimTo: 13, wedges: [[1.5, 8, 0.8, 0.0, 0.36, 0.1, -1], [15, 22.4, -0.52, -0.62, 0.1, 0.42, 0]] }), { sep: CO[0] });
   if (p.afFront) F.part(farArm, { sep: CO[0], sepAll: true });
   // head: one of the five hand-pixelled angles; the bun can ride a pixel behind the skull
   const hk = p.headK || headFor(p.ha ?? p.lean * 0.6 + (p.hd || 0)), HM = HEADS[hk], him = HEAD[hk][p.face || 'n'], hb = T(add(add(g.neck, g.up, 3.3), g.fr, 0.6)), hx = rnd(hb[0] - HM.pivot[0]), hy = rnd(hb[1] - HM.pivot[1] + (p.hy || 0));
   F.part((L) => { const bd = p.bun || 0, [bx0, by0, bx1, by1] = HM.bun; for (let y = 0; y < him.h; y++) for (let x = 0; x < him.w; x++) { const c = him.d[y * him.w + x]; if (!(c >>> 24)) continue; const inBun = x >= bx0 && x <= bx1 && y >= by0 && y <= by1; L.px(hx + x, hy + y + (inBun ? bd : 0), c); } }, { sep: P.skin[0] });
-  // scarf: a heavy wrap from collar to chin, drawn in the neck's own space, and the knot behind the neck the tails fly from
-  const SC = P.scarf, nk = add(g.neck, g.up, 0.6), kn = add(add(nk, g.fr, -5.4), g.up, 1.2);
-  F.part((L) => {
-    const c0 = T(nk);
-    L.fill(c0[0] - 11, c0[1] - 10, c0[0] + 11, c0[1] + 10, (x, y) => {
-      const w = [x + 0.5 - F.ox - nk[0], y + 0.5 - F.oy - nk[1]], u = w[0] * g.up[0] + w[1] * g.up[1], v = w[0] * g.fr[0] + w[1] * g.fr[1];
-      if (v < -5.2 || v > 6.2) return 0;
-      let top = 4.1 - 0.17 * (v + 5), bot = -1.5 - 0.15 * (v + 5);
-      if (v < -4) { const k = (-4 - v) * 0.9; top -= k; bot += k; } if (v > 4.8) { const k = (v - 4.8) * 1.2; top -= k; bot += k * 0.7; }
-      if (u > top || u < bot) return 0;
-      const t = (u - bot) / (top - bot), cr = 0.5 - v * 0.035;      // the crease between the two turns of the wrap runs down towards the chest
-      if (t > 0.8) return SC[3];
-      if (Math.abs(t - cr) < 0.075) return SC[v > 3 ? 0 : 1];
-      if (t < cr && t > cr - 0.2 && v > -2.5 && v < 3.5) return SC[3];  // the lower roll catches the light under the crease
-      return t < 0.15 ? SC[1] : SC[2];
-    });
-    const k = T(kn); L.ellipse(k[0], k[1], 2.5, 2.7, (x, y, a, b) => SC[b < -0.3 ? 3 : b > 0.4 ? 1 : 2]);
-    dot(L, T(add(add(nk, g.fr, 1.8), g.up, 3)), SC[4]); dot(L, T(add(add(nk, g.fr, 2.8), g.up, 2.8)), SC[4]);
-  }, { sep: SC[0] });
+  // scarf: the wrap at the neck and the knot behind it the tails fly from (drawWrap; the tails are simulated in the game)
+  const nk = add(g.neck, g.up, 0.6), kn = add(add(nk, g.fr, -5.4), g.up, 1.2);
+  F.part((L) => drawWrap(L, F, g, nk, kn), { sep: P.scarf[0] });
   if (!o.noArm) F.part((L) => drawArm(L, T, g.armN, false, p.handN || 'grip'), { sep: CO[0] });
   if (!p.air) clipBelow(F.img, F.oy);
   F.finish();

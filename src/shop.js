@@ -23,13 +23,13 @@ export function worth(id) {
 export const buyPrice = (id) => worth(id);
 export const sellPrice = (id) => (id === 'draught' ? 15 : r5(worth(id) * 0.4));
 
-// what is on his shelves now: the draught, then his stock and whatever he has been sold, less what Jamie already has
+// what is on his shelves now: the draught, then his stock and whatever he has been sold, less what Straker already has
 export function forSale() {
   const s = G.save, out = [];
   for (const id of [...STOCK, ...(s.shelf || [])]) if (!out.includes(id) && (id === 'draught' || (ITEM(id) && !owns(id)))) out.push(id);
   return out;
 }
-// what Jamie could sell him: everything he carries but the weapon in his hand, and his draughts
+// what Straker could sell him: everything he carries but the weapon in his hand, and his draughts
 export function toSell() {
   const s = G.save, out = s.vials > 0 ? ['draught'] : [];
   for (const id of [...s.weapons, ...s.items, ...s.spells, ...s.fams]) if (id !== s.equip) out.push(id);
