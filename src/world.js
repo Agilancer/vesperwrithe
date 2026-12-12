@@ -17,6 +17,16 @@ export function floorAt(x, y0, y1, plats = true) {
   }
   return null;
 }
+// Stairs are walked as a smooth 45-degree ramp, but painted as two 8 px treads a tile (tools/art/tiles.mjs stairSet):
+// how far to drop or lift a body drawn with its feet at (x, y) so they stand on the painted tread, -4..+4 px
+// r.treads is where the treads are centred, mod 8: 4 for a room composed from a tileset, 0 for the baked hall and road
+// (tools/art/env.mjs steps)
+export function treadDy(x, y) {
+  const r = G.room; if (!r || r.treads === undefined) return 0;
+  const t = r.at(Math.floor(x / TILE), Math.floor((y - 0.5) / TILE)); if (t !== T.UP && t !== T.DOWN) return 0;
+  const d = x - (r.treads + 8 * Math.round((x - r.treads) / 8));
+  return t === T.UP ? d : -d;
+}
 // is a body (feet at x,y; half-width hw; height h) pressed into a wall? the lowest `step` px are left out so ramps work
 export function wallAt(x, y, hw, h, step = 14) {
   for (let yy = y - h + 1; yy <= y - step; yy += 8) if (solid(x - hw, yy) || solid(x + hw, yy)) return true;
@@ -109,7 +119,7 @@ export function composeRoom(r) {
         const l = r.at(x - 1, y) === T.PLAT, rr = r.at(x + 1, y) === T.PLAT;
         if (has('pm')) draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }
       } else if (g === T.UP || g === T.DOWN) {
-        if (has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); else for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }
+        if (has('up')) { r.treads = 4; draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); } else for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }
       }
     }
     // doorways: an arch over each, at the inner face of its wall
