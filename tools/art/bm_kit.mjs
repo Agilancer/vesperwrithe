@@ -33,7 +33,7 @@ export function brace(img, x0, y0, x1, y1, t = 4, i = 1, R = W) { const steep = 
 // limewashed daub between the timbers: one tone, with broad stains (never speckle), and the shade of the beam over it
 export function plaster(img, x, y, w, h, R, seed = 0, b = 1) {
   x = Math.round(x); y = Math.round(y);
-  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const X = x + k, Y = y + j, a = vnoise(X / 17, Y / 12, seed), c = vnoise(X / 9, Y / 15, seed + 9); img.px(X, Y, idx(R, j < 2 ? b - 1 : a > 0.84 ? b + 1 : c > 0.8 && j > h * 0.55 ? b - 1 : b)); }
+  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const X = x + k, Y = y + j, a = vnoise(X / 17, Y / 12, seed), c = vnoise(X / 9, Y / 15, seed + 9); img.px(X, Y, idx(R, j < 2 ? b - 1 : a > 0.84 ? b + 1 : c > 0.87 && j > h * 0.55 ? b - 1 : b)); }
 }
 export const sag = (x0, y0, x1, y1, s) => (x) => { const t = (x - x0) / (x1 - x0); return Math.round(y0 + (y1 - y0) * t + s * 4 * t * (1 - t)); };
 
@@ -210,12 +210,12 @@ export function house(P, x, w, o = {}) {
     for (let j = 0; j < Math.floor((gh - 12) / 8); j++) { const qw = j % 2 ? 7 : 12, yy = y0 - 12 - (j + 1) * 8; for (const qx of [x, x + w - qw]) for (let a = 0; a < 8; a++) for (let k = 0; k < qw; k++) img.px(qx + k, yy + a, S[a === 7 ? 1 : a === 0 ? 4 : (qx === x ? k === qw - 1 : k === 0) ? 1 : 3]); }
     for (let k = -2; k < w + 2; k++) for (let j = 0; j < 12; j++) img.px(x + k, y0 - 12 + j, S[j === 0 ? 5 : j === 11 ? 1 : (k + 2) % 24 === 23 ? 2 : j < 2 ? 4 : 3]);
   }
-  const nb = g.length, bw = w / nb, doors = [];
+  const nb = g.length, bw = w / nb, doors = []; let catDone = 0;
   for (let i = 0; i < nb; i++) { const ch = g[i], cx = Math.round(x + (i + 0.5) * bw);
     if (ch === 'd') doors.push(door(P, cx - 18, { grille: (i + seed) % 2 ? 1 : 0, lantern: o.lantern && !doors.length, frame: o.ground === 'frame' ? 'wood' : 'stone' }));
     else if (ch === 'a') doors.push(door(P, cx - 19, { kind: 'arch', w: 38, h: 78, lantern: o.lantern && !doors.length }));
     else if (ch === 'D') doors.push(door(P, cx - 27, { kind: 'double', h: 76 }));
-    else if (ch === 'w' || ch === 'l' || ch === 's') win(P, cx - 13, y0 - 76, 26, 38, { lit: ch === 'l' ? 1 : 0, shut: ch === 's' ? SHUT : null, stone: o.ground !== 'frame', spill: ch === 'l', shutters: ch !== 's' && (i + seed) % 3 === 0 ? SHUT : null, cat: o.cat && ch === 'l' ? o.cat : 0, sil: ch === 'l' && (i + seed) % 4 === 1 ? 1 : 0 });
+    else if (ch === 'w' || ch === 'l' || ch === 's') win(P, cx - 13, y0 - 76, 26, 38, { lit: ch === 'l' ? 1 : 0, shut: ch === 's' ? SHUT : null, stone: o.ground !== 'frame', spill: ch === 'l', shutters: ch !== 's' && (i + seed) % 3 === 0 ? SHUT : null, cat: o.cat && ch === 'l' && !(catDone++) ? o.cat : 0, sil: ch === 'l' && (i + seed) % 4 === 1 ? 1 : 0 });
     else if (ch === 'S') shopWindow(P, cx - Math.min(26, Math.floor(bw / 2) - 6), y0, Math.min(52, Math.floor(bw) - 12), o.shop || 0);
     else if (ch === 'p') { const pw = 40, ph = 82; for (let yy = y0 - ph - 8; yy < y0; yy++) for (let xx = cx - pw / 2 - 8; xx < cx + pw / 2 + 8; xx++) { const d = archD(xx, yy, cx, y0, pw, ph, 0.56); if (d > 7) continue; img.px(xx, yy, d > 0 ? S[d > 6 ? 5 : d < 1.5 ? 1 : Math.floor(Math.atan2(y0 - 34 - yy, xx - cx) * 5 + 40) % 2 ? 4 : 3] : SKY[(xx - cx + pw / 2) < 5 ? 2 : yy > y0 - 16 && Math.abs(xx - cx) < 10 ? 3 : yy > y0 - 44 && Math.abs(xx - cx - 4) < 5 && yy < y0 - 16 ? 2 : 1]); } rect(img, cx - 4, y0 - 40, 3, 5, GL[2]); }
     else if (ch === 'c') { for (let j = 0; j < 12; j++) for (let k = -11; k < 11; k++) { const d = Math.hypot(k + 0.5, (13 - j) * 1.1); if (d > 13) continue; img.px(cx + k, y0 - 26 + j, d > 11 ? S[4] : (k + 11) % 4 === 0 ? IR[3] : SKY[0]); } }

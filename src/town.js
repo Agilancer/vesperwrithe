@@ -39,6 +39,7 @@ export const SMITHY = {
   r.solid(39, 2, 39, 17);                       // the east wall over the door
   r.plat(1, 16, 12);                            // the gallery's boards: his bed is up here
   r.down(17, 12, 11);                           // the stair down to the stable floor
+  r.treads = 0;                                 // painted as 8 px treads (tools/art/bellmourn.mjs)
   r.ent('candle', 2, 12); r.ent('candle', 11, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
   r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
   r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2 } });
@@ -85,7 +86,7 @@ export const SMITHY = {
   r.ent('save', 41, F);
   r.ent('warp', 51, F);
   r.ent('folk', 60, F, { who: 'jory' });
-  r.plat(18, 22, 18);                           // the inn's sign bracket and the stable roof
+  r.solid(19, 21, 20, 22); r.plat(19, 25, 17);  // hay bales by the stable, and the stable's roof over them
   r.solid(66, 0, 79, 15);                       // the gatehouse over the passage
   r.door(79, 16, 1, 7, 'bellmourn_gate', 1, F, { leaf: { hinge: 80 * TILE - 30, top: 16 * TILE + 2 } });
 }
