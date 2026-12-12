@@ -18,19 +18,19 @@ export const LIVERY = {
 };
 
 // one soldier of the line, in a livery, with a head and a weapon
-function soldier(o) {
+export function soldier(o) {
   const lv = LIVERY[o.livery || 'blood'], b = { ...BUILD[o.build || 'man'], ...(o.b || {}) };
   const metalR = o.metal || lv.metal || PH.plate;
   return { b, skin: o.skin || HERO.skin, head: o.head || 'kettle', headPal: headPal({ metal: metalR, cloth: o.hood || PH.rag, acc: lv.plume, trim: o.trimR || GOLD, mask: o.mask }),
     torso: { R: o.torso || PH.hose, i: 2 }, arm: o.arm || metalR, armMetal: o.mailArms !== false, armI: 2, leg: PH.hose, legI: 2, boot: o.boot || PH.leather, bootTop: 0.45,
     tabard: { R: lv.R, len: o.tab ?? 11, trim: lv.trim, device: lv.device, devR: lv.devR, base: 0.52 }, belt: PH.leather, buckle: GOLD[4],
     glove: o.glove ?? PH.leather, pauldron: o.pauldron === false ? null : metalR, greave: o.greave ? metalR : null, kneeCop: !!o.greave,
-    wpn: o.wpn, wpnF: o.wpnF, smearR: PH.smear, cloak: o.cloak, under: o.under, over: o.over, mid: o.mid, sep: o.sep };
+    wpn: o.wpn, wpnF: o.wpnF, smearR: PH.smear, cloak: o.cloak, under: o.under, over: o.over, mid: o.mid, sep: o.sep, ...(o.more || {}) };
 }
 
 // a guard for each arm
 const h0 = (b) => -hipH(b, 0.96);
-const ST = {
+export const ST = {
   spear: (b) => ({ hip: [0, h0(b)], lean: 4, fn: [5, 0], ff: [-6, 0], hn: [7, 9], w: 12, grip2: true, cape: 6 }),
   halberd: (b) => ({ hip: [0, h0(b)], lean: 3, fn: [5, 0], ff: [-6, 0], hn: [6, 7], w: 64, grip2: true, cape: 6 }),
   sword: (b) => ({ hip: [0, h0(b)], lean: 4, fn: [6, 0], ff: [-6, 0], hn: [6, 9], w: 48, hf: [-1, 15], handF: 'fist', cape: 6 }),
@@ -64,7 +64,7 @@ export const DEFS = (() => {
   { const L = soldier({ head: 'morion', wpn: W.mace({ len: 24 }), wpnF: kite('blood'), build: 'big', greave: true }), st = ST.shield(L.b);
     D.sergeant = kit(L, st, M.swing(st, { hold: 10, heavy: true }), { call: whistle(st) }); }
   { const L = soldier({ head: 'kettle', wpn: W.bow(), wpnF: null, mailArms: false, arm: PH.hose, pauldron: false, tab: 8 }), st = ST.bow(L.b);
-    L.wpnF = L.wpn; L.wpn = null; D.wallarcher = kit(L, st, M.bow(st, { up: 22, hold: 20 })); }
+    L.wpnF = L.wpn; L.wpn = null; const rest = { ...st, hf: [7, 10], wf: 8 }; D.wallarcher = kit(L, rest, M.bow(st, { up: 22, hold: 20 })); }
   // ---- the Lantern Watch: curfew men, a lantern held high and a bill
   { const L = soldier({ livery: 'watch', head: 'hat', hood: PH.rag, mask: PH.rag, wpn: bill(), wpnF: W.lantern(), mailArms: false, arm: PH.rag, pauldron: false, tab: 14,
       cloak: { R: PH.rag, len: 32 } }), st = { ...ST.halberd(L.b), grip2: false, hn: [7, 8], hf: [12, 0], wf: 0 };
