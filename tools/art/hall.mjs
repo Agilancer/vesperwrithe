@@ -212,7 +212,7 @@ export function paintHall(room) {
   for (let x = 0; x < W; x++) { const y = 31; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, Hh[0]); tiles.px(x, y - 1, Hh[2]); tiles.px(x, y - 2, x % 8 < 4 ? Hh[3] : Hh[1]); } }
   const yb0 = 14 * TILE + 15; for (let x = TILE; x < 13 * TILE; x++) { tiles.px(x, yb0, Hh[0]); tiles.px(x, yb0 - 1, Hh[2]); tiles.px(x, yb0 - 2, x % 6 < 3 ? Hh[4] : Hh[1]); }
 
-  // the way in from the gate passage: the doorway, the night's cold light on the threshold. Its oak leaf is not painted:
+  // the way in from the gate passage: the doorway, the night's cold light on the threshold. Its leaf is not painted:
   // the game turns it on its hinge at x = 38 (src/doors.js)
   { const dT = 22 * TILE, N = E.sky;
     for (let y = dT; y < FL; y++) for (let x = 0; x < 38; x++) back.px(x, y, idx(E.stone, y > FL - 8 ? 2 : x < 10 ? 0 : 1));                    // the gate passage beyond: night-dark

@@ -92,7 +92,7 @@ export const SMITHY = {
 {
   const r = town('bellmourn_gate', 'The Long Road', 40, 25, 9, 1, 1, 1, { start: [3 * TILE, F * TILE] });
   r.solid(0, 0, 5, 15);                         // the gatehouse's outer arch
-  r.door(0, 16, 1, 7, 'bellmourn_inn', 78, F);
+  r.door(0, 16, 1, 7, 'bellmourn_inn', 78, F, { leaf: { hinge: 30, top: 16 * TILE + 2 } });   // the same door the Long Road sees from its other side
   r.door(39, 16, 1, 7, 'woods_0', 1, F);        // on into the woods (another land; until it is built the way is not open)
   r.ent('sign', 16, F, { text: 'THE LONG ROAD EAST. THE WOODS, THEN PHOBOS, THEN THE CASTLE.' });
 }
