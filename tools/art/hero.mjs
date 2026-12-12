@@ -7,6 +7,7 @@ import { Img, C, grid, clamp, lerp, Atlas, sheet } from './px.mjs';
 import { Frame, ribbon, dir, add, sub, vlerp, blend, len, LIGHT, ikp, band, clipBelow } from './rig.mjs';
 import { HERO as P, INK, ENV as ENVP } from './palette.mjs';
 import { WEAPONS as ARMS } from '../../src/arms.js';
+import POSES from './hero_poses.mjs';
 
 const TORSO = 17, UA = 8.5, FA = 7.5, TH = 15, SH = 14.5, ANK = 3;
 export const STAND_H = 31.5, S = 1;
@@ -252,7 +253,8 @@ export function drawHero(p, o = {}) {
   if (!p.air) clipBelow(F.img, F.oy);
   F.finish();
   const R2 = (q) => q.map((v) => rnd(v)), fd = sub(g.armN.hand, g.armN.el), fl = len(fd) || 1;
-  F.anchors = { scarf: R2(add(kn, g.fr, -1.4)), hand: add(g.armN.hand, fd, 1.2 / fl), sh: R2(g.armN.sh), eye: HM.eye ? [hx + HM.eye[0] - F.ox, hy + HM.eye[1] - F.oy] : null, head: hk };
+  F.anchors = { scarf: R2(add(kn, g.fr, -1.4)), hand: add(add(g.armN.hand, fd, 1.2 / fl), p.wo || [0, 0]), sh: R2(g.armN.sh), eye: HM.eye ? [hx + HM.eye[0] - F.ox, hy + HM.eye[1] - F.oy] : null, head: hk };
+  // hand: where the weapon's grip sits (wo nudges it off the fist; tools/animator)
   F.anchors.handF = g.armF.hand;   // arms: the far hand, which draws a bow's string (tools/art/packs/arms.mjs)
   return F;
 }
@@ -282,9 +284,17 @@ function coats(frames, loop, o = {}) {
     if (p.scab === undefined) p.scab = at(k - 2.5 * lag) * 0.45;
   });
 }
-const A = {}, RAW = {};
+// Hand-keyed overrides from the animator (tools/animator, docs/ANIMATOR.md) replace a whole animation's frames here.
+export const A = {}, RAW = {}, ORIG = {};
 function def(name, frames, o = {}) {
+  ORIG[name] = { f: frames, o };
+  const ov = POSES.anims && POSES.anims[name];
+  if (ov) { frames = ov.frames.map((f) => ({ ...f })); if (ov.loop !== undefined) o = { ...o, loop: !!ov.loop }; }
   RAW[name] = { f: frames, o };
+  A[name] = prepAnim(frames, o);
+}
+// raw keyed frames -> the frames as drawn: base fields filled in, head lag, weapon angle, two-hand grip, coat
+export function prepAnim(frames, o = {}) {
   const fs = frames.map((f) => P_(f)), n = fs.length;
   fs.forEach((f, i) => {
     // the head follows the spine at six tenths, one frame late, plus whatever the key asks for
@@ -292,7 +302,7 @@ function def(name, frames, o = {}) {
     f.wi = snapA(f.w); if (f.grip2) { const u = ANGLES[f.wi].u; f.both = [-u[0] * 5.4, -u[1] * 5.4]; f.handF = 'fist'; }
   });
   coats(fs, !!o.loop, o.coat);
-  A[name] = { frames: fs, dur: fs.map((f) => f.d), loop: !!o.loop };
+  return { frames: fs, dur: fs.map((f) => f.d), loop: !!o.loop };
 }
 
 export function buildAnims() {
@@ -772,13 +782,13 @@ export function bakeHero() {
         if (!thr && wbox[3] < 16) { wbox[1] = Math.round(wbox[1] + wbox[3] / 2 - 8); wbox[3] = 16; } // a swung blade held level still strikes a band, not a line
         let img = null;
         if (pose.smear) {
-          img = new Img(F.w, F.h); const prev = D[i - 1], h0 = [Math.floor(prev.hand[0]) + 0.5, Math.floor(prev.hand[1]) + 0.5];
+          img = new Img(F.w, F.h); const prev = D[i - 1] || D[i], h0 = [Math.floor(prev.hand[0]) + 0.5, Math.floor(prev.hand[1]) + 0.5];
           if (thr) spike(img, T(add(h0, u, 2)), T(add(hc, u, wp.reach + 3)), { w: wp.anim === 'stab' ? 1.7 : 2.1 });
-          else { const [a0, a1] = pose.smear, path = sweepPath(T, h0, hc, a0, a1, wp.reach, pose.sweep || 1); if (wp.head) comet(img, path, wp.head); else crescent(img, path, wp.reach, { thick: wp.cls === 'heavy' ? 0.34 : 0.4 }); }
-        } else if (pose.rem) {
+          else { const [a0, a1] = Array.isArray(pose.smear) ? pose.smear : [prev.pose.w, pose.w], path = sweepPath(T, h0, hc, a0, a1, wp.reach, pose.sweep || 1); if (wp.head) comet(img, path, wp.head); else crescent(img, path, wp.reach, { thick: wp.cls === 'heavy' ? 0.34 : 0.4 }); }
+        } else if (pose.rem && i >= 2 && D[i - 1].pose.smear) {   // a remnant only follows a smear
           img = new Img(F.w, F.h); const pp = D[i - 1], p0 = D[i - 2], h0 = [Math.floor(p0.hand[0]) + 0.5, Math.floor(p0.hand[1]) + 0.5], h1 = [Math.floor(pp.hand[0]) + 0.5, Math.floor(pp.hand[1]) + 0.5];
           if (thr) { flash(img, T(add(hc, u, wp.reach + 1)), 1); const a = T(add(h1, u, 4)), b = T(add(hc, u, 1)); for (let x = Math.floor(a[0]); x < b[0]; x += 2) img.px(x, Math.floor(a[1]) + 2, TR[0]); }
-          else { const [a0, a1] = pp.pose.smear, path = sweepPath(T, h0, h1, a0, a1, wp.head || wp.reach, pp.pose.sweep || 1); remnant(img, path, 0.45); }
+          else { const [a0, a1] = Array.isArray(pp.pose.smear) ? pp.pose.smear : [p0.pose.w, pp.pose.w], path = sweepPath(T, h0, h1, a0, a1, wp.head || wp.reach, pp.pose.sweep || 1); remnant(img, path, 0.45); }
         }
         if (img && img.bounds()) { const key = `t_${tk}_${st}_${i}`; atlas.add(key, img, { ox: F.ox, oy: F.oy }); out.trails[name][i] = key; }
         if (pose.hit) out.hit[name][i] = pose.smear ? boxOf(img, F) : wbox;
