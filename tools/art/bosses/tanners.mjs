@@ -18,12 +18,12 @@ const WOAD = PH.royal, LIME = PH.bone;
 // the picture: every part is still painted at its own size)
 const K_ = 0.88, kd = (d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Math.round(v * K_)]));
 // the black of the Watch, a step up from the darkest so that it holds against the night behind him
-const BLK = FG.tails.slice(1);
+const BLK = FG.tails.slice(1), CLOTH = FG.tails.slice(2);   // and his coat's cloth a step lighter again than his plate
 // a stroke's light: three solid arcs of pale steel, no dither (the dimmest at the inside)
 const SMEAR = FG.steel.slice(-3);
-export const STYLE = { plate: BLK, coat: BLK, red: P2.red, gold: FG.brass, skin: FD.skinR, rag: PH.rag, hat: PH.black, hair: PH.ash,
+export const STYLE = { plate: BLK, coat: CLOTH, red: P2.red, gold: FG.brass, skin: FD.skinR, rag: PH.rag, hat: PH.black, hair: PH.ash,
   helm: 'brim', weapon: 'bill', haft: Math.round(140 * K_), haftBack: Math.round(46 * K_), blade: Math.round(176 * K_), lantern: true, lampK: 1.8, lampHot: true, lampOver: true, lampPt: true, cape: true, capeR: PH.rag.slice(1), capeLen: 136,
-  smearFn: arcBands, billR: FG.steel, billClear: true, thin: 1.02, joint: 0.55, fistK: 0.62, capTop: true, mantle: BLK,
+  smearFn: arcBands, billR: FG.steel, billClear: true, thin: 1.02, joint: 0.55, fistK: 0.62, capTop: true, mantle: CLOTH,
   d: kd({ torso: 80, ua: 50, fa: 48, th: 60, sh: 58, ankle: 10, head: 32 }) };
 // soaked: the black coat gone blue-black, the red gone to woad, the muffle and cloak dark blue; the bare head plain
 export const STYLE2 = { ...STYLE, plate: FG.nightblue, coat: FG.nightblue, mantle: FG.nightblue, red: WOAD, rag: PH.storm, capeR: PH.storm,
@@ -135,7 +135,7 @@ function render(p) {
     const [x0, x1, y, h] = p.rsm, I = r.img;
     for (let yy = Math.round(y - h / 2); yy < y + h / 2; yy++) for (let x = Math.round(x0); x < x1; x++) {
       const X = x + r.ox, Y = yy + r.oy, t = (x - x0) / (x1 - x0), v = Math.abs(yy - y) / (h / 2), w = 0.25 + t * 0.75;
-      if (!I.in(X, Y) || I.a(X, Y) || Y >= r.oy || v > w) continue;
+      if (!I.in(X, Y) || I.a(X, Y) || Y >= r.oy || v > w || t < 1 / 3) continue;   // only the leading two thirds: the stroke reads apart from the blade
       I.px(X, Y, SMEAR[v < w / 3 ? 2 : v < (w * 2) / 3 ? 1 : 0]);
     }
   }

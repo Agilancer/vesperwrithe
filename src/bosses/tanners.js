@@ -103,7 +103,7 @@ export default {
           if (high) { if (ad < 130) return pick('chop', A('chop')); if (ad < 250) return pick('hook', A('hook')); }
           else {
             if (ad < 170) return pick('chop', A('chop'));
-            if (ad < 360) { if (Math.random() < 0.2) { e.stepIn = true; return pick('chop', A('chop')); } return pick('reap', A('reap')); }   // one in five he closes in under the chop's wind-up instead
+            if (ad < 360) { if (Math.random() < 0.2) { e.stepIn = 100; return pick('chop', A('chop')); } return pick('reap', A('reap')); }   // one in five he closes in under the chop's wind-up instead
             if (two && ad < 720 && e.last !== 'rush') return pick('rset');
           }
         }
@@ -113,8 +113,8 @@ export default {
         break;
       }
       case 'chop': {
-        if (e.stepIn && !frameIn(e, F, 'hit') && !frameIn(e, F, 'bit') && e.at < frameStart(F, e, F.an(e).hit[0])) { if (ad > 140) e.x += e.face * 2.4; else e.stepIn = false; }   // striding in, the bill up
-        if (frameIn(e, F, 'hit')) e.stepIn = false;
+        if (e.stepIn && !frameIn(e, F, 'hit') && !frameIn(e, F, 'bit') && e.at < frameStart(F, e, F.an(e).hit[0])) { if (ad > 140 && e.stepIn > 0) { e.x += e.face * 2.4; e.stepIn -= 2.4; } else e.stepIn = 0; }   // striding in, the bill up (100 px at most)
+        if (frameIn(e, F, 'hit')) e.stepIn = 0;
         if (frameIn(e, F, 'hit')) { if (e.at === frameStart(F, e, F.an(e).hit[0])) F.sfx('swingHeavy'); bill(e, F, Math.round(s.atk * DMG.chop), 0.4); }
         if (onFrame(e, F, 'bit')) {   // it bites into the cobbles
           const [hx] = tip(e, F); F.shake(two ? 9 : 7); F.sfx('slam'); F.spawnFx('dust', hx, e.fy); F.debris(hx, e.fy - 4, 10, STONE);
@@ -213,6 +213,12 @@ export default {
     // the reap, as it begins: a low arc of dust thrown along the floor where the bill will sweep (read on a small screen)
     if (e.state === 'reap' && e.st < 10) for (let i = 0; i <= 14; i++) { const q = i / 14, x = e.x + e.face * (50 + q * 180), y = e.fy - 3 - Math.sin(q * Math.PI) * 10; ctx.fillStyle = ARC[i & 1]; ctx.fillRect(Math.round(x - cx) - 3, Math.round(y - cy), 7, 3); }
     for (const v of e.vats) if (v.st === 'rock' && (G.tick >> 2) & 1) prop(ctx, e, F, 'splash_l0', ...at(v.x + 20, e.fy));
+    // the moment before it tips, up high where a thumb on a phone can't hide it: lime spilling white over the lip and a
+    // thread of it already falling past head height over where the sheet will come down
+    for (const v of e.vats) if (v.st === 'rock' && v.t >= (v.rk || ROCK[0]) - 12) {
+      if ((G.tick >> 2) & 1) prop(ctx, e, F, 'splash_l0', ...at(v.x + 20, LOFT + 14));
+      ctx.fillStyle = DRIP; const x = Math.round(v.x + 20 - cx) - 1, y1 = e.fy - 70; for (let y = LOFT + 10 + ((G.tick * 3) % 12); y < y1; y += 12) ctx.fillRect(x, Math.round(y - cy), 3, 7);
+    }
     if (e.lamp) prop(ctx, e, F, 'lamp_down', ...at(e.lamp.x, e.lamp.y), e.lamp.face < 0);
     if (e.billDown) prop(ctx, e, F, 'bill_down', ...at(e.billDown.x, e.fy), e.billDown.face < 0);
     F.drawAnim(ctx, e, sx, sy);
@@ -260,7 +266,7 @@ function disc(R, hot, par) {
   const key = R + (hot ? 'h' : 'l') + par; let c = DISCS.get(key); if (c) return c;
   const S = R * 2 + 1; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const d = Math.hypot(i - R, j - R) / R; if (d > 1 || ((i + j + par) & 1)) continue;
-    x.fillStyle = hot ? (d < 0.4 ? '#fff3a8' : d < 0.7 ? '#ffc23c' : '#f47a18') : d < 0.55 ? '#f47a18' : '#c83a0c'; x.fillRect(i, j, 1, 1); }
+    x.fillStyle = hot ? (d < 0.55 ? '#ffc23c' : '#f47a18') : d < 0.55 ? '#f47a18' : '#c83a0c'; x.fillRect(i, j, 1, 1); }   // two rings, never more
   DISCS.set(key, c); return c;
 }
 function halo(ctx, e, F, cx, cy) {
