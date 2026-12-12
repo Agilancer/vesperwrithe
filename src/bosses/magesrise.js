@@ -230,7 +230,8 @@ function tickStones(e, F) {
     switch (s.mode) {
       case 'orbit': case 'ret': {
         const a = G.tick * (two ? 0.035 : 0.025) + (s.k / s.n) * Math.PI * 2, tx = e.x + Math.cos(a) * 124, ty = e.y - e.lift - 150 + Math.sin(a) * 28 + Math.sin(G.tick * 0.05 + s.k) * 6;
-        s.front = Math.sin(a) > 0 && Math.abs(s.x - e.x) > 74;   // passing before him they go behind: his shape stays whole const k = s.mode === 'ret' ? 0.08 : 0.25; s.x += (tx - s.x) * k; s.y += (ty - s.y) * k;
+        s.front = Math.sin(a) > 0 && Math.abs(s.x - e.x) > 74;   // passing before him they go behind: his shape stays whole
+        const k = s.mode === 'ret' ? 0.08 : 0.25; s.x += (tx - s.x) * k; s.y += (ty - s.y) * k;
         if (s.mode === 'ret' && Math.hypot(tx - s.x, ty - s.y) < 10) { s.mode = 'orbit'; s.hot = false; s.vol = false; }
         break;
       }
