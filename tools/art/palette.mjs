@@ -6,8 +6,8 @@ export const INK = C('#140d1f');
 
 export const HERO = {
   skin: ramp('#6e3440', '#a85c4e', '#d88f6a', '#f4c097', '#ffe3c6'),
-  hair: ramp('#3a1218', '#6d2318', '#a8431f', '#d8702c', '#f6a650'),
-  buzz: ramp('#5a2f24', '#7a4632', '#96604a'),              // the undercut: the same ginger, shaved down to a shadow
+  hair: ramp('#1f0f15', '#361a1a', '#4f2a1f', '#6b3f28', '#8c5a36'),   // dark brown: plum in the shadow, a warm chestnut crest
+  buzz: ramp('#3e2724', '#56392f', '#704d3d'),              // the undercut: the same brown, shaved down to a shadow
   stubble: ramp('#54404a', '#6b5058', '#8a6866'),           // cool grey-brown along the jaw, chin and upper lip
   coat: ramp('#0e1f2c', '#143543', '#1c4e58', '#2a7076', '#48a096', '#90d4be'), // dark petrol, a step above the night sky: shadow, body, the lit front plane, its rim; the last two only as glints
   lining: ramp('#2a0f24', '#4a1836', '#742746'),

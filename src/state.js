@@ -1,7 +1,8 @@
 // Shared game state and tuning. One object, imported everywhere.
 export const VH = 270;                 // logical screen height in pixels; width follows the window's aspect
 export const G = {
-  vw: 480, vh: VH, tick: 0, freeze: 0, shake: 0, cam: { x: 0, y: 0 },
+  vw: 480, vh: VH, ww: 640, wh: 360, wide: false, boss: null, tick: 0,   // vw x vh: the HUD's screen; ww x wh: the world's (main.js)
+  freeze: 0, shake: 0, cam: { x: 0, y: 0 },
   room: null, roomId: '', ents: [], enemies: [], drops: [], parts: [], gibs: [], decals: [], wallDecals: [], nums: [], fx: [],
   shots: [], mfx: [], buffs: {}, fam: null, castCd: 0,
   player: null, save: null, paused: false, menu: null, banner: null, msg: null, time: 0,
@@ -42,20 +43,23 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { armour: null, cloak: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, spell: null, fam: null }, shelf: [], room: 'road', opened: [], seen: {}, kills: 0, time: 0, abil: {} });
+export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 0, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { armour: null, cloak: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, spell: null, fam: null }, shelf: [], room: 'road', opened: [], seen: {}, kills: 0, time: 0, abil: {}, name: 'JAMIE' });
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
-// ---- the save. One slot in localStorage, written on its own: at every door, pickup, level and relic, when the book is
+// ---- the saves. Three journeys, each its own slot in localStorage (the first keeps the key of the old single save),
+// the one being played written on its own: at every door, pickup, level and relic, when the book is
 // closed, every few seconds on safe footing, and when the page is hidden or closed (phones kill tabs without warning).
 // It holds the whole sheet plus where he last stood (`px`, `py` in `room`), so a journey resumes where it was left.
-const KEY = 'vesperwrithe.2d.v1';
+const KEYS = ['vesperwrithe.2d.v1', 'vesperwrithe.2d.v1.slot2', 'vesperwrithe.2d.v1.slot3'];
+let slot = 0;
+export const useSlot = (i) => { slot = clamp(i | 0, 0, KEYS.length - 1); };
 let gearOk = () => true;                                    // gear.js supplies "is this a thing that goes in that list or slot"
 export const gearRules = (fn) => { gearOk = fn; };
 let roomOk = () => true;                                    // main.js supplies the test for "is this a room, and is that floor"
 export const saveRules = (fn) => { roomOk = fn; };
 export const saveSpot = (s) => (roomOk(s.room, s.px, s.py) ? [s.px, s.py] : []);   // where he last stood, if that is still good ground
-export function loadSave() {
+export function loadSave(i = slot) {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY)); if (!raw || !Array.isArray(raw.weapons)) return null;
+    const raw = JSON.parse(localStorage.getItem(KEYS[i])); if (!raw || !Array.isArray(raw.weapons)) return null;
     const d = newSave(), s = { ...d, ...raw };
     for (const k of ['lvl', 'xp', 'hp', 'hpMax', 'mp', 'mpMax', 'str', 'con', 'lck', 'int', 'gold', 'vials', 'kills', 'time']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = d[k];
     s.weapons = s.weapons.filter((w) => WEAPONS[w]); if (!s.weapons.length) s.weapons = d.weapons; if (!s.weapons.includes(s.equip)) s.equip = s.weapons[0];
@@ -64,6 +68,7 @@ export function loadSave() {
     if (s.eq.ring1 && s.eq.ring1 === s.eq.ring2) s.eq.ring2 = null;
     s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    s.name = (typeof raw.name === 'string' ? raw.name.toUpperCase().replace(/[^A-Z0-9 '.-]/g, '').trim().slice(0, 10) : '') || 'JAMIE';
     s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
     if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }   // the page was closed on the death screen: he wakes at the door
     if (!roomOk(s.room)) { s.room = d.room; delete s.px; delete s.py; } else if (!roomOk(s.room, s.px, s.py)) { delete s.px; delete s.py; }
@@ -74,6 +79,6 @@ export function storeSave() {
   const s = G.save, p = G.player; if (!s) return false;
   if (p && !p.dead && s.room === G.roomId) { s.px = Math.round(p.safe[0]); s.py = Math.round(p.safe[1]); }
   s.saved = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; /* private mode, or storage is full */ }
+  try { localStorage.setItem(KEYS[slot], JSON.stringify(s)); return true; } catch (e) { return false; /* private mode, or storage is full */ }
 }
-export const wipeSave = () => { try { localStorage.removeItem(KEY); } catch (e) { /* */ } };
+export const wipeSave = (i = slot) => { try { localStorage.removeItem(KEYS[i]); } catch (e) { /* */ } };

@@ -80,8 +80,8 @@ export function composeRoom(r) {
       }
     }
     // doorways: an arch over each, at the inner face of its wall
-    for (const d of r.doors) { const west = d.x <= 0, fl = d.y + d.h, thick = r.kind === 'room' && r.cw === 1 && r.ch > 1 || (r.kind === 'vest' && r.gate === 'kick');
-      const x = west ? (thick ? 8 * TILE : TILE) - 16 : (thick ? 22 * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
+    for (const d of r.doors) { const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a shaft's walls stand in from the room's ends (src/castle.js)
+      const x = west ? (inner ? inner[0] * TILE : TILE) - 16 : (inner ? inner[1] * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return out;
@@ -89,35 +89,35 @@ export function composeRoom(r) {
 // clear part of a room's painted masonry (a cracked floor broken by a plunge)
 export function eraseTiles(x0, y0, x1, y1) { const a = G.art; if (!a || !a.gen) return; for (let i = 0; i < a.img.tiles.length; i++) { const c = a.img.tiles[i].getContext('2d'); c.clearRect(x0 * TILE - i * 1024, y0 * TILE, (x1 - x0 + 1) * TILE, (y1 - y0 + 1) * TILE); } }
 export function camera(snap = false) {
-  const p = G.player, tx = clamp(p.x + p.face * 26 - G.vw / 2, 0, Math.max(0, G.rw - G.vw)), ty = clamp(p.y - G.vh * 0.66, 0, Math.max(0, G.rh - G.vh));
+  const p = G.player, tx = clamp(p.x + p.face * 26 - G.ww / 2, 0, Math.max(0, G.rw - G.ww)), ty = clamp(p.y - G.wh * 0.66, 0, Math.max(0, G.rh - G.wh));
   if (snap) { G.cam.x = tx; G.cam.y = ty; } else { G.cam.x += (tx - G.cam.x) * 0.12; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }
 }
 
-const tileX = (ctx, s, x, y) => { const w = s.w; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.vw; sx += w) ctx.drawImage(s.img, sx, Math.round(y)); };
+const tileX = (ctx, s, x, y) => { const w = s.w; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.ww; sx += w) ctx.drawImage(s.img, sx, Math.round(y)); };
 export function drawSky(ctx, cx, cy) {
   const S = ART.sky, th = G.room.theme, t = G.tick;
   if (th === 'road') {
-    const lift = (G.rh - G.vh - cy); // how far above the bottom of the room the camera sits
-    ctx.drawImage(S.night.img, 0, 0); if (G.vw > 512) ctx.drawImage(S.night.img, 512, 0);
+    const lift = (G.rh - G.wh - cy); // how far above the bottom of the room the camera sits
+    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
     // the far layer keeps clear of the moon (streaks above it, a shelf below); the near bank sits behind the castle
     tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.03);
     tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
     // The castle rides with the mountains and is anchored to the moon (x 401 in the sky image), not to the screen: its
     // towers stay WEST of the moon from the first step of the road to the gate, so the rim painted on their east
     // edges always faces the light.
-    tileX(ctx, S.mountains, -cx * 0.05, G.vh - 150 + lift * 0.08);
+    tileX(ctx, S.mountains, -cx * 0.05, G.wh - 150 + lift * 0.08);
     // Seen from the road the castle is far off; by the bridge he is under its walls, so the far view of it sinks away behind the firs.
-    const sink = clamp((cx - 1500) / 520, 0, 1) * 170; if (sink < 170) ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.vh - 262 + lift * 0.1 + sink));
-    tileX(ctx, S.firs_far, -cx * 0.2, G.vh - 132 + lift * 0.2);
-    tileX(ctx, S.firs_near, -cx * 0.42, G.vh - 118 + lift * 0.42);
+    const sink = clamp((cx - 1500) / 520, 0, 1) * 170; if (sink < 170) ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.wh - 262 + lift * 0.1 + sink));
+    tileX(ctx, S.firs_far, -cx * 0.2, G.wh - 132 + lift * 0.2);
+    tileX(ctx, S.firs_near, -cx * 0.42, G.wh - 118 + lift * 0.42);
   } else if (G.room.gen) {
     const m = themeMeta(th);
-    if (m.outdoor) { ctx.drawImage(S.night.img, 0, 0); if (G.vw > 512) ctx.drawImage(S.night.img, 512, 0); tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4); tileX(ctx, S.mountains, -cx * 0.05, G.vh - 120); }
-    else { ctx.fillStyle = m.fog || '#04030c'; ctx.fillRect(0, 0, G.vw, G.vh); }
+    if (m.outdoor) { ctx.drawImage(S.night.img, 0, 0); for (let x = S.night.w; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0); tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4); tileX(ctx, S.mountains, -cx * 0.05, G.wh - 120); }
+    else { ctx.fillStyle = m.fog || '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); }
   } else {
     const n = S.nave; tileX(ctx, n, -cx * 0.6, -cy * 0.8 - 14);
   }
 }
 export function drawLayer(ctx, k, cx, cy) {
-  const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.vw || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
+  const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
 }

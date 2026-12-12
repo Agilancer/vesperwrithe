@@ -42,16 +42,19 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   Laboratory, Drowned Aqueduct, Ossuary, Armoury, Thorn Conservatory, Menagerie, Gallery of Mirrors, Foundry,
   Clockwork Tower, Frozen Observatory, Outer Ramparts, Oubliette, Castle Keep and the Throne Spire. About 1,300
   rooms over some 3,200 map screens (roughly three times the genre's benchmark castle), laid out from a fixed
-  seed so every journey walks the same castle. Each area is shut behind a gate that only the previous area's
-  relic opens (slide tunnel, iron seal, false wall, grate, flooded hall, cracked floor, smooth shaft, ring chasm,
-  crumbling bridge, spirit gate, molten floor, high hatch, open sky, gaol door, dark ward, the keep door) and
-  ends with a boss behind a portcullis. Warp stones, life and mana vessels hidden behind later gates, chests,
+  seed so every journey walks the same castle. Each area is shut behind a gate (slide tunnel, iron seal, false
+  wall, grate, flooded hall, cracked floor, smooth shaft, ring chasm, crumbling bridge, spirit gate, molten floor,
+  high hatch, gaol door, dark ward, the keep door) and ends with a boss behind a portcullis. The castle opens out
+  rather than in a line: each relic opens two or three ways at once, most of them back in areas already walked,
+  eight gated passages join neighbouring areas a second way, some relics lie partway into an area, and every area
+  hides secrets that only a later relic opens. The order of play is in `docs/CASTLE_PLAN.md`. Warp stones, life and mana vessels hidden behind later gates, chests,
   candles and depth-scaled dead fill the rest. `node tools/check_castle.mjs` walks every room and fails if any
   doorway cannot be reached.
 * **Thirteen relics** past the Raven Step: Slide, Black Iron Sigil, Reading Glass, Mist Form, Tidebreath,
   Grave Dive, Wall Kick, Briar Grapple, Wolf Stride, Shade Step, Ember Ward, Spire Leap, Bat Wing, plus the
   gaol key and the Soul Lantern.
-* **The librarian** keeps the desk in the library. He sells draughts, books of spells, a few rings and quiet
+* **The librarian** keeps the desk in the library, deep in the Long Library stacks (the hand-made reading
+  room is reached from the stacks' deepest quarter, with a rest altar just past its far door). He sells draughts, books of spells, a few rings and quiet
   things, and buys anything Jamie carries but the weapon in his hand; what he is sold stays on his shelf and can
   be bought back.
 * **The hero**, Jamie: about 64 px tall, some thirty-four animations. Idle, a 16-frame run with a start, turns
@@ -64,9 +67,14 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **RPG**: life, mana, experience and levels, strength / constitution / luck, crits, gold, Vesper Draughts, chests,
   a three-page pause book (status, arms, castle map).
 * **Relics**: the first, the Raven Step, gives a second jump in the air and opens the ringer's perch.
-* **Saving**: one journey, kept in the browser. It is written at every door, pickup, level and relic, every
-  few seconds while he is on his feet, and when the page is hidden or closed, and it resumes where he last
-  stood. The title screen shows the saved journey; *New Journey* asks before erasing it.
+* **Saving**: three journeys, kept in the browser. The title shows each one (name, level, room and time
+  played); an empty page starts a *New Journey* and asks for a name on a pixel keyboard (type it, pick letters
+  with the pad, or tap them). A journey is written at every door, pickup, level and relic, every few seconds
+  while he is on his feet, and when the page is hidden or closed, and it resumes where he last stood. Rest
+  altars (single-screen rooms with a bell) restore life and mana and write the journey; warp stones (single
+  screens too) carry him between every stone he has woken. A journey can be erased from its own menu.
+* **The castle map** marks rest altars (blue), warp stones (violet), the librarian (green) and bosses (red),
+  with a legend under the map.
 * **Sound**: every effect and both pieces of music are synthesised in the browser.
 
 ## How the art is made
