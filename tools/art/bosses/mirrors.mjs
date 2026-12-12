@@ -7,7 +7,7 @@
 // Faces right; feet on y = 0; units are pixels.
 import { Img, C, clamp, lerp, Atlas, hash, bayer, rgb } from '../px.mjs';
 import { Frame, ribbon, cyl, add, sub, len, LIGHT } from '../rig.mjs';
-import { bakeHero, snapA } from '../hero.mjs';
+import { bakeHero, snapA, weaponImg, ANGLES } from '../hero.mjs';
 import { HERO, INK, BOSSES_3 as B } from '../palette.mjs';
 
 const ID = 'mirrors';
@@ -106,9 +106,9 @@ export function bake() {
     a.frames.forEach((f) => { put(f, 'r_' + f, shadow); m.frames.push('r_' + f); });
   }
   // the sabre, at every angle; its smears; and where its blows land, per frame
-  const W = H.weapons.saber, sab = { reach: W.reach, frames: [], trails: {}, hit: W.hit, down: snapA(-90) };
-  W.frames.forEach((f) => { put(f, 'r_' + f, shadowBlade); sab.frames.push('r_' + f); });
-  for (const [an, tr] of Object.entries(W.trails)) { sab.trails[an] = {}; for (const [i, f] of Object.entries(tr)) { put(f, 'r_' + f, shadowBlade); sab.trails[an][i] = 'r_' + f; } }
+  const T = H.tsets.slash39, sab = { reach: 39, frames: [], trails: {}, hit: T.hit, down: snapA(-90) };   // the sabre's set: a slash of reach 39
+  ANGLES.forEach((_, ai) => { const F = weaponImg('saber', ai), k = 'r_saber_' + ai; atlas.add(k, recolor(F.img, shadowBlade), { ox: F.ox, oy: F.oy }); sab.frames.push(k); });
+  for (const [an, tr] of Object.entries(T.trails)) { sab.trails[an] = {}; for (const [i, f] of Object.entries(tr)) { put(f, 'r_' + f, shadowBlade); sab.trails[an][i] = 'r_' + f; } }
   // breaking apart: his hurt frame, cracks running wider over it and pieces of him gone
   { const it = byName.get(H.anims.hurt.frames[1]), base = recolor(it.img, shadow);
     for (let s = 0; s < 4; s++) { const img = recolor(base, (c) => c); const w = img.w, h = img.h;
