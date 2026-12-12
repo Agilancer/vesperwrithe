@@ -44,7 +44,7 @@ function puff(r, stage, seed) {
 }
 
 export function bakePack() {
-  const sa = new Atlas(1024), smith = bakeWho(sa, 'homunculus', SMITH, CLIPS, [96, 104, 48, 92]);
+  const sa = new Atlas(1024), smith = bakeWho(sa, 'homunculus', SMITH, CLIPS, [128, 128, 60, 112]);
   // the hammer resting on the anvil's heel, the handle out towards him (origin = the head's centre)
   { const Fr = new Frame(40, 20, 8, 10); Fr.part((L) => hammer(L, (q) => Fr.P(q), [12, 0.4], -90, { face: -1 })); Fr.finish({ color: INK }); sa.add('hammer_rest', Fr.img, { ox: Fr.ox - 12 + 13, oy: Fr.oy }); }
   // bellows: a leather wedge between two boards, the nozzle to the right; three breaths (origin = the nozzle's tip)
@@ -59,7 +59,7 @@ export function bakePack() {
   const steam = [];
   [3, 5, 7, 10].forEach((r, si) => { for (let st = 0; st < 4; st++) { const n = `steam_${si}_${st}`; const im = puff(r, st, si * 4 + st); sa.add(n, im, { ox: im.w >> 1, oy: im.h >> 1 }); steam.push(n); } });
   const ta = new Atlas(1024), town = {};
-  for (const [id, S] of Object.entries(PEOPLE)) town[id] = bakeWho(ta, id, S, S.clips, [80, 96, 40, 88]);
+  for (const [id, S] of Object.entries(PEOPLE)) town[id] = bakeWho(ta, id, S, S.clips, [112, 112, 52, 100]);
   return [
     { name: 'folk_smith', atlas: sa, meta: { who: { homunculus: smith } } },
     { name: 'folk_town', atlas: ta, meta: { who: town } },
