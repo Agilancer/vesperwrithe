@@ -128,3 +128,23 @@ export const PHOBOS = {
   rope: ramp('#1e140e', '#3a2818', '#5c4426', '#806238', '#a8884e'),                         // noose and banner cord
   smear: ramp('#6a3a5a', '#b67890', '#eac2c6', '#fff6f0'),                                   // the light a foe's blade leaves (warm, not the hero's blue)
 };
+
+// ---- arms and armour: the metals, woods, horn and stones the castle's 800 weapons and its harness are made of.
+// Each runs dark -> light with the same hue drift as the master ramps: shadows to plum or night blue, lights warm or moon-teal.
+export const ARMS = {
+  silver: ramp('#2c2a44', '#55587a', '#8e94b0', '#c8d0de', '#f6faff'),          // polished, cooler and brighter than road steel
+  copper: ramp('#2e1018', '#5c2220', '#8e3e26', '#c26a3a', '#eea468'),
+  ember: ramp('#2e0812', '#6e140e', '#b23412', '#ec7022', '#ffc45a'),            // steel kept red-hot: an ember-forged edge
+  crimson: ramp('#22061a', '#4c0c24', '#801830', '#b8383c', '#ea7a66'),          // blood-dark steel
+  obsidian: ramp('#08060e', '#17112a', '#2a1f48', '#463a76', '#7c6cb4'),         // black glass with a violet glint
+  jade: ramp('#0a1c20', '#123c36', '#22644e', '#46946a', '#8ac69a'),
+  ivory: ramp('#3e2a30', '#7a6260', '#b8a48c', '#e2d6b6', '#fffbe8'),            // warm bone, old tusk
+  horn: ramp('#140a10', '#2c1618', '#4a2a22', '#6e4430', '#946642'),
+  ebony: ramp('#08060c', '#141018', '#221c28', '#342c3c', '#4c4256'),
+  ash: ramp('#2a1a1c', '#523a2e', '#7e603e', '#a88a58', '#d2b880'),             // pale ash wood for hafts and stocks
+  ray: ramp('#3a3848', '#6c6c7a', '#a4a2a8', '#d4d2cc', '#f4f2e8'),             // ray-skin under a wrap
+  linen: ramp('#2e2632', '#5a4e54', '#8c7e78', '#bcae9c', '#e6dcc4'),
+  plum: ramp('#1c0a1e', '#36123a', '#562054', '#7c3a6e', '#a8608c'),            // dyed cloth and lacquer, a redder purple than the scarf
+  teal: ramp('#081822', '#0e2e38', '#16504e', '#2a7a6a', '#56aa8e'),
+  ochre: ramp('#2a160e', '#5a3414', '#8e5a1c', '#c08a2c', '#e8be5a'),
+};
