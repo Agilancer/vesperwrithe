@@ -330,8 +330,8 @@ function hookChain(k, h, p) {
   if (p.sm) k.smear(p.sm, [1, 2.5, 4]);
 }
 const CHAINF = {
-  d: { T: 18, UA: 10, FA: 10, TH: 13, SH: 13.5, ANK: 2.5, NK: 3.5, shD: 2.5, shN: -0.5, shF: 1.8 },
-  tw: [7.5, 6.5, 10], aw: [3.2, 2.6, 2.4], lw: [4.4, 3.4, 2.6],
+  d: { T: 23, UA: 12.5, FA: 12.5, TH: 16.5, SH: 17, ANK: 2.5, NK: 4, shD: 3, shN: -0.5, shF: 2.2 },
+  tw: [9, 8, 12.5], aw: [4, 3.2, 2.8], lw: [5.2, 4, 3],
   R: { body: CF, arm: CF, leg: CF, skin: CF }, sep: CF[0],
   lower: (k, g, p) => { const f = g.at(0.5, 0); k.poly([add(f, [-4, -1]), add(f, [4, -1]), add(f, [3 + (p.sw || 0), 8]), add(f, [0, 6]), add(f, [-3.5 + (p.sw || 0), 9])], ZOMBIE.rag, { i: 2 }); },
   mid: (k, g) => { for (const [a, b] of [[[2, -4], [9, 4]], [[8, -4], [15, 4]], [[13, -3.5], [17, 3.5]]]) { const A = g.at(...a), B = g.at(...b); for (let j = 0; j <= 6; j++) k.dot(vlerp(A, B, j / 6), IRN[j % 2 ? 4 : 2], j % 2 ? 2 : 1, j % 2 ? 1 : 2); } },
@@ -342,7 +342,7 @@ const CHAINF = {
   hand: (k, el, h, far) => k.ball(h, 1.6, 1.5, CF, { i: far ? 2 : 3 }),
   near: (k, g, p) => hookChain(k, g.armN.hand, p),
 };
-const cfBase = { hip: [0, 27], lean: 6, curl: 6, an: [10, 20], af: [-4, 20], fn: [4, 0, 0], ff: [-4, 0, 0], ca: 95, cl: 24, cb: 30, sag: 0 };
+const cfBase = { hip: [0, 34], lean: 6, curl: 6, an: [10, 20], af: [-4, 20], fn: [4, 0, 0], ff: [-4, 0, 0], ca: 95, cl: 24, cb: 30, sag: 0 };
 
 // ------------------------------------------------------------------------------------------------ missiles
 const waveShot = (k, a, f) => { const h = [14, 22, 24, 18][f]; for (let j = 0; j < 4; j++) { const x = -6 + j * 3.4, l = h * (0.55 + 0.45 * Math.sin(((j + 1) / 5) * Math.PI)) * (j === 3 ? 0.8 : 1); tongue(k, [x, 0], -80 + (f % 2) * 6 - j * 3, l, 5 - Math.abs(j - 1.5)); } k.glow([0, -2], 8, HF[2], 0.5); };
