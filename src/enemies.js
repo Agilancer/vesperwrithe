@@ -11,14 +11,17 @@ import { gift, stat, grant, loot, onKill, reserve, iconOf } from './magic.js';
 // ---- room furniture
 export function spawnRoom() {
   G.ents = []; G.enemies = []; G.drops = []; G.gibs = []; G.parts = []; G.fx = []; G.decals = []; G.wallDecals = []; G.nums = []; G.jets = [];
-  G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, a: 0.45 }));
+  // every glow is centred on its flame: cy is the row of the middle of the flame's hot core (a chandelier's flame is
+  // drawn 8 px under its light's y, a standing candle's 29 px over its foot; both sprites are 9 px tall)
+  G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, cy: l.y + 4 }));
+  const pools = G.art.pools || [];
   for (const e of G.room.ents) {
     const o = { ...e, t: irnd(0, 60) };
     if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
-    if (e.type === 'candle') G.lights.push({ x: e.x, y: e.y - 34, ent: o });
-    if (e.type === 'brazier') G.lights.push({ x: e.x, y: e.y - 36, big: true });
+    if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
+    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true });
     G.ents.push(o);
   }
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
@@ -197,3 +200,9 @@ export function drawDrops(ctx, cx, cy) {
     else if (d.type === 'weapon') { const bob = d.rest ? Math.round(Math.sin(d.t * 0.08) * 2) - 6 : 0; if (d.rest && (d.t >> 3) % 4 === 0) spawnFx('spark', d.x + rnd(-8, 8), d.y - 10 + rnd(-8, 4)); const [at, fr] = iconOf(d.item); if (at === 'props') draw(ctx, at, fr, x - 8, y + bob); else draw(ctx, at, fr, x - 8, y + bob - 17); } }
 }
 export const liveLights = () => G.lights.filter((l) => !(l.ent && l.ent.broken));
+// The light a candle throws on the masonry round it is baked as a patch of lit pixels per layer (tools/art/env.mjs
+// candlePools); it is laid over the back and tiles layers only while that candle stands.
+export function drawPools(ctx, layer, cx, cy) {
+  const A = ART.atlases.pools; if (!A) return;
+  for (const e of G.ents) { const p = e.pool; if (!p || e.broken || !p[layer]) continue; const f = A.frames[p[layer]], x = p.x - cx, y = p.y - cy; if (!f || x - f.ox > G.ww || y - f.oy > G.wh || x - f.ox + f.w < 0 || y - f.oy + f.h < 0) continue; draw(ctx, 'pools', p[layer], x, y); }
+}

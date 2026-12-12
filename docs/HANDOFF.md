@@ -66,6 +66,18 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   cleared on every room change): the screen closes, the world steps out one more scale (1920x1080: 960x540 x2) and
   opens again; it steps back in when the flag clears. Nothing sets it yet, because no boss exists. Test with
   `eval:window.__game.G.boss={}` in `tools/shot.mjs`; `DPR=3` in its environment runs it at a phone's pixel ratio.
+* **Doors swing in 3D.** Every doorway with `leaf: { hinge, top }` (src/rooms.js) holds an oak leaf that is a slab
+  rendered with three.js (`src/vendor/three.min.js`, r187, bundled and minified once with esbuild, about 130 KB
+  gzipped, imported only when the game boots). `src/doors.js` keeps the room on the picture plane z = 0 seen from
+  `DCAM` = 330 px, so a shut leaf, square to the picture and hung on its near edge, is a wedge in perspective. It
+  creaks open as he walks up to it (he is held at a shut leaf), lies flat over the doorway while he passes, and the
+  door he comes out of slams shut behind him (dust, a small shake). Faces come from `tools/art/door.mjs` (`door`
+  atlas, four light bands each); textures are sampled nearest and colour management is off, so the pixels stay in
+  the palette. Without WebGL a door is drawn flat. The painted leaves in the room art are gone.
+* **Candle light is not baked into the rooms any more.** `candlePools` (tools/art/env.mjs) lights each candle's
+  pool on its own and bakes it as a patch (`pools` atlas, `rooms[id].pools`), drawn over the back and tiles layers
+  only while that candle stands (`drawPools` in src/enemies.js). Pools, the runtime glow discs (`drawLights` in
+  src/fx.js, now odd-sized with the checker keyed to the world grid) and soot are centred on the flame.
 * A ledge must never sit under a solid ceiling closer than his height (54 px): he cannot land on it and it traps
   him. The undercroft's way up was rebuilt for this reason.
 
