@@ -5,11 +5,35 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
-Updated 12 December 2026. This section is the running log for the expansion now being built by a team of agents.
+Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
 listed below.
 
-**Latest (12 December 2026, later):** the owner cut every area by 75% (the castle was about three times Symphony of
+**Latest (13 December 2026): Bellmourn's people and town rebuilt, a new save point and warp, the foe rework begun.**
+- **Villagers.** The twelve townsfolk and the smith stand on the hero's own skeleton now (`tools/art/folkrig.mjs`: `B0`,
+  `solve`, `drawLeg`, `drawArm`, `drawTorso` + `planes`, `drawWrap`, `drawNeck`, `headSet`): his proportions, his
+  three-quarter view, heads hand-pixelled on his 10 x 11 skull (`tools/art/folk_heads.mjs`). Costumes and clips are
+  in `folk_people.mjs`, the smith in `folk_smith.mjs` / `folk_smith_clips.mjs` (his hand targets follow `SMITHY` in
+  `src/town.js`; the anvil's face is 28 px up). Preview: `node tools/art/folk_preview.mjs out.png [who] [clip=...]`.
+  The owner's brief stands over the critics on two points: Homunculus keeps his pink scarf, Jamie his hood and beard.
+- **Town art.** All six rooms repainted at the hero's scale (doors 72 px, storeys 80 to 96): `tools/art/bellmourn.mjs`
+  with the kit `bm_kit.mjs` and `bm_props.mjs`. Lamplight is warm and clipped to the plane it stands on (`glow` in
+  the kit). Nothing shorter than a man is on the front layer.
+- **The Heartfont and the Wayring** (`src/shrines.js`, art `tools/art/shrines.mjs`, in the `gates` atlas). The save
+  point is a shard of blood-glass over a stone font: resting draws his blood into it and back (`G.rite`, saved at the
+  flare). The warp is a rune-cut dais he stands ON (`daisLift` in the player's draw); it carries him in a column of
+  cold light (`startWarp` / `arriveWarp`, `p.gone`). Castle rest and way rooms get an apse and a hung halo; Bellmourn
+  has its own stele and way-stones; the woods and Phobos use the plain pieces.
+- **Humanoid foes: begun, not done.** The owner wants every human-shaped foe redrawn on the hero's body and in his
+  style, with weapon swings taken from his one-handed sword (`slash_*`) and mace (`crush_*`). The kit is ready:
+  `tools/art/humanoid.mjs` `heroAnim(name)` hands his keyed frames to the folk rig (`heroIK`). The brief is
+  `docs/briefs/humanoid-foes-rework.md`. Five agents were started, one per rig (`_phobos`, `_folk`, `_garrison` /
+  knights, `_dead` + `zombie.mjs`, `_elements` bipeds), and all five stopped on the usage limit before changing
+  anything: run them two at a time. Humanoid bosses and the castle's librarian (his head is too big) are not started.
+- The owner's two critics now are a 30-year pixel-art and animation veteran and a young hit-making metroidvania
+  designer; both must approve before a merge.
+
+**Before that (12 December 2026, later):** the owner cut every area by 75% (the castle was about three times Symphony of
 the Night; now it is a quarter of that, still bigger than SotN) and everything went to `main` (PRs #30 to #33). The
 journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end` -> `phobos_gate`
 -> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Since then:

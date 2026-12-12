@@ -12,6 +12,7 @@ import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tie
 import { ALL_IDS } from './gear.js';
 import { spawnFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith } from './foes.js';
 import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
+import { updateShrine, drawShrine } from './shrines.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
 // deeper into the castle they stand. Recoloured once per area, the last few kept.
@@ -148,12 +149,7 @@ function updateProps() {
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
     if (e.type === 'bar') { updateBar(e, p); continue; }
     if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += 10; s.hp = s.hpMax; } else { s.mpMax += 5; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }
-    if (e.type === 'save' && Math.abs(p.x - e.x) < 24 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) {   // a place to rest: life and mana back, the journey written here
-      G.prompt = { x: e.x, y: e.y - 70, text: 'REST' };
-      if (pressed.up) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.room = G.roomId; s.px = e.x; s.py = e.y; storeSave(); G.banner = { text: 'THE JOURNEY IS WRITTEN', sub: 'LIFE AND MANA RESTORED.', t: 0 }; sfx('level'); for (let i = 0; i < 10; i++) spawnFx('spark', e.x + rnd(-16, 16), e.y - rnd(8, 60)); }
-      continue;
-    }
-    if (e.type === 'warp' && Math.abs(p.x - e.x) < 24 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 70, text: 'WARP' }; if (pressed.up) G.wantWarp = e.id || G.roomId; continue; }
+    if (e.type === 'save' || e.type === 'warp') { updateShrine(e, p); continue; }   // the Heartfont and the Wayring (src/shrines.js)
     if (e.type === 'bridge') { updateBridge(e, p); continue; }
     if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { const side = p.x < e.x ? -1 : 1; if (Math.abs(p.x - e.x) < 16) { p.x = e.x + side * 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
   }
@@ -314,8 +310,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'ring') { const g = ART.atlases.gates; if (g) { for (let yy = 2 * TILE; yy < e.y; yy += 16) draw(ctx, 'gates', 'chain', x - 2, yy - cy); draw(ctx, 'gates', 'ring', x, y); } else { ctx.fillStyle = '#93a3b8'; ctx.fillRect(x - 6, y, 12, 2); ctx.fillRect(x - 6, y + 10, 12, 2); ctx.fillRect(x - 6, y, 2, 12); ctx.fillRect(x + 4, y, 2, 12); } }
     else if (e.type === 'bridge') { if (!e.down) { const sh = e.on > 150 ? (G.tick >> 1) & 1 : 0; for (let xx = e.x0; xx < e.x1; xx += TILE) { if (xx - cx < -16 || xx - cx > G.ww) continue; if (ART.atlases['tiles_' + G.room.theme]) draw(ctx, 'tiles_' + G.room.theme, 'crumble', xx - cx, e.y - cy + sh); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx - cx, e.y - cy + sh, 15, 5); } } } }
     else if (e.type === 'vessel') { if (!e.taken) { const b = [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]; if (ART.atlases.gates) draw(ctx, 'gates', e.what === 'life' ? 'vesselL' : 'vesselM', x, y - 4 - b); else { ctx.fillStyle = e.what === 'life' ? '#d42a2a' : '#3d6cc0'; ctx.fillRect(x - 5, y - 18 - b, 10, 12); } } }
-    else if (e.type === 'save') { if (ART.atlases.gates && ART.atlases.gates.frames.save) draw(ctx, 'gates', 'save', x, y); else { ctx.fillStyle = '#7a6c84'; ctx.fillRect(x - 14, y - 22, 28, 22); ctx.fillStyle = '#ffd84a'; ctx.fillRect(x - 2, y - 34, 4, 10); } }
-    else if (e.type === 'warp') { if (ART.atlases.gates) draw(ctx, 'gates', 'warp', x, y); else { ctx.fillStyle = '#74a8e8'; ctx.fillRect(x - 12, y - 48, 24, 48); } }
+    else if (e.type === 'save' || e.type === 'warp') drawShrine(ctx, e, cx, cy);
   }
   for (const l of G.lights) if (l.flame) draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, G.tick + l.x)[0]], l.x - cx, l.y - cy + 8);
 }

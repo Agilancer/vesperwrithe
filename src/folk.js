@@ -105,7 +105,7 @@ function updateSmith(e) {
 }
 
 // his scarf's two short tails, simulated like the hero's (src/player.js): verlet chains from the knot, behind his back
-const TAIL_A = [5, 5, 5, 4, 4, 4, 3, 3, 3], TAIL_B = [4, 4, 4, 3, 3, 3, 3], SEG = 3, PINK = ['#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'], INK = '#140d1f';
+const TAIL_A = [5, 5, 4, 4, 3, 3], TAIL_B = [4, 4, 3, 3], SEG = 3, PINK = ['#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'], INK = '#140d1f';
 function tail(nodes, e, ax, ay, sx, t, phase) {
   const n = nodes.length; nodes[0].x = ax; nodes[0].y = ay;
   for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n, vx = (q.x - q.px) * 0.86, vy = (q.y - q.py) * 0.86; q.px = q.x; q.py = q.y; q.x += vx - e.face * 0.05 * (0.5 + k) + Math.sin(t * 0.06 - i * 0.6 + phase) * 0.04 * (0.4 + k); q.y += vy + 0.13 + Math.cos(t * 0.06 - i * 0.6 + phase) * 0.03 * (0.4 + k); }
@@ -160,7 +160,7 @@ function drawSmith(ctx, e, cx, cy) {
   // the bar in the coals, the finished pieces on the rack, the hammer at rest on the anvil
   if (e.bar === 'coals') bar(ctx, cxl - 6 - cx, e.y - 28 - cy, cxl + 6 - cx, e.y - 28 - cy, e.heat);
   for (let i = 0; i < e.racked; i++) { const hx = x0 + SMITHY.hooks[0] - 6 + i * 5 - cx, hy = e.y + SMITHY.hooks[1] - cy; ctx.fillStyle = INK; ctx.fillRect(hx - 1, hy, 3, 14); ctx.fillStyle = '#6c6b80'; ctx.fillRect(hx, hy + 1, 1, 12); }
-  if (!e.hammer) draw(ctx, 'folk_smith', 'hammer_rest', x0 + SMITHY.anvil + 20 - cx, e.y - 26 - cy);
+  if (!e.hammer) draw(ctx, 'folk_smith', 'hammer_rest', x0 + SMITHY.anvilTop[0] + 2 - cx, e.y + SMITHY.anvilTop[1] - 2 - cy);
   // the scarf's tails behind him, then him, then the iron in his tongs
   if (F.scarf) { const ax = X(F.scarf[0]), ay = e.y + F.scarf[1];
     if (!e.scarf.length || Math.abs(e.scarf[0].x - ax) > 20) { e.scarf = TAIL_A.map((_, i) => ({ x: ax - e.face * i, y: ay + i * 2.6, px: ax - e.face * i, py: ay + i * 2.6 })); e.scarf2 = TAIL_B.map((_, i) => ({ x: ax - e.face * (i + 1), y: ay + 2 + i * 2.6, px: ax - e.face * (i + 1), py: ay + 2 + i * 2.6 })); }
