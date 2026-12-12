@@ -40,7 +40,7 @@ const where = (sv) => (ROOMS[sv.room] ? ROOMS[sv.room].name : '').toUpperCase();
 export function makeTitle(onStart) {
   const T = { t: 0, load: 0, ready: false, saves: [null, null, null], mode: 'slots', sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
   const menu = () => (T.mode === 'slot' ? ['Return to the Castle', 'Erase this Journey', 'Back'] : T.mode === 'erase' ? ['Erase it', 'Keep it'] : null);
-  const leave = (fresh) => { T.go = [T.slot, fresh, T.name.trim() || 'JAMIE']; T.leave = 1; sfx('ok'); };
+  const leave = (fresh) => { T.go = [T.slot, fresh, T.name.trim() || 'STRAKER']; T.leave = 1; sfx('ok'); };
   const back = () => { if (T.mode === 'erase') { T.mode = 'slot'; T.sel = 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
   const choose = (i) => {
     if (T.leave) return;
@@ -52,7 +52,7 @@ export function makeTitle(onStart) {
   const key = (c) => {
     if (T.leave) return;
     if (c === 'DEL') { if (T.name) { T.name = T.name.slice(0, -1); sfx('tick'); } else back(); return; }
-    if (c === 'DONE') { T.name = T.name.trim() || 'JAMIE'; leave(true); return; }
+    if (c === 'DONE') { T.name = T.name.trim() || 'STRAKER'; leave(true); return; }
     if (T.name.length < NAMEMAX && !(c === ' ' && (!T.name || T.name.endsWith(' ')))) { T.name += c; sfx('tick'); } else sfx('deny');
   };
   // a keyboard types the name straight in (and its letters then do not also jump or strike)
@@ -108,7 +108,7 @@ export function makeTitle(onStart) {
         const sv = T.saves[i]; veil(ctx, px, y, pw, 28, INK, on ? 15 : 11);
         ctx.fillStyle = on ? GOLD[3] : '#2c2142'; ctx.fillRect(px, y, pw, 1); ctx.fillRect(px, y + 27, pw, 1); ctx.fillRect(px, y, 1, 28); ctx.fillRect(px + pw - 1, y, 1, 28);
         title(ctx, String(i + 1), px + 9, y + 9, on ? GOLD[4] : FAINT);
-        if (sv) { title(ctx, sv.name || 'JAMIE', px + 24, y + 3, on ? GOLD[4] : DIM); const info = 'LEVEL ' + sv.lvl + DOT + where(sv) + DOT + clock(sv.time); text(ctx, textW(info) < pw - 32 ? info : 'LEVEL ' + sv.lvl + DOT + clock(sv.time), px + 24, y + 18, on ? DIM : FAINT); }
+        if (sv) { title(ctx, sv.name || 'STRAKER', px + 24, y + 3, on ? GOLD[4] : DIM); const info = 'LEVEL ' + sv.lvl + DOT + where(sv) + DOT + clock(sv.time); text(ctx, textW(info) < pw - 32 ? info : 'LEVEL ' + sv.lvl + DOT + clock(sv.time), px + 24, y + 18, on ? DIM : FAINT); }
         else { title(ctx, 'New Journey', px + 24, y + 3, on ? GOLD[4] : FAINT); text(ctx, 'AN EMPTY PAGE', px + 24, y + 18, FAINT); }
         if (on) { gem(ctx, px - 10 - bob, y + 11); gem(ctx, px + pw + 5 + bob, y + 11); }
         if (hot) T.hot.push({ x: px, y, w: pw, h: 28, fn: () => { T.sel = i; choose(i); } });

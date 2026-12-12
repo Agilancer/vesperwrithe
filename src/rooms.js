@@ -42,7 +42,7 @@ function road() {
   r.pits = [[72 * TILE, 75 * TILE]];
   r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
   r.zone(88, 99, 14, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge
-  r.zone(104, 124, 11, { kinds: ['mourner', 'walker'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
+  r.zone(104, 124, 11, { kinds: ['mourner', 'walker', 'rat'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
   r.ent('candle', 9, 16); r.ent('candle', 18, 16); r.ent('candle', 38, 16); r.ent('candle', 52, 14); r.ent('candle', 66, 14); r.ent('candle', 80, 14);
   r.ent('candle', 93, 14); r.ent('candle', 106, 11); r.ent('candle', 123, 11); r.ent('candle', 150, 11); r.ent('candle', 157, 11);
   r.ent('chest', 28, 12, { item: 'dagger' });
@@ -69,7 +69,7 @@ function hall() {
   r.solid(1, 14, 12, 14);                       // high balcony
   r.plat(15, 18, 14); r.plat(21, 23, 14);
   r.plat(3, 7, 9);                              // the ringer's perch: too high for one jump from the balcony
-  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard'], max: 2, every: 240, from: 'edge' });
+  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard', 'rat'], max: 2, every: 240, from: 'edge' });
   r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
   r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
   for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);
