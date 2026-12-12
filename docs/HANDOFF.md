@@ -66,7 +66,7 @@ listed below.
 | Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | In progress (painting the smith); arms merged in; told to use `itemsBy` and set `land: 'Bellmourn'` |
 | Woods: trek, rivers, merfolk | ab5ceebf90d7ed06b | Early: land module begun; no commits yet |
 | Phobos: districts and layout | ad528eb402a10f20e | Early: no commits yet |
-| Phobos foes: thieves, mages, soldiers, city dead, lords | ac0070dc0e2c787c6 | Early: core kit being written |
+| Phobos foes: thieves, mages, soldiers, city dead, lords | ac0070dc0e2c787c6 | **Merged.** 46 kinds with district rosters (286 kinds in all, every id and name unique). The district builder must place `garrotter` (doorways) and `wallarcher` (wall-walks); earth kinds need non-edge zones; the hanged man needs a ceiling within 260 px. Lore: the Pennyless, Quiet Watch and Ashwardens are Straker's friends; foes are the Lantern Watch, the Chain Duke's men and Varkoth's Iron Ward |
 | Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | In progress (the Chain Duke painter) |
 | Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | Early (core hooks) |
 | Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | **Merged.** 60 kinds (ids `inkshade` and `putto` renamed to avoid clashes). Open: Weeping Mask's ribbon reads as a stick; Janus Head's icicles vanish mid-turn |
