@@ -10,7 +10,7 @@ import { makeHead } from './folk_heads.mjs';
 
 const SK = F.skinD, OL = F.olive, AP = F.apron, GR = F.grey, BT = F.apron, PK = F.pink, IR = E.iron, WD = E.wood;
 // The hero's skeleton, carrying more man: a trunk a pixel and a half deeper each way, limbs a fifth thicker.
-export const B = { ...B0, wd: 1.5, belly: 0.9, k: 1.2 };
+export const B = { ...B0, wd: 2.3, belly: 1.2, k: 1.32, shN: 5.6, shF: 6 };
 export const STAND = ST0;
 
 // ---------------------------------------------------------------- the head (tools/art/folk_heads.mjs), three angles
@@ -59,12 +59,12 @@ export function drawSmith(Fr, g, p, T) {
   if (!p.farFront) Fr.part(farArm);
   Fr.part((L) => drawLeg(L, T, g.legF, true, legO), { sep: GR[0] });
   Fr.part((L) => drawLeg(L, T, g.legN, false, legO), { sep: GR[0] });
-  Fr.part((L) => drawNeck(L, T, g, SK, { w: 7 }));
+  Fr.part((L) => drawNeck(L, T, g, SK, { w: 8 }));
   Fr.part((L) => drawTorso(L, Fr, g, p, S), { sep: OL[0] });
   // the apron's skirt: from the tie down over the thighs to the knee, broad and stiff, scuffed pale where the iron rests
   Fr.part((L) => {
-    const hx = g.hip[0], lean = (p.lean || 0) * 0.12;
-    panel(L, T, g, [4.2, -1.8, 6.6 + br * 0.3], [hx + 0.4 + lean, hx + 9 + lean * 2, 16 + (p.apronLift || 0)], AP, { base: 2, lit: 0.74, dark: 0.16, folds: [[0.42, 0.36, 0.05, -1]] });
+    const hx = g.hip[0] + (p.apronSw || 0), lean = (p.lean || 0) * 0.12;
+    panel(L, T, g, [4.2, -1.8, 8 + br * 0.3], [hx + 0.4 + lean, hx + 10.4 + lean * 2, 16 + (p.apronLift || 0)], AP, { base: 2, lit: 0.74, dark: 0.16, folds: [[0.42, 0.36, 0.05, -1]] });
     const t = T(bodyPt(g, 2.6, 6)); L.rect(rnd(t[0]) - 1, rnd(t[1]), 2, 2, AP[4]);
   }, { sep: AP[1] });
   // the head, and the scarf: a wrap about the thick neck, the knot behind it (the tail is the game's)
