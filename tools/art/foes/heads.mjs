@@ -191,20 +191,24 @@ function beak(p) {
 // the god of doors: one head, two faces, back to back: a fire face (front, the way it faces) with flames for hair and
 // an ice face (back) with a beard of icicles. yaw turns the head (0: fire face to the front; 90: fire face to you).
 // p.mF / p.mB open the fire / ice mouth
+// the icicles off the ice face's jaw: the near ones over the head, the far ones (still hanging below the chin as it turns
+// away) behind it, so they never wink out mid-turn
+function icicles(L, face, base, near) { for (let i = -2; i <= 2; i++) { const b = face(base + i * 0.24, 0.72); if ((b.z >= 0) !== near) continue; ribbon(L, [b.q, add(b.q, [0, 4 + (i & 1) * 3 + (2 - Math.abs(i))])], [2, 0.6], (s) => (s > 0 ? (near ? IC[6] : IC[4]) : (near ? IC[4] : IC[3])), { flat: true }); } }
 function janus(p) {
   const F = new Frame(60, 56, 30, 48), T = (q) => F.P(q), c = [0, -16], r = 7.6, yw = ((p.yaw || 0) * Math.PI) / 180, k = p.k || 0, FS = FD.skinR;
   const face = (az, el = 0, out = 0) => { const x = Math.cos(az) * Math.cos(el), z = Math.sin(az) * Math.cos(el); return { q: T([c[0] + x * (r + out), c[1] + Math.sin(el) * r]), z }; };
   F.part((L) => { // the flames of the fire face's hair rise from its side of the crown; icicles hang from the ice face's jaw
+    icicles(L, face, yw + Math.PI, false);
     for (let i = 0; i < 4; i++) { const f = face(yw + (0.5 + i * 0.45) * (Math.PI / 2) * -1 + Math.PI * 0.15, -1.05); tongue(L, f.q, unit([0, 0], [Math.cos(yw) * 0.4 - (i - 1.5) * 0.15, -1]), 8 + (i & 1) * 3, 5, k + i * 0.3); }
   });
   F.part((L) => {
     L.ellipse(...T(c), r, r + 0.6, (x, y, uu, vv) => { const w = Math.sqrt(Math.max(0, 1 - uu * uu - vv * vv)), az = Math.atan2(w, uu); const fire = Math.cos(az - yw) > 0; const R = fire ? FS : IC; const d = uu * LIGHT[0] + vv * LIGHT[1] + w * LIGHT[2]; return tone(R, (d + 0.25) / 1.15); });
     for (const [base, R, mo, ice] of [[yw, FS, p.mF, 0], [yw + Math.PI, IC, p.mB, 1]]) {
+      if (ice) icicles(L, face, base, true);
       const nose = face(base, 0.05, 1.4); if (nose.z < -0.15) continue;
       for (const s of [-0.42, 0.42]) { const e = face(base + s, -0.22); if (e.z > 0.05) { L.rect(rnd(e.q[0] - 1), rnd(e.q[1]), 2, 1, ice ? IC[6] : FL[4]); dot(L, [e.q[0], e.q[1] - 1], R[1], 2, 1); } }
       ball(L, nose.q[0], nose.q[1], 1.3, 1.6, R, { lo: 2 });
       const m = face(base, 0.42, 0.2); if (mo) L.ellipse(m.q[0], m.q[1], 1.6, 1 + mo, () => INK); else L.rect(rnd(m.q[0] - 1), rnd(m.q[1]), 3, 1, R[1]);
-      if (ice) for (let i = -2; i <= 2; i++) { const b = face(base + i * 0.24, 0.72); if (b.z < 0) continue; ribbon(L, [b.q, add(b.q, [0, 4 + (i & 1) * 3 + (2 - Math.abs(i))])], [2, 0.6], (s) => (s > 0 ? IC[6] : IC[4]), { flat: true }); }
     }
     const n0 = T([c[0] - 2.4, c[1] + r - 0.4]); L.rect(rnd(n0[0]), rnd(n0[1]), 6, 3, GO[2]); L.rect(rnd(n0[0]), rnd(n0[1]), 6, 1, GO[4]);   // a gilt collar under the neck
   }, { sep: INK, sepAll: true });
