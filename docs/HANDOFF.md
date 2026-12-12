@@ -76,9 +76,9 @@ listed below.
 | Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | **Merged.** The Sexton (road), the Gatewarden (hall), the Marble Warden, the Larder Butcher, the Hollow Abbess. Open: cloister_22 and undercroft_42 share one ledge layout |
 | Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | **Merged.** The Last Archivist, the Homunculus Choir, the Sluice Leviathan, the Bone Colossus, the Twin Castellans. Open: on a phone the Colossus's skull and the Castellans' helms go above the view; lab death shards float briefly |
 | Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Open: the Reflection's echo is often off-screen in its 80-tile room; the boss life bar overlaps the floor in the wide view |
-| Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | In progress (Velscour himself, the spire, next) |
-| Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | In progress (kit extended with flames and lift) |
-| Castle props 2: menagerie to spire, 20+ per area | a42b7e050c12904e0 | Early |
+| Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | **Merged.** The Starless Seer, the Rampart Wyvern, the Gaoler (carries his own light in the dark: `darkPools` in src/main.js), the Three Heralds then the Black Seneschal, and Velscour (three phases, colossus of black glass). All 18 castle bosses are in |
+| Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | **Merged.** 219 props (22 to 26 per area); kit takes `{ img, flames }` and `lift`; furnishings reserve only their own frame plus a tile. Props are lit from the upper right, as the castle tiles are |
+| Castle props 2: menagerie to spire, 20+ per area | a42b7e050c12904e0 | **Merged.** 207 props (22 to 25 per area), shared brushes in tools/art/deco/_craft.mjs; wall props now find a floor under a floor prop |
 
 All agents stopped at once on a usage limit; each is resumed with SendMessage to its id ("continue from where you
 stopped"). From a new account the ids will not exist: start a fresh agent with the brief in `docs/briefs/` and tell it

@@ -124,16 +124,21 @@ function placeDeco(r, dm, S) {
   for (const d of r.doors) take(Math.floor(d.x / TILE) - 3, Math.floor(d.y / TILE) - 1, Math.floor((d.x + d.w) / TILE) + 3, Math.floor((d.y + d.h) / TILE));
   for (const q of r.liquids || []) take(q.x0 - 1, q.y0 - 6, q.x1 + 1, q.y1);
   for (const g of r.rings || []) take(Math.floor(g.x / TILE) - 2, Math.floor(g.y / TILE) - 2, Math.floor(g.x / TILE) + 2, Math.floor(g.y / TILE) + 2);
-  for (const e of r.ents) { const x = Math.floor(e.x / TILE), y = Math.floor(e.y / TILE); take(x - 2, y - 4, x + 2, y); }
-  for (const f of r.feats || []) { const x = Math.floor(f.x / TILE); if (f.k === 'col') take(x - 2, Math.floor(f.y0 / TILE), x + 1, Math.floor(f.y1 / TILE)); else take(x - 3, Math.floor(f.y / TILE) - 5, x + 3, Math.floor(f.y / TILE)); }
+  for (const e of r.ents) { const x = Math.floor(e.x / TILE), y = Math.floor(e.y / TILE), c = e.type === 'candle' ? 1 : 2; take(x - c, y - 4, x + c, y); }   // a candle stand is narrow
+  const tf = (ART.atlases['tiles_' + r.theme] || {}).frames || {};   // a furnishing keeps the room its own frame needs, and a tile round it
+  for (const f of r.feats || []) { const x = Math.floor(f.x / TILE), y = Math.floor(f.y / TILE), q = tf[f.k];
+    if (f.k === 'col') take(x - 2, Math.floor(f.y0 / TILE), x + 1, Math.floor(f.y1 / TILE));
+    else if (q) take(Math.floor((f.x - q.ox) / TILE) - 1, y - Math.ceil(q.oy / TILE), Math.floor((f.x - q.ox + q.w - 1) / TILE) + 1, y);
+    else take(x - 3, y - 5, x + 3, y); }
   const pick = (at) => { const l = props.filter((p) => (at === 'front' ? p.layer === 'front' : p.layer !== 'front' && (p.at || 'floor') === at)); let v = R() * l.reduce((s, p) => s + (p.weight ?? 1), 0); for (const p of l) if ((v -= p.weight ?? 1) < 0) return p; return l[0]; };
-  const floorsIn = (x, y0, y1) => { const o = []; for (let y = Math.max(1, y0); y <= Math.min(H - 1, y1); y++) if (ground(x, y) && open(x, y - 1)) o.push(y); return o; };
+  // the floors in a column; a wall prop may hang over a floor prop or a candle (its own box is still kept clear)
+  const floorsIn = (x, y0, y1, wall) => { const o = []; for (let y = Math.max(1, y0); y <= Math.min(H - 1, y1); y++) if (ground(x, y) && (wall ? r.g[(y - 1) * W + x] === T.AIR && !r.bm[(y - 1) * W + x] : open(x, y - 1))) o.push(y); return o; };
   const cellsX = Math.max(1, Math.round(W / 40)), cellsY = Math.max(1, Math.round(H / 25)), cw = W / cellsX, ch = H / cellsY;
   for (let j = 0; j < cellsY; j++) for (let i = 0; i < cellsX; i++) for (const at of ['floor', 'wall', 'ceil', 'front']) for (let t = 0; t < den[at]; t++) {
     const p = pick(at); if (!p) continue;
     const f = fr[p.k], tw = Math.ceil(f.w / TILE), th = Math.ceil(f.h / TILE), x0 = Math.floor(i * cw + 1 + R() * (cw - tw - 2)), x1 = x0 + tw - 1;
     if (x0 < 1 || x1 > W - 2) continue;
-    const ys = floorsIn(x0, Math.floor(j * ch), Math.floor((j + 1) * ch)).filter((y) => { for (let x = x0; x <= x1; x++) if (!ground(x, y)) return false; return true; });
+    const ys = floorsIn(x0, Math.floor(j * ch), Math.floor((j + 1) * ch), p.at === 'wall').filter((y) => { for (let x = x0; x <= x1; x++) if (!ground(x, y)) return false; return true; });
     let top = -1, foot = -1;   // the prop's box in rows, and the row its anchor sits on
     if (p.at === 'ceil') {
       for (let y = Math.floor(j * ch) + 1; y < (j + 1) * ch; y++) { let ok = true; for (let x = x0; x <= x1; x++) if (!(S(x, y - 1) && r.g[(y - 1) * W + x] === T.SOLID) || !open(x, y)) ok = false; if (ok) { top = y; break; } }
@@ -141,7 +146,7 @@ function placeDeco(r, dm, S) {
       let ok = true; for (let x = x0; x <= x1; x++) { for (let y = top; y < top + th; y++) if (!open(x, y)) ok = false; for (let y = top + th; y < top + th + 6; y++) if (y >= H || r.g[y * W + x] !== T.AIR) ok = false; }
       if (!ok) continue; take(x0 - 1, top, x1 + 1, top + th);
     } else {
-      if (!ys.length) continue; const fy = ys[Math.floor(R() * ys.length)], lift = p.at === 'wall' ? 2 + Math.floor(R() * 5) : 0; foot = fy - lift; top = foot - th;
+      if (!ys.length) continue; const fy = ys[Math.floor(R() * ys.length)], lift = p.at === 'wall' ? (p.lift ? p.lift[0] + Math.floor(R() * (p.lift[1] - p.lift[0] + 1)) : 2 + Math.floor(R() * 5)) : 0; foot = fy - lift; top = foot - th;
       let ok = top >= 1; for (let x = x0; x <= x1 && ok; x++) for (let y = top; y < foot; y++) if (!open(x, y)) { ok = false; break; }
       if (!ok) continue; take(x0 - 1, top, x1 + 1, foot - 1);
     }
