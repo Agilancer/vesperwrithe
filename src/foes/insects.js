@@ -34,12 +34,12 @@ export default {
     moth: { name: 'Pall Moth', areas: ['woods', 'conservatory', 'ossuary', 'oubliette', 'stacks', 'menagerie'], hp: 14, atk: 6, xp: 9, gold: [1, 3], w: 12, h: 30, fly: true, spawn: 'air', weak: ['fire', 'wind'], touch: 0.4, bits: ['#3e3038', '#84685c', '#cfb48e'] },
     wasp: { name: 'Spire Wasp', areas: ['woods', 'conservatory', 'menagerie', 'clock', 'ramparts'], hp: 8, atk: 8, xp: 6, gold: [0, 2], w: 7, h: 18, fly: true, spawn: 'air', weak: ['wind', 'ice'], touch: 0.5, bits: ICHOR },
     mantis: { name: 'Glasshouse Mantis', areas: ['conservatory', 'menagerie'], hp: 26, atk: 12, xp: 15, gold: [1, 5], w: 10, h: 40, spawn: 'edge', weak: ['fire', 'ice'], touch: 0.4, bits: ['#12281c', '#2c602e', '#6ea442'] },
-    scorpion: { name: 'Ossuary Scorpion', areas: ['ossuary', 'oubliette', 'undercroft', 'menagerie'], hp: 28, atk: 11, def: 1, xp: 15, gold: [1, 5], w: 16, h: 18, spawn: 'edge', weak: ['crush', 'ice'], resist: ['slash'], touch: 0.5, bits: ['#381a14', '#844c20', '#d29a48'] },
+    scorpion: { name: 'Ossuary Scorpion', areas: ['ossuary', 'oubliette', 'undercroft', 'menagerie'], hp: 28, atk: 11, def: 1, xp: 15, gold: [1, 5], w: 16, h: 20, spawn: 'edge', weak: ['crush', 'ice'], resist: ['slash'], touch: 0.5, bits: ['#381a14', '#844c20', '#d29a48'] },
     centipede: { name: 'Barrow Centipede', areas: ['woods', 'ossuary', 'oubliette', 'undercroft', 'conservatory'], hp: 30, atk: 10, xp: 16, gold: [1, 5], w: 10, h: 14, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: ['#361016', '#823222', '#cc7a3c'] },
-    bombardier: { name: 'Bombardier Beetle', areas: ['conservatory', 'menagerie', 'oubliette'], hp: 16, atk: 9, xp: 10, gold: [1, 4], w: 11, h: 18, spawn: 'edge', resist: ['fire'], weak: ['ice', 'crush'], touch: 0.5, bits: ICHOR },
+    bombardier: { name: 'Bombardier Beetle', areas: ['conservatory', 'menagerie', 'oubliette'], hp: 16, atk: 9, xp: 10, gold: [1, 4], w: 11, h: 20, spawn: 'edge', resist: ['fire'], weak: ['ice', 'crush'], touch: 0.5, bits: ICHOR },
     locust: { name: 'Plague Locust', areas: ['conservatory', 'menagerie', 'ramparts'], hp: 3, atk: 5, xp: 2, gold: [0, 1], w: 6, h: 12, fly: true, spawn: 'wave', weak: ['fire', 'wind'], touch: 0.7, bits: ['#4e4c0e', '#aaa224', '#d6cc44'] },
-    tick: { name: 'Blood Tick', areas: ['woods', 'undercroft', 'oubliette', 'ossuary', 'menagerie'], hp: 5, atk: 3, xp: 3, gold: [0, 1], w: 5, h: 8, spawn: 'edge', weak: ['fire'], touch: 0.6, reel: 4 },
-    grub: { name: 'Carrion Grub', areas: ['ossuary', 'oubliette', 'undercroft'], hp: 12, atk: 6, xp: 6, gold: [0, 2], w: 11, h: 12, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, bits: ['#806454', '#cab08a', '#e8d6b0'] },
+    tick: { name: 'Blood Tick', areas: ['woods', 'undercroft', 'oubliette', 'ossuary', 'menagerie'], hp: 5, atk: 3, xp: 3, gold: [0, 1], w: 5, h: 20, spawn: 'edge', weak: ['fire'], touch: 0.6, reel: 4 },
+    grub: { name: 'Carrion Grub', areas: ['ossuary', 'oubliette', 'undercroft'], hp: 12, atk: 6, xp: 6, gold: [0, 2], w: 11, h: 20, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, bits: ['#806454', '#cab08a', '#e8d6b0'] },
     blowfly: { name: 'Blowfly', areas: ['ossuary', 'oubliette'], hp: 10, atk: 7, xp: 7, gold: [0, 2], w: 9, h: 20, fly: true, spawn: 'air', weak: ['wind', 'fire'], touch: 0.5, bits: ICHOR },
     stag: { name: 'Stag Beetle', areas: ['conservatory', 'menagerie'], hp: 50, atk: 14, def: 3, xp: 28, gold: [2, 8], w: 22, h: 30, spawn: 'edge', armour: true, rare: 0.5, weak: ['crush', 'heavy'], resist: ['slash', 'thrust', 'stab'], touch: 0.5, bits: ['#1e1620', '#443034', '#7a5a4c'] },
   },
@@ -212,7 +212,7 @@ export default {
       if (i > 2) { const fy = e.y - 4; b[1] += (fy - b[1]) * (i > 5 ? 0.5 : 0.18); }
       if (b[0] < x0) x0 = b[0]; if (b[0] > x1) x1 = b[0]; if (b[1] < y0) y0 = b[1]; if (b[1] > y1) y1 = b[1];
     }
-    const B = e.box; B[0] = x0 - 5; B[1] = y0 - 5; B[2] = x1 - x0 + 10; B[3] = y1 - y0 + 9;
+    const B = e.box; B[0] = x0 - 5; B[1] = Math.min(y0 - 5, y1 - 16); B[2] = x1 - x0 + 10; B[3] = y1 + 4 - B[1];   // never under 20 tall: his low slash must reach it
   },
 
   // ---- the bombardier beetle: turns its back on him, cocks its rear, and fires boiling spray over in an arc that

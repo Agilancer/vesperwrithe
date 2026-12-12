@@ -28,18 +28,18 @@ const HURT = { hurt: 1, hurtUp: 1 };
 export default {
   id: 'plants', name: 'The Thorns',
   kinds: {
-    mandrake: { name: 'Mandrake', areas: ['conservatory', 'woods', 'ossuary'], hp: 10, atk: 9, xp: 8, gold: [0, 3], w: 8, h: 12, spawn: 'earth', weak: ['fire', 'slash'], resist: ['earth'], touch: 0, bits: ['#3a2a1c', '#7a5c3a', '#c4a070'] },
-    snapper: { name: 'Snapjaw Lily', areas: ['conservatory', 'menagerie'], hp: 24, atk: 11, xp: 12, gold: [1, 4], w: 9, h: 34, spawn: 'place', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: SAP },
-    thornvine: { name: 'Thorn Lash', areas: ['conservatory', 'cloister', 'woods'], hp: 20, atk: 10, xp: 10, gold: [0, 3], w: 10, h: 22, spawn: 'place', weak: ['fire', 'slash'], resist: ['thrust', 'stab'], touch: 0.6, reel: 0, bits: VINE },
-    treant: { name: 'Walking Yew', areas: ['conservatory', 'woods', 'cloister'], hp: 70, atk: 16, def: 2, xp: 40, gold: [3, 9], w: 20, h: 76, spawn: 'edge', armour: true, rare: 0.5, weak: ['fire', 'heavy'], resist: ['thrust', 'stab', 'earth'], touch: 0.5, bits: ['#1e1620', '#443034', '#7a5a4c'] },
-    sporepod: { name: 'Puffball', areas: ['conservatory', 'ossuary', 'oubliette', 'woods'], hp: 8, atk: 7, xp: 5, gold: [0, 2], w: 9, h: 16, spawn: 'earth', weak: ['fire', 'wind'], touch: 0, reel: 0, bits: ['#6a5418', '#b89a34', '#e8d47a'] },
-    pitcher: { name: 'Pitcher Plant', areas: ['conservatory'], hp: 20, atk: 9, xp: 11, gold: [1, 4], w: 9, h: 38, spawn: 'place', weak: ['fire', 'ice'], touch: 0.3, reel: 0, bits: ['#2e1238', '#6a3478', '#b07ac0'] },
-    bramble: { name: 'Tumble Bramble', areas: ['conservatory', 'ramparts', 'cloister', 'woods'], hp: 6, atk: 7, xp: 4, gold: [0, 1], w: 10, h: 20, spawn: 'edge', weak: ['fire', 'slash'], touch: 1, reel: 4, bits: ['#30222a', '#5c423e', '#9c785e'] },
-    seedspitter: { name: 'Seed Gourd', areas: ['conservatory', 'menagerie'], hp: 14, atk: 7, xp: 8, gold: [0, 3], w: 9, h: 22, spawn: 'place', weak: ['fire', 'crush'], touch: 0.3, reel: 0, bits: ['#6a5418', '#b89a34', '#e8d47a'] },
-    flytrap: { name: 'Iron Flytrap', areas: ['conservatory', 'menagerie'], hp: 22, atk: 14, xp: 12, gold: [1, 4], w: 16, h: 8, spawn: 'place', weak: ['fire', 'slash'], resist: ['thrust'], touch: 0, reel: 0, bits: SAP },
-    creeper: { name: 'Strangler Creeper', areas: ['conservatory', 'cloister', 'undercroft'], hp: 18, atk: 9, xp: 10, gold: [0, 3], w: 14, h: 16, spawn: 'ceiling', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: SAP },
-    shroom: { name: 'Shambling Cap', areas: ['conservatory', 'undercroft', 'ossuary', 'oubliette', 'woods'], hp: 28, atk: 9, xp: 14, gold: [1, 4], w: 11, h: 44, spawn: 'edge', weak: ['fire', 'slash'], resist: ['earth', 'dark'], touch: 0.5, reel: 6, bits: ['#5a1a14', '#b0402a', '#e8d47a'] },
-    thistle: { name: 'Thistledown', areas: ['conservatory', 'ramparts', 'cloister', 'woods'], hp: 4, atk: 6, xp: 3, gold: [0, 1], w: 9, h: 26, fly: true, spawn: 'air', weak: ['fire', 'wind'], touch: 0.3, bits: ['#8a8698', '#c6c2cc', '#a86ab4'] },
+    mandrake: { name: 'Mandrake', areas: ['conservatory', 'woods', 'ossuary'], hp: 10, atk: 9, xp: 8, gold: [0, 3], w: 8, h: 20, spawn: 'earth', weak: ['fire', 'slash'], resist: ['earth'], touch: 0, bits: ['#3a2a1c', '#7a5c3a', '#c4a070'], bloodless: true },
+    snapper: { name: 'Snapjaw Lily', areas: ['conservatory', 'menagerie'], hp: 24, atk: 11, xp: 12, gold: [1, 4], w: 9, h: 34, spawn: 'place', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: SAP, bloodless: true },
+    thornvine: { name: 'Thorn Lash', areas: ['conservatory', 'cloister', 'woods'], hp: 20, atk: 10, xp: 10, gold: [0, 3], w: 10, h: 22, spawn: 'place', weak: ['fire', 'slash'], resist: ['thrust', 'stab'], touch: 0.6, reel: 0, bits: VINE, bloodless: true },
+    treant: { name: 'Walking Yew', areas: ['conservatory', 'woods', 'cloister'], hp: 70, atk: 16, def: 2, xp: 40, gold: [3, 9], w: 20, h: 76, spawn: 'edge', armour: true, rare: 0.5, weak: ['fire', 'heavy'], resist: ['thrust', 'stab', 'earth'], touch: 0.5, bits: ['#1e1620', '#443034', '#7a5a4c'], bloodless: true },
+    sporepod: { name: 'Puffball', areas: ['conservatory', 'ossuary', 'oubliette', 'woods'], hp: 8, atk: 7, xp: 5, gold: [0, 2], w: 9, h: 20, spawn: 'earth', weak: ['fire', 'wind'], touch: 0, reel: 0, bits: ['#6a5418', '#b89a34', '#e8d47a'], bloodless: true },
+    pitcher: { name: 'Pitcher Plant', areas: ['conservatory'], hp: 20, atk: 9, xp: 11, gold: [1, 4], w: 9, h: 38, spawn: 'place', weak: ['fire', 'ice'], touch: 0.3, reel: 0, bits: ['#2e1238', '#6a3478', '#b07ac0'], bloodless: true },
+    bramble: { name: 'Tumble Bramble', areas: ['conservatory', 'ramparts', 'cloister', 'woods'], hp: 6, atk: 7, xp: 4, gold: [0, 1], w: 10, h: 20, spawn: 'edge', weak: ['fire', 'slash'], touch: 1, reel: 4, bits: ['#30222a', '#5c423e', '#9c785e'], bloodless: true },
+    seedspitter: { name: 'Seed Gourd', areas: ['conservatory', 'menagerie'], hp: 14, atk: 7, xp: 8, gold: [0, 3], w: 9, h: 22, spawn: 'place', weak: ['fire', 'crush'], touch: 0.3, reel: 0, bits: ['#6a5418', '#b89a34', '#e8d47a'], bloodless: true },
+    flytrap: { name: 'Iron Flytrap', areas: ['conservatory', 'menagerie'], hp: 22, atk: 14, xp: 12, gold: [1, 4], w: 16, h: 8, spawn: 'place', weak: ['fire', 'slash'], resist: ['thrust'], touch: 0, reel: 0, bits: SAP, bloodless: true },
+    creeper: { name: 'Strangler Creeper', areas: ['conservatory', 'cloister', 'undercroft'], hp: 18, atk: 9, xp: 10, gold: [0, 3], w: 14, h: 16, spawn: 'ceiling', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: SAP, bloodless: true },
+    shroom: { name: 'Shambling Cap', areas: ['conservatory', 'undercroft', 'ossuary', 'oubliette', 'woods'], hp: 28, atk: 9, xp: 14, gold: [1, 4], w: 11, h: 44, spawn: 'edge', weak: ['fire', 'slash'], resist: ['earth', 'dark'], touch: 0.5, reel: 6, bits: ['#5a1a14', '#b0402a', '#e8d47a'], bloodless: true },
+    thistle: { name: 'Thistledown', areas: ['conservatory', 'ramparts', 'cloister', 'woods'], hp: 4, atk: 6, xp: 3, gold: [0, 1], w: 9, h: 26, fly: true, spawn: 'air', weak: ['fire', 'wind'], touch: 0.3, bits: ['#8a8698', '#c6c2cc', '#a86ab4'], bloodless: true },
   },
 
   init(e, F) {
@@ -73,7 +73,7 @@ export default {
   // face, and screams: a ring of sound that hurts all round it. It stays up a while, screams again, and sinks.
   mandrake(e, F, p, st, dx) {
     const ad = Math.abs(dx), near = ad < 76 && Math.abs(p.y - e.y) < 50;
-    e.box = e.state === 'buried' || e.state === 'sink' ? [e.x - 9, e.y - 9, 18, 9] : [e.x - 8, e.y - 32, 16, 32];
+    e.box = e.state === 'buried' || e.state === 'sink' ? [e.x - 9, e.y - 20, 18, 20] : [e.x - 8, e.y - 32, 16, 32];
     switch (e.state) {
       case 'buried': F.anim(e, 'idle'); if (--e.cd <= 0 && near) { F.face(e); go(e, 'scream', F, 'attack'); F.sfx('rise'); } return;
       case 'scream':
@@ -213,7 +213,7 @@ export default {
   // the lobes twitch, twice; then they spring shut on whatever is still standing there.
   flytrap(e, F, p, st, dx) {
     const ad = Math.abs(dx), on0 = ad < 20 && Math.abs(p.y - e.y) < 8;
-    e.box = e.state === 'snap' ? [e.x - 12, e.y - 26, 24, 26] : [e.x - 16, e.y - 7, 32, 7];
+    e.box = e.state === 'snap' ? [e.x - 12, e.y - 26, 24, 26] : [e.x - 16, e.y - 20, 32, 20];
     switch (e.state) {
       case 'idle': F.anim(e, 'idle'); if (--e.cd <= 0 && on0) { go(e, 'tense', F, 'tense'); F.sfx('tick'); } return;
       case 'tense': if (F.done(e)) { go(e, 'snap', F, 'attack'); F.sfx('stab'); } return;

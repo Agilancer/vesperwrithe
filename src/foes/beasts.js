@@ -28,7 +28,7 @@ const AFTER = { rat: 'run', ratking: 'walk', hound: 'run', wolf: 'circle', boar:
 export default {
   id: 'beasts', name: 'The Pack',
   kinds: {
-    rat: { name: 'Larder Rat', areas: ['undercroft', 'aqueduct', 'oubliette', 'menagerie', 'stacks'], hp: 4, atk: 4, xp: 2, gold: [0, 1], w: 7, h: 10, spawn: 'edge', weak: ['fire'], touch: 0.5, reel: 8 },
+    rat: { name: 'Larder Rat', areas: ['undercroft', 'aqueduct', 'oubliette', 'menagerie', 'stacks'], hp: 4, atk: 4, xp: 2, gold: [0, 1], w: 7, h: 20, spawn: 'edge', weak: ['fire'], touch: 0.5, reel: 8 },
     ratking: { name: 'Rat King', areas: ['undercroft', 'oubliette', 'aqueduct'], hp: 44, atk: 8, xp: 24, gold: [3, 8], w: 14, h: 26, spawn: 'edge', rare: 0.4, weak: ['fire'], touch: 0.6, reel: 4 },
     hound: { name: 'Gaunt Hound', areas: ['undercroft', 'menagerie', 'ossuary', 'ramparts'], hp: 16, atk: 9, xp: 9, gold: [1, 3], w: 14, h: 28, spawn: 'edge', weak: ['fire', 'holy'], touch: 0.5 },
     wolf: { name: 'Grey Wolf', areas: ['woods', 'menagerie', 'ramparts', 'cloister'], hp: 20, atk: 9, xp: 10, gold: [1, 3], w: 14, h: 28, spawn: 'edge', weak: ['fire'], resist: ['ice'], touch: 0.5 },
@@ -39,7 +39,7 @@ export default {
     ape: { name: 'Cage Ape', areas: ['menagerie', 'conservatory'], hp: 36, atk: 12, xp: 20, gold: [2, 6], w: 13, h: 40, spawn: 'edge', weak: ['fire'], touch: 0.5, reel: 6 },
     mole: { name: 'Barrow Mole', areas: ['conservatory', 'menagerie', 'ossuary'], hp: 24, atk: 11, xp: 14, gold: [1, 5], w: 13, h: 22, spawn: 'earth', weak: ['wind', 'storm'], resist: ['earth'], touch: 0.5 },
     mastiff: { name: 'Chained Mastiff', areas: ['menagerie', 'keep', 'undercroft', 'ramparts'], hp: 32, atk: 12, xp: 16, gold: [2, 6], w: 15, h: 30, spawn: 'place', touch: 0.5, reel: 4 },
-    quillhog: { name: 'Quill Hog', areas: ['conservatory', 'menagerie', 'undercroft'], hp: 18, atk: 8, xp: 10, gold: [1, 3], w: 12, h: 18, spawn: 'edge', weak: ['crush', 'fire'], resist: ['thrust', 'stab'], touch: 0.8 },
+    quillhog: { name: 'Quill Hog', areas: ['conservatory', 'menagerie', 'undercroft'], hp: 18, atk: 8, xp: 10, gold: [1, 3], w: 12, h: 20, spawn: 'edge', weak: ['crush', 'fire'], resist: ['thrust', 'stab'], touch: 0.8 },
   },
 
   init(e, F) {
