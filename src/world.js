@@ -210,6 +210,7 @@ export function drawSky(ctx, cx, cy) {
   } else if (th === 'bellmourn') {   // Bellmourn: the same night as the road; far roofs and the hills, one run across the whole town
     const lift = G.rh - G.wh - cy, ox = (G.room.mapX || 0) * 640;
     for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    if (G.wh > S.night.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, S.night.h, G.ww, G.wh - S.night.h); }   // the sky's lowest band carried down: up the cathedral's tower the far layers sink below the sky image
     tileX(ctx, S.clouds2, -(cx + ox) * 0.03 - t * 0.02, 4 + lift * 0.03);
     tileX(ctx, S.clouds, -(cx + ox) * 0.05 - t * 0.045, 118 + lift * 0.05);
     tileX(ctx, S.mountains, -(cx + ox) * 0.05, G.wh - 150 + lift * 0.08);

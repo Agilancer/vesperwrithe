@@ -39,6 +39,7 @@ export const SMITHY = {
   r.solid(39, 2, 39, 17);                       // the east wall over the door
   r.plat(1, 16, 12);                            // the gallery's boards: his bed is up here
   r.down(17, 12, 11);                           // the stair down to the stable floor
+  r.treads = 0;                                 // painted as 8 px treads (tools/art/bellmourn.mjs)
   r.ent('candle', 2, 12); r.ent('candle', 11, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
   r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
   r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2 } });
@@ -48,10 +49,11 @@ export const SMITHY = {
   const r = town('bellmourn_market', 'Bellmourn Market', 120, 25, 1, 1, 3, 1, { start: [3 * TILE, F * TILE] });
   r.door(0, 18, 1, 5, 'bellmourn_lodge', 38, F, { leaf: { hinge: 30, top: 18 * TILE + 2 } });
   r.door(119, 16, 1, 7, 'bellmourn_smithy', 1, F);
+  r.solid(0, 0, 0, 17);                         // the lodge's end wall over its door
   r.solid(35, 21, 37, 22); r.plat(38, 40, 21);  // a stack of crates and the cart's bed beside it
-  r.plat(33, 38, 16);                           // the cloth merchant's balcony over them
-  r.solid(70, 21, 71, 22);                      // barrels by the well
-  r.plat(66, 75, 15);                           // the well house's roof ridge... the gallery of the old guildhall
+  r.plat(33, 38, 17);                           // the cloth merchant's balcony over them
+  r.solid(70, 21, 71, 22);                      // the tun before the guildhall's arcade
+  r.plat(67, 78, 17);                           // the gallery of the old guildhall
   for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 46], ['wren', 62], ['zafir', 81], ['jamie', 97], ['fortunato', 111]]) r.ent('folk', x, F, { who });
   r.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
 }
@@ -62,8 +64,8 @@ export const SMITHY = {
   r.door(79, 16, 1, 7, 'bellmourn_cathedral', 1, 48);
   r.ent('folk', 26, F, { who: 'homunculus', smith: true });
   r.ent('folk', 50, F, { who: 'dusty' });
-  r.solid(64, 21, 66, 22); r.plat(62, 63, 21);  // the coal heap and the step onto it... a woodpile
-  r.plat(60, 70, 15);                           // the lean-to roof over the woodpile
+  r.solid(64, 21, 66, 22); r.plat(62, 63, 21);  // the coal bunker and the stacked logs beside it
+  r.plat(60, 70, 17);                           // the roof of the fuel store over them
 }
 // ---------------------------------------------------------------- the cathedral
 {
@@ -71,7 +73,8 @@ export const SMITHY = {
   r.door(0, 41, 1, 7, 'bellmourn_smithy', 78, F);
   r.door(39, 41, 1, 7, 'bellmourn_inn', 1, F);
   // the scaffold up the tower: boards he climbs to the belfry, where the bell hangs that tolls itself at midnight
-  for (const [x0, x1, y] of [[4, 9, 45], [11, 15, 42], [5, 10, 39], [12, 17, 36], [20, 25, 36], [27, 32, 33], [21, 26, 30], [14, 19, 27], [8, 12, 24], [14, 18, 21], [20, 25, 18], [13, 27, 14]]) r.plat(x0, x1, y);
+  // (the long stage on row 33 bridges the portal, so no pole stands in front of the doors)
+  for (const [x0, x1, y] of [[4, 9, 45], [11, 15, 42], [5, 10, 39], [11, 15, 36], [8, 31, 33], [24, 29, 30], [26, 31, 27], [20, 25, 24], [14, 19, 21], [20, 25, 18], [13, 27, 14]]) r.plat(x0, x1, y);
   r.ent('folk', 31, 48, { who: 'silas' });
   r.ent('chest', 24, 14, { item: 'dagger' });
 }
@@ -84,7 +87,7 @@ export const SMITHY = {
   r.ent('save', 41, F);
   r.ent('warp', 51, F);
   r.ent('folk', 60, F, { who: 'jory' });
-  r.plat(18, 22, 18);                           // the inn's sign bracket and the stable roof
+  r.solid(19, 21, 20, 22); r.plat(19, 25, 17);  // hay bales by the stable, and the stable's roof over them
   r.solid(66, 0, 79, 15);                       // the gatehouse over the passage
   r.door(79, 16, 1, 7, 'bellmourn_gate', 1, F, { leaf: { hinge: 80 * TILE - 30, top: 16 * TILE + 2 } });
 }
