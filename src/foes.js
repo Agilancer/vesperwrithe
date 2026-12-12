@@ -54,6 +54,7 @@ export const box = (e) => { const st = fst(e); return e.box || [e.x - st.w, e.y 
 export const F = {
   G, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
   get p() { return G.player; },
+  atkBox: () => attackBox(G.player),   // core: where his blade is this tick ([x, y, w, h] or null), for things a boss sets in its arena that he can break
   st: (e) => fst(e),
   dx: (e) => G.player.x - e.x, dy: (e) => G.player.y - e.y,
   dist: (e) => Math.hypot(G.player.x - e.x, G.player.y - e.y),
