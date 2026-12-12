@@ -72,6 +72,7 @@ export function spawnRoom() {
   if (r.kind === 'warp') G.save.warps[r.id] = 1;
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
+    if (e.type === 'boss' && G.save.bosses[r.area] && BOSSES[r.area] && BOSSES[r.area].remains) { spawnBoss(r.area, e.x, e.y, roomLv(r)); continue; }   // a beaten boss that leaves something behind (its body, its arena's fittings): asleep for good, never G.boss
     if (e.type === 'boss' && !G.save.bosses[r.area]) {
       const mb = spawnBoss(r.area, e.x, e.y, roomLv(r)); if (mb) { G.boss = mb; continue; }   // its own boss, once it is built
       const z = { kind: 'guard', boss: true, name: e.name, lv: roomLv(r), atlas: tintedZombies('boss'), x: e.x + 90, y: e.y, vx: 0, face: -1, state: 'idle', at: 0, flash: 0, cd: 60, block: 0, asleep: true };
