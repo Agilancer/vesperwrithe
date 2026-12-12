@@ -33,7 +33,7 @@ export function enterRoom(id) {
 // it hands back the new flames to light.
 export function decoReady() {
   const a = G.art; if (!a || !a.decoWait || !need(a.decoWait)) return null;
-  G.art = composeRoom(G.room); return G.art.lights;
+  G.art = composeRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
 
 // ---- rooms of the castle, painted when he walks in from the area's baked tileset (tools/art/tiles.mjs): the back wall
@@ -61,11 +61,19 @@ export function composeRoom(r) {
   const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = dm && dm.props ? placeDeco(r, dm, S) : [];
   if (deco.length && !need(dk)) { out.decoWait = dk; deco = []; }
   for (const d of deco) for (const [fx, fy] of d.flame || []) out.lights.push({ x: d.x + fx, y: d.y + fy - 8 });
+  // core: set pieces from an atlas of their own (a boss's arena: { k, x, y, atlas, layer: back|front, flip, flame, tw, th }),
+  // painted furthest back (or on the front layer) once that atlas is in; until then the room waits for it as for its props
+  let own = (r.feats || []).filter((f) => f.atlas && atlasMeta(f.atlas));
+  for (const f of own) if (!need(f.atlas)) out.decoWait = out.decoWait || f.atlas;
+  own = own.filter((f) => ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
+  for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
+  const ownIn = (f, sx, sw) => { const fr = ART.atlases[f.atlas].frames[f.k], x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox; return x0 + fr.w >= sx && x0 <= sx + sw; };
   for (let sx = 0; sx < pw; sx += 1024) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false;
     // the back wall
     const bp = patternOf(at, 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph);
+    for (const f of own) if (f.layer !== 'front' && ownIn(f, sx, sw)) draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // core: an arena's set pieces
     // columns and furnishings, only where they stand clear of the masonry
     const clear = (x0, y0, x1, y1) => { for (let y = Math.floor(y0 / TILE); y <= Math.floor((y1 - 1) / TILE); y++) for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) if (S(x, y)) return false; return true; };
     const taken = [];
@@ -78,9 +86,10 @@ export function composeRoom(r) {
     }
     // the area's props on the back wall and the floor (src/world.js placeDeco), over the furnishings and under the masonry
     for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(b, dk, d.k, d.x - sx, d.y);
-    if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw)) {
+    if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw))) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
       for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y);
+      for (const o of own) if (o.layer === 'front' && ownIn(o, sx, sw)) draw(f, o.atlas, o.k, o.x - sx, o.y, !!o.flip);   // core
       out.img.front[out.layers.back.length] = fc; out.layers.front[out.layers.back.length] = 'c';
     }
     // the masonry: the fill texture over every solid cell, then its exposed edges and corners
@@ -125,7 +134,7 @@ function placeDeco(r, dm, S) {
   for (const q of r.liquids || []) take(q.x0 - 1, q.y0 - 6, q.x1 + 1, q.y1);
   for (const g of r.rings || []) take(Math.floor(g.x / TILE) - 2, Math.floor(g.y / TILE) - 2, Math.floor(g.x / TILE) + 2, Math.floor(g.y / TILE) + 2);
   for (const e of r.ents) { const x = Math.floor(e.x / TILE), y = Math.floor(e.y / TILE); take(x - 2, y - 4, x + 2, y); }
-  for (const f of r.feats || []) { const x = Math.floor(f.x / TILE); if (f.k === 'col') take(x - 2, Math.floor(f.y0 / TILE), x + 1, Math.floor(f.y1 / TILE)); else take(x - 3, Math.floor(f.y / TILE) - 5, x + 3, Math.floor(f.y / TILE)); }
+  for (const f of r.feats || []) { const x = Math.floor(f.x / TILE); if (f.k === 'col') take(x - 2, Math.floor(f.y0 / TILE), x + 1, Math.floor(f.y1 / TILE)); else if (f.tw) take(x - (f.tw >> 1), Math.floor(f.y / TILE) - f.th, x + (f.tw >> 1), Math.floor(f.y / TILE)); else take(x - 3, Math.floor(f.y / TILE) - 5, x + 3, Math.floor(f.y / TILE)); }   // core: tw / th, a set piece's size in tiles
   const pick = (at) => { const l = props.filter((p) => (at === 'front' ? p.layer === 'front' : p.layer !== 'front' && (p.at || 'floor') === at)); let v = R() * l.reduce((s, p) => s + (p.weight ?? 1), 0); for (const p of l) if ((v -= p.weight ?? 1) < 0) return p; return l[0]; };
   const floorsIn = (x, y0, y1) => { const o = []; for (let y = Math.max(1, y0); y <= Math.min(H - 1, y1); y++) if (ground(x, y) && open(x, y - 1)) o.push(y); return o; };
   const cellsX = Math.max(1, Math.round(W / 40)), cellsY = Math.max(1, Math.round(H / 25)), cw = W / cellsX, ch = H / cellsY;
