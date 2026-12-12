@@ -7,12 +7,9 @@
 // tools/art/tiles.mjs bakeTheme puts them in the area's tileset as q<i>l ... q<i>s with meta.plats = [{ deep, chain }]
 // (deep: rows of air a run of the kind needs under it). Master ramps only; the light is upper right.
 //   node tools/art/plats.mjs cloister out.png      a sheet of every kind at one, two, three and five tiles
-import { Img, Shape, render, outline, sphere, leaf, bellG, ivyMass, idx, E, Z, lerp, hash } from './deco/_brush.mjs';
+import fs from 'node:fs';
+import { Img, Shape, render, outline, sphere, leaf, bellG, ivyMass, idx, E, Z, lerp, hash, box, cyl, slab, fin } from './plats/_kit.mjs';
 
-const box = (R, b, o = {}) => ({ R, b, mode: 'box', ...o }), cyl = (R, b, o = {}) => ({ R, b, mode: 'cyl', ...o });
-// the walking slab: `rows` of colour from the top, the west end a step darker, the east a step lighter under the top row
-function slab(img, n, rows, R, mark) { const W = n * 16; rows.forEach((t, y) => { for (let x = 0; x < W; x++) { let v = t; if (y > 0 && x === 0) v -= 1; if (y > 0 && y < rows.length - 1 && x === W - 1) v += 1; if (mark) v += mark(x, y) || 0; img.px(x, y, idx(R, v)); } }); }
-const fin = (img, OL) => outline(img, OL, { only: (x, y) => y >= 1 });   // the walking line stays clean: nothing is drawn over it
 
 export function cloisterPlats() {
   const M = E.marble, Bz = E.bronze, Gr = E.grass, Lf = E.leaf, VG = E.verdigris, Sh = Z.shroud, OL = M[0];
@@ -107,9 +104,13 @@ export function cutPlat(kd) { const five = kd.run(5), two = kd.run(2), one = kd.
 // lay a run of n from the frames, as the game does (src/world.js)
 export function layPlat(fr, n) { const img = new Img(n * 16, fr.l.h); for (let t = 0; t < n; t++) img.blit(n === 1 ? fr.s : t === 0 ? fr.l : t === n - 1 ? fr.r : n % 2 && t === (n - 1) / 2 ? fr.c : t % 2 ? fr.m : fr.a, t * 16, 0); return img; }
 export const PLATS = { cloister: cloisterPlats };
+// every other area's kinds: tools/art/plats/<area id>.mjs, `export default () => [kinds]`; it may also
+// `export const chain = ramp` for the chains its hanging kinds hang on (bronze if it names none)
+export const CHAIN = {};
+for (const f of fs.readdirSync(new URL('./plats/', import.meta.url)).sort()) if (f.endsWith('.mjs') && f[0] !== '_') { const m = await import('./plats/' + f), id = f.slice(0, -4); PLATS[id] = m.default; if (m.chain) CHAIN[id] = m.chain; }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const kinds = PLATS[process.argv[2]](), S = 3, runs = [1, 2, 3, 5], ch = chainTile(), out = new Img(16 * 13 + 50, kinds.reduce((s, k) => s + k.h + 14 + (k.chain ? 32 : 0), 10));
+  const kinds = PLATS[process.argv[2]](), S = 3, runs = [1, 2, 3, 5], ch = chainTile(CHAIN[process.argv[2]]), out = new Img(16 * 13 + 50, kinds.reduce((s, k) => s + k.h + 14 + (k.chain ? 32 : 0), 10));
   out.rect(0, 0, out.w, out.h, 0xff3e2525); let y = 10;
   for (const kd of kinds) { const fr = cutPlat(kd); if (kd.chain) y += 32; let x = 10; for (const n of runs) { out.blit(layPlat(fr, n), x, y); if (kd.chain) for (const cx of n === 1 ? [x + 2, x + 10] : [x + 2, x + n * 16 - 6]) { out.blit(ch, cx, y - 16); out.blit(ch, cx, y - 32); } x += n * 16 + 10; } y += kd.h + 14; }
   out.save(process.argv[3] || '/tmp/plats.png', S); console.log('wrote', process.argv[3] || '/tmp/plats.png', kinds.length, 'kinds');

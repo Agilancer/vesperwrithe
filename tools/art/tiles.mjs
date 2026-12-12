@@ -7,7 +7,7 @@
 import { Img, Atlas, hash, rng, grid, clamp, lerp } from './px.mjs';
 import { ENV as E, ZOMBIE as Z, HERO as HP, INK } from './palette.mjs';
 import { idx, bellDevice, cylTone, archD, shifter } from './env.mjs';
-import { PLATS, cutPlat, chainTile } from './plats.mjs';
+import { PLATS, CHAIN, cutPlat, chainTile } from './plats.mjs';
 import { LIGHT } from './rig.mjs';
 
 const mod = (a, n) => ((a % n) + n) % n;
@@ -1311,7 +1311,7 @@ export function bakeTheme(id) {
   // more kinds of ledge (tools/art/plats.mjs): frames q<i>l, m, a, c, r, s, their top row the walking line, and the chain some hang by
   const kinds = PLATS[id] ? PLATS[id]() : [];
   kinds.forEach((kd, i) => { const fr = cutPlat(kd); for (const k of ['l', 'm', 'a', 'c', 'r', 's']) put(a, 'q' + i + k, fr[k]); });
-  if (kinds.some((kd) => kd.chain)) put(a, 'qchain', chainTile());
+  if (kinds.some((kd) => kd.chain)) put(a, 'qchain', chainTile(CHAIN[id]));
   return { atlas: a, meta: { outdoor: OUTDOOR.has(id), fog: hex(t.fog), lit: hex(t.lit), feats: t.feats.length, hangs: (t.hangs || []).length, ...(kinds.length ? { plats: kinds.map((kd) => ({ deep: Math.ceil(kd.h / 16), ...(kd.chain ? { chain: 1 } : {}) })) } : {}) } };
 }
 export function bakeTiles(only) { const out = {}; for (const id of only || THEMES) if (TH[id]) out[id] = bakeTheme(id); return out; }
