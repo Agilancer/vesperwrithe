@@ -95,3 +95,38 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The bosses of the conservatory, the menagerie, the gallery of mirrors, the foundry and the clock tower
+// (tools/art/bosses/{conservatory,menagerie,mirrors,foundry,clock}.mjs).
+export const BOSSES_3 = {
+  // Mother Nettle: briar stems going to plum in the dark, serrated nettle leaves, the bark of her face and root,
+  // bone-yellow thorns, a bloom from plum to blush, and the pollen that glows in her eyes
+  briar: ramp('#0b0f16', '#132020', '#1d3426', '#2b4c2c', '#456632', '#6e843a'),
+  nettle: ramp('#0a1620', '#10302c', '#1a4a32', '#2c6a36', '#4e8c3c', '#88b04e'),
+  root: ramp('#120a14', '#22121a', '#381e22', '#523026', '#6e4830', '#906638'),
+  thorn: ramp('#3a2632', '#7a5e54', '#bba686', '#ece0ba'),
+  bloom: ramp('#260822', '#521238', '#8c2452', '#c8466e', '#ec8c9c', '#ffd4c8'),
+  pollen: ramp('#5e3a0c', '#a8781a', '#e8b832', '#fff094'),
+  // The Chimera: a scarred tawny hide, a mane matted dark, the ram's wool and horn, the viper's scales and belly
+  hide: ramp('#1a0e16', '#34201e', '#583826', '#82582e', '#a87e3c', '#cca45a'),
+  mane: ramp('#0e0812', '#1e1018', '#341a1c', '#4e2a20', '#6c3e24'),
+  wool: ramp('#2a2234', '#4e4454', '#7c7078', '#aaa098', '#d8d0bc'),
+  horn: ramp('#2a1a1c', '#4e3428', '#7a5636', '#a88452', '#d4b47a'),
+  scale: ramp('#08121a', '#102428', '#1a3a30', '#2a5638', '#46743c', '#789a4c'),
+  belly: ramp('#4a3a2c', '#7e6a46', '#b4a066', '#ddd096'),
+  // The Reflection: Lord Straker cast in shadow. shade runs night-violet to a cold rim; his scarf keeps a deep purple
+  shade: ramp('#05040a', '#0b0914', '#141024', '#1f1838', '#2c2450', '#40366e', '#5e548e', '#8a82b4'),
+  shadeScarf: ramp('#12061e', '#220a34', '#36104e', '#4e1c6a', '#6a2c8a'),
+  shadeEye: ramp('#a01830', '#ff5a6a', '#ffd0d8'),
+  // mirror glass under gilt: night blue in the depths, a cold sheen across the face
+  mirror: ramp('#101628', '#1a2642', '#2a3e62', '#46628a', '#7896b4', '#b4d0e0', '#e6f4f4'),
+  // The Forge Tyrant: black plate, iron at a dull red heat, molten metal, soot
+  plate: ramp('#08070e', '#12121e', '#1e2032', '#30364c', '#4a5470', '#76849c'),
+  heat: ramp('#2a0a0e', '#5a1410', '#8e2410', '#c4420e', '#ec7a1a'),
+  molten: ramp('#8a2008', '#d4500c', '#fa9020', '#ffd050', '#fff6b0'),
+  soot: ramp('#0a080e', '#16121c', '#241e28', '#36303c'),
+  // The Pendulum Knight: polished brass and its tarnish, the enamel of a clock face, blued steel
+  brass: ramp('#1a0e10', '#3a2216', '#6a4418', '#a07024', '#d0a038', '#f4d470', '#fff4c0'),
+  enamel: ramp('#4a4452', '#8a8492', '#c8c2c0', '#f0ece0'),
+  blued: ramp('#0a0c1c', '#141c36', '#1f2e56', '#2e467a', '#4a6aa0', '#7a9cc8'),
+};
