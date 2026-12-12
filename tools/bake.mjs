@@ -15,6 +15,7 @@ import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
 import { ROOMS } from '../src/rooms.js';
+import { TOWN_ROOMS } from '../src/town.js';
 
 const out = 'assets';
 fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`, { recursive: true }); fs.mkdirSync(`${out}/sky`, { recursive: true });
@@ -36,7 +37,7 @@ for (const [th, t] of Object.entries(bakeTiles())) saveAtlas('tiles_' + th, t.at
 // frames <room>_<n>_<layer> in the `pools` atlas, and rooms[id].pools = [{ at: [candle x, y], x, y, back, tiles }].
 const pools = new Atlas(1024), poolMeta = {};
 const layers = (id, painted) => {
-  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [] };
+  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [], ...(painted.smoke ? { smoke: painted.smoke } : {}) };
   const candles = ROOMS[id].ents.filter((e) => e.type === 'candle');
   (painted.pools || []).forEach((p, n) => { const o = { at: [candles[n].x, candles[n].y], x: p.x, y: p.y };
     for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
@@ -53,6 +54,9 @@ if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
   if (m.librarianFrames) { const L = m.librarianFrames(), a = new Atlas(256); L.frames.forEach((im, i) => a.add('librarian_' + i, im, { ox: L.ox, oy: L.oy })); saveAtlas('npc', a, { who: { librarian: { n: L.frames.length, dur: L.dur } } }); }
 }
 
+// Bellmourn, where the journey starts (src/town.js, tools/art/bellmourn.mjs)
+const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, town.paintTown(ROOMS[id]));
+
 saveAtlas('pools', pools);
 
 const sky = (name, img, o) => { img.save(`${out}/sky/${name}.png`); data.sky[name] = { src: `sky/${name}.png`, w: img.w, h: img.h, ...o }; };
@@ -64,6 +68,7 @@ sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
+sky('bm_roofs', town.farRoofs(), {});
 
 // the game's icon: Jamie against the moon (browser tab, home screen, installed app)
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));

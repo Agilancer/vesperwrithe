@@ -11,6 +11,7 @@ import { sfx } from './audio.js';
 import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
 import { spawnFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith } from './foes.js';
+import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
 // deeper into the castle they stand. Recoloured once per area, the last few kept.
@@ -137,6 +138,7 @@ function updateProps() {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
       if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; const r = RELICS[e.abil]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); G.freeze = Math.max(G.freeze, 10); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); }
     }
+    if (e.type === 'folk') { updateFolk(e); continue; }   // the folk of Bellmourn (src/folk.js)
     if (e.type === 'npc' && Math.abs(p.x - e.x) < 30 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead && !p.atk) {   // the librarian: walk up to his desk and press up
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
     }
@@ -293,15 +295,16 @@ function updateZombies() {
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }
-export function updateEnemies() { updateProps(); updateZombies(); updateFoes(bossDown); }
+export function updateEnemies() { updateProps(); townTick(); updateZombies(); updateFoes(bossDown); }
 
 export function drawProps(ctx, cx, cy) {
-  const P = ART.atlases.props.anims;
+  const P = ART.atlases.props.anims; drawTownBack(ctx, cx, cy);
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
+    else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
     else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) draw(ctx, 'props', 'relic_' + e.abil, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); }
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }

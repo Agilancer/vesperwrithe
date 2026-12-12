@@ -173,6 +173,14 @@ export function drawSky(ctx, cx, cy) {
     const sink = clamp((cx - 1500) / 520, 0, 1) * 170; if (sink < 170) ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.wh - 262 + lift * 0.1 + sink));
     tileX(ctx, S.firs_far, -cx * 0.2, G.wh - 132 + lift * 0.2);
     tileX(ctx, S.firs_near, -cx * 0.42, G.wh - 118 + lift * 0.42);
+  } else if (th === 'bellmourn') {   // Bellmourn: the same night as the road; far roofs and the hills, one run across the whole town
+    const lift = G.rh - G.wh - cy, ox = (G.room.mapX || 0) * 640;
+    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    tileX(ctx, S.clouds2, -(cx + ox) * 0.03 - t * 0.02, 4 + lift * 0.03);
+    tileX(ctx, S.clouds, -(cx + ox) * 0.05 - t * 0.045, 118 + lift * 0.05);
+    tileX(ctx, S.mountains, -(cx + ox) * 0.05, G.wh - 150 + lift * 0.08);
+    if (G.roomId === 'bellmourn_gate') { tileX(ctx, S.firs_far, -(cx + ox) * 0.2, G.wh - 140 + lift * 0.2); tileX(ctx, S.firs_near, -(cx + ox) * 0.42, G.wh - 128 + lift * 0.42); }
+    else if (S.bm_roofs) tileX(ctx, S.bm_roofs, -(cx + ox) * 0.22, G.wh - S.bm_roofs.h - 18 + lift * 0.22);
   } else if (G.room.gen) {
     const m = themeMeta(th);
     if (m.outdoor) { ctx.drawImage(S.night.img, 0, 0); for (let x = S.night.w; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0); tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4); tileX(ctx, S.mountains, -cx * 0.05, G.wh - 120); }

@@ -5,6 +5,7 @@ import { ITEM, kindOf, ownList, ALL_IDS } from './gear.js';
 import { owns, grant, equip, tierOf, tierAt } from './magic.js';
 import { roomLv } from './castle.js';
 import { TYPES } from './arms.js';
+import { VENDORS } from './vendors.js';
 export { tierOf, tierAt };
 
 // what he always keeps: books of spells, a few quiet things, a pistol off a pilgrim who did not need it, and the draught
@@ -40,7 +41,8 @@ for (const list of BY_TIER) if (list) list.sort((a, b) => hashId('shelf' + a) - 
 export function deepStock() { const out = [], d = Math.min(17, depthReached() + 1); for (let t = 0; t <= d; t++) { const l = BY_TIER[t] || []; let w = 0, h = 0; for (const id of l) { if (WEAPONS[id] ? w++ < 3 : h++ < 2) out.push(id); } } return out.reverse(); }
 // what is on his shelves now: the draught, then the deepest stock first, his standing stock and whatever he has been
 // sold, less what Lord Straker already has
-export function forSale() {
+export function forSale(who) {
+  if (VENDORS[who]) return vendorForSale(who);
   const s = G.save, out = [];
   for (const id of ['draught', ...deepStock(), ...STOCK, ...(s.shelf || [])]) if (!out.includes(id) && (id === 'draught' || (ITEM(id) && !owns(id)))) out.push(id);
   return out;
@@ -97,3 +99,19 @@ export function itemsBy(o = {}) {
 }
 export const WEAPON_TYPES = Object.keys(TYPES);
 
+
+// ---- the stalls of Bellmourn (src/vendors.js): each stock line gives its n, spread from the cheapest to the dearest of
+// what itemsBy finds for it that Lord Straker does not have; then whatever he has sold that is of the stall's trade
+const lineHas = (l, id) => { const k = kindOf(id), ks = asList(l.kind), ts = asList(l.type); return (!ks || ks.includes(k)) && (!ts || (k === 'weapon' && ts.includes(ITEM(id).type))); };
+export function vendorStock(who) {
+  const V = VENDORS[who], out = []; if (!V) return out;
+  for (const l of V.stock) { const ids = itemsBy({ ...l, unowned: true }), n = Math.min(l.n, ids.length);
+    for (let i = 0; i < n; i++) { const id = ids[n === 1 ? 0 : Math.round((i * (ids.length - 1)) / (n - 1))]; if (!out.includes(id)) out.push(id); } }
+  return out;
+}
+function vendorForSale(who) {
+  const V = VENDORS[who], s = G.save, out = V.draught ? ['draught'] : [];
+  for (const id of vendorStock(who)) out.push(id);
+  for (const id of s.shelf || []) if (!out.includes(id) && ITEM(id) && !owns(id) && V.stock.some((l) => lineHas(l, id))) out.push(id);
+  return out;
+}

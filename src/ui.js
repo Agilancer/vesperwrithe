@@ -1,7 +1,7 @@
 // HUD, banners, the pause book (status, arms, the castle map), the death screen and the touch controls.
 // Everything here is pixel art drawn at runtime onto small cached canvases from the master palette: no image files,
 // no alpha blends (things appear and leave as ordered-dither wipes), nothing scaled.
-import { ART, draw, canvasOf, screen, veil } from './assets.js';
+import { ART, draw, canvasOf, screen, veil, need } from './assets.js';
 import { G, WEAPONS, DRAUGHT, RELICS, xpFor, storeSave, clamp } from './state.js';
 import { text, textW, title, titleW, wrap } from './font.js';
 import { pressed, held, label, lastDevice, touchUI, touchActive, taps } from './input.js';
@@ -13,6 +13,7 @@ import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount } from
 import { ROOMS, TILE } from './rooms.js';
 import { AREA } from './castle.js';
 import { forSale, toSell, buy, sell, buyPrice, sellPrice, worn as isWorn, MAX_DRAUGHTS } from './shop.js';
+import { VENDORS } from './vendors.js';
 import { sfx } from './audio.js';
 
 // ---- colours, copied from tools/art/palette.mjs (dark -> light)
@@ -191,7 +192,7 @@ function drawMap(ctx, ox, oy, s, K, view = null) {
       if (mk) for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) if (has(i, j)) pin(ctx, mk, ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s);
       continue;
     }
-    for (const e of r.ents) if (e.type === 'npc' || e.type === 'save' || e.type === 'warp') { const i = clamp(Math.floor(e.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), j = clamp(Math.floor((e.y - 8) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (has(i, j)) pin(ctx, MARK[e.type === 'npc' ? 'shop' : e.type], ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s); }   // the librarian
+    for (const e of r.ents) if (e.type === 'npc' || (e.type === 'folk' && VENDORS[e.who]) || e.type === 'save' || e.type === 'warp') { const i = clamp(Math.floor(e.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), j = clamp(Math.floor((e.y - 8) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (has(i, j)) pin(ctx, MARK[e.type === 'npc' || e.type === 'folk' ? 'shop' : e.type], ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s); }   // the librarian
     for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;
       const x = ox + (r.mapX + (left ? 0 : r.mapW)) * w, y = oy + (r.mapY + j) * h + (h >> 1) - s; R(ctx, K.fill, left ? x : x + 1 - t, y + 1, t, 2 * s - 1); R(ctx, K.lit, left ? x : x + 1 - t, y + 1, t, 1); }
   }
@@ -589,10 +590,17 @@ const SAY = {
   poor: ['NOT ENOUGH GOLD. I DO NOT LEND.'], full: ['YOU CANNOT CARRY MORE THAN ' + MAX_DRAUGHTS + '.'], inhand: ['NOT THE ONE IN YOUR HAND.'],
   empty: ['YOU HAVE NOTHING I WANT.'], bare: ['THE SHELVES ARE BARE FOR YOU.'],
 };
-const say = (k) => { const a = SAY[k]; return a[G.tick % a.length]; };
-const shopList = (m) => (m.tab ? toSell() : forSale());
+const say = (k, who = G.shop && G.shop.who) => { const V = VENDORS[who], a = (V && V.say[k]) || SAY[k]; return a[G.tick % a.length]; };
+const shopList = (m) => (m.tab ? toSell() : forSale(m.who));
+// who keeps the stall: a Bellmourn trader, or the librarian; a bust of them, cut from their standing frame (never scaled)
+const keeper = (who) => VENDORS[who] || { name: 'The Librarian', title: 'Keeper of the library', he: 'HE' };
+function bust(ctx, who, x, y, h) {
+  const [at, fr] = VENDORS[who] ? (who === 'homunculus' ? ['folk_smith', 'homunculus_wait_0'] : ['folk_town', who + '_idle_0']) : ['npc', 'librarian_0'];
+  if (!need(at)) return; const A = ART.atlases[at], f = A && A.frames[fr]; if (!f) return;
+  const top = who === 'homunculus' ? 2 : 0, hh = Math.min(f.h - top, h); ctx.drawImage(A.img, f.x, f.y + top, f.w, hh, x, y, f.w, hh);
+}
 const nameOf = (id) => (id === 'draught' ? DRAUGHT.name : ITEM(id).name);
-export function openShop(who) { G.shop = { who, tab: 0, sel: 0, top: 0, hot: [], sure: null, say: say('hello'), t: 0 }; taps.length = 0; sfx('ok'); }
+export function openShop(who) { G.shop = { who, tab: 0, sel: 0, top: 0, hot: [], sure: null, say: say('hello', who), t: 0 }; taps.length = 0; sfx('ok'); }
 export function updateShop() {
   const m = G.shop; m.t++; if (m.t < 6) return;                 // the press that opened the desk is not a choice
   let act = null; for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
@@ -641,13 +649,16 @@ export function drawShop(ctx) {
     m.hot.push({ x: X, y: ry, w: lw, h: rh, item: i }); }
   if (m.top > 0) grid(ctx, X + lw - 10, Y - 2, ['..4..', '.444.', '44444'], GP); if (m.top + rowsV < list.length) grid(ctx, X + lw - 10, Y + Hc - 3, ['44444', '.444.', '..4..'], GP);
   // on the right: what it is, then the desk: the price, the deal, and what he says
-  const dx = X + lw + 6, dw = X + Wc - dx, dh = 49, px = dx + 7, pw = dw - 14, id = list[m.sel];
+  const dx = X + lw + 6, dw = X + Wc - dx, dh = 49, id = list[m.sel], kp = keeper(m.who);
   panel(ctx, dx, Y, dw, Hc - dh - 4); panel(ctx, dx, Y + Hc - dh, dw, dh);
+  { ctx.save(); ctx.beginPath(); ctx.rect(dx + 2, Y + Hc - dh + 2, 34, dh - 4); ctx.clip(); bust(ctx, m.who, dx + 3, Y + Hc - dh + 3, dh - 6); ctx.restore(); }
+  const nmx = x + W / 2 + 10; text(ctx, fit(kp.name.toUpperCase(), 150), nmx, y + 11, GOLD[4], { align: 0.5 }); text(ctx, fit(kp.title.toUpperCase(), 150), nmx, y + 21, DIM, { align: 0.5 });
+  const px = dx + 7, pw = dw - 14;
   if (id === 'draught') { text(ctx, DRAUGHT.name, px, Y + 6, GOLD[4]); R(ctx, GOLD[1], px, Y + 15, pw, 1); text(ctx, '+' + DRAUGHT.heal + ' LIFE', px, Y + 18, BLUE[4]); text(ctx, 'YOU CARRY ' + s.vials + ' OF ' + MAX_DRAUGHTS, px + textW('+' + DRAUGHT.heal + ' LIFE') + 8, Y + 18, MOON); let ly = Y + 30; for (const l of wrap('DISTILLED UNDER THE CHAPEL. ONE SWALLOW CLOSES A WOUND.', pw)) { text(ctx, l, px, ly, PALE); ly += 9; } }
   else if (id) describe(ctx, id, px, Y + 6, pw, Y + Hc - dh - 8, s.equip);
   const by = Y + Hc - dh + 5;
   if (id) { const price = m.tab ? sellPrice(id) : buyPrice(id), can = m.tab || s.gold >= price, verb = m.tab ? (m.sure === id ? 'YES, SELL' : 'SELL') : 'BUY';
-    text(ctx, (m.tab ? 'HE OFFERS ' : 'PRICE ') + price, px, by + 4, can ? GOLD[4] : RED[4]);
+    text(ctx, (m.tab ? kp.he + ' OFFERS ' : 'PRICE ') + price, px + 32, by + 4, can ? GOLD[4] : RED[4]);
     if (touch) action(ctx, m, verb, px + pw - textW(verb) - 14, by, { deal: true }, can); else text(ctx, label('jump') + ': ' + verb, px + pw, by + 4, can ? GOLD[4] : FAINT, { align: 1 }); }
-  wrap('"' + m.say + '"', pw).slice(0, 2).forEach((l, i) => text(ctx, l, px, by + 18 + i * 9, DIM));
+  wrap('"' + m.say + '"', pw - 32).slice(0, 2).forEach((l, i) => text(ctx, l, px + 32, by + 18 + i * 9, DIM));
 }

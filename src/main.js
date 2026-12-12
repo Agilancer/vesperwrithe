@@ -4,6 +4,8 @@ import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRu
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
+import './town.js';   // Bellmourn, where the journey starts
+import { drawTownFront } from './folk.js';
 import { enterRoom, camera, drawSky, drawLayer, floorAt, decoReady } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
@@ -200,6 +202,7 @@ function render() {
   drawMagic(w, cx, cy);
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
+  drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
   drawLayer(w, 'front', cx, cy);
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark) drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
