@@ -95,3 +95,21 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The folk of Bellmourn (tools/art/folk.mjs): what they wear and the skins they wear it in. Same rule as every ramp: dark to
+// light, shadows to plum or night blue, lights warm. Kept apart from the hero's petrol coat and purple scarf.
+export const FOLK = {
+  skinD: ramp('#24121a', '#3e1f20', '#5e3126', '#80482f', '#a2653e', '#c4875a'),   // deep brown skin (the smith, the lapidary)
+  skinP: ramp('#262232', '#454056', '#6c667c', '#958ea0', '#bdb6c0'),               // the ash-wanderer's grey pallor
+  olive: ramp('#151a12', '#232d18', '#34431f', '#4b5d2a', '#677a3a', '#8a9a58'),      // the smith's shirt
+  apron: ramp('#1a0d0e', '#331a16', '#4e2a1c', '#6c3e24', '#8e5a32', '#b07e4c'),      // smith's leather, worn pale on the bib
+  grey: ramp('#15141e', '#24232f', '#383747', '#4f4e62', '#6c6b80'),                  // trousers
+  pink: ramp('#2c0c24', '#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'),       // the smith's scarf: rose, never the hero's violet
+  ochre: ramp('#24160a', '#47300e', '#6e4c16', '#987022', '#c09634', '#e2c060'),      // the lapidary's robe
+  teal: ramp('#061614', '#0b2826', '#123e3a', '#1c5a52', '#2a7a6c', '#46a08a'),       // his turban and stole
+  blonde: ramp('#2e1e0c', '#5a3e16', '#8a6420', '#b88e34', '#e0b858', '#f8e09a'),     // the armorer's hair
+  indigo: ramp('#0e0a20', '#1a1438', '#281f56', '#3a2e78', '#52449a', '#7262b8'),     // the enchanter's robe
+  cream: ramp('#3c3028', '#66563e', '#94805c', '#bfac84', '#e2d6b2'),                  // homespun linen
+  black: ramp('#07060c', '#0f0e18', '#1a1826', '#282638', '#3c3a50'),                 // the ash-wanderer's coat
+  slate: ramp('#0a0c16', '#141a2a', '#202a40', '#2e3c58', '#43567a'),                 // the armorer's tabard
+};
