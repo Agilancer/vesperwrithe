@@ -1,7 +1,192 @@
-// The Unquiet: ghosts, wraiths, phantoms, banshees, haunted armour, possessed things that pass through walls.
-// A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/spectres.mjs -> atlas foe_spectres.
-export default {
-  id: 'spectres', name: 'The Unquiet',
-  kinds: {},
-  think(e, F) {},
+// The Spectres: the castle's ghosts. Most of them drift through the walls as if the walls were not there. A shade, a
+// keening widow, a scythe wraith that vanishes and comes back behind you, a hollow harness that throws its sword, a
+// lamplighter, a courtier bowling his own head, a chorister, a soul in chains, a ballroom shade, a winding sheet that
+// drops from the ceiling, a phantom scribe, and corpse-candles. A family module (contract: top of src/foes.js); art:
+// tools/art/foes/spectres.mjs -> foe_spectres. A blade passes half through them; holy light undoes them.
+import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, family, glow, drawBlink } from './_dead.js';
+
+const GHOST = ['#222c56', '#3a5482', '#628aaa', '#9fc4d0'], VIOL = ['#311e4c', '#573a78', '#896ea8', '#c2b0d6'], IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88'];
+const SPEC = { bloodless: true, bits: GHOST, weak: ['holy'], resist: ['slash', 'dark'] };
+const AIR = { ...SPEC, fly: true, ghost: true, spawn: 'air' };
+const K = {
+  shade: { name: 'Drifting Shade', areas: ['cloister', 'chapel', 'stacks', 'mirrors', 'spire'], hp: 14, atk: 8, def: 0, xp: 9, gold: [1, 5], w: 7, h: 44, ...AIR },
+  banshee: { name: 'Keening Widow', areas: ['chapel', 'mirrors', 'keep', 'spire'], hp: 18, atk: 9, def: 0, xp: 13, gold: [3, 8], w: 7, h: 54, ...AIR, bits: VIOL },
+  wraith: { name: 'Scythe Wraith', areas: ['spire', 'keep', 'oubliette', 'chapel'], hp: 26, atk: 12, def: 1, xp: 18, gold: [4, 12], w: 8, h: 56, ...AIR, bits: ['#09050f', '#271725', '#3c2734', '#c5b59a'] },
+  hollowplate: { name: 'Hollow Harness', areas: ['armoury', 'keep', 'mirrors'], hp: 30, atk: 11, def: 3, xp: 18, gold: [4, 12], w: 8, h: 54, spawn: 'edge', bloodless: true, bits: IRON, weak: ['crush', 'holy', 'storm'], resist: ['slash', 'thrust', 'stab', 'dark'] },
+  lanternghost: { name: 'Lamplighter', areas: ['stacks', 'cloister', 'oubliette', 'chapel'], hp: 18, atk: 8, def: 0, xp: 12, gold: [2, 7], w: 8, h: 48, ...AIR, bits: ['#113a32', '#1f644c', '#3e9866', '#80cc86'] },
+  headless: { name: 'Headless Courtier', areas: ['mirrors', 'keep', 'stacks'], hp: 20, atk: 9, def: 0, xp: 13, gold: [4, 10], w: 7, h: 46, ...AIR, spawn: 'edge', bits: VIOL },
+  chorister: { name: 'Ghost Chorister', areas: ['chapel', 'cloister', 'spire'], hp: 12, atk: 7, def: 0, xp: 9, gold: [1, 5], w: 6, h: 38, ...AIR, bits: ['#554037', '#8c7454', '#c2a878', '#eadaac'] },
+  fettered: { name: 'Fettered Soul', areas: ['oubliette', 'ossuary', 'keep'], hp: 22, atk: 10, def: 0, xp: 13, gold: [2, 8], w: 7, h: 46, ...AIR, bits: VIOL },
+  waltzer: { name: 'Ballroom Shade', areas: ['mirrors', 'keep', 'chapel'], hp: 20, atk: 10, def: 0, xp: 13, gold: [4, 10], w: 9, h: 46, ...AIR, spawn: 'edge', bits: ['#692b3f', '#a75359', '#db897b', '#f7c3a7'] },
+  shroud: { name: 'Winding Sheet', areas: ['stacks', 'chapel', 'oubliette', 'mirrors', 'cloister'], hp: 14, atk: 9, def: 0, xp: 10, gold: [1, 6], w: 9, h: 40, ...AIR, spawn: 'ceiling', bits: ['#554037', '#8c7454', '#c2a878', '#eadaac'] },
+  scribe: { name: 'Phantom Scribe', areas: ['stacks', 'cloister', 'chapel'], hp: 16, atk: 8, def: 0, xp: 11, gold: [3, 8], w: 7, h: 40, ...AIR },
+  corpsecandle: { name: 'Corpse Candle', areas: ['ossuary', 'oubliette', 'chapel', 'stacks', 'spire'], hp: 6, atk: 8, def: 0, xp: 5, gold: [0, 2], w: 6, h: 22, ...AIR, touch: 0, bits: ['#12485a', '#228480', '#56c8ac', '#b6f8e0'] },
 };
+
+const AI = {};
+const done = (e, F, lo = 40, hi = 80) => { if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(lo, hi); return true; } return false; };
+// drift toward a point beside him (side: which side of him, dx off, at his height lifted by up)
+function drift(e, F, dx, up = 0, a = 0.05, m = 1, anim = true) {
+  const p = F.p, side = Math.sign(e.x - p.x) || 1, tx = p.x + side * dx, ty = p.y - up; F.fly(e, tx, ty, a, m);
+  if (anim) play(e, F, Math.abs(e.vx) > 0.5 ? 'walk' : 'idle'); F.face(e);
+}
+const stop = (e, k = 0.85) => { e.vx *= k; e.vy *= k; };
+
+// drifts in through whatever is in the way and reaches for you
+AI.shade = (e, F) => {
+  if (e.state === 'grasp') { stop(e); blow(e, F); return void done(e, F, 50, 90); }
+  e.cd--; drift(e, F, 16, 2, 0.04, 0.8);
+  if (e.cd <= 0 && near(e, F, 32, 30)) { e.state = 'grasp'; play(e, F, 'grasp'); F.sfx('groan'); }
+};
+
+// keeps a little way off at your height; covers her face, then keens, and the rings go out
+AI.banshee = (e, F) => {
+  if (e.state === 'wail') {
+    stop(e); const q = loosed(e, F);
+    if (q) { const p = F.p, a = Math.atan2(p.y - 30 - q[1], p.x - q[0]); for (const d of [-0.32, 0, 0.32]) missile(e, F, 'wail', { x: q[0], y: q[1], vx: Math.cos(a + d) * 2.2, vy: Math.sin(a + d) * 2.2, r: 5, ghost: true, life: 150 }); F.sfx('groan'); F.shake(2); }
+    return void done(e, F, 110, 160);
+  }
+  e.cd--; drift(e, F, 120, 6, 0.05, 1);
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 200 && F.seen(e, 4)) { e.state = 'wail'; play(e, F, 'wail'); }
+};
+
+// comes on slowly; now and then it thins into the dark and comes out of it behind you, and reaps
+AI.wraith = {
+  noReel: (e) => e.state === 'vanish' || e.state === 'appear' || e.state === 'reap',
+  hit(e, dmg, a, F) { if ((e.state === 'vanish' && F.frame(e) >= 2) || (e.state === 'appear' && F.frame(e) < 2)) return false; },
+  think: (e, F) => {
+    if (e.state === 'vanish') { stop(e, 0.7); if (F.done(e)) { const p = F.p, sx = F.clamp(p.x - p.face * 46, 20, F.G.rw - 20); e.x = sx; e.y = p.y; e.vx = e.vy = 0; e.face = Math.sign(p.x - e.x) || 1; e.state = 'appear'; play(e, F, 'appear'); e.harmless = false; F.sfx('cast'); } return; }
+    if (e.state === 'appear') { if (F.done(e)) { e.state = 'reap'; play(e, F, 'reap'); } return; }
+    if (e.state === 'reap') { stop(e); blow(e, F); if (fr(e, F) === 3 && e.sw !== 3) { e.sw = 3; F.sfx('swingHeavy'); } return void done(e, F, 90, 140); }
+    e.cd--; e.sw = -1; e.harmless = false; drift(e, F, 30, 2, 0.04, 0.9);
+    if (e.cd <= 0 && near(e, F, 50, 40)) { e.state = 'reap'; play(e, F, 'reap'); return; }
+    if (e.cd <= 0 && F.seen(e, 0) && Math.abs(F.dx(e)) > 80) { e.state = 'vanish'; e.harmless = true; play(e, F, 'vanish'); F.sfx('cast'); }
+  },
+};
+
+// walks in; draws its sword back over its shoulder and throws it end over end; the sword comes back to its hand
+AI.hollowplate = (e, F) => {
+  if (e.state === 'throw') {
+    const q = loosed(e, F);
+    if (q) { const s = missile(e, F, 'sword', { x: q[0], y: q[1], vx: e.face * 3.8, vy: 0, r: 7, ghost: true, life: 400, parry: false, pierce: true }); s.owner = e; s.dir = e.face; s.think = swordBack; e.sword = s; F.sfx('swing'); }
+    if (F.done(e)) { e.state = 'wait'; play(e, F, 'wait'); } return;
+  }
+  if (e.state === 'wait') { const s = e.sword; if (!s || s.dead) { e.sword = null; e.state = 'catch'; play(e, F, 'catch'); F.sfx('ok'); } return; }
+  if (e.state === 'catch') return void done(e, F, 60, 100);
+  F.face(e); e.cd--;
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 170 && Math.abs(F.dy(e)) < 40 && F.seen(e, 4)) { e.state = 'throw'; play(e, F, 'throw'); return; }
+  keepAt(e, F, 60, 110);
+};
+// out, slowing, and home again to the hand that threw it
+function swordBack(s, F) {
+  const e = s.owner; if (!e || e.dead || e.dying) { s.dead = true; return; }
+  if (s.t % 8 === 0) F.sfx('swing');
+  if (s.t < 40) { s.vx -= s.dir * 0.05; return; }
+  const hx = e.x + e.face * 10, hy = e.y - 44, d = Math.hypot(hx - s.x, hy - s.y) || 1, sp = Math.min(4.2, 1 + s.t * 0.04); s.vx = ((hx - s.x) / d) * sp; s.vy = ((hy - s.y) / d) * sp;
+  if (d < 8) s.dead = true;
+}
+
+// hangs back with its lantern out; swings it and the corpse-lights spill out, sink, and burn a while where they land
+AI.lanternghost = (e, F) => {
+  glow(e, F, e.x + e.face * 26, e.y - 40, true);
+  if (e.state === 'swing') {
+    stop(e); const q = loosed(e, F);
+    if (q) { for (let i = 0; i < 3; i++) { const s = missile(e, F, 'wisp', { x: q[0], y: q[1], vx: e.face * (0.8 + i * 0.7), vy: -1 - i * 0.3, g: 0.05, r: 4, life: 200, stick: 50, dmg: Math.ceil(F.st(e).atk * 0.8) }); s.flipX = false; } F.sfx('candle'); }
+    return void done(e, F, 100, 150);
+  }
+  e.cd--; drift(e, F, 70, 10, 0.04, 0.8);
+  if (e.cd <= 0 && near(e, F, 110, 80)) { e.state = 'swing'; play(e, F, 'swing'); }
+};
+
+// floats low; swings its head low behind and bowls it along the floor at you; the head rolls back to its arms
+AI.headless = (e, F) => {
+  if (e.state === 'bowl') {
+    stop(e); const q = loosed(e, F);
+    if (q) { const s = missile(e, F, 'head', { x: q[0], y: q[1], vx: e.face * 2.8, vy: 0, r: 5, life: 300, ghost: true, pierce: true }); s.owner = e; s.think = headRoll; e.ball = s; F.sfx('swing'); }
+    if (F.done(e)) { e.state = 'empty'; play(e, F, 'empty'); } return;
+  }
+  if (e.state === 'empty') { stop(e); if (!e.ball || e.ball.dead) { e.ball = null; e.state = 'catch'; play(e, F, 'catch'); } return; }
+  if (e.state === 'catch') return void done(e, F, 70, 110);
+  e.cd--; drift(e, F, 90, 0, 0.04, 0.9);
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 160 && Math.abs(F.dy(e)) < 30) { e.state = 'bowl'; play(e, F, 'bowl'); }
+};
+// it rolls along the floor (falls off ledges, turns at walls), slows, and rolls back to the arms that bowled it
+function headRoll(s, F) {
+  const e = s.owner; if (!e || e.dead || e.dying) { s.dead = true; return; }
+  const f = F.floorAt(s.x, s.y - 6, s.y + 6 + Math.max(0, s.vy)); if (f !== null) { s.y = f - 5; s.vy = 0; } else s.vy = Math.min(4, s.vy + 0.25);
+  if (F.solid(s.x + Math.sign(s.vx) * 7, s.y - 2)) { s.vx = -s.vx; F.sfx('thud'); }
+  if (s.t < 60) s.vx *= 0.995; else { const d = e.x - s.x; s.vx = F.clamp(s.vx + Math.sign(d) * 0.12, -2.6, 2.6); if (Math.abs(d) < 8) s.dead = true; }
+}
+
+// keeps its distance; takes a breath and sings, and the notes come after you
+AI.chorister = (e, F) => {
+  if (e.state === 'sing') {
+    stop(e); const q = loosed(e, F);
+    if (q) { for (let i = 0; i < 3; i++) missile(e, F, 'note', { x: q[0], y: q[1] - i * 6, vx: e.face * (0.8 + i * 0.3), vy: -0.6 + i * 0.3, r: 3, ghost: true, home: 0.035, life: 220 + i * 20, parry: true, dmg: Math.ceil(F.st(e).atk * 0.8) }); F.sfx('candle'); }
+    return void done(e, F, 110, 160);
+  }
+  e.cd--; drift(e, F, 120, 14, 0.04, 0.8);
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 200 && F.seen(e, 4)) { e.state = 'sing'; play(e, F, 'sing'); }
+};
+
+// drags in slowly rattling its chains; flings a length of chain out at you
+AI.fettered = (e, F) => {
+  if (e.state === 'lash') { stop(e); blow(e, F); if (fr(e, F) === 4 && e.sw !== 4) { e.sw = 4; F.sfx('swing'); } return void done(e, F, 60, 100); }
+  e.cd--; e.sw = -1; drift(e, F, 40, 2, 0.03, 0.6);
+  if ((e.t & 63) === 0 && F.seen(e)) F.sfx('tick');
+  if (e.cd <= 0 && near(e, F, 64, 30)) { e.state = 'lash'; play(e, F, 'lash'); }
+};
+
+// glides a slow measure about you; curtseys, then turns and comes spinning across the floor, her skirts a blade
+AI.waltzer = (e, F) => {
+  if (e.state === 'bow') { stop(e); if (F.done(e)) { e.state = 'spin'; e.run = 0; e.dir = Math.sign(F.dx(e)) || e.face; play(e, F, 'spin'); F.sfx('dash'); } return; }
+  if (e.state === 'spin') { e.run++; e.vx = e.dir * 3.2; e.vy = (F.p.y - e.y) * 0.04; F.move(e); if (!e.struck && F.strike(e, SKIRT)) e.struck = true; if (e.run > 56) { e.state = 'idle'; e.cd = F.irnd(80, 120); e.vx = 0; } return; }
+  e.cd--; e.struck = false; drift(e, F, 80, 0, 0.04, 0.8);
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 170 && Math.abs(F.dy(e)) < 30) { e.state = 'bow'; play(e, F, 'bow'); }
+};
+const SKIRT = [-12, -40, 24, 40];
+
+// clings up under the ceiling until you pass beneath; then it lets go, and comes billowing after you to wrap you up
+AI.shroud = {
+  init(e, F) {
+    if (e.spawned === 'ceiling') e.y += 14;   // its top seam right up under the ceiling
+    const f = F.floorAt(e.x, e.y, e.y + 400); if (f !== null && f - e.y < 50) return;   // too low a roof to hang from: it comes at you as it is
+    e.state = 'hang'; e.harmless = true; e.y0 = e.y; play(e, F, 'hang');
+  },
+  hit(e) { if (e.state === 'hang' || e.state === 'drop') e.harmless = false; },
+  think(e, F) {
+    if (e.state === 'hang') { e.vx = e.vy = 0; if (Math.abs(F.dx(e)) < 40 && F.dy(e) > 0 && F.dy(e) < 320) { e.state = 'drop'; play(e, F, 'drop'); F.sfx('groan'); } return; }
+    if (e.state === 'drop') { e.vy = Math.min(3, e.vy + 0.15); e.vx *= 0.9; F.move(e); if (e.y >= F.p.y - 4 || e.y - e.y0 > 220) { e.state = 'idle'; e.harmless = false; e.cd = 20; } return; }
+    if (e.state === 'wrap') { stop(e); blow(e, F); return void done(e, F, 60, 100); }
+    e.cd--; drift(e, F, 10, 2, 0.05, 1.1);
+    if (e.cd <= 0 && near(e, F, 30, 30)) { e.state = 'wrap'; play(e, F, 'wrap'); }
+  },
+};
+
+// keeps to a corner of the room; dips its pen and flicks ink, and the blots spatter where they land
+AI.scribe = (e, F) => {
+  if (e.state === 'flick') {
+    stop(e); const q = loosed(e, F);
+    if (q) { const p = F.p; for (let i = 0; i < 3; i++) { const t = 34 + i * 7, [vx, vy] = lob(q[0], q[1], p.x + (i - 1) * 20, p.y, t, 0.14); const s = missile(e, F, 'ink', { x: q[0], y: q[1], vx: F.clamp(vx, -3.4, 3.4), vy, g: 0.14, r: 3, life: 160, dmg: Math.ceil(F.st(e).atk * 0.7) }); s.onEnd = splat; s.src = e; } F.sfx('swing'); }
+    return void done(e, F, 90, 140);
+  }
+  e.cd--; drift(e, F, 110, 20, 0.04, 0.8);
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 200 && F.seen(e, 4)) { e.state = 'flick'; play(e, F, 'flick'); }
+};
+// where a blot lands it spreads in a pool a while (and hurts to stand in)
+function splat(s, F) { const e = s.src; if (!e || s.t > s.life) return; const f = F.floorAt(s.x, s.y - 12, s.y + 12); if (f === null) return; puffAt(e, F, 'splat', s.x, f - 6, { r: 6, dmg: Math.ceil(s.dmg * 0.6), pierce: true }); }
+
+// weaves through the air toward you; flares up, and dives, and bursts
+AI.corpsecandle = (e, F) => {
+  if (e.state === 'flare') { stop(e, 0.8); if (F.done(e)) { const p = F.p, a = Math.atan2(p.y - 28 - (e.y - 10), p.x - e.x); e.vx = Math.cos(a) * 3.2; e.vy = Math.sin(a) * 3.2; e.state = 'dive'; e.run = 0; play(e, F, 'dive'); F.sfx('dash'); } return; }
+  if (e.state === 'dive') { e.run++; F.move(e); if (!e.struck && F.strike(e, FLAME)) { e.struck = true; e.hp = 0; burst(e, F); } else if (e.run > 70) { e.state = 'idle'; e.cd = F.irnd(60, 100); } return; }
+  e.cd--; const p = F.p, tx = p.x + Math.sin(e.t * 0.05) * 50, ty = p.y - 40 + Math.cos(e.t * 0.07) * 20; F.fly(e, tx, ty, 0.06, 1.3); play(e, F, 'walk'); F.face(e);
+  if (e.cd <= 0 && F.dist(e) < 100) { e.state = 'flare'; e.struck = false; play(e, F, 'flare'); F.sfx('candle'); }
+};
+const FLAME = [-6, -20, 12, 18];
+function burst(e, F) { e.dying = true; e.state = 'death'; e.harmless = true; e.vx = e.vy = 0; play(e, F, 'death', true); F.sfx('candle'); F.debris(e.x, e.y - 10, 6, K.corpsecandle.bits); }
+
+const fam = family('spectres', 'The Spectres', K, AI, { deathSfx: 'groan' });
+const die0 = fam.die;
+fam.die = (e, F) => { e.vx = e.vy = 0; return die0(e, F); };
+export default fam;

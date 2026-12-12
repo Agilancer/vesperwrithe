@@ -122,4 +122,5 @@ export const FOES_DEAD = {
   rosy: ramp('#2f1329', '#692b3f', '#a75359', '#db897b', '#f7c3a7', '#fff0dc'),      // the cherub's cheeks
   bile: ramp('#151709', '#2d330f', '#515f17', '#859925', '#c3cf3f', '#eef2a0'),      // what the bloated head spits
   gaze: ramp('#290517', '#690b23', '#b71b2f', '#ef593b', '#ffaf6f', '#ffe8c0'),      // the watching eye
+  gown: ramp('#1c0f24', '#3e1d3d', '#6b3156', '#9c4f6e', '#cc8296', '#f0c4cc'),      // a ball-gown gone cold: dusk rose
 };
