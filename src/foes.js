@@ -131,7 +131,7 @@ export function spawnFoe(zone, kind) {
   return false;
 }
 // things the castle builder set in a room: { type: 'foe', kind, x, y }
-export function placeFoe(o, lv) { if (!KINDS[o.kind]) return null; need(atlasOf(FAMILIES[KINDS[o.kind].family])); return makeFoe(o.kind, o.x, o.y, lv, null, { placed: true }); }
+export function placeFoe(o, lv) { if (!KINDS[o.kind]) return null; need(atlasOf(FAMILIES[KINDS[o.kind].family])); return makeFoe(o.kind, o.x, o.y, lv, null, { placed: true, ...(o.opt || {}) }); }   // opt: what its family reads (a lycan's perch)
 // the boss of an area: asleep until the arena shuts (or he walks into its field, for the road and the hall)
 export function spawnBoss(area, x, y, lv) {
   const B = BOSSES[area]; if (!B || !B.think) return null; need(atlasOf(B));

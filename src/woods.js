@@ -28,23 +28,25 @@ function room(id, x, y, cw, ch, o = {}) {
   Object.assign(r, { music: 'road', lv: 1, ...o, kind: o.kind || 'room' }); ROOMS[id] = r; A.rooms.push(r); return r;
 }
 // the trek, west to east
+// wsky: how the night looks over each room (src/world.js drawSky): open sky by the town, the mist thickening toward the
+// city (mist 1..3), and in the last rooms the glow of Phobos low in the east (glow 1..3)
 const R = {
-  w0: room('woods_0', -66, 0, 3, 1, { lv: 0 }),
-  w1: room('woods_1', -63, -1, 2, 2, { lv: 0 }),
+  w0: room('woods_0', -66, 0, 3, 1, { lv: 0, wsky: { open: true } }),
+  w1: room('woods_1', -63, -1, 2, 2, { lv: 0, wsky: { open: true } }),
   w2: room('woods_2', -61, 0, 3, 1, { lv: 0 }),
   w3: room('woods_3', -58, 0, 2, 1),
-  w4: room('woods_4', -56, 0, 2, 2),
+  w4: room('woods_4', -56, 0, 2, 2, { wsky: { mist: 1 } }),
   s1: room('woods_sett', -57, 1, 1, 1, { kind: 'secret', theme: 'woodsc', gate: 'slide' }),
-  w5: room('woods_5', -54, 0, 3, 1),
+  w5: room('woods_5', -54, 0, 3, 1, { wsky: { mist: 1 } }),
   w6: room('woods_6', -51, 0, 2, 1),
   w6c: room('woods_lookout', -51, -1, 2, 1),
-  w7: room('woods_7', -49, 0, 1, 1),
-  w8: room('woods_8', -48, 0, 3, 2),
+  w7: room('woods_7', -49, 0, 1, 1, { wsky: { mist: 1 } }),
+  w8: room('woods_8', -48, 0, 3, 2, { wsky: { mist: 2 } }),
   s2: room('woods_crypt', -49, 1, 1, 1, { kind: 'secret', theme: 'woodsc', gate: 'grate' }),
-  w9: room('woods_9', -45, 0, 3, 1),
-  sv: room('woods_rest', -42, 0, 1, 1, { kind: 'save' }),
-  wp: room('woods_warp', -41, 0, 1, 1, { kind: 'warp' }),
-  end: room('woods_end', -40, 0, 2, 1),
+  w9: room('woods_9', -45, 0, 3, 1, { wsky: { mist: 2, glow: 1 } }),
+  sv: room('woods_rest', -42, 0, 1, 1, { kind: 'save', wsky: { mist: 2, glow: 2 } }),
+  wp: room('woods_warp', -41, 0, 1, 1, { kind: 'warp', wsky: { mist: 3, glow: 2 } }),
+  end: room('woods_end', -40, 0, 2, 1, { wsky: { mist: 3, glow: 3 } }),
 };
 const F20 = { fa: 20, fb: 20 };
 link(R.w0, -64, 0, R.w1, -63, 0, F20); link(R.w1, -62, 0, R.w2, -61, 0, F20); link(R.w2, -59, 0, R.w3, -58, 0, F20);
@@ -73,7 +75,7 @@ function seam(r, to, west, f) {
 // first solid row under column x; slope[x] says whether its walking surface is a slope.
 function kit(r) {
   const W = r.w, H = r.h, Rn = rng(hashStr(r.id + ':woods'));
-  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
+  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.boughs = []; r.canopies = []; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
   const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const set = (x, y, t) => r.set(x, y, t), mark = (x, y, v) => { if (inb(x, y)) r.bm[y * W + x] = v; };
   const solid = (x0, y0, x1, y1) => r.solid(x0, y0, x1, y1), air = (x0, y0, x1, y1) => r.air(x0, y0, x1, y1);
@@ -96,7 +98,7 @@ function kit(r) {
     // a river: the bed lowered to `bed`, water from row `top` to the row over the bed
     water(x0, x1, top, bed, o = {}) {
       for (let x = x0; x <= x1; x++) { air(x, 0, x, bed - 1); solid(x, bed, x, H - 1); r.surf[x] = bed; r.slope[x] = 0; }
-      r.liquids.push({ kind: 'water', x0, y0: top, x1, y1: bed - 1, ...o });
+      r.liquids.push({ kind: 'water', look: 'woods', x0, y0: top, x1, y1: bed - 1, ...o });   // look: drawn as the wood's rivers (src/enemies.js)
     },
     // something solid he stands on that the tileset does not paint (a boulder, a log, a woodpile): its own picture
     block(x0, x1, y0, y1, pic, o = {}) {
@@ -104,7 +106,8 @@ function kit(r) {
       if (pic) feat(pic, x0 * TILE, (y1 + 1) * TILE, o);
     },
     // a boulder of w columns standing on the ground (or the bed) with its top on row y0
-    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0); k.block(x0, x0 + w - 1, y0, f - 1, `rk${w}x${h}`); for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
+    // (in a river it is a stepping stone, capped with moss, its foot under the water: sk<w>x<h>)
+    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); k.block(x0, x0 + w - 1, y0, f - 1, `${wet ? 'sk' : 'rk'}${w}x${h}`); for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
     // a fallen trunk lying on the ground, two rows high (solid), or spanning a gap as a one-way way across
     log(x0, x1, y0, span = false) {
       if (span) { for (let x = x0; x <= x1; x++) { set(x, y0, T.PLAT); mark(x, y0, 5); } }
@@ -113,7 +116,7 @@ function kit(r) {
       feat(p + 'L', x0 * TILE, bot); for (let x = x0 + 1; x < x1; x++) feat(p + 'M' + ((x * 7 + x0) % 3), x * TILE, bot); feat(p + 'R', x1 * TILE, bot);
     },
     // a bough: a one-way ledge (the tileset paints it as a branch)
-    bough(x0, x1, y) { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); },
+    bough(x0, x1, y) { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); r.boughs.push([x0, x1, y]); },
     // planks (bridges, the hut's porch, the lookout): one-way, painted by their own pictures
     planks(x0, x1, y, pic = 'pk') { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); feat(pic + ((x * 5) % 3), x * TILE, (y + 1) * TILE); } },
     // a great tree: its trunk from the ground at column x up out of the top of the room, the crown over it
@@ -121,16 +124,30 @@ function kit(r) {
       const g = o.foot ?? r.surf[x], cx = x * TILE + 8, v = o.v ?? (x % 3);
       feat('tkB' + v, cx, g * TILE);
       for (let y = g * TILE - 30, n = 0; y > -40; y -= 32, n++) feat('tkM' + ((n + x) % 3), cx, y);
-      if (o.crown !== false) feat('crown' + (x % 3), cx, (o.crownY ?? 5) * TILE);
+      if (o.crown !== false) feat('crown' + (hashStr(r.id + x) % 6), cx, (o.crownY ?? 5) * TILE);   // three shapes at two sizes
     },
     // a thin tree or a sapling (no boughs), further back
     sapling(x, o = {}) { const g = o.foot ?? r.surf[x]; feat('sap' + (x % 3), x * TILE + 8, g * TILE); },
     // the canopy along the top of the room: leaf masses, light coming down between them
-    canopy(y = 5, gap = 0.5) { for (let px = -40; px < W * TILE + 40; px += 88 + Math.floor(Rn() * 40)) feat('cn' + Math.floor(Rn() * 4), px, y * TILE + Math.floor(Rn() * 20) - 10); for (let px = 60; px < W * TILE; px += 200 + Math.floor(Rn() * 160)) if (Rn() < gap) feat('shaft' + Math.floor(Rn() * 2), px, (y + 1) * TILE); },
+    // Nothing hangs at head height: a mass's belly stays six rows over anything he can stand on under it, so over a high
+    // bough it rides up out of the top of the room. A lower canopy (o.lower, in a room two screens high) that would have
+    // to climb out of its band is left out. o.x0 / o.x1: its stretch of the room, in pixels.
+    canopy(y = 5, gap = 0.5, o = {}) { r.canopies.push([y, gap, o]); },   // laid once the room is built (it must see the boughs)
+    canopyNow(y, gap, o) {
+      const D = [80, 100, 125];
+      for (let px = o.x0 ?? -40; px < (o.x1 ?? W * TILE + 40); px += 84 + Math.floor(Rn() * 52)) {
+        const v = Math.floor(Rn() * 6), half = [72, 90, 112][v % 3]; let py = y * TILE + Math.floor(Rn() * 20) - 10, top = H;
+        for (let c = Math.max(0, Math.floor((px - half) / TILE)); c <= Math.min(W - 1, Math.floor((px + half) / TILE)); c++) for (let yy = Math.max(0, Math.floor(py / TILE)); yy < H; yy++) if (r.at(c, yy) !== T.AIR) { top = Math.min(top, yy); break; }
+        if (py + D[v % 3] > top * TILE - 96) { if (o.lower) continue; py = top * TILE - 96 - D[v % 3]; }
+        feat('cn' + v, px, py);
+      }
+      for (let px = (o.x0 ?? 0) + 60; px < (o.x1 ?? W * TILE); px += 200 + Math.floor(Rn() * 160)) if (Rn() < gap) feat('shaft' + Math.floor(Rn() * 2), px, (y + 1) * TILE);
+    },
     // a picture standing on the ground at column x (its foot on the surface): huts, stones, tents, the shrine
     stand(pic, x, o = {}) { feat(pic, x * TILE + (o.dx ?? 8), (o.foot ?? r.surf[x]) * TILE + (o.dy ?? 0)); },
     ent: (type, x, y, o) => r.ent(type, x, y, o),
-    foe(kind, x, y) { if (KINDS[kind]) r.ents.push({ type: 'foe', kind, x: x * TILE + 8, y: y * TILE }); },
+    // a foe set in the room; o.lv sets it above the room's level (an elite), o.opt goes to its family (a lycan's perch)
+    foe(kind, x, y, o = {}) { if (KINDS[kind]) r.ents.push({ type: 'foe', kind, x: x * TILE + 8, y: y * TILE, ...o }); },
     sign(x, text, y) { r.ent('sign', x, y ?? k.top(x), { text }); },
     // spawn zones along the ground from x0 to x1: split wherever the ground climbs or falls more than a row, or water runs
     zones(x0, x1, kinds, o = {}) {
@@ -239,6 +256,7 @@ const BUILD = {
     k.rock(26, 3, 19); k.rock(33, 2, 18); k.rock(39, 3, 19); k.rock(43, 3, 18); k.rock(57, 3, 18); k.log(46, 56, 18, true);
     k.rock(64, 2, 19); k.rock(83, 2, 18); k.rock(89, 3, 19); k.rock(94, 2, 18);
     k.stand('willow', 74, { foot: 19 });
+    k.ent('chest', 52, 24, { item: 'gold', id: 'woods_5:gold' });   // under the trunk, on the bed: seen from it, reached with the Tidebreath
     for (const x of [31, 50, 61, 81, 87]) k.foe(x === 61 ? 'weirwarden' : x === 50 ? 'nix' : 'grindylow', x, 24);
     k.zones(2, 20, ['walker', 'bramble']); k.zones(99, 118, ['lycan', 'footpad', 'boar']);
     k.air(20, 100, 19, ['willowisp']);
@@ -249,12 +267,14 @@ const BUILD = {
     k.canopy(1, 0.3);
     k.tree(50); k.tree(16); k.tree(70); k.sapling(5);
     k.stand('hut', 37, { foot: 19, dx: 0 });
+    // a pack in the west boughs: still till he passes under, then down on him (src/foes/lycans.js perched)
+    k.foe('lycan', 16, 14, { opt: { perch: { range: 56 } } }); k.foe('lycanwhelp', 13, 14, { opt: { perch: { range: 40 } } }); k.foe('lycanwhelp', 23, 10, { opt: { perch: { range: 72 } } });
     k.planks(30, 44, 14, 'eave');
     k.block(28, 29, 17, 18, 'barrels');
     k.bough(45, 51, 11); k.bough(52, 58, 7); k.bough(45, 52, 3);
     k.bough(12, 19, 14); k.bough(20, 26, 10);
     k.stand('rack', 24); k.stand('lantern', 46, { foot: 18 });
-    k.zones(2, 77, ['lycan', 'lycanwhelp', 'wolf'], { max: 2, every: 240 });
+    k.zones(30, 77, ['lycan', 'lycanwhelp', 'wolf'], { max: 1, every: 280 });
     k.foe('moonhowler', 64, 18);
   },
   // the lookout, up in the crowns over the hut: a hunter's platform, and a perch only the Raven Step reaches
@@ -295,6 +315,8 @@ const BUILD = {
     k.zones(20, 94, ['mireghoul', 'lankghast', 'walker', 'rootgnawer', 'shroom', 'treant'], { max: 3, every: 200 });
     k.zones(1, 18, ['lycan', 'footpad', 'mandrake']);
     k.foe('lycan', 76, 45);
+    k.foe('moonhowler', 66, 45, { lv: 2 });   // the ford's warden: a Moonhowler above the wood's own level, on the east bank
+    k.canopy(26, 0.3, { x0: 22 * TILE, x1: 98 * TILE, lower: true });   // the grove's own crowns over the ravine floor
     k.air(20, 100, 45, ['woodwraith', 'willowisp'], { max: 2 }); k.air(1, 18, 20, ['willowisp']);
   },
   // the Grey Ford on the Leat: shallows over the gravel, three deep runs to jump, the old ferry sunk at its post
@@ -307,6 +329,7 @@ const BUILD = {
     k.tree(10); k.tree(110); k.sapling(16); k.sapling(104);
     k.stand('willow', 56, { foot: 21 }); k.bough(52, 58, 17); k.stand('willow', 92, { foot: 21 });
     k.stand('ferrypost', 30, { foot: 21 }); k.stand('raft', 72, { foot: 21 });
+    k.ent('chest', 44, 24, { item: 'arms', id: 'woods_9:arms' });   // on the bed of the first deep run, in plain sight: one for the Tidebreath
     for (const [x0, x1] of runs) k.foe(x0 === 62 ? 'weirwarden' : x0 === 82 ? 'nix' : 'grindylow', (x0 + x1) >> 1, 24);
     k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
     k.air(20, 100, 20, ['willowisp']);
@@ -324,12 +347,14 @@ const BUILD = {
   },
   // the road out of the trees: paved again, a milestone, the city's walls over the last of the wood
   woods_end(k) {
-    k.ground([['f', 18], ['u', 1], ['f', 30], ['d', 1]], 20);
+    // the road dips through two hollows and climbs a rise where a trunk has come down across it
+    k.ground([['f', 14], ['d', 1], ['f', 4], ['u', 1], ['f', 8], ['u', 1], ['f', 22], ['d', 1], ['f', 10], ['d', 1], ['f', 3], ['u', 1]], 20);
     k.canopy(3, 0.4);
-    k.tree(6); k.tree(30); k.sapling(44); k.sapling(60);
-    k.stand('milestone', 66); k.sign(66, 'PHOBOS. THE CITY STATE KEEPS ITS GATES, AND ITS GATES KEEP THE WOOD OUT.');
-    k.stand('cart', 52);
-    k.zones(2, 70, ['footpad', 'waylayer'], { max: 1, every: 320 });
+    k.tree(6); k.tree(24); k.sapling(46); k.sapling(60);
+    k.log(35, 40, 17);
+    k.stand('milestone', 70); k.sign(70, 'PHOBOS. THE CITY STATE KEEPS ITS GATES, AND ITS GATES KEEP THE WOOD OUT.');
+    k.stand('cart', 56);
+    k.zones(2, 76, ['footpad', 'waylayer'], { max: 1, every: 320 });
   },
   // the sett under the roots of Rootfall Hollow: what the badgers left, and what the thieves hid
   woods_sett(k) {
@@ -346,6 +371,27 @@ const BUILD = {
   },
 };
 
+// ------------------------------------------------------------------------------------------------ dressing the ground
+// What breaks the ground up, laid over it on the tiles layer (r.over, src/world.js; frames in tools/art/woods.mjs): tufts
+// of grass standing over the lip, stones and roots breaking it, stones and roots bedded in the earth under it, and leaves
+// along every bough. Seeded by the room, never in a doorway, a river or on a slope, and only where the earth is whole.
+const OVER = { tf: [6, 18], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34] };   // variants, widest px
+function dress(k) {
+  const r = k.r, W = k.W, H = k.H, R = rng(hashStr(r.id + ':dress')), out = (r.over = []);
+  const pick = (t) => t + Math.floor(R() * OVER[t][0]), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
+  const earth = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.at(x, y) === T.SOLID && !r.bm[y * W + x];
+  const wet = (x) => r.liquids.some((l) => x >= l.x0 - 1 && x <= l.x1 + 1);
+  const door = (x) => x < 3 || x > W - 4;
+  // a flat stretch of open-topped ground at the same row, columns a..b
+  const flat = (a, b) => { const y = r.surf[a]; for (let x = a; x <= b; x++) if (door(x) || r.slope[x] || r.surf[x] !== y || wet(x) || !earth(x, y) || r.at(x, y - 1) !== T.AIR || r.bm[(y - 1) * W + x]) return false; return true; };
+  const solidBox = (a, b, y0, y1) => { for (let x = a; x <= b; x++) for (let y = y0; y <= y1; y++) if (!earth(x, y) || wet(x) || door(x)) return false; return true; };
+  for (let x = 3; x < W - 3; x += 2 + Math.floor(R() * 4)) { if (R() < 0.55 && flat(x - 1, x + 1)) out.push({ k: pick('tf'), x: x * TILE + Math.floor(R() * 16), y: r.surf[x] * TILE }); }
+  for (let x = 5 + Math.floor(R() * 10); x < W - 3; x += 12 + Math.floor(R() * 18)) { const t = R() < 0.5 ? 'lr' : 'lt', h = half(t); if (flat(x - h, x + h)) out.push({ k: pick(t), x: x * TILE + 8, y: r.surf[x] * TILE }); }
+  for (let x = 4 + Math.floor(R() * 8); x < W - 3; x += 7 + Math.floor(R() * 12)) { const t = R() < 0.55 ? 'ec' : 'er', h = half(t), d = 1 + Math.floor(R() * 5), y = r.surf[x] + d;
+    if (solidBox(x - h, x + h, y - 1, y + 2)) out.push({ k: pick(t), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 8) }); }
+  for (const [a, b, y] of r.boughs) for (let px = a * TILE + 10 + Math.floor(R() * 8); px < (b + 1) * TILE - 12; px += 18 + Math.floor(R() * 14)) if (r.at(Math.floor(px / TILE), y) === T.PLAT) out.push({ k: pick('bl'), x: px, y: y * TILE });
+}
+
 // ------------------------------------------------------------------------------------------------ building a room
 function build(r) {
   const k = kit(r), W = r.w, H = r.h;
@@ -353,6 +399,7 @@ function build(r) {
   k.bar = (x, y0, y1) => r.bars.push({ kind: 'grate', x0: x, y0, x1: x, y1, ...GATES.grate });
   r.air(0, 0, W - 1, H - 1);
   (BUILD[r.id] || ((kk) => kk.ground([['f', W]], 20)))(k);
+  for (const [y, gap, o] of r.canopies) k.canopyNow(y, gap, o);
   // the doorways: at the foot of each end of the room, four rows clear over the floor
   for (const l of r.links) {
     if (l.dir !== 'W' && l.dir !== 'E') continue;
@@ -360,6 +407,7 @@ function build(r) {
     r.air(x, f - 4, x, f - 1);
     r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: (l.tj * CH + l.tf) * TILE });
   }
+  if (r.theme !== 'woodsc') { r.fillF = ['fill', 'fill1', 'fill2'][hashStr(r.id) % 3]; dress(k); }
   if (r.id === 'woods_0') seam(r, WEST, true, 20);
   if (r.id === 'woods_end') seam(r, EAST, false, 20);
 }

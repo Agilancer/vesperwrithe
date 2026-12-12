@@ -73,7 +73,8 @@ function riverAnims(s, o) {
   const dn = { hip: [0, X(H - 8)], lean: 30, curl: 10, ha: 30, jaw: 20, an: [120, 30], af: [140, 30], ring: X(10), drip: 0.4 };
   return {
     under: { loop: true, frames: [fr(20, up(-30, { ring: 0 }))] },
-    rise: { frames: [fr(5, up(H - 22, { ring: X(5), drip: 1, ha: -30, hs: 1 })), fr(5, up(H - 16, { ring: X(8), drip: 1, ha: -24, hs: 1 })), fr(5, up(H - 8, { ring: X(10), drip: 0.8, ha: -10 })), fr(5, up(H + 1, { ring: X(10), drip: 0.4 })), fr(6, up(H, {}))] },
+    // 32 ticks: the tell is long enough to see coming and step back from
+    rise: { frames: [fr(8, up(H - 22, { ring: X(5), drip: 1, ha: -30, hs: 1 })), fr(7, up(H - 16, { ring: X(8), drip: 1, ha: -24, hs: 1 })), fr(6, up(H - 8, { ring: X(10), drip: 0.8, ha: -10 })), fr(5, up(H + 1, { ring: X(10), drip: 0.4 })), fr(6, up(H, {}))] },
     idle: { loop: true, frames: cycle(4, 10, (t) => up(H + S(t) * 0.8, { hs: S(t), jaw: t < 0.5 ? 4 : 0 })) },
     sink: { frames: [fr(5, up(H + 1, { ha: -10 })), fr(5, up(H - 8, { ring: X(10), ha: -24, hs: -1 })), fr(5, up(H - 18, { ring: X(8), ha: -30, hs: -1, drip: 0.6 })), fr(6, up(H - 30, { ring: X(5) }))] },
     hurt: { frames: [fr(3, up(H + 1, { lean: -10, curl: -8, ha: -30, jaw: 24, an: [80, 40], af: [60, 40], drip: 0.6 })), fr(8, up(H - 2, { lean: 4, ha: -10, jaw: 10 }))] },
