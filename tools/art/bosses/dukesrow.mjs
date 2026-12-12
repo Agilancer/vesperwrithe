@@ -39,13 +39,24 @@ const W = 720, H = 460, OX = 300, OY = 420;
 const sep = K.ink;
 // a velvet strip (sleeve, breeches): cylinder light in plum
 const velvet = (L, a, b, w0, w1, bias = 0) => ribbon(L, [a, b], [w0, w1], cyl(K.coat, { bias }));
-function hand(L, c, R = K.skin, r = 9) { pillowShapes(L, [[c[0], c[1], r, r * 0.86]], R, { r: 4, bias: 0.06 }); L.rect(Math.round(c[0]) - 3, Math.round(c[1]) + 1, 3, 2, K.gold[4]); }
+// a fist: u is the line of what it grips (down the fingers' stack), the fingers curled round it on the forward side,
+// creased apart, the knuckles caught by the light; the thumb over the grip on the near side; a gold ring
+function hand(L, c, R = K.skin, r = 9, u = [0, 1]) {
+  const n = perp(u), f = n[0] < 0 ? [-n[0], -n[1]] : n;   // the fingers' side: forward (light from the upper right)
+  pillowShapes(L, [[c[0], c[1], r, r * 0.86]], R, { r: 4, bias: 0.02 });
+  for (let k = -1; k <= 2; k++) { const q = add(add(c, u, k * 4.2 - 2), f, r * 0.45); pillowShapes(L, [[q[0], q[1], 4, 3.2]], R, { r: 2, bias: 0.1 - k * 0.03 }); }
+  for (const k of [-0.5, 1.7, 3.9]) { const a = add(add(c, u, k - 2), f, r * 0.05), b = add(add(c, u, k - 2), f, r * 0.95); L.line(Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), R[1]); }
+  const t = add(add(c, u, -r * 0.55), f, -r * 0.2); pillowShapes(L, [[t[0], t[1], 4, 3]], R, { r: 2, bias: 0.14 });
+  const g = add(add(c, u, 2.2), f, r * 0.6); L.rect(Math.round(g[0]) - 1, Math.round(g[1]) - 1, 3, 2, K.gold[4]);
+}
 // a sleeve from shoulder to wrist, the great turned-back gold cuff and the lace spilling out of it
 function arm(L, sh, el, wr, far) {
   const b = far ? -0.16 : 0;
   velvet(L, sh, el, 30, 25, b); velvet(L, el, wr, 25, 30, b);
   const u = unit(el, wr), n = perp(u), c0 = add(wr, u, -18), c1 = add(wr, u, -1);
   pillowPoly(L, [add(c0, n, 14), add(c1, n, 16), add(c1, n, -16), add(c0, n, -14)], K.gold, { r: 5, bias: far ? -0.18 : -0.04 }); L.line(...add(c0, n, 14), ...add(c0, n, -14), K.gold[1]);
+  // the lace edge turned out over the cuff's mouth: a row of scallops
+  for (let k = -3; k <= 3; k++) { const q = add(add(c1, n, k * 4.6), u, 1); pillowShapes(L, [[q[0], q[1], 3, 2.6]], K.lace, { r: 1.5, bias: (far ? -0.2 : 0.02) + k * 0.02 }); }
   // the lace: a ruff of clusters at the wrist
   const lc = add(wr, u, 5); pillowShapes(L, [[lc[0] + n[0] * 8, lc[1] + n[1] * 8, 7, 6], [lc[0] - n[0] * 7, lc[1] - n[1] * 7, 7, 6], [lc[0] + u[0] * 4, lc[1] + u[1] * 4, 8, 6]], K.lace, { r: 3, bias: far ? -0.22 : 0 });
 }
@@ -67,7 +78,13 @@ function body(L, B, p) {
   // the skirts hang from the waist whatever the lean: back and front corners of the waist, the hem below
   const wB = A.at(6, -32), wF = A.at(8, 28), hemB = add(wB, [-36 - sk * 10, 76 + Math.abs(sk) * 2]), hemF = add(wF, [24 + sk * 8, 70]);
   const hemM = [(hemB[0] + hemF[0]) / 2 + sk * 6, Math.max(hemB[1], hemF[1]) + 4];
-  pillowPoly(L, [wB, A.at(10, 0), wF, hemF, add(hemF, [-6, 2]), hemM, add(hemB, [10, 3]), hemB], K.coat, { r: 18, bias: -0.06, tex: (x, y) => { const u = (x - hemB[0]) / (hemF[0] - hemB[0] || 1); return Math.sin(u * 22 + (p.cph || 0)) > 0.55 ? -0.18 : 0; } });
+  // the skirts: two deep folds falling from the waist and widening to the hem (each a shadow with its lit lip to the
+  // right, where the light is), the front edge caught by the light, the hem gone darker under the weight of the gold
+  const y0 = Math.min(wB[1], wF[1]), y1 = hemM[1], sw = (p.cph || 0) * 0.012 + sk * 0.03;
+  pillowPoly(L, [wB, A.at(10, 0), wF, hemF, add(hemF, [-6, 2]), hemM, add(hemB, [10, 3]), hemB], K.coat, { r: 18, bias: -0.06, tex: (x, y) => {
+    const v = clamp((y - y0) / (y1 - y0 || 1), 0, 1), xl = lerp(wB[0], hemB[0], v), xr = lerp(wF[0], hemF[0], v), u = (x - xl) / (xr - xl || 1);
+    let d = 0; for (const f0 of [0.36, 0.66]) { const f = f0 + sw, w = 0.012 + v * 0.03, o = u - f; if (v > 0.12 && Math.abs(o) < w) d -= 0.2; else if (v > 0.12 && o >= w && o < w + 0.02 + v * 0.015) d += 0.09; }
+    if (u > 0.92) d += 0.16; if (v > 0.8) d -= 0.12; return d; } });
   // the gold hem and the pocket flap
   ribbon(L, [add(hemB, [2, -2]), hemM, add(hemF, [-2, -2])], [5, 5, 5], cyl(K.gold, { bias: 0.04 }));
   { const c = mid(wF, hemF, 0.35); pillowPoly(L, [add(c, [-16, -4]), add(c, [10, -6]), add(c, [12, 6]), add(c, [-14, 8])], K.gold, { r: 3, bias: -0.06 }); }
@@ -91,21 +108,32 @@ function head(L, B, p, back) {
     if (wig) curls([[-12, -14, 10, 9], [-24, -20, 10, 9], [-36, -22, 9, 9], [-48, -20, 9, 8], [-58, -16, 8, 7], [-18, -6, 9, 9], [-30, -10, 9, 9], [-42, -10, 8, 8], [-54, -6, 7, 7]], -0.14);
     return;
   }
+  // bald: the whole skull first (the back of the head, the nape), the face over it
+  if (!wig) pillowShapes(L, [[at(4, -4)[0], at(4, -4)[1], 17, 16]], K.skin, { r: 7, bias: -0.04 });
   // the face
   A.poly(L, [[14, -6], [12, 6], [8, 12], [4, 13], [1, 15], [-3, 21], [-6, 16], [-9, 15], [-12, 14], [-16, 12], [-20, 6], [-22, -2], [-18, -10], [0, -12]], (s, t) => tone(K.skin, 0.55 + t * 0.012 + s * 0.006 + (s < -18 ? -0.12 : 0)));
+  // the jaw's shadow plane, gone blue with a day's stubble under the powder (stronger when the wig is off)
+  A.poly(L, [[-7, -12], [-6, 2], [-12, 8], [-18, 7], [-22, 0], [-19, -10]], (s, t) => tone(K.skin, (wig ? 0.36 : 0.24) + t * 0.006));
   { const q = at(-5, 6); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) - 1, 4, 3, K.rouge[3]); }
   { const q = at(-10, 9); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2, K.ink); }
-  A.line(L, -10, 6, -11, 13, K.skin[1]);   // the mouth
+  // the mouth: a hard line, its corner turned down; the nose: a lit ridge and a nostril
+  A.line(L, -11, 4, -11, 14, K.skin[0]); A.line(L, -12, 4, -13, 3, K.skin[0]);
+  A.line(L, -1, 15, -3, 19, K.skin[5]); { const q = at(-4, 16); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 1, K.skin[1]); }
+  // the ear, at the side of the head (under the wig's side curls when it is on)
+  { const q = at(-3, -8); pillowShapes(L, [[q[0], q[1], 4, 6]], K.skin, { r: 2, bias: -0.08 }); A.line(L, 1, -7, -5, -7, K.skin[1]); A.line(L, 1, -7, 1, -9, K.skin[1]); }
   // the gilt half-mask across the eyes, its brow peaked
   A.poly(L, [[8, -2], [10, 6], [9, 13], [4, 15], [1, 14], [0, 6], [0, -4], [4, -6]], (s, t) => tone(K.gold, 0.5 + t * 0.02 + s * 0.02 + (p.crack && Math.abs(s - t * 0.5 - 2) < 0.8 ? -0.4 : 0)));
-  { const e = at(4, 9), c = p.burn ? K.fire[4] : K.ink; L.rect(Math.round(e[0]) - 2, Math.round(e[1]) - 1, 4, 2, c); if (p.burn) L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 2, 1, K.fire[5]); }
+  // the brow over the mask, heavy and drawn down toward the nose
+  A.line(L, 15, 2, 12, 14, K.skin[0]); A.line(L, 16, 2, 13, 13, K.skin[1]);
+  { const e = at(4, 9), c = p.burn ? K.fire[3] : K.ink, x = Math.round(e[0]), y = Math.round(e[1]);   // the eyehole: dark, or his fury burning in it
+    L.rect(x - 2, y - 1, 5, p.burn ? 3 : 2, c); if (p.burn) { L.rect(x - 1, y - 1, 3, 2, K.fire[5]); L.rect(x + 3, y, 2, 1, K.fire[4]); } }
   if (wig) {
     // the top of the periwig: rolls of powdered curls piled high over the crown and falling at the side of the face
     curls([[-16, -12, 9, 9], [-6, -18, 9, 9], [6, -22, 10, 9], [18, -20, 10, 9], [30, -14, 10, 8], [36, -2, 9, 8], [26, 2, 10, 8], [14, -8, 10, 9], [28, -26, 8, 7], [40, -12, 8, 7], [16, 6, 7, 6]], 0.04);
   } else {
     // bald under the wig: a pale pate, the powder gone grey in patches
-    A.poly(L, [[18, -12], [20, 0], [16, 8], [10, 12], [0, -2], [-6, -14], [6, -18]], (s, t) => tone(K.skin, 0.5 + t * 0.015 + s * 0.012));
-    { const q = at(12, -6); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) - 1, 5, 3, K.skin[2]); }
+    { const q = at(16, 2); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) - 1, 5, 2, K.skin[5]); }   // the light on his pate
+    { const q = at(8, -10); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) - 1, 5, 3, K.skin[2]); }   // a grey patch of old powder
   }
 }
 // a half of the shears: its gilt-and-ebony handle, the gilt rivet plate, the long steel blade; edge: +1 / -1, which side
@@ -124,6 +152,11 @@ function half(L, h, edge, o = {}) {
   });
   // a gilt scroll at the blade's root
   A.poly(L, [[0, -10 * e], [16, -9 * e], [22, -5 * e], [10, -3 * e], [0, -2 * e]], (s, t) => tone(K.gold, 0.6 - s * 0.01 + b));
+  if (o.glint) {   // the held jaw catching the light: the whole edge pale, a star at the point
+    const top = K.steel[K.steel.length - 1]; A.line(L, 8, 5 * e, BL * 0.62, 4 * e, top); A.line(L, BL * 0.62, 4 * e, BL - 2, 1 * e, top);
+    const q = A.at(BL - 4, 0), x = Math.round(q[0]), y = Math.round(q[1]);
+    L.rect(x - 7, y - 1, 15, 2, top); L.rect(x - 1, y - 7, 2, 15, top); L.rect(x - 3, y - 3, 6, 6, top); L.rect(x - 1, y - 1, 2, 2, K.lace[K.lace.length - 1]);
+  }
 }
 function rivet(L, c, popped) { if (popped) return; pillowShapes(L, [[c[0], c[1], 7, 7]], K.gold, { r: 4, bias: 0.08 }); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 2, 2, 2, K.gold[5]); }
 
@@ -144,25 +177,37 @@ export function paintDuke(p) {
   Fr.part((L) => arm(L, qB('shF'), qB('elbF'), qB('handF'), true), { sep });
   // a half held behind him in the far fist (the second phase) goes behind the body
   const farBehind = p.sh && p.two && !p.whole && p.behindB;
-  if (farBehind) Fr.part((L) => { half(L, QH(p.B), -1, { far: true }); hand(L, qB('handF'), K.skin, 8); }, { sep });
+  if (farBehind) Fr.part((L) => { half(L, QH(p.B), -1, { far: true }); hand(L, qB('handF'), K.skin, 8, dir(p.B[2])); }, { sep });
   Fr.part((L) => leg(L, qB('hipN'), qB('kneeN'), qB('ankN'), Fr.oy + Math.min(0, p.fn[1]), false, { tilt: p.tn }), { sep });
   Fr.part((L) => body(L, { hip: Q(Bn.hip) }, p), { sep });
   Fr.part((L) => head(L, { ...Bn, head: Q(Bn.head) }, p, false), { sep });
   if (!p.two) Fr.part((L) => hand(L, qB('handF'), K.skin, 8), { sep });
   // the smears of a stroke, behind the steel
-  if (p.sm && hA) Fr.part((L) => sweepSmear(L, Q(p.sm[0]), p.sm[1], Q([p.A[0], p.A[1]]), p.A[2], HL, HL + BL - 4, P2_SMEAR));
-  if (p.smB && hB) Fr.part((L) => sweepSmear(L, Q(p.smB[0]), p.smB[1], Q([p.B[0], p.B[1]]), p.B[2], HL, HL + BL - 4, P2_SMEAR));
+  if (p.sm && hA) Fr.part((L) => fan(L, Q(p.sm[0]), p.sm[1], Q([p.A[0], p.A[1]]), p.A[2], HL, HL + BL - 4, P2_SMEAR));
+  if (p.smB && hB) Fr.part((L) => fan(L, Q(p.smB[0]), p.smB[1], Q([p.B[0], p.B[1]]), p.B[2], HL, HL + BL - 4, P2_SMEAR));
   if (p.thrust && hA) Fr.part((L) => { const a = Q(add(hA.pv, hA.u, 10)), b = Q(add(hA.tip, hA.u, -10)); for (const k of [-14, 0, 14]) { const n = perp(hA.u); smear(L, [add(add(a, hA.u, -60 - Math.abs(k) * 2), n, k), add(b, n, k * 0.6)], [2, 4], P2_SMEAR); } });
   if (p.sh) {
-    if (p.two && !farBehind) Fr.part((L) => { half(L, QH(p.B), p.whole ? -1 : -1, { far: !p.whole }); hand(L, qB('handF'), K.skin, 8); }, { sep });
-    Fr.part((L) => { half(L, QH(p.A), 1); if (p.whole) rivet(L, Q(hA.pv), p.popped); }, { sep });
+    if (p.two && !farBehind) Fr.part((L) => { half(L, QH(p.B), -1, { far: !p.whole, glint: p.glint }); hand(L, qB('handF'), K.skin, 8, dir(p.B[2])); }, { sep });
+    Fr.part((L) => { half(L, QH(p.A), 1, { glint: p.glint }); if (p.whole) rivet(L, Q(hA.pv), p.popped); }, { sep });
   }
-  Fr.part((L) => { arm(L, qB('shN'), qB('elbN'), qB('handN'), false); hand(L, qB('handN')); }, { sep });
+  Fr.part((L) => { arm(L, qB('shN'), qB('elbN'), qB('handN'), false); hand(L, qB('handN'), K.skin, 9, p.sh ? dir(p.A[2]) : [0, 1]); }, { sep });
   for (let y = Fr.oy; y < Fr.h; y++) for (let x = 0; x < Fr.w; x++) Fr.img.d[y * Fr.w + x] = 0;
   despeckle(Fr.img); Fr.finish();
   return { img: Fr.img, ox: Fr.ox, oy: Fr.oy, pts };
 }
 const P2_SMEAR = PHOBOS.smear;
+// the smear of a stroke: the fan the blade swept from (g0, a0) to (g1, a1) between radii r0 and r1, cut to its last
+// two thirds and outer reach (the old part of the sweep is gone), in three flat steps that brighten toward the blade,
+// and a thin white leading edge along it
+function fan(L, g0, a0, g1, a1, r0, r1, R) {
+  const at = (t, r) => add([lerp(g0[0], g1[0], t), lerp(g0[1], g1[1], t)], dir(lerp(a0, a1, t)), r), t0 = 0.34, rin = r0 + (r1 - r0) * 0.3;
+  const inner = (k) => r1 - (r1 - rin) * Math.min(1, k * 1.3), T = (k) => t0 + (1 - t0) * k, m = Math.max(4, Math.ceil(Math.abs(a1 - a0) / 6));
+  // each step one smooth band: its outer arc out, its inner edge (narrowing into the past) back
+  [[0, 0.34], [0.34, 0.68], [0.68, 1]].forEach(([ka, kb], i) => { const out = [], back = [];
+    for (let j = 0; j <= m; j++) { const k = ka + (kb - ka) * (j / m); out.push(at(T(k), r1)); back.push(at(T(k), inner(k))); }
+    L.poly([...out, ...back.reverse()], R[i]); });
+  ribbon(L, [at(0.985, rin), at(0.985, r1)], [2, 2], () => R[R.length - 1]);   // the leading edge, just behind the steel
+}
 
 // ---------------------------------------------------------------- poses
 const st = (hx, hy, lean, fn, ff, o = {}) => ({ hip: [hx, hy], lean, fn, ff, ...o });
@@ -190,7 +235,8 @@ export function poses() {
   const s2 = P(st(-10, HIP + 16, 19, [36, 0], [-28, 0]), both([100, -106], 72, 64), { nod: 12, sk: -0.5 });
   const sc = P(st(2, HIP + 20, 26, [44, 0], [-28, 0]), both([106, -104], 54, 28), { nod: 14, sk: 0.4, sm: [[56, -118], 104] });
   const sx = P(st(6, HIP + 22, 30, [46, 0], [-28, 0]), both([110, -100], 41, 2), { nod: 16, sk: 0.7 });
-  A.snip = { k: keys([[guard(0), 4], [s0, 8], [s1, 10, 1, 'out', 4], [s2, 22], [sc, 3], [sx, 34], [guard(0), 14]]), extra: { hit: [5, 6] } };
+  // (the last 10 ticks of the hold the open blades catch the light: a pale edge and a star at each point)
+  A.snip = { k: keys([[guard(0), 4], [s0, 8], [s1, 10, 1, 'out', 4], [s2, 12], [P(s2, { glint: 1 }), 10], [sc, 3], [sx, 34], [guard(0), 14]]), extra: { hit: [6, 7] } };
   // the Whistle: fingers to his lips (the hounds stir on their plinths), then a shrill blast and a jab of the shears
   const wh = P(st(-2, HIP, 0, [22, 0], [-24, 0]), carry([48, -126], 210, [22, -226], { bf: 1 }), { nod: -10 });
   const wh2 = P(st(-4, HIP - 2, -6, [22, 0], [-26, 0]), carry([48, -128], 204, [24, -230], { bf: 1 }), { nod: -16 });
@@ -210,9 +256,13 @@ export function poses() {
   const w3 = P(st(0, HIP + 12, 0, [30, 0], [-30, 0]), pair([118, -150, 130], [-60, -168, 228], { popped: 1 }), { nod: -16 });
   A.rage = { k: keys([[guard(0), 4], [r1, 18], [r2, 20], [w0, 16], [w1, 16], [w2, 22], [w3, 40]]), extra: { wig: [2], pop: [6] } };
   // the second phase: a blade in each fist, both shouldered, their points up behind his bald head
-  const g2 = (b, o = {}) => P(st(0, HIP + 4 + b, 10, [26, 0], [-24, 0]), pair([46, -128 + b, 198], [-6, -150 + b, 216], { behindB: 1, bf: 1 }), { nod: 6, sk: b * 0.1 }, o);
+  const g2 = (b, o = {}) => P(st(0, HIP + 4 + b, 10, [26, 0], [-24, 0]), pair([46, -128 + b, 212], [-6, -150 + b, 222], { behindB: 1, bf: 1 }), { nod: 6, sk: b * 0.1 }, o);
   A.idle2 = { loop: 1, k: keys([[g2(0), 14], [g2(2), 14]]) };
-  A.walk2 = { loop: 1, k: [0, 1, 2, 3].map((i) => ({ p: P(stride(i / 4, (k) => pair([46, -126 + k, 198], [-6, -148 + k, 216], { behindB: 1, bf: 1 })), { bald: 1 }), d: 9 })) };
+  A.walk2 = { loop: 1, k: [0, 1, 2, 3].map((i) => ({ p: P(stride(i / 4, (k) => pair([46, -126 + k, 212], [-6, -148 + k, 222], { behindB: 1, bf: 1 })), { bald: 1 }), d: 9 })) };
+  // the second phase's, quicker: both blades taken into the near fist, the other into the purse and up
+  const bare = { bald: 1, burn: 1, crack: 1, whole: 0 };
+  const pd2 = P(pd, { A: [46, -120, 214], B: [46, -120, 214] }, bare), pf2 = P(pf, { A: [48, -128, 206], B: [48, -128, 206] }, bare);
+  A.purse2 = { k: keys([[g2(0), 3], [pd2, 20], [P(pf2, { hf: [10, -232], sk: 0 }), 3], [pf2, 16], [g2(0), 10]]), extra: { throw: [2] } };
   // the Double Cut: both blades up over his shoulders behind his head (the tell), then down together into the turf
   const cw = P(st(-10, HIP + 6, -12, [30, 0], [-30, 0]), pair([-4, -236, 222], [-22, -230, 232], { bf: 1 }), { nod: -8 });
   const cw2 = P(st(-12, HIP + 8, -16, [30, 0], [-32, 0]), pair([-10, -238, 228], [-28, -232, 238], { bf: 1 }), { nod: -10 });
@@ -318,7 +368,8 @@ function gardenList() {
     ashlar(I, 0, base, w, h, ST, { v: 0.34, bw: 48, course: 22, seed: 12 });   // the rusticated base
     for (const x of [0, w - 14, 200, 362]) for (let y = top; y < base; y += 22) { I.rect(x, y, 14, 10, ST[5]); I.rect(x, y, 14, 1, ST[6]); I.rect(x, y + 10, 14, 1, ST[2]); }   // quoins
     I.rect(0, mid0, w, 6, ST[5]); I.rect(0, mid0, w, 1, GLD[3]); I.rect(0, mid0 + 6, w, 2, ST[2]);   // the string course, gilt-edged
-    for (let k = 0; k < 8; k++) { const x = 24 + k * 70 + (k > 3 ? 4 : 0); window_(I, x, mid0 + 26, 34, base - mid0 - 46, (k * 5) % 3 !== 0); window_(I, x, top + 24, 34, mid0 - top - 42, (k * 7) % 4 !== 1); }
+    // the rooms behind where he stands (the middle bays) are dark, so his plum and gold never sink into a lit window
+    for (let k = 0; k < 8; k++) { const x = 24 + k * 70 + (k > 3 ? 4 : 0); window_(I, x, mid0 + 26, 34, base - mid0 - 46, (k < 2 || k > 5) && k !== 6); window_(I, x, top + 24, 34, mid0 - top - 42, (k < 3 || k > 4) && k !== 6); }
     // the cornice and the balustrade on it
     I.rect(0, top - 10, w, 10, ST[5]); I.rect(0, top - 10, w, 2, ST[6]); I.rect(0, top - 1, w, 2, ST[1]);
     I.rect(0, top - 30, w, 4, ST[5]); for (let x = 4; x < w; x += 10) { I.rect(x, top - 26, 5, 16, ST[4]); I.rect(x, top - 26, 2, 16, ST[5]); }
@@ -377,5 +428,5 @@ function gardenList() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const r = bake(), b = r.atlas.build(); console.log('atlas', b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
-  saveSheets(r.B, process.argv[2] || '/tmp/boss_dukesrow', [['p1', ['idle', 'walk', 'snip', 'call', 'purse'], 8], ['p2', ['rage', 'idle2', 'walk2', 'cross'], 8], ['p3', ['lunge', 'call2', 'death'], 8], ['props', ['hound', 'coin', 'wig'], 8]], 2);
+  saveSheets(r.B, process.argv[2] || '/tmp/boss_dukesrow', [['p1', ['idle', 'walk', 'snip', 'call', 'purse'], 8], ['p2', ['rage', 'idle2', 'walk2', 'purse2', 'cross'], 8], ['p3', ['lunge', 'call2', 'death'], 8], ['props', ['hound', 'coin', 'wig'], 8]], 2);
 }

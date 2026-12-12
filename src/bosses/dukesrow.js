@@ -30,6 +30,8 @@ const PLINTHS = [27, 33, 47, 53], PH = 40;
 // the Snip's jaw as the art opens it (frame space, facing right): the rivet, the two blades' angles (dir(): 0 down,
 // 90 forward), the blades' reach from the rivet. Kept in step with poses() in tools/art/bosses/dukesrow.mjs (s2).
 const JAW = { pv: [100, -106], lo: 40, hi: 104, len: 136 };
+// the Lunge: the point is about LUNGE_TIP px out in front of him at full stretch; he drives at most LUNGE_MAX px, LUNGE_V a tick
+const LUNGE_TIP = 300, LUNGE_MAX = 280, LUNGE_V = 32;
 const dirv = (a) => [Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
 
 function go(e, F, state, anim = state) { e.state = state; e.st = 0; e.hitDone = false; e.wasStrike = false; e.fired = false; F.anim(e, anim, true); }
@@ -82,6 +84,8 @@ export default {
   },
 
   die(e, F) { return true; },
+  // nothing bites while he tears the wig off and bursts the shears: the change is shown, not farmed
+  hit(e, dmg, a, F) { if (e.state === 'rage') return false; },
 
   think(e, F) {
     const p = F.p, s = F.st(e), dx = p.x - e.x, ad = Math.abs(dx), rw = F.G.rw; e.st++;
@@ -93,16 +97,21 @@ export default {
       case 'idle': case 'walk': {
         F.face(e); if (e.cd > 0) e.cd--;
         if (e.cd <= 0 && e.ground) {
-          const pick = (st) => { e.n++; return go(e, F, st); }, sitting = e.hounds.filter((h) => h.st === 'sit').length;
-          if (e.n % 3 === 2 && sitting && ad < 640) return pick(two ? 'call2' : 'call');
+          const pick = (st, anim = st) => { e.n++; return go(e, F, st, anim); }, sitting = e.hounds.filter((h) => h.st === 'sit').length;
+          // about every third move a whistle, but not like clockwork: one time in four the turn is swapped
+          const callTurn = (e.n % 3 === 2) !== (F.rnd() < 0.25);
+          if (callTurn && sitting && ad < (two ? 900 : 640)) return pick(two ? 'call2' : 'call');
           if (!two) {
             if (high && ad < 560) return pick(sitting && e.n % 2 ? 'call' : 'purse');
             if (ad < 220) return pick('snip');
             if (ad < 520 && e.n % 2 === 0) return pick('purse');
           } else {
-            if (ad < 210 || (high && ad < 260)) return pick('cross');
-            if (high && sitting) return pick('call2');
-            if (ad < 620) return pick('lunge');
+            // on a ledge the blades cannot reach him: the hounds can, or the ducats
+            if (high) return sitting ? pick('call2') : ad < 260 ? pick('cross') : pick('purse', 'purse2');
+            if (ad < 210) return pick('cross');
+            if (ad < 520 && !(ad >= 260 && F.rnd() < 0.3)) return pick('lunge');
+            if (sitting && F.rnd() < 0.5) return pick('call2');
+            return pick('purse', 'purse2');
           }
         }
         if (ad > (two ? 190 : 170)) { e.state = 'walk'; F.anim(e, walkA); if (!F.walk(e, two ? 1.3 : 0.9)) { e.state = 'idle'; F.anim(e, idleA); } }
@@ -124,12 +133,12 @@ export default {
         if (e.st === 1) { e.chosen = chooseHounds(e, F, two ? 2 : 1); for (const h of e.chosen) h.stir = 1; F.sfx('creak'); }
         if (e.st > 1 && e.st % 6 === 0) for (const h of e.chosen) F.debris(h.x, e.fy - PH - 20, 2, LEAF);
         if (frameIn(e, F, 'cue') && !e.fired) { e.fired = true; F.sfx(two ? 'slam' : 'cast'); if (two) F.shake(4); for (const h of e.chosen) leap(e, F, h); }
-        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 30; }
+        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = two ? 30 : 20; }
         break;
       }
-      case 'purse': {
+      case 'purse': {   // the second phase throws quicker and fewer (purse2: both blades in one fist)
         if (e.st === 1) F.sfx('coin');
-        if (frameIn(e, F, 'throw') && !e.fired) { e.fired = true; largesse(e, F); }
+        if (frameIn(e, F, 'throw') && !e.fired) { e.fired = true; largesse(e, F, two ? 5 : 7, two ? 34 : 44); }
         if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 34; }
         break;
       }
@@ -149,7 +158,11 @@ export default {
       }
       case 'lunge': {
         const strike = frameIn(e, F, 'hit');
-        if (strike) { if (!e.wasStrike) { F.sfx('stab'); F.sfx('dash'); } F.walk(e, 8.5); blade(e, F, 'A', Math.round(s.atk * DMG.lunge)); if (e.st % 3 === 0) F.spawnFx('dust', e.x - e.face * 70, e.y); }
+        // the drive: far enough that the point (LUNGE_TIP on from him) just reaches where the hero stood, never more than
+        // LUNGE_MAX, and never past him or into the wall
+        if (strike && !e.wasStrike) { F.sfx('stab'); F.sfx('dash'); e.go = Math.max(0, Math.min(LUNGE_MAX, ad - LUNGE_TIP)); }
+        if (strike) { const v = Math.min(e.go, LUNGE_V); if (v > 0 && e.face * (p.x - e.x) > 60 && F.walk(e, v)) e.go -= v; else e.go = 0;
+          blade(e, F, 'A', Math.round(s.atk * DMG.lunge)); if (e.st % 3 === 0) F.spawnFx('dust', e.x - e.face * 70, e.y); }
         if (e.st === 10) F.sfx('creak');
         e.wasStrike = strike;
         if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 30; }
@@ -224,13 +237,13 @@ function hop(q, tx, ty) {
   q.vy = vy; q.vx = Math.max(-4.2, Math.min(4.2, (tx - q.x) / (up + fall)));
 }
 // a fistful of ducats flung high: each to come down on the ground (or the ledge) about him, its glint showing first
-function largesse(e, F) {
-  const p = F.p, two = e.ph === 2, n = two ? 9 : 7, rw = F.G.rw, h = pt(e, F, 'head') || [e.x, e.y - 240];
+function largesse(e, F, n, lead) {
+  const p = F.p, rw = F.G.rw, h = pt(e, F, 'head') || [e.x, e.y - 240];
   F.sfx('swingHeavy'); F.sfx('coin'); burst(e.bits, h[0] + e.face * 40, h[1] - 20, 14, GOLD, { sx: 4, sy: 7 });
   for (let i = 0; i < n; i++) {
     const off = (i - (n - 1) / 2) * 38 + F.rnd(-6, 6), x = Math.max(4 * T, Math.min(rw - 4 * T, p.x + off));
     const ly = F.floorAt(x, Math.min(p.y, e.fy) - 30, e.fy + 4) ?? e.fy;
-    e.coins.push({ x, ly, y: ly - 520, t: -(44 + Math.abs(i - (n - 1) / 2) * 5) });
+    e.coins.push({ x, ly, y: ly - 520, t: -(lead + Math.abs(i - (n - 1) / 2) * 5) });
   }
 }
 function tickWorld(e, F) {
