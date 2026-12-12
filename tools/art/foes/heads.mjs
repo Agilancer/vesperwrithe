@@ -12,13 +12,13 @@ const mv = (v, k) => [v[0] * k, v[1] * k];
 const R2 = (q, c, deg) => add(c, rot([q[0] - c[0], q[1] - c[1]], deg));   // a point turned about c (shapes turn, never bitmaps)
 const rnd = (v) => Math.round(v);
 // a tongue of fire from c along u (up is [0, -1]), flickering with phase k
-function tongue(L, c, u, h, w, k = 0, R = FL) {
+export function tongue(L, c, u, h, w, k = 0, R = FL) {
   const n = perp(u), pts = [], ws = []; for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(add(add(c, u, t * h), n, Math.sin(t * 3.1 + k * 6.28) * w * 0.3 * t)); ws.push(w * (1 - t * 0.85) * (0.9 + 0.1 * Math.sin(k * 6.28 + t * 4))); }
   ribbon(L, pts, ws, (s, uu) => { const t = uu / h, cs = Math.abs(s); return t > 0.8 && cs > 0.4 ? 0 : R[clamp(Math.round((R.length - 1) * (1 - t * 0.75 - cs * 0.45)), 0, R.length - 1)]; });
 }
 // break a finished picture into n wedges about (cx, cy) and move them apart (spread) and down (drop); the pieces keep
 // their pixels, only moved whole (a death that shatters)
-function shatter(F, cx, cy, n, spread, drop, seed = 1) {
+export function shatter(F, cx, cy, n, spread, drop, seed = 1) {
   const src = F.img, out = new Img(src.w, src.h), a0 = hash(seed, 9) * 6.28;
   for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
     const c = src.d[y * src.w + x]; if (!(c >>> 24)) continue;
@@ -28,7 +28,7 @@ function shatter(F, cx, cy, n, spread, drop, seed = 1) {
   F.img = out; return F;
 }
 // dark cracks run out from (cx, cy) along the wedge seams shatter() will break along
-function cracks(F, cx, cy, n, r, c = INK, seed = 1) {
+export function cracks(F, cx, cy, n, r, c = INK, seed = 1) {
   const a0 = hash(seed, 9) * 6.28; for (let i = 0; i < n; i++) { const a = a0 + (i / n) * 6.283; let x = cx, y = cy; for (let s = 0; s < r; s++) { x += Math.cos(a + Math.sin(s * 1.7 + i) * 0.4); y += Math.sin(a + Math.sin(s * 1.7 + i) * 0.4); if (F.img.a(rnd(x), rnd(y))) F.img.px(rnd(x), rnd(y), c); } }
   return F;
 }

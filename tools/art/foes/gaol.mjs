@@ -4,6 +4,7 @@
 // tools in its hands: a ball and chain, a headsman's axe, a branding iron, a catchpole and lantern, a noose, a cat, a
 // censer, a crossbow. The Iron Widow is no body at all: an iron maiden that hops, built from plates.
 //   node tools/art/foes/gaol.mjs [outDir] [kind] [scale]   contact sheets
+import os from 'node:os';
 import { Pack, Frame, ribbon, dir, add, clamp, lerp, hash, INK, ENV, ZOMBIE, HERO, GORE, FD, WHITE,
   tone, lit, seg, bar, ball, dot, sweep, clipFloor, body, gait, kf, unit, perp, rot, headings, puff, flame, LIGHT } from './_dead.mjs';
 
@@ -518,7 +519,7 @@ export function bake(only = null) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('gaol.mjs')) {
-  const out = process.argv[2] || '/tmp/claude-0/s/590596291414/scratchpad/foes_dead/sheets', only = process.argv[3] || null;
+  const out = process.argv[2] || os.tmpdir() + '/foes_dead/sheets', only = process.argv[3] || null;
   const { pack } = bake(only); const b = pack.atlas.build(); console.log('atlas', b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
   console.log(pack.sheets(out, +(process.argv[4] || 3)).join('\n'));
 }
