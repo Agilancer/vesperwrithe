@@ -29,7 +29,7 @@ function room(id, x, y, cw, ch, o = {}) {
 }
 // the trek, west to east
 // wsky: how the night looks over each room (src/world.js drawSky): open sky by the town, the mist thickening toward the
-// city (mist 1..3), and in the last rooms the glow of Phobos low in the east (glow 1..3)
+// city (mist 1..3), in the last rooms the glow of Phobos low in the east (glow 1..3), and at the end the city itself
 const R = {
   w0: room('woods_0', -66, 0, 3, 1, { lv: 0, wsky: { open: true } }),
   w1: room('woods_1', -63, -1, 2, 2, { lv: 0, wsky: { open: true } }),
@@ -46,7 +46,7 @@ const R = {
   w9: room('woods_9', -45, 0, 3, 1, { wsky: { mist: 2, glow: 1 } }),
   sv: room('woods_rest', -42, 0, 1, 1, { kind: 'save', wsky: { mist: 2, glow: 2 } }),
   wp: room('woods_warp', -41, 0, 1, 1, { kind: 'warp', wsky: { mist: 3, glow: 2 } }),
-  end: room('woods_end', -40, 0, 2, 1, { wsky: { mist: 3, glow: 3 } }),
+  end: room('woods_end', -40, 0, 2, 1, { wsky: { mist: 3, glow: 3, city: true } }),
 };
 const F20 = { fa: 20, fb: 20 };
 link(R.w0, -64, 0, R.w1, -63, 0, F20); link(R.w1, -62, 0, R.w2, -61, 0, F20); link(R.w2, -59, 0, R.w3, -58, 0, F20);
@@ -124,7 +124,7 @@ function kit(r) {
       const g = o.foot ?? r.surf[x], cx = x * TILE + 8, v = o.v ?? (x % 3);
       feat('tkB' + v, cx, g * TILE);
       for (let y = g * TILE - 30, n = 0; y > -40; y -= 32, n++) feat('tkM' + ((n + x) % 3), cx, y);
-      if (o.crown !== false) feat('crown' + (hashStr(r.id + x) % 6), cx, (o.crownY ?? 5) * TILE);   // three shapes at two sizes
+      if (o.crown !== false) feat('crown' + (hashStr(r.id + x) % 6), cx, (o.crownY ?? (H <= CH ? 3 : 5)) * TILE);   // three shapes at two sizes; high in a room one screen tall (the moon's sky, src/world.js)
     },
     // a thin tree or a sapling (no boughs), further back
     sapling(x, o = {}) { const g = o.foot ?? r.surf[x]; feat('sap' + (x % 3), x * TILE + 8, g * TILE); },
@@ -139,6 +139,7 @@ function kit(r) {
         const v = Math.floor(Rn() * 6), half = [72, 90, 112][v % 3]; let py = y * TILE + Math.floor(Rn() * 20) - 10, top = H;
         for (let c = Math.max(0, Math.floor((px - half) / TILE)); c <= Math.min(W - 1, Math.floor((px + half) / TILE)); c++) for (let yy = Math.max(0, Math.floor(py / TILE)); yy < H; yy++) if (r.at(c, yy) !== T.AIR) { top = Math.min(top, yy); break; }
         if (py + D[v % 3] > top * TILE - 96) { if (o.lower) continue; py = top * TILE - 96 - D[v % 3]; }
+        if (H <= CH && !o.lower) py = Math.min(py, 11 * TILE - D[v % 3]);   // one screen high: its belly over row 11, clear of the moon's sky
         feat('cn' + v, px, py);
       }
       for (let px = (o.x0 ?? 0) + 60; px < (o.x1 ?? W * TILE); px += 200 + Math.floor(Rn() * 160)) if (Rn() < gap) feat('shaft' + Math.floor(Rn() * 2), px, (y + 1) * TILE);
@@ -197,7 +198,7 @@ const BUILD = {
     k.bough(62, 68, 25); k.bough(56, 61, 29); k.bough(63, 69, 33); k.bough(57, 62, 37); k.bough(64, 70, 41);
     k.ent('chest', 51, 17, { item: 'gold', id: 'woods_1:gold' });
     // high in the west crown, out of reach of anything that only jumps: a life vessel
-    k.bough(34, 40, 5); k.ent('vessel', 36.5, 5, { what: 'life', id: 'woods_vessel_elm' });
+    k.bough(34, 40, 5); k.ent('vessel', 36.5, 5, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 39, { foot: 5, dx: 4 });   // its lamp: a hint seen from below
     k.zones(2, 77, ['walker', 'wolf', 'mourner', 'sporepod', 'tick'], { max: 2 });
     k.air(10, 70, 45, ['willowisp']); k.air(20, 66, 21, ['willowisp']);
   },
@@ -284,7 +285,7 @@ const BUILD = {
     k.planks(60, 72, 17, 'pk'); k.bough(56, 61, 21);
     k.stand('lookout', 66, { foot: 18, dx: 0 });
     k.ent('chest', 69, 17, { item: 'gold', id: 'woods_lookout:gold' });
-    k.bough(8, 14, 7); k.ent('chest', 11, 7, { item: 'arms', id: 'woods_lookout:arms' });
+    k.bough(8, 14, 7); k.ent('chest', 11, 7, { item: 'arms', id: 'woods_lookout:arms' }); k.stand('plamp', 14, { foot: 7, dx: 4 });
     k.tree(28, { foot: 26, crown: false }); k.tree(52, { foot: 26, crown: false });
     for (const [x, y] of [[4, 6], [30, 3], [60, 5], [76, 8], [46, 9]]) k.feat('cn' + (x % 4), x * TILE, y * TILE);
     k.air(10, 70, 21, ['willowisp'], { max: 2 });
@@ -375,7 +376,7 @@ const BUILD = {
 // What breaks the ground up, laid over it on the tiles layer (r.over, src/world.js; frames in tools/art/woods.mjs): tufts
 // of grass standing over the lip, stones and roots breaking it, stones and roots bedded in the earth under it, and leaves
 // along every bough. Seeded by the room, never in a doorway, a river or on a slope, and only where the earth is whole.
-const OVER = { tf: [6, 18], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34] };   // variants, widest px
+const OVER = { tf: [6, 18], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34], es: [6, 24] };   // variants, widest px
 function dress(k) {
   const r = k.r, W = k.W, H = k.H, R = rng(hashStr(r.id + ':dress')), out = (r.over = []);
   const pick = (t) => t + Math.floor(R() * OVER[t][0]), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
@@ -389,6 +390,9 @@ function dress(k) {
   for (let x = 5 + Math.floor(R() * 10); x < W - 3; x += 12 + Math.floor(R() * 18)) { const t = R() < 0.5 ? 'lr' : 'lt', h = half(t); if (flat(x - h, x + h)) out.push({ k: pick(t), x: x * TILE + 8, y: r.surf[x] * TILE }); }
   for (let x = 4 + Math.floor(R() * 8); x < W - 3; x += 7 + Math.floor(R() * 12)) { const t = R() < 0.55 ? 'ec' : 'er', h = half(t), d = 1 + Math.floor(R() * 5), y = r.surf[x] + d;
     if (solidBox(x - h, x + h, y - 1, y + 2)) out.push({ k: pick(t), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 8) }); }
+  // small stones scattered through the whole depth of the earth, each at its own seeded place (never in rows)
+  for (let x = 3 + Math.floor(R() * 4); x < W - 3; x += 2 + Math.floor(R() * 5)) for (let d = 1 + Math.floor(R() * 2); d < 9; d += 2 + Math.floor(R() * 4)) { const y = r.surf[x] + d;
+    if (R() < 0.6 && solidBox(x - 1, x + 1, y, y + 1)) out.push({ k: pick('es'), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 12) }); }
   for (const [a, b, y] of r.boughs) for (let px = a * TILE + 10 + Math.floor(R() * 8); px < (b + 1) * TILE - 12; px += 18 + Math.floor(R() * 14)) if (r.at(Math.floor(px / TILE), y) === T.PLAT) out.push({ k: pick('bl'), x: px, y: y * TILE });
 }
 
@@ -400,6 +404,9 @@ function build(r) {
   r.air(0, 0, W - 1, H - 1);
   (BUILD[r.id] || ((kk) => kk.ground([['f', W]], 20)))(k);
   for (const [y, gap, o] of r.canopies) k.canopyNow(y, gap, o);
+  // the lowest leaves of the crowns and canopy: the moon keeps under them (src/world.js), so none eats into its disc
+  const LEAF = { crown: [115, 115, 115, 151, 151, 151], cn: [80, 100, 125, 80, 100, 125] };
+  r.leafLine = Math.max(0, ...r.feats.map((f) => { const m = /^(crown|cn)(\d)$/.exec(f.k); return m ? f.y + LEAF[m[1]][+m[2]] : 0; }));
   // the doorways: at the foot of each end of the room, four rows clear over the floor
   for (const l of r.links) {
     if (l.dir !== 'W' && l.dir !== 'E') continue;

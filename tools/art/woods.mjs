@@ -6,7 +6,7 @@
 // scaled bitmaps, texture in clusters, never single-pixel noise; the back is two or three steps under the walkables.
 import { Img, Atlas, hash, rng, clamp, lerp, fbm, bayer } from './px.mjs';
 import { ENV as E, FOES_BEASTS as FB, ZOMBIE as Z } from './palette.mjs';
-import { idx, cylTone } from './env.mjs';
+import { idx, cylTone, sky as nightSky, moon } from './env.mjs';
 import { LIGHT, OUTLINE } from './rig.mjs';
 
 const mod = (a, n) => ((a % n) + n) % n;
@@ -88,8 +88,7 @@ const outline = (img, c = OL) => img.outline(c);
 
 // ================================================================ the tileset: frames the composer needs
 function fill(v = 0) {
-  // earth under the grass, one of three: soil in hard bands of clods, a few dark stones bedded in clusters, broken root
-  // ends; 128 x 64 and seamless both ways (the room repeats it), so no small grid of the same pebble reads across a room
+  // earth under the grass, one of three: soil in hard bands and clods; 128 x 64 and seamless both ways
   const W = 128, H = 64, img = new Img(W, H), sd = 7 + v * 13;
   const f = (x, y) => fbm(x / 20, y / 13, sd, 3);
   const N = (x, y) => { const tx = x / W, ty = y / H; return f(x, y) * (1 - tx) * (1 - ty) + f(x - W, y) * tx * (1 - ty) + f(x, y - H) * (1 - tx) * ty + f(x - W, y - H) * tx * ty; };
@@ -98,14 +97,8 @@ function fill(v = 0) {
   // clods: soft lumps of the lighter earth, lit on their upper right
   for (let i = 0; i < 6 + v; i++) { const sx = Math.floor(r() * W), sy = Math.floor(r() * H), w = 6 + Math.floor(r() * 8), h = 3 + Math.floor(r() * 3);
     for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; P(sx + k, sy + j, idx(EA, 3 + (q < -0.3 && u > -0.2 ? 1 : 0) - (q > 0.5 ? 1 : 0))); } }
-  // stones: two or three together, of different sizes, dark and cold, a shadow under each
-  for (let g = 0; g < 3; g++) { const gx = Math.floor(r() * W), gy = Math.floor(r() * H), n = 2 + Math.floor(r() * 2);
-    for (let i = 0; i < n; i++) { const sx = gx + Math.floor((r() - 0.3) * 16), sy = gy + Math.floor((r() - 0.5) * 8), w = 4 + Math.floor(r() * (i ? 5 : 9)), h = 3 + Math.floor(r() * (i ? 2 : 4));
-      for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; P(sx + k, sy + j, idx(ST, 2 + (q < -0.35 && u > -0.3 ? 1 : 0) - (q > 0.45 || u < -0.6 ? 1 : 0))); }
-      for (let k = 1; k < w - 1; k++) P(sx + k, sy + h, EA[0]); } }
-  // broken roots: short runs two pixels thick, lit on top, that end in the earth
-  for (let i = 0; i < 3; i++) { let x = Math.floor(r() * W), y = Math.floor(r() * H); const len = 12 + Math.floor(r() * 18), d = r() < 0.5 ? -1 : 1;
-    for (let k = 0; k < len; k++) { x += d; if (hash(k >> 2, i, 4 + v) > 0.7) y += hash(k, i, 9) > 0.5 ? 1 : -1; P(x, y, RT[2]); P(x, y + 1, k > len - 4 ? RT[0] : RT[1]); } }
+  // (no stones or roots in the tile itself: a repeating tile sets them in rows; they are laid per room, each at its
+  // own seeded place, by src/woods.js dress: frames es, ec, er)
   return img;
 }
 function caveFill() {
@@ -208,10 +201,15 @@ function crownPic(shape, s, seed) {
 }
 for (let v = 0; v < 6; v++) F['crown' + v] = () => crownPic(v % 3, v < 3 ? 0.82 : 1.08, 40 + v * 11);
 // saplings and young trees, further back and darker: a slender trunk, a few leaf clumps
+// saplings choked in the shade of the great trees, further back and darker: a slender stem gone up bare, its twigs
+// forking out and up, lit along their moon side; no leaf mass (the moon's sky runs behind them, src/world.js)
 for (let v = 0; v < 3; v++) F['sap' + v] = () => { const h = 150 + v * 20, img = new Img(70, h);
   trunk(img, 35, 30, h, 8, { wb: 11, seed: 30 + v, b: 1 });
-  for (const [dx, dy, s] of [[-14, 34, 1], [12, 50, 2], [-8, 74, 3]]) { const x0 = 35, y0 = dy + 12; for (let i = 0; i < Math.abs(dx); i++) img.px(x0 + Math.sign(dx) * i, y0 - Math.round(i * 0.6), BK[2]); leaves(img, 35 + dx, dy, 13, 9, 80 + v * 7 + s, { b: 0, n: 7 }); }
-  leaves(img, 35, 22, 20, 18, 90 + v, { b: 0 }); outline(img, LF[0]); return [img, 35, h]; };
+  const twig = (x, y, dx, n, th) => { for (let i = 0; i < n; i++) { const X = Math.round(x + dx * i), Y = Math.round(y - i * 0.9); for (let j = 0; j < th - (i > n * 0.6 ? 1 : 0); j++) img.px(X + j, Y, j === th - 1 && dx > 0 ? BK[3] : BK[1]); }
+    return [Math.round(x + dx * n), Math.round(y - n * 0.9)]; };
+  for (const [dy, dx, n] of [[30, -0.7, 22], [44, 0.8, 26], [70, -0.9, 18], [92, 0.7, 16]]) { const [ex, ey] = twig(35, dy + (v * 4), dx, n + v * 2, 2); twig(ex, ey, dx * 0.4, 8, 1); twig(ex, ey, -dx * 0.6, 6, 1); }
+  { const [ex, ey] = twig(35, 32, 0.15, 24, 2); twig(ex, ey, 0.6, 8, 1); twig(ex, ey, -0.6, 7, 1); }
+  outline(img, LF[0]); return [img, 35, h]; };
 // the canopy along the top of a room (hangs from y 0): six masses of three widths, their rims broken, bellies ragged
 function canopyPic(v) {
   const s = [0.8, 1, 1.25][v % 3], W = Math.round(180 * s), img = new Img(W, Math.round(100 * s)), cx = W / 2, sd = 100 + v * 9;
@@ -267,6 +265,12 @@ for (let v = 0; v < 4; v++) F['ec' + v] = () => { const img = new Img(48, 22), r
     for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; img.px(sx + k, sy + j, idx(v & 1 ? EA : ST, (v & 1 ? 4 : 2) + (q < -0.35 && u > -0.3 ? 1 : 0) - (q > 0.4 || u < -0.6 ? 1 : 0))); }
     for (let k = 1; k < w - 1; k++) if (!img.a(sx + k, sy + h)) img.px(sx + k, sy + h, EA[0]); }
   return [img, 24, 0]; };
+// a stone or two in the earth, small: scattered thick by src/woods.js so no row of them repeats
+for (let v = 0; v < 6; v++) F['es' + v] = () => { const img = new Img(24, 12), r = rng(900 + v), n = 1 + (v % 2);
+  for (let i = 0; i < n; i++) { const w = 4 + Math.floor(r() * (i ? 4 : 8)), h = 3 + Math.floor(r() * (i ? 2 : 3)), sx = 2 + i * 9 + Math.floor(r() * 3), sy = 2 + Math.floor(r() * (8 - h));
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; img.px(sx + k, sy + j, idx(v > 3 ? EA : ST, (v > 3 ? 4 : 2) + (q < -0.35 && u > -0.3 ? 1 : 0) - (q > 0.45 || u < -0.6 ? 1 : 0))); }
+    for (let k = 1; k < w - 1; k++) if (!img.a(sx + k, sy + h)) img.px(sx + k, sy + h, EA[0]); }
+  return [img, 12, 0]; };
 // a root running through the earth, a fork off it
 for (let v = 0; v < 3; v++) F['er' + v] = () => { const w = 36 + v * 14, img = new Img(w, 18); let y = 6;
   for (let x = 0; x < w; x++) { if (hash(x >> 3, v, 61) > 0.62) y += hash(x, v, 62) > 0.5 ? 1 : -1; y = clamp(y, 3, 11); const th = x < 4 || x > w - 6 ? 2 : 3; for (let j = 0; j < th; j++) img.px(x, y + j, j === 0 ? RT[3] : j === th - 1 ? RT[0] : RT[1]); }
@@ -376,6 +380,10 @@ F.lookout = () => { const img = new Img(96, 72);
   for (let y = 0; y < 14; y++) for (let x = 2 + y; x < 94 - y; x++) img.px(x, y + 2, y === 0 ? BK[4] : idx(BK, 3 - (y > 8 ? 1 : 0)));
   for (let y = 54; y < 72; y++) for (let x = 60; x < 70; x++) img.px(x, y, idx(WD, 2 + (x > 66 ? 1 : 0)));   // a stool
   outline(img); return [img, 48, 72]; };
+// a hunter's lamp on a short pole, set on a perch only a relic reaches: seen from below, the hint that something is up there
+F.plamp = () => { const img = new Img(14, 34); for (let y = 8; y < 34; y++) { img.px(6, y, WD[2]); img.px(7, y, WD[3]); }
+  for (let y = 0; y < 9; y++) for (let x = 3; x < 11; x++) img.px(x, y, x === 3 || x === 10 || y === 0 || y === 8 ? IR[3] : E.flame[y < 4 ? 4 : 3]);
+  for (let x = 4; x < 10; x++) img.px(x, -1 + 0, IR[4]); outline(img); return { img, ox: 7, oy: 34, light: [0, -30] }; };
 // willow on the islet: a dead weeping willow, its strands down to the water
 F.willow = () => { const img = new Img(120, 150); trunk(img, 60, 40, 150, 14, { wb: 24, seed: 41, lean: (v) => (1 - v) * 8 });
   for (let k = 0; k < 14; k++) { const x0 = 18 + k * 6.5, top = 30 + Math.abs(k - 7) * 3, len = 50 + Math.floor(hash(k, 0, 41) * 40); for (let j = 0; j < len; j++) img.px(Math.round(x0 + Math.sin(j / 12) * 2), top + j, idx(MO, j < 6 ? 4 : 3 - (j > len - 10 ? 1 : 0))); }
@@ -490,14 +498,32 @@ function cityGlow(w, h, lvl) {
   const img = new Img(w, h), GL = [E.hall[2], E.hall[3], E.hall[4], E.bronze[3], E.bronze[4]], top = [3, 4, 5][lvl - 1];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const hx = 1 - clamp(Math.abs(x - w * 0.74) / (w * 0.62)), I = Math.pow(y / h, 1.7) * (0.3 + 0.7 * hx) * (0.72 + lvl * 0.14) * top - 0.2 + (bayer(x, y) - 0.5) * 0.9;
     if (I < 0.35) continue; img.px(x, y, GL[clamp(Math.floor(I), 0, top - 1)]); }
-  if (lvl === 3) { // the wall of the City State and its towers, far off, black against the glow
-    const wall = h - 22, sil = E.sky[1];
-    for (let x = Math.round(w * 0.38); x < w; x++) for (let y = wall; y < h; y++) img.px(x, y, sil);
-    for (const [tx, tw, th] of [[0.42, 14, 30], [0.55, 10, 18], [0.64, 18, 44], [0.8, 12, 26], [0.92, 16, 38]]) { const x0 = Math.round(w * tx);
-      for (let y = wall - th; y < wall; y++) for (let i = 0; i < tw; i++) img.px(x0 + i, y, sil);
-      for (let i = -1; i < tw + 1; i += 4) for (let j = 0; j < 3; j++) { img.px(x0 + i, wall - th - 3 + j, sil); img.px(x0 + i + 1, wall - th - 3 + j, sil); } } }
   return img;
 }
+// the City State of Phobos over the last of the wood (woods_end): its wall along a rise, drum towers, the roofs inside, the
+// castle's keep and spire over all, black against the glow, a few windows lit; the right edge of each mass takes a rim
+function cityLine(w, h) {
+  const img = new Img(w, h), K = E.sky[1], RIM = E.hall[2], WIN = [E.flame[2], E.flame[3]], base = h;
+  const box = (x0, x1, y0) => { for (let y = y0; y < base; y++) for (let x = x0; x < x1; x++) img.px(x, y, x === x1 - 1 ? RIM : K); };
+  const merlons = (x0, x1, y) => { for (let x = x0; x < x1 - 1; x += 4) for (let j = 1; j <= 3; j++) { img.px(x, y - j, K); img.px(x + 1, y - j, x + 1 === x1 - 1 ? RIM : K); } };
+  const roof = (cx, y, hw, hh) => { for (let j = 0; j < hh; j++) { const ww = Math.round(hw * (j / hh)); for (let x = cx - ww; x <= cx + ww; x++) img.px(x, y - hh + j, x === cx + ww ? RIM : K); } };
+  // roofs of the city, over the wall
+  for (const [x, y, hw, hh] of [[60, 58, 14, 12], [96, 54, 10, 14], [150, 60, 16, 10], [230, 56, 12, 14], [300, 58, 18, 12], [350, 52, 10, 16]]) { box(x - hw, x + hw + 1, y); roof(x, y, hw, hh); }
+  // the keep and its spire, the bell's tower of Phobos
+  box(176, 206, 30); merlons(176, 206, 30); box(186, 196, 14); roof(191, 14, 6, 22);
+  // the wall and its drum towers
+  const wall = h - 40; box(0, w, wall); merlons(0, w, wall);
+  for (const [x, tw, th] of [[20, 16, 26], [120, 18, 34], [258, 16, 24], [330, 20, 38], [400, 14, 22]]) { box(x, x + tw, wall - th); merlons(x, x + tw, wall - th); }
+  // windows, a few lit: two-by-two
+  for (const [x, y] of [[124, 60], [130, 74], [184, 44], [196, 56], [336, 62], [342, 76], [262, 70], [56, 66], [300, 70]]) { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) img.px(x + i, y + j, WIN[j]); }
+  return img;
+}
+// the night over the wood: the shared sky without its moon or the cloud across it (the wood's moon is its own sprite,
+// woods_moon, laid over the far trees so no crown or cloud ever eats into the disc), and the moon with its glare in three
+// flat bands, hard-edged, stepping out into the sky
+function woodsMoon(r = 27) { const G = [E.sky[6], E.sky[5], E.sky[4]], R2 = r + 14, img = new Img(R2 * 2, R2 * 2);
+  img.ellipse(R2, R2, R2, R2, (x, y) => { const d = Math.hypot(x + 0.5 - R2, y + 0.5 - R2) - r; return d <= 0 ? 0 : G[d <= 4 ? 0 : d <= 8 ? 1 : 2]; });
+  img.blit(moon(r), R2 - r, R2 - r); return img; }
 // near trunks: great dark boles, tapering up from a root flare, lit along their right edges, streaked with bark, a branch
 // stub or two; their tops are lost in the crowns' undersides (a dark leaf mass across the top of the band, its edges broken)
 function bgTrunk(img, cx, tw, y0, y1, seed) {
@@ -510,10 +536,14 @@ function bgTrunk(img, cx, tw, y0, y1, seed) {
       if (u > 0.12 && u < 0.86 && run < 0.22) t -= 1; else if (u > 0.45 && u < 0.88 && run > 0.88) t += 1;   // bark: dark furrows, lit ridges
       let c = NT[clamp(t, 0, 3)]; if (x === x1 - 1 && v < 0.92) c = rim; else if (x === x1 - 2) c = NT[2];
       img.px(mod(x, W), y, c); } }
+  // two or three long streaks down every bole: a lit ridge or a dark furrow, two pixels wide, so none reads as a flat slab
+  for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++) { const u0 = 0.3 + r() * 0.5, ya = Math.round(y0 + (y1 - y0) * r() * 0.5), len = Math.round((y1 - y0) * (0.25 + r() * 0.35)), lit = u0 > 0.55 && k !== 1;
+    for (let y = ya; y < Math.min(y1, ya + len); y++) { const v = (y - y0) / (y1 - y0), flare = v > 0.8 ? Math.pow((v - 0.8) / 0.2, 2) * tw * 1.3 : 0, ww = tw * (0.62 + 0.38 * v) + flare, lean = Math.sin(v * 2.2 + seed) * 3, x = Math.round(cx - ww / 2 + lean + ww * u0 + Math.sin(y / 23 + k) * 1.5);
+      for (let i = 0; i < 2; i++) img.px(mod(x + i, W), y, lit ? NT[i ? 2 : 3] : NT[0]); } }
   // branch stubs: short limbs reaching up and out, lit along their tops
   for (let k = 0; k < 1 + Math.floor(r() * 2); k++) { const sd = r() < 0.55 ? 1 : -1, ys = Math.round(y0 + (y1 - y0) * (0.12 + r() * 0.35)), len = 12 + Math.floor(r() * 10), ex = cx + sd * tw * (0.28 + 0.19 * ((ys - y0) / (y1 - y0)));
     for (let i = 0; i < len; i++) { const th = Math.max(3, Math.round(7 - (i / len) * 4)), x = Math.round(ex + sd * i), y = Math.round(ys - i * 0.55); for (let j = 0; j < th; j++) img.px(mod(x, W), y + j, j === 0 ? (sd > 0 ? NT[3] : NT[2]) : j === th - 1 ? NT[0] : NT[1]); }
-    if (r() < 0.6) leaves(img, mod(Math.round(ex + sd * len), W), Math.round(ys - len * 0.55) - 2, 7, 4, seed + k, { R: [LF[0], LF[0], LF[1], LF[1], LF[2], LF[2]], b: 2, n: 5, size: 3 }); }
+    r(); }   // (no leaf tuft on a stub: the moon rides behind these boles, and nothing leafy may cross its disc)
 }
 function nearTrunks(w, h, seed) { const img = new Img(w, h), r = rng(seed), top = 46;
   for (let x = 10; x < w; x += 90 + Math.floor(r() * 90)) { const tw = 26 + Math.floor(r() * 22), sd = seed * 31 + x; bgTrunk(img, x, tw, top - 4, h, sd); bgTrunk(img, x - w, tw, top - 4, h, sd); bgTrunk(img, x + w, tw, top - 4, h, sd); }
@@ -521,13 +551,14 @@ function nearTrunks(w, h, seed) { const img = new Img(w, h), r = rng(seed), top 
   const NR = [LF[0], LF[0], LF[0], LF[1], LF[1], LF[2]];
   for (let x = -20, k = 0; x < w + 20; x += 40 + Math.floor(r() * 34), k++) { const ry = 16 + Math.floor(r() * 12), cy = top - 8 + Math.floor(r() * 18), rx = 42 + Math.floor(r() * 24);
     for (const dx of [-w, 0, w]) { leaves(img, x + dx, cy, rx, ry, seed + k * 7, { R: NR, b: 2, n: Math.round(rx * ry / 12) }); fringe(img, x + dx, cy, rx, ry, seed + k * 7 + 3, { R: NR, b: 2 }); } }
-  // a few low boughs with leaves crossing between the boles
-  for (let k = 0; k < 3; k++) { const cx = Math.floor(r() * w), cy = 90 + Math.floor(r() * 60); for (const dx of [-w, 0, w]) { leaves(img, cx + dx, cy, 34, 11, seed + 50 + k, { R: NR, b: 2, n: 30 }); fringe(img, cx + dx, cy, 34, 11, seed + 60 + k, { R: NR, b: 2 }); } }
+  // a few low boughs with leaves crossing between the boles, low, under the moon's sky
+  for (let k = 0; k < 3; k++) { const cx = Math.floor(r() * w), cy = 200 + Math.floor(r() * 40); for (const dx of [-w, 0, w]) { leaves(img, cx + dx, cy, 34, 11, seed + 50 + k, { R: NR, b: 2, n: 30 }); fringe(img, cx + dx, cy, 34, 11, seed + 60 + k, { R: NR, b: 2 }); } }
   return img; }
-// the foreground, over everything: a bole at the left of a 640 wide band, fern sprays along its foot, leaves hanging at the top
+// the foreground, over everything: a bole at the left of a 640 wide band, tall enough to leave the top of any view, fern
+// sprays along its foot
 function fore(w, h) { const img = new Img(w, h);
   for (let y = 0; y < h; y++) for (let i = 0; i < 40; i++) { const u = i / 40; img.px(30 + i, y, u > 0.9 ? BK[1] : (hash(i >> 1, y >> 3, 9) < 0.2 && u > 0.2 ? BK[1] : BK[0])); }
-  leaves(img, 50, 14, 70, 24, 901, { R: [LF[0], LF[0], LF[0], LF[1], LF[1], LF[1]], b: 2 }); fringe(img, 50, 14, 70, 24, 902, { R: [LF[0], LF[0], LF[0], LF[1], LF[1], LF[1]], b: 2 });
+  // (no leaf mass on it: the bole goes up out of the top of the view, so nothing leafy crosses the moon's disc)
   // ferns: fronds as arcs of leaflets from the bottom edge
   for (const [x0, s, len] of [[6, 1, 46], [90, -1, 40], [100, 1, 52], [380, 1, 44], [410, -1, 38]]) for (let k = 0; k < len; k++) { const x = x0 + s * k, y = h - 2 - Math.round(Math.sin((k / len) * Math.PI * 0.9) * len * 0.55); img.px(x, y, LF[1]); if (k % 3 === 0) for (let j = 1; j < 6 - k / 12; j++) { img.px(x + s * Math.round(j * 0.4), y + j, LF[0]); img.px(x - s * Math.round(j * 0.2), y - j, LF[1]); } }
   return img; }
@@ -539,7 +570,8 @@ export function bakeWoodsSky() {
     woods_fog: fogBank(512, 90, 1),
     woods_mid: forestLine(512, 190, 7, { R: [LF[0], LF[0], LF[1], LF[2], E.sky[4], E.sky[5]], b: 2, gap: 34, hMin: 40, hVar: 56, tw: 10, crown: 32, ground: 16, rim: true, mist: 22 }),
     woods_near: nearTrunks(512, 300, 11),
-    woods_fore: fore(640, 200),
+    woods_fore: fore(640, 420),
+    woods_night: nightSky(512, 288, { moonY: -400 }), woods_moon: woodsMoon(), woods_city: cityLine(420, 120),
     woods_glow1: cityGlow(640, 150, 1), woods_glow2: cityGlow(640, 150, 2), woods_glow3: cityGlow(640, 150, 3),
   };
 }

@@ -345,6 +345,9 @@ export function drawLiquidsBack(ctx, cx, cy) {
       ctx.fillStyle = WOOD_W[1]; ctx.fillRect(x0 + x, y0 + b1 + d1, Math.min(8, w - x), h - b1 - d1);
       if (!wade) { ctx.fillStyle = WOOD_W[2]; ctx.fillRect(x0 + x, y0 + b2 + d2, Math.min(8, w - x), h - b2 - d2); } }
     // the moon on the water: short bars under it, wide near the surface and narrowing down, trembling
+    // the bed: the deepest water darkens again over it (a last hard band), and silt hangs in it, drifting
+    if (!wade && h > 40) { const b3 = h - 7; for (let x = 0; x < w; x += 8) { const d3 = ((l.x0 * TILE + x) >> 3) % 2; ctx.fillStyle = '#04030c'; ctx.fillRect(x0 + x, y0 + b3 + d3, Math.min(8, w - x), h - b3 - d3); }
+      ctx.fillStyle = WOOD_W[1]; for (let k = 0; k < w / 28; k++) { const sx = (k * 53 + Math.round(G.tick * 0.12) + (k % 3) * 17) % w, sy = b2 + 3 + ((k * 11 + (G.tick >> 4)) % Math.max(1, h - b2 - 12)); ctx.fillRect(x0 + sx, y0 + sy, Math.min(3, w - sx), 1); } }
     for (let mx = 401; mx < G.ww + 40; mx += 512) { if (mx < x0 - 20 || mx > x0 + w + 20) continue;
       for (let j = 0, y = 4; y < Math.min(h - 3, wade ? 12 : 44); j++, y += 3) { const bw = Math.max(3, 14 - j * 1.4 + Math.sin(G.tick * 0.07 + j * 1.7) * 2), bx = Math.round(mx - bw / 2 + Math.sin(G.tick * 0.05 + j * 2.3) * 2);
         const a = Math.max(x0, bx), e = Math.min(x0 + w, Math.round(bx + bw)); if (e <= a) continue; ctx.fillStyle = j < 2 ? WOOD_M[1] : j < 5 ? WOOD_M[0] : j < 8 ? WOOD_S[2] : WOOD_S[1]; ctx.fillRect(a, y0 + y, e - a, 1); } }

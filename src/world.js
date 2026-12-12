@@ -211,7 +211,7 @@ export function drawSky(ctx, cx, cy) {
     // The trek changes as it goes (src/woods.js wsky): open sky by the town, the mist thickening toward the city, and in
     // the last rooms the glow of Phobos low in the east (anchored to the right of the view, like the moon to its place)
     const lift = G.rh - G.wh - cy, o = G.room.wsky || {}, mist = o.mist || 0, glow = o.glow && S['woods_glow' + o.glow];
-    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    const N = S.woods_night || S.night; for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.02);
     if (o.open) tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
     if (glow) ctx.drawImage(glow.img, G.ww - glow.w, Math.round(G.wh - 66 - glow.h + lift * 0.08));
@@ -219,6 +219,12 @@ export function drawSky(ctx, cx, cy) {
     tileX(ctx, S.woods_mist, -cx * 0.12 - t * 0.05, G.wh - 92 + lift * 0.14);
     if (mist >= 1 && S.woods_mist2) tileX(ctx, S.woods_mist2, -cx * 0.16 - t * 0.08 + 170, G.wh - 124 + lift * 0.18);
     tileX(ctx, S.woods_mid, -cx * 0.22, G.wh - 214 + lift * 0.24);
+    // the moon, whole: over the far and middle trees and every cloud, under the near boles and the room's own crowns,
+    // which keep above it (src/woods.js leafLine: it sinks below their lowest leaves, and is not shown high in a tall room, among the crowns)
+    if (S.woods_moon && S.woods_night) { const m = S.woods_moon, my0 = Math.max(34, Math.round(G.wh - 178 + lift * 0.1)), my = Math.max(my0, (G.room.leafLine || 0) + (m.h >> 1) + 2 - cy); if (my - my0 <= 48) for (let mx = 401; mx < G.ww + m.w; mx += 512) ctx.drawImage(m.img, mx - (m.w >> 1), my - (m.h >> 1)); }
+    // Phobos itself at the end of the trek, where the last trees thin: its wall and towers over the middle wood, slid in
+    // from the east so it stands whole at the right of the view when he reaches the room's east end, where the gate is
+    if (o.city && S.woods_city) { const c = S.woods_city; ctx.drawImage(c.img, Math.round(G.ww - c.w + Math.max(0, G.rw - G.ww - cx) * 0.12), Math.round(G.wh - 50 - c.h + lift * 0.26)); }
     if (mist >= 2 && S.woods_fog) tileX(ctx, S.woods_fog, -cx * 0.3 - t * 0.06, G.wh - 100 + lift * 0.32);
     tileX(ctx, S.woods_near, -cx * 0.4, G.wh - S.woods_near.h + 10 + lift * 0.42);
     if (mist >= 3 && S.woods_fog) tileX(ctx, S.woods_fog, -cx * 0.45 - t * 0.1 + 256, G.wh - 74 + lift * 0.46);
