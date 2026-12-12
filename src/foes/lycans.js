@@ -36,7 +36,7 @@ function sighted(e, F) { if (!e.howled && F.seen(e, -20) && level(e, F, 60)) { e
 
 export default family('lycans', 'The Lycans', {
   lycan: {
-    name: 'Gallowswood Lycan', areas: ['woods'], hp: 34, atk: 10, def: 1, xp: 16, gold: [2, 6], w: 9, h: 46, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], resist: ['dark'], reel: 4,
+    name: 'Gallowswood Lycan', areas: ['woods'], hp: 34, atk: 10, def: 1, xp: 16, gold: [2, 6], w: 11, h: 60, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], resist: ['dark'], reel: 4,
     think(e, F) {
       if (perched(e, F) || swipe(e, F) || spring(e, F, 4.4, 3.2)) return;
       if (e.state === 'howl') { if (once(e, F) === 0) F.sfx('groan'); done(e, F, 20); return; }
@@ -48,7 +48,7 @@ export default family('lycans', 'The Lycans', {
     },
   },
   moonhowler: {
-    name: 'Moonhowler', areas: ['woods'], hp: 70, atk: 13, def: 2, xp: 40, gold: [6, 14], w: 12, h: 60, spawn: 'edge', touch: 0.6, weak: ['holy', 'fire'], resist: ['dark', 'crush'], rare: 0.5, reel: 2,
+    name: 'Moonhowler', areas: ['woods'], hp: 70, atk: 13, def: 2, xp: 40, gold: [6, 14], w: 14, h: 74, spawn: 'edge', touch: 0.6, weak: ['holy', 'fire'], resist: ['dark', 'crush'], rare: 0.5, reel: 2,
     think(e, F) {
       if (swipe(e, F) || spring(e, F, 5.2, 3.6)) return;
       // the howl calls the wolves: two at most at a time, out of the trees on either side of him
@@ -65,7 +65,7 @@ export default family('lycans', 'The Lycans', {
     },
   },
   lycanwhelp: {
-    name: 'Lycan Whelp', areas: ['woods'], hp: 14, atk: 7, def: 0, xp: 7, gold: [1, 3], w: 8, h: 20, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], reel: 8,
+    name: 'Lycan Whelp', areas: ['woods'], hp: 14, atk: 7, def: 0, xp: 7, gold: [1, 3], w: 10, h: 26, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], reel: 8,
     // all fours always: it darts in, snaps and skips back out of reach
     think(e, F) {
       if (perched(e, F) || spring(e, F, 3.4, 2.6)) return;

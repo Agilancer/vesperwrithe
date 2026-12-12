@@ -10,6 +10,8 @@
 import { Img, C, grid, clamp, lerp, Atlas, hash, bayer } from '../px.mjs';
 import { Frame, ribbon, dir, add, sub, vlerp, len, ikp, blend, LIGHT, OUTLINE } from '../rig.mjs';
 import { ENV, HERO, GORE, FOES_ELEMENTS as E } from '../palette.mjs';
+import { solve as heroSolve, bodyPt, edgeAt, planes, headSet, B0 as HB0, STAND as HSTAND } from '../folkrig.mjs';
+import { band as hband } from '../rig.mjs';
 
 export { C, grid, clamp, lerp, hash, bayer, dir, add, sub, vlerp, len, ikp, blend, LIGHT, OUTLINE, ENV, HERO, GORE, E };
 export const WHITE = C('#ffffff'), VOID = C('#0e0814');
@@ -321,3 +323,122 @@ export const trail = (a) => (-Math.sin((a * Math.PI) / 180) < 0 ? 1 : -1);
 export const down = (o) => ({ hip: [2, 4.5], lean: 88, curl: 0, ha: 12, anT: [24, 1], afT: [21, 1], fn: [-14, 0.5, 0], ff: [-16, 0.5, 0], ...o });
 export const bipedDeath = (H, d, o = {}) => [fr(5, { hip: [-2, H], lean: -10, curl: -8, ha: -18, an: [120, 30], af: [100, 30], mo: 1, jaw: 20, ...o.a }), fr(7, { hip: [-1, H * 0.65], lean: 20, curl: 12, ha: 4, an: [30, 20], af: [20, 20], fn: [5, 0, 0], ff: [-4, 0, 0], ...o.b }),
   fr(6, { hip: [0, H * 0.4], lean: 50, curl: 12, ha: 8, an: [60, 10], af: [50, 10], fn: [-6, 0, 0], ff: [-8, 0, 0], ...o.b }), fr(30, d), ...fade(fr(5, d))];
+
+
+// ================================================================================================ kin of the hero
+// Beside the biped above (which the deep, the drakes, the demons, the frost and the sky keep as it is): a body of the
+// HERO'S construction for the things of the Gallowswood that are, or were, men (ghouls, lycans, the river folk). His
+// skeleton (tools/art/folkrig.mjs solve: the same torso, shoulders at his places, his three-quarter view), limbs in his
+// hard bands with a lit edge and a shadow edge, separation lines, hands pixelled as grids and mirrored (never turned),
+// heads pixelled on grids of his head's size. What is monstrous is built on to that: a longer forearm, a deeper chest,
+// a wolf's leg that stands on its toes, a webbed foot.
+export { planes, bodyPt, edgeAt, HB0, HSTAND, hband, heroSolve };
+const ixr = (R, i) => R[clamp(i, 0, R.length - 1)];
+// ---- hands: H h d = lit, mid, shade of the skin; c = the claw; w = web. Drawn pointing level (r), down (d) and on the
+// diagonal (dr); the other five ways are mirror images.
+export const PAWS = {
+  claw: { d: ['.Hhd.', 'Hhhdd', 'hhhdd', 'c.c.c', 'c.c.c'], r: ['.Hh.cc', 'Hhhh..', 'hhhdcc', 'hhdd..', '.dd.cc'], dr: ['.Hh...', 'Hhhhc.', 'hhhd.c', '.ddhc.', '..c..c', '...c..'] },
+  rake: { d: ['.Hhd.', 'Hhhdd', 'hhhdd', 'c.c.c', 'c.c.c', 'c.c.c'], r: ['.Hh.ccc', 'Hhhh...', 'hhhdccc', 'hhdd...', '.dd.ccc'], dr: ['.Hh....', 'Hhhhc..', 'hhhd.c.', '.ddhc.c', '..c.c..', '...c.c.', '.....c.'] },   // the claws spread for the blow
+  paw: { d: ['.HHhd.', 'HHhhdd', 'Hhhhdd', 'hhhddd', 'c.cc.c', 'c.c..c'], r: ['.HHh.c.', 'HHhhhcc', 'Hhhhh..', 'hhhddcc', 'hhddd..', '.ddd.cc'], dr: ['.HHh...', 'HHhhh.c', 'Hhhhhc.', 'hhhhd.c', '.hddhc.', '..c.c..', '.c..c..'] },   // a wolf's hand: broad, padded, hooked
+  web: { d: ['.Hhd.', 'Hhhdd', 'hwhwd', 'hwhwh', 'h.h.h'], r: ['.Hhhhh', 'Hhhww.', 'hhhhhh', 'hddww.', '.ddhhh'], dr: ['.Hh...', 'Hhhhh.', 'hhhwwh', '.hwhw.', '.hwwh.', '..h.h.'] },   // long fingers with skin between them
+  slack: { d: ['Hhd', 'Hhd', 'hhd', 'hhd', '.d.'], r: ['HHHh.', 'hhhhd', 'ddd..'], dr: ['Hh..', 'hHh.', '.hhd', '..dd'] },
+};
+const flipRows = (rows, fx, fy) => { let r = rows.map((q) => (fx ? [...q.padEnd(Math.max(...rows.map((z) => z.length)), '.')].reverse().join('') : q)); if (fy) r = r.reverse().map((q) => q.replace(/[Hd]/g, (c) => (c === 'H' ? 'd' : 'H'))); return r; };
+const PAWC = new Map();
+export function pawImg(shape, u, R, far, claw, web) {
+  const a = (Math.atan2(u[1], u[0]) * 180) / Math.PI, o = ((Math.round(a / 45) % 8) + 8) % 8, H = PAWS[shape] || PAWS.claw, key = shape + o + far + R[0] + R[R.length - 1] + (claw ? claw[0] : 0) + (web ? web[0] : 0);
+  if (PAWC.has(key)) return PAWC.get(key);
+  const rows = [flipRows(H.r, 0, 0), flipRows(H.dr, 0, 0), H.d, flipRows(H.dr, 1, 0), flipRows(H.r, 1, 0), flipRows(H.dr, 1, 1), flipRows(H.d, 0, 1), flipRows(H.dr, 0, 1)][o];
+  const n = R.length - 1, f = far ? 1 : 0, C2 = claw || R, W2 = web || R, im = grid(rows, { H: ixr(R, n - f), h: ixr(R, n - 1 - f), d: ixr(R, n - 2 - f), c: ixr(C2, C2.length - 1 - f), w: ixr(W2, W2.length - 2 - f) });
+  PAWC.set(key, im); return im;
+}
+// ---- heads: grids on his skull (ten columns by eleven rows from the crown to the jaw, the neck under column 10; a
+// muzzle or a crest may run wider). set = { shut: rows, open: rows } (the jaw dropped): each cut to three angles by
+// sliding rows (folkrig headSet) and laid on its side by a quarter turn for a body lying on its back.
+export function beastHead(set, legend, o = {}) {
+  const pivot = o.pivot || [10, 11], out = {};
+  for (const [m, rows] of Object.entries(set)) {
+    const H = headSet(rows, legend, { n: {}, ...(o.faces || {}) }, pivot, { top: o.top ?? 3, jaw: o.jaw ?? 8 }), w = Math.max(...rows.map((r) => r.length));
+    const side = Array.from({ length: w }, (_, r) => rows.map((row) => row[w - 1 - r] || '.').join(''));
+    H.tilt.lie = {}; for (const [fk, map] of Object.entries({ n: {}, ...(o.faces || {}) })) H.tilt.lie[fk] = grid(side, { ...legend, ...map });
+    H.liePivot = [pivot[1], w - 1 - pivot[0]]; out[m] = H;
+  }
+  return out;
+}
+// the old biped's pose words (hip, lean, curl, an / af, anT / afT, fn / ff, ha...) on his skeleton: s scales the old
+// body's lengths to his, ank is his ankle's height; a body still under the earth keeps its legs under it
+export function fromBiped(p, s, o = {}) {
+  const ank = o.ank ?? 3, hh = p.hip[1] * s, deep = hh < (o.deep ?? 8), ft = (q, d) => { q = q || d; return deep ? [q[0] * s, hh - (o.leg ?? 24), 0] : [q[0] * s, ank + q[1] * s, q[2] || 0]; }, tg = (q) => (q ? [q[0] * s, -q[1] * s] : undefined);
+  return { ...p, hip: [p.hip[0] * s, hh], lean: (p.lean || 0) + (p.curl || 0) * (o.curl ?? 0.6), an: p.an || [10, 10], af: p.af || [-10, 10], hnA: tg(p.anT), hfA: tg(p.afT), elN: p.anT ? p.anT[2] : undefined, elF: p.afT ? p.afT[2] : undefined,
+    fn: ft(p.fn, [3, 0, 0]), ff: ft(p.ff, [-3, 0, 0]), air: p.air || deep || undefined, hd: (p.ha || 0) + ((p.lean || 0) + (p.curl || 0) - (o.level ?? 40)) * (o.nod ?? 0.5) };
+}
+// K: { B (his build: folkrig B0 with torso, ua, fa, th, sh, wd, k, belly, tk (the trunk's scale)), R: { skin, arm, leg,
+//   claw, web }, si (the skin's body step), aw / lw (limb widths as a share of his), torso(c) (colours a cell of his
+//   trunk: c = { u, v, back, front, e, p }), head: beastHead(...), mouth(p) -> 'shut' | 'open', hand(p, far) -> a PAWS
+//   shape, leg: 'man' | 'wolf' | 'frog', foot(k, T, leg, far, p), hooks back / lower / mid / over / front (k, g, p, T) }
+export function kin(k, K, p, o = {}) {
+  const B = K.B, F = k.F, g = heroSolve(p, B), T = (q) => F.P(q), R = K.R, S = R.skin, sep = K.sep ?? S[0], kk = B.k || 1, tk = B.tk || 1;
+  g.at = (u, v = 0) => bodyPt(g, u * tk, v * tk);
+  const si = K.si ?? clamp(Math.floor((S.length - 1) / 2), 1, S.length - 2);
+  const arm = (a, far) => { const L = k.L, RA = R.arm || S, d = sub(a.hand, a.el), dl = len(d) || 1, u = [d[0] / dl, d[1] / dl], i = clamp(si - (far ? 1 : 0), 0, RA.length - 2), sh = hband(RA, i, far ? { hi: 0.55, lo: 0.3 } : { hi: 0.6, lo: 0.34 }), m = kk * (K.aw || 1);
+    const w = (far ? [5, 4.6, 3.8, 3.2] : [6.6, 5.4, 4.2, 3.4]).map((v) => v * m);
+    ribbon(L, [T(add(a.sh, [0, 0.3])), T(vlerp(a.sh, a.el, 0.4)), T(a.el)], [w[0], w[1], w[2]], sh);
+    ribbon(L, [T(a.el), T(vlerp(a.el, a.hand, 0.45)), T(add(a.hand, u, -1))], [w[2], w[2] * (K.fore ?? 1), w[3]], sh);
+    if (K.armOver) K.armOver(k, a, u, far, p, T);
+    const im = pawImg(K.hand ? K.hand(p, far) : 'claw', u, R.hand || S, far, R.claw, R.web), c = T(add(a.hand, u, K.handOff ?? 1.6)); L.blit(im, Math.round(c[0] - im.w / 2), Math.round(c[1] - im.h / 2));
+    if (!far) { const q = T(add(a.sh, [0.5, -2.2 * m])); L.px(q[0], q[1], ixr(RA, i + 2)); const q2 = T(add(a.sh, [1.5, -1.6 * m])); L.px(q2[0], q2[1], ixr(RA, i + 1)); } };
+  const leg = (l, far) => { const L = k.L, RL = R.leg || S, i = clamp(si - (far ? 1 : 0), 0, RL.length - 2), m = kk * (K.lw || 1), sh = hband(RL, i, { hi: 0.45, lo: 0.4 });
+    if (K.leg === 'wolf') {   // on its toes: the thigh forward to the stifle, the shin back to the hock, the long foot down to the pad
+      ribbon(L, [T(l.root), T(vlerp(l.root, l.knee, 0.5)), T(l.knee)], [8.4 * m, 7.6 * m, 5.4 * m], sh);
+      ribbon(L, [T(l.knee), T(vlerp(l.knee, l.hock, 0.5)), T(l.hock)], [5.6 * m, 4.6 * m, 3.4 * m], sh);
+      ribbon(L, [T(l.hock), T(l.ankle)], [3.4 * m, 3 * m], hband(RL, i, { hi: 0.5, lo: 0.3 }));
+    } else {
+      ribbon(L, [T(l.root), T(vlerp(l.root, l.knee, 0.45)), T(l.knee)], [7.2 * m, 6.4 * m, 5.2 * m], sh);
+      ribbon(L, [T(l.knee), T(vlerp(l.knee, l.ankle, 0.4)), T(l.ankle)], [5.2 * m, 5 * m * (K.calf ?? 1), 3.8 * m], sh);
+    }
+    if (K.legOver) K.legOver(k, l, far, p, T);
+    K.foot(k, T, l, far, p, i);
+    if (!far) { const d = sub(l.ankle, l.knee), n = [-d[1], d[0]], nl = len(n) || 1, bk = n[0] <= 0 ? 1 : -1, q = T(add(l.knee, n, (-bk * 1.5) / nl)); L.px(q[0], q[1], ixr(RL, i + 1)); } };
+  // a wolf's leg: his two-bone solve reaches the hock (above and behind the pad), and the foot runs from there to the toes
+  if (K.leg === 'wolf') for (const l of [g.legN, g.legF]) {
+    const src = l === g.legN ? p.fn : p.ff, pad = [src[0], -Math.max(src[1], p.air ? -99 : 1.2)], a = ((src[2] || 0) * Math.PI) / 180, mt = (K.meta ?? 10) * tk, hock = [pad[0] - Math.cos(a) * mt * 0.42 - Math.sin(a) * mt * 0.5, pad[1] - Math.cos(a) * mt * 0.9 + Math.sin(a) * mt * 0.3];
+    const r = ikp(l.root, hock, B.th, B.sh, p.kw ?? -1); l.knee = r.mid; l.hock = r.end; l.ankle = add(r.end, sub(pad, hock)); }
+  if (K.back) k.part(() => K.back(k, g, p, T), { sep: K.backSep ?? sep });
+  const farArm = () => arm(g.armF, true);
+  if (!p.afFront) k.part(farArm, { sep });
+  k.part(() => leg(g.legF, true), { sep }); k.part(() => leg(g.legN, false), { sep });
+  if (K.lower) k.part(() => K.lower(k, g, p, T), { sep: K.lowerSep ?? sep });
+  k.part(() => { const br = p.br || 0, wd = B.wd || 0, belly = B.belly || 0, c0 = F.P(bodyPt(g, 8 * tk, 0)), r = 22 * tk + 8 + wd;
+    k.L.fill(c0[0] - r, c0[1] - r, c0[0] + r, c0[1] + r, (x, y) => {
+      const w = [x + 0.5 - F.ox - g.hip[0], y + 0.5 - F.oy - g.hip[1]], u = (w[0] * g.up[0] + w[1] * g.up[1]) / tk, v = (w[0] * g.fr[0] + w[1] * g.fr[1]) / tk;
+      if (u < -1.6 || u > 17.6) return 0;
+      const sh = 6.2 + br * 0.4 + wd;
+      const back = (u < 4 ? -5 : u < 11 ? lerp(-5, -6, (u - 4) / 7) : u < 13 ? lerp(-6, -6.8, (u - 11) / 2) : u < 15.6 ? -6.8 : lerp(-6.8, -3.6, (u - 15.6) / 2)) - (u < 15.6 ? wd * (K.hump ? clamp(u / 9) : 1) : wd * clamp((17.6 - u) / 2));
+      const front = (u < 4 ? 4.4 : u < 13 ? lerp(4.4, 5.4 + br * 0.4, (u - 4) / 9) : u < 15.8 ? lerp(5.4 + br * 0.4, sh - wd, (u - 13) / 2.8) : lerp(sh - wd, 4, (u - 15.8) / 1.8)) + (u < 15.8 ? wd * (K.chest ? clamp((u - 2) / 8) : 1) : wd * clamp((17.6 - u) / 1.8)) + belly * Math.max(0, 1 - ((u - 6) / 6) ** 2);
+      if (v < back || v > front) return 0;
+      return K.torso({ u, v, back, front, e: edgeAt(u, 0, 0), p, x, y });
+    }); }, { sep });
+  if (K.mid) k.part(() => K.mid(k, g, p, T), { sep: K.midSep ?? sep });
+  if (!o.noHead) {
+    const hd = p.hd || 0, hk = p.headK || (p.lie ? 'lie' : hd < -14 ? 'up' : hd > 12 ? 'down' : 'level'), H = K.head[K.mouth ? K.mouth(p) : 'shut'] || K.head.shut, tl = H.tilt[hk], im = tl[p.face || 'n'] || tl.n, pv = hk === 'lie' ? H.liePivot : H.pivot;
+    const hb = T(add(add(add(g.neck, g.up, (K.neckUp ?? 3.3) * tk), g.fr, (K.neckFr ?? 0.6) * tk), [p.hx || 0, p.hy || 0])), hx = Math.round(hb[0] - pv[0]), hy = Math.round(hb[1] - pv[1]);
+    if (K.neck !== false) k.part(() => ribbon(k.L, [T(add(add(g.neck, g.up, -1.5), g.fr, 0.4)), T(add(add(g.neck, g.up, 4.6 * tk), g.fr, 0.8))], [(K.neckW ?? 5) * kk + 0.6, (K.neckW ?? 5) * kk], (s2) => ixr(S, si + (s2 < -0.3 ? -1 : s2 > 0.5 ? 1 : 0)), { flat: true }));
+    k.part(() => { k.L.blit(im, hx, hy); if (K.headOver) K.headOver(k, g, p, T, [hx - F.ox, hy - F.oy], hk); }, { sep: K.headSep ?? sep });
+    g.headAt = [hx - F.ox, hy - F.oy]; g.hk = hk;
+    if (K.fire) { const q = K.fire[hk] || K.fire.level; k.mark('fire', [hx - F.ox + q[0], hy - F.oy + q[1]]); }
+  }
+  if (K.over) k.part(() => K.over(k, g, p, T), { sep: K.overSep ?? sep });
+  if (p.afFront) k.part(farArm, { sep, sepAll: true });
+  k.part(() => arm(g.armN, false), { sep });
+  if (K.near) k.part(() => K.near(k, g, p, T), { sep: INK, sepAll: true });
+  if (K.front) k.part(() => K.front(k, g, p, T));
+  return g;
+}
+// his foot, bare: the heel, the arch, the toes, rasterised at the pitch the pose asks (as his boot is), with claws or a
+// web at the toe. o: len (6.4 his), claws (ramp), web (ramp)
+export function bareFoot(k, T, l, far, R, i, o = {}) {
+  const a = (l.pitch * Math.PI) / 180, fa = [Math.cos(a), Math.sin(a)], fb = [-fa[1], fa[0]], Ln = o.len ?? 6.4, Q = (x, y) => T(add(add(l.ankle, fa, x), fb, y)), A = T(l.ankle);
+  const pts = o.web ? [Q(-2.2, -1.2), Q(2, -1.4), Q(Ln * 0.6, -0.4), Q(Ln + 2.4, 1.4), Q(Ln + 2.6, 3), Q(-2.5, 3)] : [Q(-2.2, -1.2), Q(2, -1.4), Q(Ln, 1.3), Q(Ln + 0.2, 3), Q(-2.5, 3)];
+  k.L.poly(pts, (x, y) => { const w = sub([x + 0.5, y + 0.5], A), lx = w[0] * fa[0] + w[1] * fa[1], ly = w[0] * fb[0] + w[1] * fb[1]; if (o.web && lx > Ln * 0.5) return ly > 2 ? ixr(o.web, 1) : (Math.floor(lx - Ln * 0.5) % 3 === 0 ? ixr(R, i + 1) : ixr(o.web, 3 - (far ? 1 : 0))); return ly > 2 ? ixr(R, i - 1) : lx > 3 && ly < 1.9 ? ixr(R, i + 1) : ixr(R, i); });
+  if (o.claws) for (const d of [0.4, 2.2]) { const q = Q(Ln + d, 2.4); k.L.px(q[0], q[1], ixr(o.claws, o.claws.length - 1 - (far ? 1 : 0))); }
+}
