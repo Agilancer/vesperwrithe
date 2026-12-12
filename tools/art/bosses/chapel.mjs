@@ -14,35 +14,35 @@ const HB = B1.habit, WM = B1.wimple, PC = B1.porcelain, HL = B1.hollow, GD = E.g
 const D = { WAIST: 54, NECK: 50, UA: 25, FA: 23, LO: 46, HI: 84 };
 
 // ---------------------------------------------------------------- skeleton
-// pose: lean (the habit's tilt from the hem, + forward), nod, sway (the hem's ripple phase), hN / hF (the hands, in
+// pose: lean (the habit's tilt from the hem, + forward), grip (how far up the staff her hand holds it), nod, sway (the hem's ripple phase), hN / hF (the hands, in
 // frame space, origin at the hem's foot), cr (the crozier's rig angle through the near hand, its foot below the hand),
 // mask: 0 whole, 1 cracked, 2 gone (the hollow, with the bell swung to bell degrees), glow
 function solve(p) {
-  const hem = [0, 0], u1 = dir(180 - p.lean), waist = add(hem, u1, D.WAIST), u2 = dir(180 - p.lean - (p.curl || 0)), neck = add(waist, u2, D.NECK);
+  const fold = p.fold || 0, hs = 1 - 0.72 * fold, hem = [0, 0], u1 = dir(180 - p.lean), waist = add(hem, u1, D.WAIST * hs), u2 = dir(180 - p.lean - (p.curl || 0)), neck = add(waist, u2, D.NECK * (1 - 0.5 * fold));
   const f2 = [-u2[1], u2[0]], shN = add(add(neck, u2, -9), f2, 3), shF = add(add(neck, u2, -9), f2, -6);
   const arm = (sh, t) => { const r = ikp(sh, t, D.UA, D.FA, 1); return { sh, el: r.mid, hand: r.end }; };
   const headA = 180 - p.lean - (p.curl || 0) - (p.nod || 0);
-  return { hem, waist, neck, u1, u2, f2, headA, head: add(neck, u2, -2), armN: arm(shN, p.hN), armF: arm(shF, p.hF) };
+  return { hs, fold, top: D.WAIST * hs + D.NECK * (1 - 0.5 * fold) - 4, hem, waist, neck, u1, u2, f2, headA, head: add(neck, u2, -2), armN: arm(shN, p.hN), armF: arm(shF, p.hF) };
 }
 
 // ---------------------------------------------------------------- parts
 // the habit: a long bell of black wool from the shoulders to a tattered hem, the scapular down its front, the cord and
 // the beads at the waist. In the hem's own frame: s up from the hem, t forward
 function habit(L, g, p) {
-  const A = axes(g.hem, 180 - p.lean), top = D.WAIST + D.NECK - 4, ph = p.sway || 0;
+  const A = axes(g.hem, 180 - p.lean), top = g.top, wst = D.WAIST * g.hs, sp = 1 + 0.7 * g.fold, ph = p.sway || 0;
   const jag = (t) => 3 + 7 * Math.abs(Math.sin(t * 0.42 + ph)) + 3 * Math.abs(Math.sin(t * 1.1 - ph * 1.7));
-  const pts = [[-12, -32], [-12, 32], [24, 25], [D.WAIST, 19], [top - 14, 17], [top, 12], [top + 2, 0], [top, -13], [top - 14, -18], [D.WAIST, -21], [24, -27]];
+  const pts = [[-12, -32 * sp], [-12, 32 * sp], [24 * g.hs, 25 * sp], [wst, 19], [top - 14, 17], [top, 12], [top + 2, 0], [top, -13], [top - 14, -18], [wst, -21], [24 * g.hs, -27 * sp]];
   A.poly(L, pts, (s, t, x, y) => {
     if (s < 0 && -s > jag(t)) return 0;
     const fold = Math.sin(t * 0.55 + s * 0.015 + (s < 30 ? Math.sin(ph + t * 0.2) * 0.8 : 0));
-    let v = 0.42 - t * 0.008 + (s > top - 20 ? 0.08 : 0) + fold * 0.16 - (s < 6 ? 0.12 : 0);
+    let v = 0.42 - t * 0.008 + (s > top - 20 ? 0.08 : 0) + fold * 0.16 - (s < 6 ? 0.12 : 0) + (g.fold && Math.sin(t * 0.3 + s * 0.4) > 0.6 ? -0.14 : 0);
     if (t > 6 && t < 14 && s > 4 && s < top - 8) v += 0.12;                                // the scapular
     return tone(HB, v);
   });
   // the cord at the waist, its end and the beads hanging in front
-  const w0 = A.at(D.WAIST + 2, -21), w1 = A.at(D.WAIST, 19); L.line(w0[0], w0[1], w1[0], w1[1], WM[1]);
-  for (let i = 0; i < 9; i++) { const q = A.at(D.WAIST - 2 - i * 3.2, 15 + Math.sin(i * 0.7 + ph) * 1.2); P(L, q, i % 3 ? HB[4] : WM[2]); }
-  const cr = A.at(D.WAIST - 31, 15); L.line(cr[0], cr[1] - 2, cr[0], cr[1] + 3, GD[3]); L.line(cr[0] - 2, cr[1], cr[0] + 2, cr[1], GD[3]);
+  const w0 = A.at(wst + 2, -21), w1 = A.at(wst, 19); L.line(w0[0], w0[1], w1[0], w1[1], WM[1]);
+  for (let i = 0; i < 9; i++) { const q = A.at(wst - 2 - i * 3.2 * g.hs, 15 + Math.sin(i * 0.7 + ph) * 1.2); P(L, q, i % 3 ? HB[4] : WM[2]); }
+  const cr = A.at(wst - 31 * g.hs, 15); L.line(cr[0], cr[1] - 2, cr[0], cr[1] + 3, GD[3]); L.line(cr[0] - 2, cr[1], cr[0] + 2, cr[1], GD[3]);
 }
 // the veil falling down her back from the hood
 function veilTail(L, g, p) {
@@ -90,8 +90,8 @@ function head(L, g, p) {
 }
 // the crozier: a gilt staff through her near hand, a knop under the crook, the crook a spiral turned forward, and a
 // spiked iron foot
-function crozier(L, hand, a) {
-  const A = axes(hand, a), lo = -D.LO, hi = D.HI;
+function crozier(L, hand, a, grip = 0) {
+  const A = axes(hand, a), lo = -D.LO - grip, hi = D.HI - grip;
   ribbon(L, [A.at(lo + 6), A.at(hi)], [3.6, 3.4], (s) => GD[s > 0.2 ? 4 : s > -0.4 ? 3 : 2], { flat: true });
   A.poly(L, [[lo + 7, -2.2], [lo + 7, 2.2], [lo - 4, 0]], (s, t) => E.iron[t < 0 ? 5 : 3]);    // the spike
   const k = A.at(hi - 4); L.ellipse(k[0], k[1], 3.4, 3.4, (x, y) => tone(GD, 0.7 - (x + 0.5 - k[0]) * 0.1 - (y + 0.5 - k[1]) * 0.1));
@@ -110,13 +110,13 @@ export function drawAbbess(p) {
   Fr.part((L) => veilTail(L, TG, p), { sep });
   Fr.part((L) => habit(L, TG, p), { sep, sepAll: true });
   Fr.part((L) => head(L, TG, p), { sep, sepAll: true });
-  if (p.cr != null) Fr.part((L) => crozier(L, T(g.armN.hand), p.cr), { sep, sepAll: true });
+  if (p.cr != null) Fr.part((L) => crozier(L, T(g.armN.hand), p.cr, p.grip || 0), { sep, sepAll: true });
   Fr.part((L) => sleeve(L, A2(g.armN), false), { sep, sepAll: true });
   if (p.flame) Fr.part((L) => votive(L, T(add(g.armF.hand, [3, -10])), 180, 1));
   if (p.smear) Fr.part((L) => smear(L, p.smear.map(T), p.smearW || [1, 3, 5, 7]));
   Fr.finish();
   const C2 = axes(g.armN.hand, p.cr ?? 180);
-  return { img: Fr.img, ox: Fr.ox, oy: Fr.oy, pts: { hand: g.armN.hand, hand2: g.armF.hand, foot: C2.at(-D.LO - 4), crook: C2.at(D.HI + 6, 8), head: g.head, waist: g.waist } };
+  return { img: Fr.img, ox: Fr.ox, oy: Fr.oy, pts: { hand: g.armN.hand, hand2: g.armF.hand, foot: C2.at(-D.LO - (p.grip || 0) - 4), crook: C2.at(D.HI - (p.grip || 0) + 6, 8), head: g.head, waist: g.waist } };
 }
 
 // ---------------------------------------------------------------- missiles
@@ -167,12 +167,12 @@ export function anims() {
     A.fanUp = { loop: false, frames: [f(8, sw(0, { hF: [6, -96], flame: 1 })), f(14, sw(1, { lean: -4, hF: [8, -104], flame: 1, glow: 1 }))] };
     A.fan = { loop: false, extra: { throwAt: 1 }, frames: [f(4, sw(2, { lean: 10, hF: [40, -84], flame: 1 })), f(8, sw(3, { lean: 14, hF: [50, -78] })), f(10, sw(0))] };
     // ---- the plunge: she rises into the vault turning the crozier spike-down, hangs over him (the tell), and drops
-    const dn = (i, o = {}) => sw(i, { lean: 0, curl: 0, nod: 10, hN: [12, -78], hF: [14, -82], cr: 4, ...o });
+    const dn = (i, o = {}) => sw(i, { lean: 0, curl: 0, nod: 10, hN: [14, -66], hF: [16, -74], cr: 180, grip: 46, ...o });
     A.rise = { loop: true, frames: [f(6, dn(0, { hF: [-20, -96] })), f(6, dn(1, { hF: [-22, -98] })), f(6, dn(2, { hF: [-20, -96] })), f(6, dn(3, { hF: [-18, -94] }))] };
     A.hang = { loop: true, frames: [f(4, dn(0, { glow: 1 })), f(4, dn(2, { glow: 1 }))] };
     A.plunge = { loop: true, frames: [f(3, dn(1, { smear: [[4, -260], [6, -160], [8, -40]], smearW: [1, 4, 7] })), f(3, dn(3, { smear: [[4, -250], [6, -150], [8, -40]], smearW: [1, 4, 7] }))] };
     A.stuck = { loop: true, frames: [f(8, dn(0, { lean: 6, nod: 16 })), f(8, dn(2, { lean: 6, nod: 17 }))] };
-    A.pull = { loop: false, frames: [f(8, dn(1, { cr: 60, hN: [18, -84] })), f(8, sw(2))] };
+    A.pull = { loop: false, frames: [f(8, dn(1, { grip: 24, hN: [18, -80] })), f(8, sw(2))] };
     if (two) {
       // ---- the toll: she spreads her arms and the bell in the hood rings out
       A.toll = { loop: false, extra: { ringAt: [1, 3] }, frames: [f(10, sw(0, { lean: -6, hN: [36, -94], hF: [-34, -92], bell: 30 })), f(6, sw(1, { lean: -8, hN: [40, -98], hF: [-38, -96], bell: -36 })), f(8, sw(2, { lean: -8, hN: [40, -98], hF: [-38, -96], bell: 34 })), f(6, sw(3, { lean: -8, hN: [40, -98], hF: [-38, -96], bell: -38 })), f(10, sw(0, { bell: 12 }))] };
@@ -180,9 +180,9 @@ export function anims() {
       A.death = { loop: false, frames: [
         f(12, sw(0, { lean: -10, nod: -14, hN: [40, -100], hF: [-38, -98], bell: 30 })),
         f(10, sw(1, { lean: -4, nod: 10, hN: [30, -70], hF: [-20, -64], cr: 150 })),
-        f(10, { ...sw(2, { lean: 10, nod: 30, hN: [26, -48], hF: [-14, -44], cr: 120 }), sink: 30 }),
-        f(10, { ...sw(3, { lean: 24, nod: 40, hN: [30, -30], hF: [-8, -26], cr: 96 }), sink: 64 }),
-        f(40, { ...sw(0, { lean: 30, nod: 50, hN: [34, -14], hF: [-2, -12], cr: 90, glow: 0 }), sink: 92 }),
+        f(10, { ...sw(2, { lean: 10, nod: 30, hN: [26, -48], hF: [-14, -44], cr: 120 }), fold: 0.35 }),
+        f(10, { ...sw(3, { lean: 24, nod: 40, hN: [30, -30], hF: [-8, -26], cr: 96 }), fold: 0.75 }),
+        f(40, { ...sw(0, { lean: 30, nod: 50, hN: [34, -14], hF: [-2, -12], cr: 90, glow: 0 }), fold: 1 }),
       ] };
     } else {
       // ---- half her life: the mask cracks, and falls
@@ -192,19 +192,7 @@ export function anims() {
   }
   return out;
 }
-// the sinking habit (death): drawn whole and pressed down into a heap at the hem
-function render(p) {
-  const r = drawAbbess(p);
-  if (!p.sink) return r;
-  const src = r.img, out = src.constructor.from ? src.constructor.from(src) : src; out.clear();
-  const k = p.sink, oy = r.oy;
-  for (let y = 0; y < src.h; y++) {
-    const dy = oy - y; if (dy < 0) { for (let x = 0; x < src.w; x++) if (src.d[y * src.w + x] >>> 24) out.d[y * src.w + x] = src.d[y * src.w + x]; continue; }
-    const ny = oy - Math.round(dy < k ? dy * 0.25 : dy - k * 0.75); if (ny < 0) continue;
-    for (let x = 0; x < src.w; x++) { const c = src.d[y * src.w + x]; if (c >>> 24 && !(out.d[ny * src.w + x] >>> 24)) out.d[ny * src.w + x] = c; }
-  }
-  return { ...r, img: out };
-}
+const render = (p) => drawAbbess(p);
 
 export function bake() {
   const B = bakeAnims('chapel', anims(), (p) => render(p), new Atlas(1024));

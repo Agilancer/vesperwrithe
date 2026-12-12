@@ -30,7 +30,7 @@ const segBox = (a, b, pad) => [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) 
 const dust = (F, x, y, n, c = WOOD) => { F.spawnFx('dust', x, y, { front: true }); if (n) F.debris(x, y - 4, n, c); };
 const bounds = (F) => [5 * T, F.G.rw - 5 * T];
 // a dithered shadow on the floor, half-width hw
-function shadow(ctx, x, y, hw) { ctx.fillStyle = '#0d0b18'; x = Math.round(x); y = Math.round(y); for (let j = 0; j < 3; j++) for (let i = -hw + j * 2; i < hw - j * 2; i++) if (((i + j) & 1) === 0) ctx.fillRect(x + i, y - 1 - j, 1, 1); }
+function shadow(ctx, x, y, hw) { ctx.fillStyle = '#0d0b18'; x = Math.round(x); y = Math.round(y); for (let j = 0; j < 3; j++) for (let i = -hw + j * 2; i < hw - j * 2; i++) if (((i + j) & 1) === 0) ctx.fillRect(x + i, y + j, 1, 1); }   // on the floor's lit top, where it shows
 // a chain of links from (x0, y0) to (x1, y1) on the screen
 function chain(ctx, x0, y0, x1, y1) {
   const d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(d / 3));
@@ -87,7 +87,7 @@ function ham(e, F, x) {
 
 export default {
   area: 'undercroft', id: 'undercroft', name: 'The Larder Butcher',
-  hp: 220, atk: 10, def: 1, xp: 170, gold: [10, 18], w: 20, h: 130, armour: true, touch: 0.4, weak: ['fire', 'slash'], resist: ['crush', 'ice'],
+  hp: 220, atk: 10, def: 1, xp: 170, gold: [10, 18], w: 20, h: 130, armour: true, touch: 0.4, weak: ['fire', 'thrust'], resist: ['crush', 'ice'],
 
   arena(r, A) {
     const W = A.W, F0 = A.floor;
