@@ -46,7 +46,7 @@ export const SMITHY = {
 // ---------------------------------------------------------------- the market street
 {
   const r = town('bellmourn_market', 'Bellmourn Market', 120, 25, 1, 1, 3, 1, { start: [3 * TILE, F * TILE] });
-  r.door(0, 18, 1, 5, 'bellmourn_lodge', 38, F, { leaf: { hinge: 30, top: 18 * TILE + 2, out: true, frame: 'timber' } });
+  r.door(0, 18, 1, 5, 'bellmourn_lodge', 38, F, { leaf: { hinge: 30, top: 18 * TILE + 2, frame: 'timber' } });   // into the street: it lies on the house wall, not on the sky
   r.door(119, 16, 1, 7, 'bellmourn_smithy', 1, F);
   r.solid(35, 21, 37, 22); r.plat(38, 40, 21);  // a stack of crates and the cart's bed beside it
   r.plat(33, 38, 16);                           // the cloth merchant's balcony over them

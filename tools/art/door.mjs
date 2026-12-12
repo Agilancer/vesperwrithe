@@ -150,7 +150,7 @@ function bronze(D, H) {
   for (const [bx, by] of [[2, 2], [D - 5, 2], [2, H - 5], [D - 5, H - 5]]) { slabOf(img, bx, by, 3, 3, BZ, 5); }
   // verdigris: solid runs down from the upper bosses and three patches creeping up from the foot, never speckle
   for (const [bx, len] of [[2, 9], [D - 5, 13]]) for (let j = 0; j < len; j++) for (let i = 0; i < (j > len - 3 ? 2 : 3); i++) img.px(bx + i, 5 + j, VG[i === 0 ? 2 : j > len - 3 ? 0 : 1]);
-  for (const [px0, w, h] of [[3, 7, 5], [Math.round(D / 2) - 2, 6, 3], [D - 10, 7, 6]]) for (let j = 0; j < h; j++) for (let i = Math.round(j * 0.6); i < w - Math.round(j * 0.6); i++) img.px(px0 + i, H - 4 - j, VG[j === h - 1 || i === Math.round(j * 0.6) ? 2 : j === 0 ? 0 : 1]);
+  for (const [px0, w, h] of [[3, 9, 4], [Math.round(D / 2) - 1, 5, 2], [D - 9, 6, 7]]) for (let j = 0; j < h; j++) for (let i = Math.round(j * 0.6); i < w - Math.round(j * 0.6); i++) img.px(px0 + i, H - 4 - j, VG[j === h - 1 || i === Math.round(j * 0.6) ? 2 : j === 0 ? 0 : 1]);
   ring(img, D - 8, hand(H) + 3, BZ);
   rim(img, BZ[0]); return img;
 }
@@ -258,7 +258,7 @@ function edge(kind, T, H) {
 // Where a hand-made room paints no jamb for its door (src/doorkinds.js `frame`), the game stands this behind the
 // leaf: a post PW wide on the far side of the hinge from the leaf, with a plinth and a cap, and a head across the
 // top that reaches over the shut door. Drawn for a leaf that swings to +x; origin = the hinge at the door's head.
-const FRAME = { timber: { R: Wd, b: 3, PW: 6 }, hall: { R: Hh, b: 4, PW: 8 }, stone: { R: St, b: 4, PW: 8 } }, HEAD = 7, OVER = 12;
+const FRAME = { timber: { R: Wd, b: 3, PW: 6 }, hall: { R: Hh, b: 4, PW: 8 }, stone: { R: St, b: 4, PW: 8 } }, HEAD = 7, OVER = 16;
 function frame(mat, H) {
   const { R, b, PW } = FRAME[mat], img = new Img(PW + OVER, H + HEAD);
   for (let y = HEAD; y < H + HEAD; y++) for (let i = 0; i < PW; i++) { let c = i === 0 ? b - 2 : i === 1 ? b - 1 : i === PW - 1 ? b + 1 : b;

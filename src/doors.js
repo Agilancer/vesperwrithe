@@ -89,19 +89,22 @@ export function updateDoors() {
     const going = G.cut && G.cut.out && G.cut.d === l.d;
     // It opens to a man walking into it, from either side: he must be moving at it or pushing at it, not just looking.
     const push = to && p.face === to && ((to > 0 ? held.right : held.left) || p.vx * to > 0.3);
-    const wanted = l.behind || going || (!(l.arena && barred) && at && !p.dead && push && dist < NEAR + LEAD * Math.abs(p.vx));
+    // (a few ticks of it: a flick of the stick beside a door, turning in a fight, does not throw it open)
+    l.push = !(l.arena && barred) && at && !p.dead && push && dist < NEAR + LEAD * Math.abs(p.vx) ? (l.push || 0) + 1 : 0;
+    const wanted = l.behind || going || l.push >= 3 || (l.want && l.push > 0);
     if (wanted) { if (!l.want && l.a < 1) sfx(K.open); l.want = true; l.hold = 10; }
     else if (l.want && --l.hold <= 0) l.want = false;
     // the leaf is heavy: it gathers speed, strikes its stop and rebounds a little
     const pre = l.v; l.v = Math.max(-11, Math.min(10, l.v + (l.want ? K.acc : -K.acc * 1.1))); l.a += l.v;
+    l.peak = Math.max(l.peak || 0, l.a);
     if (l.a >= 90) { l.a = 90; if (pre > 4) sfx(K.stop); l.v = Math.abs(l.v) > 1.2 ? -l.v * 0.3 : 0; }
-    if (l.a <= 0) { l.a = 0; if (pre < -4) slam(l); l.v = Math.abs(l.v) > 1.2 ? -l.v * 0.22 : 0; }
+    if (l.a <= 0) { l.a = 0; if (pre < -4) slam(l); l.peak = 0; l.v = Math.abs(l.v) > 1.2 ? -l.v * 0.22 : 0; }
     // a shut (or half-open) door is a wall, whichever side of it he is on
     if (at && !G.cut && l.a < PASS && dist < 8) { const s = rel === 0 ? -l.side : Math.sign(rel); p.x = mid + s * 8; if (Math.sign(p.vx) === -s) p.vx = 0; }
   }
 }
 function slam(l) {
-  sfx(l.K.shut); G.shake = Math.max(G.shake || 0, l.K.slam);
+  sfx(l.K.shut); if (l.peak > 60) G.shake = Math.max(G.shake || 0, l.K.slam);   // a door that only stirred comes home without shaking the room
   spawnFx('dust', l.hinge + l.dir * 10, l.bot, { flip: l.dir < 0 }); if (l.K.slam > 2) spawnFx('dust', l.hinge + l.dir * 22, l.bot, { flip: l.dir < 0 });
 }
 
