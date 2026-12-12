@@ -75,7 +75,7 @@ listed below.
 | Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | Well along (many files) |
 | Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | In progress |
 | Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | In progress (Sluice Leviathan done; Bone Colossus next) |
-| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | In progress (the Reflection) |
+| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Open: the Reflection's echo is often off-screen in its 80-tile room; the boss life bar overlaps the floor in the wide view |
 | Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | In progress (Velscour himself, the spire, next) |
 | Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | In progress (kit extended with flames and lift) |
 | Castle props 2: menagerie to spire, 20+ per area | a42b7e050c12904e0 | Early |
