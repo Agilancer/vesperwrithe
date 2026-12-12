@@ -73,11 +73,13 @@ export default {
       case 'idle': case 'walk': {
         F.face(e); if (e.cd > 0) e.cd--;
         if (e.cd <= 0 && e.ground) {
-          e.n++;
-          if (!two && e.n % 3 === 0 && !e.calls.length) return go(e, F, 'call');
-          if (ad < 160) return go(e, F, two ? 'chop2' : 'chop');
-          if (two && ad > 240 && ad < 600 && e.leapCd <= 0) { e.leapCd = 240; return go(e, F, 'leap'); }
-          if (ad < 460) return go(e, F, two ? 'fling2' : 'fling');
+          // the move counter turns only when he does something, so the Call comes every third move
+          const pick = (st, an) => { e.n++; return go(e, F, st, an); }, high = p.y < e.fy - 50;
+          if (e.n % 3 === 2 && !e.calls.length && ad < 520) return pick('call', two ? 'idle2' : 'call');
+          if (high && ad < 460) return pick(two ? 'fling2' : 'fling');            // up on a ledge: the clods reach him there
+          if (ad < 160) return pick(two ? 'chop2' : 'chop');
+          if (two && ad > 240 && ad < 700 && e.leapCd <= 0) { e.leapCd = 240; return pick('leap'); }
+          if (ad < 460) return pick(two ? 'fling2' : 'fling');
         }
         if (ad > 150) { e.state = 'walk'; F.anim(e, walkA); if (!F.walk(e, two ? 1.25 : 0.85)) { e.state = 'idle'; F.anim(e, idleA); } }
         else { e.state = 'idle'; F.anim(e, idleA); }
@@ -104,22 +106,23 @@ export default {
         break;
       }
       case 'call': {   // the lantern raised: the light runs along the earth where the hands will come
+        // (in two the lantern is gone: the light in his skull calls them, quicker, four of them, and no risen man)
         if (e.st === 10) {
-          F.sfx('cast'); const xs = [p.x, p.x - 90, p.x + 90];
-          for (const x of xs) e.calls.push({ x: Math.max(4 * T, Math.min(rw - 4 * T, x)), t: -50, hit: false });
+          F.sfx('cast'); const far = p.x > e.x ? 1 : -1, xs = two ? [p.x, p.x - 70, p.x + 70, p.x + far * 150] : [p.x, p.x - 70, p.x + 70];
+          xs.forEach((x, i) => e.calls.push({ x: Math.max(4 * T, Math.min(rw - 4 * T, x)), t: two ? -30 : -50, hit: false, risen: !two && i === 1 }));
         }
-        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 30; }
+        if (two ? e.st > 34 : F.done(e)) { go(e, F, 'idle', idleA); e.cd = 30; }
         break;
       }
       case 'smash': {   // the lantern dashed on the earth; the hood back; the light in his skull
         if (e.st === 1) F.sfx('groan');
-        if (e.st === 40) { e.lamp = { x: e.x + e.face * 50 }; F.sfx('slam'); F.shake(8); F.freeze(6); F.debris(e.lamp.x, e.fy - 8, 14, SOUL); e.calls.length = 0; }
+        if (e.st === 40) { e.lamp = { x: e.x + e.face * 50 }; F.sfx('slam'); F.shake(8); F.freeze(6); F.debris(e.lamp.x, e.fy - 8, 14, SOUL); e.calls.length = 0; crumble(e, F); }
         if (F.done(e)) { e.ph = 2; go(e, F, 'idle2'); e.cd = 24; F.sfx('groan'); }
         break;
       }
       case 'leap': {
         if (e.st === 1) F.sfx('groan');
-        if (F.done(e)) { const tx = Math.max(6 * T, Math.min(rw - 6 * T, p.x - e.face * 80)); F.jump(e, 7.5, Math.max(-6.5, Math.min(6.5, (tx - e.x) / 56))); F.sfx('jump'); go(e, F, 'air'); }
+        if (F.done(e)) { const tx = Math.max(6 * T, Math.min(rw - 6 * T, p.x - e.face * 80)); F.jump(e, 7.5, Math.max(-7.5, Math.min(7.5, (tx - e.x) / 56))); F.sfx('jump'); go(e, F, 'air'); }
         break;
       }
       case 'air': {
@@ -137,7 +140,7 @@ export default {
   },
 
   dieThink(e, F) {
-    e.st = (e.st || 0) + 1; if (e.state === 'death' && !e.fell) { e.fell = true; e.state = 'dying'; F.anim(e, 'death', true); e.st = 0; e.calls = []; }
+    e.st = (e.st || 0) + 1; if (e.state === 'death' && !e.fell) { e.fell = true; e.state = 'dying'; F.anim(e, 'death', true); e.st = 0; e.calls = []; crumble(e, F); }
     e.box = [e.x - 34, e.y - 120, 68, 120];
     if (e.st === 30 || e.st === 60) { F.sfx('thud'); F.shake(5); }
     if (e.st === 76) { F.sfx('slam'); F.shake(12); F.spawnFx('dust', e.x + e.face * 60, e.y); F.debris(e.x, e.y - 10, 18, EARTH); }
@@ -164,7 +167,9 @@ function tickCalls(e, F) {
     c.t++;
     if (c.t === 0) { F.spawnFx('mound', c.x, e.fy + 1, { front: true }); F.sfx('rise'); F.debris(c.x, e.fy - 4, 6, EARTH); }
     if (c.t >= 8 && c.t < 30 && !c.hit && zap(F, c.x - 14, e.fy - 44, 28, 44, Math.round(F.st(e).atk * DMG.hand), c.x)) c.hit = true;
-    if (c.t === 20 && c === e.calls[0]) { e.adds = e.adds.filter((a) => a && !a.dead); if (e.adds.length < 2) { const a = F.spawn('risen', c.x, e.fy, { lv: e.lv }); if (a) e.adds.push(a); } }
+    if (c.t === 20 && c.risen) { e.adds = e.adds.filter((a) => a && !a.dead); if (e.adds.length < 2) { const a = F.spawn('risen', c.x, e.fy, { lv: e.lv }); if (a) e.adds.push(a); } }
   }
   e.calls = e.calls.filter((c) => c.t < 60);
 }
+// the dead he called go back to dust when his lantern breaks and when he falls
+function crumble(e, F) { for (const a of e.adds) if (a && !a.dead) { a.dead = true; F.spawnFx('dust', a.x, a.y); F.debris(a.x, a.y - 20, 8, ['#8a8696', '#c4c0cc', '#5c5a6c']); } e.adds = []; }

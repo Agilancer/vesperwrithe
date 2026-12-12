@@ -517,7 +517,7 @@ export function buildRoom(r) {
   if (!shaft) for (let i = 0; i < r.cw; i++) {
     const j = r.ch - 1, ck = (r.cellKind || [])[i] || 'plain';
     if (ck === 'plain' || ck === 'shelves') { r.feats.push({ k: 'col', x: X(i, 4) * TILE, y0: (Y(0, 2)) * TILE, y1: Y(j, FL) * TILE }); r.feats.push({ k: 'col', x: X(i, CW - 4) * TILE, y0: Y(0, 2) * TILE, y1: Y(j, FL) * TILE }); }
-    const n = 1 + Math.floor(R() * 2);
+    const n = r.kind === 'boss' && BOSSES[A.id] && BOSSES[A.id].outdoor ? 0 : 1 + Math.floor(R() * 2);   // no hearths or furniture in an arena under the sky
     for (let t = 0; t < n; t++) { const fxx = X(i, 9 + Math.floor(R() * (CW - 18))), k = 'feat' + Math.floor(R() * 6); if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, FL) * TILE }); }   // nothing stood in a trough
   }
 }

@@ -15,7 +15,7 @@ export const STYLE = { plate: FG.tails, coat: FD.hood, red: P2.red, gold: ENV.ir
 const sp = (g, wa, o = {}) => ({ g, wa, hn: g, hf: add(g, dir(wa), -34), two: 1, bf: 1, noshield: 1, ...o });
 const st = (hx, hy, lean, fn, ff, o = {}) => ({ hip: [hx, hy], lean, fn, ff, ...o });
 const P = (...parts) => Object.assign({}, ...parts);
-const II = { bare: 1, nolamp: 1, glow: 1 };   // the second phase: the hood thrown back, the lantern broken, the light in the skull
+const II = { nolamp: 1, glow: 1 };   // the second phase: the lantern broken, its light in his eyes under the red hood
 
 export function poses() {
   const A = {}, H = -118;   // his hip stands higher than a knight's: longer legs
