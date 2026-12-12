@@ -60,7 +60,7 @@ listed below.
 
 | Part | Agent id | Status |
 |---|---|---|
-| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged.** Second pass in progress: enlarging Tailwind, Bulwark, Tremor, Leech, Frost Shard and Stone Fist (Tremor, Bulwark and Leech under way; Stone Fist next) |
+| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged, second pass done.** Stone Fist, Tremor, Bulwark, Leech, Tailwind, Frost Shard, Vesper Light and Halo Ward rebuilt big; spellPower grows 6% a level. Open: Leech still smallest; Bulwark walls do not block missiles; Stone Fist runs off the top of a phone view |
 | Arms and armour: 800 weapons, 350 harness, scarves, purple box, auto-equip rule, shop API `itemsBy` | ad052f0b6576b6fb4 | **Merged.** Polish left: the bow's hands sit close together, thrown arms and pistols are small, and swiftness shows as a decimal |
 | Hero: Straker, less feminine | ae1c67acd0cfa464b | **Merged.** Small high bun, stubble, square jaw, flat buttoned coat, thinner neck wrap; anchors and animations proved identical. New saves are named STRAKER; old JAMIE saves keep their name |
 | Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | In progress (painting the smith); arms merged in; told to use `itemsBy` and set `land: 'Bellmourn'` |
