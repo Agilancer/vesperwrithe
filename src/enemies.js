@@ -43,7 +43,10 @@ const flag = (f) => !!(G.save.abil[f]);
 // ---- room furniture
 export function spawnRoom() {
   G.ents = []; G.enemies = []; G.drops = []; G.gibs = []; G.parts = []; G.fx = []; G.decals = []; G.wallDecals = []; G.nums = []; G.jets = [];
-  G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, a: 0.45 }));
+  // every glow is centred on its flame: cy is the row of the middle of the flame's hot core (a chandelier's flame is
+  // drawn 8 px under its light's y, a standing candle's 29 px over its foot; both sprites are 9 px tall)
+  G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, cy: l.y + 4 }));
+  const pools = G.art.pools || [];
   G.foeShots = []; G.save.bosses = G.save.bosses || {};
   for (const e of G.room.ents) {
     if (e.type === 'foe') { placeFoe(e, G.room.gen ? AREA[G.room.area].k - 3 : 0); continue; }   // set in the room: sentries, things that wait
@@ -51,8 +54,8 @@ export function spawnRoom() {
     if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
-    if (e.type === 'candle') G.lights.push({ x: e.x, y: e.y - 34, ent: o });
-    if (e.type === 'brazier') G.lights.push({ x: e.x, y: e.y - 36, big: true });
+    if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
+    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true });
     G.ents.push(o);
   }
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
@@ -180,7 +183,7 @@ function spawnZombie(zone) {
   // The dead only claw up out of EARTH. On flagstones, bridge decks and carpet they come shambling in from beyond the
   // edge of the light instead: from whichever end of their ground is off the screen.
   if (zone.from === 'edge') {
-    for (const sd of [side, -side]) { let x = sd > 0 ? G.cam.x + G.vw + 22 : G.cam.x - 22; if (x <= zone.x0 + 8 || x >= zone.x1 - 8) { x = sd > 0 ? zone.x1 - 10 : zone.x0 + 10; if (Math.abs(x - p.x) < 170) continue; }   // short ground: from its far end
+    for (const sd of [side, -side]) { let x = sd > 0 ? G.cam.x + G.ww + 22 : G.cam.x - 22; if (x <= zone.x0 + 8 || x >= zone.x1 - 8) { x = sd > 0 ? zone.x1 - 10 : zone.x0 + 10; if (Math.abs(x - p.x) < 170) continue; }   // short ground: from its far end
       const y = floorAt(x, zone.y - 20, zone.y + 20, false);
       if (y === null || G.enemies.some((e) => Math.abs(e.x - x) < 30)) continue;
       
@@ -190,7 +193,7 @@ function spawnZombie(zone) {
   }
   for (let tries = 0; tries < 6; tries++) {
     const x = clamp(p.x + side * rnd(46, 150) * (tries > 2 ? -1 : 1), zone.x0 + 12, zone.x1 - 12), y = floorAt(x, zone.y - 20, zone.y + 20, false);
-    if (y === null || Math.abs(x - p.x) < 40 || x < G.cam.x - 20 || x > G.cam.x + G.vw + 20) continue;
+    if (y === null || Math.abs(x - p.x) < 40 || x < G.cam.x - 20 || x > G.cam.x + G.ww + 20) continue;
     if (G.enemies.some((e) => Math.abs(e.x - x) < 22)) continue;
     const kind = k0, st = zst({ kind, lv: zone.lv });
     G.enemies.push({ kind, zone, lv: zone.lv || 0, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'rise', at: 0, flash: 0, cd: irnd(20, 60), block: 0 });
@@ -293,7 +296,7 @@ export function updateEnemies() { updateProps(); updateZombies(); updateFoes(bos
 export function drawProps(ctx, cx, cy) {
   const P = ART.atlases.props.anims;
   for (const e of G.ents) {
-    const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.vw + 40) continue;
+    const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
@@ -302,7 +305,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }
     else if (e.type === 'bar') drawBar(ctx, e, cx, cy);
     else if (e.type === 'ring') { const g = ART.atlases.gates; if (g) { for (let yy = 2 * TILE; yy < e.y; yy += 16) draw(ctx, 'gates', 'chain', x - 2, yy - cy); draw(ctx, 'gates', 'ring', x, y); } else { ctx.fillStyle = '#93a3b8'; ctx.fillRect(x - 6, y, 12, 2); ctx.fillRect(x - 6, y + 10, 12, 2); ctx.fillRect(x - 6, y, 2, 12); ctx.fillRect(x + 4, y, 2, 12); } }
-    else if (e.type === 'bridge') { if (!e.down) { const sh = e.on > 150 ? (G.tick >> 1) & 1 : 0; for (let xx = e.x0; xx < e.x1; xx += TILE) { if (xx - cx < -16 || xx - cx > G.vw) continue; if (ART.atlases['tiles_' + G.room.theme]) draw(ctx, 'tiles_' + G.room.theme, 'crumble', xx - cx, e.y - cy + sh); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx - cx, e.y - cy + sh, 15, 5); } } } }
+    else if (e.type === 'bridge') { if (!e.down) { const sh = e.on > 150 ? (G.tick >> 1) & 1 : 0; for (let xx = e.x0; xx < e.x1; xx += TILE) { if (xx - cx < -16 || xx - cx > G.ww) continue; if (ART.atlases['tiles_' + G.room.theme]) draw(ctx, 'tiles_' + G.room.theme, 'crumble', xx - cx, e.y - cy + sh); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx - cx, e.y - cy + sh, 15, 5); } } } }
     else if (e.type === 'vessel') { if (!e.taken) { const b = [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]; if (ART.atlases.gates) draw(ctx, 'gates', e.what === 'life' ? 'vesselL' : 'vesselM', x, y - 4 - b); else { ctx.fillStyle = e.what === 'life' ? '#d42a2a' : '#3d6cc0'; ctx.fillRect(x - 5, y - 18 - b, 10, 12); } } }
     else if (e.type === 'save') { if (ART.atlases.gates && ART.atlases.gates.frames.save) draw(ctx, 'gates', 'save', x, y); else { ctx.fillStyle = '#7a6c84'; ctx.fillRect(x - 14, y - 22, 28, 22); ctx.fillStyle = '#ffd84a'; ctx.fillRect(x - 2, y - 34, 4, 10); } }
     else if (e.type === 'warp') { if (ART.atlases.gates) draw(ctx, 'gates', 'warp', x, y); else { ctx.fillStyle = '#74a8e8'; ctx.fillRect(x - 12, y - 48, 24, 48); } }
@@ -342,3 +345,9 @@ export function drawDrops(ctx, cx, cy) {
     else if (d.type === 'weapon') { const bob = d.rest ? Math.round(Math.sin(d.t * 0.08) * 2) - 6 : 0; if (d.rest && (d.t >> 3) % 4 === 0) spawnFx('spark', d.x + rnd(-8, 8), d.y - 10 + rnd(-8, 4)); const [at, fr] = iconOf(d.item); if (at === 'props') draw(ctx, at, fr, x - 8, y + bob); else draw(ctx, at, fr, x - 8, y + bob - 17); } }
 }
 export const liveLights = () => G.lights.filter((l) => !(l.ent && l.ent.broken));
+// The light a candle throws on the masonry round it is baked as a patch of lit pixels per layer (tools/art/env.mjs
+// candlePools); it is laid over the back and tiles layers only while that candle stands.
+export function drawPools(ctx, layer, cx, cy) {
+  const A = ART.atlases.pools; if (!A) return;
+  for (const e of G.ents) { const p = e.pool; if (!p || e.broken || !p[layer]) continue; const f = A.frames[p[layer]], x = p.x - cx, y = p.y - cy; if (!f || x - f.ox > G.ww || y - f.oy > G.wh || x - f.ox + f.w < 0 || y - f.oy + f.h < 0) continue; draw(ctx, 'pools', p[layer], x, y); }
+}

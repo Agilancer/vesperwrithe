@@ -133,7 +133,7 @@ export function drawHud(ctx) {
   { const [at, fr] = iconOf(s.equip); iconIn(ctx, at, fr, x + 163, y + 6, 24, 24); }
   if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = x + HUD_W + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
-  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); ctx.drawImage(p, Math.round(G.prompt.x - G.cam.x - p.width / 2), Math.round(G.prompt.y - G.cam.y - 56) + ((G.tick >> 4) & 1)); }
+  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ ctx.drawImage(p, Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2), Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height + ((G.tick >> 4) & 1)); }   // its foot stays 71 world px above the thing, clear of his head
   if (G.banner) { const b = G.banner, a = bannerArt(b); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), 42 + safe.t, inOut(b.t, 12, BANNER_LIFE, 14)); }
   if (G.msg) { const m = G.msg, a = msgArt(m.text); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), G.vh - 34 - safe.b - (touchActive() ? 14 : 0), inOut(m.t, 8, MSG_LIFE, 10)); }
 }

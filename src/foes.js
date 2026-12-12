@@ -58,7 +58,7 @@ export const F = {
   dx: (e) => G.player.x - e.x, dy: (e) => G.player.y - e.y,
   dist: (e) => Math.hypot(G.player.x - e.x, G.player.y - e.y),
   face: (e) => { const d = G.player.x - e.x; if (Math.abs(d) > 2) e.face = Math.sign(d); },
-  seen: (e, m = 0) => e.x > G.cam.x - m && e.x < G.cam.x + G.vw + m && e.y > G.cam.y - m && e.y - fst(e).h < G.cam.y + G.vh + m,
+  seen: (e, m = 0) => e.x > G.cam.x - m && e.x < G.cam.x + G.ww + m && e.y > G.cam.y - m && e.y - fst(e).h < G.cam.y + G.wh + m,
   // animation: set (restarts only when it changes), the frame index, finished?
   anim: (e, name, restart = false) => { if (e.anim !== name || restart) { e.anim = name; e.at = 0; } },
   an: (e) => { const A = ART.atlases[e.atlas]; return A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][e.anim]; },
@@ -93,7 +93,7 @@ export const F = {
   gone: (e) => { e.dead = true; },
   shake: (n) => { G.shake = Math.max(G.shake, n); },
   freeze: (n) => { G.freeze = Math.max(G.freeze, n); },
-  light: (x, y, o = {}) => G.lights.push({ x, y, a: 0.45, ...o }),
+  light: (x, y, o = {}) => G.lights.push({ x, y, cy: y, ...o }),
   drawAnim(ctx, e, sx, sy, name = e.anim, tint) { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; if (!an) return; const [i] = animAt(an, e.at); draw(ctx, e.atlas, an.frames[i], sx, sy, e.face < 0, tint === undefined ? flashOf(e) : tint); },
   drawFrame: (ctx, e, name, sx, sy, flip = e.face < 0, tint) => draw(ctx, e.atlas, name, sx, sy, flip, tint === undefined ? flashOf(e) : tint),
 };
@@ -107,7 +107,7 @@ function makeFoe(kind, x, y, lv, zone, o = {}) {
 // a zone asks for one of its kinds: true if one came
 export function spawnFoe(zone, kind) {
   const K = KINDS[kind], fam = FAMILIES[K.family]; if (!need(atlasOf(fam))) return false;
-  const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face, sp = K.spawn || 'edge', L = G.cam.x - 24, R = G.cam.x + G.vw + 24;
+  const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face, sp = K.spawn || 'edge', L = G.cam.x - 24, R = G.cam.x + G.ww + 24;
   if (sp === 'place') return false;
   for (const sd of [side, -side]) {
     let x = sd > 0 ? R : L, y;

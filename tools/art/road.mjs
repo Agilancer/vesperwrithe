@@ -1,7 +1,7 @@
 // The Vesper Road, painted: forest track, graveyard, the broken bridge, the chapel terrace, drawbridge and gate.
 import { Img, clamp, hash, vnoise, rng } from './px.mjs';
 import { ENV as E } from './palette.mjs';
-import { idx, coursed, dressed, rubble, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, earth, rock, buried, tuft, steps, stepTop, deadTree, chain, banner, LightMap, shifter, damp, soot, doorLeaf } from './env.mjs';
+import { idx, coursed, dressed, rubble, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, earth, rock, buried, tuft, steps, stepTop, deadTree, chain, banner, LightMap, shifter, damp, soot, candlePools } from './env.mjs';
 import { T, TILE } from '../../src/rooms.js';
 
 const S = E.stone, I = E.iron, G = E.gold, mod = (a, n) => ((a % n) + n) % n;
@@ -171,14 +171,14 @@ export function paintRoad(room) {
     for (let j = 0; j < 9; j++) for (const s of [-1, 1]) for (let i = 0; i < 9 - j; i++) back.px(s < 0 ? px - 1 - i : px + 12 + i, PT + j, idx(S, j === 0 ? 4 : i === 8 - j ? 1 : 3)); }   // the springers of the ribs
   for (const lx of [2390, 2486, 2582]) { for (let j = 0; j < 20; j++) for (let i = 0; i < 3; i++) back.px(lx + i, 104 + j, S[i === 2 ? 3 : 0]); for (let i = -2; i < 5; i++) { back.px(lx + i, 111, S[0]); back.px(lx + i, 112, S[i > 2 ? 3 : 0]); } for (let i = -1; i < 4; i++) back.px(lx + i, 124, S[5]); }
   banner(back, 2452, PT + 8, 14, 54); banner(back, 2548, PT + 8, 14, 54);
-  // the great door at the far end: one leaf swung back flat against the passage wall, iron-bound, and the warm light of the hall beyond it
-  { const ox = W - 30, dt = PT + 10, Hl = E.hall;
-    for (let y = dt; y < ty; y++) for (let x = ox; x < W; x++) back.px(x, y, idx(Hl, 5 + Math.min(2, Math.floor((x - ox) / 9)) - (y < dt + 16 ? 1 : 0)));     // the hall beyond: candle-warm, brighter inward
+  // the great door at the far end, and the warm light of the hall beyond it. The leaf is not painted: the game
+  // turns it on its hinge at x = W - 42 (src/doors.js), back flat against the wall beyond when it stands open.
+  { const ox = W - 42, dt = PT + 10, Hl = E.hall;
+    for (let y = dt; y < ty; y++) for (let x = ox; x < W; x++) back.px(x, y, idx(Hl, 5 + Math.min(2, Math.floor((x - ox) / 13)) - (y < dt + 16 ? 1 : 0)));     // the hall beyond: candle-warm, brighter inward
     for (let x = ox; x < W; x++) { back.px(x, ty - 1, E.carpet[3]); back.px(x, ty - 2, E.carpet[4]); back.px(x, ty - 3, G[3]); }                        // the runner starts at the threshold
-    for (let x = ox - 18; x < W; x++) for (let j = 0; j < 10; j++) back.px(x, PT + j, idx(S, j === 0 ? 5 : j === 9 ? 1 : (x - ox) % 18 === 17 ? 2 : 4)); // the lintel
+    for (let x = ox - 6; x < W; x++) for (let j = 0; j < 10; j++) back.px(x, PT + j, idx(S, j === 0 ? 5 : j === 9 ? 1 : (x - ox) % 18 === 17 ? 2 : 4)); // the lintel
     for (let j = 0; j < 8; j++) for (let i = 0; i < 8 - j; i++) back.px(ox + i, dt + j, idx(S, i === 7 - j ? 1 : 3));                                  // the haunch of its arch
-    doorLeaf(back, ox - 12, ox, dt + 2, ty);                                                                                                           // the leaf, swung back and seen nearly edge-on
-    for (let y = dt; y < ty; y++) for (let i = 0; i < 5; i++) back.px(ox - 17 + i, y, idx(S, i === 0 ? 5 : i === 4 ? 1 : 3 - ((y - dt) % 14 === 13 ? 1 : 0))); }
+    for (let y = dt; y < ty; y++) for (let i = 0; i < 5; i++) back.px(ox - 5 + i, y, idx(S, i === 0 ? 5 : i === 4 ? 1 : 3 - ((y - dt) % 14 === 13 ? 1 : 0))); }
   // ============ tiles
   earth(tiles, 0, 0, W, H, { mask: (x, y) => sp(x, y) && mat(x) === 'earth', topAt: (x) => tcache[x] });
   const inEarth = (x, y) => x >= 0 && x < W && y < H && sp(x, y) && mat(x) === 'earth';
@@ -252,11 +252,14 @@ export function paintRoad(room) {
   // Pools are clean stepped discs. On the drum the pool is measured on the unrolled wall: squeezed toward the edges
   // and bowed with the courses, so it lies on the curve instead of on the picture.
   const form = (x, y) => { if (x < tX || x >= tX + tW || y >= ty - 14) return null; const u = clamp((x + 0.5 - tX - tW / 2) / (tW / 2), -1, 1); return [tX + tW / 2 + Math.asin(u) * (tW / 2), y + 0.5 - drumSag(u, y, ty)]; };
-  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[11, 2], [26, 1]], 1, form, true); lm.region(e.x - 20, e.y, e.x + 20, e.y + 5, (x, y) => (Math.abs(x + 0.5 - e.x) < LENS[y - e.y] ? 1 : 0)); }
+  // pools centred on the flame (column e.x, row e.y - 33); a candle's own pool is a patch the game shows while it burns
+  const pool = (L, e) => { L.disc(e.x + 0.5, e.y - 32.5, [[11, 2], [26, 1]], 1, form, true); L.region(e.x - 20, e.y, e.x + 20, e.y + 5, (x, y) => (Math.abs(x - e.x) < LENS[y - e.y] ? 1 : 0)); };
+  const candles = room.ents.filter((e) => e.type === 'candle');
+  for (const e of room.ents) if (e.type === 'brazier') pool(lm, e);
   lm.region(fx + 3, LT + 8, thr - 4, ty - 1, () => -1);                                             // the throat under the grate is in shadow
   lm.region(W - 110, ty, W - 1, ty + 4, (x, y) => (x > W - 56 + (y - ty) * 8 ? 2 : x > W - 110 + (y - ty) * 10 ? 1 : 0));   // light from the hall falls down the passage
   const sh = shifter([S, E.earth, E.grass, E.wood, I, E.bark, E.leaf, E.carpet, E.gold]);
   const warm = { from: S, to: E.hall }; // stone inside a candle's pool takes the hall's candle-warmed ramp, step for step
-  lm.apply(back, sh, warm); lm.apply(tiles, sh, warm);
-  return { back, tiles, front };
+  const pools = candlePools({ back, tiles }, lm, candles, pool, sh, warm);
+  return { back, tiles, front, pools };
 }
