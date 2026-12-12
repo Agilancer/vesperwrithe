@@ -125,6 +125,28 @@ export const FOES_DEAD = {
   gown: ramp('#1c0f24', '#3e1d3d', '#6b3156', '#9c4f6e', '#cc8296', '#f0c4cc'),      // a ball-gown gone cold: dusk rose
 };
 
+// ---- Bosses, part 1 (the road, the hall, the cloister, the undercroft, the chapel): tools/art/bosses/*.mjs. Each ramp runs
+// dark -> light, its shadows leaning to plum and night blue, its lights warm (or to the moon's teal for the soulfire).
+export const BOSSES_1 = {
+  // the Sexton: a rusty black frock coat gone brown at the seams, grave-grey skin, a felt hat greened with mould
+  sexCoat: ramp('#100a14', '#1e1420', '#2f1f26', '#45302d', '#5e4434', '#7c5e40'),
+  sexSkin: ramp('#1e1a2a', '#363244', '#585466', '#857f84', '#b2aaa0', '#dcd2c0'),
+  sexHat: ramp('#0e0c16', '#1a1a24', '#2a2c30', '#3e443c', '#5a6448'),
+  // the Gatewarden: blackened plate worn bright at the edges, and the soulfire burning in the empty helm
+  plate: ramp('#0b0a14', '#171a2a', '#262c42', '#3a4660', '#566886', '#8094b0', '#bccbdc'),
+  soul: ramp('#0e2236', '#14485e', '#1e7c86', '#4cb8b0', '#9ae8d4', '#e8fff4'),
+  // the Marble Warden: the gold that runs in its veins once it splits
+  ichor: ramp('#4a2208', '#8a4a10', '#c8841c', '#f0c040', '#fff0a0'),
+  // the Larder Butcher: pallid, bruised meat-pink skin, and a leather apron black with use
+  meat: ramp('#2a1020', '#4e1e2e', '#7c3a40', '#a8605a', '#cc8c7a', '#ecbca0'),
+  apron: ramp('#140c10', '#26161a', '#3c2420', '#583828', '#785034'),
+  // the Hollow Abbess: the black habit, the wimple, the porcelain face, and the violet dark inside her
+  habit: ramp('#07060e', '#100e1c', '#1a182c', '#28263e', '#3a3854', '#52506c'),
+  wimple: ramp('#3a3a54', '#64667e', '#9a9cae', '#cccdd6', '#f0f0ee'),
+  porcelain: ramp('#3c3040', '#6e6274', '#a89ea8', '#d8cfd0', '#fbf4ea'),
+  hollow: ramp('#05030a', '#14081e', '#2a0e3a', '#4a1a5e', '#7a3088', '#b25ab4'),
+};
+
 // The bosses of the conservatory, the menagerie, the gallery of mirrors, the foundry and the clock tower
 // (tools/art/bosses/{conservatory,menagerie,mirrors,foundry,clock}.mjs).
 export const BOSSES_3 = {

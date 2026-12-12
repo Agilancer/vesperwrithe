@@ -258,7 +258,7 @@ export function updatePlayer() {
   if (--p.blink < -4) p.blink = irnd(150, 320);
 
   // ---- afterimages and scarf
-  const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && Math.abs(p.vy) > 2.4) || (p.atk && p.atk.stance === 'air'));
+  const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && Math.abs(p.vy) > 2.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
   const lastG = p.trail[p.trail.length - 1]; if (fast && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) >= GAP)) { ghost(p); if (p.trail.length > 2) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than two
   for (const t of p.trail) { t.t++; if (t.t === 7) tone(t.c, 1); }
   while (p.trail.length && p.trail[0].t >= 12) pool.push(p.trail.shift().c);
