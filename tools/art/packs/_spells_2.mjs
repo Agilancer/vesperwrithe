@@ -254,19 +254,93 @@ function crack(add, part, w, seed, glow = null) {
   const lit = Img.from(img); if (glow) lit.recolor((c, xx) => (c === INK && hash(xx, seed, 4) > 0.5 ? glow : c));
   for (const im of [lit, ...steps(img)]) add(part, im, w >> 1, 4);
 }
-// ---- STONE FIST: the floor before him breaks and a block heaves up out of it; it is flung, and breaks on them
-P.stonefist = (add) => {
-  for (let i = 0; i < 5; i++) {
-    const W = 36, Hh = 40, img = pad(W, Hh), by = 36, lift = [0, 6, 14, 22, 26][i];
-    if (i < 4) { const fl = pad(W, Hh); fl.rect(4, by - 1, 28, 3, S[3]); fl.hline(4, 31, by - 1, S[5]); for (let k = 0; k < 4; k++) fl.line(9 + k * 6, by - 1, 11 + k * 6, by + 1, INK); img.blit(clean(fl), 0, 0); }
-    if (i > 0) img.blit(rock(8.5, 15, 5), 18 - 10.5, by - lift - 10.5 - 6);
-    if (i > 0 && i < 4) for (let k = 0; k < 4; k++) { const x = 8 + k * 7, y = by - 4 - ((k * 3 + i * 2) % 7); img.rect(x, y, 2, 2, S[(k & 1) + 4]); }
-    add('tear', clean(img), 18, by);
+// ---- STONE FIST: the floor ahead splits along a burning seam, and a fist of stone the height of two men punches up out
+// of it, throwing the floor's slabs aside. It hangs there, cracks, and falls back into the earth as rubble.
+const FW = 104, FH = 176, FX0 = 52, FY0 = 168;   // the fist's frames: the origin is the floor under its middle
+const WARM = [S[1], S[2], S[3], S[4], S[5], S[6], S[7]];
+// a heat field shaded as a solid lit from the upper left (its slopes facing the light are the bright ones), banded into
+// `ramp` dark to light; `k` how steep the field's slopes are taken to be
+function shadeLit(hf, ramp, k = 14, cutoff = 0.02, amb = 0.38) {
+  const img = new Img(hf.w, hf.h), g = (x, y) => hf.get(x, y), top = ramp.length - 1;
+  img.fill(0, 0, hf.w - 1, hf.h - 1, (x, y) => {
+    const v = g(x, y); if (v <= cutoff) return 0;
+    const gx = (g(x + 1, y) - g(x - 1, y)) * k, gy = (g(x, y + 1) - g(x, y - 1)) * k, l = Math.hypot(gx, gy, 1), s = (gx * 0.6 + gy * 0.75 + 0.45) / l;
+    return ramp[clamp(Math.floor((s * 0.62 + amb) * (top + 1)), 0, top)];
+  });
+  return img;
+}
+// a billow of dust: lumps that roll out from (cx, by) to `sp` either side, lit on top; `thin` (0..1) eats it away
+const DUSTR = [Z.dirt[1], Z.dirt[2], Z.dirt[3], Z.dirt[4], Z.gambeson[2]];
+function billow(W, Hh, cx, by, sp, s, thin, seed) {
+  const hf = heat(W, Hh);
+  for (let k = 0; k < 16; k++) { const side = k & 1 ? 1 : -1, u = (k >> 1) / 7, x = cx + side * sp * (0.2 + u * 0.85) + (hash(k, seed, 1) - 0.5) * 8, r = (9 + 7 * hash(k, seed, 2)) * s * (1.1 - u * 0.45) + 2, y = by - r * 0.7 - (1 - u) * 12 * s; hf.blob(x, y, r * 1.15, r, 1, 0.5); }
+  if (thin) hf.sub((x, y) => (fbm(x / 6, y / 6, seed, 2) < thin ? 1 : 0));
+  return clean(shadeLit(hf, DUSTR, 10, 0.02, 0.3));
+}
+const boxy = (hf, cx, cy, rx, ry, peak = 1, pw = 0.5, n = 4) => hf.stamp((x, y) => { const d = Math.pow(Math.pow(Math.abs(x - cx) / rx, n) + Math.pow(Math.abs(y - cy) / ry, n), 1 / n); return d >= 1 ? 0 : peak * Math.pow(1 - d, pw); }, cx - rx, cy - ry, cx + rx, cy + ry);
+// a block of the floor, its top face toward the light, turned by `deg` (painted at that angle, never turned as a bitmap)
+function block(img, cx, cy, w, h, deg, o = {}) {
+  const ca = Math.cos(rad(deg)), sa = Math.sin(rad(deg)), P = (x, y) => [cx + x * ca - y * sa, cy + x * sa + y * ca];
+  const pts = [P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)];
+  facets(img, pts, P(-w * 0.12, -h * 0.18), o.ramp || STONE, { gain: 1.1 });
+  if (o.seam) img.line(Math.round(P(-w / 2 + 2, -h / 2 + 2)[0]), Math.round(P(-w / 2 + 2, -h / 2 + 2)[1]), Math.round(P(w / 2 - 2, -h / 2 + 2)[0]), Math.round(P(w / 2 - 2, -h / 2 + 2)[1]), o.seam);
+  return pts;
+}
+function fistImg(r, o = {}) {
+  const hf = heat(FW, FH), X = FX0, F = FY0, T = F - r;
+  hf.capsule(X + 3, T + 44, X - 3, F + 70, 13.5, 17, 1, 0.42);                       // the forearm, going down into the earth
+  boxy(hf, X, T + 60, 18.5, 6.5, 1.08, 0.4);                                         // a bracer at the wrist
+  boxy(hf, X, T + 24, 24, 20, 1.1, 0.34);                                            // the fist
+  for (let k = 0; k < 4; k++) hf.blob(X - 16 + k * 10.6, T + 8, 6.4, 6, 1.16, 0.5);  // four knuckles on top
+  hf.capsule(X - 23, T + 33, X + 3, T + 28, 6.6, 5.4, 1.2, 0.5);                     // the thumb, across the front
+  const img = shadeLit(hf, WARM);
+  const L1 = S[1], L2 = S[2];
+  for (let k = 0; k < 3; k++) { const x = X - 11 + k * 10.6; img.line(Math.round(x), T + 6, Math.round(x), T + 22, L1); img.line(Math.round(x) + 1, T + 12, Math.round(x) + 1, T + 21, S[5]); }   // the fingers
+  img.line(X - 20, T + 23, X + 21, T + 22, L2); img.line(X - 19, T + 24, X + 20, T + 23, S[5]);
+  img.line(X - 26, T + 39, X + 4, T + 34, L1);                                       // under the thumb
+  img.line(X - 18, T + 54, X + 18, T + 54, L1); img.line(X - 18, T + 66, X + 18, T + 66, L1);
+  // a burning seam up the arm and a rune on the bracer: the earth's fire inside it
+  const seam = zig(X - 4, F + 4, X + 3, T + 68, 6, 3, 11); for (let j = 0; j + 1 < seam.length; j++) { img.line(seam[j][0], seam[j][1], seam[j + 1][0], seam[j + 1][1], E.flame[2]); img.line(seam[j][0] + 1, seam[j][1], seam[j + 1][0] + 1, seam[j + 1][1], E.flame[1]); }
+  { const cy = T + 60; img.vline(X, cy - 3, cy + 3, E.gold[4]); img.hline(X - 3, X + 3, cy - 1, E.gold[4]); img.px(X - 3, cy + 2, E.gold[3]); img.px(X + 3, cy + 2, E.gold[3]); }
+  for (let k = 0; k < 3; k++) { const p = zig(X + 12 - k * 6, T + 74 + k * 12, X + 6 - k * 4, T + 96 + k * 14, 3, 2, 20 + k); for (let j = 0; j + 1 < p.length; j++) img.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], L1); }
+  if (o.cracks) for (let k = 0; k < o.cracks * 2; k++) { const p = zig(X - 18 + hash(k, 5, 1) * 36, T + 4 + hash(k, 5, 2) * 30, X - 14 + hash(k, 5, 3) * 30, T + 40 + hash(k, 5, 4) * 50, 4, 3, 40 + k); for (let j = 0; j + 1 < p.length; j++) { img.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], INK); if (o.cracks > 1) img.line(p[j][0] + 1, p[j][1], p[j + 1][0] + 1, p[j + 1][1], E.flame[1]); } }
+  rim(img, S[7], (x, y) => x < X + 10 && y < F - 2); outline(img, INK, S[2]);
+  if (o.eat) { const src = Img.from(img); for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) if (src.a(x, y) && fbm(x / 7, y / 7, 9, 2) < o.eat - (y - T) / 260) img.px(x, y, 0); }
+  for (let y = F; y < FH; y++) for (let x = 0; x < FW; x++) img.px(x, y, 0);         // nothing under the floor
+  return clean(img);
+}
+// the floor round the hole: its slabs thrown up on edge, the earth under them, the hole itself
+function rubbleImg(lift, seed) {
+  const img = new Img(FW, FH), X = FX0, F = FY0;
+  img.ellipse(X, F, 26 + lift * 0.1, 3.4, INK);
+  for (const [dx, w, h, k] of [[-34, 16, 7, -1], [-22, 13, 6, -1], [24, 15, 7, 1], [35, 12, 6, 1], [-46, 10, 5, -1], [45, 10, 5, 1]]) {
+    const a = k * (12 + lift * (0.9 + 0.3 * hash(dx, seed, 1))) * (Math.abs(dx) > 40 ? 0.5 : 1), up = Math.min(10, lift * 0.25) * (Math.abs(dx) > 40 ? 0.4 : 1);
+    block(img, X + dx, F - 3 - up, w, h, a, { seam: S[6] });
   }
-  for (let i = 0; i < 8; i++) withGhosts(add, 'rock', rock(8.5, 15 + i * 45, 5), 10.5, 10.5, S[2]);
-  for (let i = 0; i < 4; i++) add('chunk', rock(2.6 + (i & 1), i * 70, 20 + i, 5), 4.5, 4.5);
-  for (let i = 0; i < 6; i++) { const hf = heat(76, 44), cx = 38, by = 40, s = [0.6, 1, 1, 0.85, 0.65, 0.45][i]; for (let k = 0; k < 7; k++) { const a = rad(195 + k * 25), r = (8 + i * 6) * (0.8 + 0.4 * hash(k, i, 1)); hf.blob(cx + Math.cos(a) * r * 1.4, by - 4 + Math.sin(a) * r * 0.9, 9 * s + 3, 7 * s + 2, s, 0.8); } if (i >= 3) hf.sub((x, y) => (fbm(x / 4, y / 4, i, 2) > 0.58 ? 0.5 : (i - 3) * 0.12)); add('dust', dustImg(hf), cx, by); }
-  crack(add, 'crater', 34, 3);
+  for (let k = 0; k < 7; k++) { const x = X - 30 + k * 10 + hash(k, seed, 3) * 4; img.ellipse(x, F - 1, 3.2, 2, Z.dirt[(k & 1) + 2]); img.px(Math.round(x - 1), F - 3, Z.dirt[4]); }
+  outline(img, INK, S[2]); for (let y = F + 2; y < FH; y++) for (let x = 0; x < FW; x++) img.px(x, y, 0);
+  return clean(img);
+}
+P.stonefist = (add) => {
+  // the wind-up: the floor splits along a seam of fire and bulges
+  for (let i = 0; i < 4; i++) { const W = 72, Hh = 20, img = pad(W, Hh), F = 15, l = [14, 24, 32, 34][i]; const p = zig(36 - l, F, 36 + l, F, 7, 2.2, 31); for (let j = 0; j + 1 < p.length; j++) { img.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], i > 1 ? E.flame[2] : E.flame[1]); img.line(p[j][0], p[j][1] + 1, p[j + 1][0], p[j + 1][1] + 1, E.flame[0]); }
+    if (i >= 2) for (let k = 0; k < 4; k++) block(img, 36 - 18 + k * 12, F - 2 - (i - 1) * (k === 1 || k === 2 ? 2 : 1), 10, 5, (k < 2 ? -1 : 1) * (4 + i * 3), {}); outline(img, INK, S[2]); add('seam', clean(img), 36, F); }
+  // the punch: up through the floor, the top of the reach (a little past it), held; then cracked, broken, sunk, gone
+  const RISE = [[18, 0, 6], [62, 0, 14], [118, 0, 18], [150, 0, 16], [146, 0, 14], [146, 0, 12], [146, 1, 12], [144, 2, 12], [118, 2, 10, 0.45], [74, 2, 8, 0.6], [30, 2, 5, 0.75]];
+  RISE.forEach(([r, cr, lift, eat], i) => {
+    const img = rubbleImg(lift, 3), arm = fistImg(r, { cracks: cr, eat });
+    img.blit(arm, 0, 0); 
+    // the slabs nearest us lie over the arm's foot
+    const near = new Img(FW, FH); for (const [dx, w, h, k] of [[-20, 15, 7, -1], [19, 14, 7, 1]]) block(near, FX0 + dx, FY0 - 2 - Math.min(6, lift * 0.3), w, h, k * (18 + lift * 1.4), { seam: S[6] }); outline(near, INK, S[2]); img.blit(near, 0, 0);
+    if (i === 2 || i === 3) for (let k = 0; k < 6; k++) { const x = FX0 + (k < 3 ? -30 - k * 4 : 30 + (k - 3) * 4), y0 = FY0 - r * 0.15, y1 = FY0 - r * (0.55 + 0.1 * (k % 3)); for (let y = Math.round(y1); y < y0; y++) if (!((x + y) & 1) && !img.a(x, y)) img.px(x, y, k % 3 ? Z.dirt[3] : Z.gambeson[2]); }
+    add('fist', img, FX0, FY0);
+  });
+  // floor slabs flung and turning (each angle painted), rocks, the dust that rolls out, the crater left
+  for (let i = 0; i < 8; i++) { const img = pad(22, 22); block(img, 11, 11, 15, 7, i * 22.5, { seam: S[6] }); outline(img, INK, S[2]); add('slab', clean(img), 11, 11); }
+  for (let i = 0; i < 4; i++) add('chunk', rock(3 + (i & 1) * 1.4, i * 70, 20 + i, 5), 5.5, 5.5);
+  for (let i = 0; i < 7; i++) add('dust', billow(180, 84, 90, 80, [16, 34, 50, 60, 68, 74, 78][i], [0.55, 0.85, 1, 1, 0.95, 0.85, 0.7][i], [0, 0, 0, 0.3, 0.42, 0.52, 0.62][i], 4), 90, 80);
+  const cr = pad(80, 12); { const F = 8; cr.ellipse(40, F, 28, 3.5, INK); cr.ellipse(40, F - 1, 22, 2, E.sky[0]); for (let k = 0; k < 9; k++) { const x = 8 + k * 8 + hash(k, 2, 1) * 3, s = 2 + (k % 3); cr.rect(Math.round(x), F - s + 1, s + 1, s, S[(k & 1) + 3]); cr.hline(Math.round(x), Math.round(x) + s, F - s + 1, S[5]); } const p = zig(4, F + 1, 76, F, 8, 1.5, 5); for (let j = 0; j + 1 < p.length; j++) cr.line(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], INK); }
+  for (const im of steps(clean(cr))) add('crater', im, 40, 8);
 };
 // ---- TREMOR: a crack runs along the floor ahead of him and stone spikes come up through it, one after another
 function spike(h, w, seed, broken = 0) {

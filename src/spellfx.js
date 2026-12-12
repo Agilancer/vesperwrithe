@@ -741,20 +741,32 @@ S.tailwind = {
 
 // ================================================================ EARTH
 S.stonefist = {
-  w: 14,
-  wind: (c, p, u) => { c.tx = p.x + p.face * 26; c.ty = floorY(c.tx, p.y) ?? p.y; },
-  windDraw: (c, ctx) => fr(ctx, c.a, 'tear', Math.min(3, (c.t * 4 / c.w) | 0), c.tx, c.ty, c.face < 0),
-  go(c) {
-    shake(4); hear('earth', 'cast'); burst(c.tx, c.ty - 4, 10, 'dust', { a: -Math.PI / 2, spread: 1, sp: 2.5, g: 0.15, k: 0, s: 3 });
-    proj(c, { x: c.tx, y: c.ty - 28, vx: c.face * 5.6, vy: -2.6, g: 0.13, part: 'rock', dur: 3, life: 120, r: 9,
-      emit: (c, q) => { if (q.t % 3 === 0) spawn(q.x, q.y, -q.vx * 0.1, 0, 'dust', 20, { s: 3 }); },
-      onHit: (c, q, z) => hit(c, z, 1, { heavy: true, fx: q.x - q.vx * 4 }),
-      onEnd: (c, q) => {
-        const f = floorY(q.x, q.y - 10, 60) ?? q.y; impact(c, q.x, q.y, null, { n: 0, lite: 40, shake: 9, freeze: 5, heavy: true, el: 'earth' }); play(c.a, 'dust', q.x, f, { dur: 4 });
-        for (let k = 0; k < 6; k++) play(c.a, 'chunk', q.x, q.y - 4, { idx: k % 4, vx: rnd(-3, 3), vy: -rnd(2, 5), g: 0.3, fy: f });
-        decal(c.a, 'crater', q.x, f, 500); burst(q.x, q.y, 14, 'earth', { sp: 3, g: 0.2, k: 0, life: 30 });
-      } });
+  // the floor under the nearest of them ahead splits along a seam of fire; a fist of stone the height of two men punches
+  // up out of it, flinging the floor's slabs; it hangs, cracks, and goes back into the earth as rubble
+  w: 16,
+  wind: (c, p, u) => {
+    if (c.t === 1) { const z = ahead(c, 190); c.tx = z ? z.x : p.x + c.face * 70; c.ty = floorY(c.tx, p.y) ?? p.y; }
+    if (c.t % 3 === 0) spawn(c.tx + rnd(-24, 24) * u, c.ty - 2, rnd(-0.4, 0.4), -rnd(1, 2.4), 'dust', 18, { g: 0.2, s: 2, fy: c.ty });
+    lite(c.tx, c.ty - 6, 20 + 26 * u, 'fire'); if (u > 0.5) shake(2);
   },
+  windDraw: (c, ctx) => { if (c.tx !== undefined) fr(ctx, c.a, 'seam', Math.min(3, (c.t * 4 / c.w) | 0), c.tx, c.ty); },
+  go(c) { c.dur = 60; hear('earth', 'boom'); shake(8); const x = c.tx, f = c.ty;
+    for (let k = 0; k < 7; k++) { const sd = k & 1 ? 1 : -1; play(c.a, 'slab', x + sd * rnd(8, 26), f - 6, { loop: 34, dur: 2 + (k % 3), vx: sd * rnd(0.8, 2.8), vy: -rnd(3, 6.5), g: 0.28, fy: f }); }
+    for (let k = 0; k < 8; k++) play(c.a, 'chunk', x + rnd(-16, 16), f - 10, { idx: k % 4, vx: rnd(-3, 3), vy: -rnd(3, 7), g: 0.3, fy: f });
+    burst(x, f - 6, 16, 'dust', { a: -Math.PI / 2, spread: 0.9, sp: 4, g: 0.16, k: 0, s: 3, life: 34, fy: f });
+    play(c.a, 'dust', x, f, { dur: 5 });
+  },
+  tick(c) {
+    const s = since(c), x = c.tx, f = c.ty;
+    c.fi = s < 4 ? s : s < 6 ? 4 : s < 26 ? 5 : s < 32 ? 6 : s < 38 ? 7 : s < 42 ? 8 : s < 46 ? 9 : s < 50 ? 10 : -1;
+    if (c.fi >= 0 && c.fi < 8) { lite(x, f - 120, 56, 'earth'); lite(x, f - 40, 30, 'fire'); }
+    if (s === 3) { for (const z of inBox([x - 32, f - 150, 64, 152])) hit(c, z, 1, { heavy: true, fx: x - c.face * 30, push: 3.2 }); freeze(6); shake(14); flash('#fff3a8', 4, 2); glow(x, f - 140, 90, 'earth', 18); burst(x, f - 140, 10, 'dust', { sp: 3, g: 0.2, k: 0, s: 2, life: 30 }); }
+    if (s > 6 && s < 30 && s % 5 === 0) spawn(x + rnd(-22, 22), f - rnd(60, 140), rnd(-0.3, 0.3), 0, 'dust', 40, { g: 0.2, s: 2, fy: f });   // grit off it while it stands
+    if (s === 26) { voice.tone('sine', 70, 30, 0.3, 0.3); burst(x, f - 110, 8, 'dust', { sp: 2, g: 0.2, k: 0, s: 2, fy: f }); }
+    if (s === 38) { hear('earth', 'hit'); for (let k = 0; k < 9; k++) play(c.a, 'chunk', x + rnd(-20, 20), f - rnd(40, 120), { idx: k % 4, vx: rnd(-1.6, 1.6), vy: -rnd(0, 2), g: 0.3, fy: f }); for (let k = 0; k < 3; k++) play(c.a, 'slab', x + rnd(-14, 14), f - rnd(60, 110), { loop: 30, dur: 3, vx: rnd(-1.4, 1.4), vy: -rnd(1, 3), g: 0.3, fy: f }); play(c.a, 'dust', x, f, { dur: 4 }); shake(5); }
+    if (s === 48) decal(c.a, 'crater', x, f, 560);
+  },
+  draw(c, ctx) { if (c.fi >= 0) fr(ctx, c.a, 'fist', c.fi, c.tx, c.ty); },
 };
 S.tremor = {
   w: 16,
