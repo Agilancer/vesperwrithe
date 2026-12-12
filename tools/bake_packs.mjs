@@ -1,10 +1,12 @@
 // Bakes the packs: foe families (tools/art/foes/<family>.mjs -> atlas foe_<family>), bosses (tools/art/bosses/<area>.mjs
-// -> boss_<area>) and any other pack (tools/art/packs/<name>.mjs: arms, spell effects...). Pack atlases are lazy: the
+// -> boss_<area>), each area's props (tools/art/deco/<theme>.mjs -> deco_<theme>) and any other pack (tools/art/packs/<name>.mjs: arms, spell effects...). Pack atlases are lazy: the
 // game loads one the first time it wants it (src/assets.js need()), so a phone never holds the whole castle at once.
 //
 //   tools/art/foes/<family>.mjs, tools/art/bosses/<area>.mjs   export function bake() -> { atlas, meta }
 //       atlas: an Atlas (tools/art/px.mjs); meta: anything the game reads, e.g. { kinds: { kindId: { animName:
 //       { frames: [names], dur: n | [...], loop } } } } for a family, the same under the boss's own id for a boss
+//   tools/art/deco/<theme>.mjs   export function bake() -> { atlas, meta: { props, density } }: an area's props (see
+//       tools/art/deco/_kit.mjs and src/world.js placeDeco), atlas deco_<theme>
 //   tools/art/packs/<name>.mjs   export function bakePack() -> [{ name, atlas, meta, lazy = true }]
 //
 // Run alone to bake only packs, merged into the existing assets/art.json:  node tools/bake_packs.mjs [name filter]
@@ -19,7 +21,7 @@ export async function bakePacks(data, out = 'assets', filter = '') {
     b.img.save(`${out}/packs/${name}.png`); data.atlases[name] = { ...meta, src: `packs/${name}.png`, frames: b.frames, lazy };
     console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
   };
-  for (const [dir, prefix] of [['foes', 'foe_'], ['bosses', 'boss_']]) {
+  for (const [dir, prefix] of [['foes', 'foe_'], ['bosses', 'boss_'], ['deco', 'deco_']]) {
     const d = new URL(`./art/${dir}/`, import.meta.url); if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
       const name = prefix + f.slice(0, -4); if (filter && !name.includes(filter)) continue;

@@ -4,7 +4,7 @@ import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRu
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES } from './castle.js';
-import { enterRoom, camera, drawSky, drawLayer, floorAt } from './world.js';
+import { enterRoom, camera, drawSky, drawLayer, floorAt, decoReady } from './world.js';
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawPools } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -129,6 +129,7 @@ function update() {
   if (pressed.menu && !G.player.dead) { openMenu(); return; }
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
+  { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
   updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
