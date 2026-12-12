@@ -5,7 +5,7 @@ import { ENV as E, ZOMBIE as Z } from '../palette.mjs';
 import { decoPack } from './_kit.mjs';
 import { prop, Shape, render, ol, stamp, idx, chainV, chainS, rope, barrel, sack, straw, bone, skullS, lumps, box } from './_craft.mjs';
 
-const St = E.stone, Ea = E.earth, G = E.gold, I = E.iron, Wd = E.wood, B = Z.bone, M = Z.gut, OL = St[0];
+const St = E.stone, Ea = E.earth, G = E.gold, I = E.iron, Wd = E.wood, B = [Z.bone[0], Z.bone[0], Z.bone[1], Z.bone[2]], M = Z.gut, OL = St[0];
 const EYE = [E.glassG[3], E.glassG[4]];
 const eyes = (img, x, y, gap = 5) => { for (const dx of [0, gap]) { img.px(x + dx, y, EYE[1]); img.px(x + dx + 1, y, EYE[0]); } };
 
