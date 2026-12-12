@@ -92,7 +92,7 @@ function updateShots() {
     const box = sh.ground ? [sh.x - sh.r, sh.y - sh.tall, sh.r * 2, sh.tall] : [sh.x - sh.r - (sh.long || 0), sh.y - sh.r, sh.r * 2 + (sh.long || 0) * 2, sh.r * 2];
     for (const z of foes()) { if (sh.hits.has(z) || !overlap(box, foeBox(z))) continue;
       if (hurtFoe(z, sh, sh.x - sh.vx * 4)) { if (sh.el) puff('burst', sh.el, z.x, sh.ground ? z.y - 14 : sh.y); if (sh.chain) { const n = foes().find((o) => o !== z && !sh.hits.has(o) && Math.abs(o.x - z.x) < 90); if (n) { sh.x = z.x; sh.vx = Math.sign(n.x - z.x) * 7.5; sh.life += 10; } } if (sh.once) { sh.dead = true; break; } } }
-    if (sh.t > sh.life || sh.x < G.cam.x - 80 || sh.x > G.cam.x + G.vw + 80) sh.dead = true;
+    if (sh.t > sh.life || sh.x < G.cam.x - 80 || sh.x > G.cam.x + G.ww + 80) sh.dead = true;
   }
   G.shots = G.shots.filter((s) => !s.dead);
   for (const f of G.mfx) { f.t++; if (f.follow) { f.x = p.x; f.y = f.art[1].includes('nova') ? p.y - 30 : p.y; }

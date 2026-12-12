@@ -14,6 +14,7 @@ export class Room {
   up(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y - i, T.UP); if (floor !== undefined) this.solid(x + i, y - i + 1, x + i, floor); } return this; }
   down(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y + i, T.DOWN); if (floor !== undefined) this.solid(x + i, y + i + 1, x + i, floor); } return this; }
   ent(type, x, y, o = {}) { this.ents.push({ type, x: x * TILE + 8, y: y * TILE, ...o }); return this; }
+  // o.leaf = { hinge, top } (px): an oak leaf that swings open on a hinge at x = hinge (src/doors.js, painted by tools/art/door.mjs)
   door(x, y, w, h, to, tx, ty, o = {}) { this.doors.push({ x: x * TILE, y: y * TILE, w: w * TILE, h: h * TILE, to, tx: tx * TILE + 8, ty: ty * TILE, ...o }); return this; }
   // zombies keep clawing up inside a zone while the player is in it
   zone(x0, x1, y, o = {}) { this.zones.push({ x0: x0 * TILE, x1: x1 * TILE, y: y * TILE, max: 3, every: 150, kinds: ['walker'], ...o }); return this; }
@@ -22,7 +23,7 @@ export class Room {
 // ------------------------------------------------------------------ The Vesper Road
 // Forest track, a graveyard, a broken bridge, the chapel terrace, then the drawbridge and the gate.
 function road() {
-  const r = new Room('road', 'The Vesper Road', 168, 19, { theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
+  const r = new Room('road', 'The Vesper Road', 168, 19, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
   r.solid(0, 16, 43, 18);                       // forest track and graveyard
   r.plat(25, 31, 12);                           // mausoleum roof
   r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
@@ -47,7 +48,7 @@ function road() {
   r.ent('chest', 28, 12, { item: 'dagger' });
   r.ent('chest', 114.5, 6, { item: 'mace' });
   r.ent('sign', 3, 16, { text: 'CASTLE VELSCOUR' });
-  r.door(166, 5, 2, 6, 'hall', 2, 27);
+  r.door(166, 5, 2, 6, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 42, top: 92 } });   // the hall's great door, at the end of the gate passage
   return r;
 }
 
@@ -55,7 +56,7 @@ function road() {
 // Two storeys. The great stair climbs to a gallery; the far end of the ground floor can only be
 // reached by dropping through the gallery, and the high balcony by the chandelier ledges.
 function hall() {
-  const r = new Room('hall', 'The Grand Entrance', 112, 30, { theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
+  const r = new Room('hall', 'The Grand Entrance', 112, 30, { lv: 5, theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
   r.solid(0, 27, 111, 29);                      // floor
   r.solid(0, 0, 111, 1);                        // vault
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
@@ -80,8 +81,9 @@ function hall() {
   r.ent('chest', 86, 27, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
-  r.door(0, 22, 1, 5, 'road', 164, 11);
-  r.door(111, 12, 1, 6, 'library', 1, 16);       // the gallery's east door
+  r.door(0, 22, 1, 5, 'road', 164, 11, { leaf: { hinge: 38, top: 22 * TILE + 2 } });
+  r.door(111, 12, 1, 6, 'library', 1, 16, { leaf: { hinge: 112 * TILE - 38, top: 12 * TILE + 2 } });       // the gallery's east door
+  r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 38, top: 22 * TILE + 2 } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
   return r;
 }
 
@@ -99,7 +101,8 @@ function library() {
   r.ent('candle', 44, 10); r.ent('candle', 56, 10);
   r.ent('npc', 18, 16, { who: 'librarian' });   // behind his desk
   r.ent('chest', 52, 10, { item: 'rimelance' });
-  r.door(0, 11, 1, 5, 'hall', 110, 18);
+  r.door(0, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 30, top: 11 * TILE + 2 } });
+  r.door(63, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 30, top: 11 * TILE + 2 } });   // on into the stacks (src/castle.js leads it on)
   return r;
 }
 

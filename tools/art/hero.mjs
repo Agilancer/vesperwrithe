@@ -1,4 +1,4 @@
-// The hero: Jamie. A stubbled swordsman: ginger hair scraped back to a bun at the back of the crown over a shaved
+// The hero: Jamie. A stubbled swordsman: dark brown hair scraped back to a bun at the back of the crown over a shaved
 // undercut, a long dark coat to mid-shin with a gold hem, tall oxblood boots and a heavy purple scarf (the wrap and
 // knot are drawn here; the tails are simulated in the game). Faces right; feet on y = 0; units are pixels.
 // Heads and hands are pixelled by hand as character grids; everything else is rasterised at the angle each frame needs.
