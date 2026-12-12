@@ -5,12 +5,79 @@
 // Barbican. Lit from the upper right like everything else; fires in the passage.
 import { Img, hash, rng, clamp } from '../px.mjs';
 import { ENV as E, ARMS as AR, ZOMBIE as Z } from '../palette.mjs';
-import { idx, dressed, coursed, earth, rock, deadTree, chain, tuft, bellDevice } from '../env.mjs';
+import { idx, dressed, coursed, earth, rock, deadTree, chain, tuft, bellDevice, inArch, archD } from '../env.mjs';
 import { GATE } from '../../../src/phobos.js';
 import { banner, slit, windowAt } from './house.mjs';
 import { LOOK } from './looks.mjs';
 
 const TILE = 16, T = (R, t) => idx(R, t);
+// One of the two great leaves of the gate, swung back in the morning and folded flat against the tunnel's far wall:
+// half of the pointed head of the gateway, so it rises from its hinge side (west, low, on the gateway's stone stop) to
+// its meeting stile (east, the full height), three times a man. Upright oak planks, four iron straps that run on past
+// the hinge edge as strap hinges onto pintles leaded into the stop, a wicket in its foot with its lock and ring, a drag
+// ring at a man's chest, the stirrups for the bar; the bar itself, a squared trunk shod with iron, lies along the foot
+// of the wall. The slab stands a hand off the wall: its thickness shows, lit, along its top and meeting edge, and it
+// throws its shadow down and to the west. Lit from the upper right.
+function greatLeaf(img, x0, yb, w, h) {
+  const Wd = E.wood, I = E.iron, h1 = Math.round(h * 0.74);
+  const topAt = (x) => { const u = clamp((x0 + w - x) / w, 0, 1); return yb - h1 - (h - h1) * Math.sqrt(1 - u * u); };
+  const inL = (x, y) => x >= x0 && x < x0 + w && y >= topAt(x) && y < yb;
+  // the gateway's stop, cut through: the dressed jamb the leaves shut against, up to the vault
+  const sx0 = x0 - 40, sx1 = x0 - 12;
+  for (let y = yb - h - 12; y < yb; y++) for (let x = sx0; x < sx1; x++) { const c = Math.floor((yb - y) / 16), j = (yb - y) % 16 === 0, u = x - sx0;
+    img.px(x, y, T(E.stone, u < 2 ? 1 : u > sx1 - sx0 - 3 ? 5 : j ? 2 : 3 + (c % 2 && u > 12 ? 1 : 0))); }
+  // the shadow it throws on the wall, down and to the west
+  for (let y = yb - h - 8; y < yb; y++) for (let x = x0 - 10; x < x0 + w + 2; x++) if (!inL(x, y) && inL(x + 7, y - 5) && x >= sx1) img.px(x, y, T(E.deep, 0));
+  // its thickness, lit, along the top and the meeting stile
+  for (let y = yb - h - 6; y < yb; y++) for (let x = x0; x < x0 + w + 5; x++) if (!inL(x, y) && inL(x - 4, y + 3)) img.px(x, y, T(Wd, inL(x - 3, y + 2) ? 4 : 5));
+  // the planks: upright, 18 wide, each its own value; a dark joint and a lit east arris; one long grain streak each; the
+  // foot darker where the street's wet gets at it
+  const KN = [[1, 74], [4, 150], [7, 44], [10, 112], [9, 170]];
+  for (let y = yb - h; y < yb; y++) for (let x = x0; x < x0 + w; x++) {
+    if (!inL(x, y)) continue; const u = x - x0, p = Math.floor(u / 18), q = u % 18;
+    let t = (p * 7 + 3) % 5 < 2 ? 3 : 2; const g0 = yb - h + 20 + ((p * 37) % 60), gl = 50 + ((p * 13) % 40);
+    if (q === 5 + ((p * 7) % 8) && y > g0 && y < g0 + gl) t -= 1;
+    if (y > yb - 30) t -= 1;
+    if (q === 0) t = 0; else if (q === 17) t += 1;
+    if (y < topAt(x) + 2) t = 4;   // the lit arris of the head
+    img.px(x, y, T(Wd, t));
+  }
+  for (const [pk, ky] of KN) { const kx = x0 + pk * 18 + 9, kyy = yb - ky; for (let j = -2; j <= 2; j++) for (let i = -4; i <= 3; i++) { const e = Math.abs(i + 0.5) / 4.5 + Math.abs(j) / 2.6; if (e > 1 || !inL(kx + i, kyy + j)) continue; img.px(kx + i, kyy + j, T(Wd, e > 0.7 ? 1 : e > 0.3 ? 0 : 1)); } img.px(kx + 3, kyy - 1, T(Wd, 4)); img.px(kx + 3, kyy, T(Wd, 4)); }
+  // the straps: four, riveted every plank, a shadow under each; each runs on past the hinge edge, round a knuckle on its
+  // pintle in the stop. The top and the foot ones are the heavier.
+  const rivet = (x, y) => { img.px(x, y, T(I, 4)); img.px(x + 1, y, T(I, 5)); img.px(x, y + 1, T(I, 2)); img.px(x + 1, y + 1, T(I, 3)); };
+  const straps = [[yb - 24, 11], [yb - 62, 9], [yb - 98, 9], [yb - 132, 11]];
+  for (const [sy, sh] of straps) {
+    const mid = (sh - 1) / 2;
+    for (let x = sx1 - 2; x < x0 + w - 6; x++) {
+      const end = x > x0 + w - 30 ? (x - (x0 + w - 30)) / 24 : 0, hw = mid + 0.5 - end * (mid - 1);
+      for (let j = 0; j < sh; j++) { if (Math.abs(j - mid) > hw) continue; if (x >= x0 && !inL(x, sy + j)) continue;
+        img.px(x, sy + j, T(I, j === 0 || j < mid - hw + 1 ? 4 : j === sh - 1 || j > mid + hw - 1 ? 1 : 3 - (j > mid + 1 ? 1 : 0))); }
+      for (let j = 0; j < 2; j++) if (x >= x0 && inL(x, sy + sh + j)) img.px(x, sy + sh + j, T(Wd, j ? 1 : 0));
+    }
+    for (let x = x0 + 8; x < x0 + w - 28; x += 18) rivet(x, sy + Math.floor(mid));
+    // the knuckle round the pintle, the pintle's plate leaded into the stop
+    for (let j = -3; j < sh + 3; j++) for (let k = 0; k < 9; k++) { const r = Math.hypot(k - 4, (j - mid) * 0.8); if (r > 6) continue; img.px(sx1 - 6 + k, sy + j, T(I, r > 5 ? 0 : k > 5 ? 4 : k < 2 ? 1 : 2 + (j < mid ? 1 : 0))); }
+    for (let j = -6; j < sh + 6; j++) for (let k = 0; k < 6; k++) img.px(sx1 - 16 + k, sy + j, T(I, k === 0 || j === -6 ? 1 : k === 5 ? 3 : 2));
+    rivet(sx1 - 14, sy - 3); rivet(sx1 - 14, sy + sh + 1);
+  }
+  // the wicket: a man-high door in the leaf's foot, framed in its own heavy stiles, with a lock plate and a ring
+  const wx = x0 + 124, ww = 46, wh = 84;
+  for (let y = yb - wh; y < yb; y++) for (let x = wx; x < wx + ww; x++) { const l = x - wx, tp = y - (yb - wh);
+    if (l < 2 || tp < 2) img.px(x, y, T(Wd, l === 0 || tp === 0 ? 0 : 1)); else if (l > ww - 3) img.px(x, y, T(Wd, l === ww - 1 ? 5 : 4)); else if (tp === 2) img.px(x, y, T(Wd, 1)); }
+  { const lx = wx + ww - 16, ly = yb - 50; for (let j = 0; j < 14; j++) for (let k = 0; k < 9; k++) img.px(lx + k, ly + j, T(I, j === 0 || k === 8 ? 4 : k === 0 || j === 13 ? 1 : 3)); for (let j = 4; j < 9; j++) { img.px(lx + 4, ly + j, T(I, 0)); if (j < 6) img.px(lx + 3, ly + j, T(I, 0)); }
+    for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d > 2.8 && d <= 5 && y > -2) img.px(lx - 4 + x, ly + 18 + y, T(I, x > 1 ? 4 : x < -2 ? 1 : 3)); } }
+  // the drag ring, at a man's chest beside the wicket, hung from its staple; the bar's stirrups at the meeting stile
+  { const rx = wx - 24, ry = yb - 46; for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) { const d = Math.hypot(x, y); if (d > 8.5 && d <= 12 && y > -6) img.px(rx + x, ry + y, T(I, x > 3 ? 4 : x < -4 ? 1 : 2 + (y < 0 ? 1 : 0))); }
+    for (let y = -14; y < -6; y++) for (let x = -4; x < 4; x++) img.px(rx + x, ry + y, T(I, x === 3 ? 4 : y === -14 ? 4 : x === -4 ? 1 : 2));
+    for (let x = -12; x <= 12; x++) if (inL(rx + x - 2, ry + 13) && Math.abs(x) < 9) img.px(rx + x - 2, ry + 13, T(Wd, 0)); }
+  for (let j = 0; j < 20; j++) for (let k = 0; k < 14; k++) { const r = j < 3 || j > 16 || k < 3 || k > 10; if (r) img.px(x0 + w - 40 + k, yb - 100 + j, T(I, k > 10 ? 4 : j < 3 ? 4 : j > 16 ? 1 : 2)); }
+  // the bar along the wall's foot: a squared oak trunk, iron caps at its ends, its shadow on the wall behind
+  const b0 = x0 + w + 14, b1 = b0 + 204;
+  for (let x = b0 - 4; x < b1 - 4; x++) for (let j = 0; j < 3; j++) img.px(x, yb - 17 + j, T(E.deep, 0));
+  for (let x = b0; x < b1; x++) for (let j = 0; j < 14; j++) { const cap = x < b0 + 7 || x >= b1 - 7;
+    img.px(x, yb - 14 + j, cap ? T(I, j === 0 ? 4 : j === 13 ? 0 : x === b0 + 6 || x === b1 - 1 ? 4 : 2) : T(Wd, j === 0 ? 4 : j === 1 ? 3 : j > 11 ? 0 : (x - b0) % 41 < 30 && j === 6 ? 1 : 2)); }
+}
 export function paintGate(room) {
   const W = room.w * TILE, H = room.h * TILE, back = new Img(W, H), tiles = new Img(W, H), front = new Img(W, H), F = GATE.F * TILE, St = E.stone;
   const mx0 = GATE.moat[0] * TILE, mx1 = (GATE.moat[1] + 1) * TILE, px0 = GATE.passage[0] * TILE;
@@ -40,14 +107,16 @@ export function paintGate(room) {
     for (const y of [56, 196]) for (let x = cx - r - 2; x <= cx + r + 2; x++) { back.px(x, y, T(St, 6)); back.px(x, y + 1, T(St, 4)); back.px(x, y + 2, T(St, 1)); }
     for (const [dx, y] of [[-r * 0.4, 100], [r * 0.3, 120], [-r * 0.1, 240]]) slit(back, Math.round(cx + dx), y, 26); };
   drum(1300, 84, 3);
-  banner(back, 1300 - 14, 62, 28, 124, E.carpet, { mark: true });
+  banner(back, 1040 - 14, 66, 28, 116, E.carpet, { mark: true });   // the city's banner on the far tower, clear of the bridge chains
   // men on the wall: lit loops high up
-  for (const [x, y] of [[1300 - 34, 100], [1300 + 25, 120], [1042, 90]]) for (let j = 2; j < 12; j++) { back.px(x, y + j, T(E.flame, 3)); back.px(x + 1, y + j, T(E.flame, 2)); }
+  for (const [x, y] of [[1300 - 34, 100], [1300 + 25, 120], [760 + 4, 150]]) for (let j = 2; j < 12; j++) { back.px(x, y + j, T(E.flame, 3)); back.px(x + 1, y + j, T(E.flame, 2)); }
   // the gate passage beyond the cut: the far wall of the tunnel, cold and dark, transverse ribs carrying the vault,
   // the fires' brackets on it
   const R8 = GATE.roof * TILE;
   coursed(back, px0, R8, W - px0, F - R8, E.deep, { base: 2, seed: 62, shade: (x, y) => (y < R8 + 24 ? -1 : 0) + (x > W - 60 ? 1 : 0) });
-  for (let x = px0 + 72; x < W - 40; x += 120) for (let y = R8; y < F; y++) for (let i = 0; i < 12; i++) back.px(x + i, y, T(E.deep, (i === 11 ? 1 : i < 2 ? 4 : 3) + (y % 12 === 11 ? -1 : 0)));
+  const LX = px0 + 56, LW = 216, LH = F - R8 - 12;
+  for (let x = LX + LW + 40; x < W - 40; x += 120) for (let y = R8; y < F; y++) for (let i = 0; i < 12; i++) back.px(x + i, y, T(E.deep, (i === 11 ? 1 : i < 2 ? 4 : 3) + (y % 12 === 11 ? -1 : 0)));
+  greatLeaf(back, LX, F, LW, LH);
   for (let x = px0; x < W; x++) for (let j = 0; j < 8; j++) back.px(x, R8 + j, T(E.deep, j < 4 ? 0 : 1));
   // the moat: black water under the bridge, a thin glint along it, the far walls of the ditch
   for (let x = mx0; x < mx1; x++) for (let y = F + 8; y < H; y++) back.px(x, y, (y - F) % 9 === 0 && hash(x >> 4, y, 3) < 0.4 ? T(E.water, 2) : T(E.water, y < F + 12 ? 1 : 0));

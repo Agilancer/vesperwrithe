@@ -36,6 +36,7 @@ import { sfx } from './audio.js';
 import { stat, gift, loot, onKill } from './magic.js';
 import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
+import { slabCatch } from './spellfx.js';
 
 export { KINDS, BOSSES };
 const famOf = (e) => (e.boss ? BOSSES[e.area] : FAMILIES[e.fam]);
@@ -135,7 +136,7 @@ export function placeFoe(o, lv) { if (!KINDS[o.kind]) return null; need(atlasOf(
 export function spawnBoss(area, x, y, lv) {
   const B = BOSSES[area]; if (!B || !B.think) return null; need(atlasOf(B));
   const e = { boss: true, area, fam: 'boss', kind: B.id, name: B.name, atlas: atlasOf(B), lv, x, y, vx: 0, vy: 0, face: -1, state: 'idle', anim: 'idle', at: 0, flash: 0, cd: 60, ground: false, t: 0, asleep: true, zone: null };
-  e.hp = e.hpMax = fst(e).hp; if (B.init) B.init(e, F); G.enemies.push(e); return e;
+  e.hp = e.hpMax = fst(e).hp; e.tall = B.tall || fst(e).h + 30; if (B.init) B.init(e, F); G.enemies.push(e); return e;
 }
 
 // ---------------------------------------------------------------- being struck
@@ -212,6 +213,7 @@ function updateShots(p, ab, pb) {
       if (s.bounce && s.vy > 0 && !solid(s.x, s.y - s.vy - 1)) { s.y -= s.vy; s.vy *= -0.55; s.bounce--; }
       else if (s.stick) { s.stuck = s.stick; s.x -= s.vx; s.y -= s.vy; } else s.dead = true;
     }
+    if (!s.dead && !s.stuck && !s.ghost && slabCatch(s.x, s.y, s.r)) { s.dead = true; impact(s.x, s.y, 'stab', -Math.sign(s.vx) || 1, false); }
     if (!s.dead && !s.stuck && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4); if (!s.pierce) s.dead = true; }
     if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; impact(s.x, s.y, 'stab', p.face, false); sfx('hit'); }
     if (s.t > s.life || s.x < -60 || s.x > G.rw + 60 || s.y > G.rh + 60 || s.y < -200) s.dead = true;
