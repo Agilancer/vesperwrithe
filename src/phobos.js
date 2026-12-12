@@ -204,7 +204,7 @@ function lordRooms(A, R) {
 // The Gate of Phobos, seen from outside (a hand-made room, painted by tools/art/phobos/gate.mjs): the road out of the
 // woods, the moat and the drawbridge over it, the drum towers of the gatehouse and the twelve-sided wall going up out
 // of sight, then the gate passage that he walks through into the Barbican.
-export const GATE = { W: 120, H: 25, F: 21, bridge: [54, 77], moat: [50, 81], passage: [86, 119] };
+export const GATE = { W: 120, H: 25, F: 21, bridge: [54, 77], moat: [50, 81], passage: [86, 119], roof: 8 };
 function phobosGate() {
   const { W, H, F } = GATE;
   const r = new Room('phobos_gate', 'The Gate of Phobos', W, H, { lv: 1, theme: 'phobos_gate', music: 'road', land: LAND, start: [4 * TILE, F * TILE], mapX: -36, mapY: 1, mapW: 3, mapH: 1, wide: true, sky: 'barbican', order: 9,
@@ -214,8 +214,7 @@ function phobosGate() {
   r.solid(GATE.bridge[0], F, GATE.bridge[1], F); // the drawbridge, let down over the moat
   r.solid(50, F + 1, 53, H - 1); r.solid(78, F + 1, 81, H - 1);   // the moat's walls, under the bridge's ends
   r.solid(50, F, 53, F); r.solid(78, F, W - 1, H - 1);             // the bridge's seat, and the gatehouse floor
-  r.solid(GATE.passage[0], 0, W - 1, 11);       // the gatehouse over the gate passage
-  r.solid(GATE.passage[0] + 2, 12, GATE.passage[0] + 4, 12);   // the head of the outer arch: the raised portcullis hangs in it
+  r.solid(GATE.passage[0], 0, W - 1, GATE.roof - 1);   // the gatehouse over the gate passage: its winch chamber, cut open
   r.pits = [[54 * TILE, 78 * TILE]];
   r.zone(6, 44, F, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 240 });   // the dead on the road, out of the fields by it
   r.ent('candle', 82, F); r.ent('candle', 117, F);

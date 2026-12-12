@@ -5,7 +5,7 @@
 // Barbican. Lit from the upper right like everything else; fires in the passage.
 import { Img, hash, rng, clamp } from '../px.mjs';
 import { ENV as E, ARMS as AR, ZOMBIE as Z } from '../palette.mjs';
-import { idx, dressed, coursed, earth, rock, deadTree, chain, tuft } from '../env.mjs';
+import { idx, dressed, coursed, earth, rock, deadTree, chain, tuft, bellDevice } from '../env.mjs';
 import { GATE } from '../../../src/phobos.js';
 import { banner, slit, windowAt } from './house.mjs';
 import { LOOK } from './looks.mjs';
@@ -22,22 +22,33 @@ export function paintGate(room) {
   { const gx = 380, gy = F - 4; for (let y = gy - 120; y < gy; y++) for (let i = 0; i < 6; i++) back.px(gx + i, y, T(E.wood, 1 + (i === 5 ? 1 : 0))); for (let i = 0; i < 54; i++) for (let j = 0; j < 5; j++) back.px(gx + i, gy - 120 + j, T(E.wood, 2 + (j === 0 ? 1 : 0)));
     for (let k = 0; k < 14; k++) for (let i = 0; i < 4; i++) back.px(gx + 6 + k + i, gy - 108 + k, T(E.wood, 1));
     chain(back, gx + 44, gy - 115, gx + 44, gy - 80, E.iron, 0); for (let j = 0; j < 30; j++) { const hw = j < 6 ? 4 + j : 9; for (const s of [-1, 1]) back.px(gx + 44 + s * hw, gy - 80 + j, T(E.iron, s > 0 ? 3 : 1)); } for (let i = -9; i <= 9; i += 4) for (let j = 6; j < 30; j++) back.px(gx + 44 + i, gy - 80 + j, T(E.iron, 2)); }
-  // the wall of the city: from the moat's far side to the room's end, a cliff of dressed stone with no top in sight
-  const wx0 = mx1 - 120;
-  dressed(back, wx0, 0, W - wx0, F + 40, St, { base: 2, seed: 61, shade: (x, y) => (x < wx0 + 3 ? -2 : 0) - (y > F - 60 ? 1 : 0) });
-  for (let y = 40; y < F - 30; y += 90) for (let x = wx0 + 40; x < W; x += 140) slit(back, x, y, 22);
-  // two drum towers either side of the gate, bulging out of the wall, rounder for the light on their east sides
-  const drum = (cx, r) => { for (let x = cx - r; x <= cx + r; x++) { const u = (x - (cx - r)) / (2 * r), t = u < 0.1 ? -2 : u < 0.28 ? -1 : u < 0.58 ? 0 : u < 0.82 ? 1 : 2; for (let y = 0; y < F + 30; y++) { const c = Math.floor(y / 16), ly = y % 16, joint = ly === 15 || ((x + c * 13) % 30 === 0); back.px(x, y, T(St, clamp(3 + t + (joint ? -1 : 0), 0, 7))); } }
-    for (let y = 30; y < F - 40; y += 70) slit(back, cx + Math.round(r * 0.25), y, 24);
-    for (const y of [120, 250]) for (let x = cx - r; x <= cx + r; x++) { back.px(x, y, T(St, 5)); back.px(x, y + 1, T(St, 1)); } };
-  drum(mx1 - 40, 70); drum(W - 150, 80);
-  // the city's banners down the towers: blood red, Velscour's mark on them
-  banner(back, mx1 - 52, 40, 24, 120, E.carpet, { mark: true }); banner(back, W - 162, 30, 24, 120, E.carpet, { mark: true });
-  // lit slits and a few lit windows high up (men on the wall)
-  for (const [x, y] of [[mx1 - 30, 90], [W - 130, 160], [W - 170, 60]]) for (let j = 0; j < 8; j++) { back.px(x, y + j, T(E.flame, 3)); back.px(x + 1, y + j, T(E.flame, 2)); }
-  // the passage: its vault and back wall in shadow, fires in it
-  coursed(back, px0, 12 * TILE, W - px0, F - 12 * TILE, E.deep, { base: 2, seed: 62, shade: (x, y) => (y < 14 * TILE ? -1 : 0) });
-  for (let x = px0; x < W; x++) for (let y = 12 * TILE; y < 12 * TILE + 6; y++) back.px(x, y, T(E.deep, 0));
+  // The wall of the city runs off north behind the gate: far down the Sill a lesser tower and the curtain between,
+  // cooler and darker for the distance, its merlons against the clouds; then the great drum tower that flanks the gate,
+  // standing in the moat and going up out of sight.
+  const far = (cx, r, top) => { for (let x = cx - r; x <= cx + r; x++) { const u = (x - (cx - r)) / (2 * r), t = u < 0.15 ? -1 : u > 0.7 ? 1 : 0; for (let y = top; y < F + 2; y++) back.px(x, y, T(St, 2 + t + ((y >> 4) % 2 && (x + (y >> 4) * 7) % 24 === 0 ? -1 : 0))); }
+    for (let x = cx - r - 4; x <= cx + r + 4; x++) for (let j = 0; j < 6; j++) back.px(x, top + j, T(St, j === 0 ? 3 : 1));
+    for (let j = 0; j < 46; j++) { const hw = Math.round((r + 6) * (1 - j / 46)); for (let i = -hw; i <= hw; i++) back.px(cx + i, top - j, T(E.iron, i > hw * 0.3 ? 2 : 1)); }
+    for (let y = top + 30; y < F - 20; y += 60) slit(back, cx + 4, y, 14); };
+  const cwTop = 150;
+  for (let x = 700; x < 1260; x++) for (let y = cwTop; y < F + 2; y++) { const c = Math.floor((y - cwTop) / 12), joint = (y - cwTop) % 12 === 11 || (x + c * 11) % 26 === 0; back.px(x, y, T(St, (joint ? 1 : 2) - (y > F - 30 ? 1 : 0))); }
+  for (let x = 700; x < 1260; x++) { const m = Math.floor((x - 700) / 10) % 2 === 0; for (let j = m ? -10 : -2; j < 0; j++) back.px(x, cwTop + j, T(St, j === (m ? -10 : -2) ? 3 : 2)); }
+  far(760, 34, 70); far(1040, 40, 40);
+  // the gate tower: battered at its foot, three string courses, loops for bows, the banner of the city
+  const drum = (cx, r, R0) => { for (let y = 0; y < F + 40; y++) { const bat = y > F - 70 ? Math.round((y - (F - 70)) * 0.25) : 0, rr = r + bat;
+      for (let x = cx - rr; x <= cx + rr; x++) { const u = (x - (cx - rr)) / (2 * rr), t = u < 0.08 ? -2 : u < 0.25 ? -1 : u < 0.55 ? 0 : u < 0.8 ? 1 : u < 0.93 ? 2 : 1, c = Math.floor(y / 16), joint = y % 16 === 15 || (Math.floor(x * 1.0) + c * 13) % 30 === 0;
+        back.px(x, y, T(St, clamp(R0 + t + (joint ? -1 : 0) + (bat ? -1 : 0), 0, 7))); } }
+    for (const y of [56, 196]) for (let x = cx - r - 2; x <= cx + r + 2; x++) { back.px(x, y, T(St, 6)); back.px(x, y + 1, T(St, 4)); back.px(x, y + 2, T(St, 1)); }
+    for (const [dx, y] of [[-r * 0.4, 100], [r * 0.3, 120], [-r * 0.1, 240]]) slit(back, Math.round(cx + dx), y, 26); };
+  drum(1300, 84, 3);
+  banner(back, 1300 - 14, 62, 28, 124, E.carpet, { mark: true });
+  // men on the wall: lit loops high up
+  for (const [x, y] of [[1300 - 34, 100], [1300 + 25, 120], [1042, 90]]) for (let j = 2; j < 12; j++) { back.px(x, y + j, T(E.flame, 3)); back.px(x + 1, y + j, T(E.flame, 2)); }
+  // the gate passage beyond the cut: the far wall of the tunnel, cold and dark, transverse ribs carrying the vault,
+  // the fires' brackets on it
+  const R8 = GATE.roof * TILE;
+  coursed(back, px0, R8, W - px0, F - R8, E.deep, { base: 2, seed: 62, shade: (x, y) => (y < R8 + 24 ? -1 : 0) + (x > W - 60 ? 1 : 0) });
+  for (let x = px0 + 72; x < W - 40; x += 120) for (let y = R8; y < F; y++) for (let i = 0; i < 12; i++) back.px(x + i, y, T(E.deep, (i === 11 ? 1 : i < 2 ? 4 : 3) + (y % 12 === 11 ? -1 : 0)));
+  for (let x = px0; x < W; x++) for (let j = 0; j < 8; j++) back.px(x, R8 + j, T(E.deep, j < 4 ? 0 : 1));
   // the moat: black water under the bridge, a thin glint along it, the far walls of the ditch
   for (let x = mx0; x < mx1; x++) for (let y = F + 8; y < H; y++) back.px(x, y, (y - F) % 9 === 0 && hash(x >> 4, y, 3) < 0.4 ? T(E.water, 2) : T(E.water, y < F + 12 ? 1 : 0));
   for (let x = mx0; x < mx1; x += 7) { const y = F + 12 + ((x >> 3) % 3) * 9; for (let i = 0; i < 4; i++) back.px(x + i, y, T(E.flame, 1)); }
@@ -57,15 +68,38 @@ export function paintGate(room) {
   for (let x = bx0; x < bx1; x++) for (let y = F; y < F + 16; y++) { const k = Math.floor((x - bx0) / 12); tiles.px(x, y, T(E.wood, (y === F ? 4 : y > F + 12 ? 1 : 2) + ((x - bx0) % 12 === 11 ? -1 : 0) + (k % 3 === 1 ? 0 : 0))); }
   for (const x of [bx0 + 4, bx0 + 120, bx0 + 240, bx1 - 10]) for (let y = F + 1; y < F + 15; y++) { tiles.px(x, y, T(E.iron, 2)); tiles.px(x + 1, y, T(E.iron, 3)); }
   for (const dx of [0, 10]) chain(tiles, bx0 + 8 + dx, F + 2, px0 - 6, 5 * TILE + dx, E.iron, 12);
-  // the gatehouse over the passage: its west face, the outer arch and the raised portcullis
-  dressed(tiles, px0, 0, W - px0, 12 * TILE, St, { base: 3, seed: 65, shade: (x) => (x < px0 + 3 ? -2 : x < px0 + 8 ? -1 : 0) });
-  for (let x = px0; x < W; x++) for (let j = 0; j < 4; j++) tiles.px(x, 12 * TILE - 4 + j, T(St, j === 0 ? 5 : j === 3 ? 1 : 3));
-  for (let y = 4 * TILE; y < 11 * TILE; y += 40) slit(tiles, px0 + 60, y, 18);
-  // machicolations along the face: corbels under a jutting parapet
-  for (let x = px0; x < px0 + 120; x += 12) for (let j = 0; j < 10; j++) for (let i = 0; i < 6 - (j >> 2); i++) tiles.px(x + i, 3 * TILE + j, T(St, 4 + (i === 0 ? 1 : 0) - (j > 6 ? 1 : 0)));
-  // the portcullis, up in its slot: the points showing under the arch head
-  const pcx = (GATE.passage[0] + 2) * TILE; for (let k = 0; k < 6; k++) { const x = pcx + k * 8; for (let y = 12 * TILE; y < 13 * TILE + 6; y++) { tiles.px(x, y, T(E.iron, 2)); tiles.px(x + 1, y, T(E.iron, 3)); } tiles.px(x, 13 * TILE + 6, T(E.iron, 4)); }
-  for (let x = pcx - 2; x < pcx + 48; x++) { tiles.px(x, 12 * TILE + 4, T(E.iron, 3)); tiles.px(x, 12 * TILE + 5, T(E.iron, 1)); }
+  // the gatehouse over the passage, cut open: the outer wall with the portcullis slot in it, the winch chamber above
+  // the vault (the windlass that raises the bridge, its chains running out west through the wall), the murder holes
+  // through the vault's crown, and solid masonry east of a cross wall
+  const ow = 48, ch0 = px0 + ow, ch1 = px0 + 330, cy0 = 18, cy1 = R8 - 18;
+  dressed(tiles, px0, 0, W - px0, R8, St, { base: 3, seed: 65, shade: (x) => (x < px0 + 3 ? -2 : x < px0 + 10 ? -1 : 0) });
+  // the chamber: dark, its floor the vault's back, a brazier's warmth on the windlass
+  for (let x = ch0; x < ch1; x++) for (let y = cy0; y < cy1; y++) { const c = Math.floor(y / 10), j = y % 10 === 9 || (x + c * 9) % 20 === 0; tiles.px(x, y, T(E.hall, (j ? 0 : 1) + (x > ch0 + 40 && x < ch0 + 140 && y > cy1 - 50 ? 1 : 0))); }
+  for (let x = ch0; x < ch1; x++) { tiles.px(x, cy1, T(E.wood, 3)); tiles.px(x, cy1 + 1, T(E.wood, 2)); }
+  for (let x = ch0 - 2; x < ch1 + 2; x++) { tiles.px(x, cy0 - 1, T(St, 1)); }
+  // the windlass: a great drum on its trestles, spokes for the men who turn it
+  { const cx = ch0 + 90, cy = cy1 - 34, rr = 22; for (let y = -rr; y <= rr; y++) for (let x = -rr; x <= rr; x++) { const d = Math.hypot(x, y); if (d > rr) continue; tiles.px(cx + x, cy + y, T(E.wood, d > rr - 3 ? (x + y > 0 ? 1 : 4) : 2 + (y < -rr / 2 ? 1 : 0) + (Math.abs(y) % 6 === 0 ? -1 : 0))); }
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.3; for (let d = rr; d < rr + 14; d++) { const x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d); if (y < cy1 - 1 && y > cy0) { tiles.px(x, y, T(E.wood, 3)); tiles.px(x + 1, y, T(E.wood, 2)); } } }
+    for (let d = 0; d < 6; d++) for (let j = 0; j < 34; j++) { tiles.px(cx - 18 + d, cy + j, T(E.wood, 1 + (d === 5 ? 1 : 0))); tiles.px(cx + 13 + d, cy + j, T(E.wood, 2 + (d === 5 ? 1 : 0))); }
+    for (let x = cx - rr; x <= cx + rr; x += 3) for (let j = -2; j < 2; j++) tiles.px(x, cy - rr + 6 + j, T(E.iron, j < 0 ? 3 : 2));
+    // the chains off the drum, out through the wall to the bridge
+    for (const dy of [0, 8]) chain(tiles, cx - rr + 2, cy - rr + 6 + dy, px0 - 2, 5 * TILE + dy, E.iron, 0);
+    // a brazier on the chamber floor, and the men's bell on a bracket: they ring it when the bridge comes up
+  }
+  { const bx = ch0 + 170, by = cy1; for (let i = -6; i <= 6; i++) for (let j = 1; j < 5; j++) tiles.px(bx + i, by - j, T(E.iron, 2 + (i > 3 ? 1 : 0))); for (let j = 5; j < 16; j++) for (let i = -Math.round((j - 5) * 0.4) - 2; i <= Math.round((j - 5) * 0.4) + 2; i++) if (j < 9) tiles.px(bx + i, by - j, T(E.iron, i > 0 ? 3 : 1)); }
+  bellDevice(tiles, ch0 + 250, cy0 + 22, E.bronze, 3);
+  for (let x = ch0 + 236; x < ch0 + 266; x++) tiles.px(x, cy0 + 20, T(E.iron, 3));
+  // the cross wall east of the chamber
+  for (let x = ch1; x < ch1 + 3; x++) for (let y = cy0; y < cy1 + 2; y++) tiles.px(x, y, T(St, 1));
+  // the vault's crown: voussoir band, murder holes through it
+  for (let x = px0; x < W; x++) for (let y = R8 - 16; y < R8; y++) { const v = Math.floor((x - px0) / 12), j = (x - px0) % 12 === 11 || y === R8 - 16; tiles.px(x, y, T(St, (j ? 2 : 3 + (v % 2)) + (y >= R8 - 2 ? -2 : 0))); }
+  for (const x of [ch0 + 200, ch0 + 240, ch0 + 280]) for (let y = cy1 + 2; y < R8; y++) for (let i = 0; i < 8; i++) tiles.px(x + i, y, T(E.deep, 0));
+  // the portcullis in its slot in the outer wall, edge on: an oak and iron grid, its teeth just under the vault
+  const pcx = px0 + 18; for (let y = 0; y < R8 + 22; y++) for (let i = 0; i < 10; i++) { if (y < R8 - 16 && (i === 0 || i === 9)) { tiles.px(pcx + i, y, T(E.deep, 0)); continue; } if (i === 0 || i === 9) continue;
+    tiles.px(pcx + i, y, y % 14 < 3 ? T(E.iron, 3 - (i > 6 ? 1 : 0)) : T(E.wood, 2 + (i > 5 ? -1 : 0) + (i === 2 ? 1 : 0))); }
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 7; j++) { const w = Math.max(0, 3 - (j >> 1)); for (let i = -w; i <= w; i++) tiles.px(pcx + 2 + k * 3 + i, R8 + 22 + j, T(E.iron, i > 0 ? 4 : 2)); }
+  // the slits of the outer wall
+  for (let y = 2 * TILE; y < R8 - 30; y += 44) slit(tiles, px0 + 34, y, 18);
   // the passage floor: setts
   for (let x = mx1; x < W; x++) for (let y = F; y < F + 3; y++) tiles.px(x, y, T(St, y === F ? 5 : 4) + 0);
 
