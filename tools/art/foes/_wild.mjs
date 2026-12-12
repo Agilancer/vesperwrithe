@@ -32,6 +32,36 @@ export const tone = (R, v, d = 0) => R[clamp(Math.floor(clamp(v) * (R.length - 0
 export const lo = (R, n = 1) => R.slice(0, Math.max(2, R.length - n));
 export const hi = (R, n = 1) => R.slice(Math.min(n, R.length - 2));
 
+// ---------------------------------------------------------------- pelts: the drawn surface of a creature
+// A smooth dome or tube reads as clay. The game's first enemies are drawn: locks of hair, torn cloth, ribs. pelt()
+// gives a ramp a surface that ball() and tube() then draw wherever that ramp is used, in the body's own
+// coordinates (along and across the shape, in pixels), so the marks ride the limb as it moves and never swim.
+//   fur: locks three or four pixels long that break every band edge into clumps, with a shadow under some locks and
+//        a lit lock here and there
+//   bristle: longer, sparser, harder strokes (boar, hog, rat)
+//   hide: bare wrinkled skin: short creases across the form (ape's chest, mole, pink tails)
+// Every mark is two pixels or more (art bible: no single-pixel noise).
+const PELT = new Map();
+export function pelt(type, ...ramps) { for (const R of ramps) for (const c of R) PELT.set(c, type); }
+const peltOf = (R) => PELT.get(R[1]) || PELT.get(R[R.length - 2]);
+// a = pixels along the form, b = pixels across it, k = the light there: returns [k shifted, step offset]
+function peltAt(type, a, b, k) {
+  if (type === 'fur' || type === 'bristle') {
+    const W = type === 'fur' ? 4 : 5, row = Math.floor(b / 2), ax = a + (row & 1) * 2 + hash(row, 3, 71) * 3, cx = Math.floor(ax / W), lx = ax - cx * W, top = b - row * 2 < 1;
+    const h = hash(cx, row, 17), h2 = hash(cx, row, 43);
+    const kk = k + (h - 0.5) * (type === 'fur' ? 0.3 : 0.2);
+    if (h2 < (type === 'fur' ? 0.3 : 0.2) && !top && lx < 2.2 && k > 0.12 && k < 0.9) return [kk, -1];     // the shadow under a lock
+    if (h2 > (type === 'fur' ? 0.84 : 0.8) && top && lx >= 1 && lx < (type === 'fur' ? 3.2 : 4.4) && k > 0.4) return [kk, 1];   // a lit lock
+    return [kk, 0];
+  }
+  if (type === 'hide') {
+    const col = Math.floor(a / 5), h = hash(col, 5, 29), y0 = Math.floor(h * 5) - 2, la = a - col * 5;
+    if (h > 0.45 && la < 1 && b >= y0 && b < y0 + 2.5 && k > 0.2) return [k, -1];
+    return [k, 0];
+  }
+  return [k, 0];
+}
+
 // a ball: an ellipse lit as a dome. o.bias shifts the light, o.flat squashes the dome (0 = round, 1 = flat), o.pat
 // (x, y, u, v, k) returns a ramp step offset, a colour, or 0 to keep the shade; o.under draws only on empty pixels.
 export function ball(L, c, rx, ry, R, o = {}) {
@@ -41,19 +71,21 @@ export function ball(L, c, rx, ry, R, o = {}) {
     const r2 = u * u + v * v, nz = Math.sqrt(Math.max(0, 1 - r2)) * (1 - fl) + fl * 0.75;
     let k = lum(u * (1 - fl * 0.6), v * (1 - fl * 0.6), nz) + bias;
     if (o.rim && v > 0.55 && r2 > 0.6) k -= o.rim;   // the underside rolls away into shadow
-    if (o.pat) { const q = o.pat(x, y, u, v, k); if (typeof q === 'number' && q > 1000) return q; if (q) return tone(R, k, q); }
-    return tone(R, k);
+    const pt = o.plain ? null : peltOf(R); let pd = 0; if (pt) { const q = peltAt(pt, u * rx + rx, v * ry + ry, k); k = q[0]; pd = q[1]; }
+    if (o.pat) { const q = o.pat(x, y, u, v, k); if (typeof q === 'number' && q > 1000) return q; if (q) return tone(R, k, q + pd); }
+    return tone(R, k, pd);
   });
 }
 // a limb or any tube: a ribbon through pts with per-node widths, lit as a cylinder in hard bands
 export function tube(L, pts, ws, R, o = {}) {
-  const bias = o.bias || 0;
+  const bias = o.bias || 0, pt = o.plain ? null : peltOf(R), hw = Math.max(...ws) / 2;
   ribbon(L, pts, ws, (s, u, x, y, nx, ny) => {
     if (o.under && L.a(x, y)) return 0;
     const k0 = Math.min(1, Math.abs(s)), nz = Math.sqrt(1 - k0 * k0 * 0.92);
-    let k = lum(nx * s, ny * s, nz) + bias;
-    if (o.pat) { const q = o.pat(s, u, x, y, k); if (typeof q === 'number' && q > 1000) return q; if (q) return tone(R, k, q); }
-    return tone(R, k);
+    let k = lum(nx * s, ny * s, nz) + bias, pd = 0;
+    if (pt) { const q = peltAt(pt, u, (s + 1) * hw, k); k = q[0]; pd = q[1]; }
+    if (o.pat) { const q = o.pat(s, u, x, y, k); if (typeof q === 'number' && q > 1000) return q; if (q) return tone(R, k, q + pd); }
+    return tone(R, k, pd);
   }, { flat: o.flat });
 }
 export const seg = (L, a, b, w0, w1, R, o) => tube(L, [a, b], [w0, w1], R, o);

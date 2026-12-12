@@ -2,8 +2,11 @@
 // bear, the menagerie leopard, the twin-headed dog, the cage ape, the barrow mole, the chained mastiff and the quill hog.
 // Most stand on one quadruped rig (spine, two IK legs a side, neck, head, tail) laid out for each body; the rat king and
 // the ape have their own. Atlas foe_beasts; behaviour in src/foes/beasts.js.
-import { C, clamp, lerp, Atlas, hash, bayer, Frame, ribbon, INK, add, sub, mid, unit, perp, dv, along, vlen, lum, tone, ball, tube, seg, plate, sheetShade, stamp, dot, line, erase, smear, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom, leg2, blend } from './_wild.mjs';
+import { C, clamp, lerp, Atlas, hash, bayer, Frame, ribbon, INK, add, sub, mid, unit, perp, dv, along, vlen, lum, tone, ball, tube, seg, plate, sheetShade, stamp, dot, line, erase, smear, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom, leg2, blend, pelt } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
+pelt('fur', P.wolf, P.hound, P.bear, P.cat, P.ape, P.batFur, P.mole);
+pelt('bristle', P.boar, P.rat);
+pelt('hide', P.apeSkin);
 
 const VOID = C('#0e0814'), TOOTH = P.tusk[3], RED = GORE.blood;
 const ang = (a, b) => (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI;   // the dv() angle from a to b
@@ -25,6 +28,17 @@ function quad(F, p, k) {
   F.part((L, T) => {   // the trunk: haunch, barrel, chest
     tube(L, [T(add(hip, fw, -k.hw * 0.25)), T(mid(hip, S, 0.5)), T(add(S, fw, k.cw * 0.2))], [k.hw, k.mw, k.cw], R, { pat: k.coat ? (s0, u, x, y, v) => k.coat(s0, u / (k.len + 4), x, y, v, p) : null });
     if (k.trunk) k.trunk(L, T, hip, S, up, fw, p, k);
+    // the coat breaks the outline: locks along the spine swept back, a fringe under the belly, a ruff on the chest.
+    // Each lock sits at a fixed place on the body, so it rides the animation; hackles (p.fluff) stand them up.
+    const tf = k.tuft ?? (k.fur === P.boar || k.fur === P.rat || k.fur === P.cat || k.fur === CATR ? 0 : k.fur === P.hound ? 0.6 : 1); if (tf) {
+      const a0 = add(hip, fw, -k.hw * 0.25), a1 = mid(hip, S, 0.5), a2 = add(S, fw, k.cw * 0.2), top = R.length - 1, fl = 1 + (p.fluff || 0) * 0.8;
+      const at = (t) => (t < 0.5 ? [mid(a0, a1, t * 2), lerp(k.hw, k.mw, t * 2) / 2] : [mid(a1, a2, t * 2 - 1), lerp(k.mw, k.cw, t * 2 - 1) / 2]);
+      const lock = (q, d, len, w, c) => L.poly([T(add(q, fw, -w)), T(add(q, fw, w)), T(add(add(q, d, len), fw, -len * 0.9))], () => c);
+      const n = Math.max(6, Math.round(k.len / 2.2));
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, [c, r] = at(t), h = hash(i, 7, 5); if (h < 0.3) continue; lock(add(c, up, r - 0.9), up, (0.9 + h * 0.9) * tf * s * fl, 1.5 * s, R[Math.max(1, top - 1 - (i & 1))]); }
+      for (let i = 0; i < n; i++) { const t = 0.12 + (i / n) * 0.7, [c, r] = at(t), h = hash(i, 9, 5); if (h < 0.4) continue; lock(add(c, up, -r + 0.9), [-up[0], -up[1]], (0.9 + h * 1.1) * tf * s, 1.4 * s, R[1]); }
+      for (let i = 0; i < 3; i++) { const q = add(add(a2, up, -k.cw * (0.1 + i * 0.16)), fw, k.cw * (0.42 - i * 0.1)); lock(q, [-up[0], -up[1]], (2 + i * 0.5) * tf * s, 1.3 * s, R[Math.max(1, top - 2 - (i & 1))]); }
+    }
   }, { sep: R[0] });
   // the near legs, then the muscle of the near haunch and shoulder over their roots so no seam crosses the back
   F.part((L, T) => { hind(p.bn, false)(L, T); ball(L, T(add(add(hip, up, -k.hw * 0.12), fw, k.hw * 0.08)), k.bw[0] * 0.62, k.hw * 0.44, R, { bias: 0.02, pat: k.coat ? (x, y, u, v) => k.coat(u, 0.3, x, y, v, p) : null }); }, { sep: R[0] });
@@ -61,6 +75,7 @@ function dogHead(L, h, p, k) {
   ball(L, h, o.r, o.r * 0.86, R, { bias: 0.02, pat: o.skullPat });
   const mt = add(add(h, f, o.r * 0.4 + o.ml), u, -o.mw * 0.15);
   tube(L, [add(h, f, o.r * 0.3), mt], [o.mw, o.mw * 0.62], R, { bias: 0.04, pat: o.muzzlePat });
+  if (o.ml * (k.sc || 1) >= 4) { line(L, add(add(h, f, o.r * 0.55), u, -o.mw * 0.42), add(mt, u, -o.mw * 0.3), R[0]); line(L, add(add(h, f, o.r * 0.5), u, o.mw * 0.42), add(add(h, f, o.r * 0.3 + o.ml * 0.7), u, o.mw * 0.3), R[R.length - 1]); }   // the lip's dark line, the lit bridge of the nose
   dot(L, add(mt, f, 0.4), 0.9, o.nose || VOID);
   // eye under the brow, lit or shut
   const e = add(add(h, f, o.r * 0.45), u, o.r * 0.22); if ((p.eye ?? 1) > 0.5) { L.px(Math.round(e[0]), Math.round(e[1]), k.eye[1]); L.px(Math.round(e[0]) + 1, Math.round(e[1]), k.eye[0]); } else L.rect(Math.round(e[0]), Math.round(e[1]), 2, 1, R[1]);
