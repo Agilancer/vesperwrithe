@@ -9,14 +9,27 @@ Updated 12 December 2026. This section is the running log for the expansion now 
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
 listed below.
 
-**Latest (12 December 2026):** the owner cut every area by 75% (the castle was about three times Symphony of the
-Night; now it is a quarter of that, still bigger than SotN). Then everything even partly finished went to `main` in
-one PR: the shrink, Bellmourn, the Gallowswood, the City State of Phobos, its foes, and the six Phobos bosses that
-are done. The journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end`
--> `phobos_gate` -> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Still to build: three
-Phobos bosses (tanners, magesrise, dukesrow are stubs), the woods' and Phobos's polish (rows
-below), critic passes on the new lands, and the balance pass. The owner said to wait for the next command after
-this merge: do not start new work until they ask.
+**Latest (12 December 2026, later):** the owner cut every area by 75% (the castle was about three times Symphony of
+the Night; now it is a quarter of that, still bigger than SotN) and everything went to `main` (PRs #30 to #33). The
+journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end` -> `phobos_gate`
+-> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Since then:
+- The Gate of Phobos has its great gate leaf, and both critics approved it.
+- The last three Phobos bosses were built by agents and are going through the two critics:
+  - the Lantern Provost (tanners);
+  - the Wardwright (magesrise);
+  - Duke Ormolu (dukesrow).
+- The Gallowswood is being revised after its first critic pass: trunks, canopy, ground, water, boughs, set-piece
+  ambushes, and a sense of travel.
+- Open items fixed:
+  - Bulwark stops missiles;
+  - the boss camera frames the crown;
+  - the boss bar is at the top;
+  - the Reflection's echo is on screen;
+  - the lunge hurt box;
+  - Janus icicles, the Mask's ribbons, the falcon's stoop, the sleet sprite's wings, Hell Knight and Pit Gargoyle
+    contrast.
+
+The owner's compute budget is low: they report usage, and at 98% the work stops, wraps up, and goes to `main` by PR.
 
 ### 0.1 What the owner has asked for (all still standing)
 
@@ -70,7 +83,7 @@ this merge: do not start new work until they ask.
 
 | Part | Agent id | Status |
 |---|---|---|
-| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged, second pass done.** Stone Fist, Tremor, Bulwark, Leech, Tailwind, Frost Shard, Vesper Light and Halo Ward rebuilt big; spellPower grows 6% a level. Open: Leech still smallest; Bulwark slabs now stop foes' missiles (slabCatch in src/spellfx.js); Stone Fist runs off the top of a phone view |
+| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged, second pass done.** Stone Fist, Tremor, Bulwark, Leech, Tailwind, Frost Shard, Vesper Light and Halo Ward rebuilt big; spellPower grows 6% a level. Leech scaled up (orb r 11, gorged r 19); Bulwark slabs now stop foes' missiles (slabCatch in src/spellfx.js); Stone Fist runs off the top of a phone view |
 | Arms and armour: 800 weapons, 350 harness, scarves, purple box, auto-equip rule, shop API `itemsBy` | ad052f0b6576b6fb4 | **Merged.** Polish left: the bow's hands sit close together, thrown arms and pistols are small, and swiftness shows as a decimal |
 | Hero: Straker, less feminine | ae1c67acd0cfa464b | **Merged.** Small high bun, stubble, square jaw, flat buttoned coat, thinner neck wrap; anchors and animations proved identical. New saves are named STRAKER; old JAMIE saves keep their name |
 | Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | **Merged (integration branch only).** Six rooms (src/town.js, art tools/art/bellmourn.mjs), 13 folk with idle/gesture/talk (src/folk.js, src/vendors.js), Homunculus's full forge cycle with steam, vendor shops via itemsBy, save and first warp at the inn, new games start in `bellmourn_lodge` with 150 gold. On main since the woods merged: the gate's east door leads into `woods_0`. Polish: Homunculus slighter than his burly Velscour sprite; smith's walk stiff; Stevie's mail reads as a shirt |
@@ -82,10 +95,10 @@ this merge: do not start new work until they ask.
 | Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | **Merged.** 60 kinds (ids `inkshade` and `putto` renamed to avoid clashes). Open: Weeping Mask's ribbon reads as a stick; Janus Head's icicles vanish mid-turn |
 | Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | **Merged.** 56 kinds (14 per family). Polish left: black steel reads dark, the crossbow is small. foe_knights atlas is 1023x1684 (under the 2048 limit) |
 | Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | **Merged.** 61 kinds; bats, wolves, boars, moths, wasps, ticks, centipedes and forest plants also list area `woods`. Low foes have hit boxes at least 20 px tall. Ceiling spawns now look 360 px up for a vault (src/foes.js). Its quadruped rig in tools/art/foes/beasts.mjs suits werewolves |
-| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | **Merged.** 63 kinds. All 240 castle kinds now have unique ids and names; look-alikes (gargoyle, harpy, crow, headsman) are kept to different areas. Open: chain fiend smears, sleet sprite wings (the falcon stoop was cut off at the cell foot, fixed; the hell knight and pit gargoyle ramps were lifted for contrast) |
+| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | **Merged.** 63 kinds. All 240 castle kinds now have unique ids and names; look-alikes (gargoyle, harpy, crow, headsman) are kept to different areas. Fixed: the chain fiend's chains are drawn as links, rings and bars (the sleet sprite's wings repainted as pale glass behind it; the falcon stoop was cut off at the cell foot, fixed; the hell knight and pit gargoyle ramps were lifted for contrast) |
 | Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | **Merged.** The Sexton (road), the Gatewarden (hall), the Marble Warden, the Larder Butcher, the Hollow Abbess. Open: cloister_22 and undercroft_42 share one ledge layout |
 | Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | **Merged.** The Last Archivist, the Homunculus Choir, the Sluice Leviathan, the Bone Colossus, the Twin Castellans. Open: a boss fight's camera now lifts to frame the boss's crown (`e.tall`, or `tall` on a boss module; camera() in src/world.js) as far as he stays in view, which brings the Castellans' helms in on a phone; the Colossus hovers too high for a phone view to hold both; lab death shards float briefly |
-| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Open: the Reflection's echo is often off-screen in its 80-tile room; the boss life bar overlaps the floor in the wide view |
+| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Fixed: the Reflection's echo now comes out of an on-screen glass; the boss life bar now sits under the head of the screen, off the floor |
 | Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | **Merged.** The Starless Seer, the Rampart Wyvern, the Gaoler (carries his own light in the dark: `darkPools` in src/main.js), the Three Heralds then the Black Seneschal, and Velscour (three phases, colossus of black glass). All 18 castle bosses are in |
 | Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | **Merged.** 219 props (22 to 26 per area); kit takes `{ img, flames }` and `lift`; furnishings reserve only their own frame plus a tile. Props are lit from the upper right, as the castle tiles are |
 | Castle props 2: menagerie to spire, 20+ per area | a42b7e050c12904e0 | **Merged.** 207 props (22 to 25 per area), shared brushes in tools/art/deco/_craft.mjs; wall props now find a floor under a floor prop |
