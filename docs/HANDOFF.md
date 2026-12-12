@@ -9,14 +9,27 @@ Updated 12 December 2026. This section is the running log for the expansion now 
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
 listed below.
 
-**Latest (12 December 2026):** the owner cut every area by 75% (the castle was about three times Symphony of the
-Night; now it is a quarter of that, still bigger than SotN). Then everything even partly finished went to `main` in
-one PR: the shrink, Bellmourn, the Gallowswood, the City State of Phobos, its foes, and the six Phobos bosses that
-are done. The journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end`
--> `phobos_gate` -> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Still to build: three
-Phobos bosses (tanners, magesrise, dukesrow are stubs), the woods' and Phobos's polish (rows
-below), critic passes on the new lands, and the balance pass. The owner said to wait for the next command after
-this merge: do not start new work until they ask.
+**Latest (12 December 2026, later):** the owner cut every area by 75% (the castle was about three times Symphony of
+the Night; now it is a quarter of that, still bigger than SotN) and everything went to `main` (PRs #30 to #33). The
+journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end` -> `phobos_gate`
+-> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Since then:
+- The Gate of Phobos has its great gate leaf, and both critics approved it.
+- The last three Phobos bosses were built by agents and are going through the two critics:
+  - the Lantern Provost (tanners);
+  - the Wardwright (magesrise);
+  - Duke Ormolu (dukesrow).
+- The Gallowswood is being revised after its first critic pass: trunks, canopy, ground, water, boughs, set-piece
+  ambushes, and a sense of travel.
+- Open items fixed:
+  - Bulwark stops missiles;
+  - the boss camera frames the crown;
+  - the boss bar is at the top;
+  - the Reflection's echo is on screen;
+  - the lunge hurt box;
+  - Janus icicles, the Mask's ribbons, the falcon's stoop, the sleet sprite's wings, Hell Knight and Pit Gargoyle
+    contrast.
+
+The owner's compute budget is low: they report usage, and at 98% the work stops, wraps up, and goes to `main` by PR.
 
 ### 0.1 What the owner has asked for (all still standing)
 
