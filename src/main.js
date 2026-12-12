@@ -164,10 +164,10 @@ function drawWarp(ctx) {
   text(ctx, 'WARP TO', G.vw >> 1, y + 8, '#c995ff', { align: 0.5 }); text(ctx, '< ' + a.name.toUpperCase() + ' >', G.vw >> 1, y + 22, '#f2e6c8', { align: 0.5 });
   text(ctx, (w.i + 1) + ' / ' + w.ids.length + (w.ids[w.i] === w.from ? '   (HERE)' : ''), G.vw >> 1, y + 36, '#8f98b5', { align: 0.5 });
 }
-// a boss's life, along the foot of the screen
+// a boss's life, under the head of the screen (at the foot it lay over the floor he fights on in the wide view)
 function drawBossBar(ctx) {
   const b = G.boss; if (!b || b.asleep || b.dead || b.state === 'death') return;
-  const w = Math.min(220, G.vw - 80), x = (G.vw - w) >> 1, y = G.vh - 18 - (G.safe ? G.safe.b : 0), f = Math.max(0, b.hp / b.hpMax);
+  const w = Math.min(220, G.vw - 80), x = (G.vw - w) >> 1, y = 50 + (G.safe ? G.safe.t : 0), f = Math.max(0, b.hp / b.hpMax);
   veil(ctx, x - 2, y - 11, w + 4, 18, '#04030c', 12); ctx.fillStyle = '#2a0410'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#d42a2a'; ctx.fillRect(x, y, Math.round(w * f), 4); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(x, y, Math.round(w * f), 1);
   text(ctx, b.name.toUpperCase(), G.vw >> 1, y - 9, '#f2e6c8', { align: 0.5 });
 }

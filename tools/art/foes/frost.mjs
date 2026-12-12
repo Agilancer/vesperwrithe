@@ -179,13 +179,16 @@ const knBase = { hip: [0, 27], lean: 6, anT: [9, 31], af: [40, 40], fn: [4, 0, 0
 // ------------------------------------------------------------------------------------------------ Sleet Sprite
 // A child-sized thing of ice on four glassy wings; it flits over him and shakes a curtain of sleet down.
 function spriteDraw(k, p) {
-  const y = -(p.y ?? 0), wa = p.wa ?? -60, ar = p.ar || 0, b = [0, y - 22];
-  k.part(() => { wing(k, add(b, [-1, -2]), wa - 14, 0.8, CR, { kind: 'insect', span: [5, 7], depth: 7, far: true }); wing(k, add(b, [-1, 1]), wa + 40, 0.7, CR, { kind: 'insect', span: [4, 5], depth: 5, far: true }); }, { sep: CR[0] });
-  k.part(() => { k.tube([b, add(b, [-1, 9]), add(b, [-3, 15])], [4, 3, 0.8], SN, { i: 3, hi: true }); for (const d of [-1, 1]) { const s = add(b, [0, 2]), a = lerp(70, -50, ar) + d * (20 + ar * 30); k.tube([s, add(s, ray(a), 6)], [1.6, 1], SN, { i: d > 0 ? 4 : 3 }); }
-    const h = add(b, [1, -4]); k.ball(h, 3.4, 3.4, SN, { i: 3, hi: true }); k.dot(add(h, [1.8, 0]), AS[0], 2, 1); for (const [x, a] of [[-2, -150], [-1, -120], [1, -95]]) spike(k, add(h, [x, -2]), a, 5, 2, CR, 4);
-    k.mark('fire', add(b, [0, 8])); }, { sep: INK, sepAll: true });
-  k.part(() => { wing(k, add(b, [0, -2]), wa, 0.9, CR, { kind: 'insect', span: [6, 8], depth: 8 }); wing(k, add(b, [0, 1]), wa + 46, 0.8, CR, { kind: 'insect', span: [4, 6], depth: 6 });
-    for (let j = 0; j < 3; j++) glint(k, add(b, [-3 + j * 3, 18 + ((j * 5 + (p.f || 0) * 3) % 7)]), SN[4]); }, { sep: CR[0] });
+  // its four wings are glass: pale ice with a darker vein down each and a lit leading edge, all four set behind the
+  // body (the near pair paler), so the little figure of ice reads in front of them and not lost in one dark mass
+  const y = -(p.y ?? 0), wa = p.wa ?? -60, ar = p.ar || 0, b = [0, y - 22], IC = ENV.ice, GL = IC.slice(3, 7);
+  const gwing = (q, a, ch, span, dep, far) => { const w = wing(k, q, a, ch, GL, { kind: 'insect', span, depth: dep, far }); k.tube([q, w.wr, w.tip], [1, 0.8, 0.6], IC, { i: far ? 2 : 3 }); };
+  k.part(() => { gwing(add(b, [-1, -2]), wa - 14, 0.8, [5, 7], 7, true); gwing(add(b, [-1, 1]), wa + 40, 0.7, [4, 5], 5, true); }, { sep: IC[2] });
+  k.part(() => { gwing(add(b, [0, -2]), wa, 0.9, [6, 8], 8, false); gwing(add(b, [0, 1]), wa + 46, 0.8, [4, 6], 6, false); }, { sep: IC[2] });
+  k.part(() => { k.tube([b, add(b, [-1, 9]), add(b, [-3, 15])], [5, 4, 1.2], SN, { i: 3, hi: true }); for (const d of [-1, 1]) { const s = add(b, [0, 2]), a = lerp(70, -50, ar) + d * (20 + ar * 30); k.tube([s, add(s, ray(a), 6)], [1.8, 1.2], SN, { i: d > 0 ? 4 : 3 }); }
+    const h = add(b, [1, -4]); k.ball(h, 4, 4, SN, { i: 3, hi: true }); k.dot(add(h, [2, 0]), AS[0], 2, 1); for (const [x, a] of [[-2, -150], [-1, -120], [1, -95]]) spike(k, add(h, [x, -2]), a, 5, 2, CR, 4);
+    k.mark('fire', add(b, [0, 8]));
+    for (let j = 0; j < 3; j++) glint(k, add(b, [-3 + j * 3, 18 + ((j * 5 + (p.f || 0) * 3) % 7)]), SN[4]); }, { sep: INK, sepAll: true });
 }
 
 // ------------------------------------------------------------------------------------------------ Frost Moth
