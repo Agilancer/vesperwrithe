@@ -130,10 +130,10 @@ function drawTail(ctx, nodes, widths, cx, cy, face) {
   }
 }
 // a bar of iron from (x0, y0) to (x1, y1), two pixels thick, its colour its heat
-function bar(ctx, x0, y0, x1, y1, h) {
+function bar(ctx, x0, y0, x1, y1, h, clipY = 1e9) {
   const [hot, edge] = heatCol(h), n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
-  for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n); ctx.fillStyle = INK; ctx.fillRect(x - 1, y - 1, 3, 3); }
-  for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n); ctx.fillStyle = i > n * 0.35 ? hot : edge; ctx.fillRect(x, y - 1, 1, 2); }
+  for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n); if (y > clipY) continue; ctx.fillStyle = INK; ctx.fillRect(x - 1, y - 1, 3, 3); }
+  for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n); if (y > clipY) continue; ctx.fillStyle = i > n * 0.35 ? hot : edge; ctx.fillRect(x, y - 1, 1, 2); }
 }
 // hard dithered glow discs (the way src/fx.js draws a flame's light), cached per size and colour
 const discs = new Map();
@@ -167,7 +167,7 @@ function drawSmith(ctx, e, cx, cy) {
     if (e.lastT !== G.tick) { e.lastT = G.tick; tail(e.scarf, e, ax, ay, F.scarf[0], G.tick, 0); tail(e.scarf2, e, ax - e.face, ay + 2, F.scarf[0] - 1, G.tick, 2.1); }
     drawTail(ctx, e.scarf2, TAIL_B, cx, cy, e.face); drawTail(ctx, e.scarf, TAIL_A, cx, cy, e.face); }
   draw(ctx, 'folk_smith', fname, e.sx - cx, e.y - cy, flip);
-  if (e.bar === 'held' && F.bar) { const b = F.bar; bar(ctx, X(b[0]) - cx, e.y + b[1] - cy, X(b[2]) - cx, e.y + b[3] - cy, e.heat); if (e.heat > 0.5) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, X((b[0] + b[2]) / 2) - cx, e.y + (b[1] + b[3]) / 2 - cy, 6, '#5a2208', '#2a0c04'); ctx.globalCompositeOperation = 'source-over'; } }
+  if (e.bar === 'held' && F.bar) { const b = F.bar; bar(ctx, X(b[0]) - cx, e.y + b[1] - cy, X(b[2]) - cx, e.y + b[3] - cy, e.heat, e.clip === 'quench' ? e.y + SMITHY.water[1] - cy : 1e9); if (e.heat > 0.5) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, X((b[0] + b[2]) / 2) - cx, e.y + (b[1] + b[3]) / 2 - cy, 6, '#5a2208', '#2a0c04'); ctx.globalCompositeOperation = 'source-over'; } }
 }
 
 // ---------------------------------------------------------------- the town's air: sparks, steam, chimney smoke
@@ -197,7 +197,7 @@ export function drawTownFront(ctx, cx, cy) {
 // what they say: a dark slip over the head, gold-edged, the words in the plain face; it fades after a while
 function balloon(ctx, e, cx, cy) {
   const s = e.say; s.t++; if (s.t > s.life) { e.say = null; return; }
-  const lines = wrap(s.text, 150), w = Math.max(...lines.map(textW)) + 10, h = lines.length * 9 + 6, x = Math.round(e.x - cx - w / 2), y = Math.round(e.y - cy - 74 - h - (e.smith ? 4 : 0));
+  const lines = wrap(s.text, 150), w = Math.max(...lines.map(textW)) + 10, h = lines.length * 9 + 6, x = Math.round(e.x - cx - w / 2), y = Math.round(e.y - cy - 74 - h - (e.smith ? 4 : 0) - (G.prompt && G.prompt.text === 'TRADE' && Math.abs(G.prompt.x - e.x) < 2 ? 16 : 0));   // clear of the TRADE prompt
   const X = Math.max(4, Math.min(G.ww - w - 4, x));
   ctx.fillStyle = '#140d1f'; ctx.fillRect(X - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#231a33'; ctx.fillRect(X, y, w, h); ctx.fillStyle = '#7a5a2a'; ctx.fillRect(X, y, w, 1);
   const tx = Math.max(X + 3, Math.min(X + w - 5, Math.round(e.x - cx))); ctx.fillStyle = '#231a33'; ctx.fillRect(tx - 1, y + h, 3, 1); ctx.fillRect(tx, y + h + 1, 1, 1);
