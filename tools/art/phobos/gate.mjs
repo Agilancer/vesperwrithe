@@ -42,7 +42,7 @@ function greatLeaf(img, x0, yb, w, h) {
     if (y < topAt(x) + 2) t = 4;   // the lit arris of the head
     img.px(x, y, T(Wd, t));
   }
-  for (const [pk, ky] of KN) { const kx = x0 + pk * 18 + 9, kyy = yb - ky; for (let j = -2; j <= 2; j++) for (let i = -4; i <= 3; i++) { const e = Math.abs(i + 0.5) / 4.5 + Math.abs(j) / 2.6; if (e > 1 || !inL(kx + i, kyy + j)) continue; img.px(kx + i, kyy + j, T(Wd, e > 0.6 ? 0 : 1)); } img.px(kx + 3, kyy - 1, T(Wd, 4)); img.px(kx + 3, kyy, T(Wd, 4)); }
+  for (const [pk, ky] of KN) { const kx = x0 + pk * 18 + 9, kyy = yb - ky; for (let j = -2; j <= 2; j++) for (let i = -4; i <= 3; i++) { const e = Math.abs(i + 0.5) / 4.5 + Math.abs(j) / 2.6; if (e > 1 || !inL(kx + i, kyy + j)) continue; img.px(kx + i, kyy + j, T(Wd, e > 0.7 ? 1 : e > 0.3 ? 0 : 1)); } img.px(kx + 3, kyy - 1, T(Wd, 4)); img.px(kx + 3, kyy, T(Wd, 4)); }
   // the straps: four, riveted every plank, a shadow under each; each runs on past the hinge edge, round a knuckle on its
   // pintle in the stop. The top and the foot ones are the heavier.
   const rivet = (x, y) => { img.px(x, y, T(I, 4)); img.px(x + 1, y, T(I, 5)); img.px(x, y + 1, T(I, 2)); img.px(x + 1, y + 1, T(I, 3)); };
