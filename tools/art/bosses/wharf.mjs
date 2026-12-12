@@ -41,7 +41,6 @@ function claw(L, Q, sh, ik, open, k, far) {
   pillowPoly(L, [at(32, 4), at(66, 12), at(70, 18), at(40, 16)], PALE, { r: 4, bias: b });
   const o = open * 40, f = (x, y) => { const v = rot([x, y], -o); return at(30 + v[0], -4 + v[1]); };
   pillowPoly(L, [f(0, 0), f(36, -8), f(42, -2), f(10, 8)], PALE, { r: 4, bias: b + 0.08 });
-  for (let i = 0; i < 4; i++) { const q = at(40 + i * 7, 12); L.rect(Math.round(q[0]), Math.round(q[1]) - 2, 2, 2, BARN[2]); }
   for (let i = 0; i < 3; i++) { const q = at(4 + i * 10, -14); L.rect(Math.round(q[0]), Math.round(q[1]), 3, 3, BARN[1 + (i & 1)]); }
 }
 function front(L, Q, s, p) {
