@@ -170,8 +170,8 @@ export const markSeen = () => { const [cx, cy] = cellOf(); G.save.seen[cx + ',' 
 const MINI = { fill: BLUE[1], lit: BLUE[2], wall: STONE[7], seam: BLUE[0] }, CHART = { fill: HALL[5], lit: HALL[6], wall: INK, seam: HALL[4] };
 // view = [x0, y0, x1, y1] in cells: only rooms that cross it are drawn (the castle has over a thousand)
 function drawMap(ctx, ox, oy, s, K, view = null) {
-  const w = CW * s, h = CH * s, t = s >= 3 ? 2 : 1, seen = G.save.seen;
-  for (const r of Object.values(ROOMS)) { if (view && (r.mapX > view[2] || r.mapY > view[3] || r.mapX + r.mapW < view[0] || r.mapY + r.mapH < view[1])) continue;
+  const w = CW * s, h = CH * s, t = s >= 3 ? 2 : 1, seen = G.save.seen, land = landOf(G.room);   // only the land he is in
+  for (const r of Object.values(ROOMS)) { if (!r.mapW || landOf(r) !== land) continue; if (view && (r.mapX > view[2] || r.mapY > view[3] || r.mapX + r.mapW < view[0] || r.mapY + r.mapH < view[1])) continue;
     const has = (i, j) => i >= 0 && j >= 0 && i < r.mapW && j < r.mapH && seen[r.mapX + i + ',' + (r.mapY + j)];
     for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) { if (!has(i, j)) continue; const x = ox + (r.mapX + i) * w, y = oy + (r.mapY + j) * h;
       R(ctx, K.fill, x, y, w + 1, h + 1); R(ctx, K.lit, x + t, y + t, w - t, 1);
@@ -509,7 +509,7 @@ export function drawMenu(ctx) {
   } else {
     // the chart of the castle, a grid of screens inked on parchment
     // the whole castle will not go on one page: the chart is centred on him, and the arrows slide it about
-    const all = Object.values(ROOMS), sc = 1, cw = CW * sc, ch = CH * sc, [pcx0, pcy0] = cellOf();
+    const land = landOf(G.room), all = Object.values(ROOMS).filter((r) => landOf(r) === land), sc = 1, cw = CW * sc, ch = CH * sc, [pcx0, pcy0] = cellOf();
     m.pan = m.pan || [0, 0]; const pcx = pcx0 + m.pan[0], pcy = pcy0 + m.pan[1];
     const ox = X + Math.round(Wc / 2 - (pcx + 0.5) * cw), oy = Y + 23 + Math.round((Hc - 43) / 2 - (pcy + 0.5) * ch);
     ctx.drawImage(parchArt(Wc, Hc), X, Y);
@@ -525,7 +525,7 @@ export function drawMenu(ctx) {
     ctx.restore();
     title(ctx, landOf(G.room), X + 9, Y + 6, INK, { shadow: HALL[6] });
     text(ctx, G.room.name, X + Wc - 9, Y + 10, HALL[3], { align: 1, shadow: null });
-    const seen = Object.keys(s.seen).length, total = all.reduce((n, r) => n + r.mapW * r.mapH, 0);
+    let seen = 0, total = 0; for (const r of all) for (let j = 0; j < (r.mapH || 0); j++) for (let i = 0; i < (r.mapW || 0); i++) { total++; if (s.seen[r.mapX + i + ',' + (r.mapY + j)]) seen++; }
     text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', X + Wc - 9, Y + Hc - 14, INK, { align: 1, shadow: null });
     grid(ctx, X + 9, Y + Hc - 17, BELL_S, { 1: HALL[4], 2: HALL[4], 3: HALL[3], 4: HALL[3], 5: HALL[4] }); marker(ctx, X + 30, Y + Hc - 11, true); text(ctx, 'YOU', X + 38, Y + Hc - 14, HALL[3], { shadow: null });
     { let lx = X + 38 + textW('YOU') + 9; for (const [k, label] of [['save', 'REST'], ['warp', 'WARP'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
