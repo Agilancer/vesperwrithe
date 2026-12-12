@@ -72,3 +72,9 @@ export function family(id, name, K, AI, o = {}) {
     draw(ctx, e, sx, sy, F) { const ai = AI[e.kind]; if (ai && ai.draw) ai.draw(ctx, e, sx, sy, F); else drawBlink(ctx, e, sx, sy, F); },
   };
 }
+// a light that goes where it goes (a lantern, a lit mouth): one pool kept in the room's list, moved each tick, and out
+// for good once its bearer is dead or gone (the room's lights never hear of that, so the pool asks)
+export function glow(e, F, x, y, on = true, big = false) {
+  let l = e.glow; if (!l) { l = e.glow = { x, y, a: 0.45, big, ent: { get broken() { return e.dead || e.dying || !e.glowOn; } } }; F.G.lights.push(l); }
+  l.x = x; l.y = y; e.glowOn = on; return l;
+}

@@ -3,7 +3,7 @@
 // packs, crawlers drag themselves out of the ossuary's earth, skull pillars spit fire and a wyrm of vertebrae swims
 // the air. A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/bones.mjs -> foe_bones.
 // Bone breaks under a mace and burns in holy light; a point slips between the ribs. Nothing here bleeds.
-import { play, stride, backstep, blow, loosed, fr, fxOf, lob, missile, puffAt, near, ahead, pbox, keepAt, family, drawBlink, reel } from './_dead.js';
+import { play, stride, blow, loosed, fr, lob, missile, near, ahead, pbox, keepAt, family, drawBlink, glow } from './_dead.js';
 
 const BONE = ['#584456', '#8f7c7c', '#c5b59a', '#ebe1c2'], OLD = ['#47292b', '#764f36', '#a5804c', '#cfb376'], ASH = ['#30304a', '#585c7c', '#8e94ac', '#c8cedb'];
 const DEAD = { bloodless: true, bits: BONE, weak: ['crush', 'holy'], resist: ['thrust', 'stab', 'dark'] };
@@ -195,10 +195,11 @@ AI.bonepillar = {
     const want = Math.sign(F.dx(e)) || e.face;
     if (e.state === 'turn') { if (F.done(e)) { e.face = want; e.state = 'idle'; play(e, F, 'idle'); } return; }
     if (e.state === 'spit') {
-      if (fr(e, F) >= 2 && (e.at & 3) === 0) F.light(e.x + e.face * 9, e.y + (e.anim === 'spitTop' ? -45 : -30), { a: 0.35, r: 40 });
+      glow(e, F, e.x + e.face * 9, e.y + (e.anim === 'spitTop' ? -47 : -32), fr(e, F) >= 2 && fr(e, F) < 5);
       const q = loosed(e, F); if (q) { missile(e, F, 'spit', { x: q[0], y: q[1], vx: e.face * 2.6, r: 5, life: 180, parry: true }); F.sfx('cast'); }
       if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(60, 110); } return;
     }
+    if (e.glow) e.glowOn = false;
     if (want !== e.face && Math.abs(F.dx(e)) > 8) { e.state = 'turn'; play(e, F, 'turn'); return; }
     play(e, F, 'idle');
     if (--e.cd <= 0 && Math.abs(F.dx(e)) < 260 && F.seen(e, 4)) { e.state = 'spit'; e.alt ^= 1; play(e, F, e.alt ? 'spitTop' : 'spitMid'); }
