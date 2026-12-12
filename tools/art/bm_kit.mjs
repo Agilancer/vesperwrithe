@@ -40,10 +40,21 @@ export const sag = (x0, y0, x1, y1, s) => (x) => { const t = (x - x0) / (x1 - x0
 // ---------------------------------------------------------------- the painter's frame
 export function frame(room) {
   const W0 = room.w * TILE, H0 = room.h * TILE;
-  return { room, W: W0, H: H0, FLY: (room.h - 2) * TILE, back: new Img(W0, H0), tiles: new Img(W0, H0), front: new Img(W0, H0), lm: new LightMap(W0, H0), lights: [], smoke: [] };
+  return { room, W: W0, H: H0, FLY: (room.h - 2) * TILE, back: new Img(W0, H0), tiles: new Img(W0, H0), front: new Img(W0, H0), lm: new LightMap(W0, H0), lights: [], smoke: [], planes: [] };
 }
+// Lamplight is warm: stone inside a pool takes the candle-warmed stone ramp step for step, plaster the cream one; wood,
+// cloth and thatch are warm ramps already. A pool is two hard bands, and it stays on the surface its flame stands
+// against: P.planes are the rects of surfaces that are nearer or farther than the wall round them (an alley's end wall,
+// a chimney breast); a pool lights only the plane its centre is on, and never the open sky (the sky ramp is not shifted).
+export const WARM = [{ from: S, to: E.hall }, { from: PL, to: F.cream }];
+export const planeAt = (P, x, y) => { for (let i = P.planes.length - 1; i >= 0; i--) { const r = P.planes[i]; if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3]) return i; } return -1; };
+export function glow(P, cx, cy, bands, sy = 1, L = P.lm) {
+  const rm = bands[bands.length - 1][0], pc = planeAt(P, cx, cy);
+  for (let y = Math.floor(cy - rm * sy); y <= cy + rm * sy; y++) for (let x = Math.floor(cx - rm); x <= cx + rm; x++) { const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); for (const [r, s] of bands) if (d <= r) { if (planeAt(P, x, y) === pc) { L.add(x, y, s); L.cool(x, y); } break; } }
+}
+export function warmth(L) { for (let i = 0; i < L.up.length; i++) if (L.up[i] > 0) L.tint[i] = 1; }
 export function finish(P, o = {}) {
-  P.lm.apply(P.back, SH); P.lm.apply(P.tiles, SH); P.lm.apply(P.front, SH);
+  warmth(P.lm); P.lm.apply(P.back, SH, WARM); P.lm.apply(P.tiles, SH, WARM); P.lm.apply(P.front, SH, WARM);
   return { back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, smoke: P.smoke, pools: o.pools || [] };
 }
 
@@ -93,7 +104,7 @@ export function win(P, x, y, w, h, o = {}) {
   if (o.shutters) { const sw = Math.ceil(w / 2) + 1, R = o.shutters; for (const sx of [x - 3 - sw, x + w + 3]) { planks(img, sx, y - 2, sw, h + 4, R, 2, 4, true, sx); rect(img, sx, y - 2, sw, 1, idx(R, 3)); for (const yy of [y + 3, y + h - 5]) { rect(img, sx, yy, sw, 2, IR[1]); rect(img, sx, yy, sw, 1, IR[3]); } } }
   if (o.box) flowerBox(img, x - 3, y + h + 5, w + 6, o.box);
   if (o.cat) cat(img, x + w - 9, y + h + 2, o.cat);
-  if (lit && !o.shut) { P.lm.disc(cx, y + h / 2, [[Math.max(w, h) * 0.5 + 6, 1]], 1); if (o.spill) P.lm.region(Math.round(cx - 26), P.FLY, Math.round(cx + 26), P.FLY + 3, (xx, yy) => (Math.abs(xx - cx) < 26 - (yy - P.FLY) * 5 ? 1 : 0)); }
+  if (lit && !o.shut) { glow(P, cx, y + h / 2, [[Math.max(w, h) * 0.5 + 6, 1]], 1); if (o.spill) P.lm.region(Math.round(cx - 26), P.FLY, Math.round(cx + 26), P.FLY + 3, (xx, yy) => (Math.abs(xx - cx) < 26 - (yy - P.FLY) * 5 ? 1 : 0)); }
 }
 export function flowerBox(img, x, y, w, kind = 1) {
   box(img, x, y, w, 6, W, 2, { flat: 1 }); rect(img, x + 2, y + 6, 2, 3, IR[1]); rect(img, x + w - 4, y + 6, 2, 3, IR[1]);
@@ -136,7 +147,7 @@ export function door(P, x, o = {}) {
 export function wallLantern(P, x, y, img = P.back, o = {}) {
   rect(img, x - 7, y - 16, 8, 2, IR[2]); line(img, x - 7, y - 9, x - 2, y - 14, IR[1]); rect(img, x - 8, y - 18, 2, 12, IR[2]);
   rect(img, x - 1, y - 14, 2, 3, IR[3]); rect(img, x - 5, y - 12, 10, 2, IR[3]); rect(img, x - 4, y - 10, 8, 11, IR[1]); rect(img, x - 3, y - 9, 6, 9, GL[3]); rect(img, x - 2, y - 9, 4, 4, GL[4]); rect(img, x, y - 10, 1, 11, IR[1]); rect(img, x - 5, y + 1, 10, 2, IR[2]); rect(img, x - 1, y + 3, 2, 2, IR[3]);
-  if (!o.dead) { P.lights.push({ x, y: y - 14 }); P.lm.disc(x + 0.5, y - 4, [[14, 2], [34, 1]], 1); }
+  if (!o.dead) { P.lights.push({ x, y: y - 14 }); glow(P, x + 0.5, y - 4, [[13, 2], [30, 1]], 1); }
 }
 
 // ---------------------------------------------------------------- roofs
@@ -257,7 +268,7 @@ export function shopWindow(P, x, y0, w, kind = 0) {
   // what is in it: a row of things in silhouette against the light
   for (let i = 0; i < Math.floor(w / 12); i++) { const cx = x + 6 + i * 12, t = (i + kind) % 4, D = W[0]; if (t === 0) { rect(img, cx - 3, y + h - 12, 6, 12, D); rect(img, cx - 1, y + h - 16, 2, 4, D); } else if (t === 1) img.ellipse(cx, y + h - 6, 4, 6, D); else if (t === 2) { rect(img, cx - 4, y + h - 5, 8, 5, D); rect(img, cx - 2, y + h - 9, 4, 4, D); } else { rect(img, cx - 1, y + h - 18, 2, 18, D); rect(img, cx - 3, y + h - 14, 6, 2, D); } }
   box(img, x - 6, y + h + 3, w + 12, 4, W, 3, { flat: 1 }); for (const k of [0, w - 3]) { rect(img, x + k, y + h + 7, 3, 9, W[1]); line(img, x + k + 1, y + h + 7, x + k + (k ? 5 : -5), y + h - 4, IR[2]); }
-  P.lm.disc(x + w / 2, y + h / 2, [[w * 0.5 + 8, 1]], 0.9); P.lm.region(x - 10, y0, x + w + 10, y0 + 3, (xx, yy) => (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6 ? 1 : 0));
+  glow(P, x + w / 2, y + h / 2, [[w * 0.5 + 8, 1]], 0.9); P.lm.region(x - 10, y0, x + w + 10, y0 + 3, (xx, yy) => (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6 ? 1 : 0));
 }
 
 // ---------------------------------------------------------------- the second row: houses a street behind, seen over the
@@ -265,16 +276,23 @@ export function shopWindow(P, x, y0, w, kind = 0) {
 export function backRow(P, x0, x1, o = {}) {
   const img = P.back, y0 = P.FLY, seed = o.seed || 1, lo = o.lo ?? 150, hi = o.hi ?? 250; let x = x0, i = 0;
   while (x < x1) { const w = 60 + Math.floor(h2(i, 0, seed) * 70), hh = lo + Math.floor(h2(i, 1, seed) * (hi - lo)), gab = h2(i, 2, seed) > 0.45, rh = gab ? Math.round(w * 0.5) : 30, top = y0 - hh;
+    // one step off the sky: a wall, a roof a step lighter, a clean moonlit roofline two px deep, the eaves' shade under it
     for (let k = 0; k < w && x + k < x1; k++) { const roofY = gab ? top - Math.round(rh * (1 - Math.abs(k + 0.5 - w / 2) / (w / 2))) : top - rh;
-      for (let y = roofY; y < y0; y++) { const inRoof = y < top, rim = k >= w - 2; img.px(x + k, y, SKY[inRoof ? (y < roofY + 2 ? 5 : gab ? (k > w / 2 ? 4 : 3) : (y - roofY) % 6 === 5 ? 3 : 4) : rim ? 5 : k < 3 ? 2 : 3]); } }
-    if (h2(i, 3, seed) > 0.35) { const cx = x + 8 + Math.floor(h2(i, 4, seed) * (w - 24)), ct = top - rh - 14 + (gab ? 12 : 0); if (cx + 9 < x1) { rect(img, cx, ct, 9, 40, SKY[3]); rect(img, cx + 7, ct, 2, 40, SKY[5]); rect(img, cx - 1, ct - 2, 11, 2, SKY[5]); rect(img, cx + 2, ct - 6, 4, 4, SKY[4]); } }
-    // its windows: most dark, one or two lit a long way off
-    for (let f = 0; f < Math.floor(hh / 70); f++) for (let b = 0; b < Math.floor(w / 26); b++) { const wx = x + 10 + b * 26, wy = top + 16 + f * 70, hv = h2(i * 7 + b, f, seed + 3); if (wx + 10 >= x1 || hv < 0.3) continue; const lit = hv > 0.82; rect(img, wx, wy, 9, 14, lit ? GL[2] : SKY[2]); if (lit) { rect(img, wx, wy, 9, 5, GL[3]); rect(img, wx + 4, wy, 1, 14, SKY[1]); rect(img, wx, wy + 5, 9, 1, SKY[1]); } else rect(img, wx + 4, wy, 1, 14, SKY[3]); }
+      for (let y = roofY; y < y0; y++) { const inRoof = y < top, rim = k >= w - 2; img.px(x + k, y, SKY[inRoof ? (y < roofY + 2 ? 7 : gab ? (k > w / 2 ? 5 : 4) : (y - roofY) % 6 === 5 ? 4 : 5) : y < top + 2 ? 2 : rim ? 6 : k < 3 ? 3 : 4]); } }
+    if (h2(i, 3, seed) > 0.35) { const cx = x + 8 + Math.floor(h2(i, 4, seed) * (w - 24)), ct = top - rh - 14 + (gab ? 12 : 0); if (cx + 9 < x1) { rect(img, cx, ct, 9, 40, SKY[4]); rect(img, cx + 7, ct, 2, 40, SKY[6]); rect(img, cx - 1, ct - 2, 11, 2, SKY[7]); rect(img, cx + 2, ct - 6, 4, 4, SKY[5]); } }
+    // its windows: dark panes in the wall, and at most one lit in a house, a deep amber a long way off (never the
+    // foreground's yellow), of three kinds: a tall casement, a square one with a cross, a narrow slip
+    const nf = Math.floor(hh / 70), nb = Math.floor(w / 26), litAt = o.dark || h2(i, 8, seed) < 0.4 ? -1 : Math.floor(h2(i, 9, seed) * nf * nb);
+    for (let f = 0; f < nf; f++) for (let b = 0; b < nb; b++) { const wx = x + 10 + b * 26, wy = top + 16 + f * 70, hv = h2(i * 7 + b, f, seed + 3), lit = f * nb + b === litAt; if (wx + 10 >= x1 || (hv < 0.3 && !lit)) continue;
+      const kind = Math.floor(h2(i * 5 + b, f + 3, seed + 4) * 3), ww = [9, 10, 5][kind], wh = [14, 10, 16][kind];
+      rect(img, wx, wy, ww, wh, lit ? E.gold[2] : SKY[2]); rect(img, wx - 1, wy + wh, ww + 2, 1, SKY[6]);
+      if (lit) { rect(img, wx, wy + (wh >> 1), ww, wh - (wh >> 1), E.gold[1]); if (kind < 2) rect(img, wx + (ww >> 1), wy, 1, wh, SKY[1]); if (kind === 1) rect(img, wx, wy + 4, ww, 1, SKY[1]); }
+      else if (kind < 2) rect(img, wx + (ww >> 1), wy, 1, wh, SKY[3]); }
     x += w - 4; i++; }
 }
 // a yard wall across an alley's end, a gate in it; what stands between two houses
 export function alley(P, x0, x1, o = {}) {
-  const img = P.back, y0 = P.FLY, h = o.h ?? 84, cx = (x0 + x1) >> 1;
+  const img = P.back, y0 = P.FLY, h = o.h ?? 84, cx = (x0 + x1) >> 1; P.planes.push([x0, y0 - h - 3, x1, y0]);
   coursed(img, x0, y0 - h, x1 - x0, h, S, { bh: 8, bw: 15, base: 1, seed: x0, gy: y0 });
   for (let k = x0; k < x1; k++) { img.px(k, y0 - h - 3, S[3]); img.px(k, y0 - h - 2, S[2]); img.px(k, y0 - h - 1, S[2]); img.px(k, y0 - h, S[0]); }
   if (x1 - x0 >= 36 && o.gate !== false) { const gw = 26, gh = 62; for (let yy = y0 - gh - 5; yy < y0; yy++) for (let xx = cx - gw / 2 - 5; xx < cx + gw / 2 + 5; xx++) { const d = archD(xx, yy, cx, y0, gw, gh, 0.6); if (d > 4) continue; img.px(xx, yy, d > 0 ? S[d > 3 ? 3 : 2] : (xx - cx + gw / 2) % 6 === 5 ? W[0] : W[yy % 20 === 3 ? 0 : 1]); } rect(img, cx + 6, y0 - 30, 3, 3, IR[3]); }
