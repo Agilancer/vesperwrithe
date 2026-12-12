@@ -45,9 +45,9 @@ export function need(name) {
   return false;
 }
 export const isLazy = (name) => !!LAZY[name];
-// core: an atlas's meta whether or not its image has been loaded (the arms packs list their weapons and hit boxes there)
+// an atlas's frames and meta, loaded or not (a lazy atlas is described in art.json before its picture is fetched)
 export const atlasMeta = (name) => ART.atlases[name] || LAZY[name] || null;
-export const lazyNames = () => Object.keys(LAZY);
+export const lazyNames = () => Object.keys(LAZY);   // core: the arms packs are found by the weapons their metas list
 // one frame of a lazy atlas on its own small canvas, mirrored and/or tinted (cached per frame)
 function lazyFrame(a, name, f, flip, tint) {
   const key = name + (flip ? '|f' : '|') + (tint || ''); let c = a.fc[key]; if (c) return c;
