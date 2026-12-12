@@ -194,6 +194,8 @@ export default {
     if (e.state === 'repulse' && e.at < frameStart(F, e, 3)) { const k = e.at / frameStart(F, e, 3); ringPx(ctx, e.x + ox, e.y - L - 130 + oy, 200 - k * 150, k > 0.7 && (G.tick >> 1) & 1 ? H[5] : H[3], 4, (G.tick >> 2) & 1); }
     // the volley's aim: a dotted line from each gathered stone to him, brighter as its turn comes
     if (e.state === 'volley' && e.vt0 !== undefined) for (const s of e.stones) if (s.mode === 'stage' && e.st > 14) { const left = e.vt0 + s.i * e.vgap - e.at, px = F.p.x + ox, py = F.p.y - 28 + oy, hot = left <= 12; dots(ctx, s.x + ox, s.y + oy, px, py, hot && (G.tick >> 1) & 1 ? H[5] : H[3], G.tick, hot ? 3 : 2, H[5]); }
+    // the eye's burning runs out from under his brow: laid down behind him, so the head stays over it
+    if (e.eye && e.eye.on) { const E = e.eye, x1 = E.x + E.ux * E.len, y1 = E.y + E.uy * E.len; for (const [w, col] of [[16, H[2]], [11, H[3]], [7, H[4]], [3, H[5]]]) bar(ctx, E.x + ox, E.y + oy, x1 + ox, y1 + oy, w + ((G.tick >> 1) & 1) * (w > 10 ? 2 : 0), col); }
     // the stones behind him, the man, his hood and mask, the gem, the stones before him
     for (const s of e.stones) if (s.mode === 'orbit' && !s.front) stone(ctx, e, F, s, ox, oy, c);
     F.drawAnim(ctx, e, sx, sy - L);
@@ -214,7 +216,7 @@ export default {
     // the eye: its line (tracking, then locked and flashing), then the burning
     if (e.eye) { const E = e.eye;
       if (!E.on) { if (E.lock) bar(ctx, E.x + ox, E.y + oy, E.tx + ox, E.ty + oy, 3, (G.tick >> 1) & 1 ? H[5] : H[3]); else if (E.t >= 30) bar(ctx, E.x + ox, E.y + oy, E.tx + ox, E.ty + oy, 2, H[4]); else dots(ctx, E.x + ox, E.y + oy, E.tx + ox, E.ty + oy, H[3], G.tick, 2, H[5]); }
-      else { const x1 = E.x + E.ux * E.len, y1 = E.y + E.uy * E.len; for (const [w, col] of [[16, H[2]], [11, H[3]], [7, H[4]], [3, H[5]]]) bar(ctx, E.x + ox, E.y + oy, x1 + ox, y1 + oy, w + ((G.tick >> 1) & 1) * (w > 10 ? 2 : 0), col); F.drawFrame(ctx, e, `bh_${c}${(G.tick >> 2) & 1}`, x1 + ox, y1 + oy + 6, false, null); }
+      else F.drawFrame(ctx, e, `bh_${c}${(G.tick >> 2) & 1}`, E.x + E.ux * E.len + ox, E.y + E.uy * E.len + oy + 6, false, null);
       const ex = Math.round(E.x + ox), ey = Math.round(E.y + oy), big = E.on || (E.lock && (G.tick >> 1) & 1); ctx.fillStyle = H[4]; ctx.fillRect(ex - (big ? 5 : 3), ey - (big ? 5 : 3), big ? 10 : 6, big ? 10 : 6); ctx.fillStyle = H[5]; ctx.fillRect(ex - 2, ey - 2, 4, 4); }
     if (e.mask && !e.mask.down) F.drawFrame(ctx, e, 'mask', e.mask.x + ox, e.mask.y + oy, false, null);
     drawBits(ctx, e.bits, e, sx, sy);
@@ -231,8 +233,10 @@ function tickStones(e, F) {
       case 'orbit': case 'ret': {
         const a = G.tick * (two ? 0.035 : 0.025) + (s.k / s.n) * Math.PI * 2, tx = e.x + Math.cos(a) * 124, ty = e.y - e.lift - 150 + Math.sin(a) * 28 + Math.sin(G.tick * 0.05 + s.k) * 6;
         s.front = Math.sin(a) > 0 && Math.abs(s.x - e.x) > 74;   // passing before him they go behind: his shape stays whole
-        const k = s.mode === 'ret' ? 0.08 : 0.25; s.x += (tx - s.x) * k; s.y += (ty - s.y) * k;
-        if (s.mode === 'ret' && Math.hypot(tx - s.x, ty - s.y) < 10) { s.mode = 'orbit'; s.hot = false; s.vol = false; }
+        if (s.mode === 'orbit') { s.x += (tx - s.x) * 0.25; s.y += (ty - s.y) * 0.25; break; }
+        // coming home: straight at its place in the ring, faster than the ring turns, so it always arrives
+        const d = Math.hypot(tx - s.x, ty - s.y), v = Math.min(d, 6 + d * 0.06);
+        if (d <= v + 1) { s.x = tx; s.y = ty; s.mode = 'orbit'; s.hot = false; s.vol = false; } else { s.x += ((tx - s.x) / d) * v; s.y += ((ty - s.y) / d) * v; }
         break;
       }
       case 'stage': s.x += (s.tx - s.x) * 0.16; s.y += (s.ty - s.y) * 0.16; break;

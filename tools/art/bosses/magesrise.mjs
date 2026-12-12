@@ -43,7 +43,7 @@ function skel(p) {
 function sleeve(L, Q, s, el, wr, bias, droop) {
   const E = Q(el), Wr = Q(wr), u = unit(E, Wr), n = perp(u), ns = n[1] >= 0 ? n : [-n[0], -n[1]], up = -u[1];
   const mt = up > 0.25 ? lerp(1, 0.5, clamp((up - 0.25) / 0.6)) : 1, M = [lerp(E[0], Wr[0], mt), lerp(E[1], Wr[1], mt)];
-  if (mt < 1) rib(L, [M, Wr], [11, 9], SKIN, bias - 0.05);
+  if (mt < 1) rib(L, [M, Wr], [12, 10], SKIN, bias - 0.05);
   const S = Q(s); pillowShapes(L, [[S[0] + 1, S[1] + 6, 20, 17]], ROBE, { r: 10, bias: bias + 0.06 });   // the shoulder, padded square under the cloth
   rib(L, [S, E], [32, 34], ROBE, bias + 0.02);
   const d = droop * (1 - Math.max(0, up) * 0.5), mb = add(add(M, ns, 26), u, 5);
@@ -100,6 +100,7 @@ function headBare(L, Q, s, p) {
 function hoodPaint(L, Q, s, p) {
   const h = Q(s.head), t = p.nod + p.lean * 0.4, hd = (a, b) => { const v = rot([a * 1.22, b * 1.22], t); return [h[0] + v[0], h[1] + v[1]]; };
   pillowPoly(L, [hd(-30, -26), hd(-16, -29), hd(-2, -28), hd(10, -22), hd(18, -12), hd(21, 2), hd(19, 16), hd(15, 30), hd(-4, 34), hd(-22, 28), hd(-28, 12), hd(-28, -6), hd(-30, -16)], ROBE, { r: 10, bias: 0.04, tex: (x, y) => (Math.sin((x - h[0]) * 0.3 - (y - h[1]) * 0.12) > 0.72 ? -0.1 : 0) });
+  { const e = [hd(-16, -27), hd(-2, -26), hd(9, -20), hd(16, -11), hd(19, 2)]; rib(L, e, e.map(() => 3), [PAL.FOES_BEASTS.violet[4], PAL.FOES_BEASTS.violet[5]], 0.25); }   // the light on the crown of the hood
   pillowPoly(L, [hd(2, -14), hd(12, -12), hd(16, 0), hd(14, 14), hd(6, 18), hd(1, 4)], ROBE, { r: 3, bias: -0.55 });
   const rim = [hd(2, -15), hd(13, -13), hd(17, 0), hd(15, 15), hd(6, 19)]; rib(L, rim, rim.map(() => 2), GOLD, -0.05);
   pillowPoly(L, [hd(5, -10), hd(12, -8), hd(14, 1), hd(12, 10), hd(7, 14), hd(4, 5)], MASK, { r: 4, bias: 0.06 });
@@ -123,7 +124,7 @@ function robe(L, Q, s, p) {
   const pts = [at(s.neck, 8, 0), at(s.shN, 12, 8), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), ...hem, at(s.hip, -34, -16), at(s.hip, -30, 14), at(s.chest, -30, -2), at(s.shF, -8, 8), at(s.neck, -10, 0)];
   pillowPoly(L, pts, ROBE, { r: 24, bias: 0.0, flat: 0.12, tex: (x, y) => { const a = Math.atan2(x - hq[0] + p.sw * 0.3, y - hq[1] + 40), f = Math.sin(a * 13 + p.ph * 0.6), band = f > 0.55 ? 0.1 : f < -0.6 ? -0.12 : 0; if (y < hq[1] - 6) return Math.sin((x - hq[0]) * 0.18) > 0.7 ? 0.08 : 0; return (f * 0.16 + band) * clamp((y - hq[1] + 6) / 50); } });
   // the light catches the front of him, shoulder to hem, from the upper right
-  { const e = [at(s.shN, 12, 6), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), add(hem[0], [-1, -3])]; rib(L, e, e.map((_, i) => (i < 2 ? 4 : 5)), [ROBE[4], PAL.PHOBOS.violet[5]], 0.3, { flat: true }); }
+  { const e = [at(s.shN, 12, 6), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), add(hem[0], [-1, -3])]; rib(L, e, e.map((_, i) => (i < 2 ? 4 : 5)), [PAL.PHOBOS.violet[5], PAL.FOES_BEASTS.violet[5]], 0.3, { flat: true }); }
   // the orphrey down the front edge: gold, with the Rise's glyphs worked in it
   const h0 = add(hem[0], [-5, 0]), fe = [at(s.neck, 4, -2), at(s.chest, 17, -6), at(s.hip, 17, 22), at(s.hip, 22, -18), h0], ie = [add(h0, [-10, 0]), at(s.hip, 13, -18), at(s.hip, 9, 22), at(s.chest, 9, -6), at(s.neck, 0, -2)];
   pillowPoly(L, [...fe, ...ie], GOLD, { r: 3, bias: -0.32 });
