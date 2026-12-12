@@ -1,7 +1,188 @@
-// The High Wind: ravens and crows, storm spirits, wind wraiths, kite-riders, falcons of the rampart.
+// The High Wind: what lives up on the ramparts and in the bell-tower, and what rides the storms that break on the castle.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/sky.mjs -> atlas foe_sky.
-export default {
-  id: 'sky', name: 'The High Wind',
-  kinds: {},
-  think(e, F) {},
+import { family, play, go, since, once, active, from, blow, missile, lob, at, warned, toward, away, near, hover, brake, onHit } from './_elements.js';
+
+const BIRD = { weak: ['storm', 'shoot', 'throw'], resist: ['earth'] };
+const STORM = { weak: ['earth', 'holy'], immune: ['storm'], resist: ['wind'] };
+const done = (e, F, cd, rest = 'idle') => { if (F.done(e)) { go(e, F, rest); e.cd = cd; } };
+// how high a flier may climb: never out of the top of the view or the room
+const ceil = (F, y) => Math.max(y, F.G.cam.y + 36, 30);
+const ZAP = ['cloudjelly~zap0_0', 'cloudjelly~zap0_1', 'cloudjelly~zap0_2'];
+
+const kinds = {
+  raven: {
+    name: 'Rampart Raven', areas: ['ramparts', 'clock'], hp: 12, atk: 8, def: 0, xp: 8, gold: [0, 4], w: 8, h: 16, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, ...BIRD,
+    // wheels above him croaking; cocks its head, beak wide, and drops on him in a long slant, then beats up again
+    think(e, F) {
+      if (e.state === 'attack') { brake(e, 0.85); F.face(e); if (F.done(e)) { e.tx = F.p.x; e.ty = F.p.y - 14; go(e, F, 'dive'); F.sfx('dash'); } return; }
+      if (e.state === 'dive') { blow(e, F); const [vx, vy] = at(e, F, e.x, e.y, 3.8, e.tx, e.ty); e.vx = vx; e.vy = vy; F.move(e); if (Math.abs(e.y - e.ty) < 5 || since(e) > 60 || F.solid(e.x, e.y + 4)) { go(e, F, 'move'); e.cd = 90; e.climb = 50; } return; }
+      F.face(e); const hy = e.climb > 0 ? 120 : 92; if (e.climb > 0) e.climb--;
+      hover(e, F, F.p.x - e.face * 80, ceil(F, F.p.y - hy), 0.07, 1.6);
+      if (e.cd <= 0 && F.seen(e) && Math.abs(F.dx(e)) < 140) { go(e, F, 'attack'); F.sfx('groan'); }
+    },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  crow: {
+    name: 'Carrion Crow', areas: ['ramparts', 'clock'], hp: 5, atk: 6, def: 0, xp: 3, gold: [0, 1], w: 6, h: 12, fly: true, ghost: true, spawn: 'wave', first: 'move', rest: 'move', touch: 0.7, ...BIRD,
+    // the flock: they come across the battlements at his height one after another, rising and falling, and never turn
+    init(e, F) { e.face = F.p.x > e.x ? 1 : -1; e.y0 = e.y; e.ph = F.rnd(0, 6.28); },
+    think(e, F) { e.x += e.face * 1.8; e.y = e.y0 + Math.sin(e.t * 0.07 + e.ph) * 16; if (e.x < -40 || e.x > F.G.rw + 40) F.gone(e); },
+  },
+  falcon: {
+    name: 'Tower Falcon', areas: ['ramparts', 'observatory'], hp: 14, atk: 10, def: 0, xp: 10, gold: [0, 4], w: 7, h: 16, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, ...BIRD,
+    // rides high over him, hanging on the wind; folds, and falls on him straight down like a stone, and pulls out
+    think(e, F) {
+      if (e.state === 'attack') { brake(e, 0.8); if (F.done(e)) { go(e, F, 'stoop'); F.sfx('dash'); } return; }
+      if (e.state === 'stoop') { blow(e, F); e.vx = Math.max(-1, Math.min(1, F.dx(e) * 0.05)); e.vy = 5.2; F.move(e); if (e.y >= F.p.y - 8 || since(e) > 50 || F.solid(e.x, e.y + 6)) { go(e, F, 'pull'); e.vy = -2.6; } return; }
+      if (e.state === 'pull') { e.vy *= 0.95; e.vx = e.face * 1.4; F.move(e); done(e, F, 110, 'move'); return; }
+      F.face(e); hover(e, F, F.p.x + Math.sin(e.t * 0.02) * 50, ceil(F, F.p.y - 150), 0.06, 1.8);
+      if (e.cd <= 0 && F.seen(e) && Math.abs(F.dx(e)) < 26 && e.y < F.p.y - 80) go(e, F, 'attack');
+    },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  belfryowl: {
+    name: 'Belfry Owl', areas: ['clock'], hp: 28, atk: 10, def: 1, xp: 18, gold: [2, 8], w: 10, h: 26, fly: true, spawn: 'place', rest: 'move', touch: 0.4, ...BIRD,
+    shots: { ring: { n: 6, dur: 4 } },
+    // asleep on its feet in the bell-tower; when he comes near it opens its wings and screams at him (the scream comes at
+    // him in rings he can feel), and hunts him on soft wings until it tires and goes back to its place
+    init(e) { e.state = 'perch'; e.hx = e.x; e.hy = e.y; e.harmless = true; },
+    think(e, F) {
+      const dx = Math.abs(F.dx(e));
+      if (e.state === 'perch') { e.harmless = true; e.vx = e.vy = 0; if (since(e) > 40 && dx < 150 && Math.abs(F.dy(e)) < 100 && F.seen(e)) { F.face(e); e.harmless = false; go(e, F, 'attack'); e.swoops = 0; } return; }
+      e.harmless = false;
+      if (e.state === 'attack') { if (once(e, F) >= 0) { const [x, y] = from(e, F); missile(e, F, 'ring', { x, y, vx: e.face * 1.7, vy: 0, ghost: true, pierce: true, r: 10, life: 40, dmg: Math.ceil(F.st(e).atk * 0.6) }); F.sfx('groan'); } done(e, F, 60, 'move'); return; }
+      if (e.state === 'swoop') { blow(e, F); const [vx, vy] = at(e, F, e.x, e.y, 3.2, e.tx, e.ty); e.vx = vx; e.vy = vy; F.move(e); if (Math.abs(e.y - e.ty) < 5 || since(e) > 60 || F.solid(e.x, e.y + 4)) { go(e, F, 'move'); e.cd = 80; e.swoops++; } return; }
+      if (e.state === 'idle') go(e, F, 'move');
+      if (e.swoops >= 2) { e.face = Math.sign(e.hx - e.x) || e.face; F.fly(e, e.hx, e.hy, 0.1, 1.6); if (Math.abs(e.x - e.hx) < 4 && Math.abs(e.y - e.hy) < 4) { e.x = e.hx; e.y = e.hy; go(e, F, 'perch', 'idle'); e.swoops = 0; } return; }
+      F.face(e); hover(e, F, F.p.x - e.face * 70, ceil(F, F.p.y - 80), 0.06, 1.4);
+      if (e.cd <= 0 && F.seen(e)) { e.tx = F.p.x; e.ty = F.p.y - 12; go(e, F, 'swoop'); }
+    },
+    hit: (e, dmg, a, F) => { if (e.state === 'perch') { F.face(e); go(e, F, 'attack'); e.swoops = 0; } return onHit(e, dmg, a, F); },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  harpy: {
+    name: 'Harpy', areas: ['ramparts'], hp: 20, atk: 9, def: 0, xp: 13, gold: [1, 6], w: 8, h: 34, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, weak: ['storm', 'shoot', 'holy'], resist: ['wind'],
+    shots: { feather: { n: 1, angles: true } },
+    // hangs in the air off to his side, screeching; draws her wings back and sweeps them forward, and her flight
+    // feathers come at him like thrown knives
+    think(e, F) {
+      if (e.state === 'attack') { brake(e, 0.85); if (once(e, F) >= 0) { const [x, y] = from(e, F); for (const d of [-0.2, 0, 0.2]) { const [vx, vy] = at(e, F, x, y, 3.4), c = Math.cos(d), s = Math.sin(d); missile(e, F, 'feather', { x, y, vx: vx * c - vy * s, vy: vx * s + vy * c, r: 3, parry: true, stick: 40, life: 120 }); } F.sfx('swing'); } done(e, F, Math.round(F.rnd(90, 130)), 'move'); return; }
+      F.face(e); hover(e, F, F.p.x - e.face * 100, ceil(F, F.p.y - 56), 0.06, 1.5);
+      if (e.cd <= 0 && F.seen(e)) { go(e, F, 'attack'); F.sfx('groan'); }
+    },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  stormspirit: {
+    name: 'Storm Spirit', areas: ['observatory', 'ramparts'], hp: 22, atk: 11, def: 0, xp: 15, gold: [1, 7], w: 10, h: 34, fly: true, ghost: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.5, bloodless: true,
+    bits: ['#222446', '#58608c', '#c0daff', '#ffffff'], ...STORM,
+    shots: { bolt: { n: 2, angles: true, dur: 2 } },
+    // a thunderhead with a face; it gathers lightning between its hands until it is too bright to look at, and hurls it
+    think(e, F) {
+      if (e.state === 'attack') { brake(e, 0.85); if (once(e, F) >= 0) { const [x, y] = from(e, F), [vx, vy] = at(e, F, x, y, 4.6); missile(e, F, 'bolt', { x, y, vx, vy, r: 4, ghost: true, life: 90 }); F.sfx('cast'); F.shake(2); } done(e, F, Math.round(F.rnd(110, 150)), 'move'); return; }
+      F.face(e); hover(e, F, F.p.x - e.face * 110, ceil(F, F.p.y - 64), 0.05, 1.2);
+      if (e.cd <= 0 && F.seen(e)) go(e, F, 'attack');
+    },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  windwraith: {
+    name: 'Wind Wraith', areas: ['ramparts', 'observatory'], hp: 18, atk: 8, def: 0, xp: 13, gold: [1, 6], w: 8, h: 40, fly: true, ghost: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.3, bloodless: true,
+    bits: ['#345466', '#628690', '#9cc0bc', '#dcf0e6'], weak: ['earth', 'fire', 'holy'], immune: ['wind'], resist: ['slash', 'stab'],
+    shots: { gust: { n: 4, dur: 3 } },
+    // a twist of air with a face at the top; it draws a breath that swells it, and blows: the blast hurts little but throws
+    // him back the way it is going (off a ledge, into the next thing)
+    think(e, F) {
+      if (e.state === 'attack') { brake(e, 0.85); if (once(e, F) >= 0) { const [x, y] = from(e, F); missile(e, F, 'gust', { x, y: Math.max(y, F.p.y - 40), vx: e.face * 2.8, vy: 0, ghost: true, r: 10, life: 70, dmg: Math.max(1, Math.ceil(F.st(e).atk * 0.4)) }); F.sfx('dash'); } done(e, F, 130, 'move'); return; }
+      F.face(e); hover(e, F, F.p.x - e.face * 120, F.p.y - 28, 0.05, 1.2);
+      if (e.cd <= 0 && F.seen(e) && Math.abs(F.dy(e)) < 50) go(e, F, 'attack');
+    },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  kiterider: {
+    name: 'Kite Rider', areas: ['ramparts'], hp: 14, atk: 9, def: 0, xp: 11, gold: [2, 8], w: 9, h: 52, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.3, weak: ['fire', 'shoot', 'throw', 'storm'], resist: ['wind'],
+    shots: { pot: { n: 4, dur: 3 }, blaze: { n: 6, dur: 6 } },
+    // a goblin under a red war-kite, drifting over the walls on the wind; over his head it lets go a firepot, and where
+    // the pot breaks the floor burns
+    think(e, F) {
+      if (e.state === 'attack') { if (once(e, F) >= 0) { const [x, y] = from(e, F), who = e; missile(e, F, 'pot', { x, y, vx: e.vx * 0.8, vy: 0.3, g: 0.14, r: 3, life: 200, dmg: Math.ceil(F.st(e).atk * 0.5),
+          onEnd: (q, FF) => { if (q.t > q.life || who.dead) return; const gy = FF.floorAt(q.x, q.y - 20, q.y + 30); if (gy !== null) { warned(who, FF, 'blaze', q.x, gy, { live: [1, 4], up: 8, r: 11 }); FF.sfx('candle'); } } }); F.sfx('swing'); } }
+      const dir = e.dir || (e.dir = F.dx(e) > 0 ? 1 : -1);
+      if ((F.p.x - e.x) * dir < -150 || e.x < 40 || e.x > F.G.rw - 40) e.dir = -dir;
+      e.face = e.dir; F.fly(e, e.x + e.dir * 40, ceil(F, F.p.y - 96) + Math.sin(e.t * 0.04) * 8, 0.05, 1);
+      if (e.state === 'attack') { done(e, F, 110, 'move'); return; }
+      if (e.cd <= 0 && Math.abs(F.dx(e) - e.vx * 20) < 18 && F.seen(e)) go(e, F, 'attack');
+    },
+  },
+  dustdevil: {
+    name: 'Dust Devil', areas: ['ramparts', 'clock'], hp: 18, atk: 8, def: 0, xp: 10, gold: [0, 4], w: 9, h: 48, spawn: 'edge', touch: 0.4, bloodless: true,
+    bits: ['#7c6a5a', '#b0a084', '#dcd0b0', '#628690'], weak: ['storm', 'ice'], immune: ['wind'], resist: ['earth', 'slash', 'stab'],
+    // grit and straw off the battlements going round; it wanders at him, and close to it spins up and drags him into it
+    think(e, F) {
+      const dx = Math.abs(F.dx(e));
+      if (e.state === 'attack') { if (active(e, F) && !e.drew && dx < 84 && Math.abs(F.dy(e)) < 40 && F.p.inv <= 0) { e.drew = true; F.hurt(Math.ceil(F.st(e).atk * 0.6), F.p.x + Math.sign(F.p.x - e.x || 1) * 40); } toward(e, F, 0.4, 0); done(e, F, 80, 'move'); return; }
+      e.drew = false; if (e.state === 'idle') go(e, F, 'move');
+      F.face(e); if (!F.walk(e, 0.8 + Math.sin(e.t * 0.05) * 0.3)) e.face = -e.face;
+      if (e.cd <= 0 && dx < 76 && F.seen(e)) go(e, F, 'attack');
+    },
+  },
+  cloudjelly: {
+    name: 'Cloud Jelly', areas: ['observatory', 'clock'], hp: 16, atk: 12, def: 0, xp: 12, gold: [1, 6], w: 10, h: 40, fly: true, ghost: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.3, bloodless: true,
+    bits: ['#46387a', '#a49ed0', '#dad6f0', '#c0daff'], weak: ['wind', 'fire'], immune: ['storm'], resist: ['slash', 'stab'],
+    shots: { zap: { n: 3, dur: 2 } },
+    // a jellyfish of storm cloud drifting across the high halls, slow; over his head it flickers, swells, and a bolt drops
+    // from it to the floor
+    think(e, F) {
+      if (e.state === 'attack') {
+        brake(e, 0.8);
+        if (once(e, F) >= 0) { const gy = F.floorAt(e.x, e.y, e.y + 260) ?? e.y + 120; e.zl = gy - e.y; column(e, F, e.x, e.y - 4, gy, 14); F.sfx('cast'); F.shake(3); e.zt = 14; }
+        if (e.zt > 0) { e.zt--; F.strike(e, [-7, 0, 14, e.zl || 100]); }
+        done(e, F, 140, 'move'); return;
+      }
+      hover(e, F, F.p.x + Math.sin(e.t * 0.015) * 30, ceil(F, F.p.y - 96), 0.02, 0.7);
+      if (e.cd <= 0 && Math.abs(F.dx(e)) < 22 && F.seen(e)) go(e, F, 'attack');
+    },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  skylancer: {
+    name: 'Sky Lancer', areas: ['ramparts'], hp: 30, atk: 13, def: 2, xp: 22, gold: [3, 10], w: 9, h: 44, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, rare: 0.4, weak: ['storm', 'shoot'], resist: ['wind', 'slash'],
+    // a soldier on hawk's wings: he hangs off to one side, levels the lance, folds his wings back and comes past him at
+    // his own height like a joust, then wheels and comes again from the other side
+    think(e, F) {
+      if (e.state === 'attack') { brake(e, 0.85); F.face(e); if (F.done(e)) { go(e, F, 'charge'); e.cx = F.p.x; e.cy = F.p.y - 22; F.sfx('dash'); } return; }
+      if (e.state === 'charge') { blow(e, F); e.vx = e.face * 4.2; e.vy = (e.cy - e.y) * 0.08; F.move(e); const past = (e.x - e.cx) * e.face > 90; if (past || since(e) > 80 || F.solid(e.x + e.face * 14, e.y - 20)) { go(e, F, 'move'); e.cd = 70; } return; }
+      F.face(e); hover(e, F, F.p.x - e.face * 140, F.p.y - 30, 0.07, 1.8);
+      if (e.cd <= 0 && F.seen(e) && Math.abs(Math.abs(F.dx(e)) - 140) < 40 && Math.abs(F.dy(e) + 30) < 24) go(e, F, 'attack');
+    },
+    hurtThink: (e) => brake(e, 0.9),
+  },
+  stormherald: {
+    name: 'Storm Herald', areas: ['ramparts', 'observatory'], hp: 24, atk: 13, def: 0, xp: 20, gold: [3, 12], w: 7, h: 46, spawn: 'edge', rare: 0.5, weak: ['earth', 'slash'], immune: ['storm'],
+    shots: { strike: { n: 6, dur: 5 } },
+    // keeps away from him behind his iron rod; lifts it, and the lightning comes down in a line along the floor, one bolt
+    // after another, walking toward the place where Straker stood
+    think(e, F) {
+      const dx = Math.abs(F.dx(e));
+      if (e.state === 'attack') {
+        const j = once(e, F); if (j === 0) e.tx = F.p.x;
+        if (j >= 0) { const gx = e.tx + e.face * (j - 1) * 44, gy = F.floorAt(gx, F.p.y - 40, F.p.y + 80); if (gy !== null) { warned(e, F, 'strike', gx, gy, { live: [3, 5], up: 20, r: 14 }); F.sfx('tick'); } }
+        if (active(e, F) && e.t % 5 === 0) F.shake(1);
+        done(e, F, 170); return;
+      }
+      if (e.state === 'back') { if (!away(e, F, 0.7) || since(e) > 60) go(e, F, 'idle'); return; }
+      if (dx < 80 && e.cd < 90) { e.state = 'back'; e.st0 = e.t; play(e, F, 'move'); return; }
+      if (e.cd <= 0 && dx < 260 && F.seen(e)) { F.face(e); return go(e, F, 'attack'); }
+      if (e.state === 'idle' || e.state === 'move') { if (toward(e, F, undefined, 150)) { if (e.state !== 'move') go(e, F, 'move'); } else if (e.state !== 'idle') go(e, F, 'idle'); }
+    },
+  },
 };
+
+// a bolt dropping from y0 to the floor at y1: the baked length of lightning laid end to end, cut off at the floor. It only
+// shows; the jelly's own strike box does the harm
+function column(e, F, x, y0, y1, life) {
+  const s = F.shoot(e, { x, y: -150, ghost: true, pierce: true, life, r: 1, gx: x, gy: y0, gb: y1 }); s.dmg = 0;
+  s.think = (q) => { q.x = q.gx; q.y = -150; };
+  s.draw = (ctx, q, sx, sy, FF) => { const X = q.gx - (q.x - sx), top = q.gy - (q.y - sy), bot = q.gb - (q.y - sy), f = Math.floor(q.t / 2) % 3;
+    ctx.save(); ctx.beginPath(); ctx.rect(X - 16, top, 32, bot - top + 2); ctx.clip(); for (let y = top; y < bot; y += 30) FF.drawFrame(ctx, q, ZAP[f], X, y, false, null); ctx.restore(); };
+  return s;
+}
+
+export default family('sky', 'The High Wind', kinds);
