@@ -12,22 +12,22 @@ import { ROOMS, TILE } from './rooms.js';
 
 // T: the slab's thickness (what is seen of a shut door); acc: how fast it gathers way (a stone slab is slow);
 // open / stop / shut: its sounds (src/audio.js); slam: how hard the room shakes when it comes home.
-const wood = { mat: 'wood', T: 6, acc: 0.62, open: 'creak', stop: 'knock', shut: 'slam', slam: 3 };
-const metal = { mat: 'metal', T: 5, acc: 0.55, open: 'squeal', stop: 'clank', shut: 'clang', slam: 3 };
-const stone = { mat: 'stone', T: 8, acc: 0.36, open: 'grind', stop: 'knock', shut: 'slam', slam: 4 };
+const wood = { mat: 'wood', T: 6, acc: 0.7, open: 'creak', stop: 'knock', shut: 'slam', slam: 3 };
+const metal = { mat: 'metal', T: 5, acc: 0.6, open: 'squeal', stop: 'clank', shut: 'clang', slam: 3 };
+const stone = { mat: 'stone', T: 8, acc: 0.44, open: 'grind', stop: 'knock', shut: 'slam', slam: 4 };
 export const KINDS = {
   oak: { ...wood, name: 'framed oak, strap hinges, a barred grille' },
   batten: { ...wood, name: 'rough planks, ledged and braced' },
   panel: { ...wood, name: 'black panelled wood, bronze furniture' },
-  studded: { ...wood, T: 7, acc: 0.5, name: 'iron-bound oak, studded' },
-  iron: { ...metal, T: 6, acc: 0.42, name: 'riveted iron plate' },
+  studded: { ...wood, T: 7, acc: 0.58, name: 'iron-bound oak, studded' },
+  iron: { ...metal, T: 6, acc: 0.5, name: 'riveted iron plate' },
   grille: { ...metal, T: 4, acc: 0.7, slam: 2, name: 'a barred iron gate' },
-  bronze: { ...metal, T: 6, acc: 0.45, shut: 'slam', name: 'cast bronze, gone green' },
+  bronze: { ...metal, T: 6, acc: 0.52, shut: 'slam', name: 'cast bronze, gone green' },
   glazed: { ...metal, acc: 0.66, slam: 2, name: 'an iron frame of leaded glass' },
   slab: { ...stone, name: 'a cut stone slab' },
-  marble: { ...stone, T: 7, acc: 0.4, name: 'pale marble, bronze ring' },
+  marble: { ...stone, T: 7, acc: 0.48, name: 'pale marble, bronze ring' },
   crypt: { ...stone, name: 'warm tomb stone, a cross cut in it' },
-  dread: { ...metal, T: 8, acc: 0.34, shut: 'slam', slam: 5, name: 'black iron and blood-red, the bell in gold: a lord waits behind it' },
+  dread: { ...metal, T: 8, acc: 0.42, shut: 'slam', slam: 5, name: 'black iron and blood-red, the bell in gold: a lord waits behind it' },
 };
 
 // the door of each land's tileset; a theme not named here hangs plain oak
