@@ -25,7 +25,7 @@ const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c9
 const CANCEL = { slash: 14, crush: 17, heavy: 19, thrust: 13, stab: 7, whip: 13, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts
 // scarf: two tails from the knot, wide at the neck, tapering to a forked tip
-const TAIL_A = [6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [5, 5, 5, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
+const TAIL_A = [5, 5, 5, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [4, 4, 4, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
 
 let RUN = RUN0, JUMP = JUMP0;
 export function makePlayer(x, y) {
