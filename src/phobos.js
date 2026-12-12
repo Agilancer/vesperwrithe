@@ -207,7 +207,9 @@ function lordRooms(A, R) {
 export const GATE = { W: 120, H: 25, F: 21, bridge: [54, 77], moat: [50, 81], passage: [86, 119] };
 function phobosGate() {
   const { W, H, F } = GATE;
-  const r = new Room('phobos_gate', 'The Gate of Phobos', W, H, { lv: 1, theme: 'phobos_gate', music: 'road', land: LAND, start: [4 * TILE, F * TILE], mapX: -36, mapY: 1, mapW: 3, mapH: 1, wide: true, sky: 'barbican', order: 9 });
+  const r = new Room('phobos_gate', 'The Gate of Phobos', W, H, { lv: 1, theme: 'phobos_gate', music: 'road', land: LAND, start: [4 * TILE, F * TILE], mapX: -36, mapY: 1, mapW: 3, mapH: 1, wide: true, sky: 'barbican', order: 9,
+    // outside the wall: the woods behind him, the castle far off over the city, clouds; no roofs of the city yet
+    skyl: [{ s: 'clouds2', p: 0.02, top: 4, drift: 0.02 }, { s: 'mountains', p: 0.04, y: 170 }, { s: 'ph_castle', p: 0.01, at: 40, y: 330 }, { s: 'firs_far', p: 0.12, y: 150 }] });
   r.solid(0, F, 49, H - 1);                     // the road from the woods, and the counterscarp
   r.solid(GATE.bridge[0], F, GATE.bridge[1], F); // the drawbridge, let down over the moat
   r.solid(50, F + 1, 53, H - 1); r.solid(78, F + 1, 81, H - 1);   // the moat's walls, under the bridge's ends

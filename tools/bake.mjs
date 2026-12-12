@@ -15,6 +15,9 @@ import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
 import { ROOMS } from '../src/rooms.js';
+import '../src/phobos.js';   // the City State of Phobos: its hand-made gate room joins ROOMS
+import { paintGate } from './art/phobos/gate.mjs';
+import { phobosSkies } from './art/phobos/sky.mjs';
 
 const out = 'assets';
 fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`, { recursive: true }); fs.mkdirSync(`${out}/sky`, { recursive: true });
@@ -46,6 +49,7 @@ const layers = (id, painted) => {
 };
 layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
+layers('phobos_gate', paintGate(ROOMS.phobos_gate));   // the Gate of Phobos, seen from outside
 // (the pools atlas is written once every room is painted, below)
 // the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
 if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
@@ -64,6 +68,7 @@ sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
+for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: its wall, the castle over it, each district's roofs
 
 // the game's icon: Jamie against the moon (browser tab, home screen, installed app)
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));
