@@ -439,3 +439,34 @@ export const FOES_ELEMENTS = {
   harpy: ramp('#0e161e', '#1a2a36', '#2a424e', '#446266', '#688a80', '#a2bea6'),
   jelly: ramp('#26184a', '#46387a', '#7064a8', '#a49ed0', '#dad6f0'),
 };
+
+// ---------------------------------------------------------------------------------------------------------------
+// The castle foes' ramps, graded to the first three risen dead (ZOMBIE above), whose ramps set the look of the game:
+// a darkest tone that still reads above the ink outline (theirs start at a value of 22 to 46, never near black), a
+// lightest tone bright enough to sit just under the hero, and a hue that shifts as the ramp climbs (art bible rule 1):
+// shadows lean to plum or night blue, lights lean warm, or to the moon's teal on cold materials. The foes' ramps were
+// written darker and flatter than that (many started below the outline and climbed in one hue), so their bodies sank
+// into the back wall. grade() re-seats each ramp in that window and gives it the shift; the spacing between a ramp's
+// steps is kept, so every painter's banding stays where it was drawn. Ramps that are light themselves (fire, ghost
+// light, glass, slime) are left as written, and so are the hollows.
+const _lum = (r, g, b) => r * 0.3 + g * 0.59 + b * 0.11;
+const _GLOW = /ember|fire|flame|bolt|lure|gaze|star|soul|ecto|ghost|spark|aurora|hex|holy|storm|frost|eye|iris|bubble|wingGlass|silk|mercury|acid|slime|jelly|cube|water|gale|web|heat|molten/i;
+const _DARK = /black|ink|tar|ebony|crow|raven|hound|obsidian|soot|shade|night|mole|gargo|hood|marrow|sting|spider|fly|astro|shell|witch|tails|vest|apron|hell\b|hell$/i;
+function grade(R, name) {
+  if (_GLOW.test(name) || R.length < 3) return R;
+  const px = R.map((c) => [c & 255, (c >> 8) & 255, (c >> 16) & 255]), L = px.map((p) => _lum(...p)), n = R.length;
+  if (L[n - 1] < 65) return R;   // a ramp that never leaves the dark is a hollow (sockets, rib gaps, ink): it stays one
+  const dark = _DARK.test(name), B = Math.max(L[0], dark ? 18 : 24), T = Math.max(L[n - 1], dark ? 112 : 138);
+  return px.map((p, i) => {
+    const pos = (L[i] - L[0]) / Math.max(1, L[n - 1] - L[0]), target = B + (T - B) * pos;
+    // the hue shift: shadows to plum (warm materials) or night blue (cold ones), lights to torch-warm or moon teal
+    const warm = p[0] >= p[2], sh = warm ? [58, 22, 74] : [24, 30, 86], li = warm ? [255, 214, 150] : [176, 240, 226];
+    const ws = (1 - pos) * (1 - pos) * 0.42, wl = pos * pos * 0.22;
+    let c = [0, 1, 2].map((k) => p[k] * (1 - ws - wl) + sh[k] * ws * (L[i] + 12) / _lum(...sh) + li[k] * wl * L[i] / _lum(...li));
+    // bring it to its value, keeping the hue: scale, then let any channel that clips spill into white
+    for (let it = 0; it < 4; it++) { const l = _lum(...c) || 1, k = target / l; c = c.map((v) => v * k); const over = Math.max(...c) - 255; if (over > 0) c = c.map((v) => Math.min(255, v + over * 0.35)); }
+    const [r, g, b] = c.map((v) => Math.max(0, Math.min(255, Math.round(v))));
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  });
+}
+for (const set of [FOES_BEASTS, FOES_DEAD, FOES_ELEMENTS, FOES_GARRISON]) for (const k of Object.keys(set)) if (Array.isArray(set[k]) && set[k].every((v) => typeof v === 'number')) set[k] = grade(set[k], k);

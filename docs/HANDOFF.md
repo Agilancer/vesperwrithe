@@ -295,6 +295,22 @@ layers cut into strips of at most 1024 px).
   (180, 192, 512). `index.html` links them and `assets/manifest.webmanifest` (it lives in `assets/` because
   Pages only publishes `index.html`, `src` and `assets`). Preview: `node tools/art/icon.mjs [outDir]`.
 
+**The castle foes' grade and finishing pass (12 December).** The 240 castle foes were painted with ramps darker
+and flatter than the first three risen dead, so they sank into the back wall. Two things now bring them to the
+same look, and both run in the bake, so no painter's drawing was touched:
+
+* `grade()` at the foot of `palette.mjs` re-seats every `FOES_*` ramp in the zombies' value window (a darkest tone
+  that reads above the outline, a bright top) and shifts its hue as it climbs (plum or night blue shadows, warm or
+  moon teal lights). Ramps that are light themselves (fire, ghost light, glass, slime) and the hollows (`marrow`,
+  `ink`, `sting`) are left as written. A new foe ramp is graded like the rest; name it so `_GLOW` matches if it
+  must not be.
+* `tools/art/foes/_polish.mjs` runs on each foe atlas in `bake_packs.mjs`: it settles body dither into bands,
+  removes lone pixels, widens a kind's bands when it uses only two or three steps of a ramp, and carries the
+  lightest band a step up on the upper front. `NOPOLISH=1 node tools/bake_packs.mjs foe_` bakes without it.
+
+Neither changes a frame's size, anchor or timing: `assets/art.json` came out byte for byte the same. Bosses are not
+graded. Not yet seen in the running game (the session that made it had no browser): play a few castle rooms.
+
 `docs/ART_BIBLE.md` holds the research and the binding rules (master ramps only, one light, hard bands, no
 single-pixel noise, nothing rotated or scaled, readability first, the castle's bell device).
 
