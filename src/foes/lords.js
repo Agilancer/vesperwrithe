@@ -1,3 +1,204 @@
-// Velscour's generals, dukes and liches in Phobos.
-// A foe family: see the contract at the top of src/foes.js. Art: tools/art/foes/lords.mjs -> atlas foe_lords.
-export default { id: 'lords', kinds: {} };
+// The great of the City State of Phobos: knight-captains of Velscour's blood-red host, the duellist duke of the Duke's
+// Row, the standard-bearer of General Varkoth's Iron Ward, a lich in robes and rot, the black knight, the Chain Duke's
+// champion and the skull knights of the Ossuary Guard. Painted by tools/art/foes/lords.mjs (atlas foe_lords). Pure
+// behaviour: no imports.
+// ==== drill: the same in the five Phobos families (cutpurses, magi, citydead, soldiery, lords); each module carries
+// its own copy because a family module imports nothing. The art (tools/art/foes/_phobos.mjs) bakes into each animation
+// its walking pace (speed, px a tick, so the feet stay planted), the boxes its blows hurt in (hit, by frame), the points
+// its missiles leave from (rel) and its events (ev: tell, call, parry, mark, ward, plant, shake).
+const sgn = (v) => (v < 0 ? -1 : 1);
+const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam; return x > c.x - m && x < c.x + G.ww + m && y > c.y - m && y < c.y + G.wh + m; };
+const names = (pre, n) => Array.from({ length: n }, (_, i) => `${pre}_${i}`);
+function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
+// a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
+function stepBy(e, F, dx) {
+  if (!dx) return 0; const st = F.st(e), nx = e.x + dx, s = sgn(dx);
+  if (nx < st.w + 2 || nx > F.G.rw - st.w - 2 || F.wallAt(nx, e.y, st.w, Math.min(40, st.h))) return 1;
+  if (e.ground && F.floorAt(nx + s * st.w, e.y - 10, e.y + 12) === null) return 2;
+  e.x = nx; if (e.ground) { const f = F.floorAt(e.x, e.y - 10, e.y + 12); if (f !== null) e.y = f; } return 0;
+}
+// a step at the playing animation's own pace
+const pace = (e, F, k = 1) => { const an = F.an(e); return stepBy(e, F, e.face * ((an && an.speed) || 1) * k); };
+// from the frame it was on to the one it is on now: missiles let go, events, the swish of a blow; then the blow itself
+function run(e, F, b) {
+  const an = F.an(e); if (!an) return; const i = F.frame(e), n = an.frames.length;
+  if (i !== e.fi) {
+    let j = e.fi;
+    for (let k = 0; k < n && j !== i; k++) {
+      j++; if (j >= n) { if (!an.loop) break; j = 0; }
+      if (an.rel && an.rel[j] && b.rel) b.rel(e, F, e.x + e.face * an.rel[j][0], e.y + an.rel[j][1]);
+      if (an.ev && an.ev[j]) { const v = an.ev[j]; if (v.shake && F.seen(e, 20)) { F.shake(3); F.spawnFx('dust', e.x + e.face * 20, e.y); } if (b.ev) b.ev(e, F, v, j); }
+      if (an.hit && an.hit[j] && !(j > 0 && an.hit[j - 1]) && F.seen(e, 40)) F.sfx(b.heavy ? 'swingHeavy' : 'swing');
+    }
+    e.fi = i;
+  }
+  if (an.hit && an.hit[i] && !e.hd) { const was = F.p.inv; if (F.strike(e, an.hit[i], dmgOf(e, F, b.mult && b.mult[e.anim]))) { e.hd = true; if (b.onHit && !was) b.onHit(e, F); } }
+}
+const dmgOf = (e, F, k = 1) => Math.round(F.st(e).atk * (k || 1) * (e.rally > 0 ? 1.25 : 1));
+function startOf(an, i) { if (typeof an.dur === 'number') return an.dur * i; let t = 0; for (let k = 0; k < i; k++) t += an.dur[k]; return t; }
+// hold a frame (while something lasts)
+function hold(e, F, i) { const an = F.an(e); if (an && F.frame(e) >= i) { e.at = startOf(an, i) + 1; e.fi = i; } }
+// how far ahead of his feet an animation's blows reach
+const RCH = {};
+function reach(e, F, anim) {
+  const key = e.kind + ':' + anim; if (RCH[key] !== undefined) return RCH[key];
+  const a0 = e.anim; e.anim = anim; const an = F.an(e); e.anim = a0; if (!an) return 36;
+  let r = 0; for (const k in an.hit || {}) r = Math.max(r, an.hit[k][0] + an.hit[k][2]); return (RCH[key] = r || 36);
+}
+// he knows you are there: near and roughly level, or on his screen; he forgets you when you are far gone
+function aware(e, F) {
+  if (F.p.dead) return (e.aw = false);
+  const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
+  if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
+}
+// walk toward him until `want` px off; true while walking
+function close(e, F, want) {
+  const adx = Math.abs(F.dx(e));
+  if (e.bump && e.state === 'walk') { play(e, F, 'idle'); e.wait = 40; }
+  if (e.wait > 0) { e.wait--; return false; }
+  if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') play(e, F, 'walk'); return true; }
+  if (e.state === 'walk') play(e, F, 'idle'); return false;
+}
+// a caster or a bowman keeps between lo and hi px off: in when far, back (turned away, walking) when near
+function keep(e, F, lo, hi) {
+  const adx = Math.abs(F.dx(e));
+  if (adx < lo && !e.cornered) { flee(e, F, F.irnd(28, 50), 'back'); return true; }
+  if (adx > hi) return close(e, F, hi - 10);
+  if (e.state === 'walk') play(e, F, 'idle'); F.face(e); return false;
+}
+function flee(e, F, t, st = 'flee', anim = 'walk') { e.face = -sgn(F.dx(e)); play(e, F, anim, st); e.fleeT = t; }
+function fleeing(e, F) { if (e.bump || --e.fleeT <= 0) { if (e.bump) e.cornered = 60; F.face(e); rest(e, F, Math.min(e.cd, 12)); } }
+const level = (e, F, up = 40, down = 24) => { const dy = F.dy(e); return dy > -up && dy < down; };
+// a missile's velocity at his chest from (x, y)
+function aim(F, x, y, v, up = 30) { const p = F.p, dx = p.x - x, dy = p.y - up - y, d = Math.hypot(dx, dy) || 1; return [(dx / d) * v, (dy / d) * v]; }
+// a lobbed missile's velocity to land at his feet, at horizontal speed vx (gravity g)
+function lobAt(F, x, y, vx, g, tx = F.p.x, ty = F.p.y) { const T = F.clamp(Math.abs(tx - x) / vx, 14, 80); return [sgn(tx - x) * Math.abs(tx - x) / T, F.clamp((ty - y - 0.5 * g * T * T) / T, -7, 2)]; }
+const floorBelow = (F, x, y, d = 200) => F.floorAt(x, y - 30, y + d);
+// the dead only ever come up out of earth: a zone that is not walked in from the edge
+const earthy = (e) => e.zone && e.zone.from !== 'edge';
+// a missile drawn from the family's atlas by its own frame list (s.set), turned to its way only by flipping
+function drawSet(ctx, s, sx, sy, F) { const i = Math.floor(s.t / (s.dur || 4)) % s.set.length; F.drawFrame(ctx, s, s.set[s.stuck ? s.set.length - 1 : i], sx, sy, s.vx < 0 || s.flip, null); }
+// a blow that lands where a mark was laid: [x - w/2, y - h, w, h] hurts while frames lo..hi of its set play
+function zoneHit(s, F) { const p = F.p, fi = Math.floor(s.t / (s.dur || 4)); if (s.hd || fi < s.lo || fi > s.hi || p.dead) return; const pb = [p.x - 6, p.y - 54, 12, 54]; if (pb[0] < s.x + s.w / 2 && pb[0] + pb[2] > s.x - s.w / 2 && pb[1] < s.y && pb[1] + pb[3] > s.y - s.hh) { F.hurt(s.dmg2, s.x); s.hd = true; } }
+const IDLE = { idle: 1, walk: 1 };
+// the family's think / hit / die from its kinds' drill B: free(e, F) decides in idle and walk; B[state] runs a state;
+// ev, rel, onHit; guard(e, dmg, a, F) false turns a blow; poise: the share of his life a blow must take to stagger him
+function drill(B, o = {}) {
+  return {
+    init(e, F) { play(e, F, 'idle'); e.cd = F.irnd(30, 70); e.cd2 = 0; e.kb = 0; e.pz = 0; e.wait = 0; e.cornered = 0; const b = B[e.kind]; if (b.init) b.init(e, F); },
+    think(e, F) {
+      if (!F.an(e)) return;   // the atlas is still on its way
+      const b = B[e.kind];
+      if (e.kb) { stepBy(e, F, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
+      if (e.cd > 0) e.cd -= e.rally > 0 ? 2 : 1; if (e.cd2 > 0) e.cd2--; if (e.rally > 0) e.rally--; if (e.cornered > 0) e.cornered--;
+      if (e.ward > 0 && --e.ward <= 0) e.wardN = 0;
+      if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
+      run(e, F, b);
+      const s = e.state;
+      if (s === 'walk' || s === 'flee' || s === 'back') { const r = pace(e, F, s === 'back' ? 0.8 : 1); if (r) e.bump = r; }
+      if (IDLE[s]) { if (F.p.dead) { if (s === 'walk') rest(e, F); return; } b.free(e, F); }
+      else if (b[s]) b[s](e, F);
+      else if (s === 'flee' || s === 'back') fleeing(e, F);
+      else if (F.done(e)) rest(e, F);
+    },
+    hit(e, dmg, a, F) {
+      const b = B[e.kind];
+      if (e.state === 'away') return false;   // not there (the blinker between places)
+      if (b.guard && b.guard(e, dmg, a, F) === false) return false;
+      if (e.wardN > 0) { e.wardN--; if (!e.wardN) e.ward = 0; F.spawnFx('burst', e.x, e.y - 30); F.sfx('tick'); return false; }
+      if (e.hp - dmg <= 0) return true;
+      if (b.hurt && b.hurt(e, dmg, a, F) === false) return true;
+      e.pz += dmg; const busy = !IDLE[e.state] && e.state !== 'hurt', po = b.poise ?? 0;
+      const by = a.cls === 'heavy' ? (b.firm ? e.pz >= e.hpMax * po : true) : e.pz >= e.hpMax * po * (busy ? 2 : 1);
+      if (by && (e.ground || e.hang === false || b.air)) { e.pz = 0; play(e, F, 'hurt'); e.kb = sgn(e.x - F.p.x) * (a.cls === 'heavy' ? 3 : 1.8); e.cd = Math.max(e.cd, 14); }
+      return true;
+    },
+    die(e, F) { const b = B[e.kind]; play(e, F, 'death'); e.vx = 0; e.box = null; e.rally = 0; e.hang = false; if (b.die) b.die(e, F); return true; },
+    dieThink(e, F) {
+      if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + e.vy + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
+      if (F.done(e)) F.gone(e);
+    },
+  };
+}
+// ==== end drill
+
+const SKULL = names('lo_skull', 4);
+
+// ------------------------------------------------------------------------------------------ the kinds' own drill
+const B = {};
+const melee = (cd, o = {}) => (e, F) => {
+  if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
+  if (o.first && o.first(e, F, adx)) return;
+  if (close(e, F, r - (o.slack ?? 6))) return; F.face(e);
+  if (e.cd <= 0 && level(e, F, o.up ?? 40) && adx < r + 4) { play(e, F, 'attack'); e.cd = F.irnd(cd[0], cd[1]); }
+};
+// a charge: braced (the tell), then head down at the run until past him, at a wall, or spent
+const charger = (e, F, adx) => { if (e.cd2 <= 0 && adx > 110 && adx < 260 && level(e, F, 30)) { F.face(e); play(e, F, 'brace', 'brace'); e.cd2 = F.irnd(240, 360); return true; } return false; };
+const brace = (e, F) => { if (e.at > 16) { play(e, F, 'charge', 'charge'); e.runT = 70; F.sfx('dash'); } };
+function charging(e, F) {
+  const r = pace(e, F, 1); if ((e.t & 7) === 0) F.spawnFx('dust', e.x - e.face * 8, e.y);
+  if (r || --e.runT <= 0 || (F.dx(e) * e.face < -40)) { if (r === 1 && F.seen(e, 10)) F.shake(3); rest(e, F, F.irnd(30, 50)); }
+}
+// Knight-Captain: plate, the two-handed sword brought over the top; from a distance he braces and charges.
+B.knightcaptain = { poise: 0.35, firm: true, heavy: true, free: melee([70, 100], { first: charger }), brace, charge: charging };
+// Duellist Duke: rapier and dagger. Most blows from the front he turns aside with the dagger and answers at once.
+B.duellistduke = {
+  poise: 0.3,
+  free: melee([35, 60], { slack: 10 }),
+  guard(e, dmg, a, F) {
+    const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'parry';
+    if (!front || !up || a.cls === 'heavy' || a.el || e.cd2 > 0) return true;
+    if (Math.random() < 0.65) { play(e, F, 'parry'); e.cd2 = 36; return false; }
+    return true;
+  },
+  parry(e, F) { if (F.done(e)) { F.face(e); play(e, F, 'riposte'); } },
+};
+// Standard-bearer: plants the Iron Ward's standard; every soldier near fights the harder (and faster) a while, and
+// one more of the Ward comes to it.
+B.standardbearer = {
+  poise: 0.3,
+  free: melee([60, 90], { first: (e, F) => { if (e.cd2 <= 0 && F.seen(e, -20)) { F.face(e); play(e, F, 'rally'); e.cd2 = F.irnd(600, 800); return true; } return false; } }),
+  ev(e, F, v) {
+    if (v.plant) { F.sfx('thud'); F.spawnFx('dust', e.x + e.face * 8, e.y); }
+    if (v.call) { for (const o of F.G.enemies) if (!o.dead && !o.dying && Math.abs(o.x - e.x) < 220 && Math.abs(o.y - e.y) < 90) o.rally = 420; F.sfx('ok');
+      const G = F.G, x = e.face > 0 ? G.cam.x - 20 : G.cam.x + G.ww + 20, f = floorBelow(F, x, e.y - 30, 90); if (f !== null && x > 20 && x < G.rw - 20) { const m = F.spawn(Math.random() < 0.5 ? 'ironhalberd' : 'ironsword', x, f, { lv: e.lv }); if (m) m.aw = true; } }
+  },
+};
+// Lich: floats a hand's breadth off the ground; throws skulls that turn after him, and calls the dead up out of earth.
+B.lich = {
+  poise: 0.3, firm: true,
+  free(e, F) {
+    if (!aware(e, F)) return;
+    if (e.cd2 <= 0 && earthy(e) && F.dist(e) < 260) { F.face(e); play(e, F, 'summon'); e.cd2 = F.irnd(360, 480); return; }
+    if (keep(e, F, 90, 210)) return;
+    if (e.cd <= 0 && level(e, F, 100, 70)) { play(e, F, 'attack'); e.cd = F.irnd(80, 120); }
+  },
+  rel(e, F, x, y) { const [vx, vy] = aim(F, x, y, 2.4); F.shoot(e, { x, y, vx, vy, r: 6, home: 0.07, set: SKULL, dur: 4, draw: drawSet, life: 220, parry: true, dmg: dmgOf(e, F) }); F.sfx('groan'); },
+  ev(e, F, v) {
+    if (!v.call) return; const p = F.p;
+    for (const dx of [-1, 1]) { const x = p.x + dx * F.irnd(40, 80), f = floorBelow(F, x, p.y - 20, 60); if (f === null || F.wallAt(x, f, 6, 40)) continue; if (F.spawn(Math.random() < 0.3 ? 'charnelknight' : 'risen', x, f, { lv: e.lv, spawned: 'earth' })) F.spawnFx('mound', x, f + 1); }
+    F.sfx('rise');
+  },
+};
+// Black Knight: black plate, the great axe over the top with both hands; he too braces and charges.
+B.blackknight = { poise: 0.4, firm: true, heavy: true, free: melee([80, 110], { first: charger }), brace, charge: charging };
+// The Chain Duke's champion: the ball whirled round his head, then brought down a long way off.
+B.chainchampion = { poise: 0.35, heavy: true, free: melee([80, 110], { slack: 10 }) };
+// Skull knight: white plate, a skull on the shield he keeps up, the sword over the shoulder.
+B.skullknight = { poise: 0.3, free: melee([55, 85]), block: (e, F) => { if (e.at > 14) rest(e, F); },
+  guard(e, dmg, a, F) { const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'block'; if (!front || !up || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true; play(e, F, 'block'); e.kb = -e.face; return false; } };
+
+// ------------------------------------------------------------------------------------------ the kinds
+const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.25, rare: 0.35, ...o });
+const kinds = {
+  knightcaptain: K('Knight-Captain', ['barracks', 'approach'], 48, 13, 3, 30, [6, 14], 10, 60, { armour: true, weak: ['crush', 'storm'], resist: ['slash', 'stab'] }),
+  duellistduke: K('Duellist Duke', ['dukesrow'], 36, 11, 1, 30, [10, 20], 8, 56, { weak: ['crush', 'heavy'], resist: ['stab', 'thrust'], rare: 0.5 }),
+  standardbearer: K('Iron Ward Standard-bearer', ['barracks'], 34, 9, 2, 24, [5, 12], 9, 58, { weak: ['crush', 'fire'], rare: 0.45 }),
+  lich: K('Lich', ['magesrise', 'boneyards'], 40, 12, 1, 36, [8, 16], 8, 58, { weak: ['holy', 'crush'], resist: ['dark', 'ice', 'slash'], bloodless: true, rare: 0.55 }),
+  blackknight: K('The Black Knight', ['approach', 'dukesrow'], 56, 15, 3, 40, [8, 18], 10, 60, { armour: true, weak: ['holy', 'crush'], resist: ['slash', 'stab', 'dark'], rare: 0.55 }),
+  chainchampion: K("Chain Duke's Champion", ['chainmarket'], 46, 13, 2, 30, [8, 16], 11, 60, { armour: true, weak: ['thrust', 'stab'], resist: ['crush'], rare: 0.45 }),
+  skullknight: K('Skull Knight', ['boneyards'], 36, 11, 2, 24, [5, 12], 10, 60, { weak: ['crush', 'holy'], resist: ['slash', 'dark'] }),
+};
+
+export default { id: 'lords', name: 'The Great of Phobos', kinds, ...drill(B) };

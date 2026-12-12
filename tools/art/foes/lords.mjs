@@ -67,7 +67,8 @@ export const DEFS = (() => {
   { const L = soldier({ head: 'horned', build: 'knight', metal: PH.black, wpn: W.axe({ len: 42, bh: 12, spike: true }), greave: true, tab: 0, cloak: { R: PH.black, len: 34, inner: PH.blood[1] }, more: { ...plate(PH.black), tabard: null } });
     const b = L.b, st = { hip: [0, h0(b)], lean: 5, fn: [6, 0], ff: [-7, 0], hn: [6, 7], w: 70, grip2: true, cape: 6 };
     D.blackknight = { look: L, anims: { idle: M.idle(st, { d: 16, d2: 10 }), walk: M.walk(b, st, { stride: 12, dur: 7 }), attack: M.chop(st, { hold: 16, heave: 1.3 }),
-      charge: charge(b, st, { hn: [10, 5], w: 30 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
+      charge: charge(b, st, { hn: [10, 5], w: 30 }), brace: { frames: [[14, P(st, { hip: [-2, st.hip[1] + 3], lean: 14, fn: [8, 0], ff: [-10, 0], hn: [9, 5], w: 30 }), { tell: 1 }]] },
+      hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the Chain Duke's champion: a huge bare-armed man in a mail shirt, the ochre sash, an iron ball on a chain
   { const L = soldier({ head: 'kettle', build: 'big', metal: ENV.iron, wpn: W.chain({ len: 30, ball: 4.5 }), mailArms: false, pauldron: false, glove: PH.leather,
       more: { tabard: null, torso: { R: ENV.iron, i: 2 }, sash: PH.ochre, arm: HERO.skin, sleeve: 'short', belly: 3, leg: PH.leather, bootKind: 'boot', bootTop: 0.6 } });
