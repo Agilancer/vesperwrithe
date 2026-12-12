@@ -30,6 +30,8 @@ const HUE = { c: ['#0c2c3c', '#145252', '#20806e', '#40b494', '#8ee8c4', '#e4fff
 const SHARD = ['#6f758c', '#9198aa', '#b8bec8', '#dfe1dc'], PORC = ['#8d859b', '#c7bfcb', '#ede7e4'];
 const LEDGES = [[6, 5], [-13, 5], [19, 9], [-26, 9]];   // [first column (from the east wall if < 0), rows over the floor]; each seven tiles long
 
+// his stones are out of his ward (stuck in the ground or coming home after the volley): blows bite deeper
+const unwarded = (e) => !e.dying && e.stones.some((s) => s.mode === 'stuck' || (s.mode === 'ret' && s.vol));
 function go(e, F, state, anim = state) { e.state = state; e.st = 0; e.hitDone = false; F.anim(e, anim, true); }
 const ck = (e) => (e.ph === 2 ? 'r' : 'c');
 const at = (e, F, i) => e.at === frameStart(F, e, i);
@@ -67,7 +69,7 @@ export default {
   },
 
   // the ward holds while he tears the mask away
-  hit(e, dmg, a, F) { if (e.state === 'unmask') return false; },
+  hit(e, dmg, a, F) { if (e.state === 'unmask') return false; if (unwarded(e)) e.hp -= Math.ceil(dmg * 0.5); },
   die(e, F) { e.seals = []; e.ring = null; e.eye = null; e.waves = []; return true; },
 
   think(e, F) {
@@ -82,10 +84,14 @@ export default {
         if (e.cd > 0) e.cd--;
         if (e.cd <= 0 && home && !e.seals.length) {
           const high = p.y < e.fy - 40;
-          if (ad < 160 && Math.abs(p.y - e.fy) < 150 && e.repCd <= 0) { e.repCd = 260; return go(e, F, 'repulse'); }
-          let list = two ? ['seal', 'volley', 'lattice', 'eye'] : ['seal', 'volley', 'lattice'];
-          if (high) list = list.filter((k) => k !== 'lattice' || two);
-          list = list.filter((k) => k !== e.last); const k = list[(Math.random() * list.length) | 0];
+          if (ad < 160 && Math.abs(p.y - e.fy) < 150 && e.repCd <= 0) { e.repCd = 260; e.last = 'repulse'; return go(e, F, 'repulse'); }
+          // weighted: after the volley the lattice (the stones are up), after the repulse the seal (he's backed off);
+          // never the same twice; in the second part the eye about one time in four
+          const w = { seal: e.last === 'repulse' ? 3 : 1, volley: 1, lattice: e.last === 'volley' ? 3 : high && !two ? 0 : 1 };
+          if (e.last && w[e.last] !== undefined) w[e.last] = 0;
+          const sum = w.seal + w.volley + w.lattice; if (two && e.last !== 'eye') w.eye = sum / 3;
+          let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0), k = 'seal';
+          for (const [n, v] of Object.entries(w)) { if (r < v) { k = n; break; } r -= v; }
           e.last = k; e.n++; F.sfx(k === 'eye' ? 'groan' : 'cast'); return go(e, F, k);
         }
         // he keeps his distance: a long reach of the yard from him, gliding, never walking
@@ -97,16 +103,16 @@ export default {
       case 'seal': {
         if (at(e, F, 4)) {   // the staff points: the seals open where he is
           F.sfx('tick'); const gx = Math.max(3 * T + 20, Math.min(F.G.rw - 3 * T - 20, p.x)), xs = two ? [gx, gx - 110, gx + 110] : [gx];
-          xs.forEach((x, i) => { x = Math.max(3 * T + 20, Math.min(F.G.rw - 3 * T - 20, x)); e.seals.push({ x, y: groundAt(F, x, i ? e.fy - 30 : p.y, e.fy + 2), t: -i * 8, fire: two ? 30 : 36, hit: false }); });
+          xs.forEach((x, i) => { x = Math.max(3 * T + 20, Math.min(F.G.rw - 3 * T - 20, x)); e.seals.push({ x, y: groundAt(F, x, i ? e.fy - 30 : p.y, e.fy + 2), t: -i * 8, fire: two ? 38 : 36, hit: false }); });
         }
         if (F.done(e)) { go(e, F, 'idle'); e.cd = two ? 36 : 52; }
         break;
       }
       case 'volley': {
         const n = e.stones.length;
-        if (e.st === 6) { F.sfx('vial'); e.stones.forEach((s, i) => { s.mode = 'stage'; s.hot = true; s.i = i; }); }
+        if (e.st === 6) { F.sfx('vial'); e.stones.forEach((s, i) => { s.mode = 'stage'; s.hot = true; s.i = i; s.vol = true; }); }
         if (e.state === 'volley') e.stones.forEach((s, i) => { if (s.mode === 'stage') { s.tx = e.x + e.face * (70 + (i % 3) * 34); s.ty = e.y - e.lift - 250 + Math.floor(i / 3) * 40 + (i % 3) * 18; } });
-        const t0 = frameStart(F, e, 3), gap = two ? 7 : 10;
+        const t0 = frameStart(F, e, 3), gap = two ? 7 : 10; e.vt0 = t0; e.vgap = gap;
         for (let i = 0; i < n; i++) if (e.at === t0 + i * gap) {
           const s = e.stones[i], tx = p.x, ty = p.y - 28, d = Math.hypot(tx - s.x, ty - s.y) || 1, sp = two ? 8.5 : 7.5;
           Object.assign(s, { mode: 'fly', vx: ((tx - s.x) / d) * sp, vy: ((ty - s.y) / d) * sp, t: 0, hit: false }); F.sfx('shot');
@@ -116,7 +122,7 @@ export default {
       }
       case 'lattice': {
         if (e.st === 8) {
-          const n = e.stones.length, side = Math.sign(e.x - p.x) || 1, offs = two ? [-250, -125, 0, 125, 250, 375 * side] : [-130, 0, 130, 260 * side], top = e.fy - 380;
+          const n = e.stones.length, side = Math.sign(e.x - p.x) || 1, offs = two ? [-250, -125, 0, 125, 250, 375 * side] : [-130, 0, 130, 260 * side], top = e.fy - 300;   // low enough to be seen on a phone
           e.sweep = two ? (Math.random() < 0.5 ? -1 : 1) * 1.3 : 0;
           e.stones.forEach((s, i) => Object.assign(s, { mode: 'pil', tx: Math.max(3 * T + 14, Math.min(F.G.rw - 3 * T - 14, p.x + offs[i % offs.length])), ty: top + (i & 1) * 16, t: 0, hot: true }));
           F.sfx('vial');
@@ -139,9 +145,9 @@ export default {
           E.t++; E.x = br[0]; E.y = br[1];
           if (E.t < 40) { E.tx += (p.x - E.tx) * 0.12; E.ty += (p.y - 28 - E.ty) * 0.12; }
           else if (E.t === 40) { E.lock = 1; F.sfx('tick'); }
-          if (E.t === 54) { E.on = 1; F.sfx('cast'); F.shake(5); const d = Math.hypot(E.tx - E.x, E.ty - E.y) || 1; E.ux = (E.tx - E.x) / d; E.uy = (E.ty - E.y) / d; E.len = reach(F, E.x, E.y, E.ux, E.uy); }
-          if (E.on && E.t < 80) { for (let k = 40; k < E.len; k += 14) if (zap(F, E.x + E.ux * k - 10, E.y + E.uy * k - 10, 20, 20, Math.round(F.st(e).atk * DMG.eye), E.x)) break; if (E.t % 4 === 0) F.spawnFx('spark', E.x + E.ux * E.len, E.y + E.uy * E.len); }
-          if (E.t >= 80) e.eye = null;
+          if (E.t === 62) { E.on = 1; F.sfx('cast'); F.shake(5); const d = Math.hypot(E.tx - E.x, E.ty - E.y) || 1; E.ux = (E.tx - E.x) / d; E.uy = (E.ty - E.y) / d; E.len = reach(F, E.x, E.y, E.ux, E.uy); }
+          if (E.on && E.t < 86) { for (let k = 40; k < E.len; k += 14) if (zap(F, E.x + E.ux * k - 10, E.y + E.uy * k - 10, 20, 20, Math.round(F.st(e).atk * DMG.eye), E.x)) break; if (E.t % 4 === 0) F.spawnFx('spark', E.x + E.ux * E.len, E.y + E.uy * E.len); }
+          if (E.t >= 86) e.eye = null;
         }
         if (F.done(e)) { e.eye = null; go(e, F, 'idle'); e.cd = 34; }
         break;
@@ -178,18 +184,21 @@ export default {
   draw(ctx, e, sx, sy, F) {
     const G = F.G, c = ck(e), H = HUE[c], ox = sx - e.x, oy = sy - e.y, dying = !!e.dying, L = e.lift;
     // the glyph circle he hovers over (it gutters out when he falls)
-    if (!dying || (e.st < 70 && (G.tick >> 1) & 1)) F.drawFrame(ctx, e, `gc_${c}${(G.tick >> 3) & 3}`, sx, e.fy + oy, false, null);
+    const bare = unwarded(e);
+    if ((!dying && (!bare || (G.tick >> 2) & 1)) || (dying && e.st < 70 && (G.tick >> 1) & 1)) F.drawFrame(ctx, e, `gc_${c}${(G.tick >> 3) & 3}`, sx, e.fy + oy, false, null);
     if (e.mask && e.mask.down) F.drawFrame(ctx, e, 'mask_down', e.mask.x + ox, e.fy + oy, false, null);
     for (const q of e.seals) if (q.t >= 0 && q.t < q.fire) F.drawFrame(ctx, e, `sc_${c}${q.t < q.fire * 0.4 ? 0 : q.t < q.fire - 10 ? 1 : 2}${(G.tick >> 3) & 1}`, q.x + ox, q.y + oy, false, null);
     // the seal's column marked out before it breaks: the walls of what will burn, rising (above the floor, where a bar can't hide it)
     for (const q of e.seals) if (q.t >= q.fire * 0.4 && q.t < q.fire) { const k = (q.t - q.fire * 0.4) / (q.fire * 0.6), top = q.y - 150 * k, col = q.t > q.fire - 10 && (G.tick >> 1) & 1 ? H[5] : H[3]; for (const dx of [-18, 16]) dots(ctx, q.x + dx + ox, q.y + oy, q.x + dx + ox, top + oy, col, G.tick, 3); }
     // the repulse gathering: glyphs closing in on him
-    if (e.state === 'repulse' && e.at < frameStart(F, e, 3)) { const k = e.at / frameStart(F, e, 3); ringPx(ctx, e.x + ox, e.y - L - 130 + oy, 200 - k * 150, k > 0.7 && (G.tick >> 1) & 1 ? H[5] : H[3], 2, (G.tick >> 2) & 1); }
+    if (e.state === 'repulse' && e.at < frameStart(F, e, 3)) { const k = e.at / frameStart(F, e, 3); ringPx(ctx, e.x + ox, e.y - L - 130 + oy, 200 - k * 150, k > 0.7 && (G.tick >> 1) & 1 ? H[5] : H[3], 4, (G.tick >> 2) & 1); }
+    // the volley's aim: a dotted line from each gathered stone to him, brighter as its turn comes
+    if (e.state === 'volley' && e.vt0 !== undefined) for (const s of e.stones) if (s.mode === 'stage' && e.st > 14) { const left = e.vt0 + s.i * e.vgap - e.at, px = F.p.x + ox, py = F.p.y - 28 + oy, hot = left <= 12; dots(ctx, s.x + ox, s.y + oy, px, py, hot && (G.tick >> 1) & 1 ? H[5] : H[3], G.tick, hot ? 3 : 2, H[5]); }
     // the stones behind him, the man, his hood and mask, the gem, the stones before him
     for (const s of e.stones) if (s.mode === 'orbit' && !s.front) stone(ctx, e, F, s, ox, oy, c);
     F.drawAnim(ctx, e, sx, sy - L);
     if (e.ph === 1 || e.state === 'unmask') F.drawAnim(ctx, e, sx, sy - L, 'hood_' + e.anim);
-    if (!dying || e.st < 30) { const g = anchor(e, F, 'gem'), big = ['seal', 'volley', 'lattice', 'repulse', 'eye'].includes(e.state) ? 2 : 1; F.drawFrame(ctx, e, `gem_${c}${dying ? 0 : big - ((G.tick >> 3) & 1)}`, g[0] + ox, g[1] - L + oy, false, null); }
+    if (!dying || e.st < 30) { const g = anchor(e, F, 'gem'), big = ['seal', 'volley', 'lattice', 'repulse', 'eye'].includes(e.state) ? 2 : 1; F.drawFrame(ctx, e, `gem_${c}${dying || bare ? 0 : big - ((G.tick >> 3) & 1)}`, g[0] + ox, g[1] - L + oy, false, null); }
     for (const s of e.stones) if (!(s.mode === 'orbit' && !s.front)) stone(ctx, e, F, s, ox, oy, c);
     // the seals breaking
     for (const q of e.seals) if (q.t >= q.fire) F.drawFrame(ctx, e, `sf_${c}${Math.min(3, q.t - q.fire < 3 ? 0 : q.t - q.fire < 14 ? 1 + ((G.tick >> 2) & 1) : 3)}`, q.x + ox, q.y + oy, false, null);
@@ -197,16 +206,16 @@ export default {
     for (const s of e.stones) if (s.mode === 'pil') {
       const gy = e.fy;
       if (s.on > 0) { for (let y = s.y + 14; y < gy; y += 32) F.drawFrame(ctx, e, `bm_${c}${((y >> 5) + (G.tick >> 2)) & 1}`, s.x + ox, Math.min(y, gy - 32) + oy, false, null); F.drawFrame(ctx, e, `bh_${c}${(G.tick >> 2) & 1}`, s.x + ox, gy + oy, false, null); }
-      else if (s.t > 14) { const fl = e.state === 'lattice' && e.at > frameStart(F, e, 3) - 12; dots(ctx, s.x + ox, s.y + 16 + oy, s.x + ox, gy + oy, fl && (G.tick >> 1) & 1 ? H[5] : H[3], G.tick, 4); F.drawFrame(ctx, e, `sc_${c}${fl ? 2 : 1}${(G.tick >> 3) & 1}`, s.x + ox, gy + oy, false, null); }
+      else if (s.t > 14) { const fl = e.state === 'lattice' && e.at > frameStart(F, e, 3) - 12; dots(ctx, s.x + ox, s.y + 16 + oy, s.x + ox, gy + oy, fl && (G.tick >> 1) & 1 ? H[5] : H[3], G.tick, 3, fl ? H[4] : H[5]); F.drawFrame(ctx, e, `sc_${c}${fl ? 2 : 1}${(G.tick >> 3) & 1}`, s.x + ox, gy + oy, false, null); }
     }
     // the ring breaking out of him
-    if (e.ring) { const R = e.ring; ringPx(ctx, e.x + ox, e.y - L - 130 + oy, R.r, H[4], 4, 0); ringPx(ctx, e.x + ox, e.y - L - 130 + oy, R.r - 6, H[5], 2, 0); ringPx(ctx, e.x + ox, e.y - L - 130 + oy, R.r - 14, H[2], 2, 1); }
+    if (e.ring) { const R = e.ring; ringPx(ctx, e.x + ox, e.y - L - 130 + oy, R.r, H[4], 6, 0); ringPx(ctx, e.x + ox, e.y - L - 130 + oy, R.r - 7, H[5], 3, 0); ringPx(ctx, e.x + ox, e.y - L - 130 + oy, R.r - 15, H[2], 3, 1); }
     for (const w of e.waves) F.drawFrame(ctx, e, `bh_${c}${(w.t >> 2) & 1}`, w.x + ox, w.y + oy, false, null);
     // the eye: its line (tracking, then locked and flashing), then the burning
     if (e.eye) { const E = e.eye;
-      if (!E.on) dots(ctx, E.x + ox, E.y + oy, E.tx + ox, E.ty + oy, E.lock && (G.tick >> 1) & 1 ? H[5] : H[3], G.tick, 3);
+      if (!E.on) { if (E.lock) bar(ctx, E.x + ox, E.y + oy, E.tx + ox, E.ty + oy, 3, (G.tick >> 1) & 1 ? H[5] : H[3]); else if (E.t >= 30) bar(ctx, E.x + ox, E.y + oy, E.tx + ox, E.ty + oy, 2, H[4]); else dots(ctx, E.x + ox, E.y + oy, E.tx + ox, E.ty + oy, H[3], G.tick, 2, H[5]); }
       else { const x1 = E.x + E.ux * E.len, y1 = E.y + E.uy * E.len; for (const [w, col] of [[16, H[2]], [11, H[3]], [7, H[4]], [3, H[5]]]) bar(ctx, E.x + ox, E.y + oy, x1 + ox, y1 + oy, w + ((G.tick >> 1) & 1) * (w > 10 ? 2 : 0), col); F.drawFrame(ctx, e, `bh_${c}${(G.tick >> 2) & 1}`, x1 + ox, y1 + oy + 6, false, null); }
-      F.drawFrame(ctx, e, `gem_${c}2`, E.x + ox, E.y + oy, false, null); }
+      const ex = Math.round(E.x + ox), ey = Math.round(E.y + oy), big = E.on || (E.lock && (G.tick >> 1) & 1); ctx.fillStyle = H[4]; ctx.fillRect(ex - (big ? 5 : 3), ey - (big ? 5 : 3), big ? 10 : 6, big ? 10 : 6); ctx.fillStyle = H[5]; ctx.fillRect(ex - 2, ey - 2, 4, 4); }
     if (e.mask && !e.mask.down) F.drawFrame(ctx, e, 'mask', e.mask.x + ox, e.mask.y + oy, false, null);
     drawBits(ctx, e.bits, e, sx, sy);
   },
@@ -220,9 +229,9 @@ function tickStones(e, F) {
     s.t++;
     switch (s.mode) {
       case 'orbit': case 'ret': {
-        const a = G.tick * (two ? 0.035 : 0.025) + (s.k / s.n) * Math.PI * 2, tx = e.x + Math.cos(a) * 100, ty = e.y - e.lift - 150 + Math.sin(a) * 28 + Math.sin(G.tick * 0.05 + s.k) * 6;
-        s.front = Math.sin(a) > 0; const k = s.mode === 'ret' ? 0.08 : 0.25; s.x += (tx - s.x) * k; s.y += (ty - s.y) * k;
-        if (s.mode === 'ret' && Math.hypot(tx - s.x, ty - s.y) < 10) { s.mode = 'orbit'; s.hot = false; }
+        const a = G.tick * (two ? 0.035 : 0.025) + (s.k / s.n) * Math.PI * 2, tx = e.x + Math.cos(a) * 124, ty = e.y - e.lift - 150 + Math.sin(a) * 28 + Math.sin(G.tick * 0.05 + s.k) * 6;
+        s.front = Math.sin(a) > 0 && Math.abs(s.x - e.x) > 74;   // passing before him they go behind: his shape stays whole const k = s.mode === 'ret' ? 0.08 : 0.25; s.x += (tx - s.x) * k; s.y += (ty - s.y) * k;
+        if (s.mode === 'ret' && Math.hypot(tx - s.x, ty - s.y) < 10) { s.mode = 'orbit'; s.hot = false; s.vol = false; }
         break;
       }
       case 'stage': s.x += (s.tx - s.x) * 0.16; s.y += (s.ty - s.y) * 0.16; break;
@@ -254,7 +263,10 @@ function tickStones(e, F) {
 function stone(ctx, e, F, s, ox, oy, c) {
   if (s.mode === 'gone') return;
   const hot = s.hot && (s.mode !== 'stage' || e.st > 14 || (F.G.tick >> 2) & 1);
-  F.drawFrame(ctx, e, `ws_${c}${hot ? 1 : 0}`, s.x + ox, s.y + oy, false, null);
+  // the flash just before it goes: its own launch in the volley, the ignition in the lattice
+  const soon = (s.mode === 'stage' && e.state === 'volley' && e.vt0 !== undefined && (e.vt0 + s.i * e.vgap) - e.at <= 8 && (e.vt0 + s.i * e.vgap) - e.at >= 0)
+    || (s.mode === 'pil' && !(s.on > 0) && e.state === 'lattice' && frameStart(F, e, 3) - e.at <= 8 && frameStart(F, e, 3) - e.at >= 0);
+  F.drawFrame(ctx, e, `ws_${c}${hot ? 1 : 0}`, s.x + ox, s.y + oy, false, soon && (F.G.tick >> 1) & 1 ? 'hit1' : null);
 }
 
 // ---------------------------------------------------------------- every tick: the stones, the seals, the ring, the mask
@@ -262,6 +274,7 @@ function tick(e, F) {
   const two = e.ph === 2;
   // he rises when the mask is off, and higher still when the eye looks
   const want = (two ? 22 : 0) + (e.state === 'eye' && e.at < frameStart(F, e, 3) ? 40 : 0); e.lift += (want - e.lift) * 0.08;
+  e.lift = Math.min(e.lift, e.state === 'eye' ? 64 : 40);   // the box's foot never more than ~50 px off the floor: a jump from it always reaches him
   tickStones(e, F);
   for (const q of e.seals) {
     q.t++;
@@ -282,9 +295,9 @@ function reach(F, x, y, ux, uy) { for (let k = 0; k < 1500; k += 6) { const px =
 
 // ---------------------------------------------------------------- pixels drawn at the angle they run at (never a turned bitmap)
 // a dotted line, marching from a to b
-function dots(ctx, x0, y0, x1, y1, col, tick, s = 2) {
-  const d = Math.hypot(x1 - x0, y1 - y0), g = s * 4, n = Math.floor(d / g); ctx.fillStyle = col;
-  for (let i = 0; i <= n; i++) { const k = (i * g + (tick % g)) / (d || 1); if (k > 1) break; ctx.fillRect(Math.round(x0 + (x1 - x0) * k - s / 2), Math.round(y0 + (y1 - y0) * k - s / 2), s, s); }
+function dots(ctx, x0, y0, x1, y1, col, tick, s = 2, alt = col) {
+  const d = Math.hypot(x1 - x0, y1 - y0), g = s * 4, n = Math.floor(d / g), ph = Math.floor(tick / g);
+  for (let i = 0; i <= n; i++) { const k = (i * g + (tick % g)) / (d || 1); if (k > 1) break; ctx.fillStyle = (i + ph) & 1 ? alt : col; ctx.fillRect(Math.round(x0 + (x1 - x0) * k - s / 2), Math.round(y0 + (y1 - y0) * k - s / 2), s, s); }
 }
 // a beam w wide from a to b, laid down as square stamps along it
 function bar(ctx, x0, y0, x1, y1, w, col) {

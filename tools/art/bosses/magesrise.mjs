@@ -30,7 +30,7 @@ const P = (o) => ({ ...BASE, ...o });
 const STAFF_UP = 130, STAFF_DN = 112;
 function skel(p) {
   const hip = [-2, -p.hov - 108 + p.sink], up = dir(180 - p.lean), fwd = [-up[1], up[0]];
-  const chest = add(hip, up, 84 - p.crouch), neck = add(chest, up, 16), head = add(neck, dir(180 - p.lean * 0.5 - p.nod), 15);
+  const chest = add(hip, up, 84 - p.crouch), neck = add(chest, up, 10), head = add(neck, dir(180 - p.lean * 0.5 - p.nod), 14);
   const shN = add(add(chest, fwd, 8), up, -4), shF = add(add(chest, fwd, -16), up, -2);
   const armN = ikp(shN, p.hn, 52, 50, 1), armF = ikp(shF, p.hf, 52, 50, 1);
   const u = dir(p.sa), top = add(p.hn, u, STAFF_UP), butt = add(p.hn, u, -STAFF_DN), gem = add(top, u, 17);
@@ -43,23 +43,30 @@ function skel(p) {
 function sleeve(L, Q, s, el, wr, bias, droop) {
   const E = Q(el), Wr = Q(wr), u = unit(E, Wr), n = perp(u), ns = n[1] >= 0 ? n : [-n[0], -n[1]], up = -u[1];
   const mt = up > 0.25 ? lerp(1, 0.5, clamp((up - 0.25) / 0.6)) : 1, M = [lerp(E[0], Wr[0], mt), lerp(E[1], Wr[1], mt)];
-  if (mt < 1) rib(L, [M, Wr], [8, 7], SKIN, bias - 0.05);
-  rib(L, [Q(s), E], [24, 28], ROBE, bias + 0.02);
-  const d = droop * (1 - Math.max(0, up) * 0.5), mb = add(add(M, ns, 21), u, 5);
-  const pts = [add(E, ns, -15), add(add(M, ns, -18), u, 5), [mb[0], mb[1] + d], [lerp(E[0], mb[0], 0.6) - u[0] * 2, lerp(E[1] + 14, mb[1] + d, 0.6) + d * 0.2], add(E, ns, 15)];
-  pillowPoly(L, pts, ROBE, { r: 12, bias, tex: (x, y) => Math.sin((x - E[0]) * u[0] * 0.25 + (y - E[1]) * u[1] * 0.25) * 0.06 });
+  if (mt < 1) rib(L, [M, Wr], [11, 9], SKIN, bias - 0.05);
+  const S = Q(s); pillowShapes(L, [[S[0] + 1, S[1] + 6, 20, 17]], ROBE, { r: 10, bias: bias + 0.06 });   // the shoulder, padded square under the cloth
+  rib(L, [S, E], [32, 34], ROBE, bias + 0.02);
+  const d = droop * (1 - Math.max(0, up) * 0.5), mb = add(add(M, ns, 26), u, 5);
+  const pts = [add(E, ns, -19), add(add(M, ns, -22), u, 5), [mb[0], mb[1] + d], [lerp(E[0], mb[0], 0.6) - u[0] * 2, lerp(E[1] + 18, mb[1] + d, 0.6) + d * 0.2], add(E, ns, 19)];
+  pillowPoly(L, pts, ROBE, { r: 12, bias, flat: 0.1, tex: (x, y) => Math.sin((x - E[0]) * u[0] * 0.25 + (y - E[1]) * u[1] * 0.25) * 0.06 });
   // the mouth of the sleeve, its lining dark, a gold cuff inside the hem
-  const a = add(add(M, ns, -16), u, 4), b = [mb[0] - u[0] * 1, mb[1] + d - 3];
+  const a = add(add(M, ns, -20), u, 4), b = [mb[0] - u[0] * 1, mb[1] + d - 3];
   rib(L, [add(a, u, -4), add(b, u, -4)], [3, 3], GOLD, -0.08);
   rib(L, [a, b], [4, 4], ROBE, -0.6);
 }
 // a hand: a fist round the staff, or an open hand with long fingers spread along the forearm's line
 function hand(L, Q, el, wr, open, bias = 0) {
   const E = Q(el), Wr = Q(wr), u = unit(E, Wr), n = perp(u);
-  if (!open) { pillowShapes(L, [[Wr[0], Wr[1], 7, 7]], SKIN, { r: 4, bias: bias + 0.05 }); L.rect(Math.round(Wr[0] + 1), Math.round(Wr[1] - 3), 2, 2, SKIN[4]); return; }
-  const pc = add(Wr, u, 5); pillowShapes(L, [[pc[0], pc[1], 6, 6]], SKIN, { r: 4, bias });
-  for (let k = 0; k < 4; k++) { const a = (k - 1.5) * 0.26, v = [u[0] * Math.cos(a) - u[1] * Math.sin(a), u[0] * Math.sin(a) + u[1] * Math.cos(a)], b = add(add(pc, n, (k - 1.5) * 3), v, 4); rib(L, [b, add(b, v, 9 - Math.abs(k - 1.5) * 2)], [3, 2], SKIN, bias); }
-  const th = add(add(pc, n, -6), u, -1); rib(L, [th, add(add(th, n, -4), u, 5)], [3, 2], SKIN, bias);
+  if (!open) {   // a fist: the back of the hand, four knuckles in a row, the fingers curled under, the thumb across
+    const c = add(Wr, u, 2), q = (a, b) => add(add(c, u, a), n, b);
+    pillowPoly(L, [q(-6, -7), q(4, -8), q(8, -5), q(8, 6), q(4, 8), q(-6, 7)], SKIN, { r: 4, bias: bias + 0.04 });
+    for (let k = 0; k < 3; k++) { const a = q(5, -4.5 + k * 3.5), b = q(8, -4.5 + k * 3.5); rib(L, [a, b], [2, 2], SKIN, bias - 0.4); }
+    rib(L, [q(-4, -8), q(2, -9), q(5, -6)], [4, 4, 3], SKIN, bias + 0.1);
+    return;
+  }
+  const pc = add(Wr, u, 6); pillowPoly(L, [add(add(pc, u, -6), n, -7), add(add(pc, u, 5), n, -8), add(add(pc, u, 6), n, 7), add(add(pc, u, -6), n, 6)], SKIN, { r: 3, bias });
+  for (let k = 0; k < 4; k++) { const a = (k - 1.5) * 0.24, v = [u[0] * Math.cos(a) - u[1] * Math.sin(a), u[0] * Math.sin(a) + u[1] * Math.cos(a)], b = add(add(pc, n, (k - 1.5) * 4), v, 5); rib(L, [b, add(b, v, 6), add(b, v, 12 - Math.abs(k - 1.5) * 2)], [4, 3, 3], SKIN, bias); }
+  const th = add(add(pc, n, -8), u, -2); rib(L, [th, add(add(th, n, -4), u, 4), add(add(th, n, -5), u, 9)], [4, 3, 3], SKIN, bias);
 }
 // the staff: black wood, gold ferrules, and the armillary at its head (two gilded rings and a spike; the gem is the game's)
 function staff(L, Q, s, p) {
@@ -75,7 +82,7 @@ function staff(L, Q, s, p) {
 }
 // the bare head (seen only once the hood is off): pale and bald, the cheeks fallen in, the ninefold eye burned in his brow
 function headBare(L, Q, s, p) {
-  const h = Q(s.head), t = p.nod + p.lean * 0.4, hd = (a, b) => { const v = rot([a * 1.2, b * 1.2], t); return [h[0] + v[0], h[1] + v[1]]; };
+  const h = Q(s.head), t = p.nod + p.lean * 0.4, hd = (a, b) => { const v = rot([a * 1.35, b * 1.35], t); return [h[0] + v[0], h[1] + v[1]]; };
   rib(L, [Q(s.neck), hd(0, 8)], [11, 10], SKIN, -0.12);
   pillowPoly(L, [hd(-12, -12), hd(-2, -17), hd(8, -14), hd(12, -6), hd(13, 2), hd(11, 9), hd(7, 15), hd(1, 16), hd(-5, 12), hd(-11, 4)], SKIN, { r: 6, bias: 0.02 });
   pillowPoly(L, [hd(4, 3), hd(10, 4), hd(9, 10), hd(4, 9)], SKIN, { r: 2, bias: -0.22 });
@@ -83,11 +90,15 @@ function headBare(L, Q, s, p) {
   const m = hd(8, 11); L.rect(Math.round(m[0]) - 1, Math.round(m[1]), 4, 1, SKIN[1]);
   const ear = hd(-4, 0); pillowShapes(L, [[ear[0], ear[1], 2.5, 4]], SKIN, { r: 2, bias: -0.1 });
   // the eye in his brow: a lozenge of rune fire with a white-hot pupil
-  const b0 = hd(3, -10); L.poly([[b0[0], b0[1] - 4], [b0[0] + 3, b0[1]], [b0[0], b0[1] + 4], [b0[0] - 3, b0[1]]], FIRE.r[3]); L.rect(Math.round(b0[0]) - 1, Math.round(b0[1]) - 1, 2, 2, FIRE.r[5]);
+  // the eye in his brow, burned in: a pit of char, scorched lines running out of it, a white-hot core in the dark
+  const b0 = hd(3, -10), bx = Math.round(b0[0]), by = Math.round(b0[1]);
+  for (const [dx, dy, l] of [[1, -1, 6], [-1, -1, 5], [1, 1, 4], [-1, 0, 5], [0, -1, 5]]) for (let i = 3; i < 3 + l; i += 2) L.rect(bx + dx * i - 1, by + dy * i - 1, 2, 2, i < 6 ? INK0 : SKIN[0]);
+  L.ellipse(b0[0], b0[1], 5, 4.5, SKIN[0]); L.ellipse(b0[0], b0[1], 3.5, 3.5, INK0);
+  L.rect(bx - 2, by - 2, 4, 4, FIRE.r[4]); L.rect(bx - 1, by - 1, 2, 2, FIRE.r[5]);
 }
 // the hood with the ward-mask in its mouth (the hood_ layer)
 function hoodPaint(L, Q, s, p) {
-  const h = Q(s.head), t = p.nod + p.lean * 0.4, hd = (a, b) => { const v = rot([a, b], t); return [h[0] + v[0], h[1] + v[1]]; };
+  const h = Q(s.head), t = p.nod + p.lean * 0.4, hd = (a, b) => { const v = rot([a * 1.22, b * 1.22], t); return [h[0] + v[0], h[1] + v[1]]; };
   pillowPoly(L, [hd(-30, -26), hd(-16, -29), hd(-2, -28), hd(10, -22), hd(18, -12), hd(21, 2), hd(19, 16), hd(15, 30), hd(-4, 34), hd(-22, 28), hd(-28, 12), hd(-28, -6), hd(-30, -16)], ROBE, { r: 10, bias: 0.04, tex: (x, y) => (Math.sin((x - h[0]) * 0.3 - (y - h[1]) * 0.12) > 0.72 ? -0.1 : 0) });
   pillowPoly(L, [hd(2, -14), hd(12, -12), hd(16, 0), hd(14, 14), hd(6, 18), hd(1, 4)], ROBE, { r: 3, bias: -0.55 });
   const rim = [hd(2, -15), hd(13, -13), hd(17, 0), hd(15, 15), hd(6, 19)]; rib(L, rim, rim.map(() => 2), GOLD, -0.05);
@@ -110,9 +121,11 @@ function robe(L, Q, s, p) {
   const hw = 56 + p.spread + p.sink * 0.5, hx = s.hip[0] - p.sw * 0.4, y0 = -p.hov, n = 7, hem = [];
   for (let i = 0; i <= n; i++) { const k = i / n, x = lerp(hx + hw * 0.92 - p.sw * 0.5 + p.lean * 0.6, hx - hw - p.sw * 1.3 + Math.max(0, p.lean) * 0.9, k), w = Math.sin(k * 7.5 + p.ph) * 3 - Math.sin(k * Math.PI) * 2 + (i === 0 || i === n ? -4 : 0); hem.push(Q([x, Math.min(0, y0 + w)])); }
   const pts = [at(s.neck, 8, 0), at(s.shN, 12, 8), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), ...hem, at(s.hip, -34, -16), at(s.hip, -30, 14), at(s.chest, -30, -2), at(s.shF, -8, 8), at(s.neck, -10, 0)];
-  pillowPoly(L, pts, ROBE, { r: 24, bias: 0.0, flat: 0.35, tex: (x, y) => { if (y < hq[1] - 6) return 0; const a = Math.atan2(x - hq[0] + p.sw * 0.3, y - hq[1] + 40); return Math.sin(a * 13 + p.ph * 0.6) * 0.17 * clamp((y - hq[1] + 6) / 50); } });
+  pillowPoly(L, pts, ROBE, { r: 24, bias: 0.0, flat: 0.12, tex: (x, y) => { const a = Math.atan2(x - hq[0] + p.sw * 0.3, y - hq[1] + 40), f = Math.sin(a * 13 + p.ph * 0.6), band = f > 0.55 ? 0.1 : f < -0.6 ? -0.12 : 0; if (y < hq[1] - 6) return Math.sin((x - hq[0]) * 0.18) > 0.7 ? 0.08 : 0; return (f * 0.16 + band) * clamp((y - hq[1] + 6) / 50); } });
+  // the light catches the front of him, shoulder to hem, from the upper right
+  { const e = [at(s.shN, 12, 6), at(s.chest, 24, -6), at(s.hip, 24, 22), at(s.hip, 30, -18), add(hem[0], [-1, -3])]; rib(L, e, e.map((_, i) => (i < 2 ? 4 : 5)), [ROBE[4], PAL.PHOBOS.violet[5]], 0.3, { flat: true }); }
   // the orphrey down the front edge: gold, with the Rise's glyphs worked in it
-  const fe = [at(s.neck, 6, -2), at(s.chest, 22, -6), at(s.hip, 22, 22), at(s.hip, 28, -18), hem[0]], ie = [add(hem[0], [-10, 0]), at(s.hip, 19, -18), at(s.hip, 14, 22), at(s.chest, 14, -6), at(s.neck, 2, -2)];
+  const h0 = add(hem[0], [-5, 0]), fe = [at(s.neck, 4, -2), at(s.chest, 17, -6), at(s.hip, 17, 22), at(s.hip, 22, -18), h0], ie = [add(h0, [-10, 0]), at(s.hip, 13, -18), at(s.hip, 9, 22), at(s.chest, 9, -6), at(s.neck, 0, -2)];
   pillowPoly(L, [...fe, ...ie], GOLD, { r: 3, bias: -0.32 });
   for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8, i = Math.min(3, Math.floor(t * 4)), f = t * 4 - i, a = mid(fe[i], fe[i + 1], f), b = mid(ie[4 - i], ie[3 - i], f), c = mid(a, b, 0.5); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 2, 2, 4, GOLD[0]); L.rect(Math.round(c[0]) - 2, Math.round(c[1]) - 1, 4, 2, GOLD[0]); }
   // the Chain Duke's sash, from the far shoulder to the near hip, knotted, its tails swinging
@@ -254,8 +267,8 @@ function props(pk) {
 // a glyph ring flat on the ground: rx, ry; k turns the glyphs; lv 0 faint (the ring only, broken), 1 lit, 2 blazing
 function ring(R, rx, ry, k, lv) {
   const I = new Img(rx * 2 + 8, ry * 2 + 40), cx = rx + 4, cy = ry + 28, d = lv === 2 ? 1 : 0;
-  for (let a = 0; a < 360; a += 2) { const t = (a * Math.PI) / 180, s = Math.sin(t), fr = s > 0; if (lv === 0 && (a >> 4) & 1) continue; I.rect(Math.round(cx + Math.cos(t) * rx) - 1, Math.round(cy + s * ry), 2, 1, R[(fr ? 3 : 2) + d]); }
-  if (lv > 0) for (let a = 0; a < 360; a += 3) { if ((a / 9) & 1) continue; const t = (a * Math.PI) / 180, s = Math.sin(t); I.rect(Math.round(cx + Math.cos(t) * rx * 0.74), Math.round(cy + s * ry * 0.74), 2, 1, R[(s > 0 ? 2 : 1) + d]); }
+  for (let a = 0; a < 360; a += 2) { const t = (a * Math.PI) / 180, s = Math.sin(t), fr = s > 0; if (lv === 0 && (a >> 4) & 1) continue; I.rect(Math.round(cx + Math.cos(t) * rx) - 1, Math.round(cy + s * ry) - 1, 3, 3, R[(fr ? 3 : 2) + d]); }
+  if (lv > 0) for (let a = 0; a < 360; a += 3) { if ((a / 9) & 1) continue; const t = (a * Math.PI) / 180, s = Math.sin(t); I.rect(Math.round(cx + Math.cos(t) * rx * 0.74), Math.round(cy + s * ry * 0.74), 2, 2, R[(s > 0 ? 2 : 1) + d]); }
   if (lv > 0) { const n = rx > 50 ? 10 : 6; for (let i = 0; i < n; i++) { const t = ((i + k / 4) / n) * Math.PI * 2, s = Math.sin(t), x = Math.round(cx + Math.cos(t) * rx * 0.87), y = Math.round(cy + s * ry * 0.87), c = R[(s > 0 ? 4 : 3) + d]; I.rect(x - 1, y - 3, 2, 4, c); if (i & 1) I.rect(x - 2, y - 3, 4, 1, c); else I.rect(x + 1, y - 1, 2, 1, c); } }
   if (lv === 2) for (let y = cy - 24; y < cy + ry; y++) for (let x = cx - rx; x < cx + rx; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry; if (u * u + Math.max(0, v) ** 2 > 1 || I.a(x, y)) continue; const h = (cy - y) / 24; if (bayer(x, y) < (1 - h) * 0.5 * (1 - u * u)) I.px(x, y, R[2]); }
   return I;
@@ -328,7 +341,7 @@ function observatory() {
   const w = 230, I = new Img(w, 260), cx = w / 2, dy = 130;
   ashlar(I, 20, dy, w - 20, 260, AS, { v: 0.36, bw: 22, course: 11, seed: 4, shade: (x) => ((x - cx) / w) * 0.3 });
   I.rect(14, dy - 6, w - 28, 8, AS[5]); I.rect(14, dy - 6, w - 28, 2, AS[6]);
-  I.ellipse(cx, dy, 92, 92, (x, y, u, v) => (v > 0 ? 0 : tone(VERD, 0.35 + u * 0.35 - v * 0.1 + ((Math.floor(Math.atan2(u, -v) * 6) & 1) ? 0.06 : 0))));
+  I.ellipse(cx, dy, 92, 92, (x, y, u, v) => { if (v > 0) return 0; const seam = (Math.floor(Math.atan2(u, -v) * 6) & 1) === 1; return seam ? tone(VERD, 0.05 + u * 0.12) : tone(SLATE, 0.12 + u * 0.22 - v * 0.06); });   // lead, the old copper only in its seams: dark behind the man
   I.poly([[cx - 10, dy - 2], [cx + 10, dy - 2], [cx + 6, dy - 90], [cx - 6, dy - 90]], SLATE[0]);
   rib(I, [[cx - 4, dy - 40], [cx + 70, dy - 104]], [12, 9], BRASS, 0.05);
   rib(I, [[cx + 62, dy - 97], [cx + 72, dy - 106]], [14, 14], BRASS, 0.15, { flat: true });
