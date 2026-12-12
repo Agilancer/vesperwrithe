@@ -8,7 +8,7 @@ import { play, stride, blow, loosed, fr, lob, missile, near, ahead, keepAt, fami
 const RAG = ['#31241b', '#513d2b', '#755d3e', '#a5785c'], IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88'];
 const K = {
   convict: { name: 'Chained Convict', areas: ['oubliette', 'undercroft', 'keep'], hp: 18, atk: 9, def: 0, xp: 9, gold: [1, 5], w: 7, h: 50, spawn: 'edge', bits: RAG },
-  headsman: { name: 'Headsman', areas: ['oubliette', 'keep', 'undercroft', 'spire'], hp: 42, atk: 16, def: 1, xp: 22, gold: [6, 16], w: 9, h: 64, spawn: 'edge', reel: 6, bits: RAG },
+  headsman: { name: 'Headsman', areas: ['oubliette', 'undercroft', 'spire'], hp: 42, atk: 16, def: 1, xp: 22, gold: [6, 16], w: 9, h: 64, spawn: 'edge', reel: 6, bits: RAG },
   brander: { name: 'Brander', areas: ['oubliette', 'undercroft'], hp: 20, atk: 9, def: 1, xp: 11, gold: [2, 7], w: 8, h: 50, spawn: 'edge', resist: ['fire'], bits: RAG },
   turnkey: { name: 'Turnkey', areas: ['oubliette', 'undercroft', 'keep', 'armoury'], hp: 22, atk: 9, def: 1, xp: 11, gold: [3, 9], w: 7, h: 54, spawn: 'edge', bits: RAG },
   ironwidow: { name: 'Iron Widow', areas: ['oubliette', 'undercroft', 'mirrors', 'keep'], hp: 30, atk: 14, def: 3, xp: 18, gold: [4, 12], w: 9, h: 52, spawn: 'edge', bloodless: true, bits: IRON, weak: ['crush', 'storm'], resist: ['slash', 'thrust', 'stab', 'whip'], armour: true },
