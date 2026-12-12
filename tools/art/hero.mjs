@@ -1,6 +1,7 @@
-// The hero: Jamie. A stubbled swordsman: dark brown hair scraped back to a bun at the back of the crown over a shaved
-// undercut, a long dark coat to mid-shin with a gold hem, tall oxblood boots and a heavy purple scarf (the wrap and
-// knot are drawn here; the tails are simulated in the game). Faces right; feet on y = 0; units are pixels.
+// The hero: Straker ("Lord Straker"). A stubbled swordsman with a man's build: dark brown hair scraped back to a small
+// bun at the back of the crown over a shaved undercut, a heavy brow and a square jaw, a long dark coat buttoned to the
+// breastbone with a gold hem, tall oxblood boots and a purple scarf wound close at the neck (the wrap and knot are drawn
+// here; the tails are simulated in the game). Faces right; feet on y = 0; units are pixels.
 // Heads and hands are pixelled by hand as character grids; everything else is rasterised at the angle each frame needs.
 import { Img, C, grid, clamp, lerp, Atlas, sheet } from './px.mjs';
 import { Frame, ribbon, dir, add, sub, vlerp, blend, len, LIGHT, ikp, band, clipBelow } from './rig.mjs';
