@@ -22,8 +22,8 @@ export function bones(p, d = D) {
 const shadeR = (R, k) => R.slice(0, Math.max(2, R.length - k));
 // a plate tube (cuisse, greave, vambrace): banded across, a hard crest of light along the lit side and a dark lame line
 function tube(L, a, b, w0, w1, S, o = {}) {
-  const R = o.dark ? shadeR(S.plate, o.dark) : S.plate;
-  ribbon(L, [a, b], [w0, w1], (s, u, x, y, nx, ny) => {
+  const R = o.dark ? shadeR(S.plate, o.dark) : S.plate, k = S.thin || 1;
+  ribbon(L, [a, b], [w0 * k, w1 * k], (s, u, x, y, nx, ny) => {
     const k = Math.min(1, Math.abs(s)), l = lit(nx * s, ny * s, Math.sqrt(1 - k * k * 0.92));
     let c = tone(R, l * 0.82 - 0.04);
     if (l > 0.88 && Math.abs(s) < 0.7) c = R[R.length - 2];
@@ -66,6 +66,7 @@ export function paintKnight(p, S, o = {}) {
     clipRow(L, Math.round(Fr.oy + Math.max(p.fn[1], p.ff[1])));
   });
   // ---- the regimental standard slung across his back (Varkoth's, until he plants it)
+  if (S.lantern && !p.nolamp) Fr.part((L, Q) => { const base = Q(add(B.chest, B.T, -40)), top = add(base, [-34, -120]); seg(L, base, top, 5, 4, ENV.wood, 0); seg(L, top, add(top, [-16, 6]), 4, 4, ENV.wood, 0); lanternPaint(L, add(top, [-16, 10]), p, S); });
   if (S.standard && !p.nostd) Fr.part((L, Q) => standardPaint(L, Q(add(B.chest, B.T, -44)), B.T, p, S, { lean: -0.75, len: 150 }));
   // ---- far leg, far arm and what it holds
   Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); cap(L, Q(B.kneeF), 9, 8, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
@@ -102,6 +103,14 @@ export function paintKnight(p, S, o = {}) {
   }, { sep });
   // ---- near leg
   Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); cap(L, Q(B.kneeN), 10, 9, S.plate, 0.05); foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
+  // ---- a long coat's skirts over both thighs (the Row Warden's), swinging with his stride
+  if (S.coat) Fr.part((L, Q) => {
+    const h = Q(B.hip), kn = Q(B.kneeN), kf = Q(B.kneeF), sw = p.tab ?? 0, low = Math.max(kn[1], kf[1]) + 14;
+    const pts = [add(h, [-16, -14]), add(h, [24, -14]), [Math.max(kn[0], h[0] + 20) + 12 + sw, low - 4], [(kn[0] + kf[0]) / 2 + sw * 1.5, low + 6], [Math.min(kf[0], h[0] - 16) - 14 + sw * 2, low]];
+    const x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]));
+    L.poly(pts, (x, y) => { const u = (x - x0) / (x1 - x0 || 1), f = Math.sin(u * 4 * Math.PI + (p.cph || 0)); return tone(S.coat, 0.4 + f * 0.16 + (u - 0.5) * 0.3 - (y - h[1]) * 0.002); });
+    L.line(h[0] + 4, h[1] - 12, (kn[0] + kf[0]) / 2 + sw, low + 4, S.coat[0]);
+  }, { sep });
   // ---- the head
   Fr.part((L, Q) => helmPaint(L, Q, B, p, S), { sep });
   // ---- the near arm, and the weapon in its fist
@@ -152,6 +161,7 @@ function shieldPaint(L, Q, p, S) {
 function weaponPaint(L, Q, wp, p, S) {
   const g = Q(wp.g), u = wp.u, n = [-u[1], u[0]];
   if (S.weapon === 'halberd') return halberdPaint(L, Q, wp, p, S);
+  if (S.weapon === 'spade') return spadePaint(L, Q, wp, p, S);
   // the grip, wrapped; the pommel; the cross; the blade with its fuller
   seg(L, Q(wp.pom), Q(wp.guard), 6, 6, HERO.leather, 0.1);
   L.ellipse(...add(Q(wp.pom), u, -3), 5, 5, lump(S.gold, ...add(Q(wp.pom), u, -3), 5, 5));
@@ -160,6 +170,27 @@ function weaponPaint(L, Q, wp, p, S) {
   const A = axes(b0, Math.atan2(u[0], u[1]) * 180 / Math.PI);
   A.poly(L, [[0, -bw], [bl - 18, -bw + 1], [bl, 0], [bl - 18, bw - 1], [0, bw]], (s, t) => { const side = t < 0 ? lit(n[0], n[1], 0.4) : lit(-n[0], -n[1], 0.4); if (Math.abs(t) < 1.2 && s < bl - 24) return HERO.steel[1]; return tone(HERO.steel, side * 0.9 + 0.15 + (Math.abs(t) > bw - 1.5 ? 0.2 : 0)); });
   if (p.bloodied) A.poly(L, [[bl * 0.55, -bw], [bl, 0], [bl * 0.55, bw]], (s, t) => (bayer(Math.round(s), Math.round(t)) < 0.5 ? GORE.blood[2] : 0));
+}
+// a grave-digger's spade grown to his size: an ash haft with a D-grip at the butt, an iron-shod blade at the head
+function spadePaint(L, Q, wp, p, S) {
+  const u = wp.u, n = [-u[1], u[0]], g = Q(wp.g), butt = add(g, u, -(S.haftBack || 40)), top = add(g, u, S.haft || 110);
+  seg(L, butt, top, 6, 6, ENV.wood, 0.05);
+  const A = axes(butt, Math.atan2(u[0], u[1]) * 180 / Math.PI);   // the D-grip
+  A.poly(L, [[0, -8], [0, 8], [-14, 9], [-16, 0], [-14, -9]], (s, t) => (Math.abs(t) < 5 && s > -12 && s < -2 ? 0 : tone(ENV.wood, 0.55 - t * 0.02)));
+  const B = axes(top, Math.atan2(u[0], u[1]) * 180 / Math.PI), w = S.spadeW || 17, l = S.spadeL || 40;
+  // the socket, the tread at the shoulders, the blade tapering to a rounded point, its worn edge bright
+  B.poly(L, [[-6, -4], [-6, 4], [6, 5], [6, -5]], () => ENV.iron[2]);
+  B.poly(L, [[4, -w], [4, w], [l * 0.55, w * 0.92], [l - 6, w * 0.55], [l + 2, 0], [l - 6, -w * 0.55], [l * 0.55, -w * 0.92]], (s, t) => {
+    const edge = s > l - 7 - (Math.abs(t) / w) * 14 ? 1 : 0; if (edge) return ENV.iron[5];
+    if (s < 8) return tone(ENV.iron, 0.75); return tone(ENV.iron, 0.5 + (t / w) * 0.18 * (n[0] > 0 ? 1 : -1) - s * 0.002); });
+  B.line(L, 8, -w + 2, 8, w - 2, ENV.iron[1]);
+  if (p.bloodied) B.poly(L, [[l - 16, -w], [l + 3, 0], [l - 16, w]], () => ENV.earth[3]);
+}
+// a lantern of the Lantern Watch on a crook over his shoulder: an iron cage, its flame (grave light when he calls the rows)
+export function lanternPaint(L, at, p, S, k = 1) {
+  const glow = p.lamp ? S.glow : ENV.flame, x = Math.round(at[0]), y = Math.round(at[1]);
+  L.rect(x - 1, y - 6 * k, 3, 6 * k, ENV.iron[2]); L.rect(x - 8 * k, y, 16 * k, 3, ENV.iron[3]); L.rect(x - 7 * k, y + 3, 14 * k, 18 * k, ENV.iron[1]);
+  L.rect(x - 5 * k, y + 4, 10 * k, 15 * k, glow[3]); L.rect(x - 2 * k, y + 7, 5 * k, 9 * k, glow[5] || glow[4]); for (const dx of [-4, 0, 4]) L.rect(x + dx * k, y + 3, 1, 18 * k, ENV.iron[2]); L.rect(x - 8 * k, y + 20 * k, 16 * k, 3, ENV.iron[3]);
 }
 function halberdPaint(L, Q, wp, p, S) {
   const u = wp.u, n = [-u[1], u[0]], g = Q(wp.g), butt = add(g, u, -(S.haftBack || 70)), top = add(g, u, S.haft || 120);
@@ -179,7 +210,21 @@ function halberdPaint(L, Q, wp, p, S) {
 function helmPaint(L, Q, B, p, S) {
   const c = Q(B.head), tilt = (p.nod || 0) + p.lean * 0.3, A = axes(c, 180 - tilt);   // s up the face, t forward
   const R = S.plate;
-  if (S.helm === 'great') {
+  if (S.helm === 'hood') {
+    // a deep hood of his coat's cloth, its mouth dark; in it the face of the long dead, and the grave light for eyes.
+    // With the hood thrown back (p.bare) the skull stands bare, the light in it
+    const B2 = S.bone, glow = S.glow || ENV.flame;
+    if (!p.bare) {
+      A.poly(L, [[-18, -16], [8, -20], [20, -8], [22, 6], [14, 18], [-4, 22], [-20, 16], [-22, 0]], (s, t) => tone(S.coat, lit(t / 20 * 0.8, -s / 20 * 0.5, 0.7) + 0.05));
+      A.poly(L, [[-12, 4], [6, 6], [16, 6], [18, 18], [4, 20], [-10, 16]], (s, t) => S.coat[0]);   // the mouth of the hood, forward
+      A.poly(L, [[-6, 8], [8, 9], [14, 12], [12, 18], [0, 18], [-6, 14]], (s, t) => tone(B2, 0.35 + t * 0.02 - s * 0.01));
+      for (const [s0, t0] of [[2, 12]]) { const e = A.at(s0, t0); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 3, 2, glow[p.glow ? 4 : 3]); }
+    } else {
+      A.poly(L, [[-14, -10], [6, -14], [14, -8], [16, 4], [12, 14], [-2, 16], [-14, 12]], (s, t) => tone(B2, lit(t / 15 * 0.85, -s / 16 * 0.5, 0.75)));
+      A.poly(L, [[-10, 4], [8, 6], [12, 16], [-2, 18], [-10, 14]], (s, t) => (Math.round(t) % 3 === 0 && s > 10 ? B2[1] : tone(B2, 0.45)));
+      const e = A.at(2, 9); L.rect(Math.round(e[0]) - 2, Math.round(e[1]) - 2, 5, 4, S.bone[0]); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 3, 2, glow[4]);
+    }
+  } else if (S.helm === 'great') {
     // a great helm, its face plates drawn to a ridge, a sight slit and breaths; two flame horns of his mark off the crown
     for (const sd of [-1]) { const h0 = A.at(14, -6), h1 = A.at(34, -22), h2 = A.at(22, -10); L.poly([h0, h1, add(h2, [0, 2])], (x, y) => tone(S.red, 0.6 + (y - h1[1]) * -0.01)); }
     { const h0 = A.at(14, 4), h1 = A.at(36, 14), h2 = A.at(20, 10); L.poly([h0, h1, h2], (x, y) => tone(S.red, 0.85 + (y - h1[1]) * -0.012)); }
