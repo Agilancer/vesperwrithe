@@ -81,7 +81,7 @@ function paintMarket(room) {
   house(P, 694, 142, { g: 'c.d', up: ['LD', 'BC'], roof: 'gable', attic: 0, chim: [[10, 40, 1]], shut: TEAL, sh: 76 });
   house(P, 944, 118, { g: '.w', up: ['lS'], roof: 'gable', attic: 1, hue: F.cream, shut: RED, chim: [[86, 40, 0]] });
   guildhall(P, 1068, 192);
-  house(P, 1276, 140, { g: '.wd', up: ['SL.'], roof: 'eave', dorm: [[52, 0]], chim: [[8, 30, 0]], hue: F.cream, shut: TEAL, pipe: 135, lantern: 1 });
+  house(P, 1276, 140, { g: '.wd', up: ['SL.'], roof: 'eave', dorm: [[52, 0]], chim: [[8, 30, 0]], hue: F.cream, shut: TEAL, pipe: 135 });
   house(P, 1484, 172, { g: 'd.S.', up: ['xCDL'], roof: 'gable', attic: 0, shut: W, chim: [[20, 46, 1]], shop: 2 });
   house(P, 1708, 146, { g: 'd.l', up: ['LD.', 'DPB'], roof: 'eave', chim: [[112, 32, 1]], shut: RED, sh: 76, cat: 2, lantern: 1 });
   house(P, 1866, 120, { g: 'wd', up: ['DL'], roof: 'eave', hue: F.cream, shut: TEAL, dorm: [[20, 1]] });
@@ -225,7 +225,7 @@ function paintSmithy(room) {
 }
 
 // ================================================================ the inn, the plaza of the two stones, the east gate
-const HORSE = ['..........kk..kk..........', '.........kKKk.kKKk........', '.........kKKKkKKKkm.......', '........kKKKKKKKKKmm......', '.......kKKKKKKKKKKKmm.....', '......kKKKKoKKKKKKKKmm....', '.....kKKKKKKKKKKKKKKKmm...', '....kKLLKKKKKKKKKKKKKKmm..', '...kKLLKKKKKKKKKKKKKKKKmm.', '..kKLLKKKKKKKKkKKKKKKKKKmm', '.kKKLKKKKKKKKk.kKKKKKKKKKm', 'kKKKKKKKKKKkk...kKKKKKKKKK', 'kKnKKKKKKkk......kKKKKKKKK', 'kKKKKKKkk.........kKKKKKKK', '.kkkkkk............kKKKKKK', '....................kKKKKK', '....................kKKKKK'];
+const HORSE = ['..........kk..kk..........', '.........kHHk.kHHk........', '.........kHKKkHKKkm.......', '........kHHHHHHHHKmm......', '.......kHHKKKKKKKKKmm.....', '......kHHKKoKKKKKKKKmm....', '.....kHHKKKKKKKKKKKKKmm...', '....kHLLKKKKKKKKKKKKKKmm..', '...kHLLKKKKKKKKKKKKKKKKmm.', '..kHLLKKKKKKKKkKKKKKKKKKmm', '.kHKLKKKKKKKKk.kHKKKKKKKKm', 'kHKKKKKKKKKkk...kHKKKKKKKK', 'kKnKKKKKKkk......kHKKKKKKK', 'kKKKKKKkk.........kHKKKKKK', '.kkkkkk............kHKKKKK', '....................kHKKKK', '....................kHKKKK', '....................kHKKKK'];
 function stable(P, x, w) {   // a horse box and a hay bay under a loft; its roof is a platform (src/town.js)
   const b = P.back, y0 = P.FLY, ry = 17 * TILE, mid = x + (w >> 1);
   rect(b, x, ry + 6, w, y0 - ry - 6, F.black[0]); planks(b, x, ry + 6, w, 22, W, 1, 8, true, 81); rect(b, x, ry + 27, w, 2, W[0]);
@@ -233,7 +233,7 @@ function stable(P, x, w) {   // a horse box and a hay bay under a loft; its roof
   for (let j = 0; j < 58; j++) { const hw = Math.round((mid - x - 6) * (0.55 + 0.45 * Math.sqrt(j / 58))); for (let k = 0; k < hw; k++) b.px(x + 5 + k, y0 - 58 + j, idx(F.ochre, ((k + j * 2) % 9) < 2 && j % 3 ? 1 : k > hw - 4 || j < 3 ? 3 : 2)); }
   line(b, mid - 8, y0 - 6, mid - 16, y0 - 70, W[3], 2); for (const k of [-19, -16, -13]) rect(b, mid + k, y0 - 80, 1, 11, IR[4]); rect(b, mid - 19, y0 - 70, 7, 1, IR[3]);
   planks(b, mid + 4, y0 - 38, x + w - mid - 9, 38, W, 2, 7, true, 82); beam(b, mid + 4, y0 - 40, x + w - mid - 9, 4, 3); brace(b, mid + 5, y0 - 4, x + w - 8, y0 - 34, 3, 2); rect(b, mid + 6, y0 - 22, 3, 6, IR[3]);
-  b.blit(grid(HORSE, { k: CL[1], K: CL[3], L: F.cream[3], m: F.black[2], o: F.black[0], n: F.black[0] }), mid + 9, y0 - 66);
+  b.blit(grid(HORSE, { k: CL[2], K: CL[4], H: CL[5], L: F.cream[4], m: F.black[3], o: F.black[0], n: F.black[0] }), mid + 9, y0 - 58);
   for (const px of [x, mid - 2, x + w - 5]) post(b, px, ry + 6, 5, y0 - ry - 6, 2); beam(b, x, ry + 28, w, 4, 2);
   // the loft door and its hoist beam; the roof's edge (the boards themselves are the platform)
   rect(b, mid - 9, ry + 8, 18, 18, W[0]); planks(b, mid - 8, ry + 9, 16, 17, W, 2, 5, true, 83); rect(b, mid - 8, ry + 14, 16, 1, IR[2]);
