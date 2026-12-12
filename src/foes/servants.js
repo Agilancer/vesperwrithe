@@ -8,7 +8,7 @@ const names = (pre, s, n) => Array.from({ length: n }, (_, i) => `${pre}_s_${s}_
 const angIx = (vx, vy, n) => ((Math.round((Math.atan2(vy, vx) / TAU) * n) % n) + n) % n;
 const sgn = (v) => (v < 0 ? -1 : 1);
 // a point on his screen (the world view: G.ww x G.wh)
-const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww ?? G.vw, h = G.wh ?? G.vh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
+const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww, h = G.wh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
 
 // ------------------------------------------------------------------------------------------ the drill every kind shares
 function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }

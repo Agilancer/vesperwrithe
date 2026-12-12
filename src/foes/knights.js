@@ -10,7 +10,7 @@ const names = (pre, s, n) => Array.from({ length: n }, (_, i) => `${pre}_s_${s}_
 const angIx = (vx, vy, n) => ((Math.round((Math.atan2(vy, vx) / TAU) * n) % n) + n) % n;
 const sgn = (v) => (v < 0 ? -1 : 1);
 // a point on his screen (the world view: G.ww x G.wh)
-const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww ?? G.vw, h = G.wh ?? G.vh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
+const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww, h = G.wh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
 
 // ------------------------------------------------------------------------------------------ the drill every kind shares
 function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
@@ -228,7 +228,8 @@ B.crossbowman = {
 };
 function aimed(e, F) { if (F.done(e)) play(e, F, 'span'); }
 // The Hollow Champion: an empty suit of tourney plate with a cold light inside. A duellist: he backsteps your swing,
-// lunges, and leaps to cut down from above. Cut down once, he falls to pieces and pulls himself together again.
+// lunges, and leaps to cut down from above. Cut down once, he falls to pieces and pulls himself together again,
+// unless the heap is struck before the light can gather it.
 B.hollowchamp = {
   poise: 0.25,
   free(e, F) {
@@ -245,6 +246,7 @@ B.hollowchamp = {
     if (F.done(e)) rest(e, F);
   },
   down(e, F) {   // in pieces: after a while the light pulls the plate back up
+    if (e.box) { e.box[0] = e.x - 20; e.box[1] = e.y - 26; }
     if (F.frame(e) >= 10) { play(e, F, 'reform', 'reform'); F.sfx('rise'); }
   },
   reform(e, F) { if (F.done(e)) { e.box = null; e.harmless = false; e.hp = Math.round(e.hpMax * 0.6); F.face(e); rest(e, F, 10); } },
@@ -380,10 +382,13 @@ export default {
   // a blow lands (or does not): shields, the champion's falling apart, and whether it staggers him
   hit(e, dmg, a, F) {
     const b = B[e.kind];
+    if (e.state === 'down' && F.frame(e) >= 6) {   // the plate lies in a heap: strike it and the light goes out
+      e.hp = Math.min(e.hp, dmg); e.finish = true; F.sfx('thud'); F.spawnFx('spark', e.x, e.y - 8); return true;
+    }
     if (e.state === 'down' || e.state === 'reform') return false;
     if (b.guard && !b.guard(e, dmg, a, F)) return false;
     if (e.kind === 'hollowchamp' && !e.reformed && e.hp - dmg <= 0) {   // he comes apart, the first time
-      e.reformed = true; e.hp = dmg + 1; play(e, F, 'death', 'down'); e.box = [-9999, -9999, 0, 0]; e.harmless = true; e.vx = 0; return true;
+      e.reformed = true; e.hp = dmg + 1; play(e, F, 'death', 'down'); e.box = [e.x - 20, e.y - 26, 40, 26]; e.harmless = true; e.vx = 0; return true;
     }
     if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !IDLE[e.state] && e.state !== 'hurt' && e.state !== 'block';
@@ -391,7 +396,7 @@ export default {
     if (by && e.ground) { e.pz = 0; play(e, F, 'hurt'); e.kb = sgn(e.x - F.p.x) * (a.cls === 'heavy' ? 3.2 : 2); e.cd = Math.max(e.cd, 14); }
     return true;
   },
-  die(e, F) { play(e, F, 'death'); e.vx = 0; e.box = null; e.rally = 0; return true; },
+  die(e, F) { play(e, F, 'death'); if (e.finish) seek(e, F, 10); e.vx = 0; e.box = null; e.rally = 0; return true; },
   dieThink(e, F) {
     run(e, F, B.hollowchamp);   // a helm that rings as it drops, a heap of plate
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + e.vy + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
