@@ -15,6 +15,7 @@ import { unlock, sfx, music } from './audio.js';
 import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
+import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 
 const cv = document.getElementById('view'), ctx = cv.getContext('2d', { alpha: false });
 const Q = new URLSearchParams(location.search);
@@ -146,6 +147,7 @@ function render() {
   drawProps(ctx, cx, cy);
   drawFx(ctx, cx, cy, false);
   drawDecals(ctx, G.decals, cx, cy);
+  drawSpellsUnder(ctx, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(ctx, cx, cy);
   drawDrops(ctx, cx, cy);
   drawEnemies(ctx, cx, cy);
@@ -154,6 +156,7 @@ function render() {
   drawLiquids(ctx, cx, cy);
   drawFx(ctx, cx, cy, true);
   drawLayer(ctx, 'front', cx, cy);
+  drawSpellsTop(ctx, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark) drawDark(ctx, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46);
   if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend

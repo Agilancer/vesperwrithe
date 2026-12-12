@@ -220,7 +220,7 @@ P.rimelance = (add) => {
   }
   for (let i = 0; i < 6; i++) {   // the burst: crystals thrown out of the point it stopped at, then broken
     const img = pad(60, 60), c = 30, len = [8, 18, 24, 26, 26, 0][i];
-    if (i < 3) { const hf = heat(60, 60); hf.blob(c, c, 10 + i * 6, 10 + i * 6, [1, 0.7, 0.5][i], 1); frostImg(hf).blit(img, 0, 0); }
+    if (i < 3) { const hf = heat(60, 60); hf.blob(c, c, 10 + i * 6, 10 + i * 6, [1, 0.7, 0.5][i], 1); img.blit(frostImg(hf), 0, 0, { under: true }); }
     if (i < 4) { cluster(img, c, c, 9, len, [2.4, 3.6, 4, 3.6][i], 21); outline(img, E.ice[0], E.ice[2]); }
     else for (let k = 0; k < 9; k++) { const a = rad(k * 40 + 10), r = 18 + (i - 4) * 8 + hash(k, 3, 3) * 6, x = c + Math.cos(a) * r, y = c + Math.sin(a) * r + (i - 4) * 6; shard(img, x - 2, y - 2, x + 2, y + 1, 1.4, R.ice, { lo: 2 }); }
     if (i >= 4) outline(img, E.ice[1]);
@@ -245,15 +245,23 @@ P.hailfall = (add) => {
 // ---- WINTER'S BREATH: frost turns in his palm, then a white gale pours out of it in a widening cone
 P.wintersbreath = (add) => {
   for (let i = 0; i < 4; i++) { const hf = heat(24, 24), c = 12; hf.each((x, y) => { const dx = x - c, dy = y - c, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (d > 11) return 0; return (Math.cos(a * 3 - d * 0.55 - (i / 4) * Math.PI * 2) * 0.5 + 0.5) * (1 - d / 11) * 1.4 - 0.2; }); hf.blob(c, c, 4, 4, 1, 0.8); add('swirl', frostImg(hf), c, c); }
+  // the gale: a cone of mist in ordered dither (thick at his hand, thinning out), bright streaks curling through it,
+  // and crystals carried along
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   for (let i = 0; i < 4; i++) {
-    const W = 150, Hh = 64, cy = 32, t = i / 4, hf = heat(W, Hh);
-    hf.each((x, y) => {
-      const u = x / W, hw = 4 + 26 * Math.pow(u, 0.8), dy = y - cy; if (Math.abs(dy) > hw + 2) return 0;
-      const edge = 1 - Math.abs(dy) / hw, curl = Math.sin(x * 0.11 - t * Math.PI * 2 * 2 + Math.sin(dy * 0.28 + x * 0.04) * 1.8), wisp = loopN(x / 10, y / 6, t, 6, 0, 17);
-      return edge * 0.6 + curl * 0.28 + (wisp - 0.5) * 0.7 - u * 0.25 + (u < 0.08 ? 0.4 : 0);
+    const W = 160, Hh = 72, cy = 36, t = i / 4, img = pad(W, Hh), hw = (x) => 5 + 29 * Math.pow(x / W, 0.8);
+    img.fill(0, 0, W - 1, Hh - 1, (x, y) => {
+      const u = x / W, e = Math.abs(y - cy) / hw(x); if (e > 1) return 0;
+      const n = loopN(x / 14, y / 9, t, 5, 0, 17), dens = (1 - e * e) * 1.05 + (n - 0.5) * 0.7 - u * 0.55;
+      const b = BY[(y & 3) * 4 + (x & 3)] / 16; if (dens < b) return 0;
+      return dens > 0.95 ? E.ice[6] : dens > 0.7 ? E.ice[5] : dens > 0.42 ? E.ice[4] : E.ice[3];
     });
-    for (let k = 0; k < 7; k++) { const u = ((k / 7 + t) % 1), x = 12 + u * 128, y = cy + Math.sin(k * 2.1) * 24 * u; hf.capsule(x - 7, y, x + 3, y, 1.6, 1, 0.85); }
-    add('gale', frostImg(hf), 0, cy);
+    for (let k = 0; k < 6; k++) {
+      const ph = k * 1.7, amp = 0.15 + 0.12 * (k % 3), x0 = ((k / 6 + t) % 1) * (W - 30), L = 22 + (k % 3) * 8;
+      for (let x = Math.floor(x0); x < Math.min(W - 2, x0 + L); x++) { const y = Math.round(cy + Math.sin(x * 0.09 + ph - t * 6.28) * hw(x) * amp * 2.2), head = x > x0 + L - 6; img.rect(x, y, 1, 2, head ? H.steel[4] : x > x0 + L * 0.4 ? E.ice[6] : E.ice[5]); }
+    }
+    for (let k = 0; k < 5; k++) { const x = 20 + ((k * 31 + t * 140) % (W - 30)), y = cy + Math.sin(k * 2.3 + t * 6.28) * hw(x) * 0.6; shard(img, x - 3, y + 2, x + 3, y - 2, 1.4, R.ice, { lo: 3 }); }
+    add('gale', img, 0, cy);
   }
   const frost = pad(44, 7); frost.fill(0, 0, 43, 6, (x, y) => { const d = Math.hypot((x + 0.5 - 22) / 21, (y + 0.5 - 4.5) / 2.6), n = fbm(x / 4, y / 2, 9, 2); if (d + (n - 0.5) * 0.5 > 1) return 0; return y < 3 ? E.ice[5] : n > 0.55 ? E.ice[6] : E.ice[4]; });
   for (let k = 0; k < 8; k++) shard(frost, 4 + k * 5, 4, 4 + k * 5 + (k & 1 ? 1 : -1), 0 + (k % 3), 1.1, R.ice, { lo: 3 });
@@ -281,7 +289,7 @@ P.bellchain = (add) => {
     // a bell drawn in light over the one struck, swinging as it rings; the strokes of sound open out round it
     const W = 44, Hh = 48, img = pad(W, Hh), tilt = [0, -14, 10, -6, 3, 0][i];
     bell(img, 22, 8, 26, tilt, [E.glass[2], H.smear[0], H.smear[1], H.smear[2], H.smear[3]], { hollow: i > 0 });
-    if (i === 0) { const hf = heat(W, Hh); hf.blob(22, 22, 16, 18, 1.1, 0.7); stormImg(hf).blit(img, 0, 0); }
+    if (i === 0) { const hf = heat(W, Hh); hf.blob(22, 22, 16, 18, 1.1, 0.7); img.blit(stormImg(hf), 0, 0, { under: true }); }
     if (i >= 1 && i <= 4) { const hf = heat(W, Hh); for (const sd of [-1, 1]) for (let k = 0; k < 2; k++) hf.ring(22 + sd * (2 + i * 2 + k * 5), 24, 6 + k * 4 + i, 10 + k * 4 + i, 1, 0.9 - k * 0.3, (a) => Math.cos(a) * sd > 0.55); clean(hf.img([H.smear[0], H.smear[1], H.smear[2]], [0.1, 0.4, 0.7])).blit(img, 0, 0, { under: true }); }
     if (i === 5) { const g = ghost(img, H.smear[0]); add('bell', g, 22, 8); continue; }
     add('bell', img, 22, 8);
@@ -360,7 +368,7 @@ P.sanctus = (add) => {
 P.benediction = (add) => {
   const moon = [E.gold[3], E.moon[0], E.moon[1], E.moon[2], E.moon[3]];
   for (let i = 0; i < 4; i++) { const hf = heat(36, 48), t = i / 4, cx = 18; hf.each((x, y) => { const u = y / 48, n = lerp(loopN(x / 5, y / 7, t, 0, -7, 9), loopN(x / 5, (y - 48) / 7, t, 0, -7, 9), u); return (1 - Math.abs(x - cx) / 12) * 1.1 - (n - 0.45) * 0.7; }); add('shaft', clean(hf.img(moon, [0.12, 0.3, 0.5, 0.7, 0.86], [E.gold[2], 0.001])), cx, 0); }
-  for (let i = 0; i < 4; i++) { const img = pad(12, 12), a = rad(-60 + [0, 20, 40, 20][i]), c = 6; const hf = heat(12, 12); hf.capsule(c - Math.cos(a) * 4, c - Math.sin(a) * 4, c + Math.cos(a) * 4, c + Math.sin(a) * 4, 0.6, 2, 1, 0.7); clean(hf.img(moon, [0.1, 0.3, 0.5, 0.7, 0.85])).blit(img, 0, 0); add('feather', img, c, c); }
+  for (let i = 0; i < 4; i++) { const img = pad(12, 12), a = rad(-60 + [0, 20, 40, 20][i]), c = 6; const hf = heat(12, 12); hf.capsule(c - Math.cos(a) * 4, c - Math.sin(a) * 4, c + Math.cos(a) * 4, c + Math.sin(a) * 4, 0.6, 2, 1, 0.7); img.blit(clean(hf.img(moon, [0.1, 0.3, 0.5, 0.7, 0.85])), 0, 0); add('feather', img, c, c); }
   for (let i = 0; i < 6; i++) { const hf = heat(64, 20), rx = 10 + i * 5, ry = 3 + i * 0.9; hf.ring(32, 10, rx, ry, [2.2, 2, 1.8, 1.5, 1.2, 1][i], [1.2, 1.1, 1, 0.85, 0.7, 0.55][i]); if (i < 2) hf.blob(32, 10, 12, 4, 1, 0.8); add('halo', holyImg(hf, false), 32, 10); }
 };
 // ---- HALO WARD: a great halo comes down over him and splits in three; the three turn about him

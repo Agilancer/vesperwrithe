@@ -196,9 +196,9 @@ P.leech = (add) => {
 };
 // ---- SANGUINE WARD: blood rises round him in a spiral and sets into thorns that turn about him
 P.sanguineward = (add) => {
-  for (let k = 0; k < 8; k++) { const a = rad(k * 45), img = pad(20, 20), hf = heat(20, 20); hf.capsule(10 - Math.cos(a) * 3, 10 - Math.sin(a) * 3, 10 + Math.cos(a) * 8, 10 + Math.sin(a) * 8, 2.6, 0.3, 1.1, 0.6); bloodImg(hf).blit(img, 0, 0); outline(img, E.carpet[0]); add('thorn', img, 12, 12); }
+  for (let k = 0; k < 8; k++) { const a = rad(k * 45), img = pad(26, 26), hf = heat(26, 26); hf.capsule(13 - Math.cos(a) * 4, 13 - Math.sin(a) * 4, 13 + Math.cos(a) * 11, 13 + Math.sin(a) * 11, 3.6, 0.4, 1.15, 0.6); img.blit(bloodImg(hf), 0, 0); outline(img, E.carpet[0]); add('thorn', img, 13, 13); }
   for (let i = 0; i < 5; i++) { const hf = heat(60, 40), s = [0.5, 1, 1, 0.8, 0.5][i]; for (let k = 0; k < 6; k++) { const a = rad(-40 + k * 16 + (i & 1) * 4), l = (20 + 16 * hash(k, 3, 1)) * s; hf.capsule(6, 20, 6 + Math.cos(a) * l, 20 + Math.sin(a) * l, 3.2 * s, 0.4, 1.1, 0.6); } if (i >= 3) hf.sub((x, y) => (fbm(x / 3, y / 3, i, 2) > 0.62 ? 0.6 : 0)); const img = bloodImg(hf); if (i < 3) outline(img, E.carpet[0]); add('burst', img, 6, 20); }
-  for (let i = 0; i < 4; i++) { const hf = heat(48, 70), t = i / 4; for (let k = 0; k < 14; k++) { const u = ((k / 14 + t * 0.5) % 1), a = u * Math.PI * 4 + k, x = 24 + Math.cos(a) * 16, y = 66 - u * 60; if (Math.sin(a) < -0.2) continue; hf.blob(x, y, 2.2, 2.6, 1.1, 0.7); hf.capsule(x, y, x, y + 4, 1.2, 0.4, 0.8); } add('rise', bloodImg(hf), 24, 66); }
+  for (let i = 0; i < 4; i++) { const hf = heat(48, 70), t = i / 4; for (let k = 0; k < 14; k++) { const u = ((k / 14 + t * 0.5) % 1), a = u * Math.PI * 4 + k, x = 24 + Math.cos(a) * 16, y = 66 - u * 60; if (Math.sin(a) < -0.2) continue; hf.blob(x, y, 3.2, 3.6, 1.15, 0.7); hf.capsule(x, y, x, y + 6, 1.8, 0.5, 0.9); } add('rise', bloodImg(hf), 24, 66); }
 };
 
 // ================================================================ WIND
