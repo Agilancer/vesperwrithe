@@ -27,6 +27,7 @@ const T = 16, AT = 'arena_magesrise';
 const DMG = { seal: 1.1, stone: 0.8, beam: 0.9, ring: 1.2, wave: 0.7, eye: 1.0 };
 // the ward fire (tools/art/bosses/magesrise.mjs FIRE): the Rise's cold fire, and rune violet once the mask is off
 const HUE = { c: ['#0c2c3c', '#145252', '#20806e', '#40b494', '#8ee8c4', '#e4fff0'], r: ['#3c1450', '#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'] };
+const BONUS = '#d09ac4';   // the bonus a blow takes while he is unwarded (FOES_BEASTS.violet[6], pale violet)
 const SHARD = ['#6f758c', '#9198aa', '#b8bec8', '#dfe1dc'], PORC = ['#8d859b', '#c7bfcb', '#ede7e4'];
 const LEDGES = [[6, 5], [-13, 5], [19, 9], [-26, 9]];   // [first column (from the east wall if < 0), rows over the floor]; each seven tiles long
 
@@ -69,7 +70,7 @@ export default {
   },
 
   // the ward holds while he tears the mask away
-  hit(e, dmg, a, F) { if (e.state === 'unmask') return false; if (unwarded(e)) e.hp -= Math.ceil(dmg * 0.5); },
+  hit(e, dmg, a, F) { if (e.state === 'unmask') return false; if (unwarded(e) && dmg > 0) { const k = Math.ceil(dmg * 0.5); e.hp -= k; F.number(e.x + 14, (e.box ? e.box[1] : e.y - 240) - 22, '+' + k, BONUS); } },
   die(e, F) { e.seals = []; e.ring = null; e.eye = null; e.waves = []; return true; },
 
   think(e, F) {
@@ -184,8 +185,8 @@ export default {
   draw(ctx, e, sx, sy, F) {
     const G = F.G, c = ck(e), H = HUE[c], ox = sx - e.x, oy = sy - e.y, dying = !!e.dying, L = e.lift;
     // the glyph circle he hovers over (it gutters out when he falls)
-    const bare = unwarded(e);
-    if ((!dying && (!bare || (G.tick >> 2) & 1)) || (dying && e.st < 70 && (G.tick >> 1) & 1)) F.drawFrame(ctx, e, `gc_${c}${(G.tick >> 3) & 3}`, sx, e.fy + oy, false, null);
+    const bare = unwarded(e), deep = e.ph === 2 && !dying && e.hp <= e.hpMax * 0.25, pulse = deep && (G.tick % 48) < 24;
+    if ((!dying && (!bare || (G.tick >> 2) & 1)) || (dying && e.st < 70 && (G.tick >> 1) & 1)) F.drawFrame(ctx, e, `${pulse ? 'gh' : 'gc'}_${c}${(G.tick >> 3) & 3}`, sx, e.fy + oy, false, null);
     if (e.mask && e.mask.down) F.drawFrame(ctx, e, 'mask_down', e.mask.x + ox, e.fy + oy, false, null);
     for (const q of e.seals) if (q.t >= 0 && q.t < q.fire) F.drawFrame(ctx, e, `sc_${c}${q.t < q.fire * 0.4 ? 0 : q.t < q.fire - 10 ? 1 : 2}${(G.tick >> 3) & 1}`, q.x + ox, q.y + oy, false, null);
     // the seal's column marked out before it breaks: the walls of what will burn, rising (above the floor, where a bar can't hide it)
@@ -236,7 +237,8 @@ function tickStones(e, F) {
         if (s.mode === 'orbit') { s.x += (tx - s.x) * 0.25; s.y += (ty - s.y) * 0.25; break; }
         // coming home: straight at its place in the ring, faster than the ring turns, so it always arrives
         const d = Math.hypot(tx - s.x, ty - s.y), v = Math.min(d, 6 + d * 0.06);
-        if (d <= v + 1) { s.x = tx; s.y = ty; s.mode = 'orbit'; s.hot = false; s.vol = false; } else { s.x += ((tx - s.x) / d) * v; s.y += ((ty - s.y) / d) * v; }
+        if (d <= 12) { s.mode = 'orbit'; s.hot = false; s.vol = false; s.x += (tx - s.x) * 0.25; s.y += (ty - s.y) * 0.25; }   // the last few px eased in, as the ring itself holds them
+        else { const w = Math.min(v, d - 10); s.x += ((tx - s.x) / d) * w; s.y += ((ty - s.y) / d) * w; }
         break;
       }
       case 'stage': s.x += (s.tx - s.x) * 0.16; s.y += (s.ty - s.y) * 0.16; break;
@@ -267,7 +269,8 @@ function tickStones(e, F) {
 }
 function stone(ctx, e, F, s, ox, oy, c) {
   if (s.mode === 'gone') return;
-  const hot = s.hot && (s.mode !== 'stage' || e.st > 14 || (F.G.tick >> 2) & 1);
+  const deep = e.ph === 2 && !e.dying && e.hp <= e.hpMax * 0.25 && (F.G.tick % 48) < 24;   // near his end the stones burn hot, slowly pulsing
+  const hot = (s.hot && (s.mode !== 'stage' || e.st > 14 || (F.G.tick >> 2) & 1)) || (deep && s.mode !== 'stuck');
   // the flash just before it goes: its own launch in the volley, the ignition in the lattice
   const soon = (s.mode === 'stage' && e.state === 'volley' && e.vt0 !== undefined && (e.vt0 + s.i * e.vgap) - e.at <= 8 && (e.vt0 + s.i * e.vgap) - e.at >= 0)
     || (s.mode === 'pil' && !(s.on > 0) && e.state === 'lattice' && frameStart(F, e, 3) - e.at <= 8 && frameStart(F, e, 3) - e.at >= 0);

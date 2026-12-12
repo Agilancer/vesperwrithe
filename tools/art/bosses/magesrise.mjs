@@ -253,6 +253,8 @@ function props(pk) {
     }
     // the glyph circle under him: two rings flat on the ground and the glyphs between, four turns of it
     for (let k = 0; k < 4; k++) pk.put(`gc_${ck}${k}`, ring(R, 80, 9, k, 1), 84, 13, 'circle');
+    // the same, blazing (near his end, pulsing)
+    for (let k = 0; k < 4; k++) pk.put(`gh_${ck}${k}`, ring(R, 80, 9, k, 2), 84, 13, 'circle');
     // a seal on the ground under the man: faint, kindled, about to break (two turns each)
     for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 2; k++) pk.put(`sc_${ck}${lv}${k}`, ring(R, 32, 5, k * 2, lv), 36, 33, 'seals');
     // the seal breaking: a column of ward fire out of the ground
