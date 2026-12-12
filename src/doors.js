@@ -26,7 +26,7 @@ import { spawnFx } from './fx.js';
 import { KINDS, leafOf, leafKey } from './doorkinds.js';
 
 const DCAM = 200;                                   // the eye's distance from the leaf's hinge, in world px
-const NEAR = 20, LEAD = 5;                          // a door opens to a man walking INTO it: within NEAR px, plus LEAD px for every px/tick of his speed
+const NEAR = 20, LEAD = 7;                          // a door opens to a man walking INTO it: within NEAR px, plus LEAD px for every px/tick of his speed
 const PASS = 55;                                    // degrees: open enough to walk through
 const CLEAR = 14;                                   // px past the hinge before the door he came out of may shut
 let THREE = null, failed = false, loading = null, gl = null, scene = null, cam = null, size = [0, 0];
