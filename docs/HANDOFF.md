@@ -69,12 +69,12 @@ listed below.
 | Phobos foes: thieves, mages, soldiers, city dead, lords | ac0070dc0e2c787c6 | Early: core kit being written |
 | Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | In progress (the Chain Duke painter) |
 | Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | Early (core hooks) |
-| Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | In progress (heads family) |
+| Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | **Merged.** 60 kinds (ids `inkshade` and `putto` renamed to avoid clashes). Open: Weeping Mask's ribbon reads as a stick; Janus Head's icicles vanish mid-turn |
 | Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | **Merged.** 56 kinds (14 per family). Polish left: black steel reads dark, the crossbow is small. foe_knights atlas is 1023x1684 (under the 2048 limit) |
 | Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | **Merged.** 61 kinds; bats, wolves, boars, moths, wasps, ticks, centipedes and forest plants also list area `woods`. Low foes have hit boxes at least 20 px tall. Ceiling spawns now look 360 px up for a vault (src/foes.js). Its quadruped rig in tools/art/foes/beasts.mjs suits werewolves |
-| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | Well along (many files) |
-| Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | In progress |
-| Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | In progress (Sluice Leviathan done; Bone Colossus next) |
+| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | **Merged.** 63 kinds. All 240 castle kinds now have unique ids and names; look-alikes (gargoyle, harpy, crow, headsman) are kept to different areas. Open: chain fiend smears, falcon stoop pose, sleet sprite wings, low contrast on the hell knight and gargoyle |
+| Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | **Merged.** The Sexton (road), the Gatewarden (hall), the Marble Warden, the Larder Butcher, the Hollow Abbess. Open: cloister_22 and undercroft_42 share one ledge layout |
+| Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | **Merged.** The Last Archivist, the Homunculus Choir, the Sluice Leviathan, the Bone Colossus, the Twin Castellans. Open: on a phone the Colossus's skull and the Castellans' helms go above the view; lab death shards float briefly |
 | Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Open: the Reflection's echo is often off-screen in its 80-tile room; the boss life bar overlaps the floor in the wide view |
 | Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | In progress (Velscour himself, the spire, next) |
 | Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | In progress (kit extended with flames and lift) |
@@ -122,7 +122,7 @@ what is already merged (the commit log of the integration branch shows it).
 4. Commit (assets too) and push the integration branch.
 5. At the end of a batch: open a PR to `main` and merge it, then restart the integration branch from `origin/main`.
 
-Still to do at the end: a critic pass over every new part; update README, CASTLE_PLAN and the rest of this file for
+Still to do at the end: a balance pass (castle areas are levels 6 to 23 and foes scale hp by 1+0.55..0.6 per level, atk by 1+0.24 per level in `fst()` in src/foes.js; check the hero's expected level on arrival at each area against that), a critic pass over every new part; update README, CASTLE_PLAN and the rest of this file for
 Straker, Bellmourn, the woods and Phobos; the hero line in CLAUDE.md now names Straker. Jamie is now one of the Bellmourn NPCs.
 
 ## 1. Where things stand

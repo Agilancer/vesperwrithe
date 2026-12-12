@@ -353,7 +353,7 @@ const kinds = {
   flailknight: K('Flail Knight', ['armoury', 'foundry', 'keep'], 34, 11, 2, 17, [3, 8], 10, 54, { weak: ['thrust', 'storm'] }),
   crossbowman: K('Arbalest Knight', ['ramparts', 'armoury', 'keep', 'spire'], 20, 9, 1, 13, [2, 6], 9, 54, { weak: ['slash', 'thrust'] }),
   hollowchamp: K('Hollow Champion', ['spire', 'keep'], 52, 13, 2, 40, [8, 16], 10, 56, { weak: ['holy'], resist: ['dark', 'blood'], bloodless: true, rare: 0.5 }),
-  executioner: K('Headsman', ['keep', 'foundry', 'armoury'], 56, 18, 2, 30, [5, 12], 11, 60, { weak: ['thrust', 'stab', 'fire'], armour: true, rare: 0.3 }),
+  executioner: K('Executioner Knight', ['keep', 'foundry', 'armoury'], 56, 18, 2, 30, [5, 12], 11, 60, { weak: ['thrust', 'stab', 'fire'], armour: true, rare: 0.3 }),
   bannerknight: K('Banner Knight', ['armoury', 'ramparts', 'spire'], 26, 7, 1, 18, [3, 8], 9, 54, { weak: ['thrust', 'fire'], rare: 0.4 }),
   bellwarden: K('Bell Warden', ['clock', 'spire', 'keep'], 44, 12, 2, 24, [4, 10], 11, 60, { weak: ['storm'], resist: ['slash', 'wind'], armour: true }),
   squire: K('Squire', ['cloister', 'armoury'], 12, 5, 0, 6, [1, 4], 8, 46, { weak: ['slash'], touch: 0.3 }),
