@@ -88,7 +88,13 @@ function emberskull(p) {
 // p: w (ribbon wave), well (tears welling), wail (mouth wide), laugh, split (death: halves apart), cr
 function mask(p) {
   const F = new Frame(52, 50, 26, 44), T = (q) => F.P(q), c = [0.5, -16], w = p.w || 0, RB = FD.hood;
-  F.part((L) => { for (const sd of [-1, 1]) { const r0 = T([c[0] - 6.4, c[1] - 2 + sd * 2]); ribbon(L, [r0, add(r0, [-6, 2 + sd * 3 + w]), add(r0, [-12, 4 + sd * 5 - w]), add(r0, [-17, 7 + sd * 6 + w * 1.5])], [2.4, 2.6, 2.4, 1.2], (s) => RB[sd > 0 ? (s > 0 ? 3 : 2) : s > 0 ? 4 : 3]); } }, { sep: INK });
+  // the ribbons: two broad crimson silk tails off a bow knotted at the side of the mask, each twisting as it streams
+  // (the face of the silk lit, its back a tone under, the tone flipping at each twist), swallow-cut at the ends
+  F.part((L) => { const CR = ENV.carpet, r0 = T([c[0] - 6.2, c[1] - 1]);
+    for (const sd of [-1, 1]) { const pts = [r0, add(r0, [-5, 1 + sd * 3 + w]), add(r0, [-10, 3 + sd * 5 - w]), add(r0, [-15, 5 + sd * 6 + w * 1.4]), add(r0, [-19, 7 + sd * 7 - w * 0.6])];
+      ribbon(L, pts, [3.6, 4, 3.4, 3.6, 2.2], (s, u) => { const tw = Math.floor(u / 7 + (sd > 0 ? 0.5 : 0) + w * 0.3) % 2; return CR[clamp((sd > 0 ? 2 : 3) + (tw ? 1 : -1) + (s > 0.5 ? 1 : 0), 0, CR.length - 1)]; }); }
+    ball(L, r0[0], r0[1], 2.6, 2.4, CR, { lo: 1 });   // the knot
+  }, { sep: INK });
   F.part((L) => {
     ball(L, ...T(c), 7.4, 9.4, PO, { lo: 1 });
     const E = (x, y) => T([c[0] + x, c[1] + y]);
