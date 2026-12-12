@@ -95,3 +95,36 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The City State of Phobos: the liveries of Velscour's own (blood red, royal blue, white with skulls, forest green, grey
+// with gold: the owner's five; royal blue and grey-with-gold are never put on one figure or in one district), the
+// thieves' leathers and rags, the mages' robes and their fires, and the city's dead. Every ramp dark -> light, shadows
+// to plum and night blue, lights warm (or to the moon's teal for the cold ones).
+export const PHOBOS = {
+  blood: ramp('#22040f', '#480a1c', '#76122a', '#a41f30', '#cc3c3c', '#ec7058'),          // his blood red: tabards, cloaks, plumes
+  royal: ramp('#0c0a26', '#141a52', '#1e2e88', '#2c4cb6', '#4e78d8', '#94b8f2'),           // royal blue (the Rise's guard)
+  bone: ramp('#2e2838', '#5a5262', '#8e8692', '#bdb6b4', '#e2dccc', '#fcf8ea'),             // white with skulls
+  forest: ramp('#081216', '#0e241c', '#183e24', '#285a2c', '#3e7a38', '#6ca452'),           // forest green (the Wharf's and the Steps')
+  grey: ramp('#121219', '#24242f', '#3c3c4a', '#5a5a68', '#80808c', '#b0b0b6'),             // the grey of grey-with-gold (gold from ENV.gold)
+  plate: ramp('#0e0f1c', '#1c2034', '#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'), // the knights' plate: blue-black shadow, one cold glint
+  black: ramp('#060509', '#100d17', '#1c1726', '#2c2438', '#443850', '#64587a'),            // the black knight's blacked iron
+  leather: ramp('#140a0c', '#26141a', '#3c2020', '#583026', '#7a4630', '#9e6440'),          // jerkins, belts, scabbards
+  rag: ramp('#100c12', '#1e1820', '#2e2630', '#423842', '#5a4e56', '#76686c'),              // the thieves' greys and soot
+  ochre: ramp('#2a1408', '#52280c', '#7e4414', '#a8661e', '#cc8e34', '#ecbe62'),            // the Chain Duke's men: an ochre sash
+  hose: ramp('#14101c', '#221c2e', '#342a44', '#4a3e5c', '#645676'),                         // breeches and hose under the liveries
+  violet: ramp('#12061c', '#240c34', '#3c1450', '#58206c', '#7a348a', '#a058aa'),           // the evil mages' robes
+  ember: ramp('#1a0606', '#3a0c0a', '#62160e', '#8e2a12', '#bc4a18', '#e47a2c'),            // the pyromancers' robes
+  frost: ramp('#0a1024', '#142246', '#1e3c6a', '#30608e', '#5290b0', '#94c6d6'),            // the rime magi
+  storm: ramp('#0c0c1e', '#16183a', '#22285a', '#343e7a', '#505e9c', '#7c8cc0'),            // the storm magi: slate indigo
+  grave: ramp('#080c0e', '#101a1a', '#1a2a26', '#283c34', '#3c5444', '#587056'),            // the necromancers' black-green
+  ash: ramp('#16141a', '#2a2630', '#423c46', '#5e5660', '#7e7680', '#a8a0a4'),              // the augurs' ash grey; the burnt
+  necro: ramp('#0a2014', '#164a24', '#2a7a30', '#58b03c', '#9ade5a', '#e2ffa8'),            // grave-light: necromancy's green fire
+  spark: ramp('#3a3c9a', '#6a7ee0', '#a8c4ff', '#e4f2ff', '#ffffff'),                       // lightning
+  rune: ramp('#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'),                        // wards and blinks
+  char: ramp('#07050a', '#130d12', '#22161a', '#36221e', '#4e3224', '#6c4630'),             // burnt flesh and charcoal
+  plague: ramp('#1a1a10', '#30301a', '#4c4a24', '#6c6630', '#908642', '#b8aa5c'),           // plague flesh, yellowed
+  boil: ramp('#3a1a14', '#6e3020', '#a04e2c', '#d0844a'),                                    // its boils
+  drowned: ramp('#0e1422', '#1a2638', '#2a3e50', '#405a68', '#5e7a84', '#88a2a4'),          // the drowned: blue-grey, bloated
+  rope: ramp('#1e140e', '#3a2818', '#5c4426', '#806238', '#a8884e'),                         // noose and banner cord
+  smear: ramp('#6a3a5a', '#b67890', '#eac2c6', '#fff6f0'),                                   // the light a foe's blade leaves (warm, not the hero's blue)
+};
