@@ -13,6 +13,7 @@
 // tools/bake.mjs runs it too, after everything else.
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { polish } from './art/foes/_polish.mjs';
 
 export async function bakePacks(data, out = 'assets', filter = '') {
   fs.mkdirSync(`${out}/packs`, { recursive: true });
@@ -25,7 +26,9 @@ export async function bakePacks(data, out = 'assets', filter = '') {
     const d = new URL(`./art/${dir}/`, import.meta.url); if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
       const name = prefix + f.slice(0, -4); if (filter && !name.includes(filter)) continue;
-      const m = await import(new URL(f, d)); if (!m.bake) continue; const r = await m.bake(); save(name, r.atlas, r.meta);
+      const m = await import(new URL(f, d)); if (!m.bake) continue; const r = await m.bake();
+      if (dir === 'foes' && !process.env.NOPOLISH) { const st = polish(r.atlas, r.meta); if (st.lifted.length) console.log('  lifted a step:', st.lifted.join(', ')); }   // the finishing pass (tools/art/foes/_polish.mjs)
+      save(name, r.atlas, r.meta);
     }
   }
   const d = new URL('./art/packs/', import.meta.url);
