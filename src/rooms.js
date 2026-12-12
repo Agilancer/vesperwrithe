@@ -23,7 +23,7 @@ export class Room {
 // ------------------------------------------------------------------ The Vesper Road
 // Forest track, a graveyard, a broken bridge, the chapel terrace, then the drawbridge and the gate.
 function road() {
-  const r = new Room('road', 'The Vesper Road', 168, 19, { theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
+  const r = new Room('road', 'The Vesper Road', 168, 19, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
   r.solid(0, 16, 43, 18);                       // forest track and graveyard
   r.plat(25, 31, 12);                           // mausoleum roof
   r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
@@ -56,7 +56,7 @@ function road() {
 // Two storeys. The great stair climbs to a gallery; the far end of the ground floor can only be
 // reached by dropping through the gallery, and the high balcony by the chandelier ledges.
 function hall() {
-  const r = new Room('hall', 'The Grand Entrance', 112, 30, { theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
+  const r = new Room('hall', 'The Grand Entrance', 112, 30, { lv: 5, theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
   r.solid(0, 27, 111, 29);                      // floor
   r.solid(0, 0, 111, 1);                        // vault
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open

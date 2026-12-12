@@ -91,6 +91,14 @@ export const PASSAGES = [
 // what opens each kind of gate (a list: any one of them)
 export const NEEDS = { none: [], slide: ['slide'], raven: ['raven'], seal: ['sigil'], fake: ['glass'], grate: ['mist'], tide: ['tide'], dive: ['dive'], kick: ['kick'], grapple: ['grapple'], wolf: ['wolf'], spirit: ['shade'], ward: ['ward'], leap: ['leap'], wing: ['wing'], gaol: ['gaolkey'], dark: ['lantern'], keep: ['keepboss'], high: ['leap', 'wing'] };
 export const AREA = Object.fromEntries(AREAS.map((a) => [a.id, a]));
+// Every place a room can belong to: the castle's areas, and the lands on the way to it (Bellmourn, the woods, the City
+// State of Phobos), which add theirs with addPlace(). order: where it comes on the journey (the warp list goes by it);
+// lv: the level of what lives there. The castle comes after Phobos, so its first area is level CASTLE_LV.
+export const CASTLE_LV = 6;
+for (const A of AREAS) Object.assign(A, { order: 100 + A.k, lv: A.k - 3 + CASTLE_LV });
+export function addPlace(o) { AREA[o.id] = { k: 0, lv: 0, order: 0, ...o }; return AREA[o.id]; }
+// the level of what lives in a room: its own (the road's, the hall's), else its place's
+export const roomLv = (r) => r.lv ?? (r.area && AREA[r.area] ? AREA[r.area].lv : 0);
 Object.assign(RELICS, ABILITIES);
 // barrier gates fit in a doorway; the rest are built into the vestibule
 const DOORWAY = { seal: 1, grate: 1, fake: 1, spirit: 1, dark: 1, gaol: 1, keep: 1 };
@@ -357,7 +365,7 @@ function buildRoom(r) {
   const set = (x, y, t) => r.set(x, y, t), solid = (x0, y0, x1, y1) => r.solid(x0, y0, x1, y1), air = (x0, y0, x1, y1) => r.air(x0, y0, x1, y1);
   const plat = (x0, x1, y) => { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); };
   const mark = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) r.bm[y * W + x] = v; };
-  const A = AREAS.find((a) => a.id === r.area), lv = A.k - 3;
+  const A = AREAS.find((a) => a.id === r.area), lv = A.lv, t = A.k - 3;   // lv: how strong its foes are; t: how deep in the castle
   r.bars = []; r.liquids = []; r.rings = []; r.feats = [];
   const flip = !!r.flip, fx = (x) => (flip ? W - 1 - x : x), fr = (x0, x1) => (flip ? [W - 1 - x1, W - 1 - x0] : [x0, x1]);
   const sol = (x0, y0, x1, y1) => { const [a, b] = fr(x0, x1); solid(a, y0, b, y1); }, ar = (x0, y0, x1, y1) => { const [a, b] = fr(x0, x1); air(a, y0, b, y1); };
@@ -479,11 +487,11 @@ function buildRoom(r) {
     for (let x = 5; x < W - 5; x += 7 + Math.floor(R() * 7)) if (free(x)) r.ent('candle', x, F);
     if (r.chest) { for (let t = 0; t < 12; t++) { const x = 4 + Math.floor(R() * (W - 8)); if (free(x)) { r.ent('chest', x, F, { item: r.chest === 'gold' ? 'gold' : 'arms', id: r.id }); break; } } }
     const earth = A.id === 'conservatory' || A.id === 'menagerie' || A.id === 'ossuary';
-    const dead = lv < 2 ? ['walker', 'walker', 'mourner'] : lv < 6 ? ['walker', 'mourner', 'guard'] : ['mourner', 'guard', 'guard', 'walker'];
+    const dead = t < 2 ? ['walker', 'walker', 'mourner'] : t < 6 ? ['walker', 'mourner', 'guard'] : ['mourner', 'guard', 'guard', 'walker'];
     // the area's own foes: a few kinds to a room (the risen dead too, in the first areas or where nothing else lives yet)
     const pool = kindsFor(A.id).filter((k) => earth || KINDS[k].spawn !== 'earth'), pick = (list, n) => { const o = []; for (let t = 0; t < 30 && o.length < n && list.length; t++) { const k = list[Math.floor(R() * list.length)]; if (!o.includes(k) && R() >= (KINDS[k].rare || 0)) o.push(k); } return o; };
-    const kinds = pool.length ? [...pick(pool, 2 + Math.floor(R() * 3)), ...(lv < 3 && R() < 0.5 ? ['walker'] : [])] : dead;
-    for (let j = 0; j < r.ch; j++) { const ks = j === r.ch - 1 ? kinds : kinds.filter((k) => KINDS[k] && KINDS[k].spawn !== 'earth'); if (ks.length) r.zone(2, W - 3, Y(j, FL), { kinds: ks, max: Math.min(3, 1 + r.cw), every: Math.max(150, 260 - lv * 8), from: earth ? undefined : 'edge', lv }); }
+    const kinds = pool.length ? [...pick(pool, 2 + Math.floor(R() * 3)), ...(t < 3 && R() < 0.5 ? ['walker'] : [])] : dead;
+    for (let j = 0; j < r.ch; j++) { const ks = j === r.ch - 1 ? kinds : kinds.filter((k) => KINDS[k] && KINDS[k].spawn !== 'earth'); if (ks.length) r.zone(2, W - 3, Y(j, FL), { kinds: ks, max: Math.min(3, 1 + r.cw), every: Math.max(150, 260 - t * 8), from: earth ? undefined : 'edge', lv }); }
     const sentries = Object.keys(KINDS).filter((k) => KINDS[k].spawn === 'place' && (KINDS[k].areas || []).includes(A.id));
     if (sentries.length && R() < 0.35) for (let t = 0; t < 12; t++) { const x = 4 + Math.floor(R() * (W - 8)); if (free(x)) { r.ents.push({ type: 'foe', kind: sentries[Math.floor(R() * sentries.length)], x: x * TILE + 8, y: F * TILE }); break; } }
   } else if (shaft) {
