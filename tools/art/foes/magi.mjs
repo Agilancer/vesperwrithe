@@ -92,7 +92,7 @@ export const DEFS = (() => {
   // ---- the augur: blind, a gold eye on the band and on the staff; it sees where he will be and burns the place
   { const L = mage({ robe: PH.ochre, head: 'blind', hood: PH.ochre, trim: ENV.gold, hem: ENV.gold[3], front: PH.bone[3], rope: PH.leather, sleeve: PH.ochre, wpn: W.staff({ len: 28, back: 22, wood: ENV.wood, top: TOP.eye }) }), b = L.b;
     const st = stand(b, { lean: 2, p: { hn: [7, 9], w: 90, hf: [4, 12], handF: 'open' } });
-    D.augur = { look: L, anims: { idle: M.idle(st, { extra: (k) => ({ fx: [glw('tip', 1.5 + k, ENV.gold, [0, 3])] }) }), walk: robeWalk(b, st, { stride: 9 }), attack: staffCast(st, { R: ENV.gold, high: true, hold: 14, ev: { mark: 1 } }), hurt: M.hurt(st), death: M.death(b, st) } }; }
+    D.blindaugur = { look: L, anims: { idle: M.idle(st, { extra: (k) => ({ fx: [glw('tip', 1.5 + k, ENV.gold, [0, 3])] }) }), walk: robeWalk(b, st, { stride: 9 }), attack: staffCast(st, { R: ENV.gold, high: true, hold: 14, ev: { mark: 1 } }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the blood acolyte: a red robe, a cut palm; the blood is flung as a bolt
   { const L = mage({ robe: PH.blood, hood: PH.black, head: 'cowl', eye: PH.blood[5], eye2: PH.blood[4], hem: PH.black[3], rope: PH.black, sleeve: PH.blood, wpn: W.dagger({ len: 11 }) }), b = L.b;
     const st = stand(b, { lean: 6, p: { hn: [6, 10], w: -70, hf: [5, 9], handF: 'open' } });

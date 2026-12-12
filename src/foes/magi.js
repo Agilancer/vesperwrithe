@@ -209,7 +209,7 @@ B.bonewitch = {
 };
 // Augur: blind, it sees where he will stand: a gold mark that follows him while it gathers, a breath's stillness, and
 // the light comes down on the place.
-B.augur = { poise: 0.12, free: caster(100, 230, [120, 160]), ev(e, F, v, j) { if (v.tell && j === 1) lay(e, F, 'eye'); },
+B.blindaugur = { poise: 0.12, free: caster(100, 230, [120, 160]), ev(e, F, v, j) { if (v.tell && j === 1) lay(e, F, 'eye'); },
   rel(e, F) { if (e.mark) e.mark.track = false; e.boltAt = 16; },
   attack(e, F) { if (e.boltAt > 0 && --e.boltAt === 0) fall(e, F, BEAM, { dur: 5, w: 18, hh: 150, lo: 1, hi: 2, shake: 2, k: 1.2 }); if (F.done(e) && !(e.boltAt > 0)) rest(e, F); } };
 // Blood acolyte: the cut palm flung out: three drops of blood in a fan.
@@ -226,7 +226,7 @@ const kinds = {
   wardweaver: K('Ward-weaver', ['magesrise'], 18, 8, 1, 14, [2, 7], 8, 54, { weak: ['dark', 'crush'], resist: ['holy'], rare: 0.3 }),
   necromancer: K('Necromancer', ['boneyards', 'magesrise'], 18, 9, 0, 15, [3, 8], 8, 56, { weak: ['holy', 'fire'], resist: ['dark'] }),
   bonewitch: K('Bone-witch', ['boneyards', 'tanners', 'sewers'], 15, 9, 0, 12, [2, 6], 7, 46, { weak: ['holy', 'fire'], resist: ['dark'] }),
-  augur: K('Augur', ['magesrise', 'dukesrow'], 18, 11, 0, 15, [3, 8], 8, 56, { weak: ['dark', 'slash'], resist: ['holy'], rare: 0.3 }),
+  blindaugur: K('Blind Augur', ['magesrise', 'dukesrow'], 18, 11, 0, 15, [3, 8], 8, 56, { weak: ['dark', 'slash'], resist: ['holy'], rare: 0.3 }),
   bloodacolyte: K('Blood Acolyte', ['tanners', 'sewers', 'dukesrow'], 14, 9, 0, 12, [2, 6], 8, 54, { weak: ['holy', 'fire'], resist: ['blood'] }),
 };
 
