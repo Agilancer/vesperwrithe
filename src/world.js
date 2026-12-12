@@ -1,7 +1,7 @@
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { ROOMS, TILE, T } from './rooms.js';
-import './castle.js';
-import { ART, draw } from './assets.js';
+import { rng, hashStr } from './castle.js';
+import { ART, draw, need, atlasMeta } from './assets.js';
 import { G, clamp } from './state.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
@@ -23,7 +23,18 @@ export function wallAt(x, y, hw, h, step = 14) {
   return solid(x - hw, y - step) || solid(x + hw, y - step);
 }
 
-export function enterRoom(id) { G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE; G.art = G.room.gen ? composeRoom(G.room) : ART.rooms[id]; }
+export function enterRoom(id) {
+  G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
+  // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
+  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) need('deco_' + t.theme);
+  G.art = G.room.gen ? composeRoom(G.room) : ART.rooms[id];
+}
+// A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
+// it hands back the new flames to light.
+export function decoReady() {
+  const a = G.art; if (!a || !a.decoWait || !need(a.decoWait)) return null;
+  G.art = composeRoom(G.room); return G.art.lights;
+}
 
 // ---- rooms of the castle, painted when he walks in from the area's baked tileset (tools/art/tiles.mjs): the back wall
 // and its furnishings on one layer, the masonry he stands on with its lit edges on the next, in strips no wider than
@@ -46,6 +57,10 @@ export function composeRoom(r) {
   const S = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; const i = y * W + x, m = r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
   const Sx = (x, y) => S(x, y) || (x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN));
   const out = { w: pw, h: ph, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: [], gen: true };
+  // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
+  const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = dm && dm.props ? placeDeco(r, dm, S) : [];
+  if (deco.length && !need(dk)) { out.decoWait = dk; deco = []; }
+  for (const d of deco) for (const [fx, fy] of d.flame || []) out.lights.push({ x: d.x + fx, y: d.y + fy - 8 });
   for (let sx = 0; sx < pw; sx += 1024) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false;
@@ -60,6 +75,13 @@ export function composeRoom(r) {
       const fr = has(f.k); if (!fr) continue;
       const x0 = f.x - fr.ox, x1 = x0 + fr.w; if (!clear(x0, f.y - fr.oy, x1, f.y) || taken.some(([a, c, y]) => y === f.y && a < x1 && c > x0)) continue;
       taken.push([x0, x1, f.y]); if (x1 >= sx && x0 <= sx + sw) draw(b, at, f.k, f.x - sx, f.y);
+    }
+    // the area's props on the back wall and the floor (src/world.js placeDeco), over the furnishings and under the masonry
+    for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(b, dk, d.k, d.x - sx, d.y);
+    if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw)) {
+      const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
+      for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y);
+      out.img.front[out.layers.back.length] = fc; out.layers.front[out.layers.back.length] = 'c';
     }
     // the masonry: the fill texture over every solid cell, then its exposed edges and corners
     const tp = patternOf(at, 'fill'); t.fillStyle = tp || '#45486e';
@@ -85,6 +107,47 @@ export function composeRoom(r) {
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return out;
+}
+// Where an area's props stand in a room: the same places every visit (seeded by the room's id). Each prop says where it
+// goes (at): 'floor' stands on solid ground; 'wall' hangs on the back wall, its foot two to six rows over a floor;
+// 'ceil' hangs from a vault or a ledge's underside, and only where its foot stays six rows (96 px) over the floor
+// below it, so nothing hangs at head height; layer 'front' is drawn over everyone (keep those low, or at the ends).
+// None stands in a doorway, a liquid, a gate, on a ledge, over a candle, chest or stone, or over another prop.
+// meta.density = { floor, wall, ceil, front }: tries per map cell (defaults 4, 3, 2, 1).
+function placeDeco(r, dm, S) {
+  if (r.deco) return r.deco;
+  const W = r.w, H = r.h, R = rng(hashStr(r.id + ':deco')), out = [], busy = new Uint8Array(W * H);
+  const fr = dm.frames, props = dm.props.filter((p) => fr[p.k]), den = { floor: 4, wall: 3, ceil: 2, front: 1, ...(dm.density || {}) };
+  const take = (x0, y0, x1, y1) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) busy[y * W + x] = 1; };
+  const open = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.AIR && !r.bm[y * W + x] && !busy[y * W + x];
+  const ground = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.SOLID && S(x, y);
+  for (const d of r.doors) take(Math.floor(d.x / TILE) - 3, Math.floor(d.y / TILE) - 1, Math.floor((d.x + d.w) / TILE) + 3, Math.floor((d.y + d.h) / TILE));
+  for (const q of r.liquids || []) take(q.x0 - 1, q.y0 - 6, q.x1 + 1, q.y1);
+  for (const g of r.rings || []) take(Math.floor(g.x / TILE) - 2, Math.floor(g.y / TILE) - 2, Math.floor(g.x / TILE) + 2, Math.floor(g.y / TILE) + 2);
+  for (const e of r.ents) { const x = Math.floor(e.x / TILE), y = Math.floor(e.y / TILE); take(x - 2, y - 4, x + 2, y); }
+  for (const f of r.feats || []) { const x = Math.floor(f.x / TILE); if (f.k === 'col') take(x - 2, Math.floor(f.y0 / TILE), x + 1, Math.floor(f.y1 / TILE)); else take(x - 3, Math.floor(f.y / TILE) - 5, x + 3, Math.floor(f.y / TILE)); }
+  const pick = (at) => { const l = props.filter((p) => (at === 'front' ? p.layer === 'front' : p.layer !== 'front' && (p.at || 'floor') === at)); let v = R() * l.reduce((s, p) => s + (p.weight ?? 1), 0); for (const p of l) if ((v -= p.weight ?? 1) < 0) return p; return l[0]; };
+  const floorsIn = (x, y0, y1) => { const o = []; for (let y = Math.max(1, y0); y <= Math.min(H - 1, y1); y++) if (ground(x, y) && open(x, y - 1)) o.push(y); return o; };
+  const cellsX = Math.max(1, Math.round(W / 40)), cellsY = Math.max(1, Math.round(H / 25)), cw = W / cellsX, ch = H / cellsY;
+  for (let j = 0; j < cellsY; j++) for (let i = 0; i < cellsX; i++) for (const at of ['floor', 'wall', 'ceil', 'front']) for (let t = 0; t < den[at]; t++) {
+    const p = pick(at); if (!p) continue;
+    const f = fr[p.k], tw = Math.ceil(f.w / TILE), th = Math.ceil(f.h / TILE), x0 = Math.floor(i * cw + 1 + R() * (cw - tw - 2)), x1 = x0 + tw - 1;
+    if (x0 < 1 || x1 > W - 2) continue;
+    const ys = floorsIn(x0, Math.floor(j * ch), Math.floor((j + 1) * ch)).filter((y) => { for (let x = x0; x <= x1; x++) if (!ground(x, y)) return false; return true; });
+    let top = -1, foot = -1;   // the prop's box in rows, and the row its anchor sits on
+    if (p.at === 'ceil') {
+      for (let y = Math.floor(j * ch) + 1; y < (j + 1) * ch; y++) { let ok = true; for (let x = x0; x <= x1; x++) if (!(S(x, y - 1) && r.g[(y - 1) * W + x] === T.SOLID) || !open(x, y)) ok = false; if (ok) { top = y; break; } }
+      if (top < 0) continue; foot = top;
+      let ok = true; for (let x = x0; x <= x1; x++) { for (let y = top; y < top + th; y++) if (!open(x, y)) ok = false; for (let y = top + th; y < top + th + 6; y++) if (y >= H || r.g[y * W + x] !== T.AIR) ok = false; }
+      if (!ok) continue; take(x0 - 1, top, x1 + 1, top + th);
+    } else {
+      if (!ys.length) continue; const fy = ys[Math.floor(R() * ys.length)], lift = p.at === 'wall' ? 2 + Math.floor(R() * 5) : 0; foot = fy - lift; top = foot - th;
+      let ok = top >= 1; for (let x = x0; x <= x1 && ok; x++) for (let y = top; y < foot; y++) if (!open(x, y)) { ok = false; break; }
+      if (!ok) continue; take(x0 - 1, top, x1 + 1, foot - 1);
+    }
+    out.push({ k: p.k, layer: p.layer || 'back', x: Math.round((x0 + tw / 2) * TILE), y: foot * TILE, w: f.w, flame: p.flame });
+  }
+  return (r.deco = out);
 }
 // clear part of a room's painted masonry (a cracked floor broken by a plunge)
 export function eraseTiles(x0, y0, x1, y1) { const a = G.art; if (!a || !a.gen) return; for (let i = 0; i < a.img.tiles.length; i++) { const c = a.img.tiles[i].getContext('2d'); c.clearRect(x0 * TILE - i * 1024, y0 * TILE, (x1 - x0 + 1) * TILE, (y1 - y0 + 1) * TILE); } }

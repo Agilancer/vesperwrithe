@@ -23,7 +23,7 @@ export class Room {
 // ------------------------------------------------------------------ The Vesper Road
 // Forest track, a graveyard, a broken bridge, the chapel terrace, then the drawbridge and the gate.
 function road() {
-  const r = new Room('road', 'The Vesper Road', 168, 19, { theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
+  const r = new Room('road', 'The Vesper Road', 168, 19, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
   r.solid(0, 16, 43, 18);                       // forest track and graveyard
   r.plat(25, 31, 12);                           // mausoleum roof
   r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
@@ -42,7 +42,7 @@ function road() {
   r.pits = [[72 * TILE, 75 * TILE]];
   r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
   r.zone(88, 99, 14, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge
-  r.zone(104, 124, 11, { kinds: ['mourner', 'walker'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
+  r.zone(104, 124, 11, { kinds: ['mourner', 'walker', 'rat'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
   r.ent('candle', 9, 16); r.ent('candle', 18, 16); r.ent('candle', 38, 16); r.ent('candle', 52, 14); r.ent('candle', 66, 14); r.ent('candle', 80, 14);
   r.ent('candle', 93, 14); r.ent('candle', 106, 11); r.ent('candle', 123, 11); r.ent('candle', 150, 11); r.ent('candle', 157, 11);
   r.ent('chest', 28, 12, { item: 'dagger' });
@@ -56,7 +56,7 @@ function road() {
 // Two storeys. The great stair climbs to a gallery; the far end of the ground floor can only be
 // reached by dropping through the gallery, and the high balcony by the chandelier ledges.
 function hall() {
-  const r = new Room('hall', 'The Grand Entrance', 112, 30, { theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
+  const r = new Room('hall', 'The Grand Entrance', 112, 30, { lv: 5, theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
   r.solid(0, 27, 111, 29);                      // floor
   r.solid(0, 0, 111, 1);                        // vault
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
@@ -69,7 +69,7 @@ function hall() {
   r.solid(1, 14, 12, 14);                       // high balcony
   r.plat(15, 18, 14); r.plat(21, 23, 14);
   r.plat(3, 7, 9);                              // the ringer's perch: too high for one jump from the balcony
-  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard'], max: 2, every: 240, from: 'edge' });
+  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard', 'rat'], max: 2, every: 240, from: 'edge' });
   r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
   r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
   for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);

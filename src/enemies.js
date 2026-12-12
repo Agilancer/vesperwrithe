@@ -1,14 +1,14 @@
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
 import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from './assets.js';
 import { TILE, T } from './rooms.js';
-import { AREA } from './castle.js';
+import { AREA, roomLv } from './castle.js';
 import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
 import { floorAt, wallAt, solid, eraseTiles, themeMeta } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
 import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
-import { gift, stat, grant, loot, onKill, reserve, iconOf, owns } from './magic.js';
+import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
 import { spawnFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith } from './foes.js';
 
@@ -49,7 +49,7 @@ export function spawnRoom() {
   const pools = G.art.pools || [];
   G.foeShots = []; G.save.bosses = G.save.bosses || {};
   for (const e of G.room.ents) {
-    if (e.type === 'foe') { placeFoe(e, G.room.gen ? AREA[G.room.area].k - 3 : 0); continue; }   // set in the room: sentries, things that wait
+    if (e.type === 'foe') { placeFoe(e, roomLv(G.room)); continue; }   // set in the room: sentries, things that wait
     const o = { ...e, t: irnd(0, 60) };
     if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
@@ -61,7 +61,8 @@ export function spawnRoom() {
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
-  for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, 0); if (b) G.boss = b; }
+  for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
+  if (r.ents.some((e) => e.type === 'warp')) (G.save.warps = G.save.warps || {})[G.roomId] = 1;   // every stone he has stood by
   if (!r.gen) return;
   G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
@@ -72,8 +73,8 @@ export function spawnRoom() {
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
     if (e.type === 'boss' && !G.save.bosses[r.area]) {
-      const mb = spawnBoss(r.area, e.x, e.y, AREA[r.area].k - 3); if (mb) { G.boss = mb; continue; }   // its own boss, once it is built
-      const z = { kind: 'guard', boss: true, name: e.name, lv: AREA[r.area].k - 3, atlas: tintedZombies('boss'), x: e.x + 90, y: e.y, vx: 0, face: -1, state: 'idle', at: 0, flash: 0, cd: 60, block: 0, asleep: true };
+      const mb = spawnBoss(r.area, e.x, e.y, roomLv(r)); if (mb) { G.boss = mb; continue; }   // its own boss, once it is built
+      const z = { kind: 'guard', boss: true, name: e.name, lv: roomLv(r), atlas: tintedZombies('boss'), x: e.x + 90, y: e.y, vx: 0, face: -1, state: 'idle', at: 0, flash: 0, cd: 60, block: 0, asleep: true };
       z.hp = z.hpMax = zst(z).hp; z.zone = { x0: 40, x1: G.rw - 40, y: e.y, alive: 1, max: 0 }; G.enemies.push(z); G.boss = z;
       G.bossZone = { x0: 48, x1: G.rw - 48, y: e.y, max: 2, every: 420, kinds: ['walker', 'mourner'], from: 'edge', lv: z.lv, alive: 0, timer: 300, off: true };
     }
@@ -114,9 +115,9 @@ const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.
 dropWith(drop);
 
 function chestDrop(e) {
-  const lv = G.room.gen ? AREA[G.room.area].k - 3 : 0;
+  const lv = roomLv(G.room);
   let item = e.item;
-  if (item === 'arms') { const pool = [...Object.keys(WEAPONS), ...ALL_IDS].filter((id) => !owns(id) && !G.drops.some((d) => d.item === id)); item = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'gold'; }
+  if (item === 'arms') { const t = tierAt(lv); item = pickTiered(t - 1, t + 2) || 'gold'; }   // arms and harness of about this depth (src/magic.js tierAt)
   if (item === 'gold') { for (let i = 0; i < 6 + Math.min(14, lv); i++) drop('coin', e.x, e.y - 16, { v: irnd(3, 8) + lv * 2 }); return; }
   drop('weapon', e.x, e.y - 16, { item, vx: 0, vy: -3.4 });
 }
@@ -148,7 +149,7 @@ function updateProps() {
       if (pressed.up) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.room = G.roomId; s.px = e.x; s.py = e.y; storeSave(); G.banner = { text: 'THE JOURNEY IS WRITTEN', sub: 'LIFE AND MANA RESTORED.', t: 0 }; sfx('level'); for (let i = 0; i < 10; i++) spawnFx('spark', e.x + rnd(-16, 16), e.y - rnd(8, 60)); }
       continue;
     }
-    if (e.type === 'warp' && Math.abs(p.x - e.x) < 24 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 70, text: 'WARP' }; if (pressed.up) G.wantWarp = e.id; continue; }
+    if (e.type === 'warp' && Math.abs(p.x - e.x) < 24 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 70, text: 'WARP' }; if (pressed.up) G.wantWarp = e.id || G.roomId; continue; }
     if (e.type === 'bridge') { updateBridge(e, p); continue; }
     if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { const side = p.x < e.x ? -1 : 1; if (Math.abs(p.x - e.x) < 16) { p.x = e.x + side * 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
   }
@@ -219,9 +220,10 @@ export function smite(z, dmg, fromX, y, o = {}) {
   return true;
 }
 function hitZombie(z, a, p) {
-  const st = zst(z), heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5, dmg = Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
+  const st = zst(z), heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), dmg =   // core: + gift('crit')
+    Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
   const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10);
-  z.hp -= dmg; z.flash = 6; a.hits.add(z);
+  z.hp -= dmg; z.flash = 6; a.hits.add(z); if (a.onHit) a.onHit(z, dmg, crit);   // core: the weapon's special (src/player.js)
   number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }

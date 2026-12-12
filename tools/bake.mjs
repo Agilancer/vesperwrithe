@@ -12,7 +12,7 @@ import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
 import * as V from './art/env.mjs';
-import { ENV as E, ZOMBIE as ZR } from './art/palette.mjs';
+import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
 import { ROOMS } from '../src/rooms.js';
 
@@ -21,7 +21,7 @@ fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`
 const data = { atlases: {}, rooms: {}, sky: {} }, STRIP = 1024;
 const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); b.img.save(`${out}/sprites/${name}.png`); data.atlases[name] = { src: `sprites/${name}.png`, frames: b.frames, ...extra }; console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames'); };
 
-const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, weapons: hero.weapons });
+const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, tsets: hero.tsets });
 const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta });
 const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
 // the oak leaves the game turns on their hinges (src/doors.js): every face in four light bands
@@ -65,7 +65,7 @@ sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], 
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
 
-// the game's icon: Jamie against the moon (browser tab, home screen, installed app)
+// the game's icon: Straker against the moon (browser tab, home screen, installed app)
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));
 
 // the packs (foes, bosses, arms, spell effects), loaded only when the game wants them: tools/bake_packs.mjs
@@ -73,7 +73,7 @@ await bakePacks(data, out);
 // the master ramps, for the game's own recolours (the risen dead in each area's colours)
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const ramps = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.every((c) => typeof c === 'number')).map(([k, v]) => [k, v.map(hex)]));
-data.palette = { ZOMBIE: ramps(ZR), ENV: ramps(E) };
+data.palette = { ZOMBIE: ramps(ZR), ENV: ramps(E), HERO: ramps(HR), ARMS: ramps(AR) };   // HERO and ARMS: the scarves' dyes (src/kit.js)
 fs.writeFileSync(`${out}/art.json`, JSON.stringify(data));
 const total = fs.readdirSync(out, { recursive: true }).filter((f) => /\.(png|json)$/.test(f)).reduce((s, f) => s + fs.statSync(`${out}/${f}`).size, 0);
 console.log('assets:', (total / 1024).toFixed(0), 'KB');
