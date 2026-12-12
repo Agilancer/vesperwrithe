@@ -9,14 +9,27 @@ Updated 12 December 2026. This section is the running log for the expansion now 
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
 listed below.
 
-**Latest (12 December 2026):** the owner cut every area by 75% (the castle was about three times Symphony of the
-Night; now it is a quarter of that, still bigger than SotN). Then everything even partly finished went to `main` in
-one PR: the shrink, Bellmourn, the Gallowswood, the City State of Phobos, its foes, and the six Phobos bosses that
-are done. The journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end`
--> `phobos_gate` -> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Still to build: three
-Phobos bosses (tanners, magesrise, dukesrow are stubs), the woods' and Phobos's polish (rows
-below), critic passes on the new lands, and the balance pass. The owner said to wait for the next command after
-this merge: do not start new work until they ask.
+**Latest (12 December 2026, later):** the owner cut every area by 75% (the castle was about three times Symphony of
+the Night; now it is a quarter of that, still bigger than SotN) and everything went to `main` (PRs #30 to #33). The
+journey is whole from end to end: `bellmourn_lodge` -> `bellmourn_gate` -> `woods_0` .. `woods_end` -> `phobos_gate`
+-> the districts -> the Castle Approach -> `road` -> `hall` -> the castle. Since then:
+- The Gate of Phobos has its great gate leaf, and both critics approved it.
+- The last three Phobos bosses were built by agents and are going through the two critics:
+  - the Lantern Provost (tanners);
+  - the Wardwright (magesrise);
+  - Duke Ormolu (dukesrow).
+- The Gallowswood is being revised after its first critic pass: trunks, canopy, ground, water, boughs, set-piece
+  ambushes, and a sense of travel.
+- Open items fixed:
+  - Bulwark stops missiles;
+  - the boss camera frames the crown;
+  - the boss bar is at the top;
+  - the Reflection's echo is on screen;
+  - the lunge hurt box;
+  - Janus icicles, the Mask's ribbons, the falcon's stoop, the sleet sprite's wings, Hell Knight and Pit Gargoyle
+    contrast.
+
+The owner's compute budget is low: they report usage, and at 98% the work stops, wraps up, and goes to `main` by PR.
 
 ### 0.1 What the owner has asked for (all still standing)
 
@@ -70,7 +83,7 @@ this merge: do not start new work until they ask.
 
 | Part | Agent id | Status |
 |---|---|---|
-| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged, second pass done.** Stone Fist, Tremor, Bulwark, Leech, Tailwind, Frost Shard, Vesper Light and Halo Ward rebuilt big; spellPower grows 6% a level. Open: Leech still smallest; Bulwark slabs now stop foes' missiles (slabCatch in src/spellfx.js); Stone Fist runs off the top of a phone view |
+| Spells: 30, spectacular | aedf53abf022e2dc4 | **Merged, second pass done.** Stone Fist, Tremor, Bulwark, Leech, Tailwind, Frost Shard, Vesper Light and Halo Ward rebuilt big; spellPower grows 6% a level. Leech scaled up (orb r 11, gorged r 19); Bulwark slabs now stop foes' missiles (slabCatch in src/spellfx.js); Stone Fist runs off the top of a phone view |
 | Arms and armour: 800 weapons, 350 harness, scarves, purple box, auto-equip rule, shop API `itemsBy` | ad052f0b6576b6fb4 | **Merged.** Polish left: the bow's hands sit close together, thrown arms and pistols are small, and swiftness shows as a decimal |
 | Hero: Straker, less feminine | ae1c67acd0cfa464b | **Merged.** Small high bun, stubble, square jaw, flat buttoned coat, thinner neck wrap; anchors and animations proved identical. New saves are named STRAKER; old JAMIE saves keep their name |
 | Bellmourn: town, NPCs, Homunculus's smithy | a05ce2fa2eb35d3ca | **Merged (integration branch only).** Six rooms (src/town.js, art tools/art/bellmourn.mjs), 13 folk with idle/gesture/talk (src/folk.js, src/vendors.js), Homunculus's full forge cycle with steam, vendor shops via itemsBy, save and first warp at the inn, new games start in `bellmourn_lodge` with 150 gold. On main since the woods merged: the gate's east door leads into `woods_0`. Polish: Homunculus slighter than his burly Velscour sprite; smith's walk stiff; Stevie's mail reads as a shirt |
@@ -78,14 +91,14 @@ this merge: do not start new work until they ask.
 | Phobos: districts and layout | ad528eb402a10f20e | **Merged, unfinished (stopped mid-rewrite of the gate painter, tools/art/phobos/gate.mjs).** Eleven districts, gatehouses, keys, streets, skyline (src/phobos.js, tools/art/phobos/), `node tools/check_phobos.mjs`: 11 of 11 lords fall, the Castle Gate wants 7. Cut with the castle: district `target`s are a fifth of the first ones (613 screens to 285). Left: finish the gate painter's right half, street `lot`/`door` features (STYLE keys added), critic pass |
 | Phobos foes: thieves, mages, soldiers, city dead, lords | ac0070dc0e2c787c6 | **Merged.** 46 kinds with district rosters (286 kinds in all, every id and name unique). The district builder must place `garrotter` (doorways) and `wallarcher` (wall-walks); earth kinds need non-edge zones; the hanged man needs a ceiling within 260 px. Lore: the Pennyless, Quiet Watch and Ashwardens are Straker's friends; foes are the Lantern Watch, the Chain Duke's men and Varkoth's Iron Ward |
 | Phobos bosses 1: barbican, cinder, rookeries, chainmarket, wharf, tanners | a666f85a25b367f64 | **Four merged and wired:** the Capstan Bull (barbican), the Burnt Chandler (cinder), the Plague Rook (rookeries), the Chain Duke (chainmarket); each fought and killed in the roster. Shared kit src/bosses/_phobos.js, tools/art/bosses/_phobos.mjs. **The Slough Hermit (wharf) is now done too, and passed both critics after three rounds** (src/bosses/wharf.js: Thrust, Slam with floor waves, Grab at the planking, the hull splits at half life and it hurls planks; fought and killed in the roster). **Not done:** tanners (stub, renamed **the Lantern Provost**). A stub boss falls back to a tinted guard, so the district still completes |
-| Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | **Two merged and wired:** the Gate Captain (approach) and General Varkoth (barracks); core hooks for arena set pieces (`own` feats in src/world.js). **The Row Warden (boneyards) is now done** (src/bosses/boneyards.js: chop, flung clods, the Call that brings hands and a risen man up out of the rows; at half life the lantern is dashed, he leaps and the landing upheaves the earth; passed both critics after two rounds). **Not done:** magesrise (the Warden of Wards), dukesrow (the Gilded Duke): stubs |
-| Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | **Merged.** 60 kinds (ids `inkshade` and `putto` renamed to avoid clashes). Open: Weeping Mask's ribbon reads as a stick; Janus Head's icicles vanish mid-turn |
+| Phobos bosses 2: boneyards, barracks, magesrise, dukesrow, approach | ad2f65c770dea49a4 | **Two merged and wired:** the Gate Captain (approach) and General Varkoth (barracks); core hooks for arena set pieces (`own` feats in src/world.js). **The Row Warden (boneyards) is now done** (src/bosses/boneyards.js: chop, flung clods, the Call that brings hands and a risen man up out of the rows; at half life the lantern is dashed, he leaps and the landing upheaves the earth; passed both critics after two rounds). **Done 12 Dec:** the Wardwright (magesrise: a mage in a ring of warding stones that he flings as Volley and Lattice, a Seal, a Repulse, and in phase 2 an Eye beam; the stones come home before he casts again; the unwarded window takes +50%, marked by a pale-violet number; passed both critics after three rounds) and Duke Ormolu (dukesrow: snips, a lunge that always drives 72-280 px, hounds whistled up from their plinths, marked by a gold chevron clear of the touch buttons, the purse in phase 2, and a bare skull with fire in the eyehole after the rage; passed both critics after two rounds) |
+| Castle foes A: bones, spectres, heads, gaol, mimics | a19b39555353faa2c | **Merged.** 60 kinds (ids `inkshade` and `putto` renamed to avoid clashes). Fixed 12 Dec: the Weeping Mask's ribbons are twisted silk; the Janus Head's icicles stay on through the turn |
 | Castle foes B: knights, servants, constructs, casters | a8aaff47cadada20a | **Merged.** 56 kinds (14 per family). Polish left: black steel reads dark, the crossbow is small. foe_knights atlas is 1023x1684 (under the 2048 limit) |
 | Castle foes C: bats, beasts, insects, plants, slimes | a9972219771abca75 | **Merged.** 61 kinds; bats, wolves, boars, moths, wasps, ticks, centipedes and forest plants also list area `woods`. Low foes have hit boxes at least 20 px tall. Ceiling spawns now look 360 px up for a vault (src/foes.js). Its quadruped rig in tools/art/foes/beasts.mjs suits werewolves |
-| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | **Merged.** 63 kinds. All 240 castle kinds now have unique ids and names; look-alikes (gargoyle, harpy, crow, headsman) are kept to different areas. Open: chain fiend smears, falcon stoop pose, sleet sprite wings, low contrast on the hell knight and gargoyle |
-| Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | **Merged.** The Sexton (road), the Gatewarden (hall), the Marble Warden, the Larder Butcher, the Hollow Abbess. Open: cloister_22 and undercroft_42 share one ledge layout |
-| Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | **Merged.** The Last Archivist, the Homunculus Choir, the Sluice Leviathan, the Bone Colossus, the Twin Castellans. Open: a boss fight's camera now lifts to frame the boss's crown (`e.tall`, or `tall` on a boss module; camera() in src/world.js) as far as he stays in view, which brings the Castellans' helms in on a phone; the Colossus hovers too high for a phone view to hold both; lab death shards float briefly |
-| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Open: the Reflection's echo is often off-screen in its 80-tile room; the boss life bar overlaps the floor in the wide view |
+| Castle foes D: deep, drakes, demons, frost, sky | a2059fb743b8361ec | **Merged.** 63 kinds. All 240 castle kinds now have unique ids and names; look-alikes (gargoyle, harpy, crow, headsman) are kept to different areas. Fixed: the chain fiend's chains are drawn as links, rings and bars (the sleet sprite's wings repainted as pale glass behind it; the falcon stoop was cut off at the cell foot, fixed; the hell knight and pit gargoyle ramps were lifted for contrast) |
+| Castle bosses 1: road, hall, cloister, undercroft, chapel | ab996d72faa779e7c | **Merged.** The Sexton (road), the Gatewarden (hall), the Marble Warden, the Larder Butcher, the Hollow Abbess. The undercroft's east racks now zig-zag (wall, out, wall) against the west stair, so it no longer shares the cloister's ledges |
+| Castle bosses 2: stacks, lab, aqueduct, ossuary, armoury | afe2ee25655cc00e3 | **Merged.** The Last Archivist, the Homunculus Choir, the Sluice Leviathan, the Bone Colossus, the Twin Castellans. Open: a boss fight's camera now lifts to frame the boss's crown (`e.tall`, or `tall` on a boss module; camera() in src/world.js) as far as he stays in view, which brings the Castellans' helms in on a phone; the Colossus stands in a pit and its skull is as high as the top galleries by design: a phone frames the hero and the hands, and the galleries are the way up to the skull; the Choir's death shards were checked frame by frame (12 Dec): they fall and settle on the floor |
+| Castle bosses 3: conservatory, menagerie, mirrors, foundry, clock | ac673728442c4ca32 | **Merged.** Mother Nettle, the Chimera, the Reflection, the Forge Tyrant, the Pendulum Knight. Fixed: the Reflection's echo now comes out of an on-screen glass; the boss life bar now sits under the head of the screen, off the floor |
 | Castle bosses 4: observatory, ramparts, oubliette, keep, spire | ab0276082da1d49ec | **Merged.** The Starless Seer, the Rampart Wyvern, the Gaoler (carries his own light in the dark: `darkPools` in src/main.js), the Three Heralds then the Black Seneschal, and Velscour (three phases, colossus of black glass). All 18 castle bosses are in |
 | Castle props 1: cloister to conservatory, 20+ per area | a5b378b6922948623 | **Merged.** 219 props (22 to 26 per area); kit takes `{ img, flames }` and `lift`; furnishings reserve only their own frame plus a tile. Props are lit from the upper right, as the castle tiles are |
 | Castle props 2: menagerie to spire, 20+ per area | a42b7e050c12904e0 | **Merged.** 207 props (22 to 25 per area), shared brushes in tools/art/deco/_craft.mjs; wall props now find a floor under a floor prop |
@@ -416,9 +429,9 @@ Also open:
   need a listening pass on real speakers and a phone.
 * **Not tested on a real iPhone or with real controllers.** Scaling, safe areas, touch and the gamepad code
   were exercised in headless Chrome and by mocked pads only. `?paddebug` exists for the first real test.
-* Baked light pools stay lit after a candle is broken.
-* Stair treads sit up to 4 px off the collision ramp.
-* The thrust lunge moves the sprite but not the hurt box.
+* Candle light pools go out with their candle (fixed: drawPools in src/enemies.js skips a broken candle's patch).
+* Stair treads: collision stays a smooth 45-degree ramp, but the hero is drawn standing on the painted tread under him (treadDy in src/world.js; `r.treads` is the tread phase, 4 for composed rooms, 0 for the baked hall and road). Foes are still drawn on the ramp.
+* The thrust lunge now carries the hurt box forward with the shoulders (hbox in src/player.js).
 * The bat sprite is baked but unused. Tumbling heads are constructed at eight angles rather than pixelled.
 * Missing hero animations the animation critic listed for later: second combo cut, air down-cut, stair
   climb, sheathe, chest-open and pickup beats, a level-up beat.

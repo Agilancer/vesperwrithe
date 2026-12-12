@@ -192,9 +192,9 @@ function leechImg(r, open, t, fat) {
 }
 P.leech = (add) => {
   for (let i = 0; i < 3; i++) { const hf = heat(22, 22), r = [3, 4.5, 6][i]; hf.blob(11, 11, r, r, 1.2, 0.6); for (let k = 0; k < 5; k++) { const a = rad(k * 72 + i * 20), r0 = 10 - i; hf.capsule(11 + Math.cos(a) * r0, 11 + Math.sin(a) * r0, 11 + Math.cos(a) * (r0 - 3), 11 + Math.sin(a) * (r0 - 3), 0.5, 1.2, 0.6); } add('bead', bloodImg(hf, true), 11, 11); }
-  for (let i = 0; i < 4; i++) withGhosts(add, 'orb', leechImg(8, 0.6 + (i & 1) * 0.4, i / 4, false), 15, 15, B[1]);
-  for (let i = 0; i < 4; i++) add('latch', leechImg(9.5, [1.1, 0.5, 1.2, 0.7][i], i / 4, false), 16, 16);
-  for (let i = 0; i < 4; i++) withGhosts(add, 'fat', leechImg(14, 0.5, i / 4, true), 21, 21, B[1]);
+  for (let i = 0; i < 4; i++) withGhosts(add, 'orb', leechImg(11, 0.6 + (i & 1) * 0.4, i / 4, false), 18, 18, B[1]);
+  for (let i = 0; i < 4; i++) add('latch', leechImg(13, [1.1, 0.5, 1.2, 0.7][i], i / 4, false), 20, 20);
+  for (let i = 0; i < 4; i++) withGhosts(add, 'fat', leechImg(19, 0.5, i / 4, true), 26, 26, B[1]);
   for (let i = 0; i < 2; i++) { const hf = heat(8, 10); hf.blob(4, 6, 2.6 - i * 0.6, 3 - i * 0.6, 1.2, 0.7); hf.capsule(4, 6, 4, 1, 1.2, 0.3, 0.8); add('drop', bloodImg(hf), 4, 5); }
   // a spurt of blood out of the one it drinks from
   for (let i = 0; i < 4; i++) { const hf = heat(36, 30), c = 18; for (let k = 0; k < 6; k++) { const a = rad(-150 + k * 24 + i * 4), r0 = 2 + i * 3, r1 = 8 + i * 4; hf.capsule(c + Math.cos(a) * r0, 22 + Math.sin(a) * r0 + i * i * 0.4, c + Math.cos(a) * r1, 22 + Math.sin(a) * r1 + i * i * 0.8, 2 - i * 0.35, 0.6, 1.1); } add('spurt', bloodImg(hf), c, 22); }

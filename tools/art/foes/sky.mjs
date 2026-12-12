@@ -216,7 +216,7 @@ export const KINDS = {
         move: { loop: true, frames: [fr(3, { wa: -95, ch: 0.9 }), fr(3, { wa: -160, ch: 0.45 }), fr(4, { wa: 130, ch: 0.95, y: 15 }), fr(3, { wa: -175, ch: 0.5 })] },
         idle: { loop: true, frames: [fr(8, { wa: -170, ch: 0.3, tl: -4 }), fr(8, { wa: -168, ch: 0.32, tl: 4, y: 14.5 })] },
         attack: { frames: [fr(6, { wa: -120, ch: 1, tilt: 40 }), fr(8, { wa: 175, ch: 0.5, tilt: 70 })] },
-        stoop: { loop: true, hit: [0, 1], box: [-8, -22, 16, 24], frames: [fr(3, { wa: 160, ch: 0.25, tilt: 82, tal: 1 }), fr(3, { wa: 162, ch: 0.28, tilt: 84, tal: 1, tl: 4 })] },
+        stoop: { loop: true, hit: [0, 1], box: [-8, -36, 16, 28], frames: [fr(3, { wa: 160, ch: 0.25, tilt: 72, tal: 1, y: 26 }), fr(3, { wa: 162, ch: 0.28, tilt: 74, tal: 1, tl: 4, y: 26 })] },   // nose down, wings folded tight, high enough in the cell that the head is not cut
         pull: { frames: [fr(5, { wa: -60, ch: 1, tilt: 10, tal: 1 }), fr(6, { wa: 120, ch: 1, tilt: -20 }), fr(6, { wa: -100, ch: 0.9, tilt: -20 })] },
         hurt: { frames: [fr(3, { wa: -60, ch: 0.9, tilt: -24 }), fr(6, { wa: 140 })] },
         death: { frames: [fr(5, { wa: -40, ch: 0.9, tilt: -30 }), fr(6, { wa: 150, ch: 0.7, tilt: 40 }), fr(36, { dead: 1 }), ...fade(fr(5, { dead: 1 }))] },

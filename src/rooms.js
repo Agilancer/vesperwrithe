@@ -32,6 +32,7 @@ function road() {
   r.solid(62, 15, 63, 18); r.solid(85, 15, 86, 18); // piers
   r.solid(87, 14, 99, 18);
   r.up(100, 13, 3, 18); r.solid(103, 11, 125, 18); // chapel terrace
+  r.treads = 0;                                 // the chapel steps are painted as 8 px treads (tools/art/road.mjs)
   r.plat(108, 110, 8); r.plat(113, 116, 6); r.plat(119, 121, 8); // what is left of the chapel
   r.solid(126, 11, 129, 18);                    // forecourt lip
   r.solid(130, 11, 141, 11);                    // drawbridge
@@ -61,6 +62,7 @@ function hall() {
   r.solid(0, 0, 111, 1);                        // vault
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
   r.up(58, 26, 9, 26);                          // the great stair
+  r.treads = 0;                                 // painted as 8 px treads (tools/art/hall.mjs)
   r.solid(67, 18, 111, 18); r.solid(67, 19, 72, 26); // gallery slab and the stair's mass
   r.air(91, 18, 96, 18); r.plat(91, 96, 18);    // the drop-through
   r.plat(91, 93, 24); r.plat(94, 96, 21);      // the way back up: two brackets right under the grate, so no slab is ever over his head

@@ -690,7 +690,7 @@ S.leech = {
   windDraw: (c, ctx) => fr(ctx, c.a, 'bead', Math.min(2, (c.t * 3 / c.w) | 0), c.hx, c.hy),
   go(c) {
     c.hold = true;
-    proj(c, { x: c.hx, y: c.hy, vx: c.face * 3, vy: -0.5, seek: 0.25, sp: 3.6, part: 'orb', dur: 4, life: 160, r: 7,
+    proj(c, { x: c.hx, y: c.hy, vx: c.face * 3, vy: -0.5, seek: 0.25, sp: 3.6, part: 'orb', dur: 4, life: 160, r: 10,
       emit: (c, q) => { lite(q.x, q.y, 30, 'blood'); if (q.t % 5 === 0) spawn(q.x - q.vx * 2, q.y + 4, 0, 0.5, 'blood', 26, { g: 0.2, s: 2 }); },
       onHit: (c, q, z) => { c.on = { z, t: 0 }; hit(c, z, 1); hear('blood', 'hit'); shake(3); },
       onEnd: (c, q, how) => { if (how !== 'foe') { c.back = { x: q.x, y: q.y, fat: false }; } } });
