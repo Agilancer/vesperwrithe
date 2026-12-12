@@ -107,7 +107,9 @@ export default {
         // the mirror nearest him lights with its shape; from half life a second lights with an echo
         const by = [...e.mirrors].filter((m) => m.state < 4).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)), m = by[0];
         e.out = m; m.lit = Math.round(TELL.glass * k); m.who = 'real'; F.sfx('rise');
-        if (P2 && by[1]) { e.echoM = by[1]; by[1].lit = m.lit; by[1].who = 'echo'; } else e.echoM = null;
+        // the echo's glass: the next nearest that is on his screen (one out of sight is a cut he never sees coming)
+        const G = F.G, seen = (o) => o.x > G.cam.x + 24 && o.x < G.cam.x + G.ww - 24, em = by.slice(1).find(seen);
+        if (P2 && em) { e.echoM = em; em.lit = m.lit; em.who = 'echo'; } else e.echoM = null;
         go(e, F, 'emerge'); e.hold = m.lit;
       } break;
       case 'emerge': if (--e.hold <= 0) {
