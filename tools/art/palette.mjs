@@ -95,3 +95,29 @@ export const ENV = {
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
 };
+
+// The bosses of the observatory, the ramparts, the oubliette, the keep and the spire (tools/art/bosses/: observatory,
+// ramparts, oubliette, keep, spire). Shadows lean to plum and night blue, lights to warm or to the moon's teal.
+export const BOSSES_4 = {
+  // the Starless Seer's cope: night indigo velvet, its lit folds going to a cold periwinkle
+  seerRobe: ramp('#0e0a24', '#1a1446', '#28216a', '#38348e', '#4c52ac', '#6a7cc4', '#94b2dc'),
+  // the Rampart Wyvern: black-green scale with a verdigris sheen, ochre belly plates, oxblood wing skin
+  wyvHide: ramp('#0c0a14', '#141a24', '#1a2c30', '#244238', '#2f5a44', '#4a7a52', '#7aa064', '#b0c886'),
+  wyvBelly: ramp('#2a1a1e', '#4a2e28', '#6e4834', '#946a44', '#bc9358', '#e0c080'),
+  wyvWing: ramp('#1a0a18', '#2e1024', '#481a30', '#66283a', '#8a3c44', '#b05a4e'),
+  // the Gaoler: sallow hide, black-brown leather, the soot of his furnace
+  gaolSkin: ramp('#1e1418', '#3a2628', '#5a3c36', '#7c5848', '#9e7a5e', '#c0a07a'),
+  gaolHide: ramp('#120a0e', '#22121a', '#361c22', '#4e2a2a', '#6a3e32', '#8a583e'),
+  // the heralds' sable tabard (the others wear the keep's red and the vert of the grass ramp)
+  sable: ramp('#0e0c16', '#1c1a2a', '#2e2c42', '#46465e', '#64667e', '#8c90a4'),
+  // the Black Seneschal's blued black plate
+  blackPlate: ramp('#08060e', '#120e1a', '#1e1828', '#2e2638', '#42384c', '#5e5266', '#8a7c8e'),
+  // Velscour: grey-violet skin, silver hair, black-violet armour, a violet velvet cloak, the violet fire he calls
+  velSkin: ramp('#2a1e34', '#4a3a58', '#726284', '#a090ac', '#cabcd2', '#ece4ee'),
+  velHair: ramp('#3a3450', '#625c7a', '#948ea8', '#c4c0d0', '#eeeaf2'),
+  velArmour: ramp('#0a0610', '#160c1e', '#24142e', '#341e42', '#4a2c58', '#663e72', '#8a5a90'),
+  velCloak: ramp('#12061a', '#220a2e', '#361244', '#4e1c5c', '#6a2a74', '#8a3e8c', '#ae5aa6'),
+  violetFire: ramp('#2a0a3a', '#5a1470', '#8a2aa6', '#b85ad0', '#e09af0', '#fff0ff'),
+  // the Dark Lord unbound: black glass with violet deep in it
+  obsidian: ramp('#06040a', '#100a18', '#1c1228', '#2a1c3a', '#3c2a50', '#56406a', '#7a5e8a'),
+};
