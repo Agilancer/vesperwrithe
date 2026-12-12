@@ -28,7 +28,7 @@ export const SMITHY = {
   forge: 26 * TILE, anvil: 26 * TILE + 40, trough: 26 * TILE + 92, rack: 26 * TILE + 142,
   // x from the room's west edge, y up from the floor (negative)
   coals: [26 * TILE - 20, -27], bellows: [26 * TILE - 66, -18], lever: [26 * TILE - 88, -70],
-  anvilTop: [26 * TILE + 58, -24], water: [26 * TILE + 110, -14], hooks: [26 * TILE + 158, -40],
+  anvilTop: [26 * TILE + 58, -28], water: [26 * TILE + 110, -14], hooks: [26 * TILE + 158, -40],
 };
 
 // ---------------------------------------------------------------- where he wakes

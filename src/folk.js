@@ -160,7 +160,7 @@ function drawSmith(ctx, e, cx, cy) {
   // the bar in the coals, the finished pieces on the rack, the hammer at rest on the anvil
   if (e.bar === 'coals') bar(ctx, cxl - 6 - cx, e.y - 28 - cy, cxl + 6 - cx, e.y - 28 - cy, e.heat);
   for (let i = 0; i < e.racked; i++) { const hx = x0 + SMITHY.hooks[0] - 6 + i * 5 - cx, hy = e.y + SMITHY.hooks[1] - cy; ctx.fillStyle = INK; ctx.fillRect(hx - 1, hy, 3, 14); ctx.fillStyle = '#6c6b80'; ctx.fillRect(hx, hy + 1, 1, 12); }
-  if (!e.hammer) draw(ctx, 'folk_smith', 'hammer_rest', x0 + SMITHY.anvil + 20 - cx, e.y - 26 - cy);
+  if (!e.hammer) draw(ctx, 'folk_smith', 'hammer_rest', x0 + SMITHY.anvilTop[0] + 2 - cx, e.y + SMITHY.anvilTop[1] - 2 - cy);
   // the scarf's tails behind him, then him, then the iron in his tongs
   if (F.scarf) { const ax = X(F.scarf[0]), ay = e.y + F.scarf[1];
     if (!e.scarf.length || Math.abs(e.scarf[0].x - ax) > 20) { e.scarf = TAIL_A.map((_, i) => ({ x: ax - e.face * i, y: ay + i * 2.6, px: ax - e.face * i, py: ay + i * 2.6 })); e.scarf2 = TAIL_B.map((_, i) => ({ x: ax - e.face * (i + 1), y: ay + 2 + i * 2.6, px: ax - e.face * (i + 1), py: ay + 2 + i * 2.6 })); }
