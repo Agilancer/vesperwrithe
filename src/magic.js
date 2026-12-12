@@ -7,6 +7,7 @@ import { floorAt, wallAt, solid } from './world.js';
 import { spawnFx, number } from './fx.js';
 import { sfx } from './audio.js';
 import { smite, foes, foeBox } from './enemies.js';
+import { castSpell, updateSpells, drawSpells, resetSpells, wardStruck } from './spellfx.js';
 
 // ---- what he is wearing adds up
 const WORN = ['armour', 'cloak', 'boots', 'ring1', 'ring2', 'fam'];
@@ -14,7 +15,7 @@ export const gift = (k) => { const s = G.save; let n = 0; if (!s || !s.eq) retur
 export const stat = (k) => (G.save[k] || 0) + gift(k);
 export const defence = () => Math.floor(stat('con') / 3) + gift('def') + (G.buffs.ward ? G.buffs.ward.pow : 0);
 export const spellPower = (sp) => sp.pow + Math.floor(stat('int') * 0.8);
-export const iconOf = (id) => (FAMILIARS[id] ? ['fam', 'icon_' + id] : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
+export const iconOf = (id) => (SPELLS[id] ? ['spellbook', 'icon_' + id] : FAMILIARS[id] ? ['fam', 'icon_' + id] : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
 export const owns = (id) => G.save[ownList(id)].includes(id);
 const SUB = { weapon: 'A WEAPON', armour: 'ARMOUR', cloak: 'A CLOAK', boots: 'BOOTS', ring: 'A RING', spell: 'A SPELL', fam: 'A FAMILIAR' };
 // take something into his keeping; an empty place on him is filled at once
@@ -59,22 +60,12 @@ export function loose(p, a) {
 }
 export const boomOut = () => G.shots.some((s) => s.kind === 'boom');
 
-// ---- spells
+// ---- spells: the casting itself (its wind-up, its effect, its blows) is spellfx.js
 export function cast(p) {
   const s = G.save, id = s.eq.spell, sp = SPELLS[id]; if (!sp || G.castCd > 0 || p.dead) return false;
   if (s.mp < sp.mp) { sfx('deny'); G.castCd = 12; return false; }
-  s.mp -= sp.mp; G.castCd = sp.kind === 'bolt' ? 18 : 30; p.castT = 16; sfx(sp.kind === 'mend' || sp.kind === 'ward' || sp.kind === 'haste' ? 'vial' : 'cast');
-  const f = p.face, dmg = spellPower(sp), hy = p.y - (p.state === 'crouch' ? 24 : 38), base = { dmg, el: sp.el, slow: sp.slow, push: sp.push, leech: sp.leech, face: f }, floor = floorAt(p.x, p.y - 8, p.y + 200, true) ?? p.y;
-  if (sp.kind === 'bolt') shoot({ ...base, x: p.x + f * 16, y: hy, vx: f * (sp.heavy ? 3.4 : 4.6), vy: sp.heavy ? -1.6 : 0, grav: sp.heavy ? 0.09 : 0, heavy: sp.heavy, once: true, art: fxArt('bolt', sp.el), life: 90 });
-  else if (sp.kind === 'orb') shoot({ ...base, x: p.x + f * 14, y: hy - 6, vx: f * 1.8, vy: -0.4, seek: 0.09, sp: 1.9, once: true, art: fxArt('orb', sp.el), life: 240, r: 6 });
-  else if (sp.kind === 'lance') shoot({ ...base, x: p.x + f * 20, y: hy, vx: f * 7.5, vy: 0, art: fxArt('lance', sp.el), life: 44, r: 4, long: 14, chain: id === 'bellchain' });
-  else if (sp.kind === 'wave') shoot({ ...base, x: p.x + f * 16, y: floor, vx: f * 3.2, vy: 0, ground: true, art: fxArt('wave', sp.el), life: 64, r: 9, tall: 18 });
-  else if (sp.kind === 'rain') for (let i = 0; i < 8; i++) shoot({ ...base, x: p.x + f * (26 + i * 14 + rnd(-5, 5)), y: G.cam.y - 10 - i * 26 - rnd(0, 20), vx: f * 0.5, vy: 4.4, once: true, fall: true, art: fxArt('drop', sp.el), life: 160, r: 4 });
-  else if (sp.kind === 'pillar') { const z = nearest(p.x + f * 40, p.y, 170, f), x = z ? z.x : p.x + f * 64, fy = floorAt(x, p.y - 40, p.y + 60, true) ?? p.y; puff('pillar', sp.el, x, fy, { hit: { ...base, at: 1, box: [-11, -60, 22, 60], hits: new Set(), heavy: true } }); }
-  else if (sp.kind === 'nova') puff('nova', sp.el, p.x, p.y - 30, { follow: true, hit: { ...base, at: 1, box: [-44, -44, 88, 88], hits: new Set(), push: sp.push || (id === 'thunderring' ? 5 : 2) } });
-  else if (sp.kind === 'mend') { heal(dmg); puff('aura', sp.el, p.x, p.y, { follow: true }); }
-  else if (sp.kind === 'ward') { G.buffs.ward = { t: sp.time, pow: sp.pow, thorns: sp.thorns || 0, el: sp.el }; puff('aura', sp.el, p.x, p.y, { follow: true }); }
-  else if (sp.kind === 'haste') { G.buffs.haste = { t: sp.time, pow: sp.pow, el: sp.el }; puff('aura', sp.el, p.x, p.y, { follow: true }); }
+  const w = castSpell(p, id, spellPower(sp)); if (w === false) return false;
+  s.mp -= sp.mp; G.castCd = w + (sp.kind === 'bolt' ? 10 : 22); p.castT = w + 10;   // he holds the open hand through the wind-up
   return true;
 }
 function nearest(x, y, range, face = 0) { let best = null, bd = range; for (const z of foes()) { const d = Math.hypot(z.x - x, (z.y - 30) - (y - 30)); if (face && Math.sign(z.x - G.player.x) === -face && Math.abs(z.x - G.player.x) > 20) continue; if (d < bd) { bd = d; best = z; } } return best; }
@@ -92,7 +83,7 @@ function updateShots() {
     const box = sh.ground ? [sh.x - sh.r, sh.y - sh.tall, sh.r * 2, sh.tall] : [sh.x - sh.r - (sh.long || 0), sh.y - sh.r, sh.r * 2 + (sh.long || 0) * 2, sh.r * 2];
     for (const z of foes()) { if (sh.hits.has(z) || !overlap(box, foeBox(z))) continue;
       if (hurtFoe(z, sh, sh.x - sh.vx * 4)) { if (sh.el) puff('burst', sh.el, z.x, sh.ground ? z.y - 14 : sh.y); if (sh.chain) { const n = foes().find((o) => o !== z && !sh.hits.has(o) && Math.abs(o.x - z.x) < 90); if (n) { sh.x = z.x; sh.vx = Math.sign(n.x - z.x) * 7.5; sh.life += 10; } } if (sh.once) { sh.dead = true; break; } } }
-    if (sh.t > sh.life || sh.x < G.cam.x - 80 || sh.x > G.cam.x + G.vw + 80) sh.dead = true;
+    if (sh.t > sh.life || sh.x < G.cam.x - 80 || sh.x > G.cam.x + G.ww + 80) sh.dead = true;
   }
   G.shots = G.shots.filter((s) => !s.dead);
   for (const f of G.mfx) { f.t++; if (f.follow) { f.x = p.x; f.y = f.art[1].includes('nova') ? p.y - 30 : p.y; }
@@ -134,17 +125,17 @@ function updateFam() {
 }
 
 // ---- once a tick, and once a room
-export function resetMagic() { G.shots = []; G.mfx = []; G.fam = null; G.castCd = 0; G.buffs = G.buffs || {}; }
+export function resetMagic() { G.shots = []; G.mfx = []; G.fam = null; G.castCd = 0; G.buffs = G.buffs || {}; resetSpells(); }
 let mpAcc = 0, hpAcc = 0;
 export function updateMagic() {
   const s = G.save; if (G.castCd > 0) G.castCd--;
   for (const k of Object.keys(G.buffs)) if (--G.buffs[k].t <= 0) delete G.buffs[k];
   mpAcc += (3 + gift('regen')) / 600; if (mpAcc >= 1) { mpAcc -= 1; if (s.mp < s.mpMax && !G.player.dead) s.mp++; }
   hpAcc += gift('mend') / 600; if (hpAcc >= 1) { hpAcc -= 1; heal(1); }
-  updateShots(); updateFam();
+  updateShots(); updateFam(); updateSpells();
 }
 // whoever struck him pays for it, if he is wearing thorns
-export function thorns(fromX) { const n = gift('thorns') + (G.buffs.ward ? G.buffs.ward.thorns : 0); if (!n) return; const z = foes().filter((o) => Math.abs(o.x - fromX) < 30)[0]; if (z) smite(z, n, G.player.x, z.y - 30, { soft: true }); }
+export function thorns(fromX) { wardStruck(fromX); const n = gift('thorns') + (G.buffs.ward ? G.buffs.ward.thorns : 0); if (!n) return; const z = foes().filter((o) => Math.abs(o.x - fromX) < 30)[0]; if (z) smite(z, n, G.player.x, z.y - 30, { soft: true }); }
 export const onKill = () => { const l = gift('leech'); if (l) heal(l); };
 
 export function drawMagic(ctx, cx, cy) {
@@ -152,7 +143,8 @@ export function drawMagic(ctx, cx, cy) {
   if (m && ART.atlases.fam) { const meta = ART.atlases.fam.fams[m.id], F = FAMILIARS[m.id], still = F.kind === 'ground' && !m.moving, i = still ? 0 : Math.floor(m.t / meta.dur) % meta.n; draw(ctx, 'fam', `${m.id}_${i}`, m.x - cx, m.y - cy, m.face < 0); }
   for (const sh of G.shots) { const [at, base, n, dur] = sh.art, i = Math.floor(sh.t / dur) % n; draw(ctx, at, base + i, sh.x - cx, sh.y - cy, (sh.face || Math.sign(sh.vx)) < 0); }
   for (const f of G.mfx) { const [at, base, n, dur] = f.art, i = Math.min(n - 1, Math.floor(f.t / dur)); draw(ctx, at, base + i, f.x - cx, f.y - cy, f.flip); }
-  // a ward or a following wind shows as a turn of the aura every so often
-  for (const k of ['ward', 'haste']) { const b = G.buffs[k]; if (b && b.t % 90 < 18 && !p.dead) draw(ctx, 'gear', `fx_aura_${b.el}_${Math.min(2, Math.floor((b.t % 90) / 6))}`, p.x - cx, p.y - cy); }
+  drawSpells(ctx, cx, cy);
+  // a ward or a following wind not of a spell (those draw their own) shows as a turn of the aura every so often
+  for (const k of ['ward', 'haste']) { const b = G.buffs[k]; if (b && !b.id && b.t % 90 < 18 && !p.dead) draw(ctx, 'gear', `fx_aura_${b.el}_${Math.min(2, Math.floor((b.t % 90) / 6))}`, p.x - cx, p.y - cy); }
 }
 export { SLOTS };

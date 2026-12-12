@@ -3,7 +3,7 @@
 // Value plan: back wall on hall[0..2], architecture on [3..5], anything you can stand on carries [6..7] on top.
 import { Img, clamp, lerp } from './px.mjs';
 import { ENV as E } from './palette.mjs';
-import { idx, coursed, dressed, rubble, rubbleSite, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, steps, stepTop, chain, banner, LightMap, shifter, damp, soot, doorLeaf } from './env.mjs';
+import { idx, coursed, dressed, rubble, rubbleSite, stoneRect, heroStone, column, inArch, archD, archRing, archReveal, steps, stepTop, chain, banner, LightMap, shifter, damp, soot, candlePools } from './env.mjs';
 import { solidPx } from './road.mjs';
 import { T, TILE } from '../../src/rooms.js';
 
@@ -212,23 +212,22 @@ export function paintHall(room) {
   for (let x = 0; x < W; x++) { const y = 31; if (sp(x, y) && !sp(x, y + 1)) { tiles.px(x, y, Hh[0]); tiles.px(x, y - 1, Hh[2]); tiles.px(x, y - 2, x % 8 < 4 ? Hh[3] : Hh[1]); } }
   const yb0 = 14 * TILE + 15; for (let x = TILE; x < 13 * TILE; x++) { tiles.px(x, yb0, Hh[0]); tiles.px(x, yb0 - 1, Hh[2]); tiles.px(x, yb0 - 2, x % 6 < 3 ? Hh[4] : Hh[1]); }
 
-  // the way in from the gate passage: the great door's leaf swung back against the wall, the night's cold light on the threshold
+  // the way in from the gate passage: the doorway, the night's cold light on the threshold. Its oak leaf is not painted:
+  // the game turns it on its hinge at x = 38 (src/doors.js)
   { const dT = 22 * TILE, N = E.sky;
-    for (let y = dT; y < FL; y++) for (let x = 0; x < 26; x++) back.px(x, y, idx(E.stone, y > FL - 8 ? 2 : x < 10 ? 0 : 1));                    // the gate passage beyond: night-dark
+    for (let y = dT; y < FL; y++) for (let x = 0; x < 38; x++) back.px(x, y, idx(E.stone, y > FL - 8 ? 2 : x < 10 ? 0 : 1));                    // the gate passage beyond: night-dark
     for (let x = 0; x < 44; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : x % 18 === 17 ? 3 : 5)); // the lintel
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(25 - i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                           // the haunch of its arch
-    doorLeaf(back, 26, 38, dT + 2, FL);                                                                                                         // the leaf, swung in and seen nearly edge-on
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(37 - i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                           // the haunch of its arch
     for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(38 + i, y, idx(Hh, i === 0 ? 2 : i === 4 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0))); // the hanging jamb
     lm.region(0, FL, 70, FL + 4, (x, y) => (x < 40 - (y - FL) * 6 ? 0 : 0)); for (let y = FL; y < FL + 5; y++) for (let x = 0; x < 64 - (y - FL) * 5; x++) lm.cool(x, y);   // the night's cold light across the threshold
   }
-  // the gallery's east door, into the library: the same build as the great door, the leaf swung back against the
-  // wall, and candle-warm dark beyond instead of the night
+  // the gallery's east door, into the library: the same build as the great door (its leaf hangs at W - 38), and
+  // candle-warm dark beyond instead of the night
   { const dT = 12 * TILE, Wd = E.wood;
-    for (let y = dT; y < GAL; y++) for (let x = W - 26; x < W; x++) back.px(x, y, idx(Hh, y > GAL - 8 ? 2 : x > W - 10 ? 0 : 1));        // the passage beyond
+    for (let y = dT; y < GAL; y++) for (let x = W - 38; x < W; x++) back.px(x, y, idx(Hh, y > GAL - 8 ? 2 : x > W - 10 ? 0 : 1));        // the passage beyond
     for (let y = dT + 10; y < GAL - 8; y += 9) for (let x = W - 24; x < W - 12; x++) back.px(x, y, Wd[x % 4 === 0 ? 2 : 1]);            // the first shelves of the library, glimpsed
     for (let x = W - 44; x < W; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : x % 18 === 17 ? 3 : 5)); // the lintel
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(W - 26 + i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                  // the haunch of its arch
-    doorLeaf(back, W - 38, W - 26, dT + 2, GAL);
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(W - 38 + i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                  // the haunch of its arch
     for (let y = dT; y < GAL; y++) for (let i = 0; i < 5; i++) back.px(W - 43 + i, y, idx(Hh, i === 4 ? 2 : i === 0 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0)));
   }
   // ============ front: door jambs the hero passes behind
@@ -245,7 +244,13 @@ export function paintHall(room) {
       if (u * side < 0 && Math.abs(side) === 1) return [x + 0.5, y + 0.5, -99]; }                       // the shaft's shadow on the wall
     return null; };
   const LENS = [16, 16, 14, 12, 10, 6];
-  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') { lm.disc(e.x, e.y - 30, [[15, 2], [34, 1]], 1, form); soot(lm, e.x, e.y - 46); lm.region(e.x - 16, e.y, e.x + 16, e.y + 5, (x, y) => (Math.abs(x + 0.5 - e.x) < LENS[y - e.y] ? 1 : 0)); }
+  // A pool is centred on the flame: pixel column e.x, row e.y - 33 (the middle of the flame sprite's hot core).
+  const pool = (L, e) => { L.disc(e.x + 0.5, e.y - 32.5, [[15, 2], [34, 1]], 1, form); L.region(e.x - 16, e.y, e.x + 16, e.y + 5, (x, y) => (Math.abs(x - e.x) < LENS[y - e.y] ? 1 : 0)); };
+  // a flame's inner band stays warm where it meets a moon pool
+  const warmCore = (L, e) => { for (let y = e.y - 48; y < e.y - 16; y++) for (let x = e.x - 16; x <= e.x + 16; x++) if (x >= 0 && x < W && y >= 0 && y < H && Math.hypot(x - e.x, y - (e.y - 33)) <= 15) L.tint[y * W + x] = 0; };
+  const candles = room.ents.filter((e) => e.type === 'candle'), braziers = room.ents.filter((e) => e.type === 'brazier');
+  for (const e of [...candles, ...braziers]) soot(lm, e.x + 1, e.y - 46);   // soot stays on the wall when a candle is broken; its light does not
+  for (const e of braziers) pool(lm, e);
   for (const [cx, y, w] of rings) lm.disc(cx, y + 7, [[w / 2 + 4, 2], [w / 2 + 18, 1]], 0.42, form); // one low pool to a chandelier
   [[70, 156, 0], [196, 156, 1], [330, 156, 3], [470, 156, 2], [596, 156, 4], [700, 156, 1], [846, 156, 0], [960, 156, 3], [120, 66, 2], [540, 66, 1], [900, 66, 4], [1190, 66, 3], [1340, 66, 0], [1500, 66, 1], [1660, 66, 2], [1250, GAL + 16, 1], [1450, GAL + 16, 3], [1600, GAL + 16, 0], [1730, GAL + 16, 4]].forEach(([x, y, k], i) => damp(lm, x, y, k, i % 2 === 1));
   // Moonlight through the great windows: ONE shape to a window. The twin lights leave the foot of the glass, rake west
@@ -255,9 +260,8 @@ export function paintHall(room) {
   for (const cx of [1150, 1290, 1560, 1700]) { const yb = GAL - 28;
     for (let y = yb; y < GAL + 7; y++) { const fl = y - GAL, shift = fl >= 0 ? 14 + fl * 2 : (y - yb) >> 1;
       for (const a0 of [cx - 27, cx + 4]) { const a = a0 - shift, b = a + 23 + (fl > 0 ? fl : 0); for (let x = a; x <= b; x++) { lm.cool(x, y); if (x >= a + 2 && x <= b - 2 && y > yb + 5 && y < GAL + 6) lm.add(x, y, 1); } } } }
-  // a flame's inner band stays warm where it meets a moon pool
-  for (const e of room.ents) if (e.type === 'candle' || e.type === 'brazier') for (let y = e.y - 46; y < e.y + 6; y++) for (let x = e.x - 16; x <= e.x + 16; x++) if (x >= 0 && x < W && y >= 0 && y < H && Math.hypot(x + 0.5 - e.x, y + 0.5 - (e.y - 30)) <= 15) lm.tint[y * W + x] = 0;
+  for (const e of braziers) warmCore(lm, e);
   const sh = shifter([Hh, E.carpet, G, I, E.bronze, E.wood, E.wax, E.verdigris]), tint = [{ from: Hh, to: E.pool }, { from: E.carpet, to: E.carpetPool }];
-  lm.apply(back, sh, tint); lm.apply(tiles, sh, tint);
-  return { back, tiles, front, lights };
+  const pools = candlePools({ back, tiles }, lm, candles, (L, e) => { pool(L, e); warmCore(L, e); }, sh, tint);
+  return { back, tiles, front, lights, pools };
 }

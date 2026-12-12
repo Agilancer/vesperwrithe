@@ -39,41 +39,10 @@ export const RINGS = {
   scholar: { name: "Scholar's Ring", xp: 25, text: 'He learns faster from each fight.' },
 };
 
-// Spells. el = fire ice storm holy dark blood wind earth; kind decides how it flies:
-// bolt (straight), orb (slow, seeks), lance (fast, pierces), wave (runs along the ground), rain (falls ahead of him),
-// pillar (erupts under the nearest), nova (a ring about him), ward (a guard for a time), mend (heals), haste (quickens)
-export const SPELLS = {
-  ember: { name: 'Ember', el: 'fire', kind: 'bolt', mp: 4, pow: 8, text: 'A thrown coal.' },
-  cinderrain: { name: 'Cinder Rain', el: 'fire', kind: 'rain', mp: 10, pow: 7, text: 'Hot ash falls ahead of him.' },
-  pyre: { name: 'Pyre', el: 'fire', kind: 'pillar', mp: 12, pow: 18, text: 'Fire stands up under the nearest of them.' },
-  coalring: { name: 'Ring of Coals', el: 'fire', kind: 'nova', mp: 14, pow: 14, text: 'A burning ring bursts outward.' },
-  frostshard: { name: 'Frost Shard', el: 'ice', kind: 'bolt', mp: 4, pow: 7, slow: 90, text: 'A splinter of ice. It slows them.' },
-  rimelance: { name: 'Rime Lance', el: 'ice', kind: 'lance', mp: 9, pow: 12, slow: 60, text: 'A spear of frost through all in its path.' },
-  hailfall: { name: 'Hailfall', el: 'ice', kind: 'rain', mp: 11, pow: 8, slow: 60, text: 'Hail comes down hard.' },
-  wintersbreath: { name: "Winter's Breath", el: 'ice', kind: 'wave', mp: 10, pow: 10, slow: 150, text: 'Cold runs along the floor.' },
-  spark: { name: 'Spark', el: 'storm', kind: 'bolt', mp: 3, pow: 6, text: 'Quick and cheap.' },
-  bellchain: { name: 'Chain of Bells', el: 'storm', kind: 'lance', mp: 10, pow: 14, text: 'Lightning that rings from one to the next.' },
-  stormcall: { name: 'Stormcall', el: 'storm', kind: 'pillar', mp: 13, pow: 20, text: 'The sky answers.' },
-  thunderring: { name: 'Thunder Ring', el: 'storm', kind: 'nova', mp: 15, pow: 16, text: 'A clap that throws them back.' },
-  vesperlight: { name: 'Vesper Light', el: 'holy', kind: 'orb', mp: 6, pow: 10, text: 'A slow light that finds the dead.' },
-  sanctus: { name: 'Sanctus', el: 'holy', kind: 'nova', mp: 16, pow: 20, text: 'The evening bell, struck once.' },
-  benediction: { name: 'Benediction', el: 'holy', kind: 'mend', mp: 12, pow: 24, text: 'Closes his wounds.' },
-  haloward: { name: 'Halo Ward', el: 'holy', kind: 'ward', mp: 10, pow: 6, time: 600, text: 'A ring of light turns blows aside.' },
-  shadebolt: { name: 'Shade Bolt', el: 'dark', kind: 'bolt', mp: 5, pow: 10, text: 'A cold dart of night.' },
-  nighttide: { name: 'Night Tide', el: 'dark', kind: 'wave', mp: 11, pow: 13, text: 'A low black wave.' },
-  gravehands: { name: 'Grave Hands', el: 'dark', kind: 'pillar', mp: 12, pow: 16, slow: 120, text: 'The earth takes hold of them.' },
-  umbralorb: { name: 'Umbral Orb', el: 'dark', kind: 'orb', mp: 8, pow: 14, text: 'It drifts, and it does not miss.' },
-  bloodneedle: { name: 'Blood Needle', el: 'blood', kind: 'lance', mp: 6, pow: 9, leech: 1, text: 'What it draws, he keeps.' },
-  crimsonrain: { name: 'Crimson Rain', el: 'blood', kind: 'rain', mp: 12, pow: 9, leech: 1, text: 'A red shower.' },
-  leech: { name: 'Leech', el: 'blood', kind: 'orb', mp: 9, pow: 10, leech: 4, text: 'It comes back to him fat.' },
-  sanguineward: { name: 'Sanguine Ward', el: 'blood', kind: 'ward', mp: 12, pow: 4, time: 600, thorns: 6, text: 'Whoever strikes him bleeds for it.' },
-  gust: { name: 'Gust', el: 'wind', kind: 'wave', mp: 5, pow: 4, push: 4, text: 'Shoves them back along the floor.' },
-  razorwind: { name: 'Razor Wind', el: 'wind', kind: 'lance', mp: 8, pow: 11, text: 'A thin, fast edge of air.' },
-  tailwind: { name: 'Tailwind', el: 'wind', kind: 'haste', mp: 10, pow: 0.5, time: 600, text: 'He runs with the wind behind him.' },
-  stonefist: { name: 'Stone Fist', el: 'earth', kind: 'bolt', mp: 7, pow: 15, heavy: true, text: 'A flung block. Slow, and it hurts.' },
-  tremor: { name: 'Tremor', el: 'earth', kind: 'wave', mp: 12, pow: 15, text: 'The flags heave in a line.' },
-  bulwark: { name: 'Bulwark', el: 'earth', kind: 'ward', mp: 10, pow: 10, time: 480, text: 'Stone about him. Slow to break.' },
-};
+// Spells: the thirty of them live in spells.js (data) and spellfx.js (how they look and act); re-exported here so
+// every table of things he can own is still reached through this file.
+import { SPELLS } from './spells.js';
+export { SPELLS };
 
 // Familiars. kind: strike (flies at his shoulder and dives on them), shoot (hovers and looses bolts),
 // ground (runs at his heels and bites), aid (never fights: it gives something). cd = ticks between acts.
