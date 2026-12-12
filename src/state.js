@@ -1,7 +1,8 @@
 // Shared game state and tuning. One object, imported everywhere.
 export const VH = 270;                 // logical screen height in pixels; width follows the window's aspect
 export const G = {
-  vw: 480, vh: VH, tick: 0, freeze: 0, shake: 0, cam: { x: 0, y: 0 },
+  vw: 480, vh: VH, ww: 640, wh: 360, wide: false, boss: null, tick: 0,   // vw x vh: the HUD's screen; ww x wh: the world's (main.js)
+  freeze: 0, shake: 0, cam: { x: 0, y: 0 },
   room: null, roomId: '', ents: [], enemies: [], drops: [], parts: [], gibs: [], decals: [], wallDecals: [], nums: [], fx: [],
   shots: [], mfx: [], buffs: {}, fam: null, castCd: 0,
   player: null, save: null, paused: false, menu: null, banner: null, msg: null, time: 0,
