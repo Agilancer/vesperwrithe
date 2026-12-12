@@ -21,6 +21,7 @@ const T = 16, MEAT = ['#4e1e2e', '#7c3a40', '#a8605a', '#cc8c7a'], WOOD = ['#2b1
 const GUARD = { hone: 1, wake: 1, berserk: 1 };
 const FAST = { walk: 1, chopUp: 1, chopBack: 1, throwUp: 1, throw: 1 };
 const STEPS = [[6, 11], [13, 18], [20, 25], [28, 33], [36, 41]];
+const ZIG = [[6, 11], [15, 21], [7, 12], [17, 23], [9, 14]];   // the east racks, wall-out-wall-out-wall
 
 const nm = (e, a) => (e.p2 && a !== 'hone' && a !== 'wake' && a !== 'berserk' && a !== 'death' && !a.endsWith('2') ? a + '2' : a);
 const pt = (e, F, name) => { const an = F.an(e), q = an && an.pt && an.pt[name] && an.pt[name][F.frame(e)]; return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
@@ -92,9 +93,12 @@ export default {
   arena(r, A) {
     const W = A.W, F0 = A.floor;
     // the shelves: ledges climbing from both ends four rows a step, as many as the height gives room for, the middle of
-    // the floor left open
+    // the floor left open. The west racks climb as a stair; the east racks zig-zag, out over the floor and back to the
+    // wall and out again, so the two walls climb differently (and unlike any other arena's ledges)
     let edge = 4;
-    STEPS.forEach(([a, b], i) => { const y = F0 - 4 * (i + 1); if (y - 4 < 2 || b >= W / 2 - 5) return; A.plat(a, b, y); A.plat(W - 1 - b, W - 1 - a, y); edge = b; A.feat('feat2', Math.round((a + b) / 2), y); A.feat('feat2', W - 1 - Math.round((a + b) / 2), y); });
+    STEPS.forEach(([a, b], i) => { const y = F0 - 4 * (i + 1); if (y - 4 < 2) return;
+      if (b < W / 2 - 5) { A.plat(a, b, y); A.feat('feat2', Math.round((a + b) / 2), y); edge = Math.max(edge, b); }
+      const [c, d] = ZIG[i]; if (d < W / 2 - 5) { A.plat(W - 1 - d, W - 1 - c, y); A.feat('feat2', W - 1 - Math.round((c + d) / 2), y); edge = Math.max(edge, d); } });
     // the stores along the back wall: the great tun by each end, the bottle racks, casks, barrels, sacks and crates
     A.feat('feat5', 8, F0); A.feat('feat5', W - 9, F0);
     A.feat('feat3', 14, F0); A.feat('feat3', W - 15, F0);

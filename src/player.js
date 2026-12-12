@@ -11,7 +11,7 @@ import { DYES } from './kit.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
-import { floorAt, wallAt, solid, tile } from './world.js';
+import { floorAt, wallAt, solid, tile, treadDy } from './world.js';
 import { T, TILE } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood } from './fx.js';
@@ -398,6 +398,7 @@ export function drawPlayer(ctx, cx, cy) {
   const b = hbox(p); if (G.ents.some((e) => e.type === 'bar' && e.kind === 'grate' && e.open && b[0] < (e.x1 + 1) * TILE + 4 && b[0] + b[2] > e.x0 * TILE - 4)) { for (let i = 0; i < 7; i++) { const a = G.tick * 0.2 + i; ctx.fillStyle = i & 1 ? '#c2e2ff' : '#74a8e8'; ctx.fillRect(Math.round(p.x - cx + Math.sin(a) * 6 - 4), Math.round(p.y - cy - 8 - i * 6), 8, 4); } return; }
   for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= GAP - 4) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has left it behind
   if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch') return;
+  cy -= p.onGround ? Math.round(treadDy(p.x, p.y)) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it
   drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
 }

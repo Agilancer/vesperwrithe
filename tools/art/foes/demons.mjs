@@ -323,9 +323,12 @@ const gaBase = { hip: [0, 9], lean: 30, curl: 14, an: [40, 30], af: [30, 30], fn
 // Long and grey as a hanged man, an iron cage locked over its head, chains wound round it and a hooked chain in its
 // fist: swung over in a great arc, or swept low along the floor
 const CF = E.drown;
+// a chain link: every other one face-on (an open ring, its hole dark) and edge-on (a bright bar), so the chain reads as
+// links and not as a smear of dots against his skin
+const link = (k, q, j) => { if (j % 2) { k.dot(q, IRN[4], 3, 3); k.px(q, IRN[0]); } else k.dot(q, IRN[5], 2, 1); };
 function hookChain(k, h, p) {
   const ca = p.ca ?? 95, cl = p.cl ?? 26, cb = p.cb ?? 30, end = add(h, ray(ca), cl), m = add(add(h, ray(ca - cb), cl * 0.55), [0, p.sag || 0]), pts = bez(h, m, end, 12);
-  pts.forEach((q, j) => { if (j) k.dot(q, IRN[j % 2 ? 4 : 2], j % 2 ? 2 : 1, j % 2 ? 1 : 2); });
+  pts.forEach((q, j) => { if (j) link(k, q, j); });
   const u = unit(pts[11], end), n = perp(u); k.tube([end, add(end, u, 3), add(add(end, u, 4.5), n, 3), add(add(end, u, 2.5), n, 5)], [2, 1.8, 1.4, 0.8], IRN, { i: 4 });
   if (p.sm) k.smear(p.sm, [1, 2.5, 4]);
 }
@@ -334,7 +337,7 @@ const CHAINF = {
   tw: [9, 8, 12.5], aw: [4, 3.2, 2.8], lw: [5.2, 4, 3],
   R: { body: CF, arm: CF, leg: CF, skin: CF }, sep: CF[0],
   lower: (k, g, p) => { const f = g.at(0.5, 0); k.poly([add(f, [-4, -1]), add(f, [4, -1]), add(f, [3 + (p.sw || 0), 8]), add(f, [0, 6]), add(f, [-3.5 + (p.sw || 0), 9])], ZOMBIE.rag, { i: 2 }); },
-  mid: (k, g) => { for (const [a, b] of [[[2, -4], [9, 4]], [[8, -4], [15, 4]], [[13, -3.5], [17, 3.5]]]) { const A = g.at(...a), B = g.at(...b); for (let j = 0; j <= 6; j++) k.dot(vlerp(A, B, j / 6), IRN[j % 2 ? 4 : 2], j % 2 ? 2 : 1, j % 2 ? 1 : 2); } },
+  mid: (k, g) => { for (const [a, b] of [[[2, -4], [9, 4]], [[8, -4], [15, 4]], [[13, -3.5], [17, 3.5]]]) { const A = g.at(...a), B = g.at(...b); for (let j = 0; j <= 4; j++) link(k, vlerp(A, B, j / 4), j); } },
   head: (k, g, p) => { const L = loc(g.head, (p.ha || 0) + (p.lean || 0) * 0.4);
     k.ball(L(0, -0.5), 3.8, 4.4, CF, { i: 3, hi: true }); k.poly([L(1, -1.5), L(4.6, 0), L(4, 3.2), L(1, 3.6)], CF, { i: 3 });
     k.dot(L(2.6, -0.6), E.ink[0], 2, 2); k.px(L(3, -0.6), HF[4]); k.line(L(1.5, 2.4), L(4, 2.2), E.ink[1]);
