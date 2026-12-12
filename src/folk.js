@@ -25,7 +25,7 @@ function play(e, name) { e.clip = name; e.f = 0; e.ft = 0; }
 function step(e, C) {
   e.ft++; if (e.ft < C.dur[e.f]) return null;
   e.ft = 0; e.f++;
-  if (e.f >= C.frames.length) { if (C.loop) { e.f = 0; return C.ev ? C.ev[0] || null : null; } e.f = C.frames.length - 1; return 'end'; }
+  if (e.f >= C.frames.length) { if (C.loop) { e.f = 0; return (C.ev && C.ev[0]) || 'wrap'; } e.f = C.frames.length - 1; return 'end'; }
   return C.ev ? C.ev[e.f] || null : null;
 }
 
@@ -89,11 +89,11 @@ function updateSmith(e) {
   if (e.mode !== 'work' && !near({ x: e.sx, y: e.y }, 96)) { e.mode = 'work'; startStep(e); }
   if (e.mode !== 'work' && p) e.face = p.x < e.sx ? -1 : 1;
   const ev = step(e, C), F = frameMeta('folk_smith', C.frames[e.f]);
-  if (ev && ev !== 'end') smithEvent(e, ev, F);
+  if (ev && ev !== 'end' && ev !== 'wrap') smithEvent(e, ev, F);
   if (name === 'walk' && e.mode === 'work') {
     e.sx += Math.sign(e.to - e.sx) * Math.min(Math.abs(e.to - e.sx), C.move || 0.75);
     if (Math.abs(e.to - e.sx) < 0.01) { e.sx = e.to; e.face = FACE[SCRIPT[e.si][1]]; nextStep(e); }
-  } else if (ev === 'end') {
+  } else if (ev === 'end' || (ev === 'wrap' && e.mode === 'work')) {
     if (e.mode === 'greet') play(e, 'idleProud');
     else { if (name === 'draw') e.bar = 'held'; if (name === 'reheat') e.bar = 'coals'; nextStep(e); }
   }
@@ -153,7 +153,8 @@ function drawSmith(ctx, e, cx, cy) {
   for (let i = 0; i < 7; i++) { const b = ((G.tick >> 2) + i * 5) % 9; ctx.fillStyle = b < 2 || pumpLow ? '#ffd850' : b < 5 ? '#ff9a28' : '#c83a0c'; ctx.fillRect(Math.round(cxl - 9 + i * 3 - cx), Math.round(e.y - 27 - (i & 1) - cy), 2, 1); }
   // the bellows breathe under his hand, and the lever he hauls on
   draw(ctx, 'folk_smith', 'bellows_' + (pumpLow ? 2 : e.clip === 'pump' ? 1 : 0), x0 + SMITHY.bellows[0] - cx, e.y + SMITHY.bellows[1] - cy);
-  { const pv = [x0 + SMITHY.lever[0], e.y + SMITHY.lever[1]], hd = e.clip === 'pump' && F.hand ? [X(F.hand[0]), e.y + F.hand[1]] : [pv[0] + 16, pv[1] + 6];
+  { const pv = [x0 + SMITHY.lever[0], e.y + SMITHY.lever[1]], hd = e.clip === 'pump' && F.hand ? [X(F.hand[0]), e.y + F.hand[1]] : [pv[0] + 72, pv[1] + 18];
+    { const k = [pv[0] + (hd[0] - pv[0]) * 0.3, pv[1] + (hd[1] - pv[1]) * 0.3], bt = [x0 + SMITHY.bellows[0] - 12, e.y + SMITHY.bellows[1] - (pumpLow ? 3 : 6)]; ctx.fillStyle = '#4f4e62'; for (let y = Math.round(k[1]); y < bt[1]; y += 2) ctx.fillRect(Math.round(k[0] + (bt[0] - k[0]) * ((y - k[1]) / Math.max(1, bt[1] - k[1])) - cx), y - cy, 1, 1); }
     ctx.fillStyle = '#3a2418'; const n = Math.ceil(Math.hypot(hd[0] - pv[0], hd[1] - pv[1])); for (let i = 0; i <= n; i++) { const t = i / n; ctx.fillRect(Math.round(pv[0] + (hd[0] - pv[0]) * t - cx), Math.round(pv[1] + (hd[1] - pv[1]) * t - cy), 2, 2); }
     ctx.fillStyle = '#6c4a2a'; ctx.fillRect(Math.round(pv[0] - cx) - 1, Math.round(pv[1] - cy) - 1, 3, 3); }
   // the bar in the coals, the finished pieces on the rack, the hammer at rest on the anvil

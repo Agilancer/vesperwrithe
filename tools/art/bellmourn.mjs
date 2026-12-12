@@ -235,10 +235,11 @@ function paintSmithy(room) {
   coursed(b, fx0, fy, 56, 26, A.crimson, { bh: 5, bw: 10, base: 1, seed: 11, gy: 0 });
   block(b, fx0 - 2, fy - 3, 60, 3, S, 4); rect(b, fx0 + 26, fy - 2, 22, 2, F.black[1]);
   for (let j = 0; j < 30; j++) { const hw = 14 + Math.round(j * 0.7); for (let k = -hw; k < hw; k++) b.px(fx0 + 38 + k, fy - 60 + j, j === 29 ? IR[1] : IR[k < -hw + 2 ? 1 : (k + j) % 9 === 0 ? 1 : 2]); }
-  coursed(b, fx0 + 28, 30, 20, fy - 60 - 30, A.crimson, { bh: 5, bw: 10, base: 1, seed: 13 }); block(b, fx0 + 25, 26, 26, 4, S, 4); P.smoke.push([fx0 + 38, 24]);
+  const ct = y0 - 190; coursed(b, fx0 + 28, ct, 20, fy - 60 - ct, A.crimson, { bh: 5, bw: 10, base: 1, seed: 13 }); block(b, fx0 + 25, ct - 4, 26, 4, S, 4); P.smoke.push([fx0 + 38, ct - 6]);
   P.lm.disc(SMITHY.coals[0], y0 + SMITHY.coals[1], [[18, 2], [40, 1]], 0.9);
   // the bellows' post and the lever's bearing (the lever and bellows themselves move: the game draws them)
-  rect(b, SMITHY.lever[0] - 2, y0 + SMITHY.lever[1], 4, -SMITHY.lever[1] - 22, W[1]); rect(b, SMITHY.lever[0] + 1, y0 + SMITHY.lever[1], 1, -SMITHY.lever[1] - 22, W[3]);
+  rect(b, SMITHY.lever[0] - 2, y0 + SMITHY.lever[1], 4, -SMITHY.lever[1], W[1]); rect(b, SMITHY.lever[0] + 1, y0 + SMITHY.lever[1], 1, -SMITHY.lever[1], W[3]);
+  for (const lx of [SMITHY.bellows[0] - 22, SMITHY.bellows[0] - 6]) { rect(b, lx, y0 + SMITHY.bellows[1] + 6, 3, -SMITHY.bellows[1] - 6, W[1]); } rect(b, SMITHY.bellows[0] - 24, y0 + SMITHY.bellows[1] + 6, 24, 2, W[3]);   // the bellows' trestle
   // the anvil ("Patience") on its stump
   const ax = SMITHY.anvil + 18; planks(b, ax - 9, y0 - 14, 18, 14, E.bark, 2, 4, true, 3); rect(b, ax - 10, y0 - 14, 20, 2, W[4]);
   for (const [dx, w, dy, h] of [[-8, 16, -18, 4], [-12, 26, -22, 4], [-14, 8, -24, 2]]) block(b, ax + dx, y0 + dy, w, h, IR, 2);
@@ -287,7 +288,7 @@ function paintCathedral(room) {
   // the churchyard's edge: a lamp at each end, a gravestone or two, the sexton's barrow
   lamp(P, 2 * TILE + 8); lamp(P, 37 * TILE + 8);
   for (const [gx, h] of [[30 * TILE, 22], [34 * TILE, 18]]) { for (let j = 0; j < h; j++) { const hw = j < 5 ? Math.round(Math.sqrt(25 - (5 - j) ** 2)) + 1 : 6; for (let k = -hw; k < hw; k++) b.px(gx + k, y0 - h + j, S[k < -hw + 2 ? 2 : 4]); } }
-  for (let i = 0; i < 3; i++) planks(b, 26 * TILE + i * 6, y0 - 40 - i * 2, 34, 12, E.bark, 1, 34, true, i);   // Silas's coffins, stacked
+  for (let i = 0; i < 3; i++) { const cx0 = 24 * TILE + i * 4, cy0 = y0 - 11 * (i + 1); for (let j = 0; j < 10; j++) { const hw = j < 4 ? 14 + j : 18 - (j - 4) * 0.6; for (let k = 0; k < hw * 2; k++) b.px(cx0 + 18 - hw + k, cy0 + j, j === 0 ? E.bark[3] : k < 2 ? E.bark[0] : E.bark[j < 3 ? 2 : 1]); } }   // Silas's coffins, stacked in the yard
   street(P);
   return finish(P);
 }
@@ -345,7 +346,9 @@ function paintLodge(room) {
   windowAt(P, 9 * TILE, 5 * TILE, 18, 22, { lit: false, spill: false });
   // the gallery's boards and rail, the bed, a chest, a stool
   boards(P, 1, 16, 12); for (let x = TILE; x < 17 * TILE; x += 14) rect(b, x, gy + 6, 2, y0 - gy - 6, W[0]);
-  planks(b, 2 * TILE, gy - 16, 44, 10, A.crimson, 2, 44, true, 2); rect(b, 2 * TILE, gy - 18, 44, 3, A.linen[3]); rect(b, 2 * TILE, gy - 20, 10, 4, A.linen[4]); rect(b, 2 * TILE - 3, gy - 26, 3, 26, W[2]); rect(b, 2 * TILE + 44, gy - 16, 3, 16, W[2]);
+  { const bx = 4 * TILE; planks(b, bx, gy - 16, 48, 10, A.crimson, 2, 48, true, 2); rect(b, bx, gy - 18, 48, 3, A.linen[3]); rect(b, bx + 2, gy - 22, 12, 5, A.linen[4]); rect(b, bx - 3, gy - 30, 4, 30, W[2]); rect(b, bx - 3, gy - 30, 4, 1, W[4]); rect(b, bx + 48, gy - 18, 4, 18, W[2]); for (let k = 0; k < 40; k += 4) b.px(bx + 6 + k, gy - 13, A.crimson[3]); }
+  rect(b, 1 * TILE + 6, gy - 70, 70, 3, W[3]); for (const [k, R] of [[4, A.jade], [12, A.crimson], [20, F.ochre]]) { rect(b, TILE + 6 + k, gy - 78, 5, 8, R[2]); rect(b, TILE + 7 + k, gy - 77, 2, 3, R[4]); } planks(b, TILE + 36, gy - 80, 10, 10, W, 3, 3, true, 9); rect(b, TILE + 54, gy - 76, 12, 6, F.cream[2]);
+  rect(b, 14 * TILE, gy - 60, 3, 3, W[4]); for (let j = 0; j < 30; j++) rect(b, 14 * TILE - 4 + Math.round(j * 0.1), gy - 57 + j, 10 + Math.round(j * 0.2), 1, j % 7 === 6 ? H.leather[1] : H.leather[2]);   // a travelling cloak on its peg
   planks(b, 12 * TILE, gy - 14, 24, 14, W, 3, 6, false, 3); rect(b, 12 * TILE, gy - 14, 24, 1, W[5]); rect(b, 12 * TILE + 11, gy - 10, 3, 3, E.gold[4]);
   // the stair down: treads drawn along the slope, a rail
   for (let i = 0; i < 11; i++) { const x = (17 + i) * TILE, y = (12 + i) * TILE; for (let k = 0; k < TILE; k++) { rect(t, x + k, y + k, 1, 4, W[k < 2 ? 4 : 3]); rect(t, x + k, y + k + 4, 1, 2, W[1]); } }

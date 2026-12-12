@@ -26,20 +26,21 @@ const F = FL;   // the floor row of a one-cell room
 // Facing: at the forge he faces left (west), everywhere else right. Shared by the painter and src/folk.js.
 export const SMITHY = {
   forge: 26 * TILE, anvil: 26 * TILE + 40, trough: 26 * TILE + 92, rack: 26 * TILE + 142,
-  coals: [26 * TILE - 20, F * TILE - 27], bellows: [26 * TILE - 34, F * TILE - 30], lever: [26 * TILE - 22, F * TILE - 78],
-  anvilTop: [26 * TILE + 58, F * TILE - 24], water: [26 * TILE + 110, F * TILE - 14], hooks: [26 * TILE + 158, F * TILE - 40],
+  // x from the room's west edge, y up from the floor (negative)
+  coals: [26 * TILE - 20, -27], bellows: [26 * TILE - 66, -18], lever: [26 * TILE - 88, -70],
+  anvilTop: [26 * TILE + 58, -24], water: [26 * TILE + 110, -14], hooks: [26 * TILE + 158, -40],
 };
 
 // ---------------------------------------------------------------- where he wakes
 {
-  const r = town('bellmourn_lodge', 'The Tolling Bell', 40, 25, 0, 1, 1, 1, { start: [5 * TILE + 8, 12 * TILE], inside: true });
+  const r = town('bellmourn_lodge', 'The Tolling Bell', 40, 25, 0, 1, 1, 1, { start: [8 * TILE + 8, 12 * TILE], inside: true });
   r.solid(0, 0, 39, 1);                         // the roof timbers
   r.solid(0, 2, 0, F - 1);                      // the west wall
   r.solid(39, 2, 39, 17);                       // the east wall over the door
   r.plat(1, 16, 12);                            // the gallery's boards: his bed is up here
   r.down(17, 12, 11);                           // the stair down to the stable floor
-  r.ent('candle', 3, 12); r.ent('candle', 14, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
-  r.ent('sign', 5, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
+  r.ent('candle', 2, 12); r.ent('candle', 11, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
+  r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
   r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2 } });
 }
 // ---------------------------------------------------------------- the market street
