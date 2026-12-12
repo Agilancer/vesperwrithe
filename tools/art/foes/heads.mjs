@@ -383,7 +383,7 @@ const KINDS = {
     A.hurt = { frames: [kf(3, { open: 0 }), kf(8, { open: 0.2 })] };
     A.death = { blink: 20, frames: [kf(4, { open: 1, look: -1 }), kf(5, { open: 1, burst: 0.01 }), kf(5, { open: 1, burst: 0.4 }), kf(20, { open: 1, burst: 0.7 })] };
     return A; } },
-  cherub: { name: 'Plaster Cherub', draw: cherub, anims() {
+  putto: { name: 'Gilded Putto', draw: cherub, anims() {
     const A = {}, beat = [44, 14, -16, 14]; A.idle = { loop: true, frames: beat.map((wa) => kf(4, { wa })) }; A.walk = { loop: true, frames: beat.map((wa) => kf(3, { wa })) };
     // it climbs, wings wide, and giggles (the tell), then folds its wings and swoops
     A.rear = { frames: [kf(6, { wa: 50, o: 1 }), kf(6, { wa: -10, o: 1 }), kf(6, { wa: 56, o: 1 }), kf(4, { wa: 30, o: 1 })] };

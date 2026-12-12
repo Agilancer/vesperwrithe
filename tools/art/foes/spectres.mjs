@@ -329,7 +329,7 @@ KINDS.shroud = {
 
 // ---- Phantom Scribe: a hunched clerk's ghost in a scholar's gown and cap, a quill and an inkhorn. It flicks the pen
 // and blots of ink fly and spatter where they land
-KINDS.scribe = {
+KINDS.inkshade = {
   name: 'Phantom Scribe',
   kit: { d: { ...GD0, T: 15 }, R: GH, robe: EB, sleeve: EB, hand: GH, tw: [10, 9, 10, 9], tail: [18, 12], tailR: EB,
     head: (L, c, p, s) => { haired(GH, GH, { long: 3, eye: SO[4] })(L, c, p, s); L.rect(Math.round(c[0] - 4), Math.round(c[1] - 5), 8, 2, INK); L.rect(Math.round(c[0] - 3), Math.round(c[1] - 6), 6, 1, EB[2]); dot(L, [c[0] + 4, c[1] - 6], EB[3], 2, 1); },

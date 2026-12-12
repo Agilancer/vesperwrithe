@@ -19,7 +19,7 @@ const K = {
   fettered: { name: 'Fettered Soul', areas: ['oubliette', 'ossuary', 'keep'], hp: 22, atk: 10, def: 0, xp: 13, gold: [2, 8], w: 7, h: 46, ...AIR, bits: VIOL },
   waltzer: { name: 'Ballroom Shade', areas: ['mirrors', 'keep', 'chapel'], hp: 20, atk: 10, def: 0, xp: 13, gold: [4, 10], w: 9, h: 46, ...AIR, spawn: 'edge', bits: ['#692b3f', '#a75359', '#db897b', '#f7c3a7'] },
   shroud: { name: 'Winding Sheet', areas: ['stacks', 'chapel', 'oubliette', 'mirrors', 'cloister'], hp: 14, atk: 9, def: 0, xp: 10, gold: [1, 6], w: 9, h: 40, ...AIR, spawn: 'ceiling', bits: ['#554037', '#8c7454', '#c2a878', '#eadaac'] },
-  scribe: { name: 'Phantom Scribe', areas: ['stacks', 'cloister', 'chapel'], hp: 16, atk: 8, def: 0, xp: 11, gold: [3, 8], w: 7, h: 40, ...AIR },
+  inkshade: { name: 'Phantom Scribe', areas: ['stacks', 'cloister', 'chapel'], hp: 16, atk: 8, def: 0, xp: 11, gold: [3, 8], w: 7, h: 40, ...AIR },
   corpsecandle: { name: 'Corpse Candle', areas: ['ossuary', 'oubliette', 'chapel', 'stacks', 'spire'], hp: 6, atk: 8, def: 0, xp: 5, gold: [0, 2], w: 6, h: 22, ...AIR, touch: 0, bits: ['#12485a', '#228480', '#56c8ac', '#b6f8e0'] },
 };
 
@@ -164,7 +164,7 @@ AI.shroud = {
 };
 
 // keeps to a corner of the room; dips its pen and flicks ink, and the blots spatter where they land
-AI.scribe = (e, F) => {
+AI.inkshade = (e, F) => {
   if (e.state === 'flick') {
     stop(e); const q = loosed(e, F);
     if (q) { const p = F.p; for (let i = 0; i < 3; i++) { const t = 34 + i * 7, [vx, vy] = lob(q[0], q[1], p.x + (i - 1) * 20, p.y, t, 0.14); const s = missile(e, F, 'ink', { x: q[0], y: q[1], vx: F.clamp(vx, -3.4, 3.4), vy, g: 0.14, r: 3, life: 160, dmg: Math.ceil(F.st(e).atk * 0.7) }); s.onEnd = splat; s.src = e; } F.sfx('swing'); }

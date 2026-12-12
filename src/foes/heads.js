@@ -18,7 +18,7 @@ const K = {
   plaguebeak: { name: 'Plague Beak', areas: ['oubliette', 'stacks', 'ossuary', 'observatory'], hp: 16, atk: 11, def: 1, xp: 12, gold: [2, 8], w: 7, h: 24, ...AIR, bits: ['#160c17', '#3c2734', '#8c7454', '#c2a878'], weak: ['fire', 'slash'] },
   janus: { name: 'Janus Head', areas: ['observatory', 'mirrors', 'keep', 'spire'], hp: 34, atk: 11, def: 1, xp: 20, gold: [5, 14], w: 9, h: 26, ...AIR, rare: true, bloodless: true, bits: ['#82382d', '#d88a5b', '#2e6c94', '#8cc4d2'], weak: ['storm', 'holy'], resist: ['fire', 'ice'] },
   gazehead: { name: 'Cyclops Head', areas: ['observatory', 'mirrors', 'clock', 'keep'], hp: 24, atk: 12, def: 0, xp: 16, gold: [3, 10], w: 9, h: 28, ...AIR, bits: ['#4c3e58', '#7a6c84', '#a89cac', '#d8d0d4'], weak: ['thrust', 'stab', 'holy'], resist: ['dark'] },
-  cherub: { name: 'Plaster Cherub', areas: ['chapel', 'cloister', 'spire', 'observatory'], hp: 10, atk: 7, def: 0, xp: 7, gold: [1, 4], w: 8, h: 22, ...AIR, bloodless: true, bits: MARBLE, weak: ['crush'], resist: ['holy'] },
+  putto: { name: 'Gilded Putto', areas: ['chapel', 'cloister', 'spire', 'observatory'], hp: 10, atk: 7, def: 0, xp: 7, gold: [1, 4], w: 8, h: 22, ...AIR, bloodless: true, bits: MARBLE, weak: ['crush'], resist: ['holy'] },
   crownhead: { name: "Dead King's Head", areas: ['keep', 'armoury', 'mirrors', 'spire'], hp: 26, atk: 10, def: 1, xp: 16, gold: [6, 16], w: 8, h: 30, ...AIR, bits: ['#4c3e58', '#7a6c84', '#a8721c', '#f7d868'], weak: ['holy', 'fire'], resist: ['dark'] },
   rollingbust: { name: 'Marble Bust', areas: ['mirrors', 'stacks', 'keep', 'cloister', 'armoury'], hp: 34, atk: 13, def: 3, xp: 18, gold: [3, 10], w: 10, h: 30, spawn: 'edge', bloodless: true, bits: MARBLE, weak: ['crush', 'storm'], resist: ['slash', 'thrust', 'stab'] },
 };
@@ -177,7 +177,7 @@ AI.gazehead = {
 function reach(e, F) { if (e.bxAt === e.anim) return; e.bxAt = e.anim; let x = e.x; const y = e.y - 15; for (let i = 0; i < 40 && !F.solid(x + e.face * 8, y); i++) x += e.face * 8; e.bx = x; }
 
 // flutters about you giggling; climbs, wings wide (the tell), then folds them and swoops down through you and up
-AI.cherub = (e, F) => {
+AI.putto = (e, F) => {
   if (e.state === 'rear') { e.vx *= 0.8; e.vy = -0.5; F.move(e); if (F.done(e)) { e.state = 'swoop'; e.run = 0; e.sx0 = e.x; e.sy0 = e.y; e.dir = e.face; e.dip = Math.max(30, F.p.y - 14 - e.y); play(e, F, 'swoop'); F.sfx('dash'); } return; }
   if (e.state === 'swoop') {
     e.run++; const t = e.run / 54, nx = e.sx0 + e.dir * 190 * t, ny = e.sy0 + Math.sin(t * Math.PI) * e.dip;
@@ -238,5 +238,5 @@ const ROLL = [-12, -26, 24, 26];
 const fam = family('heads', 'The Severed Choir', K, AI, { deathSfx: 'thud' });
 const die0 = fam.die;
 // the heads that fly fall still where they die; the gorgon's stone and the cherub's plaster go with a crack
-fam.die = (e, F) => { e.vx = e.vy = 0; const r = die0(e, F); if (e.kind === 'gorgon' || e.kind === 'cherub' || e.kind === 'rollingbust' || e.kind === 'bellhead') { F.sfx('door'); F.shake(2); } if (e.kind === 'spithead') F.sfx('squelch'); return r; };
+fam.die = (e, F) => { e.vx = e.vy = 0; const r = die0(e, F); if (e.kind === 'gorgon' || e.kind === 'putto' || e.kind === 'rollingbust' || e.kind === 'bellhead') { F.sfx('door'); F.shake(2); } if (e.kind === 'spithead') F.sfx('squelch'); return r; };
 export default fam;
