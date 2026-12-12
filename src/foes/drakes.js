@@ -24,7 +24,7 @@ export default family('drakes', 'The Scaled', {
     },
     hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { guard: (q) => q.state === 'guard' && fromFront(q, F) && a.cls !== 'heavy' }),
   },
-  javelineer: {
+  lizjavelin: {
     name: 'Lizard Javelineer', areas: ['ramparts', 'menagerie'], hp: 20, atk: 9, def: 1, xp: 12, gold: [2, 6], w: 7, h: 50, spawn: 'edge', weak: COLD,
     shots: { javelin: { n: 1, angles: true } },
     // keeps a long throw away, draws back and lets fly; the javelins stand where they land

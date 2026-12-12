@@ -199,8 +199,8 @@ export default family('demons', 'The Infernal', {
       stroll(e, F, 40);
     },
   },
-  gargoyle: {
-    name: 'Gargoyle', areas: ['keep', 'spire'], hp: 34, atk: 11, def: 3, xp: 22, gold: [2, 9], w: 10, h: 34, fly: true, spawn: 'place', touch: 0.5, bloodless: true, bits: ['#24202c', '#3c3846', '#5a5664', '#7e7a86'], weak: ['crush', 'heavy', 'holy', 'storm'], resist: ['slash', 'stab', 'fire', 'ice'],
+  pitgargoyle: {
+    name: 'Pit Gargoyle', areas: ['keep', 'spire'], hp: 34, atk: 11, def: 3, xp: 22, gold: [2, 9], w: 10, h: 34, fly: true, spawn: 'place', touch: 0.5, bloodless: true, bits: ['#24202c', '#3c3846', '#5a5664', '#7e7a86'], weak: ['crush', 'heavy', 'holy', 'storm'], resist: ['slash', 'stab', 'fire', 'ice'],
     // a stone thing among the stone things. It sits until he comes near; then the stone cracks off it and it beats up into
     // the air and stoops on him, again and again, and when it tires it settles and is stone. As stone only a heavy blow
     // tells: anything else glances off

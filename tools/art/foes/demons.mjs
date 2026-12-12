@@ -533,8 +533,8 @@ export const KINDS = {
     },
     shots: { bile: { n: 3, dur: 4, cell: [28, 28, 14, 14], draw: bileShot } },
   },
-  gargoyle: {
-    name: 'Gargoyle', cell: [112, 96, 56, 76], base: gaBase, draw: (k, p) => biped(k, GARG, p),
+  pitgargoyle: {
+    name: 'Pit Gargoyle', cell: [112, 96, 56, 76], base: gaBase, draw: (k, p) => biped(k, GARG, p),
     anims() {
       const b = gaBase, H = b.hip[1], fly = { hip: [0, 14], lean: 40, curl: 10, an: [70, 30], af: [60, 30], fn: [2, 5, -20], ff: [-3, 4, -20], awake: 1 };
       const flap = (d, o = {}) => [fr(d + 1, { ...fly, wa: -95, ch: 0.85, ...o }), fr(d, { ...fly, wa: -165, ch: 0.45, hip: [0, 14.5], ...o }), fr(d + 1, { ...fly, wa: 125, ch: 0.95, hip: [0, 15.5], ...o }), fr(d, { ...fly, wa: -170, ch: 0.5, hip: [0, 15], ...o })];

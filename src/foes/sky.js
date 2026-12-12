@@ -22,7 +22,7 @@ const kinds = {
     },
     hurtThink: (e) => brake(e, 0.9),
   },
-  crow: {
+  carrioncrow: {
     name: 'Carrion Crow', areas: ['ramparts', 'clock'], hp: 5, atk: 6, def: 0, xp: 3, gold: [0, 1], w: 6, h: 12, fly: true, ghost: true, spawn: 'wave', first: 'move', rest: 'move', touch: 0.7, ...BIRD,
     // the flock: they come across the battlements at his height one after another, rising and falling, and never turn
     init(e, F) { e.face = F.p.x > e.x ? 1 : -1; e.y0 = e.y; e.ph = F.rnd(0, 6.28); },
@@ -60,8 +60,8 @@ const kinds = {
     hit: (e, dmg, a, F) => { if (e.state === 'perch') { F.face(e); go(e, F, 'attack'); e.swoops = 0; } return onHit(e, dmg, a, F); },
     hurtThink: (e) => brake(e, 0.9),
   },
-  harpy: {
-    name: 'Harpy', areas: ['ramparts'], hp: 20, atk: 9, def: 0, xp: 13, gold: [1, 6], w: 8, h: 34, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, weak: ['storm', 'shoot', 'holy'], resist: ['wind'],
+  stormharpy: {
+    name: 'Storm Harpy', areas: ['ramparts'], hp: 20, atk: 9, def: 0, xp: 13, gold: [1, 6], w: 8, h: 34, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, weak: ['storm', 'shoot', 'holy'], resist: ['wind'],
     shots: { feather: { n: 1, angles: true } },
     // hangs in the air off to his side, screeching; draws her wings back and sweeps them forward, and her flight
     // feathers come at him like thrown knives

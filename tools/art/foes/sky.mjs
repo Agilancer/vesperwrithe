@@ -198,7 +198,7 @@ export const KINDS = {
       };
     },
   },
-  crow: {
+  carrioncrow: {
     name: 'Carrion Crow', cell: [64, 48, 32, 36], base: { y: 12, wa: -100, ch: 0.8 }, draw: (k, p) => bird(k, p, CROW),
     anims() {
       return {
@@ -238,8 +238,8 @@ export const KINDS = {
     },
     shots: { ring: { n: 6, dur: 4, cell: [48, 48, 24, 24], draw: ringShot } },
   },
-  harpy: {
-    name: 'Harpy', cell: [96, 80, 44, 64], base: hpBase, draw: (k, p) => biped(k, HARP, p),
+  stormharpy: {
+    name: 'Storm Harpy', cell: [96, 80, 44, 64], base: hpBase, draw: (k, p) => biped(k, HARP, p),
     anims() {
       const flap = (d, o = {}) => [fr(d, { wa: -100, ch: 0.9, hip: [0, 15.5], ...o }), fr(d, { wa: -160, ch: 0.45, hip: [0, 16], hs: 1, ...o }), fr(d + 1, { wa: 130, ch: 0.95, hip: [0, 17.5], hs: 2, ...o }), fr(d, { wa: -175, ch: 0.5, hip: [0, 16.5], hs: 1, ...o })];
       return {

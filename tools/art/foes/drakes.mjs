@@ -385,7 +385,7 @@ export const KINDS = {
       };
     },
   },
-  javelineer: {
+  lizjavelin: {
     name: 'Lizard Javelineer', cell: [128, 96, 56, 84], base: jvBase, draw: (k, p) => biped(k, JAV, p),
     anims() {
       const b = jvBase, H = b.hip[1];
