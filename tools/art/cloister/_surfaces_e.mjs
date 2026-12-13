@@ -18,18 +18,18 @@ const ST3 = (id, a) => (hash(id, 3, a) < 0.3 ? -1 : hash(id, 3, a) > 0.75 ? 1 : 
 
 export const REPLACE = [
   { k: 'carrara_ashlar', title: 'Carrara slabs, grey ribbons crossing the joints', kind: 'wall', paint() {
-    const F0 = mkField(71, { n: 4, maxf: 3, dir: -0.6 }), G1 = mkField(72, { n: 3, maxf: 2 }), G2 = mkField(73, { n: 3, maxf: 2 }), H = mkField(74, { n: 3, maxf: 2 });
+    const F0 = mkField(71, { n: 3, maxf: 2, dir: -0.5 }), G1 = mkField(72, { n: 3, maxf: 2 }), G2 = mkField(73, { n: 3, maxf: 2 }), H = mkField(74, { n: 3, maxf: 2 });
     const F = (x, y) => F0(x + 5 * G1(x, y), y + 5 * G2(x, y));
-    const { im } = slabs([[24, [48, 16], 0], [16, [24, 40], 20], [24, [40, 24], 8]], { R: MB, joint: 3, base: (id) => 6 + ST3(id, 2) * 0 + (id % 3 === 0 ? -1 : 0),
-      vein: (x, y) => { const h = H(x, y); if (iso(F, x, y, 0.05) && h > -0.5) return MB[3]; if (iso(F, x + 1, y + 1, 0.05) && h > -0.2) return MB[4]; if (iso(F, x, y, 0.5) && h > 0.1) return MB[4]; if (Math.abs(F(x, y) - 0.05) < 0.09 && h > 0.2) return MB[5]; return null; } });
+    const { im } = slabs([[26, [64], 0], [20, [36, 28], 10], [18, [64], 0]], { R: MB, joint: 3, base: (id) => 6 + (id % 3 === 1 ? -1 : 0),
+      vein: (x, y) => { const h = H(x, y); const f = F(x, y); if (Math.abs(f - 0.05) < 0.035 && h > -0.5) return MB[3]; if (Math.abs(f - 0.05) < 0.09 && h > -0.2) return MB[4]; if (Math.abs(f - 0.5) < 0.04 && h > 0.0) return MB[4]; if (Math.abs(f + 0.4) < 0.07 && h > 0.2) return MB[5]; return null; } });
     return settle(im);
   } },
 
   { k: 'rose_strata', title: 'Rose marble slabs, flowing strata', kind: 'wall', paint() {
-    const W = mkField(14, { n: 4, maxf: 3, dir: 0.15 }), G1 = mkField(15, { n: 3, maxf: 2 }), V = mkField(16, { n: 3, maxf: 3, dir: 0.7 });
-    const F = (x, y) => W(x + 6 * G1(x, y), y);
-    const { im } = slabs([[32, [40, 24], 0], [32, [24, 40], 14]], { R: GUT, joint: 0, base: (id) => 2,
-      vein: (x, y, id) => { const c = F(x, y * 1.4); if (iso(V, x, y, 0.2)) return MB[7]; return c > 0.3 ? GUT[3] : c > -0.15 ? GUT[2] : c > -0.5 ? GUT[2] : GUT[1]; } });
+    const W = mkField(14, { n: 4, maxf: 3 }), G1 = mkField(15, { n: 3, maxf: 2 }), V = mkField(16, { n: 3, maxf: 2, dir: 0.6 });
+    const F = (x, y) => W(x + 8 * G1(x, y * 0.7), y * 0.8 + 6 * G1(y, x));
+    const { im } = slabs([[30, [64], 0], [34, [38, 26], 12]], { R: GUT, joint: 0, base: (id) => 2,
+      vein: (x, y, id) => { const c = F(x, y); if (Math.abs(V(x, y) - 0.1) < 0.045) return MB[7]; return c > 0.3 ? GUT[3] : c > -0.2 ? GUT[2] : c > -0.5 ? GUT[1] : GUT[2]; } });
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (Gt(im, x, y) === GUT[0] && Gt(im, x - 1, y) !== GUT[0]) { /* joint */ }
     return settle(im);
   } },
@@ -38,7 +38,7 @@ export const REPLACE = [
     const V = mkField(17, { n: 3, maxf: 3, dir: 0.5 }), H = mkField(18, { n: 3, maxf: 2 });
     const path = []; let cx = 0; for (let y = 0; y < 64; y++) { path.push(cx); if (y % 2) { const r = hash(y, 5, 5); cx += r < 0.4 ? -1 : r < 0.8 ? 1 : 0; } }
     const drift = path[63]; for (let y = 0; y < 64; y++) path[y] = 36 + path[y] - Math.round((drift * y) / 63);
-    const { im } = slabs([[24, [48, 16], 0], [16, [24, 40], 20], [24, [40, 24], 8]], { R: MB, joint: 2, base: (id) => 6 - (id % 2 ? 0 : 1),
+    const { im } = slabs([[26, [64], 0], [20, [36, 28], 10], [18, [64], 0]], { R: MB, joint: 2, base: (id) => 6 - (id % 2 ? 0 : 1),
       vein: (x, y) => { const d = sd(x - path[(y % 64 + 64) % 64]); if (d >= -1 && d <= 1) return MB[0]; if (d === 2) return MB[2]; if (d === -2) return MB[7]; if (iso(V, x, y, 0.1) && H(x, y) > 0) return MB[4]; return null; } });
     // branches from the fault
     for (const [y, dir, L] of [[20, -1, 9], [44, 1, 8]]) { let x = path[y]; for (let k = 0; k < L; k++) { x += dir; P(im, x, y + (k >> 1), MB[1]); P(im, x, y + (k >> 1) + 1, MB[3]); } }
@@ -51,19 +51,19 @@ export const REPLACE = [
 
   { k: 'mossy_weeps', title: 'Damp marble slabs, weeping from the sills, moss on the lips', kind: 'wall', paint() {
     const H = mkField(19, { n: 3, maxf: 2 }), V = mkField(20, { n: 3, maxf: 3, dir: 1.2 }), Wf = mkField(21, { n: 3, maxf: 3, dir: 1.55 });
-    const { im, list } = slabs([[24, [48, 16], 0], [16, [24, 40], 20], [24, [40, 24], 8]], { R: MB, joint: 1, base: (id) => 4 + (id % 2 ? 0 : -1),
+    const { im, list } = slabs([[26, [64], 0], [20, [36, 28], 10], [18, [64], 0]], { R: MB, joint: 1, base: (id) => 4 + (id % 2 ? 0 : -1),
       vein: (x, y) => { if (iso(V, x, y, 0.15) && H(x, y) > -0.1) return MB[2]; return null; } });
     // weeps: stains falling from the joints; their ends hard
-    for (const [x, y, L, w] of [[12, 22, 18, 3], [40, 22, 24, 2], [58, 22, 12, 3], [30, 38, 20, 3], [6, 46, 14, 2], [50, 46, 16, 3]]) for (let j = 0; j < L; j++) { const ww = j > L - 4 ? 1 : w; for (let i = 0; i < ww; i++) { shift(im, x + i + (j > L * 0.6 ? 1 : 0), y + j, -1); if (i === 0) shift(im, x, y + j, -1); } }
+    for (const [x, y, L, w] of [[12, 27, 16, 3], [40, 27, 20, 2], [58, 27, 10, 3], [30, 46, 14, 3], [6, 46, 14, 2], [50, 46, 12, 3]]) for (let j = 0; j < L; j++) { const ww = j > L - 4 ? 1 : w; for (let i = 0; i < ww; i++) { shift(im, x + i + (j > L * 0.6 ? 1 : 0), y + j, -1); if (i === 0) shift(im, x, y + j, -1); } }
     // moss cushions along the top of the lower slabs, and green weeping from them
-    for (const [x, y, L] of [[4, 24, 16], [30, 24, 12], [48, 40, 14], [12, 63, 14], [36, 0, 12]]) for (let i = 0; i < L; i++) { const hh = 1 + (i % 5 < 2 ? 1 : 0) + (Math.sin(i * 0.8 + x) > 0.4 ? 1 : 0); for (let j = 0; j < hh; j++) P(im, x + i, y + 1 + j, idx(GR, 2 + (j === 0 ? 1 : 0))); if (i % 6 === 2) for (let j = 0; j < 7; j++) P(im, x + i, y + 3 + j, idx(GR, 1)); }
+    for (const [x, y, L] of [[4, 25, 20], [34, 25, 14], [50, 45, 12], [10, 45, 16], [28, 63, 14]]) for (let i = 0; i < L; i++) { const hh = 1 + (i % 5 < 2 ? 1 : 0) + (Math.sin(i * 0.8 + x) > 0.4 ? 1 : 0); for (let j = 0; j < hh; j++) P(im, x + i, y + 1 + j, idx(GR, 2 + (j === 0 ? 1 : 0))); if (i % 6 === 2) for (let j = 0; j < 7; j++) P(im, x + i, y + 3 + j, idx(GR, 1)); }
     return settle(im);
   } },
 
   { k: 'serpentine_net', title: 'Serpentine slabs, one flowing network of veins', kind: 'wall', paint() {
     const F0 = mkField(81, { n: 4, maxf: 3, dir: 0.4 }), G1 = mkField(82, { n: 3, maxf: 2 }), G2 = mkField(83, { n: 3, maxf: 2 }), M1 = mkField(84, { n: 4, maxf: 4 }), H = mkField(85, { n: 3, maxf: 2 });
     const F = (x, y) => F0(x + 6 * G1(x, y), y + 6 * G2(x, y));
-    const { im } = slabs([[32, [40, 24], 0], [32, [24, 40], 14]], { R: GR, joint: 0, base: (id) => 2,
+    const { im } = slabs([[34, [64], 0], [30, [40, 24], 20]], { R: GR, joint: 0, base: (id) => 2,
       vein: (x, y) => { const h = H(x, y); if (iso(F, x, y, 0.0) && h > -0.5) return GR[4]; if (iso(F, x, y, 0.4) && h > 0) return MB[4]; const m = M1(x, y); return m > 0.35 ? GR[3] : m < -0.4 ? GR[1] : null; } });
     return settle(im);
   } },
