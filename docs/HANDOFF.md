@@ -823,3 +823,11 @@ ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/colle
 * Walls — hide_rubble, hide_glazed, hide_lacing, hide_rivets, hide_weir, hide_grates, hide_lattice, hide_choir, hide_memory, hide_seals, hide_clinker, hide_tracery, hide_diamonds, hide_pilasters, hide_studs, hide_trellis, hide_scales, hide_courses, hide_festoon, hide_mosaic
 * Props — hide_post (floor), hide_pack (floor), hide_sign (wall), hide_feat0Bay (floor), hide_cartouche (wall), hide_axle (floor), hide_feat1Bay (floor), hide_store (floor), hide_feat2Bay (wall), hide_stakes (floor), hide_shrine (floor), hide_sheaves (floor), hide_perch (floor), hide_feat4Bay (floor), hide_fence (floor), hide_frieze (wall), hide_feat5Bay (floor), hide_toll (floor), hide_vessel (floor), hide_burden (floor)
 * Ledges q0–q19 — hide_console, hide_fretwork, hide_scallop, hide_cradle, hide_comb, hide_keystone, hide_arcade, hide_tassel, hide_beams, hide_lattice, hide_corbel, hide_inlay, hide_ribs, hide_chains, hide_seal, hide_balusters, hide_apron, hide_bridge, hide_vault, hide_pendants
+
+### Mages' Rise (`magesrise`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/magesrise.png` and `magesrise.json`. Source profile in `tools/art/collections/magesrise.json`. Cut the descending rune into cool marble. Keep the central violet line unbroken.
+
+* Walls — rune_rubble, rune_glazed, rune_lacing, rune_rivets, rune_weir, rune_grates, rune_lattice, rune_choir, rune_memory, rune_seals, rune_clinker, rune_tracery, rune_diamonds, rune_pilasters, rune_studs, rune_trellis, rune_scales, rune_courses, rune_festoon, rune_mosaic
+* Props — rune_post (floor), rune_pack (floor), rune_sign (wall), rune_feat0Bay (floor), rune_cartouche (wall), rune_axle (floor), rune_feat1Bay (floor), rune_store (floor), rune_feat2Bay (wall), rune_stakes (floor), rune_shrine (floor), rune_sheaves (floor), rune_perch (floor), rune_feat4Bay (floor), rune_fence (floor), rune_frieze (wall), rune_triptych (wall), rune_toll (floor), rune_vessel (floor), rune_burden (floor)
+* Ledges q0–q19 — rune_console, rune_fretwork, rune_scallop, rune_cradle, rune_comb, rune_keystone, rune_arcade, rune_tassel, rune_beams, rune_lattice, rune_corbel, rune_inlay, rune_ribs, rune_chains, rune_seal, rune_balusters, rune_apron, rune_bridge, rune_vault, rune_pendants
