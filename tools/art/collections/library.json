@@ -1,0 +1,21 @@
+{
+  "source": "stacks",
+  "name": "The Library",
+  "stone": "wood",
+  "edge": "bronze",
+  "cloth": "glassG",
+  "motif": "quill",
+  "shape": [
+    "003",
+    "007",
+    "00f",
+    "01d",
+    "03a",
+    "074",
+    "068",
+    "080",
+    "100"
+  ],
+  "profile": "1 1 2 3 4 5 6 7",
+  "detail": "Follow the lean of a cut quill in the desk details. Reserve the green glass for the librarian’s side."
+}
