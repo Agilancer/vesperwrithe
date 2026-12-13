@@ -1,0 +1,206 @@
+{
+  "src": "walls.png",
+  "lazy": true,
+  "frames": {
+    "grave-ashlar": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-slabs": {
+      "x": 129,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-flags": {
+      "x": 258,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-brick": {
+      "x": 387,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-rubble": {
+      "x": 516,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-cobbles": {
+      "x": 645,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-slate": {
+      "x": 774,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-salt": {
+      "x": 903,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-render": {
+      "x": 1032,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-seep": {
+      "x": 1161,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-bedrock": {
+      "x": 1290,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-grille": {
+      "x": 1419,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-staves": {
+      "x": 1548,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-boards": {
+      "x": 1677,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-curtain": {
+      "x": 0,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-plate": {
+      "x": 129,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-tiles": {
+      "x": 258,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-shards": {
+      "x": 387,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-loam": {
+      "x": 516,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "grave-water": {
+      "x": 645,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    }
+  }
+}
