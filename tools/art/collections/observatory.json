@@ -20,5 +20,7 @@
   "family": "royal",
   "surfaces": "ashlar slabs flags/marble frost/stone tiles roof/stone render panels/wood boards/wood timber/bark curtain/sky glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt ice/ice grille/iron shards/marble",
   "revision": "meridian",
-  "focus": "glass"
+  "focus": "glass",
+  "review": "observatory",
+  "detailPass": true
 }
