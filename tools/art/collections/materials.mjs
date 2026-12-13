@@ -1,3 +1,4 @@
+import {reviewSurface} from './review.mjs'
 import {Img,hash,rng} from '../px.mjs'
 import {Tex,courses,bond,cells,weather} from '../tiles.mjs'
 import {ENV,ARMS,ZOMBIE} from '../palette.mjs'
@@ -120,6 +121,7 @@ export function materials(spec){
   }
   if(kind==='glass'&&c===ENV.glassG)c=ramps.jade
   if(c===ENV.gold||c===ENV.glassG||c===ENV.verdigris)l=Math.min(2,l)
+  if(spec.review){const [near,back]=reviewSurface(spec.review,kind,x,y,l,c,g,grain,id);img.px(x,y,near);far.px(x,y,back);continue}
   img.px(x,y,idx(c,l));far.px(x,y,idx(c,Math.max(0,l-1)))
  }
  return {k:spec.motif+'-'+kind,a:img,far}

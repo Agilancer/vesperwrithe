@@ -20,5 +20,7 @@
   "family": "garden",
   "surfaces": "ashlar flags slabs moss/grass rubble/stone cobbles/earth render slate/stone tiles curtain/carpet bark/bark timber/wood leaves/leaf roots/earth water/water seep/stone glass/glassG brick/earth roof/verdigris panels/wood",
   "revision": "verdigris-lead",
-  "focus": "glass"
+  "focus": "glass",
+  "review": "cloister",
+  "detailPass": true
 }
