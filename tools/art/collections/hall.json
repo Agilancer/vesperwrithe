@@ -1,0 +1,21 @@
+{
+  "source": "chapel",
+  "name": "The Grand Entrance",
+  "stone": "hall",
+  "edge": "gold",
+  "cloth": "carpet",
+  "motif": "fracture",
+  "shape": [
+    "010",
+    "038",
+    "074",
+    "06c",
+    "0f6",
+    "0ee",
+    "1df",
+    "020",
+    "010"
+  ],
+  "profile": "8 8 7 6 5 4 2 3",
+  "detail": "Echo the crack in the entrance bell through the gold device. Let deep wine cloth fall between the ribs."
+}
