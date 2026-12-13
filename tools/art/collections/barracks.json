@@ -1,0 +1,20 @@
+{
+  "name": "Barracks Ward",
+  "stone": "stone",
+  "edge": "iron",
+  "cloth": "crimson",
+  "motif": "chevron",
+  "shape": [
+    "010",
+    "038",
+    "07c",
+    "0ee",
+    "1c7",
+    "038",
+    "07c",
+    "0ee",
+    "1c7"
+  ],
+  "profile": "1 2 3 4 5 6 7 8",
+  "detail": "Cut the double chevron into the red cloth. Align the sill joints to the cadence of the parade ground."
+}
