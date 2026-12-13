@@ -100,16 +100,16 @@ export const WALLS_A = [
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = pn(x, y, 5, 8), n2 = pn(x + 5, y, 9, 16); let t = 2 + (n > 0.62 ? 1 : n < 0.3 ? -1 : 0) + (n2 > 0.7 ? 1 : 0); im.d[y * 64 + x] = idx(FB, t); }
     for (let k = 0; k < 6; k++) { const y = 3 + k * 10 + Math.floor(hash(k, 1, 9) * 4); for (let x = 0; x < 64; x++) if (hash(Math.floor(x / 9), k, 3) > 0.3) shift(im, x, y, -1); }   // trowel courses
     // the tide: top edge wanders, a pale lime crust above it
-    const top = (x) => 20 + Math.round(2.2 * Math.sin(x * 0.19) + 1.6 * Math.sin(x * 0.47 + 1));
-    for (let x = 0; x < 64; x++) { const y0 = top(x);
-      for (let y = y0 - 2; y < y0; y++) P(im, x, y, FB[y === y0 - 1 ? 4 : 3]);
-      for (let y = y0; y < y0 + 8; y++) P(im, x, y, idx(CP, y === y0 ? 1 : y < y0 + 6 ? 0 + (hash(x >> 2, y >> 2, 4) > 0.7 ? 1 : 0) : 1 - (hash(x >> 2, 4, 4) > 0.5 ? 1 : 0)));
-      const drip = [[2, 4, 9], [14, 5, 16], [28, 4, 11], [44, 5, 20], [53, 3, 8]].find(([dx, w]) => x >= dx && x < dx + w);
-      if (drip) { const [dx, w, len] = drip; for (let y = y0 + 8; y < y0 + 8 + len; y++) { const e = Math.min(x - dx, dx + w - 1 - x); if (e === 0 && y > y0 + 8 + len - 3) continue; P(im, x, y, idx(CP, x === dx + w - 1 ? 1 : 0)); } if (x === dx + 1) P(im, x, y0 + 8 + len, CP[0]); }
-    }
-    for (let x = 0; x < 64; x++) if (hash(x >> 1, 1, 13) > 0.55) shift(im, x, top(x) + 4, -1);
+    // two spills of different length, one high and one low, and an older tide beneath
+    const band = (xa, xb, yb, th0, drips) => { for (let x = xa; x <= xb; x++) { const e = Math.min(x - xa, xb - x), th = e < 5 ? Math.ceil((e + 1) / 1.6) : th0, y0 = yb + Math.round(1.6 * Math.sin(x * 0.23 + yb) + 1.2 * Math.sin(x * 0.51));
+        for (let y = y0 - 2; y < y0; y++) P(im, x, y, FB[y === y0 - 1 ? 4 : 3]);
+        for (let y = y0; y < y0 + th; y++) P(im, x, y, idx(E.glassV, y === y0 ? 2 : y < y0 + 5 ? 0 + (hash(x >> 2, y >> 2, 4) > 0.7 ? 1 : 0) : 1 - (hash(x >> 2, 4, 4) > 0.5 ? 1 : 0)));
+        const dr = drips.find(([dx, w]) => x >= dx && x < dx + w);
+        if (dr) { const [dx, w, len] = dr; for (let y = y0 + th; y < y0 + th + len; y++) { const ee = Math.min(x - dx, dx + w - 1 - x); if (ee === 0 && y > y0 + th + len - 3) continue; P(im, x, y, idx(E.glassV, x === dx + w - 1 ? 1 : 0)); } if (x === dx + 1) P(im, x, y0 + th + len, E.glassV[0]); } } };
+    band(3, 33, 8, 7, [[6, 4, 14], [16, 5, 22], [26, 3, 8]]);
+    band(30, 60, 27, 5, [[36, 4, 7], [47, 5, 15], [56, 3, 6]]);
     // the fallen patch: a ragged hole to the rubble, a raised lip all round
-    const hole = (x, y) => { const dx = (x - 14) / 11, dy = (y - 50) / 8; return dx * dx + dy * dy < 1 + 0.18 * Math.sin(x * 0.9) + 0.14 * Math.sin(y * 1.3); };
+    const hole = (x, y) => { const dx = (x - 14) / 11, dy = (y - 52) / 7; return dx * dx + dy * dy < 1 + 0.18 * Math.sin(x * 0.9) + 0.14 * Math.sin(y * 1.3); };
     for (let y = 38; y < 62; y++) for (let x = 0; x < 30; x++) if (hole(x, y)) { const j = hole(x, y - 1) ? 0 : 1, e = !hole(x + 1, y) ? 1 : 0; P(im, x, y, idx(HL, 2 + (((x >> 3) + (y >> 2)) % 3 === 0 ? 1 : 0) - (j ? 1 : 0) + (e ? 1 : 0))); }
     for (let y = 37; y < 63; y++) for (let x = -1; x < 31; x++) if (!hole(x, y)) { if (hole(x, y + 1) || hole(x - 1, y + 1)) P(im, x, y, FB[1]); else if (hole(x - 1, y) && !hole(x, y - 1)) P(im, x, y, FB[4]); else if (hole(x, y + 1) === false && hole(x + 1, y)) P(im, x, y, FB[1]); }
     for (let x = 4; x < 24; x += 7) rect(im, x, 47 + ((x >> 2) % 2), 6, 1, HL[1]);

@@ -156,3 +156,10 @@ export function lily(T, x, yb, h, kind, R, b, o = {}) { const sd = o.seed || 1, 
   if (kind === 0) { const m = big ? 1.35 : 1; pet([[0, 2], [-3, -4], [0, -13], [3, -4]], b + 1.4, m); pet([[-1, 1], [-6, -2], [-10, -9], [-8, -10], [-4, -5], [-1, -3]], b + 0.6, m); pet([[1, 1], [6, -2], [10, -9], [8, -10], [4, -5], [1, -3]], b + 1.6, m); T.rect(Math.round(tx - 2), Math.round(ty + 1), 5, 2, at(R, b - 0.6)); T.px(tx, ty - 5 * m, at(R, b - 1.2)); }
   else if (kind === 1) { for (let j = 0; j < 6; j++) { const hw = j === 0 || j === 5 ? 0 : 1; for (let i = -hw; i <= hw; i++) T.px(tx + i, ty - j, at(R, b + 1 + (i > 0 ? 0.6 : -0.2))); } }
   else { for (let j = 0; j < 5; j++) { const hw = j > 0 && j < 4 ? 1 : 0; for (let i = -hw; i <= hw; i++) T.px(tx + 2 + i, ty - 1 + j + Math.round(j * 0.3), at(R, b + 1 + (i > 0 ? 0.6 : 0))); } T.px(tx + 1, ty - 1, at(R, b)); T.px(tx, ty, at(R, b - 0.4)); } }
+
+// a bell with a true profile: crown with canons, shoulder, waist, flaring lip with sound-bow bands, a clapper just showing. h tall, cx centre, top at y.
+export function bellBig(T, cx, y, h, R = E.bronze, b = 3.4, o = {}) {
+  const hw = (t) => h * (t < 0.1 ? 0.2 + t * 0.6 : t < 0.7 ? 0.26 + (t - 0.1) * 0.12 : 0.332 + Math.pow((t - 0.7) / 0.3, 2.2) * 0.17);
+  for (let j = 0; j < h; j++) { const t = j / (h - 1), w = Math.round(hw(t)); for (let i = -w; i <= w; i++) { const u = i / Math.max(1, w); let tn = b + (u > 0.35 ? 1.2 : u > 0 ? 0.4 : u < -0.5 ? -1.2 : -0.4); if (t > 0.9) tn += -0.6 + (u > 0.35 ? 0.6 : 0); if (Math.abs(t - 0.8) < 0.012 || Math.abs(t - 0.87) < 0.012) tn -= 1.2; if (Math.abs(i) >= w) tn = b + (u > 0 ? 0.2 : -1.6); if (j === h - 1) tn = b + 1.4; T.px(cx + i, y + j, at(R, tn)); } }
+  for (const s of [-1, 1]) { T.rect(cx + s * 3 - 1, y - 4, 2, 5, at(R, b + (s > 0 ? 0.8 : -1))); } T.rect(cx - 3, y - 5, 7, 2, at(R, b + 0.4)); T.rect(cx - 1, y + h, 3, 2, at(E.iron, 1.5));
+  if (o.verd) for (let k = 0; k < 6; k++) { const jj = Math.floor(h * (0.15 + 0.12 * k)), ii = (k * 5 % 7) - 3; T.rect(cx + ii, y + jj, 2, 3, at(E.verdigris, 1.4 + (k & 1) * 0.8)); } }

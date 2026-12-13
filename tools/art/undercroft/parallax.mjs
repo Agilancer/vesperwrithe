@@ -2,6 +2,7 @@
 import * as A from './_parallax_a.mjs';
 import * as B from './_parallax_b.mjs';
 import * as C from './_parallax_c.mjs';
+import * as D from './_parallax_d.mjs';
 export const ITEMS = [
   { k: 'brick_arcade', title: 'Segmental brick arcade on stone piers', paint: A.brickArcade },
   { k: 'cask_cradles', title: 'Ranks of casks stacked in oak bays', paint: A.caskCradles },
@@ -20,4 +21,10 @@ export const ITEMS = [
   { k: 'carved_tuns', title: 'Three great tuns with carved heads', paint: C.carvedTuns },
   { k: 'sack_stacks', title: 'Stepped stacks of lying sacks', paint: C.sackStacks },
   { k: 'salt_vault', title: 'The salt store: heaped bins and rock-salt slabs', paint: C.saltVault },
+  { k: 'root_ceiling', title: 'Earth ceiling hung with roots', paint: D.rootCeiling },
+  { k: 'cobweb_beams', title: 'Oak beams with a web in every bay', paint: D.cobwebBeams },
+  { k: 'gantry_pulleys', title: 'Two gantries: cask in a sling, a basket hoist', paint: D.gantryPulleys },
+  { k: 'cask_silhouettes', title: 'Near-black ranks of casks and a tun', paint: D.caskSilhouettes },
+  { k: 'hung_stores', title: 'Joists hung with onions, herbs, hams and apples', paint: D.hungStores },
+  { k: 'lantern_ribs', title: 'Rib-vaulted ceiling with bosses and lanterns', paint: D.lanternRibs },
 ];

@@ -1,2 +1,8 @@
-// cloister: the scenery group (see index.mjs for the contract). Replace this stub.
-export const ITEMS = [];
+// The Marble Cloister's scenery: 50 hand-scale props. Roster (key: what):
+// A floor garden: herm_pillar, garden_bench, rose_arch, tool_lean, barrow, bee_skep, pot_stack, pricket_stand(flames), holy_stoup, stone_lectern, amphora_stand, putto_plinth, heron_statue
+// B floor 2: cypress_tub, lemon_tub, watering_can, sleeping_hound, pruning_ladder, lawn_roller, column_drums, prie_dieu, rose_standard
+// C wall: mask_fountain, trefoil_tablet, candle_arm(flame), pitch_torch(flame), lantern_bracket(flame), rose_trellis_wall, espalier_pear, grave_slab, shield_relief, bell_pull, corbel_head, gardener_pegs, wall_dial
+// D ceil: hang_lantern(flame), globe_lamp(flame), censer, wind_chimes, wisteria_raceme, rose_swag, hang_basket, swallow_nest, cobweb, hung_handbell
+// E front (<=40): petal_drift, spilled_pot, mushroom_ring, ivy_runner, shard_heap
+import { ITEMS as A } from './_scenery_a.mjs';
+export const ITEMS = [...A];

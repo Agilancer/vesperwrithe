@@ -130,7 +130,7 @@ export const WALLS_B = [
       line(im, sx, cy - 3, sx + sg * 5, cy - 6, idx(GM, base - 1)); line(im, sx, cy + 3, sx + sg * 6, cy + 5, idx(GM, base - 1)); line(im, sx, cy, sx + sg * 7, cy + 1, idx(GM, base - 1));
       line(im, sx, cy - 2, sx + sg * 5, cy - 5, idx(GM, base + 1));
       if (flour) for (let i = 5; i < bw - 5; i += 6) rect(im, bx + i, y0 + 1, 3, 1, BN[3]);
-      if (!flour && !old && hash(r, s, 63) < 0.55) glyph(im, bx + Math.round(bw / 2) - 1, y0 + 6, '.xx.|xxxx|xxxx|xxxx|....|.xx.', { x: E.deep[2] });
+      if (!flour && !old && hash(r, s, 63) < 0.55) { const sx2 = bx + Math.round(bw * 0.52); rect(im, sx2, y0 + 4, 2, 8, CP[1]); rect(im, sx2 + 2, y0 + 5, 1, 6, CP[0]); }
       x0 += w; }); });
     return im;
   } },

@@ -3,4 +3,5 @@ import { settle } from './_surfaces_kit.mjs';
 import { WALLS_A } from './_surfaces_a.mjs';
 import { WALLS_B } from './_surfaces_b.mjs';
 import { FLOORS } from './_surfaces_c.mjs';
-export const ITEMS = [...WALLS_A, ...WALLS_B, ...FLOORS].map((it) => ({ ...it, paint: () => settle(it.paint()) }));
+import { CEILINGS, STAIRS } from './_surfaces_d.mjs';
+export const ITEMS = [...WALLS_A, ...WALLS_B, ...FLOORS, ...CEILINGS, ...STAIRS].map((it) => ({ ...it, paint: () => settle(it.paint()) }));

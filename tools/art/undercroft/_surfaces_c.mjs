@@ -7,18 +7,20 @@ export const FLOORS = [
     const seeds = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) seeds.push([(i * 64) / 3 + (hash(i, j, 1) - 0.5) * 17 + 10, (j * 64) / 3 + (hash(i, j, 2) - 0.5) * 17 + 10, i, j]);
     const near = (x, y) => { let a = [1e9, null], b = [1e9, null]; for (let oy = -64; oy <= 64; oy += 64) for (let ox = -64; ox <= 64; ox += 64) for (const s of seeds) { const dx = x - (s[0] + ox), dy = y - (s[1] + oy), d = Math.abs(dx) * 0.85 + Math.abs(dy) * 0.85 + Math.max(Math.abs(dx), Math.abs(dy)) * 0.45; if (d < a[0]) { b = a; a = [d, [s[0] + ox, s[1] + oy, s[2], s[3]]]; } else if (d < b[0]) b = [d, [s[0] + ox, s[1] + oy, s[2], s[3]]]; } return [a, b]; };
     const im = new Img(64, 64);
-    const pool = (x, y) => { const dx = ((x - 32 + 96) % 64) - 32, dy = ((y - 34 + 96) % 64) - 32; return (dx * dx) / 190 + (dy * dy) / 110 < 1 + 0.5 * (pn(x, y, 7, 8) - 0.5); };
+    const POOLS = [[18, 17, 13, 7.5], [46, 44, 9, 5.5], [8, 50, 4.5, 3], [55, 11, 4, 3]];
+    const pdist = (x, y) => { let m = 9; for (const [cx, cy, rx, ry] of POOLS) { const dx = ((x - cx + 96) % 64) - 32, dy = ((y - cy + 96) % 64) - 32, r = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) + 0.45 * (pn(x, y, 7, 8) - 0.5); if (r < m) m = r; } return m; };
+    const pool = (x, y) => pdist(x, y) < 1;
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
       const [[d1, A], [d2, B]] = near(x, y), edge = d2 - d1; let t = 3 + (hash(A[2], A[3], 5) < 0.3 ? -1 : hash(A[2], A[3], 5) > 0.7 ? 1 : 0);
       const toB = (B[0] - A[0]) * 0.6 - (B[1] - A[1]) * 0.7;
       let c;
       if (edge < 1.7) c = ST[1]; else if (edge < 3.2) c = idx(ST, t + (toB > 0 ? 2 : -2) + 0); else c = idx(ST, t + (pn(x, y, 3, 8) > 0.75 ? 1 : pn(x, y, 4, 8) < 0.22 ? -1 : 0));
-      if (pool(x, y) && edge >= 1.7) { const pe = !pool(x, y - 1) || !pool(x + 1, y) || !pool(x - 1, y) || !pool(x, y + 1); c = pe ? CP[1] : CP[0]; if (!pool(x, y - 1) && pool(x + 1, y)) c = CP[2]; }
-      else if (pool(x, y)) c = CP[0];
-      else { const dx = ((x - 32 + 96) % 64) - 32, dy = ((y - 34 + 96) % 64) - 32, r = (dx * dx) / 190 + (dy * dy) / 110; if (r < 1.45 && r > 1 && edge >= 1.7 && hash(A[2], A[3], 6) > 0.0) c = idx(EA, t - 1); }
+      if (pool(x, y) && edge >= 1.7) { const pe = !pool(x, y - 1) || !pool(x + 1, y) || !pool(x - 1, y) || !pool(x, y + 1); c = pe ? E.glassV[1] : E.glassV[0]; if (!pool(x, y - 1) && pool(x + 1, y)) c = E.glassV[2]; }
+      else if (pool(x, y)) c = E.glassV[0];
+      else { const r = pdist(x, y); if (r < 1.5 && edge >= 1.7) c = idx(EA, t - 1); }
       im.d[y * 64 + x] = c;
     }
-    for (const [x, y, w] of [[30, 28, 5], [36, 41, 4]]) rect(im, x, y, w, 1, CP[2]);
+    for (const [x, y, w] of [[12, 14, 5], [42, 42, 4]]) rect(im, x, y, w, 1, E.glassV[2]);
     return im;
   } },
 
