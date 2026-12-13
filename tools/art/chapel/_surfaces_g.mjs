@@ -7,6 +7,9 @@ import { ashlar } from './_surfaces_a.mjs';
 import { relief, inOgee, lilyMask, lens } from './_surfaces_kit.mjs';
 import { HF, ell, box, rbox, poly, seg, arc, any, not, both, glyphMask, clampT } from './_surfaces_hf.mjs';
 
+// carry the picture round the torus by (dx, dy): puts the wrap through the middle of a course rather than on a joint
+const shift = (im, dx, dy) => { const S = im.w, o = new im.constructor(S, S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) o.d[y * S + x] = im.d[((y - dy + S) % S) * S + ((x - dx + S) % S)]; return o; };
+
 // ---- 1. effigy slabs: a knight and a prelate lying in low relief, head on a pillow, hands joined, a beast at the feet
 function effigySlab(hf, x0, kind) {
   const X = (v) => x0 + v, S = (f) => (x, y) => f(x - x0, y);       // local coordinates 0..128
@@ -210,7 +213,7 @@ const wainscot = () => {
       relief(tx, (x, y) => mask(x, y) && cm(x, y), WD, 2, { hi: 1, lo: 0 }); }
     if (pn.m === 'linen') { for (let y = py + 7; y < py + ph - 7; y++) for (let x = Math.ceil(cx - hw + 6); x < cx + hw - 6; x++) { const u = ((x - Math.ceil(cx - hw + 6)) % 7), e = Math.min(y - (py + 7), py + ph - 8 - y), fold = [0, 1, 2, 2, 1, 0, -1][u] ; if (e < 4 && Math.abs(u - 3) * 1.2 < 4 - e + 1.2 && false) continue; const cap = e < 3 ? Math.min(0, e - 3 + Math.abs(u - 3) * 0.7) : 0; tx.p(x, y, idx(WD, 4 + fold + (cap < -0.5 ? -1 : 0))); } }
     px += pn.w + 4; }); });
-  for (const rr of [0, 128]) for (let x = 0; x < S; x++) for (const [y, t] of [[0, 5], [1, 3], [125, 4], [126, 3], [127, 2]]) tx.p(x, rr + y, idx(WD, t));
+  for (const rr of [0, 128]) for (let x = 0; x < S; x++) for (const [y, t] of [[0, 3], [1, 5], [2, 4], [124, 4], [125, 3], [126, 3], [127, 3]]) tx.p(x, rr + y, idx(WD, t));
   return tx.img();
 };
 
@@ -258,7 +261,7 @@ const ravenTable = () => {
   }
   const R = [[18, 0, 1, 'perch'], [78, 0, -1, 'preen'], [128, 0, 1, 'caw'], [208, 0, -1, 'sleep'], [40, 1, -1, 'down'], [100, 1, 1, 'wings'], [158, 1, 1, 'hop'], [226, 1, -1, 'tailup']];
   for (const [x, r, f, pose] of R) raven(tx, x, cornY[r] - 1, f, pose);
-  return tx.img();
+  return shift(tx.img(), 0, 4);
 };
 
 // ---- 6. angel roof panels, 256 tile: eight boards, eight different angels (wings, hair, face, what they hold)
@@ -309,8 +312,8 @@ const angelRoof = () => {
   const S = 256, tx = mk(S, WD, 2), G = fld(S, 5, { n: 5, maxf: 8, dir: 0 });
   tx.paint((x, y) => (G(x * 0.4, y * 2.2) > 0.5 ? idx(WD, 1) : null));
   ANGELS.forEach((A, i) => angelPanel(tx, (i % 4) * 64, (i >> 2) * 128, A, i));
-  for (let x = 0; x < S; x++) for (const y of [0, 1, 128, 129]) tx.p(x, y, idx(WD, y % 128 === 0 ? 5 : 3));
-  for (let y = 0; y < S; y++) for (const x of [0, 1, 64, 65, 128, 129, 192, 193]) tx.p(x, y, idx(WD, x % 64 === 0 ? 5 : 3));
+  for (let x = 0; x < S; x++) for (const y of [126, 127, 0, 1, 254, 255, 128, 129]) tx.p(x, y, idx(WD, y % 128 === 127 || y % 128 === 0 ? 5 : 3));
+  for (let y = 0; y < S; y++) for (const x of [62, 63, 0, 1, 126, 127, 64, 65, 190, 191, 128, 129, 254, 255, 192, 193]) tx.p(x, y, idx(WD, x % 64 === 63 || x % 64 === 0 ? 5 : 3));
   return tx.img();
 };
 
@@ -330,7 +333,7 @@ const flemish = () => {
       tx.p(x0 + i, y0 + j, idx(MB, t)); }
     if (kind === 's' && hash(c, u, 21) < 0.2) { const m = marks[Math.floor(hash(c, u, 22) * marks.length)]; m.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === 'x' && j < 5) tx.p(x0 + 7 + i, y0 + 1 + j, idx(MB, 2)); }); }
   }
-  return tx.img();
+  return shift(tx.img(), 6, 4);
 };
 
 // ---- 8. leaking vault: blue-painted web between stone ribs; lime crust and long dark streaks run off the ribs
@@ -360,7 +363,7 @@ const stairCrypt = () => {
   const S = 64, tx = mk(S);
   for (let n = 0; n < 4; n++) {
     const jt = (n * 23 + 14) % 64, chips = [[(n * 17 + 6) % 64, 8], [(n * 29 + 38) % 64, 6]];
-    const streaks = [[(n * 11 + 4) % 64, 4, 8], [(n * 11 + 19) % 64, 3, 6], [(n * 11 + 31) % 64, 5, 8], [(n * 11 + 47) % 64, 3, 7]];
+    const streaks = [[(n * 11 + 4) % 64, 5, 8], [(n * 11 + 19) % 64, 3, 6], [(n * 11 + 31) % 64, 6, 8], [(n * 11 + 47) % 64, 4, 7]];
     for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) {
       const dj = Math.min(((x - jt + 64) % 64), ((jt - x + 64) % 64));
       const chip = chips.some(([cx, w]) => ((x - cx + 64) % 64) < w);
@@ -369,13 +372,15 @@ const stairCrypt = () => {
       else if (j === 5) t = chip ? 3 : 7;
       else if (j === 6) t = chip ? 2 : 5;
       else if (j === 7) t = 1;
-      else {                                  // the riser, in two courses of slabs, with salt running down it
-        t = j === 8 ? 2 : 3; const jr = (jt + 30) % 64; if (((x - jr + 64) % 64) === 0) t = 2;
-        for (const [sx, w, L] of streaks) { const dx = ((x - sx + 64) % 64); if (dx < w && j - 8 < L - (dx === 0 || dx === w - 1 ? 1 : 0) - (dx === 1 ? 0 : 0)) t = 5 + (dx === w - 1 ? 1 : 0) - (j - 8 > L - 3 ? 1 : 0); }
-        if (j >= 13) t = j === 13 ? 5 : j === 14 ? 6 : 5; if (j === 13 && ((x * 7 + n * 5) % 11) < 3) t = 3;      // the crust along the foot, scalloped at its upper edge
-        if (j === 15) t = 4;
+      else {                                  // the riser: dark stone in two slabs, salt running down it into a white crust at the foot
+        t = 2; const jr = (jt + 30) % 64; if (((x - jr + 64) % 64) === 0) t = 1;
+        let salt = false;
+        for (const [sx, w, L] of streaks) { const dx = ((x - sx + 64) % 64); if (dx < w && j - 8 < L + 1 - (dx === 0 ? 1 : 0)) { salt = true; t = (dx >= w - 1 ? 7 : 6) - (j - 8 > L - 2 ? 1 : 0); } }
+        if (j >= 13) { const scallop = (((x * 7 + n * 5) % 11) < 4); salt = true; t = j === 13 ? (scallop ? 2 : 6) : j === 14 ? 7 : 6; if (j === 13 && scallop) salt = false; }
+        if (j === 15) { t = 4; salt = true; }
+        if (salt) { tx.p(x, n * 16 + j, idx(MB, t)); continue; }
       }
-      tx.p(x, n * 16 + j, idx(j >= 13 && j < 15 ? MB : ST, t)); }
+      tx.p(x, n * 16 + j, idx(ST, t)); }
   }
   return tx.img();
 };
@@ -393,7 +398,7 @@ const saltBloom = () => {
     if (hash(x, y, 32) < 0.1 + f * 0.5) mound(x + Math.floor(w / 2) + Math.floor(hash(x, y, 33) * 8 - 4), jy, 4.5 + f * 3, 2.8 + f * 1.2, 7);   // a longer, lower drift along the bed
   }
   relief(tx, (x, y) => set.has(x + ',' + y), MB, 5, { hi: 2, lo: 1, w: 1 });
-  return tx.img();
+  return shift(tx.img(), 0, 4);
 };
 
 export const PART_G = [
@@ -427,6 +432,7 @@ export const PART_G = [
       if (near > 0) return idx(MB, near < 3 ? 7 : 6); if (near < 0) return idx(MB, near > -3 ? 3 : 4);
       if (ly > NBASE && ly < NBASE + 5 && Math.abs(dx) < 22) return idx(MB, ly === NBASE + 1 ? 7 : ly > NBASE + 3 ? 3 : 5);
       if (ly > 116) return idx(MB, ly === 117 ? 7 : 3);
+      if (ly < 2) return idx(MB, 3);
       return null; });
     return tx.img();
   } },
@@ -454,7 +460,7 @@ export const PART_G = [
     const fig = (x, y) => hf.m[hf.i(x, y)] === 1;
     // slab faces: lit left edge, dark right edge; joint between the slabs and at the foot of the tile
     tx.paint((x, y) => { const lx = x % 128, dark = x < 128 ? 0 : 1; let t = 5 - dark * 0.6;
-      if (lx === 0 || y === 0) return idx(ST, 1); if (lx === 1 || y === 1) t += 1; if (lx === 127 || y === 255) t -= 1.6;
+      if (lx === 0 || lx === 127 || y === 0 || y === 255) return idx(ST, 1); if (lx === 1 || y === 1) t += 1; if (lx === 126 || y === 254) t -= 1.6;
       const k = y * 256 + x; const m = fig(x, y);
       if (m) t = 4.4 + sh[k] * 1.0 + hf.h[k] * 0.12; else { // cast shadow on the slab, below left of a figure
         let sdw = false; for (let d = 1; d <= 3; d++) if (fig(x + d, y - d)) sdw = true; if (sdw) t -= 2; else if (fig(x - 1, y + 1)) t += 0.5; }
