@@ -1451,3 +1451,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **stacks** — ChatGPT review. Added a mezzanine and access ladder to the tall stacks. Keep the ladder face visible.
 * **lab** — ChatGPT review. Confined green mineral glints to fissures in dark obsidian. Use the subdued version behind bright effects.
 * **aqueduct** — ChatGPT review. Cleared furniture from the spillway and built a stone trough with metal end caps. Set its feet at the waterline.
+* **ossuary** — ChatGPT review. Replaced the high-value wall field with recessed staggered slabs and narrowed the bone shelves. Retain a darker joint below each bevel.
