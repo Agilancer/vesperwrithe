@@ -43,10 +43,10 @@ export const WALLS = [
     const ROCK = [DP[0], DP[1], DP[2], ST[1], ST[2], ST[3], ST[4], ST[5], ST[6]];
     const im = new Img(64, 64);
     // three great blocks per tile, each its own plane, tone and strata; a crevice between them
-    const S = [[10, 14, 4.2, 0.9, 0.6], [46, 6, 5.2, -0.6, 0.9], [30, 46, 3.6, 0.4, -0.8]];
+    const S = [[9, 10, 4.2, 0.9, 0.6], [34, 6, 5.4, -0.6, 0.9], [56, 18, 3.8, 0.4, -0.8], [18, 36, 5.0, -0.8, -0.3], [44, 40, 3.6, 0.7, 0.8], [30, 58, 4.6, -0.3, 0.7]];
     const own = new Int8Array(4096), dist = new Float32Array(4096), d2a = new Float32Array(4096);
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { let d1 = 1e9, d2 = 1e9, id = 0;
-      for (let s = 0; s < 3; s++) { let dx = x + 0.5 - S[s][0], dy = y + 0.5 - S[s][1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64; const d = Math.hypot(dx * 0.8 + dy * 0.15 * s, dy) - (s === 1 ? 3 : 0); if (d < d1) { d2 = d1; d1 = d; id = s; } else if (d < d2) d2 = d; }
+      for (let s = 0; s < S.length; s++) { let dx = x + 0.5 - S[s][0], dy = y + 0.5 - S[s][1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64; const d = Math.hypot(dx * 0.8 + dy * 0.15 * s, dy) - (s === 1 ? 3 : 0); if (d < d1) { d2 = d1; d1 = d; id = s; } else if (d < d2) d2 = d; }
       own[y * 64 + x] = id; dist[y * 64 + x] = d2 - d1; }
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const i = y * 64 + x, s = S[own[i]]; if (dist[i] < 1.6) { im.d[i] = dist[i] < 0.9 ? ROCK[0] : ROCK[1]; continue; }
       let dx = x + 0.5 - s[0], dy = y + 0.5 - s[1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64;
@@ -59,7 +59,6 @@ export const WALLS = [
     // bedding cracks and a seep, different in each block
     crack(im, 4, 24, 20, ROCK[0], 5, { dx: 1, dy: 0, side: 0.4 }); crack(im, 40, 26, 18, ROCK[1], 8, { dx: 1, dy: 1, side: 0.3 }); crack(im, 20, 58, 14, ROCK[0], 2, { dx: 1, dy: 0, side: 0.45 });
     for (let j = 0; j < 20; j++) { P(im, 52 + Math.round(Math.sin(j / 4)), 30 + j, ROCK[0]); if (j % 6 < 2) P(im, 53 + Math.round(Math.sin(j / 4)), 30 + j, MI[2]); }
-    for (const [x, y] of [[8, 8], [38, 12], [24, 40], [54, 50]]) { hl(im, x, y, 4, ST[6]); hl(im, x + 1, y + 1, 3, ROCK[3]); }
     return im;
   } },
 
@@ -101,12 +100,11 @@ export const WALLS = [
       if (hash(b.id, 8, 31) < 0.45) cut(b.x, b.y + fh - 1, 2, 1, -1); if (hash(b.id, 9, 31) < 0.45) cut(b.x + fw - 1, b.y + fh - 1, 2, -1, -1);
     }
     // moss lives low and in the wet: two patches that spread over several stones, the upper courses stay dry
-    const wet = (x, y) => { const d1 = Math.hypot(wrapx(x - 14), wrapx(y - 50)), d2 = Math.hypot(wrapx(x - 47), wrapx(y - 58)), d3 = Math.hypot(wrapx(x - 34), wrapx(y - 22)); return Math.min(d1 / 13, d2 / 10, d3 / 6); };
+    const wet = (x, y) => { const d1 = Math.hypot(wrapx(x - 12) / 1.9, wrapx(y - 54)), d2 = Math.hypot(wrapx(x - 44), wrapx(y - 40) * 0.6), d3 = Math.hypot(wrapx(x - 52) * 0.5, wrapx(y - 60)); return Math.min(d1 / 7, d2 / 6, d3 / 4); };
     function wrapx(v) { return ((v + 32) % 64 + 64) % 64 - 32; }
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const w = wet(x, y) + (fb(x, y, 5, 8) - 0.5) * 1.5; if (w > 1) continue; const c = Gt(im, x, y), t = ROCK.indexOf(c);
       const top = ROCK.indexOf(Gt(im, x, y - 1)) < 0 || Gt(im, x, y - 1) === ROCK[0]; if (c === ROCK[0]) { if (w < 0.6) P(im, x, y, GR[1]); continue; }
-      if (t >= 0) P(im, x, y, w < 0.4 ? (top ? GR[3] : GR[2]) : (top ? GR[2] : GR[1])); }
-    P(im, 20, 40, GR[5]); P(im, 21, 40, GR[5]); P(im, 50, 49, GR[5]); P(im, 51, 49, GR[5]);
+      if (t >= 0) P(im, x, y, w < 0.4 ? (top ? GR[2] : GR[1]) : GR[1]); }
     return im;
   } },
 
@@ -131,10 +129,10 @@ export const WALLS = [
       for (let x = 2 + rep * 3; x < 64; x += 8) { rect(im, x, y + 2, 3, 3, IR[4]); P(im, x + 1, y + 2, IR[5]); P(im, x + 2, y + 2, IR[5]); P(im, x, y + 4, IR[2]); P(im, x + 1, y + 4, IR[2]); P(im, x + 2, y + 4, IR[1]); P(im, x + 3, y + 3, IR[0]); P(im, x + 2, y + 5, IR[0]); }
       y += 8;
     }
-    // rust: a run below about three rivets in ten, each its own length
+    // rust: about three rivets in ten, at an offset of their own on each course
     const r = rnd(15);
-    for (let yy = 0; yy < 64; yy += 8) for (let x = 4; x < 64; x += 8) if (r() < 0.3) { const len = 3 + Math.floor(r() * 8), y0 = yy + 4, xx = x + 1 + Math.floor(r() * 3) - 1;
-      for (let j = 0; j < len; j++) if (Gt(im, xx, y0 + j) !== IR[0]) P(im, xx, y0 + j, RU[j < 2 ? 1 : 0]); }
+    for (let yy = 0; yy < 64; yy += 8) { const o = Math.floor(r() * 8); for (let x = 4 + o; x < 64 + o; x += 8) if (r() < 0.3) { const len = 3 + Math.floor(r() * 8), y0 = yy + 4, xx = x + Math.floor(r() * 5) - 2;
+      for (let j = 0; j < len; j++) if (Gt(im, xx, y0 + j) !== IR[0]) P(im, xx, y0 + j, RU[j < 2 ? 1 : 0]); } }
     for (const [x, yy] of [[10, 20], [44, 14], [26, 38]]) { blob(im, x, yy, 'xxx|xxxx|.xx', RU[0]); blob(im, x + 1, yy, 'xx', RU[1]); }
     return im;
   } },
@@ -196,7 +194,7 @@ export const WALLS = [
     for (const b of bl) { const v = hash(b.id, 1, 81), base = v < 0.2 ? 3 : v > 0.8 ? 5 : 4;
       blk(im, b, VS, base, { J: 0, hi: 2, hi2: 1, e: 1, w: 1, lo: 1, t: (i, j) => { const n = fb(b.x + i, b.y + j, 12, 4); return n > 0.68 ? 1 : n < 0.3 ? -1 : 0; } }); }
     // a wet halo where water has run: the stone is darker either side of each flow
-    const flows = [[10, 5, 34, 5], [28, 21, 22, 4], [44, 9, 40, 6], [58, 37, 20, 3], [19, 41, 18, 3]];
+    const flows = [[7, 3, 30, 3], [23, 26, 17, 5], [38, 10, 44, 2], [53, 41, 21, 4], [15, 47, 13, 2], [47, 52, 11, 6]];
     for (const [x, y, len, w] of flows) {
       for (let j = -2; j < len + 4; j++) for (let i = -(w >> 1) - 2; i <= (w >> 1) + 2 + 1; i++) { const c = Gt(im, x + i, y + j), t = VS.indexOf(c); if (t > 1 && c !== VS[0]) P(im, x + i, y + j, VS[t - 1]); }
     }
@@ -219,7 +217,7 @@ export const WALLS = [
     const bl = layout(genRows(91, Array(8).fill(8), 12, 24, 5));
     const bg = canvas(under, 1); for (const b of bl) blk(bg, b, under, 2 + (hash(b.id, 1, 91) < 0.4 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 0, w: 1, lo: 1 });
     const mask = new Uint8Array(64 * 64);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = fb(x, y, 93, 3) * 0.75 + pn(x, y, 12, 12, 95) * 0.25; mask[y * 64 + x] = n < 0.56 ? 1 : 0; }
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = fb(x, y, 93, 2) * 0.8 + pn(x, y, 9, 9, 95) * 0.2; mask[y * 64 + x] = n < 0.56 ? 1 : 0; }
     const pl = (x, y) => mask[M(y) * 64 + M(x)];
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
       if (!pl(x, y)) { // bare stone: shadow just under (and left of) a flake

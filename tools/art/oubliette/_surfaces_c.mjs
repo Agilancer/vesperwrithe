@@ -21,18 +21,18 @@ export const CEILINGS = [
   } },
 
   { k: 'groin_rough', title: 'Rough groin vault', kind: 'ceiling', paint() {
-    const im = new Img(64, 64), r = rnd(9);
+    const im = new Img(64, 64), bl = layout(genRows(221, Array(8).fill(8), 10, 18, 4));
+    // the webs: rough stone in 8 px courses, low contrast
+    const web = canvas(ST, 1); for (const b of bl) blk(web, b, ST, 2 + (hash(b.id, 1, 3) < 0.3 ? 1 : 0) - (hash(b.id, 2, 3) < 0.2 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 0, w: 0, lo: 1, t: (i, j) => (fb(b.x + i, b.y + j, 5, 4) > 0.66 ? 1 : 0) });
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
       const a = ((x + y) % 64 + 64) % 64, b = ((x - y) % 64 + 64) % 64, da = Math.min(a, 64 - a), db = Math.min(b, 64 - b), d = Math.min(da, db) / 1.414;
-      const n = fb(x, y, 13, 6); let t = 2 + (n > 0.62 ? 1 : n < 0.34 ? -1 : 0);
-      // rubble webs: a course line every 6 px parallel to the nearest groin
-      const course = (da < db ? b : a); if (d > 4.5 && (Math.floor(course / 5) % 2 === 0) && course % 5 === 4) t = 0;
-      if (d < 1.1) t = 5; else if (d < 2.4) t = 3; else if (d < 3.4) t = 1;
-      // light from the upper right: the groin running up-right is lit more
-      if (d < 2.2 && db < da) t -= 1;
-      im.d[y * 64 + x] = idx(ST, t);
+      let c = web.d[y * 64 + x];
+      // groin ribs about 4 px wide: a lit edge, a body, a shadow edge; never lighter than the stone around
+      if (d < 2.9) { const side = (da < db ? a < 32 : b < 32); c = d < 0.9 ? ST[4] : d < 2.1 ? ST[3] : side ? ST[2] : ST[1]; if (d >= 2.1 && !side) c = ST[4]; if (d > 2.4) c = side ? ST[1] : ST[4]; }
+      im.d[y * 64 + x] = c;
     }
-    for (const [x, y] of [[0, 0], [32, 32]]) { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (i * i + j * j <= 10) P(im, x + i, y + j, idx(ST, i + j * 0 > 0 ? 5 : j < 0 ? 5 : 3)); P(im, x + 1, y - 1, ST[7]); P(im, x, y, ST[1]); }
+    // a plain boss where the groins cross
+    for (const [x, y] of [[0, 0], [32, 32]]) { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (i * i + j * j <= 9) P(im, x + i, y + j, ST[i + j < 0 ? 5 : i + j > 1 ? 2 : 3]); P(im, x, y, ST[1]); }
     return im;
   } },
 

@@ -97,7 +97,7 @@ export const STAIRS = [
     const im = new Img(64, 64), R = [DP[0], DP[1], DP[2], DP[3], ST[2], ST[3], ST[4], ST[5]];
     steps((y0, n) => {
       for (let x = 0; x < 64; x++) { const wob = Math.round(Math.sin((x + n * 7) / 5.5) * 0.7 + hash(Math.floor(x / 5), n, 1) * 1.4), t0 = y0 + wob;
-        for (let j = 0; j < 16; j++) { const y = y0 + j, d = y - t0; let c; if (d < 0) c = R[1]; else if (d < 1) c = R[7]; else if (d < 3) c = R[6]; else if (d < 5) c = R[4]; else if (d === 5) c = R[0]; else c = (j > 12 ? R[1] : R[2]); P(im, x, y, c); } }
+        for (let j = 0; j < 16; j++) { const y = y0 + j, d = y - t0; let c; if (d < 0) c = R[1]; else if (d < 1) c = ST[7]; else if (d < 3) c = R[6]; else if (d < 5) c = R[4]; else if (d === 5) c = R[0]; else c = (j > 12 ? R[1] : R[2]); P(im, x, y, c); } }
       const r = rnd(n + 77); for (let k = 0; k < 5; k++) { const x = Math.floor(r() * 56), y = y0 + 6 + Math.floor(r() * 8); line(im, x, y, x + 3, y + 2, R[1]); line(im, x + 1, y, x + 4, y + 2, R[4]); }
       for (let k = 0; k < 3; k++) hl(im, Math.floor(r() * 50), y0 + 2, 4, R[5]);
     });

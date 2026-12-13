@@ -66,7 +66,7 @@ export const FLOORS = [
   } },
 
   { k: 'plank_pit', title: 'Planks over a pit', kind: 'floor', paint() {
-    const PL = [WD[1], WD[2], WD[2], WD[3]];   // dulled: nothing here is brighter than the stone
+    const PL = [WD[0], WD[1], WD[1], WD[2]];   // dulled: nothing here is brighter than the stone
     const im = canvas(DP, 0);
     // boards 16 px wide across, 7 px thick with a 1 px black gap; each course its own joints and seams
     for (let c = 0; c < 8; c++) { const y0 = c * 8, off = Math.floor(hash(c, 1, 3) * 64), ln = 24 + Math.floor(hash(c, 2, 3) * 20);
