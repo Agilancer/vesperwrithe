@@ -1,6 +1,7 @@
 // The Marble Cloister: the bgobj group (see index.mjs for the contract): 30 monumental background objects.
 import * as A from './_bgobj_a.mjs';
 import * as B from './_bgobj_b.mjs';
+import * as C from './_bgobj_c.mjs';
 export const ITEMS = [
   { k: 'rose_window', title: 'Great rose window of twelve lights in a round-headed gable', paint: A.roseWindow },
   { k: 'weeping_muse', title: 'Veiled weeping muse on a stepped plinth', paint: A.weepingMuse },
@@ -22,4 +23,14 @@ export const ITEMS = [
   { k: 'exedra', title: 'Marble exedra bench before a statue niche', paint: B.exedra },
   { k: 'mourning_monument', title: 'Mourner leaning on a draped urn before a stele', paint: B.mourningMonument },
   { k: 'gable_ruin', title: 'Ruined gable wall with empty rose frame and fig sapling', paint: B.gableRuin },
+  { k: 'bronze_doors', title: 'Great pair of bronze doors with lily and bell panels', paint: C.bronzeDoors },
+  { k: 'garden_bridge', title: 'Hump-backed marble footbridge over a rill', paint: C.gardenBridge },
+  { k: 'grotto_nymph', title: 'Rusticated grotto niche with a nymph and a shell basin', paint: C.grottoNymph },
+  { k: 'dovecote', title: 'Round stone dovecote with a verdigris cone', paint: C.dovecote },
+  { k: 'ancient_yew', title: 'Vast fluted yew with a marble ring bench', paint: C.ancientYew },
+  { k: 'weeping_willow', title: 'Great weeping willow', paint: C.weepingWillow },
+  { k: 'buried_head', title: 'Colossal head sunk to the neck in earth and ivy', paint: C.buriedHead },
+  { k: 'lily_pool', title: 'Long lily pool with a moulded coping and urned piers', paint: C.lilyPool },
+  { k: 'reader_pulpit', title: 'Corbelled reading pulpit with a bronze book and a wall stair', paint: C.readerPulpit },
+  { k: 'bell_gable', title: 'Crow-stepped bellcote gable with two hung bells', paint: C.bellGable },
 ];

@@ -53,7 +53,7 @@ export function memorialObelisk() { return mk(304, (T, cx) => { const FL = 300;
   slab(T, cx - 56, FL - 10, 112, 10, 3.2, 10); slab(T, cx - 48, FL - 20, 96, 10, 3.5); slab(T, cx - 40, FL - 30, 80, 10, 3.7);
   slab(T, cx - 32, FL - 82, 64, 52, 3.8, 12); for (let x = cx - 36; x <= cx + 36; x++) for (let j = 0; j < 6; j++) T.px(x, FL - 88 + j, at(Mb, [5, 4, 2.4, 3.4, 2.2, 1.8][j])); for (let x = cx - 36; x <= cx + 36; x++) T.px(x, FL - 30, at(Mb, 2));
   // a bronze plaque with a lily and a bell, framed by a laurel
-  for (let y = FL - 76; y < FL - 40; y++) for (let x = cx - 20; x < cx + 20; x++) T.px(x, y, at(Bz, (x < cx - 18 || x > cx + 17 || y < FL - 74 || y > FL - 43) ? 4 : 1.8 + (x > cx + 8 ? 0.5 : 0))); lily(T, cx, FL - 46, 26, 0, Bz, 4.4, {}); bell(T, cx + 12, FL - 64, Bz, 1);
+  for (let y = FL - 76; y < FL - 40; y++) for (let x = cx - 20; x < cx + 20; x++) T.px(x, y, (x < cx - 18 || x > cx + 17 || y < FL - 74 || y > FL - 43) ? at(Bz, 3.6) : at(Vd, 0.6 + (x > cx + 8 ? 0.6 : 0))); lily(T, cx, FL - 46, 26, 0, Bz, 4.4, {}); bell(T, cx + 12, FL - 64, Bz, 1);
   for (let j = 0; j < 184; j++) { const hw = Math.max(5, Math.round(26 - j * 0.115)); for (let x = -hw; x <= hw; x++) T.px(cx + x, FL - 90 - j, at(Mb, 3.7 + (x > hw * 0.4 ? 1 : x < -hw * 0.5 ? -1.1 : 0.1) + (j % 16 === 15 ? -0.8 : 0) + ((x + j * 2) % 40 === 0 ? -0.5 : 0))); }
   T.poly([[cx - 5, FL - 274], [cx + 5, FL - 274], [cx, FL - 296]], (x) => at(Mb, 4.8 + (x > cx ? 0.8 : -0.4))); for (let x = cx - 6; x <= cx + 6; x++) T.px(x, FL - 274, at(Mb, 5.4));
   veins(T, cx - 26, FL - 270, cx + 26, FL - 90, { seed: 2, n: 10 }); ivy(T, cx - 40, FL - 120, cx + 10, FL - 12, { seed: 7, dens: 0.8 }); brighten(T, 0); }); }
@@ -68,12 +68,15 @@ export function columbariumWall() { return mk(176, (T, cx) => { const FL = 172, 
   for (let x = x0 - 6; x < x0 + 306; x++) for (let j = 0; j < 12; j++) T.px(x, FL - 162 + j, at(Mb, [5.2, 4.4, 3.4, 2.6, 2.4, 2.4, 3, 3.4, 2.2, 1.6, 2, 2][j])); ivy(T, x0 + 200, FL - 150, x0 + 290, FL - 20, { seed: 4, dens: 0.8 }); brighten(T, 0); }); }
 
 export function greatUrn() { return mk(226, (T, cx) => { const FL = 222;
-  slab(T, cx - 46, FL - 8, 92, 8, 3.3); slab(T, cx - 38, FL - 16, 76, 8, 3.6); slab(T, cx - 28, FL - 70, 56, 54, 3.8, 12); for (let x = cx - 32; x <= cx + 32; x++) for (let j = 0; j < 5; j++) T.px(x, FL - 74 + j, at(Mb, [5, 4, 2.4, 3.2, 2][j]));
-  const prof = [2, 3, 4, 6, 8, 10, 12, 14, 15, 16, 16, 16, 15, 14, 12, 10, 8, 7, 7, 7, 7, 8, 10, 12, 14, 15, 15, 14, 12, 10, 12, 12, 11, 10, 9, 8, 7, 6, 5, 4]; vase(T, cx, FL - 74 - prof.length - 0 + 0, prof.slice().reverse(), 3.9, Mb, 4);
-  const top = FL - 74 - prof.length; for (const s of [-1, 1]) for (let a = 0; a <= 1; a += 0.03) { const x = cx + s * (17 + Math.sin(a * Math.PI) * 13), y = top + 14 + a * 22; for (let i = 0; i < 3; i++) T.px(Math.round(x) + i, Math.round(y), at(Mb, 3.4 + (s > 0 ? 1 : -0.6))); }
-  for (let j = 0; j < 14; j++) { const hw = Math.round(6 * Math.sin((j + 2) / 16 * Math.PI)); for (let x = -hw; x <= hw; x++) T.px(cx + x, top - 1 - j, at(Mb, 4.2 + (x > 0 ? 1 : -0.6) + ((x + j) % 4 === 0 ? -0.6 : 0))); }
-  for (let a = 0; a < 9; a++) { const x = cx - 20 + a * 5, y = top + 28 + Math.round(Math.sin(a / 8 * Math.PI) * 6); for (let t = 0; t < 5; t++) T.px(x + t, y + Math.round(Math.sin((a + t / 5) / 8 * Math.PI) * 0), at(Lf, 2.4 + (t % 2))); }
-  ivy(T, cx + 8, top + 10, cx + 40, FL - 10, { seed: 9, dens: 0.8 }); brighten(T, 0); }); }
+  slab(T, cx - 56, FL - 8, 112, 8, 3.3); slab(T, cx - 48, FL - 16, 96, 8, 3.6); slab(T, cx - 36, FL - 62, 72, 46, 3.8, 12); for (let x = cx - 40; x <= cx + 40; x++) for (let j = 0; j < 5; j++) T.px(x, FL - 66 + j, at(Mb, [5, 4, 2.4, 3.2, 2][j]));
+  // the urn, top to bottom: pine-cone finial, a lid, a collar, a neck, a deep gadrooned belly, a stem, a foot
+  const prof = [1, 2, 3, 4, 5, 5, 4, 4, 6, 9, 10, 9, 7, 6, 7, 8, 11, 15, 19, 22, 24, 25, 26, 26, 26, 25, 24, 22, 20, 17, 14, 11, 9, 8, 8, 9, 11, 13, 14, 14];
+  const top = FL - 66 - prof.length; vase(T, cx, top, prof, 3.9, Mb, 5);
+  // scroll handles joining the shoulder to the neck
+  for (const s of [-1, 1]) for (let a = 0; a <= 1; a += 0.02) { const x = cx + s * (9 + Math.sin(a * Math.PI) * 24 + a * 8), y = top + 12 + a * 22; for (let i = 0; i < 3; i++) T.px(Math.round(x) + i, Math.round(y), at(Mb, 3.4 + (s > 0 ? 1.2 : -0.6))); }
+  // a swag of laurel looped across the belly
+  for (let a = 0; a <= 1; a += 0.02) { const x = cx - 22 + a * 44, y = top + 22 + Math.round(Math.sin(a * Math.PI) * 8); T.rect(Math.round(x), y, 3, 2, at(Lf, 2.4 + ((a * 50 | 0) % 2) + (x > cx ? 0.6 : 0))); }
+  ivy(T, cx + 12, top + 24, cx + 50, FL - 14, { seed: 9, dens: 0.8 }); brighten(T, 0); }); }
 
 export function exedra() { return mk(166, (T, cx) => { const FL = 162;
   // a pilastered niche holding a statue; a long seat with a back and lion-paw feet
