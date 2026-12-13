@@ -1,0 +1,20 @@
+{
+  "name": "The Chainmarket",
+  "stone": "linen",
+  "edge": "bronze",
+  "cloth": "ochre",
+  "motif": "pulley",
+  "shape": [
+    "038",
+    "044",
+    "082",
+    "092",
+    "082",
+    "044",
+    "038",
+    "010",
+    "038"
+  ],
+  "profile": "2 3 6 8 8 5 3 2",
+  "detail": "Set the trade pulley above the stall. Keep its rope channels readable against the canvas."
+}
