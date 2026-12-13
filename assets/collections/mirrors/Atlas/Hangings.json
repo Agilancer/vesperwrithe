@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "facet-swag-1": {
+      "x": 1330,
+      "y": 123,
+      "w": 66,
+      "h": 56,
+      "ox": 33,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-sign-2": {
+      "x": 941,
+      "y": 123,
+      "w": 78,
+      "h": 76,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-pendant-3": {
+      "x": 747,
+      "y": 0,
+      "w": 90,
+      "h": 97,
+      "ox": 45,
+      "oy": 97,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-standard-4": {
+      "x": 838,
+      "y": 0,
+      "w": 108,
+      "h": 97,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shelf-5": {
+      "x": 947,
+      "y": 0,
+      "w": 102,
+      "h": 97,
+      "ox": 51,
+      "oy": 97,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-wheel-6": {
+      "x": 502,
+      "y": 123,
+      "w": 90,
+      "h": 80,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-screen-7": {
+      "x": 1545,
+      "y": 123,
+      "w": 78,
+      "h": 40,
+      "ox": 39,
+      "oy": 40,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-triptych-8": {
+      "x": 1196,
+      "y": 123,
+      "w": 66,
+      "h": 65,
+      "ox": 33,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shutter-9": {
+      "x": 1263,
+      "y": 123,
+      "w": 66,
+      "h": 57,
+      "ox": 33,
+      "oy": 57,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-chime-10": {
+      "x": 1442,
+      "y": 0,
+      "w": 78,
+      "h": 89,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-swag-11": {
+      "x": 1687,
+      "y": 0,
+      "w": 90,
+      "h": 86,
+      "ox": 45,
+      "oy": 86,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-sign-12": {
+      "x": 1778,
+      "y": 0,
+      "w": 108,
+      "h": 86,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-pendant-13": {
+      "x": 666,
+      "y": 123,
+      "w": 102,
+      "h": 79,
+      "ox": 51,
+      "oy": 79,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-standard-14": {
+      "x": 1105,
+      "y": 123,
+      "w": 90,
+      "h": 70,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shelf-15": {
+      "x": 668,
+      "y": 0,
+      "w": 78,
+      "h": 99,
+      "ox": 39,
+      "oy": 99,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-wheel-16": {
+      "x": 874,
+      "y": 123,
+      "w": 66,
+      "h": 77,
+      "ox": 33,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-screen-17": {
+      "x": 1478,
+      "y": 123,
+      "w": 66,
+      "h": 52,
+      "ox": 33,
+      "oy": 52,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-triptych-18": {
+      "x": 0,
+      "y": 123,
+      "w": 78,
+      "h": 86,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shutter-19": {
+      "x": 79,
+      "y": 123,
+      "w": 90,
+      "h": 86,
+      "ox": 45,
+      "oy": 86,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-chime-20": {
+      "x": 1333,
+      "y": 0,
+      "w": 108,
+      "h": 90,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-swag-21": {
+      "x": 243,
+      "y": 123,
+      "w": 104,
+      "h": 83,
+      "ox": 52,
+      "oy": 83,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-sign-22": {
+      "x": 1240,
+      "y": 0,
+      "w": 92,
+      "h": 92,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-pendant-23": {
+      "x": 1397,
+      "y": 123,
+      "w": 80,
+      "h": 55,
+      "ox": 40,
+      "oy": 55,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-standard-24": {
+      "x": 348,
+      "y": 123,
+      "w": 68,
+      "h": 82,
+      "ox": 34,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shelf-25": {
+      "x": 212,
+      "y": 0,
+      "w": 69,
+      "h": 113,
+      "ox": 34,
+      "oy": 113,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-wheel-26": {
+      "x": 393,
+      "y": 0,
+      "w": 80,
+      "h": 108,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-screen-27": {
+      "x": 1050,
+      "y": 0,
+      "w": 92,
+      "h": 96,
+      "ox": 46,
+      "oy": 96,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-triptych-28": {
+      "x": 282,
+      "y": 0,
+      "w": 110,
+      "h": 109,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shutter-29": {
+      "x": 769,
+      "y": 123,
+      "w": 104,
+      "h": 78,
+      "ox": 52,
+      "oy": 78,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-chime-30": {
+      "x": 1594,
+      "y": 0,
+      "w": 92,
+      "h": 87,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-swag-31": {
+      "x": 1020,
+      "y": 123,
+      "w": 84,
+      "h": 76,
+      "ox": 42,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-sign-32": {
+      "x": 593,
+      "y": 123,
+      "w": 72,
+      "h": 80,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-pendant-33": {
+      "x": 1521,
+      "y": 0,
+      "w": 72,
+      "h": 89,
+      "ox": 36,
+      "oy": 89,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-standard-34": {
+      "x": 474,
+      "y": 0,
+      "w": 84,
+      "h": 103,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shelf-35": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 122,
+      "ox": 48,
+      "oy": 122,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-wheel-36": {
+      "x": 97,
+      "y": 0,
+      "w": 114,
+      "h": 117,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-screen-37": {
+      "x": 559,
+      "y": 0,
+      "w": 108,
+      "h": 100,
+      "ox": 54,
+      "oy": 100,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-triptych-38": {
+      "x": 1143,
+      "y": 0,
+      "w": 96,
+      "h": 95,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "facet-shutter-39": {
+      "x": 417,
+      "y": 123,
+      "w": 84,
+      "h": 81,
+      "ox": 42,
+      "oy": 81,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "facet-chime-40": {
+      "x": 170,
+      "y": 123,
+      "w": 72,
+      "h": 84,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}
