@@ -129,7 +129,7 @@ export default {
         const t0 = frameStart(F, e, 3);
         if (e.at === frameStart(F, e, 1)) puff(e, F, P2 ? 'snort' : 'steam');
         if (e.at === t0) { F.sfx('swingHeavy'); F.shake(3); }
-        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x + 36 : e.x - 104, e.fl - 138, 68, 138, Math.round(atk * 1.2), e.x)) e.hitOnce = true;
+        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x + 36 : e.x - 98, e.fl - 138, 62, 138, Math.round(atk * 1.2), e.x)) e.hitOnce = true;
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 14 : 26; }
         break;
       }
@@ -170,7 +170,7 @@ export default {
           if (k > (e.hiLash ? 0.8 : 0.25) && !e.hitOnce) for (let i = 8; i < c.n.length; i++) { const q = c.n[i]; if ((q.x - e.x) * f > 60 && q.y > e.fl - 62 && zap(F, q.x - 5, (e.hiLash ? Math.min(q.y, e.fl - 47) : q.y) - 5, 10, 10, Math.round(atk * 0.9), e.x)) { e.hitOnce = true; break; } }
           if (!e.hiLash && tm % 2 === 0) burst(e.bits, e.pin[0], e.fl - 2, 1, FIRE, { sx: 4, sy: 3, life: 10 });
         } else e.pin = null;
-        if (F.done(e)) { e.pin = null; go('idle', 'idle'); e.cd = 26; }
+        if (F.done(e)) { e.pin = null; go('idle', 'idle'); e.cd = 40; }
         break;
       }
       case 'fire': {
@@ -179,11 +179,11 @@ export default {
         if (e.at < t0 && tm % 5 === 0) { at(e, F, 'snout'); burst(e.bits, AX[0] + f * 16, AX[1] - 6, 1, FIRE, { sx: 0.5, sy: 0, g: 0, life: 8 }); }
         if (e.at === t0) { F.sfx('cast'); F.sfx('shot'); e.gout = 1; }
         if (e.gout && tm < 78 && e.at >= frameStart(F, e, 4) - 1) e.at = frameStart(F, e, 3);   // he holds it
-        if (e.gout) { e.gout++; const len = Math.min(120, e.gout * 10); at(e, F, 'mouth');
+        if (e.gout) { e.gout++; const len = Math.min(110, e.gout * 10); at(e, F, 'mouth');
           zap(F, f > 0 ? AX[0] : AX[0] - len, e.fl - 30, len, 30, Math.round(atk * 0.8), e.x);
           if (e.gout === 10) e.burns.push({ x: AX[0] + f * 50, t: 0 }); if (e.gout === 20) e.burns.push({ x: AX[0] + f * 104, t: 0 });
           if (tm >= 78) e.gout = 0; }
-        if (F.done(e)) { e.gout = 0; go('idle', 'idle'); e.cd = 22; }
+        if (F.done(e)) { e.gout = 0; go('idle', 'idle'); e.cd = 36; }
         break;
       }
       case 'break':   // the mask comes off
@@ -215,7 +215,7 @@ export default {
     else if (!e.dead2 && !(e.st === 'dying' && e.tm > 150 && (e.tm > 190 || (G.tick >> 2) & 1))) F.drawAnim(ctx, e, sx, sy, 'fury_' + e.anim, null);
     for (let i = 1; i < e.ch.length; i++) chain(ctx, F, e, e.ch[i], cx, cy);
     for (const b of e.burns) F.drawFrame(ctx, e, BURN[((G.tick >> 2) + (b.x | 0)) & 3], b.x - cx, e.fl - cy - (b.t > 170 && (G.tick & 2) ? 400 : 0), false, null);
-    if (e.gout) { at(e, F, 'mouth'); const len = Math.min(120, e.gout * 10), f = e.face; for (let d = 0; d < len; d += 34) F.drawFrame(ctx, e, GOUT[((G.tick >> 1) + (d >> 3)) & 3], AX[0] + f * (d + (f < 0 ? 0 : 0)) - cx, e.fl - cy, f < 0, null); }
+    if (e.gout) { at(e, F, 'mouth'); const len = Math.min(110, e.gout * 10), f = e.face; for (let d = 0; d < len; d += 34) F.drawFrame(ctx, e, GOUT[((G.tick >> 1) + (d >> 3)) & 3], AX[0] + f * (d + (f < 0 ? 0 : 0)) - cx, e.fl - cy, f < 0, null); }
     for (const s of e.stones) if (s.t >= 0) F.drawFrame(ctx, e, STONEF[s.k], s.x - cx, s.y - cy, false, null);
     for (const q of e.puffs) F.drawFrame(ctx, e, PUFF[q.kind][Math.min(3, q.t >> 2)], q.x - cx, q.y - cy, q.flip, null);
     for (const s of e.shocks) F.drawFrame(ctx, e, DUSTF[(s.t >> 2) & 3], s.x - cx, s.y - cy, s.d < 0, null);
