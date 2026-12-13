@@ -1465,3 +1465,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **barbican** — ChatGPT review. Set a crossbarred grille beneath the crest and squared off the ledge brackets. Keep the walking edge clear.
 * **chainmarket** — ChatGPT review. Hung balanced scales from the sign and seated the parapet blocks on timber. Leave space below the pans.
 * **cinder** — ChatGPT review. Built a recessed kiln mouth and a tiered cooling rack. Reserve ember highlights for the hot edges.
+* **rookeries** — ChatGPT review. Hung crow perches from pairs of chains and supported the upper blocks. Leave the perch clear.
