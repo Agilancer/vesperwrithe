@@ -55,7 +55,7 @@ banner on its standard, and others). New pieces must be clearly different.
   household, a great bell (the castle's device) in a timber frame, a stag-head trophy wall, a war-council map table of a whole
   campaign (large), a siege model, a long hall table with a feast laid, a great black iron door, the Seneschal's lectern and
   ledger-wall, a wheel of keys, a monumental hell-hound statue pair, etc.
-* **Large (50)** furniture to small structures (1 to 3.5 Strakers): a canopied bed, a great bed-curtain, a wardrobe, a carved
+* **Large (FIVE showpieces, not 50)**: choose the five best of these (or better ones of your own), each a centrepiece at 1.5 to 3.5 Strakers with the most detail in the library; suggested five: the canopied state bed with its curtains, the great hooded hearth with spit and cauldron, the long refectory table laid for a feast with its benches, the carved oak screen under a minstrels' gallery, and the war table with a model siege and map chest. Ideas for the field (only five are built): furniture to small structures (1 to 3.5 Strakers): a canopied bed, a great bed-curtain, a wardrobe, a carved
   sideboard with plate, a high-backed settle, a long refectory table, a hooded hearth with spit and cauldron, a kitchen
   range, a bread oven, a larder with hanging game, a wine rack wall, a ledger desk with pigeonholes, a map chest, a model
   siege on a table, a falconer's perch and mews, a hound kennel with chains, a minstrels' dais with instruments, a heraldic

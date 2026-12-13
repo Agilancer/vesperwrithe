@@ -1,4 +1,4 @@
-# Builders' guide: an area's art library (190 pieces)
+# Builders' guide: an area's art library (145 pieces)
 
 You are one of several builders. Each builder owns some groups of one area's library and nothing else. You write painters in
 code; the art is baked from code, never hand-edited (`CLAUDE.md`). Read first: `CLAUDE.md`, `docs/ART_BIBLE.md`,
@@ -15,7 +15,7 @@ your area's brief (`docs/briefs/art-<area>.md`), and look at the reference set t
 | plats | 30 | `plats.mjs` | `{ k, title, h, chain?, run(n) -> Img(16n, h) }` ledges the hero walks and jumps on (format: `tools/art/plats.mjs` header) |
 | bgobj | 30 | `bgobj.mjs` | `{ k, title, paint() -> Img }` alpha, 100..420 wide, up to 360 tall, foot at bottom centre: monumental background objects |
 | scenery | 50 | `scenery.mjs` | `{ k, title, at: 'floor'\|'wall'\|'ceil', layer?, paint() -> Img \| { img, flames: [[x,y]] } }` 8..72 px: hand-scale props |
-| large | 50 | `large.mjs` | `{ k, title, at, layer?, paint() }` 60..230 px: set pieces, furniture-scale to small structures |
+| large | **5** | `large.mjs` | `{ k, title, at, layer?, paint() }` 60..230 px: the area's FIVE showpiece set pieces (the owner asked for 5, not 50): each a centrepiece you would stop and look at, furniture-scale to small structure, the most detailed and best-built things in the library |
 
 The contract header is in `tools/art/<area>/index.mjs`. A group module exports `ITEMS` (plats: `export default () => kinds` plus
 `export const chain = <ramp>` for its chains). Every `k` is unique within the group and is the file name. A "texture" group

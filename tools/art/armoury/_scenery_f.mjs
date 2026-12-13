@@ -130,28 +130,28 @@ function sandbags() {
 // a breastplate hung from a chain and a hook through its neck: neck opening, armholes, a ridge down the front, a fauld of overlapping lames
 function hungCuirass() {
   const img = new Img(22, 29), sh = new Shape(22, 29); const Y = 6;
-  sh.poly([[3, Y], [7, Y], [8, Y + 3], [14, Y + 3], [15, Y], [19, Y], [19, Y + 4], [17, Y + 5], [17, Y + 8], [18, Y + 9], [18, Y + 12], [16, Y + 13], [5, Y + 13], [3, Y + 12], [3, Y + 9], [4, Y + 8], [4, Y + 5], [3, Y + 4]], 1);          // the breast
+  sh.poly([[3, Y], [7, Y], [8, Y + 3], [14, Y + 3], [15, Y], [19, Y], [19, Y + 3], [17, Y + 5], [16, Y + 7], [16, Y + 9], [17, Y + 10], [18, Y + 11], [18, Y + 13], [4, Y + 13], [4, Y + 11], [5, Y + 10], [6, Y + 9], [6, Y + 7], [5, Y + 5], [3, Y + 3]], 1);          // the breast
   sh.poly([[4, Y + 13], [17, Y + 13], [18, Y + 16], [3, Y + 16]], 2); sh.poly([[3, Y + 16], [18, Y + 16], [19, Y + 19], [2, Y + 19]], 3); sh.poly([[2, Y + 19], [19, Y + 19], [20, Y + 22], [1, Y + 22]], 4);   // three lames, each lower one over the one above
   render(img, sh, { 1: cyl(Hm, 3, { hi: 1 }), 2: box(Hm, 3, { hi: 2 }), 3: box(Hm, 3, { hi: 2 }), 4: box(Hm, 3, { hi: 2 }) });
   for (let y = Y + 4; y < Y + 13; y++) { img.px(10, y, Hm[y < Y + 7 ? 5 : 4]); img.px(11, y, Hm[5]); img.px(9, y, Hm[2]); }                                                                       // the central ridge, lit on its east face
   for (const y of [Y + 13, Y + 16, Y + 19]) for (let x = 2; x < 21; x++) if (img.a(x, y - 1) && img.a(x, y)) img.px(x, y - 1, Hm[1]);                                                         // the dark lip of each lame over the one above
   for (const y of [Y + 14, Y + 17, Y + 20]) for (const x of [6, 15]) img.px(x, y, Hm[5]);                                                                                                         // the rivets
-  for (let y = Y + 3; y < Y + 9; y++) { if (img.a(4, y)) img.px(4, y, Hm[5]); if (img.a(17, y)) img.px(17, y, Hm[4]); }                                                                          // the rolled armhole edges
+  for (let y = Y + 4; y < Y + 10; y++) { for (let x = 4; x < 8; x++) if (img.a(x, y) && !img.a(x - 1, y)) img.px(x, y, Hm[5]); for (let x = 14; x < 19; x++) if (img.a(x, y) && !img.a(x + 1, y)) img.px(x, y, Hm[4]); }                                                                          // the rolled armhole edges
   for (let x = 8; x < 14; x++) img.px(x, Y + 3, DP[0]); img.px(8, Y + 2, Hm[4]); img.px(14, Y + 2, Hm[4]); for (let x = 9; x < 14; x++) img.px(x, Y + 2, DP[1]);                                     // the neck opening, dark inside
   img.px(6, Y + 10, Hm[1]); img.px(7, Y + 10, Hm[1]); img.px(14, Y + 7, Hm[5]);                                                                                                                  // a dent, a glint
   chainV(img, 11, 0, 7); stamp(img, ['.ii.', 'i..i', 'i...'], { i: I[4] }, 9, 4);
   return done(img);
 }
-// a wall rack of maces: each hung by a thong from a peg, haft up, its head seated in a notched foot-rail so it cannot swing
+// a wall rack of maces: each hung by a thong from a peg rail, haft up, its head seated in a notched rest-rail so it cannot swing
 function maceHang() {
-  const img = new Img(40, 42), sh = new Shape(40, 42); sh.rect(0, 0, 40, 5, 1); sh.rect(0, 5, 3, 36, 1); sh.rect(37, 5, 3, 36, 1); sh.rect(0, 36, 40, 5, 1);
-  for (const x of [8, 20, 32]) sh.rect(x, 7, 2, 26, 2);
-  sh.ell(9, 33, 3.5, 3.5, 3); sh.rect(5, 32, 9, 2, 3); sh.rect(16, 29, 9, 4, 3); sh.poly([[16, 30], [12, 31], [16, 32]], 3); sh.ell(33, 33, 3.5, 3.5, 3);
+  const img = new Img(40, 42), sh = new Shape(40, 42); sh.rect(0, 0, 40, 5, 1); sh.rect(0, 35, 40, 5, 1);
+  for (const x of [7, 19, 31]) sh.rect(x, 7, 2, 26, 2);
+  sh.ell(8, 31, 4, 4, 3); sh.rect(3, 30, 11, 2, 3); sh.rect(17, 28, 8, 5, 3); sh.poly([[17, 29], [12, 31], [17, 32]], 3); sh.ell(32, 31, 4, 4, 3);
   render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: ball(Hm, 3) });
-  for (const x of [8, 20, 32]) { img.px(x, 4, I[5]); img.px(x + 1, 4, I[4]); for (let y = 6; y < 10; y++) { img.px(x - 1, y, Lt[2]); img.px(x + 2, y, Lt[3]); } img.px(x, 6, Lt[3]); img.px(x + 1, 6, Lt[3]); for (let y = 15; y < 31; y += 5) { img.px(x, y, Wd[2]); } img.px(x + 1, 9, Lt[4]); }
-  for (let y = 36; y < 40; y++) for (const x of [6, 7, 8, 9, 10, 11, 31, 32, 33, 34, 35]) if (y < 37 && sh.get(x, y) === 1) img.px(x, y, Wd[1]);
-  for (const [x, y] of [[8, 31], [10, 35], [31, 31], [35, 34]]) img.px(x, y, Hm[5]);
-  for (const x of [5, 35]) { img.px(x, 38, I[5]); } for (const x of [10, 30]) { img.px(x, 2, I[5]); }
+  for (const x of [7, 19, 31]) { for (let y = 5; y < 10; y++) { img.px(x - 1, y, Lt[2]); img.px(x + 2, y, Lt[3]); } img.px(x, 5, Lt[3]); img.px(x + 1, 5, Lt[4]); img.px(x, 2, I[5]); img.px(x + 1, 2, I[4]); for (let y = 15; y < 28; y += 6) img.px(x, y, Wd[2]); }   // a thong over each peg, the peg's iron head
+  for (const x of [5, 6, 7, 8, 9, 10, 29, 30, 31, 32, 33, 34]) img.px(x, 35, Wd[1]);                                                                // the notches of the rest-rail
+  for (const [x, y] of [[7, 29], [9, 33], [30, 29], [34, 32]]) img.px(x, y, Hm[5]);
+  for (const x of [3, 36]) { img.px(x, 37, I[5]); img.px(x, 2, I[5]); }
   return done(img);
 }
 // quivers hung from a bar by their straps, fletchings up, one nearly empty
@@ -163,20 +163,21 @@ function quiverBar() {
     cord(img, x + 1, 8, x + 3, 13, Lt, 2); for (let y = 20; y < 14 + (x === 17 ? 34 : x === 6 ? 30 : 26); y += 8) for (let i = 1; i < 7; i++) img.px(x + i, y, G[i > 4 ? 2 : 1]); }
   for (const x of [3, 36]) img.px(x, 7, I[5]); cord(img, 20, 6, 20, 0, Rg, 2); return done(img);
 }
-// two bridles hung by their crowns from an iron bar on a chain: browband, cheekpieces, noseband, and a bit bar with a ring at each end
+// two bridles hung by their crowns from an iron bar on a chain: browband, cheekpieces, noseband, and a curb bit (mouthpiece, long shank cheeks, a ring at each corner)
 function bridleRack() {
   const img = new Img(34, 46), sh = new Shape(34, 46); sh.rect(2, 8, 30, 3, 1); render(img, sh, { 1: box(I, 3) }); chainV(img, 17, 0, 8);
-  const bridle = (c, L, dark) => { const A = dark ? 2 : 3, B = dark ? 3 : 4;
-    for (let y = 7; y < 14; y++) { img.px(c - 1, y, Lt[A]); img.px(c, y, Lt[B]); }                                          // the crownpiece over the bar
-    for (const x of [c - 5, c + 5]) for (let y = 13; y < 33; y++) { img.px(x, y, Lt[A]); img.px(x + 1, y, Lt[B]); }          // cheekpieces
-    for (let x = c - 5; x <= c + 6; x++) { img.px(x, 15, Lt[B]); img.px(x, 16, Lt[A]); }                                    // browband
-    for (let x = c - 5; x <= c + 6; x++) { const y = 24 + (Math.abs(x - c) < 3 ? 1 : 0); img.px(x, y, Lt[B]); img.px(x, y + 1, Lt[A]); }  // noseband
-    for (const x of [c - 5, c + 5]) { img.px(x, 20, BR[4]); img.px(x + 1, 20, BR[3]); img.px(x, 21, BR[3]); img.px(x + 1, 21, BR[4]); }    // buckles
-    for (const x of [c - 6, c + 5]) for (let a = 0; a < 6.3; a += 0.45) { img.px(Math.round(x + 1 + Math.cos(a) * 2.6), Math.round(34 + Math.sin(a) * 2.6), I[a > 4.4 || a < 1.4 ? 5 : 3]); }   // the bit rings
-    for (let x = c - 4; x <= c + 4; x++) img.px(x, 34, I[x > c ? 4 : 3]);                                                  // the bit bar
-    for (const [x0, dir] of [[c - 6, -1], [c + 6, 1]]) for (let k = 0; k < 8; k++) img.px(x0 + dir * Math.round(Math.sin(k / 7 * 3) * 2), 37 + k, Lt[k % 2 ? A : B]);  // the reins hanging from the rings
+  const ring = (cx, cy, r) => { for (let a = 0; a < 6.3; a += 0.4) img.px(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), I[a > 4.4 || a < 1.2 ? 5 : 3]); };
+  const bridle = (c, A, B) => {
+    for (let y = 7; y < 14; y++) { img.px(c - 1, y, Z.boot[A]); img.px(c, y, Z.boot[B]); }                                              // the crownpiece over the bar
+    for (let y = 13; y < 27; y++) { const d = 6 - Math.round((y - 13) * 0.15); for (const sx of [-1, 1]) { const x = c + sx * d; img.px(x, y, Z.boot[sx < 0 ? A : B]); img.px(x + 1, y, Z.boot[B]); } }   // the cheekpieces, drawing in towards the bit
+    for (let x = -6; x <= 6; x++) { const y = 15 + Math.round((1 - Math.abs(x) / 6) * 1.6); img.px(c + x, y, Z.boot[B]); img.px(c + x, y + 1, Z.boot[A]); }   // the browband, curved
+    for (let x = -5; x <= 5; x++) { const y = 21 + Math.round((1 - Math.abs(x) / 5) * 3); img.px(c + x, y, Z.boot[B]); img.px(c + x, y + 1, Z.boot[A]); }        // the noseband, a smile
+    for (const sx of [-1, 1]) { const x = c + sx * 6 - (sx < 0 ? 0 : 0); img.px(x, 19, BR[4]); img.px(x + 1, 19, BR[3]); img.px(x, 20, BR[3]); img.px(x + 1, 20, BR[4]); }   // buckles
+    for (const sx of [-1, 1]) { const x = c + sx * 4; ring(x + 0.5, 28, 1.7); for (let y = 29; y < 39; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[4]); } ring(x + 0.5, 40, 2.1); }   // the bit's shanks, a ring at the top and one at the foot
+    for (let x = c - 3; x <= c + 4; x++) { img.px(x, 33, I[x > c ? 5 : 4]); img.px(x, 34, I[2]); }                                    // the mouthpiece between the shanks
+    for (const [x0, dir] of [[c - 4, -1], [c + 5, 1]]) for (let k = 0; k < 5; k++) img.px(x0 + dir * (k >> 1) * -1, 43 + k - 2 * (k > 2 ? 0 : 0), Z.boot[k % 2 ? A : B]);   // the reins hanging from the foot rings
   };
-  bridle(9, 0, false); bridle(25, 0, true);
+  bridle(9, 2, 3); bridle(25, 1, 2);
   return done(img);
 }
 export const REPLACE = {

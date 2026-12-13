@@ -62,7 +62,7 @@ ratFront. New pieces must be clearly different from these.
   windlass, a wall of manacles, a lantern-hung beam, a ladder shaft, a collapsed vault with roots, a great drain mouth, a bone
   wall, an iron maiden hall? (one is plenty), a keyroom wall, a guard tower stair, a cauldron of lime, a scaffold with a noose,
   etc.
-* **Large (50)**: a barred cell front with door, a cell with straw and a pallet, an iron maiden (side-on, open), a pillory,
+* **Large (FIVE showpieces, not 50)**: choose the five best of these (or better ones of your own), each a centrepiece at 1.5 to 3.5 Strakers with the most detail in the library; suggested five: a barred cell front with its door and straw, the guard desk with the key-rack wall, the headsman's block with a scaffold and steps, an iron maiden standing open, and a pit-edge winch and hatch. Ideas for the field (only five are built): a barred cell front with door, a cell with straw and a pallet, an iron maiden (side-on, open), a pillory,
   a gibbet cage on its post, a headsman's block and axe stand, a scaffold with steps, a guard desk with keys, a key-rack wall,
   a hanging cage, a lime pit rail, a water trough, a well with bucket, a winch, a great cauldron over a fire, a chain pulley
   rig, a bunk of boards, a ladder up to a hatch, a pit-edge rail and hook, a torturer's bench with tools laid out, a set of

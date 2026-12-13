@@ -29,6 +29,6 @@ for (const group of which === 'all' ? Object.keys(GROUPS) : [which]) {
       check(im); }
     function check(im) { let off = 0, n = 0; for (let i = 0; i < im.d.length; i++) { const c = im.d[i]; if (c >>> 24) { n++; if (!OK.has(c)) off++; } } if (n && off / n > 0.02) msgs.push(`${(100 * off / n).toFixed(1)}% of pixels are off the master ramps`); }
     if (msgs.length) { bad++; console.log(it.k.padEnd(20), msgs.join('; ')); } if (warn.length) { flags++; console.log(it.k.padEnd(20), warn.join('; ')); } }
-  console.log(`${group}: ${items.length} items (want ${GROUPS[group]}), ${bad} with problems, ${flags} scale flags`); if (flag === '--ratios') console.log(ratios.join(' | ')); total += bad + (items.length === GROUPS[group] ? 0 : 1);
+  console.log(`${group}: ${items.length} items (want ${GROUPS[group]}${items.length > GROUPS[group] ? ' at least' : ''}), ${bad} with problems, ${flags} scale flags`); if (flag === '--ratios') console.log(ratios.join(' | ')); total += bad + (items.length >= GROUPS[group] ? 0 : 1);
 }
 process.exit(total ? 1 : 0);

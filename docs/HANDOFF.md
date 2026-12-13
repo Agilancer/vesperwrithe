@@ -41,8 +41,8 @@ Undercroft rooms by themselves; the ten 640 x 360 backdrops are baked to `assets
 
 ### 0.00 Area art libraries (13 December 2026): Armoury, Keep, Oubliette. READ THIS TO RESUME.
 
-Three areas are getting a 190-piece art library each (30 parallax strips, 30 seamless surfaces, 30 ledges, 30 large background
-objects, 50 scenery, 50 large scenery), all sized to Straker (64 px) and judged by two critics for scale AND for "makes sense and
+Three areas are getting a 145-piece art library each (30 parallax strips, 30 seamless surfaces, 30 ledges, 30 large background
+objects, 50 scenery, 5 large scenery showpieces; the owner first wrote 50 large by a typo and meant 5; the Armoury keeps the 50 it had), all sized to Straker (64 px) and judged by two critics for scale AND for "makes sense and
 looks real". Nothing in them is wired into the game yet. Where things are:
 * Tools (shared, `tools/art/arealib/`): `check.mjs <area> <group|all>` (seams, ramps, SCALE flags), `sheet.mjs <area> <group> <out>`
   (contact sheets with Straker at true size; `ZOOM=2 TAG=_2x` for bigger), `mock.mjs <area> <out> 1,2,3 | scenes` (mock rooms at
