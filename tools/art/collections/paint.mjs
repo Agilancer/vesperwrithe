@@ -13,6 +13,7 @@ export function paintSet(spec) {
   const R=ramps[spec.stone], A=ramps[spec.edge], C=ramps[spec.cloth]
   const P=words(spec.profile).map(Number)
   const seed=spec.motif.split('').reduce((n,c)=>((n*31+c.charCodeAt(0))>>>0),7)
+  const style=spec.motif!=='shackle'
   const key=s=>spec.motif+'_'+s
   const mark=(a,x,y,r=A,b=3)=>{
     const rows=spec.shape.map(h=>parseInt(h,16))
@@ -62,6 +63,20 @@ export function paintSet(spec) {
       else if(i%3===1)for(let j=0;j<8;j++)line(x+j-4,cy,P[j]>4?1:2,P[j]+2,C,1)
       else for(let j=0;j<8;j++)line(x-4+j,cy+P[j],1,2,R,1)
     }
+    if(style){
+      // The frieze crosses the boundaries of the repeat. Its edge follows the local moulding.
+      const period=i%3===0?64:128
+      for(let y=0;y<128;y+=period){
+        for(let x=0;x<128;x++){
+          const q=(x+i*7)%32,z=P[(q<16?q:31-q)>>1],cy=y+(seed+i*19)%period
+          if(i%4===0)line(x,cy+z,1,2,A,0)
+          if(i%4===1)line(cy+z,x,2,1,R,0)
+          if(i%4===2&&q%8<5)line(x,cy-z,1,z,C,0)
+          if(i%4===3)line(x,cy+Math.round(4*Math.cos(q*Math.PI/16)),1,3,R,0)
+        }
+      }
+      mark(a,32+i%3*32,47+i%4*12,A,1)
+    }
     return {k:key(k),a}
   }
   function prop(k,i){
@@ -101,6 +116,43 @@ export function paintSet(spec) {
       case 17:at='floor';plinth(59);post(0,16,44);cap(15);for(let y of [20,34,48]){b(-7,y,14,11,C);icon(0,y+1)}break
       case 18:at='floor';for(let x of [-11,11])ring(x,23,7);jar(12,10,C);b(-10,44,20,4);break
       case 19:at='ceil';chain(-w,1,-w,14);chain(w,1,w,14);b(-w-3,14,w*2+6,3);for(let x of [-12,0,12]){let y=29+P[x/12+2]*2;chainV(a,X+x,17,y);icon(x,y)}break
+    }
+    if(style){
+      // Place the local ornament at the shoulders, feet or suspension, keeping the origin fixed.
+      const q=a.bounds(),y=at==='ceil'?q.y+6:at==='floor'?q.y+q.h-6:q.y+Math.floor(q.h*.35)
+      const m=i%2?1:-1
+      let reach=0
+      for(let j=0;j<q.w;j++)if(a.get(q.x+j,y))reach=Math.max(reach,Math.abs(q.x+j-X))
+      for(const side of [-1,1]){
+        const x=side*Math.min(29,reach||3),u=x+side*(6+P[i%8])
+        const v=y+(at==='floor'?-1:at==='ceil'?1:m)*(4+P[(i+2)%8])
+        const profile=spec.motif
+        if(/bud|trefoil|acorn|willow|wheat|thorn|yew|acacia|oak|birch|bramble|reed/.test(profile)){
+          rope(a,X+x,y,X+u,v,W,2,2)
+          for(let j=1;j<6;j++){
+            const cx=Math.round(x+(u-x)*j/6),cy=Math.round(y+(v-y)*j/6)
+            gem(cx,cy+(j%2?3:-2),2,1+P[j]%3,j%2?A:C)
+          }
+        }else if(/ratchet|retort|crucible|wheel|pulley|spool|forge|cask|cog/.test(profile)){
+          b(Math.min(x,u),y-2,Math.abs(x-u),4,I)
+          ring(u,y,3+P[i%8]%3);rivet(a,X+u-1,y-1,I,2)
+          if(i%2)chain(u,y,u,v)
+        }else if(/polaris|facet|eclipse|rune|moon|crystal/.test(profile)){
+          const h=3+P[(i+3)%8]
+          for(let j=0;j<h;j++){const d=Math.floor(3*(1-j/h));b(x-d,y+(at==='floor'?-j:j),2*d+1,1,A,2)}
+          gem(x,y,3,3,C)
+        }else if(/mask|paw|cascade|anchor|fish|rat|hide|rook|crow|feather/.test(profile)){
+          chain(x,y,u,v,at==='floor'?-4:4)
+          gem(u,v,3,4,A)
+          for(let j=0;j<3;j++)b(u-3+2*j,v-4,1,3+P[j]%4,C)
+        }else{
+          for(let j=0;j<8;j++){
+            const h=P[(j+i)%8]
+            b(x+j*side,y-(at==='ceil'?0:h),1,h+1,j%3===0?A:R,2)
+          }
+          rivet(a,X+x-1,y-1,A,2)
+        }
+      }
     }
     ol(a,D[0]);const q=a.bounds()
     return {k:key(k),at,paint:()=>a.crop(q.x,q.y,q.w,q.h)}
@@ -142,6 +194,17 @@ export function paintSet(spec) {
         const r=[3,8,13,17].includes(i)?W:R
         for(let j=0;j<5;j++)a.rect(x,j,16,1,idx(r,[4,3,2,2,0][j]))
         a.rect(x+15,1,1,3,idx(r,1));a.rect(x+1,2,2+P[i%8],1,idx(A,2))
+        if(style){
+          // Cut the ends as consoles in the local profile. Keep both joins clear.
+          if(end){
+            for(let j=0;j<6;j++){
+              const u=t===0?j:15-j,h=P[(i+j)%8]+2
+              b(u,4,1,h,j%3===0?A:R,2)
+              a.px(x+u,4+h,idx(C,2))
+            }
+          }
+          for(let j=0;j<8;j++)a.px(x+4+j,1+(P[j]%2),idx(A,1+P[(j+i)%8]%3))
+        }
         if(end)rivet(a,x+12,1,A,2)
       }
       ol(a,D[0]);return a

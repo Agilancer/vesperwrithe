@@ -1,3 +1,4 @@
+import {furnish} from './art/collections/scenes.mjs'
 // node tools/bake_collections.mjs [area] [--export]
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -18,6 +19,7 @@ for(const file of fs.readdirSync(root).sort()){
   const id=file.slice(0,-5)
   if(args.some(x=>!x.startsWith('--'))&&!args.includes(id))continue
   const spec=JSON.parse(fs.readFileSync(root+file)),set=paintSet(spec)
+  await furnish(id,spec,set)
   if(id==='oubliette'){
     set.walls.splice(0,10,...pitWalls);set.props.splice(0,10,...PIT);set.ledges.splice(0,10,...pitLedges())
   }
