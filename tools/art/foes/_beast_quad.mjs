@@ -150,7 +150,7 @@ export function quadruped(F, p, K) {
   if (!p.fo) over((L, T) => foreleg(L, T, kb, J.fn, K, R, base, p));
   F.part((L, T) => { locks(L, T, J, p, K, R, base); if (K.over) K.over(L, T, J, p, K, kb); });
   if (K.tail && K.tail.front) F.part((L, T) => tail(L, T, J, p, K, R, base), { sep: sepC });
-  F.part((L, T) => K.head(L, T(J.Hd), p, K, J), { sep: sepC });
+  F.part((L, T) => K.head(L, T(J.Hd), p, K, J), { sep: K.sepHead !== undefined ? R[K.sepHead] : sepC });
   if (p.fo) F.part((L, T) => { foreleg(L, T, null, J.fn, K, R, base, p); if (K.over) K.over(L, T, J, p, K, kb); }, { sep: sepC, sepAll: true });   // a paw raised in front of the face
   if (p.sm) F.part((L, T) => { for (const [a, b, w] of p.sm) smear(L, [T(a), T(mid(a, b)), T(b)], [1, w * 0.7, w], K.smearR || R.slice(-4)); });
   if (K.extra) K.extra(F, J, p, K);
@@ -228,11 +228,11 @@ export function stock(K, o = {}) {
   const RK = [[0, 2, 12, 3], [1, 3, 14, 1.5], [2, 1, 12, -1], [2, -4, 7, -3], [1, -2, 1, -2], [0, -2, -3, 0], [-1, -1, -2, 3], [-1, -3, 4, 5.5]];
   const run = (g = {}) => gaitCycle(K, { n: 8, dur: 3, stride: 16, duty: 0.25, ph: [3 / 8, 4 / 8, 7 / 8, 0], rest: [K.rest[0] + 4 * z, K.rest[1] + 5 * z], lift: [11 * z, 11 * z], skewF: 0.6, skewH: 0.7, followH: 10 * z, followF: 4 * z, overF: 5 * z, overH: 3 * z, push: 2, pushF: 1.4, fendF: 0.7, air: [0, 0, 0, 3, 0, 0, 0, 3], ...g,
     body: (t, i) => { const k = RK[i], pit = (g.pitch ?? 1), ar = (g.arch ?? 1); return { hip: [hx + k[0] * z, hy + k[1] * z], sp: sp0 + k[2] * pit, arch: k[3] * z * ar, nk: (g.nk ?? nk0 - 18) + (k[2] - 6) * 0.5, hd: (g.hd ?? hd0 - 4) - (k[2] - 6) * 0.3, ear: 1, tl: (g.tl ?? 36) + 10 * Math.cos(TAU * (t - 0.3)), tc: 10, sw: t * TAU, jaw: g.jaw ?? 0.5, ...(g.pose ? g.pose(t, i) : {}) }; } });
-  const flinch = { ...at(-3, 2), sp: sp0 + 20, arch: 3 * z, nk: nk0 + 18, hd: hd0 + 30, jaw: 1, eye: 0, ear: 1, tl: -30, fn: [B.fn[0] - 2 * z, -3 * z, 0.4], ff: [B.ff[0] - 1 * z, 0, 0] };
-  const hurt = { loop: false, frames: [[3, { ...flinch, ...(o.flinch || {}) }], [6, { ...at(-2, 1), sp: sp0 + 14, arch: 1.5 * z, nk: nk0 + 6, hd: hd0 + 10, ear: 1, tl: -16, jaw: 0.5 }]] };
+  const flinch = { ...at(-4, 1), sp: sp0 + 7, arch: 1.6 * z, nk: nk0 + 16, hd: hd0 + 26, jaw: 1, eye: 0, ear: 1, tl: -30, fn: [B.fn[0] - 3 * z, -2 * z, 0.3], ff: [B.ff[0] - 2 * z, 0, 0], bn: [B.bn[0] - 2 * z, 0, 0] };
+  const hurt = { loop: false, frames: [[3, { ...flinch, ...(o.flinch || {}) }], [6, { ...at(-2, 1.5), sp: sp0 + 3, arch: 1 * z, nk: nk0 + 6, hd: hd0 + 8, ear: 1, tl: -16, jaw: 0.5 }]] };
   const lieY = -Math.max(...K.prof.map((s) => s[2])) * 0.86;
   const down = { hip: [hx, lieY], sp: 0, arch: -1 * z, roll: 1, nk: -12, hd: -14, jaw: 0.5, eye: 0, ear: 1, tl: -26, tc: 0, fk: { fn: [30, 98, 100], ff: [50, 84, 96], bn: [52, -72, -96, 0.8], bf: [72, -60, -92, 0.8] }, ...(o.down || {}) };
   const buckle = { ...at(-2, 6), sp: sp0 - 10, arch: 2 * z, nk: 0, hd: -18, jaw: 0.6, eye: 0, ear: 1, tl: -30, ...feet(4, 2, [0.2, 0, 0, 0]) };
-  const death = { loop: false, frames: [[4, { ...flinch, nk: nk0 + 24, hd: hd0 + 38, ...(o.flinch || {}) }], [4, { ...buckle }], [4, { ...buckle, hip: [hx - 1 * z, hy * 0.45], sp: sp0, nk: -8, hd: -20, ...feet(8, 7, [0.4, 0.3, 0, 0]) }], [3, { ...down, hip: [hx, lieY - 2 * z], nk: -4, hd: -8, jaw: 1, roll: 0.4 }], [5, { ...down, tl: -34 }], [o.lie ?? 38, { ...down, jaw: 0.3 }], [5, { ...down, jaw: 0.3, fade: 0.35 }], [5, { ...down, jaw: 0.3, fade: 0.65 }], [5, { ...down, jaw: 0.3, fade: 0.88 }]] };
+  const death = { loop: false, frames: [[4, { ...flinch, sp: sp0 + 12, nk: nk0 + 24, hd: hd0 + 38, ...(o.flinch || {}) }], [4, { ...buckle }], [4, { ...buckle, hip: [hx - 1 * z, hy * 0.45], sp: sp0, nk: -8, hd: -20, ...feet(8, 7, [0.4, 0.3, 0, 0]) }], [3, { ...down, hip: [hx, lieY - 2 * z], nk: -4, hd: -8, jaw: 1, roll: 0.4 }], [5, { ...down, tl: -34 }], [o.lie ?? 38, { ...down, jaw: 0.3 }], [5, { ...down, jaw: 0.3, fade: 0.35 }], [5, { ...down, jaw: 0.3, fade: 0.65 }], [5, { ...down, jaw: 0.3, fade: 0.88 }]] };
   return { z, at, feet, walk, run, flinch, hurt, down, buckle, death };
 }

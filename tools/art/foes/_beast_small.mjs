@@ -168,20 +168,20 @@ mole.draw = (F, p) => { if (p.mound !== undefined) return mound(F, p); quadruped
 // It goes on its knuckles: arms as long as its whole back, short bowed legs, a crest on its skull, a brow like a ledge
 // over a bare dark face, a bare chest. Reared up to throw or to hammer the floor it stands as tall as he does.
 const APE_SHUT = pad([
-  '.....33444',
-  '...3344444444',
-  '..334444444444k',
-  '..33444444kkkkkkk',
-  '.3344444bbkeEccb',
-  '.334444bbcccdddcb',
-  '.33444abccddkkdddc',
-  '.2344aabcdddddddddd',
-  '.2344aabcddkkkkkkkk',
-  '.2234aabccdddtddtdc',
-  '..223aabbccdddddddc',
-  '..2233aabbccccccc',
-  '...22333aaabbbb',
-  '....2233332',
+  '......4455',
+  '....44455555',
+  '...4444555555k',
+  '..4444bbbkkkkkkk',
+  '..444bbccckeEccb',
+  '.444bbcccccdddcb',
+  '.44bbccccddkkdddc',
+  '.34bbcccdddddddddd',
+  '.34bbcccddkkkkkkkk',
+  '.33bbbccdddtddtddc',
+  '..3bbbbccdddddddc',
+  '..33bbbbccccccc',
+  '...33bbbbbbbb',
+  '....333bbb',
 ], 20);
 const SK = P.apeSkin;
 const apeHead = headSet({ shut: APE_SHUT, jaws: { hinge: [9, 8], slope: 0.4, wide: 0.7, ut: [11, 13, 15], fang: [17, 10], lt: [12, 14], lfang: [16], tongue: [11, 16] }, pivot: [4, 8], pal: headPal(P.ape, [P.ember[2], P.ember[4]], { a: SK[0], b: SK[1], c: SK[2], d: SK[3] }) });
@@ -201,7 +201,7 @@ export const ape = {
   locks: [['top', 0.95, 4.4, 2.4, 46, 0], ['top', 0.66, 3.6, 2.4, 54, -1], ['top', 0.36, 3.4, 2.2, 58, 0], ['top', 0.06, 3, 2.2, 62, -1], ['bot', 0.28, 4, 2.2, 50, -2], ['nt', 0.6, 3.6, 2.2, 40, 0]],
   over: (L, T, J, p, K) => { if (p.rock) { const q = add(T(J.fn.pad), [1, -7]); ball(L, q, 5, 4.4, ENV.stone.slice(2), { bias: 0.1, plain: true }); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) + 1, 3, 1, ENV.stone[2]); } },
   extra: (F, J, p, K) => { if (p.dust) F.part((L, T) => { for (let i = -3; i <= 3; i++) { if (!i) continue; const q = T([J.fn.pad[0] - 2 + i * 6 * p.dust, -2 - Math.abs(i) * 1.2 * p.dust]); ball(L, q, 3.6 - Math.abs(i) * 0.4, 2.6, ENV.earth, { bias: 0.35, plain: true }); } }); },
-  head: apeHead,
+  head: apeHead, sepHead: 2,
   base: { hip: [-12, -22], sp: 28, arch: 0, nk: 16, hd: -6, jaw: 0, ear: 0, eye: 1, br: 0, rock: 0, fn: [16, 0, 0], ff: [11, 0, 0], bn: [-13, 0, 0], bf: [-8, 0, 0] },
 };
 ape.draw = (F, p) => quadruped(F, p, ape);

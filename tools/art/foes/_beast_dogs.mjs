@@ -35,26 +35,7 @@ const WOLF_EARS = {
   up: { at: [3, -1], g: ['........6', '.3.....56', '.34...5516', '334...5116', '3345.55116', '33455551166', '.34555511665'] },
   back: { at: [0, 2], g: ['.56', '5516', '.55116', '..5551166', '...4555566'] },
 };
-// the howl: the muzzle thrown straight up, the throat stretched, the ears laid down the neck
-const WOLF_HOWL = pad([
-  '..........kk',
-  '.........5kk6',
-  '........356k6',
-  '........35666',
-  '.......335tm6',
-  '.......3356m66',
-  '......33556m66',
-  '......335566t6',
-  '.....33455k666',
-  '.....3445eEk66',
-  '....3344556666',
-  '...33445566665',
-  '..2334455566655',
-  '..233445555566',
-  '.223344555555',
-  '.22334445555',
-], 16);
-const wolfHead = headSet({ shut: WOLF_SHUT, jaws: { hinge: [11, 12], slope: 0.28, wide: 0.44, ut: [14, 16, 18, 20], fang: [22, 13], lt: [15, 17, 19], lfang: [21], tongue: [14, 20] }, ears: WOLF_EARS, pivot: [5, 10], pal: headPal(P.wolf, [P.ember[3], P.ember[5]]), special: [[(p) => (p.hd || 0) > 50, { g: WOLF_HOWL, pivot: [5, 13] }]] });
+const wolfHead = headSet({ shut: WOLF_SHUT, jaws: { hinge: [11, 12], slope: 0.28, wide: 0.44, ut: [14, 16, 18, 20], fang: [22, 13], lt: [15, 17, 19], lfang: [21], tongue: [14, 20] }, ears: WOLF_EARS, pivot: [5, 10], pal: headPal(P.wolf, [P.ember[3], P.ember[5]]), max: 0.9 });
 
 export const wolf = {
   size: [170, 120, 84, 100], R: P.wolf, tone: 4, claw: P.claw, len: 28, rest: [13, -18],
@@ -82,7 +63,7 @@ wolf.draw = (F, p) => quadruped(F, p, wolf);
     walk: S.walk(),
     run: S.run(),
     // the howl that calls the pack: it sits back on its haunches and throws its head up
-    howl: { loop: false, frames: [[5, { hip: [-14, -20], sp: 8, nk: 50, hd: 20, tl: -20, bn: [-13, 0, 0], bf: [-9, 0, 0] }], [5, { hip: [-13, -15], sp: 18, nk: 66, hd: 40, jaw: 0.5, tl: -30, ...sit }], [14, { hip: [-13, -14], sp: 21, nk: 74, hd: 60, jaw: 1, ear: 1, tl: -34, br: 1, ...sit }], [12, { hip: [-13, -14], sp: 22, nk: 76, hd: 60, jaw: 1, ear: 1, tl: -34, ...sit }], [6, { hip: [-14, -20], sp: 6, nk: 44, hd: 14, jaw: 0.3 }]] },
+    howl: { loop: false, frames: [[5, { hip: [-14, -20], sp: 8, nk: 50, hd: 20, tl: -20, bn: [-13, 0, 0], bf: [-9, 0, 0] }], [5, { hip: [-13, -15], sp: 18, nk: 66, hd: 40, jaw: 0.5, tl: -30, ...sit }], [14, { hip: [-13, -14], sp: 21, nk: 70, hd: 42, jaw: 1, ear: 1, tl: -34, br: 1, ...sit }], [12, { hip: [-13, -14], sp: 22, nk: 73, hd: 42, jaw: 0.5, ear: 1, tl: -34, ...sit }], [6, { hip: [-14, -20], sp: 6, nk: 44, hd: 14, jaw: 0.3 }]] },
     // the bite: it sinks back with its hackles up and its lips off its teeth (held), goes in one stretch, and the jaws
     // shut at the full reach of the neck (held)
     attack: { loop: false, hit: 2, frames: [[4, blend(B, crouch, 0.6)], [11, { ...crouch }], [3, { ...reach, jaw: 1, nk: 8, hd: 2, hip: [-10, -24], sm: [[[-34, -37], [-8, -36], 3], [[-40, -30], [-22, -30], 2.4], [[-30, -15], [-12, -16], 2.4]] }], [8, { ...reach, jaw: 0, hd: -8 }], [5, { hip: [-11, -26], sp: -8, nk: 16, hd: -8, ear: 1, fn: [19, 0, 0], ff: [14, 0, 0], bn: [-19, 0, 0], bf: [-15, 0, 0] }], [5, { nk: 26, hd: -6 }]] },

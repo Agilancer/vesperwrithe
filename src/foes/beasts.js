@@ -22,8 +22,11 @@ function stride(e, F, v, hop = 3.6) {
 }
 // the mole under the earth meets a step in the floor: it goes on under it and comes out on the level beyond
 function burrow(e, F) {
-  const st = F.st(e), nx = e.x + e.face * (st.w + 6); if (nx < st.w + 2 || nx > F.G.rw - st.w - 2) return false;
-  for (const y of [e.y - 8, e.y - 24, e.y - 40, e.y + 8, e.y + 24]) { const f = F.floorAt(nx, y, y + 16, false); if (f !== null && !F.solid(nx, f - 4) && !F.solid(nx, f - 18)) { e.x = nx; e.y = f; e.ground = true; return true; } }
+  const st = F.st(e);
+  for (const d of [st.w + 6, st.w + 14, st.w + 22]) {
+    const nx = e.x + e.face * d; if (nx < st.w + 2 || nx > F.G.rw - st.w - 2) return false;
+    for (const y of [e.y - 8, e.y - 24, e.y - 40, e.y + 4, e.y + 20, e.y + 36]) { const f = F.floorAt(nx, y, y + 16); if (f !== null && !F.solid(nx, f - 4) && !F.solid(nx, f - 18)) { e.x = nx; e.y = f; e.ground = true; return true; } }
+  }
   return false;
 }
 // how many of a brood are still about
