@@ -1455,3 +1455,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **armoury** — ChatGPT review. Reworked panels as hammered iron plates with hinge straps and paired rivets. Match adjacent plate seams on a 64 px grid.
 * **conservatory** — ChatGPT review. Opened the canopy around diagonal greenhouse braces and cut narrow diamond panes for the roof. Let the glass show through.
 * **menagerie** — ChatGPT review. Opened the canopy and added barred pens with paired crossrails. Leave the cage openings visible behind the foreground props.
+* **mirrors** — ChatGPT review. Divided silver panes with iron bars and a slim diagonal reflection. Keep distant glass dimmer than pickups.
