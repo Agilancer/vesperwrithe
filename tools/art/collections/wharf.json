@@ -1,0 +1,20 @@
+{
+  "name": "The Drowned Wharf",
+  "stone": "wood",
+  "edge": "water",
+  "cloth": "linen",
+  "motif": "anchor",
+  "shape": [
+    "038",
+    "028",
+    "038",
+    "010",
+    "07c",
+    "010",
+    "111",
+    "0ba",
+    "07c"
+  ],
+  "profile": "3 6 8 6 3 2 4 8",
+  "detail": "Put the flukes over damp planks. Stain the lower joints where the waterline crosses the quay."
+}
