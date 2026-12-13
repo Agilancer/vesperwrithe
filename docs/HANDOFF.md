@@ -1440,6 +1440,8 @@ This entry supersedes the earlier wall list. ChatGPT replaced 20 repeats and add
 
 ## ChatGPT full collection review
 
+This review applies only to the optional packs under `assets/collections/`. Use the separate area libraries and their signature guide for new room art. Their catalogs and counts are independent of these sets.
+
 The review covers the regular and low-value repeats, scenery, wall and ceiling hangings, large foreground and parallax art, earlier props and platform runs. These are opt-in assets. Retain clear silhouettes at 1x, connect loads to the supporting structure and leave space for Straker. Keep the gameplay grid independent of decorative ledges. Use tools/bake_gaol.mjs for Oubliette and tools/bake_district.mjs <id> elsewhere. Refresh the base collection with tools/bake_collections.mjs <id> when its props, surfaces or ledges change.
 
 * **oubliette** — ChatGPT strengthened both spiral staircases with metal spindles and collars and reduced the dormitory wall contrast. Keep the wall behind the stair darker than the stringer.
@@ -1448,3 +1450,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **chapel** — ChatGPT review. Suspended the loaded shelves from paired chains with a continuous top rail. Align that rail with a ceiling beam.
 * **stacks** — ChatGPT review. Added a mezzanine and access ladder to the tall stacks. Keep the ladder face visible.
 * **lab** — ChatGPT review. Confined green mineral glints to fissures in dark obsidian. Use the subdued version behind bright effects.
+* **aqueduct** — ChatGPT review. Cleared furniture from the spillway and built a stone trough with metal end caps. Set its feet at the waterline.
