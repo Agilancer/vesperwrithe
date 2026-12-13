@@ -1,0 +1,20 @@
+{
+  "name": "Alchemist's Laboratory",
+  "stone": "bronze",
+  "edge": "glassG",
+  "cloth": "iron",
+  "motif": "retort",
+  "shape": [
+    "038",
+    "028",
+    "028",
+    "044",
+    "082",
+    "17d",
+    "1ef",
+    "1ff",
+    "0fe"
+  ],
+  "profile": "2 2 5 3 7 8 8 6",
+  "detail": "Keep the retort neck thin. Leave one clear band between the meniscus and the metal neck."
+}
