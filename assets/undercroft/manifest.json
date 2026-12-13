@@ -197,27 +197,27 @@
     "kind": "wall"
    },
    "vault_herring": {
-    "title": "Brick vault, right-angle herringbone",
-    "w": 64,
-    "h": 64,
+    "title": "Brick vault, bending herringbone",
+    "w": 128,
+    "h": 128,
     "kind": "wall"
    },
    "wine_plaster": {
-    "title": "Plaster drenched with wine, drips, a hole",
-    "w": 64,
-    "h": 64,
+    "title": "Plaster with one great wine stain",
+    "w": 128,
+    "h": 128,
     "kind": "wall"
    },
    "saltpetre_lime": {
-    "title": "Limestone furred with saltpetre",
-    "w": 64,
-    "h": 64,
+    "title": "Rough limestone furred with saltpetre",
+    "w": 128,
+    "h": 128,
     "kind": "wall"
    },
    "soot_limewash": {
-    "title": "Limewash over brick, flaked, candle soot",
-    "w": 64,
-    "h": 64,
+    "title": "Limewash over brick, chipped, sconce soot",
+    "w": 128,
+    "h": 128,
     "kind": "wall"
    },
    "bottle_ends": {
@@ -245,9 +245,9 @@
     "kind": "wall"
    },
    "sack_stack": {
-    "title": "Sacks stacked in bond, ears tied",
-    "w": 64,
-    "h": 64,
+    "title": "Upright sacks, necks tied, three sizes",
+    "w": 128,
+    "h": 128,
     "kind": "wall"
    },
    "amphora_rack": {
@@ -281,21 +281,21 @@
     "kind": "wall"
    },
    "wine_flags": {
-    "title": "Irregular flags, a pool of spilt wine",
-    "w": 64,
-    "h": 64,
+    "title": "Flagstones, wine in the joints and hollows",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "rut_earth": {
-    "title": "Rutted earth, straw and a seep of lees",
-    "w": 64,
-    "h": 64,
+    "title": "Cart ruts in earth, straw bedding",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "shavings": {
-    "title": "Cooper's shavings on boards",
-    "w": 64,
-    "h": 64,
+    "title": "Shavings in drifts on boards",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "lees_runnel": {
@@ -305,15 +305,15 @@
     "kind": "floor"
    },
    "end_grain": {
-    "title": "End-grain oak block paving",
-    "w": 64,
-    "h": 64,
+    "title": "End-grain oak blocks, sawdust between",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "edge_brick": {
-    "title": "Brick on edge, basketweave, cask rings",
-    "w": 64,
-    "h": 64,
+    "title": "Brick on edge in chevron bands, worn lanes",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "trap_planks": {
@@ -323,21 +323,21 @@
     "kind": "floor"
    },
    "skid_rails": {
-    "title": "Cask skid rails over sand",
-    "w": 64,
-    "h": 64,
+    "title": "Flags on timber skids, iron-strapped",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "brick_barrel_vault": {
-    "title": "Ring-bonded brick vault, lime drips",
-    "w": 64,
-    "h": 64,
+    "title": "Barrel vault, bond courses along the axis",
+    "w": 128,
+    "h": 128,
     "kind": "ceiling"
    },
    "groin_rough": {
-    "title": "Rough-stone groin vault, chevron coursing",
-    "w": 64,
-    "h": 64,
+    "title": "Stone groin ribs meeting at a boss, rubble webs",
+    "w": 128,
+    "h": 128,
     "kind": "ceiling"
    },
    "joist_hooks": {
@@ -359,9 +359,9 @@
     "kind": "ceiling"
    },
    "lath_plaster": {
-    "title": "Lath and plaster, a fallen patch",
-    "w": 64,
-    "h": 64,
+    "title": "Plaster ceiling, a few breaks showing laths",
+    "w": 128,
+    "h": 128,
     "kind": "ceiling"
    },
    "stair_cellar_stone": {
@@ -493,7 +493,7 @@
     "chain": false
    },
    "grain_bin": {
-    "title": "Slatted grain bin",
+    "title": "Grain bin with spilling heap",
     "h": 34,
     "frames": [
      "l",
@@ -628,7 +628,7 @@
     "chain": false
    },
    "slate_larder": {
-    "title": "Slate shelf, brackets and muslin",
+    "title": "Slate tally boards",
     "h": 24,
     "frames": [
      "l",
@@ -673,8 +673,8 @@
     "chain": false
    },
    "cistern_coping": {
-    "title": "Cistern coping, mossed",
-    "h": 18,
+    "title": "Lead-lined cistern edge, spouts",
+    "h": 20,
     "frames": [
      "l",
      "m",
@@ -973,7 +973,7 @@
     "chain": false
    },
    "well_curb": {
-    "title": "Well curb",
+    "title": "Limestone well curb, rope groove",
     "h": 30,
     "frames": [
      "l",
@@ -1026,13 +1026,13 @@
    },
    "vat_gantry": {
     "title": "Fermenting vat with a stair and bridge",
-    "w": 311,
-    "h": 170,
+    "w": 298,
+    "h": 150,
     "anchor": [
-     155,
-     170
+     149,
+     150
     ],
-    "strakers": 2.66
+    "strakers": 2.34
    },
    "tun_cradle": {
     "title": "A great tun on stone sleepers",
@@ -1137,12 +1137,12 @@
    "salting_trough": {
     "title": "The salting trough and hung hams",
     "w": 310,
-    "h": 130,
+    "h": 132,
     "anchor": [
      155,
-     130
+     132
     ],
-    "strakers": 2.03
+    "strakers": 2.06
    },
    "smoke_oven": {
     "title": "The tapering smoke stack and its hatch",
@@ -1176,10 +1176,10 @@
    },
    "carcass_beam": {
     "title": "Split carcasses on a butchering beam",
-    "w": 350,
+    "w": 296,
     "h": 196,
     "anchor": [
-     175,
+     148,
      196
     ],
     "strakers": 3.06
@@ -1362,15 +1362,15 @@
     "strakers": 0.95
    },
    "hoop_post": {
-    "title": "Cooper's hoop post",
-    "w": 39,
-    "h": 55,
+    "title": "Cooper's hoop rail, one hoop to a peg",
+    "w": 70,
+    "h": 52,
     "at": "floor",
     "anchor": [
-     19,
-     55
+     35,
+     52
     ],
-    "strakers": 0.86
+    "strakers": 0.81
    },
    "shaving_horse": {
     "title": "Cooper's shaving horse with drawknife",
@@ -1581,30 +1581,30 @@
     ],
     "strakers": 0.44
    },
-   "pricket_stand": {
-    "title": "Floor stand of three prickets with candles",
-    "w": 40,
-    "h": 74,
+   "dip_cross": {
+    "title": "Cooper's oak cross holding tallow dips in clay cups",
+    "w": 51,
+    "h": 78,
     "flames": [
      [
       6,
-      6
+      7
      ],
      [
-      18,
-      1
+      26,
+      -2
      ],
      [
-      31,
-      8
+      45,
+      7
      ]
     ],
     "at": "floor",
     "anchor": [
-     20,
-     74
+     25,
+     78
     ],
-    "strakers": 1.16
+    "strakers": 1.22
    },
    "coal_brazier": {
     "title": "Charcoal brazier on three legs",
@@ -1698,14 +1698,14 @@
    },
    "burst_cask": {
     "title": "Burst cask with spilled lees",
-    "w": 48,
-    "h": 41,
+    "w": 47,
+    "h": 36,
     "at": "floor",
     "anchor": [
-     24,
-     41
+     23,
+     36
     ],
-    "strakers": 0.64
+    "strakers": 0.56
    },
    "stool_jug": {
     "title": "Three-legged stool with jug and cup",
@@ -1792,11 +1792,11 @@
    },
    "cellar_torch": {
     "title": "Pitch torch in two iron rings",
-    "w": 20,
+    "w": 21,
     "h": 47,
     "flames": [
      [
-      13,
+      14,
       1
      ]
     ],
@@ -1931,14 +1931,14 @@
    },
    "leather_apron": {
     "title": "Leather apron on a peg",
-    "w": 32,
-    "h": 48,
+    "w": 36,
+    "h": 52,
     "at": "wall",
     "anchor": [
-     16,
-     48
+     18,
+     52
     ],
-    "strakers": 0.75
+    "strakers": 0.81
    },
    "call_bell": {
     "title": "Cellar call bell with a pull cord",
@@ -2008,36 +2008,36 @@
    },
    "gauge_rack": {
     "title": "Rack of notched gauging rods",
-    "w": 34,
-    "h": 68,
+    "w": 36,
+    "h": 55,
     "at": "wall",
     "anchor": [
-     17,
-     68
+     18,
+     55
     ],
-    "strakers": 1.06
+    "strakers": 0.86
    },
    "bread_trough": {
     "title": "Baker's kneading trough with dough",
     "w": 62,
-    "h": 44,
+    "h": 39,
     "at": "floor",
     "anchor": [
      31,
-     44
+     39
     ],
-    "strakers": 0.69
+    "strakers": 0.61
    },
    "ham_pair": {
     "title": "Pair of hams on a hook-bar",
     "w": 44,
-    "h": 53,
+    "h": 55,
     "at": "ceil",
     "anchor": [
      22,
-     53
+     55
     ],
-    "strakers": 0.83
+    "strakers": 0.86
    },
    "sausage_loops": {
     "title": "Sausage loops on a hung rod",
@@ -2053,13 +2053,13 @@
    "garlic_braid": {
     "title": "Garlic braid on a cord",
     "w": 18,
-    "h": 52,
+    "h": 64,
     "at": "ceil",
     "anchor": [
      9,
-     52
+     64
     ],
-    "strakers": 0.81
+    "strakers": 1
    },
    "cheese_nets": {
     "title": "Cheeses in cord nets on a ring",
@@ -2154,13 +2154,13 @@
    "stockfish_line": {
     "title": "Stockfish on a line",
     "w": 56,
-    "h": 47,
+    "h": 50,
     "at": "ceil",
     "anchor": [
      28,
-     47
+     50
     ],
-    "strakers": 0.73
+    "strakers": 0.78
    },
    "bottles_lying": {
     "title": "Three bottles lying loose",
@@ -2299,19 +2299,19 @@
    "vintner_desk": {
     "title": "Vintner's counting desk with hutch and stool",
     "w": 131,
-    "h": 108,
+    "h": 106,
     "flames": [
      [
       93,
-      31
+      32
      ]
     ],
     "at": "floor",
     "anchor": [
      65,
-     108
+     106
     ],
-    "strakers": 1.69
+    "strakers": 1.66
    },
    "great_tun": {
     "title": "Great tun on baulks with a ladder and tap",
@@ -2327,13 +2327,13 @@
    "butcher_block": {
     "title": "Butcher's table under a gantry of hung meat",
     "w": 146,
-    "h": 131,
+    "h": 167,
     "at": "floor",
     "anchor": [
      73,
-     131
+     167
     ],
-    "strakers": 2.05
+    "strakers": 2.61
    },
    "wine_alcove": {
     "title": "Brick-arched alcove racked with bottles",
@@ -2568,12 +2568,12 @@
    },
    "damp_patch": {
     "title": "Damp patch with tide line",
-    "w": 32,
+    "w": 35,
     "h": 32,
     "at": "wall",
     "layer": "back",
     "anchor": [
-     16,
+     17,
      32
     ],
     "strakers": 0.5
@@ -2664,15 +2664,15 @@
    },
    "soot_smear": {
     "title": "Candle soot on the wall",
-    "w": 16,
-    "h": 35,
+    "w": 18,
+    "h": 37,
     "at": "wall",
     "layer": "back",
     "anchor": [
-     8,
-     35
+     9,
+     37
     ],
-    "strakers": 0.55
+    "strakers": 0.58
    },
    "scorch_floor": {
     "title": "Scorched flags and ash",
@@ -2928,15 +2928,15 @@
    },
    "post_oak": {
     "title": "Oak post with knee braces and iron bands",
-    "w": 52,
-    "h": 114,
+    "w": 88,
+    "h": 113,
     "at": "floor",
     "layer": "back",
     "anchor": [
-     26,
-     114
+     44,
+     113
     ],
-    "strakers": 1.78
+    "strakers": 1.77
    },
    "pillar_barrels": {
     "title": "Pillar of three stacked casks wedged to the vault",
