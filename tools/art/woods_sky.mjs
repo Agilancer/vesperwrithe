@@ -209,27 +209,41 @@ function cityGlow(w, h, lvl) {
     if (I < 0.35) continue; img.px(x, y, GL[clamp(Math.floor(I), 0, top - 1)]); }
   return img;
 }
+// Phobos over the last of the wood: the trek's end. Three tones off the night (shadowed faces, moonlit east faces, the
+// moon along every top), a curtain wall with its towers, the roofs and the keep behind, lit windows, and in the middle
+// the gatehouse: twin towers, the arch between them open and lit from within.
 function cityLine(w, h) {
-  const img = new Img(w, h), K = SKY[1], RIM = E.hall[2], WIN = [FLAME[2], FLAME[3]], base = h;
-  const box = (x0, x1, y0) => { for (let y = y0; y < base; y++) for (let x = x0; x < x1; x++) img.px(x, y, x === x1 - 1 ? RIM : K); };
-  const merlons = (x0, x1, y) => { for (let x = x0; x < x1 - 1; x += 4) for (let j = 1; j <= 3; j++) { img.px(x, y - j, K); img.px(x + 1, y - j, x + 1 === x1 - 1 ? RIM : K); } };
-  const roofT = (cx, y, hw, hh) => { for (let j = 0; j < hh; j++) { const ww = Math.round(hw * (j / hh)); for (let x = cx - ww; x <= cx + ww; x++) img.px(x, y - hh + j, x === cx + ww ? RIM : K); } };
-  for (const [x, y, hw, hh] of [[60, 58, 14, 12], [96, 54, 10, 14], [150, 60, 16, 10], [230, 56, 12, 14], [300, 58, 18, 12], [350, 52, 10, 16]]) { box(x - hw, x + hw + 1, y); roofT(x, y, hw, hh); }
-  box(176, 206, 30); merlons(176, 206, 30); box(186, 196, 14); roofT(191, 14, 6, 22);
-  const wall = h - 40; box(0, w, wall); merlons(0, w, wall);
-  for (const [x, tw, th] of [[20, 16, 26], [120, 18, 34], [258, 16, 24], [330, 20, 38], [400, 14, 22]]) { box(x, x + tw, wall - th); merlons(x, x + tw, wall - th); }
-  for (const [x, y] of [[124, 60], [130, 74], [184, 44], [196, 56], [336, 62], [342, 76], [262, 70], [56, 66], [300, 70]]) { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) img.px(x + i, y + j, WIN[j]); }
+  const img = new Img(w, h), K = SKY[2], LIT = SKY[3], RIM = SKY[6], TOP = SKY[5], WIN = [FLAME[3], FLAME[2]], base = h;
+  const box = (x0, x1, y0) => { for (let y = y0; y < base; y++) for (let x = x0; x < x1; x++) img.px(x, y, y === y0 ? TOP : x === x1 - 1 ? RIM : x >= x1 - Math.max(3, (x1 - x0) >> 2) ? LIT : K); };
+  const merlons = (x0, x1, y) => { for (let x = x0; x < x1 - 1; x += 4) for (let j = 1; j <= 3; j++) { img.px(x, y - j, j === 3 ? TOP : K); img.px(x + 1, y - j, j === 3 ? TOP : x + 1 === x1 - 1 ? RIM : LIT); } };
+  const roofT = (cx, y, hw, hh) => { for (let j = 0; j < hh; j++) { const ww = Math.round(hw * (j / hh)); for (let x = cx - ww; x <= cx + ww; x++) img.px(x, y - hh + j, x === cx + ww ? RIM : x > cx ? LIT : K); } };
+  const win = (x, y) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) img.px(x + i, y + j, WIN[j ? 1 : 0]); };
+  for (const [x, y, hw, hh] of [[60, 50, 14, 12], [96, 46, 10, 14], [150, 52, 16, 10], [278, 48, 12, 14], [320, 50, 18, 12], [366, 44, 10, 16]]) { box(x - hw, x + hw + 1, y); roofT(x, y, hw, hh); }
+  box(120, 150, 22); merlons(120, 150, 22); box(130, 140, 8); roofT(135, 8, 6, 8);   // the keep
+  const wall = h - 52; box(0, w, wall); merlons(0, w, wall);
+  for (const [x, tw, th] of [[20, 16, 22], [92, 18, 26], [300, 16, 20], [352, 20, 30], [400, 14, 18]]) { box(x, x + tw, wall - th); merlons(x, x + tw, wall - th); }
+  // the gatehouse
+  for (const x of [186, 226]) { box(x, x + 20, wall - 46); merlons(x, x + 20, wall - 46); roofT(x + 10, wall - 49, 9, 12); } box(206, 226, wall - 14); merlons(206, 226, wall - 14);
+  for (let y = wall + 4; y < base; y++) for (let x = 208; x < 224; x++) { const dx = Math.abs(x + 0.5 - 216), in0 = y > wall + 12 || Math.hypot(dx, wall + 12 - y) < 8; if (!in0) continue; const d = Math.hypot(dx * 1.4, (y - (wall + 34)) * 0.7); img.px(x, y, d < 6 ? FLAME[3] : d < 11 ? FLAME[2] : d < 16 ? FLAME[1] : SKY[0]); }
+  for (const [x, y] of [[124, 34], [142, 44], [132, 14], [194, wall - 34], [234, wall - 34], [194, wall - 14], [234, wall - 14], [358, wall - 20], [98, wall - 16], [56, 58], [324, 58], [280, 56], [154, 60], [366, 54], [26, wall - 12], [306, wall - 10], [40, wall + 12], [270, wall + 14], [336, wall + 10]]) win(x, y);
   return img;
 }
+// the last of the burnt wood under the walls (pinned to the east of the view, in front of the city): the ground's rise
+// and the dead pines standing to either side, the middle of the view left clear so the gate is seen
+function endWood(w, h) { const R = [CHAR[0], CHAR[0], CHAR[1], CHAR[2], E.hall[3], E.hall[4]], L = layer(w, h, R, 2), hill = (x) => h - 60 + Math.sin(x / 90) * 4 + Math.sin(x / 37) * 2, r = rng(83), c0 = w - 640 + 200, c1 = w - 640 + 500;
+  for (let x = 14; x < w - 10; x += 26 + r() * 34) { const mid = x > c0 && x < c1, hh = mid ? 0 : 80 + r() * 90, sd = Math.floor(r() * 1e6), k = r(); if (mid) { if (k < 0.5) S.snag(L, x, hill(x), 10 + r() * 10, sd); continue; } S[k < 0.75 ? 'dead' : 'snag'](L, x, hill(x), k < 0.75 ? hh : hh * 0.5, sd); }
+  L.ground(hill, -1, 0);
+  return L.img; }
 // the moon with its glare in flat bands; the river's moon is low and huge, the barrows' is veiled (a dithered ring), the
 // blighted wood's is small and stained by the smoke
 function moonPic(r, o = {}) { const G = o.G || [SKY[6], SKY[5], SKY[4]], R2 = r + 14, img = new Img(R2 * 2, R2 * 2);
   img.ellipse(R2, R2, R2, R2, (x, y) => { const d = Math.hypot(x + 0.5 - R2, y + 0.5 - R2) - r; if (d <= 0) return 0; const g = G[d <= 4 ? 0 : d <= 8 ? 1 : 2]; return o.veil && d > 4 && (x + y) % 2 ? 0 : g; });
   const m = moon(r); if (o.map) m.recolor(o.map); img.blit(m, R2 - r, R2 - r); return img; }
-// the foreground, over everything: one bole near the eye and ferns (the oakwood), a charred snag (the blight), reeds
-function foreBole(w, h, NT, ferns) { const img = new Img(w, h);
-  for (let y = 0; y < h; y++) for (let i = 0; i < 40; i++) { const u = i / 40; img.px(30 + i, y, u > 0.9 ? NT[1] : (hash(i >> 1, y >> 3, 9) < 0.2 && u > 0.2 ? NT[1] : NT[0])); }
-  if (ferns) for (const [x0, s, len] of [[6, 1, 46], [90, -1, 40], [100, 1, 52], [380, 1, 44], [410, -1, 38]]) for (let k = 0; k < len; k++) { const x = x0 + s * k, y = h - 2 - Math.round(Math.sin((k / len) * Math.PI * 0.9) * len * 0.55); img.px(x, y, LF[1]); if (k % 3 === 0) for (let j = 1; j < 6 - k / 12; j++) { img.px(x + s * Math.round(j * 0.4), y + j, LF[0]); img.px(x - s * Math.round(j * 0.2), y - j, LF[1]); } }
+// the foreground, over everything: ferns along the foot of the view (the oakwood), reeds (the river). No bole stands in
+// it: a trunk near the eye is a thing of the room, set at its ends (src/woods.js `fbole`), never one that slides across
+// the fight.
+function foreFerns(w, h) { const img = new Img(w, h);
+  for (const [x0, s, len] of [[6, 1, 46], [90, -1, 40], [100, 1, 52], [380, 1, 44], [410, -1, 38]]) for (let k = 0; k < len; k++) { const x = x0 + s * k, y = h - 2 - Math.round(Math.sin((k / len) * Math.PI * 0.9) * len * 0.55); img.px(x, y, LF[1]); if (k % 3 === 0) for (let j = 1; j < 6 - k / 12; j++) { img.px(x + s * Math.round(j * 0.4), y + j, LF[0]); img.px(x - s * Math.round(j * 0.2), y - j, LF[1]); } }
   return img; }
 function foreReeds(w, h) { const img = new Img(w, h), r = rng(5);
   for (const x0 of [40, 300, 520]) for (let k = 0; k < 16; k++) { const x = x0 + Math.floor(r() * 70), hh = 26 + Math.floor(r() * (h - 30)), lean = (r() - 0.5) * 14; for (let j = 0; j < hh; j++) { const xx = Math.round(x + lean * (j / hh) * (j / hh)); img.px(xx, h - 1 - j, j > hh - 4 ? LF[1] : LF[0]); if (j < hh * 0.6) img.px(xx + 1, h - 1 - j, LF[0]); }
@@ -249,8 +263,8 @@ export function bakeWoodsSky() {
     woods_s6far: s6Far(), woods_s6mid: s6Mid(), woods_s6near: s6Near(),
     woods_mist: mistBand(512, 40), woods_mist2: mistBand(512, 56, { k: 0.5, ph: 2 }), woods_fog: fogBank(512, 90, 1),
     woods_smoke: fogBank(512, 80, 3, [E.hall[1], E.hall[2], E.hall[2]]),
-    woods_fore: foreBole(640, 420, [BK[0], BK[1]], true), woods_fore6: foreBole(640, 420, [CHAR[0], CHAR[1]], false), woods_fore3: foreReeds(640, 56),
-    woods_city: cityLine(420, 120), woods_glow1: cityGlow(640, 150, 1), woods_glow2: cityGlow(640, 150, 2), woods_glow3: cityGlow(640, 150, 3),
+    woods_fore: foreFerns(640, 40), woods_fore3: foreReeds(640, 56),
+    woods_city: cityLine(420, 132), woods_endwood: endWood(960, 260), woods_glow1: cityGlow(640, 150, 1), woods_glow2: cityGlow(640, 150, 2), woods_glow3: cityGlow(640, 150, 3),
   };
 }
 if (import.meta.url === `file://${process.argv[1]}`) { const out = process.argv[2] || '/tmp/woods_sky'; for (const [k, im] of Object.entries(bakeWoodsSky())) { im.save(`${out}/${k}.png`, 1); console.log(k, im.w, im.h); } }

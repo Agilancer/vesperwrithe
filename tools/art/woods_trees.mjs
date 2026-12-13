@@ -26,8 +26,17 @@ export function trunkSet(style, o = {}) {
     const x0 = cx - Math.round(w / 2) - 1, x1 = cx + Math.round(w / 2); for (let y = 0; y < 32; y++) { if (!img.a(x0, y)) img.px(x0, y, o.ol ?? OL); if (!img.a(x1, y)) img.px(x1, y, o.ol ?? OL); } return [img, cx, 32]; };
   // a broken top, for a dead trunk that ends in the room
   F.tkT = () => { const img = new Img(w + 26, 40), cx = img.w >> 1; trunk(img, cx, 14, 40, w, { seed: 33, style, b: o.b }); for (let i = 0; i < w; i++) { const hh = Math.floor(hash(i >> 2, 3, 5) * 14); for (let j = 0; j < hh; j++) img.px(cx - Math.round(w / 2) + i, 13 - j, idx(o.R || BK, (o.b ?? 2) + (i > w * 0.6 ? 1 : -1))); } outline(img, o.ol ?? OL); return [img, cx, 40]; };
+  // the limb that carries a bough: out of the bole and up to the bough's underside, 50 px out (the room lays it under a
+  // bough that stands well clear of the ground, mirrored for a bough to the west: src/woods.js)
+  F.br = () => { const img = new Img(56, 36); branch(img, [[2, 30], [22, 22], [38, 9], [51, 5]], 9, 5, { R: o.R, b: o.b }); outline(img, o.ol ?? OL); return [img, 0, 0]; };
   return F;
 }
+// a bole close to the eye, in front of him (14 px: narrower than a man, it never hides one), black against the wood, the moon down its
+// east edge; its foot on the ground line, its head out of the top of the view. Only ever at the ends of a room.
+export function foreBole(NT, rim, seed = 3) { const W = 18, H = 344, img = new Img(W, H);
+  for (let y = 0; y < H; y++) { const fl = y > H - 14 ? Math.round(((y - (H - 14)) / 14) ** 2 * 2) : 0, x0 = 2 - fl, x1 = 16 + fl;
+    for (let x = x0; x < x1; x++) { const k = x - x0, col = k >> 1, run = hash(col, Math.floor((y + hash(col, 1, seed) * 30) / 12), seed); img.px(x, y, x === x1 - 1 ? rim : x >= x1 - 3 ? NT[1] : run < 0.2 && k > 3 ? NT[1] : NT[0]); } }
+  return [img, 9, H - 1]; }
 // a crown over a climbing trunk (hangs from y 0): three shapes
 export function crownPic(shape, s, seed, R = FOL) {
   const W = Math.round(260 * s), H = Math.round(150 * s), img = new Img(W, H), cx = W / 2;
@@ -87,15 +96,20 @@ export function oak(seed, o = {}) { const W = 420, H = o.h ?? 340, img = new Img
   L(cx - 150, fork - 30, 44, 20, 4, 0); L(cx + 160, fork - 46, 46, 20, 5, 0); L(cx - 60, fork - 70, 40, 18, 6, 0);
   hang(img, seed + 7, FOL, 0, 7);
   outline(img, OL); return [img, cx, H - 2]; }
-// a fallen giant's root plate, torn up and standing on edge (about 110 tall): roots fanned, earth still in them
-export function rootplate() { const W = 100, H = 96, img = new Img(W, H), cx = 54, cy = 50;
-  // the roots that held it: thick, bent, the upper ones clawing at the air, the lower broken short
-  for (const [x0, y0, x1, y1, x2, y2, w] of [[cx - 6, 14, cx - 22, 4, cx - 40, 12, 8], [cx + 2, 10, cx + 8, -2, cx + 26, 2, 7], [cx - 10, 30, cx - 34, 24, cx - 44, 36, 7], [cx + 10, 24, cx + 30, 16, cx + 40, 26, 6],
-    [cx - 8, 60, cx - 30, 62, cx - 38, 76, 8], [cx + 10, 56, cx + 28, 58, cx + 34, 70, 6], [cx - 4, 78, cx - 18, 88, cx - 30, 92, 7], [cx + 8, 80, cx + 22, 90, cx + 36, 92, 6]]) branch(img, [[x0, y0 + 4], [x1, y1 + 6], [x2, y2 + 6]], w, 2.4, { R: RT, b: 2 });
-  img.ellipse(cx, cy, 17, 42, (x, y, u, v) => idx(EA, 2 + (u > 0.25 ? 1 : 0) + (v < -0.6 ? 1 : 0) - (v > 0.55 ? 1 : 0) - (hash(x >> 2, y >> 2, 4) > 0.78 ? 1 : 0)));
-  for (const [dx, dy, l] of [[-8, -20, 12], [4, 2, 14], [-6, 24, 11]]) branch(img, [[cx + dx, cy + dy], [cx + dx + l, cy + dy + 5]], 4, 2, { R: RT, b: 3 });
-  for (const [dx, dy] of [[-4, -8], [7, -26], [2, 16]]) { img.ellipse(cx + dx, cy + dy, 4, 3, (x, y, u, v) => idx(ST, 2 + (v < -0.2 ? 1 : 0))); }   // stones still gripped
-  outline(img, OL); return [img, cx, H - 2]; }
+// The fallen giant's root plate at the bank where it stood (the room lays the trunk on from it: the picture's column 50
+// is the bank's edge, its row 60 the ground): the plate of earth torn up on edge, the butt of the bole coming out of it
+// and running down into the trunk that lies across the brook, the roots broken short and thick, earth still between them
+export function rootplate() { const W = 86, H = 102, img = new Img(W, H), cx = 24, cy = 34, G = 60;
+  // the roots first: short, thick, broken off; the earth goes over their feet
+  for (const [x0, y0, x1, y1, w] of [[cx - 4, 10, cx - 15, 3, 8], [cx + 3, 7, cx + 9, 0, 7], [cx - 8, 22, cx - 21, 17, 8], [cx - 9, 38, cx - 22, 40, 8], [cx - 6, 52, cx - 19, 57, 7], [cx + 8, 12, cx + 18, 6, 6]]) branch(img, [[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 - 1], [x1, y1]], w, 4, { R: RT, b: 2 });
+  // the butt of the bole: out of the plate, down to the trunk lying at the ground line and on across the water
+  for (let x = cx; x < W; x++) { const top = Math.round(26 + Math.max(0, x - cx - 6) * 0.62); if (top >= G) break; for (let y = top; y < G; y++) { const j = y - top; let t = j === 0 ? 5 : j < 3 ? 4 : 3; if (j > 2 && hash(Math.floor(x / 5), y >> 1, 31) < 0.18) t -= 1; img.px(x, y, idx(BK, t)); } }
+  for (let x = 50; x < W; x++) for (let j = 0; j < 40; j++) { const v = (j + 0.5) / 40; let t = 3 + (v < 0.18 ? 1 : v < 0.45 ? 0 : v < 0.8 ? -1 : -2); if (hash(Math.floor(x / 5), j >> 1, 31) < 0.18 && v > 0.15 && v < 0.85) t -= 1; img.px(x, G + j, idx(BK, t)); }
+  // the plate: earth and clods, lit on its east edge, stones still gripped in it
+  img.ellipse(cx, cy, 13, 31, (x, y, u, v) => (y > G + 1 ? 0 : idx(EA, 2 + (u > 0.25 ? 1 : 0) + (v < -0.6 ? 1 : 0) - (v > 0.55 ? 1 : 0) - (hash(x >> 2, y >> 2, 4) > 0.78 ? 1 : 0))));
+  for (const [dx, dy, rx, ry] of [[-11, -20, 6, 5], [-13, -3, 6, 6], [-12, 14, 6, 5], [2, -29, 6, 4], [-9, 24, 5, 4]]) img.ellipse(cx + dx, cy + dy, rx, ry, (x, y, u, v) => (y > G + 1 ? 0 : idx(EA, 2 + (v < -0.3 ? 1 : 0) - (v > 0.4 ? 1 : 0))));   // earth clinging between the roots
+  for (const [dx, dy] of [[-4, -8], [5, -20], [2, 14]]) img.ellipse(cx + dx, cy + dy, 4, 3, (x, y, u, v) => idx(ST, 2 + (v < -0.2 ? 1 : 0)));
+  outline(img, OL); return [img, 40, G + 2]; }
 
 // ---------------------------------------------------------------- the river
 // an alder leaning out over the water (about 320 tall): a slim dark stem, mossed on the moon side, small tiers of leaf
@@ -130,7 +144,7 @@ export function thorn(seed) { const W = 170, H = 130, img = new Img(W, H);
   lobe(img, 104, H - 100, 50, 15, seed, { b: 1, size: 4 }); lobe(img, 140, H - 86, 26, 9, seed + 1, { b: 1, size: 4 }); lobe(img, 60, H - 92, 26, 10, seed + 2, { b: 0, size: 4 });
   outline(img, OL); return [img, 42, H - 2]; }
 // The hanging tree (about 340 tall): a dead oak, its crown long gone. Two heavy limbs are the pack's perches (the room
-// lays its ledges on them: one west, 64 px up; one east, 128 px up), and a third, higher, is held out over the road
+// lays its ledges on them: one west, 80 px up (clear of his head); one east, 128 px up), and a third, higher, is held out over the road
 // with the ropes still on it.
 export function hangTree() { const W = 400, H = 346, img = new Img(W, H), cx = 150, bw = 56, G = H - 2;
   branch(img, [[cx + 8, G - 196], [cx + 70, G - 214], [cx + 150, G - 206], [cx + 226, G - 214]], 20, 7, { rim: true });      // the gallows limb
@@ -138,7 +152,7 @@ export function hangTree() { const W = 400, H = 346, img = new Img(W, H), cx = 1
   branch(img, [[cx - 4, G - 240], [cx - 50, G - 270], [cx - 104, G - 280]], 15, 4, {}); branch(img, [[cx - 50, G - 270], [cx - 62, G - 312], [cx - 46, G - 338]], 7, 2, {}); branch(img, [[cx - 88, G - 278], [cx - 124, G - 304]], 5, 2, {});
   branch(img, [[cx, G - 250], [cx + 12, G - 300], [cx + 2, G - 340]], 18, 4, {}); branch(img, [[cx + 10, G - 296], [cx + 44, G - 326]], 6, 2, {}); branch(img, [[cx + 6, G - 280], [cx - 24, G - 322]], 6, 2, {});
   // the perches: thick, nearly level, each with an elbow down to the bole
-  branch(img, [[cx - 6, G - 40], [cx - 40, G - 56], [cx - 90, G - 56], [cx - 134, G - 58]], 18, 9, {}); branch(img, [[cx - 100, G - 56], [cx - 122, G - 84]], 5, 2, {});
+  branch(img, [[cx - 6, G - 56], [cx - 40, G - 72], [cx - 90, G - 72], [cx - 134, G - 74]], 18, 9, {}); branch(img, [[cx - 100, G - 72], [cx - 122, G - 100]], 5, 2, {});
   branch(img, [[cx + 6, G - 100], [cx + 36, G - 120], [cx + 80, G - 120], [cx + 116, G - 122]], 18, 9, {}); branch(img, [[cx + 90, G - 120], [cx + 110, G - 150]], 5, 2, {});
   trunk(img, cx, G - 256, G, bw * 0.78, { wf: (v) => bw * (0.78 + 0.22 * v) + (v > 0.82 ? Math.pow((v - 0.82) / 0.18, 2) * bw * 0.5 : 0), seed: 5, lean: (v) => Math.sin(v * 3) * 4 });
   roots(img, cx, G, bw * 1.4, { seed: 5, n: 3, len: 30, rise: 28 });

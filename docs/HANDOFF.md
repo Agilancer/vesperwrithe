@@ -52,7 +52,7 @@ workers at a time: five at once exhausted the usage window before any of them ha
 | # | Area | State |
 |---|---|---|
 | 1 | Bellmourn (town, villagers, save point, warp) | **Merged** (PR #38), both critics approved |
-| 2 | The Gallowswood (16 rooms; rogues, ghouls, lycans, merfolk, the hanged shade) | Rebuilt; the one fix round is in hand |
+| 2 | The Gallowswood (16 rooms; rogues, ghouls, lycans, merfolk, the hanged shade) | **Merged** (PR #39), and its one fix round after it (both critics had said REVISE; their fix-now lists were done and not re-reviewed) |
 | 3 | The Gate of Phobos and the eleven districts (foes: cutpurses, magi, city dead, soldiery, lords; 11 bosses) | Not started |
 | 4 | The Vesper Road, the Grand Entrance (the three risen dead, the Sexton, the Gatewarden) | Not started |
 | 5+ | The castle's eighteen areas, cloister to spire, with their foes and bosses; the library and its librarian | Not started |
@@ -95,6 +95,11 @@ workers at a time: five at once exhausted the usage window before any of them ha
   the sett is unchanged and plain.
 - woods_4 and the east of woods_8 still read as staircases of slopes: re-plan the profiles.
 - The critics never saw the fallen bridge, the mill or the barrow clearly: review them next time.
+- From the fix round itself: the raised plank in woods_9 can no longer be reached by a plain jump and leads nowhere
+  (remove it or put something on it); at woods_end the milestone or a lamp pier stands in front of part of Phobos's lit
+  gate arch; the lycans' cocked claw sits above the head rather than behind the shoulder; the grindylow's coil and the
+  weir warden's throw were only checked on sheets (the roster's dry test room does not move river kinds); the whelp's
+  pale rim is hidden under its hackles.
 
 **Before that (12 December 2026, later):** the owner cut every area by 75% (the castle was about three times Symphony of
 the Night; now it is a quarter of that, still bigger than SotN) and everything went to `main` (PRs #30 to #33). The
