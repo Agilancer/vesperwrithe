@@ -61,7 +61,8 @@ function limb(L, kb, pts, ws, R, base, o = {}) {
 }
 // a paw: toes laid out from the pad, flat when planted, hanging when the leg is folded; claws at the tip
 function paw(L, T, g, K, R, base) {
-  const k = g.front ? K.fore : K.hind, pw = k.paw || [5, 3], q = T(g.pad), d = dv(g.toe), a = add(q, [0, -pw[1] / 2 + (g.fold > 0.3 ? 0 : 0.2)]), b = add(a, d, pw[0] - pw[1] / 2);
+  const k = g.front ? K.fore : K.hind; if (k.foot) return k.foot(L, T, g, K, R, base);
+  const pw = k.paw || [5, 3], q = T(g.pad), d = dv(g.toe), a = add(q, [0, -pw[1] / 2 + (g.fold > 0.3 ? 0 : 0.2)]), b = add(a, d, pw[0] - pw[1] / 2);
   if (K.hoof) { ribbon(L, [add(a, d, -0.5), add(a, d, pw[0] - 2)], [pw[1], pw[1] - 0.4], (s) => K.hoof[g.far ? 1 : s < -0.2 ? 3 : 2], { flat: true }); return; }
   ribbon(L, [add(a, d, -1), b], [pw[1], pw[1] - 0.6], (s) => shade(R, base, s * (d[0] > 0.5 ? 1 : -1) < -0.1 ? 0.7 : 0.4));
   if (K.claw) { const t = add(b, d, pw[1] / 2 - 0.4), n = [-d[1], d[0]]; line(L, add(t, n, 0.9), add(add(t, n, 1.3), d, 1.2), K.claw[g.far ? 1 : 3]); if (!g.far && pw[0] >= 5) L.px(Math.round(t[0] - d[0] * 2 + n[0]), Math.round(t[1] - d[1] * 2 + n[1] * 1.2), R[clamp(base - 2, 0, R.length - 1)]); }
