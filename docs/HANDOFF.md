@@ -1456,3 +1456,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **conservatory** — ChatGPT review. Opened the canopy around diagonal greenhouse braces and cut narrow diamond panes for the roof. Let the glass show through.
 * **menagerie** — ChatGPT review. Opened the canopy and added barred pens with paired crossrails. Leave the cage openings visible behind the foreground props.
 * **mirrors** — ChatGPT review. Divided silver panes with iron bars and a slim diagonal reflection. Keep distant glass dimmer than pickups.
+* **foundry** — ChatGPT review. Suspended wheel girders from paired chains between the flues. Keep the bearing beam visible.
