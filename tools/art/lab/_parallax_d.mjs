@@ -44,7 +44,7 @@ const Gd = () => E.gold;
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // 20 crocodile vault: a brick vault with a stuffed crocodile on two chains, a hung ray, a whale-rib arch, strings of knuckle-bones, a shelf of skulls
-function croc(T, x0, cy, len) { const top = (t) => -Math.round(Math.sin(Math.PI * Math.min(1, t * 1.1)) * 7 + (t < 0.2 ? -3 : 0)), bot = (t) => Math.round(Math.sin(Math.PI * Math.min(1, t * 1.05)) * 5 + 2);
+export function croc(T, x0, cy, len) { const top = (t) => -Math.round(Math.sin(Math.PI * Math.min(1, t * 1.1)) * 7 + (t < 0.2 ? -3 : 0)), bot = (t) => Math.round(Math.sin(Math.PI * Math.min(1, t * 1.05)) * 5 + 2);
   for (let i = 0; i < len; i++) { const t = i / len; const tail = t > 0.62, taper = tail ? (1 - (t - 0.62) / 0.38) : 1, tp = t < 0.22 ? -3 + Math.round(t * 8) : top(t - 0.1) * taper - 2, bt = t < 0.18 ? 1 : Math.round(bot(t - 0.1) * taper) + 1 + (tail ? Math.round((t - 0.62) * 8) : 0);
     const yc = cy + (tail ? Math.round(Math.sin((t - 0.62) * 9) * 4 + (t - 0.62) * 24) : 0);
     for (let y = yc + tp; y <= yc + bt; y++) { const k = (y - (yc + tp)) / Math.max(1, bt - tp); let c = k < 0.18 ? at(Gn, 3.6) : k < 0.55 ? at(Gn, 2.4) : k < 0.78 ? at(Gn, 1.6) : at(Hl, 3.4); if (k < 0.5 && i % 5 < 2 && t > 0.2) c = at(Gn, 3.2); T.px(x0 + i, y, c); }
