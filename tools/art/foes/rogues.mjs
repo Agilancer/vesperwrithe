@@ -11,7 +11,7 @@ import { ZOMBIE as Z } from '../palette.mjs';
 
 const SK = HERO.skin, LE = HERO.leather, WD = ENV.wood, MO = FG.moss, ST = FG.steel, IR = ENV.iron, GD = ENV.gold;
 const DK = FG.black, RAG = Z.ragB, HID = FG.hide, ASH = FG.ash, MU = FG.mustard;
-const ix = (Rm, i) => Rm[clamp(i, 0, Rm.length - 1)];
+const ix = (Rm, i) => Rm[clamp(i, 0, Rm.length - 1)], GLINT = HERO.smear[3], WINE = FG.wine;
 
 // ------------------------------------------------------------------------------------------------ what they carry
 // drawn at the angle the frame needs, the grip through the fist and the business end out of the thumb side
@@ -24,9 +24,18 @@ const W = {
     for (const [d, s] of [[15, 1], [20.5, -1.2], [23.5, 1.3]]) { const q = add(add(h, u, d), n, s); L.rect(Math.floor(q[0]), Math.floor(q[1]), 2, 1, WD[1]); }
     const q = add(add(h, u, 22), n, 1.6); L.px(q[0], q[1], WD[5]); } },
   // a throwing knife: a leaf of steel on a bound grip
-  knife: { reach: 12, draw(L, h, u, n) {
-    rb(L, [add(h, u, -2.6), add(h, u, 1.6)], [1.8, 1.8], band(LE, 2, { hi: 0.2, lo: 0.2 }), { flat: true });
-    rb(L, [add(h, u, 1.6), add(h, u, 7), add(h, u, 12)], [2.6, 2.4, 0.5], (s) => (s > 0.1 ? ST[5] : ST[3]), { flat: true }); } },
+  // a throwing knife: a broad leaf of steel, nine pixels of it past the guard, on a bound grip. p.glint: the light
+  // catches it as it goes up (the tell)
+  knife: { reach: 12, thick: 0.5, draw(L, h, u, n, p) {
+    rb(L, [add(h, u, -2.6), add(h, u, 2)], [1.8, 1.8], band(LE, 2, { hi: 0.2, lo: 0.2 }), { flat: true });
+    rb(L, [add(h, u, 1.6), add(h, u, 3)], [4, 4], () => IR[3], { flat: true });
+    rb(L, [add(h, u, 3), add(h, u, 8), add(h, u, 12.4)], [3.2, 3, 0.8], (s) => (s > 0.1 ? ST[5] : ST[3]), { flat: true });
+    if (p && p.glint) { const q = add(h, u, 9.5), x = Math.floor(q[0]), y = Math.floor(q[1]); L.rect(x - 2, y, 5, 1, GLINT); L.rect(x, y - 2, 1, 5, GLINT); } } },
+  // the cutpurse's sap: a short leather cosh, shot in the head, a loop at the grip
+  sap: { reach: 12, thick: 0.5, sep: HID[0], draw(L, h, u, n) {
+    rb(L, [add(h, u, -3), add(h, u, 2.6)], [2, 2], band(LE, 3, { hi: 0.2, lo: 0.2 }), { flat: true });
+    rb(L, [add(h, u, 2.4), add(h, u, 6), add(h, u, 10), add(h, u, 12.4)], [2.4, 3.4, 4.8, 4.2], band(HID, 3, { hi: 0.3, lo: 0.3 }));
+    const q = add(add(h, u, 7), n, 0); L.rect(Math.floor(q[0]), Math.floor(q[1]), 2, 1, HID[1]); } },
   // the poacher's crossbow: an ash stock, an iron prod across its nose, the string drawn back to the nut, a bolt in the groove
   xbow: { reach: 14, sep: WD[0], draw(L, h, u, n, p) {
     rb(L, [add(h, u, -9), add(h, u, -4), add(h, u, 12)], [3.4, 2.6, 2.4], band(WD, 3, { hi: 0.25, lo: 0.3 }), { flat: true });
@@ -45,8 +54,8 @@ const HOODED = [
   '.....ABCCDDDCB..',
   '....ABCCDDDDDCB.',
   '....ABCCCDDDDDDC',
-  '...ABBCCCCAasrrr',
-  '...ABBCCCCAswem.',
+  '...ABBCCCCAsmrrr',
+  '...ABBCCCCAmwel.',
   '...ABBCCCCAVWWWW',
   '...ABBCCCCAVWWW.',
   '...ABBCCCCAXVWW.',
@@ -73,11 +82,11 @@ const CAPPED = [
   '....ABBCCCCCCDCB',
   '......23344mmrr.',
   '......23lL3lweL.',
-  '......22sl3mllLl',
-  '......2.asmmlll.',
-  '.......asmmmNMl.',
-  '.......aasmmmml.',
-  '........aassmm..',
+  '.....VW2sl3VWWWW',
+  '.....XV2asXVWWW.',
+  '.......asXVVWWW.',
+  '.......aasXVWW..',
+  '........aassXV..',
   '........asmms...'];
 const BRIMMED = [
   '.......ABCCB....',
@@ -114,7 +123,7 @@ const tw = (a, b, t, d) => f(d, mix(a, b, t));
 // on his shoulder; it goes up and back over his head (the tell, held), whips over the top in one smear and is HELD out
 // level at chest height at the full stretch of his arm (the hero's cut); then he hauls it back to his shoulder.
 def('footpad', { B: { wd: 0.5, k: 1.06, shN: 5, shF: 5.6 }, skin: SK, glove: LE, legs: DK, ti: 3, boot: HID, bi: 2, bootKind: 'tall', sleeve: MO, si: 2, cuff: LE, wN: 'cudgel',
-  head: headOf(HOODED, { skin: SK, hat: MO, mask: FG.linen.slice(0, 4), brow: SK[0] }), headSep: MO[0],
+  head: headOf(HOODED, { skin: [SK[0], SK[0], SK[1], SK[2], SK[2]], hat: MO, mask: HID.slice(0, 5), brow: HERO.hair[0] }), headSep: MO[0],
   torso: (c) => belt(c, HID, IR) || (c.u > 15 && c.v > c.e + 0.4 ? ix(MO, c.v > c.front - 1.2 ? 3 : 2) : Math.abs(c.v - (c.e - 0.4)) < 0.55 && c.u > 5 && c.u < 14.6 ? LE[0] : planes(LE, c, 2)),
   skirt: { R: LE, back: 5.8, front: 5.2, hem: 23, base: 2, folds: [[0.5, 0.46, 0.05, -1]] },
   over: (L, T, g) => { for (const u of [7, 9.6, 12.2]) { const q = T(bodyPt(g, u, lerp(2.5, 1.5, clamp((u - 5) / 11)) - 0.4)); L.rect(Math.round(q[0]) - 1, Math.round(q[1]), 3, 1, RAG[3]); } }, overSep: 0,
@@ -138,31 +147,38 @@ def('hedgeknife', { B: { wd: -0.4, k: 0.96 }, skin: SK, glove: LE, legs: LE, ti:
   cape: cloakOf(ASH, 38, { base: 2, w0: 9, seed: 1 }), capeSep: ASH[0],
   collar: (L, T, g, p, c) => drawWrap(L, c.F, g, ASH.slice(0, 5), { knot: false }), collarSep: ASH[0] }, () => {
   const base = P(STANDM, { hn: [5.5, 8.5], w: 62, lean: 4, hf: [3, 12] });
-  const th = swing('throw_stand', { d: [16, 5, 3, 8, 6, 5] });
-  const cast = { loop: false, frames: [...th, tw(th[th.length - 1].p, base, 0.6, 6)] };
-  cast.frames[2].ev = 'knife'; cast.frames[2].pt = 'hand'; delete cast.frames[2].hit;
+  // the hand goes back (5), the knife stands up over his head with the light on it and is HELD there (13), comes over in
+  // one smear (3) and leaves the hand with the arm at its full stretch, held (8): 21 ticks to the release, as before
+  const th = swing('throw_stand', { d: [5, 13, 8, 6, 6, 5], each: (i) => (i === 1 ? { glint: 1 } : i === 2 ? { hn: [15.2, 3.4], hd: 2 } : i === 3 ? { hn: [13.6, 6.5] } : null) });
+  const over = f(3, { ...th[2].p, wn: undefined, sm: { a: [96, 10], prev: th[1].p, thrust: false } });
+  const cast = { loop: false, frames: [th[0], th[1], over, ...th.slice(2), tw(th[th.length - 1].p, base, 0.6, 6)] };
+  cast.frames[3].ev = 'knife'; cast.frames[3].pt = 'hand'; delete cast.frames[3].hit;
   // a backward hop to open the distance again (his backdash)
   const D = lend('dash'), hop = { loop: false, frames: [f(4, D[0].p), f(10, P(D[1].p, { air: true })), f(4, D[3].p)] };
   const walk = stride(base, { stride: 24, dur: 9, lift: 4.5, bob: 0.8, lean: 3 });
   return { idle: drape(breathe(base)), walk: drape(walk, { rest: 10, k: 4 }), attack: drape(cast), hop: drape(hop), hurt: drape(hurtOf()), death: drape(fallOf()) };
 });
 
-// ---- Waylayer: a boy in a cap, quick and thin, in a ragged shirt and hide breeches. He runs at you bent low (the hero's
-// run, on shorter legs), his hand darts for your purse (the hero's jab), and he runs with it held high
+// ---- Waylayer: a boy of the gang, quick and thin: a dark cap, a black kerchief tied over his nose and mouth, a wine neckcloth, a grey-green
+// shirt, a leather sap in his fist. He runs at you bent low (the hero's run, on shorter legs); the sap goes back behind
+// his head (held), comes over on to you (the hero's cut), his other hand has your purse, and he runs with it held high
 const BOY = { k: 0.9, tk: 0.9, wd: -0.4, torso: 15.3, th: 13.4, sh: 13, ua: 7.7, fa: 6.9, shN: 4.2, shF: 4.7, shDrop: 2.2 }, bk = 0.9;
 const boy = (p) => ({ ...p, hip: [p.hip[0] * bk, p.hip[1] * bk], fn: [p.fn[0] * bk, p.fn[1] * bk + 0.3, p.fn[2] || 0], ff: [p.ff[0] * bk, p.ff[1] * bk + 0.3, p.ff[2] || 0], ...(p.hn ? { hn: [p.hn[0] * bk, p.hn[1] * bk] } : {}), ...(p.hf ? { hf: [p.hf[0] * bk, p.hf[1] * bk] } : {}) });
-def('waylayer', { B: BOY, skin: SK, glove: SK, legs: HID, ti: 3, boot: LE, bi: 2, bootKind: 'shoe', sleeve: RAG, si: 2, sleeveKind: 'rolled', cuff: RAG,
-  head: headOf(CAPPED, { skin: SK, hat: MU.slice(1), hair: HERO.hair, brow: HERO.hair[1] }),
-  torso: (c) => (c.u >= 3.4 && c.u < 4.6 ? ix(WD, c.v > 0 ? 4 : 2) : c.u < 3.4 ? HID[2] : c.u > 13.8 && c.v > c.e && c.v < c.e + 1.6 ? SK[2] : planes(RAG, c, 1)) }, () => {
-  const base = boy(P(STANDM, { lean: 8, hip: [-0.6, 30.2], an: [4, 62], af: [24, 50], handN: 'open', wn: null }));
-  const R8 = heroAnim('run').filter((_, i) => i % 2 === 0).map((h) => boy({ ...h.pose, wn: null, lean: h.pose.lean + 6 }));
+def('waylayer', { B: BOY, skin: SK, glove: SK, legs: HID, ti: 2, boot: LE, bi: 2, bootKind: 'shoe', sleeve: ASH, si: 2, sleeveKind: 'rolled', cuff: ASH, wN: 'sap',
+  head: headOf(CAPPED, { skin: SK, hat: DK.slice(1, 5), mask: DK.slice(1, 6), hair: HERO.hair, brow: HERO.hair[1] }),
+  torso: (c) => (c.u >= 3.4 && c.u < 4.6 ? ix(LE, c.v > 0 ? 4 : 2) : c.u < 3.4 ? HID[1] : c.u > 14.4 && c.v > c.e - 0.6 ? WINE[c.v > c.front - 1.4 ? 3 : 2] : planes(ASH, c, 2)) }, () => {
+  const base = boy(P(STANDM, { lean: 8, hip: [-0.6, 30.2], an: [4, 62], af: [24, 50], handN: 'fist', w: -30 }));
+  const R8 = heroAnim('run').filter((_, i) => i % 2 === 0).map((h) => boy({ ...h.pose, lean: h.pose.lean + 6 }));
   const run = { loop: true, frames: R8.map((p) => f(3, p)) };
-  const flee = { loop: true, frames: R8.map((p, i) => f([3, 2, 3, 2, 3, 3, 2, 3][i], { ...p, an: undefined, hn: [7 * bk, -9 * bk + Math.sin((i / 8) * Math.PI * 4) * 1.2], handN: 'fist', wn: 'purse', lean: p.lean - 4 })) };
-  const jab = swing('stab_stand', { d: [5, 3, 4, 2, 2], hits: [], all: { wn: null, handN: 'open' } }).map((q) => ({ ...q, p: boy(q.p) }));
-  jab[1] = { ...jab[1], hit: [4, -46, 20, 30], ev: 'grab', pt: 'hand', adv: 6 }; jab[2].p = { ...jab[2].p, handN: 'fist' };
-  for (const i of [3, 4]) jab[i].p = { ...jab[i].p, wn: 'purse', handN: 'fist', hn: [jab[i].p.hn[0], jab[i].p.hn[1] - 6] };
+  const flee = { loop: true, frames: R8.map((p, i) => f([3, 2, 3, 2, 3, 3, 2, 3][i], { ...p, af: undefined, hf: [7 * bk, -9 * bk + Math.sin((i / 8) * Math.PI * 4) * 1.2], handF: 'fist', wfn: 'purse', afFront: true, lean: p.lean - 4 })) };
+  // on his shorter body, the smear's start with it
+  const sb = (q) => { const p = boy(q.p); if (p.sm) p.sm = { ...p.sm, prev: boy(p.sm.prev) }; if (p.rm) p.rm = { ...p.rm, prev: boy(p.rm.prev), prev0: boy(p.rm.prev0) }; return { ...q, p }; };
+  const sw = swing('slash_stand', { d: [10, 1, 3, 4, 2, 2, 2, 2], hits: [] }).map(sb);
+  const jab = [sw[0], sw[2], sw[3], sw[5], sw[7]];
+  jab[1] = { ...jab[1], hit: [4, -46, 20, 30], ev: 'grab', pt: 'hand', adv: 6 };
+  [[2, [7, 3]], [3, [6, 1]], [4, [5, 3]]].forEach(([i, hf]) => { jab[i] = { ...jab[i], dur: [0, 0, 4, 2, 2][i], p: { ...jab[i].p, wfn: 'purse', handF: 'fist', afFront: true, hf } }; });
   const A = { wn: null, handN: 'open' }, sm = (an) => ({ ...an, frames: an.frames.map((q) => ({ ...q, p: boy(q.p) })) });
-  return { idle: breathe(base), walk: run, run, flee, attack: { loop: false, frames: jab }, hurt: sm(hurtOf(A)), death: sm(fallOf(A)) };
+  return { idle: breathe(base), walk: run, run, flee, attack: { loop: false, frames: jab }, hurt: sm(hurtOf()), death: sm(fallOf(A)) };
 });
 
 // ---- Poacher: a wide felt hat, a beard, a hide jerkin, a quiver at his back, a crossbow. He drops to one knee and the
