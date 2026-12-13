@@ -22,7 +22,7 @@ const nailRust = (img) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j
 const scratchCross = (img) => { for (let j = 0; j < 20; j++) img.px(8 + (j > 9 ? 0 : 0), 1 + j, M[1]); for (let i = 0; i < 12; i++) img.px(2 + i, 7 + (i & 7 ? 0 : 0), M[1]);
   for (let j = 0; j < 20; j++) img.px(9, 1 + j, M[6]); for (let i = 0; i < 12; i++) img.px(2 + i, 8, M[6]); img.hline(3, 12, 6, M[3]); for (const [x, y] of [[5, 1], [11, 17], [8, 20]]) img.px(x, y, M[2]); img.px(8, 0, M[2]); };
 const hymnPage = (img) => { const P = [[1, 1], [16, 1], [17, 10], [2, 11]]; img.poly ? 0 : 0;
-  for (let y = 1; y < 11; y++) for (let x = 1 + (y >> 2); x < 17 + (y >> 3) - (y < 3 ? 0 : 0); x++) img.px(x, y, y === 1 || y === 10 ? HL[6] : x > 14 ? HL[5] : HL[7] - (hash(x, y, 3) > 0.96 ? 1 : 0));
+  for (let y = 1; y < 11; y++) for (let x = 1 + (y >> 2); x < 17 + (y >> 3) - (y < 3 ? 0 : 0); x++) img.px(x, y, y === 1 || y === 10 ? M[6] : x > 14 ? M[5] : M[7] - (hash(x, y, 3) > 0.96 ? 1 : 0));
   for (let y = 3; y < 10; y += 2) for (let x = 3; x < 14 + (y >> 3); x++) if (hash(x >> 1, y, 8) > 0.2) img.px(x, y, IR[2]);
   for (let x = 3; x < 14; x++) img.px(x, 2, CP[3]); img.px(15, 9, HL[3]); img.px(16, 10, HL[3]); };
 
