@@ -48,6 +48,7 @@ export function pieces(){
    ol(a,D[0]);let q=a.bounds()
    if(!q||q.x===0||q.y===0||q.x+q.w===a.w||q.y+q.h===a.h)throw Error(k)
    const img=a.crop(q.x,q.y,q.w,q.h)
+   if(k==='Lost dormitory')img.d=img.d.map(c=>W.includes(c)?K[Math.max(0,W.indexOf(c)-1)]:c)
    all.push({group,k,at,depth,img})
  }
  const prop=(k,fn)=>piece('Scenery',k,'floor',fn)
@@ -187,7 +188,9 @@ export function pieces(){
  big('Gibbet court',()=>{truss(40,46,170,169);for(let x of [83,165]){cv(x,55,24);hangingCage(x-23,94,46,86);bones(x-19,175,8)}crow(a,189,46);woodpile(a,83,215,72,3)})
  big('Guardroom hearth',()=>{pier(76,41,72,117);for(let x of [39,155])pier(x,122,33,93);arch(113,105,44,110,13);ledge(33,106,161,14);baseCoal(69,215);woodpile(a,89,215,60,3);cv(112,137,34);bail(112,186,14);candles(72,106,5);jar(153,106,9,25,K)})
  big('Contraband stall',()=>{truss(30,85,172,130);hang(26,98,176,29,L);bench(a,44,215);table(a,57,215,143,43);for(let x of [75,96,120])jar(x,172,8,19+x%10,x===120?I:K);skull(a,139,162,H);crate(a,153,143,40,29);sack(a,187,215,35,39)})
- big('Spiral hoist steps',()=>{pier(101,39,33,176);for(let j=0;j<11;j++){let x=109+Math.round(Math.cos(j*.67)*45);beam(x-30,207-j*14,76,8);brace(x-14,212-j*14,117,214-j*14,I,3)}ring(117,40,12,B);ch(119,43,59,180,20)})
+ big('Spiral hoist steps',()=>{pier(101,39,33,176);b(112,40,10,175,I,3);for(let j=0;j<11;j++){let x=109+Math.round(Math.cos(j*.67)*45);let y=207-j*14
+   if(j)brace(x,y+4,109+Math.round(Math.cos((j-1)*.67)*45),y+19,I,5)
+   b(103,y+4,29,5,B);beam(x-30,y,76,8);rivet(a,116,y+2,I)}ring(117,40,12,B);ch(119,43,59,180,20)})
  big('Broken portcullis',()=>{arch(116,46,72,169,13);for(let j=0;j<14;j++){let h=48+Math.floor(24*Math.cos(j*.42));b(48+10*j,117,6,h,I);b(49+10*j,115+h,3,8,I)}beam(42,118,147,7,I);beam(42,133,147,6,I);lumps(a,[[68,204,26,11],[154,205,30,10],[181,190,20,25]],S)})
  big('Bell frame',()=>{truss(42,44,150,171);beam(61,84,114,9,I);cv(116,56,29);bell(116,97,36);for(let y of [112,116,155,159])b(y<140?97:89,y,y<140?39:55,3,B);bellDevice(a,116,130,I,3);ro(116,175,77,211,5);b(41,205,152,10,S);crow(a,54,44)})
  big('Woodworkers shed',()=>{truss(30,83,173,132);planks(44,97,145,64);for(let x of [51,104,149])chainWheel(x,127,16+x%7);table(a,38,215,155,41);woodpile(a,51,215,86,4);beam(62,163,103,10);ladder(a,220,215,188,81)})
@@ -259,7 +262,7 @@ export function pieces(){
  far('Flue forest',()=>{for(let j=0;j<7;j++){let h=86+(j*67%143),x=46+j*39;pipe(x,276-h,17,h);ring(x+8,276-h,16,I,6);if(j%2)drip(x+7,276-h+11,53)}beam(34,232,287,11,I);chainWheel(171,214,42);chainWheel(230,189,23)},.6)
  far('Collapsed bridge',()=>{tower(29,142,60,137);tower(274,128,60,151);bridge(60,144,94,0);bridge(211,136,93,0);ch(151,118,214,108,121);for(let j=0;j<5;j++)brace(153+j*3,149+j*11,171+j*4,171+j*14,K);cv(213,138,102);ring(213,246,9)})
  far('Gaol tribunal',()=>{cells(66,71,4,1,72,128);bridge(31,196,285,0);for(let x of [32,143,275])pennant(x,175,42,109,L);for(let x of [35,299])pier(x,49,23,237)},.54)
- far('Spiral well',()=>{pier(143,29,58,248);for(let j=0;j<23;j++){let u=3.8+j*.54,x=169+Math.round(85*Math.cos(u)),y=268-10*j;brace(x,y+5,171,y+10,I,3);beam(x-28,y,57,7,K);pole(x-15,y-23,23,4,I);brace(x-15,y-23,154+Math.round(85*Math.cos(u+.54)),y-33,I,2)}ch(142,42,48,266,8)})
+ far('Spiral well',()=>{pier(143,29,58,248);b(163,27,16,250,I,3);for(let j=0;j<23;j++){let u=3.8+j*.54,x=169+Math.round(85*Math.cos(u)),y=268-10*j;brace(x,y+5,171,y+10,I,4);b(158,y+3,26,5,B);beam(x-28,y,57,7,K);pole(x-15,y-23,23,4,I);brace(x-15,y-23,154+Math.round(85*Math.cos(u+.54)),y-33,I,2)}ch(142,42,48,266,8)})
  far('Sluice inspection deck',()=>{cells(83,150,3,1,95,120);bridge(41,148,269,0);for(let x of [62,155,254]){pipe(x,64,19,78);ring(x+10,73,17);chainWheel(x+9,111,19)}ch(56,55,288,55,56)})
  far('Castle foundations',()=>{for(let x of [94,222]){arch(x,80,52,191,13);arch(x,113,35,158,9,D);arch(x,141,21,130,7,D);cv(x,150,51);lantern(x,201)}pier(143,61,30,217);ledge(23,54,274,15);roots(36,68,250,45)},.28)
  far('Lost dormitory',()=>{planks(39,77,273,194);for(let x of [44,135,225]){for(let u of [x,x+82])pole(u,82,190);for(let y of [130,185,240])bunk(x,y)}ladder(a,174,270,134,102);pennant(60,68,28,70,T);web(305,78,-73,78)},.52)

@@ -1,3 +1,4 @@
+import {refineBase} from './art/collections/review.mjs'
 import {materials} from './art/collections/materials.mjs'
 import {furnish} from './art/collections/scenes.mjs'
 import * as master from "./art/palette.mjs"
@@ -23,6 +24,7 @@ for(const file of fs.readdirSync(root).sort()){
   const spec=JSON.parse(fs.readFileSync(root+file)),set=paintSet(spec)
   if(spec.surfaces)set.walls=materials(spec)
   await furnish(id,spec,set)
+  if(spec.review)refineBase(id,spec,set)
   if(id==='oubliette'){
     set.walls.splice(0,20,...gaolWalls());set.props.splice(0,10,...PIT);set.ledges.splice(0,10,...pitLedges())
   }
