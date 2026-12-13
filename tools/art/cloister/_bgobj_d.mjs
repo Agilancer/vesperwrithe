@@ -16,7 +16,7 @@ export function mourningMonument() { return mk(258, (T, cx) => { const FL = 254;
   slab(T, cx - 90, FL - 10, 180, 10, 3.2, 10); slab(T, cx - 80, FL - 20, 160, 10, 3.5);
   slab(T, cx + 8, FL - 188, 66, 168, 3.7, 14); pediment(T, cx + 41, FL - 214, FL - 188, 40, 3.7); for (let y = FL - 160; y < FL - 70; y++) T.px(cx + 41, y, at(Mb, 5)); T.ellipse(cx + 41, FL - 140, 10, 10, (x, y, u, v) => at(Mb, Math.hypot(u, v) > 0.7 ? 2 : 3.4)); T.rect(cx + 39, FL - 138, 5, 30, at(Mb, 5));
   slab(T, cx - 14, FL - 70, 34, 50, 3.9, 12); for (let x = cx - 18; x <= cx + 24; x++) for (let j = 0; j < 4; j++) T.px(x, FL - 74 + j, at(Mb, [5, 4, 2.4, 3][j])); vase(T, cx + 3, FL - 112, [2, 3, 4, 5, 6, 7, 7, 7, 6, 5, 4, 4, 4, 5, 6, 6, 5, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], 4, Mb, 3);
-  bigStatue(T, cx - 40, FL - 20, 130, { pose: 'mourn', b: 4.6, seed: 8 }); ivy(T, cx + 30, FL - 80, cx + 80, FL - 12, { seed: 12, dens: 0.7 }); brighten(T, 0); }); }
+  bigStatue(T, cx - 40, FL - 20, 130, { pose: 'brow', b: 4.6, seed: 8 }); ivy(T, cx + 30, FL - 80, cx + 80, FL - 12, { seed: 12, dens: 0.7 }); brighten(T, 0); }); }
 
 export function caryatidPorch() { return mk(250, (T, cx) => { const FL = 246;
   slab(T, cx - 116, FL - 8, 232, 8, 3.3); slab(T, cx - 108, FL - 16, 216, 8, 3.5); coursed(T, cx - 100, FL - 190, cx + 100, FL - 16, 3.2, 11);
