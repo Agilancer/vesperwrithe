@@ -919,3 +919,11 @@ ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/colle
 * Walls — noose_rubble, noose_glazed, noose_lacing, noose_rivets, noose_weir, noose_grates, noose_lattice, noose_choir, noose_memory, noose_seals, noose_clinker, noose_tracery, noose_diamonds, noose_pilasters, noose_studs, noose_trellis, noose_scales, noose_courses, noose_festoon, noose_mosaic
 * Props — noose_post (floor), noose_pack (floor), noose_copse (floor), noose_fall (floor), noose_cairn (floor), noose_axle (floor), noose_steps (floor), noose_store (floor), noose_ruin (floor), noose_stakes (floor), noose_milestone (floor), noose_sheaves (floor), noose_perch (floor), noose_fork (floor), noose_fence (floor), noose_arch (floor), noose_thicket (floor), noose_toll (floor), noose_roots (floor), noose_burden (floor)
 * Ledges q0–q19 — noose_console, noose_fretwork, noose_scallop, noose_cradle, noose_comb, noose_keystone, noose_arcade, noose_tassel, noose_beams, noose_lattice, noose_corbel, noose_inlay, noose_ribs, noose_chains, noose_seal, noose_balusters, noose_apron, noose_bridge, noose_vault, noose_pendants
+
+### Gallowswood — Barrows (`woods5`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods5.png` and `woods5.json`. Source profile in `tools/art/collections/woods5.json`. Layer yew boughs above pale wet stones. Keep lichen off the brightest edge of the ford.
+
+* Walls — yew_rubble, yew_glazed, yew_lacing, yew_rivets, yew_weir, yew_grates, yew_lattice, yew_choir, yew_memory, yew_seals, yew_clinker, yew_tracery, yew_diamonds, yew_pilasters, yew_studs, yew_trellis, yew_scales, yew_courses, yew_festoon, yew_mosaic
+* Props — yew_post (floor), yew_pack (floor), yew_copse (floor), yew_fall (floor), yew_cairn (floor), yew_axle (floor), yew_steps (floor), yew_store (floor), yew_ruin (floor), yew_stakes (floor), yew_milestone (floor), yew_sheaves (floor), yew_perch (floor), yew_fork (floor), yew_fence (floor), yew_arch (floor), yew_thicket (floor), yew_toll (floor), yew_roots (floor), yew_burden (floor)
+* Ledges q0–q19 — yew_console, yew_fretwork, yew_scallop, yew_cradle, yew_comb, yew_keystone, yew_arcade, yew_tassel, yew_beams, yew_lattice, yew_corbel, yew_inlay, yew_ribs, yew_chains, yew_seal, yew_balusters, yew_apron, yew_bridge, yew_vault, yew_pendants
