@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "portcullis-gallery-1": {
+      "x": 1391,
+      "y": 0,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "portcullis-pavilion-2": {
+      "x": 1271,
+      "y": 596,
+      "w": 294,
+      "h": 230,
+      "ox": 147,
+      "oy": 230,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "portcullis-crossing-3": {
+      "x": 701,
+      "y": 876,
+      "w": 202,
+      "h": 198,
+      "ox": 101,
+      "oy": 198,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "portcullis-tower-4": {
+      "x": 1108,
+      "y": 0,
+      "w": 282,
+      "h": 295,
+      "ox": 141,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "portcullis-court-5": {
+      "x": 0,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "portcullis-gallery-6": {
+      "x": 904,
+      "y": 876,
+      "w": 294,
+      "h": 198,
+      "ox": 147,
+      "oy": 198,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "portcullis-pavilion-7": {
+      "x": 1403,
+      "y": 305,
+      "w": 218,
+      "h": 287,
+      "ox": 109,
+      "oy": 287,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "portcullis-crossing-8": {
+      "x": 988,
+      "y": 596,
+      "w": 282,
+      "h": 240,
+      "ox": 141,
+      "oy": 240,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "portcullis-tower-9": {
+      "x": 275,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "portcullis-court-10": {
+      "x": 1622,
+      "y": 305,
+      "w": 294,
+      "h": 283,
+      "ox": 147,
+      "oy": 283,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "portcullis-gallery-11": {
+      "x": 0,
+      "y": 876,
+      "w": 202,
+      "h": 199,
+      "ox": 101,
+      "oy": 199,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "portcullis-pavilion-12": {
+      "x": 219,
+      "y": 596,
+      "w": 282,
+      "h": 272,
+      "ox": 141,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "portcullis-crossing-13": {
+      "x": 833,
+      "y": 0,
+      "w": 274,
+      "h": 296,
+      "ox": 137,
+      "oy": 296,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "portcullis-tower-14": {
+      "x": 1566,
+      "y": 596,
+      "w": 294,
+      "h": 230,
+      "ox": 147,
+      "oy": 230,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "portcullis-court-15": {
+      "x": 203,
+      "y": 876,
+      "w": 202,
+      "h": 199,
+      "ox": 101,
+      "oy": 199,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "portcullis-gallery-16": {
+      "x": 1120,
+      "y": 305,
+      "w": 282,
+      "h": 288,
+      "ox": 141,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "portcullis-pavilion-17": {
+      "x": 550,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "portcullis-crossing-18": {
+      "x": 406,
+      "y": 876,
+      "w": 294,
+      "h": 199,
+      "ox": 147,
+      "oy": 199,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "portcullis-tower-19": {
+      "x": 0,
+      "y": 596,
+      "w": 218,
+      "h": 279,
+      "ox": 109,
+      "oy": 279,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "portcullis-court-20": {
+      "x": 705,
+      "y": 596,
+      "w": 282,
+      "h": 241,
+      "ox": 141,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "portcullis-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 274,
+      "h": 304,
+      "ox": 137,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "portcullis-pavilion-22": {
+      "x": 825,
+      "y": 305,
+      "w": 294,
+      "h": 289,
+      "ox": 147,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "portcullis-crossing-23": {
+      "x": 502,
+      "y": 596,
+      "w": 202,
+      "h": 262,
+      "ox": 101,
+      "oy": 262,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "portcullis-tower-24": {
+      "x": 275,
+      "y": 0,
+      "w": 282,
+      "h": 304,
+      "ox": 141,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "portcullis-court-25": {
+      "x": 558,
+      "y": 0,
+      "w": 274,
+      "h": 304,
+      "ox": 137,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

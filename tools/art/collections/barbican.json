@@ -16,5 +16,9 @@
     "000"
   ],
   "profile": "8 8 2 2 8 8 2 2",
-  "detail": "Follow the gate slots with upright silver bars. Keep arches heavy where the winch would sit."
+  "detail": "Follow the gate slots with upright silver bars. Keep arches heavy where the winch would sit.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/stone rubble/stone moss/stone curtain/carpet grille/iron plate/iron glass/glass reeds/ragB slate/stone",
+  "revision": "portcullis",
+  "focus": "glass"
 }
