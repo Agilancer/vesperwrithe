@@ -21,5 +21,7 @@
   "family": "wild",
   "surfaces": "roots/earth loam/stone leaves/grass thicket/wood bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/leaf sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
   "revision": "muddy-gravel",
-  "focus": "cobbles"
+  "focus": "cobbles",
+  "review": "road",
+  "detailPass": true
 }

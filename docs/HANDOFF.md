@@ -1475,3 +1475,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **approach** — ChatGPT review. Replaced bright glass with dark stone and red mineral veins. Keep the masonry behind the standards.
 * **phobos_gate** — ChatGPT review. Added a barred gate with iron crossrails and cleared props from its threshold. Keep the opening visible.
 * **bellmourn** — ChatGPT review. Dimmed bright shelf squares and strapped cargo into the rack. Keep the bells above the cargo.
+* **road** — ChatGPT review. Added a timber waymarker and seated the lintel on three capped posts. Leave the crosspiece visible.
