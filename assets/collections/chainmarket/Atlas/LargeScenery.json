@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "pulley-gallery-1": {
+      "x": 454,
+      "y": 248,
+      "w": 124,
+      "h": 210,
+      "ox": 62,
+      "oy": 210,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-pavilion-2": {
+      "x": 239,
+      "y": 248,
+      "w": 214,
+      "h": 213,
+      "ox": 107,
+      "oy": 213,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-crossing-3": {
+      "x": 1249,
+      "y": 248,
+      "w": 146,
+      "h": 193,
+      "ox": 73,
+      "oy": 193,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-tower-4": {
+      "x": 363,
+      "y": 0,
+      "w": 272,
+      "h": 227,
+      "ox": 136,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-court-5": {
+      "x": 1056,
+      "y": 0,
+      "w": 159,
+      "h": 224,
+      "ox": 79,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-gallery-6": {
+      "x": 215,
+      "y": 464,
+      "w": 238,
+      "h": 158,
+      "ox": 119,
+      "oy": 158,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-pavilion-7": {
+      "x": 1396,
+      "y": 248,
+      "w": 128,
+      "h": 185,
+      "ox": 64,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-crossing-8": {
+      "x": 786,
+      "y": 464,
+      "w": 202,
+      "h": 151,
+      "ox": 101,
+      "oy": 151,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-tower-9": {
+      "x": 579,
+      "y": 248,
+      "w": 124,
+      "h": 210,
+      "ox": 62,
+      "oy": 210,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-court-10": {
+      "x": 0,
+      "y": 464,
+      "w": 214,
+      "h": 179,
+      "ox": 107,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-gallery-11": {
+      "x": 829,
+      "y": 248,
+      "w": 146,
+      "h": 196,
+      "ox": 73,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-pavilion-12": {
+      "x": 636,
+      "y": 0,
+      "w": 272,
+      "h": 227,
+      "ox": 136,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-crossing-13": {
+      "x": 1216,
+      "y": 0,
+      "w": 159,
+      "h": 224,
+      "ox": 79,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-tower-14": {
+      "x": 0,
+      "y": 248,
+      "w": 238,
+      "h": 215,
+      "ox": 119,
+      "oy": 215,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-court-15": {
+      "x": 454,
+      "y": 464,
+      "w": 128,
+      "h": 154,
+      "ox": 64,
+      "oy": 154,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-gallery-16": {
+      "x": 583,
+      "y": 464,
+      "w": 202,
+      "h": 154,
+      "ox": 101,
+      "oy": 154,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-pavilion-17": {
+      "x": 704,
+      "y": 248,
+      "w": 124,
+      "h": 210,
+      "ox": 62,
+      "oy": 210,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-crossing-18": {
+      "x": 1525,
+      "y": 248,
+      "w": 214,
+      "h": 182,
+      "ox": 107,
+      "oy": 182,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-tower-19": {
+      "x": 909,
+      "y": 0,
+      "w": 146,
+      "h": 227,
+      "ox": 73,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-court-20": {
+      "x": 976,
+      "y": 248,
+      "w": 272,
+      "h": 196,
+      "ox": 136,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-gallery-21": {
+      "x": 203,
+      "y": 0,
+      "w": 159,
+      "h": 238,
+      "ox": 79,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-pavilion-22": {
+      "x": 1376,
+      "y": 0,
+      "w": 238,
+      "h": 224,
+      "ox": 119,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-crossing-23": {
+      "x": 1740,
+      "y": 0,
+      "w": 128,
+      "h": 217,
+      "ox": 64,
+      "oy": 217,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 247,
+      "ox": 101,
+      "oy": 247,
+      "at": "floor",
+      "depth": 1
+    },
+    "pulley-court-25": {
+      "x": 1615,
+      "y": 0,
+      "w": 124,
+      "h": 224,
+      "ox": 62,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
