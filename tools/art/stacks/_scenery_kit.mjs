@@ -71,3 +71,12 @@ export function candleIn(img, x, yb, h = 6) { for (let j = 0; j < h; j++) { img.
 export function dial(img, cx, cy, r, o = {}) { for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r) continue; const l = (x - y) / (d * 1.41 + 0.01);
   if (d > r - 1.6) img.px(cx + x, cy + y, idx(BRS, 4 + (l > 0.4 ? 2 : l > -0.2 ? 1 : -1))); else img.px(cx + x, cy + y, E.wax[d > r - 2.6 ? 0 : (x - y) > r * 0.5 ? 2 : 1]); } }
 export { Img, Shape, render, idx, hash, E, Z, HP, Wd, I, BR, G, W, HL, CP, Lt, DP, St, FL, OL, done, block, bx, cy, cH, ba, mk, rod, postV, beamH, rivets, chainV, flame, cord };
+// an antique globe: sea in muted blue, land in sepia, one meridian and the equator inked, banded shading under the upper-right light
+export function globe(img, cx, cy, r, o = {}) {
+  const land = o.land || [[-0.35, -0.15, 0.4, 0.28], [0.3, 0.35, 0.3, 0.22], [0.45, -0.3, 0.2, 0.3], [-0.5, 0.5, 0.2, 0.15], [0.0, -0.7, 0.35, 0.12]];
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) { const u = (x + 0.5 - cx) / r, v = (y + 0.5 - cy) / r; if (u * u + v * v > 1) continue;
+    const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.5 - v * 0.55 + nz * 0.65, t = l > 0.75 ? 3 : l > 0.45 ? 2 : l > 0.1 ? 1 : 0;
+    let isLand = false; for (const [lx, ly, rx, ry] of land) if (((u - lx) / rx) ** 2 + ((v - ly) / ry) ** 2 < 1 && nz > 0.15) isLand = true;
+    let c = o.sea ? idx(o.sea[0], o.sea[1] + t) : idx(E.sky, 3 + t); if (isLand) c = idx(o.land2 || E.hall, 2 + t);
+    if (Math.abs(v) < 0.07) c = idx(o.land2 && false ? E.hall : E.earth, 2 + (t > 1 ? 1 : 0)); if (Math.abs(u - 0.15 * (v > 0 ? 1 : -1) * 0) - 0.0 < 0.001 && Math.abs(u) < 0.06) c = idx(E.earth, 2 + (t > 1 ? 1 : 0));
+    img.px(x, y, c); } }

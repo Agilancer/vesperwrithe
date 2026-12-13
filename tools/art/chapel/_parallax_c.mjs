@@ -12,9 +12,9 @@ function soul(T, x, yb, h, o = {}) { const c = o.c || Wx, hr = Math.max(2, Math.
   const sy = hy + hr, hip = yb - Math.round(h * 0.4); for (let y = sy; y < hip; y++) T.rect(x - 1, y, 3, 1, at(c, 1.4 + (y === sy ? 0.4 : 0)));
   const up = o.arms === 'down' ? -1 : 1; for (const s of [-1, 1]) { for (let i = 1; i < Math.round(h * 0.34); i++) T.px(x + s * (1 + i * 0.6), sy + 2 - up * Math.round(i * 0.7) * (o.arms === 'down' ? -1 : 1), at(c, 1.2)); }
   for (const s of [-1, 1]) for (let y = hip; y < yb; y++) T.px(x + s * (1 + Math.round((y - hip) * 0.35)), y, at(c, y > yb - 2 ? 0.6 : 1.2)); }
-export function doomWall() { const H = 240, T = new Tx(H), FL = 216, stone = new Tx(H); ashlar(stone, 0, 0, W, FL, St, 3.0, { seed: 111, ws: [16, 24, 32] });
-  const flake = (x, y) => { const a = x * Math.PI * 2 / W; return Math.sin(a * 4 + y * 0.05 + 2) + Math.sin(a * 7 - y * 0.06 + 1) + 0.5 * Math.sin(a * 11 + y * 0.1) > 1.65; };
-  for (let y = 0; y < FL; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Hl, 5.0 + (hash(x >> 4, y >> 4, 6) > 0.8 ? 0.4 : hash(x >> 4, y >> 4, 7) < 0.15 ? -0.4 : 0) + (y < 90 ? 0.3 : 0)));
+export function doomWall() { const H = 240, T = new Tx(H), FL = 216, stone = new Tx(H); ashlar(stone, 0, 0, W, FL, Hl, 2.6, { seed: 111, ws: [16, 24, 32] });
+  const flake = (x, y) => { const a = x * Math.PI * 2 / W; return Math.sin(a * 4 + y * 0.05 + 2) + Math.sin(a * 7 - y * 0.06 + 1) + 0.5 * Math.sin(a * 11 + y * 0.1) > 1.95; };
+  for (let y = 0; y < FL; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Hl, 4.3 + (hash(x >> 4, y >> 4, 6) > 0.8 ? 0.4 : hash(x >> 4, y >> 4, 7) < 0.15 ? -0.4 : 0) + (y < 90 ? 0.3 : 0)));
   const red = (t) => at(CP, t), ocher = (t) => at(Gd, t), blu = (t) => at(Pl, t);
   // borders: a red-and-ochre scroll above, graves and grass below
   for (let x = 0; x < W; x++) { for (let j = 0; j < 12; j++) T.px(x, j, j === 0 || j === 11 ? red(1.4) : j === 1 || j === 10 ? ocher(2) : at(Hl, 4.2 + (((x + (j > 5 ? 8 : 0)) % 16) < 8 ? 0.8 : 0))); const sw = Math.round(Math.sin(x / 16 * Math.PI * 2) * 2); T.px(x, 6 + sw, red(1.6)); T.px(x, 7 + sw, red(1.2)); }
@@ -160,7 +160,7 @@ export function sacristyPresses() { const H = 208, T = new Tx(H), FL = 184; ashl
 
 // ---------------------------------------------------------------- 16 raven clerestory
 export function ravenClerestory() { const H = 224, T = new Tx(H), FL = 200; ashlar(T, 0, 0, W, FL, Mb, 3.4, { seed: 161, ws: [16, 24, 32], v: 0.7 });
-  for (let k = 0; k < 4; k++) { const cx = 64 + 128 * k, hw = 24, ys = 112, y1 = 176, L = lancet(cx, ys, hw);
+  for (let k = 0; k < 4; k++) { const cx = 96 + 128 * k, hw = 24, ys = 112, y1 = 176, L = lancet(cx, ys, hw);
     const S = new Tx(H); skyBands(S, 40, 200, 1, 6); if (k === 1) moon(S, cx + 6, 84, 9, 3);
     fillP(T, (x, y) => L(x, y) && y < y1, cx - hw, 40, cx + hw + 1, y1, (x, y) => S.get(x, y));
     // glass left in the head and in a few scattered cells; the rest knocked out
@@ -173,5 +173,5 @@ export function ravenClerestory() { const H = 224, T = new Tx(H), FL = 200; ashl
     // ravens on the sill, the mullion top (inside), and a few shed feathers
     if (k !== 3) raven(T, cx - 14, y1 - 2, 2, 1); if (k === 0 || k === 2) raven(T, cx + 12, y1 - 2, 2, -1); if (k === 1) raven(T, cx + 22, y1 - 2, 1, -1); if (k === 3) raven(T, cx + 3, 130 - 3, 2, 1);
     for (let q = 0; q < 3; q++) { const fx = cx - 16 + q * 14 + k * 2, fy = y1 + 5; for (let i = 0; i < 4; i++) T.px(fx + i, fy + (i >> 1), at(Ir, 1.4 + (i === 0 ? 0 : 0.6))); } }
-  for (let k = 0; k < 4; k++) { const px = k * 128; shaft(T, px, 24, FL, 7, Mb, 4.1, { cap: 8, base: 8 }); }
+  for (let k = 0; k < 4; k++) { const px = k * 128 + 32; shaft(T, px, 24, FL, 7, Mb, 4.1, { cap: 8, base: 8 }); }
   stringCourse(T, 188, Mb, 4.4, 3); plinth(T, FL + 6, H, Mb, 3.6, { slab: 32 }); for (let y = FL; y < FL + 6; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Mb, y === FL ? 5 : 2.6)); return T; }

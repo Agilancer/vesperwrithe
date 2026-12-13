@@ -1,0 +1,68 @@
+// The Chapel's scenery kit: the Cloister's painters plus the chapel's own: oak pews, stone saints with real faces, glass, lilies, brass.
+export * from '../cloister/_scenery_kit.mjs';
+import { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, GL, GR, GG, done, up, dn, bx, cy, cH, ba, mk, block, chainV, chainS, cord, rod, cloth, stamp, planks, postV, beamH, oak } from '../cloister/_scenery_kit.mjs';
+export const ST = E.stone, HL = E.hall, GLS = E.glass, GLR = E.glassR, GLG = E.glassG, WX = E.wax, FLM = E.flame, LF = E.leaf, GS = E.grass;
+
+// a stone head in profile, 11 x 12, facing right (flip to face left): hair/cap, brow, eye, nose, lips, chin. b is the tone, R the ramp.
+const HEAD = [
+  '...hhhhh...',
+  '..hhhhhhh..',
+  '.hhhhhhhhhl',
+  '.hhhhhmmmml',
+  '.hhhhmmmmmm',
+  '.hhhhkkmmmm',
+  '.hhhmmkmmmmL',
+  '..hhmmmmmmmL',
+  '...hmmmmmmm.',
+  '...hmmmmkmm.',
+  '....mmmmmmm.',
+  '....mmmmmm..'];
+export function head(img, x, y, R, b, o = {}) {
+  const flip = o.flip, hair = o.hair ?? -1, W0 = 11;
+  HEAD.forEach((row, j) => { for (let i = 0; i < W0; i++) { const ch = row[i]; if (ch === '.' || ch === undefined) continue;
+    const t = { h: hair, m: 0, l: 1, L: 1, k: -2 }[ch] + (i > 7 && ch === 'm' ? 1 : 0) + (i < 3 ? -1 : 0);
+    const X = flip ? x + W0 - 1 - i : x + i; img.px(X, y + j, idx(R, b + t + (o.hairR && ch === 'h' ? o.hairR : 0))); } });
+  if (o.cap) { for (let i = 1; i < 10; i++) img.px(flip ? x + 10 - i : x + i, y + 2 + (i < 2 || i > 8 ? 1 : 0), idx(R, b + (i > 6 ? 1 : -1))); }
+}
+// a hand with fingers, seen side-on: palm 4 x 3 and four finger lines; (x, y) its top-left; pointing right unless flip
+export function hand(img, x, y, R, b, flip = false) { const rows = ['mmmm.', 'mmmmm', 'lmmmmm', '.mmmm.'].slice(0, 3); rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.') continue; img.px(flip ? x + 5 - i : x + i, y + j, idx(R, b + (ch === 'l' ? 1 : 0) - (j === 2 ? 1 : 0))); } });
+  img.px(flip ? x - 1 : x + 5, y + 1, idx(R, b - 1)); }
+// a lily: a bending stem, three petals curling back (pale), a gold stamen; (x, yb) the foot of the stem, h its length, lean dx
+export function lily(img, x, yb, h, dx = 0, R = M, b = 7) {
+  for (let j = 0; j < h; j++) { const X = Math.round(x + dx * (j / h) ** 2); img.px(X, yb - j, idx(GS, 3 + (j % 5 === 0 ? 0 : 0))); if (j % 9 === 4 && j < h - 4) { img.px(X + 1, yb - j, GS[4]); img.px(X + 2, yb - j - 1, GS[3]); } }
+  const tx = Math.round(x + dx), ty = yb - h;
+  stamp(img, ['x.X.x', 'xXXXx', '.XXX.', '..X..'], { x: idx(R, b - 1), X: idx(R, b) }, tx - 2, ty - 3); img.px(tx, ty - 2, G[3]); img.px(tx - 1, ty - 4, idx(R, b - 2)); img.px(tx + 2, ty - 4, idx(R, b - 2)); }
+// leaded stained glass: a pane x, y, w, h of coloured quarries with iron cames; pattern picks the colours; round-headed if arch
+export function glass(img, x, y, w, h, o = {}) {
+  const pal = o.pal || [GLS, GLR, GLG], seed = o.seed ?? 1, qs = o.q ?? 4, arch = o.arch;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let cut = false; if (arch) { const r = w / 2, dy = j - r; if (dy < 0) { const dx = Math.abs(i + 0.5 - w / 2); cut = dx * dx + dy * dy > r * r; if (o.point) cut = Math.abs(i + 0.5 - w / 2) > (j + 0.5) * (w / 2) / (r * 1.5); } }
+    if (cut) continue;
+    const qi = Math.floor(i / qs), qj = Math.floor((j + (qi & 1) * 2) / qs), k = hash(qi, qj, seed), R = o.field ? (k > 0.82 ? pal[1] : k > 0.7 ? pal[2] : pal[0]) : pal[Math.floor(k * pal.length)];
+    const lit = (i + (h - j) * 0.6) / (w + h) > 0.55, edge = i % qs === 0 || (j + (qi & 1) * 2) % qs === 0;
+    img.px(x + i, y + j, edge ? I[2] : idx(R, 3 + (lit ? 1 : 0) + (hash(i >> 1, j >> 1, seed + 3) > 0.8 ? -1 : 0))); }
+  // frame
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!img.a(x + i, y + j)) continue; const near = (a, b) => !img.a(x + a, y + b) || (arch && false); if (near(i - 1, j) || near(i + 1, j) || near(i, j - 1) || near(i, j + 1)) img.px(x + i, y + j, ST[2]); }
+}
+// a figure in a lancet: a saint's robe shape in the pane's middle (gold halo, white face, blue or red robe)
+export function glassSaint(img, x, y, w, h, robe = GLR, seed = 1) {
+  const cx = x + (w >> 1); for (let j = Math.round(h * 0.3); j < h - 3; j++) { const hw = 2 + (j - h * 0.3) * 0.18; for (let i = -Math.round(hw); i <= Math.round(hw); i++) if (img.a(cx + i, y + j)) img.px(cx + i, y + j, idx(robe, (i > 0 ? 4 : 3) - (j % 6 === 0 ? 1 : 0))); }
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= 5 && img.a(cx + i, y + 4 + j)) img.px(cx + i, y + 4 + j, i * i + j * j <= 2 ? M[7] : GLG[4]);
+  for (let i = -3; i <= 3; i++) if (img.a(cx + i, y + 1)) img.px(cx + i, y + 1, GLG[3]); }
+// a brass cup (a candle holder's drip pan and socket): width w at (x, y), 3 tall, lit; returns the socket centre
+export function cup(img, cx, y, w = 5, R = BZ, b = 4) { for (let i = 0; i < w; i++) { const t = b + (i > w * 0.6 ? 1 : i < w * 0.25 ? -1 : 0); img.px(cx - (w >> 1) + i, y, idx(R, t + 1)); img.px(cx - (w >> 1) + i, y + 1, idx(R, t - 1)); }
+  img.px(cx - (w >> 1) + 1, y + 2, idx(R, b - 2)); img.px(cx + (w >> 1) - 1, y + 2, idx(R, b - 2)); }
+// a candle of height h standing in a cup at (cx, yb), drips on its side; returns the flame spot
+export function taper(img, cx, yb, h = 12, w = 3) { cup(img, cx, yb - 2, w + 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(cx - (w >> 1) + i, yb - 3 - j, WX[i === w - 1 ? 2 : i === 0 ? 0 : 1] === undefined ? WX[1] : WX[i === w - 1 ? 2 : i === 0 ? 0 : 1]);
+  for (let i = 0; i < w; i++) img.px(cx - (w >> 1) + i, yb - 3 - h, WX[0]); img.px(cx, yb - 4 - h, I[1]); img.px(cx - (w >> 1) + 1, yb - 3 - (h >> 1), WX[2]); return [cx, yb - 5 - h]; }
+// an oak pew-end / panel with linenfold: x, y, w, h
+export function linen(img, x, y, w, h, b = 3, R = Wd) { block(img, x, y, w, h, R, b); const pw = Math.max(5, Math.floor((w - 2) / 1)); for (let j = 2; j < h - 2; j++) for (let i = 2; i < w - 2; i++) { const u = (i - 2) / (w - 4); let t = b; const e = Math.min(j - 2, h - 3 - j, 3); t += (u < 0.5 ? -1 : 1) * (e < 3 ? 0 : 0) ; if (e === 0 || i === 2 || i === w - 3) t = b - 1; else t = b + (u > 0.5 ? 1 : 0) - (j % 3 === 0 ? 0 : 0); img.px(x + i, y + j, idx(R, t)); } }
+// moulded stone block: pale limestone
+export function sb(img, x, y, w, h, b = 5, R = M) { block(img, x, y, w, h, R, b); }
+// a robe drape: bands of folds down a poly; used by the saints
+export function robeFolds(img, x0, x1, y0, y1, R, b, per = 4, ph = 0) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!img.a(x, y)) continue; const f = (x + ph + Math.floor((y - y0) / 9)) % per; img.px(x, y, idx(R, b + (f === 0 ? -1 : f === per - 1 ? 1 : 0) + (x > (x0 + x1) / 2 + 2 ? 1 : 0))); } }
+// a raven side-on, perched, facing right: 13 x 12
+const RAVEN = ['....bbb......', '...bbBBb.....', '..bbbBkBkb...', '..bbbbbbbB==.', '.bbbbbbbbbb..', 'bbbbbbBBbbb..', 'bbbbbbbbbbb..', '.bbbbbbbbB...', '..bbBBbbb....', '...bb..bb....', '...ss..ss....'];
+export function raven(img, x, y, flip = false) { const P = { b: HL ? Z.hair[1] : 0, B: Z.hair[2], k: E.flame[3], '=': E.bronze[4], s: E.iron[3] }; RAVEN.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.') continue; img.px(flip ? x + r.length - 1 - i : x + i, y + j, P[ch]); } }); }
+export const FL = FLM;
+export { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, GL, GR, GG, done, up, dn, bx, cy, cH, ba, mk, block, chainV, chainS, cord, rod, cloth, stamp, planks, postV, beamH, oak };
