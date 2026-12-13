@@ -9,18 +9,6 @@ function greatGibbet() { const I = new Ix(240, 232);
   return fin(I); }
 const T_stub = () => {};
 
-function pitShaftWinch() { const I = new Ix(280, 300);
-  blk(I, 40, 262, 200, 38, 2, 5); blk(I, 70, 232, 140, 32, 2.4, 6); I.rect(110, 232, 60, 32, at(Dp, 0)); for (let y = 232; y < 264; y += 8) I.rect(110, y + 7, 60, 1, at(Dp, 0.8));
-  post(I, 54, 40, 232, 14, Wd, 1.8); post(I, 212, 40, 232, 14, Wd, 1.8); beam(I, 40, 30, 240, 12, Wd, 2); bar(I, 62, 120, 100, 42, 5, Wd, 1.8, { grain: 1 }); bar(I, 218, 120, 180, 42, 5, Wd, 1.8, { grain: 1 }); beam(I, 54, 150, 226, 8, Wd, 1.8);
-  for (const x of [54, 212]) { strap(I, x - 1, 70, x + 15, 74, Ir, 2.4); strap(I, x - 1, 190, x + 15, 194, Ir, 2.4); }
-  const cx = 140; hoop(I, cx, 58, 14, 4, Wd, 2.4); for (let a = 0; a < 6; a++) { const an = a * Math.PI / 3 + 0.3; bar(I, cx, 58, cx + Math.cos(an) * 12, 58 + Math.sin(an) * 12, 2, Wd, 2.2); } I.rect(cx - 3, 55, 6, 6, at(Ir, 3)); I.rect(cx - 3, 40, 6, 12, at(Ir, 2.4));
-  chainF(I, cx - 14, 60, 232, Rg, 2); I.rect(cx + 8, 60, 3, 40, at(Rg, 2)); I.rect(cx + 8, 100, 10, 6, at(Wd, 1.8));
-  for (let j = 0; j < 30; j++) { const hw = Math.round(Math.sqrt(225 - (j - 15) * (j - 15))); I.rect(88 - 0, 112 + j, 36, 1, at(Wd, 2 + (j < 4 ? 1.2 : j > 24 ? -0.8 : j < 12 ? 0.4 : 0))); } for (let k = 0; k < 8; k++) I.rect(90 + k * 4, 112, 1, 30, at(Rg, 1.2 + (k % 2) * 0.6));
-  hoop(I, 74, 127, 9, 3, Ir, 2.6); for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4; bar(I, 74, 127, 74 + Math.cos(an) * 9, 127 + Math.sin(an) * 9, 2, Ir, 2.4); } bar(I, 74, 127, 62, 145, 3, Ir, 2.8); I.rect(60, 144, 8, 4, at(Wd, 2.6));
-  I.poly([[190, 168], [214, 160], [214, 150], [190, 150]], at(Ir, 2.6)); for (let k = 0; k < 4; k++) bar(I, 190 + k * 6, 150, 194 + k * 6, 126, 3, Wd, 1.8, { grain: 1 });
-  I.rect(190, 150, 28, 4, at(Wd, 2.6)); strap(I, 190, 138, 218, 141, Ir, 2.4); hoop(I, 218, 150, 3, 1, Ir, 2.8);
-  chain(I, 232, 42, 90, { b: 2 }); lanternAt(I, 232, 90);
-  return fin(I); }
 const lanternAt = (I, x, y) => { I.rect(x - 2, y, 6, 2, at(Ir, 2.8)); for (let j = 0; j < 8; j++) for (let i = -2; i <= 3; i++) I.px(x + i, y + 2 + j, i === -2 || i === 3 || j === 7 ? at(Ir, 1.8) : at(Fl, 2.4)); gl(I, x, y + 5, 36, 44, 3, { under: true }); };
 
 function cisternVault() { const I = new Ix(400, 300);
@@ -61,26 +49,6 @@ function greatIronDoor() { const I = new Ix(112, 188);
   hoop(I, 36, 84, 6, 2, Ir, 3.4); hoop(I, 76, 84, 6, 2, Ir, 3.4); I.rect(46, 70, 20, 10, at(Ir, 2.6)); for (let i = 0; i < 5; i++) I.rect(50 + i * 3, 72, 1, 6, at(Dp, 0));
   return fin(I); }
 
-function cageLiftBgobj() { const I = new Ix(170, 320);
-  blk(I, 0, 300, 170, 20, 1.8, 3); post(I, 20, 14, 302, 12, Wd, 1.8); post(I, 138, 14, 302, 12, Wd, 1.8); beam(I, 12, 6, 158, 12, Wd, 2); bar(I, 32, 50, 62, 18, 6, Wd, 1.8, { grain: 1 }); bar(I, 138, 50, 108, 18, 6, Wd, 1.8, { grain: 1 });
-  hoop(I, 85, 34, 14, 4, Ir, 2.6); for (let a = 0; a < 6; a++) { const an = a * Math.PI / 3 + 0.4; bar(I, 85, 34, 85 + Math.cos(an) * 11, 34 + Math.sin(an) * 11, 2, Ir, 2.4); } I.rect(82, 31, 6, 6, at(Ir, 3.6)); I.rect(83, 14, 4, 6, at(Ir, 2.4));
-  chain(I, 72, 36, 150, { b: 2.2 }); chain(I, 98, 36, 150, { b: 2.2 }); beam(I, 58, 148, 112, 4, Ir, 2.8);
-  for (let j = 0; j < 80; j++) for (let i = 0; i < 56; i++) { const e = i < 3 || i >= 53 || j < 3 || j >= 76; I.px(57 + i, 152 + j, e ? at(Ir, 2.2 + (i >= 53 ? 1.2 : 0) + (j < 3 ? 0.8 : 0)) : (i % 7 === 3 || j % 16 === 8) ? at(Ir, 2) : at(Dp, 0.2)); }
-  I.rect(54, 230, 62, 6, at(Wd, 2)); I.rect(54, 230, 62, 1, at(Wd, 3.2)); bar(I, 150, 40, 150, 250, 6, Wd, 1.6); chain(I, 150, 40, 70, { b: 2 }); I.rect(144, 70, 14, 24, at(St, 1.8)); I.rect(144, 70, 14, 2, at(St, 3)); bar(I, 32, 20, 32, 296, 4, Ir, 2); bar(I, 138, 20, 138, 296, 4, Ir, 2.2);
-  for (let k = 0; k < 6; k++) I.rect(33 + 100 * (k % 2) - 0, 40 + k * 44, 4, 3, at(Ir, 3));
-  return fin(I); }
-
-function gutFurnace() { const I = new Ix(250, 220);
-  blk(I, 0, 190, 250, 30, 1.8, 3); blk(I, 40, 20, 170, 20, 2.2, 5);
-  I.poly([[96, 0], [154, 0], [154, 40], [212, 100], [38, 100], [96, 40]], (x, y) => at(St, 2.4 + (x > 130 ? 0.6 : 0) - (y % 8 === 7 ? 1.3 : 0)));
-  blk(I, 30, 100, 190, 14, 2.6, 8); I.rect(52, 114, 146, 76, at(Dp, 0)); for (let y = 116; y < 190; y++) for (let x = 54; x < 196; x++) { const d = Math.hypot((x - 125) / 66, (y - 192) / 62); if (d < 1) I.px(x, y, at(Fl, 1.6 - d * 1.8 + (hash(x >> 2, y >> 2, 3) - 0.5) * 0.5)); }
-  post(I, 36, 114, 190, 16, St, 2.4); post(I, 198, 114, 190, 16, St, 2.4); strap(I, 30, 100, 220, 106, Ir, 2.6);
-  for (let i = 0; i < 4; i++) bar(I, 98 + i * 18, 190, 106 + i * 18, 140 - i * 4, 3, Ir, 2.6); gl(I, 125, 160, 120, 80, 3, { under: true });
-  for (let i = 0; i < 5; i++) { const x = 224, y = 60 + i * 22; I.rect(x, y, 3, 14 + i * 2, at(Ir, 2.2)); } post(I, 218, 40, 110, 5, Wd, 1.8);
-  for (let j = 0; j < 22; j++) I.rect(6 + (j > 14 ? 0 : 0), 140 + j, 20 - (j < 4 ? 4 : 0), 1, at(Lt, 1.6 + (j < 3 ? 0.8 : 0)));
-  I.rect(0, 140, 28, 3, at(Ir, 2.4)); bar(I, 28, 150, 40, 170, 3, Wd, 2);
-  return fin(I); }
-
 function cellBlockSection() { const I = new Ix(330, 340);
   I.rect(0, 0, 330, 340, at(Dp, 0.4)); blk(I, 0, 0, 330, 16, 1.8, 2); blk(I, 0, 322, 330, 18, 1.8, 3);
   for (let t = 0; t < 3; t++) { const y = 16 + t * 102; blk(I, 0, y + 92, 330, 10 + 0, 2.2, 10 + t, { bh: 5 }); for (let k = 0; k < 3; k++) { const x = k * 110; blk(I, x, y, 6, 92, 2.2, k + t, { wmin: 6, wmax: 6 });
@@ -95,6 +63,47 @@ function cageCluster() { const I = new Ix(290, 300);
   blk(I, 0, 0, 24, 300, 2, 3); blk(I, 266, 0, 24, 300, 2, 4); beam(I, 24, 14, 266, 14, Wd, 2); for (const x of [24, 258]) bar(I, x, 60, x + (x < 100 ? 30 : -30), 28, 6, Wd, 1.8, { grain: 1 });
   strap(I, 24, 16, 266, 20, Ir, 2.4); for (const [x, y, w, h, s] of [[70, 76, 46, 78, 1], [148, 150, 52, 70, 0], [218, 96, 44, 74, 1], [110, 210, 40, 60, 0]]) { chain(I, x + w / 2, 28, y - 0, { b: 2.1 }); hoop(I, x + w / 2 + 0.5, y - 6, 4, 2, Ir, 2.8); cage(I, x + w / 2, y, w, h, { skull: s === 1 }); }
   for (const x of [50, 240]) hoop(I, x, 38, 5, 2, Ir, 2.8);
+  return fin(I); }
+
+
+function pitShaftWinch() { const I = new Ix(280, 300);
+  blk(I, 30, 262, 220, 38, 2, 5); blk(I, 70, 232, 140, 32, 2.4, 6); I.rect(110, 232, 60, 30, at(Dp, 0)); for (let y = 232; y < 262; y += 8) I.rect(110, y + 7, 60, 1, at(Dp, 0.8));
+  I.rect(110, 262, 60, 38, at(Dp, 0));
+  post(I, 44, 46, 262, 16, Wd, 1.8); post(I, 220, 46, 262, 16, Wd, 1.8); beam(I, 34, 34, 250, 12, Wd, 2); bar(I, 60, 120, 96, 46, 5, Wd, 1.8, { grain: 1 }); bar(I, 220, 120, 190, 46, 5, Wd, 1.8, { grain: 1 }); beam(I, 44, 180, 236, 8, Wd, 1.8);
+  for (const x of [44, 220]) { strap(I, x - 1, 70, x + 17, 74, Ir, 2.4); strap(I, x - 1, 200, x + 17, 204, Ir, 2.4); I.rect(x - 2, 256, 20, 6, at(Ir, 2.2)); }
+  I.rect(60, 92, 160, 6, at(Ir, 2.4)); I.rect(60, 92, 160, 1, at(Ir, 3.6));            // the axle, through iron bearings on both posts
+  for (const x of [44, 220]) I.rect(x - 1, 86, 18, 18, at(Ir, 2.2)), I.rect(x - 1, 86, 18, 2, at(Ir, 3.4));
+  for (let j = 0; j < 30; j++) I.rect(104, 80 + j, 72, 1, at(Wd, 2 + (j < 4 ? 1.2 : j > 24 ? -0.8 : j < 12 ? 0.4 : 0))); for (let k = 0; k < 18; k++) I.rect(106 + k * 4, 80, 1, 30, at(Rg, 1.2 + (k % 2) * 0.6));   // the drum, 30 across, rope wound on it
+  for (const x of [100, 176]) { I.rect(x, 74, 4, 42, at(Wd, 2.6)); I.rect(x, 74, 4, 1, at(Wd, 3.6)); }                  // its flanges
+  hoop(I, 70, 95, 11, 3, Ir, 2.8); for (let a = 0; a < 10; a++) { const an = a * Math.PI / 5; bar(I, 70 + Math.cos(an) * 11, 95 + Math.sin(an) * 11, 70 + Math.cos(an) * 14, 95 + Math.sin(an) * 14, 2, Ir, 3.2); }  // ratchet wheel
+  bar(I, 62, 78, 72, 86, 3, Ir, 3); I.rect(58, 74, 6, 6, at(Ir, 2.4));                                                     // the pawl on its pin
+  bar(I, 232, 95, 262, 95 + 30, 4, Wd, 2.2); bar(I, 262, 125, 262, 150, 4, Wd, 2.4); I.rect(238, 92, 8, 6, at(Ir, 3));      // the crank
+  I.rect(140, 110, 4, 124, at(Rg, 2)); I.rect(141, 110, 1, 124, at(Rg, 2.8));                                                // the rope from the drum into the shaft
+  I.poly([[172, 232], [182, 176], [188, 178], [180, 232]], at(Wd, 2)); strap(I, 175, 214, 187, 218, Ir, 2.6); strap(I, 178, 190, 188, 194, Ir, 2.6);   // the hatch leaf stood open on its hinge
+  return fin(I); }
+
+function gutFurnace() { const I = new Ix(250, 220);
+  blk(I, 0, 190, 250, 30, 1.8, 3); blk(I, 92, 0, 66, 12, 2.4, 5);
+  I.poly([[96, 12], [154, 12], [154, 40], [212, 100], [38, 100], [96, 40]], (x, y) => at(St, 2.4 + (x > 130 ? 0.6 : 0) - (y % 8 === 7 ? 1.3 : 0)));
+  blk(I, 30, 100, 190, 14, 2.6, 8); for (const x of [34, 204]) { I.rect(x, 114, 12, 4, at(St, 3.2)); I.rect(x + 2, 118, 8, 4, at(St, 2.8)); }
+  I.rect(52, 114, 146, 76, at(Dp, 0)); for (let y = 116; y < 190; y++) for (let x = 54; x < 196; x++) { const d = Math.hypot((x - 125) / 66, (y - 192) / 62); if (d < 1) I.px(x, y, at(Fl, 2.2 - d * 2.4 + (hash(x >> 2, y >> 2, 3) - 0.5) * 0.5)); }
+  post(I, 36, 122, 190, 16, St, 2.4); post(I, 198, 122, 190, 16, St, 2.4); strap(I, 30, 100, 220, 106, Ir, 2.6);
+  for (let i = 0; i < 4; i++) bar(I, 98 + i * 18, 190, 106 + i * 18, 140 - i * 4, 3, Ir, 2.6);
+  bar(I, 186, 62, 238, 62, 4, Ir, 2.8); bar(I, 234, 62, 206, 98, 3, Ir, 2.6); I.rect(182, 58, 8, 12, at(Ir, 2.4));
+  for (const [x, h, k] of [[196, 22, 0], [212, 28, 1], [226, 18, 2]]) { I.rect(x, 66, 2, 3, at(Ir, 3)); I.rect(x, 69, 2, h, at(Ir, 2.2)); if (k === 1) { I.rect(x - 4, 69 + h, 10, 3, at(Ir, 3)); I.rect(x - 4, 72 + h, 4, 10, at(Ir, 2.6)); I.rect(x + 2, 72 + h, 4, 10, at(Ir, 2.6)); } else I.rect(x - 2, 69 + h, 6, 6, at(Ir, 2.8)); }
+  for (let j = 0; j < 22; j++) I.rect(6, 140 + j, 20 - (j < 4 ? 4 : 0), 1, at(Lt, 1.6 + (j < 3 ? 0.8 : 0))); I.rect(0, 140, 28, 3, at(Ir, 2.4)); bar(I, 28, 150, 40, 170, 3, Wd, 2);
+  return fin(I); }
+
+function cageLiftBgobj() { const I = new Ix(170, 320);
+  blk(I, 0, 300, 170, 20, 1.8, 3); post(I, 20, 14, 302, 12, Wd, 1.8); post(I, 138, 14, 302, 12, Wd, 1.8); beam(I, 12, 6, 158, 12, Wd, 2); bar(I, 32, 50, 62, 18, 6, Wd, 1.8, { grain: 1 }); bar(I, 138, 50, 108, 18, 6, Wd, 1.8, { grain: 1 });
+  hoop(I, 85, 34, 14, 4, Ir, 2.6); for (let a = 0; a < 6; a++) { const an = a * Math.PI / 3 + 0.4; bar(I, 85, 34, 85 + Math.cos(an) * 11, 34 + Math.sin(an) * 11, 2, Ir, 2.4); } I.rect(82, 31, 6, 6, at(Ir, 3.6)); I.rect(83, 14, 4, 6, at(Ir, 2.4));
+  chain(I, 72, 36, 150, { b: 2.2 }); chain(I, 98, 36, 150, { b: 2.2 }); beam(I, 58, 148, 112, 4, Ir, 2.8);
+  for (let j = 0; j < 80; j++) for (let i = 0; i < 56; i++) { const e = i < 3 || i >= 53 || j < 3 || j >= 76; I.px(57 + i, 152 + j, e ? at(Ir, 2.2 + (i >= 53 ? 1.2 : 0) + (j < 3 ? 0.8 : 0)) : (i % 7 === 3 || j % 16 === 8) ? at(Ir, 2) : at(Dp, 0.2)); }
+  I.rect(54, 230, 62, 6, at(Wd, 2)); I.rect(54, 230, 62, 1, at(Wd, 3.2));
+  for (const [gx, sx] of [[49, 53], [116, 113]]) { I.rect(gx, 40, 6, 260, at(Ir, 2.2)); I.rect(gx + (gx < 80 ? 4 : 0), 40, 2, 260, at(Ir, 3)); for (const y of [160, 205]) I.rect(Math.min(gx, sx), y, 10, 6, at(Ir, 3)); }   // guides touching the cage's shoes
+  for (let y = 170; y < 226; y += 6) { I.rect(44, y, 5, 2, at(Ir, 3.8)); } bar(I, 57, 176, 49, 172, 2, Ir, 3.4);              // ratchet teeth on the left guide and the cage's catch
+  hoop(I, 150, 30, 7, 3, Ir, 2.6); I.rect(148, 22, 5, 5, at(Ir, 3.4)); chainF(I, 90, 22, 22, Ir, 2); for (let x = 86; x < 148; x++) { I.px(x, 21, at(Ir, 2.4)); I.px(x, 22, at(Ir, 1.6)); }
+  chain(I, 150, 37, 70, { b: 2 }); I.rect(143, 70, 16, 26, at(St, 1.8)); I.rect(143, 70, 16, 2, at(St, 3)); I.rect(143, 94, 16, 2, at(St, 1)); hoop(I, 151, 70, 3, 1, Ir, 3);
   return fin(I); }
 
 export const A = [

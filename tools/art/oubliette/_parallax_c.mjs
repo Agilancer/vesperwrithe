@@ -62,8 +62,8 @@ export function gibbetRow() { const T = new Tx(232);
 
 export function wheelPoles() { const T = new Tx(232);
   ground(T, 204, Ea, 1.2, 5, 6);
-  for (let k = 0; k < 6; k++) { const cx = 30 + k * 86 + (k % 3) * 7, ph = 120 + (k * 17) % 50, top = 206 - ph; post(T, cx - 2, top + 10, 210, 5, Wd, 1.5); T.rect(cx - 5, 206, 11, 6, at(St, 1.4));
-    const r = 22 + (k % 2) * 4; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r || d < r - 3) continue; T.px(cx + x, top + y, at(Wd, 1.6 + (((x * 0.6 - y * 0.75) / d) > 0.35 ? 1.2 : 0))); } if (k % 2 === 0) hoop(T, cx, top + 0, r, 3, Wd, 1.7);
+  for (let k = 0; k < 5; k++) { const cx = 40 + k * 102 + (k % 3) * 7, ph = 132 + (k * 17) % 36, top = 206 - ph; post(T, cx - 2, top + 10, 210, 5, Wd, 1.5); T.rect(cx - 5, 206, 11, 6, at(St, 1.4));
+    const r = 28 + (k % 2) * 5; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r || d < r - 3) continue; T.px(cx + x, top + y, at(Wd, 1.6 + (((x * 0.6 - y * 0.75) / d) > 0.35 ? 1.2 : 0))); } if (k % 2 === 0) hoop(T, cx, top + 0, r, 3, Wd, 1.7);
     for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4 + k; bar(T, cx, top, cx + Math.cos(an) * (r - 2), top + Math.sin(an) * (r - 2), 2, Wd, 1.7); } T.rect(cx - 2, top - 2, 5, 5, at(Ir, 2.6));
     if (k % 3 === 1) { chainF(T, cx + r - 2, top + 2, top + 22, Rg, 1.4); } }
   for (const [x, y] of [[84, 34], [250, 58], [420, 20]]) { T.rect(x, y, 6, 2, at(Dp, 0)); T.rect(x + 2, y - 2, 3, 2, at(Dp, 0)); T.rect(x - 2, y + 1, 3, 1, at(Dp, 0)); T.rect(x + 6, y, 3, 1, at(Dp, 0.4)); }

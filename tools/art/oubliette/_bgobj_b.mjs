@@ -1,5 +1,5 @@
 // Oubliette bgobj part B: portcullis gate, well, manacle alcove, lantern gantry, ladder shaft, collapsed vault, drain mouth, bone arch, key wall, tower stair.
-import { Ix, gl, blk, fin, at, lit, hash, Dp, St, Wd, Ir, Gr, Mi, Ea, Fl, Wt, Bn, Rs, Lt, Rg, masonry, strap, bolt, post, beam, oak, chain, chainF, swag, hoop, bar, cellDoor, ladder, water, skull, bone, archRing, moss, streak } from './_bgobj_kit.mjs';
+import { Ix, gl, blk, fin, at, lit, cool, hash, Dp, St, Wd, Ir, Gr, Mi, Ea, Fl, Wt, Bn, Rs, Lt, Rg, masonry, strap, bolt, post, beam, oak, chain, chainF, swag, hoop, bar, cellDoor, ladder, water, skull, bone, archRing, moss, streak } from './_bgobj_kit.mjs';
 const lamp = (I, x, y) => { I.rect(x - 2, y, 6, 2, at(Ir, 2.8)); for (let j = 0; j < 8; j++) for (let i = -2; i <= 3; i++) I.px(x + i, y + 2 + j, i === -2 || i === 3 || j === 7 ? at(Ir, 1.8) : at(Fl, 2)); gl(I, x, y + 5, 34, 42, 3, { under: true }); };
 const wallPier = (I, x, y0, y1, w, s) => blk(I, x, y0, w, y1 - y0, 2.2, s);
 
@@ -34,14 +34,6 @@ function ladderShaft() { const I = new Ix(150, 340);
   I.rect(30, 6, 90, 7, at(Wd, 2)); I.rect(30, 6, 90, 1, at(Wd, 3.2)); for (let k = 0; k < 7; k++) I.rect(32 + k * 12, 0, 1, 6, at(Wd, 1)); I.rect(30, 150, 70, 6, at(Wd, 2)); I.rect(30, 150, 70, 1, at(Wd, 3.2)); for (let i = 0; i < 6; i++) I.rect(32 + i * 14, 128, 2, 22, at(Ir, 2.4)); I.rect(30, 128, 72, 2, at(Ir, 3)); bar(I, 100, 156, 120, 178, 3, Wd, 1.6);
   lamp(I, 100, 220); chain(I, 100, 20, 220, { b: 2 }); blk(I, 0, 320, 150, 20, 1.8, 6); return fin(I); }
 
-function collapsedVault() { const I = new Ix(360, 300);
-  blk(I, 0, 0, 70, 300, 2.1, 3); blk(I, 290, 0, 70, 300, 2.3, 4);
-  archRing(I, 70, 80, 0, 0, 0, {}); for (let x = 70; x < 290; x++) { const t = (x - 70) / 220, y = Math.round(40 + Math.sin(t * Math.PI) * -34 + 30 * t * t * 0 + 8 * Math.sin(t * 9)); for (let j = 0; j < Math.max(0, 40 + y * 0 - 18 + 2 * Math.sin(t * 12) ); j++) I.px(x, j, at(St, 2 + (j > 28 ? 0.6 : 0) - (j % 8 === 7 ? 1.2 : 0))); }
-  for (let x = 40; x < 330; x++) { const y = 300 - Math.round(70 * Math.exp(-Math.pow((x - 180) / 70, 2)) + 3 * Math.sin(x / 3)); for (let j = y; j < 300; j++) I.px(x, j, at(St, 1.4 + (j === y ? 1.8 : 0) + (hash(x >> 3, j >> 3, 4) < 0.3 ? 0.8 : 0) - (j > 290 ? 0.6 : 0))); }
-  for (let k = 0; k < 14; k++) { let x = 100 + Math.floor(hash(k, 1, 8) * 160), L = 40 + Math.floor(hash(k, 2, 8) * 110); for (let j = 0; j < L; j++) { if (hash(k, j, 9) < 0.2) x += hash(k, j, 10) < 0.5 ? -1 : 1; for (let i = 0; i < 2; i++) I.px(x + i, 20 + j, at(Wd, 1 + (i ? 1.2 : -0.3))); } }
-  for (let k = 0; k < 4; k++) { const x = 90 + k * 56; bar(I, x, 190 - k * 6, x + 40, 170 - k * 8, 6, Wd, 1.6, { grain: 1 }); }
-  return fin(I); }
-
 function drainMouth() { const I = new Ix(270, 210);
   blk(I, 0, 0, 270, 210, 2, 5); archRing(I, 135, 100, 70, 62, 14, { R: St, base: 2.6, n: 13, legs: 70, fill: () => at(Dp, 0) });
   for (let x = 68; x < 202; x += 9) { I.rect(x, 40, 3, 130, at(Ir, 2.2)); I.rect(x + 2, 40, 1, 130, at(Ir, 3.2)); } for (const y of [80, 120, 160]) strap(I, 66, y, 204, y + 3, Ir, 2.6);
@@ -64,6 +56,21 @@ function guardTowerStair() { const I = new Ix(210, 340);
   for (let f = 0; f < 4; f++) { const y0 = 24 + f * 76, dir = f % 2 ? -1 : 1, xa = dir > 0 ? 24 : 184, xb = dir > 0 ? 184 : 24; for (let i = 0; i < 12; i++) { const x = Math.round(xa + (xb - xa) * i / 12), y = y0 + i * 6; I.rect(Math.min(x, x + dir * 13), y, 14, 3, at(St, 3.6)); I.rect(Math.min(x, x + dir * 13), y, 14, 1, at(St, 4.6)); I.rect(Math.min(x, x + dir * 13), y + 3, 12, 5, at(St, 1.8)); }
     I.rect(dir > 0 ? 184 : 20, y0 + 72, 22, 6, at(St, 3)); I.rect(dir > 0 ? 184 : 20, y0 + 72, 22, 1, at(St, 4.4)); bar(I, xa, y0 - 22, xb, y0 + 50, 2, Ir, 2.7); }
   I.rect(96, 120, 18, 16, at(Dp, 0)); lamp(I, 148, 200); chain(I, 148, 16, 200, { b: 2 }); return fin(I); }
+
+
+function collapsedVault() { const I = new Ix(360, 300);
+  blk(I, 0, 0, 360, 300, 2.1, 3);
+  archRing(I, 180, 140, 110, 100, 14, { R: St, base: 2.4, n: 12, fill: () => at(Dp, 0) }); I.rect(70, 140, 220, 160, at(Dp, 0));
+  const hole = [[138, 0], [214, 0], [232, 40], [220, 78], [236, 112], [200, 150], [176, 96], [150, 70], [140, 30]]; const M = new Ix(360, 300); M.poly(hole, 1);
+  for (let y = 0; y < 300; y++) for (let x = 0; x < 360; x++) if (M.d[y * 360 + x]) I.d[y * 360 + x] = 0;
+  for (let y = 100; y < 300; y++) for (let x = 70; x < 290; x++) if (!M.d[y * 360 + x] && !I.a(x, y)) I.px(x, y, at(Dp, 0));
+  for (let x = 40; x < 330; x++) { const y = 300 - Math.round(76 * Math.exp(-Math.pow((x - 190) / 62, 2)) + 3 * Math.sin(x / 3)); for (let j = y; j < 300; j++) I.px(x, j, at(St, 1.4 + (j === y ? 1.8 : 0) + (hash(x >> 3, j >> 3, 4) < 0.3 ? 0.8 : 0) - (j > 290 ? 0.6 : 0))); }
+  for (const [x, y, w, h] of [[150, 236, 22, 12], [200, 226, 26, 12], [172, 214, 18, 10], [236, 262, 20, 12]]) { I.rect(x, y, w, h, at(St, 2.6)); I.rect(x, y, w, 2, at(St, 4)); I.rect(x, y + h - 2, w, 2, at(St, 1.4)); }
+  for (let k = 0; k < 12; k++) { let x = 146 + Math.floor(hash(k, 1, 8) * 80), L = 30 + Math.floor(hash(k, 2, 8) * 110); for (let j = 0; j < L; j++) { if (hash(k, j, 9) < 0.2) x += hash(k, j, 10) < 0.5 ? -1 : 1; for (let i = 0; i < 2; i++) I.px(x + i, j, at(Wd, 1 + (i ? 1.2 : -0.3))); } }
+  for (let k = 0; k < 3; k++) { const x = 60 + k * 10; bar(I, 88 + k * 70, 200 + k * 10, 130 + k * 70, 176 + k * 12, 6, Wd, 1.6, { grain: 1 }); }
+  for (const [y, a] of [[40, 'x']]) {}
+  I.map(150, 0, 230, 240, (c, x, y) => (Math.abs(x - 190) < 26 && y > 20 && y < 240 && (((x + y) >> 2) % 5 === 0) ? cool(c, 1) : c));
+  return fin(I); }
 
 export const B = [
   { k: 'portcullis_gate', title: 'Gate passage with a lowered portcullis', paint: portcullisGate },

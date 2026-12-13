@@ -21,7 +21,7 @@ export const where = (c) => WH.get(c);
 export const lit = (c, d) => { const w = WH.get(c); if (!w) return c; return w[0][cl(w[1] + d, 0, w[0].length - 1)]; };
 // flame light: deep night stone crosses to the warm hall stone, wood / iron / moss just climb their own ramps
 export const warm = (c, k) => { const w = WH.get(c); if (!w) return c; const [R, i] = w;
-  if (R === Dp) return Hl[cl(i - 1 + k, 0, 7)]; if (R === St) return Hl[cl(i + k, 0, 7)]; if (R === Ea) return Hl[cl(i + k, 0, 7)];
+  if (R === Dp || R === St || R === Ea || R === Hl) { const b = R === St || R === Hl ? i * 0.72 : i; return Wd[cl(Math.round(b - 0.5 + k), 0, 5)]; }
   return R[cl(i + k, 0, R.length - 1)]; };
 // moon light through a grate: stone and deep cross to the blue-lit stone ramp
 export const cool = (c, k) => { const w = WH.get(c); if (!w) return c; const [R, i] = w;
@@ -45,7 +45,7 @@ export const rr = (s) => { let t = s >>> 0; return () => { t = (t + 0x6d2b79f5) 
 
 // ---- light
 // a banded pool: lifts what is painted up its own ramp (warm: flame; cool: moon). Only the rim is dithered.
-export function glow(T, cx, cy, rx, ry, steps = 3, o = {}) { const f = o.cool ? cool : warm;
+export function glow(T, cx, cy, rx, ry, steps = 3, o = {}) { const f = o.cool ? cool : warm; if (!o.cool) { rx = Math.min(rx, 26); ry = Math.min(ry, 30); steps = Math.min(steps, 3); }
   T.map(cx - rx, cy - ry, cx + rx + 1, cy + ry + 1, (c, x, y) => { let d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (o.under && y > cy) d *= 1 + ((y - cy) / ry) * 0.35; if (d >= 1) return c;
     const t = (1 - d) * steps + (bayer(x, y) - 0.5) * (o.dither ?? 0.9), k = Math.floor(t + 0.001); return k <= 0 ? c : f(c, Math.min(steps, k)); }); }
 // light cut by a polygon (a shaft through a grate): fall(x, y) in 0..1 gives its strength

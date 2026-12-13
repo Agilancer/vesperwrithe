@@ -14,41 +14,48 @@ export function boneNiches() { const T = new Tx(208), FL = 192;
 const r2 = (k, y, i) => hash(k * 7 + i, y, 3) < 0.55;
 
 export function rockSeep() { const T = new Tx(224);
-  strata(T, 0, 0, W, 224, St, 1.4, { seed: 71, band: 15, amp: 14, N: 9, cracks: 12 }); shade(T, 0, 0, W, 224, 0);
-  for (let k = 0; k < 5; k++) { const x = 40 + k * 100 + (k % 2) * 17, y0 = 30 + (k * 37) % 50, len = 90 + (k % 3) * 25;
-    for (let j = 0; j < len; j++) { const w = j < 6 ? 2 : j > len - 20 ? 1 : 2, xx = x + Math.round(Math.sin(j / 15 + k) * 1.5); for (let i = 0; i < w; i++) T.px(xx + i, y0 + j, at(Mi, 0.6 + (i === w - 1 ? 1.4 : 0))); if (j > 10 && j < len - 10) { T.px(xx - 1, y0 + j, lit(T.get(xx - 1, y0 + j), -1)); T.px(xx + w, y0 + j, lit(T.get(xx + w, y0 + j), -1)); } }
-    damp(T, x, y0 + 6, 22, len - 10, 1); T.rect(x - 22, y0 + len, 46, 3, at(Wt, 1)); T.rect(x - 22, y0 + len, 46, 1, at(Mi, 1.5)); T.rect(x - 14, y0 + len + 3, 30, 1, at(Wt, 2));
-    moss(T, x - 18, y0 + 12 + (k % 3) * 10, 14, 9, 70 + k); T.rect(x + 26, y0 + 30, 2, 2, at(Gr, 4.6)); T.rect(x + 29, y0 + 32, 2, 2, at(Gr, 3.6)); }
-  for (let k = 0; k < 4; k++) { const x = 90 + k * 120, y = 80 + (k * 23) % 60; hoop(T, x, y, 5, 2, Ir, 2.6); T.rect(x - 2, y - 9, 4, 5, at(Ir, 2.4)); }
-  for (let x = 0; x < W; x++) { const off = Math.round(pn(x, 12, 5) * 6); for (let y = 206 - off; y < 224; y++) T.px(x, y, at(Ea, y < 208 - off ? 3 : 1.4 + (hash(x >> 3, y >> 2, 4) < 0.2 ? 0.8 : 0))); }
+  strata(T, 0, 0, W, 224, St, 1.5, { seed: 71, band: 15, amp: 14, N: 9, cracks: 10 });
+  for (let k = 0; k < 11; k++) { const x = 20 + k * 46 + ((k * 7) % 13), y0 = 24 + ((k * 37) % 70), len = 44 + (k % 4) * 22, w = 4 + (k % 3);   // slime and lime stains running down the face
+    for (let j = 0; j < len; j++) { const ww = Math.max(2, w - Math.floor(j / 22)), xx = x + Math.round(Math.sin(j / 13 + k) * 1.5); for (let i = 0; i < ww; i++) { const c = T.get(xx + i, y0 + j); if (!(c >>> 24)) continue; if (j % 19 > 14) continue; T.px(xx + i, y0 + j, i === 0 ? lit(c, -1) : k % 2 && i === 1 ? at(Gr, 0.8 + (j < len / 2 ? 0.6 : 0)) : i === ww - 1 ? at(St, 3.4) : lit(c, -1)); } }
+    if (k % 3 === 0) { const L = 22 + (k % 4) * 6; for (let j = 0; j < L; j++) { const hw = Math.round(5 * (1 - j / L)); for (let i = -hw; i <= hw; i++) T.px(x + 3 + i, y0 + len + j - 18, at(St, 2.2 + (i > 0 ? 1.6 : i < -hw * 0.5 ? -0.8 : 0.4))); } }   // flowstone lobe
+    moss(T, x - 6, y0 + len - 3, 14, 6, 70 + k, { up: true }); }
+  for (let k = 0; k < 24; k++) { const x = Math.floor(hash(k, 1, 77) * W), y = 20 + Math.floor(hash(k, 2, 77) * 150), L = 3 + (k % 4) * 2; for (let j = 0; j < L; j++) for (let i = 0; i < 3 - (j >> 1); i++) T.px(x + i, y + j, at(St, 3.4 - j * 0.3 - i * 0.4)); }   // drip stones under the ledges
+  for (let k = 0; k < 5; k++) { const x = 40 + k * 100 + (k % 2) * 17; T.rect(x, 198, 30, 3, at(Wt, 1)); T.rect(x + 4, 198, 14, 1, at(Mi, 1.6)); T.rect(x + 6, 201, 18, 1, at(Wt, 2)); T.rect(x + 30, 190, 2, 2, at(Gr, 4)); T.rect(x + 33, 192, 2, 2, at(Gr, 3.4)); }
+  for (let x = 0; x < W; x++) { const off = Math.round(pn(x, 12, 5) * 6); for (let y = 204 - off; y < 224; y++) T.px(x, y, at(Ea, y < 206 - off ? 3 : 1.4 + (hash(x >> 3, y >> 2, 4) < 0.2 ? 0.8 : 0))); }
+  for (let x = 0; x < W; x++) for (let y = 198; y < 204; y++) if (T.get(x, y) === at(Ea, 3)) {}
   sink(T, 0, 50, 3); sink(T, 180, 224, 2, false); return T; }
 
 export function pillarLamps() { const T = new Tx(240), FL = 224;
   masonry(T, 0, 0, W, FL, Dp, 1.5, { bh: 8, seed: 81, wmin: 14, wmax: 24, vary: 0 });
   for (let k = 0; k < 16; k++) { const cx = k * 32 + 16; archRing(T, cx, 118, 11, 12, 4, { R: Dp, base: 2, n: 5, legs: 96, fill: () => at(Dp, 0.1) }); }
-  for (let k = 0; k < 4; k++) { const cx = k * 128 + 64; archRing(T, cx, 50, 52, 30, 9, { R: St, base: 2.4, n: 11 });
-    for (const px of [cx - 64 + 0, cx + 64 - 0]) { }
-    const x0 = cx - 12 - (k % 2) * 2, w = 24 + (k % 2) * 4; for (let y = 56; y < FL; y++) for (let x = 0; x < w; x++) { const u = (x + 0.5) / w; T.px(x0 + x, y, at(St, 2.4 + (u < 0.18 ? -1 : u > 0.8 ? 1 : u > 0.5 ? 0.4 : 0) + ((y - 56) % 8 === 7 ? -1.4 : 0))); }
-    T.rect(x0 - 4, 50, w + 8, 8, at(St, 3.2)); T.rect(x0 - 4, 50, w + 8, 1, at(St, 4.4)); T.rect(x0 - 3, 58, w + 6, 1, at(Dp, 0.3)); T.rect(x0 - 4, FL - 10, w + 8, 10, at(St, 2)); T.rect(x0 - 4, FL - 10, w + 8, 1, at(St, 3.4)); for (let y = 100; y < 160; y += 24) hoop(T, x0 + w / 2, y, 3, 1, Ir, 2.4);
-    const ly = [96, 120, 80, 108][k], lx = cx + 40 + (k % 2) * -80; const f = lantern(T, lx, ly, { len: ly - 4 }); glow(T, f[0], f[1], 44, 70, 3, { under: true }); }
+  for (let k = 0; k < 4; k++) { const pc = k * 128, ac = pc + 64;
+    archRing(T, ac, 76, 44, 40, 8, { R: St, base: 2.4, n: 10, fill: () => at(Dp, 0.3) });
+    const w = 24 + (k % 2) * 4, x0 = pc - w / 2; for (let y = 76; y < FL; y++) for (let x = 0; x < w; x++) { const u = (x + 0.5) / w; T.px(x0 + x, y, at(St, 2.4 + (u < 0.18 ? -1 : u > 0.8 ? 1 : u > 0.5 ? 0.4 : 0) + ((y - 76) % 8 === 7 ? -1.4 : 0))); }
+    T.rect(pc - 22, 68, 44, 9, at(St, 3.2)); T.rect(pc - 22, 68, 44, 1, at(St, 4.4)); T.rect(pc - 20, 77, 40, 3, at(St, 2)); T.rect(pc - 22, 76, 44, 1, at(Dp, 0.3)); T.rect(x0 - 4, FL - 10, w + 8, 10, at(St, 2)); T.rect(x0 - 4, FL - 10, w + 8, 1, at(St, 3.4)); for (let y = 110; y < 170; y += 28) hoop(T, pc, y, 3, 1, Ir, 2.4);
+    const ly = [96, 120, 100, 112][k], lx = ac + (k % 2 ? 14 : -14); const f = lantern(T, lx, ly, { len: ly - 4 }); glow(T, f[0], f[1], 26, 30, 3, { under: true }); }
   sink(T, 0, 40, 3); sink(T, 190, 240, 2, false); for (let x = 0; x < W; x++) T.px(x, FL, at(St, 3)); for (let y = FL + 1; y < 240; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, 1)); return T; }
 
-export function stairWells() { const T = new Tx(240), FL = 240;
+export function stairWells() { const T = new Tx(240), FL = 232;
   masonry(T, 0, 0, W, FL, Dp, 1.8, { bh: 8, seed: 91, wmin: 14, wmax: 26 });
-  for (const [x0, flip] of [[8, false], [264, true]]) { const bw = 240;
-    const flight = (xa, ya, xb, yb) => { const n = 13, dx = (xb - xa) / n, dy = (yb - ya) / n; for (let i = 0; i < n; i++) { const x = Math.round(Math.min(xa + dx * i, xa + dx * (i + 1))), y = Math.round(ya + dy * i); const w = Math.round(Math.abs(dx)) + 1; T.rect(x, y, w, 6, at(St, 3.4)); T.rect(x, y, w, 1, at(St, 4.4)); T.rect(x, y + 6, w, 8, at(St, 2)); T.rect(x + (dx > 0 ? w - 1 : 0), y + 1, 1, 5, at(St, 1.4)); }
-      bar(T, xa, ya - 24, xb, yb - 24, 2, Ir, 2.8); for (let i = 0; i <= 6; i++) { const t = i / 6; T.rect(Math.round(xa + (xb - xa) * t), Math.round(ya + (yb - ya) * t) - 24, 2, 24, at(Ir, 2.2)); } };
-    const L = flip ? (x) => x0 + bw - x : (x) => x0 + x;
-    flight(L(48), 44, L(200), 135); flight(L(200), 135, L(48), 226 - 0);
-    const land = (xa, xb, y) => { T.rect(Math.min(xa, xb), y, Math.abs(xb - xa), 8, at(St, 3.2)); T.rect(Math.min(xa, xb), y, Math.abs(xb - xa), 1, at(St, 4.4)); T.rect(Math.min(xa, xb), y + 8, Math.abs(xb - xa), 6, at(St, 1.6)); };
-    land(L(0), L(52), 44); land(L(196), L(240), 135); land(L(0), L(52), 226);
-    archRing(T, L(20), 44, 17, 12, 5, { R: St, base: 2.4, n: 6, legs: 0, fill: () => at(Dp, 0) }); T.rect(L(20) - 17, 56 - 0, 0, 0, 0);
-    for (let y = 56 - 0; y < 44; y++) {}
-    T.rect(L(20) - 17, 32, 34, 12, at(Dp, 0)); archRing(T, L(222), 135, 17, 12, 5, { R: St, base: 2.4, n: 6, fill: () => at(Dp, 0) }); T.rect(L(222) - 17, 123, 34, 12, at(Dp, 0)); }
-  for (const x of [0, 256]) { for (let y = 0; y < FL; y++) for (let i = -9; i < 9; i++) { const u = (i + 9) / 18; T.px(x + i, y, at(St, 2.4 + (u < 0.2 ? -1 : u > 0.78 ? 1 : 0) + (y % 8 === 7 ? -1.2 : 0))); } }
-  for (const [x, y] of [[130, 100], [380, 180]]) { const f = lantern(T, x, y, { len: 12 }); glow(T, f[0], f[1], 44, 60, 3); }
-  shaftOn(T, [[330, 70], [338, 70], [372, 150], [350, 150]], 3, { fall: (x, y) => 1 - (y - 70) / 90 });
-  sink(T, 0, 40, 2); return T; }
+  for (let y = FL; y < 240; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y === FL ? 3 : 1));
+  const bay = (x0, flip, yt, door) => { const L = (x) => (flip ? x0 + 240 - x : x0 + x), n = 13, run = 12, rise = 7, xl = 40, xr = xl + n * run;
+    const step = (xa, ya, dir) => { for (let i = 0; i < n; i++) { const x = xa + dir * i * run, y = ya + i * rise, xs = Math.min(L(x), L(x + dir * run)); T.rect(xs, y, run, 3, at(St, 3.6)); T.rect(xs, y, run, 1, at(St, 4.6)); T.rect(xs, y + 3, run, 4, at(St, 2.2)); T.rect(xs + (flip === (dir > 0) ? 0 : run - 1), y + 3, 1, 4, at(St, 1.2)); T.rect(xs, y + 7, run, 9, at(St, 1.5)); } };
+    const y1 = yt + n * rise, y2 = y1 + n * rise;
+    for (const [lx0, lx1] of [[0, 28], [212, 240]]) { const a = Math.min(L(lx0), L(lx1)), b = Math.max(L(lx0), L(lx1)); T.rect(a, 0, b - a, FL, at(Dp, 0)); }
+    const pierW = (a, b) => { for (let y = 0; y < FL; y++) for (let x = a; x < b; x++) { const u = (x - a + 0.5) / (b - a); T.px(x, y, at(St, 2.3 + (u < 0.2 ? -1 : u > 0.8 ? 1 : 0) + (y % 8 === 7 ? -1.3 : 0))); } };
+    pierW(Math.min(L(0), L(24)), Math.max(L(0), L(24))); pierW(Math.min(L(216), L(240)), Math.max(L(216), L(240)));
+    step(xl, yt, 1); step(xr, y1, -1);
+    const slab = (a, b, y) => { const xa = Math.min(L(a), L(b)), w = Math.abs(L(b) - L(a)); T.rect(xa, y, w, 4, at(St, 3.4)); T.rect(xa, y, w, 1, at(St, 4.6)); T.rect(xa, y + 4, w, 8, at(St, 1.8)); };
+    slab(24, xl, yt); slab(xr, 216, y1); slab(24, xl, y2);
+    const rail = (xa, ya, xb, yb) => { bar(T, L(xa), ya - 24, L(xb), yb - 24, 2, Ir, 2.8); for (let i = 0; i <= 5; i++) { const t = i / 5; T.rect(Math.round(L(xa + (xb - xa) * t)), Math.round(ya + (yb - ya) * t) - 24, 2, 24, at(Ir, 2.2)); } };
+    rail(xl, yt, xr, y1); rail(xr, y1, xl, y2);
+    T.rect(L(xr) - 1, y1 - 30, 4, 30, at(Wd, 2)); T.rect(L(xl) - 1, y2 - 30, 4, 30, at(Wd, 2));  // newel posts at the turns
+    const dx = Math.min(L(0 + 4), L(0 + 4 + 0)); const da = L(26) + (flip ? 0 : 0);
+    archRing(T, L(0) + (flip ? -10 : 10) + 4, yt, 0, 0, 0, {}); };
+  bay(8, false, 52); bay(264, true, 44);
+  for (const [x, y] of [[96, 70], [352, 150]]) { const f = lantern(T, x, y, { len: 10 }); glow(T, f[0], f[1], 26, 30, 3); }
+  shaftOn(T, [[410, 40], [418, 40], [440, 120], [424, 120]], 3, { fall: (x, y) => 1 - (y - 40) / 90 });
+  sink(T, 0, 36, 2); return T; }
 
 export function guardRacks() { const T = new Tx(216), FL = 200;
   masonry(T, 0, 0, W, FL, St, 1.5, { bh: 8, seed: 101, wmin: 16, wmax: 30 }); shade(T, 0, 0, W, FL, 0);
