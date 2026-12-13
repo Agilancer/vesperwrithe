@@ -1,0 +1,20 @@
+{
+  "name": "The Castle Keep",
+  "stone": "carpet",
+  "edge": "gold",
+  "cloth": "hall",
+  "motif": "coronet",
+  "shape": [
+    "010",
+    "111",
+    "1bb",
+    "1ff",
+    "0fe",
+    "082",
+    "0fe",
+    "000",
+    "000"
+  ],
+  "profile": "7 2 4 6 8 5 3 2",
+  "detail": "Set three crown tips against oxblood. Repeat the band in the lintel and keep the central jewel clear."
+}
