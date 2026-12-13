@@ -1,10 +1,11 @@
-// The Keep's surface kit: painting on a 64 x 64 torus (everything wraps), masonry laid in 8 px courses, bevelled boxes, grain.
+// The Undercroft's surface kit (a copy of the Keep's, with the cellar's ramps and a few more brushes added at the foot): painting on a 64 x 64 torus (everything wraps), masonry laid in 8 px courses, bevelled boxes, grain.
 // Master ramps only; the light is the castle's, from the upper right: a lit top arris, a lit east edge, a shaded foot and west.
 import { Img, hash } from '../px.mjs';
 import { ENV as E, ZOMBIE as Z, HERO as HP } from '../palette.mjs';
 import { idx } from '../env.mjs';
 export { Img, hash, idx, E, Z, HP };
 export const HL = E.hall, ST = E.stone, DP = E.deep, WD = E.wood, IR = E.iron, CP = E.carpet, GD = E.gold, MB = E.marble, EA = E.earth;
+export const FB = Z.fleshB, FC = Z.fleshC, GM = Z.gambeson, DT = Z.dirt, BL = E.blood, PO = E.pool, SH = Z.shroud;
 export const BZ = E.bronze, GR = E.grass, LF = E.leaf, SK = E.sky, BN = Z.bone, SL = HP.steel, LE = HP.leather, RU = HP.rust, FL = E.flame, WX = E.wax, BK = E.bark, GL = E.glass, GG = E.glassG, GRd = E.glassR, VG = E.verdigris, RG = Z.ragB;
 
 export const M = (v) => ((Math.round(v) % 64) + 64) % 64;
@@ -13,7 +14,7 @@ export const Gt = (im, x, y) => im.d[M(y) * 64 + M(x)];
 export const rect = (im, x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(im, x + i, y + j, typeof c === 'function' ? c(i, j) : c); };
 export const canvas = (R, t) => { const im = new Img(64, 64); im.d.fill(idx(R, t)); return im; };
 export const rampOf = (c) => { for (const R of RAMPS) { const i = R.indexOf(c); if (i >= 0) return [R, i]; } return null; };
-const RAMPS = [HL, ST, DP, WD, IR, CP, GD, MB, EA, BZ, GR, LF, SK, BN, SL, LE, RU, FL, WX, BK, GL, GG, GRd, VG, RG];
+const RAMPS = [Z.fleshB, Z.fleshC, Z.gambeson, Z.dirt, Z.shroud, E.blood, HL, ST, DP, WD, IR, CP, GD, MB, EA, BZ, GR, LF, SK, BN, SL, LE, RU, FL, WX, BK, GL, GG, GRd, VG, RG];
 // shift a painted pixel along its own ramp (stays on the palette)
 export const shift = (im, x, y, d) => { const c = Gt(im, x, y), e = rampOf(c); if (e) P(im, x, y, idx(e[0], e[1] + d)); };
 // toroidal signed distance
@@ -149,3 +150,39 @@ export function clump(im, x, y, a, n, L, cols, seed = 1) {
     const sx = x + nx * off + dx * sh, sy = y + ny * off + dy * sh, ex = sx + Math.cos(aa) * l, ey = sy + Math.sin(aa) * l;
     line(im, sx, sy, ex, ey, cols[k % cols.length]); }
 }
+
+// ---- the Undercroft's additions
+// the tile wraps: value noise on a torus (cell px between lattice points; 64 must be a multiple of cell)
+export function pn(x, y, seed, cell = 8) {
+  const n = 64 / cell, gx = x / cell, gy = y / cell, x0 = Math.floor(gx), y0 = Math.floor(gy), s = (t) => t * t * (3 - 2 * t), fx = s(gx - x0), fy = s(gy - y0);
+  const h = (i, j) => hash(((i % n) + n) % n, ((j % n) + n) % n, seed), a = h(x0, y0), b = h(x0 + 1, y0), c = h(x0, y0 + 1), d = h(x0 + 1, y0 + 1);
+  return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+}
+// course plan with a height per course: hs = [16, 8, ...], every course sums to 64, no joint within `gap` of the course beneath (it wraps)
+export function planH(hs, lo, hi, seed, gap = 5) {
+  const joints = (ws, off) => { const s = []; let x = off; for (const w of ws) { s.push(((x % 64) + 64) % 64); x += w; } return s; };
+  const near = (a, b) => a.some((p) => b.some((q) => { const d = Math.abs(p - q); return Math.min(d, 64 - d) < gap; }));
+  const rows = []; let prev = null;
+  for (let k = 0; k < hs.length; k++) { let best = null;
+    for (let t = 0; t < 600 && !best; t++) { const ws = []; let s = 0, j = 0; while (s < 64) { const left = 64 - s; let w = lo + Math.floor(hash(k, t * 31 + j, seed) * (hi - lo + 1)); if (w > left) w = left; if (left - w > 0 && left - w < lo) w = left; ws.push(w); s += w; j++; }
+      const off = Math.floor(hash(k, t * 17 + 5, seed + 1) * 64), jn = joints(ws, off);
+      if (prev && near(jn, prev)) continue; if (k === hs.length - 1 && near(jn, joints(rows[0][1], rows[0][2]))) continue; best = [ws, off]; }
+    if (!best) best = [[32, 32], Math.floor(hash(k, 0, seed) * 64)];
+    rows.push([hs[k], best[0], best[1]]); prev = joints(best[0], best[1]); }
+  return rows;
+}
+// a ball / bulge lit from the upper right: tone b plus 0..3 by the facing; for each pixel inside the ellipse fn(x, y, level) may veto by returning a colour
+export function ball(im, cx, cy, rx, ry, R, b, o = {}) {
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+    const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = u * u + v * v; if (d > 1) continue;
+    const nz = Math.sqrt(1 - d), l = u * 0.5 - v * 0.6 + nz * 0.55; let t = b + (l > 0.95 ? 2 : l > 0.62 ? 1 : l > 0.25 ? 0 : l > -0.1 ? -1 : -2) + (o.d || 0);
+    if (d > 0.82 && (u * 0.5 - v * 0.6) < 0) t -= 1;
+    P(im, x, y, o.fn ? (o.fn(x, y, t, u, v) ?? idx(R, t)) : idx(R, t));
+  }
+}
+// a thick stroke: a line of width w (round ends)
+export function stroke(im, x0, y0, x1, y1, w, c) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; for (let j = 0; j < w; j++) for (let k = 0; k < w; k++) P(im, x - (w - 1) / 2 + k, y - (w - 1) / 2 + j, typeof c === 'function' ? c(i, j, k) : c); }
+}
+export const R2 = (v) => Math.round(v);

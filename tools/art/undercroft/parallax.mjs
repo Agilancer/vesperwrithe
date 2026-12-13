@@ -1,2 +1,16 @@
-// undercroft: the parallax group (see index.mjs for the contract). Replace this stub.
-export const ITEMS = [];
+// The Undercroft: the parallax group (see index.mjs for the contract): 30 seamless 512 px strips of the vintner's cellars.
+import * as A from './_parallax_a.mjs';
+import * as B from './_parallax_b.mjs';
+export const ITEMS = [
+  { k: 'brick_arcade', title: 'Segmental brick arcade on stone piers', paint: A.brickArcade },
+  { k: 'cask_cradles', title: 'Ranks of casks stacked in oak bays', paint: A.caskCradles },
+  { k: 'bottle_bins', title: 'Brick-and-oak bottle bins', paint: A.bottleBins },
+  { k: 'larder_shelves', title: 'The dairy larder: cheese, butter, crocks', paint: A.larderShelves },
+  { k: 'smokehouse', title: 'The smokehouse: hams over embers', paint: A.smokehouse },
+  { k: 'cooperage_loft', title: 'The cooperage loft: staves, hoops, a cask being raised', paint: B.cooperageLoft },
+  { k: 'cistern_arches', title: 'Groin-vaulted cistern on columns in black water', paint: B.cisternArches },
+  { k: 'pier_hall', title: 'Hall of piers in three depths', paint: B.pierHall },
+  { k: 'vista_vaults', title: 'Three arched vistas down receding vaults', paint: B.vistaVaults },
+  { k: 'hatch_light', title: 'Moonlight through the cellar hatch', paint: B.hatchLight },
+  { k: 'pipework_wall', title: 'The racking room: bronze pipes, cocks and gauges', paint: B.pipeworkWall },
+];

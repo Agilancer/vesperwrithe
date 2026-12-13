@@ -67,10 +67,31 @@ export function lantern(T, x, y, o = {}) { const h = o.h ?? 12, w = o.w ?? 8; ch
 // chalk numerals scratched on a cask head or door: a few strokes of bone, never bright
 export function chalk(T, x, y, n, c = at(Bn, 1.4)) { const g = [[1, 1, 1, 1, 0, 1, 1, 1, 1], [0, 1, 0, 0, 1, 0, 0, 1, 0]]; for (let i = 0; i < n; i++) { const sh = (i * 5 + n) % 3; T.rect(x + i * 4, y, 1, 4 - (sh === 0 ? 1 : 0), c); if (sh === 1) T.px(x + i * 4 + 1, y, c); if (sh === 2) T.px(x + i * 4 - 1, y + 3, c); } }
 // ---- surface weathering: a wine-dark stain washing down a wall (x0..x1 at y0, running to y1) and a damp dark band; both lower the tone
-export function stain(T, x0, y0, x1, y1, d = 1, o = {}) { T.map(x0, y0, x1, y1, (c, x, y) => { const f = (y - y0) / Math.max(1, y1 - y0), e = hash(x >> 1, 3, o.seed || 2); const wob = Math.floor(e * 4); return y < y1 - wob - Math.floor(f * 0) && (x - x0) % 7 !== 0 + (o.skip ? 1 : 0) ? lit(c, -d) : c; }); }
+export function stain(T, x0, y0, x1, y1, d = 1, o = {}) { const sd = o.seed || 2; let x = x0; while (x < x1) { const hv = hash(x, 1, sd), w = 2 + Math.floor(hash(x, 2, sd) * 4), L = Math.round((y1 - y0) * (0.3 + 0.7 * hash(x, 3, sd)));
+    if (hv < (o.dens ?? 0.5)) for (let j = 0; j < L; j++) { const ww = j > L - 4 ? Math.max(1, w - 2) : w; for (let i = 0; i < ww; i++) { const c = T.get(x + i, y0 + j); if (c >>> 24) T.px(x + i, y0 + j, lit(c, -d)); } } x += w + 1 + Math.floor(hash(x, 4, sd) * 5); } }
 // a light shaft: a slanted band (the light comes from the upper right so it falls to the lower left) lifting what it crosses
 export function shaftOfLight(T, xTop, yTop, w, run, y1, steps = 2, o = {}) { const sl = run / (y1 - yTop); T.map(xTop - Math.ceil(Math.abs(run)) - 4, yTop, xTop + w + 4, y1, (c, x, y) => { const xa = xTop + (y - yTop) * sl, u = (x + 0.5 - xa) / w; if (u < 0 || u > 1) return c; const d = Math.min(u, 1 - u) * 2, k = d > 0.5 ? steps : d > 0.18 ? Math.max(1, steps - 1) : (bayer(x, y) < 0.5 ? 1 : 0); return k ? lit(c, k * (o.up ?? 1)) : c; }); }
 // the skirting of a cellar wall: a stone plinth, wine-stained at its foot
 export const floorLine = (T, y, R = Ea, b = 2) => { for (let j = 0; j < 4; j++) for (let x = 0; x < W; x++) T.px(x, y + j, at(R, [b + 1.4, b + 0.6, b - 0.6, b - 1.4][j] - ((x + (j >> 1) * 11) % 24 === 0 && j > 0 ? 1 : 0))); };
 // water: a still black pool with the picture above reflected and darkened; rows below y0 mirror rows above (reflection offset)
 export function mirrorWater(T, y0, y1, o = {}) { const src = new Uint32Array(T.d), dk = o.dark ?? 3; for (let y = y0; y < y1; y++) { const sy = y0 - 1 - Math.floor((y - y0) * (o.sq ?? 1.0)) - (o.gap ?? 0); for (let x = 0; x < W; x++) { const wob = (y - y0) % 5 === 3 && hash(x >> 2, y, 4) < 0.35 ? 1 : 0, sx = mod(x + wob); let c = sy >= 0 ? src[sy * W + sx] : 0; if (!(c >>> 24)) c = at(Wt, 1); else c = lit(c, -dk); if ((y - y0) % 4 === 2 && hash(x >> 3, y, 9) < 0.18) c = lit(c, -1); T.px(x, y, c); } } T.rect(0, y0, W, 1, at(Wt, 2.6)); }
+
+// ---- more of the cellar's furniture
+// mottled plaster: lumps of 6..12 px in three tones, wine-stained in places (cells wrap at 512)
+export function plaster(T, x0, y0, x1, y1, R, base, o = {}) { const sd = o.seed || 7, cw = o.cw || 8, ch = o.ch || 6;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const cy = Math.floor(y / ch), cx = Math.floor(((mod(x) + ((cy & 1) ? cw >> 1 : 0)) % W) / cw), h1 = hash(cx, cy, sd), h2 = hash(cx >> 1, cy >> 1, sd + 3); let t = base + (h1 < 0.2 ? -0.6 : h1 > 0.85 ? 0.6 : 0) + (h2 < 0.22 ? -0.6 : h2 > 0.82 ? 0.5 : 0);
+    if (o.fn) t += o.fn(x, y) || 0; let c = at(R, t); if (o.wine && h2 > 0.6 && h2 < 0.68 && h1 < 0.45 && y > 50) c = at(CP, o.wine + (h1 < 0.2 ? -0.4 : 0)); T.px(x, y, c); } }
+// a ladder, standing: two rails and rungs every 12 px, lit on the right rail
+export function ladder(T, x, y0, y1, w = 14, R = Wd, b = 3.2) { for (let y = y0; y < y1; y++) { T.px(x, y, at(R, b - 0.6)); T.px(x + 1, y, at(R, b + 0.4)); T.px(x + w - 2, y, at(R, b)); T.px(x + w - 1, y, at(R, b + 1)); } for (let y = y0 + 6; y < y1 - 2; y += 12) { T.rect(x, y, w, 2, at(R, b + 0.6)); T.rect(x, y + 2, w, 1, at(R, b - 1.6)); } }
+// a hoop or ring seen face on (a hung iron hoop, a cart wheel's tyre, a handwheel)
+export function hoopFace(T, cx, cy, r, th = 2, R = Ir, b = 2.6) { T.ellipse(cx, cy, r, r, (x, y, u, v) => { if (Math.hypot(u, v) < 1 - th / r) return 0; const li = u * 0.5 - v * 0.7; return at(R, b + (li > 0.3 ? 1.2 : li < -0.3 ? -1 : 0)); }); }
+// a jug / flagon: round belly, narrow neck, a handle on the left (the light is on the right)
+export function jug(T, cx, yb, w, h, R = Ea, b = 3) { for (let j = 0; j < h; j++) { const t = j / h; const hw = Math.max(1, Math.round(t < 0.22 ? w * 0.2 : w / 2 * Math.sin(Math.min(1, 0.4 + (t - 0.22) * 1.3) * Math.PI / 2 * 1.02))); for (let i = -hw; i <= hw; i++) T.px(cx + i, yb - h + j, at(R, b + (i > hw * 0.3 ? 1.2 : i < -hw * 0.4 ? -1 : 0) - (j === h - 1 ? 1 : 0))); } for (let j = Math.floor(h * 0.18); j < Math.floor(h * 0.5); j++) T.px(cx - Math.round(w * 0.42) - (j === Math.floor(h * 0.18) || j === Math.floor(h * 0.5) - 1 ? 0 : 1), yb - h + j, at(R, b - 0.6)); }
+// a pointed or flared timber post with a cap and a base block (wooden pier of a rack)
+export const posts = (T, xs, y0, y1, w = 10, b = 3) => xs.forEach((x) => post(T, x - w / 2, y0, y1, w, Wd, b));
+// a dark floor strip with its flags
+export const darkFloor = (T, y, H) => { T.rect(0, y + 4, W, H - y - 4, at(Dp, 1)); for (let x = 0; x < W; x += 32) T.rect(x + ((x >> 5) % 2) * 8, y + 4 + ((x >> 5) % 3) * 2, 1, H - y, at(Dp, 0.2)); };
+// rim light: lit edge on every up- or right-facing edge of what is drawn (for alpha silhouettes)
+export function rim(T, d = 1) { const src = new Uint32Array(T.d), A = (x, y) => (T.get(x, y) >>> 24); const out = []; for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) { const c = src[y * W + x]; if (!(c >>> 24)) continue; if (!A(x, y - 1) || !A(x + 1, y)) out.push([x, y, lit(c, d)]); } for (const [x, y, c] of out) T.d[y * W + x] = c; }
+// a colour on the cold-light ramp: hall stone where moonlight falls on it, else a plain lift
+export const moonLift = (c, k = 1) => { const i = Hl.indexOf(c); if (i >= 0) return E.pool[cl(i + k - 1, 0, E.pool.length - 1)]; const j = Wd.indexOf(c); if (j >= 0) return Mi[cl(j - 2, 0, 2)] ?? lit(c, k); return lit(c, k); };
