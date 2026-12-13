@@ -21,7 +21,7 @@ function swordBarrel() {
 function halberdStand() {
   const img = new Img(28, 62), sh = new Shape(28, 62); sh.rect(2, 52, 24, 4, 1); sh.rect(4, 56, 3, 5, 1); sh.rect(21, 56, 3, 5, 1); sh.rect(2, 41, 24, 2, 1); sh.rect(2, 41, 2, 12, 1); sh.rect(24, 41, 2, 12, 1);
   for (const [x, top] of [[8, 6], [14, 0], [20, 10]]) { sh.rect(x, top + 8, 2, 48 - top, 2); sh.poly([[x + 1, top], [x + 2, top + 4], [x, top + 4]], 3); sh.poly([[x + 2, top + 5], [x + 7, top + 6], [x + 7, top + 13], [x + 2, top + 12]], 3); sh.poly([[x, top + 6], [x - 3, top + 8], [x, top + 10]], 3); }
-  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: box(S, 3) }); for (const [x, top] of [[8, 6], [14, 0], [20, 10]]) { for (let y = top + 6; y < top + 13; y++) img.px(x + 5, y, S[1]); img.px(x + 1, top + 8, Lt[3]); img.px(x + 1, top + 9, Lt[2]); }
+  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: box(Hm, 3) }); for (const [x, top] of [[8, 6], [14, 0], [20, 10]]) { for (let y = top + 6; y < top + 13; y++) img.px(x + 5, y, S[1]); img.px(x + 1, top + 8, Lt[3]); img.px(x + 1, top + 9, Lt[2]); }
   for (let x = 3; x < 25; x += 7) img.px(x, 53, I[3]); return done(img);
 }
 // a pell: the drill-yard post, hacked and notched, a wooden practice sword leant on it
@@ -58,8 +58,8 @@ function horseTrough() {
 // a hay bale, a pitchfork stuck in it
 function hayBale() {
   const img = new Img(40, 40), sh = new Shape(40, 40); sh.rect(2, 20, 30, 19, 1); sh.rect(2, 20, 30, 3, 2);
-  render(img, sh, { 1: box(Hy, 2, { hi: 1 }), 2: box(Hy, 3) });
-  for (let y = 23; y < 39; y++) for (let x = 3; x < 31; x++) { const h = hash(Math.floor((x + (y >> 2) * 3) / 4), y >> 1, 9); if (h < 0.3) img.px(x, y, Hy[1]); else if (h > 0.85) img.px(x, y, Hy[4]); }
+  render(img, sh, { 1: box(Z.gambeson, 2, { hi: 1 }), 2: box(Z.gambeson, 3) });
+  for (let y = 23; y < 39; y++) for (let x = 3; x < 31; x++) { const h = hash(Math.floor((x + (y >> 2) * 3) / 4), y >> 1, 9); if (h < 0.3) img.px(x, y, Z.gambeson[1]); else if (h > 0.85) img.px(x, y, Z.gambeson[4]); }
   for (const x of [9, 22]) for (let y = 20; y < 39; y++) img.px(x, y, Rp[y % 3 ? 2 : 1]);
   for (let y = 2; y < 30; y++) img.px(26, y, Wd[y > 14 ? 4 : 3]), img.px(27, y, Wd[4]); for (const x of [20, 24, 28]) for (let y = 17; y < 24; y++) img.px(x, y, I[y < 19 ? 3 : 4]); for (let x = 21; x < 29; x++) img.px(x, 17, I[3]);
   for (let x = 4; x < 31; x += 7) img.px(x, 22, Hy[4]); return done(img);

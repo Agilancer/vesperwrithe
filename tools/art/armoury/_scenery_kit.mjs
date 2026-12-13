@@ -1,7 +1,7 @@
 // Shorthands for the Armoury's scenery: a part-map prop in a few lines.
 import { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, planks, bellG, flame, idx, hash, E, Z, HP } from '../deco/_brush.mjs';
 export { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, planks, bellG, flame, idx, hash, E, Z, HP };
-export const Wd = E.wood, I = E.iron, St = E.stone, S = HP.steel, CP = E.carpet, G = E.gold, Lt = HP.leather, Hm = Z.helm, Rg = Z.ragB, Ea = E.earth, W = E.wax, FL = E.flame, Pl = Z.plate, Rp = Z.ragB, Hy = Z.rag, WA = E.water, DP = E.deep, BR = E.bronze;
+export const Wd = E.wood, I = E.iron, St = E.stone, S = HP.steel, CP = E.carpet, G = E.gold, Lt = HP.leather, Hm = Z.helm, Rg = Z.ragB, Ea = E.earth, W = E.wax, FL = E.flame, Pl = Z.helm, Rp = Z.ragB, Hy = Z.rag, WA = E.water, DP = E.deep, BR = E.bronze;
 export const OL = St[0];
 export const done = (img) => outline(img, OL);
 export const box = (R, b, o = {}) => ({ R, b, mode: 'box', ...o });

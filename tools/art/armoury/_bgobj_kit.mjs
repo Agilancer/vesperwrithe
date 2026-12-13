@@ -59,9 +59,16 @@ export function glow(img, cx, cy, rx, ry, steps = 3, o = {}) {
     const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (d >= 1) continue; const t = (1 - d) * steps + (bayer(x, y) - 0.5) * 0.9, k = Math.floor(t + 0.001); if (k > 0) img.px(x, y, lift(c, Math.min(steps, k))); } }
 // a turned bell, h tall, centre cx, top at y
 export function bigBell(img, cx, y, h, R, b) { const q = (v) => v * h, sh = new Shape(img.w, img.h);
-  sh.turn(cx, [[y, q(0.05)], [y + q(0.1), q(0.1)], [y + q(0.28), q(0.2)], [y + q(0.55), q(0.3)], [y + q(0.82), q(0.4)], [y + q(0.9), q(0.5)], [y + q(0.97), q(0.52)]], 1);
+  sh.turn(cx, [[y, q(0.06)], [y + q(0.06), q(0.13)], [y + q(0.16), q(0.2)], [y + q(0.4), q(0.25)], [y + q(0.62), q(0.3)], [y + q(0.8), q(0.4)], [y + q(0.92), q(0.5)], [y + q(1), q(0.52)]], 1);
   render(img, sh, { 1: cyl(R, b, { hi: 1 }) }); for (const f of [0.34, 0.6, 0.9]) for (let x = Math.round(cx - q(0.5)); x < cx + q(0.5); x++) if (sh.get(x, Math.round(y + q(f))) === 1) img.px(x, Math.round(y + q(f)), idx(R, b - 1)); }
 // the Company's bell, hung as a crest (uses the stock 9 x 10 bell scaled by the painter, so draw it at its own size)
 export const crestBell = (img, cx, y, R, b) => bellG(img, cx, y, R, b);
 // a horizontal run of rope-bound crosspieces etc. use bar(); a ground shadow is never baked.
 export const done = (img, d = 0) => { fin(img); if (d) dim(img, d); return img; };
+// arch predicates: a round arch of half-width hw whose springing line is y = sy, a lancet (pointed) arch likewise
+export const roundIn = (cx, sy, hw) => (x, y) => { const dx = x + 0.5 - cx; if (Math.abs(dx) >= hw) return false; return y >= sy ? true : Math.hypot(dx, y + 0.5 - sy) < hw; };
+export const lancetIn = (cx, sy, hw) => (x, y) => { const dx = x + 0.5 - cx; if (Math.abs(dx) >= hw) return false; if (y >= sy) return true; const c = dx < 0 ? cx + hw : cx - hw; return Math.hypot(x + 0.5 - c, y + 0.5 - sy) < 2 * hw; };
+// fill a predicate's area with fn(x, y) -> colour
+export const fillIn = (img, pred, fn, y0 = 0, y1 = img.h, x0 = 0, x1 = img.w) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (pred(x, y)) { const c = fn(x, y); if (c) img.px(x, y, c); } };
+// a blade-shaped polygon with its east edge lit (steel): pts, base tone
+export function plate(img, pts, R, b) { img.poly(pts, idx(R, b)); for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length]; if (c[1] > a[1] && c[0] >= a[0] - 0.01 && false) img.line(a[0], a[1], c[0], c[1], idx(R, b + 1)); } }

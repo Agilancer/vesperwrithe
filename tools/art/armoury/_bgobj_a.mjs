@@ -83,7 +83,7 @@ function knight() {
   img.poly([[75, 296], [82, 296], [78, 304]], St[3]);
   for (let y = 62; y < 70; y++) for (let x = 36; x < 60; x++) if (img.a(x, y) && (x + y) % 5 === 0) img.px(x, y, St[2]);
   for (let x = 20; x < 136; x++) if (img.a(x, 319)) img.px(x, 319, St[2]);
-  return done(img);
+  return done(img, 1);
 }
 // a round shield painted on a wall boss, the oxblood and gold of the Company, the bell on its boss
 function shieldMural() {
@@ -100,7 +100,7 @@ function shieldMural() {
   for (let k = 0; k < 16; k++) { const a = (k * Math.PI * 2) / 16; sphere(img, c + Math.cos(a) * 104, c + Math.sin(a) * 104, 2.6, I, 3); }
   sphere(img, c, c, 34, I, 3); ring(img, c, c, 28, 34, I, 4); bigBell(img, c, c - 20, 38, G, 3);
   for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + (k * Math.PI) / 2; bigBell(img, c + Math.cos(a) * 80 - 0, c + Math.sin(a) * 80 - 12, 22, G, 2); }
-  fin(img); dim(img, 0); return img;
+  return done(img);
 }
 // the forge: a monumental hood and chimney over the hearth, the coals glowing in its mouth
 function forgeHood() {
@@ -110,7 +110,7 @@ function forgeHood() {
   render(img, sh, { 1: box(St, 2, { tone: (x, y) => (y % 12 === 11 || (x + (y / 12 | 0) * 13) % 24 === 0 ? -1 : (hash(x >> 2, y >> 2, 5) > 0.9 ? 1 : 0)) }), 2: box(St, 3), 3: box(I, 2, { tone: (x, y) => ((x * 2 + y) % 22 < 1 ? -1 : 0) }), 4: box(I, 3), 5: box(St, 3), 6: box(St, 2, { tone: (x, y) => (y % 14 === 13 || (x + (y / 14 | 0) * 17) % 30 === 0 ? -1 : 0) }), 7: box(St, 3) });
   img.rect(52, 250, 216, 64, E.deep[0]); img.rect(52, 250, 216, 3, I[0]);                                    // the mouth
   for (let y = 256; y < 314; y++) for (let x = 52; x < 268; x++) { const dx = (x - 160) / 108, dy = (y - 304) / 56, d = Math.hypot(dx, dy * 0.9); if (d < 1.0) img.px(x, y, idx(FL, d < 0.25 ? 3 : d < 0.45 ? 2.2 : d < 0.62 ? 1.2 : d < 0.8 ? 0 : -1) === FL[0] && d > 0.9 ? Ea[1] : idx(FL, d < 0.25 ? 3 : d < 0.45 ? 2.2 : d < 0.62 ? 1.2 : d < 0.8 ? 0 : -1)); }
-  for (let k = 0; k < 9; k++) { const x = 84 + k * 19 + (k % 2) * 5; flame(img, x, 300 - (k % 3) * 3, 18 + ((k * 7) % 4) * 6, FL); }
+  for (const [x, h] of [[96, 20], [128, 34], [162, 46], [200, 30], [228, 18]]) { flame(img, x, 304, h, FL); flame(img, x + 6, 304, h * 0.6, FL); }
   for (let x = 56; x < 264; x += 11) for (let j = 0; j < 4; j++) img.px(x + (j % 2) * 4, 305 + j * 2, j % 2 ? Ea[3] : FL[1]);
   bar(img, 40, 248, 280, 248, 8, I, 3, { ext: 1 }); rivets(img, Array.from({ length: 12 }, (_, i) => [48 + i * 20, 246]));
   for (const x of [112, 208]) bar(img, x, 180, x, 0, 5, I, 2); for (const y of [40, 84, 128, 168]) { bar(img, 106, y, 214, y, 5, I, 2); rivets(img, [[110, y - 1], [208, y - 1]]); }

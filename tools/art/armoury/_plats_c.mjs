@@ -1,16 +1,18 @@
 // Armoury ledges, part C: shot, kegs, marble, stone, the quintain, spear and ladder work.
-import { Shape, render, block, slab, box, cyl, mk, fillR, vline, idx, hash, E, Z, HP, bellG, sphere } from './_plats_kit.mjs';
+import { Shape, render, block, slab, box, cyl, mk, topLine, fillR, vline, idx, hash, E, Z, HP, bellG, sphere } from './_plats_kit.mjs';
 const I = E.iron, Wd = E.wood, St = HP.steel, Bz = E.bronze, Gd = E.gold, Cp = E.carpet, Hl = Z.helm, Mb = E.marble, Ha = E.hall, Lt = HP.leather, Gb = Z.gambeson;
 const dim = (img, x, y, R, d = 1) => { const c = img.get(x, y); const i = R.indexOf(c); if (i >= 0) img.px(x, y, R[Math.max(0, i - d)]); };
 
+const r1 = (x0, W) => x0 + 16 < W;
 export function partC() {
   const kinds = [];
-  // 17. a board on a pyramid of round shot: four, three and two balls over an oak sill
-  kinds.push(mk('shotpile', 'Board on cannon-ball pyramid', 22, I[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 3, 2, 1], Wd, (x, y) => (y >= 1 && y < 3 && x % 16 === 7 ? -2 : y === 1 && (x % 16 === 3 || x % 16 === 12) ? -3 : 0));
-    for (let y = 1; y < 3; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 4) < 0.14 && x % 16 !== 7) dim(img, x, y, Wd);
+  // 17. a board on a stack of round shot: three courses of balls laid in bond, continuous along the run, over an oak sill
+  kinds.push(mk('shotpile', 'Board on cannon-ball stack', 22, I[0], (img, n, W, T) => {
+    slab(img, n, [5, 5, 4, 3, 2], Wd, (x, y) => (y === 1 && x % 16 === 3 ? -3 : y === 1 && x % 16 === 11 ? -3 : 0));
+    for (let y = 2; y < 4; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 4) < 0.14) dim(img, x, y, Wd);
     for (let x = 0; x < W; x++) { img.px(x, 17, Wd[3]); img.px(x, 18, Wd[2]); img.px(x, 19, Wd[1]); img.px(x, 20, Wd[1]); img.px(x, 21, Wd[0]); }
-    T((x0) => { for (let r = 0; r < 3; r++) { const cnt = 2 + r; for (let k = 0; k < cnt; k++) { const cx = x0 + 8 + (k - (cnt - 1) / 2) * 4; sphere(img, cx, 7 + r * 4, 2, I, 3); } } });
+    T((x0, role, t) => { for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) { const off = r === 1 ? 4 : 2, cx = x0 + off + 4 * k; if (cx + 2 > W) continue; sphere(img, cx, 7 + r * 4, 2, I, 3); }
+ });
     for (const x of [1, W - 3]) for (let y = 17; y < 21; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[5]); }
   }));
 
@@ -27,11 +29,11 @@ export function partC() {
 
   // 19. a cracked marble dais with a gold inlay, its plinth stepped in at the ends
   kinds.push(mk('dais', 'Cracked marble dais', 22, Mb[0], (img, n, W, T) => {
-    slab(img, n, [7, 6, 5, 5, 4, 3], Mb, (x, y) => (y >= 1 && y < 5 && x % 16 === 8 ? -2 : 0));
-    for (let x = 0; x < W; x++) { img.px(x, 6, Mb[2]); img.px(x, 7, Mb[1]); }
+    slab(img, n, [7, 6, 5, 6, 4, 3], Mb, (x, y) => (y >= 1 && y < 5 && x % 16 === 8 ? -2 : 0));
+    for (let x = 0; x < W; x++) { img.px(x, 6, Mb[2]); img.px(x, 7, Mb[1]); img.px(x, 9, Mb[1]); img.px(x, 10, Mb[6]); }
     for (let x = 1; x < W - 1; x++) { img.px(x, 3, Gd[x % 16 === 8 ? 2 : 3]); }
     
-    for (let y = 8; y < 21; y++) for (let x = 0; x < W; x++) { const inset = y < 12 ? 1 : 3; if (x < inset || x >= W - inset) continue; const lx = x % 16; let t = y < 11 ? 4 : y < 12 ? 2 : 4; if (y >= 12) t = (lx > 2 && lx < 13 && y > 12 && y < 19) ? (lx === 3 || y === 13 ? 3 : lx === 12 || y === 18 ? 5 : 4) : 4; if (y === 20) t = 2; if (x === inset) t -= 1; if (x === W - 1 - inset) t += 1; img.px(x, y, Mb[t]); }
+    for (let y = 8; y < 21; y++) for (let x = 0; x < W; x++) { const inset = y < 12 ? 1 : 3; if (x < inset || x >= W - inset) continue; const lx = x % 16; let t = y === 9 ? 1 : y === 10 ? 6 : y < 11 ? 4 : y < 12 ? 2 : 4; if (y >= 12) t = (lx > 2 && lx < 13 && y > 12 && y < 19) ? (lx === 3 || y === 13 ? 3 : lx === 12 || y === 18 ? 5 : 4) : 4; if (y === 20) t = 2; if (x === inset) t -= 1; if (x === W - 1 - inset) t += 1; img.px(x, y, Mb[t]); }
     T((x0, role) => { if (role === 'c' || role === 's') { for (let y = 10; y < 19; y++) for (let x = 3; x < 13; x++) img.px(x0 + x, y, Mb[y < 12 ? 3 : 4]); bellG(img, x0 + 8, 10, Gd, 3); return; } for (const [dx, dy, c] of [[4, 8, 1], [5, 9, 1], [5, 10, 1], [6, 11, 1], [6, 12, 1], [7, 13, 1], [7, 14, 1], [8, 15, 1], [8, 16, 1], [9, 17, 1]]) if (dy < 11 || (dx > 4 && x0 >= 0)) img.px(x0 + dx, dy, Mb[c + (dy % 2 ? 0 : 1)]); });
     for (let y = 5; y < 8; y++) { img.px(0, y, Mb[3]); img.px(W - 1, y, Mb[5]); }
   }));
@@ -66,25 +68,22 @@ export function partC() {
   }));
 
   // 22. a fence of spears hung point-down under an iron rail: a palisade that does not wound the walker
-  kinds.push(mk('spearfence', 'Spear-point fence rail', 26, I[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 3, 2], I, (x, y) => (y === 1 && x % 16 === 7 ? 1 : 0));
-    for (let x = 2; x < W; x += 8) img.px(x, 1, I[5]);
+  kinds.push(mk('spearfence', 'Spear-point fence rail', 24, I[0], (img, n, W, T) => {
+    slab(img, n, [5, 4, 3, 2], I, (x, y) => 0); topLine(img, W, I, 5, 3, 1);
     T((x0) => { for (const bx of [1, 5, 9, 13]) { for (let y = 4; y < 19; y++) { img.px(x0 + bx, y, Wd[y % 7 === 0 ? 2 : 3]); img.px(x0 + bx + 1, y, Wd[y % 7 === 0 ? 3 : 4]); }
-        for (let y = 19; y < 26; y++) { const w = y < 20 ? 4 : y < 23 ? 4 : y < 24 ? 2 : 2; const hw = [4, 4, 4, 4, 2, 2, 0][y - 19]; for (let i = 0; i < Math.max(hw, 2) ; i++) { if (y === 25 && i > 0) continue; if (y === 24 && hw === 2 && i > 1) continue; }
-          const rows = [[0, 4], [0, 4], [0, 4], [1, 3], [1, 3], [1, 2], [1, 2]][y - 19]; for (let i = rows[0]; i < rows[1]; i++) img.px(x0 + bx - 1 + i, y, idx(St, i === rows[0] ? 1 : i === rows[1] - 1 ? 3 : 2)); } img.px(x0 + bx, 19, I[2]); img.px(x0 + bx + 1, 19, I[2]); } });
+        for (let y = 19; y < 22; y++) { img.px(x0 + bx, y, St[2]); img.px(x0 + bx + 1, y, St[3]); } img.px(x0 + bx + 1, 22, St[3]); img.px(x0 + bx, 19, I[2]); img.px(x0 + bx + 1, 19, I[3]); } });
     for (const y of [9, 10]) for (let x = 0; x < W; x++) img.px(x, y, idx(I, y === 9 ? 4 : 2));
     T((x0) => { for (const bx of [3, 11]) { img.px(x0 + bx, 9, I[5]); } });
   }));
 
   // 23. a stack of spears criss-crossed under a lashed board, their steel heads at the foot
   kinds.push(mk('spearstack', 'Stacked-spears bridge', 21, Wd[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 3, 2], Wd, (x, y) => (y >= 1 && y < 3 && x % 16 === 7 ? -2 : y === 1 && (x % 16 === 3 || x % 16 === 12) ? -3 : 0));
-    for (let x = 0; x < W; x++) { img.px(x, 4, Wd[1]); img.px(x, 5, Wd[0]); }
-    T((x0) => { const sh = new Shape(W, 21), sh2 = new Shape(W, 21); sh.line(x0 + 2, 6, x0 + 13, 17, 1, 2); sh2.line(x0 + 13, 6, x0 + 2, 17, 1, 2);
+    slab(img, n, [5, 5, 4, 3, 2], Wd, (x, y) => (y >= 2 && y < 4 && x % 16 === 7 ? -2 : y === 1 && (x % 16 === 3 || x % 16 === 12) ? -3 : 0));
+    for (let x = 0; x < W; x++) { img.px(x, 5, Wd[1]); img.px(x, 6, Wd[0]); }
+    T((x0) => { const sh = new Shape(W, 21), sh2 = new Shape(W, 21); sh.line(x0 + 2, 7, x0 + 12, 16, 1, 2); sh2.line(x0 + 12, 7, x0 + 2, 16, 1, 2);
       render(img, sh, { 1: { R: Wd, b: 3, mode: 'box', hi: 1 } }); render(img, sh2, { 1: { R: Wd, b: 4, mode: 'box', hi: 1 } });
-      for (const [dx, dy] of [[1, 16], [2, 17], [2, 18], [13, 16], [12, 17], [12, 18], [1, 17], [13, 17]]) img.px(x0 + dx, dy, St[dx < 8 ? 2 : 3]);
-      for (const [dx, dy] of [[2, 18], [12, 18]]) img.px(x0 + dx, dy + 1, St[1]);
-      for (let j = 9; j < 14; j++) for (let i = 6; i < 10; i++) img.px(x0 + i, j, Z.ragB[(j + i) % 2 ? 3 : 2]); img.px(x0 + 6, 9, Z.ragB[1]); img.px(x0 + 9, 13, Z.ragB[1]); });
+      for (const [dx, dy, t] of [[12, 15, 2], [13, 15, 3], [12, 16, 2], [13, 16, 3], [14, 16, 3], [13, 17, 2], [14, 17, 3], [14, 18, 2], [14, 19, 3]]) { img.px(x0 + dx, dy, St[t]); img.px(x0 + 15 - dx, dy, St[t - 1]); }
+      for (let j = 10; j < 14; j++) for (let i = 6; i < 10; i++) img.px(x0 + i, j, Z.ragB[j % 2 ? 3 : 2]); });
   }));
 
   // 24. a siege ladder laid on its side: rails, rungs, an iron cleat at each end

@@ -1,5 +1,5 @@
 // Armoury ledges, part B: oak and iron (strapped plank, steel deck, stone corbel table, lance bridge, shield boards, plank on anvils, sword shelf, ballista bed).
-import { Shape, render, block, slab, box, cyl, mk, fillR, vline, idx, hash, E, Z, HP, bellG } from './_plats_kit.mjs';
+import { Shape, render, block, slab, box, cyl, mk, topLine, fillR, vline, idx, hash, E, Z, HP, bellG } from './_plats_kit.mjs';
 const I = E.iron, Wd = E.wood, St = HP.steel, Bz = E.bronze, Gd = E.gold, Cp = E.carpet, Hl = Z.helm, Sn = E.stone, Lt = HP.leather;
 const dim = (img, x, y, d = 1) => { const c = img.get(x, y); if (c >>> 24) for (const R of [Wd, I, Sn, Hl, Bz]) { const i = R.indexOf(c); if (i >= 0) { img.px(x, y, R[Math.max(0, i - d)]); return; } } };
 
@@ -39,13 +39,14 @@ export function partB() {
 
   // 12. lances laid in a rack as a bridge: three shafts bound with straps, steel heads at the west, ferrules at the east, on two trestles
   kinds.push(mk('lancebridge', 'Lance-rack bridge', 22, Wd[0], (img, n, W, T) => {
-    for (let r = 0; r < 3; r++) for (let j = 0; j < 3; j++) for (let x = 0; x < W; x++) { const t = j === 0 ? 5 - r : j === 1 ? 4 - r : 3 - r; img.px(x, r * 3 + j, idx(Wd, t + (hash(x >> 3, r, 3) < 0.15 && j === 1 ? -1 : 0))); }
-    T((x0) => { for (const dx of [4, 12]) for (let y = 0; y < 9; y++) { img.px(x0 + dx, y, idx(Lt, y % 3 === 0 ? 4 : 3)); img.px(x0 + dx + 1, y, idx(Lt, 2)); } });
-    for (let r = 1; r < 3; r++) { for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const y = r * 3 + j;
-        if (i === 5) img.px(i, y, I[j === 0 ? 5 : 3]); else if (i === 0) { if (j === 1) img.px(i, y, St[2]); else img.px(i, y, 0); } else img.px(i, y, idx(St, j === 0 ? 3 : j === 1 ? 2 : 1)); } img.px(2, r * 3 + 1, St[3]); }
-    for (let j = 0; j < 3; j++) { img.px(0, j, idx(Gd, j === 0 ? 4 : j === 1 ? 3 : 2)); img.px(1, j, idx(Gd, j === 0 ? 4 : 2)); }
-    for (let r = 0; r < 3; r++) for (let j = 0; j < 3; j++) { img.px(W - 1, r * 3 + j, idx(I, j === 0 ? 5 : 3)); img.px(W - 2, r * 3 + j, idx(I, j === 0 ? 4 : 2)); }
-    for (let x = 0; x < W; x++) { img.px(x, 9, E.deep[1]); }
+    for (let r = 0; r < 3; r++) { const y0 = r * 3, end = W - (r === 1 ? 3 : 0);
+      for (let x = 0; x < end; x++) { img.px(x, y0, idx(Wd, 5 - (r > 1 ? 1 : 0))); img.px(x, y0 + 1, idx(Wd, 4 - (r > 1 ? 1 : 0) - (hash(x >> 3, r, 3) < 0.15 ? 1 : 0))); img.px(x, y0 + 2, Wd[0]); }
+      const hd = [5, 4, 6][r];                                                                                  // the steel head, west
+      for (let i = 0; i < hd; i++) { const lo = i === 0 ? 0 : 1; if (i === 0) { img.px(0, y0 + 1, St[2]); img.px(0, y0, 0); } else { img.px(i, y0, idx(St, 3)); img.px(i, y0 + 1, idx(St, 2)); } img.px(i, y0 + 2, i ? Wd[0] : 0); }
+      img.px(hd, y0, I[5]); img.px(hd, y0 + 1, I[3]);                                                          // the socket ring
+      img.px(end - 1, y0, I[5]); img.px(end - 1, y0 + 1, I[3]); img.px(end - 2, y0, I[4]); img.px(end - 2, y0 + 1, I[2]); }
+    img.px(0, 0, St[3]); img.px(0, 1, St[2]);
+    T((x0) => { for (const dx of [8, 13]) for (let y = 1; y < 9; y++) if (y % 3 !== 2) { img.px(x0 + dx, y, Z.ragB[y % 3 === 0 ? 3 : 2]); img.px(x0 + dx + 1, y, Z.ragB[1]); } });
     T((x0, role) => { if (role === 'm') return; const cx = x0 + 8, sh = new Shape(W, 22);
       sh.line(cx - 5, 10, cx + 4, 20, 1, 2); sh.line(cx + 5, 10, cx - 4, 20, 2, 2);
       render(img, sh, { 1: box(Wd, 4, { hi: 1 }), 2: box(Wd, 3, { hi: 1 }) });
@@ -55,14 +56,13 @@ export function partB() {
   // 13. upturned shields as stepping boards, one a tile; the garrison's blue, oxblood and gold in turn
   kinds.push(mk('shieldrow', 'Upturned shields', 22, E.deep[0], (img, n, W, T) => {
     T((x0, role) => { const R = role === 'm' ? Cp : role === 'c' || role === 's' ? Gd : Sn, b = role === 'm' ? 3 : role === 'c' || role === 's' ? 3 : 4, rimR = role === 'm' ? Gd : role === 'c' || role === 's' ? Cp : Hl;
-      for (let x = 0; x < 16; x++) { img.px(x0 + x, 0, idx(rimR, rimR === Cp ? 4 : rimR === Gd ? 4 : 5)); img.px(x0 + x, 1, idx(rimR, rimR === Cp ? 2 : rimR === Gd ? 3 : 3)); }
-      const sh = new Shape(W, 22); for (let y = 2; y < 9; y++) { const hw = Math.round(7.4 * Math.sqrt(1 - ((y - 2) / 7.6) ** 2)); for (let x = x0 + 8 - hw; x < x0 + 8 + hw; x++) sh.set(x, y, 1); }
+      for (let x = 0; x < 16; x++) { img.px(x0 + x, 0, idx(rimR, rimR === Cp ? 5 : rimR === Gd ? 5 : 5)); img.px(x0 + x, 1, idx(rimR, x % 8 === 3 ? 1 : rimR === Hl ? 3 : 3)); img.px(x0 + x, 2, idx(rimR, 2)); }
+      const sh = new Shape(W, 22); for (let y = 3; y < 11; y++) { const hw = Math.round(7.4 * Math.sqrt(1 - ((y - 3) / 8.4) ** 2)); for (let x = x0 + 8 - hw; x < x0 + 8 + hw; x++) sh.set(x, y, 1); }
       render(img, sh, { 1: { R, b, mode: 'cyl', hi: 1, lo: 0 } });
-      for (let y = 9; y < 12; y++) { img.px(x0 + 8, y, idx(Gd, 4)); img.px(x0 + 7, y, idx(Gd, 2)); }
-      for (const dx of [4, 11]) img.px(x0 + dx, 3, idx(rimR, 3));
-      for (let y = 12; y < 22; y++) for (let i = 0; i < 4; i++) img.px(x0 + 6 + i, y, idx(Wd, i === 0 ? 2 : i === 3 ? 4 : 3));
-      for (let i = 0; i < 6; i++) img.px(x0 + 5 + i, 21, Wd[1]); for (const i of [-2, -1, 0, 1, 2]) img.px(x0 + 8 + i, 12, idx(I, i < 0 ? 3 : 5));
-      if (role === 'm') { img.px(x0 + 5, 5, Gd[3]); img.px(x0 + 11, 5, Gd[3]); img.px(x0 + 8, 6, Gd[4]); } });
+      for (let y = 11; y < 14; y++) { img.px(x0 + 8, y, idx(Gd, 4)); img.px(x0 + 7, y, idx(Gd, 2)); }
+      for (let y = 14; y < 22; y++) for (let i = 0; i < 4; i++) img.px(x0 + 6 + i, y, idx(Wd, i === 0 ? 2 : i === 3 ? 4 : 3));
+      for (let i = 0; i < 6; i++) img.px(x0 + 5 + i, 21, Wd[1]); for (const i of [-2, -1, 0, 1, 2]) img.px(x0 + 8 + i, 14, idx(I, i < 0 ? 3 : 5));
+      if (role === 'm') { img.px(x0 + 5, 6, Gd[3]); img.px(x0 + 11, 6, Gd[3]); img.px(x0 + 8, 7, Gd[4]); } });
   }));
 
   // 14. an oak plank on a stringer over two anvils (one at each end, one at the middle of a long run)

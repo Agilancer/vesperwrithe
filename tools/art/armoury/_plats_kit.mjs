@@ -9,3 +9,5 @@ export const mk = (k, title, h, OL, fn, o = {}) => ({ k, title, h, ...o, run(n) 
 export const fillR = (img, x0, x1, y0, tones, R) => tones.forEach((t, j) => { for (let x = x0; x < x1; x++) img.px(x, y0 + j, idx(R, t)); });
 export const vline = (img, x, y0, y1, R, t) => { for (let y = y0; y < y1; y++) img.px(x, y, idx(R, t)); };
 export { Img, hash, idx, E, Z, HP };
+// the lit walking line: a bright top row, a darker step under it, a notch or rivet every 8 px (lx 3 and 11)
+export const topLine = (img, W, R, hi, mid, notch) => { for (let x = 0; x < W; x++) { img.px(x, 0, idx(R, hi)); img.px(x, 1, idx(R, x % 8 === 3 ? notch : mid)); } };
