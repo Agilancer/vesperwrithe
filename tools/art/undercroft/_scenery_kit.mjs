@@ -141,3 +141,11 @@ export function staved(img, cx, y0, y1, hwTop, hwBot, o = {}) {
   for (const f of (o.hoops || [0.2, 0.8])) { const j0 = Math.round(y0 + f * H); for (let q = 0; q < (o.hh ?? 2); q++) { const j = j0 + q - y0; if (j < 0 || j >= H) continue; const hw = hwAt(j); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; img.px(x, y0 + j, idx(o.HR || I, 3 + cylTone((u + 1) / 2) - (q ? 1 : 0))); } } }
   return img;
 }
+// a dried fish hung by the tail: a forked tail at the top, a narrow wrist, a plump body, a gilled head with an eye at the foot
+export function fish(img, cx, y, len = 28, R = BR, b = 3) {
+  const bodyHw = (t) => (t < 0.1 ? 1 + t * 10 : t < 0.2 ? 2 : t < 0.5 ? 2 + (t - 0.2) * 8 : t < 0.8 ? 4.4 - (t - 0.5) * 3 : 3.4 - (t - 0.8) * 8);
+  for (let j = 0; j < len; j++) { const t = j / len; let hw = bodyHw(t) * (t < 0.1 ? 1 : 1.35); if (t < 0.1) { hw = 3.2 - t * 18; if (j < 2 && Math.abs(0) === 0) { } }
+    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - cx + hw) / (hw * 2 || 1); let tn = b + (u > 0.65 ? 1 : u < 0.25 ? -1 : 0) + (t > 0.28 && t < 0.62 && u < 0.42 ? 1 : 0); if (t < 0.1 && Math.abs(x - cx + 0.5) < 0.8 && j > 0) tn -= 2; if (t > 0.72 && t < 0.76) tn -= 2; img.px(x, y + j, idx(R, tn)); } }
+  img.px(Math.round(cx) - 1, y + Math.round(len * 0.86), R[0]); img.px(Math.round(cx), y + len - 1, R[1]);
+  for (let k = 0; k < 4; k++) img.px(Math.round(cx) + 1, y + Math.round(len * 0.32) + k * 3, idx(R, b - 1));
+}

@@ -138,3 +138,6 @@ parallax **36** (24 opaque, 12 silhouettes) | surfaces **36** (16 walls, 8 floor
 24 decals (cracks, stains, moss, cobweb corners, leaks, scorch, drips; each its own picture, 8 to 48 px), 12 edge and trim pieces (ledge end caps, wall-to-floor corners,
 door and arch frames, a doorway lintel, a skirting), 6 columns and pillars (floor to ceiling heights up to 130, `at: 'floor'`), 6 light fixtures (torch, brazier, lantern, sconce, candelabra holders; a
 torch is a wrapped pitch head on an iron bracket, never a pale cylinder; a candle must stand in a holder). The earlier areas (Armoury, Keep, Oubliette) get these extras in a later pass.
+
+## Surfaces may be 64 x 64 OR 128 x 128 (square, seamless both ways)
+A design that needs more room than 64 px (one large inlay, slabs with individual vein paths, a dado with panels) is painted on a 128 x 128 torus. check.mjs allows 64 to 128 on a side; the sheet tool tiles whatever size it gets. Use 128 only where the design needs it; plain courses stay 64. The painter kit `_surfaces_kit.mjs` of the area may use a size constant (`S`) instead of the literal 64.

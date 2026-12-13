@@ -1,5 +1,5 @@
 // Undercroft scenery, part E: hung from the vault (chains, ropes, hooks) and the low front-layer litter; one more floor piece.
-import { Img, Shape, render, idx, hash, cylTone, E, Z, Wd, I, Ea, W, G, BR, GB, CP, Lt, St, HL, DP, FL, GS, done, bx, cy, cH, ba, block, bottle, bottleH, crock, sack, rope, ringF, rod, rivets, hoop, woven, beamH, postV, band, nail, peg, mug, candleAt, saucer, brick, cheese, ham, chainV, chainS, cord, staved, bellS } from './_scenery_kit.mjs';
+import { Img, Shape, render, idx, hash, cylTone, E, Z, Wd, I, Ea, W, G, BR, GB, CP, Lt, St, HL, DP, FL, GS, done, bx, cy, cH, ba, block, bottle, bottleH, crock, sack, rope, ringF, rod, rivets, hoop, woven, beamH, postV, band, nail, peg, mug, candleAt, saucer, brick, cheese, ham, chainV, chainS, cord, staved, bellS, fish } from './_scenery_kit.mjs';
 import { P } from './_scenery_a.mjs';
 
 // two hams on a hook-bar: an iron bar on two short chains, each ham tied by a hemp loop over a hook
@@ -99,9 +99,7 @@ function tackle() {
 function stockfish() {
   const img = new Img(56, 54);
   img.hline(0, 55, 3, Ea[3]); img.hline(0, 55, 4, Ea[4]); for (const x of [2, 53]) { for (let y = 0; y < 8; y++) img.px(x, y, I[3]); }
-  for (let k = 0; k < 5; k++) { const x = 5 + k * 10, len = 32 + (k * 7) % 11;
-    for (let y = 0; y < len; y++) { const t = y / len, hw = y < 3 ? 1 : 2.4 + t * 1.2 - (t > 0.8 ? (t - 0.8) * 9 : 0); for (let xx = Math.round(x - hw); xx < Math.round(x + hw); xx++) { const u = (xx - x + hw) / (hw * 2); img.px(xx, 5 + y, idx(W, 1 + (u > 0.6 ? 1 : 0) + (y % 7 === 3 ? -1 : 0)) ); } }
-    img.px(x, 5 + 12, Ea[3]); img.px(x - 1, 5 + len, E.bronze[3]); img.px(x + 1, 5 + len, E.bronze[3]); }
+  for (let k = 0; k < 5; k++) { const x = 6 + k * 10; for (let y = 5; y < 9; y++) img.px(x, y, Ea[3]); fish(img, x, 9, 30 + (k * 7) % 9, k % 2 ? E.bronze : W, k % 2 ? 3 : 1); }
   return done(img);
 }
 
