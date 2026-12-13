@@ -1,0 +1,20 @@
+{
+  "name": "The Bone Yards",
+  "stone": "ivory",
+  "edge": "bone",
+  "cloth": "shroud",
+  "motif": "grave",
+  "shape": [
+    "038",
+    "07c",
+    "0fe",
+    "0ee",
+    "0c6",
+    "0ee",
+    "0fe",
+    "0fe",
+    "1ff"
+  ],
+  "profile": "5 6 7 8 8 7 6 5",
+  "detail": "Pin pale shrouds under the grave marker and carve the recesses a step darker than bone."
+}
