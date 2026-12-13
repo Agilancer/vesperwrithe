@@ -1,5 +1,5 @@
 // The Armoury's art library (castle area 10, the garrison's hall and forge): six groups, 190 pieces in all. Nothing here is
-// wired into the game; `node tools/art/armoury_bake.mjs` writes it all to assets/armoury/ with a manifest (docs/ARMOURY_ART.md).
+// wired into the game; `node tools/art/arealib/bake.mjs armoury` writes it all to assets/armoury/ with a manifest (docs/ARMOURY_ART.md).
 //
 //   group      count  module          each item
 //   parallax    30    parallax.mjs    { k, title, paint() -> Img 512 wide, 160..256 tall, seamless left-right }  far / mid scrolling strips
