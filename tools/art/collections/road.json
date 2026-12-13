@@ -1,0 +1,21 @@
+{
+  "source": "ramparts",
+  "name": "The Vesper Road",
+  "stone": "stone",
+  "edge": "wood",
+  "cloth": "leaf",
+  "motif": "crow",
+  "shape": [
+    "020",
+    "070",
+    "1f8",
+    "07c",
+    "07e",
+    "03f",
+    "014",
+    "014",
+    "036"
+  ],
+  "profile": "2 5 6 8 7 3 4 2",
+  "detail": "Set the road crow above split oak. Keep silhouettes low beside the drawbridge and leave the horizon clear."
+}
