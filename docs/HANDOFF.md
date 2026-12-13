@@ -1434,3 +1434,4 @@ This entry supersedes the earlier wall list. ChatGPT replaced 20 repeats and add
 The review covers the regular and low-value repeats, scenery, wall and ceiling hangings, large foreground and parallax art, earlier props and platform runs. These are opt-in assets. Retain clear silhouettes at 1x, connect loads to the supporting structure and leave space for Straker. Keep the gameplay grid independent of decorative ledges. Use tools/bake_gaol.mjs for Oubliette and tools/bake_district.mjs <id> elsewhere. Refresh the base collection with tools/bake_collections.mjs <id> when its props, surfaces or ledges change.
 
 * **oubliette** — ChatGPT strengthened both spiral staircases with metal spindles and collars and reduced the dormitory wall contrast. Keep the wall behind the stair darker than the stringer.
+* **cloister** — ChatGPT review. Pulled foliage clear of the statuary, reduced canopy coverage and rolled the copper shingle edges. Leave the arch openings clear.
