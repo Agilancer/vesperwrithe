@@ -1452,3 +1452,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **lab** — ChatGPT review. Confined green mineral glints to fissures in dark obsidian. Use the subdued version behind bright effects.
 * **aqueduct** — ChatGPT review. Cleared furniture from the spillway and built a stone trough with metal end caps. Set its feet at the waterline.
 * **ossuary** — ChatGPT review. Replaced the high-value wall field with recessed staggered slabs and narrowed the bone shelves. Retain a darker joint below each bevel.
+* **armoury** — ChatGPT review. Reworked panels as hammered iron plates with hinge straps and paired rivets. Match adjacent plate seams on a 64 px grid.
