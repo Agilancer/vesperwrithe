@@ -20,5 +20,7 @@
   "family": "wild",
   "surfaces": "roots/earth loam/stone leaves/grass thicket/jade bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/bark sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
   "revision": "yew-spray",
-  "focus": "thicket"
+  "focus": "thicket",
+  "review": "woods5",
+  "detailPass": true
 }
