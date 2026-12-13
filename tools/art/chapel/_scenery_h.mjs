@@ -90,8 +90,8 @@ function fireBuckets() {
   for (const x of [8, 26, 44]) { img.px(x + 4, 5, I[3]); img.px(x + 5, 5, I[3]); }
   for (const x of [8, 26, 44]) for (let y = 14; y < 20; y++) { img.px(x + 4, y, 0 ? 0 : E.wood[2]); }
   rod(img, 10, 62, 34, 24, Wd, 4, 2); img.px(35, 22, I[4]); img.px(36, 21, I[4]); img.px(36, 22, I[3]);
-  stamp(img, ['.cccccccccccc.', 'cWWWWWWWWWWWWc', 'cddddddddddddc', 'cddddddddddddc', '.cccccccccccc.'], { c: Wd[3], W: M[5], d: Wd[2] }, 38, 50); for (let y = 51; y < 55; y++) img.px(38 + (y & 1), y, Wd[4]);
-  for (let x = 40; x < 50; x += 3) img.px(x, 51, M[3]);
+  stamp(img, ['.cccccccccccc.', 'cWWWWWWWWWWWWc', 'cddddddddddddc', 'cddddddddddddc', '.cccccccccccc.'], { c: Wd[3], W: M[5], d: Wd[2] }, 38, 61); for (let y = 62; y < 66; y++) img.px(38 + (y & 1), y, Wd[4]);
+  for (let x = 40; x < 50; x += 3) img.px(x, 62, M[3]);
   return done(img);
 }
 
