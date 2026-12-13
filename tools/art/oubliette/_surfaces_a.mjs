@@ -40,35 +40,26 @@ export const WALLS = [
 
   // 1: living rock cut by picks: facets lit by the way they face; strata run across; a seep darkens a line
   { k: 'rock_hewn', title: 'Pick-hewn rock face', kind: 'wall', paint() {
-    const ROCK = [DP[0], DP[1], DP[2], ST[1], ST[2], ST[3], ST[4], ST[5]];
-    const im = new Img(64, 64), S = [], r = rnd(19);
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) S.push([(i + 0.5 + (r() - 0.5) * 0.9 + (j & 1 ? 0.5 : 0)) * 12.8, (j + 0.5 + (r() - 0.5) * 0.9) * 16, r() * Math.PI * 2, 0.4 + r() * 0.9]);
-    const own = new Int16Array(64 * 64), edge = new Uint8Array(64 * 64);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      let d1 = 1e9, d2 = 1e9, id = 0;
-      for (let s = 0; s < S.length; s++) { let dx = x + 0.5 - S[s][0], dy = y + 0.5 - S[s][1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64; const d = Math.hypot(dx * 0.62, dy); if (d < d1) { d2 = d1; d1 = d; id = s; } else if (d < d2) d2 = d; }
-      own[y * 64 + x] = id; edge[y * 64 + x] = d2 - d1 < 1.1 ? 1 : 0;
-    }
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      const i = y * 64 + x, s = S[own[i]];
-      if (edge[i]) { im.d[i] = ROCK[1]; continue; }
+    const ROCK = [DP[0], DP[1], DP[2], ST[1], ST[2], ST[3], ST[4], ST[5], ST[6]];
+    const im = new Img(64, 64);
+    // three great blocks per tile, each its own plane, tone and strata; a crevice between them
+    const S = [[10, 14, 4.2, 0.9, 0.6], [46, 6, 5.2, -0.6, 0.9], [30, 46, 3.6, 0.4, -0.8]];
+    const own = new Int8Array(4096), dist = new Float32Array(4096), d2a = new Float32Array(4096);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { let d1 = 1e9, d2 = 1e9, id = 0;
+      for (let s = 0; s < 3; s++) { let dx = x + 0.5 - S[s][0], dy = y + 0.5 - S[s][1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64; const d = Math.hypot(dx * 0.8 + dy * 0.15 * s, dy) - (s === 1 ? 3 : 0); if (d < d1) { d2 = d1; d1 = d; id = s; } else if (d < d2) d2 = d; }
+      own[y * 64 + x] = id; dist[y * 64 + x] = d2 - d1; }
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const i = y * 64 + x, s = S[own[i]]; if (dist[i] < 1.6) { im.d[i] = dist[i] < 0.9 ? ROCK[0] : ROCK[1]; continue; }
       let dx = x + 0.5 - s[0], dy = y + 0.5 - s[1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64;
-      // a plane per facet: its slope direction decides how lit it is, and tone climbs across it in bands
-      const lit = Math.cos(s[2] - (-Math.PI / 4)), grade = (dx * Math.cos(s[2]) + dy * Math.sin(s[2])) * 0.09 * s[3];
-      let t = 3.6 + lit * 1.5 + grade; im.d[i] = ROCK[Math.max(2, Math.min(7, Math.round(t)))];
-    }
-    // lit arris where a facet's upper-right neighbour is lower; shadow where it is higher
-    const tn = (c) => ROCK.indexOf(c);
-    const src = Img.from(im);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = src.d[y * 64 + x]; if (c === ROCK[1]) continue; const up = src.d[M(y - 1) * 64 + x], rt = src.d[y * 64 + M(x + 1)], lf = src.d[y * 64 + M(x - 1)], dn = src.d[M(y + 1) * 64 + x];
-      if (up === ROCK[1] || (rt === ROCK[1] && lf !== ROCK[1])) im.d[y * 64 + x] = ROCK[Math.min(7, tn(c) + 1)]; else if (dn === ROCK[1] && up !== ROCK[1]) im.d[y * 64 + x] = ROCK[Math.max(2, tn(c) - 1)]; }
-    // strata: bedding planes run across, a lit lip under each
-    for (const [y0, ph, amp] of [[9, 1.2, 1.6], [29, 3.1, 1.4], [49, 5.2, 1.8]]) for (let x = 0; x < 64; x++) { const y = Math.round(y0 + Math.sin((x / 64) * Math.PI * 2 * 2 + ph) * amp); P(im, x, y, ROCK[0]); if (x % 5 !== 0) P(im, x, y + 1, ROCK[5]); }
-    // a seep: a dark wet line down the rock with a pale glint
-    for (let j = 0; j < 30; j++) { const x = 21 + Math.round(Math.sin(j / 5) * 1.3), y = 14 + j; P(im, x, y, ROCK[0]); if ((j + 1) % 7 < 3) P(im, x + 1, y, MI[2]); }
-    P(im, 21, 44, MI[2]); P(im, 21, 45, MI[2]);
-    // a few chisel strikes: short pale nicks on the lit planes
-    for (const [x, y] of [[50, 22], [8, 50], [39, 57]]) { hl(im, x, y, 3, ST[6]); hl(im, x + 1, y + 1, 2, ROCK[3]); }
+      // chisel planes: bands of tone across the block along its own slope, broken by a wavering bedding line
+      const slope = (dx * s[3] + dy * s[4]) * 0.07, wave = Math.sin((x + y * 0.3) / 4.5 + own[i]) * 0.5 + (fb(x, y, 33, 5) - 0.5) * 1.6;
+      let t = s[2] + slope + wave; t = Math.round(t); im.d[i] = ROCK[Math.max(2, Math.min(8, t))]; }
+    const src = Img.from(im), idxOf = (c) => ROCK.indexOf(c);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = src.d[y * 64 + x]; if (idxOf(c) < 2) continue; const up = src.d[M(y - 1) * 64 + x], rt = src.d[y * 64 + M(x + 1)];
+      if (idxOf(up) < 2) im.d[y * 64 + x] = ROCK[Math.min(8, idxOf(c) + 1)]; else if (idxOf(rt) < 2) im.d[y * 64 + x] = ROCK[Math.min(8, idxOf(c) + 1)]; }
+    // bedding cracks and a seep, different in each block
+    crack(im, 4, 24, 20, ROCK[0], 5, { dx: 1, dy: 0, side: 0.4 }); crack(im, 40, 26, 18, ROCK[1], 8, { dx: 1, dy: 1, side: 0.3 }); crack(im, 20, 58, 14, ROCK[0], 2, { dx: 1, dy: 0, side: 0.45 });
+    for (let j = 0; j < 20; j++) { P(im, 52 + Math.round(Math.sin(j / 4)), 30 + j, ROCK[0]); if (j % 6 < 2) P(im, 53 + Math.round(Math.sin(j / 4)), 30 + j, MI[2]); }
+    for (const [x, y] of [[8, 8], [38, 12], [24, 40], [54, 50]]) { hl(im, x, y, 4, ST[6]); hl(im, x + 1, y + 1, 3, ROCK[3]); }
     return im;
   } },
 
@@ -79,21 +70,21 @@ export const WALLS = [
     const bl = layout(rows);
     for (const b of bl) { const v = hash(b.id, 1, 21), base = v < 0.14 ? 2 : v > 0.86 ? 4 : 3, burnt = hash(b.id, 2, 21) < 0.1 && b.w === 8;
       blk(im, b, HL, burnt ? 2 : base, { J: 1, hi: 2, hi2: 0, e: 1, w: 1, lo: 1, t: (i, j) => { const n = fb(b.x + i, b.y + j, 9, 6); return n > 0.68 ? -1 : n < 0.3 ? 1 : 0; } }); }
-    // soot rising from the lowest course: a darker veil in clusters
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = fb(x, y, 41, 3); if (n > 0.64 && Gt(im, x, y) !== HL[1]) { const c = Gt(im, x, y), t = HL.indexOf(c); if (t > 1) P(im, x, y, HL[t - 1]); } }
-    const S = HL[6], s = (x, y, rows2) => glyph(im, x, y, rows2, { '#': S });
-    // tally gates: four strokes and the strike through them
-    s(7, 11, '#.#.#.#.|#.#.#.#.|#.#.#.#.|#.#.#.#.|#.#.#.#.'); line(im, 5, 16, 14, 11, S);
-    s(36, 20, '#.#.#.#.|#.#.#.#.|#.#.#.#.|#.#.#.#.|#.#.#.#.'); line(im, 34, 25, 43, 20, S);
-    s(10, 45, '#.#.#.|#.#.#.|#.#.#.|#.#.#.|#.#.#.');
-    s(52, 44, '#.#.#.#.|#.#.#.#.|#.#.#.#.|#.#.#.#.|#.#.#.#.'); line(im, 50, 49, 59, 44, S);
-    // a long count of days, a stroke for each
-    for (let i = 0; i < 11; i++) { vl(im, 24 + i * 3 - (i > 5 ? 1 : 0), 52, 4, S); }
-    line(im, 23, 57, 57, 57, HL[5]);
-    // a bell, scratched (the castle's device), small
-    glyph(im, 24, 33, '...##...|..#..#..|..#..#..|.#....#.|.#....#.|#......#|########|...##...', { '#': S });
-    // a doorway: a round arch with a latch, a prisoner's wish
-    glyph(im, 52, 17, '..####..|.#....#.|#......#|#......#|#......#|#.....##|#......#|#......#', { '#': S });
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = fb(x, y, 41, 3); if (n > 0.64 && Gt(im, x, y) !== HL[1]) { const t = HL.indexOf(Gt(im, x, y)); if (t > 1) P(im, x, y, HL[t - 1]); } }
+    const S = HL[6], S2 = HL[5];
+    // each mark is different: tally groups of 3, 4 and 5 strokes, wobbling heights, one strike at its own angle
+    const strokes = (x, y, n, hs, c) => { for (let i = 0; i < n; i++) vl(im, x + i * 2 + (i > 2 ? 1 : 0), y + (hs[i] || 0), 5 - (hs[i] || 0) - ((i * 3) % 2), c); };
+    strokes(6, 10, 4, [0, 1, 0, 0], S); line(im, 4, 16, 14, 10, S);
+    strokes(33, 22, 3, [1, 0, 0], S2);
+    strokes(8, 44, 5, [0, 0, 1, 0, 0], S); line(im, 6, 50, 18, 45, S2);
+    strokes(50, 40, 4, [0, 1, 1, 0], S2); line(im, 48, 47, 58, 41, S);
+    // a long count of days: uneven, two stray strokes leaning
+    for (let i = 0; i < 9; i++) vl(im, 22 + i * 3 + (i > 5 ? 2 : 0), 54 + (i % 3 === 1 ? 1 : 0), 4 - (i % 4 === 3 ? 1 : 0), S2);
+    line(im, 49, 56, 51, 60, S); line(im, 54, 57, 55, 61, S2);
+    glyph(im, 26, 31, '...##...|..#..#..|..#..#..|.#....#.|.#....#.|#......#|########|...##...', { '#': S });
+    glyph(im, 52, 14, '..####..|.#....#.|#......#|#......#|#......#|#.....##|#......#|#......#', { '#': S2 });
+    // two lone X marks and a short scrawled line
+    line(im, 14, 28, 18, 32, S2); line(im, 18, 28, 14, 32, S2); line(im, 40, 6, 46, 7, S2); line(im, 46, 7, 49, 5, S2);
     return im;
   } },
 
@@ -101,29 +92,21 @@ export const WALLS = [
   { k: 'mossy_rubble', title: 'Mossy rubble, coursed rough', kind: 'wall', paint() {
     const ROCK = [DP[1], DP[2], DP[3], ST[1], ST[2], ST[3], ST[4]];
     const rows = [...genRows(31, [8], 11, 22, 1), ...genRows(32, [8], 10, 20, 1), ...genRows(33, [16], 8, 16, 1), ...genRows(34, [8], 11, 22, 1), ...genRows(35, [8], 10, 20, 1), ...genRows(36, [16], 9, 17, 1)];
-    // (six independent runs: stack-avoidance is not wanted in rubble)
-    const bl = layout(rows), im = canvas(ROCK, 0);
+    const bl = layout(rows), im = canvas(ROCK, 0), cut = (cx, cy, n, sx, sy) => { for (let q = 0; q < n; q++) for (let p = 0; p < n - q; p++) P(im, cx + p * sx, cy + q * sy, ROCK[0]); };
     for (const b of bl) {
       const v = hash(b.id, 1, 31), base = v < 0.25 ? 2 : v > 0.75 ? 4 : 3;
       blk(im, b, ROCK, base, { J: 0, mw: 1 + (hash(b.id, 5, 31) < 0.25 ? 1 : 0), hi: 2, hi2: 1, jr: ROCK, t: (i, j) => { const n = fb(b.x + i, b.y + j, 8, 5); return n > 0.66 ? 1 : n < 0.3 ? -1 : 0; } });
-      // ragged corners: each stone is bitten out of at two corners
-      const k = hash(b.id, 6, 31), cut = (cx, cy, n) => { for (let q = 0; q < n; q++) for (let p = 0; p < n - q; p++) P(im, cx + p, cy + q, ROCK[0]); };
       const fw = b.w - 1, fh = b.h - 1;
-      if (k < 0.55) cut(b.x, b.y, 2 + (k < 0.2 ? 1 : 0)); if (hash(b.id, 7, 31) < 0.5) { for (let q = 0; q < 2; q++) for (let p = 0; p < 2 - q; p++) P(im, b.x + fw - 1 - p, b.y + q, ROCK[0]); }
-      if (hash(b.id, 8, 31) < 0.45) { for (let q = 0; q < 2; q++) for (let p = 0; p < 2 - q; p++) P(im, b.x + p, b.y + fh - 1 - q, ROCK[0]); }
-      if (hash(b.id, 9, 31) < 0.45) { for (let q = 0; q < 2; q++) for (let p = 0; p < 2 - q; p++) P(im, b.x + fw - 1 - p, b.y + fh - 1 - q, ROCK[0]); }
+      if (hash(b.id, 6, 31) < 0.55) cut(b.x, b.y, 2, 1, 1); if (hash(b.id, 7, 31) < 0.5) cut(b.x + fw - 1, b.y, 2, -1, 1);
+      if (hash(b.id, 8, 31) < 0.45) cut(b.x, b.y + fh - 1, 2, 1, -1); if (hash(b.id, 9, 31) < 0.45) cut(b.x + fw - 1, b.y + fh - 1, 2, -1, -1);
     }
-    // moss: on the top of stones (two rows, a ragged run), drooping into the joint, and filling stretches of joint
-    for (const b of bl) { if (hash(b.id, 10, 33) > 0.62) continue;
-      const w0 = 3 + Math.floor(hash(b.id, 11, 33) * 3), len = Math.min(b.w - 5, 6 + Math.floor(hash(b.id, 12, 33) * 9));
-      for (let i = 0; i < len; i++) { const x = b.x + w0 + i, top = i === 0 || i === len - 1 ? 0 : 1 + (hash(i, b.id, 34) < 0.4 ? 1 : 0);
-        P(im, x, b.y, GR[3]); if (top >= 1) P(im, x, b.y + 1, GR[2]); if (top >= 2) P(im, x, b.y + 2, GR[2]); }
-      // a lit cushion of moss on the right of the run
-      hl(im, b.x + w0 + len - 4, b.y, 3, GR[4]); if (hash(b.id, 13, 33) < 0.35) hl(im, b.x + w0 + len - 3, b.y - 1, 2, GR[5]);
-      // a tuft that hangs down into the joint above
-      P(im, b.x + w0 + 1, b.y - 1, GR[2]); P(im, b.x + w0 + 2, b.y - 1, GR[3]);
-    }
-    for (const b of bl) if (hash(b.id, 14, 33) < 0.28) { const x0 = b.x + 2 + Math.floor(hash(b.id, 15, 33) * (b.w - 8)); hl(im, x0, b.y + b.h - 1, 5, GR[1]); hl(im, x0 + 1, b.y + b.h - 2, 3, GR[2]); }
+    // moss lives low and in the wet: two patches that spread over several stones, the upper courses stay dry
+    const wet = (x, y) => { const d1 = Math.hypot(wrapx(x - 14), wrapx(y - 50)), d2 = Math.hypot(wrapx(x - 47), wrapx(y - 58)), d3 = Math.hypot(wrapx(x - 34), wrapx(y - 22)); return Math.min(d1 / 13, d2 / 10, d3 / 6); };
+    function wrapx(v) { return ((v + 32) % 64 + 64) % 64 - 32; }
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const w = wet(x, y) + (fb(x, y, 5, 8) - 0.5) * 1.5; if (w > 1) continue; const c = Gt(im, x, y), t = ROCK.indexOf(c);
+      const top = ROCK.indexOf(Gt(im, x, y - 1)) < 0 || Gt(im, x, y - 1) === ROCK[0]; if (c === ROCK[0]) { if (w < 0.6) P(im, x, y, GR[1]); continue; }
+      if (t >= 0) P(im, x, y, w < 0.4 ? (top ? GR[3] : GR[2]) : (top ? GR[2] : GR[1])); }
+    P(im, 20, 40, GR[5]); P(im, 21, 40, GR[5]); P(im, 50, 49, GR[5]); P(im, 51, 49, GR[5]);
     return im;
   } },
 
@@ -131,70 +114,57 @@ export const WALLS = [
   { k: 'iron_clinker', title: 'Lapped iron plate lining', kind: 'wall', paint() {
     const im = canvas(IR, 1);
     const plateRow = (y0, shift, seed) => {
-      const ws = [32, 32]; let x0 = shift;
+      const cut = 20 + Math.floor(hash(seed, 1, 4) * 24); const ws = [cut, 64 - cut]; let x0 = shift;
       for (let q = 0; q < 2; q++) { const w = ws[q], xa = x0, v = hash(q, seed, 5) < 0.3 ? -1 : hash(q, seed, 6) > 0.7 ? 1 : 0;
         for (let j = 0; j < 8; j++) for (let i = 0; i < w; i++) {
           let t = 3 + v; if (j === 0) t = 4 + v; else if (j === 1) t = 3 + v; else if (j === 5) t = 2 + v; else if (j === 6) t = 1; else if (j === 7) t = 0;
           if (i === w - 1) t = Math.min(t, 1); else if (i === w - 2 && j > 0 && j < 6) t += 1; else if (i === 0 && j > 0 && j < 6) t -= 1;
           P(im, xa + i, y0 + j, idx(IR, t)); }
-        // rivets along the plate: a 2 x 2 head with the dark under it
-        for (let i = 4; i < w - 3; i += 8) { P(im, xa + i, y0 + 2, IR[3]); P(im, xa + i + 1, y0 + 2, IR[5]); P(im, xa + i, y0 + 3, IR[1]); P(im, xa + i + 1, y0 + 3, IR[2]); P(im, xa + i - 1, y0 + 3, IR[1]); }
+        const off = 3 + Math.floor(hash(seed, q, 8) * 3);
+        for (let i = off; i < w - 3; i += 8) { P(im, xa + i, y0 + 2, IR[3]); P(im, xa + i + 1, y0 + 2, IR[5]); P(im, xa + i, y0 + 3, IR[1]); P(im, xa + i + 1, y0 + 3, IR[2]); P(im, xa + i - 1, y0 + 3, IR[1]); }
         x0 += w; }
     };
-    // courses 0..: [plate, plate, plate, band] twice per tile
     let y = 0;
     for (let rep = 0; rep < 2; rep++) {
-      for (let k = 0; k < 3; k++) { plateRow(y, (k * 11 + rep * 5) % 64, rep * 3 + k); y += 8; }
-      // the band: a strap 8 px tall with a dark edge each side and large studs every 8 px
-      for (let j = 0; j < 8; j++) for (let x = 0; x < 64; x++) { let t = j === 0 ? 5 : j === 1 ? 4 : j < 5 ? 3 : j === 5 ? 2 : j === 6 ? 1 : 0; if (j === 7) t = 0; P(im, x, y + j, idx(IR, t)); }
-      for (let x = 2; x < 64; x += 8) { rect(im, x, y + 2, 3, 3, IR[4]); P(im, x + 1, y + 2, IR[5]); P(im, x + 2, y + 2, IR[5]); P(im, x, y + 4, IR[2]); P(im, x + 1, y + 4, IR[2]); P(im, x + 2, y + 4, IR[1]); P(im, x + 3, y + 3, IR[0]); P(im, x + 2, y + 5, IR[0]); }
+      for (let k = 0; k < 3; k++) { plateRow(y, Math.floor(hash(rep, k, 77) * 64), rep * 3 + k + 2); y += 8; }
+      for (let j = 0; j < 8; j++) for (let x = 0; x < 64; x++) { let t = j === 0 ? 5 : j === 1 ? 4 : j < 5 ? 3 : j === 5 ? 2 : j === 6 ? 1 : 0; P(im, x, y + j, idx(IR, t)); }
+      for (let x = 2 + rep * 3; x < 64; x += 8) { rect(im, x, y + 2, 3, 3, IR[4]); P(im, x + 1, y + 2, IR[5]); P(im, x + 2, y + 2, IR[5]); P(im, x, y + 4, IR[2]); P(im, x + 1, y + 4, IR[2]); P(im, x + 2, y + 4, IR[1]); P(im, x + 3, y + 3, IR[0]); P(im, x + 2, y + 5, IR[0]); }
       y += 8;
     }
-    // rust: runs below the rivet heads and blooms at the lapped lip
-    const r = rnd(5);
-    for (let yy = 0; yy < 64; yy += 8) for (let x = 4; x < 64; x += 8) if (r() < 0.55) { const len = 3 + Math.floor(r() * 7), y0 = yy + 4;
-      for (let j = 0; j < len; j++) { const t = j < 2 ? 1 : 0; if (Gt(im, x + 1, y0 + j) !== IR[0]) P(im, x + 1, y0 + j, RU[t]); } if (len > 6) { P(im, x + 1, y0 + len, RU[0]); } }
-    for (const [x, yy] of [[10, 20], [44, 14], [26, 38], [57, 46], [6, 60]]) { blob(im, x, yy, 'xxx|xxxx|.xx', RU[0]); blob(im, x + 1, yy, 'xx', RU[1]); }
+    // rust: a run below about three rivets in ten, each its own length
+    const r = rnd(15);
+    for (let yy = 0; yy < 64; yy += 8) for (let x = 4; x < 64; x += 8) if (r() < 0.3) { const len = 3 + Math.floor(r() * 8), y0 = yy + 4, xx = x + 1 + Math.floor(r() * 3) - 1;
+      for (let j = 0; j < len; j++) if (Gt(im, xx, y0 + j) !== IR[0]) P(im, xx, y0 + j, RU[j < 2 ? 1 : 0]); }
+    for (const [x, yy] of [[10, 20], [44, 14], [26, 38]]) { blob(im, x, yy, 'xxx|xxxx|.xx', RU[0]); blob(im, x + 1, yy, 'xx', RU[1]); }
     return im;
   } },
 
   // 5: long bones stacked ends-out in mortar, two skull courses; pale bone against dark mortar
   { k: 'bone_mortar', title: 'Bone-and-mortar wall', kind: 'wall', paint() {
-    const im = canvas(DP, 1), r = rnd(51);
-    // courses: B B S B B S B B (8 px each)
-    const kinds = 'BBSBBSBB';
+    const BONE = [DP[2], DP[4], BN[0], BN[1]];        // never brighter than the stone around it
+    const im = canvas(DP, 0), r = rnd(51), kinds = 'BBSBBSBB';
     for (let c = 0; c < 8; c++) {
       const y0 = c * 8;
       if (kinds[c] === 'S') {
-        // a course of skulls, a hand of mortar between them
-        const sk = ['..LLLL..|.LLxxxL.|LLxxxxxs|LxxxxxxS|LkkxxkkS|LkkxxkkS|.xxkkxs.|..xsxs..|...ss...'];
-        const xs = c === 2 ? [2, 15, 28, 41, 54] : [8, 21, 34, 47, 60 - 64];
-        for (const x of xs) glyph(im, x, y0 - (c === 2 ? 0 : 0), '..LLLL..|.LxxxxL.|LxxxxxxS|LxxxxxxS|LkkxxkkS|LkkxxkkS|.xxkkxxs|..xxxxs.', { L: BN[2], x: BN[1], S: BN[0], s: BN[0], k: DP[0] });
-        // teeth below the cheek, set into the mortar
-        for (const x of xs) { P(im, x + 2, y0 + 8 - 1, DP[0]); }
+        const n = c === 2 ? 5 : 4, pitch = 64 / n;
+        for (let q = 0; q < n; q++) { const x = Math.floor(q * pitch + (c === 2 ? 2 : 9) + (r() * 5 - 2)), tilt = r() < 0.5 ? 0 : 1, dy = tilt ? 1 : 0;
+          glyph(im, x + (tilt ? 1 : 0), y0 + dy, tilt ? '..LLL...|.LxxxxL.|LxxxxxxS|LxxxxxxS|LkkxxkkS|.kkxxkkS|.xxkkxxs|..xxxxs.' : '..LLLL..|.LxxxxL.|LxxxxxxS|LxxxxxxS|LkkxxkkS|LkkxxkkS|.xxkkxxs|..xxxxs.', { L: BONE[3], x: BONE[2], S: BONE[1], s: BONE[1], k: DP[0] });
+          // a leg bone shard lies beside it
+          if (r() < 0.6) { const bx = Math.floor(x + 9 + r() * 2); hl(im, bx, y0 + 3 + (q % 3), 3 + Math.floor(r() * 3), BONE[2]); } }
         continue;
       }
-      // two sub-rows of leg bones, 4 px each
       for (let sub = 0; sub < 2; sub++) {
-        const y1 = y0 + sub * 4; let x = Math.floor(r() * 10) + (c * 7 + sub * 9) % 8;
-        const total = 64 + x; let first = true;
+        const y1 = y0 + sub * 4; let x = Math.floor(r() * 16) + ((c * 7 + sub * 9 + (c % 2) * 6) % 10);
+        const total = 64 + x;
         while (x < total) {
-          const L = 14 + Math.floor(r() * 7), gap = 1 + (r() < 0.3 ? 1 : 0), tone = r() < 0.5 ? 0 : 1;
-          for (let i = 0; i < L; i++) {
-            const knob = i < 3 || i >= L - 3, hi = i === L - 1 || (i < 3 && i === 1);
-            for (let j = 0; j < 4; j++) {
-              if (knob) { if ((i === 0 || i === L - 1) && (j === 0 || j === 3)) continue; if ((i === 1 || i === L - 2) && j === 3 && false) continue; }
-              else if (j === 0 || j === 3) continue;
-              let t = tone; if (j === 0) t = tone + 1; else if (j === 3) t = tone - 1; else if (!knob && j === 2) t = tone - 1;
-              if (i === L - 3 && knob && j > 0) t += 0; P(im, x + i, y1 + j, idx(BN, Math.min(3, Math.max(0, t))));
-            }
-          }
+          const L = Math.min(total - x, 11 + Math.floor(r() * 13)), gap = 1 + (r() < 0.3 ? 1 : 0), tone = r() < 0.5 ? 1 : 2;
+          if (L >= 7) for (let i = 0; i < L; i++) { const knob = i < 3 || i >= L - 3;
+            for (let j = 0; j < 4; j++) { if (knob) { if ((i === 0 || i === L - 1) && (j === 0 || j === 3)) continue; } else if (j === 0 || j === 3) continue;
+              let t = tone; if (j === 0) t = tone + 1; else if (j === 3) t = tone - 1; else if (!knob && j === 2) t = tone - 1; P(im, x + i, y1 + j, BONE[Math.min(3, Math.max(0, t))]); } }
           x += L + gap;
         }
       }
     }
-    // a few bones are stained dark with age
-    for (let k = 0; k < 6; k++) { const x = Math.floor(r() * 56), y = [8, 12, 24, 28, 44, 52, 56][k % 7]; for (let i = 0; i < 5; i++) { const c = Gt(im, x + i, y + 1); if (BN.includes(c) && BN.indexOf(c) > 0) P(im, x + i, y + 1, BN[BN.indexOf(c) - 1]); } }
     return im;
   } },
 

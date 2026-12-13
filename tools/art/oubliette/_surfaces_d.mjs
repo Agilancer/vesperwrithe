@@ -27,26 +27,28 @@ export const STAIRS = [
   { k: 'stair_wet', title: 'Wet steps with a trickle', kind: 'stair', paint() {
     const im = new Img(64, 64);
     steps((y0, n) => {
-      for (let x = 0; x < 64; x++) { P(im, x, y0, ST[6]); P(im, x, y0 + 1, ST[4]); P(im, x, y0 + 2, ST[3]); P(im, x, y0 + 3, ST[3]); P(im, x, y0 + 4, ST[1]); P(im, x, y0 + 5, ST[0]); }
-      const gx = 8 + ((n * 19) % 40);
-      hl(im, gx, y0 + 1, 12, MI[2]); hl(im, gx + 2, y0 + 2, 7, MI[1]); hl(im, gx + 1, y0, 6, ST[7]);   // the film of water on the tread
-      for (let j = 0; j < 10; j++) for (let x = 0; x < 64; x++) { const lx = (x + n * 9) % 32; P(im, x, y0 + 6 + j, j === 9 || lx === 31 ? DP[0] : j === 0 ? DP[1] : DP[2] + 0); }
-      const rx = gx + 5; for (let j = 0; j < 9; j++) { P(im, rx, y0 + 6 + j, MI[1]); if (j % 3 < 2) P(im, rx + 1, y0 + 6 + j, MI[2]); }
-      for (let x = 0; x < 64; x++) if (hash(Math.floor(x / 6), n, 3) < 0.35) { P(im, x, y0 + 15, GR[2]); P(im, x, y0 + 14, GR[1]); }
+      for (let x = 0; x < 64; x++) { P(im, x, y0, ST[7]); P(im, x, y0 + 1, ST[6]); P(im, x, y0 + 2, ST[5]); P(im, x, y0 + 3, ST[4]); P(im, x, y0 + 4, ST[2]); P(im, x, y0 + 5, ST[0]); }
+      const gx = 6 + ((n * 19) % 40);
+      hl(im, gx, y0 + 1, 14, MI[2]); hl(im, gx + 2, y0 + 2, 8, MI[1]); hl(im, gx + 1, y0, 7, BN[1]);
+      for (let j = 0; j < 10; j++) for (let x = 0; x < 64; x++) { const lx = (x + n * 9) % 32; P(im, x, y0 + 6 + j, j === 9 || lx === 31 ? DP[0] : j === 0 ? DP[1] : j < 5 ? DP[2] : DP[1]); }
+      const rx = gx + 6; for (let j = 0; j < 9; j++) { P(im, rx, y0 + 6 + j, MI[1]); if (j % 3 < 2) P(im, rx + 1, y0 + 6 + j, MI[2]); }
+      for (let x = 0; x < 64; x++) if (hash(Math.floor(x / 6), n, 3) < 0.3) { P(im, x, y0 + 15, GR[2]); P(im, x, y0 + 14, GR[1]); }
     });
     return im;
   } },
 
-  { k: 'stair_spiral', title: 'Spiral stair treads', kind: 'stair', paint() {
+  { k: 'stair_spiral', title: 'Spiral stair round a newel', kind: 'stair', paint() {
     const im = new Img(64, 64);
     steps((y0, n) => {
-      for (let x = 0; x < 64; x++) { const sag = Math.round(Math.sin(((x + n * 11) % 32) / 32 * Math.PI) * 2);       // the nosing curves round the newel
-        for (let j = 0; j < 16; j++) { const y = y0 + j - 2 + sag; let c;
-          if (j < 1) c = ST[7]; else if (j < 4) c = ST[5]; else if (j === 4) c = ST[3]; else if (j === 5) c = ST[0]; else c = j > 12 ? DP[0] : j < 8 ? DP[2] : DP[1]; P(im, x, y, c); } }
-      // radial joints: they step round with each tread
-      for (let k = 0; k < 2; k++) { const x = (n * 9 + k * 32) % 64; for (let j = 0; j < 5; j++) P(im, x + (j >> 2), y0 + j - 1, ST[1]); }
-      for (let k = 0; k < 2; k++) { const x = (n * 9 + k * 32 + 16) % 64; for (let j = 6; j < 15; j++) P(im, x, y0 + j, DP[0]); }
+      for (let x = 0; x < 64; x++) { const side = x < 32 ? -1 : 1, sag = Math.round(Math.abs(Math.sin((x - 32) / 32 * Math.PI)) * 0) + (x < 32 ? Math.round((32 - x) / 32 * 3) : Math.round((x - 32) / 32 * -3)) ;
+        for (let j = 0; j < 16; j++) { const y = y0 + j + sag + (n % 2 ? 0 : 0); let c;
+          if (j === 0) c = ST[7]; else if (j < 4) c = ST[5]; else if (j === 4) c = ST[3]; else if (j === 5) c = ST[0]; else c = j < 9 ? DP[2] : j < 14 ? DP[1] : DP[0]; P(im, x, y, c); } }
+      // radial joints on the tread and a block joint in the riser
+      for (let k = 0; k < 3; k++) { const x = (n * 9 + k * 21) % 64; vl(im, x, y0 + 2, 3, ST[2]); }
     });
+    // the newel: a round stone post the steps wind round, lit on its right, with a drum joint every 16
+    for (let y = 0; y < 64; y++) for (let i = 0; i < 12; i++) { const u = (i + 0.5) / 12, t = u < 0.12 ? 1 : u < 0.3 ? 2 : u < 0.55 ? 3 : u < 0.8 ? 4 : u < 0.92 ? 5 : 3; P(im, 26 + i, y, y % 16 === 15 ? ST[0] : ST[t]); }
+    for (let y = 0; y < 64; y += 16) { hl(im, 25, y, 14, ST[5]); hl(im, 25, y + 1, 14, ST[3]); }
     return im;
   } },
 
@@ -62,15 +64,18 @@ export const STAIRS = [
     return im;
   } },
 
-  { k: 'stair_plank', title: 'Plank treads on stringers', kind: 'stair', paint() {
+  { k: 'stair_plank', title: 'Plank treads with riser boards', kind: 'stair', paint() {
     const im = new Img(64, 64);
     steps((y0, n) => {
-      for (let x = 0; x < 64; x++) { P(im, x, y0, WD[5]); P(im, x, y0 + 1, WD[4]); P(im, x, y0 + 2, WD[4]); P(im, x, y0 + 3, WD[3]); P(im, x, y0 + 4, WD[3]); P(im, x, y0 + 5, WD[1]); P(im, x, y0 + 6, WD[0]); }
-      const r = rnd(n + 60); for (let k = 0; k < 4; k++) hl(im, Math.floor(r() * 50), y0 + 2 + (k % 3), 6 + Math.floor(r() * 8), WD[2]);
-      const sx = (n * 23 + 9) % 64; vl(im, sx, y0 + 1, 5, WD[0]);
-      for (const nx of [sx + 4, (sx + 40) % 64]) { P(im, nx, y0 + 2, IR[4]); P(im, nx + 1, y0 + 2, IR[2]); }
-      for (let j = 7; j < 16; j++) for (let x = 0; x < 64; x++) P(im, x, y0 + j, j < 9 ? DP[0] : DP[1]);
-      for (const px of [(6 + n * 7) % 64, (38 + n * 7) % 64]) for (let j = 7; j < 16; j++) { P(im, px, y0 + j, WD[1]); P(im, px + 1, y0 + j, WD[3]); P(im, px + 2, y0 + j, WD[4]); P(im, px + 3, y0 + j, WD[0]); }
+      const jx = (n * 23 + 9) % 64;
+      for (let x = 0; x < 64; x++) { P(im, x, y0, WD[5]); for (let j = 1; j < 4; j++) P(im, x, y0 + j, WD[4]); P(im, x, y0 + 4, WD[3]); P(im, x, y0 + 5, WD[1]); P(im, x, y0 + 6, WD[0]); }
+      vl(im, jx, y0 + 1, 4, WD[0]); vl(im, (jx + 31) % 64, y0 + 1, 4, WD[0]);
+      const r = rnd(n + 60); for (let k = 0; k < 3; k++) hl(im, Math.floor(r() * 50), y0 + 2 + (k % 2), 6 + Math.floor(r() * 8), WD[3]);
+      for (const nx of [(jx + 3) % 64, (jx + 34) % 64]) { P(im, nx, y0 + 2, IR[4]); P(im, nx + 1, y0 + 2, IR[2]); }
+      // riser: two horizontal boards, nailed, the upper in the tread's shadow
+      for (let x = 0; x < 64; x++) { for (let j = 7; j < 16; j++) { const board = j < 12 ? 0 : 1; P(im, x, y0 + j, j === 11 || j === 15 ? WD[0] : j === 7 ? WD[0] : (j < 9 ? WD[1] : WD[2])); } }
+      for (let x = 0; x < 64; x += 16) { const nx = (x + n * 5) % 64; P(im, nx, y0 + 9, IR[3]); P(im, nx + 1, y0 + 9, IR[1]); P(im, nx, y0 + 13, IR[3]); P(im, nx + 1, y0 + 13, IR[1]); }
+      hl(im, (jx + 10) % 64, y0 + 10, 9, WD[3]); hl(im, (jx + 40) % 64, y0 + 14, 7, WD[3]);
     });
     return im;
   } },

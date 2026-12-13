@@ -45,10 +45,10 @@ export const FLOORS = [
 
   { k: 'sunk_cobbles', title: 'Sunken cobbles in mud', kind: 'floor', paint() {
     const im = canvas(DT, 1), r = rnd(31), S = [];
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) S.push([(i + 0.5 + (j & 1 ? 0.5 : 0) + (r() - 0.5) * 0.2) * 16, (j + 0.5 + (r() - 0.5) * 0.2) * 16, 6.4 + r() * 1.2, 5.4 + r() * 1.0]);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) S.push([(i + 0.5 + (j & 1 ? 0.5 : 0) + (r() - 0.5) * 0.6) * 16, (j + 0.5 + (r() - 0.5) * 0.6) * 16, 5.2 + r() * 2.6, 4.4 + r() * 2.0]);
+    S.sort((a, b) => a[1] - b[1]);
     for (const [cx, cy, rx, ry] of S) for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = u * u + v * v; if (d > 1) continue;
-      let t = 3 + (v < -0.4 ? 1 : v > 0.55 ? -1 : 0) + (u > 0.45 ? 1 : u < -0.6 ? -1 : 0); if (d > 0.72) t -= 1; P(im, x, y, idx(ST, Math.max(1, t) )); }
-    // water lying in the mud between: pale glints
+      let t = 3 + (v < -0.4 ? 1 : v > 0.55 ? -1 : 0) + (u > 0.45 ? 1 : u < -0.6 ? -1 : 0); if (d > 0.72) t -= 1; P(im, x, y, idx(ST, Math.max(1, t))); }
     for (let k = 0; k < 9; k++) { const x = Math.floor(r() * 64), y = Math.floor(r() * 64); if (Gt(im, x, y) === DT[1]) { hl(im, x, y, 3, WA[2]); hl(im, x + 1, y, 1, MI[2]); } }
     return im;
   } },
@@ -66,35 +66,26 @@ export const FLOORS = [
   } },
 
   { k: 'plank_pit', title: 'Planks over a pit', kind: 'floor', paint() {
+    const PL = [WD[1], WD[2], WD[2], WD[3]];   // dulled: nothing here is brighter than the stone
     const im = canvas(DP, 0);
-    // boards 6 px, a 2 px black gap between; the joist and a rope show in the gaps
-    for (let c = 0; c < 8; c++) { const y0 = c * 8, off = Math.floor(hash(c, 1, 3) * 40);
-      for (let x = 0; x < 64; x++) { const lx = (x + off) % 40, butt = lx === 0 || lx === 39 && false; 
-        for (let j = 0; j < 6; j++) { let t = j === 0 ? 5 : j === 1 ? 4 : j === 5 ? 2 : 3; if (lx === 39) t = 1; if (hash(Math.floor((x + off) / 40), c, 4) < 0.25) t -= 1; P(im, x, y0 + j, idx(WD, t)); }
-        P(im, x, y0 + 6, WD[0]); P(im, x, y0 + 7, DP[0]); }
-      // grain
-      const r = rnd(c + 40); for (let k = 0; k < 3; k++) hl(im, Math.floor(r() * 56), y0 + 2 + Math.floor(r() * 3), 5 + Math.floor(r() * 6), WD[2]);
-      // nails
-      for (const nx of [(off * 3) % 64, (off * 3 + 32) % 64]) { P(im, nx, y0 + 2, IR[4]); P(im, nx + 1, y0 + 2, IR[2]); }
+    // boards 16 px wide across, 7 px thick with a 1 px black gap; each course its own joints and seams
+    for (let c = 0; c < 8; c++) { const y0 = c * 8, off = Math.floor(hash(c, 1, 3) * 64), ln = 24 + Math.floor(hash(c, 2, 3) * 20);
+      for (let x = 0; x < 64; x++) { const lx = (x + off) % ln, bid = Math.floor((x + off) / ln);
+        for (let j = 0; j < 7; j++) { let t = j === 0 ? 3 : j === 6 ? 0 : j === 1 ? 2 : 1 + (hash(bid, c, 4) < 0.35 ? 0 : 1); if (lx === ln - 1) t = 0; P(im, x, y0 + j, PL[Math.max(0, t)]); }
+        P(im, x, y0 + 7, DP[0]); }
+      const r = rnd(c + 40); for (let k = 0; k < 2; k++) hl(im, Math.floor(r() * 56), y0 + 2 + Math.floor(r() * 3), 5 + Math.floor(r() * 6), PL[0]);
+      for (const nx of [(off * 3) % 64, (off * 3 + 21) % 64]) { P(im, nx, y0 + 2, IR[3]); P(im, nx + 1, y0 + 2, IR[1]); }
     }
-    // the gaps: a joist glimpsed below at two gaps, a rope in one; far down, a pale bone
-    for (const c of [1, 4]) for (let x = 0; x < 64; x++) { P(im, x, c * 8 + 7, WD[1]); }
-    for (let x = 6; x < 24; x++) P(im, x, 6 * 8 + 7, x % 3 === 0 ? RG[1] : RG[3]);
-    hl(im, 44, 3 * 8 + 7, 5, BN[1]);
-    // a split board: a long crack with a splintered end
-    crack(im, 38, 17, 14, WD[0], 4, { dx: 1, dy: 0, side: 0.3 }); hl(im, 38, 19, 3, WD[5]);
+    crack(im, 38, 18, 14, DP[0], 4, { dx: 1, dy: 0, side: 0.3 });
     return im;
   } },
 
   { k: 'slimed_slabs', title: 'Slimed slabs', kind: 'floor', paint() {
-    const im = canvas(GR, 2), rows = genRows(141, [16, 14, 18, 16], 16, 28, 5), bl = layout(rows);
+    const im = canvas(GR, 1), rows = genRows(141, [16, 14, 18, 16], 16, 28, 5), bl = layout(rows);
     for (const b of bl) { blk(im, b, ST, 2 + (hash(b.id, 1, 7) < 0.4 ? 1 : 0), { J: 1, mw: 2, mh: 2, jr: GR, hi: 2, hi2: 0, t: (i, j) => { const n = fb(b.x + i, b.y + j, 9, 4); return n > 0.64 ? 1 : n < 0.3 ? -1 : 0; } });
-      // slime pooled at a low corner of the slab and rimmed
-      if (hash(b.id, 2, 7) < 0.6) { const x = b.x + b.w - 9, y = b.y + b.h - 6; blob(im, x, y, '.xxxx.|xxxxxx|.xxxx.', GR[3]); hl(im, x + 1, y, 3, GR[4]); } }
-    // joints: wet green; a bright glint on top
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (Gt(im, x, y) === GR[1] && (x * 7 + y * 3) % 11 < 3) P(im, x, y, GR[3]);
-    // a drag trail across slabs: two pale-green lines
-    for (let x = 0; x < 38; x++) { const y = 28 + Math.round(Math.sin(x / 6) * 2); const c = Gt(im, x + 8, y); P(im, x + 8, y, GR[4]); P(im, x + 8, y + 1, GR[2]); }
+      if (hash(b.id, 2, 7) < 0.25) { const x = b.x + b.w - 9, y = b.y + b.h - 6; blob(im, x, y, '.xxxx.|xxxxxx|.xxxx.', GR[2]); hl(im, x + 1, y, 3, GR[3]); } }
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (Gt(im, x, y) === GR[1] && (x * 7 + y * 3) % 11 < 2) P(im, x, y, GR[2]);
+    for (let x = 0; x < 30; x++) { const y = 28 + Math.round(Math.sin(x / 6) * 2); P(im, x + 8, y, GR[3]); P(im, x + 8, y + 1, GR[2]); }
     return im;
   } },
 
@@ -116,14 +107,12 @@ export const FLOORS = [
   } },
 
   { k: 'bone_dust', title: 'Bone dust and shards', kind: 'floor', paint() {
-    const im = new Img(64, 64), R = [DT[0], DT[1], DT[2], DT[3]];
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = fb(x, y, 21, 4); im.d[y * 64 + x] = n > 0.62 ? BN[0] : n > 0.5 ? DT[2] : n > 0.3 ? DT[1] : DT[0]; }
-    const src = Img.from(im); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (src.d[y * 64 + x] === BN[0] && src.d[M(y - 1) * 64 + x] !== BN[0]) im.d[y * 64 + x] = BN[1];
+    const im = new Img(64, 64);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = fb(x, y, 21, 4); im.d[y * 64 + x] = n > 0.78 ? DT[2] : n > 0.5 ? DT[1] : DT[0]; }
     const r = rnd(8);
-    for (let k = 0; k < 11; k++) { const x = Math.floor(r() * 60), y = Math.floor(r() * 60), L = 3 + Math.floor(r() * 5), s = r() < 0.5 ? -1 : 1; for (let i = 0; i < L; i++) { P(im, x + i, y + Math.round(i * s * 0.4), BN[3]); P(im, x + i, y + 1 + Math.round(i * s * 0.4), BN[1]); } }
-    // a rib arc and a few teeth
+    for (let k = 0; k < 11; k++) { const x = Math.floor(r() * 60), y = Math.floor(r() * 60), L = 3 + Math.floor(r() * 5), s = r() < 0.5 ? -1 : 1; for (let i = 0; i < L; i++) { P(im, x + i, y + Math.round(i * s * 0.4), BN[2]); P(im, x + i, y + 1 + Math.round(i * s * 0.4), BN[0]); } }
     for (let i = 0; i < 12; i++) { const y = 40 - Math.round(Math.sqrt(Math.max(0, 36 - (i - 6) ** 2)) * 0.9); P(im, 10 + i, y, BN[2]); P(im, 10 + i, y + 1, BN[0]); }
-    for (const [x, y] of [[44, 30], [47, 33], [52, 28]]) { blob(im, x, y, 'xx|xx', BN[3]); P(im, x, y + 1, BN[1]); }
+    for (const [x, y] of [[44, 30], [47, 33], [52, 28]]) { blob(im, x, y, 'xx|xx', BN[2]); P(im, x, y + 1, BN[0]); }
     return im;
   } },
 ];

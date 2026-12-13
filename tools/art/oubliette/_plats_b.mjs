@@ -27,12 +27,16 @@ export function partB() {
     for (const x of [3, W - 6]) eye(img, x, 10); eye(img, Math.floor(W / 2) - 1, 10);
   }, { chain: true }));
   k.push(mk('stocksbeam', 'Stocks beam with a hasp', 26, OL, (img, n, W, T) => {
-    plank(img, W, 0, 6, 4, 4); for (let x = 0; x < W; x++) { img.px(x, 5, Wd[1]); }
-    for (let x = 0; x < W; x++) for (let y = 6; y < 12; y++) img.px(x, y, Wd[y === 6 ? 0 : y > 9 ? 1 : 2]);
-    T((x0) => { for (let i = 3; i < 13; i++) for (let y = 6; y < 12; y++) { const dx = i - 7.5, hole = (dx * dx) / 12 + ((y - 6) ** 2) / 20 < 1 && y > 6; if (y === 6 ? (i > 4 && i < 11) : hole) img.px(x0 + i, y, Dp[0]); } });
-    for (const x of [0, W - 5]) for (let y = 0; y < 26; y++) for (let i = 0; i < 5; i++) img.px(x + i, y, idx(Wd, y < 12 ? 3 : 3) + 0 === 0 ? Wd[2] : (i === 0 ? Wd[1] : i === 4 ? Wd[4] : Wd[3]));
-    // hasp and lock with a stamped bell
-    const lx = W - 9; for (let y = 5; y < 11; y++) for (let i = 0; i < 4; i++) img.px(lx + i, y, I[y === 5 ? 5 : i === 0 ? 2 : 3]); img.px(lx + 1, 7, I[0]); img.px(lx + 2, 8, I[5]);
+    // the hinged top board
+    plank(img, W, 0, 5, 4, 4); for (let x = 0; x < W; x++) { img.px(x, 5, Wd[0]); }
+    // the fixed lower board with half-round notches; the hinge side is on the left
+    for (let x = 0; x < W; x++) for (let y = 6; y < 12; y++) img.px(x, y, Wd[y === 6 ? 1 : y > 9 ? 1 : 2]);
+    T((x0) => { for (let i = 3; i < 13; i++) for (let y = 5; y < 12; y++) { const dx = i - 7.5, hole = (dx * dx) / 12 + ((y - 5) ** 2) / 22 < 1; if (hole) img.px(x0 + i, y, Dp[0]); }
+      img.px(x0 + 3, 7, Wd[5]); img.px(x0 + 12, 7, Wd[5]); img.px(x0 + 4, 6, Wd[5]); img.px(x0 + 11, 6, Wd[5]); });
+    for (const x of [0, W - 5]) for (let y = 0; y < 26; y++) for (let i = 0; i < 5; i++) img.px(x + i, y, i === 0 ? Wd[1] : i === 4 ? Wd[4] : Wd[3]);
+    // hinge pins: two iron knuckles on the left post, through both boards
+    for (const y of [1, 8]) { for (let j = 0; j < 4; j++) { img.px(1, y + j, I[3]); img.px(2, y + j, I[5]); img.px(3, y + j, I[1]); } }
+    const lx = W - 9; for (let y = 2; y < 11; y++) for (let i = 0; i < 4; i++) img.px(lx + i, y, I[i === 0 ? 2 : y === 2 ? 5 : 3]); img.px(lx + 1, 8, I[0]); img.px(lx + 2, 9, I[5]); img.px(lx + 1, 5, I[1]); img.px(lx + 2, 5, I[4]);
   }));
   k.push(mk('toolbench', 'Bench with tools on its shelf', 26, OL, (img, n, W, T) => {
     plank(img, W, 0, 5, 4, 5); fillR(img, 0, W, 5, [1, 0], Wd);
@@ -52,15 +56,17 @@ export function partB() {
     if (n === 1) head(8, 11);
     for (let x = 0; x < W; x++) img.px(x, 3, Wd[0]);
   }));
-  k.push(mk('cartbed', 'Cart bed on a spoked wheel', 32, OL, (img, n, W, T) => {
+  k.push(mk('cartbed', 'Cart bed on a spoked wheel', 24, OL, (img, n, W, T) => {
     plank(img, W, 0, 5, 3, 7); for (let x = 0; x < W; x++) { img.px(x, 5, I[2]); img.px(x, 6, I[1]); }
     for (let x = 4; x < W - 4; x += 8) { img.px(x, 1, I[4]); img.px(x + 1, 1, I[2]); }
-    const wheel = (cx) => { const cy = 18, R = 12;
-      for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > R || d < R - 2.2) continue; img.px(cx + x, cy + y, d > R - 1 ? I[2] : Wd[3] ); }
-      for (let a = 0; a < 8; a++) { const th = a * Math.PI / 4 + 0.2; for (let r = 3; r < R - 2; r++) { const x = Math.round(Math.cos(th) * r - 0.5), y = Math.round(Math.sin(th) * r - 0.5); img.px(cx + x, cy + y, Wd[x > 0 ? 4 : 2]); } }
-      for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 5) img.px(cx + x, cy + y, y < 0 ? Wd[4] : Wd[2]); img.px(cx, cy, I[4]); };
-    wheel(n === 1 ? 8 : 10); if (n > 1) wheel(W - 11);
-    for (let y = 7; y < 12; y++) for (const x of n === 1 ? [3, 12] : [2, W - 3]) img.px(x, y, Wd[2]);
+    // the axle beam under the bed and a rail along its lower edge between the wheels
+    for (let x = 0; x < W; x++) { img.px(x, 8, Wd[4]); img.px(x, 9, Wd[3]); img.px(x, 10, Wd[1]); }
+    for (let x = 0; x < W; x++) { img.px(x, 7, Wd[0]); }
+    const wheel = (cx) => { const cy = 15, R = 7.6;
+      for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > R || d < R - 1.8) continue; img.px(cx + x, cy + y, d > R - 1 ? I[2] : Wd[3]); }
+      for (let a = 0; a < 8; a++) { const th = a * Math.PI / 4 + 0.2; for (let r = 2; r < 6; r++) { const x = Math.round(Math.cos(th) * r - 0.5), y = Math.round(Math.sin(th) * r - 0.5); img.px(cx + x, cy + y, Wd[x > 0 ? 4 : 2]); } }
+      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) img.px(cx + x, cy + y, y < 0 ? Wd[4] : Wd[2]); img.px(cx, cy, I[4]); };
+    if (n === 1) wheel(8); else { wheel(8); wheel(W - 8); }
   }));
   k.push(mk('scaffold', 'Rotted scaffold on putlogs', 34, OL, (img, n, W, T) => {
     plank(img, W, 0, 4, 3, 8); for (let x = 0; x < W; x++) if (hash(x >> 3, 2, 8) < 0.2) img.px(x, 2, Wd[1]);
@@ -78,10 +84,13 @@ export function partB() {
     for (let x = 6; x < W - 6; x++) { img.px(x, 18, Wd[2]); img.px(x, 19, Wd[0]); }
   }));
   k.push(mk('haybale', 'Straw bales, twine-tied', 28, OL, (img, n, W, T) => {
-    for (let y = 0; y < 28; y++) for (let x = 0; x < W; x++) { const r = y < 14 ? 0 : 1; let c = y % 14 === 0 && y ? Rg[0] : idx(Rg, (y % 14 === 1 ? 2 : (x + y * 3 + (hash(x >> 1, y, 3) < 0.3 ? 1 : 0)) % 5 < 2 ? 1 : 2)); if (y === 0) c = Rg[3]; img.px(x, y, c); }
-    for (const x of T.length ? [] : []) img.px(x, 0, Rg[3]);
-    T((x0) => { for (const dx of [4, 11]) for (let y = 0; y < 28; y++) if (y % 14) { img.px(x0 + dx, y, Wd[3]); img.px(x0 + dx + 1, y, Wd[1]); } });
-    for (let x = 0; x < W; x += 5) if (hash(x, 1, 1) < 0.5) { img.px(x, 14, Rg[0]); img.px(x + 1, 14, Rg[0]); }
+    const S = [Rg[1], Rg[2], Rg[3], Z.ragB[3]];
+    for (let y = 0; y < 28; y++) for (let x = 0; x < W; x++) { const seam = y === 13 || y === 14; let c = seam ? Rg[0] : (hash(x >> 1, y >> 0, 3) < 0.35 ? Rg[1] : hash((x + y) >> 2, y, 9) < 0.4 ? Rg[3] : Rg[2]); img.px(x, y, c); }
+    for (let x = 0; x < W; x++) { img.px(x, 0, Rg[3]); img.px(x, 1, hash(x >> 1, 1, 2) < 0.5 ? Rg[3] : Rg[2]); }
+    // loose stalks standing proud of the edges, tan and lit
+    for (let y = 2; y < 28; y += 3) for (let x = 0; x < W; x += 1) if (hash(x, y, 17) < 0.07) { img.px(x, y, Rg[3]); img.px(x + 1, y, Rg[3]); }
+    T((x0) => { for (const dx of [4, 11]) for (let y = 0; y < 28; y++) if (y !== 13 && y !== 14) { img.px(x0 + dx, y, Wd[3]); img.px(x0 + dx + 1, y, Wd[1]); } });
+    for (const x of [0, W - 1]) for (let y = 1; y < 28; y++) img.px(x, y, Rg[0]);
   }));
   return k;
 }

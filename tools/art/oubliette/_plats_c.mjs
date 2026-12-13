@@ -55,20 +55,27 @@ export function partC() {
     for (let x = 3; x < W - 2; x += 6) { img.px(x, 6, I[5]); img.px(x + 1, 6, I[3]); }
     for (const x of [2, W - 5]) eye(img, x, 1);
   }, { chain: true }));
-  k.push(mk('sewerpipe', 'Cast-iron pipe on stone saddles', 22, OL, (img, n, W, T) => {
+  k.push(mk('sewerpipe', 'Cast-iron pipe, strapped to cradle posts', 24, OL, (img, n, W, T) => {
     for (let x = 0; x < W; x++) for (let y = 0; y < 14; y++) { const u = y / 13; img.px(x, y, idx(I, y === 0 ? 5 : u < 0.25 ? 4 : u < 0.55 ? 3 : u < 0.8 ? 2 : 1)); }
-    T((x0) => { for (const dx of [0, 15]) for (let y = 0; y < 14; y++) { img.px(x0 + dx, y, I[y < 2 ? 4 : 1]); }
-      for (let y = 1; y < 13; y += 4) { img.px(x0 + 3, y, I[5]); img.px(x0 + 4, y, I[3]); } });
-    for (let x = 4; x < W - 3; x += 11) { for (let j = 3; j < 9; j++) img.px(x, j, Ru[j % 2]); }
-    for (const cx of n === 1 ? [8] : [4, W - 5]) { for (let y = 14; y < 22; y++) for (let i = -3; i < 4; i++) { if (y < 16 && Math.abs(i) > 3) continue; img.px(cx + i, y, y === 14 ? St[1] : St[i < -1 ? 2 : i > 1 ? 4 : 3]); } for (let i = -4; i < 5; i++) img.px(cx + i, 13, I[3]); }
+    T((x0) => { for (const dx of [0, 15]) for (let y = 0; y < 14; y++) img.px(x0 + dx, y, I[y < 2 ? 4 : 1]); for (let y = 1; y < 13; y += 4) { img.px(x0 + 3, y, I[5]); img.px(x0 + 4, y, I[3]); } });
+    for (let x = 4; x < W - 3; x += 11) for (let j = 3; j < 9; j++) img.px(x, j, Ru[j % 2]);
+    for (const cx of n === 1 ? [8] : [5, W - 6]) {
+      for (let y = 0; y < 14; y++) for (let i = -2; i < 3; i++) img.px(cx + i, y, y === 0 ? I[5] : i === 2 ? I[4] : i === -2 ? I[1] : I[2]);   // the strap round the pipe
+      img.px(cx - 3, 4, I[5]); img.px(cx + 3, 4, I[5]); img.px(cx - 3, 9, I[5]); img.px(cx + 3, 9, I[5]);                                   // its bolts
+      for (let y = 14; y < 24; y++) for (let i = -4; i < 5; i++) img.px(cx + i, y, y === 14 ? Wd[4] : Wd[i < -2 ? 1 : i > 2 ? 4 : 3]);   // the oak cradle post
+      for (let i = -5; i < 6; i++) { img.px(cx + i, 22, I[3]); img.px(cx + i, 23, I[1]); } img.px(cx - 3, 22, I[5]); img.px(cx + 3, 22, I[5]);   // its iron foot plate and bolts
+    }
   }));
-  k.push(mk('winchdrum', 'Oak drum with wound chain', 22, OL, (img, n, W, T) => {
+  k.push(mk('winchdrum', 'Oak winch drum on bearing posts', 24, OL, (img, n, W, T) => {
     for (let x = 0; x < W; x++) for (let y = 0; y < 14; y++) { const u = y / 13; img.px(x, y, idx(Wd, y === 0 ? 5 : u < 0.3 ? 4 : u < 0.6 ? 3 : u < 0.85 ? 2 : 1)); }
-    for (let x = 1; x < W - 1; x += 3) { for (let y = 1; y < 13; y++) img.px(x, y, I[y < 4 ? 4 : y < 9 ? 3 : 1]); img.px(x + 1, 6, I[2]); }
-    for (const x of [0, W - 3]) for (let y = 0; y < 22; y++) for (let i = 0; i < 3; i++) if (y < 15 || true) img.px(x + i, y, y < 14 && (i === 1) ? I[3] : I[y < 2 ? 5 : i === 2 ? 4 : i === 0 ? 2 : 3]);
-    for (let y = 14; y < 22; y++) for (let x = 3; x < 6; x++) if (n > 1) img.px(W - 6 + x - 3, y, Wd[1]);
-    for (let a = 0; a < 6; a++) img.px(W - 8 + (a % 2) * 4, 14 + a, I[4]);
-    for (let y = 14; y < 18; y++) { img.px(1, y, I[1]); }
+    // chain wound on the drum, link by link
+    for (let x = 5; x < W - 5; x += 3) { for (let y = 1; y < 13; y++) img.px(x, y, I[y < 4 ? 4 : y < 9 ? 3 : 1]); img.px(x + 1, 6, I[2]); }
+    // iron end plates with the axle stub through them
+    for (const x of [0, W - 3]) { for (let y = 0; y < 14; y++) for (let i = 0; i < 3; i++) img.px(x + i, y, I[y < 1 ? 5 : i === 2 ? 4 : i === 0 ? 2 : 3]); }
+    // ratchet wheel at the left, pawl on the post
+    for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y), a = Math.atan2(y, x), tooth = d < 5.6 && d > 3 + (Math.cos(a * 6) > 0.4 ? 1.3 : 0); if (d < 4.4 || (d < 5.6 && Math.cos(a * 6) > 0.4)) img.px(5 + x, 7 + y, d < 2 ? Wd[0] : I[x - y > 2 ? 4 : 2]); }
+    for (const cx of [3, W - 6]) { for (let y = 14; y < 24; y++) for (let i = 0; i < 5; i++) img.px(cx + i, y, Wd[i === 0 ? 1 : i === 4 ? 4 : 3]); for (let i = 0; i < 6; i++) { img.px(cx - 1 + i, 12, I[i === 5 ? 3 : 4]); img.px(cx - 1 + i, 13, I[2]); } img.px(cx + 1, 17, I[4]); img.px(cx + 3, 20, I[4]); }
+    for (let i = 0; i < 4; i++) { img.px(9 + i, 14 + i, I[4]); img.px(10 + i, 14 + i, I[2]); }
   }));
   k.push(mk('bracketshelf', 'Plank shelf on wall knees', 24, OL, (img, n, W, T) => {
     for (let x = 0; x < W; x++) for (let y = 0; y < 5; y++) img.px(x, y, idx(Wd, y === 0 ? 5 : y === 4 ? 2 : 4)); for (let x = 0; x < W; x++) if (x % 16 === 15) for (let y = 0; y < 5; y++) img.px(x, y, Wd[0]);

@@ -27,7 +27,7 @@ export const CEILINGS = [
       const n = fb(x, y, 13, 6); let t = 2 + (n > 0.62 ? 1 : n < 0.34 ? -1 : 0);
       // rubble webs: a course line every 6 px parallel to the nearest groin
       const course = (da < db ? b : a); if (d > 4.5 && (Math.floor(course / 5) % 2 === 0) && course % 5 === 4) t = 0;
-      if (d < 1.4) t = 6; else if (d < 3.2) t = 5; else if (d < 4.2) t = 1;
+      if (d < 1.1) t = 5; else if (d < 2.4) t = 3; else if (d < 3.4) t = 1;
       // light from the upper right: the groin running up-right is lit more
       if (d < 2.2 && db < da) t -= 1;
       im.d[y * 64 + x] = idx(ST, t);
@@ -36,18 +36,14 @@ export const CEILINGS = [
     return im;
   } },
 
-  { k: 'rock_roots', title: 'Rock ceiling with roots', kind: 'ceiling', paint() {
-    const im = new Img(64, 64), R = [DP[0], DP[1], DP[2], DP[3], DP[4], ST[2]], S = [], r = rnd(27);
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) S.push([(i + 0.5 + (j & 1 ? 0.5 : 0) + (r() - 0.5) * 0.5) * 16, (j + 0.5 + (r() - 0.5) * 0.5) * 16, Math.floor(r() * 4)]);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { let d1 = 1e9, d2 = 1e9, id = 0; for (let s = 0; s < S.length; s++) { let dx = x - S[s][0], dy = y - S[s][1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64; const d = Math.hypot(dx * 0.8, dy); if (d < d1) { d2 = d1; d1 = d; id = s; } else if (d < d2) d2 = d; }
-      im.d[y * 64 + x] = d2 - d1 < 1.1 ? R[0] : R[2 + (S[id][2] === 3 ? 2 : S[id][2] % 2) - (d2 - d1 < 2.2 ? 1 : 0)]; }
-    // roots: thick ones creeping across (wrapping), a lit upper edge, hair roots dropping
+  { k: 'rock_roots', title: 'Masonry ceiling with roots', kind: 'ceiling', paint() {
+    const im = canvas(DP, 1), bl = layout(genRows(207, Array(8).fill(8), 12, 22, 5));
+    for (const b of bl) blk(im, b, ST, 2 + (hash(b.id, 1, 2) < 0.3 ? 1 : 0) - (hash(b.id, 2, 2) < 0.2 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 1, w: 1, lo: 1, t: (i, j) => (fb(b.x + i, b.y + j, 6, 4) > 0.66 ? 1 : 0) });
     const root = (x0, y0, amp, ph, thick) => { for (let x = 0; x < 64; x++) { const y = Math.round(y0 + Math.sin((x / 64) * Math.PI * 2 + ph) * amp + Math.sin((x / 64) * Math.PI * 6 + ph) * 1.2);
-      for (let j = 0; j < thick; j++) P(im, x, y + j, idx(BK, j === 0 ? 4 : j === thick - 1 ? 1 : 3 - (j > thick / 2 ? 1 : 0))); if (x % 13 === 5) for (let h = 1; h < 5 + (x % 3) * 2; h++) P(im, x + (h > 3 ? 1 : 0), y + thick - 1 + h, BK[h > 4 ? 1 : 2]); } };
-    root(16, 6, 4, 0.4, 4); root(44, 5, 3, 2.2, 3);
-    for (let j = 0; j < 22; j++) { const x = 8 + Math.round(Math.sin(j / 4) * 1.5); P(im, x, 8 + j, R[0]); }
-    for (let j = 0; j < 12; j++) P(im, 52, 12 + j, R[0]);
-    P(im, 52, 24, MI[2]); P(im, 52, 25, MI[2]);
+      for (let j = 0; j < thick; j++) P(im, x, y + j, idx(BK, j === 0 ? 4 : j === thick - 1 ? 1 : 3 - (j > thick / 2 ? 1 : 0))); if (x % 11 === 5) for (let h = 1; h < 4 + (x % 3) * 2; h++) P(im, x, y + thick - 1 + h, BK[h > 3 ? 1 : 2]); } };
+    root(14, 8, 3, 0.4, 3); root(44, 6, 3, 2.2, 3);
+    for (let j = 0; j < 16; j++) { P(im, 8 + Math.round(Math.sin(j / 4)), 24 + j, MI[1]); }
+    P(im, 8, 41, MI[2]); P(im, 8, 42, MI[2]);
     return im;
   } },
 
@@ -65,15 +61,14 @@ export const CEILINGS = [
     return im;
   } },
 
-  { k: 'iron_saltire', title: 'Brick vault with iron saltires', kind: 'ceiling', paint() {
-    const im = canvas(HL, 1), bl = layout(Array.from({ length: 16 }, (_, r) => [4, Array(8).fill(8), (r % 2) * 4]));
-    for (const b of bl) blk(im, b, HL, 2 + (hash(b.id, 1, 4) < 0.3 ? 1 : 0) - (hash(b.id, 2, 4) < 0.15 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 0, w: 0, lo: 0 });
-    // saltire straps: two flat bars crossing, 4 px wide, period 64 (one cross at centre, one on the corner)
-    const bar = (x, y, d) => { const a = ((x + d * y) % 64 + 64) % 64; return Math.min(a, 64 - a); };
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const da = bar(x, y, 1) , db = bar(x, y, -1); const d = Math.min(da, db);
-      if (d < 3) { const lit = (da < db) ? 0 : 1; P(im, x, y, d === 0 ? IR[5] : d === 1 ? IR[3] : IR[1]); if (d === 0 && lit) P(im, x, y, IR[4]); } }
-    for (const [x, y] of [[0, 0], [32, 32], [0, 32], [32, 0]]) { rect(im, x - 2, y - 2, 4, 4, IR[4]); P(im, x, y - 2, IR[5]); P(im, x + 1, y - 2, IR[5]); P(im, x - 2, y + 1, IR[1]); P(im, x - 1, y + 1, IR[1]); }
-    for (let k = 0; k < 6; k++) { const x = 8 + k * 9 % 56, y = 14 + (k * 23) % 40; if (Gt(im, x, y) !== IR[1]) { vl(im, x, y, 4, RU[0]); } }
+  { k: 'iron_saltire', title: 'Brick vault with iron tie bars', kind: 'ceiling', paint() {
+    const im = canvas(HL, 1), bl = layout(Array.from({ length: 8 }, (_, r) => [8, [16, 16, 16, 16], (r % 2) * 8 + (r > 3 ? 3 : 0)]));
+    for (const b of bl) blk(im, b, HL, 2 + (hash(b.id, 1, 4) < 0.3 ? 1 : 0) - (hash(b.id, 2, 4) < 0.15 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 1, w: 0, lo: 1, t: (i, j) => (fb(b.x + i, b.y + j, 4, 4) > 0.66 ? -1 : 0) });
+    // tie bars: flat iron straps across the vault every 32 px, riveted every 8, a hook-eye where they cross a rib
+    for (const y0 of [6, 38]) { for (let j = 0; j < 6; j++) for (let x = 0; x < 64; x++) P(im, x, y0 + j, IR[j === 0 ? 5 : j === 1 ? 4 : j < 4 ? 3 : j === 4 ? 1 : 0]);
+      for (let x = 3; x < 64; x += 8) { P(im, x, y0 + 2, IR[5]); P(im, x + 1, y0 + 2, IR[4]); P(im, x, y0 + 3, IR[1]); P(im, x + 1, y0 + 3, IR[2]); }
+      for (let x = 4 + (y0 > 20 ? 9 : 0); x < 64; x += 24) { vl(im, x, y0 + 6, 5, RU[0]); } }
+    rect(im, 24, 14, 6, 6, (i, j) => (j === 0 ? IR[4] : i === 5 ? IR[3] : IR[2])); rect(im, 26, 16, 2, 2, IR[0]);
     return im;
   } },
 ];
