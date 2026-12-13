@@ -39,9 +39,9 @@ const gnaw = (img) => {
   for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) { const bite = Math.hypot(x - 20, y - 20) < 11 + (hash(x >> 1, y >> 1, 3) > 0.6 ? 1 : 0) + (x + y) % 3 * 0.3; if (bite) continue; if (x > 3 && y > 3 && x < 20 && y < 20 && Math.hypot(x - 20, y - 20) < 13.5) img.px(x, y, OK[5]); else img.px(x, y, OK[y < 3 ? 4 : x < 3 ? 2 : (x >> 2) % 2 ? 3 : 4]); }
   for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) if (img.a(x, y) && ((x + y) % 4 === 0) && img.get(x, y) === OK[5]) img.px(x, y, OK[4]);
   for (const [x, y] of [[3, 19], [6, 19], [9, 18], [12, 19], [1, 17]]) img.px(x, y, OK[5]); done(img); };
-const G3 = { C: ['111', '100', '100', '100', '111'], 4: ['101', '101', '111', '001', '001'], 7: ['111', '001', '010', '010', '010'] };
+const G3 = { 1: ['010', '110', '010', '010', '111'], C: ['111', '100', '100', '100', '111'], 4: ['101', '101', '111', '001', '001'], 7: ['111', '001', '010', '010', '010'] };
 const chalk = (img) => {
-  let ox = 1; for (const ch of 'C47') { G3[ch].forEach((row, j) => { for (let i = 0; i < 3; i++) if (row[i] === '1') for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) if (hash(ox + i * 2 + a, j * 2 + b, 4) > 0.18) img.px(ox + i * 2 + a, 1 + j * 2 + b, hash(i, j, ox) > 0.5 ? WX[2] : WX[1]); }); ox += 8; }
+  let ox = 5; for (const ch of '14') { G3[ch].forEach((row, j) => { for (let i = 0; i < 3; i++) if (row[i] === '1') for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) if (hash(ox + i * 2 + a, j * 2 + b, 4) > 0.07) img.px(ox + i * 2 + a, 1 + j * 2 + b, hash(i, j, ox) > 0.5 ? WX[2] : WX[1]); }); ox += 8; }
   for (let x = 0; x < 22; x++) if (hash(x, 3) > 0.7) img.px(x, 11, WX[0]); for (const [x, y] of [[7, 11], [15, 11], [22, 5], [0, 4]]) img.px(x, y, WX[0]); };
 const prints = (img) => {
   const foot = (x, y, c, hi) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { if ((i === 0 || i === 4) && (j === 0 || j === 3)) continue; img.px(x + i, y + j, c); } for (let j = 5; j < 7; j++) for (let i = 1; i < 4; i++) img.px(x + i, y + j, c); if (hi) { img.px(x + 3, y, SK[6]); img.px(x + 3, y + 5, SK[5]); } };

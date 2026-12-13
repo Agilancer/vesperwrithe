@@ -6,9 +6,9 @@ const dimBronze = (img) => { const m = new Map(); for (const R of [BZ, GD]) for 
 const P = (R, b, mode = 'cyl', o = {}) => ({ R, b, mode, ...o });
 const plot = (img, rows, x, y, pal) => rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (pal[r[i]] !== undefined) img.px(x + i, y + j, pal[r[i]]); });
 // a glass globe: edge in glass tones, a dim amber interior where the flame shows, a streak of light on the left
-function globe(img, cx, cy, rx, ry, cut = 0) {
+function globe(img, cx, cy, rx, ry, cut = 0, g = [3, 4, 4]) {
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = u * u + v * v; if (d > 1 || (cut && v > cut)) continue;
-    img.px(x, y, d > 0.74 ? GL[u > 0 ? 3 : 4] : GD[v > 0.3 ? 2 : 1]); if (d < 0.7 && u < -0.45 && v > -0.6 && v < 0.5) img.px(x, y, GL[4]); } }
+    img.px(x, y, d > 0.74 ? GL[u > 0 ? g[0] : g[1]] : GD[v > 0.3 ? 2 : 1]); if (d < 0.7 && u < -0.45 && v > -0.6 && v < 0.5) img.px(x, y, GL[g[2]]); } }
 
 function lampWall() {
   const img = new Img(20, 36);
@@ -34,7 +34,7 @@ function lampHang() {
   render(img, sh, { 1: P(BZ, 4, 'cyl'), 2: P(BZ, 4, 'cyl') });
   for (let x = 4; x < 22; x++) img.px(x, 21, BZ[x > 15 ? 5 : 3]);
   // glass chimney: a slim tube with a belly
-  globe(img, 13, 29, 5.6, 7.5);
+  globe(img, 13, 29, 5.6, 7.5, 0, [1, 2, 2]);
   for (let i = 0; i < 10; i++) img.px(8 + i, 35, BZ[i > 6 ? 5 : 3]); img.px(13, 36, WX[1]); img.px(14, 36, WX[2]);
   for (let x = 7; x < 20; x++) img.px(x, 33 + 3, BZ[x > 13 ? 5 : 3]);
   for (const [x, y] of [[8, 42], [10, 44], [16, 44], [18, 42]]) img.px(x, y, BZ[6]);

@@ -17,7 +17,7 @@ export function greatBell() { return mk(220, (T, cx) => { const FL = 212; wheelB
 
 // ---------------------------------------------------------------- 7 font and cover
 export function fontCover() { return mk(158, (T, cx) => { const FL = 152;
-  slab(T, cx - 46, FL - 6, 92, 6, 3.4); slab(T, cx - 38, FL - 12, 76, 6, 3.8); slab(T, cx - 30, FL - 18, 60, 6, 4.2);
+  slab(T, cx - 56, FL - 6, 112, 6, 3.4); slab(T, cx - 46, FL - 12, 92, 6, 3.8); slab(T, cx - 34, FL - 18, 68, 6, 4.2);
   // the stem: a stout core and four slim shafts, a moulded base and a capital
   T.rect(cx - 11, FL - 46, 22, 28, at(Mb, 4)); for (let y = FL - 46; y < FL - 18; y++) { T.px(cx - 11, y, at(Mb, 2.4)); T.px(cx - 10, y, at(Mb, 3.2)); T.px(cx + 10, y, at(Mb, 5.2)); T.px(cx + 9, y, at(Mb, 4.8)); }
   for (const dx of [-17, -9, 9, 17]) { T.rect(cx + dx - 2, FL - 44, 4, 26, at(Mb, 3.6 + (dx > 0 ? 0.8 : -0.6))); T.rect(cx + dx - 3, FL - 24, 6, 3, at(Mb, 4)); T.rect(cx + dx - 3, FL - 46, 6, 3, at(Mb, 4.6)); }
@@ -137,4 +137,4 @@ export function naveBay() { return mk(344, (T, cx) => { const FL = 336, pr = 96;
   // piers: clustered, leaf capitals at the springing, bases; vault shafts rising to a corbelled cornice
   for (const s of [-1, 1]) { const px = cx + s * pr; pier(T, px, 262, FL, { R: Mb, b: 4.1, w: 12, cap: 12, bs: 10, seed: s + 3 }); shaft(T, px, 24, 260, 6, Mb, 4.2, { cap: 0, base: 0 }); for (const y of [98, 152]) T.rect(px - 5, y, 11, 3, at(Mb, 5)); leafCap(T, px, 16, 14, 9, Mb, 4.6, s + 5); }
   for (let x = cx - pr - 18; x < cx + pr + 18; x++) for (let j = 0; j < 8; j++) T.px(x, 4 + j, at(Mb, [5.6, 4.6, 3.8, 3.2, 3, 2.6, 2.2, 1.6][j] + (j > 2 && j < 6 && (x % 8) < 2 ? 0.6 : 0))); // cornice
-  plinth(T, FL, 344, St, 4.4, { slab: 32 }); }); }
+  slab(T, cx - pr - 22, FL, 2 * pr + 44, 8, 3.8); }); }
