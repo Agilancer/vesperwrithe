@@ -1,0 +1,24 @@
+{
+  "name": "The Undercroft",
+  "stone": "earth",
+  "edge": "wood",
+  "cloth": "iron",
+  "motif": "cask",
+  "shape": [
+    "07c",
+    "082",
+    "1ff",
+    "155",
+    "155",
+    "155",
+    "1ff",
+    "082",
+    "07c"
+  ],
+  "profile": "2 3 4 7 8 8 6 5",
+  "detail": "Set wide hoops around oak staves. Let the weight of the stores show in short stone feet.",
+  "family": "crypt",
+  "surfaces": "ashlar slabs flags brick/earth rubble cobbles/stone slate/stone salt render seep bedrock grille/iron staves/wood boards/bark curtain/shroud plate/iron tiles shards/stone loam/earth water/water",
+  "revision": "soot-folds",
+  "focus": "curtain"
+}

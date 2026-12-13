@@ -1,5 +1,6 @@
 // The lycans of the Gallowswood: men gone to wolves under the moon. They prowl upright and drop on to their hands to
-// run him down; at a spring's length they crouch and leap with the claws out; close to, they rear up and rake down.
+// run him down; at a spring's length they crouch and leap with the claws out; close to, they sink back and rake a
+// claw across him, or (the grey lycan) go in low and bite.
 // The Moonhowler's howl brings the grey wolves out of the trees. A family module: see the contract at the top of
 // src/foes.js. Art: tools/art/foes/lycans.mjs -> atlas foe_lycans.
 import { family, go, since, once, blow, speedOf, toward, near } from './_elements.js';
@@ -42,7 +43,9 @@ export default family('lycans', 'The Lycans', {
       if (e.state === 'howl') { if (once(e, F) === 0) F.sfx('groan'); done(e, F, 20); return; }
       if (sighted(e, F)) return;
       const dx = Math.abs(F.dx(e));
-      if (e.cd <= 0 && near(e, F, 40, 30)) { F.face(e); return go(e, F, 'attack'); }
+      // close to, it rakes; a stride further off (or one time in three) it goes in low with its teeth: the same state, the 'bite' animation and its own box
+      if (e.cd <= 0 && near(e, F, 40, 30)) { F.face(e); return go(e, F, 'attack', F.rnd() < 0.33 ? 'bite' : 'attack'); }
+      if (e.cd <= 0 && e.ground && dx >= 40 && dx < 58 && level(e, F, 30) && F.rnd() < 0.05) { F.face(e); return go(e, F, 'attack', 'bite'); }
       if (e.cd <= 0 && e.ground && dx > 60 && dx < 140 && level(e, F, 40) && F.seen(e)) { F.face(e); return go(e, F, 'crouch'); }
       hunt(e, F, 26);
     },
@@ -54,7 +57,11 @@ export default family('lycans', 'The Lycans', {
       // the howl calls the wolves: two at most at a time, out of the trees on either side of him
       if (e.state === 'howl') {
         if (once(e, F) === 0) { F.sfx('groan'); F.shake(3); const n = F.G.enemies.filter((o) => o.kind === 'wolf' && !o.dead).length;
-          for (let j = n; j < 2; j++) { const x = F.p.x + (j ? -1 : 1) * F.G.ww * 0.6, y = F.floorAt(x, F.p.y - 60, F.p.y + 60); if (y !== null && x > 16 && x < F.G.rw - 16) F.spawn('wolf', x, y, { lv: e.lv }); } }
+          // each on dry, solid ground just off the screen on its side of him (never a stepping stone or a river's bed): the
+          // nearest such place going outward, then inward
+          const T = F.TILE, wet = (x) => (F.G.room.liquids || []).some((l) => l.kind === 'water' && !l.wade && x >= l.x0 * T && x < (l.x1 + 1) * T);
+          for (let j = n; j < 2; j++) { const sd = j ? -1 : 1; for (const k of [0.6, 0.7, 0.8, 0.95, 0.5, 0.4, 0.3]) { const x = F.p.x + sd * F.G.ww * k; if (x < 16 || x > F.G.rw - 16 || wet(x)) continue;
+            const y = F.floorAt(x, F.p.y - 80, F.p.y + 80, false); if (y !== null) { F.spawn('wolf', x, y, { lv: e.lv }); break; } } } }
         done(e, F, 60); return;
       }
       if (sighted(e, F)) return;

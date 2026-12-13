@@ -1,0 +1,20 @@
+{
+  "name": "Gallowswood — Long Road",
+  "stone": "earth",
+  "edge": "leaf",
+  "cloth": "grass",
+  "motif": "wheat",
+  "shape": [
+    "010",
+    "054",
+    "038",
+    "0ba",
+    "07c",
+    "038",
+    "054",
+    "010",
+    "010"
+  ],
+  "profile": "2 3 5 4 8 7 5 3",
+  "detail": "Use thin ears of wheat and hazel at the last field edge. Keep low trackside pieces below the horizon."
+}

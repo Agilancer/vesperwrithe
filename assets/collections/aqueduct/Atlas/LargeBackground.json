@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "cascade-gallery-1": {
+      "x": 1626,
+      "y": 0,
+      "w": 274,
+      "h": 281,
+      "ox": 137,
+      "oy": 281,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "cascade-pavilion-2": {
+      "x": 205,
+      "y": 585,
+      "w": 294,
+      "h": 249,
+      "ox": 147,
+      "oy": 249,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "cascade-crossing-3": {
+      "x": 534,
+      "y": 839,
+      "w": 238,
+      "h": 201,
+      "ox": 119,
+      "oy": 201,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "cascade-tower-4": {
+      "x": 295,
+      "y": 0,
+      "w": 294,
+      "h": 295,
+      "ox": 147,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "cascade-court-5": {
+      "x": 0,
+      "y": 585,
+      "w": 204,
+      "h": 253,
+      "ox": 102,
+      "oy": 253,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "cascade-gallery-6": {
+      "x": 0,
+      "y": 839,
+      "w": 294,
+      "h": 208,
+      "ox": 147,
+      "oy": 208,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "cascade-pavilion-7": {
+      "x": 1564,
+      "y": 303,
+      "w": 226,
+      "h": 260,
+      "ox": 113,
+      "oy": 260,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "cascade-crossing-8": {
+      "x": 795,
+      "y": 585,
+      "w": 294,
+      "h": 236,
+      "ox": 147,
+      "oy": 236,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "cascade-tower-9": {
+      "x": 0,
+      "y": 303,
+      "w": 274,
+      "h": 281,
+      "ox": 137,
+      "oy": 281,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "cascade-court-10": {
+      "x": 1064,
+      "y": 303,
+      "w": 294,
+      "h": 270,
+      "ox": 147,
+      "oy": 270,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "cascade-gallery-11": {
+      "x": 295,
+      "y": 839,
+      "w": 238,
+      "h": 204,
+      "ox": 119,
+      "oy": 204,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "cascade-pavilion-12": {
+      "x": 1090,
+      "y": 585,
+      "w": 294,
+      "h": 228,
+      "ox": 147,
+      "oy": 228,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "cascade-crossing-13": {
+      "x": 550,
+      "y": 303,
+      "w": 218,
+      "h": 277,
+      "ox": 109,
+      "oy": 277,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "cascade-tower-14": {
+      "x": 500,
+      "y": 585,
+      "w": 294,
+      "h": 242,
+      "ox": 147,
+      "oy": 242,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "cascade-court-15": {
+      "x": 1385,
+      "y": 585,
+      "w": 226,
+      "h": 225,
+      "ox": 113,
+      "oy": 225,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "cascade-gallery-16": {
+      "x": 865,
+      "y": 0,
+      "w": 294,
+      "h": 293,
+      "ox": 147,
+      "oy": 293,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "cascade-pavilion-17": {
+      "x": 275,
+      "y": 303,
+      "w": 274,
+      "h": 281,
+      "ox": 137,
+      "oy": 281,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "cascade-crossing-18": {
+      "x": 1612,
+      "y": 585,
+      "w": 294,
+      "h": 218,
+      "ox": 147,
+      "oy": 218,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "cascade-tower-19": {
+      "x": 1387,
+      "y": 0,
+      "w": 238,
+      "h": 286,
+      "ox": 119,
+      "oy": 286,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "cascade-court-20": {
+      "x": 773,
+      "y": 839,
+      "w": 294,
+      "h": 197,
+      "ox": 147,
+      "oy": 197,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "cascade-gallery-21": {
+      "x": 1359,
+      "y": 303,
+      "w": 204,
+      "h": 267,
+      "ox": 102,
+      "oy": 267,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "cascade-pavilion-22": {
+      "x": 769,
+      "y": 303,
+      "w": 294,
+      "h": 274,
+      "ox": 147,
+      "oy": 274,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "cascade-crossing-23": {
+      "x": 1160,
+      "y": 0,
+      "w": 226,
+      "h": 288,
+      "ox": 113,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "cascade-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 302,
+      "ox": 147,
+      "oy": 302,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "cascade-court-25": {
+      "x": 590,
+      "y": 0,
+      "w": 274,
+      "h": 295,
+      "ox": 137,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

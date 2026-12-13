@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "ratchet-gallery-1": {
+      "x": 0,
+      "y": 258,
+      "w": 159,
+      "h": 212,
+      "ox": 79,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-pavilion-2": {
+      "x": 908,
+      "y": 0,
+      "w": 214,
+      "h": 225,
+      "ox": 107,
+      "oy": 225,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-crossing-3": {
+      "x": 961,
+      "y": 471,
+      "w": 157,
+      "h": 160,
+      "ox": 78,
+      "oy": 160,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-tower-4": {
+      "x": 1123,
+      "y": 0,
+      "w": 214,
+      "h": 225,
+      "ox": 107,
+      "oy": 225,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-court-5": {
+      "x": 160,
+      "y": 258,
+      "w": 159,
+      "h": 212,
+      "ox": 79,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-gallery-6": {
+      "x": 0,
+      "y": 471,
+      "w": 214,
+      "h": 191,
+      "ox": 107,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-pavilion-7": {
+      "x": 800,
+      "y": 258,
+      "w": 157,
+      "h": 194,
+      "ox": 78,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-crossing-8": {
+      "x": 215,
+      "y": 471,
+      "w": 214,
+      "h": 191,
+      "ox": 107,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-tower-9": {
+      "x": 320,
+      "y": 258,
+      "w": 159,
+      "h": 212,
+      "ox": 79,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-court-10": {
+      "x": 430,
+      "y": 471,
+      "w": 214,
+      "h": 191,
+      "ox": 107,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-gallery-11": {
+      "x": 645,
+      "y": 471,
+      "w": 157,
+      "h": 163,
+      "ox": 78,
+      "oy": 163,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-pavilion-12": {
+      "x": 1338,
+      "y": 0,
+      "w": 214,
+      "h": 225,
+      "ox": 107,
+      "oy": 225,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-crossing-13": {
+      "x": 480,
+      "y": 258,
+      "w": 159,
+      "h": 212,
+      "ox": 79,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-tower-14": {
+      "x": 1553,
+      "y": 0,
+      "w": 214,
+      "h": 225,
+      "ox": 107,
+      "oy": 225,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-court-15": {
+      "x": 803,
+      "y": 471,
+      "w": 157,
+      "h": 163,
+      "ox": 78,
+      "oy": 163,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-gallery-16": {
+      "x": 958,
+      "y": 258,
+      "w": 214,
+      "h": 194,
+      "ox": 107,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-pavilion-17": {
+      "x": 640,
+      "y": 258,
+      "w": 159,
+      "h": 212,
+      "ox": 79,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-crossing-18": {
+      "x": 1173,
+      "y": 258,
+      "w": 214,
+      "h": 194,
+      "ox": 107,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-tower-19": {
+      "x": 1388,
+      "y": 258,
+      "w": 157,
+      "h": 194,
+      "ox": 78,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-court-20": {
+      "x": 1546,
+      "y": 258,
+      "w": 214,
+      "h": 194,
+      "ox": 107,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-gallery-21": {
+      "x": 430,
+      "y": 0,
+      "w": 159,
+      "h": 226,
+      "ox": 79,
+      "oy": 226,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-pavilion-22": {
+      "x": 0,
+      "y": 0,
+      "w": 214,
+      "h": 257,
+      "ox": 107,
+      "oy": 257,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-crossing-23": {
+      "x": 590,
+      "y": 0,
+      "w": 157,
+      "h": 226,
+      "ox": 78,
+      "oy": 226,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-tower-24": {
+      "x": 215,
+      "y": 0,
+      "w": 214,
+      "h": 257,
+      "ox": 107,
+      "oy": 257,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-court-25": {
+      "x": 748,
+      "y": 0,
+      "w": 159,
+      "h": 226,
+      "ox": 79,
+      "oy": 226,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

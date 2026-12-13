@@ -1,0 +1,20 @@
+{
+  "name": "Frozen Observatory",
+  "stone": "deep",
+  "edge": "ice",
+  "cloth": "sky",
+  "motif": "polaris",
+  "shape": [
+    "010",
+    "092",
+    "054",
+    "038",
+    "1ef",
+    "038",
+    "054",
+    "092",
+    "010"
+  ],
+  "profile": "1 3 6 2 4 8 3 2",
+  "detail": "Let long ice splinters interrupt the quiet blue rings. Align the polar points to the vertical."
+}

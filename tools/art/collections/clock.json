@@ -1,0 +1,24 @@
+{
+  "name": "Clockwork Tower",
+  "stone": "bronze",
+  "edge": "gold",
+  "cloth": "iron",
+  "motif": "ratchet",
+  "shape": [
+    "010",
+    "092",
+    "07c",
+    "0ee",
+    "1c7",
+    "0ee",
+    "07c",
+    "092",
+    "010"
+  ],
+  "profile": "8 3 8 3 8 3 8 3",
+  "detail": "Keep the pin hole open and stagger the gear teeth. Tie the hanging weights to the supporting shaft.",
+  "family": "works",
+  "surfaces": "plate grille/iron staves/wood boards/wood timber/bark panels/gold scales brick/earth ashlar/stone slabs/stone flags/stone cobbles/iron slate/iron ore/obsidian bedrock/iron seep/stone salt/stone glass/glassG rubble/earth shards/iron",
+  "revision": "brass-dial",
+  "focus": "glass"
+}

@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "codex-gallery-1": {
+      "x": 1170,
+      "y": 467,
+      "w": 180,
+      "h": 152,
+      "ox": 90,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-pavilion-2": {
+      "x": 193,
+      "y": 260,
+      "w": 180,
+      "h": 205,
+      "ox": 90,
+      "oy": 205,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-crossing-3": {
+      "x": 555,
+      "y": 467,
+      "w": 192,
+      "h": 163,
+      "ox": 96,
+      "oy": 163,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-tower-4": {
+      "x": 1411,
+      "y": 0,
+      "w": 192,
+      "h": 212,
+      "ox": 96,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-court-5": {
+      "x": 1538,
+      "y": 260,
+      "w": 198,
+      "h": 180,
+      "ox": 99,
+      "oy": 180,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-gallery-6": {
+      "x": 1140,
+      "y": 260,
+      "w": 204,
+      "h": 185,
+      "ox": 102,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-pavilion-7": {
+      "x": 609,
+      "y": 0,
+      "w": 204,
+      "h": 227,
+      "ox": 102,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-crossing-8": {
+      "x": 959,
+      "y": 467,
+      "w": 210,
+      "h": 157,
+      "ox": 105,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-tower-9": {
+      "x": 579,
+      "y": 260,
+      "w": 180,
+      "h": 192,
+      "ox": 90,
+      "oy": 192,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-court-10": {
+      "x": 374,
+      "y": 467,
+      "w": 180,
+      "h": 171,
+      "ox": 90,
+      "oy": 171,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-gallery-11": {
+      "x": 0,
+      "y": 467,
+      "w": 192,
+      "h": 175,
+      "ox": 96,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-pavilion-12": {
+      "x": 1604,
+      "y": 0,
+      "w": 192,
+      "h": 212,
+      "ox": 96,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-crossing-13": {
+      "x": 941,
+      "y": 260,
+      "w": 198,
+      "h": 189,
+      "ox": 99,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-tower-14": {
+      "x": 1206,
+      "y": 0,
+      "w": 204,
+      "h": 219,
+      "ox": 102,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-court-15": {
+      "x": 374,
+      "y": 260,
+      "w": 204,
+      "h": 196,
+      "ox": 102,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-gallery-16": {
+      "x": 748,
+      "y": 467,
+      "w": 210,
+      "h": 160,
+      "ox": 105,
+      "oy": 160,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-pavilion-17": {
+      "x": 760,
+      "y": 260,
+      "w": 180,
+      "h": 192,
+      "ox": 90,
+      "oy": 192,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-crossing-18": {
+      "x": 193,
+      "y": 467,
+      "w": 180,
+      "h": 174,
+      "ox": 90,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-tower-19": {
+      "x": 0,
+      "y": 260,
+      "w": 192,
+      "h": 206,
+      "ox": 96,
+      "oy": 206,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-court-20": {
+      "x": 1345,
+      "y": 260,
+      "w": 192,
+      "h": 181,
+      "ox": 96,
+      "oy": 181,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-gallery-21": {
+      "x": 205,
+      "y": 0,
+      "w": 198,
+      "h": 252,
+      "ox": 99,
+      "oy": 252,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-pavilion-22": {
+      "x": 404,
+      "y": 0,
+      "w": 204,
+      "h": 251,
+      "ox": 102,
+      "oy": 251,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-crossing-23": {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 259,
+      "ox": 102,
+      "oy": 259,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-tower-24": {
+      "x": 995,
+      "y": 0,
+      "w": 210,
+      "h": 223,
+      "ox": 105,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-court-25": {
+      "x": 814,
+      "y": 0,
+      "w": 180,
+      "h": 224,
+      "ox": 90,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

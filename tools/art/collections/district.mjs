@@ -1,0 +1,155 @@
+import {Img,hash} from '../px.mjs'
+import {ramps,seedOf} from './materials.mjs'
+import {skull,box,chainS,chainV,ol,cloth,rivet,idx,Shape,render} from '../deco/_craft.mjs'
+import {paintSet} from './paint.mjs'
+import {furnish} from './scenes.mjs'
+import {branch,trunk,lobe,boulder,roots} from '../woods_kit.mjs'
+import {wheel} from '../bm_props.mjs'
+import {THEMES} from '../tiles.mjs'
+export async function district(id,s){
+ const seed=seedOf(s.motif),R=ramps[s.stone],C=ramps[s.cloth],A=ramps[s.edge],{wood:W,iron:I,deep:D,stone:S}=ramps,P=s.profile.split(' ').map(Number)
+ const set=paintSet(s);await furnish(id,s,set)
+ const parts=set.props.map(p=>({name:p.k,img:p.paint()}))
+ if(THEMES.includes(id)){
+   const {atlas,meta}=await (await import('../deco/'+id+'.mjs')).bake()
+   parts.unshift(...atlas.items.filter((p,i)=>meta.props[i].at==='floor'&&!meta.props[i].flame&&p.img.w<82&&p.img.h<81))
+ }
+ const wild=s.family==='wild',garden=s.family==='garden',works=s.family==='works',city=s.family==='city',royal=s.family==='royal'
+ let a,all=[]
+ const b=(x,y,w,h,r=R,t=2)=>box(a,x,y,w,h,r,t)
+ const ring=(x,y,r,m=A)=>{let q=new Shape(a.w,a.h);q.ring(x,y,r-3,r,1);render(a,q,{1:{R:m,b:2,mode:'box'}})}
+ const item=(x,y,j)=>{const p=parts[(j+seed)%parts.length];a.blit(p.img,x-(p.img.w>>1),y-p.img.h)}
+ const device=(x,y)=>s.shape.forEach((row,j)=>{for(let u=0;u<9;u++)if(parseInt(row,16)&256>>u)a.px(x+u-4,y+j,idx(A,j<4?3:2))})
+ const column=(x,y,h,w=12)=>{b(x,y,w,h);for(let j=3;j<h-5;j+=17)b(x,y+j,w,3,R,1);for(let z of [y,y+h-7])b(x-3,z,w+6,7,A);b(x+3,y+7,2,h-14,R,1)}
+ const roof=(x,y,w,h)=>{for(let j=0;j<h;j++){let d=Math.floor((1-j/h)*w*.46);a.rect(x+d,y+j,w-2*d,1,idx(C,j%6===0?3:j%6===5?0:1+((j>>3)%2)))}b(x-3,y+h,w+6,6)}
+ const arch=(x,y,r,h)=>{for(let u=-r;u<=r;u++){let z=Math.round(Math.sqrt(r*r-u*u));a.rect(x+u,y+r-z,1,h-r+z,D[0]);a.rect(x+u,y+r-z,1,6,idx(R,2+(Math.abs(u)%9<2?1:0)));a.px(x+u,y+r-z,idx(A,3))}
+ for(let u of [x-r,x+r-7])column(u,y+r,h-r,8);b(x-5,y-3,11,11,A)}
+ const cable=(x,y,w,h)=>chainS(a,x,y,x+w,y,I,h)
+ const flora=(x,y,h,j)=>{let lean=(j%3-1)*9;trunk(a,x,y-h,y,7,{R:W,seed:j,wb:13});roots(a,x,y,18,{seed:j});for(let k=0;k<5;k++){
+ const u=x+(k%2?1:-1)*(10+P[(j+k)%8]*2)+lean,z=y-h+8*k
+ branch(a,[[x,z+21],[u,z]],5,1)
+ if(id!=='woods6')lobe(a,u,z,11+P[k],8+P[k],seed+j+k,{R:A,b:1})}}
+ const trim=(x,y,w,j)=>{
+ if(wild||garden)for(let u=0;u<w;u+=9)lobe(a,x+u,y,7,3+P[(j+u)%8],j+u,{R:city?C:ramps.leaf,b:1})
+ else if(works){for(let u=4;u<w-3;u+=12)rivet(a,x+u,y-2,I,2)}
+ else for(let u=1;u<w-4;u+=6)b(x+u,y,4,P[(j+u)%8],A,1)}
+ function draw(group,k,at,j,fn){
+  a=new Img(420,410);fn();ol(a,D[0]);let q=a.bounds()
+  if(q.x===0||q.y===0||q.x+q.w===420||q.y+q.h===410)throw Error(id+k+j)
+  all.push({group,k:s.motif+'-'+k+'-'+(j+1),at,depth:[1,.83,1,.25+(j%5)*.09][['Scenery','Hangings','LargeScenery','LargeBackground'].indexOf(group)],img:a.crop(q.x,q.y,q.w,q.h)})
+ }
+ for(let j=0;j<30;j++)draw('Scenery',['plinth','stall','frame','cart','alcove','steps','shrine','bench','cache','marker'][j%10],'floor',j,()=>{
+ const w=46+P[j%8]*5,x=200-(w>>1),y=280-P[(j+1)%8],h=30+P[(j+2)%8]*4
+ switch(j%10){
+ case 0:column(191,y,h,18);b(x,y,w,5);break
+ case 1:for(let u of [x,x+w-6])column(u,y-75,111,6);roof(x-6,y-94,w+12,18);break
+ case 2:arch(200,y-94,w>>1,94);break
+ case 3:for(let u of [x+10,x+w-13])wheel(a,u,y+17,14);b(x-11,y,w+23,6,W);break
+ case 4:b(x,y-84,w,84,D);for(let u of [x,x+w-5])b(u,y-84,5,84);b(x-4,y-90,w+8,7);break
+ case 5:for(let u=0;u<4;u++)b(x-u*7,y+u*7,w+14*u,7);break
+ case 6:column(195,y-103,109,10);ring(200,y-72,23);break
+ case 7:for(let u of [x+2,x+w-9])b(u,y,7,28,W);b(x+4,y+20,w-8,4,W);break
+ case 8:for(let u=0;u<4;u++)b(x,y+u*7,w,7,W);for(let u of [x+6,x+w-10])b(u,y,4,28,I);break
+ case 9:b(x+4,y-97,w-8,99,K());device(200,y-94);break}
+ function K(){return wild?W:D}
+ b(x-4,y,w+8,8);trim(x,y+4,w,j);item(200,y,j)
+ if(j>=10){if(wild||garden)flora(x-11,y+10,58,j);else{column(x-14,y-h,h+8,8);device(x-10,y-h+9)}}
+ if(j>=20){item(x+w+26,y+6,j+3);b(x+w-9,y+6,75,6,R)}
+ })
+ for(let j=0;j<40;j++)draw('Hangings',['swag','sign','pendant','standard','shelf','wheel','screen','triptych','shutter','chime'][j%10],j%2?'ceiling':'wall',j,()=>{
+ const w=48+6*P[j%8],x=200-(w>>1),y=135,h=26+P[(j+1)%8]*6
+ b(x-5,y,w+10,6,city?W:R);trim(x,y+4,w,j)
+ if(j%2)for(let u of [x,x+w])chainV(a,u,y-18-j%13,y)
+ switch(j%10){
+ case 0:cable(x,y,w,h);for(let u=0;u<=4;u++)ring(x+Math.round(w*u/4),y+Math.round(h*Math.sin(u*Math.PI/4)),5);break
+ case 1:for(let u of [x+9,x+w-9])chainV(a,u,y+5,y+30);b(x,y+30,w,25,W);device(200,y+37);break
+ case 2:chainV(a,200,y+5,y+h);ring(200,y+h+9,12);device(200,y+h+5);break
+ case 3:cloth(a,x+8,y+6,w-16,h,C,2,{bottom:['tatter','point','swallow','scallop'][j/10|0]});device(200,y+16);break
+ case 4:item(200,y,j);for(let u of [x,x+w-7])b(u,y+5,7,16);break
+ case 5:wheel(a,200,y+29,24);ring(200,y+29,26);break
+ case 6:for(let u=0;u<w;u+=7)b(x+u,y+6,4,h,I);b(x,y+h,w,6);break
+ case 7:for(let u of [-1,0,1]){b(192+u*18,y+6,16,h-11*Math.abs(u),C);device(200+u*18,y+11)}break
+ case 8:for(let u=0;u<h;u+=7)b(x,y+u+6,w,7,W);for(let u of [x+5,x+w-8])b(u,y,4,h+10,I);break
+ case 9:for(let u=5;u<w;u+=13){let z=y+18+P[u%8]*4;chainV(a,x+u,y+6,z);b(x+u-4,z,9,14,A)}break}
+ if(j>=10)cable(x,y+4,w,13+j)
+ if(j>=20)for(let u of [x,x+w]){chainV(a,u,y+4,y+h+12);ring(u,y+h+14,6)}
+ if(j>=30){b(x-8,y-22,w+16,6);device(200,y-18);b(197,y-16,6,16)}
+ })
+ for(let bg of [false,true])for(let j=0;j<25;j++)draw(bg?'LargeBackground':'LargeScenery',['gallery','pavilion','crossing','tower','court'][j%5],'floor',j,()=>{
+ const old=['cloister','undercroft','chapel','lab','stacks'].includes(id)&&!s.detailPass
+ const n=old?(bg?3:2):bg?2+(j%2):1+(j%2),w=old?60+P[j%8]*3:Math.min(n===3?84:115,68+P[j%8]*6),x=200-(n*w>>1),h=112+P[(j+1)%8]*7+(bg?45:0),y=320-h
+ const r=(k)=>hash(j,k,seed)
+ if(!old&&wild){
+  const bottom=318
+  const tree=(l,z)=>flora(l,bottom,318-z,j+l)
+  const stone=(l,w,h)=>boulder(a,l,bottom-h,w,h,j+l,{R:S})
+  const monolith=(l,z)=>{column(l,z,bottom-z,21);device(l+10,z+11)}
+  const span=(z)=>{b(x,z,n*w,11,W);for(let k=0;k<=n*w;k+=19)b(x+k,z-18,4,20,W);cable(x,z-19,n*w,14)}
+  const hut=(l,z)=>{for(let k=z;k<bottom;k+=11)b(l,k,90,11,W);roof(l-10,z-42,110,39);arch(l+44,z+12,20,bottom-z-12)}
+  const snag=(l,z)=>{branch(a,[[l,317],[l-14,z+45],[l+9,z]],20,4);branch(a,[[l-12,z+57],[l+30,z+35],[l+42,z+17]],9,2)}
+  if(bg)for(let u=0;u<5;u++){let l=x+u*39;snag(l,109+Math.floor(r(u)*112))}
+  switch(j%10){
+   case 0:tree(159,y);tree(230,y+37);stone(173,69,49);break
+   case 1:hut(142,y+59);snag(262,y);break
+   case 2:monolith(x,y);monolith(x+n*w-18,y+12);span(y+46);break
+   case 3:for(let u=0;u<4;u++)stone(x+u*36,45,33+Math.floor(130*r(u)));tree(189,y);break
+   case 4:for(let u=0;u<3;u++)monolith(125+u*60,y+Math.floor(51*r(u)));b(118,y,150,13,S);break
+   case 5:snag(193,y-4);branch(a,[[101,313],[190,266],[277,292]],18,11);stone(93,58,32);break
+   case 6:arch(198,y+22,71,h-24);tree(113,y);tree(284,y+38);break
+   case 7:for(let u=0;u<4;u++)tree(111+u*56,y+Math.floor(66*r(u)));break
+   case 8:hut(179,y+70);wheel(a,163,273,42);break
+   case 9:column(x,y,h);column(x+n*w,y,h);span(y+15);chainV(a,200,y+25,271);ring(200,281,12);break
+  }
+  if(j>=10)item(130,317,j)
+  if(j>=15)item(247,317,j+3)
+  if(j>=20)tree(272,y+38)
+  for(let u=68;u<325;u+=16)lobe(a,u,319,14,3+Math.floor(10*r(u)),seed+u+j,{R:ramps.grass,b:1})
+  return
+ }
+ if(!old){
+  const ends=[x,x+n*w]
+  if(bg&&j%3===0)for(let k=0;k<5;k++){
+   let l=100+41*k,z=78+Math.floor(80*r(k));b(l,z,40,320-z,D,1);roof(l-3,z-39,46,37)
+   for(let v=z+11;v<310;v+=26)for(let q of [8,23])b(l+q,v,6,13,I,1)}
+  if(j%4===0)for(let l of ends){column(l-10,y-32,h+32,22);roof(l-18,y-61,36,28)}
+  if(j%4===1)for(let u=0;u<5;u++){b(x+u*10,317-u*8,12,8*u+4,S)}
+ }
+ for(let u=0;u<n;u++){
+ const l=x+w*u,m=l+(w>>1),z=y+(j%5===3?u*31:0)
+ if(wild){flora(m,320,320-z,j+u);boulder(a,l,294,w,26,j+seed,{R});if(j%5===1)roof(l,z,w,39)}
+ else if(j%5===0||j%5===4){arch(m,z,w>>1,320-z);if(j%5===4)cloth(a,m-10,z+28,20,54,C,1,{bottom:'point'})}
+ else if(j%5===1||j%5===3){for(let k=z;k<320;k+=13)b(l,k,w,Math.min(13,320-k),R,1);roof(l-5,z-43,w+10,44);arch(m,z+17,21,303-z)}
+ else{column(m-9,z,320-z,18);b(l,z+12,w,9);cable(l,z,w,36)}
+ if(works&&(old||id==='clock'||id==='foundry'||j%3===0))wheel(a,m,z+52,18+P[u])
+ if(!old){
+ const rail=(y)=>{b(l,y,w,5,W);for(let v=0;v<w;v+=12)b(l+v,y-17,3,17,I);b(l,y-18,w,3,I)}
+ const fall=(x,y)=>{for(let k=0;k<21;k++)if(r(k)>.12)a.rect(x+k,y,1,319-y,idx(ENVwater,1+Math.floor(3*r(k))))}
+ const ENVwater=ramps.water
+ const banner=(x,y)=>{cloth(a,x-12,y,25,47+P[u]*4,C,1,{bottom:'point'});b(x-15,y,31,5,W);device(x,y+11)}
+ const gear=(x,y,h)=>{wheel(a,x,y,h);ring(x,y,h);for(let k=0;k<12;k++)b(x+Math.round(h*Math.cos(k*.524))-3,y+Math.round(h*Math.sin(k*.524))-3,7,7,A)}
+ switch(id){
+ case 'aqueduct':case 'wharf':b(m-17,z+40,34,26,I);fall(m-10,z+58);ring(m,z+54,17);break
+ case 'ossuary':case 'boneyards':for(let v=z+62;v<305;v+=23){for(let k=11;k<w-14;k+=16)if(r(v+k)>.18)skull(a,l+k,v,[D[0],S[1],S[2],S[3]]);b(l,v+10,w,6,S)}break
+ case 'armoury':case 'barracks':case 'barbican':case 'approach':case 'phobos_gate':for(let k=3;k<w;k+=11)b(l+k,z-11,7,15);b(l,z,w,7);banner(m,z+8);break
+ case 'conservatory':case 'menagerie':case 'cloister':for(let v=0;v<w;v+=9){let h=Math.floor(r(v)*52);for(let q=0;q<h;q+=6)lobe(a,l+v,z+q,5,6,j+q,{R:ramps.leaf,b:1})}break
+ case 'clock':gear(m,z+101,18);gear(m-24,z+132,13);break
+ case 'lab':case 'foundry':case 'cinder':for(let k of [8,w-20]){b(l+k,z-20,13,332-z,I);for(let v=z;v<303;v+=36)b(l+k-2,v,17,4,A)}break
+ case 'mirrors':case 'observatory':case 'magesrise':case 'chapel':a.ellipse(m,z+49,29,36,(x,y)=>idx(A,1+Math.floor(((x+y)%24)/10)));ring(m,z+49,33);for(let k=0;k<8;k++)a.line(m,z+49,m+Math.round(32*Math.cos(k*.785)),z+49+Math.round(32*Math.sin(k*.785)),I[1]);break
+ case 'library':case 'stacks':case 'undercroft':for(let v=z+47;v<309;v+=27){for(let k=5;k<w-9;k+=7){let h=9+Math.floor(15*r(v+k));b(l+k,v-h,6,h,[W,C,R][k%3])}b(l,v,w,4,W)}break
+ case 'keep':case 'spire':case 'hall':case 'dukesrow':banner(m,z+20);ring(m,z+47,27);break
+ default:rail(z+78);for(let k=8;k<w-10;k+=18)b(l+k,z+32,11,23,I);if(j%2)banner(m,z+80)
+ }
+ if(bg&&j%3===2)rail(z+100)
+ }
+ if(garden)flora(l,320,98+j,j+u)
+ if(bg&&(old||j%3===1)){b(l,270,w,7);for(let v=0;v<w;v+=12)b(l+v,251,3,19,I);b(l,249,w,4,I)}
+ else if(!bg||!old)item(m,320,j+u*4)
+ }
+ if(j>=5||!old&&j%5===2){b(x-8,y-9,n*w+16,10);trim(x,y,n*w,j)}
+ if(j>=10){column(x-14,y-12,h+12);column(x+w*n+2,y-12,h+12);cable(x,y,w*n,51)}
+ if(j>=15){item(x+27,320,j+9);item(x+w*n-26,320,j+13)}
+ if(j>=20){roof(x-15,y-75,n*w+30,62);ring(200,y-31,17);device(200,y-35)}
+ b(x-20,320,w*n+40,12);trim(x-14,326,w*n+28,j)
+ })
+ return all
+}

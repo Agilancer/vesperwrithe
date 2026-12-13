@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "deathmask-swag-1": {
+      "x": 445,
+      "y": 163,
+      "w": 84,
+      "h": 80,
+      "ox": 42,
+      "oy": 80,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-sign-2": {
+      "x": 866,
+      "y": 163,
+      "w": 102,
+      "h": 76,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-pendant-3": {
+      "x": 1777,
+      "y": 0,
+      "w": 102,
+      "h": 85,
+      "ox": 51,
+      "oy": 85,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-standard-4": {
+      "x": 0,
+      "y": 163,
+      "w": 96,
+      "h": 85,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shelf-5": {
+      "x": 1689,
+      "y": 163,
+      "w": 90,
+      "h": 42,
+      "ox": 45,
+      "oy": 42,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-wheel-6": {
+      "x": 530,
+      "y": 163,
+      "w": 84,
+      "h": 80,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-screen-7": {
+      "x": 1610,
+      "y": 163,
+      "w": 78,
+      "h": 46,
+      "ox": 39,
+      "oy": 46,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-triptych-8": {
+      "x": 202,
+      "y": 163,
+      "w": 72,
+      "h": 83,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shutter-9": {
+      "x": 615,
+      "y": 163,
+      "w": 84,
+      "h": 80,
+      "ox": 42,
+      "oy": 80,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-chime-10": {
+      "x": 1393,
+      "y": 0,
+      "w": 102,
+      "h": 89,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-swag-11": {
+      "x": 1054,
+      "y": 163,
+      "w": 102,
+      "h": 74,
+      "ox": 51,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-sign-12": {
+      "x": 1583,
+      "y": 0,
+      "w": 96,
+      "h": 86,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-pendant-13": {
+      "x": 1260,
+      "y": 163,
+      "w": 90,
+      "h": 73,
+      "ox": 45,
+      "oy": 73,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-standard-14": {
+      "x": 1444,
+      "y": 163,
+      "w": 84,
+      "h": 70,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shelf-15": {
+      "x": 1314,
+      "y": 0,
+      "w": 78,
+      "h": 91,
+      "ox": 39,
+      "oy": 91,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-wheel-16": {
+      "x": 700,
+      "y": 163,
+      "w": 72,
+      "h": 77,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-screen-17": {
+      "x": 969,
+      "y": 163,
+      "w": 84,
+      "h": 76,
+      "ox": 42,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-triptych-18": {
+      "x": 679,
+      "y": 0,
+      "w": 102,
+      "h": 98,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shutter-19": {
+      "x": 1157,
+      "y": 163,
+      "w": 102,
+      "h": 74,
+      "ox": 51,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-chime-20": {
+      "x": 1680,
+      "y": 0,
+      "w": 96,
+      "h": 86,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-swag-21": {
+      "x": 773,
+      "y": 163,
+      "w": 92,
+      "h": 77,
+      "ox": 46,
+      "oy": 77,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-sign-22": {
+      "x": 1227,
+      "y": 0,
+      "w": 86,
+      "h": 92,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-pendant-23": {
+      "x": 1529,
+      "y": 163,
+      "w": 80,
+      "h": 61,
+      "ox": 40,
+      "oy": 61,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-standard-24": {
+      "x": 604,
+      "y": 0,
+      "w": 74,
+      "h": 100,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shelf-25": {
+      "x": 0,
+      "y": 0,
+      "w": 86,
+      "h": 162,
+      "ox": 43,
+      "oy": 162,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-wheel-26": {
+      "x": 196,
+      "y": 0,
+      "w": 104,
+      "h": 120,
+      "ox": 52,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-screen-27": {
+      "x": 97,
+      "y": 163,
+      "w": 104,
+      "h": 84,
+      "ox": 52,
+      "oy": 84,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-triptych-28": {
+      "x": 782,
+      "y": 0,
+      "w": 98,
+      "h": 97,
+      "ox": 49,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shutter-29": {
+      "x": 1351,
+      "y": 163,
+      "w": 92,
+      "h": 72,
+      "ox": 46,
+      "oy": 72,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-chime-30": {
+      "x": 1496,
+      "y": 0,
+      "w": 86,
+      "h": 87,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-swag-31": {
+      "x": 275,
+      "y": 163,
+      "w": 84,
+      "h": 82,
+      "ox": 42,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-sign-32": {
+      "x": 881,
+      "y": 0,
+      "w": 78,
+      "h": 95,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-pendant-33": {
+      "x": 410,
+      "y": 0,
+      "w": 90,
+      "h": 113,
+      "ox": 45,
+      "oy": 113,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-standard-34": {
+      "x": 301,
+      "y": 0,
+      "w": 108,
+      "h": 115,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shelf-35": {
+      "x": 87,
+      "y": 0,
+      "w": 108,
+      "h": 129,
+      "ox": 54,
+      "oy": 129,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-wheel-36": {
+      "x": 501,
+      "y": 0,
+      "w": 102,
+      "h": 105,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-screen-37": {
+      "x": 1051,
+      "y": 0,
+      "w": 96,
+      "h": 94,
+      "ox": 48,
+      "oy": 94,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-triptych-38": {
+      "x": 960,
+      "y": 0,
+      "w": 90,
+      "h": 95,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "deathmask-shutter-39": {
+      "x": 360,
+      "y": 163,
+      "w": 84,
+      "h": 82,
+      "ox": 42,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "deathmask-chime-40": {
+      "x": 1148,
+      "y": 0,
+      "w": 78,
+      "h": 94,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}

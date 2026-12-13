@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "ratchet-swag-1": {
+      "x": 1529,
+      "y": 138,
+      "w": 108,
+      "h": 56,
+      "ox": 54,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-sign-2": {
+      "x": 461,
+      "y": 138,
+      "w": 78,
+      "h": 76,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-pendant-3": {
+      "x": 651,
+      "y": 138,
+      "w": 108,
+      "h": 67,
+      "ox": 54,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-standard-4": {
+      "x": 1214,
+      "y": 0,
+      "w": 78,
+      "h": 103,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shelf-5": {
+      "x": 980,
+      "y": 138,
+      "w": 108,
+      "h": 66,
+      "ox": 54,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-wheel-6": {
+      "x": 194,
+      "y": 138,
+      "w": 78,
+      "h": 80,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-screen-7": {
+      "x": 1747,
+      "y": 138,
+      "w": 108,
+      "h": 52,
+      "ox": 54,
+      "oy": 52,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-triptych-8": {
+      "x": 1056,
+      "y": 0,
+      "w": 78,
+      "h": 107,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shutter-9": {
+      "x": 1311,
+      "y": 138,
+      "w": 108,
+      "h": 57,
+      "ox": 54,
+      "oy": 57,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-chime-10": {
+      "x": 1372,
+      "y": 0,
+      "w": 78,
+      "h": 93,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-swag-11": {
+      "x": 1638,
+      "y": 138,
+      "w": 108,
+      "h": 56,
+      "ox": 54,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-sign-12": {
+      "x": 115,
+      "y": 138,
+      "w": 78,
+      "h": 86,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-pendant-13": {
+      "x": 760,
+      "y": 138,
+      "w": 108,
+      "h": 67,
+      "ox": 54,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-standard-14": {
+      "x": 1293,
+      "y": 0,
+      "w": 78,
+      "h": 100,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shelf-15": {
+      "x": 273,
+      "y": 138,
+      "w": 108,
+      "h": 79,
+      "ox": 54,
+      "oy": 79,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-wheel-16": {
+      "x": 382,
+      "y": 138,
+      "w": 78,
+      "h": 77,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-screen-17": {
+      "x": 0,
+      "y": 227,
+      "w": 108,
+      "h": 52,
+      "ox": 54,
+      "oy": 52,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-triptych-18": {
+      "x": 1135,
+      "y": 0,
+      "w": 78,
+      "h": 104,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shutter-19": {
+      "x": 1420,
+      "y": 138,
+      "w": 108,
+      "h": 57,
+      "ox": 54,
+      "oy": 57,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-chime-20": {
+      "x": 1451,
+      "y": 0,
+      "w": 78,
+      "h": 90,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-swag-21": {
+      "x": 540,
+      "y": 138,
+      "w": 110,
+      "h": 71,
+      "ox": 55,
+      "oy": 71,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-sign-22": {
+      "x": 558,
+      "y": 0,
+      "w": 80,
+      "h": 122,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-pendant-23": {
+      "x": 869,
+      "y": 138,
+      "w": 110,
+      "h": 67,
+      "ox": 55,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-standard-24": {
+      "x": 392,
+      "y": 0,
+      "w": 80,
+      "h": 124,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shelf-25": {
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 137,
+      "ox": 55,
+      "oy": 137,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-wheel-26": {
+      "x": 111,
+      "y": 0,
+      "w": 80,
+      "h": 126,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-screen-27": {
+      "x": 1089,
+      "y": 138,
+      "w": 110,
+      "h": 66,
+      "ox": 55,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-triptych-28": {
+      "x": 975,
+      "y": 0,
+      "w": 80,
+      "h": 115,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shutter-29": {
+      "x": 1200,
+      "y": 138,
+      "w": 110,
+      "h": 66,
+      "ox": 55,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-chime-30": {
+      "x": 894,
+      "y": 0,
+      "w": 80,
+      "h": 117,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-swag-31": {
+      "x": 1645,
+      "y": 0,
+      "w": 114,
+      "h": 88,
+      "ox": 57,
+      "oy": 88,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-sign-32": {
+      "x": 724,
+      "y": 0,
+      "w": 84,
+      "h": 119,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-pendant-33": {
+      "x": 1530,
+      "y": 0,
+      "w": 114,
+      "h": 89,
+      "ox": 57,
+      "oy": 89,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-standard-34": {
+      "x": 639,
+      "y": 0,
+      "w": 84,
+      "h": 121,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shelf-35": {
+      "x": 192,
+      "y": 0,
+      "w": 114,
+      "h": 125,
+      "ox": 57,
+      "oy": 125,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-wheel-36": {
+      "x": 473,
+      "y": 0,
+      "w": 84,
+      "h": 123,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-screen-37": {
+      "x": 1760,
+      "y": 0,
+      "w": 114,
+      "h": 88,
+      "ox": 57,
+      "oy": 88,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-triptych-38": {
+      "x": 307,
+      "y": 0,
+      "w": 84,
+      "h": 125,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "ratchet-shutter-39": {
+      "x": 0,
+      "y": 138,
+      "w": 114,
+      "h": 88,
+      "ox": 57,
+      "oy": 88,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "ratchet-chime-40": {
+      "x": 809,
+      "y": 0,
+      "w": 84,
+      "h": 118,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}

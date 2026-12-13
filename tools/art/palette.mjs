@@ -537,3 +537,11 @@ function grade(R, name) {
 const _raw = (set) => Object.fromEntries(Object.entries(set).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v]));
 export const FOES_BEASTS_RAW = _raw(FOES_BEASTS), FOES_DEAD_RAW = _raw(FOES_DEAD), FOES_ELEMENTS_RAW = _raw(FOES_ELEMENTS), FOES_GARRISON_RAW = _raw(FOES_GARRISON);
 for (const set of [FOES_BEASTS, FOES_DEAD, FOES_ELEMENTS, FOES_GARRISON]) for (const k of Object.keys(set)) if (Array.isArray(set[k]) && set[k].every((v) => typeof v === 'number')) set[k] = grade(set[k], k);
+
+// the Pack's second coats (tools/art/foes/_beast_*.mjs), so the beasts are not one brown: the boar's black-brown, the
+// twin-headed dog's oxblood brindle, the leopard's cold dun
+export const PACK = {
+  boar: ramp('#0e0a0e', '#1c1416', '#2c2020', '#40302c', '#584438', '#746052'),
+  oxblood: ramp('#14080e', '#280e14', '#42161a', '#602422', '#82362c', '#a6543c'),
+  dun: ramp('#14101a', '#272028', '#40373a', '#5c524e', '#7a6e62', '#9a8e7a', '#bfb49a'),
+};

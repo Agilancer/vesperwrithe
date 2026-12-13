@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "heater-gallery-1": {
+      "x": 558,
+      "y": 0,
+      "w": 274,
+      "h": 294,
+      "ox": 137,
+      "oy": 294,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "heater-pavilion-2": {
+      "x": 215,
+      "y": 585,
+      "w": 294,
+      "h": 256,
+      "ox": 147,
+      "oy": 256,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "heater-crossing-3": {
+      "x": 295,
+      "y": 846,
+      "w": 250,
+      "h": 224,
+      "ox": 125,
+      "oy": 224,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "heater-tower-4": {
+      "x": 1050,
+      "y": 303,
+      "w": 294,
+      "h": 267,
+      "ox": 147,
+      "oy": 267,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "heater-court-5": {
+      "x": 1640,
+      "y": 303,
+      "w": 240,
+      "h": 260,
+      "ox": 120,
+      "oy": 260,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "heater-gallery-6": {
+      "x": 841,
+      "y": 846,
+      "w": 294,
+      "h": 203,
+      "ox": 147,
+      "oy": 203,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "heater-pavilion-7": {
+      "x": 833,
+      "y": 0,
+      "w": 218,
+      "h": 291,
+      "ox": 109,
+      "oy": 291,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "heater-crossing-8": {
+      "x": 805,
+      "y": 585,
+      "w": 282,
+      "h": 238,
+      "ox": 141,
+      "oy": 238,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "heater-tower-9": {
+      "x": 1588,
+      "y": 0,
+      "w": 274,
+      "h": 281,
+      "ox": 137,
+      "oy": 281,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "heater-court-10": {
+      "x": 1052,
+      "y": 0,
+      "w": 294,
+      "h": 289,
+      "ox": 147,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "heater-gallery-11": {
+      "x": 1383,
+      "y": 585,
+      "w": 250,
+      "h": 225,
+      "ox": 125,
+      "oy": 225,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "heater-pavilion-12": {
+      "x": 510,
+      "y": 585,
+      "w": 294,
+      "h": 249,
+      "ox": 147,
+      "oy": 249,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "heater-crossing-13": {
+      "x": 1347,
+      "y": 0,
+      "w": 240,
+      "h": 284,
+      "ox": 120,
+      "oy": 284,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "heater-tower-14": {
+      "x": 1088,
+      "y": 585,
+      "w": 294,
+      "h": 235,
+      "ox": 147,
+      "oy": 235,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "heater-court-15": {
+      "x": 1136,
+      "y": 846,
+      "w": 214,
+      "h": 197,
+      "ox": 107,
+      "oy": 197,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "heater-gallery-16": {
+      "x": 0,
+      "y": 303,
+      "w": 282,
+      "h": 281,
+      "ox": 141,
+      "oy": 281,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "heater-pavilion-17": {
+      "x": 283,
+      "y": 303,
+      "w": 274,
+      "h": 281,
+      "ox": 137,
+      "oy": 281,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "heater-crossing-18": {
+      "x": 0,
+      "y": 846,
+      "w": 294,
+      "h": 225,
+      "ox": 147,
+      "oy": 225,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "heater-tower-19": {
+      "x": 558,
+      "y": 303,
+      "w": 250,
+      "h": 278,
+      "ox": 125,
+      "oy": 278,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "heater-court-20": {
+      "x": 546,
+      "y": 846,
+      "w": 294,
+      "h": 218,
+      "ox": 147,
+      "oy": 218,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "heater-gallery-21": {
+      "x": 809,
+      "y": 303,
+      "w": 240,
+      "h": 274,
+      "ox": 120,
+      "oy": 274,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "heater-pavilion-22": {
+      "x": 1345,
+      "y": 303,
+      "w": 294,
+      "h": 267,
+      "ox": 147,
+      "oy": 267,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "heater-crossing-23": {
+      "x": 0,
+      "y": 585,
+      "w": 214,
+      "h": 260,
+      "ox": 107,
+      "oy": 260,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "heater-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 282,
+      "h": 302,
+      "ox": 141,
+      "oy": 302,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "heater-court-25": {
+      "x": 283,
+      "y": 0,
+      "w": 274,
+      "h": 295,
+      "ox": 137,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

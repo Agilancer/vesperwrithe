@@ -1,0 +1,24 @@
+{
+  "name": "The Long Library",
+  "stone": "wood",
+  "edge": "gold",
+  "cloth": "hall",
+  "motif": "codex",
+  "shape": [
+    "000",
+    "0c6",
+    "1ff",
+    "111",
+    "155",
+    "111",
+    "1ff",
+    "038",
+    "010"
+  ],
+  "profile": "3 3 5 5 6 7 7 8",
+  "detail": "Use gilded page edges and staggered oak shelves. Break the straight lines with a spread volume.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/hall glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt books/wood grille/iron shards/marble",
+  "revision": "dusty-folios",
+  "focus": "glass"
+}

@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "retort-gallery-1": {
+      "x": 959,
+      "y": 463,
+      "w": 174,
+      "h": 143,
+      "ox": 87,
+      "oy": 143,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-pavilion-2": {
+      "x": 0,
+      "y": 258,
+      "w": 174,
+      "h": 204,
+      "ox": 87,
+      "oy": 204,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-crossing-3": {
+      "x": 766,
+      "y": 463,
+      "w": 192,
+      "h": 147,
+      "ox": 96,
+      "oy": 147,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-tower-4": {
+      "x": 838,
+      "y": 0,
+      "w": 180,
+      "h": 218,
+      "ox": 90,
+      "oy": 218,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-court-5": {
+      "x": 965,
+      "y": 258,
+      "w": 204,
+      "h": 185,
+      "ox": 102,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-gallery-6": {
+      "x": 380,
+      "y": 258,
+      "w": 210,
+      "h": 191,
+      "ox": 105,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-pavilion-7": {
+      "x": 1574,
+      "y": 0,
+      "w": 210,
+      "h": 211,
+      "ox": 105,
+      "oy": 211,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-crossing-8": {
+      "x": 567,
+      "y": 463,
+      "w": 198,
+      "h": 149,
+      "ox": 99,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-tower-9": {
+      "x": 1170,
+      "y": 258,
+      "w": 174,
+      "h": 183,
+      "ox": 87,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-court-10": {
+      "x": 0,
+      "y": 463,
+      "w": 174,
+      "h": 170,
+      "ox": 87,
+      "oy": 170,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-gallery-11": {
+      "x": 175,
+      "y": 463,
+      "w": 192,
+      "h": 159,
+      "ox": 96,
+      "oy": 159,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-pavilion-12": {
+      "x": 1019,
+      "y": 0,
+      "w": 180,
+      "h": 218,
+      "ox": 90,
+      "oy": 218,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-crossing-13": {
+      "x": 175,
+      "y": 258,
+      "w": 204,
+      "h": 194,
+      "ox": 102,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-tower-14": {
+      "x": 627,
+      "y": 0,
+      "w": 210,
+      "h": 225,
+      "ox": 105,
+      "oy": 225,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-court-15": {
+      "x": 1520,
+      "y": 258,
+      "w": 210,
+      "h": 180,
+      "ox": 105,
+      "oy": 180,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-gallery-16": {
+      "x": 368,
+      "y": 463,
+      "w": 198,
+      "h": 152,
+      "ox": 99,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-pavilion-17": {
+      "x": 1345,
+      "y": 258,
+      "w": 174,
+      "h": 183,
+      "ox": 87,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-crossing-18": {
+      "x": 1731,
+      "y": 258,
+      "w": 174,
+      "h": 173,
+      "ox": 87,
+      "oy": 173,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-tower-19": {
+      "x": 591,
+      "y": 258,
+      "w": 192,
+      "h": 190,
+      "ox": 96,
+      "oy": 190,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-court-20": {
+      "x": 784,
+      "y": 258,
+      "w": 180,
+      "h": 187,
+      "ox": 90,
+      "oy": 187,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 257,
+      "ox": 102,
+      "oy": 257,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-pavilion-22": {
+      "x": 205,
+      "y": 0,
+      "w": 210,
+      "h": 257,
+      "ox": 105,
+      "oy": 257,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-crossing-23": {
+      "x": 416,
+      "y": 0,
+      "w": 210,
+      "h": 243,
+      "ox": 105,
+      "oy": 243,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-tower-24": {
+      "x": 1200,
+      "y": 0,
+      "w": 198,
+      "h": 215,
+      "ox": 99,
+      "oy": 215,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-court-25": {
+      "x": 1399,
+      "y": 0,
+      "w": 174,
+      "h": 215,
+      "ox": 87,
+      "oy": 215,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

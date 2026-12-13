@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "crucible-plinth-1": {
+      "x": 1675,
+      "y": 0,
+      "w": 96,
+      "h": 100,
+      "ox": 48,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 132,
+      "ox": 48,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-frame-3": {
+      "x": 1174,
+      "y": 0,
+      "w": 71,
+      "h": 107,
+      "ox": 35,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-cart-4": {
+      "x": 954,
+      "y": 133,
+      "w": 81,
+      "h": 86,
+      "ox": 40,
+      "oy": 86,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-alcove-5": {
+      "x": 1772,
+      "y": 0,
+      "w": 76,
+      "h": 100,
+      "ox": 38,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-steps-6": {
+      "x": 1529,
+      "y": 133,
+      "w": 120,
+      "h": 60,
+      "ox": 60,
+      "oy": 60,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-shrine-7": {
+      "x": 643,
+      "y": 0,
+      "w": 91,
+      "h": 113,
+      "ox": 45,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-bench-8": {
+      "x": 533,
+      "y": 133,
+      "w": 96,
+      "h": 90,
+      "ox": 48,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-cache-9": {
+      "x": 213,
+      "y": 133,
+      "w": 96,
+      "h": 97,
+      "ox": 48,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-marker-10": {
+      "x": 1246,
+      "y": 0,
+      "w": 86,
+      "h": 107,
+      "ox": 43,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-plinth-11": {
+      "x": 441,
+      "y": 133,
+      "w": 91,
+      "h": 94,
+      "ox": 45,
+      "oy": 94,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-stall-12": {
+      "x": 97,
+      "y": 0,
+      "w": 84,
+      "h": 132,
+      "ox": 42,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-frame-13": {
+      "x": 1333,
+      "y": 0,
+      "w": 89,
+      "h": 107,
+      "ox": 44,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-cart-14": {
+      "x": 0,
+      "y": 133,
+      "w": 107,
+      "h": 100,
+      "ox": 53,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-alcove-15": {
+      "x": 108,
+      "y": 133,
+      "w": 104,
+      "h": 100,
+      "ox": 52,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-steps-16": {
+      "x": 310,
+      "y": 133,
+      "w": 130,
+      "h": 97,
+      "ox": 65,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-shrine-17": {
+      "x": 735,
+      "y": 0,
+      "w": 109,
+      "h": 113,
+      "ox": 54,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-bench-18": {
+      "x": 1178,
+      "y": 133,
+      "w": 99,
+      "h": 81,
+      "ox": 49,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-cache-19": {
+      "x": 1444,
+      "y": 133,
+      "w": 84,
+      "h": 76,
+      "ox": 42,
+      "oy": 76,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-marker-20": {
+      "x": 1423,
+      "y": 0,
+      "w": 79,
+      "h": 107,
+      "ox": 39,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-plinth-21": {
+      "x": 344,
+      "y": 0,
+      "w": 151,
+      "h": 118,
+      "ox": 75,
+      "oy": 118,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-stall-22": {
+      "x": 182,
+      "y": 0,
+      "w": 161,
+      "h": 132,
+      "ox": 80,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-frame-23": {
+      "x": 845,
+      "y": 0,
+      "w": 166,
+      "h": 111,
+      "ox": 83,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-cart-24": {
+      "x": 782,
+      "y": 133,
+      "w": 171,
+      "h": 87,
+      "ox": 85,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-alcove-25": {
+      "x": 1503,
+      "y": 0,
+      "w": 171,
+      "h": 104,
+      "ox": 85,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-steps-26": {
+      "x": 1278,
+      "y": 133,
+      "w": 165,
+      "h": 78,
+      "ox": 82,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-shrine-27": {
+      "x": 496,
+      "y": 0,
+      "w": 146,
+      "h": 117,
+      "ox": 73,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-bench-28": {
+      "x": 1036,
+      "y": 133,
+      "w": 141,
+      "h": 84,
+      "ox": 70,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-cache-29": {
+      "x": 630,
+      "y": 133,
+      "w": 151,
+      "h": 88,
+      "ox": 75,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "crucible-marker-30": {
+      "x": 1012,
+      "y": 0,
+      "w": 161,
+      "h": 111,
+      "ox": 80,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

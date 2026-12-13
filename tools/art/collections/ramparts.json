@@ -1,0 +1,20 @@
+{
+  "name": "Outer Ramparts",
+  "stone": "stone",
+  "edge": "iron",
+  "cloth": "carpet",
+  "motif": "merlon",
+  "shape": [
+    "155",
+    "1ff",
+    "0fe",
+    "0ba",
+    "0fe",
+    "0ee",
+    "0c6",
+    "0c6",
+    "1c7"
+  ],
+  "profile": "8 8 3 3 8 8 3 3",
+  "detail": "Use a broken parapet silhouette against the sky. Keep the pennants narrow enough to show the openings."
+}

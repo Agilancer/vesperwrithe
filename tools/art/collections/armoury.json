@@ -1,0 +1,24 @@
+{
+  "name": "The Armoury",
+  "stone": "iron",
+  "edge": "silver",
+  "cloth": "carpet",
+  "motif": "heater",
+  "shape": [
+    "101",
+    "1ff",
+    "111",
+    "111",
+    "1ff",
+    "092",
+    "054",
+    "038",
+    "010"
+  ],
+  "profile": "8 7 6 6 5 4 3 2",
+  "detail": "Set the heater shield point down and carry its ribs into riveted steel. Use scarlet cloth between plates.",
+  "family": "works",
+  "surfaces": "plate grille/iron staves/wood boards/wood timber/bark panels/silver scales brick/earth ashlar/stone slabs/stone flags/stone cobbles/iron slate/iron ore/obsidian bedrock/iron seep/stone salt/stone glass/glassG rubble/earth shards/iron",
+  "revision": "studded-steel",
+  "focus": "glass"
+}

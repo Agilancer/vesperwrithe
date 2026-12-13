@@ -1,0 +1,21 @@
+{
+  "source": "barbican",
+  "name": "The Gate of Phobos",
+  "stone": "hall",
+  "edge": "iron",
+  "cloth": "blood",
+  "motif": "watch",
+  "shape": [
+    "010",
+    "07c",
+    "082",
+    "139",
+    "145",
+    "139",
+    "082",
+    "07c",
+    "010"
+  ],
+  "profile": "8 6 2 4 2 4 6 8",
+  "detail": "Put the watchful eye above the lintel. Leave room for the actual moving gate and its shadow."
+}

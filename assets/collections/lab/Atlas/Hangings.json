@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "retort-swag-1": {
+      "x": 1680,
+      "y": 126,
+      "w": 72,
+      "h": 50,
+      "ox": 36,
+      "oy": 50,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-sign-2": {
+      "x": 932,
+      "y": 126,
+      "w": 72,
+      "h": 76,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-pendant-3": {
+      "x": 1211,
+      "y": 126,
+      "w": 90,
+      "h": 67,
+      "ox": 45,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-standard-4": {
+      "x": 1394,
+      "y": 0,
+      "w": 78,
+      "h": 97,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shelf-5": {
+      "x": 1577,
+      "y": 126,
+      "w": 102,
+      "h": 53,
+      "ox": 51,
+      "oy": 53,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-wheel-6": {
+      "x": 726,
+      "y": 126,
+      "w": 108,
+      "h": 80,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-screen-7": {
+      "x": 1102,
+      "y": 126,
+      "w": 108,
+      "h": 70,
+      "ox": 54,
+      "oy": 70,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-triptych-8": {
+      "x": 1005,
+      "y": 126,
+      "w": 96,
+      "h": 71,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shutter-9": {
+      "x": 1753,
+      "y": 126,
+      "w": 72,
+      "h": 50,
+      "ox": 36,
+      "oy": 50,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-chime-10": {
+      "x": 1778,
+      "y": 0,
+      "w": 72,
+      "h": 93,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-swag-11": {
+      "x": 1486,
+      "y": 126,
+      "w": 90,
+      "h": 56,
+      "ox": 45,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-sign-12": {
+      "x": 281,
+      "y": 126,
+      "w": 78,
+      "h": 86,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-pendant-13": {
+      "x": 1473,
+      "y": 0,
+      "w": 102,
+      "h": 97,
+      "ox": 51,
+      "oy": 97,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-standard-14": {
+      "x": 1210,
+      "y": 0,
+      "w": 108,
+      "h": 100,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shelf-15": {
+      "x": 996,
+      "y": 0,
+      "w": 108,
+      "h": 102,
+      "ox": 54,
+      "oy": 102,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-wheel-16": {
+      "x": 835,
+      "y": 126,
+      "w": 96,
+      "h": 77,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-screen-17": {
+      "x": 1826,
+      "y": 126,
+      "w": 72,
+      "h": 46,
+      "ox": 36,
+      "oy": 46,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-triptych-18": {
+      "x": 360,
+      "y": 126,
+      "w": 72,
+      "h": 86,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shutter-19": {
+      "x": 1395,
+      "y": 126,
+      "w": 90,
+      "h": 57,
+      "ox": 45,
+      "oy": 57,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-chime-20": {
+      "x": 0,
+      "y": 126,
+      "w": 78,
+      "h": 90,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-swag-21": {
+      "x": 1105,
+      "y": 0,
+      "w": 104,
+      "h": 101,
+      "ox": 52,
+      "oy": 101,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-sign-22": {
+      "x": 115,
+      "y": 0,
+      "w": 110,
+      "h": 122,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-pendant-23": {
+      "x": 433,
+      "y": 126,
+      "w": 110,
+      "h": 85,
+      "ox": 55,
+      "oy": 85,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-standard-24": {
+      "x": 79,
+      "y": 126,
+      "w": 98,
+      "h": 88,
+      "ox": 49,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shelf-25": {
+      "x": 1319,
+      "y": 0,
+      "w": 74,
+      "h": 98,
+      "ox": 37,
+      "oy": 98,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-wheel-26": {
+      "x": 612,
+      "y": 0,
+      "w": 74,
+      "h": 108,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-screen-27": {
+      "x": 1302,
+      "y": 126,
+      "w": 92,
+      "h": 66,
+      "ox": 46,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-triptych-28": {
+      "x": 531,
+      "y": 0,
+      "w": 80,
+      "h": 109,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shutter-29": {
+      "x": 1576,
+      "y": 0,
+      "w": 104,
+      "h": 96,
+      "ox": 52,
+      "oy": 96,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-chime-30": {
+      "x": 335,
+      "y": 0,
+      "w": 110,
+      "h": 117,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-swag-31": {
+      "x": 687,
+      "y": 0,
+      "w": 114,
+      "h": 106,
+      "ox": 57,
+      "oy": 106,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-sign-32": {
+      "x": 544,
+      "y": 126,
+      "w": 102,
+      "h": 83,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-pendant-33": {
+      "x": 647,
+      "y": 126,
+      "w": 78,
+      "h": 83,
+      "ox": 39,
+      "oy": 83,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-standard-34": {
+      "x": 917,
+      "y": 0,
+      "w": 78,
+      "h": 103,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shelf-35": {
+      "x": 1681,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "ox": 48,
+      "oy": 96,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-wheel-36": {
+      "x": 446,
+      "y": 0,
+      "w": 84,
+      "h": 117,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-screen-37": {
+      "x": 226,
+      "y": 0,
+      "w": 108,
+      "h": 118,
+      "ox": 54,
+      "oy": 118,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-triptych-38": {
+      "x": 0,
+      "y": 0,
+      "w": 114,
+      "h": 125,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "retort-shutter-39": {
+      "x": 802,
+      "y": 0,
+      "w": 114,
+      "h": 106,
+      "ox": 57,
+      "oy": 106,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "retort-chime-40": {
+      "x": 178,
+      "y": 126,
+      "w": 102,
+      "h": 88,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}

@@ -210,10 +210,12 @@ export function eraseTiles(x0, y0, x1, y1) { const a = G.art; if (!a || !a.gen) 
 export function camera(snap = false) {
   const p = G.player, b = G.boss, tx = clamp(p.x + p.face * 26 - G.ww / 2, 0, Math.max(0, G.rw - G.ww));
   let ty = p.y - G.wh * 0.66;
+  // core: a boss may ask the view to hold a point of his with the hero (b.camX, world px: the Capstan Bull while he paws), as far as the hero stays 70 px inside it
+  let bx = tx; if (b && b.camX != null && !b.asleep && !b.dead) bx = clamp(clamp((p.x + b.camX) / 2 - G.ww / 2, p.x + 70 - G.ww, p.x - 70), 0, Math.max(0, G.rw - G.ww));
   // a boss awake: lift the view to take in its crown, as far as he stays in it (a short phone view is the one that needs it)
   if (b && b.tall && !b.asleep && !b.dead && b.state !== 'death') ty = Math.max(Math.min(ty, b.y - b.tall - 16), p.y + 28 - G.wh);
   ty = clamp(ty, 0, Math.max(0, G.rh - G.wh));
-  if (snap) { G.cam.x = tx; G.cam.y = ty; } else { G.cam.x += (tx - G.cam.x) * 0.12; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }
+  if (snap) { G.cam.x = bx; G.cam.y = ty; } else { G.cam.x += (bx - G.cam.x) * 0.12; if (Math.abs(bx - G.cam.x) < 0.5) G.cam.x = bx; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }
 }
 
 const tileX = (ctx, s, x, y) => { const w = s.w; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.ww; sx += w) ctx.drawImage(s.img, sx, Math.round(y)); };
