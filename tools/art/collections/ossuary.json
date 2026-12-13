@@ -16,5 +16,9 @@
     "054"
   ],
   "profile": "4 7 7 6 5 4 3 2",
-  "detail": "Hollow out both sockets and leave the jaw narrow. Keep the bone one step below Straker’s face."
+  "detail": "Hollow out both sockets and leave the jaw narrow. Keep the bone one step below Straker’s face.",
+  "family": "crypt",
+  "surfaces": "ashlar slabs flags brick/earth rubble cobbles/stone slate/stone salt render seep bedrock grille/iron staves/wood boards/bark curtain/shroud plate/iron tiles shards/stone loam/earth water/water",
+  "revision": "burial-slabs",
+  "focus": "curtain"
 }
