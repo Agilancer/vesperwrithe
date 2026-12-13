@@ -1,2 +1,3 @@
-// extras: decals (24), edge and trim pieces (12), columns and pillars (6), light fixtures (6). Same item format as scenery. Replace this stub.
-export const ITEMS = [];
+// extras: decals (24), edge and trim pieces (12), columns and pillars (6), light fixtures (6). Roster in _extras_a.mjs.
+import { ITEMS_A } from './_extras_a.mjs';
+export const ITEMS = [...ITEMS_A];

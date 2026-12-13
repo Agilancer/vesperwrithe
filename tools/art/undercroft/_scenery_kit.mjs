@@ -131,3 +131,13 @@ export function strawHeap(img, x0, x1, yb, h, seed = 3) {
     for (let y = top; y < yb; y++) { const k = (x * 3 + y * 5 + Math.floor(y / 3) * 7) % 7; img.px(x, y, idx(E.bronze, 3 + (k < 2 ? 2 : k < 4 ? 1 : 0) - (y > yb - 3 ? 1 : 0))); } }
 }
 export { Img, Shape, render, idx, hash, cylTone, done };
+// a straight-sided staved vessel (bucket, churn, pail, tub): half-widths taper from hwTop to hwBot, staves with seams, hoops at fractions
+export function staved(img, cx, y0, y1, hwTop, hwBot, o = {}) {
+  const H = y1 - y0, R = o.R || Wd, b = o.b ?? 3, N = o.N ?? 6, seed = o.seed ?? 1;
+  const hwAt = (j) => hwTop + (hwBot - hwTop) * (j + 0.5) / H;
+  for (let j = 0; j < H; j++) { const hw = hwAt(j), xa = Math.round(cx - hw), xb = Math.round(cx + hw);
+    const sv = (x) => Math.floor((Math.asin(clampN((x + 0.5 - cx) / hw, -1, 1)) + Math.PI / 2) / Math.PI * N - 0.001);
+    for (let x = xa; x < xb; x++) { const u = (x + 0.5 - cx) / hw; let t = b + cylTone((u + 1) / 2) + (hash(sv(x), seed) > 0.62 ? 1 : 0); if (x > xa && sv(x) !== sv(x - 1)) t -= 2; if (j === 0) t += 2; if (j === H - 1) t -= 1; img.px(x, y0 + j, idx(R, t)); } }
+  for (const f of (o.hoops || [0.2, 0.8])) { const j0 = Math.round(y0 + f * H); for (let q = 0; q < (o.hh ?? 2); q++) { const j = j0 + q - y0; if (j < 0 || j >= H) continue; const hw = hwAt(j); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; img.px(x, y0 + j, idx(o.HR || I, 3 + cylTone((u + 1) / 2) - (q ? 1 : 0))); } } }
+  return img;
+}
