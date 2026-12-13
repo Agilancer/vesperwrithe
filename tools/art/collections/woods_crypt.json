@@ -16,5 +16,9 @@
     "1ff"
   ],
   "profile": "1 2 4 6 8 8 7 4",
-  "detail": "Center the old lintel under the barrow. Let the dark iron slot break the pale stone course."
+  "detail": "Center the old lintel under the barrow. Let the dark iron slot break the pale stone course.",
+  "family": "wild",
+  "surfaces": "roots/earth loam/deep leaves/grass thicket/ivory bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/jade sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
+  "revision": "tomb-blocks",
+  "focus": "thicket"
 }

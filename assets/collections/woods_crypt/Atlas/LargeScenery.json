@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "barrow-gallery-1": {
+      "x": 1465,
+      "y": 379,
+      "w": 285,
+      "h": 155,
+      "ox": 142,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-pavilion-2": {
+      "x": 588,
+      "y": 379,
+      "w": 290,
+      "h": 158,
+      "ox": 145,
+      "oy": 158,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-crossing-3": {
+      "x": 1179,
+      "y": 195,
+      "w": 293,
+      "h": 171,
+      "ox": 146,
+      "oy": 171,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-tower-4": {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 194,
+      "ox": 147,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-court-5": {
+      "x": 1465,
+      "y": 0,
+      "w": 290,
+      "h": 184,
+      "ox": 145,
+      "oy": 184,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-gallery-6": {
+      "x": 0,
+      "y": 195,
+      "w": 293,
+      "h": 183,
+      "ox": 146,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-pavilion-7": {
+      "x": 1473,
+      "y": 195,
+      "w": 294,
+      "h": 167,
+      "ox": 147,
+      "oy": 167,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-crossing-8": {
+      "x": 588,
+      "y": 541,
+      "w": 287,
+      "h": 147,
+      "ox": 143,
+      "oy": 147,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-tower-9": {
+      "x": 0,
+      "y": 696,
+      "w": 294,
+      "h": 114,
+      "ox": 147,
+      "oy": 114,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-court-10": {
+      "x": 296,
+      "y": 379,
+      "w": 291,
+      "h": 159,
+      "ox": 145,
+      "oy": 159,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-gallery-11": {
+      "x": 584,
+      "y": 195,
+      "w": 298,
+      "h": 182,
+      "ox": 149,
+      "oy": 182,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-pavilion-12": {
+      "x": 1172,
+      "y": 0,
+      "w": 292,
+      "h": 185,
+      "ox": 146,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-crossing-13": {
+      "x": 294,
+      "y": 195,
+      "w": 289,
+      "h": 183,
+      "ox": 144,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-tower-14": {
+      "x": 587,
+      "y": 0,
+      "w": 293,
+      "h": 190,
+      "ox": 146,
+      "oy": 190,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-court-15": {
+      "x": 879,
+      "y": 379,
+      "w": 292,
+      "h": 157,
+      "ox": 146,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-gallery-16": {
+      "x": 1168,
+      "y": 541,
+      "w": 293,
+      "h": 141,
+      "ox": 146,
+      "oy": 141,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-pavilion-17": {
+      "x": 0,
+      "y": 541,
+      "w": 292,
+      "h": 154,
+      "ox": 146,
+      "oy": 154,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-crossing-18": {
+      "x": 0,
+      "y": 379,
+      "w": 295,
+      "h": 161,
+      "ox": 147,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-tower-19": {
+      "x": 876,
+      "y": 541,
+      "w": 291,
+      "h": 142,
+      "ox": 145,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-court-20": {
+      "x": 881,
+      "y": 0,
+      "w": 290,
+      "h": 187,
+      "ox": 145,
+      "oy": 187,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-gallery-21": {
+      "x": 295,
+      "y": 0,
+      "w": 291,
+      "h": 193,
+      "ox": 145,
+      "oy": 193,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-pavilion-22": {
+      "x": 883,
+      "y": 195,
+      "w": 295,
+      "h": 179,
+      "ox": 147,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-crossing-23": {
+      "x": 1172,
+      "y": 379,
+      "w": 292,
+      "h": 156,
+      "ox": 146,
+      "oy": 156,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-tower-24": {
+      "x": 293,
+      "y": 541,
+      "w": 294,
+      "h": 149,
+      "ox": 147,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    },
+    "barrow-court-25": {
+      "x": 1462,
+      "y": 541,
+      "w": 290,
+      "h": 139,
+      "ox": 145,
+      "oy": 139,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
