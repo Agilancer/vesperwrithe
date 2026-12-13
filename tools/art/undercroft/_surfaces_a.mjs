@@ -1,13 +1,14 @@
 // The Undercroft's surfaces, part A: walls 1 to 6 (the barrel wall, the cask-head wall, the herringbone vault, wine plaster, saltpetre limestone, soot on limewash).
 //
 // ROSTER (30 surfaces; each 64 x 64, wraps both ways; the Undercroft's own families: staves and hoops, brick vault, sacking, lees, bottle glass, cooper's oak)
+//  extras (_surfaces_e): walls cheese_racks, gnawed_boards, onion_plaits, tasting_slates | ceiling lath_plaster | stair stair_stave (36 in all: 16 walls)
 //  walls (12)   barrel_stack 2 casks high, bulging staves, four hoops | cask_heads round cask ends on a baulk, a bell brand | vault_herring right-angle herringbone brick, wine run
 //               wine_plaster a burst-cask stain and drips on plaster, a hole to the rubble | saltpetre limestone, tall and short courses, white bloom at the foot of each | soot_limewash whitewash over brick, flaked, a candle plume
 //               bottle_ends glass bases in lime between brick courses | root_earth strata with tree roots | ham_boards smoked boards, a rail, hams, sausages, a flitch
 //               chalk_boards horizontal oak boards, cooper's chalk tallies | sack_stack grain sacks four high | amphora_rack upright amphorae in a shelved rack
-//  floors (8)   wine_flags | rut_earth cart ruts and bedding straw | shavings the cooper's curls | lees_drain brick-lined runnel with lees | end_grain block paving | edge_brick brick on edge with cask rings | trap_planks a hatch in the boards | skid_rails cask skids over sand
+//  floors (8)   wine_flags | rut_earth cart ruts and bedding straw | shavings the cooper's curls | lees_runnel brick-lined runnel with lees | end_grain block paving | edge_brick basketweave brick with cask rings | trap_planks a hatch in the boards | skid_rails cask skids over sand
 //  ceilings (5) brick_barrel_vault | groin_rough | joist_hooks | cobweb_timber | underfloor (the boards of the floor above, a trap and its ring)
-//  stairs (5)   stair_cellar_stone | stair_ladder_oak (open treads) | stair_brick_wine | stair_cask_slide (a trough for rolling casks) | stair_sack_runner
+//  stairs (5)   stair_cellar_stone | stair_ladder_oak (open treads) | stair_brick_wine | stair_cask_runners (oak skids) | stair_sack_runner
 import { Img, hash, idx, E, HL, ST, DP, WD, IR, CP, GD, EA, BN, BK, RU, GR, LF, GL, GG, GRd, VG, RG, WX, LE, FB, FC, GM, DT, M, P, Gt, rect, canvas, shift, box, streaks, rv, blob, glyph, poly, line, sd, vein, masonry, planH, wear, pn, ball, stroke } from './_surfaces_kit.mjs';
 
 const D2 = (x, y, a, b) => Math.hypot(x - a, y - b);

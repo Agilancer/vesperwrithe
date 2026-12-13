@@ -2,6 +2,7 @@
 import * as A from './_parallax_a.mjs';
 import * as B from './_parallax_b.mjs';
 import * as C from './_parallax_c.mjs';
+import * as D from './_parallax_d.mjs';
 export const ITEMS = [
   { k: 'twin_bays', title: 'Pointed cloister bays of twin lights under a relieving arch', paint: A.twinBays },
   { k: 'romanesque_walk', title: 'Round arches on stout columns with a lozenge frieze', paint: A.romanesqueWalk },
@@ -33,4 +34,10 @@ export const ITEMS = [
   { k: 'iron_railings', title: 'Lily-finialled railings, a bell-overthrow gate, marble piers', paint: C.ironRailings },
   { k: 'chapel_buttress', title: 'Chapel flank: buttresses, pinnacles, flying arches, lit lights', paint: C.chapelButtress },
   { k: 'lantern_walk', title: 'A low wall and lantern posts of three makes under cypress', paint: C.lanternWalk },
+  { k: 'quatrefoil_screen', title: 'Pierced marble screen of quatrefoils over the garden', paint: D.quatrefoilScreen },
+  { k: 'columbarium', title: 'Columbarium wall of bronze-doored niches and candles', paint: D.columbarium },
+  { k: 'sundial_wall', title: 'Three great wall sundials between pilasters', paint: D.sundialWall },
+  { k: 'ivy_arcade', title: 'Round arcade drowned in ivy', paint: D.ivyArcade },
+  { k: 'wall_fountains', title: 'Lion-mask wall fountains over a long trough', paint: D.wallFountains },
+  { k: 'apse_arcade', title: 'Lancet arcade of an apse with a candle at the foot', paint: D.apseArcade },
 ];

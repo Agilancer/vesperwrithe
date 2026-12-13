@@ -4,4 +4,5 @@ import { WALLS_A } from './_surfaces_a.mjs';
 import { WALLS_B } from './_surfaces_b.mjs';
 import { FLOORS } from './_surfaces_c.mjs';
 import { CEILINGS, STAIRS } from './_surfaces_d.mjs';
-export const ITEMS = [...WALLS_A, ...WALLS_B, ...FLOORS, ...CEILINGS, ...STAIRS].map((it) => ({ ...it, paint: () => settle(it.paint()) }));
+import { WALLS_E, CEILING_E, STAIR_E } from './_surfaces_e.mjs';
+export const ITEMS = [...WALLS_A, ...WALLS_B, ...WALLS_E, ...FLOORS, ...CEILINGS, ...CEILING_E, ...STAIRS, ...STAIR_E].map((it) => ({ ...it, paint: () => settle(it.paint()) }));

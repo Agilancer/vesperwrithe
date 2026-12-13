@@ -6,4 +6,8 @@
 // E front (<=40): petal_drift, spilled_pot, mushroom_ring, ivy_runner, shard_heap
 import { ITEMS as A } from './_scenery_a.mjs';
 import { ITEMS as B } from './_scenery_b.mjs';
-export const ITEMS = [...A, ...B];
+import { ITEMS as C } from './_scenery_c.mjs';
+import { ITEMS as D } from './_scenery_d.mjs';
+import { ITEMS as E5 } from './_scenery_e.mjs';
+import { ITEMS as F } from './_scenery_f.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D, ...E5, ...F];

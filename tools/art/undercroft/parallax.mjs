@@ -4,6 +4,7 @@ import * as B from './_parallax_b.mjs';
 import * as C from './_parallax_c.mjs';
 import * as D from './_parallax_d.mjs';
 import * as F from './_parallax_e.mjs';
+import * as G from './_parallax_f.mjs';
 export const ITEMS = [
   { k: 'brick_arcade', title: 'Segmental brick arcade on stone piers', paint: A.brickArcade },
   { k: 'cask_cradles', title: 'Ranks of casks stacked in oak bays', paint: A.caskCradles },
@@ -35,4 +36,10 @@ export const ITEMS = [
   { k: 'press_row', title: 'A screw press and a beam press with its stone', paint: F.pressRow },
   { k: 'spice_drawers', title: 'Oak drawer-cabinets with brass pulls', paint: F.spiceDrawers },
   { k: 'ice_store', title: 'The ice store: blocks in sawdust, tongs and hooks', paint: F.iceStore },
+  { k: 'tasting_hall', title: 'The tasting counter: tankards, slates, a decanter', paint: G.tastingHall },
+  { k: 'still_room', title: 'Copper pot-stills on brick furnaces', paint: G.stillRoom },
+  { k: 'crate_wall', title: 'Stacked slatted crates of bottles in straw', paint: G.crateWall },
+  { k: 'pickle_shelves', title: 'Shelves of preserving jars in coloured glass', paint: G.pickleShelves },
+  { k: 'floor_clutter', title: 'Ladders, buckets and a barrow in silhouette', paint: G.floorClutter },
+  { k: 'chain_hooks', title: 'Vault beam hung with chains, hooks and tackle', paint: G.chainHooks },
 ];
