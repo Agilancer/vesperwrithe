@@ -86,8 +86,8 @@ export function saintFig(img, cx, top, h, o = {}) {
   const hw = Math.max(2, Math.round(hr * 0.55)), hh = Math.max(3, Math.round(hr * 0.72));
   for (let j = -hh; j <= hh; j++) for (let i = -hw; i <= hw; i++) if ((i * i) / (hw * hw) + (j * j) / (hh * hh) <= 1.05) img.px(cx + i, hy + j, j < -hh * 0.35 ? E.earth[3] : E.hall[i > 0 ? 7 : 6]);
   img.px(cx - 1, hy, E.deep[0]); img.px(cx + 1, hy, E.deep[0]); img.hline(cx - 1, cx + 1, hy + 2, E.carpet[3]);
-  const sy = hy + hh + 1, bottom = top + h, sw = Math.round(h * 0.17);
-  for (let y = sy; y < bottom; y++) { const v = (y - sy) / (bottom - sy), w2 = Math.round(sw + v * h * 0.1);
+  const sy = hy + hh + 1, bottom = top + h, sw = Math.round(h * (o.sf ?? 0.17));
+  for (let y = sy; y < bottom; y++) { const v = (y - sy) / (bottom - sy), w2 = Math.round(sw + v * h * (o.gf ?? 0.1));
     for (let x = cx - w2; x <= cx + w2; x++) { const d = x - cx, onM = d > w2 * 0.15 && v > 0.12, f = (x + Math.floor(v * 6)) % 4, R = onM ? mant : robe, b = onM ? mb : rb;
       img.px(x, y, idx(R, b + (f === 0 ? -1 : f === 3 ? 1 : 0) + (d > w2 * 0.6 ? 1 : 0) - (y > bottom - 3 ? 1 : 0))); } }
   for (let x = cx - sw; x <= cx + sw; x++) img.px(x, sy, G[3]);

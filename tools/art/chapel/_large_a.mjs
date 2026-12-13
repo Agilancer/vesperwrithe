@@ -14,14 +14,13 @@ function highAltar() {
     statuette(img, x + 7, y + 28, 20, M, 5 + ((c + r) & 1), { halo: true, mitre: (c + r) % 2 === 0, book: c === 1 }); block(img, x + 1, y + 28, 13, 2, M, 4); }
   for (const x of [74, 137]) { fluted(img, x, 40, 4, 80, 5); }
   // the centrepiece: a tall pointed field of blue glass-blue with gold stars and a crucifixion in white stone
-  const cx = 107; mblock(img, 76, 28, 62, 92, 5, { veins: false });
-  pointed(img, 80, 22, 54, 98, (i, j) => { const hh = hash(i >> 2, j >> 2, 3); return (i + j) % 11 === 0 && hh > 0.2 ? G[3] : E.glass[1 + (i > 30 ? 1 : 0) + (hh > 0.8 ? 1 : 0)]; }, 40); archMould(img, 80, 22, 54, 98, 4, M, 6, 40);
-  img.vline(cx, 60, 108, M[6]); img.vline(cx + 1, 60, 108, M[4]); img.hline(cx - 12, cx + 13, 74, M[6]); img.hline(cx - 12, cx + 13, 75, M[4]); statuette(img, cx - 20, 110, 30, M, 5); statuette(img, cx + 22, 110, 30, M, 5, { halo: true });
+  const cx = 107; mblock(img, 76, 40, 62, 80, 5, { veins: false });
+  pointed(img, 80, 40, 54, 80, (i, j) => { const hh = hash(i >> 2, j >> 2, 3); return (i + j) % 11 === 0 && hh > 0.2 ? G[3] : E.glass[1 + (i > 30 ? 1 : 0) + (hh > 0.8 ? 1 : 0)]; }, 30); archMould(img, 80, 40, 54, 80, 4, M, 6, 30);
+  img.vline(cx, 62, 108, M[6]); img.vline(cx + 1, 62, 108, M[4]); img.hline(cx - 12, cx + 13, 74, M[6]); img.hline(cx - 12, cx + 13, 75, M[4]); statuette(img, cx - 20, 110, 30, M, 5); statuette(img, cx + 22, 110, 30, M, 5, { halo: true });
   for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 17) img.px(cx + i, 66 + j, M[5 + (i - j > 2 ? 2 : 0)]); img.px(cx + 1, 66, M[2]); img.px(cx + 2, 67, M[3]);
   for (let j = 0; j < 8; j++) img.px(cx, 76 + j, M[7]);
-  bellG(img, cx, 38, BZ, 4);
+  bellG(img, cx, 50, BZ, 4);
   // pinnacles and the cresting
-  for (const x of [18, 50, 74, 107, 140, 164, 196]) pinnacle(img, x, x === 107 ? 0 : 14, x === 107 ? 6 : 12, 7, x === 107 ? 16 : 14, M, 5);
   mblock(img, 12, 36, 190, 5, 6, { veins: false }); for (let x = 14; x < 200; x += 6) { img.px(x, 34, M[6]); img.px(x + 1, 35, M[7]); }
   // the altar table with its oxblood frontal and gold orphreys
   mblock(img, 24, 146, 166, 6, 7, { veins: false }); img.hline(24, 189, 146, M[7]);
@@ -32,7 +31,7 @@ function highAltar() {
   // cross and four candlesticks on the altar
   block(img, 103, 124, 8, 22, BZ, 4); block(img, 98, 130, 18, 6, BZ, 4); block(img, 100, 143, 14, 3, BZ, 3);
   for (const x of [44, 72, 142, 170]) { block(img, x - 3, 140, 7, 6, BZ, 3); img.vline(x, 128, 140, BZ[4]); const f = taper(img, x, 130, 16, 3); fl.push(f); }
-  return { img: done(img), flames: fl };
+  return { img: done(img).crop(0, 32, W, H - 32), flames: fl.map(([x, y]) => [x, y - 32]) };
 }
 
 function pulpit() {
@@ -70,8 +69,10 @@ function choirStalls() {
     block(img, x, 64, w, 54, Wd, 3); panelling(img, x + 2, 66, w - 4, 50, 14, 46, 3);
     block(img, x, 58, w, 8, Wd, 5); trefoilStrip(img, x + 2, 60, w - 4, Wd, 4);
     for (let y = 18; y < 58; y++) { const hw = y < 40 ? 4 + (y - 18) * 1.0 : 22 + 0; for (let i = x + 3; i < x + w - 2; i++) { const d = Math.abs(i + 0.5 - (x + w / 2)); if (d < (y < 44 ? hw : 23) && (y > 20 + (d > 4 ? Math.abs(d - 4) * 0.55 : 0) * -0 )) { const e = d > (y < 44 ? hw : 23) - 2; img.px(i, y, idx(Wd, 3 + (i > x + w / 2 ? 1 : 0) + (e ? 1 : 0) - ((y + i) % 7 === 0 ? 1 : 0))); } } }
-    for (let y = 22; y < 54; y++) for (let i = -8; i <= 8; i++) { const hh = y < 34 ? i * i < (y - 22) * 6 : y < 50; if (hh && Math.abs(i) <= 8) img.px(x + w / 2 + i, y, E.deep[(i > 3 ? 1 : 0) + (y > 44 ? 1 : 0)]); }
-    for (let j = 0; j < 7; j++) for (let i = -3; i <= 3; i++) if (Math.abs(i) <= 3 - (j > 4 ? 1 : 0) - (j < 2 ? 0 : 0) && j > 0) img.px(x + w / 2 + i, 44 + j, M[3 + (i > 0 ? 2 : 0) + (j < 2 ? 1 : 0)]);
+    for (let i = -20; i <= 20; i++) { const yy = 22 + Math.round(Math.abs(i) * 0.7 - (Math.abs(i) > 12 ? (Math.abs(i) - 12) * 0.25 : 0)); img.px(x + w / 2 + i, yy, Wd[i > 0 ? 5 : 3]); img.px(x + w / 2 + i, yy + 1, Wd[i > 0 ? 4 : 2]); if (Math.abs(i) % 6 === 3 && Math.abs(i) > 5) { img.px(x + w / 2 + i + (i > 0 ? 1 : -1), yy - 1, Wd[5]); img.px(x + w / 2 + i, yy - 2, Wd[4]); } }
+    for (let y = 30; y < 54; y++) for (let i = -12; i <= 12; i++) if (y > 34 + Math.abs(i) * 0.3) img.px(x + w / 2 + i, y, Wd[2 + (i > 3 ? 1 : 0) + ((i + y) % 7 === 0 ? 1 : 0)]);
+    for (let q = -1; q <= 1; q += 2) for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (i * i + j * j >= 5 && i * i + j * j < 10) img.px(x + w / 2 + q * 11 + i, 44 + j, Wd[4 + (i > 0 ? 1 : 0)]);
+    head(img, x + w / 2 - 5, 28, Wd, 4, { hair: 0 }); img.hline(x + w / 2 - 7, x + w / 2 + 7, 40, Wd[5]);
     pinnacle(img, x + w / 2, 0, 6, 5, 14, Wd, 4);
     block(img, x, 118, w, 4, Wd, 5); block(img, x + 1, 122, w - 2, 10, Wd, 3); linen(img, x + 4, 124, w - 8, 7, 3);
     block(img, x + 8, 132, w - 16, 3, Wd, 4); img.hline(x + 6, x + w - 7, 128, Wd[1]);

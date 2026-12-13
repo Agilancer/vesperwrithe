@@ -4,8 +4,8 @@ import { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, done, up, 
 // a cope on its T-stand: a half-round of oxblood silk with an orphrey band and a morse at the throat
 function copeStand() {
   const img = new Img(58, 90), sh = new Shape(58, 90);
-  sh.poly([[22, 90], [29, 84], [36, 90]], 1); sh.rect(27, 14, 4, 72, 2); sh.rect(5, 18, 48, 3, 3); sh.ell(29, 12, 3, 3, 4);
-  render(img, sh, { 1: bx(Wd, 2), 2: cy(Wd, 3), 3: bx(Wd, 4, { hi: 1 }), 4: ba(Wd, 4) });
+  sh.poly([[22, 90], [29, 84], [36, 90]], 1); sh.rect(27, 14, 4, 72, 2); sh.rect(3, 16, 52, 5, 3); sh.ell(29, 9, 5, 5, 4);
+  render(img, sh, { 1: bx(Wd, 2), 2: cy(Wd, 3), 3: bx(Wd, 4, { hi: 1 }), 4: ba(BZ, 4) });
   for (let j = 18; j < 82; j++) { const v = (j - 18) / 64, hw = 7 + v * 21 + (j > 76 ? (j - 76) * 0.0 : 0); for (let i = -Math.round(hw); i < Math.round(hw); i++) { const u = (i + hw) / (2 * hw), f = Math.sin((i * (1.1 - v * 0.3) + v * 5) * 0.75);
     img.px(29 + i, j, E.carpet[2 + (f > 0.45 ? 1 : f < -0.5 ? -1 : 0) + (u > 0.78 ? 0 : 0) - (j < 21 ? 1 : 0)]); } }
   for (let j = 21; j < 82; j++) { const hw = 7 + ((j - 18) / 64) * 21; img.px(29 - Math.round(hw), j, E.carpet[1]); img.px(28 + Math.round(hw), j, E.carpet[3]); }
@@ -57,14 +57,17 @@ function communionRail() {
   img.hline(6, 66, 5, Wd[5]); img.hline(6, 66, 8, Wd[1]);
   return done(img);
 }
-// a stone urn on a plinth holding a sheaf of white lilies
+// a lidded stone urn on a plinth with a funeral wreath of leaves, white lilies and an oxblood ribbon hung over its belly
 function lilyUrn() {
-  const img = new Img(44, 90), sh = new Shape(44, 90);
-  sh.rect(8, 82, 28, 8, 1); sh.turn(22, [[56, 7], [58, 9], [62, 8], [70, 6], [74, 7], [80, 6], [82, 10]], 2); sh.rect(15, 74, 14, 2, 1);
-  render(img, sh, { 1: bx(M, 5), 2: cy(M, 5) });
-  for (let y = 60; y < 72; y++) for (let x = 14; x < 30; x++) if (img.a(x, y) && (x + y) % 6 === 0) img.px(x, y, M[3]); img.hline(15, 29, 63, M[7]); img.hline(14, 29, 64, M[2]);
-  stamp(img, ['.mm.', 'mMMm', 'mMMm', '.mm.'], { m: M[3], M: M[6] }, 20, 66);
-  for (const [x, h, dx] of [[19, 50, -9], [23, 56, 1], [26, 46, 9], [21, 38, -4], [24, 34, 6]]) lily(img, x, 58, h, dx);
+  const img = new Img(46, 88), sh = new Shape(46, 88);
+  sh.rect(6, 76, 34, 12, 1); sh.rect(10, 70, 26, 6, 2); sh.turn(23, [[10, 1.5], [14, 4], [20, 6], [24, 11], [34, 15], [48, 15], [58, 10], [64, 7], [68, 9], [70, 12]], 3); sh.rect(15, 66, 16, 4, 2);
+  render(img, sh, { 1: bx(M, 5), 2: bx(M, 6), 3: cy(M, 5) });
+  for (let y = 24; y < 62; y += 3) for (let x = 8; x < 38; x++) if (img.a(x, y) && (x + y) % 11 === 0) img.px(x, y, M[3]);
+  img.hline(9, 37, 24, M[7]); img.hline(8, 38, 23, M[3]);
+  for (let y = 30; y < 58; y++) for (let x = 6; x < 40; x++) { const d = Math.hypot(x + 0.5 - 23, y + 0.5 - 44); if (d > 14 || d < 9.5) continue; const h = hash(x >> 1, y >> 1, 5); img.px(x, y, idx(E.leaf, 1 + (h > 0.5 ? 1 : 0) + (x > 26 && y < 44 ? 1 : 0) + (h > 0.9 ? 1 : 0))); }
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.5, x = 23 + Math.round(Math.cos(a) * 11.7), y = 44 + Math.round(Math.sin(a) * 11.7); stamp(img, ['.W.', 'WWW', '.W.'], { W: M[7] }, x - 1, y - 1); img.px(x, y, G[3]); }
+  block(img, 20, 28, 6, 4, E.carpet, 3); for (let j = 0; j < 10; j++) { img.px(19 - (j >> 2), 32 + j, E.carpet[2 + (j & 1)]); img.px(26 + (j >> 2), 32 + j, E.carpet[3]); }
+  for (let j = 0; j < 6; j++) img.px(23, 2 + j, M[6 + (j & 1)]); img.px(22, 4, M[5]); img.px(24, 4, M[7]);
   return done(img);
 }
 // a kneeling angel of white stone, hands together, wing swept up behind, on a low plinth
@@ -83,13 +86,11 @@ function angel() {
   for (let x = 8; x < 38; x++) img.px(x, 61, R[2]); img.hline(34, 37, 53, R[7]);
   return done(img);
 }
-// a raven perch: a tripod of iron, a post, a crossbar, a raven on it
+// a carved stone raven on a stone pedestal: a grey statue, not a bird
 function ravenPerch() {
-  const img = new Img(30, 66), sh = new Shape(30, 66);
-  sh.poly([[3, 66], [14, 56], [17, 56], [28, 66], [25, 66], [15, 59], [6, 66]], 1); sh.rect(14, 20, 3, 38, 2); sh.rect(4, 22, 22, 2, 3); sh.rect(13, 54, 5, 3, 3);
-  render(img, sh, { 1: bx(I, 3), 2: cy(I, 3), 3: bx(I, 4) });
-  raven(img, 9, 10); img.hline(11, 19, 21, I[1]);
-  stamp(img, ['..I.', '.II.'], { I: I[4] }, 2, 18); stamp(img, ['.I..', '.II.'], { I: I[4] }, 24, 18);
+  const img = new Img(30, 70);
+  block(img, 3, 60, 24, 10, M, 4); block(img, 6, 56, 18, 4, M, 5); block(img, 9, 26, 12, 30, M, 5); for (let y = 30; y < 54; y += 6) img.hline(10, 19, y, M[3]); block(img, 5, 22, 20, 5, M, 6); img.hline(5, 24, 22, M[7]);
+  raven(img, 8, 10, false, 'stone'); veins(img, 3, 26, 24, 44, 2, 1);
   return done(img);
 }
 // a glazier's bench with a leaded pane laid on it, lead rolls and a grozing iron
@@ -121,9 +122,9 @@ export const ITEMS = [
   { k: 'sacristan_ladder', title: "Sacristan's ladder and taper snuffer", at: 'floor', paint: ladder },
   { k: 'bell_cast', title: 'Bronze bell on chocks, not yet hung', at: 'floor', paint: bellCast },
   { k: 'communion_rail', title: 'Oak communion rail with turned balusters', at: 'floor', paint: communionRail },
-  { k: 'lily_urn', title: 'Stone urn of white lilies', at: 'floor', paint: lilyUrn },
+  { k: 'lily_urn', title: 'Lidded stone urn with a funeral wreath', at: 'floor', paint: lilyUrn },
   { k: 'kneeling_angel', title: 'Kneeling angel of white stone, praying', at: 'floor', paint: angel },
-  { k: 'raven_perch', title: 'Iron perch with a raven', at: 'floor', paint: ravenPerch },
+  { k: 'raven_perch', title: 'Carved stone raven on a pedestal', at: 'floor', paint: ravenPerch },
   { k: 'glazier_bench', title: "Glazier's bench with a leaded pane", at: 'floor', paint: glazier },
   { k: 'chest_tomb', title: 'Chest tomb with shields in quatrefoils', at: 'floor', paint: chestTomb },
 ];

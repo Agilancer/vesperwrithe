@@ -29,7 +29,7 @@ function ravenPair() {
   sh.rect(0, 18, 36, 10, 1); sh.poly([[2, 18], [6, 14], [14, 13], [18, 18]], 1);
   render(img, sh, { 1: bx(M, 4) });
   for (let x = 1; x < 35; x++) if ((x * 3) % 7 < 2) img.px(x, 22, M[2]); img.hline(3, 17, 14, M[6]);
-  raven(img, 6, 3); raven(img, 22, 7, true); img.px(5, 26, M[2]); return done(img);
+  raven(img, 6, 3, false, 'bronze'); raven(img, 22, 7, true, 'bronze'); img.px(5, 26, M[2]); return done(img);
 }
 function deadLilies() {
   const img = new Img(48, 20), sh = new Shape(48, 20);
@@ -99,7 +99,7 @@ export const ITEMS = [
   F({ k: 'spilled_hymnals', title: 'Spilled hymnals and loose pages', at: 'floor', paint: hymnals }),
   F({ k: 'glass_shards', title: 'Heap of fallen stained-glass shards', at: 'floor', paint: shards }),
   F({ k: 'toppled_candlestick', title: 'Toppled brass candlestick in a pool of wax', at: 'floor', paint: toppledStick }),
-  F({ k: 'raven_pair', title: 'Two ravens on a fallen stone', at: 'floor', paint: ravenPair }),
+  F({ k: 'raven_pair', title: 'Two bronze ravens on a fallen plinth', at: 'floor', paint: ravenPair }),
   F({ k: 'dead_lilies', title: 'Overturned glass vase and dead lilies', at: 'floor', paint: deadLilies }),
   F({ k: 'pew_fragment', title: 'Broken pew back with its balusters', at: 'floor', paint: pewFragment }),
   F({ k: 'fallen_clapper', title: 'Iron bell clapper and its rope', at: 'floor', paint: clapper }),

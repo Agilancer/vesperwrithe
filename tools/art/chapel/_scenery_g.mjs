@@ -11,16 +11,22 @@ function sanctuaryLamp() {
   chainS(img, 15, 65, 15, 72, BZ, 0); stamp(img, ['.b.', 'bBb', '.b.'], { b: BZ[3], B: BZ[5] }, 14, 72);
   return { img: done(img), flames: fl };
 }
-// a candle beam: an oak rood-beam on two chains, five candles in iron sockets on top
+// a corona lucis: a brass hoop (seen edge-on, a flat pierced band) hung on three chains that gather at a ceiling plate,
+// candles standing in cups round its rim, a lily-drop under the middle
 function candleBeam() {
-  const img = new Img(72, 62), fl = [];
-  block(img, 4, 0, 6, 3, I, 3); block(img, 62, 0, 6, 3, I, 3); chainV(img, 7, 3, 30, I); chainV(img, 65, 3, 30, I);
-  beamH(img, 2, 30, 68, 8, Wd, 4); for (let x = 5; x < 68; x += 8) { img.px(x, 33, Wd[2]); img.px(x + 1, 33, Wd[2]); }
-  for (const x of [4, 68]) { block(img, x - 1, 29, 3, 10, I, 3); }
-  for (let k = 0; k < 5; k++) { const x = 12 + k * 12; for (let j = 0; j < 14 + (k % 2) * 2; j++) { img.px(x, 28 - j, WX[2]); img.px(x - 1, 28 - j, WX[1]); img.px(x + 1, 28 - j, WX[1]); } const h = 14 + (k % 2) * 2; img.px(x, 27 - h, I[1]); fl.push([x, 25 - h]);
-    block(img, x - 3, 28, 7, 2, I, 3); img.px(x - 2, 30 - 0, I[1]); }
-  for (let x = 6; x < 66; x += 4) { img.px(x, 38, Wd[1]); }
-  for (const x of [20, 36, 52]) { img.vline(x, 38, 44 + (x % 3), E.carpet[3]); img.vline(x + 1, 38, 43 + (x % 3), E.carpet[2]); }
+  const img = new Img(64, 60), fl = [];
+  block(img, 26, 0, 12, 3, I, 3); img.px(31, 3, I[3]); img.px(32, 3, I[3]);
+  chainS(img, 31, 3, 7, 25, I, 0); chainS(img, 32, 3, 56, 25, I, 0); chainS(img, 32, 3, 32, 25, I, 0);
+  // the hoop: rounded ends, a lit top rim, a band pierced with little trefoil holes, a dark lower rim
+  for (let x = 3; x < 61; x++) { const e = Math.min(x - 3, 60 - x), cut = e < 2 ? 2 - e : 0;
+    for (let y = 25 + cut; y < 33 - cut; y++) { const j = y - 25; let t = j === 0 ? 6 : j === 1 ? 5 : j < 6 ? 4 - (x < 12 ? 1 : 0) + (x > 52 ? 1 : 0) : j === 6 ? 3 : 2; if (j >= 2 && j <= 5 && x % 6 === 3 && j !== 2 && j !== 5) t = 0; img.px(x, y, j >= 2 && j <= 5 && x % 6 === 3 && (j === 3 || j === 4) ? BZ[0] : BZ[t]); } }
+  for (let x = 4; x < 60; x += 6) { img.px(x + 2, 24, BZ[4]); img.px(x + 3, 24, BZ[5]); }
+  // cups (little brass sockets) and the candles in them
+  for (let k = 0; k < 5; k++) { const x = 8 + k * 12, h = 11 + (k % 2) * 2;
+    block(img, x - 3, 22, 7, 2, BZ, 4); block(img, x - 2, 24, 5, 1, BZ, 2);
+    for (let j = 0; j < h; j++) { img.px(x, 21 - j, WX[2]); img.px(x - 1, 21 - j, WX[1]); img.px(x + 1, 21 - j, WX[0]); } img.px(x, 20 - h, I[1]); fl.push([x, 18 - h]); }
+  // the drop: a bead and a lily bud on a short stem
+  stamp(img, ['..b..', '.bBb.', 'bBBBb', '.bBb.', '..b..', '..b..', '.bBb.', '.bbb.', '..b..'], { b: BZ[3], B: BZ[5] }, 30, 33);
   return { img: done(img), flames: fl };
 }
 // the ringing chamber's ropes: three woollen sallies on ropes coming down through holes in the boards above
@@ -58,7 +64,7 @@ function ravenCage() {
   block(img, 11, 0, 12, 3, I, 3); chainV(img, 17, 3, 20, I); ringF(img, 17, 22, 3, I, 4, 1);
   for (let y = 25; y < 62; y++) { const hw = y < 36 ? 5 + (y - 25) * 1.1 : 13; for (let x = 4; x < 30; x++) { const d = x + 0.5 - 17; if (Math.abs(Math.abs(d) - hw) < 0.8 || (Math.abs(d) < hw && (y === 36 || false)) || (Math.abs(d) < hw && x % 4 === 0 && y >= 36)) img.px(x, y, I[d > 0 ? 4 : 2]); } }
   for (let x = 4; x < 30; x++) { img.px(x, 62, I[x > 17 ? 4 : 2]); img.px(x, 63, I[1]); } img.hline(5, 29, 61, E.wood[3]);
-  img.hline(8, 26, 52, E.wood[4]); raven(img, 12, 41);
+  img.hline(8, 26, 52, E.wood[4]); for (let j = 0; j < 5; j++) img.px(13, 53 + j, I[3]); stamp(img, ['.ww.', 'wWWw', 'wwww'], { w: BZ[3], W: BZ[5] }, 11, 56); for (let i = 0; i < 5; i++) img.px(21 + i, 60 - (i >> 1), M[6 - (i & 1)]); img.px(25, 58, M[7]);
   stamp(img, ['.bb.', 'bBBb'], { b: BZ[3], B: BZ[5] }, 24, 58); for (let x = 8; x < 26; x += 3) { img.px(x, 66, I[1]); } for (let y = 64; y < 70; y++) img.px(17, y, I[2]);
   return done(img);
 }
@@ -105,11 +111,11 @@ function dove() {
 
 export const ITEMS = [
   { k: 'sanctuary_lamp', title: 'Sanctuary lamp: red glass in a brass cage on three chains', at: 'ceil', paint: sanctuaryLamp },
-  { k: 'candle_beam', title: 'Oak candle beam on two chains', at: 'ceil', paint: candleBeam },
+  { k: 'corona_lucis', title: 'Corona lucis: brass hoop on three chains, candles in cups', at: 'ceil', paint: candleBeam },
   { k: 'bell_ropes', title: 'Three bell ropes with striped sallies through the boards', at: 'ceil', paint: bellRopes },
   { k: 'pyx_canopy', title: 'Silk pyx canopy hung on a pulley', at: 'ceil', paint: pyxCanopy },
   { k: 'glass_lantern', title: 'Blue glass lantern on a chain', at: 'ceil', paint: glassLantern },
-  { k: 'raven_cage', title: 'Iron cage with a raven', at: 'ceil', paint: ravenCage },
+  { k: 'raven_cage', title: 'Empty iron bird cage with a feeding cup', at: 'ceil', paint: ravenCage },
   { k: 'pennant_swag', title: 'Swag of swallowtail pennants', at: 'ceil', paint: pennants },
   { k: 'hung_cross', title: 'Oak cross hung on two chains', at: 'ceil', paint: hungCross },
   { k: 'pendant_boss', title: 'Stone pendant boss with a hanging bell', at: 'ceil', paint: pendantBoss },

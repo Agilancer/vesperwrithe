@@ -59,7 +59,7 @@ function yewTub() {
   for (let j = 0; j < 58; j++) { const v = j / 58, hw = 3 + v * 20, layer = Math.floor(j / 8), sc = ((j % 8) / 8);
     for (let i = -Math.round(hw + (j % 8 > 5 ? 2 : 0)); i <= Math.round(hw + (j % 8 > 5 ? 2 : 0)); i++) { const u = (i + hw) / (2 * hw), n = hash(i + 40, j, 3);
       img.px(25 + i, 2 + j, idx(LF, (u > 0.65 ? 3 : u < 0.2 ? 0 : 1) + (j % 8 < 2 ? 1 : 0) - (j % 8 > 6 ? 1 : 0) + (n > 0.9 ? 1 : 0))); } }
-  for (const [x, y] of [[20, 24], [30, 36], [16, 44], [33, 48], [25, 14]]) { img.px(x, y, E.carpet[3]); img.px(x + 1, y, E.carpet[4]); img.px(x, y + 1, E.carpet[2]); }
+  for (const [x, y] of [[20, 24], [30, 36], [16, 44], [33, 48], [25, 14]]) { img.px(x, y, E.carpet[4]); img.px(x + 1, y, E.carpet[5]); img.px(x - 1, y + 1, E.carpet[3]); img.px(x, y + 1, E.carpet[4]); img.px(x + 1, y + 1, E.carpet[3]); img.px(x, y - 1, E.carpet[3]); }
   for (let x = 8; x < 42; x++) img.px(x, 59, GS[x % 4 ? 2 : 3]);
   return done(img);
 }

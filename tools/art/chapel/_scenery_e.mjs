@@ -62,8 +62,8 @@ function hatchment() {
 function veiledCross() {
   const img = new Img(40, 62), sh = new Shape(40, 62);
   sh.rect(16, 2, 8, 58, 1); sh.rect(2, 12, 36, 8, 1);
-  render(img, sh, { 1: bx(GV, 3) });
-  for (let y = 2; y < 60; y++) for (let x = 2; x < 38; x++) if (img.a(x, y)) { const f = Math.sin(x * 1.3 + y * 0.18); img.px(x, y, idx(GV, 3 + (f > 0.5 ? 1 : f < -0.55 ? -1 : 0) + (x > 30 || (x > 20 && y > 22) ? 0 : 0))); }
+  render(img, sh, { 1: bx(GV, 2) });
+  for (let y = 2; y < 60; y++) for (let x = 2; x < 38; x++) if (img.a(x, y)) { const f = Math.sin(x * 1.3 + y * 0.18); img.px(x, y, idx(GV, 2 + (f > 0.5 ? 1 : f < -0.55 ? -1 : 0) + (x > 30 || (x > 20 && y > 22) ? 0 : 0))); }
   for (const x of [3, 5, 34, 36]) for (let y = 20; y < 27 + (x % 3); y++) img.px(x, y, GV[x > 20 ? 3 : 2]);
   for (let y = 56; y < 60; y++) img.hline(15, 24, y, GV[2]); cord(img, 14, 15, 25, 15, G, 2, 0); img.px(24, 16, G[3]); img.px(24, 17, G[2]);
   for (let x = 2; x < 38; x++) if (img.a(x, 12)) img.px(x, 12, GV[5]); for (let y = 2; y < 12; y++) if (img.a(23, y)) img.px(23, y, GV[4]);

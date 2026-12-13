@@ -47,35 +47,28 @@ function fontCrane() {
   return { img: done(img) };
 }
 
+// the abbess's tomb: a chest at waist height with seven weeping nuns under pointed arches, a veiled abbess lying on the lid
 function abbessTomb() {
-  const W = 214, H = 104, img = new Img(W, H);
-  mblock(img, 2, 94, 210, 10, 5, { veins: false }); img.hline(2, 211, 94, M[7]);
-  mblock(img, 6, 40, 202, 54, 5, { seed: 8 });
+  const W = 214, H = 65, img = new Img(W, H);
+  mblock(img, 2, 60, 210, 5, 5, { veins: false }); img.hline(2, 211, 60, M[7]);
+  mblock(img, 6, 18, 202, 42, 5, { seed: 8 });
   for (let k = 0; k < 7; k++) { const x = 12 + k * 28;
-    pointed(img, x, 48, 20, 42, (i, j) => (j < 2 ? M[3] : E.deep[i > 13 ? 1 : 0]), 11); archMould(img, x, 48, 20, 42, 2, M, 6, 11);
-    // a hooded weeper: robe, bowed head, a hand to the face
-    const cx = x + 10, base = 88; for (let y = 58; y < base; y++) { const hw = 3 + (y - 58) * 0.2; for (let i = -Math.round(hw); i <= Math.round(hw); i++) img.px(cx + i, y, idx(M, 4 + (i > 1 ? 1 : i < -2 ? -1 : 0) + ((i + y) % 5 === 0 ? -1 : 0))); }
-    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 17) img.px(cx + i + 1, 56 + j, idx(M, 4 + (i > 1 ? 1 : 0) - (j > 1 ? 1 : 0)));
-    img.px(cx + 3, 57, M[1]); img.px(cx + 4, 58, M[3]); img.hline(cx + 2, cx + 4, 62, M[7]); img.vline(cx + 3, 62, 66, M[7]); }
-  for (let x = 8; x < 208; x += 28) { fluted(img, x - 2 + 0, 50, 4, 40, 5); }
-  mblock(img, 0, 30, 214, 10, 6, { veins: false }); img.hline(0, 213, 30, M[7]); for (let x = 4; x < 210; x += 8) { img.px(x, 34, M[3]); img.px(x + 1, 34, M[3]); }
-  // the effigy: an abbess lying with veil, wimple and cowl, hands at prayer, a crozier at her side, a little dog at the feet
-  const sh = new Shape(W, H);
-  sh.rect(14, 22, 36, 8, 1); sh.rect(22, 26, 2, 2, 2);
-  sh.ell(32, 19, 10, 7.5, 3); sh.poly([[22, 14], [30, 10], [44, 15], [44, 24], [22, 24]], 4);
-  sh.poly([[42, 18], [150, 20], [180, 22], [180, 30], [42, 30]], 5); sh.poly([[48, 14], [62, 11], [76, 13], [76, 22], [48, 22]], 6);
-  sh.ell(188, 24, 11, 5.5, 7); sh.ell(200, 19, 5, 4.5, 7); sh.poly([[198, 13], [204, 11], [205, 17]], 7);
-  render(img, sh, { 1: bx(E.carpet, 2), 2: ba(G, 3), 3: ba(M, 6), 4: cH(M, 5), 5: cH(M, 5), 6: cH(M, 6), 7: cH(M, 5) });
-  for (let x = 14; x < 50; x += 4) img.px(x, 29, G[2]);
-  // face in profile looking up: brow, nose, lips, chin
-  img.px(28, 14, M[2]); img.px(29, 13, M[7]); for (let k = 0; k < 3; k++) img.px(36 + k, 12 - (k === 1 ? 1 : 0), M[7]); img.px(30, 15, M[1]); img.px(31, 15, M[1]); img.hline(33, 36, 21, M[2]); img.hline(38, 41, 24, M[3]); img.px(24, 17, M[2]);
-  for (let x = 44; x < 178; x += 5) { img.vline(x, 21, 30, M[3]); img.px(x + 1, 20 + (x % 3), M[7]); }
-  for (let x = 44; x < 178; x += 10) img.hline(x, x + 3, 25, M[2]);
-  for (let x = 60; x < 77; x++) img.px(x, 14 + (x - 60 > 8 ? 0 : 0), M[6]); for (let k = 0; k < 4; k++) img.vline(52 + k * 3, 14, 17, M[3]);
-  img.line(52, 12, 78, 12, M[7]); for (let k = 0; k < 4; k++) { img.px(62 + k, 9 + (k === 3 ? 1 : 0), M[6]); }
-  rod(img, 34, 31, 170, 31, E.bronze, 3, 2); for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (Math.abs(Math.hypot(i - 3, j - 3) - 3) < 0.7 && !(i < 2 && j > 4)) img.px(170 + i - 1, 24 + j, BZ[4 + (i > 3 ? 1 : 0)]);
-  img.px(199, 17, M[1]); img.px(204, 18, M[2]); img.hline(194, 206, 29, M[2]); stamp(img, ['.dd', 'dd.'], { d: M[3] }, 194, 12);
-  stamp(img, ['.W.W.', 'WWWWW'], { W: M[7] }, 24, 16); veins(img, 6, 40, 202, 54, 7, 4); moss(img, 2, 80, 210, 24, 4, 0.5);
+    pointed(img, x, 22, 20, 35, (i, j) => (j < 2 ? M[3] : E.deep[i > 13 ? 1 : 0]), 9); archMould(img, x, 22, 20, 35, 2, M, 6, 9);
+    statuette(img, x + 10, 56, 26, M, 5, { wide: true }); for (let j = 0; j < 4; j++) img.px(x + 12, 36 + j, M[7]); img.px(x + 11, 36, M[6]); }
+  for (let x = 8; x < 208; x += 28) fluted(img, x - 2, 24, 3, 33, 5);
+  mblock(img, 0, 14, 214, 4, 6, { veins: false }); img.hline(0, 213, 14, M[7]);
+  // the effigy, 11 px high: pillow, veiled head with wimple, joined hands, rosary, habit with diagonal folds, crozier, hound, book
+  block(img, 12, 8, 32, 6, E.carpet, 3); img.hline(12, 43, 8, E.carpet[4]); for (const x of [12, 43]) { img.px(x, 14, G[3]); img.px(x, 15, G[2]); }
+  const sh = new Shape(W, H); sh.ell(28, 8, 7, 4.5, 1); sh.poly([[22, 4], [30, 2], [38, 5], [38, 11], [22, 11]], 2); sh.poly([[36, 6], [176, 6], [180, 8], [180, 14], [36, 14]], 3); sh.ell(190, 10, 8, 3.5, 4); sh.ell(199, 7, 3.5, 3.5, 4); sh.rect(168, 7, 8, 4, 5);
+  render(img, sh, { 1: ba(M, 7), 2: cH(M, 5), 3: cH(M, 5), 4: cH(M, 5), 5: bx(Wd, 4) });
+  img.hline(22, 38, 4, M[3]); img.px(32, 4, M[1]); img.px(24, 5, M[2]); img.px(23, 6, M[7]); for (let x = 27; x < 32; x++) img.px(x, 11, M[2]);          // wimple band, brow, nose, chin line
+  img.px(26, 6, M[1]); img.px(27, 6, M[1]); img.px(30, 6, M[2]); img.px(28, 3, M[7]); img.px(29, 3, M[7]);
+  for (let x = 40; x < 176; x++) { const d = (x + 40) % 9; img.px(x, 7 + (d > 4 ? 0 : 0) + Math.round(((x - 40) % 9) * 6 / 9), M[d < 2 ? 2 : 6]); }
+  for (let x = 44; x < 176; x += 9) { img.line(x, 7, x + 3, 13, M[3]); }
+  stamp(img, ['.hhhhh.', 'hHhHhHh'], { h: M[7], H: M[5] }, 52, 5); for (let k = 0; k < 4; k++) img.vline(53 + k, 5, 6, M[3]);
+  for (let k = 0; k < 14; k++) { const x = 58 + k * 2, y = 8 + Math.round(Math.sin(k * 0.4) * 1.5 + k * 0.3); img.px(x, y + 2, BZ[3 + (k & 1)]); }
+  for (let x = 62; x < 164; x++) img.px(x, 14, BZ[3 + (x > 120 ? 1 : 0)]); for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) if (Math.abs(Math.hypot(i - 2.5, j - 2.5) - 2.5) < 0.8 && !(i < 2 && j > 3)) img.px(164 + i, 8 + j, BZ[4 + (i > 3 ? 1 : 0)]);
+  img.px(200, 5, M[1]); img.px(202, 6, M[2]); img.px(196, 4, M[7]); img.hline(184, 196, 13, M[2]); veins(img, 6, 18, 202, 42, 7, 3);
   return { img: done(img) };
 }
 

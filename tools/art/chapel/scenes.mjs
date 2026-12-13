@@ -13,7 +13,7 @@ export const SCENES = [
     bg: [{ k: 'great_bell', x: 440 }], plats: [{ k: 'bell_frame_beam', run: 4, x: 60, y: 224 }, { k: 'belfry_landing', run: 3, x: 250, y: 168 }],
     props: [{ k: 'bell_cast', x: 180 }, { k: 'sacristan_ladder', x: 330 }, { k: 'bell_hoist', x: 560 }, { k: 'bell_ropes', x: 400 }], hero: { x: 290 } },
   { name: 'chantry', wall: 'brass_effigies', floor: 'tumbling_block_marble', ceil: 'fan_vault_cones', par: [{ k: 'chantry_bays' }],
-    bg: [{ k: 'canopied_tomb', x: 470 }], plats: [{ k: 'relic_niche_shelf', run: 3, x: 240, y: 176 }, { k: 'hood_mould_ledge', run: 2, x: 590, y: 200 }],
+    bg: [{ k: 'canopied_tomb', x: 470 }], plats: [{ k: 'leadlight_niche_shelf', run: 3, x: 240, y: 176 }, { k: 'hood_mould_ledge', run: 2, x: 590, y: 200 }],
     props: [{ k: 'chantry_altar', x: 150, group: 'large' }, { k: 'processional_cross', x: 330 }, { k: 'prayer_stool', x: 380 }, { k: 'hatchment', x: 300 }, { k: 'hung_cross', x: 200 }], hero: { x: 270 } },
   { name: 'vestry', wall: 'painted_false_joints', floor: 'lily_grille_flags', ceil: 'bell_loft_joists', par: [{ k: 'sacristy_presses' }],
     bg: [{ k: 'vestry_porch', x: 500 }], plats: [{ k: 'vestment_chests', run: 4, x: 60, y: 224 }, { k: 'choir_book_shelf', run: 3, x: 270, y: 168 }],

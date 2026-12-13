@@ -1,4 +1,5 @@
 // Chapel large pieces, part C: the rood screen with its doorway, the bell in its frame on its wheel, a chantry altar under glass.
+import { saintFig } from './_large_kit.mjs';
 import { Img, Shape, render, idx, hash, E, Z, M, BZ, G, I, Wd, done, bx, cy, cH, ba, block, mblock, fluted, veins, WX, stamp, bellG, linen, taper, pointed, archMould, pinnacle, statuette, panelling, trefoilStrip, chainV, rod, ringF, lancet, glassSaint, GLS, GLR, GLG, cloth, ptw } from './_large_kit.mjs';
 
 function roodScreen() {
@@ -43,7 +44,7 @@ function bellFrame() {
   for (const [y, a] of [[ay + 36, 5], [ay + 42, 3], [ay + 60, 6]]) for (let x = ax - 34; x < ax + 34; x++) if (img.a(x, y + 0)) img.px(x, y, BZ[x > ax ? a : 1]);
   for (let x = ax - 41; x < ax + 42; x++) if (img.a(x, ay + 74)) img.px(x, ay + 74, BZ[x > ax ? 6 : 2]);
   for (let y = ay + 46; y < ay + 60; y++) img.px(ax + 1, y, BZ[2]); img.hline(ax - 4, ax + 6, ay + 52, BZ[2]);
-  const R = 46; ringF(img, ax, ay, R, Wd, 4, 7); ringF(img, ax, ay, R - 8, I, 3, 1); ringF(img, ax, ay, R + 0.0, I, 4, 1);
+  const R = 42; ringF(img, ax, ay, R, Wd, 4, 7); ringF(img, ax, ay, R - 8, I, 3, 1); ringF(img, ax, ay, R + 0.0, I, 4, 1);
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 + 0.2; for (let r = 8; r < R - 6; r++) { const x = ax + Math.round(Math.cos(a) * r), y = ay + Math.round(Math.sin(a) * r); img.px(x, y, Wd[3 + (k & 1)]); img.px(x + 1, y, Wd[2]); } }
   for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) if (i * i + j * j < 38) img.px(ax + i, ay + j, i - j > 2 ? I[5] : i - j > -3 ? I[4] : I[2]); img.px(ax, ay, I[1]);
   // the rope in the wheel's groove down to a sally, and the stay and slider above
@@ -60,7 +61,7 @@ function chantryAltar() {
   // back wall with three lancets under a two-centred head with quatrefoil tracery
   mblock(img, 14, 24, 148, 174, 5, { seed: 2, course: 12, jw: 30 });
   const xs = [34, 70, 106];
-  for (const [k, x] of xs.entries()) { lancet(img, x + 2, 66, 28, 104, { pad: 3, ap: 34, seed: 4 + k, pal: [GLS, k === 1 ? GLR : GLS, GLG], field: true }); glassSaint(img, x + 2, 66, 28, 104, k === 1 ? GLS : GLR, k); glassSaint(img, x + 2, 66, 28, 104, k === 1 ? GLS : GLR, k); }
+  for (const [k, x] of xs.entries()) { lancet(img, x + 2, 66, 28, 104, { pad: 3, ap: 34, seed: 4 + k, pal: [GLS, k === 1 ? GLR : GLS, GLG], field: true }); saintFig(img, x + 16, 84, 76, { robe: k === 1 ? E.carpet : E.glass, mantle: k === 1 ? E.glass : E.carpet, rb: 3, mb: 3, sf: 0.1, gf: 0.05, emblem: ['key', 'lily', 'palm'][k] }); }
   for (const cx of [60, 88, 116]) {}
   for (const [cx, cy2, r] of [[88, 40, 14], [64, 52, 7], [112, 52, 7]]) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d > r) continue; const q = Math.abs(i) + Math.abs(j) < r * 1.2 ? 1 : 0; const sec = (Math.atan2(j, i) + Math.PI) / (Math.PI / 2) | 0; img.px(cx + i, cy2 + j, d > r - 1 ? M[i > 0 ? 6 : 3] : Math.abs(Math.hypot(i, j) - r * 0.5) < 0.6 || i === 0 || j === 0 ? I[2] : idx([GLR, GLS, GLG, GLS][sec], 3 + (i - j > 3 ? 1 : 0))); }
   // buttress shafts with pinnacles, and canopy cresting
@@ -69,7 +70,7 @@ function chantryAltar() {
   for (let j = 0; j < 18; j++) { const hw = 60 - j * 3.2; for (let x = Math.round(88 - hw); x < Math.round(88 + hw); x++) if (j < 14 || Math.abs(x - 88) < 8) img.px(x, 4 + j, M[6 - (j % 5 === 4 ? 2 : 0) + (x > 88 ? 1 : 0) - (j === 17 ? 3 : 0)]); }
   // the altar: stone table with an oxblood frontal, a retable of niches, two tapers, a small cross
   mblock(img, 22, 176, 132, 6, 7, { veins: false }); img.hline(22, 153, 176, M[7]); cloth(img, 26, 182, 124, 16, E.carpet, 3, { per: 9, trim: G }); bellG(img, 88, 186, G, 3);
-  mblock(img, 26, 168, 124, 8, 6, { veins: false }); for (let k = 0; k < 7; k++) { pointed(img, 32 + k * 17, 160, 11, 10, (i, j) => E.deep[i > 6 ? 1 : 0], 6); }
+  mblock(img, 26, 168, 124, 8, 6, { veins: false }); for (let k = 0; k < 7; k++) { const x = 34 + k * 17; block(img, x, 160, 12, 7, E.carpet, 2); img.hline(x + 1, x + 10, 161, G[3]); img.vline(x + 5, 160, 166, G[2]); }
   block(img, 84, 140, 8, 20, BZ, 4); block(img, 78, 146, 20, 5, BZ, 4);
   const fl = []; for (const x of [40, 136]) { block(img, x - 3, 164, 7, 3, BZ, 3); img.vline(x, 154, 164, BZ[4]); fl.push(taper(img, x, 156, 16, 3)); }
   return { img: done(img), flames: fl };
