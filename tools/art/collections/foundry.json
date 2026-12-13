@@ -16,5 +16,9 @@
     "010"
   ],
   "profile": "8 6 3 2 4 6 7 8",
-  "detail": "Raise heat curls from a blunt crucible. Use the ember ramp sparingly on the iron supports."
+  "detail": "Raise heat curls from a blunt crucible. Use the ember ramp sparingly on the iron supports.",
+  "family": "works",
+  "surfaces": "plate grille/iron staves/wood boards/wood timber/bark panels/ember scales brick/earth ashlar/stone slabs/stone flags/stone cobbles/iron slate/iron ore/obsidian bedrock/iron seep/stone salt/stone lava/ember rubble/earth shards/iron",
+  "revision": "cooling-plates",
+  "focus": "lava"
 }
