@@ -12,5 +12,10 @@ import { PART_C } from './_surfaces_c.mjs';
 import { PART_D } from './_surfaces_d.mjs';
 import { PART_E } from './_surfaces_e.mjs';
 import { PART_F } from './_surfaces_f.mjs';
+import { PART_G } from './_surfaces_g.mjs';
 import { rolled } from './_surfaces_kit.mjs';
-export const ITEMS = [...rolled([...PART_A, ...PART_B, ...PART_C, ...PART_D, ...PART_E]), ...PART_F];
+// G is the critics' first-round rebuild: each of its pieces replaces the first draft of the same key (the drafts stay in A..F).
+// Walls, floors and ceilings are rolled to their calmest seam (a joint or a rail may not sit on the wrap); stairs keep their rows.
+const REDO = new Map(PART_G.map((it) => [it.k, it]));
+const all = [...PART_A, ...PART_B, ...PART_C, ...PART_D, ...PART_E].map((it) => REDO.get(it.k) || it);
+export const ITEMS = [...rolled(all), ...PART_F.map((it) => REDO.get(it.k) || it)];
