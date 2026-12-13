@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "coronet-gallery-1": {
+      "x": 0,
+      "y": 253,
+      "w": 154,
+      "h": 201,
+      "ox": 77,
+      "oy": 201,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-pavilion-2": {
+      "x": 465,
+      "y": 253,
+      "w": 202,
+      "h": 199,
+      "ox": 101,
+      "oy": 199,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-crossing-3": {
+      "x": 0,
+      "y": 455,
+      "w": 134,
+      "h": 177,
+      "ox": 67,
+      "oy": 177,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-tower-4": {
+      "x": 363,
+      "y": 0,
+      "w": 250,
+      "h": 227,
+      "ox": 125,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-court-5": {
+      "x": 1104,
+      "y": 0,
+      "w": 159,
+      "h": 222,
+      "ox": 79,
+      "oy": 222,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-gallery-6": {
+      "x": 541,
+      "y": 455,
+      "w": 238,
+      "h": 158,
+      "ox": 119,
+      "oy": 158,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-pavilion-7": {
+      "x": 1564,
+      "y": 253,
+      "w": 128,
+      "h": 183,
+      "ox": 64,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-crossing-8": {
+      "x": 1361,
+      "y": 253,
+      "w": 202,
+      "h": 186,
+      "ox": 101,
+      "oy": 186,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-tower-9": {
+      "x": 155,
+      "y": 253,
+      "w": 154,
+      "h": 201,
+      "ox": 77,
+      "oy": 201,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-court-10": {
+      "x": 338,
+      "y": 455,
+      "w": 202,
+      "h": 165,
+      "ox": 101,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-gallery-11": {
+      "x": 1693,
+      "y": 253,
+      "w": 134,
+      "h": 180,
+      "ox": 67,
+      "oy": 180,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-pavilion-12": {
+      "x": 614,
+      "y": 0,
+      "w": 250,
+      "h": 227,
+      "ox": 125,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-crossing-13": {
+      "x": 1264,
+      "y": 0,
+      "w": 159,
+      "h": 222,
+      "ox": 79,
+      "oy": 222,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-tower-14": {
+      "x": 919,
+      "y": 253,
+      "w": 238,
+      "h": 192,
+      "ox": 119,
+      "oy": 192,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-court-15": {
+      "x": 780,
+      "y": 455,
+      "w": 128,
+      "h": 152,
+      "ox": 64,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-gallery-16": {
+      "x": 1158,
+      "y": 253,
+      "w": 202,
+      "h": 189,
+      "ox": 101,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-pavilion-17": {
+      "x": 310,
+      "y": 253,
+      "w": 154,
+      "h": 201,
+      "ox": 77,
+      "oy": 201,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-crossing-18": {
+      "x": 135,
+      "y": 455,
+      "w": 202,
+      "h": 168,
+      "ox": 101,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-tower-19": {
+      "x": 1708,
+      "y": 0,
+      "w": 134,
+      "h": 211,
+      "ox": 67,
+      "oy": 211,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-court-20": {
+      "x": 668,
+      "y": 253,
+      "w": 250,
+      "h": 196,
+      "ox": 125,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-gallery-21": {
+      "x": 203,
+      "y": 0,
+      "w": 159,
+      "h": 236,
+      "ox": 79,
+      "oy": 236,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-pavilion-22": {
+      "x": 865,
+      "y": 0,
+      "w": 238,
+      "h": 224,
+      "ox": 119,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-crossing-23": {
+      "x": 1424,
+      "y": 0,
+      "w": 128,
+      "h": 215,
+      "ox": 64,
+      "oy": 215,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 252,
+      "ox": 101,
+      "oy": 252,
+      "at": "floor",
+      "depth": 1
+    },
+    "coronet-court-25": {
+      "x": 1553,
+      "y": 0,
+      "w": 154,
+      "h": 215,
+      "ox": 77,
+      "oy": 215,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
