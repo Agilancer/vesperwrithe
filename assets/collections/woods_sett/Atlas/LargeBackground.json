@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "burrow-gallery-1": {
+      "x": 590,
+      "y": 0,
+      "w": 290,
+      "h": 236,
+      "ox": 145,
+      "oy": 236,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "burrow-pavilion-2": {
+      "x": 295,
+      "y": 485,
+      "w": 291,
+      "h": 226,
+      "ox": 145,
+      "oy": 226,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "burrow-crossing-3": {
+      "x": 1166,
+      "y": 252,
+      "w": 291,
+      "h": 228,
+      "ox": 145,
+      "oy": 228,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "burrow-tower-4": {
+      "x": 877,
+      "y": 713,
+      "w": 294,
+      "h": 210,
+      "ox": 147,
+      "oy": 210,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "burrow-court-5": {
+      "x": 587,
+      "y": 485,
+      "w": 292,
+      "h": 223,
+      "ox": 146,
+      "oy": 223,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "burrow-gallery-6": {
+      "x": 880,
+      "y": 485,
+      "w": 290,
+      "h": 221,
+      "ox": 145,
+      "oy": 221,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "burrow-pavilion-7": {
+      "x": 297,
+      "y": 0,
+      "w": 292,
+      "h": 247,
+      "ox": 146,
+      "oy": 247,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "burrow-crossing-8": {
+      "x": 881,
+      "y": 0,
+      "w": 294,
+      "h": 236,
+      "ox": 147,
+      "oy": 236,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "burrow-tower-9": {
+      "x": 1172,
+      "y": 713,
+      "w": 296,
+      "h": 208,
+      "ox": 148,
+      "oy": 208,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "burrow-court-10": {
+      "x": 0,
+      "y": 713,
+      "w": 292,
+      "h": 217,
+      "ox": 146,
+      "oy": 217,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "burrow-gallery-11": {
+      "x": 294,
+      "y": 252,
+      "w": 293,
+      "h": 230,
+      "ox": 146,
+      "oy": 230,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "burrow-pavilion-12": {
+      "x": 587,
+      "y": 713,
+      "w": 289,
+      "h": 213,
+      "ox": 144,
+      "oy": 213,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "burrow-crossing-13": {
+      "x": 0,
+      "y": 485,
+      "w": 294,
+      "h": 227,
+      "ox": 147,
+      "oy": 227,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "burrow-tower-14": {
+      "x": 1464,
+      "y": 0,
+      "w": 293,
+      "h": 234,
+      "ox": 146,
+      "oy": 234,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "burrow-court-15": {
+      "x": 1458,
+      "y": 252,
+      "w": 286,
+      "h": 228,
+      "ox": 143,
+      "oy": 228,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "burrow-gallery-16": {
+      "x": 1176,
+      "y": 0,
+      "w": 287,
+      "h": 236,
+      "ox": 143,
+      "oy": 236,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "burrow-pavilion-17": {
+      "x": 0,
+      "y": 252,
+      "w": 293,
+      "h": 232,
+      "ox": 146,
+      "oy": 232,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "burrow-crossing-18": {
+      "x": 875,
+      "y": 252,
+      "w": 290,
+      "h": 229,
+      "ox": 145,
+      "oy": 229,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "burrow-tower-19": {
+      "x": 0,
+      "y": 931,
+      "w": 293,
+      "h": 166,
+      "ox": 146,
+      "oy": 166,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "burrow-court-20": {
+      "x": 1469,
+      "y": 713,
+      "w": 294,
+      "h": 207,
+      "ox": 147,
+      "oy": 207,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "burrow-gallery-21": {
+      "x": 1171,
+      "y": 485,
+      "w": 294,
+      "h": 220,
+      "ox": 147,
+      "oy": 220,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "burrow-pavilion-22": {
+      "x": 1466,
+      "y": 485,
+      "w": 292,
+      "h": 219,
+      "ox": 146,
+      "oy": 219,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "burrow-crossing-23": {
+      "x": 588,
+      "y": 252,
+      "w": 286,
+      "h": 230,
+      "ox": 143,
+      "oy": 230,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "burrow-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 251,
+      "ox": 148,
+      "oy": 251,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "burrow-court-25": {
+      "x": 293,
+      "y": 713,
+      "w": 293,
+      "h": 216,
+      "ox": 146,
+      "oy": 216,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}
