@@ -1,6 +1,6 @@
 // Large scenery, batch F: what hangs from the ceiling.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain, bigBell } from './_large_kit.mjs';
-import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead, haze, helmFront, greave, chainArc } from './_large_kit.mjs';
 // an iron ring seen from the side: an ellipse band, front arc brighter
 function ringE(img, cx, cy0, rx, ry, R = I, th = 3, b = 3) { for (let a = 0; a < Math.PI * 2; a += 0.01) { const x = cx + Math.cos(a) * rx, yb = cy0 + Math.sin(a) * ry, front = Math.sin(a) > 0; for (let t = 0; t < th; t++) img.px(Math.round(x), Math.round(yb) + t - 1, idx(R, b + (front ? 1 : -1) + (t === 0 ? 1 : t === th - 1 ? -1 : 0) + (Math.cos(a) > 0.5 ? 1 : 0))); } }
 const crown = (img, cx, y) => { block(img, cx - 5, y, 10, 4, I, 4); sphere(img, cx, y + 6, 3, I, 4); };
@@ -19,68 +19,75 @@ function weightRig() { const w = 150, h = 176, img = new Img(w, h);
   for (const x of [82, 92, 102, 112, 118]) img.vline(x, 94, 133, I[3]);
   return done(img); }
 
-function wheelChandelier() { const w = 160, h = 110, img = new Img(w, h), cx = 80, flames = [];
-  chain(img, cx, 0, 32); crown(img, cx, 28);
-  for (const x1 of [26, 134]) { img.line(cx - 3, 40, x1, 64, I[3]); img.line(cx + 3, 40, x1, 64, I[2]); img.line(cx + 2, 40, x1 + 1, 64, I[1]); }
-  chain(img, cx, 38, 62);
-  // the wheel: rim as an oak band, iron tyre, spokes to a hub, seen a little from below
-  const ry = 10, rx = 64, cyc = 70;
-  for (let a = Math.PI * 0.0; a <= Math.PI; a += 0.008) { for (let t = 0; t < 5; t++) img.px(Math.round(cx + Math.cos(a) * rx), Math.round(cyc + Math.sin(a) * ry) + t, idx(Wd, 3 + (t === 0 ? 2 : t === 4 ? -1 : 0))); }
-  for (let a = Math.PI * 1.0; a <= Math.PI * 2; a += 0.008) { img.px(Math.round(cx + Math.cos(a) * rx), Math.round(cyc + Math.sin(a) * ry), Wd[3]); img.px(Math.round(cx + Math.cos(a) * rx), Math.round(cyc + Math.sin(a) * ry) + 1, Wd[2]); }
-  for (let a = 0; a <= Math.PI; a += 0.008) img.px(Math.round(cx + Math.cos(a) * (rx + 1)), Math.round(cyc + Math.sin(a) * ry) + 5, I[2]);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + 0.2, x = cx + Math.cos(a) * rx, y = cyc + Math.sin(a) * ry; if (Math.sin(a) >= 0) { img.line(cx, cyc + 3, x, y + 3, Wd[3]); img.line(cx, cyc + 4, x, y + 4, Wd[2]); } }
-  block(img, cx - 7, 62, 14, 12, I, 3); sphere(img, cx, 76, 4, I, 4);
-  // the candles on the rim
-  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + 0.26, x = Math.round(cx + Math.cos(a) * (rx - 3)), y = Math.round(cyc + Math.sin(a) * (ry - 1)), hh = 9 + (k % 3); block(img, x - 1, y - 1, 3, 3, I, 3); for (let j = 0; j < hh; j++) { img.px(x - 1, y - 2 - j, W[1]); img.px(x, y - 2 - j, W[2]); } img.px(x - 1, y - 2 - hh, W[2]); img.px(x, y - 3 - hh, I[1]); flames.push([x, y - 4 - hh]); }
-  // drip of wax and a ring of small chain beneath
-  chain(img, cx, 78, 104); block(img, cx - 2, 100, 5, 6, I, 4); sphere(img, cx, 106, 3, I, 4);
+function wheelChandelier() { const w = 96, h = 74, img = new Img(w, h), cx = 48, flames = [];
+  // a cartwheel hung level, seen edge-on: its oak felloe a flat band, iron tyre under, hub boss below; twelve... nine candle arms rise from it, each with a drip-cup, a candle and a flame
+  chain(img, cx, 0, 20); crown(img, cx, 18);
+  for (const x1 of [8, 88]) { img.line(cx - 2, 30, x1, 52, I[3]); img.line(cx + 2, 30, x1, 52, I[2]); img.line(cx + 1, 30, x1 + 1, 52, I[1]); }
+  chain(img, cx, 30, 50);
+  const ry = 52; for (let x = 4; x < 92; x++) { const e = x < 7 || x > 88 ? 1 : 0; for (let j = 0; j < 6; j++) img.px(x, ry + j, idx(Wd, 3 + (j === 0 ? 2 : j === 1 ? 1 : j === 5 ? -1 : 0) + (x > 70 ? 1 : x < 24 ? -1 : 0) - e)); }
+  for (let x = 4; x < 92; x++) { img.px(x, ry + 6, I[3 + (x > 70 ? 1 : 0)]); img.px(x, ry + 7, I[1]); } for (let x = 12; x < 90; x += 14) { img.px(x, ry + 6, I[5]); }
+  block(img, cx - 6, ry + 4, 12, 9, I, 3); sphere(img, cx, ry + 15, 3.5, I, 4); block(img, cx - 3, ry - 3, 6, 4, I, 4);
+  for (let i = 0; i < 9; i++) { const x = 10 + i * 9.5 | 0, stem = 3 + (i % 3) * 3, ch = 8 + (i % 2) * 2, top = ry - stem;
+    for (let j = 0; j < stem; j++) { img.px(x, ry - 1 - j, I[2]); img.px(x + 1, ry - 1 - j, I[4]); }
+    block(img, x - 2, top - 1, 6, 2, I, 4); img.hline(x - 3, x + 3, top - 2, I[5]); for (let j = 0; j < ch; j++) { img.px(x, top - 3 - j, W[1]); img.px(x + 1, top - 3 - j, W[2]); }
+    img.px(x, top - 3 - ch, W[2]); img.px(x + 1, top - 4 - ch, I[1]); for (let j = 0; j < 3; j++) img.px(x + 2, top - 3 - j, W[1]);
+    flame(img, x + 1, top - 4 - ch, 7, FL); flames.push([x + 1, top - 8 - ch]); }
   return { img: done(img), flames }; }
 
-function hungBell() { const w = 112, h = 168, img = new Img(w, h), cx = 56;
-  block(img, 4, 0, 104, 10, Wd, 4); for (const x of [8, 94]) strap(img, x, 0, 4, 12); chain(img, 28, 10, 36); chain(img, 84, 10, 36);
-  block(img, 30, 30, 52, 8, Wd, 3); block(img, 36, 36, 40, 6, I, 3); rivets(img, [[40, 38], [66, 38]]);
-  bigBell(img, cx, 42, 100, 30, BR, { b: 3 }); sphere(img, cx, 148, 5, I, 3); rod(img, cx, 120, cx, 144, I, 3, 2);
-  for (let i = 0; i < 9; i++) { const a = i * 0.7, x = 36 + (i * 17) % 40, y = 66 + (i * 29) % 56; if (img.a(x, y) && img.a(x + 3, y)) { img.px(x, y, E.verdigris[2]); img.px(x + 1, y + 1, E.verdigris[1]); } }
-  bellG(img, cx, 84, G, 3); for (let k = 0; k < 3; k++) img.hline(36, 76, 112 + k * 3, BR[5]);
-  cord(img, 80, 140, 100, 168, Rp, 2, 3); return done(img); }
-
-function cageSkeleton() { const w = 92, h = 164, img = new Img(w, h), cx = 46;
-  chain(img, cx, 0, 30); sphere(img, cx, 32, 4, I, 4);
-  // the cage: a ring top and bottom, iron bars, a domed roof
-  const dome = new Shape(w, h); dome.turn(cx, [[34, 3], [38, 12], [46, 26], [52, 32]], 1); render(img, dome, { 1: cy(I, 3) });
-  for (const x of [14, 22, 30, 38, 46, 54, 62, 70, 78]) { const bow = Math.abs(x - cx) < 4 ? 0 : 0; for (let y = 52; y < 150; y++) { const sw = Math.round(Math.sin((y - 52) / 98 * Math.PI) * (x < cx ? -2 : x > cx ? 2 : 0)); img.px(x + sw, y, I[x > 60 ? 4 : x < 30 ? 2 : 3]); } }
-  block(img, 10, 48, 72, 5, I, 4); block(img, 10, 100, 72, 3, I, 3); block(img, 10, 148, 72, 5, I, 3); block(img, 8, 152, 76, 4, I, 2); rivets(img, [[18, 50], [46, 50], [74, 50], [18, 150], [74, 150]]);
-  // the skeleton sitting slumped in the cage: skull, ribs, pelvis, a leg hung out
-  const bone = (x, y, hh) => { for (let j = 0; j < hh; j++) { img.px(x, y + j, Bn[2]); img.px(x + 1, y + j, Bn[3]); } };
-  sphere(img, 44, 80, 7, Bn, 2); block(img, 40, 86, 10, 4, Bn, 2); img.px(41, 79, DP[0]); img.px(42, 79, DP[0]); img.px(46, 79, DP[0]); img.px(47, 79, DP[0]); img.px(44, 83, DP[0]); for (let i = 0; i < 4; i++) img.px(41 + i * 2, 87, Bn[0]);
-  bone(46, 90, 22); for (let k = 0; k < 5; k++) { img.hline(34, 58, 94 + k * 3, Bn[k % 2 ? 1 : 2]); img.hline(36, 56, 95 + k * 3, Bn[0]); }
-  block(img, 34, 118, 24, 5, Bn, 2); bone(30, 96, 20); bone(60, 94, 22); rod(img, 34, 122, 24, 144, Bn, 2, 2); rod(img, 56, 122, 66, 142, Bn, 2, 2); block(img, 18, 142, 10, 4, Bn, 3); block(img, 62, 140, 10, 4, Bn, 3);
-  for (const [x, y] of [[30, 96], [60, 94]]) { block(img, x - 1, y + 18, 4, 4, Bn, 3); }
+function hungBell() { const w = 80, h = 120, img = new Img(w, h), cx = 38;
+  // a war-bell 44 wide on its yoke, chained up to a beam; a rope hangs to one side
+  block(img, 4, 0, 72, 9, Wd, 4); for (const x of [8, 66]) strap(img, x, 0, 4, 11); chain(img, 22, 9, 24); chain(img, 54, 9, 24);
+  block(img, 18, 24, 40, 7, Wd, 3); block(img, 28, 30, 20, 5, I, 3); rivets(img, [[31, 32], [43, 32]]);
+  bigBell(img, cx, 35, 64, 22, BR, { b: 3 }); sphere(img, cx, 104, 4, I, 3); rod(img, cx, 84, cx, 100, I, 3, 2);
+  for (let i = 0; i < 6; i++) { const a = i * 0.9, x = 28 + (i * 13) % 22, y = 56 + (i * 17) % 26; if (img.a(x, y) && img.a(x + 3, y)) { img.px(x, y, E.verdigris[2]); img.px(x + 1, y + 1, E.verdigris[1]); } }
+  bellG(img, cx, 56, G, 3); for (let k = 0; k < 2; k++) img.hline(27, 49, 80 + k * 3, BR[5]);
+  cord(img, 64, 26, 66, 110, Rp, 2, 2); cord(img, 65, 26, 67, 110, Rp, 3, 2); block(img, 62, 108, 8, 6, Wd, 4);
   return done(img); }
 
-function hoistRig() { const w = 156, h = 190, img = new Img(w, h);
-  // a great beam crossing the top, a pulley block with a double sheave, a chain hauling a block of iron
-  beamH(img, 0, 0, w, 14, Wd, 3, { grain: (i, j) => ((i * 3 + j) % 17 === 0 ? -1 : 0) }); for (const x of [14, 70, 130]) strap(img, x, 0, 4, 16);
-  block(img, 24, 14, 24, 8, I, 3); block(img, 100, 14, 24, 8, I, 3);
-  for (const x of [32, 40, 108, 116]) rivets(img, [[x, 16]]);
-  // block A: left, two sheaves; block B (the load) below with a hook
-  const sheave = (cx0, cy0, r) => { sphere(img, cx0, cy0, r, I, 3); sphere(img, cx0, cy0, r - 3, I, 2); sphere(img, cx0, cy0, 1.5, I, 5); };
-  chain(img, 36, 22, 40); block(img, 26, 40, 22, 4, I, 4); sheave(32, 52, 8); sheave(44, 52, 8); block(img, 24, 60, 24, 4, I, 4);
-  chain(img, 36, 64, 100); chain(img, 112, 22, 64);
-  // the load: a block of iron on a hook with a loop of chain, and its fall
-  block(img, 98, 64, 28, 6, I, 4); sheave(112, 78, 9); block(img, 100, 86, 24, 4, I, 4); chain(img, 112, 90, 110);
-  const hk = new Shape(w, h); hk.ring(112, 118, 4, 8, 1, -0.2, Math.PI * 1.4); hk.rect(108, 108, 8, 6, 1); render(img, hk, { 1: cy(I, 4) });
-  anvil(img, 88, 164, { w: 46 }); block(img, 96, 150, 28, 14, I, 3); for (const x of [100, 108, 116]) img.vline(x, 152, 162, I[2]); chain(img, 100, 124, 150); chain(img, 124, 124, 150);
-  // a pull chain loop beside, and a bucket
-  chain(img, 140, 14, 150); block(img, 134, 150, 14, 14, I, 4); block(img, 136, 154, 10, 8, Wd, 3);
+function cageSkeleton() { const w = 60, h = 132, img = new Img(w, h), cx = 30, BX = [Bn[0], Bn[1], Bn[2]];
+  // an old gibbet cage, 44 wide: iron hoops and bars, a domed cap, a ring and chain; what is left of its man sits slumped inside, dimmed bone-grey
+  chain(img, cx, 0, 24); sphere(img, cx, 26, 4, I, 4);
+  const dome = new Shape(w, h); dome.turn(cx, [[28, 3], [32, 10], [38, 20], [44, 22]], 1); render(img, dome, { 1: cy(I, 3) });
+  // the skeleton first (the bars cross in front of it)
+  const bn = (x0, y0, x1, y1) => { rod(img, x0, y0, x1, y1, Bn, 0, 2); img.px(x0, y0, BX[1]); img.px(x1, y1, BX[1]); };
+  block(img, 22, 100, 20, 6, I, 2);                                                          // the floor plate under it
+  sphere(img, 22, 62, 5, Bn, 0); block(img, 19, 66, 8, 3, Bn, 0); img.px(19, 61, DP[0]); img.px(20, 61, DP[0]); img.px(24, 61, DP[0]); img.px(25, 61, DP[0]); img.px(22, 64, DP[0]); // the skull, drooped forward, the jaw
+  for (let i = 0; i < 3; i++) img.px(20 + i * 2, 67, BX[0]);
+  for (let j = 0; j < 22; j++) { const x = 30 + Math.round(Math.sin(j / 22 * 2.2) * -6), y = 68 + j; img.px(x, y, BX[0]); img.px(x + 1, y, BX[1]); }            // the spine, bowed forward
+  for (let k = 0; k < 4; k++) { const y = 71 + k * 4, x = 29 - k + (k > 2 ? 2 : 0); img.hline(x - 4, x + 8 - (k > 2 ? 3 : 0), y, BX[1]); img.hline(x - 3, x + 7 - (k > 2 ? 3 : 0), y + 1, BX[0]); }
+  block(img, 25, 90, 14, 5, Bn, 0);                                                          // the pelvis
+  bn(24, 70, 28, 82); bn(28, 82, 22, 93);                                                    // near arm: shoulder, elbow, hand on the knee
+  bn(32, 70, 36, 80); bn(36, 80, 42, 90);                                                    // far arm hanging
+  bn(30, 94, 16, 96); bn(16, 96, 16, 110); block(img, 13, 110, 7, 3, Bn, 0);                  // thigh forward, shin down, foot
+  bn(36, 94, 40, 108); block(img, 38, 108, 6, 3, Bn, 0);
+  // the cage: bars bowed outward, three hoops, a floor ring and a door with a lock
+  for (const x of [10, 17, 24, 31, 38, 45, 52]) for (let y = 46; y < 114; y++) { const bow = Math.sin((y - 46) / 68 * Math.PI) * (x < cx ? -1.6 : x > cx ? 1.6 : 0); img.px(x + Math.round(bow), y, I[x > 40 ? 4 : x < 24 ? 2 : 3]); }
+  block(img, 8, 44, 46, 4, I, 4); block(img, 7, 76, 48, 3, I, 3); block(img, 8, 112, 46, 4, I, 3); block(img, 7, 116, 48, 3, I, 2); rivets(img, [[14, 45], [30, 45], [46, 45], [14, 113], [46, 113]]); block(img, 44, 74, 6, 7, I, 5); img.px(46, 77, DP[0]);
   return done(img); }
 
-function bannerBell() { const w = 64, h = 120, img = new Img(w, h);
-  block(img, 0, 0, w, 6, Wd, 4); sphere(img, 1, 3, 3.5, G, 4); sphere(img, w - 2, 3, 3.5, G, 4); for (const x of [8, 54]) { for (let y = 6; y < 12; y++) img.px(x, y, G[y & 1 ? 2 : 3]); } cord(img, 4, 0, 4, 0, G, 2, 0);
-  cloth(img, 4, 6, 56, 112, E.glass, 3, { tails: "swallow", trim: G, sides: true, per: 9, sway: 2 });
-  for (let y = 14; y < 18; y++) for (let x = 6; x < 50; x++) if (img.a(x, y)) img.px(x, y, G[2]);
-  for (let k = 0; k < 3; k++) for (let x = 8; x < 56; x++) { const y = 24 + k * 12 + Math.round(Math.abs(x - 32) * 0.6); if (img.a(x, y) && y < 100) { img.px(x, y, G[3]); img.px(x, y + 1, G[3]); img.px(x, y + 2, G[2]); } }
-  for (let i = 0; i < 4; i++) { img.hline(12 + i * 2, 52 - i * 2, 76 + i * 5, G[3 - (i & 1)]); } for (let i = 0; i < 5; i++) img.px(14 + i * 7, 70, G[3]);
+function hoistRig() { const w = 110, h = 132, img = new Img(w, h);
+  // a beam, a fixed block hung from it, a movable block below, one chain reeved through both (the fall hangs free to a grip); the load on the hook is an iron-bound crate
+  beamH(img, 0, 0, w, 12, Wd, 3, { grain: (i, j) => ((i * 3 + j) % 17 === 0 ? -1 : 0) }); for (const x of [12, 56, 98]) strap(img, x, 0, 4, 14);
+  chain(img, 58, 12, 22);
+  const F = [58, 36], M = [58, 80], rf = 10, rm = 6;
+  const sheave = (c, r) => { const sh = new Shape(w, h); sh.ring(c[0], c[1], r - 3, r, 1); sh.ell(c[0], c[1], r - 3, r - 3, 2); sh.line(c[0] - r + 3, c[1], c[0] + r - 3, c[1], 3, 1); sh.line(c[0], c[1] - r + 3, c[0], c[1] + r - 3, 3, 1); sh.ell(c[0], c[1], 2, 2, 4); render(img, sh, { 1: cy(I, 4), 2: fl(I, 1), 3: bx(I, 3), 4: ba(I, 5) }); };
+  block(img, 46, 22, 24, 4, I, 4); block(img, 54, 22, 8, 4, I, 5); block(img, 46, 26, 3, 22, I, 3); block(img, 67, 26, 3, 22, I, 3); block(img, 46, 47, 24, 3, I, 4); sheave(F, rf);
+  block(img, 50, 70, 16, 3, I, 4); block(img, 50, 70, 3, 20, I, 3); block(img, 63, 70, 3, 20, I, 3); block(img, 50, 88, 16, 3, I, 4); sheave(M, rm);
+  // the chain: fall off the right of the fixed sheave, over its top, down the left to the movable sheave, under it, up its right to an eye on the fixed block
+  chainS(img, 70, 37, 81, 58); chainS(img, 81, 58, 81, 108); chainArc(img, F[0], F[1], rf + 1, 0, -Math.PI, I); chainS(img, 47, 36, 51, 80); chainArc(img, M[0], M[1], rm + 1, Math.PI, 0, I); chainS(img, 65, 80, 65, 50); block(img, 63, 49, 5, 3, I, 5);
+  block(img, 78, 108, 6, 5, Wd, 4); sphere(img, 81, 115, 2.5, I, 4);
+  // the hook under the movable block, two slings and the load
+  rod(img, 58, 91, 58, 95, I, 3, 3); { const hk = new Shape(w, h); hk.ring(58, 101, 3, 6, 1, -0.2, Math.PI * 1.35); render(img, hk, { 1: cy(I, 4) }); }
+  img.line(58, 106, 46, 114, I[3]); img.line(58, 106, 72, 114, I[2]); img.line(58, 107, 46, 115, I[1]); img.line(58, 107, 72, 115, I[1]);
+  block(img, 44, 114, 30, 18, Wd, 3); oak(img, 45, 116, 28, 14, 3, { vert: false, bs: 5, seed: 5 }); block(img, 44, 114, 30, 3, Wd, 5); for (const x of [46, 62]) { block(img, x, 114, 4, 18, I, 3); rivets(img, [[x, 120], [x, 126]]); } block(img, 44, 128, 30, 4, I, 3);
+  return done(img); }
+
+function bannerBell() { const w = 64, h = 130, img = new Img(w, h);
+  for (const x of [6, 56]) chain(img, x, 0, 10); block(img, 0, 10, w, 6, Wd, 4); sphere(img, 1, 13, 3.5, G, 4); sphere(img, w - 2, 13, 3.5, G, 4); for (const x of [10, 22, 34, 46]) { block(img, x, 8, 5, 12, E.glass, 3); img.vline(x, 9, 19, E.glass[1]); img.hline(x, x + 4, 19, G[2]); }
+  cloth(img, 4, 16, 56, 112, E.glass, 3, { tails: "swallow", trim: G, sides: true, per: 9, sway: 2 });
+  for (let y = 24; y < 28; y++) for (let x = 6; x < 50; x++) if (img.a(x, y)) img.px(x, y, G[2]);
+  for (let k = 0; k < 3; k++) for (let x = 8; x < 56; x++) { const y = 34 + k * 12 + Math.round(Math.abs(x - 32) * 0.6); if (img.a(x, y) && y < 110) { img.px(x, y, G[3]); img.px(x, y + 1, G[3]); img.px(x, y + 2, G[2]); } }
+  for (let i = 0; i < 4; i++) { img.hline(12 + i * 2, 52 - i * 2, 86 + i * 5, G[3 - (i & 1)]); } for (let i = 0; i < 5; i++) img.px(14 + i * 7, 80, G[3]);
   return done(img); }
 
 function bannerPennons() { const w = 150, h = 96, img = new Img(w, h);
@@ -92,25 +99,56 @@ function bannerPennons() { const w = 150, h = 96, img = new Img(w, h);
   for (let k = 0; k < 5; k++) { const x = 20 + k * 27; for (let j = 0; j < 4; j++) img.px(x, 12 + j, G[3]); }
   return done(img); }
 
-function swordRackChained() { const w = 148, h = 128, img = new Img(w, h);
-  for (const x of [10, 138]) { chain(img, x, 0, 56); chain(img, x, 60, 96); } 
-  for (const [y, n] of [[56, 9], [100, 8]]) { beamH(img, 4, y, 140, 10, Wd, 3); block(img, 2, y - 1, 6, 12, I, 3); block(img, 140, y - 1, 6, 12, I, 3); for (let i = 0; i < n; i++) { const x = 18 + i * (n === 9 ? 14 : 15); if (y === 56) { swordV(img, x, y - 38, 56 + (i % 3) * 3, { gd: i % 2 ? G : BR }); img.px(x - 1, y - 1, Wd[1]); block(img, x - 1, y, 4, 4, I, 3); } else { for (let j = 0; j < 22; j++) { img.px(x, y - 22 + j, Wd[3 + (j > 14 ? 1 : 0)]); img.px(x + 1, y - 22 + j, Wd[4]); } const hd = new Shape(w, h); hd.poly([[x - 4, y - 24], [x + 6, y - 24], [x + 2, y - 34], [x - 1, y - 34]], 1); render(img, hd, { 1: bx(S, 3, { hi: 2 }) }); } } }
-  for (const [y, y1] of [[0, 56]]) {} chain(img, 74, 0, 12); 
-  // drip: tags on cords below the lower rail
-  for (const x of [28, 68, 108]) { cord(img, x, 110, x, 124, Rp, 2, 0); block(img, x - 3, 122, 7, 5, Lt, 3); }
+function swordRackChained() { const w = 148, h = 112, img = new Img(w, h);
+  // two boards hung one under the other by chains; sheathed swords hang from pegs on them, grips up, scabbards down, chapes in brass
+  const board = (y0, n, len, hilt) => { block(img, 4, y0, 140, 4, Wd, 5); oak(img, 6, y0 + 4, 136, 16, 2, { vert: true, bs: 8, seed: y0 }); block(img, 4, y0 + 18, 140, 4, Wd, 3);
+    for (const x of [2, 142]) block(img, x, y0 - 1, 5, 25, I, 3); rivets(img, [[3, y0 + 3], [3, y0 + 17], [143, y0 + 3], [143, y0 + 17]]);
+    for (let i = 0; i < n; i++) { const x = 16 + i * (n === 9 ? 14 : 15), gy = y0 + 6, top = hilt;
+      // grip and pommel in front of the board, the guard, then the scabbard to its chape
+      img.px(x, gy, G[3]); img.px(x + 1, gy, G[4]); for (let j = 1; j < 6; j++) { img.px(x, gy + j, Lt[2 + (j % 2)]); img.px(x + 1, gy + j, Lt[3 + (j % 2)]); }
+      for (let k = -3; k <= 4; k++) { img.px(x + k, gy + 6, G[k > 0 ? 3 : 2]); img.px(x + k, gy + 7, G[1]); }
+      for (let j = 8; j < len; j++) { const t = j > len - 5 ? 0 : 0; img.px(x - 1, gy + j, Lt[1]); img.px(x, gy + j, Lt[2 + (i % 2)]); img.px(x + 1, gy + j, Lt[3]); img.px(x + 2, gy + j, Lt[4]); }
+      block(img, x - 1, gy + 8, 4, 3, G, 3); block(img, x - 1, gy + len - 3, 4, 4, G, 3);                       // the mouth locket and the chape
+      block(img, x - 2, gy + 17, 6, 2, Lt, 4); }                                                              // a hanger strap round the scabbard
+  };
+  board(14, 9, 34, 0);
+  // pegs: little iron hooks at the mouth of each scabbard
+  for (let i = 0; i < 9; i++) { const x = 16 + i * 14; img.px(x - 2, 28, I[4]); img.px(x - 3, 28, I[3]); img.px(x - 3, 29, I[2]); }
+  board(66, 8, 30, 0);
+  for (let i = 0; i < 8; i++) { const x = 16 + i * 15; img.px(x - 2, 80, I[4]); img.px(x - 3, 80, I[3]); img.px(x - 3, 81, I[2]); }
+  // the chains: ceiling to the top board, top board to the lower
+  for (const x of [10, 138]) { chain(img, x, 0, 14); chain(img, x, 36, 66); }
+  chain(img, 74, 0, 14);
   return done(img); }
 
-function harnessRail() { const w = 170, h = 100, img = new Img(w, h);
-  beamH(img, 0, 0, w, 8, Wd, 3); for (const x of [8, 82, 160]) strap(img, x, 0, 4, 10);
-  // a war saddle, a bridle with bit and reins, a string of horseshoes, a breast-strap with bells
-  for (const x of [16, 28, 70]) { for (let j = 0; j < 8; j++) img.px(x, 8 + j, I[3]); }
-  const sd = new Shape(w, h); sd.poly([[8, 16], [44, 16], [50, 34], [44, 48], [10, 48], [4, 32]], 1); render(img, sd, { 1: cy(Lt, 3) }); block(img, 8, 12, 14, 8, Lt, 4); block(img, 38, 12, 10, 5, Lt, 4); img.hline(6, 46, 20, G[2]); for (let x = 10; x < 44; x += 4) img.px(x, 44, Lt[1]); for (const x of [20, 34]) { rod(img, x, 48, x, 62, Lt, 3, 2); block(img, x - 3, 62, 7, 6, I, 4); }
-  for (let t = 0; t < 1; t++) { const R = new Shape(w, h); R.ring(70, 38, 9, 14, 1); R.ring(70, 38, 0, 5, 2); render(img, R, { 1: cy(Lt, 3), 2: ba(I, 3) }); }
-  for (const [x0, y0, x1, y1] of [[70, 24, 58, 60], [70, 24, 82, 60]]) rod(img, x0, y0, x1, y1, Lt, 3, 2); block(img, 54, 60, 32, 3, Lt, 4); for (let i = 0; i < 5; i++) { block(img, 56 + i * 6, 63, 3, 6, I, 4); } sphere(img, 70, 76, 4, I, 4);
-  for (let k = 0; k < 5; k++) { const x = 100 + k * 12, y = 14 + k * 10; const hs = new Shape(w, h); hs.ring(x, y + 6, 4, 7, 1, -Math.PI * 0.2, Math.PI * 1.2); hs.ring(x, y + 6, 4, 7, 1, Math.PI * 0.8, Math.PI * 1.2); render(img, hs, { 1: cy(I, 4) }); }
-  for (let k = 0; k < 5; k++) { } chain(img, 98, 8, 14); chain(img, 156, 8, 60);
-  cord(img, 100, 14, 156, 14, Rp, 2, 0);
-  for (let k = 0; k < 4; k++) { const x = 104 + k * 14; cord(img, x, 14, x, 30 + k * 6, Rp, 2, 0); sphere(img, x, 34 + k * 6, 3.5, BR, 4); img.px(x, 36 + k * 6, DP[0]); }
+function harnessRail() { const w = 172, h = 96, img = new Img(w, h);
+  beamH(img, 0, 0, w, 8, Wd, 3); for (const x of [8, 84, 164]) strap(img, x, 0, 4, 10);
+  // a saddle, side-on: pommel, cantle, seat, skirt with stitching, girth strap and buckle, a stirrup leather and iron; hung from the beam by two hooks
+  const sx = 8, sy = 14; for (const x of [sx + 6, sx + 32]) { for (let j = 8; j < 18; j++) img.px(x, j, I[3]); img.px(x - 1, 18, I[2]); img.px(x + 1, 18, I[4]); }
+  const sd = new Shape(w, h);
+  sd.poly([[sx + 2, sy + 18], [sx + 3, sy + 9], [sx + 6, sy + 5], [sx + 11, sy + 7], [sx + 13, sy + 16]], 1);                  // the pommel arch
+  sd.poly([[sx + 10, sy + 14], [sx + 18, sy + 17], [sx + 27, sy + 14], [sx + 27, sy + 21], [sx + 10, sy + 21]], 2);              // the seat, dished
+  sd.poly([[sx + 26, sy + 15], [sx + 29, sy + 8], [sx + 34, sy + 6], [sx + 38, sy + 9], [sx + 36, sy + 20]], 1);               // the cantle, curling back
+  sd.poly([[sx + 4, sy + 20], [sx + 34, sy + 20], [sx + 35, sy + 33], [sx + 30, sy + 40], [sx + 9, sy + 40], [sx + 3, sy + 32]], 3);   // the skirt
+  render(img, sd, { 1: cy(Lt, 3, { hi: 1 }), 2: bx(Lt, 4, { hi: 1 }), 3: cy(Lt, 3) });
+  for (let x = sx + 7; x < sx + 32; x += 3) img.px(x, sy + 37, Lt[1]); for (let y = sy + 24; y < sy + 36; y += 3) { img.px(sx + 6, y, Lt[1]); img.px(sx + 32, y, Lt[1]); }
+  img.hline(sx + 4, sx + 34, sy + 20, Lt[0]); for (const [x, y] of [[sx + 6, sy + 9], [sx + 9, sy + 8]]) { img.px(x, y, G[3]); img.px(x + 1, y + 1, G[1]); }
+  block(img, sx + 12, sy + 23, 10, 5, Lt, 4); img.hline(sx + 12, sx + 21, sy + 23, G[2]);                                           // the knee roll
+  block(img, sx + 22, sy + 38, 4, 9, Lt, 3); block(img, sx + 20, sy + 44, 8, 4, I, 4); img.px(sx + 23, sy + 46, DP[0]);                   // the girth strap with its buckle
+  block(img, sx + 7, sy + 38, 3, 8, Lt, 3); block(img, sx + 5, sy + 45, 7, 2, I, 4); block(img, sx + 5, sy + 47, 2, 5, I, 3); block(img, sx + 10, sy + 47, 2, 5, I, 3); block(img, sx + 5, sy + 52, 7, 2, I, 4);   // the stirrup leather and iron
+  // a padded horse collar: a stuffed leather ring, a seam, the wooden hames over it with a brass knob, a hook ring
+  const cxx = 80; { const cl = new Shape(w, h); cl.ell(cxx, 38, 14, 18, 1); cl.ell(cxx, 41, 7, 11, 2); render(img, cl, { 1: cy(Lt, 3, { hi: 1 }), 2: fl(DP, 1) }); }
+  for (let j = 24; j < 56; j++) { if (img.a(cxx - 6, j) && img.get(cxx - 6, j) !== DP[1] && j % 2) img.px(cxx - 11, j, Lt[1]); }
+  for (let y = 22; y < 58; y += 3) { const dx = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 38) / 18) ** 2)) * 14); if (dx > 2) { img.px(cxx - dx + 1, y, Lt[1]); img.px(cxx + dx - 2, y, Lt[2]); } }
+  rod(img, cxx - 11, 24, cxx - 2, 14, Wd, 3, 3); rod(img, cxx + 11, 24, cxx + 2, 14, Wd, 3, 3); sphere(img, cxx, 14, 3.5, BR, 4); for (let j = 8; j < 12; j++) img.px(cxx, j, I[3]); block(img, cxx - 14, 36, 4, 4, I, 3); block(img, cxx + 10, 36, 4, 4, I, 3);
+  // a bridle: crown, browband, cheekpieces down to a steel bit with rings, a noseband, the reins looped below; hung on a peg
+  const bx0 = 128, c2 = (x0, y0, x1, y1, sag = 0) => { cord(img, x0, y0, x1, y1, Lt, 3, sag); cord(img, x0 + 1, y0, x1 + 1, y1, Lt, 4, sag); };
+  for (let j = 8; j < 14; j++) img.px(bx0, j, I[3]);
+  c2(bx0 - 10, 18, bx0, 12); c2(bx0, 12, bx0 + 10, 18); c2(bx0 - 10, 18, bx0 - 12, 44); c2(bx0 + 10, 18, bx0 + 12, 44); c2(bx0 - 10, 25, bx0 + 9, 25, 3); c2(bx0 - 9, 35, bx0 + 8, 35, 3);
+  for (let x = bx0 - 12; x <= bx0 + 12; x++) { img.px(x, 45, S[x > bx0 ? 3 : 2]); img.px(x, 46, S[1]); } { const rg = new Shape(w, h); rg.ring(bx0 - 14, 45, 1.5, 4, 1); rg.ring(bx0 + 14, 45, 1.5, 4, 1); render(img, rg, { 1: cy(S, 2) }); }
+  c2(bx0 - 14, 49, bx0 - 6, 70, 4); c2(bx0 + 14, 49, bx0 + 8, 72, 4); c2(bx0 - 6, 70, bx0 + 8, 72, 5);
+  // a pair of horseshoes on a nail: a U open at the foot, nail holes along it
+  const hx = 160; for (let j = 8; j < 18; j++) img.px(hx, j, I[4]); for (const y of [26, 46]) { const hh = new Shape(w, h); hh.ring(hx, y, 3, 6.5, 1, -Math.PI, 0); hh.rect(hx - 6, y, 3, 6, 1); hh.rect(hx + 3, y, 3, 6, 1); render(img, hh, { 1: cy(I, 4) }); for (const [dx, dy] of [[-5, 1], [-4, -3], [4, -3], [5, 1]]) img.px(hx + dx, y + dy, DP[0]); }
   return done(img); }
 
 function roundShield(img, cx, cy0, r, field, dev, o = {}) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r) continue; let c = idx(field, 3 + (x > r * 0.35 && y < -r * 0.2 ? 1 : x < -r * 0.5 ? -1 : 0)); if (d > r - 1.5) c = x + y > 0 ? I[2] : I[4];
@@ -118,43 +156,45 @@ function roundShield(img, cx, cy0, r, field, dev, o = {}) { for (let y = -r; y <
     img.px(Math.round(cx + x), Math.round(cy0 + y), c); } sphere(img, cx, cy0, Math.max(2, r * 0.28), I, 4); if (dev === 'bell') bellG(img, cx, Math.round(cy0 - r * 0.7), G, 3); }
 
 function rafterGear() { const w = 220, h = 112, img = new Img(w, h);
-  // a truss seen from below: tie beam, rafters, a king post and struts, with the garrison's stores hung from it
+  // a truss seen from below: tie beam, king post and braces; from it hang helms, a coil of rope, a spare wheel and a cold lantern, and a rack of spears stands point-up
   beamH(img, 0, 0, w, 12, Wd, 3, { grain: (i, j) => ((i * 2 + j * 3) % 19 === 0 ? -1 : 0) });
-  for (const x of [20, 70, 150, 196]) strap(img, x, 0, 4, 14); 
-  rod(img, 110, 12, 110, 50, Wd, 3, 8); block(img, 104, 48, 14, 6, Wd, 4); rod(img, 108, 20, 52, 4, Wd, 3, 6); rod(img, 114, 20, 168, 4, Wd, 3, 6);
-  rod(img, 108, 36, 66, 14, Wd, 3, 4); rod(img, 114, 36, 156, 14, Wd, 3, 4);
-  // from the beam: a saddle, a coil of rope, a spare wheel, lances, a lantern, harness straps and helms on hooks
-  for (const x of [20, 44, 80, 140, 170, 200]) { for (let j = 0; j < 4; j++) img.px(x, 12 + j, I[3]); }
-  const sd = new Shape(w, h); sd.poly([[28, 20], [60, 20], [64, 34], [58, 44], [30, 44], [24, 34]], 1); sd.poly([[22, 20], [34, 20], [30, 12], [26, 12]], 2); render(img, sd, { 1: cy(Lt, 3), 2: bx(Lt, 4) });
-  block(img, 38, 14, 8, 8, Lt, 4); for (let x = 30; x < 58; x += 4) img.px(x, 42, Lt[1]); img.hline(26, 62, 24, G[2]); for (const x of [42, 56]) { rod(img, x, 44, x, 56, Lt, 3, 2); block(img, x - 2, 56, 5, 5, I, 4); }
-  wheel(img, 90, 40, 20, { spokes: 8, rot: 0.2 }); for (let k = 0; k < 3; k++) { img.px(90, 18 + k, I[3]); } 
-  for (const [x, hh] of [[150, 80], [158, 86], [166, 76]]) { rod(img, x, 12, x, 12 + hh, Wd, 3, 3); const hd = new Shape(w, h); hd.poly([[x - 3, 12 + hh - 2], [x + 3, 12 + hh - 2], [x, 12 + hh + 12]], 1); render(img, hd, { 1: bx(S, 3, { hi: 2 }) }); cloth(img, x + 1, 22, 12, 7, CP, 3, { tails: 'point', per: 4 }); }
-  const cr = new Shape(w, h); for (let k = 0; k < 4; k++) cr.ring(190, 38 + k * 3, 9 - k * 0.5, 12 - k * 0.5, k % 2 ? 1 : 2); render(img, cr, { 1: cy(Rp, 3), 2: cy(Rp, 2) }); block(img, 186, 14, 8, 8, Rp, 3); for (let k = 0; k < 8; k++) img.px(182 + k * 2, 52 + (k & 1), Rp[1]);
-  block(img, 114, 56, 10, 14, I, 3); block(img, 112, 54, 14, 3, I, 5); block(img, 116, 58, 6, 8, FL, 3); img.px(118, 60, FL[4]); chain(img, 119, 12, 54);
+  for (const x of [14, 70, 120, 150, 206]) strap(img, x, 0, 4, 14);
+  rod(img, 110, 12, 110, 44, Wd, 3, 8); block(img, 104, 42, 14, 5, Wd, 4); rod(img, 108, 18, 66, 4, Wd, 3, 5); rod(img, 114, 18, 146, 4, Wd, 3, 5);
+  // two helms on hooks at different lengths, a coil of rope, the spare wheel
+  for (const [x, ln] of [[22, 14], [42, 22]]) { chain(img, x, 12, 12 + ln); block(img, x - 2, 12 + ln, 5, 3, I, 4); helmFront(img, x, 15 + ln, { hw: 7 }); }
+  { const cr = new Shape(w, h); for (let k = 0; k < 4; k++) cr.ring(66, 36 + k * 3, 8 - k * 0.5, 11 - k * 0.5, k % 2 ? 1 : 2); render(img, cr, { 1: cy(Rp, 3), 2: cy(Rp, 2) }); chain(img, 66, 12, 28); for (let k = 0; k < 6; k++) img.px(58 + k * 2, 48 + (k & 1), Rp[1]); }
+  wheel(img, 92, 40, 17, { spokes: 8, rot: 0.2 }); for (let k = 0; k < 3; k++) img.px(92, 20 + k * 1, I[3]); chain(img, 92, 12, 21);
+  // a lantern of cold iron: ring, domed cap, four posts, dark horn panes, a base; no flame, no glow
+  { const lx = 130; chain(img, lx, 12, 36); sphere(img, lx, 38, 2.5, I, 4); block(img, lx - 5, 40, 11, 3, I, 5); const cp = new Shape(w, h); cp.poly([[lx - 5, 40], [lx + 6, 40], [lx + 3, 36], [lx - 2, 36]], 1); render(img, cp, { 1: bx(I, 3) });
+    block(img, lx - 5, 43, 11, 14, DP, 1); for (const dx of [-5, 5]) block(img, lx + dx, 43, 2, 14, I, 3); block(img, lx - 1, 43, 2, 14, I, 2); block(img, lx - 6, 57, 13, 3, I, 4); img.vline(lx + 3, 45, 54, DP[3]); }
+  // the spear rack, hung on chains from the beam: a socketed shelf at the bottom, a rail with loops higher up; spears point-up
+  for (const x of [156, 204]) chain(img, x, 12, 98); block(img, 152, 96, 58, 5, Wd, 4); block(img, 152, 101, 58, 3, Wd, 2); block(img, 152, 58, 58, 3, Wd, 4); block(img, 150, 94, 4, 12, I, 3); block(img, 208, 94, 4, 12, I, 3);
+  for (let i = 0; i < 6; i++) { const x = 160 + i * 9, top = 24 + (i % 3) * 3; for (let y = top + 9; y < 96; y++) { img.px(x, y, Wd[3]); img.px(x + 1, y, Wd[4]); }
+    for (let j = 0; j < 9; j++) { const hw = j < 2 ? 0 : j < 6 ? 1 : 0; img.px(x, top + j, S[3]); img.px(x + 1, top + j, S[4]); if (hw) { img.px(x - 1, top + j, S[2]); img.px(x + 2, top + j, S[3]); } } img.px(x, top - 1, S[4]); img.px(x + 1, top - 1, S[4]); block(img, x - 1, 58, 4, 3, Lt, 3); block(img, x - 1, 93, 4, 3, I, 3); }
   return done(img); }
 
-function hungBrazier() { const w = 112, h = 130, img = new Img(w, h), cx = 56, flames = [];
-  chain(img, cx, 0, 20); crown(img, cx, 16);
-  for (const x1 of [22, 90]) { img.line(cx - 2, 28, x1, 62, I[3]); img.line(cx + 2, 28, x1, 62, I[2]); } chain(img, cx, 26, 60);
-  // the iron basket: a bowl of bars with a heavy rim, coals heaped
-  const bw = new Shape(w, h); bw.turn(cx, [[62, 36], [68, 40], [86, 30], [100, 14], [104, 6]], 1); render(img, bw, { 1: cy(I, 3) });
-  for (let y = 66; y < 100; y++) for (let x = 20; x < 92; x++) if (img.a(x, y) && ((x + 4) % 9 === 0 || y > 98)) img.px(x, y, I[1]); block(img, 16, 58, 80, 5, I, 4); for (let x = 18; x < 94; x += 8) rivets(img, [[x, 60]]);
-  for (let x = 24; x < 88; x++) { img.px(x, 60, FL[1 + ((x >> 1) & 1)]); } for (let x = 22; x < 90; x += 2) img.px(x, 62 + ((x >> 2) & 1), FL[2]);
-  for (const [fx, fh] of [[34, 14], [76, 16], [46, 22], [66, 22], [56, 32]]) flame(img, fx, 59, fh, FL);
-  chain(img, cx, 104, 120); sphere(img, cx, 122, 4, I, 4);
+function hungBrazier() { const w = 84, h = 112, img = new Img(w, h), cx = 42, flames = [], oy = 8;
+  chain(img, cx, 0, 12); crown(img, cx, 8);
+  for (const x1 of [14, 70]) { img.line(cx - 2, 22, x1, 46 + oy, I[3]); img.line(cx + 2, 22, x1, 46 + oy, I[2]); img.line(cx + 1, 22, x1 + 1, 46 + oy, I[1]); } chain(img, cx, 22, 46 + oy);
+  // an iron basket 56 wide: a bowl of bars with a heavy rim, a heap of red coals, flames over it
+  const bw = new Shape(w, h); bw.turn(cx, [[48 + oy, 28], [52 + oy, 27], [62 + oy, 22], [72 + oy, 14], [78 + oy, 6]], 1); render(img, bw, { 1: cy(I, 3) });
+  for (let y = 50 + oy; y < 78 + oy; y++) for (let x = 12; x < 72; x++) if (img.a(x, y) && ((x + 3) % 8 === 0)) img.px(x, y, I[1]); for (const y of [58 + oy, 66 + oy]) for (let x = 14; x < 70; x++) if (img.a(x, y)) img.px(x, y, I[2]);
+  block(img, 12, 44 + oy, 60, 5, I, 4); for (let x = 16; x < 70; x += 10) rivets(img, [[x, 46 + oy]]);
+  for (let x = 16; x < 68; x++) { img.px(x, 43 + oy, FL[0 + ((x >> 1) & 1)]); img.px(x, 42 + oy, FL[1 + ((x * 3) & 1)]); }
+  for (const [fx, fh] of [[24, 10], [60, 11], [34, 15], [50, 15], [42, 21]]) flame(img, fx, 43 + oy, fh, FL); flames.push([42, 30 + oy], [28, 36 + oy], [56, 36 + oy]);
+  chain(img, cx, 78 + oy, 90 + oy); sphere(img, cx, 94 + oy, 4, I, 4);
   return { img: done(img), flames }; }
 
-function armourLine() { const w = 160, h = 124, img = new Img(w, h);
-  beamH(img, 0, 0, w, 10, Wd, 3, { grain: (i, j) => ((i * 3 + j) % 17 === 0 ? -1 : 0) }); for (const x of [14, 80, 146]) strap(img, x, 0, 4, 12); beamH(img, 6, 20, 148, 6, Wd, 3);
-  for (const x of [18, 80, 142]) { chain(img, x, 10, 22); }
-  // five pieces hung from hooks: a breastplate, a helm, a pair of greaves, a gorget, a shield
-  const hang = (x, fn) => { img.vline(x, 26, 30, I[3]); fn(); };
-  hang(34, () => { const c = new Shape(w, h); c.poly([[18, 30], [52, 30], [56, 50], [50, 82], [20, 82], [14, 50]], 1); render(img, c, { 1: cy(S, 2) }); for (let y = 32; y < 80; y++) { img.px(35, y, S[3]); img.px(36, y, S[4]); } for (let x = 20; x < 50; x++) img.px(x, 66, S[1]); img.hline(16, 54, 32, S[5]); for (const x of [20, 50]) img.px(x, 34, G[3]); });
-  hang(70, () => { const hm = new Shape(w, h); hm.ell(70, 46, 11, 14, 1); hm.rect(59, 48, 23, 10, 2); render(img, hm, { 1: ba(Hm, 3), 2: cy(Hm, 3) }); for (let x = 61; x < 80; x++) img.px(x, 46, DP[0]); img.vline(70, 49, 58, DP[0]); block(img, 68, 28, 4, 4, CP, 3); img.px(70, 28, Hm[5]); });
-  hang(98, () => { for (const dx of [-6, 6]) { const g = new Shape(w, h); g.poly([[98 + dx - 5, 30], [98 + dx + 5, 30], [98 + dx + 4, 78], [98 + dx - 4, 78]], 1); render(img, g, { 1: cy(S, 2) }); for (let y = 40; y < 76; y += 9) img.hline(98 + dx - 4, 98 + dx + 4, y, S[1]); } });
-  hang(126, () => { const sd = new Shape(w, h); sd.poly([[110, 30], [142, 30], [140, 54], [126, 78], [112, 54]], 1); render(img, sd, { 1: bx(CP, 3, { hi: 1 }) }); block(img, 110, 30, 32, 3, G, 3); bellG(img, 126, 38, G, 3); });
-  // tags and a bench of padding below
-  for (const x of [34, 98]) { cord(img, x, 84, x, 96, Rp, 2, 0); block(img, x - 4, 96, 9, 6, Lt, 3); }
+function armourLine() { const w = 170, h = 66, img = new Img(w, h);
+  beamH(img, 0, 0, w, 8, Wd, 3, { grain: (i, j) => ((i * 3 + j) % 17 === 0 ? -1 : 0) }); for (const x of [10, 84, 158]) strap(img, x, 0, 4, 10);
+  // pieces of a harness hung from iron hooks along the beam, each at its own length: breastplate, helm, pauldrons, gorget, greaves, shield
+  const hook = (x, y1) => { for (let j = 8; j < y1; j++) img.px(x, j, I[3]); img.px(x - 1, y1, I[2]); img.px(x + 1, y1, I[4]); };
+  hook(20, 18); img.line(20, 18, 13, 25, I[3]); img.line(20, 18, 27, 25, I[3]); breastplate(img, 20, 24, 26, 30);
+  hook(48, 14); helmFront(img, 48, 15, { hw: 7 }); block(img, 46, 12, 5, 4, I, 4);
+  hook(74, 14); for (const dx of [-8, 8]) { const sh = new Shape(w, h); sh.poly([[74 + dx - 6, 18], [74 + dx + 6, 18], [74 + dx + 7, 30], [74 + dx - 7, 30]], 1); sh.ell(74 + dx, 18, 6, 4, 2); render(img, sh, { 1: cy(S, 2), 2: ba(S, 3) }); for (const yy of [23, 27]) img.hline(74 + dx - 6, 74 + dx + 6, yy, S[1]); } block(img, 70, 12, 9, 3, Lt, 3);
+  hook(102, 14); { const g = new Shape(w, h); g.poly([[94, 16], [110, 16], [112, 22], [92, 22]], 1); g.poly([[92, 22], [112, 22], [115, 28], [89, 28]], 2); g.poly([[89, 28], [115, 28], [117, 34], [87, 34]], 1); render(img, g, { 1: cy(S, 2), 2: cy(S, 3) }); for (const yy of [22, 28]) img.hline(89, 115, yy, S[0]); img.hline(96, 108, 16, S[4]); for (let x = 99; x < 106; x++) img.px(x, 17, DP[1]); }
+  hook(131, 14); greave(img, 126, 14, 32, 8); greave(img, 136, 14, 32, 8); cord(img, 126, 12, 136, 12, Lt, 3, 0);
+  hook(154, 14); { const sd = new Shape(w, h); sd.poly([[144, 16], [164, 16], [163, 36], [154, 46], [145, 36]], 1); render(img, sd, { 1: bx(CP, 3, { hi: 1 }) }); block(img, 144, 16, 20, 3, G, 3); bellG(img, 154, 22, G, 3); }
   return done(img); }
 
 export const F = [
@@ -165,7 +205,7 @@ export const F = [
   { k: 'hoist_rig', title: 'Giant hoist with block and fall', at: 'ceil', paint: hoistRig },
   { k: 'banner_blue_long', title: 'Long blue banner with a golden chevron', at: 'ceil', paint: bannerBell },
   { k: 'pennon_row', title: 'Row of company pennons', at: 'ceil', paint: bannerPennons },
-  { k: 'sword_rack_chained', title: 'Racks of swords and spears hung by chains', at: 'ceil', paint: swordRackChained },
+  { k: 'sword_rack_chained', title: 'Racks of sheathed swords hung by chains', at: 'ceil', paint: swordRackChained },
   { k: 'harness_rail', title: 'Rail of saddle, bridle and horseshoes', at: 'ceil', paint: harnessRail },
   { k: 'rafter_gear', title: 'Rafters hung with the garrison\'s gear', at: 'ceil', paint: rafterGear },
   { k: 'hung_brazier', title: 'Chained iron brazier', at: 'ceil', paint: hungBrazier },

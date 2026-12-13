@@ -7,44 +7,46 @@ function roundShield(img, cx, cy0, r, field, dev, o = {}) { for (let y = -r; y <
     if (dev === 'cross' && (Math.abs(x) < r * 0.16 || Math.abs(y) < r * 0.16) && d < r - 1.5) c = G[3 + (x > 0 ? 0 : -1)]; if (dev === 'bend' && Math.abs(x - y) < r * 0.2 && d < r - 1.5) c = G[3]; if (dev === 'chev' && Math.abs(Math.abs(x) - (y + r * 0.2)) < r * 0.16 && y > -r * 0.4 && d < r - 1.5) c = G[3]; if (dev === 'half' && x < 0 && d < r - 1.5) c = idx(o.field2 || CP, 3); if (dev === 'saltire' && (Math.abs(x - y) < r * 0.14 || Math.abs(x + y) < r * 0.14) && d < r - 1.5) c = G[3];
     img.px(Math.round(cx + x), Math.round(cy0 + y), c); } sphere(img, cx, cy0, Math.max(2, r * 0.28), I, 4); img.px(Math.round(cx + 1), Math.round(cy0 - r * 0.1), I[5]); if (dev === 'bell') bellG(img, cx, Math.round(cy0 - r * 0.7), G, 3); }
 
-function trophyWall() { const w = 176, h = 124, img = new Img(w, h);
+function trophyWall() { const w = 132, h = 92, img = new Img(w, h);
   block(img, 0, 0, w, h, Wd, 2); oak(img, 2, 2, w - 4, h - 4, 2, { vert: true, bs: 11, seed: 9 }); block(img, 0, 0, w, 5, Wd, 4); block(img, 0, h - 5, w, 5, Wd, 2); for (const x of [0, w - 5]) block(img, x, 0, 5, h, Wd, 3);
-  for (let x = 4; x < w - 4; x += 10) { img.px(x, 2, I[5]); } for (const [x, y] of [[8, 8], [w - 10, 8], [8, h - 9], [w - 10, h - 9]]) rivets(img, [[x, y]]);
-  // two crossed polearms behind: a halberd and a partisan, long diagonals
-  rod(img, 6, 112, 168, 12, Wd, 4, 3); rod(img, 170, 112, 8, 12, Wd, 4, 3);
-  const axe = new Shape(w, h); axe.poly([[154, 20], [168, 8], [172, 20], [160, 24]], 1); axe.poly([[16, 20], [4, 8], 0 + 0 === 0 ? [0, 22] : [0, 0], [12, 24]], 1); render(img, axe, { 1: bx(S, 3, { hi: 2 }) });
-  rod(img, 162, 18, 170, 4, S, 3, 3);
-  // shields: a ring of eight about the great round shield
-  roundShield(img, 88, 62, 28, CP, 'cross'); for (const [x, y, r, f, d] of [[36, 36, 16, CP, 'bend'], [140, 36, 16, E.glass, 'chev'], [36, 88, 15, E.leaf, 'saltire'], [140, 88, 15, CP, 'half'], [88, 20, 10, Z.shroud, 'bell'], [88, 104, 11, CP, 'bell'], [52, 62, 9, Wd, 'cross'], [124, 62, 9, CP, 'bend']]) roundShield(img, x, y, r, f, d, { field2: G });
-  // a pair of swords hung across the lower rail, and a banner scrap at the top right
-  for (const x of [20, 150]) { swordV(img, x, 96, 20, { gd: G }); }
-  cloth(img, 150, 8, 16, 18, CP, 3, { tails: 'point', trim: G, per: 5 });
+  for (const [x, y] of [[8, 8], [w - 10, 8], [8, h - 9], [w - 10, h - 9]]) rivets(img, [[x, y]]);
+  // two crossed polearms behind (a halberd and a partisan, pike-long), their heads at the top corners, ferrules at the foot
+  rod(img, 8, 82, 120, 12, Wd, 4, 3); rod(img, 124, 82, 12, 12, Wd, 4, 3);
+  { const axe = new Shape(w, h); axe.poly([[114, 16], [122, 6], [127, 14], [120, 19]], 1); axe.poly([[18, 16], [10, 6], [5, 14], [12, 19]], 1); render(img, axe, { 1: bx(S, 3, { hi: 2 }) }); rod(img, 119, 14, 124, 4, S, 3, 3); rod(img, 13, 14, 8, 4, S, 3, 3); block(img, 6, 80, 5, 5, I, 3); block(img, 122, 80, 5, 5, I, 3); }
+  // shields: a great round one in the middle, six smaller about it
+  roundShield(img, 66, 46, 19, CP, 'cross'); for (const [x, y, r, f, d] of [[24, 24, 11, CP, 'bend'], [108, 24, 11, E.glass, 'chev'], [24, 68, 10, E.leaf, 'saltire'], [108, 68, 10, CP, 'half'], [66, 12, 7, Z.shroud, 'bell'], [66, 80, 8, CP, 'bell'], [36, 46, 6, Wd, 'cross'], [96, 46, 6, CP, 'bend']]) roundShield(img, x, y, r, f, d, { field2: G });
   return done(img); }
 
-function halberdsDoor() { const w = 150, h = 130, img = new Img(w, h);
-  // a stone doorframe with a lintel; above it, two crossed halberds and two pennons
-  ashlar(img, 14, 54, 122, 76, { seed: 31, ch: 10, bw: 18 }); block(img, 8, 48, 134, 8, St, 5); for (let x = 8; x < 142; x++) img.px(x, 49, St[6]);
-  for (let y = 66; y < 130; y++) for (let x = 40; x < 110; x++) img.px(x, y, DP[y > 110 ? 1 : 0]); block(img, 34, 60, 6, 70, St, 5); block(img, 110, 60, 6, 70, St, 5); block(img, 34, 56, 82, 8, St, 5); for (let x = 36; x < 114; x += 12) img.vline(x, 56, 63, St[2]); block(img, 70, 54, 10, 12, St, 6); bellG(img, 75, 56, G, 3);
-  rod(img, 20, 54, 132, 2, Wd, 4, 3); rod(img, 130, 54, 18, 2, Wd, 4, 3);
-  for (const [x, y, fl_] of [[18, 4, 1], [132, 4, -1]]) { const hd = new Shape(w, h); hd.poly([[x - 3, y + 8], [x + fl_ * 14, y - 4], [x + fl_ * 12, y + 10], [x, y + 14]], 1); hd.rect(x - 1, y - 6, 3, 10, 1); render(img, hd, { 1: bx(S, 3, { hi: 2 }) }); }
-  // pennons streaming from the shaft crossing
-  cloth(img, 28, 14, 22, 12, CP, 3, { tails: 'point', trim: G, per: 5 }); cloth(img, 100, 14, 22, 12, CP, 3, { tails: 'point', trim: G, per: 5 });
-  rod(img, 28, 14, 28, 36, Wd, 4, 2);
-  for (const x of [20, 130]) block(img, x - 2, 82, 6, 4, St, 6);
+function halberdsDoor() { const w = 112, h = 138, img = new Img(w, h), fy = h;
+  // a stone doorway 44 wide and 72 high under a flat lintel; over it, two halberds 86 long crossed on iron hooks, a pennon hung from each shaft
+  ashlar(img, 8, 50, 96, fy - 50, { seed: 31, ch: 10, bw: 18 }); block(img, 4, 46, 104, 6, St, 5); for (let x = 4; x < 108; x++) img.px(x, 47, St[6]);
+  for (let y = fy - 72; y < fy; y++) for (let x = 34; x < 78; x++) img.px(x, y, DP[y > fy - 14 ? 1 : 0]);
+  block(img, 28, fy - 72, 6, 72, St, 5); block(img, 78, fy - 72, 6, 72, St, 5); block(img, 26, fy - 82, 60, 10, St, 5); for (let x = 30; x < 84; x += 14) img.vline(x, fy - 82, fy - 73, St[2]); block(img, 51, fy - 84, 10, 14, St, 6); bellG(img, 56, fy - 82, G, 3);
+  for (let y = fy - 6; y < fy; y++) for (let x = 28; x < 84; x++) img.px(x, y, DP[y === fy - 6 ? 3 : 2]);
+  // the halberds: shafts from the hooks at the lintel up to heads at the top, axe blade and spike
+  rod(img, 14, 42, 96, 8, Wd, 4, 3); rod(img, 98, 42, 16, 8, Wd, 4, 3);
+  for (const [x, y, d] of [[96, 8, 1], [16, 8, -1]]) { const hd = new Shape(w, h); hd.poly([[x - d * 8, y + 3], [x + d * 2, y - 4], [x + d * 8, y + 4], [x + d * 2, y + 9]], 1); render(img, hd, { 1: bx(S, 3, { hi: 2 }) }); rod(img, x, y, x + d * 7, y - 3, S, 3, 3); }
+  for (const x of [12, 100]) { block(img, x - 3, 42, 9, 3, I, 3); block(img, x - 2, 44, 2, 4, I, 4); }
+  cloth(img, 38, 22, 14, 14, CP, 3, { tails: 'point', trim: G, per: 5 }); cloth(img, 64, 22, 14, 14, CP, 3, { tails: 'point', trim: G, per: 5 });
+  cord(img, 44, 18, 44, 22, G, 2, 0); cord(img, 70, 18, 70, 22, G, 2, 0);
   return done(img); }
 
 function chainCurtain() { const w = 112, h = 156, img = new Img(w, h);
-  block(img, 0, 0, w, 6, I, 4); for (let x = 2; x < w - 2; x += 8) img.px(x, 2, I[5]); sphere(img, 2, 3, 4, I, 4); sphere(img, w - 3, 3, 4, I, 4);
+  block(img, 8, 1, w - 16, 5, I, 4); for (let x = 12; x < w - 12; x += 8) img.px(x, 3, I[5]);
+  for (const x of [0, w - 12]) { block(img, x, 0, 12, 20, I, 2); block(img, x + 2, 2, 8, 6, I, 4); rivets(img, [[x + 3, 12], [x + 7, 16]]); }
   // strands as banded columns, a link seam every 4 rows, weights and plates at the ends
-  for (let k = 0; k < 18; k++) { const x = 4 + k * 6, len = 74 + Math.round(Math.abs(Math.sin(k * 1.3)) * 66), tw = k % 3 === 0 ? 1 : 0;
+  for (let k = 0; k < 14; k++) { const x = 14 + k * 6, len = 74 + Math.round(Math.abs(Math.sin(k * 1.3)) * 66), tw = k % 3 === 0 ? 1 : 0;
     for (let y = 6; y < 6 + len; y++) { const seam = (y + k) % 4 === 0; for (let i = 0; i < 4; i++) img.px(x + i, y, idx(I, seam ? 1 : i === 0 ? 2 : i === 3 ? 4 : 3)); }
     const y = 6 + len; if (k % 3 === 0) sphere(img, x + 2, y + 4, 4, I, 3); else if (k % 3 === 1) { block(img, x - 1, y, 6, 9, I, 3); img.px(x + 1, y + 2, I[5]); } else { block(img, x, y, 4, 5, BR, 3); } }
-  for (const x of [10, 52, 94]) { block(img, x, 40, 6, 7, BR, 3); block(img, x - 1, 74, 8, 5, I, 5); }
+  for (const x of [20, 50, 86]) { block(img, x, 40, 6, 7, BR, 3); block(img, x - 1, 74, 8, 5, I, 5); }
+  for (let k = 0; k < 14; k++) { const x = 14 + k * 6; img.hline(x, x + 3, 1, I[5]); img.vline(x, 2, 7, I[2]); img.vline(x + 3, 2, 7, I[4]); img.hline(x, x + 3, 8, I[1]); }  // a ring on the rod for each strand
   return done(img); }
 
 function bannerWall() { const w = 118, h = 172, img = new Img(w, h);
-  beamH(img, 0, 0, w, 8, Wd, 4); sphere(img, 2, 4, 4, G, 4); sphere(img, w - 3, 4, 4, G, 4); for (const x of [14, 40, 78, 104]) { block(img, x, 8, 4, 8, I, 3); }
+  beamH(img, 0, 0, w, 8, Wd, 4); sphere(img, 2, 4, 4, G, 4); sphere(img, w - 3, 4, 4, G, 4);
+  for (const x of [8, w - 20]) { block(img, x, 6, 12, 5, I, 3); block(img, x + 4, 0, 4, 8, I, 4); rivets(img, [[x + 1, 8]]); }  // wall brackets cradling the rod
   cloth(img, 8, 8, 102, 156, E.leaf, 3, { tails: 'swallow', trim: G, sides: true, per: 13, sway: 1.5 });
+  for (const x of [20, 40, 59, 78, 98]) { block(img, x, 2, 5, 10, E.leaf, 3); img.vline(x, 3, 11, E.leaf[1]); img.hline(x, x + 4, 11, G[2]); }  // the cloth's own loops over the rod
   // quartered: a gold bell at the head, a sword, a chevron, a ring of rivets
   for (let y = 24; y < 34; y++) for (let x = 14; x < 104; x++) if (img.a(x, y)) img.px(x, y, G[2 + (y === 24 ? 1 : 0)]);
   { const sh = new Shape(w, h); sh.ring(59, 62, 14, 24, 1); sh.ring(59, 62, 0, 8, 2); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; sh.line(59 + Math.cos(a) * 20, 62 + Math.sin(a) * 20, 59 + Math.cos(a) * 32, 62 + Math.sin(a) * 32, 1, 3); } render(img, sh, { 1: cy(G, 3), 2: ba(G, 4) }); }
@@ -112,7 +114,7 @@ function bellRelief() { const w = 132, h = 132, img = new Img(w, h);
 
 export const E_ = [
   { k: 'trophy_shield_wall', title: 'Trophy wall of shields and crossed polearms', at: 'wall', paint: trophyWall },
-  { k: 'halberd_doorframe', title: 'Doorframe under crossed halberds and pennons', at: 'wall', paint: halberdsDoor },
+  { k: 'halberd_doorframe', title: 'Doorframe under crossed halberds and pennons', at: 'floor', paint: halberdsDoor },
   { k: 'chain_curtain', title: 'Chain-link curtain', at: 'wall', paint: chainCurtain },
   { k: 'company_banner_wall', title: 'Company banner on its rod', at: 'wall', paint: bannerWall },
   { k: 'shield_pegboard', title: 'Pegboard of painted shields', at: 'wall', paint: shieldPegboard },

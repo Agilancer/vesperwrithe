@@ -135,3 +135,24 @@ const bay4 = (x, y) => [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][((
 export function haze(img, cx, yBottom, yTop, o = {}) { const w0 = o.w0 ?? 3, w1 = o.w1 ?? 9, drift = o.drift ?? 5, wob = o.wob ?? 2.4, ph = o.ph ?? 0, R = o.R || SM, hi = o.hi ?? 2;
   for (let y = yTop; y < yBottom; y++) { const v = (yBottom - y) / (yBottom - yTop), cxp = cx + Math.sin(y / 6 + ph) * wob * v + v * drift, hw = w0 + v * (w1 - w0), tall = 1 - v * 0.8;
     for (let x = Math.floor(cxp - hw); x <= cxp + hw; x++) { const k = 1 - Math.abs(x + 0.5 - cxp) / hw; if (k <= 0) continue; const d = tall * 1.05 * k + (x > cxp ? 0.1 : 0); if (d > 0.62) img.px(x, y, R[hi]); else if (d > 0.3) img.px(x, y, R[1]); else if (d > 0.08 && bay4(x, y) < d * 2.2) img.px(x, y, R[1]); } } }
+// a closed helm, front view, h about 17: skull, visor slit, breaths, a comb
+export function helmFront(img, cx, y, o = {}) { const sh = new Shape(img.w, img.h), hw = o.hw ?? 6;
+  sh.ell(cx, y + 6, hw, 7, 1); sh.rect(cx - hw, y + 6, hw * 2, 9, 2); render(img, sh, { 1: ba(Hm, 3), 2: cy(Hm, 3) });
+  for (let i = -hw + 2; i <= hw - 2; i++) img.px(cx + i, y + 7, DP[0]); img.vline(cx, y + 9, y + 14, DP[0]); for (let j = 10; j < 14; j += 2) { img.px(cx - 3, y + j, DP[1]); img.px(cx + 3, y + j, DP[1]); }
+  for (let j = 0; j < 5; j++) img.px(cx, y - 1 + j, Hm[5]); img.px(cx + 1, y + 1, Hm[4]); }
+// a pair of greaves seen from the front: a ridge down each, a knee-cop at the top, a flare at the ankle
+export function greave(img, cx, y, h = 30, w = 8) { const sh = new Shape(img.w, img.h); sh.poly([[cx - w / 2, y + 4], [cx + w / 2, y + 4], [cx + w / 2 - 1, y + h * 0.5], [cx + w / 2 - 2, y + h], [cx - w / 2 + 2, y + h], [cx - w / 2 + 1, y + h * 0.5]], 1); sh.ell(cx, y + 3, w / 2 + 1, 4, 2); render(img, sh, { 1: cy(S, 2), 2: ba(S, 3) });
+  for (let j = 8; j < h - 2; j++) { img.px(cx, y + j, S[3]); img.px(cx + 1, y + j, S[4]); } img.hline(cx - w / 2 + 1, cx + w / 2 - 2, y + 7, S[1]); img.hline(cx - w / 2 + 2, cx + w / 2 - 3, y + h - 3, S[1]); }
+// chain along an arc of a circle (a reeved fall round a sheave)
+export function chainArc(img, cx, cy0, r, a0, a1, R = I) { const n = Math.max(2, Math.round(Math.abs(a1 - a0) * r / 2.6)); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy0 + Math.sin(a) * r); if (i % 2) { img.px(x, y, R[4]); img.px(x + 1, y, R[2]); } else { img.px(x, y, R[3]); img.px(x, y + 1, R[1]); } } }
+// a horse in profile facing left (origin top-left, about 80 x 72 at s = 1): an arched neck, a real head (ears, brow, muzzle, jaw), a barrel, a sloped croup,
+// four legs with knee, cannon, fetlock and hoof (the near foreleg lifted a little when o.step), a tail and a mane as their own parts
+export function horseShape(sh, ox, oy, s, pb, pl, o = {}) { const P = (pts) => pts.map(([x, y]) => [ox + x * s, oy + y * s]), pt = o.tail ?? pb, pm = o.mane ?? pb;
+  sh.poly(P([[14, 1], [16, 0], [18, 4], [24, 2], [29, 4], [34, 9], [38, 14], [44, 17], [52, 17], [60, 14], [68, 13], [74, 17], [76, 25], [75, 34], [71, 40], [62, 42], [54, 43], [42, 44], [31, 44], [24, 42], [22, 36], [20, 29], [17, 23], [14, 24], [9, 27], [5, 27], [3, 24], [4, 20], [9, 14], [13, 6]]), pb);   // head, arched neck, barrel, rump
+  if (o.legs !== false) {
+    sh.poly(P([[20, 38], [30, 38], [30, 48], [28, 52], [28, 62], [30, 66], [31, 70], [22, 70], [22, 66], [23, 62], [23, 52], [20, 48]]), pl);                                              // near foreleg, straight
+    if (o.step) sh.poly(P([[30, 40], [38, 40], [40, 48], [36, 54], [38, 60], [40, 64], [34, 64], [32, 58], [30, 52]]), pl); else sh.poly(P([[31, 40], [38, 40], [38, 50], [37, 54], [37, 62], [38, 66], [39, 70], [31, 70], [31, 66], [32, 62], [32, 54], [31, 50]]), pl);   // far foreleg
+    sh.poly(P([[58, 32], [74, 28], [77, 38], [73, 48], [72, 54], [70, 58], [70, 66], [71, 70], [63, 70], [63, 66], [64, 58], [62, 52], [58, 44]]), pl);                                                // near hind, hock back
+    sh.poly(P([[46, 38], [58, 38], [58, 48], [56, 56], [56, 66], [58, 70], [50, 70], [50, 66], [51, 56], [49, 48]]), pl); }                                                                      // far hind
+  if (o.tailOn !== false) sh.poly(P([[73, 15], [77, 17], [80, 26], [82, 38], [81, 50], [78, 46], [77, 36], [75, 28], [72, 21]]), pt);
+  if (o.maneOn !== false) sh.poly(P([[17, 3], [24, 1], [30, 3], [36, 9], [40, 15], [37, 21], [34, 17], [30, 12], [25, 10], [20, 9]]), pm); }

@@ -35,17 +35,22 @@ export function towerSkyline() { const T = new Tx(256);
   for (let y = 214; y < 256; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Sk, 1.2 + (y < 218 ? 0.8 : 0) + ((x + (((y - 214) / 8) | 0) * 16) % 32 === 0 ? -0.5 : 0)));
   rimLight(T, 1); return T; }
 
-// 23. a spear forest in two value layers: a few pale far ranks and a handful of big warm soldiers in front, banners irregularly spaced
+// 23. a spear forest in two layers: pale ranks of far soldiers with their spears, and in front a long timber pike-rack (posts, a notched clamp rail, a planked foot-trough) holding 24 tall pikes, some with pennons and five banner staves
 export function spearForest() { const T = new Tx(224);
   const sp = (x, top, col, b, hc, hb, w = 1, hl = 9) => { for (let y = top + hl; y < 224; y++) for (let i = 0; i < w; i++) T.px(x + i, y, at(col, b + (i ? 0.6 : 0)));
     for (let j = 0; j < hl; j++) { const hw = j === 0 ? 0 : j < hl - 2 ? 1 + (w > 1 && j > 1 && j < hl - 3 ? 1 : 0) : 0; for (let i = -hw; i <= hw + (w - 1); i++) T.px(x + i, top + j, at(hc, hb + (i > 0 ? 1 : i < 0 ? -0.6 : 0.3))); } };
-  const soldier = (x, yb, R, b, big) => { const sw = big ? 9 : 6; T.rect(x - sw, yb + (big ? 14 : 9), sw * 2 + 1, 224 - yb, at(R, b - 1)); for (let i = -sw; i <= sw; i++) { T.px(x + i, yb + (big ? 14 : 9), at(R, b + 0.8)); T.px(x + i, yb + (big ? 15 : 10), at(R, b + (i > 2 ? 0.6 : -0.4))); } T.rect(x + sw - 2, yb + 16, 2, 224 - yb, at(R, b + 0.2)); helm(T, x, yb, { R, b }); if (big) { T.rect(x - 4, yb + 4, 9, 1, at(R, b - 1.6)); T.rect(x - 1, yb + 5, 3, 7, at(R, b - 1.2)); } };
+  const soldier = (x, yb, R, b) => { const sw = 6; T.rect(x - sw, yb + 9, sw * 2 + 1, 224 - yb, at(R, b - 1)); for (let i = -sw; i <= sw; i++) { T.px(x + i, yb + 9, at(R, b + 0.8)); T.px(x + i, yb + 10, at(R, b + (i > 2 ? 0.6 : -0.4))); } T.rect(x + sw - 2, yb + 16, 2, 224 - yb, at(R, b + 0.2)); helm(T, x, yb, { R, b }); };
   for (let i = 0; i < 16; i++) { const x = i * 32 + 8 + Math.floor(hash(i, 1, 2) * 12); sp(x, 60 + Math.floor(hash(i, 2, 3) * 60), Sk, 3.2, Sk, 3.8, 1, 8); }
-  for (let i = 0; i < 16; i++) soldier(i * 32 + 24 + Math.floor(hash(i, 6, 2) * 8), 168 + Math.floor(hash(i, 7, 2) * 8), Sk, 3, false);
-  const nx = [18, 70, 124, 178, 232, 280, 336, 392, 440, 486]; nx.forEach((x, i) => { const top = 24 + Math.floor(hash(i, 8, 6) * 70); sp(x, top, Wd, 2, Ste, 2, 2, 11); if (i % 3 === 1) pennant(T, x + 3, top + 14, 22, 10, CP, 2.2, 1); });
-  nx.forEach((x, i) => soldier(x + 1, 186 + Math.floor(hash(i, 9, 2) * 6), Ir, 2.4 + (i % 2 ? 0.4 : 0), true));
-  for (const [x, h, w] of [[44, 60, 24], [160, 44, 20], [212, 70, 26], [356, 52, 22], [462, 76, 28]]) { post(T, x, 8, 224, 3, Wd, 2.4); T.rect(x - 1, 4, 5, 6, at(Gd, 2.6)); banner(T, x + 3, 14, w, h, CP, 1.8, { fold: true, trim: true, bell: w > 22, bd: -0.8 }); }
-  for (let y = 216; y < 224; y++) for (let x = 0; x < W; x++) if (!T.get(x, y)) T.px(x, y, at(Dp, 1.6));
+  for (let i = 0; i < 16; i++) soldier(i * 32 + 24 + Math.floor(hash(i, 6, 2) * 8), 168 + Math.floor(hash(i, 7, 2) * 8), Sk, 3);
+  for (let y = 190; y < 224; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Dp, 1 + (y < 193 ? 0.6 : 0)));
+  // the rack: a clamp rail over the whole strip (notched, iron-stapled), posts every 64 px, and a planked trough the butts stand in
+  rail(T, 0, W, 104, 5, 2.2); for (let x = 4; x < W; x += 8) { T.rect(x, 106, 3, 2, at(Wd, 0.6)); }
+  const PIKE = [[16, 34], [32, 52], [48, 28], [80, 46], [96, 30], [112, 56], [144, 38], [160, 26], [176, 50], [208, 34], [224, 58], [240, 30], [272, 44], [288, 52], [304, 26], [336, 36], [352, 56], [368, 32], [400, 48], [416, 28], [432, 54], [464, 40], [480, 30], [496, 52]];
+  PIKE.forEach(([x, top], i) => { sp(x, top, Wd, 2.6, Ste, 2.2, 2, 11); if (i % 3 === 1) pennant(T, x + 3, top + 14, 20, 9, i % 2 ? CP : Gd, i % 2 ? 2.2 : 1.6, 1); T.rect(x - 1, 103, 4, 7, at(Ir, 1.8)); T.rect(x + 1, 103, 1, 7, at(Ir, 3)); });
+  for (let k = 0; k < 8; k++) { const px = k * 64 - 4; oak(T, px, 96, px + 9, 200, Wd, 2.6, { pw: 9, seed: 90 + k, knots: false }); T.rect(px - 1, 94, 11, 3, at(Wd, 3.4)); T.rect(px - 1, 94, 11, 1, at(Wd, 4.4)); }
+  oak(T, 0, 196, W, 214, Wd, 2, { pw: 6, hz: true, seed: 6, knots: false }); T.rect(0, 196, W, 1, at(Wd, 4.2)); strap(T, 0, 200, W, 202, Ir, 2.4); for (let x = 6; x < W; x += 24) T.rect(x, 203, 2, 2, at(Ir, 3.6)); T.rect(0, 213, W, 1, at(Wd, 0.6));
+  for (const [x, h, w] of [[44, 60, 24], [160, 44, 20], [212, 70, 26], [356, 52, 22], [462, 76, 28]]) { oak(T, x, 8, x + 3, 198, Wd, 2.6, { pw: 3, knots: false }); T.rect(x - 1, 4, 5, 6, at(Gd, 2.6)); banner(T, x + 3, 14, w, h, CP, 1.8, { fold: true, trim: true, bell: w > 22, bd: -0.8 }); }
+  for (let y = 214; y < 224; y++) for (let x = 0; x < W; x++) if (!T.get(x, y) || y > 214) T.px(x, y, at(Dp, 1.6 - (y > 219 ? 0.8 : 0)));
   return T; }
 
 // 24. a siege-engine skyline: trebuchet, belfry tower, ballista, mantlets and a ram under its roof, all standing on a mounded, banded ground
@@ -113,13 +118,20 @@ export function bellTurrets() { const T = new Tx(224); for (let y = 196; y < 224
   for (const x of [100, 330, 440]) { post(T, x, 40, 200, 3, Wd, 1); pennant(T, x + 3, 42, 26, 12, x === 330 ? Gd : CP, x === 330 ? 0.6 : 1.4, 1); }
   rimLight(T, 1); return T; }
 
-// 29. lowered portcullises: a lintel of round arches, dark lunettes, and iron grids with a dark backing plane and round-bar volume, spiked teeth
-export function portcullisTeeth() { const T = new Tx(160); bricks(T, 0, 0, W, 36, Dp, 2.6, { bw: 32, bh: 11, seed: 44, vary: 1 });
-  for (let k = 0; k < 8; k++) { const cx = k * 64 + 32; for (let y = 6; y < 36; y++) for (let x = cx - 22; x < cx + 22; x++) { const dx = x + 0.5 - cx, ey = (y - 36) / 30; if (Math.abs(dx) < 22 * Math.sqrt(Math.max(0, 1 - ey * ey))) T.px(x, y, at(Dp, 0.1 + (y > 22 ? 0.4 : 0))); } for (let y = 4; y < 36; y++) T.px(cx - 24, y, at(Dp, 3.4)); }
-  for (let k = 0; k < 8; k++) { const cx = k * 64 + 32, drop = [120, 0, 82, 138, 0, 102, 54, 0][k]; if (!drop) { for (let j = 0; j < 4; j++) { T.rect(cx - 20 + j * 12, 32, 4, 8, at(Ir, 2.4)); T.rect(cx - 17 + j * 12, 32, 1, 8, at(Ir, 3.8)); } continue; }
-    for (let y = 26; y < drop; y++) for (let x = cx - 20; x < cx + 20; x++) { const gx = (x - (cx - 20)) % 10, gy = (y - 26) % 14; let c = at(Dp, 0.5); if (gx < 4) c = at(Ir, [1, 2.4, 3.6, 4.6][gx]); else if (gy < 4) c = at(Ir, [4.2, 3, 1.8, 0.8][gy]); T.px(x, y, c); }
-    for (let x = cx - 20; x < cx + 20; x += 10) for (let j = 0; j < 14; j++) { const w = j < 3 ? 4 : j < 8 ? 3 : j < 11 ? 2 : 1; for (let i = 0; i < w; i++) T.px(x + i, drop + j, at(Ir, [1, 2.4, 3.6, 4.6][Math.min(3, i + (4 - w > 0 ? 0 : 0))])); }
-    for (let x = cx - 21; x < cx + 21; x++) { T.px(x, 34, at(Ir, 4.2)); T.px(x, 35, at(Ir, 2.4)); T.px(x, 36, at(Ir, 1.2)); } chainV(T, cx - 14, 0, 30, Ir, 2.8); chainV(T, cx + 14, 0, 30, Ir, 2.8); }
+// 29. lowered portcullises: four gateways (68 px openings, a passage 114 px high) with the gate in its stone guides: a lintel arch, grooves in both jambs, a grid of round bars
+//     and rails lowered to different depths, spiked teeth on every bar, the moonlit courtyard seen through the cells; one gate stands raised, its teeth just showing at the crown
+export function portcullisTeeth() { const T = new Tx(160); bricks8(T, 0, 0, W, 160, Dp, 2.6, { bw: 16, seed: 44 });
+  const FLOOR = 150, ya = 72, hw = 34, rise = 36, DROP = [112, 0, 142, 92];
+  DROP.forEach((drop, k) => { const cx = k * 128 + 64, gx0 = cx - hw + 1;
+    const far = (x, y) => (y >= 146 ? at(Sk, 2.2 + ((x >> 3) % 2 ? 0.3 : 0)) : y > 112 ? at(Sk, 1.7) : y > ya ? at(Sk, 1.2) : at(Sk, 0.6));
+    arch(T, cx, ya, hw, FLOOR, (x, y) => { if (drop && y < drop) { const gx = (x - gx0), gy = (y - 30) % 14; if (gx >= 0 && gx < 66) { const bx = gx % 9, bar = bx < 3 && gx < 66 - 0, rail = y < drop - 12 && gy < 3;
+          if (bar) { const w = y < drop - 8 ? 3 : y < drop - 4 ? 2 : 1; if (bx >= 3 - w) return at(Ir, [1.0, 2.6, 3.8][bx]); } if (rail) return at(Ir, [4.0, 2.8, 1.4][gy]); } }
+      if (!drop && y < 44 && Math.abs(x - cx) < 31 && (x - gx0) % 9 < 3 && (x - gx0) >= 0) return at(Ir, [1.0, 2.6, 3.8][(x - gx0) % 9] - (y > 40 ? 0 : 0));   // a raised gate: only its teeth show at the crown
+      return far(x, y); }, { rise, t: 8, R: St, base: 2.8, n: 10 });
+    for (const sx of [cx - hw - 4, cx + hw + 1]) for (let y = ya; y < FLOOR; y++) { T.px(sx, y, at(Dp, 0.2)); T.px(sx + 1, y, at(Dp, 0.2)); T.px(sx + 2, y, at(Dp, 0.4)); if (drop && y < drop && (y - 30) % 14 < 3) { T.px(sx + (sx < cx ? 2 : 0), y, at(Ir, 2.6)); } }   // the guide grooves
+    for (let x = cx - hw - 8; x < cx + hw + 8; x++) { T.px(x, FLOOR - 1, at(St, x > cx ? 4 : 3.2)); }
+    bell(T, cx, 24, St, 1.6); T.rect(cx - 2, 33, 5, 1, at(St, 4)); });
+  plinth8(T, 0, St, 2.8); for (let y = FLOOR; y < 160; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y === FLOOR ? 3.6 : y < FLOOR + 3 ? 2.8 : 1.4 + ((x % 32) < 2 ? -0.6 : 0)));
   rimLight(T, 1); return T; }
 
 // 30. scaffolding in three value planes (pale far, cool mid, warm near) round a treadwheel crane lifting a stone block

@@ -42,8 +42,8 @@ function dropHammer() { const w = 110, h = 184, img = new Img(w, h);
 
 function grindstone() { const w = 134, h = 76, img = new Img(w, h), fy = h, cx = 66, cy0 = 36, R = 20;
   // oak uprights either side of the stone, an iron axle through its hub, a water trough under it
-  for (const [x0, x1] of [[40, 45], [92, 87]]) rod(img, x0 - 2, fy - 2, x1, cy0 - 6, Wd, 3, 7); block(img, 30, fy - 4, 24, 4, Wd, 3); block(img, 78, fy - 4, 24, 4, Wd, 3);
-  block(img, 38, cy0 - 8, 12, 4, Wd, 5); block(img, 82, cy0 - 8, 12, 4, Wd, 5);
+  for (const [x0, x1] of [[40, 45], [92, 87]]) rod(img, x0 - 2, fy - 2, x1, 10, Wd, 3, 7); block(img, 30, fy - 4, 24, 4, Wd, 3); block(img, 78, fy - 4, 24, 4, Wd, 3);
+  block(img, 38, cy0 - 8, 12, 4, Wd, 5); block(img, 82, cy0 - 8, 12, 4, Wd, 5); block(img, 34, 4, 64, 5, Wd, 5); block(img, 58, 9, 16, 7, BR, 4); block(img, 56, 8, 20, 2, BR, 5); img.vline(66, 16, 18, WA[3]);
   // the stone: a wheel face-on, bands of grit, a square axle hole
   for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > R) continue;
     let t = d > R - 2 ? 5 : 4; if (d > R - 2 && x < 0 && y > 0) t = 3; if (Math.floor(d / 4) % 2 === 0 && d > 7) t -= 1; if (d > 5 && d < 7) t = 5; if (x > 4 && y < -4 && d < R - 4 && d > 8) t += 1; if (d < 3.5) t = 2; img.px(cx + x, cy0 + y, idx(St, t)); }
@@ -63,7 +63,7 @@ function grindstone() { const w = 134, h = 76, img = new Img(w, h), fy = h, cx =
 function arrowCart() { const w = 160, h = 106, img = new Img(w, h);
   // sheaves of arrows standing in the bed, fletched in three colours
   const cols = [CP, W, E.leaf]; 
-  for (let k = 0; k < 24; k++) { const x = 38 + k * 3 + (k % 2), top = 6 + (k * 11) % 16, lean = (k % 5 - 2) * 0.12; for (let y = top; y < 56; y++) { const xx = Math.round(x + (56 - y) * lean * 0.3); img.px(xx, y, Wd[y > 36 ? 3 : 4]); } const R = k % 3 === 0 ? CP : k % 3 === 1 ? W : Z.shroud; for (let j = 0; j < 7; j++) { img.px(Math.round(x + (56 - top) * lean * 0.3) - 1, top + j + 1, idx(R, 2 + (j % 2))); img.px(Math.round(x + (56 - top) * lean * 0.3) + 1, top + j + 2, idx(R, 1 + (j % 2))); } }
+  for (let k = 0; k < 24; k++) { const x = 38 + k * 3 + (k % 2), top = 22 + (k * 11) % 8, lean = (k % 5 - 2) * 0.12; for (let y = top; y < 56; y++) { const xx = Math.round(x + (56 - y) * lean * 0.3); img.px(xx, y, Wd[y > 36 ? 3 : 4]); } const R = k % 3 === 0 ? CP : k % 3 === 1 ? W : Z.shroud; for (let j = 0; j < 7; j++) { img.px(Math.round(x + (56 - top) * lean * 0.3) - 1, top + j + 1, idx(R, 2 + (j % 2))); img.px(Math.round(x + (56 - top) * lean * 0.3) + 1, top + j + 2, idx(R, 1 + (j % 2))); } }
   // bundles tied with cord
   for (const y of [38, 46]) for (let x = 36; x < 112; x++) if (img.a(x, y)) img.px(x, y, Rp[2 + ((x >> 1) & 1)]);
   // the bed: planks with iron corners, wicker sides
@@ -75,7 +75,7 @@ function arrowCart() { const w = 160, h = 106, img = new Img(w, h);
   rod(img, 134, 66, 158, 78, Wd, 4, 4); rod(img, 20, 70, 2, 96, Wd, 3, 4); block(img, 150, 74, 6, 4, I, 3);
   // a quiver and a bow slung on the near side
   block(img, 60, 62, 14, 10, Lt, 3); img.hline(60, 73, 62, G[3]); for (let k = 0; k < 4; k++) { img.px(62 + k * 3, 60, W[2]); img.px(63 + k * 3, 59, CP[2]); }
-  return done(img); }
+  const dn = done(img), bb = dn.bounds(); return dn.crop(0, bb.y, dn.w, dn.h - bb.y); }
 
 function scaffoldSuit() { const w = 132, h = 170, img = new Img(w, h);
   // a platform of planks on lashed poles, a ladder, a hoist rope

@@ -1,12 +1,9 @@
 // Large scenery, batch B: floor pieces of the forge, the vault and the yard.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain } from './_large_kit.mjs';
-import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead, horseShape, helmFront, haze } from './_large_kit.mjs';
 const WA = E.water, MI = E.mist, MA = E.marble;
 // a horse in profile facing left, origin top-left, ~76 x 70; parts: body, legs, rear legs
-export function horseShape(sh, ox, oy, s, pb, pl) { const P = (pts) => pts.map(([x, y]) => [ox + x * s, oy + y * s]);
-  sh.poly(P([[28, 12], [20, 5], [13, 0], [9, 3], [2, 18], [4, 23], [10, 21], [13, 20], [15, 32], [18, 38], [32, 40], [54, 40], [62, 36], [72, 22], [72, 14], [66, 9]]), pb);
-  sh.poly(P([[18, 34], [26, 34], [25, 52], [24, 70], [19, 70], [20, 52]]), pl); sh.poly(P([[28, 34], [34, 34], [33, 52], [32, 70], [28, 70], [28, 52]]), pl);
-  sh.poly(P([[56, 30], [70, 26], [71, 46], [67, 54], [65, 70], [60, 70], [62, 54], [57, 44]]), pl); sh.poly(P([[48, 36], [56, 36], [55, 54], [53, 70], [49, 70], [50, 54]]), pl); }
+
 
 function quenchTrough() { const w = 128, h = 100, img = new Img(w, h), fl0 = h, rim = fl0 - 38;
   // a shallow oak tank bound in iron on a low stone base: its rim stands 38 over the floor
@@ -56,85 +53,83 @@ function workbenchWall() { const w = 176, h = 126, img = new Img(w, h);
   block(img, 130, 78, 9, 8, Lt, 3); rod(img, 134, 86, 134, 92, Wd, 3, 2); block(img, 150, 84, 14, 4, S, 3); img.hline(150, 163, 84, S[5]);
   return done(img); }
 
-function shotMortar() { const w = 132, h = 104, img = new Img(w, h);
-  // a frame of oak holding a pyramid of stone shot
-  block(img, 4, 96, 76, 8, Wd, 3); for (const x of [4, 72]) postV(img, x, 24, 8, 74, Wd, 3);
-  let row = 0; for (let n = 5; n >= 1; n--, row++) for (let i = 0; i < n; i++) { const cx = 41 + (i - (n - 1) / 2) * 13, cyy = 89 - row * 12; sphere(img, cx, cyy, 6.4, St, 4); img.px(Math.round(cx + 1), Math.round(cyy - 3), St[7]); }
-  for (let y = 80; y < 98; y++) img.px(11, y, Wd[1]); block(img, 6, 92, 70, 5, Wd, 4); block(img, 10, 24, 66, 4, Wd, 4);
-  // a bronze mortar on its oak bed
-  const m = new Shape(w, h); m.turn(106, [[44, 12], [47, 15], [60, 17], [74, 21], [84, 20]], 1); m.ell(106, 44, 14, 5, 3); m.ell(106, 44, 9, 3, 4); render(img, m, { 1: cy(BR, 3), 3: bx(BR, 5), 4: fl(DP, 0) });
-  for (const y of [58, 70]) for (let x = 90; x < 122; x++) if (img.a(x, y)) img.px(x, y, BR[1]); for (let x = 94; x < 118; x++) { img.px(x, 47, BR[2]); }
-  block(img, 82, 62, 5, 5, BR, 5); block(img, 125, 62, 5, 5, BR, 5);
-  block(img, 84, 82, 44, 12, Wd, 3); block(img, 80, 94, 52, 10, Wd, 2); block(img, 86, 80, 6, 18, Wd, 4); block(img, 120, 80, 6, 18, Wd, 4);
-  for (let x = 90; x < 124; x += 3) img.px(x, 87, Wd[1]); strap(img, 96, 82, 20, 3, 3, 6);
-  // a single ball beside, a ramrod
-  sphere(img, 98, 96, 6.4, St, 4); rod(img, 126, 100, 130, 40, Wd, 3, 2); block(img, 126, 36, 6, 6, I, 3);
+function shotMortar() { const w = 124, h = 84, img = new Img(w, h);
+  // a wooden pyramid frame holding 8 px shot in five rows, and a short bronze mortar on its oak bed
+  block(img, 6, 76, 60, 8, Wd, 3); block(img, 4, 74, 64, 3, Wd, 5); rod(img, 10, 74, 34, 30, Wd, 3, 3); rod(img, 62, 74, 38, 30, Wd, 3, 3);
+  let row = 0; for (let n = 5; n >= 1; n--, row++) for (let i = 0; i < n; i++) { const cx = 36 + (i - (n - 1) / 2) * 8.2, cyy = 70 - row * 7.2; sphere(img, cx, cyy, 4, St, 4); }
+  block(img, 8, 72, 56, 3, Wd, 4);
+  // the mortar: a fat bronze tube at forty-five degrees, a muzzle ring, a bore, trunnions on the bed; a breech knob
+  block(img, 76, 68, 44, 16, Wd, 3); block(img, 74, 66, 48, 4, Wd, 5); for (let x = 78; x < 118; x += 5) img.px(x, 76, Wd[1]); strap(img, 84, 69, 22, 3, 3, 6);
+  block(img, 90, 58, 6, 9, Wd, 4); block(img, 104, 58, 6, 9, Wd, 4); block(img, 92, 62, 14, 4, Wd, 2);
+  tube(img, 104, 62, 88, 30, 24, 18, BR, 3); tube(img, 90, 34, 86, 27, 22, 22, BR, 4);
+  { const bore = new Shape(w, h); bore.ell(86, 27, 7, 3.4, 1); render(img, bore, { 1: fl(DP, 0) }); }
+  for (const [x, y] of [[96, 46], [100, 52]]) { img.hline(x - 7, x + 5, y, BR[1]); }
+  sphere(img, 106, 66, 4, BR, 5); block(img, 92, 48, 5, 5, BR, 5);
+  // one more ball on the floor, and a ramrod against the bed
+  sphere(img, 70, 80, 4, St, 4); rod(img, 120, 82, 122, 14, Wd, 3, 2); block(img, 119, 10, 6, 5, I, 3);
   return done(img); }
 
-function armsChest() { const w = 138, h = 100, img = new Img(w, h);
-  // lid propped open behind, lined in red cloth
-  const lid = new Shape(w, h); lid.poly([[16, 12], [122, 12], [118, 46], [20, 46]], 1); render(img, lid, { 1: bx(CP, 2, { hi: 1 }) });
-  for (let y = 14; y < 44; y++) for (let x = 20; x < 118; x++) if (img.a(x, y) && ((x + y * 2) % 11 < 1)) img.px(x, y, CP[1]);
-  block(img, 12, 6, 114, 7, Wd, 4); block(img, 14, 12, 4, 34, Wd, 3); block(img, 120, 12, 4, 34, Wd, 3); strap(img, 40, 6, 3, 8, 3); strap(img, 96, 6, 3, 8, 3);
-  oak(img, 10, 14, 4, 4, 3);
-  // the chest body
-  block(img, 4, 46, 130, 8, Wd, 5); oak(img, 6, 54, 126, 40, 3, { vert: true, bs: 8, seed: 2 }); block(img, 2, 90, 134, 8, Wd, 2);
-  for (const x of [8, 34, 76, 100, 122]) { block(img, x, 46, 5, 52, I, 3); rivets(img, [[x + 1, 60], [x + 1, 80]]); }
-  block(img, 58, 52, 20, 14, I, 4); block(img, 64, 56, 8, 8, BR, 5); img.px(68, 60, DP[0]);
-  // spilled mail: a heap over the lip pouring down the front, rings in rows
-  const ml = new Shape(w, h); ml.poly([[14, 40], [40, 32], [70, 30], [100, 34], [126, 42], [130, 52], [120, 70], [108, 86], [96, 94], [84, 84], [80, 62], [70, 58], [60, 72], [48, 90], [36, 96], [24, 88], [26, 66], [14, 56]], 1); render(img, ml, { 1: cy(S, 1.4, { tone: mail }) });
-  for (let x = 26; x < 112; x += 4) { const y = 36 + Math.round(Math.sin(x / 9) * 2); img.px(x, y, S[4]); img.px(x + 1, y + 1, S[4]); }
-  // a helm, a gauntlet, a buckler at the foot
-  const hm = new Shape(w, h); hm.ell(112, 84, 12, 10, 1); hm.rect(100, 84, 24, 6, 1); render(img, hm, { 1: cy(Hm, 3) }); for (let x = 104; x < 122; x++) img.px(x, 86, DP[0]); img.px(112, 79, Hm[5]); block(img, 109, 78, 6, 2, Hm, 4);
-  const sb = new Shape(w, h); sb.ell(18, 90, 11, 7, 1); render(img, sb, { 1: ba(Wd, 3) }); sphere(img, 18, 90, 3, S, 3); img.hline(8, 28, 90, I[2]);
-  rod(img, 92, 98, 130, 94, S, 2, 3); block(img, 84, 94, 6, 5, G, 3);
+function armsChest() { const w = 112, h = 78, img = new Img(w, h);
+  // an iron-bound arms-chest, its lid propped open and lined in red cloth; a mail shirt folded in it with a sleeve over the lip
+  const lid = new Shape(w, h); lid.poly([[10, 6], [84, 6], [82, 36], [12, 36]], 1); render(img, lid, { 1: bx(CP, 2, { hi: 1 }) });
+  for (let y = 8; y < 34; y++) for (let x = 14; x < 80; x++) if (img.a(x, y) && ((x + y * 2) % 11 < 1)) img.px(x, y, CP[1]);
+  block(img, 8, 2, 78, 5, Wd, 4); block(img, 8, 6, 4, 30, Wd, 3); block(img, 82, 6, 4, 30, Wd, 3); block(img, 8, 34, 78, 3, Wd, 2); strap(img, 24, 2, 3, 6, 3); strap(img, 64, 2, 3, 6, 3);
+  chainS(img, 90, 8, 96, 44, I, 0); block(img, 88, 6, 5, 3, I, 4);
+  block(img, 4, 36, 92, 5, Wd, 5); oak(img, 6, 41, 88, 31, 3, { vert: true, bs: 8, seed: 2 }); block(img, 2, 70, 96, 6, Wd, 2);
+  for (const x of [8, 28, 58, 76, 88]) { block(img, x, 36, 4, 40, I, 3); rivets(img, [[x, 48], [x, 62]]); }
+  block(img, 40, 40, 16, 12, I, 4); block(img, 45, 43, 6, 6, BR, 5); img.px(48, 46, DP[0]);
+  // the folded hauberk of ring clusters: a heap over the lip, a sleeve draped down the front
+  const ml = new Shape(w, h); ml.poly([[34, 40], [38, 30], [50, 26], [64, 28], [74, 34], [76, 42], [68, 44], [58, 42], [46, 46]], 1); ml.poly([[62, 36], [78, 38], [84, 50], [80, 64], [70, 66], [66, 52]], 2); 
+  const inside = (x, y) => ml.get(x, y) !== 0, shade = (x, y) => (ml.get(x, y) === 2 ? (x > 74 ? 1 : -1) : x > 70 ? 1 : x < 24 ? -1 : y < 30 ? 1 : 0);
+  mailRings(img, 4, 20, 100, 70, inside, 1, shade); block(img, 14, 36, 20, 5, CP, 3); img.hline(14, 33, 36, CP[5]);
+  for (let x = 40; x < 72; x++) { if (inside(x, 40) && img.a(x, 40)) img.px(x, 40, S[0]); }                 // the fold line
+  for (let x = 66; x < 86; x++) { const y = 50 + (x - 66) % 3; if (inside(x, y)) img.px(x, y, S[0]); }
+  // a helm, a gauntlet and a buckler on the floor beside it
+  const hm = new Shape(w, h); hm.ell(102, 66, 7, 7, 1); hm.rect(95, 66, 14, 5, 1); render(img, hm, { 1: cy(Hm, 3) }); img.hline(97, 107, 67, DP[0]); block(img, 100, 59, 4, 2, Hm, 4);
   return done(img); }
 
-function bardingStand() { const w = 170, h = 140, img = new Img(w, h), s = 1.5, ox = 14, oy = 26, T = (x, y) => [Math.round(ox + x * s), Math.round(oy + y * s)], PT = (pts) => pts.map(([x, y]) => T(x, y));
-  block(img, 4, 130, 162, 10, Wd, 3); block(img, 0, 128, 170, 3, Wd, 5); for (const x of [14, 150]) block(img, x, 118, 8, 12, Wd, 2);
-  const sh = new Shape(w, h); horseShape(sh, ox, oy, s, 1, 2); render(img, sh, { 1: cy(S, 1), 2: cH(Wd, 3) });
-  // the crinet: lames down the neck; the chamfron over the face with a spike and gold boss
-  const cr = new Shape(w, h); cr.poly(PT([[28, 12], [20, 5], [13, 0], [15, 14], [18, 28], [30, 30]]), 1); render(img, cr, { 1: bx(S, 2, { hi: 1 }) });
-  for (let k = 0; k < 6; k++) { const [x0, y0] = T(14 + k * 3.2, 4 + k * 3.6), [x1, y1] = T(26 + k * 0.6, 8 + k * 4.2); img.line(x0, y0, x1, y1, S[0]); img.line(x0, y0 - 1, x1, y1 - 1, S[4]); }
-  const fa = new Shape(w, h); fa.poly(PT([[9, 3], [13, 0], [14, 6], [11, 18], [4, 23], [2, 18]]), 1); render(img, fa, { 1: bx(S, 3, { hi: 2 }) }); const [ex, ey] = T(8, 9); img.px(ex, ey, DP[0]); img.px(ex + 1, ey, DP[0]); sphere(img, ex + 1, ey - 5, 2.2, G, 4);
-  for (let j = 0; j < 9; j++) img.px(ex - 1 - Math.round(j * 0.5), ey - 6 - j, S[3 + (j > 6 ? 1 : 0)]); img.px(ex - 6, ey - 15, S[5]);
-  // the peytral at the chest, studs in gold
-  const pe = new Shape(w, h); pe.poly(PT([[14, 24], [24, 26], [28, 38], [24, 46], [16, 42], [12, 32]]), 1); render(img, pe, { 1: bx(S, 3, { hi: 2 }) }); for (const [x, y] of [[17, 30], [22, 34], [17, 38]]) { const [X, Y] = T(x, y); img.px(X, Y, G[4]); img.px(X + 1, Y + 1, G[2]); }
-  // the caparison over the barrel and croup: oxblood with a gold hem, scalloped
-  const cp = new Shape(w, h); cp.poly(PT([[34, 16], [60, 14], [70, 20], [70, 40], [60, 46], [34, 44]]), 1); render(img, cp, { 1: cy(CP, 3) });
-  const hemY = (x) => T(0, 44 + ((Math.floor((x - ox) / 6)) % 2) * 2)[1];
-  for (let x = T(34, 0)[0]; x < T(70, 0)[0]; x += 1) { const y = hemY(x); if (img.a(x, y - 1)) { img.px(x, y - 1, G[3]); img.px(x, y - 2, G[2]); } }
-  const [bx0, by0] = T(48, 28); bellG(img, bx0, by0 - 8, G, 3);
-  for (let x = T(36, 0)[0]; x < T(68, 0)[0]; x++) img.px(x, T(0, 17)[1] + 2, CP[1]);
-  // the saddle and the crupper plates
-  const [sx0, sy0] = T(36, 10); block(img, sx0, sy0 - 4, 34, 6, Lt, 3); block(img, sx0 + 2, sy0 - 8, 12, 5, Lt, 4); img.px(sx0 + 8, sy0 - 3, G[4]);
-  const cu = new Shape(w, h); cu.poly(PT([[62, 10], [72, 12], [74, 24], [68, 28], [62, 18]]), 1); render(img, cu, { 1: bx(S, 3, { hi: 2 }) });
-  for (let i = 0; i < 4; i++) { const [x, y] = T(64 + i * 2, 12 + i * 3); img.hline(x, x + 6, y, S[1]); }
-  // the tail of black hair
-  for (let y = T(0, 12)[1]; y < T(0, 44)[1]; y++) { const x = T(73, 0)[0] + Math.round(Math.sin(y / 6) * 1.6); img.px(x, y, Z.hair[2]); img.px(x + 1, y, Z.hair[1]); img.px(x + 2, y, Z.hair[0]); }
+function bardingStand() { const w = 120, h = 108, img = new Img(w, h), s = 1.05, ox = 14, oy = 28, T = (x, y) => [Math.round(ox + x * s), Math.round(oy + y * s)], PT = (pts) => pts.map(([x, y]) => T(x, y));
+  // a wooden horse-form on a plinth, wearing its barding: chanfron and plume, crinet of lames, peytral, a caparison over the barrel and the crupper plates
+  block(img, 2, h - 6, w - 4, 6, Wd, 3); block(img, 0, h - 8, w, 3, Wd, 5);
+  const sh = new Shape(w, h); horseShape(sh, ox, oy, s, 1, 2, { tail: 3, mane: 4, maneOn: false }); render(img, sh, { 1: cy(Wd, 3), 2: cH(Wd, 3), 3: cy(Z.hair, 2) });
+  // the crinet: lames down the neck, each lower over the one above
+  const cr = new Shape(w, h); cr.poly(PT([[18, 5], [24, 2], [29, 4], [34, 9], [38, 14], [36, 20], [30, 25], [24, 27], [21, 22], [19, 12]]), 1); render(img, cr, { 1: bx(S, 2, { hi: 1 }) });
+  for (let k = 0; k < 6; k++) { const [x0, y0] = T(19 + k * 3.4, 6 + k * 1.9), [x1, y1] = T(24 + k * 2.4, 22 + k * 0.9); img.line(x0, y0, x1, y1, S[0]); img.line(x0 + 1, y0 - 1, x1 + 1, y1 - 1, S[4]); }
+  // the chanfron over the face, an eye hole, a ridge, a boss and a spike; a plume rising from the poll
+  const fa = new Shape(w, h); fa.poly(PT([[13, 3], [18, 5], [16, 14], [11, 20], [6, 25], [3, 24], [4, 20], [9, 13], [11, 6]]), 1); render(img, fa, { 1: bx(S, 3, { hi: 2 }) });
+  { const [ex, ey] = T(12, 11); img.px(ex, ey, DP[0]); img.px(ex + 1, ey, DP[0]); img.px(ex, ey + 1, DP[0]); const [bx_, by_] = T(10, 5); sphere(img, bx_, by_, 2.4, G, 4); for (let j = 0; j < 9; j++) img.px(bx_ - Math.round(j * 0.4), by_ - 2 - j, S[3 + (j > 6 ? 1 : 0)]); }
+  { const [px0, py0] = T(17, 3); for (let k = 0; k < 20; k++) { const x = px0 + Math.round(Math.sin(k / 3) * 1.5), y = py0 - k; img.px(x, y, CP[3 + (k % 2)]); img.px(x + 1, y, CP[2]); img.px(x - 1, y + 1, CP[2 + (k & 1)]); img.px(x + 2, y + 1, CP[4]); } }
+  // the peytral at the chest: a plate studded with gold
+  const pe = new Shape(w, h); pe.poly(PT([[20, 28], [27, 26], [31, 34], [29, 44], [22, 45], [19, 38]]), 1); render(img, pe, { 1: bx(S, 3, { hi: 2 }) }); for (const [x, y] of [[23, 31], [26, 36], [23, 40]]) { const [X, Y] = T(x, y); img.px(X, Y, G[4]); img.px(X + 1, Y + 1, G[2]); }
+  // the caparison: oxblood with a gold hem and the bell, over the barrel and croup
+  const cp = new Shape(w, h); cp.poly(PT([[32, 15], [58, 13], [70, 17], [73, 27], [72, 47], [66, 49], [58, 47], [50, 49], [42, 47], [34, 49], [31, 40]]), 1); render(img, cp, { 1: cy(CP, 3) });
+  for (let x = T(31, 0)[0]; x < T(73, 0)[0]; x++) for (let y = T(0, 40)[1]; y < T(0, 52)[1]; y++) if (img.a(x, y) && !img.a(x, y + 1) && img.get(x, y) !== 0) { img.px(x, y, G[3]); img.px(x, y - 1, G[2]); }
+  { const [bx0, by0] = T(52, 30); bellG(img, bx0, by0 - 5, G, 3); } for (let x = T(33, 0)[0]; x < T(70, 0)[0]; x++) img.px(x, T(0, 17)[1] + 1, CP[1]);
+  const [sx0, sy0] = T(40, 10); block(img, sx0, sy0 - 3, 22, 4, Lt, 3); block(img, sx0 + 1, sy0 - 7, 7, 5, Lt, 4); block(img, sx0 + 15, sy0 - 6, 6, 4, Lt, 4);   // the saddle on the back
+  const cu = new Shape(w, h); cu.poly(PT([[62, 11], [74, 14], [77, 28], [70, 32], [64, 22]]), 1); render(img, cu, { 1: bx(S, 3, { hi: 2 }) }); for (let i = 0; i < 3; i++) { const [x, y] = T(64 + i * 2, 15 + i * 4); img.hline(x, x + 5, y, S[1]); }
   return done(img); }
 
 function knightStatue() { const w = 150, h = 198, img = new Img(w, h), R = MA;
   // the plinth: stepped stone, a carved bell on the face
   block(img, 4, 176, 142, 22, St, 3); ashlar(img, 5, 177, 140, 21, { seed: 8, ch: 7, bw: 22 }); block(img, 12, 156, 126, 22, St, 4); ashlar(img, 13, 160, 124, 17, { seed: 9, ch: 8, bw: 24, b: 4 }); block(img, 8, 152, 134, 6, St, 5);
   bellG(img, 75, 162, St, 6);
-  // horse, in marble, walking
-  const sh = new Shape(w, h); horseShape(sh, 36, 86, 1.0, 1, 2); render(img, sh, { 1: cy(R, 3), 2: cH(R, 3) });
-  for (let y = 100; y < 126; y++) for (let x = 40; x < 100; x++) if (img.a(x, y) && ((x * 7 + y * 3) % 31 === 0)) img.px(x, y, R[2]);
-  // saddle cloth, a tail, a mane in ridges
-  const cl = new Shape(w, h); cl.poly([[66, 96], [96, 94], [102, 118], [94, 130], [90, 124], [86, 130], [80, 122], [74, 130], [68, 118]], 1); render(img, cl, { 1: cy(R, 2) });
-  for (let k = 0; k < 7; k++) { const x = 52 + k * 2, y = 92 + k * 2 - 4; img.hline(x, x + 3, y, R[2]); img.hline(x, x + 3, y + 1, R[1]); }
-  rod(img, 108, 104, 112, 140, R, 3, 3); for (let y = 104; y < 138; y += 4) img.px(110, y, R[2]);
-  img.px(41, 106, DP[1]); img.px(42, 106, DP[1]);
+  // the horse, in marble, one foreleg lifted: an arched neck, a head with ears and a muzzle, a tail and a mane
+  const sh = new Shape(w, h); horseShape(sh, 22, 70, 1.2, 1, 2, { step: true, tail: 3, mane: 4 }); render(img, sh, { 1: cy(R, 3), 2: cH(R, 3), 3: cy(R, 2), 4: cy(R, 5) });
+  for (let y = 92; y < 130; y++) for (let x = 30; x < 110; x++) if (img.a(x, y) && ((x * 7 + y * 3) % 31 === 0)) img.px(x, y, R[2]);
+  img.px(35, 84, DP[1]); img.px(36, 84, DP[1]); img.px(36, 85, DP[1]); for (let x = 25; x < 29; x++) img.px(x, 99, DP[1]);
+  // saddle cloth over the barrel, a stirrup
+  const cl = new Shape(w, h); cl.poly([[62, 89], [104, 87], [111, 112], [103, 124], [99, 118], [94, 125], [88, 117], [82, 125], [70, 112]], 1); render(img, cl, { 1: cy(R, 2) });
+  for (const x of [74, 86, 98]) img.vline(x, 98, 114, R[1]);
+  const kp = (img) => {
   // the knight: armoured, plumed, cloaked, lance raised
   const kn = new Shape(w, h); kn.ell(76, 60, 6, 7, 1); kn.rect(70, 66, 12, 3, 2); kn.poly([[68, 69], [84, 69], [86, 90], [66, 92]], 1); kn.rect(60, 70, 9, 8, 2); kn.rect(60, 78, 6, 8, 1); kn.poly([[66, 88], [90, 86], [98, 102], [92, 112], [84, 100], [76, 100], [74, 112], [66, 112]], 2);
   render(img, kn, { 1: cy(R, 3), 2: bx(R, 3, { hi: 1 }) }); for (let i = -3; i <= 3; i++) img.px(76 + i, 61, R[1]); for (let j = 54; j > 46; j--) img.px(77 + (j > 51 ? 0 : 1), j, R[5]); for (let j = 0; j < 3; j++) { img.px(76 + j, 44 + j, R[4]); img.px(79 + j, 46 + j * 1, R[3]); }
   for (let j = 70; j < 90; j++) { img.px(76, j, R[5]); img.px(77, j, R[4]); } for (let i = 0; i < 8; i++) { img.px(69 + i, 77 + (i % 3), R[2]); }
-  // the cloak, hanging behind him
   const ck = new Shape(w, h); ck.poly([[84, 70], [96, 76], [110, 100], [112, 126], [102, 120], [96, 128], [90, 114], [86, 92]], 1); render(img, ck, { 1: cy(R, 2) });
   for (const x of [96, 100, 104]) img.vline(x, 84 + (x - 96), 112 + (x - 96), R[1]);
-  // the lance: a long staff rising and a pennon with the bell
   rod(img, 62, 80, 44, 8, R, 3, 3); rod(img, 44, 8, 40, 0, R, 4, 2); const pn = new Shape(w, h); pn.poly([[42, 14], [14, 18], [22, 26], [14, 34], [46, 28]], 1); render(img, pn, { 1: cy(R, 3) }); for (let y = 16; y < 32; y += 4) img.hline(16, 40, y, R[2]); img.px(44, 12, R[6]);
+  };
+  { const K = new Img(w, h); kp(K); img.blit(K, 15, 2); }
   return done(img); }
 
 function pellRow() { const w = 196, h = 100, img = new Img(w, h);
