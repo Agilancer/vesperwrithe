@@ -1,0 +1,20 @@
+{
+  "name": "Thorn Conservatory",
+  "stone": "bark",
+  "edge": "leaf",
+  "cloth": "grass",
+  "motif": "bud",
+  "shape": [
+    "010",
+    "054",
+    "0ba",
+    "0fe",
+    "07c",
+    "111",
+    "0d6",
+    "038",
+    "010"
+  ],
+  "profile": "2 5 7 8 6 4 2 1",
+  "detail": "Branch the leaf clusters outwards and turn the bud back toward the glass roof. Leave holes between the leaves."
+}
