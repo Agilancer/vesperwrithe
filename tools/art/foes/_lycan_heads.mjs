@@ -169,3 +169,15 @@ export const EARS = {
 export const EARMAP = { level: { fwd: 'U', back: 'UB', flat: 'B' }, down: { fwd: 'UF', back: 'U', flat: 'UB' }, up: { fwd: 'UB', back: 'B', flat: 'B' }, howl: { fwd: 'B', back: 'DB', flat: 'DB' } };
 // the colours of a head on a coat R. o: eye, glint, scar
 export const headPal = (R, o = {}) => { const l = o.lift || 0, r = (i) => R[Math.max(0, Math.min(R.length - 1, i + l))]; return { o: R[0], a: r(1), s: r(2), m: r(3), l: r(4), L: r(5), H: r(6), d: R[1], D: R[2], n: o.nose, N: R[1], k: R[0], y: o.eye, g: o.glint, t: o.tooth[1], T: o.tooth[3], q: o.maw[0], p: o.maw[2], F: R[0], x: o.scar ?? r(3) }; };
+// the Moonhowler's own: his near ear torn (the same five directions), and where the scar crosses his eye in each pitch
+export const TORN = { U: ['......', '..m.F.', '..mlF.', '.mm.FF', '.mmllF', 'smmmlF', 'smmmll'], UF: ['......', '..m.FF', '.mmlF.', 'mm.lF.', 'mmml..', 'smm...'], UB: ['......', 'm.lF..', '.mm.F.', '.smmlF', '..smml', '...sml'], B: ['...m.lll', '.mmmlFFl', '..s.mmm.'], DB: ['...smm', '..smml', '.sm.lF', '.mmlF.', 'm.....'] };
+export const SCAR = { level: [[9, 1], [10, 2], [11, 3], [15, 6], [16, 6]], down: [[12, 2], [12, 3], [16, 7], [16, 8]], up: [[8, 4], [9, 4], [15, 6], [16, 6]], howl: [[4, 12], [5, 11], [10, 9], [11, 8]] };
+// the whelp's head: smaller, the muzzle shorter, under the same big ears (a young thing is all ears and paws)
+export const WHELP = {
+  level: { pivot: [4, 6], earN: [4, 1], earF: [7, 1],
+    shut: ['.....ssmml......', '...ssmmmmlL.....', '..asmmmmoooL....', '.aasmlllsoyglLnn', '.asllllmssallLnn', 'aasllmmmskkkkkkk', '.aasmmmssaDDTDd.', 'aasasmss........', '.a..aas.........'],
+    open: ['.....ssmml......', '...ssmmmmlL.....', '..asmmmmoooL....', '.aasmlllsoyglLnn', '.asllllmssallLnn', 'aasllmmmsktqtqTk', '.aasmmmssqqppq..', 'aasasmssadDtDT..', '.a..aas..addd...'] },
+  up: { pivot: [4, 8], earN: [3, 4], earF: [6, 3], neck: 0.85,
+    shut: ['............nn..', '.........LLlnnN.', '.......lLLllmkk.', '.....ooyglmkkDd.', '...ssmmoasmkDDT.', '..smmmmssskDd...', '.asmlllmssad....', '.asllllmss......', 'aasllmmss.......', '.aasasss........', '.a..aa..........'],
+    open: ['............nn..', '.........LLlnnT.', '.......lLLllmtqT', '.....ooyglmtqqq.', '...ssmmoasmqqppT', '..smmmmsssqqtDDd', '.asmlllmssadDDd.', '.asllllmss.add..', 'aasllmmss.......', '.aasasss........', '.a..aa..........'] },
+};

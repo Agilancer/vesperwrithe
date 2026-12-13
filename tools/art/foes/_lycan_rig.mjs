@@ -89,17 +89,18 @@ function leg(k, K, l, far, p) {
   }, { sep });
 }
 
-function arm(k, K, a, far, p) {
+function arm(k, K, a, far, p, g) {
   const z = K.z, R = K.R, i = K.si, b = far ? -0.24 : 0, aw = (K.aw || 1) * z, sep = R[0], u = unit(a.sh, a.el), d = unit(a.el, a.hand), bu = shady(u), bk = shady(d), f4 = tone(R, i, { b });
   const shape = (far ? p.hf : p.hn) || 'hang';
   k.part(() => {
     if (!K.sleek) tuft(k, add(a.el, norm(sub(u, d)), 1.6 * aw), norm(sub(u, d)), 4.6 * aw, 5 * aw, R, i - 1);   // the point of the elbow
     k.tube([a.sh, vlerp(a.sh, a.el, 0.4), a.el], [(far ? 9 : 11.5) * aw, (far ? 8 : 9.4) * aw, 6.4 * aw], R, { fn: f4 });
   }, { sep, sepAll: !far && shape !== 'plant' });
+  if (!far && K.MN && g) k.part(() => cape(k, K, g, p), { sep: K.MN[1] });
   k.part(() => {
     if (!K.sleek) for (const t of [0.24, 0.52]) tuft(k, add(vlerp(a.el, a.hand, t), bk, 3 * aw), norm(add(bk, d, -0.8)), 3.6 * aw, 4.4 * aw, R, i - 1);   // the long hair off the back of the forearm
     k.tube([a.el, vlerp(a.el, a.hand, 0.34), add(a.hand, d, -1)], [6.4 * aw, 8 * aw, 5 * aw], R, { fn: f4 });
-    if (K.wrist) K.wrist(k, a, d, far, p);
+    if (K.cuff && !far) cuff(k, K, a, d, p);
     const im = handImg(K, shape, d, far ? 1 : 0);
     if (shape === 'plant') blit(k, im, a.hand, 3, 3); else { const c = k.P(add(a.hand, d, 3.4 * (K.handK ?? 1))); k.L.blit(im, Math.round(c[0] - im.w / 2), Math.round(c[1] - im.h / 2)); }
   }, { sep, sepAll: !far && shape !== 'plant' });
@@ -129,17 +130,43 @@ function hackles(k, K, g, p) {
   row(g.nb, g.headAt, 13 * z, 10 * z, 2, () => 1.1, 3 + M * 2.6);
 }
 function tail(k, K, g, p) {
-  const z = K.z * (K.tailK || 1), R = K.R, tl = p.tl || [128, 6], pts = [add(add(g.hip, g.u1, -2 * K.z), g.f1, -4.4 * K.z)]; let a = tl[0], j = 0;
+  const z = K.z * (K.tailK || 1), R = K.R, t0 = p.tl || [128, 6], ta = K.tlAdd || [0, 0, 0], tl = [t0[0] + ta[0], t0[1] + ta[1], (t0[2] || 0) + ta[2]], pts = [add(add(g.hip, g.u1, -2 * K.z), g.f1, -4.4 * K.z)]; let a = tl[0], j = 0;
   for (const l of [4, 5, 5.5, 5.5, 5, 4.5]) { pts.push(add(pts[pts.length - 1], ray(a), l * z)); a += tl[1] + (tl[2] || 0) * j++; }
   // the brush: the long hairs of the underside hang off it in clusters
   for (const [j2, t, s] of [[1, 0.6, 2.6], [2, 0.7, 3.6], [3, 0.8, 3.4], [4, 0.7, 2.6]]) { const d = unit(pts[j2], pts[j2 + 1]), un = shady(d); tuft(k, add(vlerp(pts[j2], pts[j2 + 1], t), un, 2.2 * z), norm(add(un, d)), s * z, 4.6 * z, R, K.si - 2); }
   const f4 = tone(R, K.si - 1, { hi: 0.74 }), T = K.tailTip;
   k.tube(pts, [4.4, 6.4, 7.8, 8.2, 7.2, 5, 1.6].map((w) => w * z), R, { fn: (s, u, t) => (T && u > 22 * z ? tone(T, 1)(s, u, t) : f4(s, u, t)) });
 }
+// the Moonhowler's mane: a collar of long pale hair wrapped from the breast up round the neck, over the hump and down
+// the back, its edge in clusters; a cape of it over the near shoulder; it stands when the hackles do
+function mane(k, K, g, p) {
+  const z = K.z, M = K.MN, w = K.wide || 1, hk = p.hack || 0, mi = K.mi ?? M.length - 3, bN = [g.nd[1], -g.nd[0]], b2 = [-g.f2[0], -g.f2[1]], dn = [-g.u2[0], -g.u2[1]], lift = hk * 0.3;
+  const T = (q, d, l, wd, j) => tuft(k, q, norm(d), l * z, wd * z, M, mi - 1 + (j % 3 === 1 ? 1 : j % 3 === 2 ? -1 : 0));
+  const hump = add(add(g.neck, g.u2, -3.6 * z), g.f2, -5 * z * w), nape = add(vlerp(g.nb, g.headAt, 0.55), bN, 4.6 * z), throat = add(add(g.nb, g.u2, -0.5 * z), g.f2, 3.4 * z), breast = add(add(g.nb, g.u2, -7.5 * z), g.f2, 4.6 * z), back = add(add(hump, g.u2, -8 * z), b2, 1.6 * z * w);
+  // the edge first, so the collar lies over the roots: down the back, off the nape, the beard down the breast
+  [[-9.5, 7], [-6, 8.5], [-2.5, 8.5], [1, 7.5]].forEach(([u, l], j) => T(add(add(hump, g.u2, u * z), b2, 3.4 * z * w), add(add(b2, dn, 1.15 - lift * 2), [0, 0.3]), l + hk * 2.2, 6.4, j));
+  [[0.2, 7], [0.65, 7.5], [1.1, 6]].forEach(([t, l], j) => T(add(vlerp(g.nb, g.headAt, t), bN, 6.4 * z), add(add(bN, g.nd, -(0.85 - lift * 2)), [0, 0.2]), l + hk * 2.6, 6.2, j + 1));
+  [[1, 6], [-2.5, 7.5], [-6, 7.5], [-9.5, 5.5]].forEach(([u, l], j) => T(add(add(g.nb, g.u2, u * z), g.f2, 5 * z), add(add(g.f2, dn, 1.7), [0, 0.5]), l, 5.8, j));
+  const f = tone(M, mi - 1, { lo: 0.3 });
+  k.tube([breast, throat, nape, hump, back], [6 * z, 10 * z, 12.5 * z, 12 * z * w, 6 * z], M, { fn: f });
+}
+function cape(k, K, g, p) {   // over the top of the near shoulder
+  const z = K.z, M = K.MN, mi = K.mi ?? M.length - 3, sh = g.armN.sh, hk = p.hack || 0;
+  [[-5.5, -4.5, 6.5], [-2.5, -5.5, 8.5], [1, -5.5, 8], [4, -4.5, 6]].forEach(([x, y, l], j) => tuft(k, add(sh, [x * z, y * z]), norm([-0.3 + j * 0.14, 1]), (l + hk) * z, 6 * z, M, mi - 1 + (j % 3 === 1 ? 1 : j % 3 === 2 ? -1 : 0)));
+}
+// a broken manacle on the near wrist, three links of its chain still hanging from it (p.ch: how far they swing, degrees)
+const LINKS = [['.II.', 'I..i', 'I..i', '.ii.'], ['I', 'I', 'i'], ['.II.', 'I..i', 'I..i', '.ii.'], ['I', 'i'], ['.I..', 'I...', 'I..i']];
+function cuff(k, K, a, d, p) {
+  const z = K.z, IR = K.cuff, n = IR.length, pal = K._lp || (K._lp = { I: IR[n - 2], i: IR[n - 3] }), c0 = add(a.hand, d, -5.4 * z), c1 = add(a.hand, d, -2.2 * z);
+  k.tube([c0, c1], [7.6 * z, 7.2 * z], IR, { flat: true, fn: (s, u, t) => I(IR, t < 0.3 ? n - 5 : t < 0.62 ? n - 4 : t < 0.86 ? n - 3 : n - 2) });
+  const under = shady(d), dn = under[1] > 0 ? under : [0, 1], hang = ray(90 + (p.ch || 0)); let q = add(vlerp(c0, c1, 0.5), norm(add(dn, [0, 0.6])), 4.2 * z);
+  LINKS.forEach((L, j) => { k.grid(L, pal, [L[0].length >> 1, 0], q); q = add(q, hang, L.length - 0.4); });
+}
 function head(k, K, g, p) {
   const z = K.z, R = K.R, HS = K.heads || HEADS, pitch = p.head || 'level', H = HS[pitch] || HS.level, rows = (p.jaw && H.open) || H.shut, ed = (EARMAP[pitch] || EARMAP.level)[p.ears || 'fwd'], ES = K.ears || EARS, E = ES[ed];
   // the neck: thick, carried forward, paler down the throat
   k.part(() => k.tube([add(g.nb, g.nd, -2.5 * z), add(g.headAt, g.nd, -1 * z)], [(K.neckW ?? 13.5) * z, (K.neckW ?? 13.5) * 0.8 * (H.neck ?? 1) * z], R, { fn: (s, u, t) => (s > 0.4 ? tone(K.BL || R, K.bi ?? K.si, { b: 0.14 })(s, u, t) : tone(R, K.si)(s, u, t)) }), { sep: R[0] });
+  if (K.MN) k.part(() => mane(k, K, g, p), { sep: K.MN[1] });
   const q = g.headAt, at = (o) => add(q, [o[0] - H.pivot[0], o[1] - H.pivot[1]]);
   k.part(() => { k.grid(E.f, K.palF, E.fat, at(H.earF)); k.grid(rows, K.pal, H.pivot, q); k.grid((K.earN && K.earN[ed]) || E.n, K.pal, E.at, at(H.earN)); if (K.headOver) K.headOver(k, g, p, at, pitch); }, { sep: R[0] });
 }
@@ -157,8 +184,7 @@ export function wolfman(k, K, p) {
   if (K.mid) k.part(() => K.mid(k, g, p), { sep });
   leg(k, K, g.legN, false, p);
   head(k, K, g, p);
-  if (K.over) k.part(() => K.over(k, g, p), { sep });
-  arm(k, K, g.armN, false, p);
+  arm(k, K, g.armN, false, p, g);
   if (p.sm) k.part(() => smear(k, K, p));
   return g;
 }
