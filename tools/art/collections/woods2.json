@@ -20,5 +20,7 @@
   "family": "wild",
   "surfaces": "roots/earth loam/bark leaves/grass thicket/grass bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/wood sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
   "revision": "split-oak",
-  "focus": "bark"
+  "focus": "bark",
+  "review": "woods2",
+  "detailPass": true
 }
