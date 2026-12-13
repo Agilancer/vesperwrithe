@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "wheat-swag-1": {
+      "x": 1684,
+      "y": 144,
+      "w": 77,
+      "h": 62,
+      "ox": 38,
+      "oy": 62,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-sign-2": {
+      "x": 1144,
+      "y": 144,
+      "w": 85,
+      "h": 76,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-pendant-3": {
+      "x": 643,
+      "y": 144,
+      "w": 97,
+      "h": 82,
+      "ox": 48,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-standard-4": {
+      "x": 796,
+      "y": 0,
+      "w": 90,
+      "h": 103,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shelf-5": {
+      "x": 1089,
+      "y": 0,
+      "w": 112,
+      "h": 100,
+      "ox": 56,
+      "oy": 100,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-wheel-6": {
+      "x": 948,
+      "y": 144,
+      "w": 108,
+      "h": 80,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-screen-7": {
+      "x": 0,
+      "y": 233,
+      "w": 97,
+      "h": 60,
+      "ox": 48,
+      "oy": 60,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-triptych-8": {
+      "x": 1424,
+      "y": 144,
+      "w": 86,
+      "h": 71,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shutter-9": {
+      "x": 1511,
+      "y": 144,
+      "w": 72,
+      "h": 67,
+      "ox": 36,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-chime-10": {
+      "x": 1545,
+      "y": 0,
+      "w": 80,
+      "h": 93,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-swag-11": {
+      "x": 1584,
+      "y": 144,
+      "w": 99,
+      "h": 66,
+      "ox": 49,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-sign-12": {
+      "x": 378,
+      "y": 144,
+      "w": 91,
+      "h": 86,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-pendant-13": {
+      "x": 977,
+      "y": 0,
+      "w": 111,
+      "h": 101,
+      "ox": 55,
+      "oy": 101,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-standard-14": {
+      "x": 741,
+      "y": 144,
+      "w": 107,
+      "h": 82,
+      "ox": 53,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shelf-15": {
+      "x": 1626,
+      "y": 0,
+      "w": 99,
+      "h": 90,
+      "ox": 49,
+      "oy": 90,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-wheel-16": {
+      "x": 1057,
+      "y": 144,
+      "w": 86,
+      "h": 77,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-screen-17": {
+      "x": 1762,
+      "y": 144,
+      "w": 77,
+      "h": 62,
+      "ox": 38,
+      "oy": 62,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-triptych-18": {
+      "x": 470,
+      "y": 144,
+      "w": 85,
+      "h": 86,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shutter-19": {
+      "x": 1327,
+      "y": 144,
+      "w": 96,
+      "h": 75,
+      "ox": 48,
+      "oy": 75,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-chime-20": {
+      "x": 1726,
+      "y": 0,
+      "w": 88,
+      "h": 90,
+      "ox": 44,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-swag-21": {
+      "x": 1202,
+      "y": 0,
+      "w": 115,
+      "h": 99,
+      "ox": 57,
+      "oy": 99,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-sign-22": {
+      "x": 683,
+      "y": 0,
+      "w": 112,
+      "h": 104,
+      "ox": 56,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-pendant-23": {
+      "x": 1230,
+      "y": 144,
+      "w": 96,
+      "h": 76,
+      "ox": 48,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-standard-24": {
+      "x": 0,
+      "y": 144,
+      "w": 90,
+      "h": 88,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shelf-25": {
+      "x": 0,
+      "y": 0,
+      "w": 82,
+      "h": 143,
+      "ox": 41,
+      "oy": 143,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-wheel-26": {
+      "x": 482,
+      "y": 0,
+      "w": 88,
+      "h": 108,
+      "ox": 44,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-screen-27": {
+      "x": 849,
+      "y": 144,
+      "w": 98,
+      "h": 82,
+      "ox": 49,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-triptych-28": {
+      "x": 272,
+      "y": 0,
+      "w": 91,
+      "h": 115,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shutter-29": {
+      "x": 1318,
+      "y": 0,
+      "w": 117,
+      "h": 99,
+      "ox": 58,
+      "oy": 99,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-chime-30": {
+      "x": 1436,
+      "y": 0,
+      "w": 108,
+      "h": 99,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-swag-31": {
+      "x": 91,
+      "y": 144,
+      "w": 99,
+      "h": 88,
+      "ox": 49,
+      "oy": 88,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-sign-32": {
+      "x": 556,
+      "y": 144,
+      "w": 86,
+      "h": 83,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-pendant-33": {
+      "x": 1815,
+      "y": 0,
+      "w": 80,
+      "h": 89,
+      "ox": 40,
+      "oy": 89,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-standard-34": {
+      "x": 887,
+      "y": 0,
+      "w": 89,
+      "h": 103,
+      "ox": 44,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shelf-35": {
+      "x": 83,
+      "y": 0,
+      "w": 97,
+      "h": 127,
+      "ox": 48,
+      "oy": 127,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-wheel-36": {
+      "x": 181,
+      "y": 0,
+      "w": 90,
+      "h": 123,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-screen-37": {
+      "x": 364,
+      "y": 0,
+      "w": 117,
+      "h": 112,
+      "ox": 58,
+      "oy": 112,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-triptych-38": {
+      "x": 571,
+      "y": 0,
+      "w": 111,
+      "h": 107,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "wheat-shutter-39": {
+      "x": 191,
+      "y": 144,
+      "w": 96,
+      "h": 88,
+      "ox": 48,
+      "oy": 88,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "wheat-chime-40": {
+      "x": 288,
+      "y": 144,
+      "w": 89,
+      "h": 88,
+      "ox": 44,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}
