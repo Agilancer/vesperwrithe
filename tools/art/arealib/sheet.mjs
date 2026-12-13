@@ -38,7 +38,7 @@ for (let p = 0; p * n < items.length; p++) { if (p * n < a) continue; const set 
       for (const r of runs) { row.blit(layPlat(fr, r), x, top); if (kd.chain) for (const cx of r === 1 ? [x + 2, x + 10] : [x + 2, x + r * 16 - 6]) for (let k = 1; k <= 3; k++) row.blit(ch, cx, top - 16 * k);
         if (r >= 3) stand(row, H, x + (r === 3 ? 24 : 56), top); x += r * 16 + 8; }
       sheet.blit(row.scale(S), 0, y); text(sheet, `${base + i} ${kd.k} H${kd.h}`, 4, y + 2, LAB); y += h * S; }); }
-  else { const S = group === 'scenery' ? 3 : group === 'large' ? 2 : 1, maxW = group === 'bgobj' ? 1500 : 1500, cells = [];
+  else { const S = +process.env.ZOOM || (group === 'scenery' ? 3 : group === 'large' ? 2 : 1), maxW = group === 'bgobj' ? 1500 : 1500, cells = [];
     for (const [i, it] of set.entries()) { const r = it.paint(), im = r.img || r, b = im.bounds() || { x: 0, y: 0, w: im.w, h: im.h }, c = im.crop(b.x, b.y, b.w, b.h), at = it.at || 'floor', front = it.layer === 'front';
       const ax = Math.floor(c.w / 2), lift = at === 'wall' ? 48 : 0, ceilGap = at === 'ceil' ? 96 : 0;
       const up = Math.max(c.h + lift, HERO_H) + 6, down = at === 'ceil' ? 0 : 0;       // rows over the floor line
@@ -52,4 +52,4 @@ for (let p = 0; p * n < items.length; p++) { if (p * n < a) continue; const set 
       cell.blit(S > 1 ? small.scale(S) : small, 0, 0); if (front) cell.rect(cell.w - 8, 0, 8, 8, 0xffd04a4a);
       text(cell, `${base + i} ${it.k} ${ratio(c.h)}${front ? ' F' : ''}`, 3, 3, LAB); cells.push(cell); }
     const { pos, H: SH } = shelf(cells, maxW); sheet = new Img(maxW, SH); sheet.rect(0, 0, maxW, SH, BG); cells.forEach((cl, i) => sheet.blit(cl, pos[i][0], pos[i][1])); }
-  sheet.save(`${outDir}/${area}_${group}_${p}.png`); console.log(`${area}_${group}_${p}.png:`, set.map((s, i) => `${base + i}:${s.k}`).join(' ')); }
+  sheet.save(`${outDir}/${area}_${group}${process.env.TAG || ''}_${p}.png`); console.log(`${area}_${group}_${p}.png:`, set.map((s, i) => `${base + i}:${s.k}`).join(' ')); }
