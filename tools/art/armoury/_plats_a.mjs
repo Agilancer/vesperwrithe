@@ -64,7 +64,7 @@ export function partA() {
 
   // 6. a bronze bell-frame: a cast beam, a bell hung from a yoke under it in every tile
   kinds.push(mk('bellframe', 'Bronze bell-frame', 30, Bz[0], (img, n, W, T) => {
-    slab(img, n, [6, 6, 5, 5, 4, 3], Bz, (x, y) => (y === 2 && x % 16 === 8 ? -1 : y === 1 && x % 16 === 3 ? -2 : 0));
+    slab(img, n, [5, 5, 5, 5, 4, 3], Bz, (x, y) => (y === 2 && x % 16 === 8 ? -1 : y === 1 && x % 16 === 3 ? -2 : 0));
     for (let x = 0; x < W; x++) if (x % 16 === 11) img.px(x, 1, Bz[3]);
     for (const x of [2, W - 4]) { img.px(x, 2, Bz[1]); img.px(x + 1, 2, Bz[1]); }
     T((x0) => { const sh = new Shape(W, 30);

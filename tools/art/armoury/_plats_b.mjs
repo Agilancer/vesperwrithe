@@ -5,6 +5,7 @@ const I = E.iron, Wd = E.wood, St = HP.steel, Bz = E.bronze, Gd = E.gold, Cp = E
 const eyes = (img, W, h) => { for (const x of [3, W - 5]) { for (let y = 0; y < h; y++) { img.px(x, y, I[y < 1 ? 4 : 3]); img.px(x + 1, y, I[y < 1 ? 4 : 2]); } img.px(x, 1, I[5]); img.px(x + 1, 1, I[4]); } };
 const dim = (img, x, y, d = 1) => { const c = img.get(x, y); if (c >>> 24) for (const R of [Wd, I, Sn, Hl, Bz]) { const i = R.indexOf(c); if (i >= 0) { img.px(x, y, R[Math.max(0, i - d)]); return; } } };
 
+const lugs = (img, W, y1) => { for (const x of [3, W - 5]) { for (let y = 1; y < y1; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[2]); } img.px(x, 1, I[5]); img.px(x + 1, 1, I[4]); } };
 export function partB() {
   const kinds = [];
   // 9. a thick oak deck bound in iron straps, slung from the vault on its two chains: the straps run under it, and a bearer beam rides beneath
@@ -80,7 +81,8 @@ export function partB() {
       for (let x = 7; x < 15; x++) img.px(x0 + X(x) + (flip ? 1 : 0), 7, I[5]);                                    // the polished face
       img.px(x0 + X(13) + (flip ? 1 : 0), 8, I[1]); img.px(x0 + X(12) + (flip ? 1 : 0), 8, I[1]);                    // the hardy hole
       for (let x = 4; x < 12; x++) img.px(x0 + X(x) + (flip ? 1 : 0), 19, I[2]); });
-  }));
+    lugs(img, W, 8);
+  }, { chain: true }));
 
   // 15. a shelf of oak with a peg rail under it; swords and daggers hung sheathed on the pegs (grip up, chape down)
   kinds.push(mk('armshelf', 'Shelf of sheathed blades', 28, E.deep[0], (img, n, W, T) => {
@@ -91,7 +93,8 @@ export function partB() {
       const x = x0 + 4;                                                                                                  // a sword in its scabbard
       img.px(x, 9, I[4]); for (let y = 10; y < 13; y++) { img.px(x, y, Lt[3]); img.px(x + 1, y, Lt[4]); img.px(x - 1, y, Lt[2]); }
       for (let i = -3; i <= 3; i++) img.px(x + i, 13, idx(I, i < 0 ? 3 : 5)); img.px(x - 4, 13, I[2]); img.px(x + 4, 13, I[4]);
-      for (let y = 14; y < 25; y++) { img.px(x - 1, y, Bt[1]); img.px(x, y, Bt[2]); img.px(x + 1, y, Bt[3]); } for (let y = 14; y < 16; y++) { img.px(x - 1, y, I[3]); img.px(x, y, I[4]); img.px(x + 1, y, I[5]); }
+      for (let y = 14; y < 25; y++) { img.px(x - 1, y, Bt[1]); img.px(x, y, Bt[2]); img.px(x + 1, y, Bt[3]); img.px(x + 2, y, y < 22 ? Bt[1] : 0); }
+      for (let y = 9; y < 15; y++) { img.px(x - 3, y, Lt[2]); img.px(x - 2, y, Lt[3]); } img.px(x - 2, 14, I[5]); for (let i = -2; i <= 2; i++) img.px(x + i, 15, I[i > 0 ? 5 : 4]);   // the hanger strap and its buckle, and the scabbard's iron throat for (let y = 14; y < 16; y++) { img.px(x - 1, y, I[3]); img.px(x, y, I[4]); img.px(x + 1, y, I[5]); }
       for (let y = 23; y < 26; y++) { img.px(x - 1, y, I[2]); img.px(x, y, I[3]); img.px(x + 1, y, I[4]); }
       const h = x0 + 11;                                                                                                 // a dagger in its sheath
       img.px(h, 9, I[4]); for (let y = 10; y < 12; y++) { img.px(h, y, Lt[3]); img.px(h + 1, y, Lt[4]); } for (let i = -2; i <= 3; i++) img.px(h + i, 12, idx(I, i < 0 ? 3 : 5));

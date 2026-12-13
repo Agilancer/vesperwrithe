@@ -27,7 +27,7 @@ export const FLOORS = [
   { k: 'drill_yard', title: 'Drill-yard cobbles in sand', kind: 'floor', paint() {
     // cobbles of three sizes and three stones set in packed sand: a few have been prised out, the ruts and boot-scuffs lie where men marched
     const t = cells(new Tex(64, 64), 6, 5, { seed: 23, gap: 1.25, jit: 0.95, k: 1.15 });
-    const drop = new Set(); for (let id = 0; id < t.n; id++) if (hash(id, 3, 8) < 0.08) drop.add(id);
+    const drop = new Set(); for (let id = 0; id < t.n; id++) if (hash(id, 3, 11) < 0.1) drop.add(id);
     const stone = (id) => (hash(id, 5, 9) > 0.8 ? HL : ST), lean = (id) => (hash(id, 6, 9) < 0.3 ? -1 : hash(id, 7, 9) > 0.75 ? 1 : 0);
     const im = paint(t, ST, { base: 3, joint: 1, top: 1, east: 1, foot: 1, vary: (id) => lean(id), ramp: (id) => stone(id) });
     const isSand = (x, y) => { const q = t.get(x, y); return q < 0 || drop.has(q); };
@@ -97,10 +97,10 @@ export const FLOORS = [
       path.forEach(([a, b], i) => { P(im, a, b, EA[0]); });
       return path; };
     const heat = (path, from, len, c) => { for (let i = from; i < Math.min(path.length, from + len); i++) P(im, path[i][0], path[i][1], c); };
-    const c1 = crackE(1, 4, 8, 1, 30); heat(c1, 8, 5, FL[0]); heat(c1, 22, 3, FL[0]); heat(c1, 10, 2, FL[1]);
-    const c2 = crackE(2, c1[14][0], c1[14][1], 3, 14); heat(c2, 4, 4, FL[0]);
-    const c3 = crackE(3, 56, 50, 5, 18); heat(c3, 6, 3, FL[0]);
-    crackE(4, 24, 40, 0, 8); const c5 = crackE(5, 44, 12, 2, 11); heat(c5, 3, 3, FL[0]);
+    const c1 = crackE(1, 13, 3, 1, 34); heat(c1, 12, 3, FL[0]);
+    const c2 = crackE(2, c1[20][0], c1[20][1], 4, 11);
+    const c3 = crackE(3, 50, 27, 6, 17); heat(c3, 7, 2, FL[0]);
+    crackE(6, 21, 51, 7, 7); crackE(7, 58, 55, 3, 5); crackE(8, 4, 40, 1, 12);
     return im;
   } },
 

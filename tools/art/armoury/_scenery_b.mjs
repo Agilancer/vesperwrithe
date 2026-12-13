@@ -46,7 +46,7 @@ function slackTub() {
   for (let y = 6; y < 22; y++) { const x = 15 + Math.round((24 - y) * 0.5); img.px(x, y, S[y > 20 ? 1 : 2]); img.px(x + 1, y, S[y > 20 ? 2 : 3]); }  // the blade's flat face, the spine lit
   for (let y = 4; y < 8; y++) { img.px(24, y, Rg[2]); img.px(25, y, Rg[3]); }                                             // the tang, wrapped in rag
   for (const [x, y] of [[16, 25], [17, 24]]) img.px(x, y, E.glass[1]);
-  for (let y = 21; y > 5; y--) { const k = 21 - y, cx = Math.round(12 - k * 0.3), hw = 1 + (k >> 2), dens = 0.95 - k * 0.04; for (let x = cx - hw; x <= cx + hw; x++) if ((x + y) % 2 === 0 && hash(x, y, 41) < dens) img.px(x, y, Mi[k < 9 ? 2 : 1]); }   // haze: a dither of the mist ramp, thinning as it rises and drifts
+  for (const [x, y, w] of [[12, 20, 3], [10, 16, 2], [12, 12, 3], [9, 8, 2]]) { for (let i = 0; i < w; i++) img.px(x + i, y, Mi[1]); img.px(x + 1, y - 1, Mi[1]); }   // haze: a few soft puffs rising and drifting
   return done(img);
 }
 // charcoal: split sacks, a mound of black lumps

@@ -3,6 +3,7 @@ import { Shape, render, block, slab, box, cyl, mk, topLine, fillR, vline, idx, h
 const I = E.iron, Wd = E.wood, St = HP.steel, Bz = E.bronze, Gd = E.gold, Cp = E.carpet, Hl = Z.helm, Mb = E.marble, Ha = E.hall, Lt = HP.leather, Gb = Z.gambeson;
 const dim = (img, x, y, R, d = 1) => { const c = img.get(x, y); const i = R.indexOf(c); if (i >= 0) img.px(x, y, R[Math.max(0, i - d)]); };
 
+const lugs = (img, W, y1) => { for (const x of [3, W - 5]) { for (let y = 1; y < y1; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[2]); } img.px(x, 1, I[5]); img.px(x + 1, 1, I[4]); } };
 const r1 = (x0, W) => x0 + 16 < W;
 export function partC() {
   const kinds = [];
@@ -23,7 +24,8 @@ export function partC() {
     T((x0) => { const sh = new Shape(W, 24); for (let j = 0; j < 16; j++) { const hw = 5 + Math.sin((j / 15) * Math.PI) * 1.4; const L = Math.round(x0 + 8 - hw), R = Math.round(x0 + 8 + hw); for (let x = L; x < R; x++) sh.set(x, 5 + j, j === 1 || j === 2 || j === 13 || j === 14 || j === 7 || j === 8 ? 2 : 1); }
       render(img, sh, { 1: cyl(Wd, 3, { hi: 0, lo: 1 }), 2: cyl(I, 3, { hi: 1, lo: 1 }) });
       bellG(img, x0 + 8, 9, Wd, 0); });
-  }));
+    lugs(img, W, 8);
+  }, { chain: true }));
 
   // 19. a cracked marble dais with a gold inlay, its plinth stepped in at the ends
   kinds.push(mk('dais', 'Cracked marble dais', 22, Mb[0], (img, n, W, T) => {

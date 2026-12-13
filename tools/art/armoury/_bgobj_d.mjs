@@ -131,7 +131,7 @@ function trophyHall() {
   planks(img, 8, 48, 160, 72, Wd, 1.8, { bh: 8, seed: 5, vert: true }); bar(img, 6, 48, 170, 48, 4, Wd, 3, { grain: 1, ext: 0 }); bar(img, 6, 120, 170, 120, 5, Wd, 2, { grain: 1, ext: 0 }); bar(img, 8, 48, 8, 120, 4, Wd, 2, { grain: 1, ext: 0 }); bar(img, 168, 48, 168, 120, 4, Wd, 3, { grain: 1, ext: 0 });
   rivets(img, [[10, 51], [166, 51], [10, 115], [166, 115]]);
   for (const [x, k] of [[22, 0], [50, 1], [126, 1], [154, 0]]) { bar(img, x, 7, x, 12, 2, Lt, 2, { ext: 0 }); cloth(img, x - 7, 12, 14, 32, k ? CP : Z.shroud, k ? 2 : 1, { shape: swallow, fold: 5, seed: x }); }
-  bar(img, 6, 8, 170, 8, 4, I, 3, { ext: 1 }); sphere(img, 5, 8, 3, I, 3); sphere(img, 171, 8, 3, I, 3); bracket(img, 3, 12, 1); bracket(img, 173, 12, -1);
+  bar(img, 6, 8, 170, 8, 4, I, 3, { ext: 1 }); sphere(img, 5, 8, 3, I, 3); sphere(img, 171, 8, 3, I, 3); bracket(img, 3, 12, 1); bracket(img, 173, 12, -1); for (const x of [10, 166]) { bar(img, x, 49, x, 10, 4, I, 3, { ext: 0 }); bar(img, x - 3, 11, x + 3, 11, 3, I, 3, { ext: 0 }); rivets(img, [[x - 1, 46], [x - 1, 30], [x - 1, 14]]); }
   const plaque = (x, y, w, h) => { const sh = new Shape(W, H); sh.poly([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h * 0.18], [x, y + h / 2], [x - w / 2, y + h * 0.18]], 1); render(img, sh, { 1: box(Wd, 3.8, { tone: (xx) => (xx % 6 === 5 ? -0.6 : 0) }) });
     for (let yy = y - h / 2; yy < y + h / 2; yy++) for (const xx of [x - w / 2, x + w / 2 - 1]) if (sh.get(xx, Math.round(yy))) img.px(xx, Math.round(yy), idx(I, 3)); nail(img, x - w / 2 + 3, y - h / 2 + 2); nail(img, x + w / 2 - 4, y - h / 2 + 2); };
   const SK = { x: 'X', };

@@ -2,6 +2,7 @@
 import { Shape, render, slab, box, cyl, mk, topLine, fillR, idx, hash, E, Z, HP } from './_plats_kit.mjs';
 const Bn_ = Z.bone, Hy_ = Z.rag, I = E.iron, Wd = E.wood, St = HP.steel, Bz = E.bronze, Gd = E.gold, Cp = E.carpet, Hl = Z.helm, Sn = E.stone, Ha = E.hall, Lt = HP.leather, Fl = E.flame, Rg = Z.ragB;
 
+const lugs = (img, W, y1) => { for (const x of [3, W - 5]) { for (let y = 1; y < y1; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[2]); } img.px(x, 1, I[5]); img.px(x + 1, 1, I[4]); } };
 function sh_(img, W, cx, cy) { const R = 6.5;
   for (let y = 5; y < 20; y++) for (let x = Math.floor(cx - 7); x < cx + 7; x++) { const u = (x + 0.5 - cx) / R, v = (y + 0.5 - cy) / R, d = Math.hypot(u, v); if (d > 1) continue;
     const l = u * 0.5 - v * 0.6, band = d < 0.2 ? 1 : d < 0.35 ? 0 : (Math.floor(d * 7) % 2); let t = 4 + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0) - (band === 1 && d > 0.35 ? 1 : 0);
@@ -23,7 +24,9 @@ export function partD() {
       for (let y = 13; y < 22; y++) { const k = y - 13; let solid;
         if (k === 0) solid = true; else if (k === 1) solid = !(lx >= 6 && lx <= 9); else if (k < 4) solid = !open; else { const cut = k - 3; solid = (lx >= 11 + 0 || lx <= 4) && (lx >= 10 + cut || lx <= 5 - cut - 0 + 0); if (k > 7) solid = false; }
         if (!solid) continue; const t = k === 0 ? 3 : k === 1 ? 5 : 4 + (lx > 9 ? 1 : 0) - (lx < 2 || lx > 13 ? 0 : 0); img.px(x, y, Sn[k === 0 ? 2 : (lx === 0 || lx === 11 ? t - 1 : t)]); } }
-  }));
+    for (const x0 of [0, W - 3]) for (let y = 0; y < 24; y++) for (let k = 0; k < 3; k++) img.px(x0 + k, y, Sn[y % 8 === 7 ? 1 : k === 2 ? 5 : k === 0 ? 3 : 4]);   // a wall-return pier at each end, bonded into the corbels
+    lugs(img, W, 22);
+  }, { chain: true }));
 
   // 26. a forge grate: heavy iron bars over a firebox, a few dull embers glowing deep red low down between them
   kinds.push(mk('forgegrate', 'Forge grate over embers', 22, E.deep[0], (img, n, W, T) => {
@@ -34,7 +37,8 @@ export function partD() {
     for (const y of [7, 13]) for (let x = 0; x < W; x++) { img.px(x, y, I[x % 8 > 4 ? 4 : 3]); img.px(x, y + 1, I[1]); }
     for (let x = 0; x < W; x++) { img.px(x, 19, I[3]); img.px(x, 20, Ha[1]); img.px(x, 21, Ha[0]); }
     for (const x0 of [0, W - 2]) for (let y = 3; y < 20; y++) { img.px(x0, y, I[3]); img.px(x0 + 1, y, I[2]); }
-  }));
+    lugs(img, W, 19);
+  }, { chain: true }));
 
   // 27. a grinder's bench: a plank over a water trough, a stone wheel hung in it with its crank
   kinds.push(mk('grindstone', 'Grinder\'s bench', 24, E.deep[0], (img, n, W, T) => {
@@ -56,7 +60,8 @@ export function partD() {
     T((x0) => { for (let k = 0; k < 4; k++) for (const dx of [3, 12]) { img.px(x0 + dx, k * 5 + 2, Hl[5]); img.px(x0 + dx + 1, k * 5 + 3, Hl[1]); }
       for (let y = 3; y < 21; y++) { img.px(x0 + 7, y, Z.boot[y % 5 === 4 ? 1 : 2]); img.px(x0 + 8, y, Z.boot[y % 5 === 4 ? 2 : 3]); } });
     for (let x = 0; x < W; x++) img.px(x, 22, Bz[x % 16 < 8 ? 3 : 4]);
-  }));
+    lugs(img, W, 20);
+  }, { chain: true }));
 
   // 29. shields stacked on edge: round shields leaning in a row, each overlapping the one before, a boss on every face, between end posts
   kinds.push(mk('shieldblock', 'Shields stacked on edge', 24, E.deep[0], (img, n, W, T) => {
@@ -71,15 +76,17 @@ export function partD() {
   }));
 
   // 30. a bellows-board: oak upper board for the way, tan leather pleated between it and the lower board, oak ribs nailed over the folds, an iron nozzle at the east end
-  kinds.push(mk('bellowsboard', 'Bellows board', 20, Wd[0], (img, n, W, T) => {
+  kinds.push(mk('bellowsboard', 'Bellows board', 24, Wd[0], (img, n, W, T) => {
     slab(img, n, [4, 4, 3, 3, 2], Wd, (x, y) => (y >= 1 && y < 4 && x % 16 === 8 ? -2 : 0));
     for (let y = 1; y < 4; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 2) < 0.12 && x % 16 !== 8) { const c = img.get(x, y), i = Wd.indexOf(c); if (i > 0) img.px(x, y, Wd[i - 1]); }
     const pleat = [1, 4, 4, 2, 1, 4, 4, 2, 1, 4, 4, 2];
-    for (let y = 5; y < 17; y++) for (let x = 0; x < W; x++) img.px(x, y, Hy_[pleat[y - 5]]);
+    for (let y = 5; y < 17; y++) for (let x = 0; x < W; x++) { const zig = (x % 8) < 4 ? (x % 8 >> 1) : 1 - ((x % 8 - 4) >> 1); img.px(x, y, Hy_[pleat[Math.max(0, Math.min(11, y - 5 + zig))]]); }
     for (let y = 17; y < 20; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(Wd, y === 17 ? 4 : y === 18 ? 3 : 1));
-    T((x0, role) => { for (let y = 5; y < 17; y++) { img.px(x0 + 7, y, Wd[3]); img.px(x0 + 8, y, Wd[2]); } for (const y of [8, 12, 16]) img.px(x0 + 7, y, I[4]); img.px(x0 + 3, 18, I[4]); img.px(x0 + 12, 18, I[4]);
-      if (role === 'e' || role === 's') { for (let y = 7; y < 14; y++) { img.px(x0 + 9, y, I[3]); img.px(x0 + 10, y, I[4]); }
-        for (let x = 11; x < 16; x++) { const hh = x < 13 ? 4 : 3; for (let y = 0; y < hh; y++) img.px(x0 + x, 8 + y + (x < 13 ? 0 : 0), idx(I, y === 0 ? 5 : y === hh - 1 ? 2 : 3)); } } });
+    for (let x = 0; x < W; x++) img.px(x, 4, Wd[1]);
+    T((x0, role) => { for (let y = 5; y < 17; y++) { img.px(x0 + 7, y, Wd[3]); img.px(x0 + 8, y, Wd[2]); } for (const y of [8, 12, 16]) img.px(x0 + 7, y, I[4]);
+      if (role === 'w' || role === 's') { for (let i = 0; i < 7; i++) { img.px(x0 + 6 - i, 17 + i, Wd[i % 2 ? 3 : 4]); img.px(x0 + 7 - i, 17 + i, Wd[2]); } img.px(x0, 23, I[5]); img.px(x0 + 1, 23, I[4]); img.px(x0 + 6, 18, I[4]); }   // the rocker handle
+      if (role === 'e' || role === 's') { for (let y = 6; y < 16; y++) { img.px(x0 + 8, y, I[3]); img.px(x0 + 9, y, I[4]); }
+        for (let x = 10; x < 16; x++) { const hh = x < 12 ? 5 : x < 14 ? 4 : 3; for (let y = 0; y < hh; y++) img.px(x0 + x, 8 + y, idx(I, y === 0 ? 5 : y === hh - 1 ? 2 : 3)); } } });
   }));
   return kinds;
 }

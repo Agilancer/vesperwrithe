@@ -142,16 +142,16 @@ function hungCuirass() {
   chainV(img, 11, 0, 7); stamp(img, ['.ii.', 'i..i', 'i...'], { i: I[4] }, 9, 4);
   return done(img);
 }
-// a wall rack of maces: each hung by a thong from a peg rail, haft up, its head seated in a notched rest-rail so it cannot swing
+// a wall rack of maces standing head up: each haft passes through a peg pair on the upper rail and its butt rests in the foot rail
 function maceHang() {
-  const img = new Img(40, 42), sh = new Shape(40, 42); sh.rect(0, 0, 40, 5, 1); sh.rect(0, 35, 40, 5, 1);
-  for (const x of [7, 19, 31]) sh.rect(x, 7, 2, 26, 2);
-  sh.ell(8, 31, 4, 4, 3); sh.rect(3, 30, 11, 2, 3); sh.rect(17, 28, 8, 5, 3); sh.poly([[17, 29], [12, 31], [17, 32]], 3); sh.ell(32, 31, 4, 4, 3);
+  const img = new Img(40, 44), sh = new Shape(40, 44); sh.rect(0, 20, 40, 4, 1); sh.rect(0, 40, 40, 4, 1);
+  for (const x of [7, 19, 31]) sh.rect(x, 12, 2, 30, 2);
+  sh.ell(8, 8, 3.8, 3.8, 3); sh.rect(5, 3, 7, 1, 3); sh.rect(17, 5, 8, 5, 3); sh.poly([[25, 6], [30, 7.5], [25, 9]], 3); sh.ell(32, 8, 3.8, 3.8, 3);
   render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: ball(Hm, 3) });
-  for (const x of [7, 19, 31]) { for (let y = 5; y < 10; y++) { img.px(x - 1, y, Lt[2]); img.px(x + 2, y, Lt[3]); } img.px(x, 5, Lt[3]); img.px(x + 1, 5, Lt[4]); img.px(x, 2, I[5]); img.px(x + 1, 2, I[4]); for (let y = 15; y < 28; y += 6) img.px(x, y, Wd[2]); }   // a thong over each peg, the peg's iron head
-  for (const x of [5, 6, 7, 8, 9, 10, 29, 30, 31, 32, 33, 34]) img.px(x, 35, Wd[1]);                                                                // the notches of the rest-rail
-  for (const [x, y] of [[7, 29], [9, 33], [30, 29], [34, 32]]) img.px(x, y, Hm[5]);
-  for (const x of [3, 36]) { img.px(x, 37, I[5]); img.px(x, 2, I[5]); }
+  for (const x of [7, 19, 31]) { for (const y of [19, 24]) { img.px(x - 1, y, I[4]); img.px(x + 2, y, I[3]); } for (let y = 12; y < 18; y++) { img.px(x, y, Lt[3]); img.px(x + 1, y, Lt[4]); } for (let y = 28; y < 39; y += 5) img.px(x, y, Wd[2]); }
+  for (const x of [5, 6, 7, 8, 9, 18, 19, 20, 21, 30, 31, 32, 33]) img.px(x, 40, Wd[1]);
+  for (const [x, y] of [[9, 7], [33, 7], [8, 10]]) img.px(x, y, Hm[5]);
+  for (const x of [3, 36]) { img.px(x, 22, I[5]); img.px(x, 42, I[5]); }
   return done(img);
 }
 // quivers hung from a bar by their straps, fletchings up, one nearly empty
