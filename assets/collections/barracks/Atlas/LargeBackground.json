@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "chevron-gallery-1": {
+      "x": 964,
+      "y": 305,
+      "w": 218,
+      "h": 269,
+      "ox": 109,
+      "oy": 269,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "chevron-pavilion-2": {
+      "x": 944,
+      "y": 590,
+      "w": 282,
+      "h": 236,
+      "ox": 141,
+      "oy": 236,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "chevron-crossing-3": {
+      "x": 215,
+      "y": 841,
+      "w": 214,
+      "h": 212,
+      "ox": 107,
+      "oy": 212,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "chevron-tower-4": {
+      "x": 1377,
+      "y": 0,
+      "w": 294,
+      "h": 289,
+      "ox": 147,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "chevron-court-5": {
+      "x": 460,
+      "y": 305,
+      "w": 240,
+      "h": 276,
+      "ox": 120,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "chevron-gallery-6": {
+      "x": 1227,
+      "y": 590,
+      "w": 294,
+      "h": 232,
+      "ox": 147,
+      "oy": 232,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "chevron-pavilion-7": {
+      "x": 701,
+      "y": 305,
+      "w": 262,
+      "h": 272,
+      "ox": 131,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "chevron-crossing-8": {
+      "x": 713,
+      "y": 841,
+      "w": 294,
+      "h": 190,
+      "ox": 147,
+      "oy": 190,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "chevron-tower-9": {
+      "x": 295,
+      "y": 590,
+      "w": 192,
+      "h": 248,
+      "ox": 96,
+      "oy": 248,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "chevron-court-10": {
+      "x": 558,
+      "y": 0,
+      "w": 282,
+      "h": 293,
+      "ox": 141,
+      "oy": 293,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "chevron-gallery-11": {
+      "x": 0,
+      "y": 841,
+      "w": 214,
+      "h": 213,
+      "ox": 107,
+      "oy": 213,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "chevron-pavilion-12": {
+      "x": 0,
+      "y": 590,
+      "w": 294,
+      "h": 250,
+      "ox": 147,
+      "oy": 250,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "chevron-crossing-13": {
+      "x": 0,
+      "y": 305,
+      "w": 240,
+      "h": 284,
+      "ox": 120,
+      "oy": 284,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "chevron-tower-14": {
+      "x": 1183,
+      "y": 305,
+      "w": 294,
+      "h": 264,
+      "ox": 147,
+      "oy": 264,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "chevron-court-15": {
+      "x": 681,
+      "y": 590,
+      "w": 262,
+      "h": 241,
+      "ox": 131,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "chevron-gallery-16": {
+      "x": 841,
+      "y": 0,
+      "w": 294,
+      "h": 292,
+      "ox": 147,
+      "oy": 292,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "chevron-pavilion-17": {
+      "x": 488,
+      "y": 590,
+      "w": 192,
+      "h": 248,
+      "ox": 96,
+      "oy": 248,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "chevron-crossing-18": {
+      "x": 430,
+      "y": 841,
+      "w": 282,
+      "h": 205,
+      "ox": 141,
+      "oy": 205,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "chevron-tower-19": {
+      "x": 1672,
+      "y": 0,
+      "w": 218,
+      "h": 286,
+      "ox": 109,
+      "oy": 286,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "chevron-court-20": {
+      "x": 1522,
+      "y": 590,
+      "w": 294,
+      "h": 219,
+      "ox": 147,
+      "oy": 219,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "chevron-gallery-21": {
+      "x": 1136,
+      "y": 0,
+      "w": 240,
+      "h": 290,
+      "ox": 120,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "chevron-pavilion-22": {
+      "x": 263,
+      "y": 0,
+      "w": 294,
+      "h": 296,
+      "ox": 147,
+      "oy": 296,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "chevron-crossing-23": {
+      "x": 0,
+      "y": 0,
+      "w": 262,
+      "h": 304,
+      "ox": 131,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "chevron-tower-24": {
+      "x": 1478,
+      "y": 305,
+      "w": 294,
+      "h": 254,
+      "ox": 147,
+      "oy": 254,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "chevron-court-25": {
+      "x": 241,
+      "y": 305,
+      "w": 218,
+      "h": 278,
+      "ox": 109,
+      "oy": 278,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}
