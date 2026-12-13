@@ -83,7 +83,7 @@ function towelHorse() {
   for (const y of [6, 19, 32]) sh.rect(2, y, 40, 3, 2);
   render(img, sh, { 1: cy(Wd, 3), 2: cH(Wd, 4) });
   // a drape: hangs from rail y0 for len rows between x0..x1, folds four columns wide in three tones, a pulled hem
-  const drape = (x0, x1, y0, len, ph, stripe) => { for (let x = x0; x < x1; x++) { const f = Math.sin(((x - x0) + ph) / 6.4 * Math.PI), t = f > 0.35 ? 4 : f < -0.35 ? 2 : 3, ln2 = len - ((x - x0 + ph) % 9 === 4 ? 2 : 0) + (x === x1 - 1 ? -1 : 0);
+  const drape = (x0, x1, y0, len, ph, stripe) => { for (let x = x0; x < x1; x++) { const f = Math.sin(((x - x0) + ph) / 3.6 * Math.PI), t = f > 0.3 ? 5 : f < -0.3 ? 2 : 3, ln2 = len - ((x - x0 + ph) % 9 === 4 ? 2 : 0) + (x === x1 - 1 ? -1 : 0);
       for (let y = y0; y < y0 + ln2; y++) img.px(x, y, GB[Math.max(1, t - (y < y0 + 2 ? 1 : 0) - (y >= y0 + ln2 - 1 ? 1 : 0))]); if (stripe) for (let k of [ln2 - 4, ln2 - 3]) img.px(x, y0 + k, CP[k % 2 ? 2 : 3]); } };
   drape(6, 24, 7, 25, 0, true);          // the long towel on the top rail, red stripes at its end
   drape(22, 36, 20, 16, 3, false);       // a linen cloth on the middle rail, shorter, at the right
@@ -95,10 +95,10 @@ function towelHorse() {
 
 // a pair of herald's kettledrums, copper bowls on a trestle, a red apron with the bell hung from each hoop, sticks laid by
 function kettleDrums() {
-  const img = new Img(46, 40), sh = new Shape(46, 40);
-  sh.line(5, 30, 10, 39, 1, 2); sh.line(17, 30, 12, 39, 1, 2); sh.line(28, 30, 33, 39, 1, 2); sh.line(40, 30, 35, 39, 1, 2); sh.rect(3, 29, 40, 2, 2);
+  const img = new Img(58, 46), sh = new Shape(58, 46);
+  sh.line(5, 36, 10, 45, 1, 2); sh.line(21, 36, 16, 45, 1, 2); sh.line(34, 36, 39, 45, 1, 2); sh.line(51, 36, 46, 45, 1, 2); sh.rect(3, 35, 52, 2, 2);
   render(img, sh, { 1: bx(Wd, 3, { hi: 1 }), 2: bx(Wd, 4) });
-  for (const [cx, r, y0] of [[13, 11, 6], [34, 9, 11]]) { const d = new Shape(46, 40); const prof = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI / 2; prof.push([y0 + 3 + Math.round(Math.sin(a) * (r * 1.05)), Math.max(0.8, r * Math.cos(a) * 0.98 + (k === 12 ? 0 : 0))]); } d.turn(cx, [[y0 + 2, r], ...prof], 1); render(img, d, { 1: cy(BR, 3) });
+  for (const [cx, r, y0] of [[15, 13, 8], [43, 11, 14]]) { const d = new Shape(58, 46); const prof = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI / 2; prof.push([y0 + 3 + Math.round(Math.sin(a) * (r * 1.05)), Math.max(0.8, r * Math.cos(a) * 0.98 + (k === 12 ? 0 : 0))]); } d.turn(cx, [[y0 + 2, r], ...prof], 1); render(img, d, { 1: cy(BR, 3) });
     // the vellum head over the rim (a thin lit line: seen edge-on), the counter-hoop, tension rods with their lugs
     img.hline(cx - r, cx + r - 1, y0, E.wax[2]); img.hline(cx - r + 1, cx + r - 2, y0 + 1, E.wax[1]); hoop(img, y0 + 2, cx - r, cx + r, BR, 5, 1);
     for (let k = -3; k <= 3; k += 2) { const x = Math.round(cx + k * r / 4.4); img.vline(x, y0 + 3, y0 + 6, BR[1]); img.px(x + 1, y0 + 3, BR[6]); img.px(x, y0 + 7, I[3]); }
@@ -106,7 +106,7 @@ function kettleDrums() {
     for (let y = y0 + 4; y < y0 + 12; y++) for (let x = cx - 4; x <= cx + 3; x++) { const f = ((x - cx + 4) % 4 === 1) ? -1 : ((x - cx + 4) % 4 === 3 ? 1 : 0); img.px(x, y, idx(CP, 3 + f - (y < y0 + 5 ? 1 : 0))); }
     for (let x = cx - 4; x <= cx + 3; x++) img.px(x, y0 + 12, G[x % 2 ? 3 : 2]); bellS(img, cx, y0 + 5, G, 3); }
   // the sticks: two, ball-headed, laid on the trestle
-  rod(img, 17, 28, 29, 28, Wd, 3, 1); img.px(16, 27, W[1]); img.px(17, 27, W[2]); img.px(29, 27, W[1]); img.px(30, 27, W[2]);
+  rod(img, 22, 34, 34, 34, Wd, 3, 1); img.px(21, 33, W[1]); img.px(22, 33, W[2]); img.px(34, 33, W[1]); img.px(35, 33, W[2]);
   return done(img);
 }
 
@@ -154,10 +154,10 @@ function spinningWheel() {
   sh.rect(11, 6, 2, 12, 6);                                                   // the distaff stem
   render(img, sh, { 1: bx(Wd, 3, { hi: 2 }), 2: cy(Wd, 3), 3: cy(Wd, 4), 4: bx(Wd, 3, { hi: 1 }), 5: ba(Wd, 4), 6: cy(Wd, 2) });
   // the drive band, the flyer's U, the bobbin, the flax tow on the distaff (pale, in locks)
-  ln(img, 26, 7, 17, 15, GB[2]); ln(img, 26, 17, 17, 16, GB[1]); stamp(img, ['d.d', 'ddd', 'd.d'], { d: Wd[4] }, 15, 13); block(img, 14, 14, 4, 3, Wd, 4);
+  ln(img, 27, 2, 17, 14, GB[2]); ln(img, 25, 21, 17, 15, GB[1]); img.px(16, 14, GB[3]); img.px(16, 15, GB[2]); stamp(img, ['d.d', 'ddd', 'd.d'], { d: Wd[4] }, 15, 13); block(img, 14, 14, 4, 3, Wd, 4);
   for (let y = 1; y < 8; y++) for (let x = 9; x < 15; x++) { const u = Math.abs(x - 11.5), hw = 3.2 - y * 0.2; if (u < hw) img.px(x, y, GB[(x + y) % 3 === 0 ? 4 : x > 11 ? 3 : 2]); }
   // the footman linking treadle to a crank on the wheel, a lit crank pin
-  ln(img, 28, 36, 36, 14, Wd[2]); ln(img, 29, 36, 37, 14, Wd[1]); img.px(36, 14, I[4]); img.px(36, 13, I[5]);
+  block(img, 3, 42, 12, 3, Wd, 4); img.hline(3, 14, 42, Wd[5]); ln(img, 28, 36, 36, 14, Wd[2]); ln(img, 29, 36, 37, 14, Wd[1]); img.px(36, 14, I[4]); img.px(36, 13, I[5]);
   return done(img);
 }
 

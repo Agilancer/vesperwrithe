@@ -28,9 +28,8 @@ export function partA() {
   // 2. a slab carried on grotesque heads, face on: horned brow, hollow eyes, a snarl with two fangs
   kinds.push(mk('grotesque_corbels', 'Grotesque corbels', 24, HL[0], (img, n, W, T) => {
     slab(img, n, TOPS, HL, jt); fillR(img, 0, W, 6, [4, 2, 1], HL);
-    const face = ['.H......H.', 'HHEEEEEEHH', 'HEEEEEEEEh', '.EDEEEEDE.', '.EkkEEkkE.', '.EDEEEEDE.', '..EEdddEE.', '..EdBdBdE.', '..EdBdBdE.', '...EdddE..', '....EEE...'];
-    T((x0, role) => { if (role === 'm') return; gl(img, x0 + 3, 9, face.join('|'), { H: HL[3], E: HL[5], e: HL[6], h: HL[6], D: HL[2], d: HL[1], k: IR[0], B: BN[2] });
-      for (let y = 9; y < 20; y++) { img.px(x0 + 12, y, img.get(x0 + 12, y) ? HL[6] : 0); } });
+    const face = ['HH..EEEEEE..HH', 'HHEEEEEEEEEEhh', '.EEDDEEEEDDEE.', '.EEkkEEEEkkEE.', '.EEEEEEEEEEEE.', '..EdBdBdBdBE..', '..EddddddddE..', '...EEEEEEEE...', '....EEEEEE....'];
+    T((x0, role) => { if (role === 'm') return; gl(img, x0 + 1, 9, face.join('|'), { H: HL[3], E: HL[5], e: HL[6], h: HL[6], D: HL[2], d: HL[1], k: IR[0], B: BN[2] }); });
   }));
 
   // 3. the landing of a stair turret: a flag on a band of masonry, stepped out of the wall on inverted courses

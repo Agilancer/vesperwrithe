@@ -41,7 +41,7 @@ function gargoyleCorbel() {
 function bellPull() {
   const img = new Img(16, 62);
   for (let y = 4; y < 50; y++) for (let x = 3; x < 13; x++) { const f = ((x - 3) % 5 === 2) ? -1 : (x - 3) % 5 === 4 ? 1 : 0; let c = idx(CP, 3 + f); if (x === 3 || x === 12) c = G[x === 3 ? 1 : 3]; else if (y % 8 === 3 && x > 4 && x < 11) c = G[2]; else if (y % 8 === 4 && x > 5 && x < 10) c = G[1]; img.px(x, y, c); }
-  for (let x = 2; x < 14; x++) img.px(x, 3, Wd[x > 8 ? 5 : 4]); img.hline(2, 13, 2, Wd[2]); stamp(img, ['.gg.', 'gGGg', 'gGGg'], { g: BR[3], G: BR[5] }, 6, 50); for (let j = 0; j < 4; j++) img.px(7 + (j % 2), 53 + j, BR[4 - (j % 2)]);
+  block(img, 3, 0, 10, 4, G, 3); img.hline(3, 12, 0, G[5]); img.hline(3, 12, 3, G[1]); rivets(img, [[4, 1], [10, 1]], G); img.px(7, 4, G[4]); img.px(8, 4, G[2]);   // the gilt wall plate and the cord eye stamp(img, ['.gg.', 'gGGg', 'gGGg'], { g: BR[3], G: BR[5] }, 6, 50); for (let j = 0; j < 4; j++) img.px(7 + (j % 2), 53 + j, BR[4 - (j % 2)]);
   tassel(img, 8, 54, G, 6); img.px(7, 52, BR[6]);
   return done(img);
 }

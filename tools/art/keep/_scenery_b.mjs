@@ -19,6 +19,7 @@ function hawkGlove() {
   render(img, sh, { 1: bx(Wd, 3), 2: cH(Lt, 3), 3: cH(Lt, 4), 4: ba(Lt, 2) });
   img.hline(3, 15, 9, Lt[5]); for (let x = 3; x < 16; x += 2) img.px(x, 11, Lt[1]); for (let x = 3; x < 15; x += 2) img.px(x, 20, Lt[5]); img.hline(3, 15, 21, G[2]);
   for (let x = 4; x < 14; x += 3) img.vline(x, 32, 37, Lt[1]); img.hline(4, 13, 37, Lt[1]);                       // the finger seams
+  for (const x0 of [0, 27]) { block(img, x0, 0, 3, 10, I, 3); img.hline(x0, x0 + 2, 0, I[5]); img.px(x0 + 1, 7, I[5]); img.px(x0 + 2, 8, I[1]); }   // two iron wall brackets
   cord(img, 8, 4, 8, 9, Lt, 2); cord(img, 22, 4, 22, 9, Lt, 2);
   img.px(8, 4, I[5]); img.px(22, 4, I[5]); img.px(9, 5, I[1]);
   img.vline(22, 8, 10, Lt[3]); for (let y = 6; y < 9; y++) img.px(21 + (y & 1), y, CP[3]); img.hline(19, 25, 17, CP[2]); img.hline(19, 24, 18, CP[3]); img.px(22, 14, DP[0]); img.px(23, 15, G[3]); 
@@ -34,7 +35,7 @@ function hornBaldric() {
   const pts = tube(img, [3, 26], [18, 48], [34, 20], 1.4, 5, BN, 3, 1.5);
   for (const t of [0.04, 0.33, 0.62, 0.97]) { const [cx, cy, r] = pts[Math.round(t * 60)]; for (let j = -Math.ceil(r); j <= Math.ceil(r); j++) for (let i = -Math.ceil(r); i <= Math.ceil(r); i++) if (Math.hypot(i, j) <= r + 0.3 && Math.abs(i * 0.7 + j * 0.7) < 1.2) img.px(Math.round(cx + i), Math.round(cy + j), S[(i - j) > 0 ? 4 : 2]); }
   for (const [x, y] of [[8, 29], [29, 25]]) { ringF(img, x, y + 1, 2.5, S, 4, 1); }
-  block(img, 17, 2, 3, 3, I, 4); img.px(18, 3, I[5]);
+  ringF(img, 18.5, 3, 3, Wd, 3, 2); img.px(18, 3, Wd[1]); img.px(19, 3, Wd[1]); img.px(18, 2, Wd[5]); img.px(18, 5, I[4]); img.px(19, 5, I[2]);   // a turned wooden peg in the wall, the straps looped over it
   tassel(img, 33, 31, CP, 5);
   img.px(36, 21, S[5]); img.px(35, 18, BN[0]);
   return done(img);

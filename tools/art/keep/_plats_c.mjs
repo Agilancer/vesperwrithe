@@ -35,7 +35,7 @@ export function partC() {
     for (let x = 0; x < W; x++) { img.px(x, 6, WD[1]); img.px(x, 7, WD[3]); }
     for (let y = 8; y < 28; y++) for (let x = 0; x < W; x++) { const lx = x % 5; img.px(x, y, idx(WD, lx === 0 ? 1 : lx === 4 ? 3 : 2) - 0); if (y > 26) img.px(x, y, WD[1]); }
     T((x0, role, t) => { if (t % 2) return;
-      for (let y = 9; y < 28; y++) for (let x = x0 + 3; x < x0 + 13; x++) { const dx = x - (x0 + 8) + 0.5, top = 9 + Math.round(Math.max(0, 4 - Math.sqrt(Math.max(0, 25 - dx * dx))) * 1.4); if (y >= top && Math.abs(dx) < 5) img.px(x, y, IR[1]); }
+      for (let y = 9; y < 28; y++) for (let x = x0 + 3; x < x0 + 13; x++) { const dx = x - (x0 + 8) + 0.5, top = 9 + Math.round(Math.max(0, 4 - Math.sqrt(Math.max(0, 25 - dx * dx))) * 1.4); if (y >= top && Math.abs(dx) < 5) img.px(x, y, y < top + 2 ? IR[0] : (x - x0) % 3 === 1 ? IR[4] : GD[y > 22 ? 2 : 1]); }
       rc(img, x0 + 2, 9, 1, 19, WD[4]); rc(img, x0 + 13, 9, 1, 19, WD[1]); rc(img, x0 + 2, 12, 2, 2, IR[4]);
       for (let k = 0; k < 4; k++) { img.px(x0 + 3, 14 + k * 3, IR[3]); img.px(x0 + 3, 15 + k * 3, IR[1]); }
       for (let q = 0; q < 6; q++) { img.px(x0 + 4 + q, 27 - (q % 2), GD[1]); img.px(x0 + 5 + q, 27, GD[0]); } });
@@ -43,8 +43,8 @@ export function partC() {
 
   // 20. a bed's side rail: the quilt, the linen under it, the carved rail, a post at each end turned and capped; the posts stand on bun feet
   kinds.push(mk('bed_side', 'Bed, side rail', 30, WD[0], (img, n, W, T) => {
-    for (let y = 0; y < 8; y++) for (let x = 0; x < W; x++) { img.px(x, y, idx(GR, y === 0 ? 4 : y < 3 ? 3 : y === 7 ? 1 : 2)); }
-    T((x0) => { for (let q = 0; q < 2; q++) { const cx = x0 + 4 + q * 8; for (const [dx, dy] of [[0, 3], [-1, 4], [1, 4], [0, 5]]) img.px(cx + dx, dy, GR[1]); img.px(cx, 4, GR[4]); } });
+    for (let y = 0; y < 8; y++) for (let x = 0; x < W; x++) { img.px(x, y, idx(CP, y === 0 ? 1 : y === 7 ? 0 : 1)); }
+    T((x0) => { for (let q = 0; q < 2; q++) { const cx = x0 + 4 + q * 8; for (const [dx, dy] of [[0, 3], [-1, 4], [1, 4], [0, 5]]) img.px(cx + dx, dy, CP[0]); img.px(cx, 4, CP[2]); } });
     for (let x = 0; x < W; x++) { img.px(x, 8, WX[1]); img.px(x, 9, WX[0]); img.px(x, 10, HL[4]); }
     for (let y = 11; y < 22; y++) for (let x = 0; x < W; x++) { const lx = x % 8, ly = y - 11; const r = Math.hypot(lx - 3.5, ly - 5), ring = r > 2.6 && r < 3.7; img.px(x, y, idx(WD, y === 11 ? 4 : y === 21 ? 1 : ring ? (lx > 3 ? 4 : 1) : r < 2.6 ? 2 : 3)); }
     for (let x = 0; x < W; x++) { img.px(x, 22, WD[4]); img.px(x, 23, WD[2]); }
@@ -74,14 +74,18 @@ export function partC() {
 
   // 23. the thighbone of the barrow giant, laid between two piers of stacked stone: a yellowed shaft, a great double knob at each end
   kinds.push(mk('giant_femur', "Giant's thighbone", 26, Z.ragB[0], (img, n, W, T) => {
-    for (let y = 0; y < 9; y++) for (let x = 0; x < W; x++) img.px(x, y, BONE[y === 0 ? 4 : y < 3 ? 3 : y < 6 ? 2 : 1]);
-    for (let x = 0; x < W; x++) for (let y = 1; y < 8; y++) if (hash(x >> 3, y, 31) < 0.14) img.px(x, y, BONE[Math.max(0, BONE.indexOf(img.get(x, y)) - 1)]);
-    for (const [x, y] of [[10, 2], [11, 3], [12, 3], [12, 4], [13, 5]]) if (x < W - 8) img.px(x, y, BONE[0]);
-    T((x0, role) => { const lobes = (cx, dir) => { const sh = new Shape(W, 26); sh.ell(cx, 7, 5.5, 7.4, 1); sh.ell(cx + dir * 3.4, 11.5, 4.2, 4.6, 2); render(img, sh, { 1: { R: BONE, b: 2, mode: 'ball' }, 2: { R: BONE, b: 2, mode: 'ball' } }); };
+    const SH = [3, 2, 2, 2, 1, 1, 1], B = Z.bone;
+    for (let y = 0; y < 9; y++) for (let x = 0; x < W; x++) img.px(x, y, y < 7 ? idx(B, SH[y]) : y === 7 ? Z.rust[2] : Z.rust[1]);   // an off-white shaft, a brown underside
+    for (let x = 0; x < W; x++) for (let y = 1; y < 6; y++) if (hash(x >> 3, y, 31) < 0.12) img.px(x, y, idx(B, SH[y] - 1));
+    for (const [x, y] of [[10, 2], [11, 3], [12, 3], [12, 4], [13, 5]]) if (x < W - 8) img.px(x, y, B[1]);
+    T((x0, role) => { const lobes = (cx, dir) => { const a = new Shape(W, 26), b = new Shape(W, 26); a.ell(cx, 5.5, 4.8, 5.6, 1); b.ell(cx + dir * 2, 12.5, 4.6, 4.6, 1);
+        render(img, b, { 1: { R: B, b: 2, mode: 'ball' } }); render(img, a, { 1: { R: B, b: 2, mode: 'ball' } });
+        for (let x = 0; x < W; x++) for (let y = 0; y < 22; y++) if (a.get(x, y) && !a.get(x, y + 1) && b.get(x, y + 1)) { img.px(x, y, B[0]); img.px(x, y + 1, B[1]); }   // the shadow between the two knuckles
+        for (let x = 0; x < W; x++) for (let y = 0; y < 26; y++) if (b.get(x, y) && !a.get(x, y) && !b.get(x, y + 1)) img.px(x, y, Z.rust[2]); };
       if (role === 'w') lobes(x0 + 6, 1); else if (role === 'e') lobes(x0 + 9, -1); else if (role === 's') { lobes(x0 + 4, 1); lobes(x0 + 12, -1); }
       const pier = (xa, xb) => { for (let y = 15; y < 26; y++) for (let x = xa; x < xb; x++) { const c = (y - 15) >> 2; img.px(x, y, idx(HL, (y - 15) % 4 === 3 ? 1 : x === xa ? 3 : x === xb - 1 ? 5 : (y - 15) % 4 === 0 ? 5 : 4 - (c % 2 && (x - xa) % 6 === 0 ? 2 : 0))); } };
       if (role === 'w' || role === 'e' || role === 's') pier(x0 + 2, x0 + 14); if (role === 'c') pier(x0 + 5, x0 + 11); });
-    for (let x = 0; x < W; x++) img.px(x, 0, BONE[4]);
+    for (let x = 0; x < W; x++) img.px(x, 0, B[3]);
   }));
   return kinds;
 }

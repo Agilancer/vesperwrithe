@@ -14,7 +14,7 @@ export function partD() {
     slab(img, n, [5, 4, 4, 3], WD, (x, y) => (x % 8 === 7 && y > 0 ? -2 : 0));
     for (let x = 0; x < W; x++) for (let y = 4; y < 9; y++) img.px(x, y, idx(IR, y === 4 ? 4 : y === 5 ? 3 : y === 8 ? 0 : 2));
     for (let x = 4; x < W; x += 8) { img.px(x, 6, IR[5]); img.px(x + 1, 6, IR[4]); img.px(x, 7, IR[1]); }
-    T((x0, role) => { const sh = new Shape(W, 19); sh.turn(x0 + 8, [[9, 1], [10, 1.4], [11, 3], [14, 3.4], [16, 2], [17, 1.2], [18, 1], [19, 0.6]], 1); render(img, sh, { 1: cyl(WD, 3, { hi: 0, lo: 0 }) }); });
+    T((x0, role) => { const sh = new Shape(W, 19); sh.turn(x0 + 8, [[9, 1], [10, 1.2], [11, 2.4], [12, 3.6], [14, 4], [16, 3.4], [17, 2.4], [18, 1.2], [19, 1]], 1); render(img, sh, { 1: cyl(WD, 3, { hi: 0, lo: 0 }) }); });
     eyes(img, W, 1);
   }, { chain: true }));
 
@@ -37,10 +37,12 @@ export function partD() {
   kinds.push(mk('fetter_beam', 'Beam hung with fetters', 26, IR[0], (img, n, W, T) => {
     slab(img, n, [4, 3, 3, 2, 1], IR, (x, y) => (y === 1 && x % 8 === 3 ? 1 : 0));
     eyes(img, W, 1);
-    T((x0, role, t) => { const cx = x0 + 8; rc(img, cx - 2, 5, 4, 3, IR[3]); img.px(cx - 1, 5, IR[5]); img.px(cx, 5, IR[5]); img.px(cx - 1, 6, IR[0]); img.px(cx, 6, IR[0]);
-      for (let y = 8; y < 17; y++) { img.px(cx - (y % 3 === 0 ? 1 : 0), y, y % 3 === 0 ? IR[2] : IR[4]); img.px(cx + (y % 3 === 0 ? 1 : 0), y, IR[1]); if (y % 3 === 0) img.px(cx, y, IR[4]); }
-      const sh = new Shape(W, 26); sh.ring(cx, 21, 2.6, 5, 1, 0.5, Math.PI * 2 - 0.5 + Math.PI * 0 + 0.0); render(img, sh, { 1: cyl(IR, 3, { hi: 0, lo: 0 }) });
-      rc(img, cx - 2, 16, 5, 2, IR[3]); img.px(cx, 16, IR[5]); img.px(cx + 1, 17, IR[1]); });
+    T((x0, role, t) => { const cx = x0 + 8; rc(img, cx - 2, 5, 4, 3, IR[3]); img.px(cx - 1, 5, IR[5]); img.px(cx, 5, IR[5]);
+      for (let y = 8; y < 14; y++) { const wide = (y - 8) % 3 < 2; img.px(cx - (wide ? 1 : 0), y, wide ? IR[2] : IR[4]); img.px(cx + (wide ? 1 : 0), y, IR[1]); if (!wide) img.px(cx, y, IR[5]); }   // two chain links
+      const lock = (xa, ya, w) => { rc(img, xa, ya, w, 3, IR[4]); img.hline(xa, xa + w - 1, ya, IR[5]); img.hline(xa, xa + w - 1, ya + 2, IR[1]); };
+      lock(cx - 5, 14, 11); img.px(cx + 4, 15, IR[0]);                                    // the lock bar across the hinge, a keyhole
+      const sh = new Shape(W, 26); sh.ring(cx, 20.5, 2.7, 5, 1, 1.3, Math.PI); sh.ring(cx, 20.5, 2.7, 5, 1, -Math.PI, 0.25); render(img, sh, { 1: cyl(IR, 3, { hi: 0, lo: 0 }) });   // an open iron ring
+      img.px(cx - 5, 17, IR[2]); img.px(cx + 5, 17, IR[2]); });
   }, { chain: true }));
 
   // 27. a banner batten: an oak rod, iron caps, and a swallow-tailed banner from every tile, each of a different livery
@@ -71,9 +73,9 @@ export function partD() {
   kinds.push(mk('tilt_barrier', 'Tilt barrier', 34, WD[0], (img, n, W, T) => {
     slab(img, n, [5, 5, 4, 3, 2], WD, joint);
     for (let x = 0; x < W; x++) { const lx = x % 4, pal = (x >> 2) % 2;
-      for (let y = 5; y < 30; y++) { let c; if (lx === 3) c = WD[0]; else { const R = pal ? BN : CP, b = pal ? 1 : 2; c = idx(R, b + (lx === 2 ? 1 : lx === 0 ? -1 : 0)); } img.px(x, y, c); }
+      for (let y = 5; y < 30; y++) { let c; if (lx === 3) c = WD[0]; else { const R = pal ? IR : WD, b = pal ? 3 : 2; c = idx(R, b + (lx === 2 ? 1 : lx === 0 ? -1 : 0)); } img.px(x, y, c); }
       img.px(x, 30, WD[0]); }
-    for (let x = 0; x < W; x++) { img.px(x, 16, WD[4]); img.px(x, 17, WD[3]); img.px(x, 18, WD[1]); img.px(x, 30, WD[1]); }
+    for (let x = 0; x < W; x++) { img.px(x, 16, WD[4]); img.px(x, 17, WD[3]); img.px(x, 18, WD[1]); img.px(x, 30, BN[2]); img.px(x, 29, BN[1]); }
     T((x0, role) => { const post = (xa) => { for (let y = 5; y < 34; y++) { img.px(xa, y, WD[2]); img.px(xa + 1, y, WD[4]); img.px(xa + 2, y, WD[5]); img.px(xa + 3, y, WD[3]); } rc(img, xa - 1, 31, 6, 3, WD[2]); rc(img, xa - 1, 31, 6, 1, WD[4]); };
       if (role === 'w' || role === 's') post(x0); if (role === 'e' || role === 's') post(x0 + 12); if (role === 'c') post(x0 + 6); });
   }));
@@ -81,7 +83,7 @@ export function partD() {
   // 30. a library desk: the desk-lip, a shelf of books on their spines, a chain run along them to a staple at each end, an open lower shelf
   kinds.push(mk('chained_desk', 'Chained-book lectern', 36, WD[0], (img, n, W, T) => {
     slab(img, n, [5, 4, 4, 3, 2], WD, joint); fillR(img, 0, W, 5, [1], WD);
-    const SP = [[CP, 1], [GR, 2], [SK, 3], [LE, 3], [WD, 3], [IR, 2], [CP, 2], [GR, 3]];
+    const SP = [[CP, 1], [WD, 3], [IR, 2], [WD, 2], [CP, 1], [IR, 3]];
     for (let x = 0; x < W; x++) for (let y = 6; y < 18; y++) img.px(x, y, WD[0]);
     T((x0, role, t) => { let x = x0; let k = 0; while (x < x0 + 16) { const w = 2 + ((k + t) % 3 === 0 ? 1 : 0), top = 7 + ((k * 5 + t) % 3), [R, b] = SP[(k * 3 + t * 5) % SP.length]; if (x + w > x0 + 16) break;
         for (let i = 0; i < w; i++) for (let y = top; y < 18; y++) img.px(x + i, y, idx(R, b + (i === w - 1 ? 1 : i === 0 ? -1 : 0) + (y === top ? 1 : 0)));

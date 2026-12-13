@@ -66,8 +66,10 @@ function stateBed() {
   const pillow = (x, y, pw, ph) => { for (let i = 0; i < pw; i++) { const u = (i + 0.5) / pw, e = Math.abs(u * 2 - 1), top = Math.round(ph * 0.45 * Math.pow(e, 2.4)) + (i === 0 || i === pw - 1 ? 2 : 0);
       for (let j = top; j < ph; j++) { const v = (j - top) / (ph - top); let t = 2 + (u > 0.62 ? 1 : u < 0.2 ? -1 : 0) + (j === top ? 1 : 0) + (v > 0.9 ? -1 : 0); if (i === 0 || i === pw - 1) t -= 1; img.px(x + i, y + j, idx(Z.bone, t)); } }
     for (let j = 6; j < ph - 4; j++) { img.px(x + 4, y + j, Z.bone[1]); } // a soft crease
-    tassel(img, x + pw - 2, y + ph - 6, G, 3); tassel(img, x + 1, y + ph - 6, G, 3); };
-  pillow(33, 66, 28, 19); pillow(69, 66, 28, 19);
+    tassel(img, x + pw - 2, y + ph - 4, G, 2); tassel(img, x + 1, y + ph - 4, G, 2); };
+  pillow(33, 74, 28, 11); pillow(69, 74, 28, 11);
+  // a bolster across the head, behind the pillows
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 70; i++) img.px(30 + i, 71 + j, idx(Z.bone, 2 + (j === 0 ? 1 : j === 3 ? -1 : 0) + (i > 60 ? 0 : 0) - (i < 2 || i > 67 ? 1 : 0)));
   // coverlet: oxblood quilt, rolled shoulders, a pale turn-down sheet along the top, gilt band and fringe at the foot
   for (let j = 84; j < 103; j++) for (let i = 15; i < 116; i++) { const sh = j < 87 ? (i < 15 + (87 - j) * 1.2 || i > 115 - (87 - j) * 1.2) : false; if (sh) continue; const f = fold((i - 15) / 101, 9, j / 11 * 0.6); let t = 3 + tone(f); if (j === 84) t += 1; if (j < 86 && i < 22) t -= 1; if (j > 88 && j < 97 && (((i + j) % 10 === 0) || ((i - j + 200) % 10 === 0))) t -= 1; img.px(i, j, idx(CP, t)); }
   for (let j = 84; j < 89; j++) for (let i = 18; i < 113; i++) { const u = (i - 18) / 95, t = 2 + (j === 84 ? 1 : 0) + (j === 88 ? -1 : 0) + (fold(u, 6) > 0.6 ? 1 : 0); if (j < 87 && (i < 15 + (87 - j) * 1.2 || i > 115 - (87 - j) * 1.2)) continue; img.px(i, j, idx(W, t === 3 ? 2 : t - 1)); }
@@ -75,8 +77,11 @@ function stateBed() {
   // a bell in the foot band, centre
   bellG(img, 65, 91, G, 3);
   for (let i = 16; i < 115; i++) { img.px(i, 102, G[3]); if (i % 2 === 0) { img.px(i, 103, G[2]); } } // fringe
+  for (let i = 15; i < 116; i++) { img.px(i, 100, idx(W, 2)); img.px(i, 101, idx(W, 1)); } // the mattress edge under the quilt
   // bed rail below the coverlet: oak with a moulding, tenoned into the posts
   block(img, 15, 104, 101, 6, Wd, 3); for (let i = 15; i < 116; i++) { img.px(i, 105, Wd[5]); img.px(i, 107, Wd[1]); }
+  // the plinth under the rail, a valance base of dark oak down to the floor
+  block(img, 15, 110, 101, 3, Wd, 2); img.hline(15, 115, 110, Wd[1]);
   // ---- posts last: the four posts (back two show only above the bed, the carved posts stand in front)
   bedPost(img, L, 11, F); bedPost(img, Rr, 11, F);
   // ---- the cornice (tester frame seen edge on) and the valance
@@ -165,20 +170,26 @@ function greatHearth() {
   coals(img, 58, 138, 189);
   // the spit on the dogs' hooks, a haunch of mutton on it, the crank at the end
   rod(img, 52, 160, 108, 160, I, 4, 2);
-  { const sh = new Shape(W0, H0); sh.poly([[66, 160], [70, 153], [80, 149], [90, 150], [95, 155], [95, 165], [88, 169], [76, 169], [68, 167]], 1); render(img, sh, { 1: cH(Lt, 4, { side: 1 }) });
-    for (let i = 70; i < 92; i += 4) img.px(i, 155 + (i % 3), Lt[5]); for (let i = 72; i < 92; i += 5) img.px(i, 163, Lt[2]);
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) img.px(95 + i, 158 + j, idx(Z.bone, 2 + (i > 1 ? 1 : 0) - (j > 2 ? 1 : 0))); }
+  { // a trussed fowl on the spit, 18 px long: breast up, tail at the west, two drumsticks tied at the east, a drip of fat below
+    const sh = new Shape(W0, H0); sh.ell(79, 159, 8.5, 5.5, 1); sh.ell(88, 163, 3, 2.5, 2); sh.ell(70, 157, 2.2, 2, 3);
+    render(img, sh, { 1: ba(Lt, 4), 2: ba(Lt, 4), 3: ba(Lt, 4) });
+    for (let i = 73; i < 85; i += 3) img.px(i, 155 + ((i / 3) | 0) % 2, Lt[5]);
+    for (let i = 74; i < 86; i += 4) img.px(i, 162, Lt[2]);
+    img.hline(76, 84, 160, Lt[3]);                                   // the wing folded against the side
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) img.px(90 + i, 164 + j, idx(Z.bone, 2 + (i > 0 ? 1 : 0) - (j > 1 ? 1 : 0)));
+    img.px(87, 160, Wd[3]); img.px(87, 161, Wd[2]);                  // the string
+    img.px(80, 167, FL[2]); img.px(80, 169, FL[1]); }
   rod(img, 108, 160, 111, 169, I, 4, 2); block(img, 108, 168, 6, 3, I, 4);
   // the crane on the right jamb: post with straps, arm, strut, chain; the cauldron hung from it
   block(img, 138, 148, 3, 44, I, 3); rivets(img, [[138, 152], [138, 184]]); block(img, 135, 148, 8, 3, I, 3); block(img, 135, 186, 8, 3, I, 3);
   rod(img, 138, 153, 113, 153, I, 4, 3);
   rod(img, 138, 178, 128, 155, I, 3, 2);
-  chainV(img, 114, 155, 161, I);
-  turned(img, 114, [[160, 9], [162, 10.5], [166, 12], [171, 11], [175, 8], [177, 5]], I, 3);
-  for (let x = 105; x < 124; x++) { img.px(x, 160, I[5]); img.px(x, 161, I[1]); }
-  rod(img, 104, 161, 114, 156, I, 4, 1); rod(img, 124, 161, 114, 156, I, 4, 1);
+  chainV(img, 114, 155, 164, I);
+  turned(img, 114, [[164, 6.5], [166, 8], [169, 9], [173, 8.5], [176, 6.5], [178, 4]], I, 3);
+  for (let x = 107; x < 122; x++) { img.px(x, 164, I[5]); img.px(x, 165, I[1]); }
+  rod(img, 106, 165, 114, 159, I, 4, 1); rod(img, 122, 165, 114, 159, I, 4, 1);
   // a pot of something dark and slow, a crust at the lip (a lit sliver)
-  for (let x = 106; x < 123; x++) img.px(x, 162, DP[1]);
+  for (let x = 108; x < 121; x++) img.px(x, 166, DP[1]);
   // ---- the left: a basket of split logs; the right: a stand of fire irons
   { const bx0 = 4, by = 180;
     woven(img, bx0, by, 24, 14, Lt, 3, { cw: 4, rh: 2 }); hoop(img, by, bx0, bx0 + 24, Wd, 3, 2); hoop(img, by + 12, bx0, bx0 + 24, Wd, 3, 2);
@@ -334,8 +345,17 @@ function gallerScreen() {
   for (let y = F - 80; y < F - 40; y++) for (let x = 90; x < 134; x++) if (!inOpen(x, y) && y > F - 74) img.px(x, y, idx(Wd, 3));
   // jambs: wide stiles beside the opening, which are the posts; spandrel carving
   for (const sp of [[90, 1], [123, -1]]) { /* spandrel recess */ recess(img, (x, y) => !inOpen(x, y), sp[0], F - 74, sp[0] + 10, F - 60, 1); img.px(sp[0] + 5, F - 66, G[4]); img.px(sp[0] + 4, F - 66, G[3]); img.px(sp[0] + 5, F - 65, G[3]); img.px(sp[0] + 6, F - 66, G[2]); }
-  // the dark passage and the arch soffit
-  for (let y = F - 74; y < F; y++) for (let x = dl; x < dr; x++) if (inOpen(x, y)) { const edge = !inOpen(x - 1, y) || !inOpen(x + 1, y) || !inOpen(x, y - 1); let c; const d = y / F; if (y > F - 4) c = idx(HL, 2); else c = E.deep[Math.min(2, Math.floor((F - y) / 28))]; if (!inOpen(x, y - 1) || !inOpen(x, y - 2)) c = Wd[2]; else if (!inOpen(x - 1, y) || !inOpen(x - 2, y)) c = Wd[1]; else if (!inOpen(x + 1, y)) c = Wd[4]; img.px(x, y, c); }
+  // the passage: a dim far wall of two tones (courses, a lit flagged floor), a half-open door leaf on the left hinge, a lintel shadow
+  for (let y = F - 74; y < F; y++) for (let x = dl; x < dr; x++) if (inOpen(x, y)) {
+    let c; const ty = F - 74;
+    if (y > F - 7) c = (y - (F - 7)) % 3 === 0 ? idx(HL, 2) : idx(HL, 3);                                   // flagged floor, a little lit
+    else { c = idx(HL, 2); if ((y - ty) % 8 === 0) c = idx(HL, 1); else if ((x * 3 + Math.floor((y - ty) / 8) * 11) % 17 === 0) c = idx(HL, 1); if (x > dl + 28) c = idx(HL, 3 - (((y - ty) % 8 === 0) ? 1 : 0)); }
+    // the leaf: hinged at the west jamb, swung in, so its free edge is farther and shorter
+    const lw = 15, fx = x - dl;
+    if (fx < lw) { const topL = archTop + 2 + fx * 0.55, botL = F - 4 - fx * 0.45; if (y >= topL && y < botL) { const plank = fx % 5; c = idx(Wd, 2 + (plank === 0 ? -1 : 0) + (fx === lw - 1 ? 2 : 0)); if (y > topL + 6 && y < topL + 9) c = I[3]; if (y > botL - 11 && y < botL - 8) c = I[3]; if (fx === lw - 2) c = idx(Wd, 1); } else if (y >= botL && fx < lw) c = idx(HL, 1); }
+    if (y - archTop < 7) c = idx(E.deep, 0 + ((y - archTop) > 3 ? 1 : 0));                                      // lintel shadow
+    if (!inOpen(x, y - 1) || !inOpen(x, y - 2)) c = Wd[2]; else if (!inOpen(x - 1, y) || !inOpen(x - 2, y)) c = Wd[1]; else if (!inOpen(x + 1, y)) c = Wd[4];
+    img.px(x, y, c); }
   // the sill
   block(img, dl, F - 3, dr - dl, 3, St, 4);
   // the posts: fluted pilasters with a gilt-ringed capital and a turned base
@@ -412,16 +432,17 @@ function modelCastle(img, x, yb) { // a model keep on its board: ashlar curtain,
   tower(x); tower(x + 40);
   stone(x + 18, yb - 26, 12, 24); for (let i = 18; i < 30; i += 3) img.rect(x + i, yb - 28, 2, 2, E.stone[5]); img.px(x + 23, yb - 20, E.deep[0]); img.px(x + 24, yb - 20, E.deep[0]); img.px(x + 23, yb - 14, E.deep[0]); img.px(x + 24, yb - 14, E.deep[0]);
   img.vline(x + 24, yb - 36, yb - 28, E.wood[3]); for (let j = 0; j < 4; j++) for (let i = 0; i < 6 - j; i++) img.px(x + 25 + i, yb - 36 + j, idx(G, 3 + (i === 0 ? 0 : 1) - (j > 2 ? 1 : 0))); }
-function modelTower(img, x, yb) { // a siege tower: oak frame on four wheels, a drawbridge held up by cords, a ladder
-  for (let j = 0; j < 20; j++) for (let i = 0; i < 12; i++) { const fr = i < 2 || i > 9 || j % 7 === 0; img.px(x + i, yb - 4 - j, fr ? idx(Wd, 4 - (i < 2 ? 1 : 0)) : idx(Wd, 2 + ((i + j) % 5 === 0 ? 1 : 0))); }
-  block(img, x - 1, yb - 25, 14, 2, Wd, 3); for (let i = 0; i < 12; i += 2) img.px(x + i, yb - 27, Wd[3]);
-  for (const wx of [x + 2, x + 9]) { ringF(img, wx, yb - 2, 3, I, 4, 2); img.px(wx, yb - 2, Wd[3]); }
-  for (let j = 0; j < 16; j++) img.px(x + 13, yb - 6 - j, Wd[3]); // the ladder side
-  for (let j = 0; j < 16; j += 3) img.hline(x + 12, x + 14, yb - 6 - j, Wd[2]);
-  rod(img, x + 12, yb - 22, x + 16, yb - 19, Wd, 4, 2); cord(img, x + 11, yb - 25, x + 16, yb - 20, Z.rust, 3, 0); }
-function modelTreb(img, x, yb) { // a trebuchet in model: A-frame, a long arm, the counterweight box, the sling
-  rod(img, x, yb - 2, x + 5, yb - 14, Wd, 4, 2); rod(img, x + 12, yb - 2, x + 7, yb - 14, Wd, 3, 2); block(img, x - 1, yb - 3, 14, 2, Wd, 3); img.px(x + 6, yb - 14, I[5]);
-  rod(img, x - 5, yb - 6, x + 17, yb - 18, Wd, 4, 2); block(img, x + 14, yb - 17, 6, 6, I, 3); chainV(img, x - 5, yb - 6, yb - 2, Z.rust); img.px(x - 6, yb - 2, Z.rust[2]); img.px(x - 4, yb - 2, Z.rust[2]); }
+function modelTower(img, x, yb) { // a siege tower, 30 px: oak frame on four wheels, planked floors, a drawbridge held up by cords, a ladder
+  for (let j = 0; j < 25; j++) for (let i = 0; i < 14; i++) { const fr = i < 2 || i > 11 || j % 8 === 0; img.px(x + i, yb - 4 - j, fr ? idx(Wd, 4 - (i < 2 ? 1 : 0)) : idx(Wd, 2 + ((i + j) % 5 === 0 ? 1 : 0))); }
+  for (let j = 3; j < 25; j += 8) { img.px(x + 5, yb - 4 - j, E.deep[0]); img.px(x + 6, yb - 4 - j, E.deep[0]); img.px(x + 5, yb - 5 - j, E.deep[0]); img.px(x + 6, yb - 5 - j, E.deep[0]); }
+  block(img, x - 1, yb - 31, 16, 2, Wd, 3); for (let i = 0; i < 14; i += 2) img.px(x + i, yb - 33, Wd[3]); for (let i = 0; i < 14; i += 4) img.px(x + i, yb - 34, Wd[4]);
+  for (const wx of [x + 3, x + 10]) { ringF(img, wx, yb - 2, 3, I, 4, 2); img.px(wx, yb - 2, Wd[3]); }
+  for (let j = 0; j < 20; j++) { img.px(x + 15, yb - 6 - j, Wd[3]); img.px(x + 17, yb - 6 - j, Wd[3]); }  // the ladder rails
+  for (let j = 0; j < 20; j += 3) img.hline(x + 15, x + 17, yb - 6 - j, Wd[2]);
+  rod(img, x + 14, yb - 27, x + 20, yb - 23, Wd, 4, 2); cord(img, x + 13, yb - 31, x + 20, yb - 24, Z.rust, 3, 0); }
+function modelTreb(img, x, yb) { // a trebuchet in model, 28 px: A-frame, a long arm, the counterweight box, the sling
+  rod(img, x, yb - 2, x + 6, yb - 22, Wd, 4, 2); rod(img, x + 14, yb - 2, x + 8, yb - 22, Wd, 3, 2); block(img, x - 1, yb - 3, 17, 2, Wd, 3); block(img, x + 3, yb - 12, 9, 2, Wd, 3); img.px(x + 7, yb - 22, I[5]);
+  rod(img, x - 6, yb - 10, x + 19, yb - 28, Wd, 4, 2); block(img, x + 16, yb - 27, 7, 7, I, 3); chainV(img, x - 6, yb - 10, yb - 3, Z.rust); img.px(x - 7, yb - 3, Z.rust[2]); img.px(x - 5, yb - 3, Z.rust[2]); }
 function warTable() {
   const w = 224, h = 118, F = 116, img = new Img(w, h), flames = [];
   const ty = F - 38; // the table top surface, 38 up
@@ -452,7 +473,7 @@ function warTable() {
   const T = ty;
   block(img, 156, T - 3, 54, 3, Wd, 2); for (let x = 156; x < 210; x++) { img.px(x, T - 3, E.grass[3]); img.px(x, T - 2, E.grass[2]); } // the model board with turf
   for (let x = 158; x < 208; x += 3) img.px(x, T - 3, E.grass[4]);
-  modelCastle(img, 160, T - 3); modelTower(img, 132, T); modelTreb(img, 116, T);
+  modelCastle(img, 160, T - 3); modelTower(img, 141, T); modelTreb(img, 114, T);
   // a siege-tower's ram-cart: shown as a pushed-up marker?  (skipped: the model is enough) -- counters and markers on the left
   for (const [x, R, b] of [[70, CP, 3], [76, CP, 3], [82, CP, 4], [92, E.leaf, 3], [98, I, 3], [105, E.leaf, 3]]) pawn(img, x, T, R, b);
   // a rolled scroll lying along the table, ribbon and seal; an ink pot and quill
