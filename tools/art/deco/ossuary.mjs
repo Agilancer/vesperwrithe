@@ -5,6 +5,7 @@
 // One light, upper right, as the tileset.
 import { decoPack } from './_kit.mjs';
 import { Img, Shape, render, outline, stamp, chainV, chainS, cord, candle, skull, bone, bellG, idx, E, Z } from './_brush.mjs';
+import { MORE } from './_ossuary_more.mjs';
 
 const B = Z.bone, Dt = Z.dirt, D = E.deep, Wd = E.wood, I = E.iron, Sh = Z.shroud, St = E.stone, Ea = E.earth, Gr = E.grass, OL = D[0];
 const done = (img) => outline(img, OL);
@@ -208,4 +209,5 @@ export const bake = () => decoPack([
   { k: 'vaultWeb', at: 'ceil', paint: vaultWeb, weight: 1.2 },
   { k: 'bones', at: 'floor', layer: 'front', paint: bones, weight: 1.4 },
   { k: 'skullDust', at: 'floor', layer: 'front', paint: skullDust, weight: 0.7 },
-], { density: { floor: 13, wall: 5, ceil: 3, front: 3 } });
+  ...MORE,
+], { density: { floor: 13, wall: 6, ceil: 3, front: 5 } });
