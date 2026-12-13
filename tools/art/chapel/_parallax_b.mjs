@@ -62,7 +62,7 @@ export function vaultSpringing() { const H = 224, T = new Tx(H), FL = 204, bay =
 
 // ---------------------------------------------------------------- 9
 // a recumbent effigy in profile on a chest top at y (surface), head left; kind 0 knight (crossed legs, a dog at the feet), 1 lady (long gown, a lap-dog), 2 priest (chasuble)
-function effigy(T, x0, y, kind, R, b) { const len = 58, ps = (px, py, t) => T.px(x0 + px, y - py, at(R, t));
+export function effigy(T, x0, y, kind, R, b) { const len = 58, ps = (px, py, t) => T.px(x0 + px, y - py, at(R, t));
   const prof = [2, 3, 3, 4, 6, 7, 6, 7, 9, 9, 8, 7, 7, 8, 8, 7, 6, 6, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 5, 5, 5, 5, 4, 3, 3, 3, 3];
   for (let i = 0; i < len; i++) { let h = Math.round((prof[i] ?? 3) * 1.6); if (kind === 1 && i > 20) h = 6 + (i % 9 === 0 ? 1 : 0); if (kind === 2 && i > 10 && i < 44) h = 9 + (i % 7 === 3 ? 1 : 0); if (kind === 0 && i > 34 && i < 46) h = 6 + (i % 4 < 2 ? 2 : 0);
     for (let j = 0; j < h + 1; j++) { const t = b + (j === h ? 1.6 : j > h * 0.6 ? 0.6 : -0.6) - (i % 6 === 5 ? 0.7 : 0); ps(i, j + 1, t); } }

@@ -58,7 +58,7 @@ export function doomWall() { const H = 240, T = new Tx(H), FL = 216, stone = new
   plinth(T, FL, H, St, 4.4, { slab: 32 }); T.map(0, FL + 3, W, H, (c, x, y) => (hash(x >> 3, y >> 3, 9) > 0.92 ? lit(c, -1) : c)); return T; }
 
 // ---------------------------------------------------------------- 12 bell loft
-function wheelBell(T, cx, hubY, h, sd, o = {}) { const R = Math.round(h * 0.52);
+export function wheelBell(T, cx, hubY, h, sd, o = {}) { const R = Math.round(h * 0.52);
   // frame: two uprights, a top rail, diagonal braces, sole plates
   const fx = Math.round(h * 0.78), FL = o.FL, topY = hubY - Math.round(R * 1.0) - 6;
   for (const s of [-1, 1]) { for (let y = topY; y < FL; y++) for (let i = 0; i < 10; i++) T.px(cx + s * fx + i - 5, y, at(Wd, 3 + (i < 2 ? -1.2 : i > 6 ? 1 : 0) + (y % 24 === 0 ? -0.6 : 0))); for (let q = 0; q < 2; q++) { const by = hubY - 4 + q * 40; T.rect(cx + s * fx - 6, by, 12, 3, at(Ir, 3)); T.px(cx + s * fx - 4, by + 1, at(Ir, 5)); T.px(cx + s * fx + 4, by + 1, at(Ir, 5)); } T.rect(cx + s * fx - 7, hubY - 7, 14, 14, at(Ir, 2.6)); T.rect(cx + s * fx - 7, hubY - 7, 14, 1, at(Ir, 4.6)); T.rect(cx + s * fx - 3, hubY - 3, 6, 6, at(Ir, 1)); }
@@ -105,7 +105,7 @@ export function cryptArches() { const H = 192, T = new Tx(H), FL = 168; ashlar(T
   plinth(T, FL, H, St, 3.8, { slab: 32 }); return T; }
 
 // ---------------------------------------------------------------- 14 organ loft
-function pipes(T, x0, n, pitch, yb, len, R, b, o = {}) { for (let k = 0; k < n; k++) { const L = len(k, n), x = x0 + k * pitch, w = pitch - 1, top = yb - L; for (let y = top; y < yb; y++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = b + (u < 0.25 ? -1 : u < 0.55 ? 0.6 : u < 0.8 ? 1.6 : 0.4); if (y === top) t += 1.2; T.px(x + i, y, at(R, t)); }
+export function pipes(T, x0, n, pitch, yb, len, R, b, o = {}) { for (let k = 0; k < n; k++) { const L = len(k, n), x = x0 + k * pitch, w = pitch - 1, top = yb - L; for (let y = top; y < yb; y++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = b + (u < 0.25 ? -1 : u < 0.55 ? 0.6 : u < 0.8 ? 1.6 : 0.4); if (y === top) t += 1.2; T.px(x + i, y, at(R, t)); }
   const my = yb - Math.round(L * 0.22) - 4; for (let i = 1; i < w - 1; i++) { T.px(x + i, my, at(Dp, 1)); T.px(x + i, my + 1, at(Dp, 0.6)); if (w > 4) T.px(x + i, my + 2, at(Dp, 0.8)); } T.rect(x + 1, my - 1, Math.max(1, w - 2), 1, at(R, b + 2));
   if (o.foot) for (let j = 0; j < 4; j++) T.rect(x + Math.floor(j / 2), yb + j, w - Math.floor(j / 2) * 2, 1, at(R, b - 0.4)); } }
 export function organLoft() { const H = 240, T = new Tx(H), FL = 216; ashlar(T, 0, 0, W, FL, St, 2.6, { seed: 141, ws: [24, 32] });

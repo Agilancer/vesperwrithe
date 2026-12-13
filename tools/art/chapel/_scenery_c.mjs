@@ -54,11 +54,9 @@ function brokenSaint() {
   render(img, sh, { 1: bx(R, 4), 2: bx(R, 5), 3: cy(R, 5), 4: cH(R, 5) });
   for (let y = 21; y < 62; y++) for (let x = 20; x < 49; x++) if (sh.get(x, y) === 3 && (x + (y >> 3)) % 5 === 0) img.px(x, y, R[3]);
   for (let x = 22; x < 48; x++) { const y = 22 + Math.round(Math.abs(Math.sin(x * 0.9)) * 3); if (img.a(x, y)) img.px(x, y, R[7]); }
-  hand(img, 11, 55, R, 5, true); img.line(12, 58, 15, 58, R[2]);
   veins(img, 20, 22, 28, 40, 4, 2); for (const [x, y] of [[40, 24], [43, 30], [44, 36]]) { img.px(x, y, R[1]); img.px(x - 1, y + 1, R[1]); }
   // the head, upright on its neck stump at the foot, a rounded hood and a face
-  for (let j = 0; j < 12; j++) for (let i = 0; i < 13; i++) { const hw = 6 + (j < 3 ? -2 + j : 0), d = Math.abs(i - 6); if (d <= hw && !(j > 9 && d > 4)) img.px(1 + i, 56 + j, R[4 + (i > 8 ? 1 : 0) - (i < 3 ? 1 : 0)]); }
-  head(img, 3, 56, R, 6, { hair: -2 }); block(img, 3, 66, 9, 2, R, 3);
+  head(img, 3, 56, R, 6, { hair: -3 }); block(img, 4, 68, 9, 3, R, 3); for (let x = 5; x < 12; x++) img.px(x, 68, R[2]); hand(img, 14, 70, R, 5, true); block(img, 0, 76, 14, 2, R, 2);
   img.px(2, 76, R[2]); img.px(5, 77, R[2]); img.px(0, 77, R[3]);
   return done(img);
 }

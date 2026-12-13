@@ -36,12 +36,13 @@ export function lily(img, x, yb, h, dx = 0, R = M, b = 7) {
 export function glass(img, x, y, w, h, o = {}) {
   const pal = o.pal || [GLS, GLR, GLG], seed = o.seed ?? 1, qs = o.q ?? 4, arch = o.arch;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    let cut = false; if (arch) { const r = w / 2, dy = j - r; if (dy < 0) { const dx = Math.abs(i + 0.5 - w / 2); cut = dx * dx + dy * dy > r * r; if (o.point) cut = Math.abs(i + 0.5 - w / 2) > (j + 0.5) * (w / 2) / (r * 1.5); } }
+    let cut = false; if (arch) { const r = w / 2, dy = o.point ? 1 : j - r; if (dy < 0) { const dx = Math.abs(i + 0.5 - w / 2); cut = dx * dx + dy * dy > r * r; if (o.point) cut = false; } if (o.point) { const ap = o.ap ?? w * 1.2; if (j < ap) cut = Math.abs(i + 0.5 - w / 2) > (w / 2) * (1 - ((ap - j - 0.5) / ap) ** 1.7); } }
     if (cut) continue;
     const qi = Math.floor(i / qs), qj = Math.floor((j + (qi & 1) * 2) / qs), k = hash(qi, qj, seed), R = o.field ? (k > 0.82 ? pal[1] : k > 0.7 ? pal[2] : pal[0]) : pal[Math.floor(k * pal.length)];
     const lit = (i + (h - j) * 0.6) / (w + h) > 0.55, edge = i % qs === 0 || (j + (qi & 1) * 2) % qs === 0;
     img.px(x + i, y + j, edge ? I[2] : idx(R, 3 + (lit ? 1 : 0) + (hash(i >> 1, j >> 1, seed + 3) > 0.8 ? -1 : 0))); }
   // frame
+  if (o.frame === false) return;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!img.a(x + i, y + j)) continue; const near = (a, b) => !img.a(x + a, y + b) || (arch && false); if (near(i - 1, j) || near(i + 1, j) || near(i, j - 1) || near(i, j + 1)) img.px(x + i, y + j, ST[2]); }
 }
 // a figure in a lancet: a saint's robe shape in the pane's middle (gold halo, white face, blue or red robe)
@@ -66,3 +67,13 @@ const RAVEN = ['....bbb......', '...bbBBb.....', '..bbbBkBkb...', '..bbbbbbbB==.
 export function raven(img, x, y, flip = false) { const P = { b: HL ? Z.hair[1] : 0, B: Z.hair[2], k: E.flame[3], '=': E.bronze[4], s: E.iron[3] }; RAVEN.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.') continue; img.px(flip ? x + r.length - 1 - i : x + i, y + j, P[ch]); } }); }
 export const FL = FLM;
 export { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, GL, GR, GG, done, up, dn, bx, cy, cH, ba, mk, block, chainV, chainS, cord, rod, cloth, stamp, planks, postV, beamH, oak };
+
+// a stone lancet window: the glass x, y, w, h (pointed head) set in a splayed stone surround of pad px
+export function lancet(img, x, y, w, h, o = {}) { const pad = o.pad ?? 3, ap = o.ap ?? w * 1.2;
+  glass(img, x, y, w, h, { arch: true, point: true, ap, frame: false, ...o });
+  const hwAt = (j, W, a) => (j < a ? (W / 2) * (1 - ((a - j - 0.5) / a) ** 1.7) : W / 2), W2 = w + 2 * pad;
+  const inF = (i, j) => j >= -pad && j < h + pad - 1 && Math.abs(i + 0.5 - w / 2) <= hwAt(j + pad, W2, ap + pad);
+  for (let j = -pad; j < h + pad; j++) for (let i = -pad; i < w + pad; i++) { if (img.a(x + i, y + j) || !inF(i, j)) continue;
+    const edge = !inF(i - 1, j) || !inF(i + 1, j) || !inF(i, j - 1), nearG = img.a(x + i - 1, y + j) || img.a(x + i + 1, y + j) || img.a(x + i, y + j + 1) || img.a(x + i, y + j - 1);
+    img.px(x + i, y + j, idx(M, edge ? (i > w / 2 ? 6 : 5) : nearG ? 3 : 4 + (i > w / 2 ? 1 : 0))); }
+  for (let i = -pad - 1; i < w + pad + 1; i++) img.px(x + i, y + h + pad - 1, M[7 - (i < w / 2 ? 2 : 0)]); }

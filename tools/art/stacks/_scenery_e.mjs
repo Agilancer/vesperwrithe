@@ -126,12 +126,13 @@ function nicheHead() { const img = new Img(34, 54), sh = new Shape(34, 54), S = 
   img.hline(12, 15, 27, S[1]); img.hline(19, 22, 27, S[1]); img.px(13, 28, S[2]); img.px(20, 28, S[2]); img.vline(17, 28, 32, S[7]); img.px(16, 32, S[3]); img.hline(13, 21, 24, S[7]);
   for (let y = 34; y < 45; y += 3) { img.hline(14 + (y > 40 ? 1 : 0), 20 - (y > 40 ? 1 : 0), y, S[3]); }
   img.hline(6, 27, 46, S[6]); img.hline(6, 27, 47, S[2]); return done(img); }
-function pointingHand() { const img = new Img(48, 20), sh = new Shape(48, 20);
-  sh.rect(1, 6, 12, 9, 1); sh.rect(12, 7, 14, 7, 2); sh.rect(26, 9, 20, 3, 2); sh.rect(26, 5, 8, 3, 2); sh.rect(26, 13, 6, 3, 2); sh.rect(24, 4, 6, 4, 2); sh.rect(0, 5, 3, 11, 3);
-  render(img, sh, { 1: bx(OAK, 3), 2: bx(OAK, 4, { hi: 1 }), 3: bx(OAK, 2) });
-  // the cuff, a ring on the hand, the index finger straight and long; an iron hanging ring
-  img.vline(8, 7, 13, OAK[5]); img.hline(16, 22, 9, OAK[2]); img.px(45, 10, OAK[2]); img.vline(12, 7, 14, OAK[1]); img.hline(26, 44, 11, OAK[2]);
-  img.px(34, 12, OAK[2]); ringF(img, 3, 3, 2, I, 4, 1); img.px(30, 8, OAK[2]); return done(img); }
+function pointingHand() { const img = new Img(52, 22), sh = new Shape(52, 22);
+  sh.rect(1, 5, 6, 12, 1); sh.rect(7, 8, 4, 7, 2); sh.ell(16, 11, 8, 6.5, 3); sh.poly([[19, 8], [48, 9], [50, 10], [48, 12], [19, 13]], 4); for (const x of [22, 27, 32]) sh.ell(x, 15.5, 3.3, 2.8, 3); sh.poly([[10, 6], [19, 3], [26, 4], [24, 8], [14, 9]], 3);
+  render(img, sh, { 1: bx(OAK, 3, { hi: 1 }), 2: cy(OAK, 3), 3: ba(OAK, 4), 4: cH(OAK, 4) });
+  // the lace cuff in a pale band, a ring on the second finger, nail on the index, knuckle creases between the curled fingers
+  img.vline(6, 6, 16, E.wax[0]); img.vline(5, 6, 16, E.wax[1]); img.hline(1, 6, 5, E.wax[2]);
+  for (const x of [24, 29]) img.vline(x, 13, 17, OAK[1]); img.hline(20, 34, 13, OAK[1]); img.hline(45, 49, 10, OAK[5]); img.px(18, 6, OAK[1]); img.px(19, 7, OAK[1]);
+  img.px(1, 3, I[4]); img.px(2, 2, I[4]); img.px(3, 3, I[4]); img.px(2, 4, I[3]); return done(img); }
 function wallCandleShelf() { const img = new Img(46, 40), sh = new Shape(46, 40);
   sh.rect(3, 22, 40, 3, 1); sh.poly([[4, 25], [4, 38], [10, 25]], 2); sh.poly([[42, 25], [42, 38], [36, 25]], 2);
   render(img, sh, { 1: bx(OAK, 4), 2: bx(OAK, 3) });
