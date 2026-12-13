@@ -1,6 +1,9 @@
 // Armoury ledges, part A: the ones that hang on chains (grate, ingots, drawbridge, portcullis, windlass, bell-frame, banner pole, mail rail).
 import { Shape, render, block, slab, box, cyl, mk, topLine, fillR, vline, idx, hash, E, Z, HP, bellG, outline } from './_plats_kit.mjs';
 const I = E.iron, Wd = E.wood, St = HP.steel, Bz = E.bronze, Gd = E.gold, Cp = E.carpet, Hl = Z.helm, Rg = Z.ragB, OLi = E.deep[0];
+const Hy = Z.rag;
+// the eye a chain is made fast in, at the west and east end of a hung kind: an iron strap round the deck with a ring on its top face
+const eyes = (img, W, h) => { for (const x of [3, W - 5]) { for (let y = 0; y < h; y++) { img.px(x, y, I[y < 1 ? 4 : 3]); img.px(x + 1, y, I[y < 1 ? 4 : 2]); } img.px(x, 1, I[5]); img.px(x + 1, 1, I[4]); } };
 
 export function partA() {
   const kinds = [];
@@ -13,11 +16,13 @@ export function partA() {
     topLine(img, W, I, 5, 3, 1);
   }, { chain: true }));
 
-  // 2. a cargo pallet of ingots: bevelled gold and iron bars in staggered courses on an oak pallet
-  kinds.push(mk('ingots', 'Pallet of ingots', 18, I[0], (img, n, W, T) => {
-    const course = (y0, R, b, off) => { for (let x = 0; x < W; x++) { const lx = (x + off) % 8; for (let y = 0; y < 4; y++) {
-      let t = y === 0 ? b + 2 : y === 1 ? b + 1 : y === 2 ? b : b - 1; if (lx === 7) t = b - 2; else if (lx === 0 && y > 0) t -= 1; else if (lx === 6 && y > 0) t += 0; if (lx === 7 && y === 0) t = b; img.px(x, y0 + y, idx(R, t)); } } };
-    course(0, Gd, 2, 0); course(4, I, 3, 4); course(8, Gd, 2, 4);
+  // 2. a pallet of iron bars: three staggered courses of bevelled bars, strapped at the chain ends, on an oak pallet
+  kinds.push(mk('ingots', 'Pallet of iron bars', 18, I[0], (img, n, W, T) => {
+    const course = (y0, b, off) => { for (let x = 0; x < W; x++) { const lx = (x + off) % 8; for (let y = 0; y < 4; y++) {
+      let t = y === 0 ? b + 1 : y === 1 ? b : y === 2 ? b - 1 : b - 2; if (lx === 7) t = b - 3; else if (lx === 0 && y > 0) t -= 1; if (lx === 6 && y === 1) t += 1; img.px(x, y0 + y, idx(I, t)); } } };
+    course(0, 3, 0); course(4, 2, 4); course(8, 3, 0);
+    for (const x of [3, W - 5]) for (let y = 0; y < 12; y++) { img.px(x, y, I[y === 0 ? 4 : 3]); img.px(x + 1, y, I[y === 0 ? 4 : 2]); }                    // the tie-down straps over the stack, where the chains are made fast
+    for (const x of [3, W - 5]) { img.px(x, 5, I[5]); img.px(x + 1, 9, I[1]); }
     for (let x = 0; x < W; x++) { img.px(x, 12, Wd[4]); img.px(x, 13, Wd[3]); img.px(x, 14, Wd[1]); }
     T((x0) => { for (const dx of [3, 12]) { img.px(x0 + dx, 13, I[4]); } for (const dx of [1, 6, 11]) for (let y = 15; y < 18; y++) for (let i = 0; i < 4; i++) img.px(x0 + dx + i, y, idx(Wd, y === 15 ? 4 : 3 - (i === 0 ? 1 : 0) + (i === 3 ? 1 : 0))); });
   }, { chain: true }));
@@ -33,13 +38,14 @@ export function partA() {
     for (const x of [2, W - 5]) { img.px(x, 11, I[3]); img.px(x + 1, 11, I[3]); }
   }, { chain: true }));
 
-  // 4. a portcullis let half down: a baulk of oak, iron bars with cross-rails, the spikes at their feet
-  kinds.push(mk('portcullis', 'Half-lowered portcullis', 30, I[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 3, 3, 2, 1], Wd, (x, y) => (y === 2 && x % 16 === 7 ? -2 : 0)); topLine(img, W, Wd, 5, 3, 1);
+  // 4. a portcullis hung from its head-beam by its two chains: the oak baulk is the ledge, the iron grille hangs under it, its bars shod blunt
+  kinds.push(mk('portcullis', 'Portcullis on its head-beam', 30, I[0], (img, n, W, T) => {
+    slab(img, n, [4, 4, 3, 3, 2, 1], Wd, (x, y) => (y === 2 && x % 16 === 7 ? -2 : 0));
     fillR(img, 0, W, 6, [4, 3], I);
+    for (const x of [2, W - 6]) for (let y = 0; y < 8; y++) { img.px(x, y, I[y < 1 ? 4 : 3]); img.px(x + 1, y, I[y < 1 ? 4 : 2]); img.px(x + 2, y, I[y < 1 ? 4 : 3]); }                                                    // the iron straps the chains are made fast to
     T((x0, role) => { for (const bx of [1, 9]) { const x = x0 + bx;
       for (let y = 6; y < 26; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[5]); }
-      img.px(x, 26, I[3]); img.px(x + 1, 26, I[5]); img.px(x, 27, I[2]); img.px(x + 1, 27, I[4]); img.px(x + 1, 28, I[5]); }
+      img.px(x, 26, I[2]); img.px(x + 1, 26, I[4]); img.px(x, 27, I[1]); img.px(x + 1, 27, I[2]); }
       for (let i = 0; i < 16; i++) { img.px(x0 + i, 24, I[4]); img.px(x0 + i, 25, I[2]); }
       for (const y of [11, 19]) for (let i = 0; i < 16; i++) { img.px(x0 + i, y, I[4]); img.px(x0 + i, y + 1, I[2]); }
       for (const bx of [1, 9]) for (const y of [11, 19]) img.px(x0 + bx + 1, y, I[5]); });
@@ -73,20 +79,19 @@ export function partA() {
       img.px(x0 + 8, 28, I[3]); img.px(x0 + 7, 28, I[2]); img.px(x0 + 8, 29, I[4]); img.px(x0 + 9, 28, I[2]); });
   }, { chain: true }));
 
-  // 7. a banner pole: a gilt-capped staff, the garrison's oxblood banner under it in each tile, the bell upon it
+  // 7. a banner pole: a stout oak rod with iron bands and bronze caps, the garrison's banner under it in each tile, the bell upon it
   kinds.push(mk('bannerpole', 'Banner pole', 30, Cp[0], (img, n, W, T) => {
-    fillR(img, 0, W, 0, [5, 5, 4, 3, 2], Wd);
-    for (let x = 0; x < W; x++) if (x % 16 === 4 || x % 16 === 11) img.px(x, 2, Wd[3]);
-    for (const x0 of [0, W - 3]) for (let y = 0; y < 5; y++) for (let i = 0; i < 3; i++) img.px(x0 + i, y, idx(Gd, y === 0 ? 4 : y > 3 ? 2 : 3 + (i === 2 ? 1 : i === 0 ? -1 : 0)));
+    fillR(img, 0, W, 0, [4, 4, 3, 3, 2, 1], Wd);
+    for (let x = 0; x < W; x++) if (x % 16 === 4 || x % 16 === 11) img.px(x, 2, Wd[2]);
+    for (let x = 0; x < W; x++) if (x % 16 === 7 || x % 16 === 8) for (let y = 0; y < 6; y++) img.px(x, y, I[y < 1 ? 4 : x % 16 === 7 ? 2 : 3]);                       // a binding of iron at each tile's middle
+    for (const x0 of [0, W - 3]) for (let y = 0; y < 6; y++) for (let i = 0; i < 3; i++) img.px(x0 + i, y, idx(Bz, y === 0 ? 4 : y > 4 ? 2 : 3 + (i === 2 ? 1 : i === 0 ? -1 : 0)));
     T((x0) => {
       const sh = new Shape(W, 30);
-      sh.poly([[x0 + 2, 5], [x0 + 14, 5], [x0 + 14, 26], [x0 + 8, 21], [x0 + 2, 26]], 1);
-      for (let x = 2; x < 14; x++) { /* tabs */ }
-      render(img, sh, { 1: { R: Cp, b: 3, mode: 'cyl', hi: 0, lo: 0, tone: (x, y, lx, w) => (lx > 0 && lx < 3 && (y % 7 > 2) ? 0 : 0) } });
-      for (let y = 6; y < 26; y++) { img.px(x0 + 7, y, idx(Cp, 2)); img.px(x0 + 8, y, idx(Cp, y > 20 ? 2 : 2)); }       // a fold down the middle
-      for (let y = 6; y < 22; y++) img.px(x0 + 2, y, Cp[2]);
-      for (let y = 6; y < 22; y++) { img.px(x0 + 13, y, Cp[4]); }
-      bellG(img, x0 + 8, 9, Gd, 3); });
+      sh.poly([[x0 + 2, 6], [x0 + 14, 6], [x0 + 14, 27], [x0 + 8, 22], [x0 + 2, 27]], 1);
+      render(img, sh, { 1: { R: Cp, b: 2, mode: 'cyl', hi: 0, lo: 0 } });
+      for (let y = 7; y < 27; y++) { img.px(x0 + 7, y, Cp[1]); img.px(x0 + 8, y, Cp[1]); }       // a fold down the middle
+      for (let y = 7; y < 23; y++) img.px(x0 + 13, y, Cp[3]);
+      bellG(img, x0 + 8, 10, Bz, 4); });
   }, { chain: true }));
 
   // 8. a mail rail: a steel bar, hauberks hung from wooden shoulders, ring by ring
