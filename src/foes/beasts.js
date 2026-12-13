@@ -20,6 +20,15 @@ function stride(e, F, v, hop = 3.6) {
   if (F.solid(nx, e.y - 4) && !F.solid(nx, e.y - 22) && !F.solid(nx, e.y - 36)) { F.jump(e, hop, e.face * Math.max(1.2, v)); return true; }
   return false;
 }
+// the mole under the earth meets a step in the floor: it goes on under it and comes out on the level beyond
+function burrow(e, F) {
+  const st = F.st(e);
+  for (const d of [st.w + 6, st.w + 14, st.w + 22]) {
+    const nx = e.x + e.face * d; if (nx < st.w + 2 || nx > F.G.rw - st.w - 2) return false;
+    for (const y of [e.y - 8, e.y - 24, e.y - 40, e.y + 4, e.y + 20, e.y + 36]) { const f = F.floorAt(nx, y, y + 16); if (f !== null && !F.solid(nx, f - 4) && !F.solid(nx, f - 18)) { e.x = nx; e.y = f; e.ground = true; return true; } }
+  }
+  return false;
+}
 // how many of a brood are still about
 const alive = (list) => { let n = 0; for (const r of list) if (!r.dead && !r.dying) n++; return n; };
 // where each kind takes up again after a flinch (its own code sets the animation every tick)
@@ -29,16 +38,16 @@ export default {
   id: 'beasts', name: 'The Pack',
   kinds: {
     rat: { name: 'Larder Rat', areas: ['undercroft', 'aqueduct', 'oubliette', 'menagerie', 'stacks'], hp: 4, atk: 4, xp: 2, gold: [0, 1], w: 7, h: 20, spawn: 'edge', weak: ['fire'], touch: 0.5, reel: 8 },
-    ratking: { name: 'Rat King', areas: ['undercroft', 'oubliette', 'aqueduct'], hp: 44, atk: 8, xp: 24, gold: [3, 8], w: 14, h: 26, spawn: 'edge', rare: 0.4, weak: ['fire'], touch: 0.6, reel: 4 },
+    ratking: { name: 'Rat King', areas: ['undercroft', 'oubliette', 'aqueduct'], hp: 44, atk: 8, xp: 24, gold: [3, 8], w: 18, h: 28, spawn: 'edge', rare: 0.4, weak: ['fire'], touch: 0.6, reel: 4 },
     hound: { name: 'Gaunt Hound', areas: ['undercroft', 'menagerie', 'ossuary', 'ramparts'], hp: 16, atk: 9, xp: 9, gold: [1, 3], w: 14, h: 28, spawn: 'edge', weak: ['fire', 'holy'], touch: 0.5 },
-    wolf: { name: 'Grey Wolf', areas: ['woods', 'menagerie', 'ramparts', 'cloister'], hp: 20, atk: 9, xp: 10, gold: [1, 3], w: 14, h: 28, spawn: 'edge', weak: ['fire'], resist: ['ice'], touch: 0.5 },
+    wolf: { name: 'Grey Wolf', areas: ['woods', 'menagerie', 'ramparts', 'cloister'], hp: 20, atk: 9, xp: 10, gold: [1, 3], w: 14, h: 32, spawn: 'edge', weak: ['fire'], resist: ['ice'], touch: 0.5 },
     boar: { name: 'Tusk Boar', areas: ['woods', 'menagerie', 'cloister', 'ramparts'], hp: 30, atk: 12, def: 1, xp: 15, gold: [1, 5], w: 16, h: 28, spawn: 'edge', weak: ['thrust'], resist: ['crush'], touch: 0.6, reel: 5 },
-    bear: { name: 'Cave Bear', areas: ['menagerie', 'undercroft'], hp: 80, atk: 16, def: 2, xp: 42, gold: [3, 10], w: 24, h: 46, spawn: 'edge', armour: true, rare: 0.45, weak: ['fire'], resist: ['ice', 'crush'], touch: 0.5 },
-    cat: { name: 'Menagerie Leopard', areas: ['menagerie', 'conservatory'], hp: 22, atk: 11, xp: 13, gold: [1, 4], w: 15, h: 24, spawn: 'edge', weak: ['storm'], touch: 0.5 },
-    twinhound: { name: 'Twin-Headed Dog', areas: ['menagerie', 'ossuary', 'oubliette'], hp: 40, atk: 12, xp: 22, gold: [2, 6], w: 16, h: 32, spawn: 'edge', rare: 0.6, weak: ['holy'], resist: ['fire'], touch: 0.5, reel: 6 },
-    ape: { name: 'Cage Ape', areas: ['menagerie', 'conservatory'], hp: 36, atk: 12, xp: 20, gold: [2, 6], w: 13, h: 40, spawn: 'edge', weak: ['fire'], touch: 0.5, reel: 6 },
+    bear: { name: 'Cave Bear', areas: ['menagerie', 'undercroft'], hp: 80, atk: 16, def: 2, xp: 42, gold: [3, 10], w: 28, h: 54, spawn: 'edge', armour: true, rare: 0.45, weak: ['fire'], resist: ['ice', 'crush'], touch: 0.5 },
+    cat: { name: 'Menagerie Leopard', areas: ['menagerie', 'conservatory'], hp: 22, atk: 11, xp: 13, gold: [1, 4], w: 16, h: 28, spawn: 'edge', weak: ['storm'], touch: 0.5 },
+    twinhound: { name: 'Twin-Headed Dog', areas: ['menagerie', 'ossuary', 'oubliette'], hp: 40, atk: 12, xp: 22, gold: [2, 6], w: 16, h: 38, spawn: 'edge', rare: 0.6, weak: ['holy'], resist: ['fire'], touch: 0.5, reel: 6 },
+    ape: { name: 'Cage Ape', areas: ['menagerie', 'conservatory'], hp: 36, atk: 12, xp: 20, gold: [2, 6], w: 14, h: 46, spawn: 'edge', weak: ['fire'], touch: 0.5, reel: 6 },
     mole: { name: 'Barrow Mole', areas: ['conservatory', 'menagerie', 'ossuary'], hp: 24, atk: 11, xp: 14, gold: [1, 5], w: 13, h: 22, spawn: 'earth', weak: ['wind', 'storm'], resist: ['earth'], touch: 0.5 },
-    mastiff: { name: 'Chained Mastiff', areas: ['menagerie', 'keep', 'undercroft', 'ramparts'], hp: 32, atk: 12, xp: 16, gold: [2, 6], w: 15, h: 30, spawn: 'place', touch: 0.5, reel: 4 },
+    mastiff: { name: 'Chained Mastiff', areas: ['menagerie', 'keep', 'undercroft', 'ramparts'], hp: 32, atk: 12, xp: 16, gold: [2, 6], w: 15, h: 32, spawn: 'place', touch: 0.5, reel: 4 },
     quillhog: { name: 'Quill Hog', areas: ['conservatory', 'menagerie', 'undercroft'], hp: 18, atk: 8, xp: 10, gold: [1, 3], w: 12, h: 20, spawn: 'edge', weak: ['crush', 'fire'], resist: ['thrust', 'stab'], touch: 0.8 },
   },
 
@@ -156,7 +165,8 @@ export default {
         if (ad < 44 && Math.abs(p.y - e.y) < 40) go(e, 'bite', F, 'attack'); else if (e.tm > 150) go(e, 'circle', F, 'walk');
         return;
       case 'bite':
-        if (F.frame(e) >= 2 && F.frame(e) <= 3) { F.walk(e, 2.2); F.strike(e, [4, -26, 24, 18], st.atk); }
+        if (on(e, F)) F.walk(e, 5);                                    // the lunge is the one stretched frame; the held bite stands where it landed
+        if (F.frame(e) >= hitAt(e, F) && F.frame(e) <= hitAt(e, F) + 1) F.strike(e, [4, -28, 34, 20], st.atk);
         if (F.done(e)) { e.side = Math.sign(e.x - p.x) || e.side; go(e, 'circle', F, 'run'); }
     }
   },
@@ -246,9 +256,9 @@ export default {
         if (--e.cd <= 0 && ad < 54 && Math.abs(p.y - e.y) < 50) go(e, 'bite', F, 'attack');
         return;
       case 'bite':
-        if (F.frame(e) >= 2 && F.frame(e) <= 4) F.walk(e, 1.1);
-        if (on(e, F, 'hit')) F.strike(e, [8, -18, 26, 18], st.atk);
-        if (on(e, F, 'hit2')) F.strike(e, [8, -44, 26, 24], st.atk);
+        if (on(e, F, 'hit') || on(e, F, 'hit2')) F.walk(e, 2);         // each snap carries it a step; between them its feet are planted
+        if (on(e, F, 'hit')) F.strike(e, [8, -20, 34, 20], st.atk);
+        if (on(e, F, 'hit2')) F.strike(e, [8, -48, 34, 26], st.atk);
         if (F.done(e)) { e.cd = F.irnd(40, 80); e.face = -Math.sign(dx) || -e.face; go(e, 'back', F, 'run'); }
         return;
       case 'back': F.anim(e, 'run'); if (!stride(e, F, spd(e, F, 2.4)) || e.tm > 26) go(e, 'run', F, 'walk');
@@ -267,7 +277,7 @@ export default {
       case 'throw':
         if (F.frame(e) < 2) F.face(e);
         if (on(e, F) && !e.fired) {
-          e.fired = true; const x = e.x + e.face * 10, y = e.y - 50, g = 0.2, T = F.clamp(Math.abs(p.x - x) / 3, 24, 60), vx = (p.x - x) / T, vy = (p.y - 12 - y - 0.5 * g * T * T) / T;
+          e.fired = true; const x = e.x + e.face * 26, y = e.y - 48, g = 0.2, T = F.clamp(Math.abs(p.x - x) / 3, 24, 60), vx = (p.x - x) / T, vy = (p.y - 12 - y - 0.5 * g * T * T) / T;
           F.shoot(e, { x, y, vx, vy, g, frames: ROCK, dur: 4, r: 6, life: 150, parry: true, onEnd: (s) => F.spawnFx('dust', s.x, s.y) }); F.sfx('swingHeavy');
         }
         if (F.done(e)) { e.fired = false; e.cd = F.irnd(50, 100); go(e, 'walk', F, 'walk'); }
@@ -287,7 +297,7 @@ export default {
     switch (e.state) {
       case 'under':
         F.anim(e, 'tunnel');
-        if (ad > 4) { e.face = Math.sign(dx); if (!F.walk(e, 1.2)) e.face = -e.face; }
+        if (ad > 4) { e.face = Math.sign(dx); if (!F.walk(e, 1.2) && !burrow(e, F)) e.face = -e.face; }
         if (e.tm % 12 === 0) F.spawnFx('dust', e.x, e.y);
         if (--e.cd <= 0 && ad < 10 && Math.abs(p.y - e.y) < 6) go(e, 'erupt', F, 'attack');
         else if (e.tm > 420) go(e, 'erupt', F, 'attack');
@@ -325,8 +335,8 @@ export default {
         return;
       }
       case 'lunge':
-        if (F.frame(e) >= 2 && F.frame(e) <= 3) { if (Math.abs(e.x + e.face * 2.6 - e.x0) <= e.chain + 4) F.walk(e, 2.6); else if (!e.jerk) { e.jerk = true; F.shake(2); F.sfx('tick'); } }
-        if (on(e, F)) F.strike(e, [6, -30, 26, 24], st.atk);
+        if (on(e, F)) { if (Math.abs(e.x + e.face * 6 - e.x0) <= e.chain + 4) F.walk(e, 6); else if (!e.jerk) { e.jerk = true; F.shake(2); F.sfx('tick'); } }   // the lunge is the one stretched frame
+        if (F.frame(e) >= hitAt(e, F) && F.frame(e) <= hitAt(e, F) + 1) F.strike(e, [6, -30, 34, 24], st.atk);
         if (F.done(e)) { e.jerk = false; e.cd = F.irnd(40, 80); go(e, 'strain', F, 'strain'); }
         return;
       case 'home':
@@ -377,7 +387,7 @@ export default {
   // the mastiff's chain runs from its ring in the floor to its collar, sagging when there is slack
   draw(ctx, e, sx, sy, F) {
     if (e.kind === 'mastiff') {
-      const rx = Math.round(sx + e.x0 - e.x), ry = Math.round(sy), sit = e.anim === 'idle', cx = Math.round(sx + e.face * (sit ? 12 : 16)), cy = Math.round(sy - (sit ? 34 : 30));
+      const rx = Math.round(sx + e.x0 - e.x), ry = Math.round(sy), sit = e.anim === 'idle', cx = Math.round(sx + e.face * (sit ? 7 : 14)), cy = Math.round(sy - 34);
       const d = Math.hypot(cx - rx, cy - ry), sag = Math.max(0, e.chain - d) * 0.35 + 2, n = Math.max(4, Math.round(d / 3));
       for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(rx + (cx - rx) * t), y = Math.round(ry - 2 + (cy - ry + 2) * t + Math.sin(t * Math.PI) * sag); ctx.fillStyle = CHAIN[i & 1 ? 1 : 0]; ctx.fillRect(x - 1, y - 1, 2, 2); if (!(i & 1)) { ctx.fillStyle = CHAIN[2]; ctx.fillRect(x - 1, y - 1, 1, 1); } }
       ctx.fillStyle = CHAIN[0]; ctx.fillRect(rx - 3, ry - 3, 6, 3); ctx.fillStyle = CHAIN[1]; ctx.fillRect(rx - 2, ry - 4, 4, 1); ctx.fillRect(rx - 3, ry - 3, 1, 2); ctx.fillRect(rx + 2, ry - 3, 1, 2);
