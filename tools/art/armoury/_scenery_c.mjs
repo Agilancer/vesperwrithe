@@ -1,15 +1,19 @@
 // Armoury scenery, floor props III: the war-room, the guardroom and the vault.
-import { Img, Shape, render, stamp, sphere, chainV, cord, planks, bellG, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, WA, DP, BR, Rp, Hy, Pl, OL, done, box, cyl, cylH, ball, flat, mk, mail, pole, studs } from './_scenery_kit.mjs';
+import { Img, Shape, render, stamp, sphere, chainV, cord, planks, bellG, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, WA, DP, BR, Rp, Hy, Pl, OL, done, box, cyl, cylH, ball, flat, mk, mail, pole, studs, GB, Bn, HI } from './_scenery_kit.mjs';
 
-// a map table: a plan of the marches, counters for the companies, a candle-end
+// a map table at belt height (its top 35 px off the floor): a plan of the marches, counters for the companies, lead weights on the corners
 function mapTable() {
-  const img = new Img(50, 30), sh = new Shape(50, 30); sh.rect(0, 10, 50, 4, 1); sh.rect(3, 14, 4, 16, 1); sh.rect(43, 14, 4, 16, 1); sh.rect(6, 24, 38, 2, 1); sh.poly([[5, 10], [45, 10], [47, 6], [8, 6]], 2);
-  render(img, sh, { 1: box(Wd, 3), 2: box(E.hall, 4, { hi: 1, rt: 0 }) });
-  for (let x = 10; x < 44; x++) img.px(x, 7, E.hall[3]); for (const [x0, y, x1] of [[10, 8, 22], [26, 7, 40]]) for (let x = x0; x < x1; x++) img.px(x, y, x % 7 < 3 ? E.hall[3] : E.hall[5]);
-  for (let x = 16; x < 30; x++) img.px(x, 8 + (x > 22 ? 0 : 0), E.water[3]); img.px(14, 7, CP[3]); img.px(15, 7, CP[3]); img.px(15, 8, CP[2]);
-  for (const [x, c] of [[12, CP], [20, CP], [34, E.sky], [38, E.sky]]) { img.px(x, 8, idx(c, c === CP ? 3 : 5)); img.px(x + 1, 8, idx(c, c === CP ? 2 : 4)); img.px(x, 9, idx(c, 1)); img.px(x + 1, 9, idx(c, 1)); }
-  img.px(43, 5, W[2]); img.px(43, 4, W[1]); img.px(43, 3, W[2]); img.px(44, 3, W[1]); img.px(43, 2, Wd[1]);
-  for (const x of [4, 43]) for (let y = 11; y < 14; y++) img.px(x, y, I[3]); return { img: done(img), flames: [[43, 2]] };
+  const img = new Img(56, 40), sh = new Shape(56, 40);
+  sh.rect(1, 5, 54, 4, 1); sh.rect(3, 9, 50, 3, 1); sh.rect(4, 12, 4, 28, 1); sh.rect(48, 12, 4, 28, 1); sh.rect(8, 31, 40, 2, 1); sh.poly([[3, 5], [53, 5], [55, 1], [6, 1]], 2);
+  render(img, sh, { 1: box(Wd, 3), 2: flat(GB, 3) });
+  for (let x = 7; x < 55; x++) img.px(x, 1, GB[4]);                                                          // the far edge of the sheet, lit
+  for (let x = 5; x < 28; x++) img.px(x, 2, x % 6 < 4 ? Ea[3] : GB[2]); for (let x = 30; x < 50; x++) img.px(x, 3, x % 7 < 4 ? Ea[3] : GB[2]);      // roads and borders inked in
+  for (let x = 14; x < 36; x++) img.px(x, 3 + (x > 26 ? 0 : 0), WA[3]); for (let x = 12; x < 16; x++) img.px(x, 4, WA[3]);                                  // a river
+  for (const [x, c, b2] of [[11, CP, 2], [19, CP, 2], [33, E.sky, 4], [41, E.sky, 4], [46, Z.rag, 3]]) { img.px(x, 3, idx(c, b2 + 1)); img.px(x + 1, 3, idx(c, b2 + 1)); img.px(x, 4, idx(c, b2 - 1)); img.px(x + 1, 4, idx(c, b2 - 1)); img.px(x + 2, 4, idx(c, b2 - 1)); img.px(x + 2, 3, idx(c, b2)); }   // counters: blocks of men
+  for (const x of [8, 51]) { sphere(img, x, 3, 1.9, I, 3); }                                                 // a lead weight on each near corner
+  for (const x of [5, 50]) for (let y = 6; y < 9; y++) img.px(x, y, I[3]);                                    // iron corner straps
+  for (let x = 5; x < 51; x++) img.px(x, 12, Wd[1]);
+  return img && done(img);
 }
 // a company roll-board on an easel: pegs for each man, names in tallies
 function rollBoard() {
@@ -57,21 +61,27 @@ function strongbox() {
   for (const x of [5, 12, 21, 28]) for (const y of [4, 11, 18]) img.px(x + 1, y, I[5]); stamp(img, ['.ii.', 'i..i', 'GGGG', 'GgGg', 'GGGG', 'GKGg'], { i: I[4], G: G[3], g: G[2], K: DP[0] }, 15, 7);
   for (let x = 4; x < 30; x += 5) img.px(x, 20, Wd[1]); return done(img);
 }
-// an hourglass on a stone plinth, a dark sand-line running down
+// an hourglass on a stone plinth: iron posts, dull brass plates, glass bulbs and a thread of dull sand
 function hourglass() {
-  const img = new Img(18, 40), sh = new Shape(18, 40); sh.rect(3, 29, 12, 10, 1); sh.rect(2, 37, 14, 3, 1); sh.rect(2, 4, 14, 2, 2); sh.rect(2, 24, 14, 2, 2); sh.rect(3, 6, 2, 18, 2); sh.rect(13, 6, 2, 18, 2); sh.rect(2, 26, 14, 3, 1);
-  render(img, sh, { 1: box(St, 4), 2: box(BR, 4) });
-  const pts = [[6, 8], [5, 11], [8, 14], [9, 15], [8, 17], [5, 21], [5, 23]];
-  for (let y = 6; y < 24; y++) { const hw = y < 15 ? Math.round(4 - (y - 6) * 0.45) : Math.round(0.3 + (y - 15) * 0.5); for (let x = 9 - Math.max(hw, 0) - 1; x <= 9 + Math.max(hw, 0); x++) if (!sh.get(x, y)) { const edge = x === 9 - Math.max(hw, 0) - 1 || x === 9 + Math.max(hw, 0); img.px(x, y, edge ? E.glass[x > 9 ? 3 : 1] : (y < 12 && y > 8) || y > 19 ? G[x > 9 ? 4 : 3] : E.glass[0]); } }
-  img.px(9, 16, G[3]); img.px(9, 17, G[2]); img.px(9, 18, G[3]); for (let y = 30; y < 38; y += 3) for (let x = 3; x < 15; x++) if (x % 5 !== 0) img.px(x, y, St[3]);
-  for (let y = 3; y > 0; y--) img.px(9, y, BR[5]); return done(img);
+  const img = new Img(18, 40), sh = new Shape(18, 40); sh.rect(3, 30, 12, 9, 1); sh.rect(2, 37, 14, 3, 1); sh.rect(2, 4, 14, 3, 2); sh.rect(2, 24, 14, 3, 2); sh.rect(3, 7, 2, 17, 3); sh.rect(13, 7, 2, 17, 3); sh.rect(2, 27, 14, 3, 4); sh.rect(7, 1, 4, 3, 2);
+  render(img, sh, { 1: box(St, 4), 2: box(BR, 3, { hi: 1 }), 3: box(HI, 3), 4: box(I, 3) });
+  for (let y = 7; y < 24; y++) { const hw = y < 15 ? Math.round(4 - (y - 7) * 0.45) : Math.round(0.3 + (y - 15) * 0.5); const c = 9, h2 = Math.max(hw, 0);
+    for (let x = c - h2 - 1; x <= c + h2; x++) if (!sh.get(x, y)) { const edge = x === c - h2 - 1 || x === c + h2; img.px(x, y, edge ? E.glass[x > c ? 3 : 1] : ((y > 9 && y < 13) || y > 20) ? Hy[x > c ? 4 : 3] : E.glass[0]); } }
+  img.px(9, 15, Hy[3]); img.px(9, 16, Hy[3]); img.px(9, 17, Hy[2]); img.px(9, 18, Hy[3]);                                   // the thread of sand
+  for (let y = 31; y < 37; y += 3) for (let x = 4; x < 15; x++) if (x % 5 !== 0) img.px(x, y, St[3]);
+  for (const x of [3, 14]) { img.px(x, 5, BR[5]); img.px(x, 25, BR[5]); }
+  return done(img);
 }
-// a keg of greek fire, pitch-black and sealed with wax, an iron ladle hooked on its rim
+// a keg of greek fire, tar-black and sealed with wax, chalked with a warning cross, an iron ladle hooked on its rim
 function greekFire() {
   const img = new Img(26, 32), sh = new Shape(26, 32); sh.turn(11, [[8, 8], [14, 10], [22, 11], [29, 10], [30, 9]], 1); sh.rect(19, 3, 2, 8, 2); sh.ell(20, 3, 3, 2, 3); sh.rect(17, 4, 2, 5, 2);
   render(img, sh, { 1: cyl(Ea, 2, { tone: (x) => (x % 5 === 3 ? -1 : 0) }), 2: box(I, 3), 3: ball(I, 3) });
-  for (const y of [11, 15, 23, 27]) for (let x = 0; x < 26; x++) if (sh.get(x, y) === 1) img.px(x, y, I[x > 14 ? 3 : 1]); stamp(img, ['WWW', 'WwW', '.w.'], { W: CP[3], w: CP[2] }, 10, 17); for (let x = 5; x < 18; x++) img.px(x, 8, x > 12 ? FL[2] : FL[1]); for (let x = 5; x < 17; x++) img.px(x, 9, Ea[0]);
-  for (let y = 12; y < 28; y += 6) img.px(15, y, FL[1]); return done(img);
+  for (const y of [11, 15, 23, 27]) for (let x = 0; x < 26; x++) if (sh.get(x, y) === 1) img.px(x, y, I[x > 14 ? 3 : 1]);
+  for (let x = 5; x < 18; x++) img.px(x, 8, Ea[x > 12 ? 4 : 3]); for (let x = 5; x < 17; x++) img.px(x, 9, Ea[0]);                                                      // the head, a dull lit rim
+  stamp(img, ['WWW', 'WwW', '.w.'], { W: E.wax[1], w: E.wax[0] }, 10, 9);                                                                                          // the wax-sealed bung
+  for (let k = 0; k < 4; k++) { img.px(7 + k, 17 + k, Bn[1]); img.px(14 - k, 17 + k, Bn[1]); }                                                                    // a chalked cross
+  for (let y = 12; y < 20; y++) img.px(9, y, E.deep[0]); img.px(9, 20, E.deep[1]);                                                                                // a run of pitch from the bung
+  return done(img);
 }
 export const ITEMS = [
   { k: 'map_table', title: 'War-room map table', at: 'floor', paint: mapTable },

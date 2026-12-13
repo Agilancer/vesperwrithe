@@ -5,27 +5,26 @@ const rowsOf = (rows, fn) => { let y0 = 0; for (const [h, ws, off] of rows) { le
 
 export const WALLS = [
   { k: 'ashlar_blue', title: 'Blue-grey ashlar, chipped', kind: 'wall', paint() {
-    const rows = [[14, [20, 30, 14], 6], [18, [26, 38], 20], [15, [14, 22, 28], 2], [17, [34, 30], 40]];
+    const rows = [[8, [20, 28, 16], 6], [8, [32, 32], 20], [8, [14, 26, 24], 2], [8, [24, 40], 30], [8, [18, 22, 24], 10], [8, [30, 34], 0], [8, [12, 28, 24], 40], [8, [28, 36], 14]];      // eight 8 px courses
     const t = weather(courses(new Tex(64, 64), rows), 42, 0.3);
     const im = paint(t, ST, { base: 3, joint: 1, top: 1, east: 0, foot: 1, vary: vary3(7, 0.3, 0.8) });
     // chipped arrises: a corner bitten out of some blocks
-    rowsOf(rows, (x0, y0, w, h) => { const k = hash(x0, y0, 71); if (k < 0.55) { const right = k < 0.28, cx = right ? x0 + w - 5 : x0, cy = y0;
-      rect(im, cx, cy, 4, 1, ST[1]); rect(im, cx + (right ? 1 : 0), cy + 1, 3, 1, ST[2]); rect(im, cx + (right ? 2 : 0), cy + 2, 2, 1, ST[4]); } });
+    rowsOf(rows, (x0, y0, w, h) => { const k = hash(x0, y0, 71); if (k < 0.5) { const right = k < 0.25, cx = right ? x0 + w - 4 : x0, cy = y0;
+      rect(im, cx, cy, 3, 1, ST[1]); rect(im, cx + (right ? 1 : 0), cy + 1, 2, 1, ST[2]); } });
     return im;
   } },
 
   { k: 'masons_marks', title: 'Dressed blocks with masons marks', kind: 'wall', paint() {
-    const rows = [[32, [32, 32], 0], [32, [32, 32], 16]];
+    const rows = Array.from({ length: 8 }, (_, r) => [8, [16, 16, 16, 16], (r & 1) * 8]);       // 8 px courses of 16 px blocks
     const t = courses(new Tex(64, 64), rows);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const id = t.get(x, y); if (id < 0) continue;
-      if (t.get(x - 3, y) !== id || t.get(x + 3, y) !== id || t.get(x, y - 3) !== id || t.get(x, y + 3) !== id) t.add(x, y, -1); }
     const im = paint(t, ST, { base: 4, joint: 1, top: 1, east: 1, foot: 1, vary: vary3(12, 0.25, 0.75) });
-    const mark = (x, y, rows) => { const R = rows.split('|'); R.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') { P(im, x + i, y + j, ST[1]); P(im, x + i + 1, y + j + 1, ST[5]); } }); R.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') P(im, x + i, y + j, ST[1]); }); };
-    // one consistent set of masons marks: single-stroke signs, all 5 wide and 7 tall
-    mark(13, 9, '..#..|.###.|#.#.#|..#..|..#..|..#..|..#..');          // arrow
-    mark(45, 9, '#...#|.#.#.|..#..|..#..|..#..|..#..|#####');          // cup on a bar
-    mark(28, 41, '..#..|.#.#.|#...#|.#.#.|..#..|..#..|..#..');          // lozenge on a stem
-    mark(56, 41, '#####|..#..|..#..|#####|..#..|..#..|..#..');          // ladder
+    // masons marks: single-stroke signs, 5 x 5, cut into four blocks; the groove is dark and its lower-left wall catches the light
+    const mark = (x, y, rows) => { const R = rows.split('|'); R.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') P(im, x + i - 1, y + j + 1, ST[5]); }); R.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') P(im, x + i, y + j, ST[1]); }); };
+    const at = (r, i) => [(r & 1) * 8 + i * 16 + 5, r * 8 + 1];
+    mark(...at(1, 0), '..#..|.#.#.|#...#|..#..|..#..');          // arrow
+    mark(...at(2, 2), '#...#|#...#|.#.#.|..#..|..#..');          // cup on a stem
+    mark(...at(5, 1), '..#..|.#.#.|#...#|.#.#.|..#..');          // lozenge
+    mark(...at(6, 3), '#####|..#..|#####|..#..|..#..');          // ladder
     return im;
   } },
 
@@ -44,13 +43,22 @@ export const WALLS = [
   { k: 'oak_strap', title: 'Oak boards with iron straps', kind: 'wall', paint() {
     const t = courses(new Tex(64, 64), [[64, Array(8).fill(8), 0]], { jy: 0 });
     const im = paint(t, WD, { base: 3, joint: 0, top: 0, east: 1, foot: 0, vary: vary3(21, 0.3, 0.7) });
-    for (let b = 0; b < 8; b++) streaks(im, b * 8 + 1, 0, 5, 64, WD, 3 + (hash(b, 1, 3) < 0.3 ? -1 : 0), 30 + b, 3, { v: true, len: [6, 16], dt: [-1, 1] });
-    for (const y0 of [9, 41]) {
-      rect(im, 0, y0 + 7, 64, 1, WD[0]);
+    // every board has its own grain in each half, its own butt joint (a different height on every board) and some a knot
+    for (let b = 0; b < 8; b++) for (let h = 0; h < 2; h++) streaks(im, b * 8 + 1, h * 32, 5, 32, WD, 3 + (hash(b, h, 3) < 0.3 ? -1 : 0), 30 + b + h * 40, 3, { v: true, len: [5, 14], dt: [-1, 1] });
+    for (let b = 0; b < 8; b++) { const jy = (b * 21 + 9) % 64; rect(im, b * 8 + 1, jy, 7, 1, WD[0]); rect(im, b * 8 + 1, jy + 1, 7, 1, WD[4]);
+      if (hash(b, 2, 17) < 0.45) { const kx = b * 8 + 3, ky = (jy + 20 + Math.floor(hash(b, 3, 17) * 16)) % 64; rect(im, kx, ky, 3, 3, WD[1]); P(im, kx + 1, ky + 1, WD[0]); P(im, kx + 3, ky, WD[4]); P(im, kx + 3, ky + 1, WD[4]); } }
+    // strap one: smooth forged iron, rivets on every board; strap two: hammered, rusted, rivets in pairs on every other board
+    { const y0 = 9; rect(im, 0, y0 + 7, 64, 1, WD[0]);
       box(im, 0, y0, 64, 7, IR, 3, { hi: 2, lo: -0, t: (i, j) => (j === 1 ? 0 : j === 5 ? -1 : j === 6 ? -2 : 0) });
+      streaks(im, 0, y0 + 2, 64, 3, IR, 3, 61, 6, { len: [6, 14], dt: [-1, 1] });
       for (let b = 0; b < 8; b++) rv(im, b * 8 + 3, y0 + 2, IR);
-      for (let b = 0; b < 8; b++) { P(im, b * 8, y0, IR[1]); P(im, b * 8, y0 + 3, IR[1]); }
-    }
+      for (let b = 0; b < 8; b++) { P(im, b * 8, y0, IR[1]); P(im, b * 8, y0 + 3, IR[1]); } }
+    { const y0 = 41; rect(im, 0, y0 + 7, 64, 1, WD[0]);
+      box(im, 0, y0, 64, 7, IR, 2, { hi: 2, lo: -0, t: (i, j) => (j === 6 ? -1 : 0) });
+      for (const [x, y] of [[6, 2], [23, 3], [39, 2], [54, 4]]) blob(im, x, y0 + y, 'xx|xx', IR[1]);
+      for (const [x, y] of [[13, 1], [31, 3], [47, 1]]) blob(im, x, y0 + y, 'xxx|.xx', RU[0]);
+      for (let b = 0; b < 8; b += 2) { rv(im, b * 8 + 2, y0 + 1, IR); rv(im, b * 8 + 11, y0 + 3, IR); }
+      for (let x = 0; x < 64; x += 21) rect(im, x, y0, 1, 7, IR[0]); }
     return im;
   } },
 
@@ -101,16 +109,18 @@ export const WALLS = [
   } },
 
   { k: 'mail_curtain', title: 'Chainmail curtain', kind: 'wall', paint() {
-    const im = canvas(SL, 2);
-    // a lattice of linked rings: each ring a small diamond with a dark eye, lit top and right, shaded left and foot
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { if (((x + y) & 3) === 0 && ((x - y + 64) & 3) === 0) { const d = hash(x >> 2, y >> 2, 8) > 0.9 ? -1 : 0, c = (a) => idx(SL, a + d);
-      P(im, x, y, SL[0]); P(im, x, y - 1, c(4)); P(im, x + 1, y, c(3)); P(im, x - 1, y, c(1)); P(im, x, y + 1, c(1)); P(im, x + 1, y - 1, c(3)); P(im, x - 1, y - 1, c(2)); P(im, x - 1, y + 1, c(1)); P(im, x + 1, y + 1, c(2)); } }
+    const im = canvas(SL, 1);
+    // rings: 4 x 4 donuts, lit top and right, a dark eye, set in staggered rows (every row half a ring across); patches of 12 x 8 px a step darker, vertical folds of the hang
+    const ring = (x, y, d) => { const c = (a) => idx(SL, a + d);
+      P(im, x + 1, y, c(3)); P(im, x + 2, y, c(3)); P(im, x, y + 1, c(1.6)); P(im, x + 1, y + 1, SL[0]); P(im, x + 2, y + 1, SL[0]); P(im, x + 3, y + 1, c(2.6));
+      P(im, x, y + 2, c(1.4)); P(im, x + 1, y + 2, SL[0]); P(im, x + 2, y + 2, SL[0]); P(im, x + 3, y + 2, c(2)); P(im, x + 1, y + 3, c(1)); P(im, x + 2, y + 3, c(1.6)); };
+    for (let j = 0; j < 13; j++) for (let i = 0; i < 16; i++) { const x = i * 4 + (j & 1) * 2, y = 5 + j * 4, fx = x % 16, fold = fx < 4 ? -1 : fx >= 10 && fx < 13 ? 0.6 : 0, patch = hash(Math.floor(x / 12), Math.floor(y / 8), 14) < 0.22 ? -0.6 : 0; ring(x, y, fold + patch); }
     // rolled leather hem
     rect(im, 0, 58, 64, 1, SL[0]); rect(im, 0, 59, 64, 1, LE[4]); rect(im, 0, 60, 64, 2, LE[3]); rect(im, 0, 62, 64, 1, LE[1]); rect(im, 0, 63, 64, 1, LE[0]);
-    for (let x = 2; x < 64; x += 4) { P(im, x, 60, LE[2]); P(im, x + 1, 60, LE[2]); }
+    for (let x = 2; x < 64; x += 8) { rect(im, x, 60, 3, 1, LE[2]); }
     // the rail it hangs from, lit on its upper edge
     rect(im, 0, 0, 64, 1, IR[5]); rect(im, 0, 1, 64, 1, IR[4]); rect(im, 0, 2, 64, 1, IR[3]); rect(im, 0, 3, 64, 1, IR[1]); rect(im, 0, 4, 64, 1, SL[0]);
-    for (let x = 4; x < 64; x += 16) { P(im, x, 1, IR[5]); P(im, x + 1, 1, IR[5]); P(im, x, 2, IR[2]); P(im, x + 1, 2, IR[2]); }
+    for (let x = 4; x < 64; x += 16) { rect(im, x, 1, 2, 2, IR[5]); }
     return im;
   } },
 
@@ -140,14 +150,13 @@ export const WALLS = [
   } },
 
   { k: 'forge_banded', title: 'Banded forge wall', kind: 'wall', paint() {
-    const rows = [[16, [32, 32], 0], [16, [32, 32], 16], [16, [32, 32], 0], [16, [32, 32], 16]];
+    const rows = [[8, [32, 32], 0], [8, [20, 24, 20], 10], [8, [32, 32], 0], [8, [28, 36], 18], [8, [32, 32], 0], [8, [20, 24, 20], 10], [8, [32, 32], 0], [8, [28, 36], 18]];   // 8 px courses; an iron band replaces every fourth
     const t = courses(new Tex(64, 64), rows);
     const im = paint(t, ST, { base: 3, joint: 0, top: 1, east: 1, foot: 1, vary: vary3(73, 0.3, 0.7) });
-    for (const y0 of [12, 44]) {
-      rect(im, 0, y0 + 7, 64, 1, IR[0]);
-      box(im, 0, y0, 64, 7, IR, 3, { hi: 2, lo: 0, t: (i, j) => (j === 5 ? -1 : j === 6 ? -2 : 0) });
+    for (const y0 of [16, 48]) {
+      box(im, 0, y0, 64, 8, IR, 3, { hi: 2, lo: 0, t: (i, j) => (j === 6 ? -1 : j === 7 ? -2 : 0) });
       for (let x = 2; x < 64; x += 8) rv(im, x, y0 + 2, IR);
-      for (let x = 0; x < 64; x += 32) rect(im, x, y0, 1, 7, IR[0]);
+      for (let x = 0; x < 64; x += 32) rect(im, x, y0, 1, 8, IR[0]);
     }
     return im;
   } },

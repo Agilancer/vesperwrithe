@@ -83,7 +83,7 @@ export function stableStalls() { const T = new Tx(192); oak(T, 0, 0, W, 176, Wd,
 // 12. the parade-yard wall: a banded night sky, a long curtain with two round drum towers, pennon poles
 export function paradeWall() { const T = new Tx(192); for (let y = 0; y < 100; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Sk, 1.4 + Math.floor(y / 14) * 0.5));
   for (let k = 0; k < 5; k++) { const x0 = k * 112 + 6, y0 = 34 + (k % 3) * 14; for (let j = 0; j < 3; j++) T.rect(x0 + j * 6, y0 + j * 4, 56 - j * 12 + (k % 2) * 10, 4, at(E.cloud, 1.6 - j * 0.3)); }
-  bricks(T, 0, 84, W, 192, St, 2.6, { bw: 32, bh: 14, seed: 19 });
+  bricks8(T, 0, 84, W, 192, St, 2.6, { bw: 16, seed: 19 });
   crenels(T, 100, 20, 12, 22, St, 3.2, { seed: 7, courses: 7 }); for (let y = 100; y < 106; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y === 100 ? 4.4 : y < 103 ? 3.4 : 2));
   for (let k = 0; k < 8; k++) { const cx = k * 64 + 48; arch(T, cx, 140, 6, 170, (x, y) => at(Dp, 0.3 + (k % 2 ? 0.6 : 0)), { rise: 7, t: 3, R: St, base: 3.4, n: 4 }); }
   for (const tx of [96, 352]) { const x0 = tx - 24; for (let x = 0; x < 48; x++) { const u = (x + 0.5 - 24) / 24; for (let y = 56; y < 192; y++) { let t = 2.8 + (u > 0.55 ? 1.8 : u > 0.1 ? 0.9 : u > -0.4 ? 0 : u > -0.75 ? -0.8 : -1.5); if ((y - 56) % 13 === 0) t -= 1; else if ((y - 56 + (Math.floor((y - 56) / 13) % 2) * 8 + x * 0) % 1 === 0 && (x + Math.floor((y - 56) / 13) * 11) % 16 === 0) t -= 1; T.px(x0 + x, y, at(St, t)); } }

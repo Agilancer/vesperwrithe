@@ -24,20 +24,21 @@ export const FLOORS = [
     return paint(weather(t, 3, 0.2), EA, { base: 4, joint: 1, top: 1, east: 1, foot: 0, vary: vary3(61, 0.3, 0.7) });
   } },
 
-  { k: 'drill_yard', title: 'Drill-yard sand and cobble', kind: 'floor', paint() {
-    const t = cells(new Tex(64, 64), 5, 6, { seed: 23, gap: 0.9, jit: 0.9, k: 1 });
-    const keep = new Set(); for (let id = 0; id < t.n; id++) if (hash(id, 3, 8) < 0.3) keep.add(id);
-    const im = paint(t, ST, { base: 3, joint: 1, top: 1, east: 1, foot: 1, vary: vary3(9, 0.3, 0.7) });
+  { k: 'drill_yard', title: 'Drill-yard cobbles in sand', kind: 'floor', paint() {
+    // cobbles of three sizes and three stones set in packed sand: a few have been prised out, the ruts and boot-scuffs lie where men marched
+    const t = cells(new Tex(64, 64), 6, 5, { seed: 23, gap: 1.25, jit: 0.95, k: 1.15 });
+    const drop = new Set(); for (let id = 0; id < t.n; id++) if (hash(id, 3, 8) < 0.08) drop.add(id);
+    const stone = (id) => (hash(id, 5, 9) > 0.8 ? HL : ST), lean = (id) => (hash(id, 6, 9) < 0.3 ? -1 : hash(id, 7, 9) > 0.75 ? 1 : 0);
+    const im = paint(t, ST, { base: 3, joint: 1, top: 1, east: 1, foot: 1, vary: (id) => lean(id), ramp: (id) => stone(id) });
+    const isSand = (x, y) => { const q = t.get(x, y); return q < 0 || drop.has(q); };
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      const id = t.get(x, y);
-      if (id >= 0 && keep.has(id)) { const edge = t.get(x - 1, y) !== id || t.get(x, y + 1) !== id; if (edge && !((x + y) % 3)) P(im, x, y, ST[2]); continue; }
-      // sand: two tones in drifted clusters
+      if (!isSand(x, y)) continue;
       const n = Math.sin(((x + 2 * y) / 64) * 6.283 + 0.4) + Math.sin(((3 * x - y) / 64) * 6.283 + 1.1) * 0.9 + Math.sin(((x - 3 * y) / 64) * 6.283) * 0.5;
-      { const nb = [[-1, 0], [0, 1]].some(([a, b]) => { const q = t.get(x + a, y + b); return q >= 0 && keep.has(q) && q !== id; }) ; P(im, x, y, nb ? ST[0] : EA[n > 1.2 ? 5 : n < -1.1 ? 3 : 4]); }
+      const sh = !isSand(x + 1, y) || !isSand(x + 1, y - 1) || !isSand(x, y - 1);
+      P(im, x, y, sh ? EA[2] : EA[n > 1.2 ? 5 : n < -1.1 ? 3 : 4]);
     }
-    // boot-scuffs and a rake's furrows
-    for (const [x, y, l] of [[6, 5, 12], [37, 17, 10], [47, 33, 14], [3, 49, 9], [26, 59, 11], [18, 38, 8]]) for (let s = 0; s < l; s++) { if (Gt(im, x + s, y) === EA[4] || Gt(im, x + s, y) === EA[3] || Gt(im, x + s, y) === EA[5]) { P(im, x + s, y, EA[2]); P(im, x + s, y + 1, EA[5]); } }
-    for (const [x, y] of [[21, 31], [53, 3], [9, 27], [41, 58]]) { blob(im, x, y, 'xxx|xxxx|.xx', EA[3]); blob(im, x + 1, y, 'xx', EA[5]); }
+    // boot-scuffs and a rake's furrows in the open sand
+    for (const [x, y, l] of [[6, 5, 9], [37, 17, 8], [47, 33, 10], [3, 49, 7], [26, 59, 9], [18, 38, 6]]) for (let s = 0; s < l; s++) if (isSand(x + s, y) && isSand(x + s, y + 1)) { P(im, x + s, y, EA[2]); P(im, x + s, y + 1, EA[5]); }
     return im;
   } },
 
@@ -52,58 +53,68 @@ export const FLOORS = [
     return im;
   } },
 
-  { k: 'slate_checker', title: 'Slate checker, grey and black', kind: 'floor', paint() {
+  { k: 'slate_checker', title: 'Slate checker, grey and black, worn', kind: 'floor', paint() {
     const im = new Img(64, 64);
     for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
-      const light = (tx + ty) % 2 === 0, R = light ? ST : IR, b = light ? 4 : 2, x0 = tx * 16, y0 = ty * 16;
+      const light = (tx + ty) % 2 === 0, R = light ? ST : IR, drift = hash(tx, ty, 61) < 0.25 ? -1 : hash(tx, ty, 62) > 0.78 ? 1 : 0, b = (light ? 4 : 2) + drift, x0 = tx * 16, y0 = ty * 16;
       box(im, x0, y0, 16, 16, R, b, { hi: 1, lo: 0, e: 0, w: 0, t: (i, j) => (i === 15 || j === 15 ? -b : 0) });
       rect(im, x0, y0 + 1, 1, 14, idx(R, b + 1)); rect(im, x0 + 15, y0, 1, 16, R[0]); rect(im, x0, y0 + 15, 16, 1, R[0]);
       rect(im, x0 + 1, y0, 14, 1, idx(R, b + 2)); rect(im, x0 + 1, y0 + 1, 1, 13, idx(R, b));
+      // wear: a scuffed patch where feet cross, a bitten corner, a chip on an edge
+      if (hash(tx, ty, 63) < 0.6) { const sx = x0 + 2 + Math.floor(hash(tx, ty, 64) * 8), sy = y0 + 3 + Math.floor(hash(tx, ty, 65) * 8), v = Math.floor(hash(tx, ty, 68) * 3); blob(im, sx, sy, ['xxxx|.xxxxx|..xxx', 'xx|xxxx|xxxxx|.xxx', 'xxxxx|xxxxxx|.xxx'][v], idx(R, b + 1)); blob(im, sx + 1, sy + 1, v === 1 ? 'x|xx' : 'xx', idx(R, b + 2)); }
+      if (hash(tx, ty, 66) < 0.3) { const right = hash(tx, ty, 67) < 0.5; rect(im, right ? x0 + 12 : x0 + 1, y0 + 1, 3, 2, idx(R, b - 1)); P(im, right ? x0 + 13 : x0 + 2, y0 + 3, idx(R, b - 1)); }
     }
+    // hairline cracks across a few tiles
+    const crack = (x, y, pts, c) => { let cx = x, cy = y; for (const [dx, dy] of pts) for (let s = 0; s < Math.max(Math.abs(dx), Math.abs(dy)); s++) { cx += Math.sign(dx); cy += Math.sign(dy); P(im, cx, cy, c); } };
+    crack(21, 3, [[0, 3], [1, 3], [0, 4], [-1, 2]], ST[0]); crack(51, 36, [[0, 4], [-1, 3], [0, 3]], ST[1]); crack(8, 38, [[1, 2], [0, 4], [1, 3]], IR[0]);
     return im;
   } },
 
-  { k: 'plank_floor', title: 'Basket-weave boarding', kind: 'floor', paint() {
-    const im = new Img(64, 64);
-    for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
-      const horiz = (tx + ty) % 2 === 0, x0 = tx * 16, y0 = ty * 16;
-      for (let k = 0; k < 4; k++) {
-        const b = 3 + (hash(tx * 4 + k, ty, 51) < 0.3 ? -1 : hash(tx * 4 + k, ty, 52) > 0.75 ? 1 : 0);
-        if (horiz) { box(im, x0, y0 + k * 4, 16, 4, WD, b, { hi: 1, lo: 1 }); P(im, x0 + 2, y0 + k * 4 + 1, IR[4]); P(im, x0 + 13, y0 + k * 4 + 1, IR[4]); streaks(im, x0 + 3, y0 + k * 4 + 1, 9, 2, WD, b, tx * 17 + ty * 5 + k, 1, { len: [4, 7] }); }
-        else { box(im, x0 + k * 4, y0, 4, 16, WD, b, { hi: 1, lo: 1, e: 1, w: 1 }); P(im, x0 + k * 4 + 1, y0 + 2, IR[4]); P(im, x0 + k * 4 + 1, y0 + 13, IR[4]); streaks(im, x0 + k * 4 + 1, y0 + 3, 2, 9, WD, b, tx * 11 + ty * 7 + k, 1, { v: true, len: [4, 7] }); }
-      }
-    }
+  { k: 'plank_floor', title: 'Oak floorboards, nailed', kind: 'floor', paint() {
+    // eight boards deep, each a different length: butt joints fall at a different place in every row, nails sit at the joints and the grain runs along the boards
+    const rows = [[8, [26, 38], 5], [8, [40, 24], 30], [8, [18, 30, 16], 12], [8, [34, 30], 50], [8, [22, 42], 8], [8, [30, 12, 22], 36], [8, [44, 20], 20], [8, [16, 28, 20], 2]];
+    const t = courses(new Tex(64, 64), rows, { jy: 0 });
+    const im = paint(t, WD, { base: 3, joint: 0, top: 1, east: 0, foot: 1, vary: vary3(55, 0.3, 0.7) });
+    rowsOf(rows, (x0, y0, w, h) => { streaks(im, x0 + 2, y0 + 1, w - 4, 6, WD, 3 + (hash(x0, y0, 56) < 0.3 ? -1 : hash(x0, y0, 57) > 0.7 ? 1 : 0), 200 + x0 + y0 * 3, 2 + (w > 26 ? 1 : 0), { len: [6, 16], dt: [-1, 1] });
+      for (const nx of [x0 + 2, x0 + w - 3]) { P(im, nx, y0 + 2, IR[4]); P(im, nx, y0 + 5, IR[3]); } });
     return im;
   } },
 
-  { k: 'forge_floor', title: 'Forge floor, cracked and glowing', kind: 'floor', paint() {
+  { k: 'forge_floor', title: 'Forge floor, soot-black and cracked', kind: 'floor', paint() {
     const rows = [[22, [30, 34], 10], [21, [22, 20, 22], 44], [21, [38, 26], 26]];
     const t = courses(new Tex(64, 64), rows);
-    const im = paint(t, EA, { base: 4, joint: 1, top: 1, east: 0, foot: 0, vary: vary3(97, 0.25, 0.8) });
-    // cracks wander: a heading that drifts, runs of 2 to 5 steps, one branch; heat in them in three hard bands
-    const crackE = (seed, x, y, heading, steps, branchAt) => {
+    const im = paint(t, EA, { base: 3, joint: 0, top: 1, east: 0, foot: 0, vary: vary3(97, 0.25, 0.8) });
+    // scorch and ash first: soot-black clusters, a pale drift of ash, a stain of rust
+    for (const [x, y, s] of [[8, 30, 'xxxx|xxxxx|.xxxx|..xx'], [41, 6, 'xxx|xxxx|xxxx|.xx'], [28, 54, 'xxxxx|.xxxx|..xx']]) blob(im, x, y, s, EA[1]);
+    for (const [x, y] of [[48, 24], [14, 12], [58, 48]]) { blob(im, x, y, 'xxx|xxxx|.xx', EA[5]); blob(im, x + 1, y, 'xx', EA[4]); }
+    blob(im, 36, 40, 'xx|xxx|xx', RU[0]);
+    // five cracks, no two alike (a long wandering one with a branch, a forked one, two short ones, a hairline); only a dull red shows in them, and a spark of orange in one
+    const crackE = (seed, x, y, heading, steps) => {
       const path = []; let cx = x, cy = y, hd = heading; const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-      for (let n = 0; n < steps; ) { const run = 4 + Math.floor(hash(n, seed, 3) * 6); const [dx, dy] = dirs[((hd % 8) + 8) % 8]; for (let r = 0; r < run && n < steps; r++, n++) { cx += dx; cy += dy; path.push([cx, cy]); }
+      for (let n = 0; n < steps; ) { const run = 3 + Math.floor(hash(n, seed, 3) * 5); const [dx, dy] = dirs[((hd % 8) + 8) % 8]; for (let r = 0; r < run && n < steps; r++, n++) { cx += dx; cy += dy; path.push([cx, cy]); }
         hd = heading + (hash(n, seed, 4) < 0.5 ? -1 : hash(n, seed, 5) < 0.5 ? 0 : 1); }
-      for (const [a, b] of path) { P(im, a - 1, b, FL[0]); P(im, a + 1, b, FL[0]); P(im, a, b - 1, FL[0]); P(im, a, b + 1, FL[0]); }
-      path.forEach(([a, b], i) => { P(im, a, b, FL[2]); if (i % 9 > 2 && i % 9 < 7 && i > 3) P(im, a, b, FL[3]); });
+      for (const [a, b] of path) { P(im, a - 1, b + 1, EA[0]); P(im, a + 1, b - 1, EA[4]); }
+      path.forEach(([a, b], i) => { P(im, a, b, EA[0]); });
       return path; };
-    const main = crackE(1, 4, 8, 1, 46);
-    crackE(2, main[18][0], main[18][1], 3, 20);
-    crackE(3, 58, 52, 5, 30);
-    crackE(4, 22, 40, 0, 11);
+    const heat = (path, from, len, c) => { for (let i = from; i < Math.min(path.length, from + len); i++) P(im, path[i][0], path[i][1], c); };
+    const c1 = crackE(1, 4, 8, 1, 30); heat(c1, 8, 5, FL[0]); heat(c1, 22, 3, FL[0]); heat(c1, 10, 2, FL[1]);
+    const c2 = crackE(2, c1[14][0], c1[14][1], 3, 14); heat(c2, 4, 4, FL[0]);
+    const c3 = crackE(3, 56, 50, 5, 18); heat(c3, 6, 3, FL[0]);
+    crackE(4, 24, 40, 0, 8); const c5 = crackE(5, 44, 12, 2, 11); heat(c5, 3, 3, FL[0]);
     return im;
   } },
 
   { k: 'ember_grating', title: 'Iron grating over embers', kind: 'floor', paint() {
-    const im = canvas(EA, 1);
-    // three coherent embers in every bay: dark red rim, orange body, a yellow heart on the hottest
+    const im = canvas(EA, 0);
+    // every bay is its own: dull coals, grey ash, a few live embers (dim orange, a yellow-orange spot in two bays only), a clinker
     for (let by = 0; by < 4; by++) for (let bx = 0; bx < 4; bx++) {
-      const x0 = bx * 16 + 10, y0 = by * 16 + 9;
-      for (let e = 0; e < 3; e++) {
-        const cx = x0 + 2 + [0, 5, 2][e] + Math.floor(hash(bx, by, 20 + e) * 2), cy = y0 + 2 + [1, 3, 6][e] + Math.floor(hash(bx, by, 30 + e) * 2), rx = [3.4, 3, 3.6][e], ry = [2.4, 2.2, 2.4][e];
-        for (let y = -3; y <= 3; y++) for (let x = -4; x <= 4; x++) { const r = Math.hypot(x / rx, y / ry); if (r > 1) continue; P(im, cx + x, cy + y, r < 0.4 && hash(bx, by, 40 + e) < 0.5 ? FL[3] : r < 0.72 ? FL[2] : FL[0]); }
-      }
+      const x0 = bx * 16 + 9, y0 = by * 16 + 8, kind = Math.floor(hash(bx, by, 20) * 5), jx = (n) => Math.floor(hash(bx, by, 30 + n) * 3), jy = (n) => Math.floor(hash(bx, by, 40 + n) * 3);
+      const lump = (x, y, rows, rim, body, core) => { blob(im, x, y, rows, rim); blob(im, x + 1, y + 1, rows.split('|').slice(1).map((r) => r.slice(1, -1)).join('|'), body); if (core) blob(im, x + 2, y + 1, 'xx', core); };
+      if (kind === 0) { lump(x0 + jx(0), y0 + jy(0), 'xxxxx|xxxxxx|.xxxxx|..xxx', FL[0], FL[1]); lump(x0 + 5 + jx(1), y0 + 4 + jy(1), 'xxxx|xxxxx|.xxx', FL[0], FL[1], hash(bx, by, 9) < 0.3 ? FL[2] : null); }
+      if (kind === 1) { blob(im, x0 + jx(0), y0 + jy(0), 'xxxxx|xxxxxx|xxxxxx|.xxxx', EA[3]); blob(im, x0 + 1 + jx(0), y0 + jy(0), 'xxx', EA[5]); blob(im, x0 + 6 + jx(1), y0 + 5 + jy(1), 'xxx|xxxx|.xx', EA[2]); }
+      if (kind === 2) { lump(x0 + jx(0), y0 + 1 + jy(0), 'xxxxxx|xxxxxxx|.xxxxx', FL[0], EA[3]); blob(im, x0 + 2 + jx(1), y0 + 2 + jy(1), 'xxxx', FL[0]); blob(im, x0 + 5 + jx(2), y0 + 6, 'xxx|xxx', EA[4]); }
+      if (kind === 3) { lump(x0 + jx(0), y0 + jy(0), 'xxxx|xxxxx|xxxxx|.xxx', FL[0], FL[1], hash(bx, by, 11) < 0.35 ? FL[2] : null); blob(im, x0 + 6 + jx(1), y0 + 5 + jy(1), 'xxx|xxxx', EA[3]); blob(im, x0 + 7 + jx(1), y0 + 6 + jy(1), 'xx', FL[0]); }
+      if (kind === 4) { blob(im, x0 + 1 + jx(0), y0 + jy(0), 'xxxxxx|xxxxxxx|xxxxxx|.xxx', EA[2]); blob(im, x0 + 2 + jx(0), y0 + 1 + jy(0), 'xxxx|xxx', EA[4]); blob(im, x0 + 7 + jx(1), y0 + 6, 'xx', FL[0]); }
     }
     for (let y0 = 3; y0 < 64; y0 += 16) { rect(im, 0, y0, 64, 6, (i, j) => (j === 0 ? IR[4] : j === 1 ? IR[3] : j === 5 ? IR[0] : IR[2])); }
     for (let x0 = 5; x0 < 64; x0 += 16) { rect(im, x0, 0, 5, 64, (i, j) => (i === 4 ? IR[1] : i === 3 ? IR[5] : i === 0 ? IR[2] : IR[4])); }

@@ -16,7 +16,7 @@ export function hoarding() { const T = new Tx(192);
     const bx = x0 + 32; for (let j = 0; j < 26; j++) { const w = 5; T.rect(bx - 24 + j * 0.9, 92 + j, w, 1, at(Wd, 2 + (j % 9 === 0 ? 0.6 : 0))); T.rect(bx + 24 - j * 0.9 - w, 92 + j, w, 1, at(Wd, 1.6)); }
     post(T, x0 + 28, 92, 120, 6, Wd, 2); T.rect(x0 + 24, 116, 14, 5, at(Wd, 2.6)); }
   for (let y = 120; y < 192; y++) for (let x = 0; x < W; x++) T.px(x, y, 0);
-  bricks(T, 0, 120, W, 192, St, 1.8, { bw: 32, bh: 12, seed: 47 }); for (let y = 120; y < 124; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y === 120 ? 3.4 : 2.4));
+  bricks8(T, 0, 120, W, 192, St, 1.8, { bw: 16, seed: 47 }); for (let y = 120; y < 124; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y === 120 ? 3.4 : 2.4));
   for (let k = 0; k < 8; k++) { const cx = k * 64 + 32; for (let y = 136; y < 162; y++) for (let x = -2; x < 2; x++) T.px(cx + x, y, at(Dp, 0.2)); for (let x = -5; x < 5; x++) { T.px(cx + x, 146, at(Dp, 0.2)); } }
   sink(T, 156, 192, 2, false); rimLight(T, 1); return T; }
 
@@ -76,7 +76,7 @@ export function siegeSkyline() { const T = new Tx(256), WD = (a) => at(Wd, a);
 
 // 25. garrison rooftops: tiled gables, dormers, chimneys, a bell vane, windows lit below the eaves
 export function garrisonRoofs() { const T = new Tx(192);
-  bricks(T, 0, 150, W, 192, Hl, 1.6, { bw: 32, bh: 10, seed: 51, vary: 1 }); for (const [y, t] of [[150, 3.4], [151, 2.6], [170, 3], [171, 2.2], [172, 0.8], [182, 2.6], [183, 1.8]]) for (let x = 0; x < W; x++) T.px(x, y, at(Hl, t)); for (let y = 184; y < 192; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Hl, 0.8 + ((x + (y > 187 ? 16 : 0)) % 32 < 1 ? -0.6 : 0)));
+  bricks8(T, 0, 150, W, 192, Hl, 1.6, { bw: 16, seed: 51 }); for (const [y, t] of [[150, 3.4], [151, 2.6], [170, 3], [171, 2.2], [172, 0.8], [182, 2.6], [183, 1.8]]) for (let x = 0; x < W; x++) T.px(x, y, at(Hl, t)); for (let y = 184; y < 192; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Hl, 0.8 + ((x + (y > 187 ? 16 : 0)) % 32 < 1 ? -0.6 : 0)));
   const roof = (x0, w, ridge, eave, d = 0) => { for (let x = x0; x < x0 + w; x++) { const half = w / 2, t = 1 - Math.abs(x - (x0 + half)) / half, top = Math.round(eave - (eave - ridge) * (t > 0 ? Math.min(1, t * 1.0) : 0)); for (let y = top; y < eave + 6; y++) { const row = Math.floor((y - top) / 4), off = row % 2 ? 4 : 0, k = (x + off) % 8; let tone = 1.2 + d + (x > x0 + half ? 0.7 : 0); if ((y - top) % 4 === 3) tone -= 1; else if (k === 0) tone -= 0.8; else if ((y - top) % 4 === 0) tone += 0.8; T.px(x, y, at(Ea, tone)); } } for (let x = x0 - 3; x < x0 + w + 3; x++) T.px(x, eave + 6, at(Wd, 1.2)); };
   const wall = (x0, w, eave) => { bricks(T, x0 + 4, eave + 6, x0 + w - 4, 152, Hl, 1.2 + (x0 % 3) * 0.3, { bw: 16, bh: 8, seed: 52 + x0 % 7 }); for (let y = eave + 6; y < 152; y++) T.px(x0 + w - 5, y, at(Hl, 2.4)); for (let x = x0 + 12; x < x0 + w - 10; x += 20) { T.rect(x, eave + 14, 6, 10, at(Dp, 0.4)); if (hash(x, eave, 9) < 0.6) T.rect(x + 1, eave + 16, 4, 7, at(Fl, 1.8 + (hash(x, 1, 1) < 0.3 ? 0.8 : 0))); T.rect(x - 1, eave + 24, 8, 2, at(Wd, 1.6)); } };
   const hs = [[8, 84, 66, 112], [96, 76, 88, 122], [180, 112, 50, 106], [296, 66, 94, 126], [370, 84, 70, 114], [466, 38, 100, 124]]; for (const [x0, w, ridge, eave] of hs) { wall(x0, w, eave); roof(x0, w, ridge, eave, 0); }
@@ -134,19 +134,42 @@ export function portcullisTeeth() { const T = new Tx(160); bricks8(T, 0, 0, W, 1
   plinth8(T, 0, St, 2.8); for (let y = FLOOR; y < 160; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y === FLOOR ? 3.6 : y < FLOOR + 3 ? 2.8 : 1.4 + ((x % 32) < 2 ? -0.6 : 0)));
   rimLight(T, 1); return T; }
 
-// 30. scaffolding in three value planes (pale far, cool mid, warm near) round a treadwheel crane lifting a stone block
+// 30. timber scaffolding in three value planes (dark far, brown mid, warm near): standards, ledgers, boarded lifts with their putlogs, braces and rope lashings, round a treadwheel crane
+//     whose wheel (rim with tread rungs, eight spokes, hub on an axle) turns inside a timber frame and winds the rope up the mast, over the jib, down to a block of stone in tongs
 export function craneScaffold() { const T = new Tx(224);
   for (let x = 0; x < W; x++) for (let y = 212; y < 224; y++) T.px(x, y, at(Ea, y < 213 ? 2.8 : y < 216 ? 1.8 : 0.8));
-  const lattice = (x0, w, y0, y1, pw, R, b, floors, braces) => { post(T, x0, y0, y1, pw, R, b); post(T, x0 + w, y0, y1, pw, R, b); for (const y of floors) { beam(T, x0 - 2, y, x0 + w + pw + 2, Math.max(2, pw - 1), R, b + 0.4); T.rect(x0 + 2, y - 5, 1, 5, at(R, b - 0.6)); T.rect(x0 + w - 2, y - 5, 1, 5, at(R, b - 0.6)); } for (let i = 0; i < floors.length - 1; i++) if (braces) { rod(T, x0 + pw, floors[i] + pw, x0 + w, floors[i + 1], R, b - 0.4, Math.max(1, pw - 2)); rod(T, x0 + w, floors[i] + pw, x0 + pw, floors[i + 1], R, b - 0.4, Math.max(1, pw - 2)); } };
-  for (let k = 0; k < 8; k++) lattice(k * 64 + 6, 44, 96, 214, 3, Sk, 3, [100, 140, 180], true);
-  for (let k = 0; k < 4; k++) { const x0 = k * 128 + 10; lattice(x0, 56, 40, 214, 5, Dp, 3, [44, 90, 136, 182], true); for (let j = 0; j < 7; j++) T.rect(x0 + 24, 136 + j * 11, 14, 2, at(Dp, 3.6)); post(T, x0 + 24, 136, 214, 2, Dp, 3.4); post(T, x0 + 38, 136, 214, 2, Dp, 3.4); }
+  const lash = (x, y) => { T.rect(x - 1, y - 1, 3, 3, at(Rg, 1.4)); T.rect(x - 1, y, 3, 1, at(Rg, 2.4)); };
+  const pole = (x, y0, y1, th, b) => { for (let y = y0; y < y1; y++) for (let i = 0; i < th; i++) T.px(x + i, y, at(Wd, b + (i === 0 ? -0.9 : i === th - 1 ? 0.9 : 0.1))); };
+  const scaffold = (x0, w, y0, y1, th, b, lifts, ladder) => { pole(x0, y0, y1, th, b); pole(x0 + w, y0, y1, th, b);
+    lifts.forEach((y, i) => { beam(T, x0 - 2, y, x0 + w + th + 2, Math.max(2, th - 1), Wd, b + 0.5);                                                // the ledger; a boarded lift with putlog ends under it
+      T.rect(x0 - 2, y - 3, w + th + 4, 3, at(Wd, b + 1)); T.rect(x0 - 2, y - 3, w + th + 4, 1, at(Wd, b + 1.8)); for (let x = x0 + 10; x < x0 + w; x += 18) T.rect(x, y - 3, 1, 3, at(Wd, b - 1));
+      for (const px of [x0 + th + 4, x0 + w - 8]) T.rect(px, y + th - 1, th + 1, th + 1, at(Wd, b - 0.4)); lash(x0 + Math.floor(th / 2), y + 1); lash(x0 + w + Math.floor(th / 2), y + 1);
+      if (th >= 3) { T.rect(x0, y - 16, w + th, 1, at(Wd, b + 0.6)); T.rect(x0 + Math.floor(w / 2), y - 15, 1, 12, at(Wd, b)); }                                // guard rail and a post
+      if (i < lifts.length - 1) { const yn = lifts[i + 1]; if (i % 2 === 0) rod(T, x0 + th, y + th, x0 + w, yn - 3, Wd, b - 0.4, Math.max(1, th - 1)); else rod(T, x0 + w, y + th, x0 + th, yn - 3, Wd, b - 0.4, Math.max(1, th - 1)); } });
+    if (ladder) { const lx = x0 + Math.floor(w / 2) - 7; pole(lx, lifts[2] - 3, y1, 2, b + 1); pole(lx + 12, lifts[2] - 3, y1, 2, b + 1); for (let y = lifts[2]; y < y1 - 3; y += 6) T.rect(lx + 2, y, 10, 1, at(Wd, b + 1.4)); } };
+  for (let k = 0; k < 8; k++) scaffold(k * 64 + 6, 44, 96, 214, 2, 1.1, [100, 140, 180], false);
+  for (let k = 0; k < 4; k++) if (k !== 2) scaffold(k * 128 + 10, 56, 40, 214, 4, 2.2, [44, 90, 136, 182], k === 0);
   rimLight(T, 1);
-  const cx = 336; for (let y = 4; y < 214; y++) { T.rect(cx - 2, y, 5, 1, at(Wd, y < 30 ? 2.8 : 2.2)); T.px(cx + 2, y, at(Wd, 3.4)); }
-  rod(T, cx - 54, 44, cx, 6, Wd, 2.4, 4); rod(T, cx, 6, cx + 100, 24, Wd, 2.6, 5); rod(T, cx - 10, 40, cx + 60, 15, Wd, 1.8, 2); T.rect(cx + 94, 22, 8, 8, at(Ir, 3.2));
-  T.ellipse(cx - 30, 160, 34, 34, (x, y, u, v) => (Math.hypot(u, v) > 0.82 ? at(Wd, 2.2 + (u > 0.3 ? 1 : 0) - (v > 0.5 ? 0.6 : 0)) : Math.hypot(u, v) < 0.12 ? at(Ir, 3) : 0));
-  for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4 + 0.2; rod(T, cx - 30, 160, cx - 30 + Math.cos(an) * 30, 160 + Math.sin(an) * 30, Wd, 2, 2); }
-  for (let j = 30; j < 100; j++) { T.px(cx + 98, j, at(Rg, 3)); T.px(cx + 99, j, at(Rg, 2)); }
-  T.rect(cx + 88, 100, 22, 8, at(Ir, 3)); T.rect(cx + 88, 100, 22, 1, at(Ir, 4.6)); for (let y = 108; y < 142; y++) for (let x = cx + 80; x < cx + 118; x++) T.px(x, y, at(St, 2.4 + (x > cx + 108 ? 1 : 0) + (y < 111 ? 1 : 0) + ((y - 108) % 17 === 16 ? -0.8 : 0)));
-  for (const x of [150, 492]) { post(T, x, 60, 214, 9, Wd, 2.6); T.rect(x - 4, 100, 17, 4, at(Wd, 3)); T.rect(x - 4, 150, 17, 4, at(Wd, 3)); for (let j = 0; j < 9; j++) T.rect(x + 12, 110 + j * 11, 2, 1, at(Rg, 2.6)); }
-  for (let x = 150; x < 160; x++) T.rect(x, 60, 1, 1, at(Wd, 3.6));
+  // the near plane: two heavy standards with a ledger and lashings, and the crane
+  for (const x of [150, 492]) { oak(T, x, 60, x + 9, 214, Wd, 2.8, { pw: 9, seed: 5, knots: false }); beam(T, x - 6, 100, x + 15, 5, Wd, 3.4); beam(T, x - 6, 150, x + 15, 5, Wd, 3.4); for (const y of [101, 151]) { lash(x + 2, y); lash(x + 7, y); } }
+  const HX = 300, HY = 174, R = 36, LX = 254, MX = 338, MY = 6;
+  oak(T, LX, 128, LX + 8, 214, Wd, 2.8, { pw: 8, seed: 7, knots: false }); beam(T, LX - 2, 124, MX + 10, 7, Wd, 3.4); T.rect(LX - 4, 212, MX - LX + 18, 3, at(Wd, 2)); T.rect(LX - 4, 212, MX - LX + 18, 1, at(Wd, 3.4));      // left post, cap beam and sill
+  beam(T, LX + 8, HY - 3, MX, 6, Wd, 2.2);                                                                                                                                                       // the bearing beam behind the wheel
+  oak(T, MX, MY, MX + 8, 214, Wd, 3, { pw: 8, seed: 8, knots: false });                                                                                                                      // the mast
+  rod(T, MX + 4, MY + 4, LX + 4, 128, Wd, 2.4, 3);                                                                                                                                                  // the backstay to the left post
+  rod(T, MX + 8, 62, MX + 52, 20, Wd, 3, 3);                                                                                                                                                         // a strut under the jib
+  rod(T, MX + 4, 24, MX + 112, 8, Wd, 3, 5);                                                                                                                                                         // the jib
+  T.ellipse(MX + 4, MY + 2, 5, 5, (x, y, u, v) => (Math.hypot(u, v) > 0.35 ? at(Ir, 2.6 + (u + v < 0 ? -0.6 : 1.2)) : at(Dp, 0.4))); T.ellipse(MX + 112, 9, 4, 4, (x, y, u, v) => (Math.hypot(u, v) > 0.35 ? at(Ir, 2.6 + (u + v < 0 ? -0.6 : 1.2)) : at(Dp, 0.4)));
+  // the wheel: rim of tread rungs, eight spokes, hub and its drum, axle cap
+  T.ellipse(HX, HY, R, R, (x, y, u, v) => { const d = Math.hypot(u, v); if (d > 0.86) { const a = Math.atan2(y - HY, x - HX), rung = Math.abs(((a / (Math.PI / 12)) % 1 + 1) % 1 - 0.5) < 0.08; return rung ? at(Wd, 0.8) : at(Wd, d > 0.96 ? 1.2 : 2.6 + (u > 0.3 && v < 0.4 ? 1.2 : 0) - (v > 0.5 ? 0.6 : 0)); } return 0; });
+  for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4 + 0.2; rod(T, HX, HY, HX + Math.cos(an) * (R - 6), HY + Math.sin(an) * (R - 6), Wd, 2.6, 3); }
+  T.ellipse(HX, HY, 8, 8, (x, y, u, v) => at(Wd, 2.2 + (u > 0.2 && v < 0 ? 1.4 : 0) - (v > 0.5 ? 0.8 : 0))); T.ellipse(HX, HY, 3, 3, (x, y, u, v) => at(Ir, 3 + (u + v < 0 ? 1 : -0.4)));
+  for (let j = 0; j < 4; j++) T.rect(HX - 8, HY - 6 + j * 4, 16, 1, at(Rg, 2 - (j % 2) * 0.6));                                                                                            // rope wound on the drum
+  // the rope: from the drum up past the mast, over the head sheave, along the jib, over the jib sheave and down to the tongs
+  for (let t = 0; t <= 1; t += 0.01) { const x = Math.round(HX + 6 + (MX - 3 - HX - 6) * t), y = Math.round(HY - 6 + (130 - HY + 6) * t); T.px(x, y, at(Rg, 2.8)); T.px(x + 1, y, at(Rg, 1.4)); }
+  for (let y = MY + 6; y < 130; y++) { T.px(MX - 3, y, at(Rg, 2.8)); T.px(MX - 2, y, at(Rg, 1.4)); }
+  for (let x = MX + 6; x < MX + 112; x++) { const y = Math.round(MY + 5 + (x - MX - 6) * (2 / 106)) - 3; T.px(x, y, at(Rg, 2.8)); }
+  for (let y = 14; y < 92; y++) { T.px(MX + 111, y, at(Rg, 3)); T.px(MX + 112, y, at(Rg, 1.8)); }
+  T.rect(MX + 106, 90, 14, 3, at(Ir, 3)); T.rect(MX + 106, 90, 14, 1, at(Ir, 4.6)); rod(T, MX + 106, 93, MX + 104, 104, Ir, 2.8, 2); rod(T, MX + 120, 93, MX + 122, 104, Ir, 2.8, 2);                  // hook and tongs
+  for (let y = 104; y < 134; y++) for (let x = MX + 100; x < MX + 128; x++) T.px(x, y, at(St, 3.4 + (x > MX + 118 ? 1.2 : x < MX + 103 ? -0.8 : 0) + (y < 107 ? 1.2 : 0) + ((y - 104) % 15 === 14 ? -1.4 : 0) + (y === 119 ? -1 : 0)));                  // the dressed block, 28 x 30
   return T; }

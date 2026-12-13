@@ -1,15 +1,22 @@
 // Armoury scenery, floor props II: lances and standards, the forge's fittings, the gate's warning.
-import { Img, Shape, render, stamp, sphere, chainV, cord, planks, bellG, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, WA, DP, BR, Rp, Hy, Pl, OL, done, box, cyl, cylH, ball, flat, mk, mail, pole, studs } from './_scenery_kit.mjs';
+import { Img, Shape, render, stamp, sphere, chainV, cord, planks, bellG, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, WA, DP, BR, Rp, Hy, Pl, OL, done, box, cyl, cylH, ball, flat, mk, mail, pole, studs, CAP, WANT, GB, Bn, Mi } from './_scenery_kit.mjs';
 
-// a tourney lance in its stand: vamplate, red and gold barber-pole paint, a pennon
+// a tourney lance in its stand: a steel head, a funnel vamplate, a grip, spiral paint, a pennon (drawn to the 72 px cap)
 function lanceStand() {
-  const img = new Img(22, 64), sh = new Shape(22, 64); sh.rect(3, 57, 16, 3, 1); sh.rect(5, 60, 3, 4, 1); sh.rect(14, 60, 3, 4, 1); sh.rect(5, 50, 2, 8, 1); sh.rect(15, 50, 2, 8, 1);
-  sh.rect(10, 8, 3, 50, 2); sh.poly([[10, 0], [13, 0], [14, 8], [9, 8]], 3); sh.poly([[7, 30], [16, 30], [15, 38], [8, 38]], 3);
-  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: box(S, 3) });
-  for (let y = 11; y < 49; y++) for (let x = 10; x < 13; x++) if (Math.floor((y + (x - 10)) / 4) % 2 === 0) img.px(x, y, (x === 12 ? CP[3] : CP[2])); else img.px(x, y, x === 12 ? G[3] : G[2]);
-  for (let y = 0; y < 3; y++) img.px(11, 1 + y, S[4]); sphere(img, 11.5, 33, 0.1, S, 1); for (let y = 31; y < 37; y++) img.px(11, y, S[2]);
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 9 - j; i++) if (i < 8 - j * 0.6) img.px(13 + i, 12 + j + (i >> 2), idx(CP, j < 2 ? 4 : i > 4 ? 2 : 3)); for (let i = 1; i < 6; i++) img.px(13 + i, 14, G[3]);
-  for (let x = 4; x < 19; x++) img.px(x, 58, I[x > 12 ? 3 : 2]); return done(img);
+  const H = Math.min(WANT.lance, CAP), img = new Img(26, H), sh = new Shape(26, H), yb = H - 9;
+  sh.rect(3, yb, 20, 4, 1); sh.rect(5, yb + 4, 3, 5, 1); sh.rect(18, yb + 4, 3, 5, 1);                          // a foot block with a socket for the butt
+  sh.rect(5, yb - 14, 3, 14, 1); sh.rect(18, yb - 14, 3, 14, 1); sh.rect(5, yb - 16, 16, 3, 1);                   // two uprights and a cross-bar with a notch for the shaft
+  sh.rect(12, 10, 3, yb - 10, 2);
+  sh.poly([[13.5, 0], [15.5, 5], [15.5, 9], [11.5, 9], [11.5, 5]], 3);
+  const vy = yb - 30; sh.poly([[8, vy], [19, vy], [16, vy + 7], [11, vy + 7]], 3);
+  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: box(S, 2) });
+  for (let y = 12; y < vy; y++) for (let x = 12; x < 15; x++) { const band = Math.floor((y + (x - 12)) / 4) % 2 === 0; img.px(x, y, band ? (x === 14 ? CP[2] : CP[1]) : (x === 14 ? Bn[2] : Bn[1])); }   // spiral paint
+  for (let y = vy + 7; y < vy + 17; y++) for (let x = 12; x < 15; x++) img.px(x, y, Lt[x === 14 ? 4 : x === 12 ? 2 : 3]);                                                      // the grip
+  for (let x = 8; x < 19; x++) img.px(x, vy, S[x > 14 ? 3 : 2]); for (let x = 12; x < 16; x++) img.px(x, vy + 6, S[1]);                                                           // the funnel's lip and its dark throat
+  for (let y = 9; y < 12; y++) { img.px(12, y, I[4]); img.px(13, y, I[4]); img.px(14, y, I[3]); }
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 10 - j; i++) if (i < 9 - j * 0.7) img.px(15 + i, 13 + j + (i >> 2), idx(CP, j < 2 ? 3 : i > 5 ? 1 : 2)); for (let i = 1; i < 8; i++) img.px(15 + i, 14, Bn[1]);   // the pennon, swallow-tailed
+  for (let x = 6; x < 21; x++) img.px(x, yb - 15, Wd[5]); for (let x = 4; x < 22; x++) img.px(x, yb + 1, I[x > 12 ? 3 : 2]);
+  return done(img);
 }
 // a standard-bearer's pole: a gilt bell finial, a red cloth with the bell, the butt shod in iron, a cross-tree
 function standardPole() {
@@ -26,14 +33,21 @@ function bellows() {
   for (let x = 6; x < 26; x += 4) for (let y = 11; y < 16; y++) img.px(x, y, Lt[1]); for (let y = 8; y < 16; y++) for (let x = 10; x < 24; x += 7) if (sh.get(x, y) === 1) img.px(x + 1, y, Lt[4]);
   for (let y = 6; y < 17; y += 3) { img.px(5, y, I[4]); img.px(25, y - 2, I[4]); } return done(img);
 }
-// a slack tub (the smith's cooling water) with a hot bar plunged in, steam going up
+// a slack tub: the smith's cooling water at level in a hooped tub, a quenched blade leant in it, a haze of steam
 function slackTub() {
-  const img = new Img(30, 44), sh = new Shape(30, 44); sh.turn(14, [[26, 11], [32, 12], [42, 10], [43, 10]], 1); sh.line(19, 28, 27, 14, 2, 2);
-  render(img, sh, { 1: cyl(Wd, 3, { tone: (x) => (x % 5 === 2 ? -1 : 0) }), 2: box(I, 3) });
-  for (const y of [31, 40]) for (let x = 0; x < 30; x++) if (sh.get(x, y) === 1) img.px(x, y, I[x > 17 ? 3 : 2]); for (let x = 4; x < 25; x++) { img.px(x, 27, x > 17 ? E.glass[2] : WA[2]); img.px(x, 28, WA[1]); }
-  for (let y = 12; y < 28; y++) { const x = 19 + Math.round((28 - y) * 0.5); if (y > 20) { img.px(x, y, FL[y > 24 ? 4 : 3]); img.px(x + 1, y, FL[2]); } }
-  const puff = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r - 1; x <= r + 1; x++) if (x * x / ((r + 1) * (r + 1)) + y * y / (r * r) <= 1 && !img.a(cx + x, cy + y)) img.px(cx + x, cy + y, E.mist[x > 0 && y < 1 ? 2 : x > -1 ? 1 : 0]); };
-  puff(15, 21, 3); puff(13, 14, 4); puff(17, 7, 3); puff(14, 2, 2); return done(img);
+  const img = new Img(34, 44), sh = new Shape(34, 44), y0 = 24;
+  sh.poly([[3, y0], [29, y0], [30, 43], [2, 43]], 1); sh.line(15, 24, 24, 5, 2, 2);                         // the tub (slightly tapered), the blade
+  render(img, sh, { 1: cyl(Wd, 3, { tone: (x) => (x % 5 === 2 ? -1 : 0) }), 2: box(S, 2) });
+  for (const y of [28, 33, 40]) for (let x = 0; x < 34; x++) if (sh.get(x, y) === 1) img.px(x, y, I[x > 18 ? 3 : 2]);       // three hoops
+  for (let x = 3; x < 30; x++) { img.px(x, 22, Wd[x > 18 ? 5 : 4]); img.px(x, 23, Wd[3]); }                                 // the far rim, lit
+  for (let x = 4; x < 29; x++) { img.px(x, 24, x > 20 ? WA[3] : WA[2]); img.px(x, 25, WA[x % 9 < 3 ? 3 : 2]); img.px(x, 26, WA[1]); }   // the water, level, three bands deep
+  for (let x = 6; x < 25; x += 8) { img.px(x, 24, E.glass[2]); img.px(x + 1, 24, E.glass[2]); }
+  for (let x = 3; x < 30; x++) img.px(x, 27, Wd[x > 18 ? 4 : 2]);                                                        // the near rim over the water
+  for (let y = 6; y < 22; y++) { const x = 15 + Math.round((24 - y) * 0.5); img.px(x, y, S[y > 20 ? 1 : 2]); img.px(x + 1, y, S[y > 20 ? 2 : 3]); }  // the blade's flat face, the spine lit
+  for (let y = 4; y < 8; y++) { img.px(24, y, Rg[2]); img.px(25, y, Rg[3]); }                                             // the tang, wrapped in rag
+  for (const [x, y] of [[16, 25], [17, 24]]) img.px(x, y, E.glass[1]);
+  for (let y = 21; y > 5; y--) { const k = 21 - y, cx = Math.round(12 - k * 0.3), hw = 1 + (k >> 2), dens = 0.95 - k * 0.04; for (let x = cx - hw; x <= cx + hw; x++) if ((x + y) % 2 === 0 && hash(x, y, 41) < dens) img.px(x, y, Mi[k < 9 ? 2 : 1]); }   // haze: a dither of the mist ramp, thinning as it rises and drifts
+  return done(img);
 }
 // charcoal: split sacks, a mound of black lumps
 function charcoalHeap() {

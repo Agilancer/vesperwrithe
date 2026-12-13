@@ -1,13 +1,22 @@
 // Armoury scenery, wall pieces: things hung, nailed, racked and shackled to the back wall.
 import { Img, Shape, render, stamp, sphere, chainV, chainS, cord, planks, bellG, flame, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, WA, DP, BR, Rp, Hy, Pl, OL, done, box, cyl, cylH, ball, flat, mk, mail, pole, studs } from './_scenery_kit.mjs';
 const GB = Z.gambeson;
-// a quilted gambeson on an iron hook, its arms hanging
+// a quilted gambeson hung by its collar from an iron hook: shoulders, two sleeves with cuffs, a laced front and a skirt
 function gambesonHook() {
-  const img = new Img(28, 36), sh = new Shape(28, 36); sh.poly([[8, 4], [20, 4], [24, 8], [26, 24], [21, 26], [20, 34], [8, 34], [7, 26], [2, 24], [4, 8]], 1);
-  render(img, sh, { 1: cylH(GB, 1, { tone: (x, y) => (((x + 1) % 4 === 0 || y % 5 === 2) ? -1 : 0) }) });
-  for (let y = 5; y < 33; y += 5) for (let x = 5; x < 24; x += 4) if (sh.get(x, y) === 1) img.px(x, y, GB[x > 14 ? 4 : 3]);
-  for (let x = 11; x < 18; x++) for (let y = 4; y < 7; y++) img.px(x, y, DP[1]); for (let y = 8; y < 34; y++) if (sh.get(14, y) === 1 && y % 3 === 0) img.px(14, y, Lt[3]); for (let y = 8; y < 32; y += 4) img.px(14, y, G[2]);
-  for (let y = 24; y < 27; y++) { img.px(3, y, GB[1]); img.px(25, y, GB[1]); } stamp(img, ['.ii.', 'i..i', 'i...'], { i: I[4] }, 12, 0); img.px(14, 1, I[5]); return done(img);
+  const img = new Img(28, 42), sh = new Shape(28, 42), Y = (pts) => pts.map(([x, y]) => [x, y + 4]);
+  sh.poly(Y([[8, 7], [20, 7], [20, 30], [22, 37], [6, 37], [8, 30]]), 1);                                      // the body and its flared skirt
+  sh.poly(Y([[3, 8], [9, 6], [8, 29], [3, 31], [1, 29]]), 2); sh.poly(Y([[19, 6], [25, 8], [27, 29], [25, 31], [20, 29]]), 2);   // two sleeves
+  sh.poly(Y([[10, 2], [18, 2], [20, 7], [8, 7]]), 3);                                                          // the stand collar
+  render(img, sh, { 1: cylH(GB, 3, { tone: (x, y) => 0 }), 2: cyl(GB, 3), 3: box(GB, 3) });
+  const sleeve = (x0, x1) => { for (let y = 12; y < 34; y += 4) for (let x = x0; x <= x1; x++) if (sh.get(x, y - 4) === 2) img.px(x, y - 4, GB[1]); for (let y = 32; y < 35; y++) for (let x = x0 - 1; x <= x1 + 1; x++) if (sh.get(x, y - 4) === 2) img.px(x, y - 4, GB[y === 32 ? 4 : 1]); };
+  sleeve(1, 9); sleeve(19, 27);                                                                                  // quilted rings round the arms, a bound cuff
+  for (const x of [11, 17]) for (let y = 11; y < 40; y++) if (sh.get(x, y) === 1) img.px(x, y, GB[y % 5 === 2 ? 3 : 1]);                                 // the quilting channels of the body, stitched
+  for (let y = 11; y < 41; y++) if (sh.get(14, y) === 1) img.px(14, y, y % 4 < 2 ? GB[1] : Lt[3]);                                                      // the front opening, laced
+  for (const x of [8, 20]) for (let y = 12; y < 34; y++) if (sh.get(x, y) === 1 && sh.get(x + (x < 14 ? -1 : 1), y) === 2) img.px(x, y, GB[0]);         // the gap under each arm
+  for (let x = 11; x < 18; x++) for (let y = 6; y < 9; y++) if (x > 12 && x < 16 && y < 8) img.px(x, y, DP[1]); else if (y === 6 && sh.get(x, y) === 3) img.px(x, y, GB[4]);       // the neck opening and the collar's lit edge
+  for (let x = 6; x < 23; x++) if (sh.get(x, 40) === 1) img.px(x, 40, GB[4 - (x < 12 ? 2 : 0)]);
+  stamp(img, ['.ii.', 'i..i', 'i..i'], { i: I[4] }, 12, 0); img.px(13, 3, I[5]); img.px(14, 3, I[3]); img.px(15, 4, I[2]);                                  // the hook's curl over the collar
+  return done(img);
 }
 // a pair of gauntlets hung by their cuffs from a nail
 function gauntletNail() {
@@ -48,10 +57,15 @@ function bellPull() {
   render(img, sh, { 1: box(I, 3), 2: ball(BR, 4) }); img.px(10, 14, I[2]); img.px(10, 15, BR[3]); for (let y = 15; y < 38; y++) { img.px(10, y, Rg[y % 2 ? 3 : 2]); img.px(11, y, Rg[y % 2 ? 1 : 3]); }
   stamp(img, ['.GG.', 'gGGg', 'gGGg', '.CC.', 'CCCC', 'CcCc', 'CcCc', 'C..C'], { G: G[4], g: G[2], C: CP[3], c: CP[2] }, 8, 37); for (let y = 6; y < 12; y++) img.px(9, y, BR[2 + (y < 9 ? 3 : 0)]); img.px(6, 7, BR[5]); img.px(7, 6, BR[6]); return done(img);
 }
-// a signal horn of horn and brass on a wall bracket
+// a signal horn of horn and brass, lying across an oak batten in two iron bands nailed to it
 function signalHorn() {
-  const img = new Img(36, 22), sh = new Shape(36, 22); sh.curve([[2, 6], [10, 14], [22, 14], [32, 6]], 1, 3); sh.ell(32, 5, 3, 4, 1); sh.rect(1, 3, 4, 4, 2); sh.rect(10, 16, 3, 5, 3); sh.rect(22, 16, 3, 5, 3); sh.rect(9, 14, 5, 2, 3); sh.rect(21, 14, 5, 2, 3);
-  render(img, sh, { 1: cylH(Z.bone, 2), 2: box(G, 3), 3: box(I, 3) }); for (const x of [8, 18, 28]) for (let y = 0; y < 22; y++) if (sh.get(x, y) === 1 && y > 3 && Math.abs(y - 11) < 8) { img.px(x, y, G[3]); } for (let i = 0; i < 3; i++) img.px(31 + i, 2, DP[0]); img.px(32, 6, DP[1]); img.px(31, 6, DP[0]); cord(img, 4, 8, 15, 14, CP, 2, 2); return done(img);
+  const img = new Img(40, 24), sh = new Shape(40, 24); sh.rect(5, 15, 30, 5, 3); sh.curve([[3, 7], [11, 13], [24, 13], [35, 6]], 1, 3); sh.ell(35, 6, 3, 4, 1); sh.rect(1, 4, 4, 4, 2);
+  render(img, sh, { 1: cylH(Z.bone, 2), 2: box(BR, 3), 3: box(Wd, 2, { hi: 1 }) });
+  for (const x of [9, 17, 28]) for (let y = 0; y < 24; y++) if (sh.get(x, y) === 1) img.px(x, y, BR[x > 20 ? 4 : 3]);                                          // brass rings on the horn
+  for (const x of [12, 25]) { for (let y = 10; y < 19; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[4]); } img.px(x, 19, I[5]); img.px(x + 1, 11, I[5]); }    // an iron band over the horn, nailed into the batten
+  for (let x = 6; x < 34; x += 7) img.px(x, 16, Wd[1]);
+  for (let i = 0; i < 3; i++) img.px(34 + i, 3, DP[0]); img.px(35, 6, DP[1]); img.px(34, 6, DP[0]);
+  return done(img);
 }
 // a board of hooks hung with chain: a heavy iron plate, links in swags, a dangling hook
 function chainHooks() {

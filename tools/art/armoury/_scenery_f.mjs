@@ -1,12 +1,16 @@
 // Armoury scenery, round 2: larger and newer pieces replacing the specks and the repeats.
-import { Img, Shape, render, stamp, sphere, chainV, chainS, cord, planks, bellG, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, WA, DP, BR, Rp, Hy, Pl, OL, done, box, cyl, cylH, ball, flat, mk, mail, pole, studs } from './_scenery_kit.mjs';
-const GB = Z.gambeson;
-// a wide tub of loose mail rings, a wire brush laid across
+import { Img, Shape, render, stamp, sphere, chainV, chainS, cord, planks, bellG, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, WA, DP, BR, Rp, Hy, Pl, OL, done, box, cyl, cylH, ball, flat, mk, mail, pole, studs, CAP, WANT, GB, Bn, Mi, mailPatch } from './_scenery_kit.mjs';
+// a wide tub of loose mail rings: a heap of ring clusters over the rim, a wire brush laid across
 function mailRingTub() {
-  const img = new Img(40, 24), sh = new Shape(40, 24); sh.turn(19, [[8, 18], [14, 19], [22, 17], [23, 17]], 1); sh.ell(19, 8, 17, 4, 2); sh.line(30, 3, 38, 12, 3, 2);
-  render(img, sh, { 1: cyl(Wd, 3, { tone: (x) => (x % 6 === 2 ? -1 : 0) }), 2: ball(Hm, 3), 3: box(Lt, 3) });
-  for (let y = 5; y < 12; y++) for (let x = 3; x < 36; x += 1) if (sh.get(x, y) === 2 && ((x >> 1) + (y >> 1)) % 2 === 0) img.px(x, y, Hm[x > 20 ? 5 : 4]); for (let y = 5; y < 11; y++) for (let x = 3; x < 36; x++) if (sh.get(x, y) === 2 && ((x >> 1) + (y >> 1)) % 2 === 1) img.px(x, y, Hm[x > 20 ? 3 : 2]);
-  for (const y of [13, 20]) for (let x = 0; x < 40; x++) if (sh.get(x, y) === 1) img.px(x, y, I[x > 24 ? 4 : 3]); for (let k = 0; k < 4; k++) img.px(33 + k, 7 + k, Wd[1]); return done(img);
+  const img = new Img(40, 26), sh = new Shape(40, 26);
+  sh.turn(19, [[11, 17], [13, 18], [21, 17], [24, 16], [25, 16]], 1); sh.poly([[3, 12], [6, 7], [12, 3], [23, 2], [31, 5], [35, 12]], 2); sh.line(30, 6, 38, 14, 3, 2);
+  render(img, sh, { 1: cyl(Wd, 3, { tone: (x) => (x % 6 === 2 ? -1 : 0) }), 3: box(Lt, 3) });
+  for (let y = 2; y < 13; y++) for (let x = 3; x < 36; x++) if (sh.get(x, y) === 2) img.px(x, y, Hm[1]);
+  mailPatch(img, 3, 2, 36, 13, Hm, 3, (x, y) => sh.get(x, y) === 2);
+  for (let x = 5; x < 34; x++) if (sh.get(x, 12) === 2 || sh.get(x, 11) === 2) img.px(x, 12, Hm[1]);
+  for (const y of [15, 22]) for (let x = 0; x < 40; x++) if (sh.get(x, y) === 1) img.px(x, y, I[x > 24 ? 4 : 3]);
+  for (let x = 3; x < 36; x++) if (sh.get(x, 11) === 1) img.px(x, 11, Wd[x > 20 ? 5 : 4]);
+  return done(img);
 }
 // a big coil of hemp rope, two turns thick
 function ropeCoil() {
@@ -35,12 +39,18 @@ function saddleRack() {
   for (let x = 6; x < 20; x += 2) { img.px(x, 12, Lt[5]); } for (let x = 24; x < 37; x += 2) img.px(x, 26, Lt[5]); for (let y = 12; y < 20; y += 3) img.px(18, y, G[2]); for (let y = 26; y < 34; y += 3) img.px(36, y, G[2]);
   for (let k = 0; k < 6; k++) { img.px(14 + k, 1 + (k * k >> 2), Lt[2]); img.px(14 + k, 2 + (k * k >> 2), Lt[1]); } stamp(img, ['.ii.', 'i..i', '.ii.'], { i: G[3] }, 22, 3); for (let y = 3; y < 8; y++) img.px(13, y, Lt[3]); return done(img);
 }
-// a tripod brazier: three iron legs, a bowl of coals; the flame is the game's
+// a tripod brazier gone cold: three iron legs, a bowl heaped with grey ash and black charcoal ends, a poker laid across the rim
 function brazierTripod() {
   const img = new Img(34, 46), sh = new Shape(34, 46); sh.line(7, 45, 14, 20, 1, 2); sh.line(27, 45, 20, 20, 1, 2); sh.line(17, 45, 17, 20, 1, 2); sh.ring(17, 38, 7, 8.5, 1, 0.3, 2.8); sh.turn(17, [[14, 15], [18, 12], [22, 6], [23, 4]], 2);
-  render(img, sh, { 1: box(I, 3), 2: cyl(I, 3) });
-  for (let x = 4; x < 31; x++) { img.px(x, 14, I[x > 20 ? 5 : 4]); } for (let x = 5; x < 30; x++) { img.px(x, 15, x % 4 < 2 ? FL[1] : Ea[3]); img.px(x, 16, x % 5 < 2 ? FL[2] : Ea[2]); } for (let y = 17; y < 22; y += 2) for (let x = 12; x < 23; x += 3) img.px(x, y, I[2]);
-  for (const x of [6, 28]) { img.px(x, 13, I[5]); img.px(x, 12, I[4]); } return { img: done(img), flames: [[17, 13]] };
+  sh.poly([[6, 14], [9, 10], [15, 8], [22, 8], [27, 11], [29, 14]], 3);
+  render(img, sh, { 1: box(I, 3), 2: cyl(I, 3), 3: cylH(Bn, 1, { tone: (x, y) => (y > 11 ? -1 : 0) }) });
+  for (let x = 4; x < 31; x++) img.px(x, 14, I[x > 20 ? 5 : 4]);
+  for (const [x, y, w] of [[10, 10, 3], [16, 8, 4], [22, 11, 3], [13, 12, 3]]) { for (let i = 0; i < w; i++) { img.px(x + i, y, Ea[i === w - 1 ? 2 : 1]); img.px(x + i, y + 1, Ea[0]); } }   // charcoal ends in the ash
+  for (let x = 9; x < 27; x++) img.px(x, 9 + (x > 20 ? 1 : 0), Bn[x > 18 ? 2 : 1]);
+  for (let y = 17; y < 22; y += 2) for (let x = 12; x < 23; x += 3) img.px(x, y, I[2]);
+  for (const x of [6, 28]) { img.px(x, 13, I[5]); img.px(x, 12, I[4]); }
+  for (let i = 0; i < 14; i++) { img.px(20 + i, 14 - (i >> 2), Wd[i % 5 === 4 ? 2 : 4]); }                                      // the poker
+  return done(img);
 }
 // crates of bolts stacked, three high, lids off and fletchings showing
 function boltCrates() {
@@ -49,27 +59,34 @@ function boltCrates() {
   for (const [x0, y0, w, h] of [[2, 22, 20, 17], [22, 22, 20, 17], [8, 6, 26, 16]]) { for (let y = y0 + 4; y < y0 + h; y += 5) for (let x = x0 + 1; x < x0 + w - 1; x++) if (x % 7 !== 3) img.px(x, y, Wd[1]); for (const x of [x0 + 2, x0 + w - 3]) for (let y = y0 + 1; y < y0 + h - 1; y++) img.px(x, y, I[x > x0 + 5 ? 3 : 2]); }
   for (let k = 0; k < 6; k++) { const x = 10 + k * 4; img.px(x, 5, k % 2 ? CP[3] : W[2]); img.px(x + 1, 5, k % 2 ? CP[2] : W[1]); img.px(x, 4, k % 2 ? CP[2] : W[1]); } for (let k = 0; k < 4; k++) { const x = 4 + k * 4; img.px(x, 21, W[2]); img.px(x + 1, 21, CP[2]); } stamp(img, ['.G', 'Gg'], { G: G[3], g: G[2] }, 20, 10); return done(img);
 }
-// pennants: a plain swallow-tail pennon of three colours on a lance-shaft, a spare stuck beside
+// a pennon stand: a swallow-tail pennon of blue, bone and red on a lance-shaft with a bronze ball, in a foot block (drawn to the 72 px cap)
 function pennantStand() {
-  const img = new Img(38, 58), sh = new Shape(38, 58); sh.rect(3, 54, 16, 3, 1); sh.rect(5, 50, 2, 5, 1); sh.rect(15, 50, 2, 5, 1);
-  sh.rect(9, 6, 3, 48, 2); sh.poly([[12, 8], [36, 11], [31, 15], [36, 19], [12, 22]], 3); sh.rect(10, 0, 1, 7, 4);
-  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: cylH(Z.gambeson, 3, { tone: (x) => (x % 6 === 2 ? -1 : 0) }), 4: box(S, 3) });
-  for (let y = 8; y < 22; y++) for (let x = 13; x < 36; x++) if (sh.get(x, y) === 3) { if (x < 21) img.px(x, y, idx(E.sky, 4 + (y < 14 ? 1 : 0))); else if (x < 28) img.px(x, y, CP[y < 14 ? 3 : 2]); }
-  for (let y = 8; y < 54; y++) img.px(9, y, Wd[2]); sphere(img, 10.5, 5, 2, G, 3); img.px(10, 1, G[4]); for (let x = 5; x < 18; x++) img.px(x, 51, I[x > 11 ? 3 : 2]); return done(img);
-}
-// a wall board of horseshoes in rows, nails showing, one new-forged
-function horseshoeWall() {
-  const img = new Img(44, 34), sh = new Shape(44, 34); sh.rect(0, 0, 44, 34, 1); render(img, sh, { 1: box(Wd, 2, { hi: 1 }) });
-  for (let x = 7; x < 44; x += 10) for (let y = 0; y < 34; y++) if (y % 8 !== 3) img.px(x, y, Wd[1]);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const cx = 6 + c * 10, cy = 8 + r * 10, fresh = (r * 4 + c) === 6; for (let a = 0.7; a < 5.6; a += 0.1) { const x = Math.round(cx + Math.cos(a) * 4), y = Math.round(cy + Math.sin(a) * 4); img.px(x, y, I[fresh ? 5 : a < 2.2 || a > 5.2 ? 4 : 3]); img.px(x, y + 1, I[1]); img.px(x + (x > cx ? 1 : -1), y, I[2]); } img.px(cx - 3, cy + 1, DP[0]); img.px(cx + 3, cy + 1, DP[0]); img.px(cx, cy - 6, I[5]); }
+  const H = Math.min(WANT.pennant, CAP), img = new Img(40, H), sh = new Shape(40, H), yb = H - 9;
+  sh.rect(3, yb, 20, 4, 1); sh.rect(5, yb + 4, 3, 5, 1); sh.rect(18, yb + 4, 3, 5, 1); sh.rect(5, yb - 12, 3, 12, 1); sh.rect(18, yb - 12, 3, 12, 1); sh.rect(5, yb - 14, 16, 3, 1);
+  sh.rect(11, 5, 3, yb - 5, 2); sh.poly([[14, 6], [39, 9], [33, 14], [39, 19], [14, 22]], 3);
+  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: cylH(GB, 3, { tone: (x) => (x % 6 === 2 ? -1 : 0) }) });
+  for (let y = 6; y < 22; y++) for (let x = 14; x < 39; x++) if (sh.get(x, y) === 3) { if (x < 22) img.px(x, y, idx(E.sky, 4 + (y < 13 ? 1 : 0))); else if (x < 30) img.px(x, y, idx(Bn, y < 13 ? 2 : 1)); else img.px(x, y, CP[y < 13 ? 3 : 2]); }
+  bellG(img, 27, 8, I, 2);
+  sphere(img, 12.5, 3, 2.4, BR, 4); img.px(12, 0, BR[5]);
+  for (let x = 5; x < 21; x++) img.px(x, yb - 13, Wd[5]); for (let x = 4; x < 22; x++) img.px(x, yb + 1, I[x > 12 ? 3 : 2]);
   return done(img);
 }
-// a shelf of bandage rolls, salve pots and a bone saw: the garrison's surgery
+// a wall board of horseshoes, eight pixels across, open end up, each on a nail
+function horseshoeWall() {
+  const img = new Img(44, 36), sh = new Shape(44, 36); sh.rect(0, 0, 44, 36, 1); render(img, sh, { 1: box(Wd, 2, { hi: 1 }) });
+  for (let x = 7; x < 44; x += 10) for (let y = 0; y < 36; y++) if (y % 8 !== 3) img.px(x, y, Wd[1]);
+  const shoe = (cx, cy, fresh) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const dx = i - 3.5, dy = j - 3.5, d = Math.hypot(dx, dy); if (d > 4.1 || d < 1.9) continue; if (dy < -0.5 && Math.abs(dx) < 1.9) continue;
+      const lit = dx > 0.5 && dy < 1, shade = dx < -0.5 || dy > 2; img.px(cx - 4 + i, cy - 4 + j, I[fresh ? (lit ? 5 : 4) : lit ? 4 : shade ? 2 : 3]); }
+    img.px(cx - 3, cy - 1, DP[0]); img.px(cx + 2, cy - 1, DP[0]); img.px(cx, cy - 5, I[5]); };
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) shoe(6 + c * 10 + (c > 0 ? 1 : 0) - 1, 9 + r * 11, r * 4 + c === 6);
+  return done(img);
+}
+// a shelf of bandage rolls, stoneware salve jars with waxed tops, and a bone saw: the garrison's surgery
 function bandageShelf() {
   const img = new Img(40, 34), sh = new Shape(40, 34); sh.rect(0, 14, 40, 3, 1); sh.rect(0, 30, 40, 3, 1); sh.rect(0, 0, 3, 34, 1); sh.rect(37, 0, 3, 34, 1); sh.rect(3, 0, 34, 14, 2); sh.rect(3, 17, 34, 13, 2);
   render(img, sh, { 1: box(Wd, 3), 2: flat(DP, 2) });
   for (let k = 0; k < 5; k++) { const x = 5 + k * 6; for (let y = 6; y < 14; y++) for (let i = 0; i < 5; i++) img.px(x + i, y, idx(GB, 3 + (i > 2 ? 1 : 0) - (y === 6 || y === 13 ? 1 : 0))); img.px(x + 2, 9, GB[1]); img.px(x + 2, 10, GB[1]); img.px(x + 3, 12, GB[2]); }
-  for (let k = 0; k < 3; k++) { const x = 6 + k * 9; for (let y = 22; y < 30; y++) for (let i = 0; i < 7; i++) img.px(x + i, y, idx(Lt, 3 + (i > 4 ? 1 : 0) - (y === 29 ? 1 : 0))); for (let i = 0; i < 7; i++) img.px(x + i, 22, W[i > 4 ? 2 : 1]); img.px(x + 3, 25, CP[3]); img.px(x + 3, 26, CP[2]); }
+  for (let k = 0; k < 3; k++) { const x = 6 + k * 9; for (let y = 22; y < 30; y++) for (let i = 0; i < 7; i++) img.px(x + i, y, idx(Z.dirt, 3 + (i > 4 ? 1 : 0) - (y === 29 ? 1 : 0) - (i === 0 ? 1 : 0))); for (let i = 0; i < 7; i++) { img.px(x + i, 22, W[i > 4 ? 2 : 1]); img.px(x + i, 23, Z.dirt[2]); } for (let i = 0; i < 7; i++) img.px(x + i, 25, Rg[i > 4 ? 3 : 2]); img.px(x + 3, 27, GB[3]); img.px(x + 4, 27, GB[3]); }
   for (let x = 32; x < 36; x++) img.px(x, 20, S[x > 33 ? 4 : 3]); for (let y = 20; y < 29; y++) img.px(34, y, S[3]); img.px(33, 29, Wd[4]); return done(img);
 }
 // stirrups on hooks: six iron stirrups hung from a rail by their leathers
@@ -78,13 +95,16 @@ function stirrupHooks() {
   for (let k = 0; k < 4; k++) { const x = 5 + k * 9; for (let y = 4; y < 16 + (k % 2) * 3; y++) { img.px(x, y, Lt[y % 4 === 3 ? 2 : 3]); img.px(x + 1, y, Lt[4]); } const y0 = 16 + (k % 2) * 3; for (let a = 0; a < 6.3; a += 0.12) { const px = Math.round(x + 0.5 + Math.cos(a) * 4.5), py = Math.round(y0 + 5 + Math.sin(a) * 4); img.px(px, py, I[a < 2 || a > 5.6 ? 5 : 4]); } for (let i = -3; i <= 4; i++) img.px(x + i, y0 + 9, I[i > 0 ? 3 : 2]); img.px(x, y0 + 1, G[3]); img.px(x + 1, y0 + 1, G[2]); }
   for (let x = 3; x < 38; x += 9) { img.px(x, 1, I[5]); } return done(img);
 }
-// a wanted notice nailed to the board: a stained parchment, a sketched face, a seal
+// a wanted notice nailed to the board: a stained parchment, a sketched face, three lines of script, a seal
 function wantedNotice() {
-  const img = new Img(30, 38), sh = new Shape(30, 38); sh.poly([[2, 1], [27, 0], [28, 14], [26, 22], [28, 36], [3, 37], [1, 20], [3, 10]], 1);
-  render(img, sh, { 1: flat(Z.gambeson, 3) }); for (let y = 1; y < 37; y++) { const x = 27; if (sh.get(x, y)) img.px(x, y, GB[2]); if (sh.get(2, y)) img.px(2, y, GB[2]); } for (let x = 3; x < 27; x++) { img.px(x, 36, GB[2]); img.px(x, 1, GB[4]); }
-  for (let x = 6; x < 24; x++) { img.px(x, 4, Ea[2]); img.px(x, 5, x % 5 === 0 ? GB[3] : Ea[2]); } for (let x = 5; x < 25; x++) if (x % 7 !== 3) { img.px(x, 28, Ea[3]); img.px(x, 31, Ea[3]); }
-  for (let y = 9; y < 23; y++) for (let x = 9; x < 21; x++) { const u = (x - 15) * (x - 15) / 36 + (y - 16) * (y - 16) / 49; if (u <= 1) img.px(x, y, u > 0.7 ? Ea[2] : x > 15 ? GB[2] : GB[3]); } for (const x of [12, 17]) { img.px(x, 14, Ea[0]); img.px(x + 1, 14, Ea[0]); } img.px(15, 17, Ea[2]); for (let x = 12; x < 19; x++) img.px(x, 20, Ea[2]);
-  stamp(img, ['.cc.', 'cCCc', 'cCCc', '.cc.'], { c: CP[2], C: CP[3] }, 22, 31); img.px(4, 2, I[5]); img.px(25, 2, I[5]); return done(img);
+  const img = new Img(18, 22), sh = new Shape(18, 22); sh.poly([[1, 1], [16, 0], [17, 8], [16, 13], [17, 20], [2, 21], [0, 11], [1, 6]], 1);
+  render(img, sh, { 1: flat(GB, 3) });
+  for (let y = 1; y < 21; y++) { if (sh.get(16, y)) img.px(16, y, GB[2]); if (sh.get(1, y)) img.px(1, y, GB[2]); } for (let x = 2; x < 16; x++) { img.px(x, 20, GB[2]); img.px(x, 1, GB[4]); }
+  for (let x = 3; x < 14; x++) { img.px(x, 3, Ea[2]); if (x % 4 !== 3) img.px(x, 4, Ea[2]); }                               // the heading
+  for (let y = 5; y < 13; y++) for (let x = 5; x < 13; x++) { const u = (x - 9) * (x - 9) / 15 + (y - 9) * (y - 9) / 20; if (u <= 1) img.px(x, y, u > 0.7 ? Ea[2] : x > 9 ? GB[2] : GB[3]); }
+  img.px(7, 8, Ea[0]); img.px(10, 8, Ea[0]); for (let x = 7; x < 12; x++) img.px(x, 11, Ea[2]);                                // eyes, a stubbled jaw
+  for (let x = 3; x < 15; x++) if (x % 6 !== 4) { img.px(x, 14, Ea[3]); img.px(x, 16, Ea[3]); }                              // lines of script
+  stamp(img, ['.c.', 'cCc', '.c.'], { c: CP[1], C: CP[2] }, 11, 17); img.px(2, 2, I[4]); img.px(15, 2, I[4]); return done(img);
 }
 // practice bows: two staved bows with blunted arrows in a canvas bag, hung from one peg
 function practiceBows() {
@@ -92,24 +112,47 @@ function practiceBows() {
   render(img, sh, { 1: cyl(Wd, 4), 2: cylH(GB, 2, { tone: (x, y) => (y % 7 === 3 ? -1 : 0) }), 3: box(Wd, 3) });
   for (const x of [6, 15]) for (let y = 18; y < 28; y++) img.px(x + (x > 10 ? 3 : 4), y, Lt[y % 3 ? 3 : 2]); for (const x of [25, 28, 31]) { for (let y = 2; y < 9; y++) img.px(x, y, Wd[4]); img.px(x, 2, Rg[3]); img.px(x, 3, CP[2]); } for (let y = 12; y < 40; y += 6) for (let x = 24; x < 33; x++) img.px(x, y, GB[1]); img.px(28, 11, G[3]); img.px(28, 12, G[2]); return done(img);
 }
-// a hung pair of sandbags: the drill-yard bags, stitched and leaking
+// a hung pair of drill sandbags: dark tan canvas, a stitched seam, each tied off at the neck and hung from a peg by its rope
 function sandbags() {
-  const img = new Img(34, 46), sh = new Shape(34, 46); sh.rect(1, 0, 32, 3, 1); sh.ell(9, 29, 7, 13, 2); sh.ell(25, 29, 7, 13, 2);
-  render(img, sh, { 1: box(Wd, 3), 2: cylH(GB, 2, { tone: (x, y) => (((x + y) % 9 === 0) ? -1 : 0) }) }); for (const x of [9, 25]) { cord(img, x, 2, x, 17, Rg, 2); img.px(x - 1, 17, Rg[3]); img.px(x + 1, 17, Rg[2]); for (let y = 20; y < 42; y += 7) for (let i = -5; i < 6; i++) if (img.a(x + i, y)) img.px(x + i, y, GB[1]); for (let y = 21; y < 40; y += 4) img.px(x + 2, y, GB[4]); }
-  for (let y = 38; y < 45; y++) img.px(10, y, Hy[3]); img.px(9, 43, Hy[2]); img.px(11, 44, Hy[2]); return done(img);
+  const img = new Img(38, 46), sh = new Shape(38, 46); sh.rect(1, 0, 36, 3, 1);
+  const bag = (cx) => sh.poly([[cx - 2, 15], [cx + 2, 15], [cx + 3, 18], [cx + 6, 22], [cx + 7, 29], [cx + 6, 38], [cx + 3, 43], [cx - 3, 43], [cx - 6, 38], [cx - 7, 29], [cx - 6, 22], [cx - 3, 18]], 2);
+  bag(9); bag(28);
+  render(img, sh, { 1: box(Wd, 3), 2: cylH(Hy, 3) });
+  for (const x of [9, 28]) { cord(img, x, 3, x, 14, Rg, 2); for (let y = 15; y < 19; y++) for (let i = -3; i <= 3; i++) if (sh.get(x + i, y) === 2) img.px(x + i, y, y % 2 ? Rg[1] : Rg[3]);   // the neck, cinched in turns of cord
+    img.px(x - 4, 19, Rg[3]); img.px(x - 5, 20, Rg[2]); img.px(x + 4, 19, Rg[2]); img.px(x + 5, 20, Rg[1]);                                                                     // the cord's tails
+    for (let y = 21; y < 42; y++) { img.px(x + 2, y, Hy[1]); if (y % 3 === 0) { img.px(x + 1, y, Hy[4]); img.px(x + 3, y, Hy[4]); } }                                           // the stitched seam down the front
+    for (const y of [23, 27]) for (let i = -5; i <= -2; i++) if (sh.get(x + i, y) === 2) img.px(x + i, y, Hy[2]);                                                              // folds under the neck
+    for (let i = -3; i < 3; i += 2) img.px(x + i, 42, Hy[1]);                                                                                                                  // the stitched bottom
+    for (let y = 22; y < 42; y++) for (let i = -8; i < 9; i++) { const c = img.get(x + i, y); if (c === Hy[3] && sh.get(x + i + 1, y) !== 2) img.px(x + i, y, Hy[4]); else if (c === Hy[3] && sh.get(x + i - 1, y) !== 2) img.px(x + i, y, Hy[2]); } }
+  for (let y = 30; y < 35; y++) for (let x = 24; x < 29; x++) img.px(x, y, x === 24 || y === 30 ? Hy[1] : Hy[2]);                                                              // a patch on the east bag
+  return done(img);
 }
-// a cuirass on a hook: unfinished, hammer-marked, the armourer's chalk on its flank
+// a breastplate hung from a chain and a hook through its neck: neck opening, armholes, a ridge down the front, a fauld of overlapping lames
 function hungCuirass() {
-  const img = new Img(32, 46), sh = new Shape(32, 46); sh.poly([[9, 10], [23, 10], [27, 16], [26, 34], [22, 42], [10, 42], [6, 34], [5, 16]], 1); sh.rect(12, 2, 8, 2, 2);
-  render(img, sh, { 1: cyl(Hm, 3), 2: box(I, 3) }); chainV(img, 16, 0, 10); for (let x = 12; x < 21; x++) img.px(x, 10, DP[0]); for (let y = 12; y < 40; y++) { img.px(16, y, Hm[y % 11 === 3 ? 5 : 4]); img.px(13, y, Hm[2]); } for (let x = 7; x < 26; x++) if (img.a(x, 28)) img.px(x, 28, Hm[1]); stamp(img, ['x.x', '.x.', 'x.x'], { x: W[2] }, 19, 18); for (const [x, y] of [[10, 20], [21, 33], [11, 36]]) { img.px(x, y, Hm[1]); img.px(x + 1, y + 1, Hm[5]); } return done(img);
+  const img = new Img(22, 29), sh = new Shape(22, 29); const Y = 6;
+  sh.poly([[3, Y], [7, Y], [8, Y + 3], [14, Y + 3], [15, Y], [19, Y], [19, Y + 4], [17, Y + 5], [17, Y + 8], [18, Y + 9], [18, Y + 12], [16, Y + 13], [5, Y + 13], [3, Y + 12], [3, Y + 9], [4, Y + 8], [4, Y + 5], [3, Y + 4]], 1);          // the breast
+  sh.poly([[4, Y + 13], [17, Y + 13], [18, Y + 16], [3, Y + 16]], 2); sh.poly([[3, Y + 16], [18, Y + 16], [19, Y + 19], [2, Y + 19]], 3); sh.poly([[2, Y + 19], [19, Y + 19], [20, Y + 22], [1, Y + 22]], 4);   // three lames, each lower one over the one above
+  render(img, sh, { 1: cyl(Hm, 3, { hi: 1 }), 2: box(Hm, 3, { hi: 2 }), 3: box(Hm, 3, { hi: 2 }), 4: box(Hm, 3, { hi: 2 }) });
+  for (let y = Y + 4; y < Y + 13; y++) { img.px(10, y, Hm[y < Y + 7 ? 5 : 4]); img.px(11, y, Hm[5]); img.px(9, y, Hm[2]); }                                                                       // the central ridge, lit on its east face
+  for (const y of [Y + 13, Y + 16, Y + 19]) for (let x = 2; x < 21; x++) if (img.a(x, y - 1) && img.a(x, y)) img.px(x, y - 1, Hm[1]);                                                         // the dark lip of each lame over the one above
+  for (const y of [Y + 14, Y + 17, Y + 20]) for (const x of [6, 15]) img.px(x, y, Hm[5]);                                                                                                         // the rivets
+  for (let y = Y + 3; y < Y + 9; y++) { if (img.a(4, y)) img.px(4, y, Hm[5]); if (img.a(17, y)) img.px(17, y, Hm[4]); }                                                                          // the rolled armhole edges
+  for (let x = 8; x < 14; x++) img.px(x, Y + 3, DP[0]); img.px(8, Y + 2, Hm[4]); img.px(14, Y + 2, Hm[4]); for (let x = 9; x < 14; x++) img.px(x, Y + 2, DP[1]);                                     // the neck opening, dark inside
+  img.px(6, Y + 10, Hm[1]); img.px(7, Y + 10, Hm[1]); img.px(14, Y + 7, Hm[5]);                                                                                                                  // a dent, a glint
+  chainV(img, 11, 0, 7); stamp(img, ['.ii.', 'i..i', 'i...'], { i: I[4] }, 9, 4);
+  return done(img);
 }
-// maces and a flail on thongs from a bar
+// a wall rack of maces: each hung by a thong from a peg, haft up, its head seated in a notched foot-rail so it cannot swing
 function maceHang() {
-  const img = new Img(40, 42), sh = new Shape(40, 42); sh.rect(1, 6, 38, 3, 1);
-  for (const [x, len] of [[8, 24], [20, 30], [32, 22]]) { sh.rect(x, 9, 2, len, 2); }
-  sh.ell(9, 38, 5, 5, 3); sh.rect(19, 3, 4, 3, 1); sh.rect(18, 36, 5, 4, 3); sh.ell(33, 36, 4, 4, 3);
-  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: ball(I, 3) }); cord(img, 21, 6, 21, 0, Rg, 2); for (const x of [9, 20, 32]) { img.px(x, 9, Lt[2]); img.px(x + 1, 9, Lt[3]); } for (const [x, y] of [[8, 36], [10, 40], [11, 37]]) img.px(x, y, I[5]);
-  for (let k = 0; k < 6; k++) img.px(18 + k, 37 + (k % 3 === 0 ? 0 : 0), I[k % 2 ? 4 : 2]); for (const x of [32, 35, 30]) img.px(x, 33, I[5]); for (let y = 11; y < 33; y += 6) img.px(21, y, Lt[3]); return done(img);
+  const img = new Img(40, 42), sh = new Shape(40, 42); sh.rect(0, 0, 40, 5, 1); sh.rect(0, 5, 3, 36, 1); sh.rect(37, 5, 3, 36, 1); sh.rect(0, 36, 40, 5, 1);
+  for (const x of [8, 20, 32]) sh.rect(x, 7, 2, 26, 2);
+  sh.ell(9, 33, 3.5, 3.5, 3); sh.rect(5, 32, 9, 2, 3); sh.rect(16, 29, 9, 4, 3); sh.poly([[16, 30], [12, 31], [16, 32]], 3); sh.ell(33, 33, 3.5, 3.5, 3);
+  render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: ball(Hm, 3) });
+  for (const x of [8, 20, 32]) { img.px(x, 4, I[5]); img.px(x + 1, 4, I[4]); for (let y = 6; y < 10; y++) { img.px(x - 1, y, Lt[2]); img.px(x + 2, y, Lt[3]); } img.px(x, 6, Lt[3]); img.px(x + 1, 6, Lt[3]); for (let y = 15; y < 31; y += 5) { img.px(x, y, Wd[2]); } img.px(x + 1, 9, Lt[4]); }
+  for (let y = 36; y < 40; y++) for (const x of [6, 7, 8, 9, 10, 11, 31, 32, 33, 34, 35]) if (y < 37 && sh.get(x, y) === 1) img.px(x, y, Wd[1]);
+  for (const [x, y] of [[8, 31], [10, 35], [31, 31], [35, 34]]) img.px(x, y, Hm[5]);
+  for (const x of [5, 35]) { img.px(x, 38, I[5]); } for (const x of [10, 30]) { img.px(x, 2, I[5]); }
+  return done(img);
 }
 // quivers hung from a bar by their straps, fletchings up, one nearly empty
 function quiverBar() {
@@ -120,12 +163,21 @@ function quiverBar() {
     cord(img, x + 1, 8, x + 3, 13, Lt, 2); for (let y = 20; y < 14 + (x === 17 ? 34 : x === 6 ? 30 : 26); y += 8) for (let i = 1; i < 7; i++) img.px(x + i, y, G[i > 4 ? 2 : 1]); }
   for (const x of [3, 36]) img.px(x, 7, I[5]); cord(img, 20, 6, 20, 0, Rg, 2); return done(img);
 }
-// bridles and reins hung from a bit-rack on a chain
+// two bridles hung by their crowns from an iron bar on a chain: browband, cheekpieces, noseband, and a bit bar with a ring at each end
 function bridleRack() {
   const img = new Img(34, 46), sh = new Shape(34, 46); sh.rect(2, 8, 30, 3, 1); render(img, sh, { 1: box(I, 3) }); chainV(img, 17, 0, 8);
-  for (const x of [8, 26]) { for (let y = 11; y < 40; y++) { img.px(x + Math.round(Math.sin(y / 7) * 1.5), y, Lt[y % 5 === 2 ? 2 : 3]); img.px(x + 1 + Math.round(Math.sin(y / 7) * 1.5), y, Lt[4]); }
-    for (let a = 0; a < 6.3; a += 0.15) img.px(Math.round(x + 1 + Math.cos(a) * 4), Math.round(40 + Math.sin(a) * 3.5), I[a < 2 || a > 5.6 ? 5 : 3]); img.px(x - 4, 40, I[4]); img.px(x + 6, 40, I[4]); for (let y = 14; y < 20; y++) img.px(x - 2, y, Lt[2]); img.px(x + 1, 24, G[3]); }
-  for (let k = 0; k < 14; k++) { img.px(10 + k, 12 + Math.round(Math.sin(k / 13 * Math.PI) * 7), Lt[k % 3 ? 3 : 2]); } return done(img);
+  const bridle = (c, L, dark) => { const A = dark ? 2 : 3, B = dark ? 3 : 4;
+    for (let y = 7; y < 14; y++) { img.px(c - 1, y, Lt[A]); img.px(c, y, Lt[B]); }                                          // the crownpiece over the bar
+    for (const x of [c - 5, c + 5]) for (let y = 13; y < 33; y++) { img.px(x, y, Lt[A]); img.px(x + 1, y, Lt[B]); }          // cheekpieces
+    for (let x = c - 5; x <= c + 6; x++) { img.px(x, 15, Lt[B]); img.px(x, 16, Lt[A]); }                                    // browband
+    for (let x = c - 5; x <= c + 6; x++) { const y = 24 + (Math.abs(x - c) < 3 ? 1 : 0); img.px(x, y, Lt[B]); img.px(x, y + 1, Lt[A]); }  // noseband
+    for (const x of [c - 5, c + 5]) { img.px(x, 20, BR[4]); img.px(x + 1, 20, BR[3]); img.px(x, 21, BR[3]); img.px(x + 1, 21, BR[4]); }    // buckles
+    for (const x of [c - 6, c + 5]) for (let a = 0; a < 6.3; a += 0.45) { img.px(Math.round(x + 1 + Math.cos(a) * 2.6), Math.round(34 + Math.sin(a) * 2.6), I[a > 4.4 || a < 1.4 ? 5 : 3]); }   // the bit rings
+    for (let x = c - 4; x <= c + 4; x++) img.px(x, 34, I[x > c ? 4 : 3]);                                                  // the bit bar
+    for (const [x0, dir] of [[c - 6, -1], [c + 6, 1]]) for (let k = 0; k < 8; k++) img.px(x0 + dir * Math.round(Math.sin(k / 7 * 3) * 2), 37 + k, Lt[k % 2 ? A : B]);  // the reins hanging from the rings
+  };
+  bridle(9, 0, false); bridle(25, 0, true);
+  return done(img);
 }
 export const REPLACE = {
   rivet_bucket: { k: 'mail_ring_tub', title: 'Tub of mail rings', at: 'floor', layer: 'front', paint: mailRingTub },
@@ -133,7 +185,7 @@ export const REPLACE = {
   flagon_cups: { k: 'oil_jars', title: 'Oil jars', at: 'floor', layer: 'front', paint: oilJars },
   bedroll: { k: 'tent_pegs', title: 'Tent pegs and mallet', at: 'floor', layer: 'front', paint: tentPegs },
   sentry_stool: { k: 'saddle_rack', title: 'Saddle rack', at: 'floor', paint: saddleRack },
-  lantern_post: { k: 'brazier_tripod', title: 'Tripod brazier', at: 'floor', paint: brazierTripod },
+  lantern_post: { k: 'brazier_tripod', title: 'Cold tripod brazier', at: 'floor', paint: brazierTripod },
   helm_pike: { k: 'bolt_crates', title: 'Stacked bolt crates', at: 'floor', paint: boltCrates },
   standard_pole: { k: 'pennant_stand', title: 'Pennant stand', at: 'floor', paint: pennantStand },
   tabard_rail: { k: 'horseshoe_wall', title: 'Horseshoe board', at: 'wall', paint: horseshoeWall },
@@ -145,5 +197,5 @@ export const REPLACE = {
   lantern_cage: { k: 'hung_cuirass', title: 'Cuirass on a hook', at: 'ceil', paint: hungCuirass },
   hung_shield: { k: 'quiver_bar', title: 'Quivers on a bar', at: 'ceil', paint: quiverBar },
   chain_swag: { k: 'bridle_rack', title: 'Hung bridles', at: 'ceil', paint: bridleRack },
-  sallet_rack: { k: 'mace_hang', title: 'Maces on thongs', at: 'ceil', paint: maceHang },
+  sallet_rack: { k: 'mace_hang', title: 'Wall rack of maces', at: 'wall', paint: maceHang },
 };

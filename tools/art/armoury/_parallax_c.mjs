@@ -26,7 +26,7 @@ export function trophyWall() { const T = new Tx(224); oak(T, 0, 0, W, 224, Wd, 1
 // 17. the smithy's tool wall: hammers, tongs, files, saws and chisels on pegged rails (a different tool in a different place along each rail), anvils on stumps and a grindstone on the floor
 export function smithyPegboard() { const T = new Tx(192); bricks8(T, 0, 0, W, 192, Hl, 1, { bw: 16, seed: 28 });
   for (let y = 170; y < 192; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y < 172 ? 2.6 : 1));
-  for (const y of [30, 84]) beam(T, 0, y, W, 6, Wd, 2.8);
+  for (const y of [42, 96]) beam(T, 0, y, W, 6, Wd, 2.8);
   for (const x of [32, 160, 288, 416]) pool(T, x, 100, 70, 90, 2, { dither: 0.25 });                                   // the light first, so the steel is never lit to white
   sink(T, 160, 192, 2, false);
   const tool = (x, y, k) => { T.rect(x - 1, y - 2, 3, 4, at(Ir, 2.6));                                                    // the peg, then the tool hung from it
@@ -35,7 +35,7 @@ export function smithyPegboard() { const T = new Tx(192); bricks8(T, 0, 0, W, 19
     if (k === 2) { T.rect(x - 2, y + 4, 5, 19, at(Ste, 0.6)); T.rect(x + 1, y + 4, 2, 19, at(Ste, 1.4)); for (let j = 6; j < 22; j += 3) T.rect(x - 2, y + j, 5, 1, at(Ste, 0)); T.rect(x - 1, y + 23, 3, 3, at(Ste, 0.4)); T.rect(x - 2, y + 26, 5, 8, at(Wd, 3)); T.rect(x + 1, y + 26, 2, 8, at(Wd, 4)); }
     if (k === 3) { T.rect(x - 4, y + 3, 8, 9, at(Wd, 3)); T.rect(x - 2, y + 5, 4, 3, at(Dp, 0.3)); T.rect(x + 1, y + 3, 3, 9, at(Wd, 4)); T.poly([[x - 5, y + 12], [x + 5, y + 12], [x + 3, y + 34], [x - 3, y + 34]], (px, py) => at(Ste, 1.0 + (px > x ? 0.7 : 0) - (py > y + 30 ? 0.4 : 0))); for (let j = 13; j < 33; j += 3) { T.rect(x + 4 - (j > 20 ? 1 : 0), y + j, 2, 1, at(Ste, 0.4)); } }
     if (k === 4) { for (const [dx, len] of [[-4, 22], [2, 16]]) { T.rect(x + dx, y + 4, 2, len, at(Ste, 1.2)); T.rect(x + dx + 1, y + 4, 1, len, at(Ste, 2)); T.rect(x + dx - 1, y + 4 + len, 4, 6, at(Wd, 3.2)); } } };
-  for (let r = 0; r < 2; r++) { const yr = [30, 84][r] + 6, seq = [0, 1, 2, 3, 4, 0, 2, 1, 4, 3, 0, 1]; let x = 10 + r * 9; for (let n = 0; x < W - 6; n++) { const kd = seq[Math.floor(hash(n, r, 33) * 12)] , gap = 22 + Math.floor(hash(n, r, 34) * 20); if (hash(n, r, 35) > 0.12) tool(x, yr, kd); x += gap; } }
+  for (let r = 0; r < 2; r++) { const yr = [42, 96][r] + 6, seq = [0, 1, 2, 3, 4, 0, 2, 1, 4, 3, 0, 1]; let x = 10 + r * 9; for (let n = 0; x < W - 6; n++) { const kd = seq[Math.floor(hash(n, r, 33) * 12)] , gap = 22 + Math.floor(hash(n, r, 34) * 20); if (hash(n, r, 35) > 0.12) tool(x, yr, kd); x += gap; } }
   for (let k = 0; k < 8; k++) { const cx = k * 64 + 32; if (k % 4 === 3) { T.ellipse(cx, 160, 13, 13, (x, y, u, v) => at(St, 2.6 + (u + v < -0.3 ? 1.6 : v > 0.5 ? -1 : 0) - (Math.hypot(u, v) < 0.25 ? 3 : 0))); T.rect(cx - 15, 174, 30, 2, at(Wd, 2)); T.rect(cx - 12, 148, 24, 2, at(Wd, 1.4)); rod(T, cx - 13, 150, cx - 15, 172, Wd, 2.2, 2); rod(T, cx + 13, 150, cx + 14, 172, Wd, 2.6, 2); continue; }
     for (let j = 146; j < 172; j++) { T.px(cx - 8, j, at(Wd, 0.8)); for (let i = -7; i <= 8; i++) T.px(cx + i, j, at(Wd, 1.6 + (i > 4 ? 0.9 : 0) - ((j - 146) % 6 === 5 ? 0.8 : 0))); } T.rect(cx - 8, 146, 17, 1, at(Wd, 3));            // the stump
     T.poly([[cx - 12, 138], [cx + 12, 138], [cx + 10, 142], [cx + 6, 146], [cx - 6, 146], [cx - 9, 142]], (x, y) => at(Ir, 2.4 + (y < 140 ? 2 : 0) + (x > cx ? 0.6 : 0))); T.poly([[cx - 12, 138], [cx - 22, 140], [cx - 12, 142]], at(Ir, 3)); T.rect(cx + 12, 138, 3, 3, at(Ir, 3.4)); }
