@@ -16,5 +16,9 @@
     "010"
   ],
   "profile": "8 2 4 6 1 8 2 5",
-  "detail": "Frame a dark disc above a blood red point. Leave the upper crescent open around the empty throne."
+  "detail": "Frame a dark disc above a blood red point. Leave the upper crescent open around the empty throne.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/crimson glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt bedoutcrop/stone grille/iron shards/marble",
+  "revision": "upright-ribs",
+  "focus": "ashlar"
 }
