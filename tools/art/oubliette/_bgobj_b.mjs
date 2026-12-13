@@ -69,10 +69,10 @@ function collapsedVault() { const I = new Ix(360, 300);
   const hole = [[138, 0], [216, 0], [222, 20], [211, 32], [221, 50], [207, 70], [190, 62], [174, 84], [162, 64], [148, 72], [152, 46], [142, 34], [149, 16]]; const M = new Ix(360, 300); M.poly(hole, 1);
   for (let y = 0; y < 300; y++) for (let x = 0; x < 360; x++) if (M.d[y * 360 + x]) I.d[y * 360 + x] = 0;
   for (let y = 100; y < 300; y++) for (let x = 70; x < 290; x++) if (!M.d[y * 360 + x] && !I.a(x, y)) I.px(x, y, at(Dp, 0));
-  const cl = (cx, cy, rx, ry, b) => { for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) { const u = (x - cx) / rx, v = (y - cy) / ry; if (u * u + v * v > 1) continue; I.px(x, y, at(St, b + (v < -0.5 ? 1.6 : v > 0.5 ? -1 : 0) + (u > 0.4 ? 0.8 : u < -0.5 ? -0.6 : 0))); } };
+  const cl = (cx, cy, rx, ry, b) => { const pts = []; for (let i = 0; i < 9; i++) { const an = Math.PI * 2 * i / 9, r = 0.75 + 0.35 * hash(cx + i, cy, 5); pts.push([cx + Math.cos(an) * rx * r, cy + Math.sin(an) * ry * r]); } I.poly(pts, (x, y) => { const u = (x - cx) / rx, v = (y - cy) / ry; return at(St, b + (v < -0.35 ? 1.5 : v > 0.45 ? -1 : 0) + (u > 0.25 ? 0.7 : u < -0.4 ? -0.7 : 0) + (((x * 3 + y * 5) >> 3) % 4 === 0 ? -0.5 : 0)); }); };
   for (const [cx, cy, rx, ry, b] of [[96, 284, 40, 18, 1.4], [150, 262, 44, 30, 1.8], [206, 252, 48, 44, 1.6], [252, 276, 34, 24, 1.4], [180, 286, 70, 16, 1.2]]) cl(cx, cy, rx, ry, b);
   for (const [x, y, w, h] of [[132, 238, 22, 11], [190, 208, 26, 12], [226, 262, 22, 11], [168, 232, 16, 9]]) { I.poly([[x, y + h], [x + 3, y], [x + w, y], [x + w - 3, y + h]], at(St, 2.8)); I.rect(x + 3, y, w - 3, 2, at(St, 4.2)); I.rect(x, y + h - 2, w - 3, 2, at(St, 1.4)); I.rect(x + w / 2, y + 2, 1, h - 2, at(St, 1.2)); }
-  bar(I, 74, 148, 148, 236, 6, Wd, 1.6, { grain: 1 }); bar(I, 288, 160, 234, 252, 6, Wd, 1.6, { grain: 1 }); bar(I, 138, 240, 192, 208, 6, Wd, 1.5, { grain: 1 });
+  bar(I, 68, 152, 146, 236, 6, Wd, 1.6, { grain: 1 }); bar(I, 288, 160, 234, 252, 6, Wd, 1.6, { grain: 1 }); bar(I, 138, 240, 192, 208, 6, Wd, 1.5, { grain: 1 });
   for (let k = 0; k < 12; k++) { let x = 146 + Math.floor(hash(k, 1, 8) * 80), L = 30 + Math.floor(hash(k, 2, 8) * 110); for (let j = 0; j < L; j++) { if (hash(k, j, 9) < 0.2) x += hash(k, j, 10) < 0.5 ? -1 : 1; for (let i = 0; i < 2; i++) I.px(x + i, j, at(Wd, 1 + (i ? 1.2 : -0.3))); } }
   I.map(150, 0, 230, 240, (c, x, y) => (Math.abs(x - 190) < 26 && y > 20 && y < 240 && (((x + y) >> 2) % 5 === 0) ? cool(c, 1) : c));
   return fin(I); }
