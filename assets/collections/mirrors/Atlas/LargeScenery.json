@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "facet-gallery-1": {
+      "x": 1510,
+      "y": 0,
+      "w": 118,
+      "h": 210,
+      "ox": 59,
+      "oy": 210,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-pavilion-2": {
+      "x": 320,
+      "y": 239,
+      "w": 214,
+      "h": 205,
+      "ox": 107,
+      "oy": 205,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-crossing-3": {
+      "x": 676,
+      "y": 239,
+      "w": 140,
+      "h": 193,
+      "ox": 70,
+      "oy": 193,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-tower-4": {
+      "x": 964,
+      "y": 0,
+      "w": 272,
+      "h": 219,
+      "ox": 136,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-court-5": {
+      "x": 296,
+      "y": 0,
+      "w": 154,
+      "h": 224,
+      "ox": 77,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-gallery-6": {
+      "x": 0,
+      "y": 450,
+      "w": 238,
+      "h": 157,
+      "ox": 119,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-pavilion-7": {
+      "x": 1329,
+      "y": 239,
+      "w": 128,
+      "h": 178,
+      "ox": 64,
+      "oy": 178,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-crossing-8": {
+      "x": 559,
+      "y": 450,
+      "w": 190,
+      "h": 143,
+      "ox": 95,
+      "oy": 143,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-tower-9": {
+      "x": 1629,
+      "y": 0,
+      "w": 118,
+      "h": 210,
+      "ox": 59,
+      "oy": 210,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-court-10": {
+      "x": 1673,
+      "y": 239,
+      "w": 214,
+      "h": 171,
+      "ox": 107,
+      "oy": 171,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-gallery-11": {
+      "x": 535,
+      "y": 239,
+      "w": 140,
+      "h": 196,
+      "ox": 70,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-pavilion-12": {
+      "x": 1237,
+      "y": 0,
+      "w": 272,
+      "h": 219,
+      "ox": 136,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-crossing-13": {
+      "x": 451,
+      "y": 0,
+      "w": 154,
+      "h": 224,
+      "ox": 77,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-tower-14": {
+      "x": 817,
+      "y": 239,
+      "w": 238,
+      "h": 191,
+      "ox": 119,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-court-15": {
+      "x": 239,
+      "y": 450,
+      "w": 128,
+      "h": 147,
+      "ox": 64,
+      "oy": 147,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-gallery-16": {
+      "x": 368,
+      "y": 450,
+      "w": 190,
+      "h": 146,
+      "ox": 95,
+      "oy": 146,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-pavilion-17": {
+      "x": 1748,
+      "y": 0,
+      "w": 118,
+      "h": 210,
+      "ox": 59,
+      "oy": 210,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-crossing-18": {
+      "x": 1458,
+      "y": 239,
+      "w": 214,
+      "h": 174,
+      "ox": 107,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-tower-19": {
+      "x": 155,
+      "y": 0,
+      "w": 140,
+      "h": 227,
+      "ox": 70,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-court-20": {
+      "x": 1056,
+      "y": 239,
+      "w": 272,
+      "h": 188,
+      "ox": 136,
+      "oy": 188,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 238,
+      "ox": 77,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-pavilion-22": {
+      "x": 725,
+      "y": 0,
+      "w": 238,
+      "h": 223,
+      "ox": 119,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-crossing-23": {
+      "x": 0,
+      "y": 239,
+      "w": 128,
+      "h": 210,
+      "ox": 64,
+      "oy": 210,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-tower-24": {
+      "x": 129,
+      "y": 239,
+      "w": 190,
+      "h": 209,
+      "ox": 95,
+      "oy": 209,
+      "at": "floor",
+      "depth": 1
+    },
+    "facet-court-25": {
+      "x": 606,
+      "y": 0,
+      "w": 118,
+      "h": 224,
+      "ox": 59,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

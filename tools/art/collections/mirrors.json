@@ -16,5 +16,9 @@
     "010"
   ],
   "profile": "1 3 5 8 7 5 3 1",
-  "detail": "Use a broken diagonal reflection inside each faceted bezel. Preserve dark glass beside the glint."
+  "detail": "Use a broken diagonal reflection inside each faceted bezel. Preserve dark glass beside the glint.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/gold ice/pool plate/bronze scales/bronze cobbles/stone slate/stone salt glass/glass grille/iron shards/marble",
+  "revision": "silver-tarnish",
+  "focus": "glass"
 }
