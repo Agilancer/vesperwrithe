@@ -1478,3 +1478,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **road** — ChatGPT review. Added a timber waymarker and seated the lintel on three capped posts. Leave the crosspiece visible.
 * **hall** — ChatGPT review. Replaced the empty hoop with a rayed sun and central seal. Frame the central aisle with the dim variant.
 * **library** — ChatGPT review. Carried the bookcase sides to the floor and lowered distant gilt. Keep the uprights visible.
+* **woods1** — ChatGPT review. Added wheat ears along the bank and seated the lintel on capped posts. Keep the field edge open.
