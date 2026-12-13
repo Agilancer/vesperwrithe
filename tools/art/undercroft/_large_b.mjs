@@ -52,9 +52,10 @@ function cooperBench() {
   // the half-staved cask beside the bench: staves splayed from the truss hoop at the foot, a rope windlass drawing the top together
   const cx = 146, yb = 102;
   img.px(0, 0, 0);
-  const stv = 15;
-  for (let s = 0; s < stv; s++) { const f = (s + 0.5) / stv * 2 - 1, xb = cx + f * 12, xt = cx + f * 22; if (f > 0.99) continue;
-    for (let j = 0; j < 58; j++) { const t = j / 57, x = Math.round(xb + (xt - xb) * t), y = yb - j; const bw = 3; for (let q = 0; q < bw; q++) img.px(x - 1 + q, y, idx(Wd, 3 + Math.round(cylTone((f + 1) / 2)) + (q === bw - 1 ? 1 : q === 0 ? -1 : 0) + (j > 56 ? 1 : 0))); } }
+  const stv = 8;
+  for (let j = 0; j < 58; j++) { const t = j / 57, hw = 12 + 10 * t; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) img.px(x, yb - j, E.deep[1 + (x > cx ? 1 : 0)]); }
+  for (let s = 0; s < stv; s++) { const f = (s + 0.5) / stv * 2 - 1;
+    for (let j = 0; j < 58; j++) { const t = j / 57, hw = 12 + 10 * t, xc = cx + f * hw, x0 = Math.round(xc - 2), y = yb - j; for (let q = 0; q < 4; q++) img.px(x0 + q, y, idx(Wd, 3 + (q === 3 ? 1 : q === 0 ? -1 : 0) + (f > 0.3 ? 1 : 0) + (j > 56 ? 1 : 0) + (s % 3 === 1 ? 1 : 0))); } }
   for (const [y, w, hb] of [[96, 14, 3], [97, 14, 4]]) for (let x = cx - w; x < cx + w; x++) img.px(x, y, I[hb + (x > cx ? 1 : 0)]);
   for (let x = cx - 14; x < cx + 14; x++) { img.px(x, 74, Ea[3 + (x % 2)]); img.px(x, 75, Ea[2]); }   // the rope windlass round the top
   block(img, cx + 12, 66, 4, 14, Wd, 5); rod(img, cx + 14, 68, cx + 24, 60, Wd, 4, 2);
@@ -92,7 +93,7 @@ function larderWall() {
   for (const x of [124, 130, 127]) { for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const u = (i - 2) / 2.5, v = (j - 2) / 2.5; if (u * u + v * v > 1) continue; img.px(x + i - 3, 113 - (x === 127 ? 4 : 0) + j - 2, W[1 + (u > 0.2 && v < 0.2 ? 1 : 0)]); } }
   // the cupboard: double doors with iron strap hinges and a latch, two drawers above, a plinth
   block(img, 8, 123, 128, 4, Wd, 3);
-  for (let k = 0; k < 2; k++) { const x = 8 + k * 64; block(img, x, 128, 62, 24, Wd, 3, { hi: 1 }); block(img, x + 4, 131, 54, 18, Wd, 4, { hi: 1 }); for (let i = 6; i < 56; i += 4) img.vline ? 0 : 0; for (let y = 133; y < 148; y++) for (let i = 8; i < 58; i += 8) img.px(x + i, y, Wd[3]); for (const hy of [133, 144]) { block(img, x + (k ? 54 : 4), hy, 20, 2, I, 3); } block(img, x + (k ? 6 : 52), 138, 3, 6, I, 4); }
+  for (let k = 0; k < 2; k++) { const x = 8 + k * 64; block(img, x, 128, 62, 24, Wd, 3, { hi: 1 }); block(img, x + 4, 131, 54, 18, Wd, 4, { hi: 1 }); for (let i = 6; i < 56; i += 4) img.vline ? 0 : 0; for (let y = 133; y < 148; y++) for (let i = 8; i < 58; i += 8) img.px(x + i, y, Wd[3]); for (const hy of [133, 144]) { block(img, x + (k ? 38 : 4), hy, 20, 2, I, 3); } block(img, x + (k ? 6 : 52), 138, 3, 6, I, 4); }
   for (let x = 6; x < 138; x++) img.px(x, 152, Wd[1]); block(img, 6, 152, 132, 4, Wd, 2);
   return done(img);
 }
@@ -104,7 +105,9 @@ function breadOven() {
   // the hearth base: brick, an arched wood store beneath holding faggots, a sill projecting at the oven's mouth level
   brick(img, 6, base, 144, 46, { R: HL, b: 3, ch: 5, bw: 11, seed: 3 });
   for (let y = 82; y < 120; y++) for (let x = 24; x < 132; x++) { const dx = x + 0.5 - 78, top = 94 - Math.sqrt(Math.max(0, 54 * 54 - dx * dx)) * 0.36; if (y > top && y < 120) img.px(x, y, y < top + 3 ? E.deep[0] : E.deep[1]); }
-  for (let k = 0; k < 7; k++) for (let q = 0; q < 12; q++) { const x = 28 + q * 9 + (k % 2) * 4, y = 116 - k * 5; if (y < 92 + Math.abs(x - 78) * 0.25 - 3) continue; if (x > 128) continue; block(img, x, y, 8, 4, Wd, 3 + ((q + k) % 3 === 0 ? 1 : 0), { hi: 1 }); img.px(x + 3, y + 1, Wd[5]); }
+  for (let k = 0; k < 6; k++) for (let q = 0; q < 16; q++) { const x = 25 + q * 7 + (k % 2) * 3.5, y = 114 - k * 5.6; if (y < 95 + Math.abs(x - 78) * 0.25 - 1 || x > 128 || x < 26) continue;
+    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const d = Math.hypot(i, j); if (d > 3.3) continue; const l = (i - j) / (d * 1.4 + 0.01); img.px(Math.round(x) + i, Math.round(y) + j, d > 2.5 ? idx(Wd, 1 + (l > 0.3 ? 1 : 0)) : d < 1 ? Wd[3] : idx(Wd, 4 + (l > 0.3 ? 1 : 0) - (d > 1.6 && d < 2.1 ? 1 : 0) + ((q + k) % 4 === 0 ? 1 : 0))); } }
+  for (const y of [101, 108]) for (let x = 27; x < 129; x += 1) if (img.a(x, y) && (x % 9) < 2) img.px(x, y, Ea[3]);
   for (let x = 20; x < 136; x++) { const dx = x + 0.5 - 78, top = 94 - Math.sqrt(Math.max(0, 54 * 54 - dx * dx)) * 0.36; if (Math.abs(dx) < 54) { img.px(x, Math.round(top) - 1, HL[6]); img.px(x, Math.round(top) - 2, HL[4]); } }
   block(img, 2, 70, 152, 6, HL, 5); img.hline(2, 153, 70, HL[7]); for (let x = 6; x < 150; x += 14) img.px(x, 73, HL[3]);
   block(img, 2, 119, 152, 5, HL, 3);
