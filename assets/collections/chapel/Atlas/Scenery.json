@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "lily-plinth-1": {
+      "x": 1529,
+      "y": 0,
+      "w": 96,
+      "h": 103,
+      "ox": 48,
+      "oy": 103,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 132,
+      "ox": 48,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-frame-3": {
+      "x": 1107,
+      "y": 0,
+      "w": 76,
+      "h": 109,
+      "ox": 38,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-cart-4": {
+      "x": 1223,
+      "y": 133,
+      "w": 86,
+      "h": 63,
+      "ox": 43,
+      "oy": 63,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-alcove-5": {
+      "x": 1626,
+      "y": 0,
+      "w": 66,
+      "h": 102,
+      "ox": 33,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-steps-6": {
+      "x": 0,
+      "y": 133,
+      "w": 95,
+      "h": 90,
+      "ox": 47,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-shrine-7": {
+      "x": 476,
+      "y": 0,
+      "w": 69,
+      "h": 115,
+      "ox": 34,
+      "oy": 115,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-bench-8": {
+      "x": 748,
+      "y": 133,
+      "w": 76,
+      "h": 79,
+      "ox": 38,
+      "oy": 79,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-cache-9": {
+      "x": 1310,
+      "y": 133,
+      "w": 96,
+      "h": 56,
+      "ox": 48,
+      "oy": 56,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-marker-10": {
+      "x": 656,
+      "y": 0,
+      "w": 86,
+      "h": 111,
+      "ox": 43,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-plinth-11": {
+      "x": 1184,
+      "y": 0,
+      "w": 89,
+      "h": 109,
+      "ox": 44,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-stall-12": {
+      "x": 97,
+      "y": 0,
+      "w": 89,
+      "h": 132,
+      "ox": 44,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-frame-13": {
+      "x": 1274,
+      "y": 0,
+      "w": 82,
+      "h": 109,
+      "ox": 41,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-cart-14": {
+      "x": 1776,
+      "y": 0,
+      "w": 82,
+      "h": 100,
+      "ox": 41,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-alcove-15": {
+      "x": 1693,
+      "y": 0,
+      "w": 82,
+      "h": 102,
+      "ox": 41,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-steps-16": {
+      "x": 537,
+      "y": 133,
+      "w": 110,
+      "h": 84,
+      "ox": 55,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-shrine-17": {
+      "x": 546,
+      "y": 0,
+      "w": 109,
+      "h": 115,
+      "ox": 54,
+      "oy": 115,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-bench-18": {
+      "x": 648,
+      "y": 133,
+      "w": 99,
+      "h": 83,
+      "ox": 49,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-cache-19": {
+      "x": 1133,
+      "y": 133,
+      "w": 89,
+      "h": 71,
+      "ox": 44,
+      "oy": 71,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-marker-20": {
+      "x": 743,
+      "y": 0,
+      "w": 84,
+      "h": 111,
+      "ox": 42,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-plinth-21": {
+      "x": 991,
+      "y": 133,
+      "w": 141,
+      "h": 78,
+      "ox": 70,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-stall-22": {
+      "x": 187,
+      "y": 0,
+      "w": 136,
+      "h": 132,
+      "ox": 68,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-frame-23": {
+      "x": 828,
+      "y": 0,
+      "w": 141,
+      "h": 111,
+      "ox": 70,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-cart-24": {
+      "x": 243,
+      "y": 133,
+      "w": 151,
+      "h": 87,
+      "ox": 75,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-alcove-25": {
+      "x": 1357,
+      "y": 0,
+      "w": 171,
+      "h": 104,
+      "ox": 85,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-steps-26": {
+      "x": 825,
+      "y": 133,
+      "w": 165,
+      "h": 79,
+      "ox": 82,
+      "oy": 79,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-shrine-27": {
+      "x": 324,
+      "y": 0,
+      "w": 151,
+      "h": 117,
+      "ox": 75,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-bench-28": {
+      "x": 96,
+      "y": 133,
+      "w": 146,
+      "h": 90,
+      "ox": 73,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-cache-29": {
+      "x": 395,
+      "y": 133,
+      "w": 141,
+      "h": 85,
+      "ox": 70,
+      "oy": 85,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-marker-30": {
+      "x": 970,
+      "y": 0,
+      "w": 136,
+      "h": 111,
+      "ox": 68,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

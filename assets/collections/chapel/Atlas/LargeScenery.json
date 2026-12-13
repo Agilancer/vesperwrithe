@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "lily-gallery-1": {
+      "x": 905,
+      "y": 260,
+      "w": 210,
+      "h": 171,
+      "ox": 105,
+      "oy": 171,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-pavilion-2": {
+      "x": 1339,
+      "y": 0,
+      "w": 198,
+      "h": 199,
+      "ox": 99,
+      "oy": 199,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-crossing-3": {
+      "x": 350,
+      "y": 454,
+      "w": 186,
+      "h": 147,
+      "ox": 93,
+      "oy": 147,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-tower-4": {
+      "x": 374,
+      "y": 260,
+      "w": 180,
+      "h": 185,
+      "ox": 90,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-court-5": {
+      "x": 712,
+      "y": 454,
+      "w": 174,
+      "h": 136,
+      "ox": 87,
+      "oy": 136,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-gallery-6": {
+      "x": 181,
+      "y": 454,
+      "w": 168,
+      "h": 151,
+      "ox": 84,
+      "oy": 151,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-pavilion-7": {
+      "x": 1538,
+      "y": 0,
+      "w": 174,
+      "h": 197,
+      "ox": 87,
+      "oy": 197,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-crossing-8": {
+      "x": 0,
+      "y": 260,
+      "w": 186,
+      "h": 193,
+      "ox": 93,
+      "oy": 193,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-tower-9": {
+      "x": 742,
+      "y": 0,
+      "w": 210,
+      "h": 211,
+      "ox": 105,
+      "oy": 211,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-court-10": {
+      "x": 1490,
+      "y": 260,
+      "w": 198,
+      "h": 165,
+      "ox": 99,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-gallery-11": {
+      "x": 1689,
+      "y": 260,
+      "w": 186,
+      "h": 159,
+      "ox": 93,
+      "oy": 159,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-pavilion-12": {
+      "x": 555,
+      "y": 260,
+      "w": 180,
+      "h": 185,
+      "ox": 90,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-crossing-13": {
+      "x": 537,
+      "y": 454,
+      "w": 174,
+      "h": 145,
+      "ox": 87,
+      "oy": 145,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-tower-14": {
+      "x": 736,
+      "y": 260,
+      "w": 168,
+      "h": 185,
+      "ox": 84,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-court-15": {
+      "x": 1315,
+      "y": 260,
+      "w": 174,
+      "h": 166,
+      "ox": 87,
+      "oy": 166,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-gallery-16": {
+      "x": 1713,
+      "y": 0,
+      "w": 186,
+      "h": 196,
+      "ox": 93,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-pavilion-17": {
+      "x": 953,
+      "y": 0,
+      "w": 210,
+      "h": 211,
+      "ox": 105,
+      "oy": 211,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-crossing-18": {
+      "x": 1116,
+      "y": 260,
+      "w": 198,
+      "h": 168,
+      "ox": 99,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-tower-19": {
+      "x": 187,
+      "y": 260,
+      "w": 186,
+      "h": 190,
+      "ox": 93,
+      "oy": 190,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-court-20": {
+      "x": 0,
+      "y": 454,
+      "w": 180,
+      "h": 154,
+      "ox": 90,
+      "oy": 154,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-gallery-21": {
+      "x": 1164,
+      "y": 0,
+      "w": 174,
+      "h": 208,
+      "ox": 87,
+      "oy": 208,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-pavilion-22": {
+      "x": 573,
+      "y": 0,
+      "w": 168,
+      "h": 217,
+      "ox": 84,
+      "oy": 217,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-crossing-23": {
+      "x": 398,
+      "y": 0,
+      "w": 174,
+      "h": 229,
+      "ox": 87,
+      "oy": 229,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 186,
+      "h": 259,
+      "ox": 93,
+      "oy": 259,
+      "at": "floor",
+      "depth": 1
+    },
+    "lily-court-25": {
+      "x": 187,
+      "y": 0,
+      "w": 210,
+      "h": 243,
+      "ox": 105,
+      "oy": 243,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
