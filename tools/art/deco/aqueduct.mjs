@@ -3,6 +3,7 @@
 // reeds and moss, a fallen river-god; grates, leaking pipes and lamps on the walls; lime drips and roots in the vault.
 // Grey stone (E.stone), moss (E.grass), water and glass, iron and its rust, oak. One light, upper right, as the tileset.
 import { decoPack } from './_kit.mjs';
+import { MORE } from './_aqueduct_more.mjs';
 import { Img, Shape, render, outline, stamp, sphere, chainV, cord, planks, idx, E, Z, HP, leaf } from './_brush.mjs';
 
 const St = E.stone, Gr = E.grass, W = E.water, GL = E.glass, I = E.iron, Wd = E.wood, Ea = E.earth, Bk = E.bark, Bz = E.bronze, Rs = HP.rust, OL = St[0];
@@ -227,4 +228,5 @@ export const bake = () => decoPack([
   { k: 'chainLamp', at: 'ceil', paint: chainLamp, weight: 0.7 },
   { k: 'weeds', at: 'floor', layer: 'front', paint: weeds, weight: 1.4 },
   { k: 'pebbles', at: 'floor', layer: 'front', paint: pebbles },
-], { density: { floor: 13, wall: 5, ceil: 3, front: 3 } });
+  ...MORE,
+], { density: { floor: 13, wall: 6, ceil: 3, front: 5 } });
