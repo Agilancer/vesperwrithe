@@ -1,0 +1,1797 @@
+{
+ "note": "The keep art library; see docs/KEEP_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "hall_arcade": {
+    "title": "Great-hall arcade on clustered piers",
+    "w": 512,
+    "h": 256
+   },
+   "crown_posts": {
+    "title": "Crown-post roof over a timber arcade",
+    "w": 512,
+    "h": 240
+   },
+   "heraldic_glass": {
+    "title": "Tall heraldic windows in tracery",
+    "w": 512,
+    "h": 256
+   },
+   "minstrel_front": {
+    "title": "Minstrels' gallery front",
+    "w": 512,
+    "h": 224
+   },
+   "oak_portraits": {
+    "title": "Linenfold wainscot under portraits",
+    "w": 512,
+    "h": 208
+   },
+   "screens_wall": {
+    "title": "Carved oak screens passage",
+    "w": 512,
+    "h": 224
+   },
+   "gargoyle_corbels": {
+    "title": "Buttresses and gargoyle corbels",
+    "w": 512,
+    "h": 240
+   },
+   "chimney_breasts": {
+    "title": "Three chimney breasts",
+    "w": 512,
+    "h": 240
+   },
+   "pillar_hall": {
+    "title": "Hall of pillars in three depths",
+    "w": 512,
+    "h": 256
+   },
+   "timber_gallery": {
+    "title": "Two-storey timber gallery",
+    "w": 512,
+    "h": 240
+   },
+   "tapestry_hunt": {
+    "title": "Three tapestries of a hunt",
+    "w": 512,
+    "h": 224
+   },
+   "tapestry_court": {
+    "title": "Tapestries: siege, coronation, standards",
+    "w": 512,
+    "h": 224
+   },
+   "oven_arches": {
+    "title": "The kitchens' bread ovens",
+    "w": 512,
+    "h": 224
+   },
+   "buttery_racks": {
+    "title": "The buttery: wine rack, casks, jugs, hams",
+    "w": 512,
+    "h": 224
+   },
+   "chandelier_row": {
+    "title": "Iron-hoop chandeliers on a beam",
+    "w": 512,
+    "h": 240
+   },
+   "clerestory_night": {
+    "title": "Clerestory windows on a night sky",
+    "w": 512,
+    "h": 208
+   },
+   "stair_turret": {
+    "title": "Round stair turrets on ashlar",
+    "w": 512,
+    "h": 240
+   },
+   "office_corridor": {
+    "title": "The Seneschal's corridor",
+    "w": 512,
+    "h": 224
+   },
+   "damask_hangings": {
+    "title": "Oxblood damask between gilt pilasters",
+    "w": 512,
+    "h": 224
+   },
+   "chain_swags": {
+    "title": "Swags of heavy chain and bells",
+    "w": 512,
+    "h": 224
+   },
+   "hound_kennels": {
+    "title": "Kennel bays with chained mastiffs",
+    "w": 512,
+    "h": 224
+   },
+   "rib_bays": {
+    "title": "Vaulting responds, wall-ribs and paired lancets",
+    "w": 512,
+    "h": 256
+   },
+   "far_towers": {
+    "title": "Far towers and the Spire's black needle",
+    "w": 512,
+    "h": 256
+   },
+   "keep_rooflines": {
+    "title": "Steep roofs, gables and chimneys",
+    "w": 512,
+    "h": 224
+   },
+   "gargoyle_row": {
+    "title": "Parapet with four crouching gargoyles",
+    "w": 512,
+    "h": 200
+   },
+   "curtain_torches": {
+    "title": "Far curtain wall, torches and gatehouse",
+    "w": 512,
+    "h": 224
+   },
+   "belfry_rooks": {
+    "title": "A belfry with its bell, and rooks",
+    "w": 512,
+    "h": 256
+   },
+   "machicolated_crowns": {
+    "title": "Machicolated tower crowns",
+    "w": 512,
+    "h": 240
+   },
+   "pinnacles_flyers": {
+    "title": "Flying buttresses and pinnacles",
+    "w": 512,
+    "h": 256
+   },
+   "standards_walk": {
+    "title": "Wall-walk with standards",
+    "w": 512,
+    "h": 224
+   }
+  },
+  "surfaces": {
+   "hall_ashlar": {
+    "title": "Hall ashlar, eight-pixel courses",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "oak_panelling": {
+    "title": "Raised-and-fielded oak panelling",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "tapestry_stone": {
+    "title": "Stone hung with a hunt tapestry",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "heraldic_frieze": {
+    "title": "Painted heraldic frieze over ashlar",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "linenfold": {
+    "title": "Carved linenfold panelling",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "red_lacquer": {
+    "title": "Red-lacquer panels",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "iron_cage": {
+    "title": "Stone bound in black iron straps",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "limewash_damp": {
+    "title": "Limewash and damp plaster",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "keep_rubble": {
+    "title": "Coursed keep rubble in lime mortar",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "marble_veined": {
+    "title": "Book-matched veined marble",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "marble_checker": {
+    "title": "Checked rose and black marble",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "runner_boards": {
+    "title": "Red runner on oak boards",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "lozenge_parquet": {
+    "title": "Oak lozenge parquet",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "flags_straw": {
+    "title": "Flagstones under straw",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "heraldic_tile": {
+    "title": "Glazed heraldic tiles",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "gold_inlay": {
+    "title": "Black marble with gold inlay",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "worn_slabs": {
+    "title": "Worn slabs, dished by traffic",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "rush_boards": {
+    "title": "Rush-strewn boards",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "coffered_bosses": {
+    "title": "Oak coffers with gilt bosses",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "star_vault": {
+    "title": "Star vault with painted ribs",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "painted_beams": {
+    "title": "Oak beams over painted boards",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "star_plaster": {
+    "title": "Plaster with gilt stars",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "black_timber": {
+    "title": "Black timber and plaster",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "stair_runner_stone": {
+    "title": "Stone stair, oxblood runner and rods",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_newel": {
+    "title": "Newel-stair treads in a turret",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_oak_carved": {
+    "title": "Carved oak stair",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_iron_nosed": {
+    "title": "Stone stair, iron-nosed",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_marble_worn": {
+    "title": "Worn marble steps",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_painted": {
+    "title": "Stair with painted risers",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_board_ramp": {
+    "title": "Board ramp with cleats",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "corbel_table": {
+    "title": "Arched corbel table",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "grotesque_corbels": {
+    "title": "Grotesque corbels",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "turret_landing": {
+    "title": "Stair-turret landing",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "dais_edge": {
+    "title": "Dais edge, carpeted",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mantel_shelf": {
+    "title": "Chimney mantel",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "gilt_cornice": {
+    "title": "Cornice, egg-and-dart",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "shield_course": {
+    "title": "String course of shields",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lion_bench": {
+    "title": "Stone bench on lion-paw legs",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "minstrel_front": {
+    "title": "Minstrels' gallery front",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tankard_shelf": {
+    "title": "Tankard shelf",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "antler_rack": {
+    "title": "Antler rack, tines up",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "collar_rail": {
+    "title": "Hound-collar rail",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "feast_table": {
+    "title": "Feast table",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "sideboard_top": {
+    "title": "Court cupboard",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ledger_chests": {
+    "title": "Ledger chests, stacked",
+    "h": 38,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pew_backs": {
+    "title": "Pew-back row",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pigeonhole_desk": {
+    "title": "Pigeonhole desk",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "exchequer_table": {
+    "title": "Exchequer table",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hound_kennel": {
+    "title": "Hound kennel",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bed_side": {
+    "title": "Bed, side rail",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tun_cradle": {
+    "title": "Great tun on a cradle",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "loft_landing": {
+    "title": "Loft landing with ladder",
+    "h": 44,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "giant_femur": {
+    "title": "Giant's thighbone",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "corona_deck": {
+    "title": "Corona deck on its hoop",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "kettle_beam": {
+    "title": "Kettle-hook beam",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "fetter_beam": {
+    "title": "Beam hung with fetters",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "banner_batten": {
+    "title": "Banner batten",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "banded_beam": {
+    "title": "Iron-banded beam",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "tilt_barrier": {
+    "title": "Tilt barrier",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "chained_desk": {
+    "title": "Chained-book lectern",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   }
+  },
+  "bgobj": {
+   "high_table": {
+    "title": "High table on its dais with carved chairs and arch",
+    "w": 330,
+    "h": 153,
+    "anchor": [
+     165,
+     153
+    ],
+    "strakers": 2.39
+   },
+   "hooded_hearth": {
+    "title": "Colossal hooded hearth with carved overmantel",
+    "w": 152,
+    "h": 246,
+    "anchor": [
+     76,
+     246
+    ],
+    "strakers": 3.84
+   },
+   "ring_chandelier": {
+    "title": "Iron-hoop chandelier on chains",
+    "w": 175,
+    "h": 189,
+    "anchor": [
+     87,
+     189
+    ],
+    "strakers": 2.95
+   },
+   "antler_chandelier": {
+    "title": "Antler crown chandelier",
+    "w": 127,
+    "h": 105,
+    "anchor": [
+     63,
+     105
+    ],
+    "strakers": 1.64
+   },
+   "heraldic_window": {
+    "title": "Three-lancet heraldic window",
+    "w": 144,
+    "h": 228,
+    "anchor": [
+     72,
+     228
+    ],
+    "strakers": 3.56
+   },
+   "rose_window": {
+    "title": "Twelve-petal rose window",
+    "w": 188,
+    "h": 188,
+    "anchor": [
+     94,
+     188
+    ],
+    "strakers": 2.94
+   },
+   "hunt_tapestry": {
+    "title": "Double-height tapestry of a hunt",
+    "w": 169,
+    "h": 240,
+    "anchor": [
+     84,
+     240
+    ],
+    "strakers": 3.75
+   },
+   "stair_tower": {
+    "title": "Spiral stair tower in section",
+    "w": 166,
+    "h": 338,
+    "anchor": [
+     83,
+     338
+    ],
+    "strakers": 5.28
+   },
+   "gatehouse_arch": {
+    "title": "Gatehouse arch with half-lowered portcullis",
+    "w": 212,
+    "h": 188,
+    "anchor": [
+     106,
+     188
+    ],
+    "strakers": 2.94
+   },
+   "shield_supporters": {
+    "title": "Carved shield held up by two horned hounds",
+    "w": 256,
+    "h": 175,
+    "anchor": [
+     128,
+     175
+    ],
+    "strakers": 2.73
+   },
+   "corbel_arcade": {
+    "title": "Gargoyle-corbelled arcade",
+    "w": 342,
+    "h": 160,
+    "anchor": [
+     171,
+     160
+    ],
+    "strakers": 2.5
+   },
+   "state_stair": {
+    "title": "Staircase of state with balustrade",
+    "w": 254,
+    "h": 162,
+    "anchor": [
+     127,
+     162
+    ],
+    "strakers": 2.53
+   },
+   "screens_gallery": {
+    "title": "Screens passage with minstrels' gallery",
+    "w": 402,
+    "h": 175,
+    "anchor": [
+     201,
+     175
+    ],
+    "strakers": 2.73
+   },
+   "herald_stand": {
+    "title": "Heralds' banner-lance, halberd and clarion",
+    "w": 192,
+    "h": 179,
+    "anchor": [
+     96,
+     179
+    ],
+    "strakers": 2.8
+   },
+   "bell_frame": {
+    "title": "Great bell in its oak frame",
+    "w": 156,
+    "h": 177,
+    "anchor": [
+     78,
+     177
+    ],
+    "strakers": 2.77
+   },
+   "trophy_wall": {
+    "title": "Trophy wall of mounted heads",
+    "w": 308,
+    "h": 188,
+    "anchor": [
+     154,
+     188
+    ],
+    "strakers": 2.94
+   },
+   "war_map": {
+    "title": "War-room wall map and trestle table",
+    "w": 300,
+    "h": 214,
+    "anchor": [
+     150,
+     214
+    ],
+    "strakers": 3.34
+   },
+   "feast_table": {
+    "title": "Long table laid for a feast",
+    "w": 381,
+    "h": 118,
+    "anchor": [
+     190,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "black_door": {
+    "title": "Great black iron double door",
+    "w": 144,
+    "h": 138,
+    "anchor": [
+     72,
+     138
+    ],
+    "strakers": 2.16
+   },
+   "ledger_wall": {
+    "title": "Seneschal's ledger wall and lectern",
+    "w": 262,
+    "h": 182,
+    "anchor": [
+     131,
+     182
+    ],
+    "strakers": 2.84
+   },
+   "key_wheel": {
+    "title": "Wheel of the castle keys",
+    "w": 111,
+    "h": 145,
+    "anchor": [
+     55,
+     145
+    ],
+    "strakers": 2.27
+   },
+   "hound_pair": {
+    "title": "Pair of stone hell-hounds on plinths",
+    "w": 376,
+    "h": 150,
+    "anchor": [
+     188,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "cloth_of_estate": {
+    "title": "Throne on a dais under a cloth of estate",
+    "w": 216,
+    "h": 240,
+    "anchor": [
+     108,
+     240
+    ],
+    "strakers": 3.75
+   },
+   "hall_arch": {
+    "title": "The hall's transverse pointed arch",
+    "w": 248,
+    "h": 304,
+    "anchor": [
+     124,
+     304
+    ],
+    "strakers": 4.75
+   },
+   "demon_atlas": {
+    "title": "Crouching demon carrying a beam",
+    "w": 152,
+    "h": 149,
+    "anchor": [
+     76,
+     149
+    ],
+    "strakers": 2.33
+   },
+   "oriel_bay": {
+    "title": "Oriel bay window on a stepped corbel",
+    "w": 144,
+    "h": 170,
+    "anchor": [
+     72,
+     170
+    ],
+    "strakers": 2.66
+   },
+   "banner_wall": {
+    "title": "Wall of the lesser lords' banners",
+    "w": 404,
+    "h": 189,
+    "anchor": [
+     202,
+     189
+    ],
+    "strakers": 2.95
+   },
+   "siege_model": {
+    "title": "Model of a siege on a trestle table",
+    "w": 300,
+    "h": 126,
+    "anchor": [
+     150,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "clarion_rack": {
+    "title": "Rack of heralds' trumpets with banners",
+    "w": 208,
+    "h": 138,
+    "anchor": [
+     104,
+     138
+    ],
+    "strakers": 2.16
+   },
+   "bell_board": {
+    "title": "Servants' bell board",
+    "w": 244,
+    "h": 116,
+    "anchor": [
+     122,
+     116
+    ],
+    "strakers": 1.81
+   }
+  },
+  "scenery": {
+   "tray_stand": {
+    "title": "Trestle tray with flagon and goblets",
+    "w": 38,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     19,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "wine_cooler": {
+    "title": "Wine cooler on a stand",
+    "w": 30,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     15,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "falcon_perch": {
+    "title": "Falcon on a screen perch",
+    "w": 36,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     18,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "fire_irons": {
+    "title": "Fire irons and bellows",
+    "w": 26,
+    "h": 56,
+    "at": "floor",
+    "anchor": [
+     13,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "towel_horse": {
+    "title": "Towel horse with linen",
+    "w": 44,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     22,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "kettle_drums": {
+    "title": "Herald's kettledrums on a trestle",
+    "w": 43,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     21,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "viol_stand": {
+    "title": "Bass viol on its stand",
+    "w": 25,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     12,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "faldstool": {
+    "title": "Folding X-stool",
+    "w": 30,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     15,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "spinning_wheel": {
+    "title": "Spinning wheel",
+    "w": 44,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     22,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "cloak_stand": {
+    "title": "Hall stand with cloak and hat",
+    "w": 38,
+    "h": 66,
+    "at": "floor",
+    "anchor": [
+     19,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "hawk_glove": {
+    "title": "Falconer's glove and hood on a peg rail",
+    "w": 30,
+    "h": 47,
+    "at": "wall",
+    "anchor": [
+     15,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "horn_baldric": {
+    "title": "Ivory hunting horn on its baldric",
+    "w": 36,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     18,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "clarion_pennon": {
+    "title": "Herald's clarion with its pennon",
+    "w": 63,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     31,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "boar_plaque": {
+    "title": "Boar's head on an oak shield",
+    "w": 36,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     18,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "charter_rack": {
+    "title": "Pigeonholes of rolled charters",
+    "w": 46,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     23,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "key_hook": {
+    "title": "Key board with iron hooks",
+    "w": 34,
+    "h": 29,
+    "at": "wall",
+    "anchor": [
+     17,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "arms_plaque": {
+    "title": "Painted arms of the household",
+    "w": 28,
+    "h": 40,
+    "at": "wall",
+    "anchor": [
+     14,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "horned_helm_peg": {
+    "title": "Horned helm on a bracket shelf",
+    "w": 30,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     15,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "lute_hook": {
+    "title": "Lute hung on a hook",
+    "w": 18,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     9,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "gargoyle_corbel": {
+    "title": "Gargoyle corbel",
+    "w": 36,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     18,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "wall_torch": {
+    "title": "Pitch torch in an iron bracket",
+    "w": 20,
+    "h": 36,
+    "flames": [
+     [
+      13,
+      1
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     10,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "cresset": {
+    "title": "Pine cresset on a bracket",
+    "w": 24,
+    "h": 34,
+    "flames": [
+     [
+      15,
+      1
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     12,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "beast_corbel": {
+    "title": "Horned beast corbel",
+    "w": 36,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     18,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "bell_pull": {
+    "title": "Embroidered bell-pull",
+    "w": 14,
+    "h": 61,
+    "at": "wall",
+    "anchor": [
+     7,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "dog_wheel": {
+    "title": "Turnspit wheel",
+    "w": 48,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     24,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "steel_mirror": {
+    "title": "Steel mirror",
+    "w": 28,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     14,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "antler_rack": {
+    "title": "Antler hat rack",
+    "w": 58,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     29,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "skull_plaque": {
+    "title": "Horned skull on a board",
+    "w": 52,
+    "h": 35,
+    "at": "wall",
+    "anchor": [
+     26,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "warming_pan": {
+    "title": "Copper warming pan",
+    "w": 24,
+    "h": 50,
+    "at": "wall",
+    "anchor": [
+     12,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "pennon_staff": {
+    "title": "House pennon on a wall staff",
+    "w": 43,
+    "h": 23,
+    "at": "wall",
+    "anchor": [
+     21,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "oil_lamp": {
+    "title": "Hanging iron oil lamp",
+    "w": 26,
+    "h": 46,
+    "flames": [
+     [
+      4,
+      21
+     ],
+     [
+      12,
+      21
+     ],
+     [
+      20,
+      21
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     13,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "bell_lamp": {
+    "title": "Bronze bell lamp",
+    "w": 28,
+    "h": 46,
+    "flames": [
+     [
+      14,
+      22
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     14,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "herb_rack": {
+    "title": "Drying frame of herbs and onions",
+    "w": 46,
+    "h": 52,
+    "at": "ceil",
+    "anchor": [
+     23,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "smoked_meats": {
+    "title": "Beam of smoked meats",
+    "w": 54,
+    "h": 54,
+    "at": "ceil",
+    "anchor": [
+     27,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "bird_cage": {
+    "title": "Empty iron birdcage",
+    "w": 22,
+    "h": 44,
+    "at": "ceil",
+    "anchor": [
+     11,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "pennon_cord": {
+    "title": "Cord of herald pennons",
+    "w": 68,
+    "h": 26,
+    "at": "ceil",
+    "anchor": [
+     34,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "hung_horns": {
+    "title": "Aurochs horns on a chain",
+    "w": 44,
+    "h": 44,
+    "at": "ceil",
+    "anchor": [
+     22,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "dog_bowl": {
+    "title": "Dog bowl and bone",
+    "w": 30,
+    "h": 8,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "firewood": {
+    "title": "Firewood stack",
+    "w": 40,
+    "h": 22,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     20,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "log_basket": {
+    "title": "Log basket",
+    "w": 34,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "footstool": {
+    "title": "Tapestry footstool",
+    "w": 26,
+    "h": 14,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     13,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "dice_stool": {
+    "title": "Stool with dice, cup and purse",
+    "w": 25,
+    "h": 22,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     12,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "hearth_boots": {
+    "title": "Boots drying",
+    "w": 34,
+    "h": 20,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "foot_warmer": {
+    "title": "Foot-warmer",
+    "w": 26,
+    "h": 22,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     13,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "writing_stand": {
+    "title": "Writing stand",
+    "w": 28,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     14,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "rod_stand": {
+    "title": "Seneschal's rod in its socket",
+    "w": 18,
+    "h": 55,
+    "at": "floor",
+    "anchor": [
+     9,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "fire_screen": {
+    "title": "Tapestry fire-screen",
+    "w": 32,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     16,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "hound_post": {
+    "title": "Mastiff post and chain",
+    "w": 28,
+    "h": 37,
+    "at": "floor",
+    "anchor": [
+     14,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "yoke_pails": {
+    "title": "Yoke and pails",
+    "w": 38,
+    "h": 55,
+    "at": "floor",
+    "anchor": [
+     19,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "roast_table": {
+    "title": "Side table with a roast fowl",
+    "w": 34,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     17,
+     45
+    ],
+    "strakers": 0.7
+   }
+  },
+  "large": {
+   "war_table": {
+    "title": "War table with map easel, model siege and map chest",
+    "w": 213,
+    "h": 118,
+    "flames": [
+     [
+      124,
+      61
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     106,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "gallery_screen": {
+    "title": "Carved oak screen under the minstrels' gallery",
+    "w": 223,
+    "h": 155,
+    "flames": [
+     [
+      84,
+      81
+     ],
+     [
+      137,
+      81
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     111,
+     155
+    ],
+    "strakers": 2.42
+   },
+   "refectory_table": {
+    "title": "Refectory table laid for a feast, with benches and the high chair",
+    "w": 216,
+    "h": 111,
+    "flames": [
+     [
+      78,
+      47
+     ],
+     [
+      83,
+      47
+     ],
+     [
+      88,
+      47
+     ],
+     [
+      128,
+      47
+     ],
+     [
+      133,
+      47
+     ],
+     [
+      138,
+      47
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     108,
+     111
+    ],
+    "strakers": 1.73
+   },
+   "great_hearth": {
+    "title": "Great hooded hearth with spit and cauldron",
+    "w": 177,
+    "h": 196,
+    "flames": [
+     [
+      95,
+      170
+     ],
+     [
+      79,
+      172
+     ],
+     [
+      121,
+      174
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     88,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "state_bed": {
+    "title": "Canopied state bed with curtains and bells",
+    "w": 124,
+    "h": 114,
+    "at": "floor",
+    "anchor": [
+     62,
+     114
+    ],
+    "strakers": 1.78
+   }
+  }
+ }
+}
