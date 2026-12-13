@@ -52,7 +52,7 @@ function greatIronDoor() { const I = new Ix(112, 188);
 function cellBlockSection() { const I = new Ix(330, 340);
   I.rect(0, 0, 330, 340, at(Dp, 0.4)); blk(I, 0, 0, 330, 16, 1.8, 2); blk(I, 0, 322, 330, 18, 1.8, 3);
   for (let t = 0; t < 3; t++) { const y = 16 + t * 102; blk(I, 0, y + 92, 330, 10 + 0, 2.2, 10 + t, { bh: 5 }); for (let k = 0; k < 3; k++) { const x = k * 110; blk(I, x, y, 6, 92, 2.2, k + t, { wmin: 6, wmax: 6 });
-      if ((k + t) % 2 === 0) { I.rect(x + 12, y + 70, 36, 5, at(Wd, 2)); I.rect(x + 12, y + 70, 36, 1, at(Wd, 3.2)); I.rect(x + 14, y + 75, 3, 17, at(Wd, 1.4)); I.rect(x + 44, y + 75, 3, 17, at(Wd, 1.4)); } else { for (let j = 0; j < 8; j++) I.rect(x + 14 + j * 4, y + 80 + (j % 3 === 0 ? 0 : 1), 18 + (j % 4) * 3, 2, at(Rg, 1.2 + (j % 3) * 0.5)); }
+      if ((k + t) % 2 === 0) { I.rect(x + 54, y + 80, 9, 12, at(Wd, 1.6)); I.rect(x + 54, y + 80, 9, 1, at(Ir, 3)); I.rect(x + 54, y + 85, 9, 1, at(Ir, 2.4)); I.rect(x + 12, y + 70, 36, 5, at(Wd, 2)); I.rect(x + 12, y + 70, 36, 1, at(Wd, 3.2)); I.rect(x + 14, y + 75, 3, 17, at(Wd, 1.4)); I.rect(x + 44, y + 75, 3, 17, at(Wd, 1.4)); } else { for (let j = 0; j < 8; j++) I.rect(x + 14 + j * 4, y + 80 + (j % 3 === 0 ? 0 : 1), 18 + (j % 4) * 3, 2, at(Rg, 1.2 + (j % 3) * 0.5)); }
       if (k === 1) { hoop(I, x + 60, y + 40, 5, 2, Ir, 2.6); chain(I, x + 60, y + 45, y + 78, { b: 2 }); I.rect(x + 56, y + 78, 9, 3, at(Ir, 2.8)); } if (k === 2 || (k === 0 && t === 1)) { I.rect(x + 80, y + 80, 12, 12, at(Wd, 1.6)); I.rect(x + 80, y + 80, 12, 1, at(Ir, 2.8)); }
       const dx = x + 80 - 0; I.rect(x + 104, y, 6, 92, at(St, 2)); for (let i = 0; i < 6; i++) I.rect(x + 70 + (k === 0 ? 0 : 0), y + 8, 0, 0, 0); }
     for (let k = 0; k < 3; k++) { const x = k * 110 + 66; I.rect(x, y + 20, 36, 72, at(Dp, 0)); cellDoor(I, x, y + 20, 36, 72, { kind: (k + t) % 2 ? 'bars' : 'grille', seed: k * 3 + t, b: 1.7 }); } }
@@ -68,7 +68,7 @@ function cageCluster() { const I = new Ix(290, 300);
 
 function pitShaftWinch() { const I = new Ix(280, 300);
   blk(I, 30, 262, 220, 38, 2, 5); blk(I, 70, 232, 140, 32, 2.4, 6); I.rect(110, 232, 60, 30, at(Dp, 0)); for (let y = 232; y < 262; y += 8) I.rect(110, y + 7, 60, 1, at(Dp, 0.8));
-  I.rect(110, 262, 60, 38, at(Dp, 0));
+  I.rect(110, 262, 60, 38, at(Dp, 0)); I.rect(108, 231, 64, 1, at(St, 6)); I.rect(108, 232, 1, 30, at(St, 4.6));
   post(I, 44, 46, 262, 16, Wd, 1.8); post(I, 220, 46, 262, 16, Wd, 1.8); beam(I, 34, 34, 250, 12, Wd, 2); bar(I, 60, 120, 96, 46, 5, Wd, 1.8, { grain: 1 }); bar(I, 220, 120, 190, 46, 5, Wd, 1.8, { grain: 1 }); beam(I, 44, 180, 236, 8, Wd, 1.8);
   for (const x of [44, 220]) { strap(I, x - 1, 70, x + 17, 74, Ir, 2.4); strap(I, x - 1, 200, x + 17, 204, Ir, 2.4); I.rect(x - 2, 256, 20, 6, at(Ir, 2.2)); }
   I.rect(60, 92, 160, 6, at(Ir, 2.4)); I.rect(60, 92, 160, 1, at(Ir, 3.6));            // the axle, through iron bearings on both posts

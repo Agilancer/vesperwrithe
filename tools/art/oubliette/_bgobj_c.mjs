@@ -78,11 +78,12 @@ function pitDrawbridge() { const I = new Ix(300, 240);
   return fin(I); }
 
 function caveMouth() { const I = new Ix(340, 280), top = (x) => 30 + Math.round(150 * Math.pow(Math.abs(x - 170) / 125, 2.4) + pn(x, 8, 3) * 12);
-  for (let x = 0; x < 340; x++) for (let y = 0; y < 280; y++) { const inside = Math.abs(x - 170) < 125 && y > top(x) && y < 262; if (!inside) I.px(x, y, at(St, 1.3 + (y > 250 ? 0.6 : 0) + (hash(x >> 3, y >> 3, 4) < 0.25 ? 0.8 : -0.2) + (y % 15 === 14 ? -1 : 0))); else I.px(x, y, at(Dp, 0 + (x > 170 && y < top(x) + 6 ? 1 : 0))); }
-  for (let x = 0; x < 340; x++) { const t = top(x); if (Math.abs(x - 170) < 125 && I.a(x, t)) I.px(x, t, at(St, 3.2)); }
+  masonry(I, 0, 0, 340, 280, St, 1.6, { bh: 8, wmin: 14, wmax: 30, seed: 7 });
+  for (let x = 0; x < 340; x++) { const t = top(x); for (let y = 0; y < 280; y++) { const inside = Math.abs(x - 170) < 125 && y > t && y < 262; if (inside) I.px(x, y, at(Dp, y > 252 ? 0.8 : 0)); else if (Math.abs(x - 170) < 133 && y > t - 8 && y <= t) I.px(x, y, at(St, 3 + (x > 170 ? 0.8 : 0) - (y % 8 === 7 ? 1.6 : 0))); } }
+  for (let x = 0; x < 340; x++) { const t = top(x); if (Math.abs(x - 170) < 125 && I.a(x, t)) I.px(x, t, at(St, 4)); }
   for (let k = 0; k < 12; k++) { const x = 70 + Math.floor(hash(k, 1, 4) * 200), L = 14 + Math.floor(hash(k, 2, 4) * 40), w = 6 + Math.floor(hash(k, 3, 4) * 7), t = top(x); if (Math.abs(x - 170) > 118) continue; for (let j = 0; j < L; j++) { const hw = Math.round((w / 2) * (1 - j / L)); for (let i = -hw; i <= hw; i++) I.px(x + i, t + j, at(St, 1.6 + (i > 0 ? 0.9 : -0.5))); } }
-  for (let x = 0; x < 340; x++) { const y = 262 - Math.round(pn(x, 9, 5) * 8); for (let j = y; j < 280; j++) I.px(x, j, at(St, 1.2 + (j === y ? 1.6 : 0))); }
-  for (let k = 0; k < 5; k++) { const x = 100 + k * 36, h = 14 + (k * 7) % 24; for (let j = 0; j < h; j++) { const hw = Math.round(4 * (j / h)); for (let i = -hw; i <= hw; i++) I.px(x + i, 262 - h + j, at(St, 1.4 + (i > 0 ? 0.9 : -0.5))); } }
+  for (let x = 46; x < 294; x++) { const y = 252 + Math.round(pn(x, 9, 5) * 4); I.rect(x, y, 1, 4, at(St, 2.8 + (y === 252 ? 1 : 0))); I.rect(x, y + 4, 1, 4, at(Dp, 1)); }
+  for (let x = 0; x < 340; x++) { for (let y = 262; y < 280; y++) I.px(x, y, at(St, y < 264 ? 2.8 : 1.4 - (y % 8 === 7 ? 0.6 : 0))); }
   return fin(I); }
 
 export const C = [

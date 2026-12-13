@@ -901,12 +901,12 @@
    "well_windlass": {
     "title": "Well-pit with windlass and bucket",
     "w": 132,
-    "h": 171,
+    "h": 151,
     "anchor": [
      66,
-     171
+     151
     ],
-    "strakers": 2.67
+    "strakers": 2.36
    },
    "manacle_alcove": {
     "title": "Alcove wall of manacles",
@@ -1285,14 +1285,14 @@
    },
    "cobweb": {
     "title": "Corner cobweb",
-    "w": 36,
-    "h": 32,
+    "w": 30,
+    "h": 30,
     "at": "ceil",
     "anchor": [
-     18,
-     32
+     15,
+     30
     ],
-    "strakers": 0.5
+    "strakers": 0.47
    },
    "bone_chime": {
     "title": "Knucklebone chime",
@@ -1376,12 +1376,12 @@
    },
    "chamber_pot": {
     "title": "Chamber pot",
-    "w": 18,
+    "w": 22,
     "h": 14,
     "at": "floor",
     "layer": "front",
     "anchor": [
-     9,
+     11,
      14
     ],
     "strakers": 0.22

@@ -44,7 +44,7 @@ export function hookBeams() { const T = new Tx(216);
   ceil(T, 10, St, 1.1, 4);
   for (const [y, c] of [[22, 0], [50, 1]]) { beam(T, 0, y, W, 8, Wd, 1.7, { seed: c }); for (let x = 0; x < W; x += 128) post(T, x + 10 - c * 3, 10, y, 5, Wd, 1.6);
     for (let k = 0; k < 14; k++) { const x = 8 + k * 36 + ((k * 7 + c * 5) % 13), L = 16 + ((k * 11) % 5) * 8; if (c && k % 2) continue; chain(T, x, y + 8, y + 8 + L, { b: 2 }); const hy = y + 8 + L; bar(T, x + 1, hy, x + 1, hy + 10, 2, Ir, 2.6); bar(T, x + 1, hy + 10, x - 4, hy + 15, 2, Ir, 2.6); bar(T, x - 4, hy + 15, x - 5, hy + 11, 2, Ir, 2.6);
-      const v = (k + c) % 4; if (v === 0) { for (let j = 0; j < 40; j++) { const hw = 7 - Math.abs(j - 16) / 4; for (let i = -Math.round(hw); i <= Math.round(hw); i++) T.px(x - 4 + i, hy + 16 + j, at(Lt, 0.8 + (i > 2 ? 0.8 : 0) - (j % 9 === 8 ? 0.6 : 0))); } } if (v === 2) { for (let j = 0; j < 26; j++) for (let i = -2; i < 3; i++) T.px(x - 4 + i, hy + 14 + j, at(Rg, 0.8 + (i > 0 ? 0.8 : 0))); } } }
+      const v = (k + c) % 4; if (v === 0) { for (let j = 0; j < 22; j++) { const hw = j < 5 ? 2 : Math.round(3 + Math.sin(Math.min(1, (j - 5) / 14) * Math.PI / 2) * 4 - (j > 19 ? 2 : 0)); for (let i = -hw; i <= hw; i++) T.px(x - 4 + i, hy + 16 + j, at(Rg, 1 + (i > 1 ? 1 : i < -2 ? -0.6 : 0.3) - (j % 7 === 6 ? 0.5 : 0))); } T.rect(x - 7, hy + 20, 7, 2, at(Wd, 1.2)); T.rect(x - 7, hy + 21, 7, 1, at(Wd, 0.6)); } if (v === 2) { for (let j = 0; j < 12; j++) { const hw = j < 2 ? 5 : 6 - (j > 9 ? 1 : 0); for (let i = -hw; i <= hw; i++) T.px(x - 4 + i, hy + 16 + j, at(Wd, 1.3 + (i > 2 ? 1 : i < -3 ? -0.8 : 0) + (j === 4 || j === 9 ? -0.8 : 0))); } T.rect(x - 10, hy + 16, 12, 1, at(Ir, 2.6)); } } }
   edge(T); rim(T, 1); return T; }
 
 export const D = [
