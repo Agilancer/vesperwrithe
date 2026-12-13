@@ -55,20 +55,21 @@ function archFrame() {
 function lintel() {
   return mk(80, 22, (sh) => { sh.rect(0, 0, 80, 3, 1); sh.rect(2, 3, 76, 2, 2); sh.rect(3, 5, 74, 11, 3); sh.rect(2, 16, 76, 4, 4); sh.rect(0, 20, 80, 2, 5); },
     { 1: bx(M, 5), 2: bx(M, 3), 3: bx(M, 4), 4: bx(M, 4, { hi: 1 }), 5: bx(M, 2, { hi: 0 }) },
-    (img) => { img.hline(4, 76, 6, M[5]); const bell = ['...XXXX...', '..XXXXXX..', '..XXXXXX..', '.XXXXXXXX.', '.XXXXXXXX.', 'XXXXXXXXXX', 'XXXXXXXXXX', '....XX....']; bell.forEach((r, j) => { for (let i = 0; i < 10; i++) if (r[i] === 'X') { img.px(35 + i, 7 + j, M[i > 6 ? 6 : i < 3 ? 4 : 5]); } });
-      for (let i = 0; i < 10; i++) img.px(35 + i, 14, M[2]); img.px(39, 15, M[3]); img.px(40, 15, M[3]);
+    (img) => { img.hline(4, 76, 6, M[5]); const bell = ['....XX....', '...XXXX...', '..XXXXXX..', '..XXXXXX..', '.XXXXXXXX.', '.XXXXXXXX.', 'XXXXXXXXXX', 'XXXXXXXXXX']; bell.forEach((r, j) => { for (let i = 0; i < 10; i++) if (r[i] === 'X') img.px(35 + i, 6 + j, M[i > 6 ? 7 : i < 2 ? 3 : 6]); });
+      for (let i = 0; i < 10; i++) img.px(35 + i, 14, M[2]); img.px(39, 15, M[7]); img.px(40, 15, M[6]); img.px(39, 16, M[3]); img.px(40, 16, M[3]);
+      for (let j = 0; j < 8; j++) img.px(34, 6 + j, M[2]); for (let i = 0; i < 10; i++) img.px(35 + i, 5, M[2]);
       for (const cx of [14, 66]) { for (let a = 0; a < 6; a++) { const an = a * 1.047, x = Math.round(cx + Math.cos(an) * 4), y = Math.round(11 + Math.sin(an) * 3.4); img.px(x, y, M[an < 3.4 && an > 0.1 ? 3 : 6]); img.px(x + 1, y, M[5]); } img.px(cx, 11, M[2]); img.px(cx + 1, 11, M[2]); img.px(cx, 10, M[6]); }
       for (const x of [20, 40, 60]) img.vline(x, 17, 19, M[2]); for (let x = 3; x < 77; x++) if (hash(x >> 2, 5) > 0.7) img.px(x, 19, M[3]); }); }
 
 // the first stones of a pointed arch rising off an impost: pilaster head, bell-shaped capital, abacus, and the arch band
 function springer() {
-  const W = 32, H = 30, img = new Img(W, H), sh = new Shape(W, H);
-  sh.rect(0, 17, 32, 3, 1); sh.rect(2, 20, 28, 2, 2); sh.poly([[6, 22], [26, 22], [24, 26], [8, 26]], 3); sh.rect(8, 26, 16, 4, 4);
+  const W = 40, H = 44, img = new Img(W, H), sh = new Shape(W, H);
+  sh.rect(0, 30, 18, 3, 1); sh.rect(1, 33, 16, 2, 2); sh.poly([[3, 35], [15, 35], [14, 39], [4, 39]], 3); sh.rect(4, 39, 10, 5, 4);
   render(img, sh, { 1: bx(M, 5), 2: bx(M, 3), 3: bx(M, 4, { hi: 0 }), 4: cy(M, 4) });
-  for (let y = 0; y < 17; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x + 0.5 - 30, y + 0.5 - 17); if (d >= 22 && d < 31 && x < 24) { const e = d - 22; img.px(x, y, M[e < 1.5 ? 6 : e < 3 ? 4 : e < 4 ? 2 : e < 7.5 ? 5 : e < 8.5 ? 3 : 4]); } }
-  for (const a of [3.5, 3.9]) for (let r = 22; r < 31; r += 0.5) { const x = Math.round(30 + Math.cos(a) * r), y = Math.round(17 + Math.sin(a) * r); if (img.a(x, y)) img.px(x, y, M[2]); }
-  for (let y = 22; y < 27; y++) for (let x = 9; x < 14; x++) if (img.a(x, y) && hash(x, y, 3) > 0.6) img.px(x, y, M[3]);
-  img.hline(8, 23, 26, M[2]); img.px(15, 28, M[6]); img.vline(23, 27, 29, M[5]);
+  for (let y = 0; y < 30; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x + 0.5 - 32, y + 0.5 - 30); if (d >= 24 && d < 32) { const e = d - 24; img.px(x, y, M[e < 1.2 ? 2 : e < 3 ? 4 : e < 4 ? 3 : e < 6.5 ? 5 : e < 7.4 ? 4 : 6]); } }
+  for (const a of [3.3, 3.55, 3.85, 4.2]) for (let r = 24; r < 32; r += 0.5) { const x = Math.round(32 + Math.cos(a) * r), y = Math.round(30 + Math.sin(a) * r); if (img.a(x, y)) img.px(x, y, M[2]); }
+  for (let y = 33; y < 39; y++) for (let x = 4; x < 14; x++) if (img.a(x, y) && hash(x, y, 3) > 0.7) img.px(x, y, M[3]);
+  img.hline(1, 16, 32, M[2]); img.px(10, 31, M[7]); img.vline(9, 40, 43, M[6]); img.vline(4, 40, 43, M[3]);
   return done(img); }
 
 // a set of bronze door straps: two strap hinges ending in trefoils, studs, a lock plate with its keyhole and a ring pull
@@ -103,18 +104,19 @@ function newel() {
 
 // a string-course band: a cornice over a frieze of carved lilies, a cavetto below
 function stringCourse() {
-  return mk(96, 16, (sh) => { sh.rect(0, 0, 96, 3, 1); sh.rect(0, 3, 96, 2, 2); sh.rect(0, 5, 96, 8, 3); sh.rect(0, 13, 96, 3, 4); }, { 1: bx(M, 5), 2: bx(M, 3), 3: bx(M, 4, { hi: 0 }), 4: bx(M, 3, { hi: 1 }) },
-    (img) => { for (let k = 0; k < 6; k++) { const cx = 8 + k * 16; img.vline(cx, 9, 12, M[2]);
-        for (const [dx, dy, c] of [[0, 0, 6], [0, -1, 7], [0, -2, 6], [0, -3, 5], [-1, -1, 4], [-1, -2, 3], [-2, -3, 3], [-2, -4, 4], [1, -1, 7], [2, -2, 6], [2, -3, 6], [3, -4, 7], [-1, 0, 3], [1, 0, 5]]) img.px(cx + dx, 9 + dy, M[c]);
-        img.px(cx + 1, 8, M[2]); img.px(cx - 1, 9, M[2]); img.px(cx + 1, 9, M[2]); img.px(cx, 6, M[7]);
-        const mx = cx + 8; img.px(mx, 8, M[2]); img.px(mx + 1, 8, M[2]); img.px(mx, 9, M[6]); img.px(mx - 1, 8, M[2]); }
-      for (let x = 0; x < 96; x += 4) img.px(x + 1, 13, M[2]); for (let x = 12; x < 96; x += 32) img.vline(x + 4, 5, 12, M[2]); }); }
+  const L = ['....a....', '...baa...', '...bab...', '.b.bab.a.', '.bb.d.ab.', '..bbdab..', '...cdc...', '....s....', '....s....'], pal = { a: 7, b: 6, c: 4, d: 2, s: 3 };
+  return mk(96, 20, (sh) => { sh.rect(0, 0, 96, 3, 1); sh.rect(0, 3, 96, 2, 2); sh.rect(0, 5, 96, 12, 3); sh.rect(0, 17, 96, 3, 4); }, { 1: bx(M, 5), 2: bx(M, 3), 3: bx(M, 4, { hi: 0 }), 4: bx(M, 3, { hi: 1 }) },
+    (img) => { for (let k = 0; k < 6; k++) { const x0 = 4 + k * 16; L.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] !== '.') img.px(x0 + i, 7 + j, M[pal[r[i]]]); }); img.px(x0 + 3, 9, M[2]); img.px(x0 + 5, 8, M[2]); img.px(x0 + 4, 16, M[2]);
+        const mx = x0 + 12; for (const [dx, dy] of [[0, 11], [-1, 12], [1, 12], [0, 13]]) img.px(mx + dx, dy, M[dx ? 6 : 7]); img.px(mx, 12, M[2]); img.px(mx - 3, 12, M[3]); img.px(mx + 3, 12, M[3]); }
+      for (let x = 0; x < 96; x += 4) img.px(x + 1, 17, M[2]); for (let x = 12; x < 96; x += 32) img.vline(x + 4, 5, 16, M[2]); }); }
 
 // a corbel: a stepped ogee bracket carved with an acanthus tip
 function corbel() {
-  return mk(20, 28, (sh) => { sh.rect(0, 0, 20, 5, 1); sh.poly([[1, 5], [19, 5], [17, 8], [14, 11], [11, 16], [10, 22], [8, 27], [5, 24], [3, 17], [1, 10]], 2); },
-    { 1: bx(M, 5), 2: cy(M, 4) },
-    (img) => { img.hline(0, 19, 4, M[2]); for (const [x, y, c] of [[9, 12, 6], [8, 14, 6], [9, 15, 7], [8, 18, 6], [7, 20, 6], [9, 20, 5], [6, 16, 2], [5, 14, 2], [7, 17, 2], [10, 17, 3], [10, 13, 3], [6, 21, 2]]) img.px(x, y, M[c]); for (let j = 0; j < 4; j++) img.px(4 + j, 8 + j, M[j & 1 ? 3 : 2]); img.px(5, 8, M[6]); img.px(6, 9, M[6]); }); }
+  return mk(22, 30, (sh) => { sh.rect(0, 0, 22, 4, 1); sh.rect(2, 4, 18, 3, 2); sh.poly([[3, 7], [19, 7], [18, 11], [16, 15], [14, 19], [13, 23], [11, 25], [9, 23], [8, 19], [6, 15], [4, 11]], 3); sh.ell(11, 27, 3, 2.6, 4); },
+    { 1: bx(M, 5), 2: bx(M, 4), 3: cy(M, 4), 4: ba(M, 5) },
+    (img) => { img.hline(0, 21, 3, M[2]); img.hline(2, 19, 6, M[2]);
+      for (const [y, w] of [[10, 5], [14, 4], [18, 3]]) { for (let i = 0; i <= w; i++) { img.px(11 - i, y + i - 1, M[2]); img.px(11 + i, y + i - 1, M[2]); img.px(11 - i, y + i - 2, M[i < 2 ? 6 : 5]); img.px(11 + i, y + i - 2, M[7]); } }
+      img.vline(11, 9, 22, M[3]); img.px(11, 24, M[2]); }); }
 
 export const ITEMS_C = [
   Item('cap_scroll', 'ledge end cap with a carved scroll', 'floor', capScroll), Item('cap_chamfer', 'broken ledge end with dentils and ivy', 'floor', capChamfer),

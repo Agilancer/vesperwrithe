@@ -13,10 +13,10 @@ function aviary() {
   // doves on the perches: a plump body, a tail, a head with a dot of eye
   for (const [x, y, d] of [[52, 124, 1], [80, 118, -1], [44, 92, 1]]) { for (let j = -4; j <= 4; j++) for (let i = -7; i <= 6; i++) { if ((i * i) / 49 + (j * j) / 16 > 1) continue; img.px(x + i, y + j, M[Math.max(3, 6 + (j < -1 ? 1 : j > 2 ? -2 : 0))]); } for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) img.px(x - d * (7 + i), y - 1 + j, M[4 - (i > 3 ? 1 : 0)]); for (let j = -3; j <= 1; j++) for (let i = 0; i < 4; i++) img.px(x + d * (5 + i / 2 | 0) + (d < 0 ? -2 : 0), y - 5 + j + 3, M[7]); img.px(x + d * 7, y - 4, DP[0]); img.px(x + d * 9, y - 3, E.gold[3]); }
   // bars: bowed verticals from the foot ring to the crown, horizontal hoops, a crown ring
-  for (let k = -9; k <= 9; k++) { const xo = k * 4.4; for (let y = 36; y < 160; y++) { const hw = y < 80 ? Math.sqrt(Math.max(0, 1 - Math.pow((80 - y) / 44, 2))) : 1, x = Math.round(cx + xo * hw); if (y < 80 && Math.abs(k) * 4.4 * hw < 1.5 && y < 40) continue; img.px(x, y, BZ[k > 3 ? 5 : k < -3 ? 3 : 4]); } }
-  for (const [y, hw] of [[160, 40], [120, 40], [80, 40], [58, 36]]) { img.hline(cx - hw, cx + hw, y, BZ[6]); img.hline(cx - hw, cx + hw, y + 1, BZ[3]); }
+  for (let k = -9; k <= 9; k++) { const xo = k * 4.4; for (let y = 36; y < 160; y++) { const hw = y < 80 ? Math.sqrt(Math.max(0, 1 - Math.pow((80 - y) / 44, 2))) : 1, x = Math.round(cx + xo * hw); if (y < 80 && Math.abs(k) * 4.4 * hw < 1.5 && y < 40) continue; img.px(x, y, BZ[k > 3 ? 4 : 3]); img.px(x + 1, y, BZ[2]); } }
+  for (const [y, hw] of [[160, 40], [120, 40], [80, 40], [58, 36]]) { img.hline(cx - hw, cx + hw, y, BZ[4]); img.hline(cx - hw, cx + hw, y + 1, BZ[2]); img.hline(cx - hw, cx + hw, y + 2, BZ[3]); }
   // the door: an arched frame on the front with a latch
-  for (let y = 116; y < 156; y++) { const hw = y < 126 ? 6 + (y - 116) * 0.3 : 9; img.px(Math.round(cx + 18 - hw), y, BZ[6]); img.px(Math.round(cx + 18 + hw), y, BZ[2]); } img.hline(cx + 9, cx + 27, 156, BZ[6]); img.px(cx + 24, 138, BZ[7 - 1]); img.px(cx + 25, 138, VG[2]);
+  for (let y = 116; y < 156; y++) { const hw = y < 126 ? 6 + (y - 116) * 0.3 : 9; img.px(Math.round(cx + 18 - hw), y, BZ[5]); img.px(Math.round(cx + 18 + hw), y, BZ[2]); img.px(Math.round(cx + 18 - hw) + 1, y, BZ[3]); } img.hline(cx + 9, cx + 27, 156, BZ[6]); img.px(cx + 24, 138, BZ[7 - 1]); img.px(cx + 25, 138, VG[2]);
   // crown: a ring, a finial, a bell hung from it
   for (let i = -5; i <= 5; i++) { img.px(cx + i, 34, BZ[6]); img.px(cx + i, 35, BZ[3]); }
   for (let y = 24; y < 34; y++) { img.px(cx, y, BZ[5]); img.px(cx + 1, y, BZ[4]); } ringF(img, cx, 22, 4, BZ, 5, 1); img.px(cx, 17, BZ[6]); img.px(cx + 1, 17, BZ[5]); img.vline(cx, 18, 20, BZ[4]);
@@ -46,7 +46,7 @@ function pulpit() {
   for (let y = 56; y < H - 118; y++) { img.vline(94, y, y, M[2]); } for (let y = 58; y < 62; y++) img.hline(86, 102, y, M[3]);
   for (let j = 0; j < 8; j++) { const hw = j < 3 ? 2 + j * 0.7 : 4 + (j - 3) * 0.5; for (let i = Math.round(-hw); i < Math.round(hw); i++) img.px(94 + i, 8 + j, BZ[Math.max(1, 4 + (i > 0 ? 1 : i < -1 ? -1 : 0))]); } img.vline(94, 2, 8, E.iron[3]); img.px(94, 16, BZ[5]);
   // the book: open on the desk with a ribbon, held by a brass clasp
-  for (let x = 60; x < 104; x++) { img.px(x, H - 111, E.wax[x < 82 ? 1 : 2]); img.px(x, H - 110, E.wax[x < 82 ? 0 : 1]); img.px(x, H - 112, E.hall[x % 4 < 2 ? 3 : 2]); } img.vline(82, H - 113, H - 108, E.hall[1]); img.vline(78, H - 109, H - 98, E.carpet[3]); img.hline(62, 78, H - 111, E.wax[0]);
+  for (let x = 60; x < 104; x++) { img.px(x, H - 111, E.wax[x < 82 ? 1 : 2]); img.px(x, H - 110, E.wax[x < 82 ? 0 : 1]); img.px(x, H - 112, E.hall[x % 4 < 2 ? 3 : 2]); } img.vline(82, H - 113, H - 108, E.hall[1]); img.vline(78, H - 109, H - 98, E.glassV[3]); img.hline(62, 78, H - 111, E.wax[0]);
   moss(img, 56, H - 70, 60, 70, 4, 0.5);
   return { img: done(img) };
 }

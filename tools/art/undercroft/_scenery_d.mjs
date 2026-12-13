@@ -97,10 +97,12 @@ function keyBoard() {
   sh.rect(2, 8, 28, 36, 1); sh.poly([[2, 8], [8, 3], [24, 3], [30, 8]], 1);
   render(img, sh, { 1: bx(Wd, 3, { hi: 1 }) });
   bellG(img, 16, 7, Wd, 1);
-  for (let k = 0; k < 6; k++) { const x = 6 + (k % 3) * 9, y = 20 + (k >= 3 ? 14 : 0), len = 8 + (k * 3) % 5;
-    block(img, x, y - 3, 2, 2, I, 4); for (let j = 0; j < len; j++) { img.px(x, y + j, I[3]); img.px(x + 1, y + j, I[4]); }
-    ringF(img, x + 1, y - 5 + 3, 0, I, 3, 1); img.px(x - 1, y - 4, I[3]); img.px(x + 2, y - 4, I[4]); img.px(x, y - 5, I[4]); img.px(x + 1, y - 5, I[5]); img.px(x - 1, y - 3, I[2]); img.px(x + 2, y - 3, I[3]);
-    for (let q = 0; q < 3; q++) { img.px(x + 2 + q, y + len - 1 - q % 2 * 2, I[3]); img.px(x + 2 + q, y + len - 2 - q % 2 * 2 + 0, I[4]); }
+  for (let k = 0; k < 6; k++) { const x = 6 + (k % 3) * 9, y = 17 + (k >= 3 ? 14 : 0), len = 9 + (k * 3) % 4;
+    // a ring bow, a shaft, and a bit with two teeth
+    for (const [dx, dy, t] of [[-1, 1, 3], [0, 0, 5], [1, 0, 5], [2, 1, 4], [-1, 2, 3], [2, 2, 3], [0, 3, 3], [1, 3, 4]]) img.px(x + dx, y + dy, I[t]);
+    for (let j = 4; j < len; j++) { img.px(x, y + j, I[3]); img.px(x + 1, y + j, I[4]); }
+    for (const [dx, dy] of [[2, len - 1], [3, len - 1], [2, len - 3], [3, len - 3], [4, len - 3]]) img.px(x + dx, y + dy, I[4]);
+    img.px(x, y - 1, I[1]);
   }
   return done(img);
 }
@@ -158,13 +160,14 @@ function ladleRack() {
 }
 // a cooper's or butcher's leather apron on a wall peg: bib, neck strap, a pocket, waist ties, stained
 function apron() {
-  const img = new Img(30, 50);
-  block(img, 10, 2, 10, 3, Wd, 4); peg(img, 14, 3, I, 4);
-  for (let a = 0; a < 10; a++) { img.px(9 + a * 1, 6 + Math.round(Math.sin(a / 9 * Math.PI) * -1 + 3), Lt[2]); }
-  for (let j = 0; j < 40; j++) { const hw = j < 10 ? 5 : 5 + (j - 10) * 0.28; for (let x = Math.round(15 - hw); x < Math.round(15 + hw); x++) { const u = (x - 15 + hw) / (hw * 2); let t = 3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) + (((x + j) >> 2) % 5 === 0 ? 1 : 0) - (j > 37 ? 1 : 0); if (j > 14 && j < 22 && hash(x, j, 3) > 0.78) t -= 1; img.px(x, 8 + j, idx(Lt, t)); } }
-  block(img, 9, 28, 12, 7, Lt, 3); img.hline(10, 19, 29, Lt[1]);
-  for (let x = 8; x < 23; x += 3) img.px(x, 40, CP[1]);
-  for (let j = 0; j < 8; j++) { img.px(7 - (j >> 2), 22 + j, Lt[2]); img.px(23 + (j >> 2), 22 + j, Lt[3]); }
+  const img = new Img(34, 50);
+  block(img, 12, 2, 10, 3, Wd, 4); peg(img, 16, 3, I, 4);
+  for (let a = 0; a < 12; a++) { const x = 11 + a, y = 6 + Math.round(Math.sin(a / 11 * Math.PI) * -3 + 3); img.px(x, y, Lt[3]); img.px(x, y + 1, Lt[2]); }
+  for (let j = 0; j < 40; j++) { const hw = j < 12 ? 5.5 : 5.5 + (j - 12) * 0.36; for (let x = Math.round(17 - hw); x < Math.round(17 + hw); x++) { const u = (x - 17 + hw) / (hw * 2); let t = 3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) + (j < 1 ? 1 : 0) - (j > 37 ? 1 : 0); if (j > 14 && hash(x, j, 3) > 0.9) t -= 1; img.px(x, 8 + j, idx(Lt, t)); } }
+  for (let x = 6; x < 28; x++) { img.px(x, 20, Lt[4]); img.px(x, 21, Lt[1]); }   // the waist seam
+  block(img, 10, 28, 14, 8, Lt, 3); img.hline(11, 22, 29, Lt[1]); for (let y = 29; y < 36; y++) img.px(17, y, Lt[2]);
+  for (let x = 11; x < 24; x += 4) img.px(x, 42, CP[1]);
+  for (let j = 0; j < 10; j++) { img.px(5 - (j >> 2), 21 + j, Lt[2]); img.px(28 + (j >> 2), 21 + j, Lt[3]); }
   return done(img);
 }
 // a servants' call bell: a bell hung from a wall bracket on a short iron arm, a pull-cord hanging with a toggle
