@@ -10,7 +10,7 @@ export const SCENES = [
     bg: [{ k: 'mausoleum_front', x: 450 }], plats: [{ k: 'tomb_loculi', run: 4, x: 60, y: 216 }, { k: 'plinth_bell', run: 3, x: 240, y: 160 }],
     props: [{ k: 'knight_sarcophagus', x: 170, group: 'large' }, { k: 'candle_arm', x: 330 }, { k: 'votive_slab', x: 330 }, { k: 'monk_statue', x: 560 }], hero: { x: 270, flip: true } },
   { name: 'pergola', wall: 'ivy_curtain', floor: 'gravel_moss', ceil: 'wisteria_pergola', par: [{ k: 'wisteria_trellis' }],
-    bg: [{ k: 'rose_arbour', x: 480 }], plats: [{ k: 'rose_lattice', run: 4, x: 100, y: 224 }, { k: 'wisteria_trunk', run: 3, x: 330, y: 168 }],
+    bg: [{ k: 'rose_arbour', x: 480 }], plats: [{ k: 'quatrefoil_screen', run: 4, x: 100, y: 224 }, { k: 'wisteria_trunk', run: 3, x: 330, y: 168 }],
     props: [{ k: 'pergola_bench', x: 230, group: 'large' }, { k: 'wisteria_post', x: 400 }, { k: 'wisteria_raceme', x: 250 }, { k: 'cypress_tub', x: 570 }], hero: { x: 340 } },
   { name: 'well_court', wall: 'mossy_weeps', floor: 'flags_grass', par: [{ k: 'ruined_range' }, { k: 'moon_clouds', y: 150, dim: 0.5 }],
     bg: [{ k: 'ruined_arcade', x: 180 }, { k: 'garden_bridge', x: 520 }], plats: [{ k: 'fallen_shaft', run: 4, x: 280, y: 232 }, { k: 'stepping_stones', run: 3, x: 420, y: 168 }],
