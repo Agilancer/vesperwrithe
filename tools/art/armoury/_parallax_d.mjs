@@ -3,11 +3,11 @@ import { Tx, W, E, hash, at, cl, lit, Dp, St, Hl, Wd, Ir, Sk, CP, Gd, Fl, Ea, Bz
 const win = (T, x, y, w = 2, h = 3, c = at(Fl, 2.6)) => T.rect(x, y, w, h, c);
 
 // 21. near battlements: merlons with loops and a stepped parapet wall under them (alpha above)
-export function merlons() { const T = new Tx(160); bricks(T, 0, 36, W, 160, St, 1.2, { bw: 32, bh: 12, seed: 41, vary: 1 }); shade(T, 0, 36, W, 160, 0);
-  const prof = (x) => ((x % 64) < 44 ? 36 : 66); for (let x = 0; x < W; x++) { const t = prof(x); for (let y = 36; y < t; y++) T.d[y * W + x] = 0; }
-  for (let x = 0; x < W; x++) { const lx = x % 64; if (lx < 44) { for (let y = 36; y < 40; y++) T.px(x, y, at(St, 2.6)); if (lx === 43) for (let y = 36; y < 160; y++) if (T.get(x, y)) T.px(x, y, at(St, 2.6)); } }
-  for (let k = 0; k < 8; k++) { const x0 = k * 64; for (let y = 52; y < 82; y++) for (let x = 19; x < 25; x++) { const ins = x >= 21 && x < 23 || (y > 62 && y < 66 && x >= 19); T.px(x0 + x, y, ins ? at(Dp, 0.2) : at(St, 0.8)); } if (k % 2) for (let y = 50; y < 60; y++) T.px(x0 + 31, y, 0); }
-  for (let y = 66; y < 72; y++) for (let x = 0; x < W; x++) if (T.get(x, y)) T.px(x, y, at(St, y === 66 ? 3 : 1.4 + (y === 71 ? -0.6 : 0))); for (let k = 0; k < 4; k++) { const cx = k * 128 + 56; for (let y = 90; y < 160; y++) for (let x = -3; x < 3; x++) T.px(cx + x, y, at(St, 1.4 + (x > 0 ? 1.6 : 0))); }
+export function merlons() { const T = new Tx(160); bricks(T, 0, 14, W, 160, St, 2, { bw: 32, bh: 12, seed: 41, vary: 1 });
+  const prof = (x) => ((x % 64) < 44 ? 14 : 58); for (let x = 0; x < W; x++) { const t = prof(x); for (let y = 14; y < t; y++) T.d[y * W + x] = 0; }
+  for (let x = 0; x < W; x++) { const lx = x % 64; if (lx < 44) { for (let y = 14; y < 17; y++) T.px(x, y, at(St, 3.4)); if (lx === 43) for (let y = 14; y < 160; y++) if (T.get(x, y)) T.px(x, y, at(St, 2.6)); } }
+  for (let k = 0; k < 8; k++) { const x0 = k * 64; for (let y = 28; y < 56; y++) for (let x = 18; x < 26; x++) { const ins = x >= 21 && x < 23 || (y > 38 && y < 42 && x >= 19 && x < 25); T.px(x0 + x, y, ins ? at(Dp, 0.2) : at(St, 1.2)); } }
+  for (let y = 58; y < 66; y++) for (let x = 0; x < W; x++) if (T.get(x, y)) T.px(x, y, at(St, y === 58 ? 3.4 : 2.2 + (y === 65 ? -1 : 0))); for (let k = 0; k < 4; k++) { const cx = k * 128 + 56; for (let y = 90; y < 160; y++) for (let x = -3; x < 3; x++) T.px(cx + x, y, at(St, 1.4 + (x > 0 ? 1.6 : 0))); }
   rimLight(T, 1); sink(T, 130, 160, 2, false); return T; }
 
 // 22. a far skyline of towers, a keep and a curtain wall, a few windows lit
@@ -35,9 +35,10 @@ export function spearForest() { const T = new Tx(224);
 export function siegeSkyline() { const T = new Tx(256), WD = (a) => at(Wd, a);
   for (let y = 236; y < 256; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Ea, 0.8 + (hash(x >> 2, y >> 1, 3) < 0.2 ? 0.8 : 0)));
   // trebuchet (x 20..170)
-  const tb = (x0) => { stroke(T, [[x0 + 20, 236], [x0 + 50, 110]], 6, Wd, 1.4); stroke(T, [[x0 + 90, 236], [x0 + 60, 110]], 6, Wd, 1.4); stroke(T, [[x0 + 18, 236], [x0 + 38, 160], [x0 + 55, 110]], 4, Wd, 1.2); T.rect(x0 + 46, 106, 18, 5, at(Ir, 1.6)); T.rect(x0 + 14, 228, 86, 8, at(Wd, 1.2));
-    stroke(T, Array.from({ length: 60 }, (_, i) => [x0 + 55 + i * 0.55 - 28 * (1 - i / 59) * 0, 108 + (i / 59) * -90 + 0]).map(([x, y], i, a) => [x0 + 100 - i * 1.2 + 0, 80 + i * 0.6]), 4, Wd, 1.8);
-    T.rect(x0 + 16, 130, 24, 28, at(Ir, 1.4)); T.rect(x0 + 16, 130, 24, 2, at(Ir, 2.6)); T.rect(x0 + 36, 130, 4, 28, at(Ir, 2.2)); chainV(T, x0 + 28, 116, 130, Ir, 2); for (let j = 0; j < 40; j++) T.px(x0 + 100 + Math.round(Math.sin(j / 40 * 3) * 6), 100 + j, at(Rg, 1.2)); };
+  const tb = (x0) => { T.rect(x0 + 4, 228, 112, 8, at(Wd, 1.2)); stroke(T, Array.from({ length: 40 }, (_, i) => [x0 + 14 + i * 1.05, 228 - i * 3.2]), 6, Wd, 1.3); stroke(T, Array.from({ length: 40 }, (_, i) => [x0 + 104 - i * 1.2, 228 - i * 3.2]), 6, Wd, 1.3); rod(T, x0 + 30, 186, x0 + 90, 186, Wd, 1.4, 4); T.rect(x0 + 52, 98, 14, 6, at(Ir, 2.2));
+    stroke(T, Array.from({ length: 70 }, (_, i) => [x0 + 30 + i * 1.5, 120 - i * 0.78]), 5, Wd, 1.8);
+    chainV(T, x0 + 34, 118, 134, Ir, 1.8); T.rect(x0 + 24, 134, 22, 26, at(Wd, 1)); strap(T, x0 + 24, 134, x0 + 46, 137, Ir, 2); strap(T, x0 + 24, 156, x0 + 46, 159, Ir, 2); T.rect(x0 + 24, 134, 22, 1, at(Wd, 2.4));
+    for (let j = 0; j < 30; j++) T.px(x0 + 135 + Math.round(Math.sin(j / 30 * 2) * 3), 62 + j, at(Rg, 1.6)); T.ellipse(x0 + 138, 96, 4, 4, (x, y, u, v) => at(St, 1.6 + (u + v < -0.2 ? 1.4 : 0))); };
   tb(20);
   // belfry: a tall timber tower with floors, a pitched hide roof and a drop bridge, wheels
   const x0 = 220; for (let y = 60; y < 236; y++) for (let x = x0; x < x0 + 64; x++) T.px(x, y, WD(1 + (x > x0 + 56 ? 1 : 0) + ((y - 60) % 44 < 4 ? 1.4 : 0) + (((x - x0) % 16) === 0 ? -0.6 : 0)));
@@ -64,7 +65,7 @@ export function garrisonRoofs() { const T = new Tx(192);
 // 26. a curtain from the top: chains with hooks, weights, a lamp and a bell; tattered banners; the beam they hang from
 export function hangingCurtain() { const T = new Tx(224); beam(T, 0, 0, W, 10, Wd, 1.6); for (let x = 6; x < W; x += 24) T.rect(x, 10, 2, 4, at(Ir, 1.8));
   const cx = [14, 44, 70, 100, 130, 158, 190, 214, 250, 282, 310, 342, 370, 398, 430, 454, 482], L = [60, 120, 40, 90, 150, 70, 110, 50, 130, 80, 160, 56, 100, 140, 66, 90, 120];
-  cx.forEach((x, i) => { if (i % 4 === 1 || i % 4 === 3) return; chainV(T, x, 11, 11 + L[i], Ir, 1.8); const y = 11 + L[i], k = i % 4; if (k === 0) { for (let j = 0; j < 8; j++) { T.px(x + 1 + Math.round(Math.sin(j / 7 * 3.14) * 3), y + j, at(Ir, 2.6)); } T.px(x - 1, y + 7, at(Ir, 2.6)); T.px(x - 2, y + 6, at(Ir, 2.6)); } else T.ellipse(x, y + 6, 6, 6, (px, py, u, v) => at(Ir, 1.4 + (u + v < -0.3 ? 1.6 : v > 0.5 ? -0.8 : 0)));
+  cx.forEach((x, i) => { if (i % 4 === 1 || i % 4 === 3) return; chainV(T, x, 11, 11 + L[i], Ir, 2.8); const y = 11 + L[i], k = i % 4; if (k === 0) { for (let j = 0; j < 8; j++) { T.px(x + 1 + Math.round(Math.sin(j / 7 * 3.14) * 3), y + j, at(Ir, 2.6)); } T.px(x - 1, y + 7, at(Ir, 2.6)); T.px(x - 2, y + 6, at(Ir, 2.6)); } else T.ellipse(x, y + 6, 6, 6, (px, py, u, v) => at(Ir, 1.4 + (u + v < -0.3 ? 1.6 : v > 0.5 ? -0.8 : 0)));
     if (i % 8 === 2) { lamp(T, x, y + 6, { len: 0 }); } if (i % 8 === 6) bell(T, x, y + 2, Bz, 3); });
   for (const [x, w, h, R, b] of [[30, 28, 140, CP, 1], [172, 24, 100, CP, 1.3], [270, 30, 170, CP, 0.9], [388, 26, 110, Gd, 0.4], [470, 22, 150, CP, 1.1]]) { banner(T, x, 14, w, h, R, b, { fold: true, rod: true, bell: R === CP, bd: -1.6 }); for (let i = 0; i < w; i++) { const cutA = Math.floor(hash(i + x, 3, 7) * 14); for (let j = 0; j < (i % 7 === 3 ? 22 : cutA * 0.4); j++) T.px(x + i, 14 + h - 1 - j, 0); } }
   for (let x = 0; x < W; x++) if (hash(x >> 1, 2, 5) < 0.3) T.px(x, 10, 0); rimLight(T, 1); return T; }
