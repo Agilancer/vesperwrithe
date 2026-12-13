@@ -38,7 +38,7 @@ const ratUp = { hip: [-4, -5], sp: 52, arch: 1.6, nk: 40, hd: 10, fn: [3, -7.5, 
     // it sits back on its haunches, forepaws up and teeth bared (held), then darts in teeth first
     attack: { loop: false, hit: 3, frames: [[5, { ...ratUp, sp: 34, nk: 30 }], [8, { ...ratUp, sp: 58, nk: 44, hd: 20, jaw: 1 }], [3, { hip: [-1, -5], sp: -6, arch: -1, nk: -8, hd: 0, jaw: 1, ear: 1, tl: 30, fn: [10, -1, 0.3], ff: [8.5, -2, 0.3], bn: [-7, 0, 0.5], bf: [-5.6, 0, 0.4], sm: [[[-14, -6], [-5, -6], 1.6]] }], [6, { hip: [1, -5], sp: -6, arch: -1, nk: -6, hd: -6, jaw: 0, ear: 1, tl: 30, fn: [11, 0, 0], ff: [9.5, 0, 0], bn: [-5, 0, 0.3], bf: [-3.6, 0, 0] }], [5, { hip: [-2, -5.4] }]] },
     hurt: { loop: false, frames: [[3, { hip: [-5, -7], sp: 26, arch: 2, nk: 30, hd: 30, jaw: 1, eye: 0, ear: 1, tl: -30, fn: [3, -4, 0.6], ff: [2, -3, 0.6] }], [5, { hip: [-5, -5.6], sp: 8, ear: 1 }]] },
-    death: { loop: false, frames: [[3, { hip: [-5, -8], sp: 40, arch: 2, nk: 40, hd: 40, jaw: 1, eye: 0, ear: 1, fn: [2, -7, 0.6], ff: [1, -6, 0.6] }], [4, { ...onBack(K, 1), hip: [-4, -5.5] }], [4, { ...onBack(K, -1) }], [4, { ...onBack(K, 1) }], [28, { ...onBack(K, 0) }], [5, { ...onBack(K, 0), fade: 0.35 }], [5, { ...onBack(K, 0), fade: 0.65 }], [5, { ...onBack(K, 0), fade: 0.88 }]] },
+    death: { loop: false, frames: [[3, { hip: [-5, -8], sp: 40, arch: 2, nk: 40, hd: 40, jaw: 1, eye: 0, ear: 1, fn: [2, -7, 0.6], ff: [1, -6, 0.6] }], [4, { ...onBack(K, 1), hip: [-4, -5.5] }], [4, { ...onBack(K, -1) }], [4, { ...onBack(K, 1) }], [28, { ...onBack(K, 0) }], [5, { ...onBack(K, 0), crumb: 0.3 }], [5, { ...onBack(K, 0), crumb: 0.6 }], [5, { ...onBack(K, 0), crumb: 0.85 }]] },
   };
 }
 
@@ -77,7 +77,7 @@ ratking.anims = {
   attack: { loop: false, hit: 4, frames: [[5, { heave: 0.8, roll: 0.1, open: 0.4 }], [6, { heave: 1.6, roll: 0.2, open: 1 }], [5, { heave: 2.2, roll: 0.3, open: 1 }], [3, { heave: 2.6, roll: 0.35, open: 1 }], [4, { heave: -0.4, roll: 0.5, open: 1 }], [10, { heave: 0, roll: 0.6, open: 0.4 }]] },
   hurt: { loop: false, frames: [[3, { heave: -0.6, roll: 0.5, open: 1 }], [6, { heave: 0.6, roll: 0.7, open: 0.6 }]] },
   // the knot tears apart and the rats lie where they fall
-  death: { loop: false, frames: [[4, { heave: 2.6, open: 1 }], [4, { heave: 3.2, open: 1, crown: 0, roll: 0.3 }], [5, { spill: 0.4 }], [30, { spill: 1 }], [5, { spill: 1, fade: 0.35 }], [5, { spill: 1, fade: 0.65 }], [5, { spill: 1, fade: 0.88 }]] },
+  death: { loop: false, frames: [[4, { heave: 2.6, open: 1 }], [4, { heave: 3.2, open: 1, crown: 0, roll: 0.3 }], [5, { spill: 0.4 }], [30, { spill: 1 }], [5, { spill: 1, crumb: 0.3 }], [5, { spill: 1, crumb: 0.6 }], [5, { spill: 1, crumb: 0.85 }]] },
 };
 
 // ------------------------------------------------------------------------------------------------ the quill hog
@@ -115,7 +115,7 @@ quillhog.draw = (F, p) => quadruped(F, p, quillhog);
     // it plants itself, the quills rattle up rank by rank (held, shuddering), and they fly
     attack: { loop: false, hit: 4, frames: [[6, { ...plant, fluff: 0.4 }], [5, { ...plant, fluff: 0.8, shake: 1 }], [4, { ...plant, fluff: 1, shake: -1, hip: [-7, -7.6] }], [4, { ...plant, fluff: 1, shake: 1, hip: [-7, -7.4] }], [3, { ...plant, fluff: 1.3, hip: [-7.5, -9], sp: -10 }], [12, { ...plant, fluff: 0.3, hip: [-7, -8.6] }]] },
     hurt: { loop: false, frames: [[3, { fluff: 1.1, hip: [-8, -10], sp: 12, nk: 8, hd: 16, jaw: 1, eye: 0 }], [6, { fluff: 0.5 }]] },
-    death: { loop: false, frames: [[3, { fluff: 1.2, hip: [-8, -11], sp: 18, nk: 14, hd: 24, jaw: 1, eye: 0 }], [4, { ...onBack(K, 1), fluff: 0.8 }], [4, { ...onBack(K, -1), fluff: 0.6 }], [36, { ...onBack(K, 0), fluff: 0.5 }], [5, { ...onBack(K, 0), fluff: 0.5, fade: 0.35 }], [5, { ...onBack(K, 0), fluff: 0.5, fade: 0.65 }], [5, { ...onBack(K, 0), fluff: 0.5, fade: 0.88 }]] },
+    death: { loop: false, frames: [[3, { fluff: 1.2, hip: [-8, -11], sp: 18, nk: 14, hd: 24, jaw: 1, eye: 0 }], [4, { ...onBack(K, 1), fluff: 0.8 }], [4, { ...onBack(K, -1), fluff: 0.6 }], [36, { ...onBack(K, 0), fluff: 0.5 }], [5, { ...onBack(K, 0), fluff: 0.5, crumb: 0.3 }], [5, { ...onBack(K, 0), fluff: 0.5, crumb: 0.6 }], [5, { ...onBack(K, 0), fluff: 0.5, crumb: 0.85 }]] },
   };
 }
 
@@ -160,7 +160,7 @@ mole.draw = (F, p) => { if (p.mound !== undefined) return mound(F, p); quadruped
     // under him: the earth shivers and heaves (the warning), claws break the crust, and it bursts up
     attack: { loop: false, hit: 3, frames: [[5, { mound: 0.6, sh: -1 }], [5, { mound: 0.8, sh: 1 }], [5, { mound: 1, sh: -1, claws: 0.3 }], [4, { mound: 1.5, sh: 0, claws: 1 }], [5, { ...burst(-4, 4) }], [5, { ...burst(-1, 0), nk: 40, hd: 0 }], [6, { hip: [-7, -9], sp: 30, nk: 10, hd: 0, fn: [10, -6, 0.3], ff: [7, -3, 0.2], soil: 0.4, soilX: -12 }]] },
     hurt: { loop: false, frames: [[3, { hip: [-9, -10], sp: 22, nk: 20, hd: 24, jaw: 1, fn: [9, -7, 0.4], ff: [6, -5, 0.4] }], [6, { sp: 6, nk: 4 }]] },
-    death: { loop: false, frames: [[3, { hip: [-9, -11], sp: 34, nk: 26, hd: 30, jaw: 1, fn: [8, -10, 0.4], ff: [5, -8, 0.4] }], [4, { ...onBack(K, 1) }], [4, { ...onBack(K, -1) }], [36, { ...onBack(K, 0) }], [5, { ...onBack(K, 0), fade: 0.35 }], [5, { ...onBack(K, 0), fade: 0.65 }], [5, { ...onBack(K, 0), fade: 0.88 }]] },
+    death: { loop: false, frames: [[3, { hip: [-9, -11], sp: 34, nk: 26, hd: 30, jaw: 1, fn: [8, -10, 0.4], ff: [5, -8, 0.4] }], [4, { ...onBack(K, 1) }], [4, { ...onBack(K, -1) }], [36, { ...onBack(K, 0) }], [5, { ...onBack(K, 0), crumb: 0.3 }], [5, { ...onBack(K, 0), crumb: 0.6 }], [5, { ...onBack(K, 0), crumb: 0.85 }]] },
   };
 }
 
