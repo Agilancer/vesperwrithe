@@ -20,5 +20,7 @@
   "family": "royal",
   "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/gold ice/pool plate/bronze scales/bronze cobbles/stone slate/stone salt glass/glass grille/iron shards/marble",
   "revision": "silver-tarnish",
-  "focus": "glass"
+  "focus": "glass",
+  "review": "mirrors",
+  "detailPass": true
 }

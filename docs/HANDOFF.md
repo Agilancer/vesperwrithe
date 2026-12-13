@@ -1440,6 +1440,8 @@ This entry supersedes the earlier wall list. ChatGPT replaced 20 repeats and add
 
 ## ChatGPT full collection review
 
+This review applies only to the optional packs under `assets/collections/`. Use the separate area libraries and their signature guide for new room art. Their catalogs and counts are independent of these sets.
+
 The review covers the regular and low-value repeats, scenery, wall and ceiling hangings, large foreground and parallax art, earlier props and platform runs. These are opt-in assets. Retain clear silhouettes at 1x, connect loads to the supporting structure and leave space for Straker. Keep the gameplay grid independent of decorative ledges. Use tools/bake_gaol.mjs for Oubliette and tools/bake_district.mjs <id> elsewhere. Refresh the base collection with tools/bake_collections.mjs <id> when its props, surfaces or ledges change.
 
 * **oubliette** — ChatGPT strengthened both spiral staircases with metal spindles and collars and reduced the dormitory wall contrast. Keep the wall behind the stair darker than the stringer.
@@ -1448,3 +1450,24 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **chapel** — ChatGPT review. Suspended the loaded shelves from paired chains with a continuous top rail. Align that rail with a ceiling beam.
 * **stacks** — ChatGPT review. Added a mezzanine and access ladder to the tall stacks. Keep the ladder face visible.
 * **lab** — ChatGPT review. Confined green mineral glints to fissures in dark obsidian. Use the subdued version behind bright effects.
+* **aqueduct** — ChatGPT review. Cleared furniture from the spillway and built a stone trough with metal end caps. Set its feet at the waterline.
+* **ossuary** — ChatGPT review. Replaced the high-value wall field with recessed staggered slabs and narrowed the bone shelves. Retain a darker joint below each bevel.
+* **armoury** — ChatGPT review. Reworked panels as hammered iron plates with hinge straps and paired rivets. Match adjacent plate seams on a 64 px grid.
+* **conservatory** — ChatGPT review. Opened the canopy around diagonal greenhouse braces and cut narrow diamond panes for the roof. Let the glass show through.
+* **menagerie** — ChatGPT review. Opened the canopy and added barred pens with paired crossrails. Leave the cage openings visible behind the foreground props.
+* **mirrors** — ChatGPT review. Divided silver panes with iron bars and a slim diagonal reflection. Keep distant glass dimmer than pickups.
+* **foundry** — ChatGPT review. Suspended wheel girders from paired chains between the flues. Keep the bearing beam visible.
+* **clock** — ChatGPT review. Linked the drive wheels and mounted the gear train on iron posts. Keep the lower gears above the floor.
+* **observatory** — ChatGPT review. Set star points and a brass sight line into the blue charts. Reserve the bright instrument for the foreground.
+* **ramparts** — ChatGPT review. Seated merlons on a continuous sill and trimmed the stepped pennants. Align the stair profile with the wall.
+* **keep** — ChatGPT review. Framed the crown in gilt over a dark field and subdued the tiled wall. Keep the crown clear of props.
+* **spire** — ChatGPT review. Raised the roof peaks and flanked narrow standards with weighted chains. Allow extra space above the finial.
+* **barbican** — ChatGPT review. Set a crossbarred grille beneath the crest and squared off the ledge brackets. Keep the walking edge clear.
+* **chainmarket** — ChatGPT review. Hung balanced scales from the sign and seated the parapet blocks on timber. Leave space below the pans.
+* **cinder** — ChatGPT review. Built a recessed kiln mouth and a tiered cooling rack. Reserve ember highlights for the hot edges.
+* **rookeries** — ChatGPT review. Hung crow perches from pairs of chains and supported the upper blocks. Leave the perch clear.
+* **barracks** — ChatGPT review. Worked double chevrons into the standards and braced the equipment stand. Keep the heraldry visible.
+* **boneyards** — ChatGPT review. Mounted the skull racks on iron uprights and quieted distant ivory. Place the brighter shelves in front.
+* **wharf** — ChatGPT review. Replaced overhead water streams with slung cables and cleats. Align the cargo hoist with the dock.
+* **tanners** — ChatGPT review. Stretched a shaped hide between laced uprights and grounded the masonry. Place the frame at wall height.
+* **magesrise** — ChatGPT review. Set a diamond rune across divided violet glass. Use the dimmer panes at depth.

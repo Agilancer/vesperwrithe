@@ -20,5 +20,7 @@
   "family": "city",
   "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/ochre rubble/stone moss/stone curtain/earth grille/iron plate/iron glass/glass reeds/ragB slate/stone",
   "revision": "stitched-hide",
-  "focus": "glass"
+  "focus": "glass",
+  "review": "tanners",
+  "detailPass": true
 }
