@@ -20,5 +20,7 @@
   "family": "crypt",
   "surfaces": "ashlar slabs flags brick/earth rubble cobbles/stone slate/stone salt render seep bedrock grille/iron staves/wood boards/bark curtain/shroud plate/iron tiles shards/stone loam/earth water/water",
   "revision": "bone-soil",
-  "focus": "cobbles"
+  "focus": "cobbles",
+  "review": "boneyards",
+  "detailPass": true
 }
