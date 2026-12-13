@@ -1468,3 +1468,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **rookeries** — ChatGPT review. Hung crow perches from pairs of chains and supported the upper blocks. Leave the perch clear.
 * **barracks** — ChatGPT review. Worked double chevrons into the standards and braced the equipment stand. Keep the heraldry visible.
 * **boneyards** — ChatGPT review. Mounted the skull racks on iron uprights and quieted distant ivory. Place the brighter shelves in front.
+* **wharf** — ChatGPT review. Replaced overhead water streams with slung cables and cleats. Align the cargo hoist with the dock.

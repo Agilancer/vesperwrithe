@@ -20,5 +20,7 @@
   "family": "city",
   "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/wood rubble/stone moss/stone curtain/linen grille/iron plate/iron glass/glass water/pool slate/stone",
   "revision": "dock-stain",
-  "focus": "boards"
+  "focus": "boards",
+  "review": "wharf",
+  "detailPass": true
 }
