@@ -45,7 +45,7 @@ function sconceGlass() { const img = new Img(18, 36);
   rectB(img, 0, 8, 4, 24, 4); for (const y of [10, 28]) img.px(1, y, BZ[6]);
   for (let i = 4; i < 14; i++) { img.px(i, 24, BZ[5]); img.px(i, 25, BZ[3]); } for (let k = 0; k < 6; k++) { img.px(4 + k, 30 - k, BZ[3]); img.px(5 + k, 30 - k, BZ[4]); }
   cup(img, 7, 22); for (let j = 0; j < 4; j++) { img.px(9, 21 - j, WX[1]); img.px(10, 21 - j, WX[2]); } img.px(10, 16, IR[1]);
-  for (let j = 0; j < 18; j++) { const hw = j < 3 ? 3 + j * 0.4 : j > 14 ? 3 : 4.2; for (let i = 0; i < 9; i++) { const dx = i - 4 + 0.5; if (Math.abs(dx) > hw) continue; const edge = Math.abs(dx) > hw - 1.1; if (!edge && j > 2 && j < 16) { if (hash(i, j, 2) > 0.8) img.px(6 + i, 4 + j, M[7]); continue; } img.px(6 + i, 4 + j, M[dx > 0 ? 6 : 4]); } }
+  for (let j = 0; j < 18; j++) { const hw = j < 3 ? 3 + j * 0.4 : j > 14 ? 3 : 4.2; for (let i = 0; i < 9; i++) { const dx = i - 4 + 0.5; if (Math.abs(dx) > hw) continue; const edge = Math.abs(dx) > hw - 1.1 || j === 0; if (edge) img.px(6 + i, 4 + j, M[dx > 0 ? 7 : 5]); else if (dx > 1.8 && j > 3 && j < 14) img.px(6 + i, 4 + j, M[3]); } }
   return { img: fin(img), flames: [[10, 16]] }; }
 // a lantern on a hook: a bronze arm with a hook, a glazed cage with a candle in it
 function lanternHook() { const img = new Img(26, 50);

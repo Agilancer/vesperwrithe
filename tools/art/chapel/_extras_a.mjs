@@ -21,20 +21,18 @@ const crackStar = (img) => { const cx = 14, cy = 14;
 
 // coloured light thrown through a pair of lancets: two skewed pointed lights, cames dark, edges fade by dither (it is light, not paint)
 function glassLight(img, R, lo, hi, seed) {
-  const W = img.w, H = img.h;
-  for (let li = 0; li < 2; li++) { const x0 = 5 + li * 17, w = 13, shear = 0.9;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const yy = y - 2, sx = x - yy * shear * 0.3 - (H - yy) * 0.0, u = (x - x0 - (H - 1 - y) * 0.55) / w; // slants to the left going down
-      const top = Math.abs(u - 0.5) * 2; const tip = y < 4 ? 1 - (4 - y) * 0.2 : 1; if (u < -0.12 || u > 1.12 || y > H - 2) continue;
-      const inside = u >= 0 && u <= 1 && top * 1 <= tip + 0.01, halo = !inside && u > -0.12 && u < 1.12 && ((x + y) & 1) === 0;
-      if (inside) { let t = lo + (u > 0.35 && u < 0.7 && y > 3 && y < H - 4 ? 1 : 0); if (((x * 2 + y * 3) % 9 === 0) || (y === 7 && u > 0.05)) t = Math.max(0, lo - 1); if (u < 0.1 || u > 0.9 || y > H - 4) t = Math.max(0, t - 1); if (hi && hash(x >> 1, y >> 1, seed) > 0.8) t = Math.min(R.length - 2, t + 1); img.px(x, y, R[Math.min(t, R.length - 2)]); }
-      else if (halo) img.px(x, y, R[Math.max(0, lo - 1)]); } } }
+  const W = img.w, H = img.h, ins = (x, y, li) => { const x0 = 5 + li * 17, u = (x - x0 - (H - 1 - y) * 0.55) / 13; return u >= 0 && u <= 1 && y <= H - 3 && (y >= 4 || Math.abs(u - 0.5) * 2 <= 1 - (4 - y) * 0.22); };
+  for (let li = 0; li < 2; li++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!ins(x, y, li)) continue;
+    const edge = !ins(x - 1, y, li) || !ins(x + 1, y, li) || !ins(x, y - 1, li) || !ins(x, y + 1, li);
+    img.px(x, y, edge ? M[5] : y === 7 || (x + y) % 8 === 0 ? M[2] : ((x + y) & 1) ? R[lo] : M[3]); } }
 const glassBlue = (img) => glassLight(img, GLS, 1, 0, 3), glassRed = (img) => glassLight(img, GLR, 1, 0, 4), glassGold = (img) => glassLight(img, GLG, 1, 0, 5);
 
-const waxDrip = (img) => { const C = WX;
-  for (let x = 0; x < 12; x++) img.px(x, 0, C[2]), img.px(x, 1, C[1]);                         // wax along the shelf edge
-  for (const [x, len, w] of [[1, 9, 2], [4, 20, 3], [8, 13, 2], [10, 6, 2]]) for (let j = 0; j < len; j++) { const ww = j > len - 3 ? w - 1 : w; for (let i = 0; i < ww; i++) img.px(x + i, 2 + j, C[i === 0 && ww > 1 ? 2 : i === ww - 1 && ww > 1 ? 0 : 1 + (j & 8 ? 0 : 1)]); }
-  for (const [x, len] of [[4, 20], [8, 13]]) { img.px(x, 2 + len + 1, C[2]); img.px(x + 1, 2 + len + 1, C[1]); } };
+const waxDrip = (img) => { const C = WX;   // a burnt-down candle stub in a bronze cup, wax run down its side and over the cup rim
+  for (let i = 0; i < 12; i++) { img.px(i, 18, E.bronze[i > 8 ? 5 : 4]); img.px(i, 19, E.bronze[i > 8 ? 4 : 2]); } for (let i = 2; i < 10; i++) img.px(i, 20, E.bronze[i > 7 ? 3 : 2]); img.px(5, 21, E.bronze[2]); img.px(6, 21, E.bronze[3]);
+  for (let j = 2; j < 18; j++) { for (let i = 3; i < 9; i++) img.px(i, j, i === 3 ? C[1] : i > 6 ? C[2] : C[1]); }
+  img.px(5, 1, E.iron[1]); img.px(5, 2, E.iron[2]); for (let i = 3; i < 9; i++) img.px(i, 2, C[2]);
+  for (const [x, len] of [[3, 12], [7, 8], [8, 15]]) for (let j = 0; j < len; j++) img.px(x, 4 + j, C[0] === undefined ? C[1] : j > len - 3 ? C[2] : C[1]);
+  for (const [x, y] of [[2, 15], [2, 16], [9, 17], [10, 17], [1, 19]]) img.px(x, y, C[2]); img.px(2, 14, C[1]); };
 const waxPool = (img) => { blob(img, 12, 4, 10.5, 3.2, 7, (x, y, d, u, v) => img.px(x, y, d > 0.8 ? WX[0] : v < -0.2 && u > -0.2 ? WX[2] : WX[1]), 0.3); for (const [x, y] of [[8, 3], [15, 4]]) img.px(x, y, WX[2]); img.px(19, 2, WX[2]); img.px(4, 5, WX[0]); };
 const sootCandle = (img) => { const W = 24, H = 36;
   for (let y = 0; y < H; y++) { const v = 1 - y / H, hw = 2 + Math.sin(Math.min(1, v * 1.3) * 1.6) * 9 * (1 - Math.max(0, v - 0.65) * 1.2) * 0.9, lean = Math.round(v * 2);

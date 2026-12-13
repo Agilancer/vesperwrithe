@@ -186,14 +186,14 @@
   "surfaces": {
    "spines_folios": {
     "title": "Folio shelves, series and leaners",
-    "w": 128,
-    "h": 128,
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "spines_octavos": {
     "title": "Octavo shelves, dense and many-coloured",
-    "w": 128,
-    "h": 128,
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "spines_ledger_stacks": {
@@ -204,8 +204,8 @@
    },
    "spines_ladder_rail": {
     "title": "Tall case with the ladder rail",
-    "w": 128,
-    "h": 128,
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "spines_half_empty": {
@@ -216,8 +216,8 @@
    },
    "glass_cases": {
     "title": "Glass-fronted cases, mullioned",
-    "w": 128,
-    "h": 128,
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "dado_and_books": {
@@ -251,7 +251,7 @@
     "kind": "wall"
    },
    "map_sheets": {
-    "title": "Framed maps, coasts, graticule and rose",
+    "title": "Pinned maps of different sizes over leather",
     "w": 128,
     "h": 128,
     "kind": "wall"
@@ -310,26 +310,26 @@
     "h": 128,
     "kind": "floor"
    },
-   "endgrain_blocks": {
-    "title": "End-grain wood blocks with growth rings",
+   "compass_inlay": {
+    "title": "Marquetry compass rose in oak boards",
     "w": 128,
     "h": 128,
     "kind": "floor"
    },
    "glyph_tiles": {
-    "title": "Slate tiles incised with letter-signs",
+    "title": "Slate tiles incised with large letter-signs",
     "w": 128,
     "h": 128,
     "kind": "floor"
    },
    "tooled_leather_floor": {
-    "title": "Tooled green leather panels with gilt fillets",
+    "title": "Great tooled leather field, gilt border, bell roundel",
     "w": 128,
     "h": 128,
     "kind": "floor"
    },
    "coffered_bosses": {
-    "title": "Oak coffers with four different bosses",
+    "title": "Oak coffers of different sizes, four bosses",
     "w": 128,
     "h": 128,
     "kind": "ceiling"
@@ -365,7 +365,7 @@
     "kind": "ceiling"
    },
    "stair_spiral_iron": {
-    "title": "Cast-iron spiral treads, pierced, open risers",
+    "title": "Cast-iron treads, lit edge, open risers",
     "w": 64,
     "h": 64,
     "kind": "stair"
@@ -377,7 +377,7 @@
     "kind": "stair"
    },
    "stair_gallery_oak": {
-    "title": "Oak gallery steps, bronze nosing, raised risers",
+    "title": "Oak gallery steps, worn hollows, ink spill",
     "w": 64,
     "h": 64,
     "kind": "stair"
@@ -395,7 +395,7 @@
     "kind": "stair"
    },
    "stair_inked_stone": {
-    "title": "Worn stone steps with an ink-footprint trail",
+    "title": "Worn slate steps, hollows and spilled ink",
     "w": 64,
     "h": 64,
     "kind": "stair"
@@ -612,8 +612,8 @@
     ],
     "chain": false
    },
-   "brick_arch_shelf": {
-    "title": "Stone slab on brick arches",
+   "book_trough_panels": {
+    "title": "Book trough with pilastered panels",
     "h": 24,
     "frames": [
      "l",
@@ -672,9 +672,9 @@
     ],
     "chain": false
    },
-   "pigeonhole_sorter": {
-    "title": "Letter pigeonholes",
-    "h": 28,
+   "window_seat_chest": {
+    "title": "Window-seat chest with strap hinges",
+    "h": 26,
     "frames": [
      "l",
      "m",
@@ -687,8 +687,8 @@
     ],
     "chain": false
    },
-   "paper_reams": {
-    "title": "Stacked wrapped reams of paper",
+   "rolled_paper_rack": {
+    "title": "Staggered rolls of paper in a frame",
     "h": 26,
     "frames": [
      "l",
@@ -718,8 +718,8 @@
     "chain": false
    },
    "carved_corbels": {
-    "title": "Oak corbels carved with a book leaf",
-    "h": 24,
+    "title": "Volute corbels with book-end bosses",
+    "h": 26,
     "frames": [
      "l",
      "m",
@@ -732,8 +732,8 @@
     ],
     "chain": false
    },
-   "archive_boxes": {
-    "title": "Archive boxes with brass labels",
+   "lectern_row": {
+    "title": "Sloped reading boards on cheeks",
     "h": 28,
     "frames": [
      "l",
@@ -807,9 +807,9 @@
     ],
     "chain": false
    },
-   "periodical_rods": {
-    "title": "Rods with hung journals",
-    "h": 26,
+   "pegged_rail": {
+    "title": "Peg rail with hanging straps",
+    "h": 28,
     "frames": [
      "l",
      "m",
@@ -988,7 +988,7 @@
     "chain": true
    },
    "quill_rack": {
-    "title": "Trough of quills on chains",
+    "title": "Hung tray of lying quills",
     "h": 26,
     "frames": [
      "l",
@@ -1066,13 +1066,13 @@
    },
    "map_easel": {
     "title": "A great map on an A-frame easel with a ledge, pointer and lamp",
-    "w": 225,
-    "h": 286,
+    "w": 169,
+    "h": 160,
     "anchor": [
-     112,
-     286
+     84,
+     160
     ],
-    "strakers": 4.47
+    "strakers": 2.5
    },
    "printing_press": {
     "title": "A screw printing press with bar, platen, bed and an ink table",
@@ -1186,10 +1186,10 @@
    },
    "reading_hearth": {
     "title": "A chimneypiece with a banked fire, an overmantel with a bell and book, and a wing chair",
-    "w": 238,
+    "w": 250,
     "h": 196,
     "anchor": [
-     119,
+     125,
      196
     ],
     "strakers": 3.06
@@ -1257,12 +1257,12 @@
    "archivist_throne": {
     "title": "A high-backed oak chair with a bell-and-book crest, a footstool and a lamp table",
     "w": 218,
-    "h": 211,
+    "h": 167,
     "anchor": [
      109,
-     211
+     167
     ],
-    "strakers": 3.3
+    "strakers": 2.61
    },
    "book_hoist": {
     "title": "An oak hoist frame with pulleys, rope, a book basket and a counterweight",
@@ -1484,11 +1484,11 @@
    },
    "round_stool": {
     "title": "Round leather stool on turned legs",
-    "w": 26,
+    "w": 28,
     "h": 30,
     "at": "floor",
     "anchor": [
-     13,
+     14,
      30
     ],
     "strakers": 0.47
@@ -1550,14 +1550,14 @@
    },
    "gown_stand": {
     "title": "Scholar's gown on a wooden stand",
-    "w": 33,
-    "h": 75,
+    "w": 38,
+    "h": 78,
     "at": "floor",
     "anchor": [
-     16,
-     75
+     19,
+     78
     ],
-    "strakers": 1.17
+    "strakers": 1.22
    },
    "candelabra_stand": {
     "title": "Five-light candelabrum on a turned oak tripod",
@@ -1611,20 +1611,20 @@
    },
    "scholar_brazier": {
     "title": "Iron tripod brazier of glowing coals with a poker",
-    "w": 39,
-    "h": 43,
+    "w": 43,
+    "h": 55,
     "flames": [
      [
       19,
-      1
+      6
      ]
     ],
     "at": "floor",
     "anchor": [
-     19,
-     43
+     21,
+     55
     ],
-    "strakers": 0.67
+    "strakers": 0.86
    },
    "telescope_tripod": {
     "title": "Brass telescope on an oak tripod",
@@ -1673,13 +1673,13 @@
    "sleeping_cat": {
     "title": "A tabby cat asleep on a plum cushion",
     "w": 40,
-    "h": 19,
+    "h": 20,
     "at": "floor",
     "anchor": [
      20,
-     19
+     20
     ],
-    "strakers": 0.3
+    "strakers": 0.31
    },
    "sand_bucket": {
     "title": "Fire bucket of sand with a rope bail",
@@ -2126,7 +2126,7 @@
    "hung_globe_lamp": {
     "title": "Amber glass globe lamp on three chains",
     "w": 28,
-    "h": 64,
+    "h": 72,
     "flames": [
      [
       13,
@@ -2136,9 +2136,9 @@
     "at": "ceil",
     "anchor": [
      14,
-     64
+     72
     ],
-    "strakers": 1
+    "strakers": 1.13
    },
    "star_mobile": {
     "title": "Brass sun, moon and star mobile on cords",
