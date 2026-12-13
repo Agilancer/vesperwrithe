@@ -20,5 +20,7 @@
   "family": "wild",
   "surfaces": "roots/earth loam/ash leaves/grass thicket/ember bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/bark sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
   "revision": "charred-thorn",
-  "focus": "thicket"
+  "focus": "thicket",
+  "review": "woods6",
+  "detailPass": true
 }
