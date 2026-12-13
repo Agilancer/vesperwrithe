@@ -4,19 +4,19 @@ const S = 128;
 const steps = (fn) => { for (let n = 0; n < 4; n++) fn(n * 16, n); };
 export const CEIL = [
   // 25. a coffered ceiling: four deep coffers in stepped mouldings, each with its own boss (rose, star, open book, bell)
-  { k: 'coffered_bosses', title: 'Oak coffers with four different bosses', kind: 'ceiling', paint() {
+  { k: 'coffered_bosses', title: 'Oak coffers of different sizes, four bosses', kind: 'ceiling', paint() {
     const im = mkI(S, WD, 2);
-    for (let py = 0; py < 2; py++) for (let px = 0; px < 2; px++) { const x0 = px * 64, y0 = py * 64, n = py * 2 + px, cx = x0 + 32, cy = y0 + 32;
-      box(im, x0 + 2, y0 + 2, 60, 60, WD, 4, { hi: 1, lo: -1, e: 0, w: 0 });
-      box(im, x0 + 6, y0 + 6, 52, 52, WD, 1, { hi: -1, lo: 1, e: 1, w: -1 });
-      box(im, x0 + 9, y0 + 9, 46, 46, WD, 3, { hi: 1, lo: -1, e: 0, w: 0 });
-      box(im, x0 + 13, y0 + 13, 38, 38, WD, 0, { hi: 0, lo: 1, e: 1, w: 0 });
-      for (let i = 14; i < 50; i += 6) for (let j = 14; j < 50; j++) P(im, x0 + i, y0 + j, WD[1]);
-      if (n === 0) { for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4; disc(im, Math.round(cx + Math.cos(an) * 9), Math.round(cy + Math.sin(an) * 9), 4, WD, 4); } disc(im, cx, cy, 7, BZ, 3); disc(im, cx, cy, 3, BZ, 5); }
-      else if (n === 1) { for (let t = -13; t <= 13; t++) { const w = Math.max(1, 3 - Math.floor(Math.abs(t) / 5)); for (let u = -w; u <= w; u++) { P(im, cx + t, cy + u, BZ[3 + (u < 0 ? 1 : 0)]); P(im, cx + u, cy + t, BZ[3 + (u < 0 ? 1 : 0)]); } } for (let t = -8; t <= 8; t++) { P(im, cx + t, cy + t, BZ[4]); P(im, cx + t, cy - t, BZ[3]); } disc(im, cx, cy, 4, BZ, 4); }
-      else if (n === 2) { for (let j = 0; j < 16; j++) for (let i = 0; i < 28; i++) { const m = Math.abs(i - 13.5); let c = m < 1 ? WD[0] : (i === 0 || j === 0 ? WX[2] : (i === 27 || j === 15 ? WX[0] : WX[1])); if (m > 2 && j > 2 && j < 13 && j % 3 === 0 && i > 2 && i < 25) c = IR[3]; P(im, cx - 14 + i, cy - 8 + j + Math.floor(m * 0.15), c); } }
-      else { glyph(im, cx - 5, cy - 6, '..aab..|.aabbc.|.abbcc.|.abbcc.|aabbccd|abbbccd|dddddd.|...ee..', { a: BZ[6], b: BZ[5], c: BZ[4], d: BZ[3], e: BZ[2] }); for (let t = 0; t < 14; t++) { P(im, cx - 7 + t, cy + 6, BZ[3]); } disc(im, cx, cy + 12, 2, BZ, 4); }
-    }
+    [[0, 0, 80, 64], [80, 0, 48, 64], [0, 64, 48, 64], [48, 64, 80, 64]].forEach(([x0, y0, w, h], n) => { const cx = x0 + (w >> 1), cy = y0 + (h >> 1);
+      box(im, x0 + 2, y0 + 2, w - 4, h - 4, WD, 4, { hi: 1, lo: -1, e: 0, w: 0 });
+      box(im, x0 + 6, y0 + 6, w - 12, h - 12, WD, 1, { hi: -1, lo: 1, e: 1, w: -1 });
+      box(im, x0 + 9, y0 + 9, w - 18, h - 18, WD, 3, { hi: 1, lo: -1, e: 0, w: 0 });
+      box(im, x0 + 13, y0 + 13, w - 26, h - 26, WD, 0, { hi: 0, lo: 1, e: 1, w: 0 });
+      for (let i = 14; i < w - 14; i += 6) for (let j = 14; j < h - 14; j++) P(im, x0 + i, y0 + j, WD[1]);
+      if (n === 0) { for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4; disc(im, Math.round(cx + Math.cos(an) * 9), Math.round(cy + Math.sin(an) * 9), 4, WD, 4); } disc(im, cx, cy, 7, BZ, 3); disc(im, cx, cy, 3, BZ, 5); for (const dx of [-26, 26]) disc(im, cx + dx, cy, 3, BZ, 3); }
+      else if (n === 1) { for (let t = -13; t <= 13; t++) { const ww = Math.max(1, 3 - Math.floor(Math.abs(t) / 5)); for (let u = -ww; u <= ww; u++) { P(im, cx + t, cy + u, BZ[3 + (u < 0 ? 1 : 0)]); P(im, cx + u, cy + t, BZ[3 + (u < 0 ? 1 : 0)]); } } disc(im, cx, cy, 4, BZ, 4); }
+      else if (n === 2) { for (let j = 0; j < 16; j++) for (let i = 0; i < 28; i++) { const m = Math.abs(i - 13.5); let c = m < 1 ? WD[0] : (i === 0 || j === 0 ? WX[2] : (i === 27 || j === 15 ? WX[0] : WX[1])); if (m > 2 && j > 2 && j < 13 && j % 3 === 0 && i > 2 && i < 25) c = IR[3]; P(im, cx - 10 + i - 4, cy - 8 + j + Math.floor(m * 0.15), c); } }
+      else { glyph(im, cx - 3, cy - 6, '..aab..|.aabbc.|.abbcc.|.abbcc.|aabbccd|abbbccd|dddddd.|...ee..', { a: BZ[6], b: BZ[5], c: BZ[4], d: BZ[3], e: BZ[2] }); disc(im, cx, cy + 12, 2, BZ, 4); for (const dx of [-24, 24]) disc(im, cx + dx, cy, 4, BZ, 3); }
+    });
     return im;
   } },
   // 26. painted night vault: plaster deep blue, a thin gilt ecliptic, constellations as lines between star-crosses
@@ -83,13 +83,14 @@ export const CEIL = [
 ];
 export const STAIRS = [
   // 31. spiral-stair treads: cast iron, a pierced leaf-and-circle plate, open risers showing the stacks beneath
-  { k: 'stair_spiral_iron', title: 'Cast-iron spiral treads, pierced, open risers', kind: 'stair', paint() {
+  { k: 'stair_spiral_iron', title: 'Cast-iron treads, lit edge, open risers', kind: 'stair', paint() {
     const im = new Img(64, 64);
     steps((y0, n) => { for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) { let c;
-      if (j < 8) { c = idx(IR, j === 0 ? 5 : j < 7 ? 3 : 1); const cx = (x + n * 5) % 16; if (j >= 2 && j <= 5 && cx >= 4 && cx <= 11 && Math.hypot(cx - 7.5, j - 3.5) < 3.3) c = DP[0]; else if (j === 7) c = IR[1]; if (x % 16 === 0 && j > 0) c = IR[1]; }
-      else if (j < 15) { c = idx(DP, j < 10 ? 1 : 2); if (x % 10 < 2 && j > 8) c = idx(IR, 2 + (j > 12 ? -1 : 0)); const bk = Math.floor((x + n * 11) / 3); if (j > 10 && hash(bk, n, 5) < 0.6 && x % 10 >= 2) c = [LE[1], GR[1], WD[1], ST[2]][Math.floor(hash(bk, n, 6) * 4)]; }
-      else c = IR[1]; P(im, x, y0 + j, c); }
-      for (let x = 4 + n * 3; x < 64; x += 16) { P(im, x, y0 + 7, BZ[4]); P(im, x + 1, y0 + 7, BZ[3]); } });
+      if (j < 8) c = idx(IR, [5, 4, 3, 3, 3, 3, 2, 1][j]); else if (j < 15) c = idx(DP, j < 10 ? 0 : 1); else c = IR[1];
+      if (j >= 8 && j < 15 && (x + n * 9) % 14 < 2) c = idx(IR, 3 - (j > 11 ? 1 : 0));
+      P(im, x, y0 + j, c); }
+      for (let x = 5 + n * 3; x < 64; x += 16) { P(im, x, y0 + 3, IR[5]); P(im, x + 1, y0 + 3, IR[2]); P(im, x, y0 + 4, IR[1]); }
+      for (let x = 0; x < 64; x += 32) for (let j = 2; j < 7; j++) P(im, x + n * 5 % 32, y0 + j, IR[1]); });
     return im;
   } },
   // 32. a ladder-stair: steep, open; deep oak treads with a brass grip strip and a worn dip; risers are only the dark gap and the back brace
@@ -103,13 +104,13 @@ export const STAIRS = [
     return im;
   } },
   // 33. gallery steps: oak treads with a bronze nosing, risers panelled in raised oak, a worn path up the middle
-  { k: 'stair_gallery_oak', title: 'Oak gallery steps, bronze nosing, raised risers', kind: 'stair', paint() {
-    const im = new Img(64, 64);
+  { k: 'stair_gallery_oak', title: 'Oak gallery steps, worn hollows, ink spill', kind: 'stair', paint() {
+    const im = new Img(64, 64), F = field(33, 64, 4, 2);
     steps((y0, n) => { for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) { let c;
-      if (j < 6) { const worn = Math.abs(x - 30 - n * 2) < 11; c = idx(WD, (j === 0 ? 5 : 4) - (worn && j > 1 ? 1 : 0) + ((x * 2 + j * 7 + n) % 29 === 0 ? -1 : 0)); }
-      else if (j === 6) c = BZ[5]; else if (j === 7) c = BZ[3];
-      else if (j === 8) c = WD[0];
-      else if (j === 15) c = WD[1]; else { const px = (x + 4) % 28; const pan = px > 1 && px < 26 && j > 9 && j < 14; c = pan ? idx(WD, j === 10 ? 2 : j === 13 ? 4 : 3) : idx(WD, 2); }
+      if (j < 6) { const worn = Math.abs(x - 30 - n * 6) < 12 + (j > 2 ? 2 : 0); c = idx(WD, (j === 0 ? 5 : 4) - (worn ? (j > 1 ? 2 : 1) : 0) + ((x * 2 + j * 7 + n) % 29 === 0 ? -1 : 0)); }
+      else if (j === 6) c = BZ[5]; else if (j === 7) c = BZ[3]; else if (j === 8) c = WD[0]; else if (j === 15) c = WD[1];
+      else { const px = (x + 4 + n * 9) % 28, pan = px > 1 && px < 26 && j > 9 && j < 14; c = pan ? idx(WD, j === 10 ? 2 : j === 13 ? 4 : 3) : idx(WD, 2); }
+      const f = F(x, y0 + j); if (f > 0.42 && j < 15) c = f > 0.5 ? SK[1] : SK[2];
       P(im, x, y0 + j, c); } });
     return im;
   } },
@@ -139,16 +140,13 @@ export const STAIRS = [
     return im;
   } },
   // 36. worn sandstone steps with a trail of ink: prints of a boot up the flight, one per step
-  { k: 'stair_inked_stone', title: 'Worn stone steps with an ink-footprint trail', kind: 'stair', paint() {
-    const im = new Img(64, 64);
+  { k: 'stair_inked_stone', title: 'Worn slate steps, hollows and spilled ink', kind: 'stair', paint() {
+    const im = new Img(64, 64), F = field(36, 64, 4, 2);
     steps((y0, n) => { for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) { let c;
-      if (j < 7) { const dip = Math.abs(x - 28 - n * 4) < 12 ? 1 : 0; c = idx(HL, (j === 0 ? 7 : j < 3 ? 6 : 5) - dip - (hash(x >> 2, n, j) < 0.1 ? 1 : 0)); }
-      else if (j === 7) c = HL[2]; else if (j === 15) c = HL[3]; else c = idx(HL, 4 - (j > 12 ? 1 : 0));
-      P(im, x, y0 + j, c); }
-      const fx = 20 + (n % 2 ? 12 : 0) + n * 3; // a boot print: heel and sole
-      for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) P(im, fx + i, y0 + 1 + j, i === 0 ? SK[1] : SK[2]);
-      for (let i = 0; i < 4; i++) P(im, fx + i, y0 + 6, SK[2]); rect(im, fx, y0 + 0, 4, 1, SK[1]);
-      for (let k = 0; k < 3; k++) P(im, fx + 6 + k * 2, y0 + 3 + (k % 2), SK[2]); });
+      if (j < 7) { const dd = Math.abs(x - 28 - n * 7), dip = dd < 14 ? (dd < 8 ? 2 : 1) : 0; c = idx(ST, (j === 0 ? 7 : j < 3 ? 6 : 5) - dip - (hash(x >> 2, n, j) < 0.08 ? 1 : 0)); if (j === 0 && (x + n * 5) % 23 < 3) c = ST[4]; }
+      else if (j === 7) c = ST[2]; else if (j === 15) c = ST[2]; else c = idx(ST, 4 - (j > 12 ? 1 : 0) - (hash(x >> 3, n, 7) < 0.15 ? 1 : 0));
+      const f = F(x, y0 + j); if (f > 0.4) c = f > 0.52 ? SK[0] : SK[2];
+      P(im, x, y0 + j, c); } });
     return im;
   } },
 ];

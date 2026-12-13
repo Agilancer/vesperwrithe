@@ -20,14 +20,20 @@ export function readingHearth() { return mk(200, (T, cx) => { const FL = 196, hw
   for (const s of [-1, 1]) { for (let j = 0; j < 28; j++) { T.px(cx + s * 26, FL - 16 - j, at(Ir, 3)); T.px(cx + s * 26 + 1, FL - 16 - j, at(Ir, 4.4)); } T.ellipse(cx + s * 26, FL - 46, 3, 3, (x, y, u, v) => at(Ir, 3.6 + (u > 0 ? 1 : 0))); for (let i = 0; i < 12; i++) T.px(cx + s * (26 - (i >> 1) * 0) - (s * i), FL - 16, at(Ir, 3)); }
   for (const [x0, y0, x1, y1] of [[cx - 30, FL - 24, cx + 22, FL - 30], [cx - 20, FL - 34, cx + 28, FL - 38]]) { const n = x1 - x0; for (let i = 0; i < n; i++) { const y = Math.round(y0 + (y1 - y0) * i / n); for (let q = 0; q < 7; q++) T.px(x0 + i, y - q, at(E.bark, 2.4 + (q < 2 ? 1.4 : q > 4 ? -1.4 : 0) + (i % 9 < 2 ? -0.6 : 0))); } for (let q = 0; q < 7; q++) T.px(x0, y0 - q, at(FLm, 1 + (q < 3 ? 0.8 : 0))); }
   for (let x = cx - 24; x < cx + 20; x++) for (let j = 0; j < 4; j++) T.px(x, FL - 18 + j, at(FLm, 0.8 + hash(x >> 1, j, 3) * 1.4));
-  for (let k = 0; k < 7; k++) { const fx = cx - 18 + k * 6, h = 18 + Math.round(hash(k, 1, 6) * 14) - Math.abs(k - 3) * 2; for (let j = 0; j < h; j++) { const hw2 = Math.max(0, Math.round(3.4 * Math.sin(Math.pow(1 - j / h, 0.8) * Math.PI * 0.5) - 0.6)); for (let i = -hw2; i <= hw2; i++) T.px(fx + i, FL - 38 - j, at(FLm, 0.2 + (1 - j / h) * 1.5 + (Math.abs(i) < 1 ? 0.7 : 0) - (j > h * 0.8 ? 0.6 : 0))); } }
+  // flames: rounded tongues of unlike height and width, the tallest at the middle, a paler heart in each
+  for (const [fx, h, wm, lean, tone] of [[cx - 16, 15, 4, -1, 0.2], [cx + 14, 18, 4, 1, 0.3], [cx - 6, 28, 6, -1, 0.5], [cx + 6, 22, 5, 1, 0.6], [cx - 1, 34, 6, 0, 0.9], [cx + 1, 17, 3, 1, 1.5], [cx - 9, 13, 3, 0, 1.4]]) for (let j = 0; j < h; j++) { const t = j / h, hw2 = Math.round(wm * (t < 0.3 ? 0.78 + t * 0.7 : Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.3) / 0.72, 2))))), sx = Math.round(Math.sin(t * 3 + fx) * lean * 1.4);
+    for (let i = -hw2; i <= hw2; i++) T.px(fx + sx + i, FL - 36 - j, at(FLm, tone + (1 - t) * 1.3 + (Math.abs(i) <= hw2 * 0.4 ? 0.7 : 0) - (Math.abs(i) >= hw2 && hw2 > 2 ? 0.5 : 0))); }
   for (let x = cx - hw - 4; x < cx + hw + 4; x++) for (let j = 0; j < 8; j++) { if (j === 0 || j === 7 || x % 9 === 0) T.px(x, FL - 8 + j - 0, at(Bz, j === 0 ? 4.4 : 2.4)); }
-  // a wing chair in profile at the right, in green leather
-  const chx = cx + hw + 40; for (let y = FL - 74; y < FL - 22; y++) for (let x = chx; x < chx + 16; x++) T.px(x, y, at(Gs, 2.4 + (x < chx + 3 ? -0.8 : x > chx + 12 ? 0.8 : 0) + (y < FL - 70 ? 1 : 0)));
-  T.ellipse(chx + 14, FL - 70, 14, 10, (x, y, u, v) => (y < FL - 62 ? at(Gs, 2.4 + (u * 0.5 - v * 0.6 > 0.3 ? 1.2 : -0.5)) : 0));
-  for (let y = FL - 40; y < FL - 22; y++) for (let x = chx; x < chx + 54; x++) T.px(x, y, at(Gs, 2.4 + (y < FL - 38 ? 1.2 : 0) + (x > chx + 48 ? 0.6 : 0)));
-  for (let y = FL - 44; y < FL - 30; y++) for (let x = chx + 30; x < chx + 46; x++) T.px(x, y, at(Gs, 2 + (y < FL - 42 ? 1 : 0)));
-  for (const lx of [chx + 2, chx + 46]) for (let y = FL - 22; y < FL; y++) { T.px(lx, y, at(Wd, 2.4)); T.px(lx + 1, y, at(Wd, 3.6)); T.px(lx + 2, y, at(Wd, 3.6)); } }); }
+  // a wing chair in profile, facing the fire: a leaning back with a wing, a rolled arm, a seat cushion, a skirt and turned feet, buttons on the back
+  const chx = cx + hw + 36, G = E.grass; const part = (parts, b, r) => puff(T, parts, G, b, { r });
+  part([P([[chx + 40, FL - 24], [chx + 38, FL - 86], [chx + 44, FL - 100], [chx + 62, FL - 98], [chx + 70, FL - 84], [chx + 62, FL - 24]])], 2.6, 6);
+  part([P([[chx + 22, FL - 92], [chx + 34, FL - 104], [chx + 50, FL - 100], [chx + 48, FL - 56], [chx + 30, FL - 60]])], 2.9, 5);
+  part([P([[chx - 2, FL - 24], [chx - 2, FL - 36], [chx + 44, FL - 38], [chx + 44, FL - 24]])], 2.4, 4);
+  part([P([[chx + 2, FL - 38], [chx + 4, FL - 44], [chx + 40, FL - 44], [chx + 44, FL - 38]])], 3.2, 3);
+  part([Ee(chx + 20, FL - 52, 22, 7), Ee(chx - 2, FL - 52, 7, 8)], 3, 4);
+  for (const [bx, by] of [[chx + 52, FL - 84], [chx + 58, FL - 70], [chx + 52, FL - 56], [chx + 58, FL - 42]]) T.px(bx, by, at(Bz, 3.8));
+  for (const lx of [chx + 2, chx + 56]) { for (let y = FL - 24; y < FL; y++) { T.px(lx, y, at(Wd, 2.4)); T.px(lx + 1, y, at(Wd, 3.6)); T.px(lx + 2, y, at(Wd, 3)); } }
+}); }
 
 export function candelabrum() { return mk(200, (T, cx) => { const FL = 196, top = FL - 150;
   // a tripod foot with paw feet, a turned stem, seven arms (a central candle and three each side), cups and candles
