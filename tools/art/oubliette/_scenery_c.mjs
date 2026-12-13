@@ -23,12 +23,11 @@ function brokenShackle() { // a cuff with its pin sprung and a link torn open
   for (let x = 1; x < 21; x++) over(img, x, 12, DP[1]); glint(img, 5, 1, 3, I[5]);
   return done(img);
 }
-function chamberPot() {
+function chamberPot() { // a squat round pot, flared rim, one loop handle
   const w = 18, h = 14, img = new Img(w, h), sh = new Shape(w, h);
-  sh.turn(8, [[0, 6.2], [2, 6.4], [3, 5.8], [8, 7.2], [12, 6.6], [14, 5.4]], 1); render(img, sh, { 1: cyl(Ea, 3) });
-  img.hline(2, 14, 0, Ea[5]); img.hline(3, 13, 1, DP[1]); for (let x = 3; x < 13; x++) over(img, x, 1, x > 8 ? DP[2] : DP[0]);
-  for (let y = 4; y < 11; y++) { img.px(14 + (y === 4 || y === 10 ? 0 : 1), y, Ea[y < 6 ? 3 : 2]); } img.px(15, 7, Ea[2]); img.px(15, 6, Ea[3]); img.px(15, 8, Ea[2]);
-  for (let x = 2; x < 14; x++) over(img, x, 7, Ea[1]); for (let x = 3; x < 6; x++) over(img, x, 9, Ea[4]); img.px(11, 5, Ea[5]);
+  sh.turn(7, [[1, 5.8], [3, 5], [5, 6.2], [9, 7], [12, 6.2], [14, 4.8]], 1); render(img, sh, { 1: cyl(I, 3) });
+  img.hline(1, 13, 1, I[5]); for (let x = 3; x < 12; x++) img.px(x, 2, DP[0]);
+  ringI(img, 14.2, 7, 1.4, 3.5, I, 3, { a0: -2.0, a1: 2.0 }); for (let x = 3; x < 6; x++) over(img, x, 6, I[5]); for (let x = 3; x < 12; x++) over(img, x, 10, I[1]);
   return done(img);
 }
 function breadTray() { // an oak tray with a heel of black bread, a tin cup of water, a spoon
@@ -36,8 +35,8 @@ function breadTray() { // an oak tray with a heel of black bread, a tin cup of w
   block(img, 1, 11, 31, 3, Wd, 3); for (let x = 2; x < 31; x += 6) img.px(x, 12, Wd[1]); block(img, 0, 9, 3, 3, Wd, 4); block(img, 30, 9, 3, 3, Wd, 4);
   for (let j = 0; j < 6; j++) { const hw = 7 - Math.abs(j - 3) * 0.6 | 0; for (let x = 4; x < 4 + 10 - (j === 0 ? 3 : 0); x++) img.px(x, 4 + j, idx(Ea, 3 + (j === 0 ? 1 : 0) + (x > 11 ? 1 : x < 6 ? -1 : 0) - (j > 4 ? 1 : 0))); }
   for (const [x, y] of [[7, 6], [9, 7], [6, 8]]) img.px(x, y, Ea[1]); img.hline(5, 9, 4, Ea[5]);
-  for (let j = 0; j < 8; j++) for (let x = 20; x < 27; x++) { const u = (x - 20) / 6, hw = j > 5 ? 0.5 : 0; img.px(x, 3 + j, S[u > 0.7 ? 4 : u > 0.35 ? 3 : 2]); } img.hline(20, 26, 3, S[5]); img.hline(21, 25, 4, MS[1]); img.hline(22, 24, 4, MS[3]);
-  for (let y = 5; y < 9; y++) over(img, 27 + (y === 5 || y === 8 ? 0 : 1), y, S[3]);
+  for (let j = 0; j < 8; j++) for (let x = 20; x < 27; x++) { const u = (x - 20) / 6, hw = j > 5 ? 0.5 : 0; img.px(x, 3 + j, I[u > 0.7 ? 3 : u > 0.35 ? 2 : 1]); } img.hline(20, 26, 3, I[4]); img.hline(21, 25, 4, WA[2]); img.hline(22, 24, 4, WA[3]);
+  for (let y = 5; y < 9; y++) over(img, 27 + (y === 5 || y === 8 ? 0 : 1), y, I[2]);
   rod(img, 13, 9, 17, 6, Wd, 3, 1); img.px(18, 5, Wd[4]); img.px(19, 5, Wd[4]);
   return done(img);
 }

@@ -57,9 +57,9 @@ function skullLedge() {
   ashlar(img, 2, 12, 30, 16, { R: St, b: 3, ch: 8, bw: 15, seed: 13 }); for (let x = 2; x < 32; x++) img.px(x, 27, St[1]);
   block(img, 0, 11, 34, 4, St, 5); for (let x = 0; x < 34; x++) img.px(x, 14, St[2]); glint(img, 3, 11, 6, St[6]);
   skl(img, 7, 2, 1, Bn, 3); img.px(10, 10, Bn[1]);
-  const wk = stub(img, 22, 11, 6, 4); for (let i = 0; i < 6; i++) over(img, 25 + i, 10, W[i > 2 ? 0 : 1]);
+  stub(img, 22, 11, 6, 4); for (let i = 0; i < 6; i++) over(img, 25 + i, 10, W[i > 2 ? 0 : 1]); img.px(24, 12, W[1]); img.px(24, 13, W[2]);
   wet(img, 12, 15, 9, St, 1);
-  return { img: done(img), flames: [wk] };
+  return done(img);
 }
 function bottleStub() {
   const w = 12, h = 22, img = new Img(w, h), sh = new Shape(w, h);

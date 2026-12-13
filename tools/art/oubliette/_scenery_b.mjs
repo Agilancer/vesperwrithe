@@ -39,7 +39,7 @@ function larderSack() {
   for (let j = 0; j < 7; j++) { const hw = 2 + j * 1.1; for (let x = Math.round(11 - hw); x < Math.round(11 + hw); x++) img.px(x, 11 + j, I[x > 11 ? 4 : 3 - (j === 6 ? 1 : 0)]); } img.hline(3, 18, 17, I[1]); // the tin guard
   for (let j = 0; j < 36; j++) { const v = j / 35, hw = j < 3 ? 3 + j : j < 24 ? 7 + Math.sin(j / 24 * Math.PI) * 2 : 9 * Math.cos((j - 24) / 12 * 1.45) + 0.5;
     for (let x = Math.round(11 - hw); x < Math.round(11 + hw); x++) { const u = (x - (11 - hw)) / (2 * hw); let t = 3 + (u > 0.72 ? 1 : u > 0.4 ? 0 : u > 0.2 ? -1 : -2); if (j > 31) t -= 1; if (j >= 3 && j % 9 === 5 && u > 0.3 && u < 0.7) t -= 1; img.px(x, 19 + j, idx(Hy, t - 1)); } }
-  for (let x = 8; x < 15; x++) { img.px(x, 22, Rg[1]); img.px(x, 23, Rg[2]); } // the tie
+  for (let x = 8; x < 15; x++) { img.px(x, 22, Rg[1]); img.px(x, 23, Rg[2]); } for (let j = 0; j < 8; j++) img.px(15, 26 + j, Hy[5]); // the tie and a pale lit seam
   for (let j = 0; j < 14; j++) img.px(5 + (j > 6 ? 1 : 0) + (j >> 2), 30 + j * 1.5 | 0, Hy[1]); // a stitched seam
   for (const [x, y] of [[13, 36], [14, 37], [13, 38]]) img.px(x, y, Rg[3]); img.px(10, 40, Rg[0]);
   return done(img);
@@ -54,21 +54,20 @@ function stalactites() {
   return done(img);
 }
 function cobweb() {
-  const w = 36, h = 40, img = new Img(w, h), C = (x, y, c) => img.px(x, y, c);
-  img.rect(0, 0, w, 3, DP[2]); img.hline(0, w - 1, 3, DP[0]); img.rect(0, 0, 3, 9, DP[2]);
-  const ends = [[34, 3], [32, 14], [24, 24], [14, 32], [5, 38]], col = (r) => MS[r < 14 ? 3 : 2];
-  for (const [ex, ey] of ends) img.line(3, 3, ex, ey, MS[3]);
-  for (const r of [6, 11, 16, 22, 28, 34]) for (let k = 0; k + 1 < ends.length; k++) { if (r === 30 && k > 1) continue; if (r === 22 && k === 3) continue;
-    const a = ends[k], b = ends[k + 1], ax = 3 + (a[0] - 3) * r / 34, ay = 3 + (a[1] - 3) * r / 34, bx = 3 + (b[0] - 3) * r / 34, by = 3 + (b[1] - 3) * r / 34, mx = (ax + bx) / 2 - 2, my = (ay + by) / 2 - 2;
-    for (let s = 0; s <= 12; s++) { const t = s / 12, x = Math.round((1 - t) * (1 - t) * ax + 2 * (1 - t) * t * mx + t * t * bx), y = Math.round((1 - t) * (1 - t) * ay + 2 * (1 - t) * t * my + t * t * by); C(x, y, col(r)); } }
-  for (const [x, y] of [[8, 8], [9, 7], [14, 14], [20, 11], [11, 20]]) C(x, y, Bn[3]); // dust clots
-  for (let j = 0; j < 6; j++) C(28 + (j >> 2), 22 + j, MS[2]); // a torn strand
+  const w = 36, h = 38, img = new Img(w, h), C = (x, y, c) => img.px(x, y, c);
+  img.rect(0, 0, w, 3, DP[2]); img.hline(0, w - 1, 3, DP[0]); img.rect(0, 0, 3, 8, DP[2]);
+  const P = MS[3], Q = MS[2];
+  img.line(3, 3, 35, 3, P); img.line(3, 3, 3, 30, Q); // the two anchor strands along the ceiling and the wall
+  const R = [[34, 4], [24, 22], [8, 34]]; for (const [x, y] of R) img.line(3, 3, x, y, P);
+  const pt = (k, r) => [3 + (R[k][0] - 3) * r, 3 + (R[k][1] - 3) * r];
+  for (const r of [0.45, 0.8]) for (let k = 0; k < 2; k++) { const [ax, ay] = pt(k, r), [bx, by] = pt(k + 1, r), mx = (ax + bx) / 2 - 3, my = (ay + by) / 2 - 3; for (let s = 0; s <= 14; s++) { const t = s / 14; C(Math.round((1 - t) * (1 - t) * ax + 2 * (1 - t) * t * mx + t * t * bx), Math.round((1 - t) * (1 - t) * ay + 2 * (1 - t) * t * my + t * t * by), Q); } }
+  img.px(6, 6, Bn[4]); img.px(7, 6, Bn[3]);
   return done(img);
 }
 function boneChime() {
   const w = 24, h = 62, img = new Img(w, h); eye(img, 12, 0); ringI(img, 12, 6.5, 1, 2.6, I, 3); chainV(img, 12, 8, 13, I);
   block(img, 3, 13, 18, 3, I, 3); rivets(img, [[4, 13], [19, 13]]);
-  const D = [[5, 16, 12, 0], [9, 16, 22, 1], [12, 16, 30, 2], [15, 16, 20, 0], [19, 16, 11, 1]];
+  img.px(20, 17, Bn[6]); const D = [[5, 16, 12, 0], [9, 16, 22, 1], [12, 16, 30, 2], [15, 16, 20, 0], [19, 16, 11, 1]];
   for (const [x, y, l, k] of D) { for (let j = y; j < y + l; j++) img.px(x, j, Rg[j % 2 ? 2 : 3]); const by = y + l;
     if (k === 2) { skl(img, x - 3, by, 0, Bn, 2); } else { for (let j = 0; j < 8; j++) { img.px(x - 1, by + j, Bn[2]); img.px(x, by + j, Bn[j % 7 ? 3 : 4]); img.px(x + 1, by + j, Bn[1]); } for (const e of [0, 7]) { img.px(x - 2, by + e, Bn[2]); img.px(x + 2, by + e, Bn[1]); } } }
   return done(img);

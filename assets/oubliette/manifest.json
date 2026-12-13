@@ -275,7 +275,7 @@
     "kind": "ceiling"
    },
    "rock_roots": {
-    "title": "Rock ceiling with roots",
+    "title": "Masonry ceiling with roots",
     "w": 64,
     "h": 64,
     "kind": "ceiling"
@@ -287,7 +287,7 @@
     "kind": "ceiling"
    },
    "iron_saltire": {
-    "title": "Brick vault with iron saltires",
+    "title": "Brick vault with iron tie bars",
     "w": 64,
     "h": 64,
     "kind": "ceiling"
@@ -305,7 +305,7 @@
     "kind": "stair"
    },
    "stair_spiral": {
-    "title": "Spiral stair treads",
+    "title": "Spiral stair round a newel",
     "w": 64,
     "h": 64,
     "kind": "stair"
@@ -317,7 +317,7 @@
     "kind": "stair"
    },
    "stair_plank": {
-    "title": "Plank treads on stringers",
+    "title": "Plank treads with riser boards",
     "w": 64,
     "h": 64,
     "kind": "stair"
@@ -578,7 +578,7 @@
    },
    "cartbed": {
     "title": "Cart bed on a spoked wheel",
-    "h": 32,
+    "h": 24,
     "frames": [
      "l",
      "m",
@@ -727,8 +727,8 @@
     "chain": true
    },
    "sewerpipe": {
-    "title": "Cast-iron pipe on stone saddles",
-    "h": 22,
+    "title": "Cast-iron pipe, strapped to cradle posts",
+    "h": 24,
     "frames": [
      "l",
      "m",
@@ -742,8 +742,8 @@
     "chain": false
    },
    "winchdrum": {
-    "title": "Oak drum with wound chain",
-    "h": 22,
+    "title": "Oak winch drum on bearing posts",
+    "h": 24,
     "frames": [
      "l",
      "m",
@@ -800,13 +800,13 @@
    },
    "pit_shaft_winch": {
     "title": "Pit shaft head with headframe and winch",
-    "w": 202,
-    "h": 271,
+    "w": 236,
+    "h": 267,
     "anchor": [
-     101,
-     271
+     118,
+     267
     ],
-    "strakers": 4.23
+    "strakers": 4.17
    },
    "cistern_vault": {
     "title": "Cistern vault on piers over black water",
@@ -990,23 +990,23 @@
    },
    "lime_cauldron": {
     "title": "Cauldron of lime over a fire",
-    "w": 190,
-    "h": 170,
+    "w": 164,
+    "h": 167,
     "anchor": [
-     95,
-     170
+     82,
+     167
     ],
-    "strakers": 2.66
+    "strakers": 2.61
    },
    "gallows_scaffold": {
     "title": "Scaffold with steps and gallows beam",
     "w": 260,
-    "h": 207,
+    "h": 219,
     "anchor": [
      130,
-     207
+     219
     ],
-    "strakers": 3.23
+    "strakers": 3.42
    },
    "bell_frame": {
     "title": "Gaol alarm bell in its frame",
@@ -1031,12 +1031,12 @@
    "pit_drawbridge": {
     "title": "Lifted drawbridge over the pit",
     "w": 300,
-    "h": 216,
+    "h": 217,
     "anchor": [
      150,
-     216
+     217
     ],
-    "strakers": 3.38
+    "strakers": 3.39
    },
    "barred_gate": {
     "title": "Barred iron gate with chain and padlock",
@@ -1092,17 +1092,17 @@
   "scenery": {
    "torch_bracket": {
     "title": "Pitch torch on a wall plate",
-    "w": 22,
+    "w": 21,
     "h": 39,
     "flames": [
      [
-      17,
-      0
+      14,
+      1
      ]
     ],
     "at": "wall",
     "anchor": [
-     11,
+     10,
      39
     ],
     "strakers": 0.61
@@ -1130,14 +1130,14 @@
    },
    "key_hook": {
     "title": "Gaoler's ring of keys",
-    "w": 21,
-    "h": 34,
+    "w": 22,
+    "h": 36,
     "at": "wall",
     "anchor": [
-     10,
-     34
+     11,
+     36
     ],
-    "strakers": 0.53
+    "strakers": 0.56
    },
    "lantern_peg": {
     "title": "Horn lantern on a bracket",
@@ -1286,13 +1286,13 @@
    "cobweb": {
     "title": "Corner cobweb",
     "w": 36,
-    "h": 40,
+    "h": 32,
     "at": "ceil",
     "anchor": [
      18,
-     40
+     32
     ],
-    "strakers": 0.63
+    "strakers": 0.5
    },
    "bone_chime": {
     "title": "Knucklebone chime",
@@ -1376,12 +1376,12 @@
    },
    "chamber_pot": {
     "title": "Chamber pot",
-    "w": 17,
+    "w": 18,
     "h": 14,
     "at": "floor",
     "layer": "front",
     "anchor": [
-     8,
+     9,
      14
     ],
     "strakers": 0.22
@@ -1389,14 +1389,14 @@
    "bread_tray": {
     "title": "Bread-and-water tray",
     "w": 34,
-    "h": 12,
+    "h": 13,
     "at": "floor",
     "layer": "front",
     "anchor": [
      17,
-     12
+     13
     ],
-    "strakers": 0.19
+    "strakers": 0.2
    },
    "rope_coil": {
     "title": "Rope coil",
@@ -1517,12 +1517,6 @@
     "title": "Skull and tallow stub on a corbel",
     "w": 34,
     "h": 27,
-    "flames": [
-     [
-      24,
-      2
-     ]
-    ],
     "at": "wall",
     "anchor": [
      17,
@@ -1604,14 +1598,14 @@
    },
    "ledger_stand": {
     "title": "Gaoler's ledger stand",
-    "w": 29,
-    "h": 44,
+    "w": 27,
+    "h": 40,
     "at": "floor",
     "anchor": [
-     14,
-     44
+     13,
+     40
     ],
-    "strakers": 0.69
+    "strakers": 0.63
    },
    "salt_crock": {
     "title": "Salt crock",
@@ -1648,14 +1642,14 @@
    },
    "iron_bucket": {
     "title": "Bucket of branding irons",
-    "w": 28,
-    "h": 30,
+    "w": 20,
+    "h": 26,
     "at": "floor",
     "anchor": [
-     14,
-     30
+     10,
+     26
     ],
-    "strakers": 0.47
+    "strakers": 0.41
    },
    "pincers_block": {
     "title": "Pincers on a chopping block",
@@ -1722,14 +1716,14 @@
    },
    "headsman_block": {
     "title": "Headsman's block on its scaffold",
-    "w": 188,
-    "h": 95,
+    "w": 195,
+    "h": 85,
     "at": "floor",
     "anchor": [
-     94,
-     95
+     97,
+     85
     ],
-    "strakers": 1.48
+    "strakers": 1.33
    },
    "iron_maiden": {
     "title": "Iron maiden standing open",

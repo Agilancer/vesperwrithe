@@ -37,15 +37,15 @@ import { Img, Shape, render, chainV, chainS, cord, idx, hash, block, E, Z, HP, W
 
 // a pitch-wrapped torch in an iron cup on a plate with two arms
 function torchBracket() {
-  const w = 26, h = 42, img = new Img(w, h), sh = new Shape(w, h);
-  sh.rect(2, 22, 5, 18, 1); sh.curve([[6, 24], [10, 23], [14, 24]], 2, 2); sh.curve([[6, 38], [11, 39], [15, 37]], 2, 2); sh.poly([[11, 31], [21, 31], [19, 37], [13, 37]], 3);
-  render(img, sh, { 1: box(I, 3), 2: box(I, 3, { hi: 1 }), 3: box(I, 3, { hi: 1 }) });
-  rod(img, 16, 35, 18, 14, Wd, 3, 3);
-  for (const y of [28, 24]) { img.px(15, y, Rg[3]); img.px(16, y, Rg[2]); img.px(17, y, Rg[3]); }
-  ringI(img, 17, 25.5, 1.6, 3.8, I, 3);
-  pitchHead(img, 14, 3, 8, 12);
-  rivets(img, [[3, 25], [3, 36]]); img.px(4, 30, I[4]); img.px(4, 31, I[4]); for (let x = 12; x < 21; x++) img.px(x, 31, I[5]); img.px(15, 33, I[4]);
-  return { img: done(img), flames: [[18, 2]] };
+  const w = 24, h = 42, img = new Img(w, h);
+  block(img, 1, 16, 5, 24, I, 3); rivets(img, [[2, 18], [2, 36]]); for (let y = 20; y < 36; y++) img.px(2, y, I[4]);
+  block(img, 5, 29, 9, 3, I, 3); rod(img, 13, 29, 17, 24, I, 3, 2); // the arm, curling up into a hook under the cup
+  for (let j = 0; j < 7; j++) { const hw = 5.5 - j * 0.4; for (let x = Math.round(14 - hw); x < Math.round(14 + hw); x++) img.px(x, 22 + j, idx(I, 3 + (x > 14 ? 1 : -1) + (j === 0 ? 1 : 0))); } // the cup
+  for (let y = 12; y < 24; y++) for (let x = 13; x < 16; x++) img.px(x, y, idx(Wd, 2 + (x === 15 ? 1 : 0))); // the shaft in the cup
+  for (let j = 0; j < 16; j++) { const v = j / 16, hw = 4.5 * (v < 0.15 ? 0.7 + v * 2 : v > 0.9 ? 0.8 : 1); for (let x = Math.round(14.5 - hw); x < Math.round(14.5 + hw); x++) { const u = (x - (14.5 - hw)) / (2 * hw); let c = Dt[1 + (u > 0.6 ? 1 : 0)]; if (j < 3) c = Dt[0]; if (j === 3 || j === 7 || j === 11) c = Rg[u > 0.5 ? 2 : 1]; if (j === 5 || j === 9 || j === 13) c = Dt[0]; img.px(x, 4 + j, c); } }
+  for (const [x, y] of [[11, 4], [18, 5], [13, 3], [16, 3]]) img.px(x, y, Dt[0]); img.px(18, 20, Dt[2]); img.px(18, 21, Dt[1]); img.px(18, 22, Dt[2]); img.px(10, 18, Dt[2]);
+  ringI(img, 14.5, 21.5, 2.2, 4, I, 4);
+  return { img: done(img), flames: [[14, 3]] };
 }
 // an iron fire-basket (cresset) on a braced arm, charred billets in it, embers between
 function cressetBracket() {
@@ -66,12 +66,12 @@ function keyA(img, ax, ay, len, ang, bits = 2, wide = false) { const ex = ax + M
   for (let k = 0; k < bits; k++) { const t = 1 - k * 0.22, bx = ax + (ex - ax) * t, by = ay + (ey - ay) * t, L = wide ? 4 : 3; for (let i = 1; i <= L; i++) { img.px(Math.round(bx + nx * (i + 1)), Math.round(by + ny * (i + 1)), I[i === L ? 4 : 3]); } img.px(Math.round(bx + nx), Math.round(by + ny), I[3]); } }
 function keyHook() {
   const w = 28, h = 36, img = new Img(w, h);
-  img.rect(12, 0, 5, 4, I[3]); img.hline(12, 16, 0, I[5]); img.px(16, 1, I[4]); img.px(14, 2, I[5]); rivets(img, [[13, 1]]);
-  ringI(img, 14.5, 9, 5, 7.3, I, 3);
-  const K = [[7.5, 12.5, 15, 0.32, 3], [10, 14, 12, 0.1, 2], [13, 15, 17, -0.06, 3], [16, 15, 11, 0.02, 2], [19, 14, 14, -0.14, 2], [21.5, 12.5, 10, -0.3, 2], [14, 15.5, 8, 0.22, 1]];
-  for (const [x, y, l, a, b] of K) keyA(img, x, y, l, a, b, l > 14);
-  block(img, 11, 24, 7, 8, Wd, 3); img.px(14, 26, I[5]); img.px(14, 25, I[2]); // a wooden tag threaded on the ring
-  for (let j = 0; j < 4; j++) img.px(13 + (j % 2), 29 + j, Wd[1]);
+  img.rect(11, 0, 6, 4, I[3]); img.hline(11, 16, 0, I[5]); rivets(img, [[12, 1]]); img.px(14, 4, I[4]); img.px(14, 5, I[4]);
+  ringI(img, 14, 9, 3.4, 5.4, I, 3);
+  // three keys, each plainly a key: a round bow, a long shank, a toothed bit
+  const key = (x, y0, len, bits, bow) => { ringI(img, x + 1, y0 + bow, 0.8, bow, I, 4); for (let j = 2 * bow; j < len; j++) { img.px(x, y0 + j, I[3]); img.px(x + 1, y0 + j, I[4]); } for (let k = 0; k < bits; k++) { const y = y0 + len - 2 - k * 3; for (let i = 2; i < 6; i++) img.px(x + i, y, I[i > 4 ? 4 : 3]); img.px(x + 5, y + 1, I[2]); } };
+  key(7, 13, 18, 2, 3); key(13, 14, 21, 3, 3); key(19, 13, 16, 2, 2);
+  glint(img, 14, 20, 4, I[5], true);
   return done(img);
 }
 // a horn lantern hung on an iron arm, the game's flame inside
@@ -145,10 +145,10 @@ function alarmBell() {
   const w = 28, h = 42, img = new Img(w, h), sh = new Shape(w, h);
   sh.rect(2, 0, 5, 26, 1); sh.rect(6, 4, 17, 3, 2); sh.line(6, 18, 18, 7, 2, 2); sh.rect(14, 7, 5, 3, 2);
   render(img, sh, { 1: box(I, 3), 2: box(I, 3, { hi: 1 }) }); rivets(img, [[3, 3], [3, 20]]);
-  bigBell(img, 17, 10, 18, 8.5, BR, { b: 4 }); for (let y = 12; y < 26; y++) img.px(14 + (y > 22 ? 0 : 1), y, BR[y > 22 ? 5 : 3]);
+  bigBell(img, 17, 10, 18, 8.5, BR, { b: 2 }); for (let y = 12; y < 26; y++) img.px(14 + (y > 22 ? 0 : 1), y, BR[y > 22 ? 3 : 1]);
   img.px(14, 6, I[5]); img.px(20, 6, I[5]);
-  for (let y = 28; y < 36; y++) { img.px(17, y, Rg[3]); img.px(18, y, Rg[2]); } ringI(img, 17.5, 37.5, 1.4, 3.4, I, 3);
-  for (let x = 7; x < 24; x++) over(img, x, 22, BR[2]); glint(img, 20, 13, 3, BR[6], true);
+  for (let y = 28; y < 36; y++) { img.px(17, y, Rg[2]); img.px(18, y, Rg[1]); } ringI(img, 17.5, 37.5, 1.4, 3.4, I, 3);
+  for (let x = 7; x < 24; x++) over(img, x, 22, BR[1]); glint(img, 20, 13, 3, BR[4], true);
   return done(img);
 }
 export const ITEMS = [

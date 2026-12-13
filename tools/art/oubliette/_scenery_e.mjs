@@ -24,14 +24,13 @@ function thumbscrewPress() {
   return done(img);
 }
 function ledgerStand() {
-  const w = 30, h = 44, img = new Img(w, h);
-  for (const [x, l] of [[6, 1], [19, -1]]) rod(img, 14, 38, x, 43, Wd, 3, 2);
-  block(img, 13, 14, 4, 26, Wd, 3); for (let y = 15; y < 38; y += 7) img.px(14, y, Wd[1]);
-  block(img, 11, 33, 8, 2, Wd, 4);
-  const sh = new Shape(w, h); sh.poly([[1, 12], [28, 5], [28, 9], [1, 16]], 1); render(img, sh, { 1: box(Wd, 3, { hi: 1 }) });
-  for (let i = 0; i < 24; i++) { const x = 4 + i, y = Math.round(12 - i * 7 / 27) - 1; img.px(x, y, Bn[i % 6 === 5 ? 1 : 4]); img.px(x, y - 1, Lt[i < 2 ? 1 : 3]); }
-  block(img, 2, 12, 2, 5, Wd, 4); img.px(24, 3, DP[0]); img.px(25, 3, DP[0]); rod(img, 25, 3, 27, 0, Bn, 4, 1);
-  for (let x = 6; x < 22; x += 5) img.px(x, 8, Rg[0]);
+  const w = 28, h = 40, img = new Img(w, h);
+  rod(img, 14, 36, 4, 39, Wd, 3, 2); rod(img, 14, 36, 24, 39, Wd, 3, 2); block(img, 10, 33, 9, 3, Wd, 4);
+  block(img, 12, 14, 4, 22, Wd, 3); for (let y = 16; y < 34; y += 6) img.px(13, y, Wd[1]);
+  const sh = new Shape(w, h); sh.poly([[2, 10], [26, 4], [26, 8], [2, 14]], 1); render(img, sh, { 1: box(Wd, 3, { hi: 1 }) });
+  block(img, 1, 10, 3, 6, Wd, 4); // the front lip
+  for (let i = 0; i < 20; i++) { const x = 6 + i, y = Math.round(10 - i * 5.5 / 24); img.px(x, y - 1, Bn[i % 7 === 6 ? 2 : 5]); img.px(x, y - 2, Lt[2 + (i > 17 ? 1 : 0)]); }
+  rod(img, 16, 5, 19, 0, Bn, 4, 1);
   return done(img);
 }
 function saltCrock() {
@@ -61,13 +60,11 @@ function mushrooms() {
   return done(img);
 }
 function hotIronBucket() {
-  const w = 28, h = 30, img = new Img(w, h);
-  for (const [x, y, ex, ey] of [[11, 12, 3, 1], [14, 12, 15, 0], [16, 12, 24, 3]]) rod(img, x, y, ex, ey, I, 3, 2);
-  block(img, 1, 0, 5, 3, I, 3); img.px(2, 1, DP[0]); // a brand head: a flat plate cut with a letter
-  ringI(img, 15.5, 2, 0.7, 2.6, I, 4); block(img, 22, 1, 5, 4, I, 3); ringI(img, 24.5, 6, 1, 2.2, I, 4);
-  barrel(img, 4, 12, 20, 17, I, 3, 0); for (const y of [15, 25]) for (let x = 5; x < 23; x++) { img.px(x, y, I[x > 17 ? 5 : 4]); img.px(x, y + 1, I[1]); }
-  for (let x = 6; x < 22; x++) { img.px(x, 12, E.water[2]); img.px(x, 13, E.water[1]); } for (let x = 9; x < 14; x++) img.px(x, 12, MS[2]);
-  ringI(img, 14, 13, 9.5, 10.6, I, 3, { a0: -3.14, a1: 0 }); rust(img, [[7, 18, 3, 3], [18, 22, 3, 3]]);
+  const w = 22, h = 26, img = new Img(w, h);
+  for (const [x, ex, ey, kind] of [[7, 5, 0, 0], [11, 11, 0, 1], [15, 17, 1, 2]]) { rod(img, x, 10, ex, ey + 2, I, 3, 2); if (kind === 0) block(img, ex - 2, ey, 5, 3, I, 4); else if (kind === 1) ringI(img, ex + 0.5, ey + 2.5, 1.2, 3, I, 4); else block(img, ex - 1, ey, 4, 4, I, 4); }
+  barrel(img, 3, 10, 16, 15, I, 3, 0); for (const y of [12, 21]) for (let x = 4; x < 18; x++) { img.px(x, y, I[x > 13 ? 5 : 4]); img.px(x, y + 1, I[1]); }
+  for (let x = 5; x < 17; x++) { img.px(x, 10, WA[2]); } for (let x = 8; x < 12; x++) img.px(x, 10, MS[2]);
+  ringI(img, 11, 11, 7.5, 8.6, I, 3, { a0: -3.14, a1: 0 }); rust(img, [[6, 15, 2, 3], [14, 19, 2, 3]]);
   return done(img);
 }
 function pincersBlock() {
