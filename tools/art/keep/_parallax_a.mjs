@@ -54,33 +54,3 @@ export function hallArcade() { const T = new Tx(256); ashlar(T, 0, 0, W, 256, Hl
   for (const k of [1, 2]) pool(T, bays[k], 175, 40, 56, 3, { under: true }); pool(T, 128 * 2, 80, 70, 40, 1);
   sink(T, 0, 46, 2); return T; }
 
-// 2. four kinds of roof truss, each its own bay, on a dark plaster wall; iron lamps hung between
-export function trussTypes() { const T = new Tx(240); bricks(T, 0, 0, W, 240, Dp, 3, { bw: 16, bh: 8, seed: 5 });
-  ashlar(T, 0, 0, W, 240, Dp, 3, { seed: 12 });
-  const L = new Tx(240), WD = (a) => at(Wd, a);
-  for (let k = 0; k < 4; k++) { const x0 = k * 128, cx = x0 + 64; post(L, x0 + 2, 0, 240, 10, Wd, 3);                                         // the wall post, its corbel
-    L.rect(x0 - 2, 124, 18, 5, WD(3)); L.rect(x0 - 2, 124, 18, 1, WD(4)); L.rect(x0, 129, 14, 4, WD(2));
-    const rafL = (t) => [x0 + 12 + 46 * t, 118 - 100 * t], rafR = (t) => [x0 + 116 - 46 * t, 118 - 100 * t];
-    const stk = (f, th) => { const pts = []; for (let t = 0; t <= 1; t += 0.01) pts.push(f(t)); stroke(L, pts, th, Wd, 3); };
-    if (k === 0) { // hammer-beam: short beams carry the arch ribs
-      beam(L, x0 + 12, 116, x0 + 44, 7, Wd, 3); beam(L, x0 + 84, 116, x0 + 116, 7, Wd, 3);
-      const ar = (s) => { const pts = []; for (let t = 0; t <= 1; t += 0.01) { const a = t * Math.PI / 2; pts.push([cx + s * (50 - 50 * Math.sin(a) * 0.0 - 50 * (1 - Math.cos(a)) * 0.0) - s * 38 * Math.sin(a) , 112 - 92 * Math.sin(a) * 0.9 - 8 * t]); } return pts; };
-      for (const s of [-1, 1]) { const pts = []; for (let t = 0; t <= 1; t += 0.01) { const a = t * Math.PI / 2; pts.push([cx + s * (44 * Math.cos(a)), 114 - 94 * Math.sin(a)]); } stroke(L, pts, 5, Wd, 3); }
-      beam(L, cx - 24, 52, cx + 24, 5, Wd, 3); post(L, cx - 2, 22, 52, 4, Wd, 3); post(L, x0 + 16, 123, 150, 5, Wd, 2); post(L, x0 + 107, 123, 150, 5, Wd, 2);
-      for (const px of [x0 + 18, x0 + 109]) { L.rect(px - 2, 150, 7, 7, WD(3)); L.ell = L.ell; } }
-    if (k === 1) { // scissor: two long braces crossing, a tie below
-      beam(L, x0 + 14, 112, x0 + 114, 6, Wd, 3); brace(L, x0 + 16, 112, cx + 8, 22, 5, Wd, 3); brace(L, x0 + 112, 112, cx - 8, 22, 5, Wd, 3); brace(L, x0 + 20, 100, cx - 4, 22, 4, Wd, 2); brace(L, x0 + 108, 100, cx + 4, 22, 4, Wd, 2);
-      beam(L, cx - 30, 42, cx + 30, 4, Wd, 3); }
-    if (k === 2) { // king-post: a post to the ridge, two struts
-      beam(L, x0 + 10, 112, x0 + 118, 7, Wd, 3); brace(L, x0 + 12, 112, cx - 1, 22, 6, Wd, 3); brace(L, x0 + 116, 112, cx + 1, 22, 6, Wd, 3); post(L, cx - 4, 22, 112, 8, Wd, 3);
-      brace(L, cx - 4, 106, cx - 34, 70, 4, Wd, 2); brace(L, cx + 4, 106, cx + 34, 70, 4, Wd, 3); for (const y of [40, 90]) strap(L, cx - 5, y, cx + 5, y + 3, Ir, 2); }
-    if (k === 3) { // arch-braced collar: curved braces meeting a collar, wind-braces between
-      for (const s of [-1, 1]) { const pts = []; for (let t = 0; t <= 1; t += 0.01) pts.push([cx + s * (44 - 40 * Math.sin(t * Math.PI / 2) * 1.0 + 0 * t) * 1.0, 124 - 100 * t]); stroke(L, pts, 5, Wd, 3);
-        const arc = []; for (let t = 0; t <= 1; t += 0.01) arc.push([cx + s * (46 - 34 * Math.sin(t * Math.PI / 2)), 126 - 56 * t]); stroke(L, arc, 4, Wd, 2); }
-      beam(L, cx - 26, 64, cx + 26, 5, Wd, 3); beam(L, cx - 15, 36, cx + 15, 4, Wd, 3); }
-    // the iron hung lamp, mid bay, lit
-    if (k % 2 === 0) lamp(L, cx, 168 + (k === 2 ? 0 : 6), { len: 34 }); else { chainV(L, cx, 0, 160, Ir, 3); for (let i = -9; i <= 9; i++) L.px(cx + i, 160, at(Ir, 2.6)); for (const i of [-8, 0, 8]) { L.rect(cx + i - 1, 150, 3, 10, at(E.wax, 1)); } }
-  }
-  T.lay(L, { dx: -3, dy: 3, d: 1 });
-  for (let k = 0; k < 4; k++) pool(T, k * 128 + 64, 170, 48, 56, 2, { under: true });
-  plinth(T, 222, 240, Hl, 2, { slab: 40 }); sink(T, 0, 40, 2); return T; }
