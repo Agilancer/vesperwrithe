@@ -1461,3 +1461,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **observatory** — ChatGPT review. Set star points and a brass sight line into the blue charts. Reserve the bright instrument for the foreground.
 * **ramparts** — ChatGPT review. Seated merlons on a continuous sill and trimmed the stepped pennants. Align the stair profile with the wall.
 * **keep** — ChatGPT review. Framed the crown in gilt over a dark field and subdued the tiled wall. Keep the crown clear of props.
+* **spire** — ChatGPT review. Raised the roof peaks and flanked narrow standards with weighted chains. Allow extra space above the finial.

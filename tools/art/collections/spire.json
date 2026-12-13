@@ -20,5 +20,7 @@
   "family": "royal",
   "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/crimson glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt bedoutcrop/stone grille/iron shards/marble",
   "revision": "upright-ribs",
-  "focus": "ashlar"
+  "focus": "ashlar",
+  "review": "spire",
+  "detailPass": true
 }
