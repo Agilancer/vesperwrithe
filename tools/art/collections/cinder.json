@@ -16,5 +16,9 @@
     "07c"
   ],
   "profile": "2 6 7 3 5 8 4 2",
-  "detail": "Break the burnt edges into leaning tongues of soot. Group the embers where the masonry meets the flue."
+  "detail": "Break the burnt edges into leaning tongues of soot. Group the embers where the masonry meets the flue.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/ash rubble/stone moss/stone curtain/ebony grille/iron plate/iron lava/ember reeds/ragB slate/stone",
+  "revision": "ember-soot",
+  "focus": "moss"
 }
