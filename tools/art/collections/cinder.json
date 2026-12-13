@@ -20,5 +20,7 @@
   "family": "city",
   "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/ash rubble/stone moss/stone curtain/ebony grille/iron plate/iron lava/ember reeds/ragB slate/stone",
   "revision": "ember-soot",
-  "focus": "moss"
+  "focus": "moss",
+  "review": "cinder",
+  "detailPass": true
 }
