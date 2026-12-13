@@ -1,4 +1,6 @@
 // The Armoury's large scenery: 50 landmarks (see index.mjs). Each file _large_<x>.mjs holds a batch.
 import { A } from './_large_a.mjs';
 import { B } from './_large_b.mjs';
-export const ITEMS = [...A, ...B];
+import { C } from './_large_c.mjs';
+import { D } from './_large_d.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D];

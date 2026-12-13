@@ -48,7 +48,7 @@ export function bannerGallery() { const T = new Tx(256); bricks(T, 0, 0, W, 256,
 
 // 5. a forge row: four different working bays, the fire doing the lighting
 export function forgeRow() { const T = new Tx(224); bricks(T, 0, 0, W, 224, Hl, 1.2, { bw: 16, bh: 8, seed: 9, vary: 1 });
-  const coals = (x0, x1, y0, y1, cx) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const d = Math.hypot((x - cx) / ((x1 - x0) / 2), (y - y1) / ((y1 - y0) * 0.9)); T.px(x, y, at(Fl, cl(4.2 - d * 4.4 + (hash(x >> 1, y >> 1, 3) - 0.5) * 0.8, 0, 4.6))); } };
+  const coals = (x0, x1, y0, y1, cx) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const d = Math.hypot((x - cx) / ((x1 - x0) / 2), (y - y1) / ((y1 - y0) * 0.9)); T.px(x, y, at(Fl, cl(4.2 - d * 4.4 + (hash(x >> 2, y >> 2, 3) - 0.5) * 0.5, 0, 4.6))); } };
   for (let k = 0; k < 4; k++) { const x0 = k * 128, cx = x0 + 64;
     if (k === 0 || k === 2) { // copper hood and flue over a hearth
       T.poly([[cx - 10, 0], [cx + 10, 0], [cx + 10, 40], [cx + 46, 90], [cx - 46, 90], [cx - 10, 40]], (x, y) => at(Bz, 2.2 - (y > 80 ? 0.8 : 0) + (x > cx ? 0.8 : -0.2) + (x > cx + 4 && x < cx + 7 && y > 45 ? 0.8 : 0) + (hash(x >> 2, y >> 2, 1) < 0.12 ? -0.6 : 0)));

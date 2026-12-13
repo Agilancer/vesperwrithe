@@ -46,53 +46,61 @@ export function chainPulleys() { const T = new Tx(256); bricks(T, 0, 0, W, 256, 
 
 // 11. a stable row of four stalls
 export function stableStalls() { const T = new Tx(192); planks(T, 0, 0, W, 192, Wd, 0.8, { pw: 16, seed: 18 }); shade(T, 0, 0, W, 192, 1);
-  const horse = (cx, y, col) => { T.poly([[cx - 20, y + 74], [cx - 17, y + 34], [cx - 10, y + 14], [cx - 9, y + 5], [cx - 6, y + 12], [cx + 1, y + 13], [cx + 12, y + 28], [cx + 24, y + 46], [cx + 25, y + 52], [cx + 20, y + 56], [cx + 12, y + 53], [cx + 5, y + 46], [cx - 1, y + 52], [cx - 4, y + 74]], (x, yy) => (x - cx > 12 + (yy - y - 28) * 0.4 && yy < y + 42 ? at(col, 3.2) : at(col, 2.2 + (x - cx > 2 && yy < y + 40 ? 0.6 : 0))));
-    for (let j = 8; j < 40; j += 2) T.px(cx - 15 + Math.round(j * 0.2), y + j, at(Ea, 0.8)); T.rect(cx + 7, y + 25, 2, 2, at(Wx, 1.4)); T.rect(cx + 20, y + 46, 2, 2, at(col, 0.8)); };
+  const horse = (cx, y, col) => { const inside = (x, yy) => false;
+    T.poly([[cx - 24, y + 84], [cx - 22, y + 44], [cx - 16, y + 22], [cx - 10, y + 8], [cx - 9, y - 2], [cx - 5, y + 6], [cx - 2, y + 4], [cx + 2, y - 3], [cx + 4, y + 8], [cx + 12, y + 18], [cx + 20, y + 32], [cx + 28, y + 44], [cx + 30, y + 52], [cx + 27, y + 58], [cx + 20, y + 58], [cx + 16, y + 52], [cx + 9, y + 50], [cx + 3, y + 54], [cx - 1, y + 66], [cx - 3, y + 84]], (x, yy) => { const dx = x - cx; let t = 2.4 + (dx > 6 && yy < y + 50 ? 0.8 : 0) + (yy < y + 12 && dx > -4 ? 0.8 : 0); if (dx < -14 + (yy - y) * 0.06 && yy > y + 6) t = 0.8 + (yy % 6 < 2 ? 0.6 : 0); if (dx > 22 && yy > y + 44) t -= 0.8; return at(col, t); });
+    T.rect(cx + 11, y + 24, 3, 2, at(Wx, 1.8)); T.rect(cx + 25, y + 50, 2, 2, at(Dp, 0.4)); T.rect(cx + 14, y + 36, 6, 1, at(col, 1.2)); T.rect(cx - 11, y + 10, 8, 1, at(col, 3.2)); };
   for (let k = 0; k < 4; k++) { const x0 = k * 128; T.rect(x0 + 8, 16, 112, 112, at(Dp, 0.4)); for (let y = 16; y < 128; y += 14) for (let x = x0 + 8; x < x0 + 120; x++) if (hash(x >> 2, y, k) < 0.3) T.px(x, y, at(Dp, 1));
     if (k === 1 || k === 3) horse(x0 + 64, 40, k === 1 ? Wd : Ea);
     if (k === 0) { for (let i = 0; i < 9; i++) { rod(T, x0 + 24 + i * 4, 40, x0 + 46 + i * 4, 90, Wd, 2.4, 1); } for (let i = 0; i < 34; i++) { T.rect(x0 + 24 + Math.round(hash(i, 3, 4) * 50), 40 + Math.round(hash(i, 5, 6) * 50), 4, 1, at(Rg, 3 - (i % 3))); } for (let i = 0; i < 12; i++) T.rect(x0 + 66 + (i % 4) * 8, 100 + (i % 3) * 5, 6, 3, at(Rg, 2 + (i % 2))); }
-    if (k === 2) { T.rect(x0 + 34, 30, 3, 3, at(Ir, 3)); for (let j = 0; j < 22; j++) { T.px(x0 + 35 + Math.round(Math.sin(j * 0.3) * 3), 33 + j, at(Lt, 2.6)); } for (let a = 0; a < 12; a++) { T.px(x0 + 35 + Math.round(Math.cos(a / 12 * 6.28) * 5), 56 + Math.round(Math.sin(a / 12 * 6.28) * 5), at(Lt, 2.2)); } T.rect(x0 + 80, 36, 3, 3, at(Ir, 3)); for (let j = 0; j < 40; j++) { T.px(x0 + 81, 39 + j, at(Lt, 1.6)); T.px(x0 + 82, 39 + j, at(Lt, 2.6)); } T.rect(x0 + 78, 78, 7, 12, at(Lt, 2.2)); T.rect(x0 + 78, 78, 7, 2, at(Ir, 3.2)); }
+    if (k === 2) { T.rect(x0 + 32, 28, 5, 4, at(Ir, 3.4)); for (let j = 0; j < 22; j++) { T.rect(x0 + 34 + Math.round(Math.sin(j * 0.3) * 3), 33 + j, 2, 1, at(Lt, 3.8)); } for (let a = 0; a < 24; a++) { T.rect(x0 + 34 + Math.round(Math.cos(a / 24 * 6.28) * 7), 62 + Math.round(Math.sin(a / 24 * 6.28) * 7), 2, 2, at(Lt, 3.4)); } T.rect(x0 + 30, 74, 10, 3, at(Gd, 3)); T.rect(x0 + 92, 36, 5, 4, at(Ir, 3.4)); T.rect(x0 + 80, 36, 3, 3, at(Ir, 3)); for (let j = 0; j < 40; j++) { T.rect(x0 + 93, 39 + j, 3, 1, at(Lt, 3.4)); } T.rect(x0 + 88, 78, 12, 14, at(Lt, 3)); T.rect(x0 + 88, 78, 12, 2, at(Ir, 3.6)); T.rect(x0 + 96, 80, 4, 12, at(Lt, 4)); }
     for (let x = x0 + 8; x < x0 + 120; x += 10) T.rect(x, 16, 2, 112, at(Ir, x % 20 === 8 ? 2.2 : 3));
     strap(T, x0 + 8, 16, x0 + 120, 19, Ir, 3.2); strap(T, x0 + 8, 125, x0 + 120, 128, Ir, 2.6);
     planks(T, x0 + 8, 128, x0 + 120, 176, Wd, 2.2, { pw: 14, seed: 4 + k }); beam(T, x0 + 6, 126, x0 + 122, 5, Wd, 3.4);
     post(T, x0 - 4, 0, 192, 12, Wd, 3); post(T, x0 + 124, 0, 192, 12, Wd, 3); T.rect(x0 + 40, 166, 48, 8, at(Wd, 1.8)); lamp(T, x0 + 64 - 0, 4, { len: 2 }); }
-  for (let x = 0; x < W; x++) for (let y = 176; y < 192; y++) T.px(x, y, at(Rg, 0.8 + hash(x >> 1, y >> 1, 9) * 1.8 + ((x + y * 3) % 7 === 0 ? 0.6 : 0))); 
+  for (let x = 0; x < W; x++) for (let y = 176; y < 192; y++) T.px(x, y, at(Rg, y < 179 ? 2.4 : y < 184 ? 1.6 : 1) );
+  for (let i = 0; i < 40; i++) { const x = Math.floor(hash(i, 2, 7) * 500) + 2, y = 178 + Math.floor(hash(i, 3, 7) * 12); T.rect(x, y, 6, 1, at(Rg, 3)); T.rect(x + 2, y + 1, 5, 1, at(Rg, 2)); } 
   for (let k = 0; k < 4; k++) pool(T, k * 128 + 64, 70, 54, 56, 2); sink(T, 150, 192, 2, false); return T; }
 
-// 12. the parade-yard wall: a banded night sky above, the crenelled wall, buttresses and pennon poles
-export function paradeWall() { const T = new Tx(192); for (let y = 0; y < 100; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Sk, 1.4 + y / 24 + (hash(x >> 1, y >> 1, 3) < 0.04 && y < 40 ? 1.5 : 0) + (y % 12 > 9 && bayerOK(x, y) ? 0.6 : 0)));
-  for (let k = 0; k < 8; k++) { const x0 = k * 64; for (let j = 0; j < 4; j++) for (let x = x0 + 10 + j * 3; x < x0 + 44 - j * 4; x++) if (j * 7 + 56 < 100) T.px(x, 52 + j * 6 + (k % 3) * 4, at(E.cloud, 1.2 + (x - x0 > 30 ? 0.6 : 0) - j * 0.3)); }
+// 12. the parade-yard wall: a banded night sky, a long curtain with two round drum towers, pennon poles
+export function paradeWall() { const T = new Tx(192); for (let y = 0; y < 100; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Sk, 1.4 + Math.floor(y / 14) * 0.5));
+  for (let k = 0; k < 5; k++) { const x0 = k * 112 + 6, y0 = 34 + (k % 3) * 14; for (let j = 0; j < 3; j++) T.rect(x0 + j * 6, y0 + j * 4, 56 - j * 12 + (k % 2) * 10, 4, at(E.cloud, 1.6 - j * 0.3)); }
   bricks(T, 0, 84, W, 192, St, 2.6, { bw: 32, bh: 14, seed: 19 });
   crenels(T, 100, 20, 12, 22, St, 3.2, { seed: 7, courses: 7 }); for (let y = 100; y < 106; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y === 100 ? 4.4 : y < 103 ? 3.4 : 2));
-  for (let k = 0; k < 4; k++) { const x0 = k * 128 + 56; post(T, x0, 104, 192, 16, St, 3.2); for (let y = 104; y < 192; y += 14) T.rect(x0, y, 16, 1, at(St, 1.6)); T.rect(x0 + 15, 104, 1, 88, at(St, 4.4)); }
-  for (let k = 0; k < 8; k++) { const cx = k * 64 + 16; arch(T, cx, 140, 6, 170, (x, y) => at(Dp, 0.3 + (k % 2 ? 0.6 : 0)), { rise: 7, t: 3, R: St, base: 3.4, n: 4 }); }
-  for (let k = 0; k < 4; k++) { const x = k * 128 + 24; post(T, x, 22, 100, 2, Wd, 2.6); pennant(T, x + 2, 24, 22, 9, CP, 2.2 + (k % 2) * 0.6); if (k % 2) bell(T, x - 8, 24, Gd, -0.5); }
-  pool(T, 120, 150, 70, 40, 2); pool(T, 376, 150, 70, 40, 2); sink(T, 150, 192, 2, false); return T; }
-const bayerOK = (x, y) => ((x + y * 2) & 3) === 0;
+  for (let k = 0; k < 8; k++) { const cx = k * 64 + 48; arch(T, cx, 140, 6, 170, (x, y) => at(Dp, 0.3 + (k % 2 ? 0.6 : 0)), { rise: 7, t: 3, R: St, base: 3.4, n: 4 }); }
+  for (const tx of [96, 352]) { const x0 = tx - 24; for (let x = 0; x < 48; x++) { const u = (x + 0.5 - 24) / 24; for (let y = 56; y < 192; y++) { let t = 2.8 + (u > 0.55 ? 1.8 : u > 0.1 ? 0.9 : u > -0.4 ? 0 : u > -0.75 ? -0.8 : -1.5); if ((y - 56) % 13 === 0) t -= 1; else if ((y - 56 + (Math.floor((y - 56) / 13) % 2) * 8 + x * 0) % 1 === 0 && (x + Math.floor((y - 56) / 13) * 11) % 16 === 0) t -= 1; T.px(x0 + x, y, at(St, t)); } }
+    for (let x = -2; x < 50; x++) { T.rect(x0 + x, 76, 1, 6, at(St, x > 30 ? 3.6 : x < 10 ? 1.4 : 2.6)); } for (let x = -2; x < 50; x++) T.px(x0 + x, 76, at(St, 4.4));
+    for (let m = 0; m < 4; m++) for (let y = 48; y < 56; y++) for (let x = 0; x < 8; x++) T.px(x0 + 2 + m * 12 + x, y, at(St, y === 48 ? 4.4 : x > 5 ? 3.8 : 3));
+    for (let y = 92; y < 108; y++) { T.rect(tx - 1, y, 2, 1, at(Dp, 0.2)); } for (let y = 126; y < 142; y++) T.rect(tx - 1, y, 2, 1, at(Dp, 0.2)); }
+  for (let k = 0; k < 4; k++) { const x = k * 128 + 24 + (k > 0 ? 0 : 0); post(T, x, 22, 100, 2, Wd, 2.6); T.rect(x - 1, 18, 4, 4, at(Gd, 3)); pennant(T, x + 2, 24, 26, 10, CP, 2.2 + (k % 2) * 0.6); if (k % 2) bell(T, x - 10, 26, Gd, -0.5); }
+  pool(T, 200, 150, 60, 40, 2); pool(T, 440, 150, 60, 40, 2); sink(T, 150, 192, 2, false); return T; }
 
 // 13. a stone frieze of marching knights, carved in relief between two borders
 export function knightFrieze() { const T = new Tx(160); for (let y = 0; y < 160; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, 2.2 + (hash(x >> 2, y >> 2, 5) < 0.1 ? -0.6 : 0)));
   const M = new Tx(160), mk = (cx, yb, v) => { const R = (x, y, w, h) => M.rect(x, y, w, h, 1), L = (x0, y0, x1, y1, th = 4) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) R(Math.round(x0 + (x1 - x0) * i / n - th / 2), Math.round(y0 + (y1 - y0) * i / n), th, 1); };
     const st = v % 2 ? 1 : 0;
-    L(cx - 1, yb - 40, cx - 9 - st * 2, yb - 2, 5); R(cx - 14 - st * 2, yb - 3, 9, 3, 1); L(cx + 1, yb - 40, cx + 9 + st * 2, yb - 2, 5); R(cx + 6 + st * 2, yb - 3, 10, 3, 1);
-    M.poly([[cx - 10, yb - 36], [cx + 10, yb - 36], [cx + 13, yb - 18 - st * 2], [cx - 13, yb - 18 - st * 2]], 1); R(cx - 9, yb - 70, 19, 36, 1); M.ellipse(cx + 2, yb - 79, 6, 7, 1); R(cx - 3, yb - 86, 11, 3, 1);
-    if (v === 0) { L(cx - 13, yb - 80, cx - 22, yb - 66, 4); for (let i = 0; i < 12; i++) R(cx - 16 - i, yb - 90 + Math.floor(i / 2), 1, 3 + (i % 3)); L(cx + 10, yb - 64, cx + 22, yb - 52, 4); L(cx + 20, yb - 4, cx + 26, yb - 118, 2); M.poly([[cx + 22, yb - 118], [cx + 30, yb - 112], [cx + 22, yb - 106]], 1); }   // a spearman, plume
-    if (v === 1) { M.poly([[cx - 8, yb - 70], [cx + 14, yb - 70], [cx + 14, yb - 46], [cx + 3, yb - 28], [cx - 8, yb - 46]], 1); L(cx + 14, yb - 66, cx + 24, yb - 40, 3); L(cx + 22, yb - 40, cx + 28, yb - 100, 2); R(cx + 21, yb - 56, 6, 2, 1); for (let i = 0; i < 5; i++) R(cx - 12 - i, yb - 90 + i, 1, 3); }   // a swordsman behind his kite shield
-    if (v === 2) { L(cx + 10, yb - 62, cx + 16, yb - 58, 4); L(cx + 14, yb - 6, cx + 14, yb - 140, 2); M.poly([[cx + 16, yb - 140], [cx + 44, yb - 134], [cx + 44, yb - 108], [cx + 30, yb - 114], [cx + 16, yb - 108]], 1); L(cx - 10, yb - 66, cx - 20, yb - 50, 4); }   // the standard-bearer
-    if (v === 3) { L(cx + 8, yb - 66, cx + 20, yb - 58, 4); L(cx + 16, yb - 8, cx + 22, yb - 110, 2); M.poly([[cx + 16, yb - 110], [cx + 34, yb - 104], [cx + 22, yb - 98]], 1); M.poly([[cx + 21, yb - 104], [cx + 30, yb - 120], [cx + 24, yb - 100]], 1); R(cx + 22, yb - 90, 4, 6, 1); for (let i = 0; i < 6; i++) R(cx - 12 - i, yb - 86 + i, 1, 4); }   // a halberdier
+    L(cx - 1, yb - 40, cx - 9 - st * 2, yb - 2, 8); R(cx - 14 - st * 2, yb - 3, 9, 3, 1); L(cx + 1, yb - 40, cx + 9 + st * 2, yb - 2, 8); R(cx + 6 + st * 2, yb - 3, 10, 3, 1);
+    M.poly([[cx - 10, yb - 36], [cx + 10, yb - 36], [cx + 13, yb - 18 - st * 2], [cx - 13, yb - 18 - st * 2]], 1); R(cx - 12, yb - 70, 25, 36, 1); M.ellipse(cx + 2, yb - 80, 8, 9, 1); R(cx - 3, yb - 86, 11, 3, 1);
+    if (v === 0) { L(cx - 13, yb - 80, cx - 22, yb - 66, 7); for (let i = 0; i < 12; i++) R(cx - 16 - i, yb - 90 + Math.floor(i / 2), 1, 3 + (i % 3)); L(cx + 10, yb - 64, cx + 22, yb - 52, 7); L(cx + 20, yb - 4, cx + 26, yb - 118, 3); M.poly([[cx + 22, yb - 118], [cx + 30, yb - 112], [cx + 22, yb - 106]], 1); }   // a spearman, plume
+    if (v === 1) { M.poly([[cx - 8, yb - 70], [cx + 14, yb - 70], [cx + 14, yb - 46], [cx + 3, yb - 28], [cx - 8, yb - 46]], 1); L(cx + 14, yb - 66, cx + 24, yb - 40, 5); L(cx + 22, yb - 40, cx + 28, yb - 100, 3); R(cx + 21, yb - 56, 6, 2, 1); for (let i = 0; i < 5; i++) R(cx - 12 - i, yb - 90 + i, 1, 3); }   // a swordsman behind his kite shield
+    if (v === 2) { L(cx + 10, yb - 62, cx + 16, yb - 58, 7); L(cx + 14, yb - 6, cx + 14, yb - 140, 3); M.poly([[cx + 16, yb - 140], [cx + 44, yb - 134], [cx + 44, yb - 108], [cx + 30, yb - 114], [cx + 16, yb - 108]], 1); L(cx - 10, yb - 66, cx - 20, yb - 50, 7); }   // the standard-bearer
+    if (v === 3) { L(cx + 8, yb - 66, cx + 20, yb - 58, 7); L(cx + 16, yb - 8, cx + 22, yb - 110, 3); M.poly([[cx + 16, yb - 110], [cx + 34, yb - 104], [cx + 22, yb - 98]], 1); M.poly([[cx + 21, yb - 104], [cx + 30, yb - 120], [cx + 24, yb - 100]], 1); R(cx + 22, yb - 90, 4, 6, 1); for (let i = 0; i < 6; i++) R(cx - 12 - i, yb - 86 + i, 1, 4); }   // a halberdier
   };
-  for (let v = 0; v < 4; v++) mk(v * 128 + 52, 134, v); relief(T, M, 0, 0, St, 3.2, { d: (x, y) => (y < 120 ? 0 : -0.4) });
+  for (let v = 0; v < 4; v++) mk(v * 128 + 52, 134, v); relief(T, M, 0, 0, St, 4, { d: (x, y) => (y < 120 ? 0 : -0.4) });
   for (let v = 0; v < 4; v++) { const cx = v * 128 + 52, yb = 134; for (let i = 0; i < 17; i++) T.px(cx - 8 + i, yb - 44, at(St, 1.6)); T.rect(cx - 2, yb - 72, 10, 1, at(St, 1.4)); T.rect(cx + 1, yb - 80, 7, 2, at(St, 1.2)); if (v === 1) { for (let i = 0; i < 4; i++) { T.px(cx + 2, yb - 62 + i, at(St, 5)); } T.rect(cx, yb - 64, 7, 2, at(St, 1.4)); } if (v === 2) bell(T, cx + 30, yb - 126, St, 1.5); }
   for (const [y0, flip] of [[0, 0], [144, 1]]) { for (let x = 0; x < W; x++) { const k = (x % 16); for (let j = 0; j < 16; j++) { let t = 2.6; if (j === 0) t = 3.6; else if (j === 1) t = 1.4; else if (j > 13) t = 4; else if (j > 5 && j < 12) { const d = Math.abs(k - 8) + Math.abs(j - 9); t = d < 5 ? (k > 8 ? 3.4 : 2.2) : d < 6 ? 1.4 : 2.6; } if (!flip && j === 15) t = 1.4; T.px(x, y0 + j, at(St, flip ? t : t)); } } }
   T.map(0, 0, W, 160, (c, x, y) => (y > 18 && y < 130 && ((x + y) % 2 === 0 && hash(x >> 3, y >> 3, 2) < 0.05) ? lit(c, -1) : c)); return T; }
 
-// 14. iron grilles over embers: square and diamond lattices, each opening glowing from behind
+// 14. iron grilles over embers: four different openings (square lattice, diamond lattice, horizontal bars, twin slits), each with its own tongues of fire
 export function ironGrilles() { const T = new Tx(192); bricks(T, 0, 0, W, 192, Dp, 2.6, { bw: 32, bh: 12, seed: 22 });
-  for (let k = 0; k < 4; k++) { const cx = k * 128 + 64, x0 = cx - 44, x1 = cx + 44, yt = 40, yb = 168, diamond = k % 2;
-    arch(T, cx, yt + 30, 44, yb, (x, y) => { const t = (y - yt) / (yb - yt), n = hash(x >> 2, y >> 1, 3 + k) * 0.7 + hash(x >> 1, y >> 2, 6) * 0.3, g = Math.pow(Math.max(0, t), 1.5) * 4.6 + (n - 0.5) * 1.8 - 0.6 - Math.abs(x - cx) / 90 * 1.4; return g < 0.3 ? at(Dp, 0.3 + g) : at(Fl, cl(g, 0, 4.6)); }, { rise: 30, t: 7, R: St, base: 3, n: 8 });
-    const inside = (x, y) => { const dy = y - (yt + 30); return Math.abs(x - cx) < 44 && (dy >= 0 || Math.hypot((x - cx) / 44, dy / 30) < 1); };
-    if (!diamond) { for (let x = x0 + 6; x < x1; x += 11) for (let y = yt; y < yb; y++) if (inside(x, y) && inside(x - 1, y) && inside(x + 1, y)) { T.px(x, y, at(Ir, 3.8)); T.px(x - 1, y, at(Ir, 2)); T.px(x + 1, y, at(Ir, 1.4)); }
-      for (let y = yt + 14; y < yb; y += 22) for (let x = x0; x < x1; x++) if (inside(x, y)) { T.px(x, y, at(Ir, 3.6)); T.px(x, y + 1, at(Ir, 1.8)); } for (let x = x0 + 6; x < x1; x += 11) for (let y = yt + 14; y < yb; y += 22) if (inside(x, y)) T.rect(x - 1, y - 1, 3, 3, at(Ir, 4.4)); }
-    else { for (let d = -140; d < 140; d += 14) for (let y = yt; y < yb; y++) for (const s of [1, -1]) { const x = cx + d + s * (y - yt - 64); if (inside(x, y) && inside(x - 1, y) && inside(x + 1, y)) { T.px(x, y, at(Ir, s > 0 ? 3.6 : 2.8)); T.px(x + 1, y, at(Ir, 1.4)); } } }
-    strap(T, x0 - 2, yb - 6, x1 + 2, yb, Ir, 2.8); pool(T, cx, 150, 70, 80, 3, { under: false }); }
+  const tongue = (x, k) => 0.5 + 0.3 * Math.sin(x * 0.21 + k * 2.1) + 0.2 * Math.sin(x * 0.53 + k);
+  const bar = (x, y) => { T.px(x - 1, y, at(Ir, 1.4)); T.px(x, y, at(Ir, 3)); T.px(x + 1, y, at(Ir, 4.6)); };
+  const win = (cx, hw, rise, yt, yb, k, type) => { const ya = yt + rise;
+    const inside = (x, y) => Math.abs(x - cx) < hw && (y >= ya || Math.hypot((x - cx) / hw, (y - ya) / rise) < 1);
+    arch(T, cx, ya, hw, yb, (x, y) => { const t = (y - yt) / (yb - yt), f = Math.max(0, t * 4.4 - (1 - tongue(x, k)) * 1.9 - Math.abs(x - cx) / hw * 0.6); return f < 0.5 ? at(Dp, 0.2 + f * 0.8) : at(Fl, Math.min(4.6, f)); }, { rise, t: 7, R: St, base: 3, n: 8 });
+    if (type === 0) { for (let x = cx - hw + 5; x < cx + hw; x += 11) for (let y = yt; y < yb; y++) if (inside(x - 1, y) && inside(x + 1, y)) bar(x, y); for (let y = ya + 6; y < yb; y += 22) for (let x = cx - hw; x < cx + hw; x++) if (inside(x, y)) { T.px(x, y, at(Ir, 4.4)); T.px(x, y + 1, at(Ir, 2.4)); T.px(x, y + 2, at(Ir, 1.4)); } }
+    if (type === 1) { for (let d = -140; d < 140; d += 14) for (let y = yt; y < yb; y++) for (const sg of [1, -1]) { const x = cx + d + sg * (y - yt - 60); if (inside(x - 1, y) && inside(x + 2, y)) { T.px(x, y, at(Ir, sg > 0 ? 3 : 1.6)); T.px(x + 1, y, at(Ir, sg > 0 ? 4.6 : 3.2)); } } }
+    if (type === 2) { for (let y = yt + 4; y < yb; y += 9) for (let x = cx - hw; x < cx + hw; x++) if (inside(x, y)) { T.px(x, y, at(Ir, 4.6)); T.px(x, y + 1, at(Ir, 3)); T.px(x, y + 2, at(Ir, 1.4)); } for (let x = cx - hw + 8; x < cx + hw; x += 28) for (let y = yt; y < yb; y++) if (inside(x, y)) { T.px(x, y, at(Ir, 3)); T.px(x + 1, y, at(Ir, 4.4)); } }
+    if (type === 3) { T.rect(cx - 1, yt, 3, yb - yt, at(St, 3.4)); for (const s of [-1, 1]) for (let x = cx + s * hw / 2 - 5; x < cx + s * hw / 2 + 6; x += 4) for (let y = yt + 12; y < yb; y++) if (inside(x, y)) { T.px(x, y, at(Ir, 3)); T.px(x + 1, y, at(Ir, 4.6)); } }
+    strap(T, cx - hw - 2, yb - 6, cx + hw + 2, yb, Ir, 2.8); pool(T, cx, 150, hw + 24, 80, 3); };
+  win(64, 44, 30, 40, 168, 0, 0); win(192, 36, 40, 34, 168, 1, 1); win(320, 46, 8, 56, 168, 2, 2); win(448, 38, 24, 44, 168, 3, 3);
   for (let y = 168; y < 192; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y < 171 ? 2.6 : 1 + ((x % 32) < 2 ? -0.6 : 0))); cornice(T, 0, St, 2.8); sink(T, 168, 192, 2, false); return T; }

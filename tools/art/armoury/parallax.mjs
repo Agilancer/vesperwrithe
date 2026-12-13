@@ -24,7 +24,7 @@ export const ITEMS = [
   { k: 'bow_racks', title: 'Bowyer racks', paint: C.bowRacks },
   { k: 'tapestries', title: 'Heraldic tapestries', paint: C.tapestries },
   { k: 'lancet_windows', title: 'Stained lancet windows', paint: C.lancets },
-  { k: 'merlons', title: 'Near battlements and merlons', paint: D.merlons },
+  { k: 'hoarding_gallery', title: 'Timber hoarding on a stone curtain', paint: D.hoarding },
   { k: 'tower_skyline', title: 'Skyline of towers and a keep', paint: D.towerSkyline },
   { k: 'spear_forest', title: 'Forest of raised spears', paint: D.spearForest },
   { k: 'siege_skyline', title: 'Siege-engine skyline', paint: D.siegeSkyline },

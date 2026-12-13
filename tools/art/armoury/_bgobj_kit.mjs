@@ -4,6 +4,7 @@ import { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, plank
 import { bricks, lift } from '../undercroft_kit.mjs';
 import { bayer } from '../px.mjs';
 import { LIGHT } from '../rig.mjs';
+export { cylTone } from '../env.mjs';
 export { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, planks, bellG, flame, idx, hash, up, dn, E, Z, HP, bricks, lift, bayer };
 export const Wd = E.wood, I = E.iron, St = E.stone, Dp = E.deep, S = HP.steel, CP = E.carpet, G = E.gold, Lt = HP.leather, Hm = Z.helm, Rg = Z.ragB, Ea = E.earth, WX = E.wax, FL = E.flame, Hh = E.hall, Bn = Z.bone, GL = E.glass, Sk = E.sky;
 export const OL = E.deep[0];
