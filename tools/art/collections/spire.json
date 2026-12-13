@@ -1,0 +1,20 @@
+{
+  "name": "The Throne Spire",
+  "stone": "obsidian",
+  "edge": "glassV",
+  "cloth": "crimson",
+  "motif": "eclipse",
+  "shape": [
+    "038",
+    "0c6",
+    "082",
+    "101",
+    "139",
+    "17d",
+    "0fe",
+    "07c",
+    "010"
+  ],
+  "profile": "8 2 4 6 1 8 2 5",
+  "detail": "Frame a dark disc above a blood red point. Leave the upper crescent open around the empty throne."
+}
