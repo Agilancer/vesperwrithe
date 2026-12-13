@@ -1435,3 +1435,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 
 * **oubliette** — ChatGPT strengthened both spiral staircases with metal spindles and collars and reduced the dormitory wall contrast. Keep the wall behind the stair darker than the stringer.
 * **cloister** — ChatGPT review. Pulled foliage clear of the statuary, reduced canopy coverage and rolled the copper shingle edges. Leave the arch openings clear.
+* **undercroft** — ChatGPT review. Braced the ladder cart, added sacks to the bed and carried the shelf uprights to the floor. Place the cart on a level surface.
