@@ -1,2 +1,4 @@
-// cloister: the surfaces group (see index.mjs for the contract). Replace this stub.
-export const ITEMS = [];
+// cloister: the surfaces group (see index.mjs for the contract). Roster in the part files:
+// A walls (marbles) | B walls (carved, worn, hung) | C floors | D ceilings and stairs
+import { PART_A } from './_surfaces_a.mjs';
+export const ITEMS = [...PART_A];
