@@ -12,7 +12,7 @@ export const SCENES = [
     props: [{ k: 'war_table', x: 330, group: 'large' }, { k: 'arms_plaque', x: 90 }, { k: 'rod_stand', x: 480 }, { k: 'charter_rack', x: 240 }], hero: { x: 440 } },
   { name: 'kitchen', wall: 'limewash_damp', floor: 'flags_straw', par: [{ k: 'oven_arches' }],
     bg: [{ k: 'bell_board', x: 520 }], plats: [{ k: 'kettle_beam', run: 4, x: 260, y: 200 }, { k: 'tun_cradle', run: 3, x: 60, y: 224 }],
-    props: [{ k: 'great_hearth', x: 150, group: 'large' }, { k: 'yoke_pails', x: 380 }, { k: 'dog_wheel', x: 60 }, { k: 'herb_rack', x: 290 }, { k: 'smoked_meats', x: 480 }, { k: 'roast_table', x: 580 }], hero: { x: 320 } },
+    props: [{ k: 'great_hearth', x: 150, group: 'large' }, { k: 'yoke_pails', x: 380 }, { k: 'dog_wheel', x: 40, lift: 0 }, { k: 'herb_rack', x: 290 }, { k: 'smoked_meats', x: 480 }, { k: 'roast_table', x: 580 }], hero: { x: 320 } },
   { name: 'trophy_hall', wall: 'tapestry_stone', floor: 'worn_slabs', ceil: 'star_vault', par: [{ k: 'tapestry_hunt' }],
     bg: [{ k: 'trophy_wall', x: 460 }], plats: [{ k: 'antler_rack', run: 4, x: 60, y: 216 }, { k: 'shield_course', run: 5, x: 220, y: 160 }],
     props: [{ k: 'boar_plaque', x: 150 }, { k: 'hound_post', x: 330 }, { k: 'horned_helm_peg', x: 560 }, { k: 'hawk_glove', x: 250 }, { k: 'dog_bowl', x: 400 }], hero: { x: 350 } },
