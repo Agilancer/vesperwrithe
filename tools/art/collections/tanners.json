@@ -16,5 +16,9 @@
     "082"
   ],
   "profile": "7 5 3 3 5 5 3 7",
-  "detail": "Stretch a hide between the pegs. Keep its center slack and pull the four corners taut."
+  "detail": "Stretch a hide between the pegs. Keep its center slack and pull the four corners taut.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/ochre rubble/stone moss/stone curtain/earth grille/iron plate/iron glass/glass reeds/ragB slate/stone",
+  "revision": "stitched-hide",
+  "focus": "glass"
 }
