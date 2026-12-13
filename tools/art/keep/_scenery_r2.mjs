@@ -124,7 +124,7 @@ export function falconPerch() {
 // a ham as a brown-pink oval, tied at the shank, a bone knuckle at the foot, hung by a twine loop on an S-hook
 function ham(img, cx, y0) {
   const sh = new Shape(img.w, img.h); sh.ell(cx, y0 + 12, 7.2, 11, 1); sh.rect(cx - 2, y0 + 21, 4, 6, 2);
-  render(img, sh, { 1: ba(Lt, 3), 2: cH(Lt, 2) });
+  render(img, sh, { 1: ba(Lt, 4), 2: cH(Lt, 3) });
   for (let y = y0 + 4; y < y0 + 20; y++) for (let x = cx - 6; x < cx + 7; x++) if (sh.get(x, y) === 1 && (x * 2 + y) % 11 === 0) img.px(x, y, CP[4]);   // pink where the fat shows
   for (let x = cx - 5; x < cx + 5; x++) if (sh.get(x, y0 + 4) === 1) img.px(x, y0 + 4, Lt[5]);
   px(img, [[cx + 3, y0 + 8], [cx + 4, y0 + 9], [cx + 3, y0 + 14]], Lt[5]);
@@ -153,7 +153,7 @@ export function smokedMeats() {
 // a turnspit drum: a hollow wooden drum, treads round its inner face, a rope wound on the axle and let down to the spit
 export function dogWheel() {
   const img = new Img(52, 56), sh = new Shape(52, 56);
-  sh.ring(24, 26, 20, 24, 1); sh.ring(24, 26, 15, 20, 2); sh.ell(24, 26, 15, 15, 3); sh.ell(24, 26, 3.5, 3.5, 4);
+  sh.ring(24, 26, 20, 24, 1); sh.ring(24, 26, 15, 20, 2); sh.ell(24, 26, 15, 15, 3); sh.ell(24, 26, 3, 3, 4);
   render(img, sh, { 1: bx(Wd, 3, { hi: 1 }), 2: bx(Wd, 2), 3: fl(DP, 1), 4: ba(I, 3) });
   // the treads: slats across the drum's floor, seen as short radial boards in the inner ring
   for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; for (let r = 15; r < 20; r++) img.px(Math.round(24 + Math.cos(a) * r), Math.round(26 + Math.sin(a) * r), idx(Wd, 2 + (k % 2 ? 1 : 0) + (Math.cos(a) - Math.sin(a) > 0.4 ? 1 : 0))); }
@@ -161,12 +161,15 @@ export function dogWheel() {
   // the dark hollow with its far wall a little lighter at the lit rim
   for (let y = 12; y < 40; y++) for (let x = 10; x < 38; x++) if (sh.get(x, y) === 3) { const d = Math.hypot(x - 24, y - 26); if (d > 11 && d < 14 && (x - y) > 0) img.px(x, y, DP[1]); }
   for (let y = 27; y < 39; y++) for (let x = 11; x < 38; x++) if (sh.get(x, y) === 3) { const d = Math.hypot(x - 24, y - 26); if (d < 14.5 && (y - 27) % 4 < 2) img.px(x, y, idx(Wd, 1 + ((x + y) % 7 === 0 ? 1 : 0))); }   // the tread boards on the drum floor
+  // bright treads: short thick slats ringed inside the rim
+  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + 0.26; if (k % 3 === 0) continue; for (let r = 9; r < 16; r++) for (let w = -1; w <= 1; w++) img.px(Math.round(24 + Math.cos(a) * r - Math.sin(a) * w), Math.round(26 + Math.sin(a) * r + Math.cos(a) * w), idx(Wd, w === 1 ? 5 : w === 0 ? 4 : 3)); }
   // iron rim bands and nails on the outer ring
   for (const a0 of [0.3, 1.9, 3.5, 5.1]) { const a1 = a0 + 0.5; for (let a = a0; a < a1; a += 0.03) for (let r = 21; r < 23; r++) img.px(Math.round(24 + Math.cos(a) * r), Math.round(26 + Math.sin(a) * r), I[r === 21 ? 4 : 3]); }
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 + 0.2; nail(img, Math.round(24 + Math.cos(a) * 22.4), Math.round(26 + Math.sin(a) * 22.4)); }
   img.px(23, 25, I[6]); img.px(24, 25, I[5]);
   // two uprights it turns between and the drive rope: wound round the axle, coiling down to a hook for the spit
-  block(img, 22, 49, 5, 7, Wd, 3); img.hline(20, 28, 55, Wd[1]);
+  block(img, 21, 27, 6, 29, Wd, 3); img.hline(19, 29, 55, Wd[1]); block(img, 17, 22, 14, 5, Wd, 4); img.hline(17, 30, 22, Wd[5]); rivets(img, [[19, 24], [28, 24]]); block(img, 19, 54, 10, 2, Wd, 2);   // post and bearing plank at the hub
+  img.px(23, 25, I[6]); img.px(24, 25, I[5]); img.px(23, 26, I[3]); img.px(24, 26, I[3]);
   cord(img, 27, 26, 47, 32, Lt, 3, 0); chainV(img, 47, 32, 44, I);
   for (let y = 44; y < 52; y++) img.px(47, y, I[y % 2 ? 3 : 4]); px(img, [[46, 52], [48, 52], [46, 53], [48, 53]], I[3]); img.px(47, 54, I[2]);
   return done(img);
