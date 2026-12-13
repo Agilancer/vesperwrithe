@@ -54,7 +54,7 @@ const moss_base = () => { const im = new Img(46, 10);
   for (const [cx, r, s] of [[5, 3.2, 1], [13, 4, 2], [22, 3, 3], [30, 4.2, 4], [39, 3.4, 5]]) clump(im, cx, 6, r, s);
   im.hline(0, 45, 9, Lf[3]); for (const x of [9, 17, 27, 35, 42]) { im.px(x, 8, Mo[2]); im.px(x, 9, Mo[1]); } im.px(14, 2, Mo[5]); im.px(31, 1, Mo[5]); return im; };
 const damp_patch = () => { const im = new Img(38, 32);
-  blob(im, 18, 14, 16, 12, 6, [S[2], S[1], S[1], S[1]], { spread: 1.2 });
+  blob(im, 18, 14, 16, 12, 6, [S[1], Dp[1], Dp[1], Dp[0]], { spread: 1.2 });
   for (const [x, y0, y1] of [[8, 22, 28], [15, 24, 31], [25, 22, 26], [30, 19, 24]]) { for (let y = y0; y <= y1; y++) { im.px(x, y, S[1]); im.px(x + 1, y, S[2]); } }
   for (let x = 9; x < 29; x++) if (im.a(x, 24) && x % 7 < 4) im.px(x, 24, Ms[1]);
   for (const [x, y] of [[26, 7], [27, 8], [28, 10], [13, 5], [10, 11]]) if (im.a(x, y)) im.px(x, y, S[3]); return im; };

@@ -1,2 +1,4 @@
-// undercroft: the scenery group (see index.mjs for the contract). Replace this stub.
-export const ITEMS = [];
+// undercroft scenery: 80 hand-scale props (40 floor, 20 wall, 10 hung, 10 low front pieces), split in part files.
+// Roster in each _scenery_*.mjs header. Flames: { img, flames: [[x,y]] }.
+import { ITEMS as A } from './_scenery_a.mjs';
+export const ITEMS = [...A];

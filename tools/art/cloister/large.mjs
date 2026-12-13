@@ -5,4 +5,6 @@
 // D canopy_tomb, calvary_cross, bellcote_shrine
 import { ITEMS as A } from './_large_a.mjs';
 import { ITEMS as B } from './_large_b.mjs';
-export const ITEMS = [...A, ...B];
+import { ITEMS as C } from './_large_c.mjs';
+import { ITEMS as D } from './_large_d.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D];
