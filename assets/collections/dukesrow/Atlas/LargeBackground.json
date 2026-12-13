@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "peacock-gallery-1": {
+      "x": 841,
+      "y": 305,
+      "w": 274,
+      "h": 283,
+      "ox": 137,
+      "oy": 283,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "peacock-pavilion-2": {
+      "x": 546,
+      "y": 594,
+      "w": 294,
+      "h": 258,
+      "ox": 147,
+      "oy": 258,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "peacock-crossing-3": {
+      "x": 1387,
+      "y": 878,
+      "w": 250,
+      "h": 217,
+      "ox": 125,
+      "oy": 217,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "peacock-tower-4": {
+      "x": 0,
+      "y": 305,
+      "w": 294,
+      "h": 288,
+      "ox": 147,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "peacock-court-5": {
+      "x": 835,
+      "y": 0,
+      "w": 264,
+      "h": 290,
+      "ox": 132,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "peacock-gallery-6": {
+      "x": 590,
+      "y": 878,
+      "w": 294,
+      "h": 224,
+      "ox": 147,
+      "oy": 224,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "peacock-pavilion-7": {
+      "x": 1116,
+      "y": 305,
+      "w": 250,
+      "h": 283,
+      "ox": 125,
+      "oy": 283,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "peacock-crossing-8": {
+      "x": 1431,
+      "y": 594,
+      "w": 294,
+      "h": 238,
+      "ox": 147,
+      "oy": 238,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "peacock-tower-9": {
+      "x": 1367,
+      "y": 305,
+      "w": 274,
+      "h": 283,
+      "ox": 137,
+      "oy": 283,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "peacock-court-10": {
+      "x": 1136,
+      "y": 594,
+      "w": 294,
+      "h": 249,
+      "ox": 147,
+      "oy": 249,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "peacock-gallery-11": {
+      "x": 885,
+      "y": 878,
+      "w": 250,
+      "h": 220,
+      "ox": 125,
+      "oy": 220,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "peacock-pavilion-12": {
+      "x": 251,
+      "y": 594,
+      "w": 294,
+      "h": 265,
+      "ox": 147,
+      "oy": 265,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "peacock-crossing-13": {
+      "x": 1100,
+      "y": 0,
+      "w": 264,
+      "h": 290,
+      "ox": 132,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "peacock-tower-14": {
+      "x": 841,
+      "y": 594,
+      "w": 294,
+      "h": 258,
+      "ox": 147,
+      "oy": 258,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "peacock-court-15": {
+      "x": 1136,
+      "y": 878,
+      "w": 250,
+      "h": 220,
+      "ox": 125,
+      "oy": 220,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "peacock-gallery-16": {
+      "x": 546,
+      "y": 305,
+      "w": 294,
+      "h": 287,
+      "ox": 147,
+      "oy": 287,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "peacock-pavilion-17": {
+      "x": 1642,
+      "y": 305,
+      "w": 274,
+      "h": 283,
+      "ox": 137,
+      "oy": 283,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "peacock-crossing-18": {
+      "x": 295,
+      "y": 878,
+      "w": 294,
+      "h": 227,
+      "ox": 147,
+      "oy": 227,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "peacock-tower-19": {
+      "x": 295,
+      "y": 305,
+      "w": 250,
+      "h": 288,
+      "ox": 125,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "peacock-court-20": {
+      "x": 0,
+      "y": 878,
+      "w": 294,
+      "h": 234,
+      "ox": 147,
+      "oy": 234,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "peacock-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 304,
+      "ox": 132,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "peacock-pavilion-22": {
+      "x": 1365,
+      "y": 0,
+      "w": 294,
+      "h": 290,
+      "ox": 147,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "peacock-crossing-23": {
+      "x": 0,
+      "y": 594,
+      "w": 250,
+      "h": 283,
+      "ox": 125,
+      "oy": 283,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "peacock-tower-24": {
+      "x": 265,
+      "y": 0,
+      "w": 294,
+      "h": 304,
+      "ox": 147,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "peacock-court-25": {
+      "x": 560,
+      "y": 0,
+      "w": 274,
+      "h": 297,
+      "ox": 137,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}
