@@ -12,10 +12,10 @@
 import { mk, Tx, W, E, hash, at, lit, Dp, St, Hl, Wd, Ir, CP, Gd, Fl, Ea, Bz, Bn, Rg, Mb, Mi, pool, beam, post, brace, inside, flame, chainV, flemish, brickArch, segPred, barrel, caskEnd, ham, sack, crock, candle, lantern, chalk, Gn, ladder, hoopFace, bellBig, jug, rope, band, wheelFace, slab, plank, bottle, Vg, Wt } from './_bgobj_kit.mjs';
 
 export const grapeMill = () => mk(200, (T, cx) => { const FL = 194, x0 = cx - 115;
-  for (const dx of [10, 190]) { post(T, x0 + dx, 90, FL, 14, Wd, 2.6); } for (const dx of [10, 190]) T.line(x0 + dx + 6, FL - 20, x0 + dx + (dx < 100 ? 30 : -30), 110, at(Wd, 3)); plank(T, x0 + 4, 88, 210, 8, 3.4); plank(T, x0 + 4, FL - 30, 210, 6, 3);
+  for (const dx of [10, 190]) { post(T, x0 + dx, 90, FL, 14, Wd, 2.6); } for (const dx of [10, 190]) T.line(x0 + dx + 6, FL - 20, x0 + dx + (dx < 100 ? 30 : -30), 110, at(Wd, 3)); for (const [ax, bx2] of [[x0 + 24, x0 + 62], [x0 + 190, x0 + 152]]) { brace(T, ax, 84, bx2, 64, 5, Wd, 2.8); T.rect(bx2 - 2, 60, 5, 8, at(Ir, 3)); } plank(T, x0 + 4, 88, 210, 8, 3.4); plank(T, x0 + 4, FL - 30, 210, 6, 3);
   T.poly([[x0 + 54, 28], [x0 + 164, 28], [x0 + 130, 86], [x0 + 88, 86]], (x, y) => at(Wd, 2.6 + (x > x0 + 120 ? 0.8 : 0) + (y < 31 ? 1.2 : 0))); band(T, x0 + 70, 56, 78, 3); T.rect(x0 + 48, 24, 122, 5, at(Wd, 4));
   for (const dx of [-12, 12]) { T.ellipse(x0 + 109 + dx, 96, 12, 12, (x, y, u, v) => { const an = Math.atan2(v, u); return at(Ir, 2.6 + (u * 0.5 - v * 0.7 > 0.2 ? 1 : -0.4) + (((an * 5) % 1) > 0.5 ? 0.5 : 0)); }); } wheelFace(T, x0 + 109 + 40, 96, 22, { n: 6, fw: 5, hub: 5, b: 2.4 }); T.rect(x0 + 177, 40, 4, 56, at(Wd, 3)); T.rect(x0 + 168, 38, 18, 4, at(Wd, 3.8));
-  T.rect(x0 + 109 - 60, 94, 50, 4, at(Ir, 3)); wheelFace(T, x0 + 50, 96, 9, { n: 6, fw: 3, hub: 3 }); barrel(T, x0 + 74, FL - 56, 70, 26, { axis: 'h', R: Wd, b: 2.4, seed: 4, hoops: [0.1, 0.9] }); for (let j = 0; j < 18; j++) T.rect(x0 + 108, 104 + j, 3, 1, at(CP, 1.4 + (j & 1))); T.rect(x0 + 72, FL - 30, 74, 3, at(CP, 1.4)); barrel(T, x0 + 80, FL - 28, 60, 28, { R: Wd, b: 2.6, seed: 5, hoops: [0.2, 0.8] }); });
+  T.rect(x0 + 109 - 60, 94, 50, 4, at(Ir, 3)); wheelFace(T, x0 + 50, 96, 9, { n: 6, fw: 3, hub: 3 }); for (let j = 0; j < 18; j++) T.rect(x0 + 108, 104 + j, 3, 1, at(CP, 1.4 + (j & 1))); T.rect(x0 + 72, FL - 30, 74, 3, at(CP, 1.4)); barrel(T, x0 + 80, FL - 28, 60, 28, { R: Wd, b: 2.6, seed: 5, hoops: [0.2, 0.8] }); });
 
 export const brickedArch = () => mk(216, (T, cx) => { const FL = 210, hw = 64, ys = 110, x0 = cx - 120;
   flemish(T, x0, 20, x0 + 240, FL, Hl, 2.6, { seed: 12 }); T.map(x0, 20, x0 + 240, FL, (c, x, y) => (x < x0 + 6 ? lit(c, -1) : c));
@@ -39,7 +39,7 @@ export const saltingTrough = () => mk(140, (T, cx) => { const FL = 134, x0 = cx 
   plank(T, x0 + 20, ty - 12, 240, 6, 3.2); for (let i = 0; i < 10; i++) { T.ellipse(x0 + 34 + i * 24, ty - 5, 12, 6, (x, y, u, v) => (v > 0.1 ? 0 : at(Ea, 4 + (u > 0.2 ? 0.7 : -0.2)))); } for (const sx of [50, 140, 210]) slab(T, x0 + sx, ty - 30, 22, 18, St, 2.8, { course: 9, len: 11 });
   T.rect(x0 + 24, ty - 18, 4, 8, at(Mb, 4)); T.rect(x0 + 232, ty - 16, 3, 5, at(Mb, 4)); barrel(T, x0 + 284, FL - 36, 30, 36, { R: Wd, b: 2.4, seed: 4 }); T.rect(x0 + 286, FL - 38, 26, 3, at(Mb, 3.6));
   T.line(x0 + 266, FL - 6, x0 + 258, FL - 56, at(Wd, 3.2)); T.rect(x0 + 252, FL - 62, 14, 8, at(Wd, 3.8)); T.rect(x0 + 8, 0, 0, 0, 0);
-  for (let i = 0; i < 4; i++) { T.rect(x0 + 30 + i * 60, 6, 2, 8, at(Ir, 3)); ham(T, x0 + 31 + i * 60, 12, 1, E.bark, 3.2); } T.rect(x0 + 20, 4, 250, 3, at(Wd, 3.2)); });
+  for (let i = 0; i < 4; i++) { T.rect(x0 + 30 + i * 60, 6, 2, 8, at(Ir, 3)); ham(T, x0 + 31 + i * 60, 12, 1, E.bark, 3.2); } T.rect(x0 + 20, 4, 250, 3, at(Wd, 3.2)); for (const dx of [14, 262]) { post(T, x0 + dx, 2, FL, 8, Wd, 2.6); } });
 
 export const smokeOven = () => mk(306, (T, cx) => { const FL = 300;
   for (let y = 0; y < FL - 20; y++) { const t = y / (FL - 20), hw = Math.round(34 + 52 * Math.pow(t, 1.3)); for (let x = -hw; x < hw; x++) { const hv = hash(x >> 2, y >> 2, 6); T.px(cx + x, 6 + y, at(Hl, 2.6 + (hv < 0.2 ? -0.7 : hv > 0.85 ? 0.7 : 0) + (x > hw * 0.5 ? 0.9 : x < -hw * 0.6 ? -0.9 : 0) + ((y >> 2) % 2 && x % 8 === 0 ? -0.8 : 0) - (y % 4 === 3 ? 0.8 : 0))); } }
@@ -65,7 +65,8 @@ export const leadCistern = () => mk(196, (T, cx) => { const FL = 190, x0 = cx - 
 
 export const carcassBeam = () => mk(216, (T, cx) => { const FL = 210, x0 = cx - 140;
   for (const dx of [0, 262]) post(T, x0 + dx, 20, FL, 16, Wd, 2.8); plank(T, x0 - 6, 14, 296, 18, 3.2); band(T, x0 - 2, 14, 4, 18); band(T, x0 + 282, 14, 4, 18); brace(T, x0 + 14, 70, x0 + 50, 32, 6, Wd, 2.8); brace(T, x0 + 262, 70, x0 + 232, 32, 6, Wd, 2.8);
-  for (const [k, hx] of [[0, 70], [1, 140], [2, 210]]) { const L = 104 + k * 6; T.rect(hx - 1, 32, 3, 8, at(Ir, 3)); T.rect(hx - 14, 40, 28, 3, at(Ir, 3.4)); for (let j = 0; j < L; j++) { const hw = 11 + Math.round(3 * Math.sin(j / L * Math.PI * 0.9)) - (j < 4 ? 2 : 0) - (j > L - 10 ? (j - (L - 10)) * 0.6 : 0); for (let i = -hw; i <= hw; i++) { let t = 2.2 + (i > hw * 0.35 ? 0.9 : i < -hw * 0.5 ? -0.8 : 0) + (Math.abs(i) < 1.5 ? -1.6 : 0) + (j % 9 === 8 && Math.abs(i) > 2 ? -0.7 : 0) + (Math.abs(i) > hw - 2 ? 1.3 : 0); T.px(hx + i, 44 + j, at(i === -hw || i === hw ? Bn : E.carpet, i === -hw || i === hw ? 0.8 : t - 1.4)); } } }
+  for (const [k, hx] of [[0, 70], [1, 140], [2, 210]]) { const L = 84 + k * 6; T.rect(hx - 1, 32, 3, 10, at(Ir, 3)); chainV(T, hx, 32, 46, Ir, 3); T.rect(hx - 15, 46, 31, 3, at(Ir, 3.4)); T.rect(hx - 15, 46, 31, 1, at(Ir, 4.6));
+    for (const sd of [-1, 1]) { const ax = hx + sd * 10; T.rect(ax - 1, 49, 2, 6, at(Ir, 3)); for (let j = 0; j < L; j++) { const hw = Math.max(2, Math.round(7 - Math.abs(j - L * 0.35) * 0.05 * 7 / 3 - (j > L - 12 ? (j - (L - 12)) * 0.5 : 0))); for (let i = -hw; i <= hw; i++) { const spine = (sd < 0 ? i > hw - 3 : i < -hw + 2); let t = 1.2 + (sd > 0 ? 0 : 0) + (i > hw * 0.4 ? 0.7 : 0) - (j % 7 === 6 ? 0.9 : 0) + ((i + j) % 9 === 0 ? -0.4 : 0); T.px(ax + i, 55 + j, spine ? at(Bn, 1.2) : at(E.carpet, t)); } } } }
   T.poly([[x0 + 50, FL - 8], [x0 + 230, FL - 8], [x0 + 222, FL], [x0 + 58, FL]], at(Ir, 2.4)); T.rect(x0 + 50, FL - 8, 180, 1, at(Ir, 3.8)); T.rect(x0 + 120, FL - 5, 40, 3, at(CP, 0.8));
   T.rect(x0 + 260, FL - 30, 24, 4, at(Wd, 3.6)); T.rect(x0 + 262, FL - 26, 4, 26, at(Wd, 2.4)); T.rect(x0 + 278, FL - 26, 4, 26, at(Wd, 2.8)); });
 
@@ -79,8 +80,9 @@ export const grainScales = () => mk(236, (T, cx) => { const FL = 230, px = cx - 
 export const caskRamp = () => mk(160, (T, cx) => { const FL = 154, x0 = cx - 160;
   slab(T, x0 + 200, FL - 84, 120, 84, Hl, 2.8, { course: 6, len: 20 }); plank(T, x0 + 196, FL - 90, 128, 8, 3.8); for (const dx of [208, 300]) T.rect(x0 + dx, FL - 62, 4, 0, 0);
   for (const off of [0, 14]) { T.poly([[x0 + 40, FL - 4 + off * 0], [x0 + 200, FL - 86], [x0 + 200, FL - 80], [x0 + 40, FL + 2]], (x, y) => at(Wd, 3.2 + (y < FL - 4 - (x - x0 - 40) * 0.52 ? 0.6 : -0.4))); break; }
-  T.line(x0 + 40, FL + 2, x0 + 200, FL - 80, at(Wd, 1.6)); post(T, x0 + 108, FL - 90, FL, 10, Wd, 3); T.rect(x0 + 104, FL - 90, 18, 4, at(Wd, 4));
-  const bx = x0 + 128, by = FL - 4 - Math.round((bx - x0 - 40) * 0.52); barrel(T, bx - 18, by - 52, 52, 40, { axis: 'h', R: Wd, b: 2.6, seed: 7, hoops: [0.1, 0.28, 0.72, 0.9] }); for (let i = 0; i < 3; i++) { T.line(bx + 20, by - 40 + i, x0 + 112, FL - 80 + i, at(Rg, 2.4 + i * 0.4)); } for (let k = 0; k < 4; k++) T.rect(x0 + 109 + (k & 1), FL - 84 + k * 3, 6, 2, at(Rg, 2.2));
+  T.line(x0 + 40, FL + 2, x0 + 200, FL - 80, at(Wd, 1.6)); 
+  const bx = x0 + 128, by = FL - 4 - Math.round((bx - x0 - 40) * 0.52); barrel(T, bx - 26, by - 40, 52, 40, { axis: 'h', R: Wd, b: 2.6, seed: 7, hoops: [0.1, 0.28, 0.72, 0.9] }); T.poly([[bx - 32, by + 2], [bx - 22, by + 2], [bx - 22, by - 8]], at(Wd, 4));
+  T.rect(x0 + 204, FL - 100, 6, 10, at(Wd, 3.4)); T.rect(x0 + 203, FL - 102, 8, 3, at(Ir, 3)); for (let i = 0; i < 3; i++) { T.line(bx + 24, by - 24 + i, x0 + 204, FL - 98 + i, at(Rg, 2.4 + i * 0.4)); }
   T.poly([[x0 + 56, FL - 10], [x0 + 70, FL - 14], [x0 + 70, FL], [x0 + 56, FL]], at(Wd, 3.4)); barrel(T, x0 + 4, FL - 32, 38, 32, { R: Wd, b: 2.2, seed: 9 }); for (const dx of [212, 252, 292]) { T.rect(x0 + dx, FL - 80, 3, 18, at(Wd, 3)); } T.rect(x0 + 212, FL - 82, 83, 3, at(Wd, 3.6)); });
 
 export const B = [

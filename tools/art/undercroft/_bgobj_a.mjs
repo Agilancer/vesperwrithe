@@ -40,7 +40,6 @@ export const vatGantry = () => mk(210, (T, cx) => { const FL = 204, vx = cx - 40
   const sx = vx - 112, top = vy - 8; for (let i = 0; i < 7; i++) { const y = FL - (i + 1) * ((FL - top) / 7) | 0; plank(T, sx + i * 14, y, 18, 5, 3.4); T.rect(sx + i * 14 + 2, y + 5, 3, FL - y - 5, at(Wd, 2)); }
   for (const x of [sx + 2, sx + 120]) post(T, x, top - 34, FL, 8, Wd, 2.6); T.line(sx + 5, FL - 20 - 34 + 0, sx + 120, top - 34, at(Wd, 4)); T.line(sx + 5, FL - 19 - 34, sx + 120, top - 33, at(Wd, 3));
   plank(T, vx - 14, top, vw + 30, 6, 3.6); T.rect(vx - 14, top + 6, 8, FL - top - 6, at(Wd, 2.2)); for (const x of [vx - 12, vx + vw + 12]) post(T, x, top - 34, top, 7, Wd, 3); T.rect(vx - 12, top - 34, vw + 26, 4, at(Wd, 3.8));
-  T.line(vx + vw + 8, top - 8, vx + vw + 54, top - 52, at(Wd, 3.6)); T.ellipse(vx + vw + 54, top - 52, 5, 2, (x, y) => at(Wd, 3));
   // tap and tub
   T.rect(vx + vw - 6, FL - 30, 22, 4, at(Bz, 3.4)); T.rect(vx + vw + 10, FL - 34, 3, 6, at(Bz, 4.2)); for (let j = 0; j < 18; j++) T.px(vx + vw + 16, FL - 26 + j, at(CP, 1.8)); barrel(T, vx + vw + 6, FL - 22, 40, 22, { R: Wd, b: 2.6, seed: 2, hoops: [0.2, 0.8] }); T.rect(vx + vw + 10, FL - 24, 32, 3, at(CP, 1.4)); });
 

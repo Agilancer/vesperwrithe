@@ -40,10 +40,10 @@ export function replaced() {
   kinds.push(mk('pantile_eaves', 'Barrel pantiles in section, lapped', 24, HP.rust[0], (img, n, W, T) => {
     slab(img, n, [4, 3, 3, 2], WD, (x, y) => (x % 16 === 15 && y > 0 ? -1 : 0));
     const R = HP.rust;
-    for (const [y0, off] of [[17, 4], [12, 0], [7, 4]]) for (let x = 0; x < W; x++) {
+    for (const [y0, off] of [[18, 4], [12, 0], [6, 4]]) for (let x = 0; x < W; x++) {
       const lx = (x + off) % 8, a = Math.round(3.4 * Math.sin(((lx + 0.5) / 8) * Math.PI)), top = y0 + 3 - a;
-      for (let y = top; y < y0 + 8 && y < 24; y++) { const k = y - top; img.px(x, y, k === 0 ? R[2] : k === 1 ? (lx > 4 ? R[2] : R[1]) : k === 2 ? R[1] : R[0]); }
-      if (lx === 0 || lx === 7) for (let y = top; y < y0 + 8 && y < 24; y++) img.px(x, y, R[0]);
+      for (let y = top; y < top + 6 && y < 24; y++) { const k = y - top; img.px(x, y, k === 0 ? R[2] : k === 1 ? (lx > 4 ? R[2] : R[1]) : k === 2 ? R[1] : R[0]); }
+      if (lx === 0 || lx === 7) for (let y = top; y < top + 6 && y < 24; y++) img.px(x, y, R[0]);
       if (hash(x >> 3, y0, 6) < 0.35 && lx < 2) { img.px(x, top + 3, GR[2]); img.px(x, top + 4, GR[1]); }
     }
     for (let x = 0; x < W; x++) img.px(x, 23, R[0]);
