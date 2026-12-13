@@ -1,0 +1,21 @@
+// Six hand-composed Long Library rooms (render: node tools/art/arealib/mock.mjs stacks out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+export const SCENES = [
+  { name: 'gallery_bay', wall: 'spines_folios', floor: 'parquet_reading', ceil: 'coffered_bosses', par: [{ k: 'bay_ranks' }],
+    bg: [{ k: 'ladder_bay', x: 480 }], plats: [{ k: 'shelf_books', run: 4, x: 60, y: 224 }, { k: 'gallery_arcade', run: 3, x: 250, y: 168 }],
+    props: [{ k: 'rolling_ladder_shelf', x: 170, group: 'large' }, { k: 'reading_bench', x: 360 }, { k: 'lamp_standard', x: 420 }, { k: 'wall_lamp_arm', x: 330 }, { k: 'hang_lamp_brass', x: 260 }], hero: { x: 290 } },
+  { name: 'map_room', wall: 'map_sheets', floor: 'runner_worn', ceil: 'celestial_vault', par: [{ k: 'map_wall' }],
+    bg: [{ k: 'map_easel', x: 470 }], plats: [{ k: 'map_rollers', run: 4, x: 70, y: 216 }, { k: 'plan_chest', run: 3, x: 300, y: 168 }],
+    props: [{ k: 'map_table_rack', x: 200, group: 'large' }, { k: 'globe_floor', x: 360 }, { k: 'atlas_stand', x: 420 }, { k: 'map_rolls_pegs', x: 120 }], hero: { x: 300 } },
+  { name: 'card_hall', wall: 'card_drawers', floor: 'flags_ink', ceil: 'plaster_strapwork', par: [{ k: 'card_wall' }],
+    bg: [{ k: 'card_catalogue', x: 470 }], plats: [{ k: 'card_cabinet', run: 4, x: 60, y: 224 }, { k: 'numbered_cornice', run: 3, x: 280, y: 168 }],
+    props: [{ k: 'card_catalogue_bank', x: 190, group: 'large' }, { k: 'standing_desk', x: 350 }, { k: 'quill_board', x: 300 }, { k: 'double_sconce', x: 380 }], hero: { x: 290 } },
+  { name: 'press_room', wall: 'leather_buttoned', floor: 'boards_pages', ceil: 'sooted_beam_grid', par: [{ k: 'chained_press' }],
+    bg: [{ k: 'printing_press', x: 150 }, { k: 'bindery_bench', x: 520 }], plats: [{ k: 'book_press', run: 4, x: 300, y: 224 }, { k: 'type_case', run: 3, x: 60, y: 192 }],
+    props: [{ k: 'printing_press', x: 380, group: 'large' }, { k: 'paper_reams', x: 270 }, { k: 'ink_cask', x: 450 }, { k: 'hang_lamp_green', x: 330 }], hero: { x: 330 } },
+  { name: 'reading_dome', wall: 'brick_alcoves', floor: 'tooled_leather_floor', ceil: 'skylight_iron_glass', par: [{ k: 'globe_hall' }],
+    bg: [{ k: 'giant_globe', x: 460 }], plats: [{ k: 'globe_rack', run: 4, x: 70, y: 216 }, { k: 'iron_truss_walk', run: 3, x: 290, y: 160 }],
+    props: [{ k: 'orrery', x: 180, group: 'large' }, { k: 'step_ladder', x: 340 }, { k: 'candelabra_stand', x: 410 }, { k: 'sleeping_cat', x: 560 }], hero: { x: 280 } },
+  { name: 'spiral_gallery', wall: 'silk_bays_pilasters', floor: 'gallery_slot_plate', ceil: 'gallery_soffit', par: [{ k: 'spiral_stairs' }],
+    bg: [{ k: 'spiral_stair', x: 470 }], plats: [{ k: 'spiral_landing', run: 4, x: 80, y: 224 }, { k: 'iron_lift_floor', run: 3, x: 300, y: 176 }],
+    props: [{ k: 'scroll_wall_ladder', x: 190, group: 'large' }, { k: 'lectern_oak', x: 350 }, { k: 'wall_lamp_arm', x: 400 }, { k: 'book_heap_low', x: 560 }], hero: { x: 290 } },
+];

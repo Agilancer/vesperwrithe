@@ -1,0 +1,21 @@
+// Six hand-composed Royal Chapel rooms (render: node tools/art/arealib/mock.mjs chapel out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+export const SCENES = [
+  { name: 'nave', wall: 'interlaced_arcade', floor: 'encaustic_lily_roundel', ceil: 'blue_star_vault', par: [{ k: 'nave_elevation' }],
+    bg: [{ k: 'nave_bay', x: 470 }], plats: [{ k: 'choir_stall_ogee', run: 4, x: 50, y: 224 }, { k: 'rood_beam_vine', run: 3, x: 250, y: 168 }],
+    props: [{ k: 'nave_pew', x: 140 }, { k: 'nave_pew', x: 390 }, { k: 'paschal_stand', x: 480 }, { k: 'lily_urn', x: 600 }, { k: 'lancet_saint_blue', x: 560 }, { k: 'glass_lantern', x: 200 }], hero: { x: 290 } },
+  { name: 'choir', wall: 'reredos_niches', floor: 'cosmati_roundel', ceil: 'lierne_star_vault', par: [{ k: 'choir_stalls' }],
+    bg: [{ k: 'high_altar', x: 450 }], plats: [{ k: 'credence_trefoils', run: 3, x: 40, y: 104 }, { k: 'altar_step_inlay', run: 3, x: 250, y: 208 }],
+    props: [{ k: 'choir_stalls', x: 130, group: 'large' }, { k: 'communion_rail', x: 330 }, { k: 'seven_branch', x: 570 }, { k: 'sanctuary_lamp', x: 450 }], hero: { x: 280 } },
+  { name: 'crypt_stair', dark: true, wall: 'salt_bloom_stone', floor: 'effigy_slabs', ceil: 'leaking_vault', par: [{ k: 'crypt_arches' }],
+    bg: [{ k: 'crypt_gate', x: 500 }], plats: [{ k: 'tomb_chest_weepers', run: 3, x: 40, y: 184 }, { k: 'fallen_voussoirs', run: 3, x: 270, y: 176 }],
+    props: [{ k: 'abbess_tomb', x: 190, group: 'large' }, { k: 'funeral_bier', x: 380 }, { k: 'dead_lilies', x: 440 }, { k: 'pitch_torch', x: 430 }], hero: { x: 300 } },
+  { name: 'bell_tower', wall: 'oak_bell_wainscot', floor: 'brass_strip_flags', ceil: 'bell_loft_joists', par: [{ k: 'bell_loft' }],
+    bg: [{ k: 'great_bell', x: 440 }], plats: [{ k: 'bell_frame_beam', run: 4, x: 60, y: 224 }, { k: 'belfry_landing', run: 3, x: 250, y: 168 }],
+    props: [{ k: 'bell_cast', x: 180 }, { k: 'sacristan_ladder', x: 330 }, { k: 'bell_hoist', x: 560 }, { k: 'bell_ropes', x: 400 }], hero: { x: 290 } },
+  { name: 'chantry', wall: 'brass_effigies', floor: 'tumbling_block_marble', ceil: 'fan_vault_cones', par: [{ k: 'chantry_bays' }],
+    bg: [{ k: 'canopied_tomb', x: 470 }], plats: [{ k: 'leadlight_niche_shelf', run: 3, x: 240, y: 176 }, { k: 'hood_mould_ledge', run: 2, x: 590, y: 200 }],
+    props: [{ k: 'chantry_altar', x: 150, group: 'large' }, { k: 'processional_cross', x: 330 }, { k: 'prayer_stool', x: 380 }, { k: 'hatchment', x: 300 }, { k: 'hung_cross', x: 200 }], hero: { x: 270 } },
+  { name: 'vestry', wall: 'painted_false_joints', floor: 'lily_grille_flags', ceil: 'bell_loft_joists', par: [{ k: 'sacristy_presses' }],
+    bg: [{ k: 'vestry_porch', x: 500 }], plats: [{ k: 'vestment_chests', run: 4, x: 60, y: 224 }, { k: 'choir_book_shelf', run: 3, x: 270, y: 168 }],
+    props: [{ k: 'vestment_press', x: 150 }, { k: 'parish_chest', x: 330 }, { k: 'cope_stand', x: 390 }, { k: 'credence_table', x: 560 }, { k: 'aumbry', x: 260 }], hero: { x: 290 } },
+];
