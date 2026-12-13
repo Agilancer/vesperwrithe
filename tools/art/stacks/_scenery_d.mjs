@@ -74,7 +74,7 @@ function coalScuttle() { const img = new Img(34, 30), sh = new Shape(34, 30);
   for (let a = 0; a < 12; a++) img.px(6 + a, 17 + 0, 0); rod(img, 5, 27, 29, 27, OAK, 3, 2); img.rect(25, 25, 6, 4, I[4]);
   return done(img); }
 function bellPost() { const img = new Img(34, 62), sh = new Shape(34, 62);
-  sh.rect(4, 6, 5, 52, 1); sh.rect(1, 56, 11, 6, 2); sh.rect(4, 4, 24, 3, 3); sh.poly([[5, 20], [18, 8], [20, 10], [8, 24]], 3);
+  sh.rect(4, 6, 5, 52, 1); sh.rect(1, 56, 11, 6, 2); sh.rect(4, 4, 24, 3, 3); sh.poly([[5, 20], [18, 8], [20, 10], [8, 24]], 3); sh.poly([[9, 38], [9, 33], [24, 7], [26, 8]], 3);
   render(img, sh, { 1: cy(OAK, 3), 2: bx(OAK, 3), 3: bx(OAK, 4) });
   // a bronze bell hung under the arm from a strap, a cord pull with a tassel, a cobweb of verdigris on its crown
   const b = new Shape(34, 62); b.turn(22, [[14, 1.5], [16, 4], [20, 5], [26, 6.5], [32, 9], [34, 9.5]], 1); b.rect(21, 7, 2, 7, 2);
@@ -82,7 +82,7 @@ function bellPost() { const img = new Img(34, 62), sh = new Shape(34, 62);
   img.hline(11, 31, 33, BRS[6]); img.hline(12, 32, 34, BRS[2]); img.vline(22, 34, 38, I[4]); img.px(22, 39, BRS[5]); img.px(21, 39, BRS[3]); img.px(23, 39, BRS[3]);
   for (let y = 18; y < 33; y++) if (hash(y, 1, 4) > 0.5) img.px(25 + (y % 3), y, E.verdigris[1]);
   cord(img, 28, 7, 28, 40, E.wax, 0, 0); for (let j = 0; j < 4; j++) { img.px(27, 41 + j, E.carpet[2]); img.px(28, 41 + j, E.carpet[3]); img.px(29, 41 + j, E.carpet[2]); }
-  img.hline(7, 9, 7, OAK[5]); return done(img); }
+  img.hline(7, 9, 7, OAK[5]); img.rect(0, 59, 14, 3, BRS[4]); img.hline(0, 13, 59, BRS[6]); for (const x of [2, 10]) img.px(x, 60, BRS[1]); return done(img); }
 function floorLantern() { const img = new Img(30, 42), sh = new Shape(30, 42);
   sh.rect(5, 34, 20, 5, 1); sh.rect(5, 12, 3, 22, 2); sh.rect(22, 12, 3, 22, 2); sh.poly([[3, 12], [27, 12], [20, 5], [10, 5]], 3);
   render(img, sh, { 1: bx(BRS, 3), 2: cy(BRS, 4), 3: bx(BRS, 4) });

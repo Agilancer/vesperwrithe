@@ -96,7 +96,7 @@ function dustSheet() { const img = new Img(48, 46); const R = Z.gambeson;
   
   img.hline(8, 40, 8, idx(R, 4)); img.hline(6, 42, 9, idx(R, 3));
   for (const x of [6, 22, 38]) { img.px(x, 5, idx(E.wax, 0)); img.px(x + 1, 5, idx(E.wax, 0)); }
-  for (const x of [5, 39]) { postV(img, x, 36, 4, 10, OAK, 2); } return done(img); }
+  for (const x of [15, 33]) img.vline(x, 10, 33, idx(R, 0)); for (const x of [16, 34]) img.vline(x, 11, 32, idx(R, 3)); for (let x = 3; x < 45; x++) if (img.a(x, 34)) img.px(x, 34, idx(R, 3)); for (const x of [5, 39]) { postV(img, x, 36, 4, 10, OAK, 2); } return done(img); }
 function leatherTrunk() { const img = new Img(50, 34), sh = new Shape(50, 34);
   sh.rect(2, 16, 46, 16, 1); sh.curve([[2, 16], [6, 6], [25, 2], [44, 6], [48, 16]], 2, 3, 30); sh.poly([[3, 15], [8, 8], [25, 5], [42, 8], [47, 15]], 2); sh.rect(2, 32, 4, 2, 3); sh.rect(44, 32, 4, 2, 3);
   render(img, sh, { 1: bx(Z.boot, 3, { hi: 1 }), 2: cy(Z.boot, 3), 3: bx(I, 2) });

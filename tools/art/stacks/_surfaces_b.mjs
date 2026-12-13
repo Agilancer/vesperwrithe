@@ -51,37 +51,35 @@ export const PART_B = [
     });
     return im;
   } },
-  // 12. maps: framed sheets of coast and sea, sea hatched along the shore, graticule, a compass rose
-  { k: 'map_sheets', title: 'Framed maps, coasts, graticule and rose', kind: 'wall', paint() {
-    const im = mkI(S, HL, 1);
-    [[2, 2, 0], [66, 2, 1], [2, 66, 2], [66, 66, 3]].forEach(([mx, my, sd], n) => {
-      const w = 60, h = 60, F = field(61 + sd * 11, 64, 3, 2), Fv = (x, y) => F((x * 64) / w, (y * 64) / h), L = 0.05;
+  // 12. maps of different sizes pinned over leather: ocean, hatched shores, coasts, graticule, a compass rose on the big ones
+  { k: 'map_sheets', title: 'Pinned maps of different sizes over leather', kind: 'wall', paint() {
+    const im = mkI(S, LE, 1);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if ((x + y * 2) % 13 === 0 && hash(x, y, 3) < 0.5) P(im, x, y, LE[0]);
+    [[3, 3, 76, 58, 0], [84, 4, 42, 40, 1], [3, 66, 48, 58, 2], [56, 66, 70, 26, 3], [56, 96, 70, 29, 4]].forEach(([mx, my, w, h, sd], n) => {
+      const F = field(61 + sd * 11, 64, 3, 2), Fv = (x, y) => F((x * 64) / w, (y * 64) / h), L = 0.05;
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        let c; if (i < 2 || j < 2 || i >= w - 2 || j >= h - 2) c = i === w - 1 || j === h - 1 ? BZ[2] : (i < 1 || j < 1 ? BZ[6] : BZ[4]);
+        let c; if (i < 1 || j < 1 || i >= w - 1 || j >= h - 1) c = i === w - 1 || j === h - 1 ? WD[0] : WX[2];
         else { const f = Fv(i, j), land = f > L, d = Math.abs(f - L);
-          c = land ? (f > L + 0.22 ? BZ[3] : BZ[4]) : WX[1];
-          if (!land && d < 0.2 && (j % 3 === 0) && d > 0.07) c = WX[0];                                  // hatching along the shore
+          c = land ? (f > L + 0.22 ? WX[1] : WX[2]) : ST[3];
+          if (!land && d < 0.2 && d > 0.07 && j % 3 === 0) c = ST[4];
           if (d < 0.035) c = WD[1];
-          if (land && f > L + 0.22 && Math.abs(f - L - 0.22) < 0.03) c = BZ[2];                          // a ridge line
-          if ((i - 6) % 18 === 0 && !land && j % 4 < 2) c = WX[0]; if ((j - 6) % 18 === 0 && !land && i % 4 < 2) c = WX[0]; }
-        P(im, mx + i, my + j, c);
-      }
-      const rx = mx + (n % 2 ? 14 : w - 14), ry = my + h - 14;
-      for (const [dx, dy] of [[1, 0], [0, -1], [-1, 0], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) for (let t = 5; t < 40; t++) { const x = Math.round(rx + dx * t), y = Math.round(ry + dy * t); if (x > mx + 2 && x < mx + w - 3 && y > my + 2 && y < my + h - 3 && t % 3 === 0) P(im, x, y, IR[2]); }
-      glyph(im, rx - 5, ry - 5, '....a....|....a....|...aba...|...aba...|aaabbbaaa|...aba...|...aba...|....a....|....a....', { a: WD[1], b: LE[3] }); P(im, rx, ry, BZ[5]);
-    });
+          if (land && f > L + 0.22 && Math.abs(f - L - 0.22) < 0.03) c = WX[0];
+          if (!land && ((i - 6) % 16 === 0 || (j - 6) % 16 === 0) && (i + j) % 4 < 2) c = ST[2]; }
+        P(im, mx + i, my + j, c); }
+      if (w > 40 && h > 30) { const rx = mx + (n % 2 ? 11 : w - 11), ry = my + h - 11; glyph(im, rx - 5, ry - 5, '....a....|....a....|...aba...|...aba...|aaabbbaaa|...aba...|...aba...|....a....|....a....', { a: WD[1], b: LE[3] }); P(im, rx, ry, BZ[5]); }
+      for (const [px, py] of [[mx + 2, my + 2], [mx + w - 3, my + 2]]) { P(im, px, py, BZ[6]); P(im, px, py + 1, BZ[2]); } });
     return im;
   } },
-  // 13. deep-buttoned leather: tall panels pillowed between oak battens, every button creased; oxblood and bottle green alternate
+  // 13. deep-buttoned leather: panels of different sizes and colours between oak battens, buttons in rows set to each panel
   { k: 'leather_buttoned', title: 'Deep-buttoned leather panels in oak battens', kind: 'wall', paint() {
-    const im = mkI(S, WD, 2);
-    [[0, LE, 3], [1, GR, 3]].forEach(([c, R, b]) => { for (let pc = 0; pc < 2; pc++) for (let pr = 0; pr < 2; pr++) {
-      const x0 = pc * 64 + 4 + (c * 0), w = 56, y0 = pr * 64 + 3, h = 58, R2 = (pc + pr) % 2 ? GR : LE, b2 = R2 === GR ? 3 : 3;
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = i / w - 0.5, v = j / h - 0.5; const dr = Math.hypot(u - 0.12, v + 0.12); let t = b2 + (j < 3 || i > w - 4 ? 1 : (i < 3 || j > h - 4 ? -1 : (dr < 0.18 ? 1 : 0))); if (j === 0 || i === w - 1) t += 1; else if (i === 0 || j === h - 1) t -= 1; if (j > 0 && i > 0 && i < w - 1 && j < h - 1 && (i < 2 || j < 2)) t = Math.min(t, b2 - 1); P(im, x0 + i, y0 + j, idx(R2, t)); }
-      for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) { const bx = x0 + 14 + q * 28 + (r % 2 ? 14 - 28 * 0 : 0) * 0 + (r % 2 ? 0 : 0), by = y0 + 9 + r * 20, bxx = r % 2 ? bx + 14 : bx;
-        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let t = 1; t < 7; t++) P(im, bxx + dx * t + (dx > 0 ? 1 : 0), by + Math.round(dy * t * 1.3) + (dy > 0 ? 1 : 0), idx(R2, b2 - 2));
-        rect(im, bxx - 1, by - 1, 3, 3, BZ[3]); P(im, bxx, by - 1, BZ[6]); P(im, bxx + 1, by - 1, BZ[5]); P(im, bxx + 1, by, BZ[4]); P(im, bxx - 1, by + 1, BZ[1]); P(im, bxx, by + 1, BZ[2]); }
-    } });
+    const im = mkI(S, WD, 2), cols = [[4, 36, [60, 60], [LE, GR]], [44, 48, [40, 36, 40], [GR, LN, LE]], [96, 32, [28, 28, 28, 28], [LE, LE, GR, LN]]];
+    for (const [x0, w, hs, cs] of cols) { let y = 4; hs.forEach((h, k) => { const R = cs[k], b = 3;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b + (j < 3 || i > w - 4 ? 1 : (i < 3 || j > h - 4 ? -1 : 0)); P(im, x0 + i, y + j, idx(R, t)); }
+      const nx = Math.max(1, Math.round(w / 15)), ny = Math.max(1, Math.round(h / 17));
+      for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) { const bx = x0 + Math.round((c + (r % 2 ? 1 : 0.5)) * w / (nx + (r % 2 ? 0.5 : 0))) - (r % 2 ? 4 : 0), by = y + Math.round((r + 0.5) * h / ny); if (bx < x0 + 6 || bx > x0 + w - 6) continue;
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let t = 2; t < 6; t++) P(im, bx + dx * t + (dx > 0 ? 1 : 0), by + Math.round(dy * t * 1.2) + (dy > 0 ? 1 : 0), idx(R, b - 2));
+        rect(im, bx - 1, by - 1, 3, 3, BZ[3]); P(im, bx, by - 1, BZ[6]); P(im, bx + 1, by - 1, BZ[5]); P(im, bx + 1, by, BZ[4]); P(im, bx - 1, by + 1, BZ[1]); P(im, bx, by + 1, BZ[2]); }
+      y += h + 4; }); }
     return im;
   } },
   // 14. green silk bays between fluted oak pilasters, gilt mouldings

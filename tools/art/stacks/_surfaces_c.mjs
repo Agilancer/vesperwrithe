@@ -70,38 +70,46 @@ export const PART_C = [
     const qx = 70, qy = 96; for (let t = 0; t < 22; t++) { P(im, qx + t, qy - (t >> 2), WX[2]); P(im, qx + t, qy + 1 - (t >> 2), WX[1]); if (t > 8) P(im, qx + t, qy + 2 - (t >> 2), WX[0]); } P(im, qx - 1, qy + 1, IR[3]); P(im, qx - 2, qy + 2, IR[1]);
     return im;
   } },
-  // 22. end-grain wood blocks, 8 x 12 in bond, each block with its own growth rings and checks
-  { k: 'endgrain_blocks', title: 'End-grain wood blocks with growth rings', kind: 'floor', paint() {
-    const im = mkI(S, WD, 1);
-    for (let r = 0; r < 10; r++) { const y0 = r * 12 + (r === 9 ? 0 : 0); if (r === 10) break; }
-    const rows = 128 / 8; for (let r = 0; r < 16; r++) for (let c = 0; c < 10; c++) { const bw = r % 2 ? 13 : 13, x0 = c * 13 + (r % 2 ? 6 : 0) - 1, y0 = r * 8;
-      const cx = x0 + 3 + hash(c, r, 1) * 6, cy = y0 + 2 + hash(c, r, 2) * 4, ph = hash(c, r, 3) * 3, base = 3 + (hash(c, r, 4) < 0.3 ? 1 : hash(c, r, 4) > 0.8 ? -1 : 0);
-      for (let j = 0; j < 7; j++) for (let i = 0; i < 12; i++) { const d = Math.hypot((x0 + i - cx) * 0.8, (y0 + j - cy) * 1.1); let t = base + ((Math.floor(d / 2.6 + ph) % 2) ? -1 : 0); if (j === 0) t += 1; if (i === 11) t += 0; if (j === 6) t -= 1; P(im, x0 + i, y0 + j, idx(WD, t)); }
-      if (hash(c, r, 9) < 0.28) { const kx = x0 + 3 + Math.floor(hash(c, r, 5) * 5); for (let j = 1; j < 6; j++) P(im, kx + (j > 3 ? 1 : 0), y0 + j, WD[0]); } }
+  // 22. a compass-rose inlay: sixteen points of pale and dark woods in a bronze-lined ring set in oak boards, N marked
+  { k: 'compass_inlay', title: 'Marquetry compass rose in oak boards', kind: 'floor', paint() {
+    const im = mkI(S, WD, 3);
+    for (let b = 0; b < 16; b++) { const off = (b * 37) % 56; for (let y = 0; y < 8; y++) for (let x = 0; x < S; x++) P(im, x, b * 8 + y, idx(WD, y === 0 ? 1 : (x + off) % 56 === 0 ? 1 : 3 + (hash(Math.floor((x + off) / 56), b, 9) < 0.3 ? 1 : 0))); }
+    const c = 64;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const dx = x + 0.5 - c, dy = y + 0.5 - c, d = Math.hypot(dx, dy); if (d > 58) continue;
+      let a = Math.atan2(dy, dx) + Math.PI / 2; a = (a + 6.2832) % 6.2832; const sec = a / (6.2832 / 16), k = Math.floor(sec), fr = sec - k, tier = k % 4 === 0 ? 50 : k % 2 === 0 ? 38 : 26;
+      const tip = tier * (1 - Math.abs(fr - 0.5) * 2 * 0.0) * (1 - Math.abs(fr - 0.5) * 1.6);
+      let col = null;
+      if (d >= 54) col = d < 55.5 ? BZ[2] : WD[1]; else if (d >= 52) col = d < 53 ? BZ[4] : WD[0];
+      else if (d < 15 && d >= 13) col = d < 14 ? BZ[4] : WD[1];
+      else if (d < 13) col = WD[3 + (Math.floor(sec) % 2)];
+      else if (d < tip) col = (k % 2 ? fr < 0.5 : fr >= 0.5) ? idx(WD, 5) : idx(WD, 1); else col = idx(WD, 2);
+      if (col !== null) P(im, x, y, col); }
+    for (let t = 0; t < 7; t++) { P(im, c, 4 + t, BZ[5]); P(im, c - 1, 6 + t * 0, BZ[3]); }
+    for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2; disc(im, Math.round(c + Math.sin(an) * 54), Math.round(c - Math.cos(an) * 54), 2, BZ, 4); }
     return im;
   } },
-  // 23. glyph tiles: 16 px tiles of dark slate, each with an incised letter-like sign built from strokes, no two the same
-  { k: 'glyph_tiles', title: 'Slate tiles incised with letter-signs', kind: 'floor', paint() {
-    const im = mkI(S, ST, 2), rnd = rng(23);
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const x0 = c * 16, y0 = r * 16, v = hash(c, r, 2);
-      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { let t = 3 + (v < 0.25 ? -1 : v > 0.75 ? 0 : 0); if (j === 0 || i === 15) t += 1; if (j === 15 || i === 0) t = 1; P(im, x0 + i, y0 + j, idx(ST, t)); }
-      // strokes on a 5 x 7 lattice, 2 px apart
-      const pts = [[0, 0], [2, 0], [4, 0], [0, 3], [2, 3], [4, 3], [0, 6], [2, 6], [4, 6]], n = 3 + Math.floor(rnd() * 3); let a = pts[Math.floor(rnd() * 9)];
-      for (let s = 0; s < n; s++) { let b; do b = pts[Math.floor(rnd() * 9)]; while (b === a); const ax = x0 + 4 + a[0] * 2, ay = y0 + 2 + a[1] * 2, bx = x0 + 4 + b[0] * 2, by = y0 + 2 + b[1] * 2;
-        line(im, ax, ay, bx, by, ST[1]); line(im, ax + 1, ay, bx + 1, by, ST[1]); line(im, ax - 1, ay - 1, bx - 1, by - 1, ST[5]); a = b; } }
+  // 23. slate tiles incised with big letter-signs: rows of one height, tiles of different widths, a few missing (dark gaps in the floor)
+  { k: 'glyph_tiles', title: 'Slate tiles incised with large letter-signs', kind: 'floor', paint() {
+    const im = mkI(S, ST, 2), rnd = rng(23), rows = [[32, 32, 32, 32], [48, 32, 48], [64, 32, 32], [32, 48, 48]];
+    rows.forEach((ws, r) => { let x = r * 11 % 20; const y0 = r * 32; for (const w of ws) { const v = hash(x, r, 2), gone = (r * 7 + x) % 5 === 4 && w <= 48;
+      for (let j = 0; j < 32; j++) for (let i = 0; i < w; i++) { let t = gone ? 0 : 3 + (v < 0.25 ? -1 : 0); if (!gone) { if (j === 0 || i === w - 1) t += 1; if (j === 31 || i === 0) t = 1; if (j === 30 || i === 1) t -= 1; } P(im, x + i, y0 + j, idx(gone ? DP : ST, t)); }
+      if (!gone) { const gx = Math.round((w - 20) / 2), pts = [[0, 0], [10, 0], [20, 0], [0, 10], [10, 10], [20, 10], [0, 20], [10, 20], [20, 20]], n = 3 + Math.floor(rnd() * 3); let a = pts[Math.floor(rnd() * 9)];
+        for (let s = 0; s < n; s++) { let b; do b = pts[Math.floor(rnd() * 9)]; while (b === a); const ax = x + gx + a[0], ay = y0 + 6 + a[1], bx = x + gx + b[0], by = y0 + 6 + b[1];
+          for (const [ox, oy, tt] of [[0, 0, 1], [1, 0, 1], [0, 1, 1], [-1, -1, 5]]) line(im, ax + ox, ay + oy, bx + ox, by + oy, ST[tt]); a = b; } }
+      x += w; } });
     return im;
   } },
-  // 24. tooled leather: green hide in bordered panels between oak strips, gilt fillets and a quatrefoil at each corner, one bell-and-book roundel per two panels
-  { k: 'tooled_leather_floor', title: 'Tooled green leather panels with gilt fillets', kind: 'floor', paint() {
+  // 24. one great carpet of tooled green leather: oak edge, gilt fillets, corner quatrefoils, a big ringed roundel with a bell
+  { k: 'tooled_leather_floor', title: 'Great tooled leather field, gilt border, bell roundel', kind: 'floor', paint() {
     const im = mkI(S, WD, 2);
-    for (let pc = 0; pc < 2; pc++) for (let pr = 0; pr < 2; pr++) { const x0 = pc * 64 + 3, y0 = pr * 64 + 3, w = 58, h = 58;
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 3 + (hash(i >> 2, j >> 2, pc * 2 + pr) < 0.18 ? -1 : 0); if (j < 2 || i > w - 3) t += 1; if (j > h - 3 || i < 2) t -= 1; P(im, x0 + i, y0 + j, idx(GR, t - 1)); }
-      for (const m of [5, 8]) for (let i = m; i < w - m; i++) { P(im, x0 + i, y0 + m, BZ[3]); P(im, x0 + i, y0 + h - 1 - m, BZ[2]); } for (const m of [5, 8]) for (let j = m; j < h - m; j++) { P(im, x0 + m, y0 + j, BZ[3]); P(im, x0 + w - 1 - m, y0 + j, BZ[4]); }
-      for (const [cx, cy] of [[x0 + 5, y0 + 5], [x0 + w - 6, y0 + 5], [x0 + 5, y0 + h - 6], [x0 + w - 6, y0 + h - 6]]) for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) disc(im, cx + dx, cy + dy, 2, BZ, 3);
-      const cx = x0 + 29, cy = y0 + 29;
-      if ((pc + pr) % 2 === 0) { disc(im, cx, cy, 13, BZ, 3, { d: -1 }); disc(im, cx, cy, 10, GR, 2); glyph(im, cx - 5, cy - 4, '..aab..|.aabbc.|.abbcc.|.abbcc.|aabbccd|abbbccd|dddddd.|...ee..', { a: BZ[6], b: BZ[5], c: BZ[4], d: BZ[3], e: BZ[2] }); }
-      else { for (let j = -8; j <= 8; j++) for (let i = -12; i <= 12; i++) { const e = Math.abs(i) === 12 || Math.abs(j) === 8 || i === 0; P(im, cx + i, cy + j, e ? BZ[4 - (i > 0 ? 0 : 1)] : (i < 0 ? WX[1] : WX[0])); } }
-    }
+    for (let j = 0; j < S - 6; j++) for (let i = 0; i < S - 6; i++) { const t = 3 + (hash(i >> 2, j >> 2, 4) < 0.16 ? -1 : 0) - (j > S - 10 || i < 2 ? 1 : 0) + (j < 2 || i > S - 10 ? 1 : 0); P(im, 3 + i, 3 + j, idx(GR, t - 1)); }
+    for (const m of [6, 10]) for (let i = m; i < S - 6 - m + 6; i++) { P(im, 3 + i, 3 + m, BZ[3]); P(im, 3 + i, S - 4 - m, BZ[2]); P(im, 3 + m, 3 + i, BZ[3]); P(im, S - 4 - m, 3 + i, BZ[4]); }
+    for (const [cx, cy] of [[20, 20], [108, 20], [20, 108], [108, 108]]) { for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4]]) disc(im, cx + dx, cy + dy, 3, BZ, 3); disc(im, cx, cy, 2, GR, 2); }
+    for (let t = 28; t < 100; t += 8) for (const [x, y] of [[t, 15], [t, 112], [15, t], [112, t]]) { rect(im, x, y, 3, 3, BZ[3]); P(im, x + 1, y, BZ[5]); }
+    disc(im, 64, 64, 36, BZ, 3, { d: -1 }); disc(im, 64, 64, 33, GR, 2);
+    for (let a = 0; a < 12; a++) { const an = a * Math.PI / 6; disc(im, Math.round(64 + Math.cos(an) * 26), Math.round(64 + Math.sin(an) * 26), 4, BZ, 3, { d: -1 }); disc(im, Math.round(64 + Math.cos(an) * 26), Math.round(64 + Math.sin(an) * 26), 2, GR, 2); }
+    disc(im, 64, 64, 17, BZ, 3); disc(im, 64, 64, 14, GR, 3);
+    glyph(im, 59, 57, '..aab..|.aabbc.|.abbcc.|.abbcc.|aabbccd|abbbccd|dddddd.|...ee..', { a: BZ[6], b: BZ[5], c: BZ[4], d: BZ[3], e: BZ[2] });
     return im;
   } },
 ];

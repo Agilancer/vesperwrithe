@@ -75,6 +75,7 @@ export function clerkCounter() { return mk(170, (T, cx) => { const FL = 166, x0 
   for (let r = 0; r <= 4; r++) for (let x = x0 + 18; x < x0 + w - 18; x++) { T.px(x, FL - 160 + r * 19, at(Wd, 4)); T.px(x, FL - 159 + r * 19, at(Wd, 2.2)); }
   for (let c = 0; c <= 18; c++) for (let y = FL - 160; y < FL - 82; y++) { T.px(x0 + 18 + c * 15, y, at(Wd, 2.2)); T.px(x0 + 19 + c * 15, y, at(Wd, 3.4)); }
   const TY = FL - 42;
+  for (const px of [x0 + 10, x0 + w - 24, x0 + (w >> 1) - 7]) for (let y = FL - 160; y < TY; y++) for (let i = 0; i < 14; i++) T.px(px + i, y, at(Wd, 3 + (i < 3 ? -1.2 : i > 10 ? 1.4 : 0.2)));   // posts carry the rack down to the counter
   for (let j = 0; j < 6; j++) for (let x = x0; x < x0 + w; x++) T.px(x, TY + j, at(Wd, [5.2, 4.6, 3.6, 2.6, 1.6, 1][j]));
   for (let y = TY + 6; y < FL; y++) for (let x = x0 + 4; x < x0 + w - 4; x++) { const q = (x - x0 - 4) % 72; let t = 2.6; if (q < 3) t = 1.2; else if (q >= 69) t = 1.6; else if (y < TY + 9 || y > FL - 7) t = 3.4; else if (q === 3 || q === 68 || y === TY + 9 || y === FL - 7) t = 1.6; else if (q > 60) t = 3; T.px(x, y, at(Wd, t)); }
   for (let j = 0; j < 7; j++) for (let x = x0 + 4; x < x0 + w - 4; x++) T.px(x, FL - 7 + j, at(Wd, [1.6, 1.2, 1, 1, 0.8, 0.8, 0.6][j]));
@@ -113,8 +114,9 @@ function busts(T, cx, yb, kind) { const mb = 4.4; const sh = yb - 34;
   part([P([[cx - 17, yb], [cx - 17, sh + 14], [cx - 13, sh + 6], [cx - 6, sh + 1], [cx - 4, sh - 2], [cx + 4, sh - 2], [cx + 6, sh + 1], [cx + 13, sh + 6], [cx + 17, sh + 14], [cx + 17, yb]])], mb, 5);
   part([P([[cx - 5, sh + 1], [cx - 4, sh - 7], [cx + 4, sh - 7], [cx + 5, sh + 1]])], mb - 0.2, 2);
   part([Ee(cx, sh - 17, 7.4, 9.4), P([[cx - 5, sh - 12], [cx + 5, sh - 12], [cx + 3, sh - 6], [cx - 3, sh - 6]])], mb + 0.3, 3);
-  T.px(cx - 3, sh - 18, at(Mb, 1.6)); T.px(cx - 4, sh - 18, at(Mb, 2.4)); T.px(cx + 2, sh - 18, at(Mb, 1.6)); T.px(cx + 3, sh - 18, at(Mb, 2.4)); T.rect(cx - 5, sh - 20, 4, 1, at(Mb, 2.6)); T.rect(cx + 1, sh - 20, 4, 1, at(Mb, 2.6));
-  T.px(cx, sh - 15, at(Mb, 6)); T.px(cx - 1, sh - 14, at(Mb, 3)); T.rect(cx - 2, sh - 11, 4, 1, at(Mb, 2.4));
+  T.rect(cx - 5, sh - 19, 3, 2, at(Mb, 1.2)); T.rect(cx + 2, sh - 19, 3, 2, at(Mb, 1.2)); T.rect(cx - 6, sh - 21, 5, 1, at(Mb, 2.2)); T.rect(cx + 1, sh - 21, 5, 1, at(Mb, 2.2));
+  for (let j = 0; j < 7; j++) T.px(cx, sh - 19 + j, at(Mb, 6.4)); T.rect(cx - 1, sh - 12, 3, 1, at(Mb, 3)); T.rect(cx - 3, sh - 10, 7, 1, at(Mb, 2.6)); T.rect(cx - 2, sh - 9, 5, 1, at(Mb, 3.4));
+  for (let j = 0; j < 9; j++) T.px(cx - 6, sh - 21 + j, at(Mb, 2.2));
   if (kind === 0) { part([P([[cx - 8, sh - 12], [cx - 6, sh - 3], [cx, sh + 1], [cx + 6, sh - 3], [cx + 8, sh - 12], [cx + 5, sh - 8], [cx, sh - 6], [cx - 5, sh - 8]])], mb - 0.3, 2); part([Ee(cx, sh - 24, 8, 4)], mb - 0.6, 2); }
   if (kind === 1) { part([Ee(cx, sh - 25, 8.4, 5)], mb + 0.4, 2); for (let k = 0; k < 6; k++) { T.px(cx - 8 + k * 3, sh - 26 + (k % 2), at(Mb, 6.4)); } }
   if (kind === 2) { part([P([[cx - 9, sh - 16], [cx - 8, sh - 27], [cx, sh - 31], [cx + 8, sh - 27], [cx + 9, sh - 16], [cx + 6, sh - 22], [cx - 6, sh - 22]])], mb - 0.5, 2); part([P([[cx - 7, sh + 2], [cx - 11, sh + 8], [cx - 3, sh + 6]]), P([[cx + 7, sh + 2], [cx + 11, sh + 8], [cx + 3, sh + 6]])], mb - 0.4, 1); } }

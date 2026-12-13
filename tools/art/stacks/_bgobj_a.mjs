@@ -63,7 +63,9 @@ export function ladderBay() { return mk(316, (T, cx) => { const x0 = cx - 110, F
   bookcase(T, x0, 14, cx + 110, FL, { seed: 71, up: 5, top: 7, plinth: 8, near: true, b: 3 });
   rail(T, x0 + 6, cx + 104, 46, 56);
   ladder(T, cx + 6, FL - 12, 258, 10, { w: 16, wheels: true, b: 4.2 });
-  T.rect(cx + 16 - 1, 43, 5, 4, at(Bz, 3.6)); T.rect(cx + 32 - 1, 43, 5, 4, at(Bz, 3.6));
+  for (let x = x0 + 6; x < cx + 104; x++) { T.px(x, 44, at(Bz, 4.8)); T.px(x, 47, at(Bz, 1.8)); }
+  for (const hx of [cx + 17, cx + 33]) { T.rect(hx - 2, 40, 5, 4, at(Bz, 3.6)); T.rect(hx - 2, 48, 5, 2, at(Bz, 3)); T.ellipse(hx, 46, 3.4, 3.4, (x, y, u, v) => at(Bz, Math.hypot(u, v) < 0.35 ? 1 : 3.6 + (u * 0.5 - v * 0.6 > 0.2 ? 1.2 : -0.6))); }
+  for (const fx of [cx + 7, cx + 23]) T.ellipse(fx, FL - 8, 3.4, 3.4, (x, y, u, v) => at(Bz, Math.hypot(u, v) < 0.35 ? 1 : 3.4 + (u * 0.5 - v * 0.6 > 0.2 ? 1.2 : -0.8)));
   for (let j = 0; j < 3; j++) T.px(cx - 12, FL - 40 + j, 0); }); }
 
 export function cardCatalogue() { return mk(200, (T, cx) => { const cols = 10, rows = 9, dw = 24, dh = 16, w = cols * dw + 14, x0 = cx - (w >> 1), FL = 196, ytop = FL - 14 - rows * dh - 10;
@@ -106,18 +108,18 @@ export function deskBank() { return mk(150, (T, cx) => { const FL = 146, TOP = F
     for (let k = 0; k < 2; k++) { T.rect(x0 + 18 + k * 36, FL - 30, 28, 14, at(Wd, 2.6)); T.rect(x0 + 18 + k * 36, FL - 30, 28, 1, at(Wd, 4)); T.rect(x0 + 18 + k * 36, FL - 17, 28, 1, at(Wd, 1)); T.rect(x0 + 28 + k * 36, FL - 24, 8, 2, at(Bz, 3.6)); }
     for (let i = 0; i < 36; i++) T.px(x0 + 20 + i, FL - 41, at(Gs, 2.8 + (i > 30 ? 0.6 : 0)));
     for (let j = 0; j < 3; j++) { for (let i = 0; i < 20; i++) T.px(x0 + 24 + i, FL - 44 + j, at(Wx, i === 9 || i === 10 ? 0 : 0.5 + (j === 0 ? 0.8 : 0))); T.px(x0 + 23, FL - 44 + j, at(E.carpet, 1.8)); T.px(x0 + 44, FL - 44 + j, at(E.carpet, 1.8)); }
-    K.lampG(T, x0 + 64 + (d % 2) * 6, FL - 40, { s: 1 }); K.pool(T, x0 + 60, FL - 56, 34, 28, 1, { dither: 0.3 });
+    K.lampG(T, x0 + 64 + (d % 2) * 6, FL - 40, { s: 1 }); K.pool(T, x0 + 60, FL - 56, 34, 28, 2, { dither: 0 });
     T.rect(x0 + 74, FL - 46, 5, 5, at(Dp, 1.6)); T.px(x0 + 78, FL - 46, at(Dp, 3)); for (let j = 0; j < 12; j++) T.px(x0 + 77 + (j >> 2), FL - 47 - j, at(Wx, 1.2)); }
   for (let y = TOP; y < FL; y++) for (let i = 0; i < 6; i++) T.px(cx - 138 + 3 * 92 + i, y, at(Wd, 3 + (i === 0 ? -1.2 : i === 5 ? 1.2 : 0.2)));
   for (let j = 0; j < 6; j++) for (let x = cx - 138; x < cx - 138 + 3 * 92 + 6; x++) T.px(x, TOP - 6 + j, at(Wd, [4.8, 4, 3, 2.2, 1.6, 1][j])); }); }
 
-export function mapEasel() { return mk(290, (T, cx) => { const FL = 286, w = 170, h = 190, y0 = FL - 100 - h;
+export function mapEasel() { return mk(290, (T, cx) => { const FL = 286, w = 130, h = 92, y0 = FL - 60 - h;
   // an A-frame easel: two splayed rear legs seen behind, two front uprights, a crossbar and a ledge
-  for (const s of [-1, 1]) { for (let j = 0; j < 110; j++) { const x = Math.round(cx + s * (w / 2 + 4 + j * 0.2)); T.px(x, FL - 110 + j, at(Wd, 2.6)); T.px(x + 1, FL - 110 + j, at(Wd, 3.6)); T.px(x - 1, FL - 110 + j, at(Dp, 0.6)); } }
+  for (const s of [-1, 1]) { for (let j = 0; j < 70; j++) { const x = Math.round(cx + s * (w / 2 + 4 + j * 0.2)); T.px(x, FL - 70 + j, at(Wd, 2.6)); T.px(x + 1, FL - 110 + j, at(Wd, 3.6)); T.px(x - 1, FL - 110 + j, at(Dp, 0.6)); } }
   for (const s of [-1, 1]) for (let y = y0 - 6; y < FL; y++) for (let i = 0; i < 7; i++) T.px(cx + s * (w / 2 + 2) - 3 + i, y, at(Wd, 3 + (i < 2 ? -1.2 : i > 4 ? 1.2 : 0.2)));
   for (let j = 0; j < 6; j++) for (let x = cx - w / 2 - 6; x < cx + w / 2 + 7; x++) T.px(x, y0 - 8 + j, at(Wd, [4.6, 4, 3, 2.2, 1.6, 1][j]));
   for (let j = 0; j < 8; j++) for (let x = cx - w / 2 - 10; x < cx + w / 2 + 11; x++) T.px(x, y0 + h + 4 + j, at(Wd, [4.8, 4, 3.2, 2.6, 2, 1.6, 1.2, 0.8][j]));
-  for (let j = 0; j < 5; j++) for (let x = cx - w / 2; x < cx + w / 2; x++) T.px(x, FL - 56 + j, at(Wd, [4, 3.2, 2.4, 1.6, 1][j]));
+  for (let j = 0; j < 5; j++) for (let x = cx - w / 2; x < cx + w / 2; x++) T.px(x, FL - 30 + j, at(Wd, [4, 3.2, 2.4, 1.6, 1][j]));
   // the map: a frame of oak, parchment, coasts, a graticule, a compass rose, a cartouche
   for (let y = y0; y < y0 + h + 2; y++) for (let x = cx - w / 2 + 2; x < cx + w / 2 - 2; x++) T.px(x, y, at(Wx, 0.6 + (x > cx + w * 0.3 && y < y0 + h * 0.4 ? 0.3 : 0)));
   const land = (i, j) => K.fbm(i / w * 3.4 + 1.3, j / h * 3 + 0.4, 7, 5) > 0.54;
@@ -126,7 +128,7 @@ export function mapEasel() { return mk(290, (T, cx) => { const FL = 286, w = 170
   for (let i = 0; i < 4; i++) { T.rect(cx - w / 2 + 2 + i, y0 + i, w - 4 - i * 2, 1, at(E.carpet, 2 + (i === 0 ? 0.8 : 0))); }
   for (let x = cx - w / 2; x < cx - w / 2 + 3; x++) for (let y = y0; y < y0 + h + 2; y++) T.px(x, y, at(Wd, 2.4)); for (let x = cx + w / 2 - 3; x < cx + w / 2; x++) for (let y = y0; y < y0 + h + 2; y++) T.px(x, y, at(Wd, 4));
   // a pointer leaning on the ledge, a lamp on the ledge (a picture-lamp on a bracket would hang from nothing)
-  for (let t = 0; t < 70; t++) { T.px(cx + w / 2 - 16 + Math.round(t * 0.35), y0 + h + 4 - t, at(Wd, 3.6)); } T.rect(cx + w / 2 - 17, y0 + h - 1, 3, 4, at(Bz, 4));
+  for (let t = 0; t < 44; t++) { T.px(cx + w / 2 - 16 + Math.round(t * 0.35), y0 + h + 4 - t, at(Wd, 3.6)); } T.rect(cx + w / 2 - 17, y0 + h - 1, 3, 4, at(Bz, 4));
   K.lampG(T, cx - w / 2 + 24, y0 + h + 4, { s: 1.2 }); }); }
 
 export function printingPress() { return mk(190, (T, cx) => { const FL = 186, px = cx - 16;
@@ -150,7 +152,7 @@ export function chainedStall() { return mk(180, (T, cx) => { const FL = 176, w =
   for (const ex of [x0, x0 + w - 10]) { for (let y = FL - 168; y < FL; y++) for (let i = 0; i < 10; i++) T.px(ex + i, y, at(Wd, 3 + (i < 2 ? -1.2 : i > 7 ? 1.2 : 0.2))); T.ellipse(ex + 5, FL - 172, 6, 6, (x, y, u, v) => at(Wd, 3.6 + (u * 0.5 - v * 0.6 > 0.2 ? 1.2 : -0.6))); }
   // the book shelf: fore-edge out, each volume chained by a staple to a rod; two boards
   for (const yb of [FL - 96]) { for (let j = 0; j < 5; j++) for (let x = x0 + 10; x < x0 + w - 10; x++) T.px(x, yb + j, at(Wd, [4.8, 3.6, 2.4, 1.6, 1][j]));
-    for (let x = x0 + 12; x < x0 + w - 12;) { const bw = 6 + Math.floor(hash(x, 1, 3) * 6), bh = 30 + Math.floor(hash(x, 2, 3) * 14), set = BK[Math.floor(hash(x, 3, 3) * BK.length)];
+    for (let x = x0 + 12; x < x0 + w - 12;) { const bw = 6 + Math.floor(hash(x, 1, 3) * 6), bh = 22 + Math.floor(hash(x, 2, 3) * 26), set = BK[Math.floor(hash(x, 3, 3) * BK.length)];
       for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) T.px(x + i, yb - bh + j, at(i < 2 || i >= bw - 2 ? set[0] : Wx, i < 2 || i >= bw - 2 ? set[1] + (i === bw - 1 ? 0.8 : i === 0 ? -0.6 : 0.1) + (j === 0 ? 0.6 : 0) : 0.4 + (j % 5 === 4 ? -0.15 : 0) + (i === bw - 3 ? 0.3 : 0)));
       const cx2 = x + bw - 2; for (let y = yb - 56; y < yb - bh + 3; y++) T.px(cx2 + ((y >> 1) & 1), y, at(Ir, ((y >> 1) & 1) ? 4.4 : 2.6)); x += bw; }
     for (let x = x0 + 10; x < x0 + w - 10; x++) { T.px(x, yb - 57, at(Ir, 4.6)); T.px(x, yb - 56, at(Ir, 2)); } }
@@ -158,6 +160,7 @@ export function chainedStall() { return mk(180, (T, cx) => { const FL = 176, w =
   for (let y = FL - 46; y < FL; y++) for (let x = x0 + 14; x < x0 + w - 14; x++) T.px(x, y, at(Wd, y === FL - 46 ? 1 : 1.8 + (((x - x0) % 40) < 2 ? -0.8 : 0)));
   for (const bx of [x0 + 24, x0 + 100]) { for (let j = 0; j < 5; j++) { for (let i = 0; i < 40; i++) T.px(bx + i, FL - 58 + j, at(Wx, i === 19 || i === 20 ? 0 : 0.5 + (j === 0 ? 0.8 : 0))); T.px(bx - 1, FL - 58 + j, at(Lt, 2.4)); T.px(bx + 40, FL - 58 + j, at(Lt, 2.4)); }
     for (let k = 0; k < 10; k++) T.px(bx + 41 + k, FL - 57 + (k & 1), at(Ir, 3 + (k & 1))); T.rect(bx + 51, FL - 59, 3, 5, at(Ir, 4)); }
+  K.pile(T, cx - 2, FL - 52, 26, 5, 41); K.pile(T, cx + 70, FL - 52, 22, 3, 43); K.pile(T, cx - 76, FL - 52, 20, 2, 45);
   for (let j = 0; j < 5; j++) for (let x = x0 + 10; x < x0 + w - 10; x++) T.px(x, FL - 18 + j, at(Wd, [4, 3, 2.2, 1.6, 1][j])); }); }
 
 export function galleryBay() { return mk(334, (T, cx) => { const FL = 330, x0 = cx - 120, x1 = cx + 120, GY = FL - 152;
@@ -168,5 +171,5 @@ export function galleryBay() { return mk(334, (T, cx) => { const FL = 330, x0 = 
   for (let j = 0; j < 6; j++) for (let x = x0; x < x1; x++) T.px(x, GY - 42 + j, at(Wd, [5, 4.2, 3.2, 2.4, 1.6, 1][j]));
   for (const px of [x0, x1 - 10]) for (let y = 0; y < FL; y++) for (let i = 0; i < 10; i++) T.px(px + i, y, at(Wd, 3 + (i < 2 ? -1.2 : i > 7 ? 1.4 : 0.2)));
   for (const s of [-1, 1]) for (let j = 0; j < 30; j++) for (let i = 0; i < 24 - j * 0.8; i++) T.px(s > 0 ? x1 - 10 - 1 - i : x0 + 10 + i, GY + 14 + j, at(Wd, 2.6 + (j === 0 ? 0.8 : 0) + (i < 2 ? 0.4 : 0) - j * 0.02));
-  for (const [lx, d] of [[cx - 50, 26], [cx + 50, 34]]) { K.hangLamp(T, lx, GY + 14, GY + 14 + d, { r: 7 }); K.pool(T, lx, GY + 14 + d + 30, 40, 44, 2, { dither: 0.5 }); }
+  for (const [lx, d] of [[cx - 50, 26], [cx + 50, 34]]) { K.hangLamp(T, lx, GY + 14, GY + 14 + d, { r: 7 }); K.pool(T, lx, GY + 14 + d + 30, 40, 44, 2, { dither: 0 }); }
   K.rail(T, x0 + 12, x1 - 12, 70, 80); }); }

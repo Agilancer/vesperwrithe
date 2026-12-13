@@ -42,7 +42,13 @@ function portrait(T, cx, cy, w, h, sd) { const robe = [E.deep, E.carpet, Gs, E.e
   T.rect(cx - 3, cy + 4, 7, 2, at(Wx, 1.1)); T.rect(cx - 2, hy + hr, 4, 3, at(HP.skin, 1.4));
   T.ellipse(hx, hy, hr, hr * 1.25, (x, y, u, v) => at(HP.skin, 2.2 + (u * 0.5 - v * 0.4 > 0.3 ? 1 : u < -0.5 ? -1 : 0)));
   T.ellipse(hx, hy - hr * 0.7, hr * 1.05, hr * 0.62, (x, y, u, v) => (y < hy - hr * 0.5 ? at(grey ? E.cloud : Lt, grey ? 4 : 1.5 + (u > 0.3 ? 1 : 0)) : 0));
-  T.px(hx - 2, hy - 1, at(Dp, 0.5)); T.px(hx + 2, hy - 1, at(Dp, 0.5)); T.px(hx, hy + 1, at(HP.skin, 1.2)); T.px(hx - 1, hy + 3, at(E.carpet, 2.4)); T.px(hx, hy + 3, at(E.carpet, 2.4)); }
+  const fy = Math.round(hy + hr * 1.25);
+  T.rect(hx - 5, hy - 3, 4, 1, at(Dp, 1.2)); T.rect(hx + 2, hy - 3, 4, 1, at(Dp, 1.2));            // brows
+  T.rect(hx - 4, hy - 1, 3, 2, at(Wx, 1.6)); T.rect(hx + 2, hy - 1, 3, 2, at(Wx, 1.6)); T.px(hx - 3, hy - 1, at(Dp, 0.3)); T.px(hx + 3, hy - 1, at(Dp, 0.3));   // eyes
+  for (let q = 0; q < 5; q++) T.px(hx + 1, hy - 1 + q, at(HP.skin, 3.6)); T.px(hx, hy + 4, at(HP.skin, 1.2)); T.px(hx + 1, hy + 4, at(HP.skin, 1.2));   // the nose: a lit ridge, a shadowed tip
+  for (let q = -hr + 1; q < 0; q++) for (let j = 1; j < 6; j++) T.px(hx + q, hy + j, at(HP.skin, 1.6));      // the shaded cheek
+  T.rect(hx - 3, fy - 2, 7, 1, at(HP.skin, 1.2)); T.rect(hx - 4, fy - 1, 9, 1, at(HP.skin, 0.8));        // the chin's plane
+ T.px(hx - 1, hy + 3, at(E.carpet, 2.4)); T.px(hx, hy + 3, at(E.carpet, 2.4)); }
 function bust(T, cx, yb, sd, lamp) { // a marble bust on a bracket: shoulders, neck, head
   for (let j = 0; j < 8; j++) for (let i = -8; i <= 8; i++) { const hw = Math.round(8 - Math.max(0, j - 5) * 2); if (Math.abs(i) <= hw) T.px(cx + i, yb - 8 + j, at(E.marble, 4 + (i > 3 ? 1.4 : i < -4 ? -1 : 0) - (j === 7 ? 1 : 0))); }
   T.rect(cx - 2, yb - 12, 5, 5, at(E.marble, 4.2)); T.ellipse(cx, yb - 17, 4, 5.4, (x, y, u, v) => at(E.marble, 4.4 + (u * 0.5 - v * 0.4 > 0.3 ? 1.2 : u < -0.4 ? -1.2 : 0)));
