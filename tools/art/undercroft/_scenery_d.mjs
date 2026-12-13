@@ -161,12 +161,10 @@ function ladleRack() {
 // a cooper's or butcher's leather apron on a wall peg: bib, neck strap, a pocket, waist ties, stained
 function apron() {
   const img = new Img(36, 52);
-  block(img, 10, 1, 16, 4, Wd, 4); peg(img, 17, 3, I, 4); block(img, 16, 4, 3, 4, I, 4);
-  // the neck strap: a loop over the peg down to both sides of the bib
-  for (let k = 0; k < 7; k++) { img.px(11 + k, 8 - Math.round(Math.sin(k / 6 * Math.PI) * 2), Lt[3]); img.px(25 - k, 8 - Math.round(Math.sin(k / 6 * Math.PI) * 2), Lt[4]); }
-  for (let j = 0; j < 11; j++) { img.px(10 + (j > 9 ? 0 : 0), 7 + j, Lt[2]); img.px(25, 7 + j, Lt[4]); }
+  block(img, 15, 1, 5, 4, Wd, 4); block(img, 16, 5, 3, 3, I, 4);
+  for (let k = 0; k < 8; k++) { img.px(17 - k, 6 + k, Lt[3]); img.px(18 + k, 6 + k, Lt[4]); }
   // bib (14 wide), then the skirt (26 wide) below a waist seam
-  for (let j = 0; j < 13; j++) for (let x = 11; x < 25; x++) { const u = (x - 11) / 14; img.px(x, 12 + j, idx(Lt, 3 + (u > 0.7 ? 1 : u < 0.15 ? -1 : 0) + (hash(x, j, 3) > 0.9 ? -1 : 0))); }
+  for (let j = 0; j < 13; j++) for (let x = 11 + (j < 3 ? 1 : 0) + (j < 1 ? 1 : 0); x < 25 - (j < 3 ? 1 : 0) - (j < 1 ? 1 : 0); x++) { const u = (x - 11) / 14; img.px(x, 12 + j, idx(Lt, 3 + (u > 0.7 ? 1 : u < 0.15 ? -1 : 0) + (hash(x, j, 3) > 0.9 ? -1 : 0))); }
   for (let x = 4; x < 32; x++) { img.px(x, 25, Lt[4]); img.px(x, 26, Lt[1]); }
   for (let j = 0; j < 24; j++) for (let x = 4; x < 32; x++) { const u = (x - 4) / 28; let t = 3 + (u > 0.75 ? 1 : u < 0.12 ? -1 : 0) + (j > 21 ? -1 : 0) + (hash(x >> 1, j >> 1, 6) > 0.9 ? -1 : 0); if (x === 17 || x === 18) t -= 1; img.px(x, 27 + j, idx(Lt, t)); }
   // a turned-up corner fold showing the paler flesh side, a pocket, stitching

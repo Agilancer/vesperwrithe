@@ -147,12 +147,12 @@ export function staved(img, cx, y0, y1, hwTop, hwBot, o = {}) {
 }
 // a split, flat dried fish hung by the tail: a forked tail, a flat body opened down the belly (ribs showing), a head with a thread hole
 export function fish(img, cx, y, len = 28, R = BR, b = 3) {
-  const hwAt = (j) => { const t = j / len; if (t < 0.12) return 3.4; if (t < 0.2) return 2; if (t < 0.55) return 2 + (t - 0.2) / 0.35 * 3.6; if (t < 0.82) return 5.6 - (t - 0.55) * 4; return 4.5 - (t - 0.82) * 12; };
+  const hwAt = (j) => { const t = j / len; if (t < 0.12) return 3.6; if (t < 0.22) return 1.7; if (t < 0.32) return 1.7 + (t - 0.22) / 0.1 * 3.6; if (t < 0.82) return 5.3; return 5.3 - (t - 0.82) * 13; };
   for (let j = 0; j < len; j++) { const t = j / len, hw = Math.max(1.5, hwAt(j));
     for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - cx + hw) / (hw * 2);
       if (t < 0.12 && Math.abs(x + 0.5 - cx) < 0.9 && j > 1 + Math.round(t * 6)) continue;   // the fork of the tail
       let tn = b + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0);
-      if (t > 0.2 && t < 0.78 && Math.abs(x + 0.5 - cx) < hw * 0.32) tn = b - 2 + ((j % 3 === 0) ? 2 : 0);   // the opened belly and its rib stubs
+      if (t > 0.3 && t < 0.8 && Math.abs(x + 0.5 - cx) < hw * 0.34) tn = b - 3 + ((j % 3 === 0) ? 3 : 0);   // the opened belly and its rib stubs
       if (t >= 0.82) tn = b + (u > 0.6 ? 1 : 0) - (j > len - 3 ? 1 : 0);
       img.px(x, y + j, idx(R, tn)); } }
   img.px(Math.round(cx) - 1, y + Math.round(len * 0.9), R[0]); img.px(Math.round(cx), y + Math.round(len * 0.9), R[0]); img.px(Math.round(cx) + 1, y + Math.round(len * 0.9) - 1, R[1]);

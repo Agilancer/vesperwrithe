@@ -77,7 +77,7 @@ function bucketMop() {
 function brokenCask() {
   const img = new Img(56, 40);
   // a stove-in cask: the head caved in, the upper staves broken off at different heights, two bent out, a hoop slipping down
-  for (let x = 4; x < 52; x++) { const e = Math.abs((x - 28) / 24); if (e < 0.9) { img.px(x, 38, E.glassV[1 + (e < 0.5 ? 1 : 0)]); img.px(x, 39, E.glassV[0]); } }
+  for (let x = 4; x < 52; x++) { const e = Math.abs((x - 28) / 24); if (e < 0.9) { img.px(x, 38, E.glassV[0 + (e < 0.5 ? 1 : 0)]); img.px(x, 39, E.glassV[0]); } }
   cask(img, 26, 8, 38, 11, 14, { hoops: [0.55, 0.88], seed: 5, N: 8 });
   for (let x = 10; x < 44; x++) { const bump = [9, 5, 8, 3, 7, 10, 4, 8, 6][Math.floor((x - 10) / 4) % 9]; for (let y = 0; y < bump + 3; y++) img.px(x, 8 + y, 0); }
   for (let x = 14; x < 40; x++) if (img.a(x, 11)) { /* the dark mouth of the cask */ for (let y = 11; y < 14; y++) if (img.a(x, y) && x > 16 && x < 36) img.px(x, y, E.deep[y - 11]); }
@@ -86,7 +86,7 @@ function brokenCask() {
   for (let k = 0; k < 11; k++) { const x = 8 + k, y = 26 + Math.round(k * 0.7); img.px(x, y, I[3]); img.px(x, y + 1, I[2]); }   // a hoop slipping off, askew
   rod(img, 24, 10, 31, 15, Wd, 5, 3);                                                         // a piece of the head fallen in
   for (let x = 6; x < 48; x++) { if (hash(x, 2) > 0.3) img.px(x, 37, E.glassV[2]); }
-  for (let x = 9; x < 21; x++) img.px(x, 38, E.glassV[4]);                                    // gloss on the spilled wine
+  for (let x = 9; x < 21; x++) img.px(x, 38, E.glassV[3]);                                    // gloss on the spilled wine
   return done(img);
 }
 // a three-legged stool with a stoneware jug and a pewter cup

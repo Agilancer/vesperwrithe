@@ -144,7 +144,7 @@ function pailLadle() { const img = new Img(26, 30); staved(img, 11, 10, 28, 8, 6
 // a dropped pewter cup and a spreading dark-red puddle
 function spilledCup() { const img = new Img(40, 14);
   for (let x = 2; x < 38; x++) { const e = Math.abs((x - 20) / 18), h = Math.round(3 * (1 - e * e)); for (let y = 11 - h; y < 12; y++) img.px(x, y, y === 11 - h ? E.glassV[2] : y > 10 ? E.glassV[0] : E.glassV[1]); }
-  for (let x = 12; x < 26; x++) img.px(x, 9, E.glassV[4]);                                    // the glossy highlight stripe
+  for (let x = 12; x < 26; x++) img.px(x, 9, E.glassV[3]);                                    // the glossy highlight stripe
   for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) img.px(8 + i, 3 + j, E.iron[Math.max(1, 3 + (j < 1 ? 2 : j > 4 ? -1 : 0) + (i > 5 ? 1 : 0))]); for (let j = 4; j < 8; j++) img.px(16, j, E.iron[3]); for (let x = 9; x < 15; x++) img.px(x, 3, E.glassV[1]);
   return done(img); }
 

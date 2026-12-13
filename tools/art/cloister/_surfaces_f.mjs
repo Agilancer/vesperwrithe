@@ -94,9 +94,9 @@ export const REPLACE = [
   } },
   { k: 'compass_rose_inlay', title: 'One great compass rose of many marbles on plain flags', kind: 'floor', size: 256, paint() {
     const S = N / 128, im = canvas(MB, 6);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const fx = Math.floor(x / 64), fy = Math.floor(y / 64); if ((fx * 3 + fy * 5) % 4 === 1) P(im, x, y, MB[5]); else if ((fx + fy * 7) % 5 === 2) P(im, x, y, MB[7]); }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const fx = Math.floor(((x + 32) % N) / 64), fy = Math.floor(((y + 32) % N) / 64); if ((fx * 3 + fy * 5) % 4 === 1) P(im, x, y, MB[5]); else if ((fx + fy * 7) % 5 === 2) P(im, x, y, MB[7]); }
     ribs(im, 5, 21, [MB[4], MB[5], MB[5]], { dir: 0.3, spread: 1.2, w: 1.2, lmin: 60 });
-    for (let k = 0; k < N; k++) for (const j of [0, 64, 128, 192]) { P(im, k, j, MB[3]); P(im, j, k, MB[3]); P(im, k, j + 1, MB[7]); P(im, j + 1, k, MB[7]); }
+    for (let k = 0; k < N; k++) for (const j of [32, 96, 160, 224]) { P(im, k, j, MB[3]); P(im, j, k, MB[3]); P(im, k, j + 1, MB[7]); P(im, j + 1, k, MB[7]); }
     const MARB = [[MB, 7, 4], [HL, 6, 3], [GUT, 3, 1], [GR, 4, 1], [HL, 7, 4], [BZ, 5, 3], [ST, 6, 3]];
     const mask = new Int16Array(N * N), cx = N / 2;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -120,7 +120,7 @@ export const REPLACE = [
   } },
   { k: 'bell_medallion_floor', title: 'A bronze bell in a laurel ring, once on plain flags', kind: 'floor', size: 256, paint() {
     const S = N / 128, im = canvas(MB, 6), cx = N / 2;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const row = Math.floor(y / 64), xo = (x + (row % 2) * 32) % 64; if (y % 64 === 0) P(im, x, y, MB[3]); else if (y % 64 === 1) P(im, x, y, MB[7]); else if (xo === 0) P(im, x, y, MB[3]); else if (xo === 1) P(im, x, y, MB[7]); else if ((row * 3 + Math.floor((x + (row % 2) * 32) / 64)) % 4 === 1) P(im, x, y, MB[5]); }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const yy = (y + 32) % N, row = Math.floor(yy / 64), xo = (x + (row % 2) * 32) % 64; if (yy % 64 === 0) P(im, x, y, MB[3]); else if (yy % 64 === 1) P(im, x, y, MB[7]); else if (xo === 0) P(im, x, y, MB[3]); else if (xo === 1) P(im, x, y, MB[7]); else if ((row * 3 + Math.floor((x + (row % 2) * 32) / 64)) % 4 === 1) P(im, x, y, MB[5]); }
     ribs(im, 4, 33, [MB[4], MB[5], MB[5]], { dir: -0.4, spread: 1.2, w: 1.2, lmin: 60 });
     const hw = (y) => y < 26 ? 3 + (y - 18) * 0.25 : y < 52 ? 5 + 14 * Math.sin(((y - 26) / 26) * 1.5708) : y < 90 ? 19 + 18 * Math.pow((y - 52) / 38, 2.1) : 37;
     const inBell = (x, y) => { const X = (x + 0.5 - cx) / S, Y = (y + 0.5 - cx) / S + 64; return Y >= 18 && Y < 98 && Math.abs(X) < hw(Y); };
