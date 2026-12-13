@@ -12,9 +12,11 @@ function weightRig() { const w = 150, h = 176, img = new Img(w, h);
   const wh = new Shape(w, h); wh.ring(75, 48, 18, 26, 1); wh.ring(75, 48, 0, 7, 2); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI; wh.line(75 - Math.cos(a) * 18, 48 - Math.sin(a) * 18, 75 + Math.cos(a) * 18, 48 + Math.sin(a) * 18, 3, 3); } render(img, wh, { 1: cy(I, 3), 2: ba(I, 4), 3: bx(I, 3) }); rivets(img, [[75, 24], [75, 72], [51, 48], [99, 48]]);
   chain(img, 50, 48, 104); chain(img, 100, 48, 84);
   block(img, 44, 104, 14, 6, I, 4); block(img, 30, 110, 42, 44, St, 3); ashlar(img, 31, 111, 40, 42, { seed: 61, ch: 10, bw: 20 }); block(img, 28, 108, 46, 4, I, 4); block(img, 28, 150, 46, 4, I, 3); rivets(img, [[32, 110], [66, 110]]);
-  block(img, 94, 84, 14, 6, I, 4); for (let k = 0; k < 3; k++) for (let i = 0; i < 4 - k; i++) sphere(img, 88 + i * 9 + k * 4, 112 - k * 8, 4.6, St, 4);
-  const cg = new Shape(w, h); cg.rect(80, 90, 40, 4, 1); cg.rect(80, 134, 40, 4, 1); render(img, cg, { 1: bx(I, 3) }); for (const x of [82, 92, 102, 112, 118]) img.vline(x, 94, 133, I[3]);
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 4 - k; i++) sphere(img, 88 + i * 9 + k * 4, 128 - k * 8, 4.2, St, 4);
+  block(img, 94, 84, 14, 6, I, 4);
+  // the shot in its cage: balls of 7 px, packed in rows of four
+  const cg = new Shape(w, h); cg.rect(80, 90, 40, 4, 1); cg.rect(80, 134, 40, 4, 1); render(img, cg, { 1: bx(I, 3) });
+  for (let r = 0; r < 6; r++) for (let i = 0; i < 4; i++) sphere(img, 87 + i * 8 + (r % 2) * 4, 130 - r * 7, 3.8, St, 4);
+  for (const x of [82, 92, 102, 112, 118]) img.vline(x, 94, 133, I[3]);
   return done(img); }
 
 function wheelChandelier() { const w = 160, h = 110, img = new Img(w, h), cx = 80, flames = [];

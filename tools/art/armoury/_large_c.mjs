@@ -40,25 +40,24 @@ function dropHammer() { const w = 110, h = 184, img = new Img(w, h);
   block(img, 86, 152, 22, 5, Wd, 4); rod(img, 96, 152, 97, 112, Wd, 3, 3);
   return done(img); }
 
-function grindstone() { const w = 144, h = 112, img = new Img(w, h);
-  // the oak frame and the water trough
-  for (const x of [14, 100]) { rod(img, x + 4, 40, x - 2, 104, Wd, 3, 6); rod(img, x + 12, 40, x + 20, 104, Wd, 3, 6); block(img, x - 2, 100, 30, 6, Wd, 3); }
-  block(img, 8, 34, 118, 8, Wd, 4); strap(img, 10, 34, 3, 8); strap(img, 120, 34, 3, 8);
-  // the trough, black water
-  block(img, 36, 84, 70, 22, Wd, 3); oak(img, 37, 90, 68, 15, 3, { vert: true, bs: 6, seed: 4 }); for (const x of [44, 70, 94]) strap(img, x, 85, 3, 21, 3);
-  for (let x = 38; x < 104; x++) { img.px(x, 85, WA[2]); img.px(x, 86, WA[1 + ((x >> 3) & 1)]); }
-  // the stone: a great wheel, partly sunk in the water, its rim in bands, a square axle hole
-  const cxs = 70, cys = 56, R = 30;
-  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > R) continue; if (cys + y > 87) continue;
-    let t = d > R - 2.5 ? 5 : d > R - 5 ? 4 : 4; if (d > R - 2.5 && (x < 0 && y > 0)) t = 3; const ang = Math.atan2(y, x); if (d < 12 && d > 10) t = 5; if (Math.floor(d / 4.5) % 2 === 0 && d > 13) t -= 1; if (d < 5.5) t = 2; if ((Math.floor(ang * 5 + d * 0.25) % 7 === 0) && d > 12) t -= 1;
-    if (x > 8 && y < -8 && d < R - 4 && d > 13) t += 1; img.px(cxs + x, cys + y, idx(St, t)); }
-  for (let i = 0; i < 5; i++) { img.px(cxs - 3 + i, cys - 3, I[3]); } block(img, cxs - 3, cys - 3, 6, 6, I, 4); img.px(cxs, cys, I[1]); rod(img, cxs, cys, cxs + 30, cys - 26, I, 3, 3); block(img, cxs + 28, cys - 30, 6, 6, Wd, 4);
-  // the treadle: a pedal below and a connecting rod to the crank
-  block(img, 112, 96, 28, 6, Wd, 4); rod(img, 114, 98, 76, 62, Wd, 3, 3); block(img, 124, 90, 4, 8, I, 3);
-  // a sword at the stone and the sparks
-  blade(img, 98, 38, 66, 46, 3, S); block(img, 100, 34, 14, 6, Lt, 3); block(img, 106, 28, 6, 14, G, 3);
-  for (const [x, y] of [[62, 42], [58, 48], [56, 40], [60, 36], [52, 46], [64, 52]]) { img.px(x, y, FL[4]); img.px(x - 1, y + 1, FL[3]); }
-  img.px(54, 50, FL[2]); img.px(66, 34, FL[3]);
+function grindstone() { const w = 134, h = 76, img = new Img(w, h), fy = h, cx = 66, cy0 = 36, R = 20;
+  // oak uprights either side of the stone, an iron axle through its hub, a water trough under it
+  for (const [x0, x1] of [[40, 45], [92, 87]]) rod(img, x0 - 2, fy - 2, x1, cy0 - 6, Wd, 3, 7); block(img, 30, fy - 4, 24, 4, Wd, 3); block(img, 78, fy - 4, 24, 4, Wd, 3);
+  block(img, 38, cy0 - 8, 12, 4, Wd, 5); block(img, 82, cy0 - 8, 12, 4, Wd, 5);
+  // the stone: a wheel face-on, bands of grit, a square axle hole
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > R) continue;
+    let t = d > R - 2 ? 5 : 4; if (d > R - 2 && x < 0 && y > 0) t = 3; if (Math.floor(d / 4) % 2 === 0 && d > 7) t -= 1; if (d > 5 && d < 7) t = 5; if (x > 4 && y < -4 && d < R - 4 && d > 8) t += 1; if (d < 3.5) t = 2; img.px(cx + x, cy0 + y, idx(St, t)); }
+  block(img, cx - 3, cy0 - 3, 6, 6, I, 4); img.px(cx, cy0, I[1]);
+  // the trough: oak, bound, with black water; the stone dips into it
+  oak(img, 36, fy - 18, 64, 17, 3, { vert: true, bs: 6, seed: 4 }); block(img, 34, fy - 20, 68, 3, Wd, 5); block(img, 34, fy - 4, 68, 3, Wd, 2); for (const x of [44, 66, 90]) strap(img, x, fy - 18, 3, 16, 3);
+  for (let x = 37; x < 99; x++) { img.px(x, fy - 21, WA[2]); img.px(x, fy - 22, WA[1 + ((x >> 3) & 1)]); }
+  for (let y = fy - 22; y < fy - 18; y++) for (let x = cx - 12; x <= cx + 12; x++) if (img.a(x, y) && Math.hypot(x - cx, y - cy0) < R) img.px(x, y, y === fy - 22 ? WA[3] : WA[2]);
+  // the crank on the axle end, a connecting rod down to the treadle plank hinged at the far end
+  sphere(img, 94, cy0 - 1, 4, I, 3); sphere(img, 94, cy0 - 1, 1.5, I, 5); rod(img, 94, cy0 + 3, 110, fy - 8, Wd, 3, 3); block(img, 98, fy - 6, 32, 6, Wd, 4); block(img, 126, fy - 9, 6, 9, Wd, 3); block(img, 108, fy - 10, 5, 5, I, 3);
+  // a sword laid on the tool rest, its edge against the stone, sparks flying
+  block(img, 18, cy0 + 10, 4, fy - cy0 - 10, Wd, 3); block(img, 12, cy0 + 8, 30, 3, Wd, 5);
+  for (let x = 6; x < 46; x++) { img.px(x, cy0 + 6, S[x < 34 ? 4 : 3]); img.px(x, cy0 + 7, S[2]); } block(img, 0, cy0 + 4, 6, 5, Lt, 3); block(img, 4, cy0 + 1, 3, 11, G, 3);
+  for (const [x, y] of [[48, cy0 + 4], [50, cy0 + 1], [52, cy0 + 5], [54, cy0 + 2]]) { img.hline(x - 2, x - 1, y + 1, FL[3]); img.px(x, y, FL[4]); }
   return done(img); }
 
 function arrowCart() { const w = 160, h = 106, img = new Img(w, h);
@@ -120,7 +119,7 @@ function mapTable() { const w = 150, h = 108, img = new Img(w, h), fy = h;
   for (let x = 12; x < 112; x++) { const y = fy - 42 + Math.round(Math.sin(x / 13 + 1) * 1.4); if (img.get(x, y) !== 0) img.px(x, y, WA[3]); }
   for (let x = 20; x < 100; x += 4) img.px(x, fy - 40 - (x % 12 < 4 ? 1 : 0), Ea[3]);
   // armies as little figures standing on it: oxblood on the left, blue on the right, pale pieces for towers
-  for (const [x, y, R] of [[22, fy - 42, CP], [28, fy - 41, CP], [34, fy - 43, CP], [40, fy - 41, CP], [80, fy - 42, E.glass], [87, fy - 43, E.glass], [94, fy - 41, E.glass], [101, fy - 42, E.glass]]) { block(img, x, y - 5, 3, 6, R, 3, { hi: 1 }); img.px(x + 1, y - 7, R[4] || G[3]); img.px(x + 1, y - 6, R[3]); }
+  for (const [x, y, R] of [[22, fy - 42, CP], [28, fy - 41, CP], [34, fy - 43, CP], [40, fy - 41, CP], [80, fy - 42, E.glass], [87, fy - 43, E.glass], [94, fy - 41, E.glass], [101, fy - 42, E.glass]]) { block(img, x - 1, y - 3, 6, 4, R, 3, { hi: 1 }); img.vline(x + 4, y - 7, y - 3, Wd[4]); img.hline(x + 1, x + 4, y - 7, R[4]); }
   block(img, 60, fy - 45, 6, 4, St, 5); block(img, 59, fy - 47, 8, 2, St, 6); img.px(61, fy - 46, St[2]); img.px(64, fy - 46, St[2]);
   // a rolled map and an inkpot with a quill at the ends, the dividers laid down
   { const rl = new Shape(w, h); rl.rect(112, fy - 49, 16, 5, 1); render(img, rl, { 1: cH(W, 1) }); block(img, 111, fy - 49, 2, 5, Wd, 4); block(img, 126, fy - 49, 2, 5, Wd, 4); }
@@ -129,18 +128,19 @@ function mapTable() { const w = 150, h = 108, img = new Img(w, h), fy = h;
   postV(img, 140, 6, 5, fy - 8, Wd, 3); sphere(img, 142, 6, 3, G, 4); block(img, 126, 10, 24, 3, Wd, 4); cloth(img, 127, 13, 22, 40, CP, 3, { tails: 'swallow', trim: G, sides: true, per: 8, sway: 1 }); bellG(img, 138, 22, G, 3);
   return done(img); }
 
-function polishFrame() { const w = 112, h = 144, img = new Img(w, h);
-  // an oak A-gantry holding a cuirass on a spindle, a handle to turn it
-  for (const x of [10, 90]) { rod(img, x + 4, 8, x - 4, 140, Wd, 3, 7); rod(img, x + 8, 8, x + 16, 140, Wd, 3, 7); block(img, x - 10, 136, 36, 6, Wd, 3); }
-  block(img, 6, 4, 100, 8, Wd, 5); for (const x of [14, 94]) rivets(img, [[x, 7]]); block(img, 30, 106, 54, 4, Wd, 3);
-  // the cuirass on a spindle: front plate with a ridge, strap loops
-  const cu = new Shape(w, h); cu.poly([[34, 24], [78, 24], [84, 44], [78, 74], [70, 92], [42, 92], [34, 74], [28, 44]], 1); render(img, cu, { 1: cy(S, 2) });
-  for (let y = 26; y < 90; y += 1) { img.px(55, y, S[3]); img.px(56, y, S[4]); } for (let y = 26; y < 50; y++) img.px(40, y, S[4 - (y > 40 ? 1 : 0)]); for (let i = 0; i < 3; i++) img.px(44 + i * 12, 36, G[3 + (i % 2)]);
-  for (let x = 40; x < 74; x++) img.px(x, 76, S[1]); img.hline(38, 76, 28, S[5]);
-  for (let y = 8; y < 24; y++) { img.px(55, y, I[3]); img.px(56, y, I[4]); } rod(img, 56, 92, 56, 110, I, 3, 2); rod(img, 56, 108, 88, 118, I, 3, 2); block(img, 84, 114, 8, 8, Wd, 4);
-  // a rag, a pot of paste, a bench of sand
-  block(img, 8, 112, 20, 18, E.earth, 3); for (let x = 9; x < 27; x += 3) img.px(x, 112, Ea[5]); block(img, 4, 112, 28, 3, Wd, 4); block(img, 78, 124, 14, 12, BR, 4); block(img, 76, 122, 18, 3, BR, 5); block(img, 20, 128, 24, 6, Rg, 3);
-  for (let i = 0; i < 4; i++) img.px(24 + i * 5, 128, Rg[1]); 
+function polishFrame() { const w = 104, h = 96, img = new Img(w, h), fy = h, cx = 52;
+  // an oak frame 96 high: two splayed uprights, a crossbar and a low rail; a breastplate slung from the bar at chest height
+  for (const x of [8, 78]) { rod(img, x + 4, 6, x - 3, fy - 2, Wd, 3, 6); rod(img, x + 12, 6, x + 19, fy - 2, Wd, 3, 6); block(img, x - 7, fy - 4, 18, 4, Wd, 3); block(img, x + 12, fy - 4, 18, 4, Wd, 3); }
+  block(img, 4, 0, 96, 8, Wd, 5); for (const x of [14, 90]) rivets(img, [[x, 3]]); block(img, 12, 70, 80, 4, Wd, 3);
+  // a spreader on two chains from the bar, and the cuirass on two short chains from its shoulders
+  chain(img, cx, 8, 24); block(img, cx - 13, 24, 26, 3, I, 4); sphere(img, cx, 25, 2.5, I, 4);
+  chain(img, cx - 9, 27, 36); chain(img, cx + 9, 27, 36);
+  breastplate(img, cx, 34, 26, 30); block(img, cx - 12, 33, 3, 3, I, 5); block(img, cx + 10, 33, 3, 3, I, 5);
+  // a burnishing strap hung from the bar with sand-paste on it, a rag over the rail, a pot of paste and a pail of sand on the floor
+  cord(img, 24, 8, 24, 44, Rp, 2, 0); block(img, 21, 44, 7, 16, Lt, 3); for (let y = 46; y < 58; y += 3) img.hline(22, 26, y, Z.dirt[3]);
+  cord(img, 84, 8, 84, 42, Rp, 2, 0); block(img, 81, 42, 7, 14, Lt, 3);
+  barrel(img, 14, fy - 20, 18, 18, Wd, 3, 2); for (let x = 16; x < 30; x++) img.px(x, fy - 20, Ea[4]);
+  block(img, 72, fy - 12, 14, 10, BR, 4); block(img, 70, fy - 14, 18, 3, BR, 5); block(img, 40, fy - 6, 14, 6, Rg, 3);
   return done(img); }
 
 export const C = [

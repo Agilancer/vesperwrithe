@@ -1,3 +1,8 @@
+// ROSTER (30 ledges; h = rows from the walking line to the lowest part)
+//  stone/plaster (A)  corbel_table 18 | grotesque_corbels 24 | turret_landing 25 | dais_edge 26 (carpet falls over its face) | mantel_shelf 22 (bell frieze) | gilt_cornice 14 | shield_course 22 | lion_bench 26
+//  oak, wall-built and furniture (B)  minstrel_front 26 | tankard_shelf 22 | antler_rack 28 (tines up) | collar_rail 24 | feast_table 36 | sideboard_top 40 | ledger_chests 38 | pew_backs 34
+//  offices and kennels (C)  pigeonhole_desk 40 | exchequer_table 36 | hound_kennel 28 | bed_side 30 | tun_cradle 30 | loft_landing 44 | giant_femur 26
+//  hung on chains (D, chain: true)  corona_deck 19 | kettle_beam 34 | fetter_beam 26 | banner_batten 34 | banded_beam 16 ; standing: tilt_barrier 34 | chained_desk 36
 // The Keep's ledges, part A: eight in stone and plaster, built into the walls of the halls (corbel table, grotesque corbels,
 // turret landing, dais, mantel, cornice, shield course, lion bench). The walking row is always quiet stone; the colour is below it.
 import { mk, slab, fillR, gl, rc, jt, idx, hash, E, Z, bellG } from './_plats_kit.mjs';

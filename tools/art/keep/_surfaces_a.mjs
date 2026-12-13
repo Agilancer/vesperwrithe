@@ -1,3 +1,12 @@
+// ROSTER (30): walls 10 / floors 8 / ceilings 5 / stairs 7, each 64 x 64, painted on a torus (they wrap both ways), master ramps only.
+//  walls    hall_ashlar (8 px courses, the back wall) | oak_panelling (raised-and-fielded, 28 x 56 panels) | tapestry_stone (a hart hunt hung on a rod over 8 px stone)
+//           heraldic_frieze (painted shields between two string courses, 8 px ashlar above and below) | linenfold (16 x 32 carved panels) | red_lacquer (32 px panels, gold fillet, bell)
+//           iron_cage (8 px stone bound in iron straps and bosses) | limewash_damp (plaster, fallen patch, damp) | keep_rubble (rough 8 px courses in lime mortar) | marble_veined (book-matched 32 px slabs)
+//  floors   marble_checker (rose and black, 16 px) | runner_boards (oxblood runner on oak) | lozenge_parquet (two oaks on the diagonal) | flags_straw (flags under straw clumps)
+//           heraldic_tile (glazed 16 px tiles: bell, chevron, cross, lozenge) | gold_inlay (black marble, gold square-in-diamond) | worn_slabs (cold slabs, a boot-worn path) | rush_boards (rushes and a bone)
+//  ceilings coffered_bosses (oak coffers 32 x 16, gilt bosses) | star_vault (ribs painted oxblood and gilt, bell boss) | painted_beams (oak beams over painted boards)
+//           star_plaster (night plaster, gilt stars, crescent) | black_timber (tarred frame, smoked plaster)
+//  stairs   (16 px rise, four to the tile) stair_runner_stone | stair_newel (turret newel stair) | stair_oak_carved | stair_iron_nosed | stair_marble_worn | stair_painted | stair_board_ramp
 // The Keep's surfaces, part A: ten walls. The castle's back wall is drawn in 8 px courses; where a wall is a different thing
 // (panelling, a hung tapestry, lacquer) its pattern is a deliberate larger one. Rule of the light: upper right.
 import { Img, hash, idx, E, HL, ST, DP, WD, IR, CP, GD, MB, GR, LF, BN, BK, RU, SL, WX, M, P, Gt, rect, canvas, shift, box, streaks, rv, dome, poly, line, glyph, masonry, coursePlan, wear, drip, sd } from './_surfaces_kit.mjs';
@@ -203,8 +212,8 @@ export const WALLS = [
       for (let i = 0; i < L; i++) { const dy = -Math.floor(i / 8); P(im, x + i, y + dy, HL[6]); P(im, x + i + 1, y + dy, HL[6]); } }
     for (let n = 0; n < 8; n++) { const x = Math.floor(hash(n, 4, 70) * 64), y = Math.floor(hash(n, 5, 70) * 64), L = 8 + Math.floor(hash(n, 6, 70) * 7); for (let i = 0; i < L; i++) { P(im, x + i, y + Math.floor(i / 6), HL[4]); P(im, x + i, y + Math.floor(i / 6) + 1, HL[4]); } }
     // the fallen patch: the rubble coursing under it, the cut edge of the coat lit on the west and the foot
-    const under = masonry(coursePlan(8, 8, 14, 22, 73), HL, { base: 3, joint: 1, top: 1, east: 1, foot: 1, seed: 74 }).im;
-    const lumps = [[18, 22, 8], [27, 26, 6], [11, 28, 5], [22, 15, 5], [30, 19, 4]];
+    const under = masonry(coursePlan(8, 8, 14, 22, 73), HL, { base: 4, joint: 2, top: 1, east: 1, foot: 1, seed: 74 }).im;
+    const lumps = [[17, 24, 7], [24, 18, 6], [12, 17, 5], [27, 28, 4], [9, 29, 4]];
     const inside = (x, y) => lumps.some(([cx, cy, r]) => { const dx = sd(x - cx), dy = sd(y - cy); return dx * dx + dy * dy * 1.5 < r * r; });
     for (let y = 8; y < 40; y++) for (let x = 4; x < 40; x++) { if (inside(x, y)) { let c = Gt(under, x, y); if (!inside(x, y - 1) || !inside(x + 1, y)) { const e = HL.indexOf(c); c = HL[Math.max(0, e - 1)]; } P(im, x, y, c); } else if (inside(x + 1, y) || inside(x, y - 1)) P(im, x, y, HL[7]); }
     // damp: a stain with a ragged edge and a darker core

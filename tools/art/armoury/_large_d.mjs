@@ -1,6 +1,6 @@
 // Large scenery, batch D: the testing gibbet, the jig, bunks, the stove, the lion, the dais and the bell frame.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain } from './_large_kit.mjs';
-import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead, haze } from './_large_kit.mjs';
 const MI = E.mist, MA = E.marble, VG = E.verdigris;
 
 function gibbet() { const w = 104, h = 158, img = new Img(w, h);
@@ -57,28 +57,27 @@ function bunks() { const w = 124, h = 136, img = new Img(w, h);
   block(img, 4, 130, 116, 6, Wd, 3);
   return done(img); }
 
-function stoveCauldron() { const w = 116, h = 126, img = new Img(w, h), flames = [];
-  // a brick stove: an iron door glowing, a flue up, a great cauldron on the plate steaming
-  block(img, 6, 108, 104, 12, St, 3); ashlar(img, 7, 109, 102, 11, { seed: 12, ch: 5, bw: 14 });
-  for (let y = 54; y < 108; y++) for (let x = 12; x < 100; x++) { let t = 3; const row = Math.floor((y - 54) / 6), off = row % 2 ? 7 : 0, bx0 = (x - 12 + off) % 14; if ((y - 54) % 6 === 5 || bx0 === 0) t = 1; else if ((y - 54) % 6 === 0) t = 4; else if (x > 94) t = 4; img.px(x, y, idx(E.hall, t)); }
-  block(img, 8, 50, 96, 6, I, 4); for (let x = 10; x < 102; x += 8) img.px(x, 52, I[5]); block(img, 12, 104, 88, 4, I, 3);
-  // the door
-  block(img, 34, 74, 40, 28, I, 3); for (let y = 78; y < 98; y += 3) for (let x = 40; x < 68; x++) img.px(x, y, FL[(x + y) % 5 === 0 ? 4 : y > 90 ? 3 : 2]); block(img, 38, 78, 32, 2, I, 2); block(img, 38, 98, 32, 2, I, 2); block(img, 34, 74, 40, 3, I, 5); rivets(img, [[36, 80], [70, 80], [36, 96], [70, 96]]); block(img, 52, 70, 4, 6, I, 5); sphere(img, 54, 82, 0, I, 2);
-  for (let i = 0; i < 5; i++) flame(img, 44 + i * 5, 98, 6 + (i * 5) % 6, FL); flames.push([54, 88]);
-  // the flue: a black pipe going up with a bend into the wall, a collar
-  postV(img, 86, 0, 10, 52, I, 3); block(img, 84, 44, 14, 6, I, 5); block(img, 84, 18, 14, 3, I, 5); rod(img, 30, 4, 86, 4, I, 3, 4);
-  // the cauldron
-  const cl = new Shape(w, h); cl.ell(48, 34, 24, 18, 1); cl.rect(26, 30, 44, 8, 1); render(img, cl, { 1: ba(I, 3) });
-  for (let x = 28; x < 70; x++) { img.px(x, 26, I[5]); } for (let x = 24; x < 74; x++) { img.px(x, 22, I[4]); img.px(x, 23, I[2]); }
-  const lp = new Shape(w, h); lp.ell(48, 18, 22, 4, 1); render(img, lp, { 1: bx(I, 3) }); rod(img, 24, 20, 8, 10, I, 3, 2); rod(img, 72, 20, 88, 10, I, 3, 2);
-  for (const x of [30, 60]) { block(img, x, 50, 6, 6, I, 4); }
-  rod(img, 68, 14, 78, -2 + 4, Wd, 3, 3); block(img, 66, 12, 6, 4, I, 4);
-  // the steam above the pot
-  const puff = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) img.px(cx + x, cy + y, MI[x + y < -r * 0.4 ? 2 : 1]); };
-  puff(40, 12, 4); puff(46, 5, 3); puff(36, 2, 2);
-  // wood stacked at the left and a coal scuttle
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) { const x = 2 + i * 9 + r * 4, y = 114 - r * 8; sphere(img, x + 4, y + 4, 4.2, Wd, 3); img.px(x + 4, y + 4, Wd[1]); img.px(x + 4, y + 3, Wd[4]); }
-  block(img, 92, 112, 14, 12, I, 3); rod(img, 92, 112, 106, 108, I, 3, 2);
+function stoveCauldron() { const w = 112, h = 112, img = new Img(w, h), flames = [], fy = h;
+  // a brick stove with an iron plate 40 over the floor, a fire door glowing, a flue up to the vault; a cauldron 34 wide on the plate
+  const x0 = 30, x1 = 90, py = fy - 40;
+  block(img, x0 - 2, fy - 5, x1 - x0 + 4, 5, St, 4); ashlar(img, x0 - 1, fy - 4, x1 - x0 + 2, 4, { seed: 12, ch: 4, bw: 12 });
+  for (let y = py + 4; y < fy - 5; y++) for (let x = x0; x < x1; x++) { let t = 3; const row = Math.floor((y - py - 4) / 5), off = row % 2 ? 6 : 0, bx0 = (x - x0 + off) % 12; if ((y - py - 4) % 5 === 4 || bx0 === 0) t = 1; else if ((y - py - 4) % 5 === 0) t = 4; else if (x > x1 - 5) t = 4; img.px(x, y, idx(E.hall, t)); }
+  block(img, x0 - 2, py, x1 - x0 + 4, 4, I, 4); for (let x = x0; x < x1; x += 8) img.px(x, py + 2, I[5]);
+  // the fire door
+  block(img, 42, fy - 30, 28, 20, I, 3); for (let y = fy - 27; y < fy - 13; y += 3) for (let x = 46; x < 66; x++) img.px(x, y, FL[(x + y) % 5 === 0 ? 4 : y > fy - 18 ? 3 : 2]); block(img, 44, fy - 28, 24, 2, I, 2); block(img, 44, fy - 12, 24, 2, I, 2); block(img, 42, fy - 30, 28, 3, I, 5); rivets(img, [[44, fy - 26], [68, fy - 26], [44, fy - 14], [68, fy - 14]]); block(img, 55, fy - 34, 3, 5, I, 5);
+  for (let i = 0; i < 5; i++) flame(img, 48 + i * 4, fy - 14, 5 + (i * 5) % 5, FL); flames.push([56, fy - 20]);
+  // the flue: a black pipe rising from the plate's back corner, collared, to the vault
+  postV(img, 79, 0, 9, py, I, 3); block(img, 77, py - 6, 13, 4, I, 5); block(img, 77, 20, 13, 3, I, 5); block(img, 77, 56, 13, 3, I, 5);
+  // the cauldron, 34 wide: a bellied iron pot, a rolled rim, lugs and a bail, a ladle in it
+  const cl = new Shape(w, h), cxp = 50; cl.ell(cxp, py - 11, 17, 12, 1); cl.rect(cxp - 15, py - 11, 30, 11, 1); render(img, cl, { 1: ba(I, 3) });
+  block(img, cxp - 17, py - 24, 34, 4, I, 5); for (let x = cxp - 16; x < cxp + 16; x++) img.px(x, py - 23, I[4]);
+  block(img, cxp - 20, py - 21, 4, 4, I, 4); block(img, cxp + 16, py - 21, 4, 4, I, 4);
+  { const bl = new Shape(w, h); bl.curve([[cxp - 19, py - 22], [cxp - 12, py - 36], [cxp + 12, py - 36], [cxp + 19, py - 22]], 1, 2); render(img, bl, { 1: bx(I, 3, { hi: 1 }) }); }
+  rod(img, cxp + 4, py - 30, cxp + 14, py - 22, Wd, 3, 3); block(img, cxp + 1, py - 31, 6, 3, I, 4);
+  haze(img, cxp - 6, py - 26, 4, { w0: 4, w1: 8, drift: 3 });
+  // split logs stacked at the left, a coal scuttle at the right
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 3 - r; i++) { const x = 2 + i * 9 + r * 4, y = fy - 9 - r * 8; sphere(img, x + 4, y + 4, 4.2, Wd, 3); img.px(x + 4, y + 4, Wd[1]); img.px(x + 4, y + 3, Wd[4]); }
+  block(img, 96, fy - 12, 14, 12, I, 3); rod(img, 96, fy - 12, 110, fy - 17, I, 3, 2); block(img, 95, fy - 14, 16, 3, I, 4);
   return { img: done(img), flames }; }
 
 function stoneLion() { const w = 132, h = 112, img = new Img(w, h), R = MA;

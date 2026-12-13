@@ -19,12 +19,16 @@ export function partB() {
     for (let x = 0; x < W; x++) { const lx = x % 8; for (let y = 23; y < 26; y++) { const w = y === 23 ? 8 : y === 24 ? 6 : 2, a = Math.abs(lx - 3.5); img.px(x, y, a < w / 2 ? idx(WD, y === 23 ? 4 : lx < 4 ? 2 : 3) : WD[0]); } }
   }));
 
-  // 10. an oak shelf under a cusped apron: Gothic arches cut in a board, a turned pendant hung at each tile's edge, a pegged fillet along the top
-  kinds.push(mk('cusped_shelf', 'Shelf with a cusped apron', 24, WD[0], (img, n, W, T) => {
-    slab(img, n, [5, 5, 4, 3, 2], WD, joint); fillR(img, 0, W, 5, [1], WD);
-    for (let x = 0; x < W; x++) { const lx = x % 16, d = Math.abs(lx - 7.5) / 7.5, depth = 5 + Math.round(11 * (1 - d * d) ** 0.7) - 6 + 6;  // the arch of the cutting
-      for (let y = 6; y < 16; y++) { const open = y > 8 && y < 15 - Math.round(5 * d ** 2.2) + 0 && lx > 1 && lx < 14; let c = idx(WD, y === 6 ? 4 : lx === 0 ? 1 : lx === 15 ? 4 : 3); if (open) c = WD[0]; if (open && (lx === 2 || y === 9)) c = WD[2]; img.px(x, y, c); } }
-    T((x0) => { for (const dx of [0, 16]) { const X = x0 + dx - (dx ? 1 : 0), sh = new Shape(W + 2, 24); sh.turn(X + 0.5, [[6, 1.4], [10, 1.4], [11, 2.4], [14, 2.4], [16, 1.2], [19, 1.2], [20, 2], [23, 0.6]], 1); if (X < 0 || X > W - 1) continue; render(img, sh, { 1: cyl(WD, 3, { hi: 0, lo: 0 }) }); } });
+  // 10. a pewter-and-oak buttery shelf: an iron hook under it for every tankard, each hung by its handle, two to a tile
+  kinds.push(mk('tankard_shelf', 'Tankard shelf', 22, WD[0], (img, n, W, T) => {
+    slab(img, n, OAK, WD, joint); fillR(img, 0, W, 6, [1], WD);
+    const PW = Z.helm;
+    T((x0, role, t) => { for (const [mx, hx] of [[1, 7], [9, 15]]) {
+      const X = x0 + mx; for (let y = 7; y < 10; y++) { img.px(x0 + hx, y, IR[y === 7 ? 5 : 3]); } img.px(x0 + hx - 1, 9, IR[2]);
+      for (let y = 9; y < 17; y++) for (let i = 0; i < 6; i++) img.px(X + i, y, idx(PW, y === 9 ? 5 : y === 16 ? 1 : 2 + [0, 1, 2, 3, 2, 1][i] - (i === 5 && y > 9 ? 0 : 0)));
+      for (let i = 0; i < 6; i++) img.px(X + i, 10, PW[1]); img.px(X + 2, 12, PW[4]); img.px(X + 2, 13, PW[4]);
+      for (const [dx, dy, c] of [[6, 10, 3], [7, 10, 4], [7, 11, 3], [7, 12, 3], [7, 13, 2], [6, 14, 2]]) img.px(X + dx, dy, PW[c]);
+      if ((t + mx) % 2 === 0) { rc(img, X + 1, 8, 4, 1, PW[4]); } } });
   }));
 
   // 11. an oak plank over antlers set crown-up on shield plaques, tines to the sky, for slinging horns and baldrics on
