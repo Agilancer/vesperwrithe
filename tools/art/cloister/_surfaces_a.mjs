@@ -58,7 +58,7 @@ export const PART_A = [
       const sh = hash(bx, by, 4) * 40, c = W(x * 0.8 + sh, y * 1.8 + sh);
       if (j === 0) { P(im, x, y, GUT[3]); return; }
       if (j === h - 1) { P(im, x, y, GUT[1]); return; }
-      if (iso(V, x + sh, y * 0.8 + sh, 0.1) && j < h - 1) { P(im, x, y, MB[7]); return; }
+      if (iso(V, x + sh, y * 0.8 + sh, 0.1) && W(x + 17, y) > -0.1) { P(im, x, y, MB[7]); return; }
       P(im, x, y, c > 0.25 ? GUT[3] : c > -0.3 ? GUT[2] : GUT[1]);
     });
     return settle(im);

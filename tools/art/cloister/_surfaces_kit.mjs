@@ -1,7 +1,7 @@
 // The Cloister's surface kit: the Keep's torus kit plus periodic fields (marble veining, clouds), leaves, and block overlays.
 // Everything wraps: fields are sums of cosines with whole-number frequencies over 64 px.
 export * from '../keep/_surfaces_kit.mjs';
-import { Img, hash, idx, P, Gt, M, shift, E, masonry, rect } from '../keep/_surfaces_kit.mjs';
+import { Img, hash, idx, P, Gt, M, shift, E, masonry, rect, sd } from '../keep/_surfaces_kit.mjs';
 
 // a smooth periodic field in about [-1, 1]; dir (radians) biases the waves to run across it (veins run along dir)
 export function mkField(seed, o = {}) {
@@ -48,3 +48,24 @@ export function pebble(im, x, y, w, h, R, b, o = {}) {
 }
 // the hard-banded sphere helper for a boss
 export { Img, hash, idx, P, Gt, M, shift, E, masonry, rect };
+
+// Shade a mask into relief. fn(x, y) -> bool on the torus (it must wrap itself). Light is upper right:
+// raised: top and east edges lit, west and foot dark; recessed (cut in): west jamb and sill lit, soffit and east jamb dark.
+export function relief(im, fn, R, base, o = {}) {
+  const raised = o.raised !== false, hi = o.hi ?? 2, lo = o.lo ?? 2, w = o.w ?? 1;
+  const m = new Uint8Array(64 * 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) m[y * 64 + x] = fn(x, y) ? 1 : 0;
+  const g = (x, y) => m[M(y) * 64 + M(x)];
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    if (!g(x, y)) continue;
+    let lit = false, dark = false;
+    for (let k = 1; k <= w; k++) {
+      const up = !g(x, y - k), rt = !g(x + k, y), dn = !g(x, y + k), lf = !g(x - k, y);
+      if (raised ? (up || rt) : (lf || dn)) lit = true; if (raised ? (dn || lf) : (up || rt)) dark = true;
+    }
+    let t = base + (o.t ? o.t(x, y) : 0); if (lit && !dark) t += hi; else if (dark && !lit) t -= lo; else if (lit && dark) t += 0;
+    P(im, x, y, idx(R, t));
+  }
+}
+// distance-based circle / pointed-arch masks on the torus
+export const circ = (cx, cy, r) => (x, y) => { const dx = sd(x - cx), dy = sd(y - cy); return dx * dx + dy * dy <= r * r; };
+export const anyOf = (...fs) => (x, y) => fs.some((f) => f(x, y));
