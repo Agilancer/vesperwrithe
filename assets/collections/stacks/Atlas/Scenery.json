@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "codex-plinth-1": {
+      "x": 511,
+      "y": 0,
+      "w": 71,
+      "h": 117,
+      "ox": 35,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 81,
+      "h": 132,
+      "ox": 40,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-frame-3": {
+      "x": 918,
+      "y": 0,
+      "w": 81,
+      "h": 111,
+      "ox": 40,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-cart-4": {
+      "x": 879,
+      "y": 133,
+      "w": 96,
+      "h": 86,
+      "ox": 48,
+      "oy": 86,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-alcove-5": {
+      "x": 1696,
+      "y": 0,
+      "w": 86,
+      "h": 104,
+      "ox": 43,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-steps-6": {
+      "x": 1479,
+      "y": 133,
+      "w": 125,
+      "h": 60,
+      "ox": 62,
+      "oy": 60,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-shrine-7": {
+      "x": 583,
+      "y": 0,
+      "w": 91,
+      "h": 117,
+      "ox": 45,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-bench-8": {
+      "x": 463,
+      "y": 133,
+      "w": 96,
+      "h": 90,
+      "ox": 48,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-cache-9": {
+      "x": 278,
+      "y": 133,
+      "w": 71,
+      "h": 95,
+      "ox": 35,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-marker-10": {
+      "x": 1434,
+      "y": 0,
+      "w": 71,
+      "h": 110,
+      "ox": 35,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-plinth-11": {
+      "x": 1506,
+      "y": 0,
+      "w": 94,
+      "h": 110,
+      "ox": 47,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-stall-12": {
+      "x": 82,
+      "y": 0,
+      "w": 99,
+      "h": 132,
+      "ox": 49,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-frame-13": {
+      "x": 1000,
+      "y": 0,
+      "w": 99,
+      "h": 111,
+      "ox": 49,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-cart-14": {
+      "x": 350,
+      "y": 133,
+      "w": 112,
+      "h": 95,
+      "ox": 56,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-alcove-15": {
+      "x": 1783,
+      "y": 0,
+      "w": 104,
+      "h": 104,
+      "ox": 52,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-steps-16": {
+      "x": 147,
+      "y": 133,
+      "w": 130,
+      "h": 97,
+      "ox": 65,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-shrine-17": {
+      "x": 675,
+      "y": 0,
+      "w": 85,
+      "h": 117,
+      "ox": 42,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-bench-18": {
+      "x": 1243,
+      "y": 133,
+      "w": 84,
+      "h": 80,
+      "ox": 42,
+      "oy": 80,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-cache-19": {
+      "x": 976,
+      "y": 133,
+      "w": 94,
+      "h": 84,
+      "ox": 47,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-marker-20": {
+      "x": 1601,
+      "y": 0,
+      "w": 94,
+      "h": 110,
+      "ox": 47,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-plinth-21": {
+      "x": 349,
+      "y": 0,
+      "w": 161,
+      "h": 118,
+      "ox": 80,
+      "oy": 118,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-stall-22": {
+      "x": 182,
+      "y": 0,
+      "w": 166,
+      "h": 132,
+      "ox": 83,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-frame-23": {
+      "x": 1100,
+      "y": 0,
+      "w": 166,
+      "h": 111,
+      "ox": 83,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-cart-24": {
+      "x": 1071,
+      "y": 133,
+      "w": 171,
+      "h": 81,
+      "ox": 85,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-alcove-25": {
+      "x": 0,
+      "y": 133,
+      "w": 146,
+      "h": 104,
+      "ox": 73,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-steps-26": {
+      "x": 1328,
+      "y": 133,
+      "w": 150,
+      "h": 80,
+      "ox": 75,
+      "oy": 80,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-shrine-27": {
+      "x": 761,
+      "y": 0,
+      "w": 156,
+      "h": 117,
+      "ox": 78,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-bench-28": {
+      "x": 560,
+      "y": 133,
+      "w": 156,
+      "h": 88,
+      "ox": 78,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-cache-29": {
+      "x": 717,
+      "y": 133,
+      "w": 161,
+      "h": 88,
+      "ox": 80,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "codex-marker-30": {
+      "x": 1267,
+      "y": 0,
+      "w": 166,
+      "h": 111,
+      "ox": 83,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
