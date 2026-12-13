@@ -17,5 +17,9 @@
     "010"
   ],
   "profile": "8 6 2 4 2 4 6 8",
-  "detail": "Put the watchful eye above the lintel. Leave room for the actual moving gate and its shadow."
+  "detail": "Put the watchful eye above the lintel. Leave room for the actual moving gate and its shadow.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/hall rubble/stone moss/stone curtain/blood grille/iron plate/iron glass/glass reeds/ragB slate/stone",
+  "revision": "gate-brace",
+  "focus": "staves"
 }
