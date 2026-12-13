@@ -16,6 +16,7 @@ import { bakeWoods, bakeWoodsSky } from './art/woods.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
+import { BACKDROPS } from './art/undercroft_bg.mjs';
 import { ROOMS } from '../src/rooms.js';
 import { TOWN_ROOMS } from '../src/town.js';
 import '../src/phobos.js';   // the City State of Phobos: its hand-made gate room joins ROOMS
@@ -89,6 +90,8 @@ for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: 
 fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`${out}/icon`).join(' '));
 
 // the packs (foes, bosses, arms, spell effects), loaded only when the game wants them: tools/bake_packs.mjs
+// the Undercroft's ten full-screen backdrops (640 x 360, painted art for its rooms; tools/art/undercroft_bg.mjs)
+for (const [k, , fn] of BACKDROPS) fn().save(`${out}/backdrops/undercroft_${k}.png`);
 await bakePacks(data, out);
 // the master ramps, for the game's own recolours (the risen dead in each area's colours)
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');

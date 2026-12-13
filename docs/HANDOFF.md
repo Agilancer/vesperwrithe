@@ -33,6 +33,12 @@ listed below.
 - The owner's two critics now are a 30-year pixel-art and animation veteran and a young hit-making metroidvania
   designer; both must approve before a merge.
 
+**Undercroft art added (14 December 2026): 10 backdrops, 10 props, 10 platforms.** Full manifest, file names, what each
+is good for and how to wire the backdrops: **`docs/UNDERCROFT_ART.md`** (read it before building the area). Props and
+ledge kinds are baked into the existing `deco_undercroft` and `tiles_undercroft` atlases and appear in generated
+Undercroft rooms by themselves; the ten 640 x 360 backdrops are baked to `assets/backdrops/undercroft_*.png` and are
+**not wired in yet**. The scene kit `tools/art/undercroft_kit.mjs` is reusable for other areas' backdrops.
+
 ### 0.0 The area-by-area rework (the owner's standing order, 13 December 2026)
 
 Rework every area in the order the player meets it: design, textures, assets, foes. **Per area: one review by the two
