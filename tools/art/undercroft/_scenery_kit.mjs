@@ -75,12 +75,16 @@ export function sack(img, cx, yb, w, h, o = {}) {
 }
 // a hung ham in a muslin cover or bare: a tapering lobe from the hock to the round, string wound round, a bone knuckle
 export function ham(img, cx, y, o = {}) {
-  const h = o.h ?? 20, hwM = o.w ?? 6, sh = new Shape(img.w, img.h), R = o.R || Wd, b = o.b ?? 2;
-  const P = [[0, 1.5], [2, 2], [Math.round(h * 0.3), hwM * 0.7], [Math.round(h * 0.55), hwM], [Math.round(h * 0.82), hwM * 0.9], [h - 1, hwM * 0.5], [h, 0.5]].map(([yy, w]) => [y + yy, w]);
+  const h = o.h ?? 24, hwM = o.w ?? 6, sh = new Shape(img.w, img.h), R = o.R || Wd, b = o.b ?? 2, top = y + 5;
+  const H = h - 5, P = [[0, 1.6], [Math.round(H * 0.12), 2.6], [Math.round(H * 0.3), hwM * 0.9], [Math.round(H * 0.5), hwM], [Math.round(H * 0.75), hwM * 0.92], [Math.round(H * 0.92), hwM * 0.6], [H, 0.8]].map(([yy, w]) => [top + yy, w]);
   sh.turn(cx, P, 1); render(img, sh, { 1: { R, b, mode: 'cyl', hi: 1 } });
-  for (let yy = Math.round(h * 0.22); yy < h - 2; yy += o.str ?? 5) for (let x = Math.round(cx - hwM); x < Math.round(cx + hwM); x++) if (sh.get(x, y + yy)) img.px(x, y + yy, idx(Lt, 3 + cylTone((x - cx + hwM) / (hwM * 2)) - 1));
-  if (o.fat !== false) for (let x = Math.round(cx - hwM); x < Math.round(cx + hwM); x++) if (sh.get(x, y + h - 3)) img.px(x, y + h - 3, W[x > cx ? 2 : 1]);
-  img.px(Math.round(cx) - 1, y - 1, Lt[3]); img.px(Math.round(cx), y - 1, Lt[4]);
+  if (o.cloth) { for (let yy = Math.round(H * 0.22); yy < H; yy++) for (let x = Math.round(cx - hwM); x < Math.round(cx + hwM); x++) if (sh.get(x, top + yy)) { const u = (x - cx + hwM) / (hwM * 2), f = Math.sin((x + yy * 0.3) / 2.2); img.px(x, top + yy, idx(GB, 3 + (u > 0.65 ? 1 : u < 0.2 ? -1 : 0) + (f > 0.5 ? 1 : f < -0.6 ? -1 : 0))); }
+    for (let yy = Math.round(H * 0.3); yy < H - 1; yy++) img.px(Math.round(cx) + 1, top + yy, GB[1]); }   // the stitched seam
+  else for (let x = Math.round(cx - hwM * 0.5); x < Math.round(cx + hwM * 0.5); x++) if (sh.get(x, top + Math.round(H * 0.84))) img.px(x, top + Math.round(H * 0.84), idx(R, b - 1));
+  for (const f of [0.2, 0.5]) { const yy = top + Math.round(H * f); for (let x = Math.round(cx - hwM - 1); x < Math.round(cx + hwM + 1); x++) if (sh.get(x, yy)) img.px(x, yy, idx(Lt, 3 + (x > cx ? 1 : 0))); }
+  // the bone shank above the hock, a twine loop over it
+  for (let j = 0; j < 5; j++) { img.px(Math.round(cx) - 1, y + j, Z.bone[2]); img.px(Math.round(cx), y + j, Z.bone[3]); }
+  img.px(Math.round(cx) - 1, y, Z.bone[1]); img.px(Math.round(cx) - 2, y + 3, Lt[3]); img.px(Math.round(cx) + 1, y + 3, Lt[4]); img.px(Math.round(cx) - 2, y + 1, Lt[3]); img.px(Math.round(cx) + 1, y + 1, Lt[4]);
   return sh;
 }
 // a cheese wheel, side-on: a flat cylinder; rind tone b of ramp R; optional wedge cut out showing the paste
@@ -141,11 +145,15 @@ export function staved(img, cx, y0, y1, hwTop, hwBot, o = {}) {
   for (const f of (o.hoops || [0.2, 0.8])) { const j0 = Math.round(y0 + f * H); for (let q = 0; q < (o.hh ?? 2); q++) { const j = j0 + q - y0; if (j < 0 || j >= H) continue; const hw = hwAt(j); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; img.px(x, y0 + j, idx(o.HR || I, 3 + cylTone((u + 1) / 2) - (q ? 1 : 0))); } } }
   return img;
 }
-// a dried fish hung by the tail: a forked tail at the top, a narrow wrist, a plump body, a gilled head with an eye at the foot
+// a split, flat dried fish hung by the tail: a forked tail, a flat body opened down the belly (ribs showing), a head with a thread hole
 export function fish(img, cx, y, len = 28, R = BR, b = 3) {
-  const bodyHw = (t) => (t < 0.1 ? 1 + t * 10 : t < 0.2 ? 2 : t < 0.5 ? 2 + (t - 0.2) * 8 : t < 0.8 ? 4.4 - (t - 0.5) * 3 : 3.4 - (t - 0.8) * 8);
-  for (let j = 0; j < len; j++) { const t = j / len; let hw = bodyHw(t) * (t < 0.1 ? 1 : 1.35); if (t < 0.1) { hw = 3.2 - t * 18; if (j < 2 && Math.abs(0) === 0) { } }
-    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - cx + hw) / (hw * 2 || 1); let tn = b + (u > 0.65 ? 1 : u < 0.25 ? -1 : 0) + (t > 0.28 && t < 0.62 && u < 0.42 ? 1 : 0); if (t < 0.1 && Math.abs(x - cx + 0.5) < 0.8 && j > 0) tn -= 2; if (t > 0.72 && t < 0.76) tn -= 2; img.px(x, y + j, idx(R, tn)); } }
-  img.px(Math.round(cx) - 1, y + Math.round(len * 0.86), R[0]); img.px(Math.round(cx), y + len - 1, R[1]);
-  for (let k = 0; k < 4; k++) img.px(Math.round(cx) + 1, y + Math.round(len * 0.32) + k * 3, idx(R, b - 1));
+  const hwAt = (j) => { const t = j / len; if (t < 0.12) return 3.4; if (t < 0.2) return 2; if (t < 0.55) return 2 + (t - 0.2) / 0.35 * 3.6; if (t < 0.82) return 5.6 - (t - 0.55) * 4; return 4.5 - (t - 0.82) * 12; };
+  for (let j = 0; j < len; j++) { const t = j / len, hw = Math.max(1.5, hwAt(j));
+    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - cx + hw) / (hw * 2);
+      if (t < 0.12 && Math.abs(x + 0.5 - cx) < 0.9 && j > 1 + Math.round(t * 6)) continue;   // the fork of the tail
+      let tn = b + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0);
+      if (t > 0.2 && t < 0.78 && Math.abs(x + 0.5 - cx) < hw * 0.32) tn = b - 2 + ((j % 3 === 0) ? 2 : 0);   // the opened belly and its rib stubs
+      if (t >= 0.82) tn = b + (u > 0.6 ? 1 : 0) - (j > len - 3 ? 1 : 0);
+      img.px(x, y + j, idx(R, tn)); } }
+  img.px(Math.round(cx) - 1, y + Math.round(len * 0.9), R[0]); img.px(Math.round(cx), y + Math.round(len * 0.9), R[0]); img.px(Math.round(cx) + 1, y + Math.round(len * 0.9) - 1, R[1]);
 }

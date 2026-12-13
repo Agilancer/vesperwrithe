@@ -7,7 +7,7 @@ function hamPair() {
   const img = new Img(46, 62);
   chainV(img, 8, 0, 8); chainV(img, 37, 0, 8); block(img, 2, 8, 42, 3, I, 3, { hi: 1 }); rivets(img, [[4, 9], [40, 9]]);
   for (const x of [13, 31]) { for (let y = 11; y < 16; y++) { img.px(x, y, Ea[3]); img.px(x + 1, y, Ea[4]); } img.px(x - 1, 14, I[4]); img.px(x - 1, 13, I[3]); }
-  ham(img, 14, 15, { h: 36, w: 9, R: Wd, b: 2 }); ham(img, 32, 15, { h: 32, w: 8, R: CP, b: 1, fat: true });
+  ham(img, 14, 15, { h: 38, w: 10, R: Wd, b: 2 }); ham(img, 32, 15, { h: 34, w: 9, R: Wd, b: 2, cloth: true });
   return done(img);
 }
 // strings of sausages looped over a rod, hung on two chains: the links tied with thread
@@ -99,7 +99,7 @@ function tackle() {
 function stockfish() {
   const img = new Img(56, 54);
   img.hline(0, 55, 3, Ea[3]); img.hline(0, 55, 4, Ea[4]); for (const x of [2, 53]) { for (let y = 0; y < 8; y++) img.px(x, y, I[3]); }
-  for (let k = 0; k < 5; k++) { const x = 6 + k * 10; for (let y = 5; y < 9; y++) img.px(x, y, Ea[3]); fish(img, x, 9, 30 + (k * 7) % 9, k % 2 ? E.bronze : W, k % 2 ? 3 : 1); }
+  for (let k = 0; k < 5; k++) { const x = 6 + k * 10; for (let y = 5; y < 9; y++) img.px(x, y, Ea[3]); fish(img, x, 9, [34, 26, 40, 30, 22][k], k % 2 ? E.bronze : W, k % 2 ? 3 : 1); }
   return done(img);
 }
 

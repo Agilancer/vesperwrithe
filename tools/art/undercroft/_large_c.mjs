@@ -11,12 +11,12 @@ function smokeRack() {
   rod(img, 16, 30, 30, 14, Wd, 3, 3); rod(img, 130, 30, 116, 14, Wd, 3, 3);
   // top rail: seven hams in cloth and bare, tied by hemp loops
   for (let k = 0; k < 7; k++) { const x = 20 + k * 18; for (let y = 14; y < 19; y++) { img.px(x, y, Ea[3]); img.px(x + 1, y, Ea[4]); }
-    ham(img, x, 18, { h: 28 + (k % 3) * 3, w: 7 + (k % 2), R: k % 3 === 0 ? CP : Wd, b: k % 3 === 0 ? 1 : 2 }); }
+    ham(img, x, 18, { h: 30 + (k % 3) * 3, w: 7 + (k % 2), R: Wd, b: 2, cloth: k % 3 === 0 }); }
   // middle rail: flitches of bacon (striped) and strings of sausages
   for (const x of [20, 46]) { for (let y = 62; y < 68; y++) { img.px(x + 4, y, Ea[3]); img.px(x + 5, y, Ea[4]); } for (let j = 0; j < 32; j++) for (let i = 0; i < 14; i++) { const stripe = (j % 8 < 3), edge = i < 2; img.px(x + i, 66 + j, edge ? W[2] : j < 2 ? Ea[3] : stripe ? idx(CP, 2 + (i > 9 ? 1 : 0)) : idx(Z.gut, 1 + (i > 9 ? 1 : 0))); } for (let j = 0; j < 32; j += 8) img.hline(x + 2, x + 12, 66 + j + 3, W[1]); }
   for (const [x, n] of [[78, 4], [88, 3], [98, 4], [108, 3], [118, 4]]) { for (let y = 62; y < 66; y++) { img.px(x + 2, y, Lt[3]); img.px(x + 3, y, Lt[4]); } for (let k = 0; k < n; k++) { const y0 = 65 + k * 9; for (let j = 0; j < 9; j++) for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 3, v = (j - 4) / 4.5; if (u * u + v * v * v * v > 1) continue; img.px(x + i, y0 + j, idx(CP, 1 + (u > 0.3 ? 2 : u > -0.2 ? 1 : 0))); } } }
   // low rail: stockfish and a hanging hare
-  for (let k = 0; k < 6; k++) { const x = 20 + k * 20; for (let y = 104; y < 109; y++) img.px(x, y, Ea[3]); fish(img, x, 108, 20 + (k * 5) % 6, E.bronze, 3 + (k % 2)); }
+  for (let k = 0; k < 6; k++) { const x = 20 + k * 20; for (let y = 104; y < 109; y++) img.px(x, y, Ea[3]); fish(img, x, 108, [24, 20, 27, 22, 26, 19][k], E.bronze, 3 + (k % 2)); }
   // the smoke pan: an iron tray of smouldering oak chips on two bricks, a bank of ash and ember, a bright coal
   for (const x of [38, 98]) block(img, x, 140, 18, 10, HL, 3); block(img, 28, 136, 100, 5, I, 3, { hi: 1 }); for (let x = 30; x < 126; x += 3) { const k = hash(x, 4); img.px(x, 135, k > 0.5 ? E.earth[2] : FL[0]); img.px(x + 1, 134, k > 0.7 ? FL[1] : E.earth[1]); }
   for (let x = 40; x < 118; x += 9) { img.px(x, 134, FL[2]); img.px(x + 1, 134, FL[1]); }
