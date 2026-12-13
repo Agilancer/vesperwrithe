@@ -1,7 +1,7 @@
 // The Cloister's surfaces, round three: 128 x 128 tiles (seamless both ways). Separate stones, each slab with its own veins that run on over the joints,
 // one hero inlay on plain flags, broken bonds and varied weathering. REPLACE overrides earlier keys; REMOVE drops keys.
 import { Img, hash, idx, E, Z, HP, MB, ST, HL, WD, GR, LF, VG, BZ, EA, SK } from './_surfaces_kit.mjs';
-export const N = 128;
+export let N = 128;
 export const REMOVE = ['labyrinth_inlay'];
 const GUT = Z.gut, SKIN = HP.skin;
 const M = (v) => ((Math.round(v) % N) + N) % N;
@@ -43,6 +43,17 @@ function ivy(im, pts, from, to, seed, sideOff = 3) {
 }
 function crackPath(x0, y0, ang, len, seed) { const pts = []; let x = x0, y = y0, a = ang; for (let k = 0; k < len; k++) { x += Math.cos(a); y += Math.sin(a); if (k % 4 === 0) a += (hash(k, seed, 1) - 0.5) * 0.9; pts.push([Math.round(x), Math.round(y)]); } return pts; }
 
+
+// a ribbon vein that thins at both ends, a lighter halo round it; drawn in its own layer (it ignores the joints)
+function ribbon(im, x, y, ang, len, seed, T, wmax = 2.4, drift = 0.05) {
+  let a = ang; for (let k = 0; k < len; k++) {
+    x += Math.cos(a); y += Math.sin(a); a += (hash(k >> 3, seed, 1) - 0.5) * drift * 2; const w = wmax * Math.pow(Math.sin((Math.PI * (k + 2)) / (len + 4)), 0.7), nx = -Math.sin(a), ny = Math.cos(a);
+    for (let d = -Math.ceil(w) - 2; d <= Math.ceil(w) + 2; d += 0.5) { const ad = Math.abs(d), c = ad <= w * 0.4 ? T[0] : ad <= w ? T[1] : ad <= w + 1.6 ? T[2] : null; if (c != null && (c === T[0] || c === T[1] || G(im, x + nx * d, y + ny * d) !== T[0])) P(im, x + nx * d, y + ny * d, c); }
+    if (k > len * 0.25 && k < len * 0.7 && hash(k, seed, 2) < 0.012 && !ribbon.busy) { ribbon.busy = 1; ribbon(im, x, y, a + (hash(k, seed, 3) < 0.5 ? 0.45 : -0.45), Math.round(len * 0.4), seed + k, T, wmax * 0.45, drift); ribbon.busy = 0; }
+  }
+}
+const ribs = (im, n, seed, T, o = {}) => { for (let k = 0; k < n; k++) ribbon(im, hash(k, seed, 1) * N, hash(k, seed, 2) * N, (o.dir ?? -0.5) + (hash(k, seed, 3) - 0.5) * (o.spread ?? 0.4), (o.lmin ?? 90) + hash(k, seed, 4) * (o.lmax ?? 70), seed * 5 + k, T, o.w ?? 2.4, o.drift ?? 0.05); };
+const BIG = [[44, [70, 58], 0], [40, [50, 78], 20], [44, [64, 64], 10]];
 const dd = (a, b) => Math.abs((a & 255) - (b & 255)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) + Math.abs(((a >> 16) & 255) - ((b >> 16) & 255));
 function calm(im, keepY) {
   const col = (a, b) => { let s = 0; for (let y = 0; y < N; y++) s += dd(im.d[y * N + M(a)], im.d[y * N + M(b)]); return s / N; };
@@ -54,32 +65,75 @@ function calm(im, keepY) {
   if (!rx && !ry) return im; const out = new Img(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) out.d[y * N + x] = im.d[M(y + ry) * N + M(x + rx)]; return out;
 }
 export const REPLACE = [
-  { k: 'carrara_ashlar', title: 'Carrara slabs, each with its own ribbons', kind: 'wall', paint() {
-    const { im } = slabs([[40, [80, 48], 0], [44, [48, 80], 30], [44, [64, 64], 12]], { R: MB, joint: 3, base: (id) => 6 + (id % 3 === 1 ? -1 : 0) });
-    scatter(im, 9, 3, [MB[3], MB[4]], { dir: -0.55, lmin: 50, lmax: 80, thick: true, wob: 0.35, spread: 0.6 });
-    scatter(im, 5, 4, [MB[4]], { dir: -0.35, spread: 1.0, lmin: 25, lmax: 45, wob: 0.3 });
+
+  { k: 'carrara_ashlar', title: 'Carrara slabs, long ribbon veins through the joints', kind: 'wall', paint() {
+    const { im } = slabs(BIG, { R: MB, joint: 3, base: (id) => 6 + (id % 3 === 1 ? -1 : 0) });
+    ribs(im, 7, 3, [MB[3], MB[4], MB[5]], { dir: -0.5, spread: 0.35, w: 2.6 }); ribs(im, 4, 4, [MB[4], MB[5], MB[5]], { dir: -0.4, spread: 0.5, w: 1.4, lmin: 60 });
     return im;
   } },
-  { k: 'giallo_slabs', title: 'Siena yellow slabs, their own brown veins', kind: 'wall', paint() {
-    const { im } = slabs([[44, [56, 72], 8], [40, [88, 40], 0], [44, [48, 80], 40]], { R: HL, joint: 1, base: (id) => 6 + (id % 2 ? 0 : 1) });
-    scatter(im, 10, 5, [HL[4], HL[5]], { dir: 0.9, spread: 0.8, lmin: 45, lmax: 80, thick: true, wob: 0.35 });
-    scatter(im, 6, 6, [HL[5]], { dir: 0.4, spread: 1.4, lmin: 20, lmax: 40, wob: 0.3 });
+  { k: 'giallo_slabs', title: 'Siena yellow slabs, brown ribbon veins through the joints', kind: 'wall', paint() {
+    const { im } = slabs([[44, [74, 54], 12], [40, [46, 82], 0], [44, [60, 68], 36]], { R: HL, joint: 1, base: (id) => 6 + (id % 2 ? 0 : 1) });
+    ribs(im, 7, 5, [HL[4], HL[5], HL[6]], { dir: 0.75, spread: 0.35, w: 2.6 }); ribs(im, 4, 6, [HL[5], HL[6], HL[6]], { dir: 0.65, spread: 0.5, w: 1.4, lmin: 60 });
     return im;
   } },
-  { k: 'rose_strata', title: 'Rose-beige marble slabs, fine parallel strata', kind: 'wall', paint() {
-    const W = field(14, { n: 3, maxf: 2 }), W2 = field(15, { n: 2, maxf: 3 });
-    const { im } = slabs([[44, [80, 48], 0], [40, [48, 80], 26], [44, [64, 64], 10]], { R: SKIN, joint: 1, base: (id) => 3,
-      vein: (x, y, id) => { const v = (y + 7 * W(x, y) + 2 * W2(x, y) + id * 3) / 5, fr = v - Math.floor(v); if (fr < 0.14) return GUT[3]; if (fr > 0.5 && fr < 0.6) return SKIN[4]; return null; } });
+  { k: 'rose_strata', title: 'Rose-beige marble slabs, wide soft diagonal bands', kind: 'wall', paint() {
+    const B = field(14, { n: 3, maxf: 3, dir: 0.7 }), W = field(15, { n: 2, maxf: 2 });
+    const { im } = slabs(BIG, { R: SKIN, joint: 1, base: () => 3,
+      vein: (x, y) => { const f = B(x, y) + 0.25 * W(x, y); return f > 0.38 ? SKIN[4] : f > 0.1 ? SKIN[3] : f > -0.25 ? GUT[3] : f > -0.5 ? SKIN[3] : SKIN[4]; } });
+    ribs(im, 5, 9, [GUT[2], GUT[3], SKIN[3]], { dir: -0.4, spread: 0.6, w: 0.9, lmin: 70 });
+    ribs(im, 3, 10, [MB[7], SKIN[4], SKIN[4]], { dir: -0.7, spread: 0.4, w: 0.8, lmin: 60 });
     return im;
   } },
-  { k: 'serpentine_net', title: 'Serpentine slabs, dark and light veins flowing', kind: 'wall', paint() {
-    const M1 = field(84, { n: 5, maxf: 5 });
-    const { im, list } = slabs([[48, [96, 32], 0], [40, [40, 88], 20], [40, [88, 40], 60]], { R: GR, joint: 0, base: () => 2,
-      vein: (x, y) => { const m = M1(x, y); return m > 0.35 ? GR[3] : m < -0.4 ? GR[1] : null; } });
-    scatter(im, 9, 8, [GR[4], GR[3]], { dir: 0.3, spread: 1.6, lmin: 45, lmax: 80, thick: true, wob: 0.4 });
-    scatter(im, 8, 9, [GR[0], GR[1]], { dir: -0.6, spread: 1.2, lmin: 40, lmax: 70, wob: 0.4 });
-    scatter(im, 4, 10, [MB[4]], { dir: 0.1, spread: 2, lmin: 15, lmax: 30, noFork: true });
-    for (const [x, y, w, h] of [[30, 12, 14, 9], [100, 70, 12, 10], [56, 104, 16, 8], [8, 76, 10, 12]]) { rect(im, x, y, w, h, (i, j) => idx(GR, 3 + (j === 0 ? 1 : 0) - (j === h - 1 ? 1 : 0))); for (let i = 0; i < w; i++) { P(im, x + i, y + h, GR[0]); } for (let j = 0; j < h; j++) P(im, x + w, y + j, GR[0]); vein(im, x + 1, y + 2 + (x % 3), 0.2, w - 3, x, [GR[4]], { noFork: true, wob: 0.3 }); }
+  { k: 'serpentine_net', title: 'Serpentine slabs, pale mottled veins on dark green', kind: 'wall', paint() {
+    const M1 = field(84, { n: 5, maxf: 7 });
+    const { im } = slabs([[48, [84, 44], 0], [40, [60, 68], 30], [40, [50, 78], 70]], { R: GR, joint: 0, base: (id) => 1 + (id % 2 ? 0 : 1) });
+    ribs(im, 8, 8, [GR[4], GR[3], GR[2]], { dir: 0.3, spread: 0.5, w: 2.2 });
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (G(im, x, y) === GR[4] && M1(x, y) > 0.2) P(im, x, y, GR[3]);
+    ribs(im, 5, 9, [GR[0], GR[1], GR[1]], { dir: 0.2, spread: 0.6, w: 1.6, lmin: 60 });
+    return im;
+  } },
+  { k: 'compass_rose_inlay', title: 'One great compass rose of many marbles on plain flags', kind: 'floor', size: 256, paint() {
+    const S = N / 128, im = canvas(MB, 6);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const fx = Math.floor(x / 64), fy = Math.floor(y / 64); if ((fx * 3 + fy * 5) % 4 === 1) P(im, x, y, MB[5]); else if ((fx + fy * 7) % 5 === 2) P(im, x, y, MB[7]); }
+    ribs(im, 5, 21, [MB[4], MB[5], MB[5]], { dir: 0.3, spread: 1.2, w: 1.2, lmin: 60 });
+    for (let k = 0; k < N; k++) for (const j of [0, 64, 128, 192]) { P(im, k, j, MB[3]); P(im, j, k, MB[3]); P(im, k, j + 1, MB[7]); P(im, j + 1, k, MB[7]); }
+    const MARB = [[MB, 7, 4], [HL, 6, 3], [GUT, 3, 1], [GR, 4, 1], [HL, 7, 4], [BZ, 5, 3], [ST, 6, 3]];
+    const mask = new Int16Array(N * N), cx = N / 2;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const dx = (x - cx + 0.5) / S, dy = (y - cx + 0.5) / S, r = Math.hypot(dx, dy); let th = Math.atan2(dy, dx); if (th < 0) th += 6.2832; let id = 0;
+      if (r > 56) continue;
+      if (r > 52) id = 100 + Math.floor(th / (6.2832 / 24)); else if (r > 50) id = 200; else if (r > 46) id = 300 + Math.floor((th + 0.13) / (6.2832 / 24)); else if (r > 45) id = 1;
+      else if (r > 17) { id = 2; for (const [nsp, L, wid, base] of [[16, 34, 0.55, 40], [8, 42, 0.85, 20], [4, 44, 1.05, 0]]) { const step = 6.2832 / nsp, k = Math.round(th / step), off = th - k * step; if (r < L && Math.abs(off) * r < wid * 3.4 * (1 - r / L) + 0.35) { id = 1000 + (base + ((k % nsp) + nsp) % nsp) * 2 + (off > 0 ? 1 : 0); break; } } }
+      else if (r > 15.5) id = 400; else { const k = Math.round(th / 0.7854), off = th - k * 0.7854; id = r < 4.5 ? 500 : (r < 14 && Math.abs(off) * r < 3.4 * (1 - r / 15) + 0.4) ? 600 + (((k % 8) + 8) % 8) * 2 + (off > 0 ? 1 : 0) : 3; }
+      mask[y * N + x] = id;
+    }
+    const col = (id, x, y) => { const lit = (x - cx) * 0.4 - (y - cx) * 0.5 > 0;
+      if (id >= 1000) { const s = (id - 1000) >> 1, side = (id - 1000) & 1, m = MARB[(s * 3 + (s >> 3)) % MARB.length]; return idx(m[0], side ? m[1] : m[2]); }
+      if (id >= 600) { const s = (id - 600) >> 1, side = (id - 600) & 1, m = MARB[(s + 2) % MARB.length]; return idx(m[0], side ? m[1] : m[2]); }
+      if (id >= 500) return BZ[4]; if (id === 400) return BZ[3];
+      if (id > 300) { const m = MARB[(id - 300) % 3 === 0 ? 2 : (id - 300) % 3 === 1 ? 3 : 4]; return idx(m[0], lit ? m[1] : m[1] - 1); }
+      if (id === 200) return BZ[4]; if (id >= 100) { const m = MARB[(id - 100) % 2 ? 1 : 0]; return idx(m[0], (id - 100) % 2 ? 2 : 7); }
+      if (id === 2) return MB[5]; if (id === 3) return MB[6]; return MB[1]; };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const id = mask[y * N + x]; if (id) P(im, x, y, col(id, x, y)); }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const id = mask[y * N + x]; if (!id) continue; const r = mask[y * N + M(x + 1)], d = mask[M(y + 1) * N + x]; if ((r !== id && r) || (d !== id && d) || !r || !d) P(im, x, y, MB[1]); }
+    return im;
+  } },
+  { k: 'bell_medallion_floor', title: 'A bronze bell in a laurel ring, once on plain flags', kind: 'floor', size: 256, paint() {
+    const S = N / 128, im = canvas(MB, 6), cx = N / 2;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const row = Math.floor(y / 64), xo = (x + (row % 2) * 32) % 64; if (y % 64 === 0) P(im, x, y, MB[3]); else if (y % 64 === 1) P(im, x, y, MB[7]); else if (xo === 0) P(im, x, y, MB[3]); else if (xo === 1) P(im, x, y, MB[7]); else if ((row * 3 + Math.floor((x + (row % 2) * 32) / 64)) % 4 === 1) P(im, x, y, MB[5]); }
+    ribs(im, 4, 33, [MB[4], MB[5], MB[5]], { dir: -0.4, spread: 1.2, w: 1.2, lmin: 60 });
+    const hw = (y) => y < 26 ? 3 + (y - 18) * 0.25 : y < 52 ? 5 + 14 * Math.sin(((y - 26) / 26) * 1.5708) : y < 90 ? 19 + 18 * Math.pow((y - 52) / 38, 2.1) : 37;
+    const inBell = (x, y) => { const X = (x + 0.5 - cx) / S, Y = (y + 0.5 - cx) / S + 64; return Y >= 18 && Y < 98 && Math.abs(X) < hw(Y); };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const X = (x + 0.5 - cx) / S, Y = (y + 0.5 - cx) / S + 64, r = Math.hypot(X, Y - 64);
+      if (r < 58 && r > 54) P(im, x, y, r > 56.5 ? MB[1] : MB[2]); else if (r <= 54) P(im, x, y, MB[(r > 50 && r < 53) ? 4 : (r > 53 ? 3 : 7)]);
+      if (inBell(x, y)) { const w = hw(Y), u = (X + w) / (2 * w); let c; if (Y >= 90) c = idx(MB, [1, 2, 3, 2][Math.min(3, Math.floor(u * 4))] + (Y < 91 ? 3 : 0)); else { const t = u < 0.12 ? 2 : u < 0.3 ? 3 : u < 0.55 ? 4 : u < 0.78 ? 5 : 6; c = idx(BZ, t); if ([58, 70, 80].some((yb) => Math.abs(Y - yb) < 0.55)) c = BZ[1]; } P(im, x, y, c); }
+      else if (Y >= 18 && Y < 98 && (inBell(x - 1, y) || inBell(x + 1, y))) P(im, x, y, MB[1]);
+      if (Math.abs(Y - 98) < 0.6 && Math.abs(X) < 37) P(im, x, y, BZ[5]);
+      const d2 = Math.hypot(X, Y - 106); if (d2 < 5.5) P(im, x, y, idx(MB, d2 > 4 ? 3 : X > 0 ? 7 : 6)); else if (d2 < 6.5 && Y > 100) P(im, x, y, MB[1]);
+      const d3 = Math.hypot(X, Y - 11); if (d3 < 8 && d3 > 5 && Y < 17) P(im, x, y, idx(BZ, d3 > 6.5 ? 5 : 3));
+    }
+    for (let k = 0; k < 80; k++) { const th = (k / 80) * 6.2832, r = 51.5 * S; leaf4(im, Math.round(cx + Math.cos(th) * r - 2), Math.round(cx + Math.sin(th) * r - 1), GR, k % 3 ? 3 : 2); }
     return im;
   } },
   { k: 'cracked_ivied_marble', title: 'Marble slabs split by two faults, ivy from the sill and the crack', kind: 'wall', paint() {
@@ -100,58 +154,6 @@ export const REPLACE = [
       for (let j = 0; j < L; j++) for (let i = 0; i < (j > L - 3 ? 1 : w); i++) shiftT(x + i + (j > L * 0.5 && hash(k, 4, 31) < 0.5 ? 1 : 0), y + j, -1); }
     for (let k = 0; k < 8; k++) { const sl = list[(k * 3 + 1) % list.length], L = 6 + Math.floor(hash(k, 5, 31) * 18), x = sl[0] + 2 + Math.floor(hash(k, 6, 31) * Math.max(1, sl[2] - L - 4)), y = sl[1] + 1;
       for (let i = 0; i < L; i++) { const hh = 1 + (Math.sin(i * 0.8 + k) > 0.3 ? 1 : 0) + (i % 5 < 2 ? 1 : 0); for (let j = 0; j < hh; j++) P(im, x + i, y + j, idx(GR, 2 + (j === 0 ? 1 : 0))); if (hash(i, k, 7) < 0.1) for (let j = 0; j < 5 + k % 6; j++) P(im, x + i, y + 3 + j, GR[1]); } }
-    return im;
-  } },
-  { k: 'compass_rose_inlay', title: 'One great compass rose of many marbles, plain flags round it', kind: 'floor', paint() {
-    const im = canvas(MB, 6), V = field(3, { n: 4, maxf: 5, dir: 0.4 });
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const fx = Math.floor(x / 64), fy = Math.floor(y / 64); if ((fx + fy * 2) % 3 === 1) P(im, x, y, MB[5]); }
-    scatter(im, 8, 21, [MB[5]], { dir: 0.3, spread: 1.6, lmin: 30, lmax: 55, noFork: true });
-    for (let k = 0; k < N; k++) for (const j of [0, 64]) { P(im, k, j, MB[3]); P(im, j, k, MB[3]); P(im, k, j + 1, MB[7]); P(im, j + 1, k, MB[7]); }
-    const MARB = [[MB, 7, 4], [HL, 6, 3], [GUT, 3, 1], [GR, 4, 1], [HL, 7, 4], [BZ, 5, 3], [ST, 6, 3]];
-    const mask = new Int16Array(N * N), cx = 64, cy = 64;
-    for (let y = 8; y < 120; y++) for (let x = 8; x < 120; x++) {
-      const dx = x - cx + 0.5, dy = y - cy + 0.5, r = Math.hypot(dx, dy); let th = Math.atan2(dy, dx); if (th < 0) th += 6.2832; let id = 0;
-      if (r > 56) continue;
-      if (r > 52) { id = 100 + Math.floor(th / (6.2832 / 24)); }
-      else if (r > 50) id = 200;
-      else if (r > 46) id = 300 + Math.floor((th + 0.13) / (6.2832 / 24));
-      else if (r > 45) id = 1;
-      else if (r > 17) {
-        id = 2;   // the disc, plain
-        for (const [nsp, L, wid, base] of [[16, 34, 0.55, 40], [8, 42, 0.85, 20], [4, 44, 1.05, 0]]) { const step = 6.2832 / nsp; const k = Math.round(th / step), off = th - k * step; if (r < L && Math.abs(off) * r < wid * 3.4 * (1 - r / L) + 0.35) { id = 1000 + (base + ((k % nsp) + nsp) % nsp) * 2 + (off > 0 ? 1 : 0); break; } }
-      } else if (r > 15.5) id = 400;
-      else { const k = Math.round(th / 0.7854), off = th - k * 0.7854; id = r < 4.5 ? 500 : (r < 14 && Math.abs(off) * r < 3.4 * (1 - r / 15) + 0.4) ? 600 + ((k % 8) + 8) % 8 * 2 + (off > 0 ? 1 : 0) : 3; }
-      mask[M(y) * N + M(x)] = id;
-    }
-    const col = (id, x, y) => { const dx = x - cx + 0.5, dy = y - cy + 0.5, lit = dx * 0.4 - dy * 0.5 > 0;
-      if (id >= 1000) { const s = (id - 1000) >> 1, side = (id - 1000) & 1, m = MARB[(s * 3 + (s >> 3)) % MARB.length]; return idx(m[0], side ? m[1] : m[2]); }
-      if (id >= 600) { const s = (id - 600) >> 1, side = (id - 600) & 1, m = MARB[(s + 2) % MARB.length]; return idx(m[0], side ? m[1] : m[2]); }
-      if (id >= 500) return BZ[4]; if (id === 400) return BZ[3]; if (id === 300 || id > 300) { const m = MARB[(id - 300) % 3 === 0 ? 2 : (id - 300) % 3 === 1 ? 3 : 4]; return idx(m[0], lit ? m[1] : m[1] - 1); }
-      if (id === 200) return BZ[4]; if (id >= 100) { const m = MARB[(id - 100) % 2 ? 1 : 0]; return idx(m[0], (id - 100) % 2 ? 2 : 7); }
-      if (id === 2) return MB[5]; if (id === 3) return MB[6]; return MB[1]; };
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const id = mask[y * N + x]; if (id) P(im, x, y, col(id, x, y)); }
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const id = mask[y * N + x]; if (!id) continue; const r = mask[y * N + M(x + 1)], d = mask[M(y + 1) * N + x]; if ((r !== id && r) || (d !== id && d)) { if ((id >= 1000 && r < 1000 && r !== 2) || false) continue; P(im, x, y, MB[1]); } else if ((!r && !mask[y * N + M(x - 1)]) || !d) P(im, x, y, MB[1]); }
-    return im;
-  } },
-  { k: 'bell_medallion_floor', title: 'A bronze bell inlaid in a laurel ring on pale flags', kind: 'floor', paint() {
-    const im = canvas(MB, 6);
-    for (let k = 0; k < N; k++) { for (const j of [0, 42, 86]) { P(im, k, j, MB[3]); P(im, k, j + 1, MB[7]); } }
-    for (const [y0, y1, off] of [[1, 42, 0], [43, 86, 21], [87, 128, 8]]) for (let j = y0; j < y1; j++) for (const xj of [off, off + 43, off + 85]) { P(im, xj, j, MB[3]); P(im, xj + 1, j, MB[7]); }
-    scatter(im, 6, 33, [MB[5]], { dir: -0.4, spread: 1.6, lmin: 25, lmax: 45, noFork: true });
-    const cx = 64, cy = 64;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = Math.hypot(x - cx + 0.5, y - cy + 0.5); if (r < 58 && r > 54) P(im, x, y, r > 56.5 ? MB[1] : MB[2]); if (r <= 54 && r > 0) { P(im, x, y, MB[(r > 50 && r < 53) ? 4 : 7]); } }
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = Math.hypot(x - cx + 0.5, y - cy + 0.5); if (r <= 54 && r > 53) P(im, x, y, MB[3]); if (r > 49.5 && r < 50.5) P(im, x, y, MB[3]); }
-    // laurel: leaves along the ring
-    for (let k = 0; k < 40; k++) { const th = (k / 40) * 6.2832, r = 51.5; leaf4(im, Math.round(cx + Math.cos(th) * r - 2), Math.round(cy + Math.sin(th) * r - 1), GR, k % 3 ? 3 : 2); }
-    // the bell: crown, shoulders, waist, flaring skirt, a lip band
-    const hw = (y) => y < 26 ? 3 + (y - 18) * 0.25 : y < 52 ? 5 + 14 * Math.sin(((y - 26) / 26) * 1.5708) : y < 90 ? 19 + 18 * Math.pow((y - 52) / 38, 2.1) : 37;
-    for (let y = 18; y < 98; y++) { const w = hw(y); for (let x = Math.round(cx - w); x < Math.round(cx + w); x++) { const u = (x + 0.5 - (cx - w)) / (2 * w); let t = u < 0.12 ? 2 : u < 0.3 ? 3 : u < 0.55 ? 4 : u < 0.78 ? 5 : 6; if (y >= 90) t = u < 0.1 ? 0 : u < 0.5 ? 1 : 2; P(im, x, y, y >= 90 ? idx(MB, [1, 2, 3, 2][Math.min(3, Math.floor(u * 4))] + (y === 90 ? 3 : 0)) : idx(BZ, t - (Math.floor(y / 14) % 2 ? 0 : 0))); } }
-    for (const yb of [58, 70, 80]) for (let x = Math.round(cx - hw(yb)); x < Math.round(cx + hw(yb)); x++) P(im, x, yb, BZ[1]);
-    for (let x = Math.round(cx - 37); x < Math.round(cx + 37); x++) { P(im, x, 98, MB[1]); P(im, x, 97, BZ[5]); }
-    for (let i = -33; i <= 33; i += 6) { P(im, cx + i, 94, MB[7]); P(im, cx + i + 1, 94, MB[7]); }
-    for (let y = 2; y < 18; y++) for (let x = cx - 4; x < cx + 4; x++) { const d = Math.hypot(x + 0.5 - cx, y - 9); if (d < 8 && d > 5 && (x - cx) * (y - 9) < 100 && y < 16) P(im, x, y, idx(BZ, d > 6.5 ? 5 : 3)); }
-    for (let y = 100; y < 112; y++) for (let x = cx - 6; x < cx + 6; x++) { const d = Math.hypot(x + 0.5 - cx, y - 106); if (d < 5.5) P(im, x, y, idx(MB, d > 4 ? 3 : x > cx ? 7 : 6)); }
-    for (let y = 18; y < 98; y++) { const w = hw(y); P(im, Math.round(cx - w) - 1, y, MB[1]); P(im, Math.round(cx + w), y, MB[1]); }
     return im;
   } },
   { k: 'cracked_mosaic', title: 'Mosaic roundel in 4 px tesserae, offset rows, a fault through it', kind: 'floor', paint() {
@@ -199,4 +201,4 @@ export const REPLACE = [
     return im;
   } },
 ];
-for (const it of REPLACE) { const p = it.paint; it.paint = () => calm(p.call(it), it.kind === 'stair'); }
+for (const it of REPLACE) { const p = it.paint; it.paint = () => { N = it.size || 128; const r = calm(p.call(it), it.kind === 'stair' || !!it.size); N = 128; return r; }; }
