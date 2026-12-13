@@ -84,13 +84,15 @@ export function partB() {
     for (let x = 6; x < W - 6; x++) { img.px(x, 18, Wd[2]); img.px(x, 19, Wd[0]); }
   }));
   k.push(mk('haybale', 'Straw bales, twine-tied', 28, OL, (img, n, W, T) => {
-    const S = [Rg[1], Rg[2], Rg[3], Z.ragB[3]];
-    for (let y = 0; y < 28; y++) for (let x = 0; x < W; x++) { const seam = y === 13 || y === 14; let c = seam ? Rg[0] : (hash(x >> 1, y >> 0, 3) < 0.35 ? Rg[1] : hash((x + y) >> 2, y, 9) < 0.4 ? Rg[3] : Rg[2]); img.px(x, y, c); }
-    for (let x = 0; x < W; x++) { img.px(x, 0, Rg[3]); img.px(x, 1, hash(x >> 1, 1, 2) < 0.5 ? Rg[3] : Rg[2]); }
-    // loose stalks standing proud of the edges, tan and lit
-    for (let y = 2; y < 28; y += 3) for (let x = 0; x < W; x += 1) if (hash(x, y, 17) < 0.07) { img.px(x, y, Rg[3]); img.px(x + 1, y, Rg[3]); }
-    T((x0) => { for (const dx of [4, 11]) for (let y = 0; y < 28; y++) if (y !== 13 && y !== 14) { img.px(x0 + dx, y, Wd[3]); img.px(x0 + dx + 1, y, Wd[1]); } });
-    for (const x of [0, W - 1]) for (let y = 1; y < 28; y++) img.px(x, y, Rg[0]);
+    // horizontal straw strokes in three tans, each a run of 3 to 7 px
+    for (let y = 0; y < 28; y++) { let x = -((y * 5) % 7); while (x < W) { const L = 3 + Math.floor(hash(x, y, 5) * 5), t = hash(x, y, 7); const c = t < 0.3 ? Rg[2] : t < 0.75 ? Rg[3] : Rg[1]; for (let i = 0; i < L; i++) img.px(x + i, y, y % 4 === 3 ? Rg[1] : c); x += L; } }
+    for (let y = 13; y < 15; y++) for (let x = 0; x < W; x++) img.px(x, y, Rg[0]);
+    // the top row: a pale straw line, with the second row shaded under it; corners worn dark
+    for (let x = 0; x < W; x++) { img.px(x, 0, Z.bone[3]); img.px(x, 1, Rg[3]); }
+    img.px(0, 1, Rg[1]); img.px(1, 2, Rg[1]); img.px(W - 1, 1, Rg[1]); img.px(W - 2, 2, Rg[1]);
+    // two dark twine bands per bale, tied round both bales
+    T((x0) => { for (const dx of [4, 11]) for (let y = 1; y < 28; y++) if (y !== 13 && y !== 14) { img.px(x0 + dx, y, Wd[0]); img.px(x0 + dx + 1, y, Wd[1]); } });
+    for (const x of [0, W - 1]) for (let y = 2; y < 28; y++) img.px(x, y, Rg[0]);
   }));
   return k;
 }

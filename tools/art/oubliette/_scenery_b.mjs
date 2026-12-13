@@ -54,14 +54,14 @@ function stalactites() {
   return done(img);
 }
 function cobweb() {
-  const w = 36, h = 38, img = new Img(w, h), C = (x, y, c) => img.px(x, y, c);
-  img.rect(0, 0, w, 3, DP[2]); img.hline(0, w - 1, 3, DP[0]); img.rect(0, 0, 3, 8, DP[2]);
+  const w = 30, h = 30, img = new Img(w, h), C = (x, y, c) => img.px(x, y, c);
+  img.rect(0, 0, w, 2, DP[2]); img.rect(0, 0, 2, h, DP[2]); img.hline(0, w - 1, 2, DP[0]); for (let y = 0; y < h; y++) C(2, y, DP[0]);
   const P = MS[3], Q = MS[2];
-  img.line(3, 3, 35, 3, P); img.line(3, 3, 3, 30, Q); // the two anchor strands along the ceiling and the wall
-  const R = [[34, 4], [24, 22], [8, 34]]; for (const [x, y] of R) img.line(3, 3, x, y, P);
-  const pt = (k, r) => [3 + (R[k][0] - 3) * r, 3 + (R[k][1] - 3) * r];
-  for (const r of [0.45, 0.8]) for (let k = 0; k < 2; k++) { const [ax, ay] = pt(k, r), [bx, by] = pt(k + 1, r), mx = (ax + bx) / 2 - 3, my = (ay + by) / 2 - 3; for (let s = 0; s <= 14; s++) { const t = s / 14; C(Math.round((1 - t) * (1 - t) * ax + 2 * (1 - t) * t * mx + t * t * bx), Math.round((1 - t) * (1 - t) * ay + 2 * (1 - t) * t * my + t * t * by), Q); } }
-  img.px(6, 6, Bn[4]); img.px(7, 6, Bn[3]);
+  img.line(2, 2, 29, 2, P); img.line(2, 2, 2, 29, P); // anchor strands along ceiling and wall
+  const R = [[28, 8], [24, 16], [16, 24], [8, 28]]; for (const [x, y] of R) img.line(2, 2, x, y, Q);
+  const pt = (k, r) => [2 + (R[k][0] - 2) * r, 2 + (R[k][1] - 2) * r];
+  for (const r of [0.4, 0.7, 1.0]) for (let k = 0; k + 1 < R.length; k++) { if (r === 1.0 && k === 2) continue; const [ax, ay] = pt(k, r), [bx, by] = pt(k + 1, r), mx = (ax + bx) / 2 - 2.5 * r, my = (ay + by) / 2 - 2.5 * r; for (let s = 0; s <= 12; s++) { const t = s / 12; C(Math.round((1 - t) * (1 - t) * ax + 2 * (1 - t) * t * mx + t * t * bx), Math.round((1 - t) * (1 - t) * ay + 2 * (1 - t) * t * by * 0 + 2 * (1 - t) * t * my + t * t * by), r > 0.5 ? Q : P); } }
+  for (const [x, y] of [[5, 5], [6, 5], [5, 6]]) C(x, y, Bn[4]);
   return done(img);
 }
 function boneChime() {

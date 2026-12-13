@@ -23,11 +23,12 @@ function brokenShackle() { // a cuff with its pin sprung and a link torn open
   for (let x = 1; x < 21; x++) over(img, x, 12, DP[1]); glint(img, 5, 1, 3, I[5]);
   return done(img);
 }
-function chamberPot() { // a squat round pot, flared rim, one loop handle
-  const w = 18, h = 14, img = new Img(w, h), sh = new Shape(w, h);
-  sh.turn(7, [[1, 5.8], [3, 5], [5, 6.2], [9, 7], [12, 6.2], [14, 4.8]], 1); render(img, sh, { 1: cyl(I, 3) });
-  img.hline(1, 13, 1, I[5]); for (let x = 3; x < 12; x++) img.px(x, 2, DP[0]);
-  ringI(img, 14.2, 7, 1.4, 3.5, I, 3, { a0: -2.0, a1: 2.0 }); for (let x = 3; x < 6; x++) over(img, x, 6, I[5]); for (let x = 3; x < 12; x++) over(img, x, 10, I[1]);
+function chamberPot() { // a squat round clay pot, rim wider than the body, one loop handle
+  const w = 22, h = 14, img = new Img(w, h);
+  for (let y = 3; y < 13; y++) { const v = (y - 3) / 9, hw = 7.2 * Math.sqrt(1 - Math.pow((v - 0.45) / 0.62, 2)) + (y < 5 ? 0.3 : 0); for (let x = Math.round(9 - hw); x < Math.round(9 + hw); x++) { const u = (x - (9 - hw)) / (2 * hw); img.px(x, y, idx(Ea, 4 + (u > 0.68 ? 1 : u < 0.22 ? -1 : 0) - (y > 10 ? 1 : 0))); } }
+  for (let x = 1; x < 17; x++) { img.px(x, 1, Ea[x > 9 ? 5 : 4]); img.px(x, 2, Ea[x > 9 ? 3 : 2]); } for (let x = 3; x < 15; x++) img.px(x, 0, DP[0]);
+  for (let x = 4; x < 7; x++) over(img, x, 6, Ea[5]); ringI(img, 17.5, 7, 1.3, 3.4, Ea, 3, { a0: -2.0, a1: 2.0 });
+  for (let x = 3; x < 15; x++) over(img, x, 12, Ea[1]);
   return done(img);
 }
 function breadTray() { // an oak tray with a heel of black bread, a tin cup of water, a spoon

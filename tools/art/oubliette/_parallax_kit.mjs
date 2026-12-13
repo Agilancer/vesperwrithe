@@ -137,11 +137,13 @@ export function lantern(T, x, y, o = {}) { const len = o.len ?? 12; if (len > 0)
   for (let j = 0; j < 8; j++) for (let i = -2; i <= 3; i++) { const edge = i === -2 || i === 3 || j === 7; T.px(x + i, y + 2 + j, edge ? at(Ir, 1.6 + (i === 3 ? 1.2 : 0)) : o.lit === false ? at(Dp, 1) : at(Fl, 2 + (i >= 0 && i <= 1 && j > 1 && j < 6 ? 1.6 : 0.6))); }
   T.rect(x - 2, y + 9, 6, 1, at(Ir, 1.4)); return [x + 0.5, y + 5]; }
 // a wall torch: iron bracket, a wrapped pitch head, a standing flame. Returns the flame centre.
-export function torch(T, x, y, o = {}) { const h = o.h ?? 12;
-  for (let j = 0; j < 20; j++) { T.px(x, y + 8 + j, at(Ir, 2)); T.px(x + 1, y + 8 + j, at(Ir, 3)); }
-  for (let j = 0; j < 9; j++) { const hw = 3 - (j > 6 ? 1 : 0); for (let i = -hw; i <= hw; i++) T.px(x + i + 1, y + j, at(Rg, 1.4 + (i > 0 ? 1.2 : i < -1 ? -0.8 : 0.2) + (j % 3 === 0 ? -0.8 : 0))); }
-  strap(T, x - 3, y + 2, x + 5, y + 3, Ir, 3); strap(T, x - 3, y + 6, x + 5, y + 7, Ir, 2.6); bolt(T, x - 1, y + 22, Ir, 3.4);
-  flameT(T, x + 1, y, h); return [x + 1, y - h * 0.45]; }
+export function torch(T, x, y, o = {}) { const h = o.h ?? 9;
+  for (let j = 0; j < 12; j++) { const hw = j < 2 ? 2 + j : j > 9 ? 3 : 4; for (let i = -hw; i <= hw; i++) { const band = j % 4 === 3; T.px(x + i + 1, y + j, j < 2 ? at(Dp, 0) : band ? at(Rg, 0.2) : at(Lt, 0.8 + (i > 1 ? 1.2 : i < -2 ? -0.6 : 0.3) + (j > 7 ? -0.3 : 0))); } }
+  for (let j = 12; j < 16; j++) { const hw = 6 - (j - 12); for (let i = -hw; i <= hw; i++) T.px(x + i + 1, y + j, at(Ir, 2.2 + (i > 1 ? 1.2 : i < -2 ? -0.8 : 0))); } T.rect(x - 5, y + 12, 13, 1, at(Ir, 3.6));
+  for (let j = 16; j < 30; j++) { T.px(x, y + j, at(Ir, 1.8)); T.px(x + 1, y + j, at(Ir, 2.8)); }
+  bar(T, x - 9, y + 26, x + 1, y + 22, 3, Ir, 2.4); bar(T, x - 9, y + 30, x, y + 24, 2, Ir, 2.2); T.rect(x - 11, y + 22, 3, 10, at(Ir, 2.6)); bolt(T, x - 11, y + 24, Ir, 3.4);
+  for (let j = 0; j < h; j++) { const t = j / h, hw = Math.max(0, Math.round(3 * Math.sin(Math.pow(1 - t, 0.75) * Math.PI * 0.5) - t * 1.2)); for (let i = -hw; i <= hw; i++) { const d = Math.abs(i) / Math.max(1, hw); T.px(x + 1 + i, y - 1 - j, at(Fl, d < 0.4 && t < 0.55 ? 3 : d < 0.8 && t < 0.8 ? 2.2 : 1.2)); } }
+  return [x + 1, y - 3]; }
 // a flame: wide at the base, a point on top, hard bands
 export function flameT(T, cx, yb, h, w = 3) { for (let j = 0; j < h; j++) { const t = j / h, hw = Math.max(0, Math.round(w * Math.sin(Math.pow(1 - t, 0.75) * Math.PI * 0.5) * (t < 0.15 ? 0.7 : 1) - t * 1.2)); for (let i = -hw; i <= hw; i++) { const d = Math.abs(i) / Math.max(1, hw), band = d < 0.35 && t < 0.6 ? 4 : d < 0.7 && t < 0.8 ? 3 : t < 0.9 ? 2 : 1; T.px(cx + i, yb - 1 - j, at(Fl, band - (j > h - 3 ? 0.5 : 0))); } } }
 // a gibbet cage (side-on): a body-shaped cage of vertical iron bars and hoops: head ring, shoulders wider, waist, a foot plate.
