@@ -1477,3 +1477,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **bellmourn** — ChatGPT review. Dimmed bright shelf squares and strapped cargo into the rack. Keep the bells above the cargo.
 * **road** — ChatGPT review. Added a timber waymarker and seated the lintel on three capped posts. Leave the crosspiece visible.
 * **hall** — ChatGPT review. Replaced the empty hoop with a rayed sun and central seal. Frame the central aisle with the dim variant.
+* **library** — ChatGPT review. Carried the bookcase sides to the floor and lowered distant gilt. Keep the uprights visible.
