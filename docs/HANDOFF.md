@@ -1472,3 +1472,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **tanners** — ChatGPT review. Stretched a shaped hide between laced uprights and grounded the masonry. Place the frame at wall height.
 * **magesrise** — ChatGPT review. Set a diamond rune across divided violet glass. Use the dimmer panes at depth.
 * **dukesrow** — ChatGPT review. Worked local heraldry into the central medallion. Keep the cloth clear of the floor.
+* **approach** — ChatGPT review. Replaced bright glass with dark stone and red mineral veins. Keep the masonry behind the standards.
