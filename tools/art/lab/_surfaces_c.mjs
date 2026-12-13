@@ -44,7 +44,7 @@ export const PART_C = [
       for (let x = 0; x < 64; x++) P(im, x0 + x, y0 + 31, ST[0]); for (let y = 0; y < 32; y++) { P(im, x0, y0 + y, ST[0]); P(im, x0 + 1, y0 + y, ST[3]); } }
     const run = (x, y, len, sd) => { let ax = x, ay = y; for (let s = 0; s < len; s++) { ay += 1; ax += hash(s, sd, 3) < 0.3 ? (hash(s, sd, 4) < 0.5 ? -1 : 1) : 0; P(im, ax, ay, ST[5]); P(im, ax + 1, ay, ST[4]); if (hash(s, sd, 5) < 0.12) P(im, ax - 1, ay, ST[3]); if (s > 5 && hash(s, sd, 6) < 0.07) run(ax, ay, len - s - 3, sd + s); } for (let k = 0; k < 4; k++) { P(im, ax - 1 + k, ay + 1, ST[3]); P(im, ax + (k % 3), ay + 2, ST[1]); } };
     [[10, 4, 34], [46, 8, 22], [80, 2, 40], [110, 12, 26], [26, 70, 36], [64, 66, 28], [96, 74, 30], [4, 100, 22], [120, 96, 20]].forEach(([x, y, l], n) => run(x, y, l, n * 7));
-    for (const [cx, cy, c, t] of [[50, 78, GN, 1.4], [96, 18, SL, 1.1], [14, 108, GN, 1.2], [100, 100, GV, 1.6]]) { blot(im, cx, cy, 16, 9, cx, (x, y, e) => { if (e > 0.55) lift(im, x, y, -1); else P(im, x, y, idx(c, t + (e < 0.3 ? 0.8 : 0))); }, 0.3); }
+    for (const [cx, cy, c, t] of [[50, 78, GN, 1.4], [96, 18, SL, 1.1], [14, 108, GN, 1.2], [100, 100, GV, 1.6]]) { blot(im, cx, cy, 16, 9, cx, (x, y, e) => { if (e > 0.55) lift(im, x, y, -1); else P(im, x, y, idx(c, t + (e < 0.3 ? 0.8 : 0))); }, 0.12); }
     return im;
   } },
   // 20. grating over a drain: flat bronze bars on edge with cross-ties, dark below with a green gleam of water
@@ -89,7 +89,7 @@ export const PART_C = [
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(ST, 2.5 + F(x, y) * 0.8));
     for (const y0 of [0, 32]) { for (let x = 0; x < S; x++) { const w = (x * 5 + y0) % 17 < 1 ? 0 : 0; P(im, x, y0, ST[6]); P(im, x, y0 + 1, ST[5]); P(im, x, y0 + 2, ST[4]); P(im, x, y0 + 3, ST[3]); P(im, x, y0 + 4, ST[2]); P(im, x, y0 + 5, ST[1]); P(im, x, y0 + 6, ST[0]); }
       for (let x = 3; x < S; x += 8) { P(im, x, y0 + 9, ST[5]); P(im, x + 1, y0 + 9, ST[3]); P(im, x, y0 + 10, ST[1]); } }
-    for (const [cx, cy, rx, ry, sd] of [[16, 18, 14, 7, 1], [44, 52, 15, 7, 2]]) blot(im, cx, cy, rx, ry, sd, (x, y, e, dx, dy) => P(im, x, y, e > 0.8 ? ST[1] : idx(IC, 1.2 + (dy < -ry * 0.3 && e > 0.3 ? 0.8 : 0) + (e < 0.4 ? -0.5 : 0))), 0.3); // standing water: a sheen band along its far edge
+    for (const [cx, cy, rx, ry, sd] of [[16, 18, 14, 7, 1], [44, 52, 15, 7, 2]]) blot(im, cx, cy, rx, ry, sd, (x, y, e, dx, dy) => P(im, x, y, e > 0.8 ? ST[1] : idx(IC, 1.2 + (dy < -ry * 0.3 && e > 0.3 ? 0.8 : 0) + (e < 0.4 ? -0.5 : 0))), 0.1); // standing water: a sheen band along its far edge
     
     for (let x = 0; x < S; x++) if (hash(x >> 2, 3, 5) < 0.6) { P(im, x, 14, BN[1]); P(im, x, 13, BN[0]); }
     return im;
@@ -103,7 +103,7 @@ export const PART_C = [
       for (let y = 0; y < U; y++) for (let x = 0; x < U; x++) { const px = u * U + x, py = v * U + y; let t = R[1];
         const topEdge = o === 'h' ? y === 0 : (y === 0 && half === 0), botEdge = o === 'h' ? y === U - 1 : (y === U - 1 && half === 1), left = o === 'h' ? (x === 0 && half === 0) : x === 0, right = o === 'h' ? (x === U - 1 && half === 1) : x === U - 1;
         if (topEdge) t += 1.2; if (right) t += 0.8; if (botEdge || left) t = 0.2; P(im, px, py, idx(R[0], t)); } }
-    for (const [cx, cy, rx, ry, c, t, sd] of [[16, 44, 15, 9, SL, 1.6, 1], [50, 14, 13, 8, GN, 2.0, 2], [48, 52, 12, 8, GV, 2.2, 3]]) { blot(im, cx, cy, rx, ry, sd, (x, y, e, dx, dy) => { const g = G(im, x, y); if (g !== DP[0] && g !== EA[0]) P(im, x, y, idx(c, t + (e < 0.4 ? 0.6 : 0) - (dy > ry * 0.3 ? 0.8 : 0))); }, 0.32); }
+    for (const [cx, cy, rx, ry, c, t, sd] of [[16, 44, 15, 9, SL, 1.6, 1], [50, 14, 13, 8, GN, 2.0, 2], [48, 52, 12, 8, GV, 2.2, 3]]) { blot(im, cx, cy, rx, ry, sd, (x, y, e, dx, dy) => { const g = G(im, x, y); if (g !== DP[0] && g !== EA[0]) P(im, x, y, idx(c, t + (e < 0.4 ? 0.6 : 0) - (dy > ry * 0.3 ? 0.8 : 0))); }, 0.13); }
     return im;
   } },
 ];

@@ -7,26 +7,26 @@ const steps = (im, fn) => { for (let n = 0; n < 4; n++) fn(n * 16, n); };
 export const CEIL = [
   // 25. a sooted groin vault, seen from below: four webs of coursed brick meeting in diagonal ribs, a bronze boss at the crown, the black of the smoke gathered at the middle
   { k: 'sooted_groin_vault', title: 'Sooted groin vault, ribs and a bronze boss', kind: 'ceiling', paint() {
-    const S = 128, im = mkI(S, EA, 1), C = 64;
-    for (let cj = 0; cj < 2; cj++) for (let ci = 0; ci < 2; ci++) { const x0 = ci * C, y0 = cj * C, hh = hash(ci, cj, 3);
+    const S = 256, im = mkI(S, EA, 1), C = 64;
+    for (let cj = 0; cj < 4; cj++) for (let ci = 0; ci < 4; ci++) { const x0 = ci * C, y0 = cj * C, hh = hash(ci, cj, 3);
       for (let v = 0; v < C; v++) for (let u = 0; u < C; u++) { const d1 = Math.abs(u - v) * 0.7071, d2 = Math.abs(u + v - 63) * 0.7071, rib = Math.min(d1, d2), top = v < u && v < 63 - u, bot = v > u && v > 63 - u, left = u < v && u < 63 - v;
         let c; if (rib < 3.2) { const t = 3 + (rib < 0.9 ? 1 : rib > 2.4 ? -1 : 0) + ((u + v) % 2 ? 0 : 0) + (d1 < d2 ? (u > v ? 0.6 : -0.4) : (u + v < 63 ? 0.6 : -0.4)); c = idx(HL, t - 0.6); }
         else { const horiz = top || bot, k = horiz ? v : u, along = horiz ? u : v, course = (k / 8) | 0, j = (along + (course % 2) * 8) % 16; const joint = k % 8 === 0 || j === 0; let t = 2.2 + hash(course * 7 + ((along + (course % 2) * 8) / 16 | 0), ci + cj * 2 + horiz * 5, 4) * 1.3; if (joint) t = 0.4; else if (k % 8 === 1) t += 0.6; c = idx(EA, t); }
         P(im, x0 + u, y0 + v, c); }
       for (let a = 0; a < C; a++) for (const e of [0, 1, 2]) { P(im, x0 + a, y0 + e, idx(HL, 3.4 - e * 0.8)); P(im, x0 + a, y0 + C - 1 - e, idx(HL, 1.6 - e * 0.4)); P(im, x0 + e, y0 + a, idx(HL, 1.6 - e * 0.4)); P(im, x0 + C - 1 - e, y0 + a, idx(HL, 3.4 - e * 0.8)); } // the wall ribs round the bay
-      for (let v = 0; v < C; v++) for (let u = 0; u < C; u++) { const d = Math.hypot(u - 31.5, v - 31.5); const dep = d < 12 ? 3 : d < 20 ? 2 : d < 30 ? (hh < 0.5 ? 1 : 0) : 0; if (dep) lift(im, x0 + u, y0 + v, -dep); } // smoke gathers at the crown
-      disc(im, x0 + 32, y0 + 32, 6, (l, d) => idx(BZ, 2.4 + (d > 0.8 ? -1.2 : 0) + (l > 0.3 ? 1.6 : l < -0.4 ? -0.8 : 0))); P(im, x0 + 31, y0 + 31, BZ[1]); P(im, x0 + 32, y0 + 31, BZ[1]); P(im, x0 + 31, y0 + 32, BZ[1]); } // the boss: a bell-shaped bronze stop with a dark clapper hole
+      for (let v = 0; v < C; v++) for (let u = 0; u < C; u++) { const d = Math.hypot(u - 31.5, v - 31.5); const dep = d < 12 ? 2 + (hh < 0.5 ? 1 : 0) : d < 20 ? 1 + (hh < 0.3 ? 1 : 0) : d < 30 ? (hh < 0.5 ? 1 : 0) : 0; if (dep) lift(im, x0 + u, y0 + v, -dep); } // smoke gathers at the crown
+      if (hh > 0.12) disc(im, x0 + 32, y0 + 32, 6, (l, d) => idx(BZ, 2.4 + (d > 0.8 ? -1.2 : 0) + (l > 0.3 ? 1.6 : l < -0.4 ? -0.8 : 0))); if (hh > 0.12) { P(im, x0 + 31, y0 + 31, BZ[1]); P(im, x0 + 32, y0 + 31, BZ[1]); P(im, x0 + 31, y0 + 32, BZ[1]); } } // the boss: a bell-shaped bronze stop with a dark clapper hole
     return im;
   } },
   // 26. a copper-sheeted ceiling: sheets lapped and riveted to iron ribs, verdigris seeping from the laps in long runs
   { k: 'copper_rib_plate', title: 'Copper sheeting on iron ribs, verdigris seeps', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, CU, 1), F = field(81, S, 5, 3);
     for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const x0 = i * 64 + (j % 2) * 32, y0 = j * 64, h = hash(i, j, 5);
-      for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) P(im, x0 + x, y0 + y, idx(CU, 0.9 + (h < 0.4 ? -0.3 : 0.4) + (x > 52 ? 0.8 : 0) + (F(x0 + x, y0 + y) > 0.35 ? -0.5 : 0)));
+      for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) P(im, x0 + x, y0 + y, idx(CU, 0.6 + (h < 0.4 ? -0.3 : 0.3) + (x > 59 ? 0.6 : 0)));
       for (let y = 0; y < 64; y++) { P(im, x0, y0 + y, CU[0]); P(im, x0 + 1, y0 + y, CU[3]); P(im, x0 + 2, y0 + y, CU[2]); } }
     for (const y0 of [0, 64]) { rect(im, 0, y0, S, 10, (i, j) => idx(IR, j === 0 ? 4 : j === 1 ? 3.4 : j < 6 ? 2.6 : j < 8 ? 1.6 : 0.6)); rect(im, 0, y0 + 10, S, 1, IR[0]);
       for (let x = 6; x < S; x += 16) disc(im, x, y0 + 4, 2, (l) => idx(IR, 3 + (l > 0.3 ? 1.5 : l < -0.3 ? -1.2 : 0))); }
-    for (let k = 0; k < 6; k++) { const x = 10 + k * 21, y0 = (k % 2) * 64 + 11, len = 12 + Math.floor(hash(k, 1, 5) * 28); drip(im, x, y0, len, 3, VG, 1.4, { taper: true, sway: 1 }); drip(im, x + 1, y0, len - 8, 1, VG, 2.3, { bead: false }); }
+    for (let k = 0; k < 6; k++) { const x = 10 + k * 21, y0 = (k % 2) * 64 + 11, len = 12 + Math.floor(hash(k, 1, 5) * 28); drip(im, x - 1, y0, len, 4, VG, 1.2, { taper: true, sway: 1 }); drip(im, x + 1, y0, len - 6, 2, VG, 2.2, { bead: false }); }
     return im;
   } },
   // 27. a lantern roof of glass in iron bars: dark teal panes, a sheen across each, soot on the bars, a cracked pane, a leaf-fall of grime
@@ -50,7 +50,7 @@ export const CEIL = [
     for (let x = 4; x < S; x += 16) rect(im, x, 1, 2, 24, IR[1]); for (let x = 0; x < S; x += 32) rect(im, x + 14, 1, 4, 24, (i, j) => idx(IR, j === 0 ? 4 : i === 0 ? 2 : i === 3 ? 4 : 3)); // wire bindings
     roll(30, 12, (x, j, q) => idx(IR, q < 0.12 ? 4 : q < 0.3 ? 3.6 : q < 0.6 ? 2.6 : q < 0.85 ? 1.4 : 0.6));
     for (const x of [0, 32]) rect(im, x + 8, 28, 5, 16, (i, j) => (j === 0 || j === 15 ? IR[1] : i === 0 ? IR[2] : i === 4 ? IR[4] : IR[3])); for (const x of [0, 32]) for (const y of [31, 40]) { P(im, x + 10, y, IR[5]); P(im, x + 11, y, IR[3]); } // the flange and its bolts
-    roll(46, 5, (x, j, q) => idx(CU, [3.6, 3.2, 2.4, 1.6, 0.8][j])); roll(54, 5, (x, j, q) => idx(CU, [3.6, 3.2, 2.4, 1.6, 0.8][j] - 0.4));
+    roll(46, 5, (x, j, q) => idx(CU, [3, 2.6, 1.8, 1, 0.4][j])); roll(54, 5, (x, j, q) => idx(CU, [3, 2.6, 1.8, 1, 0.4][j] - 0.3));
     for (const x of [26, 58]) { rect(im, x, 46, 2, 13, BZ[3]); rect(im, x - 1, 45, 4, 2, BZ[5]); rect(im, x - 1, 58, 4, 2, BZ[2]); }
     for (const x of [18, 50]) { for (let y = 0; y < 2; y++) rect(im, x, y, 2, 1, IR[3]); rect(im, x, 0, 2, 3, IR[3]); rect(im, x - 1, 24, 4, 1, IR[4]); } // a hanger rod and its strap
     for (let x = 0; x < S; x++) { P(im, x, 0, DP[0]); P(im, x, 62, DP[0]); } drip(im, 38, 61, 2, 2, VG, 1, { bead: false });
@@ -78,9 +78,9 @@ export const CEIL = [
   { k: 'star_chart_vault', title: 'Painted star charts, faded brown', kind: 'ceiling', paint() {
     const S = 256, im = mkI(S, RG, 2), F = field(121, S, 6, 4), F2 = field(122, S, 5, 3), r = rng(14);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(RG, 2.3 + (F(x, y) > 0.3 ? 0.7 : F(x, y) < -0.3 ? -0.6 : 0)));
-    const pa = BZ[3], pb = BZ[4], pc = BZ[2];
+    const pa = BZ[4], pb = BZ[5], pc = BZ[3];
     const arc = (cx, cy, rr, a0, a1, c) => ring(im, cx, cy, rr, (a) => (hash((a * 5) | 0, rr, 3) < 0.12 ? G(im, cx, cy) : c), { a0, a1 });
-    arc(128, 128, 118, 0, 6.2832, pa); arc(128, 128, 114, 0, 6.2832, pa); arc(128, 128, 58, 0, 6.2832, pa); arc(128, 52, 100, 0.35, 2.8, pa); arc(128, 204, 100, 3.5, 6.0, pa);
+    for (const [cx, cy, rr, a0, a1] of [[128, 128, 118, 0, 6.2832], [128, 128, 114, 0, 6.2832], [128, 128, 58, 0, 6.2832], [128, 128, 59, 0, 6.2832], [128, 52, 100, 0.35, 2.8], [128, 51, 100, 0.35, 2.8], [128, 204, 100, 3.5, 6.0], [128, 205, 100, 3.5, 6.0]]) arc(cx, cy, rr, a0, a1, pa);
     for (let k = 0; k < 48; k++) { const a = (k / 48) * 6.2832, c0 = Math.cos(a), s0 = Math.sin(a); line(im, 128 + c0 * 114, 128 + s0 * 114, 128 + c0 * 118, 128 + s0 * 118, pa); }
     const star = (x, y, sz) => { x = Math.round(x); y = Math.round(y); P(im, x, y, pb); for (let k = 1; k <= sz; k++) { P(im, x - k, y, pa); P(im, x + k, y, pa); P(im, x, y - k, pb); P(im, x, y + k, pa); } };
     for (let c = 0; c < 11; c++) { const ang = c * 0.57 + 0.4, rad = 50 + (c % 4) * 18, bx = 128 + Math.cos(ang) * rad, by = 128 + Math.sin(ang) * rad; let px = bx, py = by; const n = 4 + (c % 3); const pts = [[px, py]];
@@ -88,7 +88,7 @@ export const CEIL = [
       for (let k = 0; k + 1 < n; k++) { const [a, b] = pts[k], [c2, d] = pts[k + 1]; const len = Math.hypot(c2 - a, d - b); for (let s = 4; s < len - 4; s++) if (hash(s >> 2, c * 9 + k, 4) > 0.2) P(im, a + ((c2 - a) * s) / len, b + ((d - b) * s) / len, pc); }
       pts.forEach(([x, y], k) => star(x, y, 1 + ((c + k) % 3 === 0 ? 1 : 0))); }
     for (let k = 0; k < 40; k++) { const x = r() * S, y = r() * S; star(x, y, 0); P(im, x + 1, y, pc); }
-    for (const [cx, cy, rx, ry, sd] of [[60, 40, 30, 18, 1], [190, 80, 26, 30, 2], [90, 200, 34, 16, 3], [220, 210, 20, 20, 4]]) blot(im, cx, cy, rx, ry, sd, (x, y, e) => lift(im, x, y, e > 0.8 ? -2 : -1), 0.3); // water has run and dried: brown tide-lines
+    for (const [cx, cy, rx, ry, sd] of [[60, 40, 26, 14, 1], [190, 80, 22, 24, 2], [90, 200, 28, 12, 3], [220, 210, 16, 16, 4]]) blot(im, cx, cy, rx, ry, sd, (x, y, e) => { if (e > 0.82) lift(im, x, y, -1); }, 0.3); // water has run and dried: brown tide-lines
     for (let k = 0; k < 3; k++) { let x = 30 + k * 80, y = 0; for (let s = 0; s < 90; s++) { y += 1; x += hash(s, k, 8) < 0.3 ? (hash(s, k, 9) < 0.5 ? -1 : 1) : 0; P(im, x, y, EA[1]); P(im, x + 1, y, RG[3]); } }
     return im;
   } },
@@ -118,7 +118,7 @@ export const STAIRS = [
   { k: 'stair_copper_nosed', title: 'Slate steps with copper nosings', kind: 'stair', paint() {
     const im = new Img0();
     steps(im, (y0, n) => { for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) { let c;
-      if (j < 3) c = idx(CU, [4.6, 3.8, 2.4][j] - (n % 2) * 0.3); else if (j === 3) c = CU[0];
+      if (j < 3) c = idx(CU, [3.6, 3, 1.8][j] - (n % 2) * 0.3); else if (j === 3) c = CU[0];
       else if (j < 9) c = idx(ST, j === 4 ? 3.2 : 2.6 - (j > 6 ? 0.4 : 0)); else if (j < 15) c = idx(ST, 1.8 - (j > 12 ? 0.6 : 0)); else c = ST[0];
       if (j >= 4 && j < 15 && (x + n * 11) % 32 === 0) c = ST[0]; P(im, x, y0 + j, c); }
       for (let x = 4; x < 64; x += 16) { P(im, x, y0 + 1, CU[5]); P(im, x + 1, y0 + 1, CU[3]); P(im, x, y0 + 2, CU[1]); }
@@ -154,7 +154,7 @@ export const STAIRS = [
       if (ch && j > 0) { if (j < 3) c = idx(ST, 1.2 + (x < 26 ? -0.8 : x > 37 ? 1 : 0)); else if (j < 7) c = idx(j === 4 ? VG : DP, j === 4 ? 1.6 : 0.4 + (j === 3 ? 0 : 0)); else if (j < 15) c = idx(VG, j > 9 ? 1.2 : 1.8 + (x % 5 === 0 && j % 3 === 0 ? 0.7 : 0)); }
       if (ch && j === 0) c = idx(ST, 3); if (!ch && j < 8 && (x === 22 || x === 23)) c = idx(ST, x === 23 ? 1 : 2); if (!ch && j < 8 && (x === 40 || x === 41)) c = idx(ST, x === 40 ? 4.4 : 3);
       P(im, x, y0 + j, c); }
-      for (let q = 0; q < 2; q++) { const px = 4 + q * 46 + Math.floor(hash(n, q, 3) * 6); blot(im, px + 4, y0 + 3, 7, 2, n + q, (x, y, e) => P(im, x, y, idx(IC, 1 + (e < 0.4 ? 0.4 : 0))), 0.25); } }); // wet sheen on the stone
+      for (let x = 0; x < 64; x++) if (!(x >= 22 && x < 42) && hash(x >> 3, n, 5) < 0.55) P(im, x, y0 + 1, idx(IC, 2.2)); }); // a wet gleam along each lit nosing
     return im;
   } },
 ];

@@ -62,7 +62,7 @@ function bellows(T, x0, FL, o = {}) { const L = o.L ?? 80, lowY = FL - 72, open 
   // lower board (fixed) and upper board (hinged at the back, lifted at the front)
   fillRect(T, x0, lowY, tipx, lowY + 5, (x, y) => at(Wd, y === lowY ? 4.6 : y === lowY + 4 ? 1.4 : 3 + (x > tipx - 3 ? 0.6 : 0)));
   // leather folds between the boards: a pleated skin, three tones
-  for (let x = x0 + 2; x < tipx - 1; x++) { const t = (x - x0) / L, ytop = Math.round(lowY - open * t) + 4; const pleat = Math.floor((x - x0) / 6) % 2; for (let y = ytop; y < lowY; y++) { const k = (x - x0) % 6; let tt = 2.5 + (k === 0 ? -1.6 : k === 5 ? 1.2 : k < 3 ? 0 : 0.5) + (pleat ? 0.5 : -0.3) - (y > lowY - 4 ? 0.8 : 0) + (y < ytop + 2 ? 0.7 : 0); T.px(x, y, at(Lt, tt)); } }
+  for (let x = x0 + 2; x < tipx - 1; x++) { const t = (x - x0) / L, ytop = Math.round(lowY - open * t) + 4; const pleat = Math.floor((x - x0) / 6) % 2; for (let y = ytop; y < lowY; y++) { const k = (x - x0) % 6; let tt = 2 + (k === 0 ? -1.6 : k === 5 ? 1.2 : k < 3 ? 0 : 0.5) + (pleat ? 0.5 : -0.3) - (y > lowY - 4 ? 0.8 : 0) + (y < ytop + 2 ? 0.7 : 0); T.px(x, y, at(Lt, tt)); } }
   fillRect(T, x0, lowY - 5, x0 + 4, lowY, at(Wd, 2)); // the back block the boards hinge on
   // upper board: a slanted plank (drawn column by column), an iron strap and a handle eye
   for (let x = x0; x < tipx; x++) { const t = (x - x0) / L, y = Math.round(lowY - open * t) - 1; for (let j = 0; j < 5; j++) T.px(x, y + j - 4 + 4, at(Wd, j === 0 ? 4.6 : j === 4 ? 1.4 : 3.2)); }
@@ -150,11 +150,11 @@ export function glassblowerArcade() { const H = 224, FL = 214, T = new Tx(H);
     T.rect(cx - 2, 10, 5, 8, at(Cu, 3.4)); T.rect(cx - 2, 10, 5, 1, at(Cu, 5));
     // the bay contents differ
     const fy = FL - 10;
-    // (the glory-hole furnace): a squat brick drum with a round glowing hole, a blowpipe resting in a fork
+    if (k === 0 || k === 2 || k === 3) { const hxm = k === 0 ? cx : k === 2 ? cx - 6 : cx - 10, hw0 = k === 3 ? 40 : k === 2 ? 46 : 34, hy0 = fy - (k === 3 ? 96 : k === 2 ? 74 : 84); T.poly([[hxm - hw0, hy0], [hxm + hw0, hy0], [hxm + 7, hy0 - 24], [hxm - 7, hy0 - 24]], (x, y) => at(Cu, 3 + (x > hxm + 12 ? 1.4 : x < hxm - 16 ? -1.2 : 0) + (y > hy0 - 3 ? -1.2 : 0))); T.rect(hxm - hw0, hy0 - 1, hw0 * 2, 2, at(Cu, 4.8)); vpipe(T, hxm, 14, hy0 - 24, 14, Cu, 3.2); collar(T, hxm, 60, 14, true, Cu, 3.2); verd(T, hxm + 6, hy0 + 1, 10, 2); }
+    if (k === 0) { // a glory-hole furnace: a squat brick drum with a round glowing hole, a blowpipe resting in a fork
       sootBrick(T, cx - 30, fy - 60, cx + 30, fy, 3.5, { R: Hl, seed: 3 }); slab(T, cx - 32, cx + 32, fy - 62, 3, Ea, 4.6); T.ellipse(cx, fy - 34, 12, 12, (x, y, u, v) => at(Fl, 1 + (Math.hypot(u, v) < 0.6 ? 2 : 0.8) + (v > 0.4 ? -0.4 : 0))); T.ellipse(cx, fy - 34, 15, 15, (x, y, u, v) => (Math.hypot(u, v) > 0.8 ? at(Ir, 2.6 + (u * 0.5 - v * 0.6 > 0.3 ? 1.5 : 0)) : null)); pool(T, cx, fy - 34, 52, 50, 3);
       for (let i = 0; i < 40; i++) { T.px(cx + 8 + i, fy - 28 + Math.round(i * 0.12), at(Ir, 4.2 + (i % 2 ? 0 : 0.5))); } T.rect(cx + 46, fy - 26, 5, 2, at(Wd, 3.8)); T.rect(cx + 40, fy - 24, 2, 24, at(Ir, 3)); }
-    if (k === 0 || k === 2 || k === 3) { const hxm = k === 0 ? cx : k === 2 ? cx - 6 : cx - 10, hw0 = k === 3 ? 40 : k === 2 ? 46 : 34, hy0 = fy - (k === 3 ? 96 : k === 2 ? 74 : 84); T.poly([[hxm - hw0, hy0], [hxm + hw0, hy0], [hxm + 7, hy0 - 24], [hxm - 7, hy0 - 24]], (x, y) => at(Cu, 3 + (x > hxm + 12 ? 1.4 : x < hxm - 16 ? -1.2 : 0) + (y > hy0 - 3 ? -1.2 : 0))); T.rect(hxm - hw0, hy0 - 1, hw0 * 2, 2, at(Cu, 4.8)); vpipe(T, hxm, 14, hy0 - 24, 14, Cu, 3.2); collar(T, hxm, 60, 14, true, Cu, 3.2); verd(T, hxm + 6, hy0 + 1, 10, 2); }
-    if (k === 0) { (a slab on a stand) with a tool rack and an annealing oven
+    else if (k === 1) { // a marver (a slab on a stand) with a tool rack and an annealing oven
       sootBrick(T, cx + 4, fy - 44, cx + 48, fy, 3.2, { R: Hl, seed: 5 }); slab(T, cx + 2, cx + 50, fy - 46, 3, Ea, 4.6); T.rect(cx + 12, fy - 34, 28, 16, at(Ir, 2)); T.rect(cx + 12, fy - 34, 28, 1, at(Ir, 4.6)); T.rect(cx + 39, fy - 34, 1, 16, at(Ir, 3.6)); T.rect(cx + 34, fy - 27, 3, 2, at(Cu, 4)); pool(T, cx + 20, fy - 28, 24, 22, 2);
       fillRect(T, cx - 44, fy - 24, cx - 8, fy - 20, (x, y) => at(St, y === fy - 24 ? 4.6 : 2.6)); for (const sx of [cx - 40, cx - 14]) K.post(T, sx, fy - 20, fy, 4, Wd, 2.8); for (let q = 0; q < 3; q++) { T.rect(cx - 36 + q * 9, fy - 32, 2, 8, at(Ir, 3.4)); T.rect(cx - 36 + q * 9, fy - 34, 2, 2, at(Wd, 4)); } }
     else if (k === 2) { // two small furnaces side by side with pots glowing in them

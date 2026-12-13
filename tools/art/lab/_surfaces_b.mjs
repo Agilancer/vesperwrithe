@@ -24,8 +24,8 @@ export const PART_B = [
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = F2(x, y); P(im, x, y, idx(ST, 1.6 + (f > 0.45 ? 0.7 : f < -0.45 ? -0.7 : 0))); }
     for (const y0 of [12, 40, 70, 98]) for (let x = 0; x < S; x++) { const w = Math.round(Math.sin(x * 0.1 + y0) * 2); P(im, x, y0 + w, ST[0]); P(im, x, y0 + w + 1, ST[3]); }
     const h = (x, y) => F(x, y * 2) * 0.6 + 0.12 * F2(x, y) + 0.12; // crust height, patchy and stretched along the bedding
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y); if (v > 0.22) { const up = h(x + 1, y - 1) - v, dn = h(x - 1, y + 1) - v; let t = 1.5 + Math.min(0.9, (v - 0.22) * 2) + (up < -0.03 ? 0.9 : 0) + (dn < -0.03 ? -0.9 : 0); if (v < 0.3) t = 0.9; P(im, x, y, idx(SL, t)); } }
-    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) if (h(x, y) > 0.22 && h(x, y + 1) <= 0.22 && hash(x >> 1, y, 5) < 0.5) { P(im, x, y + 1, SL[2]); if (hash(x, y, 6) < 0.5) P(im, x, y + 2, SL[1]); } // needles hanging from the lower edge
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y); if (v > 0.32) { const up = h(x + 1, y - 1) - v, dn = h(x - 1, y + 1) - v; let t = 1.1 + Math.min(0.6, (v - 0.32) * 1.5) + (up < -0.03 ? 0.7 : 0) + (dn < -0.03 ? -0.8 : 0); if (v < 0.38) t = 0.8; P(im, x, y, idx(SL, t)); } }
+    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) if (h(x, y) > 0.32 && h(x, y + 1) <= 0.32 && hash(x >> 1, y, 5) < 0.5) { P(im, x, y + 1, SL[2]); if (hash(x, y, 6) < 0.5) P(im, x, y + 2, SL[1]); } // needles hanging from the lower edge
     return im;
   } },
   // 11. salt bloom: warm brick with a white crystalline efflorescence wicking out of some joints and up some brick faces, in ragged tongues

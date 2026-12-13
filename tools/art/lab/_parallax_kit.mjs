@@ -131,8 +131,8 @@ export function fireMouth(T, x0, y0, w, h, o = {}) { const cx = x0 + w / 2, rr =
   for (let i = 1; i < w - 1; i += 3) T.px(x0 + i + (i >> 2 & 1), y0 + h - 5 + ((i >> 1) & 1), at(Fl, 3.4)); }
 
 // ---- silhouettes: far shapes in the dark ramp with alpha above; flat tones then a lit rim on every edge facing up or right ----------------------
-export const SB = 2.3;
-export const sRect = (T, x, y, w, h, b = SB) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x + i, y + j, at(Dp, b + (i === 0 ? -0.5 : i === w - 1 ? 0.3 : 0) + (j === h - 1 ? -0.3 : 0))); };
+export const SB = 2.6;
+export const sRect = (T, x, y, w, h, b = SB) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x + i, y + j, at(Dp, b + (w >= W ? 0 : i === 0 ? -0.5 : i === w - 1 ? 0.3 : 0) + (j === h - 1 ? -0.3 : 0))); };
 export const sPoly = (T, pts, b = SB) => T.poly(pts, (x, y) => at(Dp, b));
 export const sDisc = (T, cx, cy, r, b = SB) => T.ellipse(cx, cy, r, r, (x, y, u, v) => at(Dp, b + (u * 0.5 - v * 0.6 > 0.35 ? 0.6 : u * 0.5 - v * 0.6 < -0.4 ? -0.5 : 0)));
 export const sEll = (T, cx, cy, rx, ry, b = SB) => T.ellipse(cx, cy, rx, ry, (x, y, u, v) => at(Dp, b + (u * 0.5 - v * 0.6 > 0.35 ? 0.6 : u * 0.5 - v * 0.6 < -0.4 ? -0.5 : 0)));
@@ -174,3 +174,13 @@ export function facets(T, y0, y1, o = {}) { const cw = o.cw || 64, ch = o.ch || 
     const l = A(x - 1, y), u = A(x, y - 1), r = A(x + 1, y), d = A(x, y + 1);
     if (l !== id && l !== -1) { const g = hash(Math.min(id, l), Math.max(id, l), sd + 3) < 0.2 && y > y0 + 6 && y < y1 - 8; T.px(x, y, g ? at(Gn, 3.6) : at(R, 0)); continue; }
     if (u !== id && u !== -1) t += 0.8; if (r !== id && r !== -1) t += 0.8; if (d !== id && d !== -1) t -= 0.7; T.px(x, y, at(R, t)); } }
+
+// ---- plants (for herb and conservatory pieces) ------------------------------------------------------------------------------------------
+// a leaf: a pointed polygon from (x, y) of length len, width wid, pointing at angle a (radians, 0 = right); tone from how it faces the light
+export function leaf(T, x, y, len, wid, a, R = Gn, b = 2.6) { const ca = Math.cos(a), sa = Math.sin(a), px = [[0, 0], [len * 0.35, -wid / 2], [len * 0.75, -wid * 0.35], [len, 0], [len * 0.75, wid * 0.35], [len * 0.35, wid / 2]].map(([u, v]) => [x + u * ca - v * sa, y + u * sa + v * ca]);
+  const s = ca * 0.55 - sa * 0.65; T.poly(px, at(R, b + (s > 0.3 ? 0.8 : s < -0.3 ? -0.7 : 0))); T.line(Math.round(x), Math.round(y), Math.round(x + len * 0.85 * ca), Math.round(y + len * 0.85 * sa), at(R, b - 1.2)); }
+// a fern: n fronds arching out of a crown at (cx, yb), each a curve with leaflets
+export function fern(T, cx, yb, n, len, R = Gn, b = 2.6) { for (let k = 0; k < n; k++) { const dir = (k / (n - 1)) * 2 - 1, a0 = -Math.PI / 2 + dir * 1.15, L = len * (0.75 + hv(k, 1, 5) * 0.3); let px = cx, py = yb;
+  for (let q = 1; q <= L; q++) { const a = a0 + dir * q / L * 0.9, nx = cx + Math.cos(a0) * q * 0.9 + dir * q * q / L * 0.5, ny = yb + Math.sin(a0) * q * 0.9 + q * q / L * 0.35; T.px(Math.round(nx), Math.round(ny), at(R, b + (dir > 0 ? 0.6 : -0.3))); if (q % 3 === 0 && q < L - 2) { const lw = Math.max(1, Math.round((1 - q / L) * 4 + 1)); T.line(Math.round(nx), Math.round(ny), Math.round(nx - lw), Math.round(ny + lw * 0.7), at(R, b - 0.4)); T.line(Math.round(nx), Math.round(ny), Math.round(nx + lw), Math.round(ny + lw * 0.7), at(R, b + 0.4)); } px = nx; py = ny; } } }
+// a terracotta pot (hall stone, lit right), w wide at the rim, h tall
+export function pot(T, cx, yb, w, h) { for (let j = 0; j < h; j++) { const hw = Math.round(w / 2 - (j / h) * w * 0.18); for (let i = -hw; i <= hw; i++) T.px(cx + i, yb - h + j + 1, at(Hl, 4 + (i > hw * 0.3 ? 0.9 : i < -hw * 0.4 ? -1 : 0) + (j < 2 ? 0.6 : 0) - (j === h - 1 ? 0.8 : 0))); } T.rect(cx - Math.round(w / 2) - 1, yb - h + 1, w + 3, 2, at(Hl, 5)); T.rect(cx - Math.round(w / 2), yb - h + 3, w + 1, 1, at(Hl, 2.4)); }
