@@ -16,14 +16,14 @@ function specimen(T, cx, y0, kind) { // inside a jar whose liquor spans about cx
   else { bulge(T, cx - 1, y0 + 28, 9, 4, Wx, 1.2); for (let j = 0; j < 7; j++) for (let i = 0; i < 1 + Math.floor(j * 0.9); i++) p(cx + 8 + i, y0 + 25 + j - 3 + (j > 3 ? 0 : 0), 0.7); T.px(cx - 6, y0 + 27, at(Dp, 0)); for (let q = 0; q < 8; q++) p(cx - 4 + q, y0 + 25, 1.6); } }
 export function specimenCellar() { const H = 224, FL = 214, T = new Tx(H);
   sootBrick(T, 0, 0, W, H, 2.2, { seed: 21 }); T.map(0, 0, W, 26, (c) => lit(c, -1));
-  const liq = [[GA, 2.6], [Gn, 3], [Ic, 2.6], [GA, 2.2], [Gn, 2.6], [Ic, 3], [GA, 2.9], [Gn, 3.2]];
+  const liq = [[GA, 2.1], [Gn, 2.7], [Ic, 2.2], [GA, 1.9], [Gn, 2.3], [Ic, 2.6], [GA, 2.2], [Gn, 2.9]];
   for (let k = 0; k < 8; k++) { const cx = 32 + k * 64, hw = 25, arch = roundArch(cx, 70, hw), y1 = 176;
     // the niche: a round-headed hole with a stone surround and a slab shelf
     for (let y = 36; y < y1 + 6; y++) for (let x = cx - hw - 5; x < cx + hw + 5; x++) { const out = y < 70 ? roundArch(cx, 70, hw + 5)(x, y) : Math.abs(x + 0.5 - cx) < hw + 5; if (!out) continue; const inn = y < 70 ? arch(x, y) : Math.abs(x + 0.5 - cx) < hw; if (inn) T.px(x, y, at(Dp, 0.7 + (x > cx + hw - 4 ? 0.6 : 0) + (x < cx - hw + 3 ? -0.4 : 0))); else T.px(x, y, at(St, 2.5 + (y < 70 && !roundArch(cx, 70, hw + 5)(x, y - 1) ? 1.5 : 0) + (x > cx + hw ? 0.8 : x < cx - hw - 2 ? -0.5 : 0))); }
     slab(T, cx - hw - 6, cx + hw + 6, y1, 6, St, 3); for (const sx of [cx - hw - 2, cx + hw - 6]) corbel(T, sx, y1 + 6, 8);
     // the jar: lead-capped, liquor to the shoulder, the specimen floating in it; a tag on a cord
     const L = liq[k], [gR, gb] = [GB, 3], pf = Pf.jar(13, 56, 8, 3), jy = y1 - pf.length;
-    vessel(T, cx, jy, pf, { R: k % 2 ? Gn : GB, b: k % 2 ? 2.6 : 3, LR: L[0], lb: L[1] - 0.6, fill: 50 }); specimen(T, cx, jy + 12, k % 5);
+    vessel(T, cx, jy, pf, { R: k % 2 ? Gn : GB, b: k % 2 ? 2.6 : 3, LR: L[0], lb: L[1], fill: 50 }); specimen(T, cx, jy + 12, k % 5);
     T.rect(cx - 9, jy - 2, 19, 3, at(Ir, 3)); T.rect(cx - 9, jy - 2, 19, 1, at(Ir, 4.6)); T.rect(cx - 9, jy + 1, 19, 1, at(Ir, 1)); T.rect(cx - 5, jy - 4, 11, 2, at(Ir, 3.4));
     for (let j = 0; j < 14; j++) T.px(cx + 9 + (j > 8 ? 1 : 0), jy + j, at(Wd, 3)); T.rect(cx + 8, jy + 14, 6, 7, at(Cu, 3.2)); T.rect(cx + 8, jy + 14, 6, 1, at(Cu, 4.8)); glyph(T, cx + 8, jy + 15, k * 3 + 1, at(Cu, 0.6));
     pool(T, cx + 6, y1 - 20, 34, 40, 2); }
@@ -56,13 +56,13 @@ export function pipeForest() { const H = 192, FL = 182, T = new Tx(H);
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // 9 bellows gallery: four great bellows on timber stands, boards, leather folds, an iron nozzle to a brick tuyere with a glow, chain over a pulley to a stone weight
-function bellows(T, x0, FL, o = {}) { const L = o.L ?? 80, lowY = FL - 62, open = o.open ?? 22, hx = x0, tipx = x0 + L;
+function bellows(T, x0, FL, o = {}) { const L = o.L ?? 80, lowY = FL - 72, open = o.open ?? 22, hx = x0, tipx = x0 + L;
   // stand: two posts and a stretcher
   for (const px of [x0 + 6, x0 + L - 10]) { K.post(T, px, lowY + 4, FL, 6, Wd, 3); T.rect(px - 1, lowY + 4, 8, 2, at(Wd, 4.2)); } K.beam(T, x0 + 3, FL - 22, x0 + L - 2, 4, Wd, 2.8);
   // lower board (fixed) and upper board (hinged at the back, lifted at the front)
   fillRect(T, x0, lowY, tipx, lowY + 5, (x, y) => at(Wd, y === lowY ? 4.6 : y === lowY + 4 ? 1.4 : 3 + (x > tipx - 3 ? 0.6 : 0)));
   // leather folds between the boards: a pleated skin, three tones
-  for (let x = x0 + 2; x < tipx - 1; x++) { const t = (x - x0) / L, ytop = Math.round(lowY - open * t) + 4; const pleat = Math.floor((x - x0) / 6) % 2; for (let y = ytop; y < lowY; y++) { const k = (x - x0) % 6; let tt = 2.2 + (k === 0 ? -1.2 : k === 5 ? 0.9 : k < 3 ? 0 : 0.4) + (pleat ? 0.3 : -0.2) - (y > lowY - 4 ? 0.7 : 0); T.px(x, y, at(Lt, tt)); } }
+  for (let x = x0 + 2; x < tipx - 1; x++) { const t = (x - x0) / L, ytop = Math.round(lowY - open * t) + 4; const pleat = Math.floor((x - x0) / 6) % 2; for (let y = ytop; y < lowY; y++) { const k = (x - x0) % 6; let tt = 2.5 + (k === 0 ? -1.6 : k === 5 ? 1.2 : k < 3 ? 0 : 0.5) + (pleat ? 0.5 : -0.3) - (y > lowY - 4 ? 0.8 : 0) + (y < ytop + 2 ? 0.7 : 0); T.px(x, y, at(Lt, tt)); } }
   fillRect(T, x0, lowY - 5, x0 + 4, lowY, at(Wd, 2)); // the back block the boards hinge on
   // upper board: a slanted plank (drawn column by column), an iron strap and a handle eye
   for (let x = x0; x < tipx; x++) { const t = (x - x0) / L, y = Math.round(lowY - open * t) - 1; for (let j = 0; j < 5; j++) T.px(x, y + j - 4 + 4, at(Wd, j === 0 ? 4.6 : j === 4 ? 1.4 : 3.2)); }
@@ -76,9 +76,9 @@ function bellows(T, x0, FL, o = {}) { const L = o.L ?? 80, lowY = FL - 62, open 
   return { ex, ey }; }
 export function bellowsGallery() { const H = 224, FL = 214, T = new Tx(H);
   sootBrick(T, 0, 0, W, H, 1.7, { seed: 41 }); T.map(0, 0, W, 30, (c) => lit(c, -1));
-  K.beam(T, 0, 20, W, 10, Wd, 2.8); for (const x of [0, 128, 256, 384]) { T.rect(x + 2, 30, 8, 40, at(Wd, 2)); T.rect(x + 2, 30, 2, 40, at(Wd, 1)); T.rect(x + 8, 30, 2, 40, at(Wd, 3.6)); }
-  const xs = [14, 142, 270, 398];
-  xs.forEach((x0, i) => { const { ex, ey } = bellows(T, x0, FL, { L: 74 + (i % 2) * 8, open: 16 + (i * 7) % 12, seed: i + 1 });
+  K.beam(T, 0, 20, W, 10, Wd, 2.8); for (const x of [0, 170, 340]) { T.rect(x + 2, 30, 8, 40, at(Wd, 2)); T.rect(x + 2, 30, 2, 40, at(Wd, 1)); T.rect(x + 8, 30, 2, 40, at(Wd, 3.6)); }
+  const xs = [8, 178, 348];
+  xs.forEach((x0, i) => { const { ex, ey } = bellows(T, x0, FL, { L: 96 + (i % 2) * 6, open: 30 + (i * 7) % 10, seed: i + 1 });
     // chain from the eye up over an iron pulley hung under the beam, down to a stone counterweight
     const px = ex + 8, py = 40; chainV(T, ex, py, ey, Ir, 3); T.ellipse(px, py - 4, 7, 7, (x, y, u, v) => (Math.hypot(u, v) > 0.72 ? at(Ir, 3.6 + (u * 0.5 - v * 0.6 > 0.2 ? 1.2 : -0.6)) : at(Ir, 1 + (Math.abs(u) < 0.2 ? 1 : 0)))); T.rect(px - 1, py - 5, 3, 3, at(Cu, 4)); T.rect(px - 1, 30, 3, py - 11 - 30 + 2, at(Ir, 2.6));
     chainV(T, px + 7, py - 3, py + 40 + (i % 2) * 14, Ir, 3); const wy = py + 40 + (i % 2) * 14; for (let j = 0; j < 14; j++) { const hw = 6 - Math.abs(j - 7) * 0.12; T.rect(px + 7 - Math.round(hw), wy + j, Math.round(hw * 2), 1, at(St, j < 2 ? 4 : j > 11 ? 1.4 : 2.8)); } T.rect(px + 7, wy, 1, 14, at(St, 3.6)); });
@@ -104,15 +104,20 @@ export function diagramWall() { const H = 192, FL = 182, T = new Tx(H);
   slab(T, 14, 90, 126, 2, Ir, 3.4); T.rect(60, 124, 5, 2, at(Wx, 1.6)); for (let j = 0; j < 10; j++) T.rect(76, 126 + j, 6, 1, at(Lt, 1.6 + (j % 3) * 0.3));
   // a hung glass lamp each side lights the wall
   for (const cx of [130, 350, 480]) { lampGlass(T, cx, 0, 8, { R: GA }); pool(T, cx, 36, 44, 40, 2); }
+  // a dado of soot brick below, with a stone chalk ledge carrying the things used: chalk box, rag, a pot of ink, a lead plumb
+  sootBrick(T, 0, 138, W, FL, 1.8, { seed: 71, bw: 16 }); slab(T, 0, W, 136, 3, St, 3);
+  for (let x = 30; x < W; x += 104) { T.rect(x, 128, 12, 8, at(Wd, 3)); T.rect(x, 128, 12, 1, at(Wd, 4.6)); T.rect(x + 2, 126, 3, 2, at(Wx, 1.6)); T.rect(x + 6, 126, 4, 2, at(Wx, 1.2)); bottle(T, x + 24, 136, 'sm', [Ic, 2.4], 0.6); T.rect(x + 36, 130, 8, 6, at(Dp, 1)); T.rect(x + 36, 130, 8, 1, at(Ir, 3.6)); }
   skirt(T, FL, 10, { b: 2.2 }); return T; }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // 11 herb loft: beams hung with drying bunches over a long bench of mortars, baskets and jars; a night window
-function bunch(T, cx, y0, len, wid, seed, kind) { const R = kind === 0 ? Gn : kind === 1 ? Lf : kind === 2 ? GVi : Wd, base = kind === 0 ? 2.6 : kind === 1 ? 2.4 : kind === 2 ? 1.6 : 2.6;
-  for (let j = 0; j < 4; j++) T.px(cx, y0 + j, at(Wd, 3.4));  // the cord
-  for (let q = 0; q < wid; q++) { const t = (q + 0.5) / wid, mid = 1 - Math.abs(t - 0.5) * 2, L = Math.round(len * (0.55 + 0.45 * Math.sqrt(mid)) * (0.85 + hv(q, seed, 3) * 0.15)), off = q - (wid >> 1);
-    const lean = Math.round(off * 0.15); for (let j = 0; j < L; j++) { const y = y0 + 4 + j, spread = Math.round(off * (j / len) * 0.9) + lean; const tone = base + (q % 3 === 0 ? -0.8 : q % 3 === 2 ? 0.7 : 0) + (j < 6 ? -0.6 : j > L - 5 ? -0.5 : 0) + (t > 0.62 ? 0.4 : 0); T.px(cx + spread - (wid >> 1) + (wid >> 1), y, at(R, tone)); } }
-  T.rect(cx - 2, y0 + 6, 5, 2, at(Wd, 2)); T.px(cx + 1, y0 + 6, at(Wd, 4)); }
+function bunch(T, cx, y0, len, wid, seed, kind) { const R = kind === 0 ? Gn : kind === 1 ? Gn : kind === 2 ? GVi : Wd, base = kind === 0 ? 2.8 : kind === 1 ? 2.1 : kind === 2 ? 1.9 : 2.8;
+  for (let j = 0; j < 4; j++) T.px(cx, y0 + j, at(Wd, 3.4));  // the cord to the beam
+  const tie = y0 + 4 + 7;
+  for (let j = 0; j < len; j++) { const y = y0 + 4 + j; let hw = j < 7 ? 1 + Math.floor(j * 0.25) : Math.round(wid / 2 * Math.min(1, 0.35 + (j - 7) / (len * 0.55)));
+    if (j > len * 0.78) hw = Math.round(hw * (1 - (j - len * 0.78) / (len * 0.22) * 0.8) + (hv(j, seed, 6) - 0.5) * 2);
+    for (let i = -hw; i <= hw; i++) { const col = ((i + 20) % 4); let t = base + (col === 0 ? -0.8 : col === 2 ? 0.6 : 0) + (i > hw * 0.5 ? 0.5 : 0) + (j > len * 0.6 && col === 1 ? 0.6 : 0) - (j < 9 ? 0.6 : 0); T.px(cx + i, y, at(R, t)); } }
+  T.rect(cx - 2, tie, 5, 2, at(Wd, 3.6)); T.px(cx + 2, tie, at(Wd, 5)); }
 export function herbLoft() { const H = 224, FL = 214, T = new Tx(H);
   sootBrick(T, 0, 0, W, H, 2.3, { seed: 51 }); T.map(0, 0, W, 20, (c) => lit(c, -1));
   // night window, arched, a lattice of lead, the sky behind
@@ -120,8 +125,8 @@ export function herbLoft() { const H = 224, FL = 214, T = new Tx(H);
   // beams across the whole strip with posts, and bunches hung from them
   K.beam(T, 0, 22, W, 9, Wd, 2.8); K.beam(T, 0, 82, W, 8, Wd, 2.5);
   for (const x of [0, 128, 256, 384]) { K.post(T, x + 2, 22, FL - 36, 8, Wd, 2.8); }
-  for (let k = 0; k < 34; k++) { const x = 8 + k * 15 + (k % 3) * 2, len = 30 + Math.floor(hv(k, 2, 5) * 24), w = 8 + Math.floor(hv(k, 3, 5) * 6), kind = Math.floor(hv(k, 4, 5) * 4); if (k % 17 === 8) continue; if (x < 88 || x > 112 && x < 340 || x > 352) { bunch(T, x, 31, len, w, k, kind % 4); } }
-  for (let k = 0; k < 18; k++) { const x = 4 + k * 28 + (k % 2) * 5, len = 22 + Math.floor(hv(k, 6, 5) * 22), w = 7 + Math.floor(hv(k, 7, 5) * 5); bunch(T, x, 90, len, w, k + 40, Math.floor(hv(k, 8, 5) * 4)); }
+  for (let k = 0; k < 25; k++) { const x = 8 + k * 20.4 + (k % 3) * 2, len = 30 + Math.floor(hv(k, 2, 5) * 24), w = 10 + Math.floor(hv(k, 3, 5) * 6), kind = Math.floor(hv(k, 4, 5) * 4); if (k % 17 === 8) continue; if (x < 88 || x > 112 && x < 340 || x > 352) { bunch(T, x, 31, len, w, k, kind % 4); } }
+  for (let k = 0; k < 18; k++) { const x = 12 + k * 28, len = 22 + Math.floor(hv(k, 6, 5) * 22), w = 9 + Math.floor(hv(k, 7, 5) * 5); bunch(T, x, 90, len, w, k + 40, Math.floor(hv(k, 8, 5) * 4)); }
   // a string of chillies hung from the lower beam
   for (const x of [200, 440]) { chainV(T, x, 90, 110, Wd, 2.6); for (let j = 0; j < 5; j++) { T.rect(x - 2 + (j & 1) * 3, 94 + j * 4, 2, 5, at(GR, 2.4 + (j & 1) * 0.6)); T.px(x - 2 + (j & 1) * 3 + 1, 94 + j * 4, at(GR, 3.4)); } }
   // the long bench: a slab top at belt height on two trestles, mortars, a balance-less scales, baskets and jars
@@ -145,10 +150,11 @@ export function glassblowerArcade() { const H = 224, FL = 214, T = new Tx(H);
     T.rect(cx - 2, 10, 5, 8, at(Cu, 3.4)); T.rect(cx - 2, 10, 5, 1, at(Cu, 5));
     // the bay contents differ
     const fy = FL - 10;
-    if (k === 0) { // a glory-hole furnace: a squat brick drum with a round glowing hole, a blowpipe resting in a fork
+    // (the glory-hole furnace): a squat brick drum with a round glowing hole, a blowpipe resting in a fork
       sootBrick(T, cx - 30, fy - 60, cx + 30, fy, 3.5, { R: Hl, seed: 3 }); slab(T, cx - 32, cx + 32, fy - 62, 3, Ea, 4.6); T.ellipse(cx, fy - 34, 12, 12, (x, y, u, v) => at(Fl, 1 + (Math.hypot(u, v) < 0.6 ? 2 : 0.8) + (v > 0.4 ? -0.4 : 0))); T.ellipse(cx, fy - 34, 15, 15, (x, y, u, v) => (Math.hypot(u, v) > 0.8 ? at(Ir, 2.6 + (u * 0.5 - v * 0.6 > 0.3 ? 1.5 : 0)) : null)); pool(T, cx, fy - 34, 52, 50, 3);
       for (let i = 0; i < 40; i++) { T.px(cx + 8 + i, fy - 28 + Math.round(i * 0.12), at(Ir, 4.2 + (i % 2 ? 0 : 0.5))); } T.rect(cx + 46, fy - 26, 5, 2, at(Wd, 3.8)); T.rect(cx + 40, fy - 24, 2, 24, at(Ir, 3)); }
-    else if (k === 1) { // a marver (a slab on a stand) with a tool rack and an annealing oven
+    if (k === 0 || k === 2 || k === 3) { const hxm = k === 0 ? cx : k === 2 ? cx - 6 : cx - 10, hw0 = k === 3 ? 40 : k === 2 ? 46 : 34, hy0 = fy - (k === 3 ? 96 : k === 2 ? 74 : 84); T.poly([[hxm - hw0, hy0], [hxm + hw0, hy0], [hxm + 7, hy0 - 24], [hxm - 7, hy0 - 24]], (x, y) => at(Cu, 3 + (x > hxm + 12 ? 1.4 : x < hxm - 16 ? -1.2 : 0) + (y > hy0 - 3 ? -1.2 : 0))); T.rect(hxm - hw0, hy0 - 1, hw0 * 2, 2, at(Cu, 4.8)); vpipe(T, hxm, 14, hy0 - 24, 14, Cu, 3.2); collar(T, hxm, 60, 14, true, Cu, 3.2); verd(T, hxm + 6, hy0 + 1, 10, 2); }
+    if (k === 0) { (a slab on a stand) with a tool rack and an annealing oven
       sootBrick(T, cx + 4, fy - 44, cx + 48, fy, 3.2, { R: Hl, seed: 5 }); slab(T, cx + 2, cx + 50, fy - 46, 3, Ea, 4.6); T.rect(cx + 12, fy - 34, 28, 16, at(Ir, 2)); T.rect(cx + 12, fy - 34, 28, 1, at(Ir, 4.6)); T.rect(cx + 39, fy - 34, 1, 16, at(Ir, 3.6)); T.rect(cx + 34, fy - 27, 3, 2, at(Cu, 4)); pool(T, cx + 20, fy - 28, 24, 22, 2);
       fillRect(T, cx - 44, fy - 24, cx - 8, fy - 20, (x, y) => at(St, y === fy - 24 ? 4.6 : 2.6)); for (const sx of [cx - 40, cx - 14]) K.post(T, sx, fy - 20, fy, 4, Wd, 2.8); for (let q = 0; q < 3; q++) { T.rect(cx - 36 + q * 9, fy - 32, 2, 8, at(Ir, 3.4)); T.rect(cx - 36 + q * 9, fy - 34, 2, 2, at(Wd, 4)); } }
     else if (k === 2) { // two small furnaces side by side with pots glowing in them
