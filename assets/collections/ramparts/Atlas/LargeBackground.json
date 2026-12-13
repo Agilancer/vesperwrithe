@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "merlon-gallery-1": {
+      "x": 0,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "merlon-pavilion-2": {
+      "x": 0,
+      "y": 885,
+      "w": 294,
+      "h": 237,
+      "ox": 147,
+      "oy": 237,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "merlon-crossing-3": {
+      "x": 1020,
+      "y": 885,
+      "w": 214,
+      "h": 203,
+      "ox": 107,
+      "oy": 203,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "merlon-tower-4": {
+      "x": 0,
+      "y": 596,
+      "w": 294,
+      "h": 288,
+      "ox": 147,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "merlon-court-5": {
+      "x": 275,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "merlon-gallery-6": {
+      "x": 1235,
+      "y": 885,
+      "w": 294,
+      "h": 203,
+      "ox": 147,
+      "oy": 203,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "merlon-pavilion-7": {
+      "x": 550,
+      "y": 305,
+      "w": 218,
+      "h": 290,
+      "ox": 109,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "merlon-crossing-8": {
+      "x": 1395,
+      "y": 596,
+      "w": 294,
+      "h": 238,
+      "ox": 147,
+      "oy": 238,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "merlon-tower-9": {
+      "x": 769,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "merlon-court-10": {
+      "x": 1594,
+      "y": 305,
+      "w": 294,
+      "h": 289,
+      "ox": 147,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "merlon-gallery-11": {
+      "x": 295,
+      "y": 885,
+      "w": 214,
+      "h": 206,
+      "ox": 107,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "merlon-pavilion-12": {
+      "x": 295,
+      "y": 596,
+      "w": 294,
+      "h": 272,
+      "ox": 147,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "merlon-crossing-13": {
+      "x": 1044,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "merlon-tower-14": {
+      "x": 805,
+      "y": 596,
+      "w": 294,
+      "h": 246,
+      "ox": 147,
+      "oy": 246,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "merlon-court-15": {
+      "x": 510,
+      "y": 885,
+      "w": 214,
+      "h": 206,
+      "ox": 107,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "merlon-gallery-16": {
+      "x": 845,
+      "y": 0,
+      "w": 294,
+      "h": 297,
+      "ox": 147,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "merlon-pavilion-17": {
+      "x": 1319,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "merlon-crossing-18": {
+      "x": 725,
+      "y": 885,
+      "w": 294,
+      "h": 206,
+      "ox": 147,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "merlon-tower-19": {
+      "x": 1435,
+      "y": 0,
+      "w": 218,
+      "h": 293,
+      "ox": 109,
+      "oy": 293,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "merlon-court-20": {
+      "x": 1100,
+      "y": 596,
+      "w": 294,
+      "h": 241,
+      "ox": 147,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "merlon-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 274,
+      "h": 304,
+      "ox": 137,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "merlon-pavilion-22": {
+      "x": 1140,
+      "y": 0,
+      "w": 294,
+      "h": 297,
+      "ox": 147,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "merlon-crossing-23": {
+      "x": 590,
+      "y": 596,
+      "w": 214,
+      "h": 269,
+      "ox": 107,
+      "oy": 269,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "merlon-tower-24": {
+      "x": 275,
+      "y": 0,
+      "w": 294,
+      "h": 304,
+      "ox": 147,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "merlon-court-25": {
+      "x": 570,
+      "y": 0,
+      "w": 274,
+      "h": 304,
+      "ox": 137,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

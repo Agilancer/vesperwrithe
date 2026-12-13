@@ -16,5 +16,9 @@
     "1c7"
   ],
   "profile": "8 8 3 3 8 8 3 3",
-  "detail": "Use a broken parapet silhouette against the sky. Keep the pennants narrow enough to show the openings."
+  "detail": "Use a broken parapet silhouette against the sky. Keep the pennants narrow enough to show the openings.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/stone rubble/stone moss/stone curtain/carpet grille/iron plate/iron glass/glass reeds/ragB slate/stone",
+  "revision": "chipped-courses",
+  "focus": "ashlar"
 }
