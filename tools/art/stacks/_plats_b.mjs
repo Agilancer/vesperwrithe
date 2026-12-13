@@ -29,10 +29,13 @@ export function partB() {
     T((x0, role, t) => { for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) { const w = 12 - k * 2; rc(img, x0 + 8 - Math.ceil(w / 2), 13 + k * 4 + j, w, 1, (i) => (j === 0 ? ST[6] : i === 0 ? ST[3] : i === w - 1 ? ST[5] : ST[4])); } });
     fillR(img, 0, W, 25, [1], ST);
   }));
-  // 15. a shelf of stone on brick arches: segmental arches of brick between piers, soot in the soffit
-  K.push(mk('brick_arch_shelf', 'Stone slab on brick arches', 24, HL[0], (img, n, W, T) => {
-    slab(img, n, [7, 6, 5, 4, 2], ST); for (let y = 5; y < 24; y++) for (let x = 0; x < W; x++) { const lx = x % 16, e = lx < 3 || lx > 12, brickRow = Math.floor((y - 5) / 3) % 2; img.px(x, y, idx(HL, e ? ((y - 5) % 3 === 2 ? 2 : (hash(Math.floor((x + brickRow * 4) / 8), y / 3 | 0, 3) < 0.3 ? 3 : 4)) : 0)); }
-    T((x0) => { for (let y = 5; y < 24; y++) for (let x = 3; x < 13; x++) { const top = 7 + Math.round(2.2 - Math.sqrt(Math.max(0, 30 - (x + 0.5 - 8) ** 2)) * 0.45 * 2 + 4); if (y < top + 3 && y >= top) img.px(x0 + x, y, (y - top) % 2 ? HL[4] : HL[5]); if (y >= top + 3) img.px(x0 + x, y, y < top + 5 ? HL[0] : DK); } });
+  // 15. a book trough: oak slab over pilastered panels, each panel with a raised moulding and a bronze book-end boss
+  K.push(mk('book_trough_panels', 'Book trough with pilastered panels', 24, WD[0], (img, n, W, T) => {
+    oak(img, n); fillR(img, 0, W, 5, [4, 3, 1], WD);
+    T((x0) => { for (let y = 8; y < 23; y++) { img.px(x0, y, WD[2]); img.px(x0 + 1, y, WD[4]); img.px(x0 + 2, y, WD[5]); img.px(x0 + 3, y, WD[2]); }
+      rc(img, x0 + 5, 9, 10, 12, (i, j) => (j === 0 || i === 0 ? WD[1] : j === 11 || i === 9 ? WD[5] : WD[3])); rc(img, x0 + 7, 11, 6, 8, (i, j) => (j === 0 || i === 0 ? WD[5] : j === 7 || i === 5 ? WD[1] : WD[3]));
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.hypot(i, j) < 2.4) img.px(x0 + 10 + i, 15 + j, BZ[i > 0 && j < 0 ? 5 : Math.hypot(i, j) > 1.7 ? 2 : 4]); });
+    fillR(img, 0, W, 22, [3, 1], WD);
   }));
   // 16. a plinth: a moulded cap, a die with an open book carved in relief at the middle of the run
   K.push(mk('plinth_open_book', 'Plinth with an open book in relief', 30, ST[0], (img, n, W, T) => {
@@ -54,17 +57,19 @@ export function partB() {
     T((x0, role) => { for (let x = 1; x < 15; x++) { const d = Math.abs(x - 7.5), dy = Math.round(7 - d * d * 0.09); for (let y = 9; y < 9 + dy; y++) img.px(x0 + x, y, x < 8 ? WD[2] : WD[4]); }
       if (role !== 'm' && role !== 'c') { for (const sx of (role === 'w' ? [0] : role === 'e' ? [10] : [0, 10])) for (let y = 5; y < 26; y++) for (let x = 0; x < 6; x++) { const arch = y > 13 && y < 24 && x > 0 && x < 5 && (y > 16 || Math.abs(x - 2.5) < 2.4 - (16 - y) * 0.0); if (!(y > 15 && x > 0 && x < 5)) img.px(x0 + sx + x, y, x === 0 ? WD[2] : x === 5 ? WD[5] : WD[3]); } } });
   }));
-  // 19. a sorting rack: small cells, each stuffed with folded letters, a few sealed with wax
-  K.push(mk('pigeonhole_sorter', 'Letter pigeonholes', 28, WD[0], (img, n, W, T) => {
-    oak(img, n); rc(img, 0, 5, W, 23, WD[2]);
-    T((x0, role, t) => { const r = rng(t * 19 + n * 7); for (let row = 0; row < 3; row++) for (let c = 0; c < 4; c++) { const x = x0 + c * 4, y = 6 + row * 7; rc(img, x, y, 4, 7, (i, j) => (j === 0 || i === 0 ? WD[0] : WD[1])); if (r() < 0.8) { const h = 3 + Math.floor(r() * 3); rc(img, x + 1, y + 7 - h, 3, h, (i, j) => (j === 0 ? WX[2] : i === 2 ? WX[0] : WX[1])); if (r() < 0.3) img.px(x + 2, y + 7 - h + 1, LE[3]); } } });
-    fillR(img, 0, W, 27, [1], WD);
+  // 19. a window seat: a chest under the cushion rail, panelled front, hinge straps and a lock plate
+  K.push(mk('window_seat_chest', 'Window-seat chest with strap hinges', 26, WD[0], (img, n, W, T) => {
+    oak(img, n); fillR(img, 0, W, 5, [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 1], WD);
+    T((x0, role, t) => { rc(img, x0 + 2, 8, 12, 14, (i, j) => (j === 0 || i === 0 ? WD[1] : j === 13 || i === 11 ? WD[5] : WD[4])); rc(img, x0 + 4, 10, 8, 10, (i, j) => (j === 0 || i === 0 ? WD[5] : j === 9 || i === 7 ? WD[1] : WD[3]));
+      rc(img, x0 + 3, 6, 10, 2, IR[3]); img.px(x0 + 3, 6, IR[5]); img.px(x0 + 12, 7, IR[1]); if (t % 2 === 0) { rc(img, x0 + 7, 13, 2, 3, BZ[4]); img.px(x0 + 7, 14, BZ[0]); } });
+    fillR(img, 0, W, 22, [2, 1, 0, 0], WD);
   }));
-  // 20. reams of paper: wrapped bundles stacked in bond, a string tied round each
-  K.push(mk('paper_reams', 'Stacked wrapped reams of paper', 26, WD[0], (img, n, W, T) => {
-    slab(img, n, [2, 1, 1, 0, 0], WX);
-    for (let y = 5; y < 26; y++) for (let x = 0; x < W; x++) { const row = Math.floor((y - 5) / 7), lx = (x + (row % 2 ? 8 : 0)) % 16, ly = (y - 5) % 7; let c = ly === 0 ? WX[2] : ly === 6 ? WX[0] : lx === 15 ? WX[0] : lx === 0 ? WX[2] : WX[1]; if (lx === 7 || lx === 8) c = lx === 7 ? BZ[3] : BZ[2]; if ((lx === 7) && ly === 3) c = LE[3]; img.px(x, y, c); }
-    for (let x = 0; x < W; x++) img.px(x, 25, WX[0]);
+  // 20. a rack of rolled paper: tubes of paper packed in staggered rows, tied with cords, in an oak frame
+  K.push(mk('rolled_paper_rack', 'Staggered rolls of paper in a frame', 26, WD[0], (img, n, W, T) => {
+    oak(img, n); rc(img, 0, 5, W, 20, WD[0]);
+    T((x0, role, t) => { for (let row = 0; row < 3; row++) for (let c = 0; c < 2 + (row % 2 ? 0 : 1); c++) { const cx = x0 + (row % 2 ? 8 : 4 + c * 8 - (c === 2 ? 0 : 0)) + (row % 2 ? (c ? 8 : 0) * 0 : 0), cy = 10 + row * 6; if (row % 2 === 0 && c > 1) continue; const px = row % 2 ? x0 + 8 : x0 + 4 + c * 8;
+        for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const d = Math.hypot(i, j); if (d <= 3.2) img.px(px + i, cy + j, d > 2.4 ? WX[(i * 0.5 - j * 0.6) > 0 ? 1 : 0] : d < 1 ? WX[0] : WX[1 + (i > 0 && j < 0 ? 1 : 0)]); } img.px(px + 3, cy + 2, LE[3]); } });
+    fillR(img, 0, W, 24, [4, 2], WD);
   }));
   return K;
 }

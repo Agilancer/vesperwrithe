@@ -60,11 +60,12 @@ export function partD() {
     T((x0, role, t) => { for (let k = 0; k < 2; k++) { const cx = x0 + 4 + k * 8; rc(img, cx - 3, 8, 7, 9, (i, j) => (j === 0 ? IR[5] : i === 0 ? IR[2] : i === 6 ? IR[4] : IR[3])); rc(img, cx - 1, 6, 3, 2, IR[2]); rc(img, cx - 2, 11, 5, 3, SK[2]); img.px(cx + 1, 12, SK[5]); } });
     fillR(img, 0, W, 19, [4, 3, 2, 1, 1], WD); rc(img, 0, 24, W, 4, (i, j) => (j === 0 ? WX[0] : j === 3 ? LE[1] : LE[2])); eyes(img, W, 1);
   }, { chain: true }));
-  // 40. a quill rack: a beam with pierced holes at its edge and quills standing in a hung trough below, feathers drooping
-  K.push(mk('quill_rack', 'Trough of quills on chains', 26, WD[0], (img, n, W, T) => {
-    oak(img, n); fillR(img, 0, W, 5, [3, 2, 1], WD);
-    T((x0, role, t) => { const r = rng(t * 3 + n + 6); for (let k = 0; k < 4; k++) { const x = x0 + 1 + k * 4, len = 8 + Math.floor(r() * 8); for (let j = 0; j < len; j++) { img.px(x + 1, 22 - j, WX[j > 5 ? 2 : 0]); if (j > 5) { img.px(x, 22 - j, WX[1]); if (j > 8) img.px(x + 2, 22 - j, WX[0]); } } } });
-    for (let y = 21; y < 26; y++) for (let x = 0; x < W; x++) img.px(x, y, WD[y === 21 ? 5 : y === 25 ? 0 : 3]); eyes(img, W, 1);
+  // 40. a quill tray: a brass rail along the edge, quills lying flat in an open tray with a deep wooden lip
+  K.push(mk('quill_rack', 'Hung tray of lying quills', 26, WD[0], (img, n, W, T) => {
+    oak(img, n); fillR(img, 0, W, 5, [3, 2, 1], WD); rc(img, 0, 8, W, 9, WD[0]);
+    for (let x = 0; x < W; x++) { img.px(x, 7, BZ[4]); img.px(x, 8, BZ[2]); }
+    T((x0, role, t) => { const r = rng(t * 3 + n + 6); for (let k = 0; k < 4; k++) { const y = 10 + k * 2, x = x0 + 1 + Math.floor(r() * 3), len = 11 + Math.floor(r() * 4); for (let i = 0; i < len; i++) img.px(x + i, y, i < 4 ? WX[0] : WX[1 + (i > 5 ? 1 : 0)]); if (len > 11) img.px(x + len, y, WX[0]); } });
+    rc(img, 0, 17, W, 8, (i, j) => (j === 0 ? WD[5] : j === 7 ? WD[0] : j < 3 ? WD[4] : WD[3])); fillR(img, 0, W, 25, [1], WD); eyes(img, W, 1);
   }, { chain: true }));
   return K;
 }

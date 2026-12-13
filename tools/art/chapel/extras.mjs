@@ -2,4 +2,5 @@
 import { ITEMS_A } from './_extras_a.mjs';
 import { ITEMS_B } from './_extras_b.mjs';
 import { ITEMS_C } from './_extras_c.mjs';
-export const ITEMS = [...ITEMS_A, ...ITEMS_B, ...ITEMS_C];
+import { ITEMS_D } from './_extras_d.mjs';
+export const ITEMS = [...ITEMS_A, ...ITEMS_B, ...ITEMS_C, ...ITEMS_D];

@@ -11,18 +11,21 @@ export function partC() {
       if (role !== 'm' && role !== 'c' && role !== 'a') for (const sx of (role === 'w' ? [4] : role === 'e' ? [10] : [4, 10])) { for (let y2 = 5; y2 < 24; y2++) { img.px(x0 + sx, y2, y2 % 2 ? IR[4] : IR[3]); img.px(x0 + sx + 1, y2, IR[2]); } rc(img, x0 + sx - 2, 7, 6, 1, IR[5]); } });
     fillR(img, 0, W, 23, [4, 3, 2, 1, 1, 1], WD);
   }));
-  // 22. carved corbels: oak blocks scrolled outward, an open-book leaf cut in each face
-  K.push(mk('carved_corbels', 'Oak corbels carved with a book leaf', 24, WD[0], (img, n, W, T) => {
+  // 22. scrolled corbels: a block with a volute at each shoulder, a bronze book-end boss on the face, a leaf dropping from the foot
+  K.push(mk('carved_corbels', 'Volute corbels with book-end bosses', 26, WD[0], (img, n, W, T) => {
     oak(img, n); fillR(img, 0, W, 5, [4, 3, 3, 2, 1], WD);
-    T((x0, role, t) => { for (let j = 0; j < 14; j++) { const hw = 6 - Math.floor(j / 4.6); rc(img, x0 + 8 - hw, 10 + j, hw * 2, 1, (i) => (i === 0 ? WD[2] : i >= hw * 2 - 1 ? WD[5] : WD[4 - (j > 9 ? 1 : 0)])); }
-      for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) img.px(x0 + 5 + i, 12 + j, i === 0 || j === 0 ? WD[2] : i === 5 || j === 4 ? WD[5] : WD[3]); img.px(x0 + 5, 12, WD[1]); });
+    T((x0) => { for (let j = 0; j < 12; j++) { const hw = 6 - Math.floor(j / 4); rc(img, x0 + 8 - hw, 10 + j, hw * 2, 1, (i) => (i === 0 ? WD[2] : i >= hw * 2 - 1 ? WD[5] : WD[4 - (j > 8 ? 1 : 0)])); }
+      for (const sx of [3, 12]) { disc(img, x0 + sx, 14, 3, (i, j, d) => (d > 2.2 ? WD[2] : d < 1 ? WD[0] : WD[i > 0 ? 5 : 3])); }
+      disc(img, x0 + 8, 14, 2, (i, j, d) => BZ[d > 1.5 ? 2 : i > 0 && j < 0 ? 5 : 4]);
+      for (let j = 0; j < 5; j++) { img.px(x0 + 8, 22 + j - 0, WD[3]); } for (const [dx, dy] of [[-2, 23], [-1, 24], [1, 24], [2, 23], [-1, 22], [1, 22]]) img.px(x0 + 8 + dx, dy, WD[dx < 0 ? 3 : 5]); });
   }));
-  // 23. archive boxes: boxes of different heights in grey board with cloth spines, a brass label frame and a ribbon tie
-  K.push(mk('archive_boxes', 'Archive boxes with brass labels', 28, WD[0], (img, n, W, T) => {
-    oak(img, n); rc(img, 0, 5, W, 18, WD[0]);
-    T((x0, role, t) => { const r = rng(t * 7 + n * 11 + 1); let x = 0; while (x < 16) { const w = Math.min(16 - x, 5 + Math.floor(r() * 4)), h = 12 + Math.floor(r() * 5), c = [E.hall, E.stone, E.deep, E.bark][Math.floor(r() * 4)], tn = [3, 4, 3, 3][[E.hall, E.stone, E.deep, E.bark].indexOf(c)];
-        rc(img, x0 + x, 22 - h, w, h, (i, j) => idx(c, tn + (i === 0 ? -1 : i === w - 1 ? 1 : 0) + (j === 0 ? 1 : 0))); rc(img, x0 + x, 22 - h + 3, 2, h - 3, LE[2]); plate(img, x0 + x + 2, 22 - h + 3, w - 2 > 1 ? w - 3 : w - 2, 3); x += w; } });
-    fillR(img, 0, W, 23, [3, 2, 1], WD);
+  // 23. a row of lecterns: under the slab, each tile has a sloped reading board on a side cheek, a book lying open on it, a brass bar to hold the page
+  K.push(mk('lectern_row', 'Sloped reading boards on cheeks', 28, WD[0], (img, n, W, T) => {
+    oak(img, n); rc(img, 0, 5, W, 20, WD[0]);
+    T((x0, role, t) => { for (let i = 1; i < 15; i++) { const top = 8 + Math.round((i - 1) * 0.8); for (let y = top; y < 25; y++) img.px(x0 + i, y, y < top + 3 ? WD[y === top ? 5 : 4] : y > 23 ? WD[1] : WD[2 + (i > 11 ? 0 : 0)]); }
+      for (let i = 3; i < 13; i++) { const top = 8 + Math.round((i - 1) * 0.8); rc(img, x0 + i, top - 0, 1, 2, i % 5 === 3 ? IR[2] : WX[1 + (i < 8 ? 0 : 0)]); }
+      for (let i = 2; i < 14; i++) { const top = 8 + Math.round((i - 1) * 0.8); img.px(x0 + i, top + 3, WD[1]); } rc(img, x0 + 12, 14, 3, 1, BZ[4]); });
+    fillR(img, 0, W, 25, [3, 1, 0], WD);
   }));
   // 24. a specimen cabinet: glazed doors in oak, two shelves with stoppered jars, shells and a pale fossil
   K.push(mk('specimen_cabinet', 'Glazed specimen cabinet', 32, WD[0], (img, n, W, T) => {
@@ -43,7 +46,7 @@ export function partC() {
   // 26. a leaded window under the sill: diamond lights set in lead, a pale pane or two cracked, an iron saddle bar across
   K.push(mk('lead_light_sill', 'Stone sill over a leaded window', 28, ST[0], (img, n, W, T) => {
     slab(img, n, [7, 6, 5, 4, 2], ST); fillR(img, 0, W, 5, [6, 3], ST);
-    for (let y = 7; y < 26; y++) for (let x = 0; x < W; x++) { const a = (x + y) % 8, b = (x - y + 64) % 8, lead = a === 0 || b === 0; img.px(x, y, lead ? IR[1] : idx(GL, 1 + (hash(Math.floor((x + y) / 8), Math.floor((x - y + 64) / 8), 5) < 0.3 ? 1 : 0) + ((a < 3 && b > 4) ? 1 : 0))); }
+    for (let y = 7; y < 26; y++) for (let x = 0; x < W; x++) { const a = (x + y) % 8, b = (x - y + 64) % 8, lead = a === 0 || b === 0; img.px(x, y, lead ? IR[1] : idx(GL, (hash(Math.floor((x + y) / 8), Math.floor((x - y + 64) / 8), 5) < 0.3 ? 1 : 0) + ((a < 3 && b > 4) ? 1 : 0))); }
     for (let x = 0; x < W; x++) { img.px(x, 15, IR[4]); img.px(x, 16, IR[2]); } fillR(img, 0, W, 26, [5, 3], ST);
     for (let x = 0; x < W; x += 16) for (let y = 7; y < 26; y++) { img.px(x, y, ST[2]); img.px(x + 1, y, ST[5]); }
   }));
@@ -54,12 +57,11 @@ export function partC() {
       if (role === 'c' || role === 's') { rc(img, x0 + 3, 14, 10, 3, IR[3]); rc(img, x0 + 7, 17, 2, 8, (i) => IR[i ? 2 : 4]); rc(img, x0 + 4, 25, 8, 2, IR[3]); }
       if (role === 'w' || role === 's') rc(img, x0 + 1, 14, 3, 14, (i) => WD[3 + i - 1]); if (role === 'e' || role === 's') rc(img, x0 + 12, 14, 3, 14, (i) => WD[3 + i - 1]); });
   }));
-  // 28. a periodical rack: rods across the front, journals hung over them, their covers in turn
-  K.push(mk('periodical_rods', 'Rods with hung journals', 26, WD[0], (img, n, W, T) => {
-    oak(img, n); rc(img, 0, 5, W, 20, WD[0]);
-    T((x0, role, t) => { const r = rng(t * 9 + n + 4); for (let k = 0; k < 3; k++) { const x = x0 + 1 + k * 5, c = [WX, E.hall, E.stone, E.bronze][Math.floor(r() * 4)], tn = c === WX ? 1 : c === E.bronze ? 3 : 3, len = 13 + Math.floor(r() * 7); rc(img, x, 6, 4, len, (i, j) => (j === 0 ? idx(c, tn + 1) : i === 3 ? idx(c, tn - 1) : idx(c, tn))); if (c === WX) for (let j = 4; j < len - 2; j += 3) rc(img, x + 1, 6 + j, 2, 1, IR[2]); }
-      rc(img, x0, 6, 16, 1, WD[5]); rc(img, x0, 7, 16, 1, WD[1]); });
-    fillR(img, 0, W, 24, [2, 1], WD);
+  // 28. a pegged rail: a stout board studded with turned pegs (heads seen end-on, brass-capped), a strap and a satchel hanging from two
+  K.push(mk('pegged_rail', 'Peg rail with hanging straps', 28, WD[0], (img, n, W, T) => {
+    oak(img, n); fillR(img, 0, W, 5, [3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1], WD);
+    T((x0, role, t) => { for (const px of [4, 12]) disc(img, x0 + px, 9, 2, (i, j, d) => (d > 1.6 ? WD[1] : i > 0 && j < 0 ? BZ[5] : BZ[3])); if (t % 2 === 0) { for (let y = 11; y < 19; y++) { img.px(x0 + 4, y, LE[3]); img.px(x0 + 5, y, LE[1]); } rc(img, x0 + 1, 19, 8, 7, (i, j) => (j === 0 ? LE[4] : i === 0 ? LE[2] : i === 7 ? LE[3] : LE[2])); rc(img, x0 + 3, 21, 4, 1, BZ[4]); } else { for (let y = 11; y < 16; y++) { img.px(x0 + 12, y, WX[1]); img.px(x0 + 13, y, WX[0]); } } });
+    fillR(img, 0, W, 17, [2, 1], WD);
   }));
   // 29. a table edged in leather: a green leather band under the walking row, a carved apron, a cabriole foot at each end
   K.push(mk('leather_top_table', 'Leather-edged library table', 30, WD[0], (img, n, W, T) => {
