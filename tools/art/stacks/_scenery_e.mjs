@@ -64,8 +64,11 @@ function sectionPlaque() { const img = new Img(44, 20), sh = new Shape(44, 20);
   sh.rect(1, 1, 42, 18, 1); render(img, sh, { 1: bx(OAK, 3, { hi: 1 }) });
   block(img, 4, 4, 36, 12, BRS, 4, { hi: 1 });
   // an engraved numeral IV and a small open-book sign
-  for (const [x, y, w, h] of [[10, 7, 1, 6], [14, 7, 1, 6], [18, 7, 1, 6], [26, 7, 1, 6]]) img.rect(x, y, w, h, BRS[1]); img.line(31, 7, 33, 12, BRS[1]); img.line(35, 7, 33, 12, BRS[1]);
-  img.hline(10, 18, 7, BRS[1]); img.hline(10, 18, 12, BRS[1]); rivets(img, [[5, 5], [37, 5], [5, 13], [37, 13]], BRS); return done(img); }
+  // an engraved numeral IV (the I with serifs, the V as two strokes) between two rules, and a small book sign
+  img.rect(14, 7, 3, 1, BRS[1]); img.rect(14, 12, 3, 1, BRS[1]); img.rect(15, 8, 1, 4, BRS[1]);
+  for (let k = 0; k < 5; k++) { img.px(21 + k, 7 + k, BRS[1]); img.px(30 - k, 7 + k, BRS[1]); } img.px(21, 7, BRS[1]); img.px(30, 7, BRS[1]);
+  img.rect(8, 9, 3, 3, BRS[2]); img.vline(9, 9, 11, BRS[5]); img.rect(34, 9, 4, 3, BRS[2]); img.vline(35, 9, 11, BRS[5]);
+  rivets(img, [[5, 5], [37, 5], [5, 13], [37, 13]], BRS); return done(img); }
 function keyCupboard() { const img = new Img(36, 46), sh = new Shape(36, 46);
   sh.rect(2, 4, 32, 40, 1); sh.poly([[0, 4], [36, 4], [32, 0], [4, 0]], 2); render(img, sh, { 1: bx(OAK, 3, { hi: 1 }), 2: bx(OAK, 4) });
   img.rect(6, 8, 24, 32, E.deep[1]); img.rect(6, 8, 24, 1, E.deep[0]);
