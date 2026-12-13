@@ -45,7 +45,7 @@ function vatPaddle() { const W = 150, H = 132, img = new Img(W, H);
   for (const [x, y] of [[30, 56], [62, 58], [88, 56]]) { for (let k = 0; k < 4; k++) img.px(x + k, y + (k > 1 ? 1 : 0), E.verdigris[2]); } for (const x of [40, 74]) img.vline(x, 56, 70, E.verdigris[0]);
   // the post and the paddle arm
   postV(img, 126, 10, 8, 120, OAK, 3); block(img, 122, 126, 16, 6, OAK, 3, { hi: 1 }); block(img, 122, 4, 16, 8, OAK, 4, { hi: 1 }); rod(img, 126, 26, 40, 26, OAK, 3, 5); img.rect(120, 22, 12, 12, IR[3]); img.hline(120, 131, 22, IR[5]); rivRow(img, 122, 129, 26, 4, IR);
-  rod(img, 52, 28, 52, 74, OAK, 3, 4); for (const dx of [-12, 8]) { block(img, 52 + dx, 54, 8, 16, OAK, 4, { hi: 1 }); } for (let y = 64; y < 80; y++) { img.px(60 + (y % 3), y, E.verdigris[0]); }
+  rod(img, 52, 28, 52, 52, OAK, 3, 4); img.rect(48, 22, 8, 8, IR[3]); img.hline(48, 55, 22, IR[5]); img.px(51, 25, IR[5]); for (let x = 44; x < 62; x++) { img.px(x, 49, E.verdigris[x % 4 < 3 ? 1 : 2]); } img.px(47, 48, E.verdigris[1]); img.px(60, 48, E.verdigris[2]);
   // a hand crank on the post and a rope tie
   ringx(img, 136, 70, 8); rod(img, 132, 70, 143, 70, IR, 3, 2); img.rect(142, 62, 4, 14, OAK[4]); img.vline(145, 62, 75, OAK[5]); for (let y = 12; y < 30; y++) img.px(116, y, E.wax[y % 2]); img.rect(114, 28, 5, 3, OAK[4]);
   return done(img); }

@@ -24,7 +24,7 @@ function brazier() { const img = new Img(36, 38), sh = new Shape(36, 38);
   sh.poly([[3, 14], [33, 14], [28, 24], [8, 24]], 1); for (const [a, b, c] of [[9, 24, 5], [26, 24, 31], [17, 24, 19]]) sh.poly([[a, 24], [a + 3, 24], [c + 3, 37], [c, 37]], 2); render(img, sh, { 1: cy(IR, 3, { hi: 1 }), 2: cy(IR, 2) });
   img.hline(3, 32, 14, IR[5]); band(img, 4, 31, 18, 2, IR); for (let x = 5; x < 32; x += 3) img.px(x, 16, IR[1]);
   for (let x = 5; x < 31; x++) { const k = hash(x, 3, 8); img.px(x, 13, E.flame[k > 0.6 ? 2 : k > 0.3 ? 1 : 0]); img.px(x, 12, hash(x, 5, 3) > 0.55 ? E.flame[1] : E.earth[2]); } for (const x of [10, 17, 24]) { img.px(x, 12, E.flame[2]); img.px(x + 1, 12, E.flame[3]); }
-  flame(img, 14, 12, 8, E.flame); flame(img, 22, 11, 6, E.flame); return { img: done(img), flames: [[17, 8]] }; }
+  return { img: done(img), flames: [[17, 8]] }; }
 // two-trestle plank bench with glass and a mortar
 function workTrestle() { const img = new Img(60, 40); for (const x of [4, 50]) { rod(img, x, 14, x - 3, 39, OAK, 3, 3); rod(img, x + 5, 14, x + 8, 39, OAK, 3, 3); img.hline(x - 1, x + 7, 28, OAK[3]); } top(img, 0, 11, 60, 4, OAK, 4); img.hline(1, 58, 11, OAK[5]); img.hline(3, 56, 16, OAK[1]);
   vessel(img, 10, flaskPts(10, 5, 2, 1), 'green', 7, { hl: false }); cork(img, 10, 0, 1.5, 2); vessel(img, 20, bottlePts(11, 10, 3, 1, 4), 'amber', 5, { hl: false }); cork(img, 20, 0, 1.5, 2);

@@ -83,3 +83,7 @@ export function sootDown(im, x, y0, len, w, d = -1, hard = 2) {
   for (let j = 0; j < len; j++) { const f = j / len, ww = Math.round(w * (0.6 + f * 0.7)), amt = f < 0.55 ? d : f < 0.85 ? d / 2 : 0;
     if (!amt) continue; for (let i = -(ww >> 1); i <= (ww >> 1); i++) { const edge = Math.abs(i) === (ww >> 1) && ww > 3; lift(im, x + i, y0 + j, edge ? Math.round(amt / hard) : Math.round(amt)); } }
 }
+// an irregular blot: calls f(x, y, e) for every pixel inside an ellipse whose rim wobbles (e in 0..1 is the distance fraction)
+export function blot(im, cx, cy, rx, ry, seed, f, wob = 0.18) {
+  for (let y = -ry - 3; y <= ry + 3; y++) for (let x = -rx - 3; x <= rx + 3; x++) { const dx = x / rx, dy = y / ry, a = Math.atan2(dy, dx), e = Math.hypot(dx, dy) * (1 + wob * Math.sin(a * 3 + seed) + wob * 0.6 * Math.sin(a * 5 + seed * 2.3)); if (e < 1) f(cx + x, cy + y, e, x, y); }
+}

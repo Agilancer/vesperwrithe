@@ -127,7 +127,7 @@ export const PART_B = [
     const S = 64, im = mkI(S, EA, 1);
     bricks(im, { bh: 8, bw: 16, bond: 'stack', seed: 3, joint: [DT, 1], pick: (n, j, h) => (h < 0.16 ? [DT, 3.2] : h < 0.6 ? [GM, 2.2] : [GM, 1.6]) });
     for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) { const h = hash(i, j, 3), x0 = i * 16, y0 = j * 8;
-      if (h < 0.16) { for (let x = 0; x < 15; x++) { P(im, x0 + x, y0 + 1, idx(DT, 4.4)); } P(im, x0 + 11, y0 + 3, DT[5]); P(im, x0 + 12, y0 + 3, DT[5]); } // a burnt brick: a glassy skin, one glint
+      if (h < 0.16) { for (let x = 0; x < 15; x++) { P(im, x0 + x, y0 + 1, idx(DT, 4.4)); } P(im, x0 + 11, y0 + 3, DT[4]); P(im, x0 + 12, y0 + 3, DT[4]); } // a burnt brick: a glassy skin, one glint
       else if (h < 0.34) { const sx = x0 + 3 + Math.floor(hash(i, j, 4) * 4); for (let k = 0; k < 7; k++) { P(im, sx + k, y0 + 1 + (k >> 1), GM[0]); P(im, sx + k + 1, y0 + 1 + (k >> 1), GM[3]); } } } // a heat crack
     return im;
   } },
