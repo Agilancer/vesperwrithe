@@ -39,7 +39,7 @@ export async function district(id,s){
  branch(a,[[x,z+21],[u,z]],5,1)
  if(id!=='woods6')lobe(a,u,z,11+P[k],8+P[k],seed+j+k,{R:polish&&garden?ramps.leaf:A,b:1})}}
  const trim=(x,y,w,j)=>{
- if(wild||garden)for(let u=0;u<w;u+=9)lobe(a,x+u,y,7,3+P[(j+u)%8],j+u,{R:city?C:ramps.leaf,b:1})
+ if(wild||garden)for(let u=0;u<w;u+=9)lobe(a,x+u,y,7,3+P[(j+u)%8],j+u,{R:polish&&id==='woods6'?ramps.ash:city?C:ramps.leaf,b:1})
  else if(works){for(let u=4;u<w-3;u+=12)rivet(a,x+u,y-2,I,2)}
  else for(let u=1;u<w-4;u+=6)b(x+u,y,4,P[(j+u)%8],A,1)}
  function draw(group,k,at,j,fn){
@@ -97,11 +97,66 @@ export async function district(id,s){
  const r=(k)=>hash(j,k,seed)
  if(!old&&wild){
   const bottom=318
-  const tree=(l,z)=>flora(l,bottom,318-z,j+l)
+  const tree=(l,z)=>{
+    if(!polish)return flora(l,bottom,318-z,j+l)
+    if(id==='woods2'){
+      trunk(a,l,z+16,bottom,15,{R:W,seed:j+l})
+      for(let q of [-1,1]){
+        branch(a,[[l,z+76],[l+q*29,z+56],[l+q*53,z+13]],13,3)
+        lobe(a,l+q*44,z+17,37,24,seed+l+q,{R:ramps.leaf,b:1})
+      }
+      lobe(a,l,z,49,31,j+l,{R:ramps.leaf,b:2})
+    }else if(id==='woods3'){
+      trunk(a,l,z+18,bottom,10,{seed:j+l})
+      for(let q=-2;q<=2;q++){
+        const x=l+q*22,t=z+q*q*8
+        branch(a,[[l,z+65],[x,t]],9,2)
+        for(let k=-9;k<=9;k+=4){
+          let h=Math.min(311-t,38+Math.floor(58*r(k+q)))
+          for(let v=0;v<h;v+=4)a.rect(x+k+Math.round(3*Math.sin(v/14)),t+v,3,5,idx(A,v%12?1:2))
+        }
+        lobe(a,x,t,20,14,l+q,{R:A,b:1})
+      }
+    }else if(id==='woods5'){
+      trunk(a,l,z,bottom,11,{style:'birch',seed:j+l})
+      for(let k=0;k<5;k++){
+        if(z+22+k*17>bottom-4)break
+        const x=l+(k%2?1:-1)*(16+k*4)
+        branch(a,[[l,z+22+k*17],[x,z+k*17]],6,2,{R:S})
+        lobe(a,x,z+k*17,19,12,j+k+l,{R:ramps.leaf,b:1})
+      }
+    }else if(id==='woods4'||id==='woods6'){
+      snag(l,z)
+      for(let q of [-1,1]){
+        branch(a,[[l-10,z+66],[l+q*32,z+40],[l+q*38,z+12],[l+q*52,z+5]],8,1,{R:W})
+        if(id==='woods6')for(let k=0;k<4;k++){
+          const x=l+q*(32+k*2),v=z+40-k*8
+          branch(a,[[x,v],[x+q*12,v-4],[x+q*17,v-15]],5,1,{R:ramps.ash})
+        }
+      }
+    }else flora(l,bottom,318-z,j+l)
+  }
   const stone=(l,w,h)=>boulder(a,l,bottom-h,w,h,j+l,{R:S})
   const monolith=(l,z)=>{column(l,z,bottom-z,21);device(l+10,z+11)}
   const span=(z)=>{b(x,z,n*w,11,W);for(let k=0;k<=n*w;k+=19)b(x+k,z-18,4,20,W);cable(x,z-19,n*w,14)}
-  const hut=(l,z)=>{for(let k=z;k<bottom;k+=11)b(l,k,90,11,W);roof(l-10,z-42,110,39);arch(l+44,z+12,20,bottom-z-12)}
+  const hut=(l,z)=>{
+    if(polish&&id==='woods_sett'){
+      for(let q=-68;q<=68;q++){
+        const t=bottom-Math.round(Math.sqrt(68*68-q*q))
+        a.rect(l+44+q,t,1,bottom-t,idx(ramps.earth,1+(q%6===0)))
+        a.rect(l+44+q,t,1,6,idx(ramps.grass,2))
+      }
+      arch(l+44,271,22,47)
+      for(let q of [-1,1])roots(a,l+44+q*34,318,34,{seed:j+q})
+      return
+    }
+    if(polish&&id==='woods_crypt'){
+      b(l-9,z-26,108,23,S);b(l-15,z-33,120,9,S)
+      for(let q of [l,l+72])column(q,z-3,bottom-z+3,18)
+      arch(l+45,z-1,26,bottom-z+1);skull(a,l+39,z-22)
+      return
+    }
+    for(let k=z;k<bottom;k+=11)b(l,k,90,11,W);roof(l-10,z-42,110,39);arch(l+44,z+12,20,bottom-z-12)}
   const snag=(l,z)=>{branch(a,[[l,317],[l-14,z+45],[l+9,z]],20,4);branch(a,[[l-12,z+57],[l+30,z+35],[l+42,z+17]],9,2)}
   if(bg)for(let u=0;u<(polish?3:5);u++){let l=x+u*39;snag(l,109+Math.floor(r(u)*112))}
   switch(j%10){
@@ -118,23 +173,32 @@ export async function district(id,s){
   }
   if(polish){
    if(j%10===4)for(let u of [125,185,245]){b(u-4,y+9,29,8,S);detail.beam(u+10,y+30,u-6,y+10)}
-   const l=92+P[j%8]*5
+   // Move the foreground motif between banks without covering the doorway.
+   const l=(j%3===1?233:83)+P[j%8]*4
    switch(id){
-    case 'woods1':for(let t=0;t<9;t++)branch(a,[[l,318],[l+8*t-32,284+Math.abs(t-4)*5]],4,1,{R:ramps.grass});break
+    case 'woods1':
+     for(let t=0;t<9;t++){
+       const x=l+8*t-32,z=279+Math.abs(t-4)*5
+       branch(a,[[l,318],[x,z]],4,1,{R:ramps.grass})
+       for(let v=0;v<5;v++)a.rect(x-2+v%2*2,z-8+v*2,3,3,idx(ramps.ragB,2+v%2))
+     }
+     break
     case 'woods2':for(let k=0;k<4;k++){b(l+k*3,306-k*10,57-6*k,10,W);a.ellipse(l+4+k*3,311-k*10,4,5,ramps.ragB[2])}break
-    case 'woods3':for(let k=0;k<41;k++)a.rect(l+k*3,312+(k*11)%13,16,2,ramps.water[1+k%3]);break
-    case 'woods4':for(let u of [l,l+34]){b(u,237,8,81,W);for(let v of [243,247,251])b(u-1,v,10,3,ramps.ragB)}b(l-7,236,55,6,W);break
-    case 'woods5':trunk(a,l,158,318,10,{style:'birch',seed:j});branch(a,[[l,223],[l+39,172]],7,2,{R:S});break
+    case 'woods3':for(let k=0;k<7;k++)detail.beam(l+k*4,316,l+k*6,289+Math.round(16*r(k)),ramps.grass);for(let k=0;k<41;k++)a.rect(l+k*3,312+(k*11)%13,16,2,ramps.water[1+k%3]);break
+    case 'woods4':for(let u of [l,l+34]){b(u,237,8,81,W);for(let v of [243,247,251])b(u-1,v,10,3,ramps.ragB)}b(l-7,236,55,6,W);b(l+19,242,3,21,ramps.ragB);ring(l+20,270,10,ramps.ragB);break
+    case 'woods5':trunk(a,l,158,318,10,{style:'birch',seed:j});branch(a,[[l,223],[l+39,172]],7,2,{R:S});lobe(a,l+37,174,19,11,j,{R:ramps.leaf,b:1});break
     case 'woods6':for(let u=0;u<3;u++)branch(a,[[l+u*14,319],[l+u*17,260],[l+u*24,244]],9,1,{R:ramps.ash});break
-    case 'woods_sett':b(l,282,77,36,W);roof(l-6,247,89,33);arch(l+39,286,13,32);break
-    case 'woods_crypt':monolith(l,220);skull(a,l+4,228);b(l-6,212,33,8,S);break
-    case 'road':b(l,245,6,73,W);b(l-14,250,52,11,W);break
+    case 'woods_sett':b(l,282,77,36,W);roof(l-6,247,89,33);arch(l+39,286,13,32);for(let x of [l+8,l+68])roots(a,x,318,23,{seed:j+x});break
+    case 'woods_crypt':monolith(l,220);b(l+2,225,17,22,D,1);skull(a,l+4,228);b(l-6,212,33,8,S);break
+    case 'road':b(l,245,6,73,W);b(l-14,250,52,11,W);detail.beam(l+3,280,l+24,260,W);for(let k=0;k<6;k++)a.rect(l+38+k,250+k,1,11-2*k,idx(W,3));device(l+11,251);break
    }
   }
   if(j>=10)item(130,317,j)
   if(j>=15)item(247,317,j+3)
   if(j>=20)tree(272,y+38)
-  for(let u=68;u<325;u+=16)lobe(a,u,319,14,3+Math.floor(10*r(u)),seed+u+j,{R:ramps.grass,b:1})
+  if(polish&&id==='woods3'){
+    for(let k=0;k<70;k++)a.rect(65+Math.floor(250*r(k)),315+k%12,8+k%23,2,idx(ramps.water,1+k%3))
+  }else for(let u=68;u<325;u+=16)lobe(a,u,319,14,3+Math.floor(10*r(u)),seed+u+j,{R:polish&&id==='woods6'?ramps.ash:ramps.grass,b:1})
   return
  }
  if(!old){
