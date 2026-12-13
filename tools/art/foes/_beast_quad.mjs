@@ -11,8 +11,12 @@
 //
 // A paw is [x, y, fold]: where its pad is (y = 0 the floor) and how far the wrist or hock has folded (0 planted,
 // 1 trailing in the air). Everything is in pixels of the finished sprite. Nothing is rotated or scaled as a bitmap.
+import { FOES_BEASTS } from '../palette.mjs';
 import { clamp, lerp, hash, ribbon, add, sub, mid, unit, perp, dv, vlen, stamp, line, smear, ikp, LIGHT } from './_wild.mjs';
 
+const ARC = [FOES_BEASTS.tusk[2], FOES_BEASTS.tusk[3]];
+// a body breaking up as it fades: whole 3 x 3 chunks go, never lone pixels (the outline then closes round what is left)
+export function crumble(F, d) { const im = F.img; for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (hash(Math.floor(x / 3), Math.floor((y + Math.floor(x / 3)) / 3), 7) < d) im.d[y * im.w + x] = 0; }
 export const R2 = (q) => [Math.round(q[0]), Math.round(q[1])];
 // The one light, as a number 0..1: how squarely the edge of a form (its normal nx, ny, at s across it) faces the lamp.
 // A level back runs crest / lit / mid / shade / under from spine to belly; an upright leg lit / mid / shade front to back.
@@ -53,7 +57,7 @@ function limb(L, kb, pts, ws, R, base, o = {}) {
   const hw = Math.max(...ws) / 2, W = L.w, bt = o.blendTo ?? 0;
   ribbon(L, pts, ws, (s, u, x, y, nx, ny) => {
     const f = facing(nx, ny, s), tk = kb ? kb[y * W + x] : 0;
-    if (tk > 0 && u < bt) { const m = kb.m[y * W + x]; return shade(R, base, tk, m ? m : f > (o.lit ?? 0.8) ? 1 : f < (o.dark ?? 0.24) && u > (o.creaseFrom ?? 0) ? -1 : 0); }   // muscle: embossed on the trunk's own light
+    if (tk > 0 && u < bt) { const m = kb.m[y * W + x]; return shade(R, base, tk, m ? m : f > (o.lit ?? 0.8) ? 1 : f < (o.dark ?? 0.24) && u > (o.creaseFrom ?? 0) && (((u + s * 4) % 6) + 6) % 6 < 3 ? -1 : 0); }   // muscle: embossed on the trunk's own light
     let k = f + (o.bias || 0); if (o.fur) k += furK(u, (s + 1) * hw, o.fur, 0.04);
     if (o.pat) { const q = o.pat(s, u, x, y, k); if (typeof q === 'number' && q > 1000) return q; if (q) return shade(R, base, k, q); }
     return shade(R, base, k);
@@ -64,18 +68,18 @@ function paw(L, T, g, K, R, base) {
   const k = g.front ? K.fore : K.hind; if (k.foot) return k.foot(L, T, g, K, R, base);
   const pw = k.paw || [5, 3], q = T(g.pad), d = dv(g.toe), a = add(q, [0, -pw[1] / 2 + (g.fold > 0.3 ? 0 : 0.2)]), b = add(a, d, pw[0] - pw[1] / 2);
   if (K.hoof) { ribbon(L, [add(a, d, -0.5), add(a, d, pw[0] - 2)], [pw[1], pw[1] - 0.4], (s) => K.hoof[g.far ? 1 : s < -0.2 ? 3 : 2], { flat: true }); return; }
-  ribbon(L, [add(a, d, -1), b], [pw[1], pw[1] - 0.6], (s) => shade(R, base, s * (d[0] > 0.5 ? 1 : -1) < -0.1 ? 0.7 : 0.4));
+  ribbon(L, [add(a, d, -1), b], [pw[1], pw[1] - 0.6], (s) => shade(R, base, s * (d[0] > 0.5 ? 1 : -1) < -0.1 ? 0.7 : 0.42));
   if (K.claw) { const t = add(b, d, pw[1] / 2 - 0.4), n = [-d[1], d[0]]; line(L, add(t, n, 0.9), add(add(t, n, 1.3), d, 1.2), K.claw[g.far ? 1 : 3]); if (!g.far && pw[0] >= 5) L.px(Math.round(t[0] - d[0] * 2 + n[0]), Math.round(t[1] - d[1] * 2 + n[1] * 1.2), R[clamp(base - 2, 0, R.length - 1)]); }
 }
 function foreleg(L, T, kb, g, K, R, base, p) {
-  const k = K.fore, w = k.w, far = g.far, b = far ? base - 2 : base;
+  const k = K.fore, w = k.w, far = g.far, b = far ? base - 2 + (p.farD || 0) : base;
   const el = g.mid, wr = g.low, fm = mid(el, wr, 0.3);
   limb(L, far ? null : kb, [g.top, g.root, el, fm, wr, g.pad].map(T), [w[0], w[1], w[2], w[3], w[4], w[5]], k.R || R, b, { fur: far ? 0 : K.furW, blendTo: far ? 0 : vlen(sub(g.root, g.top)) + vlen(sub(el, g.root)) * 0.8, lit: k.lit, dark: k.dark, creaseFrom: vlen(sub(g.root, g.top)) * 0.6, pat: far ? null : k.pat });
   if (!far && k.elbow) lockTri(L, T(add(el, [-w[2] * 0.3, 0])), -150, k.elbow, 1.6, (k.R || R)[clamp(b - 1, 0, R.length - 1)]);
   paw(L, T, g, K, k.R || R, b + (k.pawD || 0));
 }
 function hindleg(L, T, kb, g, K, R, base, p) {
-  const k = K.hind, w = k.w, far = g.far, b = far ? base - 2 : base, st = g.mid, hk = g.low, l0 = vlen(sub(g.root, g.top)), l1 = vlen(sub(st, g.root));
+  const k = K.hind, w = k.w, far = g.far, b = far ? base - 2 + (p.farD || 0) : base, st = g.mid, hk = g.low, l0 = vlen(sub(g.root, g.top)), l1 = vlen(sub(st, g.root));
   limb(L, far ? null : kb, [g.top, g.root, mid(g.root, st, 0.55), st, mid(st, hk, 0.5), hk, g.pad].map(T), [w[0], w[1], w[2], w[3], w[4], w[5], w[6]], k.R || R, b, { fur: far ? 0 : K.furW, blendTo: far ? 0 : l0 + l1 * 0.8, lit: k.lit, dark: k.dark, creaseFrom: 0, pat: far ? null : k.pat });
   // the point of the hock stands out behind the joint
   const hp = T(add(hk, unit(g.pad, hk), 0.6)), bk = unit(T(st), T(hk)); if (k.hock) { const q = add(hp, [-(k.hock), -0.5]); L.rect(Math.round(q[0]), Math.round(q[1]) - 1, 2, 2, (k.R || R)[clamp(b - 1, 0, R.length - 1)]); }
@@ -119,7 +123,7 @@ function locks(L, T, J, p, K, R, base) {
     else { const g = unit(J.N0, J.Hd), n = [-g[1], g[0]], hwN = lerp(K.neck.w[1], K.neck.w[3], t) / 2; q = add(mid(J.N0, J.Hd, t), n, wh === 'nt' ? -hwN + 1.2 : hwN - 1.2); out = wh === 'nt' ? [-n[0], -n[1]] : n; back = [-g[0], -g[1]]; }
     const up = wh === 'top' || wh === 'nt', ly = up ? lerp(lay, lay * 0.35, clamp(fl)) : lay, c = Math.cos((ly * Math.PI) / 180), s2 = Math.sin((ly * Math.PI) / 180), dir = [out[0] * c + back[0] * s2, out[1] * c + back[1] * s2];
     const ln = len * (up ? 1 + fl * 0.7 : 1), tip = add(q, dir, ln);
-    L.poly([T(add(q, back, w)), T(add(q, back, -w)), T(tip)], () => R[clamp(base + d, 0, R.length - 1)]);
+    const RL = up && K.crestR ? K.crestR : R; L.poly([T(add(q, back, w)), T(add(q, back, -w)), T(tip)], () => RL[clamp((up && K.crestR ? K.crestTone ?? 3 : base) + d, 0, RL.length - 1)]);
   }
 }
 export function profAt(prof, t) { for (let i = 0; i + 1 < prof.length; i++) if (t <= prof[i + 1][0]) { const f = clamp((t - prof[i][0]) / (prof[i + 1][0] - prof[i][0])); return [lerp(prof[i][1], prof[i + 1][1], f), lerp(prof[i][2], prof[i + 1][2], f)]; } const l = prof[prof.length - 1]; return [l[1], l[2]]; }
@@ -151,9 +155,11 @@ export function quadruped(F, p, K) {
   F.part((L, T) => { locks(L, T, J, p, K, R, base); if (K.over) K.over(L, T, J, p, K, kb); });
   if (K.tail && K.tail.front) F.part((L, T) => tail(L, T, J, p, K, R, base), { sep: sepC });
   F.part((L, T) => K.head(L, T(J.Hd), p, K, J), { sep: K.sepHead !== undefined ? R[K.sepHead] : sepC });
-  if (p.fo) F.part((L, T) => { foreleg(L, T, null, J.fn, K, R, base, p); if (K.over) K.over(L, T, J, p, K, kb); }, { sep: sepC, sepAll: true });   // a paw raised in front of the face
+  if (p.fo) F.part((L, T) => { foreleg(L, T, kb, J.fn, K, R, base, p); if (K.over) K.over(L, T, J, p, K, kb); }, { sep: sepC, sepAll: true });   // a paw raised in front of the face
   if (p.sm) F.part((L, T) => { for (const [a, b, w] of p.sm) smear(L, [T(a), T(mid(a, b)), T(b)], [1, w * 0.7, w], K.smearR || R.slice(-4)); });
+  if (p.arc) F.part((L, T) => ribbon(L, p.arc.map((q) => T(q)), p.arc.map((_, i) => 1 + (3 * i) / (p.arc.length - 1)), (s) => (K.arcR || ARC)[Math.abs(s) < 0.5 ? 1 : 0], { flat: true }));
   if (K.extra) K.extra(F, J, p, K);
+  if (p.crumb) crumble(F, p.crumb);
   return J;
 }
 
@@ -226,13 +232,14 @@ export function stock(K, o = {}) {
   const walk = (g = {}) => gaitCycle(K, { n: 8, dur: 5, stride: 20, duty: 5 / 8, ph: [0.75, 0.25, 0, 0.5], lift: [5 * z, 4 * z], ...g, body: (t, i) => ({ hip: [hx, hy - (g.bob ?? 0.8) * z * Math.cos(2 * TAU * (t - 0.31))], sp: sp0 + (g.rock ?? 1.6) * Math.cos(2 * TAU * (t - 0.06)), nk: (g.nk ?? nk0 - 12) + 2.5 * Math.cos(2 * TAU * (t - 0.14)), hd: g.hd ?? hd0 - 8, sw: t * TAU, tl: g.tl ?? 4, scn: 1.6 * z * Math.max(0, Math.cos(TAU * (t - 0.56))), scf: 1.6 * z * Math.max(0, Math.cos(TAU * (t - 0.06))), ...(g.pose ? g.pose(t, i) : {}) }) });
   // the gallop, keyed: hinds land and drive (0-2), the stretched flight (3), fores land and drive (4-6), the gathered flight (7)
   const RK = [[0, 2, 12, 3], [1, 3, 14, 1.5], [2, 1, 12, -1], [2, -4, 7, -3], [1, -2, 1, -2], [0, -2, -3, 0], [-1, -1, -2, 3], [-1, -3, 4, 5.5]];
-  const run = (g = {}) => gaitCycle(K, { n: 8, dur: 3, stride: 16, duty: 0.25, ph: [3 / 8, 4 / 8, 7 / 8, 0], rest: [K.rest[0] + 4 * z, K.rest[1] + 5 * z], lift: [11 * z, 11 * z], skewF: 0.6, skewH: 0.7, followH: 10 * z, followF: 4 * z, overF: 5 * z, overH: 3 * z, push: 2, pushF: 1.4, fendF: 0.7, air: [0, 0, 0, 3, 0, 0, 0, 3], ...g,
-    body: (t, i) => { const k = RK[i], pit = (g.pitch ?? 1), ar = (g.arch ?? 1); return { hip: [hx + k[0] * z, hy + k[1] * z], sp: sp0 + k[2] * pit, arch: k[3] * z * ar, nk: (g.nk ?? nk0 - 18) + (k[2] - 6) * 0.5, hd: (g.hd ?? hd0 - 4) - (k[2] - 6) * 0.3, ear: 1, tl: (g.tl ?? 36) + 10 * Math.cos(TAU * (t - 0.3)), tc: 10, sw: t * TAU, jaw: g.jaw ?? 0.5, ...(g.pose ? g.pose(t, i) : {}) }; } });
-  const flinch = { ...at(-4, 1), sp: sp0 + 7, arch: 1.6 * z, nk: nk0 + 16, hd: hd0 + 26, jaw: 1, eye: 0, ear: 1, tl: -30, fn: [B.fn[0] - 3 * z, -2 * z, 0.3], ff: [B.ff[0] - 2 * z, 0, 0], bn: [B.bn[0] - 2 * z, 0, 0] };
-  const hurt = { loop: false, frames: [[3, { ...flinch, ...(o.flinch || {}) }], [6, { ...at(-2, 1.5), sp: sp0 + 3, arch: 1 * z, nk: nk0 + 6, hd: hd0 + 8, ear: 1, tl: -16, jaw: 0.5 }]] };
+  const run = (g = {}) => gaitCycle(K, { n: 8, dur: 3, stride: 16, duty: 0.25, ph: [3 / 8, 4 / 8, 7 / 8, 0], rest: [K.rest[0] + 4 * z, K.rest[1] + 5 * z], lift: [11 * z, 11 * z], skewF: 0.6, skewH: 0.7, followH: 10 * z, followF: 4 * z, overF: 5 * z, overH: 3 * z, push: 2, pushF: 1.4, fendF: 0.7, air: [0, 0, 0, 3, 0, 0, 0, 3], farX: -4, ...g,
+    body: (t, i) => { const k = RK[i], pit = (g.pitch ?? 1), ar = (g.arch ?? 1); return { hip: [hx + k[0] * z, hy + k[1] * z], sp: sp0 + k[2] * pit, arch: k[3] * z * ar, nk: (g.nk ?? nk0 - 18) + (k[2] - 6) * 0.5, hd: (g.hd ?? hd0 - 4) - (k[2] - 6) * 0.3, ear: 1, tl: (g.tl ?? 36) + 10 * Math.cos(TAU * (t - 0.3)), tc: 10, sw: t * TAU, jaw: g.jaw ?? 0.5, farD: -1, ...(g.pose ? g.pose(t, i) : {}) }; } });
+  // a blow: the head snaps away, the haunches drop, the whole body gives two pixels
+  const flinch = { ...at(-3, 3), sp: sp0 + 6, arch: 1.4 * z, nk: nk0 + 4, hd: hd0 + 34, jaw: 1, eye: 0, ear: 1, tl: -34, fn: [B.fn[0] - 1 * z, 0, 0], ff: [B.ff[0] - 1 * z, 0, 0], bn: [B.bn[0] - 1 * z, 0, 0], bf: [B.bf[0] - 1 * z, 0, 0] };
+  const hurt = { loop: false, frames: [[3, { ...flinch, ...(o.flinch || {}) }], [6, { ...at(-2, 1.5), sp: sp0 + 2, arch: 0.8 * z, nk: nk0 - 4, hd: hd0 + 6, ear: 1, tl: -16, jaw: 0.5 }]] };
   const lieY = -Math.max(...K.prof.map((s) => s[2])) * 0.86;
   const down = { hip: [hx, lieY], sp: 0, arch: -1 * z, roll: 1, nk: -12, hd: -14, jaw: 0.5, eye: 0, ear: 1, tl: -26, tc: 0, fk: { fn: [30, 98, 100], ff: [50, 84, 96], bn: [52, -72, -96, 0.8], bf: [72, -60, -92, 0.8] }, ...(o.down || {}) };
   const buckle = { ...at(-2, 6), sp: sp0 - 10, arch: 2 * z, nk: 0, hd: -18, jaw: 0.6, eye: 0, ear: 1, tl: -30, ...feet(4, 2, [0.2, 0, 0, 0]) };
-  const death = { loop: false, frames: [[4, { ...flinch, sp: sp0 + 12, nk: nk0 + 24, hd: hd0 + 38, ...(o.flinch || {}) }], [4, { ...buckle }], [4, { ...buckle, hip: [hx - 1 * z, hy * 0.45], sp: sp0, nk: -8, hd: -20, ...feet(8, 7, [0.4, 0.3, 0, 0]) }], [3, { ...down, hip: [hx, lieY - 2 * z], nk: -4, hd: -8, jaw: 1, roll: 0.4 }], [5, { ...down, tl: -34 }], [o.lie ?? 38, { ...down, jaw: 0.3 }], [5, { ...down, jaw: 0.3, fade: 0.35 }], [5, { ...down, jaw: 0.3, fade: 0.65 }], [5, { ...down, jaw: 0.3, fade: 0.88 }]] };
+  const death = { loop: false, frames: [[4, { ...flinch, ...at(-4, 5), nk: nk0 - 6, hd: hd0 + 40, ...(o.flinch || {}) }], [4, { ...buckle }], [4, { ...buckle, hip: [hx - 1 * z, hy * 0.45], sp: sp0, nk: -8, hd: -20, ...feet(8, 7, [0.4, 0.3, 0, 0]) }], [3, { ...down, hip: [hx, lieY - 2 * z], nk: -4, hd: -8, jaw: 1, roll: 0.4 }], [5, { ...down, tl: -34 }], [o.lie ?? 38, { ...down, jaw: 0.3 }], [5, { ...down, jaw: 0.3, crumb: 0.3 }], [5, { ...down, jaw: 0.3, crumb: 0.6 }], [5, { ...down, jaw: 0.3, crumb: 0.85 }]] };
   return { z, at, feet, walk, run, flinch, hurt, down, buckle, death };
 }

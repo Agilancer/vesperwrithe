@@ -3,7 +3,7 @@
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/beasts.mjs -> atlas foe_beasts.
 const names = (b, n) => Array.from({ length: n }, (_, i) => b + '_' + i);
 const QUILL = names('quill', 16).map((q) => [q]), ROCK = names('rock', 4), CLOD = names('clod', 3);
-const CHAIN = ['#1c2232', '#5a6a86', '#94a4b8'];
+const CHAIN = ['#141828', '#5d6c88', '#93a3b8'];
 // the index of the frame drawn at a heading (frame i of n faces 360 / n * i degrees clockwise from x+, y down)
 const dirIdx = (vx, vy, n) => ((Math.round(Math.atan2(vy, vx) / ((Math.PI * 2) / n)) % n) + n) % n;
 const go = (e, s, F, anim, restart = true) => { e.state = s; e.tm = 0; if (anim) F.anim(e, anim, restart); };
@@ -277,7 +277,7 @@ export default {
       case 'throw':
         if (F.frame(e) < 2) F.face(e);
         if (on(e, F) && !e.fired) {
-          e.fired = true; const x = e.x + e.face * 26, y = e.y - 48, g = 0.2, T = F.clamp(Math.abs(p.x - x) / 3, 24, 60), vx = (p.x - x) / T, vy = (p.y - 12 - y - 0.5 * g * T * T) / T;
+          e.fired = true; const x = e.x + e.face * 30, y = e.y - 52, g = 0.2, T = F.clamp(Math.abs(p.x - x) / 3, 24, 60), vx = (p.x - x) / T, vy = (p.y - 12 - y - 0.5 * g * T * T) / T;
           F.shoot(e, { x, y, vx, vy, g, frames: ROCK, dur: 4, r: 6, life: 150, parry: true, onEnd: (s) => F.spawnFx('dust', s.x, s.y) }); F.sfx('swingHeavy');
         }
         if (F.done(e)) { e.fired = false; e.cd = F.irnd(50, 100); go(e, 'walk', F, 'walk'); }
@@ -388,9 +388,11 @@ export default {
   draw(ctx, e, sx, sy, F) {
     if (e.kind === 'mastiff') {
       const rx = Math.round(sx + e.x0 - e.x), ry = Math.round(sy), sit = e.anim === 'idle', cx = Math.round(sx + e.face * (sit ? 7 : 14)), cy = Math.round(sy - 34);
-      const d = Math.hypot(cx - rx, cy - ry), sag = Math.max(0, e.chain - d) * 0.35 + 2, n = Math.max(4, Math.round(d / 3));
-      for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(rx + (cx - rx) * t), y = Math.round(ry - 2 + (cy - ry + 2) * t + Math.sin(t * Math.PI) * sag); ctx.fillStyle = CHAIN[i & 1 ? 1 : 0]; ctx.fillRect(x - 1, y - 1, 2, 2); if (!(i & 1)) { ctx.fillStyle = CHAIN[2]; ctx.fillRect(x - 1, y - 1, 1, 1); } }
-      ctx.fillStyle = CHAIN[0]; ctx.fillRect(rx - 3, ry - 3, 6, 3); ctx.fillStyle = CHAIN[1]; ctx.fillRect(rx - 2, ry - 4, 4, 1); ctx.fillRect(rx - 3, ry - 3, 1, 2); ctx.fillRect(rx + 2, ry - 3, 1, 2);
+      // links three pixels long, lit on top and inked underneath so they read on dark stone; slack it hangs in a curve and lies along the floor, hauled on it is a bar
+      const d = Math.hypot(cx - rx, cy - ry), slack = Math.max(0, e.chain - d), taut = e.anim === 'strain' || e.anim === 'attack', sag = taut ? Math.min(2, slack * 0.05) : slack * 0.5 + 4, n = Math.max(5, Math.round((d + sag) / 4));
+      for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(rx + (cx - rx) * t), y = Math.min(Math.round(sy) - 2, Math.round(ry - 2 + (cy - ry + 2) * t + Math.sin(t * Math.PI) * sag));
+        ctx.fillStyle = CHAIN[0]; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = CHAIN[i & 1 ? 1 : 2]; ctx.fillRect(x - 1, y - 1, i & 1 ? 2 : 3, 2); if (!(i & 1)) { ctx.fillStyle = CHAIN[1]; ctx.fillRect(x - 1, y, 3, 1); } }
+      ctx.fillStyle = CHAIN[0]; ctx.fillRect(rx - 5, ry - 5, 10, 5); ctx.fillStyle = CHAIN[1]; ctx.fillRect(rx - 4, ry - 4, 8, 3); ctx.fillStyle = CHAIN[2]; ctx.fillRect(rx - 3, ry - 5, 6, 1); ctx.fillStyle = CHAIN[0]; ctx.fillRect(rx - 2, ry - 3, 4, 2);
     }
     F.drawAnim(ctx, e, sx, sy);
   },

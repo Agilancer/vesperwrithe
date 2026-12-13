@@ -3,7 +3,7 @@
 // and tendon; a slab of shoulder on bowed legs; and the brute with two necks.
 import { C, clamp, lerp, hash, add, sub, mid, unit, perp, dv, vlen, line, ribbon, tween, blend } from './_wild.mjs';
 import { quadruped, headSet, gaitCycle, lockTri, shade, R2, profAt, stock, facing } from './_beast_quad.mjs';
-import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
+import { FOES_BEASTS as P, ENV, GORE, PACK } from '../palette.mjs';
 
 const VOID = C('#0e0814'), TOOTH = P.tusk[3], TOOTH2 = P.tusk[2], RED = GORE.blood;
 const TAU = Math.PI * 2;
@@ -46,7 +46,7 @@ export const wolf = {
   tail: { len: 25, w: [4.5, 7, 8, 7, 5, 2.4], hang: 40, curl: 8, wave: 10, locks: 3, fur: 4, up: 0.2 },
   // the dark saddle down the back, the pale flank
   furW: 6,
-  form: (t, s) => (s > 0.2 && t > 0.12 && t < 0.5 ? -0.1 : 0),
+  form: (t, s) => (s > 0.2 && t > 0.12 && t < 0.5 ? -0.1 : 0) + (s > 0.5 ? -0.14 : 0),
   locks: [['top', 0.62, 3, 2, 62, 1], ['top', 0.8, 3.6, 2.2, 58, 0], ['top', 0.96, 4, 2.2, 52, 1], ['nt', 0.2, 4, 2.4, 50, 0], ['nt', 0.6, 3.4, 2, 50, 1],
     ['nb', 0.55, 5, 2.4, 50, -1], ['nb', 0.95, 4.4, 2.2, 56, -2], ['bot', 1.1, 4.6, 2.2, 30, -2], ['bot', 1.0, 4.6, 2.2, 40, -2], ['bot', 0.78, 3, 2, 56, -2], ['bot', 0.56, 2.6, 1.8, 60, -2]],
   head: wolfHead,
@@ -118,7 +118,7 @@ export const hound = {
   tail: { len: 22, w: [2.8, 2.4, 2.2, 1.8, 1.2], hang: 50, curl: 26, wave: 8, fur: 0, up: 0.3 },
   form: (t, s) => (s > 0.1 && t > 0.1 && t < 0.48 ? -0.16 : 0),   // the tucked belly: a hollow behind the ribs
   trunkOver: houndBones, extra: houndCollar, head: houndHead,
-  base: { hip: [-14, -26], sp: -4, arch: 0, nk: 26, hd: -6, jaw: 0, ear: 0, eye: 1, tl: 0, sw: 0, br: 0, fn: [14, 0, 0], ff: [10, 0, 0], bn: [-18, 0, 0], bf: [-14, 0, 0] },
+  base: { hip: [-14, -26], sp: -4, arch: 0, nk: 8, hd: -14, jaw: 0, ear: 0, eye: 1, tl: 0, sw: 0, br: 0, fn: [14, 0, 0], ff: [10, 0, 0], bn: [-18, 0, 0], bf: [-14, 0, 0] },
 };
 hound.draw = (F, p) => quadruped(F, p, hound);
 {
@@ -127,8 +127,8 @@ hound.draw = (F, p) => quadruped(F, p, hound);
   const flat = { hip: [-19, -15], sp: -4, arch: 2, nk: 6, hd: 4, ear: 1, jaw: 0.5, tl: -24, fn: [14, 0, 0], ff: [10, 0, 0], bn: [-15, 0, 0], bf: [-11, 0, 0] };
   const fly = { hip: [-8, -30], sp: 14, arch: -3, nk: 2, hd: -14, ear: 1, jaw: 1, tl: 44, fn: [30, -24, 0.1], ff: [27, -20, 0.2], bn: [-34, -12, 0.7], bf: [-30, -9, 0.6] };
   hound.anims = {
-    idle: { loop: true, frames: [[7, { jaw: 0.5 }], [7, { jaw: 0.5, br: 1, nk: 27 }], [7, { jaw: 0.5, sw: 1 }], [7, { jaw: 0.5, br: 1, nk: 27, sw: 2 }], [12, { nk: 34, hd: 6, jaw: 0, sw: 3 }], [8, { nk: 20, hd: -14, jaw: 0.5, sw: 4 }]] },
-    walk: S.walk({ nk: 14, hd: -14, pose: () => ({ jaw: 0.5 }) }),
+    idle: { loop: true, frames: [[7, { jaw: 0.5 }], [7, { jaw: 0.5, br: 1, nk: 9 }], [7, { jaw: 0.5, sw: 1 }], [7, { jaw: 0.5, br: 1, nk: 9, sw: 2 }], [12, { nk: 24, hd: 2, jaw: 0, sw: 3 }], [8, { nk: 0, hd: -20, jaw: 0.5, sw: 4 }]] },
+    walk: S.walk({ nk: -2, hd: -18, pose: () => ({ jaw: 0.5 }) }),
     run: S.run(),
     attack: { loop: false, spring: 3, hit: 3, frames: [[4, blend(B, flat, 0.55)], [9, { ...flat }], [4, { ...flat, hip: [-20, -14], tl: -32, jaw: 1 }], [3, { hip: [-10, -24], sp: 22, arch: -2, nk: 0, hd: -18, ear: 1, jaw: 1, tl: 30, fn: [24, -14, 0.3], ff: [21, -10, 0.4], bn: [-22, 0, 0.5], bf: [-18, 0, 0.4], sm: [[[-34, -18], [-16, -22], 2.4], [[-30, -8], [-14, -12], 2]] }]] },
     pounce: { loop: true, frames: [[4, { ...fly }], [4, { ...fly, sp: 6, nk: -4, hd: -10, tl: 50, fn: [31, -18, 0], ff: [28, -14, 0.1], bn: [-32, -16, 0.8], bf: [-28, -13, 0.7] }]] },
@@ -175,6 +175,8 @@ export const mastiff = {
   neck: { root: [1, -1], len: 7, w: [22, 20.5, 18, 16] },
   tail: { len: 15, w: [4, 3.6, 3, 2.2, 1.4], hang: 46, curl: 20, wave: 6, fur: 0, up: 0.3 },
   form: (t, s) => (s > 0.3 && t > 0.15 && t < 0.45 ? -0.07 : 0),
+  // a black saddle over the back, its edge in locks
+  mark: (t, s, u, a, x, y, k) => (t > 0.08 && t < 0.9 && s < -0.12 + 0.14 * Math.sin(u * 1.1) ? shade(P.hound, 3, k) : 0),
   // the loose skin of the neck hangs in two folds
   trunkOver: (L, T, J, p, K) => { for (const t of [0.35, 0.72]) { const d = unit(J.N0, J.Hd), n = [-d[1], d[0]], c = mid(J.N0, J.Hd, t), w = lerp(K.neck.w[1], K.neck.w[3], t) / 2; line(L, T(add(c, n, w * 0.15)), T(add(add(c, n, w * 0.95), d, -1.5)), K.R[1]); } },
   extra: spikedCollar, head: mastHead,
@@ -191,7 +193,7 @@ mastiff.draw = (F, p) => quadruped(F, p, mastiff);
   mastiff.anims = {
     idle: { loop: true, frames: [[12, { ...sit }], [10, { ...sit, br: 1, nk: 45 }], [12, { ...sit, br: 1, hd: -8, jaw: 0.5 }], [10, { ...sit, hd: -6 }]] },
     walk: S.walk({ dur: 4, stride: 15, lift: [4, 3.4], nk: 12, hd: -10 }),
-    strain: { loop: true, frames: [[4, { ...brace }], [3, { ...brace, hip: [-17, -21.5], sp: 13, nk: 40, hd: 14, fn: [17, -3, 0.3] }], [3, { ...brace, hip: [-15, -22], sp: 8, nk: 26, hd: -4, jaw: 0.5 }]] },
+    strain: { loop: true, frames: [[4, { ...brace }], [8, { ...brace, hip: [-17, -21.5], sp: 13, nk: 40, hd: 14, fn: [17, -3, 0.3] }], [3, { ...brace, hip: [-15, -22], sp: 8, nk: 26, hd: -4, jaw: 0.5 }]] },
     // a bark that rocks it back, the shoulders drop (held), then the whole weight goes down the chain
     attack: { loop: false, hit: 3, frames: [[5, { ...brace, hip: [-17, -22], nk: 40, hd: 12 }], [4, blend({ ...B, ...brace }, { ...B, ...coil }, 0.6)], [9, { ...coil }], [3, { ...lunge, hip: [-8, -23], sm: [[[-36, -34], [-12, -33], 3], [[-40, -26], [-24, -26], 2.4], [[-32, -12], [-16, -13], 2.4]] }], [8, { ...lunge, jaw: 0, hd: -6 }], [6, { hip: [-10, -24], sp: -5, nk: 14, hd: -8, fn: [19, 0, 0], ff: [14, 0, 0] }]] },
     hurt: S.hurt, death: S.death,
@@ -203,12 +205,12 @@ mastiff.draw = (F, p) => quadruped(F, p, mastiff);
 // to take his legs, the far one high for his throat.
 const TWIN_EARS = { up: { at: [5, 0], g: ['....5', '...45', '..445', '.3445', '.34455'] }, back: { at: [1, 2], g: ['.45', '3455', '.34455', '..34455'] } };
 // the wolf's skull on a heavier neck, the ears cropped to points; the far head a step darker
-const twinPal = (d) => (p) => { const R = P.boar, o = headPal(R, [P.ember[3], P.ember[5]])(p); for (let i = 0; i <= 6; i++) o[i] = R[clamp(i - 1 - d, 0, R.length - 1)]; return o; };
+const twinPal = (d) => (p) => { const R = d ? P.ape : PACK.oxblood, o = headPal(R, [P.ember[3], P.ember[5]])(p); for (let i = 0; i <= 6; i++) o[i] = R[clamp(i - 1, 0, R.length - 1)]; return o; };
 const twinJaws = { hinge: [11, 12], slope: 0.28, wide: 0.44, ut: [14, 16, 18, 20], fang: [22, 13], lt: [15, 17, 19], lfang: [21], tongue: [14, 20] };
 const twinHeadN = headSet({ shut: WOLF_SHUT, jaws: twinJaws, ears: TWIN_EARS, pivot: [5, 10], pal: twinPal(0) });
 const twinHeadF = headSet({ shut: WOLF_SHUT, jaws: twinJaws, ears: TWIN_EARS, pivot: [5, 10], pal: twinPal(1) });
 export const twin = {
-  size: [180, 130, 88, 108], R: P.boar, tone: 3, claw: P.claw, furW: 8, furA: 0.03, len: 28, rest: [14, -18],
+  size: [180, 130, 88, 108], R: PACK.oxblood, tone: 3, claw: P.claw, furW: 8, furA: 0.03, len: 28, rest: [14, -18],
   prof: [[-0.14, 4, 5], [0, 6.5, 8], [0.3, 6, 6], [0.62, 7.5, 9.5], [0.88, 9.5, 11.5], [1, 10.5, 11.5], [1.12, 8, 8]],
   fore: { root: [1, 3], blade: [-4, -8], l: [9.5, 12, 5], past: [9, -100], w: [6, 12, 8.6, 6.6, 5, 4.4], paw: [7, 3.6], far: [3, -1] },
   hind: { root: [0, 0], blade: [0, -3], l: [12, 12.5, 8.5], past: [13, -45], w: [7, 14.5, 11.5, 8.4, 6, 4.6, 4.2], paw: [7, 3.6], far: [3, -1], hock: 1 },
@@ -220,7 +222,7 @@ export const twin = {
   // the second neck and head rise from behind the first, above it
   under: (F, J, p, K) => { const N0 = add(add(J.S, J.f1, -1), J.d1, -6), Hd = add(N0, dv(90 + (p.nk2 ?? (p.nk || 0) + 22)), K.neck.len + 3), R = K.R, m = mid(N0, Hd);
     F.part((L, T) => { ribbon(L, [T(add(J.S, J.f1, -4)), T(N0), T(m), T(add(Hd, unit(N0, Hd), 1))], [15, 14, 12, 11], (s, u, x, y, nx, ny) => shade(R, K.tone - 1, facing(nx, ny, s))); });
-    F.part((L, T) => twinHeadF(L, T(Hd), { ...p, hd: p.hd2 ?? (p.hd || 0) + 8, jaw: p.jaw2 ?? (p.jaw || 0) * 0.5, ear: p.ear2 ?? p.ear }, K), { sep: R[0] });
+    F.part((L, T) => { twinHeadF(L, T(Hd), { ...p, hd: p.hd2 ?? (p.hd || 0) + 8, jaw: p.jaw2 ?? (p.jaw || 0) * 0.5, ear: p.ear2 ?? p.ear }, K); const q = T(mid(N0, Hd, 0.78)), d = unit(N0, Hd), n = [-d[1], d[0]]; for (let i = -2; i <= 2; i++) { const c = add(q, n, i * 2.4); L.rect(Math.round(c[0] + (i & 1)), Math.round(c[1]), 1, 2, GORE.blood[1]); } }, { sep: R[0] });   // the seam where the grey head was sewn on
     studs(F, N0, Hd, 13, 1); },
   extra: (F, J, p, K) => studs(F, J.N0, J.Hd, K.neck.w[2], 0),
   head: twinHeadN,
@@ -235,7 +237,7 @@ twin.draw = (F, p) => quadruped(F, p, twin);
   const low = { hip: [-8, -26], sp: -12, arch: -2, nk: -16, hd: -10, nk2: 44, hd2: 8, jaw: 1, jaw2: 1, ear: 1, tl: 30, fn: [24, 0, 0], ff: [19, 0, 0], bn: [-18, 0, 0.4], bf: [-13, 0, 0.3] };
   const high = { hip: [-6, -29], sp: 4, arch: -1, nk: -6, hd: -16, nk2: 22, hd2: 4, jaw: 0, jaw2: 1, ear: 1, tl: 34, fn: [26, 0, 0], ff: [21, 0, 0], bn: [-17, 0, 0.5], bf: [-12, 0, 0.3] };
   twin.anims = {
-    idle: { loop: true, frames: [[10, {}], [9, { br: 1, nk2: 50, hd2: 12, jaw2: 0.5 }], [9, { br: 0.5, nk: 8, hd: -18, jaw: 0.5, nk2: 46 }], [9, { br: 1, nk2: 36, hd2: -8, nk: 20, hd: 0, sw: 1 }], [8, { nk2: 40, hd2: -2, nk: 16, hd: -6, sw: 2 }]] },
+    idle: { loop: true, frames: [[8, {}], [7, { br: 1, nk2: 52, hd2: 14, jaw2: 1 }], [5, { br: 1, nk2: 48, hd2: 6, jaw2: 0 }], [7, { br: 0.5, nk: 6, hd: -20, jaw: 0.5, nk2: 46, hd2: 10 }], [6, { nk: 2, hd: -14, jaw: 1, nk2: 34, hd2: -10, jaw2: 0.5 }], [8, { br: 1, nk2: 30, hd2: -12, jaw2: 1, nk: 20, hd: 2, sw: 1 }], [7, { nk2: 40, hd2: -2, nk: 16, hd: -6, sw: 2 }]] },
     walk: S.walk({ nk: 10, hd: -12, pose: (t) => ({ nk2: 38 - Math.sin(t * TAU) * 5, hd2: 2 + Math.sin(t * TAU * 2) * 4, jaw2: 0.5 }) }),
     run: S.run({ stride: 15, nk: 2, hd: -8, pose: (t, i) => ({ nk2: 26 + (i & 1) * 4, hd2: 0, jaw2: 1 }) }),
     // both heads draw back snarling (held); the low head goes for his legs and shuts, then the high one for his throat
