@@ -20,19 +20,30 @@ export const CEILINGS = [
     return im;
   } },
 
+  // 19: one bay of a groin vault seen from below. Two diagonal ribs (a ramp step lighter than the infill, no lit edges, a dark
+  // seam either side and a joint every 8 px), a 12 px boss at each crossing, infill in 8 px courses that run up to the ribs
+  // (horizontal in one web, vertical in the next), the webs shaded a step darker where they dive into the ribs.
   { k: 'groin_rough', title: 'Rough groin vault', kind: 'ceiling', paint() {
-    const im = new Img(64, 64), bl = layout(genRows(221, Array(8).fill(8), 10, 18, 4));
-    // the webs: rough stone in 8 px courses, low contrast
-    const web = canvas(ST, 1); for (const b of bl) blk(web, b, ST, 2 + (hash(b.id, 1, 3) < 0.3 ? 1 : 0) - (hash(b.id, 2, 3) < 0.2 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 0, w: 0, lo: 1, t: (i, j) => (fb(b.x + i, b.y + j, 5, 4) > 0.66 ? 1 : 0) });
+    const im = new Img(64, 64);
+    const mk = (seed) => { const w = canvas(ST, 1); for (const b of layout(genRows(seed, Array(8).fill(8), 9, 17, 4))) blk(w, b, ST, 2 - (hash(b.id, 2, seed) < 0.3 ? 1 : 0), { J: 0, hi: 0, hi2: 0, e: 0, w: 0, lo: 0, t: (i, j) => (fb(b.x + i, b.y + j, 5, 4) < 0.32 ? -1 : 0) }); return w; };
+    const webH = mk(221), webV0 = mk(227), webV = new Img(64, 64);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) webV.d[y * 64 + x] = webV0.d[x * 64 + y];
+    const sw = (v) => { const m = ((v % 64) + 64) % 64; return m > 32 ? m - 64 : m; };
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      const a = ((x + y) % 64 + 64) % 64, b = ((x - y) % 64 + 64) % 64, da = Math.min(a, 64 - a), db = Math.min(b, 64 - b), d = Math.min(da, db) / 1.414;
-      let c = web.d[y * 64 + x];
-      // groin ribs about 4 px wide: a lit edge, a body, a shadow edge; never lighter than the stone around
-      if (d < 2.9) { const side = (da < db ? a < 32 : b < 32); c = d < 0.9 ? ST[4] : d < 2.1 ? ST[3] : side ? ST[2] : ST[1]; if (d >= 2.1 && !side) c = ST[4]; if (d > 2.4) c = side ? ST[1] : ST[4]; }
+      const a = sw(x + y), b = sw(x - y), da = Math.abs(a), db = Math.abs(b), d = Math.min(da, db);
+      const dia = Math.abs(sw(x)) + Math.abs(sw(y - 32)) < 32;          // the web centred on (0, 32): horizontal courses; the other: vertical
+      let c = (dia ? webH : webV).d[y * 64 + x];
+      if (d > 3 && d <= 6) c = c === ST[2] ? ST[1] : c;   // the web dives into the rib: a step shaded
+      if (d <= 3) { const along = da <= db ? (x - y) : (x + y), jt = ((along % 16) + 16) % 16;
+        c = d === 3 ? ST[1] : ST[3];
+        if (d < 3 && (jt === 0 || jt === 8)) c = ST[2];                       // voussoir joints across the rib
+        if (d === 3 && (da <= db ? a < 0 : b < 0)) c = ST[0]; }
       im.d[y * 64 + x] = c;
     }
-    // a plain boss where the groins cross
-    for (const [x, y] of [[0, 0], [32, 32]]) { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (i * i + j * j <= 9) P(im, x + i, y + j, ST[i + j < 0 ? 5 : i + j > 1 ? 2 : 3]); P(im, x, y, ST[1]); }
+    // the bosses: a 12 px round stud with a flat face, a lit upper-right rim and a rosette cut in the middle
+    for (const [cx, cy] of [[0, 0], [32, 32]]) { for (let j = -6; j <= 5; j++) for (let i = -6; i <= 5; i++) { const dx = i + 0.5, dy = j + 0.5, r = Math.hypot(dx, dy); if (r > 6) continue;
+      let c = ST[4]; if (r > 5) c = dx - dy > 3 ? ST[5] : ST[1]; else if (r > 4) c = dx - dy > 2 ? ST[4] : ST[3];
+      if (r < 2.4) c = ST[3]; if (r < 1.2) c = ST[1]; P(im, cx + i, cy + j, c); } }
     return im;
   } },
 

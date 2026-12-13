@@ -40,25 +40,28 @@ export const WALLS = [
 
   // 1: living rock cut by picks: facets lit by the way they face; strata run across; a seep darkens a line
   { k: 'rock_hewn', title: 'Pick-hewn rock face', kind: 'wall', paint() {
-    const ROCK = [DP[0], DP[1], DP[2], ST[1], ST[2], ST[3], ST[4], ST[5], ST[6]];
+    const ROCK = [DP[0], DP[1], DP[2], ST[1], ST[2], ST[3], ST[4]];
     const im = new Img(64, 64);
-    // three great blocks per tile, each its own plane, tone and strata; a crevice between them
-    const S = [[9, 10, 4.2, 0.9, 0.6], [34, 6, 5.4, -0.6, 0.9], [56, 18, 3.8, 0.4, -0.8], [18, 36, 5.0, -0.8, -0.3], [44, 40, 3.6, 0.7, 0.8], [30, 58, 4.6, -0.3, 0.7]];
-    const own = new Int8Array(4096), dist = new Float32Array(4096), d2a = new Float32Array(4096);
+    // eight chiselled cells of 20 to 40 px, no two alike: [x, y, weight (bigger = larger cell), base tone, strata tilt]
+    const S = [[8, 8, 2, 4, 0.12], [34, 4, -3, 3, -0.2], [58, 20, 0, 4, 0.0], [20, 32, 4, 4, 0.25], [46, 40, -2, 3, -0.1], [6, 52, -1, 4, 0.18], [30, 58, 2, 3, 0.05], [58, 56, -4, 4, -0.25]];
+    const own = new Int8Array(4096), gap = new Float32Array(4096);
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { let d1 = 1e9, d2 = 1e9, id = 0;
-      for (let s = 0; s < S.length; s++) { let dx = x + 0.5 - S[s][0], dy = y + 0.5 - S[s][1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64; const d = Math.hypot(dx * 0.8 + dy * 0.15 * s, dy) - (s === 1 ? 3 : 0); if (d < d1) { d2 = d1; d1 = d; id = s; } else if (d < d2) d2 = d; }
-      own[y * 64 + x] = id; dist[y * 64 + x] = d2 - d1; }
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const i = y * 64 + x, s = S[own[i]]; if (dist[i] < 1.6) { im.d[i] = dist[i] < 0.9 ? ROCK[0] : ROCK[1]; continue; }
+      for (let s = 0; s < S.length; s++) { let dx = x + 0.5 - S[s][0], dy = y + 0.5 - S[s][1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64; const d = Math.hypot(dx * 0.9, dy) - S[s][2]; if (d < d1) { d2 = d1; d1 = d; id = s; } else if (d < d2) d2 = d; }
+      own[y * 64 + x] = id; gap[y * 64 + x] = d2 - d1; }
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const i = y * 64 + x, s = S[own[i]];
+      if (gap[i] < 1.5) { im.d[i] = ROCK[gap[i] < 0.8 ? 0 : 1]; continue; }
+      // a cell: its own tone, faint strata lines along its tilt, mottling in clusters; the face leans a little darker to the lower left
       let dx = x + 0.5 - s[0], dy = y + 0.5 - s[1]; dx -= Math.round(dx / 64) * 64; dy -= Math.round(dy / 64) * 64;
-      // chisel planes: bands of tone across the block along its own slope, broken by a wavering bedding line
-      const slope = (dx * s[3] + dy * s[4]) * 0.07, wave = Math.sin((x + y * 0.3) / 4.5 + own[i]) * 0.5 + (fb(x, y, 33, 5) - 0.5) * 1.6;
-      let t = s[2] + slope + wave; t = Math.round(t); im.d[i] = ROCK[Math.max(2, Math.min(8, t))]; }
-    const src = Img.from(im), idxOf = (c) => ROCK.indexOf(c);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = src.d[y * 64 + x]; if (idxOf(c) < 2) continue; const up = src.d[M(y - 1) * 64 + x], rt = src.d[y * 64 + M(x + 1)];
-      if (idxOf(up) < 2) im.d[y * 64 + x] = ROCK[Math.min(8, idxOf(c) + 1)]; else if (idxOf(rt) < 2) im.d[y * 64 + x] = ROCK[Math.min(8, idxOf(c) + 1)]; }
-    // bedding cracks and a seep, different in each block
-    crack(im, 4, 24, 20, ROCK[0], 5, { dx: 1, dy: 0, side: 0.4 }); crack(im, 40, 26, 18, ROCK[1], 8, { dx: 1, dy: 1, side: 0.3 }); crack(im, 20, 58, 14, ROCK[0], 2, { dx: 1, dy: 0, side: 0.45 });
-    for (let j = 0; j < 20; j++) { P(im, 52 + Math.round(Math.sin(j / 4)), 30 + j, ROCK[0]); if (j % 6 < 2) P(im, 53 + Math.round(Math.sin(j / 4)), 30 + j, MI[2]); }
+      let t = s[3] + (fb(x, y, 33, 5) > 0.62 ? 1 : fb(x, y, 33, 5) < 0.36 ? -1 : 0);
+      if ((dx - dy) < -7) t -= 1;
+      const strata = Math.floor(dy - dx * s[4] + own[i] * 5.3); if (((strata % 9) + 9) % 9 === 0) t -= 1;
+      im.d[i] = ROCK[Math.max(2, Math.min(5, t))]; }
+    // only a 1 px rim: the face edge that looks up or to the right of a crevice is a step lighter
+    const src = Img.from(im), ix = (c) => ROCK.indexOf(c);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = src.d[y * 64 + x]; if (ix(c) < 2) continue;
+      if (ix(src.d[M(y - 1) * 64 + x]) < 2 || ix(src.d[y * 64 + M(x + 1)]) < 2) im.d[y * 64 + x] = ROCK[Math.min(5, ix(c) + 1)]; }
+    // bedding cracks and a seep, different in each cell
+    crack(im, 4, 24, 12, ROCK[0], 5, { dx: 1, dy: 0, side: 0.4 }); crack(im, 40, 26, 10, ROCK[1], 8, { dx: 1, dy: 1, side: 0.3 }); crack(im, 20, 58, 9, ROCK[0], 2, { dx: 1, dy: 0, side: 0.45 });
     return im;
   } },
 
@@ -99,12 +102,20 @@ export const WALLS = [
       if (hash(b.id, 6, 31) < 0.55) cut(b.x, b.y, 2, 1, 1); if (hash(b.id, 7, 31) < 0.5) cut(b.x + fw - 1, b.y, 2, -1, 1);
       if (hash(b.id, 8, 31) < 0.45) cut(b.x, b.y + fh - 1, 2, 1, -1); if (hash(b.id, 9, 31) < 0.45) cut(b.x + fw - 1, b.y + fh - 1, 2, -1, -1);
     }
-    // moss lives low and in the wet: two patches that spread over several stones, the upper courses stay dry
-    const wet = (x, y) => { const d1 = Math.hypot(wrapx(x - 12) / 1.9, wrapx(y - 54)), d2 = Math.hypot(wrapx(x - 44), wrapx(y - 40) * 0.6), d3 = Math.hypot(wrapx(x - 52) * 0.5, wrapx(y - 60)); return Math.min(d1 / 7, d2 / 6, d3 / 4); };
-    function wrapx(v) { return ((v + 32) % 64 + 64) % 64 - 32; }
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const w = wet(x, y) + (fb(x, y, 5, 8) - 0.5) * 1.5; if (w > 1) continue; const c = Gt(im, x, y), t = ROCK.indexOf(c);
-      const top = ROCK.indexOf(Gt(im, x, y - 1)) < 0 || Gt(im, x, y - 1) === ROCK[0]; if (c === ROCK[0]) { if (w < 0.6) P(im, x, y, GR[1]); continue; }
-      if (t >= 0) P(im, x, y, w < 0.4 ? (top ? GR[2] : GR[1]) : GR[1]); }
+    // moss lives low and in the joints: five different tufts, dim and grey-green, each growing up out of a bed joint at an
+    // irregular spot (none in the top courses). x = moss, o = a shade lighter on its crown
+    const TUFT = [
+      '...o..xx....|..xxxxxxx...|.xxxxxxxxxx.|xxxxxxxxxxxx',
+      '....o.....|..xxxxxx..|.xxxxxxxxx|xxxxxxxxxx',
+      '.xo...xx....|xxxxxxxxxo..|xxxxxxxxxxxx|.xxxxxxxxxx.|...xxxx.....',
+      'o..xx.......|xxxxxxx.xx.|.xxxxxxxxxxx|xxxxxxxxxxxx',
+      '..xo......|.xxxxxxx..|xxxxxxxxxx|..xxxxxx..',
+    ];
+    // [x, y of the bed joint it grows from, shape]: the joints are the last row of each course (7, 15, 31, 39, 47, 63)
+    const SPOTS = [[3, 63, 0], [22, 47, 3], [43, 63, 2], [12, 39, 4], [36, 39, 1], [53, 47, 0], [27, 31, 2], [57, 31, 4], [47, 15, 3]];
+    for (const [sx, jy, k] of SPOTS) { const rows = TUFT[k].split('|');
+      rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const c = row[i]; if (c === '.') continue;
+        const x = sx + i, y = jy - (rows.length - 1) + j + (j === rows.length - 1 && rows.length > 3 ? 0 : 1) - 1 + 0; P(im, x, y, Gt(im, x, y) === ROCK[0] ? GR[1] : (c === 'o' ? GR[3] : GR[2])); } }); }
     return im;
   } },
 
@@ -215,20 +226,31 @@ export const WALLS = [
     const im = new Img(64, 64), under = [DP[0], DP[1], DP[2], DP[3], ST[1]];
     // the stone beneath: rough blocks, 8 px
     const bl = layout(genRows(91, Array(8).fill(8), 12, 24, 5));
-    const bg = canvas(under, 1); for (const b of bl) blk(bg, b, under, 2 + (hash(b.id, 1, 91) < 0.4 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 0, w: 1, lo: 1 });
+    const bg = canvas(under, 1); for (const b of bl) blk(bg, b, under, 3 + (hash(b.id, 1, 91) < 0.4 ? 1 : 0), { J: 0, hi: 1, hi2: 0, e: 0, w: 1, lo: 1 });
+    // five holes where the plaster has come away, none like another: a tall split, a wide scab, a round bite, a slanting flake, a chip
+    const HOLE = [
+      { x: 4, y: 1, r: ['..xx.....', '.xxxx....', '.xxxxx...', '..xxxx...', '..xxxxx..', '...xxxx..', '...xxxxx.', '..xxxxx..', '..xxxx...', '.xxxxx...', '.xxxx....', '..xxxx...', '...xxx...', '...xxxx..', '....xxx..', '....xx...', '.....xx..'] },
+      { x: 27, y: 25, r: ['....xxxxx..........', '..xxxxxxxxxx.......', '.xxxxxxxxxxxxxxx...', 'xxxxxxxxxxxxxxxxx..', '.xxxxxxxxxxxxxxx...', '...xxxxxxxxxx......', '.....xxxxx.........'] },
+      { x: 50, y: 2, r: ['..xxxx..', '.xxxxxx.', 'xxxxxxxx', 'xxxxxxx.', '.xxxxxx.', '..xxxx..'] },
+      { x: 8, y: 42, r: ['xxxx..........', 'xxxxxxx.......', '.xxxxxxxxx....', '..xxxxxxxxxx..', '....xxxxxxxxx.', '......xxxxxxx.', '........xxxx..'] },
+      { x: 39, y: 50, r: ['.xxx...', 'xxxxx..', 'xxxxxx.', '.xxxxx.', '..xxx..'] },
+      { x: 56, y: 36, r: ['.xx.', 'xxxx', 'xxxx', '.xxx', '..x.'] },
+    ];
     const mask = new Uint8Array(64 * 64);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const n = fb(x, y, 93, 2) * 0.8 + pn(x, y, 9, 9, 95) * 0.2; mask[y * 64 + x] = n < 0.56 ? 1 : 0; }
-    const pl = (x, y) => mask[M(y) * 64 + M(x)];
+    // each hole is drawn half again as large as its sketch
+    for (const h of HOLE) { const W = h.r[0].length, Hh = h.r.length; for (let j = 0; j < Math.floor(Hh * 1.5); j++) for (let i = 0; i < Math.floor(W * 1.5); i++) if (h.r[Math.floor(j / 1.5)][Math.floor(i / 1.5)] === 'x') mask[M(h.y + j) * 64 + M(h.x + i)] = 1; }
+    const hole = (x, y) => mask[M(y) * 64 + M(x)];
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      if (!pl(x, y)) { // bare stone: shadow just under (and left of) a flake
-        let c = bg.d[y * 64 + x]; if (pl(x, y - 1) || pl(x + 1, y - 1)) c = DP[0]; im.d[y * 64 + x] = c; continue; }
-      let t = 4; const n = pn(x, y, 6, 6, 97); if (n > 0.62) t = 5; else if (n < 0.36) t = 3;
-      const damp = fb(x, y, 99, 3) > 0.62 && y > 20; if (damp) t -= 1;
-      if (!pl(x, y - 1)) t = 6; else if (!pl(x + 1, y)) t = Math.max(t, 5); else if (!pl(x, y + 1)) t = 3; else if (!pl(x - 1, y)) t = Math.min(t, 4);
+      if (hole(x, y)) { let c = bg.d[y * 64 + x]; if (!hole(x, y - 1) || !hole(x + 1, y - 1)) c = DP[0]; im.d[y * 64 + x] = c; continue; }
+      // sound plaster: a dim mid tone, mottled in broad patches, darker where damp rises from the foot of the tile
+      let t = 3; const n = fb(x, y, 97, 4); if (n > 0.62) t = 4; else if (n < 0.36) t = 2;
+      if (fb(x, y, 99, 3) > 0.6 && y > 36) t = Math.min(t, 2);
+      if (hole(x - 1, y) || hole(x, y + 1) || hole(x - 1, y + 1)) t = Math.max(1, t - 1);   // shadow side
+      if (hole(x, y - 1) || hole(x + 1, y)) t = 5;                                        // the lit lip: one px, lit from the upper right
       im.d[y * 64 + x] = ST[t];
     }
-    // plaster cracks
-    crack(im, 5, 6, 13, ST[2], 14, { dx: 1, dy: 1, side: 0.5 }); crack(im, 40, 28, 16, ST[2], 18, { dx: 0, dy: 1, side: 0.5 }); crack(im, 22, 48, 12, ST[2], 22, { dx: 1, dy: 0, side: 0.5 });
+    // plaster cracks, each its own way
+    crack(im, 3, 28, 9, ST[1], 14, { dx: 1, dy: 1, side: 0.5 }); crack(im, 36, 2, 12, ST[1], 18, { dx: 0, dy: 1, side: 0.5 }); crack(im, 20, 56, 10, ST[1], 22, { dx: 1, dy: 0, side: 0.5 }); crack(im, 58, 52, 7, ST[1], 25, { dx: 0, dy: 1, side: 0.4 });
     // mould: dark green clusters in the damp, low in the tile
     for (const [x, y] of [[8, 50], [30, 38], [50, 56], [14, 30], [54, 24]]) { const c = Gt(im, x, y); if (ST.includes(c) && ST.indexOf(c) >= 3) { blob(im, x, y, '.xx.|xxxx|xxx.', GR[2]); blob(im, x + 1, y, 'xx', GR[3]); } }
     return im;
