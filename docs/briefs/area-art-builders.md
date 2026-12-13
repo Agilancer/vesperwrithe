@@ -121,3 +121,13 @@ a clapper, a bell-shaped boss), tastefully, not on everything.
 ## Final report (under 400 words)
 Files you wrote; the key list per group; anything you could not finish (be honest: say which keys are weak); any scale
 exceptions you chose on purpose and why; the commands you ran last and their result (`check.mjs` line per group).
+
+## ORIGINALITY (the owner's third standing rule: every area looks original and unique)
+Each area is its own place with its own visual signature: its own surface families, its own motifs, its own silhouettes. The ChatGPT collections in
+`assets/collections/` share a few generator patterns across areas (the same ashlar grid, brick, cobble, fish-scale, plank and iron-grille textures
+recoloured), which is exactly what must NOT happen. Rules: (1) design each surface from the area's own world (what is it made of, who built it, what
+happened to it), never from a generic pattern with another palette; (2) no layout may appear in two areas: look at `docs/briefs/art-signatures.md` and at the
+other areas' sheets (`node tools/art/arealib/sheet.mjs <other area> surfaces <dir>`) before you start and do not repeat what they have; (3) vary the
+construction, not just the colour: a different course size, bond, joint, material, wear, motif and scale; (4) at least 70% of your area's pieces must
+be things no other area has; shared archetypes (a barrel, a torch bracket) must at least differ in design and character; (5) do not copy or recolour the
+ChatGPT pieces; the ChatGPT area set is only a reference for what NOT to repeat.

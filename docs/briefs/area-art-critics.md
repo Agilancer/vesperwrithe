@@ -55,6 +55,11 @@ list of keys. They answer with the format at the end. A set ships only when BOTH
    Anything failing this goes in the SENSE list with the key, what is wrong in plain words ("the trebuchet's counterweight
    hangs from the middle of the beam instead of the short arm"), and exactly how to fix it.
 
+9. **ORIGINAL and UNIQUE to its area (the owner's third rule).** Each area has its own signature. Flag any surface, strip or prop that is a recolour or a
+   near-copy of another area's piece or of a generic pattern (a plain ashlar grid, brick, cobbles, fish scales, planks, iron grille with a different
+   palette). You will be given a cross-area sheet of the other areas' textures to compare with: any texture you could mistake for one there is a SENSE/FIX NOW
+   item named <group>/<key> with what would make it its own (a different construction, scale, bond, motif, wear or material).
+
 ## Format of the answer (keep it under 900 words)
 ```
 VERDICT: APPROVE | REVISE
