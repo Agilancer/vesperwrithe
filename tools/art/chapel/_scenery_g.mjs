@@ -109,9 +109,20 @@ function dove() {
   return done(img);
 }
 
+// a lamp chain: a ring under a ceiling plate, three chains of different length each carrying a brass-hooped glass oil cup with a floating wick
+function oilCups() {
+  const img = new Img(56, 78), fl = [];
+  block(img, 20, 0, 16, 3, I, 3); chainV(img, 28, 3, 20, I); ringF(img, 28, 23, 3, BZ, 4, 1);
+  for (const [x, len] of [[8, 50], [28, 58], [47, 42]]) { chainS(img, 28 + Math.sign(x - 28) * 2, 26, x, 26 + len - 22, I, 0);
+    const y = 26 + len - 20; for (let i = -1; i <= 1; i += 2) img.line(x + i * 6, y + 4, x, y - 1, I[3]);
+    for (let j = 0; j < 12; j++) { const hw = j < 3 ? 6 : 6 - (j - 3) * 0.45; for (let i = Math.round(-hw); i < Math.round(hw); i++) img.px(x + i, y + 4 + j, E.glass[(i > 2 ? 5 : i > -2 ? 4 : 3) - (j > 9 ? 1 : 0)]); }
+    for (let i = -6; i < 6; i++) { img.px(x + i, y + 4, BZ[i > 0 ? 5 : 3]); img.px(x + i, y + 8, BZ[2]); } for (let i = -3; i < 3; i++) img.px(x + i, y + 15, BZ[3]);
+    for (let j = 0; j < 4; j++) img.px(x, y + 3 - j, E.flame[3 - (j > 2 ? 1 : 0)]); img.px(x, y + 5, I[1]); for (let i = -4; i < 4; i++) img.px(x + i, y + 9, G[2]); img.px(x - 1, y + 3, I[2]); fl.push([x, y + 1]); }
+  return { img: done(img), flames: fl };
+}
 export const ITEMS = [
   { k: 'sanctuary_lamp', title: 'Sanctuary lamp: red glass in a brass cage on three chains', at: 'ceil', paint: sanctuaryLamp },
-  { k: 'corona_lucis', title: 'Corona lucis: brass hoop on three chains, candles in cups', at: 'ceil', paint: candleBeam },
+  { k: 'oil_cup_chain', title: 'Lamp chain with three hanging glass oil cups', at: 'ceil', paint: oilCups },
   { k: 'bell_ropes', title: 'Three bell ropes with striped sallies through the boards', at: 'ceil', paint: bellRopes },
   { k: 'pyx_canopy', title: 'Silk pyx canopy hung on a pulley', at: 'ceil', paint: pyxCanopy },
   { k: 'glass_lantern', title: 'Blue glass lantern on a chain', at: 'ceil', paint: glassLantern },

@@ -6,7 +6,7 @@
 // H floor: fire_buckets
 // E wall: lancet_saint_blue, lancet_lily_red, rose_roundel, aumbry, piscina, brass_memorial, hatchment, veiled_cross, pitch_torch(flame), saint_niche
 // F wall: glass_sconce(flame), bell_pull, mass_dial, wall_monument, prayer_board, rope_cleat, achievements, lily_wreath, relic_cabinet, saints_diptych
-// G ceil: sanctuary_lamp(flame), corona_lucis(flames), bell_ropes, pyx_canopy, glass_lantern(flame), raven_cage, pennant_swag, hung_cross, pendant_boss, hung_dove
+// G ceil: sanctuary_lamp(flame), oil_cup_chain(flames), bell_ropes, pyx_canopy, glass_lantern(flame), raven_cage, pennant_swag, hung_cross, pendant_boss, hung_dove
 // H front (<= 40 px): spilled_hymnals, glass_shards, toppled_candlestick, raven_pair, dead_lilies, pew_fragment, fallen_clapper, prayer_stool, plaster_rubble, dropped_censer
 import { ITEMS as A } from './_scenery_a.mjs';
 import { ITEMS as B } from './_scenery_b.mjs';

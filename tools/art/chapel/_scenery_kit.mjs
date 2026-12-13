@@ -63,8 +63,8 @@ export function sb(img, x, y, w, h, b = 5, R = M) { block(img, x, y, w, h, R, b)
 // a robe drape: bands of folds down a poly; used by the saints
 export function robeFolds(img, x0, x1, y0, y1, R, b, per = 4, ph = 0) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!img.a(x, y)) continue; const f = (x + ph + Math.floor((y - y0) / 9)) % per; img.px(x, y, idx(R, b + (f === 0 ? -1 : f === per - 1 ? 1 : 0) + (x > (x0 + x1) / 2 + 2 ? 1 : 0))); } }
 // a raven side-on, perched, facing right: 13 x 12
-const RAVEN = ['....bbb......', '...bbBBb.....', '..bbbBkBkb...', '..bbbbbbbB==.', '.bbbbbbbbbb..', 'bbbbbbBBbbb..', 'bbbbbbbbbbb..', '.bbbbbbbbB...', '..bbBBbbb....', '...bb..bb....', '...ss..ss....'];
-export function raven(img, x, y, flip = false, mat = null) { const P = mat === 'stone' ? { b: M[3], B: M[5], k: M[1], '=': M[6], s: M[2] } : mat === 'bronze' ? { b: E.bronze[3], B: E.bronze[5], k: E.bronze[1], '=': E.bronze[6], s: E.bronze[2] } : { b: Z.hair[1], B: Z.hair[2], k: E.flame[3], '=': E.bronze[4], s: E.iron[3] }; RAVEN.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.') continue; img.px(flip ? x + r.length - 1 - i : x + i, y + j, P[ch]); } }); }
+const RAVEN = ['.......bbb......', '......bbBbb.....', '.....bbbBkbb....', '.....bbbbbbbB===', '....bbbbbbbbb==.', '...bbbbbBBbbb...', '..bbbbbbbBbbb...', '.bbbbbbbbbbb....', 'bbbbbbbbbbb.....', 'bbbb..bbbb......', 'bb....ss.ss.....'];
+export function raven(img, x, y, flip = false, mat = null) { const P = mat === 'stone' ? { b: M[3], B: M[5], k: M[1], '=': M[6], s: M[2] } : mat === 'bronze' ? { b: E.bronze[2], B: E.bronze[4], k: E.bronze[6], '=': E.bronze[3], s: E.bronze[1] } : { b: Z.hair[1], B: Z.hair[2], k: E.flame[3], '=': E.bronze[4], s: E.iron[3] }; RAVEN.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.') continue; img.px(flip ? x + r.length - 1 - i : x + i, y + j, P[ch]); } }); }
 export const FL = FLM;
 export { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, GL, GR, GG, done, up, dn, bx, cy, cH, ba, mk, block, chainV, chainS, cord, rod, cloth, stamp, planks, postV, beamH, oak };
 
