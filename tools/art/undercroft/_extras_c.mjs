@@ -87,7 +87,7 @@ const drain_outlet = () => { const im = new Img(34, 24);
 const cask_chocks = () => { const im = new Img(44, 14);
   block(im, 0, 8, 44, 6, Wd, 3); for (let x = 6; x < 40; x += 10) im.vline(x, 9, 13, Wd[1]); rv(im, [[3, 10], [39, 10]]);
   // two wedges (chocks) that cradle a cask: a ramp face toward the cask, nailed to the sleeper
-  for (const [x, f] of [[5, 1], [31, -1]]) { const p = []; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const col = f > 0 ? i : 7 - i; if (j < col) continue; const t = j === 0 || (j === col) ? 5 : 3 - (f < 0 ? 0 : 0); im.px(x + i, j, 0); }
+  for (const [x, f] of [[5, -1], [31, 1]]) { const p = []; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const col = f > 0 ? i : 7 - i; if (j < col) continue; const t = j === 0 || (j === col) ? 5 : 3 - (f < 0 ? 0 : 0); im.px(x + i, j, 0); }
     for (let i = 0; i < 8; i++) { const col = f > 0 ? i : 7 - i; for (let j = 7 - col; j < 8; j++) { const rimTop = j === 7 - col; im.px(x + i, j, idx(Wd, rimTop ? 5 : (f > 0 ? (i === 7 ? 4 : 3) : (i === 0 ? 2 : 3)))); } } }
   return done(im); };
 const jamb_dressing = () => { const im = new Img(20, 76);

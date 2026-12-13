@@ -2,4 +2,6 @@
 // Roster in each _scenery_*.mjs header. Flames: { img, flames: [[x,y]] }.
 import { ITEMS as A } from './_scenery_a.mjs';
 import { ITEMS as B } from './_scenery_b.mjs';
-export const ITEMS = [...A, ...B];
+import { ITEMS as C } from './_scenery_c.mjs';
+import { ITEMS as D } from './_scenery_d.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D];

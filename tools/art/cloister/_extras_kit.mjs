@@ -7,7 +7,7 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 // a wandering hairline crack (dark line, a lit lip on its lower-left); branches fork off now and then
 export function crack(img, x, y, ang, len, seed, o = {}) {
   const d = o.dark ?? M[1], lip = o.lip ?? M[5], br = o.br ?? 0.05, wob = o.wob ?? 0.9; let fx = x, fy = y, a = ang; const pts = [];
-  for (let s = 0; s < len; s++) { a += (hash(s, seed, 7) - 0.5) * wob; fx += Math.cos(a); fy += Math.sin(a); const X = Math.round(fx), Y = Math.round(fy);
+  for (let s = 0; s < len; s++) { a += (hash(s, seed, 7) - 0.5) * wob + (ang - a) * 0.22; fx += Math.cos(a); fy += Math.sin(a); const X = Math.round(fx), Y = Math.round(fy);
     if (!img.in(X, Y)) break; pts.push([X, Y]); img.px(X, Y, d); if (pts.length > 1) { const [px, py] = pts[pts.length - 2]; if (px !== X && py !== Y) img.px(X, py, d); }
     if (s > 3 && s < len - 6 && hash(s, seed, 11) < br && (o.depth ?? 0) < 2) crack(img, X, Y, a + (hash(s, seed, 5) > 0.5 ? 0.9 : -0.9), Math.floor(len * 0.4), seed + s, { ...o, depth: (o.depth ?? 0) + 1, br: 0 }); }
   for (const [X, Y] of pts) if (hash(X, Y, seed + 3) < 0.6) { if (!img.a(X - 1, Y)) img.px(X - 1, Y, lip); else if (!img.a(X, Y + 1)) img.px(X, Y + 1, lip); }
@@ -35,9 +35,16 @@ export function web(w, h, o = {}) {
   const img = new Img(w, h), R = o.R ?? [M[5], M[6]], n = o.rays ?? 5, rad = o.rad ?? Math.min(w, h) - 1, seed = o.seed ?? 1;
   const ang = (k) => (k / (n - 1)) * (Math.PI / 2) , P = (k, r) => [Math.round(Math.cos(ang(k)) * r), Math.round(Math.sin(ang(k)) * r)];
   for (let k = 0; k < n; k++) { const r = k === 0 || k === n - 1 ? rad : rad * (0.78 + hash(k, seed) * 0.22), [x, y] = P(k, r); img.line(0, 0, x, y, R[0]); }
-  for (let r = 6; r <= rad; r += Math.round(rad / 4.2)) for (let k = 0; k + 1 < n; k++) { if (o.gaps && hash(k, r, seed) < o.gaps) continue; const a = P(k, r), b = P(k + 1, r), mx = Math.round((a[0] + b[0]) / 2 * 0.86), my = Math.round((a[1] + b[1]) / 2 * 0.86);
+  for (let r = 5; r <= rad; r += Math.round(rad / 5)) for (let k = 0; k + 1 < n; k++) { if (o.gaps && hash(k, r, seed) < o.gaps) continue; const a = P(k, r), b = P(k + 1, r), mx = Math.round((a[0] + b[0]) / 2 * 0.9), my = Math.round((a[1] + b[1]) / 2 * 0.9);
     img.line(a[0], a[1], mx, my, R[1]); img.line(mx, my, b[0], b[1], R[1]); }
   return img; }
 // a tiny bloom with a spiral: r 2 disc of the carpet ramp, lit upper right
 export function rose(img, x, y, b = 3) { for (const [i, j, t] of [[-1, -2, 0], [0, -2, 1], [1, -2, 0], [-2, -1, -1], [-1, -1, 1], [0, -1, 2], [1, -1, 2], [2, -1, 0], [-2, 0, -1], [-1, 0, 0], [0, 0, -1], [1, 0, 1], [2, 0, 1], [-1, 1, -1], [0, 1, 0], [1, 1, 0]]) img.px(x + i, y + j, idx(CP, b + t)); }
 export const RC = (R, t) => R[Math.max(0, Math.min(R.length - 1, t))];
+// part-map prop: fn(sh) draws the silhouette parts, `parts` renders them, ex(img, sh) paints details, then the marble-dark outline
+export function mk(w, h, fn, parts, ex, noOutline) { const img = new Img(w, h), sh = new Shape(w, h); fn(sh); render(img, sh, parts); if (ex) ex(img, sh); return noOutline ? img : done(img); }
+export const bx = (R, b, o = {}) => ({ R, b, mode: 'box', ...o }), cy = (R, b, o = {}) => ({ R, b, mode: 'cyl', ...o }), cH = (R, b, o = {}) => ({ R, b, mode: 'cylH', ...o }), ba = (R, b, o = {}) => ({ R, b, mode: 'ball', ...o }), fl = (R, b, o = {}) => ({ R, b, mode: 'flat', ...o });
+export const Item = (k, title, at, fn, layer = 'back') => ({ k, title, at, layer, paint: fn });
+// a pointed (lancet) arch region: span s from x0, springline ys, radius r (>= s/2): is (x, y) inside it (above the springline too)?
+export function inLancet(x, y, x0, s, ys, r) { if (x < x0 || x >= x0 + s) return false; if (y >= ys) return true; const px = x + 0.5, py = y + 0.5, half = x0 + s / 2;
+  return px <= half ? Math.hypot(px - (x0 + r), py - ys) < r : Math.hypot(px - (x0 + s - r), py - ys) < r; }
