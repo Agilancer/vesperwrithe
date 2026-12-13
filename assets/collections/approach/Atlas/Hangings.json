@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "citadel-swag-1": {
+      "x": 618,
+      "y": 169,
+      "w": 108,
+      "h": 86,
+      "ox": 54,
+      "oy": 86,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-sign-2": {
+      "x": 1499,
+      "y": 169,
+      "w": 108,
+      "h": 76,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-pendant-3": {
+      "x": 933,
+      "y": 169,
+      "w": 78,
+      "h": 85,
+      "ox": 39,
+      "oy": 85,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-standard-4": {
+      "x": 206,
+      "y": 169,
+      "w": 96,
+      "h": 91,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shelf-5": {
+      "x": 0,
+      "y": 169,
+      "w": 96,
+      "h": 95,
+      "ox": 48,
+      "oy": 95,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-wheel-6": {
+      "x": 1311,
+      "y": 169,
+      "w": 78,
+      "h": 80,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-screen-7": {
+      "x": 1093,
+      "y": 169,
+      "w": 108,
+      "h": 82,
+      "ox": 54,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-triptych-8": {
+      "x": 1232,
+      "y": 0,
+      "w": 108,
+      "h": 107,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shutter-9": {
+      "x": 727,
+      "y": 169,
+      "w": 108,
+      "h": 86,
+      "ox": 54,
+      "oy": 86,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-chime-10": {
+      "x": 97,
+      "y": 169,
+      "w": 108,
+      "h": 93,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-swag-11": {
+      "x": 1608,
+      "y": 169,
+      "w": 78,
+      "h": 74,
+      "ox": 39,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-sign-12": {
+      "x": 836,
+      "y": 169,
+      "w": 96,
+      "h": 86,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-pendant-13": {
+      "x": 99,
+      "y": 265,
+      "w": 96,
+      "h": 67,
+      "ox": 48,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-standard-14": {
+      "x": 1549,
+      "y": 0,
+      "w": 78,
+      "h": 100,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shelf-15": {
+      "x": 1341,
+      "y": 0,
+      "w": 108,
+      "h": 107,
+      "ox": 54,
+      "oy": 107,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-wheel-16": {
+      "x": 1390,
+      "y": 169,
+      "w": 108,
+      "h": 77,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-screen-17": {
+      "x": 1202,
+      "y": 169,
+      "w": 108,
+      "h": 82,
+      "ox": 54,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-triptych-18": {
+      "x": 1687,
+      "y": 169,
+      "w": 108,
+      "h": 74,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shutter-19": {
+      "x": 1796,
+      "y": 169,
+      "w": 78,
+      "h": 74,
+      "ox": 39,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-chime-20": {
+      "x": 418,
+      "y": 169,
+      "w": 96,
+      "h": 90,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-swag-21": {
+      "x": 0,
+      "y": 265,
+      "w": 98,
+      "h": 71,
+      "ox": 49,
+      "oy": 71,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-sign-22": {
+      "x": 392,
+      "y": 0,
+      "w": 80,
+      "h": 122,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-pendant-23": {
+      "x": 1628,
+      "y": 0,
+      "w": 110,
+      "h": 97,
+      "ox": 55,
+      "oy": 97,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-standard-24": {
+      "x": 281,
+      "y": 0,
+      "w": 110,
+      "h": 124,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shelf-25": {
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 168,
+      "ox": 55,
+      "oy": 168,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-wheel-26": {
+      "x": 1739,
+      "y": 0,
+      "w": 110,
+      "h": 96,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-screen-27": {
+      "x": 1012,
+      "y": 169,
+      "w": 80,
+      "h": 84,
+      "ox": 40,
+      "oy": 84,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-triptych-28": {
+      "x": 1450,
+      "y": 0,
+      "w": 98,
+      "h": 103,
+      "ox": 49,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shutter-29": {
+      "x": 196,
+      "y": 265,
+      "w": 98,
+      "h": 66,
+      "ox": 49,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-chime-30": {
+      "x": 1048,
+      "y": 0,
+      "w": 80,
+      "h": 117,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-swag-31": {
+      "x": 703,
+      "y": 0,
+      "w": 114,
+      "h": 118,
+      "ox": 57,
+      "oy": 118,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-sign-32": {
+      "x": 473,
+      "y": 0,
+      "w": 114,
+      "h": 119,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-pendant-33": {
+      "x": 588,
+      "y": 0,
+      "w": 114,
+      "h": 119,
+      "ox": 57,
+      "oy": 119,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-standard-34": {
+      "x": 303,
+      "y": 169,
+      "w": 114,
+      "h": 91,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shelf-35": {
+      "x": 111,
+      "y": 0,
+      "w": 84,
+      "h": 156,
+      "ox": 42,
+      "oy": 156,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-wheel-36": {
+      "x": 1129,
+      "y": 0,
+      "w": 102,
+      "h": 111,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-screen-37": {
+      "x": 515,
+      "y": 169,
+      "w": 102,
+      "h": 88,
+      "ox": 51,
+      "oy": 88,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-triptych-38": {
+      "x": 196,
+      "y": 0,
+      "w": 84,
+      "h": 125,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "citadel-shutter-39": {
+      "x": 818,
+      "y": 0,
+      "w": 114,
+      "h": 118,
+      "ox": 57,
+      "oy": 118,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "citadel-chime-40": {
+      "x": 933,
+      "y": 0,
+      "w": 114,
+      "h": 118,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}
