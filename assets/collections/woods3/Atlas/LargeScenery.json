@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "willow-gallery-1": {
+      "x": 872,
+      "y": 207,
+      "w": 290,
+      "h": 168,
+      "ox": 145,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-pavilion-2": {
+      "x": 589,
+      "y": 387,
+      "w": 283,
+      "h": 160,
+      "ox": 141,
+      "oy": 160,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-crossing-3": {
+      "x": 580,
+      "y": 207,
+      "w": 291,
+      "h": 170,
+      "ox": 145,
+      "oy": 170,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-tower-4": {
+      "x": 296,
+      "y": 0,
+      "w": 291,
+      "h": 197,
+      "ox": 145,
+      "oy": 197,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-court-5": {
+      "x": 877,
+      "y": 553,
+      "w": 285,
+      "h": 141,
+      "ox": 142,
+      "oy": 141,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-gallery-6": {
+      "x": 1163,
+      "y": 207,
+      "w": 294,
+      "h": 168,
+      "ox": 147,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-pavilion-7": {
+      "x": 1461,
+      "y": 387,
+      "w": 290,
+      "h": 152,
+      "ox": 145,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-crossing-8": {
+      "x": 1166,
+      "y": 387,
+      "w": 294,
+      "h": 157,
+      "ox": 147,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-tower-9": {
+      "x": 0,
+      "y": 703,
+      "w": 293,
+      "h": 120,
+      "ox": 146,
+      "oy": 120,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-court-10": {
+      "x": 294,
+      "y": 387,
+      "w": 294,
+      "h": 161,
+      "ox": 147,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-gallery-11": {
+      "x": 588,
+      "y": 0,
+      "w": 289,
+      "h": 187,
+      "ox": 144,
+      "oy": 187,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-pavilion-12": {
+      "x": 0,
+      "y": 207,
+      "w": 288,
+      "h": 179,
+      "ox": 144,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-crossing-13": {
+      "x": 584,
+      "y": 553,
+      "w": 292,
+      "h": 142,
+      "ox": 146,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-tower-14": {
+      "x": 1468,
+      "y": 0,
+      "w": 287,
+      "h": 182,
+      "ox": 143,
+      "oy": 182,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-court-15": {
+      "x": 1163,
+      "y": 553,
+      "w": 293,
+      "h": 137,
+      "ox": 146,
+      "oy": 137,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-gallery-16": {
+      "x": 878,
+      "y": 0,
+      "w": 294,
+      "h": 187,
+      "ox": 147,
+      "oy": 187,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-pavilion-17": {
+      "x": 1458,
+      "y": 207,
+      "w": 293,
+      "h": 167,
+      "ox": 146,
+      "oy": 167,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-crossing-18": {
+      "x": 289,
+      "y": 207,
+      "w": 290,
+      "h": 174,
+      "ox": 145,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-tower-19": {
+      "x": 296,
+      "y": 553,
+      "w": 287,
+      "h": 143,
+      "ox": 143,
+      "oy": 143,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-court-20": {
+      "x": 1173,
+      "y": 0,
+      "w": 294,
+      "h": 183,
+      "ox": 147,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-gallery-21": {
+      "x": 873,
+      "y": 387,
+      "w": 292,
+      "h": 160,
+      "ox": 146,
+      "oy": 160,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-pavilion-22": {
+      "x": 0,
+      "y": 387,
+      "w": 293,
+      "h": 165,
+      "ox": 146,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-crossing-23": {
+      "x": 1457,
+      "y": 553,
+      "w": 293,
+      "h": 137,
+      "ox": 146,
+      "oy": 137,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 206,
+      "ox": 147,
+      "oy": 206,
+      "at": "floor",
+      "depth": 1
+    },
+    "willow-court-25": {
+      "x": 0,
+      "y": 553,
+      "w": 295,
+      "h": 149,
+      "ox": 147,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
