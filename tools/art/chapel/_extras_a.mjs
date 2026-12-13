@@ -31,7 +31,7 @@ const waxDrip = (img) => { const C = WX;   // a burnt-down candle stub in a bron
   for (let i = 0; i < 12; i++) { img.px(i, 18, E.bronze[i > 8 ? 5 : 4]); img.px(i, 19, E.bronze[i > 8 ? 4 : 2]); } for (let i = 2; i < 10; i++) img.px(i, 20, E.bronze[i > 7 ? 3 : 2]); img.px(5, 21, E.bronze[2]); img.px(6, 21, E.bronze[3]);
   for (let j = 2; j < 18; j++) { for (let i = 3; i < 9; i++) img.px(i, j, i === 3 ? C[1] : i > 6 ? C[2] : C[1]); }
   img.px(5, 1, E.iron[1]); img.px(5, 2, E.iron[2]); for (let i = 3; i < 9; i++) img.px(i, 2, C[2]);
-  for (const [x, len] of [[3, 12], [7, 8], [8, 15]]) for (let j = 0; j < len; j++) img.px(x, 4 + j, C[0] === undefined ? C[1] : j > len - 3 ? C[2] : C[1]);
+  for (const [x, len] of [[3, 12], [7, 8], [8, 15]]) for (let j = 0; j < len; j++) { img.px(x, 4 + j, j > len - 3 ? C[2] : C[0]); img.px(x + 1, 4 + j, C[2]); }
   for (const [x, y] of [[2, 15], [2, 16], [9, 17], [10, 17], [1, 19]]) img.px(x, y, C[2]); img.px(2, 14, C[1]); };
 const waxPool = (img) => { blob(img, 12, 4, 10.5, 3.2, 7, (x, y, d, u, v) => img.px(x, y, d > 0.8 ? WX[0] : v < -0.2 && u > -0.2 ? WX[2] : WX[1]), 0.3); for (const [x, y] of [[8, 3], [15, 4]]) img.px(x, y, WX[2]); img.px(19, 2, WX[2]); img.px(4, 5, WX[0]); };
 const sootCandle = (img) => { const W = 24, H = 36;
