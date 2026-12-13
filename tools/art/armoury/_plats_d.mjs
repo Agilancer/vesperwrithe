@@ -2,6 +2,11 @@
 import { Shape, render, slab, box, cyl, mk, topLine, fillR, idx, hash, E, Z, HP } from './_plats_kit.mjs';
 const I = E.iron, Wd = E.wood, St = HP.steel, Bz = E.bronze, Gd = E.gold, Cp = E.carpet, Hl = Z.helm, Sn = E.stone, Ha = E.hall, Lt = HP.leather, Fl = E.flame, Rg = Z.ragB;
 
+function sh_(img, W, cx, cy) { const R = 6.5;
+  for (let y = 5; y < 20; y++) for (let x = Math.floor(cx - 7); x < cx + 7; x++) { const u = (x + 0.5 - cx) / R, v = (y + 0.5 - cy) / R, d = Math.hypot(u, v); if (d > 1) continue;
+    const l = u * 0.5 - v * 0.6, band = d < 0.2 ? 1 : d < 0.35 ? 0 : (Math.floor(d * 7) % 2); let t = 4 + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0) - (band === 1 && d > 0.35 ? 1 : 0);
+    img.px(x, y, d < 0.2 ? idx(I, 5 + (l > 0 ? 0 : -2)) : d < 0.35 ? idx(I, 2) : idx(Sn, t + (d > 0.93 ? -1 : 0))); }
+  img.px(cx + 5, 12, I[4]); img.px(cx + 6, 12, I[3]); }
 export function partD() {
   const kinds = [];
   // 25. the top of a merlon: ashlar in two courses, a cruciform loop in each tile, a machicolation of round-headed corbels
@@ -33,23 +38,22 @@ export function partD() {
     T((x0) => { for (const dx of [3, 12]) for (let y = 8; y < 19; y++) { const c = img.get(x0 + dx, y); img.px(x0 + dx, y, y === 8 ? I[1] : I[0] === c ? I[0] : I[1]); } });
   }));
 
-  // 27. anvils set nose to tail: the face is the way, the horn runs into the next heel, each on its stump
-  kinds.push(mk('anvilrow', 'Row of anvils', 22, E.deep[0], (img, n, W, T) => {
-    T((x0) => { const sh = new Shape(W, 22);
-      sh.rect(x0, 0, 16, 1, 1); sh.rect(x0, 1, 14, 1, 1); sh.rect(x0, 2, 10, 1, 1); sh.rect(x0 + 10, 2, 2, 1, 1); sh.rect(x0 + 1, 3, 9, 1, 1);
-      sh.rect(x0 + 3, 4, 6, 4, 2); sh.rect(x0 + 2, 8, 8, 2, 2); sh.rect(x0 + 1, 10, 10, 2, 1);
-      render(img, sh, { 1: { R: I, b: 3, mode: 'box', hi: 2, rt: 1, lo: 1 }, 2: { R: I, b: 3, mode: 'cyl', hi: 0, lo: 0 } });
-      for (let x = 0; x < 16; x++) img.px(x0 + x, 0, I[x === 7 || x === 8 ? 5 : 5]); for (let x = 1; x < 10; x++) img.px(x0 + x, 1, I[4]); img.px(x0 + 3, 2, I[2]); img.px(x0 + 4, 2, I[2]); img.px(x0 + 7, 2, I[2]);
-      for (let x = 4; x < 9; x++) img.px(x0 + x, 6, I[2]);
-      const st = new Shape(W, 22); st.rect(x0 + 1, 12, 11, 10, 1); render(img, st, { 1: { R: Wd, b: 3, mode: 'cyl', hi: 1, lo: 1 } });
-      for (const [dx, dy] of [[4, 14], [5, 14], [4, 18], [8, 16], [9, 16], [9, 20]]) img.px(x0 + dx, dy, Wd[2]); for (let x = 1; x < 12; x++) { img.px(x0 + x, 12, Wd[x < 6 ? 4 : 5]); } img.px(x0 + 6, 13, I[4]); img.px(x0 + 7, 13, I[3]);
-      for (const y of [13, 20]) for (let x = 1; x < 12; x++) if (y === 20) img.px(x0 + x, y, I[2]); });
+  // 27. a grinder's bench: a plank over a water trough, a stone wheel hung in it with its crank
+  kinds.push(mk('grindstone', 'Grinder\'s bench', 24, E.deep[0], (img, n, W, T) => {
+    slab(img, n, [5, 5, 4, 3, 2], Wd, (x, y) => (y === 1 && (x % 16 === 3 || x % 16 === 12) ? -3 : 0));
+    for (let y = 1; y < 4; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 27) < 0.13) { const c = img.get(x, y), i = Wd.indexOf(c); if (i > 0) img.px(x, y, Wd[i - 1]); }
+    T((x0, role) => { if (role === 'm') return; const cx = x0 + 8, cy = 12.5;
+      sh_(img, W, cx, cy);
+    });
+    for (let y = 15; y < 22; y++) for (let x = 0; x < W; x++) { let t = y === 15 ? 5 : y < 17 ? 3 : y < 20 ? 3 : 2; if (y === 21) t = 1; if (x === 0 || (x % 16 === 15 && false)) t -= 1; if (y > 16 && y < 20 && x % 16 === 5) t -= 1; img.px(x, y, idx(Wd, t)); }
+    T((x0) => { for (const dx of [4, 11]) for (let y = 16; y < 21; y++) img.px(x0 + dx, y, I[y < 18 ? 4 : 3]); for (let x = 0; x < 16; x++) img.px(x0 + x, 22, Wd[0]); img.px(x0 + 8, 18, E.water[2]); img.px(x0 + 9, 18, E.water[3]); });
+    for (let x = 0; x < W; x++) { img.px(x, 22, Wd[1]); img.px(x, 23, Wd[0]); }
   }));
 
   // 28. plate-armour pauldron: a domed cop and three overlapping lames, riveted, hung on a leather strap, gold on the last edge
   kinds.push(mk('pauldron', 'Pauldron ledge', 24, Hl[0], (img, n, W, T) => {
     for (let y = 0; y < 22; y++) for (let x = 0; x < W; x++) { const k = y < 5 ? 0 : 1 + Math.floor((y - 5) / 5), r = y < 5 ? y : (y - 5) % 5, d = Math.min(x, W - 1 - x);
-      const inset = y < 5 ? 0 : Math.round((y - 4) * 0.32); if (x < inset || x >= W - inset) continue;
+      const inset = 0; if (x < inset || x >= W - inset) continue;
       let t = y === 0 ? 5 : r === 0 ? 4 : r === 4 ? 1 : r === 3 ? 2 : 3; if (y < 5 && y > 0) t = 5 - y + 1;
       if (k === 3 && r === 4) t = 0;
       if (y > 0 && x === inset) t -= 1; if (y > 0 && x === W - 1 - inset) t += 1; img.px(x, y, Hl[Math.max(0, Math.min(5, t))]); }

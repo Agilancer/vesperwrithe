@@ -89,7 +89,7 @@ export function partC() {
   kinds.push(mk('horseshoes', 'Beam of horseshoes', 17, Wd[0], (img, n, W, T) => {
     slab(img, n, [5, 5, 4, 3, 2, 1], Wd, (x, y) => (y === 1 && x % 16 === 7 ? -3 : 0));
     for (let y = 1; y < 5; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 24) < 0.13 && x % 16 !== 7) dim(img, x, y, Wd);
-    T((x0) => { for (const cx of [4, 12]) { const sh = new Shape(W, 17); sh.ring(x0 + cx, 10, 2.5, 4.4, 1, -Math.PI, 0); sh.rect(x0 + cx - 4, 10, 2, 4, 1); sh.rect(x0 + cx + 2, 10, 2, 4, 1);
+    T((x0) => { for (const cx of [4, 12]) { const sh = new Shape(W, 17); sh.ring(x0 + cx, 10, 1.8, 3.5, 1, -Math.PI, 0); sh.rect(x0 + cx - 3, 10, 2, 4, 1); sh.rect(x0 + cx + 1, 10, 2, 4, 1);
       render(img, sh, { 1: { R: I, b: 4, mode: 'cyl', hi: 1, lo: 0 } }); img.px(x0 + cx, 5, I[5]); img.px(x0 + cx, 6, I[3]); img.px(x0 + cx, 7, I[4]); for (const dx of [-3, 2]) img.px(x0 + cx + dx, 12, I[1]); } });
   }));
   return kinds;
