@@ -19,20 +19,21 @@ export const sluiceGate = () => mk(226, (T, cx) => { const FL = 220, x0 = cx - 1
   for (let y = FL - 36; y < FL; y++) for (let x = x0; x < x0 + 200; x++) { const w = y - (FL - 36); T.px(x, y, at(Wt, 1.2 + (w % 6 === 2 && hash(x >> 2, y, 3) < 0.3 ? 1.2 : 0) + (w < 2 ? 1.4 : 0))); } for (let j = 0; j < 30; j++) T.px(cx - 20 + (j % 3), gy + 62 + j, at(E.mist, 1.4 + (j & 1))); });
 
 export const candleBeam = () => mk(140, (T, cx) => { const x0 = cx - 120;
-  plank(T, x0 - 6, 0, 252, 14, 3.2); for (const dx of [30, 210]) { T.rect(x0 + dx - 2, 14, 5, 6, at(Ir, 3.4)); chainV(T, x0 + dx, 20, 64, Ir, 3); } T.line(x0 + 30, 20, cx, 14, at(Ir, 2)); 
-  plank(T, x0 + 10, 64, 220, 9, 3.4); T.rect(x0 + 6, 62, 6, 13, at(Ir, 3.2)); T.rect(x0 + 228, 62, 6, 13, at(Ir, 3.2));
-  for (let i = 0; i < 6; i++) { const x = x0 + 26 + i * 38; T.rect(x - 4, 60, 9, 4, at(Ir, 3.2)); T.rect(x, 54, 1, 6, at(Ir, 3)); T.rect(x - 2, 40, 5, 14, at(Wxx2, 1.6 + (i % 3) * 0.2)); T.rect(x + 1, 40, 2, 14, at(Wxx2, 2.4)); for (let j = 0; j < 8; j += 2) T.px(x - 2, 54 + j % 3 - 0, at(Wxx2, 1)); T.px(x, 38, at(Ir, 1)); if (i !== 3) { flame(T, x, 38, 7, 1); pool(T, x, 32, 22, 26, 2, { up: 1 }); } }
-  T.rect(x0 + 16, 74, 208, 3, at(Ir, 2.4)); for (const x of [x0 + 60, x0 + 140]) { for (let j = 0; j < 6; j++) T.px(x, 78 + j * 3, at(Bn, 1.6)); T.px(x, 96, at(Bn, 2.4)); } });
+  plank(T, x0 - 6, 0, 252, 14, 3.2); for (const dx of [30, 210]) { T.rect(x0 + dx - 2, 14, 5, 6, at(Ir, 3.4)); chainV(T, x0 + dx, 20, 110, Ir, 3); } T.line(x0 + 30, 20, cx, 14, at(Ir, 2)); 
+  plank(T, x0 + 10, 110, 220, 9, 3.4); T.rect(x0 + 6, 108, 6, 13, at(Ir, 3.2)); T.rect(x0 + 228, 108, 6, 13, at(Ir, 3.2));
+  for (let i = 0; i < 6; i++) { const x = x0 + 26 + i * 38; T.rect(x - 4, 106, 9, 4, at(Ir, 3.2)); T.rect(x, 100, 1, 6, at(Ir, 3)); T.rect(x - 2, 86, 5, 14, at(Wxx2, 1.6 + (i % 3) * 0.2)); T.rect(x + 1, 86, 2, 14, at(Wxx2, 2.4)); for (let j = 0; j < 8; j += 2) T.px(x - 2, 100 + j % 3, at(Wxx2, 1)); T.px(x, 84, at(Ir, 1)); if (i !== 3) { flame(T, x, 84, 7, 1); pool(T, x, 78, 22, 26, 2, { up: 1 }); } }
+  T.rect(x0 + 16, 120, 208, 3, at(Ir, 2.4)); for (const x of [x0 + 60, x0 + 140]) { for (let j = 0; j < 6; j++) T.px(x, 78 + j * 3, at(Bn, 1.6)); T.px(x, 96, at(Bn, 2.4)); } });
 const Wxx2 = E.wax;
 
 export const lampNiche = () => mk(196, (T, cx) => { const FL = 190, hw = 46, ys = 80, x0 = cx - 64;
   slab(T, x0, 20, 128, FL - 20, Hl, 3, { course: 5, len: 14 }); inside(T, segPred(cx, ys, hw, hw), cx - hw, ys - hw, cx + hw, FL - 20, (x, y) => at(Ea, 2.6 + (x > cx + 24 ? 0.5 : x < cx - 24 ? -0.5 : 0) - (y > FL - 40 ? 0.4 : 0))); brickArch(T, cx, ys, hw, hw, 10, Hl, 4.2, { seed: 2, layers: 2 });
   for (const sx of [-1, 1]) for (let y = ys; y < FL - 20; y++) for (let k = 0; k < 10; k++) T.px(cx + sx * (hw + k) - (sx < 0 ? 1 : 0), y, at(Hl, 3.6 + (((y >> 2) + (k >> 3)) & 1 ? 0.5 : -0.5) + (sx > 0 ? 0.4 : 0)));
-  plank(T, cx - hw, ys + 28, 2 * hw, 6, 3.6); plank(T, cx - hw - 4, FL - 22, 2 * hw + 8, 8, 3.4); bellBig(T, cx + 4, ys - 30, 22, CP, 1.8);
+  plank(T, cx - hw, ys + 28, 2 * hw, 6, 3.6); plank(T, cx - hw - 4, FL - 22, 2 * hw + 8, 8, 3.4); bellBig(T, cx + 4, ys - 30, 22, Bz, 2.4);
   T.rect(cx - 26, ys + 14, 14, 14, at(Ea, 4)); T.rect(cx - 24, ys + 10, 10, 4, at(Ea, 4.8)); T.rect(cx - 20, ys + 6, 3, 4, at(Ir, 3)); flame(T, cx - 18, ys + 6, 6, 1); pool(T, cx - 18, ys + 16, 40, 40, 3, { up: 1 });
   for (let i = 0; i < 3; i++) candle(T, cx + 8 + i * 9, ys + 28, 5 - i, 3); T.rect(cx + 28, ys - 8, 2, 6, at(Ir, 3)); grapes(T, cx + 29, ys - 4, 4, 2, E.glassV, 1.2); jug(T, cx - 26, FL - 22, 16, 22, Ea, 2.6); crock(T, cx + 20, FL - 22, 18, 16, Ea, 2.4); });
 
-export const tastingBoard = () => mk(130, (T, cx) => { const FL = 124, x0 = cx - 160, ty = FL - 40;
+export const tastingBoard = () => mk(150, (T, cx) => { const FL = 124, x0 = cx - 160, ty = FL - 40;
+  plank(T, x0 + 10, ty - 76, 300, 5, 3.4); for (const dx of [14, 296]) T.rect(x0 + dx, ty - 84, 4, 40, at(Wd, 2.6)); for (let i = 0; i < 6; i++) { T.rect(x0 + 40 + i * 44, ty - 71, 2, 6, at(Ir, 3)); for (let j = 0; j < 9; j++) for (let q = -3; q <= 3; q++) T.px(x0 + 41 + i * 44 + q, ty - 66 + j, at(Mi, 1.6 + (q > 1 ? 1 : q < -2 ? -0.8 : 0))); } for (const sx of [100, 200]) { T.rect(x0 + sx - 1, ty - 52, 34, 18, at(Wd, 2)); T.rect(x0 + sx, ty - 51, 32, 16, at(Dp, 1)); chalk(T, x0 + sx + 4, ty - 46, 5, at(Bn, 1.6)); }
   plank(T, x0, ty, 320, 7, 3.6); for (const x of [14, 140, 280]) { T.poly([[x0 + x, ty + 7], [x0 + x + 8, ty + 7], [x0 + x + 20, FL], [x0 + x + 12, FL]], at(Wd, 2.6)); T.poly([[x0 + x + 40, ty + 7], [x0 + x + 32, ty + 7], [x0 + x + 20, FL], [x0 + x + 28, FL]], at(Wd, 3)); } 
   T.rect(x0 + 6, ty - 2, 308, 2, at(CP, 1.6)); T.rect(x0 + 6, ty - 2, 308, 1, at(CP, 2.4));
   for (let i = 0; i < 4; i++) { const x = x0 + 24 + i * 22; for (let j = 0; j < 10; j++) for (let q = -4; q <= 4; q++) T.px(x + q, ty - 12 + j, at(Mi, 1.8 + (q > 1 ? 1 : q < -2 ? -0.8 : 0))); T.rect(x - 7, ty - 10, 2, 6, at(Mi, 1.4)); }
@@ -60,7 +61,7 @@ export const hatchStair = () => mk(206, (T, cx) => { const FL = 200, x0 = cx - 8
   for (let x = 118; x < 150; x++) for (let y = 0; y < 14; y++) T.px(x0 + x, top - 14 + y, 0); T.rect(x0 + 118, top - 18, 4, 18, at(Wd, 2)); T.rect(x0 + 150, top - 18, 4, 18, at(Wd, 3));
   T.poly([[x0 + 118, top - 14], [x0 + 122, top - 14], [x0 + 112, top - 50], [x0 + 108, top - 50]], at(Wd, 3.4)); plank(T, x0 + 100, top - 56, 14, 8, 3.6); T.line(x0 + 150, top - 10, x0 + 126, top - 40, at(Ir, 3));
   const n = 12, sx = x0 + 6, run = 9, rise = (FL - top - 14) / n; for (const ox of [0, 50]) T.line(sx + ox, FL, sx + ox + n * run * 0.55, top, at(Wd, 3)); for (let i = 0; i < n; i++) { const y = Math.round(FL - (i + 1) * rise), x = sx + Math.round(i * run * 0.5); plank(T, x - 4, y, 56, 4, 3.4 + (i % 2) * 0.2); T.rect(x, y + 4, 2, Math.round(rise) - 4, at(Wd, 1.6)); }
-  const px = sx + n * run * 0.5 + 56; T.line(sx + 50, FL - 20, px, top + 2, at(Wd, 3.8)); rope(T, sx + 60, FL - 44, px - 6, top + 20, 2); for (let q = 0; q < 3; q++) T.rect(sx + 52 + q * 22, FL - 40 - q * 24, 3, 4, at(Ir, 3)); lantern(T, x0 + 150, top + 40, { len: 0, h: 9, w: 6 }); T.rect(x0 + 149, top + 20, 3, 24, at(Ir, 2.6)); pool(T, x0 + 150, top + 56, 30, 36, 2, { up: 1 }); });
+  const px = sx + n * run * 0.5 + 56; T.line(sx + 50, FL - 20, px, top + 2, at(Wd, 3.8)); rope(T, sx + 60, FL - 44, px - 6, top + 20, 2); for (let q = 0; q < 3; q++) T.rect(sx + 52 + q * 22, FL - 40 - q * 24, 3, 4, at(Ir, 3)); });
 
 export const iceDoor = () => mk(176, (T, cx) => { const FL = 170, x0 = cx - 80;
   slab(T, x0, 14, 160, FL - 14, Hl, 2.8, { course: 5, len: 14 }); inside(T, (x, y) => x > x0 + 20 && x < x0 + 140 && y > 40, x0 + 20, 40, x0 + 140, FL, (x, y) => { const lx = x - (x0 + 20), half = lx < 60, pl = Math.floor((lx % 60) / 10), e = (lx % 60) % 10; return at(Wd, 2.4 + (hash(pl, half ? 1 : 2, 4) < 0.4 ? -0.6 : 0.3) + (e === 0 ? -1.4 : 0) + (lx === 59 || lx === 60 ? -1.8 : 0)); });
