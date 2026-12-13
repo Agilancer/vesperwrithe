@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "ratchet-plinth-1": {
+      "x": 980,
+      "y": 133,
+      "w": 96,
+      "h": 90,
+      "ox": 48,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 81,
+      "h": 132,
+      "ox": 40,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-frame-3": {
+      "x": 1299,
+      "y": 0,
+      "w": 96,
+      "h": 107,
+      "ox": 48,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-cart-4": {
+      "x": 358,
+      "y": 133,
+      "w": 86,
+      "h": 98,
+      "ox": 43,
+      "oy": 98,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-alcove-5": {
+      "x": 0,
+      "y": 133,
+      "w": 96,
+      "h": 100,
+      "ox": 48,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-steps-6": {
+      "x": 445,
+      "y": 133,
+      "w": 105,
+      "h": 97,
+      "ox": 52,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-shrine-7": {
+      "x": 773,
+      "y": 0,
+      "w": 96,
+      "h": 113,
+      "ox": 48,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-bench-8": {
+      "x": 1077,
+      "y": 133,
+      "w": 71,
+      "h": 85,
+      "ox": 35,
+      "oy": 85,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-cache-9": {
+      "x": 1402,
+      "y": 133,
+      "w": 96,
+      "h": 76,
+      "ox": 48,
+      "oy": 76,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-marker-10": {
+      "x": 1396,
+      "y": 0,
+      "w": 71,
+      "h": 107,
+      "ox": 35,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-plinth-11": {
+      "x": 319,
+      "y": 0,
+      "w": 109,
+      "h": 126,
+      "ox": 54,
+      "oy": 126,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-stall-12": {
+      "x": 82,
+      "y": 0,
+      "w": 89,
+      "h": 132,
+      "ox": 44,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-frame-13": {
+      "x": 1468,
+      "y": 0,
+      "w": 109,
+      "h": 107,
+      "ox": 54,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-cart-14": {
+      "x": 1499,
+      "y": 133,
+      "w": 92,
+      "h": 75,
+      "ox": 46,
+      "oy": 75,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-alcove-15": {
+      "x": 97,
+      "y": 133,
+      "w": 109,
+      "h": 100,
+      "ox": 54,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-steps-16": {
+      "x": 1149,
+      "y": 133,
+      "w": 105,
+      "h": 84,
+      "ox": 52,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-shrine-17": {
+      "x": 870,
+      "y": 0,
+      "w": 109,
+      "h": 113,
+      "ox": 54,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-bench-18": {
+      "x": 1592,
+      "y": 133,
+      "w": 84,
+      "h": 72,
+      "ox": 42,
+      "oy": 72,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-cache-19": {
+      "x": 551,
+      "y": 133,
+      "w": 109,
+      "h": 92,
+      "ox": 54,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-marker-20": {
+      "x": 1578,
+      "y": 0,
+      "w": 84,
+      "h": 107,
+      "ox": 42,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-plinth-21": {
+      "x": 429,
+      "y": 0,
+      "w": 171,
+      "h": 126,
+      "ox": 85,
+      "oy": 126,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-stall-22": {
+      "x": 172,
+      "y": 0,
+      "w": 146,
+      "h": 132,
+      "ox": 73,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-frame-23": {
+      "x": 980,
+      "y": 0,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-cart-24": {
+      "x": 661,
+      "y": 133,
+      "w": 146,
+      "h": 92,
+      "ox": 73,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-alcove-25": {
+      "x": 1663,
+      "y": 0,
+      "w": 171,
+      "h": 104,
+      "ox": 85,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-steps-26": {
+      "x": 207,
+      "y": 133,
+      "w": 150,
+      "h": 99,
+      "ox": 75,
+      "oy": 99,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-shrine-27": {
+      "x": 601,
+      "y": 0,
+      "w": 171,
+      "h": 117,
+      "ox": 85,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-bench-28": {
+      "x": 1255,
+      "y": 133,
+      "w": 146,
+      "h": 84,
+      "ox": 73,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-cache-29": {
+      "x": 808,
+      "y": 133,
+      "w": 171,
+      "h": 92,
+      "ox": 85,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "ratchet-marker-30": {
+      "x": 1152,
+      "y": 0,
+      "w": 146,
+      "h": 111,
+      "ox": 73,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
