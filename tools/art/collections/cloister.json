@@ -1,0 +1,20 @@
+{
+  "name": "Marble Cloister",
+  "stone": "marble",
+  "edge": "bronze",
+  "cloth": "grass",
+  "motif": "trefoil",
+  "shape": [
+    "038",
+    "07c",
+    "038",
+    "0ba",
+    "1ff",
+    "0ba",
+    "010",
+    "038",
+    "07c"
+  ],
+  "profile": "8 8 7 5 3 2 1 2",
+  "detail": "Plant ivy in the joints of the marble and let the trefoil open into the empty space between columns."
+}

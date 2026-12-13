@@ -1,0 +1,20 @@
+{
+  "name": "The Long Library",
+  "stone": "wood",
+  "edge": "gold",
+  "cloth": "hall",
+  "motif": "codex",
+  "shape": [
+    "000",
+    "0c6",
+    "1ff",
+    "111",
+    "155",
+    "111",
+    "1ff",
+    "038",
+    "010"
+  ],
+  "profile": "3 3 5 5 6 7 7 8",
+  "detail": "Use gilded page edges and staggered oak shelves. Break the straight lines with a spread volume."
+}

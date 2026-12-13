@@ -1,0 +1,20 @@
+{
+  "name": "The Menagerie",
+  "stone": "earth",
+  "edge": "gold",
+  "cloth": "wood",
+  "motif": "paw",
+  "shape": [
+    "044",
+    "0ee",
+    "0ee",
+    "101",
+    "1bb",
+    "07c",
+    "0fe",
+    "0ee",
+    "000"
+  ],
+  "profile": "5 7 8 5 3 5 6 4",
+  "detail": "Keep the four toes separate on the cage signs. Space the oak uprights for a glimpse of the pen beyond."
+}

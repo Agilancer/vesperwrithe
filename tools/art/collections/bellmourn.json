@@ -1,0 +1,21 @@
+{
+  "source": "undercroft",
+  "name": "Bellmourn",
+  "stone": "wood",
+  "edge": "bronze",
+  "cloth": "teal",
+  "motif": "vespers",
+  "shape": [
+    "010",
+    "038",
+    "07c",
+    "07c",
+    "0fe",
+    "0fe",
+    "1ff",
+    "000",
+    "010"
+  ],
+  "profile": "2 3 3 4 5 6 8 8",
+  "detail": "Echo the small town bell on workshop fittings. Use weathered timber and a narrow verdigris border."
+}

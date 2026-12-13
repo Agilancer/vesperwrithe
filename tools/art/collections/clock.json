@@ -1,0 +1,20 @@
+{
+  "name": "Clockwork Tower",
+  "stone": "bronze",
+  "edge": "gold",
+  "cloth": "iron",
+  "motif": "ratchet",
+  "shape": [
+    "010",
+    "092",
+    "07c",
+    "0ee",
+    "1c7",
+    "0ee",
+    "07c",
+    "092",
+    "010"
+  ],
+  "profile": "8 3 8 3 8 3 8 3",
+  "detail": "Keep the pin hole open and stagger the gear teeth. Tie the hanging weights to the supporting shaft."
+}

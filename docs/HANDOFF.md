@@ -588,3 +588,366 @@ Also open:
 * The map is the genre's classic grid of screens. The final boss is the Dark Lord Velscour, in his throne
   room at the top of the tower above the keep of Castle Velscour.
 * Everything original: no copied characters, sprites, maps or music.
+
+## Area art collections by ChatGPT
+
+ChatGPT added the following optional collections to this repository. They are baked with the game's JavaScript pixel tools. Existing room layouts, collision and startup loading are unchanged. Claude can use the PNG and JSON pairs directly or move selected pieces into the active area painters.
+
+### Using and extending a collection
+
+* Run `node tools/bake_collections.mjs oubliette --export` from the root. Substitute any collection ID below, or omit the ID to check all collections together. The optional export writes individual PNGs and a contact sheet under `export/<id>/`. Commit the source and both files in `assets/collections/`. The normal game bake does not regenerate this supplemental directory.
+* Each JSON uses atlas pixel coordinates and a src relative to assets. Look up the frame by name, crop its x, y, w, h, and subtract ox, oy from the desired anchor. For runtime loading, register the JSON under a distinct lazy key in the atlas table before calling need. Keep the existing tiles and deco keys intact. For static rooms, use the painter outputs directly before slicing room layers.
+* Repeat a single 128 × 128 wall on both axes with nearest sampling. Make a pattern from the cropped frame only. Keep phase in world coordinates across strips. In generated rooms put the selected untrimmed wall in the theme atlas and set r.backF to its name. Preserve openings, light masks and sky.
+* Props use center bottom for floor and wall, center top for ceil. Feed the selected entries to decoPack with the area's current props. Leave space for Straker, keep overhead pieces six tiles above the floor and protect doors, pickups and save points.
+* Ledges use zero-based q indices in the order listed below. The six suffixes l, m, a, c, r, s follow cutPlat and layPlat in tools/art/plats.mjs. Five-tile PNGs are examples. Row 0 is the walking line, 16 pixels per tile. Keep the deep clearance in rows, provide chainTile for suspended runs and preserve existing q indices by appending kinds before baking. Use the room grid for collision.
+* The first ten Oubliette pieces per category come from pitWalls, pitProps and pitLedges in tools/art/collections. Other pieces use paint.mjs and the area's profile JSON. Start with the silhouette and the local material. The nine hex rows describe a nine-pixel-wide device, high bit on the left. The eight profile samples shape mouldings and vessels. Add new structural drawing cases when a new shape is needed. Keep upper-right rim lights, grouped chips and plum occlusion. Change the support structure before the trim. Never enlarge a small sprite to fill a bigger opening.
+* Inspect at 1x beside Straker, then at 3x for seams. Check a two-by-two wall repeat and ledge lengths 1, 2, 3 and 5. The collection bake checks palette, alpha, duplicate pixels, dimensions and walk lines through 24 tiles. After placing in rooms, run the normal bake and tools/shot.mjs on desktop and touch. Check darkness, approach from below, and overlap with moving objects.
+
+### The Oubliette (`oubliette`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/oubliette.png` and `oubliette.json`. Source profile in `tools/art/collections/oubliette.json`. Pair cold iron rings with blunt locking bars. Let the chain hang in open air and collect green seepage under the stone.
+
+* Walls — weeping, basalt, lacing, riveted, floodline, grates, oldBond, blindArcade, tally, vaultSeal, shackle_clinker, shackle_tracery, shackle_diamonds, shackle_pilasters, shackle_studs, shackle_trellis, shackle_scales, shackle_courses, shackle_festoon, shackle_mosaic
+* Props — wardKeys (wall), curfew (wall), saintsCage (wall), outflow (floor), ragBell (wall), stolenGrain (floor), balance (ceil), lastTransit (floor), cisternTap (wall), rollCall (floor), shackle_shrine (floor), shackle_pennon (wall), shackle_crest (wall), shackle_lectern (floor), shackle_pendulum (ceil), shackle_frieze (wall), shackle_triptych (wall), shackle_pier (floor), shackle_vessel (floor), shackle_chimes (ceil)
+* Ledges q0–q19 — drawbridge, sluice, ossuary, winch, spillway, gallows, vault, tollbell, portcullis, seepstone, shackle_corbel, shackle_inlay, shackle_ribs, shackle_chains, shackle_seal, shackle_balusters, shackle_apron, shackle_bridge, shackle_vault, shackle_pendants
+
+### Marble Cloister (`cloister`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/cloister.png` and `cloister.json`. Source profile in `tools/art/collections/cloister.json`. Plant ivy in the joints of the marble and let the trefoil open into the empty space between columns.
+
+* Walls — trefoil_rubble, trefoil_glazed, trefoil_lacing, trefoil_rivets, trefoil_weir, trefoil_grates, trefoil_lattice, trefoil_choir, trefoil_memory, trefoil_seals, trefoil_clinker, trefoil_tracery, trefoil_diamonds, trefoil_pilasters, trefoil_studs, trefoil_trellis, trefoil_scales, trefoil_courses, trefoil_festoon, trefoil_mosaic
+* Props — trefoil_standard (wall), trefoil_reliquary (floor), trefoil_fallenColumnBay (wall), trefoil_tombBay (floor), trefoil_steleBay (wall), trefoil_balance (ceil), trefoil_brokenStatueBay (floor), trefoil_coffer (floor), trefoil_sundialBay (wall), trefoil_canopy (ceil), trefoil_lionBay (floor), trefoil_pennon (wall), trefoil_crest (wall), trefoil_urnLidBay (floor), trefoil_pendulum (ceil), trefoil_lilyTroughBay (floor), trefoil_topiaryBay (floor), trefoil_pier (floor), trefoil_birdbathBay (floor), trefoil_chimes (ceil)
+* Ledges q0–q19 — trefoil_console, trefoil_fretwork, trefoil_scallop, trefoil_cradle, trefoil_comb, trefoil_keystone, trefoil_arcade, trefoil_tassel, trefoil_beams, trefoil_lattice, trefoil_corbel, trefoil_inlay, trefoil_ribs, trefoil_chains, trefoil_seal, trefoil_balusters, trefoil_apron, trefoil_bridge, trefoil_vault, trefoil_pendants
+
+### The Undercroft (`undercroft`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/undercroft.png` and `undercroft.json`. Source profile in `tools/art/collections/undercroft.json`. Set wide hoops around oak staves. Let the weight of the stores show in short stone feet.
+
+* Walls — cask_rubble, cask_glazed, cask_lacing, cask_rivets, cask_weir, cask_grates, cask_lattice, cask_choir, cask_memory, cask_seals, cask_clinker, cask_tracery, cask_diamonds, cask_pilasters, cask_studs, cask_trellis, cask_scales, cask_courses, cask_festoon, cask_mosaic
+* Props — cask_standard (wall), cask_reliquary (floor), cask_blockBay (wall), cask_caskTapBay (floor), cask_oilJarsBay (wall), cask_balance (ceil), cask_kegBay (floor), cask_coffer (floor), cask_kegStackBay (wall), cask_canopy (ceil), cask_cartBay (floor), cask_pennon (wall), cask_crest (wall), cask_sackOpenBay (floor), cask_pendulum (ceil), cask_saltBinBay (floor), cask_rootCrateBay (floor), cask_pier (floor), cask_cheeseRackBay (floor), cask_chimes (ceil)
+* Ledges q0–q19 — cask_console, cask_fretwork, cask_scallop, cask_cradle, cask_comb, cask_keystone, cask_arcade, cask_tassel, cask_beams, cask_lattice, cask_corbel, cask_inlay, cask_ribs, cask_chains, cask_seal, cask_balusters, cask_apron, cask_bridge, cask_vault, cask_pendants
+
+### Royal Chapel (`chapel`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/chapel.png` and `chapel.json`. Source profile in `tools/art/collections/chapel.json`. Carry the lily from the altar to the hem of the choir cloth. Save the gold for narrow edges against wine red.
+
+* Walls — lily_rubble, lily_glazed, lily_lacing, lily_rivets, lily_weir, lily_grates, lily_lattice, lily_choir, lily_memory, lily_seals, lily_clinker, lily_tracery, lily_diamonds, lily_pilasters, lily_studs, lily_trellis, lily_scales, lily_courses, lily_festoon, lily_mosaic
+* Props — lily_standard (wall), lily_reliquary (floor), lily_gloryBay (wall), lily_prieDieuBay (floor), lily_hymnBoardBay (wall), lily_balance (ceil), lily_reliquaryBay (floor), lily_coffer (floor), lily_fontBay (wall), lily_canopy (ceil), lily_triptychBay (floor), lily_pennon (wall), lily_crest (wall), lily_poorBoxBay (floor), lily_pendulum (ceil), lily_brassBay (floor), lily_organBay (floor), lily_pier (floor), lily_vestChestBay (floor), lily_chimes (ceil)
+* Ledges q0–q19 — lily_console, lily_fretwork, lily_scallop, lily_cradle, lily_comb, lily_keystone, lily_arcade, lily_tassel, lily_beams, lily_lattice, lily_corbel, lily_inlay, lily_ribs, lily_chains, lily_seal, lily_balusters, lily_apron, lily_bridge, lily_vault, lily_pendants
+
+### The Long Library (`stacks`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/stacks.png` and `stacks.json`. Source profile in `tools/art/collections/stacks.json`. Use gilded page edges and staggered oak shelves. Break the straight lines with a spread volume.
+
+* Walls — codex_rubble, codex_glazed, codex_lacing, codex_rivets, codex_weir, codex_grates, codex_lattice, codex_choir, codex_memory, codex_seals, codex_clinker, codex_tracery, codex_diamonds, codex_pilasters, codex_studs, codex_trellis, codex_scales, codex_courses, codex_festoon, codex_mosaic
+* Props — codex_standard (wall), codex_reliquary (floor), codex_chairBay (wall), codex_tallPileBay (floor), codex_planChestBay (wall), codex_balance (ceil), codex_trolleyBay (floor), codex_coffer (floor), codex_cardCabinetBay (wall), codex_canopy (ceil), codex_scrollRackBay (floor), codex_pennon (wall), codex_crest (wall), codex_stepsBay (floor), codex_pendulum (ceil), codex_bookCrateBay (floor), codex_armillaryBay (floor), codex_pier (floor), codex_deskBay (floor), codex_chimes (ceil)
+* Ledges q0–q19 — codex_console, codex_fretwork, codex_scallop, codex_cradle, codex_comb, codex_keystone, codex_arcade, codex_tassel, codex_beams, codex_lattice, codex_corbel, codex_inlay, codex_ribs, codex_chains, codex_seal, codex_balusters, codex_apron, codex_bridge, codex_vault, codex_pendants
+
+### Alchemist's Laboratory (`lab`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/lab.png` and `lab.json`. Source profile in `tools/art/collections/lab.json`. Keep the retort neck thin. Leave one clear band between the meniscus and the metal neck.
+
+* Walls — retort_rubble, retort_glazed, retort_lacing, retort_rivets, retort_weir, retort_grates, retort_lattice, retort_choir, retort_memory, retort_seals, retort_clinker, retort_tracery, retort_diamonds, retort_pilasters, retort_studs, retort_trellis, retort_scales, retort_courses, retort_festoon, retort_mosaic
+* Props — retort_standard (wall), retort_reliquary (floor), retort_crystalBay (wall), retort_specimenJarBay (floor), retort_homunculusBay (wall), retort_balance (ceil), retort_jarClusterBay (floor), retort_coffer (floor), retort_bellowsBay (wall), retort_canopy (ceil), retort_reagentChestBay (floor), retort_pennon (wall), retort_crest (wall), retort_balanceBay (floor), retort_pendulum (ceil), retort_slateBay (floor), retort_carboyBay (floor), retort_pier (floor), retort_mortarBay (floor), retort_chimes (ceil)
+* Ledges q0–q19 — retort_console, retort_fretwork, retort_scallop, retort_cradle, retort_comb, retort_keystone, retort_arcade, retort_tassel, retort_beams, retort_lattice, retort_corbel, retort_inlay, retort_ribs, retort_chains, retort_seal, retort_balusters, retort_apron, retort_bridge, retort_vault, retort_pendants
+
+### Drowned Aqueduct (`aqueduct`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/aqueduct.png` and `aqueduct.json`. Source profile in `tools/art/collections/aqueduct.json`. Carry three falling threads down an arch. Break their reflection into short bands above the water.
+
+* Walls — cascade_rubble, cascade_glazed, cascade_lacing, cascade_rivets, cascade_weir, cascade_grates, cascade_lattice, cascade_choir, cascade_memory, cascade_seals, cascade_clinker, cascade_tracery, cascade_diamonds, cascade_pilasters, cascade_studs, cascade_trellis, cascade_scales, cascade_courses, cascade_festoon, cascade_mosaic
+* Props — cascade_standard (wall), cascade_reliquary (floor), cascade_netPoleBay (wall), cascade_sluiceGateBay (floor), cascade_reedsBay (wall), cascade_balance (ceil), cascade_pumpBay (floor), cascade_coffer (floor), cascade_bollardBay (wall), cascade_canopy (ceil), cascade_anchorBay (floor), cascade_pennon (wall), cascade_crest (wall), cascade_eelTrapsBay (floor), cascade_pendulum (ceil), cascade_riverGodBay (floor), cascade_mossyBarrelBay (floor), cascade_pier (floor), cascade_mossRockBay (floor), cascade_chimes (ceil)
+* Ledges q0–q19 — cascade_console, cascade_fretwork, cascade_scallop, cascade_cradle, cascade_comb, cascade_keystone, cascade_arcade, cascade_tassel, cascade_beams, cascade_lattice, cascade_corbel, cascade_inlay, cascade_ribs, cascade_chains, cascade_seal, cascade_balusters, cascade_apron, cascade_bridge, cascade_vault, cascade_pendants
+
+### Ossuary Catacombs (`ossuary`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/ossuary.png` and `ossuary.json`. Source profile in `tools/art/collections/ossuary.json`. Hollow out both sockets and leave the jaw narrow. Keep the bone one step below Straker’s face.
+
+* Walls — deathmask_rubble, deathmask_glazed, deathmask_lacing, deathmask_rivets, deathmask_weir, deathmask_grates, deathmask_lattice, deathmask_choir, deathmask_memory, deathmask_seals, deathmask_clinker, deathmask_tracery, deathmask_diamonds, deathmask_pilasters, deathmask_studs, deathmask_trellis, deathmask_scales, deathmask_courses, deathmask_festoon, deathmask_mosaic
+* Props — deathmask_standard (wall), deathmask_reliquary (floor), deathmask_charnelCartBay (wall), deathmask_coffinTrestlesBay (floor), deathmask_spadeMoundBay (wall), deathmask_balance (ceil), deathmask_coffinStackBay (floor), deathmask_coffer (floor), deathmask_femurBundleBay (wall), deathmask_canopy (ceil), deathmask_bierBay (floor), deathmask_pennon (wall), deathmask_crest (wall), deathmask_urnsBay (floor), deathmask_pendulum (ceil), deathmask_headstonesBay (floor), deathmask_bellPostBay (floor), deathmask_pier (floor), deathmask_ossuaryBoxesBay (floor), deathmask_chimes (ceil)
+* Ledges q0–q19 — deathmask_console, deathmask_fretwork, deathmask_scallop, deathmask_cradle, deathmask_comb, deathmask_keystone, deathmask_arcade, deathmask_tassel, deathmask_beams, deathmask_lattice, deathmask_corbel, deathmask_inlay, deathmask_ribs, deathmask_chains, deathmask_seal, deathmask_balusters, deathmask_apron, deathmask_bridge, deathmask_vault, deathmask_pendants
+
+### The Armoury (`armoury`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/armoury.png` and `armoury.json`. Source profile in `tools/art/collections/armoury.json`. Set the heater shield point down and carry its ribs into riveted steel. Use scarlet cloth between plates.
+
+* Walls — heater_rubble, heater_glazed, heater_lacing, heater_rivets, heater_weir, heater_grates, heater_lattice, heater_choir, heater_memory, heater_seals, heater_clinker, heater_tracery, heater_diamonds, heater_pilasters, heater_studs, heater_trellis, heater_scales, heater_courses, heater_festoon, heater_mosaic
+* Props — heater_standard (wall), heater_reliquary (floor), heater_shotPileBay (wall), heater_mailStandBay (floor), heater_armourerBenchBay (wall), heater_balance (ceil), heater_crossbowRackBay (floor), heater_coffer (floor), heater_boltCrateBay (wall), heater_canopy (ceil), heater_shieldStackBay (floor), heater_pennon (wall), heater_crest (wall), heater_ballistaBay (floor), heater_pendulum (ceil), heater_armsChestBay (floor), heater_anvilBay (floor), heater_pier (floor), heater_quenchTubBay (floor), heater_chimes (ceil)
+* Ledges q0–q19 — heater_console, heater_fretwork, heater_scallop, heater_cradle, heater_comb, heater_keystone, heater_arcade, heater_tassel, heater_beams, heater_lattice, heater_corbel, heater_inlay, heater_ribs, heater_chains, heater_seal, heater_balusters, heater_apron, heater_bridge, heater_vault, heater_pendants
+
+### Thorn Conservatory (`conservatory`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/conservatory.png` and `conservatory.json`. Source profile in `tools/art/collections/conservatory.json`. Branch the leaf clusters outwards and turn the bud back toward the glass roof. Leave holes between the leaves.
+
+* Walls — bud_rubble, bud_glazed, bud_lacing, bud_rivets, bud_weir, bud_grates, bud_lattice, bud_choir, bud_memory, bud_seals, bud_clinker, bud_tracery, bud_diamonds, bud_pilasters, bud_studs, bud_trellis, bud_scales, bud_courses, bud_festoon, bud_mosaic
+* Props — bud_standard (wall), bud_reliquary (floor), bud_sundewBay (wall), bud_agavePotBay (floor), bud_pottingBenchBay (wall), bud_balance (ceil), bud_tallUrnIvyBay (floor), bud_coffer (floor), bud_clochesBay (wall), bud_canopy (ceil), bud_flytrapBay (floor), bud_pennon (wall), bud_crest (wall), bud_bellJarBay (floor), bud_pendulum (ceil), bud_orangeTreeBay (floor), bud_wateringCanBay (floor), bud_pier (floor), bud_wheelbarrowBay (floor), bud_chimes (ceil)
+* Ledges q0–q19 — bud_console, bud_fretwork, bud_scallop, bud_cradle, bud_comb, bud_keystone, bud_arcade, bud_tassel, bud_beams, bud_lattice, bud_corbel, bud_inlay, bud_ribs, bud_chains, bud_seal, bud_balusters, bud_apron, bud_bridge, bud_vault, bud_pendants
+
+### The Menagerie (`menagerie`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/menagerie.png` and `menagerie.json`. Source profile in `tools/art/collections/menagerie.json`. Keep the four toes separate on the cage signs. Space the oak uprights for a glimpse of the pen beyond.
+
+* Walls — paw_rubble, paw_glazed, paw_lacing, paw_rivets, paw_weir, paw_grates, paw_lattice, paw_choir, paw_memory, paw_seals, paw_clinker, paw_tracery, paw_diamonds, paw_pilasters, paw_studs, paw_trellis, paw_scales, paw_courses, paw_festoon, paw_mosaic
+* Props — paw_standard (wall), paw_reliquary (floor), paw_slopBay (wall), paw_kennelBay (floor), paw_hornSkullBay (wall), paw_balance (ceil), paw_baleBay (floor), paw_coffer (floor), paw_bucketBay (wall), paw_canopy (ceil), paw_nestBay (floor), paw_pennon (wall), paw_crest (wall), paw_blockBay (floor), paw_pendulum (ceil), paw_whipsBay (floor), paw_sacksBay (floor), paw_pier (floor), paw_bonesBay (floor), paw_chimes (ceil)
+* Ledges q0–q19 — paw_console, paw_fretwork, paw_scallop, paw_cradle, paw_comb, paw_keystone, paw_arcade, paw_tassel, paw_beams, paw_lattice, paw_corbel, paw_inlay, paw_ribs, paw_chains, paw_seal, paw_balusters, paw_apron, paw_bridge, paw_vault, paw_pendants
+
+### Gallery of Mirrors (`mirrors`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/mirrors.png` and `mirrors.json`. Source profile in `tools/art/collections/mirrors.json`. Use a broken diagonal reflection inside each faceted bezel. Preserve dark glass beside the glint.
+
+* Walls — facet_rubble, facet_glazed, facet_lacing, facet_rivets, facet_weir, facet_grates, facet_lattice, facet_choir, facet_memory, facet_seals, facet_clinker, facet_tracery, facet_diamonds, facet_pilasters, facet_studs, facet_trellis, facet_scales, facet_courses, facet_festoon, facet_mosaic
+* Props — facet_standard (wall), facet_reliquary (floor), facet_masksBay (wall), facet_stanchionsBay (floor), facet_ovalBay (wall), facet_balance (ceil), facet_chaiseBay (floor), facet_coffer (floor), facet_vaseBay (wall), facet_canopy (ceil), facet_portraitBay (floor), facet_pennon (wall), facet_crest (wall), facet_fallenBay (floor), facet_pendulum (ceil), facet_emptyFrameBay (floor), facet_vanityBay (floor), facet_pier (floor), facet_sunburstBay (floor), facet_chimes (ceil)
+* Ledges q0–q19 — facet_console, facet_fretwork, facet_scallop, facet_cradle, facet_comb, facet_keystone, facet_arcade, facet_tassel, facet_beams, facet_lattice, facet_corbel, facet_inlay, facet_ribs, facet_chains, facet_seal, facet_balusters, facet_apron, facet_bridge, facet_vault, facet_pendants
+
+### The Foundry (`foundry`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/foundry.png` and `foundry.json`. Source profile in `tools/art/collections/foundry.json`. Raise heat curls from a blunt crucible. Use the ember ramp sparingly on the iron supports.
+
+* Walls — crucible_rubble, crucible_glazed, crucible_lacing, crucible_rivets, crucible_weir, crucible_grates, crucible_lattice, crucible_choir, crucible_memory, crucible_seals, crucible_clinker, crucible_tracery, crucible_diamonds, crucible_pilasters, crucible_studs, crucible_trellis, crucible_scales, crucible_courses, crucible_festoon, crucible_mosaic
+* Props — crucible_standard (wall), crucible_reliquary (floor), crucible_grindstoneBay (wall), crucible_mouldsBay (floor), crucible_quenchBay (wall), crucible_balance (ceil), crucible_pigsBay (floor), crucible_coffer (floor), crucible_slagBay (wall), crucible_canopy (ceil), crucible_rackBay (floor), crucible_pennon (wall), crucible_crest (wall), crucible_coalBay (floor), crucible_pendulum (ceil), crucible_crucibleBay (floor), crucible_barrowBay (floor), crucible_pier (floor), crucible_bellBay (floor), crucible_chimes (ceil)
+* Ledges q0–q19 — crucible_console, crucible_fretwork, crucible_scallop, crucible_cradle, crucible_comb, crucible_keystone, crucible_arcade, crucible_tassel, crucible_beams, crucible_lattice, crucible_corbel, crucible_inlay, crucible_ribs, crucible_chains, crucible_seal, crucible_balusters, crucible_apron, crucible_bridge, crucible_vault, crucible_pendants
+
+### Clockwork Tower (`clock`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/clock.png` and `clock.json`. Source profile in `tools/art/collections/clock.json`. Keep the pin hole open and stagger the gear teeth. Tie the hanging weights to the supporting shaft.
+
+* Walls — ratchet_rubble, ratchet_glazed, ratchet_lacing, ratchet_rivets, ratchet_weir, ratchet_grates, ratchet_lattice, ratchet_choir, ratchet_memory, ratchet_seals, ratchet_clinker, ratchet_tracery, ratchet_diamonds, ratchet_pilasters, ratchet_studs, ratchet_trellis, ratchet_scales, ratchet_courses, ratchet_festoon, ratchet_mosaic
+* Props — ratchet_standard (wall), ratchet_reliquary (floor), ratchet_winderBay (wall), ratchet_bigGearBay (floor), ratchet_hourglassBay (wall), ratchet_balance (ceil), ratchet_gearStackBay (floor), ratchet_coffer (floor), ratchet_weightsBay (wall), ratchet_canopy (ceil), ratchet_cogCrateBay (floor), ratchet_pennon (wall), ratchet_crest (wall), ratchet_springBay (floor), ratchet_pendulum (ceil), ratchet_dialBay (floor), ratchet_oilBay (floor), ratchet_pier (floor), ratchet_benchBay (floor), ratchet_chimes (ceil)
+* Ledges q0–q19 — ratchet_console, ratchet_fretwork, ratchet_scallop, ratchet_cradle, ratchet_comb, ratchet_keystone, ratchet_arcade, ratchet_tassel, ratchet_beams, ratchet_lattice, ratchet_corbel, ratchet_inlay, ratchet_ribs, ratchet_chains, ratchet_seal, ratchet_balusters, ratchet_apron, ratchet_bridge, ratchet_vault, ratchet_pendants
+
+### Frozen Observatory (`observatory`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/observatory.png` and `observatory.json`. Source profile in `tools/art/collections/observatory.json`. Let long ice splinters interrupt the quiet blue rings. Align the polar points to the vertical.
+
+* Walls — polaris_rubble, polaris_glazed, polaris_lacing, polaris_rivets, polaris_weir, polaris_grates, polaris_lattice, polaris_choir, polaris_memory, polaris_seals, polaris_clinker, polaris_tracery, polaris_diamonds, polaris_pilasters, polaris_studs, polaris_trellis, polaris_scales, polaris_courses, polaris_festoon, polaris_mosaic
+* Props — polaris_standard (wall), polaris_reliquary (floor), polaris_buttBay (wall), polaris_armillaryBay (floor), polaris_lecternBay (wall), polaris_balance (ceil), polaris_refractorBay (floor), polaris_coffer (floor), polaris_frostUrnBay (wall), polaris_canopy (ceil), polaris_lensesBay (floor), polaris_pennon (wall), polaris_crest (wall), polaris_quadrantBay (floor), polaris_pendulum (ceil), polaris_starChartBay (floor), polaris_chairBay (floor), polaris_pier (floor), polaris_booksBay (floor), polaris_chimes (ceil)
+* Ledges q0–q19 — polaris_console, polaris_fretwork, polaris_scallop, polaris_cradle, polaris_comb, polaris_keystone, polaris_arcade, polaris_tassel, polaris_beams, polaris_lattice, polaris_corbel, polaris_inlay, polaris_ribs, polaris_chains, polaris_seal, polaris_balusters, polaris_apron, polaris_bridge, polaris_vault, polaris_pendants
+
+### Outer Ramparts (`ramparts`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/ramparts.png` and `ramparts.json`. Source profile in `tools/art/collections/ramparts.json`. Use a broken parapet silhouette against the sky. Keep the pennants narrow enough to show the openings.
+
+* Walls — merlon_rubble, merlon_glazed, merlon_lacing, merlon_rivets, merlon_weir, merlon_grates, merlon_lattice, merlon_choir, merlon_memory, merlon_seals, merlon_clinker, merlon_tracery, merlon_diamonds, merlon_pilasters, merlon_studs, merlon_trellis, merlon_scales, merlon_courses, merlon_festoon, merlon_mosaic
+* Props — merlon_standard (wall), merlon_reliquary (floor), merlon_arbalestBay (wall), merlon_arrowsBay (floor), merlon_rainButtBay (wall), merlon_balance (ceil), merlon_shotBay (floor), merlon_coffer (floor), merlon_stakesBay (wall), merlon_canopy (ceil), merlon_shieldsBay (floor), merlon_pennon (wall), merlon_crest (wall), merlon_boltsBay (floor), merlon_pendulum (ceil), merlon_weedsBay (floor), merlon_merlonBay (floor), merlon_pier (floor), merlon_alarmBay (floor), merlon_chimes (ceil)
+* Ledges q0–q19 — merlon_console, merlon_fretwork, merlon_scallop, merlon_cradle, merlon_comb, merlon_keystone, merlon_arcade, merlon_tassel, merlon_beams, merlon_lattice, merlon_corbel, merlon_inlay, merlon_ribs, merlon_chains, merlon_seal, merlon_balusters, merlon_apron, merlon_bridge, merlon_vault, merlon_pendants
+
+### The Castle Keep (`keep`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/keep.png` and `keep.json`. Source profile in `tools/art/collections/keep.json`. Set three crown tips against oxblood. Repeat the band in the lintel and keep the central jewel clear.
+
+* Walls — coronet_rubble, coronet_glazed, coronet_lacing, coronet_rivets, coronet_weir, coronet_grates, coronet_lattice, coronet_choir, coronet_memory, coronet_seals, coronet_clinker, coronet_tracery, coronet_diamonds, coronet_pilasters, coronet_studs, coronet_trellis, coronet_scales, coronet_courses, coronet_festoon, coronet_mosaic
+* Props — coronet_standard (wall), coronet_reliquary (floor), coronet_trophyBay (wall), coronet_benchBay (floor), coronet_stagBay (wall), coronet_balance (ceil), coronet_lecternBay (floor), coronet_coffer (floor), coronet_caskBay (wall), coronet_canopy (ceil), coronet_wolfBay (floor), coronet_pennon (wall), coronet_crest (wall), coronet_paviseBay (floor), coronet_pendulum (ceil), coronet_lordBay (floor), coronet_chessBay (floor), coronet_pier (floor), coronet_feastBay (floor), coronet_chimes (ceil)
+* Ledges q0–q19 — coronet_console, coronet_fretwork, coronet_scallop, coronet_cradle, coronet_comb, coronet_keystone, coronet_arcade, coronet_tassel, coronet_beams, coronet_lattice, coronet_corbel, coronet_inlay, coronet_ribs, coronet_chains, coronet_seal, coronet_balusters, coronet_apron, coronet_bridge, coronet_vault, coronet_pendants
+
+### The Throne Spire (`spire`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/spire.png` and `spire.json`. Source profile in `tools/art/collections/spire.json`. Frame a dark disc above a blood red point. Leave the upper crescent open around the empty throne.
+
+* Walls — eclipse_rubble, eclipse_glazed, eclipse_lacing, eclipse_rivets, eclipse_weir, eclipse_grates, eclipse_lattice, eclipse_choir, eclipse_memory, eclipse_seals, eclipse_clinker, eclipse_tracery, eclipse_diamonds, eclipse_pilasters, eclipse_studs, eclipse_trellis, eclipse_scales, eclipse_courses, eclipse_festoon, eclipse_mosaic
+* Props — eclipse_standard (wall), eclipse_reliquary (floor), eclipse_swagBay (wall), eclipse_fontBay (floor), eclipse_demonSkullBay (wall), eclipse_balance (ceil), eclipse_gargoyleBay (floor), eclipse_coffer (floor), eclipse_urnBay (wall), eclipse_canopy (ceil), eclipse_sigilShieldBay (floor), eclipse_pennon (wall), eclipse_crest (wall), eclipse_hourglassBay (floor), eclipse_pendulum (ceil), eclipse_petalsBay (floor), eclipse_rosesBay (floor), eclipse_pier (floor), eclipse_portraitBay (floor), eclipse_chimes (ceil)
+* Ledges q0–q19 — eclipse_console, eclipse_fretwork, eclipse_scallop, eclipse_cradle, eclipse_comb, eclipse_keystone, eclipse_arcade, eclipse_tassel, eclipse_beams, eclipse_lattice, eclipse_corbel, eclipse_inlay, eclipse_ribs, eclipse_chains, eclipse_seal, eclipse_balusters, eclipse_apron, eclipse_bridge, eclipse_vault, eclipse_pendants
+
+### Integrating new areas
+
+For the city and woods, start in `tools/art/collections/local.mjs`. The physical objects come from the Bellmourn and woods toolkits. In `scenes.mjs`, furnish builds alcoves around local objects from the existing area painters. Some related areas deliberately borrow furnishings using the source field. These collections share construction patterns across districts. For more variety draw a new trade object or support in its working pose before adding the district mark.
+
+For a selected lazy pack, add the following inside `tools/bake.mjs` before the final write to art.json and run the game bake. Change the example ID to the area being placed. The existing loader keeps the PNG off the startup path.
+
+```js
+const id = 'barbican'
+data.atlases['collection_' + id] = JSON.parse(fs.readFileSync('assets/collections/' + id + '.json', 'utf8'))
+```
+
+In the room renderer wait for `need('collection_barbican')` to return true before calling `draw(ctx, 'collection_barbican', 'portcullis_post', x, y)`. Redraw cached scenery when loading finishes. For platform use, append selected kinds to the area's existing painter before cutPlat, taking the run functions from paintSet followed by furnish. Keep existing ledges and their metadata. Gallowswood uses woods1 through woods6 for stretches and woods_sett and woods_crypt for secret rooms. Bellmourn is one town collection. The Gate of Phobos, Road, Grand Entrance and Library each have their own set.
+
+### The Barbican (`barbican`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/barbican.png` and `barbican.json`. Source profile in `tools/art/collections/barbican.json`. Follow the gate slots with upright silver bars. Keep arches heavy where the winch would sit.
+
+* Walls — portcullis_rubble, portcullis_glazed, portcullis_lacing, portcullis_rivets, portcullis_weir, portcullis_grates, portcullis_lattice, portcullis_choir, portcullis_memory, portcullis_seals, portcullis_clinker, portcullis_tracery, portcullis_diamonds, portcullis_pilasters, portcullis_studs, portcullis_trellis, portcullis_scales, portcullis_courses, portcullis_festoon, portcullis_mosaic
+* Props — portcullis_post (floor), portcullis_pack (floor), portcullis_sign (wall), portcullis_feat0Bay (floor), portcullis_cartouche (wall), portcullis_axle (floor), portcullis_feat1Bay (floor), portcullis_store (floor), portcullis_feat2Bay (wall), portcullis_stakes (floor), portcullis_shrine (floor), portcullis_sheaves (floor), portcullis_perch (floor), portcullis_feat4Bay (floor), portcullis_fence (floor), portcullis_frieze (wall), portcullis_feat5Bay (floor), portcullis_toll (floor), portcullis_vessel (floor), portcullis_burden (floor)
+* Ledges q0–q19 — portcullis_console, portcullis_fretwork, portcullis_scallop, portcullis_cradle, portcullis_comb, portcullis_keystone, portcullis_arcade, portcullis_tassel, portcullis_beams, portcullis_lattice, portcullis_corbel, portcullis_inlay, portcullis_ribs, portcullis_chains, portcullis_seal, portcullis_balusters, portcullis_apron, portcullis_bridge, portcullis_vault, portcullis_pendants
+
+### The Chainmarket (`chainmarket`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/chainmarket.png` and `chainmarket.json`. Source profile in `tools/art/collections/chainmarket.json`. Set the trade pulley above the stall. Keep its rope channels readable against the canvas.
+
+* Walls — pulley_rubble, pulley_glazed, pulley_lacing, pulley_rivets, pulley_weir, pulley_grates, pulley_lattice, pulley_choir, pulley_memory, pulley_seals, pulley_clinker, pulley_tracery, pulley_diamonds, pulley_pilasters, pulley_studs, pulley_trellis, pulley_scales, pulley_courses, pulley_festoon, pulley_mosaic
+* Props — pulley_post (floor), pulley_pack (floor), pulley_sign (wall), pulley_feat0Bay (floor), pulley_cartouche (wall), pulley_axle (floor), pulley_feat1Bay (floor), pulley_store (floor), pulley_feat2Bay (wall), pulley_stakes (floor), pulley_shrine (floor), pulley_sheaves (floor), pulley_perch (floor), pulley_feat4Bay (floor), pulley_fence (floor), pulley_frieze (wall), pulley_feat5Bay (floor), pulley_toll (floor), pulley_vessel (floor), pulley_burden (floor)
+* Ledges q0–q19 — pulley_console, pulley_fretwork, pulley_scallop, pulley_cradle, pulley_comb, pulley_keystone, pulley_arcade, pulley_tassel, pulley_beams, pulley_lattice, pulley_corbel, pulley_inlay, pulley_ribs, pulley_chains, pulley_seal, pulley_balusters, pulley_apron, pulley_bridge, pulley_vault, pulley_pendants
+
+### The Cinder Quarter (`cinder`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/cinder.png` and `cinder.json`. Source profile in `tools/art/collections/cinder.json`. Break the burnt edges into leaning tongues of soot. Group the embers where the masonry meets the flue.
+
+* Walls — forge_rubble, forge_glazed, forge_lacing, forge_rivets, forge_weir, forge_grates, forge_lattice, forge_choir, forge_memory, forge_seals, forge_clinker, forge_tracery, forge_diamonds, forge_pilasters, forge_studs, forge_trellis, forge_scales, forge_courses, forge_festoon, forge_mosaic
+* Props — forge_post (floor), forge_pack (floor), forge_sign (wall), forge_feat0Bay (floor), forge_cartouche (wall), forge_axle (floor), forge_feat1Bay (floor), forge_store (floor), forge_feat2Bay (wall), forge_stakes (floor), forge_shrine (floor), forge_sheaves (floor), forge_perch (floor), forge_feat4Bay (floor), forge_fence (floor), forge_frieze (wall), forge_feat5Bay (floor), forge_toll (floor), forge_vessel (floor), forge_burden (floor)
+* Ledges q0–q19 — forge_console, forge_fretwork, forge_scallop, forge_cradle, forge_comb, forge_keystone, forge_arcade, forge_tassel, forge_beams, forge_lattice, forge_corbel, forge_inlay, forge_ribs, forge_chains, forge_seal, forge_balusters, forge_apron, forge_bridge, forge_vault, forge_pendants
+
+### The Rookeries (`rookeries`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/rookeries.png` and `rookeries.json`. Source profile in `tools/art/collections/rookeries.json`. Use hooked beaks and crossed timber braces. Let bright scraps of washing overlap the plaster.
+
+* Walls — rook_rubble, rook_glazed, rook_lacing, rook_rivets, rook_weir, rook_grates, rook_lattice, rook_choir, rook_memory, rook_seals, rook_clinker, rook_tracery, rook_diamonds, rook_pilasters, rook_studs, rook_trellis, rook_scales, rook_courses, rook_festoon, rook_mosaic
+* Props — rook_post (floor), rook_pack (floor), rook_sign (wall), rook_feat0Bay (floor), rook_cartouche (wall), rook_axle (floor), rook_feat1Bay (floor), rook_store (floor), rook_feat2Bay (wall), rook_stakes (floor), rook_shrine (floor), rook_sheaves (floor), rook_perch (floor), rook_feat4Bay (floor), rook_fence (floor), rook_frieze (wall), rook_feat5Bay (floor), rook_toll (floor), rook_vessel (floor), rook_burden (floor)
+* Ledges q0–q19 — rook_console, rook_fretwork, rook_scallop, rook_cradle, rook_comb, rook_keystone, rook_arcade, rook_tassel, rook_beams, rook_lattice, rook_corbel, rook_inlay, rook_ribs, rook_chains, rook_seal, rook_balusters, rook_apron, rook_bridge, rook_vault, rook_pendants
+
+### Barracks Ward (`barracks`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/barracks.png` and `barracks.json`. Source profile in `tools/art/collections/barracks.json`. Cut the double chevron into the red cloth. Align the sill joints to the cadence of the parade ground.
+
+* Walls — chevron_rubble, chevron_glazed, chevron_lacing, chevron_rivets, chevron_weir, chevron_grates, chevron_lattice, chevron_choir, chevron_memory, chevron_seals, chevron_clinker, chevron_tracery, chevron_diamonds, chevron_pilasters, chevron_studs, chevron_trellis, chevron_scales, chevron_courses, chevron_festoon, chevron_mosaic
+* Props — chevron_post (floor), chevron_pack (floor), chevron_sign (wall), chevron_feat0Bay (floor), chevron_cartouche (wall), chevron_axle (floor), chevron_feat1Bay (floor), chevron_store (floor), chevron_feat2Bay (wall), chevron_stakes (floor), chevron_shrine (floor), chevron_sheaves (floor), chevron_perch (floor), chevron_feat4Bay (floor), chevron_fence (floor), chevron_frieze (wall), chevron_feat5Bay (floor), chevron_toll (floor), chevron_vessel (floor), chevron_burden (floor)
+* Ledges q0–q19 — chevron_console, chevron_fretwork, chevron_scallop, chevron_cradle, chevron_comb, chevron_keystone, chevron_arcade, chevron_tassel, chevron_beams, chevron_lattice, chevron_corbel, chevron_inlay, chevron_ribs, chevron_chains, chevron_seal, chevron_balusters, chevron_apron, chevron_bridge, chevron_vault, chevron_pendants
+
+### The Bone Yards (`boneyards`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/boneyards.png` and `boneyards.json`. Source profile in `tools/art/collections/boneyards.json`. Pin pale shrouds under the grave marker and carve the recesses a step darker than bone.
+
+* Walls — grave_rubble, grave_glazed, grave_lacing, grave_rivets, grave_weir, grave_grates, grave_lattice, grave_choir, grave_memory, grave_seals, grave_clinker, grave_tracery, grave_diamonds, grave_pilasters, grave_studs, grave_trellis, grave_scales, grave_courses, grave_festoon, grave_mosaic
+* Props — grave_post (floor), grave_pack (floor), grave_sign (wall), grave_feat0Bay (floor), grave_cartouche (wall), grave_axle (floor), grave_feat1Bay (floor), grave_store (floor), grave_feat2Bay (wall), grave_stakes (floor), grave_shrine (floor), grave_sheaves (floor), grave_perch (floor), grave_feat4Bay (floor), grave_fence (floor), grave_frieze (wall), grave_feat5Bay (floor), grave_toll (floor), grave_vessel (floor), grave_burden (floor)
+* Ledges q0–q19 — grave_console, grave_fretwork, grave_scallop, grave_cradle, grave_comb, grave_keystone, grave_arcade, grave_tassel, grave_beams, grave_lattice, grave_corbel, grave_inlay, grave_ribs, grave_chains, grave_seal, grave_balusters, grave_apron, grave_bridge, grave_vault, grave_pendants
+
+### The Drowned Wharf (`wharf`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/wharf.png` and `wharf.json`. Source profile in `tools/art/collections/wharf.json`. Put the flukes over damp planks. Stain the lower joints where the waterline crosses the quay.
+
+* Walls — anchor_rubble, anchor_glazed, anchor_lacing, anchor_rivets, anchor_weir, anchor_grates, anchor_lattice, anchor_choir, anchor_memory, anchor_seals, anchor_clinker, anchor_tracery, anchor_diamonds, anchor_pilasters, anchor_studs, anchor_trellis, anchor_scales, anchor_courses, anchor_festoon, anchor_mosaic
+* Props — anchor_post (floor), anchor_pack (floor), anchor_sign (wall), anchor_feat0Bay (floor), anchor_cartouche (wall), anchor_axle (floor), anchor_feat1Bay (floor), anchor_store (floor), anchor_feat2Bay (wall), anchor_stakes (floor), anchor_shrine (floor), anchor_sheaves (floor), anchor_perch (floor), anchor_feat4Bay (floor), anchor_fence (floor), anchor_frieze (wall), anchor_feat5Bay (floor), anchor_toll (floor), anchor_vessel (floor), anchor_burden (floor)
+* Ledges q0–q19 — anchor_console, anchor_fretwork, anchor_scallop, anchor_cradle, anchor_comb, anchor_keystone, anchor_arcade, anchor_tassel, anchor_beams, anchor_lattice, anchor_corbel, anchor_inlay, anchor_ribs, anchor_chains, anchor_seal, anchor_balusters, anchor_apron, anchor_bridge, anchor_vault, anchor_pendants
+
+### Tanners' Steps (`tanners`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/tanners.png` and `tanners.json`. Source profile in `tools/art/collections/tanners.json`. Stretch a hide between the pegs. Keep its center slack and pull the four corners taut.
+
+* Walls — hide_rubble, hide_glazed, hide_lacing, hide_rivets, hide_weir, hide_grates, hide_lattice, hide_choir, hide_memory, hide_seals, hide_clinker, hide_tracery, hide_diamonds, hide_pilasters, hide_studs, hide_trellis, hide_scales, hide_courses, hide_festoon, hide_mosaic
+* Props — hide_post (floor), hide_pack (floor), hide_sign (wall), hide_feat0Bay (floor), hide_cartouche (wall), hide_axle (floor), hide_feat1Bay (floor), hide_store (floor), hide_feat2Bay (wall), hide_stakes (floor), hide_shrine (floor), hide_sheaves (floor), hide_perch (floor), hide_feat4Bay (floor), hide_fence (floor), hide_frieze (wall), hide_feat5Bay (floor), hide_toll (floor), hide_vessel (floor), hide_burden (floor)
+* Ledges q0–q19 — hide_console, hide_fretwork, hide_scallop, hide_cradle, hide_comb, hide_keystone, hide_arcade, hide_tassel, hide_beams, hide_lattice, hide_corbel, hide_inlay, hide_ribs, hide_chains, hide_seal, hide_balusters, hide_apron, hide_bridge, hide_vault, hide_pendants
+
+### Mages' Rise (`magesrise`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/magesrise.png` and `magesrise.json`. Source profile in `tools/art/collections/magesrise.json`. Cut the descending rune into cool marble. Keep the central violet line unbroken.
+
+* Walls — rune_rubble, rune_glazed, rune_lacing, rune_rivets, rune_weir, rune_grates, rune_lattice, rune_choir, rune_memory, rune_seals, rune_clinker, rune_tracery, rune_diamonds, rune_pilasters, rune_studs, rune_trellis, rune_scales, rune_courses, rune_festoon, rune_mosaic
+* Props — rune_post (floor), rune_pack (floor), rune_sign (wall), rune_feat0Bay (floor), rune_cartouche (wall), rune_axle (floor), rune_feat1Bay (floor), rune_store (floor), rune_feat2Bay (wall), rune_stakes (floor), rune_shrine (floor), rune_sheaves (floor), rune_perch (floor), rune_feat4Bay (floor), rune_fence (floor), rune_frieze (wall), rune_triptych (wall), rune_toll (floor), rune_vessel (floor), rune_burden (floor)
+* Ledges q0–q19 — rune_console, rune_fretwork, rune_scallop, rune_cradle, rune_comb, rune_keystone, rune_arcade, rune_tassel, rune_beams, rune_lattice, rune_corbel, rune_inlay, rune_ribs, rune_chains, rune_seal, rune_balusters, rune_apron, rune_bridge, rune_vault, rune_pendants
+
+### Dukes' Row (`dukesrow`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/dukesrow.png` and `dukesrow.json`. Source profile in `tools/art/collections/dukesrow.json`. Fan out the gilded feathers. Keep dark green cloth behind the carved tips.
+
+* Walls — peacock_rubble, peacock_glazed, peacock_lacing, peacock_rivets, peacock_weir, peacock_grates, peacock_lattice, peacock_choir, peacock_memory, peacock_seals, peacock_clinker, peacock_tracery, peacock_diamonds, peacock_pilasters, peacock_studs, peacock_trellis, peacock_scales, peacock_courses, peacock_festoon, peacock_mosaic
+* Props — peacock_post (floor), peacock_pack (floor), peacock_sign (wall), peacock_feat0Bay (floor), peacock_cartouche (wall), peacock_axle (floor), peacock_feat1Bay (floor), peacock_store (floor), peacock_feat2Bay (wall), peacock_stakes (floor), peacock_shrine (floor), peacock_sheaves (floor), peacock_perch (floor), peacock_feat4Bay (floor), peacock_fence (floor), peacock_frieze (wall), peacock_triptych (wall), peacock_toll (floor), peacock_vessel (floor), peacock_burden (floor)
+* Ledges q0–q19 — peacock_console, peacock_fretwork, peacock_scallop, peacock_cradle, peacock_comb, peacock_keystone, peacock_arcade, peacock_tassel, peacock_beams, peacock_lattice, peacock_corbel, peacock_inlay, peacock_ribs, peacock_chains, peacock_seal, peacock_balusters, peacock_apron, peacock_bridge, peacock_vault, peacock_pendants
+
+### The Castle Approach (`approach`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/approach.png` and `approach.json`. Source profile in `tools/art/collections/approach.json`. Pair the two turrets around the central passage. Leave the gate mouth dark so it reads as a heraldic device.
+
+* Walls — citadel_rubble, citadel_glazed, citadel_lacing, citadel_rivets, citadel_weir, citadel_grates, citadel_lattice, citadel_choir, citadel_memory, citadel_seals, citadel_clinker, citadel_tracery, citadel_diamonds, citadel_pilasters, citadel_studs, citadel_trellis, citadel_scales, citadel_courses, citadel_festoon, citadel_mosaic
+* Props — citadel_post (floor), citadel_pack (floor), citadel_sign (wall), citadel_feat0Bay (floor), citadel_cartouche (wall), citadel_axle (floor), citadel_feat1Bay (floor), citadel_store (floor), citadel_feat2Bay (wall), citadel_stakes (floor), citadel_shrine (floor), citadel_sheaves (floor), citadel_perch (floor), citadel_feat4Bay (floor), citadel_fence (floor), citadel_frieze (wall), citadel_feat5Bay (floor), citadel_toll (floor), citadel_vessel (floor), citadel_burden (floor)
+* Ledges q0–q19 — citadel_console, citadel_fretwork, citadel_scallop, citadel_cradle, citadel_comb, citadel_keystone, citadel_arcade, citadel_tassel, citadel_beams, citadel_lattice, citadel_corbel, citadel_inlay, citadel_ribs, citadel_chains, citadel_seal, citadel_balusters, citadel_apron, citadel_bridge, citadel_vault, citadel_pendants
+
+### The Gate of Phobos (`phobos_gate`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/phobos_gate.png` and `phobos_gate.json`. Source profile in `tools/art/collections/phobos_gate.json`. Put the watchful eye above the lintel. Leave room for the actual moving gate and its shadow.
+
+* Walls — watch_rubble, watch_glazed, watch_lacing, watch_rivets, watch_weir, watch_grates, watch_lattice, watch_choir, watch_memory, watch_seals, watch_clinker, watch_tracery, watch_diamonds, watch_pilasters, watch_studs, watch_trellis, watch_scales, watch_courses, watch_festoon, watch_mosaic
+* Props — watch_post (floor), watch_pack (floor), watch_sign (wall), watch_feat0Bay (floor), watch_cartouche (wall), watch_axle (floor), watch_feat1Bay (floor), watch_store (floor), watch_feat2Bay (wall), watch_stakes (floor), watch_shrine (floor), watch_sheaves (floor), watch_perch (floor), watch_feat4Bay (floor), watch_fence (floor), watch_frieze (wall), watch_feat5Bay (floor), watch_toll (floor), watch_vessel (floor), watch_burden (floor)
+* Ledges q0–q19 — watch_console, watch_fretwork, watch_scallop, watch_cradle, watch_comb, watch_keystone, watch_arcade, watch_tassel, watch_beams, watch_lattice, watch_corbel, watch_inlay, watch_ribs, watch_chains, watch_seal, watch_balusters, watch_apron, watch_bridge, watch_vault, watch_pendants
+
+### Bellmourn (`bellmourn`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/bellmourn.png` and `bellmourn.json`. Source profile in `tools/art/collections/bellmourn.json`. Echo the small town bell on workshop fittings. Use weathered timber and a narrow verdigris border.
+
+* Walls — vespers_rubble, vespers_glazed, vespers_lacing, vespers_rivets, vespers_weir, vespers_grates, vespers_lattice, vespers_choir, vespers_memory, vespers_seals, vespers_clinker, vespers_tracery, vespers_diamonds, vespers_pilasters, vespers_studs, vespers_trellis, vespers_scales, vespers_courses, vespers_festoon, vespers_mosaic
+* Props — vespers_post (floor), vespers_pack (floor), vespers_blockBay (wall), vespers_caskTapBay (floor), vespers_oilJarsBay (wall), vespers_axle (floor), vespers_kegBay (floor), vespers_store (floor), vespers_kegStackBay (wall), vespers_stakes (floor), vespers_cartBay (floor), vespers_sheaves (floor), vespers_perch (floor), vespers_sackOpenBay (floor), vespers_fence (floor), vespers_saltBinBay (floor), vespers_rootCrateBay (floor), vespers_toll (floor), vespers_cheeseRackBay (floor), vespers_burden (floor)
+* Ledges q0–q19 — vespers_console, vespers_fretwork, vespers_scallop, vespers_cradle, vespers_comb, vespers_keystone, vespers_arcade, vespers_tassel, vespers_beams, vespers_lattice, vespers_corbel, vespers_inlay, vespers_ribs, vespers_chains, vespers_seal, vespers_balusters, vespers_apron, vespers_bridge, vespers_vault, vespers_pendants
+
+### The Vesper Road (`road`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/road.png` and `road.json`. Source profile in `tools/art/collections/road.json`. Set the road crow above split oak. Keep silhouettes low beside the drawbridge and leave the horizon clear.
+
+* Walls — crow_rubble, crow_glazed, crow_lacing, crow_rivets, crow_weir, crow_grates, crow_lattice, crow_choir, crow_memory, crow_seals, crow_clinker, crow_tracery, crow_diamonds, crow_pilasters, crow_studs, crow_trellis, crow_scales, crow_courses, crow_festoon, crow_mosaic
+* Props — crow_post (floor), crow_pack (floor), crow_arbalestBay (wall), crow_arrowsBay (floor), crow_rainButtBay (wall), crow_axle (floor), crow_shotBay (floor), crow_store (floor), crow_stakesBay (wall), crow_stakes (floor), crow_shieldsBay (floor), crow_sheaves (floor), crow_perch (floor), crow_boltsBay (floor), crow_fence (floor), crow_weedsBay (floor), crow_merlonBay (floor), crow_toll (floor), crow_alarmBay (floor), crow_burden (floor)
+* Ledges q0–q19 — crow_console, crow_fretwork, crow_scallop, crow_cradle, crow_comb, crow_keystone, crow_arcade, crow_tassel, crow_beams, crow_lattice, crow_corbel, crow_inlay, crow_ribs, crow_chains, crow_seal, crow_balusters, crow_apron, crow_bridge, crow_vault, crow_pendants
+
+### The Grand Entrance (`hall`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/hall.png` and `hall.json`. Source profile in `tools/art/collections/hall.json`. Echo the crack in the entrance bell through the gold device. Let deep wine cloth fall between the ribs.
+
+* Walls — fracture_rubble, fracture_glazed, fracture_lacing, fracture_rivets, fracture_weir, fracture_grates, fracture_lattice, fracture_choir, fracture_memory, fracture_seals, fracture_clinker, fracture_tracery, fracture_diamonds, fracture_pilasters, fracture_studs, fracture_trellis, fracture_scales, fracture_courses, fracture_festoon, fracture_mosaic
+* Props — fracture_standard (wall), fracture_reliquary (floor), fracture_gloryBay (wall), fracture_prieDieuBay (floor), fracture_hymnBoardBay (wall), fracture_balance (ceil), fracture_reliquaryBay (floor), fracture_coffer (floor), fracture_fontBay (wall), fracture_canopy (ceil), fracture_triptychBay (floor), fracture_pennon (wall), fracture_crest (wall), fracture_poorBoxBay (floor), fracture_pendulum (ceil), fracture_brassBay (floor), fracture_organBay (floor), fracture_pier (floor), fracture_vestChestBay (floor), fracture_chimes (ceil)
+* Ledges q0–q19 — fracture_console, fracture_fretwork, fracture_scallop, fracture_cradle, fracture_comb, fracture_keystone, fracture_arcade, fracture_tassel, fracture_beams, fracture_lattice, fracture_corbel, fracture_inlay, fracture_ribs, fracture_chains, fracture_seal, fracture_balusters, fracture_apron, fracture_bridge, fracture_vault, fracture_pendants
+
+### The Library (`library`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/library.png` and `library.json`. Source profile in `tools/art/collections/library.json`. Follow the lean of a cut quill in the desk details. Reserve the green glass for the librarian’s side.
+
+* Walls — quill_rubble, quill_glazed, quill_lacing, quill_rivets, quill_weir, quill_grates, quill_lattice, quill_choir, quill_memory, quill_seals, quill_clinker, quill_tracery, quill_diamonds, quill_pilasters, quill_studs, quill_trellis, quill_scales, quill_courses, quill_festoon, quill_mosaic
+* Props — quill_standard (wall), quill_reliquary (floor), quill_chairBay (wall), quill_tallPileBay (floor), quill_planChestBay (wall), quill_balance (ceil), quill_trolleyBay (floor), quill_coffer (floor), quill_cardCabinetBay (wall), quill_canopy (ceil), quill_scrollRackBay (floor), quill_pennon (wall), quill_crest (wall), quill_stepsBay (floor), quill_pendulum (ceil), quill_bookCrateBay (floor), quill_armillaryBay (floor), quill_pier (floor), quill_deskBay (floor), quill_chimes (ceil)
+* Ledges q0–q19 — quill_console, quill_fretwork, quill_scallop, quill_cradle, quill_comb, quill_keystone, quill_arcade, quill_tassel, quill_beams, quill_lattice, quill_corbel, quill_inlay, quill_ribs, quill_chains, quill_seal, quill_balusters, quill_apron, quill_bridge, quill_vault, quill_pendants
+
+### Gallowswood — Long Road (`woods1`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods1.png` and `woods1.json`. Source profile in `tools/art/collections/woods1.json`. Use thin ears of wheat and hazel at the last field edge. Keep low trackside pieces below the horizon.
+
+* Walls — wheat_rubble, wheat_glazed, wheat_lacing, wheat_rivets, wheat_weir, wheat_grates, wheat_lattice, wheat_choir, wheat_memory, wheat_seals, wheat_clinker, wheat_tracery, wheat_diamonds, wheat_pilasters, wheat_studs, wheat_trellis, wheat_scales, wheat_courses, wheat_festoon, wheat_mosaic
+* Props — wheat_post (floor), wheat_pack (floor), wheat_copse (floor), wheat_fall (floor), wheat_cairn (floor), wheat_axle (floor), wheat_steps (floor), wheat_store (floor), wheat_ruin (floor), wheat_stakes (floor), wheat_milestone (floor), wheat_sheaves (floor), wheat_perch (floor), wheat_fork (floor), wheat_fence (floor), wheat_arch (floor), wheat_thicket (floor), wheat_toll (floor), wheat_roots (floor), wheat_burden (floor)
+* Ledges q0–q19 — wheat_console, wheat_fretwork, wheat_scallop, wheat_cradle, wheat_comb, wheat_keystone, wheat_arcade, wheat_tassel, wheat_beams, wheat_lattice, wheat_corbel, wheat_inlay, wheat_ribs, wheat_chains, wheat_seal, wheat_balusters, wheat_apron, wheat_bridge, wheat_vault, wheat_pendants
+
+### Gallowswood — Old Oakwood (`woods2`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods2.png` and `woods2.json`. Source profile in `tools/art/collections/woods2.json`. Center the acorn under a broad cap. Let the root lines buckle near the fallen giant.
+
+* Walls — acorn_rubble, acorn_glazed, acorn_lacing, acorn_rivets, acorn_weir, acorn_grates, acorn_lattice, acorn_choir, acorn_memory, acorn_seals, acorn_clinker, acorn_tracery, acorn_diamonds, acorn_pilasters, acorn_studs, acorn_trellis, acorn_scales, acorn_courses, acorn_festoon, acorn_mosaic
+* Props — acorn_post (floor), acorn_pack (floor), acorn_copse (floor), acorn_fall (floor), acorn_cairn (floor), acorn_axle (floor), acorn_steps (floor), acorn_store (floor), acorn_ruin (floor), acorn_stakes (floor), acorn_milestone (floor), acorn_sheaves (floor), acorn_perch (floor), acorn_fork (floor), acorn_fence (floor), acorn_arch (floor), acorn_thicket (floor), acorn_toll (floor), acorn_roots (floor), acorn_burden (floor)
+* Ledges q0–q19 — acorn_console, acorn_fretwork, acorn_scallop, acorn_cradle, acorn_comb, acorn_keystone, acorn_arcade, acorn_tassel, acorn_beams, acorn_lattice, acorn_corbel, acorn_inlay, acorn_ribs, acorn_chains, acorn_seal, acorn_balusters, acorn_apron, acorn_bridge, acorn_vault, acorn_pendants
+
+### Gallowswood — Rootfall Hollow (`woods3`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods3.png` and `woods3.json`. Source profile in `tools/art/collections/woods3.json`. Trail willow switches over the Sallowrun and keep the bridges rough and uneven underneath.
+
+* Walls — willow_rubble, willow_glazed, willow_lacing, willow_rivets, willow_weir, willow_grates, willow_lattice, willow_choir, willow_memory, willow_seals, willow_clinker, willow_tracery, willow_diamonds, willow_pilasters, willow_studs, willow_trellis, willow_scales, willow_courses, willow_festoon, willow_mosaic
+* Props — willow_post (floor), willow_pack (floor), willow_copse (floor), willow_fall (floor), willow_cairn (floor), willow_axle (floor), willow_steps (floor), willow_store (floor), willow_ruin (floor), willow_stakes (floor), willow_milestone (floor), willow_sheaves (floor), willow_perch (floor), willow_fork (floor), willow_fence (floor), willow_arch (floor), willow_thicket (floor), willow_toll (floor), willow_roots (floor), willow_burden (floor)
+* Ledges q0–q19 — willow_console, willow_fretwork, willow_scallop, willow_cradle, willow_comb, willow_keystone, willow_arcade, willow_tassel, willow_beams, willow_lattice, willow_corbel, willow_inlay, willow_ribs, willow_chains, willow_seal, willow_balusters, willow_apron, willow_bridge, willow_vault, willow_pendants
+
+### Gallowswood — Gallows Hill (`woods4`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods4.png` and `woods4.json`. Source profile in `tools/art/collections/woods4.json`. Suspend the rope loop in open air. Use the dark grain of the gallows oak at the crossroads.
+
+* Walls — noose_rubble, noose_glazed, noose_lacing, noose_rivets, noose_weir, noose_grates, noose_lattice, noose_choir, noose_memory, noose_seals, noose_clinker, noose_tracery, noose_diamonds, noose_pilasters, noose_studs, noose_trellis, noose_scales, noose_courses, noose_festoon, noose_mosaic
+* Props — noose_post (floor), noose_pack (floor), noose_copse (floor), noose_fall (floor), noose_cairn (floor), noose_axle (floor), noose_steps (floor), noose_store (floor), noose_ruin (floor), noose_stakes (floor), noose_milestone (floor), noose_sheaves (floor), noose_perch (floor), noose_fork (floor), noose_fence (floor), noose_arch (floor), noose_thicket (floor), noose_toll (floor), noose_roots (floor), noose_burden (floor)
+* Ledges q0–q19 — noose_console, noose_fretwork, noose_scallop, noose_cradle, noose_comb, noose_keystone, noose_arcade, noose_tassel, noose_beams, noose_lattice, noose_corbel, noose_inlay, noose_ribs, noose_chains, noose_seal, noose_balusters, noose_apron, noose_bridge, noose_vault, noose_pendants
+
+### Gallowswood — Barrows (`woods5`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods5.png` and `woods5.json`. Source profile in `tools/art/collections/woods5.json`. Layer yew boughs above pale wet stones. Keep lichen off the brightest edge of the ford.
+
+* Walls — yew_rubble, yew_glazed, yew_lacing, yew_rivets, yew_weir, yew_grates, yew_lattice, yew_choir, yew_memory, yew_seals, yew_clinker, yew_tracery, yew_diamonds, yew_pilasters, yew_studs, yew_trellis, yew_scales, yew_courses, yew_festoon, yew_mosaic
+* Props — yew_post (floor), yew_pack (floor), yew_copse (floor), yew_fall (floor), yew_cairn (floor), yew_axle (floor), yew_steps (floor), yew_store (floor), yew_ruin (floor), yew_stakes (floor), yew_milestone (floor), yew_sheaves (floor), yew_perch (floor), yew_fork (floor), yew_fence (floor), yew_arch (floor), yew_thicket (floor), yew_toll (floor), yew_roots (floor), yew_burden (floor)
+* Ledges q0–q19 — yew_console, yew_fretwork, yew_scallop, yew_cradle, yew_comb, yew_keystone, yew_arcade, yew_tassel, yew_beams, yew_lattice, yew_corbel, yew_inlay, yew_ribs, yew_chains, yew_seal, yew_balusters, yew_apron, yew_bridge, yew_vault, yew_pendants
+
+### Gallowswood — Blighted Wood (`woods6`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods6.png` and `woods6.json`. Source profile in `tools/art/collections/woods6.json`. Leave broken thorn forks above the charcoal. Restrict heat to a few exposed edges of the clamps.
+
+* Walls — thorn_rubble, thorn_glazed, thorn_lacing, thorn_rivets, thorn_weir, thorn_grates, thorn_lattice, thorn_choir, thorn_memory, thorn_seals, thorn_clinker, thorn_tracery, thorn_diamonds, thorn_pilasters, thorn_studs, thorn_trellis, thorn_scales, thorn_courses, thorn_festoon, thorn_mosaic
+* Props — thorn_post (floor), thorn_pack (floor), thorn_copse (floor), thorn_fall (floor), thorn_cairn (floor), thorn_axle (floor), thorn_steps (floor), thorn_store (floor), thorn_ruin (floor), thorn_stakes (floor), thorn_milestone (floor), thorn_sheaves (floor), thorn_perch (floor), thorn_fork (floor), thorn_fence (floor), thorn_arch (floor), thorn_thicket (floor), thorn_toll (floor), thorn_roots (floor), thorn_burden (floor)
+* Ledges q0–q19 — thorn_console, thorn_fretwork, thorn_scallop, thorn_cradle, thorn_comb, thorn_keystone, thorn_arcade, thorn_tassel, thorn_beams, thorn_lattice, thorn_corbel, thorn_inlay, thorn_ribs, thorn_chains, thorn_seal, thorn_balusters, thorn_apron, thorn_bridge, thorn_vault, thorn_pendants
+
+### Gallowswood — Root Sett (`woods_sett`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods_sett.png` and `woods_sett.json`. Source profile in `tools/art/collections/woods_sett.json`. Curl roots around the black burrow opening. Keep the earth ledges thick enough to read beneath low ceilings.
+
+* Walls — burrow_rubble, burrow_glazed, burrow_lacing, burrow_rivets, burrow_weir, burrow_grates, burrow_lattice, burrow_choir, burrow_memory, burrow_seals, burrow_clinker, burrow_tracery, burrow_diamonds, burrow_pilasters, burrow_studs, burrow_trellis, burrow_scales, burrow_courses, burrow_festoon, burrow_mosaic
+* Props — burrow_post (floor), burrow_pack (floor), burrow_copse (floor), burrow_fall (floor), burrow_cairn (floor), burrow_axle (floor), burrow_steps (floor), burrow_store (floor), burrow_ruin (floor), burrow_stakes (floor), burrow_milestone (floor), burrow_sheaves (floor), burrow_perch (floor), burrow_fork (floor), burrow_fence (floor), burrow_arch (floor), burrow_thicket (floor), burrow_toll (floor), burrow_roots (floor), burrow_burden (floor)
+* Ledges q0–q19 — burrow_console, burrow_fretwork, burrow_scallop, burrow_cradle, burrow_comb, burrow_keystone, burrow_arcade, burrow_tassel, burrow_beams, burrow_lattice, burrow_corbel, burrow_inlay, burrow_ribs, burrow_chains, burrow_seal, burrow_balusters, burrow_apron, burrow_bridge, burrow_vault, burrow_pendants
+
+### Gallowswood — Barrow Crypt (`woods_crypt`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods_crypt.png` and `woods_crypt.json`. Source profile in `tools/art/collections/woods_crypt.json`. Center the old lintel under the barrow. Let the dark iron slot break the pale stone course.
+
+* Walls — barrow_rubble, barrow_glazed, barrow_lacing, barrow_rivets, barrow_weir, barrow_grates, barrow_lattice, barrow_choir, barrow_memory, barrow_seals, barrow_clinker, barrow_tracery, barrow_diamonds, barrow_pilasters, barrow_studs, barrow_trellis, barrow_scales, barrow_courses, barrow_festoon, barrow_mosaic
+* Props — barrow_post (floor), barrow_pack (floor), barrow_copse (floor), barrow_fall (floor), barrow_cairn (floor), barrow_axle (floor), barrow_steps (floor), barrow_store (floor), barrow_ruin (floor), barrow_stakes (floor), barrow_milestone (floor), barrow_sheaves (floor), barrow_perch (floor), barrow_fork (floor), barrow_fence (floor), barrow_arch (floor), barrow_thicket (floor), barrow_toll (floor), barrow_roots (floor), barrow_burden (floor)
+* Ledges q0–q19 — barrow_console, barrow_fretwork, barrow_scallop, barrow_cradle, barrow_comb, barrow_keystone, barrow_arcade, barrow_tassel, barrow_beams, barrow_lattice, barrow_corbel, barrow_inlay, barrow_ribs, barrow_chains, barrow_seal, barrow_balusters, barrow_apron, barrow_bridge, barrow_vault, barrow_pendants

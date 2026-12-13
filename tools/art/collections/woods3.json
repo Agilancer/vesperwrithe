@@ -1,0 +1,20 @@
+{
+  "name": "Gallowswood — Rootfall Hollow",
+  "stone": "wood",
+  "edge": "leaf",
+  "cloth": "water",
+  "motif": "willow",
+  "shape": [
+    "010",
+    "07c",
+    "0fe",
+    "155",
+    "155",
+    "155",
+    "054",
+    "010",
+    "038"
+  ],
+  "profile": "8 3 4 6 7 2 5 1",
+  "detail": "Trail willow switches over the Sallowrun and keep the bridges rough and uneven underneath."
+}

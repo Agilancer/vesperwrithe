@@ -1,0 +1,20 @@
+{
+  "name": "Gallowswood — Blighted Wood",
+  "stone": "ash",
+  "edge": "ember",
+  "cloth": "bark",
+  "motif": "thorn",
+  "shape": [
+    "010",
+    "110",
+    "098",
+    "054",
+    "032",
+    "010",
+    "050",
+    "030",
+    "010"
+  ],
+  "profile": "1 8 3 5 6 2 7 4",
+  "detail": "Leave broken thorn forks above the charcoal. Restrict heat to a few exposed edges of the clamps."
+}

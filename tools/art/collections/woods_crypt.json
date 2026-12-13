@@ -1,0 +1,20 @@
+{
+  "name": "Gallowswood — Barrow Crypt",
+  "stone": "deep",
+  "edge": "ivory",
+  "cloth": "jade",
+  "motif": "barrow",
+  "shape": [
+    "010",
+    "038",
+    "07c",
+    "0fe",
+    "1ff",
+    "1c7",
+    "155",
+    "155",
+    "1ff"
+  ],
+  "profile": "1 2 4 6 8 8 7 4",
+  "detail": "Center the old lintel under the barrow. Let the dark iron slot break the pale stone course."
+}

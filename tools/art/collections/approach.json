@@ -1,0 +1,20 @@
+{
+  "name": "The Castle Approach",
+  "stone": "stone",
+  "edge": "crimson",
+  "cloth": "obsidian",
+  "motif": "citadel",
+  "shape": [
+    "044",
+    "0ee",
+    "0aa",
+    "1ff",
+    "1bb",
+    "1ff",
+    "1ef",
+    "1c7",
+    "1c7"
+  ],
+  "profile": "8 8 3 6 6 3 8 8",
+  "detail": "Pair the two turrets around the central passage. Leave the gate mouth dark so it reads as a heraldic device."
+}
