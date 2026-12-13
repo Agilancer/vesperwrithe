@@ -10,6 +10,7 @@
 //   clarion_rack    200x130  a wall rack of six heralds' trumpets on pegs, each with its banner slung beneath
 //   bell_board      240x115  a servants' bell board: twelve bells on coiled springs and bracket arms, labels over each, cranks and wires
 import { Tx, mk, puff, P, Ee, bar, disc, block, W, E, hash, at, cl, lit, Dp, St, Hl, Wd, Ir, Sk, CP, Gd, Fl, Ea, Bz, Ste, Lt, Bn, Gl, GR, GG, Rg, Wx, Mb, HP, bayer, ashlar, bricks, boards, planksH, beam, post, strap, brace, stroke, lancet, roundArch, segArch, inside, ring, quarry, drape, bell, chainV, flame, torch, lamp, shaft, heater, plinth, cornice, pool, shade, sink, rect, spr } from './_bgobj_kit.mjs';
+import { mastiff } from './_bgobj_beast.mjs';
 const Gn = E.grass;
 
 // 21. a wheel of the castle's keys
@@ -24,29 +25,10 @@ export function keyWheel() { return mk(180, (T, cx) => { const FL = 176, WY = 84
   // the bell on the hub plate, and a bar that holds the wheel from turning
   bell(T, cx, WY - 4, Gd, 0.8); T.rect(cx + WR + 4, WY - 20, 3, 28, at(Ir, 3)); T.rect(cx + WR + 2, WY - 22, 7, 3, at(Ir, 4)); }); }
 
-// the seated or standing statue hounds (mastiffs with horns swept back, gilt collars)
-function houndStat(T, x, y, dir, pose) { const L = (pts) => P(pts.map(([a, b]) => [x + a * dir, y + b])), R = St, B = 3.4, eye = (px, py) => { T.rect(x + px * dir - 1, y + py, 3, 2, at(Fl, 1.8)); };
-  if (pose === 'sit') {
-    puff(T, [L([[-16, 0], [34, 0], [34, -8], [-16, -9]]), L([[36, 0], [66, 0], [64, -9], [38, -11]])], R, B - 0.6, { r: 3 });
-    puff(T, [Ee(x + 10 * dir, y - 26, 26, 26), L([[8, -10], [0, -42], [10, -70], [30, -86], [52, -84], [60, -60], [58, -20], [54, 0], [30, 0]])], R, B, { r: 8 });
-    puff(T, [L([[40, 0], [58, 0], [60, -6], [56, -64], [42, -64]])], R, B + 0.5, { r: 4 });
-    puff(T, [L([[28, -80], [32, -102], [48, -112], [72, -108], [90, -94], [92, -84], [74, -80], [58, -76], [44, -70]]), L([[58, -80], [90, -84], [92, -76], [72, -68], [58, -68]])], R, B + 0.2, { r: 6 });
-    puff(T, [L([[44, -106], [34, -100], [34, -82], [44, -86], [50, -96]])], R, B - 0.6, { r: 3 });
-    puff(T, [bar(x + 46 * dir, y - 108, x + 34 * dir, y - 120, 6), bar(x + 34 * dir, y - 120, x + 20 * dir, y - 116, 4)], Bn, 3, { r: 2 });
-    puff(T, [L([[26, -82], [58, -80], [58, -73], [28, -72]])], Gd, 3.2, { r: 2 }); for (const q of [34, 44, 54]) T.rect(x + q * dir - 1, y - 78, 2, 2, at(Gd, 5));
-    puff(T, [L([[-14, -8], [-34, -8], [-40, -2], [-34, 0], [-14, -1]])], R, B - 1, { r: 2 });
-    eye(66, -99); T.rect(x + 88 * dir - 1, y - 89, 3, 3, at(Dp, 0)); for (const q of [74, 79]) T.rect(x + q * dir, y - 70, 2, 4, at(Bn, 5)); for (let i = 0; i < 4; i++) T.rect(x + (20 + i * 8) * dir, y - 40 + i * 4, 6, 1, at(R, B - 1));
-  } else {
-    puff(T, [L([[0, -52], [44, -60], [70, -54], [74, -38], [44, -30], [0, -34]])], R, B, { r: 7 }); puff(T, [L([[44, -62], [72, -56], [80, -34], [60, -24], [42, -34]])], R, B + 0.3, { r: 7 });
-    for (const [a, c] of [[2, -0.7], [14, 0], [58, -0.2], [70, 0.4]]) puff(T, [L([[a, -40], [a + 14, -40], [a + 12, -18], [a + 15, 0], [a + 2, 0], [a + 3, -18]])], R, B + c, { r: 3 });
-    puff(T, [L([[64, -56], [78, -72], [92, -72], [100, -64], [88, -50]])], R, B, { r: 5 }); puff(T, [L([[86, -74], [104, -76], [118, -66], [116, -56], [98, -54], [86, -56]])], R, B + 0.3, { r: 5 });
-    puff(T, [L([[88, -72], [80, -66], [78, -54], [86, -58], [92, -66]])], R, B - 0.6, { r: 3 }); puff(T, [bar(x + 90 * dir, y - 74, x + 76 * dir, y - 86, 6), bar(x + 76 * dir, y - 86, x + 62 * dir, y - 82, 4)], Bn, 3, { r: 2 });
-    puff(T, [L([[64, -62], [90, -66], [90, -58], [66, -54]])], Gd, 3.2, { r: 2 }); puff(T, [bar(x + 2 * dir, y - 50, x - 14 * dir, y - 70, 6), bar(x - 14 * dir, y - 70, x - 26 * dir, y - 64, 4)], R, B - 1, { r: 3 });
-    eye(104, -66); T.rect(x + 117 * dir - 1, y - 62, 3, 3, at(Dp, 0)); for (const q of [106, 111]) T.rect(x + q * dir, y - 54, 2, 4, at(Bn, 5)); } }
-// 22. two hell-hounds in stone
+// 22. two hell-hounds in stone (the mastiff is in _bgobj_beast.mjs)
 export function houndPair() { return mk(170, (T, cx) => { const FL = 166;
-  for (const s of [-1, 1]) { block(T, cx + s * 120 - 44, FL - 22, 88, 22, St, 3, { courses: 11 }); block(T, cx + s * 120 - 38, FL - 28, 76, 6, St, 3.8); }
-  houndStat(T, cx - 140, FL - 28, 1, 'sit'); houndStat(T, cx + 170, FL - 28, -1, 'stand'); }); }
+  for (const s of [-1, 1]) { block(T, cx + s * 100 - 62, FL - 22, 124, 22, St, 3, { courses: 11 }); block(T, cx + s * 100 - 56, FL - 28, 112, 6, St, 3.8); }
+  mastiff(T, cx - 142, FL - 28, 1, 'sit'); mastiff(T, cx + 152, FL - 28, -1, 'stand'); }); }
 
 // 23. a throne under a cloth of estate
 export function clothOfEstate() { return mk(250, (T, cx) => { const FL = 246;
@@ -74,23 +56,43 @@ export function hallArch() { return mk(310, (T, cx) => { const FL = 306, hw = 76
   const ay = ys - Math.sqrt(3) * hw - t + 4; disc(T, cx, ay + 4, 10, Gd, 3.2); bell(T, cx, ay - 1, Hl, 0.6); T.ellipse(cx, ay + 4, 9, 9, (x, y, u, v) => (Math.hypot(u, v) > 0.85 ? at(Gd, 3.4 + (u > 0 ? 1 : 0)) : 0));
   for (const s of [-1, 1]) { chainV(T, cx + s * 40, ay + 16, ay + 16, Ir, 3); } }); }
 
-// 25. an atlas demon carrying a beam
-export function demonAtlas() { return mk(160, (T, cx) => { const R = Hl, B = 3.2, ys = 8;
+// 25. an atlas demon carrying a beam: knees wide in a deep squat, shoulders jammed under the lintel, fists gripping its face
+export function demonAtlas() { return mk(160, (T, cx) => { const R = Hl, B = 3.2, ys = 8, dk = B - 1;
   block(T, cx - 76, ys, 152, 20, Hl, 4.2, { courses: 0 }); T.rect(cx - 76, ys + 18, 152, 2, at(Hl, 1.6));
-  puff(T, [P([[cx - 38, ys + 30], [cx - 70, ys + 78], [cx - 54, ys + 100], [cx - 30, ys + 80]]), P([[cx + 38, ys + 30], [cx + 70, ys + 78], [cx + 54, ys + 100], [cx + 30, ys + 80]])], Dp, 2.4, { r: 4 });
-  puff(T, [P([[cx - 40, ys + 56], [cx - 66, ys + 28], [cx - 60, ys + 20], [cx - 48, ys + 30], [cx - 30, ys + 50]]), P([[cx + 40, ys + 56], [cx + 66, ys + 28], [cx + 60, ys + 20], [cx + 48, ys + 30], [cx + 30, ys + 50]])], R, B, { r: 5 });
-  puff(T, [P([[cx - 34, ys + 50], [cx + 34, ys + 50], [cx + 40, ys + 96], [cx + 24, ys + 112], [cx - 24, ys + 112], [cx - 40, ys + 96]]), Ee(cx - 18, ys + 68, 14, 12), Ee(cx + 18, ys + 68, 14, 12)], R, B + 0.2, { r: 8 });
-  for (const s of [-1, 1]) { puff(T, [P([[cx + s * 30, ys + 96], [cx + s * 58, ys + 110], [cx + s * 56, ys + 126], [cx + s * 36, ys + 120], [cx + s * 22, ys + 108]])], R, B, { r: 5 }); puff(T, [P([[cx + s * 56, ys + 120], [cx + s * 66, ys + 148], [cx + s * 34, ys + 148], [cx + s * 36, ys + 124]])], R, B - 0.2, { r: 4 }); for (const dx of [58, 48, 40]) T.rect(cx + s * dx - 1, ys + 145, 3, 4, at(Bn, 3)); for (const dx of [-72, -62, -54]) T.rect(cx - s * dx - 1 + 0, ys + 19, 3, 6, at(R, B + 1)); }
-  puff(T, [Ee(cx, ys + 44, 20, 22)], R, B + 0.3, { r: 8 }); puff(T, [P([[cx - 16, ys + 30], [cx - 26, ys + 10], [cx - 34, ys + 4], [cx - 36, ys + 12], [cx - 28, ys + 28]]), P([[cx + 16, ys + 30], [cx + 26, ys + 10], [cx + 34, ys + 4], [cx + 36, ys + 12], [cx + 28, ys + 28]])], Bn, 3.4, { r: 2 });
-  puff(T, [P([[cx - 20, ys + 38], [cx - 32, ys + 32], [cx - 24, ys + 46]]), P([[cx + 20, ys + 38], [cx + 32, ys + 32], [cx + 24, ys + 46]])], R, B - 0.4, { r: 2 });
-  T.rect(cx - 12, ys + 38, 8, 3, at(Dp, 0)); T.rect(cx + 5, ys + 38, 8, 3, at(Dp, 0)); T.rect(cx - 9, ys + 39, 3, 2, at(Fl, 1.8)); T.rect(cx + 7, ys + 39, 3, 2, at(Fl, 1.8)); T.rect(cx - 12, ys + 54, 26, 5, at(Dp, 0)); for (const x of [-9, -3, 3, 9]) T.rect(cx + x, ys + 54, 2, 3, at(Bn, 5)); T.rect(cx - 2, ys + 46, 4, 3, at(Hl, 1.6));
-  for (const y of [ys + 76, ys + 84]) for (let x = -14; x <= 14; x += 7) T.rect(cx + x, y, 4, 1, at(Hl, 2));
-  puff(T, [P([[cx + 22, ys + 108], [cx + 60, ys + 118], [cx + 70, ys + 100], [cx + 66, ys + 94], [cx + 60, ys + 106], [cx + 30, ys + 104]])], R, B - 0.6, { r: 3 }); }); }
+  // wings folded behind the shoulders
+  puff(T, [P([[cx - 34, ys + 30], [cx - 62, ys + 40], [cx - 66, ys + 84], [cx - 44, ys + 100], [cx - 30, ys + 70]]), P([[cx + 34, ys + 30], [cx + 62, ys + 40], [cx + 66, ys + 84], [cx + 44, ys + 100], [cx + 30, ys + 70]])], Dp, 2.4, { r: 4 });
+  // the tail curls between the feet
+  puff(T, [bar(cx + 4, ys + 104, cx + 12, ys + 126, 7), bar(cx + 12, ys + 126, cx + 28, ys + 140, 5), bar(cx + 28, ys + 140, cx + 40, ys + 136, 3), P([[cx + 38, ys + 130], [cx + 48, ys + 136], [cx + 40, ys + 142]])], R, dk, { r: 2 });
+  // legs: thighs thrust out level, knees wide and bent, shins back under the load, splayed clawed feet
+  for (const s of [-1, 1]) { const X = (a) => cx + s * a;
+    puff(T, [bar(X(18), ys + 102, X(56), ys + 112, 22)], R, B, { r: 8 });
+    puff(T, [bar(X(56), ys + 112, X(50), ys + 140, 17), Ee(X(58), ys + 112, 10, 10)], R, B + 0.2, { r: 6 });
+    puff(T, [P([[X(40), ys + 148], [X(70), ys + 148], [X(72), ys + 142], [X(60), ys + 136], [X(42), ys + 138]])], R, B - 0.2, { r: 3 });
+    for (const dx of [46, 55, 64, 70]) T.rect(X(dx) - 1, ys + 146, 3, 4, at(Bn, 3.4)); }
+  // pelvis and the rib cage: a barrel under the shoulders, narrowing to a tucked waist, a belly of plates
+  puff(T, [P([[cx - 24, ys + 94], [cx + 24, ys + 94], [cx + 28, ys + 108], [cx - 28, ys + 108]])], R, dk, { r: 5 });
+  puff(T, [P([[cx - 38, ys + 34], [cx + 38, ys + 34], [cx + 40, ys + 56], [cx + 32, ys + 76], [cx + 22, ys + 94], [cx - 22, ys + 94], [cx - 32, ys + 76], [cx - 40, ys + 56]])], R, B + 0.2, { r: 9 });
+  for (let i = 0; i < 4; i++) { const y = ys + 56 + i * 8, hw = 30 - i * 4; for (let x = -hw; x <= hw; x++) { if (Math.abs(x) < 2) continue; T.px(cx + x, y + Math.round(Math.abs(x) * 0.12), at(R, B - 1.6)); } }
+  for (let y = ys + 54; y < ys + 94; y++) T.rect(cx - 1, y, 2, 1, at(R, B - 1.8));
+  for (const s of [-1, 1]) for (let j = 0; j < 3; j++) T.rect(cx + s * 10 - 5 + (s > 0 ? 1 : 0), ys + 84 + j * 4 - 0, 9, 1, at(R, B - 1.4));
+  // pectorals
+  for (const s of [-1, 1]) puff(T, [Ee(cx + s * 17, ys + 52, 15, 10)], R, B + 0.5, { r: 5 });
+  // shoulder girdle: a thick yoke of neck muscle from the neck out to a ball joint on each side, pressed to the beam
+  puff(T, [P([[cx - 14, ys + 24], [cx + 14, ys + 24], [cx + 42, ys + 30], [cx + 46, ys + 44], [cx - 46, ys + 44], [cx - 42, ys + 30]])], R, B + 0.4, { r: 6 });
+  for (const s of [-1, 1]) { const X = (a) => cx + s * a;
+    puff(T, [Ee(X(44), ys + 38, 12, 11)], R, B + 0.4, { r: 6 });
+    puff(T, [bar(X(46), ys + 44, X(62), ys + 66, 14)], R, B, { r: 6 });                     // the upper arm out to the elbow
+    puff(T, [bar(X(62), ys + 66, X(62), ys + 28, 11), Ee(X(62), ys + 68, 8, 8)], R, B + 0.2, { r: 5 });  // the forearm straight up
+    puff(T, [Ee(X(62), ys + 22, 9, 7)], R, B + 0.5, { r: 4 }); for (const dx of [-5, -1, 3]) T.rect(X(62) + dx, ys + 18, 1, 6, at(R, B - 1.8)); T.rect(X(62) - 6, ys + 21, 12, 1, at(R, B - 1.4)); }
+  // head tucked between the shoulders: brow, eyes, fanged jaw, horns swept out and up
+  puff(T, [Ee(cx, ys + 37, 14, 13)], R, B + 0.3, { r: 7 }); puff(T, [P([[cx - 11, ys + 44], [cx + 11, ys + 44], [cx + 9, ys + 52], [cx - 9, ys + 52]])], R, B, { r: 3 });
+  for (const s of [-1, 1]) { const X = (a) => cx + s * a; puff(T, [bar(X(10), ys + 30, X(22), ys + 34, 5), bar(X(22), ys + 34, X(30), ys + 30, 4), bar(X(30), ys + 30, X(31), ys + 22, 3)], Bn, 3, { r: 1.6 }); T.rect(X(8) - 2, ys + 39, 4, 2, at(Dp, 0)); T.rect(X(8) - 1, ys + 40, 2, 2, at(Fl, 1.8)); T.rect(X(14) - 1, ys + 37, 2, 3, at(R, B - 1.6)); }
+  T.rect(cx - 8, ys + 36, 5, 1, at(Dp, 0)); T.rect(cx + 4, ys + 36, 5, 1, at(Dp, 0)); T.rect(cx - 1, ys + 40, 2, 3, at(Dp, 0)); T.rect(cx - 8, ys + 46, 17, 3, at(Dp, 0)); for (const x of [-7, -3, 2, 6]) T.rect(cx + x, ys + 46, 2, 2, at(Bn, 5)); }); }
 
 // 26. a projecting bay window on a stepped corbel
 export function orielBay() { return mk(170, (T, cx) => { const wy0 = 36, wy1 = 124;
   // the corbel: five courses stepping in to a carved point
-  for (let i = 0; i < 5; i++) { const w = 66 - i * 10; block(T, cx - w, 126 + i * 8, 2 * w, 8, Hl, 3.6 - i * 0.2); } puff(T, [P([[cx - 14, 164], [cx + 14, 164], [cx + 4, 172], [cx - 4, 172]])], Hl, 3, { r: 3 }); bell(T, cx, 150, Gd, 0.4);
+  for (let j = 0; j < 44; j++) { const hw = Math.round(5 + 61 * Math.pow(1 - j / 44, 1.8)); for (let x = -hw; x <= hw; x++) { const u = x / hw; T.px(cx + x, 126 + j, at(Hl, 3.2 + (u > 0.55 ? 1 : u < -0.6 ? -1 : 0) - (j % 8 === 7 ? 1.4 : 0) + (j === 0 ? 1.6 : 0))); } } disc(T, cx, 172, 4, Gd, 3.2); bell(T, cx, 146, Gd, 0.4);
   // the bay: the middle window face-on, the two splayed lights narrower, mullions and transoms
   ashlar(T, cx - 66, wy0 - 8, cx + 66, wy1 + 4, Hl, 3, { seed: 12, ws: [16, 24] });
   const lights = [[cx - 48, 12, 30], [cx - 21, 16, 0], [cx, 16, 0], [cx + 21, 16, 0], [cx + 48, 12, 30]].filter((_, i) => i !== 2);
@@ -132,14 +134,15 @@ export function clarionRack() { return mk(140, (T, cx) => { const x0 = cx - 100,
       puff(T, [bar(bx + 6, ty, bx + len - 22, ty, 3)], Gd, 3.4, { r: 1.6 }); puff(T, [P([[bx + len - 22, ty - 1.5], [bx + len - 8, ty - 8], [bx + len, ty - 12], [bx + len, ty + 12], [bx + len - 8, ty + 8], [bx + len - 22, ty + 1.5]])], Gd, 3.4, { r: 4 }); puff(T, [Ee(bx + 3, ty, 4, 4)], Gd, 3.6, { r: 2 }); T.rect(bx + 20, ty - 3, 3, 6, at(Gd, 2));
       for (const px of [bx + 26, bx + len - 28]) { T.rect(px, ty + 2, 1, 6, at(Rg, 2.4)); } drape(T, bx + 28, ty + 4, len - 62, 22, cols[k], cols[k] === Ir ? 1.6 : 1.8, { hem: 'swallow', tail: 7, fw: 5, trim: true, seed: r * 2 + k }); } }); }); }
 
-// 30. a servants' bell board
-export function bellBoard() { return mk(125, (T, cx) => { const x0 = cx - 118, w = 236, FL = 120;
+// 30. a servants' bell board: twelve rooms; two bells swung, two gone (a bare hook), springs bent differently, labels of every width
+export function bellBoard() { return mk(125, (T, cx) => { const x0 = cx - 118, w = 236, FL = 120, swung = { 4: 5, 7: -5 }, gone = new Set([2, 10]);
   boards(T, x0, 14, x0 + w, FL, Wd, 1.6, { pw: 12, seed: 4 }); beam(T, x0 - 4, 8, x0 + w + 4, 8, Wd, 4); beam(T, x0 - 4, FL - 4, x0 + w + 4, 8, Wd, 3);
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const bx = x0 + 20 + i * 39, y = 22 + r * 50;
-    T.rect(bx - 15, y, 30, 9, at(Wx, 1.4)); T.rect(bx - 15, y, 30, 1, at(Wx, 2.4)); T.rect(bx - 15, y + 8, 30, 1, at(Wd, 1)); for (let q = 0; q < 3; q++) T.rect(bx - 11 + q * 8 + (i % 2) * 2, y + 3, 5 + (q + i) % 2 * 2, 2, at(Dp, 1));
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const n = r * 6 + i, bx = x0 + 20 + i * 39, y = 22 + r * 50, lw = [20, 26, 30, 22, 28, 18, 24, 30, 20, 26, 22, 28][n], amp = 1 + Math.floor(hash(n, 4, 9) * 3), sd = hash(n, 5, 9) < 0.5 ? -1 : 1, dx = swung[n] || 0;
+    T.rect(bx - Math.floor(lw / 2), y, lw, 9, at(Wx, 1.4)); T.rect(bx - Math.floor(lw / 2), y, lw, 1, at(Wx, 2.4)); T.rect(bx - Math.floor(lw / 2), y + 8, lw, 1, at(Wd, 1)); for (let q = 0; q < 3 && 6 + q * 6 < lw; q++) T.rect(bx - Math.floor(lw / 2) + 3 + q * 6, y + 3, 3 + (q + n) % 3, 2, at(Dp, 1));
     puff(T, [bar(bx - 18, y + 22, bx - 2, y + 18, 3), bar(bx - 18, y + 14, bx - 18, y + 24, 3)], Ir, 3, { r: 1.4 }); T.rect(bx - 20, y + 13, 5, 3, at(Ir, 4));
-    for (let k = 0; k < 6; k++) { const sx = k % 2 ? 2 : -2; T.rect(bx - 2 + sx, y + 21 + k * 2, 4, 1, at(Ir, 3.6)); T.rect(bx - 1 + sx, y + 22 + k * 2, 3, 1, at(Ir, 1.6)); }
-    bell(T, bx, y + 33, Bz, 1.6 + (i % 2) * 0.4); T.line(bx - 18, y + 14, bx - 18, y + 11, at(Ir, 2)); }
+    if (gone.has(n)) { T.rect(bx - 2, y + 19, 4, 2, at(Ir, 3)); T.rect(bx - 1, y + 21, 2, 3, at(Ir, 2)); continue; }
+    for (let k = 0; k < 6; k++) { const sx = (k % 2 ? amp : -amp) * sd + Math.round(dx * k / 6); T.rect(bx - 2 + sx, y + 21 + k * 2, 4, 1, at(Ir, 3.6)); T.rect(bx - 1 + sx, y + 22 + k * 2, 3, 1, at(Ir, 1.6)); }
+    bell(T, bx + dx, y + 33, Bz, 1.6 + (i % 2) * 0.4); }
   for (let i = 0; i < 6; i++) { const bx = x0 + 20 + i * 39; T.line(bx - 18, 14, bx - 18, 36, at(Ir, 2)); } for (let x = x0 + 10; x < x0 + w - 8; x += 78) T.rect(x, 10, 8, 4, at(Ir, 4)); }); }
 
 export const C = [

@@ -59,8 +59,10 @@ export function heraldStand() { return mk(190, (T, cx) => { const FL = 186; bloc
   const pole = (x, top, w = 4) => { puff(T, [bar(x, FL - 20, x, top, w)], Wd, 3.2, { r: 2 }); };
   // gules: a banner-lance, spearhead, a swallow-tailed banner hung from a cross-bar
   { const x = cx - 60, top = FL - 160; pole(x, top); puff(T, [P([[x - 4, top + 1], [x, top - 22], [x + 4, top + 1], [x + 2, top + 8], [x - 2, top + 8]])], Ste, 2.6, { r: 3 }); T.rect(x - 4, top + 6, 9, 3, at(Ir, 3.4)); beam(T, x - 1, top + 12, x + 30, 3, Wd, 3.4); drape(T, x + 0, top + 15, 28, 54, CP, 2, { hem: 'swallow', tail: 10, fw: 5, trim: true, seed: 2 }); bell(T, x + 14, top + 28, Gd, -0.2); }
-  // vert: a halberd, axe-blade and fluke and spike, a green pennon tied beneath
-  { const x = cx, top = FL - 150; pole(x, top); puff(T, [P([[x - 2, top + 2], [x, top - 18], [x + 2, top + 2]])], Ste, 2.6, { r: 2 }); puff(T, [P([[x + 2, top + 4], [x + 18, top - 2], [x + 22, top + 12], [x + 18, top + 24], [x + 2, top + 22]])], Ste, 2.6, { r: 4 }); puff(T, [P([[x - 2, top + 8], [x - 12, top + 4], [x - 11, top + 8], [x - 2, top + 14]])], Ste, 2.4, { r: 2 }); T.rect(x - 4, top + 24, 9, 3, at(Ir, 3.4)); drape(T, x + 3, top + 30, 34, 22, Gn, 2.4, { hem: 'pennon', fw: 5, seed: 3 }); }
+  // vert: a halberd: a spike, an axe blade with a curved edge, a back-fluke, langets down the shaft, a green pennon tied to a crossbar
+  { const x = cx, top = FL - 150; pole(x, top); puff(T, [P([[x - 2, top + 6], [x, top - 20], [x + 2, top + 6]])], Ir, 3.2, { r: 1.5 }); puff(T, [P([[x + 2, top + 6], [x + 10, top + 2], [x + 20, top + 4], [x + 24, top + 14], [x + 20, top + 25], [x + 10, top + 26], [x + 2, top + 22]])], Ir, 3.2, { r: 3 }); for (let j = 6; j < 24; j++) T.px(x + 21 + Math.round(Math.sin((j - 6) / 18 * Math.PI) * 3) - 1, top + j - 2, at(Ir, 5.6));
+    puff(T, [P([[x - 2, top + 8], [x - 14, top + 6], [x - 16, top + 11], [x - 2, top + 16]])], Ir, 3.2, { r: 2 }); for (const dx of [-3, 3]) T.rect(x + dx - 1, top + 4, 1, 26, at(Ir, 2.4)); T.rect(x - 4, top + 26, 9, 3, at(Ir, 3.4));
+    beam(T, x + 2, top + 32, x + 32, 3, Wd, 3.4); drape(T, x + 4, top + 35, 28, 20, Gn, 2.4, { hem: 'pennon', fw: 5, seed: 3 }); }
   // sable: a pole with a clarion slung from it on two cords and its square banner
   { const x = cx + 60, top = FL - 156; pole(x, top); puff(T, [Ee(x, top - 3, 4, 5)], Gd, 3.4, { r: 3 }); beam(T, x - 30, top + 16, x + 30, 3, Wd, 3.4); for (const dx of [-22, 22]) chainV(T, x + dx, top + 19, top + 29, Rg, 2.4);
     puff(T, [bar(x - 28, top + 32, x + 22, top + 32, 3)], Bz, 4, { r: 2 }); puff(T, [P([[x + 22, top + 28], [x + 38, top + 20], [x + 38, top + 44], [x + 22, top + 36]])], Bz, 4, { r: 3 }); T.rect(x - 31, top + 31, 4, 3, at(Bz, 3));
@@ -70,10 +72,13 @@ export function heraldStand() { return mk(190, (T, cx) => { const FL = 186; bloc
 export function bellFrame() { return mk(200, (T, cx) => { const FL = 196, BY = 70, AX = BY - 4;
   // oak A-frame: two legs and a collar on a sill beam
   beam(T, cx - 78, FL - 12, cx + 78, 12, Wd, 3, { s: 2 }); puff(T, [bar(cx - 62, FL - 12, cx - 12, 28, 10), bar(cx + 62, FL - 12, cx + 12, 28, 10)], Wd, 3, { r: 4 }); T.rect(cx - 16, 20, 32, 14, at(Wd, 3)); T.rect(cx - 16, 20, 32, 1, at(Wd, 5)); puff(T, [bar(cx - 42, 118, cx + 42, 118, 8)], Wd, 3, { r: 3 }); for (const x of [cx - 40, cx + 40]) T.rect(x - 1, 114, 3, 3, at(Ir, 5));
-  // the bell in profile
-  puff(T, [P([[cx - 5, BY - 4], [cx + 5, BY - 4], [cx + 8, BY + 6], [cx + 11, BY + 16], [cx + 14, BY + 34], [cx + 18, BY + 52], [cx + 26, BY + 66], [cx + 34, BY + 78], [cx + 36, BY + 86], [cx - 36, BY + 86], [cx - 34, BY + 78], [cx - 26, BY + 66], [cx - 18, BY + 52], [cx - 14, BY + 34], [cx - 11, BY + 16], [cx - 8, BY + 6]])], Bz, 3.6, { r: 7 });
-  for (const y of [BY + 34, BY + 56, BY + 80]) { const hw = y < BY + 40 ? 14 : y < BY + 60 ? 21 : 35; for (let x = -hw; x <= hw; x++) T.px(cx + x, y, at(Bz, x > hw * 0.3 ? 2.6 : 1.6)); }
-  for (let x = -35; x <= 35; x++) { T.px(cx + x, BY + 86, at(Bz, 0.6)); T.px(cx + x, BY + 87, at(Bz, 0.6)); } bell(T, cx, BY + 50, Hl, 4.6);
+  // the bell in profile: crown and canons, a rounded shoulder, a long waist, a flared sound-bow ending in a thick lip, the clapper hanging below
+  const prof = [[-4, 5], [0, 6], [5, 9], [11, 15], [19, 19], [28, 21], [38, 20], [48, 21], [57, 25], [65, 30], [72, 35], [77, 39], [80, 41], [82, 42]];
+  puff(T, [P([...prof.map(([d, w]) => [cx + w, BY + d]), [cx + 41, BY + 86], ...prof.slice().reverse().map(([d, w]) => [cx - w, BY + d]), [cx - 41, BY + 86]])], Bz, 3.6, { r: 7 });
+  for (let x = -41; x <= 41; x++) { const u = x / 41; T.px(cx + x, BY + 80, at(Bz, 1.2)); T.px(cx + x, BY + 81, at(Bz, 4.4 + (u > 0.3 ? 0.8 : 0))); T.px(cx + x, BY + 82, at(Bz, 3.6)); T.px(cx + x, BY + 83, at(Bz, 3)); T.px(cx + x, BY + 84, at(Bz, 2)); T.px(cx + x, BY + 85, at(Bz, 1)); }
+  for (const [y, hw] of [[BY + 30, 21], [BY + 36, 20], [BY + 60, 27]]) for (let x = -hw; x <= hw; x++) T.px(cx + x, y, at(Bz, x > hw * 0.3 ? 2.6 : 1.4));
+  for (let x = -34; x <= 34; x++) T.px(cx + x, BY + 87, at(Dp, 0)); for (let x = -30; x <= 30; x++) T.px(cx + x, BY + 88, at(Dp, 0)); // the mouth, seen a little from below
+  puff(T, [bar(cx, BY + 80, cx, BY + 90, 3)], Ir, 2.6, { r: 1 }); puff(T, [Ee(cx + 1, BY + 93, 5, 5)], Ir, 3.2, { r: 3 }); bell(T, cx, BY + 36, Hl, 4.6);
   // the headstock, the axle and the wheel (rim, six spokes, hub), rope round the rim and down
   puff(T, [bar(cx - 20, BY - 8, cx + 20, BY - 8, 8)], Wd, 2.6, { r: 3 }); const WR = 46, WX = cx + 0, WY = AX + 1;
   for (let a = 0; a < 6; a++) { const an = a * Math.PI / 3 + 0.2; puff(T, [bar(WX, WY, WX + Math.cos(an) * (WR - 4), WY + Math.sin(an) * (WR - 4), 4)], Wd, 3, { r: 2 }); }
@@ -83,42 +88,49 @@ export function bellFrame() { return mk(200, (T, cx) => { const FL = 196, BY = 7
   }); }
 
 // a mounted head on its plaque, facing dir: kind stag | boar | wolf | ram | bull | hound
-function trophy(T, cx, cy, kind, dir, S = 1) { const pl = (pts) => P(pts.map(([x, y]) => [cx + x * dir * S, cy + y * S])), PW = [Ee(cx, cy + 4 * S, 30 * S, 26 * S)];
-  puff(T, PW, Wd, 2.4, { r: 4 }); T.ellipse(cx, cy + 4 * S, 24 * S, 20 * S, (x, y, u, v) => (Math.hypot(u, v) > 0.88 ? at(Wd, 1) : 0));
+function trophy(T, cx, cy, kind, dir, S = 1) { const pl = (pts) => P(pts.map(([x, y]) => [cx + x * dir * S, cy + y * S])), PW = [P([[cx - 30 * S, cy - 22 * S], [cx + 30 * S, cy - 22 * S], [cx + 30 * S, cy + 8 * S], [cx + 20 * S, cy + 28 * S], [cx, cy + 36 * S], [cx - 20 * S, cy + 28 * S], [cx - 30 * S, cy + 8 * S]])];
+  puff(T, PW, Wd, 2.4, { r: 4 }); puff(T, [P([[cx - 24 * S, cy - 16 * S], [cx + 24 * S, cy - 16 * S], [cx + 24 * S, cy + 6 * S], [cx + 16 * S, cy + 22 * S], [cx, cy + 28 * S], [cx - 16 * S, cy + 22 * S], [cx - 24 * S, cy + 6 * S]])], Wd, 1.4, { r: 3 });
   const fur = [Ea, 4], horn = (pts, w) => { for (let i = 0; i + 1 < pts.length; i++) puff(T, [bar(cx + pts[i][0] * dir * S, cy + pts[i][1] * S, cx + pts[i + 1][0] * dir * S, cy + pts[i + 1][1] * S, w)], Bn, 3, { r: 1.6 }); };
   const head = { stag: [[-14, 6], [-4, -6], [8, -8], [20, 0], [24, 8], [18, 12], [8, 10], [-4, 18], [-12, 20]], boar: [[-14, 6], [-4, -6], [10, -4], [22, 6], [26, 12], [18, 14], [8, 12], [-2, 20], [-12, 20]], wolf: [[-14, 4], [-6, -8], [6, -6], [22, 4], [28, 8], [26, 12], [10, 14], [-2, 20], [-12, 20]], ram: [[-14, 4], [-6, -8], [8, -8], [18, -2], [22, 8], [18, 14], [6, 14], [-4, 20], [-12, 20]], bull: [[-14, 4], [-6, -8], [6, -8], [18, -2], [24, 6], [22, 14], [10, 16], [-2, 20], [-12, 20]], hound: [[-14, 4], [-6, -8], [8, -6], [20, 2], [28, 6], [26, 11], [12, 14], [0, 20], [-12, 20]] }[kind];
-  puff(T, [pl(head)], kind === 'wolf' ? Ste : Ea, kind === 'wolf' ? 1.6 : 3.2, { r: 5 }); puff(T, [pl([[2, 10], [14, 8], [24, 10], [24, 14], [10, 15], [2, 14]])], Lt, 3.4, { r: 2 });
+  puff(T, [pl(head)], kind === 'wolf' ? St : Ea, kind === 'wolf' ? 2.6 : 3.2, { r: 5 });
+  // the muzzle, a different shape and tone for each beast, no tongue
+  const mz = { stag: [[[10, 4], [24, 8], [27, 12], [22, 15], [10, 14]], Ea, 2.4], boar: [[[8, 4], [26, 8], [31, 12], [28, 17], [10, 15]], Ea, 5], wolf: [[[8, 3], [26, 7], [30, 10], [26, 13], [10, 14]], St, 3.6], ram: [[[10, 4], [20, 4], [24, 10], [22, 15], [10, 15]], Lt, 3.2], bull: [[[8, 2], [22, 2], [26, 8], [24, 16], [8, 16]], Ea, 5.6], hound: [[[10, 4], [24, 7], [28, 10], [26, 14], [10, 14]], Ea, 2] }[kind];
+  puff(T, [pl(mz[0])], mz[1], mz[2], { r: 2.4 });
   if (kind === 'stag') { horn([[-2, -6], [-6, -22], [-2, -34], [4, -42]], 4); horn([[-6, -22], [-14, -26], [-18, -34]], 3); horn([[-2, -34], [-10, -38]], 3); horn([[4, -42], [10, -48]], 3); horn([[-2, -30], [8, -32], [12, -38]], 3); horn([[4, -8], [14, -24], [22, -32], [28, -42]], 4); horn([[14, -24], [22, -20]], 3); horn([[22, -32], [30, -30]], 3); }
+  if (kind === 'stag') puff(T, [pl([[-4, -2], [-18, -8], [-16, 2], [-6, 6]])], Ea, 3, { r: 2 });
   if (kind === 'boar') { horn([[18, 12], [24, 18], [28, 12], [26, 6]], 3); puff(T, [pl([[4, -6], [8, -14], [14, -6]])], Ea, 3, { r: 2 }); }
-  if (kind === 'wolf' || kind === 'hound') { puff(T, [pl([[-4, -6], [-4, -18], [6, -8]])], kind === 'wolf' ? Ste : Ea, 2.6, { r: 2 }); puff(T, [pl([[6, -8], [10, -18], [14, -6]])], kind === 'wolf' ? Ste : Ea, 3, { r: 2 }); }
+  if (kind === 'wolf') { puff(T, [pl([[-4, -6], [-4, -18], [6, -8]])], St, 2.4, { r: 2 }); puff(T, [pl([[6, -8], [10, -18], [14, -6]])], St, 3, { r: 2 }); }
+  if (kind === 'hound') puff(T, [pl([[-4, -6], [-14, 0], [-12, 14], [-2, 10]])], Ea, 1.8, { r: 2 });
+  if (kind === 'bull') puff(T, [pl([[-8, -2], [-22, -6], [-20, 2], [-8, 4]])], Ea, 3, { r: 2 });
+  if (kind === 'ram') puff(T, [pl([[-10, 2], [-18, 8], [-12, 14], [-6, 8]])], Lt, 3, { r: 2 });
   if (kind === 'ram') { for (let a = 0; a < 5.2; a += 0.3) { const r = 17 - a * 2.2, x = -4 + Math.cos(a - 1.2) * r * 0.9 - 4, y = -4 + Math.sin(a - 1.2) * r; puff(T, [Ee(cx + x * dir * S, cy + y * S + 2, 3.4, 3.4)], Bn, 3, { r: 2 }); } }
   if (kind === 'bull') { horn([[-4, -6], [-14, -14], [-18, -26], [-12, -34]], 4); horn([[8, -6], [18, -12], [24, -24], [20, -32]], 4); }
-  T.px(cx + 11 * dir * S, cy + 1 * S, at(kind === 'hound' ? Fl : Mb, kind === 'hound' ? 1.6 : 7)); T.px(cx + 12 * dir * S, cy + 1 * S, at(Dp, 0)); T.rect(cx + 24 * dir * S - 1, cy + 8 * S, 3, 2, at(Dp, 0)); }
+  T.px(cx + 11 * dir * S, cy + 1 * S, at(kind === 'hound' ? Fl : Mb, kind === 'hound' ? 1.6 : 7)); T.px(cx + 12 * dir * S, cy + 1 * S, at(Dp, 0)); T.rect(cx + 7 * dir * S, cy - 2 * S, 5, 1, at(Dp, 0)); const nx = { stag: 26, boar: 30, wolf: 29, ram: 23, bull: 25, hound: 27 }[kind], ny = { stag: 10, boar: 12, wolf: 8, ram: 9, bull: 12, hound: 9 }[kind]; T.rect(cx + nx * dir * S - 1, cy + ny * S, 2, 2, at(Dp, 0)); }
 // 16. a trophy wall of things that were never deer
 export function trophyWall() { return mk(190, (T, cx) => { const x0 = cx - 150, w = 300, FL = 186; boards(T, x0, 6, x0 + w, FL, Wd, 1.6, { pw: 10, seed: 3 }); beam(T, x0 - 4, 0, x0 + w + 4, 8, Wd, 4); beam(T, x0 - 4, FL - 6, x0 + w + 4, 8, Wd, 3);
   for (const px of [x0 - 2, x0 + 98, x0 + 198, x0 + w - 6]) post(T, px, 8, FL - 6, 8, Wd, 2.6);
   [[x0 + 50, 62, 'stag', 1, 1.0], [x0 + 150, 66, 'bull', -1, 1.0], [x0 + 250, 62, 'ram', 1, 1.0], [x0 + 50, 142, 'boar', -1, 0.9], [x0 + 150, 142, 'wolf', 1, 0.9], [x0 + 250, 142, 'hound', -1, 0.9]].forEach(([x, y, k, d, s]) => trophy(T, x, y, k, d, s));
   for (const x of [x0 + 100, x0 + 200]) { torch(T, x, 92, { h: 9 }); pool(T, x, 100, 38, 52, 2); } }); }
 
-// 17. the war-room's wall map and its table
-export function warMap() { return mk(220, (T, cx) => { const FL = 216, mx = cx - 120, my = 16, mw = 240, mh = 150;
-  // the frame and map: parchment, a coast to the west, a river, hills, castles, thread and pins
-  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) { const e = Math.min(x, y, mw - 1 - x, mh - 1 - y); if (e < 5) { T.px(mx + x, my + y, at(Wd, e === 0 ? 1 : e < 4 ? 3 + (x > mw / 2 || y < 2 ? 1 : 0) : 1)); continue; }
-    const cl_ = 70 + Math.sin(y / 14) * 14 + Math.sin(y / 5) * 4, sea = x < cl_; let c;
-    if (sea) c = at(Gl, 1 + (((x + y * 2) % 10 < 1 || (x * 2 + y) % 14 < 1) ? 1 : 0)); else c = at(Wx, 1.4 + (((x * 3 + y * 5) % 37 < 3) ? -0.6 : 0) + (x > mw - 14 ? -0.8 : 0)); T.px(mx + x, my + y, c); }
-  for (let i = 0; i < 70; i++) { const rx = 130 + Math.round(Math.sin(i / 9) * 8), ry = 6 + i * 2; if (ry > mh - 8) break; T.rect(mx + rx, my + ry, 2, 3, at(Gl, 2)); }
-  for (const [hx, hy] of [[150, 44], [170, 60], [190, 40], [110, 100], [124, 110], [200, 110], [210, 90]]) { for (let j = 0; j < 7; j++) for (let i = -j; i <= j; i++) T.px(mx + hx + i, my + hy + j, at(Ea, 3 + (i > 0 ? 1 : 0) + (j === 0 ? 1 : 0))); }
-  const castles = [[96, 30], [160, 86], [200, 130], [84, 120], [226, 60]]; const pts = castles.map(([x, y]) => [mx + x, my + y]);
-  for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [c, d] = pts[i + 1]; const n = Math.ceil(Math.hypot(c - a, d - b)); for (let s = 0; s < n; s++) { const t = s / n; T.px(Math.round(a + (c - a) * t), Math.round(b + (d - b) * t), at(CP, 3.4)); T.px(Math.round(a + (c - a) * t) + 1, Math.round(b + (d - b) * t), at(CP, 2)); } }
-  castles.forEach(([x, y], i) => { const X = mx + x, Y = my + y; T.rect(X - 6, Y - 4, 12, 9, at(St, 4)); T.rect(X - 6, Y - 4, 12, 1, at(St, 6)); for (const dx of [-6, -1, 4]) T.rect(X + dx, Y - 7, 3, 3, at(St, 4)); T.rect(X - 7, Y - 8, 3, 13, at(St, 3.4)); T.rect(X + 5, Y - 8, 3, 13, at(St, 4.4)); T.rect(X - 1, Y, 3, 5, at(Dp, 0)); disc(T, X + 9, Y - 8, 3, i % 2 ? CP : Gl, 3.4); T.rect(X + 8, Y - 7, 1, 0, 0); });
-  for (const [px, py, c] of [[96, 60, Gd], [140, 20, CP], [180, 110, Gl], [60, 90, CP]]) { T.rect(mx + px, my + py, 1, 9, at(Wd, 3)); T.rect(mx + px + 1, my + py, 6, 4, at(c, 3)); }
-  for (const [bx, by] of [[mx, my], [mx + mw - 6, my], [mx, my + mh - 6], [mx + mw - 6, my + mh - 6]]) { T.rect(bx, by, 6, 6, at(Ir, 3.4)); T.rect(bx + 2, by + 2, 2, 2, at(Ir, 5)); }
-  // a wall-plate and two chains at the top so the board hangs from something
-  for (const x of [mx + 40, mx + mw - 40]) { T.rect(x - 4, 2, 8, 6, at(Ir, 3)); chain(T, x, 8, x, my); }
+// 17. the war-room's wall map (150x90: about a man and a half wide) hung from a rail, and its table
+export function warMap() { return mk(170, (T, cx) => { const FL = 166, mx = cx - 75, my = 24, mw = 150, mh = 92;
+  // the rail: an oak picture-rail on iron wall plates; two chains drop to eyes on the board's top corners
+  beam(T, cx - 96, 2, cx + 96, 6, Wd, 3.4); for (const x of [cx - 98, cx + 90]) { T.rect(x, 0, 8, 10, at(Ir, 3)); T.rect(x, 0, 8, 1, at(Ir, 5)); T.rect(x + 3, 3, 2, 2, at(Ir, 5)); }
+  for (const x of [mx + 12, mx + mw - 12]) { T.rect(x - 2, 8, 5, 3, at(Ir, 4)); chain(T, x, 10, x, my); T.rect(x - 2, my - 3, 5, 4, at(Ir, 3.6)); }
+  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) { const e = Math.min(x, y, mw - 1 - x, mh - 1 - y); if (e < 4) { T.px(mx + x, my + y, at(Wd, e === 0 ? 1 : e < 3 ? 3 + (x > mw / 2 || y < 2 ? 1 : 0) : 1)); continue; }
+    const cl_ = 42 + Math.sin(y / 9) * 8 + Math.sin(y / 3) * 2, sea = x < cl_; let c;
+    if (sea) c = at(Gl, 1 + (((x + y * 2) % 10 < 1 || (x * 2 + y) % 14 < 1) ? 1 : 0)); else c = at(Wx, 1.4 + (((x * 3 + y * 5) % 37 < 3) ? -0.6 : 0) + (x > mw - 10 ? -0.8 : 0)); T.px(mx + x, my + y, c); }
+  for (let i = 0; i < 60; i++) { const rx = 82 + Math.round(Math.sin(i / 7) * 5), ry = 5 + i * 1.4; if (ry > mh - 6) break; T.rect(mx + rx, my + Math.round(ry), 2, 2, at(Gl, 2)); }
+  for (const [hx, hy] of [[96, 28], [108, 38], [120, 26], [66, 62], [76, 68], [122, 66], [132, 56]]) { for (let j = 0; j < 5; j++) for (let i = -j; i <= j; i++) T.px(mx + hx + i, my + hy + j, at(Ea, 3 + (i > 0 ? 1 : 0) + (j === 0 ? 1 : 0))); }
+  const castles = [[58, 20], [98, 52], [122, 76], [50, 74], [138, 36]]; const pts = castles.map(([x, y]) => [mx + x, my + y]);
+  for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = pts[i], [c, d] = pts[i + 1]; const n = Math.ceil(Math.hypot(c - a, d - b)); for (let q = 0; q < n; q++) { const t = q / n; T.px(Math.round(a + (c - a) * t), Math.round(b + (d - b) * t), at(CP, 3.4)); } }
+  castles.forEach(([x, y], i) => { const X = mx + x, Y = my + y; T.rect(X - 4, Y - 2, 8, 6, at(St, 4)); T.rect(X - 4, Y - 2, 8, 1, at(St, 6)); for (const dx of [-4, 0, 3]) T.rect(X + dx, Y - 4, 2, 2, at(St, 4)); T.rect(X - 1, Y + 1, 2, 3, at(Dp, 0)); T.rect(X + 4, Y - 7, 1, 5, at(Wd, 3)); T.rect(X + 5, Y - 7, 3, 2, at(i % 2 ? CP : Gl, 3.4)); });
+  for (const [px, py, c] of [[70, 40, Gd], [90, 14, CP], [110, 64, Gl], [38, 56, CP]]) { T.rect(mx + px, my + py, 1, 6, at(Wd, 3)); T.rect(mx + px + 1, my + py, 4, 3, at(c, 3)); }
+  for (const [bx, by] of [[mx, my], [mx + mw - 5, my], [mx, my + mh - 5], [mx + mw - 5, my + mh - 5]]) { T.rect(bx, by, 5, 5, at(Ir, 3.4)); T.rect(bx + 1, by + 1, 2, 2, at(Ir, 5)); }
   // the trestle table with wooden markers
-  const ty = FL - 38; T.rect(cx - 150, ty, 300, 7, at(Wd, 3.4)); T.rect(cx - 150, ty, 300, 1, at(Wd, 5)); T.rect(cx - 150, ty + 6, 300, 1, at(Wd, 1)); for (const s of [-1, 1]) { puff(T, [bar(cx + s * 120, ty + 7, cx + s * 128, FL - 1, 6), bar(cx + s * 136, ty + 7, cx + s * 128, FL - 1, 6)], Wd, 2.6, { r: 2 }); } T.rect(cx - 124, FL - 18, 248, 4, at(Wd, 2.4)); T.rect(cx - 124, FL - 18, 248, 1, at(Wd, 4));
-  for (let i = 0; i < 12; i++) { const x = cx - 130 + i * 22 + (i % 3) * 3, h = 8 + (i % 4) * 2, c = [CP, Gl, Gd, Ir][i % 4]; T.rect(x, ty - h, 6, h, at(c, 2.6)); T.rect(x + 4, ty - h, 2, h, at(c, 3.6)); T.rect(x, ty - h - 1, 6, 1, at(c, 4.2)); }
-  T.rect(cx + 100, ty - 6, 40, 6, at(Wx, 1.4)); T.rect(cx + 100, ty - 6, 40, 1, at(Wx, 2)); for (const x of [cx + 100, cx + 140]) disc(T, x, ty - 3, 3, Wx, 1.4); }); }
+  const ty = FL - 38; T.rect(cx - 110, ty, 220, 7, at(Wd, 3.4)); T.rect(cx - 110, ty, 220, 1, at(Wd, 5)); T.rect(cx - 110, ty + 6, 220, 1, at(Wd, 1)); for (const s of [-1, 1]) { puff(T, [bar(cx + s * 84, ty + 7, cx + s * 92, FL - 1, 6), bar(cx + s * 100, ty + 7, cx + s * 92, FL - 1, 6)], Wd, 2.6, { r: 2 }); } T.rect(cx - 88, FL - 18, 176, 4, at(Wd, 2.4)); T.rect(cx - 88, FL - 18, 176, 1, at(Wd, 4));
+  for (let i = 0; i < 9; i++) { const x = cx - 98 + i * 20 + (i % 3) * 3, h = 8 + (i % 4) * 2, c = [CP, Gl, Gd, Ir][i % 4]; T.rect(x, ty - h, 6, h, at(c, 2.6)); T.rect(x + 4, ty - h, 2, h, at(c, 3.6)); T.rect(x, ty - h - 1, 6, 1, at(c, 4.2)); }
+  T.rect(cx + 70, ty - 6, 30, 6, at(Wx, 1.4)); T.rect(cx + 70, ty - 6, 30, 1, at(Wx, 2)); for (const x of [cx + 70, cx + 100]) disc(T, x, ty - 3, 3, Wx, 1.4); }); }
 
 // 18. a long table laid for a feast
 export function feastTable() { return mk(130, (T, cx) => { const FL = 126, TT = FL - 36; 

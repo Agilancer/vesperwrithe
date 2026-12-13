@@ -98,7 +98,7 @@ export const CEILINGS = [
     for (let cy = 0; cy < 2; cy++) for (let cx = 0; cx < 2; cx++) {
       const x0 = cx * 32, y0 = cy * 32;
       // the plaster: lit, with the smoke's stain down from the north rail, ragged
-      for (let j = 5; j < 32; j++) for (let i = 5; i < 32; i++) { const dep = 4 + Math.round(8 * hash(Math.floor(i / 3), cx + cy * 2, 31)); let c = WX[0]; if (j - 5 < dep) c = HL[5]; if (j - 5 < Math.floor(dep / 2)) c = HL[4]; if (i > 29 || j > 29) c = j - 5 < dep ? HL[4] : HL[5]; P(im, x0 + i, y0 + j, c); }
+      for (let j = 5; j < 32; j++) for (let i = 5; i < 32; i++) { const dep = 4 + Math.round(8 * hash(Math.floor(i / 3), cx + cy * 2, 31)); let c = WX[0]; if (j - 5 < dep) c = HL[4]; if (j - 5 < Math.floor(dep / 2)) c = HL[3]; if (i > 29 || j > 29) c = j - 5 < dep ? HL[3] : HL[4]; P(im, x0 + i, y0 + j, c); }
       // a brace across the cell, or a stud down it
       const dirn = (cx + cy) % 2 ? 1 : -1;
       if ((cx + cy) % 2 === 0) for (let j = 5; j < 32; j++) for (let i = 0; i < 4; i++) P(im, x0 + 15 + i, y0 + j, idx(BK, i === 3 ? 3 : i === 0 ? 1 : 2));

@@ -65,7 +65,7 @@ export function curtainTorches() { const T = new Tx(224);
   const gx = 236; mass(T, gx, 28, 100, 150, Sk, 1.8); mass(T, gx + 64, 28, 100, 150, Sk, 1.8); for (const x of [gx, gx + 64]) { merlons(T, x, 28, 100, Sk, 2, 6, 5); } mass(T, gx + 28, 36, 112, 150, Sk, 1.4); const o = roundArch(gx + 46, 134, 14); inside(T, o, gx + 30, 118, gx + 62, 150, () => at(Dp, 0)); for (let y = 118; y < 150; y += 5) for (let x = gx + 32; x < gx + 60; x++) if (o(x, y)) T.px(x, y, at(Ir, 1.4)); for (let x = gx + 34; x < gx + 60; x += 5) for (let y = 118; y < 150; y++) if (o(x, y)) T.px(x, y, at(Ir, 1.4));
   T.poly([[gx + 34, 150], [gx + 58, 150], [gx + 62, 116], [gx + 30, 116]], (px, py) => at(Wd, 0.6 + (py % 8 === 7 ? -0.6 : 0))); chainV(T, gx + 32, 112, 140, Ir, 2); chainV(T, gx + 60, 112, 140, Ir, 2);
   // torches along the walk
-  for (let x = 12; x < W; x += 40) { if (T.get(x, 146) === 0 || true) { T.rect(x, 138, 2, 7, at(Ir, 2)); flame(T, x, 138, 6, 2); } }
+  [12, 47, 96, 131, 178, 229, 306, 361, 392, 443, 481].forEach((x, i) => { const y = 136 + (i * 5 % 3) * 2; T.rect(x, y, 2, 7 + (i % 2), at(Ir, 2)); flame(T, x, y, 5 + (i % 3), 2); });
   for (let y = 190; y < 224; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Dp, 1 + (y < 193 ? 0.8 : 0) - ((x + (((y - 190) / 8) | 0) * 16) % 32 === 0 ? 0.6 : 0)));
   rimLight(T, 1); return T; }
 // 27. a belfry and rooks

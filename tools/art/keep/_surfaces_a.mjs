@@ -147,21 +147,21 @@ export const WALLS = [
       rect(im, x0, y0, 16, 32, (i, j) => { const t = j === 0 ? 4 : j === 31 ? 1 : i === 15 ? 4 : i === 0 ? 2 : 3; return W(t); });
       // the sunk panel: a dark rebate ring, then the folds
       rect(im, x0 + 2, y0 + 2, 12, 28, (i, j) => W((j === 0 || i === 11) ? 1 : 0));
-      const top = (k) => [2, 1, 1, 2][k], bot = (k) => [2, 1, 1, 2][k];
+      const VAR = [[2, 1, 1, 2], [1, 2, 2, 1], [2, 2, 1, 1], [1, 1, 2, 2]][(cx + cy * 3) % 4], VB = [[2, 1, 1, 2], [2, 2, 1, 1], [1, 2, 2, 1], [1, 1, 2, 2]][(cx * 2 + cy) % 4], top = (k) => VAR[k], bot = (k) => VB[k], rot = (cx + cy * 2) % 3;
       for (let f = 0; f < 3; f++) for (let k = 0; k < 4; k++) {
         const fx = x0 + 2 + f * 4 + k, t0 = y0 + 3 + top(k) + (f === 1 ? 1 : 0), t1 = y0 + 29 - bot(k) - (f === 1 ? 0 : 1);
         for (let y = t0; y < t1; y++) {
-          const j = y - t0, ln = t1 - t0; let t = 3 + (k === 0 ? -1 : k === 1 ? 0 : k === 2 ? 1 : 1);
+          const j = y - t0, ln = t1 - t0; let t = 3 + [-1, 0, 1, 1][(k + (f === rot ? 1 : 0)) % 4];
           if (j < 2) t += 1; else if (j > ln - 3) t -= 1;
           if (j > ln - 2 && k > 1) t -= 1;
           P(im, fx, y, W(t));
         }
       }
       // a roll at the head of each fold, where the cloth is gathered
-      for (let f = 0; f < 3; f++) { rect(im, x0 + 3 + f * 4, y0 + 4 + (f === 1 ? 1 : 0), 3, 1, WD[4]); }
+      for (let f = 0; f < 3; f++) { rect(im, x0 + 3 + f * 4, y0 + 4 + ((f + cx) % 3 === 1 ? 1 : 0) + (cy ? 0 : (f === rot ? 1 : 0)), 3, 1, WD[4]); }
       // the pegs through the stile
-      P(im, x0 + 1, y0 + 14, WD[1]); P(im, x0 + 1, y0 + 15, WD[1]); P(im, x0 + 14, y0 + 14, WD[4]);
-      if (hash(cx, cy, 3) < 0.5) streaks(im, x0 + 3, y0 + 8, 10, 18, WD, 2, 90 + seed, 1, { v: true, len: [4, 8], dt: [-1, -1] });
+      P(im, x0 + 1, y0 + 12 + ((cx * 3 + cy) % 5), WD[1]); P(im, x0 + 1, y0 + 13 + ((cx * 3 + cy) % 5), WD[1]); P(im, x0 + 14, y0 + 12 + ((cx + cy * 2) % 5), WD[4]);
+      streaks(im, x0 + 3, y0 + 8, 10, 18, WD, 2, 90 + seed, 1 + (seed % 2), { v: true, len: [4, 8], dt: [-1, -1] });
     }
     return im;
   } },
@@ -183,8 +183,12 @@ export const WALLS = [
       });
       // a gold roundel with a bell in it, and a quarter-arc in each corner of the field
       const mx = x0 + 16, my = y0 + 16;
-      glyph(im, mx - 3, my - 4, '...gg...|..gGGg..|..gGGg..|.gGGGGg.|.gGGGGg.|gGGGGGGg|gggggggg|...gg...', { g: GD[1], G: GD[2] });
-      for (const [ax, ay, sx, sy] of [[x0 + 7, y0 + 7, 1, 1], [x0 + 24, y0 + 7, -1, 1], [x0 + 7, y0 + 24, 1, -1], [x0 + 24, y0 + 24, -1, -1]]) { for (let k = 0; k < 4; k++) P(im, ax + sx * k, ay + sy * Math.round(3 - Math.sqrt(Math.max(0, 9 - k * k * 0.56))), GD[1]); P(im, ax, ay, GD[2]); }
+      const kind = (cx + cy * 2) % 4;
+      if (kind === 0) glyph(im, mx - 3, my - 4, '...gg...|..gGGg..|..gGGg..|.gGGGGg.|.gGGGGg.|gGGGGGGg|gggggggg|...gg...', { g: GD[1], G: GD[2] });
+      else if (kind === 1) { rect(im, mx - 1, my - 6, 3, 13, (i, j) => (i === 2 ? GD[2] : GD[1])); rect(im, mx - 5, my - 2, 11, 3, (i, j) => (j === 0 ? GD[2] : GD[1])); glyph(im, mx - 1, my + 2, 'gg|gg', { g: GD[2] }); }
+      else if (kind === 2) { for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = Math.abs(i) + Math.abs(j); if (d === 6 || d === 5 && (i + j) % 2 === 0) P(im, mx + i, my + j, d === 6 ? ((i > 0 || j < 0) ? GD[2] : GD[1]) : GD[1]); } rect(im, mx - 1, my - 1, 3, 3, GD[2]); }
+      else { for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = Math.hypot(i + 0.5, j + 0.5); if (d > 4.4 && d < 6.2) P(im, mx + i, my + j, (i > 0 || j < 0) ? GD[2] : GD[1]); } glyph(im, mx - 2, my - 2, '.gg.|gGGg|gGGg|.gg.', { g: GD[1], G: GD[2] }); }
+      for (const [ax, ay, sx, sy] of [[x0 + 7, y0 + 7, 1, 1], [x0 + 24, y0 + 7, -1, 1], [x0 + 7, y0 + 24, 1, -1], [x0 + 24, y0 + 24, -1, -1]].filter((_, q) => (cx + cy * 2) % 2 === 0 || q % 2 === cy)) { for (let k = 0; k < 4; k++) P(im, ax + sx * k, ay + sy * Math.round(3 - Math.sqrt(Math.max(0, 9 - k * k * 0.56))), GD[1]); P(im, ax, ay, GD[2]); }
       for (const [px, py] of [[x0 + 1, y0 + 1], [x0 + 29, y0 + 1], [x0 + 1, y0 + 29], [x0 + 29, y0 + 29]]) { P(im, px, py, BK[4]); P(im, px + 1, py, BK[3]); P(im, px, py + 1, BK[1]); }
     }
     return im;
@@ -211,15 +215,15 @@ export const WALLS = [
     for (let n = 0; n < 14; n++) { const x = Math.floor(hash(n, 1, 70) * 64), y = Math.floor(hash(n, 2, 70) * 64), L = 10 + Math.floor(hash(n, 3, 70) * 10);
       for (let i = 0; i < L; i++) { const dy = -Math.floor(i / 8); P(im, x + i, y + dy, HL[6]); P(im, x + i + 1, y + dy, HL[6]); } }
     for (let n = 0; n < 8; n++) { const x = Math.floor(hash(n, 4, 70) * 64), y = Math.floor(hash(n, 5, 70) * 64), L = 8 + Math.floor(hash(n, 6, 70) * 7); for (let i = 0; i < L; i++) { P(im, x + i, y + Math.floor(i / 6), HL[4]); P(im, x + i, y + Math.floor(i / 6) + 1, HL[4]); } }
-    // the fallen patch: the rubble coursing under it, the cut edge of the coat lit on the west and the foot
-    const under = masonry(coursePlan(8, 8, 14, 22, 73), HL, { base: 4, joint: 2, top: 1, east: 1, foot: 1, seed: 74 }).im;
-    const lumps = [[17, 24, 7], [24, 18, 6], [12, 17, 5], [27, 28, 4], [9, 29, 4]];
-    const inside = (x, y) => lumps.some(([cx, cy, r]) => { const dx = sd(x - cx), dy = sd(y - cy); return dx * dx + dy * dy * 1.5 < r * r; });
-    for (let y = 8; y < 40; y++) for (let x = 4; x < 40; x++) { if (inside(x, y)) { let c = Gt(under, x, y); if (!inside(x, y - 1) || !inside(x + 1, y)) { const e = HL.indexOf(c); c = HL[Math.max(0, e - 1)]; } P(im, x, y, c); } else if (inside(x + 1, y) || inside(x, y - 1)) P(im, x, y, HL[7]); }
+    // two fallen patches, each of its own shape over its own coursing: the cut edge of the coat lit on the west and the foot
+    const patch = (lumps, under, x0, x1, y0, y1) => { const inside = (x, y) => lumps.some(([cx, cy, r, k = 1.5]) => { const dx = sd(x - cx), dy = sd(y - cy); return dx * dx + dy * dy * k < r * r; });
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (inside(x, y)) { let c = Gt(under, x, y); if (!inside(x, y - 1) || !inside(x + 1, y)) { const e = HL.indexOf(c); c = HL[Math.max(0, e - 1)]; } P(im, x, y, c); } else if (inside(x + 1, y) || inside(x, y - 1)) P(im, x, y, HL[7]); } };
+    patch([[17, 24, 7], [24, 18, 6], [12, 17, 5], [27, 28, 4], [9, 29, 4]], masonry(coursePlan(8, 8, 14, 22, 73), HL, { base: 4, joint: 2, top: 1, east: 1, foot: 1, seed: 74 }).im, 4, 40, 8, 40);
+    patch([[50, 38, 5, 1], [55, 35, 3, 1], [45, 42, 3, 1], [53, 43, 3, 1]], masonry(coursePlan(8, 6, 10, 18, 79), HL, { base: 3, joint: 1, top: 1, east: 1, foot: 1, seed: 80 }).im, 38, 62, 28, 52);
     // damp: a stain with a ragged edge and a darker core
     const bloom = (cx, cy, lumpsB) => { for (let y = cy - 14; y <= cy + 14; y++) for (let x = cx - 16; x <= cx + 16; x++) { let dmin = 9; for (const [lx, ly, r] of lumpsB) { const d = Math.hypot(x - cx - lx, (y - cy - ly) * 1.2) / r; if (d < dmin) dmin = d; }
       if (dmin < 0.5) P(im, x, y, HL[3]); else if (dmin < 1) P(im, x, y, HL[4]); } };
-    bloom(50, 14, [[0, 0, 7], [-6, 4, 5], [5, 6, 4], [1, 9, 3]]); bloom(44, 52, [[0, 0, 9], [-8, -2, 5], [7, 1, 5], [-2, 6, 4]]); bloom(8, 54, [[0, 0, 5], [5, -3, 4]]);
+    bloom(50, 14, [[0, 0, 7], [-6, 4, 5], [5, 6, 4], [1, 9, 3]]); bloom(28, 55, [[0, 0, 9], [-8, -2, 5], [7, 1, 5], [-2, 6, 4]]); bloom(6, 56, [[0, 0, 4], [4, -3, 3]]);
     let cx = 56, cy = 30; for (let k = 0; k < 24; k++) { P(im, cx, cy, HL[3]); P(im, cx + 1, cy, HL[4]); cy += 1; if (k % 4 === 1) cx += hash(k, 9, 70) < 0.5 ? -1 : 1; }
     return im;
   } },
@@ -254,6 +258,7 @@ export const WALLS = [
     vein(0, 6, 0.55, 3, 0.6, 2); vein(0, 19, -0.3, 2, 2.4, 1); vein(32, 11, 0.2, 4, 4.2, 2); vein(32, 24, 0.5, 2, 1.1, 1);
     // a short branch off each main vein
     for (const [y0, bx, by, dx] of [[0, 14, 10, 1], [32, 14, 8, -1]]) for (let k = 0; k < 7; k++) for (const X of [bx + dx * k, 63 - bx - dx * k]) P(im, X, y0 + by + k, MB[3]);
+    for (const [sx, sy, k] of [[3, 4, 0], [40, 6, 1], [8, 38, 2], [47, 36, 3]]) { let px = sx, py = sy; for (let v = 0; v < 18 + k * 3; v++) { px += hash(v, k, 61) < 0.5 ? 1 : 0; py += 1; if (px > 62 || py > 62) break; if (px % 32 > 29 || py % 32 > 29 || px % 32 < 2 || py % 32 < 1) continue; P(im, px, py, MB[v % 6 === 0 ? 4 : 3]); P(im, px - 1, py, MB[1]); } }
     for (let y = 0; y < 64; y++) for (const x of [31, 63]) { P(im, x, y, MB[0]); if (Gt(im, x - 1, y) !== MB[5] && Gt(im, x - 1, y) !== MB[6]) P(im, x - 1, y, MB[4]); }
     for (let x = 0; x < 64; x++) for (const y of [31, 63]) P(im, x, y, MB[0]);
     for (let x = 0; x < 64; x++) for (const y of [0, 32]) if (Gt(im, x, y) !== MB[6] && Gt(im, x, y) !== MB[5]) P(im, x, y, MB[4]);

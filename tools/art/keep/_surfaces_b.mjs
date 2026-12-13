@@ -6,12 +6,12 @@ export const FLOORS = [
   { k: 'marble_checker', title: 'Checked rose and black marble', kind: 'floor', paint() {
     const im = new Img(64, 64);
     for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 4; tx++) {
-      const x0 = tx * 16, y0 = ty * 16, rose = (tx + ty) % 2 === 0, R = rose ? HL : IR, b = rose ? 5 : 1, s = tx * 5 + ty * 11;
+      const x0 = tx * 16, y0 = ty * 16, rose = (tx + ty) % 2 === 0, R = rose ? HL : IR, b = rose ? 4 : 2, s = tx * 5 + ty * 11;
       rect(im, x0, y0, 16, 16, (i, j) => { let t = b; if (j === 0) t += 1; else if (j === 14) t -= 1; if (i === 14) t += 1; else if (i === 0) t -= 0; return idx(R, t); });
       rect(im, x0 + 15, y0, 1, 16, R[rose ? 1 : 0]); rect(im, x0, y0 + 15, 16, 1, R[rose ? 1 : 0]);
       // veins: one long, begun on the tile's own edge, a step off the stone's own tone
-      const hv = hash(tx, ty, 6) < 0.5; vein(im, x0 + (hv ? 1 : 3 + Math.floor(hash(tx, ty, 7) * 9)), y0 + (hv ? 2 + Math.floor(hash(tx, ty, 8) * 9) : 1), 12, s, rose ? HL[6] : IR[2], hv ? 1 : 2);
-      if (hash(tx, ty, 9) < 0.4) vein(im, x0 + 8 + Math.floor(hash(tx, ty, 10) * 5), y0 + 12, 6, s + 3, rose ? HL[4] : IR[0], -3);
+      const hv = hash(tx, ty, 6) < 0.5; vein(im, x0 + (hv ? 1 : 3 + Math.floor(hash(tx, ty, 7) * 9)), y0 + (hv ? 2 + Math.floor(hash(tx, ty, 8) * 9) : 1), 12, s, rose ? HL[5] : IR[3], hv ? 1 : 2);
+      if (hash(tx, ty, 9) < 0.4) vein(im, x0 + 8 + Math.floor(hash(tx, ty, 10) * 5), y0 + 12, 6, s + 3, rose ? HL[3] : IR[1], -3);
       if (hash(tx, ty, 11) < 0.6) rect(im, x0 + 10, y0 + 2, 3, 1, idx(R, b + 2));
     }
     // a chipped corner or two
@@ -107,9 +107,10 @@ export const FLOORS = [
       if (r > 5.5 && r < 12.5 && Math.min(Math.abs(u), Math.abs(v)) < 0.9 + (r - 5.5) * 0.18) return true;
       return false;
     };
-    inlay(im, mask, GD, { hi: 3, mid: 2, lo: 1 });
+    inlay(im, mask, GD, { hi: 2, mid: 1, lo: 0 });
     // the dark cut the inlay sits in, on its shadow side
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (!mask(x, y) && (mask(x + 1, y) && !mask(x - 1, y) || mask(x, y + 1) && !mask(x, y - 1)) && Gt(im, x, y) !== GD[3]) P(im, x, y, IR[0]);
+    const cut = []; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (!mask(x, y) && (mask(x + 1, y) || mask(x - 1, y) || mask(x, y + 1) || mask(x, y - 1) || mask(x + 2, y) && !mask(x - 1, y) || mask(x, y + 2) && !mask(x, y - 1) || mask(x + 1, y + 1) && !mask(x - 1, y - 1))) cut.push([x, y]);
+    for (const [x, y] of cut) P(im, x, y, IR[0]);
     return im;
   } },
 
