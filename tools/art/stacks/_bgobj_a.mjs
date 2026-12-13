@@ -160,7 +160,7 @@ export function chainedStall() { return mk(180, (T, cx) => { const FL = 176, w =
   for (let y = FL - 46; y < FL; y++) for (let x = x0 + 14; x < x0 + w - 14; x++) T.px(x, y, at(Wd, y === FL - 46 ? 1 : 1.8 + (((x - x0) % 40) < 2 ? -0.8 : 0)));
   for (const bx of [x0 + 24, x0 + 100]) { for (let j = 0; j < 5; j++) { for (let i = 0; i < 40; i++) T.px(bx + i, FL - 58 + j, at(Wx, i === 19 || i === 20 ? 0 : 0.5 + (j === 0 ? 0.8 : 0))); T.px(bx - 1, FL - 58 + j, at(Lt, 2.4)); T.px(bx + 40, FL - 58 + j, at(Lt, 2.4)); }
     for (let k = 0; k < 10; k++) T.px(bx + 41 + k, FL - 57 + (k & 1), at(Ir, 3 + (k & 1))); T.rect(bx + 51, FL - 59, 3, 5, at(Ir, 4)); }
-  K.pile(T, cx - 2, FL - 52, 26, 5, 41); K.pile(T, cx + 70, FL - 52, 22, 3, 43); K.pile(T, cx - 76, FL - 52, 20, 2, 45);
+  K.pile(T, cx - 2, FL - 52, 26, 5, 41); K.pile(T, cx + 70, FL - 52, 22, 3, 43); K.pile(T, cx - 68, FL - 52, 12, 2, 45);
   for (let j = 0; j < 5; j++) for (let x = x0 + 10; x < x0 + w - 10; x++) T.px(x, FL - 18 + j, at(Wd, [4, 3, 2.2, 1.6, 1][j])); }); }
 
 export function galleryBay() { return mk(334, (T, cx) => { const FL = 330, x0 = cx - 120, x1 = cx + 120, GY = FL - 152;

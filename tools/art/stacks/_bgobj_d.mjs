@@ -59,7 +59,7 @@ export function portraitConsole() { return mk(230, (T, cx) => { const FL = 226;
   for (let j = 0; j < 3; j++) { for (let i = 0; i < 22; i++) T.px(cx - 54 + i, TY - 3 + j, at(BK[4][0], BK[4][1] + (j === 0 ? 0.8 : 0))); for (let i = 0; i < 18; i++) T.px(cx - 52 + i, TY - 6 + j, at(BK[10][0], BK[10][1] + (j === 0 ? 0.8 : 0))); }
   K.lampG(T, cx + 36, TY, { s: 1.3 }); }); }
 
-export function archivistThrone() { return mk(240, (T, cx) => { const FL = 236;
+export function archivistThrone() { return mk(240, (T0, cx) => { const T = new Tx(240), FL = 236;
   // a high-backed oak chair: turned legs with stretchers, a studded oxblood seat and back panel, arms on turned posts, a crest of a bell over an open book
   const hw = 36;
   for (const s of [-1, 1]) for (let y = FL - 176; y < FL; y++) for (let i = 0; i < 9; i++) T.px(cx + s * hw - (s > 0 ? 8 : 0) + i, y, at(Wd, 3 + (i < 2 ? -1.2 : i > 6 ? 1.4 : 0.2) + ((y - FL) % 30 === 0 ? -0.8 : 0)));
@@ -72,9 +72,11 @@ export function archivistThrone() { return mk(240, (T, cx) => { const FL = 236;
   for (const s of [-1, 1]) { const ax = cx + s * (hw + 2); K.turned(T, ax, FL - 98, FL - 74, 6, 3); for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) T.px(ax + i, FL - 106 + j, at(Wd, [5, 4.4, 3.4, 2.6, 2, 1.4, 1][j] + (i > 3 ? 0.4 : 0))); T.ellipse(ax, FL - 103, 7, 4, (x, y, u, v) => at(Wd, 3.6 + (u * 0.5 - v * 0.6 > 0.3 ? 1.4 : -0.6))); }
   for (const dx of [-hw + 2, hw - 6]) K.turned(T, cx + dx + 2, FL - 74, FL, 8, 3);
   for (let x = cx - hw; x < cx + hw; x++) { T.px(x, FL - 24, at(Wd, 3.4)); T.px(x, FL - 23, at(Wd, 1.6)); }
+  // shorten the legs: the band between the seat's underside and the stretcher holds only posts, so cut 44 rows out of it (a seat 32 over the floor)
+  for (let y = 0; y < 240; y++) { if (y >= FL - 60 && y < FL - 16) continue; const ny = y < FL - 60 ? y + 44 : y; for (let x = 0; x < W; x++) { const c = T.d[y * W + x]; if (c >>> 24) T0.d[ny * W + x] = c; } }
   // a footstool and a small table with a lamp
-  const fx = cx + hw + 22; for (let j = 0; j < 6; j++) for (let i = 0; i < 40; i++) T.px(fx + i, FL - 18 + j, at(E.carpet, [3, 2.2, 1.8, 1.6, 1.2, 0.8][j] + (i > 34 ? 0.5 : 0))); for (const s of [2, 34]) K.turned(T, fx + s + 2, FL - 12, FL, 5, 3);
-  const tx = cx - hw - 62; for (let j = 0; j < 4; j++) for (let i = -22; i <= 22; i++) T.px(tx + i, FL - 62 + j, at(Wd, [5, 4, 2.6, 1.4][j])); K.turned(T, tx - 14, FL - 58, FL, 6, 3); K.turned(T, tx + 14, FL - 58, FL, 6, 3); K.lampG(T, tx, FL - 62, { s: 1.2 }); }); }
+  const fx = cx + hw + 22; for (let j = 0; j < 6; j++) for (let i = 0; i < 40; i++) T0.px(fx + i, FL - 18 + j, at(E.carpet, [3, 2.2, 1.8, 1.6, 1.2, 0.8][j] + (i > 34 ? 0.5 : 0))); for (const s of [2, 34]) K.turned(T0, fx + s + 2, FL - 12, FL, 5, 3);
+  const tx = cx - hw - 62; for (let j = 0; j < 4; j++) for (let i = -22; i <= 22; i++) T0.px(tx + i, FL - 62 + j, at(Wd, [5, 4, 2.6, 1.4][j])); K.turned(T0, tx - 14, FL - 58, FL, 6, 3); K.turned(T0, tx + 14, FL - 58, FL, 6, 3); K.lampG(T0, tx, FL - 62, { s: 1.2 }); }); }
 
 export function bookHoist() { return mk(312, (T, cx) => { const FL = 308, hw = 52, top = FL - 296;
   // two oak posts, a back board, a head beam carrying two pulley wheels on iron axles; a basket cage on a four-part sling, a counterweight on the other fall of the rope
