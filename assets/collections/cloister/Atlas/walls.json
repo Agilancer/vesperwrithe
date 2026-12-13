@@ -1,0 +1,206 @@
+{
+  "src": "walls.png",
+  "lazy": true,
+  "frames": {
+    "trefoil-ashlar": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-flags": {
+      "x": 129,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-slabs": {
+      "x": 258,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-moss": {
+      "x": 387,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-rubble": {
+      "x": 516,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-cobbles": {
+      "x": 645,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-render": {
+      "x": 774,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-slate": {
+      "x": 903,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-tiles": {
+      "x": 1032,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-curtain": {
+      "x": 1161,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-bark": {
+      "x": 1290,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-timber": {
+      "x": 1419,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-leaves": {
+      "x": 1548,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-roots": {
+      "x": 1677,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-water": {
+      "x": 0,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-seep": {
+      "x": 129,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-glass": {
+      "x": 258,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-brick": {
+      "x": 387,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-roof": {
+      "x": 516,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "trefoil-panels": {
+      "x": 645,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    }
+  }
+}
