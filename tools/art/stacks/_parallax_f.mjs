@@ -34,10 +34,10 @@ export function silChandeliers() { const H = 192, T = new Tx(H);
     T.rect(cx - 3, 10, 7, 3, at(Ir, 2.4)); // a plate bolted to the beam
     for (const s of [-1, 1]) { const x1 = cx + s * (w / 2 - 1); for (let q = 0; q <= 14; q++) T.px(Math.round(cx + (x1 - cx) * q / 14), Math.round(drop - 14 + 14 * q / 14 * 1 + 0), at(Ir, 1.8 + (q & 1) * 0.6)); }
     chandelier(T, cx, drop + 2, w, cx); }
-  sFinish(T, 0); return T; }
+  sFinish(T, 1, 1); return T; }
 
 export function silDomes() { const H = 224, T = new Tx(H);
-  for (const [cx, r, base] of [[80, 72, 222], [250, 50, 222], [372, 38, 222], [470, 30, 222]]) { const dy = base - 40 - 0;
+  for (const [cx, r, base] of [[92, 72, 222], [250, 50, 222], [372, 38, 222], [470, 30, 222]]) { const dy = base - 40 - 0;
     for (let y = dy; y < base; y++) for (let x = cx - r - 8; x < cx + r + 8; x++) T.px(x, y, at(Dp, 2 + (x < cx - r ? -0.4 : x > cx + r ? 0.5 : 0.1) + (y < dy + 4 ? 0.8 : 0)));
     for (let x = cx - r; x < cx + r; x += Math.max(12, Math.floor(r / 3))) { T.rect(x + 3, dy + 12, 4, 14, at(Dp, 1)); if (hash(x, cx, 4) > 0.4) warm(T, x + 4, dy + 16, 2, 4); }
     T.ellipse(cx, dy, r, r * 1.05, (x, y, u, v) => (y < dy ? at(Dp, 2.4 + (u * 0.5 - v * 0.5 > 0.4 ? 0.9 : u < -0.4 ? -0.5 : 0) + (Math.abs(((x - cx) / r * 8 + 16) % 1 - 0.5) < 0.04 ? 0.7 : 0)) : 0));

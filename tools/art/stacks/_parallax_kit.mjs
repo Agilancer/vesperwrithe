@@ -90,7 +90,7 @@ export const fillBox = (T, x0, y0, x1, y1, fn) => { for (let y = y0; y < y1; y++
 // a skirting and floor edge across the bottom: dark oak skirting with a lit top, a board floor seen end-on below
 export function skirting(T, y, h = 8, b = 2.6) { for (let j = 0; j < h; j++) for (let x = 0; x < W; x++) T.px(x, y + j, at(Wd, j === 0 ? b + 1.6 : j === 1 ? b + 0.6 : j < h - 2 ? b - 0.4 + (((x >> 4) + (j >> 2)) % 3 === 0 ? -0.4 : 0) : b - 1.6)); }
 // a wall of boards above the case (dark oak panelling) as a calm field
-export function panels(T, x0, y0, x1, y1, b = 1.6, p = 24) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const q = mod(x) % p, r = (y - y0); let t = b; if (q === 0) t = b - 1; else if (q === p - 1) t = b + 0.6; else if (r === 0) t = b + 0.8; if ((q === 3 || q === p - 4) && r > 3 && y < y1 - 3) t = b - 0.6;
+export function panels(T, x0, y0, x1, y1, b = 1.6, p = 24) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const q = mod(x) % p, r = (y - y0); let t = b; if (q === 0) t = b - 0.6; else if (q === p - 1) t = b + 0.3; else if (r === 0) t = b + 0.8; if ((q === 3 || q === p - 4) && r > 3 && y < y1 - 3) t = b - 0.6;
   T.px(x, y, at(Wd, t)); } }
 export { Tx, W, at, hash, cl, E, HP, lit, pool, shade };
 
@@ -140,4 +140,4 @@ export function sBooks(T, x0, x1, yb, hmax, sd = 1, b = 1.6) { let x = x0; let k
 // a far bookcase silhouette: cap, boards, dark books, lit rim afterwards
 export function sCase(T, x0, y0, x1, yb, sd, pitch = 16) { sRect(T, x0, y0, x1 - x0, yb - y0, 2); for (let yy = yb - 2; yy > y0 + 8; yy -= pitch) { sBooks(T, x0 + 2, x1 - 2, yy, pitch - 4, sd + yy, 1.7); for (let x = x0; x < x1; x++) T.px(x, yy, at(Dp, 3.2)); }
   for (let j = 0; j < 3; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, y0 + j, at(Dp, 3 - j * 0.6)); }
-export function sFinish(T, d = 1) { K.rimLight(T, d); }
+export function sFinish(T, d = 1, up = 1) { if (up) T.map(0, 0, W, T.h, (c) => lit(c, up)); K.rimLight(T, d); }
