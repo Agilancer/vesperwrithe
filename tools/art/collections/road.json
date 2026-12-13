@@ -17,5 +17,9 @@
     "036"
   ],
   "profile": "2 5 6 8 7 3 4 2",
-  "detail": "Set the road crow above split oak. Keep silhouettes low beside the drawbridge and leave the horizon clear."
+  "detail": "Set the road crow above split oak. Keep silhouettes low beside the drawbridge and leave the horizon clear.",
+  "family": "wild",
+  "surfaces": "roots/earth loam/stone leaves/grass thicket/wood bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/leaf sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
+  "revision": "muddy-gravel",
+  "focus": "cobbles"
 }

@@ -1,0 +1,206 @@
+{
+  "src": "far.png",
+  "lazy": true,
+  "frames": {
+    "crow-roots": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-loam": {
+      "x": 129,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-leaves": {
+      "x": 258,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-thicket": {
+      "x": 387,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-bark": {
+      "x": 516,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-timber": {
+      "x": 645,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-boards": {
+      "x": 774,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-outcrop": {
+      "x": 903,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-bedoutcrop": {
+      "x": 1032,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-water": {
+      "x": 1161,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-moss": {
+      "x": 1290,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-cobbles": {
+      "x": 1419,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-reeds": {
+      "x": 1548,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-sand": {
+      "x": 1677,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-shards": {
+      "x": 0,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-slate": {
+      "x": 129,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-seep": {
+      "x": 258,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-rubble": {
+      "x": 387,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-staves": {
+      "x": 516,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "crow-flags": {
+      "x": 645,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    }
+  }
+}

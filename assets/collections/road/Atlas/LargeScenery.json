@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "crow-gallery-1": {
+      "x": 1467,
+      "y": 0,
+      "w": 295,
+      "h": 176,
+      "ox": 147,
+      "oy": 176,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-pavilion-2": {
+      "x": 593,
+      "y": 197,
+      "w": 292,
+      "h": 172,
+      "ox": 146,
+      "oy": 172,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-crossing-3": {
+      "x": 584,
+      "y": 0,
+      "w": 295,
+      "h": 185,
+      "ox": 147,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-tower-4": {
+      "x": 292,
+      "y": 0,
+      "w": 291,
+      "h": 189,
+      "ox": 145,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-court-5": {
+      "x": 296,
+      "y": 538,
+      "w": 292,
+      "h": 147,
+      "ox": 146,
+      "oy": 147,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-gallery-6": {
+      "x": 290,
+      "y": 373,
+      "w": 292,
+      "h": 161,
+      "ox": 146,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-pavilion-7": {
+      "x": 1169,
+      "y": 373,
+      "w": 292,
+      "h": 155,
+      "ox": 146,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-crossing-8": {
+      "x": 0,
+      "y": 689,
+      "w": 290,
+      "h": 122,
+      "ox": 145,
+      "oy": 122,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-tower-9": {
+      "x": 1472,
+      "y": 538,
+      "w": 296,
+      "h": 136,
+      "ox": 148,
+      "oy": 136,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-court-10": {
+      "x": 297,
+      "y": 197,
+      "w": 295,
+      "h": 174,
+      "ox": 147,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-gallery-11": {
+      "x": 0,
+      "y": 0,
+      "w": 291,
+      "h": 196,
+      "ox": 145,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-pavilion-12": {
+      "x": 1174,
+      "y": 0,
+      "w": 292,
+      "h": 180,
+      "ox": 146,
+      "oy": 180,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-crossing-13": {
+      "x": 0,
+      "y": 538,
+      "w": 295,
+      "h": 150,
+      "ox": 147,
+      "oy": 150,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-tower-14": {
+      "x": 886,
+      "y": 197,
+      "w": 295,
+      "h": 170,
+      "ox": 147,
+      "oy": 170,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-court-15": {
+      "x": 883,
+      "y": 538,
+      "w": 296,
+      "h": 142,
+      "ox": 148,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-gallery-16": {
+      "x": 589,
+      "y": 538,
+      "w": 293,
+      "h": 147,
+      "ox": 146,
+      "oy": 147,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-pavilion-17": {
+      "x": 0,
+      "y": 197,
+      "w": 296,
+      "h": 175,
+      "ox": 148,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-crossing-18": {
+      "x": 1182,
+      "y": 197,
+      "w": 295,
+      "h": 168,
+      "ox": 147,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-tower-19": {
+      "x": 1462,
+      "y": 373,
+      "w": 293,
+      "h": 155,
+      "ox": 146,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-court-20": {
+      "x": 880,
+      "y": 0,
+      "w": 293,
+      "h": 181,
+      "ox": 146,
+      "oy": 181,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-gallery-21": {
+      "x": 583,
+      "y": 373,
+      "w": 294,
+      "h": 161,
+      "ox": 147,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-pavilion-22": {
+      "x": 878,
+      "y": 373,
+      "w": 290,
+      "h": 158,
+      "ox": 145,
+      "oy": 158,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-crossing-23": {
+      "x": 1180,
+      "y": 538,
+      "w": 291,
+      "h": 142,
+      "ox": 145,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-tower-24": {
+      "x": 0,
+      "y": 373,
+      "w": 289,
+      "h": 164,
+      "ox": 144,
+      "oy": 164,
+      "at": "floor",
+      "depth": 1
+    },
+    "crow-court-25": {
+      "x": 1478,
+      "y": 197,
+      "w": 293,
+      "h": 165,
+      "ox": 146,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
