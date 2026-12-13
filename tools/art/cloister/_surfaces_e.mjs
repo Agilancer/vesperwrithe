@@ -29,7 +29,7 @@ export const REPLACE = [
     const W = mkField(14, { n: 4, maxf: 3 }), G1 = mkField(15, { n: 3, maxf: 2 }), V = mkField(16, { n: 3, maxf: 2, dir: 0.6 });
     const F = (x, y) => W(x + 8 * G1(x, y * 0.7), y * 0.8 + 6 * G1(y, x));
     const { im } = slabs([[30, [64], 0], [34, [38, 26], 12]], { R: GUT, joint: 0, base: (id) => 2,
-      vein: (x, y, id) => { const c = F(x, y); if (Math.abs(V(x, y) - 0.1) < 0.045) return MB[7]; return c > 0.3 ? GUT[3] : c > -0.2 ? GUT[2] : c > -0.5 ? GUT[1] : GUT[2]; } });
+      vein: (x, y, id) => { const c = F(x, y); if (Math.abs(V(x, y) - 0.1) < 0.045) return MB[7]; return c > -0.05 ? GUT[3] : c > -0.6 ? GUT[2] : GUT[1]; } });
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (Gt(im, x, y) === GUT[0] && Gt(im, x - 1, y) !== GUT[0]) { /* joint */ }
     return settle(im);
   } },
@@ -156,8 +156,8 @@ export const REPLACE = [
     }
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (Gt(im, x, y) !== MB[2] && (Gt(im, x + 1, y - 1) === MB[2] || Gt(im, x, y - 1) === MB[2])) shift(im, x, y, 1);
     const D = mkField(14, { n: 3, maxf: 2, dir: 0.3 });
-    const cl = (x, y, k) => { const n = 3 + (k % 3); for (let q = 0; q < n; q++) { const ox = x + Math.round((hash(k, q, 1) - 0.5) * 8), oy = y + Math.round((hash(k, q, 2) - 0.5) * 4), pink = hash(k, q, 3) < 0.6; const R = pink ? (q % 2 ? GUT : GUT) : MB; const t = pink ? 2 + (q % 2) : 7; const sh = hash(k, q, 4) < 0.5 ? ['xxx', '.xx'] : ['xxxx', '.xx.'];
-      sh.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === 'x') P(im, ox + i, oy + j, idx(R, t + (j === 0 ? 1 : 0) - (i === 0 && j === 1 ? 1 : 0))); }); } };
+    const cl = (x, y, k) => { const n = 3 + (k % 3); for (let q = 0; q < n; q++) { const ox = x + Math.round((hash(k, q, 1) - 0.5) * 8), oy = y + Math.round((hash(k, q, 2) - 0.5) * 4), pink = hash(k, q, 3) < 0.6; const R = pink ? (q % 2 ? GUT : GUT) : MB; const t = pink ? 3 : 7; const sh = hash(k, q, 4) < 0.5 ? ['xxx', '.xx'] : ['xxxx', '.xx.'];
+      sh.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === 'x') P(im, ox + i, oy + j, idx(R, t - (j === 1 ? 1 : 0) - (i === 0 && j === 1 ? 1 : 0))); }); } };
     let k = 0; for (let g = 0; g < 400 && k < 26; g++) { const x = Math.floor(hash(g, 1, 80) * 64), y = Math.floor(hash(g, 2, 80) * 64); if (dj[y * 64 + x] > 4.5 || D(x, y) < -0.2 + hash(g, 4, 4) * 0.5) continue; cl(x, y, k++); }
     return settle(im);
   } },
