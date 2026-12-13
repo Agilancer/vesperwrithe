@@ -588,3 +588,25 @@ Also open:
 * The map is the genre's classic grid of screens. The final boss is the Dark Lord Velscour, in his throne
   room at the top of the tower above the keep of Castle Velscour.
 * Everything original: no copied characters, sprites, maps or music.
+
+## Area art collections by ChatGPT
+
+ChatGPT added the following optional collections to this repository. They are baked with the game's JavaScript pixel tools. Existing room layouts, collision and startup loading are unchanged. Claude can use the PNG and JSON pairs directly or move selected pieces into the active area painters.
+
+### Using and extending a collection
+
+* Run `node tools/bake_collections.mjs oubliette --export` from the root. Substitute any collection ID below, or omit the ID to check all collections together. The optional export writes individual PNGs and a contact sheet under `export/<id>/`. Commit the source and both files in `assets/collections/`. The normal game bake does not regenerate this supplemental directory.
+* Each JSON uses atlas pixel coordinates and a src relative to assets. Look up the frame by name, crop its x, y, w, h, and subtract ox, oy from the desired anchor. For runtime loading, register the JSON under a distinct lazy key in the atlas table before calling need. Keep the existing tiles and deco keys intact. For static rooms, use the painter outputs directly before slicing room layers.
+* Repeat a single 128 × 128 wall on both axes with nearest sampling. Make a pattern from the cropped frame only. Keep phase in world coordinates across strips. In generated rooms put the selected untrimmed wall in the theme atlas and set r.backF to its name. Preserve openings, light masks and sky.
+* Props use center bottom for floor and wall, center top for ceil. Feed the selected entries to decoPack with the area's current props. Leave space for Straker, keep overhead pieces six tiles above the floor and protect doors, pickups and save points.
+* Ledges use zero-based q indices in the order listed below. The six suffixes l, m, a, c, r, s follow cutPlat and layPlat in tools/art/plats.mjs. Five-tile PNGs are examples. Row 0 is the walking line, 16 pixels per tile. Keep the deep clearance in rows, provide chainTile for suspended runs and preserve existing q indices by appending kinds before baking. Use the room grid for collision.
+* The first ten Oubliette pieces per category come from pitWalls, pitProps and pitLedges in tools/art/collections. Other pieces use paint.mjs and the area's profile JSON. Start with the silhouette and the local material. The nine hex rows describe a nine-pixel-wide device, high bit on the left. The eight profile samples shape mouldings and vessels. Add new structural drawing cases when a new shape is needed. Keep upper-right rim lights, grouped chips and plum occlusion. Change the support structure before the trim. Never enlarge a small sprite to fill a bigger opening.
+* Inspect at 1x beside Straker, then at 3x for seams. Check a two-by-two wall repeat and ledge lengths 1, 2, 3 and 5. The collection bake checks palette, alpha, duplicate pixels, dimensions and walk lines through 24 tiles. After placing in rooms, run the normal bake and tools/shot.mjs on desktop and touch. Check darkness, approach from below, and overlap with moving objects.
+
+### The Oubliette (`oubliette`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/oubliette.png` and `oubliette.json`. Source profile in `tools/art/collections/oubliette.json`. Pair cold iron rings with blunt locking bars. Let the chain hang in open air and collect green seepage under the stone.
+
+* Walls — weeping, basalt, lacing, riveted, floodline, grates, oldBond, blindArcade, tally, vaultSeal, shackle_clinker, shackle_tracery, shackle_diamonds, shackle_pilasters, shackle_studs, shackle_trellis, shackle_scales, shackle_courses, shackle_festoon, shackle_mosaic
+* Props — wardKeys (wall), curfew (wall), saintsCage (wall), outflow (floor), ragBell (wall), stolenGrain (floor), balance (ceil), lastTransit (floor), cisternTap (wall), rollCall (floor), shackle_shrine (floor), shackle_pennon (wall), shackle_crest (wall), shackle_lectern (floor), shackle_pendulum (ceil), shackle_frieze (wall), shackle_triptych (wall), shackle_pier (floor), shackle_vessel (floor), shackle_chimes (ceil)
+* Ledges q0–q19 — drawbridge, sluice, ossuary, winch, spillway, gallows, vault, tollbell, portcullis, seepstone, shackle_corbel, shackle_inlay, shackle_ribs, shackle_chains, shackle_seal, shackle_balusters, shackle_apron, shackle_bridge, shackle_vault, shackle_pendants
