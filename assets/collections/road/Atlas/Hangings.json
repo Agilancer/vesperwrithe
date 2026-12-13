@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "crow-swag-1": {
+      "x": 1512,
+      "y": 164,
+      "w": 77,
+      "h": 73,
+      "ox": 38,
+      "oy": 73,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-sign-2": {
+      "x": 893,
+      "y": 164,
+      "w": 95,
+      "h": 76,
+      "ox": 47,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-pendant-3": {
+      "x": 619,
+      "y": 0,
+      "w": 103,
+      "h": 107,
+      "ox": 51,
+      "oy": 107,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-standard-4": {
+      "x": 1177,
+      "y": 0,
+      "w": 114,
+      "h": 97,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shelf-5": {
+      "x": 989,
+      "y": 164,
+      "w": 107,
+      "h": 76,
+      "ox": 53,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-wheel-6": {
+      "x": 657,
+      "y": 164,
+      "w": 86,
+      "h": 80,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-screen-7": {
+      "x": 0,
+      "y": 253,
+      "w": 90,
+      "h": 56,
+      "ox": 45,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-triptych-8": {
+      "x": 1668,
+      "y": 164,
+      "w": 77,
+      "h": 71,
+      "ox": 38,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shutter-9": {
+      "x": 744,
+      "y": 164,
+      "w": 72,
+      "h": 78,
+      "ox": 36,
+      "oy": 78,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-chime-10": {
+      "x": 1806,
+      "y": 0,
+      "w": 92,
+      "h": 89,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-swag-11": {
+      "x": 1583,
+      "y": 0,
+      "w": 108,
+      "h": 90,
+      "ox": 54,
+      "oy": 90,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-sign-12": {
+      "x": 192,
+      "y": 164,
+      "w": 115,
+      "h": 86,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-pendant-13": {
+      "x": 1097,
+      "y": 164,
+      "w": 104,
+      "h": 76,
+      "ox": 52,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-standard-14": {
+      "x": 1202,
+      "y": 164,
+      "w": 87,
+      "h": 76,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shelf-15": {
+      "x": 830,
+      "y": 0,
+      "w": 90,
+      "h": 102,
+      "ox": 45,
+      "oy": 102,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-wheel-16": {
+      "x": 817,
+      "y": 164,
+      "w": 75,
+      "h": 77,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-screen-17": {
+      "x": 1590,
+      "y": 164,
+      "w": 77,
+      "h": 73,
+      "ox": 38,
+      "oy": 73,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-triptych-18": {
+      "x": 1487,
+      "y": 0,
+      "w": 95,
+      "h": 92,
+      "ox": 47,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shutter-19": {
+      "x": 1292,
+      "y": 0,
+      "w": 105,
+      "h": 96,
+      "ox": 52,
+      "oy": 96,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-chime-20": {
+      "x": 1692,
+      "y": 0,
+      "w": 113,
+      "h": 90,
+      "ox": 56,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-swag-21": {
+      "x": 1290,
+      "y": 164,
+      "w": 109,
+      "h": 76,
+      "ox": 54,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-sign-22": {
+      "x": 1090,
+      "y": 0,
+      "w": 86,
+      "h": 98,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-pendant-23": {
+      "x": 1746,
+      "y": 164,
+      "w": 90,
+      "h": 69,
+      "ox": 45,
+      "oy": 69,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-standard-24": {
+      "x": 0,
+      "y": 164,
+      "w": 79,
+      "h": 88,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shelf-25": {
+      "x": 104,
+      "y": 0,
+      "w": 82,
+      "h": 131,
+      "ox": 41,
+      "oy": 131,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-wheel-26": {
+      "x": 303,
+      "y": 0,
+      "w": 98,
+      "h": 114,
+      "ox": 49,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-screen-27": {
+      "x": 723,
+      "y": 0,
+      "w": 106,
+      "h": 106,
+      "ox": 53,
+      "oy": 106,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-triptych-28": {
+      "x": 402,
+      "y": 0,
+      "w": 115,
+      "h": 109,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shutter-29": {
+      "x": 1400,
+      "y": 164,
+      "w": 111,
+      "h": 75,
+      "ox": 55,
+      "oy": 75,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-chime-30": {
+      "x": 1398,
+      "y": 0,
+      "w": 88,
+      "h": 93,
+      "ox": 44,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-swag-31": {
+      "x": 472,
+      "y": 164,
+      "w": 93,
+      "h": 82,
+      "ox": 46,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-sign-32": {
+      "x": 391,
+      "y": 164,
+      "w": 80,
+      "h": 83,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-pendant-33": {
+      "x": 921,
+      "y": 0,
+      "w": 80,
+      "h": 101,
+      "ox": 40,
+      "oy": 101,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-standard-34": {
+      "x": 518,
+      "y": 0,
+      "w": 100,
+      "h": 109,
+      "ox": 50,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shelf-35": {
+      "x": 0,
+      "y": 0,
+      "w": 103,
+      "h": 163,
+      "ox": 51,
+      "oy": 163,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-wheel-36": {
+      "x": 187,
+      "y": 0,
+      "w": 115,
+      "h": 117,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-screen-37": {
+      "x": 80,
+      "y": 164,
+      "w": 111,
+      "h": 88,
+      "ox": 55,
+      "oy": 88,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-triptych-38": {
+      "x": 1002,
+      "y": 0,
+      "w": 87,
+      "h": 101,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "crow-shutter-39": {
+      "x": 566,
+      "y": 164,
+      "w": 90,
+      "h": 82,
+      "ox": 45,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "crow-chime-40": {
+      "x": 308,
+      "y": 164,
+      "w": 82,
+      "h": 84,
+      "ox": 41,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}
