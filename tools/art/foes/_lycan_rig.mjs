@@ -1,0 +1,164 @@
+// The werewolf's own body (tools/art/foes/lycans.mjs draws all three kinds with it). Beside the kit of _elements.mjs,
+// whose biped() and kin() are left exactly as they are for the families that use them.
+//
+// What a wolf-man is made of, and a man is not: a hind leg that stands on its toes (thigh forward to the stifle, a long
+// shank back to a raised hock, the long foot down to the pad), a deep chest tapering to a narrow waist under a hump of
+// shoulder, arms that hang to the knee and end in clawed hands, a thick neck carried forward, the head of
+// _lycan_heads.mjs, a brush of a tail, and fur that breaks the outline in clusters at the ruff, the spine, the elbows,
+// the haunch and the tail. Every part is rasterised at the angle the frame needs from the one light, in hard bands of
+// its master ramp, the far-side limbs a step darker, with separation lines; hands, feet, heads and ears are grids
+// pixelled by hand and mirrored, never turned.
+//
+// A pose p (lengths in the lycan's own pixels: the kind's size K.z scales them):
+//   hip [x, height]; lean (the loins, degrees forward of upright; 90 lies level); curl (the chest, further forward)
+//   nk (the neck, degrees forward of upright); head 'level' | 'down' | 'up' | 'howl'; jaw 0 | 1; ears 'fwd' | 'back' | 'flat'
+//   an / af [shoulder, elbow] (0 hangs down, 90 forward, 180 up, -90 back) or anT / afT [x, height, bend] a hand's place
+//   hn / hf the hand: 'hang' | 'splay' | 'plant'
+//   fn / ff [x, height, pitch] where the pad of a hind foot is (pitch 0: stood on; +: trailing, toes down; -: reaching)
+//   tl [angle, bend] the tail (angle: 180 straight back, 90 straight down; bend per joint, + curls it up and over)
+//   hack 0..2 the hackles; br 0..1 the chest filled with breath; sm the smear of a claw (see smear())
+import { add, sub, vlerp, len, dir, ray, unit, ikp, clamp, lerp, band, INK, grid } from './_elements.mjs';
+import { HEADS, EARS, EARMAP } from './_lycan_heads.mjs';
+
+const I = (R, i) => R[clamp(i, 0, R.length - 1)];
+// the lycan's own lengths
+export const LEN = { lumbar: 10, chest: 15, neck: 6.5, ua: 13.5, fa: 14, th: 17, sh: 18, mt: 12, shDrop: 3.2, shN: -6.6, shF: 5.4, hipN: -1, hipF: 2.6 };
+
+export function solve(K, p) {
+  const z = K.z, L = K.L, P = (v) => [v[0] * z, -v[1] * z];
+  const hip = P(p.hip), u1 = dir(180 - p.lean), u2 = dir(180 - p.lean - (p.curl || 0)), f1 = [-u1[1], u1[0]], f2 = [-u2[1], u2[0]];
+  const waist = add(hip, u1, L.lumbar * z), neck = add(waist, u2, L.chest * z);
+  const arm = (off, a, tgt) => { const sh = add(add(neck, u2, -L.shDrop * z), f2, off * z);
+    if (tgt) { const r = ikp(sh, P(tgt), L.ua * z, L.fa * z, tgt[2] ?? 1); return { sh, el: r.mid, hand: r.end }; }
+    const el = add(sh, dir(a[0]), L.ua * z); return { sh, el, hand: add(el, dir(a[0] + a[1]), L.fa * z) }; };
+  const leg = (off, f) => { const root = add(hip, f1, off * z), phi = -115 + (f[2] || 0), r = ikp(root, add(P(f), ray(phi), L.mt * z), L.th * z, L.sh * z, -1);
+    return { root, knee: r.mid, hock: r.end, pad: add(r.end, ray(phi), -L.mt * z), pitch: f[2] || 0, air: f[1] > 0.7 }; };
+  const nb = add(add(neck, u2, -1 * z), f2, 1.5 * z), nd = dir(180 - (p.nk ?? 50)), headAt = add(add(nb, nd, L.neck * z), [(p.hx || 0) * z, -(p.hy || 0) * z]);
+  return { z, hip, waist, neck, u1, u2, f1, f2, nb, nd, headAt, armN: arm(L.shN, p.an || [10, 20], p.anT), armF: arm(L.shF, p.af || [30, 20], p.afT), legN: leg(L.hipN, p.fn), legF: leg(L.hipF, p.ff) };
+}
+
+// hard bands round a base step: a core line of shadow, the shadow, the body, the lit side, the crest
+const tone = (R, i, o = {}) => (s, u, t) => { t += o.b || 0; return I(R, t < (o.core ?? 0.1) ? i - 2 : t < (o.lo ?? 0.34) ? i - 1 : t < (o.hi ?? 0.6) ? i : t < (o.top ?? 0.85) ? i + 1 : i + 2); };
+
+// ---- hands and feet: H h d the lit, middle and shaded hide; c C the claws; P the bare leather of the palm and pads.
+// Drawn pointing level (r), down (d) and on the diagonal (dr); the other five ways are mirror images.
+const HANDS = {
+  hang: { r: ['..HHh.....', '.HHhhhh.c.', 'HHhhhhhcC.', 'Hhhhhhh...', 'hhhPPhdcC.', 'hhPPPdd...', '.dddd.cC..'], d: ['..HHhd.', '.HHhhdd', 'HHhhPdd', 'HhhPPdd', 'hhhPPd.', 'hc.hc.c', '.C..C.C'], dr: ['..HHh....', '.HHhhh...', 'HHhhhhh.c', 'HhhhhPhcC', '.hhhPPd..', '..hdddhcC', '...c.c...', '...C.C...'] },
+  // the claws spread for the blow
+  splay: { r: ['.......cC..', '..HHh.c....', '.HHhhhh.cCC', 'HHhhhhhc...', 'HhhhPPh.cCC', 'hhhPPdhc...', '.hdddd.c...', '........cC.'], d: ['...HHh...', '..HHhhd..', '.HHhhPdd.', '.HhhPPdd.', '..hhPdd..', '.c.hc.dc.', 'c..c..c.c', 'C..C..C.C'], dr: ['..HHh.....', '.HHhhh..cC', 'HHhhhhhc..', 'HhhhhPh.c.', '.hhhPPdc.C', '..hddd.c.C', '..c.c..C..', '..C..C....'] },
+  // set down on the ground to run on: the knuckles up, the fingers forward (never turned)
+  plant: { r: ['..HHh......', '.HHhhhh....', 'HHhhhhhhh..', 'hhhhhdhhdhc', 'PPPP.PP.PPC'] },
+};
+const FEET = {
+  flat: ['...Hhh......', '..Hhhhhh....', '.HhhhhhhHh..', 'Hhhhhdhhhdh.', 'hhhhdhhhdhcC', 'dPPPdPPPdP.C'],
+  hang: ['.Hh..', 'Hhhh.', 'Hhhh.', 'hhhd.', 'hhdd.', 'hdhd.', 'c.c.c', 'C.C..'],
+  diag: ['.Hh.....', 'Hhhhh...', 'hhhhhh..', '.dhhhhh.', '..ddhhdc', '....dc.C', '.....C..'],
+  reach: ['.......cC', '....hhhc.', '..Hhhhhh.', 'Hhhhhhd..', 'hhhddd...', 'ddd......'] };
+const FOOTAT = { flat: [3, 6], hang: [1, 1], diag: [1, 1], reach: [2, 4] };
+const flipRows = (rows, fx, fy) => { const w = Math.max(...rows.map((z) => z.length)); let r = rows.map((q) => (fx ? [...q.padEnd(w, '.')].reverse().join('') : q)); if (fy) r = r.reverse().map((q) => q.replace(/[Hd]/g, (c) => (c === 'H' ? 'd' : 'H'))); return r; };
+const GC = new Map();
+const cached = (key, make) => { let im = GC.get(key); if (!im) GC.set(key, (im = make())); return im; };
+const skinPal = (K, far) => { const R = K.R, n = K.si + 2, f = far ? 1 : 0, CL = K.CLAW; return { H: I(R, n - f), h: I(R, n - 1 - f), d: I(R, n - 2 - f), P: I(R, 1), c: I(CL, CL.length - 3 - f), C: I(CL, CL.length - 2 - f) }; };
+function handImg(K, shape, u, far) {
+  const o = shape === 'plant' ? 0 : ((Math.round((Math.atan2(u[1], u[0]) * 180) / Math.PI / 45) % 8) + 8) % 8;
+  return cached(`h${K.id}${shape}${o}${far}`, () => { const H = (K.hands || HANDS)[shape]; return grid(shape === 'plant' ? H.r : [H.r, H.dr, H.d, flipRows(H.dr, 1, 0), flipRows(H.r, 1, 0), flipRows(H.dr, 1, 1), flipRows(H.d, 0, 1), flipRows(H.dr, 0, 1)][o], skinPal(K, far)); });
+}
+const footImg = (K, shape, far) => cached(`f${K.id}${shape}${far}`, () => grid((K.feet || FEET)[shape], skinPal(K, far)));
+
+// a cluster of fur standing off a surface: a wedge from q, l long along d, w wide at its root
+function tuft(k, q, d, l, w, R, i) { const t = [-d[1], d[0]]; k.poly([add(q, t, -w / 2), add(q, d, l), add(q, t, w / 2)], R, { i, rim: false }); }
+const blit = (k, im, q, ax, ay) => { const p = k.P(q); k.L.blit(im, Math.round(p[0]) - ax, Math.round(p[1]) - ay); };
+const norm = (v) => { const l = len(v) || 1; return [v[0] / l, v[1] / l]; };
+// the side of a limb that faces away from the light (behind, or under)
+const shady = (d) => { const n = [-d[1], d[0]]; return n[0] * 0.48 - n[1] * 0.62 < 0 ? n : [-n[0], -n[1]]; };
+
+function leg(k, K, l, far, p) {
+  const z = K.z, R = K.R, i = K.si, b = far ? -0.24 : 0, lw = K.lw || 1, sep = R[0], th = unit(l.root, l.knee), bk = shady(th), sk = unit(l.knee, l.hock), f4 = tone(R, i, { b });
+  // the shank down to the hock, and the long foot
+  k.part(() => {
+    if (!K.sleek) tuft(k, add(l.hock, shady(sk), 1.2 * z), norm(add(shady(sk), sk, -0.3)), 3.4 * z, 3.6 * z, R, i - 1);
+    k.tube([l.knee, vlerp(l.knee, l.hock, 0.34), l.hock], [7 * z * lw, 7.6 * z * lw, 4.4 * z * lw], R, { fn: f4 });
+    k.tube([l.hock, l.pad], [4.8 * z * lw, 4.2 * z * lw], R, { fn: f4 });
+    const sh = l.air ? (l.pitch > 34 ? 'hang' : l.pitch < -24 ? 'reach' : 'diag') : 'flat', im = footImg(K, sh, far ? 1 : 0), A = K.footAt || FOOTAT; blit(k, im, l.pad, A[sh][0], A[sh][1]);
+  }, { sep });
+  // the thigh: a haunch, heavy at the hip; what is left of his breeches round the top of it, the hem in tongues
+  k.part(() => {
+    if (!K.sleek) for (const [t, s] of [[0.2, 4.4], [0.46, 3.8], [0.72, 3]]) tuft(k, add(vlerp(l.root, l.knee, t), bk, lerp(5.8, 3.2, t) * z * lw), norm(add(bk, th, 0.7)), s * z, 4.8 * z, R, i - 1);
+    const RG = K.RAG, hem = [5.5, 3, 6.5, 4], torn = (s, u) => u < hem[clamp(Math.floor((s + 1) * 2), 0, 3)] * z, fr = RG && tone(RG, far ? 1 : 2, { b: far ? -0.1 : 0 });
+    k.tube([l.root, vlerp(l.root, l.knee, 0.42), l.knee], [14.5 * z * lw, 12 * z * lw, 7 * z * lw], R, { fn: (s, u, t) => (RG && torn(s, u) ? (!torn(s, u + 1.1 * z) ? I(RG, far ? 0 : 1) : fr(s, u, t)) : f4(s, u, t)) });
+  }, { sep });
+}
+
+function arm(k, K, a, far, p) {
+  const z = K.z, R = K.R, i = K.si, b = far ? -0.24 : 0, aw = (K.aw || 1) * z, sep = R[0], u = unit(a.sh, a.el), d = unit(a.el, a.hand), bu = shady(u), bk = shady(d), f4 = tone(R, i, { b });
+  const shape = (far ? p.hf : p.hn) || 'hang';
+  k.part(() => {
+    if (!K.sleek) tuft(k, add(a.el, norm(sub(u, d)), 1.6 * aw), norm(sub(u, d)), 4.6 * aw, 5 * aw, R, i - 1);   // the point of the elbow
+    k.tube([a.sh, vlerp(a.sh, a.el, 0.4), a.el], [(far ? 9 : 11.5) * aw, (far ? 8 : 9.4) * aw, 6.4 * aw], R, { fn: f4 });
+  }, { sep, sepAll: !far && shape !== 'plant' });
+  k.part(() => {
+    if (!K.sleek) for (const t of [0.24, 0.52]) tuft(k, add(vlerp(a.el, a.hand, t), bk, 3 * aw), norm(add(bk, d, -0.8)), 3.6 * aw, 4.4 * aw, R, i - 1);   // the long hair off the back of the forearm
+    k.tube([a.el, vlerp(a.el, a.hand, 0.34), add(a.hand, d, -1)], [6.4 * aw, 8 * aw, 5 * aw], R, { fn: f4 });
+    if (K.wrist) K.wrist(k, a, d, far, p);
+    const im = handImg(K, shape, d, far ? 1 : 0);
+    if (shape === 'plant') blit(k, im, a.hand, 3, 3); else { const c = k.P(add(a.hand, d, 3.4 * (K.handK ?? 1))); k.L.blit(im, Math.round(c[0] - im.w / 2), Math.round(c[1] - im.h / 2)); }
+  }, { sep, sepAll: !far && shape !== 'plant' });
+}
+
+// the trunk: rump and loins to the narrow waist; over them the deep chest; over that the hump of the shoulders
+function spine(K, g, p) { const z = K.z, w = K.wide || 1, br = (p.br || 0) * 1.5;
+  return { pts: [add(g.hip, g.u1, -4 * z), g.hip, add(g.waist, g.f1, 0.6 * z), add(add(g.waist, g.u2, 8 * z), g.f2, (2 + br * 0.5) * z), add(g.neck, g.f2, 0.5 * z)], ws: [10 * z, 12.4 * z, (K.waist ?? 9) * z, (21 + br) * z * w, 16.5 * z * w] }; }
+function torso(k, K, g, p) {
+  const z = K.z, R = K.R, BL = K.BL || R, si = K.si, S = spine(K, g, p), RG = K.RAG, u0 = 4 * z, sep = R[0], f4 = tone(R, si), w = K.wide || 1, tri = (v) => Math.abs(((v % 1) + 1) % 1 - 0.5) * 2;
+  k.part(() => k.tube([S.pts[0], S.pts[1], S.pts[2], add(S.pts[2], g.u2, 4 * z)], [S.ws[0], S.ws[1], S.ws[2], S.ws[2] + 1.5 * z], R, { fn: (s, u, t) => {
+    if (RG && u < u0 + 4.6 * z) return u > u0 + 3.2 * z ? I(RG, s > 0.3 ? 3 : 2) : tone(RG, 1, { b: 0.12 })(s, u, t);   // the waist of his breeches, a cord round it
+    return f4(s, u, t - 0.12); } }), { sep });
+  // the chest, with the pale fur of the breast, its edge broken into tufts
+  const c0 = add(S.pts[2], g.u2, 1.5 * z), fb = tone(BL, K.bi ?? si, { b: 0.1 });
+  k.part(() => k.tube([c0, S.pts[3], S.pts[4]], [S.ws[2] + 1 * z, S.ws[3], S.ws[4]], R, { fn: (s, u, t) => (s > 0.34 + tri(u / (3.6 * z)) * 0.3 && u > 1.5 * z && u < 15 * z ? fb(s, u, t) : f4(s, u, t)) }), { sep });
+  k.part(() => { const c = add(add(g.neck, g.u2, -4 * z), g.f2, -4.6 * z * w), a = Math.atan2(g.u2[1], g.u2[0]) * (180 / Math.PI);
+    k.ball(c, 8 * z * w, 6.2 * z, R, { a, fn: (uu, v, t) => f4(0, 0, t) }); }, { sep });
+}
+// the hackles: clusters standing off the nape and the spine, up when p.hack; K.mane makes a mane of them
+function hackles(k, K, g, p) {
+  const z = K.z, R = K.R, S = spine(K, g, p), hk = (p.hack || 0) + (K.hackle || 0), M = K.mane || 0;
+  const row = (a, b, wa, wb, n, f, ln) => { for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, q = vlerp(a, b, t), d = unit(a, b), bk = [d[1], -d[0]], w = lerp(wa, wb, t) / 2, base = add(q, bk, w - 1.6 * z), tip = norm(add(bk, [-d[0] * (0.9 - hk * 0.3), -d[1] * (0.9 - hk * 0.3)]));
+    tuft(k, base, tip, (ln + hk * 1.8 * f(t)) * z, 5.4 * z, R, K.si - 1 + (j & 1)); } };
+  row(S.pts[2], S.pts[3], S.ws[2], S.ws[3], 2, (t) => 0.5 + t * 0.3, 1.6 + M);
+  row(S.pts[3], S.pts[4], S.ws[3] + 3 * z, S.ws[4] + 10 * z, 3, () => 1, 3.2 + M * 2.4);
+  row(g.nb, g.headAt, 13 * z, 10 * z, 2, () => 1.1, 3 + M * 2.6);
+}
+function tail(k, K, g, p) {
+  const z = K.z * (K.tailK || 1), R = K.R, tl = p.tl || [128, 6], pts = [add(add(g.hip, g.u1, -2 * K.z), g.f1, -4.4 * K.z)]; let a = tl[0], j = 0;
+  for (const l of [4, 5, 5.5, 5.5, 5, 4.5]) { pts.push(add(pts[pts.length - 1], ray(a), l * z)); a += tl[1] + (tl[2] || 0) * j++; }
+  // the brush: the long hairs of the underside hang off it in clusters
+  for (const [j2, t, s] of [[1, 0.6, 2.6], [2, 0.7, 3.6], [3, 0.8, 3.4], [4, 0.7, 2.6]]) { const d = unit(pts[j2], pts[j2 + 1]), un = shady(d); tuft(k, add(vlerp(pts[j2], pts[j2 + 1], t), un, 2.2 * z), norm(add(un, d)), s * z, 4.6 * z, R, K.si - 2); }
+  const f4 = tone(R, K.si - 1, { hi: 0.74 }), T = K.tailTip;
+  k.tube(pts, [4.4, 6.4, 7.8, 8.2, 7.2, 5, 1.6].map((w) => w * z), R, { fn: (s, u, t) => (T && u > 22 * z ? tone(T, 1)(s, u, t) : f4(s, u, t)) });
+}
+function head(k, K, g, p) {
+  const z = K.z, R = K.R, HS = K.heads || HEADS, pitch = p.head || 'level', H = HS[pitch] || HS.level, rows = (p.jaw && H.open) || H.shut, ed = (EARMAP[pitch] || EARMAP.level)[p.ears || 'fwd'], ES = K.ears || EARS, E = ES[ed];
+  // the neck: thick, carried forward, paler down the throat
+  k.part(() => k.tube([add(g.nb, g.nd, -2.5 * z), add(g.headAt, g.nd, -1 * z)], [(K.neckW ?? 13.5) * z, (K.neckW ?? 13.5) * 0.8 * (H.neck ?? 1) * z], R, { fn: (s, u, t) => (s > 0.4 ? tone(K.BL || R, K.bi ?? K.si, { b: 0.14 })(s, u, t) : tone(R, K.si)(s, u, t)) }), { sep: R[0] });
+  const q = g.headAt, at = (o) => add(q, [o[0] - H.pivot[0], o[1] - H.pivot[1]]);
+  k.part(() => { k.grid(E.f, K.palF, E.fat, at(H.earF)); k.grid(rows, K.pal, H.pivot, q); k.grid((K.earN && K.earN[ed]) || E.n, K.pal, E.at, at(H.earN)); if (K.headOver) K.headOver(k, g, p, at, pitch); }, { sep: R[0] });
+}
+// the track a claw leaves: sm = { c: [x, height] (the middle of the swing), r, a: [from, to] (ray degrees), ky (the
+// arc flattened: seen from the side a rake across the body is a shallow loop) }
+function smear(k, K, p) { const z = K.z, s = p.sm, n = 7, pts = [], ws = []; for (let j = 0; j <= n; j++) { const a = (lerp(s.a[0], s.a[1], j / n) * Math.PI) / 180; pts.push([s.c[0] * z + Math.cos(a) * s.r * z, -s.c[1] * z + Math.sin(a) * s.r * z * (s.ky ?? 1)]); ws.push(lerp(0.6, s.w ?? 5, j / n) * z); } k.smear(pts, ws); }
+
+export function wolfman(k, K, p) {
+  const g = solve(K, p), sep = K.R[0];
+  k.part(() => tail(k, K, g, p), { sep });
+  k.part(() => hackles(k, K, g, p), { sep });
+  arm(k, K, g.armF, true, p);
+  leg(k, K, g.legF, true, p);
+  torso(k, K, g, p);
+  if (K.mid) k.part(() => K.mid(k, g, p), { sep });
+  leg(k, K, g.legN, false, p);
+  head(k, K, g, p);
+  if (K.over) k.part(() => K.over(k, g, p), { sep });
+  arm(k, K, g.armN, false, p);
+  if (p.sm) k.part(() => smear(k, K, p));
+  return g;
+}
