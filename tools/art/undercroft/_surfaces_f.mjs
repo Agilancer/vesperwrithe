@@ -20,7 +20,7 @@ function stones(im, rows, o) { const out = []; for (const r of rows) { let x = r
 
 // clean plaster: three flat tones in broad trowel bands, trowel arcs, a hairline crack or two
 function plaster(im, seed) {
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const band = Math.floor((y + Math.floor(x / 40) * 5 + Math.round(3 * Math.sin(x * Math.PI * 2 / N * 2))) / 18); im.d[y * N + x] = idx(FB, 2 + (hash(band, seed, 3) < 0.15 ? -1 : hash(band, seed, 3) > 0.85 ? 1 : 0)); }
+  im.d.fill(FB[2]);
   for (let k = 0; k < 9; k++) { const cx = hash(k, seed, 4) * N, cy = hash(k, seed, 5) * N, r = 10 + hash(k, seed, 6) * 14, a0 = hash(k, seed, 7) * 6.28; for (let a = 0; a < 1.9; a += 0.04) { const x = cx + Math.cos(a0 + a) * r, y = cy + Math.sin(a0 + a) * r; P(im, x, y, dk(G(im, x, y), a < 1 ? 1 : -1)); } }
   for (let k = 0; k < 2; k++) { let x = hash(k, seed, 8) * N, y = hash(k, seed, 9) * N; for (let s2 = 0; s2 < 40; s2++) { P(im, x, y, FB[1]); x += hash(s2, k + seed, 2) < 0.7 ? 1 : 0; y += hash(s2, k + seed, 3) < 0.5 ? 1 : 0; } }
 }

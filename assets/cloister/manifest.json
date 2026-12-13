@@ -184,38 +184,8 @@
    }
   },
   "surfaces": {
-   "carrara_ashlar": {
-    "title": "Carrara ashlar, grey ribbon veining",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
-   "serpentine_net": {
-    "title": "Serpentine slabs, crazed vein network",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
-   "rose_strata": {
-    "title": "Rose marble, clouded with cream",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
    "belgian_black": {
     "title": "Black Belgian marble, white veins",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
-   "bookmatch_bronze": {
-    "title": "Book-matched slab between bronze rails",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
-   "cracked_ivied_marble": {
-    "title": "Marble blocks split by a fault, ivy in the crack",
     "w": 64,
     "h": 64,
     "kind": "wall"
@@ -232,32 +202,14 @@
     "h": 64,
     "kind": "wall"
    },
-   "quatrefoil_dado": {
-    "title": "Quatrefoil panels, bell and rose bosses",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
    "lily_frieze": {
     "title": "Carved lily frieze between string courses",
     "w": 64,
     "h": 64,
     "kind": "wall"
    },
-   "mossy_weeps": {
-    "title": "Water-stained marble with moss",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
    "fresco_plaster": {
     "title": "Plaster with a faded garland, a patch fallen",
-    "w": 64,
-    "h": 64,
-    "kind": "wall"
-   },
-   "fluted_drums": {
-    "title": "Fluted column shafts in stacked drums",
     "w": 64,
     "h": 64,
     "kind": "wall"
@@ -270,12 +222,6 @@
    },
    "basketweave_inlay": {
     "title": "Black and white marble basketweave, bronze studs",
-    "w": 64,
-    "h": 64,
-    "kind": "floor"
-   },
-   "compass_rose_inlay": {
-    "title": "Compass-rose inlay among lozenge and ring fields",
     "w": 64,
     "h": 64,
     "kind": "floor"
@@ -294,24 +240,6 @@
    },
    "flags_grass": {
     "title": "Crazy flagstones, grass up through the seams",
-    "w": 64,
-    "h": 64,
-    "kind": "floor"
-   },
-   "cracked_mosaic": {
-    "title": "Cracked mosaic with a guilloche band",
-    "w": 64,
-    "h": 64,
-    "kind": "floor"
-   },
-   "wet_slabs": {
-    "title": "Wet slabs, puddles holding the sky",
-    "w": 64,
-    "h": 64,
-    "kind": "floor"
-   },
-   "petals_hex_flags": {
-    "title": "Rose petals drifted on hexagonal flags",
     "w": 64,
     "h": 64,
     "kind": "floor"
@@ -362,6 +290,114 @@
     "title": "Stair lined with rose briars",
     "w": 64,
     "h": 64,
+    "kind": "stair"
+   },
+   "bookmatch_bronze": {
+    "title": "One book-matched slab, a bronze band",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "quatrefoil_dado": {
+    "title": "Carved dado: plinth, panels of three motifs, rail",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "wet_slabs": {
+    "title": "Wet slabs, uneven pools holding the sky",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "petals_hex_flags": {
+    "title": "Hexagonal flags, rose and ivory petals drifted at the joints",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "fluted_drums": {
+    "title": "Fluted shafts, a drum break every 32 px, chipped edges",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "rubble_ashlar_ruin": {
+    "title": "Ruined wall: rubble core with surviving ashlar quoins",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "carrara_ashlar": {
+    "title": "Carrara slabs, long ribbon veins through the joints",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "giallo_slabs": {
+    "title": "Siena yellow slabs, brown ribbon veins through the joints",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rose_strata": {
+    "title": "Rose-beige marble slabs, wide soft diagonal bands",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "serpentine_net": {
+    "title": "Serpentine slabs, pale mottled veins on dark green",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "compass_rose_inlay": {
+    "title": "One great compass rose of many marbles on plain flags",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "bell_medallion_floor": {
+    "title": "A bronze bell in a laurel ring, once on plain flags",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "cracked_ivied_marble": {
+    "title": "Marble slabs split by two faults, ivy from the sill and the crack",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mossy_weeps": {
+    "title": "Damp marble slabs, weeping streaks and moss of every length",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cracked_mosaic": {
+    "title": "Mosaic roundel in 4 px tesserae, offset rows, a fault through it",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ruined_rafters": {
+    "title": "Broken roof timbers against the night, tiles clinging in patches",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "memorial_tablets": {
+    "title": "Marble wall with memorial tablets of every size",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "stair_travertine_cracked": {
+    "title": "Cracked travertine steps, each tread weathered differently",
+    "w": 128,
+    "h": 128,
     "kind": "stair"
    }
   },
@@ -486,36 +522,6 @@
     ],
     "chain": false
    },
-   "bead_architrave": {
-    "title": "Architrave, fasciae and bead-and-reel",
-    "h": 18,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
-   "attic_base": {
-    "title": "Attic column base",
-    "h": 20,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
    "buttress_stages": {
     "title": "Buttress stages with weatherings",
     "h": 36,
@@ -576,36 +582,6 @@
     ],
     "chain": false
    },
-   "dogtooth_band": {
-    "title": "Dogtooth band",
-    "h": 14,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
-   "votive_niches": {
-    "title": "Votive niches with lamps",
-    "h": 28,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
    "basin_gadroons": {
     "title": "Basin rim with gadroons",
     "h": 24,
@@ -636,21 +612,6 @@
     ],
     "chain": false
    },
-   "wisteria_trunk": {
-    "title": "Wisteria trunk with racemes",
-    "h": 28,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
    "fern_rock": {
     "title": "Rock shelf hung with ferns",
     "h": 30,
@@ -666,39 +627,9 @@
     ],
     "chain": false
    },
-   "rose_lattice": {
-    "title": "Rose lattice on posts",
-    "h": 32,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
    "chained_planter": {
     "title": "Hanging bronze planter",
     "h": 22,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": true
-   },
-   "wind_chimes": {
-    "title": "Rail of hung bell chimes",
-    "h": 34,
     "frames": [
      "l",
      "m",
@@ -741,53 +672,8 @@
     ],
     "chain": true
    },
-   "bronze_lattice_deck": {
-    "title": "Cast bronze lattice deck",
-    "h": 16,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": true
-   },
-   "pantile_eaves": {
-    "title": "Pantile eaves",
-    "h": 24,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
    "stepping_stones": {
     "title": "Mossy stepping stones",
-    "h": 18,
-    "frames": [
-     "l",
-     "m",
-     "a",
-     "c",
-     "r",
-     "s",
-     "l2",
-     "r2"
-    ],
-    "chain": false
-   },
-   "inscription_lintel": {
-    "title": "Lintel with an incised inscription",
     "h": 18,
     "frames": [
      "l",
@@ -815,6 +701,306 @@
      "r2"
     ],
     "chain": false
+   },
+   "wisteria_trunk": {
+    "title": "Wisteria trunk, leaves and a short fringe",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bell_flower_rail": {
+    "title": "Bronze rail cast with bell-flowers",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bronze_lily_plate": {
+    "title": "Cast bronze plate, lily roundels",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "pantile_eaves": {
+    "title": "Barrel pantiles in section, lapped",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "quatrefoil_screen": {
+    "title": "Pierced quatrefoil screen",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "votive_niches": {
+    "title": "Niches with bronze oil lamps",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "inscription_lintel": {
+    "title": "Lintel inscribed MEMENTO VIVERE",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ogee_cornice": {
+    "title": "Ogee cornice with leaf-and-tongue",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "stepped_cyma": {
+    "title": "Stepped cyma recta",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cable_roll": {
+    "title": "Roll moulding with cable twist",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "well_ring_curb": {
+    "title": "Well curb of wedge voussoirs",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "slat_bench": {
+    "title": "Slatted arbour bench",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "coping_wall": {
+    "title": "Garden wall with clay coping",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "faggot_walk": {
+    "title": "Brushwood faggot walk on chains",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "urn_dado": {
+    "title": "Dado carved with urns in relief",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pilaster_ivy": {
+    "title": "Pilasters hung with ivy",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "beam_ends_lilies": {
+    "title": "Oak beam on corbels, ends carved as lilies",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ringed_threshold": {
+    "title": "Moonstone threshold",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cistern_cover": {
+    "title": "Cistern cover with drain slots and rings",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lead_glass_deck": {
+    "title": "Leaded glass pane in a marble frame",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
    }
   },
   "bgobj": {
@@ -831,12 +1017,12 @@
    "weeping_muse": {
     "title": "Veiled weeping muse on a stepped plinth",
     "w": 112,
-    "h": 228,
+    "h": 243,
     "anchor": [
      56,
-     228
+     243
     ],
-    "strakers": 3.56
+    "strakers": 3.8
    },
    "ruined_arcade": {
     "title": "Ruined arcade of five bays under ivy and a fig",
@@ -851,12 +1037,12 @@
    "tiered_fountain": {
     "title": "Three-tier fountain with a 110 px basin",
     "w": 111,
-    "h": 202,
+    "h": 204,
     "anchor": [
      55,
-     202
+     204
     ],
-    "strakers": 3.16
+    "strakers": 3.19
    },
    "mausoleum_front": {
     "title": "Pedimented mausoleum front with bronze doors",
@@ -890,23 +1076,23 @@
    },
    "rose_arbour": {
     "title": "Oak and marble rose arbour with a bench",
-    "w": 196,
-    "h": 213,
+    "w": 152,
+    "h": 139,
     "anchor": [
-     98,
-     213
+     76,
+     139
     ],
-    "strakers": 3.33
+    "strakers": 2.17
    },
    "marble_stair": {
     "title": "Broad marble stair with urned newels and balustrade",
-    "w": 202,
-    "h": 138,
+    "w": 179,
+    "h": 140,
     "anchor": [
-     101,
-     138
+     89,
+     140
     ],
-    "strakers": 2.16
+    "strakers": 2.19
    },
    "chapter_portal": {
     "title": "Five-order Romanesque portal with bronze doors",
@@ -930,23 +1116,23 @@
    },
    "cypress_grove": {
     "title": "Three cypresses, a yew and a marble bench",
-    "w": 191,
+    "w": 195,
     "h": 302,
     "anchor": [
-     95,
+     97,
      302
     ],
     "strakers": 4.72
    },
    "wisteria_arbor": {
     "title": "Marble and oak pergola curtained in wisteria",
-    "w": 349,
-    "h": 191,
+    "w": 341,
+    "h": 184,
     "anchor": [
-     174,
-     191
+     170,
+     184
     ],
-    "strakers": 2.98
+    "strakers": 2.88
    },
    "caryatid_porch": {
     "title": "Porch of two draped maidens under a pediment",
@@ -981,12 +1167,12 @@
    "great_urn": {
     "title": "Gadrooned urn on a pedestal with garlands",
     "w": 112,
-    "h": 106,
+    "h": 112,
     "anchor": [
      56,
-     106
+     112
     ],
-    "strakers": 1.66
+    "strakers": 1.75
    },
    "exedra": {
     "title": "Marble exedra bench before a statue niche",
@@ -1051,32 +1237,32 @@
    "dovecote": {
     "title": "Round stone dovecote with a verdigris cone",
     "w": 125,
-    "h": 244,
+    "h": 236,
     "anchor": [
      62,
-     244
+     236
     ],
-    "strakers": 3.81
+    "strakers": 3.69
    },
    "ancient_yew": {
     "title": "Vast fluted yew with a marble ring bench",
-    "w": 288,
-    "h": 243,
+    "w": 327,
+    "h": 250,
     "anchor": [
-     144,
-     243
+     163,
+     250
     ],
-    "strakers": 3.8
+    "strakers": 3.91
    },
    "weeping_willow": {
     "title": "Great weeping willow",
-    "w": 245,
-    "h": 276,
+    "w": 315,
+    "h": 281,
     "anchor": [
-     122,
-     276
+     157,
+     281
     ],
-    "strakers": 4.31
+    "strakers": 4.39
    },
    "buried_head": {
     "title": "Colossal head sunk to the neck in earth and ivy",
@@ -1091,12 +1277,12 @@
    "lily_pool": {
     "title": "Long lily pool with a moulded coping and urned piers",
     "w": 400,
-    "h": 120,
+    "h": 141,
     "anchor": [
      200,
-     120
+     141
     ],
-    "strakers": 1.88
+    "strakers": 2.2
    },
    "reader_pulpit": {
     "title": "Corbelled reading pulpit with a bronze book and a wall stair",
@@ -1133,14 +1319,14 @@
    },
    "garden_bench": {
     "title": "Marble garden bench with a trefoil-pierced back",
-    "w": 56,
-    "h": 39,
+    "w": 60,
+    "h": 43,
     "at": "floor",
     "anchor": [
-     28,
-     39
+     30,
+     43
     ],
-    "strakers": 0.61
+    "strakers": 0.67
    },
    "rose_arch": {
     "title": "Rose arch on timber posts",
@@ -1200,36 +1386,36 @@
    },
    "pricket_stand": {
     "title": "Iron pricket stand of votive candles",
-    "w": 37,
-    "h": 55,
+    "w": 42,
+    "h": 56,
     "flames": [
      [
       6,
       3
      ],
      [
-      13,
+      14,
       0
      ],
      [
-      20,
+      22,
       4
      ],
      [
-      27,
+      30,
       1
      ],
      [
-      33,
+      37,
       6
      ]
     ],
     "at": "floor",
     "anchor": [
-     18,
-     55
+     21,
+     56
     ],
-    "strakers": 0.86
+    "strakers": 0.88
    },
    "holy_stoup": {
     "title": "Marble water stoup on a turned stem",
@@ -1245,13 +1431,13 @@
    "stone_lectern": {
     "title": "Stone reading lectern with an open book",
     "w": 34,
-    "h": 35,
+    "h": 47,
     "at": "floor",
     "anchor": [
      17,
-     35
+     47
     ],
-    "strakers": 0.55
+    "strakers": 0.73
    },
    "amphora_stand": {
     "title": "Marble amphora in a bronze tripod",
@@ -1321,14 +1507,14 @@
    },
    "sleeping_hound": {
     "title": "Marble greyhound asleep on a slab",
-    "w": 52,
-    "h": 22,
+    "w": 55,
+    "h": 29,
     "at": "floor",
     "anchor": [
-     26,
-     22
+     27,
+     29
     ],
-    "strakers": 0.34
+    "strakers": 0.45
    },
    "pruning_ladder": {
     "title": "Tall pruning ladder",
@@ -1365,14 +1551,14 @@
    },
    "prie_dieu": {
     "title": "Oak prie-dieu with a book on its shelf",
-    "w": 35,
-    "h": 37,
+    "w": 43,
+    "h": 41,
     "at": "floor",
     "anchor": [
-     17,
-     37
+     21,
+     41
     ],
-    "strakers": 0.58
+    "strakers": 0.64
    },
    "rose_standard": {
     "title": "Standard rose in a clay pot",
@@ -1409,20 +1595,20 @@
    },
    "candle_arm": {
     "title": "Bronze candle arm with socket and drip pan",
-    "w": 27,
-    "h": 36,
+    "w": 31,
+    "h": 34,
     "flames": [
      [
-      20,
+      23,
       0
      ]
     ],
     "at": "wall",
     "anchor": [
-     13,
-     36
+     15,
+     34
     ],
-    "strakers": 0.56
+    "strakers": 0.53
    },
    "pitch_torch": {
     "title": "Pitch-wrapped torch in an iron holder",
@@ -1566,17 +1752,17 @@
    },
    "globe_lamp": {
     "title": "Glass oil lamp in a bronze cradle",
-    "w": 22,
+    "w": 24,
     "h": 52,
     "flames": [
      [
-      11,
-      33
+      12,
+      34
      ]
     ],
     "at": "ceil",
     "anchor": [
-     11,
+     12,
      52
     ],
     "strakers": 0.81
@@ -1606,13 +1792,13 @@
    "wisteria_raceme": {
     "title": "Five long wisteria racemes on a bough",
     "w": 45,
-    "h": 74,
+    "h": 50,
     "at": "ceil",
     "anchor": [
      22,
-     74
+     50
     ],
-    "strakers": 1.16
+    "strakers": 0.78
    },
    "rose_swag": {
     "title": "Garland of ivy and roses on two hooks",
@@ -1895,61 +2081,41 @@
    },
    "votive_slab": {
     "title": "Votive slab with five glass cups of candles",
-    "w": 46,
+    "w": 48,
     "h": 24,
     "flames": [
      [
-      8,
-      0
-     ],
-     [
-      16,
-      1
-     ],
-     [
-      24,
+      17,
       2
      ],
      [
-      33,
+      35,
       2
-     ],
-     [
-      41,
-      0
      ]
     ],
     "at": "floor",
     "anchor": [
-     23,
+     24,
      24
     ],
     "strakers": 0.38
    },
    "brazier": {
     "title": "Bronze tripod brazier of coals",
-    "w": 40,
-    "h": 39,
+    "w": 44,
+    "h": 57,
     "flames": [
      [
-      20,
-      1
-     ],
-     [
-      13,
-      1
-     ],
-     [
-      27,
-      1
+      22,
+      2
      ]
     ],
     "at": "floor",
     "anchor": [
-     20,
-     39
+     22,
+     57
     ],
-    "strakers": 0.61
+    "strakers": 0.89
    },
    "garden_pump": {
     "title": "Cast-iron pitcher pump on a slab with a bucket",
@@ -1975,11 +2141,11 @@
    },
    "olive_tub": {
     "title": "Gnarled olive tree in a hooped tub",
-    "w": 46,
+    "w": 48,
     "h": 84,
     "at": "floor",
     "anchor": [
-     23,
+     24,
      84
     ],
     "strakers": 1.31
@@ -2112,13 +2278,13 @@
    "knight_sarcophagus": {
     "title": "Marble tomb chest with weeping monks and a knight effigy",
     "w": 184,
-    "h": 82,
+    "h": 64,
     "at": "floor",
     "anchor": [
      92,
-     82
+     64
     ],
-    "strakers": 1.28
+    "strakers": 1
    },
    "tiered_fountain": {
     "title": "Three-tier court fountain with a bronze lily",
@@ -2158,14 +2324,14 @@
    "windlass_well": {
     "title": "Stone well with a bronze windlass under a shingled roof and bell",
     "w": 144,
-    "h": 168,
+    "h": 158,
     "at": "floor",
     "layer": "back",
     "anchor": [
      72,
-     168
+     158
     ],
-    "strakers": 2.63
+    "strakers": 2.47
    },
    "arcade_bay": {
     "title": "Bay of the arcade: coupled columns, two round arches, parapet and oculus",
@@ -2206,26 +2372,26 @@
    "lily_pool": {
     "title": "Pool of lilies with reeds, irises and a stone frog",
     "w": 216,
-    "h": 99,
+    "h": 96,
     "at": "floor",
     "layer": "back",
     "anchor": [
      108,
-     99
+     96
     ],
-    "strakers": 1.55
+    "strakers": 1.5
    },
    "canopy_tomb": {
     "title": "Canopied altar tomb of a lady, with cusped arches and pinnacles",
-    "w": 176,
-    "h": 196,
+    "w": 177,
+    "h": 200,
     "at": "floor",
     "layer": "back",
     "anchor": [
      88,
-     196
+     200
     ],
-    "strakers": 3.06
+    "strakers": 3.13
    },
    "calvary_cross": {
     "title": "Stone calvary cross on three steps with climbing roses",
@@ -2262,6 +2428,643 @@
     "strakers": 3.25
    }
   },
-  "extras": {}
+  "extras": {
+   "crack_hair": {
+    "title": "hairline crack in marble",
+    "w": 15,
+    "h": 39,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "crack_star": {
+    "title": "impact star crack",
+    "w": 24,
+    "h": 23,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "crack_floor": {
+    "title": "slab crack across the flags",
+    "w": 35,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ivy_climb": {
+    "title": "ivy climbing a wall",
+    "w": 18,
+    "h": 46,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "ivy_joint": {
+    "title": "ivy running along a joint",
+    "w": 44,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ivy_hang": {
+    "title": "ivy hanging from the coping",
+    "w": 22,
+    "h": 42,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "moss_patch": {
+    "title": "moss patch",
+    "w": 30,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "damp_rise": {
+    "title": "rising damp and salt line",
+    "w": 40,
+    "h": 26,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "lichen": {
+    "title": "lichen rosettes",
+    "w": 23,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "petals": {
+    "title": "scattered rose petals",
+    "w": 40,
+    "h": 10,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "leaves": {
+    "title": "fallen leaves",
+    "w": 38,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "weep_water": {
+    "title": "water weeping from a joint",
+    "w": 16,
+    "h": 43,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "weep_bronze": {
+    "title": "verdigris running from a bronze nail",
+    "w": 9,
+    "h": 37,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "droppings": {
+    "title": "bird droppings",
+    "w": 16,
+    "h": 10,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     8,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "feathers": {
+    "title": "grey feathers",
+    "w": 21,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "chip_corner": {
+    "title": "chipped block corner",
+    "w": 17,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "moss_joint": {
+    "title": "moss-filled joint",
+    "w": 48,
+    "h": 7,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     24,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "puddle": {
+    "title": "puddle with the moon in it",
+    "w": 44,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "web_corner": {
+    "title": "cobweb corner",
+    "w": 29,
+    "h": 29,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "web_torn": {
+    "title": "torn cobweb with a cocoon",
+    "w": 31,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "bell_scratch": {
+    "title": "a bell scratched in the marble",
+    "w": 18,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "efflorescence": {
+    "title": "salt bloom at the wall foot",
+    "w": 36,
+    "h": 7,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "snail": {
+    "title": "snail and its silver trail",
+    "w": 20,
+    "h": 9,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "rose_cane": {
+    "title": "thorny rose cane with two roses",
+    "w": 31,
+    "h": 32,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "cap_scroll": {
+    "title": "ledge end cap with a carved scroll",
+    "w": 30,
+    "h": 20,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "cap_chamfer": {
+    "title": "broken ledge end with dentils and ivy",
+    "w": 28,
+    "h": 17,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "plinth_moulding": {
+    "title": "base moulding run: plinth, torus, scotia",
+    "w": 64,
+    "h": 24,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     32,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "skirting": {
+    "title": "panelled marble skirting",
+    "w": 96,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     48,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "arch_frame": {
+    "title": "pointed-arch doorway frame",
+    "w": 64,
+    "h": 88,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     32,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "lintel": {
+    "title": "doorway lintel with a carved bell and lilies",
+    "w": 80,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     40,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "springer": {
+    "title": "arch springer on its impost",
+    "w": 40,
+    "h": 44,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "strap_set": {
+    "title": "bronze door strap hinges, lock plate and ring",
+    "w": 42,
+    "h": 60,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     21,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "balustrade_post": {
+    "title": "balustrade end post with rail and baluster",
+    "w": 32,
+    "h": 48,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "newel": {
+    "title": "stair newel with a bronze acorn",
+    "w": 18,
+    "h": 60,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     9,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "string_course": {
+    "title": "string course of carved lilies",
+    "w": 96,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "corbel": {
+    "title": "acanthus corbel",
+    "w": 22,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "col_acanthus": {
+    "title": "fluted column with an acanthus capital",
+    "w": 40,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "col_cluster": {
+    "title": "clustered slender shaft with stiff-leaf capital",
+    "w": 30,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "col_broken_ivy": {
+    "title": "broken shaft wound with ivy, a drum fallen by it",
+    "w": 49,
+    "h": 97,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     97
+    ],
+    "strakers": 1.52
+   },
+   "col_spiral": {
+    "title": "twisted spiral column",
+    "w": 32,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "pier_niche": {
+    "title": "square pier with a pointed niche and urn",
+    "w": 44,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "col_banded": {
+    "title": "column hooped with verdigris-stained bronze bands",
+    "w": 34,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "torch_pitch": {
+    "title": "wall torch: a rope-wrapped pitch head on a bronze bracket",
+    "w": 19,
+    "h": 42,
+    "flames": [
+     [
+      12,
+      2
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "brazier_coals": {
+    "title": "standing bronze brazier heaped with coals",
+    "w": 36,
+    "h": 48,
+    "flames": [
+     [
+      12,
+      0
+     ],
+     [
+      18,
+      -3
+     ],
+     [
+      24,
+      0
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "lantern_hook": {
+    "title": "lantern hung from a wall hook",
+    "w": 26,
+    "h": 40,
+    "flames": [
+     [
+      20,
+      26
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sconce_candle": {
+    "title": "lily-plate sconce with a candle in its socket",
+    "w": 20,
+    "h": 25,
+    "flames": [
+     [
+      14,
+      0
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "lamp_garden": {
+    "title": "garden lamp standard with a bell-hooded lamp",
+    "w": 26,
+    "h": 87,
+    "flames": [
+     [
+      13,
+      16
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "votive_tray": {
+    "title": "votive tray of red glass cups",
+    "w": 34,
+    "h": 16,
+    "flames": [
+     [
+      5,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      0
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     16
+    ],
+    "strakers": 0.25
+   }
+  }
  }
 }
