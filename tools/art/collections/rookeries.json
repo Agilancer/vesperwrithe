@@ -16,5 +16,9 @@
     "06c"
   ],
   "profile": "2 6 5 8 7 4 3 2",
-  "detail": "Use hooked beaks and crossed timber braces. Let bright scraps of washing overlap the plaster."
+  "detail": "Use hooked beaks and crossed timber braces. Let bright scraps of washing overlap the plaster.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/horn rubble/stone moss/stone curtain/plum grille/iron plate/iron glass/glass reeds/ragB slate/stone",
+  "revision": "exposed-lath",
+  "focus": "roof"
 }
