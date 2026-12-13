@@ -89,3 +89,8 @@ export function suit(img, cx, y, o = {}) { const sh = new Shape(img.w, img.h), M
 export function anvil(img, x, y, o = {}) { const w = o.w ?? 30, sh = new Shape(img.w, img.h), h = 14;
   sh.poly([[x - 8, y - h + 2], [x + 2, y - h], [x + w - 6, y - h], [x + w - 2, y - h + 1], [x + w - 2, y - h + 5], [x + w - 8, y - h + 6], [x + w - 10, y - h + 8], [x + w - 10, y - 4], [x + w - 6, y], [x + 5, y], [x + 9, y - 4], [x + 9, y - h + 8], [x + 2, y - h + 5], [x - 6, y - h + 5]], 1);
   render(img, sh, { 1: bx(I, 3, { hi: 2 }) }); img.hline(x + 3, x + w - 5, y - h, I[5]); img.px(x + w - 2, y - h + 1, I[4]); img.px(x + w - 12, y - h + 3, I[1]); img.px(x + w - 11, y - h + 3, I[1]); }
+// a bell turned on the lathe: crown at y, h tall, rim half-width hw; lit east; a lip band and a clapper
+export function bigBell(img, cx, y, h, hw, R = BR, o = {}) { const sh = new Shape(img.w, img.h), k = h / 60, j = hw / 28;
+  sh.turn(cx, [[y, 5 * j], [y + 6 * k, 8 * j], [y + 14 * k, 11 * j], [y + 32 * k, 15 * j], [y + 46 * k, 21 * j], [y + 54 * k, 26 * j], [y + h, hw]], 1); render(img, sh, { 1: cy(R, o.b ?? 3) });
+  for (let x = cx - Math.round(hw); x < cx + hw; x++) { for (const [dy, t] of [[h - 6 * k, 1], [h - 5 * k, 5], [h - 4 * k, 2], [h - 2 * k, 1]]) if (img.a(x, Math.round(y + dy))) img.px(x, Math.round(y + dy), idx(R, t)); }
+  for (const f of [0.38, 0.46]) for (let x = cx - Math.round(hw); x < cx + hw; x++) { const yy = Math.round(y + h * f); if (img.a(x, yy) && Math.abs(x - cx) < (f * 21 + 6) * j) img.px(x, yy, idx(R, 1)); } }
