@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "hide-swag-1": {
+      "x": 1060,
+      "y": 128,
+      "w": 102,
+      "h": 68,
+      "ox": 51,
+      "oy": 68,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-sign-2": {
+      "x": 708,
+      "y": 128,
+      "w": 90,
+      "h": 76,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-pendant-3": {
+      "x": 1266,
+      "y": 128,
+      "w": 78,
+      "h": 67,
+      "ox": 39,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-standard-4": {
+      "x": 158,
+      "y": 128,
+      "w": 78,
+      "h": 85,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shelf-5": {
+      "x": 1608,
+      "y": 128,
+      "w": 90,
+      "h": 56,
+      "ox": 45,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-wheel-6": {
+      "x": 330,
+      "y": 128,
+      "w": 90,
+      "h": 80,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-screen-7": {
+      "x": 799,
+      "y": 128,
+      "w": 78,
+      "h": 76,
+      "ox": 39,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-triptych-8": {
+      "x": 768,
+      "y": 0,
+      "w": 102,
+      "h": 101,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shutter-9": {
+      "x": 1163,
+      "y": 128,
+      "w": 102,
+      "h": 68,
+      "ox": 51,
+      "oy": 68,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-chime-10": {
+      "x": 1698,
+      "y": 0,
+      "w": 90,
+      "h": 89,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-swag-11": {
+      "x": 1699,
+      "y": 128,
+      "w": 78,
+      "h": 56,
+      "ox": 39,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-sign-12": {
+      "x": 0,
+      "y": 128,
+      "w": 78,
+      "h": 86,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-pendant-13": {
+      "x": 421,
+      "y": 128,
+      "w": 90,
+      "h": 79,
+      "ox": 45,
+      "oy": 79,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-standard-14": {
+      "x": 969,
+      "y": 128,
+      "w": 90,
+      "h": 70,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shelf-15": {
+      "x": 1158,
+      "y": 0,
+      "w": 78,
+      "h": 96,
+      "ox": 39,
+      "oy": 96,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-wheel-16": {
+      "x": 605,
+      "y": 128,
+      "w": 102,
+      "h": 77,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-screen-17": {
+      "x": 1426,
+      "y": 128,
+      "w": 102,
+      "h": 64,
+      "ox": 51,
+      "oy": 64,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-triptych-18": {
+      "x": 878,
+      "y": 128,
+      "w": 90,
+      "h": 74,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shutter-19": {
+      "x": 1529,
+      "y": 128,
+      "w": 78,
+      "h": 57,
+      "ox": 39,
+      "oy": 57,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-chime-20": {
+      "x": 79,
+      "y": 128,
+      "w": 78,
+      "h": 86,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-swag-21": {
+      "x": 237,
+      "y": 128,
+      "w": 92,
+      "h": 83,
+      "ox": 46,
+      "oy": 83,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-sign-22": {
+      "x": 1427,
+      "y": 0,
+      "w": 92,
+      "h": 92,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-pendant-23": {
+      "x": 1520,
+      "y": 0,
+      "w": 80,
+      "h": 91,
+      "ox": 40,
+      "oy": 91,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-standard-24": {
+      "x": 85,
+      "y": 0,
+      "w": 104,
+      "h": 118,
+      "ox": 52,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shelf-25": {
+      "x": 578,
+      "y": 0,
+      "w": 104,
+      "h": 111,
+      "ox": 52,
+      "oy": 111,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-wheel-26": {
+      "x": 1237,
+      "y": 0,
+      "w": 92,
+      "h": 96,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-screen-27": {
+      "x": 1345,
+      "y": 128,
+      "w": 80,
+      "h": 66,
+      "ox": 40,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-triptych-28": {
+      "x": 1077,
+      "y": 0,
+      "w": 80,
+      "h": 97,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shutter-29": {
+      "x": 512,
+      "y": 128,
+      "w": 92,
+      "h": 78,
+      "ox": 46,
+      "oy": 78,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-chime-30": {
+      "x": 1789,
+      "y": 0,
+      "w": 92,
+      "h": 87,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-swag-31": {
+      "x": 299,
+      "y": 0,
+      "w": 84,
+      "h": 112,
+      "ox": 42,
+      "oy": 112,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-sign-32": {
+      "x": 190,
+      "y": 0,
+      "w": 108,
+      "h": 113,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-pendant-33": {
+      "x": 871,
+      "y": 0,
+      "w": 108,
+      "h": 101,
+      "ox": 54,
+      "oy": 101,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-standard-34": {
+      "x": 1601,
+      "y": 0,
+      "w": 96,
+      "h": 91,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shelf-35": {
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 127,
+      "ox": 42,
+      "oy": 127,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-wheel-36": {
+      "x": 683,
+      "y": 0,
+      "w": 84,
+      "h": 105,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-screen-37": {
+      "x": 980,
+      "y": 0,
+      "w": 96,
+      "h": 100,
+      "ox": 48,
+      "oy": 100,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-triptych-38": {
+      "x": 1330,
+      "y": 0,
+      "w": 96,
+      "h": 95,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "hide-shutter-39": {
+      "x": 384,
+      "y": 0,
+      "w": 84,
+      "h": 112,
+      "ox": 42,
+      "oy": 112,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "hide-chime-40": {
+      "x": 469,
+      "y": 0,
+      "w": 108,
+      "h": 112,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}

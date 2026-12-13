@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "hide-gallery-1": {
+      "x": 929,
+      "y": 0,
+      "w": 154,
+      "h": 223,
+      "ox": 77,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-pavilion-2": {
+      "x": 738,
+      "y": 256,
+      "w": 238,
+      "h": 200,
+      "ox": 119,
+      "oy": 200,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-crossing-3": {
+      "x": 1061,
+      "y": 480,
+      "w": 128,
+      "h": 157,
+      "ox": 64,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-tower-4": {
+      "x": 1084,
+      "y": 0,
+      "w": 214,
+      "h": 223,
+      "ox": 107,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-court-5": {
+      "x": 1299,
+      "y": 0,
+      "w": 142,
+      "h": 223,
+      "ox": 71,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-gallery-6": {
+      "x": 454,
+      "y": 480,
+      "w": 238,
+      "h": 166,
+      "ox": 119,
+      "oy": 166,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-pavilion-7": {
+      "x": 394,
+      "y": 256,
+      "w": 128,
+      "h": 219,
+      "ox": 64,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-crossing-8": {
+      "x": 1498,
+      "y": 256,
+      "w": 262,
+      "h": 185,
+      "ox": 131,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-tower-9": {
+      "x": 1442,
+      "y": 0,
+      "w": 154,
+      "h": 223,
+      "ox": 77,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-court-10": {
+      "x": 693,
+      "y": 480,
+      "w": 238,
+      "h": 166,
+      "ox": 119,
+      "oy": 166,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-gallery-11": {
+      "x": 932,
+      "y": 480,
+      "w": 128,
+      "h": 160,
+      "ox": 64,
+      "oy": 160,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-pavilion-12": {
+      "x": 523,
+      "y": 256,
+      "w": 214,
+      "h": 205,
+      "ox": 107,
+      "oy": 205,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-crossing-13": {
+      "x": 1597,
+      "y": 0,
+      "w": 142,
+      "h": 223,
+      "ox": 71,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-tower-14": {
+      "x": 0,
+      "y": 256,
+      "w": 238,
+      "h": 223,
+      "ox": 119,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-court-15": {
+      "x": 1106,
+      "y": 256,
+      "w": 128,
+      "h": 188,
+      "ox": 64,
+      "oy": 188,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-gallery-16": {
+      "x": 1235,
+      "y": 256,
+      "w": 262,
+      "h": 188,
+      "ox": 131,
+      "oy": 188,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-pavilion-17": {
+      "x": 239,
+      "y": 256,
+      "w": 154,
+      "h": 223,
+      "ox": 77,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-crossing-18": {
+      "x": 215,
+      "y": 480,
+      "w": 238,
+      "h": 169,
+      "ox": 119,
+      "oy": 169,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-tower-19": {
+      "x": 977,
+      "y": 256,
+      "w": 128,
+      "h": 191,
+      "ox": 64,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-court-20": {
+      "x": 0,
+      "y": 480,
+      "w": 214,
+      "h": 174,
+      "ox": 107,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-gallery-21": {
+      "x": 392,
+      "y": 0,
+      "w": 142,
+      "h": 237,
+      "ox": 71,
+      "oy": 237,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-pavilion-22": {
+      "x": 690,
+      "y": 0,
+      "w": 238,
+      "h": 232,
+      "ox": 119,
+      "oy": 232,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-crossing-23": {
+      "x": 263,
+      "y": 0,
+      "w": 128,
+      "h": 251,
+      "ox": 64,
+      "oy": 251,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 262,
+      "h": 255,
+      "ox": 131,
+      "oy": 255,
+      "at": "floor",
+      "depth": 1
+    },
+    "hide-court-25": {
+      "x": 535,
+      "y": 0,
+      "w": 154,
+      "h": 237,
+      "ox": 77,
+      "oy": 237,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
