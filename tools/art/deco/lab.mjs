@@ -3,6 +3,7 @@
 // brick, a stuffed crocodile hung from the vault. Bronze and verdigris (E.bronze, E.verdigris), glass, iron, oak.
 // One light, upper right, as the tileset.
 import { decoPack } from './_kit.mjs';
+import { MORE } from './_lab_more.mjs';
 import { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, candle, planks, flatBook, glassVessel, idx, E, Z, HP, lerp, hash, archD } from './_brush.mjs';
 
 const Bz = E.bronze, VG = [E.verdigris[0], HP.verdigris[0], E.verdigris[2], HP.verdigris[1], HP.verdigris[2]], GL = E.glass, GR = E.glassR, GG = E.glassG, I = E.iron, Wd = E.wood, Hh = E.hall, WX = E.wax, B = Z.bone, FL = E.flame, Rg = Z.ragB, OL = Bz[0];
@@ -216,4 +217,5 @@ export const bake = () => decoPack([
   { k: 'driedThings', at: 'ceil', paint: driedThings },
   { k: 'spill', at: 'floor', layer: 'front', paint: spill },
   { k: 'ritualCandles', at: 'floor', layer: 'front', paint: ritualCandles, weight: 0.6 },
-], { density: { floor: 14, wall: 5, ceil: 2, front: 2 } });
+  ...MORE,
+], { density: { floor: 14, wall: 6, ceil: 2, front: 4 } });
