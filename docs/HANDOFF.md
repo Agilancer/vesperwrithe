@@ -927,3 +927,11 @@ ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/colle
 * Walls — yew_rubble, yew_glazed, yew_lacing, yew_rivets, yew_weir, yew_grates, yew_lattice, yew_choir, yew_memory, yew_seals, yew_clinker, yew_tracery, yew_diamonds, yew_pilasters, yew_studs, yew_trellis, yew_scales, yew_courses, yew_festoon, yew_mosaic
 * Props — yew_post (floor), yew_pack (floor), yew_copse (floor), yew_fall (floor), yew_cairn (floor), yew_axle (floor), yew_steps (floor), yew_store (floor), yew_ruin (floor), yew_stakes (floor), yew_milestone (floor), yew_sheaves (floor), yew_perch (floor), yew_fork (floor), yew_fence (floor), yew_arch (floor), yew_thicket (floor), yew_toll (floor), yew_roots (floor), yew_burden (floor)
 * Ledges q0–q19 — yew_console, yew_fretwork, yew_scallop, yew_cradle, yew_comb, yew_keystone, yew_arcade, yew_tassel, yew_beams, yew_lattice, yew_corbel, yew_inlay, yew_ribs, yew_chains, yew_seal, yew_balusters, yew_apron, yew_bridge, yew_vault, yew_pendants
+
+### Gallowswood — Blighted Wood (`woods6`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/woods6.png` and `woods6.json`. Source profile in `tools/art/collections/woods6.json`. Leave broken thorn forks above the charcoal. Restrict heat to a few exposed edges of the clamps.
+
+* Walls — thorn_rubble, thorn_glazed, thorn_lacing, thorn_rivets, thorn_weir, thorn_grates, thorn_lattice, thorn_choir, thorn_memory, thorn_seals, thorn_clinker, thorn_tracery, thorn_diamonds, thorn_pilasters, thorn_studs, thorn_trellis, thorn_scales, thorn_courses, thorn_festoon, thorn_mosaic
+* Props — thorn_post (floor), thorn_pack (floor), thorn_copse (floor), thorn_fall (floor), thorn_cairn (floor), thorn_axle (floor), thorn_steps (floor), thorn_store (floor), thorn_ruin (floor), thorn_stakes (floor), thorn_milestone (floor), thorn_sheaves (floor), thorn_perch (floor), thorn_fork (floor), thorn_fence (floor), thorn_arch (floor), thorn_thicket (floor), thorn_toll (floor), thorn_roots (floor), thorn_burden (floor)
+* Ledges q0–q19 — thorn_console, thorn_fretwork, thorn_scallop, thorn_cradle, thorn_comb, thorn_keystone, thorn_arcade, thorn_tassel, thorn_beams, thorn_lattice, thorn_corbel, thorn_inlay, thorn_ribs, thorn_chains, thorn_seal, thorn_balusters, thorn_apron, thorn_bridge, thorn_vault, thorn_pendants
