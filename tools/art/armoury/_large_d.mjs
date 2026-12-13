@@ -80,22 +80,21 @@ function stoveCauldron() { const w = 116, h = 126, img = new Img(w, h), flames =
   block(img, 92, 112, 14, 12, I, 3); rod(img, 92, 112, 106, 108, I, 3, 2);
   return { img: done(img), flames }; }
 
-function stoneLion() { const w = 130, h = 116, img = new Img(w, h), R = MA;
-  block(img, 4, 98, 122, 18, St, 3); ashlar(img, 5, 99, 120, 17, { seed: 15, ch: 8, bw: 20 }); block(img, 8, 92, 114, 8, St, 5); for (let x = 8; x < 122; x++) img.px(x, 93, St[6]);
-  // a seated lion in profile, facing left, a paw on a shield
-  const ln = new Shape(w, h); ln.ell(80, 62, 28, 22, 1); ln.poly([[60, 90], [100, 92], [104, 52], [60, 48]], 1); ln.poly([[40, 30], [60, 30], [66, 52], [60, 92], [46, 92], [44, 64]], 2); ln.poly([[44, 70], [54, 70], [54, 92], [38, 92], [38, 86]], 2); ln.poly([[96, 74], [118, 70], [118, 92], [100, 92]], 1); ln.ell(110, 84, 10, 8, 1);
+function stoneLion() { const w = 132, h = 112, img = new Img(w, h), R = MA;
+  block(img, 4, 94, 124, 18, St, 3); ashlar(img, 5, 95, 122, 17, { seed: 15, ch: 8, bw: 20 }); block(img, 8, 88, 116, 8, St, 5); for (let x = 8; x < 124; x++) img.px(x, 89, St[6]);
+  // a lion couchant, facing left: haunch, long back, chest, forepaws stretched, mane, head
+  const ln = new Shape(w, h); ln.ell(88, 70, 26, 18, 1); ln.ell(62, 68, 36, 15, 1); ln.ell(52, 62, 16, 22, 1); ln.poly([[22, 88], [64, 88], [64, 76], [30, 74], [20, 82]], 2); ln.poly([[40, 80], [66, 80], [66, 88], [34, 88]], 2);
   render(img, ln, { 1: cy(R, 3), 2: bx(R, 3, { hi: 1 }) });
-  const mane = new Shape(w, h); mane.ell(40, 34, 22, 24, 1); render(img, mane, { 1: ba(R, 3) });
-  for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2, rr = 24 + (k % 3) * 2, x = 40 + Math.cos(a) * rr, y = 34 + Math.sin(a) * rr; if (Math.cos(a) > 0.7) continue; img.line(40 + Math.cos(a) * 14, 34 + Math.sin(a) * 14, x, y, R[(k % 2) ? 2 : 3]); }
-  for (let y = 20; y < 50; y += 5) for (let x = 24; x < 38; x += 3) if (img.a(x, y)) img.px(x, y, R[2]);
-  const fc = new Shape(w, h); fc.ell(34, 36, 13, 14, 1); fc.poly([[18, 38], [10, 44], [12, 52], [24, 54]], 1); render(img, fc, { 1: ba(R, 4) });
-  img.px(26, 30, DP[0]); img.px(27, 30, DP[0]); img.px(19, 38, DP[1]); img.px(18, 42, DP[1]); for (let i = 0; i < 6; i++) img.px(12 + i, 49, DP[2]); img.px(20, 46, R[1]); img.px(14, 46, R[1]);
-  img.px(40, 22, R[6]); img.px(41, 22, R[6]);
-  // the tail curling at the haunch
-  const tl = new Shape(w, h); tl.curve([[102, 88], [118, 90], [124, 76], [114, 66]], 1, 3); render(img, tl, { 1: cy(R, 3) }); sphere(img, 112, 64, 3.2, R, 4);
-  // the shield beneath the paw: a bell on it
-  const sd = new Shape(w, h); sd.poly([[8, 66], [36, 66], [34, 82], [22, 94], [10, 82]], 1); render(img, sd, { 1: bx(CP, 3, { hi: 1 }) }); block(img, 8, 66, 28, 3, G, 3); bellG(img, 22, 70, G, 3);
-  for (let i = 0; i < 3; i++) { img.px(40 + i * 3, 74 + (i & 1), R[1]); } 
+  for (let y = 62; y < 84; y++) for (let x = 78; x < 112; x++) if (img.a(x, y) && ((x - 78) + y * 2) % 17 === 0) img.px(x, y, R[2]);
+  img.hline(26, 40, 83, R[1]); img.hline(28, 62, 86, R[1]); for (const x of [26, 30, 34]) img.vline(x, 78, 85, R[1]);
+  const mane = new Shape(w, h), pts = []; for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, r = (k % 2 ? 23 : 19); pts.push([40 + Math.cos(a) * r * 0.95, 40 + Math.sin(a) * r]); } mane.poly(pts, 1); render(img, mane, { 1: ba(R, 3) });
+  for (let k = 0; k < 9; k++) { const a = Math.PI * 0.5 + k * 0.45; for (let t = 8; t < 22; t++) { const x = 40 + Math.cos(a) * t * 0.95, y = 40 + Math.sin(a) * t; if (img.a(Math.round(x), Math.round(y))) img.px(Math.round(x), Math.round(y), R[k % 2 ? 2 : 4]); } }
+  const fc = new Shape(w, h); fc.ell(36, 40, 11, 12, 1); fc.poly([[26, 44], [14, 48], [14, 56], [30, 58]], 1); render(img, fc, { 1: ba(R, 4) });
+  img.px(28, 36, DP[0]); img.px(29, 36, DP[0]); img.hline(26, 31, 34, R[1]); img.px(15, 48, DP[0]); img.px(16, 48, DP[0]); img.hline(18, 28, 56, DP[1]); img.px(22, 52, R[2]); img.px(22, 53, R[2]);
+  img.px(36, 28, R[1]); img.px(37, 27, R[1]);
+  const tl = new Shape(w, h); tl.curve([[110, 78], [124, 80], [128, 66], [118, 58]], 1, 3); render(img, tl, { 1: cy(R, 3) }); sphere(img, 118, 56, 3.5, R, 4);
+  // the shield propped under the paws: oxblood, gold hem, the bell
+  const sd = new Shape(w, h); sd.poly([[6, 60], [34, 60], [32, 76], [20, 88], [8, 76]], 1); render(img, sd, { 1: bx(CP, 3, { hi: 1 }) }); block(img, 6, 60, 28, 3, G, 3); bellG(img, 20, 65, G, 3);
   return done(img); }
 
 function daisStandard() { const w = 160, h = 160, img = new Img(w, h);

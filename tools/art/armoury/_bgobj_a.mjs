@@ -14,7 +14,7 @@ function ballista() {
   bar(img, 238, 40, 238, 124, 10, Wd, 3, { grain: 1 }); bar(img, 222, 34, 256, 34, 7, Wd, 3); bar(img, 218, 84, 258, 84, 6, Wd, 3);
   sphere(img, 242, 62, 15, Rg, 2); for (let k = -3; k <= 3; k++) bar(img, 227, 62 + k * 4, 257, 62 + k * 4 + (k % 2), 1, Rg, 1); bar(img, 242, 47, 242, 77, 4, I, 3); rivets(img, [[227, 60], [256, 60], [242, 48]]);
   bar(img, 248, 58, 262, 38, 6, Wd, 3); bar(img, 262, 38, 266, 14, 5, Wd, 3); bar(img, 266, 14, 262, 4, 4, Wd, 3); img.px(264, 6, I[4]);
-  cord(img, 262, 6, 64, 88, WX, 2, 6);                                                            // the string
+  cord(img, 262, 6, 64, 88, Rg, 2.4, 6);                                                            // the string
   const wx = 24, wy = 92; wheel(img, wx, wy, 14, Wd, 2, { n: 6, hub: 5, sp: 2 }); bar(img, wx, wy, wx - 12, wy - 22, 3, I, 3); sphere(img, wx - 12, wy - 22, 3, I, 3);
   bar(img, 64, 80, 242, 63, 3, Wd, 4);                                                           // the bolt
   img.poly([[236, 60], [250, 62], [236, 66]], S[3]); bar(img, 238, 63, 248, 62, 2, S, 4); for (let i = 0; i < 10; i += 3) { img.px(64 + i, 78, CP[3]); img.px(64 + i, 83, CP[2]); }
@@ -62,7 +62,7 @@ function trebuchet() {
 }
 // a colossal knight of cut stone, plate and tabard, the sword point down between his hands
 function knight() {
-  const W = 156, H = 346, img = new Img(W, H), sh = new Shape(W, H); const T = (R, b, m = 'cyl') => ({ R, b, mode: m });
+  const W = 156, H = 346, img = new Img(W, H), sh = new Shape(W, H); const T = (R, b, m = 'cyl') => ({ R, b: b - 0.7, mode: m });
   sh.poly([[34, 62], [122, 62], [128, 250], [28, 250]], 8);                                                // the cloak behind
   sh.rect(16, 318, 124, 28, 1); sh.rect(26, 302, 104, 17, 2); sh.rect(36, 296, 84, 7, 3);                  // plinth steps
   sh.rect(56, 238, 18, 62, 4); sh.rect(82, 238, 18, 62, 4); sh.poly([[52, 292], [76, 292], [78, 300], [48, 300]], 4); sh.poly([[80, 292], [104, 292], [108, 300], [78, 300]], 4);
