@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "cask-gallery-1": {
+      "x": 941,
+      "y": 467,
+      "w": 174,
+      "h": 152,
+      "ox": 87,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-pavilion-2": {
+      "x": 199,
+      "y": 260,
+      "w": 180,
+      "h": 199,
+      "ox": 90,
+      "oy": 199,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-crossing-3": {
+      "x": 0,
+      "y": 467,
+      "w": 186,
+      "h": 177,
+      "ox": 93,
+      "oy": 177,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-tower-4": {
+      "x": 621,
+      "y": 0,
+      "w": 204,
+      "h": 227,
+      "ox": 102,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-court-5": {
+      "x": 1333,
+      "y": 260,
+      "w": 210,
+      "h": 187,
+      "ox": 105,
+      "oy": 187,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-gallery-6": {
+      "x": 1544,
+      "y": 260,
+      "w": 210,
+      "h": 179,
+      "ox": 105,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-pavilion-7": {
+      "x": 0,
+      "y": 260,
+      "w": 198,
+      "h": 206,
+      "ox": 99,
+      "oy": 206,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-crossing-8": {
+      "x": 1116,
+      "y": 467,
+      "w": 192,
+      "h": 151,
+      "ox": 96,
+      "oy": 151,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-tower-9": {
+      "x": 796,
+      "y": 260,
+      "w": 174,
+      "h": 192,
+      "ox": 87,
+      "oy": 192,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-court-10": {
+      "x": 567,
+      "y": 467,
+      "w": 180,
+      "h": 165,
+      "ox": 90,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-gallery-11": {
+      "x": 1146,
+      "y": 260,
+      "w": 186,
+      "h": 189,
+      "ox": 93,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-pavilion-12": {
+      "x": 826,
+      "y": 0,
+      "w": 204,
+      "h": 227,
+      "ox": 102,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-crossing-13": {
+      "x": 380,
+      "y": 260,
+      "w": 210,
+      "h": 196,
+      "ox": 105,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-tower-14": {
+      "x": 1586,
+      "y": 0,
+      "w": 210,
+      "h": 213,
+      "ox": 105,
+      "oy": 213,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-court-15": {
+      "x": 187,
+      "y": 467,
+      "w": 198,
+      "h": 175,
+      "ox": 99,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-gallery-16": {
+      "x": 748,
+      "y": 467,
+      "w": 192,
+      "h": 154,
+      "ox": 96,
+      "oy": 154,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-pavilion-17": {
+      "x": 971,
+      "y": 260,
+      "w": 174,
+      "h": 192,
+      "ox": 87,
+      "oy": 192,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-crossing-18": {
+      "x": 386,
+      "y": 467,
+      "w": 180,
+      "h": 168,
+      "ox": 90,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-tower-19": {
+      "x": 1206,
+      "y": 0,
+      "w": 186,
+      "h": 220,
+      "ox": 93,
+      "oy": 220,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-court-20": {
+      "x": 591,
+      "y": 260,
+      "w": 204,
+      "h": 196,
+      "ox": 102,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 259,
+      "ox": 105,
+      "oy": 259,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-pavilion-22": {
+      "x": 211,
+      "y": 0,
+      "w": 210,
+      "h": 245,
+      "ox": 105,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-crossing-23": {
+      "x": 422,
+      "y": 0,
+      "w": 198,
+      "h": 238,
+      "ox": 99,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-tower-24": {
+      "x": 1393,
+      "y": 0,
+      "w": 192,
+      "h": 217,
+      "ox": 96,
+      "oy": 217,
+      "at": "floor",
+      "depth": 1
+    },
+    "cask-court-25": {
+      "x": 1031,
+      "y": 0,
+      "w": 174,
+      "h": 224,
+      "ox": 87,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
