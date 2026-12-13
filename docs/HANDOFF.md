@@ -1474,3 +1474,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **dukesrow** — ChatGPT review. Worked local heraldry into the central medallion. Keep the cloth clear of the floor.
 * **approach** — ChatGPT review. Replaced bright glass with dark stone and red mineral veins. Keep the masonry behind the standards.
 * **phobos_gate** — ChatGPT review. Added a barred gate with iron crossrails and cleared props from its threshold. Keep the opening visible.
+* **bellmourn** — ChatGPT review. Dimmed bright shelf squares and strapped cargo into the rack. Keep the bells above the cargo.
