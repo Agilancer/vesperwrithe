@@ -4,16 +4,16 @@ import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, has
 function ringE(img, cx, cy0, rx, ry, R = I, th = 3, b = 3) { for (let a = 0; a < Math.PI * 2; a += 0.01) { const x = cx + Math.cos(a) * rx, yb = cy0 + Math.sin(a) * ry, front = Math.sin(a) > 0; for (let t = 0; t < th; t++) img.px(Math.round(x), Math.round(yb) + t - 1, idx(R, b + (front ? 1 : -1) + (t === 0 ? 1 : t === th - 1 ? -1 : 0) + (Math.cos(a) > 0.5 ? 1 : 0))); } }
 const crown = (img, cx, y) => { block(img, cx - 5, y, 10, 4, I, 4); sphere(img, cx, y + 6, 3, I, 4); };
 
-function swordChandelier() { const w = 156, h = 140, img = new Img(w, h), cx = 78;
-  chain(img, cx, 0, 34); crown(img, cx, 30);
-  for (const [dx, x1] of [[-3, 18], [0, cx], [3, 138]]) { if (dx === 0) continue; img.line(cx + dx, 40, x1, 62, I[3]); img.line(cx + dx + 1, 40, x1 + 1, 62, I[2]); }
-  chain(img, cx, 38, 62);
-  ringE(img, cx, 66, 62, 9, I, 4, 3); block(img, cx - 5, 56, 10, 8, I, 4); rivets(img, [[cx - 40, 72], [cx + 36, 72], [cx, 76]]);
-  // swords hung hilt up from the ring, points down, blades in two lengths; back row darker
-  for (let k = 0; k < 11; k++) { const t = (k + 0.5) / 11, ang = (t - 0.5) * Math.PI * 1.7, x = Math.round(cx + Math.sin(ang) * 56), back = k % 2 === 0; const L = back ? 46 : 60; const y0 = 68 + Math.round(Math.cos(ang) * 6) * (back ? -1 : 1);
-    swordV(img, x, y0 + (back ? 0 : 4), L, { g: Lt, gd: k % 3 === 0 ? G : k % 3 === 1 ? BR : G }); }
-  for (let x = cx - 44; x < cx + 44; x += 22) { img.px(x, 84, I[1]); }
-  sphere(img, cx, 128, 4, I, 4); chain(img, cx, 90, 124); block(img, cx - 2, 120, 5, 4, I, 5);
+function weightRig() { const w = 150, h = 176, img = new Img(w, h);
+  beamH(img, 0, 0, w, 14, Wd, 3, { grain: (i, j) => ((i * 3 + j) % 17 === 0 ? -1 : 0) }); for (const x of [10, 70, 136]) strap(img, x, 0, 4, 16);
+  // a great iron wheel on a bracket, two falls: a stone counterweight and a cage of shot
+  block(img, 56, 14, 38, 8, I, 3); rod(img, 60, 22, 60, 36, I, 3, 4); rod(img, 90, 22, 90, 36, I, 3, 4);
+  const wh = new Shape(w, h); wh.ring(75, 48, 18, 26, 1); wh.ring(75, 48, 0, 7, 2); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI; wh.line(75 - Math.cos(a) * 18, 48 - Math.sin(a) * 18, 75 + Math.cos(a) * 18, 48 + Math.sin(a) * 18, 3, 3); } render(img, wh, { 1: cy(I, 3), 2: ba(I, 4), 3: bx(I, 3) }); rivets(img, [[75, 24], [75, 72], [51, 48], [99, 48]]);
+  chain(img, 50, 48, 104); chain(img, 100, 48, 84);
+  block(img, 44, 104, 14, 6, I, 4); block(img, 30, 110, 42, 44, St, 3); ashlar(img, 31, 111, 40, 42, { seed: 61, ch: 10, bw: 20 }); block(img, 28, 108, 46, 4, I, 4); block(img, 28, 150, 46, 4, I, 3); rivets(img, [[32, 110], [66, 110]]);
+  block(img, 94, 84, 14, 6, I, 4); for (let k = 0; k < 3; k++) for (let i = 0; i < 4 - k; i++) sphere(img, 88 + i * 9 + k * 4, 112 - k * 8, 4.6, St, 4);
+  const cg = new Shape(w, h); cg.rect(80, 90, 40, 4, 1); cg.rect(80, 134, 40, 4, 1); render(img, cg, { 1: bx(I, 3) }); for (const x of [82, 92, 102, 112, 118]) img.vline(x, 94, 133, I[3]);
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 4 - k; i++) sphere(img, 88 + i * 9 + k * 4, 128 - k * 8, 4.2, St, 4);
   return done(img); }
 
 function wheelChandelier() { const w = 160, h = 110, img = new Img(w, h), cx = 80, flames = [];
@@ -74,15 +74,15 @@ function hoistRig() { const w = 156, h = 190, img = new Img(w, h);
 
 function bannerBell() { const w = 64, h = 120, img = new Img(w, h);
   block(img, 0, 0, w, 6, Wd, 4); sphere(img, 1, 3, 3.5, G, 4); sphere(img, w - 2, 3, 3.5, G, 4); for (const x of [8, 54]) { for (let y = 6; y < 12; y++) img.px(x, y, G[y & 1 ? 2 : 3]); } cord(img, 4, 0, 4, 0, G, 2, 0);
-  cloth(img, 4, 6, 56, 112, CP, 3, { tails: "swallow", trim: G, sides: true, per: 9, sway: 2 });
+  cloth(img, 4, 6, 56, 112, E.glass, 3, { tails: "swallow", trim: G, sides: true, per: 9, sway: 2 });
   for (let y = 14; y < 18; y++) for (let x = 6; x < 50; x++) if (img.a(x, y)) img.px(x, y, G[2]);
-  bigBell(img, 32, 26, 34, 13, G, { b: 3 }); sphere(img, 32, 61, 2.5, G, 4);
+  for (let k = 0; k < 3; k++) for (let x = 8; x < 56; x++) { const y = 24 + k * 12 + Math.round(Math.abs(x - 32) * 0.6); if (img.a(x, y) && y < 100) { img.px(x, y, G[3]); img.px(x, y + 1, G[3]); img.px(x, y + 2, G[2]); } }
   for (let i = 0; i < 4; i++) { img.hline(12 + i * 2, 52 - i * 2, 76 + i * 5, G[3 - (i & 1)]); } for (let i = 0; i < 5; i++) img.px(14 + i * 7, 70, G[3]);
   return done(img); }
 
 function bannerPennons() { const w = 150, h = 96, img = new Img(w, h);
-  block(img, 0, 0, w, 4, I, 4); for (const x of [6, 74, 142]) chain(img, x, 4, 12);
-  rod(img, 4, 12, 146, 12, Wd, 4, 3);
+  beamH(img, 0, 0, w, 8, Wd, 3); for (const x of [10, 74, 138]) strap(img, x, 0, 4, 10);
+  rod(img, 4, 12, 146, 12, Wd, 4, 3); for (const x of [10, 74, 138]) { img.vline(x, 8, 12, I[3]); }
   const P = [[CP, G], [E.glass, G], [Z.shroud, G], [E.leaf, G], [CP, W]];
   for (let k = 0; k < 5; k++) { const x = 10 + k * 27, len = 50 + (k * 13) % 36, [R, tr] = P[k]; cloth(img, x, 14, 20, len, R, 3, { tails: k % 2 ? 'swallow' : 'point', trim: tr, per: 6, sway: 1.5 + (k % 2) }); for (let y = 16; y < 18; y++) for (let xx = x; xx < x + 20; xx++) img.px(xx, y, tr[2]);
     if (k === 0 || k === 4) bellG(img, x + 10, 24, G, 3); else if (k === 2) { for (let j = 0; j < 14; j++) { img.px(x + 10, 24 + j, S[3]); img.px(x + 11, 24 + j, S[4]); } img.hline(x + 6, x + 15, 28, G[3]); } else sphere(img, x + 10, 30, 4, G, 4); }
@@ -97,15 +97,19 @@ function swordRackChained() { const w = 148, h = 128, img = new Img(w, h);
   for (const x of [28, 68, 108]) { cord(img, x, 110, x, 124, Rp, 2, 0); block(img, x - 3, 122, 7, 5, Lt, 3); }
   return done(img); }
 
-function shieldGarland() { const w = 170, h = 84, img = new Img(w, h);
-  for (const x of [4, 165]) { block(img, x - 3, 0, 8, 5, I, 4); sphere(img, x, 7, 3, I, 4); }
-  // a heavy rope swag and the shields hung along it, with ribbons
-  const sag = (t) => Math.sin(t * Math.PI) * 30;
-  for (let t = 0; t <= 1; t += 0.003) { const x = 4 + t * 161, y = 6 + sag(t); for (let k = 0; k < 3; k++) img.px(Math.round(x), Math.round(y) + k, idx(Rp, 1 + ((Math.round(t * 140) >> 1) & 1) + (k === 0 ? 1 : 0))); }
-  const F = [CP, E.glass, E.leaf, Z.shroud, CP, E.glass, E.leaf], D = ['bell', 'cross', 'bend', 'chev', 'cross', 'half', 'bell'];
-  for (let k = 0; k < 7; k++) { const t = (k + 1) / 8, x = Math.round(4 + t * 161), y = 6 + Math.round(sag(t)); cord(img, x, y, x, y + 6, Rp, 2, 0); roundShield(img, x, y + 17, 11, F[k], D[k], { field2: G }); }
-  for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8, x = Math.round(4 + t * 161), y = 6 + Math.round(sag(t)); for (let j = 0; j < 7; j++) { img.px(x, y + 3 + j, E.leaf[3]); img.px(x + 1, y + 3 + j + (j & 1), E.leaf[2]); } sphere(img, x, y + 2, 2, E.leaf, 3); }
+function harnessRail() { const w = 170, h = 100, img = new Img(w, h);
+  beamH(img, 0, 0, w, 8, Wd, 3); for (const x of [8, 82, 160]) strap(img, x, 0, 4, 10);
+  // a war saddle, a bridle with bit and reins, a string of horseshoes, a breast-strap with bells
+  for (const x of [16, 28, 70]) { for (let j = 0; j < 8; j++) img.px(x, 8 + j, I[3]); }
+  const sd = new Shape(w, h); sd.poly([[8, 16], [44, 16], [50, 34], [44, 48], [10, 48], [4, 32]], 1); render(img, sd, { 1: cy(Lt, 3) }); block(img, 8, 12, 14, 8, Lt, 4); block(img, 38, 12, 10, 5, Lt, 4); img.hline(6, 46, 20, G[2]); for (let x = 10; x < 44; x += 4) img.px(x, 44, Lt[1]); for (const x of [20, 34]) { rod(img, x, 48, x, 62, Lt, 3, 2); block(img, x - 3, 62, 7, 6, I, 4); }
+  for (let t = 0; t < 1; t++) { const R = new Shape(w, h); R.ring(70, 38, 9, 14, 1); R.ring(70, 38, 0, 5, 2); render(img, R, { 1: cy(Lt, 3), 2: ba(I, 3) }); }
+  for (const [x0, y0, x1, y1] of [[70, 24, 58, 60], [70, 24, 82, 60]]) rod(img, x0, y0, x1, y1, Lt, 3, 2); block(img, 54, 60, 32, 3, Lt, 4); for (let i = 0; i < 5; i++) { block(img, 56 + i * 6, 63, 3, 6, I, 4); } sphere(img, 70, 76, 4, I, 4);
+  for (let k = 0; k < 5; k++) { const x = 100 + k * 12, y = 14 + k * 10; const hs = new Shape(w, h); hs.ring(x, y + 6, 4, 7, 1, -Math.PI * 0.2, Math.PI * 1.2); hs.ring(x, y + 6, 4, 7, 1, Math.PI * 0.8, Math.PI * 1.2); render(img, hs, { 1: cy(I, 4) }); }
+  for (let k = 0; k < 5; k++) { } chain(img, 98, 8, 14); chain(img, 156, 8, 60);
+  cord(img, 100, 14, 156, 14, Rp, 2, 0);
+  for (let k = 0; k < 4; k++) { const x = 104 + k * 14; cord(img, x, 14, x, 30 + k * 6, Rp, 2, 0); sphere(img, x, 34 + k * 6, 3.5, BR, 4); img.px(x, 36 + k * 6, DP[0]); }
   return done(img); }
+
 function roundShield(img, cx, cy0, r, field, dev, o = {}) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r) continue; let c = idx(field, 3 + (x > r * 0.35 && y < -r * 0.2 ? 1 : x < -r * 0.5 ? -1 : 0)); if (d > r - 1.5) c = x + y > 0 ? I[2] : I[4];
     if (dev === 'cross' && (Math.abs(x) < r * 0.16 || Math.abs(y) < r * 0.16) && d < r - 1.5) c = G[3]; if (dev === 'bend' && Math.abs(x - y) < r * 0.2 && d < r - 1.5) c = G[3]; if (dev === 'chev' && Math.abs(Math.abs(x) - (y + r * 0.2)) < r * 0.16 && y > -r * 0.4 && d < r - 1.5) c = G[3]; if (dev === 'half' && x < 0 && d < r - 1.5) c = idx(CP, 3);
     img.px(Math.round(cx + x), Math.round(cy0 + y), c); } sphere(img, cx, cy0, Math.max(2, r * 0.28), I, 4); if (dev === 'bell') bellG(img, cx, Math.round(cy0 - r * 0.7), G, 3); }
@@ -133,13 +137,13 @@ function hungBrazier() { const w = 112, h = 130, img = new Img(w, h), cx = 56, f
   const bw = new Shape(w, h); bw.turn(cx, [[62, 36], [68, 40], [86, 30], [100, 14], [104, 6]], 1); render(img, bw, { 1: cy(I, 3) });
   for (let y = 66; y < 100; y++) for (let x = 20; x < 92; x++) if (img.a(x, y) && ((x + 4) % 9 === 0 || y > 98)) img.px(x, y, I[1]); block(img, 16, 58, 80, 5, I, 4); for (let x = 18; x < 94; x += 8) rivets(img, [[x, 60]]);
   for (let x = 24; x < 88; x++) { img.px(x, 60, FL[1 + ((x >> 1) & 1)]); } for (let x = 22; x < 90; x += 2) img.px(x, 62 + ((x >> 2) & 1), FL[2]);
-  for (let k = 0; k < 8; k++) flame(img, 30 + k * 7, 58, 12 + (k * 7) % 14, FL); flame(img, cx, 56, 30, FL); flames.push([cx, 34], [38, 46], [74, 46]);
+  for (const [fx, fh] of [[34, 14], [76, 16], [46, 22], [66, 22], [56, 32]]) flame(img, fx, 59, fh, FL);
   chain(img, cx, 104, 120); sphere(img, cx, 122, 4, I, 4);
   return { img: done(img), flames }; }
 
 function armourLine() { const w = 160, h = 124, img = new Img(w, h);
-  block(img, 0, 0, w, 4, I, 4); beamH(img, 6, 20, 148, 6, Wd, 3);
-  for (const x of [18, 80, 142]) { chain(img, x, 4, 22); }
+  beamH(img, 0, 0, w, 10, Wd, 3, { grain: (i, j) => ((i * 3 + j) % 17 === 0 ? -1 : 0) }); for (const x of [14, 80, 146]) strap(img, x, 0, 4, 12); beamH(img, 6, 20, 148, 6, Wd, 3);
+  for (const x of [18, 80, 142]) { chain(img, x, 10, 22); }
   // five pieces hung from hooks: a breastplate, a helm, a pair of greaves, a gorget, a shield
   const hang = (x, fn) => { img.vline(x, 26, 30, I[3]); fn(); };
   hang(34, () => { const c = new Shape(w, h); c.poly([[18, 30], [52, 30], [56, 50], [50, 82], [20, 82], [14, 50]], 1); render(img, c, { 1: cy(S, 2) }); for (let y = 32; y < 80; y++) { img.px(35, y, S[3]); img.px(36, y, S[4]); } for (let x = 20; x < 50; x++) img.px(x, 66, S[1]); img.hline(16, 54, 32, S[5]); for (const x of [20, 50]) img.px(x, 34, G[3]); });
@@ -151,15 +155,15 @@ function armourLine() { const w = 160, h = 124, img = new Img(w, h);
   return done(img); }
 
 export const F = [
-  { k: 'sword_chandelier', title: 'Chandelier of hung swords', at: 'ceil', paint: swordChandelier },
+  { k: 'weight_rig', title: 'Counterweight rig with stone and shot', at: 'ceil', paint: weightRig },
   { k: 'wheel_chandelier', title: 'Cartwheel chandelier with candles', at: 'ceil', paint: wheelChandelier },
   { k: 'hung_war_bell', title: 'War-bell on its yoke', at: 'ceil', paint: hungBell },
   { k: 'cage_skeleton', title: 'Hanging cage with a skeleton', at: 'ceil', paint: cageSkeleton },
   { k: 'hoist_rig', title: 'Giant hoist with block and fall', at: 'ceil', paint: hoistRig },
-  { k: 'banner_bell_long', title: 'Long banner with the golden bell', at: 'ceil', paint: bannerBell },
+  { k: 'banner_blue_long', title: 'Long blue banner with a golden chevron', at: 'ceil', paint: bannerBell },
   { k: 'pennon_row', title: 'Row of company pennons', at: 'ceil', paint: bannerPennons },
   { k: 'sword_rack_chained', title: 'Racks of swords and spears hung by chains', at: 'ceil', paint: swordRackChained },
-  { k: 'shield_garland', title: 'Garland of shields', at: 'ceil', paint: shieldGarland },
+  { k: 'harness_rail', title: 'Rail of saddle, bridle and horseshoes', at: 'ceil', paint: harnessRail },
   { k: 'rafter_gear', title: 'Rafters hung with the garrison\'s gear', at: 'ceil', paint: rafterGear },
   { k: 'hung_brazier', title: 'Chained iron brazier', at: 'ceil', paint: hungBrazier },
   { k: 'armour_line', title: 'Line of hung armour', at: 'ceil', paint: armourLine },

@@ -4,19 +4,17 @@ import { Img, Shape, render, sphere, chainV, chainS, cord, planks, bellG, flame,
 // a suit of horse barding on its wooden stand: chanfron, crinet, peytral and crupper, the red caparison over the barrel
 function barding() {
   const W = 250, H = 272, img = new Img(W, H), sh = new Shape(W, H);
-  for (const x of [70, 96, 156, 182]) bar(img, x, 176, x, 262, 8, Wd, 2, { grain: 1, seed: x }); bar(img, 56, 266, 196, 266, 8, Wd, 2, { grain: 1 }); bar(img, 70, 214, 182, 214, 5, Wd, 3, { grain: 1 }); bar(img, 80, 190, 96, 214, 4, Wd, 2);
-  sh.poly([[46, 100], [70, 86], [150, 86], [178, 94], [184, 124], [172, 166], [72, 166], [48, 144]], 1);                 // the barrel
-  sh.poly([[170, 92], [186, 50], [204, 30], [218, 40], [196, 100], [182, 134]], 2);                                       // the crinet
-  sh.poly([[204, 28], [236, 70], [232, 92], [214, 90], [196, 56]], 3); sh.poly([[200, 28], [210, 16], [214, 30]], 4);       // the chanfron, an ear
-  sh.poly([[176, 100], [190, 108], [186, 160], [170, 160]], 5); sh.poly([[40, 104], [26, 140], [30, 160], [56, 150]], 6);
-  render(img, sh, { 1: cylH(S, 0.6, { tone: (x, y) => (((x - 46) % 22 === 0 && y > 90) || (y === 128) ? -1 : 0) }), 2: cylH(S, 0.6, { tone: (x, y) => ((y + x) % 9 === 0 ? -1 : 0) }), 3: box(S, 1), 4: box(S, 1), 5: cylH(S, 0.8), 6: cylH(S, 0.4) });
-  for (const [x, y] of [[212, 52], [196, 36]]) { img.px(x, y, OL); img.px(x + 1, y, OL); } bar(img, 218, 38, 238, 62, 2, S, 4, { ext: 0 }); img.px(238, 62, G[4]);
-  for (let y = 96; y < 150; y += 18) rivets(img, [[184, y]]); bellG(img, 180, 118, G, 3);
-  // the caparison
-  cloth(img, 52, 148, 126, 44, CP, 2, { shape: (i, j, w, h) => j < h - 4 || (i % 7) < 5, fold: 9, seed: 3 }); for (let x = 52; x < 178; x++) { img.px(x, 150, G[2]); if (img.a(x, 186)) img.px(x, 186, G[x > 120 ? 3 : 2]); }
-  for (let y = 150; y < 190; y++) { img.px(52, y, G[1]); }
-  for (const x of [66, 112, 158]) { bar(img, x, 170, x, 176, 2, G, 3, { ext: 0 }); }
-  cord(img, 178, 102, 214, 80, Lt, 2, 4);
+  for (const x of [70, 96, 156, 182]) bar(img, x, 176, x, 262, 8, Wd, 2, { grain: 1, seed: x }); bar(img, 56, 266, 196, 266, 8, Wd, 2, { grain: 1 }); bar(img, 70, 214, 182, 214, 5, Wd, 3, { grain: 1 });
+  // all rounded: barrel, hindquarters, chest, a curved neck, the head
+  sh.ell(112, 126, 66, 38, 1); sh.ell(60, 124, 24, 34, 2); sh.ell(168, 118, 22, 40, 3);
+  sh.curve([[176, 100], [186, 66], [198, 44]], 4, 20); sh.ell(212, 62, 12, 30, 5); sh.rect(196, 20, 8, 12, 6);
+  render(img, sh, { 1: cylH(Z.helm, 2.2, { tone: (x, y) => (y === 118 || y === 134 ? -1 : 0) }), 2: ball(Z.helm, 1.8), 3: ball(Z.helm, 2.4), 4: cyl(Z.helm, 2.2, { tone: (x, y) => ((y >> 3) % 2 ? -1 : 0) }), 5: ball(Z.helm, 2.6), 6: cyl(Z.helm, 2) });
+  for (let y = 40; y < 90; y += 6) for (let x = 190; x < 202; x++) if (img.a(x, y) && ((x + y) % 4 === 0)) img.px(x, y, Z.helm[1]);
+  img.rect(209, 54, 4, 3, OL); bar(img, 216, 34, 222, 20, 3, Z.helm, 4, { ext: 0 }); sphere(img, 222, 18, 2.5, G, 3); bellG(img, 172, 106, G, 3);
+  for (let y = 98; y < 150; y += 12) rivets(img, [[184, y]]);
+  cloth(img, 52, 148, 126, 42, CP, 2, { shape: (i, j, w, h) => j < h - 4 || (i % 7) < 5, fold: 9, seed: 3 }); for (let x = 52; x < 178; x++) { img.px(x, 150, G[2]); if (img.a(x, 186)) img.px(x, 186, G[x > 120 ? 3 : 2]); }
+  for (const x of [66, 112, 158]) bar(img, x, 168, x, 176, 2, G, 3, { ext: 0 });
+  cord(img, 180, 100, 206, 80, Lt, 2, 4);
   return done(img, 1);
 }
 // the armourer's great anvil on an oak block, his tool board behind it and the sledge against the stump
@@ -59,14 +57,14 @@ function crossedArch() {
   const W = 380, H = 296, cx = 190, img = new Img(W, H), sy = 196;
   const outer = lancetIn(cx, sy, 104), inner = lancetIn(cx, sy, 72);
   fillIn(img, (x, y) => y >= 120 && x > 40 && x < 340, (x, y) => { const k = Math.floor(y / 15); return idx(St, 2.6 + (y % 15 === 0 ? 1 : y % 15 === 14 || (x + (k % 2) * 15) % 30 === 29 ? -1.4 : 0) + (hash(Math.floor((x + (k % 2) * 15) / 30), k, 2) > 0.85 ? 0.6 : 0)); }, 0, H);
-  fillIn(img, outer, (x, y) => ((x * 0.9 + y) % 17 < 0.7 ? idx(St, 4) : idx(St, y < sy - 8 ? 3.4 : 3.2) + 0), 0, H); fillIn(img, inner, (x, y) => idx(Dp, 1 + (y > 250 ? 1 : 0) + (x > cx + 56 ? 0.5 : 0)), 0, H);
+  fillIn(img, outer, (x, y) => ((x * 0.9 + y) % 17 < 0.7 ? idx(St, 4) : idx(St, y < sy - 8 ? 3.4 : 3.2) + 0), 0, H); bricks(img, 0, 0, 0, 0, St, 1); fillIn(img, inner, (x, y) => { const k = Math.floor(y / 14); return idx(St, 1.4 + (y % 14 === 13 || (x + (k % 2) * 12) % 24 === 23 ? -1 : 0) + (y > 240 ? 0.8 : 0) + (x > cx + 40 ? 0.5 : 0) + (Math.hypot(x - cx, y - 230) < 46 ? 0.8 : 0)); }, 0, H);
   for (let y = 120; y < H; y += 1) if (img.a(41, y)) img.px(41, y, St[4]);
   bar(img, 40, 120, 340, 120, 8, St, 4, { ext: 0 }); for (let x = 40; x < 340; x += 30) bar(img, x, 120, x, 112, 4, St, 3, { ext: 0 });
   const sword = (hx, hy, tx, ty) => { const dx = tx - hx, dy = ty - hy, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; bar(img, hx - ux * 12, hy - uy * 12, hx + ux * 28, hy + uy * 28, 9, Lt, 2.4, { ext: 0, rings: 7 }); sphere(img, hx - ux * 14, hy - uy * 14, 8, G, 3);
     bar(img, hx + ux * 28 - uy * 30, hy + uy * 28 + ux * 30, hx + ux * 28 + uy * 30, hy + uy * 28 - ux * 30, 8, G, 2.6, { ext: 0 }); sphere(img, hx + ux * 28 - uy * 30, hy + uy * 28 + ux * 30, 5, G, 3.4); sphere(img, hx + ux * 28 + uy * 30, hy + uy * 28 - ux * 30, 5, G, 3.4);
     bar(img, hx + ux * 34, hy + uy * 34, tx - ux * 16, ty - uy * 16, 17, S, 1.2, { ext: 0 }); bar(img, hx + ux * 34 + (uy > 0 ? 0 : 0), hy + uy * 34, tx - ux * 20, ty - uy * 20, 2, S, 1, { ext: 0 }); const nx = -uy, ny = ux; img.poly([[tx - ux * 16 + nx * 8.5, ty - uy * 16 + ny * 8.5], [tx, ty], [tx - ux * 16 - nx * 8.5, ty - uy * 16 - ny * 8.5]], idx(S, 2));
     bar(img, hx + ux * 40 + nx * 4, hy + uy * 40 + ny * 4, tx - ux * 24 + nx * 4, ty - uy * 24 + ny * 4, 2, S, 4, { ext: 0 }); };
-  sword(120, 168, 340, 4); sword(260, 168, 40, 4);
+  sword(128, 180, 304, 4); sword(252, 180, 76, 4);
   bar(img, cx, 106, cx, 124, 12, St, 4, { ext: 0 }); bigBell(img, cx, 78, 32, G, 3.4); ring(img, cx, 94, 18, 21, G, 2);
   return done(img, 1);
 }
@@ -94,20 +92,15 @@ function trophyHall() {
   planks(img, 6, 40, 308, 196, Wd, 1.6, { bh: 14, seed: 5, vert: true }); bar(img, 4, 40, 316, 40, 8, Wd, 3, { grain: 1 }); bar(img, 4, 240, 316, 240, 8, Wd, 2, { grain: 1 }); bar(img, 6, 40, 6, 242, 8, Wd, 2, { grain: 1 }); bar(img, 314, 40, 314, 242, 8, Wd, 3, { grain: 1 });
   rivets(img, [[8, 44], [312, 44], [8, 236], [312, 236]]);
   bar(img, 6, 10, 314, 10, 5, I, 3, { ext: 1 }); [[30, 0], [90, 1], [230, 0], [290, 1]].forEach(([x, k]) => cloth(img, x, 14, 24, 64, k ? CP : Z.shroud, k ? 2 : 1, { shape: swallow, fold: 5, seed: x }));
-  const plaque = (x, y, w, h) => { const sh = new Shape(320, 246); sh.poly([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h * 0.2], [x, y + h / 2], [x - w / 2, y + h * 0.2]], 1); render(img, sh, { 1: box(Wd, 3.6, { tone: (xx, yy) => (xx % 6 === 5 ? -0.6 : 0) }) }); for (let a = x - w / 2 + 2; a < x + w / 2 - 2; a += w - 5) bar(img, a, y - h / 2 + 2, a, y + h * 0.2, 2, I, 3, { ext: 0 }); };
-  // stag
-  plaque(160, 130, 70, 96); const bone = (x0, y0, x1, y1, w = 3) => bar(img, x0, y0, x1, y1, w, Bn, 2.6, { ext: 0 });
-  bone(150, 100, 126, 60, 4); bone(170, 100, 194, 60, 4); bone(135, 80, 114, 82); bone(129, 68, 108, 58); bone(124, 62, 128, 44); bone(185, 80, 206, 82); bone(191, 68, 212, 58); bone(196, 62, 192, 44); bone(122, 52, 104, 44); bone(198, 52, 216, 44);
-  img.poly([[160, 150], [140, 132], [144, 108], [160, 100], [176, 108], [180, 132]], Lt[3]); img.poly([[160, 168], [146, 152], [174, 152]], Lt[2]); img.poly([[140, 112], [122, 104], [138, 124]], Lt[2]); img.poly([[180, 112], [198, 104], [182, 124]], Lt[3]);
-  img.rect(150, 122, 4, 3, OL); img.rect(167, 122, 4, 3, OL); img.px(151, 122, Bn[3]); img.px(168, 122, Bn[3]); img.rect(158, 158, 4, 3, Lt[0]);
-  for (let y = 104; y < 150; y++) if (img.get(176, y) === Lt[3]) img.px(176, y, Lt[4]);
-  // boar and wolf
-  plaque(66, 150, 64, 84); img.ell?.call; const ell = (cx, cy, rx, ry, c) => { for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) { const u = (x - cx + 0.5) / rx, v = (y - cy + 0.5) / ry; if (u * u + v * v <= 1) img.px(x, y, typeof c === 'function' ? c(u, v) : c); } };
-  ell(66, 148, 22, 24, (u, v) => Rg[u > 0.3 ? 2 : u < -0.5 ? 0 : 1]); ell(66, 160, 11, 9, (u, v) => Lt[v > 0.4 ? 1 : 2]); img.rect(61, 158, 3, 3, OL); img.rect(68, 158, 3, 3, OL); img.poly([[46, 132], [40, 116], [58, 126]], Rg[1]); img.poly([[86, 132], [92, 116], [74, 126]], Rg[2]);
-  img.rect(54, 142, 4, 3, OL); img.rect(74, 142, 4, 3, OL); img.px(55, 142, Bn[3]); img.px(75, 142, Bn[3]); bone(54, 166, 46, 150, 3); bone(78, 166, 86, 150, 3);
-  plaque(254, 150, 64, 84); ell(254, 150, 20, 24, (u) => Z.hair[u > 0.3 ? 2 : u < -0.5 ? 0 : 1]); ell(254, 142, 18, 14, (u, v) => Rg[u > 0.3 ? 3 : 2]); img.poly([[238, 134], [232, 112], [248, 128]], Rg[2]); img.poly([[270, 134], [276, 112], [260, 128]], Rg[3]); img.poly([[246, 160], [262, 160], [254, 176]], Rg[1]);
-  img.rect(244, 140, 4, 3, OL); img.rect(260, 140, 4, 3, OL); img.px(245, 140, Z.eyeGlow); img.px(261, 140, Z.eyeGlow); img.rect(252, 166, 4, 3, Bn[3]); img.rect(250, 172, 2, 4, Bn[3]); img.rect(257, 172, 2, 4, Bn[3]);
-  // the foot shelf with helms
+  const plaque = (x, y, w, h) => { const sh = new Shape(320, 246); sh.poly([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h * 0.2], [x, y + h / 2], [x - w / 2, y + h * 0.2]], 1); render(img, sh, { 1: box(Wd, 3.6, { tone: (xx) => (xx % 6 === 5 ? -0.6 : 0) }) }); };
+  const bone = (x0, y0, x1, y1, w = 3) => bar(img, x0, y0, x1, y1, w, Bn, 2.4, { ext: 0 });
+  const skull = (cx, cy, rx, ry) => { const sh = new Shape(320, 246); sh.ell(cx, cy, rx, ry, 1); sh.rect(cx - rx * 0.5, cy + ry * 0.4, rx, ry, 1); render(img, sh, { 1: ball(Bn, 2.4) }); img.rect(cx - rx * 0.6, cy - 1, 4, 4, OL); img.rect(cx + rx * 0.6 - 3, cy - 1, 4, 4, OL); img.rect(cx - 2, cy + ry * 0.9, 2, 3, OL); img.rect(cx + 1, cy + ry * 0.9, 2, 3, OL); };
+  // the stag: a skull with a spread of antlers
+  plaque(160, 130, 76, 100); for (const s of [-1, 1]) { const x = 160 + s * 10; bone(x, 104, 160 + s * 30, 76, 4); bone(160 + s * 30, 76, 160 + s * 44, 52, 3); bone(160 + s * 30, 76, 160 + s * 50, 78, 3); bone(160 + s * 38, 64, 160 + s * 52, 62, 2); bone(160 + s * 22, 90, 160 + s * 36, 92, 2); } skull(160, 126, 14, 20);
+  // the boar: a skull with the tusks swept up
+  plaque(66, 150, 64, 84); skull(66, 142, 15, 14); for (const s of [-1, 1]) { bone(66 + s * 8, 160, 66 + s * 20, 160, 4); bone(66 + s * 20, 160, 66 + s * 24, 148, 3); } img.rect(61, 160, 10, 4, Bn[1]);
+  // the ram: curled horns
+  plaque(254, 150, 64, 84); skull(254, 144, 13, 16); for (const s of [-1, 1]) { ring(img, 254 + s * 22, 142, 6, 11, Bn, 2.4); img.rect(254 + s * 22 - 3, 142 - 3, 6, 6, Wd[2]); bone(254 + s * 12, 136, 254 + s * 18, 134, 5); }
   bar(img, 10, 218, 310, 218, 6, Wd, 3, { grain: 1 }); for (const x of [50, 110, 160, 210, 270]) { const sh = new Shape(320, 246); sh.ell(x, 208, 11, 11, 1); sh.rect(x - 11, 208, 22, 9, 1); render(img, sh, { 1: ball(Hm, 2.4) }); img.rect(x - 7, 207, 14, 2, OL); }
   return done(img, 1);
 }

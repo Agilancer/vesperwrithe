@@ -4,9 +4,10 @@ import { Img, Shape, render, sphere, chainV, chainS, cord, planks, bellG, flame,
 // a giant ballista on its two-wheeled carriage, the bolt laid in the groove, the string drawn to the winch
 function ballista() {
   const W = 280, H = 190, img = new Img(W, H);
-  wheel(img, 66, 156, 31, Wd, 2, { n: 8, shod: true, sp: 3 }); wheel(img, 206, 156, 31, Wd, 2, { n: 8, shod: true, ph: 0.1, sp: 3 });
-  bar(img, 24, 124, 236, 124, 10, Wd, 2, { grain: 1, seed: 5 }); bar(img, 66, 156, 206, 156, 6, Wd, 2, { grain: 1 });
-  bar(img, 40, 130, 70, 156, 6, Wd, 2); bar(img, 100, 128, 70, 156, 5, Wd, 2); bar(img, 200, 130, 206, 156, 5, Wd, 2);
+  bar(img, 66, 152, 206, 152, 8, Wd, 1, { grain: 1 }); bar(img, 34, 116, 34, 152, 8, Wd, 1); bar(img, 230, 116, 230, 152, 8, Wd, 1);
+  bar(img, 24, 118, 236, 118, 12, Wd, 2, { grain: 1, seed: 5 }); bar(img, 24, 126, 236, 126, 3, I, 2, { ext: 0 });
+  wheel(img, 66, 152, 31, Wd, 2.4, { n: 8, shod: true, sp: 3 }); wheel(img, 206, 152, 31, Wd, 2.4, { n: 8, shod: true, ph: 0.1, sp: 3 });
+  sphere(img, 66, 152, 6, I, 3); sphere(img, 206, 152, 6, I, 3);
   bar(img, 20, 104, 238, 86, 9, Wd, 3, { grain: 1, seed: 8 });                                   // the slider
   for (let x = 40; x < 200; x += 9) { const y = 104 - ((x - 20) * 18) / 218; img.px(x, Math.round(y) - 2, I[1]); img.px(x + 1, Math.round(y) - 2, I[1]); }  // ratchet teeth
   bar(img, 40, 116, 40, 100, 8, Wd, 2); bar(img, 118, 118, 118, 98, 8, Wd, 2); bar(img, 190, 120, 190, 92, 8, Wd, 2);   // standards
@@ -18,7 +19,7 @@ function ballista() {
   const wx = 24, wy = 92; wheel(img, wx, wy, 14, Wd, 2, { n: 6, hub: 5, sp: 2 }); bar(img, wx, wy, wx - 12, wy - 22, 3, I, 3); sphere(img, wx - 12, wy - 22, 3, I, 3);
   bar(img, 64, 80, 242, 63, 3, Wd, 4);                                                           // the bolt
   img.poly([[236, 60], [250, 62], [236, 66]], S[3]); bar(img, 238, 63, 248, 62, 2, S, 4); for (let i = 0; i < 10; i += 3) { img.px(64 + i, 78, CP[3]); img.px(64 + i, 83, CP[2]); }
-  bar(img, 224, 124, 262, 124, 5, I, 2); rivets(img, [[30, 122], [220, 122]]);
+  rivets(img, [[30, 116], [220, 116]]);
   return done(img, 1);
 }
 // a siege tower under ox-hides, its bridge drawn up, a pennant with the bell at the masthead
@@ -74,13 +75,14 @@ function knight() {
   img.recolor((c) => c);
   for (let y = 120; y < 246; y++) for (let x = 46; x < 110; x++) if (img.get(x, y) === St[2] && ((x + (y >> 3) * 5) % 9 === 0)) img.px(x, y, St[1]);   // tabard folds
   for (let y = 66; y < 250; y++) for (let x = 28; x < 128; x++) if (img.get(x, y) === St[1] && (x % 10 === 3)) img.px(x, y, St[0]);
+  for (const fx of [44, 62, 94, 112]) for (let y = 70; y < 250; y++) if (img.get(fx, y) === St[1] || img.get(fx, y) === St[0] || img.get(fx, y) === St[2]) { img.px(fx, y, St[0]); img.px(fx + 1, y, St[0]); img.px(fx + 2, y, idx(St, 2.6)); }
   for (let x = 62; x < 94; x++) img.px(x, 32, OL); img.rect(76, 24, 3, 16, OL); for (let x = 63; x < 92; x += 5) img.px(x, 40, St[2]);          // visor slit, breaths
   for (let y = 18; y < 40; y += 4) img.px(88, y, St[6]);
   bar(img, 78, 6, 82, 28, 5, St, 3, { grain: 1 });                                                       // the crest
   bellG(img, 78, 148, St, 5);                                                                             // the bell on the tabard
   // the sword
-  bar(img, 78, 122, 78, 296, 7, St, 5, { ext: 0 }); bar(img, 79, 124, 79, 290, 1, St, 7); bar(img, 56, 124, 100, 124, 5, St, 4); sphere(img, 78, 110, 6, St, 4); bar(img, 78, 112, 78, 124, 5, St, 3);
-  img.poly([[75, 296], [82, 296], [78, 304]], St[3]);
+  for (let y = 124; y < 300; y++) { const hw = y < 270 ? 5 : Math.max(0.5, 5 - (y - 270) * 0.17); for (let x = Math.round(78 - hw); x < Math.round(78 + hw); x++) img.px(x, y, idx(St, 3.4 + (x >= 78 + hw - 2 ? 1.4 : x < 78 - hw + 1 ? -1.2 : 0) - (Math.abs(x - 77) < 1 ? 1.4 : 0))); } bar(img, 56, 124, 100, 124, 5, St, 4); sphere(img, 78, 110, 6, St, 4); bar(img, 78, 112, 78, 124, 5, St, 3);
+  
   for (let y = 62; y < 70; y++) for (let x = 36; x < 60; x++) if (img.a(x, y) && (x + y) % 5 === 0) img.px(x, y, St[2]);
   for (let x = 20; x < 136; x++) if (img.a(x, 319)) img.px(x, 319, St[2]);
   return done(img, 1);

@@ -34,17 +34,20 @@ function halberdsDoor() { const w = 150, h = 130, img = new Img(w, h);
 
 function chainCurtain() { const w = 112, h = 156, img = new Img(w, h);
   block(img, 0, 0, w, 6, I, 4); for (let x = 2; x < w - 2; x += 8) img.px(x, 2, I[5]); sphere(img, 2, 3, 4, I, 4); sphere(img, w - 3, 3, 4, I, 4);
-  for (let k = 0; k < 28; k++) { const x = 5 + k * 3.7, len = 70 + Math.round(Math.abs(Math.sin(k * 1.3)) * 70); chain(img, Math.round(x), 6, 6 + len, I); const y = 6 + len; if (k % 4 === 0) { sphere(img, Math.round(x), y + 3, 3.2, I, 3); } else if (k % 4 === 2) { for (let j = 0; j < 4; j++) { img.px(Math.round(x), y + j, S[2 + (j & 1)]); img.px(Math.round(x) + 1, y + j, S[3]); } } }
-  for (const x of [10, 54, 98]) { block(img, x, 40, 4, 6, BR, 3); block(img, x - 1, 74, 6, 4, I, 5); }
+  // strands as banded columns, a link seam every 4 rows, weights and plates at the ends
+  for (let k = 0; k < 18; k++) { const x = 4 + k * 6, len = 74 + Math.round(Math.abs(Math.sin(k * 1.3)) * 66), tw = k % 3 === 0 ? 1 : 0;
+    for (let y = 6; y < 6 + len; y++) { const seam = (y + k) % 4 === 0; for (let i = 0; i < 4; i++) img.px(x + i, y, idx(I, seam ? 1 : i === 0 ? 2 : i === 3 ? 4 : 3)); }
+    const y = 6 + len; if (k % 3 === 0) sphere(img, x + 2, y + 4, 4, I, 3); else if (k % 3 === 1) { block(img, x - 1, y, 6, 9, I, 3); img.px(x + 1, y + 2, I[5]); } else { block(img, x, y, 4, 5, BR, 3); } }
+  for (const x of [10, 52, 94]) { block(img, x, 40, 6, 7, BR, 3); block(img, x - 1, 74, 8, 5, I, 5); }
   return done(img); }
 
 function bannerWall() { const w = 118, h = 172, img = new Img(w, h);
   beamH(img, 0, 0, w, 8, Wd, 4); sphere(img, 2, 4, 4, G, 4); sphere(img, w - 3, 4, 4, G, 4); for (const x of [14, 40, 78, 104]) { block(img, x, 8, 4, 8, I, 3); }
-  cloth(img, 8, 8, 102, 156, CP, 3, { tails: 'swallow', trim: G, sides: true, per: 13, sway: 1.5 });
+  cloth(img, 8, 8, 102, 156, E.leaf, 3, { tails: 'swallow', trim: G, sides: true, per: 13, sway: 1.5 });
   // quartered: a gold bell at the head, a sword, a chevron, a ring of rivets
   for (let y = 24; y < 34; y++) for (let x = 14; x < 104; x++) if (img.a(x, y)) img.px(x, y, G[2 + (y === 24 ? 1 : 0)]);
-  bigBell(img, 59, 38, 46, 20, G, { b: 3 }); sphere(img, 59, 87, 3, G, 4);
-  for (let j = 0; j < 40; j++) { img.px(58, 92 + j, S[3]); img.px(59, 92 + j, S[4]); img.px(60, 92 + j, S[2]); } for (let i = -9; i < 10; i++) { img.px(59 + i, 108, G[3]); img.px(59 + i, 109, G[2]); } sphere(img, 59, 142, 3, G, 4);
+  { const sh = new Shape(w, h); sh.ring(59, 62, 14, 24, 1); sh.ring(59, 62, 0, 8, 2); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; sh.line(59 + Math.cos(a) * 20, 62 + Math.sin(a) * 20, 59 + Math.cos(a) * 32, 62 + Math.sin(a) * 32, 1, 3); } render(img, sh, { 1: cy(G, 3), 2: ba(G, 4) }); }
+  for (let j = 0; j < 40; j++) { img.px(58, 96 + j, S[3]); img.px(59, 92 + j, S[4]); img.px(60, 92 + j, S[2]); } for (let i = -9; i < 10; i++) { img.px(59 + i, 112, G[3]); img.px(59 + i, 113, G[2]); } sphere(img, 59, 146, 3, G, 4);
   for (let i = 0; i < 8; i++) { img.px(24 + i * 10, 90, G[3]); img.px(24 + i * 10, 138, G[3]); }
   for (let y = 164; y < 172; y++) for (let x = 12; x < 108; x += 3) if (img.a(x, y - 1) && (y > 165)) img.px(x, y, G[2]);
   return done(img); }
@@ -61,7 +64,7 @@ function siegeTapestry() { const w = 168, h = 120, img = new Img(w, h);
   beamH(img, 0, 0, w, 7, Wd, 4); sphere(img, 2, 3, 4, BR, 4); sphere(img, w - 3, 3, 4, BR, 4);
   cloth(img, 6, 7, 156, 106, Ea, 3, { tails: 'scallop', sw: 12, per: 17, trim: G, sides: true });
   // the woven scene: sky, a walled castle with towers, a ram and men below, in muted reds and ochres
-  const T = (x0, y0, x1, y1, R, b) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (img.a(x, y)) img.px(x, y, idx(R, b + ((x + y) % 7 === 0 ? 1 : 0) - ((x * 3 + y) % 11 === 0 ? 1 : 0))); };
+  const T = (x0, y0, x1, y1, R, b) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (img.a(x, y)) img.px(x, y, idx(R, b + (Math.floor((y - y0) / 4) % 2 ? 0 : 0) + ((y - y0) % 8 < 2 ? 1 : 0))); };
   T(12, 14, 160, 62, E.sky, 4); T(12, 62, 160, 104, Ea, 4); T(12, 80, 160, 104, E.grass, 2);
   for (const [x, hh] of [[96, 38], [132, 30]]) { T(x, 62 - hh, x + 18, 76, E.hall, 4); for (let k = 0; k < 4; k++) { T(x + k * 5, 62 - hh - 3, x + k * 5 + 3, 62 - hh, E.hall, 4); } T(x + 7, 62 - hh + 8, x + 11, 62 - hh + 16, DP, 0); }
   T(112, 62, 132, 80, E.hall, 3); T(118, 68, 126, 80, DP, 0);

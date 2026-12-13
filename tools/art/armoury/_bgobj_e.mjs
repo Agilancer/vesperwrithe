@@ -8,8 +8,8 @@ function pennon(img, x, y, len, h, R, b, o = {}) { for (let i = 0; i < len; i++)
 function lanceRack() {
   const W = 320, H = 356, img = new Img(W, H);
   bar(img, 30, 354, 30, 120, 12, Wd, 2, { grain: 1, seed: 3 }); bar(img, 290, 354, 290, 120, 12, Wd, 3, { grain: 1, seed: 4 });
-  const L = [[40, -30], [66, -18], [94, -8], [120, 0], [148, 4], [176, 10], [204, 18], [232, 26], [258, 36]];
-  L.forEach(([bx, sh], i) => { const tx = bx + sh, ty = 12 + (i * 17) % 40; bar(img, bx, 340, tx, ty, 5, Wd, 3, { grain: 1, seed: i, ext: 0 });
+  const L = Array.from({ length: 9 }, (_, i) => [44 + i * 29, (i - 4) * 9]);
+  L.forEach(([bx, sh], i) => { const tx = bx + sh, ty = 14 + (i % 2) * 20; bar(img, bx, 340, tx, ty, 5, Wd, 3, { grain: 1, seed: i, ext: 0 });
     const a = Math.atan2(340 - ty, tx - bx); const px = (t) => [bx + (tx - bx) * t, 340 + (ty - 340) * t];
     const [vx, vy] = px(0.82); ring(img, vx, vy, 0, 8, S, 1); ring(img, vx, vy, 5, 8, S, 2.4); sphere(img, vx, vy, 3, S, 2);
     bar(img, tx - (tx - bx) * 0.012, ty + 8, tx, ty - 2, 4, S, 2.6, { ext: 0 }); img.poly([[tx - 3, ty + 4], [tx, ty - 12], [tx + 3, ty + 4]], S[3]); bar(img, tx - 4, ty + 4, tx + 4, ty + 4, 2, S, 3, { ext: 0 });
@@ -22,19 +22,18 @@ function lanceRack() {
 // a tapestry of a battle: two lines of horse before a hill-castle under a storm sky, a border of bells
 function tapestry() {
   const W = 310, H = 330, img = new Img(W, H), sc = new Img(W, H), X0 = 18, X1 = 292, Y0 = 18, Y1 = 300;
-  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const v = (y - Y0) / (Y1 - Y0); sc.px(x, y, v < 0.18 ? idx(E.cloud, 2.4 + (x % 40 < 20 ? 0.6 : 0)) : v < 0.3 ? idx(E.cloud, 2.2) : v < 0.46 ? idx(E.sky, 5.2) : idx(E.grass, 2.4 + (v > 0.8 ? 0.8 : 0))); }
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const v = (y - Y0) / (Y1 - Y0); sc.px(x, y, v < 0.16 ? idx(E.cloud, 2) : v < 0.3 ? idx(E.sky, 3.2) : v < 0.46 ? idx(E.sky, 5.2) : idx(E.grass, 2.4 + (v > 0.8 ? 0.8 : 0))); }
   const hills = (b, amp, seed, R, t) => { for (let x = X0; x < X1; x++) { const hy = Math.round(b + Math.sin(x / 38 + seed) * amp + Math.sin(x / 15 + seed * 3) * 2); for (let y = hy; y < Y1; y++) sc.px(x, y, idx(R, t + (y === hy ? 0.8 : 0))); } };
   hills(126, 10, 1, E.grass, 1.8); sc.rect(0, 0, 0, 0, 0);
   const cs = new Shape(W, H); cs.rect(196, 74, 14, 50, 1); cs.rect(234, 82, 14, 42, 1); cs.rect(206, 92, 30, 32, 1); cs.poly([[193, 74], [213, 74], [203, 58]], 2); cs.poly([[231, 82], [251, 82], [241, 66]], 2); render(sc, cs, { 1: box(St, 2.4), 2: box(CP, 2) });
   for (const [x, y] of [[202, 100], [240, 96]]) { sc.rect(x, y, 3, 7, OL); } hills(142, 8, 2, E.grass, 2.4);
-  for (let y = 190; y < Y1; y++) for (let x = X0; x < X1; x++) if (sc.a(x, y)) sc.px(x, y, idx(E.earth, 2.6 + (y > 250 ? 0.6 : 0) + (hash(x >> 3, y >> 3, 1) > 0.8 ? 0.5 : 0)));
+  for (let y = 190; y < Y1; y++) for (let x = X0; x < X1; x++) if (sc.a(x, y)) sc.px(x, y, idx(E.earth, y > 250 ? 3 : 2.4));
   const rider = (x, y, dir, R, R2, s = 1) => { const d = dir; const cs2 = new Shape(W, H); cs2.ell(x, y, 14 * s, 6 * s, 1); cs2.ell(x + d * 14 * s, y - 7 * s, 5 * s, 4 * s, 1); cs2.rect(x - 11 * s, y + 4, 3, 13 * s, 1); cs2.rect(x + 8 * s, y + 4, 3, 13 * s, 1); cs2.rect(x - 4 * s, y + 4, 3, 12 * s, 1); cs2.rect(x + 2 * s, y + 4, 3, 12 * s, 1); cs2.rect(x - 3 * s, y - 20 * s, 8 * s, 14 * s, 2); cs2.ell(x + 1 * s, y - 24 * s, 4 * s, 4 * s, 3); cs2.poly([[x - 9 * s, y - 2], [x + 9 * s, y - 2], [x + 8 * s, y + 5 * s], [x - 8 * s, y + 5 * s]], 4);
     render(sc, cs2, { 1: ball(Lt, 2), 2: box(R, 2.6), 3: ball(Hm, 3), 4: box(R2, 2) }); const lx = x + d * 12 * s, tip = x + d * 46 * s; bar(sc, x, y - 12 * s, tip, y - 22 * s, 2, Wd, 4, { ext: 0 }); sc.poly([[tip, y - 24 * s], [tip + d * 6, y - 22 * s], [tip, y - 20 * s]], S[3]); pennon(sc, d > 0 ? tip - 12 : tip, y - 20 * s, 12, 6, R2, 2, { ph: x }); };
   [[60, 186, 1, CP, G, 1], [112, 206, 1, CP, G, 1.1], [86, 232, 1, CP, G, 1.3], [150, 190, 1, CP, G, 0.9], [250, 214, -1, Z.shroud, E.glass, 1.2], [212, 192, -1, Z.shroud, E.glass, 1], [226, 244, -1, Z.shroud, E.glass, 1.35], [180, 236, -1, Z.shroud, E.glass, 1.1]].forEach(([x, y, d, R, R2, s]) => rider(x, y, d, R, R2, s));
   bar(sc, 140, 120, 140, 94, 2, Wd, 3, { ext: 0 }); cloth(sc, 142, 94, 22, 14, G, 2, { shape: swallow, fold: 5 }); bigBell(sc, 150, 97, 8, CP, 3);
   // weave: a faint warp of horizontal threads, then the folds of the hanging cloth
-  for (let y = Y0; y < Y1; y += 3) for (let x = X0; x < X1; x++) if (sc.a(x, y)) sc.px(x, y, dn(sc.get(x, y), 1));
-  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!sc.a(x, y)) continue; const xx = x + Math.round(Math.sin(y / 30) * 1.4), ph = (((xx % 24) + 24) % 24) / 24; let c = sc.get(x, y); if (ph < 0.22) c = dn(c, 1); else if (ph > 0.76) c = up(c, 1); img.px(x, y, c); }
+  for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!sc.a(x, y)) continue; const xx = x + Math.round(Math.sin(y / 30) * 1.4), ph = (((xx % 34) + 34) % 34) / 34; let c = sc.get(x, y); if (ph < 0.2) c = dn(c, 1); else if (ph > 0.76) c = up(c, 1); img.px(x, y, c); }
   // the border: oxblood with a run of gold bells, fringed
   for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const d = Math.min(x - X0, X1 - 1 - x, y - Y0, Y1 - 1 - y); if (d < 14) { const ph = (((x - X0) % 24) + 24) % 24 / 24; let c = idx(CP, d < 2 || d > 11 ? 1 : 2.4); if (d >= 3 && d <= 10) { const along = (y < Y0 + 14 || y > Y1 - 15) ? x : y; if (((along >> 0) % 14) > 3 && ((along >> 0) % 14) < 10 && d > 4 && d < 10) c = idx(G, 2.6 + (d < 6 ? 0.8 : 0) + (((along % 14) > 7) ? 0.6 : 0)); }
     if (ph < 0.22) c = dn(c, 1); else if (ph > 0.76) c = up(c, 1); img.px(x, y, c); } }
@@ -68,12 +67,11 @@ function slitTower() {
   // splay
   const slit = (x, y) => y > 94 && y < 270 && Math.abs(x + 0.5 - cx) < 4; const splay = (x, y) => y > 90 && y < 274 && Math.abs(x + 0.5 - cx) < 6 + (Math.abs(y - 182) < 80 ? 0 : 0);
   for (let y = 88; y < 276; y++) { const hw = 9 + Math.round(Math.abs(y - 182) * 0.0), shade = (y - 88) / 188; for (let x = cx - 10; x <= cx + 10; x++) { const d = Math.abs(x + 0.5 - cx); if (d < 10) img.px(x, y, idx(St, d < 5 ? 0.6 : d < 8 ? 1.2 : 1.6) + 0); } }
-  for (let y = 88; y < 276; y++) for (let x = cx - 5; x < cx + 5; x++) { const d = x + 0.5 - cx, vy = (y - 88) / 188; img.px(x, y, idx(GL, 4.4 + (d > 1 ? 0.8 : 0) - (Math.abs(d) > 3 ? 0.8 : 0) + (vy < 0.2 || vy > 0.9 ? -0.6 : 0))); }
-  for (let y = 108; y < 258; y++) { img.px(cx - 1, y, GL[5]); } for (const [y0, y1, dx] of [[96, 140, 3], [150, 210, -2], [220, 262, 2]]) for (let y = y0; y < y1; y++) img.px(cx + dx + (y % 7 < 2 ? 0 : 0), y, GL[5]);
+  for (let y = 88; y < 276; y++) for (let x = cx - 5; x < cx + 5; x++) { const d = x + 0.5 - cx, vy = (y - 88) / 188; img.px(x, y, idx(GL, 3.2 + (d > 1 ? 0.8 : 0) - (Math.abs(d) > 3 ? 0.8 : 0) + (vy < 0.2 || vy > 0.9 ? -0.6 : 0))); }
+  for (let y = 108; y < 258; y++) { img.px(cx - 1, y, GL[4]); } for (const [y0, y1, dx] of [[96, 140, 3], [150, 210, -2], [220, 262, 2]]) for (let y = y0; y < y1; y++) img.px(cx + dx, y, GL[4]);
   bar(img, cx - 14, 182, cx + 14, 182, 3, I, 2, { ext: 0 }); bar(img, cx - 14, 160, cx + 14, 160, 2, I, 2, { ext: 0 });
   for (let y = 88; y < 276; y++) { img.px(cx - 11, y, St[0]); img.px(cx + 10, y, St[4]); } for (let x = cx - 12; x < cx + 12; x++) { img.px(x, 87, St[4]); img.px(x, 276, St[1]); }
-  glow(img, cx, 182, 70, 140, 3); glow(img, cx, 182, 38, 100, 2);
-  for (let k = 0; k < 5; k++) { const x0 = 24 + k * 30, y0 = 300 + (k * 13) % 20; bar(img, x0, y0, x0 + 14, y0 + 40, 1, GL, 3, { ext: 0 }); }
+  glow(img, cx, 182, 50, 120, 2);
   for (const y of [12, 58]) for (let x = 6; x < W - 6; x += 20) { }
   return done(img, 1);
 }
