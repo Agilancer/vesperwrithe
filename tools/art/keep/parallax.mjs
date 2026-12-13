@@ -1,0 +1,36 @@
+// The Castle Keep: the parallax group (see index.mjs for the contract): 30 seamless 512 px strips, opaque walls and alpha silhouettes.
+import * as A from './_parallax_a.mjs';
+import * as B from './_parallax_b.mjs';
+import * as C from './_parallax_c.mjs';
+export const ITEMS = [
+  { k: 'hall_arcade', title: 'Great-hall arcade on clustered piers', paint: A.hallArcade },
+  { k: 'crown_posts', title: 'Crown-post roof over a timber arcade', paint: A.crownPosts },
+  { k: 'heraldic_glass', title: 'Tall heraldic windows in tracery', paint: A.heraldicGlass },
+  { k: 'minstrel_front', title: "Minstrels' gallery front", paint: A.minstrelFront },
+  { k: 'oak_portraits', title: 'Linenfold wainscot under portraits', paint: A.oakPortraits },
+  { k: 'screens_wall', title: 'Carved oak screens passage', paint: A.screensWall },
+  { k: 'gargoyle_corbels', title: 'Buttresses and gargoyle corbels', paint: A.gargoyleCorbels },
+  { k: 'chimney_breasts', title: 'Three chimney breasts', paint: A.chimneyBreasts },
+  { k: 'pillar_hall', title: 'Hall of pillars in three depths', paint: A.pillarHall },
+  { k: 'timber_gallery', title: 'Two-storey timber gallery', paint: A.timberGallery },
+  { k: 'tapestry_hunt', title: 'Three tapestries of a hunt', paint: B.tapestryHunt },
+  { k: 'tapestry_court', title: 'Tapestries: siege, coronation, standards', paint: B.tapestryCourt },
+  { k: 'oven_arches', title: "The kitchens' bread ovens", paint: B.ovenArches },
+  { k: 'buttery_racks', title: 'The buttery: wine rack, casks, jugs, hams', paint: B.butteryRacks },
+  { k: 'chandelier_row', title: 'Iron-hoop chandeliers on a beam', paint: B.chandelierRow },
+  { k: 'clerestory_night', title: 'Clerestory windows on a night sky', paint: B.clerestoryNight },
+  { k: 'stair_turret', title: 'Round stair turrets on ashlar', paint: B.stairTurret },
+  { k: 'office_corridor', title: "The Seneschal's corridor", paint: B.officeCorridor },
+  { k: 'damask_hangings', title: 'Oxblood damask between gilt pilasters', paint: B.damaskHangings },
+  { k: 'chain_swags', title: 'Swags of heavy chain and bells', paint: B.chainSwags },
+  { k: 'hound_kennels', title: 'Kennel bays with chained mastiffs', paint: B.houndKennels },
+  { k: 'rib_bays', title: 'Vaulting responds, wall-ribs and paired lancets', paint: B.ribBays },
+  { k: 'far_towers', title: "Far towers and the Spire's black needle", paint: C.farTowers },
+  { k: 'keep_rooflines', title: 'Steep roofs, gables and chimneys', paint: C.keepRooflines },
+  { k: 'gargoyle_row', title: 'Parapet with four crouching gargoyles', paint: C.gargoyleRow },
+  { k: 'curtain_torches', title: 'Far curtain wall, torches and gatehouse', paint: C.curtainTorches },
+  { k: 'belfry_rooks', title: 'A belfry with its bell, and rooks', paint: C.belfryRooks },
+  { k: 'machicolated_crowns', title: 'Machicolated tower crowns', paint: C.machicolatedCrowns },
+  { k: 'pinnacles_flyers', title: 'Flying buttresses and pinnacles', paint: C.pinnaclesFlyers },
+  { k: 'standards_walk', title: 'Wall-walk with standards', paint: C.standardsWalk },
+];
