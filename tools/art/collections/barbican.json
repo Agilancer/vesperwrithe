@@ -1,0 +1,20 @@
+{
+  "name": "The Barbican",
+  "stone": "stone",
+  "edge": "silver",
+  "cloth": "carpet",
+  "motif": "portcullis",
+  "shape": [
+    "1ff",
+    "155",
+    "1ff",
+    "155",
+    "1ff",
+    "155",
+    "155",
+    "044",
+    "000"
+  ],
+  "profile": "8 8 2 2 8 8 2 2",
+  "detail": "Follow the gate slots with upright silver bars. Keep arches heavy where the winch would sit."
+}

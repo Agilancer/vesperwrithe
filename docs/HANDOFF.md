@@ -746,3 +746,24 @@ ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/colle
 * Walls — eclipse_rubble, eclipse_glazed, eclipse_lacing, eclipse_rivets, eclipse_weir, eclipse_grates, eclipse_lattice, eclipse_choir, eclipse_memory, eclipse_seals, eclipse_clinker, eclipse_tracery, eclipse_diamonds, eclipse_pilasters, eclipse_studs, eclipse_trellis, eclipse_scales, eclipse_courses, eclipse_festoon, eclipse_mosaic
 * Props — eclipse_standard (wall), eclipse_reliquary (floor), eclipse_swagBay (wall), eclipse_fontBay (floor), eclipse_demonSkullBay (wall), eclipse_balance (ceil), eclipse_gargoyleBay (floor), eclipse_coffer (floor), eclipse_urnBay (wall), eclipse_canopy (ceil), eclipse_sigilShieldBay (floor), eclipse_pennon (wall), eclipse_crest (wall), eclipse_hourglassBay (floor), eclipse_pendulum (ceil), eclipse_petalsBay (floor), eclipse_rosesBay (floor), eclipse_pier (floor), eclipse_portraitBay (floor), eclipse_chimes (ceil)
 * Ledges q0–q19 — eclipse_console, eclipse_fretwork, eclipse_scallop, eclipse_cradle, eclipse_comb, eclipse_keystone, eclipse_arcade, eclipse_tassel, eclipse_beams, eclipse_lattice, eclipse_corbel, eclipse_inlay, eclipse_ribs, eclipse_chains, eclipse_seal, eclipse_balusters, eclipse_apron, eclipse_bridge, eclipse_vault, eclipse_pendants
+
+### Integrating new areas
+
+For the city and woods, start in `tools/art/collections/local.mjs`. The physical objects come from the Bellmourn and woods toolkits. In `scenes.mjs`, furnish builds alcoves around local objects from the existing area painters. Some related areas deliberately borrow furnishings using the source field. These collections share construction patterns across districts. For more variety draw a new trade object or support in its working pose before adding the district mark.
+
+For a selected lazy pack, add the following inside `tools/bake.mjs` before the final write to art.json and run the game bake. Change the example ID to the area being placed. The existing loader keeps the PNG off the startup path.
+
+```js
+const id = 'barbican'
+data.atlases['collection_' + id] = JSON.parse(fs.readFileSync('assets/collections/' + id + '.json', 'utf8'))
+```
+
+In the room renderer wait for `need('collection_barbican')` to return true before calling `draw(ctx, 'collection_barbican', 'portcullis_post', x, y)`. Redraw cached scenery when loading finishes. For platform use, append selected kinds to the area's existing painter before cutPlat, taking the run functions from paintSet followed by furnish. Keep existing ledges and their metadata. Gallowswood uses woods1 through woods6 for stretches and woods_sett and woods_crypt for secret rooms. Bellmourn is one town collection. The Gate of Phobos, Road, Grand Entrance and Library each have their own set.
+
+### The Barbican (`barbican`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/barbican.png` and `barbican.json`. Source profile in `tools/art/collections/barbican.json`. Follow the gate slots with upright silver bars. Keep arches heavy where the winch would sit.
+
+* Walls — portcullis_rubble, portcullis_glazed, portcullis_lacing, portcullis_rivets, portcullis_weir, portcullis_grates, portcullis_lattice, portcullis_choir, portcullis_memory, portcullis_seals, portcullis_clinker, portcullis_tracery, portcullis_diamonds, portcullis_pilasters, portcullis_studs, portcullis_trellis, portcullis_scales, portcullis_courses, portcullis_festoon, portcullis_mosaic
+* Props — portcullis_post (floor), portcullis_pack (floor), portcullis_sign (wall), portcullis_feat0Bay (floor), portcullis_cartouche (wall), portcullis_axle (floor), portcullis_feat1Bay (floor), portcullis_store (floor), portcullis_feat2Bay (wall), portcullis_stakes (floor), portcullis_shrine (floor), portcullis_sheaves (floor), portcullis_perch (floor), portcullis_feat4Bay (floor), portcullis_fence (floor), portcullis_frieze (wall), portcullis_feat5Bay (floor), portcullis_toll (floor), portcullis_vessel (floor), portcullis_burden (floor)
+* Ledges q0–q19 — portcullis_console, portcullis_fretwork, portcullis_scallop, portcullis_cradle, portcullis_comb, portcullis_keystone, portcullis_arcade, portcullis_tassel, portcullis_beams, portcullis_lattice, portcullis_corbel, portcullis_inlay, portcullis_ribs, portcullis_chains, portcullis_seal, portcullis_balusters, portcullis_apron, portcullis_bridge, portcullis_vault, portcullis_pendants
