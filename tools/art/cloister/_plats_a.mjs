@@ -17,15 +17,15 @@ export function partA() {
         let c = null;
         if (lx === 0 || lx === 1) c = y === 8 || y === 9 ? MB[6] : lx === 0 ? MB[4] : MB[6];        // colonnette
         else { const u = lx - 4.5, top = 10 + Math.abs(u) * 1.6; if (y >= top - (Math.abs(u) < 0.6 ? 0.8 : 0)) c = lx === 2 ? MB[3] : lx === 7 ? MB[1] : MB[1]; if (y >= 10 && y <= 11 && Math.abs(u) >= 1.5 && Math.abs(u) < 2.6 && y < top + 1.2) c = MB[6]; }
-        if (c === null) c = MB[4]; img.px(x, y, c); }
+        if (c === null) c = MB[4]; if (y >= 16) c = lx < 2 ? MB[6] : y === 16 ? MB[7] : y === 17 ? MB[5] : MB[3]; img.px(x, y, c); }
       img.px(x, 19, MB[2]); }
     for (let x = 0; x < W; x += 8) { img.px(x, 18, MB[2]); img.px(x + 1, 18, MB[3]); }
   }));
 
   // 2. a slab on acanthus corbels: a block, a leaf scrolling outward each side, a drop below
-  kinds.push(mk('acanthus_corbels', 'Acanthus corbels', 26, OL, (img, n, W, T) => {
+  kinds.push(mk('acanthus_corbels', 'Acanthus corbels', 20, OL, (img, n, W, T) => {
     slab(img, n, TOPM, MB, jt); fillR(img, 0, W, 6, [3, 2], MB);
-    const g = ['..AAAAAAAAAA..', '..ABBBBBBBBC..', '..ABBBBBBBBC..', '...ABBBBBBC...', '..aAABBBBCCd..', '.aaaAABBCCddd.', '.aa.aABBCd.dd.', '.a...ABBC...d.', '.....ABBC.....', '.....ABBC.....', '......BBC.....', '......BC......', '.......C......'];
+    const g = ['..AAAAAAAAAA..', '..ABBBBBBBBC..', '..ABBBBBBBBC..', '..aAABBBBCCd..', '.aaaAABBCCddd.', '.aa.aABBCd.dd.', '.a..aABBCd..d.', '.....ABBBC....', '.....ABBBC....', '.....aABCd....', '.....aAACd....', '......aad.....'];
     T((x0, role) => { if (role === 'm') return; gl(img, x0 + 1, 7, g.join('|'), { A: MB[7], B: MB[5], C: MB[3], a: MB[6], d: MB[2] }); });
   }));
 

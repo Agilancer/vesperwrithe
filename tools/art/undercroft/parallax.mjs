@@ -1,6 +1,7 @@
 // The Undercroft: the parallax group (see index.mjs for the contract): 30 seamless 512 px strips of the vintner's cellars.
 import * as A from './_parallax_a.mjs';
 import * as B from './_parallax_b.mjs';
+import * as C from './_parallax_c.mjs';
 export const ITEMS = [
   { k: 'brick_arcade', title: 'Segmental brick arcade on stone piers', paint: A.brickArcade },
   { k: 'cask_cradles', title: 'Ranks of casks stacked in oak bays', paint: A.caskCradles },
@@ -13,4 +14,10 @@ export const ITEMS = [
   { k: 'vista_vaults', title: 'Three arched vistas down receding vaults', paint: B.vistaVaults },
   { k: 'hatch_light', title: 'Moonlight through the cellar hatch', paint: B.hatchLight },
   { k: 'pipework_wall', title: 'The racking room: bronze pipes, cocks and gauges', paint: B.pipeworkWall },
+  { k: 'bin_doors', title: 'Vault doors in a thick brick wall', paint: C.binDoors },
+  { k: 'areaway_grilles', title: 'Barred street-level lights, moonlight slanting in', paint: C.areawayGrilles },
+  { k: 'fungus_beams', title: 'The mushroom cellar: rotted beams, bracket fungus, troughs', paint: C.fungusBeams },
+  { k: 'carved_tuns', title: 'Three great tuns with carved heads', paint: C.carvedTuns },
+  { k: 'sack_stacks', title: 'Stepped stacks of lying sacks', paint: C.sackStacks },
+  { k: 'salt_vault', title: 'The salt store: heaped bins and rock-salt slabs', paint: C.saltVault },
 ];

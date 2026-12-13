@@ -108,7 +108,7 @@ export function hatchLight() { const H = 240, T = new Tx(H), FL = 226;
   T.poly([[hx - 2, 0], [hx - 24, 2], [hx - 26, 4], [hx - 2, 5]], at(Wd, 3.4));
   // casks and sacks below, a flight of cellar steps down from the right edge of the light
   for (let i = 0; i < 3; i++) barrel(T, 40 + i * 44, FL - 36, 34, 36, { R: Wd, b: 2.2 + i * 0.3, seed: i + 1 }); for (let i = 0; i < 2; i++) barrel(T, 62 + i * 44, FL - 70, 34, 34, { R: Wd, b: 2.4, seed: i + 8 });
-  for (let i = 0; i < 6; i++) { const w = 34 - i * 3; T.rect(250 + i * 8, FL - 10 - i * 12, 100 - i * 8, 12, at(St, 2.6 + (i % 2) * 0.4)); T.rect(250 + i * 8, FL - 10 - i * 12, 100 - i * 8, 1, at(St, 4.4)); T.rect(250 + i * 8, FL - 10 - i * 12 + 11, 100 - i * 8, 1, at(St, 1)); }
+  for (let i = 0; i < 6; i++) { const y = FL - 12 - i * 12, x0 = 250 + i * 10; flemish(T, x0, y, 350, y + 12, Hl, 2.8 + (i % 2) * 0.3, { seed: 40 + i }); T.rect(x0, y, 350 - x0, 1, at(Hl, 5)); T.rect(x0, y + 1, 350 - x0, 1, at(Hl, 4)); }
   T.rect(250 + 5 * 8 + 6, FL - 10 - 5 * 12 - 4, 4, 4, at(Ir, 2));
   for (let i = 0; i < 4; i++) crock(T, 440 + i * 20, FL, 16, 16 + (i % 2) * 5, Ea, 2.6); sack(T, 400, FL, 24, 28, { R: Rg, b: 1.6 }); sack(T, 424, FL, 24, 26, { R: Rg, b: 1.2 }); barrel(T, 410, FL - 64, 30, 36, { R: Wd, b: 2.6, seed: 5, axis: 'v' });
   // the shafts: the light is from the upper right, so they fall to the lower left in cold bands (the hall's blue light ramp)

@@ -78,9 +78,14 @@ export function mirrorWater(T, y0, y1, o = {}) { const src = new Uint32Array(T.d
 
 // ---- more of the cellar's furniture
 // mottled plaster: lumps of 6..12 px in three tones, wine-stained in places (cells wrap at 512)
-export function plaster(T, x0, y0, x1, y1, R, base, o = {}) { const sd = o.seed || 7, cw = o.cw || 8, ch = o.ch || 6;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const cy = Math.floor(y / ch), cx = Math.floor(((mod(x) + ((cy & 1) ? cw >> 1 : 0)) % W) / cw), h1 = hash(cx, cy, sd), h2 = hash(cx >> 1, cy >> 1, sd + 3); let t = base + (h1 < 0.2 ? -0.6 : h1 > 0.85 ? 0.6 : 0) + (h2 < 0.22 ? -0.6 : h2 > 0.82 ? 0.5 : 0);
-    if (o.fn) t += o.fn(x, y) || 0; let c = at(R, t); if (o.wine && h2 > 0.6 && h2 < 0.68 && h1 < 0.45 && y > 50) c = at(CP, o.wine + (h1 < 0.2 ? -0.4 : 0)); T.px(x, y, c); } }
+export function plaster(T, x0, y0, x1, y1, R, base, o = {}) { const sd = o.seed || 7, cw = o.cw || 14, ch = o.ch || 9;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const cy = Math.floor(y / ch), cx = Math.floor(((mod(x) + ((cy & 1) ? cw >> 1 : 0)) % W) / cw), h1 = hash(cx, cy, sd); let t = base + (h1 < 0.2 ? -0.5 : h1 > 0.84 ? 0.5 : 0);
+    if (o.fn) t += o.fn(x, y) || 0; T.px(x, y, at(R, t)); }
+  if (o.wine) winePour(T, x0, y0 + 20, x1, y1 - 20, o.wine, { seed: sd }); }
+// wine splashed and run down a wall: narrow streaks of the dark wine red, ending in a bead
+export function winePour(T, x0, y0, x1, y1, d = 1, o = {}) { const sd = o.seed || 2; let x = x0; while (x < x1) { const hv = hash(x, 1, sd), w = 2 + Math.floor(hash(x, 2, sd) * 2), L = Math.round((y1 - y0) * (0.25 + 0.6 * hash(x, 3, sd))), ys = y0 + Math.floor(hash(x, 5, sd) * (y1 - y0) * 0.4);
+    if (hv < (o.dens ?? 0.22)) for (let j = 0; j < L; j++) for (let i = 0; i < w; i++) { const c = T.get(x + i, ys + j); if (c >>> 24) T.px(x + i, ys + j, at(CP, 0.5 + (i === w - 1 ? 0.5 : 0) + (j > L - 3 ? 0.5 : 0))); }
+    x += w + 4 + Math.floor(hash(x, 4, sd) * 22); } }
 // a ladder, standing: two rails and rungs every 12 px, lit on the right rail
 export function ladder(T, x, y0, y1, w = 14, R = Wd, b = 3.2) { for (let y = y0; y < y1; y++) { T.px(x, y, at(R, b - 0.6)); T.px(x + 1, y, at(R, b + 0.4)); T.px(x + w - 2, y, at(R, b)); T.px(x + w - 1, y, at(R, b + 1)); } for (let y = y0 + 6; y < y1 - 2; y += 12) { T.rect(x, y, w, 2, at(R, b + 0.6)); T.rect(x, y + 2, w, 1, at(R, b - 1.6)); } }
 // a hoop or ring seen face on (a hung iron hoop, a cart wheel's tyre, a handwheel)
@@ -95,3 +100,8 @@ export const darkFloor = (T, y, H) => { T.rect(0, y + 4, W, H - y - 4, at(Dp, 1)
 export function rim(T, d = 1) { const src = new Uint32Array(T.d), A = (x, y) => (T.get(x, y) >>> 24); const out = []; for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) { const c = src[y * W + x]; if (!(c >>> 24)) continue; if (!A(x, y - 1) || !A(x + 1, y)) out.push([x, y, lit(c, d)]); } for (const [x, y, c] of out) T.d[y * W + x] = c; }
 // a colour on the cold-light ramp: hall stone where moonlight falls on it, else a plain lift
 export const moonLift = (c, k = 1) => { const i = Hl.indexOf(c); if (i >= 0) return E.pool[cl(i + k - 1, 0, E.pool.length - 1)]; const j = Wd.indexOf(c); if (j >= 0) return Mi[cl(j - 2, 0, 2)] ?? lit(c, k); return lit(c, k); };
+
+// a bell in profile, lit on the right: h tall, a knob, a shoulder, a flared lip (the castle's device, in bronze unless told)
+export function bellBig(T, cx, y0, h, R = Bz, b = 3.2) { for (let j = 0; j < h; j++) { const t = j / (h - 1); const hw = Math.max(1, Math.round(h * (t < 0.1 ? 0.07 : 0.13 + 0.26 * Math.pow(t, 0.8) + (t > 0.9 ? 0.05 : 0)))); for (let i = -hw; i <= hw; i++) { const u = i / hw; let tn = b + (u > 0.35 ? 1.2 : u > -0.1 ? 0.2 : u < -0.6 ? -1.2 : -0.6) + (j === h - 1 ? -1.2 : 0) + (t > 0.84 && t < 0.9 ? -0.7 : 0); T.px(cx + i, y0 + j, at(R, tn)); } } T.rect(cx - 1, y0 + h, 3, 3, at(R, b - 1)); }
+// a bunch of grapes hanging: ball-berries in rows, a leaf
+export function grapes(T, cx, y0, rows = 4, r = 2, R = Mi, b = 1) { for (let j = 0; j < rows; j++) { const n = rows - j; for (let i = 0; i < n; i++) { const x = cx + Math.round((i - (n - 1) / 2) * (r * 2 - 0.5)), y = y0 + j * (r * 2 - 1) + r; T.ellipse(x, y, r, r, (xx, yy, u, v) => at(R, b + (u * 0.5 - v * 0.7 > 0.25 ? 1.4 : u * 0.5 - v * 0.7 < -0.4 ? -0.6 : 0.3))); } } }
