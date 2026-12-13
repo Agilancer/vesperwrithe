@@ -57,7 +57,11 @@ export default family('lycans', 'The Lycans', {
       // the howl calls the wolves: two at most at a time, out of the trees on either side of him
       if (e.state === 'howl') {
         if (once(e, F) === 0) { F.sfx('groan'); F.shake(3); const n = F.G.enemies.filter((o) => o.kind === 'wolf' && !o.dead).length;
-          for (let j = n; j < 2; j++) { const x = F.p.x + (j ? -1 : 1) * F.G.ww * 0.6, y = F.floorAt(x, F.p.y - 60, F.p.y + 60); if (y !== null && x > 16 && x < F.G.rw - 16) F.spawn('wolf', x, y, { lv: e.lv }); } }
+          // each on dry, solid ground just off the screen on its side of him (never a stepping stone or a river's bed): the
+          // nearest such place going outward, then inward
+          const T = F.TILE, wet = (x) => (F.G.room.liquids || []).some((l) => l.kind === 'water' && !l.wade && x >= l.x0 * T && x < (l.x1 + 1) * T);
+          for (let j = n; j < 2; j++) { const sd = j ? -1 : 1; for (const k of [0.6, 0.7, 0.8, 0.95, 0.5, 0.4, 0.3]) { const x = F.p.x + sd * F.G.ww * k; if (x < 16 || x > F.G.rw - 16 || wet(x)) continue;
+            const y = F.floorAt(x, F.p.y - 80, F.p.y + 80, false); if (y !== null) { F.spawn('wolf', x, y, { lv: e.lv }); break; } } } }
         done(e, F, 60); return;
       }
       if (sighted(e, F)) return;
