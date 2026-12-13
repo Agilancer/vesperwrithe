@@ -183,8 +183,9 @@ const P4 = {
     boards(img, 164, H - 64, 11, 30, { b: 2, pw: 4 }); boards(img, 205, H - 64, 11, 30, { b: 3, pw: 4 }); R(img, 174, H - 33, 32, 3, WD[4]);
     // a bench, a water butt under the eave
     for (const x of [22, 56]) R(img, x, H - 18, 4, 9, WD[2]); beam(img, 18, H - 22, 48, 4, { b: 3 });
-    // the lamplight from the window on the logs round it and the sill
-    warm(img, 190, H - 48, 46, { core: 0.5, only: (x, y) => y > ev + 2 && !(x >= 178 && x < 202 && y >= H - 62 && y < H - 36) });
+    // the lamplight falls out and down: on the sill and the logs and footing under the window, in two hard bands (the
+    // wall round the window stays in the night; the ground's share is the room's: src/woods.js `fglowW`)
+    warm(img, 190, H - 30, 34, { core: 0.5, only: (x, y) => y >= H - 33 && Math.abs(x - 190) < 15 + Math.floor((y - (H - 33)) / 4) * 2 });
     outline(img, OL); return [img, W >> 1, H - 1]; },
   // the porch posts that carry the roof he stands on (set under the ledge, 80 tall)
   porchpost() { const W = 16, H = 82, img = new Img(W, H); post(img, 5, 6, 6, H - 6, { R: WD, b: 2 }); for (let k = 0; k < 10; k++) { R(img, 1 + k * 0.4, 6 + k, 3, 2, WD[1]); R(img, 12 - k * 0.4, 6 + k, 3, 2, WD[3]); } R(img, 3, H - 5, 10, 5, ST[4]); R(img, 3, H - 5, 10, 1, ST[6]); outline(img, OL); return [img, 8, H - 1]; },
@@ -205,9 +206,9 @@ const P4 = {
   plinth() { const img = new Img(160, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 160; x++) img.px(x, y, y === 0 ? ST[6] : y === 1 ? ST[5] : y === 15 ? ST[1] : (x % 32 === 31 || y === 8) ? ST[2] : ST[3 + (hash(x >> 3, y >> 3, 2) > 0.7 ? 1 : 0)]); return [img, 0, 16]; },
   // a cairn at the crossroads, a skull set on its top
   cairn() { const W = 60, H = 50, img = new Img(W, H); for (const [x, y, w, h] of [[2, 32, 20, 18], [20, 30, 22, 20], [40, 34, 18, 16], [10, 18, 20, 16], [28, 16, 20, 16], [20, 6, 18, 12]]) boulder(img, x, y, w, h, x + y, { b: 3, moss: (x + y) % 3 === 0 }); skull(img, 27, 2); outline(img, ST[0]); return [img, 30, H - 1]; },
-  // a rack of traps and a wolf's pelt by the lodge
+  // a rack by the lodge: a wolf's pelt and a hide scraped pale (grey-buff, so nothing brown that stands by it is lost)
   peltrack() { const W = 70, H = 84, img = new Img(W, H); for (const x of [6, 60]) post(img, x, 6, 4, H - 6, { R: BK, b: 3 }); beam(img, 2, 8, 66, 4, { R: BK, b: 3 });
-    for (const [cx, RR] of [[22, WOLF], [46, HIDE]]) img.poly([[cx - 8, 12], [cx + 8, 12], [cx + 11, 28], [cx + 7, 54], [cx, 62], [cx - 7, 54], [cx - 11, 28]], (x, y) => idx(RR, 3 + (x > cx + 2 ? 1 : x < cx - 4 ? -1 : 0) - (hash(x >> 2, y >> 3, 5) > 0.75 ? 1 : 0)));
+    for (const [cx, RR] of [[22, WOLF], [46, BIR]]) img.poly([[cx - 8, 12], [cx + 8, 12], [cx + 11, 28], [cx + 7, 54], [cx, 62], [cx - 7, 54], [cx - 11, 28]], (x, y) => idx(RR, 3 + (x > cx + 2 ? 1 : x < cx - 4 ? -1 : 0) - (hash(x >> 2, y >> 3, 5) > 0.75 ? 1 : 0)));
     outline(img, OL); return [img, W >> 1, H - 1]; },
 };
 // ================================================================ 5. the barrows
