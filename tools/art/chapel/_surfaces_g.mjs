@@ -362,25 +362,21 @@ const leakVault = () => {
 const stairCrypt = () => {
   const S = 64, tx = mk(S);
   for (let n = 0; n < 4; n++) {
-    const jt = (n * 23 + 14) % 64, chips = [[(n * 17 + 6) % 64, 8], [(n * 29 + 38) % 64, 6]];
-    const streaks = [[(n * 11 + 4) % 64, 5, 8], [(n * 11 + 19) % 64, 3, 6], [(n * 11 + 31) % 64, 6, 8], [(n * 11 + 47) % 64, 4, 7]];
+    const jt = [10, 42, 26, 58][n];                       // the joint between the two slabs of this step, tread and riser alike
+    const dj = (x) => Math.min((x - jt + 64) % 64, (jt - x + 64) % 64);
     for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) {
-      const dj = Math.min(((x - jt + 64) % 64), ((jt - x + 64) % 64));
-      const chip = chips.some(([cx, w]) => ((x - cx + 64) % 64) < w);
-      let t;
-      if (j < 5) { t = [6, 5, 5, 4, 4][j]; if (dj === 0) t = 2; else if (dj === 1 && j > 0) t = t - 1; if (x === (jt + 1) % 64 && j > 0) t = t; }
-      else if (j === 5) t = chip ? 3 : 7;
-      else if (j === 6) t = chip ? 2 : 5;
-      else if (j === 7) t = 1;
-      else {                                  // the riser: dark stone in two slabs, salt running down it into a white crust at the foot
-        t = 2; const jr = (jt + 30) % 64; if (((x - jr + 64) % 64) === 0) t = 1;
-        let salt = false;
-        for (const [sx, w, L] of streaks) { const dx = ((x - sx + 64) % 64); if (dx < w && j - 8 < L + 1 - (dx === 0 ? 1 : 0)) { salt = true; t = (dx >= w - 1 ? 7 : 6) - (j - 8 > L - 2 ? 1 : 0); } }
-        if (j >= 13) { const scallop = (((x * 7 + n * 5) % 11) < 4); salt = true; t = j === 13 ? (scallop ? 2 : 6) : j === 14 ? 7 : 6; if (j === 13 && scallop) salt = false; }
-        if (j === 15) { t = 4; salt = true; }
-        if (salt) { tx.p(x, n * 16 + j, idx(MB, t)); continue; }
-      }
-      tx.p(x, n * 16 + j, idx(ST, t)); }
+      const d = dj(x); let c;
+      if (j < 5) { c = idx(ST, [7, 5, 5, 4, 4][j]); if (d === 0) c = idx(ST, 2); else if (d === 1) c = idx(ST, 6 - (j > 0 ? 1 : 0)); }
+      else if (j === 5) c = idx(ST, 7);
+      else if (j === 6) c = idx(ST, 5);
+      else if (j === 7) c = idx(ST, 1);
+      else { c = idx(ST, j === 8 ? 1 : j === 15 ? 1 : 2); if (d === 0 && j < 15) c = idx(ST, 1); else if (d === 1 && j > 8 && j < 15) c = idx(ST, 3); }
+      tx.p(x, n * 16 + j, c);
+    }
+    // salt: one pale bloom where the joint meets the tread, one on the riser below it, nowhere else
+    const bloom = (cx, y0, rx, ry, up) => { for (let j = 0; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const e = (i / rx) ** 2 + (j / ry) ** 2; if (e <= 1) { const yy = n * 16 + (up ? y0 - j : y0 + j); tx.p(cx + i, yy, idx(MB, (j > ry * 0.6 ? 5 : 6) + (i > 1 && j < ry * 0.6 ? 1 : 0))); } } };
+    bloom(jt, 4, 6, 3, true);
+    bloom(jt, 8, 5, 5, false);
   }
   return tx.img();
 };
