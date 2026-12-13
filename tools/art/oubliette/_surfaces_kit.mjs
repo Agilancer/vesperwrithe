@@ -102,3 +102,8 @@ export function settle(im) {
   const out = new Img(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) out.d[y * 64 + x] = im.d[M(y + ry) * 64 + M(x + rx)];
   return out;
 }
+// a hairline crack: a walk along (dx,dy) that sidesteps now and then
+export function crack(im, x, y, len, c, seed, o = {}) {
+  const r = rnd(seed), dx = o.dx ?? 0, dy = o.dy ?? 1; let cx = x, cy = y;
+  for (let k = 0; k < len; k++) { P(im, cx, cy, c); cx += dx; cy += dy; if (r() < (o.side ?? 0.35)) { if (dy && !dx) cx += r() < 0.5 ? -1 : 1; else if (dx && !dy) cy += r() < 0.5 ? -1 : 1; else if (r() < 0.5) cx -= dx; else cy -= dy; } }
+}

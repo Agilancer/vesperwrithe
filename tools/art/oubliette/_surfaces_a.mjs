@@ -169,7 +169,7 @@ export const WALLS = [
         // a course of skulls, a hand of mortar between them
         const sk = ['..LLLL..|.LLxxxL.|LLxxxxxs|LxxxxxxS|LkkxxkkS|LkkxxkkS|.xxkkxs.|..xsxs..|...ss...'];
         const xs = c === 2 ? [2, 15, 28, 41, 54] : [8, 21, 34, 47, 60 - 64];
-        for (const x of xs) glyph(im, x, y0 - (c === 2 ? 0 : 0), '..LLLL..|.LxxxxL.|LxxxxxxS|LxxxxxxS|LkkxxkkS|LkkxxkkS|.xxkkxxs|..xxxxs.', { L: BN[3], x: BN[2], S: BN[1], s: BN[1], k: DP[0] });
+        for (const x of xs) glyph(im, x, y0 - (c === 2 ? 0 : 0), '..LLLL..|.LxxxxL.|LxxxxxxS|LxxxxxxS|LkkxxkkS|LkkxxkkS|.xxkkxxs|..xxxxs.', { L: BN[2], x: BN[1], S: BN[0], s: BN[0], k: DP[0] });
         // teeth below the cheek, set into the mortar
         for (const x of xs) { P(im, x + 2, y0 + 8 - 1, DP[0]); }
         continue;
@@ -179,7 +179,7 @@ export const WALLS = [
         const y1 = y0 + sub * 4; let x = Math.floor(r() * 10) + (c * 7 + sub * 9) % 8;
         const total = 64 + x; let first = true;
         while (x < total) {
-          const L = 14 + Math.floor(r() * 7), gap = 1 + (r() < 0.3 ? 1 : 0), tone = r() < 0.25 ? 1 : 2;
+          const L = 14 + Math.floor(r() * 7), gap = 1 + (r() < 0.3 ? 1 : 0), tone = r() < 0.5 ? 0 : 1;
           for (let i = 0; i < L; i++) {
             const knob = i < 3 || i >= L - 3, hi = i === L - 1 || (i < 3 && i === 1);
             for (let j = 0; j < 4; j++) {
@@ -254,9 +254,9 @@ export const WALLS = [
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
       if (!pl(x, y)) { // bare stone: shadow just under (and left of) a flake
         let c = bg.d[y * 64 + x]; if (pl(x, y - 1) || pl(x + 1, y - 1)) c = DP[0]; im.d[y * 64 + x] = c; continue; }
-      let t = 5; const n = pn(x, y, 6, 6, 97); if (n > 0.62) t = 6; else if (n < 0.36) t = 4;
+      let t = 4; const n = pn(x, y, 6, 6, 97); if (n > 0.62) t = 5; else if (n < 0.36) t = 3;
       const damp = fb(x, y, 99, 3) > 0.62 && y > 20; if (damp) t -= 1;
-      if (!pl(x, y - 1)) t = 7; else if (!pl(x + 1, y)) t = Math.max(t, 6); else if (!pl(x, y + 1)) t = 3; else if (!pl(x - 1, y)) t = Math.min(t, 4);
+      if (!pl(x, y - 1)) t = 6; else if (!pl(x + 1, y)) t = Math.max(t, 5); else if (!pl(x, y + 1)) t = 3; else if (!pl(x - 1, y)) t = Math.min(t, 4);
       im.d[y * 64 + x] = ST[t];
     }
     // plaster cracks
