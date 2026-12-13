@@ -1437,3 +1437,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **cloister** — ChatGPT review. Pulled foliage clear of the statuary, reduced canopy coverage and rolled the copper shingle edges. Leave the arch openings clear.
 * **undercroft** — ChatGPT review. Braced the ladder cart, added sacks to the bed and carried the shelf uprights to the floor. Place the cart on a level surface.
 * **chapel** — ChatGPT review. Suspended the loaded shelves from paired chains with a continuous top rail. Align that rail with a ceiling beam.
+* **stacks** — ChatGPT review. Added a mezzanine and access ladder to the tall stacks. Keep the ladder face visible.

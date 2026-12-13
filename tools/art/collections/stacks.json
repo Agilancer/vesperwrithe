@@ -20,5 +20,7 @@
   "family": "royal",
   "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/hall glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt books/wood grille/iron shards/marble",
   "revision": "dusty-folios",
-  "focus": "glass"
+  "focus": "glass",
+  "review": "stacks",
+  "detailPass": true
 }
