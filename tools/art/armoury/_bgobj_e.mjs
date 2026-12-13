@@ -147,7 +147,7 @@ function bunks() {
   return done(img, 1);
 }
 export const E_ = [
-  { k: 'lancerack', title: 'Lances with pennons in their rack', paint: lanceRack },
+  { k: 'lancerack', title: 'Lances with pennons in their trestle', paint: lanceRack },
   { k: 'battletapestry', title: 'Tapestry of a battle', paint: tapestry },
   { k: 'jibhoist', title: 'Jib hoist with a breastplate on the hook', paint: jibHoist },
   { k: 'slittower', title: 'Storm-lit arrow-slit tower', paint: slitTower },
