@@ -64,7 +64,7 @@ export function sb(img, x, y, w, h, b = 5, R = M) { block(img, x, y, w, h, R, b)
 export function robeFolds(img, x0, x1, y0, y1, R, b, per = 4, ph = 0) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!img.a(x, y)) continue; const f = (x + ph + Math.floor((y - y0) / 9)) % per; img.px(x, y, idx(R, b + (f === 0 ? -1 : f === per - 1 ? 1 : 0) + (x > (x0 + x1) / 2 + 2 ? 1 : 0))); } }
 // a raven side-on, perched, facing right: 13 x 12
 const RAVEN = ['....bbb......', '...bbBBb.....', '..bbbBkBkb...', '..bbbbbbbB==.', '.bbbbbbbbbb..', 'bbbbbbBBbbb..', 'bbbbbbbbbbb..', '.bbbbbbbbB...', '..bbBBbbb....', '...bb..bb....', '...ss..ss....'];
-export function raven(img, x, y, flip = false) { const P = { b: HL ? Z.hair[1] : 0, B: Z.hair[2], k: E.flame[3], '=': E.bronze[4], s: E.iron[3] }; RAVEN.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.') continue; img.px(flip ? x + r.length - 1 - i : x + i, y + j, P[ch]); } }); }
+export function raven(img, x, y, flip = false, mat = null) { const P = mat === 'stone' ? { b: M[3], B: M[5], k: M[1], '=': M[6], s: M[2] } : mat === 'bronze' ? { b: E.bronze[3], B: E.bronze[5], k: E.bronze[1], '=': E.bronze[6], s: E.bronze[2] } : { b: Z.hair[1], B: Z.hair[2], k: E.flame[3], '=': E.bronze[4], s: E.iron[3] }; RAVEN.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.') continue; img.px(flip ? x + r.length - 1 - i : x + i, y + j, P[ch]); } }); }
 export const FL = FLM;
 export { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, GL, GR, GG, done, up, dn, bx, cy, cH, ba, mk, block, chainV, chainS, cord, rod, cloth, stamp, planks, postV, beamH, oak };
 
@@ -77,3 +77,23 @@ export function lancet(img, x, y, w, h, o = {}) { const pad = o.pad ?? 3, ap = o
     const edge = !inF(i - 1, j) || !inF(i + 1, j) || !inF(i, j - 1), nearG = img.a(x + i - 1, y + j) || img.a(x + i + 1, y + j) || img.a(x + i, y + j + 1) || img.a(x + i, y + j - 1);
     img.px(x + i, y + j, idx(M, edge ? (i > w / 2 ? 6 : 5) : nearG ? 3 : 4 + (i > w / 2 ? 1 : 0))); }
   for (let i = -pad - 1; i < w + pad + 1; i++) img.px(x + i, y + h + pad - 1, M[7 - (i < w / 2 ? 2 : 0)]); }
+
+// a painted or glazed saint, standing: halo, head with eyes, shoulders, sleeves, hands holding an emblem, folds of robe and mantle.
+// cx centre, top the halo's top, h the figure's height; o: robe, mantle ramps, emblem 'book'|'lily'|'key'|'palm'
+export function saintFig(img, cx, top, h, o = {}) {
+  const robe = o.robe || E.glass, mant = o.mantle || E.carpet, rb = o.rb ?? 3, mb = o.mb ?? 3, hr = Math.max(4, Math.round(h * 0.13)), hy = top + hr;
+  for (let j = -hr; j <= hr; j++) for (let i = -hr; i <= hr; i++) { const d = Math.hypot(i, j); if (d <= hr) img.px(cx + i, hy + j, d > hr - 1 ? G[4] : G[2 + (i - j > 1 ? 1 : 0)]); }
+  const hw = Math.max(2, Math.round(hr * 0.55)), hh = Math.max(3, Math.round(hr * 0.72));
+  for (let j = -hh; j <= hh; j++) for (let i = -hw; i <= hw; i++) if ((i * i) / (hw * hw) + (j * j) / (hh * hh) <= 1.05) img.px(cx + i, hy + j, j < -hh * 0.35 ? E.earth[3] : E.hall[i > 0 ? 7 : 6]);
+  img.px(cx - 1, hy, E.deep[0]); img.px(cx + 1, hy, E.deep[0]); img.hline(cx - 1, cx + 1, hy + 2, E.carpet[3]);
+  const sy = hy + hh + 1, bottom = top + h, sw = Math.round(h * 0.17);
+  for (let y = sy; y < bottom; y++) { const v = (y - sy) / (bottom - sy), w2 = Math.round(sw + v * h * 0.1);
+    for (let x = cx - w2; x <= cx + w2; x++) { const d = x - cx, onM = d > w2 * 0.15 && v > 0.12, f = (x + Math.floor(v * 6)) % 4, R = onM ? mant : robe, b = onM ? mb : rb;
+      img.px(x, y, idx(R, b + (f === 0 ? -1 : f === 3 ? 1 : 0) + (d > w2 * 0.6 ? 1 : 0) - (y > bottom - 3 ? 1 : 0))); } }
+  for (let x = cx - sw; x <= cx + sw; x++) img.px(x, sy, G[3]);
+  const hy2 = sy + Math.round(h * 0.2); img.px(cx - 2, hy2, E.hall[7]); img.px(cx - 1, hy2, E.hall[6]); img.px(cx + 1, hy2, E.hall[7]); img.px(cx + 2, hy2, E.hall[6]);
+  if (o.emblem === 'lily') { for (let j = 0; j < 9; j++) img.px(cx + 3, hy2 - j, GS[3]); stamp(img, ['W.W', 'WWW', '.W.'], { W: M[7] }, cx + 2, hy2 - 12); }
+  else if (o.emblem === 'key') { for (let j = 0; j < 8; j++) img.px(cx + 3, hy2 - j, G[3]); stamp(img, ['gg', 'g.'], { g: G[3] }, cx + 3, hy2 - 9); img.px(cx + 4, hy2 - 3, G[3]); }
+  else if (o.emblem === 'palm') { for (let j = 0; j < 12; j++) img.px(cx + 3, hy2 - j, GS[3]); for (let k = 0; k < 3; k++) { img.px(cx + 4 + k, hy2 - 10 + k, GS[4]); img.px(cx + 2 - k, hy2 - 10 + k, GS[4]); } }
+  else { block(img, cx - 3, hy2 - 4, 7, 5, E.carpet, 3); img.hline(cx - 2, cx + 2, hy2 - 2, G[3]); img.px(cx, hy2 - 3, G[4]); }
+}

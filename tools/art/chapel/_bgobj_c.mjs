@@ -36,8 +36,15 @@ export function spiralStair() { return mk(308, (T, cx) => { const FL = 300, hw =
   for (const s of [-1, 1]) wallIn(T, (x, y) => s * (x + 0.5 - cx) > hw - 4 && s * (x + 0.5 - cx) < hw + 14 && y < FL, cx + s * (hw - 4) - (s < 0 ? 18 : 0), 0, cx + s * (hw - 4) + (s > 0 ? 18 : 0), FL, St, 3.2, s + 3);
   for (let y = 0; y < FL; y++) for (let x = cx - hw + 4; x < cx + hw - 3; x++) T.px(x, y, at(E.deep, 0.8 + (x > cx + 20 ? 0.3 : 0) + (hash(x >> 3, y >> 3, 3) > 0.92 ? 0.3 : 0)));
   for (let y = 6; y < FL; y++) for (let i = 0; i < 12; i++) T.px(cx - 6 + i, y, at(Mb, 3.8 + (i < 2 ? -1 : i > 8 ? 1.2 : i > 5 ? 0.6 : 0)));
-  // treads alternate left and right, a half turn apart, risers of 16: each a wedge in perspective from the newel to the wall
-  for (let k = 0; k < 18; k++) { const y = FL - 14 - k * 16, s = k % 2 ? 1 : -1, x0 = s < 0 ? cx - hw + 2 : cx + 6, w2 = hw - 8; for (let j = 0; j < 5; j++) for (let i = 0; i < w2; i++) T.px(x0 + i, y + j, at(Mb, 4 + (j === 0 ? 1.6 : j === 4 ? -1.4 : 0) + (i > w2 * 0.7 ? 0.5 : 0))); for (let i = 0; i < w2; i++) T.px(x0 + i, y + 5, at(Mb, 2.4)); }
+  // treads wrap the newel: each at its own angle (45 degrees a step, risers of 12), rear ones dark and high, front ones wide and lit crossing the newel; a curved outer rail on balusters
+  const R0 = hw - 8, pts = [];
+  for (let pass = 0; pass < 2; pass++) for (let k = 0; k < 24; k++) { const th = k * Math.PI / 4, cs = Math.cos(th), sn = Math.sin(th), y = FL - 14 - k * 11, front = cs > 0; if ((pass === 0) === front) continue; const ex = cx + sn * R0, yo = y - cs * 5, tone = front ? 4.4 + cs * 0.6 : 2.6;
+    T.poly([[cx - 2, yo], [cx + 2, yo], [ex + 3, yo + cs * 7 * 0 - 1], [ex - 3, yo + 2 + 0]].map(([a, b]) => [a, b]), (x, yy) => at(Mb, tone));
+    const x0 = Math.min(cx, ex), x1 = Math.max(cx, ex); for (let x = Math.round(x0); x <= Math.round(x1); x++) { T.px(x, Math.round(yo), at(Mb, tone + 1.4)); T.px(x, Math.round(yo) + 1, at(Mb, tone)); T.px(x, Math.round(yo) + 2, at(Mb, tone - 0.8)); T.px(x, Math.round(yo) + 3, at(Mb, tone - 1.6)); }
+    if (front) { T.rect(Math.round(ex) - 1, Math.round(yo) - 26, 2, 26, at(Wd, 2.8)); } pts.push([ex, yo - 26, front]); }
+  for (let i = 1; i < pts.length; i++) { const [x0, y0, f0] = pts[i - 1], [x1, y1, f1] = pts[i]; if (!(f0 && f1)) continue; for (let t = 0; t <= 1; t += 0.05) T.px(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), at(Wd, 4.4)); }
+  for (let y = 6; y < FL; y++) for (let i = 0; i < 12; i++) T.px(cx - 6 + i, y, at(Mb, 3.8 + (i < 2 ? -1 : i > 8 ? 1.2 : i > 5 ? 0.6 : 0)));
+  for (let k = 0; k < 24; k++) { const th = k * Math.PI / 4, cs = Math.cos(th), y = FL - 14 - k * 11 - cs * 5; if (cs <= 0.1) continue; const ex = cx + Math.sin(th) * (hw - 8); for (let x = Math.min(cx, Math.round(ex)); x <= Math.max(cx, Math.round(ex)); x++) { T.px(x, Math.round(y), at(Mb, 5.4)); T.px(x, Math.round(y) + 1, at(Mb, 4.4)); T.px(x, Math.round(y) + 2, at(Mb, 3.4)); T.px(x, Math.round(y) + 3, at(Mb, 2.4)); } }
   for (const s of [-1, 1]) { const L = lancet(cx + s * 54, 90, 4); fillP(T, (x, y) => L(x, y) && y < 120, cx + s * 54 - 4, 66, cx + s * 54 + 5, 120, () => at(E.glass, 0.9)); }
   slab(T, cx - hw - 18, FL, 2 * hw + 36, 8, 3.4); T.rect(cx - 6, 0, 12, 6, at(Mb, 5)); }); }
 // 16 west door
@@ -112,15 +119,15 @@ export function catafalque() { return mk(140, (T, cx) => { const FL = 134;
   for (const dx of [-72, -24, 24, 72]) { T.rect(cx + dx - 1, FL - 96, 3, 90, at(Ir, 3)); for (let j = 0; j < 6; j++) T.rect(cx + dx - 2 - j, FL - 6 + 0 - 0, 5 + 2 * j, 1, at(Ir, 2.6)); T.rect(cx + dx - 6, FL - 96, 13, 2, at(Ir, 3.8)); T.rect(cx + dx - 2, FL - 112, 5, 16, at(Wx, 1.6)); T.px(cx + dx, FL - 114, at(Fl, 3)); T.px(cx + dx, FL - 115, at(Fl, 2)); }
   slab(T, cx - 90, FL, 180, 6, 3.2); }); }
 // 22 sacrament house
-export function sacramentHouse() { return mk(310, (T, cx) => { const FL = 304;
-  for (let y = FL - 70; y < FL; y++) for (let i = -12; i <= 12; i++) T.px(cx + i, y, at(Mb, 3.8 + (i < -8 ? -1 : i > 8 ? 1.2 : i > 3 ? 0.5 : 0)));
+export function sacramentHouse() { return mk(210, (T, cx) => { const FL = 204;
+  for (let y = FL - 40; y < FL; y++) for (let i = -10; i <= 10; i++) T.px(cx + i, y, at(Mb, 3.8 + (i < -8 ? -1 : i > 8 ? 1.2 : i > 3 ? 0.5 : 0)));
   for (let j = 0; j < 16; j++) { const hw = 12 + j; for (let i = -hw; i <= hw; i++) T.px(cx + i, FL - 70 + 0 - j + 16 - 16, 0); }
-  corbel(T, cx, FL - 80, 44, 14, Mb, 4.0);
+  corbel(T, cx, FL - 46, 40, 12, Mb, 4.0);
   // three stages: each a box with ogee-headed openings in traceried frames, crocketed gablets, pinnacled corners, narrowing upward
-  let y = FL - 84; [[56, 48], [46, 40], [36, 34]].forEach(([w, h], s) => { const x0 = cx - w / 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x0 + i, y - h + j, at(Mb, 3.8 + (i < 3 ? -1 : i > w - 4 ? 1.2 : 0) + (j === 0 ? 1.2 : 0)));
+  let y = FL - 50; [[44, 32], [36, 26], [28, 22]].forEach(([w, h], s) => { const x0 = cx - w / 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x0 + i, y - h + j, at(Mb, 3.8 + (i < 3 ? -1 : i > w - 4 ? 1.2 : 0) + (j === 0 ? 1.2 : 0)));
     const O = ogee(cx, y - 8, w / 2 - 8, 18); fillP(T, (x, yy) => O(x, yy) && yy < y - 8, x0 + 8, y - h + 8, x0 + w - 8, y - 8, (x, yy) => at(E.deep, !O(x - 1, yy) || !O(x, yy - 1) ? 0.4 : 1.2)); if (s === 0) { T.rect(cx - 6, y - 24, 13, 14, at(Bz, 3.8)); T.rect(cx - 6, y - 24, 13, 1, at(Bz, 5)); T.rect(cx - 1, y - 18, 3, 4, at(E.deep, 0.5)); }
     for (const sd of [-1, 1]) pinnacle(T, cx + sd * (w / 2 - 3), y - h, 26, 6, Mb, 4.4); for (let x = x0 - 3; x < x0 + w + 3; x++) for (let j = 0; j < 3; j++) T.px(x, y - h - 3 + j + 3, at(Mb, [5.6, 4.4, 2.6][j])); y -= h + 8; });
-  for (let j = 0; j < 90; j++) { const hw = Math.max(1, Math.round(13 * (1 - j / 100))); for (let i = -hw; i <= hw; i++) T.px(cx + i, y - j, at(Mb, 4 + (i > 0 ? 0.8 : -0.4) + (j % 12 === 0 ? -0.6 : 0))); if (j % 9 === 4) { T.px(cx - hw - 1, y - j, at(Mb, 4)); T.px(cx + hw + 1, y - j, at(Mb, 5)); T.px(cx - hw - 2, y - j + 1, at(Mb, 3)); T.px(cx + hw + 2, y - j + 1, at(Mb, 5.4)); } } fleur(T, cx, y - 98, Gd, 3);
+  for (let j = 0; j < 46; j++) { const hw = Math.max(1, Math.round(11 * (1 - j / 52))); for (let i = -hw; i <= hw; i++) T.px(cx + i, y - j, at(Mb, 4 + (i > 0 ? 0.8 : -0.4) + (j % 12 === 0 ? -0.6 : 0))); if (j % 9 === 4) { T.px(cx - hw - 1, y - j, at(Mb, 4)); T.px(cx + hw + 1, y - j, at(Mb, 5)); T.px(cx - hw - 2, y - j + 1, at(Mb, 3)); T.px(cx + hw + 2, y - j + 1, at(Mb, 5.4)); } } fleur(T, cx, y - 54, Gd, 3);
   slab(T, cx - 28, FL, 56, 6, 3.4); T.rect(cx - 52, FL, 104, 6, at(St, 3.6)); }); }
 // 23 wall monument
 export function wallMonument() { return mk(296, (T, cx) => { const FL = 290;
@@ -132,14 +139,17 @@ export function wallMonument() { return mk(296, (T, cx) => { const FL = 290;
   for (const s of [-1, 1]) T.poly([[cx + s * 100, FL - 214], [cx + s * 6, FL - 244], [cx + s * 6, FL - 232], [cx + s * 100, FL - 214 + 0]].map(([a, b]) => [a, b + 0]), (x, y) => at(Mb, 4.6 + (s > 0 ? 0.6 : -0.3)));
   // the arms in the pediment gap: a shield of lilies on a lozenge, a helm and mantling
   for (let j = 0; j < 22; j++) { const hw = j < 14 ? 10 : Math.round(10 - (j - 13) * 1.3); for (let i = -hw; i <= hw; i++) T.px(cx + i, FL - 262 + j, at(E.glass, 2 + (i > 0 ? 0.5 : -0.3))); } for (const dx of [-4, 0, 4]) T.rect(cx + dx - 1, FL - 258, 3, 5, at(Gd, 3.4)); T.rect(cx - 5, FL - 270, 11, 8, at(Ir, 3.6)); T.rect(cx - 1, FL - 276, 3, 6, at(Gd, 3));
-  // the pair kneeling in profile facing each other at a desk, man left, woman right
-  for (const [x, dir, cl] of [[cx - 38, 1, CP], [cx + 38, -1, E.glass]]) { const yb = FL - 62; slab(T, x - 4 * dir - 14, yb - 4, 28, 4, 3.6, Wd); T.rect(x - 14 * dir - 2, yb - 22, 5, 18, at(Wd, 2.6)); T.rect(x + 6 * dir - 12 + (dir > 0 ? 12 : 0), yb - 34, 24, 8, at(Wd, 3.4)); T.rect(x + 8 * dir - 8 + (dir > 0 ? 8 : 0), yb - 37, 16, 3, at(Wx, 1.6));
-    puff(T, [P([[x - 12 * dir, yb - 4], [x + 12 * dir, yb - 4], [x + 10 * dir, yb - 24], [x - 14 * dir, yb - 20]])], Mb, 4.2, { r: 4, tone: (X, Y) => (((X + 40) % 5) < 1 ? -1 : 0) });
-    puff(T, [P([[x - 8 * dir, yb - 20], [x + 8 * dir, yb - 22], [x + 10 * dir, yb - 48], [x - 6 * dir, yb - 50]])], Mb, 4.6, { r: 4, tone: (X, Y) => ((Y % 7) < 1 ? -0.6 : 0) });
-    puff(T, [Ee(x + 9 * dir, yb - 58, 6, 8)], Mb, 5, { r: 4 }); T.rect(x + 14 * dir - (dir > 0 ? 0 : 1), yb - 59, 2, 2, at(Mb, 5.6)); T.px(x + 13 * dir, yb - 55, at(Mb, 3)); T.px(x + 12 * dir, yb - 61, at(Mb, 3)); for (let q = 0; q < 12; q++) T.px(x + (4 + q) * dir, yb - 34 - (q >> 2), at(Mb, 4.8 - (q % 2) * 0.5)); T.rect(x + 8 * dir - (dir > 0 ? 0 : 3), yb - 38, 4, 3, at(Mb, 5.2)); }
+  // the pair kneeling in profile at prie-dieus, facing each other: bent legs on a cushion, a leaning back, shoulders, arms to clasped hands on a book, a head with face in profile
+  for (const [x, dir, cl] of [[cx - 40, 1, CP], [cx + 40, -1, E.glass]]) { const yb = FL - 62, X = (d) => x + d * dir;
+    slab(T, X(-14) - (dir > 0 ? 0 : 28), yb - 4, 28, 4, 3.6, Wd); T.rect(X(10) - 3, yb - 26, 7, 22, at(Wd, 2.6)); T.rect(X(8) - (dir > 0 ? 0 : 14), yb - 34, 22, 4, at(Wd, 3.8)); T.rect(X(10) - (dir > 0 ? 0 : 10), yb - 38, 12, 4, at(Wx, 1.6));
+    puff(T, [P([[X(-14), yb - 4], [X(4), yb - 4], [X(4), yb - 14], [X(-4), yb - 18], [X(-14), yb - 14]])], Mb, 4.0, { r: 3, tone: (Xp, Y) => (((Xp + 40) % 5) < 1 ? -1 : 0) });
+    puff(T, [P([[X(-12), yb - 16], [X(-2), yb - 16], [X(4), yb - 46], [X(-2), yb - 52], [X(-12), yb - 36]])], Mb, 4.4, { r: 4, tone: (Xp, Y) => (cl === CP && Y > yb - 24 ? -0.6 : 0) });
+    puff(T, [tap([X(0), yb - 46], [X(10), yb - 34], 6, 4), tap([X(10), yb - 34], [X(14), yb - 33], 4, 3)], Mb, 4.8, { r: 2 });
+    T.ellipse(X(15), yb - 33, 2, 2, (a, b, u) => at(Mb, 5)); for (let q = 0; q < 3; q++) T.px(X(16 + q), yb - 34 + q % 2, at(Mb, 5.2 - q * 0.4));
+    puff(T, [Ee(X(4), yb - 59, 7, 8), tap([X(2), yb - 54], [X(2), yb - 48], 5, 7)], Mb, 5, { r: 4 });
+    T.rect(X(2), yb - 68, 10 * dir > 0 ? 10 : -10, 0, 0); for (let i = 0; i < 9; i++) T.px(X(-2 + i), yb - 65 + (i > 6 ? 1 : 0), at(Mb, 3 - (i === 0 ? 0 : 0))); T.px(X(10), yb - 59, at(Mb, 6)); T.px(X(11), yb - 57, at(Mb, 5.6)); T.px(X(10), yb - 62, at(Mb, 2.6)); T.px(X(9), yb - 55, at(Mb, 3)); T.px(X(8), yb - 56, at(Mb, 3.4)); T.px(X(9), yb - 60, at(Mb, 2)); }
   // strapwork cartouche below with an inscription
   for (let k = 0; k < 6; k++) T.rect(cx - 36, FL - 24 + k * 0, 0, 0, 0); for (let q = 0; q < 4; q++) T.rect(cx - 30 + (q % 2) * 4, FL - 40 + q * 5, 60 - (q % 2) * 8, 2, at(Mb, 3));
-  for (const s of [-1, 1]) { T.ellipse(cx + s * 70, FL - 30, 8, 8, (x, y, u, v) => (Math.hypot(u, v) > 0.6 ? at(Mb, 4.4 + (u > 0.2 ? 0.8 : 0)) : at(E.deep, 1))); }
   slab(T, cx - 104, FL, 208, 6, 3.6); }); }
 // 24 well house
 export function wellHouse() { return mk(190, (T, cx) => { const FL = 184;
@@ -208,16 +218,17 @@ export function vestryPorch() { return mk(212, (T, cx) => { const FL = 206;
   T.rect(cx - 82, 112, 3, 4, at(Ir, 3.4)); T.rect(cx - 82, 114, 14, 2, at(Ir, 3.6)); T.rect(cx - 76, 120, 9, 11, at(Ir, 2)); T.rect(cx - 74, 122, 5, 7, at(E.flame, 2.2)); T.rect(cx - 73, 124, 3, 3, at(E.flame, 3.4)); T.rect(cx - 77, 119, 11, 2, at(Ir, 4)); chainV(T, cx - 70, 116, 119, Ir, 3); pool(T, cx - 72, 126, 20, 20, 3, { dither: 0.7 });
   for (const s of [-1, 1]) { T.rect(cx + s * 56 - 3, 110, 6, 30, at(Ir, 3)); } slab(T, cx - 108, FL, 216, 6, 3.4); fleur(T, cx, 4, Gd, 3); }); }
 // 30 bishop's stalls
-export function bishopsStalls() { return mk(262, (T, cx) => { const FL = 256;
+export function bishopsStalls() { return mk(200, (T, cx) => { const FL = 194;
   for (let y = FL - 8; y < FL; y++) for (let x = cx - 98; x < cx + 98; x++) T.px(x, y, at(Wd, 2.4 + (y === FL - 8 ? 1.4 : 0)));
-  [[cx - 48, 84, 190], [cx + 52, 72, 160]].forEach(([c, w, top], s) => { const x0 = c - w / 2;
-    for (let y = FL - 130; y < FL - 26; y++) for (let x = x0 + 3; x < x0 + w - 3; x++) T.px(x, y, at(Wd, 1.4 + (((x - x0) % 14) === 0 ? -0.5 : 0)));
-    for (let k = 0; k < Math.floor(w / 24); k++) { const px = x0 + 14 + k * 24, L = lancet(px, FL - 84, 8); fillP(T, (x, y) => L(x, y) && y < FL - 34, px - 8, FL - 100, px + 9, FL - 34, (x, y) => at(Wd, !L(x - 1, y) || !L(x, y - 1) ? 0.6 : 2.2 + (x > px ? 0.4 : 0))); }
-    for (let x = x0 + 3; x < x0 + w - 3; x++) { T.px(x, FL - 26, at(Wd, 4.8)); T.px(x, FL - 25, at(Wd, 3.4)); T.px(x, FL - 24, at(Wd, 1.4)); } for (let y = FL - 22; y < FL - 8; y++) for (let x = x0 + 3; x < x0 + w - 3; x++) T.px(x, y, at(Wd, 2.4 + (((x - x0) % 14) === 0 ? -0.8 : 0)));
-    for (const sd of [0, w - 5]) { for (let y = FL - 130; y < FL - 8; y++) for (let i = 0; i < 6; i++) T.px(x0 + sd + i - (sd ? 1 : 0), y, at(Wd, 3.2 + (i < 1 ? -1.2 : i > 3 ? 1 : 0))); T.ellipse(x0 + sd + 2, FL - 66, 5, 3, (X, Y, u) => at(Wd, 4.4 + (u > 0.2 ? 0.8 : 0))); }
-    // desk in front: a slope at lectern height, carved panel under
-    T.poly([[x0 - 6, FL - 34], [x0 + w + 6, FL - 34], [x0 + w + 6, FL - 42], [x0 - 6, FL - 52]], (x, y) => at(Wd, 3.6 + (y < FL - 48 ? 0.8 : 0)));
-    for (let x = x0; x < x0 + w; x++) for (let j = 0; j < 8; j++) T.px(x, FL - 138 + j, at(Wd, [4.8, 3.8, 3.2, 2.6, 2.2, 1.8, 1.0, 0.6][j] + (j >= 2 && j <= 5 && (x % 8) < 2 ? 0.8 : 0)));
-    const O = ogee(c, FL - 138, w / 2, s ? 22 : 34); fillP(T, (x, y) => O(x, y) && y < FL - 138, x0, FL - 176, x0 + w, FL - 138, (x, y) => at(Wd, 3.2 + (x > c ? 0.7 : -0.2) + (!O(x - 1, y) || !O(x + 1, y) || !O(x, y - 1) ? 1 : 0)));
-    const sp = s ? 44 : 78; for (let j = 0; j < sp; j++) { const hw = Math.max(1, Math.round((s ? 8 : 12) * (1 - j / (sp + 6)))); for (let i = -hw; i <= hw; i++) T.px(c + i, FL - 176 + (s ? 22 : 0) - 0 - j, at(Wd, 3 + (i > 0 ? 0.8 : -0.4) + (j % 9 === 0 ? -0.6 : 0))); if (j % 8 === 4 && hw > 2) { T.px(c - hw - 1, FL - 176 + (s ? 22 : 0) - j, at(Wd, 3.4)); T.px(c + hw + 1, FL - 176 + (s ? 22 : 0) - j, at(Wd, 4.4)); } } fleur(T, c, FL - 176 + (s ? 22 : 0) - sp - 6, Gd, 3);
-    pinnacle(T, x0 + 2, FL - 128, 40, 6, Wd, 3.8); pinnacle(T, x0 + w - 3, FL - 128, 40, 6, Wd, 3.8); }); }); }
+  [[cx - 48, 84, 0], [cx + 52, 72, 1]].forEach(([c0, w, s]) => { const x0 = c0 - w / 2, top = FL - 100;
+    for (let y = top; y < FL - 26; y++) for (let x = x0 + 3; x < x0 + w - 3; x++) T.px(x, y, at(Wd, 1.4 + (((x - x0) % 14) === 0 ? -0.5 : 0)));
+    for (let k = 0; k < Math.floor(w / 24); k++) { const px = x0 + 14 + k * 24, L = lancet(px, FL - 66, 8); fillP(T, (x, y) => L(x, y) && y < FL - 34, px - 8, FL - 82, px + 9, FL - 34, (x, y) => at(Wd, !L(x - 1, y) || !L(x, y - 1) ? 0.6 : 2.2 + (x > px ? 0.4 : 0))); }
+    // a flat seat 22 high with a front panel of three blind arches below it, an arm at each end
+    for (let x = x0 + 3; x < x0 + w - 3; x++) { for (let j = 0; j < 3; j++) T.px(x, FL - 24 + j, at(Wd, [4.8, 3.4, 1.4][j])); } for (let y = FL - 21; y < FL - 8; y++) for (let x = x0 + 3; x < x0 + w - 3; x++) T.px(x, y, at(Wd, 2.4 + (((x - x0) % 14) === 0 ? -0.8 : 0)));
+    for (const sd of [0, w - 5]) { for (let y = top - 4; y < FL - 8; y++) for (let i = 0; i < 6; i++) T.px(x0 + sd + i - (sd ? 1 : 0), y, at(Wd, 3.2 + (i < 1 ? -1.2 : i > 3 ? 1 : 0))); T.rect(x0 + sd - 2, FL - 46, 9, 4, at(Wd, 4)); T.rect(x0 + sd - 2, FL - 46, 9, 1, at(Wd, 5.2)); }
+    for (let x = x0; x < x0 + w; x++) for (let j = 0; j < 8; j++) T.px(x, top - 8 + j, at(Wd, [4.8, 3.8, 3.2, 2.6, 2.2, 1.8, 1.0, 0.6][j] + (j >= 2 && j <= 5 && (x % 8) < 2 ? 0.8 : 0)));
+    const rise = s ? 18 : 26, O = ogee(c0, top - 8, w / 2, rise); fillP(T, (x, y) => O(x, y) && y < top - 8, x0, top - 8 - rise - 2, x0 + w, top - 8, (x, y) => at(Wd, 3.2 + (x > c0 ? 0.7 : -0.2) + (!O(x - 1, y) || !O(x + 1, y) || !O(x, y - 1) ? 1 : 0)));
+    const ty = top - 8 - rise, sp = s ? 22 : 40; for (let j = 0; j < sp; j++) { const hw = Math.max(1, Math.round((s ? 7 : 10) * (1 - j / (sp + 4)))); for (let i = -hw; i <= hw; i++) T.px(c0 + i, ty - j, at(Wd, 3 + (i > 0 ? 0.8 : -0.4) + (j % 9 === 0 ? -0.6 : 0))); } fleur(T, c0, ty - sp - 6, Gd, 3);
+    pinnacle(T, x0 + 2, top - 6, 26, 6, Wd, 3.8); pinnacle(T, x0 + w - 3, top - 6, 26, 6, Wd, 3.8); });
+  // a book-desk shelf between them, flat
+  T.rect(cx - 6, FL - 40, 12, 3, at(Wd, 4.4)); }); }

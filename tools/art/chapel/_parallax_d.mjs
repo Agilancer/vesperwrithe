@@ -79,7 +79,7 @@ export function royalPew() { const H = 224, T = new Tx(H), FL = 208; ashlar(T, 0
   glazed(T, 40, 56, 14, 108, 'saint', 3, { t: 5, sill: 3, dim: -0.9 }); glazed(T, 488, 56, 14, 108, 'bishop', 4, { t: 5, sill: 3, dim: -0.9 });
   // the pew box: panelled apron with gilt roundels, a glazed lattice front in four lights, a pelmet and canopy with the arms
   for (let y = py; y < FL - 40; y++) for (let x = x0; x < x1; x++) { const q = (x - x0) % 49; T.px(x, y, at(Wd, 2.4 + (q < 2 ? -1 : q > 46 ? 1 : 0) + (y === py ? 1.8 : 0) + (y > FL - 44 ? -0.6 : 0))); }
-  for (let k = 0; k < 8; k++) { const cx = x0 + 24 + k * 49; T.ellipse(cx, py + 18, 9, 9, (x, y, u, v) => at(Wd, 1.0 + (u * 0.5 - v * 0.7 > 0.3 ? 0.6 : 0) + (Math.hypot(u, v) > 0.8 ? 0.8 : 0))); T.ellipse(cx, py + 18, 3, 3, (x, y, u) => at(Gd, 2.8 + (u > 0.2 ? 1 : 0))); }
+  for (let k = 0; k < 0; k++) { const cx = x0 + 24 + k * 49; T.ellipse(cx, py + 18, 9, 9, (x, y, u, v) => at(Wd, 1.0 + (u * 0.5 - v * 0.7 > 0.3 ? 0.6 : 0) + (Math.hypot(u, v) > 0.8 ? 0.8 : 0))); T.ellipse(cx, py + 18, 3, 3, (x, y, u) => at(Gd, 2.8 + (u > 0.2 ? 1 : 0))); }
   for (let x = x0 - 4; x < x1 + 4; x++) for (let j = 0; j < 6; j++) T.px(x, py - j - 0, at(Wd, [4.6, 3.6, 3, 2.4, 1.8, 1.0][5 - j]));
   const wy = 78, wh = py - 6 - wy; for (let k = 0; k < 8; k++) { const lx = x0 + 3 + k * 49, lw = 43; for (let y = wy; y < wy + wh; y++) for (let x = lx; x < lx + lw; x++) { const lat = ((x - lx + y) % 7 === 0 || ((x - lx - y) % 7 + 7) % 7 === 0); T.px(x, y, at(lat ? Ir : Gl, lat ? 1.4 : 1.0 + (x > lx + lw * 0.6 ? 0.5 : 0) + (hash((x - lx + y) / 7 | 0, ((x - lx - y) / 7) | 0, k) > 0.7 ? 0.5 : 0))); } for (let x = lx - 1; x <= lx + lw; x++) { T.px(x, wy - 1, at(Wd, 4)); T.px(x, wy + wh, at(Wd, 1.4)); } for (let y = wy; y < wy + wh; y++) { T.px(lx - 1, y, at(Wd, 1.8)); T.px(lx + lw, y, at(Wd, 4)); } }
   for (let k = 0; k <= 8; k++) { const px = x0 + 1 + k * 49; for (let y = wy - 8; y < py; y++) for (let i = 0; i < 5; i++) T.px(px - 2 + i, y, at(Wd, 3 + (i < 1 ? -1.2 : i > 2 ? 1.2 : 0))); if (k < 8) pinnacle(T, px, wy - 6, 22, 5, Wd, 3.8); }
@@ -95,6 +95,7 @@ export function royalPew() { const H = 224, T = new Tx(H), FL = 208; ashlar(T, 0
   for (let k = 0; k < 4; k++) { const sx = 4 + k * 14, sy2 = FL - (k + 1) * 11; T.rect(sx, sy2, 60 - k * 14, 11, at(St, 4 + k * 0.1)); T.rect(sx, sy2, 60 - k * 14, 1, at(St, 5.6)); T.rect(sx, sy2 + 10, 60 - k * 14, 1, at(St, 2.4)); }
   for (let q = 0; q < 5; q++) T.rect(6 + q * 10, FL - 66 + q * 9 - 4 + 0, 2, 44 - q * 9 + 2, at(Wd, 3)); bar(T, 6, FL - 70, 56, FL - 100 + 30 + 0, 3, (x) => at(Wd, 4));
   for (let y = FL - 58; y < FL - 12; y += 11) {}
+  for (let y = FL - 40; y < FL; y++) for (let x = x0 - 4; x < x1 + 4; x++) T.px(x, y, at(Wd, 1.8 + (y === FL - 40 ? 1.6 : 0) + (((x - x0) % 49) === 0 ? -0.8 : 0)));
   plinth(T, FL, H, St, 4.2, { slab: 32 }); return T; }
 function bell(T, cx, y, R) { for (let j = 0; j < 10; j++) { const hw = j < 2 ? 1 : j < 7 ? 2 + Math.floor(j / 3) : 5; for (let i = -hw; i <= hw; i++) T.px(cx + i, y + j, at(R, 2.4 + (i > 0 ? 1 : -0.4))); } T.px(cx, y + 11, at(R, 1)); T.px(cx, y - 1, at(R, 3)); }
 

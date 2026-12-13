@@ -20,16 +20,17 @@ export function face(T, hx, hy, hu, R, b, o = {}) { const k = hu / 13, px = (dx,
   for (let j = 1; j < 4; j++) px(3.4 + sh, j, at(R, b + 0.9)); px(-3.4 + sh, 3, at(R, b - 1)); px(-3.2 + sh, 2, at(R, b - 0.8));              // cheek light and shade
 }
 // a feathered wing from a root, spreading to the side s (+1 right), len long, in R/b: rows of feathers, longer toward the tip and down
-export function wing(T, rx, ry, s, len, R, b) { const n = 9;
-  for (let r = 2; r >= 0; r--) for (let k = 0; k < n; k++) { const t = k / (n - 1), a = (-1.15 + t * 1.75) * s + (s > 0 ? 0 : Math.PI) * 0, ang = s > 0 ? -1.2 + t * 1.8 : Math.PI + 1.2 - t * 1.8, L = len * (r === 0 ? 1 : r === 1 ? 0.7 : 0.45) * (0.55 + 0.45 * Math.sin(Math.min(1, t * 1.1 + 0.1) * Math.PI * 0.5 + 0.35));
-    const ex = rx + Math.cos(ang) * L, ey = ry + Math.sin(ang) * L * (r === 2 ? 0.8 : 1); T.poly(tap([rx + s * 2, ry], [ex, ey], len * 0.1 + 1, len * 0.15 + 2).slice(1)[0].map(([x, y]) => [x, y]), (X, Y) => at(R, b + (r === 0 ? -0.8 : r === 1 ? -0.2 : 0.5) + (((X - rx) * s) > L * 0.5 ? 0.5 : -0.2) + ((k + r) % 2 ? 0.3 : -0.3))); } }
+export function wing(T, rx, ry, s, len, R, b) { const rows = [[0.5, 7, -1.25, 0.9], [0.78, 7, -1.05, 1.15], [1.0, 6, -0.4, 1.35]];
+  rows.forEach(([lf, n, a0, a1], r) => { for (let k = n - 1; k >= 0; k--) { const t = k / (n - 1), ang = a0 + (a1 - a0) * t, A = s > 0 ? ang : Math.PI - ang, L = len * lf * (0.62 + 0.38 * t), ex = rx + Math.cos(A) * L, ey = ry + Math.sin(A) * L, wd = Math.max(3, len * 0.13);
+    const q = tap([rx + s * 2, ry + r], [ex, ey], wd * 0.7, wd)[1]; T.poly(q, (X, Y) => at(R, b + (r === 0 ? 0.5 : r === 1 ? 0 : -0.5) + (((X - rx) * s) > L * 0.45 ? 0.5 : -0.3) + ((k & 1) ? 0.3 : -0.2))); } });
+  T.ellipse(Math.round(rx + s * 2), Math.round(ry), 4, 5, (X, Y, u) => at(R, b + 0.8 + (u > 0.2 ? 0.5 : 0))); }
 // a standing robed figure, front view. poses: lily, orant, prayer, book, sword, mourn (head bowed, hands clasped), angel (wings, bowed), crown (a king with orb), bishop
 export function statue(T, cx, yb, h, o = {}) { const R = o.R || Mb, B = o.b ?? 4.4, pose = o.pose || 'lily', u = h / 7.6, sd = o.seed || 1, bow = pose === 'mourn' || pose === 'angel';
   const sy = yb - h + 1.5 * u + (bow ? 0.12 * u : 0), wy = yb - h + 3.3 * u, hem = yb - 0.1 * u, hx = cx + (bow ? 0.18 * u : 0.05 * u), hy = yb - h + 0.55 * u + (bow ? 0.3 * u : 0);
   const ru = (v) => Math.max(2, Math.round(v)), fold = (X, Y) => { const k = (X - cx + 10 * u) / (u * 0.3) + Math.sin((Y - wy) / (u * 1.2) + sd) * 0.8 - Math.max(0, (Y - wy) / u) * (X < cx ? 0.5 : -0.4), q = k - Math.floor(k); return (q < 0.16 ? -1.5 : q < 0.3 ? -0.6 : q > 0.78 ? 0.8 : 0) - (Y > hem - 0.3 * u ? 0.7 : 0); };
   const part = (parts, b, r, tone) => puff(T, parts, R, b, { r, tone });
   // wings first (behind the body)
-  if (pose === 'angel') for (const s of [-1, 1]) wing(T, cx + s * 0.5 * u, sy + 0.2 * u, s, 2.9 * u, R, B - 0.8);
+  if (pose === 'angel') for (const s of [-1, 1]) wing(T, cx + s * 0.55 * u, sy + 0.55 * u, s, 3.0 * u, R, B - 0.8);
   // skirt hanging from the hips: the weight leg on the left is straight, the free knee on the right pushes the cloth forward, an uneven hem with a foot showing
   part([P([[cx - 0.62 * u, wy], [cx + 0.6 * u, wy - 0.06 * u], [cx + 0.8 * u, wy + 1.6 * u], [cx + 1.1 * u, hem - 0.05 * u], [cx + 0.1 * u, hem + 0.04 * u], [cx - 0.95 * u, hem]])], B, ru(u * 0.45), fold);
   part([Ee(cx + 0.45 * u, wy + 1.9 * u, 0.38 * u, 1.05 * u)], B + 0.5, ru(u * 0.3), (X, Y) => fold(X, Y) * 0.6);

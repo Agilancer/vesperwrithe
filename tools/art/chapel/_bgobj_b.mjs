@@ -11,9 +11,9 @@ const wallIn = (T, pred, x0, y0, x1, y1, R, b, sd = 1) => { const S = new Tx(T.h
 const oakBeam = (T, x, y, w, h, b = 3) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x + i, y + j, at(Wd, b + (j === 0 ? 1.4 : j === h - 1 ? -1.4 : 0) + (i === 0 ? -0.6 : i === w - 1 ? 0.4 : 0))); };
 
 // ---------------------------------------------------------------- 6 great bell
-export function greatBell() { return mk(220, (T, cx) => { const FL = 212; wheelBell(T, cx, 82, 124, 0, { FL });
+export function greatBell() { return mk(220, (T, cx) => { const FL = 212; wheelBell(T, cx, 72, 98, 0, { FL });
   // a stone sill under the frame and a trap with the rope going down
-  for (let j = 0; j < 4; j++) T.rect(cx - 124 + j, FL + j, 248 - j * 2, 1, at(St, 4.6 - j * 0.6)); }); }
+  for (let j = 0; j < 4; j++) T.rect(cx - 110 + j, FL + j, 220 - j * 2, 1, at(St, 4.6 - j * 0.6)); }); }
 
 // ---------------------------------------------------------------- 7 font and cover
 export function fontCover() { return mk(158, (T, cx) => { const FL = 152;

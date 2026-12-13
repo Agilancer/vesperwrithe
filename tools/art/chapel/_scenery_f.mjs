@@ -1,5 +1,5 @@
 // Chapel scenery, part F: more wall pieces: a glazed sconce, a bell pull, a dial, a monument, boards, a wreath, a relic cabinet.
-import { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, done, up, dn, bx, cy, cH, ba, mk, block, chainV, cord, rod, cloth, stamp, planks, postV, beamH, oak, head, hand, cup, taper, ST, HL, WX, lily, GLS, GLR, GLG, glass, glassSaint, lancet, veins, bellS, bellG, ringF, linen, GS, LF } from './_scenery_kit.mjs';
+import { Img, Shape, render, idx, hash, E, Z, M, BZ, G, W, I, Wd, CP, done, up, dn, bx, cy, cH, ba, mk, block, chainV, cord, rod, cloth, stamp, planks, postV, beamH, oak, head, hand, cup, taper, ST, HL, WX, lily, GLS, GLR, GLG, glass, glassSaint, saintFig, lancet, veins, bellS, bellG, ringF, linen, GS, LF } from './_scenery_kit.mjs';
 
 function glassSconce() {
   const img = new Img(24, 44), sh = new Shape(24, 44), fl = [];
@@ -70,33 +70,35 @@ function achievements() {
   return done(img);
 }
 function wreath() {
-  const img = new Img(34, 52); const cx = 17, cy2 = 18;
-  for (let y = 0; y < 36; y++) for (let x = 0; x < 34; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy2); if (d > 15 || d < 8) continue; const h = hash(x >> 1, y >> 1, 9); img.px(x, y, idx(LF, 1 + (h > 0.55 ? 1 : 0) + (x - cx > 4 && y - cy2 < 0 ? 1 : 0) + (h > 0.9 ? 1 : 0))); }
+  const img = new Img(34, 44); const cx = 17, cy2 = 21;
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 34; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy2); if (d > 15 || d < 8) continue; const h = hash(x >> 1, y >> 1, 9); img.px(x, y, idx(LF, 1 + (h > 0.55 ? 1 : 0) + (x - cx > 4 && y - cy2 < 0 ? 1 : 0) + (h > 0.9 ? 1 : 0))); }
   for (let k = 0; k < 7; k++) { const a = k * 2 * Math.PI / 7 + 0.4; const x = cx + Math.round(Math.cos(a) * 11.5), y = cy2 + Math.round(Math.sin(a) * 11.5); stamp(img, ['.W.', 'WWW', 'gWg', '.g.'], { W: M[7], g: M[5] }, x - 1, y - 2); img.px(x, y - 1, G[3]); }
-  for (let i = 0; i < 7; i++) { img.px(cx - 3 + i, 31 + (i > 2 && i < 5 ? 0 : 0), E.carpet[3]); }
-  block(img, 12, 28, 10, 4, E.carpet, 3); for (let j = 0; j < 16; j++) { img.px(13 - (j >> 2), 32 + j, E.carpet[3 - (j & 1 ? 1 : 0)]); img.px(14 - (j >> 2), 32 + j, E.carpet[2]); img.px(21 + (j >> 2), 32 + j, E.carpet[3]); img.px(20 + (j >> 2), 32 + j, E.carpet[2]); }
-  img.px(cx, 1, I[4]); img.px(cx, 0, I[3]); return done(img);
+  block(img, 14, 33, 7, 4, E.carpet, 3); img.px(12, 38, E.carpet[2]); img.px(13, 37, E.carpet[3]); img.px(21, 37, E.carpet[3]); img.px(22, 38, E.carpet[2]); img.px(12, 39, E.carpet[2]); img.px(22, 39, E.carpet[2]);
+  img.px(cx, 6, BZ[3]); img.px(cx - 1, 5, BZ[4]); img.px(cx, 4, BZ[5]); img.px(cx + 1, 5, BZ[4]); img.vline(cx, 0, 3, BZ[4]); img.px(cx + 1, 0, BZ[6]);
+  return done(img);
 }
 function relicCabinet() {
-  const img = new Img(38, 46); block(img, 0, 0, 38, 46, Wd, 3); block(img, 4, 4, 30, 38, E.deep, 1);
-  for (let y = 4; y < 42; y++) for (let x = 4; x < 34; x++) img.px(x, y, E.deep[(x > 28 ? 1 : 0) + (y > 36 ? 1 : 0)]);
-  block(img, 4, 22, 30, 2, Wd, 4); block(img, 4, 36, 30, 2, Wd, 4);
-  stamp(img, ['bBBBBBBb', 'cccccccc'], { b: Z.bone[3], B: Z.bone[4], c: E.carpet[3] }, 7, 16); block(img, 8, 17, 5, 1, Z.bone, 3);
-  block(img, 18, 10, 12, 12, BZ, 3); stamp(img, ['.gg.', 'gGGg'], { g: G[2], G: G[3] }, 22, 7); img.vline(24, 12, 20, BZ[5]); img.hline(21, 27, 15, BZ[5]);
-  lily(img, 10, 36, 8, 2); stamp(img, ['.WW.', 'WWWW'], { W: WX[2] }, 22, 31); img.px(23, 30, WX[1]);
-  for (let k = 0; k < 6; k++) { img.line(6 + k * 5, 5, 4 + k * 5 - 1, 5 + 8, E.glass[2]); }
-  for (let y = 4; y < 42; y++) { img.px(16 + (y >> 2), y, E.glass[2]); }
-  img.vline(18, 4, 41, Wd[2]); img.px(17, 24, BZ[5]);
+  const img = new Img(40, 48); block(img, 0, 0, 40, 48, Wd, 3);
+  for (let y = 4; y < 44; y++) for (let x = 4; x < 36; x++) img.px(x, y, E.hall[3 + (x > 28 ? 1 : 0) - (y > 38 ? 1 : 0) + (y < 7 ? 0 : 0)]);
+  for (const y of [18, 31, 43]) { block(img, 4, y, 32, 2, Wd, 4); }
+  // top shelf: a gabled bronze reliquary box and a crucifix
+  block(img, 7, 9, 14, 9, BZ, 3); for (let i = 0; i < 14; i++) img.px(7 + i, 8 - Math.min(i, 13 - i) * 0 - (i > 2 && i < 11 ? 1 : 0), BZ[5]); for (const x of [10, 14, 18]) { img.vline(x, 10, 16, E.glass[2]); } img.hline(7, 20, 9, BZ[5]);
+  block(img, 28, 5, 2, 13, BZ, 4); block(img, 25, 8, 8, 2, BZ, 4); img.px(29, 5, BZ[6]);
+  // middle: a bone casket and a lily in a glass
+  block(img, 7, 24, 14, 7, M, 4); img.hline(7, 20, 24, M[7]); for (let x = 9; x < 19; x++) img.px(x, 26, Z.bone[3 + (x & 1)]); img.px(13, 28, E.carpet[3]); img.px(14, 28, G[3]);
+  stamp(img, ['.c.', 'ccc', '.c.'], { c: E.glass[4] }, 27, 27); lily(img, 28, 27, 6, 1);
+  // bottom: a folded oxblood cloth, a gilt-edged book and a candle stub
+  block(img, 6, 36, 14, 7, E.carpet, 3); img.hline(6, 19, 37, G[3]); block(img, 22, 38, 8, 5, E.glass, 2); img.hline(23, 29, 40, Z.bone[4]); stamp(img, ['W', 'W', 'W'], { W: WX[2] }, 33, 40);
+  for (let k = 0; k < 4; k++) { img.px(6 + k * 3, 6 + k, M[6]); img.px(26 + k, 6 + k, M[6]); }
+  img.vline(20, 4, 43, Wd[2]); img.px(19, 24, BZ[5]);
   return done(img);
 }
 function diptych() {
-  const img = new Img(52, 44);
-  for (const [x0, rb, hb] of [[1, GLS, 3], [27, GLR, 3]]) { block(img, x0, 2, 24, 40, Wd, 3); block(img, x0 + 2, 4, 20, 36, E.deep, 2);
-    for (let y = 5; y < 39; y++) for (let x = x0 + 3; x < x0 + 21; x++) { const arch = y < 12 ? Math.abs(x + 0.5 - x0 - 12) < 3 + (y - 5) * 1.3 : true; if (arch) img.px(x, y, rb === GLS ? E.glass[1 + (x > x0 + 14 ? 1 : 0)] : E.glassR[0 + (x > x0 + 14 ? 1 : 0)]); }
-    const cx = x0 + 12; for (let j = 0; j < 20; j++) { const hw = 3 + j * 0.45; for (let i = -Math.round(hw); i <= Math.round(hw); i++) img.px(cx + i, 18 + j, idx(rb, 3 + (i > 1 ? 1 : 0) - (j % 7 === 0 ? 1 : 0))); }
-    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (i * i + j * j <= 10) img.px(cx + i, 12 + j, i * i + j * j > 6 ? G[2] : E.hall[i > 0 ? 6 : 5]);
-    img.px(cx + 1, 12, E.hall[2]); img.px(cx + 2, 12, E.hall[2]); img.hline(cx - 1, cx + 1, 14, E.hall[3]); img.hline(cx - 1, cx + 1, 17, E.hall[4]); for (let y = 18; y < 36; y += 6) img.px(cx + 1, y, G[3]); }
-  img.vline(25, 6, 40, I[3]); img.vline(26, 6, 40, I[1]); for (const y of [10, 36]) { block(img, 23, y, 6, 3, I, 3); }
+  const img = new Img(52, 46);
+  [[1, E.glass, E.carpet, 'book', 0], [27, E.carpet, E.glass, 'lily', 1]].forEach(([x0, robe, mant, em]) => { block(img, x0, 2, 24, 42, Wd, 3); block(img, x0 + 2, 4, 20, 38, E.deep, 2);
+    for (let y = 5; y < 41; y++) for (let x = x0 + 3; x < x0 + 21; x++) { const arch = y < 12 ? Math.abs(x + 0.5 - x0 - 12) < 3 + (y - 5) * 1.3 : true; if (arch) img.px(x, y, E.hall[1 + (x > x0 + 14 ? 1 : 0) + ((x + y) % 9 === 0 ? 1 : 0)]); }
+    saintFig(img, x0 + 12, 6, 35, { robe, mantle: mant, rb: 3, mb: 2, emblem: em }); for (let x = x0 + 3; x < x0 + 21; x++) img.px(x, 41, E.earth[3]); });
+  img.vline(25, 6, 40, I[3]); img.vline(26, 6, 40, I[1]); for (const y of [10, 36]) block(img, 23, y, 6, 3, I, 3);
   return done(img);
 }
 
