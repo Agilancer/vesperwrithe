@@ -1,0 +1,20 @@
+{
+  "name": "Gallowswood — Gallows Hill",
+  "stone": "bark",
+  "edge": "iron",
+  "cloth": "ragB",
+  "motif": "noose",
+  "shape": [
+    "010",
+    "010",
+    "038",
+    "010",
+    "028",
+    "044",
+    "044",
+    "044",
+    "038"
+  ],
+  "profile": "5 4 4 3 5 7 8 8",
+  "detail": "Suspend the rope loop in open air. Use the dark grain of the gallows oak at the crossroads."
+}
