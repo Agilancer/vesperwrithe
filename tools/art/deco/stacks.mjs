@@ -4,6 +4,7 @@
 // One light, upper right, as the tileset.
 import { decoPack } from './_kit.mjs';
 import { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, candle, planks, flatBook, spine, BOOKS, idx, E, Z, lerp, hash, archD, bellG, HP } from './_brush.mjs';
+import { MORE } from './_stacks_more.mjs';
 const HPskin = HP.skin;
 
 const Wd = E.wood, G = E.gold, Hh = E.hall, I = E.iron, WX = E.wax, Bz = E.bronze, S = E.sky, OL = Wd[0];
@@ -206,4 +207,5 @@ export const bake = () => decoPack([
   { k: 'astrolabe', at: 'ceil', paint: astrolabe, weight: 0.6 },
   { k: 'loosePages', at: 'floor', layer: 'front', paint: loosePages },
   { k: 'droppedBooks', at: 'floor', layer: 'front', paint: droppedBooks },
-], { density: { floor: 15, wall: 5, ceil: 2, front: 2 } });
+  ...MORE,
+], { density: { floor: 15, wall: 6, ceil: 2, front: 5 } });
