@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "retort-plinth-1": {
+      "x": 758,
+      "y": 0,
+      "w": 66,
+      "h": 113,
+      "ox": 33,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 76,
+      "h": 132,
+      "ox": 38,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-frame-3": {
+      "x": 1346,
+      "y": 0,
+      "w": 81,
+      "h": 107,
+      "ox": 40,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-cart-4": {
+      "x": 1124,
+      "y": 133,
+      "w": 86,
+      "h": 74,
+      "ox": 43,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-alcove-5": {
+      "x": 0,
+      "y": 133,
+      "w": 91,
+      "h": 100,
+      "ox": 45,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-steps-6": {
+      "x": 1211,
+      "y": 133,
+      "w": 130,
+      "h": 74,
+      "ox": 65,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-shrine-7": {
+      "x": 825,
+      "y": 0,
+      "w": 96,
+      "h": 113,
+      "ox": 48,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-bench-8": {
+      "x": 611,
+      "y": 133,
+      "w": 86,
+      "h": 87,
+      "ox": 43,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-cache-9": {
+      "x": 1342,
+      "y": 133,
+      "w": 66,
+      "h": 73,
+      "ox": 33,
+      "oy": 73,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-marker-10": {
+      "x": 1428,
+      "y": 0,
+      "w": 90,
+      "h": 107,
+      "ox": 45,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-plinth-11": {
+      "x": 506,
+      "y": 0,
+      "w": 94,
+      "h": 123,
+      "ox": 47,
+      "oy": 123,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-stall-12": {
+      "x": 77,
+      "y": 0,
+      "w": 89,
+      "h": 132,
+      "ox": 44,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-frame-13": {
+      "x": 1519,
+      "y": 0,
+      "w": 104,
+      "h": 107,
+      "ox": 52,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-cart-14": {
+      "x": 698,
+      "y": 133,
+      "w": 117,
+      "h": 87,
+      "ox": 58,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-alcove-15": {
+      "x": 92,
+      "y": 133,
+      "w": 109,
+      "h": 100,
+      "ox": 54,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-steps-16": {
+      "x": 1489,
+      "y": 133,
+      "w": 120,
+      "h": 71,
+      "ox": 60,
+      "oy": 71,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-shrine-17": {
+      "x": 922,
+      "y": 0,
+      "w": 79,
+      "h": 113,
+      "ox": 39,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-bench-18": {
+      "x": 1409,
+      "y": 133,
+      "w": 79,
+      "h": 72,
+      "ox": 39,
+      "oy": 72,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-cache-19": {
+      "x": 516,
+      "y": 133,
+      "w": 94,
+      "h": 88,
+      "ox": 47,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-marker-20": {
+      "x": 1624,
+      "y": 0,
+      "w": 84,
+      "h": 107,
+      "ox": 42,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-plinth-21": {
+      "x": 339,
+      "y": 0,
+      "w": 166,
+      "h": 126,
+      "ox": 83,
+      "oy": 126,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-stall-22": {
+      "x": 167,
+      "y": 0,
+      "w": 171,
+      "h": 132,
+      "ox": 85,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-frame-23": {
+      "x": 1002,
+      "y": 0,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-cart-24": {
+      "x": 816,
+      "y": 133,
+      "w": 161,
+      "h": 81,
+      "ox": 80,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-alcove-25": {
+      "x": 1709,
+      "y": 0,
+      "w": 141,
+      "h": 104,
+      "ox": 70,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-steps-26": {
+      "x": 978,
+      "y": 133,
+      "w": 145,
+      "h": 77,
+      "ox": 72,
+      "oy": 77,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-shrine-27": {
+      "x": 601,
+      "y": 0,
+      "w": 156,
+      "h": 117,
+      "ox": 78,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-bench-28": {
+      "x": 369,
+      "y": 133,
+      "w": 146,
+      "h": 92,
+      "ox": 73,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-cache-29": {
+      "x": 202,
+      "y": 133,
+      "w": 166,
+      "h": 97,
+      "ox": 83,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "retort-marker-30": {
+      "x": 1174,
+      "y": 0,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

@@ -16,5 +16,9 @@
     "0fe"
   ],
   "profile": "2 2 5 3 7 8 8 6",
-  "detail": "Keep the retort neck thin. Leave one clear band between the meniscus and the metal neck."
+  "detail": "Keep the retort neck thin. Leave one clear band between the meniscus and the metal neck.",
+  "family": "works",
+  "surfaces": "plate grille/iron staves/wood boards/wood timber/bark panels/glassG scales brick/earth ashlar/stone slabs/stone flags/stone cobbles/iron slate/iron ore/obsidian bedrock/iron seep/stone salt/stone glass/glassG rubble/earth shards/iron",
+  "revision": "reagent-glass",
+  "focus": "glass"
 }

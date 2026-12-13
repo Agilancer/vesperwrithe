@@ -83,7 +83,8 @@ export function materials(spec){
     case 'dusty-folios':case 'parchment':c=[ENV.wood,ZOMBIE.ragB,ENV.hall][Math.floor(hash(y>>3,0,s)*3)];l=y%8===0||u<3?0:y%8===1?3:u<9?1:2;break
     case 'reagent-glass':c=ramps.jade;l=id<0?0:right?3:g>.5?2:1;break
     case 'mineral-line':c=z<42?ENV.stone:ENV.water;l=id<0?0:z===42?3:z>42?1:2;break
-    case 'burial-slabs':case 'tomb-blocks':c=ZOMBIE.bone;l=z%16<3||mod(x+32*(y>>4),64)<3?0:z%16===3?2:1;if(l===0)c=D;break
+    case 'tomb-blocks':c=ramps.ivory;l=z%32<3||mod(x+16*(y>>5),32)<2?0:z%32===3?3:q>.61?2:1;if(l===0)c=D;break
+    case 'burial-slabs':c=ZOMBIE.bone;l=z%16<3||mod(x+32*(y>>4),64)<3?0:z%16===3?2:1;if(l===0)c=D;break
     case 'studded-steel':c=ENV.iron;l=(y+Math.round((u%16-8)**2/8))%16<2?0:u%16===8&&z%16===5?4:2;break
     case 'hooked-leaves':if(mod(x+y+Math.round(3*g),16)<2&&q>.5)l=3;break
     case 'cage-mesh':c=ENV.iron;l=(x+y)%16<2||mod(x-y,16)<2?2:0;break
