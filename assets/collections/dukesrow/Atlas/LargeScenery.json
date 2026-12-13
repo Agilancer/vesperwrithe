@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "peacock-gallery-1": {
+      "x": 1137,
+      "y": 0,
+      "w": 159,
+      "h": 238,
+      "ox": 79,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-pavilion-2": {
+      "x": 478,
+      "y": 260,
+      "w": 262,
+      "h": 213,
+      "ox": 131,
+      "oy": 213,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-crossing-3": {
+      "x": 1332,
+      "y": 481,
+      "w": 146,
+      "h": 172,
+      "ox": 73,
+      "oy": 172,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-tower-4": {
+      "x": 0,
+      "y": 260,
+      "w": 238,
+      "h": 220,
+      "ox": 119,
+      "oy": 220,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-court-5": {
+      "x": 554,
+      "y": 0,
+      "w": 154,
+      "h": 245,
+      "ox": 77,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-gallery-6": {
+      "x": 502,
+      "y": 481,
+      "w": 272,
+      "h": 179,
+      "ox": 136,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-pavilion-7": {
+      "x": 1014,
+      "y": 260,
+      "w": 146,
+      "h": 206,
+      "ox": 73,
+      "oy": 206,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-crossing-8": {
+      "x": 1547,
+      "y": 260,
+      "w": 238,
+      "h": 193,
+      "ox": 119,
+      "oy": 193,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-tower-9": {
+      "x": 1297,
+      "y": 0,
+      "w": 159,
+      "h": 238,
+      "ox": 79,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-court-10": {
+      "x": 775,
+      "y": 481,
+      "w": 262,
+      "h": 179,
+      "ox": 131,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-gallery-11": {
+      "x": 1038,
+      "y": 481,
+      "w": 146,
+      "h": 175,
+      "ox": 73,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-pavilion-12": {
+      "x": 239,
+      "y": 260,
+      "w": 238,
+      "h": 220,
+      "ox": 119,
+      "oy": 220,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-crossing-13": {
+      "x": 709,
+      "y": 0,
+      "w": 154,
+      "h": 245,
+      "ox": 77,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-tower-14": {
+      "x": 741,
+      "y": 260,
+      "w": 272,
+      "h": 213,
+      "ox": 136,
+      "oy": 213,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-court-15": {
+      "x": 1185,
+      "y": 481,
+      "w": 146,
+      "h": 175,
+      "ox": 73,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-gallery-16": {
+      "x": 1308,
+      "y": 260,
+      "w": 238,
+      "h": 196,
+      "ox": 119,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-pavilion-17": {
+      "x": 1457,
+      "y": 0,
+      "w": 159,
+      "h": 238,
+      "ox": 79,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-crossing-18": {
+      "x": 239,
+      "y": 481,
+      "w": 262,
+      "h": 182,
+      "ox": 131,
+      "oy": 182,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-tower-19": {
+      "x": 1161,
+      "y": 260,
+      "w": 146,
+      "h": 206,
+      "ox": 73,
+      "oy": 206,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-court-20": {
+      "x": 0,
+      "y": 481,
+      "w": 238,
+      "h": 189,
+      "ox": 119,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 259,
+      "ox": 77,
+      "oy": 259,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-pavilion-22": {
+      "x": 864,
+      "y": 0,
+      "w": 272,
+      "h": 245,
+      "ox": 136,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-crossing-23": {
+      "x": 1617,
+      "y": 0,
+      "w": 146,
+      "h": 238,
+      "ox": 73,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-tower-24": {
+      "x": 155,
+      "y": 0,
+      "w": 238,
+      "h": 259,
+      "ox": 119,
+      "oy": 259,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-court-25": {
+      "x": 394,
+      "y": 0,
+      "w": 159,
+      "h": 252,
+      "ox": 79,
+      "oy": 252,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

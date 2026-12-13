@@ -16,5 +16,9 @@
     "07c"
   ],
   "profile": "8 7 6 5 7 8 6 5",
-  "detail": "Fan out the gilded feathers. Keep dark green cloth behind the carved tips."
+  "detail": "Fan out the gilded feathers. Keep dark green cloth behind the carved tips.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/grass glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt bedoutcrop/stone grille/iron shards/marble",
+  "revision": "gilt-bevel",
+  "focus": "panels"
 }
