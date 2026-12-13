@@ -39,6 +39,25 @@ ledge kinds are baked into the existing `deco_undercroft` and `tiles_undercroft`
 Undercroft rooms by themselves; the ten 640 x 360 backdrops are baked to `assets/backdrops/undercroft_*.png` and are
 **not wired in yet**. The scene kit `tools/art/undercroft_kit.mjs` is reusable for other areas' backdrops.
 
+### 0.00 Area art libraries (13 December 2026): Armoury, Keep, Oubliette. READ THIS TO RESUME.
+
+Three areas are getting a 190-piece art library each (30 parallax strips, 30 seamless surfaces, 30 ledges, 30 large background
+objects, 50 scenery, 50 large scenery), all sized to Straker (64 px) and judged by two critics for scale AND for "makes sense and
+looks real". Nothing in them is wired into the game yet. Where things are:
+* Tools (shared, `tools/art/arealib/`): `check.mjs <area> <group|all>` (seams, ramps, SCALE flags), `sheet.mjs <area> <group> <out>`
+  (contact sheets with Straker at true size; `ZOOM=2 TAG=_2x` for bigger), `mock.mjs <area> <out> 1,2,3 | scenes` (mock rooms at
+  game proportions), `bake.mjs <area>` (writes `assets/<area>/`), `catalog.mjs <area>` (docs table from the manifest).
+* Process docs: `docs/briefs/area-art-builders.md` (what a builder must do, scale table, pitfalls), `docs/briefs/area-art-critics.md`
+  (the two critics, rubric, answer format), `docs/briefs/art-keep.md`, `docs/briefs/art-oubliette.md` (area design briefs).
+* The Armoury (`tools/art/armoury/`, from branch `claude/cool-goodall-6rgkf2`): round 1 of the critics said REVISE (both). Their
+  reports drove the round-2 fixes now in progress (background objects 2 to 4x too big; parallax courses coarser than the 8 px of the
+  castle's wall; polearms shorter than the man; barrel "armour"; candle-look torches; ledges reading as lava or pickups).
+* The Keep and the Oubliette (`tools/art/keep/`, `tools/art/oubliette/`): chosen by a random draw over the game's areas; builders
+  are writing the groups part by part (`_<group>_<letter>.mjs`, wired through `<group>.mjs`).
+* LESSON: ten agents at once exhausted the usage window within minutes (as the log below says of five). Run TWO at a time and write
+  each part to disk as it works; commit often (`git add -A; git commit`).
+* Each library ends with `docs/<AREA>_ART.md` (hand-written how-to-use) and `docs/<AREA>_CATALOG.md` (generated).
+
 ### 0.0 The area-by-area rework (the owner's standing order, 13 December 2026)
 
 Rework every area in the order the player meets it: design, textures, assets, foes. **Per area: one review by the two
