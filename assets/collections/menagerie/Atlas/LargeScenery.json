@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "paw-gallery-1": {
+      "x": 622,
+      "y": 0,
+      "w": 180,
+      "h": 244,
+      "ox": 90,
+      "oy": 244,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-pavilion-2": {
+      "x": 1542,
+      "y": 0,
+      "w": 287,
+      "h": 233,
+      "ox": 143,
+      "oy": 233,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-crossing-3": {
+      "x": 779,
+      "y": 489,
+      "w": 175,
+      "h": 184,
+      "ox": 87,
+      "oy": 184,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-tower-4": {
+      "x": 1535,
+      "y": 258,
+      "w": 271,
+      "h": 198,
+      "ox": 135,
+      "oy": 198,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-court-5": {
+      "x": 0,
+      "y": 258,
+      "w": 154,
+      "h": 230,
+      "ox": 77,
+      "oy": 230,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-gallery-6": {
+      "x": 261,
+      "y": 489,
+      "w": 262,
+      "h": 189,
+      "ox": 131,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-pavilion-7": {
+      "x": 773,
+      "y": 258,
+      "w": 183,
+      "h": 204,
+      "ox": 91,
+      "oy": 204,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-crossing-8": {
+      "x": 524,
+      "y": 489,
+      "w": 254,
+      "h": 185,
+      "ox": 127,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-tower-9": {
+      "x": 803,
+      "y": 0,
+      "w": 165,
+      "h": 244,
+      "ox": 82,
+      "oy": 244,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-court-10": {
+      "x": 957,
+      "y": 258,
+      "w": 296,
+      "h": 204,
+      "ox": 148,
+      "oy": 204,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-gallery-11": {
+      "x": 955,
+      "y": 489,
+      "w": 187,
+      "h": 184,
+      "ox": 93,
+      "oy": 184,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-pavilion-12": {
+      "x": 0,
+      "y": 489,
+      "w": 260,
+      "h": 198,
+      "ox": 130,
+      "oy": 198,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-crossing-13": {
+      "x": 155,
+      "y": 258,
+      "w": 162,
+      "h": 230,
+      "ox": 81,
+      "oy": 230,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-tower-14": {
+      "x": 318,
+      "y": 258,
+      "w": 261,
+      "h": 219,
+      "ox": 130,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-court-15": {
+      "x": 1406,
+      "y": 489,
+      "w": 169,
+      "h": 174,
+      "ox": 84,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-gallery-16": {
+      "x": 1143,
+      "y": 489,
+      "w": 262,
+      "h": 183,
+      "ox": 131,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-pavilion-17": {
+      "x": 451,
+      "y": 0,
+      "w": 170,
+      "h": 245,
+      "ox": 85,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-crossing-18": {
+      "x": 1254,
+      "y": 258,
+      "w": 280,
+      "h": 204,
+      "ox": 140,
+      "oy": 204,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-tower-19": {
+      "x": 580,
+      "y": 258,
+      "w": 192,
+      "h": 212,
+      "ox": 96,
+      "oy": 212,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-court-20": {
+      "x": 1576,
+      "y": 489,
+      "w": 260,
+      "h": 170,
+      "ox": 130,
+      "oy": 170,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-gallery-21": {
+      "x": 969,
+      "y": 0,
+      "w": 147,
+      "h": 244,
+      "ox": 73,
+      "oy": 244,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-pavilion-22": {
+      "x": 181,
+      "y": 0,
+      "w": 269,
+      "h": 251,
+      "ox": 134,
+      "oy": 251,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-crossing-23": {
+      "x": 1370,
+      "y": 0,
+      "w": 171,
+      "h": 237,
+      "ox": 85,
+      "oy": 237,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-tower-24": {
+      "x": 1117,
+      "y": 0,
+      "w": 252,
+      "h": 243,
+      "ox": 126,
+      "oy": 243,
+      "at": "floor",
+      "depth": 1
+    },
+    "paw-court-25": {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 257,
+      "ox": 90,
+      "oy": 257,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
