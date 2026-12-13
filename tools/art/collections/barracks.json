@@ -20,5 +20,7 @@
   "family": "city",
   "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/stone rubble/stone moss/stone curtain/crimson grille/iron plate/iron glass/glass reeds/ragB slate/stone",
   "revision": "boot-scuffs",
-  "focus": "timber"
+  "focus": "timber",
+  "review": "barracks",
+  "detailPass": true
 }
