@@ -2,6 +2,7 @@
 // votive lights, reliquaries, a font, gilt glories and brass memorials, censers on their chains and a crown of lights.
 // Candle-warm stone (E.hall), gilt (E.gold), wax, dark oak; red and blue cloth. One light, upper right, as the tileset.
 import { decoPack } from './_kit.mjs';
+import { MORE } from './_chapel_more.mjs';
 import { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, candle, planks, flatBook, idx, E, Z, lerp, archD, bellG } from './_brush.mjs';
 
 const Hh = E.hall, G = E.gold, WX = E.wax, Wd = E.wood, I = E.iron, CP = E.carpet, GL = E.glass, GR = E.glassR, Bz = E.bronze, OL = Hh[0];
@@ -215,4 +216,5 @@ export const bake = () => decoPack([
   { k: 'pennon', at: 'ceil', paint: pennon },
   { k: 'hassocks', at: 'floor', layer: 'front', paint: hassocks },
   { k: 'waxStub', at: 'floor', layer: 'front', paint: waxStub },
-], { density: { floor: 12, wall: 5, ceil: 3, front: 2 } });
+  ...MORE,
+], { density: { floor: 12, wall: 6, ceil: 3, front: 4 } });
