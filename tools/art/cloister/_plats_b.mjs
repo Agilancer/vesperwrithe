@@ -96,8 +96,8 @@ export function partB() {
     for (let x = 0; x < W; x++) { const bot = 9 + Math.round(3 * Math.sin(x * 0.4) + 2 * Math.sin(x * 0.9 + 2)); for (let y = 6; y <= bot; y++) { let t = y < 7 ? 6 : y > bot - 2 ? 4 : 5 - (y > bot - 4 ? 1 : 0); if ((x + y * 2) % 13 === 0) t -= 1; img.px(x, y, idx(ST, t)); } }
     for (let x = 0; x < W; x++) { const bot = 9 + Math.round(3 * Math.sin(x * 0.4) + 2 * Math.sin(x * 0.9 + 2)); if (hash(x >> 2, 3, 4) < 0.55) { img.px(x, bot, GR[2]); img.px(x, bot - 1, GR[3]); } }
     for (let k = 0; k < W / 16; k++) for (const [dx, L, lean] of [[3, 14, -1], [9, 18, 1], [13, 9, 1]]) { const x0 = k * 16 + dx, y0 = 12;
-      for (let j = 0; j < L; j++) { const x = x0 + Math.round(lean * 1.4 * Math.sin(j * 0.22)) + (lean > 0 ? j >> 3 : -(j >> 3)); img.px(x, y0 + j, idx(GR, 3 - (j > L - 4 ? 1 : 0)));
-        if (j % 3 === 1 && j < L - 2) { const w = Math.max(1, 3 - Math.floor(j / 6)); for (let s = 1; s <= w; s++) { img.px(x - s, y0 + j + (s > 1 ? 1 : 0), idx(GR, 3)); img.px(x + s, y0 + j + (s > 1 ? 1 : 0), idx(GR, 4)); } } } }
+      for (let j = 0; j < L; j++) { const x = x0 + Math.round(lean * 1.4 * Math.sin(j * 0.22)) + (lean > 0 ? j >> 3 : -(j >> 3)); img.px(x, y0 + j, idx(GR, j === L - 1 ? 5 : j > L - 4 ? 2 : 3));
+        if (j % 3 === 1 && j < L - 2) { const w = Math.max(1, 3 - Math.floor(j / 6)); for (let s = 1; s <= w; s++) { img.px(x - s, y0 + j + (s > 1 ? 1 : 0), idx(GR, 3)); img.px(x + s, y0 + j + (s > 1 ? 1 : 0), idx(GR, j % 6 === 1 ? 5 : 4)); } } } }
   }));
   return kinds;
 }

@@ -34,18 +34,18 @@ export function crateWall() { const H = 208, T = new Tx(H), FL = 200;
   flemish(T, 0, 0, W, H, Ea, 1.6, { seed: 33 }); T.map(0, 0, W, H, (c, x, y) => lit(c, y < 70 ? -1 : 0));
   const cols = [[4, 120, 5], [140, 100, 4], [250, 130, 6], [392, 116, 5]];
   cols.forEach(([x0, w, rows], ci) => { for (let r = 0; r < rows; r++) { const ch = 30, y = FL - (r + 1) * ch; let x = x0 + (r & 1 ? 12 : 0); while (x + 40 <= x0 + w + 6) { const cw = hash(x, r, ci) < 0.5 ? 56 : 40; if (x + cw > x0 + w + 10) break;
-      T.rect(x, y, cw, ch - 1, at(Wd, 2.2)); for (let j = 4; j < ch - 6; j += 6) { T.rect(x + 3, y + j, cw - 6, 4, at(Dp, 0.8)); } for (let i = 4; i < cw - 5; i += 5) { const g = hash(i, r + x, 4); if (g < 0.5) { T.rect(x + i, y + 6 + (g * 10 | 0), 2, 5, at(Gd, 1.2)); } else bottle(T, x + i, y + 22, 9, Gn, 1.2); }
+      T.rect(x, y, cw, ch - 1, at(Wd, 2.2)); for (let j = 4; j < ch - 6; j += 6) { T.rect(x + 3, y + j, cw - 6, 4, at(Dp, 0.8)); } for (let i = 4; i < cw - 5; i += 5) { const g = hash(i, r + x, 4); if (g < 0.5) { T.rect(x + i, y + 6 + (g * 10 | 0), 2, 5, at(Gd, 1.2)); } else { T.rect(x + i, y + 12, 3, 10, at(Gn, 1.4)); T.rect(x + i, y + 12, 1, 10, at(Gn, 0.6)); T.rect(x + i + 2, y + 13, 1, 8, at(Gn, 3)); T.rect(x + i + 1, y + 9, 2, 4, at(Gn, 1.8)); T.rect(x + i + 1, y + 8, 2, 1, at(Gd, 2)); } }
       for (const sx of [0, cw - 4]) T.rect(x + sx, y, 4, ch - 1, at(Wd, 2.8 + (sx ? 0.8 : -0.4))); T.rect(x, y, cw, 2, at(Wd, 4)); T.rect(x, y + ch - 2, cw, 1, at(Wd, 1)); if (hash(x, r, 8) < 0.4) bellBig(T, x + (cw >> 1), y + 11, 8, CP, 1.6); x += cw + 2; } } });
   slate(T, 118, 40, 26, 18, 5); slate(T, 238, 60, 22, 16, 3); lantern(T, 372, 30, { len: 24, h: 9, w: 7 }); pool(T, 372, 48, 36, 40, 2, { up: 1 });
   T.rect(0, 0, W, 6, at(Wd, 2.6)); floorLine(T, FL, St, 2.6); darkFloor(T, FL, H); return T; }
 
 export function pickleShelves() { const H = 224, T = new Tx(H), FL = 214;
   flemish(T, 0, 0, W, H, Hl, 2, { seed: 44 }); T.map(0, 0, W, 70, (c) => lit(c, -1));
-  const sh = [60, 112, 164, FL - 4]; const glass = [[Gn, 0.8], [Gd, 0.3], [E.carpet, 0.4], [E.glass, 0.5]];
+  const sh = [46, 78, 110, 142, 174, FL - 4]; const glass = [[Gn, 0.8], [Gd, 0.3], [E.carpet, 0.4], [E.glass, 0.5]];
   for (const [bx0, bx1] of [[0, 164], [180, 340], [352, 512]]) { post(T, bx0 - 4, 24, FL + 4, 9, Wd, 3); post(T, bx1 - 5, 24, FL + 4, 9, Wd, 3); for (const y of sh) { T.rect(bx0 - 4, y, bx1 - bx0 + 8, 4, at(Wd, 3.2)); T.rect(bx0 - 4, y, bx1 - bx0 + 8, 1, at(Wd, 4.4)); } }
-  sh.forEach((y, ri) => { let x = -12; while (x < W - 34) { const hv = hash(x, ri, 6); if (x % 170 > 150 || (x + 14) % 340 < 22 && false) { x += 12; continue; } const w = 20 + (hv * 14 | 0), h = 26 + (hv * 22 | 0), g = glass[(hv * 40 | 0) % 4];
+  sh.forEach((y, ri) => { let x = -12; while (x < W - 34) { const hv = hash(x, ri, 6); if (x % 170 > 150 || (x + 14) % 340 < 22 && false) { x += 12; continue; } const w = 12 + (hv * 6 | 0), h = 18 + (hv * 7 | 0), g = glass[(hv * 40 | 0) % 4];
       if (hash(x >> 2, 3, 4) > 0.97) { x += 12; continue; } const bx = x; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = (i < 2 || i > w - 3) ? 0.6 : 0; if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; let t = g[1] + (i > w * 0.7 ? 1.0 : i < 3 ? -0.4 : 0.2) + (j < 3 ? 0.4 : 0) - (j > h - 4 ? 0.4 : 0) - c; if (j > h * 0.3 && hash(i >> 2, j >> 2, bx) < 0.2) t += 0.5; T.px(bx + i, y - h + j, at(g[0], t)); }
-      T.rect(bx - 1, y - h - 1, w + 2, 4, at(Bn, 1.4)); T.rect(bx - 1, y - h + 2, w + 2, 1, at(Rg, 2)); x += w + 3 + (hv * 8 | 0); } });
+      T.rect(bx - 1, y - h - 1, w + 2, 3, at(Bn, 1.4)); T.rect(bx - 1, y - h + 1, w + 2, 1, at(Rg, 2)); T.rect(bx + 2, y - h + 5, w - 6, 3, at(Bn, 0.9)); x += w + 2 + (hv * 5 | 0); } });
   slate(T, 70, 30, 24, 16, 4); candle(T, 262, 24, 4, 3); pool(T, 262, 40, 30, 34, 2, { up: 1 }); T.rect(0, 0, W, 6, at(Wd, 2.6)); floorLine(T, FL, St, 2.6); darkFloor(T, FL, H); return T; }
 
 export function floorClutter() { const H = 160, T = new Tx(H), FL = 156;

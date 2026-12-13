@@ -36,13 +36,17 @@ export function replaced() {
     fillR(img, 0, W, 18, [2, 0], BZ); for (let k = 0; k < W / 7; k++) { const x = Math.floor(hash(k, 4, 9) * (W - 3)); img.px(x, 5, VG[2]); img.px(x + 1, 5, VG[1]); img.px(x, 6, VG[1]); }
     eyes(img, W, 4);
   }, { chain: true }));
-  // terracotta pantiles in section: each tile an S, lapped over the next, greened along the laps
-  kinds.push(mk('pantile_eaves', 'Pantiles in section, lapped and greened', 24, HP.rust[0], (img, n, W, T) => {
+  // pantiles in section: barrel tiles as rows of arcs, each row lapped over the one below, dull terracotta, greened in the troughs
+  kinds.push(mk('pantile_eaves', 'Barrel pantiles in section, lapped', 24, HP.rust[0], (img, n, W, T) => {
     slab(img, n, [4, 3, 3, 2], WD, (x, y) => (x % 16 === 15 && y > 0 ? -1 : 0));
     const R = HP.rust;
-    for (const [y0, ph] of [[5, 0], [10, 4], [15, 8]]) for (let x = 0; x < W; x++) { const yy = y0 + Math.round(2.2 * Math.sin(((x + ph) / 16) * 6.2832)); for (let k = 0; k < 4; k++) img.px(x, yy + k, idx(R, k === 0 ? 2 : k === 3 ? 0 : 1)); if (Math.sin(((x + ph) / 16) * 6.2832 + 1.2) > 0.6) img.px(x, yy, E.hall[6]); if (hash(x >> 1, y0, 4) < 0.35) { img.px(x, yy + 1, GR[2]); img.px(x, yy + 2, GR[1]); } }
-    for (let x = 0; x < W; x++) { const yy = 15 + Math.round(2.2 * Math.sin(((x + 8) / 16) * 6.2832)); for (let y = yy + 4; y < 22; y++) img.px(x, y, idx(R, 0)); }
-    for (let x = 0; x < W; x += 2) img.px(x, 22, R[0]);
+    for (const [y0, off] of [[17, 4], [12, 0], [7, 4]]) for (let x = 0; x < W; x++) {
+      const lx = (x + off) % 8, a = Math.round(3.4 * Math.sin(((lx + 0.5) / 8) * Math.PI)), top = y0 + 3 - a;
+      for (let y = top; y < y0 + 8 && y < 24; y++) { const k = y - top; img.px(x, y, k === 0 ? R[2] : k === 1 ? (lx > 4 ? R[2] : R[1]) : k === 2 ? R[1] : R[0]); }
+      if (lx === 0 || lx === 7) for (let y = top; y < y0 + 8 && y < 24; y++) img.px(x, y, R[0]);
+      if (hash(x >> 3, y0, 6) < 0.35 && lx < 2) { img.px(x, top + 3, GR[2]); img.px(x, top + 4, GR[1]); }
+    }
+    for (let x = 0; x < W; x++) img.px(x, 23, R[0]);
   }));
   // a clean pierced screen: quatrefoil openings in a plain marble band, a plain tread
   kinds.push(mk('quatrefoil_screen', 'Pierced quatrefoil screen', 26, MB[0], (img, n, W, T) => {
@@ -114,11 +118,13 @@ export function extras() {
     for (let x = 0; x < W; x++) { img.px(x, 29, MB[1]); }
     for (let k = 0; k < W / 10; k++) { const x = k * 10 + 3 + (k % 2) * 2; for (let j = 0; j < 8 + (k % 3) * 2; j++) { img.px(x, 6 + j, LF[3]); img.px(x + (j % 4 < 2 ? 1 : 0), 6 + j, LF[2]); if (j % 3 === 1) img.px(x - 2 + (j % 2) * 4, 6 + j, GR[3]); } }
   }));
-  kinds.push(mk('rope_plank_walk', 'Planks lashed on ropes', 14, WD[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 4, 3], WD, (x, y) => (x % 8 === 7 && y > 0 ? -2 : 0));
-    for (let x = 0; x < W; x++) { img.px(x, 4, WD[1]); } for (let x = 0; x < W; x++) if (x % 8 > 5) { img.px(x, 5, WD[0]); }
-    for (const x of [3, W - 5]) for (let j = 0; j < 3; j++) { img.px(x, 1 + j, HP.leather[3]); img.px(x + 1, 1 + j, HP.leather[4]); img.px(x + 2, 1 + j, HP.leather[3]); img.px(x + 1, 5 + j, HP.leather[4]); img.px(x, 5 + j, HP.leather[2]); img.px(x + 2, 5 + j, HP.leather[2]); }
-    for (let x = 0; x < W; x++) for (let y = 6; y < 9; y++) img.px(x, y, idx(WD, 1)); eyes(img, W, 8);
+  // a faggot walk: a lashed deck of brushwood rods, and under it fat bundles of faggots bound with withies, hung from chains
+  kinds.push(mk('faggot_walk', 'Brushwood faggot walk on chains', 16, WD[0], (img, n, W, T) => {
+    for (let x = 0; x < W; x++) for (let y = 0; y < 4; y++) img.px(x, y, idx(WD, y === 0 ? 4 : y === 1 ? 3 : y === 2 ? 3 : 1) + 0 ? idx(WD, (y === 0 ? 4 : y === 1 ? 3 : y === 2 ? 3 : 1) - ((x + y * 5) % 11 === 0 ? 1 : 0)) : 0);
+    for (let x = 0; x < W; x += 8) for (let y = 0; y < 4; y++) img.px(x, y, WD[1]);
+    T((x0) => { for (const bx of [0, 8]) for (let y = 4; y < 14; y++) for (let x = 0; x < 8; x++) { const d = Math.hypot(x + 0.5 - 4, y - 8.5); if (d < 4.6) img.px(x0 + bx + x, y, idx(WD, 2 + (d > 3.4 ? -1 : 0) + (((x * 3 + y * 5) % 7 === 0) ? -1 : x > 4 && y < 8 ? 1 : 0))); }
+      for (const y of [8]) for (let x = 0; x < 16; x++) img.px(x0 + x, y, HP.leather[x % 2 ? 3 : 2]); });
+    eyes(img, W, 4);
   }, { chain: true }));
   kinds.push(mk('urn_dado', 'Dado carved with urns in relief', 28, MB[0], (img, n, W, T) => {
     slab(img, n, TOPM, MB, jt); fillR(img, 0, W, 6, [3, 2], MB);

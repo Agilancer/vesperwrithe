@@ -31,9 +31,11 @@ const web_floor = () => { const im = new Img(30, 13);
   for (const [ex, ey] of [[29, 12], [24, 3], [14, 0], [4, 0]]) strand(im, 0, 12, ex, ey, S[5], S[3]);
   for (const f of [0.4, 0.7, 1]) for (let k = 0; k < 3; k++) { const P = [[29, 12], [24, 3], [14, 0], [4, 0]]; const ax = P[k][0] * f, ay = 12 - (12 - P[k][1]) * f, bx = P[k + 1][0] * f, by = 12 - (12 - P[k + 1][1]) * f; strand(im, Math.round(ax), Math.round(ay), Math.round(bx), Math.round(by), S[4]); }
   im.hline(2, 9, 12, S[3]); im.hline(14, 22, 12, S[3]); return im; };
-const soot_smear = () => { const im = new Img(24, 36);
-  blob(im, 12, 15, 9, 15, 3, [Dp[2], Dp[2], Dp[2], Dp[1]], { spread: 1.15, skip: (x, y) => hash(x >> 1, y >> 1, 4) > 0.8 && Math.abs(x - 12) > 4 }); blob(im, 12, 31, 3, 4, 5, [Dp[1], Dp[0]], { spread: 1.1 });
-  for (let y = 4; y < 14; y += 3) im.px(18, y, S[2]); im.px(8, 20, Dp[2]); im.px(15, 22, Dp[2]); return im; };
+const soot_smear = () => { const im = new Img(26, 38);
+  // a flame-shaped fan of soot above a sconce: narrow at the foot, belly in the middle, a ragged tongue to the tip
+  for (let y = 0; y < 38; y++) { const t = y / 37, hw = 2 + 9 * Math.sin(Math.PI * Math.pow(t, 0.7)) * (1 - t * 0.5) - (t < 0.15 ? 2 : 0); if (hw < 0.6) continue;
+    for (let x = Math.round(13 - hw); x < Math.round(13 + hw); x++) { const u = Math.abs(x + 0.5 - 13) / hw; if (u > 0.7 && hash(x, y >> 1, 3) > 0.5) continue; im.px(x, y, u < 0.45 && t > 0.3 ? Dp[1] : Dp[2]); } }
+  for (let y = 10; y < 30; y += 4) im.px(13 + ((y >> 2) % 2 ? 4 : -5), y, S[1]); return im; };
 const scorch_floor = () => { const im = new Img(36, 9);
   blob(im, 18, 5, 17, 3.3, 8, [Dp[2], Dp[1], Dp[0], Dp[0]], { spread: 1.0 });
   for (const [x, y, w] of [[8, 4, 3], [22, 3, 2], [27, 6, 3], [14, 7, 2]]) im.hline(x, x + w - 1, y, S[3]);

@@ -16,8 +16,8 @@ const pier_brick = () => { const im = new Img(40, 124);
   block(im, 0, 0, 40, 5, S, 4); block(im, 2, 5, 36, 4, S, 3); block(im, 3, 9, 34, 3, S, 3);
   im.poly([[0, 124], [40, 124], [40, 113], [36, 109], [4, 109], [0, 113]], (x, y) => (y < 111 ? S[5] : x > 33 ? S[4] : x < 4 ? S[2] : S[3]));
   im.hline(0, 39, 118, S[2]); im.vline(20, 112, 123, S[1]);
-  // a wine run down one face and damp at the foot
-  for (let y = 40; y < 70; y++) { im.px(12, y, E.carpet[1]); if (y < 62) im.px(13, y, E.carpet[2]); } im.px(12, 70, E.carpet[2]);
+  // a pale lime run down one face and damp at the foot
+  for (let y = 40; y < 70; y++) { im.px(12, y, S[6]); if (y < 62) im.px(13, y, S[5]); } im.px(12, 70, S[5]); im.px(11, 71, S[4]);
   for (let x = 6; x < 34; x++) if (x % 5 < 3) im.px(x, 107, H[1]);
   return done(im); };
 const col_stone = () => { const im = new Img(38, 128), sh = new Shape(38, 128);
@@ -36,15 +36,16 @@ const col_stone = () => { const im = new Img(38, 128), sh = new Shape(38, 128);
 import { bellG } from './_extras_kit.mjs';
 function bellMark(im, cx, y) { bellG(im, cx, y, S, 3); }
 
-const post_oak = () => { const im = new Img(52, 114);
-  rod(im, 20, 42, 4, 14, Wd, 3, 5); rod(im, 32, 42, 48, 14, Wd, 3, 5);               // the knee braces
-  oak(im, 20, 12, 12, 92, 3, { bs: 6, seed: 7 });
-  beamH(im, 0, 0, 52, 14, Wd, 3, { grain: (i, j) => (hash(Math.floor(i / 9), j, 3) > 0.8 ? -1 : 0) });
-  // iron: bands on the post, a plate where each brace meets it, a shoe at the foot
-  for (const y of [34, 62, 88]) { block(im, 19, y, 14, 4, I, 3); rv(im, [[21, y + 1], [29, y + 1]]); }
-  block(im, 17, 38, 18, 8, I, 3, { hi: 1 }); rv(im, [[19, 41], [30, 41]]); block(im, 16, 100, 20, 6, I, 3); rv(im, [[18, 102], [31, 102]]);
-  block(im, 12, 106, 28, 8, St, 3);
-  for (const x of [3, 45]) { block(im, x, 0, 4, 14, I, 3); rv(im, [[x, 4], [x, 9]]); }
+const post_oak = () => { const im = new Img(88, 114), X = 18;
+  // two cross-joists lie over a beam that runs on through both sides; knee braces rise from the post to the beam
+  rod(im, X + 20, 44, X + 4, 22, Wd, 3, 5); rod(im, X + 32, 44, X + 48, 22, Wd, 3, 5);
+  oak(im, X + 20, 20, 12, 84, 3, { bs: 6, seed: 7 });
+  beamH(im, 0, 12, 88, 12, Wd, 3, { grain: (i, j) => (hash(Math.floor(i / 9), j, 3) > 0.8 ? -1 : 0) });
+  for (const x of [10, 62]) { block(im, x, 2, 16, 10, Wd, 3, { hi: 1 }); for (let j = 3; j < 11; j++) for (let i = 1; i < 15; i++) { const d = Math.max(Math.abs(i - 7.5) / 7, Math.abs(j - 7) / 4); if (Math.floor(d * 3) % 2 === 1 && d < 1) im.px(x + i, j + 0, Wd[2]); } }
+  for (const y of [36, 62, 88]) { block(im, X + 19, y, 14, 4, I, 3); rv(im, [[X + 21, y + 1], [X + 29, y + 1]]); }
+  block(im, X + 17, 40, 18, 8, I, 3, { hi: 1 }); rv(im, [[X + 19, 43], [X + 30, 43]]); block(im, X + 16, 100, 20, 6, I, 3); rv(im, [[X + 18, 102], [X + 31, 102]]);
+  block(im, X + 12, 106, 28, 8, St, 3);
+  for (const x of [X + 3, X + 45]) { block(im, x, 22, 4, 4, I, 3); }
   return done(im); };
 const pillar_barrels = () => { const im = new Img(40, 120), sh = new Shape(40, 120);
   const cx = 20, prof = (y0) => [[y0, 12], [y0 + 4, 15.5], [y0 + 17, 18], [y0 + 31, 15.5], [y0 + 35, 12]];

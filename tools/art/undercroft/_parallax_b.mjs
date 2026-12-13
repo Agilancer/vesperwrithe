@@ -15,9 +15,9 @@ export function herring(T, x0, y0, x1, y1, R, base, o = {}) { const sd = o.seed 
 // 6. the cooperage loft
 export function cooperageLoft() { const H = 224, T = new Tx(H), FL = 214;
   herring(T, 0, 0, W, H, Hl, 2.2, { seed: 5 }); shade(T, 0, 0, W, 60, 1);
-  const pb = (cx, y0, y1, n, b = 3) => { const w = n * 4; for (let y = y0; y < y1; y++) { const sp = (y < y0 + 10 || y > y1 - 10) ? 1 : 0; for (let i = 0; i < n; i++) { const x = cx - w / 2 + i * 4 - (i < n / 2 ? sp : 0) + (i >= n / 2 ? sp : 0); for (let q = 0; q < 4; q++) T.px(Math.round(x + q), y, at(Wd, b + (q === 0 ? -1.4 : q === 3 ? 0.8 : 0) + ((i % 3) === 0 ? 0.5 : (i % 3) === 1 ? -0.3 : 0))); } } for (const hy of [y0 + 22, y1 - 22]) for (let x = cx - w / 2 - 1; x < cx + w / 2 + 1; x++) { T.px(x, hy, at(Ir, 3.4)); T.px(x, hy + 1, at(Ir, 2.4)); T.px(x, hy + 2, at(Ir, 1.4)); } };
+  const pb = (cx, y0, y1, n, b = 3) => { const w = n * 7; for (let y = y0; y < y1; y++) { const sp = (y < y0 + 10 || y > y1 - 10) ? 1 : 0; for (let i = 0; i < n; i++) { const x = cx - w / 2 + i * 7 - (i < n / 2 ? sp : 0) + (i >= n / 2 ? sp : 0); for (let q = 0; q < 7; q++) T.px(Math.round(x + q), y, at(Wd, b + (q === 0 ? -1.4 : q === 6 ? 0.8 : 0) + ((i % 3) === 0 ? 0.5 : (i % 3) === 1 ? -0.3 : 0))); } } for (const hy of [y0 + 22, y1 - 22]) for (let x = cx - w / 2 - 1; x < cx + w / 2 + 1; x++) { T.px(x, hy, at(Ir, 3.4)); T.px(x, hy + 1, at(Ir, 2.4)); T.px(x, hy + 2, at(Ir, 1.4)); } };
   // bay 0: bundles of staves standing against the wall
-  pb(24, 150, 212, 5, 2.8); pb(52, 156, 212, 4, 3.2); pb(96, 146, 212, 6, 2.6);
+  pb(30, 150, 212, 4, 2.8); pb(76, 156, 212, 3, 3.2); pb(106, 146, 212, 3, 2.6);
   for (let i = 0; i < 5; i++) { T.rect(8, 58 + i * 5, 108, 4, at(Wd, 2.2 + (i % 3) * 0.5)); T.rect(8, 58 + i * 5, 108, 1, at(Wd, 3.6)); T.rect(8, 61 + i * 5, 108, 1, at(Wd, 1)); } for (const bx of [24, 96]) { T.rect(bx, 52, 6, 36, at(Ir, 2.2)); T.rect(bx, 52, 6, 2, at(Ir, 3.6)); }
   // bay 1: a cask being raised: staves splayed from the foot hoop, a fire basket inside, a truss hoop, a windlass rope; a shaving horse and a bench beside it
   const rx = 190, rb = FL; for (let k = 0; k < 11; k++) { const u = (k - 5) / 5, x = Math.round(rx + u * 15), xt = Math.round(rx + u * 26); for (let j = 0; j < 40; j++) { const t = j / 40, xx = Math.round(x + (xt - x) * t * t), c = k === 0 || k === 10 ? at(Wd, 2.2) : at(Wd, (k % 2 ? 2.8 : 3.4) + (u > 0.3 ? 0.8 : u < -0.5 ? -0.8 : 0)); T.px(xx, rb - 4 - j, c); T.px(xx + 1, rb - 4 - j, c); if (k > 0 && k < 10 && j < 34 && j > 3) { } } }
@@ -76,8 +76,8 @@ export function pierHall() { const H = 240, T = new Tx(H), FL = 226;
 
 // 9. three vaulted vistas
 export function vistaVaults() { const H = 240, T = new Tx(H), FL = 226;
-  plaster(T, 0, 0, W, H, Ea, 3, { seed: 11, wine: 1.2 }); T.map(0, 0, W, 110, (c) => lit(c, -1));
-  stain(T, 0, 10, W, 190, 1, { seed: 8, dens: 0.4 });
+  ashlar(T, 0, 0, W, H, Hl, 2.4, { seed: 11, ws: [24, 32, 40], v: 0.8 }); T.map(0, 0, W, 110, (c) => lit(c, -1));
+  stain(T, 0, 10, W, 190, 1, { seed: 8, dens: 0.25 });
   const cfg = [{ c: 70, hw: 46, rise: 22, far: 'door' }, { c: 256, hw: 52, rise: 30, far: 'cask' }, { c: 440, hw: 40, rise: 40, far: 'stair' }];
   for (const [i, o] of cfg.entries()) { const { c, hw, rise } = o, ys = 120; const pr = segPred(c, ys, hw, rise);
     // concentric receding vaults, each smaller and darker, the vanishing point a little off centre
@@ -108,7 +108,7 @@ export function hatchLight() { const H = 240, T = new Tx(H), FL = 226;
   T.poly([[hx - 2, 0], [hx - 24, 2], [hx - 26, 4], [hx - 2, 5]], at(Wd, 3.4));
   // casks and sacks below, a flight of cellar steps down from the right edge of the light
   for (let i = 0; i < 3; i++) barrel(T, 40 + i * 44, FL - 36, 34, 36, { R: Wd, b: 2.2 + i * 0.3, seed: i + 1 }); for (let i = 0; i < 2; i++) barrel(T, 62 + i * 44, FL - 70, 34, 34, { R: Wd, b: 2.4, seed: i + 8 });
-  for (let i = 0; i < 6; i++) { const y = FL - 12 - i * 12, x0 = 250 + i * 10; flemish(T, x0, y, 350, y + 12, Hl, 2.8 + (i % 2) * 0.3, { seed: 40 + i }); T.rect(x0, y, 350 - x0, 1, at(Hl, 5)); T.rect(x0, y + 1, 350 - x0, 1, at(Hl, 4)); }
+  for (let i = 0; i < 6; i++) { const y = FL - 12 - i * 12, x0 = 250 + i * 10; flemish(T, x0, y, 350, y + 12, Hl, 2.4, { seed: 40 + i }); T.rect(x0, y, 350 - x0, 2, at(Hl, 6.4)); T.rect(x0, y + 2, 350 - x0, 1, at(Hl, 5)); T.rect(x0, y + 11, 350 - x0, 1, at(Dp, 0.4)); }
   T.rect(250 + 5 * 8 + 6, FL - 10 - 5 * 12 - 4, 4, 4, at(Ir, 2));
   for (let i = 0; i < 4; i++) crock(T, 440 + i * 20, FL, 16, 16 + (i % 2) * 5, Ea, 2.6); sack(T, 400, FL, 24, 28, { R: Rg, b: 1.6 }); sack(T, 424, FL, 24, 26, { R: Rg, b: 1.2 }); barrel(T, 410, FL - 64, 30, 36, { R: Wd, b: 2.6, seed: 5, axis: 'v' });
   // the shafts: the light is from the upper right, so they fall to the lower left in cold bands (the hall's blue light ramp)
@@ -117,7 +117,7 @@ export function hatchLight() { const H = 240, T = new Tx(H), FL = 226;
 
 // 11. the racking room's pipework
 export function pipeworkWall() { const H = 224, T = new Tx(H), FL = 212;
-  plaster(T, 0, 0, W, H, Ea, 3.2, { seed: 5, wine: 1.4 }); T.map(0, 0, W, 60, (c) => lit(c, -1)); stain(T, 0, 40, W, 150, 1, { seed: 3, dens: 0.35 });
+  ashlar(T, 0, 0, W, H, Hl, 2.4, { seed: 5, ws: [24, 32, 40], v: 0.8 }); T.map(0, 0, W, 60, (c) => lit(c, -1)); stain(T, 0, 40, W, 150, 1, { seed: 3, dens: 0.2 });
   const HY = 52; // the header: a bronze main, flanged every 64, hung from the wall on iron straps
   for (let x = 0; x < W; x++) { const f = (x + 30) % 64; for (let j = 0; j < 10; j++) { let t = [4.6, 4.2, 3.4, 3, 2.6, 2.2, 1.8, 1.4, 1, 0.6][j]; T.px(x, HY + j, at(Bz, t)); } if (f < 5) for (let j = -3; j < 13; j++) T.px(x, HY + j, at(Bz, f === 0 ? 3.4 : f === 4 ? 1.4 : 2.6 + (j < 0 ? 0.6 : 0))); }
   for (let x = 20; x < W; x += 64) { T.rect(x, HY - 8, 4, 8, at(Ir, 2.6)); T.rect(x - 2, HY - 10, 8, 3, at(Ir, 3)); }
