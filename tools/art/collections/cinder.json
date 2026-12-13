@@ -1,0 +1,20 @@
+{
+  "name": "The Cinder Quarter",
+  "stone": "ash",
+  "edge": "ember",
+  "cloth": "ebony",
+  "motif": "forge",
+  "shape": [
+    "008",
+    "018",
+    "034",
+    "074",
+    "0ee",
+    "1df",
+    "1bb",
+    "0ee",
+    "07c"
+  ],
+  "profile": "2 6 7 3 5 8 4 2",
+  "detail": "Break the burnt edges into leaning tongues of soot. Group the embers where the masonry meets the flue."
+}
