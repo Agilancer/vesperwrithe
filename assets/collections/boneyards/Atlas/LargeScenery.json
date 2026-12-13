@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "grave-gallery-1": {
+      "x": 1272,
+      "y": 0,
+      "w": 142,
+      "h": 231,
+      "ox": 71,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-pavilion-2": {
+      "x": 699,
+      "y": 253,
+      "w": 250,
+      "h": 220,
+      "ox": 125,
+      "oy": 220,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-crossing-3": {
+      "x": 0,
+      "y": 481,
+      "w": 152,
+      "h": 193,
+      "ox": 76,
+      "oy": 193,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-tower-4": {
+      "x": 0,
+      "y": 253,
+      "w": 272,
+      "h": 227,
+      "ox": 136,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-court-5": {
+      "x": 566,
+      "y": 0,
+      "w": 159,
+      "h": 238,
+      "ox": 79,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-gallery-6": {
+      "x": 655,
+      "y": 481,
+      "w": 262,
+      "h": 179,
+      "ox": 131,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-pavilion-7": {
+      "x": 1213,
+      "y": 253,
+      "w": 146,
+      "h": 206,
+      "ox": 73,
+      "oy": 206,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-crossing-8": {
+      "x": 1304,
+      "y": 481,
+      "w": 238,
+      "h": 172,
+      "ox": 119,
+      "oy": 172,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-tower-9": {
+      "x": 1415,
+      "y": 0,
+      "w": 142,
+      "h": 231,
+      "ox": 71,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-court-10": {
+      "x": 404,
+      "y": 481,
+      "w": 250,
+      "h": 186,
+      "ox": 125,
+      "oy": 186,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-gallery-11": {
+      "x": 1360,
+      "y": 253,
+      "w": 152,
+      "h": 196,
+      "ox": 76,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-pavilion-12": {
+      "x": 273,
+      "y": 253,
+      "w": 272,
+      "h": 227,
+      "ox": 136,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-crossing-13": {
+      "x": 726,
+      "y": 0,
+      "w": 159,
+      "h": 238,
+      "ox": 79,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-tower-14": {
+      "x": 950,
+      "y": 253,
+      "w": 262,
+      "h": 213,
+      "ox": 131,
+      "oy": 213,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-court-15": {
+      "x": 918,
+      "y": 481,
+      "w": 146,
+      "h": 175,
+      "ox": 73,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-gallery-16": {
+      "x": 1065,
+      "y": 481,
+      "w": 238,
+      "h": 175,
+      "ox": 119,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-pavilion-17": {
+      "x": 1558,
+      "y": 0,
+      "w": 142,
+      "h": 231,
+      "ox": 71,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-crossing-18": {
+      "x": 153,
+      "y": 481,
+      "w": 250,
+      "h": 189,
+      "ox": 125,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-tower-19": {
+      "x": 546,
+      "y": 253,
+      "w": 152,
+      "h": 227,
+      "ox": 76,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-court-20": {
+      "x": 1513,
+      "y": 253,
+      "w": 272,
+      "h": 196,
+      "ox": 136,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 159,
+      "h": 252,
+      "ox": 79,
+      "oy": 252,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-pavilion-22": {
+      "x": 160,
+      "y": 0,
+      "w": 262,
+      "h": 245,
+      "ox": 131,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-crossing-23": {
+      "x": 886,
+      "y": 0,
+      "w": 146,
+      "h": 238,
+      "ox": 73,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-tower-24": {
+      "x": 1033,
+      "y": 0,
+      "w": 238,
+      "h": 238,
+      "ox": 119,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "grave-court-25": {
+      "x": 423,
+      "y": 0,
+      "w": 142,
+      "h": 245,
+      "ox": 71,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
