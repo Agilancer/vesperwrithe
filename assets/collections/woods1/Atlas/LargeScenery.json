@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "wheat-gallery-1": {
+      "x": 1174,
+      "y": 374,
+      "w": 292,
+      "h": 157,
+      "ox": 146,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-pavilion-2": {
+      "x": 595,
+      "y": 199,
+      "w": 291,
+      "h": 166,
+      "ox": 145,
+      "oy": 166,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-crossing-3": {
+      "x": 1467,
+      "y": 374,
+      "w": 294,
+      "h": 157,
+      "ox": 147,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-tower-4": {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 198,
+      "ox": 146,
+      "oy": 198,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-court-5": {
+      "x": 1175,
+      "y": 0,
+      "w": 293,
+      "h": 178,
+      "ox": 146,
+      "oy": 178,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-gallery-6": {
+      "x": 295,
+      "y": 199,
+      "w": 299,
+      "h": 169,
+      "ox": 149,
+      "oy": 169,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-pavilion-7": {
+      "x": 591,
+      "y": 374,
+      "w": 294,
+      "h": 161,
+      "ox": 147,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-crossing-8": {
+      "x": 0,
+      "y": 540,
+      "w": 294,
+      "h": 152,
+      "ox": 147,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-tower-9": {
+      "x": 0,
+      "y": 693,
+      "w": 289,
+      "h": 121,
+      "ox": 144,
+      "oy": 121,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-court-10": {
+      "x": 887,
+      "y": 199,
+      "w": 292,
+      "h": 166,
+      "ox": 146,
+      "oy": 166,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-gallery-11": {
+      "x": 1474,
+      "y": 199,
+      "w": 290,
+      "h": 165,
+      "ox": 145,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-pavilion-12": {
+      "x": 881,
+      "y": 0,
+      "w": 293,
+      "h": 187,
+      "ox": 146,
+      "oy": 187,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-crossing-13": {
+      "x": 1469,
+      "y": 0,
+      "w": 292,
+      "h": 178,
+      "ox": 146,
+      "oy": 178,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-tower-14": {
+      "x": 0,
+      "y": 199,
+      "w": 294,
+      "h": 174,
+      "ox": 147,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-court-15": {
+      "x": 886,
+      "y": 540,
+      "w": 295,
+      "h": 149,
+      "ox": 147,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-gallery-16": {
+      "x": 295,
+      "y": 540,
+      "w": 294,
+      "h": 150,
+      "ox": 147,
+      "oy": 150,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-pavilion-17": {
+      "x": 886,
+      "y": 374,
+      "w": 287,
+      "h": 159,
+      "ox": 143,
+      "oy": 159,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-crossing-18": {
+      "x": 1180,
+      "y": 199,
+      "w": 293,
+      "h": 166,
+      "ox": 146,
+      "oy": 166,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-tower-19": {
+      "x": 1474,
+      "y": 540,
+      "w": 292,
+      "h": 128,
+      "ox": 146,
+      "oy": 128,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-court-20": {
+      "x": 587,
+      "y": 0,
+      "w": 293,
+      "h": 188,
+      "ox": 146,
+      "oy": 188,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-gallery-21": {
+      "x": 294,
+      "y": 0,
+      "w": 292,
+      "h": 190,
+      "ox": 146,
+      "oy": 190,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-pavilion-22": {
+      "x": 0,
+      "y": 374,
+      "w": 294,
+      "h": 165,
+      "ox": 147,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-crossing-23": {
+      "x": 1182,
+      "y": 540,
+      "w": 291,
+      "h": 149,
+      "ox": 145,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-tower-24": {
+      "x": 295,
+      "y": 374,
+      "w": 295,
+      "h": 163,
+      "ox": 147,
+      "oy": 163,
+      "at": "floor",
+      "depth": 1
+    },
+    "wheat-court-25": {
+      "x": 590,
+      "y": 540,
+      "w": 295,
+      "h": 150,
+      "ox": 147,
+      "oy": 150,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
