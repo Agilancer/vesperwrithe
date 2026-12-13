@@ -124,10 +124,10 @@ function torso(k, K, g, p) {
 function hackles(k, K, g, p) {
   const z = K.z, R = K.R, S = spine(K, g, p), hk = (p.hack || 0) + (K.hackle || 0), M = K.mane || 0;
   const row = (a, b, wa, wb, n, f, ln) => { for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, q = vlerp(a, b, t), d = unit(a, b), bk = [d[1], -d[0]], w = lerp(wa, wb, t) / 2, base = add(q, bk, w - 1.6 * z), tip = norm(add(bk, [-d[0] * (0.9 - hk * 0.3), -d[1] * (0.9 - hk * 0.3)]));
-    tuft(k, base, tip, (ln + hk * 1.8 * f(t)) * z, 5.4 * z, R, K.si - 1 + (j & 1)); } };
+    tuft(k, base, tip, (ln + hk * 2.6 * f(t)) * z, 5.4 * z, R, K.si - 1 + (j & 1)); } };
   row(S.pts[2], S.pts[3], S.ws[2], S.ws[3], 2, (t) => 0.5 + t * 0.3, 1.6 + M);
-  row(S.pts[3], S.pts[4], S.ws[3] + 3 * z, S.ws[4] + 10 * z, 3, () => 1, 3.2 + M * 2.4);
-  row(g.nb, g.headAt, 13 * z, 10 * z, 2, () => 1.1, 3 + M * 2.6);
+  row(S.pts[3], S.pts[4], S.ws[3] + 3 * z, S.ws[4] + 10 * z, 3, () => 1, 4.2 + M * 2.4);
+  row(g.nb, g.headAt, 14 * z, 11 * z, 2, () => 1.2, 4.6 + M * 2.6);
 }
 function tail(k, K, g, p) {
   const z = K.z * (K.tailK || 1), R = K.R, t0 = p.tl || [128, 6], ta = K.tlAdd || [0, 0, 0], tl = [t0[0] + ta[0], t0[1] + ta[1], (t0[2] || 0) + ta[2]], pts = [add(add(g.hip, g.u1, -2 * K.z), g.f1, -4.4 * K.z)]; let a = tl[0], j = 0;
