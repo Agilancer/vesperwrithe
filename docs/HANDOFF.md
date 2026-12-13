@@ -57,6 +57,49 @@ workers at a time: five at once exhausted the usage window before any of them ha
 | 4 | The Vesper Road, the Grand Entrance (the three risen dead, the Sexton, the Gatewarden) | Not started |
 | 5+ | The castle's eighteen areas, cloister to spire, with their foes and bosses; the library and its librarian | Not started |
 
+#### The enemy rework, group by group (the owner's order of 13 December; it paused the area order above)
+
+Every enemy model is being redrawn one group at a time: the two critics review, fixes follow until both approve or
+three iterations have passed, then a PR and a merge, then the next group. The owner is shown before-and-after sheets.
+
+| Group | State |
+|---|---|
+| 1. The Pack (`beasts`: 12 kinds on `tools/art/foes/_beast_quad.mjs`) and the werewolves (`lycans`: own rig `_lycan_rig.mjs`, heads `_lycan_heads.mjs`) | **Merged** (PR #43) at iteration 2: the young critic approved all fifteen, the veteran thirteen. Iteration 3 was started and stopped by the owner; see the notes below |
+| First boss, out of turn: the Capstan Bull (`src/bosses/barbican.js`, `tools/art/bosses/barbican.mjs`) | **Both critics approved** after one fix round |
+| Still to do | bats, insects, plants, slimes, bones, spectres, heads, gaol, mimics, knights, servants, constructs, casters, deep, drakes, demons, frost, sky, ghouls, rogues, merfolk, wisps, cutpurses, magi, citydead, soldiery, lords, the three risen dead, then the other bosses |
+
+#### Next iteration: the Pack and the werewolves
+- **The veteran's two open blockers (not fixed):** the Cave Bear's held attack tell (frames 2-3): its raised paws sit on
+  the skull and read as ears; lift both forearms clear (wrists 6 px above the crown, 4-6 px forward of the brow), splay
+  the near paw's claws, the far paw a step darker with a lit rim, a notch of background between paw and skull. The
+  werewolves' low poses (crouch, land, the bite's lunge, the run; the whelp's idle, crouch, land, howl) look cut off
+  flat at the ground line, and the Moonhowler's chain is cut: raise the root in those keys or fix the frame canvas, and
+  prove it in play. Unmerged work on both may still sit on local branches `worktree-agent-a4fd363354511f8a7` (beasts)
+  and `worktree-agent-ac3fe5f9a69c4a672` (lycans) if the container survives; otherwise redo it from this note.
+- Moonhowler: he reads navy, not black (one ramp step toward neutral near-black, a thin cold rim); the white-ringed eye
+  reads slightly panda; his larger head was enlarged from the lycan's by script and wants hand-cleaning; the howl's
+  torso is a frontal ball; a bush hid his legs at the ford.
+- Lycan: the rake's arc starts behind the head (start it at the claw); the cloth tabs are the highest-contrast thing on
+  him. Whelp: at 1x it tangles (dark far limbs, light near limbs, one flat darker cloth shape, the head 2 px larger).
+- Mastiff: neither critic could find his chain in play: confirm it draws, lighter links. Leopard: swipe frame 2 hides
+  the paw behind the head (drop the head 2 px, extend the foreleg 5-6 px, a larger arc), the ear 1 px taller.
+- Run frames 6-7 on wolf, hound, twin dog and leopard are still a tight bundle; a faint torso seam on the wolf; the
+  ape's arcs are thin kinked lines; the rat king's bone wants knuckle ends; the boar wants a lighter bristle highlight;
+  hound, rat king and rat merge when stacked in the menagerie (spawn spacing). The wolf's bite lands about 25% later
+  than it did (15 ticks against 12).
+
+#### Next iteration: the Capstan Bull
+- **Nobody has fought him by hand.** A scripted bot cleared him in 87 to 117 s in five of eight fights and died in three
+  with him on 4 to 15% life, mostly to tosses that began while it was mid-swing. If people die the same way: lengthen
+  the phase-two toss tell by about 6 ticks or its rest from 14 to about 22, or cut the low-life charge chain to two. Do
+  not cut his damage or raise his life (448 at his depth).
+- The gallery buck under a quarter life and the stone that lands on him have no test of their own. Sound unchecked.
+- The lit lash chain blinks between frames and its red wants checking against the master ramps: hold it for the tell.
+- The death is quiet for a first boss (let the capstan chain run out or the bridge drop). The gallery is free rest in
+  phase one. Walk wants a counter-bob, the gallop one more stretched frame, the turn slides 96 px in one frame, the
+  yoke's boss reads as a cog.
+- His atlas is 2048 x 1733 px, exactly on the limit: trim frames or split the fury layer before adding anything.
+
 #### Next iteration: Bellmourn (the critics' leftover notes)
 - Lamp pools on the darkest stone (the gate wall) are close to reading as a rust stain: brighten the core a step or
   thin the outer ring by a course. The battlement brazier's pool is a brown block on one merlon: shrink it to the cap.
