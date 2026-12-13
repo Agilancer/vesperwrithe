@@ -366,17 +366,17 @@ const stairCrypt = () => {
     const dj = (x) => Math.min((x - jt + 64) % 64, (jt - x + 64) % 64);
     for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) {
       const d = dj(x); let c;
-      if (j < 5) { c = idx(ST, [7, 5, 5, 4, 4][j]); if (d === 0) c = idx(ST, 2); else if (d === 1) c = idx(ST, 6 - (j > 0 ? 1 : 0)); }
+      if (j < 5) { c = idx(ST, [5, 5, 5, 4, 4][j]); if (d === 0) c = idx(ST, 2); else if (d === 1) c = idx(ST, 6 - (j > 0 ? 1 : 0)); }
       else if (j === 5) c = idx(ST, 7);
       else if (j === 6) c = idx(ST, 5);
       else if (j === 7) c = idx(ST, 1);
-      else { c = idx(ST, j === 8 ? 1 : j === 15 ? 1 : 2); if (d === 0 && j < 15) c = idx(ST, 1); else if (d === 1 && j > 8 && j < 15) c = idx(ST, 3); }
+      else { c = idx(ST, j === 8 ? 1 : j === 15 ? 3 : 2); if (d === 0 && j < 15) c = idx(ST, 1); else if (d === 1 && j > 8 && j < 15) c = idx(ST, 3); }
       tx.p(x, n * 16 + j, c);
     }
     // salt: one pale bloom where the joint meets the tread, one on the riser below it, nowhere else
     const bloom = (cx, y0, rx, ry, up) => { for (let j = 0; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const e = (i / rx) ** 2 + (j / ry) ** 2; if (e <= 1) { const yy = n * 16 + (up ? y0 - j : y0 + j); tx.p(cx + i, yy, idx(MB, (j > ry * 0.6 ? 5 : 6) + (i > 1 && j < ry * 0.6 ? 1 : 0))); } } };
-    bloom(jt, 4, 6, 3, true);
-    bloom(jt, 8, 5, 5, false);
+    bloom(jt, 4, 8, 2, true);
+    bloom(jt, 9, 7, 3, false);
   }
   return tx.img();
 };
