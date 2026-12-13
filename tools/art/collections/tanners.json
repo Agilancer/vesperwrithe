@@ -1,0 +1,20 @@
+{
+  "name": "Tanners' Steps",
+  "stone": "ochre",
+  "edge": "horn",
+  "cloth": "earth",
+  "motif": "hide",
+  "shape": [
+    "082",
+    "0c6",
+    "1ff",
+    "07c",
+    "07c",
+    "07c",
+    "1ff",
+    "0c6",
+    "082"
+  ],
+  "profile": "7 5 3 3 5 5 3 7",
+  "detail": "Stretch a hide between the pegs. Keep its center slack and pull the four corners taut."
+}
