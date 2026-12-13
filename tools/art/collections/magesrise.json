@@ -1,0 +1,20 @@
+{
+  "name": "Mages' Rise",
+  "stone": "marble",
+  "edge": "glassV",
+  "cloth": "ice",
+  "motif": "rune",
+  "shape": [
+    "010",
+    "038",
+    "054",
+    "092",
+    "111",
+    "092",
+    "054",
+    "038",
+    "010"
+  ],
+  "profile": "1 7 2 8 3 6 4 5",
+  "detail": "Cut the descending rune into cool marble. Keep the central violet line unbroken."
+}
