@@ -3,6 +3,7 @@ import * as A from './_parallax_a.mjs';
 import * as B from './_parallax_b.mjs';
 import * as C from './_parallax_c.mjs';
 import * as D from './_parallax_d.mjs';
+import * as E2 from './_parallax_e.mjs';
 export const ITEMS = [
   { k: 'twin_bays', title: 'Pointed cloister bays of twin lights under a relieving arch', paint: A.twinBays },
   { k: 'romanesque_walk', title: 'Round arches on stout columns with a lozenge frieze', paint: A.romanesqueWalk },
@@ -30,13 +31,13 @@ export const ITEMS = [
   { k: 'willow_row', title: 'Weeping willows and a hump-backed marble footbridge', paint: C.willowRow },
   { k: 'terrace_steps', title: 'Three tiers of garden terrace with flights of steps', paint: C.terraceSteps },
   { k: 'clipped_hedges', title: 'Tall clipped hedges with arched gaps and topiary', paint: C.clippedHedges },
-  { k: 'moon_clouds', title: 'Moon, thin cloud and high stars', paint: C.moonClouds },
+  { k: 'moon_clouds', title: 'Moon, thin cloud and high stars', paint: E2.moonClouds },
   { k: 'iron_railings', title: 'Lily-finialled railings, a bell-overthrow gate, marble piers', paint: C.ironRailings },
   { k: 'chapel_buttress', title: 'Chapel flank: buttresses, pinnacles, flying arches, lit lights', paint: C.chapelButtress },
-  { k: 'lantern_walk', title: 'A low wall and lantern posts of three makes under cypress', paint: C.lanternWalk },
+  { k: 'lantern_walk', title: 'A low wall and lantern posts of three makes under cypress', paint: E2.lanternWalk },
   { k: 'quatrefoil_screen', title: 'Pierced marble screen of quatrefoils over the garden', paint: D.quatrefoilScreen },
-  { k: 'columbarium', title: 'Columbarium wall of bronze-doored niches and candles', paint: D.columbarium },
-  { k: 'sundial_wall', title: 'Three great wall sundials between pilasters', paint: D.sundialWall },
+  { k: 'columbarium', title: 'Columbarium wall of bronze-doored niches and candles', paint: E2.columbarium },
+  { k: 'sundial_wall', title: 'Three great wall sundials between pilasters', paint: E2.sundialWall },
   { k: 'ivy_arcade', title: 'Round arcade drowned in ivy', paint: D.ivyArcade },
   { k: 'wall_fountains', title: 'Lion-mask wall fountains over a long trough', paint: D.wallFountains },
   { k: 'apse_arcade', title: 'Lancet arcade of an apse with a candle at the foot', paint: D.apseArcade },
