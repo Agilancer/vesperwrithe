@@ -60,7 +60,7 @@ export const FLOORS = [
 
   // 4. A runnel for the lees: flags either side, brick kerbs on edge, a bed of red-black sludge with a thread of wine in it
   { k: 'lees_runnel', title: 'Brick-kerbed runnel with lees, flags beside', kind: 'floor', paint() {
-    const { im } = masonry([[8, [20, 24, 20], 0], [8, [26, 18, 20], 10], [8, [18, 22, 24], 4], [20, [64], 0], [10, [22, 20, 22], 7], [10, [16, 26, 22], 17]], ST, { base: 3, joint: 1, top: 1, east: 1, foot: 1, seed: 8, chip: 0.2, vary: (x, y, h) => (h < 0.25 ? -1 : h > 0.8 ? 1 : 0) });
+    const { im } = masonry([[8, [20, 24, 20], 0], [8, [26, 18, 20], 10], [8, [18, 22, 24], 4], [20, [64], 0], [10, [22, 20, 22], 7], [10, [16, 26, 22], 17]], ST, { base: 3, joint: 1, top: 1, east: 1, foot: 1, seed: 8, chip: 0, vary: (x, y, h) => (h < 0.25 ? -1 : h > 0.8 ? 1 : 0) });
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if ((y < 24 || y >= 44) && pn(x, y, 14, 8) > 0.74) shift(im, x, y, -1);
     const k0 = 24;
     for (const [ky, flip] of [[k0, 0], [k0 + 16, 1]]) for (let x = 0; x < 64; x++) { const bi = Math.floor((x + (flip ? 4 : 0)) / 8), bx = (x + (flip ? 4 : 0)) % 8, hv = hash(bi, flip, 66); for (let j = 0; j < 4; j++) P(im, x, ky + j, bx === 7 ? ST[1] : j === 3 ? HL[2] : idx(HL, 4 + (j === 0 ? 1 : 0) + (hv < 0.25 ? -1 : hv > 0.8 ? 1 : 0) - (bx === 0 ? 0 : 0))); }
