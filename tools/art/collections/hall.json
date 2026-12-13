@@ -21,5 +21,7 @@
   "family": "royal",
   "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/carpet glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt bedoutcrop/stone grille/iron shards/marble",
   "revision": "gold-border",
-  "focus": "curtain"
+  "focus": "curtain",
+  "review": "hall",
+  "detailPass": true
 }
