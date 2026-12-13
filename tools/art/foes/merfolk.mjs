@@ -61,13 +61,18 @@ function backFin(k, g, R2, wd, n = 5) {
   k.poly([...pts, ...out.slice().reverse()], R2, { i: 2 });
   for (let j = 0; j <= n; j += 2) k.line(pts[j], out[j], R2[4]);
 }
-// the leister: an eel-spear, a long ash shaft and a comb of barbed iron tines
+// the leister: an eel-spear, a long ash shaft bound with cord into an iron socket, and three tines springing from it, the
+// outer two splayed, every one barbed back down its inner edge (a fork to hold what it sticks, not to dig with)
 function leister(k, h, wa, o = {}) {
-  const u = ray(wa), n = perp(u), butt = add(h, u, -(o.back ?? 26)), top = add(h, u, o.fwd ?? 28);
+  const u = ray(wa), n = perp(u), butt = add(h, u, -(o.back ?? 31)), top = add(h, u, o.fwd ?? 33);
   k.shaft(butt, top, WOOD, { w: 2, i: 3 });
-  k.shaft(add(top, n, -4.4), add(top, n, 4.4), IRON, { w: 2, i: 2 });
-  for (const d of [-4, -1.4, 1.4, 4]) { const b = add(top, n, d), t = add(b, u, 9); k.shaft(b, t, IRON, { w: 1.4, i: 3 }); k.dot(add(add(b, u, 6.5), n, d > 0 ? -1 : 1), IRON[3], 1, 2); }
-  return add(top, u, 9);
+  k.shaft(add(top, u, -5), add(top, u, 1), IRON, { w: 3.4, i: 2 });
+  k.shaft(add(top, u, -7.4), add(top, u, -5.6), KELP, { w: 3, i: 3 });
+  for (const d of [-1, 0, 1]) { const b = add(add(top, u, 0.6), n, d * 1.2), m = add(add(top, u, 5), n, d * 4.6), t = add(add(top, u, d ? 12 : 14), n, d * 4.6), s2 = d > 0 ? -1 : 1;
+    k.shaft(b, m, IRON, { w: 1.6, i: 2 }); k.shaft(m, t, IRON, { w: 1.5, i: 3 });
+    k.shaft(add(t, u, -0.6), add(add(t, u, -4.4), n, s2 * 2.6), IRON, { w: 1.2, i: 3 });   // the barb
+    if (!d) k.shaft(add(t, u, -4), add(add(t, u, -7.4), n, -2.4), IRON, { w: 1.2, i: 3 }); }
+  return add(top, u, 14);
 }
 // a ring of water round it where it breaks the surface (p.ring: how wide), drawn on top
 function surface(k, p) {
@@ -118,7 +123,7 @@ const splash = { n: 5, dur: 4, cell: [48, 40, 24, 32], draw: (k, a, f) => {
   if (f > 1) for (let j = 0; j < 4 + f; j++) k.dot([(hash(j, f, 3) - 0.5) * w * 3, -h * hash(j, 7, f) - 2], WAT[j % 2 ? 4 : 3], 1, 2);
   k.poly([[-w - 3, 0], [-w, -2], [w, -2], [w + 3, 0]], WAT, { i: 3 }); } };
 const glob = { n: 3, dur: 4, cell: [24, 24, 12, 12], draw: (k, a, f) => { k.ball([0, 0], 3.4 + (f === 1 ? 0.5 : 0), 3 - (f === 1 ? 0.5 : 0), WAT, { i: 2, hi: true }); k.ball([-2.6 + f, 1.6], 1.4, 1.2, KELP, { i: 3 }); k.px([1, -1], WAT[4]); } };
-const spear = { angles: HALF, n: 1, cell: [96, 96, 48, 48], draw: (k, a) => { const u = ray(a); leister(k, add([0, 0], u, -8), a, { back: 24, fwd: 10 }); } };
+const spear = { angles: HALF, n: 1, cell: [96, 96, 48, 48], draw: (k, a) => { const u = ray(a); leister(k, add([0, 0], u, -8), a, { back: 27, fwd: 10 }); } };
 
 const sized = (A, bs) => { for (const an of Object.values(A)) if (an.box) an.box = an.box.map((v) => Math.round(v * bs)); return A; };
 const draw = (K, cs, o = {}) => (k, p) => kin(k, K, fromBiped(p, cs, { level: 20, nod: 0.4, leg: 26, ...o }));
@@ -148,9 +153,11 @@ export const KINDS = {
         crouch: { frames: [fr(6, { ...crouch, hip: [-1, 8] }), fr(8, crouch)] },
         air: { loop: true, hit: [0, 1], box: [-2, -26, 24, 24], frames: [fr(5, fly), fr(5, { ...fly, an: [108, -12], af: [94, -6], jaw: 30 })] },
         land: { frames: [fr(4, { ...crouch, hip: [1, 5], lean: 60, anT: [14, 0, 1], afT: [11, 0, 1] }), fr(8, { ...crouch, hip: [0, 7] }), fr(6, {})] },
-        // the rake: both hands back over its head (held), down in one smear, and it hangs there on its knuckles
-        attack: { hit: [2, 3], box: [4, -28, 22, 28], frames: [fr(8, { lean: 20, curl: 6, ha: -12, jaw: 14, an: [160, 20], af: [140, 30], claw: 1 }), fr(10, { hip: [-1.4, 11.4], lean: 6, curl: -2, ha: -18, jaw: 26, an: [178, 14], af: [166, 24], claw: 1.4 }),
-          fr(3, { hip: [2, 9], lean: 50, curl: 14, jaw: 30, an: [70, 10], af: [110, 10], claw: 1.4, fn: [9, 0, 0], sm: [-100, 30] }), fr(6, { hip: [3, 8], lean: 56, curl: 14, jaw: 20, an: [36, 10], af: [64, 10], fn: [9, 0, 0] }), fr(10, { hip: [2, 9], lean: 46, jaw: 6, fn: [8, 0, 0] }), fr(6, {})] },
+        // the spring-rake, the river imp's own: it gathers itself into a low coil, knees up, arms tucked to its chest, eyes on
+        // him (the tell, held), then uncoils upward and the long arm rakes up from the ground in one smear; it hangs at the
+        // top of the blow at full stretch before it drops back on to its knuckles. The ticks are the old ones.
+        attack: { hit: [2, 3], box: [4, -28, 22, 28], frames: [fr(8, { hip: [-1, 8], lean: 46, curl: 18, ha: -10, jaw: 4, an: [-6, 124], af: [2, 120], fn: [7, 0, -6], ff: [-6, 0, -8] }), fr(10, { hip: [-3, 5.2], lean: 56, curl: 24, ha: -24, jaw: 8, an: [-18, 142], af: [-8, 136], fn: [7, 0, -10], ff: [-5, 0, -12] }),
+          fr(3, { hip: [3, 12], lean: 30, curl: 2, ha: -6, jaw: 30, an: [112, 12], af: [60, 40], claw: 1.4, fn: [8, 0, 16], ff: [-5, 1, 30], sm: [70, -42] }), fr(6, { hip: [4.4, 12.8], lean: 24, curl: -4, ha: -8, jaw: 22, an: [136, 6], af: [50, 40], claw: 1.4, fn: [9, 0, 8], ff: [-4, 0.6, 24] }), fr(10, { hip: [2, 9], lean: 46, jaw: 6, an: [60, 30], fn: [8, 0, 0] }), fr(6, {})] },
         hurt: { frames: [fr(3, { hip: [-1.5, 10.5], lean: 14, curl: -8, ha: -24, jaw: 24, an: [80, 40], af: [60, 40] }), fr(8, { hip: [-2, 10], lean: 30, ha: -10, jaw: 10 }), fr(5, {})] },
         death: { frames: bipedDeath(H, down({ hip: [2, 4], ha: 12, jaw: 20, anT: [20, 1], afT: [17, 1], fn: [-12, 0.5, 0], ff: [-14, 0.5, 0] }), { a: { jaw: 30, ha: -30 } }) },
       }, 1.3);
