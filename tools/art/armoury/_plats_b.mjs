@@ -5,14 +5,16 @@ const dim = (img, x, y, d = 1) => { const c = img.get(x, y); if (c >>> 24) for (
 
 export function partB() {
   const kinds = [];
-  // 9. an oak deck bound in iron straps, carried on a run of scalloped iron arches
-  kinds.push(mk('strapdeck', 'Strapped oak on iron arches', 20, Wd[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 4, 3, 3, 3, 2, 1], Wd, (x, y) => (y === 3 && x % 16 > 8 && x % 16 < 15 ? -1 : 0));
-    for (let y = 1; y < 7; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 9) < 0.13 && x % 16 !== 3 && x % 16 !== 4) dim(img, x, y);
-    T((x0) => { for (const dx of [3, 11]) for (let y = 0; y < 8; y++) { if (y === 0 && false) continue; img.px(x0 + dx, y, idx(I, y === 0 ? 5 : 3)); img.px(x0 + dx + 1, y, idx(I, y === 0 ? 5 : 4)); }
-      for (const [dx, y] of [[3, 2], [4, 5], [11, 5], [12, 2]]) img.px(x0 + dx, y, I[5]); });
-    T((x0) => { const sh = new Shape(W, 20); sh.ring(x0 + 8, 14, 3.5, 7, 1, -Math.PI, 0); sh.rect(x0 + 1, 14, 3, 5, 1); sh.rect(x0 + 12, 14, 3, 5, 1); sh.rect(x0 + 1, 19, 3, 1, 1); sh.rect(x0 + 12, 19, 3, 1, 1);
-      render(img, sh, { 1: { R: I, b: 3, mode: 'cyl', hi: 1, lo: 0 } }); for (let i = 0; i < 4; i++) img.px(x0 + 6 + i, 8, I[5]); img.px(x0 + 8, 9, I[5]); img.px(x0 + 2, 17, I[5]); img.px(x0 + 13, 17, I[5]); });
+  // 9. a thick oak deck bound in iron straps, carried on plain oak knee-brackets braced in iron
+  kinds.push(mk('strapdeck', 'Strapped oak on knee brackets', 22, Wd[0], (img, n, W, T) => {
+    slab(img, n, [5, 5, 4, 4, 3, 3, 3, 2, 2, 1], Wd, (x, y) => (y === 3 && x % 16 > 8 && x % 16 < 15 ? -1 : 0));
+    for (let y = 1; y < 9; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 9) < 0.13 && x % 16 !== 3 && x % 16 !== 4) dim(img, x, y);
+    T((x0) => { for (const dx of [3, 11]) for (let y = 1; y < 10; y++) { img.px(x0 + dx, y, idx(I, 3)); img.px(x0 + dx + 1, y, idx(I, 4)); }
+      for (const [dx, y] of [[3, 2], [4, 7], [11, 7], [12, 2]]) img.px(x0 + dx, y, I[5]); });
+    T((x0) => { const sh = new Shape(W, 22); sh.rect(x0 + 2, 10, 3, 11, 1); sh.poly([[x0 + 5, 10], [x0 + 14, 10], [x0 + 5, 19]], 2);
+      render(img, sh, { 1: box(Wd, 4, { hi: 1 }), 2: box(Wd, 3, { hi: 1 }) });
+      for (let i = 0; i < 8; i++) { img.px(x0 + 13 - i, 10 + Math.round(i * 1.1), I[i % 2 ? 4 : 3]); img.px(x0 + 12 - i, 10 + Math.round(i * 1.1), I[2]); }
+      img.px(x0 + 3, 12, I[5]); img.px(x0 + 3, 17, I[5]); });
   }));
 
   // 10. a deck of riveted steel plate on a girder with lightening holes
@@ -21,20 +23,18 @@ export function partB() {
     T((x0) => { for (const dx of [2, 5, 10, 13]) { img.px(x0 + dx, 1, Hl[5]); img.px(x0 + dx, 2, Hl[1]); } });
     for (let x = 0; x < W; x++) { img.px(x, 5, Hl[1]); img.px(x, 6, Hl[3]); img.px(x, 7, Hl[2]); img.px(x, 13, Hl[3]); img.px(x, 14, Hl[2]); img.px(x, 15, Hl[0]); for (let y = 8; y < 13; y++) img.px(x, y, Hl[x % 16 === 0 ? 1 : 2]); }
     T((x0) => { for (const dx of [1, 6, 11]) { img.px(x0 + dx, 6, Hl[5]); } for (let y = 8; y < 13; y++) { img.px(x0 + 15, y, Hl[3]); }
-      const sh = new Shape(W, 16); sh.ell(x0 + 8, 10.5, 3.6, 2.6, 1); render(img, sh, { 1: { c: E.deep[0] } });
-      for (const [dx, dy] of [[5, 10], [11, 10]]) img.px(x0 + dx, dy, Hl[3]); img.px(x0 + 9, 12, Hl[3]); img.px(x0 + 10, 12, Hl[3]); img.px(x0 + 8, 12, Hl[3]); });
+      block(img, x0 + 3, 8, 10, 5, Hl, 3, { hi: 1 }); for (const [dx, dy] of [[4, 9], [11, 9], [4, 11], [11, 11]]) img.px(x0 + dx, dy, Hl[5]); });
     for (const x0 of [0, W - 3]) for (let y = 1; y < 15; y++) for (let i = 0; i < 3; i++) img.px(x0 + i, y, idx(Hl, i === 2 ? 4 : i === 0 ? 2 : 3));
     for (const y of [3, 7, 11, 14]) { img.px(1, y, Hl[5]); img.px(W - 2, y, Hl[5]); }
   }));
 
-  // 11. a stone slab on a table of stepped corbels, one under each tile
-  kinds.push(mk('corbeltable', 'Slab on corbel table', 24, Sn[0], (img, n, W, T) => {
-    slab(img, n, [7, 6, 5, 5, 4, 4, 3], Sn, (x, y) => (y >= 1 && y < 6 && x % 16 === 7 ? -2 : 0));
-    for (let x = 0; x < W; x++) { img.px(x, 7, Sn[2]); img.px(x, 8, Sn[3]); img.px(x, 9, x % 16 === 7 ? Sn[2] : Sn[4]); img.px(x, 10, Sn[1]); }
-    T((x0) => { const sh = new Shape(W, 24); [[11, 12, 3], [13, 10, 3], [16, 8, 3], [19, 6, 2], [21, 4, 2]].forEach(([y, w, h]) => sh.rect(x0 + 8 - w / 2, y, w, h, 1));
-      render(img, sh, { 1: box(Sn, 5, { hi: 1, lo: 1 }) });
-      for (const [y, x] of [[12, 4], [14, 5], [17, 6]]) img.px(x0 + x, y, Sn[3]); img.px(x0 + 8, 22, Sn[2]); });
-    for (let y = 1; y < 7; y++) { img.px(W - 1, y, Sn[y === 1 ? 7 : 6]); }
+  // 11. a stone slab on a row of turned balusters, two to a tile, a collar of moulding under the slab
+  kinds.push(mk('balusters', 'Slab on balusters', 24, Sn[0], (img, n, W, T) => {
+    slab(img, n, [7, 6, 5, 5, 4, 4, 3], Sn, (x, y) => (y >= 2 && y < 6 && x % 16 === 7 ? -2 : 0));
+    for (let x = 0; x < W; x++) { img.px(x, 7, Sn[2]); img.px(x, 8, Sn[4]); img.px(x, 9, Sn[1]); }
+    T((x0) => { for (const cx of [4, 12]) { const sh = new Shape(W, 24); sh.turn(x0 + cx, [[10, 3.5], [11, 3.5], [12, 2], [14, 2], [16, 3.5], [19, 3.5], [20, 2], [21, 2], [22, 3.5], [23, 3.5]], 1);
+      render(img, sh, { 1: cyl(Sn, 5, { hi: 1, lo: 0 }) }); for (const y of [16, 17]) img.px(x0 + cx + 1, y, Sn[6]); img.px(x0 + cx - 1, 14, Sn[3]); } });
+    for (let x = 0; x < W; x++) img.px(x, 23, Sn[1]);
   }));
 
   // 12. lances laid in a rack as a bridge: three shafts bound with straps, steel heads at the west, ferrules at the east, on two trestles
@@ -53,16 +53,16 @@ export function partB() {
       img.px(cx, 15, I[4]); img.px(cx + 1, 15, I[3]); img.px(cx, 16, I[2]); });
   }));
 
-  // 13. upturned shields as stepping boards, one a tile; the garrison's blue, oxblood and gold in turn
-  kinds.push(mk('shieldrow', 'Upturned shields', 22, E.deep[0], (img, n, W, T) => {
+  // 13. upturned shields laid rim-up along an oak stringer: a shallow dish, its lit rim the way, its boss touching the beam
+  kinds.push(mk('shieldrow', 'Upturned shields', 20, E.deep[0], (img, n, W, T) => {
     T((x0, role) => { const R = role === 'm' ? Cp : role === 'c' || role === 's' ? Gd : Sn, b = role === 'm' ? 3 : role === 'c' || role === 's' ? 3 : 4, rimR = role === 'm' ? Gd : role === 'c' || role === 's' ? Cp : Hl;
-      for (let x = 0; x < 16; x++) { img.px(x0 + x, 0, idx(rimR, rimR === Cp ? 5 : rimR === Gd ? 5 : 5)); img.px(x0 + x, 1, idx(rimR, x % 8 === 3 ? 1 : rimR === Hl ? 3 : 3)); img.px(x0 + x, 2, idx(rimR, 2)); }
-      const sh = new Shape(W, 22); for (let y = 3; y < 11; y++) { const hw = Math.round(7.4 * Math.sqrt(1 - ((y - 3) / 8.4) ** 2)); for (let x = x0 + 8 - hw; x < x0 + 8 + hw; x++) sh.set(x, y, 1); }
-      render(img, sh, { 1: { R, b, mode: 'cyl', hi: 1, lo: 0 } });
-      for (let y = 11; y < 14; y++) { img.px(x0 + 8, y, idx(Gd, 4)); img.px(x0 + 7, y, idx(Gd, 2)); }
-      for (let y = 14; y < 22; y++) for (let i = 0; i < 4; i++) img.px(x0 + 6 + i, y, idx(Wd, i === 0 ? 2 : i === 3 ? 4 : 3));
-      for (let i = 0; i < 6; i++) img.px(x0 + 5 + i, 21, Wd[1]); for (const i of [-2, -1, 0, 1, 2]) img.px(x0 + 8 + i, 14, idx(I, i < 0 ? 3 : 5));
-      if (role === 'm') { img.px(x0 + 5, 6, Gd[3]); img.px(x0 + 11, 6, Gd[3]); img.px(x0 + 8, 7, Gd[4]); } });
+      for (let x = 0; x < 16; x++) { img.px(x0 + x, 0, idx(rimR, 5)); img.px(x0 + x, 1, idx(rimR, x % 8 === 3 ? 1 : 3)); }
+      const sh = new Shape(W, 20); for (let y = 2; y < 7; y++) { const hw = Math.round(7.5 * Math.sqrt(1 - ((y - 2) / 5.2) ** 2)); for (let x = x0 + 8 - hw; x < x0 + 8 + hw; x++) sh.set(x, y, 1); }
+      render(img, sh, { 1: { R, b, mode: 'cylH', side: 1 } });
+      for (const dx of [-1, 0]) img.px(x0 + 8 + dx, 7, idx(Gd, dx ? 4 : 2));
+      for (const dx of [-5, 4]) img.px(x0 + 8 + dx, 3, idx(rimR, 4)); });
+    for (let x = 0; x < W; x++) { img.px(x, 8, Wd[4]); img.px(x, 9, Wd[3]); img.px(x, 10, Wd[3]); img.px(x, 11, Wd[2]); img.px(x, 12, Wd[1]); }
+    T((x0, role) => { if (role === 'm') return; for (const dx of [3, 9]) for (let y = 13; y < 20; y++) { img.px(x0 + dx, y, Wd[2]); img.px(x0 + dx + 1, y, Wd[3]); img.px(x0 + dx + 2, y, Wd[4]); } });
   }));
 
   // 14. an oak plank on a stringer over two anvils (one at each end, one at the middle of a long run)

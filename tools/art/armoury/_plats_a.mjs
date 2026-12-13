@@ -94,7 +94,7 @@ export function partA() {
     fillR(img, 0, W, 0, [5, 4, 3, 2], Hl); for (let x = 0; x < W; x++) img.px(x, 0, HP.steel[4]); topLine(img, W, Hl, 4, 3, 1); for (let x = 0; x < W; x++) img.px(x, 0, HP.steel[4]);
     T((x0) => { const sh = new Shape(W, 24);
       sh.rect(x0 + 5, 4, 6, 2, 3); sh.rect(x0 + 1, 6, 14, 5, 1); sh.rect(x0 + 3, 11, 10, 11, 1); sh.rect(x0 + 6, 6, 4, 1, 2);
-      render(img, sh, { 1: { R: Hl, b: 3, mode: 'flat', tone: (x, y, lx, w) => (((x + y) % 2 ? 0 : -1) + (x - x0 > 10 ? 1 : x - x0 < 4 ? -1 : 0)) }, 2: { R: Hl, b: 1, mode: 'flat' }, 3: box(Wd, 3, { hi: 1 }) });
+      render(img, sh, { 1: { R: Hl, b: 3, mode: 'flat', tone: (x, y, lx, w) => ((((x >> 1) + (y >> 1)) % 2 ? 0 : -1) + (x - x0 > 10 ? 1 : x - x0 < 4 ? -1 : 0)) }, 2: { R: Hl, b: 1, mode: 'flat' }, 3: box(Wd, 3, { hi: 1 }) });
       for (let x = 3; x < 13; x++) { img.px(x0 + x, 21, Hl[2]); if ((x >> 1) % 2 === 0) img.px(x0 + x, 22, Hl[1]); }
       for (const y of [8, 9, 10]) { img.px(x0 + 1, y, Hl[1]); img.px(x0 + 14, y, Hl[4]); } });
   }, { chain: true }));

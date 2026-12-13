@@ -106,7 +106,7 @@ export function rod(T, x0, y0, x1, y1, R, b, th = 2) { const n = Math.max(Math.a
 // relief: a mask (Tx, any non-zero = solid) turned into carved stone: lit edges to the upper right, a drop shadow to the lower left
 export function relief(T, M, x0, y0, R, base, o = {}) { const on = (x, y) => (M.get(x, y) ? 1 : 0);
   for (let y = 0; y < M.h; y++) for (let x = 0; x < W; x++) { if (!on(x, y)) { if (on(x + 1, y - 1) && !on(x, y)) T.px(x0 + x, y0 + y, at(R, base - 2.2)); continue; }
-    let t = base + (o.d ? o.d(x, y) : 0); if (!on(x, y - 1) || !on(x + 1, y)) t += 1.2; else if (!on(x - 1, y)) t -= 0.7; else if (hash(x >> 1, y >> 1, 21) < 0.08) t -= 0.7; T.px(x0 + x, y0 + y, at(R, t)); } }
+    let t = base + (o.d ? o.d(x, y) : 0); if (!on(x, y - 1) || !on(x + 1, y)) t += 1.2; else if (!on(x - 1, y)) t -= 0.7; T.px(x0 + x, y0 + y, at(R, t)); } }
 // for silhouettes: a lit rim on every edge that faces up or to the right (one light, upper right)
 export function rimLight(T, d = 1) { const src = new Uint32Array(T.d), A = (x, y) => (T.get(x, y) >>> 24); const out = []; for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) { const c = src[y * W + x]; if (!(c >>> 24)) continue; if (!A(x, y - 1) || !A(x + 1, y)) out.push([x, y, lit(c, d)]); } for (const [x, y, c] of out) T.d[y * W + x] = c; }
 // clear everything above a profile y(x)

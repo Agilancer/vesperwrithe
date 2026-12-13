@@ -48,15 +48,17 @@ export const STAIRS = [
   } },
 
   // 8 px: small, quick steps of laid flags, lit nosing and a hollow worn in the middle
-  { k: 'stair_flag_worn', title: 'Worn flagstone steps', kind: 'stair', paint() {
+  // 8 px: a red runner with gold stair-rods, worn through at the nosing
+  { k: 'stair_runner_red', title: 'Oxblood runner with brass rods', kind: 'stair', paint() {
     const im = new Img(64, 64);
     steps(8, (y0, n) => {
-      rect(im, 0, y0, 64, 1, ST[6]); rect(im, 0, y0 + 1, 64, 2, ST[5]);
-      for (let x = 14; x < 50; x++) { const e = Math.abs(x - 32); if (e < 12) rect(im, x, y0 + 1, 1, e < 6 ? 2 : 1, ST[4]); }
-      rect(im, 0, y0 + 3, 64, 1, ST[0]);
-      const off = (n * 19) % 64;
-      rect(im, 0, y0 + 4, 64, 4, (i, j) => { const lx = (i + off) % 24; if (lx === 23) return ST[0]; return j === 3 ? ST[1] : ST[2]; });
-      rect(im, 0, y0 + 4, 64, 1, ST[1]);
+      rect(im, 0, y0, 64, 1, CP[3]); rect(im, 0, y0 + 1, 64, 2, CP[2]); rect(im, 0, y0 + 3, 64, 1, GD[3]); rect(im, 0, y0 + 4, 64, 1, GD[1]);
+      rect(im, 0, y0 + 5, 64, 2, CP[1]); rect(im, 0, y0 + 7, 64, 1, CP[0]);
+      // gold braid down both edges of the runner, a diamond in the pile between
+      for (const bx of [6, 56]) { rect(im, bx, y0, 1, 3, GD[1]); rect(im, bx + 1, y0, 1, 3, GD[2]); rect(im, bx, y0 + 5, 2, 2, GD[1]); }
+      for (const dx of [20, 38]) { P(im, dx, y0 + 1, CP[3]); P(im, dx + 1, y0 + 1, CP[3]); rect(im, dx - 1, y0 + 2, 4, 1, CP[1]); }
+      // the pile worn through on the nosing: the bare stone shows
+      if (hash(n, 4, 17) < 0.6) { const wx = 14 + Math.floor(hash(n, 5, 17) * 30); rect(im, wx, y0, 6, 1, ST[4]); rect(im, wx + 1, y0 + 1, 4, 1, ST[3]); }
     });
     return im;
   } },
@@ -69,9 +71,10 @@ export const STAIRS = [
       streaks(im, 0, y0 + 2, 64, 3, WD, 4, 190 + n, 5, { len: [7, 16] });
       const sx = (n * 23 + 9) % 64; rect(im, sx, y0 + 1, 1, 5, WD[1]);
       for (const nx of [sx + 3, sx - 5]) { rect(im, nx, y0 + 2, 2, 2, IR[3]); P(im, nx + 1, y0 + 2, IR[5]); }
-      rect(im, 0, y0 + 7, 64, 9, EA[1]); rect(im, 0, y0 + 7, 64, 2, EA[0]);
-      for (const px of [6, 38]) { rect(im, px, y0 + 7, 5, 9, (i, j) => (i === 0 ? WD[1] : i === 4 ? WD[3] : WD[2])); }
-      rect(im, 0, y0 + 14, 64, 2, EA[1]);
+      // behind the tread: upright riser boards, shaded by the overhang, and two stringer posts in front of them
+      rect(im, 0, y0 + 7, 64, 9, (i, j) => (i % 8 === 0 ? WD[0] : j < 2 ? WD[0] : j > 6 ? WD[1] : WD[1]));
+      for (let bx = 0; bx < 64; bx += 8) { const o = (bx + n * 3) % 64; rect(im, o + 6, y0 + 9, 1, 6, WD[2]); }
+      for (const px of [6, 38]) { rect(im, px, y0 + 7, 5, 9, (i, j) => (i === 0 ? WD[1] : i === 4 ? WD[4] : WD[3])); }
     });
     return im;
   } },

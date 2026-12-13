@@ -78,12 +78,13 @@ function knightPillar() {
   for (let y = 34; y < 70; y++) { const hh = 36 + (70 - y) * 0.4; for (let x = Math.round(cx - hh); x < cx + hh; x++) img.px(x, y, idx(St, 3 + cylTone((x - cx + hh) / (2 * hh)) * 0.7 + ((x + y * 2) % 7 < 1 ? -1 : 0))); }
   for (let y = 10; y < 36; y++) for (let x = cx - 56; x < cx + 56; x++) img.px(x, y, idx(St, 3.4 + (y < 12 ? 1 : y > 32 ? -1.4 : 0) + (x > cx + 50 ? 1 : x < cx - 50 ? -1 : 0)));
   for (let x = cx - 50; x < cx + 50; x += 14) for (let y = 14; y < 30; y++) img.px(x + 12, y, idx(St, 1.6));
-  // the niche
-  const nic = roundIn(cx, 120, 22); fillIn(img, (x, y) => y >= 100 && y < 278 && nic(x, y), (x, y) => idx(St, 1.2 + (x > cx + 14 ? 0.6 : 0)));
-  for (let a = Math.PI; a <= 2 * Math.PI; a += 0.02) for (let r = 22; r < 26; r++) img.px(Math.round(cx + Math.cos(a) * r), Math.round(120 + Math.sin(a) * r), idx(St, r > 24 ? 4.4 : 2));
-  const fig = new Shape(W, H); fig.ell(cx, 140, 6, 7, 1); fig.poly([[cx - 10, 150], [cx + 10, 150], [cx + 9, 196], [cx - 9, 196]], 2); fig.rect(cx - 8, 196, 7, 60, 3); fig.rect(cx + 1, 196, 7, 60, 3); fig.line(cx - 14, 156, cx - 12, 196, 4, 6); fig.poly([[cx - 24, 156], [cx - 10, 156], [cx - 10, 190], [cx - 17, 204], [cx - 24, 190]], 5); fig.rect(cx + 12, 150, 3, 100, 6);
-  render(img, fig, { 1: ball(St, 3.6), 2: box(St, 3.4), 3: cyl(St, 3.2), 4: cyl(St, 3), 5: box(St, 2.6), 6: box(St, 4) }); for (let x = cx - 4; x < cx + 4; x++) img.px(x, 138, idx(St, 0.6)); bellG(img, cx, 160, St, 4.4);
-  for (const y of [258]) for (let x = cx - 24; x < cx + 24; x++) img.px(x, y, idx(St, 4.6)); bar(img, cx - 30, 4, cx + 30, 4, 4, St, 4, { ext: 0 });
+  // the niche: a wide round-headed recess, the knight carved in relief in two clean tones
+  const nic = roundIn(cx, 124, 30); fillIn(img, (x, y) => y >= 94 && y < 282 && nic(x, y), (x, y) => idx(St, 1.2 + (x > cx + 20 ? 0.6 : 0)));
+  for (let a = Math.PI; a <= 2 * Math.PI; a += 0.015) for (let r = 30; r < 34; r++) img.px(Math.round(cx + Math.cos(a) * r), Math.round(124 + Math.sin(a) * r), idx(St, r > 32 ? 4.4 : 2.2));
+  const fig = new Shape(W, H); fig.ell(cx, 140, 8, 9, 1); fig.poly([[cx - 14, 152], [cx + 14, 152], [cx + 12, 206], [cx - 12, 206]], 2); fig.rect(cx - 11, 206, 10, 62, 3); fig.rect(cx + 1, 206, 10, 62, 3); fig.line(cx - 18, 158, cx - 16, 200, 4, 7); fig.poly([[cx - 29, 160], [cx - 13, 160], [cx - 13, 196], [cx - 21, 214], [cx - 29, 196]], 5); fig.rect(cx + 15, 150, 4, 112, 6); fig.rect(cx + 10, 176, 14, 3, 6);
+  render(img, fig, { 1: ball(St, 4.2), 2: box(St, 3.8), 3: cyl(St, 3.6), 4: cyl(St, 3.4), 5: box(St, 3), 6: box(St, 4.6) }); for (let x = cx - 5; x < cx + 5; x++) img.px(x, 139, idx(St, 1)); bellG(img, cx, 166, St, 5);
+  for (let x = cx - 28; x < cx + 28; x++) img.px(x, 280, idx(St, 4.6));
+  bar(img, cx - 30, 4, cx + 30, 4, 4, St, 4, { ext: 0 });
   return done(img);
 }
 // a hall of trophies: the stag, the boar and the wolf on shield-plaques, pennants hung from a rod above

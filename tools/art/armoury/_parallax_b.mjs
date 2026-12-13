@@ -3,7 +3,7 @@ import { cornice } from './_parallax_a.mjs';
 
 // 8. a barrack's rafters, ties and hanging lamps, helms on pegs below
 export function barrackRafters() { const T = new Tx(192); planks(T, 0, 0, W, 192, Wd, 1.2, { pw: 16, seed: 12 });
-  for (let k = 0; k < 8; k++) { const x0 = k * 64, L = [], R = []; for (let t = 0; t <= 1; t += 0.01) { L.push([x0 + 32 * t, 112 - 94 * t]); R.push([x0 + 64 - 32 * t, 112 - 94 * t]); } stroke(T, L, 5, Wd, 3); stroke(T, R, 5, Wd, 3); post(T, x0 + 30, 16, 112, 4, Wd, 2.6); beam(T, x0 + 12, 64, x0 + 52, 4, Wd, 2.8); }
+  for (let k = 0; k < 8; k++) { const x0 = k * 64, L = [], R = []; for (let t = 0; t <= 1; t += 0.01) { L.push([x0 + 32 * t, 112 - 94 * t]); R.push([x0 + 64 - 32 * t, 112 - 94 * t]); } stroke(T, L, 5, Wd, 3); stroke(T, R, 5, Wd, 3); if (k % 3 !== 2) post(T, x0 + 30, 16, 112, 4, Wd, 2.6); beam(T, x0 + 12 + (k % 2) * 4, 52 + (k % 3) * 12, x0 + 52 - (k % 2) * 4, 4, Wd, 2.8); if (k % 3 === 1) { rod(T, x0 + 10, 112, x0 + 54, 64, Wd, 2.2, 2); rod(T, x0 + 54, 112, x0 + 10, 64, Wd, 2.2, 2); } }
   beam(T, 0, 110, W, 9, Wd, 3.2); beam(T, 0, 36, W, 4, Wd, 2.4);
   for (let k = 0; k < 8; k++) { if (k % 2 === 0) lamp(T, k * 64 + 32, 140 + (k % 4) * 4, { len: 30 + (k % 4) * 4 }); else { chainV(T, k * 64 + 32, 119, 138, Ir, 2.6); T.rect(k * 64 + 29, 138, 7, 2, at(Ir, 2.4)); } }
   for (let x = 0; x < W; x++) for (let y = 172; y < 192; y++) T.px(x, y, at(Wd, y < 174 ? 3 : 1.4 + ((x % 32) < 2 ? -0.6 : 0)));
@@ -75,7 +75,7 @@ export function paradeWall() { const T = new Tx(192); for (let y = 0; y < 100; y
   pool(T, 200, 150, 60, 40, 2); pool(T, 440, 150, 60, 40, 2); sink(T, 150, 192, 2, false); return T; }
 
 // 13. a stone frieze of marching knights, carved in relief between two borders
-export function knightFrieze() { const T = new Tx(160); for (let y = 0; y < 160; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, 2.2 + (hash(x >> 2, y >> 2, 5) < 0.1 ? -0.6 : 0)));
+export function knightFrieze() { const T = new Tx(160); for (let y = 0; y < 160; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, 2.2 + ((y - 16) % 28 === 0 && y > 16 && y < 144 ? -0.4 : 0)));
   const M = new Tx(160), mk = (cx, yb, v) => { const R = (x, y, w, h) => M.rect(x, y, w, h, 1), L = (x0, y0, x1, y1, th = 4) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) R(Math.round(x0 + (x1 - x0) * i / n - th / 2), Math.round(y0 + (y1 - y0) * i / n), th, 1); };
     const st = v % 2 ? 1 : 0;
     L(cx - 1, yb - 40, cx - 9 - st * 2, yb - 2, 8); R(cx - 14 - st * 2, yb - 3, 9, 3, 1); L(cx + 1, yb - 40, cx + 9 + st * 2, yb - 2, 8); R(cx + 6 + st * 2, yb - 3, 10, 3, 1);
@@ -88,7 +88,7 @@ export function knightFrieze() { const T = new Tx(160); for (let y = 0; y < 160;
   for (let v = 0; v < 4; v++) mk(v * 128 + 52, 134, v); relief(T, M, 0, 0, St, 4, { d: (x, y) => (y < 120 ? 0 : -0.4) });
   for (let v = 0; v < 4; v++) { const cx = v * 128 + 52, yb = 134; for (let i = 0; i < 17; i++) T.px(cx - 8 + i, yb - 44, at(St, 1.6)); T.rect(cx - 2, yb - 72, 10, 1, at(St, 1.4)); T.rect(cx + 1, yb - 80, 7, 2, at(St, 1.2)); if (v === 1) { for (let i = 0; i < 4; i++) { T.px(cx + 2, yb - 62 + i, at(St, 5)); } T.rect(cx, yb - 64, 7, 2, at(St, 1.4)); } if (v === 2) bell(T, cx + 30, yb - 126, St, 1.5); }
   for (const [y0, flip] of [[0, 0], [144, 1]]) { for (let x = 0; x < W; x++) { const k = (x % 16); for (let j = 0; j < 16; j++) { let t = 2.6; if (j === 0) t = 3.6; else if (j === 1) t = 1.4; else if (j > 13) t = 4; else if (j > 5 && j < 12) { const d = Math.abs(k - 8) + Math.abs(j - 9); t = d < 5 ? (k > 8 ? 3.4 : 2.2) : d < 6 ? 1.4 : 2.6; } if (!flip && j === 15) t = 1.4; T.px(x, y0 + j, at(St, flip ? t : t)); } } }
-  T.map(0, 0, W, 160, (c, x, y) => (y > 18 && y < 130 && ((x + y) % 2 === 0 && hash(x >> 3, y >> 3, 2) < 0.05) ? lit(c, -1) : c)); return T; }
+  return T; }
 
 // 14. iron grilles over embers: four different openings (square lattice, diamond lattice, horizontal bars, twin slits), each with its own tongues of fire
 export function ironGrilles() { const T = new Tx(192); bricks(T, 0, 0, W, 192, Dp, 2.6, { bw: 32, bh: 12, seed: 22 });

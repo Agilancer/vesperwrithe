@@ -20,11 +20,11 @@ export function hammerTrusses() { const T = new Tx(208); bricks(T, 0, 0, W, 208,
   for (let k = 0; k < 4; k++) { const x0 = k * 128, cx = x0 + 64, arcL = [], arcR = [];
     for (let t = 0; t <= 1; t += 0.012) { const a = t * Math.PI / 2; arcL.push([x0 + 9 + 55 * (1 - Math.cos(a)) * 0.95 + 0, 112 - 82 * Math.sin(a)]); arcR.push([x0 + 119 - 55 * (1 - Math.cos(a)) * 0.95, 112 - 82 * Math.sin(a)]); }
     stroke(T, arcL, 6, Wd, 3.2); stroke(T, arcR, 6, Wd, 3.2);
-    beam(T, x0 + 24, 56, x0 + 104, 5, Wd, 3.2); post(T, cx - 2, 28, 56, 4, Wd, 3);                    // collar and king-post
+    const cy = [56, 46, 62, 52][k]; beam(T, x0 + 24, cy, x0 + 104, 5, Wd, 3.2); if (k !== 2) post(T, cx - 2, 28, cy, 4, Wd, 3); if (k === 3) { beam(T, x0 + 36, 84, x0 + 92, 4, Wd, 3); }                    // collar and king-post
     post(T, x0, 14, 208, 10, Wd, 3.4); for (let y = 20; y < 200; y += 38) { T.rect(x0 + 2, y, 2, 2, at(Ir, 3.5)); T.rect(x0 + 7, y + 19, 2, 2, at(Ir, 3)); }
     beam(T, x0 + 9, 112, x0 + 40, 7, Wd, 3.2); post(T, x0 + 12, 119, 138, 5, Wd, 2.6);                  // the hammer beam and its pendant
     beam(T, x0 + 88, 112, x0 + 119, 7, Wd, 3.2); post(T, x0 + 109, 119, 138, 5, Wd, 2.6);
-    lamp(T, cx, 98, { len: 40 }); pool(T, cx, 100, 56, 78, 3, { under: true }); }
+    if (k % 2 === 0) lamp(T, cx, 98, { len: 40 }); else banner(T, cx - 11, cy + 6, 22, 64 + k * 8, CP, 1.6, { fold: true, trim: true, bell: true, bd: -0.6 }); pool(T, cx, 100, 56, 78, 3, { under: true }); }
   beam(T, 0, 6, W, 12, Wd, 3.1); beam(T, 0, 196, W, 12, Wd, 2.4); sink(T, 0, 40, 2); return T; }
 
 // 3. an arrow-slit curtain wall, cold, the dawn showing in the slits

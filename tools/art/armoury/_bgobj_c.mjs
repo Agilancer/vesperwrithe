@@ -16,8 +16,9 @@ function grandStair() {
     for (let y = yt; y < yb; y++) { img.px(cx0, y, G[2]); img.px(cx1 - 1, y, G[3]); } }
   // the balustrades along both flanks
   for (const side of [-1, 1]) { const xa = side < 0 ? 4 : W - 4, xb = side < 0 ? 128 : W - 128, ya = y0 - 40, yb = y0 - sh * N - 20;
-    for (let k = 1; k < 13; k++) { const t = k / 13, x = Math.round(xa + (xb - xa) * t), yBase = Math.round(y0 - sh * Math.floor(t * N) - sh) + 2, yTop = Math.round(ya + (yb - ya) * t); bar(img, x, yBase, x, yTop + 5, 4, St, 4, { ext: 0 }); bar(img, x, yBase - 8, x, yBase - 3, 6, St, 3, { ext: 0 }); }
-    bar(img, xa, ya, xb, yb, 6, St, 4, { ext: 1 });
+    const yAt = (x) => ya + ((x - xa) / (xb - xa)) * (yb - ya);
+    for (let k = 1; k < 12; k++) { const x = Math.round(xa + ((xb - xa) * k) / 12), yt = Math.round(yAt(x)); const yB = Math.round(yt + 34 + (k % 2 ? 0 : 0)); bar(img, x, yt + 3, x, yt + 30, 5, St, 3.6, { ext: 0 }); bar(img, x, yt + 14, x, yt + 20, 7, St, 3, { ext: 0 }); }
+    bar(img, xa, ya + 30, xb, yb + 30, 6, St, 3, { ext: 1 }); bar(img, xa, ya, xb, yb, 9, St, 4, { ext: 1 });
     for (const [nx, ny] of [[xa, ya], [xb, yb]]) { bar(img, nx, ny + 26, nx, ny - 2, 11, St, 3, { ext: 0 }); bar(img, nx, ny - 2, nx, ny - 6, 13, St, 4, { ext: 0 }); sphere(img, nx, ny - 12, 7, St, 4); } }
   return done(img, 1);
 }

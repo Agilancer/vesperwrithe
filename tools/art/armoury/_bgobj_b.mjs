@@ -42,8 +42,11 @@ function portcullis() {
   for (let k = 0; k <= 15; k++) { const a = Math.PI + (k * Math.PI) / 15; for (let r = hw; r < hw + 38; r++) img.px(Math.round(cx + Math.cos(a) * r), Math.round(sy + Math.sin(a) * r), idx(St, 1.4)); }
   for (let a = Math.PI; a <= Math.PI * 2; a += 0.012) { img.px(Math.round(cx + Math.cos(a) * (hw + 36)), Math.round(sy + Math.sin(a) * (hw + 36)), idx(St, 4.4)); }
   // the passage
-  fillIn(img, op, (x, y) => idx(Dp, 1 + (y > 250 ? 1 : 0) + (x > cx + hw - 12 ? 0.5 : 0) - (hash(x >> 3, y >> 3, 2) > 0.9 ? 1 : 0)), 0, H);
-  for (let y = 250; y < H; y++) for (let x = cx - hw; x < cx + hw; x++) if (op(x, y)) img.px(x, y, idx(St, 1.8 + ((x + y * 3) % 17 === 0 ? 0.8 : 0)));
+  // beyond the gate: a far wall of dark blocks, a smaller lit arch, a flagged floor running back
+  fillIn(img, op, (x, y) => { const k = Math.floor(y / 12); return idx(St, 1 + (y % 12 === 11 || (x + (k % 2) * 11) % 22 === 21 ? -0.9 : 0) + (Math.abs(x - cx) < 60 ? 0.4 : 0)); }, 0, H);
+  const far = roundIn(cx, 214, 38); fillIn(img, (x, y) => y > 176 && y < 262 && far(x, y), (x, y) => idx(E.hall, 2.6 + (y > 236 ? 0.8 : 0) + (Math.hypot(x - cx, y - 240) < 22 ? 1 : 0)));
+  for (let a = Math.PI; a <= 2 * Math.PI; a += 0.03) img.px(Math.round(cx + Math.cos(a) * 38), Math.round(214 + Math.sin(a) * 38), St[4]);
+  for (let y = 262; y < H; y++) for (let x = cx - hw; x < cx + hw; x++) if (op(x, y)) { const k = Math.floor((y - 262) / 7), f = (x - cx) / (hw * (0.25 + (y - 262) / 90)); img.px(x, y, idx(St, 1.6 + (k % 2 ? 0.5 : 0) + ((y - 262) % 7 === 0 ? 0.6 : 0) + (Math.abs(f) < 0.5 ? 0.5 : 0))); }
   // the grate: set in grooves, lifted to y = 214
   const bot = 206; fillIn(img, op, (x, y) => { if (y > bot + (Math.abs((x - 6) % 14 - 7) < 1 ? 0 : -0) + (((x - 6) % 14 === 6 || (x - 6) % 14 === 7) ? 14 : 0)) return 0; const vx = (x - 6) % 14;
     if (vx === 6 || vx === 7) return idx(I, 3.4 + (vx === 7 ? 1 : 0)); const hy = (y - 66) % 36; if (y > 62 && hy >= 0 && hy < 5 && y <= bot) return idx(I, 3 + (hy === 0 ? 1.4 : hy === 4 ? -1 : 0)); return 0; }, 0, H);
@@ -83,9 +86,9 @@ function bellows() {
   img.rect(268, 130, 48, 18, Ea[0]); for (let y = 132; y < 146; y++) for (let x = 270; x < 316; x++) { const d = Math.hypot((x - 316) / 46, (y - 139) / 8); if (d < 1) img.px(x, y, idx(FL, d < 0.3 ? 4 : d < 0.55 ? 3 : d < 0.8 ? 2 : 1)); }
   bar(img, 40, 168, 214, 168, 10, Wd, 2, { grain: 1, seed: 4 });
   const hx = 44, hy = 162, ux = 214, uy = 96;                                                       // the hinge, the upper board's tip
-  for (let k = 0; k < 6; k++) { const a0 = k / 6, a1 = (k + 1) / 6; img.poly([[hx, hy], [ux + (210 - ux) * 0, uy + (164 - uy) * a0 + 3], [210, uy + (164 - uy) * a1 + 3]].map(([x, y], i) => [x, y]), idx(Lt, 1.6 + (k % 2 ? 1 : 0) - (k === 0 ? 0 : 0))); }
-  for (let k = 1; k < 6; k++) bar(img, hx, hy, 212, uy + (164 - uy) * (k / 6) + 3, 1, Lt, 0, { ext: 0 });
-  for (let y = 100; y < 164; y += 9) { rivet(img, 206, y, I); }
+  img.poly([[hx, hy], [ux, uy + 4], [212, 164]], idx(Lt, 1.6));
+  for (let k = 0; k < 5; k++) { const a0 = k / 5, a1 = (k + 1) / 5; img.poly([[hx, hy], [212, uy + 4 + (164 - uy - 4) * a0], [212, uy + 4 + (164 - uy - 4) * a1]], idx(Lt, k % 2 ? 2.4 : 1.2)); }
+  for (let k = 1; k < 5; k++) bar(img, hx, hy, 212, uy + 4 + (164 - uy - 4) * (k / 5), 1, Lt, 0, { ext: 0 });
   bar(img, 40, 156, 216, 92, 10, Wd, 3, { grain: 1, seed: 8 }); bar(img, 38, 160, 46, 160, 6, I, 3);
   bar(img, 212, 160, 266, 146, 10, I, 2, { ext: 0 }); bar(img, 262, 138, 262, 156, 12, I, 3, { ext: 0 }); rivets(img, [[262, 140], [262, 150], [212, 150]]);
   // the lever, post and counterweight

@@ -59,7 +59,6 @@ export const FLOORS = [
       box(im, x0, y0, 16, 16, R, b, { hi: 1, lo: 0, e: 0, w: 0, t: (i, j) => (i === 15 || j === 15 ? -b : 0) });
       rect(im, x0, y0 + 1, 1, 14, idx(R, b + 1)); rect(im, x0 + 15, y0, 1, 16, R[0]); rect(im, x0, y0 + 15, 16, 1, R[0]);
       rect(im, x0 + 1, y0, 14, 1, idx(R, b + 2)); rect(im, x0 + 1, y0 + 1, 1, 13, idx(R, b));
-      if (hash(tx, ty, 9) < 0.3) { rect(im, x0 + 11, y0 + 11, 3, 3, R[0]); rect(im, x0 + 11, y0 + 11, 2, 2, idx(R, b - 1)); }
     }
     return im;
   } },
@@ -81,13 +80,18 @@ export const FLOORS = [
     const rows = [[22, [30, 34], 10], [21, [22, 20, 22], 44], [21, [38, 26], 26]];
     const t = courses(new Tex(64, 64), rows);
     const im = paint(t, EA, { base: 4, joint: 1, top: 1, east: 0, foot: 0, vary: vary3(97, 0.25, 0.8) });
-    // cracks that run on with a heat in them: dark red edge, orange body, yellow core in the longer reaches
-    const ember = (x, y, pts) => { const path = []; let cx = x, cy = y; path.push([cx, cy]); for (const [dx, dy] of pts) { const n = Math.max(Math.abs(dx), Math.abs(dy)); for (let s = 0; s < n; s++) { cx += Math.sign(dx); cy += Math.sign(dy); path.push([cx, cy]); } }
+    // cracks wander: a heading that drifts, runs of 2 to 5 steps, one branch; heat in them in three hard bands
+    const crackE = (seed, x, y, heading, steps, branchAt) => {
+      const path = []; let cx = x, cy = y, hd = heading; const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+      for (let n = 0; n < steps; ) { const run = 4 + Math.floor(hash(n, seed, 3) * 6); const [dx, dy] = dirs[((hd % 8) + 8) % 8]; for (let r = 0; r < run && n < steps; r++, n++) { cx += dx; cy += dy; path.push([cx, cy]); }
+        hd = heading + (hash(n, seed, 4) < 0.5 ? -1 : hash(n, seed, 5) < 0.5 ? 0 : 1); }
       for (const [a, b] of path) { P(im, a - 1, b, FL[0]); P(im, a + 1, b, FL[0]); P(im, a, b - 1, FL[0]); P(im, a, b + 1, FL[0]); }
-      path.forEach(([a, b], i) => { P(im, a, b, FL[2]); if (i % 7 > 1 && i % 7 < 5) P(im, a, b, FL[3]); }); };
-    ember(6, 4, [[4, 2], [3, 4], [-2, 3], [5, 3], [4, 5]]);
-    ember(46, 30, [[3, 3], [-2, 4], [4, 2], [2, 5]]);
-    ember(14, 46, [[5, 2], [3, 3], [5, 1]]);
+      path.forEach(([a, b], i) => { P(im, a, b, FL[2]); if (i % 9 > 2 && i % 9 < 7 && i > 3) P(im, a, b, FL[3]); });
+      return path; };
+    const main = crackE(1, 4, 8, 1, 46);
+    crackE(2, main[18][0], main[18][1], 3, 20);
+    crackE(3, 58, 52, 5, 30);
+    crackE(4, 22, 40, 0, 11);
     return im;
   } },
 

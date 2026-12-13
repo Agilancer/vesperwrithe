@@ -26,12 +26,10 @@ export function trophyWall() { const T = new Tx(224); planks(T, 0, 0, W, 224, Wd
 // 17. the smithy's tool wall: hammers, tongs, files and saws on pegged rails, anvils and a grindstone on the floor
 export function smithyPegboard() { const T = new Tx(192); bricks(T, 0, 0, W, 192, Hl, 1, { bw: 16, bh: 8, seed: 28 }); shade(T, 0, 0, W, 192, 0);
   for (const y of [34, 80, 126]) { beam(T, 0, y, W, 6, Wd, 2.8); for (let x = 4; x < W; x += 16) T.rect(x, y + 6, 2, 2, at(Ir, 3)); }
-  const tool = (x, y, k) => { if (k === 0) { T.rect(x, y + 6, 2, 22, at(Wd, 2.6)); T.rect(x - 3, y + 6, 8, 5, at(Ir, 3)); T.rect(x - 3, y + 6, 8, 1, at(Ir, 4.4)); T.rect(x + 4, y + 7, 2, 3, at(Ir, 2)); }
-    if (k === 1) { rod(T, x, y + 6, x - 5, y + 36, Ir, 2.6, 2); rod(T, x + 2, y + 6, x + 6, y + 36, Ir, 2.2, 2); T.rect(x - 1, y + 6, 5, 2, at(Ir, 4)); T.rect(x - 6, y + 34, 4, 3, at(Ir, 3)); T.rect(x + 5, y + 34, 4, 3, at(Ir, 3)); }
-    if (k === 2) { T.rect(x, y + 6, 3, 26, at(Ir, 3)); T.rect(x, y + 6, 1, 26, at(Ir, 4)); for (let j = 0; j < 20; j += 2) T.px(x + 2, y + 8 + j, at(Ir, 1.6)); T.rect(x, y + 30, 3, 8, at(Wd, 2.4)); }
-    if (k === 3) { T.rect(x, y + 6, 14, 3, at(Ir, 3.4)); for (let i = 0; i < 14; i += 2) T.px(x + i, y + 9, at(Ir, 4)); T.rect(x + 12, y + 9, 2, 8, at(Wd, 2.4)); T.rect(x, y + 6, 2, 4, at(Wd, 2.4)); T.rect(x - 1, y + 6, 1, 14, at(Wd, 2)); }
-    if (k === 4) { T.rect(x - 2, y + 6, 6, 4, at(Lt, 2.4)); T.rect(x - 2, y + 10, 6, 20, at(Lt, 2.2)); T.rect(x + 2, y + 10, 2, 20, at(Lt, 3.2)); T.rect(x - 3, y + 14, 8, 2, at(Ir, 2.6)); T.rect(x - 3, y + 24, 8, 2, at(Ir, 2.6)); } };
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 32; i++) { if (hash(i, r, 33) < 0.22) continue; tool(i * 16 + 8, [34, 80, 126][r] + 6, Math.floor(hash(i, r, 31) * 5)); }
+  const tool = (x, y, k) => { if (k === 0) { T.rect(x, y + 6, 3, 26, at(Wd, 2.6)); T.rect(x + 2, y + 6, 1, 26, at(Wd, 3.4)); T.rect(x - 5, y + 6, 12, 8, at(Ir, 3)); T.rect(x - 5, y + 6, 12, 2, at(Ir, 4.6)); T.rect(x - 5, y + 12, 12, 2, at(Ir, 1.6)); }
+    if (k === 1) { rod(T, x, y + 6, x - 6, y + 38, Ir, 2.8, 3); rod(T, x + 3, y + 6, x + 7, y + 38, Ir, 2.2, 3); T.rect(x - 1, y + 6, 7, 4, at(Ir, 4)); T.rect(x - 9, y + 36, 6, 4, at(Ir, 3.2)); T.rect(x + 6, y + 36, 6, 4, at(Ir, 3.2)); }
+    if (k === 2) { T.rect(x - 3, y + 6, 7, 30, at(Ste, 1.6)); T.rect(x + 2, y + 6, 2, 30, at(Ste, 2.6)); T.rect(x - 3, y + 36, 7, 10, at(Wd, 2.4)); T.rect(x + 2, y + 36, 2, 10, at(Wd, 3.4)); } };
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 16; i++) { if (hash(i, r, 33) < 0.12) continue; tool(i * 32 + 16, [34, 80, 126][r] + 6, (i + r) % 3); }
   for (let y = 170; y < 192; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y < 172 ? 2.6 : 1));
   for (let k = 0; k < 8; k++) { const cx = k * 64 + 32; if (k % 4 === 3) { T.ellipse(cx, 160, 13, 13, (x, y, u, v) => at(St, 2.6 + (u + v < -0.3 ? 1.6 : v > 0.5 ? -1 : 0) - (Math.hypot(u, v) < 0.25 ? 3 : 0))); T.rect(cx - 15, 174, 30, 2, at(Wd, 2)); T.rect(cx - 12, 148, 24, 2, at(Wd, 1.4)); rod(T, cx - 13, 150, cx - 15, 172, Wd, 2.2, 2); rod(T, cx + 13, 150, cx + 14, 172, Wd, 2.6, 2); continue; }
     T.rect(cx - 8, 154, 17, 20, at(Wd, 1.6)); T.rect(cx - 8, 154, 17, 20, at(Wd, 1.6)); for (let j = 154; j < 174; j += 5) T.rect(cx - 8, j, 17, 1, at(Wd, 0.8)); T.rect(cx + 5, 154, 4, 20, at(Wd, 2.4));
