@@ -80,27 +80,13 @@ export const FLOORS = [
     return im;
   } },
 
-  { k: 'forge_floor', title: 'Forge floor, soot-black and cracked', kind: 'floor', paint() {
-    const rows = [[22, [30, 34], 10], [21, [22, 20, 22], 44], [21, [38, 26], 26]];
+  { k: 'forge_floor', title: 'Forge floor, soot-black flags', kind: 'floor', paint() {
+    const rows = [[8, [26, 38], 10], [8, [20, 24, 20], 44], [8, [38, 26], 26], [8, [30, 34], 3], [8, [22, 42], 35], [8, [34, 30], 17], [8, [18, 26, 20], 50], [8, [40, 24], 29]];
     const t = courses(new Tex(64, 64), rows);
-    const im = paint(t, EA, { base: 3, joint: 0, top: 1, east: 0, foot: 0, vary: vary3(97, 0.25, 0.8) });
-    // scorch and ash first: soot-black clusters, a pale drift of ash, a stain of rust
-    for (const [x, y, s] of [[8, 30, 'xxxx|xxxxx|.xxxx|..xx'], [41, 6, 'xxx|xxxx|xxxx|.xx'], [28, 54, 'xxxxx|.xxxx|..xx']]) blob(im, x, y, s, EA[1]);
-    for (const [x, y] of [[48, 24], [14, 12], [58, 48]]) { blob(im, x, y, 'xxx|xxxx|.xx', EA[5]); blob(im, x + 1, y, 'xx', EA[4]); }
-    blob(im, 36, 40, 'xx|xxx|xx', RU[0]);
-    // five cracks, no two alike (a long wandering one with a branch, a forked one, two short ones, a hairline); only a dull red shows in them, and a spark of orange in one
-    const crackE = (seed, x, y, heading, steps) => {
-      const path = []; let cx = x, cy = y, hd = heading; const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-      for (let n = 0; n < steps; ) { const run = 3 + Math.floor(hash(n, seed, 3) * 5); const [dx, dy] = dirs[((hd % 8) + 8) % 8]; for (let r = 0; r < run && n < steps; r++, n++) { cx += dx; cy += dy; path.push([cx, cy]); }
-        hd = heading + (hash(n, seed, 4) < 0.5 ? -1 : hash(n, seed, 5) < 0.5 ? 0 : 1); }
-      for (const [a, b] of path) { P(im, a - 1, b + 1, EA[0]); P(im, a + 1, b - 1, EA[4]); }
-      path.forEach(([a, b], i) => { P(im, a, b, EA[0]); });
-      return path; };
-    const heat = (path, from, len, c) => { for (let i = from; i < Math.min(path.length, from + len); i++) P(im, path[i][0], path[i][1], c); };
-    const c1 = crackE(1, 13, 3, 1, 34); heat(c1, 12, 3, FL[0]);
-    const c2 = crackE(2, c1[20][0], c1[20][1], 4, 11);
-    const c3 = crackE(3, 50, 27, 6, 17); heat(c3, 7, 2, FL[0]);
-    crackE(6, 21, 51, 7, 7); crackE(7, 58, 55, 3, 5); crackE(8, 4, 40, 1, 12);
+    const im = paint(t, EA, { base: 3, joint: 0, top: 1, east: 0, foot: 0, vary: vary3(97, 0.3, 0.75) });
+    // two marks only, different in kind, both faint: a hairline crack that crosses a joint, and a dull-red glint lying inside a joint line
+    let cx = 38, cy = 19; for (const [dx, dy] of [[1, 1], [1, 1], [0, 1], [1, 1], [0, 1], [-1, 1], [0, 1], [1, 1], [1, 1]]) { cx += dx; cy += dy; P(im, cx, cy, EA[2]); }
+    for (let x = 9; x < 14; x++) P(im, x, 23, FL[0]);
     return im;
   } },
 
