@@ -1,0 +1,3164 @@
+{
+ "note": "The chapel art library; see docs/CHAPEL_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "nave_elevation": {
+    "title": "Nave of pier arcade, triforium and clerestory saints",
+    "w": 512,
+    "h": 256
+   },
+   "saints_clerestory": {
+    "title": "Four great lights of saint, bishop, king and angel in a white wall",
+    "w": 512,
+    "h": 240
+   },
+   "choir_stalls": {
+    "title": "Oak choir stalls with ogee canopies and a bishop's seat",
+    "w": 512,
+    "h": 224
+   },
+   "rood_screen": {
+    "title": "Painted rood screen with open tracery and a cresting loft",
+    "w": 512,
+    "h": 240
+   },
+   "chantry_bays": {
+    "title": "Four chantry bays, each with its own altar",
+    "w": 512,
+    "h": 224
+   },
+   "lily_diaper": {
+    "title": "Flaked painted plaster of gold lilies on azure",
+    "w": 512,
+    "h": 208
+   },
+   "reredos_tiers": {
+    "title": "Gilded reredos of niched saints over a predella of emblems",
+    "w": 512,
+    "h": 240
+   },
+   "vault_springing": {
+    "title": "Blue starry rib vault bays over consecration crosses",
+    "w": 512,
+    "h": 224
+   },
+   "tomb_recesses": {
+    "title": "Canopied tomb recesses with effigies and brasses",
+    "w": 512,
+    "h": 224
+   },
+   "hatchment_wall": {
+    "title": "Lozenge hatchments, helms, colours and ledger tablets",
+    "w": 512,
+    "h": 208
+   },
+   "doom_wall": {
+    "title": "Faded Last Judgement painted over a chancel arch",
+    "w": 512,
+    "h": 240
+   },
+   "bell_loft": {
+    "title": "Oak bell frames with wheels, ropes and louvred lancets",
+    "w": 512,
+    "h": 240
+   },
+   "crypt_arches": {
+    "title": "Squat round arches on cushion capitals over loculi and a gate",
+    "w": 512,
+    "h": 192
+   },
+   "organ_loft": {
+    "title": "Organ case of gilt pipes on a carved gallery over an arcade",
+    "w": 512,
+    "h": 240
+   },
+   "sacristy_presses": {
+    "title": "Sacristy presses, lavabo, chest and a hung chasuble",
+    "w": 512,
+    "h": 208
+   },
+   "raven_clerestory": {
+    "title": "Clerestory lights knocked out, ravens roosting",
+    "w": 512,
+    "h": 224
+   },
+   "oculi_wall": {
+    "title": "A wall of round lights of unlike sizes and foils over a stone bench",
+    "w": 512,
+    "h": 208
+   },
+   "candle_stands": {
+    "title": "Iron herse stands of votive candles before dark pointed recesses",
+    "w": 512,
+    "h": 208
+   },
+   "hammerbeam_bay": {
+    "title": "Hammerbeam trusses with carved angels under a starry boarded roof",
+    "w": 512,
+    "h": 240
+   },
+   "royal_pew": {
+    "title": "The royal gallery pew with glazed lattice front and canopy of state",
+    "w": 512,
+    "h": 224
+   },
+   "stair_turret": {
+    "title": "Two round stair turrets with spiral arrow loops and lead caps",
+    "w": 512,
+    "h": 240
+   },
+   "apse_glass": {
+    "title": "Five lights of an apse over a blind arcade and the high altar",
+    "w": 512,
+    "h": 256
+   },
+   "mosaic_apse": {
+    "title": "Gold-ground mosaic of four angels with lily, bell, scroll and lamp",
+    "w": 512,
+    "h": 224
+   },
+   "pew_ends": {
+    "title": "Box pews under whitewash and gilt boards of the Commandments",
+    "w": 512,
+    "h": 192
+   },
+   "roof_crests": {
+    "title": "Chapel roofline of crested slate, gablets, a bellcote and a fleche",
+    "w": 512,
+    "h": 224
+   },
+   "buttress_gallery": {
+    "title": "Pinnacled buttresses joined by a flying arcade, gargoyles, a far lit wall",
+    "w": 512,
+    "h": 256
+   },
+   "yew_graves": {
+    "title": "Old yews over headstones, a table tomb and a calvary",
+    "w": 512,
+    "h": 176
+   },
+   "crossing_spire": {
+    "title": "Crossing tower, open lantern and a crocketed spire between turrets",
+    "w": 512,
+    "h": 256
+   },
+   "tracery_ravens": {
+    "title": "Ruined traceried window heads with ravens perched",
+    "w": 512,
+    "h": 208
+   },
+   "twin_belfries": {
+    "title": "A square belfry tower and an octagonal one with an ogee cap",
+    "w": 512,
+    "h": 240
+   },
+   "pinnacle_forest": {
+    "title": "Pinnacles of unlike heights over a quatrefoil parapet",
+    "w": 512,
+    "h": 224
+   },
+   "calvary_crosses": {
+    "title": "High cross with ring, lantern cross, grave crosses and a lych gate",
+    "w": 512,
+    "h": 176
+   },
+   "ruined_clerestory": {
+    "title": "Torn clerestory wall with empty lancets and a self-sown tree",
+    "w": 512,
+    "h": 208
+   },
+   "bell_gallows_tombs": {
+    "title": "A bell gallows, table tombs, a mourning angel and an obelisk",
+    "w": 512,
+    "h": 176
+   },
+   "apse_chevet": {
+    "title": "East end: a faceted apse roof and radiating chapels under cones",
+    "w": 512,
+    "h": 224
+   },
+   "gargoyle_parapet": {
+    "title": "Quatrefoil parapet with gargoyles of lion, beast and bird",
+    "w": 512,
+    "h": 192
+   }
+  },
+  "surfaces": {
+   "lancet_glass_row": {
+    "title": "Two lancet windows of stained glass",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rose_window_wall": {
+    "title": "Rose window set in a clerestory wall",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "lily_limestone": {
+    "title": "Limestone with climbing lily bands",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "interlaced_arcade": {
+    "title": "Interlaced arcade, two tiers",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "saints_plaster": {
+    "title": "Eight painted saints on flaking plaster",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "choir_screen_tracery": {
+    "title": "Oak choir screen with flowing tracery",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "brass_effigies": {
+    "title": "Wall of memorial brasses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tooled_ashlar": {
+    "title": "Flemish-bond ashlar: header and stretcher courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "painted_false_joints": {
+    "title": "Plaster painted as ashlar, flaking to rubble",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "reredos_niches": {
+    "title": "Reredos of eight different niches: arches, saints, hangings",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "bell_louvres": {
+    "title": "Bell-loft louvres in oak and stone",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "salt_bloom_stone": {
+    "title": "Crypt ashlar with small salt blooms at the joints",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "oxblood_hanging": {
+    "title": "Oxblood cloth with gold orphreys",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "raven_corbel_table": {
+    "title": "Corbel tables with eight ravens, each in its own pose",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "broken_glass_window": {
+    "title": "Smashed grisaille lancet and its lead",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "oak_bell_wainscot": {
+    "title": "Oak wainscot: twelve panels, bell, lily, shield, raven, linenfold",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "encaustic_lily_roundel": {
+    "title": "Encaustic tiles: one lily in a roundel",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "brass_strip_flags": {
+    "title": "Nave flags with brass strips and lozenges",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "effigy_slabs": {
+    "title": "Tomb slabs with effigies: a knight and a prelate",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "tumbling_block_marble": {
+    "title": "Tumbling-block marble: white, blue-grey, black",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "cosmati_roundel": {
+    "title": "Cosmati pavement: porphyry and guilloche",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "glass_strewn_flags": {
+    "title": "Flags strewn with fallen stained glass",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "lily_grille_flags": {
+    "title": "Flags with lily-pierced iron grilles",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wax_splashed_flags": {
+    "title": "Flags splashed with candle wax and soot",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "blue_star_vault": {
+    "title": "Ribbed vault painted blue with gold stars",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "angel_roof_panels": {
+    "title": "Oak roof panels with eight different carved angels",
+    "w": 256,
+    "h": 256,
+    "kind": "ceiling"
+   },
+   "fan_vault_cones": {
+    "title": "Fan vault of radiating ribs",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "leaking_vault": {
+    "title": "Blue vault with water streaking from the ribs",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "bell_loft_joists": {
+    "title": "Bell-loft beams, boards, rope hole and trap",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "lierne_star_vault": {
+    "title": "Lierne star vault in white stone",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "stair_nave_brass": {
+    "title": "Nave steps, brass nosing and lozenge riser",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_bell_tower": {
+    "title": "Worn tower steps, ringers dished the treads",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_crypt_salt": {
+    "title": "Crypt steps: slab treads, chipped nosing, salt streaked risers",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_chancel_runner": {
+    "title": "Altar steps with oxblood runner and brass rods",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_choir_oak": {
+    "title": "Oak choir steps with plank risers",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_lily_risers": {
+    "title": "Chantry steps, lily-inlaid risers",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "altar_step_inlay": {
+    "title": "Altar step with brass inlay",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "credence_trefoils": {
+    "title": "Credence shelf over trefoil arcade",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "angel_brackets": {
+    "title": "Hammer-beam angel brackets",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tomb_chest_weepers": {
+    "title": "Tomb chest with weepers",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "font_plinth_panels": {
+    "title": "Font plinth with quatrefoil panels",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "raven_cornice": {
+    "title": "Cornice with raven-head frieze",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hood_mould_ledge": {
+    "title": "Dripstone arches on carved stops",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "stepped_sedilia": {
+    "title": "Stepped sedilia, painted with gilt cusps",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "leadlight_niche_shelf": {
+    "title": "Shelf over a leaded lancet of blue quarries",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lily_cable_fillet": {
+    "title": "Gilded cable fillet with lilies in relief",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "choir_stall_ogee": {
+    "title": "Choir stall front with ogee panels",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pew_quatrefoil": {
+    "title": "Pew with pierced quatrefoils",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rood_beam_vine": {
+    "title": "Rood beam with carved vine",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "organ_gallery_pipes": {
+    "title": "Organ gallery with flat pipework",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bell_frame_beam": {
+    "title": "Bell frame with a hung bell",
+    "h": 42,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "belfry_landing": {
+    "title": "Belfry landing on joists and posts",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "confessional_cornice": {
+    "title": "Confessional box and cornice",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "vestment_chests": {
+    "title": "Iron-strapped vestment chests",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "choir_book_shelf": {
+    "title": "Shelf of leather choir books",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hassock_bench": {
+    "title": "Kneeling bench with a blue hassock",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "glass_sill": {
+    "title": "Window sill over stained quarries",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "iron_hurdle_screen": {
+    "title": "Wrought-iron hurdle screen",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "brass_rail_lilies": {
+    "title": "Communion rail with brass balusters",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lantern_bracket_shelf": {
+    "title": "Shelf on iron brackets with lanterns",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "open_arcade_gallery": {
+    "title": "Gallery of open ogee arches on colonnettes",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "yew_root_bank": {
+    "title": "Mound held by yew roots, moss on top",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "leaded_roof_walk": {
+    "title": "Lead roof walk with rolls",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pew_barricade": {
+    "title": "Toppled pews piled up on braced legs",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fallen_voussoirs": {
+    "title": "Fallen arch voussoirs",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cemetery_coping": {
+    "title": "Cemetery wall with coping",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "loft_deck_angels": {
+    "title": "Hung choir loft with arcaded fascia",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "iron_lily_gangway": {
+    "title": "Wrought iron gangway with lily scrolls",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "glass_pane_walk": {
+    "title": "Hung walk of leaded coloured glass",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "pulpit_landing": {
+    "title": "Hung landing with tracery panels",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "reliquary_shelf_hung": {
+    "title": "Stone shelf banded in bronze, hung",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bell_beam_hung": {
+    "title": "Hung beam with a swinging bell",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "plank_walk_chains": {
+    "title": "Plank walk on chain hangers",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "lamp_beam_hung": {
+    "title": "Beam with hung glass sanctuary lamps",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bell_metal_slab": {
+    "title": "Cast bell-metal slab with a band of letters",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "enamel_panel_hung": {
+    "title": "Hung panel with gilded rib and enamel roundels",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "west_rose": {
+    "title": "West front: a twelve-lobed rose over two lancets in a pointed arch",
+    "w": 280,
+    "h": 349,
+    "anchor": [
+     140,
+     349
+    ],
+    "strakers": 5.45
+   },
+   "jesse_window": {
+    "title": "Three lights: a Jesse vine of kings between a saint and a banded light",
+    "w": 220,
+    "h": 300,
+    "anchor": [
+     110,
+     300
+    ],
+    "strakers": 4.69
+   },
+   "high_altar": {
+    "title": "High altar on its steps under a three-part gilt reredos with a sunburst",
+    "w": 300,
+    "h": 270,
+    "anchor": [
+     150,
+     270
+    ],
+    "strakers": 4.22
+   },
+   "organ_case": {
+    "title": "Organ case of gilt pipe towers and flats over a three-arch stone loft",
+    "w": 322,
+    "h": 270,
+    "anchor": [
+     161,
+     270
+    ],
+    "strakers": 4.22
+   },
+   "pulpit": {
+    "title": "Octagonal pulpit on a stem with a stair, backboard and sounding board",
+    "w": 160,
+    "h": 226,
+    "anchor": [
+     80,
+     226
+    ],
+    "strakers": 3.53
+   },
+   "great_bell": {
+    "title": "Great bell hung in an oak frame with wheel and rope",
+    "w": 220,
+    "h": 201,
+    "anchor": [
+     110,
+     201
+    ],
+    "strakers": 3.14
+   },
+   "font_cover": {
+    "title": "Octagonal font on steps under a tall crocketed oak cover",
+    "w": 112,
+    "h": 152,
+    "anchor": [
+     56,
+     152
+    ],
+    "strakers": 2.38
+   },
+   "canopied_tomb": {
+    "title": "Knight and lady on a weeper tomb under an ogee canopy",
+    "w": 236,
+    "h": 250,
+    "anchor": [
+     118,
+     250
+    ],
+    "strakers": 3.91
+   },
+   "rood_beam": {
+    "title": "Rood on a painted screen and loft: Christ, Mary and John",
+    "w": 320,
+    "h": 290,
+    "anchor": [
+     160,
+     290
+    ],
+    "strakers": 4.53
+   },
+   "parclose_screen": {
+    "title": "Oak chantry screen with painted dado, cusped lights and gate",
+    "w": 328,
+    "h": 124,
+    "anchor": [
+     164,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "crypt_gate": {
+    "title": "Three-order crypt door with iron grille and lamp",
+    "w": 188,
+    "h": 171,
+    "anchor": [
+     94,
+     171
+    ],
+    "strakers": 2.67
+   },
+   "nave_bay": {
+    "title": "One nave bay: piers, arcade, triforium, clerestory glass",
+    "w": 236,
+    "h": 340,
+    "anchor": [
+     118,
+     340
+    ],
+    "strakers": 5.31
+   },
+   "sedilia": {
+    "title": "Three stepped canopied seats in the chancel wall",
+    "w": 240,
+    "h": 142,
+    "anchor": [
+     120,
+     142
+    ],
+    "strakers": 2.22
+   },
+   "cathedra": {
+    "title": "Bishop's stone throne with a tall pinnacled canopy",
+    "w": 124,
+    "h": 230,
+    "anchor": [
+     62,
+     230
+    ],
+    "strakers": 3.59
+   },
+   "spiral_stair": {
+    "title": "Stair turret cut away: newel and alternating treads",
+    "w": 160,
+    "h": 308,
+    "anchor": [
+     80,
+     308
+    ],
+    "strakers": 4.81
+   },
+   "west_door": {
+    "title": "Five-order portal with carved tympanum and strapped doors",
+    "w": 260,
+    "h": 310,
+    "anchor": [
+     130,
+     310
+    ],
+    "strakers": 4.84
+   },
+   "lychgate": {
+    "title": "Timber lych-gate with shingled roof, coffin rest and gates",
+    "w": 233,
+    "h": 161,
+    "anchor": [
+     116,
+     161
+    ],
+    "strakers": 2.52
+   },
+   "church_yew": {
+    "title": "Vast hollow yew with ring bench and headstones",
+    "w": 350,
+    "h": 257,
+    "anchor": [
+     175,
+     257
+    ],
+    "strakers": 4.02
+   },
+   "weeping_angel": {
+    "title": "Grave angel with half-spread wings on a stepped plinth",
+    "w": 126,
+    "h": 226,
+    "anchor": [
+     63,
+     226
+    ],
+    "strakers": 3.53
+   },
+   "shrine_feretory": {
+    "title": "Gilt saint's shrine-chest on a base of arches",
+    "w": 168,
+    "h": 154,
+    "anchor": [
+     84,
+     154
+    ],
+    "strakers": 2.41
+   },
+   "catafalque": {
+    "title": "Coffin under a pall on a bier with four candle standards",
+    "w": 180,
+    "h": 121,
+    "anchor": [
+     90,
+     121
+    ],
+    "strakers": 1.89
+   },
+   "sacrament_house": {
+    "title": "Tall openwork pinnacled tabernacle on a bracket",
+    "w": 104,
+    "h": 210,
+    "anchor": [
+     52,
+     210
+    ],
+    "strakers": 3.28
+   },
+   "wall_monument": {
+    "title": "Wall monument with a kneeling pair under a pedimented aedicule",
+    "w": 208,
+    "h": 282,
+    "anchor": [
+     104,
+     282
+    ],
+    "strakers": 4.41
+   },
+   "well_house": {
+    "title": "Gabled well-house with windlass and bucket",
+    "w": 117,
+    "h": 182,
+    "anchor": [
+     58,
+     182
+    ],
+    "strakers": 2.84
+   },
+   "ringers_gallery": {
+    "title": "Bell ropes dropping from a boarded ceiling to a ringers' bench",
+    "w": 280,
+    "h": 232,
+    "anchor": [
+     140,
+     232
+    ],
+    "strakers": 3.63
+   },
+   "priory_gate": {
+    "title": "Gatehouse of two arches with a statue niche and lamp",
+    "w": 320,
+    "h": 210,
+    "anchor": [
+     160,
+     210
+    ],
+    "strakers": 3.28
+   },
+   "high_cross": {
+    "title": "Churchyard high cross with ring on a stepped base",
+    "w": 114,
+    "h": 240,
+    "anchor": [
+     57,
+     240
+    ],
+    "strakers": 3.75
+   },
+   "lantern_of_dead": {
+    "title": "Pillar with a lantern-house on a stepped base",
+    "w": 100,
+    "h": 256,
+    "anchor": [
+     50,
+     256
+    ],
+    "strakers": 4
+   },
+   "vestry_porch": {
+    "title": "Gabled stone porch with studded door and lamp",
+    "w": 225,
+    "h": 208,
+    "anchor": [
+     112,
+     208
+    ],
+    "strakers": 3.25
+   },
+   "bishops_stalls": {
+    "title": "Bishop's and dean's stalls with spired canopies and desks",
+    "w": 196,
+    "h": 180,
+    "anchor": [
+     98,
+     180
+    ],
+    "strakers": 2.81
+   }
+  },
+  "scenery": {
+   "nave_pew": {
+    "title": "Oak nave pew with poppyhead ends",
+    "w": 72,
+    "h": 50,
+    "at": "floor",
+    "anchor": [
+     36,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "pew_end": {
+    "title": "Oak pew end in profile, lily finial",
+    "w": 24,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     12,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "choir_desk": {
+    "title": "Choir desk with chained antiphonary",
+    "w": 39,
+    "h": 47,
+    "at": "floor",
+    "anchor": [
+     19,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "paschal_stand": {
+    "title": "Brass paschal candlestick with the great candle",
+    "w": 26,
+    "h": 110,
+    "flames": [
+     [
+      13,
+      0
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     13,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "tenebrae_hearse": {
+    "title": "Tenebrae hearse: triangle of candles",
+    "w": 56,
+    "h": 88,
+    "flames": [
+     [
+      1,
+      36
+     ],
+     [
+      9,
+      26
+     ],
+     [
+      16,
+      15
+     ],
+     [
+      24,
+      5
+     ],
+     [
+      49,
+      31
+     ],
+     [
+      41,
+      20
+     ],
+     [
+      34,
+      10
+     ],
+     [
+      29,
+      -1
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     28,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "parish_chest": {
+    "title": "Iron-strapped parish chest",
+    "w": 44,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     22,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "credence_table": {
+    "title": "Credence table with linen, cruet and chalice",
+    "w": 44,
+    "h": 41,
+    "at": "floor",
+    "anchor": [
+     22,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "funeral_bier": {
+    "title": "Bier under an oxblood pall between two tapers",
+    "w": 72,
+    "h": 55,
+    "flames": [
+     [
+      2,
+      12
+     ],
+     [
+      69,
+      12
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     36,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "monk_saint": {
+    "title": "Stone monk saint reading, on a plinth",
+    "w": 38,
+    "h": 90,
+    "at": "floor",
+    "anchor": [
+     19,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "cope_stand": {
+    "title": "Oxblood cope on its T-stand",
+    "w": 58,
+    "h": 87,
+    "at": "floor",
+    "anchor": [
+     29,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "pipe_rack": {
+    "title": "Rack of spare organ pipes",
+    "w": 52,
+    "h": 74,
+    "at": "floor",
+    "anchor": [
+     26,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "sacristan_ladder": {
+    "title": "Sacristan's ladder and taper snuffer",
+    "w": 29,
+    "h": 96,
+    "at": "floor",
+    "anchor": [
+     14,
+     96
+    ],
+    "strakers": 1.5
+   },
+   "bell_cast": {
+    "title": "Bronze bell on chocks, not yet hung",
+    "w": 50,
+    "h": 62,
+    "at": "floor",
+    "anchor": [
+     25,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "communion_rail": {
+    "title": "Oak communion rail with turned balusters",
+    "w": 72,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     36,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "lily_urn": {
+    "title": "Lidded stone urn with a funeral wreath",
+    "w": 36,
+    "h": 87,
+    "at": "floor",
+    "anchor": [
+     18,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "kneeling_angel": {
+    "title": "Kneeling angel of white stone, praying",
+    "w": 44,
+    "h": 74,
+    "at": "floor",
+    "anchor": [
+     22,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "raven_perch": {
+    "title": "Carved stone raven on a pedestal",
+    "w": 26,
+    "h": 61,
+    "at": "floor",
+    "anchor": [
+     13,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "glazier_bench": {
+    "title": "Glazier's bench with a leaded pane",
+    "w": 60,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     30,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "chest_tomb": {
+    "title": "Chest tomb with shields in quatrefoils",
+    "w": 70,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     35,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "stone_sedile": {
+    "title": "Stone sedile: priest's seat with a blind arcade",
+    "w": 68,
+    "h": 60,
+    "at": "floor",
+    "anchor": [
+     34,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sermon_hourglass": {
+    "title": "Brass sermon hourglass on an iron post",
+    "w": 25,
+    "h": 70,
+    "at": "floor",
+    "anchor": [
+     12,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "music_stand": {
+    "title": "Iron choir music stand with plainsong",
+    "w": 32,
+    "h": 60,
+    "at": "floor",
+    "anchor": [
+     16,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sand_trough": {
+    "title": "Stone sand trough with five tapers",
+    "w": 60,
+    "h": 38,
+    "flames": [
+     [
+      7,
+      0
+     ],
+     [
+      18,
+      2
+     ],
+     [
+      29,
+      4
+     ],
+     [
+      40,
+      0
+     ],
+     [
+      51,
+      2
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     30,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "broken_saint": {
+    "title": "Broken saint with its head fallen at the plinth",
+    "w": 55,
+    "h": 60,
+    "at": "floor",
+    "anchor": [
+     27,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "organ_bellows": {
+    "title": "Organ bellows with lever and stone weight",
+    "w": 65,
+    "h": 55,
+    "at": "floor",
+    "anchor": [
+     32,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "handbell_frame": {
+    "title": "Ringers' frame of eight handbells",
+    "w": 60,
+    "h": 55,
+    "at": "floor",
+    "anchor": [
+     30,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "processional_cross": {
+    "title": "Processional cross in its stand",
+    "w": 32,
+    "h": 108,
+    "at": "floor",
+    "anchor": [
+     16,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "vestment_press": {
+    "title": "Vestment press, one door open on folded cloth",
+    "w": 56,
+    "h": 90,
+    "at": "floor",
+    "anchor": [
+     28,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "bell_clock": {
+    "title": "Longcase clock with a bell finial",
+    "w": 30,
+    "h": 106,
+    "at": "floor",
+    "anchor": [
+     15,
+     106
+    ],
+    "strakers": 1.66
+   },
+   "chandler_rack": {
+    "title": "Chandler's rack of dipped tapers over a wax pot",
+    "w": 60,
+    "h": 60,
+    "at": "floor",
+    "anchor": [
+     30,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "bell_hoist": {
+    "title": "Oak sheer with chain block and a new bell",
+    "w": 60,
+    "h": 97,
+    "at": "floor",
+    "anchor": [
+     30,
+     97
+    ],
+    "strakers": 1.52
+   },
+   "ewer_stand": {
+    "title": "Stone basin stand with a brass ewer",
+    "w": 34,
+    "h": 51,
+    "at": "floor",
+    "anchor": [
+     17,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "grave_cross": {
+    "title": "Ringed stone grave cross on two steps",
+    "w": 44,
+    "h": 90,
+    "at": "floor",
+    "anchor": [
+     22,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "yew_tub": {
+    "title": "Clipped yew in a hooped tub",
+    "w": 50,
+    "h": 81,
+    "at": "floor",
+    "anchor": [
+     25,
+     81
+    ],
+    "strakers": 1.27
+   },
+   "hand_bier": {
+    "title": "Hand-bier with a black pall and one wheel",
+    "w": 67,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     33,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "seven_branch": {
+    "title": "Seven-branched bronze candlestand",
+    "w": 65,
+    "h": 95,
+    "flames": [
+     [
+      32,
+      16
+     ],
+     [
+      22,
+      12
+     ],
+     [
+      42,
+      12
+     ],
+     [
+      13,
+      6
+     ],
+     [
+      51,
+      6
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      60,
+      0
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     32,
+     95
+    ],
+    "strakers": 1.48
+   },
+   "mourner_statue": {
+    "title": "Veiled mourner of stone, hand at her face",
+    "w": 42,
+    "h": 81,
+    "at": "floor",
+    "anchor": [
+     21,
+     81
+    ],
+    "strakers": 1.27
+   },
+   "oak_steps": {
+    "title": "Portable oak steps, three treads",
+    "w": 48,
+    "h": 37,
+    "at": "floor",
+    "anchor": [
+     24,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "yard_lantern": {
+    "title": "Iron lamp post with a glazed lantern",
+    "w": 36,
+    "h": 98,
+    "flames": [
+     [
+      28,
+      16
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     18,
+     98
+    ],
+    "strakers": 1.53
+   },
+   "lancet_saint_blue": {
+    "title": "Lancet of blue glass with a saint in red",
+    "w": 22,
+    "h": 53,
+    "at": "wall",
+    "anchor": [
+     11,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "lancet_lily_red": {
+    "title": "Lancet of red glass with a white lily",
+    "w": 20,
+    "h": 51,
+    "at": "wall",
+    "anchor": [
+     10,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "rose_roundel": {
+    "title": "Eight-petal glass roundel in a stone ring",
+    "w": 42,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     21,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "aumbry": {
+    "title": "Wall aumbry with a chalice and an oak door ajar",
+    "w": 34,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     17,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "piscina": {
+    "title": "Piscina: trefoil niche with a drain basin",
+    "w": 34,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     17,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "brass_memorial": {
+    "title": "Engraved brass of a kneeling-armed knight on a slab",
+    "w": 34,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     17,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "hatchment": {
+    "title": "Funeral hatchment: a black lozenge with arms and a bell",
+    "w": 48,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     24,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "veiled_cross": {
+    "title": "Cross veiled in violet for Lent",
+    "w": 38,
+    "h": 60,
+    "at": "wall",
+    "anchor": [
+     19,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "pitch_torch": {
+    "title": "Pitch torch in an iron bracket",
+    "w": 18,
+    "h": 49,
+    "flames": [
+     [
+      10,
+      5
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     9,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "saint_niche": {
+    "title": "Niche with a mitred bishop saint on a corbel",
+    "w": 34,
+    "h": 72,
+    "at": "wall",
+    "anchor": [
+     17,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "glass_sconce": {
+    "title": "Candle in a blue glass chimney on an iron bracket",
+    "w": 17,
+    "h": 37,
+    "flames": [
+     [
+      11,
+      9
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     8,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "bell_pull": {
+    "title": "Wall bell with a striped sally and rope",
+    "w": 18,
+    "h": 64,
+    "at": "wall",
+    "anchor": [
+     9,
+     64
+    ],
+    "strakers": 1
+   },
+   "mass_dial": {
+    "title": "Scratch mass dial on a stone",
+    "w": 24,
+    "h": 24,
+    "at": "wall",
+    "anchor": [
+     12,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "wall_monument": {
+    "title": "Marble wall monument with urn and cloth",
+    "w": 42,
+    "h": 68,
+    "at": "wall",
+    "anchor": [
+     21,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "prayer_board": {
+    "title": "Oak board of pinned prayers",
+    "w": 44,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     22,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "rope_cleat": {
+    "title": "Oak cleat with a coil of bell rope",
+    "w": 21,
+    "h": 39,
+    "at": "wall",
+    "anchor": [
+     10,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "achievements": {
+    "title": "Funeral achievements: helm, tabard and crossed swords",
+    "w": 46,
+    "h": 68,
+    "at": "wall",
+    "anchor": [
+     23,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "lily_wreath": {
+    "title": "Funeral wreath of lilies and oxblood ribbon",
+    "w": 32,
+    "h": 41,
+    "at": "wall",
+    "anchor": [
+     16,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "relic_cabinet": {
+    "title": "Glazed wall cabinet with a bone and a casket",
+    "w": 40,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     20,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "saints_diptych": {
+    "title": "Hinged diptych: two painted saints",
+    "w": 52,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     26,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sanctuary_lamp": {
+    "title": "Sanctuary lamp: red glass in a brass cage on three chains",
+    "w": 23,
+    "h": 76,
+    "flames": [
+     [
+      11,
+      52
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     11,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "oil_cup_chain": {
+    "title": "Lamp chain with three hanging glass oil cups",
+    "w": 54,
+    "h": 78,
+    "flames": [
+     [
+      7,
+      57
+     ],
+     [
+      27,
+      65
+     ],
+     [
+      46,
+      49
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     27,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "bell_ropes": {
+    "title": "Three bell ropes with striped sallies through the boards",
+    "w": 48,
+    "h": 92,
+    "at": "ceil",
+    "anchor": [
+     24,
+     92
+    ],
+    "strakers": 1.44
+   },
+   "pyx_canopy": {
+    "title": "Silk pyx canopy hung on a pulley",
+    "w": 32,
+    "h": 54,
+    "at": "ceil",
+    "anchor": [
+     16,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "glass_lantern": {
+    "title": "Blue glass lantern on a chain",
+    "w": 20,
+    "h": 60,
+    "flames": [
+     [
+      11,
+      37
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     10,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "raven_cage": {
+    "title": "Empty iron bird cage with a feeding cup",
+    "w": 28,
+    "h": 71,
+    "at": "ceil",
+    "anchor": [
+     14,
+     71
+    ],
+    "strakers": 1.11
+   },
+   "pennant_swag": {
+    "title": "Swag of swallowtail pennants",
+    "w": 72,
+    "h": 39,
+    "at": "ceil",
+    "anchor": [
+     36,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "hung_cross": {
+    "title": "Oak cross hung on two chains",
+    "w": 37,
+    "h": 87,
+    "at": "ceil",
+    "anchor": [
+     18,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "pendant_boss": {
+    "title": "Stone pendant boss with a hanging bell",
+    "w": 32,
+    "h": 46,
+    "at": "ceil",
+    "anchor": [
+     16,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "hung_dove": {
+    "title": "Carved white dove on a cord",
+    "w": 39,
+    "h": 47,
+    "at": "ceil",
+    "anchor": [
+     19,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "spilled_hymnals": {
+    "title": "Spilled hymnals and loose pages",
+    "w": 39,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "glass_shards": {
+    "title": "Heap of fallen stained-glass shards",
+    "w": 48,
+    "h": 7,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     24,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "toppled_candlestick": {
+    "title": "Toppled brass candlestick in a pool of wax",
+    "w": 55,
+    "h": 14,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     27,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "raven_pair": {
+    "title": "Two bronze ravens on a fallen plinth",
+    "w": 36,
+    "h": 26,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "dead_lilies": {
+    "title": "Overturned glass vase and dead lilies",
+    "w": 47,
+    "h": 17,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "pew_fragment": {
+    "title": "Broken pew back with its balusters",
+    "w": 51,
+    "h": 17,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     25,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "fallen_clapper": {
+    "title": "Iron bell clapper and its rope",
+    "w": 52,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     26,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "prayer_stool": {
+    "title": "Low oak stool with an open prayer book",
+    "w": 24,
+    "h": 18,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     12,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "plaster_rubble": {
+    "title": "Rubble of vault stone and a glass shard",
+    "w": 52,
+    "h": 27,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     26,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "dropped_censer": {
+    "title": "Dented censer on its chain, spilled ash",
+    "w": 39,
+    "h": 19,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "fire_buckets": {
+    "title": "Rack of leather fire buckets with a sand tub",
+    "w": 60,
+    "h": 68,
+    "at": "floor",
+    "anchor": [
+     30,
+     68
+    ],
+    "strakers": 1.06
+   }
+  },
+  "large": {
+   "high_altar": {
+    "title": "High altar with a carved stone reredos, cross and four tapers",
+    "w": 214,
+    "h": 171,
+    "flames": [
+     [
+      44,
+      76
+     ],
+     [
+      72,
+      76
+     ],
+     [
+      142,
+      76
+     ],
+     [
+      170,
+      76
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     107,
+     171
+    ],
+    "strakers": 2.67
+   },
+   "pulpit_stair": {
+    "title": "Stone pulpit with saints, oak stair and sounding board",
+    "w": 134,
+    "h": 190,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     67,
+     190
+    ],
+    "strakers": 2.97
+   },
+   "choir_stalls": {
+    "title": "Bank of four oak choir stalls with canopies",
+    "w": 230,
+    "h": 150,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     115,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "organ_case": {
+    "title": "Organ case: three pipe towers, console and bench",
+    "w": 226,
+    "h": 214,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     113,
+     214
+    ],
+    "strakers": 3.34
+   },
+   "font_crane": {
+    "title": "Octagonal stone font, its lid raised on an oak crane",
+    "w": 112,
+    "h": 169,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     56,
+     169
+    ],
+    "strakers": 2.64
+   },
+   "abbess_tomb": {
+    "title": "Tomb of an abbess with crozier, hound and seven weepers",
+    "w": 216,
+    "h": 64,
+    "at": "floor",
+    "anchor": [
+     108,
+     64
+    ],
+    "strakers": 1
+   },
+   "rood_screen": {
+    "title": "Oak rood screen with painted saints, a doorway and the rood",
+    "w": 230,
+    "h": 197,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     115,
+     197
+    ],
+    "strakers": 3.08
+   },
+   "bell_frame": {
+    "title": "Great bell on its headstock and wheel in an oak frame",
+    "w": 200,
+    "h": 191,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     100,
+     191
+    ],
+    "strakers": 2.98
+   },
+   "chantry_altar": {
+    "title": "Chantry altar under a three-light window with a quatrefoil head",
+    "w": 176,
+    "h": 214,
+    "flames": [
+     [
+      40,
+      133
+     ],
+     [
+      136,
+      133
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     88,
+     214
+    ],
+    "strakers": 3.34
+   },
+   "sedilia_canopies": {
+    "title": "Three graded stone sedilia under ogee canopies, with a piscina",
+    "w": 210,
+    "h": 134,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     105,
+     134
+    ],
+    "strakers": 2.09
+   },
+   "saint_shrine": {
+    "title": "Saint's shrine: bronze house on a pilgrim-arcaded plinth",
+    "w": 176,
+    "h": 167,
+    "flames": [
+     [
+      12,
+      110
+     ],
+     [
+      164,
+      110
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     88,
+     167
+    ],
+    "strakers": 2.61
+   },
+   "royal_pew": {
+    "title": "Royal pew: canopied box with curtains, chairs and the arms",
+    "w": 196,
+    "h": 173,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     98,
+     173
+    ],
+    "strakers": 2.7
+   }
+  },
+  "extras": {
+   "crack_hair": {
+    "title": "hairline crack in limestone",
+    "w": 19,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "crack_diag": {
+    "title": "branching crack in a wall",
+    "w": 24,
+    "h": 19,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "crack_floor": {
+    "title": "crack across the flags",
+    "w": 35,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "crack_star": {
+    "title": "impact star crack",
+    "w": 14,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "glass_blue": {
+    "title": "blue glass light on the floor",
+    "w": 35,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "glass_red": {
+    "title": "red glass light on the floor",
+    "w": 35,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "glass_gold": {
+    "title": "gold glass light on the floor",
+    "w": 35,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "wax_drip": {
+    "title": "candle wax run down a ledge",
+    "w": 12,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "wax_pool": {
+    "title": "cooled pool of wax",
+    "w": 22,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "soot_candle": {
+    "title": "soot fan above a candle",
+    "w": 19,
+    "h": 36,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "salt_bloom": {
+    "title": "salt bloom on limestone",
+    "w": 36,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "damp_stain": {
+    "title": "damp stain with a tide line",
+    "w": 39,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "moss_joint": {
+    "title": "moss in a joint",
+    "w": 44,
+    "h": 5,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "web_a": {
+    "title": "cobweb corner",
+    "w": 28,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "web_b": {
+    "title": "torn cobweb corner",
+    "w": 37,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "web_c": {
+    "title": "small cobweb corner",
+    "w": 20,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "petals_drift": {
+    "title": "scattered lily and rose petals",
+    "w": 42,
+    "h": 10,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "feather": {
+    "title": "raven feather",
+    "w": 21,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "raven_drop": {
+    "title": "raven dropping",
+    "w": 11,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     5,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "step_dip": {
+    "title": "worn dip in a step",
+    "w": 42,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "chip_corner": {
+    "title": "chipped corner",
+    "w": 18,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "nail_rust": {
+    "title": "rust stain from an iron nail",
+    "w": 7,
+    "h": 32,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     3,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "scratch_cross": {
+    "title": "scratched cross",
+    "w": 12,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "hymn_page": {
+    "title": "dropped hymn page",
+    "w": 17,
+    "h": 10,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     8,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "step_cap": {
+    "title": "altar-step edge cap with brass nosing",
+    "w": 40,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "pew_end": {
+    "title": "oak pew end with poppy-head finial",
+    "w": 20,
+    "h": 44,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "arch_frame": {
+    "title": "pointed-arch doorway frame",
+    "w": 56,
+    "h": 84,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     28,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "lintel": {
+    "title": "carved lintel",
+    "w": 60,
+    "h": 12,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     30,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "springer": {
+    "title": "arch springer stone",
+    "w": 26,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "string_course": {
+    "title": "lily string course",
+    "w": 64,
+    "h": 9,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     32,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "skirting": {
+    "title": "moulded skirting",
+    "w": 48,
+    "h": 12,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     24,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "bracket": {
+    "title": "stepped stone bracket",
+    "w": 18,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "rail_post": {
+    "title": "gallery rail post",
+    "w": 12,
+    "h": 32,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     6,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "newel": {
+    "title": "oak stair newel with ball finial",
+    "w": 14,
+    "h": 44,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     7,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "cornice_return": {
+    "title": "cornice return",
+    "w": 30,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "hood_stop": {
+    "title": "hood mould stop with curled leaves",
+    "w": 20,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "col_cluster": {
+    "title": "clustered shaft with stiff-leaf capital",
+    "w": 40,
+    "h": 126,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "col_pier": {
+    "title": "plain round pier",
+    "w": 36,
+    "h": 120,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "col_fluted": {
+    "title": "fluted marble column with ionic capital",
+    "w": 34,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     128
+    ],
+    "strakers": 2
+   },
+   "col_spiral": {
+    "title": "twisted spiral column",
+    "w": 32,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "pier_saint": {
+    "title": "pier with a saint in a niche",
+    "w": 44,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "col_banded": {
+    "title": "column banded with brass",
+    "w": 34,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     128
+    ],
+    "strakers": 2
+   },
+   "torch_pitch": {
+    "title": "wall torch: pitch-wrapped head on an iron bracket",
+    "w": 19,
+    "h": 42,
+    "flames": [
+     [
+      12,
+      2
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "candelabrum": {
+    "title": "standing candelabrum with candles in cups",
+    "w": 36,
+    "h": 82,
+    "flames": [
+     [
+      4,
+      12
+     ],
+     [
+      18,
+      -5
+     ],
+     [
+      32,
+      12
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "sanctuary_lamp": {
+    "title": "sanctuary lamp on a chain",
+    "w": 12,
+    "h": 42,
+    "flames": [
+     [
+      6,
+      28
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     6,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "votive_stand": {
+    "title": "iron votive stand with cups of candles",
+    "w": 28,
+    "h": 31,
+    "flames": [
+     [
+      4,
+      3
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      19,
+      2
+     ],
+     [
+      24,
+      3
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sconce_glass": {
+    "title": "wall sconce with a glass chimney",
+    "w": 15,
+    "h": 30,
+    "flames": [
+     [
+      10,
+      13
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "lantern_hook": {
+    "title": "lantern on a wall hook",
+    "w": 26,
+    "h": 38,
+    "flames": [
+     [
+      20,
+      26
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     38
+    ],
+    "strakers": 0.59
+   }
+  }
+ }
+}
