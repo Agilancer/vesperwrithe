@@ -75,12 +75,18 @@ function bucketMop() {
 }
 // a cask that burst: lower staves sound, upper staves sprung outward like petals, a hoop hanging, lees pooled red
 function brokenCask() {
-  const img = new Img(54, 42);
-  for (let x = 4; x < 50; x++) { const e = Math.abs((x - 27) / 23); img.px(x, 40, CP[1 + (e < 0.5 ? 1 : 0)]); if (e < 0.7) img.px(x, 39, CP[1]); }
-  cask(img, 27, 17, 39, 9, 12, { hoops: [0.55, 0.9], seed: 5 });
-  for (const [x0, x1, y1, w] of [[18, 7, 4, 3], [22, 17, 3, 3], [27, 27, 2, 3], [32, 38, 3, 3], [36, 47, 6, 3]]) { rod(img, x0 + (x0 < 27 ? 2 : x0 > 27 ? 0 : 0), 18, x1, y1, Wd, x0 === 27 ? 4 : 3, w); }
-  for (let a = 0; a < 10; a++) { const t = a / 9, x = Math.round(10 + Math.sin(t * Math.PI) * 4 - 1), y = Math.round(20 + t * 14); img.px(x, y, I[3]); img.px(x + 1, y, I[2]); }
-  for (let y = 24; y < 40; y += 3) img.px(44 - (y > 30 ? 0 : 1), y, CP[2]);
+  const img = new Img(56, 40);
+  // a stove-in cask: the head caved in, the upper staves broken off at different heights, two bent out, a hoop slipping down
+  for (let x = 4; x < 52; x++) { const e = Math.abs((x - 28) / 24); if (e < 0.9) { img.px(x, 38, E.glassV[1 + (e < 0.5 ? 1 : 0)]); img.px(x, 39, E.glassV[0]); } }
+  cask(img, 26, 8, 38, 11, 14, { hoops: [0.55, 0.88], seed: 5, N: 8 });
+  for (let x = 10; x < 44; x++) { const bump = [9, 5, 8, 3, 7, 10, 4, 8, 6][Math.floor((x - 10) / 4) % 9]; for (let y = 0; y < bump + 3; y++) img.px(x, 8 + y, 0); }
+  for (let x = 14; x < 40; x++) if (img.a(x, 11)) { /* the dark mouth of the cask */ for (let y = 11; y < 14; y++) if (img.a(x, y) && x > 16 && x < 36) img.px(x, y, E.deep[y - 11]); }
+  rod(img, 15, 12, 6, 6, Wd, 3, 3); rod(img, 38, 11, 47, 7, Wd, 4, 3);                      // two staves sprung outward, bent
+  for (let k = 0; k < 4; k++) { img.px(20 + k * 4, 13 - (k % 2), Wd[5]); }                    // splintered ends
+  for (let k = 0; k < 11; k++) { const x = 8 + k, y = 26 + Math.round(k * 0.7); img.px(x, y, I[3]); img.px(x, y + 1, I[2]); }   // a hoop slipping off, askew
+  rod(img, 24, 10, 31, 15, Wd, 5, 3);                                                         // a piece of the head fallen in
+  for (let x = 6; x < 48; x++) { if (hash(x, 2) > 0.3) img.px(x, 37, E.glassV[2]); }
+  for (let x = 9; x < 21; x++) img.px(x, 38, E.glassV[4]);                                    // gloss on the spilled wine
   return done(img);
 }
 // a three-legged stool with a stoneware jug and a pewter cup

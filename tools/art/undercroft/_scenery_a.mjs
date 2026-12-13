@@ -54,12 +54,10 @@ function staveBundle() {
 }
 // two hoops and a larger one hung on a post: the cooper's hoop stand
 function hoopPost() {
-  const img = new Img(40, 58);
-  block(img, 4, 54, 32, 3, Wd, 3); postV(img, 17, 6, 6, 48, Wd, 3);
-  block(img, 14, 4, 12, 3, Wd, 4);
-  for (const y of [10, 22]) { block(img, 23, y, 4, 2, Wd, 4); }
-  ringF(img, 11, 24, 10, I, 3, 2); ringF(img, 29, 30, 9, Wd, 4, 2); ringF(img, 24, 40, 12, I, 3, 2);
-  for (const [cx, cyy, r] of [[11, 24, 10], [24, 40, 12]]) for (let a = 0; a < 6; a++) { const an = a * 1.1 + 0.4, x = Math.round(cx + Math.cos(an) * (r - 1)), y = Math.round(cyy + Math.sin(an) * (r - 1)); img.px(x, y, I[1]); }
+  const img = new Img(76, 52);
+  for (const x of [1, 70]) postV(img, x, 2, 5, 49, Wd, 3);
+  block(img, 0, 1, 76, 5, Wd, 4); img.hline(0, 75, 1, Wd[5]); block(img, 0, 46, 8, 3, Wd, 2); block(img, 68, 46, 8, 3, Wd, 2);
+  for (const [x, r, R, b] of [[16, 13, I, 3], [41, 10, Wd, 4], [60, 7, I, 3]]) { for (let y = 6; y < 10; y++) { img.px(x, y, I[4]); img.px(x + 1, y, I[2]); } ringF(img, x + 0.5, 8 + r, r, R, b, 2); }
   return done(img);
 }
 // the cooper's shaving horse: a bench on splayed legs, a foot-treadle that swings a head-clamp down on a stave, a drawknife
@@ -122,7 +120,7 @@ export const ITEMS = [
   P('cask_chocks', 'Cask on two chocks with a spigot', 'floor', caskOnChocks),
   P('scald_tub', 'Half-barrel wash tub with a brush', 'floor', scaldTub),
   P('stave_bundle', 'Bundle of cask staves, hooped', 'floor', staveBundle),
-  P('hoop_post', 'Cooper\'s hoop post', 'floor', hoopPost),
+  P('hoop_post', 'Cooper\'s hoop rail, one hoop to a peg', 'floor', hoopPost),
   P('shaving_horse', 'Cooper\'s shaving horse with drawknife', 'floor', shavingHorse),
   P('bottle_crate', 'Wine crate of waxed bottle necks', 'floor', bottleCrate),
   P('bottle_bin', 'Lattice bin of laid bottles', 'floor', bottleBin),

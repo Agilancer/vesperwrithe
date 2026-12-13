@@ -10,9 +10,9 @@ export const L = (k, title, at, paint, layer) => ({ k, title, at, ...(layer ? { 
 function vintnerDesk() {
   const img = new Img(136, 108), F = 107;
   // the clerk's stool at the right: a round seat on three splayed legs, a footring
-  for (const [x0, x1] of [[111, 108], [127, 130]]) { const s = new Shape(136, 108); s.line(x0 + 3, 70, x1 + 1, F, 1, 3); render(img, s, { 1: cy(Wd, 3) }); }
-  const s2 = new Shape(136, 108); s2.line(122, 72, 122, F, 1, 2); render(img, s2, { 1: cy(Wd, 2) });
-  block(img, 108, 66, 28, 5, Wd, 4); for (let x = 110; x < 134; x += 5) img.px(x, 68, Wd[3]); img.hline(108, 135, 66, Wd[5]); block(img, 112, 92, 20, 2, Wd, 3);
+  for (const [x0, x1] of [[111, 108], [127, 130]]) { const s = new Shape(136, 108); s.line(x0 + 3, 80, x1 + 1, F, 1, 3); render(img, s, { 1: cy(Wd, 3) }); }
+  const s2 = new Shape(136, 108); s2.line(122, 82, 122, F, 1, 2); render(img, s2, { 1: cy(Wd, 2) });
+  block(img, 108, 77, 28, 5, Wd, 4); for (let x = 110; x < 134; x += 5) img.px(x, 79, Wd[3]); img.hline(108, 135, 77, Wd[5]); block(img, 112, 95, 20, 2, Wd, 3);
   // cabinet: plinth, carcase, three drawers with turned pulls and key escutcheons, a lip
   block(img, 8, 102, 98, 5, Wd, 2); boards(img, 10, 64, 94, 38);
   for (let k = 0; k < 3; k++) { const x = 13 + k * 30; block(img, x, 68, 27, 30, Wd, 3, { hi: 1 }); block(img, x + 3, 71, 21, 24, Wd, 4, { hi: 1 });
@@ -48,7 +48,9 @@ function vintnerDesk() {
   for (let j = 8; j < 45; j++) { img.px(16, j, Wd[1]); img.px(105, j, Wd[4]); img.px(46, j, Wd[4]); img.px(75, j, Wd[4]); }
   block(img, 12, 3, 98, 6, Wd, 4); img.hline(12, 109, 3, Wd[5]); for (let x = 14; x < 108; x += 4) img.px(x, 6, Wd[2]);
   block(img, 40, 0, 40, 4, Wd, 5); bellG(img, 60, -0, Wd, 2);
-  return { img: done(img), flames: [pc] };
+  for (let y = 82; y >= 0; y--) for (let x = 0; x < 108; x++) { img.d[(y + 3) * img.w + x] = img.d[y * img.w + x]; }
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 108; x++) img.d[y * img.w + x] = 0;
+  return { img: done(img), flames: [[pc[0], pc[1] + 3]] };
 }
 function ballPull(img, x, y) { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const u = (i - 1.5) / 2, v = (j - 1.5) / 2; if (u * u + v * v > 1) continue; img.px(x - 1 + i, y + j, BR[3 + (u > 0.2 && v < 0.2 ? 2 : 0) - (v > 0.3 ? 1 : 0)]); } }
 function scroll(img, x, yb, h) { for (let j = 0; j < h; j++) { img.px(x, yb - j - 1, GB[2]); img.px(x + 1, yb - j - 1, GB[3]); img.px(x + 2, yb - j - 1, GB[4]); } img.px(x, yb - h, GB[1]); img.px(x + 2, yb - h, GB[5]); img.px(x + 1, yb - h + 1, Wd[3]); for (let k = 0; k < 3; k++) img.px(x + k, yb - h - 1, GB[4]); }
@@ -86,30 +88,31 @@ function greatTun() {
 
 // ---------------------------------------------------------------------------------------------------------------- butcher's block
 function butcherBlock() {
-  const img = new Img(150, 134), F = 133;
-  // the gantry: two posts, a crossbeam braced, and a hook-rail with chains
-  postV(img, 6, 6, 8, 127, Wd, 3); postV(img, 136, 6, 8, 127, Wd, 3); block(img, 2, 126, 16, 8, Wd, 2); block(img, 130, 126, 16, 8, Wd, 2);
+  const img = new Img(150, 170), F = 169;
+  // the gantry: two posts, a crossbeam braced, hooks on chains; every hung thing ends at least 84 px over the floor
+  postV(img, 6, 6, 8, 163, Wd, 3); postV(img, 136, 6, 8, 163, Wd, 3); block(img, 2, 162, 16, 8, Wd, 2); block(img, 130, 162, 16, 8, Wd, 2);
   beamH(img, 2, 4, 142, 9, Wd, 3, { grain: (i, j) => (hash(i >> 3, j, 2) > 0.8 ? -1 : 0) });
   rod(img, 14, 30, 30, 12, Wd, 3, 3); rod(img, 130, 30, 114, 12, Wd, 3, 3);
   for (const x of [46, 78, 108]) { chainV(img, x, 13, 26); ringF(img, x, 27, 2.5, I, 3, 1); }
-  // half a pig: hung by the hocks, split down the spine; rind and fat on the outer edge, red meat and ribs inside
-  const px0 = 46, top = 29;
-  for (let y = 0; y < 74; y++) { const hw = y < 4 ? 2.2 : y < 12 ? 2.2 + (y - 4) * 0.9 : y < 28 ? 9.5 + (y - 12) * 0.05 : y < 55 ? 10.3 - (y - 28) * 0.04 : y < 66 ? 9 - (y - 55) * 0.5 : 3.5 - (y - 66) * 0.2;
-    for (let x = Math.round(px0 - hw); x < Math.round(px0 + hw); x++) { const u = (x - px0 + hw) / (hw * 2); let c; if (u < 0.16) c = W[y % 6 < 3 ? 2 : 1]; else if (u > 0.88) c = W[1]; else { const rib = y > 24 && y < 56 && y % 5 < 2 && u > 0.3; c = rib ? W[2] : idx(Z.gut, 1 + (u > 0.6 ? 1 : 0) + (hash(x, y >> 1, 4) > 0.8 ? 1 : 0)); } img.px(x, top + y, c); } }
-  for (let y = 6; y < 70; y += 4) img.px(px0 + 8, top + y, W[2]);
+  // half a pig, hung by the hocks: rind and fat on the outer edge, red meat and ribs inside
+  const px0 = 46, top = 29, HP = 50;
+  for (let y = 0; y < HP; y++) { const yy = y * 74 / HP, hw = (yy < 4 ? 2.2 : yy < 12 ? 2.2 + (yy - 4) * 0.9 : yy < 28 ? 9.5 + (yy - 12) * 0.05 : yy < 55 ? 10.3 - (yy - 28) * 0.04 : yy < 66 ? 9 - (yy - 55) * 0.5 : 3.5 - (yy - 66) * 0.2) * 0.9;
+    for (let x = Math.round(px0 - hw); x < Math.round(px0 + hw); x++) { const u = (x - px0 + hw) / (hw * 2); let c; if (u < 0.16) c = W[y % 6 < 3 ? 2 : 1]; else if (u > 0.88) c = W[1]; else { const rib = y > 16 && y < 38 && y % 4 < 2 && u > 0.3; c = rib ? W[2] : idx(Z.gut, 1 + (u > 0.6 ? 1 : 0) + (hash(x, y >> 1, 4) > 0.8 ? 1 : 0)); } img.px(x, top + y, c); } }
+  for (let y = 4; y < HP - 4; y += 3) img.px(px0 + 7, top + y, W[2]);
   for (let y = 0; y < 5; y++) { img.px(px0 - 1, top - 2 + y, Lt[3]); img.px(px0, top - 2 + y, Lt[4]); }
-  // a ham on a hook and a loop of sausages
-  ham(img, 78, 29, { h: 36, w: 9, R: Wd, b: 2 });
-  for (const [x, y0, n] of [[104, 29, 5], [112, 29, 4]]) { for (let k = 0; k < n; k++) { const y = y0 + k * 9; for (let j = 0; j < 9; j++) for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 3, v = (j - 4) / 4.5; if (u * u + v * v * v * v > 1) continue; img.px(x + i, y + j, idx(CP, 1 + (u > 0.3 ? 2 : u > -0.2 ? 1 : 0))); } img.px(x + 2, y + 9, Lt[3]); } }
-  // the table: a four-plank butcher's top stained red, thick legs, a low shelf with a blood pail
-  block(img, 14, 90, 122, 8, Wd, 3, { hi: 1 }); for (let x = 16; x < 136; x++) { img.px(x, 91, hash(x >> 2, 3) > 0.6 ? CP[1] : Wd[4]); } img.hline(14, 135, 90, Wd[5]); for (let x = 30; x < 135; x += 24) { img.px(x, 94, Wd[1]); img.px(x, 95, Wd[1]); }
-  for (const x of [20, 118]) { postV(img, x, 98, 8, 28, Wd, 3); } block(img, 20, 118, 106, 4, Wd, 2);
-  staved(img, 60, 108, 133, 9, 8, { hoops: [0.12, 0.8], seed: 9, N: 5 }); for (let x = 52; x < 68; x++) img.px(x, 108, CP[2]);
-  // a cleaver in the block, a boning knife, a saw: on the table
-  block(img, 76, 82, 24, 8, Wd, 4); for (let x = 77; x < 99; x += 4) img.px(x, 84, Wd[2]);
-  for (let j = 0; j < 12; j++) for (let i = 0; i < 14; i++) img.px(82 + i, 70 + j, j > 9 ? I[1] : I[3 + (j < 2 ? 2 : j < 5 ? 1 : 0)]); img.px(86, 74, DP[0]); img.px(87, 74, DP[0]); block(img, 96, 72, 14, 4, Wd, 3); img.hline(96, 109, 72, Wd[5]); img.px(100, 73, I[5]); img.px(106, 73, I[5]);
-  for (let x = 22; x < 56; x++) { img.px(x, 88, I[4]); img.px(x, 89, I[2]); } block(img, 56, 84, 8, 5, Wd, 4);   // a knife laid on the table
-  // the tool board on the left post: three cleavers and a bow saw
+  // a ham and strings of sausages
+  ham(img, 78, 28, { h: 30, w: 8, R: Wd, b: 2, cloth: true });
+  for (const [x, y0, n] of [[104, 29, 3], [112, 29, 3]]) { for (let k = 0; k < n; k++) { const y = y0 + k * 9; for (let j = 0; j < 9; j++) for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 3, v = (j - 4) / 4.5; if (u * u + v * v * v * v > 1) continue; img.px(x + i, y + j, idx(CP, 1 + (u > 0.3 ? 2 : u > -0.2 ? 1 : 0))); } img.px(x + 2, y + 9, Lt[3]); } }
+  // the table: top at belt height (40), four stained planks, thick legs, a low shelf and a pail
+  const TY = F - 40;
+  block(img, 14, TY, 122, 8, Wd, 3, { hi: 1 }); for (let x = 16; x < 136; x++) { img.px(x, TY + 1, hash(x >> 2, 3) > 0.6 ? CP[1] : Wd[4]); } img.hline(14, 135, TY, Wd[5]); for (let x = 30; x < 135; x += 24) { img.px(x, TY + 4, Wd[1]); img.px(x, TY + 5, Wd[1]); }
+  for (const x of [20, 118]) postV(img, x, TY + 8, 8, 32, Wd, 3); block(img, 20, F - 16, 106, 4, Wd, 2);
+  staved(img, 60, F - 24, F, 9, 8, { hoops: [0.12, 0.8], seed: 9, N: 5 }); for (let x = 52; x < 68; x++) img.px(x, F - 24, E.glassV[1]);
+  // a cleaver stuck in a block on the table, a saw-handled knife laid down
+  block(img, 76, TY - 8, 24, 8, Wd, 4); for (let x = 77; x < 99; x += 4) img.px(x, TY - 6, Wd[2]);
+  for (let j = 0; j < 12; j++) for (let i = 0; i < 14; i++) img.px(82 + i, TY - 20 + j, j > 9 ? I[1] : I[3 + (j < 2 ? 2 : j < 5 ? 1 : 0)]); img.px(86, TY - 16, DP[0]); img.px(87, TY - 16, DP[0]); block(img, 96, TY - 18, 14, 4, Wd, 3); img.hline(96, 109, TY - 18, Wd[5]);
+  for (let x = 22; x < 56; x++) { img.px(x, TY - 2, I[4]); img.px(x, TY - 1, I[2]); } block(img, 56, TY - 6, 8, 5, Wd, 4);
+  // the tool board on the left post (its foot more than 84 px up)
   block(img, 12, 40, 26, 40, Wd, 3, { hi: 1 }); for (let k = 0; k < 3; k++) { const y = 46 + k * 11; for (let j = 0; j < 8; j++) for (let i = 0; i < 12; i++) img.px(14 + i, y + j, I[3 + (j < 2 ? 2 : j < 4 ? 1 : 0)]); block(img, 25, y + 2, 10, 3, Wd, 3); img.px(17, y + 3, DP[0]); }
   return done(img);
 }
@@ -131,9 +134,10 @@ function wineAlcove() {
   // a bottle base at each diamond centre: dark green disc, a lit crescent upper right, a punt
   for (let r = 0; r < 12; r++) for (let c = 0; c < 10; c++) { const cx = ax0 + 11 * c + (r % 2 ? 11 : 0), cyy = 8 + 11 * r + 5;
     if (!(inside(cx - 3, cyy - 3) && inside(cx + 3, cyy + 3) && inside(cx - 3, cyy + 3) && inside(cx + 3, cyy - 3))) continue; if (hash(c, r, 5) > 0.93) continue;
-    const gl = hash(c, r, 8) > 0.88 ? CP : GS;
-    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i, j); if (d > 4.2 || !inside(cx + i, cyy + j)) continue; const l = (i - j) / (d * 1.4 + 0.01); img.px(cx + i, cyy + j, d > 3.4 ? idx(gl, 1) : d < 1.2 ? idx(gl, 1) : idx(gl, 2 + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0) + (d < 2.4 && l > 0.3 ? 1 : 0))); }
-    img.px(cx + 2, cyy - 2, gl === GS ? GS[5] : CP[5]); }
+    const gl = hash(c, r, 8) > 0.8 ? CP : GS, nk = hash(c, r, 11) > 0.93;
+    if (nk) { for (let k = 0; k < 7; k++) { const x = cx - 1 + (k >> 1), y = cyy + 2 - k; img.px(x, y, GS[1 + (k > 2 ? 0 : 1)]); img.px(x + 1, y, GS[1]); } for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.hypot(i, j) < 2.6) img.px(cx + 3 + i, cyy - 5 + j, Math.hypot(i, j) > 1.8 ? GS[0] : Ea[2 + (i > 0 && j < 0 ? 1 : 0)]); continue; }
+    const rim = gl === CP ? CP[0] : GS[0], mid = gl === CP ? CP[1] : GS[1], lit = gl === CP ? CP[2] : GS[2];
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i, j); if (d > 4.2 || !inside(cx + i, cyy + j)) continue; const l = (i - j) / (d * 1.4 + 0.01); img.px(cx + i, cyy + j, d > 3.5 ? rim : d < 1.3 ? rim : (l > 0.55 && d > 1.8 && d < 3.1 ? lit : mid)); } }
   // an iron rail across the front of the lower bins and the stone sill
   for (let x = ax0; x < ax1; x++) { img.px(x, sill - 1, HL[6]); img.px(x, sill, HL[5]); img.px(x, sill + 1, HL[3]); } for (let x = ax0 - 5; x < ax1 + 5; x++) { img.px(x, sill + 2, HL[4]); img.px(x, sill + 3, HL[2]); }
   block(img, 0, 126, W0, 6, HL, 4); for (let x = 0; x < W0; x += 20) img.px(x, 128, HL[2]);
