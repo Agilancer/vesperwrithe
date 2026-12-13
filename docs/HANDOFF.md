@@ -1470,3 +1470,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **boneyards** — ChatGPT review. Mounted the skull racks on iron uprights and quieted distant ivory. Place the brighter shelves in front.
 * **wharf** — ChatGPT review. Replaced overhead water streams with slung cables and cleats. Align the cargo hoist with the dock.
 * **tanners** — ChatGPT review. Stretched a shaped hide between laced uprights and grounded the masonry. Place the frame at wall height.
+* **magesrise** — ChatGPT review. Set a diamond rune across divided violet glass. Use the dimmer panes at depth.

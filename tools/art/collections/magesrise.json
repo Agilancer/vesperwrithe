@@ -20,5 +20,7 @@
   "family": "royal",
   "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/ice glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt books/wood grille/iron shards/marble",
   "revision": "cyan-spines",
-  "focus": "books"
+  "focus": "books",
+  "review": "magesrise",
+  "detailPass": true
 }
