@@ -1,5 +1,5 @@
 // Keep scenery, part A: the household's standing small things (a knee to a man high), each with its own use.
-import { Img, Shape, render, stamp, sphere, chainV, cord, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, DP, BR, HL, GB, BN, VD, GG, SK, OL, done, bx, cy, cH, ba, fl, mk, paint, postV, beamH, rod, ln, ringF, cloth, bellS, peg, tassel, nail, hoop, turned, block, planks, rivets, woven } from './_scenery_kit.mjs';
+import { GS, Img, Shape, render, stamp, sphere, chainV, cord, idx, hash, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, DP, BR, HL, GB, BN, VD, GG, SK, OL, done, bx, cy, cH, ba, fl, mk, paint, postV, beamH, rod, ln, ringF, cloth, bellS, peg, tassel, nail, hoop, turned, block, planks, rivets, woven } from './_scenery_kit.mjs';
 
 // a servant's tray stand: a folding trestle (X legs), a tray with a pewter flagon, two bronze goblets and a loaf
 function trayStand() {
