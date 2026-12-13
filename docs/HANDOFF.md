@@ -1481,3 +1481,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **woods1** — ChatGPT review. Added wheat ears along the bank and seated the lintel on capped posts. Keep the field edge open.
 * **woods2** — ChatGPT review. Spread broad oak crowns over forked trunks and stacked cut logs along alternating banks. Allow room for the canopy.
 * **woods3** — ChatGPT review. Lowered willow fronds toward a rippled waterline and planted reeds along the bank. Align ripples with the water.
+* **woods4** — ChatGPT review. Hung a loop beneath the braced crosspiece and stripped foliage from the forked trees. Leave space around the loop.
