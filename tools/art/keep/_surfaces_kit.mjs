@@ -128,3 +128,24 @@ export function wear(im, blocks, o = {}) {
 }
 // vertical runs of damp / soot: a stripe d wide from (x, y) down len, one step darker (a cluster, wavering by whole pixels)
 export function drip(im, x, y, len, d = 2, s = -1, wob = 0) { for (let j = 0; j < len; j++) { const k = wob && j > len * 0.4 && j % 5 === 4 ? 1 : 0; for (let i = 0; i < d; i++) shift(im, x + i + k, y + j, s); } }
+
+// Shade a mask of inlay / paint into bevelled metal: lit on its top and east edges, shaded on its foot and west. mask(x, y) -> bool on the torus.
+export function inlay(im, mask, R, o = {}) {
+  const hi = o.hi ?? 3, mid = o.mid ?? 2, lo = o.lo ?? 1;
+  const m = new Uint8Array(64 * 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) m[y * 64 + x] = mask(x, y) ? 1 : 0;
+  const g = (x, y) => m[M(y) * 64 + M(x)];
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { if (!g(x, y)) continue; P(im, x, y, R[!g(x, y - 1) || !g(x + 1, y) ? hi : !g(x, y + 1) || !g(x - 1, y) ? lo : mid]); }
+}
+// a wandering 1 px vein from (x, y), n steps: heading drifts by whole pixels, straight runs of 2 to 5
+export function vein(im, x, y, n, seed, c, hd = 0) {
+  const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]; let cx = x, cy = y, k = 0;
+  while (k < n) { const run = 2 + Math.floor(hash(k, seed, 3) * 4), [dx, dy] = dirs[((hd % 8) + 8) % 8]; for (let r = 0; r < run && k < n; r++, k++) { cx += dx; cy += dy; P(im, cx, cy, typeof c === 'function' ? c(k) : c); } hd += hash(k, seed, 4) < 0.5 ? -1 : hash(k, seed, 5) < 0.5 ? 0 : 1; }
+}
+
+// a clump of straw or rushes: n parallel strands of length L lying along angle a, two px apart across, each a clean straight run
+export function clump(im, x, y, a, n, L, cols, seed = 1) {
+  const dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
+  for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * 2.2 + (hash(k, seed, 2) - 0.5), l = L - 1 + Math.floor(hash(k, seed, 3) * 4), sh = (hash(k, seed, 4) - 0.5) * 5, aa = a + (hash(k, seed, 5) - 0.5) * 0.22;
+    const sx = x + nx * off + dx * sh, sy = y + ny * off + dy * sh, ex = sx + Math.cos(aa) * l, ey = sy + Math.sin(aa) * l;
+    line(im, sx, sy, ex, ey, cols[k % cols.length]); }
+}

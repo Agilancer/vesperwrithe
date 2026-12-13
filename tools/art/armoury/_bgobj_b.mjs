@@ -1,17 +1,19 @@
-// bgobj batch B: banners, glass, the portcullis arch, polearms, the bellows, the water-wheel.
-import { Img, Shape, render, sphere, chainV, chainS, cord, planks, bellG, flame, idx, hash, E, Z, HP, bricks, bar, ring, wheel, rivets, rivet, cloth, swallow, pennant, wall, glow, bigBell, done, fin, dim, box, cyl, cylH, ball, flat, roundIn, lancetIn, fillIn, Wd, I, St, Dp, S, CP, G, Lt, Hm, Rg, Ea, WX, FL, Hh, Bn, GL, OL } from './_bgobj_kit.mjs';
+// bgobj batch B (round 2, real size against Straker): the banner wall, the great window (praised, untouched), the arch with its portcullis,
+// the polearm rack, the bellows at its hearth, the water-wheel in its pit.
+import { Img, Shape, render, sphere, chainV, chainS, cord, planks, bellG, flame, idx, hash, dn, up, E, Z, HP, bricks, bar, ring, wheel, rivets, rivet, cloth, swallow, pennant, wall, glow, bigBell, done, fin, dim, box, cyl, cylH, ball, flat, roundIn, lancetIn, fillIn, Wd, I, St, Dp, S, CP, G, Lt, Hm, Rg, Ea, WX, FL, Hh, Bn, GL, OL, masonry, voussoirs, lancetT, sword, bracket, nail, flag } from './_bgobj_kit.mjs';
 
-// a wall of hanging banners: the Company's colours and its allies', each cut differently, on one iron rod
+// a wall of hanging banners, 90 to 130 px long, each on its own leather loops from one iron rod that rests in wall brackets
 function bannerWall() {
-  const W = 370, H = 260, img = new Img(W, H);
-  const bell = (i, x, y, w, h) => bigBell(i, x + w / 2, y + 22, 30, G, 3);
-  const chev = (i, x, y, w, h) => { for (let k = 0; k < 3; k++) for (let d = -1; d <= 1; d += 2) bar(i, x + w / 2, y + 38 + k * 14, x + (d > 0 ? w - 3 : 3), y + 24 + k * 14, 3, G, 3, { ext: 0 }); };
-  const bands = (i, x, y, w, h) => { for (const f of [0.3, 0.45, 0.6]) bar(i, x + 2, y + h * f, x + w - 2, y + h * f, 4, G, 2, { ext: 0 }); };
-  const diamond = (i, x, y, w, h) => { const cx = x + w / 2, cy = y + 56, r = w / 2 - 4; i.poly([[cx, cy - r - 8], [cx + r, cy], [cx, cy + r + 8], [cx - r, cy]], G[2]); i.poly([[cx, cy - r + 1], [cx + r - 7, cy], [cx, cy + r - 1], [cx - r + 7, cy]], idx(CP, 2)); sphere(i, cx, cy, 5, G, 3); };
-  const cross = (i, x, y, w, h) => { bar(i, x + w / 2, y + 12, x + w / 2, y + h - 30, 6, G, 3, { ext: 0 }); bar(i, x + 6, y + 56, x + w - 6, y + 56, 6, G, 3, { ext: 0 }); };
-  const list = [[10, 44, 176, CP, 2, swallow, bell], [62, 30, 224, E.glass, 1, pennant, bands], [100, 56, 150, CP, 1, null, chev], [164, 42, 206, G, 1, swallow, null], [214, 52, 168, Z.shroud, 1, null, diamond], [274, 34, 236, CP, 2, pennant, null], [316, 44, 140, Z.ragB, 2, swallow, cross]];
-  for (const [x, w, h, R, b, shape, emb] of list) { cloth(img, x, 16, w, h, R, b, { shape: shape || ((i, j, w, h) => !(j > h - 6 && (i + j) % 6 < 3)), fold: 6 + (x % 3), seed: x, emb: emb ? (i, xx, yy, ww, hh) => emb(i, xx, yy, ww, hh) : null }); if (R === G) for (const f of [0.35, 0.5]) for (let i = 4; i < w - 4; i++) img.px(x + i, 16 + Math.round(h * f), CP[3]); for (let i = 3; i < w - 3; i += 6) bar(img, x + i, 12, x + i, 20, 2, Lt, 3); }
-  bar(img, 2, 12, 368, 12, 6, I, 3, { ext: 1 }); sphere(img, 4, 12, 6, I, 3); sphere(img, 366, 12, 6, I, 3); chainV(img, 52, 0, 10); chainV(img, 318, 0, 10);
+  const W = 252, H = 150, img = new Img(W, H);
+  const bell = (i, x, y, w, h) => bigBell(i, x + w / 2, y + 14, 18, G, 3);
+  const chev = (i, x, y, w, h) => { for (let k = 0; k < 3; k++) for (let d = -1; d <= 1; d += 2) bar(i, x + w / 2, y + 30 + k * 9, x + (d > 0 ? w - 3 : 3), y + 22 + k * 9, 2, G, 3, { ext: 0 }); };
+  const bands = (i, x, y, w, h) => { for (const f of [0.3, 0.45, 0.6]) bar(i, x + 2, y + h * f, x + w - 2, y + h * f, 3, G, 2, { ext: 0 }); };
+  const diamond = (i, x, y, w, h) => { const cx = x + w / 2, cy = y + 36, r = w / 2 - 4; i.poly([[cx, cy - r - 5], [cx + r, cy], [cx, cy + r + 5], [cx - r, cy]], G[2]); i.poly([[cx, cy - r + 1], [cx + r - 4, cy], [cx, cy + r - 1], [cx - r + 4, cy]], idx(CP, 2)); sphere(i, cx, cy, 3, G, 3); };
+  const cross = (i, x, y, w, h) => { bar(i, x + w / 2, y + 8, x + w / 2, y + h - 18, 4, G, 3, { ext: 0 }); bar(i, x + 4, y + 34, x + w - 4, y + 34, 4, G, 3, { ext: 0 }); };
+  const list = [[8, 28, 112, CP, 2, swallow, bell], [42, 22, 128, E.glass, 1, pennant, bands], [70, 32, 92, CP, 1, null, chev], [108, 26, 120, G, 1, swallow, null], [140, 30, 100, Z.shroud, 1, null, diamond], [176, 24, 126, CP, 2, pennant, null], [206, 30, 96, Z.ragB, 2, swallow, cross]];
+  for (const [x, w, h, R, b, shape, emb] of list) { cloth(img, x, 18, w, h, R, b, { shape: shape || ((i, j, w, h) => !(j > h - 4 && (i + j) % 6 < 3)), fold: 5 + (x % 3), seed: x, emb: emb ? (i, xx, yy, ww, hh) => emb(i, xx, yy, ww, hh) : null }); if (R === G) for (const f of [0.35, 0.5]) for (let i = 3; i < w - 3; i++) img.px(x + i, 18 + Math.round(h * f), CP[3]); for (let i = 3; i < w - 2; i += 6) bar(img, x + i, 12, x + i, 20, 2, Lt, 3, { ext: 0 }); }
+  bar(img, 6, 12, 246, 12, 5, I, 3, { ext: 1 }); sphere(img, 5, 12, 4, I, 3); sphere(img, 247, 12, 4, I, 3);
+  bracket(img, 4, 15, 1); bracket(img, 248, 15, -1); for (const gx of [38, 66, 136, 172, 202]) bracket(img, gx, 15, 1);
   return done(img, 1);
 }
 // the great hall window: a lancet in leaded glass, red and gold panes, the bell crest in its rose
@@ -31,97 +33,108 @@ function greatWindow() {
   for (const y of [150, 236]) for (let x = 24; x < 146; x++) if (img.a(x, y - 3) && (img.get(x, y - 3) !== St[3])) img.px(x, y - 3, I[1]);
   return done(img);
 }
-// a stone arch with the portcullis half raised, chains running up into the wall
+// an arch with the portcullis half raised: a ring of voussoirs round a 120 px gate, the grid with pointed teeth hung over the passage, chains in their slots, a machicolation course on corbels that spring from the wall
 function portcullis() {
-  const W = 310, H = 320, cx = 155, img = new Img(W, H), sy = 160, hw = 100;
-  const op = (x, y) => y >= 56 && roundIn(cx, sy, hw)(x, y), outerArch = roundIn(cx, sy, hw + 38);
-  fillIn(img, (x, y) => (y >= 20 && (y > sy ? x < cx + hw + 38 && x > cx - hw - 38 : outerArch(x, y))) || (y > 40 && (x < 52 || x > W - 52)), (x, y) => { const k = Math.floor((y + (x < cx ? 0 : 6)) / 13); return idx(St, 3 + (hash(Math.floor((x + (k % 2) * 13) / 26), k, 4) > 0.86 ? 1 : 0) + ((y % 13) === 0 ? 1 : (y % 13) === 12 || (x + (k % 2) * 13) % 26 === 25 ? -1.5 : 0)); }, 0, H);
-  for (let y = 0; y < 20; y++) { }
-  for (let x = 14; x < W - 6; x += 38) { fillIn(img, () => true, (xx, yy) => idx(St, 3 + (yy === 0 ? 1 : xx === x + 25 ? -1 : 0)), 0, 18, x, x + 26); }
-  // voussoir joints
-  for (let k = 0; k <= 15; k++) { const a = Math.PI + (k * Math.PI) / 15; for (let r = hw; r < hw + 38; r++) img.px(Math.round(cx + Math.cos(a) * r), Math.round(sy + Math.sin(a) * r), idx(St, 1.4)); }
-  for (let a = Math.PI; a <= Math.PI * 2; a += 0.012) { img.px(Math.round(cx + Math.cos(a) * (hw + 36)), Math.round(sy + Math.sin(a) * (hw + 36)), idx(St, 4.4)); }
-  // the passage
-  // beyond the gate: a far wall of dark blocks, a smaller lit arch, a flagged floor running back
-  fillIn(img, op, (x, y) => { const k = Math.floor(y / 12); return idx(St, 1 + (y % 12 === 11 || (x + (k % 2) * 11) % 22 === 21 ? -0.9 : 0) + (Math.abs(x - cx) < 60 ? 0.4 : 0)); }, 0, H);
-  const far = roundIn(cx, 214, 38); fillIn(img, (x, y) => y > 176 && y < 262 && far(x, y), (x, y) => idx(E.hall, 2.6 + (y > 236 ? 0.8 : 0) + (Math.hypot(x - cx, y - 240) < 22 ? 1 : 0)));
-  for (let a = Math.PI; a <= 2 * Math.PI; a += 0.03) img.px(Math.round(cx + Math.cos(a) * 38), Math.round(214 + Math.sin(a) * 38), St[4]);
-  for (let y = 262; y < H; y++) for (let x = cx - hw; x < cx + hw; x++) if (op(x, y)) { const k = Math.floor((y - 262) / 7), f = (x - cx) / (hw * (0.25 + (y - 262) / 90)); img.px(x, y, idx(St, 1.6 + (k % 2 ? 0.5 : 0) + ((y - 262) % 7 === 0 ? 0.6 : 0) + (Math.abs(f) < 0.5 ? 0.5 : 0))); }
-  // the grate: set in grooves, lifted to y = 214
-  const bot = 206; fillIn(img, op, (x, y) => { if (y > bot + (Math.abs((x - 6) % 14 - 7) < 1 ? 0 : -0) + (((x - 6) % 14 === 6 || (x - 6) % 14 === 7) ? 14 : 0)) return 0; const vx = (x - 6) % 14;
-    if (vx === 6 || vx === 7) return idx(I, 3.4 + (vx === 7 ? 1 : 0)); const hy = (y - 66) % 36; if (y > 62 && hy >= 0 && hy < 5 && y <= bot) return idx(I, 3 + (hy === 0 ? 1.4 : hy === 4 ? -1 : 0)); return 0; }, 0, H);
-  for (let x = cx - hw; x < cx + hw; x++) if ((x - 6) % 14 === 6 && op(x, bot + 14)) { img.px(x, bot + 14, I[4]); img.px(x + 1, bot + 15, I[2]); img.px(x, bot + 15, I[3]); }
-  for (let y = 66; y < bot; y += 36) for (let x = 6 + 6; x < W - 6; x += 14) if (op(x, y + 2)) img.px(x, y + 1, I[4]);
-  bar(img, cx - hw, 56, cx + hw, 56, 7, I, 2, { ext: 0 });
-  // the chains and the slot
-  for (const x of [cx - 62, cx + 62]) { img.rect(x - 7, 26, 15, 34, Dp[0]); chainV(img, x, 30, 66); }
-  bar(img, cx - 70, 52, cx + 70, 52, 4, I, 2, { ext: 0 });
+  const W = 176, H = 214, F = H - 1, cx = 88, ys = F - 78, hw = 40, img = new Img(W, H), op = roundIn(cx, ys, hw), ou = roundIn(cx, ys, hw + 14);
+  masonry(img, 0, 62, W, H, 2.4, { seed: 7, bw: 24 });
+  // the corbel course: a projecting course on stepped corbels, a parapet with merlons above it
+  for (let y = 36; y < 62; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(St, 1.6 + (x % 24 === 12 ? -0.6 : 0)));                               // the shadowed wall between the corbels
+  for (let x = 6; x < W - 10; x += 24) for (let k = 0; k < 3; k++) { const y0 = 38 + k * 8, w = 12 - k * 3; for (let y = y0; y < y0 + 8; y++) for (let xx = x + k * 1.5; xx < x + k * 1.5 + w; xx++) img.px(Math.round(xx), y, idx(St, 3.4 + (y === y0 ? 1.2 : y === y0 + 7 ? -1.4 : 0) + (xx > x + k * 1.5 + w - 3 ? 0.5 : 0))); }
+  for (let y = 24; y < 38; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(St, 3.6 + (y === 24 ? 1.4 : y === 37 ? -1.6 : 0) + (x % 22 === 21 ? -1 : 0)));
+  for (let x = 2; x < W - 6; x += 24) for (let y = 8; y < 24; y++) for (let xx = x; xx < x + 14; xx++) img.px(xx, y, idx(St, 3.4 + (y === 8 ? 1.4 : y > 21 ? -1 : 0) + (xx > x + 11 ? 0.6 : xx === x ? -0.6 : 0)));
+  // the passage beyond: a dark vault, a lit arch at the far end, a flagged floor
+  fillIn(img, op, (x, y) => idx(St, 0.6 + (Math.abs(x - cx) < 20 ? 0.5 : 0)));
+  const far = roundIn(cx, F - 40, 20); fillIn(img, (x, y) => y > F - 100 && y < F - 6 && far(x, y), (x, y) => idx(E.hall, 2.6 + (y > F - 34 ? 0.8 : 0) + (y > F - 18 ? 0.6 : 0)));
+  for (let y = F - 7; y <= F; y++) for (let x = cx - hw; x < cx + hw; x++) if (op(x, y)) img.px(x, y, idx(St, 3 + (y === F - 7 ? 1 : 0) + ((x + (y > F - 4 ? 5 : 0)) % 11 === 0 ? -1.4 : 0)));
+  // the grid, raised: bars with pointed teeth hanging below the lowest rail, set in grooves at the jambs; the teeth end 86 px over the floor
+  const gb = F - 94, bars = [];
+  for (let k = 0; k <= 9; k++) bars.push(cx - 36 + k * 8);
+  for (const y of [F - 124, F - 108, gb]) fillIn(img, op, (x, yy) => (yy >= y && yy < y + 3 ? idx(I, 3 + (yy === y ? 1.4 : yy === y + 2 ? -1 : 0)) : 0), 0, H);
+  for (const bx of bars) { fillIn(img, op, (x, y) => (y < gb + 3 && x >= bx - 1 && x <= bx + 1 ? idx(I, 3 + (x === bx + 1 ? 1.2 : x === bx - 1 ? -1 : 0)) : 0), 0, H); for (let j = 0; j < 9; j++) { const w = j < 3 ? 1 : j < 6 ? 0.6 : 0.2; for (let x = Math.round(bx - w); x <= Math.round(bx + w); x++) img.px(x, gb + 3 + j, idx(I, 3.4 + (x >= bx ? 0.8 : -0.4))); } }
+  for (const sx of [-1, 1]) bar(img, cx + sx * (hw - 1), ys - 40, cx + sx * (hw - 1), F - 7, 3, St, 0.6, { ext: 0 });                                   // the grooves
+  // the ring of voussoirs, a hood moulding, a keystone
+  voussoirs(img, ou, op, cx, ys, 13, 3.8, { x0: 0, x1: W, seed: 3 }); for (let a = Math.PI; a <= 2 * Math.PI; a += 0.01) img.px(Math.round(cx + Math.cos(a) * (hw + 14.5)), Math.round(ys + Math.sin(a) * (hw + 14.5)), idx(St, 5));
+  for (let y = ys - hw - 19; y < ys - hw + 1; y++) for (let x = cx - 5; x < cx + 5; x++) img.px(x, y, idx(St, 4.4 + (y === ys - hw - 19 ? 1 : 0) + (x === cx + 4 ? 0.4 : x === cx - 5 ? -0.8 : 0) + (x === cx ? -1 : 0)));
+  for (let y = ys - 1; y < ys + 6; y++) for (const sx of [-1, 1]) for (let x = 0; x < 20; x++) img.px(sx < 0 ? cx - hw - 20 + x : cx + hw + x, y, idx(St, 3.8 + (y === ys - 1 ? 1.2 : y === ys + 5 ? -1.6 : 0)));           // the impost blocks
+  // the chains run down into slots over the arch, to the winch loft
+  for (const sx of [-1, 1]) { const x = cx + sx * 28; img.rect(x - 4, 66, 9, 14, Dp[0]); chainV(img, x, 66, 80); img.rect(x - 4, 66, 9, 1, St[4]); }
   return done(img, 1);
 }
-// a wall of polearms, six metres tall, in a rack of oak: spear, halberd, bill, glaive, partisan, bardiche, pike
+// a rack of polearms: spear, halberd, bill, glaive, partisan, bardiche and pike, poles 110 to 130 px in an oak rack 85 px tall
 function polearmWall() {
-  const W = 310, H = 350, img = new Img(W, H); const tops = [14, 40, 22, 60, 30, 10, 48, 26, 52, 18, 38, 8, 44, 24, 58], N = 15;
-  const sh = (x, y0, y1, w = 3) => bar(img, x, y0, x, y1, w, Wd, 3, { grain: 1, seed: x, ext: 0 });
-  for (let i = 0; i < N; i++) { const x = 24 + i * 18.4 + (i % 2 ? 1 : 0), t = tops[i]; sh(Math.round(x), t + 24, H - 10, 3);
-    const k = i % 7, hx = Math.round(x), c = (R, b) => idx(R, b);
-    if (k === 0) { img.poly([[hx - 1, t + 26], [hx - 4, t + 14], [hx + 0.5, t - 2], [hx + 5, t + 14], [hx + 3, t + 26]], c(S, 2)); bar(img, hx + 0.5, t, hx + 0.5, t + 22, 1, S, 4, { ext: 0 }); }
-    else if (k === 1) { img.poly([[hx - 1, t + 10], [hx + 2, t - 6], [hx + 4, t + 10]], c(S, 3)); img.poly([[hx + 3, t + 2], [hx + 13, t + 5], [hx + 12, t + 22], [hx + 3, t + 20]], c(S, 2)); bar(img, hx + 12, t + 6, hx + 12, t + 20, 1, S, 4, { ext: 0 }); img.px(hx + 7, t + 10, I[1]); img.px(hx + 7, t + 11, I[1]); }
-    else if (k === 2) { img.poly([[hx - 1, t + 24], [hx - 2, t + 4], [hx + 2, t - 8], [hx + 4, t - 1], [hx + 8, t + 6], [hx + 5, t + 14], [hx + 3, t + 24]], c(S, 2)); bar(img, hx + 4, t + 2, hx + 7, t + 6, 1, S, 4, { ext: 0 }); }
-    else if (k === 3) { for (let j = 0; j < 32; j++) { const w2 = Math.round(Math.sin((j / 32) * Math.PI) * 4.5); for (let q = -1; q <= w2; q++) img.px(hx - 1 + q, t - 10 + j + Math.round(j * j * 0.004), c(S, q === w2 ? 4 : 2)); } }
-    else if (k === 4) { img.poly([[hx + 1, t - 14], [hx + 7, t + 6], [hx + 1, t + 24], [hx - 5, t + 6]], c(S, 2)); img.poly([[hx - 6, t + 14], [hx + 8, t + 14], [hx + 4, t + 20], [hx - 2, t + 20]], c(S, 2)); bar(img, hx + 1, t - 12, hx + 5, t + 8, 1, S, 4, { ext: 0 }); }
-    else if (k === 5) { img.poly([[hx - 2, t + 30], [hx - 12, t + 22], [hx - 14, t + 6], [hx - 6, t - 2], [hx, t + 2], [hx + 3, t + 30]], c(S, 2)); bar(img, hx - 13, t + 8, hx - 6, t - 1, 1, S, 4, { ext: 0 }); }
-    else { img.poly([[hx - 1, t + 28], [hx + 0.5, t - 12], [hx + 2, t + 28]], c(S, 3)); }
-    for (let y = t + 24; y < t + 40; y++) { img.px(hx - 1, y, c(S, 2)); img.px(hx + 1, y, c(S, 3)); }
+  const W = 150, H = 134, F = H - 1, img = new Img(W, H), N = 15, lens = [128, 112, 122, 118, 130, 110, 126, 116, 124, 112, 130, 120, 114, 126, 118];
+  for (let i = 0; i < N; i++) { const hx = Math.round(14 + i * 8.5), t = F - lens[i], k = i % 7;
+    bar(img, hx, F - 5, hx, t + 6, 2, Wd, 3, { grain: 1, seed: i, ext: 0 }); const c = (R, b) => idx(R, b);
+    if (k === 0) { img.poly([[hx - 1, t + 9], [hx - 2.6, t + 4], [hx + 0.5, t - 4], [hx + 3.2, t + 4], [hx + 2, t + 9]], c(S, 2.2)); bar(img, hx + 0.5, t - 2, hx + 0.5, t + 7, 1, S, 4, { ext: 0 }); }
+    else if (k === 1) { img.poly([[hx - 0.4, t + 4], [hx + 0.5, t - 5], [hx + 1.6, t + 4]], c(S, 3)); img.poly([[hx + 1.6, t + 1], [hx + 7, t + 2], [hx + 7, t + 10], [hx + 1.6, t + 8]], c(S, 2.4)); bar(img, hx + 7, t + 3, hx + 7, t + 9, 1, S, 4.2, { ext: 0 }); img.poly([[hx - 0.4, t + 3], [hx - 4.5, t + 5], [hx - 0.4, t + 7]], c(S, 2)); }
+    else if (k === 2) { img.poly([[hx - 1.4, t + 11], [hx - 2, t + 2], [hx, t - 6], [hx + 2.4, t - 2], [hx + 4.6, t + 2], [hx + 3, t + 5], [hx + 2, t + 11]], c(S, 2.2)); bar(img, hx + 3, t - 1, hx + 4, t + 3, 1, S, 4, { ext: 0 }); }
+    else if (k === 3) { for (let j = 0; j < 18; j++) { const w2 = Math.round(Math.sin((j / 18) * Math.PI) * 2.6); for (let q = -1; q <= w2; q++) img.px(hx - 1 + q + Math.round(j * j * 0.004), t - 6 + j, c(S, q === w2 ? 4 : 2.2)); } }
+    else if (k === 4) { img.poly([[hx + 0.5, t - 8], [hx + 4, t + 1], [hx + 0.5, t + 10], [hx - 3, t + 1]], c(S, 2.2)); img.poly([[hx - 4, t + 6], [hx + 5, t + 6], [hx + 2.4, t + 10], [hx - 1.4, t + 10]], c(S, 2.4)); bar(img, hx + 0.5, t - 6, hx + 3, t + 4, 1, S, 4, { ext: 0 }); }
+    else if (k === 5) { img.poly([[hx - 1, t + 15], [hx - 8, t + 11], [hx - 9, t + 2], [hx - 4, t - 3], [hx, t - 1], [hx + 1, t + 15]], c(S, 2.2)); bar(img, hx - 8, t + 3, hx - 4, t - 2, 1, S, 4, { ext: 0 }); }
+    else { img.poly([[hx - 1.2, t + 8], [hx + 0.4, t - 6], [hx + 2, t + 8]], c(S, 3)); }
+    for (let y = t + 10; y < t + 18; y++) { img.px(hx - 1, y, c(S, 2)); img.px(hx + 1, y, c(S, 3)); }                                             // langets down the shaft
   }
-  bar(img, 6, 120, 304, 120, 8, Wd, 3, { grain: 1 }); bar(img, 6, 246, 304, 246, 8, Wd, 3, { grain: 1 }); bar(img, 8, 70, 8, H - 2, 10, Wd, 2, { grain: 1 }); bar(img, 302, 70, 302, H - 2, 10, Wd, 3, { grain: 1 });
-  bar(img, 0, H - 10, 310, H - 10, 10, Wd, 2, { grain: 1 }); rivets(img, [[8, 116], [302, 116], [8, 242], [302, 242], [8, 76], [302, 76]]);
-  for (let x = 20; x < 296; x += 38) { bar(img, x, 116, x, 124, 3, I, 3, { ext: 0 }); bar(img, x, 242, x, 250, 3, I, 3, { ext: 0 }); }
+  // the oak rack: two posts, two rails the poles lean on (the rails cut in front of them), a slotted sill
+  planks(img, 2, F - 5, 146, 6, Wd, 2, { bh: 6, seed: 2 }); for (let i = 0; i < N; i++) img.rect(Math.round(14 + i * 8.5) - 1, F - 5, 3, 2, OL);
+  for (const y of [F - 28, F - 64]) { bar(img, 3, y, 147, y, 4, Wd, 3, { grain: 1, seed: y }); for (let i = 0; i < N; i++) img.px(Math.round(14 + i * 8.5), y - 2, OL); for (let x = 12; x < 144; x += 26) bar(img, x, y - 2, x, y + 2, 2, I, 3, { ext: 0 }); }
+  for (const x of [5, 145]) { bar(img, x, F, x, F - 85, 6, Wd, x < 70 ? 2.6 : 3, { grain: 1, seed: x }); img.poly([[x - 3, F - 85], [x + 3, F - 85], [x + 2, F - 88], [x - 2, F - 88]], Wd[4]); rivets(img, [[x - 1, F - 29], [x - 1, F - 65]]); }
   return done(img, 1);
 }
-// a giant bellows on its stone bench: pleated leather between boards, a counterweighted lever, the nozzle into a glowing tuyere
+// a smith's bellows at its forge: the boards hinged at the nozzle end, the upper board lifted by a counterweighted lever, the pipe through the forge back into the fire on coals; the nozzle is 37 px over the floor
 function bellows() {
-  const W = 316, H = 216, img = new Img(W, H);
-  bricks(img, 20, 176, 250, 216, St, 2, { bw: 26, bh: 13, seed: 3 }); bar(img, 14, 176, 256, 176, 5, St, 4, { ext: 0 });
-  bricks(img, 262, 108, 316, 216, St, 2, { bw: 22, bh: 12, seed: 9 }); bar(img, 258, 108, 316, 108, 5, St, 4, { ext: 0 });
-  img.rect(268, 130, 48, 18, Ea[0]); for (let y = 132; y < 146; y++) for (let x = 270; x < 316; x++) { const d = Math.hypot((x - 316) / 46, (y - 139) / 8); if (d < 1) img.px(x, y, idx(FL, d < 0.3 ? 4 : d < 0.55 ? 3 : d < 0.8 ? 2 : 1)); }
-  bar(img, 40, 168, 214, 168, 10, Wd, 2, { grain: 1, seed: 4 });
-  const hx = 44, hy = 162, ux = 214, uy = 96;                                                       // the hinge, the upper board's tip
-  img.poly([[hx, hy], [ux, uy + 4], [212, 164]], idx(Lt, 1.6));
-  for (let k = 0; k < 5; k++) { const a0 = k / 5, a1 = (k + 1) / 5; img.poly([[hx, hy], [212, uy + 4 + (164 - uy - 4) * a0], [212, uy + 4 + (164 - uy - 4) * a1]], idx(Lt, k % 2 ? 2.4 : 1.2)); }
-  for (let k = 1; k < 5; k++) bar(img, hx, hy, 212, uy + 4 + (164 - uy - 4) * (k / 5), 1, Lt, 0, { ext: 0 });
-  bar(img, 40, 156, 216, 92, 10, Wd, 3, { grain: 1, seed: 8 }); bar(img, 38, 160, 46, 160, 6, I, 3);
-  bar(img, 212, 160, 266, 146, 10, I, 2, { ext: 0 }); bar(img, 262, 138, 262, 156, 12, I, 3, { ext: 0 }); rivets(img, [[262, 140], [262, 150], [212, 150]]);
-  // the lever, post and counterweight
-  bar(img, 232, 28, 232, 176, 9, Wd, 2, { grain: 1 }); bar(img, 46, 34, 292, 18, 8, Wd, 3, { grain: 1, seed: 6 }); bar(img, 220, 104, 232, 40, 5, Wd, 2); bar(img, 244, 104, 232, 40, 5, Wd, 2);
-  sphere(img, 232, 26, 7, I, 3); cord(img, 214, 94, 62, 40, Rg, 2, 4); sphere(img, 50, 56, 14, Lt, 2); bar(img, 50, 40, 50, 52, 3, Rg, 2); for (let k = 0; k < 3; k++) img.px(44 + k * 5, 52, Lt[4]);
-  chainV(img, 288, 18, 84); sphere(img, 288, 92, 6, I, 3); bar(img, 200, 176, 200, 168, 4, Wd, 1);
-  glow(img, 316, 139, 60, 40, 3); return done(img, 1);
+  const W = 184, H = 104, F = H - 1, img = new Img(W, H), ny = F - 37, hx = 92;
+  // the hearth: a stone block with its lip 34 px up, the forge back wall left of the fire, coals heaped on top
+  bricks(img, 100, F - 34, 180, H, St, 2.4, { bw: 20, bh: 8, seed: 3, mortar: 1.5 }); bar(img, 98, F - 34, 182, F - 34, 3, St, 4.6, { ext: 0 });
+  bricks(img, 100, F - 62, 118, F - 34, St, 2.6, { bw: 18, bh: 8, seed: 5 }); bar(img, 99, F - 62, 119, F - 62, 2, St, 4.4, { ext: 0 });
+  for (let y = F - 40; y < F - 34; y++) for (let x = 122; x < 176; x++) { const m = 1 - Math.abs(x - 149) / 27, h2 = Math.round(m * 7); if (y > F - 34 - h2 - 1) img.px(x, y, idx(Ea, 1 + ((x * 3 + y * 5) % 7 === 0 ? 1 : 0))); }
+  const coal = [[126, 3], [133, 6], [140, 8], [147, 9], [155, 7], [162, 5], [169, 3]]; for (const [x, h] of coal) for (let j = 0; j < h; j++) for (let i = 0; i < 6; i++) { const e = hash((x + i) >> 1, j >> 1, 7); img.px(x - 2 + i, F - 35 - j, e > 0.62 ? idx(FL, 1 + (j > h - 3 ? 1.4 : 0) + (e > 0.86 ? 1 : 0)) : idx(Ea, 1 + (e < 0.3 ? 1 : 0) + (j > h - 3 ? 1 : 0))); }
+  for (const [x, h] of [[135, 10], [147, 16], [158, 12], [168, 7]]) flame(img, x, F - 40, h, FL);
+  // the bellows: lower board on two trestles, hinge and pipe at the right; the leather gusset pleated; the upper board rises to the left
+  const lby = F - 30; bar(img, 18, F - 30, 90, F - 30, 4, Wd, 2.6, { grain: 1, seed: 4, ext: 0 });
+  for (const x of [26, 80]) { bar(img, x, F - 28, x, F, 5, Wd, 2.4, { grain: 1 }); } bar(img, 26, F - 12, 80, F - 12, 3, Wd, 2.6, { grain: 1, ext: 0 }); bar(img, 22, F - 28, 84, F - 28, 3, Wd, 3, { ext: 0 });
+  const topL = [18, F - 58], hn = [hx, F - 34]; img.poly([[18, lby], [hn[0], hn[1]], [topL[0], topL[1] + 3]], idx(Lt, 2));
+  for (let k = 0; k < 6; k++) { const a0 = k / 6, a1 = (k + 1) / 6, y0 = lby + 3 * (1 - a0) - (lby - topL[1] - 3) * a0 * 0, ya = (yy) => yy; img.poly([[hn[0], hn[1]], [18, topL[1] + 3 + (lby - topL[1] - 3) * a0], [18, topL[1] + 3 + (lby - topL[1] - 3) * a1]], idx(Lt, k % 2 ? 2.6 : 1.4)); }
+  for (let k = 1; k < 6; k++) bar(img, hn[0], hn[1], 18, topL[1] + 3 + (lby - topL[1] - 3) * (k / 6), 1, Lt, 0, { ext: 0 });
+  bar(img, 18, F - 60, hx + 2, F - 35, 4, Wd, 3, { grain: 1, seed: 8, ext: 0 }); bar(img, 14, F - 31, 20, F - 31, 5, I, 3, { ext: 0 }); bar(img, 14, F - 61, 20, F - 61, 4, I, 3, { ext: 0 }); rivets(img, [[16, F - 32], [16, F - 62]]);
+  bar(img, hx + 2, ny + 0, 98, ny, 4, I, 2.6, { ext: 0 }); bar(img, hx, F - 34, hx, F - 30, 6, I, 3, { ext: 0 }); bar(img, 98, ny, 120, ny, 3, I, 3, { ext: 0 }); bar(img, 118, ny - 2, 122, ny - 2, 2, I, 4, { ext: 0 }); bar(img, 118, ny + 2, 122, ny + 2, 2, I, 2, { ext: 0 });          // the nozzle and the tuyere pipe through the back
+  // the lever: a post, a beam on its top, a rope to the upper board's tip, a counterweight sack at the other end
+  bar(img, 52, F, 52, F - 92, 6, Wd, 2.6, { grain: 1, seed: 6 }); bar(img, 14, F - 92, 96, F - 92, 5, Wd, 3, { grain: 1, seed: 9, ext: 0 }); sphere(img, 52, F - 92, 3, I, 3.4);
+  bar(img, 44, F - 86, 52, F - 78, 3, Wd, 2.4, { ext: 0 }); bar(img, 60, F - 86, 52, F - 78, 3, Wd, 2.4, { ext: 0 });
+  cord(img, 17, F - 90, 17, F - 62, Rg, 2.4, 0); sphere(img, 17, F - 61, 2, I, 3);
+  cord(img, 94, F - 90, 94, F - 80, Rg, 2.4, 0); sphere(img, 94, F - 72, 8, Lt, 2.4); bar(img, 91, F - 79, 97, F - 79, 2, Rg, 2, { ext: 0 });
+  glow(img, 150, F - 46, 44, 32, 2);
+  return done(img, 1);
 }
-// the water-wheel: buckets on its rim, the chain off its axle to the hoist, the quench trough beside it
+// the water-wheel in a built-up pit: an overshot wheel seen along its axle, a leat on trestles pouring on its top, the axle on an A-frame, the wheel dipping into the tail-water
 function waterwheel() {
-  const W = 330, H = 290, cx = 124, cy = 138, img = new Img(W, H);
-  fillIn(img, (x, y) => y > 234 && x < 232, (x, y) => idx(E.water, 1 + (y > 244 ? 1 : 0) + (((x >> 3) + (y >> 1)) % 7 === 0 ? 1 : 0) + (y === 235 ? 1 : 0)));
-  for (let k = 0; k < 14; k++) { const a = (k * Math.PI * 2) / 14 + 0.1; bar(img, cx + Math.cos(a) * 96, cy + Math.sin(a) * 96, cx + Math.cos(a) * 114, cy + Math.sin(a) * 114, 6, Wd, 2, { grain: 1 }); }
-  for (let k = 0; k < 14; k++) { const a = (k * Math.PI * 2) / 14 + 0.1; bar(img, cx, cy, cx + Math.cos(a) * 98, cy + Math.sin(a) * 98, 5, Wd, 3, { grain: 1, seed: k }); }
-  ring(img, cx, cy, 94, 100, Wd, 3, { grain: 1 }); ring(img, cx, cy, 100, 104, I, 3); ring(img, cx, cy, 82, 86, Wd, 2); ring(img, cx, cy, 0, 16, Wd, 3); ring(img, cx, cy, 11, 16, I, 3); sphere(img, cx, cy, 8, I, 3);
-  // the cog and the chain
-  ring(img, cx, cy, 20, 28, I, 3); for (let k = 0; k < 12; k++) { const a = (k * Math.PI * 2) / 12; bar(img, cx + Math.cos(a) * 28, cy + Math.sin(a) * 28, cx + Math.cos(a) * 33, cy + Math.sin(a) * 33, 4, I, 3, { ext: 0 }); }
-  const px_ = 270, py_ = 42; chainS(img, cx + 18, cy - 24, px_ - 10, py_ + 10, I, 0); chainS(img, cx + 30, cy + 12, px_ + 10, py_ + 8, I, 0); ring(img, px_, py_, 6, 14, I, 3); sphere(img, px_, py_, 6, I, 3);
-  bar(img, px_, py_ + 14, px_, H - 30, 8, Wd, 2, { grain: 1 }); bar(img, 238, 60, 304, 60, 6, Wd, 3); chainV(img, 296, 62, 118); planks(img, 284, 118, 24, 18, Wd, 2, { bh: 5, seed: 2 }); bar(img, 284, 118, 308, 118, 3, I, 3, { ext: 0 });
-  // the flume
-  bar(img, 90, 18, 230, 24, 9, Wd, 3, { grain: 1 }); for (let x = 96; x < 128; x++) img.px(x, 20 + Math.round((x - 90) * 0.04), idx(E.water, 3)); bar(img, 126, 22, 134, 34, 3, E.water, 2); bar(img, 224, 40, 230, 120, 9, Wd, 2, { grain: 1 });
-  // the pit and the trough
-  bricks(img, 0, 240, 236, H, St, 2, { bw: 26, bh: 13, seed: 5 }); bar(img, 0, 240, 236, 240, 5, St, 4, { ext: 0 });
-  bricks(img, 236, 196, W, H, St, 2, { bw: 24, bh: 12, seed: 6 }); bar(img, 236, 196, W, 196, 6, St, 4, { ext: 0 });
-  fillIn(img, (x, y) => x > 250 && x < W - 8 && y > 204 && y < 250, (x, y) => idx(E.water, 2 + (y > 230 ? -0.8 : 0) + (y === 205 ? 1.4 : 0) + ((x * 3 + y) % 13 === 0 ? 1 : 0)));
-  bar(img, 256, 150, 300, 214, 4, S, 3, { ext: 0 }); bar(img, 262, 148, 258, 156, 6, Wd, 3); bar(img, 290, 204, 306, 232, 4, S, 2); img.poly([[250, 196], [256, 190], [262, 196]], S[3]);
+  const W = 232, H = 156, F = H - 1, cx = 112, cy = F - 64, R = 50, wl = F - 26, img = new Img(W, H);
+  masonry(img, 0, 8, W, F - 36, 1.6, { seed: 5, bw: 24 }); for (let x = 0; x < W; x++) { img.px(x, 8, St[4]); img.px(x, 9, St[3]); }
+  fillIn(img, (x, y) => y >= wl && x >= 58 && x < 170, (x, y) => idx(E.water, 1.4 + (y > wl + 8 ? -0.6 : 0) + (y === wl ? 1.6 : 0) + (((x >> 3) + (y >> 1)) % 6 === 0 ? 0.8 : 0)));
+  for (let x = 58; x < 170; x += 14) { img.px(x + 3, wl + 3, E.glass[2]); img.px(x + 4, wl + 3, E.glass[2]); img.px(x + 9, wl + 8, E.glass[1]); }
+  masonry(img, 0, F - 40, 58, H, 2.6, { seed: 6 }); masonry(img, 170, F - 40, W, H, 2.6, { seed: 7 }); bar(img, 0, F - 40, 60, F - 40, 3, St, 4.6, { ext: 0 }); bar(img, 168, F - 40, W, F - 40, 3, St, 4.6, { ext: 0 });
+  // the axle's A-frame behind the wheel: two legs from the pit walls up to the bearing block at the hub
+  for (const s of [-1, 1]) bar(img, cx + s * 52, F - 40, cx + s * 5, cy - 4, 8, Wd, s < 0 ? 2.4 : 3, { grain: 1, seed: 11 + s }); bar(img, cx - 12, cy - 4, cx + 12, cy - 4, 12, I, 2.4, { ext: 0 }); rivets(img, [[cx - 8, cy - 6], [cx + 7, cy - 6]]);
+  // the wheel (drawn aside, then the part under the water darkened)
+  const wh = new Img(W, H);
+  for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 + 0.2; bar(wh, cx, cy, cx + Math.cos(a) * 42, cy + Math.sin(a) * 42, 5, Wd, 2.6, { grain: 1, seed: k }); }
+  ring(wh, cx, cy, 20, 22.4, Wd, 2.6, { grain: 1 }); ring(wh, cx, cy, 40, 50, Wd, 2.8, { grain: 1 }); ring(wh, cx, cy, 40, 41.4, Wd, 1);
+  for (let k = 0; k < 24; k++) { const a = (k * Math.PI) / 12; bar(wh, cx + Math.cos(a) * 40.5, cy + Math.sin(a) * 40.5, cx + Math.cos(a) * 49.4, cy + Math.sin(a) * 49.4, 1, Wd, 1, { ext: 0 }); bar(wh, cx + Math.cos(a + 0.13) * 49, cy + Math.sin(a + 0.13) * 49, cx + Math.cos(a + 0.13) * 52, cy + Math.sin(a + 0.13) * 52, 2, Wd, 3.4, { ext: 0 }); }
+  ring(wh, cx, cy, 0, 9.4, Wd, 3); ring(wh, cx, cy, 7.4, 9.4, I, 3); sphere(wh, cx, cy, 4.4, I, 3.4);
+  wh.recolor((c, x, y) => (y > wl ? dn(c, 1) : c)); img.blit(wh, 0, 0);
+  for (let x = 58; x < 170; x++) if (img.a(x, wl) && wh.a(x, wl) === 0) img.px(x, wl, idx(E.water, 3));
+  // the leat: a timber flume on two trestles, pouring on the top of the wheel just past its crown
+  const fy = cy - R - 12; bar(img, 4, fy, cx + 14, fy, 6, Wd, 2.6, { grain: 1, seed: 3, ext: 0 }); bar(img, 4, fy - 3, cx + 14, fy - 3, 2, Wd, 3.8, { ext: 0 }); bar(img, 14, fy - 4, cx + 12, fy - 4, 1, E.glass, 2.4, { ext: 0 }); masonry(img, 0, fy - 8, 14, F - 40, 2.8, { seed: 9 }); bar(img, 0, fy - 8, 14, fy - 8, 2, St, 4.6, { ext: 0 });
+  for (const x of [10, 62]) { bar(img, x, fy + 3, x, F - 40 + (x < 58 ? 40 : 0), 6, Wd, 2.4, { grain: 1, seed: x }); bar(img, x - 5, fy + 5, x + 5, fy + 5, 3, Wd, 3, { ext: 0 }); }
+  bar(img, 10, F - 16, 62, fy + 22, 3, Wd, 2.4, { ext: 0 }); bar(img, 62, F - 40, 62, fy + 3, 6, Wd, 2.4, { grain: 1 });
+  for (let y = fy + 3; y < cy - R + 2; y++) { img.px(cx + 12, y, E.glass[3]); img.px(cx + 13, y, E.glass[2]); img.px(cx + 14, y, y % 3 ? E.glass[1] : E.glass[3]); }
+  img.rect(cx + 9, cy - R, 8, 2, E.glass[2]);
   return done(img, 1);
 }
 export const B = [
   { k: 'bannerwall', title: 'Wall of hanging banners', paint: bannerWall },
   { k: 'greatwindow', title: 'Great hall window, the bell crest', paint: greatWindow },
   { k: 'portcullisarch', title: 'Arch with the portcullis half raised', paint: portcullis },
-  { k: 'polearmwall', title: 'Six-metre polearm rack wall', paint: polearmWall },
-  { k: 'bellows', title: 'Giant bellows', paint: bellows },
-  { k: 'waterwheel', title: 'Water-wheel with chain and quench trough', paint: waterwheel },
+  { k: 'polearmwall', title: 'Rack of polearms, spear to pike', paint: polearmWall },
+  { k: 'bellows', title: 'Smith bellows at its forge hearth', paint: bellows },
+  { k: 'waterwheel', title: 'Overshot water-wheel in its pit, leat on trestles', paint: waterwheel },
 ];

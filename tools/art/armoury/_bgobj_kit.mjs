@@ -77,15 +77,16 @@ export function plate(img, pts, R, b) { img.poly(pts, idx(R, b)); for (let i = 0
 // ---------------------------------------------------------------- round-2 additions (everything here is drawn at real size: 1 m = 37 px)
 // a stone wall in 8 px courses (the castle's own course), cool and dark
 export const masonry = (img, x0, y0, x1, y1, b = 2.4, o = {}) => bricks(img, x0, y0, x1, y1, St, b, { bw: 22, bh: 8, mortar: 1.5, seed: 4, ...o });
-// voussoirs: the ring between two arch predicates, cut into n wedge stones about the springing centre (cx, sy); half-lancet arches pass cxL, cxR
-export function voussoirs(img, outer, inner, cx, sy, n, b = 3, o = {}) {
-  const x0 = Math.floor(o.x0 ?? 0), x1 = Math.ceil(o.x1 ?? img.w), y1 = Math.ceil(o.y1 ?? sy + 1);
+// voussoirs: the ring between two arch predicates (outer, inner), cut into n wedge stones about the centre (cxc, cyc); the stones run
+// over the angles th0..th1 (radians, 0 = east, PI/2 = straight up); only y < o.y1 and x0 <= x < x1 are drawn
+export function voussoirs(img, outer, inner, cxc, cyc, n, b = 3, o = {}) {
+  const th0 = o.th0 ?? 0, th1 = o.th1 ?? Math.PI, x0 = o.x0 ?? 0, x1 = o.x1 ?? img.w, y1 = o.y1 ?? cyc + 1, seed = o.seed ?? 5;
   for (let y = 0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!outer(x, y) || inner(x, y)) continue;
-    const c = o.lancet ? (x + 0.5 < cx ? cx + o.lancet : cx - o.lancet) : cx, dx = x + 0.5 - c, dy = sy - (y + 0.5), r = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
-    const a0 = o.lancet ? (x + 0.5 < cx ? 0 : Math.PI / 3) : 0, span = o.lancet ? Math.PI / 3 : Math.PI, k = Math.floor(((th - a0) / span) * n * 1.0001), f = (((th - a0) / span) * n - k) * (span / n) * r;
-    let t = b + (hash(k + (x < cx ? 0 : 50), 3, o.seed ?? 5) > 0.78 ? 0.8 : hash(k, 9, o.seed ?? 5) < 0.2 ? -0.6 : 0);
-    if (f < 1) t = b - 1.6; if (r - 0 > 0 && outer(x, y - 1) === false) t = b + 1; if (inner(x + 1, y) && !inner(x, y)) t -= 0.0; if (x + 0.5 > cx + (o.rightLit ?? 0) && f > 1) t += 0.3;
+    const dx = x + 0.5 - cxc, dy = cyc - (y + 0.5), r = Math.hypot(dx, dy), th = Math.atan2(dy, dx), u = Math.min(0.9999, Math.max(0, (th - th0) / (th1 - th0))) * n, k = Math.floor(u), f = (u - k) * ((th1 - th0) / n) * r;
+    let t = b + (hash(k, 3, seed) > 0.78 ? 0.8 : hash(k, 9, seed) < 0.2 ? -0.6 : 0); if (f < 1) t = b - 1.6; else if (!outer(x, y - 1) || !outer(x - 1, y)) t += 1; if (inner(x, y + 1) || inner(x - 1, y)) t -= 0.6;
     img.px(x, y, idx(St, t)); } }
+// the pointed-arch region of half-width hw (+ t of moulding) springing at y = sy: round-arched halves of radius 2 hw about the opposite springing points
+export const lancetT = (cx, sy, hw, t = 0) => (x, y) => { const dx = x + 0.5 - cx; if (Math.abs(dx) >= hw + t) return false; if (y >= sy) return true; const c = dx < 0 ? cx + hw : cx - hw; return Math.hypot(x + 0.5 - c, y + 0.5 - sy) < 2 * hw + t; };
 // a sword at an angle: pommel at (hx, hy), pointing along `a` (radians; -PI/2 is up). o.bl blade, o.guard, o.grip, o.bw
 export function sword(img, hx, hy, a, o = {}) {
   const bl = o.bl ?? 60, gl = o.grip ?? 8, gw = o.guard ?? 14, bw = o.bw ?? 4, ux = Math.cos(a), uy = Math.sin(a); let nx = -uy, ny = ux; if (nx - ny < 0) { nx = -nx; ny = -ny; }
