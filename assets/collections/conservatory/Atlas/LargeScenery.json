@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "bud-gallery-1": {
+      "x": 511,
+      "y": 0,
+      "w": 160,
+      "h": 231,
+      "ox": 80,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-pavilion-2": {
+      "x": 969,
+      "y": 0,
+      "w": 267,
+      "h": 225,
+      "ox": 133,
+      "oy": 225,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-crossing-3": {
+      "x": 1004,
+      "y": 244,
+      "w": 168,
+      "h": 204,
+      "ox": 84,
+      "oy": 204,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-tower-4": {
+      "x": 255,
+      "y": 244,
+      "w": 305,
+      "h": 219,
+      "ox": 152,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-court-5": {
+      "x": 1454,
+      "y": 0,
+      "w": 171,
+      "h": 223,
+      "ox": 85,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-gallery-6": {
+      "x": 918,
+      "y": 467,
+      "w": 250,
+      "h": 162,
+      "ox": 125,
+      "oy": 162,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-pavilion-7": {
+      "x": 544,
+      "y": 467,
+      "w": 155,
+      "h": 182,
+      "ox": 77,
+      "oy": 182,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-crossing-8": {
+      "x": 700,
+      "y": 467,
+      "w": 217,
+      "h": 163,
+      "ox": 108,
+      "oy": 163,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-tower-9": {
+      "x": 824,
+      "y": 0,
+      "w": 144,
+      "h": 229,
+      "ox": 72,
+      "oy": 229,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-court-10": {
+      "x": 1352,
+      "y": 244,
+      "w": 274,
+      "h": 198,
+      "ox": 137,
+      "oy": 198,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-gallery-11": {
+      "x": 1173,
+      "y": 244,
+      "w": 178,
+      "h": 203,
+      "ox": 89,
+      "oy": 203,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-pavilion-12": {
+      "x": 561,
+      "y": 244,
+      "w": 294,
+      "h": 219,
+      "ox": 147,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-crossing-13": {
+      "x": 1626,
+      "y": 0,
+      "w": 174,
+      "h": 222,
+      "ox": 87,
+      "oy": 222,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-tower-14": {
+      "x": 0,
+      "y": 467,
+      "w": 248,
+      "h": 191,
+      "ox": 124,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-court-15": {
+      "x": 1395,
+      "y": 467,
+      "w": 145,
+      "h": 154,
+      "ox": 72,
+      "oy": 154,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-gallery-16": {
+      "x": 1169,
+      "y": 467,
+      "w": 225,
+      "h": 161,
+      "ox": 112,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-pavilion-17": {
+      "x": 672,
+      "y": 0,
+      "w": 151,
+      "h": 231,
+      "ox": 75,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-crossing-18": {
+      "x": 1627,
+      "y": 244,
+      "w": 256,
+      "h": 197,
+      "ox": 128,
+      "oy": 197,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-tower-19": {
+      "x": 323,
+      "y": 0,
+      "w": 187,
+      "h": 234,
+      "ox": 93,
+      "oy": 234,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-court-20": {
+      "x": 249,
+      "y": 467,
+      "w": 294,
+      "h": 189,
+      "ox": 147,
+      "oy": 189,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-gallery-21": {
+      "x": 157,
+      "y": 0,
+      "w": 165,
+      "h": 236,
+      "ox": 82,
+      "oy": 236,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-pavilion-22": {
+      "x": 0,
+      "y": 244,
+      "w": 254,
+      "h": 222,
+      "ox": 127,
+      "oy": 222,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-crossing-23": {
+      "x": 856,
+      "y": 244,
+      "w": 147,
+      "h": 216,
+      "ox": 73,
+      "oy": 216,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-tower-24": {
+      "x": 1237,
+      "y": 0,
+      "w": 216,
+      "h": 224,
+      "ox": 108,
+      "oy": 224,
+      "at": "floor",
+      "depth": 1
+    },
+    "bud-court-25": {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 243,
+      "ox": 78,
+      "oy": 243,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
