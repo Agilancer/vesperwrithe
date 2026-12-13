@@ -16,5 +16,9 @@
     "038"
   ],
   "profile": "8 6 4 3 2 1 2 4",
-  "detail": "Carry the lily from the altar to the hem of the choir cloth. Save the gold for narrow edges against wine red."
+  "detail": "Carry the lily from the altar to the hem of the choir cloth. Save the gold for narrow edges against wine red.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/carpet glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt bedoutcrop/stone grille/iron shards/marble",
+  "revision": "amber-lancet",
+  "focus": "glass"
 }
