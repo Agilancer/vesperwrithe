@@ -533,7 +533,8 @@ ape.anims = {
 };
 
 import * as DOGS from './_beast_dogs.mjs';
-export const KINDS = { rat, ratking, hound: DOGS.hound, wolf: DOGS.wolf, boar, bear, cat, twinhound: DOGS.twin, ape, mole, mastiff: DOGS.mastiff, quillhog };
+import * as BIG from './_beast_big.mjs';
+export const KINDS = { rat, ratking, hound: DOGS.hound, wolf: DOGS.wolf, boar: BIG.boar, bear: BIG.bear, cat: BIG.cat, twinhound: DOGS.twin, ape, mole, mastiff: DOGS.mastiff, quillhog };
 
 // ------------------------------------------------------------------------------------------------ missiles
 function bakeShots(atlas, meta, preview) {

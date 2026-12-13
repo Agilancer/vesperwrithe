@@ -146,10 +146,11 @@ export function quadruped(F, p, K) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (A(x, y) || !(F.img.d[i] >>> 24) || kb[i] > 0) continue; if (A(x + 1, y) || A(x, y - 1) || A(x - 1, y)) F.img.d[i] = c; }
     F.img.blit(L, 0, 0); };
   over((L, T) => hindleg(L, T, kb, J.bn, K, R, base, p));
-  over((L, T) => foreleg(L, T, kb, J.fn, K, R, base, p));
+  if (!p.fo) over((L, T) => foreleg(L, T, kb, J.fn, K, R, base, p));
   F.part((L, T) => { locks(L, T, J, p, K, R, base); if (K.over) K.over(L, T, J, p, K, kb); });
   if (K.tail && K.tail.front) F.part((L, T) => tail(L, T, J, p, K, R, base), { sep: sepC });
   F.part((L, T) => K.head(L, T(J.Hd), p, K, J), { sep: sepC });
+  if (p.fo) F.part((L, T) => { foreleg(L, T, null, J.fn, K, R, base, p); if (K.over) K.over(L, T, J, p, K, kb); }, { sep: sepC, sepAll: true });   // a paw raised in front of the face
   if (p.sm) F.part((L, T) => { for (const [a, b, w] of p.sm) smear(L, [T(a), T(mid(a, b)), T(b)], [1, w * 0.7, w], K.smearR || R.slice(-4)); });
   if (K.extra) K.extra(F, J, p, K);
   return J;
