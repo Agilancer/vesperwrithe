@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "cascade-plinth-1": {
+      "x": 438,
+      "y": 133,
+      "w": 96,
+      "h": 88,
+      "ox": 48,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 101,
+      "h": 132,
+      "ox": 50,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-frame-3": {
+      "x": 1077,
+      "y": 0,
+      "w": 81,
+      "h": 107,
+      "ox": 40,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-cart-4": {
+      "x": 1336,
+      "y": 133,
+      "w": 86,
+      "h": 61,
+      "ox": 43,
+      "oy": 61,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-alcove-5": {
+      "x": 1588,
+      "y": 0,
+      "w": 66,
+      "h": 100,
+      "ox": 33,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-steps-6": {
+      "x": 991,
+      "y": 133,
+      "w": 105,
+      "h": 82,
+      "ox": 52,
+      "oy": 82,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-shrine-7": {
+      "x": 496,
+      "y": 0,
+      "w": 76,
+      "h": 113,
+      "ox": 38,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-bench-8": {
+      "x": 1423,
+      "y": 133,
+      "w": 86,
+      "h": 38,
+      "ox": 43,
+      "oy": 38,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-cache-9": {
+      "x": 1239,
+      "y": 133,
+      "w": 96,
+      "h": 73,
+      "ox": 48,
+      "oy": 73,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-marker-10": {
+      "x": 1159,
+      "y": 0,
+      "w": 91,
+      "h": 107,
+      "ox": 45,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-plinth-11": {
+      "x": 573,
+      "y": 0,
+      "w": 94,
+      "h": 113,
+      "ox": 47,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-stall-12": {
+      "x": 102,
+      "y": 0,
+      "w": 89,
+      "h": 132,
+      "ox": 44,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-frame-13": {
+      "x": 1251,
+      "y": 0,
+      "w": 79,
+      "h": 107,
+      "ox": 39,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-cart-14": {
+      "x": 656,
+      "y": 133,
+      "w": 92,
+      "h": 87,
+      "ox": 46,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-alcove-15": {
+      "x": 1655,
+      "y": 0,
+      "w": 89,
+      "h": 100,
+      "ox": 44,
+      "oy": 100,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-steps-16": {
+      "x": 535,
+      "y": 133,
+      "w": 120,
+      "h": 88,
+      "ox": 60,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-shrine-17": {
+      "x": 668,
+      "y": 0,
+      "w": 109,
+      "h": 113,
+      "ox": 54,
+      "oy": 113,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-bench-18": {
+      "x": 333,
+      "y": 133,
+      "w": 104,
+      "h": 90,
+      "ox": 52,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-cache-19": {
+      "x": 749,
+      "y": 133,
+      "w": 94,
+      "h": 85,
+      "ox": 47,
+      "oy": 85,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-marker-20": {
+      "x": 1331,
+      "y": 0,
+      "w": 84,
+      "h": 107,
+      "ox": 42,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-plinth-21": {
+      "x": 1745,
+      "y": 0,
+      "w": 141,
+      "h": 97,
+      "ox": 70,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-stall-22": {
+      "x": 192,
+      "y": 0,
+      "w": 146,
+      "h": 132,
+      "ox": 73,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-frame-23": {
+      "x": 778,
+      "y": 0,
+      "w": 151,
+      "h": 111,
+      "ox": 75,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-cart-24": {
+      "x": 171,
+      "y": 133,
+      "w": 161,
+      "h": 91,
+      "ox": 80,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-alcove-25": {
+      "x": 1416,
+      "y": 0,
+      "w": 171,
+      "h": 104,
+      "ox": 85,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-steps-26": {
+      "x": 0,
+      "y": 133,
+      "w": 170,
+      "h": 97,
+      "ox": 85,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-shrine-27": {
+      "x": 339,
+      "y": 0,
+      "w": 156,
+      "h": 117,
+      "ox": 78,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-bench-28": {
+      "x": 844,
+      "y": 133,
+      "w": 146,
+      "h": 83,
+      "ox": 73,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-cache-29": {
+      "x": 1097,
+      "y": 133,
+      "w": 141,
+      "h": 76,
+      "ox": 70,
+      "oy": 76,
+      "at": "floor",
+      "depth": 1
+    },
+    "cascade-marker-30": {
+      "x": 930,
+      "y": 0,
+      "w": 146,
+      "h": 111,
+      "ox": 73,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

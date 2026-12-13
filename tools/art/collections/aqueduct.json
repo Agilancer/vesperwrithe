@@ -16,5 +16,9 @@
     "044"
   ],
   "profile": "8 7 5 3 2 3 4 6",
-  "detail": "Carry three falling threads down an arch. Break their reflection into short bands above the water."
+  "detail": "Carry three falling threads down an arch. Break their reflection into short bands above the water.",
+  "family": "works",
+  "surfaces": "plate grille/iron staves/wood boards/wood timber/bark panels/glass scales brick/earth ashlar/stone slabs/stone flags/stone cobbles/iron slate/iron ore/obsidian bedrock/iron seep/stone salt/stone glass/glassG water/pool shards/iron",
+  "revision": "mineral-line",
+  "focus": "glass"
 }

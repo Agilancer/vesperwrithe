@@ -1,6 +1,6 @@
 import {Img,hash} from '../px.mjs'
 import {ramps,seedOf} from './materials.mjs'
-import {box,chainS,chainV,ol,cloth,rivet,idx,Shape,render} from '../deco/_craft.mjs'
+import {skull,box,chainS,chainV,ol,cloth,rivet,idx,Shape,render} from '../deco/_craft.mjs'
 import {paintSet} from './paint.mjs'
 import {furnish} from './scenes.mjs'
 import {branch,trunk,lobe,boulder,roots} from '../woods_kit.mjs'
@@ -76,19 +76,76 @@ export async function district(id,s){
  if(j>=30){b(x-8,y-22,w+16,6);device(200,y-18);b(197,y-16,6,16)}
  })
  for(let bg of [false,true])for(let j=0;j<25;j++)draw(bg?'LargeBackground':'LargeScenery',['gallery','pavilion','crossing','tower','court'][j%5],'floor',j,()=>{
- const n=bg?3:2,w=60+P[j%8]*3,x=200-(n*w>>1),h=112+P[(j+1)%8]*7+(bg?45:0),y=320-h
+ const old=['cloister','undercroft','chapel','lab','stacks'].includes(id)&&!s.detailPass
+ const n=old?(bg?3:2):bg?2+(j%2):1+(j%2),w=old?60+P[j%8]*3:Math.min(n===3?84:115,68+P[j%8]*6),x=200-(n*w>>1),h=112+P[(j+1)%8]*7+(bg?45:0),y=320-h
+ const r=(k)=>hash(j,k,seed)
+ if(!old&&wild){
+  const bottom=318
+  const tree=(l,z)=>flora(l,bottom,318-z,j+l)
+  const stone=(l,w,h)=>boulder(a,l,bottom-h,w,h,j+l,{R:S})
+  const monolith=(l,z)=>{column(l,z,bottom-z,21);device(l+10,z+11)}
+  const span=(z)=>{b(x,z,n*w,11,W);for(let k=0;k<=n*w;k+=19)b(x+k,z-18,4,20,W);cable(x,z-19,n*w,14)}
+  const hut=(l,z)=>{for(let k=z;k<bottom;k+=11)b(l,k,90,11,W);roof(l-10,z-42,110,39);arch(l+44,z+12,20,bottom-z-12)}
+  const snag=(l,z)=>{branch(a,[[l,317],[l-14,z+45],[l+9,z]],20,4);branch(a,[[l-12,z+57],[l+30,z+35],[l+42,z+17]],9,2)}
+  if(bg)for(let u=0;u<5;u++){let l=x+u*39;snag(l,109+Math.floor(r(u)*112))}
+  switch(j%10){
+   case 0:tree(159,y);tree(230,y+37);stone(173,69,49);break
+   case 1:hut(142,y+59);snag(262,y);break
+   case 2:monolith(x,y);monolith(x+n*w-18,y+12);span(y+46);break
+   case 3:for(let u=0;u<4;u++)stone(x+u*36,45,33+Math.floor(130*r(u)));tree(189,y);break
+   case 4:for(let u=0;u<3;u++)monolith(125+u*60,y+Math.floor(51*r(u)));b(118,y,150,13,S);break
+   case 5:snag(193,y-4);branch(a,[[101,313],[190,266],[277,292]],18,11);stone(93,58,32);break
+   case 6:arch(198,y+22,71,h-24);tree(113,y);tree(284,y+38);break
+   case 7:for(let u=0;u<4;u++)tree(111+u*56,y+Math.floor(66*r(u)));break
+   case 8:hut(179,y+70);wheel(a,163,273,42);break
+   case 9:column(x,y,h);column(x+n*w,y,h);span(y+15);chainV(a,200,y+25,271);ring(200,281,12);break
+  }
+  if(j>=10)item(130,317,j)
+  if(j>=15)item(247,317,j+3)
+  if(j>=20)tree(272,y+38)
+  for(let u=68;u<325;u+=16)lobe(a,u,319,14,3+Math.floor(10*r(u)),seed+u+j,{R:ramps.grass,b:1})
+  return
+ }
+ if(!old){
+  const ends=[x,x+n*w]
+  if(bg&&j%3===0)for(let k=0;k<5;k++){
+   let l=100+41*k,z=78+Math.floor(80*r(k));b(l,z,40,320-z,D,1);roof(l-3,z-39,46,37)
+   for(let v=z+11;v<310;v+=26)for(let q of [8,23])b(l+q,v,6,13,I,1)}
+  if(j%4===0)for(let l of ends){column(l-10,y-32,h+32,22);roof(l-18,y-61,36,28)}
+  if(j%4===1)for(let u=0;u<5;u++){b(x+u*10,317-u*8,12,8*u+4,S)}
+ }
  for(let u=0;u<n;u++){
  const l=x+w*u,m=l+(w>>1),z=y+(j%5===3?u*31:0)
  if(wild){flora(m,320,320-z,j+u);boulder(a,l,294,w,26,j+seed,{R});if(j%5===1)roof(l,z,w,39)}
  else if(j%5===0||j%5===4){arch(m,z,w>>1,320-z);if(j%5===4)cloth(a,m-10,z+28,20,54,C,1,{bottom:'point'})}
  else if(j%5===1||j%5===3){for(let k=z;k<320;k+=13)b(l,k,w,Math.min(13,320-k),R,1);roof(l-5,z-43,w+10,44);arch(m,z+17,21,303-z)}
  else{column(m-9,z,320-z,18);b(l,z+12,w,9);cable(l,z,w,36)}
- if(works)wheel(a,m,z+52,18+P[u])
- if(garden)flora(l,320,98+j,j+u)
- if(bg){b(l,270,w,7);for(let v=0;v<w;v+=12)b(l+v,251,3,19,I);b(l,249,w,4,I)}
- else item(m,320,j+u*4)
+ if(works&&(old||id==='clock'||id==='foundry'||j%3===0))wheel(a,m,z+52,18+P[u])
+ if(!old){
+ const rail=(y)=>{b(l,y,w,5,W);for(let v=0;v<w;v+=12)b(l+v,y-17,3,17,I);b(l,y-18,w,3,I)}
+ const fall=(x,y)=>{for(let k=0;k<21;k++)if(r(k)>.12)a.rect(x+k,y,1,319-y,idx(ENVwater,1+Math.floor(3*r(k))))}
+ const ENVwater=ramps.water
+ const banner=(x,y)=>{cloth(a,x-12,y,25,47+P[u]*4,C,1,{bottom:'point'});b(x-15,y,31,5,W);device(x,y+11)}
+ const gear=(x,y,h)=>{wheel(a,x,y,h);ring(x,y,h);for(let k=0;k<12;k++)b(x+Math.round(h*Math.cos(k*.524))-3,y+Math.round(h*Math.sin(k*.524))-3,7,7,A)}
+ switch(id){
+ case 'aqueduct':case 'wharf':b(m-17,z+40,34,26,I);fall(m-10,z+58);ring(m,z+54,17);break
+ case 'ossuary':case 'boneyards':for(let v=z+62;v<305;v+=23){for(let k=11;k<w-14;k+=16)if(r(v+k)>.18)skull(a,l+k,v,[D[0],S[1],S[2],S[3]]);b(l,v+10,w,6,S)}break
+ case 'armoury':case 'barracks':case 'barbican':case 'approach':case 'phobos_gate':for(let k=3;k<w;k+=11)b(l+k,z-11,7,15);b(l,z,w,7);banner(m,z+8);break
+ case 'conservatory':case 'menagerie':case 'cloister':for(let v=0;v<w;v+=9){let h=Math.floor(r(v)*52);for(let q=0;q<h;q+=6)lobe(a,l+v,z+q,5,6,j+q,{R:ramps.leaf,b:1})}break
+ case 'clock':gear(m,z+101,18);gear(m-24,z+132,13);break
+ case 'lab':case 'foundry':case 'cinder':for(let k of [8,w-20]){b(l+k,z-20,13,332-z,I);for(let v=z;v<303;v+=36)b(l+k-2,v,17,4,A)}break
+ case 'mirrors':case 'observatory':case 'magesrise':case 'chapel':a.ellipse(m,z+49,29,36,(x,y)=>idx(A,1+Math.floor(((x+y)%24)/10)));ring(m,z+49,33);for(let k=0;k<8;k++)a.line(m,z+49,m+Math.round(32*Math.cos(k*.785)),z+49+Math.round(32*Math.sin(k*.785)),I[1]);break
+ case 'library':case 'stacks':case 'undercroft':for(let v=z+47;v<309;v+=27){for(let k=5;k<w-9;k+=7){let h=9+Math.floor(15*r(v+k));b(l+k,v-h,6,h,[W,C,R][k%3])}b(l,v,w,4,W)}break
+ case 'keep':case 'spire':case 'hall':case 'dukesrow':banner(m,z+20);ring(m,z+47,27);break
+ default:rail(z+78);for(let k=8;k<w-10;k+=18)b(l+k,z+32,11,23,I);if(j%2)banner(m,z+80)
  }
- if(j>=5){b(x-8,y-9,n*w+16,10);trim(x,y,n*w,j)}
+ if(bg&&j%3===2)rail(z+100)
+ }
+ if(garden)flora(l,320,98+j,j+u)
+ if(bg&&(old||j%3===1)){b(l,270,w,7);for(let v=0;v<w;v+=12)b(l+v,251,3,19,I);b(l,249,w,4,I)}
+ else if(!bg||!old)item(m,320,j+u*4)
+ }
+ if(j>=5||!old&&j%5===2){b(x-8,y-9,n*w+16,10);trim(x,y,n*w,j)}
  if(j>=10){column(x-14,y-12,h+12);column(x+w*n+2,y-12,h+12);cable(x,y,w*n,51)}
  if(j>=15){item(x+27,320,j+9);item(x+w*n-26,320,j+13)}
  if(j>=20){roof(x-15,y-75,n*w+30,62);ring(200,y-31,17);device(200,y-35)}
