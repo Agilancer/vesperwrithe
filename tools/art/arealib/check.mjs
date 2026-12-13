@@ -14,7 +14,7 @@ const OK = new Set(); for (const T of [ENV, ZOMBIE, HERO]) for (const R of Objec
 const d = (a, b) => { const A = [a & 255, (a >> 8) & 255, (a >> 16) & 255], B = [b & 255, (b >> 8) & 255, (b >> 16) & 255]; return Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1]) + Math.abs(A[2] - B[2]); };
 const colDiff = (im, x0, x1) => { let s = 0; for (let y = 0; y < im.h; y++) s += d(im.get(x0, y), im.get(x1, y)); return s / im.h; };
 const rowDiff = (im, y0, y1) => { let s = 0; for (let x = 0; x < im.w; x++) s += d(im.get(x, y0), im.get(x, y1)); return s / im.w; };
-const RANGE = { parallax: [[512, 512], [160, 256]], surfaces: [[64, 64], [64, 64]], bgobj: [[100, 420], [100, 360]], scenery: [[8, 72], [8, 110]], large: [[60, 230], [60, 230]] };
+const RANGE = { parallax: [[512, 512], [160, 256]], surfaces: [[64, 64], [64, 64]], bgobj: [[100, 420], [100, 360]], scenery: [[8, 72], [8, 110]], extras: [[8, 96], [8, 130]], large: [[60, 230], [60, 230]] };
 let total = 0;
 for (const group of which === 'all' ? Object.keys(GROUPS) : [which]) {
   const items = await idx.load(group); let bad = 0, flags = 0; const seen = new Set(), ratios = [];

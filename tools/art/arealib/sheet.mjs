@@ -17,7 +17,7 @@ import { cutPlat, layPlat, chainTile } from '../plats.mjs';
 const [area, group, outDir = '/tmp/arealib', first = '0', count = ''] = process.argv.slice(2);
 const { load } = await import(`../${area}/index.mjs`);
 const items = await load(group), H = await hero(), BG = 0xff3e2525, FLOOR = 0xff241418, LAB = 0xffd8c8b8, DIM = 0xff8a7a9a;
-const n = count ? +count : { parallax: 4, surfaces: 6, plats: 6, bgobj: 4, scenery: 12, large: 6 }[group], a = +first;
+const n = count ? +count : { parallax: 4, surfaces: 6, plats: 6, bgobj: 4, scenery: 12, large: 6, extras: 12 }[group], a = +first;
 const paintOf = (it) => { const r = it.paint(); return r.img || r; };
 const ratio = (h) => (h / HERO_H).toFixed(2);
 const label = (img, i, it, h, x, y) => text(img, `${i} ${it.k} ${ratio(h)}`, x, y, LAB);
@@ -38,7 +38,7 @@ for (let p = 0; p * n < items.length; p++) { if (p * n < a) continue; const set 
       for (const r of runs) { row.blit(layPlat(fr, r), x, top); if (kd.chain) for (const cx of r === 1 ? [x + 2, x + 10] : [x + 2, x + r * 16 - 6]) for (let k = 1; k <= 3; k++) row.blit(ch, cx, top - 16 * k);
         if (r >= 3) stand(row, H, x + (r === 3 ? 24 : 56), top); x += r * 16 + 8; }
       sheet.blit(row.scale(S), 0, y); text(sheet, `${base + i} ${kd.k} H${kd.h}`, 4, y + 2, LAB); y += h * S; }); }
-  else { const S = +process.env.ZOOM || (group === 'scenery' ? 3 : group === 'large' ? 2 : 1), maxW = group === 'bgobj' ? 1500 : 1500, cells = [];
+  else { const S = +process.env.ZOOM || (group === 'scenery' || group === 'extras' ? 3 : group === 'large' ? 2 : 1), maxW = group === 'bgobj' ? 1500 : 1500, cells = [];
     for (const [i, it] of set.entries()) { const r = it.paint(), im = r.img || r, b = im.bounds() || { x: 0, y: 0, w: im.w, h: im.h }, c = im.crop(b.x, b.y, b.w, b.h), at = it.at || 'floor', front = it.layer === 'front';
       const ax = Math.floor(c.w / 2), lift = at === 'wall' ? 48 : 0, ceilGap = at === 'ceil' ? 96 : 0;
       const up = Math.max(c.h + lift, HERO_H) + 6, down = at === 'ceil' ? 0 : 0;       // rows over the floor line

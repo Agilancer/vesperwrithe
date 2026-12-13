@@ -49,7 +49,7 @@ function roseArch() {
   // the cross-laths only on each side panel, 8 wide, so the doorway stays open
   for (let y = 36; y < 88; y++) for (let x = 8; x < 42; x++) if (x > 15 && x < 35) img.px(x, y, 0);
   for (let y = 38; y < 86; y += 8) { img.hline(8, 15, y, Wd[4]); img.hline(34, 41, y, Wd[4]); }
-  for (let k = 0; k < 6; k++) { rod(img, 8, 38 + k * 8, 15, 46 + k * 8, Wd, 3, 1); rod(img, 41, 38 + k * 8, 34, 46 + k * 8, Wd, 3, 1); }
+  for (let k = 0; k < 6; k++) { rod(img, 8, 38 + k * 8, 15, 46 + k * 8, Wd, 4, 1); rod(img, 15, 38 + k * 8, 8, 46 + k * 8, Wd, 3, 1); rod(img, 34, 38 + k * 8, 41, 46 + k * 8, Wd, 4, 1); rod(img, 41, 38 + k * 8, 34, 46 + k * 8, Wd, 3, 1); }
   // the climber: leaf masses along the posts and over the arch, roses (crimson, one pale) in clumps
   const pts = []; for (let t = 0; t <= 1; t += 0.02) { const a = t * Math.PI; pts.push([25 - Math.cos(a) * 19, 33 - Math.sin(a) * 31 + (Math.sin(t * 20) * 1.5)]); }
   pts.forEach(([x, y], i) => { if (i % 2 === 0) { lf(img, Math.round(x) - 1, Math.round(y) - 1, 4, GR); lf(img, Math.round(x) + 1, Math.round(y) + (hash(i, 1) > 0.5 ? 1 : -2), 3, GR); } });
@@ -60,19 +60,23 @@ function roseArch() {
   return done(img);
 }
 
-// a lean-to of garden tools: a spade, a rake and a long-handled hoe leaning against the wall's foot, bound with a cord
+// a tool tub: a hooped half-barrel of rainwater and grit with a spade, a rake and a hoe standing in it, heads up
 function toolLean() {
-  const img = new Img(40, 78);
-  rod(img, 6, 76, 15, 7, Wd, 4, 2); rod(img, 14, 76, 20, 5, Wd, 3, 2); rod(img, 25, 76, 22, 3, Wd, 4, 2);
-  // the spade (left): a D handle, a steel blade with a worn edge
-  img.hline(14, 18, 6, Wd[4]); img.hline(14, 18, 7, Wd[3]); img.px(14, 8, Wd[3]); img.px(18, 8, Wd[3]);
-  for (let y = 58; y < 77; y++) { const w = y > 70 ? 6 - (y - 70) : 6; for (let x = 0; x < w; x++) img.px(2 + x + Math.round((77 - y) * 0.02), y, I[x > w - 3 ? 5 : x === 0 ? 2 : 4]); } img.hline(3, 7, 58, I[5]);
-  // the rake: a head bar across the handle foot with tines turned down
-  img.hline(11, 26, 74, I[4]); img.hline(11, 26, 73, I[5]); for (let x = 11; x < 27; x += 3) { img.px(x, 75, I[3]); img.px(x, 76, I[2]); }
-  // the hoe: a handle top and a blade at right angles to the foot
-  img.hline(22, 26, 4, Wd[5]); img.hline(23, 28, 74, I[4]); img.vline(28, 70, 74, I[3]); img.hline(28, 33, 69, I[5]); img.hline(28, 33, 70, I[4]);
-  // the cord binding the three at the middle
-  for (const y of [37, 38]) img.hline(10, 22, y, Z.gambeson[y === 37 ? 3 : 2]);
+  const img = new Img(40, 76), sh = new Shape(40, 76);
+  sh.poly([[6, 54], [34, 54], [32, 75], [8, 75]], 1);
+  render(img, sh, { 1: cy(Wd, 3, { tone: (x) => (x % 5 === 0 ? -1 : 0) }) });
+  img.hline(6, 33, 54, Wd[5]); img.hline(7, 32, 55, Wd[2]); hoop(img, 60, 7, 33, I, 3, 2); hoop(img, 70, 8, 32, I, 3, 2); img.hline(8, 31, 74, Wd[1]);
+  for (let x = 7; x < 33; x++) if (x % 6 < 4) img.px(x, 56, E.water[x > 22 ? 3 : 2]);
+  // handles rise out of the tub at three leans
+  rod(img, 14, 56, 11, 14, Wd, 4, 2); rod(img, 20, 56, 22, 4, Wd, 3, 2); rod(img, 27, 56, 31, 20, Wd, 4, 2);
+  // spade (left): a D grip and a steel blade shown low in the tub is hidden; the grip crowns the handle
+  img.hline(8, 13, 12, Wd[5]); img.hline(8, 13, 13, Wd[3]); img.vline(8, 12, 15, Wd[3]); img.vline(13, 12, 15, Wd[4]);
+  // rake (middle): the crossbar head at the top, tines up (a leaf rake stored head-up)
+  img.hline(15, 30, 3, I[5]); img.hline(15, 30, 4, I[4]); for (let x = 15; x < 31; x += 3) { img.px(x, 2, I[4]); img.px(x, 1, I[3]); img.px(x + 1, 2, I[2]); }
+  // hoe (right): a bent iron neck and a flat blade, edge up
+  img.hline(29, 36, 19, I[5]); img.hline(29, 36, 20, I[4]); img.vline(36, 14, 19, I[4]); img.hline(34, 36, 13, I[5]); img.px(37, 13, I[3]);
+  // a pair of shears hung on the rim by a cord
+  img.px(34, 52, I[5]); img.px(35, 51, I[5]); img.px(33, 53, I[4]); img.vline(34, 54, 57, I[3]);
   return done(img);
 }
 
@@ -177,29 +181,32 @@ function amphoraStand() {
   sh.turn(17, [[2, 4], [4, 6], [8, 3], [10, 3], [14, 6], [20, 9.5], [28, 9], [36, 5], [42, 2.4], [44, 2]], 1);
   sh.curve([[12, 10], [4, 11], [4, 22], [10, 24]], 2, 2, 20); sh.curve([[22, 10], [30, 11], [30, 22], [24, 24]], 2, 2, 20);
   sh.ring(17, 41, 7, 9, 3, -Math.PI, 0); sh.line(9, 41, 6, 55, 3, 2); sh.line(25, 41, 28, 55, 3, 2); sh.line(17, 44, 17, 55, 3, 1);
-  render(img, sh, { 1: cy(M, 5), 2: cy(M, 4), 3: cy(BZ, 4) });
+  render(img, sh, { 1: cy(M, 5), 2: cy(M, 4), 3: cy(BZ, 2) });
   img.hline(12, 22, 12, M[2]); img.hline(11, 23, 13, M[7]); img.hline(10, 24, 26, M[2]);
   // a band of meander (Greek key) round the belly in dark, and a rosette on the shoulder
   for (let x = 9; x < 25; x++) { if (img.a(x, 28)) { img.px(x, 28, M[2]); img.px(x, 31, M[2]); if (x % 4 < 2) img.px(x, 29, M[2]); else img.px(x, 30, M[2]); } }
   for (const [x, y] of [[15, 18], [19, 18], [17, 17], [17, 19]]) img.px(x, y, M[3]);
-  veins(img, 8, 14, 18, 24, 6, 2); img.hline(5, 28, 54, VG[2]);
-  for (let y = 44; y < 55; y += 3) { img.px(7 + Math.round((y - 44) * -0.25), y, VG[2]); }
+  veins(img, 8, 14, 18, 24, 6, 2); img.hline(5, 28, 54, BZ[2]);
   return done(img);
 }
 
-// a putto on a column stub: a plump child of marble holding a dolphin, standing on a drum with a moulded foot
+// a putto on a drum: a plump winged child of marble, one chubby leg forward, holding a dolphin aloft
 function puttoPlinth() {
-  const img = new Img(34, 64), sh = new Shape(34, 64);
-  sh.rect(5, 50, 24, 14, 1); sh.rect(3, 58, 28, 6, 2); sh.rect(7, 47, 20, 3, 3);
-  sh.ell(17, 10, 5.3, 5.6, 4); sh.ell(17, 25, 6, 8, 5); sh.rect(12, 31, 4, 15, 6); sh.rect(18, 31, 4, 15, 6);
-  sh.poly([[9, 18], [12, 17], [11, 28], [8, 29]], 7); sh.poly([[22, 17], [25, 18], [26, 25], [24, 28]], 7); sh.poly([[6, 14], [11, 16], [8, 24], [3, 22]], 8);
-  render(img, sh, { 1: bx(M, 4, { hi: 1 }), 2: bx(M, 4), 3: bx(M, 5), 4: ba(M, 5), 5: ba(M, 4), 6: cy(M, 4), 7: cy(M, 4), 8: bx(M, 3) });
-  // a dolphin held aloft in the crook of the right arm, tail curled; hair curls; a smile
-  img.hline(14, 20, 5, M[3]); img.hline(13, 21, 6, M[3]); img.px(15, 9, M[2]); img.px(19, 9, M[2]); img.hline(15, 19, 13, M[3]);
-  for (const [x, y] of [[12, 7], [22, 7], [14, 4], [20, 4]]) img.px(x, y, M[3]);
-  img.line(22, 26, 27, 20, M[5]); img.line(27, 20, 30, 10, M[5]); img.line(28, 20, 31, 11, M[4]); img.px(30, 8, M[5]); img.px(31, 8, M[4]);
-  veins(img, 5, 47, 24, 17, 1, 2); moss(img, 3, 50, 28, 14, 2, 0.9);
-  img.hline(5, 27, 48, M[7]);
+  const img = new Img(40, 66), sh = new Shape(40, 66);
+  sh.rect(7, 52, 26, 14, 1); sh.rect(5, 60, 30, 6, 2); sh.rect(9, 49, 22, 3, 3);               // the drum, its foot and cap
+  sh.poly([[8, 12], [14, 16], [14, 30], [9, 28], [5, 20]], 9); sh.poly([[32, 12], [26, 16], [26, 30], [31, 28], [35, 20]], 9);   // wings behind
+  sh.ell(20, 27, 7, 9, 5); sh.ell(20, 10, 6.4, 6.4, 4);                                       // belly and head
+  sh.poly([[14, 33], [20, 35], [19, 48], [12, 49], [12, 41]], 6); sh.poly([[20, 35], [27, 33], [29, 41], [28, 47], [21, 48]], 6);   // two plump legs
+  sh.poly([[26, 21], [31, 16], [33, 18], [28, 26]], 7); sh.poly([[14, 21], [10, 27], [13, 30], [16, 24]], 7);      // arms
+  render(img, sh, { 1: bx(M, 4, { hi: 1 }), 2: bx(M, 4), 3: bx(M, 5), 4: ba(M, 5), 5: ba(M, 4), 6: cy(M, 4), 7: cy(M, 4), 9: bx(M, 3) });
+  for (let y = 12; y < 30; y += 3) for (let x = 6; x < 15; x += 1) if (img.a(x, y) && (x + y) % 3 === 0) img.px(x, y, M[2]);   // feather lines
+  for (let y = 12; y < 30; y += 3) for (let x = 26; x < 35; x += 1) if (img.a(x, y) && (x + y) % 3 === 0) img.px(x, y, M[2]);
+  // curls over the brow, eyes, a small smile, a navel and the crease of the belly
+  for (const [x, y] of [[15, 5], [18, 3], [22, 3], [25, 5], [14, 8], [26, 8]]) { img.px(x, y, M[6]); img.px(x + 1, y, M[3]); }
+  img.px(18, 10, M[2]); img.px(23, 10, M[2]); img.hline(19, 22, 14, M[3]); img.px(20, 28, M[2]); img.hline(15, 25, 34, M[2]);
+  // the dolphin, held up in the right hand: a curved back, fin, tail flukes
+  img.line(31, 15, 33, 8, M[6]); img.line(33, 8, 37, 3, M[6]); img.line(34, 8, 38, 4, M[4]); img.line(32, 15, 34, 9, M[3]); img.px(38, 2, M[5]); img.px(36, 2, M[5]); img.px(39, 3, M[4]); img.px(31, 14, M[7]);
+  veins(img, 7, 52, 26, 14, 1, 2); moss(img, 5, 54, 30, 12, 2, 0.9);
   return done(img);
 }
 
@@ -221,7 +228,7 @@ export const ITEMS = [
   { k: 'herm_pillar', title: 'Marble herm: a bearded head on a square shaft', at: 'floor', paint: herm },
   { k: 'garden_bench', title: 'Marble garden bench with a trefoil-pierced back', at: 'floor', paint: gardenBench },
   { k: 'rose_arch', title: 'Rose arch on timber posts', at: 'floor', layer: 'back', paint: roseArch },
-  { k: 'tool_lean', title: 'Spade, rake and hoe leant together', at: 'floor', paint: toolLean },
+  { k: 'tool_lean', title: 'Tool tub with spade, rake and hoe', at: 'floor', paint: toolLean },
   { k: 'barrow', title: "Gardener's barrow of earth and bulbs", at: 'floor', paint: barrow },
   { k: 'bee_skep', title: 'Straw bee skep on a stone stand', at: 'floor', paint: beeSkep },
   { k: 'pot_stack', title: 'Stacked clay pots with a geranium', at: 'floor', paint: potStack },

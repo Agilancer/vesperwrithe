@@ -5,4 +5,5 @@
 // D ceil: hang_lantern(flame), globe_lamp(flame), censer, wind_chimes, wisteria_raceme, rose_swag, hang_basket, swallow_nest, cobweb, hung_handbell
 // E front (<=40): petal_drift, spilled_pot, mushroom_ring, ivy_runner, shard_heap
 import { ITEMS as A } from './_scenery_a.mjs';
-export const ITEMS = [...A];
+import { ITEMS as B } from './_scenery_b.mjs';
+export const ITEMS = [...A, ...B];

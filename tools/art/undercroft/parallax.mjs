@@ -3,6 +3,7 @@ import * as A from './_parallax_a.mjs';
 import * as B from './_parallax_b.mjs';
 import * as C from './_parallax_c.mjs';
 import * as D from './_parallax_d.mjs';
+import * as F from './_parallax_e.mjs';
 export const ITEMS = [
   { k: 'brick_arcade', title: 'Segmental brick arcade on stone piers', paint: A.brickArcade },
   { k: 'cask_cradles', title: 'Ranks of casks stacked in oak bays', paint: A.caskCradles },
@@ -27,4 +28,11 @@ export const ITEMS = [
   { k: 'cask_silhouettes', title: 'Near-black ranks of casks and a tun', paint: D.caskSilhouettes },
   { k: 'hung_stores', title: 'Joists hung with onions, herbs, hams and apples', paint: D.hungStores },
   { k: 'lantern_ribs', title: 'Rib-vaulted ceiling with bosses and lanterns', paint: D.lanternRibs },
+  { k: 'dray_row', title: 'A loaded dray, a handcart and a tun on a sledge', paint: F.drayRow },
+  { k: 'demijohn_row', title: 'Wicker-cased demijohns on a slatted rack', paint: F.demijohnRow },
+  { k: 'lime_stalactites', title: 'Lime straws and curtains under the brick vault', paint: F.limeStalactites },
+  { k: 'vat_row', title: 'Open fermenting vats under their foaming must', paint: F.vatRow },
+  { k: 'press_row', title: 'A screw press and a beam press with its stone', paint: F.pressRow },
+  { k: 'spice_drawers', title: 'Oak drawer-cabinets with brass pulls', paint: F.spiceDrawers },
+  { k: 'ice_store', title: 'The ice store: blocks in sawdust, tongs and hooks', paint: F.iceStore },
 ];

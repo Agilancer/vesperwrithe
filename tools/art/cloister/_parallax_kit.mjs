@@ -54,7 +54,7 @@ export function cypress(T, cx, yb, h, w, R, b, o = {}) { const sd = o.seed || 1;
 // a clipped hedge or yew: a flat-topped or domed mass with clipped corners
 export function hedge(T, x0, x1, y0, y1, R, b, o = {}) { const sd = o.seed || 1, dome = o.dome ?? 0, w = x1 - x0;
   for (let x = x0; x < x1; x++) { const u = (x - x0 + 0.5) / w * 2 - 1, top = y0 + Math.round(dome * (1 - Math.sqrt(Math.max(0, 1 - u * u))));
-    for (let y = top; y < y1; y++) { const cl_ = hash(Math.floor((x - x0) / 4), Math.floor((y - y0) / 4), sd); let t = b + (u > 0.4 ? 1 : u < -0.5 ? -1 : 0) + (cl_ > 0.8 ? 1 : cl_ < 0.16 ? -1 : 0); if (y === top) t = b + 1.4; else if (y > y1 - 3) t = b - 1.4; T.px(x, y, at(R, t)); } } }
+    for (let y = top; y < y1; y++) { const cl_ = hash(Math.floor((x - x0) / 4), Math.floor((y - y0) / 4), sd); let t = b + (o.flat ? 0 : u > 0.4 ? 1 : u < -0.5 ? -1 : 0) + (cl_ > 0.8 ? 1 : cl_ < 0.16 ? -1 : 0); if (y === top) t = b + 1.4; else if (y > y1 - 3) t = b - 1.4; T.px(x, y, at(R, t)); } } }
 // ivy on a wall: strands of 1 px with leaf clusters (a leaf is a 3 x 2 patch, three tones), hanging from y0 down len; ramps Lf / Gs
 export function ivy(T, x0, y0, x1, y1, o = {}) { const sd = o.seed || 1, dens = o.dens ?? 0.5, n = Math.max(2, Math.round((x1 - x0) / 6 * dens * 1.4));
   for (let k = 0; k < n; k++) { let x = x0 + hash(k, 1, sd) * (x1 - x0), y = y0, len = (y1 - y0) * (0.4 + hash(k, 2, sd) * 0.6); const dir = hash(k, 3, sd) < 0.5 ? -1 : 1;
