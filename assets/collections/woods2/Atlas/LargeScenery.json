@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "acorn-gallery-1": {
+      "x": 1463,
+      "y": 199,
+      "w": 292,
+      "h": 168,
+      "ox": 146,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-pavilion-2": {
+      "x": 874,
+      "y": 199,
+      "w": 292,
+      "h": 172,
+      "ox": 146,
+      "oy": 172,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-crossing-3": {
+      "x": 1466,
+      "y": 0,
+      "w": 282,
+      "h": 184,
+      "ox": 141,
+      "oy": 184,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-tower-4": {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 198,
+      "ox": 146,
+      "oy": 198,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-court-5": {
+      "x": 0,
+      "y": 199,
+      "w": 290,
+      "h": 178,
+      "ox": 145,
+      "oy": 178,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-gallery-6": {
+      "x": 871,
+      "y": 378,
+      "w": 293,
+      "h": 161,
+      "ox": 146,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-pavilion-7": {
+      "x": 1458,
+      "y": 378,
+      "w": 291,
+      "h": 155,
+      "ox": 145,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-crossing-8": {
+      "x": 1469,
+      "y": 547,
+      "w": 290,
+      "h": 138,
+      "ox": 145,
+      "oy": 138,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-tower-9": {
+      "x": 0,
+      "y": 703,
+      "w": 292,
+      "h": 128,
+      "ox": 146,
+      "oy": 128,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-court-10": {
+      "x": 582,
+      "y": 199,
+      "w": 291,
+      "h": 176,
+      "ox": 145,
+      "oy": 176,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-gallery-11": {
+      "x": 294,
+      "y": 0,
+      "w": 290,
+      "h": 197,
+      "ox": 145,
+      "oy": 197,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-pavilion-12": {
+      "x": 1173,
+      "y": 0,
+      "w": 292,
+      "h": 186,
+      "ox": 146,
+      "oy": 186,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-crossing-13": {
+      "x": 291,
+      "y": 199,
+      "w": 290,
+      "h": 177,
+      "ox": 145,
+      "oy": 177,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-tower-14": {
+      "x": 288,
+      "y": 378,
+      "w": 290,
+      "h": 167,
+      "ox": 145,
+      "oy": 167,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-court-15": {
+      "x": 877,
+      "y": 547,
+      "w": 296,
+      "h": 142,
+      "ox": 148,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-gallery-16": {
+      "x": 589,
+      "y": 547,
+      "w": 287,
+      "h": 147,
+      "ox": 143,
+      "oy": 147,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-pavilion-17": {
+      "x": 579,
+      "y": 378,
+      "w": 291,
+      "h": 164,
+      "ox": 145,
+      "oy": 164,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-crossing-18": {
+      "x": 1167,
+      "y": 199,
+      "w": 295,
+      "h": 171,
+      "ox": 147,
+      "oy": 171,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-tower-19": {
+      "x": 0,
+      "y": 547,
+      "w": 294,
+      "h": 155,
+      "ox": 147,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-court-20": {
+      "x": 878,
+      "y": 0,
+      "w": 294,
+      "h": 188,
+      "ox": 147,
+      "oy": 188,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-gallery-21": {
+      "x": 585,
+      "y": 0,
+      "w": 292,
+      "h": 192,
+      "ox": 146,
+      "oy": 192,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-pavilion-22": {
+      "x": 1165,
+      "y": 378,
+      "w": 292,
+      "h": 158,
+      "ox": 146,
+      "oy": 158,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-crossing-23": {
+      "x": 1174,
+      "y": 547,
+      "w": 294,
+      "h": 142,
+      "ox": 147,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-tower-24": {
+      "x": 0,
+      "y": 378,
+      "w": 287,
+      "h": 168,
+      "ox": 143,
+      "oy": 168,
+      "at": "floor",
+      "depth": 1
+    },
+    "acorn-court-25": {
+      "x": 295,
+      "y": 547,
+      "w": 293,
+      "h": 155,
+      "ox": 146,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
