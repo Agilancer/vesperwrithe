@@ -1,3 +1,4 @@
+import {localScenes} from './local.mjs'
 // Build furnished alcoves from the area's own pixel painters, preserving all native detail.
 import {Img} from '../px.mjs'
 import {box,ol,chainS,cloth,rivet,idx} from '../deco/_craft.mjs'
@@ -7,6 +8,7 @@ import {bakeDistrict} from '../phobos/tiles.mjs'
 import {THEMES} from '../tiles.mjs'
 export async function furnish(id,spec,set){
   if(id==='oubliette')return
+  if(!THEMES.includes(id)&&!["hall","library"].includes(id))localScenes(id,spec,set)
   const local=spec.source||id
   let parts=[]
   if(THEMES.includes(local)){
@@ -45,7 +47,7 @@ export async function furnish(id,spec,set){
     if(j===5||j===7)for(let d of [-1,1])b(47+d*m,y-3,3,h-12)
     b(38-m,71,2*m+21,4);b(41-m,75,2*m+15,3,A)
     if(!wall)for(let d of [-1,1])b(44+d*m,78,8,4)
-    a.blit(img,x,y);ol(a,E.deep[0])
+    a.blit(img,x,y);if(!THEMES.includes(id)){for(let d of [-1,1]){const u=48+d*(m+5),z=49-P[j%8];if(j%2===1&&!wall)b(48+d*m-1,y-3,3,h+3);b(u-2,z,5,71-z);b(u-4,z-2,9,4,A);cloth(a,u-4,z+2,9,15,C,2,{bottom:"point"});chainS(a,u,z,48+d*m,65,E.iron,2)}b(40-m,73,2*m+17,2,C)}ol(a,E.deep[0])
     const q=a.bounds()
     set.props[slots[j]]={k:spec.motif+'_'+name+'Bay',at:wall?'wall':'floor',paint:()=>a.crop(q.x,q.y,q.w,q.h)}
   }

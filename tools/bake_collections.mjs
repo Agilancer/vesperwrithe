@@ -1,4 +1,5 @@
 import {furnish} from './art/collections/scenes.mjs'
+import * as master from "./art/palette.mjs"
 // node tools/bake_collections.mjs [area] [--export]
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -11,7 +12,7 @@ import {pitWalls} from './art/collections/pitWalls.mjs'
 import {PIT} from './art/collections/pitProps.mjs'
 import pitLedges from './art/collections/pitLedges.mjs'
 
-const palette=new Set([0,...[ENV,ZOMBIE,ARMS,HERO].flatMap(o=>Object.values(o).flat())])
+const palette=new Set([0,...Object.values(master).filter(o=>typeof o==="object").flatMap(o=>Object.values(o).flat())])
 const root='tools/art/collections/',out='assets/collections/',args=process.argv.slice(2)
 const digests=new Map()
 for(const file of fs.readdirSync(root).sort()){
