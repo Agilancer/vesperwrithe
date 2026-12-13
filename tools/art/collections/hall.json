@@ -17,5 +17,9 @@
     "010"
   ],
   "profile": "8 8 7 6 5 4 2 3",
-  "detail": "Echo the crack in the entrance bell through the gold device. Let deep wine cloth fall between the ribs."
+  "detail": "Echo the crack in the entrance bell through the gold device. Let deep wine cloth fall between the ribs.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/carpet glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt bedoutcrop/stone grille/iron shards/marble",
+  "revision": "gold-border",
+  "focus": "curtain"
 }
