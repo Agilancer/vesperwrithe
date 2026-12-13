@@ -17,5 +17,9 @@
     "100"
   ],
   "profile": "1 1 2 3 4 5 6 7",
-  "detail": "Follow the lean of a cut quill in the desk details. Reserve the green glass for the librarian’s side."
+  "detail": "Follow the lean of a cut quill in the desk details. Reserve the green glass for the librarian’s side.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/glassG glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt books/wood grille/iron shards/marble",
+  "revision": "parchment",
+  "focus": "curtain"
 }
