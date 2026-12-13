@@ -1,1 +1,21 @@
-export const SCENES = [];
+// Six hand-composed Undercroft rooms (render: node tools/art/arealib/mock.mjs undercroft out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+export const SCENES = [
+  { name: 'wine_cellar', wall: 'barrel_stack', floor: 'wine_flags', ceil: 'brick_barrel_vault', par: [{ k: 'brick_arcade' }],
+    bg: [{ k: 'press_screw', x: 480 }], plats: [{ k: 'keg_row', run: 4, x: 60, y: 224 }, { k: 'hoop_rack', run: 3, x: 250, y: 168 }],
+    props: [{ k: 'great_tun', x: 170, group: 'large' }, { k: 'stave_barrel', x: 330 }, { k: 'cellar_torch', x: 400 }, { k: 'bottle_crate', x: 570 }, { k: 'ham_pair', x: 330 }], hero: { x: 270 } },
+  { name: 'larder', wall: 'ham_boards', floor: 'edge_brick', ceil: 'joist_hooks', par: [{ k: 'larder_shelves' }],
+    bg: [{ k: 'cheese_loft', x: 460 }], plats: [{ k: 'cheese_rack', run: 4, x: 60, y: 216 }, { k: 'ham_beam', run: 3, x: 280, y: 160 }],
+    props: [{ k: 'larder_wall', x: 170, group: 'large' }, { k: 'cheese_stack', x: 360 }, { k: 'salting_trough', x: 420 }, { k: 'sausage_loops', x: 300 }, { k: 'hood_lantern', x: 560 }], hero: { x: 280 } },
+  { name: 'cooperage', wall: 'cask_heads', floor: 'shavings', ceil: 'cobweb_timber', par: [{ k: 'cooperage_loft' }],
+    bg: [{ k: 'cask_scaffold', x: 500 }], plats: [{ k: 'stave_cradle', run: 4, x: 70, y: 216 }, { k: 'ladder_planks', run: 3, x: 300, y: 168 }],
+    props: [{ k: 'cooper_bench', x: 190, group: 'large' }, { k: 'shaving_horse', x: 380 }, { k: 'hoop_post', x: 440 }, { k: 'cooper_tools', x: 300 }, { k: 'oak_shavings', x: 340 }], hero: { x: 270 } },
+  { name: 'press_room', wall: 'vault_herring', floor: 'trap_planks', ceil: 'underfloor', par: [{ k: 'vat_row' }],
+    bg: [{ k: 'beam_press', x: 160 }, { k: 'vat_gantry', x: 520 }], plats: [{ k: 'press_bed', run: 4, x: 300, y: 224 }, { k: 'vat_rim', run: 3, x: 60, y: 192 }],
+    props: [{ k: 'vat_stair', x: 400, group: 'large' }, { k: 'grape_hod', x: 270 }, { k: 'burst_cask', x: 340 }, { k: 'coal_brazier', x: 590 }], hero: { x: 330 } },
+  { name: 'bakehouse', wall: 'saltpetre_lime', floor: 'wine_flags', ceil: 'lath_plaster', par: [{ k: 'smokehouse' }],
+    bg: [{ k: 'bread_oven', x: 470 }], plats: [{ k: 'grain_bin', run: 4, x: 70, y: 216 }, { k: 'straw_bales', run: 3, x: 290, y: 168 }],
+    props: [{ k: 'bread_oven', x: 190, group: 'large' }, { k: 'bread_trough', x: 330 }, { k: 'flour_bin', x: 420 }, { k: 'grain_sacks', x: 570 }], hero: { x: 300 } },
+  { name: 'cistern_stair', wall: 'bottle_ends', floor: 'lees_runnel', ceil: 'groin_rough', par: [{ k: 'cistern_arches' }],
+    bg: [{ k: 'cellar_stair', x: 450 }], plats: [{ k: 'cistern_coping', run: 5, x: 60, y: 224 }, { k: 'well_curb', run: 3, x: 330, y: 176 }],
+    props: [{ k: 'wine_alcove', x: 190, group: 'large' }, { k: 'spout_basin', x: 330 }, { k: 'candle_niche', x: 130 }, { k: 'pail_dipper', x: 280 }, { k: 'hung_lantern', x: 380 }], hero: { x: 300 } },
+];

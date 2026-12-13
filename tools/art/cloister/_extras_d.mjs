@@ -1,5 +1,5 @@
 // columns and pillars: see the roster in _extras_a.mjs. Light from the upper right; shafts are banded across their width.
-import { Img, Shape, render, M, BZ, VG, GR, idx, hash, cylTone, mk, bx, cy, cH, ba, Item, inLancet, done, lerp, ivyLeaf, ivyRun, blob, E } from './_extras_kit.mjs';
+import { Img, Shape, render, M, BZ, VG, GR, idx, hash, cylTone, mk, bx, cy, cH, ba, Item, inLancet, done, lerp, ivyLeaf, ivyRun, blob, E, dimBronze } from './_extras_kit.mjs';
 
 const flute = (n) => (a, y, li, w) => { const c = Math.floor(li / (w / n)), p = li - c * (w / n); return p < 1 ? 1 : p > w / n - 2 ? -1 : 0; };
 // a row of acanthus leaves over what is painted (clipped to it): n leaves from x0 to x1, base row yb, height h, tips curling to the right
@@ -100,7 +100,7 @@ function colBanded() {
   for (let a = 0; a < 24; a++) { const t = a / 24 * 6.283; img.px(Math.round(29 + Math.cos(t) * 3), Math.round(75 + Math.sin(t) * 3), BZ[Math.cos(t) - Math.sin(t) > 0.7 ? 6 : 3]); }
   img.hline(9, 24, 13, M[2]); img.hline(3, 30, 122, M[2]); img.hline(1, 32, 124, M[6]);
   for (let x = 3; x < 12; x++) for (let j = 0; j < 2; j++) if (hash(x, j, 9) > 0.3) img.px(x, 129 - j, GR[3]);
-  return done(img); }
+  return dimBronze(done(img)); }
 
 export const ITEMS_D = [
   Item('col_acanthus', 'fluted column with an acanthus capital', 'floor', colAcanthus), Item('col_cluster', 'clustered slender shaft with stiff-leaf capital', 'floor', colCluster),

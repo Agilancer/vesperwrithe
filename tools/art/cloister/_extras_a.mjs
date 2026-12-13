@@ -16,9 +16,11 @@ const D = (k, title, at, w, h, fn, layer = 'back') => ({ k, title, at, layer, pa
 // a crack with a few chips where it kinks
 const crackHair = (img) => { crack(img, 12, 0, 1.55, 42, 11, { br: 0.08, wob: 0.8 }); for (const [x, y] of [[11, 15], [13, 28]]) { img.px(x, y, M[0]); img.px(x + 1, y, M[1]); img.px(x, y + 1, M[1]); } };
 const crackStar = (img) => {
-  for (let k = 0; k < 7; k++) crack(img, 13, 13, k * 0.9 + 0.3, 6 + Math.floor(hash(k, 5) * 7), 20 + k, { br: 0.12, wob: 0.7 });
-  for (const [x, y, c] of [[12, 12, 0], [13, 12, 0], [14, 12, 1], [12, 13, 0], [13, 13, 0], [14, 13, 1], [12, 14, 1], [13, 14, 1]]) img.px(x, y, M[c]);
-  img.px(11, 14, M[5]); img.px(12, 15, M[5]); };
+  const cx = 17, cy = 17;
+  for (let k = 0; k < 8; k++) crack(img, cx, cy, k * 0.785 + 0.2, 9 + Math.floor(hash(k, 5) * 8), 20 + k, { br: 0.1, wob: 0.6 });
+  for (let a = 0.5; a < 5.6; a += 0.5) for (const r of [6.5, 11]) { if (hash(Math.round(a * 4), r | 0, 2) > 0.5) continue; const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r * 0.95); if (!img.a(x, y)) img.px(x, y, M[2]); }
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { if (Math.abs(x) + Math.abs(y) > 3) continue; img.px(cx + x, cy + y, M[x + y < -1 ? 0 : x - y > 2 ? 3 : 1]); }
+  for (const [x, y] of [[-3, 1], [-2, 2], [-1, 3], [0, 3], [1, 3]]) img.px(cx + x, cy + y, M[6]); };
 const crackFloor = (img) => { const p = crack(img, 0, 3, 0.15, 50, 31, { br: 0.04, wob: 0.7 }); crack(img, 20, 4, 1.2, 5, 34, { br: 0, wob: 0.4 }); crack(img, 34, 5, 1.1, 4, 36, { br: 0 }); };
 
 const ivyClimb = (img) => {
@@ -35,9 +37,11 @@ const ivyHang = (img) => {
   for (const [x, len, seed] of [[3, 30, 1], [9, 41, 2], [14, 22, 3], [19, 34, 4]]) ivyRun(img, [[x, 1], [x + (seed & 1 ? 1 : -1), len * 0.5 | 0], [x, len]], seed + 20, { every: 5, dirs: ['l', 'r'], pt: ['d', 'd'] });
   };
 const mossPatch = (img) => blob(img, 15, 11.5, 14, 9, 4, (x, y, d, u, v) => { const q = hash(x >> 1, y >> 1, 5), t = d > 0.82 ? 2 : q < 0.25 ? 3 : q < 0.7 ? 4 : 5; img.px(x, y, GR[v < -0.45 && u > 0 && t > 2 ? Math.min(5, t + 1) : d > 0.82 || v > 0.55 ? Math.max(2, t - 1) : t]); }, 0.4);
-const dampRise = (img) => { const top = (x) => 7 + Math.round(2.5 * Math.sin(x * 0.23 + 1) + 1.6 * Math.sin(x * 0.55) + hash(x >> 2, 2) * 2) + (x < 5 ? (5 - x) * 3 : x > 34 ? (x - 34) * 3 : 0);
-  for (let x = 0; x < 40; x++) { const t = top(x); for (let y = t; y < 30; y++) { const v = (y - t) / (30 - t); img.px(x, y, M[v < 0.08 ? 4 : v < 0.4 ? 3 : v < 0.8 ? 2 : 1]); }
-    if (x > 1 && x < 38) img.px(x, t - 1, M[hash(x >> 1, 9) > 0.35 ? 6 : 5]); } };
+const dampRise = (img) => {
+  // a horizontal tide band with a ragged top, and a few drip streaks running down from its foot
+  for (let x = 0; x < 40; x++) { const edge = x < 3 ? 3 - x : x > 36 ? x - 36 : 0, top = 4 + (hash(x >> 1, 2) > 0.55 ? 1 : 0) + (hash(x >> 2, 6) > 0.7 ? 1 : 0) + edge, bot = 8 + (hash(x >> 1, 5) > 0.5 ? 1 : 0) - (edge ? 1 : 0);
+    for (let y = top; y <= bot; y++) img.px(x, y, M[y === top ? 4 : y < bot - 1 ? 3 : 2]); if (edge < 2) img.px(x, top - 1, hash(x, 3) > 0.4 ? M[6] : M[5]); }
+  for (const [x, len] of [[8, 13], [21, 20], [31, 9]]) for (let j = 0; j < len; j++) { const w = j < len - 4 ? 2 : 1; for (let i = 0; i < w; i++) img.px(x + i, 9 + j, M[j > len - 3 ? 3 : 2 - (i && j > 3 ? 0 : 0)]); } };
 const lichen = (img) => { const dots = [[7, 7, 5], [18, 5, 3.5], [20, 13, 5], [9, 15, 3]];
   for (const [cx, cy, r] of dots) blob(img, cx, cy, r, r * 0.9, cx * 3, (x, y, d, u, v) => img.px(x, y, d > 0.8 ? VG[1] : d > 0.55 ? GR[4] : d > 0.3 ? VG[2] : GR[5]), 0.25);
   for (const [cx, cy] of dots) { img.px(cx + 1, cy - 1, M[7]); img.px(cx, cy, GR[3]); } };
@@ -52,7 +56,7 @@ const weepWater = (img) => { img.hline(1, 16, 0, M[2]); img.hline(2, 14, 1, M[1]
     for (let i = 0; i < ww; i++) img.px(x + dx + i, 2 + j, M[i === 0 && ww > 1 ? 2 : j < 6 ? 2 : 3]); if (j > 4 && j < len - 3 && w > 2) img.px(x + dx + ww, 2 + j, M[4]); } };
 
 export const ITEMS_A = [
-  D('crack_hair', 'hairline crack in marble', 'wall', 22, 44, crackHair), D('crack_star', 'impact star crack', 'wall', 26, 26, crackStar), D('crack_floor', 'slab crack across the flags', 'floor', 48, 9, crackFloor),
+  D('crack_hair', 'hairline crack in marble', 'wall', 22, 44, crackHair), D('crack_star', 'impact star crack', 'wall', 36, 36, crackStar), D('crack_floor', 'slab crack across the flags', 'floor', 48, 9, crackFloor),
   D('ivy_climb', 'ivy climbing a wall', 'wall', 24, 46, ivyClimb), D('ivy_joint', 'ivy running along a joint', 'wall', 44, 22, ivyJoint), D('ivy_hang', 'ivy hanging from the coping', 'wall', 22, 42, ivyHang),
   D('moss_patch', 'moss patch', 'wall', 30, 22, mossPatch), D('damp_rise', 'rising damp and salt line', 'wall', 40, 30, dampRise), D('lichen', 'lichen rosettes', 'wall', 26, 20, lichen),
   D('petals', 'scattered rose petals', 'floor', 44, 12, petals), D('leaves', 'fallen leaves', 'floor', 40, 11, leaves), D('weep_water', 'water weeping from a joint', 'wall', 18, 44, weepWater),

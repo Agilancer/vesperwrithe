@@ -23,7 +23,7 @@ const mossJoint = (img) => { img.hline(0, 47, 6, M[1]); img.hline(0, 47, 7, M[2]
 const puddle = (img) => { blob(img, 22, 5, 21, 4, 8, (x, y, d, u, v) => { let c = d > 0.86 ? M[1] : d > 0.7 ? WT[0] : WT[1 + (v < -0.2 ? 1 : 0)]; if (d <= 0.7) { const col = Math.abs(x - 15); if (col < 2 && v > -0.55) c = WT[0]; else if (col < 3 && v > -0.4) c = WT[1]; if (y === 3 && u > 0.1 && u < 0.5) c = SK[7]; if ((y === 4 || y === 6) && x % 7 < 3 && d < 0.6) c = WT[3]; } img.px(x, y, c); }, 0.2);
   for (let x = 30; x < 34; x++) img.px(x, 3, SK[6]); img.px(31, 2, M[7]); img.px(32, 2, M[7]); };
 const webCorner = (img) => img.blit(web(30, 30, { rays: 7, seed: 3, rad: 28 }), 0, 0);
-const webTorn = (img) => { const w = web(34, 28, { rays: 8, seed: 9, rad: 32, gaps: 0.3 }); img.blit(w.flipX(), 0, 0);
+const webTorn = (img) => { const w = web(34, 28, { rays: 6, seed: 9, rad: 30, gaps: 0.14 }); img.blit(w.flipX(), 0, 0);
   for (let j = 0; j < 12; j++) img.px(11, 14 + j, M[5]); for (const [x, y, c] of [[10, 25, 4], [11, 25, 5], [10, 26, 4], [11, 26, 5], [11, 27, 3]]) img.px(x, y, M[c]); img.px(16, 9, M[7]); img.px(23, 4, M[7]); };
 const BELL = ['....XXXX....', '...X....X...', '..X......X..', '..X......X..', '.X........X.', '.X........X.', '.X........X.', 'X..........X', 'X..........X', 'XXXXXXXXXXXX', '.....XX.....', '.....XX.....'];
 const bellScratch = (img) => { const pts = []; BELL.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === 'X') pts.push([i + 4, j + 2]); });

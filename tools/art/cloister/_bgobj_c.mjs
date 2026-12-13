@@ -100,8 +100,9 @@ export function readerPulpit() { return mk(216, (T, cx) => { const FL = 212;
   for (let x = cx - 18; x < cx + 58; x++) for (let j = 0; j < 4; j++) T.px(x, py - 6 + j, at(Mb, [5.4, 4.4, 3, 1.8][j])); for (let x = cx - 14; x < cx + 54; x += 6) for (let y = py - 28; y < py - 6; y++) T.px(x, y, at(Mb, 3.8 + (x % 12 ? 0.4 : -0.4))); for (let x = cx - 16; x < cx + 56; x++) for (let j = 0; j < 3; j++) T.px(x, py - 30 + j, at(Mb, [5.4, 4, 2.4][j]));
   // lectern with an open book (side-on: a sloped desk on a post, a bronze book with a lit page)
   for (let y = py - 44; y < py - 30; y++) T.px(cx + 20, y, at(Bz, 3)); T.poly([[cx + 6, py - 44], [cx + 36, py - 52], [cx + 36, py - 48], [cx + 6, py - 40]], (x) => at(Bz, 3.4 + (x > cx + 20 ? 0.8 : 0))); T.poly([[cx + 10, py - 46], [cx + 32, py - 53], [cx + 32, py - 51], [cx + 10, py - 44]], at(Wx, 1.6));
-  // the stair: treads cut diagonally in a stepped slot in the wall, a rail
-  for (let k = 0; k < 8; k++) { T.rect(cx - 62 + k * 6, py + 36 - k * 4 - 0, 10, 4, at(Mb, 4 + (k % 2 ? 0.2 : 0))); T.rect(cx - 62 + k * 6, py + 40 - k * 4, 10, 1, at(Mb, 1.8)); } for (let k = 0; k < 8; k++) fillP(T, () => true, cx - 62 + k * 6, py + 6 - k * 4 - 0, cx - 62 + k * 6 + 1, py + 7 - k * 4, () => at(Ir, 3));
+  // the stair: six solid steps climbing the wall to the pulpit door, a rail on iron posts
+  for (let k = 0; k < 6; k++) { const sx = cx - 62 + k * 8, sy2 = FL - (k + 1) * 11; for (let y = sy2; y < FL; y++) for (let x = sx; x < sx + 8; x++) T.px(x, y, at(Mb, y === sy2 ? 5.4 : y === sy2 + 1 ? 4.4 : 3.2 + (x === sx ? -0.8 : 0) + (y % 8 === 7 ? -0.8 : 0))); }
+  for (let k = 0; k < 6; k++) { const px = cx - 60 + k * 8, py2 = FL - (k + 1) * 11 - 20; for (let y = py2; y < py2 + 20; y++) T.px(px, y, at(E.iron, 3)); if (k) for (let t = 0; t <= 8; t++) T.px(px - 8 + t, py2 + 11 - Math.round(t * 11 / 8), at(E.iron, 4)); }
   ivy(T, cx - 60, FL - 190, cx - 10, FL - 60, { seed: 17, dens: 0.9 }); brighten(T, 0); }); }
 
 export function bellGable() { return mk(236, (T, cx) => { const FL = 232;

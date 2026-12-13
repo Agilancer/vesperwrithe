@@ -4,7 +4,7 @@ const coursed = (T, x0, y0, x1, y1, b, sd) => { for (let y = y0; y < y1; y++) fo
 const entab = (T, x0, x1, y) => { for (let x = x0; x <= x1; x++) for (let j = 0; j < 12; j++) T.px(x, y + j, at(Mb, [5.2, 4.4, 3.4, 2.6, 2.4, 2.4, 2.4, 2.4, 3, 3.4, 2.2, 1.6][j])); };
 const bench = (T, x0, x1, FL) => { for (let x = x0; x < x1; x++) for (let j = 0; j < 4; j++) T.px(x, FL - 18 + j, at(Mb, [5, 4.2, 3, 1.6][j])); for (const x of [x0 + 2, x1 - 12]) for (let y = FL - 14; y < FL; y++) for (let i = 0; i < 10; i++) T.px(x + i, y, at(Mb, 3.6 + (i < 2 ? -1 : i > 7 ? 0.8 : 0.2))); };
 // foliage mass: overlapping hard-edged clusters, each lit on its upper right with a dark underside
-const mass = (T, cx, cy, r, R, b, sd) => { const n = 5 + (r > 14 ? 2 : 0); for (let k = 0; k < n; k++) { const a = hash(k, 1, sd) * 6.28, d = r * 0.45 * hash(k, 2, sd), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.7, rr = r * (0.5 + hash(k, 3, sd) * 0.35);
+const mass0 = (T, cx, cy, r, R, b, sd) => { const n = 5 + (r > 14 ? 2 : 0); for (let k = 0; k < n; k++) { const a = hash(k, 1, sd) * 6.28, d = r * 0.45 * hash(k, 2, sd), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.7, rr = r * (0.5 + hash(k, 3, sd) * 0.35);
   T.ellipse(x, y, rr, rr * 0.82, (px, py, u, v) => { const s = u * 0.5 - v * 0.75; let t = b + (s > 0.45 ? 1.2 : s > 0.05 ? 0.4 : s < -0.55 ? -1.2 : -0.5); if (v > 0.55) t -= 0.6; return at(R, t); }); } };
 
 export function weepingMuse() { return mk(256, (T, cx) => { const FL = 252, PL = 66, y0 = FL - PL;
@@ -40,7 +40,7 @@ export function marbleStair() { return mk(150, (T, cx) => { const FL = 146, n = 
   for (let k = 0; k < n; k++) { const w = runw - k * 10, y = FL - (k + 1) * rise; for (let j = 0; j < rise; j++) for (let i = 0; i < w; i++) { const x = cx - w / 2 + i; T.px(x, y + j, at(Mb, j === 0 ? 5.6 : j === 1 ? 4.4 : j === rise - 1 ? 2 : 3.5 + (i > w - 6 ? 0.4 : 0) + ((k * 7 + i) % 47 === 0 ? -0.8 : 0))); } }
   // cheek parapets rake up with the flight: a solid wall whose coping follows the steps; a newel with an urn at the foot and at the head
   for (const s of [-1, 1]) { const xf = cx + s * (runw / 2 + 4), xh = cx + s * (runw / 2 - 30);
-    for (let x = Math.min(xf, xh) - 7; x <= Math.max(xf, xh) + 7; x++) { const t = (x - xf) / (xh - xf), top = Math.round(FL - 34 - Math.max(0, Math.min(1, t)) * 64); for (let y = top; y < FL - 4; y++) { const u = (x - Math.min(xf, xh)) / 40; T.px(x, y, at(Mb, 3.6 + (y === top ? 2 : y < top + 3 ? 1 : 0) + (s > 0 ? 0.4 : 0) + ((y - top) % 8 === 7 ? -0.9 : 0))); } }
+    for (let x = Math.min(xf, xh) - 7; x <= Math.max(xf, xh) + 7; x++) { const t = (x - xf) / (xh - xf), top = Math.round(FL - 34 - Math.max(0, Math.min(1, t)) * 64); for (let y = top; y < FL - 4; y++) { const u = (x - Math.min(xf, xh)) / 40; T.px(x, y, at(Mb, 3.6 + (y === top ? 2 : y < top + 3 ? 1 : 0) + (s > 0 ? 0.4 : 0) + (y % 8 === 7 ? -0.9 : 0))); } }
     for (const px of [xf, xh]) { const top = px === xf ? FL - 34 : FL - 98; for (let y = top - 14; y < (px === xf ? FL : top + 40); y++) for (let x = px - 8; x < px + 9; x++) { const u = (x - px + 8) / 17; T.px(x, y, at(Mb, 3.8 + (u < 0.14 ? -1.1 : u > 0.8 ? 0.8 : 0.1) + (y % 8 === 7 ? -1 : 0))); } for (let x = px - 10; x < px + 11; x++) for (let j = 0; j < 3; j++) T.px(x, top - 17 + j, at(Mb, [5.2, 4, 2.4][j])); vase(T, px, top - 42, [1, 2, 3, 4, 4, 3, 3, 3, 4, 5, 5, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], 4, Mb, 0); } }
   ivy(T, cx - 90, FL - 60, cx - 60, FL, { seed: 3, dens: 0.6 }); brighten(T, 0); }); }
 
@@ -164,7 +164,7 @@ export function ancientYew() { return mk(256, (T, cx) => { const FL = 252;
 export function weepingWillow() { return mk(306, (T, cx) => { const FL = 302;
   const ends = [[cx - 90, FL - 190, 40], [cx - 40, FL - 230, 44], [cx + 20, FL - 240, 46], [cx + 80, FL - 210, 42], [cx + 120, FL - 170, 34], [cx - 124, FL - 160, 34]];
   limbs(T, cx, FL, 18, FL - 150, ends, Lf, 2, 3);
-  for (const [ex, ey, r] of ends) for (let i = -r + 4; i <= r - 4; i += 4) { const L = 70 + Math.floor(hash(i + ex, 2, 4) * 70), x = ex + i; for (let j = 0; j < L; j++) { const y = ey + 10 + j; if (y > FL - 6) break; T.px(x + Math.round(Math.sin(j / 14 + i) * 1.2), y, at(Lf, 1.8 + (i > 0 ? 0.8 : 0) + (j < 10 ? 0.4 : 0) - (j > L - 5 ? 0.8 : 0))); T.px(x + 1 + Math.round(Math.sin(j / 14 + i) * 1.2), y, at(Lf, 1.2)); } }
+  for (const [ex, ey, r] of ends) for (let i = -r + 4; i <= r - 4; i += 4) { const L = 24 + Math.floor(hash(i + ex, 2, 4) * hash(i, 7, 4) * 150), x = ex + i; for (let j = 0; j < L; j++) { const y = ey + 10 + j; if (y > FL - 6) break; T.px(x + Math.round(Math.sin(j / 14 + i) * 1.2), y, at(Lf, 1.8 + (i > 0 ? 0.8 : 0) + (j < 10 ? 0.4 : 0) - (j > L - 5 ? 0.8 : 0))); T.px(x + 1 + Math.round(Math.sin(j / 14 + i) * 1.2), y, at(Lf, 1.0)); T.px(x - 1 + Math.round(Math.sin(j / 14 + i) * 1.2), y, at(Gs, 1.6 + (j % 9 < 4 ? 0.8 : 0))); } }
   brighten(T, 0); }); }
 
 export function buriedHead() { return mk(190, (T, cx) => { const FL = 186, R = Mb, B = 4.2, y0 = FL - 12;
@@ -180,3 +180,6 @@ export function buriedHead() { return mk(190, (T, cx) => { const FL = 186, R = M
   for (let i = 0; i < 46; i++) T.px(cx - 8 + Math.round(i * 0.5 + Math.sin(i / 3) * 2), y0 - 140 + i, at(R, 1.4)); for (let i = 0; i < 24; i++) T.px(cx + 30 - i, y0 - 40 + Math.round(i * 0.3), at(R, 1.6));
   for (let k = 0; k < 14; k++) { const x = cx - 100 + Math.floor(hash(k, 1, 4) * 200); T.rect(x, FL - 28 + Math.floor(hash(k, 2, 4) * 14), 2, 6, at(Gs, 2.4)); }
   ivy(T, cx - 70, y0 - 130, cx - 10, y0 - 40, { seed: 8, dens: 0.8 }); brighten(T, 0); }); }
+
+function mass(T, cx, cy, r, R, b, sd) { const n = 7; for (let k = 0; k < n; k++) { const a = hash(k, 1, sd) * 6.28, d = r * 0.55 * hash(k, 2, sd), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.7, rr = r * (0.32 + hash(k, 3, sd) * 0.22); crown(T, Math.round(x), Math.round(y), rr * 1.2, rr, R, b + (y < cy ? 0.3 : -0.2), { seed: sd * 7 + k, sc: 0.28, lobes: 9 }); }
+  for (let k = 0; k < 6; k++) { const a = hash(k, 5, sd) * 6.28, x0 = cx + Math.cos(a) * r * 0.7, y0 = cy + Math.sin(a) * r * 0.55; for (let i = 0; i < 7; i++) T.px(Math.round(x0 + Math.cos(a) * i), Math.round(y0 + Math.sin(a) * i), at(Bk, 2)); crown(T, Math.round(x0 + Math.cos(a) * 8), Math.round(y0 + Math.sin(a) * 8), 6, 5, R, b + 0.5, { seed: sd + k, sc: 0.3, lobes: 6 }); } }

@@ -48,3 +48,6 @@ export const Item = (k, title, at, fn, layer = 'back') => ({ k, title, at, layer
 // a pointed (lancet) arch region: span s from x0, springline ys, radius r (>= s/2): is (x, y) inside it (above the springline too)?
 export function inLancet(x, y, x0, s, ys, r) { if (x < x0 || x >= x0 + s) return false; if (y >= ys) return true; const px = x + 0.5, py = y + 0.5, half = x0 + s / 2;
   return px <= half ? Math.hypot(px - (x0 + r), py - ys) < r : Math.hypot(px - (x0 + s - r), py - ys) < r; }
+
+// one step darker for every bronze and gold pixel (keeps the outline tone): bright yellow bodies read as pickups
+export function dimBronze(img) { const m = new Map(); for (const R of [BZ, E.gold]) for (let i = 2; i < R.length; i++) m.set(R[i], R[i - 1]); return img.recolor((c) => m.get(c) ?? c); }

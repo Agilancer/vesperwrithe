@@ -1,5 +1,5 @@
 // light fixtures: see the roster in _extras_a.mjs. Flames are the game's: each piece gives the points where they stand.
-import { Img, Shape, render, M, BZ, VG, GR, WD, WX, IR, E, idx, hash, cylTone, mk, bx, cy, cH, ba, Item, done, lerp, outline } from './_extras_kit.mjs';
+import { Img, Shape, render, M, BZ, VG, GR, WD, WX, IR, E, idx, hash, cylTone, dimBronze, mk, bx, cy, cH, ba, Item, done, lerp, outline } from './_extras_kit.mjs';
 const BR = (img, x, y, w, h, b = 4) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, BZ[Math.max(0, Math.min(6, b + (j === 0 ? 2 : i === w - 1 ? 1 : 0) - (j === h - 1 ? 1 : i === 0 ? 1 : 0)))]); };
 const OLB = BZ[0];
 
@@ -37,8 +37,8 @@ function brazier() {
   // handles: two rings on staples
   for (const x of [1, 33]) for (let a = 0; a < 20; a++) { const t = a / 20 * 6.283; img.px(Math.round(x + Math.cos(t) * 2), Math.round(27 + Math.sin(t) * 2.5), BZ[Math.cos(t) - Math.sin(t) > 0.6 ? 6 : 3]); }
   // the coals, heaped above the rim: dark crusted lumps with red heat in the cracks
-  for (let x = 5; x < 32; x++) { const h = Math.round(5 - Math.pow(Math.abs(x - 18) / 13.5, 2) * 5 + hash(x >> 1, 4) * 2); for (let j = 0; j < h; j++) { const y = 21 - j, q = hash(x >> 1, y >> 1, 3), c = q < 0.45 ? E.flame[0] : q < 0.8 ? E.flame[1] : E.flame[2]; img.px(x, y, j === h - 1 ? E.earth[3] : c); } }
-  for (const [x, y] of [[12, 18], [20, 16], [25, 19], [16, 20]]) { img.px(x, y, E.flame[3]); img.px(x + 1, y, E.flame[2]); }
+  for (let x = 5; x < 32; x++) { const h = Math.round(5 - Math.pow(Math.abs(x - 18) / 13.5, 2) * 5 + hash(x >> 1, 4) * 2); for (let j = 0; j < h; j++) { const y = 21 - j, q = hash(x >> 1, y >> 1, 3), c = q < 0.45 ? E.earth[3] : q < 0.8 ? E.flame[0] : E.flame[1]; img.px(x, y, j === h - 1 ? E.earth[3] : c); } }
+  for (const [x, y] of [[12, 18], [20, 16], [25, 19], [16, 20]]) { img.px(x, y, E.flame[2]); img.px(x + 1, y, E.flame[1]); }
   outline(img, OLB, {});
   return { img, flames: [[12, 14], [18, 11], [24, 14]] }; }
 
@@ -59,7 +59,7 @@ function lantern() {
   // the candle standing on a pricket inside, seen through the glass
   for (let j = 0; j < 5; j++) { img.px(gx + 5, gy + 13 + j, WX[1]); img.px(gx + 6, gy + 13 + j, WX[2]); } img.px(gx + 5, gy + 12, WX[1]); img.px(gx + 6, gy + 11, IR[1]);
   outline(img, OLB, {});
-  return { img, flames: [[gx + 6, gy + 10]] }; }
+  return { img: dimBronze(img), flames: [[gx + 6, gy + 10]] }; }
 
 // a candle sconce: a bronze back plate cut as a lily, an S-arm, a drip pan and a socket, the candle standing in it
 function sconce() {
@@ -90,7 +90,7 @@ function lampGarden() {
   for (let x = 7; x < 19; x++) for (let j = 0; j < 2; j++) if (hash(x, j, 8) > 0.4) img.px(x, 95 - j, GR[3]);
   for (const [x, len] of [[9, 8], [15, 5]]) for (let j = 0; j < len; j++) img.px(x, 37 + 0 + j + 8, VG[1 + (j & 1)]);
   outline(img, OLB, {});
-  return { img, flames: [[13, 25]] }; }
+  return { img: dimBronze(img), flames: [[13, 25]] }; }
 
 // a votive tray: a bronze tray on four feet holding two ranks of red glass cups, each with its own wick
 function votive() {

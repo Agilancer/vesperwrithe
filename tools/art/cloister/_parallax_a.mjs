@@ -65,6 +65,7 @@ export function twinBays() { const H = 232, T = new Tx(H), PY = 206;
   // piers: a clustered shaft and a buttress behind, carrying the capital where the arches spring
   for (let k = 0; k < 4; k++) { const px = k * 128; for (let y = 22; y < PY; y++) for (let x = px - 8; x < px + 8; x++) { const u = (x - px + 8) / 16; T.px(x, y, at(Mb, 3 + (u < 0.15 ? -1.2 : u > 0.85 ? -0.6 : u > 0.55 ? 1 : 0))); }
     shaft(T, px, 104, PY, 12, Mb, 3, { cap: 10, base: 8 }); for (let x = px - 8; x < px + 8; x++) { T.px(x, 22, at(Mb, 5)); T.px(x, 23, at(Mb, 2)); } }
+  T.poly([[-7, 22], [7, 22], [0, 4]], (x) => at(Mb, 4.6 + (x > 0 ? 0.6 : -0.3))); T.rect(-1, 0, 3, 5, at(Mb, 5));
   // the last bay is fallen: the arch and gable lost, an ivy mantle on what stands
   ruinLine(T, 392, 504, 78, 26, 5, 5); ruinLine(T, 270, 300, 20, 10, 6, 6);
   cornice(T, 6, Mb, 4);
