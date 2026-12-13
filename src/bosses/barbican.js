@@ -43,7 +43,7 @@ function at(e, F, key) { const an = F.an(e), a = an && an[key] && an[key][F.fram
 
 export default {
   area: 'barbican', id: 'barbican', name: 'The Capstan Bull', remains: true, tall: 150,
-  hp: 250, atk: 9, def: 0, xp: 240, gold: [80, 150], w: 60, h: 88, armour: true, touch: 0,
+  hp: 280, atk: 9, def: 0, xp: 240, gold: [80, 150], w: 60, h: 88, armour: true, touch: 0,
   weak: ['ice'], resist: ['fire'], immune: [],
 
   arena(r, A) {
@@ -95,11 +95,11 @@ export default {
       case 'back': {   // he backs off the wall, head low, watching
         F.anim(e, 'walk'); e.at -= 2; if (e.at < 0) e.at += 56;
         const fr = F.frame(e); if (fr !== e.wf) { e.wf = fr; e.x -= f * 5; if (fr === 1 || fr === 5) F.sfx('step'); }
-        if (tm > 14 * 9 || (f > 0 ? e.o + 80 * TT - 24 - e.x : e.x - e.o - 24) >= 262) { go('idle', 'idle'); e.cd = 6; }
+        if (tm > 120 || ad >= 196 || !front) { go('idle', 'idle'); e.cd = 6; }
         break;
       }
       case 'paw':   // the tell: three rakes and a snort
-        if (P2 && tm % 2 === 0 && e.at < frameStart(F, e, 5)) e.at++;
+        if (P2 && !e.run && tm % 2 === 0 && e.at < frameStart(F, e, 5)) e.at++;   // quicker once the mask is off, but never when he has just turned at the wall
         if (e.at === frameStart(F, e, 2) || e.at === frameStart(F, e, 4)) { F.sfx('step'); F.shake(2); hoofDust(e, F); }
         if (e.at === frameStart(F, e, 5)) { F.sfx('dash'); puff(e, F, P2 ? 'snort' : 'steam'); }
         if (F.done(e)) { go('charge', 'charge'); e.struck = 0; F.sfx('groan'); }
@@ -108,7 +108,7 @@ export default {
         const sp = P2 ? 6.6 : 5.5;
         e.x += f * Math.min(sp, 1.5 + tm * 0.45);
         if (e.at % 12 === 0) { F.sfx('thud'); F.shake(2); hoofDust(e, F, true); burst(e.bits, e.x - f * 40, e.fl - 2, 2, FIRE, { sx: 3, sy: 2, life: 10 }); }
-        if (!e.struck && zap(F, f > 0 ? e.x - 50 : e.x - 98, e.fl - 84, 148, 84, Math.round(atk * 1.3), e.x - f * 40)) e.struck = tm;
+        if (!e.struck && tm > 5 && zap(F, f > 0 ? e.x - 50 : e.x - 92, e.fl - 84, 142, 84, Math.round(atk * 1.3), e.x - f * 40)) e.struck = tm;
         if (e.struck && tm - e.struck > 16 && e.x > e.o + LO + 60 && e.x < e.o + HI - 60) { go('skid', 'skid'); e.run = 0; F.sfx('dash'); break; }   // he has his man: he pulls up
         if (e.x <= e.o + LO || e.x >= e.o + HI) {   // the wall
           e.x = F.clamp(e.x, e.o + LO, e.o + HI); F.shake(P2 ? 14 : 11); F.freeze(4); F.sfx('slam'); F.sfx('clank');
@@ -129,7 +129,7 @@ export default {
         const t0 = frameStart(F, e, 3);
         if (e.at === frameStart(F, e, 1)) puff(e, F, P2 ? 'snort' : 'steam');
         if (e.at === t0) { F.sfx('swingHeavy'); F.shake(3); }
-        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x + 36 : e.x - 128, e.fl - 138, 92, 138, Math.round(atk * 1.2), e.x)) e.hitOnce = true;
+        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x + 36 : e.x - 104, e.fl - 138, 68, 138, Math.round(atk * 1.2), e.x)) e.hitOnce = true;
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 14 : 26; }
         break;
       }
@@ -137,10 +137,10 @@ export default {
         const t0 = frameStart(F, e, 6);
         if (e.at === frameStart(F, e, 2)) F.sfx('groan');
         // up on his hocks the forefeet strike at what is above him (a gallery)
-        if (e.at >= frameStart(F, e, 3) && e.at < frameStart(F, e, 5) && !e.hitOnce && zap(F, f > 0 ? e.x - 6 : e.x - 74, e.fl - 190, 80, 76, Math.round(atk * 1.1), e.x)) e.hitOnce = true;
+        if (e.at >= frameStart(F, e, 4) && e.at < frameStart(F, e, 6) && !e.hitOnce && zap(F, f > 0 ? e.x - 6 : e.x - 74, e.fl - 190, 80, 76, Math.round(atk * 1.1), e.x)) e.hitOnce = true;
         if (e.at === t0) {
           F.shake(P2 ? 13 : 10); F.freeze(3); F.sfx('slam'); const x = e.x + f * 46;
-          shock(e.shocks, x, e.fl, P2 ? 4.2 : 3.4, 80, 18); burst(e.bits, x, e.fl - 2, 16, STONE, { sx: 5, sy: 3 }); burst(e.bits, x, e.fl - 2, 6, FIRE, { sx: 5, sy: 3, life: 10 });
+          shock(e.shocks, x, e.fl, P2 ? 4 : 3.4, 80, 14); burst(e.bits, x, e.fl - 2, 16, STONE, { sx: 5, sy: 3 }); burst(e.bits, x, e.fl - 2, 6, FIRE, { sx: 5, sy: 3, life: 10 });
           if (P2) dropStones(e, F, 3);
         }
         if (e.at >= t0 && e.at < t0 + 6 && !e.hitOnce && zap(F, f > 0 ? e.x + 14 : e.x - 86, e.fl - 56, 72, 56, Math.round(atk * 1.3), e.x)) e.hitOnce = true;
@@ -150,7 +150,7 @@ export default {
       case 'kick': {
         const t0 = frameStart(F, e, 3);
         if (e.at === t0) { F.sfx('swingHeavy'); F.shake(3); }
-        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x - 128 : e.x + 62, e.fl - 84, 66, 84, Math.round(atk * 1.1), e.x)) e.hitOnce = true;
+        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x - 120 : e.x + 78, e.fl - 84, 42, 84, Math.round(atk * 1.1), e.x)) e.hitOnce = true;
         if (e.at === frameStart(F, e, 6)) { F.sfx('thud'); hoofDust(e, F, true); }
         if (F.done(e)) { if ((p.x - e.x) * f < 0) { go('turn', 'turn'); e.next = ''; } else { go('idle', 'idle'); e.cd = 12; } }
         break;
@@ -158,16 +158,16 @@ export default {
       case 'turn':   // up, round on the hocks, down
         if (P2 && tm % 3 === 0) e.at++;
         if (!e.turned && e.at >= frameStart(F, e, 3)) { e.turned = true; e.x = F.clamp(e.x - f * 96, e.o + LO, e.o + HI); e.face = -f; F.sfx('step'); }
-        if (F.done(e)) { e.turned = false; F.sfx('thud'); F.shake(3); hoofDust(e, F); if (e.next === 'paw') { go('paw', 'paw'); e.at = frameStart(F, e, P2 ? 1 : 0); } else { go('idle', 'idle'); e.cd = 8; } e.next = ''; }
+        if (F.done(e)) { e.turned = false; F.sfx('thud'); F.shake(3); hoofDust(e, F); if (e.next === 'paw') { go('paw', 'paw'); F.sfx('groan'); } else { go('idle', 'idle'); e.cd = 8; } e.next = ''; }
         break;
       case 'lash': {
-        const t0 = frameStart(F, e, 3), c = e.ch[1].c, hy = e.hiLash ? 42 : 7;
+        const t0 = frameStart(F, e, 3), c = e.ch[1].c, hy = e.hiLash ? 52 : 7;
         if (tm === 1) F.sfx('grind');
         if (e.at < t0) { const k = Math.min(1, e.at / 20); e.pin = e.pin || [0, 0]; e.pin[0] = e.x - f * (40 + 40 * k); e.pin[1] = e.fl - hy - (e.hiLash ? 20 * k : 0); if (!e.hiLash && tm % 3 === 0) burst(e.bits, e.pin[0], e.fl - 2, 1, FIRE, { sx: 3, sy: 2, life: 10 }); }
-        else if (e.at < t0 + 22) {
+        else if (e.at < t0 + 15) {
           const k = Math.min(1, (e.at - t0) / 9), s = k * k * (3 - 2 * k); e.pin[0] = e.x + f * (-80 + 268 * s); e.pin[1] = e.fl - hy;
           if (e.at === t0) { F.sfx('swingHeavy'); F.sfx('clank'); }
-          if (k > 0.25 && !e.hitOnce) for (let i = 8; i < c.n.length; i++) { const q = c.n[i]; if ((q.x - e.x) * f > 60 && zap(F, q.x - 6, q.y - 6, 12, 12, Math.round(atk * 0.9), e.x)) { e.hitOnce = true; break; } }
+          if (k > (e.hiLash ? 0.8 : 0.25) && !e.hitOnce) for (let i = 8; i < c.n.length; i++) { const q = c.n[i]; if ((q.x - e.x) * f > 60 && q.y > e.fl - 62 && zap(F, q.x - 5, (e.hiLash ? Math.min(q.y, e.fl - 47) : q.y) - 5, 10, 10, Math.round(atk * 0.9), e.x)) { e.hitOnce = true; break; } }
           if (!e.hiLash && tm % 2 === 0) burst(e.bits, e.pin[0], e.fl - 2, 1, FIRE, { sx: 4, sy: 3, life: 10 });
         } else e.pin = null;
         if (F.done(e)) { e.pin = null; go('idle', 'idle'); e.cd = 26; }
@@ -178,11 +178,11 @@ export default {
         if (tm === 1) F.sfx('hiss');
         if (e.at < t0 && tm % 5 === 0) { at(e, F, 'snout'); burst(e.bits, AX[0] + f * 16, AX[1] - 6, 1, FIRE, { sx: 0.5, sy: 0, g: 0, life: 8 }); }
         if (e.at === t0) { F.sfx('cast'); F.sfx('shot'); e.gout = 1; }
-        if (e.gout && tm < 66 && e.at >= frameStart(F, e, 4) - 1) e.at = frameStart(F, e, 3);   // he holds it
-        if (e.gout) { e.gout++; const len = Math.min(150, e.gout * 12); at(e, F, 'mouth');
+        if (e.gout && tm < 78 && e.at >= frameStart(F, e, 4) - 1) e.at = frameStart(F, e, 3);   // he holds it
+        if (e.gout) { e.gout++; const len = Math.min(120, e.gout * 10); at(e, F, 'mouth');
           zap(F, f > 0 ? AX[0] : AX[0] - len, e.fl - 30, len, 30, Math.round(atk * 0.8), e.x);
-          if (e.gout === 10) e.burns.push({ x: AX[0] + f * 70, t: 0 }); if (e.gout === 20) e.burns.push({ x: AX[0] + f * 132, t: 0 });
-          if (tm >= 66) e.gout = 0; }
+          if (e.gout === 10) e.burns.push({ x: AX[0] + f * 50, t: 0 }); if (e.gout === 20) e.burns.push({ x: AX[0] + f * 104, t: 0 });
+          if (tm >= 78) e.gout = 0; }
         if (F.done(e)) { e.gout = 0; go('idle', 'idle'); e.cd = 22; }
         break;
       }
@@ -215,7 +215,7 @@ export default {
     else if (!e.dead2 && !(e.st === 'dying' && e.tm > 150 && (e.tm > 190 || (G.tick >> 2) & 1))) F.drawAnim(ctx, e, sx, sy, 'fury_' + e.anim, null);
     for (let i = 1; i < e.ch.length; i++) chain(ctx, F, e, e.ch[i], cx, cy);
     for (const b of e.burns) F.drawFrame(ctx, e, BURN[((G.tick >> 2) + (b.x | 0)) & 3], b.x - cx, e.fl - cy - (b.t > 170 && (G.tick & 2) ? 400 : 0), false, null);
-    if (e.gout) { at(e, F, 'mouth'); const len = Math.min(150, e.gout * 12), f = e.face; for (let d = 0; d < len; d += 34) F.drawFrame(ctx, e, GOUT[((G.tick >> 1) + (d >> 3)) & 3], AX[0] + f * (d + (f < 0 ? 0 : 0)) - cx, e.fl - cy, f < 0, null); }
+    if (e.gout) { at(e, F, 'mouth'); const len = Math.min(120, e.gout * 10), f = e.face; for (let d = 0; d < len; d += 34) F.drawFrame(ctx, e, GOUT[((G.tick >> 1) + (d >> 3)) & 3], AX[0] + f * (d + (f < 0 ? 0 : 0)) - cx, e.fl - cy, f < 0, null); }
     for (const s of e.stones) if (s.t >= 0) F.drawFrame(ctx, e, STONEF[s.k], s.x - cx, s.y - cy, false, null);
     for (const q of e.puffs) F.drawFrame(ctx, e, PUFF[q.kind][Math.min(3, q.t >> 2)], q.x - cx, q.y - cy, q.flip, null);
     for (const s of e.shocks) F.drawFrame(ctx, e, DUSTF[(s.t >> 2) & 3], s.x - cx, s.y - cy, s.d < 0, null);
@@ -254,13 +254,14 @@ function decide(e, F, go, dx, ad, front, py, P2, low) {
     set('turn'); go('turn', 'turn'); e.next = ''; e.turned = false; return;
   }
   // his man is penned between him and the wall: he gives ground first, so there is always room to hop back
-  { const gap = e.face > 0 ? e.o + 80 * TT - 24 - e.x : e.x - e.o - 24; if (gap < 250 && e.last !== 'back') { e.last = 'back'; go('back', 'walk'); e.cd = 0; return; } }
+  { const wall = e.face > 0 ? e.o + 80 * TT - 24 - F.p.x : F.p.x - e.o - 24; if (wall < 120 && ad < 150 && !up && e.last !== 'back') { e.last = 'back'; go('back', 'walk'); return; } }
   if (up) { if (ad < 84) { set('rear'); go('rear', 'rear'); } else { go('walk', 'walk'); e.cd = 30; } return; }
   let k;
   if (ad < 126) k = e.last === 'toss' ? (r < 0.6 ? 'rear' : P2 ? 'lash' : 'toss') : r < 0.7 ? 'toss' : 'rear';
-  else if (ad < 215) { k = P2 ? (r < 0.4 ? 'lash' : r < 0.7 ? 'fire' : r < 0.85 ? 'rear' : 'charge') : r < 0.5 ? 'rear' : r < 0.8 ? 'charge' : 'walk'; if (k === 'charge' && ad < 185) k = 'rear'; if (k === e.last && k !== 'charge') k = P2 ? (k === 'lash' ? 'fire' : 'lash') : 'walk'; }
+  else if (ad < 215) { k = P2 ? (r < 0.4 ? 'lash' : r < 0.7 ? 'fire' : r < 0.85 ? 'rear' : 'charge') : r < 0.5 ? 'rear' : r < 0.8 ? 'charge' : 'walk'; if (k === 'charge' && ad < 165) k = 'rear'; if (k === e.last && k !== 'charge') k = P2 ? (k === 'lash' ? 'fire' : 'lash') : 'walk'; }
   else k = e.last === 'walk' || r < (P2 ? 0.85 : 0.7) ? 'charge' : 'walk';
   if (k === 'fire' && py > 40) k = 'lash';
+  if ((k === 'fire' || k === 'lash') && (e.face > 0 ? e.o + 80 * TT - 24 - F.p.x : F.p.x - e.o - 24) < 130) k = 'rear';   // never at a man with the wall at his back
   if (k === 'walk') { set('walk'); go('walk', 'walk'); e.cd = 40 + F.irnd(0, 30); return; }
   set(k);
   if (k === 'charge') { e.run = 0; go('paw', 'paw'); F.sfx('groan'); }
