@@ -32,19 +32,19 @@ const crack_flag = () => { const im = new Img(42, 11);
   crack(im, pts, S[0], S[3], { w2: true }); crack(im, [[10, 3], [12, 0]], S[0], null); crack(im, [[22, 7], [24, 10]], S[0], null);
   for (const [x, y] of [[14, 4], [15, 4], [25, 6], [26, 6], [31, 7]]) im.px(x, y + 1, Ea[2]); im.hline(18, 21, 5, Ea[3]); return im; };
 const wine_run = () => { const im = new Img(16, 38);
-  blob(im, 7.5, 3.5, 7, 3.6, 5, [C[1], C[2], C[2]], { spread: 1.3 });
-  streak(im, 2, 5, 17, 3, [C[1], C[2]]); streak(im, 6, 5, 36, 4, [C[1], C[2]]); streak(im, 11, 5, 24, 3, [C[1], C[2]]);
-  for (const [x, y0, y1] of [[4, 6, 16], [9, 6, 34], [13, 6, 23]]) for (let y = y0; y <= y1; y++) if (y % 6 !== 5) im.px(x, y, C[3]);
-  im.px(10, 37, C[2]); im.px(10, 36, C[1]); im.px(5, 3, C[3]); im.px(6, 2, C[3]); im.px(12, 3, C[3]);
+  blob(im, 7.5, 3.5, 7, 3.6, 5, [H[2], H[3], H[3]], { spread: 1.3 });
+  streak(im, 2, 5, 17, 3, [H[2], H[3]]); streak(im, 6, 5, 36, 4, [H[2], H[3]]); streak(im, 11, 5, 24, 3, [H[2], H[3]]);
+  for (const [x, y0, y1] of [[4, 6, 16], [9, 6, 34], [13, 6, 23]]) for (let y = y0; y <= y1; y++) if (y % 6 !== 5) im.px(x, y, H[4]);
+  im.px(10, 37, H[3]); for (const [x, y] of [[2, 18], [3, 18], [6, 37], [7, 37], [11, 25], [12, 25]]) im.px(x, y, H[1]); im.px(10, 36, H[2]); im.px(5, 3, H[4]); im.px(6, 2, H[4]); im.px(12, 3, H[4]);
   return im; };
 const wine_pool = () => { const im = new Img(40, 9);
-  blob(im, 20, 5, 19, 3.4, 7, [C[1], C[2], C[2], C[2]], { spread: 1.1 });
-  im.hline(24, 30, 3, C[4]); im.hline(26, 28, 2, C[5]); im.hline(9, 11, 4, C[3]); im.px(33, 4, C[3]);
-  for (const [x, y] of [[3, 7], [37, 3]]) { im.px(x, y, C[2]); } return im; };
+  blob(im, 20, 5, 19, 3.4, 7, [H[2], H[3], H[3], H[3]], { spread: 1.1 });
+  im.hline(24, 30, 3, H[5]); im.hline(26, 28, 2, H[6]); im.hline(9, 11, 4, H[4]); im.px(33, 4, H[4]);
+  for (const [x, y] of [[3, 7], [37, 3]]) { im.px(x, y, H[3]); } return im; };
 const wine_splash = () => { const im = new Img(32, 10);
-  blob(im, 9, 5, 5.5, 2.8, 4, [C[1], C[2], C[2]], { spread: 1.1 }); im.px(11, 3, C[4]); im.px(12, 3, C[3]);
-  for (const [x, y, w] of [[16, 5, 2], [20, 4, 2], [23, 6, 1], [26, 3, 2], [29, 6, 1], [18, 7, 1], [14, 1, 1]]) { im.px(x, y, C[2]); if (w > 1) im.px(x + 1, y, C[1]); }
-  im.px(20, 3, C[3]); im.px(26, 2, C[3]); im.hline(3, 5, 8, C[1]); return im; };
+  blob(im, 9, 5, 5.5, 2.8, 4, [H[2], H[3], H[3]], { spread: 1.1 }); im.px(11, 3, H[5]); im.px(12, 3, H[4]);
+  for (const [x, y, w] of [[16, 5, 2], [20, 4, 2], [23, 6, 1], [26, 3, 2], [29, 6, 1], [18, 7, 1], [14, 1, 1]]) { im.px(x, y, H[3]); if (w > 1) im.px(x + 1, y, H[2]); }
+  im.px(20, 3, H[4]); im.px(26, 2, H[4]); im.hline(3, 5, 8, H[2]); return im; };
 const clump = (im, cx, cy, r, seed) => blob(im, cx, cy, r * 1.2, r, seed, [Lf[3], Mo[1], Mo[2], Mo[3], Mo[4]], { spread: 1.3 });
 const moss_tuft = () => { const im = new Img(24, 18);
   clump(im, 7, 9, 5, 1); clump(im, 14, 8, 6, 2); clump(im, 18, 11, 4, 3); clump(im, 10, 11, 4, 4);
@@ -54,7 +54,7 @@ const moss_base = () => { const im = new Img(46, 10);
   for (const [cx, r, s] of [[5, 3.2, 1], [13, 4, 2], [22, 3, 3], [30, 4.2, 4], [39, 3.4, 5]]) clump(im, cx, 6, r, s);
   im.hline(0, 45, 9, Lf[3]); for (const x of [9, 17, 27, 35, 42]) { im.px(x, 8, Mo[2]); im.px(x, 9, Mo[1]); } im.px(14, 2, Mo[5]); im.px(31, 1, Mo[5]); return im; };
 const damp_patch = () => { const im = new Img(38, 32);
-  blob(im, 18, 14, 16, 12, 6, [S[1], Dp[1], Dp[1], Dp[0]], { spread: 1.2 });
+  blob(im, 18, 14, 16, 12, 6, [S[2], S[2], Dp[2], Dp[2]], { spread: 1.2, skip: (x, y) => hash(x >> 1, y >> 1, 7) > 0.82 && Math.hypot(x - 18, y - 14) > 9 });
   for (const [x, y0, y1] of [[8, 22, 28], [15, 24, 31], [25, 22, 26], [30, 19, 24]]) { for (let y = y0; y <= y1; y++) { im.px(x, y, S[1]); im.px(x + 1, y, S[2]); } }
   for (let x = 9; x < 29; x++) if (im.a(x, 24) && x % 7 < 4) im.px(x, 24, Ms[1]);
   for (const [x, y] of [[26, 7], [27, 8], [28, 10], [13, 5], [10, 11]]) if (im.a(x, y)) im.px(x, y, S[3]); return im; };

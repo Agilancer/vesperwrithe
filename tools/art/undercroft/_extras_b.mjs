@@ -32,7 +32,7 @@ const web_floor = () => { const im = new Img(30, 13);
   for (const f of [0.4, 0.7, 1]) for (let k = 0; k < 3; k++) { const P = [[29, 12], [24, 3], [14, 0], [4, 0]]; const ax = P[k][0] * f, ay = 12 - (12 - P[k][1]) * f, bx = P[k + 1][0] * f, by = 12 - (12 - P[k + 1][1]) * f; strand(im, Math.round(ax), Math.round(ay), Math.round(bx), Math.round(by), S[4]); }
   im.hline(2, 9, 12, S[3]); im.hline(14, 22, 12, S[3]); return im; };
 const soot_smear = () => { const im = new Img(24, 36);
-  blob(im, 12, 15, 9, 15, 3, [Dp[2], Dp[1], Dp[1], Dp[0]], { spread: 1.15 }); blob(im, 12, 31, 3, 4, 5, [Dp[1], Dp[0]], { spread: 1.1 });
+  blob(im, 12, 15, 9, 15, 3, [Dp[2], Dp[2], Dp[2], Dp[1]], { spread: 1.15, skip: (x, y) => hash(x >> 1, y >> 1, 4) > 0.8 && Math.abs(x - 12) > 4 }); blob(im, 12, 31, 3, 4, 5, [Dp[1], Dp[0]], { spread: 1.1 });
   for (let y = 4; y < 14; y += 3) im.px(18, y, S[2]); im.px(8, 20, Dp[2]); im.px(15, 22, Dp[2]); return im; };
 const scorch_floor = () => { const im = new Img(36, 9);
   blob(im, 18, 5, 17, 3.3, 8, [Dp[2], Dp[1], Dp[0], Dp[0]], { spread: 1.0 });
