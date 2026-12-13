@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "portcullis-plinth-1": {
+      "x": 1323,
+      "y": 133,
+      "w": 96,
+      "h": 78,
+      "ox": 48,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 106,
+      "h": 132,
+      "ox": 53,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-frame-3": {
+      "x": 775,
+      "y": 0,
+      "w": 75,
+      "h": 111,
+      "ox": 37,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-cart-4": {
+      "x": 992,
+      "y": 133,
+      "w": 81,
+      "h": 81,
+      "ox": 40,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-alcove-5": {
+      "x": 1457,
+      "y": 0,
+      "w": 96,
+      "h": 104,
+      "ox": 48,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-steps-6": {
+      "x": 1074,
+      "y": 133,
+      "w": 130,
+      "h": 81,
+      "ox": 65,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-shrine-7": {
+      "x": 449,
+      "y": 0,
+      "w": 66,
+      "h": 117,
+      "ox": 33,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-bench-8": {
+      "x": 1420,
+      "y": 133,
+      "w": 79,
+      "h": 78,
+      "ox": 39,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-cache-9": {
+      "x": 1806,
+      "y": 0,
+      "w": 96,
+      "h": 98,
+      "ox": 48,
+      "oy": 98,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-marker-10": {
+      "x": 851,
+      "y": 0,
+      "w": 96,
+      "h": 111,
+      "ox": 48,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-plinth-11": {
+      "x": 366,
+      "y": 0,
+      "w": 82,
+      "h": 126,
+      "ox": 41,
+      "oy": 126,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-stall-12": {
+      "x": 107,
+      "y": 0,
+      "w": 86,
+      "h": 132,
+      "ox": 43,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-frame-13": {
+      "x": 948,
+      "y": 0,
+      "w": 109,
+      "h": 111,
+      "ox": 54,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-cart-14": {
+      "x": 1205,
+      "y": 133,
+      "w": 117,
+      "h": 81,
+      "ox": 58,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-alcove-15": {
+      "x": 1554,
+      "y": 0,
+      "w": 79,
+      "h": 104,
+      "ox": 39,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-steps-16": {
+      "x": 172,
+      "y": 133,
+      "w": 100,
+      "h": 95,
+      "ox": 50,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-shrine-17": {
+      "x": 516,
+      "y": 0,
+      "w": 109,
+      "h": 117,
+      "ox": 54,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-bench-18": {
+      "x": 1500,
+      "y": 133,
+      "w": 109,
+      "h": 68,
+      "ox": 54,
+      "oy": 68,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-cache-19": {
+      "x": 415,
+      "y": 133,
+      "w": 86,
+      "h": 93,
+      "ox": 43,
+      "oy": 93,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-marker-20": {
+      "x": 1058,
+      "y": 0,
+      "w": 84,
+      "h": 111,
+      "ox": 42,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-plinth-21": {
+      "x": 820,
+      "y": 133,
+      "w": 171,
+      "h": 82,
+      "ox": 85,
+      "oy": 82,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-stall-22": {
+      "x": 194,
+      "y": 0,
+      "w": 171,
+      "h": 132,
+      "ox": 85,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-frame-23": {
+      "x": 1143,
+      "y": 0,
+      "w": 141,
+      "h": 111,
+      "ox": 70,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-cart-24": {
+      "x": 273,
+      "y": 133,
+      "w": 141,
+      "h": 95,
+      "ox": 70,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-alcove-25": {
+      "x": 1634,
+      "y": 0,
+      "w": 171,
+      "h": 104,
+      "ox": 85,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-steps-26": {
+      "x": 502,
+      "y": 133,
+      "w": 175,
+      "h": 92,
+      "ox": 87,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-shrine-27": {
+      "x": 626,
+      "y": 0,
+      "w": 148,
+      "h": 117,
+      "ox": 74,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-bench-28": {
+      "x": 678,
+      "y": 133,
+      "w": 141,
+      "h": 92,
+      "ox": 70,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-cache-29": {
+      "x": 0,
+      "y": 133,
+      "w": 171,
+      "h": 98,
+      "ox": 85,
+      "oy": 98,
+      "at": "floor",
+      "depth": 1
+    },
+    "portcullis-marker-30": {
+      "x": 1285,
+      "y": 0,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "portcullis-swag-1": {
+      "x": 0,
+      "y": 134,
+      "w": 108,
+      "h": 86,
+      "ox": 54,
+      "oy": 86,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-sign-2": {
+      "x": 966,
+      "y": 134,
+      "w": 108,
+      "h": 76,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-pendant-3": {
+      "x": 1293,
+      "y": 134,
+      "w": 72,
+      "h": 61,
+      "ox": 36,
+      "oy": 61,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-standard-4": {
+      "x": 880,
+      "y": 0,
+      "w": 72,
+      "h": 103,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shelf-5": {
+      "x": 1441,
+      "y": 134,
+      "w": 108,
+      "h": 60,
+      "ox": 54,
+      "oy": 60,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-wheel-6": {
+      "x": 784,
+      "y": 134,
+      "w": 108,
+      "h": 80,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-screen-7": {
+      "x": 1771,
+      "y": 134,
+      "w": 72,
+      "h": 46,
+      "ox": 36,
+      "oy": 46,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-triptych-8": {
+      "x": 807,
+      "y": 0,
+      "w": 72,
+      "h": 107,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shutter-9": {
+      "x": 109,
+      "y": 134,
+      "w": 108,
+      "h": 86,
+      "ox": 54,
+      "oy": 86,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-chime-10": {
+      "x": 1284,
+      "y": 0,
+      "w": 108,
+      "h": 93,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-swag-11": {
+      "x": 1625,
+      "y": 134,
+      "w": 72,
+      "h": 50,
+      "ox": 36,
+      "oy": 50,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-sign-12": {
+      "x": 218,
+      "y": 134,
+      "w": 72,
+      "h": 86,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-pendant-13": {
+      "x": 1064,
+      "y": 0,
+      "w": 108,
+      "h": 97,
+      "ox": 54,
+      "oy": 97,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-standard-14": {
+      "x": 1184,
+      "y": 134,
+      "w": 108,
+      "h": 64,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shelf-15": {
+      "x": 1393,
+      "y": 0,
+      "w": 72,
+      "h": 90,
+      "ox": 36,
+      "oy": 90,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-wheel-16": {
+      "x": 893,
+      "y": 134,
+      "w": 72,
+      "h": 77,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-screen-17": {
+      "x": 517,
+      "y": 134,
+      "w": 108,
+      "h": 82,
+      "ox": 54,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-triptych-18": {
+      "x": 1075,
+      "y": 134,
+      "w": 108,
+      "h": 68,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shutter-19": {
+      "x": 1698,
+      "y": 134,
+      "w": 72,
+      "h": 50,
+      "ox": 36,
+      "oy": 50,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-chime-20": {
+      "x": 1466,
+      "y": 0,
+      "w": 72,
+      "h": 90,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-swag-21": {
+      "x": 953,
+      "y": 0,
+      "w": 110,
+      "h": 101,
+      "ox": 55,
+      "oy": 101,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-sign-22": {
+      "x": 291,
+      "y": 134,
+      "w": 110,
+      "h": 86,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-pendant-23": {
+      "x": 1366,
+      "y": 134,
+      "w": 74,
+      "h": 61,
+      "ox": 37,
+      "oy": 61,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-standard-24": {
+      "x": 111,
+      "y": 0,
+      "w": 74,
+      "h": 124,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shelf-25": {
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 133,
+      "ox": 55,
+      "oy": 133,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-wheel-26": {
+      "x": 1539,
+      "y": 0,
+      "w": 110,
+      "h": 90,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-screen-27": {
+      "x": 1550,
+      "y": 134,
+      "w": 74,
+      "h": 60,
+      "ox": 37,
+      "oy": 60,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-triptych-28": {
+      "x": 653,
+      "y": 0,
+      "w": 74,
+      "h": 115,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shutter-29": {
+      "x": 1173,
+      "y": 0,
+      "w": 110,
+      "h": 96,
+      "ox": 55,
+      "oy": 96,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-chime-30": {
+      "x": 1765,
+      "y": 0,
+      "w": 110,
+      "h": 87,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-swag-31": {
+      "x": 626,
+      "y": 134,
+      "w": 78,
+      "h": 82,
+      "ox": 39,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-sign-32": {
+      "x": 265,
+      "y": 0,
+      "w": 78,
+      "h": 119,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-pendant-33": {
+      "x": 344,
+      "y": 0,
+      "w": 114,
+      "h": 119,
+      "ox": 57,
+      "oy": 119,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-standard-34": {
+      "x": 402,
+      "y": 134,
+      "w": 114,
+      "h": 85,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shelf-35": {
+      "x": 728,
+      "y": 0,
+      "w": 78,
+      "h": 115,
+      "ox": 39,
+      "oy": 115,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-wheel-36": {
+      "x": 186,
+      "y": 0,
+      "w": 78,
+      "h": 123,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-screen-37": {
+      "x": 459,
+      "y": 0,
+      "w": 114,
+      "h": 118,
+      "ox": 57,
+      "oy": 118,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-triptych-38": {
+      "x": 1650,
+      "y": 0,
+      "w": 114,
+      "h": 89,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "portcullis-shutter-39": {
+      "x": 705,
+      "y": 134,
+      "w": 78,
+      "h": 82,
+      "ox": 39,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "portcullis-chime-40": {
+      "x": 574,
+      "y": 0,
+      "w": 78,
+      "h": 118,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}
