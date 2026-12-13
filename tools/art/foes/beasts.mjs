@@ -532,7 +532,8 @@ ape.anims = {
   death: { loop: false, frames: [[4, { lean: 0, hip: [-4, -15], hn: [-6, -30], hf: [-10, -28], head: -30, jaw: 1, eye: 0 }], [5, { lean: -40, hip: [-8, -10], hn: [-14, -12], hf: [-16, -10], head: -40, jaw: 1, eye: 0 }], [4, { lie: 1, lift: 2 }], [40, { lie: 1 }], [5, { lie: 1, fade: 0.35 }], [5, { lie: 1, fade: 0.65 }], [5, { lie: 1, fade: 0.88 }]] },
 };
 
-const KINDS = { rat, ratking, hound, wolf, boar, bear, cat, twinhound: twin, ape, mole, mastiff, quillhog };
+import * as DOGS from './_beast_dogs.mjs';
+export const KINDS = { rat, ratking, hound: DOGS.hound, wolf: DOGS.wolf, boar, bear, cat, twinhound: DOGS.twin, ape, mole, mastiff: DOGS.mastiff, quillhog };
 
 // ------------------------------------------------------------------------------------------------ missiles
 function bakeShots(atlas, meta, preview) {
