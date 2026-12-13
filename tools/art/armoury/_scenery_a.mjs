@@ -11,7 +11,7 @@ function whetstoneWheel() {
 // a cask of swords, hilts and pommels up
 function swordBarrel() {
   const img = new Img(26, 40), sh = new Shape(26, 40);
-  for (const [x, y0, a] of [[7, 3, -1], [11, 0, 0], [15, 4, 1], [19, 1, 1], [9, 6, 0]]) { for (let y = y0 + 6; y < 20; y++) img.px(x + Math.round((y - y0) * a * 0.15), y, S[y % 7 < 3 ? 4 : 3]); sh.rect(x - 2, y0 + 3, 5, 2, 1); sh.rect(x, y0 + 5, 2, 4, 2); sh.ell(x + 0.5, y0 + 1.2, 1.7, 1.7, 3); }
+  for (const [x, y0, a] of [[7, 3, -1], [11, 0, 0], [15, 4, 1], [19, 1, 1], [9, 6, 0]]) { for (let y = y0 + 6; y < 20; y++) { const bx = x + Math.round((y - y0) * a * 0.15); img.px(bx, y, S[4]); img.px(bx + 1, y, S[2]); }; sh.rect(x - 2, y0 + 3, 5, 2, 1); sh.rect(x, y0 + 5, 2, 4, 2); sh.ell(x + 0.5, y0 + 1.2, 1.7, 1.7, 3); }
   sh.turn(12.5, [[17, 8], [24, 11], [31, 12], [38, 10], [40, 9]], 4);
   render(img, sh, { 1: box(G, 3), 2: box(Lt, 2), 3: ball(G, 3), 4: cyl(Wd, 2, { tone: (x) => (x % 5 === 3 ? -1 : 0) }) });
   for (const y of [20, 24, 34, 37]) for (let x = 0; x < 26; x++) if (sh.get(x, y) === 4) img.px(x, y, I[x > 15 ? 3 : 2]); for (let x = 2; x < 24; x++) if (sh.get(x, 17) === 4) img.px(x, 17, Wd[1]);

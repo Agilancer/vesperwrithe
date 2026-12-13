@@ -111,6 +111,22 @@ function maceHang() {
   render(img, sh, { 1: box(Wd, 3), 2: cyl(Wd, 4), 3: ball(I, 3) }); cord(img, 21, 6, 21, 0, Rg, 2); for (const x of [9, 20, 32]) { img.px(x, 9, Lt[2]); img.px(x + 1, 9, Lt[3]); } for (const [x, y] of [[8, 36], [10, 40], [11, 37]]) img.px(x, y, I[5]);
   for (let k = 0; k < 6; k++) img.px(18 + k, 37 + (k % 3 === 0 ? 0 : 0), I[k % 2 ? 4 : 2]); for (const x of [32, 35, 30]) img.px(x, 33, I[5]); for (let y = 11; y < 33; y += 6) img.px(21, y, Lt[3]); return done(img);
 }
+// quivers hung from a bar by their straps, fletchings up, one nearly empty
+function quiverBar() {
+  const img = new Img(40, 44), sh = new Shape(40, 44); sh.rect(1, 6, 38, 3, 1);
+  for (const [x, h] of [[6, 30], [17, 34], [28, 26]]) sh.poly([[x, 14], [x + 8, 14], [x + 7, 14 + h], [x + 1, 14 + h]], 2);
+  render(img, sh, { 1: box(Wd, 3), 2: cylH(Lt, 3, { tone: (x, y) => (y % 9 === 5 ? -1 : 0) }) });
+  for (const [x, n] of [[6, 5], [17, 6], [28, 2]]) { for (let k = 0; k < n; k++) { const ax = x + 1 + k * (n > 3 ? 1 : 3), top = 8 + (k * 3) % 5; for (let y = top; y < 16; y++) img.px(ax, y, Wd[4]); img.px(ax, top, k % 2 ? CP[3] : W[2]); img.px(ax + 1, top + 1, k % 2 ? CP[2] : W[1]); }
+    cord(img, x + 1, 8, x + 3, 13, Lt, 2); for (let y = 20; y < 14 + (x === 17 ? 34 : x === 6 ? 30 : 26); y += 8) for (let i = 1; i < 7; i++) img.px(x + i, y, G[i > 4 ? 2 : 1]); }
+  for (const x of [3, 36]) img.px(x, 7, I[5]); cord(img, 20, 6, 20, 0, Rg, 2); return done(img);
+}
+// bridles and reins hung from a bit-rack on a chain
+function bridleRack() {
+  const img = new Img(34, 46), sh = new Shape(34, 46); sh.rect(2, 8, 30, 3, 1); render(img, sh, { 1: box(I, 3) }); chainV(img, 17, 0, 8);
+  for (const x of [8, 26]) { for (let y = 11; y < 40; y++) { img.px(x + Math.round(Math.sin(y / 7) * 1.5), y, Lt[y % 5 === 2 ? 2 : 3]); img.px(x + 1 + Math.round(Math.sin(y / 7) * 1.5), y, Lt[4]); }
+    for (let a = 0; a < 6.3; a += 0.15) img.px(Math.round(x + 1 + Math.cos(a) * 4), Math.round(40 + Math.sin(a) * 3.5), I[a < 2 || a > 5.6 ? 5 : 3]); img.px(x - 4, 40, I[4]); img.px(x + 6, 40, I[4]); for (let y = 14; y < 20; y++) img.px(x - 2, y, Lt[2]); img.px(x + 1, 24, G[3]); }
+  for (let k = 0; k < 14; k++) { img.px(10 + k, 12 + Math.round(Math.sin(k / 13 * Math.PI) * 7), Lt[k % 3 ? 3 : 2]); } return done(img);
+}
 export const REPLACE = {
   rivet_bucket: { k: 'mail_ring_tub', title: 'Tub of mail rings', at: 'floor', layer: 'front', paint: mailRingTub },
   rope_coil: { k: 'rope_coil', title: 'Coil of rope', at: 'floor', layer: 'front', paint: ropeCoil },
@@ -127,5 +143,7 @@ export const REPLACE = {
   gauntlet_nail: { k: 'practice_bows', title: 'Practice bows', at: 'wall', paint: practiceBows },
   banner_pole: { k: 'sandbags', title: 'Hung drill sandbags', at: 'ceil', paint: sandbags },
   lantern_cage: { k: 'hung_cuirass', title: 'Cuirass on a hook', at: 'ceil', paint: hungCuirass },
+  hung_shield: { k: 'quiver_bar', title: 'Quivers on a bar', at: 'ceil', paint: quiverBar },
+  chain_swag: { k: 'bridle_rack', title: 'Hung bridles', at: 'ceil', paint: bridleRack },
   sallet_rack: { k: 'mace_hang', title: 'Maces on thongs', at: 'ceil', paint: maceHang },
 };
