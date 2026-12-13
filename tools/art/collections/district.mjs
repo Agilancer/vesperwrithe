@@ -151,26 +151,74 @@ export async function district(id,s){
  else if(j%5===0||j%5===4){arch(m,z,w>>1,320-z);if(j%5===4)cloth(a,m-10,z+28,20,54,C,1,{bottom:'point'})}
  else if(j%5===1||j%5===3){for(let k=z;k<320;k+=13)b(l,k,w,Math.min(13,320-k),R,1);roof(l-5,z-43,w+10,44);arch(m,z+17,21,303-z)}
  else{column(m-9,z,320-z,18);b(l,z+12,w,9);cable(l,z,w,36)}
+ if(polish&&id==='foundry'){
+   b(l,z+48,w,9,I)
+   for(let q of [-12,12])chainV(a,m+q,z+8,z+49,I)
+ }
  if(works&&(old||id==='clock'||id==='foundry'||j%3===0))wheel(a,m,z+52,18+P[u])
  if(!old){
  const rail=(y)=>{b(l,y,w,5,W);for(let v=0;v<w;v+=12)b(l+v,y-17,3,17,I);b(l,y-18,w,3,I)}
  const fall=(x,y)=>{for(let k=0;k<21;k++)if(r(k)>.12)a.rect(x+k,y,1,319-y,idx(ENVwater,1+Math.floor(3*r(k))))}
  const ENVwater=ramps.water
- const banner=(x,y)=>{cloth(a,x-12,y,25,47+P[u]*4,C,1,{bottom:'point'});b(x-15,y,31,5,W);device(x,y+11)}
+ const banner=(x,y)=>{const fit=polish&&id!=='armoury';if(fit&&y>294)return;cloth(a,x-12,y,25,fit?Math.min(316-y,47+P[u]*4):47+P[u]*4,C,1,{bottom:'point'});b(x-15,y,31,5,W);device(x,y+11)}
  const gear=(x,y,h)=>{wheel(a,x,y,h);ring(x,y,h);for(let k=0;k<12;k++)b(x+Math.round(h*Math.cos(k*.524))-3,y+Math.round(h*Math.sin(k*.524))-3,7,7,A)}
  switch(id){
- case 'aqueduct':case 'wharf':b(m-17,z+40,34,26,I);fall(m-10,z+58);ring(m,z+54,17);break
+ case 'aqueduct':case 'wharf':b(m-17,z+40,34,26,I);if(!polish||id!=='wharf')fall(m-10,z+58);ring(m,z+54,17);break
  case 'ossuary':case 'boneyards':for(let v=z+62;v<305;v+=23){for(let k=11;k<w-14;k+=16)if(r(v+k)>(polish&&bg?.43:.18))skull(a,l+k,v,[D[0],S[1],S[2],S[3]]);b(l+(polish?6:0),v+10,w-(polish?12:0),polish?3:6,S)}break
  case 'armoury':case 'barracks':case 'barbican':case 'approach':case 'phobos_gate':for(let k=3;k<w;k+=11)b(l+k,z-11,7,15);b(l,z,w,7);banner(m,z+8);break
  case 'conservatory':case 'menagerie':case 'cloister':for(let v=0;v<w;v+=9){let h=Math.floor(r(v)*52);for(let q=0;q<h;q+=6)lobe(a,l+v,z+q,5,6,j+q,{R:ramps.leaf,b:1})}break
- case 'clock':gear(m,z+101,18);gear(m-24,z+132,13);break
+ case 'clock':
+   if(polish){
+     b(m-4,z+7,9,100,I)
+     for(let q of [m-24,m])b(q-3,z+99,7,Math.max(7,320-z-99),I)
+     b(m-28,z+98,33,7,I)
+   }
+   gear(m,z+101,18);gear(m-24,z+132,13);break
  case 'lab':case 'foundry':case 'cinder':for(let k of [8,w-20]){b(l+k,z-20,13,332-z,I);for(let v=z;v<303;v+=36)b(l+k-2,v,17,4,A)}break
  case 'mirrors':case 'observatory':case 'magesrise':case 'chapel':a.ellipse(m,z+49,29,36,(x,y)=>idx(A,1+Math.floor(((x+y)%24)/10)));ring(m,z+49,33);for(let k=0;k<8;k++)a.line(m,z+49,m+Math.round(32*Math.cos(k*.785)),z+49+Math.round(32*Math.sin(k*.785)),I[1]);break
  case 'library':case 'stacks':case 'undercroft':for(let v=z+47;v<309;v+=27){for(let k=5;k<w-9;k+=7){let h=9+Math.floor(15*r(v+k));b(l+k,v-h,6,h,[W,C,R][k%3])}b(l,v,w,4,W)}break
- case 'keep':case 'spire':case 'hall':case 'dukesrow':banner(m,z+20);ring(m,z+47,27);break
- default:rail(z+78);for(let k=8;k<w-10;k+=18)b(l+k,z+32,11,23,I);if(j%2)banner(m,z+80)
+ case 'keep':case 'spire':case 'hall':case 'dukesrow':banner(m,z+20)
+   if(!polish||id==='dukesrow')ring(m,z+47,27)
+   else if(id==='spire'){
+     for(let q of [-19,19]){chainV(a,m+q,z+16,z+71,I);b(m+q-2,z+70,5,9,A)}
+   }else if(id==='keep'){
+     b(m-15,z+34,31,26,A);b(m-13,z+36,27,22,D)
+     detail.carving(m,z+38)
+   }else{
+     for(let k=0;k<12;k++){
+       const x=Math.cos(k*Math.PI/6),y=Math.sin(k*Math.PI/6)
+       detail.beam(m+Math.round(12*x),z+45+Math.round(12*y),m+Math.round(22*x),z+45+Math.round(22*y),A)
+     }
+     ring(m,z+46,12);device(m,z+42)
+   }
+   break
+ default:rail(z+78);if(polish)b(l,z+55,w,5,W);for(let k=8;k<w-10;k+=18)b(l+k,z+32,11,23,I);if(j%2)banner(m,z+80)
  }
- if(polish)detail.bay(j,bg,l,m,z,w)
+ if(polish){
+   detail.bay(j,bg,l,m,z,w)
+   if(id==='observatory'){
+     for(let k=0;k<17;k++){
+       const x=m+Math.round(41*r(k+1))-20,y=z+28+Math.round(40*r(k+23))
+       a.rect(x-1,y,3,1,idx(A,4));a.rect(x,y-1,1,3,idx(A,4))
+     }
+     detail.beam(m-25,z+67,m+25,z+29,ramps.bronze)
+   }
+   if(id==='barbican'){
+     for(let q=-18;q<=18;q+=9)b(m+q-2,z+4,5,58,I)
+     for(let v of [22,47])b(m-23,z+v,46,5,I)
+   }
+   if(id==='barracks')for(let v of [38,49])for(let q of [-10,10])detail.beam(m+q,z+v,m,z+v+6,S)
+   if(id==='boneyards')for(let q of [l+4,l+w-9])b(q,z+31,5,289-z,I)
+   if(id==='wharf'){
+     cable(l+6,z+34,w-12,32)
+     for(let q of [l+6,l+w-6]){b(q-3,z+30,7,18,W);b(q-7,z+30,15,5,I)}
+   }
+   if(id==='magesrise')for(let q of [-15,15])for(let v of [-21,21])detail.beam(m+q,z+48,m,z+48+v,A)
+   if(id==='cinder'){
+     b(m-23,274,46,46,I);arch(m,279,16,40)
+     for(let k=0;k<6;k++)b(m-12+k*4,312-k%3,4,5,A)
+   }
+ }
  if(bg&&j%3===2)rail(z+100)
  }
  if(garden&&(!polish||u===0&&j%3===1))flora(l,320,98+j,j+u)
