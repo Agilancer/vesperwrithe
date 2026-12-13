@@ -1,0 +1,206 @@
+{
+  "src": "walls.png",
+  "lazy": true,
+  "frames": {
+    "quill-ashlar": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-slabs": {
+      "x": 129,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-flags": {
+      "x": 258,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-brick": {
+      "x": 387,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-tiles": {
+      "x": 516,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-roof": {
+      "x": 645,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-render": {
+      "x": 774,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-panels": {
+      "x": 903,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-boards": {
+      "x": 1032,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-timber": {
+      "x": 1161,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-curtain": {
+      "x": 1290,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-glass": {
+      "x": 1419,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-plate": {
+      "x": 1548,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-scales": {
+      "x": 1677,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-cobbles": {
+      "x": 0,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-slate": {
+      "x": 129,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-salt": {
+      "x": 258,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-books": {
+      "x": 387,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-grille": {
+      "x": 516,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    },
+    "quill-shards": {
+      "x": 645,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 1
+    }
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "quill-gallery-1": {
+      "x": 215,
+      "y": 252,
+      "w": 118,
+      "h": 195,
+      "ox": 59,
+      "oy": 195,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-pavilion-2": {
+      "x": 842,
+      "y": 252,
+      "w": 190,
+      "h": 183,
+      "ox": 95,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-crossing-3": {
+      "x": 1610,
+      "y": 252,
+      "w": 122,
+      "h": 157,
+      "ox": 61,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-tower-4": {
+      "x": 1565,
+      "y": 0,
+      "w": 214,
+      "h": 197,
+      "ox": 107,
+      "oy": 197,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-court-5": {
+      "x": 523,
+      "y": 0,
+      "w": 136,
+      "h": 223,
+      "ox": 68,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-gallery-6": {
+      "x": 1033,
+      "y": 252,
+      "w": 238,
+      "h": 177,
+      "ox": 119,
+      "oy": 177,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-pavilion-7": {
+      "x": 797,
+      "y": 0,
+      "w": 146,
+      "h": 219,
+      "ox": 73,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-crossing-8": {
+      "x": 645,
+      "y": 450,
+      "w": 262,
+      "h": 142,
+      "ox": 131,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-tower-9": {
+      "x": 334,
+      "y": 252,
+      "w": 118,
+      "h": 195,
+      "ox": 59,
+      "oy": 195,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-court-10": {
+      "x": 191,
+      "y": 450,
+      "w": 190,
+      "h": 149,
+      "ox": 95,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-gallery-11": {
+      "x": 1487,
+      "y": 252,
+      "w": 122,
+      "h": 160,
+      "ox": 61,
+      "oy": 160,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-pavilion-12": {
+      "x": 0,
+      "y": 252,
+      "w": 214,
+      "h": 197,
+      "ox": 107,
+      "oy": 197,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-crossing-13": {
+      "x": 660,
+      "y": 0,
+      "w": 136,
+      "h": 223,
+      "ox": 68,
+      "oy": 223,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-tower-14": {
+      "x": 944,
+      "y": 0,
+      "w": 238,
+      "h": 211,
+      "ox": 119,
+      "oy": 211,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-court-15": {
+      "x": 695,
+      "y": 252,
+      "w": 146,
+      "h": 188,
+      "ox": 73,
+      "oy": 188,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-gallery-16": {
+      "x": 382,
+      "y": 450,
+      "w": 262,
+      "h": 145,
+      "ox": 131,
+      "oy": 145,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-pavilion-17": {
+      "x": 453,
+      "y": 252,
+      "w": 118,
+      "h": 195,
+      "ox": 59,
+      "oy": 195,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-crossing-18": {
+      "x": 0,
+      "y": 450,
+      "w": 190,
+      "h": 152,
+      "ox": 95,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-tower-19": {
+      "x": 572,
+      "y": 252,
+      "w": 122,
+      "h": 191,
+      "ox": 61,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-court-20": {
+      "x": 1272,
+      "y": 252,
+      "w": 214,
+      "h": 166,
+      "ox": 107,
+      "oy": 166,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-gallery-21": {
+      "x": 386,
+      "y": 0,
+      "w": 136,
+      "h": 237,
+      "ox": 68,
+      "oy": 237,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-pavilion-22": {
+      "x": 147,
+      "y": 0,
+      "w": 238,
+      "h": 243,
+      "ox": 119,
+      "oy": 243,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-crossing-23": {
+      "x": 0,
+      "y": 0,
+      "w": 146,
+      "h": 251,
+      "ox": 73,
+      "oy": 251,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-tower-24": {
+      "x": 1302,
+      "y": 0,
+      "w": 262,
+      "h": 208,
+      "ox": 131,
+      "oy": 208,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-court-25": {
+      "x": 1183,
+      "y": 0,
+      "w": 118,
+      "h": 209,
+      "ox": 59,
+      "oy": 209,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

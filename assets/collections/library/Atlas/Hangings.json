@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "quill-swag-1": {
+      "x": 1360,
+      "y": 117,
+      "w": 66,
+      "h": 44,
+      "ox": 33,
+      "oy": 44,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-sign-2": {
+      "x": 732,
+      "y": 117,
+      "w": 66,
+      "h": 76,
+      "ox": 33,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-pendant-3": {
+      "x": 963,
+      "y": 117,
+      "w": 72,
+      "h": 67,
+      "ox": 36,
+      "oy": 67,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-standard-4": {
+      "x": 305,
+      "y": 117,
+      "w": 78,
+      "h": 79,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shelf-5": {
+      "x": 1548,
+      "y": 0,
+      "w": 84,
+      "h": 84,
+      "ox": 42,
+      "oy": 84,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-wheel-6": {
+      "x": 105,
+      "y": 117,
+      "w": 90,
+      "h": 80,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-screen-7": {
+      "x": 799,
+      "y": 117,
+      "w": 96,
+      "h": 76,
+      "ox": 48,
+      "oy": 76,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-triptych-8": {
+      "x": 1111,
+      "y": 117,
+      "w": 102,
+      "h": 65,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shutter-9": {
+      "x": 1427,
+      "y": 117,
+      "w": 66,
+      "h": 44,
+      "ox": 33,
+      "oy": 44,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-chime-10": {
+      "x": 1062,
+      "y": 0,
+      "w": 66,
+      "h": 89,
+      "ox": 33,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-swag-11": {
+      "x": 1287,
+      "y": 117,
+      "w": 72,
+      "h": 56,
+      "ox": 36,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-sign-12": {
+      "x": 1220,
+      "y": 0,
+      "w": 78,
+      "h": 86,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-pendant-13": {
+      "x": 384,
+      "y": 117,
+      "w": 84,
+      "h": 79,
+      "ox": 42,
+      "oy": 79,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-standard-14": {
+      "x": 1129,
+      "y": 0,
+      "w": 90,
+      "h": 88,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shelf-15": {
+      "x": 1378,
+      "y": 0,
+      "w": 96,
+      "h": 85,
+      "ox": 48,
+      "oy": 85,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-wheel-16": {
+      "x": 556,
+      "y": 117,
+      "w": 102,
+      "h": 77,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-screen-17": {
+      "x": 1494,
+      "y": 117,
+      "w": 66,
+      "h": 40,
+      "ox": 33,
+      "oy": 40,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-triptych-18": {
+      "x": 896,
+      "y": 117,
+      "w": 66,
+      "h": 68,
+      "ox": 33,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shutter-19": {
+      "x": 1214,
+      "y": 117,
+      "w": 72,
+      "h": 57,
+      "ox": 36,
+      "oy": 57,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-chime-20": {
+      "x": 1299,
+      "y": 0,
+      "w": 78,
+      "h": 86,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-swag-21": {
+      "x": 1742,
+      "y": 0,
+      "w": 86,
+      "h": 83,
+      "ox": 43,
+      "oy": 83,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-sign-22": {
+      "x": 451,
+      "y": 0,
+      "w": 92,
+      "h": 110,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-pendant-23": {
+      "x": 813,
+      "y": 0,
+      "w": 98,
+      "h": 91,
+      "ox": 49,
+      "oy": 91,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-standard-24": {
+      "x": 0,
+      "y": 117,
+      "w": 104,
+      "h": 82,
+      "ox": 52,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shelf-25": {
+      "x": 79,
+      "y": 0,
+      "w": 68,
+      "h": 115,
+      "ox": 34,
+      "oy": 115,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-wheel-26": {
+      "x": 993,
+      "y": 0,
+      "w": 68,
+      "h": 90,
+      "ox": 34,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-screen-27": {
+      "x": 1036,
+      "y": 117,
+      "w": 74,
+      "h": 66,
+      "ox": 37,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-triptych-28": {
+      "x": 912,
+      "y": 0,
+      "w": 80,
+      "h": 91,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shutter-29": {
+      "x": 469,
+      "y": 117,
+      "w": 86,
+      "h": 78,
+      "ox": 43,
+      "oy": 78,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-chime-30": {
+      "x": 544,
+      "y": 0,
+      "w": 92,
+      "h": 105,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-swag-31": {
+      "x": 245,
+      "y": 0,
+      "w": 102,
+      "h": 112,
+      "ox": 51,
+      "oy": 112,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-sign-32": {
+      "x": 196,
+      "y": 117,
+      "w": 108,
+      "h": 80,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-pendant-33": {
+      "x": 659,
+      "y": 117,
+      "w": 72,
+      "h": 77,
+      "ox": 36,
+      "oy": 77,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-standard-34": {
+      "x": 1475,
+      "y": 0,
+      "w": 72,
+      "h": 85,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shelf-35": {
+      "x": 0,
+      "y": 0,
+      "w": 78,
+      "h": 116,
+      "ox": 39,
+      "oy": 116,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-wheel-36": {
+      "x": 728,
+      "y": 0,
+      "w": 84,
+      "h": 99,
+      "ox": 42,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-screen-37": {
+      "x": 637,
+      "y": 0,
+      "w": 90,
+      "h": 100,
+      "ox": 45,
+      "oy": 100,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-triptych-38": {
+      "x": 148,
+      "y": 0,
+      "w": 96,
+      "h": 113,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "quill-shutter-39": {
+      "x": 348,
+      "y": 0,
+      "w": 102,
+      "h": 112,
+      "ox": 51,
+      "oy": 112,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "quill-chime-40": {
+      "x": 1633,
+      "y": 0,
+      "w": 108,
+      "h": 84,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}
