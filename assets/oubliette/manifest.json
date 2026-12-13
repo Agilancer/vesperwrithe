@@ -1,0 +1,1764 @@
+{
+ "note": "The oubliette art library; see docs/OUBLIETTE_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "cell_doors": {
+    "title": "Cell doors between pilasters",
+    "w": 512,
+    "h": 224
+   },
+   "drain_sluices": {
+    "title": "Drain mouths, sluice and spout",
+    "w": 512,
+    "h": 208
+   },
+   "cistern_arcade": {
+    "title": "Cistern arcade over black water",
+    "w": 512,
+    "h": 232
+   },
+   "shaft_ladders": {
+    "title": "Pit shaft wall with ladders and hooks",
+    "w": 512,
+    "h": 256
+   },
+   "bone_niches": {
+    "title": "Charnel niches of skulls and long bones",
+    "w": 512,
+    "h": 208
+   },
+   "rock_seep": {
+    "title": "Rough rock with seeping water",
+    "w": 512,
+    "h": 224
+   },
+   "pillar_lamps": {
+    "title": "Pillared hall with hanging lamps",
+    "w": 512,
+    "h": 240
+   },
+   "stair_wells": {
+    "title": "Switchback stairwells",
+    "w": 512,
+    "h": 240
+   },
+   "guard_racks": {
+    "title": "Guardroom key boards and spear racks",
+    "w": 512,
+    "h": 216
+   },
+   "tally_wall": {
+    "title": "Wall of scratched tallies",
+    "w": 512,
+    "h": 200
+   },
+   "hatch_ceiling": {
+    "title": "Trapdoor hatches in a thick ceiling",
+    "w": 512,
+    "h": 224
+   },
+   "flooded_sump": {
+    "title": "Flooded sump with sluice boards",
+    "w": 512,
+    "h": 224
+   },
+   "tiered_galleries": {
+    "title": "Tiers of cell galleries",
+    "w": 512,
+    "h": 240
+   },
+   "culvert_mouths": {
+    "title": "Great culvert mouths with gratings",
+    "w": 512,
+    "h": 216
+   },
+   "grate_shafts": {
+    "title": "Grate-light shafts down a dark wall",
+    "w": 512,
+    "h": 240
+   },
+   "brand_hearths": {
+    "title": "Questioners hearths with irons heating",
+    "w": 512,
+    "h": 216
+   },
+   "shackle_wall": {
+    "title": "Ring bolts, swagged chains and wrist irons",
+    "w": 512,
+    "h": 208
+   },
+   "treadwheels": {
+    "title": "Prison treadwheels in their bays",
+    "w": 512,
+    "h": 240
+   },
+   "gibbet_row": {
+    "title": "Row of gibbets with cages",
+    "w": 512,
+    "h": 232
+   },
+   "wheel_poles": {
+    "title": "Execution wheels on poles",
+    "w": 512,
+    "h": 232
+   },
+   "rubble_ridge": {
+    "title": "Ruined walls and rubble ridge",
+    "w": 512,
+    "h": 200
+   },
+   "catwalk_trestles": {
+    "title": "Iron catwalks on timber trestles",
+    "w": 512,
+    "h": 232
+   },
+   "well_windlass": {
+    "title": "Row of wellheads and windlass frames",
+    "w": 512,
+    "h": 232
+   },
+   "dripstone_fangs": {
+    "title": "Dripstone fangs above and stalagmites below",
+    "w": 512,
+    "h": 224
+   },
+   "chain_curtain": {
+    "title": "Curtain of hanging chains and irons",
+    "w": 512,
+    "h": 232
+   },
+   "cage_lifts": {
+    "title": "Cage lifts hung on twin chains",
+    "w": 512,
+    "h": 256
+   },
+   "lantern_beams": {
+    "title": "Lantern-hung beams on stone posts",
+    "w": 512,
+    "h": 200
+   },
+   "root_forest": {
+    "title": "Roots through the vault",
+    "w": 512,
+    "h": 232
+   },
+   "vault_ribs": {
+    "title": "Iron-banded vault ribs",
+    "w": 512,
+    "h": 208
+   },
+   "hook_beams": {
+    "title": "Hooks and hung carcass racks",
+    "w": 512,
+    "h": 216
+   }
+  },
+  "surfaces": {
+   "wet_ashlar": {
+    "title": "Wet dressed ashlar, runnels",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "rock_hewn": {
+    "title": "Pick-hewn rock face",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "cell_brick": {
+    "title": "Cell brick, scratched tally",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "mossy_rubble": {
+    "title": "Mossy rubble, coursed rough",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "iron_clinker": {
+    "title": "Lapped iron plate lining",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bone_mortar": {
+    "title": "Bone-and-mortar wall",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "limestone_bloom": {
+    "title": "Limestone with salt bloom",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "vault_drips": {
+    "title": "Vault stone, calcite drips",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "plaster_peel": {
+    "title": "Damp plaster peeling",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "slate_orthostat": {
+    "title": "Black slate on edge",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "flag_drain": {
+    "title": "Flags over a drain gutter",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "packed_straw": {
+    "title": "Packed earth and straw",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "sunk_cobbles": {
+    "title": "Sunken cobbles in mud",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "grate_water": {
+    "title": "Iron grating over black water",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "plank_pit": {
+    "title": "Planks over a pit",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "slimed_slabs": {
+    "title": "Slimed slabs",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "guard_tiles": {
+    "title": "Guardroom quarry tiles",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "bone_dust": {
+    "title": "Bone dust and shards",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "barrel_vault": {
+    "title": "Low barrel vault with ribs",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "groin_rough": {
+    "title": "Rough groin vault",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "rock_roots": {
+    "title": "Rock ceiling with roots",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "beams_hurdles": {
+    "title": "Beams and wattle hurdles",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "iron_saltire": {
+    "title": "Brick vault with iron saltires",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "stair_worn": {
+    "title": "Worn stone treads, dished",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_wet": {
+    "title": "Wet steps with a trickle",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_spiral": {
+    "title": "Spiral stair treads",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_iron_grate": {
+    "title": "Iron-grated steps",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_plank": {
+    "title": "Plank treads on stringers",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_rope_beam": {
+    "title": "Log risers lashed with rope",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_rock_cut": {
+    "title": "Chiselled rock stair",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "rubbleshelf": {
+    "title": "Rock shelf on rubble piers",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drainsill": {
+    "title": "Stone sill with a drain spout",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mossslab": {
+    "title": "Mossy slab on stacked stones",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "flowstone": {
+    "title": "Flowstone shelf on a pier",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cistern": {
+    "title": "Cistern curb over black water",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "culvert": {
+    "title": "Slab bridge over a drain arch",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pierslab": {
+    "title": "Slab on a squat vault pier",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "coffin": {
+    "title": "Oak coffin on stone chocks",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bonedeck": {
+    "title": "Planks on stacked leg bones",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rootledge": {
+    "title": "Root shelf grown into rock",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "chainplank": {
+    "title": "Planks hung on chains",
+    "h": 10,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "ropedeck": {
+    "title": "Boards lashed with rope",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "hatchleaf": {
+    "title": "Oubliette trapdoor leaf",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "stocksbeam": {
+    "title": "Stocks beam with a hasp",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "toolbench": {
+    "title": "Bench with tools on its shelf",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "barrelstack": {
+    "title": "Barrels stacked heads-out",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cartbed": {
+    "title": "Cart bed on a spoked wheel",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "scaffold": {
+    "title": "Rotted scaffold on putlogs",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rackbed": {
+    "title": "Torture rack bed and roller",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "haybale": {
+    "title": "Straw bales, twine-tied",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "girder": {
+    "title": "Rusted beam on corbels",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "gratehung": {
+    "title": "Barred grating on chains",
+    "h": 11,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "draincover": {
+    "title": "Slotted drain cover in a kerb",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ironlanding": {
+    "title": "Plate landing on angle-iron truss",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cageroof": {
+    "title": "Gibbet cage roof and bars",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cagefloor": {
+    "title": "Hung cage floor, riveted bowl",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "sewerpipe": {
+    "title": "Cast-iron pipe on stone saddles",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "winchdrum": {
+    "title": "Oak drum with wound chain",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bracketshelf": {
+    "title": "Plank shelf on wall knees",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hurdlebridge": {
+    "title": "Wattle hurdle on log stringers",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   }
+  },
+  "bgobj": {
+   "great_gibbet": {
+    "title": "Great gibbet with hung cages",
+    "w": 206,
+    "h": 213,
+    "anchor": [
+     103,
+     213
+    ],
+    "strakers": 3.33
+   },
+   "pit_shaft_winch": {
+    "title": "Pit shaft head with headframe and winch",
+    "w": 202,
+    "h": 271,
+    "anchor": [
+     101,
+     271
+    ],
+    "strakers": 4.23
+   },
+   "cistern_vault": {
+    "title": "Cistern vault on piers over black water",
+    "w": 400,
+    "h": 300,
+    "anchor": [
+     200,
+     300
+    ],
+    "strakers": 4.69
+   },
+   "great_treadwheel": {
+    "title": "Prison treadwheel in its bay",
+    "w": 250,
+    "h": 199,
+    "anchor": [
+     125,
+     199
+    ],
+    "strakers": 3.11
+   },
+   "stair_descent_door": {
+    "title": "Stair of descent to an iron door",
+    "w": 300,
+    "h": 270,
+    "anchor": [
+     150,
+     270
+    ],
+    "strakers": 4.22
+   },
+   "great_iron_door": {
+    "title": "Great iron door with locks",
+    "w": 112,
+    "h": 188,
+    "anchor": [
+     56,
+     188
+    ],
+    "strakers": 2.94
+   },
+   "cage_lift": {
+    "title": "Chain-lift cage in its frame",
+    "w": 170,
+    "h": 315,
+    "anchor": [
+     85,
+     315
+    ],
+    "strakers": 4.92
+   },
+   "gut_furnace": {
+    "title": "Wall furnace and brand forge",
+    "w": 250,
+    "h": 220,
+    "anchor": [
+     125,
+     220
+    ],
+    "strakers": 3.44
+   },
+   "cell_block_section": {
+    "title": "Cell block in section",
+    "w": 330,
+    "h": 340,
+    "anchor": [
+     165,
+     340
+    ],
+    "strakers": 5.31
+   },
+   "cage_cluster": {
+    "title": "Hanging cage cluster on a beam",
+    "w": 290,
+    "h": 300,
+    "anchor": [
+     145,
+     300
+    ],
+    "strakers": 4.69
+   },
+   "portcullis_gate": {
+    "title": "Gate passage with a lowered portcullis",
+    "w": 220,
+    "h": 270,
+    "anchor": [
+     110,
+     270
+    ],
+    "strakers": 4.22
+   },
+   "well_windlass": {
+    "title": "Well-pit with windlass and bucket",
+    "w": 132,
+    "h": 171,
+    "anchor": [
+     66,
+     171
+    ],
+    "strakers": 2.67
+   },
+   "manacle_alcove": {
+    "title": "Alcove wall of manacles",
+    "w": 210,
+    "h": 240,
+    "anchor": [
+     105,
+     240
+    ],
+    "strakers": 3.75
+   },
+   "lantern_gantry": {
+    "title": "Lantern-hung beam on stone posts",
+    "w": 280,
+    "h": 200,
+    "anchor": [
+     140,
+     200
+    ],
+    "strakers": 3.13
+   },
+   "ladder_shaft": {
+    "title": "Ladder shaft with landing and lamp",
+    "w": 150,
+    "h": 340,
+    "anchor": [
+     75,
+     340
+    ],
+    "strakers": 5.31
+   },
+   "collapsed_vault": {
+    "title": "Collapsed vault with roots and rubble",
+    "w": 360,
+    "h": 300,
+    "anchor": [
+     180,
+     300
+    ],
+    "strakers": 4.69
+   },
+   "drain_mouth": {
+    "title": "Great drain mouth with grating",
+    "w": 270,
+    "h": 210,
+    "anchor": [
+     135,
+     210
+    ],
+    "strakers": 3.28
+   },
+   "bone_arch": {
+    "title": "Arch of bone-stacked wall",
+    "w": 240,
+    "h": 240,
+    "anchor": [
+     120,
+     240
+    ],
+    "strakers": 3.75
+   },
+   "key_wall": {
+    "title": "Keyroom board with a desk",
+    "w": 260,
+    "h": 210,
+    "anchor": [
+     130,
+     210
+    ],
+    "strakers": 3.28
+   },
+   "guard_tower_stair": {
+    "title": "Guard tower stair in section",
+    "w": 210,
+    "h": 340,
+    "anchor": [
+     105,
+     340
+    ],
+    "strakers": 5.31
+   },
+   "lime_cauldron": {
+    "title": "Cauldron of lime over a fire",
+    "w": 190,
+    "h": 170,
+    "anchor": [
+     95,
+     170
+    ],
+    "strakers": 2.66
+   },
+   "gallows_scaffold": {
+    "title": "Scaffold with steps and gallows beam",
+    "w": 260,
+    "h": 207,
+    "anchor": [
+     130,
+     207
+    ],
+    "strakers": 3.23
+   },
+   "bell_frame": {
+    "title": "Gaol alarm bell in its frame",
+    "w": 152,
+    "h": 177,
+    "anchor": [
+     76,
+     177
+    ],
+    "strakers": 2.77
+   },
+   "sluice_gate": {
+    "title": "Sluice gate with wheel and screw",
+    "w": 220,
+    "h": 260,
+    "anchor": [
+     110,
+     260
+    ],
+    "strakers": 4.06
+   },
+   "pit_drawbridge": {
+    "title": "Lifted drawbridge over the pit",
+    "w": 300,
+    "h": 216,
+    "anchor": [
+     150,
+     216
+    ],
+    "strakers": 3.38
+   },
+   "barred_gate": {
+    "title": "Barred iron gate with chain and padlock",
+    "w": 150,
+    "h": 200,
+    "anchor": [
+     75,
+     200
+    ],
+    "strakers": 3.13
+   },
+   "pillar_rings": {
+    "title": "Great pier with iron collars and chains",
+    "w": 95,
+    "h": 323,
+    "anchor": [
+     47,
+     323
+    ],
+    "strakers": 5.05
+   },
+   "water_stair": {
+    "title": "Stair descending into black water",
+    "w": 300,
+    "h": 230,
+    "anchor": [
+     150,
+     230
+    ],
+    "strakers": 3.59
+   },
+   "cave_mouth": {
+    "title": "Cave mouth in the rock with dripstone",
+    "w": 340,
+    "h": 280,
+    "anchor": [
+     170,
+     280
+    ],
+    "strakers": 4.38
+   },
+   "chain_arch": {
+    "title": "Gaoler's arch hung with chains",
+    "w": 220,
+    "h": 250,
+    "anchor": [
+     110,
+     250
+    ],
+    "strakers": 3.91
+   }
+  },
+  "scenery": {
+   "torch_bracket": {
+    "title": "Pitch torch on a wall plate",
+    "w": 22,
+    "h": 39,
+    "flames": [
+     [
+      17,
+      0
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     11,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "cresset_bracket": {
+    "title": "Fire-basket on a wall arm",
+    "w": 31,
+    "h": 28,
+    "flames": [
+     [
+      15,
+      1
+     ],
+     [
+      22,
+      0
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     15,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "key_hook": {
+    "title": "Gaoler's ring of keys",
+    "w": 21,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     10,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "lantern_peg": {
+    "title": "Horn lantern on a bracket",
+    "w": 23,
+    "h": 33,
+    "flames": [
+     [
+      15,
+      22
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     11,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "drain_low": {
+    "title": "Wall drain with slime",
+    "w": 28,
+    "h": 28,
+    "at": "wall",
+    "anchor": [
+     14,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "food_hatch": {
+    "title": "Cell food hatch",
+    "w": 30,
+    "h": 27,
+    "at": "wall",
+    "anchor": [
+     15,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "spy_slot": {
+    "title": "Barred loophole",
+    "w": 16,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     8,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "cell_plate": {
+    "title": "Cell number and slate",
+    "w": 24,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     12,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ring_bolt": {
+    "title": "Tether ring and cut chain",
+    "w": 22,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     11,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "alarm_bell": {
+    "title": "Alarm bell on a bracket",
+    "w": 25,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     12,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "hung_lantern": {
+    "title": "Horn lantern on a chain",
+    "w": 16,
+    "h": 54,
+    "flames": [
+     [
+      8,
+      43
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     8,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "noose": {
+    "title": "Hangman's noose",
+    "w": 14,
+    "h": 62,
+    "at": "ceil",
+    "anchor": [
+     7,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "chain_hoist": {
+    "title": "Block and tackle",
+    "w": 20,
+    "h": 68,
+    "at": "ceil",
+    "anchor": [
+     10,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "larder_sack": {
+    "title": "Bread sack on a rat guard",
+    "w": 21,
+    "h": 56,
+    "at": "ceil",
+    "anchor": [
+     10,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "stalactites": {
+    "title": "Dripstone fangs",
+    "w": 42,
+    "h": 46,
+    "at": "ceil",
+    "anchor": [
+     21,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "cobweb": {
+    "title": "Corner cobweb",
+    "w": 36,
+    "h": 40,
+    "at": "ceil",
+    "anchor": [
+     18,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "bone_chime": {
+    "title": "Knucklebone chime",
+    "w": 21,
+    "h": 54,
+    "at": "ceil",
+    "anchor": [
+     10,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "moss_hang": {
+    "title": "Hanging moss",
+    "w": 32,
+    "h": 39,
+    "at": "ceil",
+    "anchor": [
+     16,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "gibbet_arm": {
+    "title": "Gibbet jib on a corbel",
+    "w": 38,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     19,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "chain_swag": {
+    "title": "Chain between wall staples",
+    "w": 44,
+    "h": 21,
+    "at": "wall",
+    "anchor": [
+     22,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "leg_irons": {
+    "title": "Leg irons",
+    "w": 32,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "ball_chain": {
+    "title": "Ball and chain",
+    "w": 36,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "broken_shackle": {
+    "title": "Broken shackle",
+    "w": 21,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     10,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "chamber_pot": {
+    "title": "Chamber pot",
+    "w": 17,
+    "h": 14,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     8,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "bread_tray": {
+    "title": "Bread-and-water tray",
+    "w": 34,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "rope_coil": {
+    "title": "Rope coil",
+    "w": 26,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     13,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "puddle": {
+    "title": "Puddle",
+    "w": 33,
+    "h": 5,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "boot": {
+    "title": "Lost boot",
+    "w": 20,
+    "h": 18,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     10,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "rag_pile": {
+    "title": "Pile of rags",
+    "w": 30,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "chain_heap": {
+    "title": "Heap of chain",
+    "w": 29,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     14,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "apron_pegs": {
+    "title": "Headsman's apron and hood on pegs",
+    "w": 34,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     17,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "tag_board": {
+    "title": "Prisoners' tags on a board",
+    "w": 26,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     13,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "wall_basin": {
+    "title": "Dripping spout and stone basin",
+    "w": 30,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     15,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "broom_peg": {
+    "title": "Twig besom on a peg",
+    "w": 16,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     8,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "shelf_bowls": {
+    "title": "Shelf of bowls and a jug",
+    "w": 38,
+    "h": 28,
+    "at": "wall",
+    "anchor": [
+     19,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "skull_ledge": {
+    "title": "Skull and tallow stub on a corbel",
+    "w": 34,
+    "h": 27,
+    "flames": [
+     [
+      24,
+      2
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     17,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "bottle_stub": {
+    "title": "Tallow stub in a bottle",
+    "w": 12,
+    "h": 19,
+    "flames": [
+     [
+      6,
+      -1
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     6,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "stool_dice": {
+    "title": "Guard's stool with dice cup",
+    "w": 22,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     11,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "straw_heap": {
+    "title": "Heap of straw",
+    "w": 40,
+    "h": 13,
+    "at": "floor",
+    "anchor": [
+     20,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "oil_can": {
+    "title": "Tin oil can",
+    "w": 18,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     9,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "mop_bucket": {
+    "title": "Mop in a pail",
+    "w": 19,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     9,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "thumbscrew_press": {
+    "title": "Thumbscrew press on a block",
+    "w": 27,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     13,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ledger_stand": {
+    "title": "Gaoler's ledger stand",
+    "w": 29,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     14,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "salt_crock": {
+    "title": "Salt crock",
+    "w": 17,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     8,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "moss_clump": {
+    "title": "Mossy rubble",
+    "w": 30,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     15,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "mushrooms": {
+    "title": "Cellar mushrooms",
+    "w": 24,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     12,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "iron_bucket": {
+    "title": "Bucket of branding irons",
+    "w": 28,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     14,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "pincers_block": {
+    "title": "Pincers on a chopping block",
+    "w": 24,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     12,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "lime_sacks": {
+    "title": "Sacks of lime",
+    "w": 38,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     19,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "pitch_pot": {
+    "title": "Pot of pitch",
+    "w": 23,
+    "h": 20,
+    "at": "floor",
+    "anchor": [
+     11,
+     20
+    ],
+    "strakers": 0.31
+   }
+  },
+  "large": {
+   "cell_front": {
+    "title": "Barred cell front and door",
+    "w": 140,
+    "h": 105,
+    "at": "floor",
+    "anchor": [
+     70,
+     105
+    ],
+    "strakers": 1.64
+   },
+   "guard_desk": {
+    "title": "Guard desk and key rack",
+    "w": 179,
+    "h": 114,
+    "flames": [
+     [
+      136,
+      67
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     89,
+     114
+    ],
+    "strakers": 1.78
+   },
+   "headsman_block": {
+    "title": "Headsman's block on its scaffold",
+    "w": 188,
+    "h": 95,
+    "at": "floor",
+    "anchor": [
+     94,
+     95
+    ],
+    "strakers": 1.48
+   },
+   "iron_maiden": {
+    "title": "Iron maiden standing open",
+    "w": 110,
+    "h": 99,
+    "at": "floor",
+    "anchor": [
+     55,
+     99
+    ],
+    "strakers": 1.55
+   },
+   "pit_winch": {
+    "title": "Pit kerb, trap hatch and winch",
+    "w": 126,
+    "h": 111,
+    "flames": [
+     [
+      110,
+      76
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     63,
+     111
+    ],
+    "strakers": 1.73
+   }
+  }
+ }
+}
