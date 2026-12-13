@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "vespers-plinth-1": {
+      "x": 1202,
+      "y": 133,
+      "w": 86,
+      "h": 74,
+      "ox": 43,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 81,
+      "h": 132,
+      "ox": 40,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-frame-3": {
+      "x": 831,
+      "y": 0,
+      "w": 73,
+      "h": 111,
+      "ox": 36,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-cart-4": {
+      "x": 438,
+      "y": 133,
+      "w": 91,
+      "h": 88,
+      "ox": 45,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-alcove-5": {
+      "x": 1503,
+      "y": 0,
+      "w": 81,
+      "h": 104,
+      "ox": 40,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-steps-6": {
+      "x": 1289,
+      "y": 133,
+      "w": 120,
+      "h": 74,
+      "ox": 60,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-shrine-7": {
+      "x": 496,
+      "y": 0,
+      "w": 97,
+      "h": 117,
+      "ox": 48,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-bench-8": {
+      "x": 862,
+      "y": 133,
+      "w": 96,
+      "h": 83,
+      "ox": 48,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-cache-9": {
+      "x": 1410,
+      "y": 133,
+      "w": 85,
+      "h": 73,
+      "ox": 42,
+      "oy": 73,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-marker-10": {
+      "x": 905,
+      "y": 0,
+      "w": 77,
+      "h": 111,
+      "ox": 38,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-plinth-11": {
+      "x": 0,
+      "y": 133,
+      "w": 87,
+      "h": 102,
+      "ox": 43,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-stall-12": {
+      "x": 82,
+      "y": 0,
+      "w": 94,
+      "h": 132,
+      "ox": 47,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-frame-13": {
+      "x": 983,
+      "y": 0,
+      "w": 94,
+      "h": 111,
+      "ox": 47,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-cart-14": {
+      "x": 173,
+      "y": 133,
+      "w": 107,
+      "h": 95,
+      "ox": 53,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-alcove-15": {
+      "x": 1585,
+      "y": 0,
+      "w": 109,
+      "h": 104,
+      "ox": 54,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-steps-16": {
+      "x": 1496,
+      "y": 133,
+      "w": 130,
+      "h": 72,
+      "ox": 65,
+      "oy": 72,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-shrine-17": {
+      "x": 594,
+      "y": 0,
+      "w": 89,
+      "h": 117,
+      "ox": 44,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-bench-18": {
+      "x": 88,
+      "y": 133,
+      "w": 84,
+      "h": 99,
+      "ox": 42,
+      "oy": 99,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-cache-19": {
+      "x": 959,
+      "y": 133,
+      "w": 89,
+      "h": 80,
+      "ox": 44,
+      "oy": 80,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-marker-20": {
+      "x": 1078,
+      "y": 0,
+      "w": 90,
+      "h": 111,
+      "ox": 45,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-plinth-21": {
+      "x": 339,
+      "y": 0,
+      "w": 156,
+      "h": 126,
+      "ox": 78,
+      "oy": 126,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-stall-22": {
+      "x": 177,
+      "y": 0,
+      "w": 161,
+      "h": 132,
+      "ox": 80,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-frame-23": {
+      "x": 1169,
+      "y": 0,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-cart-24": {
+      "x": 530,
+      "y": 133,
+      "w": 179,
+      "h": 88,
+      "ox": 89,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-alcove-25": {
+      "x": 1695,
+      "y": 0,
+      "w": 141,
+      "h": 104,
+      "ox": 70,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-steps-26": {
+      "x": 1049,
+      "y": 133,
+      "w": 152,
+      "h": 76,
+      "ox": 76,
+      "oy": 76,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-shrine-27": {
+      "x": 684,
+      "y": 0,
+      "w": 146,
+      "h": 117,
+      "ox": 73,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-bench-28": {
+      "x": 710,
+      "y": 133,
+      "w": 151,
+      "h": 84,
+      "ox": 75,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-cache-29": {
+      "x": 281,
+      "y": 133,
+      "w": 156,
+      "h": 92,
+      "ox": 78,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "vespers-marker-30": {
+      "x": 1341,
+      "y": 0,
+      "w": 161,
+      "h": 111,
+      "ox": 80,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
