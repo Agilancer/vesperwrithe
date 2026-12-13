@@ -1464,3 +1464,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **spire** — ChatGPT review. Raised the roof peaks and flanked narrow standards with weighted chains. Allow extra space above the finial.
 * **barbican** — ChatGPT review. Set a crossbarred grille beneath the crest and squared off the ledge brackets. Keep the walking edge clear.
 * **chainmarket** — ChatGPT review. Hung balanced scales from the sign and seated the parapet blocks on timber. Leave space below the pans.
+* **cinder** — ChatGPT review. Built a recessed kiln mouth and a tiered cooling rack. Reserve ember highlights for the hot edges.
