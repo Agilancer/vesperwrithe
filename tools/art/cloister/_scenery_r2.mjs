@@ -3,6 +3,7 @@ import { Img, Shape, render, idx, hash, E, Z, Wd, I, Ea, DP, done, bx, cy, cH, b
 import { raceme } from './_large_r2.mjs';
 import { ITEMS as A } from './_scenery_a.mjs';
 import { ITEMS as E5 } from './_scenery_e.mjs';
+import { ITEMS as F2 } from './_scenery_f.mjs';
 const old = (L, k) => { const r = L.find((i) => i.k === k).paint(); return r.img || r; };
 
 // a bronze tripod brazier: dark bronze bowl with verdigris, a bed of coals and a hard-edged flame above it
@@ -143,3 +144,25 @@ export function wisteriaRaceme() {
   for (const [cx, len, s] of [[6, 30, 1], [14, 42, 2], [22, 34, 3], [30, 46, 4], [38, 26, 5], [44, 20, 6]]) raceme(img, cx, 3, len, s);
   return done(img);
 }
+
+// a bronze candle arm: a dark scrolled arm from a plate, a visible bronze cup with a drip dish and a tall candle (14 px) with its flame
+export function candleArm() {
+  const img = new Img(32, 46), sh = new Shape(32, 46);
+  sh.rect(2, 22, 4, 22, 1); sh.curve([[5, 38], [12, 42], [22, 38], [24, 32]], 2, 2, 24); sh.curve([[5, 30], [12, 32], [12, 38]], 2, 2, 12);
+  render(img, sh, { 1: bx(BZ, 3, { hi: 1 }), 2: cy(BZ, 3) });
+  rivets(img, [[3, 25], [3, 40]]);
+  for (let x = 17; x < 32; x++) { img.px(x, 31, BZ[x > 26 ? 5 : 4]); img.px(x, 32, BZ[2]); }          // the drip dish
+  for (let y = 27; y < 31; y++) for (let x = 19; x < 30; x++) { const e = x === 19 || x === 29; img.px(x, y, BZ[e ? (x > 24 ? 4 : 2) : 3 + (x > 25 ? 1 : 0)]); } img.hline(19, 29, 27, BZ[6]); img.hline(20, 28, 28, BZ[2]);  // the cup
+  for (let j = 0; j < 14; j++) { img.px(23, 26 - j, E.wax[1]); img.px(24, 26 - j, E.wax[2]); img.px(25, 26 - j, E.wax[2]); } img.px(26, 17, E.wax[1]); img.px(26, 18, E.wax[0]);
+  img.px(24, 12, I[1]); img.hline(23, 25, 13, E.wax[2]);
+  for (const [x, y] of [[10, 39], [14, 41]]) { img.px(x, y, VG[2]); }
+  return { img: done(img), flames: [[24, 11]] };
+}
+export function keyBoard() {
+  const o = old(A.concat(F2), 'key_board');
+  for (let y = 10; y < o.h; y++) for (let x = 0; x < o.w; x++) if (o.a(x, y) && ((x - 5) % 12 < 2)) { const c = o.get(x, y); o.px(x, y, Z.rust[(c & 255) > 150 ? 4 : 3]); }
+  for (const x of [2, 33]) { o.rect(x, 9, 3, 6, I[3]); o.px(x + 2, 9, I[5]); o.rect(x, 14, 3, 1, I[1]); }
+  o.rect(0, 1, 2, 12, I[2]); o.rect(36, 1, 2, 12, I[2]);
+  return { img: o };
+}
+export function votiveSlab2() { const r = votiveSlab(); return { img: r.img, flames: r.flames.filter((_, i) => i === 1 || i === 3) }; }

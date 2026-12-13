@@ -11,5 +11,5 @@ import { ITEMS as D } from './_scenery_d.mjs';
 import { ITEMS as E5 } from './_scenery_e.mjs';
 import { ITEMS as F } from './_scenery_f.mjs';
 import * as R2 from './_scenery_r2.mjs';
-const SWAP = { brazier: R2.brazier, olive_tub: R2.oliveTub, sleeping_hound: R2.sleepingHound, garden_bench: R2.gardenBench, votive_slab: R2.votiveSlab, pricket_stand: R2.pricketStand, stone_lectern: R2.stoneLectern, prie_dieu: R2.prieDieu, globe_lamp: R2.globeLamp, monk_statue: R2.monkStatue, wisteria_raceme: R2.wisteriaRaceme };
+const SWAP = { brazier: R2.brazier, olive_tub: R2.oliveTub, sleeping_hound: R2.sleepingHound, garden_bench: R2.gardenBench, votive_slab: R2.votiveSlab2, candle_arm: R2.candleArm, key_board: R2.keyBoard, pricket_stand: R2.pricketStand, stone_lectern: R2.stoneLectern, prie_dieu: R2.prieDieu, globe_lamp: R2.globeLamp, monk_statue: R2.monkStatue, wisteria_raceme: R2.wisteriaRaceme };
 export const ITEMS = [...A, ...B, ...C, ...D, ...E5, ...F].map((it) => (SWAP[it.k] ? { ...it, paint: SWAP[it.k] } : it));

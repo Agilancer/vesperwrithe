@@ -36,8 +36,11 @@ function pulpit() {
   mblock(img, 56, H - 66, 56, 8, 6, { veins: false }); img.hline(56, 111, H - 66, M[7]);
   // balustrade panels with quatrefoils and a coping
   mblock(img, 56, H - 106, 56, 4, 6, { veins: false }); mblock(img, 56, H - 102, 56, 36, 5, { seed: 5 });
-  for (const cx of [68, 84, 100]) { for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) img.px(cx + dx + i, H - 84 + dy + j, M[1]); img.px(cx, H - 84, M[2]); }
+  for (const cx of [90, 104]) { for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) img.px(cx + dx + i, H - 84 + dy + j, M[1]); img.px(cx, H - 84, M[2]); }
   for (const x of [60, 76, 92, 108]) { img.vline(x, H - 100, H - 68, M[2]); img.vline(x + 1, H - 100, H - 68, M[6]); }
+  // a door-width opening in the pulpit's side at the stair head: 22 px wide, 38 tall, with a lintel
+  for (let y = H - 104; y < H - 66; y++) for (let x = 57; x < 79; x++) img.px(x, y, E.deep[y < H - 90 ? 2 : 1]);
+  mblock(img, 55, H - 110, 26, 6, 6, { veins: false }); for (const x of [55, 79]) img.vline(x, H - 104, H - 67, M[3]);
   // the back panel: an arched slab rising behind, tracery trefoil head, a bell on top
   mblock(img, 76, 36, 36, 60, 5, { seed: 7, course: 12, jw: 20 }); mblock(img, 72, H - 118, 44, 12, 5, { veins: false });
   for (let y = 18; y < 36; y++) { const hw = Math.sqrt(Math.max(0, 18 * 18 - (36 - y) * (36 - y))); for (let x = Math.round(94 - hw); x < Math.round(94 + hw); x++) img.px(x, y, M[x > 94 ? 6 : 4]); }

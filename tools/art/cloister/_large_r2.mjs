@@ -48,11 +48,7 @@ export function canopyTomb() {
   const W = 190, H = 200, img = new Img(W, H);
   mblock(img, 8, 190, 174, 10, 5, { veins: false, moss: 0.3 }); mblock(img, 14, 166, 162, 24, 5, { seed: 3, moss: 0.2 }); mblock(img, 10, 158, 170, 8, 6, { veins: false }); img.hline(10, 179, 158, M[7]);
   for (let k = 0; k < 5; k++) { const cx = 38 + k * 28; for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= 5) img.px(cx + dx + i, 178 + dy + j, M[1]); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= 4) img.px(cx + i, 178 + j, M[i - j > 1 ? 6 : 4]); }
-  // the lady on the slab: gown with long folds, hands at the breast, head on a cushion, a dog at the feet
-  const sh = new Shape(W, H); sh.rect(30, 148, 22, 6, 1); sh.ell(40, 145, 7, 6.5, 2); sh.rect(52, 146, 82, 12, 3); sh.ell(70, 145, 9, 3, 4); sh.ell(142, 152, 10, 5, 5); sh.ell(152, 148, 4.5, 4, 5);
-  render(img, sh, { 1: bx(E.carpet, 2), 2: ba(M, 6), 3: cH(M, 5), 4: ba(M, 6), 5: cy(M, 4) });
-  for (let x = 54; x < 132; x += 4) img.vline(x, 147, 157, M[x % 8 ? 3 : 2]); img.hline(52, 133, 147, M[7]); img.hline(34, 46, 140, M[7]); img.px(38, 144, M[1]); img.px(41, 144, M[1]);
-  for (let y = 138; y < 146; y++) img.px(34 + (y - 138) / 2 | 0, y, M[6]);
+  ladyEffigy(img, 30, 158);
   // spandrel wall over the piers, three pointed arches cut into it with a dark vault behind, piers carrying them
   const px = [14, 62, 118, 166], spans = [[29, 62], [77, 118], [133, 166]];
   mblock(img, 14, 56, 167, 46, 4, { seed: 9, course: 8, jw: 24, moss: 0.2 });
@@ -124,5 +120,67 @@ export function lilyPool() {
   for (const [x, len] of [[6, 76], [13, 64], [180, 0], [22, 70]]) { if (!len) continue; for (let y = 76 - len; y < 77; y++) { img.px(x, y, GR[3]); img.px(x + 1, y, GR[4]); } for (let j = 0; j < 9; j++) { img.px(x, 76 - len - j + 2, Ea[3]); img.px(x + 1, 76 - len - j + 2, Ea[4]); img.px(x - 1, 76 - len - j + 2, j > 0 && j < 8 ? Ea[2] : 0); } img.vline(x + 1, 76 - len - 8, 76 - len - 6, GR[4]); blade(img, x + 3, 76, 24, 1, GR, 3, 2); }
   for (const x of [34, 190]) { for (let k = 0; k < 4; k++) blade(img, x - 3 + k * 3, 76, 22 + k * 2, (k % 2 ? 1 : -1) * 0.7, GR, 4, 2); for (let y = 36; y < 76; y++) img.px(x + 1, y, GR[3]); for (const [dx, dy] of [[-4, 6], [4, 6], [0, 0]]) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= 5) img.px(x + 1 + dx + i, 34 + dy + j, GV[3 + (i > 0 ? 1 : 0)]); img.px(x + 1, 38, E.gold[3]); }
   veins(img, 0, 76, 216, 20, 4, 3);
+  return { img: done(img) };
+}
+
+// ---- round 2: recumbent effigies that read. Both lie on a lid whose top is row gy; heads at the left, feet at the right.
+// a banded fill of the figure between x0 and x1: top(x) gives the top row, tone(x, y) the ramp index
+function body(img, x0, x1, gy, top, tone) { for (let x = x0; x < x1; x++) { const t = Math.round(top(x)); for (let y = t; y < gy; y++) img.px(x, y, M[Math.max(1, Math.min(7, tone(x, y, t)))]); } }
+// a small dog lying on its belly, side-on, facing right: body, head raised with an ear and a muzzle, a curled tail
+function dog(img, x, gy, up = 0) {
+  body(img, x, x + 16, gy, (u) => gy - 6 - Math.sin((u - x) / 16 * Math.PI) * 1.5 - up, (u, y, t) => 4 + (y === t ? 2 : y - t < 3 ? 1 : 0) + (u > x + 11 ? 1 : 0) - (y > gy - 2 ? 1 : 0));
+  body(img, x + 14, x + 22, gy, (u) => gy - 11 - up + (u - x - 14) * 0.3, (u, y, t) => 5 + (y === t ? 2 : 0) + (u > x + 18 ? 1 : 0) - (y > gy - 3 ? 2 : 0));
+  img.rect(x + 12, gy - 10 - up, 3, 6, M[3]); img.px(x + 12, gy - 11 - up, M[3]);                      // the ear, folded
+  img.px(x + 19, gy - 10 - up, M[1]); img.px(x + 22, gy - 8 - up, M[2]); img.px(x + 22, gy - 7 - up, M[2]); // eye, nose
+  for (let k = 0; k < 4; k++) img.px(x - 1 - k, gy - 7 - k + (k > 2 ? 1 : 0), M[5 - (k > 1 ? 1 : 0)]);     // the tail
+  img.hline(x + 17, x + 22, gy - 1, M[6]); img.hline(x + 4, x + 8, gy - 1, M[6]);
+}
+export function knightEffigy(img, x, gy) {
+  body(img, x, x + 24, gy, () => gy - 4, (u, y, t) => 4 + (y === t ? 2 : 0) + (u > x + 18 ? 1 : 0));             // the pillow
+  for (const px of [x, x + 23]) { img.px(px, gy - 1, E.gold[1]); img.px(px, gy, E.gold[2]); }
+  // helm: a domed bascinet with a visor slit and a pointed brim, then the gorget of mail
+  body(img, x + 5, x + 20, gy - 4, (u) => gy - 13 + Math.pow(Math.abs(u - x - 12.5) / 7.5, 2.2) * 5, (u, y, t) => 5 + (y - t < 2 ? 2 : 0) + (u > x + 14 ? 1 : 0) - (y > gy - 6 ? 1 : 0));
+  img.hline(x + 8, x + 17, gy - 8, M[1]); img.hline(x + 9, x + 16, gy - 7, M[2]); img.vline(x + 12, gy - 12, gy - 9, M[3]); img.px(x + 4, gy - 8, M[6]);
+  body(img, x + 20, x + 29, gy, (u) => gy - 8, (u, y) => 4 + ((u + y) % 2 ? 1 : 0) - (y > gy - 3 ? 1 : 0));   // the gorget
+  // breastplate with a ridge and a belt, then a long surcoat skirt
+  body(img, x + 29, x + 60, gy, (u) => gy - 13 + Math.pow(Math.abs(u - x - 42) / 14, 2.5) * 4, (u, y, t) => 5 + (y - t < 2 ? 2 : 0) + (u > x + 50 ? 1 : 0) - (y > gy - 3 ? 1 : 0));
+  img.vline(x + 43, gy - 11, gy - 1, M[3]); img.vline(x + 44, gy - 11, gy - 1, M[7]); img.hline(x + 29, x + 59, gy - 4, M[2]); img.hline(x + 29, x + 59, gy - 3, M[7]); img.rect(x + 42, gy - 5, 4, 3, BZ[4]);
+  body(img, x + 60, x + 82, gy, (u) => gy - 8, (u, y, t) => 3 + (y === t ? 2 : 0) + ((u - x) % 5 === 0 ? -1 : 0) + (u > x + 74 ? 1 : 0)); for (let u = x + 62; u < x + 82; u += 5) img.vline(u, gy - 7, gy - 1, M[2]);
+  // legs: thighs, a knee cop each, greaves with a ridge, pointed sabatons
+  body(img, x + 82, x + 100, gy, (u) => gy - 9, (u, y, t) => 5 + (y - t < 2 ? 2 : 0) - (y > gy - 3 ? 1 : 0));
+  body(img, x + 98, x + 106, gy, (u) => gy - 11 + Math.abs(u - x - 102) * 0.5, (u, y, t) => 6 + (y === t ? 1 : 0) - (u < x + 100 ? 1 : 0));
+  body(img, x + 106, x + 126, gy, (u) => gy - 8, (u, y, t) => 5 + (y - t < 2 ? 2 : 0) - (y > gy - 3 ? 1 : 0)); img.hline(x + 106, x + 125, gy - 5, M[7]); img.hline(x + 106, x + 125, gy - 3, M[2]); for (let u = x + 110; u < x + 126; u += 6) img.vline(u, gy - 7, gy - 1, M[3]);
+  body(img, x + 126, x + 140, gy, (u) => gy - 5 + (u - x - 126) * 0.25, (u, y, t) => 5 + (y === t ? 2 : 0) - (y > gy - 2 ? 1 : 0));
+  // hands crossed on the hilt of the sword laid down the body, blade along the legs
+  body(img, x + 46, x + 58, gy - 12, (u) => gy - 17 + Math.abs(u - x - 52) * 0.3, (u, y, t) => 6 + (y === t ? 1 : 0) - (u < x + 49 ? 1 : 0)); for (let u = x + 48; u < x + 58; u += 3) img.vline(u, gy - 16, gy - 13, M[3]);
+  img.vline(x + 45, gy - 16, gy - 9, BZ[5]); img.vline(x + 45, gy - 19, gy - 17, BZ[5]); img.px(x + 46, gy - 19, BZ[6]); img.px(x + 44, gy - 9, BZ[4]); img.px(x + 44, gy - 16, BZ[4]);
+  rod(img, x + 59, gy - 9, x + 128, gy - 8, I, 5, 2);
+  dog(img, x + 144, gy);
+}
+export function ladyEffigy(img, x, gy) {
+  body(img, x, x + 24, gy, () => gy - 4, (u, y, t) => 5 + (y === t ? 2 : 0) + (u > x + 18 ? 1 : 0));
+  for (const px of [x, x + 23]) { img.px(px, gy - 1, E.gold[1]); img.px(px, gy, E.gold[2]); }
+  // head in a wimple and veil: an oval face, the veil falling to the shoulder
+  body(img, x + 5, x + 20, gy - 4, (u) => gy - 12 + Math.pow(Math.abs(u - x - 12.5) / 7.5, 2.2) * 4, (u, y, t) => 6 + (y - t < 1 ? 1 : 0) - (u < x + 8 ? 1 : 0));
+  for (let u = x + 7; u < x + 18; u++) img.px(u, gy - 8, M[3]); img.px(x + 9, gy - 7, M[1]); img.px(x + 10, gy - 7, M[1]); img.px(x + 14, gy - 7, M[1]); img.px(x + 8, gy - 5, M[2]); img.vline(x + 20, gy - 9, gy - 3, M[3]);
+  // bodice with a shoulder line, joined hands raised at the breast, then the long gown with fold lines to the hem
+  body(img, x + 20, x + 40, gy, (u) => gy - 9 - Math.sin((u - x - 20) / 20 * Math.PI) * 2, (u, y, t) => 6 + (y - t < 2 ? 1 : 0) - (y > gy - 3 ? 1 : 0));
+  body(img, x + 30, x + 38, gy - 8, (u) => gy - 15 + Math.abs(u - x - 34) * 0.4, (u, y, t) => 7 - (u < x + 32 ? 1 : 0)); img.vline(x + 34, gy - 14, gy - 9, M[3]);
+  body(img, x + 40, x + 100, gy, (u) => gy - 9 + (u - x - 40) * 0.03, (u, y, t) => { const f = Math.floor((u - x) / 3) % 4; return 5 + (f === 0 ? -2 : f === 1 ? 1 : f === 2 ? 2 : 0) + (y === t ? 1 : 0) - (y > gy - 2 ? 1 : 0); });
+  for (let u = x + 44; u < x + 100; u += 6) img.vline(u, gy - 7, gy - 2, M[2]);
+  img.hline(x + 40, x + 99, gy - 5, M[6]);                        // the girdle's tail line
+  body(img, x + 100, x + 108, gy, (u) => gy - 3, () => 6);        // pointed shoes
+  dog(img, x + 110, gy);
+}
+export function sarcophagus2() {
+  const W = 184, H = 66, img = new Img(W, H);
+  mblock(img, 2, 60, 180, 6, 4, { veins: false }); img.hline(2, 181, 60, M[6]);
+  mblock(img, 6, 28, 172, 32, 5, { seed: 5, moss: 0.2 });
+  for (let k = 0; k < 5; k++) { const x = 12 + k * 33; mblock(img, x, 33, 26, 22, 3, { veins: false }); img.hline(x + 1, x + 24, 34, M[1]);
+    for (let y = 37; y < 52; y++) { const hw = y < 44 ? 7 : Math.max(1, 7 - (y - 44) * 0.9); for (let xx = Math.round(x + 13 - hw); xx < Math.round(x + 13 + hw); xx++) img.px(xx, y, M[Math.max(2, 5 + (xx > x + 13 ? 1 : 0) + (y === 37 || Math.abs(xx - x - 13) > hw - 1.2 ? 1 : 0))]); }
+    for (const [dx, dy, t] of [[0, 0, 7], [-1, 1, 3], [0, 1, 6], [1, 1, 3], [-2, 3, 3], [-1, 3, 6], [0, 3, 6], [1, 3, 5], [2, 3, 3]]) img.px(x + 13 + dx, 40 + dy, M[t]); img.px(x + 13, 44, M[2]); }
+  mblock(img, 0, 22, 184, 6, 6, { veins: false }); img.hline(0, 183, 22, M[7]); img.hline(0, 183, 27, M[2]);
+  knightEffigy(img, 10, 22);
+  veins(img, 6, 22, 172, 38, 3, 4); moss(img, 0, 50, 184, 16, 3, 0.4);
   return { img: done(img) };
 }
