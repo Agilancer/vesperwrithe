@@ -74,10 +74,10 @@ export function partB() {
     for (let y = 1; y < 4; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 3) < 0.13 && x % 16 !== 7) dim(img, x, y);
     for (let x = 0; x < W; x++) { img.px(x, 5, Wd[1]); img.px(x, 6, Wd[2]); img.px(x, 7, Wd[0]); img.px(x, 21, Wd[3]); img.px(x, 22, Wd[3]); img.px(x, 23, Wd[2]); img.px(x, 24, Wd[1]); img.px(x, 25, Wd[0]); }   // the sill under the anvils
     T((x0, role) => { if (role === 'm') return; const flip = role === 'e', X = (x) => (flip ? 15 - x : x), sh = new Shape(16, 26);
-      sh.poly([[0, 9], [2, 8], [5, 7], [15, 7], [15, 10], [12, 10], [11, 11], [11, 15], [13, 16], [14, 17], [14, 20], [2, 20], [2, 17], [3, 16], [6, 15], [6, 11], [5, 10], [2, 10]].map(([x, y]) => [X(x) + (flip ? 1 : 0), y]), 1);
+      sh.poly([[0, 8], [7, 7], [15, 7], [15, 10], [12, 10], [11, 12], [11, 15], [14, 17], [14, 20], [3, 20], [3, 17], [6, 15], [6, 12], [7, 10]].map(([x, y]) => [X(x) + (flip ? 1 : 0), y]), 1);
       const t = new (img.constructor)(16, 26); render(t, sh, { 1: { R: I, b: 3, mode: 'box', hi: 2, rt: 1 } });
       for (let y = 0; y < 26; y++) for (let x = 0; x < 16; x++) if (t.a(x, y)) img.px(x0 + x, y, t.get(x, y));
-      for (let x = 5; x < 15; x++) img.px(x0 + X(x) + (flip ? 1 : 0), 7, I[5]);                                    // the polished face
+      for (let x = 7; x < 15; x++) img.px(x0 + X(x) + (flip ? 1 : 0), 7, I[5]);                                    // the polished face
       img.px(x0 + X(13) + (flip ? 1 : 0), 8, I[1]); img.px(x0 + X(12) + (flip ? 1 : 0), 8, I[1]);                    // the hardy hole
       for (let x = 4; x < 12; x++) img.px(x0 + X(x) + (flip ? 1 : 0), 19, I[2]); });
   }));

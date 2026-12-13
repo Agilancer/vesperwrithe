@@ -8,22 +8,21 @@ export function partC() {
   const kinds = [];
   // 17. a board on a stack of round shot: three courses of balls laid in bond, continuous along the run, over an oak sill
   kinds.push(mk('shotpile', 'Board on cannon-ball stack', 25, I[0], (img, n, W, T) => {
-    slab(img, n, [5, 5, 4, 3, 2], Wd, (x, y) => (y === 1 && x % 16 === 3 ? -3 : y === 1 && x % 16 === 11 ? -3 : 0));
+    slab(img, n, [4, 4, 4, 3, 2], Wd, (x, y) => (y === 1 && x % 16 === 3 ? -3 : y === 1 && x % 16 === 11 ? -3 : 0));
     for (let y = 2; y < 4; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 4) < 0.14) dim(img, x, y, Wd);
     for (let x = 0; x < W; x++) { img.px(x, 20, Wd[3]); img.px(x, 21, Wd[2]); img.px(x, 22, Wd[1]); img.px(x, 23, Wd[1]); img.px(x, 24, Wd[0]); }
     T((x0) => { for (const [cx, cy] of [[4, 8.5], [12, 8.5], [8, 15.5], [16, 15.5]]) { const X = x0 + cx; if (X + 3.5 > W || X - 3.5 < 0) continue; sphere(img, X, cy, 3.5, I, 3); } });
     for (const x of [1, W - 3]) for (let y = 20; y < 24; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[5]); }
   }));
 
-  // 18. a row of upended kegs of powder under a board, a bell stencilled on a red band round each
-  kinds.push(mk('kegrow', 'Board on stencilled kegs', 24, Wd[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 3, 3, 2], Wd, (x, y) => (y >= 1 && y < 4 && x % 16 === 0 && x ? -2 : y === 1 && (x % 16 === 4 || x % 16 === 11) ? -3 : 0));
+  // 18. a row of upended kegs of powder under a board: oak staves, iron hoops, a bell burnt into each head, all on an oak sill
+  kinds.push(mk('kegrow', 'Board on oak powder-kegs', 24, Wd[0], (img, n, W, T) => {
+    slab(img, n, [4, 4, 3, 3, 2], Wd, (x, y) => (y >= 1 && y < 4 && x % 16 === 0 && x ? -2 : y === 1 && (x % 16 === 4 || x % 16 === 11) ? -3 : 0));
     for (let y = 1; y < 4; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 6) < 0.14) dim(img, x, y, Wd);
-    for (let x = 0; x < W; x++) img.px(x, 5, Wd[0]);
-    T((x0) => { const sh = new Shape(W, 24); for (let j = 0; j < 19; j++) { const bulge = Math.sin((j / 18) * Math.PI), hw = 5 + bulge * 1.4; const L = Math.round(x0 + 8 - hw), R = Math.round(x0 + 8 + hw); for (let x = L; x < R; x++) sh.set(x, 5 + j, j === 3 || j === 4 || j === 14 || j === 15 ? 2 : j >= 7 && j <= 11 ? 3 : 1); }
-      render(img, sh, { 1: cyl(Wd, 3, { hi: 1, lo: 1 }), 2: cyl(I, 3, { hi: 1, lo: 1 }), 3: cyl(Cp, 3, { hi: 0, lo: 0 }) });
-      for (let y = 7; y < 22; y++) if (img.get(x0 + 5, y) && Wd.includes(img.get(x0 + 5, y))) dim(img, x0 + 5, y, Wd);
-      bellG(img, x0 + 8, 8, Gd, 3); for (let i = 4; i < 12; i++) { dim(img, x0 + i, 6, Wd, 0); } img.px(x0 + 8, 20, I[1]); });
+    for (let x = 0; x < W; x++) { img.px(x, 5, Wd[0]); img.px(x, 21, Wd[3]); img.px(x, 22, Wd[2]); img.px(x, 23, Wd[0]); }
+    T((x0) => { const sh = new Shape(W, 24); for (let j = 0; j < 16; j++) { const hw = 5 + Math.sin((j / 15) * Math.PI) * 1.4; const L = Math.round(x0 + 8 - hw), R = Math.round(x0 + 8 + hw); for (let x = L; x < R; x++) sh.set(x, 5 + j, j === 1 || j === 2 || j === 13 || j === 14 || j === 7 || j === 8 ? 2 : 1); }
+      render(img, sh, { 1: cyl(Wd, 3, { hi: 0, lo: 1 }), 2: cyl(I, 3, { hi: 1, lo: 1 }) });
+      bellG(img, x0 + 8, 9, Wd, 0); });
   }));
 
   // 19. a cracked marble dais with a gold inlay, its plinth stepped in at the ends
@@ -65,14 +64,16 @@ export function partC() {
         for (const y of [2, 3, 4, 10, 11]) for (let x = 4; x < 12; x++) img.px(x0 + x, y, I[y === 2 || y === 10 ? 5 : x > 8 ? 4 : x < 6 ? 2 : 3]); for (let y = 13; y < 29; y += 5) img.px(x0 + 7, y, Wd[2]); } });
   }));
 
-  // 22. a fence of spears hung point-down under an iron rail: a palisade that does not wound the walker
-  kinds.push(mk('spearfence', 'Spear-point fence rail', 25, I[0], (img, n, W, T) => {
-    slab(img, n, [5, 4, 3, 2], I, (x, y) => 0); topLine(img, W, I, 5, 3, 1);
-    T((x0) => { for (const bx of [2, 10]) { for (let y = 4; y < 17; y++) { img.px(x0 + bx, y, Wd[y % 7 === 0 ? 2 : 3]); img.px(x0 + bx + 1, y, Wd[y % 7 === 0 ? 3 : 4]); img.px(x0 + bx + 2, y, Wd[y % 7 === 0 ? 3 : 4]); }
-        const hd = [[0, 3], [0, 3], [-1, 4], [-1, 4], [0, 3], [0, 3], [1, 2]];
-        hd.forEach(([o, w], j) => { for (let i = 0; i < w; i++) img.px(x0 + bx + o + i, 17 + j, idx(St, i === 0 ? 1 : i === w - 1 ? 4 : 2 + (w > 3 && i === 2 ? 1 : 0))); }); } });
-    for (const y of [9, 10]) for (let x = 0; x < W; x++) img.px(x, y, idx(I, y === 9 ? 4 : 2));
-    T((x0) => { for (const bx of [3, 11]) { img.px(x0 + bx, 9, I[5]); } });
+  // 22. a spear rack: an iron-capped oak rail with spears clipped to its face, heads up, shafts hanging, blunt iron ferrules at the foot
+  kinds.push(mk('spearfence', 'Spear rack rail', 25, I[0], (img, n, W, T) => {
+    slab(img, n, [4, 3, 3, 2], I, () => 0);
+    for (let y = 4; y < 13; y++) for (let x = 0; x < W; x++) img.px(x, y, Wd[y === 4 ? 3 : y > 10 ? 1 : 2 - (x % 7 === 3 ? 1 : 0)]);
+    for (let x = 0; x < W; x++) { img.px(x, 13, I[3]); img.px(x, 14, I[1]); }
+    T((x0) => { for (const bx of [3, 11]) { const x = x0 + bx;
+      [[0, 1], [0, 2], [0, 3], [0, 3], [0, 3], [0, 2]].forEach(([o, w], j) => { for (let i = 0; i < w; i++) img.px(x + o + i - (w > 2 ? 1 : 0), 5 + j, idx(St, i === 0 ? 2 : i === w - 1 ? 4 : 3)); });
+      img.px(x - 1, 11, I[4]); img.px(x, 11, I[5]); img.px(x + 1, 11, I[3]);
+      for (let y = 12; y < 23; y++) { img.px(x, y, Wd[y % 7 === 0 ? 3 : 4]); img.px(x + 1, y, Wd[y % 7 === 0 ? 2 : 3]); }
+      for (let i = 0; i < 3; i++) { img.px(x - 1 + i, 15, I[i === 2 ? 4 : 3]); } img.px(x, 22, I[3]); img.px(x + 1, 22, I[4]); img.px(x, 23, I[2]); img.px(x + 1, 23, I[3]); } });
   }));
 
   // 23. a stack of spears criss-crossed under a lashed board, their steel heads at the foot
