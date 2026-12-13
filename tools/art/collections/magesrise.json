@@ -16,5 +16,9 @@
     "010"
   ],
   "profile": "1 7 2 8 3 6 4 5",
-  "detail": "Cut the descending rune into cool marble. Keep the central violet line unbroken."
+  "detail": "Cut the descending rune into cool marble. Keep the central violet line unbroken.",
+  "family": "royal",
+  "surfaces": "ashlar slabs flags/marble brick/earth tiles roof/stone render panels/wood boards/wood timber/bark curtain/ice glass/glassV plate/bronze scales/bronze cobbles/stone slate/stone salt books/wood grille/iron shards/marble",
+  "revision": "cyan-spines",
+  "focus": "books"
 }
