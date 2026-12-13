@@ -84,7 +84,7 @@ export function hungStores() { const H = 192, T = new Tx(H);
   const seq = ['onion', 'herbs', 'garlic', 'basket', 'herbs', 'ham', 'onion', 'lantern', 'apples', 'herbs', 'garlic', 'ham', 'onion', 'basket', 'apples', 'herbs'];
   seq.forEach((k, i) => { const x = 14 + i * 32 + Math.floor(hash(i, 5, 3) * 8); T.rect(x, 21, 2, 4, at(Ir, 2.6)); T.px(x, 24, at(Ir, 3.6)); item(k, x, 25 + (k === 'lantern' ? 8 : 0) + (i % 3) * 5); });
   // a second, denser row on a lower rail: short plaits, dried herbs and apple strings between the first row
-  T.rect(0, 96, W, 3, at(Wd, 2.2)); T.rect(0, 96, W, 1, at(Wd, 3.2)); for (let x = 40; x < W; x += 128) { T.rect(x, 82, 3, 14, at(Wd, 2.2)); }
+  T.rect(0, 96, W, 3, at(Wd, 2.2)); T.rect(0, 96, W, 1, at(Wd, 3.2)); for (let x = 40; x < W; x += 128) { chainV(T, x, 22, 96, Ir, 3); T.rect(x - 1, 94, 4, 3, at(Ir, 3.4)); }
   for (let i = 0; i < 30; i++) { const x = 8 + i * 17 + Math.floor(hash(i, 6, 3) * 5); T.rect(x, 99, 1, 3, at(Ir, 2.6)); item(['garlic', 'herbs', 'apples', 'onion', 'herbs', 'garlic'][i % 6], x, 101 + (i % 4) * 4); }
   rim(T, 1); return T; }
 

@@ -65,7 +65,7 @@ export const leadCistern = () => mk(196, (T, cx) => { const FL = 190, x0 = cx - 
 
 export const carcassBeam = () => mk(216, (T, cx) => { const FL = 210, x0 = cx - 140;
   for (const dx of [0, 262]) post(T, x0 + dx, 20, FL, 16, Wd, 2.8); plank(T, x0 - 6, 14, 296, 18, 3.2); band(T, x0 - 2, 14, 4, 18); band(T, x0 + 282, 14, 4, 18); brace(T, x0 + 14, 70, x0 + 50, 32, 6, Wd, 2.8); brace(T, x0 + 262, 70, x0 + 232, 32, 6, Wd, 2.8);
-  for (const [k, hx] of [[0, 70], [1, 140], [2, 210]]) { const L = 84 + k * 6; T.rect(hx - 1, 32, 3, 10, at(Ir, 3)); chainV(T, hx, 32, 46, Ir, 3); T.rect(hx - 15, 46, 31, 3, at(Ir, 3.4)); T.rect(hx - 15, 46, 31, 1, at(Ir, 4.6));
+  for (const [k, hx] of [[0, x0 + 70], [1, x0 + 140], [2, x0 + 210]]) { const L = 84 + k * 6; T.rect(hx - 1, 32, 3, 10, at(Ir, 3)); chainV(T, hx, 32, 46, Ir, 3); T.rect(hx - 15, 46, 31, 3, at(Ir, 3.4)); T.rect(hx - 15, 46, 31, 1, at(Ir, 4.6));
     for (const sd of [-1, 1]) { const ax = hx + sd * 10; T.rect(ax - 1, 49, 2, 6, at(Ir, 3)); for (let j = 0; j < L; j++) { const hw = Math.max(2, Math.round(7 - Math.abs(j - L * 0.35) * 0.05 * 7 / 3 - (j > L - 12 ? (j - (L - 12)) * 0.5 : 0))); for (let i = -hw; i <= hw; i++) { const spine = (sd < 0 ? i > hw - 3 : i < -hw + 2); let t = 1.2 + (sd > 0 ? 0 : 0) + (i > hw * 0.4 ? 0.7 : 0) - (j % 7 === 6 ? 0.9 : 0) + ((i + j) % 9 === 0 ? -0.4 : 0); T.px(ax + i, 55 + j, spine ? at(Bn, 1.2) : at(Lt, t + 1.2)); } } } }
   T.poly([[x0 + 50, FL - 8], [x0 + 230, FL - 8], [x0 + 222, FL], [x0 + 58, FL]], at(Ir, 2.4)); T.rect(x0 + 50, FL - 8, 180, 1, at(Ir, 3.8)); T.rect(x0 + 120, FL - 5, 40, 3, at(CP, 0.8));
   T.rect(x0 + 260, FL - 30, 24, 4, at(Wd, 3.6)); T.rect(x0 + 262, FL - 26, 4, 26, at(Wd, 2.4)); T.rect(x0 + 278, FL - 26, 4, 26, at(Wd, 2.8)); });
