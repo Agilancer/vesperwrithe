@@ -17,27 +17,28 @@ function stoneOwl() { const img = new Img(34, 62), sh = new Shape(34, 62);
   return done(img); }
 function hourglass() { const img = new Img(34, 62), sh = new Shape(34, 62), cx = 17;
   sh.rect(3, 2, 28, 5, 1); sh.rect(3, 55, 28, 5, 1); sh.rect(5, 7, 3, 48, 2); sh.rect(26, 7, 3, 48, 2);
-  render(img, sh, { 1: bx(OAK, 4), 2: cy(OAK, 3) });
+  render(img, sh, { 1: bx(BRS, 4), 2: cy(BRS, 4) });
   // two glass bulbs meeting at a neck; sand heaped in the lower one, a thin thread falling through
   const gs = new Shape(34, 62); gs.turn(cx, [[8, 3], [12, 9], [20, 10], [28, 3], [30, 1.5], [32, 3], [38, 10], [46, 9], [52, 3], [54, 2]], 1);
-  render(img, gs, { 1: { R: E.glass, b: 2, mode: 'cyl', hi: 1 } });
+  render(img, gs, { 1: { R: E.grass, b: 3, mode: 'cyl', hi: 1 } });
   for (let y = 9; y < 54; y++) for (let x = 6; x < 28; x++) { if (!img.a(x, y)) continue; const hw = img.get(x, y); }
-  for (let y = 10; y < 20; y++) for (let x = 8; x < 27; x++) if (img.a(x, y) && Math.abs(x - cx) < 9 - (y - 10) * 0.6 && y > 15) img.px(x, y, E.hall[5 + (x > cx ? 1 : 0)]);
-  for (let y = 29; y < 32; y++) img.px(cx, y, E.hall[6]);
-  for (let y = 33; y < 53; y++) { const hh = 52 - y, hw = Math.min(hh * 0.9, 9); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) if (img.a(x, y)) img.px(x, y, E.hall[x > cx ? 6 : 5]); }
-  for (const x of [5, 26]) { img.hline(x - 1, x + 3, 6, OAK[5]); img.hline(x - 1, x + 3, 55, OAK[2]); } for (let k = 0; k < 4; k++) img.px(12 + k, 4, BRS[5]);
+  for (let y = 10; y < 20; y++) for (let x = 8; x < 27; x++) if (img.a(x, y) && Math.abs(x - cx) < 9 - (y - 10) * 0.6 && y > 22) img.px(x, y, E.bronze[4 + (x > cx ? 1 : 0)]);
+  for (let y = 29; y < 32; y++) img.px(cx, y, E.bronze[5]);
+  for (let y = 33; y < 53; y++) { const hh = 52 - y, hw = Math.min(hh * 0.9, 9); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) if (img.a(x, y)) img.px(x, y, E.bronze[x > cx ? 5 : 4]); }
+  for (const x of [5, 26]) { img.hline(x - 1, x + 3, 6, BRS[6]); img.hline(x - 1, x + 3, 55, BRS[2]); } for (let k = 0; k < 4; k++) img.px(12 + k, 4, BRS[5]);
   return done(img); }
 function gownStand() { const img = new Img(40, 78), sh = new Shape(40, 78), cx = 20;
   sh.ell(cx, 7, 3.5, 3.5, 1); sh.rect(19, 10, 3, 56, 2); sh.rect(8, 14, 24, 3, 2); sh.poly([[19, 66], [6, 76], [4, 78], [10, 78], [20, 70]], 3); sh.poly([[22, 66], [34, 76], [36, 78], [30, 78], [21, 70]], 3);
-  render(img, sh, { 1: ba(OAK, 4), 2: cy(OAK, 3), 3: cy(OAK, 3) });
+  render(img, sh, { 1: ba(BRS, 4), 2: cy(OAK, 3), 3: cy(BRS, 4) });
   // the gown: shoulders over the bar, a straight skirt falling in folds to a ragged hem, two empty sleeves hanging
   const R = E.deep, cl = new Shape(40, 78);
   cl.poly([[10, 16], [30, 16], [32, 22], [34, 68], [6, 68], [8, 22]], 1); cl.poly([[7, 18], [12, 18], [11, 52], [5, 53]], 2); cl.poly([[28, 18], [33, 18], [35, 53], [29, 52]], 2);
   const tmp = new Img(40, 78); render(tmp, cl, { 1: { R, b: 2, mode: 'flat' }, 2: { R, b: 2, mode: 'flat' } });
-  for (let y = 0; y < 78; y++) for (let x = 0; x < 40; x++) if (tmp.a(x, y)) { const f = Math.sin((x + 2) / 3.2 * 1.0 + Math.sin(y / 12) * 0.5); let t = 2 + (f > 0.5 ? 1 : f < -0.55 ? -1 : 0) + (x > 25 ? 1 : 0); if (y < 19) t += 1; img.px(x, y, idx(R, t)); }
+  for (let y = 0; y < 78; y++) for (let x = 0; x < 40; x++) if (tmp.a(x, y)) { const f = Math.sin((x + 2) / 3.2 * 1.0 + Math.sin(y / 12) * 0.5); let t = 3 + (f > 0.5 ? 1 : f < -0.55 ? -1 : 0) + (x > 25 ? 1 : 0); if (y < 19) t += 1; img.px(x, y, idx(R, t)); }
   for (let x = 6; x < 35; x++) if (img.a(x, 67)) { if (hash(x >> 1, 4, 2) > 0.5) img.px(x, 67, 0); }
   img.hline(11, 29, 16, E.deep[4]); img.vline(20, 18, 60, E.deep[1]); for (let y = 20; y < 52; y += 6) img.px(20, y, BRS[4]);
   img.hline(5, 11, 52, E.carpet[2]); img.hline(29, 35, 52, E.carpet[2]);
+  img.rect(14, 1, 13, 2, E.deep[2]); img.hline(14, 26, 1, E.deep[4]); img.rect(18, 3, 5, 2, E.deep[2]); img.vline(27, 2, 6, E.gold[2]); img.rect(4, 52, 7, 3, E.deep[5]); img.rect(29, 52, 7, 3, E.deep[5]); img.rect(2, 76, 36, 2, BRS[4]);
   return done(img); }
 function candelabraStand() { const img = new Img(44, 90), sh = new Shape(44, 90), cx = 22, fl = [];
   sh.turn(cx, [[30, 2], [34, 3], [40, 2], [46, 3.5], [48, 2], [64, 2.5], [66, 4], [72, 3], [74, 5]], 1); sh.poly([[22, 72], [8, 86], [4, 90], [12, 90], [23, 78]], 2); sh.poly([[22, 72], [36, 86], [40, 90], [32, 90], [21, 78]], 2);
@@ -57,16 +58,18 @@ function lampStandard() { const img = new Img(34, 100), sh = new Shape(34, 100),
   for (const y of [50, 62]) { img.hline(cx - 2, cx + 2, y, BRS[6]); }
   img.rect(cx - 3, 0, 7, 0, 0);
   return { img: done(img), flames: [[cx + 1, 26]] }; }
-function scholarBrazier() { const img = new Img(40, 52), sh = new Shape(40, 52), cx = 20;
-  sh.turn(cx, [[14, 14], [18, 15], [24, 11], [28, 5]], 1); sh.poly([[14, 26], [6, 50], [3, 52], [9, 52], [17, 32]], 2); sh.poly([[26, 26], [34, 50], [37, 52], [31, 52], [23, 32]], 2); sh.rect(19, 28, 3, 22, 2); sh.rect(8, 44, 24, 2, 2);
-  render(img, sh, { 1: cy(I, 3, { hi: 1 }), 2: cy(I, 3) });
-  img.hline(5, 35, 12, I[5]); img.hline(6, 34, 13, I[3]); for (let x = 8; x < 33; x++) { const k = ((x - 8) >> 1) % 3; img.px(x, 11, k === 0 ? E.flame[1] : k === 1 ? E.flame[0] : E.flame[2]); img.px(x, 10, k === 1 ? E.flame[1] : 0); }
-  for (let x = 10; x < 31; x += 4) img.px(x, 11, E.flame[3]);
-  for (const x of [3, 35]) { img.vline(x, 12, 16, I[4]); img.px(x - 1, 12, I[3]); }
-  for (let y = 15; y < 28; y += 4) img.hline(8 + (y - 15) / 2, 32 - (y - 15) / 2, y, I[2]);
-  // a poker leaning on the rim: iron shank, a hooked end and a wooden grip
-  rod(img, 33, 12, 38, 40, I, 3, 1); img.rect(37, 38, 3, 6, OAK[4]);
-  return { img: done(img), flames: [[cx, 10]] }; }
+function scholarBrazier() { const img = new Img(44, 56), sh = new Shape(44, 56), cx = 20;
+  sh.turn(cx, [[18, 3], [22, 5], [26, 3], [30, 2.5], [34, 4.5], [38, 2.5], [46, 3], [50, 7], [53, 10], [56, 10]], 1);
+  sh.turn(cx, [[10, 15], [13, 15], [17, 11], [19, 6]], 2);
+  render(img, sh, { 1: cy(BRS, 4, { hi: 1 }), 2: cy(BRS, 4, { hi: 1 }) });
+  // a brass chafing dish on a turned pedestal: the bowl heaped with coals, its domed lid lifted and leaning on the rim by its ring handle
+  img.hline(4, 36, 9, BRS[6]); img.hline(5, 35, 10, BRS[3]); for (let x = 7; x < 34; x++) { const k = ((x - 7) >> 1) % 3; img.px(x, 8, k === 0 ? E.flame[1] : k === 1 ? E.flame[0] : E.flame[2]); img.px(x, 7, k === 1 ? E.flame[1] : 0); }
+  for (let x = 10; x < 31; x += 4) img.px(x, 8, E.flame[3]);
+  for (let y = 0; y < 18; y++) for (let x = 30; x < 44; x++) { const u = (x - 37) / 7, v = (y - 18) / 18; if (u * u + v * v < 1 && y > 2) img.px(x, y, BRS[Math.max(1, 4 + (u > 0.3 ? 2 : u < -0.4 ? -1 : 1))]); }
+  ringF(img, 40, 4, 2, BRS, 5, 1); img.hline(30, 43, 17, BRS[2]);
+  for (const x of [3, 37]) { img.px(x, 11, BRS[5]); img.px(x - 1, 12, BRS[4]); }
+  img.hline(10, 30, 50, BRS[6]);
+  return { img: done(img), flames: [[cx, 7]] }; }
 function telescope() { const img = new Img(58, 86), sh = new Shape(58, 86);
   sh.poly([[24, 46], [10, 82], [6, 86], [12, 86], [26, 52]], 1); sh.poly([[28, 46], [44, 82], [48, 86], [42, 86], [27, 52]], 1); sh.rect(25, 52, 3, 34, 1); sh.rect(21, 46, 12, 5, 2);
   render(img, sh, { 1: cy(OAK, 3), 2: cy(BRS, 4) });

@@ -45,7 +45,7 @@ function printingPress() { const W = 132, H = 156, img = new Img(W, H), sh = new
   // the bed on its rails: a coffin of oak, the stone and the forme of type in rows, a pair of ink balls on their stand
   block(img, 26, 98, 82, 6, OAK, 3, { hi: 2 }); img.rect(30, 104, 74, 2, I[2]); img.hline(30, 103, 104, I[4]);
   block(img, 38, 92, 56, 6, I, 3); for (let x = 40; x < 92; x += 4) { img.vline(x, 93, 96, I[5]); img.vline(x + 1, 93, 96, I[2]); } img.hline(38, 93, 92, I[5]);
-  for (const x of [112, 118]) { for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j <= 16) img.px(x + i - 6, 92 + j + 0, E.deep[i > 0 && j < 0 ? 3 : 1]); img.vline(x - 6, 96, 102, OAK[4]); }
+  for (const x of [110, 122]) { img.rect(x - 1, 93, 3, 10, OAK[3]); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i, j); if (d <= 4.2) img.px(x + i, 88 + j, d > 3.2 ? E.wax[0] : Z.boot[i > 0 && j < 0 ? 3 : 2]); } }
   // the rounce: a spoked crank wheel on the right cheek and its strap to the bed
   ringF(img, 66, 124, 14, OAK, 4, 3); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; rod(img, 66, 124, Math.round(66 + Math.cos(a) * 12), Math.round(124 + Math.sin(a) * 12), OAK, 3, 1); } for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (i * i + j * j <= 8) img.px(66 + i, 124 + j, BRS[i > 0 && j < 1 ? 6 : 4]);
   rod(img, 66, 124, 78, 112, OAK, 4, 2); img.rect(78, 108, 3, 8, OAK[5]);
@@ -61,15 +61,15 @@ function spiralStair() { const W = 116, H = 216, img = new Img(W, H), cx = 58, R
     const tx = Math.round(st.c >= 0 ? x2 : x1); img.px(tx, st.y, BRS[5]); img.vline(tx, st.y + 1, st.y + 3, I[2]); img.px(Math.round((x1 + x2) / 2), st.y + 1, BRS[5]); };
   const post = (st) => { const x = Math.round(st.tip); for (let y = st.y - 30; y < st.y; y++) { img.px(x, y, I[y % 9 === 0 ? 5 : 4]); img.px(x + 1, y, I[2]); } img.rect(x - 1, st.y - 32, 4, 2, BRS[4]); img.px(x, st.y - 32, BRS[6]); };
   const back = steps.filter((s) => s.s <= 0), front = steps.filter((s) => s.s > 0);
-  for (const st of back) { post(st); tread(st); }
+  for (const st of back) { if (st.k % 2 === 0) post(st); tread(st); }
   // the cast-iron newel: a fluted column with a collar at every tread and a capital under the landing
   for (let y = 18; y < y0 + 6; y++) for (let i = 0; i < 10; i++) { let t = 3 + (i < 2 ? -1 : i < 4 ? 0 : i < 6 ? 1 : i < 8 ? 2 : 0); if (i === 9) t = 1; if ((i === 3 || i === 7) && y % 2) t -= 1; img.px(cx - 5 + i, y, I[Math.max(0, Math.min(5, t))]); }
   for (const st of steps) { img.rect(cx - 7, st.y - 3, 14, 3, BRS[3]); img.hline(cx - 7, cx + 6, st.y - 3, BRS[6]); img.hline(cx - 7, cx + 6, st.y - 1, BRS[2]); }
-  for (const st of front) { post(st); tread(st); }
+  for (const st of front) { if (st.k % 2 === 0) post(st); tread(st); }
   // the oak handrail follows the tips of the balusters
-  const hp = steps.map((s) => [Math.round(s.tip), s.y - 33]); for (let i = 0; i + 1 < hp.length; i++) { const [xa, ya] = hp[i], [xb, yb] = hp[i + 1]; const n2 = Math.max(Math.abs(xb - xa), Math.abs(yb - ya)); for (let t = 0; t <= n2; t++) { const x = Math.round(xa + (xb - xa) * t / n2), y = Math.round(ya + (yb - ya) * t / n2); img.px(x, y, OAK[5]); img.px(x, y + 1, OAK[3]); img.px(x + (xb > xa ? 0 : 1), y + 2, OAK[1]); } }
+  for (let yy = y0 - (n - 1) * rise; yy <= y0 + 1; yy += 0.5) { const th = (y0 - yy) / rise * 0.95, x = Math.round(cx + Math.cos(th) * (R - 2)), y = Math.round(yy - 33); img.px(x, y, OAK[5]); img.px(x, y + 1, OAK[3]); img.px(x, y + 2, OAK[1]); }
   // the gallery floor at the top: an iron-edged slab to the right with a post-and-rail balustrade, a stone drum plinth at the foot
-  const gy = y0 - n * rise + 2; block(img, cx, gy, 56, 8, I, 3, { hi: 2 }); img.hline(cx, cx + 55, gy, I[5]); for (let x = cx + 6; x < cx + 54; x += 7) { img.vline(x, gy - 22, gy - 1, I[4]); img.px(x, gy - 23, BRS[5]); } img.hline(cx + 4, cx + 55, gy - 24, OAK[5]); img.hline(cx + 4, cx + 55, gy - 23, OAK[3]);
+  const gy = y0 - n * rise + 2; block(img, cx, gy, 56, 8, I, 3, { hi: 2 }); img.hline(cx, cx + 55, gy, I[5]); for (const x of [cx + 52]) { block(img, x - 1, gy - 30, 5, 30, OAK, 4); img.rect(x - 2, gy - 32, 7, 3, BRS[4]); } for (let x = cx + 12; x < cx + 52; x += 10) img.vline(x, gy - 22, gy - 1, I[4]); img.hline(cx + 12, cx + 52, gy - 26, OAK[5]); img.hline(cx + 12, cx + 52, gy - 25, OAK[3]); img.hline(cx + 12, cx + 52, gy - 24, OAK[1]);
   for (let y = 196; y < 216; y++) for (let x = 10; x < 106; x++) { const e = Math.min(1, (y - 196) / 4); if (y < 200 && (x < 18 || x > 98)) continue; img.px(x, y, E.stone[y === 196 ? 5 : x > 90 ? 3 : 2 + (hash(x >> 3, y >> 2, 3) > 0.7 ? 1 : 0)]); }
   img.hline(10, 105, 196, E.stone[6]); for (let x = 20; x < 100; x += 18) img.vline(x, 200, 215, E.stone[1]); img.hline(10, 105, 205, E.stone[1]);
   return { img: done(img) }; }

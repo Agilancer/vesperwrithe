@@ -43,7 +43,7 @@ function barometer() { const img = new Img(20, 66), sh = new Shape(20, 66);
 function ladderHung() { const img = new Img(70, 22), sh = new Shape(70, 22);
   render(img, sh, {}); postV; for (let x = 1; x < 69; x++) { for (const y of [3, 15]) { img.px(x, y, OAK[5]); img.px(x, y + 1, OAK[4]); img.px(x, y + 2, OAK[3]); img.px(x, y + 3, OAK[1]); } }
   for (let x = 8; x < 68; x += 15) { for (let y = 6; y < 15; y++) { img.px(x, y, OAK[5]); img.px(x + 1, y, OAK[3]); } img.px(x, 4, BRS[5]); img.px(x, 17, BRS[5]); }
-  for (const x of [18, 56]) { img.rect(x, 19, 3, 3, I[3]); img.vline(x, 19, 21, I[5]); img.hline(x - 3, x + 5, 21, I[4]); }
+  for (const x of [18, 56]) { img.rect(x, 19, 3, 3, I[3]); img.vline(x, 19, 21, I[5]); img.hline(x - 3, x + 5, 21, I[4]); img.vline(x - 3, 17, 21, I[4]); img.vline(x + 5, 17, 21, I[4]); img.px(x - 3, 16, I[5]); img.px(x + 5, 16, I[5]); }
   return done(img); }
 function mapRollsPegs() { const img = new Img(66, 38), sh = new Shape(66, 38);
   sh.rect(2, 20, 62, 5, 1); sh.rect(2, 32, 62, 5, 1); for (const x of [6, 18, 30, 42, 54]) { sh.rect(x, 25, 3, 5, 2); sh.rect(x, 37, 3, 0, 2); }
@@ -106,6 +106,7 @@ function bellSpring() { const img = new Img(30, 60), sh = new Shape(30, 60);
 function coatHooks() { const img = new Img(58, 54), sh = new Shape(58, 54);
   sh.rect(1, 4, 56, 6, 1); for (const x of [6, 17, 28, 39, 50]) sh.rect(x, 10, 3, 7, 2); render(img, sh, { 1: bx(OAK, 4, { hi: 1 }), 2: cy(OAK, 3) });
   for (const x of [6, 17, 28, 39, 50]) { img.px(x, 17, OAK[5]); img.px(x + 1, 17, OAK[5]); img.px(x + 2, 17, OAK[3]); }
+  for (const x of [17, 28, 39]) { img.rect(x, 16, 3, 3, BRS[5]); img.px(x + 1, 19, BRS[6]); img.px(x + 2, 19, BRS[3]); img.px(x + 1, 20, BRS[4]); }
   // a dark scholar's cloak on two pegs and a long wool scarf on a third, folds in three tones
   const cl = (x0, x1, y0, y1, R, b) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const f = Math.sin((x - x0) / 3.2 + Math.sin(y / 9) * 0.6); img.px(x, y, idx(R, b + (f > 0.5 ? 1 : f < -0.5 ? -1 : 0) + (y < y0 + 2 ? 1 : 0))); } };
   cl(15, 32, 12, 50, E.deep, 2); for (let x = 15; x < 32; x++) if (hash(x, 3, 9) > 0.5) img.px(x, 49, 0);
@@ -130,14 +131,14 @@ function pointingHand() { const img = new Img(52, 22), sh = new Shape(52, 22);
   sh.rect(1, 5, 6, 12, 1); sh.rect(7, 8, 4, 7, 2); sh.ell(16, 11, 8, 6.5, 3); sh.poly([[19, 8], [48, 9], [50, 10], [48, 12], [19, 13]], 4); for (const x of [22, 27, 32]) sh.ell(x, 15.5, 3.3, 2.8, 3); sh.poly([[10, 6], [19, 3], [26, 4], [24, 8], [14, 9]], 3);
   render(img, sh, { 1: bx(OAK, 3, { hi: 1 }), 2: cy(OAK, 3), 3: ba(OAK, 4), 4: cH(OAK, 4) });
   // the lace cuff in a pale band, a ring on the second finger, nail on the index, knuckle creases between the curled fingers
-  img.vline(6, 6, 16, E.wax[0]); img.vline(5, 6, 16, E.wax[1]); img.hline(1, 6, 5, E.wax[2]);
+  img.vline(7, 6, 16, E.wax[0]); img.vline(6, 6, 16, E.wax[1]); img.vline(5, 6, 16, E.wax[2]); img.hline(21, 48, 11, OAK[1]); img.vline(19, 9, 12, OAK[1]); img.hline(1, 6, 5, E.wax[2]);
   for (const x of [24, 29]) img.vline(x, 13, 17, OAK[1]); img.hline(20, 34, 13, OAK[1]); img.hline(45, 49, 10, OAK[5]); img.px(18, 6, OAK[1]); img.px(19, 7, OAK[1]);
   img.px(1, 3, I[4]); img.px(2, 2, I[4]); img.px(3, 3, I[4]); img.px(2, 4, I[3]); return done(img); }
 function wallCandleShelf() { const img = new Img(46, 40), sh = new Shape(46, 40);
   sh.rect(3, 22, 40, 3, 1); sh.poly([[4, 25], [4, 38], [10, 25]], 2); sh.poly([[42, 25], [42, 38], [36, 25]], 2);
   render(img, sh, { 1: bx(OAK, 4), 2: bx(OAK, 3) });
   block(img, 8, 6, 30, 14, BRS, 3); for (let y = 7; y < 19; y++) for (let x = 9; x < 37; x++) if ((x + y) % 7 === 0) img.px(x, y, BRS[4]);
-  const fl = []; for (const x of [10, 22, 33]) { img.hline(x - 2, x + 4, 22, BRS[5]); fl.push(candleIn(img, x, 21, 7 + (x % 3))); }
+  const fl = []; for (const x of [10, 22, 33]) { img.hline(x - 2, x + 4, 22, BRS[5]); fl.push(candleIn(img, x, 21, 7 + (x % 3))); img.hline(x - 3, x + 4, 22, BRS[6]); img.hline(x - 3, x + 4, 23, BRS[4]); img.hline(x - 2, x + 3, 24, BRS[2]); }
   for (let j = 0; j < 4; j++) img.px(14, 20 + j, E.wax[2]); return { img: done(img), flames: fl }; }
 function ledgerRail() { const img = new Img(62, 64), sh = new Shape(62, 64);
   sh.rect(2, 2, 58, 4, 1); sh.rect(5, 6, 3, 8, 2); sh.rect(54, 6, 3, 8, 2); render(img, sh, { 1: bx(OAK, 4), 2: bx(OAK, 3) });

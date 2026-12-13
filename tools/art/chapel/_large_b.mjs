@@ -14,7 +14,7 @@ function organCase() {
   tower(8, 54, [58, 70, 82, 92, 82, 70, 58], 38); tower(164, 54, [58, 70, 82, 92, 82, 70, 58], 38); tower(76, 74, [56, 68, 80, 94, 104, 112, 104, 94, 80, 68, 56], 14);
   for (const x of [66, 150, 4, 216]) {}
   for (const [x0, w] of [[64, 12], [150, 12]]) for (let k = 0; k < 3; k++) pipe(img, x0 + k * 4, 140 - 40 - (k === 1 ? 6 : 0), 3, 40 + (k === 1 ? 6 : 0), { b: 4 });
-  for (const x of [6, 60, 74, 148, 162, 216]) { block(img, x, 34, 4, 112, Wd, 4); }
+  for (const x of [6, 60, 162, 216]) { block(img, x, 34, 4, 112, Wd, 4); } for (const x of [74, 148]) block(img, x, 14, 4, 132, Wd, 4);
   stamp(img, ['..x..', '.xXx.', 'xXXXx'], { x: Wd[4], X: Wd[5] }, 111, 8); statuette(img, 113, 12, 22, M, 6, { halo: true }); pinnacle(img, 10, 24, 10, 5, 10, Wd, 4); pinnacle(img, 216, 24, 10, 5, 10, Wd, 4);
   for (const [x, y] of [[40, 22], [186, 22]]) bellG(img, x, y, BZ, 4);
   // the console: a keydesk of two manuals, stop knobs either side, a music desk, a bench

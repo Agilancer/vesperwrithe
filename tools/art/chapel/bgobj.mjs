@@ -1,6 +1,7 @@
 // The Royal Chapel: the bgobj group (see index.mjs for the contract): 30 monumental background objects (roster at the top of _bgobj_a.mjs).
 import * as A from './_bgobj_a.mjs';
 import * as B from './_bgobj_b.mjs';
+import * as C from './_bgobj_c.mjs';
 export const ITEMS = [
   { k: 'west_rose', title: 'West front: a twelve-lobed rose over two lancets in a pointed arch', paint: A.westRose },
   { k: 'jesse_window', title: 'Three lights: a Jesse vine of kings between a saint and a banded light', paint: A.jesseWindow },
@@ -14,4 +15,22 @@ export const ITEMS = [
   { k: 'parclose_screen', title: 'Oak chantry screen with painted dado, cusped lights and gate', paint: B.parcloseScreen },
   { k: 'crypt_gate', title: 'Three-order crypt door with iron grille and lamp', paint: B.cryptGate },
   { k: 'nave_bay', title: 'One nave bay: piers, arcade, triforium, clerestory glass', paint: B.naveBay },
+  { k: 'sedilia', title: "Three stepped canopied seats in the chancel wall", paint: C.sedilia },
+  { k: 'cathedra', title: "Bishop's stone throne with a tall pinnacled canopy", paint: C.cathedra },
+  { k: 'spiral_stair', title: "Stair turret cut away: newel and alternating treads", paint: C.spiralStair },
+  { k: 'west_door', title: "Five-order portal with carved tympanum and strapped doors", paint: C.westDoor },
+  { k: 'lychgate', title: "Timber lych-gate with shingled roof, coffin rest and gates", paint: C.lychgate },
+  { k: 'church_yew', title: "Vast hollow yew with ring bench and headstones", paint: C.churchYew },
+  { k: 'weeping_angel', title: "Grave angel with half-spread wings on a stepped plinth", paint: C.weepingAngel },
+  { k: 'shrine_feretory', title: "Gilt saint's shrine-chest on a base of arches", paint: C.shrine },
+  { k: 'catafalque', title: "Coffin under a pall on a bier with four candle standards", paint: C.catafalque },
+  { k: 'sacrament_house', title: "Tall openwork pinnacled tabernacle on a bracket", paint: C.sacramentHouse },
+  { k: 'wall_monument', title: "Wall monument with a kneeling pair under a pedimented aedicule", paint: C.wallMonument },
+  { k: 'well_house', title: "Gabled well-house with windlass and bucket", paint: C.wellHouse },
+  { k: 'ringers_gallery', title: "Bell ropes dropping from a boarded ceiling to a ringers' bench", paint: C.ringersGallery },
+  { k: 'priory_gate', title: "Gatehouse of two arches with a statue niche and lamp", paint: C.prioryGate },
+  { k: 'high_cross', title: "Churchyard high cross with ring on a stepped base", paint: C.highCross },
+  { k: 'lantern_of_dead', title: "Pillar with a lantern-house on a stepped base", paint: C.lanternDead },
+  { k: 'vestry_porch', title: "Gabled stone porch with studded door and lamp", paint: C.vestryPorch },
+  { k: 'bishops_stalls', title: "Bishop's and dean's stalls with spired canopies and desks", paint: C.bishopsStalls },
 ];

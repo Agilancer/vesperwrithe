@@ -28,11 +28,12 @@ function hungGlobeLamp() { const img = new Img(40, 72), sh = new Shape(40, 72), 
   ceilHook(img, cx); chainV(img, cx, 3, 22, I); sh.rect(cx - 3, 22, 6, 4, 1); sh.turn(cx, [[26, 4], [29, 7]], 1); render(img, sh, { 1: cy(BRS, 4) });
   chainS(img, cx, 24, 8, 30, I, 0); chainS(img, cx, 24, 32, 30, I, 0);
   img.hline(8, 32, 30, BRS[6]); img.hline(8, 32, 31, BRS[3]);
-  // the amber globe, brass cap and collar, a flame at its heart
-  const g = new Shape(40, 72); g.ell(cx, 46, 12, 13.5, 1); render(img, g, { 1: { R: E.glassG, b: 1, mode: 'ball' } });
-  for (let y = 34; y < 58; y++) for (let x = 12; x < 29; x++) if (img.a(x, y) && Math.hypot(x - cx, y - 47) < 6.5) img.px(x, y, E.glassG[Math.hypot(x - cx, y - 47) < 3.5 ? 3 : 2]);
-  img.rect(cx - 6, 31, 13, 3, BRS[4]); img.hline(cx - 6, cx + 6, 31, BRS[6]); img.rect(cx - 5, 58, 11, 3, BRS[4]); img.hline(cx - 4, cx + 4, 61, BRS[2]); img.px(cx, 62, BRS[5]);
-  img.px(31, 38, E.glass[5]); img.px(30, 40, E.glass[4]); return { img: done(img), flames: [[cx, 50]] }; }
+  // a brass-capped chimney of clear glass over a pear-shaped amber bowl on a tapered brass base; the flame burns in the clear pane
+  const g = new Shape(40, 72); g.turn(cx, [[32, 3.5], [38, 3.5], [40, 7], [46, 10], [52, 8], [56, 4]], 1); render(img, g, { 1: { R: E.glassG, b: 1, mode: 'cyl', hi: 1 } });
+  for (let y = 33; y < 52; y++) for (let x = 12; x < 29; x++) if (img.a(x, y) && Math.abs(x - cx) < 3) img.px(x, y, y < 41 ? E.glass[2] : E.glassG[Math.abs(x - cx) < 2 ? 3 : 2]);
+  img.rect(cx - 6, 30, 13, 3, BRS[4]); img.hline(cx - 6, cx + 6, 30, BRS[6]);
+  const bs = new Shape(40, 72); bs.turn(cx, [[56, 5], [60, 4], [66, 2.5], [70, 1.5]], 1); render(img, bs, { 1: cy(BRS, 4, { hi: 1 }) }); img.hline(cx - 6, cx + 5, 56, BRS[6]);
+  img.px(cx + 5, 42, E.glass[5]); img.px(cx + 4, 44, E.glass[4]); return { img: done(img), flames: [[cx, 50]] }; }
 function starMobile() { const img = new Img(52, 80), sh = new Shape(52, 80), cx = 26;
   ceilHook(img, cx); chainV(img, cx, 3, 14, I);
   sh.rect(4, 14, 44, 2, 1); sh.ell(cx, 15, 3, 3, 2); render(img, sh, { 1: cy(BRS, 4), 2: ba(BRS, 4) });

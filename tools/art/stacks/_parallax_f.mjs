@@ -50,7 +50,7 @@ export function silGlobes() { const H = 192, T = new Tx(H), FL = H - 4;
     for (const s of [-1, 1]) sLine(T, cx + s * (r + 4), cy, cx + s * (r - 2), FL, 3, 2.2); sRect(T, cx - r - 8, cy - 2, 2 * r + 16, 4, 2.8); sRect(T, cx - r + 2, FL - 10, 2 * r - 4, 3, 2.4); };
   globe(60, 44); globe(430, 30);
   // an armillary: nested rings facing us, a horizon band, a polar axis, on a column
-  { const cx = 200, cy = FL - 100, r = 34; for (const rr of [r, r * 0.8, r * 0.55]) for (let a = 0; a < 720; a++) { const t = a / 720 * Math.PI * 2; for (const q of [0, 1]) T.px(Math.round(cx + Math.cos(t) * rr) + q, Math.round(cy + Math.sin(t) * rr), at(Dp, 2.8 + (Math.cos(t) > 0.4 ? 0.6 : 0))); }
+  { const cx = 200, cy = FL - 100, r = 34; sDisc(T, cx, cy, r, 1.8); for (const rr of [r, r * 0.8, r * 0.55]) for (let a = 0; a < 720; a++) { const t = a / 720 * Math.PI * 2; for (const q of [0, 1]) T.px(Math.round(cx + Math.cos(t) * rr) + q, Math.round(cy + Math.sin(t) * rr), at(Dp, 2.8 + (Math.cos(t) > 0.4 ? 0.6 : 0))); }
     for (let a = 0; a < 720; a++) { const t = a / 720 * Math.PI * 2; T.px(Math.round(cx + Math.cos(t) * r * 0.5), Math.round(cy + Math.sin(t) * r), at(Dp, 2.6)); }
     sRect(T, cx - r - 6, cy - 1, 2 * r + 12, 3, 3); sDisc(T, cx, cy, 6, 2.4); sRect(T, cx - 1, cy - r - 8, 2, 2 * r + 16, 2.8);
     sRect(T, cx - 4, cy + r, 8, FL - cy - r - 10, 2.2); sRect(T, cx - 18, FL - 10, 36, 10, 2.2); }
@@ -59,7 +59,7 @@ export function silGlobes() { const H = 192, T = new Tx(H), FL = H - 4;
     for (const [y, L, pr] of [[base - 40, 28, 3], [base - 26, 40, 4], [base - 12, 54, 5]]) { sRect(T, cx - L, y, L * 2, 2, 2.6); sDisc(T, cx - L, y - 3, pr, 2.8); sDisc(T, cx + L - 6, y - 3, pr - 1, 2.8); } }
   // a telescope on a tripod, tube raised to the right
   { const cx = 394, y0 = FL - 70; sLine(T, cx, y0, cx - 18, FL, 2, 2); sLine(T, cx, y0, cx + 18, FL, 2, 2); sLine(T, cx, y0, cx, FL, 2, 2.4); sLine(T, cx - 18, y0 - 26, cx + 56, y0 - 70, 6, 2.6); sLine(T, cx + 50, y0 - 68, cx + 62, y0 - 74, 8, 3); sLine(T, cx - 4, y0, cx - 4, y0 - 20, 4, 2.4); }
-  sFinish(T); return T; }
+  sFinish(T, 1, 2); return T; }
 
 export function silBridges() { const H = 224, T = new Tx(H), FL = H - 2;
   const towers = [[-6, 68, 190], [136, 64, 160], [256, 60, 200], [376, 64, 170]];
@@ -89,26 +89,26 @@ export function silLecterns() { const H = 176, T = new Tx(H), FL = H - 2;
   { const cx = 262; sRect(T, cx - 14, FL - 6, 28, 6, 2.4); sRect(T, cx - 11, FL - 120, 22, 116, 2.2); sRect(T, cx - 15, FL - 134, 30, 14, 2.8); sPoly(T, [[cx - 15, FL - 134], [cx, FL - 146], [cx + 15, FL - 134]], 3); sDisc(T, cx, FL - 126, 6, 3.6); T.rect(cx - 2, FL - 100, 5, 40, at(Dp, 1)); sDisc(T, cx, FL - 80, 3, 3.2); }
   lectern(330); bust(380); lectern(436); bust(488);
   for (const x of [30, 140, 330, 436]) { sRect(T, x - 8, FL - 66, 16, 5, 3.2); }
-  sFinish(T); return T; }
+  sFinish(T, 1, 2); return T; }
 
 export function silSpirals() { const H = 256, T = new Tx(H), FL = H - 2;
-  const spiral = (cx, n, R, ph) => { const pts = []; for (let k = 0; k < n; k++) { const th = k * 0.52 + ph, y = FL - 16 * (k + 1), tip = Math.round(cx + R * Math.sin(th)); sRect(T, Math.min(cx, tip), y, Math.abs(tip - cx) + 1, 3, 2.6); sRect(T, tip, y - 30, 1, 30, 2.8); pts.push([tip, y - 30]); }
-    sRect(T, cx - 3, FL - 16 * n - 6, 7, 16 * n + 6, 2.2); for (let k = 0; k + 1 < n; k++) sLine(T, pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], 1, 3); sRect(T, cx - 5, FL - 16 * n - 9, 11, 3, 3); };
+  const spiral = (cx, n, R, ph) => { const pts = []; for (let k = 0; k < n; k++) { const th = k * 0.52 + ph, y = FL - 16 * (k + 1), tip = Math.round(cx + R * Math.sin(th)); sRect(T, Math.min(cx, tip), y, Math.abs(tip - cx) + 1, 5, 2.8); sRect(T, tip, y - 30, 3, 30, 2.8); pts.push([tip, y - 30]); }
+    sRect(T, cx - 5, FL - 16 * n - 6, 11, 16 * n + 6, 2.4); for (let k = 0; k + 1 < n; k++) sLine(T, pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], 2, 3); sRect(T, cx - 5, FL - 16 * n - 9, 11, 3, 3); };
   spiral(50, 14, 26, 0.4); spiral(280, 12, 26, 1.9);
   // an iron stack tower: four storeys of grated floors between slim columns, shelves between
   const tower = (x0, w) => { for (let s = 0; s < 4; s++) { const y = FL - 56 * (s + 1); sRect(T, x0, y, w, 4, 3); for (let x = x0 + 6; x < x0 + w - 6; x += 6) sRect(T, x, y + 4, 4, 48, 1.8); }
     for (const x of [x0, x0 + w - 4, x0 + (w >> 1)]) sRect(T, x, FL - 224, 4, 224, 2.8); sRect(T, x0 - 2, FL - 228, w + 4, 4, 3); };
   tower(130, 90); tower(360, 110);
   spiral(480, 9, 22, 2.8);
-  sFinish(T); return T; }
+  sFinish(T, 1, 2); return T; }
 
 export function silRibs() { const H = 224, T = new Tx(H), FL = H - 2;
   // pointed arch ribs of an aisle, 96 wide, ribs 6 thick, on piers; a tie beam and a hammer bracket
-  for (let k = 0; k < 6; k++) { const x0 = k * 96 - 10, hw = 40, cx = x0 + 48 + 10, springY = 84, apex = 10;
-    sRect(T, cx - hw - 7, springY, 14, FL - springY, 2.2);
+  for (let k = 0; k < 8; k++) { const hw = 28, cx = k * 64 + 32, springY = 84;
+    sRect(T, cx - hw - 7, springY, 14, FL - springY, 2.4);
     for (const s of [-1, 1]) { const c = cx + s * hw; for (let a = 0; a < 90; a++) { const t = a / 90 * Math.PI / 3; /* an arc from the spring toward the apex */ for (let th = 0; th < 6; th++) { const r = 2 * hw - 3 + th; const x = Math.round(c - s * Math.cos(Math.PI - t - 0) * -r * 0 + (-s) * (r * Math.cos(t) - 0) + 0), y = Math.round(springY - r * Math.sin(t)); T.px(Math.round(c - s * r * Math.cos(t)), y, at(Dp, 2.8 + th * 0.1)); } } }
-    sRect(T, cx - hw, 60 + (k % 2) * 8, hw * 2, 5, 2.6); for (const s of [-1, 1]) sPoly(T, [[cx + s * (hw - 2), springY + 6], [cx + s * (hw - 20), 68 + (k % 2) * 8], [cx + s * (hw - 14), 68 + (k % 2) * 8], [cx + s * (hw + 3), springY + 14]], 2.4); }
-  for (let k = 0; k < 6; k++) { const cx = k * 96 + 48; K.hangLamp(T, cx, 24, 34, { r: 3 }); }
+    sRect(T, cx - hw, 60 + (k % 2) * 8, hw * 2, 5, 2.6); for (const s of [-1, 1]) sPoly(T, [[cx + s * (hw - 2), springY + 6], [cx + s * (hw - 14), 68 + (k % 2) * 8], [cx + s * (hw - 10), 68 + (k % 2) * 8], [cx + s * (hw + 3), springY + 14]], 2.4); }
+  for (let k = 0; k < 8; k++) { const cx = k * 64 + 32; K.hangLamp(T, cx, 24, 34, { r: 3 }); }
   sFinish(T); return T; }
 
 export function silLadderways() { const H = 224, T = new Tx(H), FL = H - 2;

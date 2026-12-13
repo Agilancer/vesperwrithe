@@ -2,11 +2,11 @@
 import { Img, Shape, render, idx, hash, E, Z, HP, Wd, I, CP, OL, done, block, bx, cy, cH, ba, rod, ringF, postV, beamH, rivets, hoop, OAK, BRS, BKS, bookRow, flatStack, brassH, candleIn, cord, flame, bandAt } from './_scenery_kit.mjs';
 
 function sleepingCat() { const img = new Img(40, 20), sh = new Shape(40, 20);
-  sh.rect(1, 13, 38, 6, 1); sh.ell(21, 9, 13, 6.5, 2); sh.ell(9, 10, 5.5, 4.5, 3); sh.poly([[5, 6], [6, 2], [9, 5]], 3); sh.poly([[10, 5], [12, 2], [14, 6]], 3); sh.curve([[32, 13], [37, 11], [36, 15], [28, 15]], 4, 2, 20);
-  render(img, sh, { 1: bx(CP, 1, { hi: 1 }), 2: cy(E.earth, 3), 3: ba(E.earth, 3), 4: cy(E.earth, 3) });
+  sh.rect(1, 13, 38, 6, 1); sh.ell(21, 9, 13, 6.5, 2); sh.ell(9, 10, 5.5, 4.5, 3); sh.poly([[4, 8], [6, 0], [10, 5]], 3); sh.poly([[10, 5], [13, 0], [16, 7]], 3); sh.ell(15, 14, 4, 2.2, 3); sh.curve([[32, 13], [37, 11], [36, 15], [28, 15]], 4, 2, 20);
+  render(img, sh, { 1: bx(CP, 1, { hi: 1 }), 2: cy(Z.gambeson, 2), 3: ba(Z.gambeson, 2), 4: cy(Z.gambeson, 2) });
   // tabby stripes, a closed eye, the pink-grey nose, the paws tucked; a tassel at each cushion corner
-  for (let x = 16; x < 33; x += 4) { img.vline(x, 4, 7, E.earth[1]); img.px(x + 1, 3, E.earth[1]); } for (let x = 33; x < 37; x += 2) img.px(x, 12 + (x % 4 ? 0 : 2), E.earth[1]);
-  img.hline(6, 8, 9, E.earth[0]); img.px(5, 11, E.hall[4]); img.hline(7, 12, 13, E.earth[2]);
+  for (let x = 16; x < 33; x += 4) { img.vline(x, 4, 7, Z.gambeson[0]); img.px(x + 1, 3, Z.gambeson[0]); } for (let x = 33; x < 37; x += 2) img.px(x, 12 + (x % 4 ? 0 : 2), E.earth[1]);
+  img.hline(6, 8, 9, Z.gambeson[0]); img.px(5, 11, E.hall[4]); img.hline(7, 12, 13, Z.gambeson[1]); img.px(8, 7, 0); img.px(8, 6, 0); img.px(11, 4, Z.gambeson[0]);
   img.hline(1, 38, 13, CP[3]); for (const x of [1, 38]) { img.vline(x, 17, 19, E.gold[2]); } img.hline(3, 36, 18, CP[0]);
   return done(img); }
 function sandBucket() { const img = new Img(26, 30), sh = new Shape(26, 30);
@@ -57,10 +57,12 @@ function sewingFrame() { const img = new Img(48, 54), sh = new Shape(48, 54);
   img.px(31, 28, E.carpet[3]); img.vline(31, 29, 33, E.carpet[2]); img.line(28, 26, 33, 33, I[5]);
   return done(img); }
 function paperReams() { const img = new Img(40, 34);
-  for (const [x, y, w, h, tt] of [[2, 18, 24, 15, 4], [14, 3, 24, 15, 3], [26, 18, 12, 15, 3]]) { block(img, x, y, w, h, E.earth, tt + 1, { hi: 1 }); img.hline(x + 1, x + w - 2, y + 1, E.earth[5]); img.vline(x + w - 2, y + 2, y + h - 2, E.wax[0]);
-    img.vline(x + (w >> 1), y + 1, y + h - 2, E.earth[3]); img.hline(x + 1, x + w - 2, y + (h >> 1), E.earth[3]);
-    img.rect(x + (w >> 1) - 1, y + (h >> 1) - 1, 3, 3, E.carpet[3]); img.px(x + (w >> 1), y + (h >> 1), E.carpet[4]);
-    img.hline(x + 2, x + 6, y + h - 3, E.wax[0]); }
+  for (const [x, y, w, h, tt] of [[2, 18, 24, 15, 4], [14, 3, 24, 15, 3], [26, 18, 12, 15, 3]]) { block(img, x, y, w, h, E.earth, tt + 1, { hi: 1 }); img.hline(x + 1, x + w - 2, y + 1, E.earth[5]);
+    // kraft wrapper folded at the ends, a string tie both ways, a pasted label and a dull brown wax blob
+    img.vline(x + w - 2, y + 2, y + h - 2, E.wax[0]); img.vline(x + 3, y + 2, y + h - 2, E.earth[2]); img.hline(x + 1, x + w - 3, y + h - 4, E.earth[2]);
+    img.vline(x + (w >> 1), y + 1, y + h - 2, E.wax[0]); img.hline(x + 1, x + w - 3, y + (h >> 1), E.wax[0]);
+    img.rect(x + 5, y + 4, 6, 4, E.wax[1]); img.hline(x + 6, x + 9, y + 5, E.earth[3]); img.hline(x + 6, x + 8, y + 7, E.earth[3]);
+    img.px(x + (w >> 1), y + (h >> 1), E.earth[2]); img.px(x + (w >> 1) + 1, y + (h >> 1), E.earth[1]); }
   return done(img); }
 function coalScuttle() { const img = new Img(34, 30), sh = new Shape(34, 30);
   sh.poly([[4, 10], [22, 10], [26, 6], [30, 14], [30, 26], [28, 29], [6, 29], [4, 26]], 1); sh.poly([[22, 10], [30, 14], [30, 22], [22, 20]], 2);

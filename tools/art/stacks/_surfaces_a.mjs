@@ -1,22 +1,22 @@
 // The Long Library's surfaces, part A: book-spine walls, eight different shelf arrangements (128 px tiles).
 import { mkI, P, rect, box, line, disc, glyph, bookcase, lift, BOOKS, idx, WD, BZ, WX, IR, HL, GR, LE, rng, hash, E, ST } from './_surfaces_kit.mjs';
 const S = 128;
-const brassRail = (im, y, seed = 0) => { // a ladder rail: a brass rod on brackets over the plank
+const brassRail = (im, y, seed = 0) => { const S = im.w; // a ladder rail: a brass rod on brackets over the plank
   for (let x = 0; x < S; x++) { P(im, x, y, BZ[6]); P(im, x, y + 1, BZ[5]); P(im, x, y + 2, BZ[3]); P(im, x, y + 3, BZ[1]); }
   for (let x = 12; x < S; x += 48) { for (let j = 0; j < 7; j++) { P(im, x, y + 4 + j, BZ[3]); P(im, x + 1, y + 4 + j, BZ[5]); P(im, x + 2, y + 4 + j, BZ[2]); } }
 };
 export const PART_A = [
-  // 1. tall oak case: four shelves of different height, series of folios, a few leaning, brass label strip under each plank
+  // 1. tall oak case (256 tile): eight shelves, folios 21 to 26 px, series and leaners, brass label strips under the planks
   { k: 'spines_folios', title: 'Folio shelves, series and leaners', kind: 'wall', paint() {
-    const im = mkI(S, WD, 1);
-    bookcase(im, { seed: 11, rows: [{ h: 36, wr: [5, 9], hr: [0.7, 0.98] }, { h: 28, wr: [4, 8], hr: [0.6, 0.95] }, { h: 32, wr: [5, 9], hr: [0.65, 0.95], flat: 0.12 }, { h: 20, wr: [4, 7], hr: [0.6, 0.95], gap: 0.14 }], ups: [0], series: 0.6, lean: 0.1 });
-    for (const y of [40, 72, 108]) for (let x = 6; x < S; x += 43) { rect(im, x, y + 3, 9, 1, BZ[5]); rect(im, x + 9, y + 3, 1, 1, BZ[2]); }
+    const T = 256, im = mkI(T, WD, 1);
+    bookcase(im, { seed: 11, rows: [28, 28, 26, 30, 28, 28, 28, 28].map((h, i) => ({ h, wr: [5, 9], hr: [0.76, 0.92], flat: i % 3 === 2 ? 0.12 : 0, gap: i % 4 === 3 ? 0.14 : 0.07 })), ups: [0, 150], series: 0.6, lean: 0.1 });
+    for (let r = 0, y = 0; r < 8; r++) { y += [28, 28, 26, 30, 28, 28, 28, 28][r] + 4; for (let x = 6 + r * 17; x < T; x += 71) { rect(im, x % T, y - 1, 9, 1, BZ[5]); } }
     return im;
   } },
-  // 2. octavos: small dense books on narrow shelves, many colours
+  // 2. octavos (256 tile): sixteen narrow shelves of small, many-coloured books
   { k: 'spines_octavos', title: 'Octavo shelves, dense and many-coloured', kind: 'wall', paint() {
-    const im = mkI(S, WD, 1); const rows = []; for (const h of [14, 16, 12, 15, 13, 14, 16, 14]) rows.push({ h });
-    bookcase(im, { seed: 23, rows, wr: [3, 5], hr: [0.62, 0.97], gap: 0.05, lean: 0.05, series: 0.35, ups: [0, 64] });
+    const T = 256, im = mkI(T, WD, 1), hs = [12, 13, 11, 12, 13, 12, 11, 13, 12, 12, 13, 11, 12, 13, 12, 11];
+    bookcase(im, { seed: 23, rows: hs.map((h) => ({ h })), wr: [3, 5], hr: [0.62, 0.97], gap: 0.05, lean: 0.05, series: 0.35, ups: [0, 88, 170] });
     return im;
   } },
   // 3. folios lying flat in piles beside a few upright, ledger stacks
@@ -25,11 +25,11 @@ export const PART_A = [
     bookcase(im, { seed: 37, rows: [{ h: 28, flat: 0.5, gap: 0.12, wr: [5, 8] }, { h: 28, flat: 0.45, gap: 0.12, wr: [5, 8] }, { h: 28, flat: 0.5, gap: 0.1, wr: [5, 8] }, { h: 28, flat: 0.4, gap: 0.12, wr: [5, 8] }], series: 0.4 });
     return im;
   } },
-  // 4. the ladder case: tall shelves with the brass rail running above, upright books in tight sets
+  // 4. the ladder case (256 tile): tall shelves, two brass rails, upright books in tight sets
   { k: 'spines_ladder_rail', title: 'Tall case with the ladder rail', kind: 'wall', paint() {
-    const im = mkI(S, WD, 1);
-    bookcase(im, { seed: 41, y0: 8, rows: [{ h: 24 }, { h: 26 }, { h: 22 }, { h: 20 }, { h: 24 }], hr: [0.55, 0.96], series: 0.7, lean: 0.05, ups: [96] });
-    brassRail(im, 2); // top of tile: rail above the first bay; wraps under the last plank
+    const T = 256, im = mkI(T, WD, 1);
+    bookcase(im, { seed: 41, y0: 8, rows: [26, 28, 24, 26, 28, 26, 28, 30].map((h) => ({ h })), hr: [0.55, 0.96], series: 0.7, lean: 0.05, ups: [100, 210] });
+    brassRail(im, 2); brassRail(im, 130);
     return im;
   } },
   // 5. a half-empty case: gaps, toppled books, bare planks
@@ -39,15 +39,15 @@ export const PART_A = [
     // dust sheets of paler wood on the bare planks are left to the engine; a fallen book per bay lies across the gap
     return im;
   } },
-  // 6. a glass-fronted case: mullions, a pane glare along the diagonal, books behind
+  // 6. a glass-fronted case (256 tile): mullions, a sheen band in each pane, books behind
   { k: 'glass_cases', title: 'Glass-fronted cases, mullioned', kind: 'wall', paint() {
-    const im = mkI(S, WD, 1);
-    bookcase(im, { seed: 67, rows: [{ h: 24 }, { h: 24 }, { h: 24 }, { h: 24 }], hr: [0.6, 0.97], series: 0.7, noPlank: false, ups: [0, 64] });
-    // glazing: oak bars cross each bay in four panes; a pale sheen lifts the books along a diagonal in each pane
-    for (let bay = 0; bay < 2; bay++) for (let y = 0; y < S; y += 28) { const x0 = bay * 64 + 4;
-      for (let j = 0; j < 24; j++) { P(im, x0 + 29, y + j, WD[4]); P(im, x0 + 30, y + j, WD[3]); }
-      for (let i = 0; i < 60; i++) { P(im, x0 + i, y + 11, WD[4]); P(im, x0 + i, y + 12, WD[2]); }
-      for (const [px, py] of [[x0, y], [x0 + 31, y], [x0, y + 13], [x0 + 31, y + 13]]) for (let j = 0; j < 10; j++) for (let i = 0; i < 28; i++) { const d = (i - 10) + (j * 1.4) - 8; if (d > -2 && d < 3) lift(im, px + i, py + j, 1); else if (d > 6 && d < 8) lift(im, px + i, py + j, 1); } }
+    const T = 256, im = mkI(T, WD, 1);
+    bookcase(im, { seed: 67, rows: [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ h: 28 })), hr: [0.6, 0.97], series: 0.7, ups: [0, 64, 130, 190] });
+    const ups = [0, 64, 130, 190, 256];
+    for (let b = 0; b < 4; b++) for (let y = 0; y < T; y += 32) { const x0 = ups[b] + 6, bw = ups[b + 1] - ups[b] - 8, mx = x0 + (bw >> 1) - 1;
+      for (let j = 0; j < 28; j++) { P(im, mx, y + j, WD[4]); P(im, mx + 1, y + j, WD[3]); }
+      for (let i = 0; i < bw; i++) { P(im, x0 + i, y + 13, WD[4]); P(im, x0 + i, y + 14, WD[2]); }
+      for (const [px, py] of [[x0, y], [mx + 2, y], [x0, y + 15], [mx + 2, y + 15]]) for (let j = 0; j < 12; j++) for (let i = 0; i < (bw >> 1) - 3; i++) { const d = i - 6 + j * 1.4 - 6; if (d > -2 && d < 2) lift(im, px + i, py + j, 1); } }
     return im;
   } },
   // 7. a dado: oak panels below, books above; the rail between carries brass nailheads

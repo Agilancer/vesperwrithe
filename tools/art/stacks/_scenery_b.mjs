@@ -56,7 +56,7 @@ function readingBench() { const img = new Img(66, 52), sh = new Shape(66, 52);
   img.rect(8, 19, 50, 3, idx(CP, 1)); img.hline(8, 57, 19, idx(CP, 3)); for (let x = 10; x < 56; x += 5) img.px(x, 21, BRS[5]);
   for (const x of [6, 56]) { img.rect(x, 30, 4, 6, OAK[0]); img.px(x + 1, 31, OAK[1]); } img.px(5, 4, OAK[5]); img.px(61, 4, OAK[5]); return done(img); }
 function roundStool() { const img = new Img(28, 30), sh = new Shape(28, 30);
-  sh.ell(14, 6, 12, 5, 1); sh.rect(5, 10, 4, 18, 2); sh.rect(19, 10, 4, 18, 2); sh.rect(12, 11, 4, 14, 2); sh.rect(5, 21, 18, 2, 3); sh.rect(3, 27, 6, 3, 3); sh.rect(19, 27, 6, 3, 3);
+  sh.ell(14, 6, 13, 5, 1); sh.rect(5, 10, 4, 18, 2); sh.rect(19, 10, 4, 18, 2); sh.rect(12, 11, 4, 14, 2); sh.rect(5, 21, 18, 2, 3); sh.rect(3, 27, 6, 3, 3); sh.rect(19, 27, 6, 3, 3);
   render(img, sh, { 1: ba(Z.boot, 3), 2: cy(OAK, 3), 3: bx(OAK, 2) });
   img.hline(4, 24, 9, idx(Z.boot, 1)); for (let x = 5; x < 24; x += 4) img.px(x, 9, BRS[5]); for (let y = 4; y < 8; y++) img.px(21, y, idx(Z.boot, 4)); return done(img); }
 function mapBin() { const img = new Img(34, 56), sh = new Shape(34, 56);
