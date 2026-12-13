@@ -9,8 +9,8 @@ export const PART_A = [
   // 1. tall oak case (256 tile): eight shelves, folios 21 to 26 px, series and leaners, brass label strips under the planks
   { k: 'spines_folios', title: 'Folio shelves, series and leaners', kind: 'wall', paint() {
     const T = 256, im = mkI(T, WD, 1);
-    bookcase(im, { seed: 11, rows: [28, 28, 26, 30, 28, 28, 28, 28].map((h, i) => ({ h, wr: [5, 9], hr: [0.76, 0.92], flat: i % 3 === 2 ? 0.12 : 0, gap: i % 4 === 3 ? 0.14 : 0.07 })), ups: [0, 150], series: 0.6, lean: 0.1 });
-    for (let r = 0, y = 0; r < 8; r++) { y += [28, 28, 26, 30, 28, 28, 28, 28][r] + 4; for (let x = 6 + r * 17; x < T; x += 71) { rect(im, x % T, y - 1, 9, 1, BZ[5]); } }
+    bookcase(im, { seed: 11, rows: [24, 24, 24, 28, 24, 24, 24, 24, 24].map((h, i) => ({ h, wr: [5, 9], hr: [0.8, 0.96], flat: i % 3 === 2 ? 0.12 : 0, gap: i % 4 === 3 ? 0.14 : 0.07 })), ups: [0, 150], series: 0.6, lean: 0.1 });
+    for (let r = 0, y = 0; r < 9; r++) { y += [24, 24, 24, 28, 24, 24, 24, 24, 24][r] + 4; for (let x = 6 + r * 17; x < T; x += 71) { rect(im, x % T, y - 1, 9, 1, BZ[5]); } }
     return im;
   } },
   // 2. octavos (256 tile): sixteen narrow shelves of small, many-coloured books

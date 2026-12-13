@@ -107,11 +107,12 @@ export const STAIRS = [
   { k: 'stair_gallery_oak', title: 'Oak gallery steps, worn hollows, ink spill', kind: 'stair', paint() {
     const im = new Img(64, 64), F = field(33, 64, 4, 2);
     steps((y0, n) => { for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) { let c;
-      if (j < 6) { const worn = Math.abs(x - 30 - n * 6) < 12 + (j > 2 ? 2 : 0); c = idx(WD, (j === 0 ? 5 : 4) - (worn ? (j > 1 ? 2 : 1) : 0) + ((x * 2 + j * 7 + n) % 29 === 0 ? -1 : 0)); }
+      if (j < 6) { const worn = Math.abs(x - 30 - n * 6) < 12 + (j > 2 ? 2 : 0); c = idx(WD, (j === 0 ? 5 : 4) - (worn && j > 2 ? 1 : 0) + ((x * 2 + j * 7 + n) % 29 === 0 ? -1 : 0)); }
       else if (j === 6) c = BZ[5]; else if (j === 7) c = BZ[3]; else if (j === 8) c = WD[0]; else if (j === 15) c = WD[1];
       else { const px = (x + 4 + n * 9) % 28, pan = px > 1 && px < 26 && j > 9 && j < 14; c = pan ? idx(WD, j === 10 ? 2 : j === 13 ? 4 : 3) : idx(WD, 2); }
-      const f = F(x, y0 + j); if (f > 0.42 && j < 15) c = f > 0.5 ? SK[1] : SK[2];
-      P(im, x, y0 + j, c); } });
+      if (hash(x >> 1, (y0 + j) >> 1, 77) > 2) c = c;
+      P(im, x, y0 + j, c); }
+      for (const [kx, ky] of [[9 + n * 11, 2], [44 - n * 7, 3]]) { rect(im, kx, y0 + ky, 3, 2, WD[1]); P(im, kx + 1, y0 + ky, WD[0]); } });
     return im;
   } },
   // 34. a runner on oak steps: oxblood carpet down the middle, held at every riser by a brass rod with end knobs
@@ -143,10 +144,10 @@ export const STAIRS = [
   { k: 'stair_inked_stone', title: 'Worn slate steps, hollows and spilled ink', kind: 'stair', paint() {
     const im = new Img(64, 64), F = field(36, 64, 4, 2);
     steps((y0, n) => { for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) { let c;
-      if (j < 7) { const dd = Math.abs(x - 28 - n * 7), dip = dd < 14 ? (dd < 8 ? 2 : 1) : 0; c = idx(ST, (j === 0 ? 7 : j < 3 ? 6 : 5) - dip - (hash(x >> 2, n, j) < 0.08 ? 1 : 0)); if (j === 0 && (x + n * 5) % 23 < 3) c = ST[4]; }
+      if (j < 7) { const dd = Math.abs(x - 28 - n * 7), dip = dd < 12 && j > 1 ? 1 : 0; c = idx(ST, (j === 0 ? 7 : j < 3 ? 6 : 5) - dip - (hash(x >> 2, n, j) < 0.08 ? 1 : 0)); if (j === 0 && (x + n * 5) % 23 < 3) c = ST[4]; }
       else if (j === 7) c = ST[2]; else if (j === 15) c = ST[2]; else c = idx(ST, 4 - (j > 12 ? 1 : 0) - (hash(x >> 3, n, 7) < 0.15 ? 1 : 0));
-      const f = F(x, y0 + j); if (f > 0.4) c = f > 0.52 ? SK[0] : SK[2];
-      P(im, x, y0 + j, c); } });
+      P(im, x, y0 + j, c);
+      const f = F(x, y0 + j); if (f > 0.35 && (j === 5 || j === 6 || j === 7 || j === 0 && f > 0.5)) lift(im, x, y0 + j, j === 0 ? -1 : -2); } });
     return im;
   } },
 ];
