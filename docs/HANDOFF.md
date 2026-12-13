@@ -39,6 +39,20 @@ ledge kinds are baked into the existing `deco_undercroft` and `tiles_undercroft`
 Undercroft rooms by themselves; the ten 640 x 360 backdrops are baked to `assets/backdrops/undercroft_*.png` and are
 **not wired in yet**. The scene kit `tools/art/undercroft_kit.mjs` is reusable for other areas' backdrops.
 
+### 0.00 Area art libraries (13 December 2026): Armoury, Keep, Oubliette: ALL THREE DONE AND APPROVED
+Three areas have a 145-piece art library each (30 parallax strips, 30 seamless surfaces, 30 ledges, 30 large background objects, 50 scenery, 5 large
+scenery showpieces; the owner first wrote 50 large by a typo and meant 5; the Armoury keeps the 50 it had) sized to Straker (64 px) and approved by
+two critics for scale AND for "makes sense and looks real". **Nothing is wired into the game yet.** Start with:
+* `docs/ARMOURY_ART.md`, `docs/KEEP_ART.md`, `docs/OUBLIETTE_ART.md` (what exists, how to use it, how to wire it, leftover critic notes) and the generated tables
+  `docs/<AREA>_CATALOG.md`. Baked pieces: `assets/<area>/<group>/<key>.png` and `assets/<area>/manifest.json`.
+* Tools (shared, `tools/art/arealib/`): `check.mjs <area> <group|all>` (seams, ramps, SCALE flags), `sheet.mjs <area> <group> <out>` (contact sheets with Straker
+  at true size; `ZOOM=2 TAG=_2x`), `mock.mjs <area> <out> 1,2,3 | scenes` (rooms at game proportions; dark areas also as played), `bake.mjs <area>`, `catalog.mjs <area>`.
+* Process: `docs/briefs/area-art-builders.md` (builder rules, scale table, pitfalls), `docs/briefs/area-art-critics.md` (the two critics' rubric and format),
+  `docs/briefs/art-keep.md`, `docs/briefs/art-oubliette.md` (area briefs). A new area copies `tools/art/<area>/index.mjs` and follows them.
+* LESSONS: ten agents at once, and even two or three, exhausted the usage window; run ONE or TWO at a time, write each part to disk as it works, commit often. A builder's
+  "done" is not proof: have a critic look at the pictures (twice a fixer reported a fix that the critic found still wrong). Two writers on the same files clobber each other.
+* The Armoury is the first of the three; the Keep and the Oubliette were drawn by a random draw over the game's areas.
+
 ### 0.0 The area-by-area rework (the owner's standing order, 13 December 2026)
 
 Rework every area in the order the player meets it: design, textures, assets, foes. **Per area: one review by the two
