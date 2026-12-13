@@ -16,5 +16,9 @@
     "07c"
   ],
   "profile": "3 6 8 6 3 2 4 8",
-  "detail": "Put the flukes over damp planks. Stain the lower joints where the waterline crosses the quay."
+  "detail": "Put the flukes over damp planks. Stain the lower joints where the waterline crosses the quay.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/wood rubble/stone moss/stone curtain/linen grille/iron plate/iron glass/glass water/pool slate/stone",
+  "revision": "dock-stain",
+  "focus": "boards"
 }
