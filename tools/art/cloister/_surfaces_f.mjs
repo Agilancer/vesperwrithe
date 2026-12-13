@@ -48,8 +48,8 @@ function crackPath(x0, y0, ang, len, seed) { const pts = []; let x = x0, y = y0,
 function ribbon(im, x, y, ang, len, seed, T, wmax = 2.4, drift = 0.05) {
   let a = ang; for (let k = 0; k < len; k++) {
     x += Math.cos(a); y += Math.sin(a); a += (hash(k >> 3, seed, 1) - 0.5) * drift * 2; const w = wmax * Math.pow(Math.sin((Math.PI * (k + 2)) / (len + 4)), 0.7), nx = -Math.sin(a), ny = Math.cos(a);
-    for (let d = -Math.ceil(w) - 2; d <= Math.ceil(w) + 2; d += 0.5) { const ad = Math.abs(d), c = ad <= w * 0.4 ? T[0] : ad <= w ? T[1] : ad <= w + 1.6 ? T[2] : null; if (c != null && (c === T[0] || c === T[1] || G(im, x + nx * d, y + ny * d) !== T[0])) P(im, x + nx * d, y + ny * d, c); }
-    if (k > len * 0.25 && k < len * 0.7 && hash(k, seed, 2) < 0.012 && !ribbon.busy) { ribbon.busy = 1; ribbon(im, x, y, a + (hash(k, seed, 3) < 0.5 ? 0.45 : -0.45), Math.round(len * 0.4), seed + k, T, wmax * 0.45, drift); ribbon.busy = 0; }
+    for (let d = -Math.ceil(w) - 2; d <= Math.ceil(w) + 2; d += 0.5) { const ad = Math.abs(d), c = ad <= w * 0.4 ? T[0] : ad <= w ? T[1] : ad <= w + Math.min(1.6, w * 0.7 + 0.4) ? T[2] : null; if (c != null && (c === T[0] || c === T[1] || G(im, x + nx * d, y + ny * d) !== T[0])) P(im, x + nx * d, y + ny * d, c); }
+    if (k > len * 0.25 && k < len * 0.7 && hash(k, seed, 2) < 0.004 && !ribbon.busy) { ribbon.busy = 1; ribbon(im, x, y, a + (hash(k, seed, 3) < 0.5 ? 0.45 : -0.45), Math.round(len * 0.4), seed + k, T, wmax * 0.45, drift); ribbon.busy = 0; }
   }
 }
 const ribs = (im, n, seed, T, o = {}) => { for (let k = 0; k < n; k++) ribbon(im, hash(k, seed, 1) * N, hash(k, seed, 2) * N, (o.dir ?? -0.5) + (hash(k, seed, 3) - 0.5) * (o.spread ?? 0.4), (o.lmin ?? 90) + hash(k, seed, 4) * (o.lmax ?? 70), seed * 5 + k, T, o.w ?? 2.4, o.drift ?? 0.05); };
@@ -68,28 +68,28 @@ export const REPLACE = [
 
   { k: 'carrara_ashlar', title: 'Carrara slabs, long ribbon veins through the joints', kind: 'wall', paint() {
     const { im } = slabs(BIG, { R: MB, joint: 3, base: (id) => 6 + (id % 3 === 1 ? -1 : 0) });
-    ribs(im, 7, 3, [MB[3], MB[4], MB[5]], { dir: -0.5, spread: 0.35, w: 2.6 }); ribs(im, 4, 4, [MB[4], MB[5], MB[5]], { dir: -0.4, spread: 0.5, w: 1.4, lmin: 60 });
+    ribs(im, 4, 3, [MB[3], MB[4], MB[5]], { dir: -0.5, spread: 0.12, w: 1.8, lmin: 110, lmax: 60, drift: 0.025 }); ribs(im, 3, 4, [MB[4], MB[5], MB[5]], { dir: -0.45, spread: 0.2, w: 0.9, lmin: 80, drift: 0.03 });
     return im;
   } },
   { k: 'giallo_slabs', title: 'Siena yellow slabs, brown ribbon veins through the joints', kind: 'wall', paint() {
     const { im } = slabs([[44, [74, 54], 12], [40, [46, 82], 0], [44, [60, 68], 36]], { R: HL, joint: 1, base: (id) => 6 + (id % 2 ? 0 : 1) });
-    ribs(im, 7, 5, [HL[4], HL[5], HL[6]], { dir: 0.75, spread: 0.35, w: 2.6 }); ribs(im, 4, 6, [HL[5], HL[6], HL[6]], { dir: 0.65, spread: 0.5, w: 1.4, lmin: 60 });
+    ribs(im, 4, 5, [HL[4], HL[5], HL[6]], { dir: 0.75, spread: 0.12, w: 1.8, lmin: 110, lmax: 60, drift: 0.025 }); ribs(im, 3, 6, [HL[5], HL[6], HL[6]], { dir: 0.7, spread: 0.2, w: 0.9, lmin: 80, drift: 0.03 });
     return im;
   } },
   { k: 'rose_strata', title: 'Rose-beige marble slabs, wide soft diagonal bands', kind: 'wall', paint() {
-    const B = field(14, { n: 3, maxf: 3, dir: 0.7 }), W = field(15, { n: 2, maxf: 2 });
+    const B = field(14, { n: 2, maxf: 2, dir: 0.7 }), W = field(15, { n: 2, maxf: 1 });
     const { im } = slabs(BIG, { R: SKIN, joint: 1, base: () => 3,
-      vein: (x, y) => { const f = B(x, y) + 0.25 * W(x, y); return f > 0.38 ? SKIN[4] : f > 0.1 ? SKIN[3] : f > -0.25 ? GUT[3] : f > -0.5 ? SKIN[3] : SKIN[4]; } });
-    ribs(im, 5, 9, [GUT[2], GUT[3], SKIN[3]], { dir: -0.4, spread: 0.6, w: 0.9, lmin: 70 });
-    ribs(im, 3, 10, [MB[7], SKIN[4], SKIN[4]], { dir: -0.7, spread: 0.4, w: 0.8, lmin: 60 });
+      vein: (x, y) => { const f = B(x, y) + 0.25 * W(x, y); return f > 0.3 ? SKIN[4] : f > -0.25 ? SKIN[3] : GUT[3]; } });
+    ribs(im, 3, 9, [GUT[2], GUT[3], GUT[3]], { dir: -0.5, spread: 0.2, w: 0.5, lmin: 90, drift: 0.03 });
+    ribs(im, 2, 10, [SKIN[4], SKIN[4], SKIN[4]], { dir: -0.6, spread: 0.2, w: 0.5, lmin: 80, drift: 0.03 });
     return im;
   } },
   { k: 'serpentine_net', title: 'Serpentine slabs, pale mottled veins on dark green', kind: 'wall', paint() {
     const M1 = field(84, { n: 5, maxf: 7 });
     const { im } = slabs([[48, [84, 44], 0], [40, [60, 68], 30], [40, [50, 78], 70]], { R: GR, joint: 0, base: (id) => 1 + (id % 2 ? 0 : 1) });
-    ribs(im, 8, 8, [GR[4], GR[3], GR[2]], { dir: 0.3, spread: 0.5, w: 2.2 });
+    ribs(im, 5, 8, [GR[4], GR[3], GR[2]], { dir: 0.3, spread: 0.15, w: 1.6, lmin: 100, drift: 0.03 });
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (G(im, x, y) === GR[4] && M1(x, y) > 0.2) P(im, x, y, GR[3]);
-    ribs(im, 5, 9, [GR[0], GR[1], GR[1]], { dir: 0.2, spread: 0.6, w: 1.6, lmin: 60 });
+    ribs(im, 3, 9, [GR[0], GR[1], GR[1]], { dir: 0.25, spread: 0.2, w: 1.2, lmin: 90, drift: 0.03 });
     return im;
   } },
   { k: 'compass_rose_inlay', title: 'One great compass rose of many marbles on plain flags', kind: 'floor', size: 256, paint() {
