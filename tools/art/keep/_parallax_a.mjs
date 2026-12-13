@@ -2,7 +2,7 @@
 // have alpha above). Real courses are 8 px; nothing coarser. Straker (64) is the yardstick: a doorway is 72, a banner hangs 80 to 120.
 //   part A  (walls of the great hall)
 //   hall_arcade     256  opaque  great-hall arcade: four lancet arches on clustered piers, a different aisle seen through each, banners on the piers, clerestory above
-//   truss_types     240  opaque  four different roof trusses (hammer-beam, scissor, king-post, arch-braced) on a dark plaster wall, hung with lamps
+//   crown_posts     240  opaque  a crown-post roof over a timber arcade seen along the hall: posts on pad stones, arch braces, crown posts to a collar purlin, lamps and a banner hung from the plate
 //   heraldic_glass  256  opaque  tall heraldic windows in tracery, each lancet bearing a different charge, night behind, a lit sill
 //   minstrel_front  224  opaque  a minstrels' gallery front: pierced oak tracery, shields of arms, corbels, banners hung from it
 //   oak_portraits   208  opaque  linenfold wainscot under a wall of portraits in gilt frames (lords of the damned court), a hung sconce between
@@ -13,7 +13,7 @@
 //   timber_gallery  240  opaque  a two-storey timber gallery: posts, braces, turned balusters, doors off the upper walk
 // part B (rooms of the household) and C (silhouettes) follow in _parallax_b.mjs, _parallax_c.mjs.
 import { Tx, W, E, hash, at, cl, lit, Dp, St, Hl, Wd, Ir, Sk, CP, Gd, Fl, Ea, Bz, Ste, Lt, Bn, Gl, GR, GG, Mi, bayer, ashlar, bricks, boards, planksH, beam, post, strap, brace, stroke, lancet, roundArch, segArch, inside, ring, apexY, quarry, drape, spr, bell, chainV, flame, torch, lamp, shaft, heater, plinth, cornice, pool, shade, sink, rect } from './_parallax_kit.mjs';
-import { E as EE } from './_parallax_kit.mjs';
+import { Rg, Wx, Mb } from "./_parallax_kit.mjs";
 const Gn = E.grass, Ob = E.carpet;
 // copy the pixels of S inside pred onto T
 const copyIn = (T, S, pred, y0, y1, x0, x1) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (pred(x, y)) T.px(x, y, S.get(x, y)); };
@@ -152,3 +152,132 @@ export function minstrelFront() { const T = new Tx(224); ashlar(T, 0, 0, W, 224,
   T.lay(L, { dx: -3, dy: 3, d: 1 });
   for (const x of [160, 416]) { T.rect(x - 2, 154, 5, 5, at(Lt, 1.5)); T.rect(x + 1, 154, 2, 5, at(Lt, 2.2)); flame(T, x, 154, 9, 3); pool(T, x, 170, 36, 40, 3, { under: true }); }
   plinth(T, 210, 224, Hl, 2, { slab: 40 }); sink(T, 0, 60, 2); return T; }
+
+const SK = E.skin || undefined;
+import { HP } from './_parallax_kit.mjs';
+// 5. linenfold wainscot under a wall of portraits in gilt frames
+function linenfold(T, x0, y0, w, h, base) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let t = base; const edge = Math.min(x, y, w - 1 - x, h - 1 - y);
+  if (edge === 0) t = base - 2; else if (edge === 1) t = base + (x > w / 2 || y < 2 ? 1 : -1); else if (edge === 2) t = base - 1; else { const q = (x - 3) % 5; const cap = y < 6 || y > h - 7; t = base + (q === 0 ? -1 : q === 1 || q === 2 ? 0 : q === 3 ? 1 : 0) + (cap && (q === 2) ? -1 : 0); }
+  T.px(x0 + x, y0 + y, at(Wd, t)); } }
+function portrait(T, x, y, w, h, o) { const oval = o.oval, cx = x + w / 2;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5 - w / 2) / (w / 2), v = (j + 0.5 - h / 2) / (h / 2); if (oval && u * u + v * v > 1) continue; const e = oval ? (u * u + v * v > 0.72 ? 1 : 0) : (Math.min(i, j, w - 1 - i, h - 1 - j) < 3 ? 1 : 0);
+    T.px(x + i, y + j, e ? at(Gd, (i > w / 2 || j < 2 ? 3.4 : 1.6) - (Math.min(i, j, w - 1 - i, h - 1 - j) === 2 && !oval ? 1.4 : 0)) : at(o.bg || Dp, 1 + (i > w * 0.6 ? 0.6 : 0))); }
+  const ix = x + 4, iw = w - 8, hy = y + Math.round(h * 0.4), hr = Math.max(4, Math.round(w * 0.2));
+  T.poly([[cx - iw * 0.42, y + h - 4], [cx - iw * 0.3, hy + hr + 3], [cx + iw * 0.3, hy + hr + 3], [cx + iw * 0.42, y + h - 4]], (px, py) => at(o.coat, 1.4 + (px > cx + 2 ? 1 : 0)));
+  if (o.collar) T.rect(Math.round(cx - hr * 0.7), hy + hr, Math.round(hr * 1.4), 2, at(E.marble, 6));
+  const skin = HP.skin; for (let j = -hr - 1; j <= hr + 1; j++) for (let i = -hr + 1; i < hr; i++) { const u = i / (hr - 0.5), v = j / (hr + 1.5); if (u * u + v * v > 1) continue; T.px(cx + i, hy + j, at(skin, 1.6 + (u > 0.25 ? 1.2 : u < -0.5 ? -0.7 : 0.4))); }
+  T.px(cx - 2, hy - 1, at(Dp, 0)); T.px(cx + 2, hy - 1, at(Dp, 0)); T.px(cx + 1, hy + 1, at(skin, 1)); T.px(cx - 1, hy + hr - 2, at(skin, 0.6)); T.px(cx, hy + hr - 2, at(skin, 0.6));
+  const k = o.kind; if (k === 'helm') T.rect(cx - hr, hy - hr - 1, hr * 2, hr, at(Ste, 1.6)), T.rect(cx + 1, hy - hr - 1, hr - 1, 2, at(Ste, 3)); if (k === 'crown') { T.rect(cx - hr, hy - hr - 2, hr * 2, 3, at(Gd, 3)); for (let i = -hr; i < hr; i += 3) T.rect(cx + i, hy - hr - 4, 2, 2, at(Gd, 3.6)); }
+  if (k === 'horns') { for (const s of [-1, 1]) for (let j = 0; j < 5; j++) T.px(cx + s * (hr - 1 + (j > 2 ? 1 : 0)), hy - hr - j, at(Bn, 1.6 + (s > 0 ? 1 : 0))); }
+  if (k === 'hood') T.poly([[cx - hr - 2, hy + 3], [cx - hr, hy - hr - 2], [cx + hr, hy - hr - 2], [cx + hr + 2, hy + 3], [cx + hr - 2, hy + 1], [cx - hr + 2, hy + 1]], at(o.coat, 0.8)); if (k === 'hair') T.rect(cx - hr + 1, hy - hr - 1, hr * 2 - 2, 3, at(E.bark, 2)); if (k === 'bald') T.rect(cx - 2, hy - hr, 4, 1, at(skin, 3)); }
+export function oakPortraits() { const T = new Tx(208); ashlar(T, 0, 0, W, 152, Hl, 1, { seed: 21 }); beam(T, 0, 0, W, 10, Wd, 3); linenfold; 
+  for (let x = 0; x < W; x += 32) linenfold(T, x, 158, 32, 50, 2); beam(T, 0, 148, W, 10, Wd, 4); for (let x = 0; x < W; x++) { T.px(x, 147, at(Wd, 1)); }
+  const L = new Tx(208), P = [[26, 36, 50, 0, 'helm', CP, 0], [92, 26, 34, 1, 'crown', Ir, 1], [150, 44, 34, 0, 'horns', Gn, 0], [226, 34, 48, 0, 'hood', Ir, 0], [296, 30, 38, 1, 'hair', CP, 1], [356, 40, 56, 0, 'bald', Gn, 0], [424, 28, 36, 1, 'crown', CP, 0], [472, 30, 44, 0, 'horns', Ir, 1]];
+  P.forEach(([x, w, h, oval, kind, coat, collar], i) => { const y = 24 + (i % 3) * 6; L.line(x + w / 2, 10, x + 3, y, at(Rg, 2)); L.line(x + w / 2, 10, x + w - 3, y, at(Rg, 2)); L.rect(x + w / 2 - 1, 10, 3, 3, at(Gd, 2)); portrait(L, x, y, w, h, { oval, kind, coat, collar, bg: i % 2 ? Dp : Ea }); });
+  for (const x of [200, 268, 452]) { const y = 96; for (let j = 0; j < 10; j++) L.px(x, y + 6 + j, at(Ir, 3)); }
+  T.lay(L, { dx: -3, dy: 3, d: 1 });
+  for (const x of [196, 262, 446]) { torch(T, x, 92, { h: 8 }); pool(T, x, 98, 40, 56, 3); }
+  sink(T, 0, 30, 2); plinth(T, 200, 208, Wd, 2); return T; }
+
+// 6. the carved oak screen of the screens passage: doors, a hatch, a frieze, the gallery fascia over
+export function screensWall() { const T = new Tx(224); boards(T, 0, 40, W, 224, Wd, 2, { pw: 8, seed: 5 }); beam(T, 0, 0, W, 34, Wd, 2); for (let x = 0; x < W; x += 16) { T.rect(x + 2, 6, 12, 22, at(Wd, 1)); T.rect(x + 4, 8, 8, 2, at(Wd, 3)); }
+  beam(T, 0, 34, W, 6, Wd, 4); beam(T, 0, 40, W, 6, Wd, 1);
+  const L = new Tx(224), doors = [[48, 0], [320, 1]], hatches = [[176, 0], [432, 1]];
+  for (let x = 0; x < W; x += 32) { if (doors.some(([d]) => Math.abs(x + 16 - d) < 36) || hatches.some(([d]) => Math.abs(x + 16 - d) < 28)) continue; linenfold(T, x + 1, 154, 30, 62, 2); }
+  for (let x = 0; x < W; x += 16) { T.rect(x + 2, 108, 12, 14, at(Wd, 1)); T.rect(x + 4, 110, 8, 10, at(Wd, 3)); const c = (x / 16) % 4; if (c === 0) T.rect(x + 9, 112, 3, 6, at(Wd, 1)); if (c === 1) T.rect(x + 7, 114, 7, 2, at(Wd, 1)); if (c === 2) { T.rect(x + 8, 112, 4, 2, at(Wd, 1)); T.rect(x + 8, 116, 4, 2, at(Wd, 1)); } if (c === 3) T.ellipse(x + 10, 115, 3, 3, at(Wd, 1)); }
+  beam(T, 0, 98, W, 8, Wd, 4); beam(T, 0, 122, W, 8, Wd, 3);
+  for (const [cx, k] of doors) { const o = segArch(cx, 152, 22, 14), oo = segArch(cx, 152, 22, 14, 5); inside(L, oo, cx - 28, 130, cx + 28, 224, (x, y) => (o(x, y) ? 0 : at(Wd, 4 - (x < cx - 20 ? 2 : 0))));
+    for (let y = 136; y < 218; y++) for (let x = cx - 22; x < cx + 22; x++) if (o(x, y)) L.px(x, y, ((x - cx + 22) % 7 === 0) ? at(Wd, 1) : at(Wd, 2 + ((x - cx) > 8 ? 1 : 0)));
+    if (k === 0) { for (const y of [152, 190]) strap(L, cx - 22, y, cx + 22, y + 4, Ir, 2.5); L.ellipse(cx + 12, 182, 3, 3, at(Ir, 3.6)); } else { for (let y = 144; y < 216; y += 8) for (let x = cx - 18; x < cx + 20; x += 8) L.rect(x, y, 2, 2, at(Ir, 4)); L.rect(cx - 8, 160, 16, 24, at(Wd, 1)); L.rect(cx - 8, 160, 16, 2, at(Wd, 4)); L.rect(cx + 8, 186, 3, 6, at(Ir, 3)); }
+    L.rect(cx - 26, 216, 52, 8, at(Hl, 2)); L.rect(cx - 26, 216, 52, 2, at(Hl, 4)); }
+  for (const [cx, k] of hatches) { const hole = rect(cx - 15, 160, cx + 15, 196); inside(L, rect(cx - 19, 156, cx + 19, 200), cx - 19, 156, cx + 19, 200, (x, y) => (hole(x, y) ? at(Dp, 0) : at(Wd, 4 - (x < cx - 16 ? 2 : 0) - (y > 196 ? 1 : 0))));
+    if (k === 0) { for (let j = 0; j < 4; j++) { L.px(cx - 10 + j * 7, 164, at(Ir, 3)); chainV(L, cx - 10 + j * 7, 164, 172 + j * 2, Ir, 3); } for (let i = -4; i < 6; i++) for (let j = 0; j < 7; j++) if (Math.hypot(i, j - 3) < 4) L.px(cx - 6 + i + 12, 172 + j, at(Bz, 3 + (i > 0 ? 1 : 0))); }
+    else { planksH(L, cx - 15, 160, cx + 15, 192, Wd, 2, { ph: 8, seed: 3 }); L.rect(cx - 15, 160, 30, 1, at(Wd, 4)); L.rect(cx + 8, 174, 5, 2, at(Ir, 3)); } L.rect(cx - 21, 198, 42, 3, at(Wd, 5)); L.rect(cx - 21, 201, 42, 2, at(Wd, 1)); }
+  for (let x = 0; x < W; x += 128) post(L, x - 5, 40, 224, 10, Wd, 3);
+  T.lay(L, { dx: -2, dy: 2, d: 1 }); pool(T, 180, 170, 50, 50, 2); pool(T, 52, 190, 40, 50, 2); sink(T, 0, 40, 2); plinth(T, 218, 224, Wd, 1); return T; }
+
+// a gargoyle's face, front on, carved of hall stone, lit from the upper right; kind: imp | hound | bat | ram
+export function gargFace(T, cx, y0, kind) { const tone = (u, v) => 3 + (u > 0.3 ? 1 : u < -0.5 ? -1 : 0) + (v < -0.5 ? 1 : v > 0.6 ? -1 : 0); const put = (x, y, t) => T.px(x, y, at(Hl, t));
+  const hx = kind === 'hound' ? 7 : 8, hy = 10; for (let j = -hy; j <= hy; j++) for (let i = -hx; i <= hx; i++) { const u = i / hx, v = j / hy; if (u * u + v * v > 1) continue; put(cx + i, y0 + hy + j, tone(u, v)); }
+  const horn = (s, h, curl) => { for (let j = 0; j < h; j++) { const x = cx + s * (6 + Math.round(j * (curl ? 0.5 : 0.2))), y = y0 + 3 - j; put(x, y, 4 + (s > 0 ? 1 : 0)); put(x - s, y, 3); if (j < 2) put(x + s, y, 2); } };
+  if (kind === 'imp') { horn(-1, 7, 1); horn(1, 7, 1); } if (kind === 'ram') for (const s of [-1, 1]) { for (let a = 0; a < 5.2; a += 0.15) { const r = 8 - a * 0.9, x = cx + s * (9 + Math.cos(a + 3.4 * 0) * r * 0.5 * 0 - 0) + s * Math.round(Math.cos(a) * r * (s) * 0 ), y = y0 + 11 + Math.round(Math.sin(a) * r * 0.9); } 
+    for (let a = 0; a < 4.6; a += 0.12) { const r = 7.5 - a * 1.0 + 1.4, x = cx + s * (10 + Math.round(Math.sin(a) * r * 0.6)), y = y0 + 8 - Math.round(Math.cos(a) * r * 0.7) + 3; put(x, y, 4 + (s > 0 ? 1 : 0)); put(x, y + 1, 3); } }
+  if (kind === 'bat') for (const s of [-1, 1]) for (let j = 0; j < 12; j++) for (let i = 0; i < 6 - Math.floor(j / 2.4); i++) put(cx + s * (5 + i) + (s > 0 ? 0 : -1), y0 + 2 - j + 3, 3 + (s > 0 ? 1 : -1) + (i === 0 ? -1 : 0));
+  if (kind === 'hound') { for (const s of [-1, 1]) for (let j = 0; j < 11; j++) for (let i = 0; i < 4; i++) put(cx + s * (hx + i - 1) + (s < 0 ? -3 : 0), y0 + 4 + j, 2 + (s > 0 ? 1.4 : 0) - (j > 7 ? 1 : 0)); for (let j = 0; j < 9; j++) for (let i = -4; i <= 4; i++) if (Math.abs(i) < 5 - j * 0.15) put(cx + i, y0 + 11 + j, 3 + (i > 1 ? 1 : 0) + (j > 7 ? -1 : 0)); }
+  const ey = y0 + (kind === 'hound' ? 8 : 9);
+  for (const s of [-1, 1]) { T.rect(cx + s * 4 - 1, ey, 3, 2, at(Hl, 0)); T.px(cx + s * 4 + (s > 0 ? 0 : 0), ey + 1, at(Fl, 2)); T.px(cx + s * 4 - s, ey - 1, at(Hl, 1)); }
+  const my = y0 + (kind === 'hound' ? 17 : 15); if (kind !== 'ram') { T.rect(cx - 5, my, 11, 3, at(Hl, 0)); for (const i of [-4, -1, 2, 4]) { T.rect(cx + i, my, 1, 2, at(Hl, 6)); } if (kind === 'imp') { T.rect(cx - 6, my - 1, 2, 2, at(Hl, 0)); T.rect(cx + 5, my - 1, 2, 2, at(Hl, 0)); } } else { T.rect(cx - 3, my - 1, 7, 2, at(Hl, 0)); T.rect(cx - 2, my - 5, 2, 3, at(Hl, 1)); T.rect(cx + 1, my - 5, 2, 3, at(Hl, 1)); }
+  put(cx - 1, y0 + 12, 1); put(cx, y0 + 12, 1); }
+// 7. a buttressed wall where gargoyle corbels carry a blind arcade of the upper storey
+export function gargoyleCorbels() { const T = new Tx(240); ashlar(T, 0, 0, W, 240, Hl, 2, { seed: 31 });
+  const heads = ['hound', 'imp', 'bat', 'ram'], L = new Tx(240);
+  for (let k = 0; k < 4; k++) { const bx = k * 128, cx = bx + 64;
+    const o = roundArch(cx, 96, 46), oo = roundArch(cx, 96, 46, 0); inside(T, o, cx - 46, 20, cx + 46, 150, (x, y) => at(Dp, 1 + (y > 120 ? 0 : 0) + (x > cx + 30 ? 0 : 0)));
+    ashlar(T, cx - 46, 100, cx + 46, 150, Dp, 1, { seed: 41 + k }); inside(T, (x, y) => y < 100 && o(x, y), cx - 46, 20, cx + 46, 100, (x, y) => at(Dp, 1));
+    ring(T, 'round', cx, 96, 46, 7, 126, Hl, 3, { seed: 50 + k });
+    // slit lights below, shifted differently in each bay
+    const sx = cx - 40 + k * 16; for (let y = 160; y < 196; y++) { T.rect(sx - 2, y, 5, 1, at(Hl, 0)); } T.rect(sx - 1, 160, 3, 36, at(k % 2 ? Gl : Dp, k % 2 ? 1 : 0)); T.rect(sx - 4, 158, 9, 2, at(Hl, 4)); T.rect(sx - 4, 196, 9, 3, at(Hl, 4)); }
+  for (let k = 0; k < 4; k++) { const bx = k * 128;                                                                                                                      // buttresses (their centre lines are the springers)
+    const lc = (x0, w, y0, y1, b) => { for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) { const u = x / w; T.px(bx - w / 2 + x, y, at(Hl, b + (u < 0.15 ? -1 : u > 0.75 ? 1 : 0) + (u > 0.9 ? 0 : 0) + (y === y0 ? 1 : 0) - ((y - y0) % 8 === 7 ? 2 : 0))); } };
+    lc(0, 24, 100, 150, 3); lc(0, 30, 150, 200, 3); lc(0, 36, 200, 240, 3);
+    for (const [y, w1, w2] of [[148, 24, 30], [198, 30, 36]]) for (let j = 0; j < 5; j++) { for (let x = 0; x < w1 + j * (w2 - w1) / 5; x++) { const xx = bx - w1 / 2 - j * (w2 - w1) / 10 + x; T.px(xx, y + j, at(Hl, j === 0 ? 5 : j < 3 ? 4 : 2)); } } }
+  for (let k = 0; k < 4; k++) { const bx = k * 128; for (let j = 0; j < 16; j++) { const hw = 7 - Math.floor(j * 0.3); for (let i = -hw; i <= hw; i++) L.px(bx + i, 118 + j, at(Hl, 2.6 + (i > 2 ? 1 : 0) - (j > 11 ? 1 : 0))); } for (let j = 0; j < 6; j++) { for (let i = -10; i <= 10; i++) L.px(bx + i, 92 + j - 0, at(Hl, 4 - (j > 3 ? 1.5 : 0) + (i > 5 ? 0.5 : 0))); } gargFace(L, bx, 96, heads[k]); }
+  T.lay(L, { dx: -3, dy: 4, d: 2 });
+  cornice(T, 0, Hl, 3); plinth(T, 228, 240, Hl, 2, { slab: 40 }); sink(T, 0, 40, 2); sink(T, 200, 240, 1, false); return T; }
+
+// 8. three chimney breasts: a stone hood, a coppered hood, a carved overmantel; a fire in each, arms above
+export function chimneyBreasts() { const T = new Tx(240); ashlar(T, 0, 0, W, 240, Hl, 1, { seed: 61 });
+  const hearths = [[80, 0], [250, 1], [420, 2]], L = new Tx(240);
+  for (const [cx, k] of hearths) { const hw = 38, top = 190, fl = 234;
+    // the firebox: dark brick, logs, flames
+    T.rect(cx - hw, top, hw * 2, fl - top, at(Dp, 0)); bricks(T, cx - hw + 2, top + 4, cx + hw - 2, fl, Ir, 1, { bw: 12, bh: 6, seed: 4 + k }); for (let y = top + 6; y < fl; y++) for (let x = cx - hw + 2; x < cx + hw - 2; x++) { const d = Math.hypot((x - cx) / 34, (y - fl) / 40); if (d < 0.55) T.px(x, y, at(Fl, 1.2 + (0.55 - d) * 4)); }
+    T.rect(cx - 26, fl - 6, 52, 6, at(Wd, 1)); T.rect(cx - 22, fl - 10, 44, 4, at(Wd, 2)); T.rect(cx - 22, fl - 10, 44, 1, at(Wd, 4)); flame(T, cx - 10, fl - 10, 26, 6); flame(T, cx + 10, fl - 10, 20, 5); flame(T, cx, fl - 10, 32, 7); for (const s of [-1, 1]) { T.rect(cx + s * 30 - 1, fl - 16, 3, 16, at(Ir, 3)); T.rect(cx + s * 30 - 2, fl - 18, 5, 3, at(Ir, 4)); }
+    // jambs
+    for (const s of [-1, 1]) for (let y = top - 4; y < fl + 6; y++) for (let x = 0; x < 12; x++) { const xx = s < 0 ? cx - hw - 12 + x : cx + hw + x; T.px(xx, y, k === 2 ? at(Wd, 3 + (x > 8 ? 1 : x < 2 ? -1 : 0)) : at(Hl, 3 + (x > 8 ? 1 : x < 2 ? -1 : 0) - ((y - top) % 8 === 7 ? 2 : 0))); }
+    T.rect(cx - hw - 18, fl + 6 - 0, hw * 2 + 36, 6 - 0, at(Hl, 4)); T.rect(cx - hw - 18, fl + 6, hw * 2 + 36, 1, at(Hl, 6));
+    if (k === 0) { for (let j = 0; j < 8; j++) L.rect(cx - hw - 12 - j, top - 12 + j - 0, hw * 2 + 24 + j * 2, 1, at(Hl, 5 - j * 0.35)); L.rect(cx - hw - 14, top - 4, hw * 2 + 28, 8, at(Hl, 4)); L.rect(cx - hw - 14, top - 4, hw * 2 + 28, 1, at(Hl, 6));
+      for (let y = 100; y < top - 12; y++) { const t = (y - 100) / (top - 112), hwy = Math.round(26 + t * 30); for (let x = -hwy; x < hwy; x++) L.px(cx + x, y, at(Hl, 3 + (x > hwy - 7 ? 1 : x < -hwy + 5 ? -1 : 0) - ((y - 100) % 8 === 7 ? 2 : 0))); }
+      for (let y = 0; y < 100; y++) for (let x = -22; x < 22; x++) L.px(cx + x, y, at(Hl, 3 + (x > 14 ? 1 : x < -16 ? -1 : 0) - (y % 8 === 7 ? 2 : 0))); heater(L, cx, 122, 22, 28, CP, 2, { rim: Gd }); bell(L, cx, 130, Gd, 0); }
+    if (k === 1) { const f = (y) => 18 + Math.max(0, (y - 104)) * 0.75; for (let y = 0; y < top - 6; y++) { const hwy = y < 104 ? 10 : Math.round(f(y)); for (let x = -hwy; x < hwy; x++) { const u = (x + hwy) / (2 * hwy); L.px(cx + x, y, at(Bz, 2 + (u < 0.15 ? -1 : u > 0.7 ? 1.4 : u > 0.5 ? 0.6 : 0) + (y > top - 14 ? -0.4 : 0))); } }
+      for (const y of [30, 70, 108, 150]) { const hwy = y < 104 ? 12 : Math.round(f(y)) + 2; strap(L, cx - hwy, y, cx + hwy, y + 4, Ir, 2); for (const s of [-1, 1]) L.rect(cx + s * (hwy - 3), y + 1, 2, 2, at(Ir, 4)); } L.rect(cx - 62, top - 8, 124, 6, at(Ir, 3)); L.rect(cx - 62, top - 8, 124, 1, at(Ir, 5)); }
+    if (k === 2) { L.rect(cx - 56, top - 8, 112, 8, at(Hl, 5)); L.rect(cx - 56, top - 8, 112, 1, at(Hl, 7)); L.rect(cx - 52, top - 2, 104, 4, at(Hl, 2));
+      for (let y = 112; y < top - 8; y++) for (let x = -46; x < 46; x++) { const e = Math.min(x + 46, 45 - x, y - 112); L.px(cx + x, y, at(Wd, e < 2 ? (e === 0 ? 1 : 3) : 2 + (x > 30 ? 1 : 0))); }
+      for (const s of [-1, 1]) { shaft(L, cx + s * 36, 118, top - 10, 7, Wd, 3, { cap: 5, base: 4 }); } L.rect(cx - 50, 108, 100, 6, at(Wd, 4)); L.rect(cx - 50, 108, 100, 1, at(Wd, 5)); heater(L, cx, 128, 24, 30, Ir, 2, { rim: Gd, f: (i, j) => (Math.abs(i) < 2 || Math.abs(j - 12) < 2 ? [Gd, 3] : null) });
+      for (let y = 0; y < 108; y++) for (let x = -30; x < 30; x++) L.px(cx + x, y, at(Hl, 3 + (x > 22 ? 1 : x < -24 ? -1 : 0) - (y % 8 === 7 ? 2 : 0))); } }
+  T.lay(L, { dx: -3, dy: 3, d: 1 });
+  for (const [cx] of hearths) { pool(T, cx, 200, 80, 70, 3, { under: true }); pool(T, cx, 214, 40, 30, 2); }
+  plinth(T, 234, 240, Hl, 2); sink(T, 0, 40, 2); return T; }
+
+// 9. a long hall of pillars in three depths: fluted drums under a carved architrave, a red glow far down the hall
+export function pillarHall() { const T = new Tx(256); for (let y = 0; y < 256; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Dp, 1 + (y > 120 ? 0.4 : 0)));
+  ashlar(T, 0, 0, W, 256, Dp, 1, { seed: 71 }); for (let i = 0; i < 6; i++) { pool(T, 40 + i * 90, 190, 40, 60, 1, { up: 1 }); }
+  const row = (n, w, y0, y1, base, off, dep) => { const sp = W / n; for (let k = 0; k < n; k++) { const cx = Math.round(k * sp + off);
+    shaft(T, cx, y0, y1, w, Hl, base, { cap: Math.round(w * 0.45), base: Math.round(w * 0.4) }); for (let y = y0 + 8; y < y1 - 8; y++) for (let x = cx - w / 2 + 3; x < cx + w / 2 - 2; x += 5) if ((x - cx + w) % 5 === 0) T.px(x, y, at(Hl, base - 1 + (x > cx ? 0 : 0))); } 
+    beam(T, 0, y0 - 14, W, 14, Hl, base + 0.4); for (let x = 0; x < W; x += 16) { T.rect(x + 2, y0 - 11, 8, 8, at(Hl, base - 1)); T.rect(x + 3, y0 - 10, 6, 6, at(Hl, base)); if (dep === 0) bell(T, x + 6, y0 - 11, Gd, -2.4); } };
+  row(12, 12, 100, 214, 1, 8, 2); row(8, 18, 78, 226, 2, 24, 1);
+  for (const x of [20, 150, 280, 400]) { flame(T, x, 186, 5, 2); }
+  // far red glow low down the hall
+  pool(T, 256, 200, 90, 30, 2, { up: 1 });
+  const L = new Tx(256); const n = 4; for (let k = 0; k < n; k++) { const cx = k * 128 + 14, w = 30; shaft(L, cx, 54, 242, w, Hl, 3, { cap: 14, base: 12 }); for (let y = 70; y < 228; y++) for (const o of [-9, -3, 3, 9]) L.px(cx + o, y, at(Hl, o > 0 ? 3 : 2)); }
+  beam(L, 0, 36, W, 18, Hl, 3.4); for (let x = 0; x < W; x += 16) { L.rect(x + 3, 40, 10, 10, at(Hl, 2)); L.rect(x + 4, 41, 8, 8, at(Hl, 3)); if ((x >> 4) % 4 === 1) bell(L, x + 8, 41, Gd, -1); }
+  for (let k = 0; k < n; k++) { const cx = k * 128 + 14; torch(L, cx + 70, 110, { h: 9 }); }
+  T.lay(L, { dx: -3, dy: 3, d: 1 }); for (let k = 0; k < n; k++) pool(T, k * 128 + 84, 120, 44, 56, 3);
+  plinth(T, 244, 256, Hl, 2, { slab: 48 }); sink(T, 0, 40, 2); return T; }
+
+// 10. a two-storey timber gallery: posts, knee braces, a jettied walk with three kinds of rail, doors off it, eaves over
+export function timberGallery() { const T = new Tx(240); ashlar(T, 0, 40, W, 240, Hl, 1, { seed: 81 }); planksH(T, 0, 0, W, 40, Dp, 0, { ph: 8, seed: 7 });
+  const L = new Tx(240); for (let x = 0; x < W; x += 16) brace(L, x + 4, 40, x + 8, 14, 4, Wd, 1);
+  beam(L, 0, 36, W, 6, Wd, 3);
+  for (let k = 0; k < 2; k++) { const cx = 70 + k * 256, win = k === 0;                                                                                                    // doors off the walk
+    if (win) { const o = segArch(cx, 74, 20, 10); inside(L, segArch(cx, 74, 20, 10, 5), cx - 26, 56, cx + 26, 112, (x, y) => (o(x, y) ? at(Wd, 2 + (x > cx + 6 ? 1 : 0)) : at(Wd, 4))); for (let y = 76; y < 110; y++) if ((y - 76) % 8 === 0) for (let x = cx - 20; x < cx + 20; x++) L.px(x, y, at(Wd, 1)); L.rect(cx + 10, 92, 3, 3, at(Ir, 4)); }
+    else { const o = lancet(cx, 72, 10), oo = lancet(cx, 72, 10, 4); inside(L, oo, cx - 15, 40, cx + 15, 112, (x, y) => (o(x, y) ? at(Dp, 0) : at(Hl, 4))); quarry(L, o, cx - 10, 60, cx + 10, 100, Gl, 2, { seed: 4 }); } }
+  for (let k = 0; k < 8; k++) { const px = k * 64 + 12; post(L, px - 4, 40, 112, 10, Wd, 3); L.rect(px - 6, 38, 14, 3, at(Wd, 4)); }
+  for (let k = 0; k < 8; k++) { const px = k * 64 + 12, t = k >> 1;
+    if (t % 3 === 0) for (let x = px + 8; x < px + 56; x += 8) { L.rect(x + 1, 80, 3, 32, at(Wd, 3)); L.rect(x, 90, 5, 8, at(Wd, 3)); L.rect(x + 3, 90, 2, 8, at(Wd, 4)); L.rect(x, 90, 1, 8, at(Wd, 1)); }
+    else if (t % 3 === 1) for (let x = px + 8; x < px + 56; x += 12) { L.rect(x + 1, 80, 3, 32, at(Wd, 2)); brace(L, x + 2, 82, x + 14, 110, 2, Wd, 2); }
+    else for (let x = px + 8; x < px + 56; x += 6) L.rect(x, 80, 3, 32, at(Wd, 3 - (x % 12 ? 0 : 1)));
+    beam(L, px + 6, 74, px + 58, 6, Wd, 4); beam(L, px + 6, 110, px + 58, 5, Wd, 2); }
+  beam(L, 0, 114, W, 16, Wd, 3, { s: 3 }); for (let x = 0; x < W; x += 8) L.rect(x + 1, 118, 4, 8, at(Wd, 2)); beam(L, 0, 130, W, 3, Wd, 1);
+  for (let k = 0; k < 8; k++) { const px = k * 64 + 12; post(L, px - 4, 133, 232, 10, Wd, 3); L.rect(px - 6, 232, 14, 8, at(Hl, 3)); L.rect(px - 6, 232, 14, 2, at(Hl, 5)); for (const s of [-1, 1]) { const pts = []; for (let a = 0; a <= 1.001; a += 0.04) { const t = a * Math.PI / 2; pts.push([px + 1 + s * (6 + 22 * (1 - Math.cos(t))), 164 - 30 * Math.sin(t)]); } stroke(L, pts, 4, Wd, 2.4); } }
+  chainV(L, 32, 133, 168, Ir, 3); lamp(L, 32, 176, { len: 8 }); chainV(L, 288, 133, 180, Ir, 3); lamp(L, 288, 188, { len: 8 }); drape(L, 160 - 10, 134, 20, 66, CP, 2, { rod: true, trim: true, hem: 'swallow', tail: 7, seed: 2 });
+  T.lay(L, { dx: -3, dy: 3, d: 1 }); pool(T, 32, 184, 44, 50, 3); pool(T, 288, 196, 44, 50, 3); plinth(T, 232, 240, Hl, 1); sink(T, 0, 36, 2); return T; }
