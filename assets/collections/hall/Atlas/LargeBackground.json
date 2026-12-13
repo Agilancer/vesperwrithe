@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "fracture-gallery-1": {
+      "x": 1379,
+      "y": 0,
+      "w": 274,
+      "h": 291,
+      "ox": 137,
+      "oy": 291,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "fracture-pavilion-2": {
+      "x": 203,
+      "y": 596,
+      "w": 294,
+      "h": 265,
+      "ox": 147,
+      "oy": 265,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "fracture-crossing-3": {
+      "x": 263,
+      "y": 866,
+      "w": 262,
+      "h": 224,
+      "ox": 131,
+      "oy": 224,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "fracture-tower-4": {
+      "x": 813,
+      "y": 305,
+      "w": 294,
+      "h": 276,
+      "ox": 147,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "fracture-court-5": {
+      "x": 498,
+      "y": 596,
+      "w": 240,
+      "h": 262,
+      "ox": 120,
+      "oy": 262,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "fracture-gallery-6": {
+      "x": 1024,
+      "y": 866,
+      "w": 294,
+      "h": 196,
+      "ox": 147,
+      "oy": 196,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "fracture-pavilion-7": {
+      "x": 865,
+      "y": 0,
+      "w": 218,
+      "h": 295,
+      "ox": 109,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "fracture-crossing-8": {
+      "x": 1034,
+      "y": 596,
+      "w": 294,
+      "h": 238,
+      "ox": 147,
+      "oy": 238,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "fracture-tower-9": {
+      "x": 0,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "fracture-court-10": {
+      "x": 1084,
+      "y": 0,
+      "w": 294,
+      "h": 292,
+      "ox": 147,
+      "oy": 292,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "fracture-gallery-11": {
+      "x": 0,
+      "y": 866,
+      "w": 262,
+      "h": 227,
+      "ox": 131,
+      "oy": 227,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "fracture-pavilion-12": {
+      "x": 739,
+      "y": 596,
+      "w": 294,
+      "h": 251,
+      "ox": 147,
+      "oy": 251,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "fracture-crossing-13": {
+      "x": 1108,
+      "y": 305,
+      "w": 240,
+      "h": 276,
+      "ox": 120,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "fracture-tower-14": {
+      "x": 1624,
+      "y": 596,
+      "w": 294,
+      "h": 230,
+      "ox": 147,
+      "oy": 230,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "fracture-court-15": {
+      "x": 821,
+      "y": 866,
+      "w": 202,
+      "h": 206,
+      "ox": 101,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "fracture-gallery-16": {
+      "x": 570,
+      "y": 0,
+      "w": 294,
+      "h": 296,
+      "ox": 147,
+      "oy": 296,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "fracture-pavilion-17": {
+      "x": 275,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "fracture-crossing-18": {
+      "x": 1329,
+      "y": 596,
+      "w": 294,
+      "h": 234,
+      "ox": 147,
+      "oy": 234,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "fracture-tower-19": {
+      "x": 550,
+      "y": 305,
+      "w": 262,
+      "h": 277,
+      "ox": 131,
+      "oy": 277,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "fracture-court-20": {
+      "x": 526,
+      "y": 866,
+      "w": 294,
+      "h": 220,
+      "ox": 147,
+      "oy": 220,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "fracture-gallery-21": {
+      "x": 1349,
+      "y": 305,
+      "w": 240,
+      "h": 276,
+      "ox": 120,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "fracture-pavilion-22": {
+      "x": 1590,
+      "y": 305,
+      "w": 294,
+      "h": 276,
+      "ox": 147,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "fracture-crossing-23": {
+      "x": 0,
+      "y": 596,
+      "w": 202,
+      "h": 269,
+      "ox": 101,
+      "oy": 269,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "fracture-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 304,
+      "ox": 147,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "fracture-court-25": {
+      "x": 295,
+      "y": 0,
+      "w": 274,
+      "h": 304,
+      "ox": 137,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "vespers-gallery-1": {
+      "x": 241,
+      "y": 305,
+      "w": 218,
+      "h": 289,
+      "ox": 109,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "vespers-pavilion-2": {
+      "x": 1273,
+      "y": 596,
+      "w": 294,
+      "h": 237,
+      "ox": 147,
+      "oy": 237,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "vespers-crossing-3": {
+      "x": 215,
+      "y": 852,
+      "w": 214,
+      "h": 210,
+      "ox": 107,
+      "oy": 210,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "vespers-tower-4": {
+      "x": 460,
+      "y": 305,
+      "w": 294,
+      "h": 285,
+      "ox": 147,
+      "oy": 285,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "vespers-court-5": {
+      "x": 1050,
+      "y": 305,
+      "w": 240,
+      "h": 276,
+      "ox": 120,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "vespers-gallery-6": {
+      "x": 978,
+      "y": 596,
+      "w": 294,
+      "h": 238,
+      "ox": 147,
+      "oy": 238,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "vespers-pavilion-7": {
+      "x": 1323,
+      "y": 0,
+      "w": 272,
+      "h": 292,
+      "ox": 136,
+      "oy": 292,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "vespers-crossing-8": {
+      "x": 725,
+      "y": 852,
+      "w": 294,
+      "h": 196,
+      "ox": 147,
+      "oy": 196,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "vespers-tower-9": {
+      "x": 0,
+      "y": 596,
+      "w": 204,
+      "h": 255,
+      "ox": 102,
+      "oy": 255,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "vespers-court-10": {
+      "x": 1596,
+      "y": 0,
+      "w": 294,
+      "h": 290,
+      "ox": 147,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "vespers-gallery-11": {
+      "x": 0,
+      "y": 852,
+      "w": 214,
+      "h": 213,
+      "ox": 107,
+      "oy": 213,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "vespers-pavilion-12": {
+      "x": 410,
+      "y": 596,
+      "w": 294,
+      "h": 251,
+      "ox": 147,
+      "oy": 251,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "vespers-crossing-13": {
+      "x": 787,
+      "y": 0,
+      "w": 240,
+      "h": 296,
+      "ox": 120,
+      "oy": 296,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "vespers-tower-14": {
+      "x": 1291,
+      "y": 305,
+      "w": 294,
+      "h": 272,
+      "ox": 147,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "vespers-court-15": {
+      "x": 705,
+      "y": 596,
+      "w": 272,
+      "h": 241,
+      "ox": 136,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "vespers-gallery-16": {
+      "x": 1028,
+      "y": 0,
+      "w": 294,
+      "h": 296,
+      "ox": 147,
+      "oy": 296,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "vespers-pavilion-17": {
+      "x": 205,
+      "y": 596,
+      "w": 204,
+      "h": 255,
+      "ox": 102,
+      "oy": 255,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "vespers-crossing-18": {
+      "x": 430,
+      "y": 852,
+      "w": 294,
+      "h": 206,
+      "ox": 147,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "vespers-tower-19": {
+      "x": 568,
+      "y": 0,
+      "w": 218,
+      "h": 297,
+      "ox": 109,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "vespers-court-20": {
+      "x": 1568,
+      "y": 596,
+      "w": 294,
+      "h": 220,
+      "ox": 147,
+      "oy": 220,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "vespers-gallery-21": {
+      "x": 0,
+      "y": 305,
+      "w": 240,
+      "h": 290,
+      "ox": 120,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "vespers-pavilion-22": {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 304,
+      "ox": 147,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "vespers-crossing-23": {
+      "x": 295,
+      "y": 0,
+      "w": 272,
+      "h": 304,
+      "ox": 136,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "vespers-tower-24": {
+      "x": 755,
+      "y": 305,
+      "w": 294,
+      "h": 278,
+      "ox": 147,
+      "oy": 278,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "vespers-court-25": {
+      "x": 1586,
+      "y": 305,
+      "w": 218,
+      "h": 270,
+      "ox": 109,
+      "oy": 270,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

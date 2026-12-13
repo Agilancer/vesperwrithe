@@ -16,5 +16,9 @@
     "1ff"
   ],
   "profile": "5 6 7 8 8 7 6 5",
-  "detail": "Pin pale shrouds under the grave marker and carve the recesses a step darker than bone."
+  "detail": "Pin pale shrouds under the grave marker and carve the recesses a step darker than bone.",
+  "family": "crypt",
+  "surfaces": "ashlar slabs flags brick/earth rubble cobbles/stone slate/stone salt render seep bedrock grille/iron staves/wood boards/bark curtain/shroud plate/iron tiles shards/stone loam/earth water/water",
+  "revision": "bone-soil",
+  "focus": "cobbles"
 }

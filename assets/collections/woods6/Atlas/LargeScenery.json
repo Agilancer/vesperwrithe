@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "thorn-gallery-1": {
+      "x": 578,
+      "y": 0,
+      "w": 299,
+      "h": 183,
+      "ox": 149,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-pavilion-2": {
+      "x": 1461,
+      "y": 362,
+      "w": 296,
+      "h": 151,
+      "ox": 148,
+      "oy": 151,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-crossing-3": {
+      "x": 1179,
+      "y": 186,
+      "w": 290,
+      "h": 164,
+      "ox": 145,
+      "oy": 164,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-tower-4": {
+      "x": 588,
+      "y": 186,
+      "w": 293,
+      "h": 170,
+      "ox": 146,
+      "oy": 170,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-court-5": {
+      "x": 590,
+      "y": 520,
+      "w": 291,
+      "h": 142,
+      "ox": 145,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-gallery-6": {
+      "x": 878,
+      "y": 0,
+      "w": 291,
+      "h": 183,
+      "ox": 145,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-pavilion-7": {
+      "x": 0,
+      "y": 362,
+      "w": 292,
+      "h": 157,
+      "ox": 146,
+      "oy": 157,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-crossing-8": {
+      "x": 0,
+      "y": 667,
+      "w": 293,
+      "h": 119,
+      "ox": 146,
+      "oy": 119,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-tower-9": {
+      "x": 293,
+      "y": 362,
+      "w": 295,
+      "h": 156,
+      "ox": 147,
+      "oy": 156,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-court-10": {
+      "x": 1173,
+      "y": 362,
+      "w": 287,
+      "h": 153,
+      "ox": 143,
+      "oy": 153,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-gallery-11": {
+      "x": 1470,
+      "y": 186,
+      "w": 288,
+      "h": 162,
+      "ox": 144,
+      "oy": 162,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-pavilion-12": {
+      "x": 293,
+      "y": 186,
+      "w": 294,
+      "h": 173,
+      "ox": 147,
+      "oy": 173,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-crossing-13": {
+      "x": 882,
+      "y": 520,
+      "w": 292,
+      "h": 142,
+      "ox": 146,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-tower-14": {
+      "x": 1464,
+      "y": 0,
+      "w": 291,
+      "h": 177,
+      "ox": 145,
+      "oy": 177,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-court-15": {
+      "x": 589,
+      "y": 362,
+      "w": 291,
+      "h": 156,
+      "ox": 145,
+      "oy": 156,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-gallery-16": {
+      "x": 1175,
+      "y": 520,
+      "w": 292,
+      "h": 142,
+      "ox": 146,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-pavilion-17": {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 185,
+      "ox": 145,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-crossing-18": {
+      "x": 0,
+      "y": 520,
+      "w": 294,
+      "h": 146,
+      "ox": 147,
+      "oy": 146,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-tower-19": {
+      "x": 1468,
+      "y": 520,
+      "w": 294,
+      "h": 135,
+      "ox": 147,
+      "oy": 135,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-court-20": {
+      "x": 0,
+      "y": 186,
+      "w": 292,
+      "h": 175,
+      "ox": 146,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-gallery-21": {
+      "x": 295,
+      "y": 520,
+      "w": 294,
+      "h": 143,
+      "ox": 147,
+      "oy": 143,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-pavilion-22": {
+      "x": 1170,
+      "y": 0,
+      "w": 293,
+      "h": 180,
+      "ox": 146,
+      "oy": 180,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-crossing-23": {
+      "x": 881,
+      "y": 362,
+      "w": 291,
+      "h": 155,
+      "ox": 145,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-tower-24": {
+      "x": 882,
+      "y": 186,
+      "w": 296,
+      "h": 169,
+      "ox": 148,
+      "oy": 169,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-court-25": {
+      "x": 291,
+      "y": 0,
+      "w": 286,
+      "h": 185,
+      "ox": 143,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

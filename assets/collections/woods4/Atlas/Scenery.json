@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "noose-plinth-1": {
+      "x": 196,
+      "y": 253,
+      "w": 89,
+      "h": 92,
+      "ox": 44,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-stall-2": {
+      "x": 189,
+      "y": 0,
+      "w": 87,
+      "h": 132,
+      "ox": 43,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-frame-3": {
+      "x": 1825,
+      "y": 0,
+      "w": 86,
+      "h": 116,
+      "ox": 43,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-cart-4": {
+      "x": 135,
+      "y": 137,
+      "w": 86,
+      "h": 111,
+      "ox": 43,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-alcove-5": {
+      "x": 782,
+      "y": 137,
+      "w": 86,
+      "h": 109,
+      "ox": 43,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-steps-6": {
+      "x": 286,
+      "y": 253,
+      "w": 125,
+      "h": 84,
+      "ox": 62,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-shrine-7": {
+      "x": 621,
+      "y": 0,
+      "w": 105,
+      "h": 124,
+      "ox": 52,
+      "oy": 124,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-bench-8": {
+      "x": 503,
+      "y": 253,
+      "w": 104,
+      "h": 64,
+      "ox": 52,
+      "oy": 64,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-cache-9": {
+      "x": 412,
+      "y": 253,
+      "w": 90,
+      "h": 80,
+      "ox": 45,
+      "oy": 80,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-marker-10": {
+      "x": 1258,
+      "y": 0,
+      "w": 83,
+      "h": 117,
+      "ox": 41,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-plinth-11": {
+      "x": 0,
+      "y": 137,
+      "w": 134,
+      "h": 115,
+      "ox": 67,
+      "oy": 115,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-stall-12": {
+      "x": 277,
+      "y": 0,
+      "w": 125,
+      "h": 132,
+      "ox": 62,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-frame-13": {
+      "x": 1342,
+      "y": 0,
+      "w": 142,
+      "h": 117,
+      "ox": 71,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-cart-14": {
+      "x": 1185,
+      "y": 137,
+      "w": 151,
+      "h": 94,
+      "ox": 75,
+      "oy": 94,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-alcove-15": {
+      "x": 222,
+      "y": 137,
+      "w": 148,
+      "h": 111,
+      "ox": 74,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-steps-16": {
+      "x": 1009,
+      "y": 137,
+      "w": 175,
+      "h": 95,
+      "ox": 87,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-shrine-17": {
+      "x": 727,
+      "y": 0,
+      "w": 136,
+      "h": 124,
+      "ox": 68,
+      "oy": 124,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-bench-18": {
+      "x": 1337,
+      "y": 137,
+      "w": 127,
+      "h": 94,
+      "ox": 63,
+      "oy": 94,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-cache-19": {
+      "x": 869,
+      "y": 137,
+      "w": 139,
+      "h": 96,
+      "ox": 69,
+      "oy": 96,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-marker-20": {
+      "x": 1485,
+      "y": 0,
+      "w": 133,
+      "h": 117,
+      "ox": 66,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-plinth-21": {
+      "x": 0,
+      "y": 0,
+      "w": 188,
+      "h": 136,
+      "ox": 94,
+      "oy": 136,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-stall-22": {
+      "x": 403,
+      "y": 0,
+      "w": 217,
+      "h": 132,
+      "ox": 108,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-frame-23": {
+      "x": 1047,
+      "y": 0,
+      "w": 210,
+      "h": 119,
+      "ox": 105,
+      "oy": 119,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-cart-24": {
+      "x": 371,
+      "y": 137,
+      "w": 211,
+      "h": 111,
+      "ox": 105,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-alcove-25": {
+      "x": 583,
+      "y": 137,
+      "w": 198,
+      "h": 110,
+      "ox": 99,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-steps-26": {
+      "x": 1465,
+      "y": 137,
+      "w": 190,
+      "h": 94,
+      "ox": 95,
+      "oy": 94,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-shrine-27": {
+      "x": 864,
+      "y": 0,
+      "w": 182,
+      "h": 123,
+      "ox": 91,
+      "oy": 123,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-bench-28": {
+      "x": 1656,
+      "y": 137,
+      "w": 196,
+      "h": 94,
+      "ox": 98,
+      "oy": 94,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-cache-29": {
+      "x": 0,
+      "y": 253,
+      "w": 195,
+      "h": 93,
+      "ox": 97,
+      "oy": 93,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-marker-30": {
+      "x": 1619,
+      "y": 0,
+      "w": 205,
+      "h": 117,
+      "ox": 102,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

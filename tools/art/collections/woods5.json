@@ -16,5 +16,9 @@
     "010"
   ],
   "profile": "2 4 5 3 6 8 7 5",
-  "detail": "Layer yew boughs above pale wet stones. Keep lichen off the brightest edge of the ford."
+  "detail": "Layer yew boughs above pale wet stones. Keep lichen off the brightest edge of the ford.",
+  "family": "wild",
+  "surfaces": "roots/earth loam/stone leaves/grass thicket/jade bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/bark sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
+  "revision": "yew-spray",
+  "focus": "thicket"
 }

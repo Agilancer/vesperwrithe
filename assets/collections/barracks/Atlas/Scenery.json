@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "chevron-plinth-1": {
+      "x": 915,
+      "y": 0,
+      "w": 69,
+      "h": 112,
+      "ox": 34,
+      "oy": 112,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 132,
+      "ox": 48,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-frame-3": {
+      "x": 985,
+      "y": 0,
+      "w": 71,
+      "h": 111,
+      "ox": 35,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-cart-4": {
+      "x": 1652,
+      "y": 0,
+      "w": 91,
+      "h": 105,
+      "ox": 45,
+      "oy": 105,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-alcove-5": {
+      "x": 172,
+      "y": 133,
+      "w": 81,
+      "h": 104,
+      "ox": 40,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-steps-6": {
+      "x": 496,
+      "y": 133,
+      "w": 120,
+      "h": 102,
+      "ox": 60,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-shrine-7": {
+      "x": 601,
+      "y": 0,
+      "w": 91,
+      "h": 117,
+      "ox": 45,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-bench-8": {
+      "x": 1145,
+      "y": 133,
+      "w": 96,
+      "h": 95,
+      "ox": 48,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-cache-9": {
+      "x": 617,
+      "y": 133,
+      "w": 88,
+      "h": 102,
+      "ox": 44,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-marker-10": {
+      "x": 1481,
+      "y": 0,
+      "w": 77,
+      "h": 110,
+      "ox": 38,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-plinth-11": {
+      "x": 514,
+      "y": 0,
+      "w": 86,
+      "h": 119,
+      "ox": 43,
+      "oy": 119,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-stall-12": {
+      "x": 98,
+      "y": 0,
+      "w": 94,
+      "h": 132,
+      "ox": 47,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-frame-13": {
+      "x": 1057,
+      "y": 0,
+      "w": 94,
+      "h": 111,
+      "ox": 47,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-cart-14": {
+      "x": 1744,
+      "y": 0,
+      "w": 107,
+      "h": 105,
+      "ox": 53,
+      "oy": 105,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-alcove-15": {
+      "x": 254,
+      "y": 133,
+      "w": 104,
+      "h": 104,
+      "ox": 52,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-steps-16": {
+      "x": 706,
+      "y": 133,
+      "w": 130,
+      "h": 102,
+      "ox": 65,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-shrine-17": {
+      "x": 693,
+      "y": 0,
+      "w": 74,
+      "h": 117,
+      "ox": 37,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-bench-18": {
+      "x": 1394,
+      "y": 133,
+      "w": 84,
+      "h": 81,
+      "ox": 42,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-cache-19": {
+      "x": 1479,
+      "y": 133,
+      "w": 84,
+      "h": 80,
+      "ox": 42,
+      "oy": 80,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-marker-20": {
+      "x": 1559,
+      "y": 0,
+      "w": 92,
+      "h": 110,
+      "ox": 46,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-plinth-21": {
+      "x": 355,
+      "y": 0,
+      "w": 158,
+      "h": 128,
+      "ox": 79,
+      "oy": 128,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-stall-22": {
+      "x": 193,
+      "y": 0,
+      "w": 161,
+      "h": 132,
+      "ox": 80,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-frame-23": {
+      "x": 1152,
+      "y": 0,
+      "w": 166,
+      "h": 111,
+      "ox": 83,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-cart-24": {
+      "x": 0,
+      "y": 133,
+      "w": 171,
+      "h": 105,
+      "ox": 85,
+      "oy": 105,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-alcove-25": {
+      "x": 359,
+      "y": 133,
+      "w": 136,
+      "h": 104,
+      "ox": 68,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-steps-26": {
+      "x": 837,
+      "y": 133,
+      "w": 148,
+      "h": 102,
+      "ox": 74,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-shrine-27": {
+      "x": 768,
+      "y": 0,
+      "w": 146,
+      "h": 117,
+      "ox": 73,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-bench-28": {
+      "x": 1242,
+      "y": 133,
+      "w": 151,
+      "h": 95,
+      "ox": 75,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-cache-29": {
+      "x": 986,
+      "y": 133,
+      "w": 158,
+      "h": 102,
+      "ox": 79,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "chevron-marker-30": {
+      "x": 1319,
+      "y": 0,
+      "w": 161,
+      "h": 111,
+      "ox": 80,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "polaris-gallery-1": {
+      "x": 251,
+      "y": 305,
+      "w": 218,
+      "h": 285,
+      "ox": 109,
+      "oy": 285,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "polaris-pavilion-2": {
+      "x": 1263,
+      "y": 305,
+      "w": 294,
+      "h": 256,
+      "ox": 147,
+      "oy": 256,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "polaris-crossing-3": {
+      "x": 761,
+      "y": 848,
+      "w": 250,
+      "h": 196,
+      "ox": 125,
+      "oy": 196,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "polaris-tower-4": {
+      "x": 765,
+      "y": 305,
+      "w": 282,
+      "h": 273,
+      "ox": 141,
+      "oy": 273,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "polaris-court-5": {
+      "x": 743,
+      "y": 0,
+      "w": 228,
+      "h": 290,
+      "ox": 114,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "polaris-gallery-6": {
+      "x": 0,
+      "y": 848,
+      "w": 294,
+      "h": 201,
+      "ox": 147,
+      "oy": 201,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "polaris-pavilion-7": {
+      "x": 229,
+      "y": 0,
+      "w": 218,
+      "h": 297,
+      "ox": 109,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "polaris-crossing-8": {
+      "x": 1012,
+      "y": 848,
+      "w": 282,
+      "h": 187,
+      "ox": 141,
+      "oy": 187,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "polaris-tower-9": {
+      "x": 1558,
+      "y": 305,
+      "w": 192,
+      "h": 255,
+      "ox": 96,
+      "oy": 255,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "polaris-court-10": {
+      "x": 448,
+      "y": 0,
+      "w": 294,
+      "h": 291,
+      "ox": 147,
+      "oy": 291,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "polaris-gallery-11": {
+      "x": 295,
+      "y": 848,
+      "w": 250,
+      "h": 199,
+      "ox": 125,
+      "oy": 199,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "polaris-pavilion-12": {
+      "x": 476,
+      "y": 592,
+      "w": 282,
+      "h": 242,
+      "ox": 141,
+      "oy": 242,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "polaris-crossing-13": {
+      "x": 972,
+      "y": 0,
+      "w": 228,
+      "h": 290,
+      "ox": 114,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "polaris-tower-14": {
+      "x": 759,
+      "y": 592,
+      "w": 294,
+      "h": 235,
+      "ox": 147,
+      "oy": 235,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "polaris-court-15": {
+      "x": 546,
+      "y": 848,
+      "w": 214,
+      "h": 199,
+      "ox": 107,
+      "oy": 199,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "polaris-gallery-16": {
+      "x": 1201,
+      "y": 0,
+      "w": 282,
+      "h": 288,
+      "ox": 141,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "polaris-pavilion-17": {
+      "x": 0,
+      "y": 592,
+      "w": 192,
+      "h": 255,
+      "ox": 96,
+      "oy": 255,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "polaris-crossing-18": {
+      "x": 1054,
+      "y": 592,
+      "w": 294,
+      "h": 225,
+      "ox": 147,
+      "oy": 225,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "polaris-tower-19": {
+      "x": 0,
+      "y": 305,
+      "w": 250,
+      "h": 286,
+      "ox": 125,
+      "oy": 286,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "polaris-court-20": {
+      "x": 1349,
+      "y": 592,
+      "w": 282,
+      "h": 211,
+      "ox": 141,
+      "oy": 211,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "polaris-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 304,
+      "ox": 114,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "polaris-pavilion-22": {
+      "x": 470,
+      "y": 305,
+      "w": 294,
+      "h": 284,
+      "ox": 147,
+      "oy": 284,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "polaris-crossing-23": {
+      "x": 1048,
+      "y": 305,
+      "w": 214,
+      "h": 262,
+      "ox": 107,
+      "oy": 262,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "polaris-tower-24": {
+      "x": 193,
+      "y": 592,
+      "w": 282,
+      "h": 253,
+      "ox": 141,
+      "oy": 253,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "polaris-court-25": {
+      "x": 1484,
+      "y": 0,
+      "w": 218,
+      "h": 288,
+      "ox": 109,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "quill-plinth-1": {
+      "x": 1106,
+      "y": 133,
+      "w": 73,
+      "h": 66,
+      "ox": 36,
+      "oy": 66,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 71,
+      "h": 132,
+      "ox": 35,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-frame-3": {
+      "x": 1025,
+      "y": 0,
+      "w": 66,
+      "h": 110,
+      "ox": 33,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-cart-4": {
+      "x": 865,
+      "y": 133,
+      "w": 86,
+      "h": 80,
+      "ox": 43,
+      "oy": 80,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-alcove-5": {
+      "x": 1620,
+      "y": 0,
+      "w": 76,
+      "h": 103,
+      "ox": 38,
+      "oy": 103,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-steps-6": {
+      "x": 1797,
+      "y": 0,
+      "w": 115,
+      "h": 96,
+      "ox": 57,
+      "oy": 96,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-shrine-7": {
+      "x": 461,
+      "y": 0,
+      "w": 86,
+      "h": 116,
+      "ox": 43,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-bench-8": {
+      "x": 952,
+      "y": 133,
+      "w": 91,
+      "h": 75,
+      "ox": 45,
+      "oy": 75,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-cache-9": {
+      "x": 1044,
+      "y": 133,
+      "w": 61,
+      "h": 75,
+      "ox": 30,
+      "oy": 75,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-marker-10": {
+      "x": 1336,
+      "y": 0,
+      "w": 61,
+      "h": 109,
+      "ox": 30,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-plinth-11": {
+      "x": 626,
+      "y": 0,
+      "w": 79,
+      "h": 112,
+      "ox": 39,
+      "oy": 112,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-stall-12": {
+      "x": 72,
+      "y": 0,
+      "w": 89,
+      "h": 132,
+      "ox": 44,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-frame-13": {
+      "x": 1092,
+      "y": 0,
+      "w": 91,
+      "h": 110,
+      "ox": 45,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-cart-14": {
+      "x": 221,
+      "y": 133,
+      "w": 102,
+      "h": 91,
+      "ox": 51,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-alcove-15": {
+      "x": 1697,
+      "y": 0,
+      "w": 99,
+      "h": 103,
+      "ox": 49,
+      "oy": 103,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-steps-16": {
+      "x": 1180,
+      "y": 133,
+      "w": 125,
+      "h": 64,
+      "ox": 62,
+      "oy": 64,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-shrine-17": {
+      "x": 548,
+      "y": 0,
+      "w": 77,
+      "h": 116,
+      "ox": 38,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-bench-18": {
+      "x": 324,
+      "y": 133,
+      "w": 74,
+      "h": 90,
+      "ox": 37,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-cache-19": {
+      "x": 141,
+      "y": 133,
+      "w": 79,
+      "h": 95,
+      "ox": 39,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-marker-20": {
+      "x": 1398,
+      "y": 0,
+      "w": 84,
+      "h": 109,
+      "ox": 42,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-plinth-21": {
+      "x": 1184,
+      "y": 0,
+      "w": 151,
+      "h": 110,
+      "ox": 75,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-stall-22": {
+      "x": 162,
+      "y": 0,
+      "w": 156,
+      "h": 132,
+      "ox": 78,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-frame-23": {
+      "x": 706,
+      "y": 0,
+      "w": 161,
+      "h": 111,
+      "ox": 80,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-cart-24": {
+      "x": 546,
+      "y": 133,
+      "w": 166,
+      "h": 86,
+      "ox": 83,
+      "oy": 86,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-alcove-25": {
+      "x": 1483,
+      "y": 0,
+      "w": 136,
+      "h": 104,
+      "ox": 68,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-steps-26": {
+      "x": 0,
+      "y": 133,
+      "w": 140,
+      "h": 96,
+      "ox": 70,
+      "oy": 96,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-shrine-27": {
+      "x": 319,
+      "y": 0,
+      "w": 141,
+      "h": 117,
+      "ox": 70,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-bench-28": {
+      "x": 399,
+      "y": 133,
+      "w": 146,
+      "h": 88,
+      "ox": 73,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-cache-29": {
+      "x": 713,
+      "y": 133,
+      "w": 151,
+      "h": 86,
+      "ox": 75,
+      "oy": 86,
+      "at": "floor",
+      "depth": 1
+    },
+    "quill-marker-30": {
+      "x": 868,
+      "y": 0,
+      "w": 156,
+      "h": 111,
+      "ox": 78,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "polaris-plinth-1": {
+      "x": 1448,
+      "y": 0,
+      "w": 67,
+      "h": 107,
+      "ox": 33,
+      "oy": 107,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 81,
+      "h": 132,
+      "ox": 40,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-frame-3": {
+      "x": 648,
+      "y": 0,
+      "w": 86,
+      "h": 111,
+      "ox": 43,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-cart-4": {
+      "x": 903,
+      "y": 133,
+      "w": 81,
+      "h": 74,
+      "ox": 40,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-alcove-5": {
+      "x": 1516,
+      "y": 0,
+      "w": 76,
+      "h": 104,
+      "ox": 38,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-steps-6": {
+      "x": 478,
+      "y": 133,
+      "w": 130,
+      "h": 79,
+      "ox": 65,
+      "oy": 79,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-shrine-7": {
+      "x": 339,
+      "y": 0,
+      "w": 71,
+      "h": 117,
+      "ox": 35,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-bench-8": {
+      "x": 1266,
+      "y": 133,
+      "w": 66,
+      "h": 64,
+      "ox": 33,
+      "oy": 64,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-cache-9": {
+      "x": 985,
+      "y": 133,
+      "w": 61,
+      "h": 74,
+      "ox": 30,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-marker-10": {
+      "x": 1144,
+      "y": 0,
+      "w": 71,
+      "h": 109,
+      "ox": 35,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-plinth-11": {
+      "x": 1815,
+      "y": 0,
+      "w": 99,
+      "h": 94,
+      "ox": 49,
+      "oy": 94,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-stall-12": {
+      "x": 82,
+      "y": 0,
+      "w": 84,
+      "h": 132,
+      "ox": 42,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-frame-13": {
+      "x": 735,
+      "y": 0,
+      "w": 89,
+      "h": 111,
+      "ox": 44,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-cart-14": {
+      "x": 1148,
+      "y": 133,
+      "w": 117,
+      "h": 71,
+      "ox": 58,
+      "oy": 71,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-alcove-15": {
+      "x": 1593,
+      "y": 0,
+      "w": 84,
+      "h": 104,
+      "ox": 42,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-steps-16": {
+      "x": 1047,
+      "y": 133,
+      "w": 100,
+      "h": 72,
+      "ox": 50,
+      "oy": 72,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-shrine-17": {
+      "x": 411,
+      "y": 0,
+      "w": 74,
+      "h": 117,
+      "ox": 37,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-bench-18": {
+      "x": 293,
+      "y": 133,
+      "w": 84,
+      "h": 83,
+      "ox": 42,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-cache-19": {
+      "x": 378,
+      "y": 133,
+      "w": 99,
+      "h": 83,
+      "ox": 49,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-marker-20": {
+      "x": 1216,
+      "y": 0,
+      "w": 79,
+      "h": 109,
+      "ox": 39,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-plinth-21": {
+      "x": 1296,
+      "y": 0,
+      "w": 151,
+      "h": 108,
+      "ox": 75,
+      "oy": 108,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-stall-22": {
+      "x": 167,
+      "y": 0,
+      "w": 171,
+      "h": 132,
+      "ox": 85,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-frame-23": {
+      "x": 825,
+      "y": 0,
+      "w": 146,
+      "h": 111,
+      "ox": 73,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-cart-24": {
+      "x": 609,
+      "y": 133,
+      "w": 141,
+      "h": 75,
+      "ox": 70,
+      "oy": 75,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-alcove-25": {
+      "x": 1678,
+      "y": 0,
+      "w": 136,
+      "h": 104,
+      "ox": 68,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-steps-26": {
+      "x": 142,
+      "y": 133,
+      "w": 150,
+      "h": 90,
+      "ox": 75,
+      "oy": 90,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-shrine-27": {
+      "x": 486,
+      "y": 0,
+      "w": 161,
+      "h": 117,
+      "ox": 80,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-bench-28": {
+      "x": 0,
+      "y": 133,
+      "w": 141,
+      "h": 92,
+      "ox": 70,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-cache-29": {
+      "x": 751,
+      "y": 133,
+      "w": 151,
+      "h": 75,
+      "ox": 75,
+      "oy": 75,
+      "at": "floor",
+      "depth": 1
+    },
+    "polaris-marker-30": {
+      "x": 972,
+      "y": 0,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

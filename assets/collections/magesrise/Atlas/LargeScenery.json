@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "rune-gallery-1": {
+      "x": 250,
+      "y": 0,
+      "w": 118,
+      "h": 238,
+      "ox": 59,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-pavilion-2": {
+      "x": 1043,
+      "y": 253,
+      "w": 262,
+      "h": 183,
+      "ox": 131,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-crossing-3": {
+      "x": 374,
+      "y": 253,
+      "w": 122,
+      "h": 193,
+      "ox": 61,
+      "oy": 193,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-tower-4": {
+      "x": 497,
+      "y": 253,
+      "w": 272,
+      "h": 190,
+      "ox": 136,
+      "oy": 190,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-court-5": {
+      "x": 742,
+      "y": 0,
+      "w": 130,
+      "h": 231,
+      "ox": 65,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-gallery-6": {
+      "x": 1441,
+      "y": 253,
+      "w": 250,
+      "h": 163,
+      "ox": 125,
+      "oy": 163,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-pavilion-7": {
+      "x": 1617,
+      "y": 0,
+      "w": 134,
+      "h": 206,
+      "ox": 67,
+      "oy": 206,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-crossing-8": {
+      "x": 1038,
+      "y": 451,
+      "w": 238,
+      "h": 142,
+      "ox": 119,
+      "oy": 142,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-tower-9": {
+      "x": 369,
+      "y": 0,
+      "w": 118,
+      "h": 238,
+      "ox": 59,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-court-10": {
+      "x": 536,
+      "y": 451,
+      "w": 262,
+      "h": 149,
+      "ox": 131,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-gallery-11": {
+      "x": 251,
+      "y": 253,
+      "w": 122,
+      "h": 196,
+      "ox": 61,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-pavilion-12": {
+      "x": 770,
+      "y": 253,
+      "w": 272,
+      "h": 190,
+      "ox": 136,
+      "oy": 190,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-crossing-13": {
+      "x": 873,
+      "y": 0,
+      "w": 130,
+      "h": 231,
+      "ox": 65,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-tower-14": {
+      "x": 0,
+      "y": 253,
+      "w": 250,
+      "h": 197,
+      "ox": 125,
+      "oy": 197,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-court-15": {
+      "x": 1306,
+      "y": 253,
+      "w": 134,
+      "h": 175,
+      "ox": 67,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-gallery-16": {
+      "x": 799,
+      "y": 451,
+      "w": 238,
+      "h": 145,
+      "ox": 119,
+      "oy": 145,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-pavilion-17": {
+      "x": 488,
+      "y": 0,
+      "w": 118,
+      "h": 238,
+      "ox": 59,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-crossing-18": {
+      "x": 273,
+      "y": 451,
+      "w": 262,
+      "h": 152,
+      "ox": 131,
+      "oy": 152,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-tower-19": {
+      "x": 1255,
+      "y": 0,
+      "w": 122,
+      "h": 227,
+      "ox": 61,
+      "oy": 227,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-court-20": {
+      "x": 0,
+      "y": 451,
+      "w": 272,
+      "h": 159,
+      "ox": 136,
+      "oy": 159,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-gallery-21": {
+      "x": 119,
+      "y": 0,
+      "w": 130,
+      "h": 245,
+      "ox": 65,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-pavilion-22": {
+      "x": 1004,
+      "y": 0,
+      "w": 250,
+      "h": 229,
+      "ox": 125,
+      "oy": 229,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-crossing-23": {
+      "x": 607,
+      "y": 0,
+      "w": 134,
+      "h": 238,
+      "ox": 67,
+      "oy": 238,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-tower-24": {
+      "x": 1378,
+      "y": 0,
+      "w": 238,
+      "h": 208,
+      "ox": 119,
+      "oy": 208,
+      "at": "floor",
+      "depth": 1
+    },
+    "rune-court-25": {
+      "x": 0,
+      "y": 0,
+      "w": 118,
+      "h": 252,
+      "ox": 59,
+      "oy": 252,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

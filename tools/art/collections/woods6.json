@@ -16,5 +16,9 @@
     "010"
   ],
   "profile": "1 8 3 5 6 2 7 4",
-  "detail": "Leave broken thorn forks above the charcoal. Restrict heat to a few exposed edges of the clamps."
+  "detail": "Leave broken thorn forks above the charcoal. Restrict heat to a few exposed edges of the clamps.",
+  "family": "wild",
+  "surfaces": "roots/earth loam/ash leaves/grass thicket/ember bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/bark sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
+  "revision": "charred-thorn",
+  "focus": "thicket"
 }

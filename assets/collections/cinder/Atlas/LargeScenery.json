@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "forge-gallery-1": {
+      "x": 554,
+      "y": 0,
+      "w": 124,
+      "h": 231,
+      "ox": 62,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-pavilion-2": {
+      "x": 1202,
+      "y": 0,
+      "w": 250,
+      "h": 219,
+      "ox": 125,
+      "oy": 219,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-crossing-3": {
+      "x": 273,
+      "y": 466,
+      "w": 152,
+      "h": 169,
+      "ox": 76,
+      "oy": 169,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-tower-4": {
+      "x": 0,
+      "y": 260,
+      "w": 214,
+      "h": 205,
+      "ox": 107,
+      "oy": 205,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-court-5": {
+      "x": 143,
+      "y": 0,
+      "w": 142,
+      "h": 245,
+      "ox": 71,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-gallery-6": {
+      "x": 0,
+      "y": 466,
+      "w": 272,
+      "h": 175,
+      "ox": 136,
+      "oy": 175,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-pavilion-7": {
+      "x": 1358,
+      "y": 260,
+      "w": 134,
+      "h": 185,
+      "ox": 67,
+      "oy": 185,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-crossing-8": {
+      "x": 714,
+      "y": 466,
+      "w": 202,
+      "h": 161,
+      "ox": 101,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-tower-9": {
+      "x": 679,
+      "y": 0,
+      "w": 124,
+      "h": 231,
+      "ox": 62,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-court-10": {
+      "x": 703,
+      "y": 260,
+      "w": 250,
+      "h": 196,
+      "ox": 125,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-gallery-11": {
+      "x": 426,
+      "y": 466,
+      "w": 152,
+      "h": 169,
+      "ox": 76,
+      "oy": 169,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-pavilion-12": {
+      "x": 215,
+      "y": 260,
+      "w": 214,
+      "h": 205,
+      "ox": 107,
+      "oy": 205,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-crossing-13": {
+      "x": 286,
+      "y": 0,
+      "w": 142,
+      "h": 245,
+      "ox": 71,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-tower-14": {
+      "x": 430,
+      "y": 260,
+      "w": 272,
+      "h": 198,
+      "ox": 136,
+      "oy": 198,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-court-15": {
+      "x": 579,
+      "y": 466,
+      "w": 134,
+      "h": 162,
+      "ox": 67,
+      "oy": 162,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-gallery-16": {
+      "x": 917,
+      "y": 466,
+      "w": 202,
+      "h": 161,
+      "ox": 101,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-pavilion-17": {
+      "x": 804,
+      "y": 0,
+      "w": 124,
+      "h": 231,
+      "ox": 62,
+      "oy": 231,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-crossing-18": {
+      "x": 954,
+      "y": 260,
+      "w": 250,
+      "h": 196,
+      "ox": 125,
+      "oy": 196,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-tower-19": {
+      "x": 1205,
+      "y": 260,
+      "w": 152,
+      "h": 192,
+      "ox": 76,
+      "oy": 192,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-court-20": {
+      "x": 1493,
+      "y": 260,
+      "w": 214,
+      "h": 182,
+      "ox": 107,
+      "oy": 182,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 259,
+      "ox": 71,
+      "oy": 259,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-pavilion-22": {
+      "x": 929,
+      "y": 0,
+      "w": 272,
+      "h": 230,
+      "ox": 136,
+      "oy": 230,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-crossing-23": {
+      "x": 1453,
+      "y": 0,
+      "w": 134,
+      "h": 217,
+      "ox": 67,
+      "oy": 217,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-tower-24": {
+      "x": 1588,
+      "y": 0,
+      "w": 202,
+      "h": 216,
+      "ox": 101,
+      "oy": 216,
+      "at": "floor",
+      "depth": 1
+    },
+    "forge-court-25": {
+      "x": 429,
+      "y": 0,
+      "w": 124,
+      "h": 245,
+      "ox": 62,
+      "oy": 245,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

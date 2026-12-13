@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "eclipse-plinth-1": {
+      "x": 1792,
+      "y": 0,
+      "w": 96,
+      "h": 95,
+      "ox": 48,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 76,
+      "h": 132,
+      "ox": 38,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-frame-3": {
+      "x": 683,
+      "y": 0,
+      "w": 76,
+      "h": 111,
+      "ox": 38,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-cart-4": {
+      "x": 664,
+      "y": 133,
+      "w": 101,
+      "h": 91,
+      "ox": 50,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-alcove-5": {
+      "x": 1341,
+      "y": 0,
+      "w": 61,
+      "h": 104,
+      "ox": 30,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-steps-6": {
+      "x": 1377,
+      "y": 133,
+      "w": 130,
+      "h": 70,
+      "ox": 65,
+      "oy": 70,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-shrine-7": {
+      "x": 354,
+      "y": 0,
+      "w": 66,
+      "h": 117,
+      "ox": 33,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-bench-8": {
+      "x": 1295,
+      "y": 133,
+      "w": 81,
+      "h": 78,
+      "ox": 40,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-cache-9": {
+      "x": 1108,
+      "y": 133,
+      "w": 96,
+      "h": 83,
+      "ox": 48,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-marker-10": {
+      "x": 760,
+      "y": 0,
+      "w": 91,
+      "h": 111,
+      "ox": 45,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-plinth-11": {
+      "x": 0,
+      "y": 133,
+      "w": 89,
+      "h": 95,
+      "ox": 44,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-stall-12": {
+      "x": 77,
+      "y": 0,
+      "w": 104,
+      "h": 132,
+      "ox": 52,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-frame-13": {
+      "x": 852,
+      "y": 0,
+      "w": 74,
+      "h": 111,
+      "ox": 37,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-cart-14": {
+      "x": 90,
+      "y": 133,
+      "w": 117,
+      "h": 93,
+      "ox": 58,
+      "oy": 93,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-alcove-15": {
+      "x": 1403,
+      "y": 0,
+      "w": 79,
+      "h": 104,
+      "ox": 39,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-steps-16": {
+      "x": 766,
+      "y": 133,
+      "w": 115,
+      "h": 87,
+      "ox": 57,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-shrine-17": {
+      "x": 421,
+      "y": 0,
+      "w": 109,
+      "h": 117,
+      "ox": 54,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-bench-18": {
+      "x": 1028,
+      "y": 133,
+      "w": 79,
+      "h": 84,
+      "ox": 39,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-cache-19": {
+      "x": 1205,
+      "y": 133,
+      "w": 89,
+      "h": 79,
+      "ox": 44,
+      "oy": 79,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-marker-20": {
+      "x": 927,
+      "y": 0,
+      "w": 99,
+      "h": 111,
+      "ox": 49,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-plinth-21": {
+      "x": 1655,
+      "y": 0,
+      "w": 136,
+      "h": 103,
+      "ox": 68,
+      "oy": 103,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-stall-22": {
+      "x": 182,
+      "y": 0,
+      "w": 171,
+      "h": 132,
+      "ox": 85,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-frame-23": {
+      "x": 1027,
+      "y": 0,
+      "w": 141,
+      "h": 111,
+      "ox": 70,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-cart-24": {
+      "x": 345,
+      "y": 133,
+      "w": 156,
+      "h": 92,
+      "ox": 78,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-alcove-25": {
+      "x": 1483,
+      "y": 0,
+      "w": 171,
+      "h": 104,
+      "ox": 85,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-steps-26": {
+      "x": 882,
+      "y": 133,
+      "w": 145,
+      "h": 87,
+      "ox": 72,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-shrine-27": {
+      "x": 531,
+      "y": 0,
+      "w": 151,
+      "h": 117,
+      "ox": 75,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-bench-28": {
+      "x": 502,
+      "y": 133,
+      "w": 161,
+      "h": 92,
+      "ox": 80,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-cache-29": {
+      "x": 208,
+      "y": 133,
+      "w": 136,
+      "h": 93,
+      "ox": 68,
+      "oy": 93,
+      "at": "floor",
+      "depth": 1
+    },
+    "eclipse-marker-30": {
+      "x": 1169,
+      "y": 0,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

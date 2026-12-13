@@ -16,5 +16,9 @@
     "010"
   ],
   "profile": "2 3 5 4 8 7 5 3",
-  "detail": "Use thin ears of wheat and hazel at the last field edge. Keep low trackside pieces below the horizon."
+  "detail": "Use thin ears of wheat and hazel at the last field edge. Keep low trackside pieces below the horizon.",
+  "family": "wild",
+  "surfaces": "roots/earth loam/earth leaves/grass thicket/leaf bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/grass sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
+  "revision": "bent-grain",
+  "focus": "thicket"
 }

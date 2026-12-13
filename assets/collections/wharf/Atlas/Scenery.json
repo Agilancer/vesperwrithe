@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "anchor-plinth-1": {
+      "x": 0,
+      "y": 0,
+      "w": 71,
+      "h": 132,
+      "ox": 35,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-stall-2": {
+      "x": 72,
+      "y": 0,
+      "w": 96,
+      "h": 132,
+      "ox": 48,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-frame-3": {
+      "x": 901,
+      "y": 0,
+      "w": 96,
+      "h": 111,
+      "ox": 48,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-cart-4": {
+      "x": 1262,
+      "y": 133,
+      "w": 101,
+      "h": 78,
+      "ox": 50,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-alcove-5": {
+      "x": 1568,
+      "y": 0,
+      "w": 71,
+      "h": 104,
+      "ox": 35,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-steps-6": {
+      "x": 1474,
+      "y": 133,
+      "w": 100,
+      "h": 66,
+      "ox": 50,
+      "oy": 66,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-shrine-7": {
+      "x": 416,
+      "y": 0,
+      "w": 76,
+      "h": 117,
+      "ox": 38,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-bench-8": {
+      "x": 0,
+      "y": 133,
+      "w": 96,
+      "h": 95,
+      "ox": 48,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-cache-9": {
+      "x": 1028,
+      "y": 133,
+      "w": 86,
+      "h": 83,
+      "ox": 43,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-marker-10": {
+      "x": 998,
+      "y": 0,
+      "w": 90,
+      "h": 111,
+      "ox": 45,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-plinth-11": {
+      "x": 347,
+      "y": 133,
+      "w": 109,
+      "h": 93,
+      "ox": 54,
+      "oy": 93,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-stall-12": {
+      "x": 169,
+      "y": 0,
+      "w": 104,
+      "h": 132,
+      "ox": 52,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-frame-13": {
+      "x": 1089,
+      "y": 0,
+      "w": 84,
+      "h": 111,
+      "ox": 42,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-cart-14": {
+      "x": 97,
+      "y": 133,
+      "w": 87,
+      "h": 95,
+      "ox": 43,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-alcove-15": {
+      "x": 1640,
+      "y": 0,
+      "w": 89,
+      "h": 104,
+      "ox": 44,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-steps-16": {
+      "x": 629,
+      "y": 133,
+      "w": 130,
+      "h": 84,
+      "ox": 65,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-shrine-17": {
+      "x": 493,
+      "y": 0,
+      "w": 84,
+      "h": 117,
+      "ox": 42,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-bench-18": {
+      "x": 760,
+      "y": 133,
+      "w": 99,
+      "h": 84,
+      "ox": 49,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-cache-19": {
+      "x": 1364,
+      "y": 133,
+      "w": 109,
+      "h": 74,
+      "ox": 54,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-marker-20": {
+      "x": 1174,
+      "y": 0,
+      "w": 99,
+      "h": 111,
+      "ox": 49,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-plinth-21": {
+      "x": 754,
+      "y": 0,
+      "w": 146,
+      "h": 116,
+      "ox": 73,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-stall-22": {
+      "x": 274,
+      "y": 0,
+      "w": 141,
+      "h": 132,
+      "ox": 70,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-frame-23": {
+      "x": 1274,
+      "y": 0,
+      "w": 151,
+      "h": 111,
+      "ox": 75,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-cart-24": {
+      "x": 457,
+      "y": 133,
+      "w": 171,
+      "h": 87,
+      "ox": 85,
+      "oy": 87,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-alcove-25": {
+      "x": 1730,
+      "y": 0,
+      "w": 146,
+      "h": 104,
+      "ox": 73,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-steps-26": {
+      "x": 860,
+      "y": 133,
+      "w": 167,
+      "h": 84,
+      "ox": 83,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-shrine-27": {
+      "x": 578,
+      "y": 0,
+      "w": 175,
+      "h": 117,
+      "ox": 87,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-bench-28": {
+      "x": 185,
+      "y": 133,
+      "w": 161,
+      "h": 95,
+      "ox": 80,
+      "oy": 95,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-cache-29": {
+      "x": 1115,
+      "y": 133,
+      "w": 146,
+      "h": 83,
+      "ox": 73,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "anchor-marker-30": {
+      "x": 1426,
+      "y": 0,
+      "w": 141,
+      "h": 111,
+      "ox": 70,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

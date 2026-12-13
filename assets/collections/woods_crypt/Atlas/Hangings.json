@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "barrow-swag-1": {
+      "x": 0,
+      "y": 253,
+      "w": 68,
+      "h": 56,
+      "ox": 34,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-sign-2": {
+      "x": 1441,
+      "y": 158,
+      "w": 77,
+      "h": 76,
+      "ox": 38,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-pendant-3": {
+      "x": 1578,
+      "y": 0,
+      "w": 90,
+      "h": 95,
+      "ox": 45,
+      "oy": 95,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-standard-4": {
+      "x": 1306,
+      "y": 0,
+      "w": 105,
+      "h": 103,
+      "ox": 52,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shelf-5": {
+      "x": 1519,
+      "y": 158,
+      "w": 112,
+      "h": 69,
+      "ox": 56,
+      "oy": 69,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-wheel-6": {
+      "x": 972,
+      "y": 158,
+      "w": 114,
+      "h": 80,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-screen-7": {
+      "x": 1632,
+      "y": 158,
+      "w": 108,
+      "h": 66,
+      "ox": 54,
+      "oy": 66,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-triptych-8": {
+      "x": 1741,
+      "y": 158,
+      "w": 89,
+      "h": 65,
+      "ox": 44,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shutter-9": {
+      "x": 1831,
+      "y": 158,
+      "w": 66,
+      "h": 60,
+      "ox": 33,
+      "oy": 60,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-chime-10": {
+      "x": 222,
+      "y": 158,
+      "w": 74,
+      "h": 93,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-swag-11": {
+      "x": 1259,
+      "y": 158,
+      "w": 93,
+      "h": 78,
+      "ox": 46,
+      "oy": 78,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-sign-12": {
+      "x": 495,
+      "y": 158,
+      "w": 109,
+      "h": 86,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-pendant-13": {
+      "x": 880,
+      "y": 0,
+      "w": 111,
+      "h": 107,
+      "ox": 55,
+      "oy": 107,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-standard-14": {
+      "x": 1669,
+      "y": 0,
+      "w": 113,
+      "h": 94,
+      "ox": 56,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shelf-15": {
+      "x": 771,
+      "y": 0,
+      "w": 108,
+      "h": 108,
+      "ox": 54,
+      "oy": 108,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-wheel-16": {
+      "x": 1353,
+      "y": 158,
+      "w": 87,
+      "h": 77,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-screen-17": {
+      "x": 69,
+      "y": 253,
+      "w": 71,
+      "h": 56,
+      "ox": 35,
+      "oy": 56,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-triptych-18": {
+      "x": 1087,
+      "y": 158,
+      "w": 77,
+      "h": 80,
+      "ox": 38,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shutter-19": {
+      "x": 605,
+      "y": 158,
+      "w": 90,
+      "h": 85,
+      "ox": 45,
+      "oy": 85,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-chime-20": {
+      "x": 297,
+      "y": 158,
+      "w": 102,
+      "h": 90,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-swag-21": {
+      "x": 992,
+      "y": 0,
+      "w": 115,
+      "h": 106,
+      "ox": 57,
+      "oy": 106,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-sign-22": {
+      "x": 433,
+      "y": 0,
+      "w": 118,
+      "h": 116,
+      "ox": 59,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-pendant-23": {
+      "x": 696,
+      "y": 158,
+      "w": 108,
+      "h": 83,
+      "ox": 54,
+      "oy": 83,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-standard-24": {
+      "x": 880,
+      "y": 158,
+      "w": 91,
+      "h": 82,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shelf-25": {
+      "x": 1108,
+      "y": 0,
+      "w": 79,
+      "h": 106,
+      "ox": 39,
+      "oy": 106,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-wheel-26": {
+      "x": 1412,
+      "y": 0,
+      "w": 82,
+      "h": 102,
+      "ox": 41,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-screen-27": {
+      "x": 1783,
+      "y": 0,
+      "w": 92,
+      "h": 94,
+      "ox": 46,
+      "oy": 94,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-triptych-28": {
+      "x": 552,
+      "y": 0,
+      "w": 103,
+      "h": 115,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shutter-29": {
+      "x": 1188,
+      "y": 0,
+      "w": 117,
+      "h": 105,
+      "ox": 58,
+      "oy": 105,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-chime-30": {
+      "x": 656,
+      "y": 0,
+      "w": 114,
+      "h": 111,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-swag-31": {
+      "x": 0,
+      "y": 158,
+      "w": 112,
+      "h": 94,
+      "ox": 56,
+      "oy": 94,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-sign-32": {
+      "x": 1165,
+      "y": 158,
+      "w": 93,
+      "h": 80,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-pendant-33": {
+      "x": 805,
+      "y": 158,
+      "w": 74,
+      "h": 83,
+      "ox": 37,
+      "oy": 83,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-standard-34": {
+      "x": 1495,
+      "y": 0,
+      "w": 82,
+      "h": 97,
+      "ox": 41,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shelf-35": {
+      "x": 0,
+      "y": 0,
+      "w": 91,
+      "h": 157,
+      "ox": 45,
+      "oy": 157,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-wheel-36": {
+      "x": 92,
+      "y": 0,
+      "w": 104,
+      "h": 123,
+      "ox": 52,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-screen-37": {
+      "x": 315,
+      "y": 0,
+      "w": 117,
+      "h": 118,
+      "ox": 58,
+      "oy": 118,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-triptych-38": {
+      "x": 197,
+      "y": 0,
+      "w": 117,
+      "h": 119,
+      "ox": 58,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "barrow-shutter-39": {
+      "x": 113,
+      "y": 158,
+      "w": 108,
+      "h": 94,
+      "ox": 54,
+      "oy": 94,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "barrow-chime-40": {
+      "x": 400,
+      "y": 158,
+      "w": 94,
+      "h": 88,
+      "ox": 47,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}

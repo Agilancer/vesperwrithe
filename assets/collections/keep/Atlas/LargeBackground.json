@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "coronet-gallery-1": {
+      "x": 578,
+      "y": 0,
+      "w": 264,
+      "h": 295,
+      "ox": 132,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "coronet-pavilion-2": {
+      "x": 530,
+      "y": 580,
+      "w": 282,
+      "h": 244,
+      "ox": 141,
+      "oy": 244,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "coronet-crossing-3": {
+      "x": 0,
+      "y": 827,
+      "w": 226,
+      "h": 222,
+      "ox": 113,
+      "oy": 222,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "coronet-tower-4": {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 297,
+      "ox": 147,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "coronet-court-5": {
+      "x": 1128,
+      "y": 298,
+      "w": 274,
+      "h": 267,
+      "ox": 137,
+      "oy": 267,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "coronet-gallery-6": {
+      "x": 510,
+      "y": 827,
+      "w": 294,
+      "h": 203,
+      "ox": 147,
+      "oy": 203,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "coronet-pavilion-7": {
+      "x": 843,
+      "y": 0,
+      "w": 218,
+      "h": 290,
+      "ox": 109,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "coronet-crossing-8": {
+      "x": 1403,
+      "y": 580,
+      "w": 282,
+      "h": 231,
+      "ox": 141,
+      "oy": 231,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "coronet-tower-9": {
+      "x": 0,
+      "y": 580,
+      "w": 264,
+      "h": 246,
+      "ox": 132,
+      "oy": 246,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "coronet-court-10": {
+      "x": 1618,
+      "y": 298,
+      "w": 282,
+      "h": 257,
+      "ox": 141,
+      "oy": 257,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "coronet-gallery-11": {
+      "x": 1686,
+      "y": 580,
+      "w": 226,
+      "h": 225,
+      "ox": 113,
+      "oy": 225,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "coronet-pavilion-12": {
+      "x": 558,
+      "y": 298,
+      "w": 294,
+      "h": 272,
+      "ox": 147,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "coronet-crossing-13": {
+      "x": 853,
+      "y": 298,
+      "w": 274,
+      "h": 271,
+      "ox": 137,
+      "oy": 271,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "coronet-tower-14": {
+      "x": 1108,
+      "y": 580,
+      "w": 294,
+      "h": 237,
+      "ox": 147,
+      "oy": 237,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "coronet-court-15": {
+      "x": 805,
+      "y": 827,
+      "w": 214,
+      "h": 197,
+      "ox": 107,
+      "oy": 197,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "coronet-gallery-16": {
+      "x": 275,
+      "y": 298,
+      "w": 282,
+      "h": 279,
+      "ox": 141,
+      "oy": 279,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "coronet-pavilion-17": {
+      "x": 265,
+      "y": 580,
+      "w": 264,
+      "h": 246,
+      "ox": 132,
+      "oy": 246,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "coronet-crossing-18": {
+      "x": 227,
+      "y": 827,
+      "w": 282,
+      "h": 213,
+      "ox": 141,
+      "oy": 213,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "coronet-tower-19": {
+      "x": 1062,
+      "y": 0,
+      "w": 226,
+      "h": 290,
+      "ox": 113,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "coronet-court-20": {
+      "x": 813,
+      "y": 580,
+      "w": 294,
+      "h": 241,
+      "ox": 147,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "coronet-gallery-21": {
+      "x": 0,
+      "y": 298,
+      "w": 274,
+      "h": 281,
+      "ox": 137,
+      "oy": 281,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "coronet-pavilion-22": {
+      "x": 1554,
+      "y": 0,
+      "w": 294,
+      "h": 284,
+      "ox": 147,
+      "oy": 284,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "coronet-crossing-23": {
+      "x": 1403,
+      "y": 298,
+      "w": 214,
+      "h": 260,
+      "ox": 107,
+      "oy": 260,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "coronet-tower-24": {
+      "x": 295,
+      "y": 0,
+      "w": 282,
+      "h": 297,
+      "ox": 141,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "coronet-court-25": {
+      "x": 1289,
+      "y": 0,
+      "w": 264,
+      "h": 288,
+      "ox": 132,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

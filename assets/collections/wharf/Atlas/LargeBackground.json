@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "anchor-gallery-1": {
+      "x": 515,
+      "y": 305,
+      "w": 219,
+      "h": 276,
+      "ox": 109,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "anchor-pavilion-2": {
+      "x": 1169,
+      "y": 305,
+      "w": 294,
+      "h": 272,
+      "ox": 147,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "anchor-crossing-3": {
+      "x": 0,
+      "y": 851,
+      "w": 272,
+      "h": 224,
+      "ox": 136,
+      "oy": 224,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "anchor-tower-4": {
+      "x": 227,
+      "y": 0,
+      "w": 294,
+      "h": 294,
+      "ox": 147,
+      "oy": 294,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "anchor-court-5": {
+      "x": 217,
+      "y": 588,
+      "w": 216,
+      "h": 248,
+      "ox": 108,
+      "oy": 248,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "anchor-gallery-6": {
+      "x": 273,
+      "y": 851,
+      "w": 282,
+      "h": 210,
+      "ox": 141,
+      "oy": 210,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "anchor-pavilion-7": {
+      "x": 795,
+      "y": 0,
+      "w": 226,
+      "h": 293,
+      "ox": 113,
+      "oy": 293,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "anchor-crossing-8": {
+      "x": 851,
+      "y": 851,
+      "w": 294,
+      "h": 203,
+      "ox": 147,
+      "oy": 203,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "anchor-tower-9": {
+      "x": 735,
+      "y": 305,
+      "w": 216,
+      "h": 276,
+      "ox": 108,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "anchor-court-10": {
+      "x": 1242,
+      "y": 0,
+      "w": 294,
+      "h": 287,
+      "ox": 147,
+      "oy": 287,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "anchor-gallery-11": {
+      "x": 1534,
+      "y": 588,
+      "w": 272,
+      "h": 227,
+      "ox": 136,
+      "oy": 227,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "anchor-pavilion-12": {
+      "x": 1239,
+      "y": 588,
+      "w": 294,
+      "h": 237,
+      "ox": 147,
+      "oy": 237,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "anchor-crossing-13": {
+      "x": 0,
+      "y": 305,
+      "w": 219,
+      "h": 282,
+      "ox": 109,
+      "oy": 282,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "anchor-tower-14": {
+      "x": 434,
+      "y": 588,
+      "w": 282,
+      "h": 244,
+      "ox": 141,
+      "oy": 244,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "anchor-court-15": {
+      "x": 717,
+      "y": 588,
+      "w": 226,
+      "h": 241,
+      "ox": 113,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "anchor-gallery-16": {
+      "x": 220,
+      "y": 305,
+      "w": 294,
+      "h": 278,
+      "ox": 147,
+      "oy": 278,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "anchor-pavilion-17": {
+      "x": 952,
+      "y": 305,
+      "w": 216,
+      "h": 276,
+      "ox": 108,
+      "oy": 276,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "anchor-crossing-18": {
+      "x": 944,
+      "y": 588,
+      "w": 294,
+      "h": 241,
+      "ox": 147,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "anchor-tower-19": {
+      "x": 522,
+      "y": 0,
+      "w": 272,
+      "h": 294,
+      "ox": 136,
+      "oy": 294,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "anchor-court-20": {
+      "x": 556,
+      "y": 851,
+      "w": 294,
+      "h": 206,
+      "ox": 147,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "anchor-gallery-21": {
+      "x": 0,
+      "y": 588,
+      "w": 216,
+      "h": 262,
+      "ox": 108,
+      "oy": 262,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "anchor-pavilion-22": {
+      "x": 1537,
+      "y": 0,
+      "w": 282,
+      "h": 285,
+      "ox": 141,
+      "oy": 285,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "anchor-crossing-23": {
+      "x": 0,
+      "y": 0,
+      "w": 226,
+      "h": 304,
+      "ox": 113,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "anchor-tower-24": {
+      "x": 1464,
+      "y": 305,
+      "w": 294,
+      "h": 269,
+      "ox": 147,
+      "oy": 269,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "anchor-court-25": {
+      "x": 1022,
+      "y": 0,
+      "w": 219,
+      "h": 290,
+      "ox": 109,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

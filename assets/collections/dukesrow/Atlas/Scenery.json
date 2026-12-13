@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "peacock-plinth-1": {
+      "x": 474,
+      "y": 0,
+      "w": 99,
+      "h": 118,
+      "ox": 49,
+      "oy": 118,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 101,
+      "h": 132,
+      "ox": 50,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-frame-3": {
+      "x": 1218,
+      "y": 0,
+      "w": 86,
+      "h": 111,
+      "ox": 43,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-cart-4": {
+      "x": 1356,
+      "y": 133,
+      "w": 96,
+      "h": 89,
+      "ox": 48,
+      "oy": 89,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-alcove-5": {
+      "x": 172,
+      "y": 133,
+      "w": 91,
+      "h": 104,
+      "ox": 45,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-steps-6": {
+      "x": 858,
+      "y": 133,
+      "w": 130,
+      "h": 91,
+      "ox": 65,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-shrine-7": {
+      "x": 741,
+      "y": 0,
+      "w": 86,
+      "h": 117,
+      "ox": 43,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-bench-8": {
+      "x": 989,
+      "y": 133,
+      "w": 95,
+      "h": 91,
+      "ox": 47,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-cache-9": {
+      "x": 0,
+      "y": 245,
+      "w": 96,
+      "h": 63,
+      "ox": 48,
+      "oy": 63,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-marker-10": {
+      "x": 1305,
+      "y": 0,
+      "w": 91,
+      "h": 111,
+      "ox": 45,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-plinth-11": {
+      "x": 374,
+      "y": 0,
+      "w": 99,
+      "h": 120,
+      "ox": 49,
+      "oy": 120,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-stall-12": {
+      "x": 102,
+      "y": 0,
+      "w": 99,
+      "h": 132,
+      "ox": 49,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-frame-13": {
+      "x": 1397,
+      "y": 0,
+      "w": 104,
+      "h": 111,
+      "ox": 52,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-cart-14": {
+      "x": 1100,
+      "y": 0,
+      "w": 117,
+      "h": 115,
+      "ox": 58,
+      "oy": 115,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-alcove-15": {
+      "x": 264,
+      "y": 133,
+      "w": 99,
+      "h": 104,
+      "ox": 49,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-steps-16": {
+      "x": 1453,
+      "y": 133,
+      "w": 115,
+      "h": 88,
+      "ox": 57,
+      "oy": 88,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-shrine-17": {
+      "x": 828,
+      "y": 0,
+      "w": 109,
+      "h": 117,
+      "ox": 54,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-bench-18": {
+      "x": 1736,
+      "y": 133,
+      "w": 104,
+      "h": 80,
+      "ox": 52,
+      "oy": 80,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-cache-19": {
+      "x": 1085,
+      "y": 133,
+      "w": 99,
+      "h": 91,
+      "ox": 49,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-marker-20": {
+      "x": 1502,
+      "y": 0,
+      "w": 94,
+      "h": 111,
+      "ox": 47,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-plinth-21": {
+      "x": 574,
+      "y": 0,
+      "w": 166,
+      "h": 118,
+      "ox": 83,
+      "oy": 118,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-stall-22": {
+      "x": 202,
+      "y": 0,
+      "w": 171,
+      "h": 132,
+      "ox": 85,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-frame-23": {
+      "x": 1597,
+      "y": 0,
+      "w": 161,
+      "h": 111,
+      "ox": 80,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-cart-24": {
+      "x": 543,
+      "y": 133,
+      "w": 156,
+      "h": 92,
+      "ox": 78,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-alcove-25": {
+      "x": 364,
+      "y": 133,
+      "w": 178,
+      "h": 104,
+      "ox": 89,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-steps-26": {
+      "x": 1185,
+      "y": 133,
+      "w": 170,
+      "h": 91,
+      "ox": 85,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-shrine-27": {
+      "x": 938,
+      "y": 0,
+      "w": 161,
+      "h": 117,
+      "ox": 80,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-bench-28": {
+      "x": 700,
+      "y": 133,
+      "w": 157,
+      "h": 92,
+      "ox": 78,
+      "oy": 92,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-cache-29": {
+      "x": 1569,
+      "y": 133,
+      "w": 166,
+      "h": 84,
+      "ox": 83,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "peacock-marker-30": {
+      "x": 0,
+      "y": 133,
+      "w": 171,
+      "h": 111,
+      "ox": 85,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

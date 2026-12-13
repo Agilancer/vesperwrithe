@@ -16,5 +16,9 @@
     "038"
   ],
   "profile": "2 3 6 8 8 5 3 2",
-  "detail": "Set the trade pulley above the stall. Keep its rope channels readable against the canvas."
+  "detail": "Set the trade pulley above the stall. Keep its rope channels readable against the canvas.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/linen rubble/stone moss/stone curtain/ochre grille/iron plate/iron glass/glass reeds/ragB slate/stone",
+  "revision": "awning-stripes",
+  "focus": "curtain"
 }

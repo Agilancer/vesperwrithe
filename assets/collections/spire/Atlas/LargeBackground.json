@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "eclipse-gallery-1": {
+      "x": 412,
+      "y": 305,
+      "w": 274,
+      "h": 289,
+      "ox": 137,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "eclipse-pavilion-2": {
+      "x": 275,
+      "y": 599,
+      "w": 282,
+      "h": 244,
+      "ox": 141,
+      "oy": 244,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "eclipse-crossing-3": {
+      "x": 1375,
+      "y": 599,
+      "w": 226,
+      "h": 224,
+      "ox": 113,
+      "oy": 224,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "eclipse-tower-4": {
+      "x": 488,
+      "y": 0,
+      "w": 294,
+      "h": 297,
+      "ox": 147,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "eclipse-court-5": {
+      "x": 219,
+      "y": 305,
+      "w": 192,
+      "h": 290,
+      "ox": 96,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "eclipse-gallery-6": {
+      "x": 486,
+      "y": 848,
+      "w": 294,
+      "h": 196,
+      "ox": 147,
+      "oy": 196,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "eclipse-pavilion-7": {
+      "x": 0,
+      "y": 305,
+      "w": 218,
+      "h": 293,
+      "ox": 109,
+      "oy": 293,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "eclipse-crossing-8": {
+      "x": 558,
+      "y": 599,
+      "w": 294,
+      "h": 238,
+      "ox": 147,
+      "oy": 238,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "eclipse-tower-9": {
+      "x": 1448,
+      "y": 305,
+      "w": 274,
+      "h": 248,
+      "ox": 137,
+      "oy": 248,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "eclipse-court-10": {
+      "x": 1165,
+      "y": 305,
+      "w": 282,
+      "h": 268,
+      "ox": 141,
+      "oy": 268,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "eclipse-gallery-11": {
+      "x": 1148,
+      "y": 599,
+      "w": 226,
+      "h": 227,
+      "ox": 113,
+      "oy": 227,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "eclipse-pavilion-12": {
+      "x": 1602,
+      "y": 599,
+      "w": 294,
+      "h": 223,
+      "ox": 147,
+      "oy": 223,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "eclipse-crossing-13": {
+      "x": 783,
+      "y": 0,
+      "w": 218,
+      "h": 297,
+      "ox": 109,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "eclipse-tower-14": {
+      "x": 853,
+      "y": 599,
+      "w": 294,
+      "h": 230,
+      "ox": 147,
+      "oy": 230,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "eclipse-court-15": {
+      "x": 0,
+      "y": 848,
+      "w": 202,
+      "h": 220,
+      "ox": 101,
+      "oy": 220,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "eclipse-gallery-16": {
+      "x": 1002,
+      "y": 0,
+      "w": 294,
+      "h": 297,
+      "ox": 147,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "eclipse-pavilion-17": {
+      "x": 0,
+      "y": 599,
+      "w": 274,
+      "h": 248,
+      "ox": 137,
+      "oy": 248,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "eclipse-crossing-18": {
+      "x": 203,
+      "y": 848,
+      "w": 282,
+      "h": 213,
+      "ox": 141,
+      "oy": 213,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "eclipse-tower-19": {
+      "x": 1592,
+      "y": 0,
+      "w": 226,
+      "h": 295,
+      "ox": 113,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "eclipse-court-20": {
+      "x": 781,
+      "y": 848,
+      "w": 294,
+      "h": 192,
+      "ox": 147,
+      "oy": 192,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "eclipse-gallery-21": {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 304,
+      "ox": 96,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "eclipse-pavilion-22": {
+      "x": 1297,
+      "y": 0,
+      "w": 294,
+      "h": 297,
+      "ox": 147,
+      "oy": 297,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "eclipse-crossing-23": {
+      "x": 687,
+      "y": 305,
+      "w": 202,
+      "h": 283,
+      "ox": 101,
+      "oy": 283,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "eclipse-tower-24": {
+      "x": 193,
+      "y": 0,
+      "w": 294,
+      "h": 304,
+      "ox": 147,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "eclipse-court-25": {
+      "x": 890,
+      "y": 305,
+      "w": 274,
+      "h": 269,
+      "ox": 137,
+      "oy": 269,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

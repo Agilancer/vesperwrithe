@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "noose-gallery-1": {
+      "x": 1468,
+      "y": 202,
+      "w": 293,
+      "h": 174,
+      "ox": 146,
+      "oy": 174,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-pavilion-2": {
+      "x": 292,
+      "y": 559,
+      "w": 292,
+      "h": 158,
+      "ox": 146,
+      "oy": 158,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-crossing-3": {
+      "x": 1171,
+      "y": 559,
+      "w": 294,
+      "h": 150,
+      "ox": 147,
+      "oy": 150,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-tower-4": {
+      "x": 590,
+      "y": 202,
+      "w": 292,
+      "h": 179,
+      "ox": 146,
+      "oy": 179,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-court-5": {
+      "x": 883,
+      "y": 202,
+      "w": 288,
+      "h": 178,
+      "ox": 144,
+      "oy": 178,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-gallery-6": {
+      "x": 876,
+      "y": 0,
+      "w": 290,
+      "h": 191,
+      "ox": 145,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-pavilion-7": {
+      "x": 289,
+      "y": 0,
+      "w": 292,
+      "h": 200,
+      "ox": 146,
+      "oy": 200,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-crossing-8": {
+      "x": 0,
+      "y": 386,
+      "w": 291,
+      "h": 172,
+      "ox": 145,
+      "oy": 172,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-tower-9": {
+      "x": 1466,
+      "y": 559,
+      "w": 294,
+      "h": 128,
+      "ox": 147,
+      "oy": 128,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-court-10": {
+      "x": 1470,
+      "y": 386,
+      "w": 293,
+      "h": 161,
+      "ox": 146,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-gallery-11": {
+      "x": 0,
+      "y": 559,
+      "w": 291,
+      "h": 161,
+      "ox": 145,
+      "oy": 161,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-pavilion-12": {
+      "x": 1178,
+      "y": 386,
+      "w": 291,
+      "h": 164,
+      "ox": 145,
+      "oy": 164,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-crossing-13": {
+      "x": 1172,
+      "y": 202,
+      "w": 295,
+      "h": 176,
+      "ox": 147,
+      "oy": 176,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-tower-14": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 201,
+      "ox": 144,
+      "oy": 201,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-court-15": {
+      "x": 1460,
+      "y": 0,
+      "w": 288,
+      "h": 184,
+      "ox": 144,
+      "oy": 184,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-gallery-16": {
+      "x": 587,
+      "y": 386,
+      "w": 295,
+      "h": 169,
+      "ox": 147,
+      "oy": 169,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-pavilion-17": {
+      "x": 292,
+      "y": 386,
+      "w": 294,
+      "h": 172,
+      "ox": 147,
+      "oy": 172,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-crossing-18": {
+      "x": 585,
+      "y": 559,
+      "w": 289,
+      "h": 156,
+      "ox": 144,
+      "oy": 156,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-tower-19": {
+      "x": 0,
+      "y": 721,
+      "w": 288,
+      "h": 122,
+      "ox": 144,
+      "oy": 122,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-court-20": {
+      "x": 883,
+      "y": 386,
+      "w": 294,
+      "h": 167,
+      "ox": 147,
+      "oy": 167,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-gallery-21": {
+      "x": 582,
+      "y": 0,
+      "w": 293,
+      "h": 194,
+      "ox": 146,
+      "oy": 194,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-pavilion-22": {
+      "x": 1167,
+      "y": 0,
+      "w": 292,
+      "h": 186,
+      "ox": 146,
+      "oy": 186,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-crossing-23": {
+      "x": 0,
+      "y": 202,
+      "w": 292,
+      "h": 183,
+      "ox": 146,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-tower-24": {
+      "x": 293,
+      "y": 202,
+      "w": 296,
+      "h": 180,
+      "ox": 148,
+      "oy": 180,
+      "at": "floor",
+      "depth": 1
+    },
+    "noose-court-25": {
+      "x": 875,
+      "y": 559,
+      "w": 295,
+      "h": 156,
+      "ox": 147,
+      "oy": 156,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

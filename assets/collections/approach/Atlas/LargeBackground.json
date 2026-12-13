@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "citadel-gallery-1": {
+      "x": 0,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "citadel-pavilion-2": {
+      "x": 295,
+      "y": 855,
+      "w": 294,
+      "h": 237,
+      "ox": 147,
+      "oy": 237,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "citadel-crossing-3": {
+      "x": 1101,
+      "y": 855,
+      "w": 214,
+      "h": 226,
+      "ox": 107,
+      "oy": 226,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "citadel-tower-4": {
+      "x": 825,
+      "y": 305,
+      "w": 294,
+      "h": 287,
+      "ox": 147,
+      "oy": 287,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "citadel-court-5": {
+      "x": 885,
+      "y": 596,
+      "w": 252,
+      "h": 255,
+      "ox": 126,
+      "oy": 255,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "citadel-gallery-6": {
+      "x": 1411,
+      "y": 596,
+      "w": 294,
+      "h": 240,
+      "ox": 147,
+      "oy": 240,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "citadel-pavilion-7": {
+      "x": 1138,
+      "y": 0,
+      "w": 272,
+      "h": 291,
+      "ox": 136,
+      "oy": 291,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "citadel-crossing-8": {
+      "x": 0,
+      "y": 855,
+      "w": 294,
+      "h": 240,
+      "ox": 147,
+      "oy": 240,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "citadel-tower-9": {
+      "x": 275,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "citadel-court-10": {
+      "x": 295,
+      "y": 596,
+      "w": 294,
+      "h": 257,
+      "ox": 147,
+      "oy": 257,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "citadel-gallery-11": {
+      "x": 590,
+      "y": 855,
+      "w": 214,
+      "h": 227,
+      "ox": 107,
+      "oy": 227,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "citadel-pavilion-12": {
+      "x": 0,
+      "y": 596,
+      "w": 294,
+      "h": 258,
+      "ox": 147,
+      "oy": 258,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "citadel-crossing-13": {
+      "x": 1411,
+      "y": 0,
+      "w": 252,
+      "h": 291,
+      "ox": 126,
+      "oy": 291,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "citadel-tower-14": {
+      "x": 1339,
+      "y": 305,
+      "w": 294,
+      "h": 272,
+      "ox": 147,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "citadel-court-15": {
+      "x": 1138,
+      "y": 596,
+      "w": 272,
+      "h": 241,
+      "ox": 136,
+      "oy": 241,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "citadel-gallery-16": {
+      "x": 590,
+      "y": 596,
+      "w": 294,
+      "h": 256,
+      "ox": 147,
+      "oy": 256,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "citadel-pavilion-17": {
+      "x": 550,
+      "y": 305,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "citadel-crossing-18": {
+      "x": 1316,
+      "y": 855,
+      "w": 294,
+      "h": 206,
+      "ox": 147,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "citadel-tower-19": {
+      "x": 1120,
+      "y": 305,
+      "w": 218,
+      "h": 280,
+      "ox": 109,
+      "oy": 280,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "citadel-court-20": {
+      "x": 805,
+      "y": 855,
+      "w": 295,
+      "h": 227,
+      "ox": 147,
+      "oy": 227,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "citadel-gallery-21": {
+      "x": 1634,
+      "y": 305,
+      "w": 252,
+      "h": 269,
+      "ox": 126,
+      "oy": 269,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "citadel-pavilion-22": {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 304,
+      "ox": 147,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "citadel-crossing-23": {
+      "x": 295,
+      "y": 0,
+      "w": 272,
+      "h": 304,
+      "ox": 136,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "citadel-tower-24": {
+      "x": 568,
+      "y": 0,
+      "w": 294,
+      "h": 304,
+      "ox": 147,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "citadel-court-25": {
+      "x": 863,
+      "y": 0,
+      "w": 274,
+      "h": 304,
+      "ox": 137,
+      "oy": 304,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

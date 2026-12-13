@@ -16,5 +16,9 @@
     "1c7"
   ],
   "profile": "8 8 3 6 6 3 8 8",
-  "detail": "Pair the two turrets around the central passage. Leave the gate mouth dark so it reads as a heraldic device."
+  "detail": "Pair the two turrets around the central passage. Leave the gate mouth dark so it reads as a heraldic device.",
+  "family": "city",
+  "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/stone rubble/stone moss/stone curtain/obsidian grille/iron plate/iron glass/glass reeds/ragB slate/stone",
+  "revision": "wheel-ruts",
+  "focus": "cobbles"
 }
