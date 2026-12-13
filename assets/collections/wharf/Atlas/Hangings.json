@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "anchor-swag-1": {
+      "x": 1029,
+      "y": 167,
+      "w": 78,
+      "h": 74,
+      "ox": 39,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-sign-2": {
+      "x": 859,
+      "y": 167,
+      "w": 96,
+      "h": 76,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-pendant-3": {
+      "x": 0,
+      "y": 167,
+      "w": 108,
+      "h": 85,
+      "ox": 54,
+      "oy": 85,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-standard-4": {
+      "x": 1405,
+      "y": 167,
+      "w": 96,
+      "h": 73,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shelf-5": {
+      "x": 562,
+      "y": 167,
+      "w": 78,
+      "h": 79,
+      "ox": 39,
+      "oy": 79,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-wheel-6": {
+      "x": 489,
+      "y": 167,
+      "w": 72,
+      "h": 80,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-screen-7": {
+      "x": 319,
+      "y": 167,
+      "w": 84,
+      "h": 82,
+      "ox": 42,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-triptych-8": {
+      "x": 641,
+      "y": 167,
+      "w": 108,
+      "h": 77,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shutter-9": {
+      "x": 1108,
+      "y": 167,
+      "w": 78,
+      "h": 74,
+      "ox": 39,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-chime-10": {
+      "x": 1199,
+      "y": 0,
+      "w": 96,
+      "h": 93,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-swag-11": {
+      "x": 1187,
+      "y": 167,
+      "w": 108,
+      "h": 74,
+      "ox": 54,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-sign-12": {
+      "x": 1801,
+      "y": 0,
+      "w": 96,
+      "h": 86,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-pendant-13": {
+      "x": 1662,
+      "y": 167,
+      "w": 78,
+      "h": 61,
+      "ox": 39,
+      "oy": 61,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-standard-14": {
+      "x": 956,
+      "y": 167,
+      "w": 72,
+      "h": 76,
+      "ox": 36,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shelf-15": {
+      "x": 580,
+      "y": 0,
+      "w": 84,
+      "h": 117,
+      "ox": 42,
+      "oy": 117,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-wheel-16": {
+      "x": 750,
+      "y": 167,
+      "w": 108,
+      "h": 77,
+      "ox": 54,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-screen-17": {
+      "x": 1502,
+      "y": 167,
+      "w": 78,
+      "h": 70,
+      "ox": 39,
+      "oy": 70,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-triptych-18": {
+      "x": 750,
+      "y": 0,
+      "w": 96,
+      "h": 104,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shutter-19": {
+      "x": 1296,
+      "y": 167,
+      "w": 108,
+      "h": 74,
+      "ox": 54,
+      "oy": 74,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-chime-20": {
+      "x": 1474,
+      "y": 0,
+      "w": 96,
+      "h": 90,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-swag-21": {
+      "x": 1581,
+      "y": 167,
+      "w": 80,
+      "h": 65,
+      "ox": 40,
+      "oy": 65,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-sign-22": {
+      "x": 926,
+      "y": 0,
+      "w": 74,
+      "h": 98,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-pendant-23": {
+      "x": 1001,
+      "y": 0,
+      "w": 86,
+      "h": 97,
+      "ox": 43,
+      "oy": 97,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-standard-24": {
+      "x": 1088,
+      "y": 0,
+      "w": 110,
+      "h": 94,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shelf-25": {
+      "x": 115,
+      "y": 0,
+      "w": 80,
+      "h": 140,
+      "ox": 40,
+      "oy": 140,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-wheel-26": {
+      "x": 196,
+      "y": 0,
+      "w": 98,
+      "h": 126,
+      "ox": 49,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-screen-27": {
+      "x": 208,
+      "y": 167,
+      "w": 110,
+      "h": 84,
+      "ox": 55,
+      "oy": 84,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-triptych-28": {
+      "x": 109,
+      "y": 167,
+      "w": 98,
+      "h": 85,
+      "ox": 49,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shutter-29": {
+      "x": 1741,
+      "y": 167,
+      "w": 80,
+      "h": 60,
+      "ox": 40,
+      "oy": 60,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-chime-30": {
+      "x": 1296,
+      "y": 0,
+      "w": 74,
+      "h": 93,
+      "ox": 37,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-swag-31": {
+      "x": 398,
+      "y": 0,
+      "w": 90,
+      "h": 118,
+      "ox": 45,
+      "oy": 118,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-sign-32": {
+      "x": 1571,
+      "y": 0,
+      "w": 114,
+      "h": 89,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-pendant-33": {
+      "x": 665,
+      "y": 0,
+      "w": 84,
+      "h": 107,
+      "ox": 42,
+      "oy": 107,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-standard-34": {
+      "x": 295,
+      "y": 0,
+      "w": 102,
+      "h": 121,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shelf-35": {
+      "x": 0,
+      "y": 0,
+      "w": 114,
+      "h": 166,
+      "ox": 57,
+      "oy": 166,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-wheel-36": {
+      "x": 1371,
+      "y": 0,
+      "w": 102,
+      "h": 93,
+      "ox": 51,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-screen-37": {
+      "x": 404,
+      "y": 167,
+      "w": 84,
+      "h": 82,
+      "ox": 42,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-triptych-38": {
+      "x": 847,
+      "y": 0,
+      "w": 78,
+      "h": 101,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "anchor-shutter-39": {
+      "x": 489,
+      "y": 0,
+      "w": 90,
+      "h": 118,
+      "ox": 45,
+      "oy": 118,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "anchor-chime-40": {
+      "x": 1686,
+      "y": 0,
+      "w": 114,
+      "h": 88,
+      "ox": 57,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}
