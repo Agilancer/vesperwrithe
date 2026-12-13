@@ -1,0 +1,256 @@
+{
+  "src": "LargeScenery.png",
+  "lazy": true,
+  "frames": {
+    "Condemned-lift": {
+      "x": 346,
+      "y": 0,
+      "w": 162,
+      "h": 183,
+      "ox": 81,
+      "oy": 183,
+      "at": "floor",
+      "depth": 1
+    },
+    "Triple-bunks": {
+      "x": 0,
+      "y": 192,
+      "w": 111,
+      "h": 158,
+      "ox": 55,
+      "oy": 158,
+      "at": "floor",
+      "depth": 1
+    },
+    "Gaoler-bureau": {
+      "x": 1254,
+      "y": 192,
+      "w": 167,
+      "h": 137,
+      "ox": 83,
+      "oy": 137,
+      "at": "floor",
+      "depth": 1
+    },
+    "Infirmary-alcove": {
+      "x": 1204,
+      "y": 0,
+      "w": 159,
+      "h": 165,
+      "ox": 79,
+      "oy": 165,
+      "at": "floor",
+      "depth": 1
+    },
+    "Treadwheel-crane": {
+      "x": 112,
+      "y": 192,
+      "w": 197,
+      "h": 155,
+      "ox": 98,
+      "oy": 155,
+      "at": "floor",
+      "depth": 1
+    },
+    "Barred-intake": {
+      "x": 674,
+      "y": 192,
+      "w": 194,
+      "h": 149,
+      "ox": 97,
+      "oy": 149,
+      "at": "floor",
+      "depth": 1
+    },
+    "Charnel-wagon": {
+      "x": 1289,
+      "y": 351,
+      "w": 163,
+      "h": 112,
+      "ox": 81,
+      "oy": 112,
+      "at": "floor",
+      "depth": 1
+    },
+    "Salt-meat-stores": {
+      "x": 569,
+      "y": 351,
+      "w": 191,
+      "h": 132,
+      "ox": 95,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "Pillory-dais": {
+      "x": 761,
+      "y": 351,
+      "w": 179,
+      "h": 129,
+      "ox": 89,
+      "oy": 129,
+      "at": "floor",
+      "depth": 1
+    },
+    "Mortuary-vault": {
+      "x": 1364,
+      "y": 0,
+      "w": 157,
+      "h": 164,
+      "ox": 78,
+      "oy": 164,
+      "at": "floor",
+      "depth": 1
+    },
+    "Twin-cask-rack": {
+      "x": 1118,
+      "y": 351,
+      "w": 170,
+      "h": 114,
+      "ox": 85,
+      "oy": 114,
+      "at": "floor",
+      "depth": 1
+    },
+    "Sump-engine": {
+      "x": 211,
+      "y": 351,
+      "w": 167,
+      "h": 135,
+      "ox": 83,
+      "oy": 135,
+      "at": "floor",
+      "depth": 1
+    },
+    "Watch-desk-and-docket": {
+      "x": 869,
+      "y": 192,
+      "w": 197,
+      "h": 143,
+      "ox": 98,
+      "oy": 143,
+      "at": "floor",
+      "depth": 1
+    },
+    "Stair-to-nowhere": {
+      "x": 310,
+      "y": 192,
+      "w": 200,
+      "h": 154,
+      "ox": 100,
+      "oy": 154,
+      "at": "floor",
+      "depth": 1
+    },
+    "Sluice-cistern": {
+      "x": 511,
+      "y": 192,
+      "w": 162,
+      "h": 151,
+      "ox": 81,
+      "oy": 151,
+      "at": "floor",
+      "depth": 1
+    },
+    "Laundry-gantry": {
+      "x": 1067,
+      "y": 192,
+      "w": 186,
+      "h": 140,
+      "ox": 93,
+      "oy": 140,
+      "at": "floor",
+      "depth": 1
+    },
+    "Ratcatcher-hutch": {
+      "x": 941,
+      "y": 351,
+      "w": 176,
+      "h": 122,
+      "ox": 88,
+      "oy": 122,
+      "at": "floor",
+      "depth": 1
+    },
+    "Votive-tomb": {
+      "x": 1031,
+      "y": 0,
+      "w": 172,
+      "h": 172,
+      "ox": 86,
+      "oy": 172,
+      "at": "floor",
+      "depth": 1
+    },
+    "Gibbet-court": {
+      "x": 676,
+      "y": 0,
+      "w": 186,
+      "h": 180,
+      "ox": 93,
+      "oy": 180,
+      "at": "floor",
+      "depth": 1
+    },
+    "Guardroom-hearth": {
+      "x": 863,
+      "y": 0,
+      "w": 167,
+      "h": 176,
+      "ox": 83,
+      "oy": 176,
+      "at": "floor",
+      "depth": 1
+    },
+    "Contraband-stall": {
+      "x": 379,
+      "y": 351,
+      "w": 189,
+      "h": 133,
+      "ox": 94,
+      "oy": 133,
+      "at": "floor",
+      "depth": 1
+    },
+    "Spiral-hoist-steps": {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 191,
+      "ox": 83,
+      "oy": 191,
+      "at": "floor",
+      "depth": 1
+    },
+    "Broken-portcullis": {
+      "x": 168,
+      "y": 0,
+      "w": 177,
+      "h": 186,
+      "ox": 88,
+      "oy": 186,
+      "at": "floor",
+      "depth": 1
+    },
+    "Bell-frame": {
+      "x": 509,
+      "y": 0,
+      "w": 166,
+      "h": 182,
+      "ox": 83,
+      "oy": 182,
+      "at": "floor",
+      "depth": 1
+    },
+    "Woodworkers-shed": {
+      "x": 0,
+      "y": 351,
+      "w": 210,
+      "h": 137,
+      "ox": 105,
+      "oy": 137,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
