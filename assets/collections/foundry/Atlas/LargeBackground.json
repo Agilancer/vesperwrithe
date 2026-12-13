@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "crucible-gallery-1": {
+      "x": 721,
+      "y": 303,
+      "w": 274,
+      "h": 277,
+      "ox": 137,
+      "oy": 277,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "crucible-pavilion-2": {
+      "x": 295,
+      "y": 863,
+      "w": 294,
+      "h": 235,
+      "ox": 147,
+      "oy": 235,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "crucible-crossing-3": {
+      "x": 1168,
+      "y": 863,
+      "w": 214,
+      "h": 205,
+      "ox": 107,
+      "oy": 205,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "crucible-tower-4": {
+      "x": 0,
+      "y": 592,
+      "w": 282,
+      "h": 270,
+      "ox": 141,
+      "oy": 270,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "crucible-court-5": {
+      "x": 996,
+      "y": 303,
+      "w": 228,
+      "h": 274,
+      "ox": 114,
+      "oy": 274,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "crucible-gallery-6": {
+      "x": 0,
+      "y": 863,
+      "w": 294,
+      "h": 240,
+      "ox": 147,
+      "oy": 240,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "crucible-pavilion-7": {
+      "x": 458,
+      "y": 303,
+      "w": 262,
+      "h": 278,
+      "ox": 131,
+      "oy": 278,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "crucible-crossing-8": {
+      "x": 797,
+      "y": 592,
+      "w": 294,
+      "h": 247,
+      "ox": 147,
+      "oy": 247,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "crucible-tower-9": {
+      "x": 1225,
+      "y": 303,
+      "w": 274,
+      "h": 274,
+      "ox": 137,
+      "oy": 274,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "crucible-court-10": {
+      "x": 1128,
+      "y": 0,
+      "w": 294,
+      "h": 289,
+      "ox": 147,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "crucible-gallery-11": {
+      "x": 1383,
+      "y": 863,
+      "w": 214,
+      "h": 205,
+      "ox": 107,
+      "oy": 205,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "crucible-pavilion-12": {
+      "x": 1355,
+      "y": 592,
+      "w": 282,
+      "h": 242,
+      "ox": 141,
+      "oy": 242,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "crucible-crossing-13": {
+      "x": 229,
+      "y": 303,
+      "w": 228,
+      "h": 287,
+      "ox": 114,
+      "oy": 287,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "crucible-tower-14": {
+      "x": 502,
+      "y": 592,
+      "w": 294,
+      "h": 263,
+      "ox": 147,
+      "oy": 263,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "crucible-court-15": {
+      "x": 1092,
+      "y": 592,
+      "w": 262,
+      "h": 247,
+      "ox": 131,
+      "oy": 247,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "crucible-gallery-16": {
+      "x": 1423,
+      "y": 0,
+      "w": 294,
+      "h": 289,
+      "ox": 147,
+      "oy": 289,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "crucible-pavilion-17": {
+      "x": 1500,
+      "y": 303,
+      "w": 274,
+      "h": 274,
+      "ox": 137,
+      "oy": 274,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "crucible-crossing-18": {
+      "x": 873,
+      "y": 863,
+      "w": 294,
+      "h": 212,
+      "ox": 147,
+      "oy": 212,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "crucible-tower-19": {
+      "x": 283,
+      "y": 592,
+      "w": 218,
+      "h": 267,
+      "ox": 109,
+      "oy": 267,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "crucible-court-20": {
+      "x": 590,
+      "y": 863,
+      "w": 282,
+      "h": 219,
+      "ox": 141,
+      "oy": 219,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "crucible-gallery-21": {
+      "x": 0,
+      "y": 303,
+      "w": 228,
+      "h": 288,
+      "ox": 114,
+      "oy": 288,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "crucible-pavilion-22": {
+      "x": 558,
+      "y": 0,
+      "w": 294,
+      "h": 295,
+      "ox": 147,
+      "oy": 295,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "crucible-crossing-23": {
+      "x": 0,
+      "y": 0,
+      "w": 262,
+      "h": 302,
+      "ox": 131,
+      "oy": 302,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "crucible-tower-24": {
+      "x": 263,
+      "y": 0,
+      "w": 294,
+      "h": 302,
+      "ox": 147,
+      "oy": 302,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "crucible-court-25": {
+      "x": 853,
+      "y": 0,
+      "w": 274,
+      "h": 290,
+      "ox": 137,
+      "oy": 290,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}
