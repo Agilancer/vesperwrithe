@@ -15,7 +15,7 @@ your area's brief (`docs/briefs/art-<area>.md`), and look at the reference set t
 | plats | 30 | `plats.mjs` | `{ k, title, h, chain?, run(n) -> Img(16n, h) }` ledges the hero walks and jumps on (format: `tools/art/plats.mjs` header) |
 | bgobj | 30 | `bgobj.mjs` | `{ k, title, paint() -> Img }` alpha, 100..420 wide, up to 360 tall, foot at bottom centre: monumental background objects |
 | scenery | 50 | `scenery.mjs` | `{ k, title, at: 'floor'\|'wall'\|'ceil', layer?, paint() -> Img \| { img, flames: [[x,y]] } }` 8..72 px: hand-scale props |
-| large | **5** | `large.mjs` | `{ k, title, at, layer?, paint() }` 60..230 px: the area's FIVE showpiece set pieces (the owner asked for 5, not 50): each a centrepiece you would stop and look at, furniture-scale to small structure, the most detailed and best-built things in the library |
+| large | **12** (new areas; older: 5) | `large.mjs` | `{ k, title, at, layer?, paint() }` 60..230 px: the area's FIVE showpiece set pieces (the owner asked for 5, not 50): each a centrepiece you would stop and look at, furniture-scale to small structure, the most detailed and best-built things in the library |
 
 The contract header is in `tools/art/<area>/index.mjs`. A group module exports `ITEMS` (plats: `export default () => kinds` plus
 `export const chain = <ramp>` for its chains). Every `k` is unique within the group and is the file name. A "texture" group
@@ -121,3 +121,23 @@ a clapper, a bell-shaped boss), tastefully, not on everything.
 ## Final report (under 400 words)
 Files you wrote; the key list per group; anything you could not finish (be honest: say which keys are weak); any scale
 exceptions you chose on purpose and why; the commands you ran last and their result (`check.mjs` line per group).
+
+## ORIGINALITY (the owner's third standing rule: every area looks original and unique)
+Each area is its own place with its own visual signature: its own surface families, its own motifs, its own silhouettes. The ChatGPT collections in
+`assets/collections/` share a few generator patterns across areas (the same ashlar grid, brick, cobble, fish-scale, plank and iron-grille textures
+recoloured), which is exactly what must NOT happen. Rules: (1) design each surface from the area's own world (what is it made of, who built it, what
+happened to it), never from a generic pattern with another palette; (2) no layout may appear in two areas: look at `docs/briefs/art-signatures.md` and at the
+other areas' sheets (`node tools/art/arealib/sheet.mjs <other area> surfaces <dir>`) before you start and do not repeat what they have; (3) vary the
+construction, not just the colour: a different course size, bond, joint, material, wear, motif and scale; (4) at least 70% of your area's pieces must
+be things no other area has; shared archetypes (a barrel, a torch bracket) must at least differ in design and character; (5) do not copy or recolour the
+ChatGPT pieces; the ChatGPT area set is only a reference for what NOT to repeat.
+
+## NEW COUNTS for areas built from the Cloister and Undercroft on (the owner asked for more; erring on too many)
+parallax **36** (24 opaque, 12 silhouettes) | surfaces **36** (16 walls, 8 floors, 6 ceilings, 6 stairs) | plats **40** (10 chain-hung) | bgobj **30** | scenery **80**
+(40 floor, 20 wall, 10 hung from the vault, 10 low front-layer of at most 40 px) | large **12** showpieces | **extras 48** in `extras.mjs` (same item format as scenery):
+24 decals (cracks, stains, moss, cobweb corners, leaks, scorch, drips; each its own picture, 8 to 48 px), 12 edge and trim pieces (ledge end caps, wall-to-floor corners,
+door and arch frames, a doorway lintel, a skirting), 6 columns and pillars (floor to ceiling heights up to 130, `at: 'floor'`), 6 light fixtures (torch, brazier, lantern, sconce, candelabra holders; a
+torch is a wrapped pitch head on an iron bracket, never a pale cylinder; a candle must stand in a holder). The earlier areas (Armoury, Keep, Oubliette) get these extras in a later pass.
+
+## Surfaces may be 64, 128 or 256 square (a 256 only for a hero floor with one big medallion) (square, seamless both ways)
+A design that needs more room than 64 px (one large inlay, slabs with individual vein paths, a dado with panels) is painted on a 128 x 128 torus. check.mjs allows 64 to 128 on a side; the sheet tool tiles whatever size it gets. Use 128 only where the design needs it; plain courses stay 64. The painter kit `_surfaces_kit.mjs` of the area may use a size constant (`S`) instead of the literal 64.

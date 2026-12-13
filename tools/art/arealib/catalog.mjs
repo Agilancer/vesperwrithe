@@ -15,6 +15,6 @@ rows.push('## Surfaces (64 x 64, tile both ways)', '');
 T(['key', 'what', 'kind'], Object.entries(G.surfaces).map(([k, v]) => [`\`${k}\``, v.title, v.kind]));
 rows.push('## Ledges (platforms; frames l m a c r s l2 r2, each 16 px wide)', '');
 T(['key', 'what', 'h (px)', 'hangs on chains'], Object.entries(G.plats).map(([k, v]) => [`\`${k}\``, v.title, v.h, v.chain ? 'yes' : 'no']));
-for (const [g, head] of [['bgobj', 'Large background objects (foot at bottom centre)'], ['large', 'Large scenery (set pieces)'], ['scenery', 'Scenery']]) {
-  rows.push(`## ${head}`, ''); T(['key', 'what', 'size', 'strakers', 'at', 'layer', 'flames'], Object.entries(G[g]).map(([k, v]) => [`\`${k}\``, v.title, `${v.w} x ${v.h}`, v.strakers, v.at || '-', v.layer || 'back', v.flames ? v.flames.length : '-'])); }
+for (const [g, head] of [['bgobj', 'Large background objects (foot at bottom centre)'], ['large', 'Large scenery (set pieces)'], ['scenery', 'Scenery'], ['extras', 'Extras: decals, trim, columns, light fixtures']]) {
+  rows.push(`## ${head}`, ''); T(['key', 'what', 'size', 'strakers', 'at', 'layer', 'flames'], Object.entries(G[g] || {}).map(([k, v]) => [`\`${k}\``, v.title, `${v.w} x ${v.h}`, v.strakers, v.at || '-', v.layer || 'back', v.flames ? v.flames.length : '-'])); }
 fs.writeFileSync(out, rows.join('\n')); console.log('wrote', out, rows.length, 'lines');

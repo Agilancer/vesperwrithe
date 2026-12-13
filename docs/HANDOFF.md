@@ -53,6 +53,15 @@ two critics for scale AND for "makes sense and looks real". **Nothing is wired i
   "done" is not proof: have a critic look at the pictures (twice a fixer reported a fix that the critic found still wrong). Two writers on the same files clobber each other.
 * The Armoury is the first of the three; the Keep and the Oubliette were drawn by a random draw over the game's areas.
 
+### 0.000 Library pass 2 (13 December 2026): Cloister and Undercroft done; originality rule; larger counts
+The owner found that ChatGPT's collections (`assets/collections/<area>/`, about 41 areas) are generator patterns shared across areas and recoloured (the same ashlar grid, brick,
+cobbles, fish scales, planks, grilles). The remedy so far: **each area gets a hand-designed library**, judged by two critics for scale to Straker, makes sense and looks real, and
+ORIGINALITY. Done and merged: Armoury, Keep, Oubliette (145 pieces each), **Cloister and Undercroft (258 each)**. Docs: `docs/CLOISTER_ART.md`, `docs/UNDERCROFT_LIBRARY.md`, catalogs `docs/*_CATALOG.md`.
+* **New counts (owner's choice, erring on too many):** surfaces 36, parallax 36, ledges 40, background objects 30, scenery 80, large 12, extras 48 (24 decals, 12 trim, 6 columns, 6 light fixtures). The earlier three areas (145 each) need their extras and the larger counts in a later pass.
+* **Surfaces may be 64, 128 or 256 square** (check.mjs allows up to 256); a 64 px tile makes stamps. **`docs/briefs/art-signatures.md`** lists each area's visual signature: update it for every new area and keep areas distinct.
+* **Next, in castle order:** chapel, stacks, lab, aqueduct, ossuary, conservatory, menagerie, mirrors, foundry, clock, observatory, ramparts, spire (then Phobos, the woods, Bellmourn, the road and hall). Per area: write `docs/briefs/art-<area>.md`, copy `tools/art/cloister/index.mjs` as the skeleton (stubs for the 7 groups + scenes), build with three or four builders, run both critics (briefs in `docs/briefs/`), fix, then docs + catalog. Two areas per PR.
+* Process lessons: critics repeatedly caught generic grids, stamps, floating parts, mannequin statues, wine that reads as blood; builders over-report "fixed", so critics must open every sheet; reuse agents instead of spawning fresh ones; 3 to 4 agents at once is about the limit before the usage window trips.
+
 ### 0.0 The area-by-area rework (the owner's standing order, 13 December 2026)
 
 Rework every area in the order the player meets it: design, textures, assets, foes. **Per area: one review by the two

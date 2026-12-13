@@ -1,0 +1,21 @@
+// Six hand-composed Cloister rooms (render: node tools/art/arealib/mock.mjs cloister out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+export const SCENES = [
+  { name: 'garden_walk', wall: 'carrara_ashlar', floor: 'herringbone_brick', ceil: 'ribbed_vault_bay', par: [{ k: 'twin_bays' }],
+    bg: [{ k: 'tiered_fountain', x: 470 }], plats: [{ k: 'cusped_arcade', run: 4, x: 60, y: 224 }, { k: 'buttress_stages', run: 3, x: 250, y: 168 }],
+    props: [{ k: 'garden_bench', x: 230 }, { k: 'rose_arch', x: 140 }, { k: 'pitch_torch', x: 330 }, { k: 'watering_can', x: 400 }, { k: 'hang_lantern', x: 260 }], hero: { x: 300 } },
+  { name: 'chapter_court', wall: 'serpentine_net', floor: 'compass_rose_inlay', par: [{ k: 'chapter_front' }, { k: 'cypress_yews', y: 236, dim: 0.35 }],
+    bg: [{ k: 'weeping_muse', x: 160 }, { k: 'bell_tower', x: 540 }], plats: [{ k: 'trefoil_parapet', run: 5, x: 280, y: 232 }, { k: 'bench_scrolled', run: 3, x: 60, y: 200 }],
+    props: [{ k: 'niche_statue', x: 380, group: 'large' }, { k: 'prie_dieu', x: 280 }, { k: 'brazier', x: 460 }, { k: 'stone_lectern', x: 100 }], hero: { x: 330 } },
+  { name: 'mausoleum', wall: 'belgian_black', floor: 'basketweave_inlay', ceil: 'star_lozenge_vault', par: [{ k: 'mausoleum_row' }],
+    bg: [{ k: 'mausoleum_front', x: 450 }], plats: [{ k: 'tomb_loculi', run: 4, x: 60, y: 216 }, { k: 'plinth_bell', run: 3, x: 240, y: 160 }],
+    props: [{ k: 'knight_sarcophagus', x: 170, group: 'large' }, { k: 'candle_arm', x: 330 }, { k: 'votive_slab', x: 330 }, { k: 'monk_statue', x: 560 }], hero: { x: 270, flip: true } },
+  { name: 'pergola', wall: 'ivy_curtain', floor: 'gravel_moss', ceil: 'wisteria_pergola', par: [{ k: 'wisteria_trellis' }],
+    bg: [{ k: 'rose_arbour', x: 480 }], plats: [{ k: 'quatrefoil_screen', run: 4, x: 100, y: 224 }, { k: 'wisteria_trunk', run: 3, x: 330, y: 168 }],
+    props: [{ k: 'pergola_bench', x: 230, group: 'large' }, { k: 'wisteria_post', x: 400 }, { k: 'wisteria_raceme', x: 250 }, { k: 'cypress_tub', x: 570 }], hero: { x: 340 } },
+  { name: 'well_court', wall: 'mossy_weeps', floor: 'flags_grass', par: [{ k: 'ruined_range' }, { k: 'moon_clouds', y: 150, dim: 0.5 }],
+    bg: [{ k: 'ruined_arcade', x: 180 }, { k: 'garden_bridge', x: 520 }], plats: [{ k: 'fallen_shaft', run: 4, x: 280, y: 232 }, { k: 'stepping_stones', run: 3, x: 420, y: 168 }],
+    props: [{ k: 'windlass_well', x: 370, group: 'large' }, { k: 'barrow', x: 120 }, { k: 'mushroom_ring', x: 240 }, { k: 'lily_vase', x: 560 }], hero: { x: 300 } },
+  { name: 'bell_gable', wall: 'trefoil_tracery', floor: 'cracked_mosaic', ceil: 'broken_coffers', par: [{ k: 'bell_gable' }],
+    bg: [{ k: 'bell_gable', x: 320 }, { k: 'rose_window', x: 520 }], plats: [{ k: 'chained_planter', run: 4, x: 90, y: 216 }, { k: 'censer_beam', run: 3, x: 430, y: 160 }],
+    props: [{ k: 'bellcote_shrine', x: 190, group: 'large' }, { k: 'censer', x: 480 }, { k: 'holy_stoup', x: 330 }, { k: 'bell_pull', x: 400 }], hero: { x: 270 } },
+];
