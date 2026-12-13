@@ -1,0 +1,406 @@
+{
+  "src": "Hangings.png",
+  "lazy": true,
+  "frames": {
+    "thorn-swag-1": {
+      "x": 1482,
+      "y": 0,
+      "w": 68,
+      "h": 92,
+      "ox": 34,
+      "oy": 92,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-sign-2": {
+      "x": 1120,
+      "y": 170,
+      "w": 112,
+      "h": 76,
+      "ox": 56,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-pendant-3": {
+      "x": 95,
+      "y": 170,
+      "w": 86,
+      "h": 89,
+      "ox": 43,
+      "oy": 89,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-standard-4": {
+      "x": 1551,
+      "y": 0,
+      "w": 96,
+      "h": 91,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shelf-5": {
+      "x": 783,
+      "y": 0,
+      "w": 103,
+      "h": 96,
+      "ox": 51,
+      "oy": 96,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-wheel-6": {
+      "x": 771,
+      "y": 170,
+      "w": 78,
+      "h": 80,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-screen-7": {
+      "x": 1752,
+      "y": 170,
+      "w": 108,
+      "h": 68,
+      "ox": 54,
+      "oy": 68,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-triptych-8": {
+      "x": 0,
+      "y": 261,
+      "w": 89,
+      "h": 65,
+      "ox": 44,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shutter-9": {
+      "x": 1004,
+      "y": 0,
+      "w": 66,
+      "h": 94,
+      "ox": 33,
+      "oy": 94,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-chime-10": {
+      "x": 1371,
+      "y": 0,
+      "w": 110,
+      "h": 93,
+      "ox": 55,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-swag-11": {
+      "x": 1347,
+      "y": 170,
+      "w": 91,
+      "h": 73,
+      "ox": 45,
+      "oy": 73,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-sign-12": {
+      "x": 277,
+      "y": 170,
+      "w": 97,
+      "h": 86,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-pendant-13": {
+      "x": 1439,
+      "y": 170,
+      "w": 98,
+      "h": 70,
+      "ox": 49,
+      "oy": 70,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-standard-14": {
+      "x": 1071,
+      "y": 0,
+      "w": 77,
+      "h": 94,
+      "ox": 38,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shelf-15": {
+      "x": 321,
+      "y": 0,
+      "w": 108,
+      "h": 117,
+      "ox": 54,
+      "oy": 117,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-wheel-16": {
+      "x": 1032,
+      "y": 170,
+      "w": 87,
+      "h": 77,
+      "ox": 43,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-screen-17": {
+      "x": 1767,
+      "y": 0,
+      "w": 71,
+      "h": 90,
+      "ox": 35,
+      "oy": 90,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-triptych-18": {
+      "x": 1233,
+      "y": 170,
+      "w": 113,
+      "h": 74,
+      "ox": 56,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shutter-19": {
+      "x": 944,
+      "y": 170,
+      "w": 87,
+      "h": 78,
+      "ox": 43,
+      "oy": 78,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-chime-20": {
+      "x": 0,
+      "y": 170,
+      "w": 94,
+      "h": 90,
+      "ox": 47,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-swag-21": {
+      "x": 1538,
+      "y": 170,
+      "w": 104,
+      "h": 70,
+      "ox": 52,
+      "oy": 70,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-sign-22": {
+      "x": 430,
+      "y": 0,
+      "w": 78,
+      "h": 116,
+      "ox": 39,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-pendant-23": {
+      "x": 464,
+      "y": 170,
+      "w": 108,
+      "h": 83,
+      "ox": 54,
+      "oy": 83,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-standard-24": {
+      "x": 573,
+      "y": 170,
+      "w": 91,
+      "h": 82,
+      "ox": 45,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shelf-25": {
+      "x": 0,
+      "y": 0,
+      "w": 77,
+      "h": 169,
+      "ox": 38,
+      "oy": 169,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-wheel-26": {
+      "x": 887,
+      "y": 0,
+      "w": 116,
+      "h": 96,
+      "ox": 58,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-screen-27": {
+      "x": 375,
+      "y": 170,
+      "w": 88,
+      "h": 86,
+      "ox": 44,
+      "oy": 86,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-triptych-28": {
+      "x": 685,
+      "y": 0,
+      "w": 97,
+      "h": 103,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shutter-29": {
+      "x": 1643,
+      "y": 170,
+      "w": 108,
+      "h": 70,
+      "ox": 54,
+      "oy": 70,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-chime-30": {
+      "x": 509,
+      "y": 0,
+      "w": 77,
+      "h": 111,
+      "ox": 38,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-swag-31": {
+      "x": 1149,
+      "y": 0,
+      "w": 112,
+      "h": 94,
+      "ox": 56,
+      "oy": 94,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-sign-32": {
+      "x": 850,
+      "y": 170,
+      "w": 93,
+      "h": 80,
+      "ox": 46,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-pendant-33": {
+      "x": 164,
+      "y": 0,
+      "w": 74,
+      "h": 119,
+      "ox": 37,
+      "oy": 119,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-standard-34": {
+      "x": 1648,
+      "y": 0,
+      "w": 118,
+      "h": 91,
+      "ox": 59,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shelf-35": {
+      "x": 78,
+      "y": 0,
+      "w": 85,
+      "h": 160,
+      "ox": 42,
+      "oy": 160,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-wheel-36": {
+      "x": 587,
+      "y": 0,
+      "w": 97,
+      "h": 111,
+      "ox": 48,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-screen-37": {
+      "x": 665,
+      "y": 170,
+      "w": 105,
+      "h": 82,
+      "ox": 52,
+      "oy": 82,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-triptych-38": {
+      "x": 239,
+      "y": 0,
+      "w": 81,
+      "h": 119,
+      "ox": 40,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    },
+    "thorn-shutter-39": {
+      "x": 1262,
+      "y": 0,
+      "w": 108,
+      "h": 94,
+      "ox": 54,
+      "oy": 94,
+      "at": "wall",
+      "depth": 0.83
+    },
+    "thorn-chime-40": {
+      "x": 182,
+      "y": 170,
+      "w": 94,
+      "h": 88,
+      "ox": 47,
+      "oy": 0,
+      "at": "ceiling",
+      "depth": 0.83
+    }
+  }
+}

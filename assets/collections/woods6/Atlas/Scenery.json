@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "thorn-plinth-1": {
+      "x": 746,
+      "y": 133,
+      "w": 71,
+      "h": 84,
+      "ox": 35,
+      "oy": 84,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 106,
+      "h": 132,
+      "ox": 53,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-frame-3": {
+      "x": 1384,
+      "y": 0,
+      "w": 81,
+      "h": 115,
+      "ox": 40,
+      "oy": 115,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-cart-4": {
+      "x": 203,
+      "y": 243,
+      "w": 96,
+      "h": 74,
+      "ox": 48,
+      "oy": 74,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-alcove-5": {
+      "x": 1650,
+      "y": 0,
+      "w": 96,
+      "h": 110,
+      "ox": 48,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-steps-6": {
+      "x": 300,
+      "y": 243,
+      "w": 100,
+      "h": 69,
+      "ox": 50,
+      "oy": 69,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-shrine-7": {
+      "x": 537,
+      "y": 0,
+      "w": 98,
+      "h": 123,
+      "ox": 49,
+      "oy": 123,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-bench-8": {
+      "x": 468,
+      "y": 133,
+      "w": 86,
+      "h": 102,
+      "ox": 43,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-cache-9": {
+      "x": 1010,
+      "y": 133,
+      "w": 76,
+      "h": 81,
+      "ox": 38,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-marker-10": {
+      "x": 811,
+      "y": 0,
+      "w": 101,
+      "h": 118,
+      "ox": 50,
+      "oy": 118,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-plinth-11": {
+      "x": 337,
+      "y": 133,
+      "w": 130,
+      "h": 104,
+      "ox": 65,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-stall-12": {
+      "x": 107,
+      "y": 0,
+      "w": 135,
+      "h": 132,
+      "ox": 67,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-frame-13": {
+      "x": 1119,
+      "y": 0,
+      "w": 133,
+      "h": 116,
+      "ox": 66,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-cart-14": {
+      "x": 1087,
+      "y": 133,
+      "w": 114,
+      "h": 81,
+      "ox": 57,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-alcove-15": {
+      "x": 0,
+      "y": 133,
+      "w": 142,
+      "h": 109,
+      "ox": 71,
+      "oy": 109,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-steps-16": {
+      "x": 1397,
+      "y": 133,
+      "w": 137,
+      "h": 78,
+      "ox": 68,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-shrine-17": {
+      "x": 415,
+      "y": 0,
+      "w": 121,
+      "h": 124,
+      "ox": 60,
+      "oy": 124,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-bench-18": {
+      "x": 1535,
+      "y": 133,
+      "w": 141,
+      "h": 78,
+      "ox": 70,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-cache-19": {
+      "x": 1677,
+      "y": 133,
+      "w": 115,
+      "h": 78,
+      "ox": 57,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-marker-20": {
+      "x": 1253,
+      "y": 0,
+      "w": 130,
+      "h": 116,
+      "ox": 65,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-plinth-21": {
+      "x": 143,
+      "y": 133,
+      "w": 193,
+      "h": 108,
+      "ox": 96,
+      "oy": 108,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-stall-22": {
+      "x": 243,
+      "y": 0,
+      "w": 171,
+      "h": 132,
+      "ox": 85,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-frame-23": {
+      "x": 913,
+      "y": 0,
+      "w": 205,
+      "h": 117,
+      "ox": 102,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-cart-24": {
+      "x": 818,
+      "y": 133,
+      "w": 191,
+      "h": 82,
+      "ox": 95,
+      "oy": 82,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-alcove-25": {
+      "x": 1747,
+      "y": 0,
+      "w": 170,
+      "h": 110,
+      "ox": 85,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-steps-26": {
+      "x": 0,
+      "y": 243,
+      "w": 202,
+      "h": 78,
+      "ox": 101,
+      "oy": 78,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-shrine-27": {
+      "x": 636,
+      "y": 0,
+      "w": 174,
+      "h": 122,
+      "ox": 87,
+      "oy": 122,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-bench-28": {
+      "x": 555,
+      "y": 133,
+      "w": 190,
+      "h": 102,
+      "ox": 95,
+      "oy": 102,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-cache-29": {
+      "x": 1202,
+      "y": 133,
+      "w": 194,
+      "h": 81,
+      "ox": 97,
+      "oy": 81,
+      "at": "floor",
+      "depth": 1
+    },
+    "thorn-marker-30": {
+      "x": 1466,
+      "y": 0,
+      "w": 183,
+      "h": 114,
+      "ox": 91,
+      "oy": 114,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}
