@@ -58,7 +58,10 @@ function randomScene(seed) {
   return sc;
 }
 
+// the game's dark rooms: black but for a pool of sight round Straker (46 px, 130 with the Lantern); banded here as in play
+function darken(v, hx, hy, r) { for (let y = 0; y < v.h; y++) for (let x = 0; x < v.w; x++) { const d = Math.hypot(x - hx, y - hy), t = d <= r * 0.55 ? 0 : d <= r * 0.8 ? 0.4 : d <= r ? 0.7 : 0.93; if (t) { const c = v.d[y * v.w + x]; v.d[y * v.w + x] = mix(c, INK, t) | 0xff000000; } } return v; }
 const S = +arg4 || 2;
 let scenes;
 if (arg3 === 'scenes') scenes = (await import(`../${area}/scenes.mjs`)).SCENES; else scenes = arg3.split(',').map((s) => randomScene(+s));
-for (const sc of scenes) { const f = `${outDir}/${area}_mock_${sc.name}.png`; render(sc).save(f, S); console.log(f, sc.wall, sc.floor, (sc.par || []).map((p) => p.k).join('+')); }
+for (const sc of scenes) { const f = `${outDir}/${area}_mock_${sc.name}.png`; render(sc).save(f, S); console.log(f, sc.wall, sc.floor, (sc.par || []).map((p) => p.k).join('+'));
+  if (sc.dark) for (const r of [46, 130]) { const hr = sc.hero || { x: 320 }; darken(render(sc), hr.x, (hr.y ?? sc.floorY ?? 296) - 30, r).save(`${outDir}/${area}_mock_${sc.name}_dark${r}.png`, S); } }
