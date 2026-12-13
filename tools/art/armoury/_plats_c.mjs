@@ -10,7 +10,7 @@ export function partC() {
     slab(img, n, [5, 4, 3, 2, 1], Wd, (x, y) => (y >= 1 && y < 3 && x % 16 === 7 ? -2 : y === 1 && (x % 16 === 3 || x % 16 === 12) ? -3 : 0));
     for (let y = 1; y < 3; y++) for (let x = 1; x < W - 1; x++) if (hash(x >> 2, y, 4) < 0.14 && x % 16 !== 7) dim(img, x, y, Wd);
     for (let x = 0; x < W; x++) { img.px(x, 17, Wd[3]); img.px(x, 18, Wd[2]); img.px(x, 19, Wd[1]); img.px(x, 20, Wd[1]); img.px(x, 21, Wd[0]); }
-    T((x0) => { for (let r = 0; r < 3; r++) { const cnt = 2 + r, y = 5 + r * 4 - (r ? 0 : 0); for (let k = 0; k < cnt; k++) { const cx = x0 + 8 + (k - (cnt - 1) / 2) * 4; sphere(img, cx, y + 6 - 0.0 + (r === 0 ? 0 : 0) - 2 * 0 - 1 + 0, 2, I, 3); } } });
+    T((x0) => { for (let r = 0; r < 3; r++) { const cnt = 2 + r; for (let k = 0; k < cnt; k++) { const cx = x0 + 8 + (k - (cnt - 1) / 2) * 4; sphere(img, cx, 7 + r * 4, 2, I, 3); } } });
     for (const x of [1, W - 3]) for (let y = 17; y < 21; y++) { img.px(x, y, I[3]); img.px(x + 1, y, I[5]); }
   }));
 
@@ -30,9 +30,9 @@ export function partC() {
     slab(img, n, [7, 6, 5, 5, 4, 3], Mb, (x, y) => (y >= 1 && y < 5 && x % 16 === 8 ? -2 : 0));
     for (let x = 0; x < W; x++) { img.px(x, 6, Mb[2]); img.px(x, 7, Mb[1]); }
     for (let x = 1; x < W - 1; x++) { img.px(x, 3, Gd[x % 16 === 8 ? 2 : 3]); }
-    T((x0, role) => { if (role === 'c' || role === 's') bellG(img, x0 + 8, 0, Gd, 3), img.px(x0 + 8, 0, Mb[7]); });
+    
     for (let y = 8; y < 21; y++) for (let x = 0; x < W; x++) { const inset = y < 12 ? 1 : 3; if (x < inset || x >= W - inset) continue; const lx = x % 16; let t = y < 11 ? 4 : y < 12 ? 2 : 4; if (y >= 12) t = (lx > 2 && lx < 13 && y > 12 && y < 19) ? (lx === 3 || y === 13 ? 3 : lx === 12 || y === 18 ? 5 : 4) : 4; if (y === 20) t = 2; if (x === inset) t -= 1; if (x === W - 1 - inset) t += 1; img.px(x, y, Mb[t]); }
-    T((x0) => { for (const [dx, dy, c] of [[4, 8, 1], [5, 9, 1], [5, 10, 1], [6, 11, 1], [6, 12, 1], [7, 13, 1], [7, 14, 1], [8, 15, 1], [8, 16, 1], [9, 17, 1]]) if (dy < 11 || (dx > 4 && x0 >= 0)) img.px(x0 + dx, dy, Mb[c + (dy % 2 ? 0 : 1)]); });
+    T((x0, role) => { if (role === 'c' || role === 's') { for (let y = 10; y < 19; y++) for (let x = 3; x < 13; x++) img.px(x0 + x, y, Mb[y < 12 ? 3 : 4]); bellG(img, x0 + 8, 10, Gd, 3); return; } for (const [dx, dy, c] of [[4, 8, 1], [5, 9, 1], [5, 10, 1], [6, 11, 1], [6, 12, 1], [7, 13, 1], [7, 14, 1], [8, 15, 1], [8, 16, 1], [9, 17, 1]]) if (dy < 11 || (dx > 4 && x0 >= 0)) img.px(x0 + dx, dy, Mb[c + (dy % 2 ? 0 : 1)]); });
     for (let y = 5; y < 8; y++) { img.px(0, y, Mb[3]); img.px(W - 1, y, Mb[5]); }
   }));
 
@@ -95,7 +95,6 @@ export function partC() {
       for (const bx of [3, 11]) { img.px(x0 + bx, 2, I[4]); img.px(x0 + bx, 11, I[3]); } });
     for (const x0 of [0, W - 3]) for (let y = 0; y < 14; y++) { if (y > 3 && y < 10) { if (!(y > 4 && y < 9)) { } } for (let i = 0; i < 3; i++) img.px(x0 + i, y, idx(I, y === 0 ? 5 : i === 2 ? 4 : i === 0 ? 2 : 3)); }
     for (const x of [1, W - 2]) { img.px(x, 3, I[5]); img.px(x, 6, I[1]); img.px(x, 10, I[5]); }
-    for (let y = 4; y < 10; y++) { img.px(7, y, 0); }
   }));
   return kinds;
 }

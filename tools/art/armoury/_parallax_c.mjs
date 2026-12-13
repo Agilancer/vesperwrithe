@@ -21,7 +21,7 @@ export function trophyWall() { const T = new Tx(224); planks(T, 0, 0, W, 224, Wd
     if (k === 2) { halberd(T, cx - 24, 28, 150, { b: 2.6, hb: 1.8 }); halberd(T, cx + 22, 28, 150, { b: 2.6, hb: 1.8 }); T.rect(cx - 22, 80, 44, 24, at(Wd, 3)); T.rect(cx - 22, 80, 44, 1, at(Wd, 4.2)); T.rect(cx - 22, 103, 44, 1, at(Wd, 1.6)); helm(T, cx, 86, { R: Ste, b: 1.4, plume: CP }); pennant(T, cx - 22, 40, 20, 8, CP, 2.4, -1); pennant(T, cx + 22, 44, 20, 8, Gd, 1.8, 1); }
     if (k === 3) { post(T, cx - 1, 22, 150, 3, Wd, 2.6); T.rect(cx - 12, 22, 25, 2, at(Wd, 3)); const L = [26, 40, 30, 52, 22, 46, 34, 24]; for (let i = 0; i < 24; i++) { const len = L[(i >> 1) % 8] + (i % 2 ? 4 : 0); for (let j = 0; j < len; j++) T.px(cx - 12 + i, 24 + j, at(Rg, 1.2 + (i % 8 < 3 ? -0.6 : i % 8 > 5 ? 0.8 : 0) + (j > len - 3 ? 0.6 : 0))); } for (let i = 0; i < 20; i++) T.px(cx - 8 + (i % 4) * 5, 40 + (i >> 2) * 6, at(Gd, 1.6)); sword(T, cx + 24, 60, 70, { b: 2.2 }); helm(T, cx - 24, 116, { R: Pl, b: 1.8 }); }
     pool(T, cx, 90, 50, 90, 2); }
-  shade(T, 0, 0, W, 224, 1); beam(T, 0, 0, W, 10, Wd, 2.2); sink(T, 150, 224, 2, false); return T; }
+  beam(T, 0, 0, W, 10, Wd, 2.6); sink(T, 190, 224, 2, false); return T; }
 
 // 17. the smithy's tool wall: hammers, tongs, files and saws on pegged rails, anvils and a grindstone on the floor
 export function smithyPegboard() { const T = new Tx(192); bricks(T, 0, 0, W, 192, Hl, 1, { bw: 16, bh: 8, seed: 28 }); shade(T, 0, 0, W, 192, 0);
@@ -39,9 +39,9 @@ export function smithyPegboard() { const T = new Tx(192); bricks(T, 0, 0, W, 192
   for (const x of [32, 160, 288, 416]) pool(T, x, 100, 70, 90, 3); sink(T, 160, 192, 2, false); return T; }
 
 // 18. the bowyer's wall: longbows, quivers, crossbows and arrow sheaves on slatted boards
-export function bowRacks() { const T = new Tx(160); planks(T, 0, 0, W, 160, Wd, 1.8, { pw: 8, seed: 36 });
+export function bowRacks() { const T = new Tx(160); planks(T, 0, 0, W, 160, Wd, 0.9, { pw: 8, seed: 36 });
   for (let k = 0; k < 4; k++) { const x0 = k * 128; post(T, x0, 0, 160, 8, Wd, 2.8); beam(T, x0, 24, x0 + 128, 5, Wd, 3.2); beam(T, x0, 120, x0 + 128, 5, Wd, 3.2);
-    if (k === 0) for (let i = 0; i < 6; i++) bow(T, x0 + 22 + i * 17, 30 + (i % 2) * 4, 88 - (i % 2) * 4, { bend: 3 + (i % 3), b: 3.2 });
+    if (k === 0) for (let i = 0; i < 6; i++) bow(T, x0 + 22 + i * 17, 30 + (i % 2) * 4, 88 - (i % 2) * 4, { bend: 3 + (i % 3), b: 4.2 });
     if (k === 1) for (let i = 0; i < 4; i++) { const cx = x0 + 22 + i * 28; T.poly([[cx - 5, 40], [cx + 5, 40], [cx + 4, 112], [cx - 4, 112]], (x, y) => at(Lt, 2.4 + (x > cx + 1 ? 1 : x < cx - 2 ? -0.8 : 0) + (y % 12 < 1 ? 0.8 : 0))); strap(T, cx - 5, 54, cx + 6, 56, Gd, 1.4); strap(T, cx - 5, 94, cx + 6, 96, Ir, 2.6); for (let a = 0; a < 5; a++) { rod(T, cx - 3 + a * 2, 40, cx - 3 + a * 2 + (a - 2), 28 - (a % 2) * 3, Wd, 2, 1); T.rect(cx - 4 + a * 2 + (a - 2), 28 - (a % 2) * 3, 2, 4, at(a % 2 ? CP : Bn, 2.4)); } }
     if (k === 2) for (let i = 0; i < 3; i++) { const y = 34 + i * 28, cx = x0 + 64; T.rect(cx - 30, y + 4, 52, 4, at(Wd, 2.8)); T.rect(cx - 30, y + 4, 52, 1, at(Wd, 4)); rod(T, cx + 22, y - 4, cx + 26, y + 14, Ir, 2.6, 2); rod(T, cx - 10, y + 2, cx - 10, y + 10, Ir, 3, 2); for (let j = 0; j < 16; j++) T.px(cx + 24, y - 4 + j, at(Rg, 2.2)); T.rect(cx - 36, y + 5, 7, 2, at(Ir, 3)); T.rect(cx - 2, y + 2, 14, 1, at(Ste, 1.6)); }
     if (k === 3) for (let i = 0; i < 4; i++) { const cx = x0 + 26 + i * 26; for (let a = 0; a < 10; a++) { T.px(cx - 4 + a, 36, at(Rg, 3)); T.rect(cx - 4 + a, 38, 1, 78, at(Wd, 2.6 - (a % 2) * 1.2)); } for (let a = 0; a < 5; a++) { T.rect(cx - 4 + a * 2, 36, 2, 6, at(a % 2 ? Bn : CP, 2.4)); } strap(T, cx - 5, 96, cx + 6, 99, Lt, 2.8); T.rect(cx - 5, 120, 11, 1, at(Ir, 2)); }
@@ -50,7 +50,7 @@ export function bowRacks() { const T = new Tx(160); planks(T, 0, 0, W, 160, Wd, 
 
 // 19. hung tapestries: heraldic diaper of gold lozenges and bells on oxblood and night blue, tasselled
 export function tapestries() { const T = new Tx(192); bricks(T, 0, 0, W, 192, St, 1.8, { bw: 32, bh: 16, seed: 38 });
-  for (let k = 0; k < 4; k++) { const x0 = k * 128 + 10, w = 108, red = k % 2 === 0, R = red ? CP : Gl, b = red ? 1.8 : 1.6;
+  for (let k = 0; k < 4; k++) { const x0 = k * 128 + 10, w = 108, red = k % 2 === 0, R = red ? CP : Gl, b = red ? 1.1 : 0.9;
     for (let x = 0; x < w; x++) { const fp = (x + 5) % 18, f = fp < 5 ? -0.8 : fp > 12 ? 0.8 : 0; for (let y = 8; y < 172; y++) { const u = (x % 36) - 18, v = ((y - 8) % 36) - 18, d = Math.abs(u) + Math.abs(v); let t = b + f;
         if (d === 17 || d === 16 && (x + y) % 2 === 0) t = 99; else if (d < 3 && (u || v)) t = 98; else if (d < 8 && d > 5) t = b + f - 0.6;
         T.px(x0 + x, y, t === 99 ? at(Gd, 1.6 + f * 0.8) : t === 98 ? at(Gd, 2 + f * 0.6) : at(R, t)); } }
@@ -65,7 +65,7 @@ export function tapestries() { const T = new Tx(192); bricks(T, 0, 0, W, 192, St
 export function lancets() { const T = new Tx(256); bricks(T, 0, 0, W, 256, St, 2.2, { bw: 32, bh: 16, seed: 40 });
   const glass = [E.glass, E.glass, E.glassR, E.glass, E.glassG];
   for (let k = 0; k < 4; k++) { const cx = k * 128 + 64; for (let j = 0; j < 2; j++) post(T, cx - 40 + j * 74, 0, 256, 6, St, 3.4);
-    arch(T, cx, 100, 26, 214, (x, y, dx, dy) => { const lx = Math.floor((x - cx + 80) / 8), ly = Math.floor((y + (x - cx + 80) % 8) / 8) ; const ln = (x - cx + 200) % 9 === 0 || (y + (x - cx)) % 12 === 0 || (y - (x - cx)) % 12 === 0; const g = glass[Math.floor(hash(lx >> 1, ly >> 1, 7 + k) * 5)]; return ln ? at(Dp, 0.6) : at(g, 1.6 + (y < 80 ? 0.8 : 0) + (dx > 0 ? 0.6 : 0) + (hash(lx, ly, 2) < 0.2 ? 0.8 : 0)); }, { rise: 70, t: 9, R: St, base: 3.4, n: 8 });
+    arch(T, cx, 100, 26, 214, (x, y, dx, dy) => { const lx = Math.floor((x - cx + 80) / 8), ly = Math.floor((y + (x - cx + 80) % 8) / 8) ; const ln = (x - cx + 200) % 9 === 0 || (y + (x - cx)) % 12 === 0 || (y - (x - cx)) % 12 === 0; const g = glass[Math.floor(hash(lx >> 1, ly >> 1, 7 + k) * 5)]; return ln ? at(Dp, 0.6) : at(g, 1.1 + (y < 80 ? 0.8 : 0) + (dx > 0 ? 0.6 : 0) + (hash(lx, ly, 2) < 0.2 ? 0.8 : 0)); }, { rise: 70, t: 9, R: St, base: 3.4, n: 8 });
     for (let x = cx - 26; x <= cx + 26; x++) { T.px(x, 214, at(St, x > cx ? 4.4 : 3.4)); T.px(x, 215, at(St, 2.6)); T.px(x, 216, at(St, 1.4)); }
     for (let y = 70; y < 214; y++) { T.px(cx, y, at(St, 3)); T.px(cx + 1, y, at(St, 1.8)); } for (let x = cx - 26; x < cx + 26; x++) T.px(x, 150, at(St, 2.8));
     pool(T, cx + 40, 150, 28, 80, 3, { up: 1 }); pool(T, cx - 4, 190, 38, 30, 2); }

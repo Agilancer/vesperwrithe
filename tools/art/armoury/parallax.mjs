@@ -2,6 +2,7 @@
 import * as A from './_parallax_a.mjs';
 import * as B from './_parallax_b.mjs';
 import * as C from './_parallax_c.mjs';
+import * as D from './_parallax_d.mjs';
 export const ITEMS = [
   { k: 'arms_bays', title: 'Blind arcade of arms-hall bays', paint: A.armsBays },
   { k: 'hammer_trusses', title: 'Hammer-beam trusses', paint: A.hammerTrusses },
@@ -23,4 +24,14 @@ export const ITEMS = [
   { k: 'bow_racks', title: 'Bowyer racks', paint: C.bowRacks },
   { k: 'tapestries', title: 'Heraldic tapestries', paint: C.tapestries },
   { k: 'lancet_windows', title: 'Stained lancet windows', paint: C.lancets },
+  { k: 'merlons', title: 'Near battlements and merlons', paint: D.merlons },
+  { k: 'tower_skyline', title: 'Skyline of towers and a keep', paint: D.towerSkyline },
+  { k: 'spear_forest', title: 'Forest of raised spears', paint: D.spearForest },
+  { k: 'siege_skyline', title: 'Siege-engine skyline', paint: D.siegeSkyline },
+  { k: 'garrison_roofs', title: 'Garrison rooftops', paint: D.garrisonRoofs },
+  { k: 'hanging_curtain', title: 'Hanging chains and banners', paint: D.hangingCurtain },
+  { k: 'rafters_above', title: 'Rafters from above', paint: D.raftersAbove },
+  { k: 'bell_turrets', title: 'Bell-cotes and watch turrets', paint: D.bellTurrets },
+  { k: 'portcullis_teeth', title: 'Lowered portcullises', paint: D.portcullisTeeth },
+  { k: 'crane_scaffold', title: 'Scaffold and treadwheel crane', paint: D.craneScaffold },
 ];
