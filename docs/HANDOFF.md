@@ -1459,3 +1459,4 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **foundry** — ChatGPT review. Suspended wheel girders from paired chains between the flues. Keep the bearing beam visible.
 * **clock** — ChatGPT review. Linked the drive wheels and mounted the gear train on iron posts. Keep the lower gears above the floor.
 * **observatory** — ChatGPT review. Set star points and a brass sight line into the blue charts. Reserve the bright instrument for the foreground.
+* **ramparts** — ChatGPT review. Seated merlons on a continuous sill and trimmed the stepped pennants. Align the stair profile with the wall.
