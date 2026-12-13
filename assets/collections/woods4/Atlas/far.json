@@ -1,0 +1,206 @@
+{
+  "src": "far.png",
+  "lazy": true,
+  "frames": {
+    "noose-roots": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-loam": {
+      "x": 129,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-leaves": {
+      "x": 258,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-thicket": {
+      "x": 387,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-bark": {
+      "x": 516,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-timber": {
+      "x": 645,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-boards": {
+      "x": 774,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-outcrop": {
+      "x": 903,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-bedoutcrop": {
+      "x": 1032,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-water": {
+      "x": 1161,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-moss": {
+      "x": 1290,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-cobbles": {
+      "x": 1419,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-reeds": {
+      "x": 1548,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-sand": {
+      "x": 1677,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-shards": {
+      "x": 0,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-slate": {
+      "x": 129,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-seep": {
+      "x": 258,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-rubble": {
+      "x": 387,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-staves": {
+      "x": 516,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    },
+    "noose-flags": {
+      "x": 645,
+      "y": 129,
+      "w": 128,
+      "h": 128,
+      "ox": 0,
+      "oy": 0,
+      "at": "repeat",
+      "depth": 0.75
+    }
+  }
+}

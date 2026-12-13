@@ -16,5 +16,9 @@
     "038"
   ],
   "profile": "5 4 4 3 5 7 8 8",
-  "detail": "Suspend the rope loop in open air. Use the dark grain of the gallows oak at the crossroads."
+  "detail": "Suspend the rope loop in open air. Use the dark grain of the gallows oak at the crossroads.",
+  "family": "wild",
+  "surfaces": "roots/earth loam/bark leaves/grass thicket/iron bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/ragB sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
+  "revision": "twisted-rope",
+  "focus": "thicket"
 }
