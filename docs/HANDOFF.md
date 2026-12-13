@@ -682,3 +682,11 @@ ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/colle
 * Walls — bud_rubble, bud_glazed, bud_lacing, bud_rivets, bud_weir, bud_grates, bud_lattice, bud_choir, bud_memory, bud_seals, bud_clinker, bud_tracery, bud_diamonds, bud_pilasters, bud_studs, bud_trellis, bud_scales, bud_courses, bud_festoon, bud_mosaic
 * Props — bud_standard (wall), bud_reliquary (floor), bud_sundewBay (wall), bud_agavePotBay (floor), bud_pottingBenchBay (wall), bud_balance (ceil), bud_tallUrnIvyBay (floor), bud_coffer (floor), bud_clochesBay (wall), bud_canopy (ceil), bud_flytrapBay (floor), bud_pennon (wall), bud_crest (wall), bud_bellJarBay (floor), bud_pendulum (ceil), bud_orangeTreeBay (floor), bud_wateringCanBay (floor), bud_pier (floor), bud_wheelbarrowBay (floor), bud_chimes (ceil)
 * Ledges q0–q19 — bud_console, bud_fretwork, bud_scallop, bud_cradle, bud_comb, bud_keystone, bud_arcade, bud_tassel, bud_beams, bud_lattice, bud_corbel, bud_inlay, bud_ribs, bud_chains, bud_seal, bud_balusters, bud_apron, bud_bridge, bud_vault, bud_pendants
+
+### The Menagerie (`menagerie`)
+
+ChatGPT added 20 walls, 20 scenery pieces and 20 modular ledges in `assets/collections/menagerie.png` and `menagerie.json`. Source profile in `tools/art/collections/menagerie.json`. Keep the four toes separate on the cage signs. Space the oak uprights for a glimpse of the pen beyond.
+
+* Walls — paw_rubble, paw_glazed, paw_lacing, paw_rivets, paw_weir, paw_grates, paw_lattice, paw_choir, paw_memory, paw_seals, paw_clinker, paw_tracery, paw_diamonds, paw_pilasters, paw_studs, paw_trellis, paw_scales, paw_courses, paw_festoon, paw_mosaic
+* Props — paw_standard (wall), paw_reliquary (floor), paw_slopBay (wall), paw_kennelBay (floor), paw_hornSkullBay (wall), paw_balance (ceil), paw_baleBay (floor), paw_coffer (floor), paw_bucketBay (wall), paw_canopy (ceil), paw_nestBay (floor), paw_pennon (wall), paw_crest (wall), paw_blockBay (floor), paw_pendulum (ceil), paw_whipsBay (floor), paw_sacksBay (floor), paw_pier (floor), paw_bonesBay (floor), paw_chimes (ceil)
+* Ledges q0–q19 — paw_console, paw_fretwork, paw_scallop, paw_cradle, paw_comb, paw_keystone, paw_arcade, paw_tassel, paw_beams, paw_lattice, paw_corbel, paw_inlay, paw_ribs, paw_chains, paw_seal, paw_balusters, paw_apron, paw_bridge, paw_vault, paw_pendants
