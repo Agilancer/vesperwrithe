@@ -85,9 +85,9 @@ function foreleg(L, Q, S, top, el, ik, foot, far) {
   const m = new Mat(), t = Q(top), e = Q(el), k = Q(ik.mid), f = Q(ik.end), b = far ? 1 : 2;
   m.cyl([t, e, k], [far ? 17 : 22, far ? 15 : 18, 9.4], b); m.poly([[e[0] - 9, e[1] - 4], [e[0] - 4, e[1] + 6], [e[0] + 2, e[1] - 2]], b); m.cyl([k, f], [9, 7.6], b); m.ell([k[0] + 0.5, k[1]], 5.4, 5, b);
   m.poly([[f[0] - 5, f[1] - 3], [f[0] + 4, f[1] - 2], [f[0] + 3.6, f[1] + 2], [f[0] - 8, f[1] + 3.4]], b - 1);   // fetlock shag, swept back
-  m.edge([[2, 1]], [[2, -1]]);
+  m.edge([[2, 1]], far ? [[2, -1]] : [[1, 1], [3, -1]]);
   m.tEll([k[0] + 1, k[1] - 1], 3, 2.6, 1);
-  m.bake(L, HIDE, far ? -1 : 0);
+  m.bake(L, HIDE, far ? -2 : 0);
   if (!far) {   // bars of bone-white paint round the forearm
     const a = mid(e, k, 0.3), c = mid(e, k, 0.62), ax = perp([(k[0] - e[0]) / 17, (k[1] - e[1]) / 17]);
     for (const q of [a, c]) m.ink(L, BONE, 2, (fn) => m._r([add(q, ax, -9), add(q, ax, 9)], [2.2, 2.2], fn));
@@ -105,10 +105,10 @@ function hindleg(L, Q, S, hip, st, ik, foot, far) {
   m.cyl([h, s], [far ? 22 : 30, far ? 17 : 23], b, { hi: 0.5, lo: 0.3 }); m.cyl([s, k], [far ? 16 : 20, 9.4], b, { hi: 0.4 }); m.cyl([k, f], [9, 7.6], b);
   m.poly([[k[0] - 5.4, k[1] - 3], [k[0] - 1, k[1] - 5], [k[0] + 2, k[1] + 3], [k[0] - 3, k[1] + 4]], b);   // the point of the hock
   m.poly([[f[0] - 5, f[1] - 3], [f[0] + 4, f[1] - 2], [f[0] + 3.6, f[1] + 2], [f[0] - 8, f[1] + 3.4]], b - 1);
-  m.edge([[2, 1]], [[2, -1]]);
-  m.bake(L, HIDE, far ? -1 : 0);
+  m.edge([[2, 1]], far ? [[2, -1]] : [[1, 1], [3, -1]]);
+  m.bake(L, HIDE, far ? -2 : 0);
   if (!far) {   // the ward burnt into the haunch: a triangle and its eye
-    const c = mid(h, s, 0.5); m.ink(L, BLOOD, 2, (fn) => wardShape(m, c, fn));
+    const c = mid(h, s, 0.5); m.ink(L, BLOOD, 3, (fn) => wardShape(m, c, fn));
   }
   hoof(L, Q, ik.end, foot[2] || 0, far);
 }
@@ -131,7 +131,7 @@ function trunk(L, Q, S, o = {}) {
   for (const [x, y, hgt] of [[-6, -69, 4], [0, -74, 5], [6, -81, 6], [12, -86.5, 7], [19, -88.8, 7], [26, -87, 6], [32, -84, 5]]) { const a = X([x, y]), b = X([x + 6, y - 0.5]), c = X([x - 2.5, y - hgt - 2]); m.poly([a, b, c], 2); }
   // planes: the top of the back and the hump toward the light, the underside away from it
   m.tPoly([X([-70, -64], 0), X([-48, -76], 0), X([-22, -70], 0.45), X([0, -78], 0.85), X([20, -100]), X([44, -86]), add(Q(S.Hd), [6, -16]), add(Q(S.Hd), [2, 2]), X([40, -52]), X([10, -50]), X([-20, -52], 0.5), X([-44, -56], 0), X([-70, -52], 0)], 1);   // all that looks up
-  m.edge([[2, 2], [6, 1]], [[3, -2], [9, -1]]);
+  m.edge([[2, 2], [6, 1]], [[1, 0], [3, -2], [9, -1]]);   // a cold rim along the belly
   // the shoulder: one great slab of muscle, lit, with the hollow behind it
   m.tPoly(spline([X([14, -68]), X([27, -72]), X([37, -60]), X([37, -42]), X([28, -32]), X([18, -40]), X([13, -54])], 4), 1);
   m.tRib([X([10, -68]), X([8, -54]), X([12, -42]), X([18, -32])], [2, 4, 4, 2], -1);
@@ -152,7 +152,7 @@ function trunk(L, Q, S, o = {}) {
   }
   // ---- war paint in bone white: a chevron for every spine down the side of the hump, a hand laid on the rump
   for (const [x, y] of [[-3, -68], [4, -74], [11, -79], [18, -81], [25, -79]]) { const a = X([x, y]), b = X([x + 3, y + 5.4]), c = X([x + 6, y + 0.6]); m.ink(L, BONE, 3, (fn) => m._r([a, b, c], [2, 2.2, 2], fn)); }
-  brands(L, m, S, Q, BLOOD, 2, false);
+  brands(L, m, S, Q, BLOOD, 3, false);
   return m;
 }
 // the brands. The wardens' capstan wheel on the flank (his mark), tallies on the shoulder, a ward on the haunch.
@@ -249,6 +249,8 @@ function head(L, Q, S, o = {}) {
   m.tEll(hp(3, 5), 6, 5, 1); m.tRib([hp(9, 1), hp(8, 8)], [2, 2], -1);                          // the cheek, the hollow before it
   m.tPoly([hp(20, -2), hp(31, 0), hp(31, 2.4), hp(20, 1)], 1);                                 // the bone of the nose
   m.bake(L, HIDE);
+  // the face the mask hid: the muzzle rubbed raw, the brow torn, the lip drawn off the teeth
+  if (o.bare) { m.ink(L, BLOOD, 2, (fn) => m._p([hp(19, -5.6), hp(31, -3), hp(31, 3), hp(20, 2.4)], fn)); m.ink(L, GUT, 1, (fn) => m._p([hp(7, -9.6), hp(11, -9.4), hp(10, -5)], fn), 9); for (let x = 15; x <= 31; x += 4) { const q = R2(hp(x, 7)); L.rect(q[0], q[1], 2, 2, BONE[4]); L.px(q[0], q[1] + 2, GUT[0]); } }
   // scars across the face (what the mask hid): three raw welts
   if (o.bare) for (let k = 0; k < 3; k++) { const a = hp(17 + k * 3.6, -4.6), b = hp(21 + k * 3.6, 4); L.line(a[0], a[1], b[0], b[1], GUT[1]); L.line(a[0] + 1, a[1], b[0] + 1, b[1], BLOOD[1]); }
   // the wet pad of the muzzle and the nostril; the ring through the septum
@@ -429,8 +431,8 @@ const lash = (hi) => [
 ];
 // the fire: the head goes up and back as he draws breath, the flanks swell, then down, jaws wide, and it pours out low
 const FIRE = [
-  P({ b: [-11, -52], pitch: -3, nk: -6, hd: 4, breath: 2.4, flex: 0.2, ear: 3 }),
-  P({ b: [-14, -53], pitch: -7, nk: -22, hd: -26, breath: 3.4, flex: 0.3, ear: 4, jaw: 4, tail: [1, 0.6] }),
+  P({ b: [-12, -49], pitch: 1, nk: 6, hd: 10, breath: 2.4, flex: -0.2, fN: [33, 0, 0], fF: [44, 0, 0], bN: [-58, 0, 0], bF: [-47, 0, 0], ear: 3, jaw: 20 }),
+  P({ b: [-16, -48], pitch: 2, nk: 2, hd: 6, breath: 3.6, flex: -0.3, fN: [33, 0, 0], fF: [44, 0, 0], bN: [-58, 0, 0], bF: [-47, 0, 0], ear: 4, jaw: 28, tail: [1, 0.9] }),
   P({ b: [-4, -49], pitch: 6, nk: 34, hd: 50, breath: 1, flex: -0.2, fN: [32, 0, 0], ear: 5, jaw: 22, tail: [-1, 0.8] }),
   P({ b: [-3, -48], pitch: 7, nk: 36, hd: 54, breath: 0, flex: -0.3, fN: [32, 0, 0], ear: 5, jaw: 26, tail: [-1.4, 0.9] }),
   P({ b: [-7, -50], pitch: 2, nk: 24, hd: 44, breath: 0.4, ear: 2, jaw: 8 }),
@@ -490,6 +492,7 @@ function props(pk) {
   for (let k = 0; k < 4; k++) { const img = new Img(44, 16), c = STONE[0]; const z = (x0, y0, x1, y1) => { img.line(x0, y0, x1, y1, c); img.line(x0, y0 + 1, x1, y1 + 1, c); };
     z(22, 0, 20, 4 + k); if (k > 0) { z(20, 4 + k, 12 - k * 2, 6 + k * 2); z(22, 2, 28 + k * 2, 5 + k * 2); } if (k > 1) { z(28 + k * 2, 5 + k * 2, 34 + k * 2, 4 + k); z(12 - k * 2, 6 + k * 2, 8 - k, 3 + k * 2); } if (k > 2) { img.rect(19, 5, 5, 4, c); z(24, 8, 26, 13); }
     pk.put('crack' + k, img, 22, 0, 'fx'); }
+  { const img = new Img(40, 8); for (let x = 0; x < 40; x++) for (let y = 0; y < 7; y++) { const d = Math.abs(x - 19.5) / 20; if (d < 1 - (6 - y) * 0.13 && bayer(x, y) < 0.95 - d * 0.6 - (6 - y) * 0.08) img.px(x, y, FL[y > 4 ? 2 : y > 2 ? 1 : 0]); } pk.put('fglow', img, 0, 7, 'fx'); }
   { const img = new Img(40, 6); for (let x = 0; x < 40; x++) for (let y = 0; y < 5; y++) { const d = Math.abs(x - 19.5) / 20; if (d < 1 - y * 0.16 && bayer(x, y) < 0.9 - d * 0.7) img.px(x, y + 1, BLOOD[y < 2 ? 4 : 3]); } pk.put('mark', img, 20, 5, 'fx'); }
   // the capstan: an oak drum hooped in iron, its head squared for the bars, the pawl ring at its foot; its bars
   // through it, the near one snapped where he broke loose; the hawser chain goes up from the drum into the vault

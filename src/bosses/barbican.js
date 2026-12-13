@@ -42,7 +42,7 @@ const AX = [0, 0];
 function at(e, F, key) { const an = F.an(e), a = an && an[key] && an[key][F.frame(e)]; if (!a) { AX[0] = e.x; AX[1] = e.y - 60; return AX; } AX[0] = e.x + e.face * a[0]; AX[1] = e.y + a[1]; return AX; }
 
 export default {
-  area: 'barbican', id: 'barbican', name: 'The Capstan Bull', remains: true, tall: 150,
+  area: 'barbican', id: 'barbican', name: 'The Capstan Bull', remains: true, tall: 150, bare: true,
   hp: 280, atk: 9, def: 0, xp: 240, gold: [80, 150], w: 60, h: 88, armour: true, touch: 0,
   weak: ['ice'], resist: ['fire'], immune: [],
 
@@ -76,7 +76,7 @@ export default {
   think(e, F) {
     if (!F.an(e)) return;
     const p = F.p, tm = ++e.tm, P2 = e.ph === 2, atk = F.st(e).atk, go = (s, anim) => { e.st = s; e.tm = 0; if (anim) F.anim(e, anim, true); };
-    tickWorld(e, F);
+    tickWorld(e, F); e.camX = e.st === 'paw' || e.st === 'intro' || (e.st === 'charge' && tm < 40) ? e.x : null;
     const dx = p.x - e.x, ad = Math.abs(dx), front = dx * e.face > 0, py = e.fl - p.y, low = e.hp < e.hpMax * 0.25, f = e.face;
     switch (e.st) {
       case 'wait': go('intro', 'paw'); e.harmless = true; F.face(e); break;
@@ -115,7 +115,7 @@ export default {
           burst(e.bits, e.x + f * 100, e.fl - 44, 18, STONE, { sx: 5, sy: 4 }); burst(e.bits, e.x + f * 96, e.fl - 50, 8, FIRE, { sx: 5, sy: 4, life: 12 });
           for (const c of e.ch) for (const q of c.c.n) q.px -= f * 5;   // the chains whip on past him
           if (P2) { dropStones(e, F, low ? 3 : 2); if (low) { e.buck = 34; e.buckX = f; F.sfx('creak'); } }
-          e.run++; go('crash', 'crash'); e.cd = P2 ? (e.run >= (low ? 3 : 2) ? 100 : 0) : 118;
+          e.run++; e.seen = false; go('crash', 'crash'); e.cd = P2 ? (e.run >= (low ? 3 : 2) ? 100 : 0) : 118;
         }
         break;
       }
@@ -124,12 +124,14 @@ export default {
         if (e.at === frameStart(F, e, 1)) e.x -= f * 6;
         if (F.done(e)) { if (e.cd > 0) { go('daze', 'daze'); F.sfx('groan'); } else { go('turn', 'turn'); e.next = 'paw'; } }
         break;
-      case 'daze': if (tm % 22 === 0) puff(e, F, 'steam'); if (--e.cd <= 0) { e.run = 0; go('idle', 'idle'); e.cd = 16; } break;
+      case 'daze':   // he stands dazed until his man is on him, then a breath longer (never past five seconds)
+        if (!e.seen) { e.cd = 90; if (ad < 120 || tm > 210) e.seen = true; }
+        if (tm % 22 === 0) puff(e, F, 'steam'); if (--e.cd <= 0) { e.run = 0; go('idle', 'idle'); e.cd = 16; } break;
       case 'toss': {
         const t0 = frameStart(F, e, 3);
         if (e.at === frameStart(F, e, 1)) puff(e, F, P2 ? 'snort' : 'steam');
         if (e.at === t0) { F.sfx('swingHeavy'); F.shake(3); }
-        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x + 36 : e.x - 98, e.fl - 138, 62, 138, Math.round(atk * 1.2), e.x)) e.hitOnce = true;
+        if (e.at >= t0 && e.at < t0 + 9 && !e.hitOnce && zap(F, f > 0 ? e.x + 36 : e.x - 88, e.fl - 138, 52, 138, Math.round(atk * 1.2), e.x)) e.hitOnce = true;
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 14 : 26; }
         break;
       }
@@ -141,7 +143,7 @@ export default {
         if (e.at === t0) {
           F.shake(P2 ? 13 : 10); F.freeze(3); F.sfx('slam'); const x = e.x + f * 46;
           shock(e.shocks, x, e.fl, P2 ? 4 : 3.4, 80, 14); burst(e.bits, x, e.fl - 2, 16, STONE, { sx: 5, sy: 3 }); burst(e.bits, x, e.fl - 2, 6, FIRE, { sx: 5, sy: 3, life: 10 });
-          if (P2) dropStones(e, F, 3);
+          if (P2) dropStones(e, F, 2);
         }
         if (e.at >= t0 && e.at < t0 + 6 && !e.hitOnce && zap(F, f > 0 ? e.x + 14 : e.x - 86, e.fl - 56, 72, 56, Math.round(atk * 1.3), e.x)) e.hitOnce = true;
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 16 : 28; }
@@ -163,7 +165,7 @@ export default {
       case 'lash': {
         const t0 = frameStart(F, e, 3), c = e.ch[1].c, hy = e.hiLash ? 52 : 7;
         if (tm === 1) F.sfx('grind');
-        if (e.at < t0) { const k = Math.min(1, e.at / 20); e.pin = e.pin || [0, 0]; e.pin[0] = e.x - f * (40 + 40 * k); e.pin[1] = e.fl - hy - (e.hiLash ? 20 * k : 0); if (!e.hiLash && tm % 3 === 0) burst(e.bits, e.pin[0], e.fl - 2, 1, FIRE, { sx: 3, sy: 2, life: 10 }); }
+        if (e.at < t0) { const k = Math.min(1, e.at / 20); e.pin = e.pin || [0, 0]; e.pin[0] = e.x - f * (e.hiLash ? 10 + 30 * k : 40 + 40 * k); e.pin[1] = e.fl - (e.hiLash ? 60 + 70 * k : hy); if (tm % 3 === 0) burst(e.bits, e.x + f * (70 + ((tm * 37) % 120)), e.fl - hy, 1, FIRE, { sx: 1, sy: e.hiLash ? 0.6 : 1.6, g: e.hiLash ? 0 : 0.2, life: 9 }); }
         else if (e.at < t0 + 15) {
           const k = Math.min(1, (e.at - t0) / 9), s = k * k * (3 - 2 * k); e.pin[0] = e.x + f * (-80 + 268 * s); e.pin[1] = e.fl - hy;
           if (e.at === t0) { F.sfx('swingHeavy'); F.sfx('clank'); }
@@ -203,8 +205,6 @@ export default {
   draw(ctx, e, sx, sy, F) {
     const cx = e.x - sx, cy = e.y - sy, G = F.G, jig = e.buck > 0 ? ((G.tick >> 1) & 1 ? 2 : -1) : 0;
     // the capstan and its hawser, the beams along the walls on their brackets
-    for (let y = e.fl - 75 - 32; y > CEIL - 32; y -= 32) F.drawFrame(ctx, e, 'hawser', e.o + 40 * TT - cx, y - cy, false, null);
-    F.drawFrame(ctx, e, 'capstan', e.o + 40 * TT - cx, e.fl - cy, false, null);
     for (const [x0, x1, up] of BEAMS) { const bk = jig && up === 8 && (e.buckX > 0 ? x0 > 50 : x1 < 30) ? jig : 0; for (let x = x0; x <= x1; x += 4) F.drawFrame(ctx, e, 'beam', e.o + Math.min(x, x1 - 3) * TT - cx, e.fl - up * TT - cy + bk, false, null); }
     for (const s of e.stones) if (s.t < 0) F.drawFrame(ctx, e, CRACK[Math.min(3, (s.t + 64) >> 4)], s.x - cx, CEIL - cy, false, null);
     if (e.maskObj) { const o = e.maskObj; F.drawFrame(ctx, e, o.lie ? 'masklie' : MASKF[(o.t >> 2) & 7], o.x - cx, o.y - cy, o.vx < 0, null); }
@@ -213,8 +213,9 @@ export default {
     F.drawAnim(ctx, e, sx, sy);
     if (e.ph === 1) F.drawAnim(ctx, e, sx, sy, 'mask_' + e.anim);
     else if (!e.dead2 && !(e.st === 'dying' && e.tm > 150 && (e.tm > 190 || (G.tick >> 2) & 1))) F.drawAnim(ctx, e, sx, sy, 'fury_' + e.anim, null);
-    for (let i = 1; i < e.ch.length; i++) chain(ctx, F, e, e.ch[i], cx, cy);
-    for (const b of e.burns) F.drawFrame(ctx, e, BURN[((G.tick >> 2) + (b.x | 0)) & 3], b.x - cx, e.fl - cy - (b.t > 170 && (G.tick & 2) ? 400 : 0), false, null);
+    for (let i = 1; i < e.ch.length; i++) chain(ctx, F, e, e.ch[i], cx, cy, i === 1 && e.st === 'lash' && e.at < 60 && (G.tick & 4) ? 'hit2' : null);   // the chain he means to throw glows
+    for (const b of e.burns) F.drawFrame(ctx, e, BURN[((G.tick >> 2) + (b.x | 0)) & 3], b.x - cx, e.fl - cy - (b.t > 86 && (G.tick & 2) ? 400 : 0), false, null);
+    if (e.st === 'fire' && !e.gout && e.at < 46) { at(e, F, 'mouth'); const f = e.face, n = 1 + (e.at >> 4); F.drawFrame(ctx, e, PUFF.snort[(G.tick >> 2) % 3], AX[0] - f * 4 - cx, AX[1] - 2 - cy, f < 0, null); for (let i = 0; i < n; i++) if ((G.tick >> 1) & 1 || i < n - 1) F.drawFrame(ctx, e, 'fglow', AX[0] + f * (22 + i * 34) - cx, e.fl - cy, f < 0, null); }
     if (e.gout) { at(e, F, 'mouth'); const len = Math.min(110, e.gout * 10), f = e.face; for (let d = 0; d < len; d += 34) F.drawFrame(ctx, e, GOUT[((G.tick >> 1) + (d >> 3)) & 3], AX[0] + f * (d + (f < 0 ? 0 : 0)) - cx, e.fl - cy, f < 0, null); }
     for (const s of e.stones) if (s.t >= 0) F.drawFrame(ctx, e, STONEF[s.k], s.x - cx, s.y - cy, false, null);
     for (const q of e.puffs) F.drawFrame(ctx, e, PUFF[q.kind][Math.min(3, q.t >> 2)], q.x - cx, q.y - cy, q.flip, null);
@@ -258,10 +259,13 @@ function decide(e, F, go, dx, ad, front, py, P2, low) {
   if (up) { if (ad < 84) { set('rear'); go('rear', 'rear'); } else { go('walk', 'walk'); e.cd = 30; } return; }
   let k;
   if (ad < 126) k = e.last === 'toss' ? (r < 0.6 ? 'rear' : P2 ? 'lash' : 'toss') : r < 0.7 ? 'toss' : 'rear';
-  else if (ad < 215) { k = P2 ? (r < 0.4 ? 'lash' : r < 0.7 ? 'fire' : r < 0.85 ? 'rear' : 'charge') : r < 0.5 ? 'rear' : r < 0.8 ? 'charge' : 'walk'; if (k === 'charge' && ad < 165) k = 'rear'; if (k === e.last && k !== 'charge') k = P2 ? (k === 'lash' ? 'fire' : 'lash') : 'walk'; }
-  else k = e.last === 'walk' || r < (P2 ? 0.85 : 0.7) ? 'charge' : 'walk';
+  // (a man who keeps his distance in phase one gets the charge after a rear or a walk)
+  else if (ad < 215) { k = P2 ? (r < 0.4 ? 'lash' : r < 0.7 ? 'fire' : r < 0.85 ? 'rear' : 'charge') : r < 0.5 ? 'rear' : r < 0.8 ? 'charge' : 'walk'; if (!P2 && (e.last === 'rear' || e.last === 'walk')) k = 'charge'; if (k === e.last && k !== 'charge') k = P2 ? (k === 'lash' ? 'fire' : 'lash') : 'walk'; }
+  else k = ad > 280 ? 'walk' : e.last === 'walk' || r < (P2 ? 0.85 : 0.7) ? 'charge' : 'walk';   // he never paws out of sight: he walks into view first
+  if ((e.last === 'lash' || e.last === 'fire') && ad >= 126) k = ad <= 280 && r < 0.6 ? 'charge' : 'walk';   // after the chain or the fire he closes: no standing off
   if (k === 'fire' && py > 40) k = 'lash';
-  if ((k === 'fire' || k === 'lash') && (e.face > 0 ? e.o + 80 * TT - 24 - F.p.x : F.p.x - e.o - 24) < 130) k = 'rear';   // never at a man with the wall at his back
+  if (P2 && e.last === 'walk' && ad >= 126 && ad <= 280 && k !== 'lash' && k !== 'fire') k = 'charge';
+  if ((k === 'fire' || k === 'lash' || k === 'charge') && (e.face > 0 ? e.o + 80 * TT - 24 - F.p.x : F.p.x - e.o - 24) < 130) k = 'rear';   // never at a man with the wall at his back
   if (k === 'walk') { set('walk'); go('walk', 'walk'); e.cd = 40 + F.irnd(0, 30); return; }
   set(k);
   if (k === 'charge') { e.run = 0; go('paw', 'paw'); F.sfx('groan'); }
@@ -291,11 +295,11 @@ function chains(e, F) {
   for (let i = 0; i < e.ch.length; i++) { const c = e.ch[i], o = c.o; at(e, F, c.key); o.floor = e.fl - 2; o.x0 = e.o + 20; o.x1 = e.o + 80 * TT - 20; o.tail = i === 1 ? e.pin : null; stepChain(c.c, AX[0], AX[1], o); }
   return lie;
 }
-function chain(ctx, F, e, c, cx, cy) {
+function chain(ctx, F, e, c, cx, cy, tint = null) {
   const N = c.c.n, L = LN[c.lk]; let k = 0;
   for (let i = 0; i + 1 < N.length; i++) {
     const a = N[i], b = N[i + 1], dx = b.x - a.x, dy = b.y - a.y; let ang = Math.atan2(dy, dx) * 57.29578; ang = ((ang % 180) + 180) % 180; const ai = Math.round(ang / 11.25) & 15;
-    F.drawFrame(ctx, e, L[k & 1][ai], a.x + dx * 0.25 - cx, a.y + dy * 0.25 - cy, false, null); k++; F.drawFrame(ctx, e, L[k & 1][ai], a.x + dx * 0.75 - cx, a.y + dy * 0.75 - cy, false, null); k++;
+    F.drawFrame(ctx, e, L[k & 1][ai], a.x + dx * 0.25 - cx, a.y + dy * 0.25 - cy, false, tint); k++; F.drawFrame(ctx, e, L[k & 1][ai], a.x + dx * 0.75 - cx, a.y + dy * 0.75 - cy, false, tint); k++;
   }
 }
 function tickWorld(e, F) {
@@ -305,7 +309,7 @@ function tickWorld(e, F) {
   // the long chain strikes sparks where it drags
   { const N = e.ch[1].c.n, q = N[N.length - 1 - ((e.tm >> 1) % 5)]; if (q.y >= e.fl - 3 && nodeSpeed(q) > 1.6 && e.tm % 3 === 0) burst(e.bits, q.x, e.fl - 2, 1, FIRE, { sx: 2, sy: 2, life: 8 }); }
   for (let i = e.puffs.length - 1; i >= 0; i--) { const q = e.puffs[i]; q.t++; if (q.kind !== 'puff') { q.x += (q.flip ? -1 : 1) * 0.5; q.y -= 0.25; } if (q.t >= 16) e.puffs.splice(i, 1); }
-  for (let i = e.burns.length - 1; i >= 0; i--) { const b = e.burns[i]; b.t++; if (b.t > 8 && !dying) zap(F, b.x - 13, e.fl - 18, 26, 18, Math.round(atk * 0.5), b.x); if (b.t % 9 === 0) burst(e.bits, b.x + ((b.t * 7) % 17) - 8, e.fl - 14, 1, FIRE, { sx: 0.6, sy: 1.5, g: -0.03, life: 12 }); if (b.t > 200) e.burns.splice(i, 1); }
+  for (let i = e.burns.length - 1; i >= 0; i--) { const b = e.burns[i]; b.t++; if (b.t > 8 && !dying) zap(F, b.x - 13, e.fl - 18, 26, 18, Math.round(atk * 0.5), b.x); if (b.t % 9 === 0) burst(e.bits, b.x + ((b.t * 7) % 17) - 8, e.fl - 14, 1, FIRE, { sx: 0.6, sy: 1.5, g: -0.03, life: 12 }); if (b.t > 110) e.burns.splice(i, 1); }
   if (e.buck > 0 && --e.buck === 0) {   // the gallery by the struck wall throws him off
     const gx = e.buckX > 0 ? p.x > e.o + 58 * TT - 8 : p.x < e.o + 22 * TT + 8;
     if (gx && e.fl - p.y > 100 && p.onGround) { p.dropT = 16; p.y += 2; p.onGround = false; p.vy = 1; F.sfx('creak'); }
@@ -319,7 +323,7 @@ function tickWorld(e, F) {
     if (!dying && !s.done && s.y >= e.fl - 92 && Math.abs(s.x - (e.x + e.face * 6)) < 62 && e.st !== 'break' && e.st !== 'rear') {   // on his own back
       s.done = true; const d = Math.max(1, Math.round(e.hpMax * 0.05)); e.hp = Math.max(1, e.hp - d); e.flash = 6; F.number(e.x, e.fl - 104, d, '#ffb35a'); F.sfx('slam'); F.shake(8); F.freeze(4);
       burst(e.bits, s.x, s.y, 14, STONE, { sx: 5, sy: 4 });
-      if (e.st !== 'charge' && e.st !== 'turn') { e.cd = Math.max(e.st === 'daze' ? e.cd : 0, 70); e.pin = null; e.gout = 0; e.turned = false; e.st = 'daze'; e.tm = 0; F.anim(e, 'daze', true); e.run = 0; }
+      if (e.st !== 'charge' && e.st !== 'turn') { e.cd = Math.max(e.st === 'daze' ? e.cd : 0, 70); e.seen = true; e.pin = null; e.gout = 0; e.turned = false; e.st = 'daze'; e.tm = 0; F.anim(e, 'daze', true); e.run = 0; }
     }
     if (!s.done && s.y >= e.fl - 12) { s.done = true; F.sfx('thud'); F.shake(3); burst(e.bits, s.x, e.fl - 4, 10, STONE, { sx: 4, sy: 3 }); }
     if (s.done) e.stones.splice(i, 1);
