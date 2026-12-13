@@ -208,6 +208,7 @@ export default {
     for (const [x0, x1, up] of BEAMS) { const bk = jig && up === 8 && (e.buckX > 0 ? x0 > 50 : x1 < 30) ? jig : 0; for (let x = x0; x <= x1; x += 4) F.drawFrame(ctx, e, 'beam', e.o + Math.min(x, x1 - 3) * TT - cx, e.fl - up * TT - cy + bk, false, null); }
     for (const s of e.stones) if (s.t < 0) F.drawFrame(ctx, e, CRACK[Math.min(3, (s.t + 64) >> 4)], s.x - cx, CEIL - cy, false, null);
     if (e.maskObj) { const o = e.maskObj; F.drawFrame(ctx, e, o.lie ? 'masklie' : MASKF[(o.t >> 2) & 7], o.x - cx, o.y - cy, o.vx < 0, null); }
+    if (!e.hung) { for (let k = 0; k < 120; k++) chains(e, F); e.hung = 1; }   // the chains have hung since before he came: settled on the flags before the first frame, never through them
     if (!e.settle && (e.st === 'remains')) { for (let k = 0; k < 90; k++) chains(e, F); e.settle = 1; }
     chain(ctx, F, e, e.ch[0], cx, cy);
     F.drawAnim(ctx, e, sx, sy);
