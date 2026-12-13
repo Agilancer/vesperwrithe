@@ -18,7 +18,7 @@ export const col = (T, cx, y0, y1, w, b, cap = 8, base = 8) => K.shaft(T, cx, y0
 // hang from the hips and follow gravity. h tall, feet on yb. poses: lily, mourn, urn, caryatid, orant. Lit upper right (puff).
 export function bigStatue(T, cx, yb, h, o = {}) {
   const R = Mb, B = o.b ?? 4.6, u = h / 7.5, pose = o.pose || 'lily', sd = o.seed || 1;
-  const sy = yb - h + 1.55 * u, hip = yb - h + 3.7 * u, hem = yb - 0.1 * u, hx = cx + (pose === 'mourn' ? 0.2 * u : 0), hy = yb - h + 0.55 * u + (pose === 'mourn' ? 0.18 * u : 0);
+  const sy = yb - h + 1.55 * u, hip = yb - h + 3.7 * u, hem = yb - 0.1 * u, hx = cx + (pose === 'mourn' ? 0.2 * u : 0.1 * u), hy = yb - h + 0.55 * u + (pose === 'mourn' ? 0.18 * u : 0);
   const ru = (v) => Math.max(2, Math.round(v));
   const fold = (X, Y) => { const k = (X - cx + 10 * u) / (u * 0.3) + Math.sin((Y - hip) / (u * 1.1) + sd) * 0.8 - Math.max(0, (Y - hip) / u) * (X < cx ? 0.5 : -0.4), q = k - Math.floor(k); return (q < 0.16 ? -1.6 : q < 0.3 ? -0.6 : q > 0.78 ? 0.8 : 0) - (Y > hem - 0.25 * u ? 0.7 : 0); };
   const part = (parts, b, r, tone) => puff(T, parts, R, b, { r, tone });
@@ -26,13 +26,17 @@ export function bigStatue(T, cx, yb, h, o = {}) {
   part([P([[cx - 0.8 * u, hip], [cx + 0.78 * u, hip - 0.1 * u], [cx + 1.2 * u, hem], [cx - 1.14 * u, hem]])], B, ru(u * 0.45), fold);
   part([P([[cx - 0.78 * u, hip + 0.5 * u], [cx - 0.1 * u, hip + 0.5 * u], [cx - 0.2 * u, hem], [cx - 0.86 * u, hem]])], B + 0.4, ru(u * 0.3), (X, Y) => fold(X, Y) * 0.7);
   part([Ee(cx + 0.46 * u, hem - 1.7 * u, 0.4 * u, 1.0 * u)], B + 0.5, ru(u * 0.3), (X, Y) => fold(X, Y) * 0.6);
-  part([P([[cx - 0.3 * u, sy - 0.32 * u], [cx + 0.3 * u, sy - 0.32 * u], [cx + 0.8 * u, sy + 0.12 * u], [cx + 0.46 * u, hip + 0.1 * u], [cx - 0.46 * u, hip + 0.1 * u], [cx - 0.8 * u, sy + 0.12 * u]])], B + 0.1, ru(u * 0.4), (X, Y) => (Y > sy + 0.5 * u && Math.abs(X - cx - (Y - sy) * 0.2) < u * 0.06 ? -1.2 : 0));
+  part([P([[cx - 0.26 * u, sy - 0.34 * u], [cx + 0.26 * u, sy - 0.34 * u], [cx + 0.62 * u, sy - 0.2 * u], [cx + 0.86 * u, sy + 0.1 * u], [cx + 0.8 * u, sy + 0.5 * u], [cx + 0.5 * u, hip - 0.5 * u], [cx + 0.46 * u, hip + 0.1 * u], [cx - 0.46 * u, hip + 0.1 * u], [cx - 0.5 * u, hip - 0.5 * u], [cx - 0.8 * u, sy + 0.5 * u], [cx - 0.86 * u, sy + 0.1 * u], [cx - 0.62 * u, sy - 0.2 * u]])], B + 0.1, ru(u * 0.4), (X, Y) => (Y > sy + 0.5 * u && Math.abs(X - cx - (Y - sy) * 0.2) < u * 0.06 ? -1.2 : 0));
   // a sash from the left shoulder across the chest to the right hip, its fall hanging under the gathering
   part([P([[cx - 0.9 * u, sy], [cx - 0.5 * u, sy - 0.05 * u], [cx + 0.7 * u, hip - 0.1 * u], [cx + 0.2 * u, hip + 0.4 * u]])], B - 0.4, ru(u * 0.2));
-  const arm = (a, b2, c, w) => part([bar(a[0], a[1], b2[0], b2[1], w), bar(b2[0], b2[1], c[0], c[1], w * 0.85)], B + 0.3, ru(w * 0.4));
-  const hand = (x, y) => { part([Ee(x, y, 0.17 * u, 0.2 * u)], B + 0.6, 2); for (let i = -1; i <= 1; i++) T.rect(Math.round(x + i * 0.07 * u), Math.round(y + 0.16 * u), 1, Math.max(1, Math.round(0.12 * u)), at(R, B - 1.2)); };
+  const taper = (p, q, w0, w1) => { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; return P([[p[0] + nx * w0 / 2, p[1] + ny * w0 / 2], [q[0] + nx * w1 / 2, q[1] + ny * w1 / 2], [q[0] - nx * w1 / 2, q[1] - ny * w1 / 2], [p[0] - nx * w0 / 2, p[1] - ny * w0 / 2]]); };
+  // an arm: a rounded shoulder, an upper arm tapering to the elbow, a slightly shorter forearm that widens a little to the wrist
+  const arm = (a, b2, c, w) => { part([Ee(a[0], a[1], w * 0.62, w * 0.62)], B + 0.2, 2); part([taper(a, b2, w * 1.15, w * 0.8)], B + 0.3, ru(w * 0.4)); const e = [b2[0] + (c[0] - b2[0]) * 0.0, b2[1]]; part([taper(b2, c, w * 0.8, w * 0.9)], B + 0.4, ru(w * 0.4)); };
+  // a hand: a palm, four fingers fanned along the forearm's line, a thumb off to one side
+  const hand = (x, y, dir = [0, 1]) => { part([Ee(x, y, 0.19 * u, 0.2 * u)], B + 0.6, 2); const L = Math.max(2, Math.round(0.26 * u)), nx = -dir[1], ny = dir[0]; for (let i = -1.5; i <= 1.5; i++) for (let t = 1; t <= L; t++) T.px(Math.round(x + dir[0] * (0.1 * u + t) + nx * i * 1.6 + nx * i * t * 0.12), Math.round(y + dir[1] * (0.1 * u + t) + ny * i * 1.6 + ny * i * t * 0.12), at(R, B + (Math.round(i * 2) % 2 ? -1.3 : 1.0) - (t === L ? 0.4 : 0)));
+    for (let t = 1; t <= Math.max(2, L - 1); t++) T.px(Math.round(x - nx * (0.17 * u) + dir[0] * t * 0.7 - nx * t * 0.5), Math.round(y - ny * (0.17 * u) + dir[1] * t * 0.7 - ny * t * 0.5), at(R, B + 0.8)); };
   const aw = 0.34 * u, el = (p) => part([Ee(p[0], p[1], 0.2 * u, 0.2 * u)], B + 0.4, 2);
-  const arm2 = (sh, e, h) => { arm(sh, e, h, aw); el(e); hand(h[0], h[1]); };
+  const arm2 = (sh, e, h) => { arm(sh, e, h, aw); el(e); const dx = h[0] - e[0], dy = h[1] - e[1], L = Math.hypot(dx, dy) || 1; hand(h[0], h[1], [dx / L, dy / L]); };
   if (pose === 'lily') { arm2([cx - 0.8 * u, sy + 0.2 * u], [cx - 1.15 * u, sy + 1.45 * u], [cx - 0.95 * u, hip + 0.05 * u]); arm2([cx + 0.8 * u, sy + 0.2 * u], [cx + 1.1 * u, sy + 1.4 * u], [cx + 0.35 * u, sy + 1.25 * u]);
     for (let y = hip; y < yb - 0.2 * u; y++) T.px(Math.round(cx - 0.95 * u + Math.sin(y / 9) * 1.2), Math.round(y), at(Lf, 2.4)); }
   else if (pose === 'mourn') { arm2([cx + 0.8 * u, sy + 0.2 * u], [cx + 1.3 * u, sy + 1.2 * u], [hx + 0.34 * u, hy + 0.42 * u]); arm2([cx - 0.8 * u, sy + 0.2 * u], [cx - 1.1 * u, sy + 1.6 * u], [cx + 0.15 * u, sy + 1.9 * u]); }
@@ -40,6 +44,7 @@ export function bigStatue(T, cx, yb, h, o = {}) {
     part([P([[cx + 0.55 * u, sy - 0.9 * u], [cx + 1.45 * u, sy - 0.9 * u], [cx + 1.6 * u, sy - 1.8 * u], [cx + 1.3 * u, sy - 2.5 * u], [cx + 0.7 * u, sy - 2.5 * u], [cx + 0.4 * u, sy - 1.8 * u]])], B, ru(u * 0.35), (X, Y) => ((X - cx) % 5 === 0 ? -0.6 : 0)); }
   else if (pose === 'caryatid') { arm2([cx - 0.8 * u, sy + 0.2 * u], [cx - 1.2 * u, sy + 1.5 * u], [cx - 0.85 * u, hip + 0.1 * u]); arm2([cx + 0.8 * u, sy + 0.2 * u], [cx + 1.5 * u, sy - 0.3 * u], [cx + 1.0 * u, hy - 0.5 * u]); }
   else { for (const s of [-1, 1]) arm2([cx + s * 0.8 * u, sy + 0.2 * u], [cx + s * 1.5 * u, sy + 0.6 * u], [cx + s * 1.7 * u, sy - 0.6 * u]); }
+  part([P([[cx - 0.84 * u, sy + 0.14 * u], [cx - 0.3 * u, sy - 0.34 * u], [cx + 0.3 * u, sy - 0.34 * u], [cx + 0.84 * u, sy + 0.14 * u], [cx + 0.5 * u, sy + 0.45 * u], [cx, sy + 1.0 * u], [cx - 0.5 * u, sy + 0.45 * u]])], B + 0.5, ru(u * 0.25), (X, Y) => (Math.abs(X - cx) < u * 0.1 && Y > sy + 0.4 * u ? -1.4 : (Y > sy + 0.3 * u && Math.abs(X - cx) > (Y - sy) * 0.5 ? -0.6 : 0)));
   // neck and head
   part([bar(hx - 0.04 * u, sy - 0.25 * u, hx, sy - 0.95 * u, 0.34 * u)], B - 0.3, 2);
   part([Ee(hx, hy, 0.42 * u, 0.56 * u), P([[hx - 0.3 * u, hy + 0.3 * u], [hx + 0.3 * u, hy + 0.3 * u], [hx + 0.16 * u, hy + 0.66 * u], [hx - 0.16 * u, hy + 0.66 * u]])], B + 0.5, ru(u * 0.3));

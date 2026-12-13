@@ -5,13 +5,13 @@ import { bellG } from './_scenery_kit.mjs';
 
 // a tall floor candle stand: a tripod foot, an iron pole, a crossbar with three dished prickets, three thick candles
 function pricketStand() {
-  const img = new Img(44, 84), fl = [];
-  postV(img, 20, 28, 4, 46, I, 3);
-  const f = new Shape(44, 84); f.line(21, 74, 6, 83, 2, 3); f.line(22, 74, 37, 83, 2, 3); f.rect(18, 70, 8, 5, 1);
-  render(img, f, { 1: bx(I, 3, { hi: 1 }) });
-  block(img, 17, 26, 10, 3, I, 3); block(img, 3, 22, 38, 3, I, 3); for (const x of [8, 20, 33]) { block(img, x - 3, 21, 8, 2, I, 4); }
-  rod(img, 21, 26, 9, 36, I, 3, 2); rod(img, 22, 26, 33, 36, I, 3, 2); rivets(img, [[20, 23], [9, 23], [34, 23]]);
-  for (const [x, h] of [[7, 12], [19, 17], [32, 10]]) { const p = candleAt(img, x, 21, h, { drip: x === 19 }); fl.push(p); for (let j = 0; j < 3; j++) { img.px(x - 1, 20 - j, W[0]); } }
+  const img = new Img(52, 78), fl = [];
+  // a cooper's chandelier: a oak cross on a post, three clay cups of tallow dips on the arm and one on the head
+  const f = new Shape(52, 78); f.line(26, 70, 8, 77, 1, 3); f.line(26, 70, 44, 77, 1, 3); f.rect(22, 68, 8, 4, 1); render(img, f, { 1: bx(Wd, 3, { hi: 1 }) });
+  postV(img, 24, 14, 5, 56, Wd, 3); block(img, 3, 26, 46, 5, Wd, 4); img.hline(3, 48, 26, Wd[5]); block(img, 20, 22, 12, 12, Wd, 3, { hi: 1 }); rivets(img, [[25, 26]]);
+  rod(img, 25, 52, 12, 32, Wd, 3, 3); rod(img, 26, 52, 39, 32, Wd, 3, 3);
+  for (const [x, y] of [[6, 26], [26, 14], [45, 26]]) { const cx = x; for (let j = 0; j < 6; j++) { const hw = 4 - (j > 3 ? (j - 3) * 0.6 : 0) + (j === 0 ? 0.6 : 0); for (let i = Math.round(cx - hw); i < Math.round(cx + hw); i++) img.px(i, y - 6 + j, idx(Ea, 3 + (i > cx ? 1 : -1) + (j === 0 ? 1 : 0))); } img.hline(cx - 3, cx + 2, y - 5, Ea[1]);
+    const h = y === 14 ? 9 : 12; for (let q = 0; q < h; q++) { img.px(cx - 1, y - 6 - q, E.bronze[2]); img.px(cx, y - 6 - q, E.bronze[3]); } img.px(cx - 1, y - 7 - h, I[1]); img.px(cx, y - 7 - h, I[2]); fl.push([cx, y - 7 - h]); }
   return { img: done(img), flames: fl };
 }
 // a charcoal brazier: a shallow iron bowl on three legs with a ring handle each side, coals heaped and ashy
@@ -163,7 +163,7 @@ function stillage() {
 }
 
 export const ITEMS = [
-  P('pricket_stand', 'Floor stand of three prickets with candles', 'floor', pricketStand),
+  P('dip_cross', 'Cooper\'s oak cross holding tallow dips in clay cups', 'floor', pricketStand),
   P('coal_brazier', 'Charcoal brazier on three legs', 'floor', brazier),
   P('keg_candle', 'Keg with a candle in an iron saucer', 'floor', barrelCandle),
   P('lantern_crate', 'Horn lantern on a crate', 'floor', lanternCrate),

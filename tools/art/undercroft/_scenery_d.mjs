@@ -15,13 +15,13 @@ function wallSconce() {
 // a cellar torch: a pitch-wrapped head on a stick, held upright in two iron rings that arm back to a wall plate
 function cellarTorch() {
   const img = new Img(28, 56), sh = new Shape(28, 56);
-  sh.rect(2, 22, 4, 28, 1); sh.rect(5, 26, 8, 2, 1); sh.rect(5, 42, 8, 2, 1); sh.rect(13, 14, 3, 40, 2);
+  sh.rect(1, 20, 6, 32, 1); sh.rect(5, 25, 9, 3, 1); sh.rect(5, 41, 9, 3, 1); sh.rect(13, 14, 3, 40, 2);
   sh.turn(14, [[9, 2], [11, 4.5], [16, 6], [22, 5.5], [26, 4]], 3);
-  render(img, sh, { 1: bx(I, 3, { hi: 1 }), 2: cy(Wd, 3), 3: cy(Ea, 2) });
+  render(img, sh, { 1: bx(Wd, 3, { hi: 1 }), 2: cy(Wd, 4), 3: cy(Ea, 2) });
   for (let y = 12; y < 26; y += 3) for (let x = 8; x < 21; x++) if (img.a(x, y) && sh.get(x, y) === 3) img.px(x, y, Z.ragB[x > 14 ? 2 : 1]);
   for (let y = 12; y < 26; y++) if (sh.get(18, y) === 3) img.px(18, y, Ea[4]);
-  hoop(img, 25, 11, 18, I, 4, 2); hoop(img, 41, 12, 17, I, 4, 2); rivets(img, [[3, 24], [3, 46]]);
-  for (let y = 29; y < 39; y++) img.px(14, y, W[1]);   // none: a dribble of pitch cooled on the stick
+  for (const y of [23, 31, 45]) { block(img, 1, y, 6, 2, I, 3); }                              // iron bands round the oak bracket
+  block(img, 8, 25, 2, 3, I, 3); block(img, 8, 41, 2, 3, I, 3); hoop(img, 25, 11, 18, I, 4, 2); hoop(img, 41, 12, 17, I, 4, 2); rivets(img, [[3, 25], [3, 47]]);
   for (let y = 27; y < 36; y++) img.px(15, y, Ea[1]);
   return { img: done(img), flames: [[14, 9]] };
 }
@@ -160,14 +160,20 @@ function ladleRack() {
 }
 // a cooper's or butcher's leather apron on a wall peg: bib, neck strap, a pocket, waist ties, stained
 function apron() {
-  const img = new Img(34, 50);
-  block(img, 12, 2, 10, 3, Wd, 4); peg(img, 16, 3, I, 4);
-  for (let a = 0; a < 12; a++) { const x = 11 + a, y = 6 + Math.round(Math.sin(a / 11 * Math.PI) * -3 + 3); img.px(x, y, Lt[3]); img.px(x, y + 1, Lt[2]); }
-  for (let j = 0; j < 40; j++) { const hw = j < 12 ? 5.5 : 5.5 + (j - 12) * 0.36; for (let x = Math.round(17 - hw); x < Math.round(17 + hw); x++) { const u = (x - 17 + hw) / (hw * 2); let t = 3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) + (j < 1 ? 1 : 0) - (j > 37 ? 1 : 0); if (j > 14 && hash(x, j, 3) > 0.9) t -= 1; img.px(x, 8 + j, idx(Lt, t)); } }
-  for (let x = 6; x < 28; x++) { img.px(x, 20, Lt[4]); img.px(x, 21, Lt[1]); }   // the waist seam
-  block(img, 10, 28, 14, 8, Lt, 3); img.hline(11, 22, 29, Lt[1]); for (let y = 29; y < 36; y++) img.px(17, y, Lt[2]);
-  for (let x = 11; x < 24; x += 4) img.px(x, 42, CP[1]);
-  for (let j = 0; j < 10; j++) { img.px(5 - (j >> 2), 21 + j, Lt[2]); img.px(28 + (j >> 2), 21 + j, Lt[3]); }
+  const img = new Img(36, 52);
+  block(img, 10, 1, 16, 4, Wd, 4); peg(img, 17, 3, I, 4); block(img, 16, 4, 3, 4, I, 4);
+  // the neck strap: a loop over the peg down to both sides of the bib
+  for (let k = 0; k < 7; k++) { img.px(11 + k, 8 - Math.round(Math.sin(k / 6 * Math.PI) * 2), Lt[3]); img.px(25 - k, 8 - Math.round(Math.sin(k / 6 * Math.PI) * 2), Lt[4]); }
+  for (let j = 0; j < 11; j++) { img.px(10 + (j > 9 ? 0 : 0), 7 + j, Lt[2]); img.px(25, 7 + j, Lt[4]); }
+  // bib (14 wide), then the skirt (26 wide) below a waist seam
+  for (let j = 0; j < 13; j++) for (let x = 11; x < 25; x++) { const u = (x - 11) / 14; img.px(x, 12 + j, idx(Lt, 3 + (u > 0.7 ? 1 : u < 0.15 ? -1 : 0) + (hash(x, j, 3) > 0.9 ? -1 : 0))); }
+  for (let x = 4; x < 32; x++) { img.px(x, 25, Lt[4]); img.px(x, 26, Lt[1]); }
+  for (let j = 0; j < 24; j++) for (let x = 4; x < 32; x++) { const u = (x - 4) / 28; let t = 3 + (u > 0.75 ? 1 : u < 0.12 ? -1 : 0) + (j > 21 ? -1 : 0) + (hash(x >> 1, j >> 1, 6) > 0.9 ? -1 : 0); if (x === 17 || x === 18) t -= 1; img.px(x, 27 + j, idx(Lt, t)); }
+  // a turned-up corner fold showing the paler flesh side, a pocket, stitching
+  for (let j = 0; j < 7; j++) for (let x = 25 + j / 2; x < 32; x++) if (x - 25 >= j * 0.5 && x - 25 < 7 - j * 0.3) img.px(Math.round(x), 44 + j, idx(Lt, 4 + (j === 0 ? 1 : 0)));
+  block(img, 8, 34, 12, 8, Lt, 3); img.hline(9, 18, 35, Lt[1]); for (let x = 9; x < 19; x += 2) img.px(x, 41, Lt[4]);
+  // waist ties
+  for (let j = 0; j < 12; j++) { img.px(3 - (j >> 2), 26 + j, Lt[2]); img.px(32 + (j >> 2), 26 + j, Lt[3]); }
   return done(img);
 }
 // a servants' call bell: a bell hung from a wall bracket on a short iron arm, a pull-cord hanging with a toggle
@@ -238,11 +244,14 @@ function cheeseDome() {
 }
 // gauging rods: long iron-shod measuring sticks in a wall frame, notched along their lengths, leather loops
 function gaugeRack() {
-  const img = new Img(34, 76);
-  block(img, 1, 62, 32, 4, Wd, 4); block(img, 1, 28, 32, 3, Wd, 4); img.hline(1, 32, 62, Wd[5]); img.hline(1, 32, 28, Wd[5]);
-  for (const [x, top, R] of [[5, 5, Wd], [11, 12, Wd], [17, 2, Wd], [23, 18, Wd], [28, 9, E.bronze]]) { for (let y = top; y < 66; y++) { img.px(x, y, idx(R, 3)); img.px(x + 1, y, idx(R, 4)); } for (let y = top + 2; y < 60; y += 4) { img.px(x - 1, y, idx(R, 2)); } block(img, x - 0, 64, 2, 3, I, 3); img.px(x, top - 1, R[5]); }
-  for (const x of [2, 26]) block(img, x, 46, 7, 2, Lt, 3);
-  for (const y of [28, 62]) for (let x = 2; x < 32; x += 6) img.px(x, y + 2, Wd[2]);
+  const img = new Img(36, 64);
+  block(img, 1, 50, 34, 4, Wd, 4); block(img, 1, 22, 34, 3, Wd, 4); img.hline(1, 34, 50, Wd[5]); img.hline(1, 34, 22, Wd[5]);
+  for (const [x, top, R] of [[5, 6, Wd], [11, 12, Wd], [17, 4, Wd], [23, 16, Wd], [29, 9, Wd]]) {
+    for (let y = top + 3; y < 54; y++) { img.px(x, y, idx(R, 3)); img.px(x + 1, y, idx(R, 4)); }
+    for (let y = top + 6; y < 48; y += 5) { img.px(x - 1, y, R[2]); img.px(x + 2, y, R[5]); }
+    block(img, x - 1, top, 4, 3, BR, 4); img.px(x, top + 1, BR[2]); img.px(x + 1, top, BR[6]);           // the flat brass tag at the head
+    block(img, x, 54, 2, 3, I, 3); }
+  for (const x of [2, 28]) block(img, x, 36, 6, 2, Lt, 3);
   return done(img);
 }
 

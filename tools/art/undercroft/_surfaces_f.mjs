@@ -109,7 +109,7 @@ export const REDO = [
     for (let c = 0; c < 16; c++) { const off = Math.floor(hash(c, 1, 4) * 64); for (let j = 0; j < 8; j++) for (let x = 0; x < N; x++) { const bx = (x + off) % N, seg = Math.floor(bx / (28 + (c % 3) * 10)), hv = hash(seg, c, 33); let t = 1 + (hv > 0.6 ? 1 : 0); if (j === 0) t = 0; else if (j === 1) t += 1; else if (j === 7) t = 0; if (bx % (28 + (c % 3) * 10) === 0) t = 0; P(im, x, c * 8 + j, idx(WD, t)); } }
     const CU = [['..hhhh..', '.hm..mh.', 'hm.hh.ms', 'm.hmmh.s', '.sm..ms.', '..ssss..'], ['.hhhh.', 'hm..mh', 'm.hhms', '.msss.'], ['hhm.', 's.m.', 'smhh', '.sss'], ['.hh.', 'h..m', '.ss.']];
     const pal = { h: WD[5], m: FC[4], s: WD[3] }, gl = (x, y, rows) => rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (pal[r[i]]) P(im, x + i, y + j, pal[r[i]]); });
-    for (const [cx, cy, rx, ry] of [[28, 24, 22, 11], [92, 52, 26, 12], [40, 96, 24, 10], [108, 112, 14, 7]]) for (let k = 0; k < 26; k++) { const a = hash(k, cx, 5) * 6.283, d = Math.sqrt(hash(k, cy, 6)); gl(cx + Math.cos(a) * rx * d - 4, cy + Math.sin(a) * ry * d - 3, CU[hash(k, cx, 7) < 0.5 ? (k % 2) : 2 + (k % 2)]); }
+    for (const [cx, cy, rx, ry] of [[28, 24, 22, 11], [92, 52, 26, 12], [40, 96, 24, 10], [108, 112, 14, 7]]) for (let k = 0; k < 40; k++) { const a = hash(k, cx, 5) * 6.283, d = Math.sqrt(hash(k, cy, 6)); gl(cx + Math.cos(a) * rx * d - 4, cy + Math.sin(a) * ry * d - 3, CU[hash(k, cx, 7) < 0.5 ? (k % 2) : 2 + (k % 2)]); }
     for (const [x, y] of [[70, 12], [8, 64], [120, 80], [60, 70], [74, 120]]) gl(x, y, CU[3]);
     for (const [x, y, L] of [[64, 28, 10], [12, 50, 9], [66, 84, 11], [100, 20, 8]]) { for (let i = 0; i < L; i++) { const yy = y + Math.round(Math.sin(i * 0.5) * 1.2); P(im, x + i, yy, WD[5]); P(im, x + i, yy + 1, WD[3]); } }
     return im; } },
@@ -149,6 +149,17 @@ export const REDO = [
       for (let j = 0; j < 8; j++) for (let x = 0; x < N; x++) { const lx = (x + off) % bw, bi = Math.floor((x + off) / bw), hv = hash(bi, c, 41); let t = 4 + prof[c] + (hv < 0.2 ? -1 : hv > 0.86 ? 1 : 0) - (header ? 1 : 0); if (j === 0) t += 1; if (j === 7 || lx === bw - 1) t = 1; else if (lx === bw - 2) t += 1; if (header && j === 0) t = 6; P(im, x, y0 + j, idx(HL, t)); } }
     for (const [x, y] of [[20, 44], [77, 100], [112, 12]]) { rect(im, x, y, 4, 3, BN[2]); rect(im, x + 1, y + 3, 2, 2, BN[1]); P(im, x + 3, y, BN[3]); }
     return im; } },
+  // packed earth with two wide cart ruts, each with a dark upper wall and a lit lip, straw lying along them in bundles, a trace of lees
+  { k: 'rut_earth', title: 'Cart ruts in earth, straw bedding', kind: 'floor', paint() {
+    const im = mk();
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const n = pn(x, y, 5, 8), n2 = pn(x, y, 6, 32); im.d[y * N + x] = idx(EA, 3 + (n > 0.66 ? 1 : n < 0.28 ? -1 : 0) + (n2 > 0.72 ? 1 : 0)); }
+    const rut = (y0, wob) => { const ky = (x) => Math.round(2 * Math.sin(x * Math.PI * 2 / N * 2 + wob) + 1.2 * Math.sin(x * Math.PI * 2 / N * 5 + wob * 2));
+      for (let x = 0; x < N; x++) { const k = ky(x); for (let j = 0; j < 13; j++) P(im, x, y0 + j + k, idx(EA, j < 2 ? 0 : j === 2 ? 1 : j > 11 ? 5 : j > 9 ? 4 : 2 - (j === 6 && x % 9 < 4 ? 1 : 0))); }
+      for (let b = 0; b < 9; b++) { const x = Math.floor(hash(b, wob * 9, 5) * N), L = 9 + Math.floor(hash(b, wob * 9, 6) * 8); for (let s = 0; s < 4; s++) for (let i = 0; i < L - s; i++) { const xx = x + i + s, yy = y0 + ky(xx) + 4 + s * 2 + (i > L / 2 ? 1 : 0); P(im, xx, yy, idx(FC, 4 - (i % 6 === 5 ? 1 : 0))); } } };
+    rut(14, 0.4); rut(78, 2.1);
+    for (let x = 10; x < 70; x++) P(im, x, 78 + Math.round(2 * Math.sin(x * 0.098 + 2.1) + 1.2 * Math.sin(x * 0.245 + 4.2)) + 9, x % 11 < 6 ? CP[1] : CP[0]);
+    for (const [x, y] of [[40, 50], [100, 40], [20, 108], [88, 112]]) { rect(im, x, y, 6, 1, EA[1]); rect(im, x, y + 1, 2, 2, EA[1]); rect(im, x + 4, y + 1, 2, 2, EA[1]); P(im, x + 5, y + 3, EA[4]); }
+    return im; } },
 ];
 
 // roll a 128 picture so the wrap falls where the rows (or columns) beside it differ least
@@ -158,4 +169,4 @@ function settle128(im) {
   let rx = 0, ry = 0, bx = 1e9, by = 1e9; for (let s = 0; s < N; s++) { const c = col(s - 1, s), r = row(s - 1, s); if (c < bx) { bx = c; rx = s; } if (r < by) { by = r; ry = s; } }
   const out = new Img(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) out.d[y * N + x] = im.d[M(y + ry) * N + M(x + rx)]; return out;
 }
-export const REDO_SETTLED = REDO.map((it) => ({ ...it, paint: () => settle128(it.paint()) }));
+export const REDO_SETTLED = REDO.map((it) => (['groin_rough', 'shavings', 'rut_earth', 'lath_plaster'].includes(it.k) ? it : { ...it, paint: () => settle128(it.paint()) }));

@@ -81,6 +81,7 @@ function larderCage() {
   for (let y = 14; y < 84; y += 1) { img.px(66, y, Wd[1]); } block(img, 56, 8, 22, 3, I, 3); block(img, 58, 44, 18, 4, I, 3, { hi: 1 });
   block(img, 62, 46, 11, 13, I, 4, { hi: 1 }); img.hline(63, 71, 48, I[5]); for (let j = 0; j < 5; j++) { img.px(64, 40 + j, I[5]); img.px(70, 40 + j, I[4]); } img.hline(64, 70, 39, I[5]); img.px(67, 52, DP[0]); img.px(67, 53, DP[0]);
   rivets(img, [[10, 12], [105, 12], [10, 80], [105, 80]]);
+  for (let y = 48; y < 54; y++) img.px(86, y, Ea[3]); block(img, 82, 54, 9, 7, Wd, 5); for (const x of [84, 86, 88]) { img.px(x, 56, Wd[1]); img.px(x, 57, Wd[1]); img.px(x, 58, Wd[1]); } img.hline(83, 89, 59, Wd[2]);
   return done(img);
 }
 function ballKnob(img, x, y) { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const u = (i - 1.5) / 2, v = (j - 1.5) / 2; if (u * u + v * v > 1) continue; img.px(x - 1 + i, y + j, BR[3 + (u > 0.2 && v < 0.2 ? 2 : 0) - (v > 0.3 ? 1 : 0)]); } }

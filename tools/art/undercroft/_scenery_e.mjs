@@ -23,13 +23,15 @@ function sausageLoops() {
 }
 // a braid of garlic: papery bulbs plaited down a cord, a hanging loop at the top
 function garlicBraid() {
-  const img = new Img(26, 56);
-  for (let y = 0; y < 8; y++) { img.px(12, y, Ea[4]); img.px(13, y, Ea[3]); } 
-  for (let k = 0; k < 7; k++) { const y = 8 + k * 6, off = k % 2 ? 5 : -5;
-    for (const side of [-1, 1]) { const cx = 13 + side * 4 + (k % 2 ? 0 : 0); for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) { const u = (i - 3.5) / 4, v = (j - 3.2) / 3.8; if (u * u + v * v > 1) continue; const l = u * 0.6 - v * 0.7; img.px(cx - 4 + i, y + j, idx(W, l > 0.35 ? 2 : l > -0.3 ? 1 : 0)); } img.px(cx + side * 0 - 0, y - 1, W[0]); img.px(cx + 1, y + 6, Ea[2]); }
+  const img = new Img(26, 66);
+  for (let y = 0; y < 8; y++) { img.px(12, y, Ea[4]); img.px(13, y, Ea[3]); }
+  for (let k = 0; k < 9; k++) { const y = 8 + k * 5;
+    for (const side of [-1, 1]) { const cx = 13 + side * (k > 6 ? 3 : 4); for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { const u = (i - 3.5) / 4, v = (j - 3) / 3.2; if (u * u + v * v > 1) continue; const l = u * 0.6 - v * 0.7; img.px(cx - 4 + i, y + j, idx(W, l > 0.35 ? 2 : l > -0.3 ? 1 : 0)); } img.px(cx, y - 1, W[1]); img.px(cx + (side > 0 ? 0 : 0), y - 2, Ea[3]); img.px(cx + 1, y + 5, Ea[2]); }
     img.px(12, y + 2, Ea[4]); img.px(13, y + 2, Ea[3]); img.px(12, y + 3, Ea[3]); img.px(13, y + 4, Ea[2]); }
+  for (let k = 0; k < 6; k++) { img.px(11 + (k % 3), 54 + k, Ea[3]); } img.px(10, 58, Ea[2]); img.px(15, 59, Ea[2]); img.px(12, 60, Ea[3]); img.px(13, 62, Ea[2]);
   return done(img);
 }
+
 // three cheeses in cord nets on a ring: a hoop with a chain, three slings of knotted cord
 function cheeseNets() {
   const img = new Img(52, 70);
@@ -111,7 +113,7 @@ function breadTrough() {
   for (let x = 6; x < 60; x += 12) for (let y = 15; y < 27; y++) img.px(x, y, Wd[1]);
   for (let x = 4; x < 60; x++) { const e = Math.abs((x - 28) / 22), top = 6 + Math.round(Math.min(1, e * e) * 8); if (e > 1.1) continue; for (let y = top; y < 15; y++) img.px(x, y, W[x > 34 ? 2 : x > 14 ? 1 : 0] + 0 === 0 ? GB[2] : GB[x > 34 ? 4 : x > 16 ? 3 : 2]); if (top < 15) img.px(x, top, GB[4]); }
   for (let x = 2; x < 62; x++) { img.px(x, 14, Wd[5]); img.px(x, 15, Wd[4]); }
-  block(img, 50, 3, 10, 2, I, 4); block(img, 56, 1, 3, 4, Wd, 4);
+  rod(img, 38, 9, 58, 13, Wd, 4, 2); block(img, 34, 7, 6, 4, I, 4);
   return done(img);
 }
 
