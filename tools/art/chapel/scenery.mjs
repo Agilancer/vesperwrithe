@@ -6,4 +6,5 @@ import { ITEMS as D } from './_scenery_d.mjs';
 import { ITEMS as E5 } from './_scenery_e.mjs';
 import { ITEMS as F } from './_scenery_f.mjs';
 import { ITEMS as G5 } from './_scenery_g.mjs';
-export const ITEMS = [...A, ...B, ...C, ...D, ...E5, ...F, ...G5];
+import { ITEMS as H } from './_scenery_h.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D, ...E5, ...F, ...G5, ...H];

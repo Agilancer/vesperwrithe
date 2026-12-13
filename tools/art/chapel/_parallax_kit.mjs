@@ -47,11 +47,11 @@ export function glassPaint(kind, sd = 1) { return (g) => { const w = g.w, h = g.
   else if (kind === 'bands') { const bh = 14; flat((x, y) => (Math.floor(y / bh) & 1) === 0, 7); flat((x, y) => Math.floor(y / bh) % 4 === 1 && Math.hypot(x - cx, y % bh - 7) < 4, 8); flat((x, y) => Math.floor(y / bh) % 4 === 3 && Math.hypot(x - cx, y % bh - 7) < 4, 10); }
   else if (kind === 'lilies') { for (let k = 0; k * 20 + 14 < h; k++) { const yy = 10 + k * 20, xx = Math.round(cx + (k % 2 ? 2 : -2)); const L = (pts, i) => g.poly(pts.map(([a, b]) => [xx + a, yy + b]), i); L([[0, 0], [-3, 6], [0, 10], [3, 6]], 8); L([[-1, 6], [-6, 2], [-7, 8], [-2, 9]], 8); L([[1, 6], [6, 2], [7, 8], [2, 9]], 8); g.rect(xx - 3, yy + 10, 7, 2, 4); g.rect(xx, yy + 12, 1, 6, 9); } for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (g.get(x, y) === 8 && !(m8(g, x, y))) g.set(x, y, 8); }
   else if (kind === 'saint' || kind === 'king' || kind === 'bishop' || kind === 'angel') { const hy = Math.round(h * 0.3), hr = Math.max(5, Math.round(w * 0.1)), ha = hr + 5, robe = kind === 'bishop' ? 7 : kind === 'king' ? 5 : 3, mant = kind === 'king' ? 3 : kind === 'bishop' ? 8 : 5, sw = Math.round(w * 0.2), hw2 = Math.round(w * 0.31);
-    flat((x, y) => y > 1 && y < hy - ha + 2 && Math.abs(x - cx) < 3 + (hy - ha - y) * -0.5 + 3, 4);                                    // the little gable of the canopy over the head
-    flat((x, y) => Math.hypot(x - cx, y - hy) < ha, 4); flat((x, y) => Math.hypot(x - cx, y - hy) < ha - 2, 6);                              // a halo ring round
-    flat((x, y) => Math.hypot(x - cx, y - hy) < hr, 10); flat((x, y) => Math.abs(x - cx) < hr - 2 && y > hy + hr - 3 && y < hy + hr + 2, 10);
-    if (kind === 'king') flat((x, y) => y < hy - hr + 2 && y > hy - hr - 3 && Math.abs(x - cx) < hr && (x + y) % 3 !== 0, 4);
-    if (kind === 'bishop') flat((x, y) => y > hy - hr - 6 && y < hy - hr + 1 && Math.abs(x - cx) < hr - 1 - (hy - hr - 1 - y) * 0.4, 8);
+    const over = (p, i) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (g.get(x, y) && p(x, y)) g.set(x, y, i); };
+    over((x, y) => Math.hypot(x - cx, y - hy) < ha, 4); over((x, y) => Math.hypot(x - cx, y - hy) < ha - 2, 6);                              // a gold halo ring round a clear blue field
+    over((x, y) => Math.hypot(x - cx, y - hy) < hr, 10); over((x, y) => Math.abs(x - cx) < hr - 2 && y > hy + hr - 3 && y < hy + hr + 2, 10);
+    if (kind === 'king') over((x, y) => y < hy - hr + 2 && y > hy - hr - 3 && Math.abs(x - cx) < hr && (x + y) % 3 !== 0, 4);
+    if (kind === 'bishop') over((x, y) => y > hy - hr - 6 && y < hy - hr + 1 && Math.abs(x - cx) < hr - 1 - (hy - hr - 1 - y) * 0.4, 8);
     const sy = hy + hr + 3, foot = Math.round(h * 0.86);
     g.poly([[cx - 5, sy], [cx + 5, sy], [cx + sw, sy + 7], [cx + hw2, foot], [cx - hw2, foot], [cx - sw, sy + 7]], robe);                         // robe, shoulders to hem
     g.poly([[cx - 5, sy + 1], [cx - sw - 2, sy + 9], [cx - hw2 - 3, foot - 6], [cx - hw2 + 6, foot - 8], [cx - 6, sy + 16]], mant);          // a mantle down the left

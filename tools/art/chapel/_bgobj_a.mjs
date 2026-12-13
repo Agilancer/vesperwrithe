@@ -52,11 +52,12 @@ export function westRose() { return mk(352, (T, cx) => { const FL = 346, cy = 11
   // the stone plate of the head, then the rose cut through it
   fillP(T, field, cx - hw, 14, cx + hw + 1, 330, (x, y) => at(Mb, 3.6 + ((x - cx) * 0.4 - (y - 100) * 0.3 > 20 ? 0.4 : 0) + (hash(x >> 3, y >> 3, 2) > 0.9 ? 0.3 : 0)));
   const g = new Glass(2 * RR + 3, 2 * RR + 3), c0 = RR + 1, D = (x, y, px, py, r) => Math.hypot(x + 0.5 - px, y + 0.5 - py) < r, pol = (r, a) => [c0 + 0.5 + Math.cos(a) * r, c0 + 0.5 + Math.sin(a) * r];
-  const lobeId = [3, 2, 5, 4, 3, 2, 5, 4, 3, 2, 5, 4];
-  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 - Math.PI / 2, [px, py] = pol(46, a); g.pred((x, y) => D(x, y, px, py, 18), lobeId[k]); g.pred((x, y) => D(x, y, px, py, 12), k % 2 ? 7 : 6); g.pred((x, y) => D(x, y, px, py, 6), k % 2 ? 8 : 10); }
-  for (let k = 0; k < 12; k++) { const a = (k + 0.5) * Math.PI / 6 - Math.PI / 2, [px, py] = pol(24, a); g.pred((x, y) => D(x, y, px, py, 6), k % 2 ? 4 : 3); }
-  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12 - Math.PI / 2 + 0.13, [px, py] = pol(71, a); g.pred((x, y) => D(x, y, px, py, 6.2), k % 3 === 0 ? 4 : k % 3 === 1 ? 2 : 3); g.pred((x, y) => D(x, y, px, py, 2.6), 8); }
-  g.pred((x, y) => D(x, y, c0 + 0.5, c0 + 0.5, 11), 8); g.pred((x, y) => D(x, y, c0 + 0.5, c0 + 0.5, 6), 3);
+  const at2 = (x, y) => [Math.hypot(x + 0.5 - c0 - 0.5, y + 0.5 - c0 - 0.5), Math.atan2(y + 0.5 - c0 - 0.5, x + 0.5 - c0 - 0.5)];
+  const cols = [2, 3, 5, 4, 2, 3, 5, 4, 2, 3, 5, 4];
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const [r, a] = at2(x, y); if (r > RR - 2) continue; const k = Math.floor(((a + Math.PI) / (2 * Math.PI)) * 12) % 12, f = ((a + Math.PI) / (2 * Math.PI)) * 12 - Math.floor(((a + Math.PI) / (2 * Math.PI)) * 12);
+    if (r < 11) g.set(x, y, 8); else if (r < 20) { if (f > 0.08 && f < 0.92) g.set(x, y, k % 2 ? 3 : 2); } else if (r < 61) { const wide = 0.06 + (r - 20) * 0.0007; if (f > wide && f < 1 - wide && !(r > 38 && r < 41)) g.set(x, y, r < 38 ? [6, 7][k % 2] : cols[k]); } }
+  for (let k = 0; k < 12; k++) { const a = (k + 0.5) * Math.PI / 6 - Math.PI, [px, py] = pol(50, a); g.pred((x, y) => D(x, y, px, py, 4.2), 8); const [qx, qy] = pol(29, a); g.pred((x, y) => D(x, y, qx, qy, 3), 4); }
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12 - Math.PI + 0.13, [px, py] = pol(70, a); g.pred((x, y) => D(x, y, px, py, 6.2), k % 3 === 0 ? 4 : k % 3 === 1 ? 2 : 3); g.pred((x, y) => D(x, y, px, py, 2.6), 8); }
   g.render(T, cx - c0, cy - c0, GPAL, { seed: 4, dim: -0.3, p: 5 });
   // the ring of stone, with carved lily lights, round the rose
   for (let y = cy - RR - 9; y <= cy + RR + 9; y++) for (let x = cx - RR - 9; x <= cx + RR + 9; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d >= RR && d < RR + 8) { const u = (x - cx) / RR, v = (y - cy) / RR; T.px(x, y, at(Mb, 4.8 + (u * 0.5 - v * 0.7 > 0.3 ? 1 : u * 0.5 - v * 0.7 < -0.4 ? -1 : 0) - (d > RR + 6.4 ? 1 : 0) + (((Math.floor(Math.atan2(y - cy, x - cx) * 12 / Math.PI)) & 1) ? 0.3 : 0))); } }
@@ -81,7 +82,7 @@ export function jesseWindow() { return mk(300, (T, cx) => { const FL = 292;
   const lights = [[-62, 20, 132, 'bands', 31], [62, 20, 132, 'saint', 34], [0, 28, 96, null, 0]];
   for (const [dx, hw, ys, kd, sd] of lights) { lancetGlass(T, cx + dx, ys, hw, 262, { paint: kd ? glassPaint(kd, sd) : jesse, seed: sd + 3, dim: -0.3 }); ring(T, 'lancet', cx + dx, ys, hw, 8, 262, Mb, 4.6, { seed: sd + 9, n: 7 }); }
   // the great hood over all three, foils in the spandrels, a rose over the middle
-  ring(T, 'lancet', cx, 150, 96, 8, 150, Mb, 4.6, { seed: 6, n: 12 });
+  ring(T, 'lancet', cx, 150, 96, 8, 150, Mb, 4.6, { seed: 6, n: 12 }); for (const s of [-1, 1]) corbel(T, cx + s * 100, 150, 16, 12, Mb, 4.2);
   for (const [dx, yy, r, n] of [[-62, 62, 12, 4], [62, 62, 12, 4], [0, 38, 15, 6]]) { const P2 = foilP(cx + dx, yy, r, n); fillP(T, P2, cx + dx - r - 2, yy - r - 2, cx + dx + r + 3, yy + r + 3, (x, y) => at(E.glass, 2 + (P2(x - 1, y) && P2(x, y + 1) ? 0 : -1.4) + (hash(x >> 1, y >> 1, 4) > 0.7 ? 0.5 : 0))); }
   slab(T, cx - 100, 262, 200, 8, 4.6); slab(T, cx - 104, 270, 208, 22, 3.6, Mb, 11); for (let k = 0; k < 3; k++) T.ellipse(cx - 62 + k * 62, 281, 9, 9, (x, y, u, v) => (Math.abs(u) + Math.abs(v) < 0.7 || Math.hypot(u, v) > 0.9 ? 0 : at(E.deep, 1.6))); slab(T, cx - 110, 292, 220, 8, 3.2); }); }
 
@@ -93,10 +94,10 @@ export function highAltar() { return mk(278, (T, cx) => { const FL = 270;
   for (let x = ax; x < ax + 192; x++) { T.px(x, ay + 6, at(Gd, 3.4)); T.px(x, ay + 7, at(Gd, 2)); T.px(x, ay + 36, at(Gd, 2.8)); T.px(x, ay + 37, at(Gd, 2 + (x % 3 === 0 ? 1 : 0))); } for (let k = 0; k < 4; k++) { const bx = ax + 24 + k * 48; T.rect(bx, ay + 10, 2, 24, at(Gd, 3)); }
   for (let j = 0; j < 22; j++) { T.px(cx, ay + 10 + j, at(Gd, 3.2)); T.px(cx + 1, ay + 10 + j, at(Gd, 2.2)); } T.rect(cx - 9, ay + 17, 21, 2, at(Gd, 3)); // a gilt cross on the frontal
   // gradine and two tall candlesticks, a crucifix-free reredos behind
-  slab(T, ax + 20, ay - 8, 152, 8, 4.0, Mb, 0); for (const s of [-1, 1]) { const x = cx + s * 84; T.rect(x - 1, ay - 42, 3, 34, at(Bz, 4)); for (let j = 0; j < 4; j++) T.rect(x - 3 - j, ay - 12 + j * 2, 7 + 2 * j, 2, at(Bz, 4.4 - j * 0.3)); T.rect(x - 5, ay - 46, 11, 4, at(Bz, 4.8)); T.rect(x - 2, ay - 66, 5, 20, at(Wx, 1.8)); T.px(x, ay - 68, at(Fl, 3.2)); T.px(x, ay - 69, at(Fl, 2)); }
+  slab(T, ax + 20, ay - 8, 152, 8, 4.0, Mb, 0);
   const ry = ay - 8;   // reredos foot
   // the centre panel: azure with a gilt sunburst, a disc and lily, under a crocketed gable
-  const cw = 60; for (let y = ry - 178; y < ry; y++) for (let x = cx - cw; x < cx + cw; x++) T.px(x, y, at(E.glass, 1.0 + (hash(x >> 3, y >> 3, 5) > 0.9 ? 0.3 : 0) + (x > cx + 20 ? 0.3 : 0)));
+  const cw = 60; for (let y = ry - 178; y < ry; y++) for (let x = cx - cw; x < cx + cw; x++) T.px(x, y, at(E.glass, 1.0 + (((x + y) % 10 === 0 || ((x - y) % 10 + 10) % 10 === 0) ? -0.5 : 0) + (x > cx + 20 ? 0.3 : 0)));
   sunburst(T, cx, ry - 92, 54, 16, Gd, 2.8); T.ellipse(cx, ry - 92, 17, 17, (x, y, u, v) => at(Gd, 3.2 + (u * 0.5 - v * 0.7 > 0.2 ? 0.8 : -0.4))); T.ellipse(cx, ry - 92, 12, 12, (x, y) => at(E.glass, 1.6)); for (let j = 0; j < 13; j++) { const hw = j < 3 ? 1 : j < 8 ? 3 - Math.floor((j - 3) / 2) + 1 : 2; for (let i = -hw; i <= hw; i++) T.px(cx + i, ry - 98 + j, at(Wx, 1.8 + (i > 0 ? 0.6 : 0))); }
   for (const s of [-1, 1]) for (let y = ry - 178; y < ry; y++) for (let i = 0; i < 7; i++) T.px(cx + s * (cw + 1) + (s > 0 ? i : -i - 1), y, at(Gd, 2.6 + (i < 1 ? -0.8 : i > 4 ? 0.9 : 0)));
   gableG(T, cx, ry - 178, cw * 2 + 14, 52, Gd, 2.8, { n: 5 });
@@ -104,6 +105,7 @@ export function highAltar() { return mk(278, (T, cx) => { const FL = 270;
   for (const s of [-1, 1]) { const wx = cx + s * 98, ww = 36; for (let y = ry - 124; y < ry; y++) for (let x = wx - ww; x < wx + ww; x++) T.px(x, y, at(CP, 1.0 + (hash(x >> 3, y >> 3, 6) > 0.9 ? 0.3 : 0)));
     for (let t = 0; t < 2; t++) { const ny = ry - 4 - t * 60, L = lancet(wx, ny - 36, 16); fillP(T, (x, y) => L(x, y) && y < ny, wx - 16, ny - 66, wx + 17, ny, (x, y) => at(E.deep, !L(x - 1, y) || !L(x, y - 1) ? 0.4 : 1.0)); statue(T, wx, ny - 2, 44, { R: Mb, b: 4.2, pose: ['book', 'orant', 'sword', 'lily'][t * 2 + (s > 0 ? 1 : 0)], seed: t + (s > 0 ? 3 : 0), halo: true }); ring(T, 'lancet', wx, ny - 36, 16, 3, ny, Gd, 2.8, { n: 4, seed: t }); }
     for (let y = ry - 124; y < ry; y++) for (let i = 0; i < 5; i++) { T.px(wx + s * ww - (s > 0 ? i : -i) + (s > 0 ? -1 : 0), y, at(Gd, 2.6 + (i === 0 ? 0.6 : i > 3 ? -0.6 : 0))); } pinnacle(T, wx + s * (ww - 2), ry - 120, 34, 7, Gd, 2.8); for (let x = wx - ww; x < wx + ww; x++) { T.px(x, ry - 124, at(Gd, 3.6)); T.px(x, ry - 123, at(Gd, 2)); } }
+  for (const s of [-1, 1]) { const x = cx + s * 84; T.rect(x - 1, ay - 42, 3, 34, at(Bz, 4)); for (let j = 0; j < 4; j++) T.rect(x - 3 - j, ay - 12 + j * 2, 7 + 2 * j, 2, at(Bz, 4.4 - j * 0.3)); T.rect(x - 5, ay - 46, 11, 4, at(Bz, 4.8)); T.rect(x - 2, ay - 66, 5, 20, at(Wx, 1.8)); T.px(x, ay - 68, at(Fl, 3.2)); T.px(x, ay - 69, at(Fl, 2)); }
   // the predella: a gilt band of panels with emblems
   for (let y = ry - 3; y < ry + 8; y++) for (let x = cx - 134; x < cx + 134; x++) T.px(x, y, at(Gd, y === ry - 3 ? 4 : y > ry + 5 ? 1 : 2.6));
   }); }
