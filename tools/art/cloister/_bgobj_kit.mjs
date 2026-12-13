@@ -3,7 +3,7 @@ import { mk, puff, P, Ee, bar } from '../keep/_bgobj_kit.mjs';
 import * as K from './_parallax_kit.mjs';
 export * from './_parallax_kit.mjs';
 export { mk, puff, P, Ee, bar };
-const { at, Mb, E } = K;
+const { at, Mb, E } = K; const Lf = E.leaf;
 export const fillP = (T, pred, x0, y0, x1, y1, fn) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (pred(x, y)) { const c = fn(x, y); if (c) T.px(x, y, c); } };
 // a marble block lit upper right with a joint every c rows
 export function slab(T, x, y, w, h, b, c = 0) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b + (i === 0 ? -1 : i >= w - 2 ? 0.8 : 0); if (j === 0) t = b + 1.6; if (j === h - 1) t = b - 1.4; else if (c && j % c === c - 1) t = b - 0.9; T.px(x + i, y + j, at(Mb, t)); } }
@@ -39,15 +39,16 @@ export function bigStatue(T, cx, yb, h, o = {}) {
     part([P([[cx + 0.55 * u, sy - 1.0 * u], [cx + 1.45 * u, sy - 1.0 * u], [cx + 1.6 * u, sy - 1.9 * u], [cx + 1.3 * u, sy - 2.6 * u], [cx + 0.7 * u, sy - 2.6 * u], [cx + 0.4 * u, sy - 1.9 * u]])], B, ru(u * 0.35), (X, Y) => ((X - cx) % 5 === 0 ? -0.6 : 0)); }
   else if (pose === 'caryatid') { arm([cx - 0.95 * u, sy + 0.15 * u], [cx - 1.2 * u, sy + 1.5 * u], [cx - 0.95 * u, hip + 0.0 * u], aw); hand(cx - 0.95 * u, hip + 0.1 * u); arm([cx + 0.95 * u, sy + 0.15 * u], [cx + 1.45 * u, sy - 0.5 * u], [cx + 0.95 * u, hy - 0.5 * u], aw); hand(cx + 0.9 * u, hy - 0.55 * u); }
   else { for (const s of [-1, 1]) { arm([cx + s * 0.95 * u, sy + 0.15 * u], [cx + s * 1.6 * u, sy + 0.5 * u], [cx + s * 1.8 * u, sy - 0.7 * u], aw); hand(cx + s * 1.8 * u, sy - 0.8 * u); } }
+  if (pose === 'mourn') part([P([[hx - 0.55 * u, hy + 0.1 * u], [hx - 0.45 * u, hy - 0.5 * u], [hx, hy - 0.78 * u], [hx + 0.5 * u, hy - 0.5 * u], [hx + 0.6 * u, hy + 0.2 * u], [hx + 0.9 * u, sy + 1.3 * u], [hx - 0.5 * u, sy + 1.4 * u], [hx - 0.9 * u, sy + 0.8 * u]])], B - 1.0, ru(u * 0.3), (X, Y) => (Y > sy && (X - hx) % 6 < 2 ? -1 : 0));
   // neck and head
   part([bar(hx - 0.04 * u, sy - 0.25 * u, hx, sy - 0.95 * u, 0.34 * u)], B - 0.3, 2);
   part([Ee(hx, hy, 0.42 * u, 0.56 * u), P([[hx - 0.3 * u, hy + 0.3 * u], [hx + 0.3 * u, hy + 0.3 * u], [hx + 0.16 * u, hy + 0.66 * u], [hx - 0.16 * u, hy + 0.66 * u]])], B + 0.5, ru(u * 0.3));
   if (u > 4) { const e = (dx) => T.rect(Math.round(hx + dx * u - 1), Math.round(hy - 0.04 * u), Math.max(2, Math.round(0.14 * u)), 1, at(R, B - 2.4)); e(-0.2); e(0.12); T.rect(Math.round(hx - 0.3 * u), Math.round(hy - 0.14 * u), Math.max(2, Math.round(0.2 * u)), 1, at(R, B - 1.6)); T.rect(Math.round(hx + 0.08 * u), Math.round(hy - 0.14 * u), Math.max(2, Math.round(0.2 * u)), 1, at(R, B - 1.6));
     for (let j = 0; j < Math.round(0.3 * u); j++) T.px(Math.round(hx - 0.02 * u), Math.round(hy + 0.04 * u + j), at(R, B + 1.2)); T.px(Math.round(hx - 0.1 * u), Math.round(hy + 0.34 * u), at(R, B - 1.8)); T.rect(Math.round(hx - 0.14 * u), Math.round(hy + 0.34 * u), Math.max(3, Math.round(0.3 * u)), 1, at(R, B - 1.8)); }
   // hair: a parted cap with locks falling behind the shoulders, or a veil
-  if (pose === 'mourn') part([P([[hx - 0.55 * u, hy + 0.1 * u], [hx - 0.45 * u, hy - 0.5 * u], [hx, hy - 0.78 * u], [hx + 0.5 * u, hy - 0.5 * u], [hx + 0.6 * u, hy + 0.2 * u], [hx + 0.9 * u, sy + 1.3 * u], [hx - 0.5 * u, sy + 1.4 * u], [hx - 0.9 * u, sy + 0.8 * u]]), Ee(hx, hy + 0.1 * u, 0.0, 0.0)], B - 1.0, ru(u * 0.3), (X, Y) => (Y > sy && (X - hx) % 6 < 2 ? -1 : 0));
-  else part([P([[hx - 0.46 * u, hy + 0.05 * u], [hx - 0.42 * u, hy - 0.45 * u], [hx, hy - 0.62 * u], [hx + 0.42 * u, hy - 0.45 * u], [hx + 0.46 * u, hy + 0.05 * u], [hx + 0.3 * u, hy - 0.22 * u], [hx, hy - 0.3 * u], [hx - 0.3 * u, hy - 0.22 * u]]), P([[hx - 0.46 * u, hy], [hx - 0.62 * u, sy + 0.2 * u], [hx - 0.34 * u, sy + 0.1 * u], [hx - 0.34 * u, hy + 0.1 * u]])], B - 0.9, ru(u * 0.18));
-  if (pose === 'mourn') { T.rect(Math.round(hx - 0.16 * u), Math.round(hy - 0.05 * u), Math.max(2, Math.round(0.34 * u)), Math.max(2, Math.round(0.7 * u)), at(R, B + 0.6)); T.rect(Math.round(hx - 0.1 * u), Math.round(hy), 2, 1, at(R, B - 2.4)); T.rect(Math.round(hx + 0.1 * u), Math.round(hy), 2, 1, at(R, B - 2.4)); T.rect(Math.round(hx - 0.02 * u), Math.round(hy + 0.25 * u), Math.max(2, Math.round(0.2 * u)), 1, at(R, B - 1.8)); }
+  if (pose !== 'mourn') part([P([[hx - 0.46 * u, hy + 0.05 * u], [hx - 0.42 * u, hy - 0.45 * u], [hx, hy - 0.62 * u], [hx + 0.42 * u, hy - 0.45 * u], [hx + 0.46 * u, hy + 0.05 * u], [hx + 0.3 * u, hy - 0.22 * u], [hx, hy - 0.3 * u], [hx - 0.3 * u, hy - 0.22 * u]]), P([[hx - 0.46 * u, hy], [hx - 0.62 * u, sy + 0.2 * u], [hx - 0.34 * u, sy + 0.1 * u], [hx - 0.34 * u, hy + 0.1 * u]])], B - 0.9, ru(u * 0.18));
   // feet
   T.rect(Math.round(cx - 0.8 * u), Math.round(yb - 0.14 * u), Math.max(3, Math.round(0.55 * u)), Math.max(2, Math.round(0.16 * u)), at(R, B - 0.4)); T.rect(Math.round(cx + 0.2 * u), Math.round(yb - 0.14 * u), Math.max(3, Math.round(0.55 * u)), Math.max(2, Math.round(0.16 * u)), at(R, B + 0.2));
 }
+// drop floating specks: connected pieces (4-neighbour) smaller than minPx are removed
+export function dropIslands(im, minPx = 300) { const { w, h, d } = im, seen = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) { if (seen[i] || !(d[i] >>> 24)) continue; const st = [i], comp = []; seen[i] = 1; while (st.length) { const p = st.pop(); comp.push(p); const x = p % w, y = (p / w) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = Y * w + X; if (!seen[q] && (d[q] >>> 24)) { seen[q] = 1; st.push(q); } } } if (comp.length < minPx) for (const p of comp) d[p] = 0; } return im; }

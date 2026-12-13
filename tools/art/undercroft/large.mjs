@@ -1,2 +1,3 @@
-// undercroft: the large group (see index.mjs for the contract). Replace this stub.
-export const ITEMS = [];
+// undercroft large: twelve showpiece set pieces, in part files.
+import { ITEMS as A } from './_large_a.mjs';
+export const ITEMS = [...A];

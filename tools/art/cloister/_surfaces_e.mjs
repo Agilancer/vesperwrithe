@@ -188,7 +188,7 @@ export const EXTRA = [
     const F0 = mkField(91, { n: 4, maxf: 3, dir: 1.0 }), G1 = mkField(92, { n: 3, maxf: 2 }), C = mkField(93, { n: 4, maxf: 3 }), H = mkField(94, { n: 3, maxf: 2 });
     const F = (x, y) => F0(x + 5 * G1(x, y), y + 4 * G1(y, x));
     const { im } = slabs([[32, [32, 32], 0], [32, [48, 16], 24]], { R: HL, joint: 1, base: (id) => 6,
-      vein: (x, y) => { const h = H(x, y); if (iso(F, x, y, 0.0) && h > -0.4) return HL[3]; if (iso(F, x, y, 0.25) && h > 0.1) return HL[4]; const c = C(x, y); return c > 0.4 ? HL[7] : c < -0.45 ? HL[5] : null; } });
+      vein: (x, y) => { const h = H(x, y); if (iso(F, x, y, 0.0) && h > -0.4) return HL[4]; if (iso(F, x, y, 0.25) && h > 0.1) return HL[5]; const c = C(x, y); return c > 0.4 ? HL[7] : c < -0.45 ? HL[5] : null; } });
     return settle(im);
   } },
   { k: 'memorial_tablets', title: 'Marble wall hung with memorial tablets', kind: 'wall', paint() {
@@ -221,9 +221,8 @@ export const EXTRA = [
       const ring = Math.floor((r - 4) / 4.4), inRing = (r - 4) % 4.4;
       if (r < 4) { P(im, x, y, MB[((x + y) & 3) === 0 ? 7 : 5]); continue; }
       if (r > 26) { P(im, x, y, MB[1]); continue; }
-      const gate = (th > 5.5 || th < 0.2) && ring % 2 === 0 || (th > 2.9 && th < 3.5 && ring % 2 === 1);
-      if (inRing < 2.3) P(im, x, y, MB[1 + (inRing < 0.8 ? 0 : 0)]); else if (inRing < 3.3) P(im, x, y, MB[5]); else if (gate) P(im, x, y, MB[6]); else P(im, x, y, MB[3]);
-      if (inRing >= 2.3 && inRing < 3.3) { /* lit lip */ }
+      const gate = ring % 2 === 0 ? (th > 5.6 || th < 0.5) : (th > 2.7 && th < 3.6);
+      if (inRing < 1.6 && !gate) P(im, x, y, MB[inRing < 0.8 ? 7 : 1]); else P(im, x, y, MB[ring % 2 ? 5 : 6]);
     }
     rect(im, 31, 31, 2, 2, BZ[4]);
     return settle(im);

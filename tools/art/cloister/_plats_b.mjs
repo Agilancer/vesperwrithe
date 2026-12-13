@@ -26,7 +26,7 @@ export function partB() {
   // 13. a gutter and its downpipes: a lead-lined lip, hopper heads with the bell cast on them, verdigris pipes clipped to the wall, a stain beneath
   kinds.push(mk('hopper_downspout', 'Gutter, hoppers and downpipes', 32, OL, (img, n, W, T) => {
     slab(img, n, TOPM, MB, jt); fillR(img, 0, W, 6, [6, 4, 2], MB);
-    for (let y = 9; y < 31; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(MB, y > 24 ? 3 : 4));
+    for (let y = 9; y < 31; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(MB, y > 24 ? 4 : 5));
     T((x0, role) => {
       for (let y = 9; y < 15; y++) { const w = 3 + (y - 9); for (let x = 8 - w; x < 8 + w; x++) img.px(x0 + x, y, idx(VG, y === 9 ? 2 : x >= 8 + w - 2 ? 2 : x < 8 - w + 2 ? 0 : 1)); }
       for (let y = 15; y < 31; y++) for (let x = 6; x < 10; x++) img.px(x0 + x, y, idx(VG, x === 9 ? 2 : x === 6 ? 0 : 1));
@@ -93,7 +93,7 @@ export function partB() {
   // 20. a shelf of rock out of the wall, the underside mossed and hung with ferns
   kinds.push(mk('fern_rock', 'Rock shelf hung with ferns', 30, ST[0], (img, n, W, T) => {
     slab(img, n, [6, 5, 5, 4, 4, 3], ST, (x, y) => (x % 16 === 15 && y > 0 && y < 4 ? -2 : 0));
-    for (let x = 0; x < W; x++) { const bot = 9 + Math.round(3 * Math.sin(x * 0.4) + 2 * Math.sin(x * 0.9 + 2)); for (let y = 6; y <= bot; y++) { let t = y < 7 ? 5 : y > bot - 2 ? 2 : 4 - (y > bot - 4 ? 1 : 0); if ((x + y * 2) % 13 === 0) t -= 1; img.px(x, y, idx(ST, t)); } }
+    for (let x = 0; x < W; x++) { const bot = 9 + Math.round(3 * Math.sin(x * 0.4) + 2 * Math.sin(x * 0.9 + 2)); for (let y = 6; y <= bot; y++) { let t = y < 7 ? 6 : y > bot - 2 ? 4 : 5 - (y > bot - 4 ? 1 : 0); if ((x + y * 2) % 13 === 0) t -= 1; img.px(x, y, idx(ST, t)); } }
     for (let x = 0; x < W; x++) { const bot = 9 + Math.round(3 * Math.sin(x * 0.4) + 2 * Math.sin(x * 0.9 + 2)); if (hash(x >> 2, 3, 4) < 0.55) { img.px(x, bot, GR[2]); img.px(x, bot - 1, GR[3]); } }
     for (let k = 0; k < W / 16; k++) for (const [dx, L, lean] of [[3, 14, -1], [9, 18, 1], [13, 9, 1]]) { const x0 = k * 16 + dx, y0 = 12;
       for (let j = 0; j < L; j++) { const x = x0 + Math.round(lean * 1.4 * Math.sin(j * 0.22)) + (lean > 0 ? j >> 3 : -(j >> 3)); img.px(x, y0 + j, idx(GR, 3 - (j > L - 4 ? 1 : 0)));

@@ -9,7 +9,7 @@
 //  8 rose_arbour        190x230  a round-headed arbour of timber over marble piers, climbing roses red and white, a bench beneath
 //  9 marble_stair       340x150  a broad flight of nine marble steps between cheek walls with urned newels, a balustrade above
 // 10 chapter_portal     220x240  a Romanesque portal of five orders on shafts, a tympanum of the lilies and a bell, a bronze door pair
-import { mk, puff, P, Ee, bar, fillP, slab, vase, pediment, steps, carve, col, Tx, W, at, hash, E, Mb, Sk, Dp, Lf, Gs, Bk, Vd, PO, Bz, Fl, Gd, Wd, Ir, Cl, Wt, Wx, lancet, roundArch, ring, shaft, plinth, cornice, quarry, flame, lit, pool, shade, marble, veins, foilP, crown, ivy, balusters, figure, paste, garden, bellBig, lily, bell, raceme, sprig, water, brighten } from './_bgobj_kit.mjs';
+import { dropIslands, mk, puff, P, Ee, bar, fillP, slab, vase, pediment, steps, carve, col, Tx, W, at, hash, E, Mb, Sk, Dp, Lf, Gs, Bk, Vd, PO, Bz, Fl, Gd, Wd, Ir, Cl, Wt, Wx, lancet, roundArch, ring, shaft, plinth, cornice, quarry, flame, lit, pool, shade, marble, veins, foilP, crown, ivy, balusters, figure, paste, garden, bellBig, lily, bell, raceme, sprig, water, brighten } from './_bgobj_kit.mjs';
 const R_ = E.marble;
 
 export function roseWindow() { return mk(256, (T, cx) => { const FL = 252, cy = 112, hw = 98;
@@ -49,15 +49,14 @@ export function weepingMuse() { return mk(256, (T, cx) => { const FL = 252, PL =
   // the lily: a long stem from the hand to the plinth, the bloom nodding at the hand
   for (let y = yb - 62; y < yb - 2; y++) T.px(cx - 36 + Math.round(Math.sin(y / 20) * 1.2), y, at(Lf, 2.4)); lily(T, cx - 36, yb - 56, 10, 2, Mb, 4.8, {}); }); }
 
-export function ruinedArcade() { return mk(210, (T, cx) => { const FL = 204, x0 = cx - 200, bay = 76, ys = FL - 112, hw = 30;
+export function ruinedArcade() { return dropIslands(mk(210, (T, cx) => { const FL = 204, x0 = cx - 200, bay = 76, ys = FL - 112, hw = 30;
   for (let k = 0; k < 6; k++) { const px = x0 + 10 + bay * k, h = k === 5 ? 38 : k === 3 ? FL - ys + 20 : FL - ys + 12; for (let y = FL - h; y < FL; y++) for (let x = px - 9; x < px + 9; x++) { const u = (x - px + 9) / 18, r = Math.floor(y / 8), ry = y % 8; T.px(x, y, at(Mb, 3.6 + (u < 0.14 ? -1.1 : u > 0.8 ? 0.8 : 0.1) + (ry === 7 ? -1.1 : ry === 0 ? 0.6 : 0))); } if (k < 5) { for (let x = px - 11; x < px + 11; x++) for (let j = 0; j < 4; j++) T.px(x, FL - h - j + (k === 5 ? 0 : 0), at(Mb, [5, 4, 2.4, 3][3 - j] + 0)); } }
-  const arch = (k, from, to) => { const acx = x0 + 10 + bay * k + bay / 2, op = roundArch(acx, ys, hw), oo = roundArch(acx, ys, hw, 10); for (let y = ys - hw - 10; y < ys + 6; y++) for (let x = acx - hw - 10; x <= acx + hw + 10; x++) if (oo(x, y) && !op(x, y)) { const a = Math.atan2(ys - y - 0.5, x + 0.5 - acx) / Math.PI; if (y < ys && (a < from || a > to)) continue; const r = Math.hypot(x - acx, y - ys); T.px(x, y, at(Mb, 4 + (x > acx + 18 ? 0.5 : 0) - (Math.floor(Math.atan2(ys - y, x - acx) * 9) % 2 ? 0.6 : 0) - (!oo(x - 1, y) ? 0.8 : 0) + (r > hw + 8 ? 0.7 : 0))); } };
+  const arch = (k, from, to) => { const acx = x0 + 10 + bay * k + bay / 2, op = roundArch(acx, ys, hw), oo = roundArch(acx, ys, hw, 10); for (let y = ys - hw - 10; y < ys + 6; y++) for (let x = acx - hw - 10; x <= acx + hw + 10; x++) if (oo(x, y) && !op(x, y)) { const a = Math.atan2(ys - y - 0.5, x + 0.5 - acx) / Math.PI; if (y < ys && (a < from || a > to)) continue; if (y >= ys && ((x > acx && from > 0.5) || (x < acx && to < 0.5))) continue; const r = Math.hypot(x - acx, y - ys); T.px(x, y, at(Mb, 4 + (x > acx + 18 ? 0.5 : 0) - (Math.floor(Math.atan2(ys - y, x - acx) * 9) % 2 ? 0.6 : 0) - (!oo(x - 1, y) ? 0.8 : 0) + (r > hw + 8 ? 0.7 : 0))); } };
   arch(0, 0, 1); arch(1, 0, 1); arch(2, 0, 1); arch(3, 0, 0.42); arch(4, 0.55, 1);
   // a ragged wall-head over the standing bays, an entablature, ivy and a fig tree rooted in the fallen crown
   for (let x = x0 + 4; x < x0 + 10 + bay * 3 - 6; x++) for (let y = ys - hw - 28; y < ys - hw - 10; y++) { const t = (x - x0) / 230; if (y < ys - hw - 28 + Math.floor(hash(x >> 3, 5, 8) * 8) * (x > x0 + 150 ? 1 : 0)) continue; T.px(x, y, at(Mb, 3.4 + (y === ys - hw - 28 ? 1.4 : 0) + (y % 8 === 7 ? -1 : 0))); }
-  fillP(T, (x, y) => true, x0 + bay * 3 + 30, ys - hw - 30, x0 + bay * 3 + 60, ys - hw - 6, () => 0);
-  ivy(T, x0 + 20, ys - hw - 20, x0 + 330, FL - 30, { seed: 12, dens: 1.0 }); crown(T, x0 + 10 + bay * 3 + 40, ys - hw - 12, 18, 12, Gs, 2.4, { seed: 5 }); for (let y = ys - hw; y < ys - hw + 10; y++) T.px(x0 + 10 + bay * 3 + 40, y, at(Bk, 3)); 
-  for (let k = 0; k < 7; k++) slab(T, x0 + 6 + bay * 4 + 20 + k * 11, FL - 6 - (k % 2) * 4, 12, 8 + (k % 2) * 4, 3.4 - (k % 3) * 0.2); brighten(T, 0); }); }
+  ivy(T, x0 + 20, ys - hw - 20, x0 + 330, FL - 30, { seed: 12, dens: 1.0 }); 
+  for (let k = 0; k < 7; k++) slab(T, x0 + 6 + bay * 4 + 20 + k * 11, FL - 6 - (k % 2) * 4, 12, 8 + (k % 2) * 4, 3.4 - (k % 3) * 0.2); brighten(T, 0); }), 500); }
 
 export function tieredFountain() { return mk(214, (T, cx) => { const FL = 210;
   // the great basin: a low moulded wall 110 wide, water level near the brim, a lip and a foot
@@ -84,7 +83,7 @@ export function mausoleumFront() { return mk(236, (T, cx) => { const FL = 232, b
   for (const dx of [-70, 58]) col(T, cx + dx, FL - 100, FL - 20, 14, 3.8, 7, 7);
   for (let x = cx - bx - 8; x < cx + bx + 8; x++) for (let j = 0; j < 12; j++) T.px(x, FL - 124 + j, at(Mb, [5.2, 4.4, 3.4, 2.6, 2.4, 2.4, 2.4, 2.4, 3, 3.4, 2.2, 1.6][j]));
   for (let i = 0; i < 9; i++) { const lx = cx - bx + 8 + i * 20; if (i % 3 === 1) bell(T, lx, FL - 121, Mb, 0.5); else lily(T, lx, FL - 113, 8, i % 3 === 0 ? 1 : 2, Mb, 4.6, {}); }
-  pediment(T, cx, FL - 168, FL - 124, bx + 8, 3.5); T.ellipse(cx, FL - 142, 11, 11, (x, y, u, v) => at(Mb, Math.hypot(u, v) > 0.8 ? 5 : 2.2)); lily(T, cx, FL - 134, 14, 0, Mb, 4.6, {});
+  pediment(T, cx, FL - 168, FL - 124, bx + 8, 3.5); bellBig(T, cx, FL - 156, 20, Bz, 3.2, {});
   for (const dx of [-bx - 2, bx + 2]) { slab(T, cx + dx - 7, FL - 140, 14, 16, 3.6); vase(T, cx + dx, FL - 172, [1, 2, 3, 4, 4, 3, 3, 3, 4, 5, 5, 4, 3, 3, 3, 3, 4, 5, 6, 5, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], 4, Mb, 0); }
   T.rect(cx - 2, FL - 180, 5, 14, at(Mb, 4.2)); T.poly([[cx - 4, FL - 168], [cx + 5, FL - 168], [cx, FL - 188]], at(Mb, 4.6)); ivy(T, cx + 50, FL - 120, cx + 108, FL - 22, { seed: 8, dens: 0.7 }); brighten(T, 0); }); }
 

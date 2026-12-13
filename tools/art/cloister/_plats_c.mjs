@@ -83,7 +83,7 @@ export function partC() {
   // 28. stepping stones: rounded flags set in moss, their foot lines wavering, grass in the seams
   kinds.push(mk('stepping_stones', 'Mossy stepping stones', 18, ST[0], (img, n, W, T) => {
     slab(img, n, [6, 6, 5, 5, 4, 4], ST, (x, y) => (x % 12 === 11 && y > 0 && y < 5 ? -2 : 0));
-    for (let x = 0; x < W; x++) { const lx = x % 12, bot = 12 + Math.round(2.5 * Math.sin(lx / 12 * 3.1416)) + (hash(x / 12 | 0, 1, 28) < 0.5 ? 1 : 0); for (let y = 6; y < bot; y++) { let t = y < 8 ? 5 : y < 11 ? 4 : 3; if (lx === 0) t -= 1; if (lx === 11) t += 1; if (y > bot - 3) t -= 1; img.px(x, y, idx(ST, t + ((x * 7 + y * 3) % 17 === 0 ? -1 : 0))); }
+    for (let x = 0; x < W; x++) { const lx = x % 12, bot = 12 + Math.round(2.5 * Math.sin(lx / 12 * 3.1416)) + (hash(x / 12 | 0, 1, 28) < 0.5 ? 1 : 0); for (let y = 6; y < bot; y++) { let t = y < 8 ? 7 : y < 11 ? 6 : 5; if (lx === 0) t = 1; if (lx === 11) t += 1; if (y > bot - 3) t -= 1; img.px(x, y, idx(ST, t + ((x * 7 + y * 3) % 17 === 0 ? -1 : 0))); }
       for (let y = bot; y < bot + 2 + (lx % 4 < 2 ? 1 : 0); y++) img.px(x, y, idx(GR, 2 + (y === bot ? 1 : 0))); }
     for (let k = 0; k < W / 12; k++) { const x = k * 12 + 5; for (let j = 0; j < 4; j++) { img.px(x + (j >> 1), 14 + j, LF[3]); } img.px(x + 2, 13, GR[4]); img.px(x - 1, 14, GR[3]); }
   }));
