@@ -17,7 +17,7 @@ export const SCENES = [
     props: [{ k: 'great_ballista', x: 150, group: 'large' }, { k: 'arrow_cart', x: 440, group: 'large' }, { k: 'sandbags', x: 330 }, { k: 'oil_jars', x: 590 }], hero: { x: 270 } },
   { name: 'barracks', wall: 'oak_strap', floor: 'plank_floor', ceil: 'sooty_rafters', par: [{ k: 'barrack_rafters' }],
     bg: [{ k: 'bunkwall', x: 150 }, { k: 'battletapestry', x: 520 }], plats: [{ k: 'strapdeck', run: 4, x: 260, y: 216 }, { k: 'bannerpole', run: 3, x: 420, y: 160 }],
-    props: [{ k: 'stove_cauldron', x: 380, group: 'large' }, { k: 'gambeson_hook', x: 480 }, { k: 'war_drum', x: 290 }], hero: { x: 330, flip: true } },
+    props: [{ k: 'stove_cauldron', x: 380, group: 'large' }, { k: 'gambeson_hook', x: 60 }, { k: 'war_drum', x: 290 }], hero: { x: 330, flip: true } },
   { name: 'battlement', wall: 'rough_rubble', floor: 'flagstones', par: [{ k: 'siege_skyline', y: 230, dim: 0.5 }, { k: 'hoarding_gallery' }],
     bg: [{ k: 'slittower', x: 520 }, { k: 'warbell', x: 150 }], plats: [{ k: 'merlon', run: 5, x: 300, y: 232 }, { k: 'pauldron', run: 3, x: 60, y: 208 }, { k: 'bannerpole', run: 4, x: 400, y: 160 }],
     props: [{ k: 'signal_horn', x: 460 }, { k: 'sandbags', x: 380 }, { k: 'brazier_tripod', x: 250 }], hero: { x: 330 } },

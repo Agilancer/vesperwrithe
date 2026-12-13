@@ -544,7 +544,7 @@
      "l2",
      "r2"
     ],
-    "chain": false
+    "chain": true
    },
    "armshelf": {
     "title": "Shelf of sheathed blades",
@@ -604,7 +604,7 @@
      "l2",
      "r2"
     ],
-    "chain": false
+    "chain": true
    },
    "dais": {
     "title": "Cracked marble dais",
@@ -709,7 +709,7 @@
      "l2",
      "r2"
     ],
-    "chain": false
+    "chain": true
    },
    "forgegrate": {
     "title": "Forge grate over embers",
@@ -724,7 +724,7 @@
      "l2",
      "r2"
     ],
-    "chain": false
+    "chain": true
    },
    "grindstone": {
     "title": "Grinder's bench",
@@ -754,7 +754,7 @@
      "l2",
      "r2"
     ],
-    "chain": false
+    "chain": true
    },
    "shieldblock": {
     "title": "Shields stacked on edge",
@@ -773,7 +773,7 @@
    },
    "bellowsboard": {
     "title": "Bellows board",
-    "h": 20,
+    "h": 24,
     "frames": [
      "l",
      "m",
@@ -1636,13 +1636,13 @@
    "mace_hang": {
     "title": "Wall rack of maces",
     "w": 40,
-    "h": 41,
+    "h": 42,
     "at": "wall",
     "anchor": [
      20,
-     41
+     42
     ],
-    "strakers": 0.64
+    "strakers": 0.66
    }
   },
   "large": {
