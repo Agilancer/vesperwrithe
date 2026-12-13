@@ -2,6 +2,7 @@
 // larder's hooks, the cooper's and the cellarman's tools. Dark earth and candle-warm stone (E.earth, E.hall), oak
 // (E.wood), black iron; sacking from the burial rags' ramp (Z.ragB). One light, upper right, as the tileset.
 import { decoPack } from './_kit.mjs';
+import { MORE } from './_undercroft_more.mjs';
 import { Img, Shape, render, outline, stamp, sphere, chainV, chainS, cord, candle, leaf, planks, block, idx, E, Z, HP, lerp, hash } from './_brush.mjs';
 const HP_STEEL = HP.steel;
 
@@ -229,4 +230,5 @@ export const bake = () => decoPack([
   { k: 'lantern', at: 'ceil', paint: lantern, weight: 1.2 },
   { k: 'straw', at: 'floor', layer: 'front', paint: straw, weight: 1.5 },
   { k: 'shards', at: 'floor', layer: 'front', paint: shards },
-], { density: { floor: 14, wall: 5, ceil: 3, front: 3 } });
+  ...MORE,
+], { density: { floor: 16, wall: 7, ceil: 4, front: 4 } });
