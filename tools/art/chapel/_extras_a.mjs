@@ -29,7 +29,7 @@ function glassLight(img, R, lo, hi, seed) {
       const inside = u >= 0 && u <= 1 && top * 1 <= tip + 0.01, halo = !inside && u > -0.12 && u < 1.12 && ((x + y) & 1) === 0;
       if (inside) { let t = lo + (u > 0.35 && u < 0.7 && y > 3 && y < H - 4 ? 1 : 0); if (((x * 2 + y * 3) % 9 === 0) || (y === 7 && u > 0.05)) t = Math.max(0, lo - 1); if (u < 0.1 || u > 0.9 || y > H - 4) t = Math.max(0, t - 1); if (hi && hash(x >> 1, y >> 1, seed) > 0.8) t = Math.min(R.length - 2, t + 1); img.px(x, y, R[Math.min(t, R.length - 2)]); }
       else if (halo) img.px(x, y, R[Math.max(0, lo - 1)]); } } }
-const glassBlue = (img) => glassLight(img, GLS, 2, 1, 3), glassRed = (img) => glassLight(img, GLR, 2, 1, 4), glassGold = (img) => glassLight(img, GLG, 2, 1, 5);
+const glassBlue = (img) => glassLight(img, GLS, 1, 0, 3), glassRed = (img) => glassLight(img, GLR, 1, 0, 4), glassGold = (img) => glassLight(img, GLG, 1, 0, 5);
 
 const waxDrip = (img) => { const C = WX;
   for (let x = 0; x < 12; x++) img.px(x, 0, C[2]), img.px(x, 1, C[1]);                         // wax along the shelf edge
