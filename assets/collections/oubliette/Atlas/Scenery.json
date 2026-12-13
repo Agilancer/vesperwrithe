@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "Mess-trolley": {
+      "x": 37,
+      "y": 0,
+      "w": 101,
+      "h": 58,
+      "ox": 50,
+      "oy": 58,
+      "at": "floor",
+      "depth": 1
+    },
+    "Night-stool": {
+      "x": 344,
+      "y": 0,
+      "w": 39,
+      "h": 54,
+      "ox": 19,
+      "oy": 54,
+      "at": "floor",
+      "depth": 1
+    },
+    "Gaol-cot": {
+      "x": 1057,
+      "y": 0,
+      "w": 69,
+      "h": 33,
+      "ox": 34,
+      "oy": 33,
+      "at": "floor",
+      "depth": 1
+    },
+    "Empty-ration-tins": {
+      "x": 62,
+      "y": 69,
+      "w": 64,
+      "h": 15,
+      "ox": 32,
+      "oy": 15,
+      "at": "floor",
+      "depth": 1
+    },
+    "Rat-run": {
+      "x": 1178,
+      "y": 0,
+      "w": 59,
+      "h": 28,
+      "ox": 29,
+      "oy": 28,
+      "at": "floor",
+      "depth": 1
+    },
+    "Sump-pump": {
+      "x": 384,
+      "y": 0,
+      "w": 55,
+      "h": 53,
+      "ox": 27,
+      "oy": 53,
+      "at": "floor",
+      "depth": 1
+    },
+    "Plaited-mat": {
+      "x": 0,
+      "y": 69,
+      "w": 61,
+      "h": 16,
+      "ox": 30,
+      "oy": 16,
+      "at": "floor",
+      "depth": 1
+    },
+    "Wax-vigil": {
+      "x": 1384,
+      "y": 0,
+      "w": 51,
+      "h": 22,
+      "ox": 25,
+      "oy": 22,
+      "at": "floor",
+      "depth": 1
+    },
+    "Turnkey-chair": {
+      "x": 139,
+      "y": 0,
+      "w": 39,
+      "h": 56,
+      "ox": 19,
+      "oy": 56,
+      "at": "floor",
+      "depth": 1
+    },
+    "Midden-tub": {
+      "x": 1127,
+      "y": 0,
+      "w": 50,
+      "h": 32,
+      "ox": 25,
+      "oy": 32,
+      "at": "floor",
+      "depth": 1
+    },
+    "Hand-mill": {
+      "x": 817,
+      "y": 0,
+      "w": 65,
+      "h": 37,
+      "ox": 32,
+      "oy": 37,
+      "at": "floor",
+      "depth": 1
+    },
+    "Lye-jars": {
+      "x": 883,
+      "y": 0,
+      "w": 50,
+      "h": 36,
+      "ox": 25,
+      "oy": 36,
+      "at": "floor",
+      "depth": 1
+    },
+    "Boot-scraper": {
+      "x": 1436,
+      "y": 0,
+      "w": 47,
+      "h": 21,
+      "ox": 23,
+      "oy": 21,
+      "at": "floor",
+      "depth": 1
+    },
+    "Washing-block": {
+      "x": 179,
+      "y": 0,
+      "w": 76,
+      "h": 56,
+      "ox": 38,
+      "oy": 56,
+      "at": "floor",
+      "depth": 1
+    },
+    "Coal-scuttle": {
+      "x": 1005,
+      "y": 0,
+      "w": 51,
+      "h": 34,
+      "ox": 25,
+      "oy": 34,
+      "at": "floor",
+      "depth": 1
+    },
+    "Chain-spool": {
+      "x": 749,
+      "y": 0,
+      "w": 67,
+      "h": 38,
+      "ox": 33,
+      "oy": 38,
+      "at": "floor",
+      "depth": 1
+    },
+    "Corked-brine": {
+      "x": 703,
+      "y": 0,
+      "w": 45,
+      "h": 43,
+      "ox": 22,
+      "oy": 43,
+      "at": "floor",
+      "depth": 1
+    },
+    "Crushed-helm": {
+      "x": 1484,
+      "y": 0,
+      "w": 49,
+      "h": 19,
+      "ox": 24,
+      "oy": 19,
+      "at": "floor",
+      "depth": 1
+    },
+    "Drain-brush-stand": {
+      "x": 256,
+      "y": 0,
+      "w": 44,
+      "h": 56,
+      "ox": 22,
+      "oy": 56,
+      "at": "floor",
+      "depth": 1
+    },
+    "Broken-stool": {
+      "x": 1238,
+      "y": 0,
+      "w": 63,
+      "h": 26,
+      "ox": 31,
+      "oy": 26,
+      "at": "floor",
+      "depth": 1
+    },
+    "Scrivener-box": {
+      "x": 526,
+      "y": 0,
+      "w": 51,
+      "h": 46,
+      "ox": 25,
+      "oy": 46,
+      "at": "floor",
+      "depth": 1
+    },
+    "Prisoner-sandals": {
+      "x": 127,
+      "y": 69,
+      "w": 49,
+      "h": 14,
+      "ox": 24,
+      "oy": 14,
+      "at": "floor",
+      "depth": 1
+    },
+    "Crows-perch": {
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 68,
+      "ox": 18,
+      "oy": 68,
+      "at": "floor",
+      "depth": 1
+    },
+    "Fallen-masonry": {
+      "x": 934,
+      "y": 0,
+      "w": 70,
+      "h": 36,
+      "ox": 35,
+      "oy": 36,
+      "at": "floor",
+      "depth": 1
+    },
+    "Inspection-lamp": {
+      "x": 301,
+      "y": 0,
+      "w": 42,
+      "h": 55,
+      "ox": 21,
+      "oy": 55,
+      "at": "floor",
+      "depth": 1
+    },
+    "Winding-drum": {
+      "x": 578,
+      "y": 0,
+      "w": 47,
+      "h": 46,
+      "ox": 23,
+      "oy": 46,
+      "at": "floor",
+      "depth": 1
+    },
+    "Cistern-lip": {
+      "x": 626,
+      "y": 0,
+      "w": 76,
+      "h": 45,
+      "ox": 38,
+      "oy": 45,
+      "at": "floor",
+      "depth": 1
+    },
+    "Abandoned-bedding": {
+      "x": 1302,
+      "y": 0,
+      "w": 81,
+      "h": 24,
+      "ox": 40,
+      "oy": 24,
+      "at": "floor",
+      "depth": 1
+    },
+    "Ledger-safe": {
+      "x": 485,
+      "y": 0,
+      "w": 40,
+      "h": 48,
+      "ox": 20,
+      "oy": 48,
+      "at": "floor",
+      "depth": 1
+    },
+    "Charity-bowl": {
+      "x": 440,
+      "y": 0,
+      "w": 44,
+      "h": 52,
+      "ox": 22,
+      "oy": 52,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

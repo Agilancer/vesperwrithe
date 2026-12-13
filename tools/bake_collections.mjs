@@ -8,7 +8,7 @@ import {Img,Atlas} from './art/px.mjs'
 import {ENV,ZOMBIE,ARMS,HERO} from './art/palette.mjs'
 import {cutPlat,layPlat} from './art/plats.mjs'
 import {paintSet} from './art/collections/paint.mjs'
-import {pitWalls} from './art/collections/pitWalls.mjs'
+import {gaolWalls} from './art/collections/gaolWalls.mjs'
 import {PIT} from './art/collections/pitProps.mjs'
 import pitLedges from './art/collections/pitLedges.mjs'
 
@@ -22,7 +22,7 @@ for(const file of fs.readdirSync(root).sort()){
   const spec=JSON.parse(fs.readFileSync(root+file)),set=paintSet(spec)
   await furnish(id,spec,set)
   if(id==='oubliette'){
-    set.walls.splice(0,10,...pitWalls);set.props.splice(0,10,...PIT);set.ledges.splice(0,10,...pitLedges())
+    set.walls.splice(0,20,...gaolWalls());set.props.splice(0,10,...PIT);set.ledges.splice(0,10,...pitLedges())
   }
   const atlas=new Atlas(1033),path='export/'+id+'/',meta={src:'collections/'+id+'.png',lazy:true,props:[],plats:[],walls:[]}
   const preview=new Img(1040,862).rect(0,0,1040,862,ENV.deep[1])
