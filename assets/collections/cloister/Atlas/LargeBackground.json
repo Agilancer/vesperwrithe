@@ -1,0 +1,256 @@
+{
+  "src": "LargeBackground.png",
+  "lazy": true,
+  "frames": {
+    "trefoil-gallery-1": {
+      "x": 910,
+      "y": 581,
+      "w": 337,
+      "h": 239,
+      "ox": 168,
+      "oy": 239,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "trefoil-pavilion-2": {
+      "x": 1253,
+      "y": 0,
+      "w": 327,
+      "h": 272,
+      "ox": 163,
+      "oy": 272,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "trefoil-crossing-3": {
+      "x": 561,
+      "y": 825,
+      "w": 310,
+      "h": 214,
+      "ox": 155,
+      "oy": 214,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "trefoil-tower-4": {
+      "x": 0,
+      "y": 581,
+      "w": 299,
+      "h": 243,
+      "ox": 149,
+      "oy": 243,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "trefoil-court-5": {
+      "x": 0,
+      "y": 1055,
+      "w": 277,
+      "h": 196,
+      "ox": 138,
+      "oy": 196,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "trefoil-gallery-6": {
+      "x": 1414,
+      "y": 825,
+      "w": 264,
+      "h": 200,
+      "ox": 132,
+      "oy": 200,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "trefoil-pavilion-7": {
+      "x": 1248,
+      "y": 581,
+      "w": 269,
+      "h": 237,
+      "ox": 134,
+      "oy": 237,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "trefoil-crossing-8": {
+      "x": 861,
+      "y": 312,
+      "w": 272,
+      "h": 251,
+      "ox": 136,
+      "oy": 251,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "trefoil-tower-9": {
+      "x": 935,
+      "y": 0,
+      "w": 317,
+      "h": 278,
+      "ox": 158,
+      "oy": 278,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "trefoil-court-10": {
+      "x": 1417,
+      "y": 312,
+      "w": 334,
+      "h": 244,
+      "ox": 167,
+      "oy": 244,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "trefoil-gallery-11": {
+      "x": 1518,
+      "y": 581,
+      "w": 313,
+      "h": 230,
+      "ox": 156,
+      "oy": 230,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "trefoil-pavilion-12": {
+      "x": 300,
+      "y": 581,
+      "w": 289,
+      "h": 243,
+      "ox": 144,
+      "oy": 243,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "trefoil-crossing-13": {
+      "x": 1127,
+      "y": 825,
+      "w": 286,
+      "h": 206,
+      "ox": 143,
+      "oy": 206,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "trefoil-tower-14": {
+      "x": 0,
+      "y": 825,
+      "w": 268,
+      "h": 229,
+      "ox": 134,
+      "oy": 229,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "trefoil-court-15": {
+      "x": 872,
+      "y": 825,
+      "w": 254,
+      "h": 207,
+      "ox": 127,
+      "oy": 207,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "trefoil-gallery-16": {
+      "x": 1134,
+      "y": 312,
+      "w": 282,
+      "h": 250,
+      "ox": 141,
+      "oy": 250,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "trefoil-pavilion-17": {
+      "x": 607,
+      "y": 0,
+      "w": 327,
+      "h": 279,
+      "ox": 163,
+      "oy": 279,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "trefoil-crossing-18": {
+      "x": 590,
+      "y": 581,
+      "w": 319,
+      "h": 243,
+      "ox": 159,
+      "oy": 243,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "trefoil-tower-19": {
+      "x": 538,
+      "y": 312,
+      "w": 322,
+      "h": 258,
+      "ox": 161,
+      "oy": 258,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "trefoil-court-20": {
+      "x": 269,
+      "y": 825,
+      "w": 291,
+      "h": 216,
+      "ox": 145,
+      "oy": 216,
+      "at": "floor",
+      "depth": 0.61
+    },
+    "trefoil-gallery-21": {
+      "x": 1581,
+      "y": 0,
+      "w": 271,
+      "h": 268,
+      "ox": 135,
+      "oy": 268,
+      "at": "floor",
+      "depth": 0.25
+    },
+    "trefoil-pavilion-22": {
+      "x": 263,
+      "y": 312,
+      "w": 274,
+      "h": 261,
+      "ox": 137,
+      "oy": 261,
+      "at": "floor",
+      "depth": 0.33999999999999997
+    },
+    "trefoil-crossing-23": {
+      "x": 0,
+      "y": 312,
+      "w": 262,
+      "h": 268,
+      "ox": 131,
+      "oy": 268,
+      "at": "floor",
+      "depth": 0.43
+    },
+    "trefoil-tower-24": {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 311,
+      "ox": 135,
+      "oy": 311,
+      "at": "floor",
+      "depth": 0.52
+    },
+    "trefoil-court-25": {
+      "x": 271,
+      "y": 0,
+      "w": 335,
+      "h": 311,
+      "ox": 167,
+      "oy": 311,
+      "at": "floor",
+      "depth": 0.61
+    }
+  }
+}

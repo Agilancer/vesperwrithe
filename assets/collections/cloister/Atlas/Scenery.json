@@ -1,0 +1,306 @@
+{
+  "src": "Scenery.png",
+  "lazy": true,
+  "frames": {
+    "trefoil-plinth-1": {
+      "x": 1685,
+      "y": 0,
+      "w": 106,
+      "h": 112,
+      "ox": 53,
+      "oy": 112,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-stall-2": {
+      "x": 0,
+      "y": 0,
+      "w": 106,
+      "h": 132,
+      "ox": 53,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-frame-3": {
+      "x": 961,
+      "y": 0,
+      "w": 98,
+      "h": 117,
+      "ox": 49,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-cart-4": {
+      "x": 288,
+      "y": 245,
+      "w": 96,
+      "h": 86,
+      "ox": 48,
+      "oy": 86,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-alcove-5": {
+      "x": 223,
+      "y": 133,
+      "w": 77,
+      "h": 110,
+      "ox": 38,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-steps-6": {
+      "x": 187,
+      "y": 245,
+      "w": 100,
+      "h": 91,
+      "ox": 50,
+      "oy": 91,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-shrine-7": {
+      "x": 585,
+      "y": 0,
+      "w": 72,
+      "h": 123,
+      "ox": 36,
+      "oy": 123,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-bench-8": {
+      "x": 385,
+      "y": 245,
+      "w": 83,
+      "h": 83,
+      "ox": 41,
+      "oy": 83,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-cache-9": {
+      "x": 469,
+      "y": 245,
+      "w": 106,
+      "h": 79,
+      "ox": 53,
+      "oy": 79,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-marker-10": {
+      "x": 859,
+      "y": 0,
+      "w": 101,
+      "h": 118,
+      "ox": 50,
+      "oy": 118,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-plinth-11": {
+      "x": 301,
+      "y": 133,
+      "w": 143,
+      "h": 110,
+      "ox": 71,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-stall-12": {
+      "x": 107,
+      "y": 0,
+      "w": 135,
+      "h": 132,
+      "ox": 67,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-frame-13": {
+      "x": 1238,
+      "y": 0,
+      "w": 134,
+      "h": 116,
+      "ox": 67,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-cart-14": {
+      "x": 886,
+      "y": 133,
+      "w": 125,
+      "h": 98,
+      "ox": 62,
+      "oy": 98,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-alcove-15": {
+      "x": 445,
+      "y": 133,
+      "w": 113,
+      "h": 110,
+      "ox": 56,
+      "oy": 110,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-steps-16": {
+      "x": 1012,
+      "y": 133,
+      "w": 149,
+      "h": 97,
+      "ox": 74,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-shrine-17": {
+      "x": 429,
+      "y": 0,
+      "w": 155,
+      "h": 124,
+      "ox": 77,
+      "oy": 124,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-bench-18": {
+      "x": 738,
+      "y": 133,
+      "w": 147,
+      "h": 99,
+      "ox": 73,
+      "oy": 99,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-cache-19": {
+      "x": 1162,
+      "y": 133,
+      "w": 153,
+      "h": 97,
+      "ox": 76,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-marker-20": {
+      "x": 1373,
+      "y": 0,
+      "w": 130,
+      "h": 116,
+      "ox": 65,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-plinth-21": {
+      "x": 559,
+      "y": 133,
+      "w": 178,
+      "h": 104,
+      "ox": 89,
+      "oy": 104,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-stall-22": {
+      "x": 243,
+      "y": 0,
+      "w": 185,
+      "h": 132,
+      "ox": 92,
+      "oy": 132,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-frame-23": {
+      "x": 1060,
+      "y": 0,
+      "w": 177,
+      "h": 117,
+      "ox": 88,
+      "oy": 117,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-cart-24": {
+      "x": 1316,
+      "y": 133,
+      "w": 181,
+      "h": 97,
+      "ox": 90,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-alcove-25": {
+      "x": 0,
+      "y": 133,
+      "w": 222,
+      "h": 111,
+      "ox": 111,
+      "oy": 111,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-steps-26": {
+      "x": 1498,
+      "y": 133,
+      "w": 212,
+      "h": 97,
+      "ox": 106,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-shrine-27": {
+      "x": 658,
+      "y": 0,
+      "w": 200,
+      "h": 123,
+      "ox": 100,
+      "oy": 123,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-bench-28": {
+      "x": 1711,
+      "y": 133,
+      "w": 204,
+      "h": 97,
+      "ox": 102,
+      "oy": 97,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-cache-29": {
+      "x": 0,
+      "y": 245,
+      "w": 186,
+      "h": 96,
+      "ox": 93,
+      "oy": 96,
+      "at": "floor",
+      "depth": 1
+    },
+    "trefoil-marker-30": {
+      "x": 1504,
+      "y": 0,
+      "w": 180,
+      "h": 116,
+      "ox": 90,
+      "oy": 116,
+      "at": "floor",
+      "depth": 1
+    }
+  }
+}

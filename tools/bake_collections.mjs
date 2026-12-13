@@ -1,3 +1,4 @@
+import {materials} from './art/collections/materials.mjs'
 import {furnish} from './art/collections/scenes.mjs'
 import * as master from "./art/palette.mjs"
 // node tools/bake_collections.mjs [area] [--export]
@@ -20,6 +21,7 @@ for(const file of fs.readdirSync(root).sort()){
   const id=file.slice(0,-5)
   if(args.some(x=>!x.startsWith('--'))&&!args.includes(id))continue
   const spec=JSON.parse(fs.readFileSync(root+file)),set=paintSet(spec)
+  if(spec.surfaces)set.walls=materials(spec)
   await furnish(id,spec,set)
   if(id==='oubliette'){
     set.walls.splice(0,20,...gaolWalls());set.props.splice(0,10,...PIT);set.ledges.splice(0,10,...pitLedges())
