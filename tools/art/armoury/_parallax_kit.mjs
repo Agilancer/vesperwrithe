@@ -111,3 +111,38 @@ export function relief(T, M, x0, y0, R, base, o = {}) { const on = (x, y) => (M.
 export function rimLight(T, d = 1) { const src = new Uint32Array(T.d), A = (x, y) => (T.get(x, y) >>> 24); const out = []; for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) { const c = src[y * W + x]; if (!(c >>> 24)) continue; if (!A(x, y - 1) || !A(x + 1, y)) out.push([x, y, lit(c, d)]); } for (const [x, y, c] of out) T.d[y * W + x] = c; }
 // clear everything above a profile y(x)
 export const cutAbove = (T, fn) => { for (let x = 0; x < W; x++) { const t = fn(x); for (let y = 0; y < t; y++) T.d[y * W + x] = 0; } };
+
+// ================= round 2: cleaner masonry and boards for the strips that sit behind the castle's own 8 px courses
+const TAU = Math.PI * 2;
+// masonry in 8 px courses (the castle's own course; parallax is never coarser): bw x 8 stones in half-bond, a lit top row, a mortar
+// foot and left joint, three tones per stone and chips as small clusters (never a speckle). o.mask(x, y) clips it to a shape.
+export function bricks8(T, x0, y0, x1, y1, R, base, o = {}) { const bw = o.bw || 16, bh = 8, n = W / bw, sd = o.seed || 1, vary = o.vary ?? 1, chip = o.chip ?? 0.14, mask = o.mask;
+  for (let y = y0; y < y1; y++) { const r = Math.floor((y - y0) / bh), ry = (y - y0) % bh, off = (r & 1) ? bw / 2 : 0;
+    for (let x = x0; x < x1; x++) { if (mask && !mask(x, y)) continue; const q = (x + off) % W, bx = Math.floor(q / bw), lx = q % bw, hv = hash(bx % n, r, sd); let t = base + (hv < 0.22 ? -1 : hv > 0.8 ? 1 : 0) * vary;
+      if (ry === bh - 1 || lx === 0) t = base - 2; else if (ry === 0) t = base + 1; else if (lx === bw - 1) t = base - 0.8;
+      else if (hash(bx % n, r, sd + 5) < chip && lx >= 3 && lx <= 5 && ry >= 2 && ry <= 3) t -= 1; else if (hash(bx % n, r, sd + 6) < chip * 0.5 && lx >= bw - 6 && lx <= bw - 3 && ry >= 1 && ry <= 2) t += 0.8;
+      T.px(x, y, at(R, t)); } } }
+// oak boards with grain that runs WITH the board: vertical boards (hz false) or horizontal ones. pw is the board's width; the grain is
+// wavy bands in three tones, knots are small rings, butt joints (o.len) are a dark line over a lit one. Seamless in x when pw divides 512.
+export function oak(T, x0, y0, x1, y1, R, base, o = {}) { const pw = o.pw || 16, sd = o.seed || 3, hz = !!o.hz, len = o.len || 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const a = hz ? y - y0 : x, b = hz ? x : y - y0, k = Math.floor(a / pw), u = a % pw, hv = hash(k, 1, sd);
+    let t = base + (hv < 0.25 ? -0.8 : hv > 0.75 ? 0.8 : 0), wob = hz ? Math.sin(TAU * 4 * (b / W) + k * 2.3) : Math.sin((b + k * 17) * 0.045);
+    const g = Math.sin((u + 1.7 * wob) * (0.62 + hv * 0.22) + k * 2.1); t += g > 0.5 ? 0.9 : g < -0.55 ? -0.9 : 0;
+    if (u === 0) t = base - 2; else if (u === pw - 1) t -= 0.9; else if (u === 1) t += 0.7;
+    if (len) { const j = hz ? 0 : (b + k * 29 + sd * 11) % len; if (!hz) { if (j === 0) t = base - 2; else if (j === 1) t = base + 0.8; } }
+    T.px(x, y, at(R, t)); }
+  if (o.knots !== false) { const knot = (cx, cy) => { if (cx < x0 + 2 || cx > x1 - 3 || cy < y0 + 2 || cy > y1 - 3) return; T.px(cx, cy, at(R, base - 2)); T.px(cx + 1, cy, at(R, base - 2)); T.px(cx, cy + 1, at(R, base - 1.4)); T.px(cx + 1, cy + 1, at(R, base - 1.4));
+      for (const [dx, dy] of [[-1, 0], [-1, 1], [2, 0], [2, 1], [0, -1], [1, -1], [0, 2], [1, 2]]) T.px(cx + dx, cy + dy, at(R, base - 0.9)); };
+    if (hz) { for (let k = 0; k * pw < y1 - y0; k++) if (hash(k, 7, sd) < (o.knotP ?? 0.4)) knot(6 + Math.floor(hash(k, 9, sd) * (W - 12)), y0 + k * pw + 3 + Math.floor(hash(k, 8, sd) * (pw - 7))); }
+    else for (let k = Math.floor(x0 / pw); k * pw < x1; k++) if (hash(k, 7, sd) < (o.knotP ?? 0.4)) knot(k * pw + 3 + Math.floor(hash(k, 8, sd) * (pw - 7)), y0 + 6 + Math.floor(hash(k, 9, sd) * Math.max(1, y1 - y0 - 12))); } }
+// a stone coping course 8 high (cornice, plinth) as plain bands: lit lip, face, shadow
+export const plinth8 = (T, y, R, b) => { for (let j = 0; j < 8; j++) for (let x = 0; x < W; x++) T.px(x, y + j, at(R, [b + 1.6, b + 0.8, b, b, b - 0.6, b - 0.6, b - 1.4, b - 2][j] + (j === 4 && (x % 32) < 2 ? -0.8 : 0))); };
+// a flanged mace stood haft-down: a 2 px ash haft and a 6 px iron head (ball with a flange at the crown)
+export function mace(T, x, y0, y1, o = {}) { const b = o.b ?? 2, I = o.I ?? Ir;
+  for (let y = y0 + 6; y < y1; y++) { T.px(x, y, at(Wd, b - 0.6)); T.px(x + 1, y, at(Wd, b + 0.8)); }
+  const rows = o.v ? ['.aabb.', 'abbbbc', 'abbbbc', 'abbbbc', '.abbc.', '..ac..', '..ac..'] : ['a.aa.a', 'abbbbc', 'abbbbc', 'abbbbc', 'abbbbc', '.abbc.', '..aa..'];
+  spr(T, x - 2, y0, rows, { a: at(I, 1.2), b: at(I, 2.8), c: at(I, 4.2) }); }
+// a long timber rail (clamp rail of a weapon rack): lit top, shadowed under, iron staples every so often
+export function rail(T, x0, x1, y, th = 3, b = 1.8) { for (let j = 0; j < th; j++) for (let x = x0; x < x1; x++) T.px(x, y + j, at(Wd, j === 0 ? b + 1.4 : j === th - 1 ? b - 1.4 : b)); }
+// a low timber foot-board the weapons stand in: plank face with joints, lit lip
+export function footBoard(T, x0, x1, y0, y1, b = 1) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = b; if (y === y0) t = b + 1.6; else if (y === y0 + 1) t = b + 0.5; else if (y === y1 - 1) t = b - 1.4; else if ((x - x0) % 14 === 0) t = b - 1.4; T.px(x, y, at(Wd, t)); } }

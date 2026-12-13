@@ -1,5 +1,6 @@
 // Large scenery, batch D: the testing gibbet, the jig, bunks, the stove, the lion, the dais and the bell frame.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
 const MI = E.mist, MA = E.marble, VG = E.verdigris;
 
 function gibbet() { const w = 104, h = 158, img = new Img(w, h);

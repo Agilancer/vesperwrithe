@@ -73,3 +73,36 @@ export const lancetIn = (cx, sy, hw) => (x, y) => { const dx = x + 0.5 - cx; if 
 export const fillIn = (img, pred, fn, y0 = 0, y1 = img.h, x0 = 0, x1 = img.w) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (pred(x, y)) { const c = fn(x, y); if (c) img.px(x, y, c); } };
 // a blade-shaped polygon with its east edge lit (steel): pts, base tone
 export function plate(img, pts, R, b) { img.poly(pts, idx(R, b)); for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length]; if (c[1] > a[1] && c[0] >= a[0] - 0.01 && false) img.line(a[0], a[1], c[0], c[1], idx(R, b + 1)); } }
+
+// ---------------------------------------------------------------- round-2 additions (everything here is drawn at real size: 1 m = 37 px)
+// a stone wall in 8 px courses (the castle's own course), cool and dark
+export const masonry = (img, x0, y0, x1, y1, b = 2.4, o = {}) => bricks(img, x0, y0, x1, y1, St, b, { bw: 22, bh: 8, mortar: 1.5, seed: 4, ...o });
+// voussoirs: the ring between two arch predicates, cut into n wedge stones about the springing centre (cx, sy); half-lancet arches pass cxL, cxR
+export function voussoirs(img, outer, inner, cx, sy, n, b = 3, o = {}) {
+  const x0 = Math.floor(o.x0 ?? 0), x1 = Math.ceil(o.x1 ?? img.w), y1 = Math.ceil(o.y1 ?? sy + 1);
+  for (let y = 0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!outer(x, y) || inner(x, y)) continue;
+    const c = o.lancet ? (x + 0.5 < cx ? cx + o.lancet : cx - o.lancet) : cx, dx = x + 0.5 - c, dy = sy - (y + 0.5), r = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+    const a0 = o.lancet ? (x + 0.5 < cx ? 0 : Math.PI / 3) : 0, span = o.lancet ? Math.PI / 3 : Math.PI, k = Math.floor(((th - a0) / span) * n * 1.0001), f = (((th - a0) / span) * n - k) * (span / n) * r;
+    let t = b + (hash(k + (x < cx ? 0 : 50), 3, o.seed ?? 5) > 0.78 ? 0.8 : hash(k, 9, o.seed ?? 5) < 0.2 ? -0.6 : 0);
+    if (f < 1) t = b - 1.6; if (r - 0 > 0 && outer(x, y - 1) === false) t = b + 1; if (inner(x + 1, y) && !inner(x, y)) t -= 0.0; if (x + 0.5 > cx + (o.rightLit ?? 0) && f > 1) t += 0.3;
+    img.px(x, y, idx(St, t)); } }
+// a sword at an angle: pommel at (hx, hy), pointing along `a` (radians; -PI/2 is up). o.bl blade, o.guard, o.grip, o.bw
+export function sword(img, hx, hy, a, o = {}) {
+  const bl = o.bl ?? 60, gl = o.grip ?? 8, gw = o.guard ?? 14, bw = o.bw ?? 4, ux = Math.cos(a), uy = Math.sin(a); let nx = -uy, ny = ux; if (nx - ny < 0) { nx = -nx; ny = -ny; }
+  const P = (t, s = 0) => [hx + ux * t + nx * s, hy + uy * t + ny * s], T = o.steel ?? S;
+  let p = P(gl + 1.5), q = P(gl + bl - bw * 1.6); bar(img, p[0], p[1], q[0], q[1], bw, T, o.sb ?? 2.4, { ext: 0 });                     // the blade
+  p = P(gl + bl - bw * 1.6); q = P(gl + bl); const e1 = P(gl + bl - bw * 1.6, bw / 2), e2 = P(gl + bl - bw * 1.6, -bw / 2); img.poly([e1, q, e2], idx(T, o.sb ?? 2.4));
+  p = P(gl + 5); q = P(gl + bl * 0.78); bar(img, p[0], p[1], q[0], q[1], 1, T, 1, { ext: 0 });                                       // the fuller
+  p = P(1); q = P(gl); bar(img, p[0], p[1], q[0], q[1], 2.2, Lt, 2.4, { ext: 0 });                                                      // the grip
+  p = P(gl, -gw / 2); q = P(gl, gw / 2); bar(img, p[0], p[1], q[0], q[1], 2.2, o.fit ?? I, o.fb ?? 3.4, { ext: 0 });                    // the cross
+  sphere(img, ...P(0), 1.9, o.fit ?? I, o.fb ?? 3.4); }
+// an iron wall bracket for a rod end: a plate bolted to the wall (x, y) is the middle of the cup that holds the rod; dir -1 plate on the left, 1 on the right
+export function bracket(img, x, y, dir, o = {}) {
+  const px = x + dir * 5; bar(img, px, y - 8, px, y + 9, 5, I, 3, { ext: 0 }); rivets(img, [[px - 1, y - 6], [px - 1, y + 5]]);
+  bar(img, px, y + 3, x - dir * 1, y + 3, 3, I, 3, { ext: 0 }); bar(img, x - dir * 3, y + 3, x - dir * 3, y - 1, 2, I, 3, { ext: 0 }); bar(img, x + dir * 3, y + 3, x + dir * 3, y - 1, 2, I, 3, { ext: 0 }); }
+// a wooden peg / iron nail head driven into a wall, seen from the front
+export const nail = (img, x, y, R = I) => { img.px(x, y, R[4]); img.px(x, y + 1, R[1]); };
+// a pennon streaming right from (x, y): len long, h tall at the root, forked at the tail
+export function flag(img, x, y, len, h, R, b, o = {}) { for (let i = 0; i < len; i++) { const f = i / len, hh = Math.max(2, h * (1 - f * 0.5)), wv = Math.round(Math.sin(i / 5 + (o.ph ?? 0)) * 1.6 * f);
+  for (let j = 0; j < hh; j++) { if (f > 0.78 && Math.abs(j - (hh - 1) / 2) < (f - 0.78) * hh * 2.2) continue; const band = o.stripe && Math.floor(j / Math.max(2, hh / 3)) % 2 ? o.stripe : R;
+    img.px(x + i, y + j + wv - Math.round(hh / 2), idx(band, (band === R ? b : o.sb ?? b) + (j < 1 ? 1 : j > hh - 2 ? -1 : 0) + ((i + wv) % 7 < 2 ? -1 : i % 7 > 5 ? 1 : 0))); } } }

@@ -1,5 +1,6 @@
 // Large scenery, batch C: stairs, machines, the grindstone, the cart and the scaffold.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
 const WA = E.water, MI = E.mist;
 
 function stairLanding() { const w = 168, h = 132, img = new Img(w, h), n = 6, rise = 12, run = 18;
@@ -109,21 +110,23 @@ function anvilPair() { const w = 154, h = 96, img = new Img(w, h), flames = [];
   barrel(img, 98, 76, 14, 20, Wd, 3, 2); block(img, 96, 74, 18, 2, I, 4);
   return { img: done(img), flames }; }
 
-function mapTable() { const w = 170, h = 120, img = new Img(w, h);
-  // trestle legs and a tilted board with a map on it
-  for (const x of [20, 128]) { rod(img, x, 62, x - 8, 118, Wd, 3, 6); rod(img, x + 14, 62, x + 22, 118, Wd, 3, 6); block(img, x - 8, 110, 38, 8, Wd, 3); }
-  block(img, 12, 90, 124, 5, Wd, 3);
-  const bd = new Shape(w, h); bd.poly([[4, 46], [140, 30], [146, 66], [10, 82]], 1); render(img, bd, { 1: bx(Wd, 4, { hi: 1 }) });
-  const mp = new Shape(w, h); mp.poly([[9, 51], [136, 36], [141, 62], [14, 77]], 1); render(img, mp, { 1: fl(W, 1) });
-  for (let y = 36; y < 78; y++) for (let x = 9; x < 141; x++) if (img.a(x, y) && img.get(x, y) === W[1]) { const u = (x - 9) / 132, v = (y - 36 - (1 - u) * 15) / 26; let c = W[1]; if (Math.sin(u * 11 + 1) * 3 + 11 > v * 26 && v * 26 > Math.sin(u * 11 + 1) * 3 + 8.5) c = WA[3]; if (hash(x >> 3, y >> 3, 6) > 0.72) c = W[0]; if (u < 0.12 && (x + y) % 6 === 0) c = Ea[3]; img.px(x, y, c); }
-  // the map's drawn lines, hills, and the armies as little blocks
-  for (let x = 22; x < 130; x += 6) { img.px(x, 62 - Math.round((x - 22) / 8) + (x % 12 ? 0 : 1), Ea[2]); }
-  for (const [x, y, R] of [[34, 62, CP], [46, 60, CP], [58, 58, CP], [96, 50, E.glass], [108, 48, E.glass], [118, 47, E.glass], [102, 54, E.glass]]) { block(img, x, y, 5, 4, R, 3); img.px(x + 3, y - 1, R[5] || G[3]); }
-  for (let k = 0; k < 4; k++) { rod(img, 70 + k * 4, 56 - k, 70 + k * 4, 48 - k, Wd, 4, 1); }
-  // a candle, an inkpot, a pair of dividers at the board's edge
-  block(img, 120, 40, 4, 6, W, 2); block(img, 12, 70, 5, 4, I, 3); rod(img, 22, 72, 30, 66, I, 4, 2);
-  // the company banner on a pole behind
-  postV(img, 156, 4, 5, 112, Wd, 3); sphere(img, 158, 4, 3, G, 4); block(img, 130, 8, 28, 3, Wd, 4); cloth(img, 132, 11, 24, 44, CP, 3, { tails: 'swallow', trim: G, sides: true, per: 8, sway: 1 }); bellG(img, 144, 20, G, 3);
+function mapTable() { const w = 150, h = 108, img = new Img(w, h), fy = h;
+  // two trestles and a stretcher; a board 38 over the floor at its near edge, 46 at the far (belt height); the map laid on it
+  for (const x of [12, 96]) { rod(img, x + 4, fy - 34, x - 3, fy - 2, Wd, 3, 5); rod(img, x + 24, fy - 34, x + 31, fy - 2, Wd, 3, 5); block(img, x - 6, fy - 4, 18, 4, Wd, 3); block(img, x + 22, fy - 4, 18, 4, Wd, 3); block(img, x + 1, fy - 36, 28, 4, Wd, 4); }
+  block(img, 24, fy - 14, 86, 3, Wd, 3); block(img, 24, fy - 11, 86, 2, Wd, 2);
+  const bd = new Shape(w, h); bd.poly([[2, fy - 38], [122, fy - 38], [126, fy - 46], [6, fy - 46]], 1); bd.poly([[2, fy - 38], [122, fy - 38], [122, fy - 34], [2, fy - 34]], 2); render(img, bd, { 1: bx(Wd, 4, { hi: 1 }), 2: bx(Wd, 3) });
+  const mp = new Shape(w, h); mp.poly([[6, fy - 39], [118, fy - 39], [121, fy - 45], [9, fy - 45]], 1); render(img, mp, { 1: fl(W, 1) });
+  for (let y = fy - 45; y < fy - 38; y++) for (let x = 6; x < 122; x++) if (img.a(x, y) && img.get(x, y) === W[1]) { const u = (x - 6) / 112; let c = W[1]; if (hash(x >> 3, y >> 2, 6) > 0.8) c = W[0]; if (u > 0.9) c = W[2]; img.px(x, y, c); }
+  for (let x = 12; x < 112; x++) { const y = fy - 42 + Math.round(Math.sin(x / 13 + 1) * 1.4); if (img.get(x, y) !== 0) img.px(x, y, WA[3]); }
+  for (let x = 20; x < 100; x += 4) img.px(x, fy - 40 - (x % 12 < 4 ? 1 : 0), Ea[3]);
+  // armies as little figures standing on it: oxblood on the left, blue on the right, pale pieces for towers
+  for (const [x, y, R] of [[22, fy - 42, CP], [28, fy - 41, CP], [34, fy - 43, CP], [40, fy - 41, CP], [80, fy - 42, E.glass], [87, fy - 43, E.glass], [94, fy - 41, E.glass], [101, fy - 42, E.glass]]) { block(img, x, y - 5, 3, 6, R, 3, { hi: 1 }); img.px(x + 1, y - 7, R[4] || G[3]); img.px(x + 1, y - 6, R[3]); }
+  block(img, 60, fy - 45, 6, 4, St, 5); block(img, 59, fy - 47, 8, 2, St, 6); img.px(61, fy - 46, St[2]); img.px(64, fy - 46, St[2]);
+  // a rolled map and an inkpot with a quill at the ends, the dividers laid down
+  { const rl = new Shape(w, h); rl.rect(112, fy - 49, 16, 5, 1); render(img, rl, { 1: cH(W, 1) }); block(img, 111, fy - 49, 2, 5, Wd, 4); block(img, 126, fy - 49, 2, 5, Wd, 4); }
+  block(img, 4, fy - 51, 6, 6, E.glass, 2); block(img, 5, fy - 53, 4, 2, I, 3); rod(img, 7, fy - 53, 12, fy - 66, W, 2, 2);
+  // the company banner on its pole behind the table
+  postV(img, 140, 6, 5, fy - 8, Wd, 3); sphere(img, 142, 6, 3, G, 4); block(img, 126, 10, 24, 3, Wd, 4); cloth(img, 127, 13, 22, 40, CP, 3, { tails: 'swallow', trim: G, sides: true, per: 8, sway: 1 }); bellG(img, 138, 22, G, 3);
   return done(img); }
 
 function polishFrame() { const w = 112, h = 144, img = new Img(w, h);

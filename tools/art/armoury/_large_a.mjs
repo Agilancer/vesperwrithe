@@ -1,5 +1,6 @@
 // Large scenery, batch A: the great floor pieces.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
 
 // carve an arched niche into a stone mass: dark back wall, lit jamb on the east, a sill
 function niche(img, x0, y0, x1, y1) { const w = x1 - x0, r = w / 2;

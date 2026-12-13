@@ -94,3 +94,44 @@ export function bigBell(img, cx, y, h, hw, R = BR, o = {}) { const sh = new Shap
   sh.turn(cx, [[y, 5 * j], [y + 6 * k, 8 * j], [y + 14 * k, 11 * j], [y + 32 * k, 15 * j], [y + 46 * k, 21 * j], [y + 54 * k, 26 * j], [y + h, hw]], 1); render(img, sh, { 1: cy(R, o.b ?? 3) });
   for (let x = cx - Math.round(hw); x < cx + hw; x++) { for (const [dy, t] of [[h - 6 * k, 1], [h - 5 * k, 5], [h - 4 * k, 2], [h - 2 * k, 1]]) if (img.a(x, Math.round(y + dy))) img.px(x, Math.round(y + dy), idx(R, t)); }
   for (const f of [0.38, 0.46]) for (let x = cx - Math.round(hw); x < cx + hw; x++) { const yy = Math.round(y + h * f); if (img.a(x, yy) && Math.abs(x - cx) < (f * 21 + 6) * j) img.px(x, yy, idx(R, 1)); } }
+
+// ---- round 2 helpers --------------------------------------------------------------------------------------------
+// a thick tapered bar between two points (a gun barrel, a shaft, a stave), banded across its width, lit from the upper right
+export function tube(img, x0, y0, x1, y1, w0, w1, R, b, o = {}) {
+  const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L; let nx = -uy, ny = ux; if (nx - ny < 0) { nx = -nx; ny = -ny; }
+  const m = Math.max(w0, w1) / 2 + 2;
+  for (let y = Math.floor(Math.min(y0, y1) - m); y <= Math.ceil(Math.max(y0, y1) + m); y++) for (let x = Math.floor(Math.min(x0, x1) - m); x <= Math.ceil(Math.max(x0, x1) + m); x++) {
+    const dx = x + 0.5 - x0, dy = y + 0.5 - y0, t = (dx * ux + dy * uy) / L; if (t < 0 || t > 1) continue; const u = dx * nx + dy * ny, hw = (w0 + (w1 - w0) * t) / 2; if (Math.abs(u) > hw) continue;
+    img.px(x, y, idx(R, b + ct((u / hw + 1) / 2) + (o.grain ? o.grain(x, y, t) : 0))); } return img; }
+// mail as ring clusters: a 4 x 3 tile (lit top arc, dark hole, shadowed lower left), rows offset by two; only where inside(x, y) is true
+const RING = [[0, 1, 1, 0], [0, -1, -1, 0], [-1, 0, 0, -1]];
+export function mailRings(img, x0, y0, x1, y1, inside, b = 2, shade = () => 0) {
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; const r = Math.floor(y / 3), lx = (((x + (r & 1) * 2) % 4) + 4) % 4, ly = ((y % 3) + 3) % 3; img.px(x, y, idx(S, b + RING[ly][lx] + shade(x, y))); } }
+// a breastplate seen from the front: a neck opening, armholes, a medial ridge, a waist break and a fauld of three lames (each lower lame
+// laid over the one above). cx = middle, y = top, w x h overall (about 26 x 30)
+export function breastplate(img, cx, y, w, h, o = {}) {
+  const W = w / 2, sh = new Shape(img.w, img.h), V = (u, v) => [cx + u * W, y + v * h];
+  const R = [[0.30, 0], [0.58, 0.02], [0.55, 0.09], [0.48, 0.17], [0.50, 0.25], [0.66, 0.31], [0.88, 0.36], [1.0, 0.44], [0.97, 0.52], [0.86, 0.57]];
+  const pts = [V(0, 0.17), V(0.14, 0.14), V(0.26, 0.08), ...R.map(([u, v]) => V(u, v)), ...R.slice().reverse().map(([u, v]) => V(-u, v)), V(-0.26, 0.08), V(-0.14, 0.14)];
+  sh.poly(pts, 1); const wy = y + Math.round(0.585 * h), fy = y + h, lames = o.lames ?? 3, lh = (fy - wy) / lames;
+  const band = (u) => (u < -0.62 ? -2 : u < -0.2 ? -1 : u < 0.3 ? 0 : u < 0.68 ? 1 : 2), b0 = o.b ?? 2, rows = [];
+  for (let k = 0; k < lames; k++) { const r0 = Math.round(wy + k * lh), r1 = k === lames - 1 ? fy : Math.round(wy + (k + 1) * lh), hw = 0.82 + k * 0.07; rows.push([r0, r1, hw]); }
+  for (let j = 0; j < h; j++) for (let i = -Math.ceil(W) - 1; i <= Math.ceil(W) + 1; i++) { const X = Math.round(cx + i - 0.5), Y = y + j; let on = sh.get(X, Y) === 1, t = 0, lame = -1;
+    for (let k = 0; k < rows.length; k++) if (Y >= rows[k][0] && Y < rows[k][1] && Math.abs((X + 0.5 - cx) / W) <= rows[k][2]) { on = true; lame = k; }
+    if (!on) continue; const u = (X + 0.5 - cx) / W; t = b0 + band(u);
+    if (lame >= 0) { const r0 = rows[lame][0]; if (Y === r0) t = Math.max(t, b0) + 2; else if (Y === r0 + 1) t += 0; else if (Y === rows[lame][1] - 1) t -= 1; if (lame > 0 && Y === r0 - 1) {} }
+    else { if (sh.get(X, Y - 1) !== 1) t += 1; if (sh.get(X + 1, Y) !== 1) t += 1; if (j >= Math.round(0.585 * h) - 1) t -= 1; }
+    img.px(X, Y, idx(S, t)); }
+  for (const [r0] of rows) { for (let X = Math.round(cx - W) - 1; X <= Math.round(cx + W); X++) if (img.a(X, r0 - 1) && sh.get(X, r0 - 1) !== 0 || rows.some((r) => r[0] === r0 && r0 > wy && img.a(X, r0 - 1))) img.px(X, r0 - 1, S[0]); }
+  for (let j = Math.round(0.2 * h); j < Math.round(0.585 * h) - 1; j++) { img.px(cx - 1, y + j, S[1]); img.px(cx, y + j, S[4]); }   // the medial ridge
+  for (let k = 0; k < rows.length; k++) { const [r0, r1, hw] = rows[k]; for (let X = Math.round(cx - hw * W); X < Math.round(cx + hw * W); X++) { /* edge */ } rivets(img, [[Math.round(cx - hw * W) + 1, r0 + 1]], S); }
+  return img; }
+// a torch: a wrapped pitch head (rag bound with cord, pitch dripping) on a wooden shaft, its flame on top; (x, y) = middle of the head's top
+export function torchHead(img, x, y, h = 12) {
+  const WD = [7, 8, 8, 8, 8, 7, 7, 6, 6, 5, 4, 4];
+  for (let j = 0; j < h; j++) { const wd = WD[Math.min(j, WD.length - 1)], x0 = x - (wd >> 1); for (let i = 0; i < wd; i++) { const t = 2 + (i === 0 ? -1 : i >= wd - 2 ? 1 : 0); const wrap = (j + (i >> 1) + 1) % 4 === 0; let c = wrap ? idx(Rg, t) : idx(E.bark, t + 1); if (j < 3) c = idx(E.bark, i >= wd - 2 ? 1 : 0); else if (j === 3 && i % 3 === 0) c = idx(E.bark, 1); img.px(x0 + i, y + j, c); } } }
+// haze: a soft plume rising from (cx, yBottom) to yTop, widening and thinning as it climbs, fraying into dither at its edges (steam, smoke)
+const bay4 = (x, y) => [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][((y & 3) << 2) | (x & 3)] / 16;
+export function haze(img, cx, yBottom, yTop, o = {}) { const w0 = o.w0 ?? 3, w1 = o.w1 ?? 9, drift = o.drift ?? 5, wob = o.wob ?? 2.4, ph = o.ph ?? 0, R = o.R || SM, hi = o.hi ?? 2;
+  for (let y = yTop; y < yBottom; y++) { const v = (yBottom - y) / (yBottom - yTop), cxp = cx + Math.sin(y / 6 + ph) * wob * v + v * drift, hw = w0 + v * (w1 - w0), tall = 1 - v * 0.8;
+    for (let x = Math.floor(cxp - hw); x <= cxp + hw; x++) { const k = 1 - Math.abs(x + 0.5 - cxp) / hw; if (k <= 0) continue; const d = tall * 1.05 * k + (x > cxp ? 0.1 : 0); if (d > 0.62) img.px(x, y, R[hi]); else if (d > 0.3) img.px(x, y, R[1]); else if (d > 0.08 && bay4(x, y) < d * 2.2) img.px(x, y, R[1]); } } }

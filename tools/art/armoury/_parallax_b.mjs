@@ -1,4 +1,4 @@
-import { Tx, W, E, hash, at, cl, lit, Dp, St, Hl, Wd, Ir, Sk, CP, Gd, Fl, Ea, Bz, Ste, Pl, Lt, Rg, Bn, Gl, Wx, bricks, planks, beam, post, strap, arch, spr, bell, sword, spear, halberd, axe, bow, shieldRound, shieldKite, banner, chainV, flame, lamp, cask, helm, brazier, crenels, pool, shade, sink, stroke, armourStand, pennant, rod, relief } from './_parallax_kit.mjs';
+import { Tx, W, E, hash, at, cl, lit, Dp, St, Hl, Wd, Ir, Sk, CP, Gd, Fl, Ea, Bz, Ste, Pl, Lt, Rg, Bn, Gl, Wx, bricks, planks, beam, post, strap, arch, spr, bell, sword, spear, halberd, axe, bow, shieldRound, shieldKite, banner, chainV, flame, lamp, cask, helm, brazier, crenels, pool, shade, sink, stroke, armourStand, pennant, rod, relief, bricks8, oak, plinth8, mace, rail, footBoard } from './_parallax_kit.mjs';
 import { cornice } from './_parallax_a.mjs';
 
 // 8. a barrack's rafters, ties and hanging lamps, helms on pegs below
@@ -10,21 +10,25 @@ export function barrackRafters() { const T = new Tx(192); planks(T, 0, 0, W, 192
   for (let k = 0; k < 16; k++) { const cx = k * 32 + 16; T.rect(cx - 1, 158, 3, 2, at(Ir, 3)); if (k % 2) helm(T, cx, 150, { R: Pl, b: 1.4 + (k % 4 === 1 ? 0.4 : 0) }); else { T.rect(cx - 1, 160, 3, 10, at(Lt, 1.8 + (k % 4 === 0 ? 0.6 : 0))); } }
   for (let k = 0; k < 8; k += 2) pool(T, k * 64 + 32, 150, 44, 50, 3); shade(T, 0, 0, W, 30, 1); return T; }
 
-// 9. a vaulted cellar: casks, powder kegs, round shot and bolt crates, bay by bay
-export function caskVault() { const T = new Tx(224); bricks(T, 0, 0, W, 224, Dp, 2.4, { bw: 32, bh: 10, seed: 14 });
-  for (let k = 0; k < 4; k++) { const cx = k * 128 + 64;
-    arch(T, cx, 96, 50, 196, (x, y) => at(Dp, 0.3 + (y > 150 ? 0.5 : 0)), { rise: 46, t: 8, R: St, base: 2.8, n: 12 });
-    if (k === 0) { for (let i = 0; i < 3; i++) cask(T, cx - 32 + i * 32, 196, 30, 34, Wd, 2.2); for (let i = 0; i < 2; i++) cask(T, cx - 16 + i * 32, 162, 30, 34, Wd, 1.8); }
-    if (k === 1) { for (let r = 0; r < 5; r++) for (let i = 0; i < 5 - r; i++) { const bx = cx - 20 + r * 5 + i * 10, by = 192 - r * 8; T.ellipse(bx, by, 5, 5, (x, y, u, v) => at(Ir, 2 + (u + v < -0.3 ? 1.6 : v > 0.4 ? -1 : 0.2))); }
-      for (let i = 0; i < 3; i++) cask(T, cx + 14 + i * 12, 196, 11, 16, Wd, 1.6 + (i % 2 ? 0.6 : 0)); }
-    if (k === 2) { for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) { const bx = cx - 38 + i * 38 + (r % 2) * 8, by = 196 - r * 22; planks(T, bx, by - 22, bx + 36, by, Wd, 2 + (r % 2 ? 0.4 : 0), { pw: 12, seed: 3 + r }); strap(T, bx, by - 22, bx + 36, by - 20, Ir, 2.4); strap(T, bx, by - 3, bx + 36, by - 1, Ir, 2.4); strap(T, bx + 16, by - 22, bx + 19, by, Ir, 2.2); }
-    }
-    if (k === 3) { for (let j = 0; j < 40; j++) { const hw = Math.round(34 + Math.sin(j / 39 * Math.PI) * 5 - 6); for (let i = -hw; i <= hw; i++) { const u = i / hw; T.px(cx - 4 + i, 150 + j, at(Wd, 2 + (u > 0.35 ? 1 : u < -0.5 ? -0.8 : 0) + ((j % 13 === 3 || j % 13 === 4) ? -0.8 : 0) + (j === 0 ? 1 : 0))); } } for (let j = 0; j < 40; j += 12) { T.rect(cx - 38, 156 + j - 4, 69, 2, at(Ir, 2.6)); } T.rect(cx + 28, 164, 6, 3, at(Bz, 3.5)); T.rect(cx + 32, 167, 2, 5, at(Bz, 2.5)); for (let i = -2; i < 3; i++) T.rect(cx - 20 + i * 12, 190, 4, 6, at(Wd, 1.6)); }
-    pool(T, cx + (k % 2 ? 26 : -26), 150, 54, 60, 2, { under: true }); post(T, cx + 56, 40, 198, 16, St, 3); post(T, cx + 58, 40, 198, 3, St, 4.2); }
-  cornice(T, 0, St, 3); for (let y = 198; y < 224; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, (y - 198) % 8 === 0 ? 2.6 : 1.4 + ((x + (((y - 198) / 8) | 0) * 16) % 32 === 0 ? -0.8 : 0))); sink(T, 198, 224, 2, false); return T; }
+// 9. a vaulted cellar: five bays of different spans, each stocked differently (casks, round shot in a frame, bolt crates, a tun on its cradle, a rack of powder kegs)
+export function caskVault() { const T = new Tx(224); bricks8(T, 0, 0, W, 224, Dp, 2.4, { bw: 16, seed: 14 });
+  const BAYS = [[0, 104], [104, 88], [192, 120], [312, 96], [408, 104]];
+  const ball = (x, y) => spr(T, x - 2, y - 2, ['.kkk.', 'kmhhk', 'kmmhk', 'kddmk', '.kkk.'], { k: at(Ir, 0.5), m: at(Ir, 2.6), h: at(Ir, 4.4), d: at(Ir, 1.5) });
+  BAYS.forEach(([sx, w], k) => { const cx = sx + w / 2, hw = w / 2 - 8, rise = Math.round(hw * 0.9);
+    arch(T, cx, 96, hw, 196, (x, y) => at(Dp, 0.3 + (y > 150 ? 0.5 : 0)), { rise, t: 8, R: St, base: 2.8, n: 12 });
+    if (k === 0) { for (let i = 0; i < 3; i++) cask(T, cx - 28 + i * 28, 196, 28, 34, Wd, 2.2); for (let i = 0; i < 2; i++) cask(T, cx - 14 + i * 28, 162, 28, 34, Wd, 1.8); }
+    if (k === 1) { T.rect(cx - 24, 188, 48, 8, at(Wd, 1.8)); T.rect(cx - 24, 188, 48, 1, at(Wd, 3)); T.rect(cx - 24, 195, 48, 1, at(Wd, 0.8));                                  // the shot frame: a low timber base and a pyramid of round shot
+      for (let r = 0; r < 7; r++) for (let i = 0; i < 7 - r; i++) ball(cx - 16 + r * 2.5 + i * 5 + 0.5, 184 - r * 4.5);
+      T.rect(cx - 22, 160, 3, 30, at(Wd, 2)); T.rect(cx + 20, 160, 3, 30, at(Wd, 2.8)); }
+    if (k === 2) { for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) { const bx = cx - 40 + i * 42 + (r % 2) * 8, by = 196 - r * 22; oak(T, bx, by - 22, bx + 36, by, Wd, 2 + (r % 2 ? 0.4 : 0), { pw: 12, seed: 3 + r, knots: false }); strap(T, bx, by - 22, bx + 36, by - 20, Ir, 2.4); strap(T, bx, by - 3, bx + 36, by - 1, Ir, 2.4); strap(T, bx + 16, by - 22, bx + 19, by, Ir, 2.2); } }
+    if (k === 3) { for (let j = 0; j < 40; j++) { const hh = Math.round(34 + Math.sin(j / 39 * Math.PI) * 5 - 6); for (let i = -hh; i <= hh; i++) { const u = i / hh; T.px(cx - 4 + i, 150 + j, at(Wd, 2 + (u > 0.35 ? 1 : u < -0.5 ? -0.8 : 0) + ((j % 13 === 3 || j % 13 === 4) ? -0.8 : 0) + (j === 0 ? 1 : 0))); } } for (let j = 0; j < 40; j += 12) { T.rect(cx - 38, 156 + j - 4, 69, 2, at(Ir, 2.6)); } T.rect(cx + 28, 164, 6, 3, at(Bz, 3.5)); T.rect(cx + 32, 167, 2, 5, at(Bz, 2.5)); for (let i = -2; i < 3; i++) T.rect(cx - 20 + i * 12, 190, 4, 6, at(Wd, 1.6)); }
+    if (k === 4) { for (const x of [cx - 40, cx + 34]) post(T, x, 118, 196, 6, Wd, 2.2); for (let t = 0; t < 3; t++) { const sy = 196 - t * 26; for (let i = 0; i < 5; i++) cask(T, cx - 33 + i * 16, sy - 3, 14, 18, Wd, 1.6 + ((i + t) % 2 ? 0.6 : 0)); T.rect(cx - 40, sy - 3, 80, 3, at(Wd, 2.6)); T.rect(cx - 40, sy - 3, 80, 1, at(Wd, 3.8)); } }
+    pool(T, cx + (k % 2 ? 26 : -26), 150, 54, 60, 2, { under: true, dither: 0.4 }); });
+  for (const [b] of BAYS) { post(T, b - 8, 40, 198, 16, St, 3); post(T, b + 4, 40, 198, 3, St, 4.2); for (const [y, h, hi] of [[90, 6, 4.4], [188, 10, 3.6]]) { T.rect(b - 10, y, 20, h, at(St, 3.2)); T.rect(b - 10, y, 20, 1, at(St, hi)); T.rect(b - 10, y + h - 1, 20, 1, at(St, 1.4)); } }
+  plinth8(T, 0, St, 3); for (let y = 198; y < 224; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, (y - 198) % 8 === 0 ? 2.6 : 1.4 + ((x + (((y - 198) / 8) | 0) * 16) % 32 === 0 ? -0.8 : 0))); sink(T, 198, 224, 2, false); return T; }
 
 // 10. chains and pulley beams: four hoists, a catenary and a winch drum
-export function chainPulleys() { const T = new Tx(256); bricks(T, 0, 0, W, 256, St, 1.2, { bw: 64, bh: 24, seed: 16 });
+export function chainPulleys() { const T = new Tx(256); bricks8(T, 0, 0, W, 256, St, 1.2, { bw: 32, seed: 16 });
   const wheel = (cx, cy, r, th = 2) => { T.ellipse(cx, cy, r, r, (x, y, u, v) => (Math.hypot(u, v) > 1 - th / r ? at(Ir, 2.4 + (u + v < 0 ? -0.6 : 1.2)) : at(Dp, 0.2))); for (let a = 0; a < 6; a++) { const an = a * Math.PI / 3 + 0.3; rod(T, cx, cy, cx + Math.cos(an) * (r - 2), cy + Math.sin(an) * (r - 2), Ir, 2.4, 1); } T.rect(cx - 1, cy - 1, 3, 3, at(Ir, 4)); };
   beam(T, 0, 22, W, 14, Wd, 2.6); beam(T, 0, 120, W, 10, Wd, 2.2); post(T, 0, 36, 256, 12, Wd, 2.6); post(T, 128, 36, 256, 12, Wd, 2.6); post(T, 256, 36, 256, 12, Wd, 2.6); post(T, 384, 36, 256, 12, Wd, 2.6);
   // hoist 0: wheel and a hanging cask
@@ -44,22 +48,37 @@ export function chainPulleys() { const T = new Tx(256); bricks(T, 0, 0, W, 256, 
   for (let y = 214; y < 256; y++) for (let x = 0; x < W; x++) T.px(x, y, at(St, y < 217 ? 3.2 : 1 + ((x % 64) < 2 ? -0.6 : 0)));
   for (const x of [64, 200, 320, 460]) pool(T, x, 110, 50, 78, 3); sink(T, 0, 36, 2); sink(T, 214, 256, 2, false); return T; }
 
-// 11. a stable row of four stalls
-export function stableStalls() { const T = new Tx(192); planks(T, 0, 0, W, 192, Wd, 0.8, { pw: 16, seed: 18 }); shade(T, 0, 0, W, 192, 1);
-  const horse = (cx, y, col) => { const inside = (x, yy) => false;
-    T.poly([[cx - 24, y + 84], [cx - 22, y + 44], [cx - 16, y + 22], [cx - 10, y + 8], [cx - 9, y - 2], [cx - 5, y + 6], [cx - 2, y + 4], [cx + 2, y - 3], [cx + 4, y + 8], [cx + 12, y + 18], [cx + 20, y + 32], [cx + 28, y + 44], [cx + 30, y + 52], [cx + 27, y + 58], [cx + 20, y + 58], [cx + 16, y + 52], [cx + 9, y + 50], [cx + 3, y + 54], [cx - 1, y + 66], [cx - 3, y + 84]], (x, yy) => { const dx = x - cx; let t = 2.4 + (dx > 6 && yy < y + 50 ? 0.8 : 0) + (yy < y + 12 && dx > -4 ? 0.8 : 0); if (dx < -14 + (yy - y) * 0.06 && yy > y + 6) t = 0.8 + (yy % 6 < 2 ? 0.6 : 0); if (dx > 22 && yy > y + 44) t -= 0.8; return at(col, t); });
-    T.rect(cx + 11, y + 24, 3, 2, at(Wx, 1.8)); T.rect(cx + 25, y + 50, 2, 2, at(Dp, 0.4)); T.rect(cx + 14, y + 36, 6, 1, at(col, 1.2)); T.rect(cx - 11, y + 10, 8, 1, at(col, 3.2)); };
-  for (let k = 0; k < 4; k++) { const x0 = k * 128; T.rect(x0 + 8, 16, 112, 112, at(Dp, 0.4)); for (let y = 16; y < 128; y += 14) for (let x = x0 + 8; x < x0 + 120; x++) if (hash(x >> 2, y, k) < 0.3) T.px(x, y, at(Dp, 1));
-    if (k === 1 || k === 3) horse(x0 + 64, 40, k === 1 ? Wd : Ea);
-    if (k === 0) { for (let i = 0; i < 9; i++) { rod(T, x0 + 24 + i * 4, 40, x0 + 46 + i * 4, 90, Wd, 2.4, 1); } for (let i = 0; i < 34; i++) { T.rect(x0 + 24 + Math.round(hash(i, 3, 4) * 50), 40 + Math.round(hash(i, 5, 6) * 50), 4, 1, at(Rg, 3 - (i % 3))); } for (let i = 0; i < 12; i++) T.rect(x0 + 66 + (i % 4) * 8, 100 + (i % 3) * 5, 6, 3, at(Rg, 2 + (i % 2))); }
-    if (k === 2) { T.rect(x0 + 32, 28, 5, 4, at(Ir, 3.4)); for (let j = 0; j < 22; j++) { T.rect(x0 + 34 + Math.round(Math.sin(j * 0.3) * 3), 33 + j, 2, 1, at(Lt, 3.8)); } for (let a = 0; a < 24; a++) { T.rect(x0 + 34 + Math.round(Math.cos(a / 24 * 6.28) * 7), 62 + Math.round(Math.sin(a / 24 * 6.28) * 7), 2, 2, at(Lt, 3.4)); } T.rect(x0 + 30, 74, 10, 3, at(Gd, 3)); T.rect(x0 + 92, 36, 5, 4, at(Ir, 3.4)); T.rect(x0 + 80, 36, 3, 3, at(Ir, 3)); for (let j = 0; j < 40; j++) { T.rect(x0 + 93, 39 + j, 3, 1, at(Lt, 3.4)); } T.rect(x0 + 88, 78, 12, 14, at(Lt, 3)); T.rect(x0 + 88, 78, 12, 2, at(Ir, 3.6)); T.rect(x0 + 96, 80, 4, 12, at(Lt, 4)); }
-    for (let x = x0 + 8; x < x0 + 120; x += 10) T.rect(x, 16, 2, 112, at(Ir, x % 20 === 8 ? 2.2 : 3));
-    strap(T, x0 + 8, 16, x0 + 120, 19, Ir, 3.2); strap(T, x0 + 8, 125, x0 + 120, 128, Ir, 2.6);
-    planks(T, x0 + 8, 128, x0 + 120, 176, Wd, 2.2, { pw: 14, seed: 4 + k }); beam(T, x0 + 6, 126, x0 + 122, 5, Wd, 3.4);
-    post(T, x0 - 4, 0, 192, 12, Wd, 3); post(T, x0 + 124, 0, 192, 12, Wd, 3); T.rect(x0 + 40, 166, 48, 8, at(Wd, 1.8)); lamp(T, x0 + 64 - 0, 4, { len: 2 }); }
-  for (let x = 0; x < W; x++) for (let y = 176; y < 192; y++) T.px(x, y, at(Rg, y < 179 ? 2.4 : y < 184 ? 1.6 : 1) );
-  for (let i = 0; i < 40; i++) { const x = Math.floor(hash(i, 2, 7) * 500) + 2, y = 178 + Math.floor(hash(i, 3, 7) * 12); T.rect(x, y, 6, 1, at(Rg, 3)); T.rect(x + 2, y + 1, 5, 1, at(Rg, 2)); } 
-  for (let k = 0; k < 4; k++) pool(T, k * 128 + 64, 70, 54, 56, 2); sink(T, 150, 192, 2, false); return T; }
+// a horse's head and neck seen from the front, looking over a half-door: 40 px from the ears to where the neck meets the door. cx = middle, y0 = tips of the ears.
+function horseBust(T, cx, y0, R, b, o = {}) { const sh = (dx, j, v = 0) => at(R, b + (dx > 1 ? 0.9 : dx < -2 ? -0.9 : 0) + (j < 2 ? 0.5 : 0) + v);
+  for (const s of [-1, 1]) for (let j = 0; j < 6; j++) for (let i = 0; i < (j < 2 ? 1 : j < 5 ? 2 : 3); i++) T.px(cx + s * (4 + i) - (s > 0 ? 0 : 0) + (s > 0 ? 0 : -1), y0 + j, at(R, b + (s > 0 ? 0.8 : -1) - (i === 0 && j > 1 ? 0.2 : 0)));          // ears
+  for (let j = 0; j < 40; j++) { const hy = j - 4; let hw;
+    if (hy < 0) continue;
+    if (hy < 4) hw = 5.5 + hy * 0.12; else if (hy < 10) hw = 6 - (hy - 4) * 0.1; else if (hy < 21) hw = 5.4 - (hy - 10) * 0.15; else if (hy < 24) hw = 3.7 + (hy - 21) * 0.6; else hw = 5 + (hy - 24) * 0.55 + (hy > 30 ? (hy - 30) * 0.4 : 0);
+    const L = Math.round(cx - hw), Rr = Math.round(cx + hw); for (let x = L; x < Rr; x++) { const dx = x - cx; let t = sh(dx, j); if (x === L) t -= 0.7; if (hy === 24 && Math.abs(dx) < 4) t -= 0.8; T.px(x, y0 + j, at(R, t)); } }
+  if (o.blaze) for (let j = 6; j < 25; j++) { T.px(cx, y0 + j, at(Bn, 1.8)); T.px(cx + 1, y0 + j, at(Bn, 2.2)); }
+  for (let j = 4; j < 14; j++) for (let i = -1; i <= 1; i++) if (!o.blaze) T.px(cx + i, y0 + j, at(Ea, 1.2 + (i > 0 ? 0.6 : 0)));            // the forelock
+  for (const s of [-1, 1]) { T.rect(cx + s * 4 - (s < 0 ? 1 : 0), y0 + 11, 2, 2, at(Dp, 0.2)); T.px(cx + s * 4 + (s < 0 ? -1 : 0), y0 + 11, at(Wx, 1.2)); T.rect(cx + s * 2 - (s < 0 ? 1 : 0), y0 + 27, 2, 1, at(Dp, 0.1)); }       // eyes, nostrils
+  for (let j = 24; j < 40; j++) { const hw = 5 + (j - 24) * 0.55 + (j > 30 ? (j - 30) * 0.4 : 0); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) if (!T.get(x, y0 + j) || j > 26) { const dx = x - cx; T.px(x, y0 + j, at(R, b + (dx > 3 ? 0.9 : dx < -3 ? -1 : 0) - (x <= Math.round(cx - hw) ? 0.5 : 0))); } }
+}
+// 11. a stable row of four stalls: a half-door each, the horses' heads and necks (40 px) over it, the stall frame 116 px high
+export function stableStalls() { const T = new Tx(192); oak(T, 0, 0, W, 176, Wd, 0.6, { pw: 16, seed: 18, len: 88, knotP: 0.2 }); shade(T, 0, 0, W, 176, 1);
+  for (let k = 0; k < 4; k++) { const x0 = k * 128, cx = x0 + 64;
+    T.rect(x0 + 8, 66, 112, 62, at(Dp, 0.3)); for (let x = x0 + 14; x < x0 + 120; x += 14) T.rect(x, 66, 1, 62, at(Dp, 0.9));          // the stall's dark inside, boards of its back wall
+    if (k === 0) { for (let i = 0; i < 6; i++) { const rx = x0 + 78 + i * 6; rod(T, rx, 92, rx - 4, 124, Wd, 2.2, 1); } rod(T, x0 + 74, 92, x0 + 114, 92, Wd, 2.8, 2); rod(T, x0 + 70, 124, x0 + 110, 124, Wd, 2.8, 2);       // a slatted hay rack and its hay
+      for (let i = 0; i < 18; i++) T.rect(x0 + 78 + (i * 7) % 30, 96 + ((i * 5) % 24), 5, 2, at(Rg, 2.6 - (i % 3) * 0.6)); T.rect(x0 + 18, 108, 4, 20, at(Wd, 2.6)); T.rect(x0 + 18, 108, 26, 2, at(Wd, 3)); T.rect(x0 + 40, 108, 4, 20, at(Wd, 2)); }
+    if (k === 1 || k === 3) horseBust(T, cx, 88, k === 1 ? Wd : Ea, k === 1 ? 2.6 : 3.4, { blaze: k === 3 });
+    if (k === 2) { T.rect(x0 + 30, 90, 40, 3, at(Wd, 3)); T.rect(x0 + 30, 90, 40, 1, at(Wd, 4)); for (const x of [x0 + 34, x0 + 64]) rod(T, x, 93, x, 98, Wd, 2.4, 2);                                  // a saddle on its bracket, a bridle on a peg, a collar on a hook
+      T.poly([[x0 + 32, 90], [x0 + 38, 86], [x0 + 46, 89], [x0 + 56, 89], [x0 + 62, 83], [x0 + 68, 90]], (x, y) => at(Lt, 2.4 + (x > x0 + 56 ? 0.8 : 0) - (y > 88 ? 0.4 : 0))); T.poly([[x0 + 40, 93], [x0 + 60, 93], [x0 + 58, 110], [x0 + 42, 110]], (x, y) => at(Lt, 1.8 + (x > x0 + 52 ? 0.8 : 0) + (y === 94 ? 0.6 : 0)));
+      for (let j = 0; j < 22; j++) T.rect(x0 + 90 + Math.round(Math.sin(j * 0.25) * 1.5), 72 + j, 2, 1, at(Lt, 3.2)); T.rect(x0 + 84, 72, 14, 2, at(Ir, 2.6)); for (let a = 0; a < 20; a++) { const an = a / 20 * 6.2832; T.rect(x0 + 91 + Math.round(Math.cos(an) * 7), 106 + Math.round(Math.sin(an) * 9), 2, 2, at(Lt, 2.6 + (Math.cos(an) > 0.3 ? 0.8 : 0))); }
+      rod(T, x0 + 100, 96, x0 + 100, 100, Ir, 2.6, 2); T.rect(x0 + 92, 126, 14, 2, at(Wd, 2)); }
+    lamp(T, x0 + (k % 2 ? 22 : 100), 82, { len: 16 });
+    oak(T, x0 + 8, 134, x0 + 120, 176, Wd, 2.2, { pw: 14, seed: 4 + k, len: 44, knotP: 0.25 }); beam(T, x0 + 6, 128, x0 + 122, 6, Wd, 3.4);                  // the half-door: boards, its top rail
+    strap(T, x0 + 8, 141, x0 + 34, 144, Ir, 2.6); strap(T, x0 + 8, 164, x0 + 34, 167, Ir, 2.6); T.rect(x0 + 98, 150, 6, 8, at(Ir, 3)); T.rect(x0 + 98, 150, 6, 1, at(Ir, 4.4));
+    beam(T, x0 + 6, 60, x0 + 122, 7, Wd, 3.2); for (let x = x0 + 12; x < x0 + 118; x += 28) { T.rect(x, 67, 3, 5, at(Ir, 2.4)); }                                                    // the lintel of the stall frame, 116 px over the straw
+    post(T, x0 - 4, 0, 192, 12, Wd, 3); post(T, x0 + 124, 0, 192, 12, Wd, 3); pool(T, cx, 100, 50, 50, 2, { dither: 0.3 }); }
+  for (let x = 0; x < W; x++) for (let y = 176; y < 192; y++) T.px(x, y, at(Rg, y < 179 ? 2.4 : y < 184 ? 1.6 : 1));
+  for (let i = 0; i < 34; i++) { const x = Math.floor(hash(i, 2, 7) * 500) + 2, y = 177 + Math.floor(hash(i, 3, 7) * 12); T.rect(x, y, 7, 2, at(Rg, 3)); T.rect(x + 3, y + 2, 5, 1, at(Rg, 2)); }
+  sink(T, 150, 192, 2, false); return T; }
 
 // 12. the parade-yard wall: a banded night sky, a long curtain with two round drum towers, pennon poles
 export function paradeWall() { const T = new Tx(192); for (let y = 0; y < 100; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Sk, 1.4 + Math.floor(y / 14) * 0.5));

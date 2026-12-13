@@ -1,5 +1,6 @@
 // Large scenery, batch F: what hangs from the ceiling.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain, bigBell } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
 // an iron ring seen from the side: an ellipse band, front arc brighter
 function ringE(img, cx, cy0, rx, ry, R = I, th = 3, b = 3) { for (let a = 0; a < Math.PI * 2; a += 0.01) { const x = cx + Math.cos(a) * rx, yb = cy0 + Math.sin(a) * ry, front = Math.sin(a) > 0; for (let t = 0; t < th; t++) img.px(Math.round(x), Math.round(yb) + t - 1, idx(R, b + (front ? 1 : -1) + (t === 0 ? 1 : t === th - 1 ? -1 : 0) + (Math.cos(a) > 0.5 ? 1 : 0))); } }
 const crown = (img, cx, y) => { block(img, cx - 5, y, 10, 4, I, 4); sphere(img, cx, y + 6, 3, I, 4); };

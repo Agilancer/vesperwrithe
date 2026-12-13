@@ -1,5 +1,6 @@
 // Large scenery, batch B: floor pieces of the forge, the vault and the yard.
 import { Img, Shape, render, stamp, cord, chainS, bellG, flame, sphere, idx, hash, block, E, Z, HP, Wd, I, St, S, CP, G, Lt, Hm, Rg, Ea, W, FL, Pl, BR, DP, HL, Rp, Bn, done, mk, shp, bx, cy, cH, ba, fl, mail, postV, beamH, oak, ashlar, strap, rivets, rod, blade, swordV, cloth, wheel, barrel, suit, anvil, chain } from './_large_kit.mjs';
+import { tube, mailRings, breastplate, torchHead } from './_large_kit.mjs';
 const WA = E.water, MI = E.mist, MA = E.marble;
 // a horse in profile facing left, origin top-left, ~76 x 70; parts: body, legs, rear legs
 export function horseShape(sh, ox, oy, s, pb, pl) { const P = (pts) => pts.map(([x, y]) => [ox + x * s, oy + y * s]);
@@ -7,24 +8,26 @@ export function horseShape(sh, ox, oy, s, pb, pl) { const P = (pts) => pts.map((
   sh.poly(P([[18, 34], [26, 34], [25, 52], [24, 70], [19, 70], [20, 52]]), pl); sh.poly(P([[28, 34], [34, 34], [33, 52], [32, 70], [28, 70], [28, 52]]), pl);
   sh.poly(P([[56, 30], [70, 26], [71, 46], [67, 54], [65, 70], [60, 70], [62, 54], [57, 44]]), pl); sh.poly(P([[48, 36], [56, 36], [55, 54], [53, 70], [49, 70], [50, 54]]), pl); }
 
-function quenchTrough() { const w = 150, h = 108, img = new Img(w, h);
-  // stone piers, an oak trough with iron hoops, the black water
-  for (const x of [10, 104]) { block(img, x, 66, 32, 42, St, 3); ashlar(img, x + 1, 67, 30, 40, { seed: x, ch: 8, bw: 14 }); block(img, x - 2, 62, 36, 6, St, 5); }
-  oak(img, 4, 44, 142, 22, 3, { vert: true, bs: 7, seed: 3 }); block(img, 2, 40, 146, 5, Wd, 5); block(img, 2, 66, 146, 4, Wd, 2);
-  for (const x of [22, 52, 98, 126]) { block(img, x, 44, 4, 24, I, 3); rivets(img, [[x, 48], [x, 60]]); }
-  for (let x = 6; x < 144; x++) { const b = Math.floor(x / 5) % 3; img.px(x, 43, idx(WA, 2 + (b === 0 ? 1 : 0))); }
-  // water surface: bands and a few lit ripples
-  for (let y = 40; y < 44; y++) for (let x = 8; x < 142; x++) img.px(x, y, idx(WA, 1 + (y - 40 > 2 ? 1 : 0) + ((x * 3 + y * 5) % 23 === 0 ? 1 : 0)));
-  for (let x = 14; x < 136; x += 17) { img.hline(x, x + 6, 41, WA[3]); }
-  // a crane: iron post and swinging arm with a hook and chain, a blade half-quenched
-  postV(img, 126, 4, 6, 40, I, 3); block(img, 122, 0, 28, 4, I, 3); rod(img, 126, 4, 90, 6, I, 3, 3); chain(img, 94, 8, 34); block(img, 90, 34, 8, 4, I, 4);
-  blade(img, 94, 34, 94, 46, 3, S); for (let y = 34; y < 41; y++) { img.px(93, y, FL[2 + (y > 37 ? 1 : 0)]); img.px(94, y, FL[3]); img.px(95, y, FL[4]); }
-  // the steam: rising puffs in mist tones
-  const puff = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) img.px(cx + x, cy + y, MI[(x * 2 + y * 3 + 99) % 5 < 1 ? 2 : x + y < -r * 0.5 ? 2 : 1]); };
-  puff(92, 28, 5); puff(98, 21, 4); puff(88, 16, 6); puff(96, 8, 4); puff(84, 6, 3); puff(80, 24, 3);
-  for (const [x, y] of [[96, 30], [90, 12], [86, 22]]) img.px(x, y, MI[0]);
-  // a bucket, a rack of tongs on the near pier
-  block(img, 16, 78, 14, 10, Wd, 3); block(img, 14, 78, 18, 2, I, 3); block(img, 14, 86, 18, 2, I, 3); for (let i = 0; i < 4; i++) rod(img, 112 + i * 5, 70, 114 + i * 5, 90, I, 3, 2); block(img, 108, 68, 24, 3, Wd, 4);
+function quenchTrough() { const w = 128, h = 100, img = new Img(w, h), fl0 = h, rim = fl0 - 38;
+  // a shallow oak tank bound in iron on a low stone base: its rim stands 38 over the floor
+  ashlar(img, 8, fl0 - 17, 92, 17, { seed: 7, ch: 8, bw: 24 }); block(img, 5, fl0 - 20, 98, 4, St, 5); for (let x = 5; x < 103; x++) img.px(x, fl0 - 19, St[6]); img.hline(5, 102, fl0 - 17, St[1]);
+  oak(img, 4, rim + 4, 100, fl0 - 20 - rim - 4, 3, { vert: true, bs: 7, seed: 3 }); block(img, 2, rim, 104, 4, Wd, 4); block(img, 2, fl0 - 24, 104, 4, Wd, 2);
+  for (const x of [12, 40, 66, 94]) { block(img, x, rim + 3, 4, fl0 - 24 - rim - 2, I, 3); rivets(img, [[x, rim + 7], [x, fl0 - 29]]); }
+  // the water in it, level, seen just over the near rim: a far lip, then water in bands
+  for (let x = 4; x < 104; x++) { img.px(x, rim - 5, Wd[2]); img.px(x, rim - 4, idx(WA, 3)); img.px(x, rim - 3, idx(WA, 2)); img.px(x, rim - 2, idx(WA, 1)); img.px(x, rim - 1, Wd[1]); }
+  for (let x = 12; x < 100; x += 19) img.hline(x, x + 7, rim - 4, WA[3]);
+  // steam as haze: a soft plume off the hot blade, widening and thinning as it climbs, fraying at its edges (drawn first, the iron hangs in front)
+  const bay = (x, y) => [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][((y & 3) << 2) | (x & 3)] / 16;
+  for (let y = 14; y < rim - 6; y++) { const v = (rim - 6 - y) / (rim - 20), cxp = 62 + Math.sin(y / 6) * 2.4 * v + v * 6, hw = 4 + v * 7, tall = 1 - v * 0.8;
+    for (let x = Math.floor(cxp - hw); x <= cxp + hw; x++) { const k = 1 - Math.abs(x + 0.5 - cxp) / hw; if (k <= 0) continue; const d = tall * 1.05 * k + (x > cxp ? 0.1 : 0); if (d > 0.62) img.px(x, y, MI[2]); else if (d > 0.3) img.px(x, y, MI[1]); else if (d > 0.08 && bay(x, y) < d * 2.2) img.px(x, y, MI[1]); } }
+  // a swing crane on its own stone foot: iron post, arm, a brace, chain and hook; a blade half in the water
+  block(img, 108, fl0 - 12, 16, 12, St, 3); ashlar(img, 109, fl0 - 11, 14, 11, { seed: 3, ch: 5, bw: 8 }); postV(img, 111, 8, 8, fl0 - 20, I, 3); block(img, 109, 6, 12, 4, I, 5);
+  block(img, 54, 8, 60, 5, I, 4); rod(img, 111, 50, 86, 13, I, 3, 3); rivets(img, [[58, 10], [100, 10], [112, 70]]); block(img, 52, 7, 3, 7, I, 3);
+  block(img, 57, 13, 9, 5, I, 3); sphere(img, 61, 21, 3, I, 3); chain(img, 61, 24, 31); block(img, 58, 31, 7, 3, I, 5);
+  // the blade hung from the hook by its tang, its lower half still heat-dark red as it goes into the water
+  for (let j = 40; j < rim - 3; j++) { const hot = j > rim - 14; img.px(60, j, hot ? FL[0] : S[2]); img.px(61, j, hot ? FL[1] : S[3]); img.px(62, j, hot ? FL[1 + (j > rim - 8 ? 1 : 0)] : S[4]); img.px(63, j, hot ? FL[0] : S[1]); }
+  block(img, 59, 34, 6, 6, Lt, 3); img.hline(58, 65, 39, G[2]); block(img, 60, 33, 4, 2, I, 4);
+  block(img, 112, fl0 - 26, 10, 10, Wd, 3); block(img, 111, fl0 - 26, 12, 2, I, 4); block(img, 111, fl0 - 17, 12, 2, I, 3);
   return done(img); }
 
 function toolOf(img, x, y, k) { // little tools on the board, 12 tall
@@ -151,20 +154,29 @@ function pellRow() { const w = 196, h = 100, img = new Img(w, h);
   rod(img, 24, 90, 30, 52, Wd, 4, 3); rod(img, 84, 90, 78, 56, Wd, 4, 3); block(img, 26, 70, 8, 2, Wd, 5);
   return done(img); }
 
-function doorSconces() { const w = 132, h = 156, img = new Img(w, h), flames = [];
-  // a stone frame and arch, a deep dark passage, an iron-bound lintel
-  ashlar(img, 0, 0, w, h, { seed: 14, ch: 10, bw: 20 }); block(img, 0, h - 6, w, 6, St, 4);
-  const hole = (x, y) => { const u = x - 66, v = y - 56; return Math.abs(u) < 26 && y > 56 || u * u + v * v < 26 * 26 && y <= 56 && y > 30; };
-  for (let y = 28; y < h - 6; y++) for (let x = 38; x < 94; x++) if (hole(x, y)) img.px(x, y, DP[y > 120 ? 2 : y > 88 ? 1 : 0]);
-  // the archivolt: voussoirs round the opening
-  for (let a = Math.PI; a <= Math.PI * 2 + 0.01; a += 0.18) { const cx = 66, cyy = 56; for (let r = 26; r < 34; r += 1) { const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cyy + Math.sin(a) * r); img.px(x, y, idx(St, 4 + (Math.cos(a) > 0.3 ? 1 : 0) + (r > 31 ? 1 : 0) - ((Math.round(a * 6) % 2 && r === 29) ? 1 : 0))); } }
-  for (let y = 56; y < h - 6; y++) { img.px(37, y, St[1]); img.px(38, y, St[2]); img.px(94, y, St[5]); img.px(95, y, St[4]); }
-  for (let y = 124; y < 150; y += 8) for (let x = 38; x < 94; x++) img.px(x, y + ((x >> 3) & 1), DP[2]); // stairs going down
-  block(img, 30, 56, 8, 94, St, 5); block(img, 94, 56, 8, 94, St, 5); for (const y of [64, 86, 108, 130]) { img.hline(30, 37, y, St[2]); img.hline(94, 101, y, St[3]); }
-  block(img, 22, 22, 88, 8, I, 3); for (const x of [30, 52, 74, 96]) { block(img, x, 22, 4, 8, I, 4); rivets(img, [[x, 25]]); } bellG(img, 66, 6, G, 3);
-  // a sconce each side: an iron arm, a bowl of flame
-  for (const sx of [12, 104]) { block(img, sx + 3, 56, 4, 40, I, 3); rod(img, sx + 5, 84, sx + 5, 98, I, 3, 3); const bw = new Shape(w, h); bw.turn(sx + 5, [[44, 8], [48, 8], [52, 5], [58, 3]], 1); render(img, bw, { 1: cy(I, 3) }); block(img, sx - 1, 48, 12, 3, I, 5); for (let k = 0; k < 5; k++) { block(img, sx + k * 2 - 1, 38, 2, 10, W, 2); }
-    flame(img, sx + 5, 40, 12, FL); flames.push([sx + 5, 34]); for (let y = 18; y < 46; y++) for (let x = sx - 6; x < sx + 16; x++) {} rivets(img, [[sx + 4, 62], [sx + 4, 80]]); }
+function doorSconces() { const w = 132, h = 128, img = new Img(w, h), flames = [], fl0 = h - 6, cx = 66;
+  // a stone doorway: 44 wide, 71 clear under the imposts, a low segmental arch to a crown 84 over the floor, a torch each side
+  ashlar(img, 0, 0, w, h, { seed: 14, ch: 10, bw: 20 }); block(img, 0, fl0, w, 6, St, 4); for (let x = 0; x < w; x += 22) img.px(x + 5, fl0 + 3, St[2]);
+  const R = 34.25, ccy = 72.25, spring = 46, x0 = 44, x1 = 88;
+  const inOpen = (x, y) => x >= x0 && x < x1 && y < fl0 && (y >= spring || (x + 0.5 - cx) ** 2 + (y + 0.5 - ccy) ** 2 <= R * R);
+  for (let y = 30; y < fl0; y++) for (let x = x0; x < x1; x++) if (inOpen(x, y)) { const edge = x < x0 + 2 || x >= x1 - 2 || !inOpen(x, y - 3); img.px(x, y, DP[edge ? 0 : y > fl0 - 12 ? 2 : 1]); }
+  for (let x = x0 + 2; x < x1 - 2; x++) { img.px(x, fl0 - 1, DP[3]); img.px(x, fl0 - 2, DP[2]); }
+  // the piers: dressed stone, lit on the east edge, joints every 11 rows
+  for (const [px0, lit] of [[34, 0], [88, 1]]) { for (let y = 51; y < fl0; y++) for (let i = 0; i < 10; i++) { let t = 4 + (((y - 51) / 11) | 0) % 2 * 0; if (i === 0) t = 3; if (i === 9) t = 5; if ((y - 51) % 11 === 10) t = 2; img.px(px0 + i, y, idx(St, t + (i > 5 ? 1 : 0))); } }
+  // the imposts: the springing course, wider than the pier, with a nose into the opening and a lit top and a shaded foot
+  for (const [ix0, ix1] of [[31, 47], [85, 101]]) { for (let y = 46; y < 51; y++) for (let x = ix0; x < ix1; x++) img.px(x, y, idx(St, y === 46 ? 7 : y === 47 ? 6 : y === 50 ? 2 : x >= ix1 - 2 ? 6 : 5)); img.hline(ix0, ix1 - 1, 51, St[1]); }
+  // the arch: voussoirs round the segmental intrados, hood moulding over, a keystone carrying the bell
+  const n = 15;
+  for (let y = 26; y < spring; y++) for (let x = 20; x < 112; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - ccy, d = Math.hypot(dx, dy); if (d < R || d >= R + 12) continue; const a = Math.atan2(dy, dx) + Math.PI, k = Math.floor(a / Math.PI * n), jt = (a / Math.PI * n) - k < 0.1;
+    let t = 4 + (k % 3 === 0 ? 1 : k % 3 === 1 ? 0 : -1) + (dx > 0 ? 1 : 0); if (jt) t = 1; if (d >= R + 8) { t = d >= R + 11 ? 7 : d >= R + 10 ? 5 : 3; if (jt) t = 2; } else if (d < R + 1.4) t = Math.min(t, 3); img.px(x, y, idx(St, t)); }
+  block(img, 59, 24, 14, 14, St, 5); img.hline(59, 72, 24, St[7]); bellG(img, 66, 26, St, 2); img.vline(59, 25, 37, St[3]); img.vline(72, 25, 37, St[6]);
+  // a torch each side: a wrapped pitch head on a wooden shaft, held in an iron cup on a stem bolted to the wall; the flame stands 80 over the floor
+  for (const sx of [16, 116]) { const hy = 48;
+    for (let j = 60; j < 66; j++) for (let i = -1; i <= 1; i++) img.px(sx + i, j, idx(Wd, 3 + i));
+    block(img, sx - 5, 62, 11, 2, I, 4); const cup = new Shape(w, h); cup.poly([[sx - 5, 64], [sx + 6, 64], [sx + 4, 70], [sx - 3, 70]], 1); render(img, cup, { 1: cy(I, 3) }); block(img, sx - 7, 61, 15, 2, I, 5);
+    postV(img, sx - 1, 70, 3, 22, I, 3); block(img, sx - 3, 79, 7, 3, I, 4); rivets(img, [[sx - 2, 80]]);
+    block(img, sx - 4, 92, 9, 4, I, 3); rivets(img, [[sx - 3, 93], [sx + 2, 93]]); block(img, sx - 3, 56, 3, 5, I, 2);
+    torchHead(img, sx, hy, 12); flame(img, sx, hy, 15, FL); flames.push([sx, hy - 7]); }
   return { img: done(img), flames }; }
 
 export const B = [
