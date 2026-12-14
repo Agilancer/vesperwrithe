@@ -20,9 +20,9 @@ export function guardPost() { const img = mk(168, 118, (img) => {
   tarRoof(img, 0, 4, 168, 16); box(img, 0, 20, 168, 8, WD, 4, { hi: 2 }); for (let x = 6; x < 164; x += 18) { img.px(x, 25, WD[1]); img.px(x + 1, 25, WD[1]); }
   box(img, 0, 28, 8, 90, WD, 3, { hi: 1 }); box(img, 160, 28, 8, 90, WD, 3, { hi: 1 });
   // the door frame: oak jambs and lintel round a 42 x 72 opening, a stone stoop, a sliver of light on the left reveal
-  mouth(img, 60, 46, 42, 72); box(img, 53, 38, 7, 80, WD, 4, { hi: 1 }); box(img, 102, 38, 7, 80, WD, 3, { hi: 1 }); ash(img, 49, 32, 64, 14, { ch: 14, b: 4, seed: 3, bw: 32 }); for (let i = 49; i < 113; i++) { img.px(i, 32, ST[5]); img.px(i, 33, ST[4]); img.px(i, 45, ST[1]); img.px(i, 46, DP[0]); } for (let j = 32; j < 46; j++) { img.px(49, j, ST[5]); img.px(112, j, ST[2]); }
+  mouth(img, 60, 44, 42, 72); box(img, 53, 36, 7, 82, WD, 4, { hi: 1 }); box(img, 102, 36, 7, 82, WD, 3, { hi: 1 }); ash(img, 49, 30, 64, 14, { ch: 14, b: 4, seed: 3, bw: 32 }); for (let i = 49; i < 113; i++) { img.px(i, 30, ST[5]); img.px(i, 31, ST[4]); img.px(i, 43, ST[1]); } for (let j = 30; j < 44; j++) { img.px(49, j, ST[5]); img.px(112, j, ST[2]); }
   for (const y of [60, 94]) for (const x of [56, 105]) img.px(x, y, I[4]); for (let j = 58; j < 108; j++) { img.px(63, j, GO[1]); img.px(64, j, j > 70 && j < 98 ? GO[2] : GO[1]); }
-  slab(img, 52, 112, 58, 6, 3);
+  slab(img, 52, 116, 58, 2, 3);
   // barred window with a lit pane
   for (let j = 58; j < 90; j++) for (let i = 118; i < 144; i++) { const d = Math.hypot((i - 131) / 13, (j - 74) / 16); img.px(i, j, d < 1 ? GO[d < 0.35 ? 3 : d < 0.65 ? 2 : 1] : DP[1]); }
   for (const x of [124, 130, 136]) for (let j = 58; j < 90; j++) { img.px(x, j, I[3]); img.px(x + 1, j, I[4]); } bar(img, 118, 72, 26, 3, 3);

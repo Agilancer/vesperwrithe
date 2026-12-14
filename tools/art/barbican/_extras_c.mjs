@@ -3,7 +3,7 @@
 import { D, Img, ST, DP, IR, WD, BK, EA, SK, CP, hash, hl, vl, rc, over, lineC, tint, bolt, blk, ashlar, sootRun, rustRun, bar, boards, oak, peg, done, idx, blob, cylTone } from './_extras_kit.mjs';
 import { block } from './_extras_kit.mjs';
 
-const OX0 = 10, OX1 = 55;            // raw opening columns of a 66-wide door frame
+const OX0 = 11, OX1 = 54;            // raw opening columns of a 66-wide door frame
 
 // the lit and shaded reveal (inside faces of the jambs): right-hand face of the left jamb is lit, left face of the right jamb in shade
 const reveals = (img, y0, y1) => { vl(img, OX0 - 1, y0, y1 - y0 + 1, ST[5]); vl(img, OX1 + 1, y0, y1 - y0 + 1, ST[1]); };
@@ -14,7 +14,7 @@ const doorFrameStone = (img) => {
   const H = 86, tone = (s) => 3 + (hash(s, 4, 4) > 0.7 ? 1 : hash(s, 5, 4) < 0.25 ? -1 : 0);
   blk(img, 1, 1, 64, 12, 3, 2); hl(img, 1, 12, 64, ST[1]); vl(img, 33, 1, 11, ST[1]); vl(img, 34, 3, 8, ST[4]);   // lintel with a hairline flaw
   let y = 13, k = 0; for (const h of [18, 12, 16, 12, 15]) { const long = k % 2 === 0;
-    blk(img, long ? 1 : 3, y, long ? 9 : 7, h, tone(k * 2)); blk(img, 56, y, long ? 9 : 7, h, tone(k * 2 + 1)); y += h; k++; }
+    blk(img, long ? 1 : 3, y, long ? 10 : 8, h, tone(k * 2)); blk(img, 55, y, long ? 10 : 8, h, tone(k * 2 + 1)); y += h; k++; }
   reveals(img, 13, H - 1);
   stoneChips(img, [[4, 34], [58, 22], [60, 60], [3, 70]]);
   sootRun(img, 14, 52, 14, 24, 3, 0.3); sootRun(img, 1, 9, 2, 12, 5, 0.35);
@@ -24,12 +24,12 @@ const doorFrameStone = (img) => {
 // ------------------------------------------------------------------ door_frame_strapped: dressed jambs under iron straps, a bar across the lintel
 const doorFrameStrapped = (img) => {
   const H = 86;
-  blk(img, 1, 1, 64, 12, 3, 2); blk(img, 1, 13, 9, 73, 3, 1); blk(img, 56, 13, 9, 73, 3, 1);
+  blk(img, 1, 1, 64, 12, 3, 2); blk(img, 1, 13, 10, 73, 3, 1); blk(img, 55, 13, 10, 73, 3, 1);
   for (const y of [30, 50, 70]) { vl(img, 1, y - 1, 1, ST[1]); hl(img, 10, y, 1, ST[1]); }   // coursing joints
-  hl(img, 1, 29, 9, ST[1]); hl(img, 56, 29, 9, ST[1]); hl(img, 1, 49, 9, ST[1]); hl(img, 56, 49, 9, ST[1]); hl(img, 1, 69, 9, ST[1]); hl(img, 56, 69, 9, ST[1]);
+  for (const y of [29, 49, 69]) { hl(img, 1, y, 10, ST[1]); hl(img, 55, y, 10, ST[1]); }
   reveals(img, 13, H - 1);
   // iron straps wrapping each jamb at three heights, bolted
-  for (const y of [18, 40, 62]) for (const x of [1, 56]) { bar(img, x, y, 9, 5, 3); bolt(img, x + 1, y + 1); bolt(img, x + 6, y + 1); hl(img, x, y + 4, 9, IR[1]); }
+  for (const y of [18, 40, 62]) for (const x of [1, 55]) { bar(img, x, y, 10, 5, 3); bolt(img, x + 1, y + 1); bolt(img, x + 7, y + 1); hl(img, x, y + 4, 10, IR[1]); }
   // a long bar across the lintel, bolted, with a staple at each end
   bar(img, 1, 4, 64, 4, 3); for (const x of [6, 20, 44, 58]) bolt(img, x, 5); rc(img, 1, 2, 3, 9, IR[3]); hl(img, 1, 2, 3, IR[5]); rc(img, 62, 2, 3, 9, IR[2]);
   // hinge pintle plate on the left jamb face and a keeper plate on the right
@@ -42,7 +42,7 @@ const doorFrameStrapped = (img) => {
 // ------------------------------------------------------------------ sally_arch: round-arched port, voussoirs over a flat-headed doorway
 // 66 x 98; door rows 26..97 (72), springing line y 25, rise 10 over a 46 raw span, ring 9 deep
 const sallyArch = (img) => {
-  const W = 66, H = 98, YS = 25, rise = 10, half = 23, cx = 33, R = (rise * rise + half * half) / (2 * rise), cyc = YS + (R - rise), ring = 9;
+  const W = 66, H = 98, YS = 25, rise = 10, half = 22, cx = 33, R = (rise * rise + half * half) / (2 * rise), cyc = YS + (R - rise), ring = 9;
   // lunette infill between the door top and the arch: dark
   for (let y = 12; y < YS; y++) for (let x = OX0; x <= OX1; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cyc); if (d < R) img.px(x, y, y < YS - 5 ? DP[1] : DP[2]); }
   const step = 0.2;
@@ -53,7 +53,7 @@ const sallyArch = (img) => {
   // keystone: a taller block at the crown
   for (let y = 0; y < 5; y++) for (let x = cx - 3; x < cx + 3; x++) img.px(x, y + 1, y === 0 ? ST[5] : x === cx + 2 ? ST[4] : x === cx - 3 ? ST[2] : ST[3]);
   let y = YS, k = 0; for (const h of [10, 16, 10, 16, 10, 12]) { const long = k % 2 === 0, hh = Math.min(h, H - y); if (hh <= 0) break;
-    blk(img, long ? 1 : 3, y, long ? 9 : 7, hh, 3 + (hash(k, 3, 3) > 0.7 ? 1 : 0)); blk(img, 56, y, long ? 9 : 7, hh, 3 + (hash(k, 4, 3) > 0.7 ? 1 : 0)); y += hh; k++; }
+    blk(img, long ? 1 : 3, y, long ? 10 : 8, hh, 3 + (hash(k, 3, 3) > 0.7 ? 1 : 0)); blk(img, 55, y, long ? 10 : 8, hh, 3 + (hash(k, 4, 3) > 0.7 ? 1 : 0)); y += hh; k++; }
   reveals(img, YS, H - 1);
   // two iron staples that carry the bar across the port
   for (const x of [2, 57]) { bar(img, x, 56, 7, 3, 3); rc(img, x + 1, 59, 5, 4, IR[0]); hl(img, x + 1, 62, 5, IR[3]); bolt(img, x + 1, 56); }
@@ -68,10 +68,10 @@ const towerHood = (img) => {
   for (const x of [1, 71]) { blk(img, x, 7, 6, 12, 3, 2); hl(img, x + (x < 40 ? 1 : 0), 11, 4, ST[1]); hl(img, x, 18, 6, ST[0]); }
   hl(img, 7, 7, 64, ST[0]); hl(img, 7, 8, 64, ST[1]);
   blk(img, 1 + sx, 9, 64, 11, 3, 2); vl(img, 40, 10, 9, ST[1]);
-  let y = 20, k = 0; for (const h of [14, 14, 14, 14, 17]) { const long = k % 2 === 0; blk(img, sx + (long ? 1 : 3), y, long ? 9 : 7, h, 3 + (hash(k, 6, 3) > 0.7 ? 1 : 0)); blk(img, sx + 56, y, long ? 9 : 7, h, 3 + (hash(k, 7, 3) > 0.7 ? 1 : 0)); y += h; k++; }
+  let y = 20, k = 0; for (const h of [14, 14, 14, 14, 17]) { const long = k % 2 === 0; blk(img, sx + (long ? 1 : 3), y, long ? 10 : 8, h, 3 + (hash(k, 6, 3) > 0.7 ? 1 : 0)); blk(img, sx + 55, y, long ? 10 : 8, h, 3 + (hash(k, 7, 3) > 0.7 ? 1 : 0)); y += h; k++; }
   vl(img, sx + OX0 - 1, 20, 74, ST[5]); vl(img, sx + OX1 + 1, 20, 74, ST[1]);
   // a lamp hook and soot above the lintel under the hood
-  rc(img, 37, 22, 3, 4, IR[3]); hl(img, 37, 22, 3, IR[5]); sootRun(img, 24, 54, 20, 30, 4, 0.35); sootRun(img, 8, 20, 8, 20, 7, 0.4);
+  sootRun(img, 24, 54, 20, 30, 4, 0.35); sootRun(img, 8, 20, 8, 20, 7, 0.4);
   stoneChips(img, [[10, 44], [66, 62], [12, 76]]);
   return done(img); };
 
@@ -81,14 +81,14 @@ const guardFrame = (img) => {
   // tenons of the posts poke through the head beam
   oak(img, 1, 2, 64, 11, { b: 4, vert: false, seed: 3 }); for (const x of [4, 57]) { rc(img, x, 0, 5, 3, idx(WD, 4)); hl(img, x, 0, 5, WD[5]); }
   hl(img, 1, 12, 64, WD[1]); hl(img, 1, 3, 64, WD[5]);
-  oak(img, 1, 13, 9, 69, { b: 4, vert: true, seed: 4 }); oak(img, 56, 13, 9, 69, { b: 4, vert: true, seed: 5 });
-  vl(img, 9, 13, 69, WD[5]); vl(img, 56, 13, 69, WD[2]); vl(img, 10, 13, 1, WD[1]);
+  oak(img, 1, 13, 10, 69, { b: 4, vert: true, seed: 4 }); oak(img, 55, 13, 10, 69, { b: 4, vert: true, seed: 5 });
+  vl(img, 10, 13, 69, WD[5]); vl(img, 55, 13, 69, WD[2]);
   for (const [x, y] of [[4, 5], [58, 5], [4, 22], [59, 22], [4, 66], [59, 66]]) peg(img, x, y);
   // adze scoops on the posts and a hairline split
   for (const [x, y] of [[3, 36], [5, 48], [59, 38], [61, 52]]) { hl(img, x, y, 3, WD[2]); hl(img, x, y + 1, 3, WD[5]); }
   vl(img, 6, 28, 8, WD[1]); vl(img, 60, 40, 10, WD[1]);
   // stone pads under the posts, the one beside the right post sunk and worn
-  blk(img, 0, 82, 11, 4, 3, 2); blk(img, 55, 82, 11, 4, 3, 2);
+  blk(img, 0, 82, 12, 4, 3, 2); blk(img, 54, 82, 12, 4, 3, 2);
   return done(img); };
 
 // ------------------------------------------------------------------ lintel_murder_slot: a long stone lintel on end corbels with a slot through its face
@@ -107,12 +107,12 @@ const lintelSlot = (img) => {
 // ------------------------------------------------------------------ portcullis_groove_frame: jambs cut with a lined groove, a head slot over the opening
 // 76 x 96; opening raw x 15..60 (46), jambs 14; groove 6 wide, iron-lined, at x 4..9 and 66..71
 const grooveFrame = (img) => {
-  const H = 96, O0 = 15, O1 = 60;
+  const H = 96, O0 = 16, O1 = 59;
   blk(img, 1, 1, 74, 21, 3, 2); vl(img, 38, 1, 20, ST[1]); vl(img, 39, 2, 18, ST[4]);
   // the head slot: a dark band across, where the grid rides up, iron-lipped at the ends
   rc(img, 4, 8, 68, 7, DP[0]); rc(img, 5, 9, 66, 5, DP[1]); hl(img, 4, 15, 68, ST[5]); hl(img, 3, 16, 70, ST[4]); hl(img, 4, 8, 68, ST[0]); hl(img, 6, 13, 62, DP[2]);
   for (const x of [3, 68]) { bar(img, x, 6, 5, 11, 3); bolt(img, x + 1, 8); bolt(img, x + 1, 12); }
-  let y = 22, k = 0; for (const h of [18, 14, 14, 14, 14]) { const hh = Math.min(h, H - y); blk(img, 1, y, 14, hh, 3 + (hash(k, 3, 3) > 0.7 ? 1 : 0), 1); blk(img, 61, y, 14, hh, 3 + (hash(k, 4, 3) > 0.7 ? 1 : 0), 1); y += hh; k++; }
+  let y = 22, k = 0; for (const h of [18, 14, 14, 14, 14]) { const hh = Math.min(h, H - y); blk(img, 1, y, 15, hh, 3 + (hash(k, 3, 3) > 0.7 ? 1 : 0), 1); blk(img, 60, y, 15, hh, 3 + (hash(k, 4, 3) > 0.7 ? 1 : 0), 1); y += hh; k++; }
   for (const gx of [4, 66]) { rc(img, gx, 22, 6, H - 22, DP[0]); vl(img, gx + 1, 22, H - 22, DP[1]); vl(img, gx + 4, 22, H - 22, DP[1]); vl(img, gx - 1, 22, H - 22, ST[0]);
     vl(img, gx + 5, 22, H - 22, IR[3]); vl(img, gx + 6, 22, H - 22, IR[5]); vl(img, gx - 2, 22, H - 22, ST[1]); }
   for (const yy of [30, 50, 72]) for (const gx of [3, 64]) { bar(img, gx, yy, 11 - (gx > 30 ? 0 : 1), 3, 3); }
@@ -126,10 +126,10 @@ const grooveFrame = (img) => {
 const slitFrame = (img) => {
   blk(img, 0, 0, 22, 46, 3, 1); hl(img, 0, 9, 22, ST[1]); hl(img, 0, 24, 22, ST[1]); hl(img, 0, 38, 22, ST[1]); vl(img, 10, 0, 9, ST[1]);
   // the splay: a tall recess, darker on the left reveal, lit on the right, narrowing to the slit
-  for (let y = 4; y < 42; y++) { const t = (y - 4) / 38, w = 13 - Math.round(2 * Math.abs(t - 0.5) * 2 * 0), x0 = 5, x1 = 16;
-    for (let x = x0; x <= x1; x++) img.px(x, y, x - x0 < 3 ? ST[1] : x1 - x < 2 ? ST[4] : ST[2]); }
-  for (let y = 6; y < 36; y++) { for (let x = 9; x <= 12; x++) img.px(x, y, y < 12 ? SK[3] : y < 22 ? SK[2] : SK[1]); img.px(8, y, DP[0]); img.px(13, y, ST[3]); }
-  for (let x = 5; x <= 16; x++) { img.px(x, 4, ST[0]); img.px(x, 42, ST[5]); img.px(x, 43, ST[4]); img.px(x, 41, ST[3]); }
+  for (let y = 4; y < 42; y++) { x0 = 8, x1 = 13;
+    for (let x = x0; x <= x1; x++) img.px(x, y, x - x0 < 2 ? ST[1] : x1 - x < 2 ? ST[4] : ST[2]); }
+  for (let y = 6; y < 36; y++) { for (let x = 10; x <= 11; x++) img.px(x, y, y < 12 ? SK[3] : y < 22 ? SK[2] : SK[1]); img.px(9, y, DP[0]); img.px(12, y, ST[3]); }
+  for (let x = 7; x <= 14; x++) { img.px(x, 4, ST[0]); img.px(x, 42, ST[5]); img.px(x, 43, ST[4]); img.px(x, 41, ST[3]); }
   hl(img, 4, 44, 14, ST[1]);
   sootRun(img, 7, 14, 43, 46, 3, 0.6);
   return done(img); };
