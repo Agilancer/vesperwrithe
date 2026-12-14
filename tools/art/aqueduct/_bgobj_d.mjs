@@ -50,22 +50,21 @@ function pipeStack() {
   // a chain wrapped round the stack, with a turnbuckle
   for (let x = 20; x < 172; x++) { const y = F - 70 + Math.round(Math.sin(x * 0.04) * 2); if (x % 4 < 3) { T.px(x, y, at(Ir, 3 + (x % 8 < 4 ? 0.8 : -0.4))); T.px(x, y + 1, at(Ir, 1.6)); } } slab(T, 98, F - 74, 116, F - 68, 2.4, Bz);
   rust(T, 0, 0, W, H, 0.84, 6); for (let k = 0; k < 14; k++) { const px = 28 + Math.floor(hash(k, 1, 4) * 140), py = F - 12; for (let j = 0; j < 8 + (k % 3) * 3; j++) T.px(px, py - j, at(Vd, 1 + j * 0.07)); }
-  waterR(T, 190, F - 6, W, F + 1, { seed: 3 });
   return fin(T); }
 
 // a moss-covered boulder (236 x 140): a heavy rounded rock fallen from the arch above, moss on its crown, lime streaks down the lit face, reeds at its foot
 function mossBoulder() {
-  const W = 236, H = 140, F = H - 1, T = new Ob(W, H), cx = 118, cy = 82;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, an = Math.atan2(dy, dx * 0.7), rr = 1 + 0.07 * Math.sin(3 * an + 1) + 0.05 * Math.sin(5 * an + 2) + 0.03 * Math.sin(9 * an); const e = Math.hypot(dx / (104 * rr), dy / (56 * rr)); if (e > 1 || y > F - 4) continue;
-    const nx = dx / (104 * rr), ny = dy / (56 * rr), nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), l = nx * 0.55 - ny * 0.7 + nz * 0.45; let t = 2.4 + (l > 0.7 ? 2 : l > 0.45 ? 1.2 : l > 0.15 ? 0.3 : l > -0.15 ? -0.6 : -1.4); const g = vn(x, y, 6, 3); if (g > 0.66) t -= 0.7; T.px(x, y, at(St, t)); }
+  const W = 236, H = 160, F = H - 1, T = new Ob(W, H), cx = 118, cy = 90;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, an = Math.atan2(dy, dx * 0.7), rr = 1 + 0.07 * Math.sin(3 * an + 1) + 0.05 * Math.sin(5 * an + 2) + 0.03 * Math.sin(9 * an); const e = Math.hypot(dx / (104 * rr), dy / (70 * rr)); if (e > 1 || y > F - 4) continue;
+    const nx = dx / (104 * rr), ny = dy / (70 * rr), nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), l = nx * 0.55 - ny * 0.7 + nz * 0.45; let t = 2.4 + (l > 0.7 ? 2 : l > 0.45 ? 1.2 : l > 0.15 ? 0.3 : l > -0.15 ? -0.6 : -1.4); const g = vn(x, y, 6, 3); if (g > 0.66) t -= 0.7; T.px(x, y, at(St, t)); }
   // fracture lines
   for (const [x0, y0, x1, y1] of [[70, 60, 96, 98], [150, 40, 170, 80], [112, 100, 140, 120]]) lineT(T, x0, y0, x1, y1, 1, St, 0.8);
   // moss over the crown, thicker toward the upper right where the light sits; lime streaks down
-  T.map(0, 0, W, H, (c, x, y) => { if (!St.includes(c)) return c; const top = (82 - y) / 60, v = vn(x, y, 7, 5) + top * 0.4 + ((x - cx) / 200); return v > 0.88 ? at(Gr, 1.4 + (v - 0.88) * 8 + (hash(x >> 1, y >> 1, 4) < 0.3 ? 0.7 : 0)) : c; });
+  T.map(0, 0, W, H, (c, x, y) => { if (!St.includes(c)) return c; const top = (90 - y) / 70, v = vn(x, y, 7, 5) + top * 0.4 + ((x - cx) / 200); return v > 0.88 ? at(Gr, 1.4 + (v - 0.88) * 8 + (hash(x >> 1, y >> 1, 4) < 0.3 ? 0.7 : 0)) : c; });
   lime(T, 20, 40, 220, 130, { th: 0.86 }); for (let k = 0; k < 6; k++) weep(T, 70 + k * 18, 70, 120);
   // water and reeds at the foot, a young fern on top
-  waterR(T, 0, F - 8, W, F + 1, { seed: 5 }); for (let k = 0; k < 14; k++) { const x = 6 + k * 16 + (k % 3) * 4, h = 14 + Math.round(hash(k, 3, 3) * 26), lean = (hash(k, 4, 3) - 0.5) * 10; for (let j = 0; j < h; j++) T.px(x + Math.round(lean * (j / h) ** 2), F - 8 - j, at(Lf, 1.4 + j / h * 1.6)); }
-  for (let k = 0; k < 6; k++) { const a = -2.2 + k * 0.55; lineT(T, 150, 40, 150 + Math.cos(a) * 18, 40 + Math.sin(a) * 18, 2, Gr, 2 + (k > 3 ? 0.8 : 0)); }
+  waterR(T, 0, F - 8, W, F + 1, { seed: 5 }); for (let k = 0; k < 14; k++) { const x = 6 + k * 16 + (k % 3) * 4, h = 14 + Math.round(hash(k, 3, 3) * 26), lean = (hash(k, 4, 3) - 0.5) * 10; for (let j = 0; j < h; j++) { const xx = x + Math.round(lean * (j / h) ** 2), yy = F - 8 - j; if (!(T.get(xx, yy) >>> 24)) T.px(xx, yy, at(Lf, 1.4 + j / h * 1.6)); } }
+  for (let k = 0; k < 6; k++) { const a = -2.2 + k * 0.55; lineT(T, 150, 36, 150 + Math.cos(a) * 18, 36 + Math.sin(a) * 18, 2, Gr, 2 + (k > 3 ? 0.8 : 0)); }
   return fin(T); }
 
 // the broken aqueduct span (420 x 236): two piers, each holding a haunch of ring and a stub of the channel above, a gap, the fallen voussoirs in the water below
@@ -73,9 +72,9 @@ function brokenSpan() {
   const W = 420, H = 236, F = H - 1, T = new Ob(W, H), yb = 118;
   waterR(T, 0, F - 30, W, F + 1, { seed: 21 });
   stoneR(T, 0, yb + 10, 72, F - 30, 3.1, { seed: 3, bh: 12 }); stoneR(T, W - 72, yb + 10, W, F - 30, 3.3, { seed: 4, bh: 12 });
-  archHole(T, 172, yb, 100, yb, () => 0, { t: 14, b: 3.7, n: 15, rise: 94 }); archHole(T, W - 172, yb, 100, yb, () => 0, { t: 14, b: 3.7, n: 15, rise: 94 });
-  // break: the middle of each ring is gone along a ragged line
-  for (let y = 0; y < yb; y++) for (let x = 0; x < W; x++) { const lc = 140 + Math.round(hash(Math.floor(y / 6), 2, 5) * 22), rc = W - 140 - Math.round(hash(Math.floor(y / 6), 3, 5) * 22); if (x > lc && x < rc && y > 40) T.px(x, y, 0); else if (x > lc && x < rc && y <= 40) {} }
+  const lc = (y) => 140 + Math.round(hash(Math.floor(y / 6), 2, 5) * 22), rc = (y) => W - 140 - Math.round(hash(Math.floor(y / 6), 3, 5) * 22);
+  const tl = new Ob(W, H), tr = new Ob(W, H); archHole(tl, 172, yb, 100, yb, () => 0, { t: 14, b: 3.7, n: 15, rise: 94 }); archHole(tr, W - 172, yb, 100, yb, () => 0, { t: 14, b: 3.7, n: 15, rise: 94 });
+  for (let y = 0; y < yb + 1; y++) for (let x = 0; x < W; x++) { if (x <= lc(y) && (tl.get(x, y) >>> 24)) T.px(x, y, tl.get(x, y)); if (x >= rc(y) && (tr.get(x, y) >>> 24)) T.px(x, y, tr.get(x, y)); }
   // impost courses on the piers and the channel's stone trough above, cut ragged at the gap
   for (const [x0, x1] of [[0, 84], [W - 84, W]]) for (let y = yb; y < yb + 10; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(St, y === yb ? 5.6 : y < yb + 4 ? 4.4 : y > yb + 7 ? 1.6 : 3.4));
   const lEnd = 190, rEnd = W - 190; stoneR(T, 0, 22, lEnd, 54, 3.0, { seed: 8, bh: 8 }); stoneR(T, rEnd, 22, W, 54, 3.1, { seed: 9, bh: 8 });
@@ -91,11 +90,11 @@ function brokenSpan() {
 
 // a capstan (184 x 130): a stone footing, a barrel drum with whelps and a cap, two bars shipped through its head, rope coiled on the drum, a pawl ring at the foot
 function capstan() {
-  const W = 184, H = 134, F = H - 1, T = new Ob(W, H), cx = 92;
-  stoneR(T, 20, F - 16, 164, H, 3.1, { seed: 14 }); slab(T, 40, F - 24, 144, F - 16, 4);
+  const W = 184, H = 156, F = H - 1, T = new Ob(W, H), cx = 92;
+  stoneR(T, 20, F - 38, 164, H, 3.1, { seed: 14 }); slab(T, 40, F - 46, 144, F - 38, 4);
   // the barrel: waisted drum of staves with iron hoops; the rope wound round its middle
-  for (let y = 30; y < F - 24; y++) { const t = (y - 30) / (F - 54), hw = Math.round(24 - Math.sin(t * Math.PI) * 5 + (t < 0.1 ? -4 : 0)); for (let i = -hw; i <= hw; i++) { const u = (i + hw) / (2 * hw); T.px(cx + i, y, at(Wd, 2.6 + (u < 0.15 ? -1.4 : u < 0.4 ? -0.4 : u < 0.62 ? 0.3 : u < 0.85 ? 0.9 : 1.6) + (hash(i, y >> 3, 4) < 0.1 ? -0.5 : 0))); } }
-  for (const y of [36, F - 36]) band(T, cx - 26, y, cx + 27, y + 4, Ir, 2.6);
+  for (let y = 30; y < F - 46; y++) { const t = (y - 30) / (F - 76), hw = Math.round(24 - Math.sin(t * Math.PI) * 5 + (t < 0.1 ? -4 : 0)); for (let i = -hw; i <= hw; i++) { const u = (i + hw) / (2 * hw); T.px(cx + i, y, at(Wd, 2.6 + (u < 0.15 ? -1.4 : u < 0.4 ? -0.4 : u < 0.62 ? 0.3 : u < 0.85 ? 0.9 : 1.6) + (hash(i, y >> 3, 4) < 0.1 ? -0.5 : 0))); } }
+  for (const y of [36, F - 58]) band(T, cx - 26, y, cx + 27, y + 4, Ir, 2.6);
   for (let k = 0; k < 7; k++) { const y = 56 + k * 5; for (let i = -22 + Math.abs(k - 3) * 1; i <= 22 - Math.abs(k - 3); i++) T.px(cx + i, y, at(E.bark, 3.6 + (i > 6 ? 0.6 : 0) + (i % 4 === 0 ? -0.5 : 0))); for (let i = -22; i <= 22; i++) if (T.get(cx + i, y + 1) && hash(i, k, 3) < 0.6) T.px(cx + i, y + 1, at(E.bark, 2)); }
   // the head: a cap with square holes, two bars through them, one pointing each way
   for (let y = 18; y < 32; y++) for (let x = cx - 28; x < cx + 28; x++) T.px(x, y, at(Wd, y === 18 ? 4.4 : y > 29 ? 1 : 2.6 + (x > cx + 16 ? 1 : x < cx - 18 ? -0.8 : 0)));
@@ -103,8 +102,8 @@ function capstan() {
   // a short rope trailing from the drum to the right
   for (let j = 0; j < 70; j++) { const x = cx + 22 + j, y = 66 + Math.round(Math.sin(j * 0.09) * 3) + Math.round(j * j * 0.004); T.px(x, y, at(E.bark, 3.6)); T.px(x, y + 1, at(E.bark, 2.4)); T.px(x, y + 2, at(E.bark, 1.6)); }
   // pawl ring: a toothed iron ring at the foot of the drum with a pawl
-  for (let x = cx - 30; x < cx + 30; x++) { T.px(x, F - 26, at(Ir, 4.6)); T.px(x, F - 25, at(Ir, 3)); if (x % 6 === 0) { T.px(x, F - 27, at(Ir, 4)); T.px(x + 1, F - 27, at(Ir, 3)); } } lineT(T, cx + 36, F - 40, cx + 24, F - 27, 3, Ir, 3.4);
-  moss(T, 20, F - 16, 164, H, { th: 0.7, seed: 3 }); rust(T, cx - 28, 30, cx + 28, F - 24, 0.9, 3); tide(T, 20, 164, F - 6, F, { weed: false });
+  for (let x = cx - 30; x < cx + 30; x++) { T.px(x, F - 48, at(Ir, 4.6)); T.px(x, F - 47, at(Ir, 3)); if (x % 6 === 0) { T.px(x, F - 49, at(Ir, 4)); T.px(x + 1, F - 49, at(Ir, 3)); } } lineT(T, cx + 36, F - 62, cx + 24, F - 49, 3, Ir, 3.4);
+  moss(T, 20, F - 38, 164, H, { th: 0.7, seed: 3 }); rust(T, cx - 28, 30, cx + 28, F - 46, 0.9, 3); tide(T, 20, 164, F - 6, F, { weed: false });
   return fin(T); }
 
 export const D = [
