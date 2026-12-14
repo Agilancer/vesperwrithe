@@ -1,0 +1,214 @@
+// The Long Library, room by room: the castle's stacks. What he stands on here is mostly bookcase: the masonry of these
+// rooms is shelved spines, the upper floors are iron gallery decks with stair-wells in them, and the ways up are iron
+// spirals, the tiers of the iron stacks and the lamp beams of the reading rooms. Rules: docs/LEVEL_DESIGN.md.
+// Art: docs/STACKS_ART.md. The librarian's own room (src/rooms.js `library`) opens off the Reading Court.
+import { TILE, T } from '../rooms.js';
+import { buildRoom, shellOf, cutLinks } from '../castle.js';
+import { kit } from '../areakit.js';
+
+const TREAD = 'spiral_landing', LIP = 'measure_slab', OAK = ['#a98a62', '#8a6a4a', '#5c423e', '#30222a', '#1c1420'];
+const L = (K, floor = 'parquet_reading', ceil = 'coffered_bosses', fill = 'spines_octavos') => K.skin(fill, floor, ceil, 2, 0.3).fog('#0e0a12').tone(0.72, OAK);
+const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); };
+const P = (x, y) => [x * TILE + 8, y * TILE];
+const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
+const trap = (r, x0, kind = 'brass_grating_deck') => { r.pl[x0 + ',' + (r.h - 2)] = kind; };
+// an iron spiral in section: its well of brick, the newel, winders turning about it, from row `from` up to row `to`
+function spiral(K, x0, to, from) {
+  K.wall('stair_spiral_iron', x0 + 1, to, x0 + 6, from - 1, 0.6, 1).wall('brick_alcoves', x0, to, x0, from - 1, 0.45, 1).wall('brick_alcoves', x0 + 7, to, x0 + 7, from - 1, 0.45, 1).wall('brick_alcoves', x0 + 3, to + 4, x0 + 4, from - 1, 0.55, 1);
+}
+function vice(K, hx, from) {
+  spiral(K, hx, 2, from);
+  let y = 6, right = true; const rows = []; while (y < from - 3) { rows.push([y, right]); y += 4; right = !right; }
+  const low = rows[rows.length - 1][0]; if (from - low > 4) K.solid(hx + 1, low + 4, hx + 6, from - 1);
+  for (const [q, rt] of rows) K.plat(rt ? hx + 4 : hx + 1, rt ? hx + 6 : hx + 3, q, TREAD);
+  K.plat(hx, hx + 1, 2, LIP);
+}
+
+const ROOM = {
+  // The Wicket: where the stacks begin, the clerk's counter and the grate down to the long stacks. A book leaves its
+  // shelf and flies at him: the first flying folio, alone.
+  stacks_1s(r, K) {
+    L(K); K.air(1, 2, 38, 22).solid(1, 2, 8, 9).solid(30, 2, 38, 7); trap(r, 17);
+    K.wall('leather_buttoned').band('pigeonholes', 1, 38, 23, { dim: 0.45 });
+    K.prop('large/librarian_counter', 29, 23).prop('pamphlet_stand', 6, 23).prop('section_plaque', 12, 17).prop('pointing_hand', 26, 15).prop('waste_basket', 36, 23).hang('hang_lamp_green', 20, 2);
+    K.candles(23, 10, 36);
+    K.foe('folio', 26, 14);
+  },
+  // The Catalogue Hall: two storeys under a coffered vault. An iron gallery at either end, an iron walk between them,
+  // and in the middle of the floor the great spiral, the one way between the two.
+  stacks_1t(r, K) {
+    L(K); K.air(1, 2, 78, 47);
+    K.solid(1, 23, 30, 24).solid(50, 23, 78, 24).plat(31, 49, 23, 'iron_truss_walk'); vice(K, 57, 23); trap(r, 57);
+    spiral(K, 36, 25, 48); for (const [y, rt] of [[44, 1], [40, 0], [36, 1], [32, 0], [28, 1]]) K.plat(rt ? 40 : 37, rt ? 42 : 39, y, TREAD);
+    K.wall('silk_bays_pilasters', 0, 0, 79, 49).band('bay_ranks', 1, 78, 48, { dim: 0.45 }).band('card_wall', 1, 30, 23, { dim: 0.48 }).band('card_wall', 50, 78, 23, { dim: 0.48, dx: 90 });
+    K.prop('large/card_catalogue_bank', 12, 48).prop('large/card_catalogue_bank', 66, 48, { flip: true }).prop('bgobj/desk_bank', 24, 48, { dim: 0.2 }).prop('step_ladder', 50, 48).prop('reading_bench', 30, 48).prop('globe_floor', 6, 23).prop('bookcase_glazed', 72, 23)
+      .prop('extras/gallery_post', 30, 23).prop('extras/gallery_post', 50, 23).prop('lamp_standard', 4, 48).prop('lamp_standard', 76, 48, { flip: true }).prop('book_heap_low', 46, 48).prop('extras/page_drift', 20, 48);
+    for (const x of [14, 40, 66]) K.hang('candle_beam', x, 2);
+    K.candles(48, 18, 34, 72); K.candles(23, 12, 54, 74);
+    K.foe('folio', 40, 14).foe('folio', 24, 38).foe('inkblot', 68, 48);
+  },
+  // The Long Stacks: three screens of ranked cases, low ones to climb over, the night lamps burning down their length.
+  // A ward is on the lamps the first time he walks it.
+  stacks_1u(r, K) {
+    L(K, 'runner_worn', 'sooted_beam_grid'); K.air(1, 2, 118, 22).solid(40, 2, 43, 8).solid(80, 2, 83, 8);
+    K.solid(30, 21, 37, 22).solid(52, 19, 60, 22).solid(46, 21, 51, 22).solid(61, 21, 64, 22).solid(106, 19, 112, 22);
+    vice(K, 97, 23); trap(r, 17);
+    K.wall('leather_buttoned', 0, 0, 119, 24).band('bay_ranks', 1, 118, 23, { dim: 0.45 });
+    K.prop('large/rolling_ladder_shelf', 72, 23, { dim: 0.1 }).prop('step_stool', 28, 23).prop('lectern_oak', 56, 19).prop('book_stack_strapped', 34, 21).prop('book_heap_low', 66, 23).prop('open_book_floor', 88, 23).prop('leather_trunk', 111, 19)
+      .prop('section_plaque', 12, 16).prop('section_plaque', 68, 16).prop('ladder_hung', 90, 15).prop('extras/dust_corner', 2, 23);
+    K.candles(23, 8, 24, 44, 70, 88, 116); K.candles(19, 54);
+    K.ent('chest', 108, 19, { item: 'gold', id: r.id });
+    K.foe('inkblot', 26, 23).foe('inkblot', 74, 23).foe('folio', 56, 12).foe('candlepage', 90, 23);
+    r.scen = { type: 'snuff', title: 'THE NIGHT LAMPS', text: 'A WARD BURNS ON THE READING CANDLES. PUT OUT EVERY ONE.', pool: ['folio', 'inkblot', 'folio'], points: [P(20, 23), P(56, 12), P(72, 23), P(104, 23)], max: 4, every: 100 };
+  },
+  // The Bindery: presses and sewing frames, the vice back up to the long stacks. A scribe at his desk, alone.
+  stacks_1v(r, K) {
+    L(K, 'boards_pages', 'sooted_beam_grid'); K.air(1, 2, 78, 22).solid(34, 2, 44, 8).up(46, 22, 2, 22).solid(48, 21, 60, 22).down(61, 21, 2, 22); vice(K, 17, 23);
+    K.wall('brick_alcoves', 0, 0, 79, 24).band('bindery', 1, 78, 23, { dim: 0.45 });
+    K.prop('bindery_press', 30, 23).prop('sewing_frame', 36, 23).prop('paper_reams', 42, 23).prop('large/scriptorium_desk', 54, 21).prop('ink_cask', 66, 23).prop('quill_board', 70, 17).prop('extras/ink_spill', 64, 23).prop('coal_scuttle', 6, 23).hang('hang_lamp_brass', 30, 2).hang('hang_lamp_brass', 68, 2);
+    K.candles(23, 8, 28, 72);
+    K.foe('scribe', 55, 21);
+  },
+  // The Porter's Lodge: a small room between the hall, the reading court and the globe room. A candle-page keeps it.
+  stacks_1w(r, K) {
+    L(K, 'flags_ink'); K.air(1, 2, 38, 22).solid(1, 2, 8, 8).solid(30, 2, 38, 8); vice(K, 17, 23);
+    K.wall('leather_buttoned').band('lamp_tables', 1, 38, 23, { dim: 0.45 });
+    K.prop('gown_stand', 6, 23).prop('key_cupboard', 30, 17).prop('coat_hooks', 10, 17).prop('round_stool', 32, 23).prop('bell_post', 35, 23);
+    K.candles(23, 12, 28);
+    K.foe('candlepage', 30, 23);
+  },
+  // The Iron Spiral: the stacks' hub, one stair two storeys tall. The wayring west of its landing, the map room east of
+  // its foot; a lamplighter's ghost drifts up and down it.
+  stacks_1x(r, K) {
+    L(K, 'gallery_slot_plate', 'skylight_iron_glass'); K.air(1, 2, 38, 47).solid(1, 23, 14, 24);
+    spiral(K, 16, 2, 48); for (let y = 6, rt = 1; y < 47; y += 4, rt ^= 1) K.plat(rt ? 20 : 17, rt ? 22 : 19, y, TREAD); K.plat(17, 18, 2, LIP); trap(r, 17);
+    K.wall('brick_alcoves', 0, 0, 39, 49).band('spiral_stairs', 1, 38, 48, { dim: 0.5 }).band('sil_spirals', 25, 38, 26, { dim: 0.4 });
+    K.prop('map_bin', 30, 48).prop('lamp_standard', 34, 48).prop('notice_board', 8, 17).prop('bookcase_narrow', 4, 23).prop('wall_clock', 32, 40).prop('extras/web_corner', 37, 5);
+    K.candles(48, 6, 34); K.candles(23, 10);
+    K.foe('lanternghost', 30, 30);
+  },
+  // The Map Room: the great map table, sheets on every wall, the vice up to the celestial stacks. A phantom scribe, alone.
+  stacks_1y(r, K) {
+    L(K, 'compass_inlay'); K.air(1, 2, 38, 22).solid(28, 2, 38, 8); vice(K, 17, 23);
+    K.wall('map_sheets', 0, 0, 39, 24, 0.66).band('map_wall', 1, 38, 23, { dim: 0.45 });
+    K.prop('large/map_table_rack', 30, 23, { dim: 0.08 }).prop('atlas_stand', 8, 23).prop('map_rolls_pegs', 10, 17).prop('unrolled_scroll', 14, 23).hang('hung_globe_lamp', 30, 8, { at: 'top' });
+    K.candles(23, 5, 26);
+    K.foe('inkshade', 28, 15);
+  },
+  // The Globe Room: the giant globe on its stand, and a wardrobe that is not one.
+  stacks_1z(r, K) {
+    L(K, 'tooled_leather_floor', 'celestial_vault'); K.air(1, 2, 38, 22);
+    K.wall('leather_buttoned').band('globe_hall', 1, 38, 23, { dim: 0.45 });
+    K.prop('large/giant_globe', 20, 23).prop('telescope_tripod', 8, 23).prop('barometer', 32, 17).prop('chaise', 32, 23).hang('star_mobile', 30, 2);
+    K.candles(23, 12, 28);
+    K.foe('armoire', 30, 23);
+  },
+  // The Reading Court: two storeys outside the librarian's door, a gallery deck with a stair-well in it, two flights
+  // down past a landing. Quiet: a place to come back to.
+  stacks_20(r, K) {
+    L(K); K.air(1, 2, 78, 47).solid(1, 23, 30, 23).solid(36, 23, 78, 23);
+    K.down(31, 23, 13).solid(44, 36, 56, 37).down(57, 36, 12);
+    K.wall('silk_bays_pilasters', 0, 0, 79, 49).band('window_seats', 1, 78, 48, { dim: 0.45 }).band('portrait_row', 1, 78, 23, { dim: 0.48 });
+    K.prop('bgobj/reading_hearth', 16, 48, { dim: 0.12 }).prop('chaise', 30, 48).prop('tripod_table', 36, 48).prop('sleeping_cat', 24, 48).prop('reading_bench', 70, 48).prop('bookcase_tall', 62, 23).prop('bookcase_tall', 8, 23).prop('globe_celestial', 74, 23)
+      .prop('floor_cushion', 20, 48).prop('extras/gallery_post', 30, 23).prop('extras/gallery_post', 36, 23).prop('extras/newel', 69, 48);
+    for (const x of [16, 62]) K.hang('hang_lamp_green', x, 2);
+    K.candles(48, 6, 42, 74); K.candles(23, 14, 50, 72);
+    K.foe('inkblot', 60, 23);
+  },
+  // The Great Reading Room: three screens, two storeys. A gallery at either end, lamp beams hung on chains across the
+  // open middle, flights down to the tables. The first time he stands in it, every book in it wakes.
+  stacks_21(r, K) {
+    L(K, 'parquet_reading', 'skylight_iron_glass'); K.air(1, 2, 118, 47).solid(1, 23, 34, 24).solid(84, 23, 118, 24);
+    for (const x of [40, 51, 62, 73]) K.plat(x, x + 5, 23, 'lamp_beam');
+    K.down(35, 23, 13).solid(48, 36, 58, 37).down(59, 36, 12);
+    K.wall('silk_bays_pilasters', 0, 0, 119, 49).band('gallery_tiers', 1, 118, 48, { dim: 0.42 }).band('clerestory', 1, 34, 23, { dim: 0.48 }).band('clerestory', 84, 118, 23, { dim: 0.48, dx: 70 });
+    K.prop('bgobj/great_window', 48, 21, { dim: 0.2 }).prop('bgobj/great_window', 60, 21, { dim: 0.2 }).prop('bgobj/great_window', 72, 21, { dim: 0.2 })
+      .prop('large/orrery', 84, 48).prop('large/chained_reading_desk', 14, 48).prop('large/chained_reading_desk', 100, 48, { flip: true }).prop('bgobj/sorting_table', 30, 48, { dim: 0.2 }).prop('reading_bench', 24, 48).prop('reading_bench', 110, 48)
+      .prop('lectern_oak', 6, 23).prop('bookcase_glazed', 112, 23).prop('globe_floor', 92, 23).prop('lamp_standard', 44, 48).prop('lamp_standard', 76, 48, { flip: true }).prop('open_book_floor', 66, 48).prop('spectacles_floor', 20, 48).prop('extras/newel', 71, 48);
+    K.candles(48, 8, 40, 96, 114); K.candles(23, 12, 28, 90, 108); K.candles(36, 52);
+    K.foe('folio', 46, 14).foe('folio', 70, 16).foe('scribe', 104, 23).foe('inkblot', 30, 48);
+    r.scen = { type: 'vigil', title: 'THE READING ROOM WAKES', text: 'THE DOORS ARE SEALED. STAND UNTIL THE BOOKS ARE STILL.', time: 2100, pool: ['folio', 'folio', 'inkshade', 'inkblot', 'folio'], points: [P(12, 48), P(60, 14), P(106, 48), P(40, 30), P(82, 30), P(60, 48)], max: 5, every: 70 };
+  },
+  // The Index: three screens of card cabinets with their drawers out. It is laid as an ambush.
+  stacks_22(r, K) {
+    L(K, 'flags_ink', 'plaster_strapwork'); K.air(1, 2, 118, 22).solid(38, 2, 42, 9).solid(78, 2, 82, 9);
+    K.solid(24, 20, 34, 22).solid(20, 22, 23, 22).solid(54, 19, 66, 22).up(50, 22, 4, 22).down(67, 19, 4, 22).solid(90, 20, 100, 22).solid(101, 22, 104, 22);
+    K.plat(56, 64, 14, 'hung_drawers');
+    K.wall('leather_buttoned', 0, 0, 119, 24).band('card_wall', 1, 118, 23, { dim: 0.45 });
+    K.prop('large/card_catalogue_bank', 12, 23).prop('large/periodical_rack', 110, 23).prop('pigeonhole_cabinet', 29, 20).prop('standing_desk', 60, 19).prop('step_ladder', 46, 23).prop('waste_basket', 72, 23).prop('extras/page_drift', 44, 23).prop('extras/page_scrap', 86, 23).prop('display_case', 95, 20);
+    for (const x of [14, 60, 106]) K.hang('hang_lamp_brass', x, 2);
+    K.candles(23, 8, 44, 74, 114);
+    K.ent('chest', 60, 14, { item: 'arms', id: r.id });
+    K.foe('candlepage', 30, 20).foe('inkblot', 74, 23).foe('folio', 100, 12);
+    r.scen = { type: 'ambush', title: 'THE INDEX', text: 'THE DOORS ARE SEALED. EVERY DRAWER HOLDS ONE.', waves: [[at('folio', 20, 12), at('folio', 60, 10), at('folio', 100, 12)], [at('candlepage', 12, 23), at('scribe', 60, 19), at('candlepage', 108, 23)], [at('armoire', 30, 20, { elite: true }), at('folio', 80, 12)]] };
+  },
+  // The Celestial Stacks: under the painted heavens, two storeys and three screens. A gallery at either end and the arms
+  // of the orrery to cross by; the Reading Glass lies beyond the east gallery, and it is watched.
+  stacks_23(r, K) {
+    L(K, 'glyph_tiles', 'celestial_vault'); K.air(1, 2, 118, 47).solid(1, 23, 40, 24).solid(79, 23, 118, 24); vice(K, 17, 23); trap(r, 17);
+    for (const x of [46, 57, 68]) K.plat(x, x + 5, 23, 'orrery_beam');
+    K.down(41, 23, 13).solid(54, 36, 64, 37).down(65, 36, 12);
+    K.wall('leather_buttoned', 0, 0, 119, 49).band('celestial_wall', 1, 118, 48, { dim: 0.42 }).band('skylight_iron', 1, 40, 23, { dim: 0.5 }).band('skylight_iron', 79, 118, 23, { dim: 0.5, dx: 60 });
+    K.prop('bgobj/telescope_stand', 100, 48, { dim: 0.12 }).prop('bgobj/armillary', 26, 48, { dim: 0.12 }).prop('large/orrery', 60, 36).prop('globe_celestial', 8, 48).prop('atlas_stand', 44, 48).prop('hourglass_frame', 90, 23).prop('stone_owl', 114, 23).prop('telescope_tripod', 32, 23)
+      .prop('lamp_standard', 112, 48).prop('extras/newel', 77, 48).hang('star_mobile', 30, 2).hang('star_mobile', 96, 2);
+    K.candles(48, 12, 36, 84, 110); K.candles(23, 30, 84, 108);
+    K.foe('inkshade', 60, 14).foe('folio', 30, 36).foe('scribe', 96, 23);
+    r.scen = { type: 'ambush', title: 'THE WARDENS OF THE GLASS', text: 'THE STACKS SHUT. SLAY WHAT KEEPS THE READING GLASS.', waves: [[at('folio', 50, 14), at('folio', 72, 14), at('inkshade', 100, 16)], [at('astrologer', 98, 23, { elite: true }), at('folio', 60, 12), at('scribe', 30, 23)]] };
+  },
+  // The Clock Landing: a small landing over the iron spiral. One of its case clocks is not keeping time.
+  stacks_24(r, K) {
+    L(K, 'runner_worn', 'plaster_strapwork'); K.air(1, 2, 38, 22).solid(1, 2, 7, 8); trap(r, 17);
+    K.wall('leather_buttoned').band('leather_panels', 1, 38, 23, { dim: 0.45 });
+    K.prop('bgobj/clock_bay', 10, 23, { dim: 0.12 }).prop('bureau', 32, 23).prop('wall_clock', 26, 16).prop('round_stool', 28, 23);
+    K.candles(23, 6, 35);
+    K.foe('caseclock', 27, 23);
+  },
+  // The Archivist's Stair: the way to him. Quiet: a gallery deck with a stair-well, his door east of it and the last font
+  // beside it; below, the false wall of the Laboratory.
+  stacks_25(r, K) {
+    L(K, 'tooled_leather_floor', 'plaster_strapwork'); K.air(1, 2, 38, 47).solid(1, 23, 14, 23).solid(20, 23, 38, 23);
+    K.down(15, 23, 13).solid(24, 36, 38, 37).up(12, 47, 12);
+    K.wall('silk_bays_pilasters', 0, 0, 39, 49).band('portrait_row', 1, 38, 23, { dim: 0.48 }).band('chained_press', 1, 38, 48, { dim: 0.48 });
+    K.prop('bgobj/bust_row', 28, 23, { dim: 0.25 }).prop('lamp_standard', 36, 23).prop('bookcase_tall', 4, 23).prop('stone_owl', 36, 36).prop('leather_trunk', 6, 48).prop('dust_sheet', 32, 48).prop('extras/gallery_post', 14, 23).prop('extras/gallery_post', 20, 23);
+    K.candles(23, 8); K.candles(48, 10, 30);
+    K.ent('save', 28, 23, { id: r.id });
+  },
+  // The Iron Tiers: three storeys of the iron stacks, grating decks one over another, climbed through. Books fly loose
+  // between the tiers; the font is at the top.
+  stacks_26(r, K) {
+    L(K, 'gallery_slot_plate', 'skylight_iron_glass'); K.air(1, 2, 38, 72).solid(20, 23, 38, 24);
+    for (const y of [66, 59, 52, 45, 38, 31]) K.plat(y % 2 ? 1 : 6, y % 2 ? 32 : 38, y, 'iron_truss_walk');
+    K.wall('brick_alcoves', 0, 0, 39, 74).band('iron_tiers', 1, 38, 73, { dim: 0.45 }).band('iron_tiers', 1, 38, 52, { dim: 0.48, dx: 100 }).band('iron_tiers', 1, 38, 31, { dim: 0.5, dx: 200 });
+    for (const x of [4, 20, 36]) K.prop('extras/col_iron_stack', x, 73).prop('extras/col_iron_stack', x, 59, { dy: -4 }).prop('extras/col_iron_stack', x, 45, { dy: -4 });
+    K.prop('step_ladder', 30, 73).prop('book_stack_strapped', 10, 73).prop('lamp_standard', 34, 23).prop('bookcase_narrow', 26, 23);
+    K.candles(73, 6, 34); K.candles(23, 30);
+    K.foe('folio', 20, 62).foe('folio', 12, 48).foe('folio', 26, 34).foe('lanternghost', 10, 20);
+  },
+  // The Portrait Passage: a short hall of sitters, one of whom is watching, and a chair that walks.
+  stacks_27(r, K) {
+    L(K, 'runner_worn', 'plaster_strapwork'); K.air(1, 2, 38, 22);
+    K.wall('silk_bays_pilasters').band('portrait_row', 1, 38, 23, { dim: 0.42 });
+    K.prop('chaise', 10, 23).prop('tripod_table', 30, 23).prop('extras/pier_oak', 20, 23).hang('hang_lamp_green', 12, 2).hang('hang_lamp_green', 28, 2);
+    K.candles(23, 6, 34);
+    K.foe('chair', 24, 23); K.sentry('portrait', 14, 17);
+  },
+};
+// the plan's own small rooms, shelved
+const DRESS = {
+  save: (K) => L(K, 'tooled_leather_floor').wall('leather_buttoned').band('window_seats', 1, 38, 23, { dim: 0.45 }),
+  warp: (K) => L(K, 'glyph_tiles', 'celestial_vault').wall('brick_alcoves', 0, 0, 39, 24).band('record_vault', 1, 38, 23, { dim: 0.5 }),
+  relic: (K) => L(K, 'compass_inlay', 'celestial_vault').wall('leather_buttoned').band('celestial_wall', 1, 38, 23, { dim: 0.45 }).prop('extras/post_spiral', 8, 23).prop('extras/post_spiral', 31, 23),
+  secret: (K) => L(K, 'boards_pages', 'sooted_beam_grid').wall('brick_alcoves', 0, 0, 39, 24).band('heaped_archive', 1, 38, 23, { dim: 0.5 }).prop('extras/web_corner', 3, 6).prop('dust_sheet', 30, 23),
+  vest: (K) => L(K, 'flags_ink').wall('leather_buttoned', 0, 0, K.W - 1, K.H - 1).band('nave_arcade', 1, K.W - 2, 23, { dim: 0.45 }).prop('lamp_standard', 8, 23).prop('lamp_standard', K.W - 8, 23, { flip: true }),
+  boss: (K) => L(K, 'compass_inlay', 'celestial_vault').wall('leather_buttoned', 0, 0, K.W - 1, K.H - 1, 0.76).band('gallery_tiers', 1, K.W - 2, K.H - 2, { dim: 0.45 }).platKind('gallery_arcade')
+    .prop('bgobj/archivist_throne', K.W / 2, K.H - 2, { dim: 0.2 }).prop('extras/pier_oak', 4, K.H - 2).prop('extras/pier_oak', K.W - 4, K.H - 2).prop('lamp_standard', 8, K.H - 2).prop('lamp_standard', K.W - 8, K.H - 2, { flip: true }),
+};
+
+export function buildStacks(r) {
+  const f = ROOM[r.id];
+  if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
+  buildRoom(r);
+  // the Archivist's own ground: one reading gallery a side, the middle of his hall open
+  if (r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
+  if (DRESS[r.kind]) DRESS[r.kind](kit(r));
+}

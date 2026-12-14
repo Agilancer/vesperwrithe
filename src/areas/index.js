@@ -2,4 +2,5 @@
 import { buildCloister } from './cloister.js';
 import { buildUndercroft } from './undercroft.js';
 import { buildChapel } from './chapel.js';
-export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel };
+import { buildStacks } from './stacks.js';
+export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks };
