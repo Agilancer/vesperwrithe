@@ -58,29 +58,26 @@ export function ferryLanding() { const W = 230, Hh = 140, img = new Img(W, Hh), 
   foot(img, 0, 0, 0);
   return { img: done(img), flames: [[f[0], f[1]]] }; }
 
-export function barrowDoor() { const W = 180, Hh = 152, img = new Img(W, Hh), gy = 151;
+export function barrowDoor() { const W = 180, Hh = 152, img = new Img(W, Hh), gy = 151, cx = 90;
   // the mound: turf over earth, rooted, stones breaking out of it
-  lump(img, [[0, gy], [8, 112], [30, 64], [66, 26], [108, 8], [148, 24], [168, 62], [179, 104], [179, gy]], GR, 2, { band: 4, hi: 1, tone: (x, y, u, r, l) => (u > 4 ? (H(x >> 2, y >> 2, 3) > 0.65 ? -1 : 0) - 0 : 0) + (u > 6 ? -1 : 0) + (u < 3 && H(x >> 1, y, 9) > 0.5 ? 1 : 0) });
-  for (let y = 20; y < gy; y++) for (let x = 0; x < W; x++) if (img.a(x, y) && H(x >> 3, y >> 3, 5) > 0.82 && y > 50) img.px(x, y, EA[y > 100 ? 2 : 3]);
-  for (const [x, y, x1, y1] of [[26, 70, 10, 120], [150, 66, 168, 110], [88, 14, 60, 26], [120, 14, 150, 40]]) limb(img, x, y, x1, y1, 4, 2, BK, 3);
-  for (const [cx, w, h, s] of [[14, 14, 10, 2], [168, 16, 10, 6], [36, 12, 9, 4]]) rock(img, cx, gy, w, h, s, { b: 3, moss: 0.3 });
-  // the trilithon: two jambs 24 wide and 108 tall, a lintel 144 x 26 carved with a branching root; the opening 76 wide
-  const jamb = (x0, seed) => lump(img, [[x0, gy], [x0 + 1, 52], [x0 + 6, 46], [x0 + 24, 48], [x0 + 25, 62], [x0 + 24, gy]], ST, 3, { band: 3, tone: (x, y, u, r, l) => (H(x >> 3, y >> 4, seed) > 0.75 ? -1 : 0) + (l < 4 ? -1 : 0) });
-  jamb(34, 3); jamb(134, 7);
-  fillPoly(img, [[58, gy], [58, 54], [134, 54], [134, gy]], (x, y) => (y < 58 ? LF[0] : x < 64 ? LF[0] : (y > 146 ? EA[1] : LF[1])));
-  for (let k = 0; k < 6; k++) { const y = 140 + k * 2; for (let x = 60 + k * 2; x < 130 - k * 2; x++) if (img.get(x, y) === LF[1]) img.px(x, y, LF[0]); }
-  lump(img, [[24, 56], [26, 34], [34, 28], [150, 28], [158, 34], [160, 56]], ST, 4, { band: 3, hi: 2, tone: (x, y, u, r, l) => (H(x >> 3, y >> 3, 2) > 0.78 ? -1 : 0) + (u > 8 ? -1 : 0) });
-  // roots cut into the lintel: a trunk line from the centre, branches curving out and down
+  lump(img, [[0, gy], [10, 118], [32, 84], [60, 54], [96, 38], [132, 52], [156, 82], [172, 116], [179, gy]], GR, 2, { band: 4, hi: 1, tone: (x, y, u, r, l) => (u > 4 ? (H(x >> 2, y >> 2, 3) > 0.65 ? -1 : 0) : 0) + (u > 6 ? -1 : 0) + (u < 3 && H(x >> 1, y, 9) > 0.5 ? 1 : 0) });
+  for (let y = 50; y < gy; y++) for (let x = 0; x < W; x++) if (img.a(x, y) && H(x >> 3, y >> 3, 5) > 0.82 && y > 80) img.px(x, y, EA[y > 120 ? 2 : 3]);
+  for (const [x, y, x1, y1] of [[26, 100, 10, 130], [150, 96, 168, 130], [88, 42, 60, 52], [120, 42, 150, 66]]) limb(img, x, y, x1, y1, 4, 2, BK, 3);
+  for (const [c, w, h, s] of [[14, 14, 10, 2], [168, 16, 10, 6], [30, 12, 9, 4]]) rock(img, c, gy, w, h, s, { b: 3, moss: 0.3 });
+  // the trilithon: two jambs 24 wide, a lintel 106 x 28 carved with a branching root; the opening 42 wide and 72 tall
+  const jamb = (x0, seed) => lump(img, [[x0, gy], [x0 + 1, 82], [x0 + 5, 76], [x0 + 24, 78], [x0 + 25, 90], [x0 + 24, gy]], ST, 3, { band: 3, tone: (x, y, u, r, l) => (H(x >> 3, y >> 4, seed) > 0.75 ? -1 : 0) + (l < 4 ? -1 : 0) });
+  jamb(45, 3); jamb(111, 7);
+  fillPoly(img, [[69, gy], [69, 79], [111, 79], [111, gy]], (x, y) => (y < 83 ? LF[0] : x < 74 ? LF[0] : (y > 146 ? EA[1] : LF[1])));
+  for (let k = 0; k < 6; k++) { const y = 140 + k * 2; for (let x = 71 + k; x < 109 - k; x++) if (img.get(x, y) === LF[1]) img.px(x, y, LF[0]); }
+  lump(img, [[37, 82], [39, 58], [46, 52], [134, 52], [141, 58], [143, 82]], ST, 4, { band: 3, hi: 2, tone: (x, y, u, r, l) => (H(x >> 3, y >> 3, 2) > 0.78 ? -1 : 0) + (u > 8 ? -1 : 0) });
   const cut = (pts) => { for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5); for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n); img.px(x, y, ST[1]); img.px(x + 1, y + 1, ST[5]); } } };
-  cut([[92, 31], [92, 44], [92, 53]]); for (const s of [-1, 1]) { cut([[92, 38], [92 + s * 14, 40], [92 + s * 28, 46], [92 + s * 38, 52]]); cut([[92, 44], [92 + s * 8, 47], [92 + s * 14, 52]]); cut([[92 + s * 22, 43], [92 + s * 26, 38], [92 + s * 34, 36]]); cut([[92 + s * 30, 47], [92 + s * 30, 53]]); }
-  for (let x = 24; x < 160; x++) { img.px(x, 28, ST[6]); img.px(x, 29, ST[5]); }
-  // a door of stone: one slab standing in the right half of the opening, a cap of fresh turf on the lintel
-  lump(img, [[92, gy], [93, 66], [96, 62], [130, 64], [133, 70], [133, gy]], ST, 3, { band: 2, hi: 2, tone: (x, y, u, r, l) => (H(x >> 2, y >> 3, 8) > 0.82 ? -1 : 0) + (l < 3 ? -1 : 0) });
-  for (let y = 70; y < gy - 6; y++) { img.px(110, y, ST[2]); } for (let x = 98; x < 128; x++) { img.px(x, 92, ST[2]); img.px(x, 93, ST[5]); }
-  for (let y = 78; y < 110; y += 8) img.px(100 + (y % 5), y, ST[6]);
-  lump(img, [[50, gy + 1], [50, gy - 4], [140, gy - 4], [140, gy + 1]], ST, 3, { band: 1 });
-  for (let x = 24; x < 160; x++) { let y = 0; while (y < 60 && !img.a(x, y)) y++; }
-  mossCrown(img, 26, 158, 4, 0.5, 2); mossSide(img, 36, 56, 100, 148, 3, 0.6, GR, 2); mossSide(img, 136, 156, 100, 148, 8, 0.6, GR, 2);
+  cut([[cx, 55], [cx, 66], [cx, 77]]); for (const s of [-1, 1]) { cut([[cx, 60], [cx + s * 12, 62], [cx + s * 24, 67], [cx + s * 31, 73]]); cut([[cx, 66], [cx + s * 6, 69], [cx + s * 10, 75]]); cut([[cx + s * 18, 65], [cx + s * 21, 60], [cx + s * 28, 59]]); }
+  for (let x = 37; x < 143; x++) { img.px(x, 52, ST[6]); img.px(x, 53, ST[5]); }
+  // a door of stone: one slab standing across the right half of the opening
+  lump(img, [[91, gy], [92, 88], [94, 84], [110, 85], [111, 90], [111, gy]], ST, 3, { band: 2, hi: 2, tone: (x, y, u, r, l) => (H(x >> 2, y >> 3, 8) > 0.82 ? -1 : 0) + (l < 3 ? -1 : 0) });
+  for (let y = 92; y < gy - 6; y++) img.px(101, y, ST[2]); for (let x = 94; x < 109; x++) { img.px(x, 112, ST[2]); img.px(x, 113, ST[5]); }
+  lump(img, [[62, gy + 1], [62, gy - 4], [118, gy - 4], [118, gy + 1]], ST, 3, { band: 1 });
+  mossCrown(img, 39, 141, 4, 0.5, 2); mossSide(img, 47, 62, 110, 148, 3, 0.6, GR, 2); mossSide(img, 113, 130, 110, 148, 8, 0.6, GR, 2);
   blades(img, 14, gy - 8, 6, 18, 14, { seed: 2, b: 3, fan: 6 }); blades(img, 168, gy - 8, 6, 16, 14, { seed: 5, b: 3, fan: 6 });
   foot(img, 0, W, Hh, 4, 2);
   return done(img); }
