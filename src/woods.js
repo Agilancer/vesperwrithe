@@ -380,21 +380,30 @@ const BUILD = {
     k.foe('moonhowler', 66, 45, { lv: 2 });   // the ford's warden: a Moonhowler above the wood's own level, on the east bank
     k.air(20, 100, 45, ['woodwraith', 'willowisp'], { max: 2 }); k.air(1, 18, 20, ['willowisp']);
   },
-  // 6. THE BLIGHTED WOOD. The Grey Ford on the Leat, through pines the charcoal burners' fires got into: shallows over
-  // the gravel, three deep runs to jump, the old ferry sunk at its post, a clamp still burning on the bank
+  // 6. THE BLIGHTED WOOD. The Grey Ford on the Leat, through pines the charcoal burners' fires got into. One river, as a
+  // river lies: gravel shallows he wades from either bank, a dry bar at the lip of each, and between the bars the one deep
+  // channel, its bed shelving down from both sides. The way over it is what the ford's keepers left: a boulder, the
+  // old ferry's raft still on its rope, a burnt pine fallen across. Who walks down the shelf wades in deeper until the
+  // cold takes him (src/player.js); nothing here kills at a touch.
   woods_9(k) {
     k.ground([['f', 6], ['u', 1], ['f', 16], ['d', 2], ['f', 72], ['u', 2], ['f', 14], ['d', 1]], 20);
-    const runs = [[42, 46], [62, 66], [82, 86]];
-    // the shallows, a gravel bar (dry: he gets his breath, and the wood remembers where he stood) before each deep run
-    let a = 23; for (const [x0, x1] of runs) { k.liquid(a, x0 - 4); k.water(x0, x1, 20, 24); a = x1 + 1; } k.liquid(a, 98);
+    const r = k.r, bar = (x0, x1) => { for (let x = x0; x <= x1; x++) { k.solid(x, 20, x, k.H - 1); r.surf[x] = 20; r.slope[x] = 0; } };
+    k.liquid(23, 43); k.liquid(79, 98); bar(44, 47); bar(75, 78);
+    k.water(48, 74, 20, 24);
+    for (let i = 0; i < 4; i++) {   // the shelves of the channel: four columns down from each bar to the bed
+      const a = 48 + i, b = 74 - i, row = 20 + i;
+      k.solid(a, row + 1, a, k.H - 1); k.set(a, row, T.DOWN); r.surf[a] = row + 1; r.slope[a] = 'd';
+      k.solid(b, row + 1, b, k.H - 1); k.set(b, row, T.UP); r.surf[b] = row + 1; r.slope[b] = 'u';
+    }
+    k.rock(52, 2, 19, 24); k.planks(56, 61, 19); k.log(64, 69, 19, true);   // the way over: boulder, raft, the fallen pine
     k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('clamp', 15, { z: 2 }); k.stand('burnt3', 21, { z: 0 });
-    k.stand('willowD', 56, { foot: 21, z: 0 }); k.bough(52, 58, 16); k.stand('willowD', 92, { foot: 21, z: 0 }); k.r.trunks.push([56, 0, 21]);
+    k.stand('willowD', 38, { foot: 21, z: 0 }); k.bough(34, 40, 16); k.stand('willowD', 92, { foot: 21, z: 0 }); k.r.trunks.push([38, 0, 21]);
     k.stand('fbole', 9, { layer: 'front' }); k.stand('fbole', 116, { layer: 'front' });
-    k.stand('ferrypost', 30, { foot: 21 }); k.stand('raft', 72, { foot: 21, dy: 0 });
-    k.stand('burnt1', 36, { foot: 21, z: 0 }); k.stand('burnt2', 76, { foot: 21, z: 0 });
+    k.stand('ferrypost', 46, { foot: 20 }); k.stand('ferrypost', 76, { foot: 20 });
+    k.stand('burnt1', 30, { foot: 21, z: 0 }); k.stand('burnt2', 84, { foot: 21, z: 0 });
     k.stand('burnhut', 105); k.stand('sacks', 110); k.stand('burnt2', 100, { z: 0 }); k.stand('burnt0', 115, { z: 0 }); k.stand('stump1', 112); k.stand('stump1', 5);
-    k.ent('chest', 44, 24, { item: 'arms', id: 'woods_9:arms' });   // on the bed of the first deep run, in plain sight: one for the Tidebreath
-    for (const [x0, x1] of runs) k.foe(x0 === 62 ? 'weirwarden' : x0 === 82 ? 'nix' : 'grindylow', (x0 + x1) >> 1, 24);
+    k.ent('chest', 62, 24, { item: 'arms', id: 'woods_9:arms' });   // on the bed of the channel, in plain sight: one for the Tidebreath
+    k.foe('grindylow', 58, 24); k.foe('weirwarden', 68, 24); k.foe('nix', 88, 21);
     k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
     k.air(20, 100, 20, ['willowisp']);
   },

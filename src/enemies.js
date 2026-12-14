@@ -174,11 +174,11 @@ function updateProps() {
 const zbox = (z, st) => [z.x - st.hw, z.y - st.h, st.hw * 2, st.h];
 const setState = (z, s) => { z.state = s; z.at = 0; };
 function canStep(z, st, dx) {
-  const nx = z.x + z.face * dx; if (wallAt(nx, z.y, st.hw, Math.min(40, st.h))) return false;
-  if (floorAt(nx + z.face * 8, z.y - 10, z.y + 12, false) === null) return false;
+  const nx = z.x + z.face * dx; if (wallAt(nx, z.y, Math.min(8, st.hw), Math.min(40, st.h), 20)) return false;   // a kerb or one step is walked up
+  if (floorAt(nx + z.face * 8, z.y - 20, z.y + 36, false) === null) return false;
   return nx > z.zone.x0 - 40 && nx < z.zone.x1 + 40;
 }
-const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 10, z.y + 12, false); if (f !== null) z.y = f; };
+const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 20, z.y + 40, false); if (f !== null) z.y = f; };
 // ---- who lives in a room. Every foe has its own place (a slot): it stands there when he comes in, held still until it is
 // on screen. Killed, it comes back only when the room is entered again, or once its place has been out of the view for
 // SPAWN_WAIT ticks on end (thirty seconds), and then it waits there, held, until he comes back to it. The dead that claw

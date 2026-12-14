@@ -14,12 +14,7 @@ const names = (pre, n) => Array.from({ length: n }, (_, i) => `${pre}_${i}`);
 function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
 const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
 // a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
-function stepBy(e, F, dx) {
-  if (!dx) return 0; const st = F.st(e), nx = e.x + dx, s = sgn(dx);
-  if (nx < st.w + 2 || nx > F.G.rw - st.w - 2 || F.wallAt(nx, e.y, st.w, Math.min(40, st.h))) return 1;
-  if (e.ground && F.floorAt(nx + s * st.w, e.y - 10, e.y + 12) === null) return 2;
-  e.x = nx; if (e.ground) { const f = F.floorAt(e.x, e.y - 10, e.y + 12); if (f !== null) e.y = f; } return 0;
-}
+function stepBy(e, F, dx) { return F.step(e, dx); }   // the footing every family shares (src/foes.js)
 // a step at the playing animation's own pace
 const pace = (e, F, k = 1) => { const an = F.an(e); return stepBy(e, F, e.face * ((an && an.speed) || 1) * k); };
 // from the frame it was on to the one it is on now: missiles let go, events, the swish of a blow; then the blow itself

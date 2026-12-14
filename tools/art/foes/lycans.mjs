@@ -1,5 +1,5 @@
-// The lycans of the Gallowswood (atlas foe_lycans): men who go on four feet when the moon is up. A torn pair of breeches
-// is all that is left of the man. They prowl upright, hunched, jaws open, and drop on to their hands to gallop; they sink
+// The lycans of the Gallowswood (atlas foe_lycans): men who go on four feet when the moon is up. Nothing
+// is left of the man: fur from the loins to the hock. They prowl upright, hunched, jaws open, and drop on to their hands to gallop; they sink
 // back on their haunches with one claw drawn behind the shoulder and rake it across him; they crouch and spring; they
 // throw their heads back to howl. The Moonhowler is the old one who waits at the ford, maned and scarred, a broken
 // manacle still on his wrist; the whelp is a young wolf-thing that has not stood up yet.
@@ -7,11 +7,11 @@
 import { fr, cycle, fade, bakeFamily, S, Cc, VOID, clamp, lerp } from './_elements.mjs';
 import { wolfman, LEN } from './_lycan_rig.mjs';
 import { headPal, WHELP, BIG, BIGEARS } from './_lycan_heads.mjs';
-import { FOES_BEASTS as BE, ZOMBIE as Z, ENV } from '../palette.mjs';
+import { FOES_BEASTS as BE, FOES_ELEMENTS as FE, ZOMBIE as Z, ENV } from '../palette.mjs';
 
 const dark = (R) => R.map((_, i) => R[Math.max(0, i - 1)]);
 const kind = (id, R, o = {}) => { const hp = { nose: VOID, eye: Z.eye, glint: Z.eyeGlow, tooth: Z.bone, maw: Z.rot, lift: 1, ...(o.head || {}) };
-  return { id, z: 1, L: LEN, R, si: R.length - 4, CLAW: Z.bone, RAG: Z.rag, pal: headPal(R, hp), palF: headPal(dark(R), hp), ...o }; };
+  return { id, z: 1, L: LEN, R, si: R.length - 4, CLAW: Z.bone, pal: headPal(R, hp), palF: headPal(dark(R), hp), ...o }; };
 
 // ------------------------------------------------------------------------------------------------ the poses
 // a value keyed round a cycle: keys [[t, v], ...] with t rising in 0..1, v a number or a list
@@ -144,8 +144,11 @@ const PUP = kind('wh', BE.wolf, { z: 0.66, patch: BE.bear, heads: WHELP, hackle:
   L: { ...LEN, lumbar: 11, chest: 13, ua: 17, fa: 17, th: 13, sh: 16, mt: 10, neck: 6 } });
 const draw = (K) => (k, p) => wolfman(k, K, p);
 const GREY = kind('ly', BE.wolf, { z: 1.09 });
-const OLD = kind('mh', BE.crow, { z: 1.3, si: 2, wide: 1.12, aw: 1.1, neckW: 14.5, tailK: 1.12, tlAdd: [34, -4, -3], MN: ENV.moon, mi: 2, RAG: [Z.rag[0], Z.rag[0], Z.rag[1], Z.rag[2], Z.rag[3]], cuff: ENV.iron,
-  heads: BIG, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[4], lift: 1 } });
+// near black, not navy: the crow grey's neutral darks for his body, the blue-black only in the deepest shadow and as a
+// thin cold rim where the moon catches him
+const NIGHT = [FE.crow[0], BE.crow[1], FE.crow[1], FE.crow[2], BE.crow[4], BE.crow[5]];
+const OLD = kind('mh', NIGHT, { z: 1.3, si: 2, wide: 1.12, aw: 1.1, neckW: 14.5, tailK: 1.12, tlAdd: [34, -4, -3], MN: ENV.moon, mi: 2, cuff: ENV.iron,
+  heads: BIG, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[4], lift: 0 } });
 export const KINDS = {
   lycan: { name: 'Gallowswood Lycan', cell: [224, 176, 96, 152], base: BASE, draw: draw(GREY), anims: () => anims({ base: BASE, z: 1.09, walk: 0.417, run: 2.6, rakeBox: [6, -70, 46, 67], biteBox: [20, -46, 52, 33], airBox: [-3, -58, 49, 49] }) },
   // the old one, black, half again the lycan's weight and a head taller: a silver mane, a torn ear, a scar across an
