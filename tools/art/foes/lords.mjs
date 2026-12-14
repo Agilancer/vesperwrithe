@@ -1,3 +1,4 @@
+import {dressCourt} from './_court.mjs';
 import {dressWharf} from './_wharf.mjs';
 import {ward} from './_ward.mjs';
 import { dressMarket } from './_market.mjs';
@@ -106,6 +107,7 @@ export const DEFS = (() => {
   for (const id of ["chainchampion"]) dressMarket(D[id].look, id);
   for (const id of ["knightcaptain","standardbearer","lich"]) ward(D[id].look,id);
   for (const id of ["skullknight"]) dressWharf(D[id].look,id);
+  for(const id of ['blackknight','duellistduke']) dressCourt(D[id].look,id);
   return D;
 })();
 function mid2(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
