@@ -1,2 +1,21 @@
-// Hand-composed lab rooms (render: node tools/art/arealib/mock.mjs lab out scenes). 640 x 360, floor line y = 296, Straker 64 px. Skeleton only: none composed yet.
-export const SCENES = [];
+// Six hand-composed Alchemist's Laboratory rooms (render: node tools/art/arealib/mock.mjs lab out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+export const SCENES = [
+  { name: 'still_room', wall: 'soot_brick_chalk', floor: 'chalk_circle_slate', ceil: 'sooted_groin_vault', par: [{ k: 'still_hall' }],
+    bg: [{ k: 'copper_cistern', x: 110 }], plats: [{ k: 'copper_bench', run: 4, x: 200, y: 224 }, { k: 'jar_shelf', run: 3, x: 270, y: 168 }],
+    props: [{ k: 'great_still', x: 470, group: 'large' }, { k: 'coal_scuttle', x: 330 }, { k: 'stool_round', x: 60 }, { k: 'bracket_lamp', x: 400 }, { k: 'chain_hook', x: 300, y: 32 }], hero: { x: 290 } },
+  { name: 'athanor_hall', wall: 'firebrick_glaze', floor: 'scorched_hearth_flags', ceil: 'flue_beam_lattice', par: [{ k: 'furnace_row' }],
+    bg: [{ k: 'crucible_forge', x: 150 }], plats: [{ k: 'iron_landing', run: 3, x: 300, y: 224 }, { k: 'apparatus_gantry', run: 4, x: 400, y: 168 }],
+    props: [{ k: 'athanor_tower', x: 540, group: 'large' }, { k: 'coke_basket', x: 250 }, { k: 'tongs_rack', x: 80 }, { k: 'brazier_coals', x: 360 }, { k: 'gauge_wall', x: 440 }], hero: { x: 220 } },
+  { name: 'glassblower', wall: 'bottle_end_glass', floor: 'herringbone_stained_brick', ceil: 'glass_lantern_roof', par: [{ k: 'glassblower_arcade' }],
+    bg: [{ k: 'glass_furnace', x: 450 }], plats: [{ k: 'bench_bottle_rack', run: 4, x: 40, y: 224 }, { k: 'drying_rack', run: 3, x: 190, y: 168 }],
+    props: [{ k: 'glassblower_furnace', x: 400, group: 'large' }, { k: 'glass_heap', x: 230 }, { k: 'demijohn', x: 160 }, { k: 'flask_tub', x: 560 }, { k: 'bellows_hung', x: 150 }, { k: 'tap_basin', x: 590 }], hero: { x: 290 } },
+  { name: 'specimen_cellar', wall: 'salt_bloom_brick', floor: 'wet_lead_sheet', ceil: 'sooted_groin_vault', par: [{ k: 'specimen_cellar' }],
+    bg: [{ k: 'specimen_tank', x: 560 }], plats: [{ k: 'specimen_cage_deck', run: 3, x: 40, y: 216 }, { k: 'vat_gangway', run: 4, x: 110, y: 168 }],
+    props: [{ k: 'homunculus_tank', x: 400, group: 'large' }, { k: 'acid_cask', x: 130 }, { k: 'water_butt', x: 300 }, { k: 'green_puddle', x: 200 }, { k: 'specimen_case', x: 580 }, { k: 'herb_string', x: 300, y: 32 }], hero: { x: 250 } },
+  { name: 'obsidian_cavern', dark: true, wall: 'obsidian_fissures', floor: 'acid_etched_slate', par: [{ k: 'obsidian_cavern' }],
+    bg: [{ k: 'geode_cluster', x: 200 }], plats: [{ k: 'obsidian_outcrop', run: 3, x: 330, y: 216 }, { k: 'crystal_pocket_ledge', run: 3, x: 450, y: 160 }],
+    props: [{ k: 'crystal_plinth', x: 70, group: 'large' }, { k: 'obsidian_altar', x: 530, group: 'large' }, { k: 'sulphur_lumps', x: 400 }, { k: 'shard_mound', x: 160 }, { k: 'crystal_druse', x: 300, y: 32 }], hero: { x: 280 } },
+  { name: 'study_nook', wall: 'oak_wainscot_straps', floor: 'checker_burn_holes', ceil: 'star_chart_vault', par: [{ k: 'study_wall' }],
+    bg: [{ k: 'curio_cabinet', x: 540 }], plats: [{ k: 'wall_bracket_desk', run: 3, x: 60, y: 224 }, { k: 'lead_sheet_shelf', run: 3, x: 240, y: 168 }],
+    props: [{ k: 'desk_lectern', x: 200, group: 'large' }, { k: 'work_chair', x: 330 }, { k: 'hourglass_stand', x: 400 }, { k: 'scorched_book', x: 260 }, { k: 'poster_diagram', x: 130 }, { k: 'lamp_chain', x: 360, y: 32 }], hero: { x: 450 } },
+];
