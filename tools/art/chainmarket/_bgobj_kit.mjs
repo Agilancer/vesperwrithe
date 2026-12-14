@@ -71,17 +71,17 @@ export function doorway(T, cx, yb, o = {}) {
   const w = o.w ?? 42, h = o.h ?? 72, j = o.jamb ?? 7, lint = o.lintel ?? 11, x0 = Math.round(cx - w / 2), x1 = x0 + w, y0 = yb - h, arch = o.head === 'seg', rise = 8, Rr = (w * w / 4 + rise * rise) / (2 * rise), ccy = y0 + Rr;
   const topAt = (x) => (arch ? ccy - Math.sqrt(Math.max(0, Rr * Rr - (x + 0.5 - (x0 + w / 2)) ** 2)) : y0);
   const d = o.d ?? 0, R = o.R ?? LS;
-  if (R === 'wood') { for (let y = y0 - lint; y < yb; y++) for (let x = x0 - j; x < x1 + j; x++) { if (x >= x0 && x < x1 && y >= topAt(x)) continue; T.px(x, y, at(Wd, 2.3 + (x === x1 + j - 1 ? 0.8 : x === x0 - j ? -0.4 : 0) + (y === y0 - lint ? 1 : 0))); } }
+  if (R === 'wood') { for (let y = y0 - lint; y < yb; y++) for (let x = x0 - j; x < x1 + j; x++) { if (x >= x0 && x < x1 && y + 0.5 >= topAt(x)) continue; T.px(x, y, at(Wd, 2.3 + (x === x1 + j - 1 ? 0.8 : x === x0 - j ? -0.4 : 0) + (y === y0 - lint ? 1 : 0))); } }
   else {
-    for (let y = y0 - lint - (arch ? 0 : 0); y < yb; y++) for (let x = x0 - j; x < x1 + j; x++) { if (x >= x0 && x < x1 && y >= topAt(x)) continue; if (y >= y0 + (arch ? rise : 0) && x >= x0 && x < x1) continue;
+    for (let y = y0 - lint - (arch ? 0 : 0); y < yb; y++) for (let x = x0 - j; x < x1 + j; x++) { if (x >= x0 && x < x1 && y + 0.5 >= topAt(x)) continue; if (y >= y0 + (arch ? rise : 0) && x >= x0 && x < x1) continue;
       const inLint = y < y0 + (arch ? rise : 0) && (x >= x0 && x < x1 || y < y0); let t, v;
       if (inLint) { const k = arch ? Math.round(Math.atan2(ccy - y, x + 0.5 - (x0 + w / 2)) * 9 / Math.PI) : Math.floor((x - x0 + j) / ((w + 2 * j) / 3)); const seam = arch ? Math.abs(Math.atan2(ccy - y, x + 0.5 - (x0 + w / 2)) * 9 / Math.PI - k) < 0.12 : ((x - x0 + j) % Math.round((w + 2 * j) / 3) === 0);
         t = 4.4 - d + (y === y0 - lint ? 1.1 : 0) + (x >= x1 ? 0.5 : 0) - (seam ? 1.5 : 0) - (!arch && y === y0 - 1 ? 1.2 : 0); v = (k & 1); if (arch && Math.hypot(x + 0.5 - (x0 + w / 2), y + 0.5 - ccy) < Rr + 1.2) t -= 1.0; }
       else { const row = Math.floor((yb - 1 - y) / 12), ry = (yb - 1 - y) - row * 12, xin = x < x0 ? x0 - 1 - x : x - x1; t = 4.5 - d + (xin === j - 1 ? 0.4 : xin === 0 ? -0.8 : 0) - (ry === 0 ? 1.3 : ry === 11 ? -0.9 : 0) + (x >= x1 ? 0.4 : 0); v = (row & 1) ^ (x < x0 ? 0 : 1); }
       T.px(x, y, lsc(t, v)); } }
   // the dark opening: a shadowed passage, floor line lighter, lit sliver on request
-  for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { if (y < topAt(x)) continue; const q = (yb - y) / h; let c = at(Dp, 0.2 + (1 - q) * 0.2 + (x >= x1 - 3 ? 0.6 : 0)); if (y >= yb - 2) c = at(Dp, 1.6); if (o.lit && x >= x0 + 4 && x < x0 + 7 && y > y0 + 6 && y < yb - 2) c = at(Gd, 1.3 + (x === x0 + 5 ? 0.9 : 0)); T.px(x, y, c); }
-  if (arch) for (let x = x0; x < x1; x++) { const y = Math.ceil(topAt(x)); T.px(x, y - 1, lsc(2.6, 0)); }
+  for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { if (y + 0.5 < topAt(x)) continue; const q = (yb - y) / h; let c = at(Dp, 0.2 + (1 - q) * 0.2 + (x >= x1 - 3 ? 0.6 : 0)); if (y >= yb - 2) c = at(Dp, 1.6); if (o.lit && x >= x0 + 4 && x < x0 + 7 && y > y0 + 6 && y < yb - 2) c = at(Gd, 1.3 + (x === x0 + 5 ? 0.9 : 0)); T.px(x, y, c); }
+  if (arch) for (let x = x0; x < x1; x++) { const y = Math.ceil(topAt(x) - 0.5); T.px(x, y - 1, lsc(2.6, 0)); }
   if (o.stoop !== false) { const sh = o.stoop?.h ?? o.sh ?? 4, sd = o.stoop?.d ?? 12; for (const s of [-1, 1]) { const xa = s < 0 ? x0 - j - sd : x1 + j, xb = xa + sd; slab(T, xa, yb - sh, xb, yb, 3.8 - d, LS, { v: s < 0 ? 0 : 1 }); } }
   T.doors.push({ x0, x1, y0, yb, w, h }); return { x0, x1, y0, yb, jx0: x0 - j, jx1: x1 + j, top: y0 - lint };
 }
@@ -119,7 +119,7 @@ export function win(T, cx, y0, w, h, o = {}) {
   const x0 = Math.round(cx - w / 2), f = o.f ?? 3, d = o.d ?? 0;
   for (let y = y0 - f; y < y0 + h; y++) for (let x = x0 - f; x < x0 + w + f; x++) { const inner = x >= x0 && x < x0 + w && y >= y0; if (inner) continue; const t = 4.5 - d + (y === y0 - f ? 1 : x === x0 + w + f - 1 ? 0.5 : x === x0 - f ? -0.8 : 0); T.px(x, y, lsc(t, (x < x0 ? 0 : 1))); }
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const q = (y - y0) / h; let c;
-    if (o.lit) c = at(Gd, 1.0 + (1 - Math.abs(q - 0.45) * 1.6) * 1.6 - (x === x0 || y === y0 ? 0.6 : 0)); else c = at(Gl, 0.3 + (x === x0 + w - 1 || y === y0 ? 1.1 : 0) + (q > 0.7 ? 0.3 : 0)); T.px(x, y, c); }
+    if (o.lit) c = at(Gd, 1.0 + (1 - Math.abs(q - 0.45) * 1.6) * 1.6 - (x === x0 || y === y0 ? 0.6 : 0) - (o.ld ?? 0)); else c = at(Gl, 0.3 + (x === x0 + w - 1 || y === y0 ? 1.1 : 0) + (q > 0.7 ? 0.3 : 0)); T.px(x, y, c); }
   const mx = x0 + Math.floor(w / 2) - 1; if (o.mull !== false && w >= 20) for (let y = y0; y < y0 + h; y++) { T.px(mx, y, lsc(3.4 - d, 0)); T.px(mx + 1, y, lsc(4.2 - d, 0)); }
   const ty = y0 + Math.round(h * 0.4); if (o.trans !== false && h >= 28) for (let x = x0; x < x0 + w; x++) { T.px(x, ty, lsc(4.2 - d, 0)); T.px(x, ty + 1, lsc(3 - d, 0)); }
   if (o.bars) for (let x = x0 + 1; x < x0 + w - 1; x += 6) for (let y = y0; y < y0 + h; y++) { T.px(x, y, at(Ir, 2.6)); T.px(x + 1, y, at(Ir, 4)); }

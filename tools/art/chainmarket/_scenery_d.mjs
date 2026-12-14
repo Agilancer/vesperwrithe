@@ -40,7 +40,6 @@ const wellHead = () => mk(68, 110, (img) => {
   img.poly([[0, 28], [34, 4], [68, 28]], (x, y) => { const k = (y + (x >> 3)) % 4; return WD[cl(3 + (k === 0 ? -1 : 0) + (x > 34 ? 1 : 0), 0, 5)]; });
   for (let i = 0; i < 36; i++) { img.px(i, 28 - Math.round(i * 24 / 34), WD[5]); img.px(i + 34, 4 + Math.round(i * 24 / 34), WD[5]); }
   box(img, 0, 28, 68, 3, WD, 2, { hi: 1 });
-  for (let j = 14; j < 22; j++) for (let i = -2; i < 2; i++) img.px(34 + i, j, j === 14 ? WD[2] : DP[1]);
   bar(img, 33, 2, 2, 4, 4);
 });
 
@@ -53,9 +52,9 @@ const fountainBowl = () => mk(48, 66, (img) => {
   for (let j = 0; j < 6; j++) { const hw = 8 - j * 0.6, x0 = Math.round(24 - hw), x1 = Math.round(24 + hw); for (let i = x0; i < x1; i++) img.px(i, 14 + j, LM(4 + (j === 0 ? 2 : 0) + (i > 26 ? 1 : 0) - (j > 4 ? 1 : 0), 1)); }
   cylV(img, 22, 20, 4, 12, ST, 4);
   box(img, 22, 5, 4, 10, BZ, 4); box(img, 21, 3, 6, 3, BZ, 5, { hi: 1 }); verd(img, 23, 6, 5);
-  for (let j = 0; j < 4; j++) { img.px(23, 1 + j, GL[4]); img.px(24, 1 + j, GL[3]); }
-  for (const x of [17, 30]) for (let j = 0; j < 12; j++) { img.px(x, 17 + j + (j > 8 ? 0 : 0), GL[3]); img.px(x + 1, 17 + j, GL[2]); }
-  for (const x of [8, 38]) for (let j = 0; j < 4; j++) { img.px(x + (j & 1), 22 + j, GL[2]); }
+  for (let j = 0; j < 4; j++) { img.px(23, 1 + j, MS[2]); img.px(24, 1 + j, WT[3]); }
+  for (const x of [17, 30]) for (let j = 0; j < 12; j++) { img.px(x, 17 + j, MS[2]); img.px(x + 1, 17 + j, WT[3]); }
+  for (const x of [8, 38]) for (let j = 0; j < 4; j++) { img.px(x + (j & 1), 22 + j, WT[3]); }
 });
 
 const hitchingRail = () => mk(70, 46, (img) => {

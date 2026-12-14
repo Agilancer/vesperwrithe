@@ -66,8 +66,8 @@ const wellFountain = () => mk(216, 126, (img) => {
   for (let j = 0; j < 26; j++) { const hw = 3 + (j < 4 ? 0 : 0); for (let i = cx - hw; i < cx + hw; i++) { const u = (i + 0.5 - (cx - hw)) / (2 * hw); img.px(i, FY - 38 - 26 + j + 0, LM(4 + cylTone(u), 0)); } }
   for (let j = 0; j < 7; j++) { const hw = 14 - j * 1.4, x0 = Math.round(cx - hw), x1 = Math.round(cx + hw); for (let i = x0; i < x1; i++) img.px(i, FY - 70 + j, LM(4 + (j === 0 ? 2 : 0) + (i > cx + 4 ? 1 : 0) - (j > 5 ? 1 : 0), 1)); } for (let i = cx - 14; i < cx + 14; i++) img.px(i, FY - 70, ST[6]);
   box(img, cx - 2, FY - 86, 5, 16, BZ, 4); box(img, cx - 4, FY - 89, 9, 4, BZ, 5, { hi: 1 }); verd(img, cx, FY - 84, 6);
-  for (let j = 0; j < 8; j++) { img.px(cx - 1, FY - 100 + j, GL[4]); img.px(cx, FY - 100 + j, GL[3]); } for (const dx of [-13, 12]) for (let j = 0; j < 30; j++) { img.px(cx + dx, FY - 66 + j, GL[3]); img.px(cx + dx + 1, FY - 66 + j, GL[2]); }
-  for (const dx of [-30, 29]) for (let j = 0; j < 4; j++) img.px(cx + dx + (j & 1), FY - 38 + j, GL[2]);
+  for (let j = 0; j < 8; j++) { img.px(cx - 1, FY - 100 + j, MS[2]); img.px(cx, FY - 100 + j, WT[3]); } for (const dx of [-13, 12]) for (let j = 0; j < 30; j++) { img.px(cx + dx, FY - 66 + j, MS[2]); img.px(cx + dx + 1, FY - 66 + j, WT[3]); }
+  for (const dx of [-30, 29]) for (let j = 0; j < 4; j++) img.px(cx + dx + (j & 1), FY - 38 + j, WT[3]);
   // a short stone trough with a green waterline at the right end
   void 0;
 });

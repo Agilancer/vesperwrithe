@@ -94,8 +94,8 @@ const curfewBell = () => { const fl = []; const img = mk(156, 156, (img) => {
   for (let i = 62; i < 95; i++) if (img.a(i, 58)) img.px(i, 58, BZ[3]); for (let i = 66; i < 91; i += 5) { img.px(i, 60, BZ[5]); img.px(i + 1, 60, BZ[4]); }
   verd(img, 75, 34, 8); verd(img, 82, 40, 6); verd(img, 70, 50, 9);
   // the ringing wheel: a half-wheel of oak at the headstock end, the rope in its groove falling to a cleat on the right post, tied off in a neat coil
-  wheel(img, 108, 42, 14, { rt: 3, n: 8, rot: 0.2 }); for (let j = 0; j < 22; j++) { img.px(121 + 0, 42 + j, BK[3]); img.px(122, 42 + j, BK[2]); }
-  box(img, 120, 66, 10, 3, I, 4, { hi: 1 }); for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const d = Math.hypot(i - 4, j - 4); if (d < 4.4 && d > 2) img.px(119 + i, 63 + j - 2, BK[2 + ((i + j) % 3 ? 1 : 0)]); }
+  wheel(img, 108, 42, 14, { rt: 3, n: 8, rot: 0.2 }); for (let j = 0; j < 12; j++) { img.px(121, 42 + j, BK[3]); img.px(122, 42 + j, BK[2]); }
+  for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const d = Math.hypot(i - 4, j - 4); if (d < 4.4 && d > 2) img.px(119 + i, 52 + j, BK[2 + ((i + j) % 3 ? 1 : 0)]); } box(img, 119, 61, 11, 3, I, 4, { hi: 1 });
   // a bench between the posts, 20 high, with a lit lamp on an arm from the left post (flame about 96)
   box(img, 42, 136, 66, 5, WD, 4, { hi: 2 }); for (const x of [46, 100]) box(img, x, 141, 5, 15, WD, 3); box(img, 46, 148, 58, 3, WD, 2); for (const x of [50, 62, 74, 86]) img.px(x, 138, WD[2]);
   box(img, 37, 44, 4, 6, I, 3, { hi: 1 }); rod(img, 37, 46, 50, 46, I, 3, 2); rod(img, 37, 54, 47, 47, I, 3, 1); fl.push(lamp(img, 52, 47, 10, 17));
