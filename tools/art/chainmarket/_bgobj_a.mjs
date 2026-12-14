@@ -60,7 +60,7 @@ export function moneyChanger() { return mk(260, 276, (T, W, H) => { const yb = H
 export function pawnbroker() { return mk(300, 284, (T, W, H) => { const yb = H - 1, x0 = 30, x1 = 222, cxd = 78;
   const g = shell(T, x0, x1, yb, { seed: 9, roof: 'hip', h: 44, chim: [x1 - 28, 26] });
   for (const dx of [x0 + 44, x1 - 44]) dormer(T, dx, g.top - 4, 24, 34);
-  doorway(T, cxd, yb, { head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12], [x0 + 100, x0 + 124], [x1 - 66, x1 - 8]]);
+  doorway(T, cxd, yb, { head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12], [x1 - 66, x1 - 8]]);
   hatch(T, x0 + 104, yb - 66, 22, 30);
   bulkhead(T, x1 - 66, x1 - 8, yb, 32, { pw: 15 }); shopWin(T, x1 - 66, yb - 32, 58, 38, { bars: true, goods: 'locks', goods2: 'ironware', seed: 4, lamp: 0.7 });
   const bx = x1 + 1, by = yb - 92 - 24 - 10; signArm(T, bx, by, 1, 36); for (const [dx, dy] of [[14, 6], [28, 6], [21, 17]]) { T.rect(bx + dx, by + 2, 1, dy - 3, at(Ir, 3)); ball(T, bx + dx, by + dy + 4, 5.5, Bz, 3.6, { verd: true }); }

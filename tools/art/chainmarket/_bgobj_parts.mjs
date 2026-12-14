@@ -97,3 +97,20 @@ export function hatch(T, x0, y0, w, h) { slab(T, x0 - 3, y0 - 3, x0 + w + 3, y0 
 // a stone dormer on a slate roof: face with a small barred window and a cap of slate (gable seen square); cx centre, yb the roof band's foot of the dormer
 export function dormer(T, cx, yb, w = 24, h = 34) { const x0 = Math.round(cx - w / 2); ashlar(T, x0, yb - h, x0 + w, yb, { t: 3.8, ch: 8, bw: 12, ref: yb, seed: 12 }); win(T, cx, yb - h + 8, 10, 14, { bars: true, mull: false, trans: false, f: 2 });
   T.poly([[x0 - 3, yb - h], [cx, yb - h - 12], [x0 + w + 3, yb - h]], (x, y) => at(Dp, 2.6 + (x > cx ? 0.8 : -0.2) + (((yb - h - y) % 4 === 0) ? -0.5 : 0))); }
+
+// a stall: counter (top at 36), timber posts to 106, a canvas awning ending at 92, a back rail; x0..x1 the counter run. goods: 'cloth' | 'ironware' | 'herbs' | 'rope'. returns nothing
+export function stall(T, x0, x1, yb, o = {}) { const pw = 8;
+  // back shelf board with goods, in shadow behind the counter
+  for (let y = yb - 92; y < yb - 36; y++) for (let x = x0 + 8; x < x1 - 8; x++) T.px(x, y, at(Dp, 1.2 + (y - (yb - 92)) / 70 * 0.6));
+  if (o.goods === 'cloth') { for (let k = 0; k < 4; k++) { const [R, t] = [[Sk, 3.6], [Gr, 3.2], [Cp, 1.7], [Wx, 0.9]][(k + (o.seed ?? 0)) % 4]; for (let i = 0; i < 3; i++) { const yy = yb - 80 + i * 12, xx = x0 + 12 + k * ((x1 - x0 - 36) / 4); slab(T, xx, yy, xx + (x1 - x0 - 40) / 4 - 2, yy + 10, t, R); T.rect(xx + 2, yy + 4, (x1 - x0 - 40) / 4 - 6, 1, at(R, t - 0.7)); } } }
+  else if (o.goods === 'ironware') { for (let k = 0; k < 3; k++) beam(T, x0 + 10, yb - 78 + k * 14, x1 - 10, yb - 75 + k * 14, 2.4, Wd); goods(T, 'ironware', x0 + 10, yb - 92, x1 - 10, yb - 75, 3); goods(T, 'tools', x0 + 10, yb - 75 + 0, x1 - 10, yb - 62, 2); goods(T, 'locks', x0 + 10, yb - 62, x1 - 10, yb - 47, 4); }
+  else if (o.goods === 'rope') { for (let k = 0; k < 3; k++) { const xx = x0 + 14 + k * ((x1 - x0 - 30) / 3); goods(T, 'rope', xx, yb - 80, xx + (x1 - x0 - 30) / 3 - 2, yb - 40, 3 + k); } }
+  else { for (let k = 0; k < 4; k++) { const xx = x0 + 12 + k * ((x1 - x0 - 36) / 4); goods(T, 'jars', xx, yb - 80, xx + (x1 - x0 - 36) / 4 - 2, yb - 55, k + (o.seed ?? 0)); beam(T, xx - 2, yb - 55, xx + (x1 - x0 - 36) / 4, yb - 52, 2.4, Wd); } }
+  // posts, counter, awning
+  post(T, x0, yb - 106, yb, pw, 2.6); post(T, x1 - pw, yb - 106, yb, pw, 2.6);
+  counter(T, x0 + 2, x1 - 2, yb, 36);
+  if (o.goods === 'cloth') for (let k = 0; k < 2; k++) slab(T, x0 + 22 + k * 40, yb - 46, x0 + 22 + k * 40 + 30, yb - 36, [Sk, Gr][k] === Sk ? 3.6 : 3.2, [Sk, Gr][k]);
+  if (o.goods === 'ironware') { for (let k = 0; k < 4; k++) { const hx = x0 + 24 + k * 22; for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) T.px(hx + i, yb - 44 + j, at(Ir, 2.4 + (j === 0 ? 1.4 : 0) + (i > 6 ? 1 : 0))); } }
+  if (o.goods === 'herbs') { for (let k = 0; k < 3; k++) basket(T, x0 + 26 + k * 28, yb - 36, 18, 12); }
+  awning(T, x0 - 4, x1 + 4, yb, { a: o.a ?? 'indigo', b: o.b ?? 'linen', vb: 92, d: 16, sw: 6, noShadow: true });
+}
