@@ -1,2 +1,21 @@
-// Hand-composed aqueduct rooms (render: node tools/art/arealib/mock.mjs aqueduct out scenes). 640 x 360, floor line y = 296, Straker 64 px. Skeleton only: none composed yet.
-export const SCENES = [];
+// Six hand-composed Aqueduct rooms (render: node tools/art/arealib/mock.mjs aqueduct out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+export const SCENES = [
+  { name: 'arcade_channel', wall: 'tide_ashlar', floor: 'channel_flags_trough', ceil: 'vault_ribs_drip', par: [{ k: 'arcade_channel' }],
+    bg: [{ k: 'pier_springer', x: 90 }], plats: [{ k: 'mossy_corbel', run: 4, x: 40, y: 224 }, { k: 'arch_ledge', run: 3, x: 160, y: 168 }],
+    props: [{ k: 'three_thread_arch', x: 480, group: 'large' }, { k: 'bulrush_stand', x: 330 }, { k: 'driftwood_log', x: 120 }, { k: 'weeping_crack', x: 380, lift: 64 }, { k: 'hurricane_lamp', x: 250, y: 32 }], hero: { x: 270 } },
+  { name: 'sluice_room', wall: 'sluice_planking', floor: 'rusted_grating_water', ceil: 'timber_beam_deck', par: [{ k: 'sluice_wall' }],
+    bg: [], plats: [{ k: 'sluice_head', run: 3, x: 350, y: 224 }, { k: 'windlass_deck', run: 4, x: 460, y: 168 }],
+    props: [{ k: 'great_sluice', x: 150, group: 'large' }, { k: 'valve_wheel_wall', x: 290 }, { k: 'sandbag_stack', x: 400 }, { k: 'coiled_rope', x: 570 }, { k: 'pulley_block', x: 330, y: 32 }], hero: { x: 230 } },
+  { name: 'waterwheel_race', wall: 'mossy_rubble', floor: 'slime_cobbles', ceil: 'brick_barrel_seep', par: [{ k: 'mill_race' }],
+    bg: [], plats: [{ k: 'plank_walk', run: 4, x: 40, y: 224 }, { k: 'lock_beam', run: 3, x: 190, y: 168 }],
+    props: [{ k: 'waterwheel_race', x: 460, group: 'large' }, { k: 'wooden_bucket', x: 350 }, { k: 'crab_pot', x: 130 }, { k: 'crank_gearbox', x: 230 }, { k: 'net_hang', x: 360, y: 32 }, { k: 'moss_cobble', x: 220 }], hero: { x: 290 } },
+  { name: 'lock_chamber', wall: 'barnacle_stone', floor: 'stepping_stones', ceil: 'lime_stalactite_crust', par: [{ k: 'lock_chamber' }],
+    bg: [], plats: [{ k: 'pier_cap', run: 3, x: 480, y: 224 }, { k: 'weir_crest', run: 3, x: 560, y: 168 }],
+    props: [{ k: 'lock_gates', x: 300, group: 'large' }, { k: 'mooring_stub', x: 100 }, { k: 'tide_scale_board', x: 80 }, { k: 'cleat_rail', x: 440 }, { k: 'puddle_flat', x: 170 }, { k: 'dripstone_cluster', x: 220, y: 32 }], hero: { x: 150 } },
+  { name: 'drowned_culvert', dark: true, wall: 'tufa_pitted', floor: 'silt_pebble_bed', ceil: 'root_pierced_vault', par: [{ k: 'culvert_pipes' }],
+    bg: [{ k: 'culvert_mouth', x: 140 }], plats: [{ k: 'hung_grating', run: 3, x: 330, y: 224 }, { k: 'lashed_poles', run: 3, x: 440, y: 168 }],
+    props: [{ k: 'derelict_barge', x: 520, group: 'large' }, { k: 'drowned_barrel', x: 70 }, { k: 'lily_pool', x: 230 }, { k: 'root_hang_ceil', x: 290, y: 32 }, { k: 'snail_shells', x: 380 }], hero: { x: 270 } },
+  { name: 'pump_cistern', wall: 'lime_travertine', floor: 'drain_slot_slabs', ceil: 'girder_jack_arches', par: [{ k: 'cistern_hall' }],
+    bg: [], plats: [{ k: 'cistern_rim', run: 4, x: 340, y: 224 }, { k: 'pump_top', run: 3, x: 470, y: 168 }],
+    props: [{ k: 'pump_engine', x: 140, group: 'large' }, { k: 'lead_pipe_run', x: 250 }, { k: 'valve_stub', x: 400 }, { k: 'bailiff_stool', x: 230 }, { k: 'hurricane_lamp', x: 420, y: 32 }, { k: 'clay_pipe_stack', x: 590 }], hero: { x: 300 } },
+];
