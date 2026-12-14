@@ -153,3 +153,34 @@ node tools/check_enemy_art.mjs 34eadb49b406ee134d0fd96d53a21d33d60aaf32 knightca
 ```
 
 Resume after the Ossuary Guard in boneyards_3. Recheck the remaining Bone Yards and the Drowned Wharf against the current room data.
+
+## Bone Yards to Mages’ Rise · encounters 51–60 · 14 December 2026
+
+Follow the remaining Bone Yards slots after boneyards_3, then the Drowned Wharf, Tanners’ Steps and Mages’ Rise. Keep district order as a tie-breaker for branches. The Skull Knight is a regular spawn in the lords family.
+
+| # | Room / x | Name | Kind | Family and design cue |
+|---|---|---|---|---|
+| 51 | boneyards_5 / 214 | Skull Knight | `skullknight` | lords · horned bone helm and skull pauldron |
+| 52 | wharf_2 / 271 | Drowned | `drowned` | citydead · trailing weed, waterlogged face and exposed ribs |
+| 53 | wharf_3 / 453 | Sluice Guard | `sluiceguard` | soldiery · green scarf and steel brim |
+| 54 | wharf_5 / 185 | Rime Magus | `rimemagus` | magi · ice crown and frost embroidery |
+| 55 | tanners_2 / 195 | Blood Acolyte | `bloodacolyte` | magi · pointed crimson hood and lit casting sleeve |
+| 56 | tanners_2 / 1402 | Plague-dead | `plaguedead` | citydead · asymmetric swellings and ragged jaw |
+| 57 | tanners_4 / 824 | Garrotter | `garrotter` | cutpurses · crooked hood and crossed leather straps |
+| 58 | magesrise_2 / 480 | Blind Augur | `blindaugur` | magi · knotted blindfold and ochre robes |
+| 59 | magesrise_3 / 461 | Ward-weaver | `wardweaver` | magi · curved mantle and hand-centred sparks |
+| 60 | magesrise_4 / 271 | Rise Warden | `risewarden` | soldiery · royal blue visor crest and fletching |
+
+### Painting related enemies without losing their identities
+
+See `tools/art/foes/_wharf.mjs`. Each entry combines two master ramps with a grid anchored to the solved neck. Add only selected looks in each family. Keep the old under, mid and over callbacks. Attach hanging layers to the far shoulder and hip, align the face after applying nod offsets, and attach the sleeve and magical details to the solved near arm. Leave the original gameplay markers and timing intact. Check the five families together after rebaking, especially effects layered over the hand.
+
+Review one found the Acolyte's collar and casting arm merging. A darker far shoulder and a narrow highlight from elbow to wrist separate them. The shared prone shape also lost the red hood, so the fallen pose now has its own horizontal hood and face opening. Check the last opaque pose before dissolve. The Augur's blindfold needed a dark band and visible knot. The Ward-weaver initially resembled the earlier Blinker. Swap tall points for a curved mantle and move the sparks from the head to the casting fist. Compare the ward and attack frames to confirm that the existing ring and spell remain legible.
+
+Both critics approved round two. Baseline PNGs and atlas metadata matched main. The regression check covered 52 clips, 298 entries and 1,245 unaffected frame keys. The reviews used staged baked playback. Live gameplay remains untested.
+
+```sh
+node tools/check_enemy_art.mjs c0ccf60a5f9458ad1c42d9c660c78ffc90d36f86 skullknight drowned sluiceguard rimemagus bloodacolyte plaguedead garrotter blindaugur wardweaver risewarden
+```
+
+Resume after the Rise Warden in magesrise_4. Check remaining Mages’ Rise rooms before moving on to Dukes’ Row.

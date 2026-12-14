@@ -1,3 +1,4 @@
+import {dressWharf} from './_wharf.mjs';
 import {ward,graveMask} from './_ward.mjs';
 import { dressMarket } from './_market.mjs';
 // The dead of Phobos (atlas foe_citydead; behaviour src/foes/citydead.js): the risen of the Bone Yards and the Cinder
@@ -98,6 +99,7 @@ export const DEFS = (() => {
   D.gravehound = hound();
   for (const id of ["ashrisen"]) dressMarket(D[id].look, id);
   for (const id of ["hanged"]) ward(D[id].look,id);
+  for (const id of ["drowned","plaguedead"]) dressWharf(D[id].look,id);
   return D;
 })();
 
