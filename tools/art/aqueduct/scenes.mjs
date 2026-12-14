@@ -1,7 +1,7 @@
 // Six hand-composed Aqueduct rooms (render: node tools/art/arealib/mock.mjs aqueduct out scenes). 640 x 360, floor line y = 296, Straker 64 px.
 export const SCENES = [
   { name: 'arcade_channel', wall: 'tide_ashlar', floor: 'channel_flags_trough', ceil: 'vault_ribs_drip', par: [{ k: 'arcade_channel' }],
-    bg: [{ k: 'pier_springer', x: 90 }], plats: [{ k: 'mossy_corbel', run: 4, x: 40, y: 224 }, { k: 'arch_ledge', run: 3, x: 160, y: 168 }],
+    bg: [{ k: 'pier_springer', x: 90 }], plats: [{ k: 'mossy_corbel', run: 4, x: 40, y: 224 }, { k: 'sluice_sill', run: 3, x: 160, y: 168 }],
     props: [{ k: 'three_thread_arch', x: 480, group: 'large' }, { k: 'bulrush_stand', x: 330 }, { k: 'driftwood_log', x: 120 }, { k: 'weeping_crack', x: 380, lift: 64 }, { k: 'hurricane_lamp', x: 250, y: 32 }], hero: { x: 270 } },
   { name: 'sluice_room', wall: 'sluice_planking', floor: 'rusted_grating_water', ceil: 'timber_beam_deck', par: [{ k: 'sluice_wall' }],
     bg: [], plats: [{ k: 'sluice_head', run: 3, x: 350, y: 224 }, { k: 'windlass_deck', run: 4, x: 460, y: 168 }],

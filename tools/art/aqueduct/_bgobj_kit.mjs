@@ -38,3 +38,10 @@ export function wheelR(T, cx, cy, r, o = {}) { const n = o.n || 12, ph = o.ph ??
   ringT(T, cx, cy, 0, o.hub ?? 9, o.R || Wd, (o.b ?? 2.4) + 0.4); ringT(T, cx, cy, (o.hub ?? 9) - 3, o.hub ?? 9, Ir, 3.2); ringT(T, cx, cy, 0, 4, Ir, 4); }
 // moss, lime and weed helpers named for objects: weed fronds growing up from y
 export function weedUp(T, x, yb, h, sd = 1) { for (let j = 0; j < h; j++) { const sw = Math.round(Math.sin(j * 0.3 + sd) * 2); T.px(x + sw, yb - j, at(Lf, 1 + j / h * 2)); T.px(x + sw + 1, yb - j, at(Gr, 1 + j / h * 1.4)); } }
+
+// a stone basin round banded water: side walls (o.l, o.r) and a front lip along the foot, so the water sits in something
+export function basin(T, x0, x1, ytop, o = {}) { const F = T.h - 1, lip = o.lip ?? 9;
+  waterR(T, x0, ytop, x1, F - lip + 1, { seed: o.seed ?? 5 });
+  if (o.l !== false) stoneR(T, x0 - 10, ytop - 8, x0 + 2, T.h, 3.0, { seed: 31, bh: 8, bw: 12 });
+  if (o.r !== false) stoneR(T, x1 - 2, ytop - 8, x1 + 10, T.h, 3.3, { seed: 32, bh: 8, bw: 12 });
+  for (let y = F - lip + 1; y <= F; y++) for (let x = x0 - (o.l !== false ? 10 : 0); x < x1 + (o.r !== false ? 10 : 0); x++) T.px(x, y, at(St, y === F - lip + 1 ? 5.4 : y === F ? 1.4 : 3.4 + (x % 28 === 0 ? -1.4 : 0) + (x > x1 - 14 ? 0.5 : 0))); }

@@ -1,5 +1,5 @@
 // Aqueduct bgobj, batch D: sunken gate, tide gauge, lead pipe stack, moss boulder, broken span, capstan.
-import { Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Mb, Cl, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Fl, Ea, E } from './_bgobj_kit.mjs';
+import { basin, Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Mb, Cl, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Fl, Ea, E } from './_bgobj_kit.mjs';
 
 // a sunken gate (292 x 176): a timber gate leaf tipped out of its stone slot, one corner in the silt, weed on it, the water at its middle
 function sunkenGate() {

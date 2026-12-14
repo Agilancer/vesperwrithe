@@ -1,5 +1,5 @@
 // Aqueduct bgobj, batch C: mill-race chute, standpipe tower, mooring quay, eel racks, free arch with threads, lime stalagmites, barnacled column, lantern post.
-import { Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Mb, Cl, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Fl, Ea, E } from './_bgobj_kit.mjs';
+import { basin, Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Mb, Cl, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Fl, Ea, E } from './_bgobj_kit.mjs';
 
 // a mill-race chute (300 x 196): a plank launder falling in a slope on oak trestles from a sluice head at the left, its lip throwing the water out in a clean thread into a stone-paved pool
 function chute() {

@@ -1,18 +1,18 @@
-// The Aqueduct's ledges, part A (10 standing, in cut stone): arch_ledge | spillway_lip | pier_cap | mooring_ring_ledge | mossy_corbel | keystone_bracket | weir_crest | lime_shelf | buttress_step | broken_haunch
+// The Aqueduct's ledges, part A (10 standing, in cut stone): sluice_sill | spillway_lip | pier_cap | mooring_ring_ledge | mossy_corbel | keystone_bracket | weir_crest | lime_shelf | buttress_step | broken_haunch
 import { mk, slab, fillR, rc, gl, idx, hash, ST, DP, WT, MS, IC, GR, WX, MB, IR, RU, TOPS, joint, wband, bolt, moss, drip, cylH } from './_plats_kit.mjs';
 const OL = ST[0];
 export function partA() {
   const K = [];
-  // 1. a slab carried on a run of round arches: ring of wedge stones, a dark opening, the water showing at its foot
-  K.push(mk('arch_ledge', 'Stone ledge on a run of arches', 26, OL, (img, n, W, T) => {
+  // 1. a sluice sill: a stone sill over a face of ashlar, a vertical gate slot cut in every tile with an iron slide lowered part way into it by its lifting lugs
+  K.push(mk('sluice_sill', 'Sluice sill with a gate slot and slide', 26, OL, (img, n, W, T) => {
     slab(img, n, TOPS, ST, joint);
-    T((x0, role, t) => { for (let y = 5; y < 26; y++) for (let x = 0; x < 16; x++) { const dx = x + 0.5 - 8, dy = y + 0.5 - 15, up = dy <= 0, r = Math.hypot(dx, dy), inO = (up ? r < 5 : Math.abs(dx) < 5), ring = !inO && (up ? r < 7.2 : Math.abs(dx) < 7.2);
-        let c;
-        if (inO) c = y >= 22 ? (y === 22 ? IC[3] : idx(WT, y % 2 ? 2 : 1)) : idx(DP, x > 9 ? 1.6 : 0.8);
-        else if (ring) { const a = Math.atan2(-dy, dx), q = up ? Math.floor((a / Math.PI) * 6) : -1, edge = up ? Math.abs(((a / Math.PI) * 6) % 1) < 0.12 : y % 6 === 5; c = edge ? ST[1] : idx(ST, 4.6 + (dx > 0 ? 0.8 : -0.3) + (q % 2 ? 0.3 : 0) + (up && r > 6.4 ? 0.6 : 0)); }
-        else { const j = (y - 5) % 7, lx = (x + (((y - 5) / 7 | 0) + t) % 2 * 6) % 12; c = idx(ST, j === 6 || lx === 11 ? 1.2 : 3.6 + (j === 0 ? 0.6 : 0) + (x > 12 ? 0.3 : 0)); }
-        img.px(x0 + x, y, c); } });
-    for (let x = 0; x < W; x += 16) { img.px(x + 7, 22, IC[4]); img.px(x + 8, 22, IC[4]); }
+    T((x0, role, t) => { for (let y = 5; y < 26; y++) for (let x = 0; x < 16; x++) { const j = (y - 5) % 7, lx = (x + (((y - 5) / 7 | 0) + t) % 2 * 8) % 16;
+        let c = idx(ST, j === 6 || lx === 15 ? 1.2 : 3.8 + (j === 0 ? 0.6 : 0) + (x > 12 ? 0.4 : 0));
+        if (x >= 4 && x < 12) { c = idx(ST, x === 4 || x === 5 ? 5 : x === 11 ? 1.6 : 4.2) ; if (x >= 6 && x < 10) c = y >= 22 ? (y === 22 ? IC[3] : idx(WT, y % 2 ? 2 : 1)) : idx(DP, x === 6 ? 0.2 : 0.8); }
+        img.px(x0 + x, y, c); }
+      rc(img, x0 + 5, 5, 6, 13, (i, j) => idx(IR, j === 0 ? 4.8 : j === 12 ? 1 : i === 5 ? 4.2 : i === 0 ? 1.6 : 3)); rc(img, x0 + 6, 3 + 2, 4, 1, IR[5]);
+      bolt(img, x0 + 6, 8, IR, 4.4); bolt(img, x0 + 6, 13, IR, 4.4);
+      for (let j = 0; j < 5; j++) img.px(x0 + 8, 18 + j, j < 2 ? IC[2] : IC[3]); });
   }));
   // 2. the lip of a spillway trough: stone, with iron caps closing its ends, a weep of lime and weed under the spill
   K.push(mk('spillway_lip', 'Spillway trough lip with iron end caps', 17, OL, (img, n, W, T) => {
@@ -71,7 +71,7 @@ export function partA() {
   K.push(mk('lime_shelf', 'Rock shelf bearded with lime', 24, OL, (img, n, W, T) => {
     slab(img, n, [5.6, 5, 4.2, 3.4, 2.6], ST, joint);
     T((x0, role, t) => { for (let x = 0; x < 16; x++) { const d = 4 + Math.round(1.6 * Math.sin(((x + t * 5) / 7) * 2)); for (let y = 5; y < 5 + d; y++) img.px(x0 + x, y, idx(WX, y === 5 ? 1.2 : y > 4 + d - 2 ? 0.2 : 1 + (x > 11 ? 0.6 : 0) + (y % 3 === 0 ? 0.4 : 0))); }
-      for (const [dx, L] of [[2, 6 + (t % 3) * 2], [6, 12 - (t % 2) * 5], [10, 7 + ((t + 1) % 3) * 3], [13, 4]]) for (let j = 0; j < L; j++) { const hw = Math.max(0, Math.round((dx % 4 === 2 ? 1.6 : 1) * (1 - j / L))); for (let i = -hw; i <= hw; i++) img.px(x0 + dx + i, 9 + j, i > 0 ? WX[2] : i < 0 ? WX[0] : WX[1]); } });
+      for (const [dx, h] of [[2, 3 + (t % 2)], [7, 4 - (t % 2)], [12, 3 + ((t + 1) % 2)]]) for (let j = 0; j < h; j++) { const hw = j < h - 1 ? 2 : 1; for (let i = -hw; i <= hw; i++) img.px(x0 + dx + i, 9 + j, i > 0 ? WX[2] : i < 0 ? WX[0] : WX[1]); } });
   }));
   // 9. a buttress seen in profile: two faces of coursed ashlar joined by a sloped set-off, tide-stained at the foot
   K.push(mk('buttress_step', 'Buttress with a sloped set-off', 34, OL, (img, n, W, T) => {
@@ -89,6 +89,7 @@ export function partA() {
       for (let y = 5; y < 14; y++) for (let x = 0; x < 16; x++) { const cut = brk && x > 9 - ((y * 5 + t) % 4) - (y > 9 ? 2 : 0); if (cut) continue; const bw = 8, lx = (x + (t % 2) * 3) % bw, j = y - 5;
           img.px(x0 + x, y, idx(ST, lx === 7 || j === 8 ? 1.2 : 4.4 + (j === 0 ? 0.6 : 0) + (lx === 6 ? 0.8 : 0) + (((x + (t % 2) * 3) / bw | 0) % 2 ? 0.5 : -0.2))); }
       if (brk) for (let y = 7; y < 20; y++) for (let x = 7; x < 16; x++) { const edge = 10 - ((y * 5 + t) % 4) - (y > 9 ? 2 : 0) + (y - 8) * 0.0; const lim = 9 - Math.floor((y - 7) * 0.7); if (x < lim + 2 && x > lim - 3 && y > 11 && hash(x, y, 3) < 0.42) img.px(x0 + x, y, idx(ST, 2.4 + (hash(x, y, 4) > 0.5 ? 1 : 0))); }
+      for (let y = 14; y < 19; y++) for (let x = 0; x < 16; x++) { if (brk && x > 6) continue; const lx = (x + t * 5) % 8; img.px(x0 + x, y, idx(ST, y === 18 || lx === 7 ? 1.2 : 3.6 + (y === 14 ? 0.8 : 0) + (lx === 6 ? 0.5 : 0))); }
       if (role === 'w' || role === 's') for (let y = 5; y < 29; y++) for (let x = 0; x < 6; x++) img.px(x0 + x, y, idx(ST, y > 27 ? 1.2 : 4.2 + (x === 5 ? 0.8 : x === 0 ? -0.6 : 0) + ((y - 5) % 8 === 7 ? -2.6 : 0) + (y === 5 ? 0.6 : 0))); });
   }));
   return K;

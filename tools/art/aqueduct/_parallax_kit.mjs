@@ -45,7 +45,7 @@ export function weep(T, x, y0, y1, o = {}) {
 // voussoir arch: hole painted by fill(x, y, dx, dy); ring t thick of wedge stones; jambs in courses. yb = springing line, y1 = bottom of the jamb.
 export function archHole(T, cx, yb, hw, y1, fill, o = {}) {
   const t = o.t ?? 8, n = o.n ?? 11, b = o.b ?? 3.6, rise = o.rise ?? hw, R = o.R || St, ytop = Math.floor(yb - rise - t - 1);
-  const inn = (dx, dy, e) => { const a = hw + e; if (Math.abs(dx) >= a) return false; if (dy >= 0) return true; return Math.hypot(dx, dy * a / (rise + e)) < a; };
+  const inn = (dx, dy, e) => { const a = hw + e; if (Math.abs(dx) >= a) return false; if (dy >= 0) return true; if (o.pointed) { const ee = -dy / (rise + e); return ee <= 1 && Math.abs(dx) < a * (1 - Math.pow(ee, 1.9)); } return Math.hypot(dx, dy * a / (rise + e)) < a; };
   for (let y = ytop; y < y1; y++) for (let x = Math.floor(cx - hw - t - 1); x <= Math.ceil(cx + hw + t); x++) {
     const dx = x + 0.5 - cx, dy = y + 0.5 - yb;
     if (inn(dx, dy, 0)) { T.px(x, y, fill(x, y, dx, dy)); continue; }

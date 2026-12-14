@@ -1,5 +1,5 @@
 // Aqueduct large B: the waterwheel in its race, the pump-house beam engine, the river-god fountain, the lock gates.
-import { Img, Shape, render, idx, hash, cylTone, E, cy, ba, bx, St, DP, GR, LF, WA, IC, MS, WD, BK, I, RS, DT, RG, GB, MB, WX, BZ, VG, FL, HR, dn, up, ashlar, moss, mossBlob, bead, thread, water, tide, lime, rust, rod, ringF, rivets, postV, beamH, oak, chainV, cord, done, archWall, rack, pool, brace, wheel } from './_large_kit.mjs';
+import { Img, Shape, render, idx, hash, cylTone, E, cy, ba, bx, St, DP, GR, LF, WA, IC, MS, WD, BK, I, RS, DT, RG, GB, MB, WX, BZ, VG, FL, HR, dn, up, ashlar, moss, mossBlob, bead, thread, water, tide, lime, rust, rod, ringF, rivets, postV, beamH, oak, chainV, cord, done, archWall, rack, pool, brace, wheel, godFace } from './_large_kit.mjs';
 
 function waterwheel() { const W = 176, H = 138, img = new Img(W, H), cx = 98, cy0 = 70, r1 = 40;
   // the pit: dark wall in courses, stone piers either side
@@ -69,12 +69,9 @@ function riverGodFountain() { const W = 124, H = 120, img = new Img(W, H);
   for (let k = 0; k < 5; k++) { const x = 55 + k * 3; for (let j = 0; j < 5 + (k % 2) * 2; j++) { img.px(x, 4 - j, St[k > 2 ? 6 : 5]); img.px(x + 1, 4 - j, St[3]); } }
   for (let x = 53; x < 71; x++) { img.px(x, 4, St[6]); img.px(x, 5, St[5]); img.px(x, 6, St[3]); }
   for (let y = 6; y < 22; y++) for (const [x0, x1] of [[52, 55], [69, 72]]) for (let x = x0; x < x1; x++) if (img.a(x, y)) img.px(x, y, (y + x) % 4 < 2 ? St[5] : St[3]);
-  for (const x of [57, 64]) { for (let i = 0; i < 5; i++) img.px(x + i - 1, 12, St[2]); for (let i = 0; i < 4; i++) img.px(x + i, 11, St[6]); }
-  for (const x of [57, 64]) { for (let i = 0; i < 4; i++) { img.px(x + i, 13, DP[0]); img.px(x + i, 14, DP[1]); } img.px(x + 1, 15, St[3]); }
-  for (let y = 13; y < 21; y++) { img.px(62, y, St[6]); img.px(63, y, St[5]); img.px(61, y, St[2]); } for (let x = 57; x < 69; x++) { img.px(x, 20, St[5]); img.px(x, 21, St[2]); } for (let x = 59; x < 66; x++) img.px(x, 22, DP[0]);
-  for (let y = 22; y < 40; y++) { const hw = Math.round(9 - Math.max(0, y - 26) * 0.5); for (let x = 62 - hw; x < 62 + hw; x++) { const wave = Math.sin(x * 0.7 + y * 0.5); img.px(x, y, St[wave > 0.35 ? 5 : wave > -0.35 ? 4 : 2]); } }
+  const mouthY = godFace(img, 62, 14, 9, 11, 22); for (let y = mouthY + 1; y < mouthY + 5; y++) img.px(62, y, IC[3]);
   // the pour: a thread from the urn mouth to the pool, its reflection in bands below
-  thread(img, 12, 66, 94, { w: 2, seg: 9, gap: 1 }); for (let k = 0; k < 3; k++) for (let i = 0; i < 8 - k * 2; i++) img.px(8 + k + i, 95 - k, IC[5 - (k > 1 ? 1 : 0)]); for (let j = 3; j < 22; j += 3) for (let i = 0; i < 2 + (j % 3); i++) img.px(11 + i + (j % 2), 96 + j, IC[4]);
+  thread(img, 12, 66, 94, { w: 2, seg: 9, gap: 1 }); for (let k = 0; k < 3; k++) for (let i = 0; i < 8 - k * 2; i++) img.px(8 + k + i, 95 - k, IC[4 - (k > 1 ? 1 : 0)]); for (let j = 3; j < 22; j += 3) for (let i = 0; i < 2 + (j % 3); i++) img.px(11 + i + (j % 2), 96 + j, IC[4]);
   moss(img, 42, 82, 70, 76, 2, 4, 0.8); moss(img, 46, 78, 22, 28, 2, 7, 0.6); moss(img, 53, 71, 3, 9, 1, 2, 0.6); lime(img, 26, 44, 44, 58, 3);
   return done(img); }
 

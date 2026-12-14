@@ -1,5 +1,5 @@
 // Aqueduct bgobj, batch A: the sluice, waterwheel, pump beam, pier springer, cistern, lock gates, weir, fountain head.
-import { Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Ea, E } from './_bgobj_kit.mjs';
+import { basin, Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Ea, E } from './_bgobj_kit.mjs';
 
 // the great sluice (300 x 244): two stone piers, a black-oak gate half raised between them on twin racks, the windlass on a deck above, a jet under the gate
 function greatSluice() {

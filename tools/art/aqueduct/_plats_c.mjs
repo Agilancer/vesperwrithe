@@ -3,11 +3,11 @@ import { mk, slab, fillR, rc, gl, idx, hash, ST, DP, WT, MS, IC, GR, WX, MB, IR,
 export function partC() {
   const K = [];
   // 1. a walkway of grating on an angle-iron edge, braced beneath by a zigzag truss of flat bar
-  K.push(mk('truss_grating', 'Grating walk on a zigzag truss', 13, IR[0], (img, n, W, T) => {
+  K.push(mk('truss_grating', 'Grating walk on a zigzag truss', 10, IR[0], (img, n, W, T) => {
     fillR(img, 0, W, 0, [4.8, 4.2, 3.2, 2.2, 1.2], IR);
     for (let x = 0; x < W; x++) if (x % 4 < 2 && x % 16 !== 15) img.px(x, 2, IR[1]);
-    T((x0, role, t) => { for (const [xa, dir] of [[0, 1], [8, -1]]) for (let k = 0; k < 8; k++) { const x = x0 + xa + k, y = dir > 0 ? 5 + k : 12 - k; img.px(x, y, IR[3]); img.px(x, y + (dir > 0 ? -1 : 1) * 0, IR[3]); img.px(x + 1, y, IR[1]); }
-      bolt(img, x0 + 6, 6, IR, 3.8); if (t % 2) for (let j = 0; j < 4; j++) img.px(x0 + 6, 8 + j, idx(RU, 1)); });
+    T((x0, role, t) => { for (const [xa, dir] of [[0, 1], [4, -1], [8, 1], [12, -1]]) for (let k = 0; k < 4; k++) { const x = x0 + xa + k, y = dir > 0 ? 5 + k : 8 - k; img.px(x, y, IR[3]); img.px(x, y + (dir > 0 ? -1 : 1) * 0, IR[3]); img.px(x + 1, y, IR[1]); }
+      if (t % 2) img.px(x0 + 6, 9, idx(RU, 1)); });
     for (let x = 0; x < W; x += 16) { img.px(x, 5, IR[4]); img.px(x, 6, IR[2]); }
   }));
   // 2. a girder lying on its side, as seen from the water: top flange, web with rivet rows and stiffeners, bottom flange, rust bleeding from the rivets

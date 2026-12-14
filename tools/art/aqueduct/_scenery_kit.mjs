@@ -32,9 +32,10 @@ export function thread(img, x, y0, y1, o = {}) { const w = o.w ?? 2, seg = o.seg
   for (let y = y0, k = 0; y <= y1; y++, k++) { if (k % (seg + gap) >= seg) continue; for (let i = 0; i < w; i++) img.px(x + i, y, i === w - 1 ? IC[5] : IC[3]); } }
 // water seen as flat bands from x0..x1, top row y: a pale lip, a glint row broken into short runs, then mid, dark
 export function water(img, x0, x1, y, h, seed = 1, o = {}) {
-  for (let x = x0; x <= x1; x++) for (let j = 0; j < h; j++) { let c = j === 0 ? IC[4] : j === 1 ? IC[3] : j < h - 1 ? IC[2] : IC[1]; if (h > 5 && j > h - 3) c = WA[3]; if (o.dark) c = j === 0 ? IC[3] : j < h - 1 ? IC[1] : WA[2]; img.px(x, y + j, c); }
+  // dull water: a dark meniscus edge, ripple bands in two dark blue-greys, a thin teal glint only
+  for (let x = x0; x <= x1; x++) for (let j = 0; j < h; j++) { let c = j === 0 ? IC[1] : j === 1 ? IC[2] : j < h - 1 ? ((j + (x >> 4)) % 3 === 0 ? IC[2] : IC[1]) : WA[2]; if (h > 5 && j > h - 3) c = WA[2]; if (o.dark) c = j === 0 ? IC[1] : WA[2]; img.px(x, y + j, c); }
   const n = Math.max(1, ((x1 - x0) / 9) | 0);
-  for (let k = 0; k < n; k++) { const gx = x0 + 2 + Math.floor(hash(k, seed, 2) * Math.max(1, x1 - x0 - 8)), len = 3 + Math.floor(hash(k, seed, 3) * 4); for (let i = 0; i < len; i++) img.px(gx + i, y + (h > 3 ? 1 + (k % 2) * 2 : 0), IC[5]); } }
+  for (let k = 0; k < n; k++) { const gx = x0 + 2 + Math.floor(hash(k, seed, 2) * Math.max(1, x1 - x0 - 8)), len = 3 + Math.floor(hash(k, seed, 3) * 4); for (let i = 0; i < len; i++) img.px(gx + i, y + (h > 3 ? 1 + (k % 2) * 2 : 0), IC[k % 3 ? 3 : 4]); } }
 // wet darkening: everything below row y0 in x0..x1 one tone down (a tide mark), with a crisp line
 export function tide(img, x0, x1, y0, y1 = img.h - 1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), y === y0 ? 0 : 1)); }
 // ashlar in 8 px courses, blocks 11..19 long, a lit top edge and a dark joint; wet darker low
@@ -68,3 +69,19 @@ export function lime(img, x0, x1, y0, y1, seed = 1) { for (let y = y0; y <= y1; 
 // a rope coil run: rope along a polyline, two tones, lit on top
 export const rope = (img, x0, y0, x1, y1, R = RG, b = 2, sag = 0) => cord(img, x0, y0, x1, y1, R, b, sag);
 export function iw(img, x, y, c) { img.px(x, y, c); }
+
+// a river god's face on a head centred (cx, cy), half-width hw, half-height hh: brow ridges, two deep eyes, a straight nose, a moustache,
+// a beard in wave bands falling `beard` rows, and an open mouth (the spout). Stone ramp, lit upper right.
+export function godFace(img, cx, cy0, hw, hh, beard) {
+  const top = Math.round(cy0 + hh * 0.3);
+  for (let y = top; y < top + beard; y++) { const t = (y - top) / beard, w = Math.round(hw * (1.05 - t * 0.55)); for (let x = cx - w; x <= cx + w; x++) { const wave = Math.sin(x * 0.8 + y * 0.45 + (y > top + 4 ? 1 : 0)); img.px(x, y, St[wave > 0.35 ? 5 : wave > -0.35 ? 4 : 2]); } }
+  const by = Math.round(cy0 - hh * 0.3);
+  for (const s of [-1, 1]) { const xa = Math.round(cx + s * hw * 0.12), xb = Math.round(cx + s * hw * 0.78); for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) { img.px(x, by - 1, St[6]); img.px(x, by, St[1]); img.px(x, by + 1, St[2]); }
+    const ew = Math.max(2, Math.round(hw * 0.3)), ex = Math.round(cx + s * hw * 0.48 - ew / 2); for (let i = 0; i < ew; i++) { img.px(ex + i, by + 2, DP[0]); img.px(ex + i, by + 3, DP[1]); } img.px(ex + (s > 0 ? ew : -1), by + 3, St[6]); }
+  const ny = Math.round(cy0 + hh * 0.22);
+  for (let y = by + 2; y <= ny; y++) { img.px(cx, y, St[6]); img.px(cx - 1, y, St[2]); } img.px(cx - 1, ny + 1, DP[1]); img.px(cx + 1, ny + 1, DP[1]);
+  const my = ny + 2; for (const s of [-1, 1]) for (let i = 1; i <= Math.round(hw * 0.75); i++) { const dy = i > hw * 0.45 ? 1 : 0; img.px(cx + s * i, my + dy, St[s > 0 ? 6 : 4]); img.px(cx + s * i, my + 1 + dy, St[2]); }
+  const mh = Math.max(2, Math.round(hh * 0.22)), mw = Math.max(2, Math.round(hw * 0.4));
+  for (let j = 0; j < mh; j++) for (let i = -mw + (j === mh - 1 ? 1 : 0); i < mw - (j === mh - 1 ? 1 : 0); i++) img.px(cx + i, my + 2 + j, DP[j === 0 ? 0 : 1]);
+  for (let i = -mw; i < mw; i++) img.px(cx + i, my + 1, St[5]); for (let i = -mw + 1; i < mw - 1; i++) img.px(cx + i, my + 2 + mh, St[6]);
+  return my + 2 + mh; }

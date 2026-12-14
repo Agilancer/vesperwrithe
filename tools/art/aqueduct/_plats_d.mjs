@@ -1,4 +1,4 @@
-// The Aqueduct's ledges, part D (10 hung on iron chains from the vault): chain_planks | hung_grating | reed_raft | hung_slab | boat_thwart | hung_sluice_board | stave_panel | boiler_plate | lashed_poles | hung_pallet
+// The Aqueduct's ledges, part D (10 hung on iron chains from the vault): chain_planks | hung_grating | reed_raft | hung_slab | boat_thwart | hung_sluice_board | stave_panel | boiler_plate | lashed_poles | hung_pallet | rope_sling_deck | pulley_block_deck
 import { mk, slab, fillR, rc, gl, idx, hash, ST, DP, WT, IC, GR, WX, MB, IR, WD, BK, RU, RG, TOPW, eyeSet, wband, bolt, moss, drip, cylH, cylV } from './_plats_kit.mjs';
 export function partD() {
   const K = [];
@@ -72,6 +72,20 @@ export function partD() {
     for (let y = 11; y < 16; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(WD, [3.4, 3, 2.4, 1.6, 0.8][y - 11] + (x % 8 === 7 ? -1.2 : 0)));
     T((x0, role, t) => { for (const bx of [1, 7, 12]) rc(img, x0 + bx, 4, 3, 7, (i, j) => idx(WD, i === 2 ? 3.6 : i === 0 ? 1.6 : 2.8)); for (let x = 2; x < 16; x += 5) img.px(x0 + x, 1, IR[4]); });
     eyeSet(img, n, W, 1, IR);
+  }, { chain: true }));
+  // 11. planks lashed to hemp slings: the rope is wound round the deck ends in tight turns and the bights go up to the chain eyes
+  K.push(mk('rope_sling_deck', 'Planks lashed in rope slings', 12, WD[0], (img, n, W, T) => {
+    for (let y = 0; y < 6; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(WD, [4.6, 4, 3.4, 3, 2.4, 1.2][y] + (x % 8 === 7 && y > 0 && y < 5 ? -1.4 : 0)));
+    for (const x of n === 1 ? [2, 10] : [2, W - 6]) { for (let j = 0; j < 9; j++) { const k = j % 2; img.px(x, j + (j > 5 ? 0 : 0), idx(RG, k ? 4 : 2)); img.px(x + 1, j, idx(RG, k ? 2.4 : 4.4)); img.px(x + 2, j, idx(RG, k ? 4.4 : 2.4)); img.px(x + 3, j, idx(RG, 1.4)); } for (let i = 0; i < 4; i++) img.px(x + i, 9, idx(RG, 1)); img.px(x + 1, 10, RG[2]); img.px(x + 2, 10, RG[1]); }
+    T((x0, role, t) => { for (const bx of [6]) rc(img, x0 + bx, 6, 4, 3, (i, j) => idx(WD, j === 0 ? 2.4 : 1.4)); });
+  }, { chain: true }));
+  // 12. a deck with a pulley block: an oak shell block with an iron sheave pin and a rope falling to a hook, hung under the middle of the deck
+  K.push(mk('pulley_block_deck', 'Deck with a pulley block and hook', 24, WD[0], (img, n, W, T) => {
+    for (let y = 0; y < 6; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(WD, [4.6, 4, 3.4, 3, 2.4, 1.2][y] + (x % 16 === 15 && y > 0 && y < 5 ? -1.6 : 0)));
+    eyeSet(img, n, W, 1);
+    T((x0, role, t) => { if (role === 'c' || role === 's') { rc(img, x0 + 7, 6, 2, 2, IR[3]); rc(img, x0 + 4, 8, 8, 8, (i, j) => (i === 0 || i === 7 || j === 7 ? idx(WD, 1.2) : idx(WD, 2.6 + (i > 4 ? 0.8 : 0) + (j === 0 ? 0.6 : 0)))); for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (Math.hypot(x, y) < 2.4) img.px(x0 + 8 + x, 12 + y, idx(IR, 2.6 + (x > 0 ? 1 : 0))); img.px(x0 + 8, 12, IR[5]);
+        for (let j = 16; j < 21; j++) { img.px(x0 + 8, j, idx(RG, j % 2 ? 4 : 2.4)); img.px(x0 + 9, j, RG[1]); } rc(img, x0 + 7, 21, 3, 2, IR[3]); img.px(x0 + 6, 22, IR[3]); img.px(x0 + 6, 23, IR[2]); img.px(x0 + 7, 23, IR[3]); }
+      else { rc(img, x0 + 6, 6, 4, 2, (i, j) => idx(WD, j === 0 ? 2.4 : 1.2)); } });
   }, { chain: true }));
   return K;
 }

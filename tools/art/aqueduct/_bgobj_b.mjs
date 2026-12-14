@@ -1,5 +1,5 @@
 // Aqueduct bgobj, batch B: windlass, derelict punt, heron post, drowned statue, tall reeds, root curtain, culvert mouth, crane.
-import { Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Mb, Cl, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Ea, E } from './_bgobj_kit.mjs';
+import { basin, Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Mb, Cl, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Ea, E } from './_bgobj_kit.mjs';
 import { Shape, render } from '../deco/_brush.mjs';
 const box = (R, b, o = {}) => ({ R, b, mode: 'box', ...o }), cyl = (R, b, o = {}) => ({ R, b, mode: 'cyl', ...o }), ball = (R, b, o = {}) => ({ R, b, mode: 'ball', ...o });
 
