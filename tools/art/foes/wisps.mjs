@@ -9,7 +9,7 @@ import { fr, cycle, fade, bakeFamily, add, sub, vlerp, ray, perp, unit, loc, S, 
 import { heroAnim } from '../humanoid.mjs';
 import { FOES_DEAD as D, ENV, ZOMBIE as Z, FOES_BEASTS as BE } from '../palette.mjs';
 
-const EC = D.ecto, GH = D.ghost, GV = D.ghostV, HEMP = D.hemp, LEAF = BE.leaf, TWIG = BE.bark;
+const EC = D.ecto, GH = D.ghost, GV = D.ghostV, HEMP = D.hemp, LEAF = BE.leaf, TWIG = BE.bark, AS = D.boneAsh;   // AS: the hanged man's grey, flesh and shirt alike
 
 // ------------------------------------------------------------------------------------------------ Will-o'-Wisp
 // a flame standing on nothing: a pale core, tongues licking up and back, a dithered halo
@@ -40,7 +40,8 @@ function wraithDraw(k, p) {
   k.part(() => {   // the cowl of dead leaves, the skull in it, the antlers
     k.ball(add(hd, [-1, 0]), 6.4, 7, GH, { i: 1 }); k.poly([add(hd, [-6, 2]), add(hd, [-9, 14]), add(hd, [-2, 9])], GH, { i: 1 }); for (let j = 0; j < 4; j++) k.dot(add(hd, [-5 + hash(j, 2, 3) * 6, -5 + hash(j, 5, 1) * 9]), LEAF[j % 2 ? 4 : 3], 2, 1);
     k.ball(add(hd, [2, 1]), 3.4, 4, Z.bone, { i: 2, hi: true }); k.dot(add(hd, [3.4, 0]), INK, 2, 2); k.dot(add(hd, [1, 0.4]), INK, 1, 2); k.px(add(hd, [3.6, 0]), EC[4]);
-    const mo = p.wail || 0; k.dot(add(hd, [3, 3.4 + mo]), INK, 2, 1 + mo * 2);
+    const mo = p.wail || 0; if (mo >= 1) k.ball(add(hd, [2.6, 4 + mo * 1.4]), 2.6, 1.6 + mo, Z.bone, { i: 2 });   // the jaw dropped off the skull as it wails
+    k.dot(add(hd, [3, 3.4 + mo]), INK, mo >= 1 ? 3 : 2, 1 + mo * 2);
     for (const s of [-1, 1]) { const b = add(hd, [s * 2 - 1, -6]), t1 = add(b, [s * 5 - 2, -8]), t2 = add(t1, [s * 4, -4]); k.tube([b, t1, t2], [1.8, 1.3, 0.8], TWIG, { i: 4 }); for (const u of [0.4, 0.8]) { const q = vlerp(b, t1, u); k.tube([q, add(q, [s * 3 + (u > 0.5 ? -1 : 1), -3])], [1, 0.6], TWIG, { i: 5 }); } }
   }, { sep: INK });
 }
@@ -54,26 +55,30 @@ const SHADE_HEAD = { shut: [
   '.......1222221..',
   '......122smmll..',
   '......12ssmmllL.',
-  '......1assmmrrr.',
-  '......1aslLsoeo.',
-  '......1aaslsmllL',
+  '......1assmrrrr.',
+  '......1aslLsooo.',
+  '......1aaslsoolL',
   '.......aaassall.',
-  '.......aasssqql.',
-  '.......aaassmm..',
+  '.......aassqqql.',
+  '.......aaasqqm..',
   '........aaassm..',
   '........aasms...'] };
 const SHADE = {
-  B: { ...HB0, wd: -0.5, k: 0.86 }, R: { skin: GV, arm: GH, hand: GV }, si: 2, sep: GV[0], legs: false, neckW: 4.2,
-  head: beastHead(SHADE_HEAD, { 1: GV[0], 2: GV[1], a: GV[1], s: GV[2], m: GV[3], l: GV[4], L: GV[5], r: GV[0], o: INK, e: EC[4], q: INK }), hand: () => 'slack', handOff: 1.4,
+  B: { ...HB0, wd: -0.5, k: 0.86 }, R: { skin: AS, arm: AS, hand: AS }, si: 2, sep: AS[0], legs: false, neckW: 4.2,
+  head: beastHead(SHADE_HEAD, { 1: AS[0], 2: AS[1], a: AS[2], s: AS[3], m: AS[4], l: AS[4], L: AS[5], r: AS[1], o: INK, e: INK, q: INK }), hand: () => 'slack', handOff: 1.4,
   // the shirt: his planes on the parchment of it, torn off ragged at the waist
-  torso: (c) => (c.u < 1.4 && ((c.x >> 1) & 1) ? 0 : c.u < 2.6 ? GH[1] : c.u > 14.4 && c.v > c.e && c.v < c.e + 1.8 ? GV[3] : planes(GH, c, 2)),
+  torso: (c) => (c.u < 1.4 && ((c.x >> 1) & 1) ? 0 : c.u < 2.6 ? AS[0] : c.u > 14.4 && c.v > c.e && c.v < c.e + 1.8 ? AS[4] : planes(AS, c, 2)),
   // the legs, trailing behind and below, gone to nothing at the feet
   back: (k, g, p) => { const sw = p.sw || 0; for (const s of [-1, 1]) { const hp = add(g.hip, [s * 1.6, 0]), kn = add(hp, [-3 - sw * 1.4 + s, 11]), ft = add(kn, [-4 - sw * 2.4, 10]);
-    k.tube([hp, kn, ft], [5.4, 4, 2], GV, { i: s > 0 ? 2 : 1, fn: (q, u, t, x, yy) => (u > 9 && bayer(x, yy) < (u - 9) / 11 ? 0 : undefined) }); } },
+    k.tube([hp, kn, ft], [5.4, 4, 2], AS, { i: s > 0 ? 2 : 1, fn: (q, u, t, x, yy) => (u > 9 && bayer(x, yy) < (u - 9) / 11 ? 0 : undefined) }); } },
   // the rope: a turn round the neck, the knot under the ear, the long end down the back of him or run out to the casting hand
   over: (k, g, p) => { const nk = add(g.neck, g.up, 1.2), kn = add(add(nk, g.fr, -3.6), g.up, 1), h = g.armN.hand;
-    k.tube([add(nk, g.fr, -3.6), add(nk, g.fr, 3.8)], [3, 3], HEMP, { i: 3, flat: true }); k.ball(kn, 2.2, 2.2, HEMP, { i: 4 });
-    if (p.rope === 'hand') { k.tube(bez(kn, add(kn, [-7, 12]), h, 6), [1.8, 1.8], HEMP, { i: 3 }); k.tube([h, add(h, ray(p.ra ?? 80), 7)], [1.6, 1], HEMP, { i: 4 }); }
+    // the noose, heavy on him: a thick turn of rope sagging to the breastbone, the hangman's knot big under the ear, and
+    // what is left of the rope standing straight up from the knot to where it was cut, frayed, as if it still held him
+    const top = add(kn, [-1 + (p.sw || 0) * 1.5, -19]);
+    k.tube([kn, add(vlerp(kn, top, 0.5), [1, 0]), top], [1.8, 1.6, 1.6], HEMP, { i: 3 }); for (const d of [-1.6, 0, 1.6]) k.tube([top, add(top, [d, -3 - Math.abs(d) * -0.6])], [1, 0.8], HEMP, { i: 4 });
+    k.tube([add(add(nk, g.fr, -4.4), g.up, 1.4), add(add(nk, g.fr, 0.5), g.up, -1.6), add(add(nk, g.fr, 5), g.up, -3.4)], [3.6, 4.2, 3.6], HEMP, { i: 3 }); k.ball(kn, 3.2, 3.6, HEMP, { i: 4 });
+    if (p.rope === 'hand') { k.tube(bez(kn, add(kn, [-7, 12]), h, 6), [1.8, 1.8], HEMP, { i: 3 }); const lc = add(h, ray(p.ra ?? 80), 7), lp = []; for (let j = 0; j <= 10; j++) { const t = (j / 10) * Math.PI * 2; lp.push(add(lc, [Math.cos(t) * 4.6, Math.sin(t) * 5.6])); } k.tube([h, add(h, ray(p.ra ?? 80), 2)], [1.8, 1.8], HEMP, { i: 4 }); k.tube(lp, lp.map(() => 1.8), HEMP, { i: 4 }); }
     else if (p.rope !== 'gone') k.tube(bez(kn, add(kn, [-8 - (p.sw || 0) * 2, 6]), add(kn, [-7 - (p.sw || 0) * 4, 21]), 5), [2, 1.6], HEMP, { i: 3 }); k.mark('fire', h); },
   overSep: INK,
 };
@@ -82,11 +87,11 @@ const TH = heroAnim('throw_stand').map((h) => h.pose);
 function hangedDraw(k, p) {
   const t = p.th === undefined ? null : TH[p.th], sw = p.sw || 0;
   kin(k, SHADE, { hip: [(t ? t.hip[0] * 0.5 : 0) - sw * 0.6, 25 + (p.y || 0)], lean: t ? t.lean * 0.7 : 5 + sw * 3, air: true, heroIK: true, fn: [3, 3, 0], ff: [-3, 3, 0], sw,
-    an: [2 + sw * 6, 10], af: [10 + sw * 5, 14], ...(t ? { hn: t.hn } : p.hold ? { hn: [4, 9] } : {}), hd: p.loll > 1 ? 14 : p.loll < -1 ? -16 : 0, rope: p.rope, ra: p.ra });
+    an: [2 + sw * 6, 10], af: [10 + sw * 5, 14], ...(t ? { hn: t.hn } : p.hold ? { hn: [4, 9] } : {}), hd: p.loll > 1 ? 14 : p.loll < -1 ? -16 : 0, hx: p.loll > 1 ? 4 : p.loll < -1 ? -3 : 2, hy: p.loll > 1 ? 4 : 2, rope: p.rope, ra: p.ra });   // the neck is broken: the head hangs off the line of it, forward on the breast
 }
 
 // the noose: a loop of rope flying at him (drawn at its frame, spinning)
-const noose = { n: 4, dur: 3, cell: [32, 32, 16, 16], draw: (k, a, f) => { const pts = []; for (let j = 0; j <= 12; j++) { const t = (j / 12) * Math.PI * 2; pts.push([Math.cos(t) * 5 * (f % 2 ? 0.7 : 1), Math.sin(t) * 5 * (f % 2 ? 1 : 0.7)]); } k.tube(pts, pts.map(() => 1.6), HEMP, { i: 3 }); const t = (f / 4) * Math.PI * 2; k.tube([[Math.cos(t) * 5, Math.sin(t) * 5], [Math.cos(t) * 11, Math.sin(t) * 11]], [1.6, 1], HEMP, { i: 4 }); } };
+const noose = { n: 4, dur: 3, cell: [32, 32, 16, 16], draw: (k, a, f) => { const pts = []; for (let j = 0; j <= 12; j++) { const t = (j / 12) * Math.PI * 2; pts.push([Math.cos(t) * 8.5 * (f % 2 ? 0.7 : 1), Math.sin(t) * 8.5 * (f % 2 ? 1 : 0.7)]); } k.tube(pts, pts.map(() => 2.2), HEMP, { i: 3 }); const t = (f / 4) * Math.PI * 2; k.tube([[Math.cos(t) * 7, Math.sin(t) * 7], [Math.cos(t) * 14, Math.sin(t) * 14]], [2.2, 1.4], HEMP, { i: 4 }); } };
 // the wail: a ring of sound going out
 const wail = { n: 4, dur: 4, cell: [48, 48, 24, 24], draw: (k, a, f) => { const r = 6 + f * 4; for (let j = 0; j < 24; j++) { if ((j + f) % 3 === 0) continue; const t = (j / 24) * Math.PI * 2; k.dot([Math.cos(t) * r, Math.sin(t) * r * 1.2], GH[f > 2 ? 3 : 4], 2, 1); } } };
 const ember = { n: 4, dur: 3, cell: [16, 16, 8, 8], draw: (k, a, f) => { k.glow([0, 0], 4, EC[3], 0.5); k.ball([0, 0], 1.6 + (f % 2) * 0.4, 1.8, EC, { i: 4, full: true }); } };

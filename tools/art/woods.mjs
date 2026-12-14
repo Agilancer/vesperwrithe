@@ -280,12 +280,14 @@ const LOOK = {
   plamp: () => { const img = new Img(14, 34); for (let y = 8; y < 34; y++) { img.px(6, y, NW[2]); img.px(7, y, NW[3]); } for (let y = 0; y < 9; y++) for (let x = 3; x < 11; x++) img.px(x, y, x === 3 || x === 10 || y === 0 || y === 8 ? IR[3] : FLAME[y < 4 ? 4 : 3]); outline(img); return [img, 7, 34]; },
 };
 const STRETCH = {
-  1: () => ({ ...T.trunkSet('oak'), ...crowns(FOL), ...many('hazel', 3, (v) => T.hazel(11 + v * 7, [1, 0.74, 1.24][v])), ...many('hedge', 3, (v) => T.hedge(v)), oakA: () => T.oak(3), oakB: () => T.oak(8, { h: 300, bw: 46 }), plamp: LOOK.plamp,
+  1: () => ({ ...T.trunkSet('oak'), ...crowns(FOL), ...many('hazel', 3, (v) => T.hazel(11 + v * 7, [1, 0.74, 1.24][v])), ...many('hedge', 3, (v) => T.hedge(v)), oakA: () => T.oak(3), oakB: () => T.oak(8, { h: 300, bw: 46, ext: [78, 78] }), plamp: LOOK.plamp,
     cross: PROPS[1].cross, gate5: PROPS[1].gate5, scarecrow: PROPS[1].scarecrow, stook: PROPS[1].stook, waystone: PROPS[1].waystone }),
   2: () => ({ ...T.trunkSet('oak', { w: 40, wb: 58 }), ...crowns(FOL), ...many('cn', 6, (v) => T.canopyPic(v)), oakA: () => T.oak(3), oakH: () => T.oak(5, { hollow: true, fungus: true, bw: 66 }), rootplate: T.rootplate, fbole: () => T.foreBole([BK[0], BK[1]], CL[2]), stump0: () => T.stump(0), stump2: () => T.stump(2),
     woodpile: () => { const img = new Img(82, 50); for (let row = 0; row < 4; row++) for (let i = 0; i < 6 - (row > 1 ? 1 : 0); i++) logEnd(img, 9 + i * 13 + (row & 1) * 6, 43 - row * 11, 6.5, { k: 1 }); for (let y = 6; y < 50; y++) { img.px(1, y, NW[2]); img.px(2, y, NW[3]); img.px(79, y, NW[3]); img.px(80, y, NW[4]); } outline(img); return [img, 1, 49]; },
     leanto: PROPS[2].leanto, firering: PROPS[2].firering, gamepole: PROPS[2].gamepole, snare: PROPS[2].snare, hideframe: PROPS[2].hideframe, bender: PROPS[2].bender, chop: PROPS[2].chop, trap: PROPS[2].trap }),
-  3: () => ({ ...T.trunkSet('alder', { w: 30, wb: 44 }), ...crowns(FOL), oakA: () => T.oak(3), ...many('alder', 2, (v) => T.alder(4 + v)), ...many('willow', 2, (v) => T.willow(2 + v * 5)), ...many('pollard', 2, (v) => T.pollard(3 + v * 4)),
+  // (the hollow is all banks: its oak stands at the brow of the first slope and sends a root down it, alderF the same on
+  // its ledge, alder1 keeps its west toes on its own ground)
+  3: () => ({ ...T.trunkSet('alder', { w: 30, wb: 44 }), ...crowns(FOL), oakA: () => T.oak(3, { ext: [999, 44], fall: [{ s: 1, at: 44, run: 36 }], deep: 40 }), alder0: () => T.alder(4), alder1: () => T.alder(5, { ext: [22, 999] }), alderF: () => T.alder(4, { ext: [999, 16], fall: [{ s: 1, at: 16, run: 24 }], deep: 28 }), ...many('willow', 2, (v) => T.willow(2 + v * 5)), ...many('pollard', 2, (v) => T.pollard(3 + v * 4)),
     mill: PROPS[3].mill, millwheel: PROPS[3].millwheel, abut: PROPS[3].abut, abutE: () => { const [im, ox, oy] = PROPS[3].abut(); return [im.flipX(), im.w - ox, oy]; }, parapet: PROPS[3].parapet, parapetE: () => { const [im, ox, oy] = PROPS[3].parapet(); return [im.flipX(), im.w - ox, oy]; },
     pier: PROPS[3].pier, weir: PROPS[3].weir, punt: PROPS[3].punt, ...many('rush', 3, (v) => PROPS[3].rush(v)) }),
   4: () => ({ ...T.trunkSet('oak', { w: 36, wb: 52 }), tkT: T.trunkSet('oak', { w: 36 }).tkT, hangTree: T.hangTree, ...many('thorn', 2, (v) => T.thorn(2 + v * 3)), ...LOOK, ...crowns(FOL),

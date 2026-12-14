@@ -126,8 +126,8 @@ export function fringe(img, cx, cy, rx, ry, seed, o = {}) {
     img.ellipse(x, y, s, s * 0.72, (px, py, u, v) => { const l = (u + ca * 0.6) * LIGHT[0] + (v + sa * 0.6) * LIGHT[1]; return idx(R, b + (l > 0.55 ? 2 : l > 0.05 ? 1 : l < -0.6 ? -1 : 0) - (sa > 0.6 ? 1 : 0)); }); }
 }
 // ragged tips hung under whatever is painted: in clumps three wide, the column's lowest leaf carried down
-export function hang(img, seed, R = FOL, b = 0, len = 6) {
-  for (let x = 0; x < img.w; x++) { let yb = -1; for (let y = img.h - 1; y >= 0; y--) if (img.a(x, y)) { yb = y; break; } if (yb < 0) continue;
+export function hang(img, seed, R = FOL, b = 0, len = 6, ymax = 1e9) {   // ymax: nothing hangs under what ends below it (a bole's foot, its roots)
+  for (let x = 0; x < img.w; x++) { let yb = -1; for (let y = img.h - 1; y >= 0; y--) if (img.a(x, y)) { yb = y; break; } if (yb < 0 || yb > ymax) continue;
     const h = Math.floor(hash(Math.floor(x / 3), 3, seed) * len); for (let j = 1; j <= h; j++) img.px(x, yb + j, idx(R, b - (j > h - 2 ? 1 : 0))); }
 }
 // a lobe of crown with its rim broken

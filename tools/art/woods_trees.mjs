@@ -16,8 +16,9 @@ function shelves(img, x, y, n, s = 1) { for (let k = 0; k < n; k++) { const w = 
 // the foot with its roots (anchor on the ground), and 32 px rounds stacked to the top of the room
 export function trunkSet(style, o = {}) {
   const F = {}, w = o.w ?? 34, wb = o.wb ?? 50;
-  for (let v = 0; v < 3; v++) F['tkB' + v] = () => { const img = new Img(wb + 70, 48);
-    trunk(img, img.w / 2, 0, 44, w, { wb, seed: 10 + v, style, b: o.b }); roots(img, img.w / 2, 44, wb, { seed: 10 + v, R: o.R, b: o.b, n: style === 'birch' ? 1 : 2, len: style === 'pine' || style === 'char' ? 14 : 24 });
+  // tkB3: a foot that keeps its toes close (a trunk at the head of a slope: the room asks for it with v: 3)
+  for (let v = 0; v < 4; v++) F['tkB' + v] = () => { const img = new Img(wb + 70, 48);
+    trunk(img, img.w / 2, 0, 44, w, { wb, seed: 10 + v, style, b: o.b }); roots(img, img.w / 2, 44, wb, { seed: 10 + v, R: o.R, b: o.b, n: style === 'birch' ? 1 : 2, len: style === 'pine' || style === 'char' ? 14 : 24, ...(v === 3 ? { ext: [wb / 2 + 12, wb / 2 + 12] } : {}) });
     if (style === 'oak') knot(img, img.w / 2 - 6 + v * 3, 16 + v * 4); outline(img, o.ol ?? OL); return [img, img.w >> 1, 44]; };
   for (let v = 0; v < 3; v++) F['tkM' + v] = () => { const img = new Img(w + 26, 32), cx = img.w >> 1; trunk(img, cx, 0, 32, w, { seed: 20 + v, style, b: o.b });
     if (v === 1 && style === 'oak') knot(img, cx - 4, 12);
@@ -95,7 +96,7 @@ export function oak(seed, o = {}) { const W = 420, H = o.h ?? 340, img = new Img
   const L = (x, y, rx, ry, k, b = 1) => lobe(img, x, y, rx, ry, seed * 13 + k, { b, size: 7 });
   L(cx, fork - 34, 60, 26, 9, 0); L(cx - 20, 54, 120, 46, 0); L(cx + 96, 80, 86, 38, 1); L(cx - 122, 100, 70, 34, 2); L(cx + 30, 30, 70, 24, 3, 2);
   L(cx - 150, fork - 30, 44, 20, 4, 0); L(cx + 160, fork - 46, 46, 20, 5, 0); L(cx - 60, fork - 70, 40, 18, 6, 0);
-  hang(img, seed + 7, FOL, 0, 7);
+  hang(img, seed + 7, FOL, 0, 7, H - 44);
   outline(img, OL); return [img, cx, H - 2]; }
 // The fallen giant's root plate at the bank where it stood (the room lays the trunk on from it: the picture's column 50
 // is the bank's edge, its row 60 the ground): the plate of earth torn up on edge, the butt of the bole coming out of it

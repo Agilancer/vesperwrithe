@@ -222,7 +222,7 @@ const BUILD = {
     k.stand('waystone', 6); k.sign(8, 'THE GALLOWS ROAD. BELLMOURN BEHIND, PHOBOS THROUGH THE WOOD TO THE EAST.');
     k.stand('cross', 17);
     for (const [x, v] of [[23, 0], [50, 2], [70, 1], [78, 0]]) k.stand('hazel' + v, x, { z: 1 });
-    k.stand('oakB', 60, { z: 0 }); k.stand('oakA', 97, { z: 0 }); k.stand('oakB', 116, { z: 0 });
+    k.stand('oakB', 65, { z: 0, dx: 0 }); k.stand('oakA', 97, { z: 0 });   // the first oak whole on its level (columns 60 to 69), the boulder before its west roots k.stand('oakB', 116, { z: 0 });
     k.tree(88); k.tree(106);
     k.log(40, 45, 16);
     k.rock(62, 3, 17);
@@ -253,7 +253,7 @@ const BUILD = {
     k.ground([['f', 14], ['u', 1], ['f', 8], ['u', 2], ['f', 61], ['d', 3]], 20);
     k.water(36, 84, 19, 24);
     k.canopy(4, 0.5);
-    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(27); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
+    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(29); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
     k.stand('rootplate', 35, { foot: 17, z: 9, dx: 6 });   // over the trunk's end: the butt of the bole runs on into it
     k.stand('fbole', 7, { layer: 'front' }); k.stand('fbole', 113, { layer: 'front' });   // a bole near the eye, at the room's ends only
     k.log(36, 49, 17, 'giant'); k.log(55, 67, 17, 'giant'); k.log(72, 84, 17, 'giant');
@@ -287,8 +287,8 @@ const BUILD = {
       ['f', 14], ['u', 5], ['f', 2], ['s', -3], ['f', 3], ['u', 4], ['f', 1], ['s', -3], ['f', 2], ['u', 4], ['f', 1], ['s', -3], ['f', 2], ['u', 3]], 20);
     // the sett's way in: two rows high, under the roots of the west bank (only the Low Road goes in)
     k.carve(0, 41, 3, 44); k.carve(4, 43, 36, 44); k.backfill(0, 41, 36, 44);
-    k.stand('oakA', 3, { z: 0, foot: 20 }); k.stand('alder0', 25, { foot: k.top(25), z: 0 }); k.stand('willow0', 40, { z: 0 }); k.tree(46, { crownY: 6 });
-    k.stand('alder1', 58, { z: 0, foot: k.top(58) }); k.stand('pollard0', 66, { dx: 16 }); k.stand('pollard1', 34);   // each on a level of the bank
+    k.stand('oakA', 2, { z: 0, foot: 20, dx: 4 }); k.stand('alderF', 25, { foot: k.top(25), z: 0, dx: 0 });   // each at the brow of its slope, a root gone down it (tools/art/woods.mjs) k.stand('willow0', 40, { z: 0 }); k.tree(46, { crownY: 6 });
+    k.stand('alder1', 59, { z: 0, foot: k.top(59) }); k.stand('pollard0', 15, { dx: 0 }); k.stand('pollard1', 34);   // each on a level of the bank
     k.bough(46, 52, 37); k.bough(40, 45, 33);
     for (const x of [38, 43, 49]) k.stand('rush' + (x % 3), x, { z: 7 });
     k.zones(37, 52, ['mireghoul', 'walker', 'rootgnawer', 'mourner', 'centipede'], { max: 3, every: 200 });
@@ -302,7 +302,7 @@ const BUILD = {
     k.water(22, 97, 20, 24);
     for (let x = 70; x <= 78; x++) { k.solid(x, 19, x, 24); k.r.surf[x] = 19; }
     k.stand('alder0', 4, { z: 0 }); k.stand('pollard0', 12); k.stand('parapet', 16, { dx: 0 }); k.feat('abut', 22 * TILE, 19 * TILE, { layer: 'over' });
-    k.stand('pier', 72, { foot: 19 }); k.stand('willow0', 76, { foot: 19, z: 4 });
+    k.stand('pier', 72, { foot: 19 }); k.stand('willow0', 76, { foot: 19, z: 4, dx: 4 });
     k.feat('abutE', 98 * TILE, 19 * TILE, { layer: 'over' });
     k.stand('mill', 107, { z: 1 }); k.stand('millwheel', 97, { foot: 21, z: 2, dy: 0 }); k.stand('alder1', 118, { z: 0 });
     k.stand('weir', 87, { foot: 20, z: 1, dy: 0 }); k.stand('punt', 10, { z: 6, dy: -6 });
@@ -325,7 +325,7 @@ const BUILD = {
     k.stand('lodge', 37, { z: 3 }); k.stand('porchpost', 30, { z: 4, dx: 6 }); k.stand('porchpost', 44, { z: 4, dx: 10 });
     k.planks(30, 44, 14, 'eave'); k.feat('fglowW', 37 * TILE + 8 + 58, 19 * TILE, { layer: 'over' });   // the lit window's share of the ground
     k.block(28, 29, 17, 18, 'barrels');
-    k.tree(50, { crown: false });
+    k.tree(50, { crown: false, v: 3 });
     k.bough(45, 51, 11); k.bough(51, 58, 7); k.bough(45, 52, 3);
     k.stand('peltrack', 24, { z: 2 }); k.stand('trophy', 47, { foot: 19 }); k.stand('cairn', 67); k.stand('thorn1', 73, { z: 0 });
     k.zones(30, 77, ['lycan', 'lycanwhelp', 'wolf'], { max: 1, every: 280 });
