@@ -1,0 +1,3522 @@
+{
+ "area": "chainmarket",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "pulley-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "pulley-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "pulley-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "pulley-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-dentil-l",
+    "m": "pulley-dentil-m",
+    "c": "pulley-dentil-c",
+    "a": "pulley-dentil-a",
+    "r": "pulley-dentil-r",
+    "s": "pulley-dentil-s",
+    "l2": "pulley-dentil-l2",
+    "r2": "pulley-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-truss-l",
+    "m": "pulley-truss-m",
+    "c": "pulley-truss-c",
+    "a": "pulley-truss-a",
+    "r": "pulley-truss-r",
+    "s": "pulley-truss-s",
+    "l2": "pulley-truss-l2",
+    "r2": "pulley-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-keystone-l",
+    "m": "pulley-keystone-m",
+    "c": "pulley-keystone-c",
+    "a": "pulley-keystone-a",
+    "r": "pulley-keystone-r",
+    "s": "pulley-keystone-s",
+    "l2": "pulley-keystone-l2",
+    "r2": "pulley-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-slatted-l",
+    "m": "pulley-slatted-m",
+    "c": "pulley-slatted-c",
+    "a": "pulley-slatted-a",
+    "r": "pulley-slatted-r",
+    "s": "pulley-slatted-s",
+    "l2": "pulley-slatted-l2",
+    "r2": "pulley-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-footbridge-l",
+    "m": "pulley-footbridge-m",
+    "c": "pulley-footbridge-c",
+    "a": "pulley-footbridge-a",
+    "r": "pulley-footbridge-r",
+    "s": "pulley-footbridge-s",
+    "l2": "pulley-footbridge-l2",
+    "r2": "pulley-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-scallop-l",
+    "m": "pulley-scallop-m",
+    "c": "pulley-scallop-c",
+    "a": "pulley-scallop-a",
+    "r": "pulley-scallop-r",
+    "s": "pulley-scallop-s",
+    "l2": "pulley-scallop-l2",
+    "r2": "pulley-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-staple-l",
+    "m": "pulley-staple-m",
+    "c": "pulley-staple-c",
+    "a": "pulley-staple-a",
+    "r": "pulley-staple-r",
+    "s": "pulley-staple-s",
+    "l2": "pulley-staple-l2",
+    "r2": "pulley-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-architrave-l",
+    "m": "pulley-architrave-m",
+    "c": "pulley-architrave-c",
+    "a": "pulley-architrave-a",
+    "r": "pulley-architrave-r",
+    "s": "pulley-architrave-s",
+    "l2": "pulley-architrave-l2",
+    "r2": "pulley-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-rail-l",
+    "m": "pulley-rail-m",
+    "c": "pulley-rail-c",
+    "a": "pulley-rail-a",
+    "r": "pulley-rail-r",
+    "s": "pulley-rail-s",
+    "l2": "pulley-rail-l2",
+    "r2": "pulley-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-toothless-l",
+    "m": "pulley-toothless-m",
+    "c": "pulley-toothless-c",
+    "a": "pulley-toothless-a",
+    "r": "pulley-toothless-r",
+    "s": "pulley-toothless-s",
+    "l2": "pulley-toothless-l2",
+    "r2": "pulley-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-corbel-l",
+    "m": "pulley-corbel-m",
+    "c": "pulley-corbel-c",
+    "a": "pulley-corbel-a",
+    "r": "pulley-corbel-r",
+    "s": "pulley-corbel-s",
+    "l2": "pulley-corbel-l2",
+    "r2": "pulley-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "pulley-vent-l",
+    "m": "pulley-vent-m",
+    "c": "pulley-vent-c",
+    "a": "pulley-vent-a",
+    "r": "pulley-vent-r",
+    "s": "pulley-vent-s",
+    "l2": "pulley-vent-l2",
+    "r2": "pulley-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-quarterfoil-l",
+    "m": "pulley-quarterfoil-m",
+    "c": "pulley-quarterfoil-c",
+    "a": "pulley-quarterfoil-a",
+    "r": "pulley-quarterfoil-r",
+    "s": "pulley-quarterfoil-s",
+    "l2": "pulley-quarterfoil-l2",
+    "r2": "pulley-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-dovetail-l",
+    "m": "pulley-dovetail-m",
+    "c": "pulley-dovetail-c",
+    "a": "pulley-dovetail-a",
+    "r": "pulley-dovetail-r",
+    "s": "pulley-dovetail-s",
+    "l2": "pulley-dovetail-l2",
+    "r2": "pulley-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-pendant-l",
+    "m": "pulley-pendant-m",
+    "c": "pulley-pendant-c",
+    "a": "pulley-pendant-a",
+    "r": "pulley-pendant-r",
+    "s": "pulley-pendant-s",
+    "l2": "pulley-pendant-l2",
+    "r2": "pulley-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-coffer-l",
+    "m": "pulley-coffer-m",
+    "c": "pulley-coffer-c",
+    "a": "pulley-coffer-a",
+    "r": "pulley-coffer-r",
+    "s": "pulley-coffer-s",
+    "l2": "pulley-coffer-l2",
+    "r2": "pulley-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-knot-l",
+    "m": "pulley-knot-m",
+    "c": "pulley-knot-c",
+    "a": "pulley-knot-a",
+    "r": "pulley-knot-r",
+    "s": "pulley-knot-s",
+    "l2": "pulley-knot-l2",
+    "r2": "pulley-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-beam-l",
+    "m": "pulley-beam-m",
+    "c": "pulley-beam-c",
+    "a": "pulley-beam-a",
+    "r": "pulley-beam-r",
+    "s": "pulley-beam-s",
+    "l2": "pulley-beam-l2",
+    "r2": "pulley-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-plinth-l",
+    "m": "pulley-plinth-m",
+    "c": "pulley-plinth-c",
+    "a": "pulley-plinth-a",
+    "r": "pulley-plinth-r",
+    "s": "pulley-plinth-s",
+    "l2": "pulley-plinth-l2",
+    "r2": "pulley-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "ledge",
+   "key": "pulley-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "pulley-collar-l",
+    "m": "pulley-collar-m",
+    "c": "pulley-collar-c",
+    "a": "pulley-collar-a",
+    "r": "pulley-collar-r",
+    "s": "pulley-collar-s",
+    "l2": "pulley-collar-l2",
+    "r2": "pulley-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "pulley-link"
+  },
+  {
+   "group": "background",
+   "key": "pulley-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 288,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "pulley-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 284,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "pulley-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 272,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "pulley-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 264,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "pulley-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 264,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "pulley-pier",
+   "at": "floor",
+   "w": 114,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-swag",
+   "at": "floor",
+   "w": 103,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-steps",
+   "at": "floor",
+   "w": 102,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-sapling",
+   "at": "floor",
+   "w": 77,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-rag",
+   "at": "ceiling",
+   "w": 48,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-rubble",
+   "at": "floor",
+   "w": 105,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-braces",
+   "at": "floor",
+   "w": 66,
+   "h": 61,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-forks",
+   "at": "floor",
+   "w": 91,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "pulley-freight",
+   "at": "floor",
+   "w": 79,
+   "h": 45,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-1",
+   "at": "wall",
+   "w": 30,
+   "h": 41
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-2",
+   "at": "wall",
+   "w": 45,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-3",
+   "at": "wall",
+   "w": 28,
+   "h": 57
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-4",
+   "at": "wall",
+   "w": 26,
+   "h": 71
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-5",
+   "at": "wall",
+   "w": 34,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-6",
+   "at": "wall",
+   "w": 28,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-7",
+   "at": "wall",
+   "w": 34,
+   "h": 32
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-8",
+   "at": "wall",
+   "w": 36,
+   "h": 33
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-9",
+   "at": "wall",
+   "w": 26,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-10",
+   "at": "wall",
+   "w": 26,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-11",
+   "at": "wall",
+   "w": 32,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-12",
+   "at": "wall",
+   "w": 27,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-13",
+   "at": "wall",
+   "w": 42,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-14",
+   "at": "wall",
+   "w": 31,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-15",
+   "at": "wall",
+   "w": 40,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-16",
+   "at": "wall",
+   "w": 44,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-17",
+   "at": "wall",
+   "w": 38,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-18",
+   "at": "wall",
+   "w": 37,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-19",
+   "at": "wall",
+   "w": 40,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-20",
+   "at": "wall",
+   "w": 42,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-21",
+   "at": "wall",
+   "w": 17,
+   "h": 12
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-22",
+   "at": "wall",
+   "w": 17,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "pulley-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "pulley-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "pulley-column-1",
+   "at": "floor",
+   "w": 36,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "pulley-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "pulley-column-3",
+   "at": "floor",
+   "w": 44,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "pulley-column-4",
+   "at": "floor",
+   "w": 48,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "pulley-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "pulley-column-6",
+   "at": "floor",
+   "w": 42,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "pulley-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "pulley-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "pulley-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "pulley-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "pulley-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "pulley-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "pulley-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "pulley-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-ridge-near": {
+    "x": 0,
+    "y": 289,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-colonnade-near": {
+    "x": 513,
+    "y": 289,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-upperworks-near": {
+    "x": 1026,
+    "y": 289,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-spans-near": {
+    "x": 0,
+    "y": 514,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-clerestory-near": {
+    "x": 513,
+    "y": 514,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rampart-near": {
+    "x": 1026,
+    "y": 514,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-orchard-near": {
+    "x": 0,
+    "y": 739,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-overhang-near": {
+    "x": 513,
+    "y": 739,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-procession-near": {
+    "x": 1026,
+    "y": 739,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-skyline-ruin-near": {
+    "x": 0,
+    "y": 964,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-basket-bond": {
+    "x": 769,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-broken-course": {
+    "x": 898,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-check-inlay": {
+    "x": 1027,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarry-split": {
+    "x": 1156,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-tongue-groove": {
+    "x": 1285,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-hooked-slate": {
+    "x": 1414,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-fan-brick": {
+    "x": 1543,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-square-coffer": {
+    "x": 1672,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-fishbone": {
+    "x": 1801,
+    "y": 964,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rib-vault": {
+    "x": 0,
+    "y": 1189,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-tesserae": {
+    "x": 129,
+    "y": 1189,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-boss-plate": {
+    "x": 258,
+    "y": 1189,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rope-lath": {
+    "x": 387,
+    "y": 1189,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-fluted-facing": {
+    "x": 516,
+    "y": 1189,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-chip-bed": {
+    "x": 645,
+    "y": 1189,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-seal-course": {
+    "x": 774,
+    "y": 1189,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-link": {
+    "x": 97,
+    "y": 1389,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-l": {
+    "x": 565,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-m": {
+    "x": 582,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-c": {
+    "x": 599,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-a": {
+    "x": 616,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-r": {
+    "x": 633,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-s": {
+    "x": 650,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-l2": {
+    "x": 667,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dentil-r2": {
+    "x": 684,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-l": {
+    "x": 701,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-m": {
+    "x": 718,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-c": {
+    "x": 735,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-a": {
+    "x": 752,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-r": {
+    "x": 769,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-s": {
+    "x": 786,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-l2": {
+    "x": 803,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-truss-r2": {
+    "x": 820,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-l": {
+    "x": 837,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-m": {
+    "x": 854,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-c": {
+    "x": 871,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-a": {
+    "x": 888,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-r": {
+    "x": 905,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-s": {
+    "x": 922,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-l2": {
+    "x": 939,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-keystone-r2": {
+    "x": 956,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-l": {
+    "x": 973,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-m": {
+    "x": 990,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-c": {
+    "x": 1007,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-a": {
+    "x": 1024,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-r": {
+    "x": 1041,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-s": {
+    "x": 1058,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-l2": {
+    "x": 1075,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-slatted-r2": {
+    "x": 1092,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-l": {
+    "x": 1109,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-m": {
+    "x": 1126,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-c": {
+    "x": 1143,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-a": {
+    "x": 1160,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-r": {
+    "x": 1177,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-s": {
+    "x": 1194,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-l2": {
+    "x": 1211,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-footbridge-r2": {
+    "x": 1228,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-l": {
+    "x": 1245,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-m": {
+    "x": 1262,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-c": {
+    "x": 1279,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-a": {
+    "x": 1296,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-r": {
+    "x": 1313,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-s": {
+    "x": 1330,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-l2": {
+    "x": 1347,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-scallop-r2": {
+    "x": 1364,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-l": {
+    "x": 1381,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-m": {
+    "x": 1398,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-c": {
+    "x": 1415,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-a": {
+    "x": 1432,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-r": {
+    "x": 1449,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-s": {
+    "x": 1466,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-l2": {
+    "x": 1483,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-staple-r2": {
+    "x": 1500,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-l": {
+    "x": 1517,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-m": {
+    "x": 1534,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-c": {
+    "x": 1551,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-a": {
+    "x": 1568,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-r": {
+    "x": 1585,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-s": {
+    "x": 1602,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-l2": {
+    "x": 1619,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-architrave-r2": {
+    "x": 1636,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-l": {
+    "x": 1653,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-m": {
+    "x": 1670,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-c": {
+    "x": 1687,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-a": {
+    "x": 1704,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-r": {
+    "x": 1721,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-s": {
+    "x": 1738,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-l2": {
+    "x": 1755,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-rail-r2": {
+    "x": 1772,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-l": {
+    "x": 1789,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-m": {
+    "x": 1806,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-c": {
+    "x": 1823,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-a": {
+    "x": 1840,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-r": {
+    "x": 1857,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-s": {
+    "x": 1874,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-l2": {
+    "x": 1891,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-toothless-r2": {
+    "x": 1908,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-l": {
+    "x": 1925,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-m": {
+    "x": 1942,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-c": {
+    "x": 1959,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-a": {
+    "x": 1976,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-r": {
+    "x": 1993,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-s": {
+    "x": 2010,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-l2": {
+    "x": 2027,
+    "y": 1318,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-corbel-r2": {
+    "x": 0,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-l": {
+    "x": 17,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-m": {
+    "x": 34,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-c": {
+    "x": 51,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-a": {
+    "x": 68,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-r": {
+    "x": 85,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-s": {
+    "x": 102,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-l2": {
+    "x": 119,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-vent-r2": {
+    "x": 136,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-l": {
+    "x": 153,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-m": {
+    "x": 170,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-c": {
+    "x": 187,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-a": {
+    "x": 204,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-r": {
+    "x": 221,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-s": {
+    "x": 238,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-l2": {
+    "x": 255,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-quarterfoil-r2": {
+    "x": 272,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-l": {
+    "x": 289,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-m": {
+    "x": 306,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-c": {
+    "x": 323,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-a": {
+    "x": 340,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-r": {
+    "x": 357,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-s": {
+    "x": 374,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-l2": {
+    "x": 391,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-dovetail-r2": {
+    "x": 408,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-l": {
+    "x": 425,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-m": {
+    "x": 442,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-c": {
+    "x": 459,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-a": {
+    "x": 476,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-r": {
+    "x": 493,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-s": {
+    "x": 510,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-l2": {
+    "x": 527,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-pendant-r2": {
+    "x": 544,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-l": {
+    "x": 561,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-m": {
+    "x": 578,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-c": {
+    "x": 595,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-a": {
+    "x": 612,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-r": {
+    "x": 629,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-s": {
+    "x": 646,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-l2": {
+    "x": 663,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-coffer-r2": {
+    "x": 680,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-l": {
+    "x": 697,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-m": {
+    "x": 714,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-c": {
+    "x": 731,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-a": {
+    "x": 748,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-r": {
+    "x": 765,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-s": {
+    "x": 782,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-l2": {
+    "x": 799,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-knot-r2": {
+    "x": 816,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-l": {
+    "x": 833,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-m": {
+    "x": 850,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-c": {
+    "x": 867,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-a": {
+    "x": 884,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-r": {
+    "x": 901,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-s": {
+    "x": 918,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-l2": {
+    "x": 935,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-beam-r2": {
+    "x": 952,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-l": {
+    "x": 969,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-m": {
+    "x": 986,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-c": {
+    "x": 1003,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-a": {
+    "x": 1020,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-r": {
+    "x": 1037,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-s": {
+    "x": 1054,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-l2": {
+    "x": 1071,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-plinth-r2": {
+    "x": 1088,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-l": {
+    "x": 1105,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-m": {
+    "x": 1122,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-c": {
+    "x": 1139,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-a": {
+    "x": 1156,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-r": {
+    "x": 1173,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-s": {
+    "x": 1190,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-l2": {
+    "x": 1207,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-collar-r2": {
+    "x": 1224,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "pulley-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 288,
+    "ox": 109,
+    "oy": 288
+   },
+   "pulley-stepped-bays": {
+    "x": 219,
+    "y": 0,
+    "w": 304,
+    "h": 284,
+    "ox": 152,
+    "oy": 284
+   },
+   "pulley-triple-court": {
+    "x": 524,
+    "y": 0,
+    "w": 338,
+    "h": 272,
+    "ox": 169,
+    "oy": 272
+   },
+   "pulley-service-gallery": {
+    "x": 863,
+    "y": 0,
+    "w": 272,
+    "h": 264,
+    "ox": 136,
+    "oy": 264
+   },
+   "pulley-high-seal": {
+    "x": 1136,
+    "y": 0,
+    "w": 254,
+    "h": 264,
+    "ox": 127,
+    "oy": 264
+   },
+   "pulley-pier": {
+    "x": 605,
+    "y": 964,
+    "w": 114,
+    "h": 144,
+    "ox": 57,
+    "oy": 144
+   },
+   "pulley-swag": {
+    "x": 1902,
+    "y": 1189,
+    "w": 103,
+    "h": 53,
+    "ox": 51,
+    "oy": 53
+   },
+   "pulley-steps": {
+    "x": 80,
+    "y": 1318,
+    "w": 102,
+    "h": 43,
+    "ox": 51,
+    "oy": 43
+   },
+   "pulley-sapling": {
+    "x": 987,
+    "y": 1189,
+    "w": 77,
+    "h": 96,
+    "ox": 38,
+    "oy": 96
+   },
+   "pulley-drops": {
+    "x": 1157,
+    "y": 1189,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "pulley-rag": {
+    "x": 1335,
+    "y": 1189,
+    "w": 48,
+    "h": 66,
+    "ox": 24,
+    "oy": 0
+   },
+   "pulley-rubble": {
+    "x": 317,
+    "y": 1318,
+    "w": 105,
+    "h": 28,
+    "ox": 52,
+    "oy": 28
+   },
+   "pulley-braces": {
+    "x": 1688,
+    "y": 1189,
+    "w": 66,
+    "h": 61,
+    "ox": 33,
+    "oy": 61
+   },
+   "pulley-forks": {
+    "x": 1065,
+    "y": 1189,
+    "w": 91,
+    "h": 96,
+    "ox": 45,
+    "oy": 96
+   },
+   "pulley-freight": {
+    "x": 0,
+    "y": 1318,
+    "w": 79,
+    "h": 45,
+    "ox": 39,
+    "oy": 45
+   },
+   "pulley-decal-1": {
+    "x": 183,
+    "y": 1318,
+    "w": 30,
+    "h": 41,
+    "ox": 15,
+    "oy": 20
+   },
+   "pulley-decal-2": {
+    "x": 1856,
+    "y": 1189,
+    "w": 45,
+    "h": 56,
+    "ox": 22,
+    "oy": 28
+   },
+   "pulley-decal-3": {
+    "x": 1827,
+    "y": 1189,
+    "w": 28,
+    "h": 57,
+    "ox": 14,
+    "oy": 28
+   },
+   "pulley-decal-4": {
+    "x": 1308,
+    "y": 1189,
+    "w": 26,
+    "h": 71,
+    "ox": 13,
+    "oy": 35
+   },
+   "pulley-decal-5": {
+    "x": 102,
+    "y": 1389,
+    "w": 34,
+    "h": 16,
+    "ox": 17,
+    "oy": 8
+   },
+   "pulley-decal-6": {
+    "x": 1538,
+    "y": 1364,
+    "w": 28,
+    "h": 19,
+    "ox": 14,
+    "oy": 9
+   },
+   "pulley-decal-7": {
+    "x": 251,
+    "y": 1318,
+    "w": 34,
+    "h": 32,
+    "ox": 17,
+    "oy": 16
+   },
+   "pulley-decal-8": {
+    "x": 214,
+    "y": 1318,
+    "w": 36,
+    "h": 33,
+    "ox": 18,
+    "oy": 16
+   },
+   "pulley-decal-9": {
+    "x": 622,
+    "y": 1389,
+    "w": 26,
+    "h": 13,
+    "ox": 13,
+    "oy": 6
+   },
+   "pulley-decal-10": {
+    "x": 452,
+    "y": 1318,
+    "w": 26,
+    "h": 27,
+    "ox": 13,
+    "oy": 13
+   },
+   "pulley-decal-11": {
+    "x": 1464,
+    "y": 1364,
+    "w": 32,
+    "h": 21,
+    "ox": 16,
+    "oy": 10
+   },
+   "pulley-decal-12": {
+    "x": 1241,
+    "y": 1364,
+    "w": 27,
+    "h": 24,
+    "ox": 13,
+    "oy": 12
+   },
+   "pulley-decal-13": {
+    "x": 1301,
+    "y": 1364,
+    "w": 42,
+    "h": 23,
+    "ox": 21,
+    "oy": 11
+   },
+   "pulley-decal-14": {
+    "x": 1269,
+    "y": 1364,
+    "w": 31,
+    "h": 24,
+    "ox": 15,
+    "oy": 12
+   },
+   "pulley-decal-15": {
+    "x": 479,
+    "y": 1318,
+    "w": 40,
+    "h": 26,
+    "ox": 20,
+    "oy": 13
+   },
+   "pulley-decal-16": {
+    "x": 520,
+    "y": 1318,
+    "w": 44,
+    "h": 25,
+    "ox": 22,
+    "oy": 12
+   },
+   "pulley-decal-17": {
+    "x": 1425,
+    "y": 1364,
+    "w": 38,
+    "h": 22,
+    "ox": 19,
+    "oy": 11
+   },
+   "pulley-decal-18": {
+    "x": 1344,
+    "y": 1364,
+    "w": 37,
+    "h": 23,
+    "ox": 18,
+    "oy": 11
+   },
+   "pulley-decal-19": {
+    "x": 1497,
+    "y": 1364,
+    "w": 40,
+    "h": 21,
+    "ox": 20,
+    "oy": 10
+   },
+   "pulley-decal-20": {
+    "x": 1382,
+    "y": 1364,
+    "w": 42,
+    "h": 23,
+    "ox": 21,
+    "oy": 11
+   },
+   "pulley-decal-21": {
+    "x": 746,
+    "y": 1389,
+    "w": 17,
+    "h": 12,
+    "ox": 8,
+    "oy": 6
+   },
+   "pulley-decal-22": {
+    "x": 1664,
+    "y": 1364,
+    "w": 17,
+    "h": 18,
+    "ox": 8,
+    "oy": 9
+   },
+   "pulley-decal-23": {
+    "x": 423,
+    "y": 1318,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "pulley-decal-24": {
+    "x": 286,
+    "y": 1318,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "pulley-trim-1": {
+    "x": 764,
+    "y": 1389,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "pulley-trim-2": {
+    "x": 649,
+    "y": 1389,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "pulley-trim-3": {
+    "x": 331,
+    "y": 1389,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "pulley-trim-4": {
+    "x": 1779,
+    "y": 1364,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "pulley-trim-5": {
+    "x": 428,
+    "y": 1389,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "pulley-trim-6": {
+    "x": 137,
+    "y": 1389,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "pulley-trim-7": {
+    "x": 1876,
+    "y": 1364,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "pulley-trim-8": {
+    "x": 1682,
+    "y": 1364,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "pulley-trim-9": {
+    "x": 525,
+    "y": 1389,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "pulley-trim-10": {
+    "x": 234,
+    "y": 1389,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "pulley-trim-11": {
+    "x": 0,
+    "y": 1389,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "pulley-trim-12": {
+    "x": 1567,
+    "y": 1364,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "pulley-column-1": {
+    "x": 1271,
+    "y": 1189,
+    "w": 36,
+    "h": 86,
+    "ox": 18,
+    "oy": 86
+   },
+   "pulley-column-2": {
+    "x": 948,
+    "y": 1189,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "pulley-column-3": {
+    "x": 903,
+    "y": 1189,
+    "w": 44,
+    "h": 116,
+    "ox": 22,
+    "oy": 116
+   },
+   "pulley-column-4": {
+    "x": 720,
+    "y": 964,
+    "w": 48,
+    "h": 131,
+    "ox": 24,
+    "oy": 131
+   },
+   "pulley-column-5": {
+    "x": 556,
+    "y": 964,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "pulley-column-6": {
+    "x": 513,
+    "y": 964,
+    "w": 42,
+    "h": 161,
+    "ox": 21,
+    "oy": 161
+   },
+   "pulley-light-1": {
+    "x": 1443,
+    "y": 1189,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 32
+   },
+   "pulley-light-2": {
+    "x": 1501,
+    "y": 1189,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "pulley-light-3": {
+    "x": 1384,
+    "y": 1189,
+    "w": 58,
+    "h": 66,
+    "ox": 29,
+    "oy": 33
+   },
+   "pulley-light-4": {
+    "x": 1558,
+    "y": 1189,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "pulley-light-5": {
+    "x": 1755,
+    "y": 1189,
+    "w": 71,
+    "h": 61,
+    "ox": 35,
+    "oy": 30
+   },
+   "pulley-light-6": {
+    "x": 1616,
+    "y": 1189,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
