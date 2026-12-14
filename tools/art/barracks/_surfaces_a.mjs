@@ -1,6 +1,6 @@
 // Barracks surfaces, part A: stone and lime-wash walls with their own bonds.
 //  bk_stone_flemish (256) | bk_stone_english_band (128) | bk_officers_chipped (128) | bk_limewash_quoin (128) | bk_stable_boarding | bk_bunk_pegwall (128) | bk_mess_dado (128) | bk_brick_stretcher
-import { dt, P, G, rect, idx, hash, lift, field, mkI, SLATE, LIME, DEAL, OLDDEAL, BRICK, MORT, E, blk, lay, courses, fit, bt, chip, patch, nail, plank, wash, scatter, IR, wrap } from './_surfaces_kit.mjs';
+import { dt, P, G, rect, idx, hash, lift, field, mkI, SLATE, LIME, DEAL, GREYD, WARM, HONEY, BUFF, OLDDEAL, BRICK, MORT, E, blk, lay, courses, fit, bt, chip, patch, nail, plank, wash, scatter, IR, wrap } from './_surfaces_kit.mjs';
 
 // scrubbed stone over a torus: a face step per block (b -1, b, b +1 by hash), drag marks of a scrubbing brush, the odd chipped arris
 const stoneBlock = (b, seed, o = {}) => (r, n, x, w, y, h) => {
@@ -40,19 +40,19 @@ export const PART_A = [
   } },
   // 5. stable boarding: upright deal boards 8 wide in a pale scrubbed ladder of steps, a rail 8 deep at 32, a kick board of two horizontal boards at the foot
   { k: 'bk_stable_boarding', title: 'Deal stable boarding with a rail and a kick board', kind: 'wall', paint() {
-    const S = 64, im = mkI(S, DEAL, 1);
-    for (let b = 0; b < 8; b++) { const t = dt(hash(b, 2, 61)); plank(im, b * 8, 0, 8, 28, DEAL, t, { seed: b + 62, knot: b % 3 === 1 ? [3, 9 + b * 2] : null }); plank(im, b * 8, 36, 8, 18, DEAL, dt(hash(b, 9, 61)), { seed: b + 72 }); }
+    const S = 64, im = mkI(S, GREYD, 1);
+    for (let b = 0; b < 8; b++) { const t = dt(hash(b, 2, 61)); plank(im, b * 8, 0, 8, 28, GREYD, t, { seed: b + 62, knot: b % 3 === 1 ? [3, 9 + b * 2] : null }); plank(im, b * 8, 36, 8, 18, GREYD, dt(hash(b, 9, 61)), { seed: b + 72 }); }
     plank(im, 0, 28, S, 8, OLDDEAL, 4, { vert: false, seed: 64, seam: 2 }); for (const x of [4, 20, 36, 52]) { nail(im, x, 31, IR, 4); }
-    plank(im, 0, 54, S, 5, DEAL, 3, { vert: false, seed: 65, sh: 4 }); plank(im, 0, 59, S, 5, DEAL, 2, { vert: false, seed: 66, sh: 9 });
+    plank(im, 0, 54, S, 5, GREYD, 3, { vert: false, seed: 65, sh: 4 }); plank(im, 0, 59, S, 5, GREYD, 2, { vert: false, seed: 66, sh: 9 });
     for (const x of [10, 30, 50]) nail(im, x, 56, IR, 4);
     return im;
   } },
   // 6. a bunk-room wall: boards laid long, 8 high, joints stepping; a peg rail 10 deep at 40 with bare round pegs every 16 (a lit crown, a dark under-shade)
   { k: 'bk_bunk_pegwall', title: 'Bunk-room boards with a rail of bare pegs', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, DEAL, 1);
-    for (let r = 0; r < 16; r++) { const y = r * 8; if (r === 5) continue; let x = -((r * 29) % 64); for (const w of fit(S, [32, 24, 40, 20], r + 5)) { plank(im, x, y, w, 8, DEAL, dt(hash(r, x, 81)), { vert: false, seed: r + 82, sh: r * 3, knot: hash(r, x, 84) < 0.15 ? [3, 14] : null }); x += w; } }
+    const S = 128, im = mkI(S, WARM, 1);
+    for (let r = 0; r < 16; r++) { const y = r * 8; if (r === 5) continue; let x = -((r * 29) % 64); for (const w of fit(S, [32, 24, 40, 20], r + 5)) { plank(im, x, y, w, 8, WARM, dt(hash(r, x, 81)), { vert: false, seed: r + 82, sh: r * 3, knot: hash(r, x, 84) < 0.15 ? [3, 14] : null }); x += w; } }
     plank(im, 0, 38, S, 10, OLDDEAL, 4, { vert: false, seed: 85, seam: 2 });
-    for (let k = 0; k < 8; k++) { const px = k * 16 + 5, py = 40; for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const d = Math.hypot(i - 2, j - 2); if (d < 2.6) P(im, px + i, py + j, idx(DEAL, j > 3 ? 0 : d < 1.4 ? 4 : i > 2 && j < 3 ? 5 : j > 2 ? 1 : 3)); } }
+    for (let k = 0; k < 8; k++) { const px = k * 16 + 5, py = 40; for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const d = Math.hypot(i - 2, j - 2); if (d < 2.6) P(im, px + i, py + j, idx(WARM, j > 3 ? 0 : d < 1.4 ? 4 : i > 2 && j < 3 ? 5 : j > 2 ? 1 : 3)); } }
     return im;
   } },
   // 7. a mess hall: fielded panels (24 x 44, a raised field in a 4 px frame) under a dado rail 8 deep over a skirting board, lime-wash above scrubbed bare of marks
@@ -71,7 +71,7 @@ export const PART_A = [
   // 8. a cookhouse: brick in plain stretcher bond, 16 x 8, each course half a brick along; the face tones from one earth family, a lime-grey mortar
   { k: 'bk_brick_stretcher', title: 'Cookhouse brick in stretcher bond', kind: 'wall', paint() {
     const S = 64, im = mkI(S, BRICK, 0), rows = Array.from({ length: 8 }, (_, r) => ({ h: 8, w: [16, 16, 16, 16], off: (r % 2) * 8 }));
-    lay(im, 0, rows, (r, n, x, w, y, h) => [BRICK, bt(hash(r, n, 101), 3, 0.25, 0.8), { M: MORT, mt: 2, rim: 1, low: 1, e: 0 }]);
+    lay(im, 0, rows, (r, n, x, w, y, h) => [BRICK, bt(hash(r, n, 101), 3, 0.25, 0.8), { M: LIME, mt: 2, rim: 1, low: 1, e: 0 }]);
     return im;
   } },
 ];

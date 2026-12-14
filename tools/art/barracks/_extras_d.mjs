@@ -26,9 +26,8 @@ const quintain = () => {
   timber(img, 18, 8, 9, 104, { seed: 6, b: 2 });
   timber(img, 1, 5, 44, 5, { vert: false, seed: 7, b: 2 }); rc(img, 20, 1, 5, 4, IR[2]); hl(img, 20, 1, 5, IR[4]); rc(img, 22, 4, 1, 6, IR[0]);
   vl(img, 4, 10, 6, RP[3]); vl(img, 5, 10, 6, RP[2]); vl(img, 11, 10, 6, RP[3]); vl(img, 12, 10, 6, RP[2]);
-  // the plank target: vertical planks in a round, an iron ring boss
-  for (let y = 16; y < 30; y++) for (let x = 1; x < 15; x++) { const dx = x - 7.5, dy = y - 22.5; if (dx * dx + dy * dy <= 49) { const bi = Math.floor((x - 1) / 4); img.px(x, y, (x - 1) % 4 === 0 ? DL[0] : (x - 1) % 4 === 3 ? DL[3] : DL[1 + (bi % 2)]); } }
-  ring(img, 8, 22, 3, ST[4], ST[5]); rc(img, 7, 21, 2, 2, IR[3]);
+  // the ring target: a plain iron hoop on two short cords, nothing across it
+  ring(img, 8, 21, 5, IR[3], IR[5]); ring(img, 8, 21, 4, IR[2], IR[4]); rc(img, 7, 15, 3, 2, IR[3]);
   // the sandbag counterweight: a canvas sack tied at the neck
   rc(img, 36, 15, 9, 13, RP[2]); rc(img, 37, 14, 7, 2, RP[2]); hl(img, 36, 15, 9, RP[3]); vl(img, 44, 16, 12, RP[4]); hl(img, 38, 27, 6, RP[1]); rc(img, 38, 12, 4, 3, RP[1]); hl(img, 37, 14, 6, RP[0]); vl(img, 38, 18, 6, RP[1]); vl(img, 41, 20, 5, RP[1]);
   vl(img, 40, 10, 3, RP[3]);
@@ -77,7 +76,7 @@ const timberPost = () => {
 
 export const ITEMS_D = [
   D('ex_flagstaff', 'A flagstaff on a stone socket: banded deal mast, truck, cross-tree and halyard to a cleat (runs on above the picture)', 'floor', 26, 128, flagstaff),
-  D('ex_drill_quintain_post', 'A quintain: deal post on a footing, a pivoting arm with a plank target and a sandbag, hung no lower than 90', 'floor', 46, 118, quintain),
+  D('ex_drill_quintain_post', 'A quintain: deal post on a footing, a pivoting arm with an iron hoop target and a sandbag, hung no lower than 90', 'floor', 46, 118, quintain),
   D('ex_gate_pier', 'A slate gate pier in stretcher-and-header courses, flat cap, iron pintles for a leaf', 'floor', 32, 112, gatePier),
   D('ex_lamp_post_cold', 'An unlit iron lamp post with a lamplighter\'s rung and a dark square lantern', 'floor', 24, 124, lampPost),
   D('ex_hitching_post', 'A tall stable-yard tie post with a tie bar and two iron rings in a stone collar', 'floor', 30, 104, hitching),

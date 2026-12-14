@@ -1,6 +1,6 @@
 // Barracks surfaces, part C: floors (the ground the ward is drilled on).
 //  bk_gravel_chalk (256) | bk_clay_parade (128) | bk_stable_brick_straw (128) | bk_mess_planks (128) | bk_bunk_boards (128) | bk_guard_slabs (128) | bk_wallwalk_flags (128) | bk_gate_ruts (128)
-import { dt, P, idx, hash, lift, field, mkI, ring, SLATE, DEAL, OLDDEAL, BRICK, MORT, GRV, CLAY, STR, CHALK, E, Z, blk, lay, courses, fit, bt, nail, plank, IR, wrap } from './_surfaces_kit.mjs';
+import { dt, P, idx, hash, lift, field, mkI, ring, SLATE, DEAL, GREYD, WARM, HONEY, BUFF, OLDDEAL, BRICK, MORT, GRV, CLAY, STR, CHALK, E, Z, blk, lay, courses, fit, bt, nail, plank, IR, wrap } from './_surfaces_kit.mjs';
 
 // a pebble: a 2..4 px group lit on its top-right
 function pebble(im, x, y, w, h, R, t) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (w > 2 && ((i === 0 && j === h - 1) || (i === w - 1 && j === h - 1 && h > 2))) continue; P(im, x + i, y + j, idx(R, t + (j === 0 ? 1 : 0) + (i === w - 1 && w > 2 ? 0 : 0) - (j === h - 1 && h > 1 ? 1 : 0))); } }
@@ -34,7 +34,7 @@ export const PART_C = [
   // 19. a stable floor: brick laid flat in running bond (16 x 8) under straw in 4..6 px clumps, a damp dark course where the trough drips
   { k: 'bk_stable_brick_straw', title: 'Stable brick in running bond under clumps of straw', kind: 'floor', paint() {
     const S = 128, im = mkI(S, BRICK, 0), rows = Array.from({ length: 16 }, (_, r) => ({ h: 8, w: Array(8).fill(16), off: (r % 2) * 8 }));
-    lay(im, 0, rows, (r, n) => [BRICK, bt(hash(r, n, 221), 2, 0.25, 0.85), { M: MORT, mt: 1, e: 0 }]);
+    lay(im, 0, rows, (r, n) => [BRICK, bt(hash(r, n, 221), 2, 0.25, 0.85), { M: LIME, mt: 1, e: 0 }]);
     for (let k = 0; k < 24; k++) { const x = Math.floor(hash(k, 1, 223) * S), y = Math.floor(hash(k, 2, 223) * S);
       for (let q = 0; q < 4; q++) { const dx = Math.floor(hash(k, q, 224) * 5), dy = q * 2 + Math.floor(hash(q, k, 225) * 2), len = 5 + Math.floor(hash(k + q, 6, 226) * 3); for (let i = 0; i < len; i++) { const yy = y + dy - (i >> 1); P(im, x + dx + i, yy, idx(STR, i === len - 1 ? 3 : 2)); P(im, x + dx + i, yy + 1, idx(STR, 0)); } } }
     return im;
@@ -48,9 +48,9 @@ export const PART_C = [
   } },
   // 21. a bunk-room floor: upright boards 10..12 wide running up the picture, nails at the joists every 32, the middle third worn pale and smooth
   { k: 'bk_bunk_boards', title: 'Bunk-room boards worn pale down the aisle', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, DEAL, 3); let x = 0;
+    const S = 128, im = mkI(S, HONEY, 3); let x = 0;
     for (const w of fit(S, [10, 12, 11, 13], 9)) { const t = dt(hash(x, 1, 241));
-      plank(im, x, 0, w, S, DEAL, t, { vert: true, seed: x + 242, f: (a, l) => { const d = Math.abs(l - 64), reach = 14 + Math.floor(hash(x, 3, 243) * 14); return t < 4 && d < reach && a > 1 && a < w - 1 ? 1 : 0; } });
+      plank(im, x, 0, w, S, HONEY, t, { vert: true, seed: x + 242, f: (a, l) => { const d = Math.abs(l - 64), reach = 14 + Math.floor(hash(x, 3, 243) * 14); return t < 4 && d < reach && a > 1 && a < w - 1 ? 1 : 0; } });
       for (const ny of [8, 40, 72, 104]) if (!(ny > 36 && ny < 92)) { nail(im, x + 2, ny, IR, 3); nail(im, x + w - 4, ny, IR, 3); } x += w; }
     return im;
   } },

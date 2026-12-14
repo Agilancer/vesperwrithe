@@ -48,9 +48,9 @@ const guardLamp = () => {
 
 // ---------------------------------------------------------------- rush_post: a low iron rush-light stand: a weighted foot, a stem, a spring clip pinching a fat-dipped rush at a slant, a drip dish under it
 const rushPost = () => {
-  const W = 20, H = 48, img = new Img(W, H);
-  rc(img, 3, 44, 14, 4, IR[2]); hl(img, 3, 44, 14, IR[4]); hl(img, 3, 47, 14, IR[0]); rc(img, 6, 42, 8, 2, IR[3]); hl(img, 6, 42, 8, IR[5]);
-  rc(img, 9, 18, 3, 24, IR[2]); vl(img, 9, 18, 24, IR[1]); vl(img, 11, 18, 24, IR[4]); band(img, 8, 30, 5, 2);
+  const W = 20, H = 40, img = new Img(W, H);
+  rc(img, 3, 36, 14, 4, IR[2]); hl(img, 3, 36, 14, IR[4]); hl(img, 3, 39, 14, IR[0]); rc(img, 6, 34, 8, 2, IR[3]); hl(img, 6, 34, 8, IR[5]);
+  rc(img, 9, 18, 3, 16, IR[2]); vl(img, 9, 18, 16, IR[1]); vl(img, 11, 18, 16, IR[4]); band(img, 8, 26, 5, 2);
   rc(img, 4, 17, 12, 2, IR[3]); hl(img, 4, 17, 12, IR[5]); hl(img, 4, 19, 12, IR[0]);
   rc(img, 9, 12, 3, 5, IR[2]); rc(img, 12, 11, 3, 3, IR[3]); hl(img, 12, 11, 3, IR[5]);
   for (let k = 0; k < 10; k++) { img.px(11 + (k >> 1), 11 - k, RB[2]); img.px(12 + (k >> 1), 11 - k, RB[1]); }
@@ -64,7 +64,7 @@ const messGlow = () => {
   for (const [x, y, w, h] of [[0, 23, 13, 11], [13, 12, 13, 11]]) rc(img, x, y, w, h, DP[1]);
   // a faint warm haze round the ember, dithered, in the lower left light
   for (let y = 24; y < 33; y++) for (let x = 1; x < 12; x++) if ((x + y) % 2 === 0 && Math.hypot(x - 6.5, y - 28) < 4.5) img.px(x, y, WD[0]);
-  rc(img, 6, 28, 2, 2, FL[0]); img.px(6, 28, FL[1]);
+  rc(img, 6, 28, 2, 2, FL[2]);
   hl(img, 18, 14, 4, ST[3]); hl(img, 19, 15, 3, ST[2]);
   // glazing bars and frame, the moon on the right edges
   rc(img, 12, 0, 2, 34, IR[1]); rc(img, 0, 11, 26, 2, IR[1]); rc(img, 0, 22, 26, 2, IR[1]); vl(img, 13, 0, 34, IR[2]); hl(img, 0, 11, 26, IR[2]); hl(img, 0, 22, 26, IR[2]);
@@ -89,7 +89,7 @@ export const ITEMS_E = [
   D('ex_lantern_post', 'A hooded tin lantern hung from an iron crook on a deal post on a slate footing; flame at 102 over the floor', 'floor', 32, 128, lanternPost),
   D('ex_bracket_lamp', 'A ship-pattern lantern stood on an iron arm braced from a nailed back strap (lowest edge 90, lifted)', 'wall', 28, 44, bracketLamp, { anchor: [14, 44 + 42] }),
   D('ex_guardroom_lamp', 'A guardroom oil lamp on a chain from a joist: reflector dish, glass chimney, font and drip pan', 'ceil', 26, 54, guardLamp),
-  D('ex_rush_post', 'A low iron rush-light stand: weighted foot, stem, spring clip pinching a fat-dipped rush, drip dish', 'floor', 20, 48, rushPost),
+  D('ex_rush_post', 'A low iron rush-light stand: weighted foot, stem, spring clip pinching a fat-dipped rush, drip dish', 'floor', 20, 40, rushPost),
   D('ex_mess_window_glow', 'The dim leaded pane of the mess hall with one small ember behind it, for a window opening 26 x 34', 'wall', 26, 34, messGlow),
   D('ex_stable_lantern', 'A pierced-tin barn lantern hung from a braced timber arm on a wall board (lowest edge 90, lifted)', 'wall', 26, 34, stableLantern, { anchor: [20, 34 + 42] }),
 ];

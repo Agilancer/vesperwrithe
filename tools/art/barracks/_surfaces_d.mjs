@@ -1,7 +1,7 @@
 // Barracks surfaces, part D: ceilings (the undersides of the roofs and vaults) and stairs (16 px treads: tread on the top rows of each band, riser under it).
 //  bk_ceil_joists | bk_ceil_kingpost | bk_ceil_stable | bk_ceil_rafters | bk_ceil_vault | bk_ceil_gate
 //  bk_stair_stone | bk_stair_deal | bk_stair_tower | bk_stair_gallery | bk_stair_parade | bk_stair_walk
-import { dt, P, idx, hash, lift, field, mkI, SLATE, LIME, DEAL, OLDDEAL, BRICK, DP, E, Z, blk, lay, courses, fit, bt, nail, plank, diag, wash, IR, wrap } from './_surfaces_kit.mjs';
+import { dt, P, idx, hash, lift, field, mkI, SLATE, LIME, DEAL, GREYD, WARM, HONEY, BUFF, OLDDEAL, BRICK, DP, E, Z, blk, lay, courses, fit, bt, nail, plank, diag, wash, IR, wrap } from './_surfaces_kit.mjs';
 const ROPE = [Z.ragB[0], Z.ragB[1], Z.ragB[2], Z.ragB[3]];
 const dark = (R, t) => idx(R, t);
 
@@ -74,9 +74,9 @@ export const PART_D = [
   { k: 'bk_stair_deal', title: 'Outside deal stair on stringers with a rope rail', kind: 'stair', paint() {
     const S = 64, im = mkI(S, OLDDEAL, 2);
     for (let r = 0; r < 4; r++) { const y0 = r * 16;
-      plank(im, 6, y0, 52, 6, DEAL, dt(hash(r, 1, 91)), { vert: false, seed: r + 92, seam: 2 }); for (let x = 6; x < 58; x++) P(im, x, y0 + 6, idx(OLDDEAL, 0));
+      plank(im, 6, y0, 52, 6, WARM, dt(hash(r, 1, 91)), { vert: false, seed: r + 92, seam: 2 }); for (let x = 6; x < 58; x++) P(im, x, y0 + 6, idx(OLDDEAL, 0));
       plank(im, 6, y0 + 7, 52, 9, OLDDEAL, 3, { vert: false, seed: r + 94, seam: 2, sh: r * 9 }); nail(im, 14, y0 + 2, IR, 4); nail(im, 46, y0 + 2, IR, 4);
-      for (const sx of [0, 58]) plank(im, sx, y0, 6, 16, DEAL, 3, { seed: r + sx, seam: 2 });
+      for (const sx of [0, 58]) plank(im, sx, y0, 6, 16, WARM, 3, { seed: r + sx, seam: 2 });
     }
     return im;
   } },

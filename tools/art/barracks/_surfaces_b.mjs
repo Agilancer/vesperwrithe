@@ -1,12 +1,12 @@
 // Barracks surfaces, part B: walls with other bonds.
 //  bk_brick_dressed (128) | bk_rubble_through (256) | bk_gate_rusticated (128) | bk_guard_planks | bk_shutter_wall (128) | bk_slate_hung | bk_shed_braced (128) | bk_parapet_drain (128)
-import { dt, P, idx, hash, lift, mkI, SLATE, LIME, DEAL, OLDDEAL, BRICK, MORT, SLT, E, blk, lay, courses, fit, bt, nail, plank, diag, IR, wrap } from './_surfaces_kit.mjs';
+import { dt, P, idx, hash, lift, mkI, SLATE, LIME, DEAL, GREYD, WARM, HONEY, BUFF, OLDDEAL, BRICK, MORT, SLT, E, blk, lay, courses, fit, bt, nail, plank, diag, IR, wrap } from './_surfaces_kit.mjs';
 
 export const PART_B = [
   // 9. brick in Flemish bond (stretcher 16, header 8, alternating, each course a half period along), dressed with slate quoins on the east end and a string course of stone across it
   { k: 'bk_brick_dressed', title: 'Brick in Flemish bond with slate quoins and a string course', kind: 'wall', paint() {
     const S = 128, im = mkI(S, BRICK, 0), rows = Array.from({ length: 16 }, (_, r) => ({ h: 8, w: [...Array(5).fill([16, 8]).flat(), 8], off: (r % 2) * 12 }));
-    lay(im, 0, rows, (r, n, x, w) => [BRICK, bt(hash(r, n, 111), 3, 0.2, 0.82), { M: MORT, mt: 2, e: 0 }]);
+    lay(im, 0, rows, (r, n, x, w) => [BRICK, bt(hash(r, n, 111), 3, 0.2, 0.82), { M: LIME, mt: 2, e: 0 }]);
     for (let k = 0; k < 16; k++) { if (k === 8) continue; const long = k % 2 === 0, w = long ? 28 : 16; blk(im, 100 + (28 - w), k * 8, w, 8, SLATE, bt(hash(k, 3, 113), 2, 0.25, 0.8), {}); }
     let x = -8; for (const w of fit(S + 8, [32, 28, 36], 6)) { blk(im, x, 64, w, 8, SLATE, 3, { rim: 1 }); x += w; }
     return im;
@@ -49,7 +49,7 @@ export const PART_B = [
     lay(im, 0, rows, (r, n) => [SLATE, bt(hash(r, n, 151), 2, 0.2, 0.84), {}]);
     for (const [wx, wy] of [[14, 14], [78, 76]]) {
       for (let j = 0; j < 34; j++) for (let i = 0; i < 26; i++) P(im, wx + i, wy + j, idx(SLATE, 0));
-      for (const [lx, lw, dy] of [[wx + 1, 11, 0], [wx + 14, 11, 1]]) for (let bnd = 0; bnd < 3; bnd++) { const bx = lx + bnd * 4 - (bnd === 2 && lw === 11 ? 0 : 0), bw = bnd === 2 ? lw - 8 : 4; plank(im, bx, wy + 1 + dy, bw, 32 - dy, DEAL, dt(hash(bnd, lx, 152)), { seed: bnd + lx, seam: 2 }); }
+      for (const [lx, lw, dy] of [[wx + 1, 11, 0], [wx + 14, 11, 1]]) for (let bnd = 0; bnd < 3; bnd++) { const bx = lx + bnd * 4 - (bnd === 2 && lw === 11 ? 0 : 0), bw = bnd === 2 ? lw - 8 : 4; plank(im, bx, wy + 1 + dy, bw, 32 - dy, GREYD, dt(hash(bnd, lx, 152)), { seed: bnd + lx, seam: 2 }); }
       for (const [lx, dy] of [[wx + 1, 0], [wx + 14, 1]]) for (const by of [6, 22]) { for (let j = 0; j < 4; j++) for (let i = 0; i < 11; i++) P(im, lx + i, wy + dy + by + j, idx(OLDDEAL, j === 0 ? 5 : j === 3 ? 2 : 4)); nail(im, lx + 2, wy + dy + by + 1, IR, 4); nail(im, lx + 8, wy + dy + by + 1, IR, 4); }
       for (let i = -2; i < 28; i++) { P(im, wx + i, wy + 34, idx(SLATE, 5)); P(im, wx + i, wy + 35, idx(SLATE, 4)); P(im, wx + i, wy + 36, idx(SLATE, 1)); P(im, wx + i, wy - 1, idx(SLATE, 4)); P(im, wx + i, wy - 2, idx(SLATE, 3)); P(im, wx + i, wy - 3, idx(SLATE, 1)); }
     }

@@ -6,17 +6,21 @@ import { P, G, rect, idx, hash, lift, field, E, Z, wrap, mkI, line } from '../la
 // cool slate-grey stone, dark -> light: joint, shadow, face, face, worn face, rim, moon
 export const SLATE = [E.stone[1], E.iron[2], E.iron[3], E.marble[3], E.marble[4], E.marble[5], E.marble[6]];
 // dimmed lime-wash (never lilac, never white): shadow, grey, body, body, lit
-export const LIME = [E.bark[4], Z.gambeson[1], Z.gambeson[2], Z.bone[2], Z.bone[3]];
+export const LIME = [E.bark[4], Z.bone[1], Z.bone[2], E.marble[7], Z.bone[3]];   // pale scrubbed wash: grey shade, warm pale body, cold lit step
 // scrubbed pale deal: seam, grey, board, board, scrubbed pale, lit
-export const DEAL = [E.bark[3], E.bark[4], Z.gambeson[1], Z.ragB[3], Z.gambeson[2], Z.gambeson[3]];
-export const OLDDEAL = [E.bark[1], E.bark[2], E.bark[3], E.bark[4], Z.ragB[2], Z.ragB[3]];   // darker, greyed (guardroom, drill shed)
-export const BRICK = [E.earth[1], E.earth[2], E.earth[3], E.earth[4], E.earth[5], E.earth[5]];
+export const DEAL = [E.bark[3], E.bark[4], Z.gambeson[1], Z.gambeson[2], Z.gambeson[3], Z.bone[2]];   // pale scrubbed deal (mess, gallery)
+export const GREYD = [E.bark[1], E.bark[2], E.bark[3], E.bark[4], Z.gambeson[1], Z.gambeson[2]];   // silvered grey deal (stables)
+export const WARM = [E.wood[0], E.wood[1], E.wood[2], E.wood[3], E.wood[4], Z.rag[4]];   // red-brown deal (bunk walls, outside stairs)
+export const HONEY = [E.wood[1], E.wood[2], E.wood[3], E.wood[4], Z.rag[4], E.wood[5]];   // honey deal (bunk floors)
+export const OLDDEAL = [E.bark[1], E.bark[2], E.bark[3], E.bark[4], E.wood[2], E.wood[3]];
+export const BRICK = [E.bark[4], Z.ragB[3], Z.gambeson[2], Z.gambeson[3], E.wax[1], E.wax[1]];   // pale yellow stock brick, lime mortar
 export const MORT = [E.stone[1], E.stone[2], E.marble[3]];
 export const GRV = [E.earth[0], E.earth[1], E.earth[2], E.earth[3], E.earth[4], E.earth[5]];
 export const CLAY = [E.earth[1], E.earth[2], E.earth[3], E.earth[4], E.earth[5]];
-export const SLT = [E.deep[1], E.iron[1], E.iron[2], E.iron[3], E.iron[4]];                // slate hung courses
-export const IR = E.iron, DP = E.deep, STR = [Z.ragB[1], Z.ragB[2], Z.ragB[3], Z.rag[4]];   // straw
-export const CHALK = [Z.bone[1], Z.bone[2]];
+export const SLT = [E.iron[1], E.iron[2], E.iron[3], E.iron[4], E.iron[5]];
+export const IR = E.iron, DP = E.deep, STR = [Z.ragB[2], Z.ragB[3], Z.gambeson[3], E.wax[1]];   // straw
+export const CHALK = [Z.bone[1], Z.bone[2], Z.bone[3]];
+export const BUFF = [E.bark[3], E.bark[4], Z.gambeson[1], Z.gambeson[2], Z.gambeson[3]];
 // deal boards: tone 3 or, one board in three, the scrubbed-pale 4 (a darker step reads pink)
 export const dt = (h, b = 3) => (h > 0.64 ? b + 1 : b);
 export const pick = (a, h) => a[Math.min(a.length - 1, Math.floor(h * a.length))];
