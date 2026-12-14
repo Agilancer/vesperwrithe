@@ -18,3 +18,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | Area and catalog | Added | Strips | Surfaces | Ledges (hung) | Large BG | Floor / wall / ceiling / front | Showpieces | Extras | Revision |
 |---|---:|---:|---:|---:|---:|---|---:|---:|---|
 | [oubliette](../assets/collections/oubliette/extension/catalog.json) | 137 | 36 | 36 | 40 (10) | 30 | 40 / 29 / 23 / 10 | 25 | 48 | Paired shackles now hang from crossheads. The restraint rack and confiscated cargo supply the two missing floor props. |
+| [cloister](../assets/collections/cloister/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Trefoils sit on recessed panels with a sill beneath the stem. |
