@@ -24,7 +24,7 @@ export const SCENES = [
   { name: 'barracks_post', wall: 'bb_guardpost_planks', floor: 'bb_guardroom_boots', ceil: 'bb_guard_joists', par: [{ k: 'par_smoke_barracks' }],
     bg: [{ k: 'barracks_block', x: 200 }],
     plats: [{ k: 'bbp_guardpost_roof', run: 3, x: 480, y: 232 }],
-    props: [{ k: 'guard_post', x: 330, group: 'large' }, { k: 'bench', x: 180 }, { k: 'halberd_rack', x: 80 }, { k: 'dice_barrel', x: 470 }, { k: 'water_butt', x: 580 }],
+    props: [{ k: 'guard_post', x: 330, group: 'large' }, { k: 'bench', x: 180 }, { k: 'halberd_lean', x: 80 }, { k: 'dice_barrel', x: 470 }, { k: 'water_butt', x: 580 }],
     hero: { x: 330 } },
   { name: 'portcullis_chamber_night', dark: true, wall: 'bb_portcullis_grid', floor: 'bb_iron_grate_walk', ceil: 'bb_portcullis_roof_slots', par: [{ k: 'par_inner_braziers' }],
     bg: [{ k: 'portcullis_chamber', x: 130 }],

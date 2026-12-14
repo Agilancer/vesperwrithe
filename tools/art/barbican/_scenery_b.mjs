@@ -21,19 +21,19 @@ const pikeRack = () => mk(44, 108, (img) => {
   box(img, 0, 28, 44, 3, WD, 4); });
 
 const halberdRack = () => mk(50, 82, (img) => {
-  box(img, 0, 38, 4, 44, WD, 3); box(img, 46, 38, 4, 44, WD, 3); box(img, 0, 52, 50, 5, WD, 3); box(img, 0, 72, 50, 6, WD, 3, { hi: 1 });
-  for (const x of [9, 19, 29, 39]) { cylV(img, x, 14, 2, 62, WD, 3); // shaft
-    for (let j = 0; j < 8; j++) img.px(x, 6 + j, I[4]); img.px(x, 5, I[5]);
-    for (let j = 0; j < 9; j++) { const w = j < 2 ? 2 : j < 6 ? 6 - (j - 2) : 3; for (let i = 1; i <= Math.min(w, 5); i++) if (j < 8) img.px(x + 1 + i - 1, 12 + j, I[i > 3 ? 5 : 4]); img.px(x - 1, 14 + j - 3 < 0 ? 0 : 14 + j - 3, 0); }
-    img.px(x - 1, 16, I[3]); img.px(x - 2, 17, I[3]); }
+  // a rail pegged between two short stakes; four halberds lean against it, butts on the flags
+  box(img, 2, 40, 4, 42, WD, 3); box(img, 44, 40, 4, 42, WD, 3); box(img, 0, 40, 50, 4, WD, 4, { hi: 2 }); for (const x of [3, 45]) img.px(x, 42, I[4]);
+  for (const [bx, dx] of [[10, 6], [20, 5], [30, 4], [40, 3]]) { rod(img, bx, 80, bx + dx, 14, WD, 3, 2);
+    const hx = bx + dx; for (let j = 0; j < 8; j++) img.px(hx, 6 + j, I[4]); img.px(hx, 5, I[5]);
+    for (let j = 0; j < 8; j++) { const w = j < 2 ? 3 : j < 6 ? 5 - (j - 2) : 2; for (let i = 1; i <= w; i++) img.px(hx + i, 10 + j, I[i > 2 ? 5 : 4]); } }
   });
 
 const spearStand = () => mk(34, 80, (img) => {
-  for (const [x, top, lean] of [[6, 4, -2], [11, 8, -1], [16, 2, 0], [21, 6, 1], [26, 10, 2]]) { rod(img, x + lean * 2, top + 10, x, 70, WD, 3, 2);
-    for (let j = 0; j < 9; j++) { const hw = j < 2 ? 0 : j < 6 ? 1 : 0; for (let i = -hw; i <= hw; i++) img.px(x + lean * 2 + i + 1, top + j, I[i > 0 ? 5 : 4]); }
-    img.px(x + lean * 2 + 1, top - 1, I[5]); }
-  box(img, 2, 66, 30, 4, WD, 3); box(img, 2, 70, 30, 10, WD, 3, { hi: 1 }); for (let x = 5; x < 32; x += 7) { img.px(x, 74, WD[1]); img.px(x, 75, WD[1]); }
-  for (let x = 2; x < 32; x++) img.px(x, 72, I[x > 16 ? 4 : 2]);
+  // a bundle of five spears lashed together with tarred cord, stood in a stone socket
+  for (const [x, top] of [[11, 6], [14, 2], [17, 0], [20, 4], [23, 8]]) { cylV(img, x, top + 9, 2, 66 - top, WD, 3);
+    for (let j = 0; j < 9; j++) { const hw = j < 2 ? 0 : j < 6 ? 1 : 0; for (let i = -hw; i <= hw; i++) img.px(x + i + 1, top + j, I[i > 0 ? 5 : 4]); } img.px(x + 1, top - 1, I[5]); }
+  box(img, 5, 66, 24, 14, ST, 3, { hi: 2 }); for (const x of [10, 21]) img.px(x, 72, ST[1]);
+  for (const y of [34, 50]) for (let x = 10; x < 25; x++) { img.px(x, y, BK[4]); img.px(x, y + 1, BK[3]); img.px(x, y + 2, BK[2]); }
   });
 
 const arrowBarrel = () => mk(40, 58, (img) => {
@@ -70,8 +70,8 @@ export const ITEMS = [
   item('sack_heap', 'Heap of three grain sacks, two on the flags and one across them', 'floor', sackHeap),
   item('powder_kegs', 'Three tarred powder kegs with iron bands, two on the flags and one stacked on them', 'floor', powderKegs),
   item('pike_rack', 'Spare pike rack: five long pikes standing butt-down in a plank box between two oak posts with a cross rail', 'floor', pikeRack),
-  item('halberd_rack', 'Halberd rack: four halberds with axe blade and spike held upright on a two-rail oak frame', 'floor', halberdRack),
-  item('spear_stand', 'Spear stand: five spears leaning together in a hooped round-bottom plank stand', 'floor', spearStand),
+  item('halberd_lean', 'Four halberds with axe blade and spike leaned against a rail pegged between two stakes', 'floor', halberdRack),
+  item('spear_bundle', 'Five spears lashed in a bundle with tarred cord, stood in a stone socket', 'floor', spearStand),
   item('arrow_barrel', 'Hooped barrel of arrows with iron heads and fletched shafts sticking out of the top', 'floor', arrowBarrel),
   item('sandbag_stack', 'Pyramid of six burlap sandbags, three on two on one', 'floor', sandbagStack),
   item('bolt_rack', 'Ballista bolt rack: three heavy iron-headed bolts lying in oak cradles, vanes to the left', 'floor', boltRack),

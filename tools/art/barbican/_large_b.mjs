@@ -1,19 +1,18 @@
 // Barbican large B: the muster brazier and its rack, the guard post with its door frame, the drawbridge chain works, the machicolated passage.
 //  muster_brazier 190x100 (flames) | guard_post 168x118 | chain_works 160x200 | machicolation_passage 170x150 (flames)
-import { Img, mk, ash, box, cylV, cylH, bar, boards, planksH, wheel, rod, soot, rust, lantern, torchHead, coals, basket, idx, H, ST, DP, I, WD, BK, EA, WX, GO, CP, wallFace, mouth, jambs, grid, bigChain, tarRoof, slab, flags } from './_large_kit.mjs';
+import { fireBasket, barrel, crate, Img, mk, ash, box, cylV, cylH, bar, boards, planksH, wheel, rod, soot, rust, lantern, torchHead, coals, basket, idx, H, ST, DP, I, WD, BK, EA, WX, GO, CP, wallFace, mouth, jambs, grid, bigChain, tarRoof, slab, flags } from './_large_kit.mjs';
 
 const bench = (img, x, y, w, h = 22) => { box(img, x, y, w, 5, WD, 4, { hi: 2 }); for (const lx of [x + 4, x + w - 8]) box(img, lx, y + 5, 4, h - 5, WD, 3); box(img, x + 4, y + h - 8, w - 8, 3, WD, 2); for (const px of [x + 5, x + w - 7]) img.px(px, y + 2, I[3]); };
 
 export function musterBrazier() { const fl = []; const img = mk(190, 100, (img) => {
-  // the spear rack behind: two oak posts, two rails, six spears standing in it
-  for (const x of [144, 164, 184]) { if (x === 164) continue; }
-  for (const [x, top] of [[150, 10], [158, 4], [166, 8], [174, 2], [182, 12]]) { cylV(img, x, top + 10, 2, 88 - top, WD, 3); for (let j = 0; j < 10; j++) { const hw = j < 3 ? 0 : j < 7 ? 1 : 0; for (let i = -hw; i <= hw; i++) img.px(x + i + 1, top + j, I[i > 0 ? 5 : 4]); } img.px(x + 1, top - 1, I[5]); }
-  box(img, 142, 36, 5, 64, WD, 3); box(img, 186, 36, 4, 64, WD, 3); box(img, 142, 52, 48, 5, WD, 3, { hi: 2 }); box(img, 142, 76, 48, 5, WD, 3, { hi: 2 }); for (const x of [150, 166, 178]) { img.px(x, 54, I[4]); img.px(x, 78, I[4]); }
+  // a barrel and a stacked pair of crates stand behind the benches
+  barrel(img, 160, 42, 34, 38, { b: 3 }); crate(img, 124, 52, 28, 28, { seed: 3 }); crate(img, 128, 24, 24, 28, { seed: 8 });
   bench(img, 120, 78, 54); bench(img, 6, 78, 58);
-  // the great brazier: basket, tripod legs, ring brace, handles; coals banked in the mouth
-  rod(img, 80, 74, 70, 99, I, 3, 3); rod(img, 108, 74, 118, 99, I, 3, 3); rod(img, 93, 74, 93, 99, I, 2, 4); for (let x = 74; x < 114; x++) { img.px(x, 90, I[x > 93 ? 4 : 2]); img.px(x, 91, I[1]); }
-  basket(img, 95, 60, 40, 14); for (const x of [74, 116]) { for (let j = 0; j < 3; j++) img.px(x, 62 + j, I[4]); img.px(x - (x < 95 ? 1 : -1), 62, I[3]); }
-  coals(img, 95, 60, 36, 11); fl.push([95, 58]); rust(img, 85, 66, 6); rust(img, 105, 68, 5);
+  // the fire basket: a ribbed open cage on a post with three splayed feet; embers heaped over the rim
+  cylV(img, 92, 62, 5, 38, I, 3); for (const [a, b] of [[94, 70], [94, 70]]) { }
+  rod(img, 94, 84, 78, 99, I, 3, 3); rod(img, 96, 84, 112, 99, I, 3, 3); rod(img, 95, 84, 95, 99, I, 2, 2); for (let x = 90; x < 100; x++) { img.px(x, 82, I[x > 94 ? 5 : 3]); img.px(x, 83, I[1]); }
+  const f = fireBasket(img, 95, 48, 40, 16, { seed: 6 }); fl.push(f); rod(img, 87, 62, 90, 70, I, 3, 2); rod(img, 103, 62, 100, 70, I, 3, 2);
+  rust(img, 84, 52, 6); rust(img, 106, 54, 5);
   }); return { img, flames: fl }; }
 
 export function guardPost() { const img = mk(168, 118, (img) => {
@@ -21,8 +20,8 @@ export function guardPost() { const img = mk(168, 118, (img) => {
   tarRoof(img, 0, 4, 168, 16); box(img, 0, 20, 168, 8, WD, 4, { hi: 2 }); for (let x = 6; x < 164; x += 18) { img.px(x, 25, WD[1]); img.px(x + 1, 25, WD[1]); }
   box(img, 0, 28, 8, 90, WD, 3, { hi: 1 }); box(img, 160, 28, 8, 90, WD, 3, { hi: 1 });
   // the door frame: oak jambs and lintel round a 42 x 72 opening, a stone stoop, a sliver of light on the left reveal
-  mouth(img, 60, 46, 42, 72); box(img, 53, 36, 7, 82, WD, 4, { hi: 1 }); box(img, 102, 36, 7, 82, WD, 3, { hi: 1 }); box(img, 53, 36, 56, 10, WD, 4, { hi: 2 });
-  for (const y of [42, 60, 94]) for (const x of [56, 105]) img.px(x, y, I[4]); for (let j = 58; j < 108; j++) { img.px(63, j, GO[1]); img.px(64, j, j > 70 && j < 98 ? GO[2] : GO[1]); }
+  mouth(img, 60, 46, 42, 72); box(img, 53, 38, 7, 80, WD, 4, { hi: 1 }); box(img, 102, 38, 7, 80, WD, 3, { hi: 1 }); ash(img, 49, 32, 64, 14, { ch: 14, b: 4, seed: 3, bw: 32 }); for (let i = 49; i < 113; i++) { img.px(i, 32, ST[5]); img.px(i, 33, ST[4]); img.px(i, 45, ST[1]); img.px(i, 46, DP[0]); } for (let j = 32; j < 46; j++) { img.px(49, j, ST[5]); img.px(112, j, ST[2]); }
+  for (const y of [60, 94]) for (const x of [56, 105]) img.px(x, y, I[4]); for (let j = 58; j < 108; j++) { img.px(63, j, GO[1]); img.px(64, j, j > 70 && j < 98 ? GO[2] : GO[1]); }
   slab(img, 52, 112, 58, 6, 3);
   // barred window with a lit pane
   for (let j = 58; j < 90; j++) for (let i = 118; i < 144; i++) { const d = Math.hypot((i - 131) / 13, (j - 74) / 16); img.px(i, j, d < 1 ? GO[d < 0.35 ? 3 : d < 0.65 ? 2 : 1] : DP[1]); }

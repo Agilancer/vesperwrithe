@@ -25,14 +25,17 @@ export function portcullisRaised() { const fl = []; const img = mk(150, 200, (im
   wallFace(img, 0, 0, 150, 200, { seed: 11, ch: 10, bw: 20, soot: [60, 94], sootLen: 22 });
   // machicolation corbel course along the top
   for (let x = 0; x < 150; x += 23) { for (let j = 6; j < 16; j++) for (let i = 0; i < 13; i++) { if (x + i >= 150) continue; img.px(x + i, j, DP[j < 8 ? 0 : 1]); } box(img, x + 13, 4, 10, 12, ST, 3, { hi: 2 }); }
-  // chain channels and the sheave hood
-  for (const cx of [52, 98]) { for (let j = 24; j < 80; j++) for (let i = -6; i <= 6; i++) img.px(cx + i, j, i < -4 ? DP[2] : i > 4 ? DP[0] : DP[1]); bigChain(img, cx, 22, 80, 8, 6); }
-  box(img, 40, 18, 70, 10, ST, 3, { hi: 2 }); for (let i = 41; i < 109; i += 10) img.px(i, 22, ST[1]);
-  // the passage: dark mouth, dressed jambs, lintel with the portcullis slot and its foot
-  mouth(img, 36, 92, 79, 108); jambs(img, 36, 92, 79, 108, 10, 20, 5);
-  for (let j = 76; j < 92; j++) for (let i = 36; i < 115; i++) img.px(i, j, j < 78 ? DP[0] : DP[1]);
-  for (let i = 38; i < 113; i++) { img.px(i, 80, I[5]); img.px(i, 81, I[4]); img.px(i, 82, I[3]); img.px(i, 83, I[2]); img.px(i, 84, I[1]); }
-  for (let bx = 41; bx + 5 <= 113; bx += 15) for (let j = 0; j < 8; j++) { const w = Math.max(1, 5 - Math.floor(j * 0.6)); for (let i = 0; i < w; i++) img.px(bx + Math.round((5 - w) / 2) + i, 85 + j, I[i === 0 && w > 2 ? 2 : i === w - 1 ? 4 : 3]); }
+  // above the passage: an open slot in the wall face, the raised grid standing in it (bar tops showing), two chains up to the sheave hood
+  for (let j = 30; j < 80; j++) for (let i = 36; i < 115; i++) img.px(i, j, j < 33 ? DP[0] : i < 40 ? DP[2] : i > 111 ? DP[0] : DP[1]);
+  for (let i = 34; i < 117; i++) { img.px(i, 29, ST[5]); img.px(i, 28, ST[4]); }
+  for (let bx = 41; bx + 5 <= 113; bx += 15) for (let j = 38; j < 80; j++) { img.px(bx, j, I[2]); img.px(bx + 1, j, I[3]); img.px(bx + 2, j, I[3]); img.px(bx + 3, j, I[4]); img.px(bx + 4, j, I[4]); }
+  for (const y of [40, 56]) for (let i = 38; i < 113; i++) { img.px(i, y, I[5]); img.px(i, y + 1, I[4]); img.px(i, y + 2, I[3]); img.px(i, y + 3, I[1]); }
+  for (let i = 38; i < 113; i++) { img.px(i, 66, I[5]); img.px(i, 67, I[4]); img.px(i, 68, I[3]); img.px(i, 69, I[2]); img.px(i, 70, I[1]); }
+  for (let bx = 41; bx + 5 <= 113; bx += 15) for (let j = 0; j < 9; j++) { const w = Math.max(1, 5 - Math.floor(j * 0.6)); for (let i = 0; i < w; i++) img.px(bx + Math.round((5 - w) / 2) + i, 71 + j, I[i === 0 && w > 2 ? 2 : i === w - 1 ? 4 : 3]); }
+  for (const cx of [60, 90]) bigChain(img, cx, 14, 40, 8, 6);
+  box(img, 40, 8, 70, 10, ST, 3, { hi: 2 }); for (let i = 41; i < 109; i += 10) img.px(i, 12, ST[1]);
+  // the passage: dark mouth, dressed jambs, a plain lintel
+  mouth(img, 36, 92, 79, 108); jambs(img, 36, 92, 79, 108, 10, 12, 5);
   flags(img, 36, 195, 79, 5); slab(img, 30, 192, 91, 8, 3); for (let i = 36; i < 115; i++) { img.px(i, 192, ST[3]); }
   // spoor of use: wheel grooves out of the mouth, a soot fan over each torch
   for (const x of [20, 130]) { box(img, x - 5, 104, 10, 12, I, 3, { hi: 1 }); torchHead(img, x, 94, 10, 8); coals(img, x, 95, 6, x); fl.push([x, 93]); soot(img, x, 82, 11, 5); rod(img, x, 104, x, 126, WD, 3, 3); }
@@ -44,9 +47,9 @@ export function portcullisLowered() { const img = mk(200, 150, (img) => {
   wallFace(img, 0, 0, 200, 150, { seed: 21, ch: 10, bw: 20, soot: [28, 70, 156], sootLen: 18 });
   mouth(img, 22, 42, 79, 108); jambs(img, 22, 42, 79, 108, 10, 12, 8);
   for (const cx of [40, 82]) { for (let j = 32; j < 42; j++) for (let i = -6; i <= 6; i++) img.px(cx + i, j, i < -4 ? DP[2] : DP[0]); bigChain(img, cx, 30, 52, 7, 6); } // chains coming out of the lintel slots
-  grid(img, 24, 46, 75, 102, { bs: 15, bw: 6, cs: 20, teeth: 12, c0: 4, rusty: true });
+  flags(img, 22, 145, 79, 5); slab(img, 16, 142, 91, 8, 3);
+  grid(img, 24, 44, 75, 104, { bs: 15, bw: 6, cs: 17, teeth: 6, c0: 4, rusty: true });
   for (let k = 0; k < 4; k++) rust(img, 33 + k * 15, 60 + k * 9, 14);
-  flags(img, 22, 145, 79, 5); slab(img, 16, 142, 91, 8, 3); for (let x = 20; x < 99; x += 15) for (let j = 0; j < 3; j++) img.px(x + 1, 148 + 0, DP[0]);
   // the postern in the next bay: frame only, dark mouth, a sliver of guardroom light low inside
   mouth(img, 134, 78, 44, 72); jambs(img, 134, 78, 44, 72, 8, 10, 14);
   for (let j = 86; j < 136; j++) { img.px(138, j, GO[1]); img.px(139, j, GO[2]); } for (let j = 96; j < 126; j++) img.px(139, j, GO[3]);
@@ -58,9 +61,9 @@ export function portcullisLowered() { const img = mk(200, 150, (img) => {
 export function tollYard() { const fl = []; const img = mk(212, 112, (img) => {
   const gy = 112;
   // the booth: pale-oak planked, a tarred roof, a counter window with a lamp lit inside
-  boards(img, 6, 14, 76, 98, { bw: 7, b: 4, seed: 7 });
-  box(img, 2, 14, 6, 98, WD, 3, { hi: 1 }); box(img, 80, 14, 6, 98, WD, 3, { hi: 1 }); box(img, 2, 12, 84, 5, WD, 4, { hi: 2 });
-  tarRoof(img, 0, 1, 90, 11);
+  boards(img, 6, 20, 76, 92, { bw: 7, b: 4, seed: 7 });
+  box(img, 2, 20, 6, 92, WD, 3, { hi: 1 }); box(img, 80, 20, 6, 92, WD, 3, { hi: 1 }); box(img, 2, 16, 84, 4, WD, 4, { hi: 2 });
+  tarRoof(img, 0, 5, 90, 11);
   for (let j = 42; j < 77; j++) for (let i = 14; i < 58; i++) { const d = Math.abs(i - 36) * 0.07 + Math.abs(j - 62) * 0.06; img.px(i, j, d < 0.5 ? GO[1] : DP[1]); }
   for (let j = 48; j < 74; j++) for (let i = 22; i < 50; i++) { const d = Math.hypot((i - 36) / 14, (j - 64) / 12); if (d < 1) img.px(i, j, GO[d < 0.4 ? 3 : d < 0.7 ? 2 : 1]); }
   box(img, 11, 38, 51, 5, WD, 3, { hi: 2 }); box(img, 11, 42, 5, 36, WD, 3); box(img, 57, 42, 5, 36, WD, 3); box(img, 6, 76, 62, 6, WD, 5, { hi: 2 }); for (let i = 8; i < 66; i += 12) img.px(i, 79, WD[3]);
