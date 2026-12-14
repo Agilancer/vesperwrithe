@@ -1,0 +1,3522 @@
+{
+ "area": "hall",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "fracture-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "fracture-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "fracture-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "fracture-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-dentil-l",
+    "m": "fracture-dentil-m",
+    "c": "fracture-dentil-c",
+    "a": "fracture-dentil-a",
+    "r": "fracture-dentil-r",
+    "s": "fracture-dentil-s",
+    "l2": "fracture-dentil-l2",
+    "r2": "fracture-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-truss-l",
+    "m": "fracture-truss-m",
+    "c": "fracture-truss-c",
+    "a": "fracture-truss-a",
+    "r": "fracture-truss-r",
+    "s": "fracture-truss-s",
+    "l2": "fracture-truss-l2",
+    "r2": "fracture-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-keystone-l",
+    "m": "fracture-keystone-m",
+    "c": "fracture-keystone-c",
+    "a": "fracture-keystone-a",
+    "r": "fracture-keystone-r",
+    "s": "fracture-keystone-s",
+    "l2": "fracture-keystone-l2",
+    "r2": "fracture-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-slatted-l",
+    "m": "fracture-slatted-m",
+    "c": "fracture-slatted-c",
+    "a": "fracture-slatted-a",
+    "r": "fracture-slatted-r",
+    "s": "fracture-slatted-s",
+    "l2": "fracture-slatted-l2",
+    "r2": "fracture-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-footbridge-l",
+    "m": "fracture-footbridge-m",
+    "c": "fracture-footbridge-c",
+    "a": "fracture-footbridge-a",
+    "r": "fracture-footbridge-r",
+    "s": "fracture-footbridge-s",
+    "l2": "fracture-footbridge-l2",
+    "r2": "fracture-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-scallop-l",
+    "m": "fracture-scallop-m",
+    "c": "fracture-scallop-c",
+    "a": "fracture-scallop-a",
+    "r": "fracture-scallop-r",
+    "s": "fracture-scallop-s",
+    "l2": "fracture-scallop-l2",
+    "r2": "fracture-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-staple-l",
+    "m": "fracture-staple-m",
+    "c": "fracture-staple-c",
+    "a": "fracture-staple-a",
+    "r": "fracture-staple-r",
+    "s": "fracture-staple-s",
+    "l2": "fracture-staple-l2",
+    "r2": "fracture-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-architrave-l",
+    "m": "fracture-architrave-m",
+    "c": "fracture-architrave-c",
+    "a": "fracture-architrave-a",
+    "r": "fracture-architrave-r",
+    "s": "fracture-architrave-s",
+    "l2": "fracture-architrave-l2",
+    "r2": "fracture-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-rail-l",
+    "m": "fracture-rail-m",
+    "c": "fracture-rail-c",
+    "a": "fracture-rail-a",
+    "r": "fracture-rail-r",
+    "s": "fracture-rail-s",
+    "l2": "fracture-rail-l2",
+    "r2": "fracture-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-toothless-l",
+    "m": "fracture-toothless-m",
+    "c": "fracture-toothless-c",
+    "a": "fracture-toothless-a",
+    "r": "fracture-toothless-r",
+    "s": "fracture-toothless-s",
+    "l2": "fracture-toothless-l2",
+    "r2": "fracture-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-corbel-l",
+    "m": "fracture-corbel-m",
+    "c": "fracture-corbel-c",
+    "a": "fracture-corbel-a",
+    "r": "fracture-corbel-r",
+    "s": "fracture-corbel-s",
+    "l2": "fracture-corbel-l2",
+    "r2": "fracture-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "fracture-vent-l",
+    "m": "fracture-vent-m",
+    "c": "fracture-vent-c",
+    "a": "fracture-vent-a",
+    "r": "fracture-vent-r",
+    "s": "fracture-vent-s",
+    "l2": "fracture-vent-l2",
+    "r2": "fracture-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-quarterfoil-l",
+    "m": "fracture-quarterfoil-m",
+    "c": "fracture-quarterfoil-c",
+    "a": "fracture-quarterfoil-a",
+    "r": "fracture-quarterfoil-r",
+    "s": "fracture-quarterfoil-s",
+    "l2": "fracture-quarterfoil-l2",
+    "r2": "fracture-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-dovetail-l",
+    "m": "fracture-dovetail-m",
+    "c": "fracture-dovetail-c",
+    "a": "fracture-dovetail-a",
+    "r": "fracture-dovetail-r",
+    "s": "fracture-dovetail-s",
+    "l2": "fracture-dovetail-l2",
+    "r2": "fracture-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-pendant-l",
+    "m": "fracture-pendant-m",
+    "c": "fracture-pendant-c",
+    "a": "fracture-pendant-a",
+    "r": "fracture-pendant-r",
+    "s": "fracture-pendant-s",
+    "l2": "fracture-pendant-l2",
+    "r2": "fracture-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-coffer-l",
+    "m": "fracture-coffer-m",
+    "c": "fracture-coffer-c",
+    "a": "fracture-coffer-a",
+    "r": "fracture-coffer-r",
+    "s": "fracture-coffer-s",
+    "l2": "fracture-coffer-l2",
+    "r2": "fracture-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-knot-l",
+    "m": "fracture-knot-m",
+    "c": "fracture-knot-c",
+    "a": "fracture-knot-a",
+    "r": "fracture-knot-r",
+    "s": "fracture-knot-s",
+    "l2": "fracture-knot-l2",
+    "r2": "fracture-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-beam-l",
+    "m": "fracture-beam-m",
+    "c": "fracture-beam-c",
+    "a": "fracture-beam-a",
+    "r": "fracture-beam-r",
+    "s": "fracture-beam-s",
+    "l2": "fracture-beam-l2",
+    "r2": "fracture-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-plinth-l",
+    "m": "fracture-plinth-m",
+    "c": "fracture-plinth-c",
+    "a": "fracture-plinth-a",
+    "r": "fracture-plinth-r",
+    "s": "fracture-plinth-s",
+    "l2": "fracture-plinth-l2",
+    "r2": "fracture-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "ledge",
+   "key": "fracture-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "fracture-collar-l",
+    "m": "fracture-collar-m",
+    "c": "fracture-collar-c",
+    "a": "fracture-collar-a",
+    "r": "fracture-collar-r",
+    "s": "fracture-collar-s",
+    "l2": "fracture-collar-l2",
+    "r2": "fracture-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "fracture-link"
+  },
+  {
+   "group": "background",
+   "key": "fracture-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 272,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "fracture-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 272,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "fracture-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 276,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "fracture-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 280,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "fracture-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 284,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "fracture-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-swag",
+   "at": "floor",
+   "w": 106,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-sapling",
+   "at": "floor",
+   "w": 62,
+   "h": 98,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-rag",
+   "at": "ceiling",
+   "w": 46,
+   "h": 60,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-rubble",
+   "at": "floor",
+   "w": 106,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-braces",
+   "at": "floor",
+   "w": 71,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-forks",
+   "at": "floor",
+   "w": 98,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "fracture-freight",
+   "at": "floor",
+   "w": 82,
+   "h": 48,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-1",
+   "at": "wall",
+   "w": 29,
+   "h": 42
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-2",
+   "at": "wall",
+   "w": 33,
+   "h": 53
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-3",
+   "at": "wall",
+   "w": 23,
+   "h": 58
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-4",
+   "at": "wall",
+   "w": 53,
+   "h": 53
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-5",
+   "at": "wall",
+   "w": 38,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-6",
+   "at": "wall",
+   "w": 40,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-7",
+   "at": "wall",
+   "w": 34,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-8",
+   "at": "wall",
+   "w": 30,
+   "h": 33
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-9",
+   "at": "wall",
+   "w": 24,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-10",
+   "at": "wall",
+   "w": 24,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-11",
+   "at": "wall",
+   "w": 27,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-12",
+   "at": "wall",
+   "w": 27,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-13",
+   "at": "wall",
+   "w": 36,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-14",
+   "at": "wall",
+   "w": 43,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-15",
+   "at": "wall",
+   "w": 43,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-16",
+   "at": "wall",
+   "w": 39,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-17",
+   "at": "wall",
+   "w": 30,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-18",
+   "at": "wall",
+   "w": 32,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-19",
+   "at": "wall",
+   "w": 41,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-20",
+   "at": "wall",
+   "w": 41,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-21",
+   "at": "wall",
+   "w": 15,
+   "h": 10
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "fracture-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "fracture-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "fracture-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "fracture-column-2",
+   "at": "floor",
+   "w": 48,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "fracture-column-3",
+   "at": "floor",
+   "w": 46,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "fracture-column-4",
+   "at": "floor",
+   "w": 44,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "fracture-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "fracture-column-6",
+   "at": "floor",
+   "w": 40,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "fracture-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "fracture-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "fracture-light-3",
+   "at": "wall",
+   "w": 62,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "fracture-light-4",
+   "at": "ceiling",
+   "w": 62,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "fracture-light-5",
+   "at": "wall",
+   "w": 76,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "fracture-light-6",
+   "at": "ceiling",
+   "w": 76,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "fracture-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "fracture-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-ridge-near": {
+    "x": 0,
+    "y": 285,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-colonnade-near": {
+    "x": 513,
+    "y": 285,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-upperworks-near": {
+    "x": 1026,
+    "y": 285,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-spans-near": {
+    "x": 0,
+    "y": 510,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-clerestory-near": {
+    "x": 513,
+    "y": 510,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rampart-near": {
+    "x": 1026,
+    "y": 510,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-orchard-near": {
+    "x": 0,
+    "y": 735,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-overhang-near": {
+    "x": 513,
+    "y": 735,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-procession-near": {
+    "x": 1026,
+    "y": 735,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-skyline-ruin-near": {
+    "x": 0,
+    "y": 960,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-basket-bond": {
+    "x": 763,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-broken-course": {
+    "x": 892,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-check-inlay": {
+    "x": 1021,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarry-split": {
+    "x": 1150,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-tongue-groove": {
+    "x": 1279,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-hooked-slate": {
+    "x": 1408,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-fan-brick": {
+    "x": 1537,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-square-coffer": {
+    "x": 1666,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-fishbone": {
+    "x": 1795,
+    "y": 960,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rib-vault": {
+    "x": 0,
+    "y": 1185,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-tesserae": {
+    "x": 129,
+    "y": 1185,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-boss-plate": {
+    "x": 258,
+    "y": 1185,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rope-lath": {
+    "x": 387,
+    "y": 1185,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-fluted-facing": {
+    "x": 516,
+    "y": 1185,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-chip-bed": {
+    "x": 645,
+    "y": 1185,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-seal-course": {
+    "x": 774,
+    "y": 1185,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-link": {
+    "x": 194,
+    "y": 1393,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-l": {
+    "x": 708,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-m": {
+    "x": 725,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-c": {
+    "x": 742,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-a": {
+    "x": 759,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-r": {
+    "x": 776,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-s": {
+    "x": 793,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-l2": {
+    "x": 810,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dentil-r2": {
+    "x": 827,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-l": {
+    "x": 844,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-m": {
+    "x": 861,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-c": {
+    "x": 878,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-a": {
+    "x": 895,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-r": {
+    "x": 912,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-s": {
+    "x": 929,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-l2": {
+    "x": 946,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-truss-r2": {
+    "x": 963,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-l": {
+    "x": 980,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-m": {
+    "x": 997,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-c": {
+    "x": 1014,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-a": {
+    "x": 1031,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-r": {
+    "x": 1048,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-s": {
+    "x": 1065,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-l2": {
+    "x": 1082,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-keystone-r2": {
+    "x": 1099,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-l": {
+    "x": 1116,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-m": {
+    "x": 1133,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-c": {
+    "x": 1150,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-a": {
+    "x": 1167,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-r": {
+    "x": 1184,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-s": {
+    "x": 1201,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-l2": {
+    "x": 1218,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-slatted-r2": {
+    "x": 1235,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-l": {
+    "x": 1252,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-m": {
+    "x": 1269,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-c": {
+    "x": 1286,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-a": {
+    "x": 1303,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-r": {
+    "x": 1320,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-s": {
+    "x": 1337,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-l2": {
+    "x": 1354,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-footbridge-r2": {
+    "x": 1371,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-l": {
+    "x": 1388,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-m": {
+    "x": 1405,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-c": {
+    "x": 1422,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-a": {
+    "x": 1439,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-r": {
+    "x": 1456,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-s": {
+    "x": 1473,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-l2": {
+    "x": 1490,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-scallop-r2": {
+    "x": 1507,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-l": {
+    "x": 1524,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-m": {
+    "x": 1541,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-c": {
+    "x": 1558,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-a": {
+    "x": 1575,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-r": {
+    "x": 1592,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-s": {
+    "x": 1609,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-l2": {
+    "x": 1626,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-staple-r2": {
+    "x": 1643,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-l": {
+    "x": 1660,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-m": {
+    "x": 1677,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-c": {
+    "x": 1694,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-a": {
+    "x": 1711,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-r": {
+    "x": 1728,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-s": {
+    "x": 1745,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-l2": {
+    "x": 1762,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-architrave-r2": {
+    "x": 1779,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-l": {
+    "x": 1796,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-m": {
+    "x": 1813,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-c": {
+    "x": 1830,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-a": {
+    "x": 1847,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-r": {
+    "x": 1864,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-s": {
+    "x": 1881,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-l2": {
+    "x": 1898,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-rail-r2": {
+    "x": 1915,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-l": {
+    "x": 1932,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-m": {
+    "x": 1949,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-c": {
+    "x": 1966,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-a": {
+    "x": 1983,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-r": {
+    "x": 2000,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-s": {
+    "x": 2017,
+    "y": 1314,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-l2": {
+    "x": 0,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-toothless-r2": {
+    "x": 17,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-l": {
+    "x": 34,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-m": {
+    "x": 51,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-c": {
+    "x": 68,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-a": {
+    "x": 85,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-r": {
+    "x": 102,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-s": {
+    "x": 119,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-l2": {
+    "x": 136,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-corbel-r2": {
+    "x": 153,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-l": {
+    "x": 170,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-m": {
+    "x": 187,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-c": {
+    "x": 204,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-a": {
+    "x": 221,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-r": {
+    "x": 238,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-s": {
+    "x": 255,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-l2": {
+    "x": 272,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-vent-r2": {
+    "x": 289,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-l": {
+    "x": 306,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-m": {
+    "x": 323,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-c": {
+    "x": 340,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-a": {
+    "x": 357,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-r": {
+    "x": 374,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-s": {
+    "x": 391,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-l2": {
+    "x": 408,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-quarterfoil-r2": {
+    "x": 425,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-l": {
+    "x": 442,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-m": {
+    "x": 459,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-c": {
+    "x": 476,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-a": {
+    "x": 493,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-r": {
+    "x": 510,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-s": {
+    "x": 527,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-l2": {
+    "x": 544,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-dovetail-r2": {
+    "x": 561,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-l": {
+    "x": 578,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-m": {
+    "x": 595,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-c": {
+    "x": 612,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-a": {
+    "x": 629,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-r": {
+    "x": 646,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-s": {
+    "x": 663,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-l2": {
+    "x": 680,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-pendant-r2": {
+    "x": 697,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-l": {
+    "x": 714,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-m": {
+    "x": 731,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-c": {
+    "x": 748,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-a": {
+    "x": 765,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-r": {
+    "x": 782,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-s": {
+    "x": 799,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-l2": {
+    "x": 816,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-coffer-r2": {
+    "x": 833,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-l": {
+    "x": 850,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-m": {
+    "x": 867,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-c": {
+    "x": 884,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-a": {
+    "x": 901,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-r": {
+    "x": 918,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-s": {
+    "x": 935,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-l2": {
+    "x": 952,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-knot-r2": {
+    "x": 969,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-l": {
+    "x": 986,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-m": {
+    "x": 1003,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-c": {
+    "x": 1020,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-a": {
+    "x": 1037,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-r": {
+    "x": 1054,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-s": {
+    "x": 1071,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-l2": {
+    "x": 1088,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-beam-r2": {
+    "x": 1105,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-l": {
+    "x": 1122,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-m": {
+    "x": 1139,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-c": {
+    "x": 1156,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-a": {
+    "x": 1173,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-r": {
+    "x": 1190,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-s": {
+    "x": 1207,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-l2": {
+    "x": 1224,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-plinth-r2": {
+    "x": 1241,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-l": {
+    "x": 1258,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-m": {
+    "x": 1275,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-c": {
+    "x": 1292,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-a": {
+    "x": 1309,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-r": {
+    "x": 1326,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-s": {
+    "x": 1343,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-l2": {
+    "x": 1360,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-collar-r2": {
+    "x": 1377,
+    "y": 1368,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "fracture-belfry": {
+    "x": 867,
+    "y": 0,
+    "w": 218,
+    "h": 272,
+    "ox": 109,
+    "oy": 272
+   },
+   "fracture-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 272,
+    "ox": 152,
+    "oy": 272
+   },
+   "fracture-triple-court": {
+    "x": 528,
+    "y": 0,
+    "w": 338,
+    "h": 276,
+    "ox": 169,
+    "oy": 276
+   },
+   "fracture-service-gallery": {
+    "x": 255,
+    "y": 0,
+    "w": 272,
+    "h": 280,
+    "ox": 136,
+    "oy": 280
+   },
+   "fracture-high-seal": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 284,
+    "ox": 127,
+    "oy": 284
+   },
+   "fracture-pier": {
+    "x": 597,
+    "y": 960,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "fracture-swag": {
+    "x": 1862,
+    "y": 1185,
+    "w": 106,
+    "h": 53,
+    "ox": 53,
+    "oy": 53
+   },
+   "fracture-steps": {
+    "x": 137,
+    "y": 1314,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "fracture-sapling": {
+    "x": 999,
+    "y": 1185,
+    "w": 62,
+    "h": 98,
+    "ox": 31,
+    "oy": 98
+   },
+   "fracture-drops": {
+    "x": 1233,
+    "y": 1185,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "fracture-rag": {
+    "x": 1714,
+    "y": 1185,
+    "w": 46,
+    "h": 60,
+    "ox": 23,
+    "oy": 0
+   },
+   "fracture-rubble": {
+    "x": 330,
+    "y": 1314,
+    "w": 106,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "fracture-braces": {
+    "x": 1062,
+    "y": 1185,
+    "w": 71,
+    "h": 97,
+    "ox": 35,
+    "oy": 97
+   },
+   "fracture-forks": {
+    "x": 1134,
+    "y": 1185,
+    "w": 98,
+    "h": 96,
+    "ox": 49,
+    "oy": 96
+   },
+   "fracture-freight": {
+    "x": 54,
+    "y": 1314,
+    "w": 82,
+    "h": 48,
+    "ox": 41,
+    "oy": 48
+   },
+   "fracture-decal-1": {
+    "x": 238,
+    "y": 1314,
+    "w": 29,
+    "h": 42,
+    "ox": 14,
+    "oy": 21
+   },
+   "fracture-decal-2": {
+    "x": 1969,
+    "y": 1185,
+    "w": 33,
+    "h": 53,
+    "ox": 16,
+    "oy": 26
+   },
+   "fracture-decal-3": {
+    "x": 1838,
+    "y": 1185,
+    "w": 23,
+    "h": 58,
+    "ox": 11,
+    "oy": 29
+   },
+   "fracture-decal-4": {
+    "x": 0,
+    "y": 1314,
+    "w": 53,
+    "h": 53,
+    "ox": 26,
+    "oy": 26
+   },
+   "fracture-decal-5": {
+    "x": 1719,
+    "y": 1368,
+    "w": 38,
+    "h": 18,
+    "ox": 19,
+    "oy": 9
+   },
+   "fracture-decal-6": {
+    "x": 1525,
+    "y": 1368,
+    "w": 40,
+    "h": 19,
+    "ox": 20,
+    "oy": 9
+   },
+   "fracture-decal-7": {
+    "x": 503,
+    "y": 1314,
+    "w": 34,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "fracture-decal-8": {
+    "x": 268,
+    "y": 1314,
+    "w": 30,
+    "h": 33,
+    "ox": 15,
+    "oy": 16
+   },
+   "fracture-decal-9": {
+    "x": 1758,
+    "y": 1368,
+    "w": 24,
+    "h": 18,
+    "ox": 12,
+    "oy": 9
+   },
+   "fracture-decal-10": {
+    "x": 1469,
+    "y": 1368,
+    "w": 24,
+    "h": 22,
+    "ox": 12,
+    "oy": 11
+   },
+   "fracture-decal-11": {
+    "x": 1566,
+    "y": 1368,
+    "w": 27,
+    "h": 19,
+    "ox": 13,
+    "oy": 9
+   },
+   "fracture-decal-12": {
+    "x": 1594,
+    "y": 1368,
+    "w": 27,
+    "h": 19,
+    "ox": 13,
+    "oy": 9
+   },
+   "fracture-decal-13": {
+    "x": 466,
+    "y": 1314,
+    "w": 36,
+    "h": 27,
+    "ox": 18,
+    "oy": 13
+   },
+   "fracture-decal-14": {
+    "x": 582,
+    "y": 1314,
+    "w": 43,
+    "h": 25,
+    "ox": 21,
+    "oy": 12
+   },
+   "fracture-decal-15": {
+    "x": 538,
+    "y": 1314,
+    "w": 43,
+    "h": 26,
+    "ox": 21,
+    "oy": 13
+   },
+   "fracture-decal-16": {
+    "x": 626,
+    "y": 1314,
+    "w": 39,
+    "h": 25,
+    "ox": 19,
+    "oy": 12
+   },
+   "fracture-decal-17": {
+    "x": 1494,
+    "y": 1368,
+    "w": 30,
+    "h": 21,
+    "ox": 15,
+    "oy": 10
+   },
+   "fracture-decal-18": {
+    "x": 1394,
+    "y": 1368,
+    "w": 32,
+    "h": 24,
+    "ox": 16,
+    "oy": 12
+   },
+   "fracture-decal-19": {
+    "x": 1427,
+    "y": 1368,
+    "w": 41,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "fracture-decal-20": {
+    "x": 666,
+    "y": 1314,
+    "w": 41,
+    "h": 25,
+    "ox": 20,
+    "oy": 12
+   },
+   "fracture-decal-21": {
+    "x": 878,
+    "y": 1393,
+    "w": 15,
+    "h": 10,
+    "ox": 7,
+    "oy": 5
+   },
+   "fracture-decal-22": {
+    "x": 1783,
+    "y": 1368,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "fracture-decal-23": {
+    "x": 437,
+    "y": 1314,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "fracture-decal-24": {
+    "x": 299,
+    "y": 1314,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "fracture-trim-1": {
+    "x": 781,
+    "y": 1393,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "fracture-trim-2": {
+    "x": 684,
+    "y": 1393,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "fracture-trim-3": {
+    "x": 393,
+    "y": 1393,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "fracture-trim-4": {
+    "x": 1899,
+    "y": 1368,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "fracture-trim-5": {
+    "x": 490,
+    "y": 1393,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "fracture-trim-6": {
+    "x": 199,
+    "y": 1393,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "fracture-trim-7": {
+    "x": 0,
+    "y": 1393,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "fracture-trim-8": {
+    "x": 1802,
+    "y": 1368,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "fracture-trim-9": {
+    "x": 587,
+    "y": 1393,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "fracture-trim-10": {
+    "x": 296,
+    "y": 1393,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "fracture-trim-11": {
+    "x": 97,
+    "y": 1393,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "fracture-trim-12": {
+    "x": 1622,
+    "y": 1368,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "fracture-column-1": {
+    "x": 1347,
+    "y": 1185,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "fracture-column-2": {
+    "x": 950,
+    "y": 1185,
+    "w": 48,
+    "h": 101,
+    "ox": 24,
+    "oy": 101
+   },
+   "fracture-column-3": {
+    "x": 903,
+    "y": 1185,
+    "w": 46,
+    "h": 116,
+    "ox": 23,
+    "oy": 116
+   },
+   "fracture-column-4": {
+    "x": 718,
+    "y": 960,
+    "w": 44,
+    "h": 131,
+    "ox": 22,
+    "oy": 131
+   },
+   "fracture-column-5": {
+    "x": 554,
+    "y": 960,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "fracture-column-6": {
+    "x": 513,
+    "y": 960,
+    "w": 40,
+    "h": 161,
+    "ox": 20,
+    "oy": 161
+   },
+   "fracture-light-1": {
+    "x": 1396,
+    "y": 1185,
+    "w": 57,
+    "h": 65,
+    "ox": 28,
+    "oy": 32
+   },
+   "fracture-light-2": {
+    "x": 1454,
+    "y": 1185,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "fracture-light-3": {
+    "x": 1651,
+    "y": 1185,
+    "w": 62,
+    "h": 63,
+    "ox": 31,
+    "oy": 31
+   },
+   "fracture-light-4": {
+    "x": 1511,
+    "y": 1185,
+    "w": 62,
+    "h": 64,
+    "ox": 31,
+    "oy": 0
+   },
+   "fracture-light-5": {
+    "x": 1761,
+    "y": 1185,
+    "w": 76,
+    "h": 60,
+    "ox": 38,
+    "oy": 30
+   },
+   "fracture-light-6": {
+    "x": 1574,
+    "y": 1185,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 0
+   }
+  }
+ ]
+}
