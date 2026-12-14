@@ -60,8 +60,8 @@ function drawMold(F, p) {
     const pts = [back, m1, mid(m1, crest, 0.5), crest, tip], ws = [5, 7, 8 - cr * 2, 7 + rs * 2, 3];
     tube(L, pts.map(T), ws, R, { bias: 0.02, pat: (s, u, x, y) => (hash(x >> 1, y >> 1, 3) > 0.78 ? -1 : 0) });
     ball(L, T([-4, -1]), 18, 3.4, R, { bias: -0.05, pat: (x, y) => (hash(x >> 1, y, 5) > 0.8 ? -1 : 0) });
-    // the wet rim: the top line of the sheet catches the light, with a brighter bead every few pixels
-    for (let x = 0; x < L.w; x++) for (let y = 0; y < L.h; y++) if (L.a(x, y)) { L.px(x, y, (x >> 1) % 5 === 0 ? WET : R[6]); break; }
+    // the wet rim: the top line of the sheet catches the light, with brighter wet dashes along it
+    for (let x = 0; x < L.w; x++) for (let y = 0; y < L.h; y++) if (L.a(x, y)) { L.px(x, y, x % 8 < 3 ? WET : R[6]); break; }
     // the spore stalks: thin hairs standing out of its back, each under a pale cap
     for (let i = 0; i < 7; i++) {
       const t = i / 6, b = i < 3 ? [-18 + i * 6, -3] : mid(m1, tip, (i - 3) / 4), a = 180 + (i - 3) * 9 + Math.sin(ph + i) * 6 - cr * 40 * t, h = 4 + (i % 3);

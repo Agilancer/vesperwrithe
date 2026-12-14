@@ -25,7 +25,7 @@ export const rat = {
   prof: [[-0.2, 2.2, 2.4], [0, 3.6, 3.4], [0.5, 4, 3.6], [1, 3, 3], [1.2, 2.2, 2.2]],
   fore: { root: [0, 1.5], blade: [-1, -1], l: [2.2, 2.6, 1.2], past: [10, -90], w: [2, 3, 2.2, 1.8, 1.5, 1.4], far: [1.5, 0], foot: pinkFoot, R: P.pink },
   hind: { root: [0, 0.5], blade: [0, -1], l: [2.8, 2.8, 2.2], past: [16, -45], w: [2.4, 5, 4, 2.8, 2, 1.6, 1.4], far: [1.5, 0], foot: pinkFoot },
-  neck: { root: [0, -0.4], len: 2.6, w: [6.4, 6, 5, 4.6], over: 0 },
+  neck: { root: [0, -0.4], len: 2.6, w: [6.4, 6, 5, 4.6], over: 0, mark: (s) => (s < -0.58 ? RAT_RIM : 0) },
   tail: { len: 15, w: [1.8, 1.6, 1.4, 1.2, 1, 1], hang: 14, curl: 8, wave: 16, fur: 0, R: P.pink, d: 2, up: 0 },
   head: ratHeadLit, sepLeg: 0,
   mark: (t, s, u, v) => (v < 1.3 && t > 0.02 && t < 1.08 ? RAT_RIM : 0),
@@ -53,7 +53,7 @@ const ratUp = { hip: [-4, -5], sp: 52, arch: 1.6, nk: 40, hd: 10, fn: [3, -7.5, 
 // up under a crown of small bones.
 const ratFrame = (pose, far) => { const F = new Frame(72, 48, 36, 38), K = far ? RATS[1] : RATS[0]; quadruped(F, { ...rat.base, ...pose }, K); return F; };
 const dark = (R, n = 1) => R.map((_, i) => R[Math.max(0, i - n)]);
-const kingRat = { ...rat, head: ratHead, mark: null, tail: { ...rat.tail, d: 0 } };   // the king's rats stay as they were painted
+const kingRat = { ...rat, head: ratHead, mark: null, neck: { ...rat.neck, mark: null }, tail: { ...rat.tail, d: 0 } };   // the king's rats stay as they were painted
 const RATS = [kingRat, { ...kingRat, R: dark(P.rat), tail: null, fore: { ...rat.fore, R: dark(P.pink) } }, { ...kingRat, tail: null }];
 function drawRatKing(F, p) {
   const h = p.heave || 0, r = p.roll || 0, open = p.open || 0, lg = p.lunge || 0, sc = (i) => Math.sin(r * TAU + i * 1.7), ink = P.rat[0], W = rat.anims.walk.frames;
