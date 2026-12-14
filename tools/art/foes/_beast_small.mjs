@@ -15,6 +15,10 @@ const onBack = (K, kick = 0) => ({ hip: [K.base.hip[0], -profAt(K.prof, 0)[0] - 
 const RAT_SHUT = pad(['', '..3445', '.34455e4', '.3344554p', '..33444t', '...33'], 10);
 const RAT_EARS = { up: { at: [1, 0], g: ['.pp', 'pqp'] }, back: { at: [0, 0], g: ['', 'pp', '.pq'] } };
 const ratHead = headSet({ shut: RAT_SHUT, jaws: { hinge: [4, 3], slope: 0.4, wide: 0.6, ut: [6], lt: [7] }, ears: RAT_EARS, pivot: [2, 2], max: 0.9, step: 0.25, pal: headPal(P.rat, [P.ember[3], P.ember[5]], { p: P.pink[3], q: P.pink[1] }) });
+// the rat alone (not the rats of the rat king): a bead of an eye with a glint, a pale rim along the lit line of its back
+const RAT_LIT = RAT_SHUT.map((r, y) => (y === 2 ? r.replace('5e', 'eg') : r)), RAT_RIM = P.gill[3];
+const ratPalLit = (p) => ({ ...headPal(P.rat, [P.ember[3], P.ember[4]], { p: P.pink[3], q: P.pink[1] })(p), g: (p.eye ?? 1) <= 0.5 ? P.rat[1] : P.mercury[6] });
+const ratHeadLit = headSet({ shut: RAT_LIT, jaws: { hinge: [4, 3], slope: 0.4, wide: 0.6, ut: [6], lt: [7] }, ears: RAT_EARS, pivot: [2, 2], max: 0.9, step: 0.25, pal: ratPalLit });
 const pinkFoot = (L, T, g, K) => { const q = T(g.pad), d = dv(g.toe); line(L, add(q, [0, -1]), add(add(q, [0, -1]), d, 2.2), P.pink[g.far ? 2 : 4], 1.6); };
 export const rat = {
   size: [72, 48, 36, 38], R: P.rat, tone: 3, furW: 4, furA: 0.04, len: 8, rest: [4, -5],
@@ -22,8 +26,9 @@ export const rat = {
   fore: { root: [0, 1.5], blade: [-1, -1], l: [2.2, 2.6, 1.2], past: [10, -90], w: [2, 3, 2.2, 1.8, 1.5, 1.4], far: [1.5, 0], foot: pinkFoot, R: P.pink },
   hind: { root: [0, 0.5], blade: [0, -1], l: [2.8, 2.8, 2.2], past: [16, -45], w: [2.4, 5, 4, 2.8, 2, 1.6, 1.4], far: [1.5, 0], foot: pinkFoot },
   neck: { root: [0, -0.4], len: 2.6, w: [6.4, 6, 5, 4.6], over: 0 },
-  tail: { len: 15, w: [1.8, 1.6, 1.4, 1.2, 1, 1], hang: 14, curl: 8, wave: 16, fur: 0, R: P.pink, d: 0, up: 0 },
-  head: ratHead, sepLeg: 0,
+  tail: { len: 15, w: [1.8, 1.6, 1.4, 1.2, 1, 1], hang: 14, curl: 8, wave: 16, fur: 0, R: P.pink, d: 2, up: 0 },
+  head: ratHeadLit, sepLeg: 0,
+  mark: (t, s, u, v) => (v < 1.3 && t > 0.02 && t < 1.08 ? RAT_RIM : 0),
   base: { hip: [-4, -5.4], sp: 0, arch: 1.2, nk: 4, hd: -8, jaw: 0, ear: 0, eye: 1, tl: 0, sw: 0, br: 0, fn: [4.5, 0, 0], ff: [3, 0, 0], bn: [-5, 0, 0], bf: [-3.6, 0, 0] },
 };
 rat.draw = (F, p) => quadruped(F, p, rat);
@@ -48,7 +53,8 @@ const ratUp = { hip: [-4, -5], sp: 52, arch: 1.6, nk: 40, hd: 10, fn: [3, -7.5, 
 // up under a crown of small bones.
 const ratFrame = (pose, far) => { const F = new Frame(72, 48, 36, 38), K = far ? RATS[1] : RATS[0]; quadruped(F, { ...rat.base, ...pose }, K); return F; };
 const dark = (R, n = 1) => R.map((_, i) => R[Math.max(0, i - n)]);
-const RATS = [rat, { ...rat, R: dark(P.rat), tail: null, fore: { ...rat.fore, R: dark(P.pink) } }, { ...rat, tail: null }];
+const kingRat = { ...rat, head: ratHead, mark: null, tail: { ...rat.tail, d: 0 } };   // the king's rats stay as they were painted
+const RATS = [kingRat, { ...kingRat, R: dark(P.rat), tail: null, fore: { ...rat.fore, R: dark(P.pink) } }, { ...kingRat, tail: null }];
 function drawRatKing(F, p) {
   const h = p.heave || 0, r = p.roll || 0, open = p.open || 0, lg = p.lunge || 0, sc = (i) => Math.sin(r * TAU + i * 1.7), ink = P.rat[0], W = rat.anims.walk.frames;
   const put = (pose, x, y, flip, far) => { const f = ratFrame(pose, far); f.img.outline(ink); F.img.blit(f.img, F.ox + x - (flip ? f.w - f.ox : f.ox), F.oy + y - f.oy, { flip }); };

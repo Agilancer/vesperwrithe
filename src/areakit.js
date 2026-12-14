@@ -98,6 +98,7 @@ export function composeKit(r, canvasFor) {
         if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
       } else if (g === T.UP || g === T.DOWN) { r.treads = 4;
         if (!S(x, y + 1)) for (let i = 0; i < TILE; i++) { const sy = Y + (g === T.UP ? TILE - 1 - i : i) + 5; (r.stairTones || STR).forEach((c, k) => { t.fillStyle = c; t.fillRect(X + i, sy + STRY[k], 1, STRY[k + 1] - STRY[k]); }); }   // an open flight: the stringer under its treads
+        if (!S(x, y + 1) && x % 5 === 2) { let yy = y + 1; while (yy < H && yy < y + 20 && r.g[yy * W + x] !== T.SOLID) yy++; if (yy < H && r.g[yy * W + x] === T.SOLID && yy > y + 2) { const tn = r.stairTones || STR; b.fillStyle = tn[3]; b.fillRect(X + 6, Y + 18, 4, yy * TILE - Y - 18); b.fillStyle = tn[1]; b.fillRect(X + 6, Y + 18, 1, yy * TILE - Y - 18); b.fillStyle = tn[2]; b.fillRect(X + 4, yy * TILE - 3, 8, 3); } }   // a post under an open flight, down to what it stands on
         if (has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); }
     }
     // ---- the ledges: each run one of the library's kinds

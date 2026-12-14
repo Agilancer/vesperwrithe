@@ -4,7 +4,7 @@
 import { C, clamp, lerp, hash, add, mid, unit, perp, dv, along, ball, tube, plate, line, veilAt, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, ZOMBIE } from '../palette.mjs';
 
-const VOID = C('#0e0814'), BONE = ZOMBIE.bone;
+const VOID = C('#0e0814'), BONE = ZOMBIE.bone, SHINE = P.mercury[6], CAP = P.gill, WET = P.cube[7];
 const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [dur, { ...base, fade: [0.35, 0.65, 0.88][i] }]);
 // a wet glint: a short bright dash on the lit shoulder of a blob (never a lone pixel)
 function glint(L, q, c, long = 2) { const x = Math.round(q[0]), y = Math.round(q[1]); L.rect(x, y, long, 1, c); L.px(x + long - 1, y + 1, c); }
@@ -32,6 +32,9 @@ function drawSlime(F, p) {
     const e1 = T(add(c, [rx * 0.18, -ry * 0.15])), e2 = T(add(c, [rx * 0.55, -ry * 0.12])), h = p.sz ? 2 : 1, w = p.sz === 2 ? 2 : 1;
     if (p.shut) { L.rect(Math.round(e1[0]) - 1, Math.round(e1[1]) + 1, w + 1, 1, R[0]); L.rect(Math.round(e2[0]) - 1, Math.round(e2[1]) + 1, w + 1, 1, R[0]); }
     else { L.rect(Math.round(e1[0]), Math.round(e1[1]), w, h, R[0]); L.rect(Math.round(e2[0]), Math.round(e2[1]), w, h, R[0]); }
+    // the wet shine: a white specular on the lit shoulder, in every frame, so it reads as gel and not as a thing to pick up
+    const g = T(add(c, [rx * 0.32, -ry * 0.55])), gx = Math.round(g[0]), gy = Math.round(g[1]), n = p.sz ? 3 : 2;
+    L.rect(gx, gy, n, 1, SHINE); L.rect(gx + n - 2, gy + 1, 2, 1, SHINE); if (p.sz) L.rect(gx - 3, gy + 2, 2, 1, R[7]);
   });
 }
 const slime = { size: [64, 60, 32, 50], base: { sz: 2, sq: 0, air: 0 }, draw: (F, p) => drawSlime(F, p) };
@@ -51,16 +54,19 @@ slime.anims.idle = slime.anims.idle2;
 // a flat sheet of grey-green mold furred with spore stalks. It creeps; near him it rears up into a curling wave and
 // breaks over him. Pose: rise (0..1), crash (0..1), ph (ripple)
 function drawMold(F, p) {
-  const R = P.mold, rs = p.rise || 0, cr = p.crash || 0, ph = p.ph || 0;
+  const R = P.mold, rs = p.rise || 0, cr = p.crash || 0, ph = p.ph || 0, tall = Math.max(0, rs - 0.3) * 8;   // reared, the wave stands taller
   F.part((L, T) => {
-    const back = [-20, -2], m1 = [-6, -3 - Math.sin(ph) * 1], crest = [6 + cr * 16, -5 - rs * 24 + cr * 18], tip = [crest[0] + 6 + cr * 8, crest[1] + 4 + rs * 6 + cr * 4];
-    const pts = [back, m1, mid(m1, crest, 0.5), crest, tip], ws = [5, 7, 8 - cr * 2, 7, 3];
+    const back = [-20, -2], m1 = [-6, -3 - Math.sin(ph) * 1], crest = [6 + cr * 16, -5 - rs * 24 - tall + cr * 18], tip = [crest[0] + 6 + cr * 8, crest[1] + 4 + rs * 6 + cr * 4];
+    const pts = [back, m1, mid(m1, crest, 0.5), crest, tip], ws = [5, 7, 8 - cr * 2, 7 + rs * 2, 3];
     tube(L, pts.map(T), ws, R, { bias: 0.02, pat: (s, u, x, y) => (hash(x >> 1, y >> 1, 3) > 0.78 ? -1 : 0) });
     ball(L, T([-4, -1]), 18, 3.4, R, { bias: -0.05, pat: (x, y) => (hash(x >> 1, y, 5) > 0.8 ? -1 : 0) });
-    // the spore stalks: thin hairs with pale heads, standing out of its back
+    // the wet rim: the top line of the sheet catches the light, with a brighter bead every few pixels
+    for (let x = 0; x < L.w; x++) for (let y = 0; y < L.h; y++) if (L.a(x, y)) { L.px(x, y, (x >> 1) % 5 === 0 ? WET : R[6]); break; }
+    // the spore stalks: thin hairs standing out of its back, each under a pale cap
     for (let i = 0; i < 7; i++) {
       const t = i / 6, b = i < 3 ? [-18 + i * 6, -3] : mid(m1, tip, (i - 3) / 4), a = 180 + (i - 3) * 9 + Math.sin(ph + i) * 6 - cr * 40 * t, h = 4 + (i % 3);
-      const q = along(b, a, h); line(L, T(b), T(q), R[2]); L.rect(Math.round(T(q)[0]), Math.round(T(q)[1]) - 1, 2, 2, R[6 - (i & 1)]);
+      const q = along(b, a, h), qx = Math.round(T(q)[0]), qy = Math.round(T(q)[1]); line(L, T(b), T(q), R[3]);
+      L.rect(qx, qy - 2, 2, 1, CAP[4]); L.rect(qx - 1, qy - 1, 4, 1, CAP[4]); L.rect(qx - 1, qy - 1, 1, 1, CAP[3]); if (!(i & 1)) L.rect(qx - 1, qy, 4, 1, CAP[2]);
     }
   }, {});
 }
