@@ -50,12 +50,15 @@ const flueRun = () => mk(36, 66, (img) => {
   for (const x of [13, 19]) bar(img, x, 8, 2, 6, 3); img.px(14, 14, DP[0]);
   return []; });
 
-const hoistPost = () => mk(40, 86, (img) => {
-  cylV(img, 8, 4, 9, 82, BK, 2, { grain: true, seed: 5 }); for (const y of [16, 44, 70]) bar(img, 7, y, 11, 2, 3); box(img, 5, 82, 15, 4, BK, 2, { hi: 1 });
-  // the jib: an oak arm to the right at the head, iron-braced, a pulley block at its end, a short chain to a hook near the post
-  box(img, 12, 3, 22, 5, WD, 2, { hi: 2 }); rod(img, 15, 24, 31, 8, I, 3, 2); bar(img, 32, 1, 5, 3, 4);
-  for (let j = 0; j < 9; j++) for (let i = 0; i < 8; i++) { const d = Math.hypot(i - 3.5, j - 3.5); if (d < 4) img.px(29 + i, 8 + j, d < 1.6 ? I[0] : I[cl(2 + (i > 4 ? 2 : 0), 0, 5)]); }
-  chainDrop(img, 33, 17, 36, { s: 7, sp: 5 }); hook(img, 33, 35);
+const hoistPost = () => mk(44, 90, (img) => {
+  cylV(img, 8, 4, 9, 86, BK, 2, { grain: true, seed: 5 }); for (const y of [16, 44, 70]) bar(img, 7, y, 11, 2, 3); box(img, 5, 86, 15, 4, BK, 2, { hi: 1 });
+  // the jib: an oak arm out to the right at the head, braced; a spoked pulley wheel at its end, a chain down over it to an iron bucket resting on the floor
+  box(img, 12, 3, 26, 5, WD, 2, { hi: 2 }); rod(img, 15, 24, 33, 8, I, 3, 2); bar(img, 36, 1, 5, 3, 4); bar(img, 32, 8, 2, 6, 3); bar(img, 42, 8, 2, 6, 3);
+  for (let j = 0; j < 11; j++) for (let i = 0; i < 11; i++) { const d = Math.hypot(i - 5, j - 5); if (d < 5.6 && d > 4) img.px(32 + i, 8 + j, I[cl(3 + (i > 6 ? 1 : 0), 0, 5)]); else if (d <= 1.6) img.px(32 + i, 8 + j, I[5]); }
+  for (let k = 0; k < 4; k++) { img.px(37 + (k < 2 ? 0 : (k - 1) * 2 - 1) - 0, 13, 0); } bar(img, 36, 9, 1, 9, 2); bar(img, 32, 13, 11, 1, 2);
+  chainDrop(img, 38, 19, 66, { s: 7, sp: 5 });
+  for (let j = 0; j < 16; j++) { const hw = 7 - j * 0.05, x0 = Math.round(38 - hw), x1 = Math.round(38 + hw); for (let x = x0; x < x1; x++) { const u = (x - x0) / (x1 - x0); img.px(x, 70 + j, I[cl(2 + (u > 0.65 ? 2 : u < 0.2 ? -1 : 0) + (j === 0 ? 1 : 0) - (j > 14 ? 1 : 0), 0, 5)]); } }
+  for (let a = 0; a < 14; a++) { const t = a / 13 * Math.PI; img.px(Math.round(38 - Math.cos(t) * 7), Math.round(70 - Math.sin(t) * 7), I[3]); } bar(img, 31, 76, 15, 2, 2);
   return []; });
 
 const rubbleHeap = () => mk(70, 36, (img) => {
@@ -65,15 +68,15 @@ const rubbleHeap = () => mk(70, 36, (img) => {
   for (const [x, y] of [[50, 30], [58, 32], [2, 32], [28, 33]]) { for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) img.px(x + i, y + j, EA[cl(2 + (j === 0 ? 1 : 0) + (i > 6 ? 0 : 0) + (H(x, y, 3) > 0.5 ? 1 : 0), 0, 5)]); }
   return []; });
 
-const burntFurniture = () => mk(64, 42, (img) => {
-  drift(img, 0, 42, 64, 5, { peak: 0.4 });
-  // a chair: charred legs, a seat, a back with burnt-through spindles
-  for (const x of [4, 18]) cylV(img, x, 24, 3, 18, BK, 2); for (const x of [4, 18]) cylV(img, x, 4, 3, 22, BK, 2); box(img, 3, 22, 19, 3, BK, 3, { hi: 1 }); for (const x of [8, 12]) { for (let j = 8; j < 21; j++) img.px(x, j, BK[2]); } for (let i = 3; i < 22; i++) img.px(i, 4, BK[3]);
-  for (let j = 2; j < 5; j++) for (let i = 8; i < 13; i++) img.px(i, j, 0);
-  // a table: a top with a burnt gap, one leg gone, a stump
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 30; i++) { if (i > 12 && i < 17 && j < 3 && H(i, j, 2) > 0.2) continue; img.px(28 + i, 20 + j, BK[cl(3 + (j === 0 ? 1 : 0) - (i % 11 === 10 ? 1 : 0), 0, 5)]); }
-  for (const [x, l] of [[30, 20], [54, 18]]) cylV(img, x, 23, 4, l, BK, 2); cylV(img, 41, 35, 4, 7, BK, 2);
-  for (let i = 30; i < 58; i += 7) img.px(i, 20, BK[4]); for (let j = 32; j < 36; j++) img.px(32, j, BK[0]);
+const burntFurniture = () => mk(66, 44, (img) => {
+  drift(img, 0, 44, 66, 5, { peak: 0.4 });
+  // a ladder-back chair: two rear posts with three rungs and open gaps, a seat at 22, front legs, one rung burnt through
+  for (const x of [4, 18]) cylV(img, x, 4, 3, 40, BK, 3); for (const x of [4, 18]) cylV(img, x, 24, 3, 20, BK, 3);
+  for (const y of [7, 13, 19]) box(img, 4, y, 17, 2, BK, 3, { hi: 1 }); for (let i = 9; i < 14; i++) { img.px(i, 13, 0); img.px(i, 14, 0); }
+  box(img, 3, 24, 19, 3, BK, 4, { hi: 1 }); bar(img, 5, 36, 14, 1, 3, BK);
+  // a table with a burnt gap and one leg gone
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 30; i++) { if (i > 12 && i < 17) continue; img.px(30 + i, 22 + j, BK[cl(3 + (j === 0 ? 1 : 0) - (i % 11 === 10 ? 1 : 0), 0, 5)]); }
+  cylV(img, 32, 25, 4, 19, BK, 3); cylV(img, 56, 25, 4, 17, BK, 3); cylV(img, 42, 38, 4, 6, BK, 3); for (let j = 34; j < 38; j++) img.px(34, j, BK[0]);
   return []; });
 
 export const lampPost = () => mk(34, 110, (img) => {
@@ -86,13 +89,13 @@ export const lampPost = () => mk(34, 110, (img) => {
   const fl = cage(img, 6, 10, 10, 18);
   return [fl]; });
 
-const slagGlass = () => mk(36, 40, (img) => {
-  heap(img, 2, 40, 32, 9, EA, 2, { cs: 4, seed: 91 });
-  // a standing, fused block: a jagged upright lump in three glossy planes, flow striations, a lit edge on the right
-  const P = [[7, 37], [5, 26], [8, 18], [7, 11], [12, 7], [15, 2], [21, 6], [25, 3], [28, 12], [27, 22], [30, 31], [27, 37]];
-  img.poly(P, (x, y) => { const f = x + y * 0.25; let t = f < 14 ? 1 : f < 23 ? 2 : 3; if (y < 9) t += 1; if ((y + (x >> 1)) % 6 === 0 && x > 10 && x < 27) t -= 1; if (y > 33) t -= 1; return DP[cl(t, 0, 5)]; });
-  for (const [x, y] of [[26, 5], [27, 7], [28, 12], [28, 16], [27, 21]]) { img.px(x, y, DP[5]); img.px(x - 1, y + 1, DP[4]); }
-  for (let j = 18; j < 30; j++) img.px(16, j, DP[0]); for (let j = 10; j < 14; j++) img.px(11, j, DP[0]);
+const slagGlass = () => mk(40, 30, (img) => {
+  heap(img, 2, 30, 36, 7, EA, 2, { cs: 4, seed: 91 });
+  // a cast slag cake: a flat-sided slab with chamfered corners, glossy violet-black, flow striations along it, a chipped corner
+  const P = [[4, 28], [3, 14], [6, 9], [33, 7], [37, 12], [37, 28]];
+  img.poly(P, (x, y) => { let t = 2 + (x > 28 ? 1 : 0) + (y < 12 ? 1 : 0) - (y > 24 ? 1 : 0) - (x < 7 ? 1 : 0); if ((y + (x >> 3)) % 4 === 0 && x > 8 && x < 33) t -= 1; return DP[cl(t, 0, 5)]; });
+  for (let i = 7; i < 33; i++) img.px(i, 8, DP[4]); for (const [x, y] of [[34, 9], [36, 13], [36, 18]]) { img.px(x, y, DP[5]); img.px(x - 1, y + 1, DP[4]); }
+  for (let j = 14; j < 22; j++) img.px(17, j, DP[0]); for (let i = 20; i < 26; i++) img.px(i, 20, DP[0]);
   return []; });
 
 const ladderStub = () => mk(44, 104, (img) => {
@@ -109,7 +112,7 @@ export const ITEMS = [
   item('sc_f_ash_sacks', 'Two grey ash sacks standing and one lying on its side, a low drift spilling at the foot', 'floor', ashSacks),
   item('sc_f_vice_bench', "A smith's trestle bench (top 36) with a leg vice fixed to the right edge and bar stock and a clamp on the top", 'floor', viceBench),
   item('sc_f_flue_run', 'A cast smoke box with a clean-out door, a collared pipe rising to 64, a tee with a capped branch, an open top under a cowl on stays', 'floor', flueRun),
-  item('sc_f_hoist_post', 'A charred post 72 high with an oak jib braced in iron, a pulley block and a chain ending in a hook at about 58 over the floor, close by the post', 'floor', hoistPost),
+  item('sc_f_hoist_post', 'A charred post 86 high with an oak jib braced in iron, a spoked pulley wheel at its end and a chain running down to an iron bucket standing on the floor (a well-crane)', 'floor', hoistPost),
   item('sc_f_rubble_heap', 'A rubble heap 26 high with a fallen run of brick courses on top and loose bricks around it', 'floor', rubbleHeap),
   item('sc_f_burnt_chair_table', 'The charred remains of a chair (spindles burnt through) and a table (top with a burnt gap, one leg gone), ash at the foot', 'floor', burntFurniture),
   item('sc_f_lamp_post', 'A cast-iron fluted lamp post 108 high with a stepped foot, a scroll arm and a caged lantern, flame at about 92', 'floor', lampPost),

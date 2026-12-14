@@ -2,6 +2,7 @@
 // eaves with hanging tools, the lamp-lit lean-to lane, the stack bases and flue pipes, the moonlit rusting sheet-iron roofs.
 import * as P from './_parallax_kit.mjs';
 import { pmouth, louvres } from './_parallax_a.mjs';
+import { glint } from './_parallax_e.mjs';
 const { K, W, strip, pwin, ember, glowMouth, smoke, stack, brick, door, win, eave, sawtooth, gable, lean, plate, boards, heap, ash, ground, beam, slab, course, wheel, chainV, lamp, barrel, sack, crate,
   at, hash, pn, fb, haze, smokeBand, lit, Dp, Ea, Bk, Ir, St, Cd, Sk, Wd, Mi, Wt, Cp, Fl } = P;
 
@@ -64,7 +65,7 @@ export const stackBases = strip(200, { top: 1.0, bot: 4.0, smoke: [[40, 16, 5]] 
     for (let hy = yb - 24; hy > yb - h + 6; hy -= 26) for (let x = cx - w / 2 - 1; x < cx + w / 2 + 1; x++) { B.px(x, hy, Ir[3]); B.px(x, hy + 1, Ir[2]); B.px(x, hy + 2, Ir[1]); } for (let j = 0; j < 8; j++) for (let x = cx - w / 2 - 3; x < cx + w / 2 + 3; x++) B.px(x, yb - h + j, j === 0 ? St[3] : at(Ea, 2.4 + (x > cx + w / 2 - 3 ? 0.8 : 0)));
     if (dr) K.door(B, cx, yb, { kind: dr, h: 70, w: 40 }); };
   baseAt(60, 100, 120, 1, 'iron'); baseAt(214, 70, 104, 2); baseAt(330, 110, 126, 3, 'arch'); baseAt(460, 66, 100, 4);
-  for (const [xa, xb, y] of [[110, 180, yb - 92], [250, 296, yb - 80], [384, 426, yb - 86]]) { for (let yy = y; yy < y + 10; yy++) for (let x = xa; x < xb; x++) B.px(x, yy, at(Ir, yy < y + 2 ? 3 : yy > y + 7 ? 1 : 2.1 + (x > xb - 6 ? 0.6 : 0))); for (let x = xa + 8; x < xb - 4; x += 20) { B.rect(x, y - 2, 5, 14, Ir[3]); B.rect(x + 1, y - 2, 2, 14, Ir[1]); } B.hline(xa, xb - 1, y, St[3]); }
+  for (const [xa, xb, y] of [[110, 180, yb - 92], [250, 296, yb - 80], [384, 426, yb - 86]]) { for (let yy = y; yy < y + 10; yy++) for (let x = xa; x < xb; x++) B.px(x, yy, at(Ir, yy < y + 2 ? 3 : yy > y + 7 ? 1 : 2.1 + (x > xb - 6 ? 0.6 : 0))); for (let x = xa + 8; x < xb - 4; x += 20) { B.rect(x, y - 2, 5, 14, Ir[3]); B.rect(x + 1, y - 2, 2, 14, Ir[1]); } B.hline(xa, xb - 1, y, St[3]); glint(B, xa + 14, y + 4); glint(B, xb - 22, y + 3); }
   for (const lx of [135, 160, 270]) { beam(B, lx, yb - 82, lx + 6, yb, { seed: lx, R: Ir }); } for (let y = yb - 150; y < yb - 92; y++) B.rect(144, y, 8, 1, at(Ir, 1.8 + (y > yb - 100 ? 0 : 0))); B.rect(140, yb - 152, 16, 4, Ir[3]); ash(B, 0, W, yb + 2, 5, 4); });
 
 // 24: moonlit sheet-iron roofs with rust runs: a row of gable roofs of corrugated iron, each a flat triangle with an eave and rust streaks, sooty chimneys, a brick storey and a door under each

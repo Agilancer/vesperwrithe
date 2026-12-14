@@ -53,7 +53,7 @@ export const cokeBank = () => mk(420, 190, (T, W, H) => { const yb = H - 2, x0 =
   [38, 86, 134, 254, 302, 350, 398].forEach((cx, i) => { const w = 34, h = 46, hw = w / 2, spring = yb - (h - hw);
     for (let y = yb - h - 5; y < yb; y++) for (let x = cx - hw - 5; x < cx + hw + 5; x++) { const dx = x + 0.5 - cx, dy = spring - y, r = Math.hypot(dx, dy); if (dy > 0 ? r > hw + 5 : Math.abs(dx) > hw + 5) continue; const inn = dy > 0 ? r <= hw : Math.abs(dx) <= hw;
       T.px(x, y, inn ? at(Ir, 1.5 + (dx > 4 ? 0.7 : 0) + (dy < 0 && (yb - y) % 12 === 0 ? 0.9 : 0)) : (dy > 0 && r > hw + 4 ? (dx > 0 ? Cd[3] : Bk[2]) : at(Ea, 3.2 + (dx > 0 ? 0.4 : 0)))); }
-    T.vline(cx, yb - h + 8, yb - 3, Ir[3]); T.rect(cx - 9, yb - 28, 6, 3, Ir[3]); T.rect(cx + 3, yb - 28, 6, 3, Ir[3]); T.rect(cx - 2, yb - h - 2, 4, 6, Ir[2]); if (i === 4) { T.rect(cx + 5, yb - h + 12, 3, h - 14, at(Cp, 0)); T.rect(cx + 5, yb - 12, 3, 4, at(Fl, 0)); T.flames.push([cx + 6, yb - 12]); } });
+    T.vline(cx, yb - h + 8, yb - 3, Ir[3]); T.rect(cx - 9, yb - 28, 6, 3, Ir[3]); T.rect(cx + 3, yb - 28, 6, 3, Ir[3]); T.rect(cx - 8, yb - 29, 2, 1, Fl[0]); T.rect(cx + 5, yb - 29, 2, 1, Fl[0]); T.rect(cx - 2, yb - h - 2, 4, 6, Ir[2]); if (i === 4) { T.rect(cx + 5, yb - h + 12, 3, h - 14, at(Cp, 0)); T.rect(cx + 5, yb - 12, 3, 4, at(Fl, 0)); T.flames.push([cx + 6, yb - 12]); } });
   door(T, 192, yb, { kind: 'lintel', stoop: { h: 4, d: 10 } }); rim(T, x0 - 4, yb - hh - 7, x1 + 4, yb); });
 
 // 18: the quench house: a flat brick front with a door 72 x 42 and a barred window, a cast-iron cooling trough (22 high, 100 long, water level) along the foot and a hand pump (50) on a stone base

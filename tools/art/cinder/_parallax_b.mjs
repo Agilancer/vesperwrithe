@@ -2,6 +2,7 @@
 // the kiln-stack rank, the coke-oven row, the ash-drift dunes and the long soot wall.
 import * as P from './_parallax_kit.mjs';
 import { pmouth, hall, louvres } from './_parallax_a.mjs';
+import { glint } from './_parallax_e.mjs';
 const { K, W, Tx, sky, moon, strip, pwin, ember, glowMouth, smoke, stack, brick, door, win, eave, sawtooth, gable, lean, plate, boards, heap, ash, ground, beam, slab, course, wheel, chainV, lamp,
   at, hash, pn, fb, haze, smokeBand, lit, Dp, Ea, Bk, Ir, St, Cd, Sk, Wd, Mi, Wt, Cp, Fl } = P;
 const line2 = (B, x0, y0, x1, y1, c, w = 2) => { for (let k = 0; k < w; k++) B.line(x0, y0 + k, x1, y1 + k, c); };
@@ -28,7 +29,7 @@ export const flueBridge = strip(240, { top: 0.9, bot: 4.1, smoke: [[64, 20, 2]],
   const pair = (xa, xb, by, hh, sd) => { for (const cx of [xa, xb]) { smoke(B, cx, yb - hh - 70 + 70, 70, { seed: sd + cx, drift: 0.5 }); } for (const cx of [xa, xb]) stack(B, cx, yb - 30, 36, 24, hh - 30, { seed: cx, hp: 26 });
     brick(B, xa - 24, yb - 40, xa + 24, yb, { ref: yb, seed: sd, bw: 16 }); brick(B, xb - 24, yb - 40, xb + 24, yb, { ref: yb, seed: sd + 1, bw: 16 });
     for (let x = xa + 24; x < xb - 24; x++) { const u = (x - xa - 24) / (xb - xa - 48), arch = Math.round(Math.sqrt(Math.max(0, 1 - Math.pow(2 * u - 1, 2))) * 36); for (let y = yb - 48; y < yb - 12 - arch; y++) B.px(x, y, at(Ea, 1.8 + ((x + y) >> 3 & 1) * 0.5)); }
-    slab(B, xa + 10, by, xb - 10, by + 14, 2.0, Ir); for (let x = xa + 14; x < xb - 10; x += 24) { B.rect(x, by - 1, 4, 16, Ir[3]); B.rect(x + 1, by - 1, 2, 16, Ir[1]); } for (let y = by; y < by + 14; y++) { B.px(xb - 11, y, Cd[3]); }
+    slab(B, xa + 10, by, xb - 10, by + 14, 2.0, Ir); for (let x = xa + 14; x < xb - 10; x += 24) { B.rect(x, by - 1, 4, 16, Ir[3]); B.rect(x + 1, by - 1, 2, 16, Ir[1]); } for (let y = by; y < by + 14; y++) { B.px(xb - 11, y, Cd[3]); } glint(B, xa + 30, by + 3); glint(B, xb - 40, by + 8);
     for (let x = xa + 30; x < xb - 30; x += 40) beam(B, x, by + 14, x + 6, yb - 40, { seed: x, R: Ir }); const hx = (xa + xb) / 2; slab(B, hx - 18, by - 22, hx + 18, by - 18, 2.4, Ir); B.rect(hx - 4, by - 18, 8, 6, Dp[0]); B.rect(hx - 3, by - 18, 2, 18, Ir[2]); B.rect(hx + 2, by - 18, 2, 18, Ir[2]); };
   pair(70, 200, yb - 150, 205, 3); pair(330, 440, yb - 118, 170, 7); K.ash(B, 0, W, yb + 2, 7, 6); });
 

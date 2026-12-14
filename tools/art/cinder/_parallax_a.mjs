@@ -1,6 +1,7 @@
 // Cinder parallax, part A (opaque layers 1..8): the smelter-hall row, the stack forest, the sawtooth workshop roofline, the soot tenement block, the coal yard, the slag ridge,
 // the cooling-trough roofs and the tank-and-pipe row. Every wall is ONE clinker-brick family; bays differ in width, door head and rhythm; far lights are dim embers only.
 import * as P from './_parallax_kit.mjs';
+import { glint } from './_parallax_e.mjs';
 const { K, W, strip, pwin, ember, glowMouth, smoke, stack, brick, door, win, mouth, eave, sawtooth, gable, lean, plate, boards, heap, ash, ground, beam, slab, course, levels, wheel, barrel, crate, sack, chainV, trough,
   at, hash, pn, fb, haze, smokeBand, lit, Dp, Ea, Bk, Ir, St, Cd, Wd, Mi, Wt } = P;
 const R = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
@@ -67,7 +68,7 @@ export const troughRoofs = strip(176, { top: 1.0, bot: 4.1, smoke: [[50, 16, 9]]
 
 // 8: a tank-and-pipe row: bolted-flange tanks on iron legs (plain bands, no rivets), a pipe bridge between them, valve wheels, a pump house with a timber door
 export const tankPipes = strip(220, { top: 1.0, bot: 4.0, moon: [450, 50, 8] }, { t: 0.4 }, (B, H) => { const yb = H - 2;
-  const tank = (cx, w, h, lg) => { const x0 = cx - w / 2; for (let y = yb - lg - h; y < yb - lg; y++) for (let x = x0; x < x0 + w; x++) { const u = (x - x0) / w; B.px(x, y, at(Ir, u < 0.2 ? 1.0 : u < 0.62 ? 1.8 : u < 0.9 ? 2.5 : 3.2)); } for (let by = yb - lg - h + 12; by < yb - lg; by += 26) { for (let x = x0 - 2; x < x0 + w + 2; x++) { B.px(x, by, Ir[3]); B.px(x, by + 1, Ir[2]); B.px(x, by + 2, Ir[1]); } for (let x = x0 + 4; x < x0 + w - 3; x += 6) B.rect(x, by - 1, 3, 1, Ir[4]); }
+  const tank = (cx, w, h, lg) => { const x0 = cx - w / 2; for (let y = yb - lg - h; y < yb - lg; y++) for (let x = x0; x < x0 + w; x++) { const u = (x - x0) / w; B.px(x, y, at(Ir, u < 0.2 ? 1.0 : u < 0.62 ? 1.8 : u < 0.9 ? 2.5 : 3.2)); } for (let by = yb - lg - h + 12; by < yb - lg; by += 26) { for (let x = x0 - 2; x < x0 + w + 2; x++) { B.px(x, by, Ir[3]); B.px(x, by + 1, Ir[2]); B.px(x, by + 2, Ir[1]); } for (let x = x0 + 4; x < x0 + w - 3; x += 6) B.rect(x, by - 1, 3, 1, Ir[4]); glint(B, x0 + 8 + (by % 9), by - 1); glint(B, x0 + w - 14, by + 1); }
     for (let x = x0 + 2; x < x0 + w - 2; x++) B.px(x, yb - lg - h - 1, Ir[2]); B.hline(x0, x0 + w - 1, yb - lg - h - 2, St[3]); for (const lx of [x0 + 4, x0 + w - 10]) beam(B, lx, yb - lg, lx + 6, yb, { seed: lx, R: Ir }); slab(B, x0 + 2, yb - lg - 14, x0 + w - 2, yb - lg - 10, 1.6, Ir); };
   tank(60, 84, 120, 36); tank(190, 64, 92, 40); tank(330, 96, 134, 30); tank(452, 70, 104, 40);
   for (const [ya, xa, xb] of [[yb - 140, 100, 160], [yb - 100, 224, 298], [yb - 128, 378, 420]]) { slab(B, xa, ya, xb, ya + 7, 2.2, Ir); for (let x = xa + 10; x < xb; x += 22) B.rect(x, ya - 1, 4, 9, Ir[3]); wheel(B, (xa + xb) / 2, ya - 8, 7, { n: 6 }); beam(B, (xa + xb) / 2 - 2, ya + 7, (xa + xb) / 2 + 2, yb, { seed: xa, R: Ir }); }

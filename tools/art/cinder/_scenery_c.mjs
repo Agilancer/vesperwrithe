@@ -46,40 +46,42 @@ const crateStack = () => mk(60, 56, (img) => {
   for (const [x, y] of [[8, 14], [20, 20]]) { img.px(x, y, BK[0]); img.px(x + 1, y, BK[0]); img.px(x + 2, y, BK[0]); }
   return []; });
 
-const grindstone = () => mk(56, 40, (img) => {
-  // oak uprights, the stone between (a cylinder with its axis along the view), water tray, axle
-  for (const x of [8, 26]) { cylV(img, x, 6, 4, 34, WD, 3, { grain: true, seed: x }); } bar(img, 4, 38, 30, 2, 3, WD);
-  for (let j = 0; j < 27; j++) { const v = (j + 0.5) / 27; for (let i = 0; i < 14; i++) { let t = 3 + (v < 0.15 ? 2 : v < 0.38 ? 1 : v < 0.7 ? 0 : v < 0.88 ? -1 : -2); if (i === 4 || i === 9) t -= 1; if (H(i >> 1, j >> 2, 7) > 0.8) t -= 1; img.px(12 + i, 6 + j, idx(ST, t + 1 + (i > 11 ? 1 : 0))); } }
-  bar(img, 5, 18, 28, 3, 3); for (const x of [6, 31]) { img.px(x, 17, I[5]); }
-  // water tray under the stone
-  box(img, 9, 31, 20, 8, WD, 2, { hi: 1 }); for (let i = 0; i < 16; i++) img.px(11 + i, 31, i % 5 === 2 ? MS[2] : WT[2]); for (let i = 0; i < 16; i++) img.px(11 + i, 32, WT[1]);
-  // crank wheel, pitman and treadle
-  wheel(img, 40, 19, 6, { solid: true, hub: 1 }); bar(img, 33, 18, 7, 2, 3); rod(img, 43, 24, 45, 35, WD, 3, 2); img.px(43, 24, I[5]);
-  box(img, 31, 35, 22, 3, WD, 3, { hi: 1 }); box(img, 50, 32, 5, 8, WD, 2, { hi: 1 });
+const grindstone = () => mk(58, 42, (img) => {
+  // a round stone wheel (face-on): concentric wear rings, an iron hub, in a splayed oak frame over a water trough, a crank arm and handle
+  const cx = 24, cy = 17, r = 15;
+  for (const [x0, x1] of [[6, 14], [42, 34]]) rod(img, cx + (x0 < cx ? -2 : 2), cy + 1, x0, 40, WD, 3, 4);
+  bar(img, 8, 32, 32, 3, 2, WD);
+  for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r) continue; const l = (x + 0.5 - cx) * 0.6 - (y + 0.5 - cy) * 0.8; let t = 4 + (l > r * 0.5 ? 1 : l < -r * 0.5 ? -1 : 0); if (Math.abs(d - 11) < 0.7 || Math.abs(d - 7) < 0.6) t -= 1; if (d > r - 1) t -= 1; if (H(x >> 2, y >> 2, 7) > 0.88) t -= 1; img.px(x, y, ST[cl(t, 0, 7)]); }
+  for (let y = cy - 3; y <= cy + 3; y++) for (let x = cx - 3; x <= cx + 3; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < 3.4) img.px(x, y, I[x > cx ? 4 : 2]); img.px(cx, cy, I[0]);
+  box(img, 10, 30, 28, 8, WD, 2, { hi: 1 }); for (let i = 0; i < 24; i++) img.px(12 + i, 30, i % 6 === 2 ? MS[2] : WT[2]);
+  rod(img, cx, cy, 46, 6, I, 3, 2); box(img, 45, 2, 4, 9, WD, 3, { hi: 1 });
+  box(img, 42, 38, 14, 3, WD, 3, { hi: 1 });
   return []; });
 
-const swageBlock = () => mk(36, 46, (img) => {
-  // the block: square iron, grooves along the top edge, stamped holes, on an iron cradle with splayed legs
-  for (let j = 0; j < 17; j++) for (let i = 0; i < 20; i++) { let t = 3 + (j === 0 ? 2 : 0) + (i > 16 ? 1 : 0) - (i < 2 ? 1 : 0) - (j > 14 ? 1 : 0); img.px(8 + i, 6 + j, I[cl(t, 0, 5)]); }
-  for (const [x, w] of [[10, 5], [17, 3], [22, 5]]) for (let j = 0; j < 3; j++) for (let i = j; i < w - j; i++) img.px(x + i, 6 + j, DP[j === 0 ? 1 : 0]);
-  for (const [x, y, l] of [[11, 12, 10], [13, 15, 6], [10, 18, 12]]) for (let i = 0; i < l; i++) { img.px(x + i, y, I[1]); img.px(x + i, y + 1, I[2]); }
-  bar(img, 6, 23, 24, 3, 3); rod(img, 9, 26, 3, 45, I, 3, 3); rod(img, 28, 26, 33, 45, I, 3, 3); rod(img, 18, 26, 18, 45, I, 2, 2); bar(img, 4, 38, 28, 2, 2);
-  rust(img, 12, 26, 5); rust(img, 24, 27, 5);
-  return []; });
+const swageBlock = () => mk(32, 36, (img) => {
+  // a charred timber stump with iron bands, and a squat holed swage block set on it (face at 34)
+  for (let j = 0; j < 22; j++) { const hw = 9 + (j > 16 ? (j - 16) * 0.5 : 0), x0 = Math.round(16 - hw), x1 = Math.round(16 + hw); for (let x = x0; x < x1; x++) { const u = (x - x0) / (x1 - x0); let t = 2 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) + (j < 2 ? 1 : 0); if (H(x >> 1, j >> 2, 5) > 0.85) t -= 1; img.px(x, 14 + j, idx(BK, t)); } }
+  bar(img, 6, 18, 20, 2, 3); bar(img, 6, 30, 20, 2, 2);
+  for (let j = 0; j < 12; j++) for (let i = 0; i < 24; i++) { const t = 3 + (j === 0 ? 2 : 0) + (i > 20 ? 1 : 0) - (i < 2 ? 1 : 0) - (j > 10 ? 1 : 0); img.px(4 + i, 2 + j, I[cl(t, 0, 5)]); }
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) img.px(7 + i, 5 + j, DP[0]);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(15 + i, 8 + j, DP[0]);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 6 - j; i++) img.px(21 + i, 3 + j, DP[1]);
+  for (let i = 0; i < 20; i++) img.px(6 + i, 12, I[2]);
+  rust(img, 10, 3, 6); return []; });
 
-const toolLean = () => mk(56, 62, (img) => {
-  // a tool rail on two charred posts, 40 over the floor
-  for (const x of [4, 50]) { cylV(img, x, 18, 4, 44, BK, 2, { grain: true }); } bar(img, 2, 20, 54, 3, 3, WD);
-  const lean = (x0, yb, len, dx, w, c) => { for (let t = 0; t < len; t++) { const x = x0 + Math.round((t * dx) / len); for (let i = 0; i < w; i++) img.px(x + i, yb - t, idx(WD, c + (i === w - 1 ? 1 : i === 0 && w > 1 ? -1 : 0))); } };
-  // a shovel: square blade, handle with a D grip
-  lean(15, 59, 56, 6, 2, 3); for (let j = 0; j < 10; j++) for (let i = 0; i < 11; i++) { if (j < 2 && (i < 2 || i > 8)) continue; img.px(10 + i, 61 - j, I[cl(2 + (i > 7 ? 2 : i < 2 ? -1 : 0) + (j === 9 ? 1 : 0) - (j < 2 ? 1 : 0), 0, 5)]); }
-  for (let i = 0; i < 4; i++) img.px(19 + i, 4, WD[4]); img.px(19, 5, WD[3]); img.px(22, 5, WD[3]);
-  // a rake: a bar with four teeth
-  lean(30, 59, 54, 6, 2, 3); for (let i = 0; i < 14; i++) { img.px(24 + i, 53, I[i > 9 ? 4 : 3]); img.px(24 + i, 54, I[i > 9 ? 3 : 2]); } for (const x of [24, 29, 34, 38]) for (let j = 0; j < 5; j++) img.px(x, 55 + j, I[j > 3 ? 1 : 3]);
-  // a slag paddle: a long flat blade on a pole
-  lean(42, 59, 52, 5, 2, 3); for (let j = 0; j < 14; j++) for (let i = 0; i < 6; i++) img.px(38 + i, 59 - j, I[cl(2 + (i > 3 ? 1 : 0) + (j > 12 ? 1 : 0) - (i < 1 ? 1 : 0), 0, 5)]);
-  rust(img, 41, 48, 5);
-  return []; });
+const toolLean = () => mk(56, 64, (img) => {
+  // a smith's tool board: two charred posts, an oak plank back, and the tools hung flat on pegs
+  for (const x of [2, 50]) cylV(img, x, 0, 4, 64, BK, 2, { grain: true });
+  oak(img, 6, 4, 44, 52, 3, { bw: 11, vert: true, seed: 4 }); bar(img, 4, 2, 48, 3, 3, WD); bar(img, 4, 55, 48, 3, 2, WD);
+  const peg = (x, y) => { img.px(x, y, I[4]); img.px(x + 1, y, I[3]); img.px(x, y + 1, I[2]); };
+  // hammers: a hand hammer, a cross-peen, a sledge
+  const ham = (x, y, hl, hw, hh) => { for (let j = 0; j < hl; j++) { img.px(x, y + j, WD[3]); img.px(x + 1, y + j, WD[4]); } for (let j = 0; j < hh; j++) for (let i = 0; i < hw; i++) img.px(x + 1 - (hw >> 1) + i, y - hh + 1 + j, I[cl(2 + (j === 0 ? 2 : 0) + (i > hw - 3 ? 1 : 0), 0, 5)]); };
+  ham(13, 18, 22, 8, 5); peg(12, 8); ham(26, 18, 24, 10, 4); peg(25, 8); ham(40, 16, 28, 9, 7); peg(39, 7);
+  // tongs on a lower bar: two pairs hanging by the reins
+  for (const [x, l] of [[14, 22], [24, 24], [36, 20]]) { peg(x - 1, 34); for (let j = 0; j < l; j++) { const d = j > l * 0.5 ? Math.floor((j - l * 0.5) / 4) : 0; img.px(x - d, 36 + j, I[3]); img.px(x + 1 + d, 36 + j, I[4]); } img.px(x, 36 + Math.round(l * 0.45), I[5]); }
+  // a chisel and a punch on the right
+  for (const [x, l] of [[44, 14], [47, 12]]) { for (let j = 0; j < l; j++) { img.px(x, 36 + j, I[3]); img.px(x + 1, 36 + j, I[4]); } peg(x - 1, 34); }
+  rust(img, 18, 50, 3); return []; });
 
 export const handPump = () => mk(52, 54, (img) => {
   // plinth, column, head with a spout, lever
@@ -126,8 +128,8 @@ export const ITEMS = [
   item('sc_f_barrels_two', 'A barrel standing and a cask on its side (24 high) on two oak chocks', 'floor', barrelsTwo),
   item('sc_f_crate_stack', 'Three sooted oak crates, two below and one on top (28 each)', 'floor', crateStack),
   item('sc_f_grindstone', 'A grindstone between two oak uprights over a water tray, a crank wheel, a pitman rod and a treadle plank', 'floor', grindstone),
-  item('sc_f_swage_block', 'A grooved swage block with stamped holes in an iron cradle on splayed legs, top at 38', 'floor', swageBlock),
-  item('sc_f_tool_lean', 'A shovel, a rake and a slag paddle leant (stepped runs) against a tool rail on two charred posts', 'floor', toolLean),
+  item('sc_f_swage_block', 'A squat holed and grooved iron swage block set on a charred timber stump with two iron bands; face at 34', 'floor', swageBlock),
+  item('sc_f_tool_lean', 'A smith tool board: charred posts and an oak plank back with a hand hammer, a cross-peen and a sledge on pegs, three pairs of tongs and two punches hung flat', 'floor', toolLean),
   item('sc_f_hand_pump', 'A hand pump: clinker plinth, iron column, spouted head and a lever with a weight; a stave pail under the spout', 'floor', handPump),
   item('sc_f_standpipe', 'A flanged iron standpipe 58 high with collars, a tap with a dull nozzle and a T handle', 'floor', standpipe),
   item('sc_f_sorting_table', 'A trestle sorting table (top 34) with a heap of big clinker lumps, a heap of small, an iron scoop, and a round mesh riddle leant on the leg', 'floor', sortingTable),

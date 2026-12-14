@@ -77,17 +77,14 @@ export const railTruck = () => mk(72, 46, (img) => {
   for (const cx of [16, 54]) { box(img, cx - 5, 28, 11, 6, I, 2, { hi: 1 }); wheel(img, cx, 37, 6, { solid: true, hub: 2 }); }
   return []; });
 
-const trough = () => mk(72, 30, (img) => {
-  // brick piers at the ends, the iron trough between, water showing over the front lip
-  bricks(img, 2, 12, 10, 18, { ch: 4, bw: 7, seed: 5 }); bricks(img, 60, 12, 10, 18, { ch: 4, bw: 7, seed: 6 });
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 64; i++) img.px(4 + i, 2 + j, WT[j < 2 ? 2 : 1]); water(img, 5, 3, 62, 2, 3);
-  for (let j = 0; j < 18; j++) for (let i = 0; i < 66; i++) { const p = i % 21; let t = 2 + (j < 2 ? 2 : j < 3 ? 1 : 0) - (j > 15 ? 1 : 0); if (p === 0 || p === 20) t += 1; if (p === 1) t -= 1; if (j > 5 && j % 6 === 0) t += 1; img.px(3 + i, 7 + j, I[cl(t, 0, 5)]); }
-  for (const x of [3, 24, 45, 68]) bar(img, x, 6, 3, 20, 4);
-  for (let j = 10; j < 22; j++) for (let i = 8; i < 62; i++) if ((i + j) % 9 === 0 && H(i, j, 3) > 0.3) img.px(3 + i, 7 + j - 4, I[cl(1, 0, 5)]);
-  // pipe spout at the left end, wet streaks
-  box(img, 0, 8, 6, 4, I, 3, { hi: 1 }); for (let j = 12; j < 24; j += 1) img.px(1, j, WT[1]);
-  for (let j = 16; j < 26; j++) for (let i = 30; i < 58; i += 6) img.px(3 + i, 7 + j - 4, WT[0]);
-  rust(img, 18, 9, 6); rust(img, 44, 10, 7);
+const trough = () => mk(72, 25, (img) => {
+  // brick piers at the ends, the iron trough between, water showing over the front lip; 24 high in all
+  bricks(img, 2, 11, 10, 14, { ch: 4, bw: 7, seed: 5 }); bricks(img, 60, 11, 10, 14, { ch: 4, bw: 7, seed: 6 });
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 64; i++) img.px(4 + i, 1 + j, WT[j < 2 ? 2 : 1]); water(img, 5, 1, 62, 2, 3);
+  for (let j = 0; j < 17; j++) for (let i = 0; i < 66; i++) { const p = i % 21; let t = 2 + (j < 2 ? 2 : j < 3 ? 1 : 0) - (j > 14 ? 1 : 0); if (p === 0 || p === 20) t += 1; if (p === 1) t -= 1; if (j > 5 && j % 6 === 0) t += 1; img.px(3 + i, 5 + j, I[cl(t, 0, 5)]); }
+  for (const x of [3, 24, 45, 68]) bar(img, x, 4, 3, 18, 4);
+  box(img, 0, 7, 6, 4, I, 3, { hi: 1 }); for (let j = 11; j < 22; j++) img.px(1, j, j % 9 > 6 ? MS[0] : WT[2]);
+  rust(img, 18, 7, 6); rust(img, 44, 8, 7);
   return []; });
 
 export const quenchTub = () => mk(46, 38, (img) => {
@@ -117,7 +114,7 @@ export const ITEMS = [
   item('sc_f_coal_cart', 'A tipping coal cart: oak box (floor 30, sides 48) with iron straps, heaped coal, one spoked wheel, a trunnion cradle, a prop leg and a short shaft', 'floor', coalCart),
   item('sc_f_ore_barrow', 'A one-wheeled ore barrow, oak tray at about 24, heaped with rusty ore lumps, two handles and two legs', 'floor', oreBarrow),
   item('sc_f_rail_truck', 'A flat iron rail truck (deck 28 over the rail) with two axle boxes, buffers and a heaped clinker load, on a short length of track', 'floor', railTruck),
-  item('sc_f_trough', 'A cast-iron cooling trough (rim 24) on two clinker brick piers, flanged ribbed plates, water showing over the front lip, a spout at the left end', 'floor', trough),
+  item('sc_f_trough', 'A cast-iron cooling trough (24 high) on two clinker brick piers, flanged ribbed plates, water showing over the front lip, a spout at the left end', 'floor', trough),
   item('sc_f_quench_tub', 'A stave quench tub 30 tall with iron hoops, water at the rim, tongs hung over the lip and a ladle leant against it', 'floor', quenchTub),
   item('sc_f_water_butt', 'A tall water butt (41) with a lid, a cast tap with a drip, dark wet staves', 'floor', waterButt),
 ];

@@ -60,7 +60,7 @@ const castingFloor = () => mk(228, 106, (img) => {
   // tongs hung from an iron post at the left of the row and a long ladle leant on a stand at the right end
   cylV(img, 80, 40, 4, 58, I, 3); box(img, 76, 96, 12, 2, I, 2, { hi: 1 }); rod(img, 82, 44, 90, 44, I, 3, 2); tongs(img, 90, 46, 30);
   box(img, 214, 70, 4, 30, I, 3, { hi: 1 }); rod(img, 216, 74, 222, 74, I, 3, 2); ladle(img, 220, 76, 18);
-  return [[106, 70], [136, 66], [166, 72], [196, 68]]; });
+  return []; });
 
 const forgeBay = () => mk(228, 126, (img) => {
   wallPanel(img, 2, 2, 224, 124, { seed: 14 });
@@ -75,13 +75,13 @@ const forgeBay = () => mk(228, 126, (img) => {
   slagBlocks(img, 140, 118, 84, 8, { ch: 8, bw: 24, seed: 5, rim: false });
   // the hearth: a brick bed at 32 with a dark firebox top, a flat iron hood over it with its lowest edge at 90, a pipe up into the beam
   bricks(img, 160, 94, 60, 24, { ch: 6, bw: 12, seed: 15 }); box(img, 156, 90, 68, 5, I, 3, { hi: 1 }); for (let i = 162; i < 218; i++) img.px(i, 91, DP[0]); for (const x of [176, 192, 206]) { img.px(x, 93, FL[0]); img.px(x + 1, 93, CP[1]); }
-  hood(img, 188, 36, 72, 14, 23, {}); for (let j = 36; j < 38; j++) for (let i = 152; i < 224; i++) img.px(i, j, I[i > 188 ? 4 : 2]);
+  hood(img, 188, 34, 72, 14, 23, {}); for (let j = 34; j < 36; j++) for (let i = 152; i < 224; i++) img.px(i, j, I[i > 188 ? 4 : 2]);
   rod(img, 152, 38, 152, 60, I, 3, 2); rod(img, 220, 38, 220, 60, I, 3, 2);
   // the bellows beside the hearth on the left of the bay, an iron nozzle into the hearth's side
   box(img, 146, 84, 12, 5, WD, 4, { hi: 1 }); box(img, 146, 98, 12, 5, WD, 2); for (let j = 89; j < 98; j++) for (let i = 146; i < 158; i++) img.px(i, j, BK[(i - 146) % 6 < 2 ? 0 : 2]); bar(img, 145, 86, 2, 16, 3);
   // the anvil (face at 34 over the floor) on a slag-block plinth, a quench tub at the far right
-  anvil(img, 178, 118, 34); rust(img, 168, 96, 0);
-  barrel(img, 208, 96, 24, 22, { R: WD, b: 2, hoops: [1, 8, 17], seed: 6 }); for (let j = 0; j < 3; j++) for (let i = 197; i < 219; i++) img.px(i, 94 + j, WT[j === 0 ? 2 : 1]); for (let i = 201; i < 207; i++) img.px(i, 94, MS[1]);
+  anvil(img, 178, 126, 34);
+  barrel(img, 208, 104, 24, 22, { R: WD, b: 2, hoops: [1, 8, 17], seed: 6 }); for (let j = 0; j < 3; j++) for (let i = 197; i < 219; i++) img.px(i, 102 + j, WT[j === 0 ? 2 : 1]); for (let i = 201; i < 207; i++) img.px(i, 102, MS[1]);
   rim(img, 2, 2, 224, 124);
   return [[188, 94], [176, 93]]; });
 
@@ -96,7 +96,7 @@ const bellowsHouse = () => mk(204, 118, (img) => {
   for (let i = 32; i < 124; i += 10) for (let j = 69; j < 90; j++) img.px(i, j, BK[0]); for (const x of [38, 76, 112]) { bar(img, x, 62, 3, 7, 3); bar(img, x, 90, 3, 7, 3); }
   // the lever: an oak beam on a post at the right, a pull rod down to the top board, an iron counterweight hung from its far end
   box(img, 146, 60, 10, 58, WD, 2, { hi: 1 }); bar(img, 144, 60, 14, 3, 3); bar(img, 144, 90, 14, 3, 3); box(img, 128, 38, 70, 7, WD, 3, { hi: 2 }); bar(img, 148, 36, 6, 3, 4); rod(img, 40, 40, 40, 61, I, 3, 2); rod(img, 40, 40, 128, 40, WD, 3, 3);
-  chainDrop(img, 192, 46, 70, { s: 7, sp: 5 }); box(img, 184, 70, 16, 18, I, 2, { hi: 1 }); for (let j = 74; j < 84; j++) img.px(190, j, I[1]); rust(img, 186, 72, 8); hook(img, 192, 44);
+  chainDrop(img, 192, 46, 96, { s: 7, sp: 5 }); box(img, 184, 98, 16, 18, I, 2, { hi: 1 }); for (let j = 102; j < 112; j++) img.px(190, j, I[1]); rust(img, 186, 100, 8); hook(img, 192, 44);
   // a stool at the left in front, and a caged lamp on a bracket over the bellows: bottom edge at 90 over the floor
   box(img, 56, 98, 20, 4, WD, 3, { hi: 1 }); for (const x of [58, 71]) cylV(img, x, 102, 4, 16, WD, 2);
   const fl = lampBracket(img, 90, 6, {});
@@ -105,7 +105,7 @@ const bellowsHouse = () => mk(204, 118, (img) => {
 
 export const ITEMS = [
   lg('lg_smelter_furnace', 'The great furnace set: a clinker slab with an arched firebrick mouth (dark red-brown, 48 x 50), iron hoops and tie rods, a stack neck, a tuyere fed by a timber-framed bellows, a tapping spout stepping down over a slag pot, a crucible stand and a slag spoon on hooks; slag apron at the foot (flames)', 'floor', smelter),
-  lg('lg_casting_floor', 'The casting floor: a casting-house wall with its side door (72 x 42, iron lintel, stoops outside the jambs) and four clay crucibles on firebrick feet over an iron grating, tongs hung from a post and a ladle on a stand (flames)', 'floor', castingFloor),
+  lg('lg_casting_floor', 'The casting floor: a casting-house wall with its side door (72 x 42, iron lintel, stoops outside the jambs) and four plain clay crucibles on firebrick feet over an iron grating, tongs hung from a post and a ladle on a stand', 'floor', castingFloor),
   lg('lg_forge_bay', 'The forge bay: a workshop front with its door (72 x 42), a barred ember-lit window and an open bay: flat iron hood (lowest edge 90), brick hearth bed, bellows, an anvil of forged iron on a slag plinth (face 34) and a quench tub (flames)', 'floor', forgeBay),
   lg('lg_bellows_house', 'The bellows-house: a great bellows of two oak boards and pleated leather on a timber frame, an oak lever on a post with an iron counterweight on a chain, a stool and a caged wall lamp (flames)', 'floor', bellowsHouse),
 ];

@@ -82,12 +82,11 @@ export function crate(img, x, y, w, h, o = {}) { const b = o.b ?? 3, R = o.R || 
   for (let j = 0; j < h; j++) for (let i = 0; i < 3; i++) { img.px(x + i, y + j, idx(R, b + (i === 2 ? 0 : -1) - (j === h - 1 ? 1 : 0))); img.px(x + w - 1 - i, y + j, idx(R, b + (i === 0 ? 1 : 0) - (j === h - 1 ? 1 : 0))); }
   for (let i = 3; i < w - 3; i++) img.px(x + i, y, idx(R, b + 2)); const L = Math.min(w - 8, h - 4); for (let k = 0; k < L; k++) { const X = x + 4 + Math.round(k * (w - 8) / L), Y = y + h - 3 - Math.round(k * (h - 5) / L); img.px(X, Y, idx(R, b - 1)); img.px(X + 1, Y, idx(R, b + 1)); } }
 // a sack slumped on the ground: tied neck, vertical folds. cx centre, yb foot
-export function sack(img, cx, yb, w, h, R, b, o = {}) { const sh = new Shape(w + 4, h + 2), ox = Math.round(cx - (w + 4) / 2), oy = yb - h - 1;
-  sh.poly([[2, h + 1], [0, h * 0.62], [w * 0.22, h * 0.28], [w * 0.36, h * 0.2], [w * 0.38, 1], [w * 0.62 + 4, 1], [w * 0.64 + 4, h * 0.2], [w * 0.78 + 4, h * 0.3], [w + 4, h * 0.62], [w + 2, h + 1]], 1);
-  const m = (x, y) => sh.get(x, y) === 1;
-  for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 4; x++) { if (!m(x, y)) continue; let u = 0; while (u < 3 && m(x, y - 1 - u)) u++; let r = 0; while (r < 3 && m(x + 1 + r, y)) r++; let l = 0; while (l < 3 && m(x - 1 - l, y)) l++; let d = 0; while (d < 2 && m(x, y + 1 + d)) d++;
-    let t = b + 1 + (u < 1 ? 1 : 0) + (r < 1 ? 1 : 0) - (l < 1 ? 1 : 0) - (d < 1 ? 1 : 0); if (((x + (y >> 2)) % 7 === 3) && u > 2 && y > h * 0.4) t -= 1; img.px(ox + x, oy + y, idx(R, t)); }
-  const ny = oy + Math.round(h * 0.26); for (let x = Math.round(cx - w * 0.14); x < Math.round(cx + w * 0.16); x++) img.px(x, ny, o.tie || BK[1]); }
+export function sack(img, cx, yb, w, h, R, b, o = {}) { const y0 = yb - h;
+  for (let j = 0; j < h; j++) { const t = j / (h - 1), hw = (w / 2) * (0.84 + 0.16 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62)) + (j < 4 ? 1 : 0), x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let tn = b + cylTone(u) * 0.8; if (j < 4) tn += 1; if (j === 4) tn -= 2; if (j === h - 1) tn -= 1; if (j > 6 && (x - x0) % 6 === 3 && j % 7 < 5) tn -= 1; if (j >= 5 && j <= 6) tn = b - 2 + (u > 0.6 ? 1 : 0); img.px(x, y0 + j, idx(R, tn)); } }
+  img.px(Math.round(cx - w / 2) - 0, y0, 0); img.px(Math.round(cx + w / 2), y0, 0);
+  for (let j = 5; j <= 6; j++) for (let x = Math.round(cx - w / 2) + 1; x < Math.round(cx + w / 2) - 1; x++) img.px(x, y0 + j, o.tie || BK[1]); }
 // a spoked wheel side-on, solid iron tyre: r outer radius, n spokes
 export function wheel(img, cx, cy, r, o = {}) { const rt = o.rt ?? 3, n = o.n ?? 8, R = o.R || WD, b = o.b ?? 2, hub = o.hub ?? Math.max(3, Math.round(r / 4)), lit = (x, y) => (x + 0.5 - cx) * 0.6 - (y + 0.5 - cy) * 0.8;
   if (!o.solid) { for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + 0.2, x1 = cx + Math.cos(a) * (r - rt), y1 = cy + Math.sin(a) * (r - rt); img.line(cx, cy, x1, y1, idx(R, b - 1)); img.line(cx + 1, cy, x1 + 1, y1, idx(R, b)); } }

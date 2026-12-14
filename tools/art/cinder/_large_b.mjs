@@ -3,7 +3,7 @@
 //  lg_trough_set      226x132 a wall with a long cast-iron cooling trough (rim 24), a hand pump, a quench tub, hung tongs and a ribbed fire basket on a bracket (flames)
 //  lg_ash_yard        230x114 ash drifts banked against a brick wall with a half-bricked window, two sieve frames, a barrow and sacks
 //  lg_stack_foot      196x222 a tapered banded smelter stack with iron hoops, a corbelled cap, a door in its base (72 x 42, stoops outside), a flue run from a smoke box and a lamp (flames)
-import { mk, lg, put, box, cylV, cylH, bar, rod, rim, bricks, slagBlocks, heap, rust, soot, cage, basket, chainDrop, hook, wheel, oak, charPlanks, sack, barrel, crucible, drift, water, tongs, ladle, link,
+import { Img, mk, lg, put, box, cylV, cylH, bar, rod, rim, bricks, slagBlocks, heap, rust, soot, cage, basket, chainDrop, hook, wheel, oak, charPlanks, sack, barrel, crucible, drift, water, tongs, ladle, link,
   shade, wallPanel, doorFrame, anvil, hood, lampBracket, sieve, H, idx, cl, DP, EA, BK, I, WD, ST, HL, FL, CP, SK, WT, MS, CL } from './_large_kit.mjs';
 import { handPump } from './_scenery_c.mjs';
 import { quenchTub } from './_scenery_b.mjs';
@@ -20,37 +20,42 @@ const wagonYard = () => mk(230, 118, (img) => {
   // the hopper: a brick bin with iron straps and a cap beam, a sliding hatch, a stepped iron spout
   bricks(img, 52, 30, 28, 88, { ch: 7, bw: 14, seed: 41 }); box(img, 49, 26, 34, 5, I, 3, { hi: 1 }); for (const y of [50, 92]) box(img, 50, y, 32, 4, I, 3, { hi: 1 });
   box(img, 58, 68, 16, 12, I, 2, { hi: 1 }); bar(img, 64, 80, 4, 6, 4); img.px(66, 86, I[5]);
-  for (const [x0, x1, y] of [[80, 90, 58], [90, 100, 62], [100, 112, 66]]) { box(img, x0, y, x1 - x0, 5, I, 3, { hi: 1 }); for (let i = x0 + 1; i < x1 - 1; i++) img.px(i, y + 1, DP[1]); }
+  for (const [x0, x1, y] of [[80, 90, 60], [90, 100, 64], [100, 112, 68]]) { box(img, x0, y, x1 - x0, 5, I, 3, { hi: 1 }); for (let i = x0 + 1; i < x1 - 1; i++) img.px(i, y + 1, DP[1]); }
   rod(img, 82, 63, 78, 78, I, 3, 2); rust(img, 56, 55, 8);
-  // the coal wagon: oak box with iron straps (bed 32, sides 52), heaped load, two wheels r 20 on iron axles, a draw pole and a prop at the left end
-  heap(img, 108, 62, 108, 22, COAL, 2, { cs: 4, seed: 9, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.55) });
-  for (let j = 0; j < 20; j++) for (let i = 0; i < 114; i++) { const p = j % 5; let t = 3 - (p === 4 ? 2 : 0) + (p === 0 ? 1 : 0); if (H(i >> 4, j >> 2, 3) > 0.8) t -= 1; if (j === 0) t += 1; img.px(104 + i, 64 + j, idx(WD, t)); }
-  for (let j = 0; j < 20; j++) { img.px(104, 64 + j, WD[1]); img.px(217, 64 + j, WD[2]); }
-  for (const x of [112, 140, 168, 196, 212]) bar(img, x, 62, 4, 24, 3); bar(img, 102, 62, 118, 2, 4); bar(img, 102, 84, 118, 2, 2);
-  bar(img, 118, 86, 100, 4, 2); for (const cx of [132, 200]) { wheel(img, cx, 96, 20, { n: 10, R: WD, b: 3, rt: 4 }); }
-  rod(img, 106, 92, 90, 100, WD, 3, 3); bar(img, 88, 98, 4, 4, 4); rod(img, 96, 98, 96, 117, WD, 2, 3); box(img, 92, 116, 10, 2, I, 2);
-  rust(img, 150, 66, 7); rust(img, 180, 70, 6);
+  // the coal wagon: a low oak box (bed 22, sides to 36) with iron straps, heaped load, two spoked wheels of 30, a draw pole and a prop at the left end
+  heap(img, 108, 82, 108, 18, COAL, 2, { cs: 4, seed: 9, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.55) });
+  for (let j = 0; j < 14; j++) for (let i = 0; i < 114; i++) { const p = j % 5; let t = 3 - (p === 4 ? 2 : 0) + (p === 0 ? 1 : 0); if (H(i >> 4, j >> 2, 3) > 0.8) t -= 1; if (j === 0) t += 1; img.px(104 + i, 82 + j, idx(WD, t)); }
+  for (let j = 0; j < 14; j++) { img.px(104, 82 + j, WD[1]); img.px(217, 82 + j, WD[2]); }
+  for (const x of [112, 140, 168, 196, 212]) bar(img, x, 80, 4, 18, 3); bar(img, 102, 80, 118, 2, 4); bar(img, 102, 95, 118, 2, 2);
+  bar(img, 118, 98, 100, 3, 2); for (const cx of [132, 200]) { wheel(img, cx, 103, 15, { n: 8, R: WD, b: 3, rt: 3 }); }
+  rod(img, 106, 96, 90, 106, WD, 3, 3); bar(img, 88, 104, 4, 4, 4); rod(img, 96, 106, 96, 117, WD, 2, 3); box(img, 92, 116, 10, 2, I, 2);
+  rust(img, 150, 84, 7); rust(img, 180, 86, 6);
   // a cast lamp post at the right: the lantern hangs over the load, bottom edge at 90 over the floor
   box(img, 219, 112, 9, 6, I, 2, { hi: 1 }); cylV(img, 221, 8, 5, 104, I, 3); for (const y of [40, 80]) bar(img, 219, y, 9, 3, 4);
   rod(img, 222, 10, 212, 7, I, 3, 2); fl.push(cage(img, 210, 8, 10, 18));
   return fl; });
 
-const troughSet = () => mk(226, 132, (img) => {
-  const fl = [];
-  wallPanel(img, 2, 2, 222, 130, { seed: 33 });
+const troughScene = (img, fl) => {
+  wallPanel(img, 2, 2, 222, 130, { seed: 33, cap: false });
   // the long cast-iron cooling trough: ribbed flanged plates on two brick piers, water showing over the front lip; rim 24 over the floor, 82 long
   bricks(img, 18, 112, 10, 20, { ch: 4, bw: 7, seed: 5, rim: false }); bricks(img, 90, 112, 10, 20, { ch: 4, bw: 7, seed: 6 });
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 84; i++) img.px(18 + i, 102 + j, WT[j < 2 ? 2 : 1]); water(img, 19, 103, 82, 2, 4);
-  for (let j = 0; j < 22; j++) for (let i = 0; i < 86; i++) { const p = i % 28; let t = 2 + (j < 2 ? 2 : j < 3 ? 1 : 0) - (j > 19 ? 1 : 0); if (p === 0 || p === 27) t += 1; if (p === 1) t -= 1; img.px(17 + i, 108 + j, I[cl(t, 0, 5)]); }
-  for (const x of [17, 45, 73, 101]) bar(img, x, 107, 3, 24, 4); box(img, 12, 112, 6, 5, I, 3, { hi: 1 }); for (let j = 117; j < 128; j++) img.px(13, j, j % 9 > 6 ? MS[0] : WT[2]);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 84; i++) img.px(18 + i, 108 + j, WT[j < 2 ? 2 : 1]); water(img, 19, 108, 82, 2, 4);
+  for (let j = 0; j < 20; j++) for (let i = 0; i < 86; i++) { const p = i % 28; let t = 2 + (j < 2 ? 2 : j < 3 ? 1 : 0) - (j > 17 ? 1 : 0); if (p === 0 || p === 27) t += 1; if (p === 1) t -= 1; img.px(17 + i, 111 + j, I[cl(t, 0, 5)]); }
+  for (const x of [17, 45, 73, 101]) bar(img, x, 110, 3, 21, 4); box(img, 12, 112, 6, 5, I, 3, { hi: 1 }); for (let j = 117; j < 128; j++) img.px(13, j, j % 9 > 6 ? MS[0] : WT[2]);
   rust(img, 30, 112, 8); rust(img, 60, 114, 7); rust(img, 88, 111, 6);
   // the pump, the quench tub with a stave ladle
   put(img, handPump(), 118, 78, fl); put(img, quenchTub(), 172, 94, fl);
-  // a ribbed fire basket on its braced bracket high on the wall, flame at ~100, and tongs hung from a wall hook with the lowest edge at 94
-  put(img, basketBracket(), 132, 18, fl);
+  // tongs hung from a wall hook with the lowest edge at 94
   rod(img, 52, 12, 56, 12, I, 3, 2); box(img, 46, 8, 6, 10, I, 3, { hi: 1 }); img.px(55, 13, I[4]); tongs(img, 56, 14, 24);
   shade(img, 4, 96, 112, 34, 1); for (let y = 6; y < 52; y++) { const hw = 9 + (52 - y) * 0.45; shade(img, Math.round(150 - hw), y, Math.round(hw * 2), 1, 1); }
   rim(img, 2, 2, 222, 130);
+};
+const troughSet = () => mk(226, 138, (img) => {
+  const fl = [], sc = new Img(226, 132); troughScene(sc, fl); img.blit(sc, 0, 6);
+  for (const f of fl) f[1] += 6;
+  bricks(img, 2, 8, 222, 2, { ch: 2, bw: 15, seed: 33 }); box(img, 1, 2, 224, 5, I, 3, { hi: 1 }); for (let i = 6; i < 220; i += 24) { img.px(i, 4, I[5]); img.px(i + 1, 4, I[4]); }
+  // a ribbed fire basket on its braced bracket high on the wall: bracket foot at 90, flame at ~124
+  put(img, basketBracket(), 132, 2, fl);
   return fl; });
 
 const ashYard = () => mk(230, 114, (img) => {
@@ -94,8 +99,8 @@ const stackFoot = () => mk(198, 222, (img) => {
   return fl; });
 
 export const ITEMS = [
-  lg('lg_coal_wagon_yard', 'The coal wagon yard: a coal heap with a shovel in it, a brick hopper with a stepped iron spout over a coal wagon (oak box, bed 32, sides 52, load heaped, two spoked wheels of 40) and a cast lamp post whose lantern hangs over the load at 90 (flames)', 'floor', wagonYard),
-  lg('lg_trough_set', 'The cooling-trough set: a long cast-iron trough (rim 24, ribbed flanged plates, water over the lip) on brick piers, a hand pump, a quench tub, tongs hung from a hook (lowest 94) and a ribbed fire basket on a braced bracket high on the wall (flames)', 'floor', troughSet),
+  lg('lg_coal_wagon_yard', 'The coal wagon yard: a coal heap with a shovel in it, a brick hopper with a stepped iron spout over a coal wagon (oak box, bed 22, rail 36, load heaped to ~48, two spoked wheels of 30) and a cast lamp post whose lantern hangs over the load at 90 (flames)', 'floor', wagonYard),
+  lg('lg_trough_set', 'The cooling-trough set: a long cast-iron trough (rim 24, ribbed flanged plates, water over the lip) on brick piers, a hand pump, a quench tub, tongs hung from a hook (lowest 94) and a ribbed fire basket on a braced bracket high on the wall, bracket foot 90 (flames)', 'floor', troughSet),
   lg('lg_ash_yard', 'The ash yard: ash banked in drifts against a clinker wall with two half-bricked windows, two sieve frames on trestle legs, an ash barrow and grey sacks', 'floor', ashYard),
   lg('lg_stack_foot', "The great stack's foot: a tapered banded stack with iron hoops and a corbelled cap, a door in its base (72 x 42, iron lintel, stoops outside the jambs), a smoke box with a collared riser and a flue run, a stay rod and a caged lamp at 90 (flames)", 'floor', stackFoot),
 ];

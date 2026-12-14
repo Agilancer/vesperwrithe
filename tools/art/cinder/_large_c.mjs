@@ -75,7 +75,7 @@ const stoveLane = () => mk(230, 126, (img) => {
   wallPanel(img, 2, 2, 226, Hh - 2, { seed: 83 });
   // the door in the middle: 72 x 42, stoops outside the jambs, a sheet-iron flue hood over it (lowest edge at 90) with its pipe up to the cap
   for (let y = 8; y < 42; y++) { const hw = 30 + (42 - y) * 0.5; shade(img, Math.round(113 - hw), y, Math.round(hw * 2), 1, 1); }
-  doorFrame(img, 92, Hh, {}); hood(img, 113, Hh - 90, 60, 20, 7, {});
+  doorFrame(img, 92, Hh, {}); hood(img, 113, Hh - 92, 60, 20, 7, {});
   // the stoker's stove at the left with its flue elbowing out, and a caged lamp on a bracket above at 90
   put(img, stove(), 8, Hh - 66, fl); fl.push(lampBracket(img, 12, Hh - 90 - 23));
   // a coke basket by the door's left stoop, an ash barrow right, drifts banked at the wall foot

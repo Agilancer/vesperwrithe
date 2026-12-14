@@ -9,14 +9,14 @@
 //  sc_f_foot_bellows   a wedge bellows pumped by a treadle and rod
 //  sc_f_spoon_stand    a post stand holding a slag spoon on a pole and a skimmer paddle
 //  sc_f_slag_heap      a heap of glazed slag lumps with cast cakes at its foot
-import { mk, item, box, cylV, cylH, bar, rod, rim, bricks, heap, rust, soot, crucible, basket, tongs, chainDrop, link, hook, Img,
+import { mk, item, box, cylV, cylH, bar, rod, rim, bricks, heap, rust, soot, crucible, basket, tongs, chainDrop, link, hook, Img, oak,
   H, idx, cl, DP, EA, BK, I, WD, ST, HL, FL, CP, SK, WT } from './_scenery_kit.mjs';
 
-const basketStake = () => mk(30, 76, (img) => {
-  const fl = basket(img, 14, 7, 18, 14);
-  cylV(img, 12, 22, 5, 54, BK, 2, { grain: true, seed: 3 }); bar(img, 11, 42, 7, 2, 3); bar(img, 11, 60, 7, 2, 3);
-  rod(img, 12, 40, 8, 21, I, 3, 1); rod(img, 17, 40, 21, 21, I, 3, 1);
-  bricks(img, 6, 68, 18, 8, { ch: 4, bw: 8, seed: 4 }); bar(img, 8, 66, 14, 2, 2);
+const basketStake = () => mk(30, 46, (img) => {
+  const fl = basket(img, 14, 7, 18, 12);
+  cylV(img, 12, 20, 5, 26, BK, 3, { grain: true, seed: 3 }); bar(img, 11, 30, 7, 2, 3);
+  rod(img, 12, 28, 8, 19, I, 3, 1); rod(img, 17, 28, 21, 19, I, 3, 1);
+  bricks(img, 6, 38, 18, 8, { ch: 4, bw: 8, seed: 4 }); bar(img, 8, 36, 14, 2, 2);
   return [fl]; });
 
 const basketPost = () => mk(28, 108, (img) => {
@@ -39,40 +39,39 @@ export const stove = () => mk(38, 66, (img) => {
   for (const lx of [9, 15, 22]) { bar(img, lx, 62, 3, 4, 3); } bar(img, 7, 61, 20, 1, 2);
   return [[16, 53]]; });
 
-const crucibleStand = () => mk(44, 46, (img) => {
-  // firebrick pedestal with an iron band, a crucible, an iron post with tongs hung from a hook
-  bricks(img, 14, 34, 18, 12, { ch: 4, bw: 9, seed: 2, R: HL, b: 2, M: BK, mb: 2, blister: false }); bar(img, 13, 33, 20, 2, 3); bar(img, 13, 44, 20, 2, 2);
-  crucible(img, 23, 33, 14, 18, { crack: true });
-  cylV(img, 4, 4, 4, 42, I, 3); box(img, 2, 44, 8, 2, I, 2, { hi: 1 }); rod(img, 7, 7, 11, 7, I, 3, 2);
-  tongs(img, 11, 9, 26);
-  soot(img, 16, 36, 8, 8);
-  return [[23, 15]]; });
+const crucibleStand = () => mk(72, 46, (img) => {
+  // firebrick pedestal and a crucible with a pour spout; a tray of sand and a plate of ingot moulds beside it; tongs on a post
+  bricks(img, 18, 34, 18, 12, { ch: 4, bw: 9, seed: 2, R: HL, b: 2, M: BK, mb: 2, blister: false }); bar(img, 17, 33, 20, 2, 3); bar(img, 17, 44, 20, 2, 2);
+  crucible(img, 27, 33, 14, 18, { crack: true });
+  for (let k = 0; k < 4; k++) { img.px(19 - k + 1 - 1, 17 + k, HL[k < 2 ? 4 : 3]); img.px(20 - k, 17 + k, HL[3]); }
+  img.px(18, 15, HL[5]); img.px(19, 15, HL[4]); img.px(17, 16, EA[0]);
+  cylV(img, 4, 4, 4, 42, I, 3); box(img, 2, 44, 8, 2, I, 2, { hi: 1 }); rod(img, 7, 7, 12, 7, I, 3, 2); tongs(img, 12, 9, 26);
+  // ingot moulds: a cast iron plate with four trapezoid cavities, on two low blocks
+  box(img, 42, 38, 28, 3, I, 3, { hi: 1 }); for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) for (let i = 0; i < 5 - j; i++) img.px(44 + k * 6 + i + j * 0, 38 + j, DP[0]);
+  box(img, 44, 41, 5, 5, I, 2); box(img, 63, 41, 5, 5, I, 2);
+  // a sand tray: an oak box with a heap of sand
+  box(img, 40, 28, 18, 5, WD, 3, { hi: 1 }); for (let i = 0; i < 16; i++) { const h = 2 + Math.round(Math.sin(i / 3)); for (let j = 0; j < h; j++) img.px(41 + i, 27 - j, BK[j === h - 1 ? 4 : 3]); }
+  return [[27, 15]]; });
 
-const crucibleRack = () => mk(56, 44, (img) => {
-  for (const x of [3, 49]) { cylV(img, x, 4, 4, 40, I, 3); box(img, x - 1, 42, 6, 2, I, 2); }
-  rod(img, 6, 40, 49, 22, I, 2, 1);
-  box(img, 6, 30, 43, 3, I, 3, { hi: 1 }); for (let x = 8; x < 52; x += 6) img.px(x, 32, I[1]);
-  box(img, 6, 8, 43, 3, I, 3, { hi: 1 });
-  crucible(img, 14, 29, 12, 15); crucible(img, 28, 29, 14, 19, { crack: true }); crucible(img, 42, 29, 10, 13);
-  // lower shelf: a ladle lying and a small mould block
-  box(img, 6, 41, 43, 2, I, 2, { hi: 1 }); box(img, 10, 38, 12, 3, HL, 2, { hi: 1 });
-  for (let i = 0; i < 16; i++) img.px(26 + i, 39, WD[3]); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(42 + i, 38 + j, I[j === 0 ? 4 : 2]);
+const clayBin = () => mk(46, 38, (img) => {
+  // a plank bin of loam and clay: slatted sides, a clay lump and a wooden paddle
+  for (const x of [3, 39]) cylV(img, x, 8, 4, 30, WD, 2, { grain: true, seed: x });
+  oak(img, 6, 14, 33, 24, 3, { bw: 6, seed: 5 }); for (let i = 6; i < 39; i++) { img.px(i, 14, WD[5]); img.px(i, 37, WD[0]); }
+  for (let i = 0; i < 34; i++) { const h = 6 + Math.round(3 * Math.sin(i / 4) + 1.5 * Math.sin(i / 1.7)); for (let j = 0; j < h; j++) img.px(5 + i, 13 - j, HL[cl(3 + (j === h - 1 ? 1 : 0) + (i > 24 ? 1 : 0) - (j < 2 ? 1 : 0), 0, 7)]); }
+  for (let t = 0; t < 22; t++) { img.px(34 + Math.round(t * 5 / 22), 12 - t * 0, 0); } for (let t = 0; t < 26; t++) { const x = 38 + Math.round(t * 4 / 26); img.px(x, 14 - t * 0 - 0 + 0, 0); }
+  bar(img, 5, 20, 36, 3, 3); bar(img, 5, 30, 36, 3, 2); rust(img, 12, 21, 6);
   return []; });
 
-const smallFurnace = () => mk(44, 54, (img) => {
-  // legs
-  for (const x of [8, 20, 31]) bar(img, x, 44, 4, 10, 3); bar(img, 6, 44, 30, 2, 2);
-  // clay body, iron bands
-  for (let j = 0; j < 32; j++) { const hw = 14 * (0.93 + 0.07 * Math.sin((j / 31) * Math.PI)); for (let x = Math.round(22 - hw); x < Math.round(22 + hw); x++) { const u = (x + 0.5 - (22 - hw)) / (2 * hw); img.px(x, 13 + j, idx(HL, 2 + (u < 0.15 ? -1 : u < 0.55 ? 0 : u < 0.82 ? 1 : 2) + (j < 2 ? 1 : 0) - (j > 29 ? 1 : 0) + (H(x >> 2, j >> 2, 3) > 0.85 ? -1 : 0))); } }
-  for (const y of [17, 31, 42]) { for (let x = 8; x < 36; x++) { const u = (x - 8) / 28; img.px(x, y, I[u > 0.6 ? 4 : u < 0.2 ? 2 : 3]); img.px(x, y + 1, I[u > 0.6 ? 3 : 1]); } }
-  // the mouth: an arch, dark red-brown inside, with a firebrick lip
-  for (let j = 0; j < 13; j++) for (let i = 0; i < 14; i++) { const x = 15 + i, y = 28 + j, dy = j < 5 ? 5 - j : 0, c = Math.abs(i - 6.5); if (c > 6.5 - dy * 0.8) continue; img.px(x, y, j < 3 ? DP[0] : i < 2 ? EA[0] : (i > 9 && j < 9 ? CP[0] : (j > 9 && i > 3 && i < 10 ? CP[1] : EA[0]))); }
-  for (let i = 14; i < 30; i++) img.px(i, 41, HL[i > 22 ? 4 : 2]);
-  img.px(19, 39, FL[0]); img.px(20, 39, FL[0]); img.px(21, 39, CP[1]); img.px(24, 40, FL[0]); img.px(25, 40, FL[0]);
-  // chimney collar
-  box(img, 14, 6, 16, 8, I, 3, { hi: 1 }); for (const x of [16, 22, 28]) img.px(x, 9, I[1]); bar(img, 13, 5, 18, 2, 4); for (let i = 17; i < 27; i++) img.px(i, 4, DP[0]);
-  rust(img, 17, 18, 5); rust(img, 29, 32, 5);
-  return [[22, 36]]; });
+const smallFurnace = () => mk(50, 50, (img) => {
+  bricks(img, 4, 40, 42, 10, { ch: 5, bw: 10, seed: 3 }); bar(img, 3, 38, 44, 3, 2);
+  bricks(img, 5, 12, 40, 26, { ch: 6, bw: 14, seed: 7 }); bar(img, 3, 10, 44, 3, 4); bar(img, 3, 20, 44, 2, 3); bar(img, 3, 34, 44, 3, 3);
+  // the muffle door: an arched mouth, a firebrick ring, dark red-brown inside
+  for (let j = 0; j < 17; j++) for (let i = 0; i < 20; i++) { const dy = j < 6 ? 6 - j : 0; if (Math.abs(i - 9.5) > 9.5 - dy * 0.9) continue; img.px(15 + i, 21 + j, j < 4 ? DP[0] : (i < 3 ? EA[0] : (j > 12 ? CP[1] : CP[0]))); }
+  for (let i = 12; i < 38; i++) img.px(i, 38, HL[i > 25 ? 4 : 2]); for (let j = 22; j < 38; j++) { img.px(14, j, HL[2]); img.px(35, j, HL[4]); } img.px(21, 35, FL[0]); img.px(22, 35, FL[0]); img.px(27, 36, FL[0]);
+  // a flue stub on the flat top at the back
+  cylV(img, 34, 0, 8, 10, I, 3); bar(img, 33, 2, 10, 2, 4);
+  rust(img, 8, 12, 6); rim(img, 5, 12, 40, 26);
+  return [[25, 32]]; });
 
 const tuyereStand = () => mk(62, 46, (img) => {
   for (const x of [8, 40]) { cylV(img, x, 24, 5, 22, WD, 2, { grain: true }); box(img, x - 1, 44, 7, 2, WD, 2); } bar(img, 8, 36, 37, 3, 3, WD);
@@ -118,12 +117,12 @@ const slagHeap = () => mk(70, 40, (img) => {
   return []; });
 
 export const ITEMS = [
-  item('sc_f_basket_stake', 'Ribbed iron fire basket on a charred oak stake, braced by two stays, driven into a brick footing; coals dull above the rim, basket at about 60 to 70 over the floor', 'floor', basketStake),
+  item('sc_f_basket_stake', 'A low ribbed iron cresset on a short charred stake with two stays and a brick footing; rim ~39 over the floor, flame ~42', 'floor', basketStake),
   item('sc_f_basket_post', 'A charred post 100 high strapped in iron, an iron cradle of two arms and a ribbed basket on top, rim at ~96 over the floor, on a brick plinth', 'floor', basketPost),
   item('sc_f_stoker_stove', "A bellied cast-iron stoker's stove on three legs with a door and draught slits; its flue pipe rises, collared, and elbows over to open air", 'floor', stove),
-  item('sc_f_crucible_stand', 'A clay crucible on a firebrick pedestal; beside it an iron post with a hook from which a pair of tongs hangs', 'floor', crucibleStand),
-  item('sc_f_crucible_rack', 'Three clay crucibles of different sizes on the top shelf of an iron stand, a ladle and a mould block on the lower shelf', 'floor', crucibleRack),
-  item('sc_f_small_furnace', 'A portable clay-and-iron furnace on three iron legs: three bands, an arched mouth with dark red-brown inside and a chimney collar', 'floor', smallFurnace),
+  item('sc_f_crucible_stand', 'A clay crucible with a pour spout on a firebrick pedestal, a sand tray, a cast plate of four ingot moulds and tongs hung from an iron post', 'floor', crucibleStand),
+  item('sc_f_clay_bin', 'A plank bin of loam and clay with slatted sides on charred posts, a heap of damp clay in it (the founder\'s moulding clay)', 'floor', clayBin),
+  item('sc_f_small_furnace', 'A squat clinker-brick muffle furnace (38 high) on a brick plinth: iron bands, an arched firebrick-ringed mouth dark red-brown inside, a flue stub on its flat top', 'floor', smallFurnace),
   item('sc_f_tuyere_stand', 'A lever bellows (two oak boards, pleated leather) on a timber stand, an iron nozzle pipe to the left and a ring-handled lever at the right', 'floor', tuyereStand),
   item('sc_f_foot_bellows', 'A wedge bellows on a frame, hinged at the back, worked by a treadle plank and an iron rod to the lifting arm', 'floor', footBellows),
   item('sc_f_spoon_stand', 'A post with two iron hooks holding a long slag spoon (oak pole, iron bowl) and a flat skimmer paddle, on a charred block', 'floor', spoonStand),

@@ -24,7 +24,7 @@ export const smithyFront = () => mk(300, 232, (T, W, H) => { const yb = H - 2, x
   const bx0 = 34, bx1 = 128; for (let y = yb - 92; y < yb; y++) for (let x = bx0; x < bx1; x++) T.px(x, y, at(Dp, 0.2 + (yb - y) / 92 * 0.3)); beam(T, bx0 - 8, yb - 102, bx1 + 8, yb - 92, { seed: 5, b: 2 }); beam(T, bx0 - 8, yb - 92, bx0, yb, { seed: 6, b: 2 }); beam(T, bx1, yb - 92, bx1 + 8, yb, { seed: 7, b: 2 });
   // hearth bed 32, hood lowest edge 88 with its flue
   slab(T, 82, yb - 32, 124, yb, 2.2, Ea); for (let x = 82; x < 124; x++) T.px(x, yb - 32, St[3]); T.rect(90, yb - 30, 26, 4, Dp[0]); T.rect(98, yb - 36, 4, 4, Fl[0]); T.flames.push([100, yb - 36]);
-  T.poly([[78, yb - 88], [128, yb - 88], [116, yb - 98], [90, yb - 98]], at(Ir, 2)); T.rect(100, yb - 130, 10, 32, at(Ir, 1.8)); T.hline(78, 127, yb - 88, Ir[3]);
+  T.poly([[78, yb - 88], [128, yb - 88], [116, yb - 98], [90, yb - 98]], at(Ir, 2)); T.rect(100, yb - 130, 10, 32, at(Ir, 1.8)); T.hline(78, 127, yb - 88, Ir[3]); T.rect(96, yb - 87, 2, 1, Fl[0]); T.px(96+1, yb - 87+1, Wd[3]); T.rect(112, yb - 87, 2, 1, Fl[0]); T.px(112+1, yb - 87+1, Wd[3]); T.rect(56, yb - 35, 2, 1, Fl[0]); T.px(56+1, yb - 35+1, Wd[3]);
   slab(T, 46, yb - 34, 66, yb - 30, 3, Ir); T.rect(52, yb - 30, 8, 8, at(Ir, 2)); T.rect(50, yb - 22, 12, 22, at(Bk, 2.2)); T.rect(66, yb - 38, 8, 4, Ir[3]); barrel(T, 140, yb, 26, 24);
   door(T, 202, yb, { kind: 'lintel', stoop: { h: 5, d: 12 } }); win(T, 160, yb - 76, 26, 34, { kind: 'lit' }); stack(T, 232, g.top - 3, 18, 14, 50, { seed: 9 }); });
 
@@ -65,7 +65,7 @@ export const bellowsHouse = () => mk(340, 260, (T, W, H) => { const yb = H - 2, 
 export const greatStack = () => mk(180, 372, (T, W, H) => { const yb = H - 2, cx = 90, bh = 96;
   stack(T, cx, yb - bh + 2, 36, 22, 264, { seed: 4, hp: 28 }); brick(T, cx - 38, yb - bh, cx + 38, yb, { ref: yb, seed: 9, bw: 14, base: 2 }); slab(T, cx - 42, yb - bh - 6, cx + 42, yb - bh, 3.0, Ea); for (let j = 0; j < 3; j++) for (let x = cx - 40; x < cx + 40; x++) T.px(x, yb - 30 + j, at(Ir, j === 0 ? 3 : j === 1 ? 2.2 : 1.2));
   door(T, cx, yb, { kind: 'arch', stoop: { h: 5, d: 12 } }); // flue pipe out of the foot's left side, rising into a hooded stub
-  for (let x = 12; x < cx - 42; x++) for (let j = 0; j < 10; j++) T.px(x, yb - 52 + j, at(Ir, j < 2 ? 3.2 : j > 7 ? 1 : 2.1)); for (let y = yb - 78; y < yb - 52; y++) for (let k = 0; k < 10; k++) T.px(12 + k, y, at(Ir, k < 2 ? 1.2 : k > 7 ? 3.2 : 2.1)); T.hline(10, 23, yb - 80, Ir[4]); T.rect(8, yb - 84, 18, 4, Ir[2]); for (const cx2 of [24, 44, 62]) T.rect(cx2, yb - 54, 4, 14, Ir[3]);
+  for (let x = 12; x < cx - 42; x++) for (let j = 0; j < 10; j++) T.px(x, yb - 52 + j, at(Ir, j < 2 ? 3.2 : j > 7 ? 1 : 2.1)); for (let y = yb - 78; y < yb - 52; y++) for (let k = 0; k < 10; k++) T.px(12 + k, y, at(Ir, k < 2 ? 1.2 : k > 7 ? 3.2 : 2.1)); T.hline(10, 23, yb - 80, Ir[4]); T.rect(8, yb - 84, 18, 4, Ir[2]); for (const cx2 of [24, 44, 62]) T.rect(cx2, yb - 54, 4, 14, Ir[3]); T.rect(26, yb - 53, 2, 1, Fl[0]); T.px(26+1, yb - 53+1, Wd[3]); T.rect(46, yb - 51, 2, 1, Fl[0]); T.px(46+1, yb - 51+1, Wd[3]);
   beam(T, 14, yb - 42, 20, yb, { seed: 3, R: Ir }); rim(T, 0, 0, W, yb); });
 
 // 8: twin stacks with a flue bridge: two hooped stacks of unequal height on brick bases (a door 72 x 42 in the left one), a flat iron flue duct on a trestle between them with a hooded pipe run and a valve wheel
@@ -75,7 +75,7 @@ export const twinStacks = () => mk(300, 372, (T, W, H) => { const yb = H - 2, bh
   brick(T, 198, yb - bh, 266, yb, { ref: yb, seed: 8, bw: 14, base: 2 }); slab(T, 194, yb - bh - 6, 270, yb - bh, 3, Ea); for (let y = yb - 70; y < yb - 30; y += 8) T.rect(220, y, 24, 4, Dp[0]);
   const dy = yb - 168; for (let y = dy; y < dy + 16; y++) for (let x = 78; x < 214; x++) T.px(x, y, at(Ir, y === dy ? 3.2 : y > dy + 12 ? 1.0 : 2.0 + (x > 205 ? 0.7 : 0))); for (let x = 90; x < 206; x += 24) { T.rect(x, dy - 2, 5, 20, Ir[3]); T.rect(x + 1, dy - 2, 2, 20, Ir[1]); }
   for (const lx of [108, 160]) { beam(T, lx, dy + 16, lx + 7, yb - 4, { seed: lx, R: Ir }); for (let i = 0; i < 14; i++) T.rect(lx + 7 + i, dy + 18 + i, 1, 1, Ir[1]); } slab(T, 120, yb - 8, 176, yb, 2.0, Ea);
-  const hx = 150; slab(T, hx - 22, dy - 26, hx + 22, dy - 22, 2.6, Ir); T.rect(hx - 4, dy - 22, 8, 7, Dp[0]); T.rect(hx - 3, dy - 22, 3, 22, Ir[2]); T.rect(hx + 1, dy - 22, 3, 22, Ir[2]); wheel(T, 184, dy - 10, 8, { n: 6 }); rim(T, 0, 0, W, yb); });
+  const hx = 150; slab(T, hx - 22, dy - 26, hx + 22, dy - 22, 2.6, Ir); T.rect(hx - 4, dy - 22, 8, 7, Dp[0]); T.rect(hx - 3, dy - 22, 3, 22, Ir[2]); T.rect(hx + 1, dy - 22, 3, 22, Ir[2]); wheel(T, 184, dy - 10, 8, { n: 6 }); T.rect(100, dy + 4, 2, 1, Fl[0]); T.px(100+1, dy + 4+1, Wd[3]); T.rect(172, dy + 6, 2, 1, Fl[0]); T.px(172+1, dy + 6+1, Wd[3]); rim(T, 0, 0, W, yb); });
 
 // 9: the kiln house: three flat-fronted kilns of unequal width (96 / 80 / 104), each with an arched mouth and a stack of its own over a banded cap, a door 72 x 42 between the second and third
 export const kilnHouse = () => mk(400, 300, (T, W, H) => { const yb = H - 2, hh = 106;
