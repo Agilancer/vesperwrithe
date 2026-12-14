@@ -132,8 +132,8 @@ export function tongs(img, x, y, len = 26, o = {}) { const piv = y + Math.round(
   img.px(x, piv, I[5]); img.px(x + 1, piv, I[5]); }
 // a long-handled ladle: a pole of length len from (x, y) going down, a bowl at the foot (bowl on the lit side)
 export function ladle(img, x, y, len, o = {}) { for (let j = 0; j < len; j++) { img.px(x, y + j, WD[3]); img.px(x + 1, y + j, WD[4]); }
-  for (let j = 0; j < 5; j++) for (let i = -3; i <= 4; i++) { const e = Math.abs(i - 0.5); if (e > 3.5 - (j > 3 ? 1.5 : j > 2 ? 0.5 : 0)) continue; img.px(x + i, y + len + j, I[j === 0 ? 4 : j === 4 ? 1 : i > 1 ? 3 : 2]); }
-  img.px(x, y + len + 1, EA[1]); img.px(x + 1, y + len + 1, EA[1]); }
+  // the bowl hangs off the foot of the handle toward the right: a round cup, lit rim, dark inside, rounded belly
+  for (let j = 0; j < 7; j++) { const hw = j === 0 ? 5 : Math.sqrt(Math.max(0, 1 - (j / 7) ** 2)) * 5.4, x0 = Math.round(x + 4 - hw), x1 = Math.round(x + 4 + hw + 1); for (let i = x0; i < x1; i++) { const u = (i - x0) / Math.max(1, x1 - x0 - 1); img.px(i, y + len + j, j === 0 ? I[5] : j === 1 ? DP[2] : I[cl(2 + (u > 0.65 ? 1 : u < 0.2 ? -1 : 0) - (j > 4 ? 1 : 0), 0, 5)]); } } }
 // water in a vessel: level rows at y with a dull sheen run
 export function water(img, x, y, w, h = 3, seed = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, WT[j === 0 ? 2 : 1]); for (let s = 0; s < w - 8; s += 14) { const sx = x + 3 + s + Math.floor(H(s, 1, seed) * 5); for (let i = 0; i < 5; i++) img.px(sx + i, y, MS[i === 2 ? 2 : 1]); img.px(sx + 1, y + 1, WT[2]); } }
 // a small stacked clinker brick pile: n bricks per row

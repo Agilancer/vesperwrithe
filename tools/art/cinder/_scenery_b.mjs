@@ -35,7 +35,7 @@ const cokeBaskets = () => mk(46, 27, (img) => {
   return []; });
 
 const coalSacks = () => mk(48, 38, (img) => {
-  sack(img, 12, 38, 20, 17, DP, 3); sack(img, 34, 38, 20, 16, DP, 3, { tie: BK[2] }); sack(img, 24, 23, 20, 15, DP, 3);
+  sack(img, 12, 38, 20, 17, DP, 2); sack(img, 34, 38, 20, 16, DP, 2, { tie: BK[2] }); sack(img, 24, 23, 20, 15, DP, 2);
   heap(img, 2, 38, 44, 3, COAL, 2, { cs: 3, seed: 3 });
   return []; });
 

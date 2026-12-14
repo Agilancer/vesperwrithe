@@ -43,8 +43,8 @@ export const bellowsHouses = strip(220, { top: 1.0, bot: 4.0, moon: [60, 38, 8],
   house(10, 222, 96, 5, 'iron'); stack(B, 160, yb - 118, 22, 16, 70, { seed: 4 }); house(280, 470, 70, 8, 'timber'); stack(B, 440, yb - 118, 22, 16, 80, { seed: 6 }); K.ash(B, 0, W, yb + 2, 6, 7); });
 
 // 12: smoke bands over a low moon: an opaque sky layer of ash-grey banks stacked up from the hall roofs, the moon half behind one, a few stack tips and a sawtooth edge at the foot
-export const smokeBands = strip(184, { top: 0.6, bot: 3.6, moon: [380, 96, 13] }, { t: 0, rim: false }, (B, H, T) => { const yb = H - 2;
-  smokeBand(T, 108, 44, { seed: 3, base: 1.2 }); smokeBand(T, 130, 34, { seed: 6, base: 1.6, R: Cd }); smokeBand(T, 150, 40, { seed: 9, base: 0.8, R: Bk }); smokeBand(T, 160, 30, { seed: 12, base: 1.4, R: Bk });
+export const smokeBands = strip(184, { top: 0.6, bot: 3.6, moon: [380, 66, 12] }, { t: 0.5 }, (B, H, T) => { const yb = H - 2;
+  smokeBand(T, 92, 30, { seed: 3, base: 1.2 }); smokeBand(T, 120, 36, { seed: 6, base: 1.6, R: Cd }); smokeBand(T, 146, 40, { seed: 9, base: 0.8, R: Bk }); smokeBand(T, 164, 30, { seed: 12, base: 1.4, R: Bk });
   sawtooth(B, 0, W, yb + 1, 36, 14); for (const cx of [60, 170, 330, 450]) { stack(B, cx, yb - 12, 16, 12, 30 + (cx % 3) * 8, { seed: cx }); } });
 
 // 13: a rank of tall kiln-stacks: six brick stacks of unequal girth with iron hoops, each over its own low kiln house with a lintelled or arched door and a mouth (one dim)
@@ -62,13 +62,12 @@ export const cokeOvens = strip(200, { top: 1.0, bot: 4.1, stars: 30, smoke: [[60
     B.vline(cx, yb - h + 6, yb - 2, Ir[3]); B.rect(cx - 8, yb - 30, 5, 3, Ir[3]); B.rect(cx + 3, yb - 30, 5, 3, Ir[3]); if (i === 4) B.L.push((T) => { T.rect(cx + 6, yb - h + 14, 3, h - 18, at(Cp, 1.2)); T.rect(cx + 6, yb - 10, 3, 4, at(Fl, 0)); }); });
   K.door(B, 176, yb, { kind: 'iron', h: 70, w: 40 }); K.door(B, 318, yb, { kind: 'timber', h: 70, w: 40, stoop: { h: 4, d: 10 } }); for (const bx of [176, 318, 436 - 0]) {} ash(B, 0, W, yb + 2, 5, 2); });
 
-// 15: ash-drift dunes in the lane: three stepped ridges of ash and cinder, far to near, burnt stakes and a half-buried cart wheel, a far stack row on the skyline
+// 15: ash-drift dunes in the lane: three stepped ridges of ash and cinder, far to near, lit on the faces that look right, burnt stakes, a half-buried wheel, a far stack row
 export const ashDunes = strip(168, { top: 0.9, bot: 4.0, moon: [340, 40, 8], smoke: [[60, 20, 7]] }, { t: 0.0, rim: false }, (B, H, T) => { const yb = H;
-  for (const cx of [30, 118, 250, 410, 470]) stack(B, cx, yb - 46, 10, 7, 54 + (cx % 5) * 8, { seed: cx }); fogLocal(B, 0.6);
-  [[60, 40, 3, 0.35], [46, 30, 9, 0.2], [34, 22, 5, 0.0]].forEach(([base, amp, sd, f], r) => { const R = []; for (let x = 0; x < W; x++) { const h0 = Math.round((base + amp * (pn(x, 128, sd) * 0.7 + pn(x, 32, sd + 1) * 0.3)) / 3) * 3; R.push(h0); }
-    for (let x = 0; x < W; x++) for (let y = yb - R[x]; y < yb; y++) { const top = y < yb - R[x] + 2, step = ((y - (yb - R[x])) % 9) < 1; B.px(x, y, top ? at(Bk, 4.3 - r * 0.3) : step ? at(Bk, 2.6 - r * 0.4) : at(Bk, 3.0 - r * 0.8 - (hash(x >> 3, y >> 2, sd) > 0.82 ? 0.7 : 0))); } });
-  for (const sx of [76, 214, 300, 468]) { beam(B, sx, yb - 38, sx + 3, yb - 8, { seed: sx }); } wheel(B, 150, yb - 14, 14, { n: 8 }); for (let y = yb - 8; y < yb; y++) for (let x = 130; x < 172; x++) if (B.get(x, y) >>> 24) B.px(x, y, at(Bk, 3.0)); });
-function fogLocal(B, t) { P.fog(B, t, Cd[2]); }
+  for (const cx of [30, 118, 250, 410, 470]) stack(B, cx, yb - 46, 10, 7, 54 + (cx % 5) * 8, { seed: cx }); P.fog(B, 0.6, Cd[2]);
+  [[58, 36, 3], [44, 28, 9], [30, 20, 5]].forEach(([base, amp, sd], r) => { const Rr = []; for (let x = 0; x < W; x++) Rr.push(Math.round((base + amp * (pn(x, 128, sd) * 0.7 + pn(x, 32, sd + 1) * 0.3)) / 3) * 3);
+    for (let x = 0; x < W; x++) { const sl = Rr[(x + 1) % W] - Rr[x], face = sl < 0 ? 0.9 : sl > 0 ? -0.7 : 0; for (let y = yb - Rr[x]; y < yb; y++) { const d = y - (yb - Rr[x]); B.px(x, y, d < 2 ? at(Bk, 4.4 - r * 0.4) : at(Bk, 2.7 - r * 0.45 + face - d * 0.012 - ((x + d * 2) % 24 < 3 && d % 7 === 3 ? 0.9 : 0))); } } });
+  for (const sx of [76, 214, 300, 468]) beam(B, sx, yb - 36, sx + 3, yb - 6, { seed: sx, b: 1.6 }); wheel(B, 150, yb - 12, 13, { n: 8 }); for (let y = yb - 6; y < yb; y++) for (let x = 130; x < 172; x++) if (B.get(x, y) >>> 24) B.px(x, y, at(Bk, 2.7)); });
 
 // 16: a long soot wall: 124 of clinker with a brick-on-edge coping, vent slits in irregular groups, two lit slits, buttresses at uneven spacing, two doors and a lamp bracket
 export const sootWall = strip(176, { top: 1.0, bot: 4.0, stars: 30, smoke: [[40, 16, 6]] }, { t: 0.36 }, (B, H) => { const yb = H - 2;
