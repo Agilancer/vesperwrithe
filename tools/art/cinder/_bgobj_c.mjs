@@ -7,7 +7,11 @@ const { mk, brick, door, win, stack, eave, course, levels, rim, beam, slab, boar
 
 // 21: a clinker tip: a tall heap of fused lumps (260 wide, 104 high) in tipping strata, a timber trestle carrying a rail track over its crown to a tipping end, an iron tub on the rails with a load of clinker
 export const clinkerTip = () => mk(420, 210, (T, W, H) => { const yb = H - 2, cx = 230, hw = 130, hh = 104;
-  heap(T, cx, yb, hw * 2, hh, { kind: 'lump', seed: 5 });
+  const cell = 10, pts = (gx, gy) => [gx * cell + (hash(gx, gy, 3) - 0.5) * 8 + (gy & 1) * 4, gy * cell + (hash(gx, gy, 4) - 0.5) * 8];
+  for (let x = cx - hw; x < cx + hw; x++) { const q = (x - (cx - hw)) / (2 * hw), top = yb - Math.round(hh * Math.pow(Math.sin(q * Math.PI), 0.8) * (0.75 + 0.25 * vnoise(x / 9, 1, 6)) + (hash(x >> 2, 7, 2) - 0.5) * 8);
+    for (let y = top; y < yb; y++) { const gx = Math.round(x / cell), gy = Math.round(y / cell); let best = 1e9, bp = null; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const [px, py] = pts(gx + i, gy + j), d = (x - px) ** 2 + (y - py) ** 2; if (d < best) { best = d; bp = [px, py, gx + i, gy + j]; } }
+      const hv = hash(bp[2], bp[3], 9), dx = x - bp[0], dy = y - bp[1], edge = best > 30; let t = 0.5 + hv * 1.0; if (dx > 1 && dy < 2) t += 1.4 + hv * 0.6; else if (dx < -1) t -= 0.5; if (edge) t -= 0.7; if (x < cx - hw * 0.2) t -= 0.5;
+      T.px(x, y, y === top ? Ir[3] : t > 2.1 ? at(Ir, t - 0.5) : at(Ea, t)); } }
   const ry = yb - hh - 14; for (let x = 20; x < 380; x += 52) { let by = yb; for (let y = ry; y < yb; y++) if (T.a(x + 3, y)) { by = y; break; } beam(T, x, ry + 4, x + 6, Math.max(by + 4, ry + 8), { seed: x, b: 1.9 }); }
   slab(T, 14, ry, 392, ry + 4, 2.6, Wd); slab(T, 14, ry + 4, 392, ry + 7, 1.2, Bk); for (let x = 20; x < 392; x += 9) T.rect(x, ry + 4, 5, 2, Bk[1]); for (let x = 14; x < 392; x += 26) T.rect(x, ry - 1, 2, 2, Ir[3]);
   const tx = 72; T.poly([[tx, ry - 3], [tx + 52, ry - 3], [tx + 46, ry - 30], [tx + 6, ry - 30]], (x, y) => at(Ir, y < ry - 27 ? 3.4 : 1.8 + (x > tx + 38 ? 0.8 : 0))); heap(T, tx + 26, ry - 28, 48, 14, { kind: 'slag', seed: 4 }); wheel(T, tx + 12, ry - 5, 7, { n: 6 }); wheel(T, tx + 42, ry - 5, 7, { n: 6 }); T.rect(tx + 52, ry - 20, 14, 3, Ir[2]);
