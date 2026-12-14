@@ -53,3 +53,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [library](../assets/collections/library/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Open folios distinguish the reading bays from closed stacks. |
 | [woods1](../assets/collections/woods1/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 50 / 20 / 20 / 10 | 25 | 48 | Wheat breaks through gaps in the hedge. |
 | [woods2](../assets/collections/woods2/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 50 / 20 / 20 / 10 | 25 | 48 | Forked trunks spread over broad buttress roots. |
+| [woods3](../assets/collections/woods3/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 50 / 20 / 20 / 10 | 25 | 48 | Uneven willow switches trail toward the broken waterline. |
