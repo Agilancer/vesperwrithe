@@ -1,0 +1,3522 @@
+{
+ "area": "magesrise",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 45,
+  "wall": 25,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "rune-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "rune-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "rune-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "rune-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "rune-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "rune-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "rune-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "rune-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-dentil-l",
+    "m": "rune-dentil-m",
+    "c": "rune-dentil-c",
+    "a": "rune-dentil-a",
+    "r": "rune-dentil-r",
+    "s": "rune-dentil-s",
+    "l2": "rune-dentil-l2",
+    "r2": "rune-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-truss-l",
+    "m": "rune-truss-m",
+    "c": "rune-truss-c",
+    "a": "rune-truss-a",
+    "r": "rune-truss-r",
+    "s": "rune-truss-s",
+    "l2": "rune-truss-l2",
+    "r2": "rune-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-keystone-l",
+    "m": "rune-keystone-m",
+    "c": "rune-keystone-c",
+    "a": "rune-keystone-a",
+    "r": "rune-keystone-r",
+    "s": "rune-keystone-s",
+    "l2": "rune-keystone-l2",
+    "r2": "rune-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-slatted-l",
+    "m": "rune-slatted-m",
+    "c": "rune-slatted-c",
+    "a": "rune-slatted-a",
+    "r": "rune-slatted-r",
+    "s": "rune-slatted-s",
+    "l2": "rune-slatted-l2",
+    "r2": "rune-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-footbridge-l",
+    "m": "rune-footbridge-m",
+    "c": "rune-footbridge-c",
+    "a": "rune-footbridge-a",
+    "r": "rune-footbridge-r",
+    "s": "rune-footbridge-s",
+    "l2": "rune-footbridge-l2",
+    "r2": "rune-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-scallop-l",
+    "m": "rune-scallop-m",
+    "c": "rune-scallop-c",
+    "a": "rune-scallop-a",
+    "r": "rune-scallop-r",
+    "s": "rune-scallop-s",
+    "l2": "rune-scallop-l2",
+    "r2": "rune-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-staple-l",
+    "m": "rune-staple-m",
+    "c": "rune-staple-c",
+    "a": "rune-staple-a",
+    "r": "rune-staple-r",
+    "s": "rune-staple-s",
+    "l2": "rune-staple-l2",
+    "r2": "rune-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-architrave-l",
+    "m": "rune-architrave-m",
+    "c": "rune-architrave-c",
+    "a": "rune-architrave-a",
+    "r": "rune-architrave-r",
+    "s": "rune-architrave-s",
+    "l2": "rune-architrave-l2",
+    "r2": "rune-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-rail-l",
+    "m": "rune-rail-m",
+    "c": "rune-rail-c",
+    "a": "rune-rail-a",
+    "r": "rune-rail-r",
+    "s": "rune-rail-s",
+    "l2": "rune-rail-l2",
+    "r2": "rune-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-toothless-l",
+    "m": "rune-toothless-m",
+    "c": "rune-toothless-c",
+    "a": "rune-toothless-a",
+    "r": "rune-toothless-r",
+    "s": "rune-toothless-s",
+    "l2": "rune-toothless-l2",
+    "r2": "rune-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-corbel-l",
+    "m": "rune-corbel-m",
+    "c": "rune-corbel-c",
+    "a": "rune-corbel-a",
+    "r": "rune-corbel-r",
+    "s": "rune-corbel-s",
+    "l2": "rune-corbel-l2",
+    "r2": "rune-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "rune-vent-l",
+    "m": "rune-vent-m",
+    "c": "rune-vent-c",
+    "a": "rune-vent-a",
+    "r": "rune-vent-r",
+    "s": "rune-vent-s",
+    "l2": "rune-vent-l2",
+    "r2": "rune-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "rune-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-quarterfoil-l",
+    "m": "rune-quarterfoil-m",
+    "c": "rune-quarterfoil-c",
+    "a": "rune-quarterfoil-a",
+    "r": "rune-quarterfoil-r",
+    "s": "rune-quarterfoil-s",
+    "l2": "rune-quarterfoil-l2",
+    "r2": "rune-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "ledge",
+   "key": "rune-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-dovetail-l",
+    "m": "rune-dovetail-m",
+    "c": "rune-dovetail-c",
+    "a": "rune-dovetail-a",
+    "r": "rune-dovetail-r",
+    "s": "rune-dovetail-s",
+    "l2": "rune-dovetail-l2",
+    "r2": "rune-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "ledge",
+   "key": "rune-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-pendant-l",
+    "m": "rune-pendant-m",
+    "c": "rune-pendant-c",
+    "a": "rune-pendant-a",
+    "r": "rune-pendant-r",
+    "s": "rune-pendant-s",
+    "l2": "rune-pendant-l2",
+    "r2": "rune-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "ledge",
+   "key": "rune-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-coffer-l",
+    "m": "rune-coffer-m",
+    "c": "rune-coffer-c",
+    "a": "rune-coffer-a",
+    "r": "rune-coffer-r",
+    "s": "rune-coffer-s",
+    "l2": "rune-coffer-l2",
+    "r2": "rune-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "ledge",
+   "key": "rune-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-knot-l",
+    "m": "rune-knot-m",
+    "c": "rune-knot-c",
+    "a": "rune-knot-a",
+    "r": "rune-knot-r",
+    "s": "rune-knot-s",
+    "l2": "rune-knot-l2",
+    "r2": "rune-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "ledge",
+   "key": "rune-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-beam-l",
+    "m": "rune-beam-m",
+    "c": "rune-beam-c",
+    "a": "rune-beam-a",
+    "r": "rune-beam-r",
+    "s": "rune-beam-s",
+    "l2": "rune-beam-l2",
+    "r2": "rune-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "ledge",
+   "key": "rune-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-plinth-l",
+    "m": "rune-plinth-m",
+    "c": "rune-plinth-c",
+    "a": "rune-plinth-a",
+    "r": "rune-plinth-r",
+    "s": "rune-plinth-s",
+    "l2": "rune-plinth-l2",
+    "r2": "rune-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "ledge",
+   "key": "rune-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "rune-collar-l",
+    "m": "rune-collar-m",
+    "c": "rune-collar-c",
+    "a": "rune-collar-a",
+    "r": "rune-collar-r",
+    "s": "rune-collar-s",
+    "l2": "rune-collar-l2",
+    "r2": "rune-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "rune-link"
+  },
+  {
+   "group": "background",
+   "key": "rune-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 313,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "rune-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 289,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "rune-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 309,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "rune-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 285,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "rune-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 305,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "rune-pier",
+   "at": "floor",
+   "w": 113,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-swag",
+   "at": "floor",
+   "w": 107,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-steps",
+   "at": "floor",
+   "w": 95,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-sapling",
+   "at": "floor",
+   "w": 55,
+   "h": 88,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-rag",
+   "at": "ceiling",
+   "w": 50,
+   "h": 72,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-rubble",
+   "at": "floor",
+   "w": 106,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-braces",
+   "at": "floor",
+   "w": 72,
+   "h": 54,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-forks",
+   "at": "floor",
+   "w": 88,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "rune-freight",
+   "at": "floor",
+   "w": 83,
+   "h": 40,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-1",
+   "at": "wall",
+   "w": 24,
+   "h": 40
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-2",
+   "at": "wall",
+   "w": 40,
+   "h": 49
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-3",
+   "at": "wall",
+   "w": 36,
+   "h": 62
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-4",
+   "at": "wall",
+   "w": 23,
+   "h": 53
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-5",
+   "at": "wall",
+   "w": 32,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-6",
+   "at": "wall",
+   "w": 37,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-7",
+   "at": "wall",
+   "w": 28,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-8",
+   "at": "wall",
+   "w": 36,
+   "h": 33
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-9",
+   "at": "wall",
+   "w": 22,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-10",
+   "at": "wall",
+   "w": 30,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-11",
+   "at": "wall",
+   "w": 31,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-12",
+   "at": "wall",
+   "w": 35,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-13",
+   "at": "wall",
+   "w": 37,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-14",
+   "at": "wall",
+   "w": 41,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-15",
+   "at": "wall",
+   "w": 35,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-16",
+   "at": "wall",
+   "w": 36,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-17",
+   "at": "wall",
+   "w": 33,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-18",
+   "at": "wall",
+   "w": 41,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-19",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-20",
+   "at": "wall",
+   "w": 40,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-21",
+   "at": "wall",
+   "w": 18,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "rune-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "rune-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "rune-column-1",
+   "at": "floor",
+   "w": 34,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "rune-column-2",
+   "at": "floor",
+   "w": 46,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "rune-column-3",
+   "at": "floor",
+   "w": 36,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "rune-column-4",
+   "at": "floor",
+   "w": 48,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "rune-column-5",
+   "at": "floor",
+   "w": 38,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "rune-column-6",
+   "at": "floor",
+   "w": 44,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "rune-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "rune-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "rune-light-3",
+   "at": "wall",
+   "w": 62,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "rune-light-4",
+   "at": "ceiling",
+   "w": 62,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "rune-light-5",
+   "at": "wall",
+   "w": 76,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "rune-light-6",
+   "at": "ceiling",
+   "w": 76,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "rune-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "rune-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-ridge-near": {
+    "x": 0,
+    "y": 314,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-colonnade-near": {
+    "x": 513,
+    "y": 314,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-upperworks-near": {
+    "x": 1026,
+    "y": 314,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-spans-near": {
+    "x": 0,
+    "y": 539,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-clerestory-near": {
+    "x": 513,
+    "y": 539,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rampart-near": {
+    "x": 1026,
+    "y": 539,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-orchard-near": {
+    "x": 0,
+    "y": 764,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-overhang-near": {
+    "x": 513,
+    "y": 764,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-procession-near": {
+    "x": 1026,
+    "y": 764,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-skyline-ruin-near": {
+    "x": 0,
+    "y": 989,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-basket-bond": {
+    "x": 760,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-broken-course": {
+    "x": 889,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-check-inlay": {
+    "x": 1018,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarry-split": {
+    "x": 1147,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-tongue-groove": {
+    "x": 1276,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-hooked-slate": {
+    "x": 1405,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-fan-brick": {
+    "x": 1534,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-square-coffer": {
+    "x": 1663,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-fishbone": {
+    "x": 1792,
+    "y": 989,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rib-vault": {
+    "x": 0,
+    "y": 1214,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-tesserae": {
+    "x": 129,
+    "y": 1214,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-boss-plate": {
+    "x": 258,
+    "y": 1214,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rope-lath": {
+    "x": 387,
+    "y": 1214,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-fluted-facing": {
+    "x": 516,
+    "y": 1214,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-chip-bed": {
+    "x": 645,
+    "y": 1214,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-seal-course": {
+    "x": 774,
+    "y": 1214,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-link": {
+    "x": 97,
+    "y": 1412,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-l": {
+    "x": 599,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-m": {
+    "x": 616,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-c": {
+    "x": 633,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-a": {
+    "x": 650,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-r": {
+    "x": 667,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-s": {
+    "x": 684,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-l2": {
+    "x": 701,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dentil-r2": {
+    "x": 718,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-l": {
+    "x": 735,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-m": {
+    "x": 752,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-c": {
+    "x": 769,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-a": {
+    "x": 786,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-r": {
+    "x": 803,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-s": {
+    "x": 820,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-l2": {
+    "x": 837,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-truss-r2": {
+    "x": 854,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-l": {
+    "x": 871,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-m": {
+    "x": 888,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-c": {
+    "x": 905,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-a": {
+    "x": 922,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-r": {
+    "x": 939,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-s": {
+    "x": 956,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-l2": {
+    "x": 973,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-keystone-r2": {
+    "x": 990,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-l": {
+    "x": 1007,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-m": {
+    "x": 1024,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-c": {
+    "x": 1041,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-a": {
+    "x": 1058,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-r": {
+    "x": 1075,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-s": {
+    "x": 1092,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-l2": {
+    "x": 1109,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-slatted-r2": {
+    "x": 1126,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-l": {
+    "x": 1143,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-m": {
+    "x": 1160,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-c": {
+    "x": 1177,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-a": {
+    "x": 1194,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-r": {
+    "x": 1211,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-s": {
+    "x": 1228,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-l2": {
+    "x": 1245,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-footbridge-r2": {
+    "x": 1262,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-l": {
+    "x": 1279,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-m": {
+    "x": 1296,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-c": {
+    "x": 1313,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-a": {
+    "x": 1330,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-r": {
+    "x": 1347,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-s": {
+    "x": 1364,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-l2": {
+    "x": 1381,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-scallop-r2": {
+    "x": 1398,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-l": {
+    "x": 1415,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-m": {
+    "x": 1432,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-c": {
+    "x": 1449,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-a": {
+    "x": 1466,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-r": {
+    "x": 1483,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-s": {
+    "x": 1500,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-l2": {
+    "x": 1517,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-staple-r2": {
+    "x": 1534,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-l": {
+    "x": 1551,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-m": {
+    "x": 1568,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-c": {
+    "x": 1585,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-a": {
+    "x": 1602,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-r": {
+    "x": 1619,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-s": {
+    "x": 1636,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-l2": {
+    "x": 1653,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-architrave-r2": {
+    "x": 1670,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-l": {
+    "x": 1687,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-m": {
+    "x": 1704,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-c": {
+    "x": 1721,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-a": {
+    "x": 1738,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-r": {
+    "x": 1755,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-s": {
+    "x": 1772,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-l2": {
+    "x": 1789,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-rail-r2": {
+    "x": 1806,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-l": {
+    "x": 1823,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-m": {
+    "x": 1840,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-c": {
+    "x": 1857,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-a": {
+    "x": 1874,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-r": {
+    "x": 1891,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-s": {
+    "x": 1908,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-l2": {
+    "x": 1925,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-toothless-r2": {
+    "x": 1942,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-l": {
+    "x": 1959,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-m": {
+    "x": 1976,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-c": {
+    "x": 1993,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-a": {
+    "x": 2010,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-r": {
+    "x": 2027,
+    "y": 1343,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-s": {
+    "x": 0,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-l2": {
+    "x": 17,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-corbel-r2": {
+    "x": 34,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-l": {
+    "x": 51,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-m": {
+    "x": 68,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-c": {
+    "x": 85,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-a": {
+    "x": 102,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-r": {
+    "x": 119,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-s": {
+    "x": 136,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-l2": {
+    "x": 153,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-vent-r2": {
+    "x": 170,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-l": {
+    "x": 187,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-m": {
+    "x": 204,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-c": {
+    "x": 221,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-a": {
+    "x": 238,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-r": {
+    "x": 255,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-s": {
+    "x": 272,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-l2": {
+    "x": 289,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-quarterfoil-r2": {
+    "x": 306,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-l": {
+    "x": 323,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-m": {
+    "x": 340,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-c": {
+    "x": 357,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-a": {
+    "x": 374,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-r": {
+    "x": 391,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-s": {
+    "x": 408,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-l2": {
+    "x": 425,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-dovetail-r2": {
+    "x": 442,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-l": {
+    "x": 459,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-m": {
+    "x": 476,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-c": {
+    "x": 493,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-a": {
+    "x": 510,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-r": {
+    "x": 527,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-s": {
+    "x": 544,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-l2": {
+    "x": 561,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-pendant-r2": {
+    "x": 578,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-l": {
+    "x": 595,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-m": {
+    "x": 612,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-c": {
+    "x": 629,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-a": {
+    "x": 646,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-r": {
+    "x": 663,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-s": {
+    "x": 680,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-l2": {
+    "x": 697,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-coffer-r2": {
+    "x": 714,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-l": {
+    "x": 731,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-m": {
+    "x": 748,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-c": {
+    "x": 765,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-a": {
+    "x": 782,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-r": {
+    "x": 799,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-s": {
+    "x": 816,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-l2": {
+    "x": 833,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-knot-r2": {
+    "x": 850,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-l": {
+    "x": 867,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-m": {
+    "x": 884,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-c": {
+    "x": 901,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-a": {
+    "x": 918,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-r": {
+    "x": 935,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-s": {
+    "x": 952,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-l2": {
+    "x": 969,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-beam-r2": {
+    "x": 986,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-l": {
+    "x": 1003,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-m": {
+    "x": 1020,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-c": {
+    "x": 1037,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-a": {
+    "x": 1054,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-r": {
+    "x": 1071,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-s": {
+    "x": 1088,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-l2": {
+    "x": 1105,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-plinth-r2": {
+    "x": 1122,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-l": {
+    "x": 1139,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-m": {
+    "x": 1156,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-c": {
+    "x": 1173,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-a": {
+    "x": 1190,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-r": {
+    "x": 1207,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-s": {
+    "x": 1224,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-l2": {
+    "x": 1241,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-collar-r2": {
+    "x": 1258,
+    "y": 1387,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "rune-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 313,
+    "ox": 109,
+    "oy": 313
+   },
+   "rune-stepped-bays": {
+    "x": 813,
+    "y": 0,
+    "w": 304,
+    "h": 289,
+    "ox": 152,
+    "oy": 289
+   },
+   "rune-triple-court": {
+    "x": 219,
+    "y": 0,
+    "w": 338,
+    "h": 309,
+    "ox": 169,
+    "oy": 309
+   },
+   "rune-service-gallery": {
+    "x": 1118,
+    "y": 0,
+    "w": 272,
+    "h": 285,
+    "ox": 136,
+    "oy": 285
+   },
+   "rune-high-seal": {
+    "x": 558,
+    "y": 0,
+    "w": 254,
+    "h": 305,
+    "ox": 127,
+    "oy": 305
+   },
+   "rune-pier": {
+    "x": 597,
+    "y": 989,
+    "w": 113,
+    "h": 144,
+    "ox": 56,
+    "oy": 144
+   },
+   "rune-swag": {
+    "x": 1837,
+    "y": 1214,
+    "w": 107,
+    "h": 53,
+    "ox": 53,
+    "oy": 53
+   },
+   "rune-steps": {
+    "x": 0,
+    "y": 1343,
+    "w": 95,
+    "h": 43,
+    "ox": 47,
+    "oy": 43
+   },
+   "rune-sapling": {
+    "x": 1190,
+    "y": 1214,
+    "w": 55,
+    "h": 88,
+    "ox": 27,
+    "oy": 88
+   },
+   "rune-drops": {
+    "x": 1076,
+    "y": 1214,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "rune-rag": {
+    "x": 1281,
+    "y": 1214,
+    "w": 50,
+    "h": 72,
+    "ox": 25,
+    "oy": 0
+   },
+   "rune-rubble": {
+    "x": 273,
+    "y": 1343,
+    "w": 106,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "rune-braces": {
+    "x": 1764,
+    "y": 1214,
+    "w": 72,
+    "h": 54,
+    "ox": 36,
+    "oy": 54
+   },
+   "rune-forks": {
+    "x": 987,
+    "y": 1214,
+    "w": 88,
+    "h": 96,
+    "ox": 44,
+    "oy": 96
+   },
+   "rune-freight": {
+    "x": 96,
+    "y": 1343,
+    "w": 83,
+    "h": 40,
+    "ox": 41,
+    "oy": 40
+   },
+   "rune-decal-1": {
+    "x": 180,
+    "y": 1343,
+    "w": 24,
+    "h": 40,
+    "ox": 12,
+    "oy": 20
+   },
+   "rune-decal-2": {
+    "x": 1969,
+    "y": 1214,
+    "w": 40,
+    "h": 49,
+    "ox": 20,
+    "oy": 24
+   },
+   "rune-decal-3": {
+    "x": 1529,
+    "y": 1214,
+    "w": 36,
+    "h": 62,
+    "ox": 18,
+    "oy": 31
+   },
+   "rune-decal-4": {
+    "x": 1945,
+    "y": 1214,
+    "w": 23,
+    "h": 53,
+    "ox": 11,
+    "oy": 26
+   },
+   "rune-decal-5": {
+    "x": 1629,
+    "y": 1387,
+    "w": 32,
+    "h": 18,
+    "ox": 16,
+    "oy": 9
+   },
+   "rune-decal-6": {
+    "x": 1353,
+    "y": 1387,
+    "w": 37,
+    "h": 23,
+    "ox": 18,
+    "oy": 11
+   },
+   "rune-decal-7": {
+    "x": 1391,
+    "y": 1387,
+    "w": 28,
+    "h": 23,
+    "ox": 14,
+    "oy": 11
+   },
+   "rune-decal-8": {
+    "x": 205,
+    "y": 1343,
+    "w": 36,
+    "h": 33,
+    "ox": 18,
+    "oy": 16
+   },
+   "rune-decal-9": {
+    "x": 1662,
+    "y": 1387,
+    "w": 22,
+    "h": 18,
+    "ox": 11,
+    "oy": 9
+   },
+   "rune-decal-10": {
+    "x": 102,
+    "y": 1412,
+    "w": 30,
+    "h": 16,
+    "ox": 15,
+    "oy": 8
+   },
+   "rune-decal-11": {
+    "x": 1462,
+    "y": 1387,
+    "w": 31,
+    "h": 22,
+    "ox": 15,
+    "oy": 11
+   },
+   "rune-decal-12": {
+    "x": 1275,
+    "y": 1387,
+    "w": 35,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "rune-decal-13": {
+    "x": 1494,
+    "y": 1387,
+    "w": 37,
+    "h": 22,
+    "ox": 18,
+    "oy": 11
+   },
+   "rune-decal-14": {
+    "x": 516,
+    "y": 1343,
+    "w": 41,
+    "h": 25,
+    "ox": 20,
+    "oy": 12
+   },
+   "rune-decal-15": {
+    "x": 409,
+    "y": 1343,
+    "w": 35,
+    "h": 27,
+    "ox": 17,
+    "oy": 13
+   },
+   "rune-decal-16": {
+    "x": 445,
+    "y": 1343,
+    "w": 36,
+    "h": 27,
+    "ox": 18,
+    "oy": 13
+   },
+   "rune-decal-17": {
+    "x": 482,
+    "y": 1343,
+    "w": 33,
+    "h": 26,
+    "ox": 16,
+    "oy": 13
+   },
+   "rune-decal-18": {
+    "x": 1420,
+    "y": 1387,
+    "w": 41,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "rune-decal-19": {
+    "x": 1311,
+    "y": 1387,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "rune-decal-20": {
+    "x": 558,
+    "y": 1343,
+    "w": 40,
+    "h": 25,
+    "ox": 20,
+    "oy": 12
+   },
+   "rune-decal-21": {
+    "x": 327,
+    "y": 1412,
+    "w": 18,
+    "h": 15,
+    "ox": 9,
+    "oy": 7
+   },
+   "rune-decal-22": {
+    "x": 1685,
+    "y": 1387,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "rune-decal-23": {
+    "x": 380,
+    "y": 1343,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "rune-decal-24": {
+    "x": 242,
+    "y": 1343,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "rune-trim-1": {
+    "x": 734,
+    "y": 1412,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "rune-trim-2": {
+    "x": 637,
+    "y": 1412,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "rune-trim-3": {
+    "x": 346,
+    "y": 1412,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "rune-trim-4": {
+    "x": 1802,
+    "y": 1387,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "rune-trim-5": {
+    "x": 443,
+    "y": 1412,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "rune-trim-6": {
+    "x": 133,
+    "y": 1412,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "rune-trim-7": {
+    "x": 1899,
+    "y": 1387,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "rune-trim-8": {
+    "x": 1705,
+    "y": 1387,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "rune-trim-9": {
+    "x": 540,
+    "y": 1412,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "rune-trim-10": {
+    "x": 230,
+    "y": 1412,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "rune-trim-11": {
+    "x": 0,
+    "y": 1412,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "rune-trim-12": {
+    "x": 1532,
+    "y": 1387,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "rune-column-1": {
+    "x": 1246,
+    "y": 1214,
+    "w": 34,
+    "h": 86,
+    "ox": 17,
+    "oy": 86
+   },
+   "rune-column-2": {
+    "x": 940,
+    "y": 1214,
+    "w": 46,
+    "h": 101,
+    "ox": 23,
+    "oy": 101
+   },
+   "rune-column-3": {
+    "x": 903,
+    "y": 1214,
+    "w": 36,
+    "h": 116,
+    "ox": 18,
+    "oy": 116
+   },
+   "rune-column-4": {
+    "x": 711,
+    "y": 989,
+    "w": 48,
+    "h": 131,
+    "ox": 24,
+    "oy": 131
+   },
+   "rune-column-5": {
+    "x": 558,
+    "y": 989,
+    "w": 38,
+    "h": 146,
+    "ox": 19,
+    "oy": 146
+   },
+   "rune-column-6": {
+    "x": 513,
+    "y": 989,
+    "w": 44,
+    "h": 161,
+    "ox": 22,
+    "oy": 161
+   },
+   "rune-light-1": {
+    "x": 1706,
+    "y": 1214,
+    "w": 57,
+    "h": 60,
+    "ox": 28,
+    "oy": 30
+   },
+   "rune-light-2": {
+    "x": 1332,
+    "y": 1214,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "rune-light-3": {
+    "x": 1643,
+    "y": 1214,
+    "w": 62,
+    "h": 61,
+    "ox": 31,
+    "oy": 30
+   },
+   "rune-light-4": {
+    "x": 1389,
+    "y": 1214,
+    "w": 62,
+    "h": 64,
+    "ox": 31,
+    "oy": 0
+   },
+   "rune-light-5": {
+    "x": 1566,
+    "y": 1214,
+    "w": 76,
+    "h": 62,
+    "ox": 38,
+    "oy": 31
+   },
+   "rune-light-6": {
+    "x": 1452,
+    "y": 1214,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 0
+   }
+  }
+ ]
+}
