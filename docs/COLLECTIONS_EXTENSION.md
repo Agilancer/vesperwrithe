@@ -42,3 +42,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [barracks](../assets/collections/barracks/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Twin chevron standards hang below long low roofs. |
 | [boneyards](../assets/collections/boneyards/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Staggered grave markers break up the darker stone. |
 | [wharf](../assets/collections/wharf/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Rigging connects the mast and boom over suspended anchors. |
+| [tanners](../assets/collections/tanners/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Corner ties spread the hides against side frames. |
