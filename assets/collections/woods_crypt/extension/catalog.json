@@ -1,0 +1,3522 @@
+{
+ "area": "woods_crypt",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 50,
+  "wall": 20,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "barrow-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "barrow-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "barrow-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "barrow-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-dentil-l",
+    "m": "barrow-dentil-m",
+    "c": "barrow-dentil-c",
+    "a": "barrow-dentil-a",
+    "r": "barrow-dentil-r",
+    "s": "barrow-dentil-s",
+    "l2": "barrow-dentil-l2",
+    "r2": "barrow-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-truss-l",
+    "m": "barrow-truss-m",
+    "c": "barrow-truss-c",
+    "a": "barrow-truss-a",
+    "r": "barrow-truss-r",
+    "s": "barrow-truss-s",
+    "l2": "barrow-truss-l2",
+    "r2": "barrow-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-keystone-l",
+    "m": "barrow-keystone-m",
+    "c": "barrow-keystone-c",
+    "a": "barrow-keystone-a",
+    "r": "barrow-keystone-r",
+    "s": "barrow-keystone-s",
+    "l2": "barrow-keystone-l2",
+    "r2": "barrow-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-slatted-l",
+    "m": "barrow-slatted-m",
+    "c": "barrow-slatted-c",
+    "a": "barrow-slatted-a",
+    "r": "barrow-slatted-r",
+    "s": "barrow-slatted-s",
+    "l2": "barrow-slatted-l2",
+    "r2": "barrow-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-footbridge-l",
+    "m": "barrow-footbridge-m",
+    "c": "barrow-footbridge-c",
+    "a": "barrow-footbridge-a",
+    "r": "barrow-footbridge-r",
+    "s": "barrow-footbridge-s",
+    "l2": "barrow-footbridge-l2",
+    "r2": "barrow-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-scallop-l",
+    "m": "barrow-scallop-m",
+    "c": "barrow-scallop-c",
+    "a": "barrow-scallop-a",
+    "r": "barrow-scallop-r",
+    "s": "barrow-scallop-s",
+    "l2": "barrow-scallop-l2",
+    "r2": "barrow-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-staple-l",
+    "m": "barrow-staple-m",
+    "c": "barrow-staple-c",
+    "a": "barrow-staple-a",
+    "r": "barrow-staple-r",
+    "s": "barrow-staple-s",
+    "l2": "barrow-staple-l2",
+    "r2": "barrow-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-architrave-l",
+    "m": "barrow-architrave-m",
+    "c": "barrow-architrave-c",
+    "a": "barrow-architrave-a",
+    "r": "barrow-architrave-r",
+    "s": "barrow-architrave-s",
+    "l2": "barrow-architrave-l2",
+    "r2": "barrow-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-rail-l",
+    "m": "barrow-rail-m",
+    "c": "barrow-rail-c",
+    "a": "barrow-rail-a",
+    "r": "barrow-rail-r",
+    "s": "barrow-rail-s",
+    "l2": "barrow-rail-l2",
+    "r2": "barrow-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-toothless-l",
+    "m": "barrow-toothless-m",
+    "c": "barrow-toothless-c",
+    "a": "barrow-toothless-a",
+    "r": "barrow-toothless-r",
+    "s": "barrow-toothless-s",
+    "l2": "barrow-toothless-l2",
+    "r2": "barrow-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-corbel-l",
+    "m": "barrow-corbel-m",
+    "c": "barrow-corbel-c",
+    "a": "barrow-corbel-a",
+    "r": "barrow-corbel-r",
+    "s": "barrow-corbel-s",
+    "l2": "barrow-corbel-l2",
+    "r2": "barrow-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "barrow-vent-l",
+    "m": "barrow-vent-m",
+    "c": "barrow-vent-c",
+    "a": "barrow-vent-a",
+    "r": "barrow-vent-r",
+    "s": "barrow-vent-s",
+    "l2": "barrow-vent-l2",
+    "r2": "barrow-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-quarterfoil-l",
+    "m": "barrow-quarterfoil-m",
+    "c": "barrow-quarterfoil-c",
+    "a": "barrow-quarterfoil-a",
+    "r": "barrow-quarterfoil-r",
+    "s": "barrow-quarterfoil-s",
+    "l2": "barrow-quarterfoil-l2",
+    "r2": "barrow-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-dovetail-l",
+    "m": "barrow-dovetail-m",
+    "c": "barrow-dovetail-c",
+    "a": "barrow-dovetail-a",
+    "r": "barrow-dovetail-r",
+    "s": "barrow-dovetail-s",
+    "l2": "barrow-dovetail-l2",
+    "r2": "barrow-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-pendant-l",
+    "m": "barrow-pendant-m",
+    "c": "barrow-pendant-c",
+    "a": "barrow-pendant-a",
+    "r": "barrow-pendant-r",
+    "s": "barrow-pendant-s",
+    "l2": "barrow-pendant-l2",
+    "r2": "barrow-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-coffer-l",
+    "m": "barrow-coffer-m",
+    "c": "barrow-coffer-c",
+    "a": "barrow-coffer-a",
+    "r": "barrow-coffer-r",
+    "s": "barrow-coffer-s",
+    "l2": "barrow-coffer-l2",
+    "r2": "barrow-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-knot-l",
+    "m": "barrow-knot-m",
+    "c": "barrow-knot-c",
+    "a": "barrow-knot-a",
+    "r": "barrow-knot-r",
+    "s": "barrow-knot-s",
+    "l2": "barrow-knot-l2",
+    "r2": "barrow-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-beam-l",
+    "m": "barrow-beam-m",
+    "c": "barrow-beam-c",
+    "a": "barrow-beam-a",
+    "r": "barrow-beam-r",
+    "s": "barrow-beam-s",
+    "l2": "barrow-beam-l2",
+    "r2": "barrow-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-plinth-l",
+    "m": "barrow-plinth-m",
+    "c": "barrow-plinth-c",
+    "a": "barrow-plinth-a",
+    "r": "barrow-plinth-r",
+    "s": "barrow-plinth-s",
+    "l2": "barrow-plinth-l2",
+    "r2": "barrow-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "barrow-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "barrow-collar-l",
+    "m": "barrow-collar-m",
+    "c": "barrow-collar-c",
+    "a": "barrow-collar-a",
+    "r": "barrow-collar-r",
+    "s": "barrow-collar-s",
+    "l2": "barrow-collar-l2",
+    "r2": "barrow-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "barrow-link"
+  },
+  {
+   "group": "background",
+   "key": "barrow-belfry",
+   "at": "floor",
+   "w": 302,
+   "h": 171,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "barrow-stepped-bays",
+   "at": "floor",
+   "w": 319,
+   "h": 211,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "barrow-triple-court",
+   "at": "floor",
+   "w": 302,
+   "h": 116,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "barrow-service-gallery",
+   "at": "floor",
+   "w": 302,
+   "h": 221,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "barrow-high-seal",
+   "at": "floor",
+   "w": 302,
+   "h": 236,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "barrow-pier",
+   "at": "floor",
+   "w": 113,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-swag",
+   "at": "floor",
+   "w": 100,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-sapling",
+   "at": "floor",
+   "w": 108,
+   "h": 113,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 90,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-rubble",
+   "at": "floor",
+   "w": 109,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-braces",
+   "at": "floor",
+   "w": 89,
+   "h": 68,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-forks",
+   "at": "floor",
+   "w": 88,
+   "h": 86,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "barrow-freight",
+   "at": "floor",
+   "w": 105,
+   "h": 39,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-1",
+   "at": "wall",
+   "w": 27,
+   "h": 48
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-2",
+   "at": "wall",
+   "w": 33,
+   "h": 50
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-3",
+   "at": "wall",
+   "w": 24,
+   "h": 60
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-4",
+   "at": "wall",
+   "w": 41,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-5",
+   "at": "wall",
+   "w": 38,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-6",
+   "at": "wall",
+   "w": 35,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-7",
+   "at": "wall",
+   "w": 36,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-8",
+   "at": "wall",
+   "w": 37,
+   "h": 31
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-9",
+   "at": "wall",
+   "w": 24,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-10",
+   "at": "wall",
+   "w": 19,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-11",
+   "at": "wall",
+   "w": 24,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-12",
+   "at": "wall",
+   "w": 30,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-13",
+   "at": "wall",
+   "w": 35,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-14",
+   "at": "wall",
+   "w": 22,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-15",
+   "at": "wall",
+   "w": 44,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-16",
+   "at": "wall",
+   "w": 40,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-17",
+   "at": "wall",
+   "w": 36,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-18",
+   "at": "wall",
+   "w": 33,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-19",
+   "at": "wall",
+   "w": 40,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-20",
+   "at": "wall",
+   "w": 40,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-21",
+   "at": "wall",
+   "w": 14,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "barrow-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "barrow-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "barrow-column-1",
+   "at": "floor",
+   "w": 34,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "barrow-column-2",
+   "at": "floor",
+   "w": 36,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "barrow-column-3",
+   "at": "floor",
+   "w": 40,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "barrow-column-4",
+   "at": "floor",
+   "w": 44,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "barrow-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "barrow-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "barrow-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "barrow-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "barrow-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "barrow-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "barrow-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "barrow-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "barrow-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "barrow-underpass-near": {
+    "x": 303,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-ridge-near": {
+    "x": 816,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-colonnade-near": {
+    "x": 1329,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-upperworks-near": {
+    "x": 0,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-spans-near": {
+    "x": 513,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-clerestory-near": {
+    "x": 1026,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rampart-near": {
+    "x": 0,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-orchard-near": {
+    "x": 513,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-overhang-near": {
+    "x": 1026,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-procession-near": {
+    "x": 0,
+    "y": 687,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-skyline-ruin-near": {
+    "x": 513,
+    "y": 687,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-basket-bond": {
+    "x": 208,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-broken-course": {
+    "x": 337,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-check-inlay": {
+    "x": 466,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarry-split": {
+    "x": 595,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-tongue-groove": {
+    "x": 724,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-hooked-slate": {
+    "x": 853,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-fan-brick": {
+    "x": 982,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-square-coffer": {
+    "x": 1111,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-fishbone": {
+    "x": 1240,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rib-vault": {
+    "x": 1369,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-tesserae": {
+    "x": 1498,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-boss-plate": {
+    "x": 1627,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rope-lath": {
+    "x": 1756,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-fluted-facing": {
+    "x": 1885,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-chip-bed": {
+    "x": 0,
+    "y": 1059,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-seal-course": {
+    "x": 129,
+    "y": 1059,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-link": {
+    "x": 1875,
+    "y": 1219,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-l": {
+    "x": 349,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-m": {
+    "x": 366,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-c": {
+    "x": 383,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-a": {
+    "x": 400,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-r": {
+    "x": 417,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-s": {
+    "x": 434,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-l2": {
+    "x": 451,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dentil-r2": {
+    "x": 468,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-l": {
+    "x": 485,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-m": {
+    "x": 502,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-c": {
+    "x": 519,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-a": {
+    "x": 536,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-r": {
+    "x": 553,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-s": {
+    "x": 570,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-l2": {
+    "x": 587,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-truss-r2": {
+    "x": 604,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-l": {
+    "x": 621,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-m": {
+    "x": 638,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-c": {
+    "x": 655,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-a": {
+    "x": 672,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-r": {
+    "x": 689,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-s": {
+    "x": 706,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-l2": {
+    "x": 723,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-keystone-r2": {
+    "x": 740,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-l": {
+    "x": 757,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-m": {
+    "x": 774,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-c": {
+    "x": 791,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-a": {
+    "x": 808,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-r": {
+    "x": 825,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-s": {
+    "x": 842,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-l2": {
+    "x": 859,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-slatted-r2": {
+    "x": 876,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-l": {
+    "x": 893,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-m": {
+    "x": 910,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-c": {
+    "x": 927,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-a": {
+    "x": 944,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-r": {
+    "x": 961,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-s": {
+    "x": 978,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-l2": {
+    "x": 995,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-footbridge-r2": {
+    "x": 1012,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-l": {
+    "x": 1029,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-m": {
+    "x": 1046,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-c": {
+    "x": 1063,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-a": {
+    "x": 1080,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-r": {
+    "x": 1097,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-s": {
+    "x": 1114,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-l2": {
+    "x": 1131,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-scallop-r2": {
+    "x": 1148,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-l": {
+    "x": 1165,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-m": {
+    "x": 1182,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-c": {
+    "x": 1199,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-a": {
+    "x": 1216,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-r": {
+    "x": 1233,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-s": {
+    "x": 1250,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-l2": {
+    "x": 1267,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-staple-r2": {
+    "x": 1284,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-l": {
+    "x": 1301,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-m": {
+    "x": 1318,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-c": {
+    "x": 1335,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-a": {
+    "x": 1352,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-r": {
+    "x": 1369,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-s": {
+    "x": 1386,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-l2": {
+    "x": 1403,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-architrave-r2": {
+    "x": 1420,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-l": {
+    "x": 1437,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-m": {
+    "x": 1454,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-c": {
+    "x": 1471,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-a": {
+    "x": 1488,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-r": {
+    "x": 1505,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-s": {
+    "x": 1522,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-l2": {
+    "x": 1539,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-rail-r2": {
+    "x": 1556,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-l": {
+    "x": 1573,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-m": {
+    "x": 1590,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-c": {
+    "x": 1607,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-a": {
+    "x": 1624,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-r": {
+    "x": 1641,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-s": {
+    "x": 1658,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-l2": {
+    "x": 1675,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-toothless-r2": {
+    "x": 1692,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-l": {
+    "x": 1709,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-m": {
+    "x": 1726,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-c": {
+    "x": 1743,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-a": {
+    "x": 1760,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-r": {
+    "x": 1777,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-s": {
+    "x": 1794,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-l2": {
+    "x": 1811,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-corbel-r2": {
+    "x": 1828,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-l": {
+    "x": 1845,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-m": {
+    "x": 1862,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-c": {
+    "x": 1879,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-a": {
+    "x": 1896,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-r": {
+    "x": 1913,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-s": {
+    "x": 1930,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-l2": {
+    "x": 1947,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-vent-r2": {
+    "x": 1964,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-l": {
+    "x": 1981,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-m": {
+    "x": 1998,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-c": {
+    "x": 2015,
+    "y": 1188,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-a": {
+    "x": 0,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-r": {
+    "x": 17,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-s": {
+    "x": 34,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-l2": {
+    "x": 51,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-quarterfoil-r2": {
+    "x": 68,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-l": {
+    "x": 85,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-m": {
+    "x": 102,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-c": {
+    "x": 119,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-a": {
+    "x": 136,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-r": {
+    "x": 153,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-s": {
+    "x": 170,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-l2": {
+    "x": 187,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-dovetail-r2": {
+    "x": 204,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-l": {
+    "x": 221,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-m": {
+    "x": 238,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-c": {
+    "x": 255,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-a": {
+    "x": 272,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-r": {
+    "x": 289,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-s": {
+    "x": 306,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-l2": {
+    "x": 323,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-pendant-r2": {
+    "x": 340,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-l": {
+    "x": 357,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-m": {
+    "x": 374,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-c": {
+    "x": 391,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-a": {
+    "x": 408,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-r": {
+    "x": 425,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-s": {
+    "x": 442,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-l2": {
+    "x": 459,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-coffer-r2": {
+    "x": 476,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-l": {
+    "x": 493,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-m": {
+    "x": 510,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-c": {
+    "x": 527,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-a": {
+    "x": 544,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-r": {
+    "x": 561,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-s": {
+    "x": 578,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-l2": {
+    "x": 595,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-knot-r2": {
+    "x": 612,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-l": {
+    "x": 629,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-m": {
+    "x": 646,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-c": {
+    "x": 663,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-a": {
+    "x": 680,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-r": {
+    "x": 697,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-s": {
+    "x": 714,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-l2": {
+    "x": 731,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-beam-r2": {
+    "x": 748,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-l": {
+    "x": 765,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-m": {
+    "x": 782,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-c": {
+    "x": 799,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-a": {
+    "x": 816,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-r": {
+    "x": 833,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-s": {
+    "x": 850,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-l2": {
+    "x": 867,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-plinth-r2": {
+    "x": 884,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-l": {
+    "x": 901,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-m": {
+    "x": 918,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-c": {
+    "x": 935,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-a": {
+    "x": 952,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-r": {
+    "x": 969,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-s": {
+    "x": 986,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-l2": {
+    "x": 1003,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-collar-r2": {
+    "x": 1020,
+    "y": 1219,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "barrow-belfry": {
+    "x": 1649,
+    "y": 687,
+    "w": 302,
+    "h": 171,
+    "ox": 151,
+    "oy": 171
+   },
+   "barrow-stepped-bays": {
+    "x": 1329,
+    "y": 687,
+    "w": 319,
+    "h": 211,
+    "ox": 159,
+    "oy": 211
+   },
+   "barrow-triple-court": {
+    "x": 258,
+    "y": 1059,
+    "w": 302,
+    "h": 116,
+    "ox": 151,
+    "oy": 116
+   },
+   "barrow-service-gallery": {
+    "x": 1026,
+    "y": 687,
+    "w": 302,
+    "h": 221,
+    "ox": 151,
+    "oy": 221
+   },
+   "barrow-high-seal": {
+    "x": 0,
+    "y": 0,
+    "w": 302,
+    "h": 236,
+    "ox": 151,
+    "oy": 236
+   },
+   "barrow-pier": {
+    "x": 49,
+    "y": 912,
+    "w": 113,
+    "h": 144,
+    "ox": 56,
+    "oy": 144
+   },
+   "barrow-swag": {
+    "x": 1613,
+    "y": 1059,
+    "w": 100,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "barrow-steps": {
+    "x": 1776,
+    "y": 1059,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "barrow-sapling": {
+    "x": 602,
+    "y": 1059,
+    "w": 108,
+    "h": 113,
+    "ox": 54,
+    "oy": 113
+   },
+   "barrow-drops": {
+    "x": 748,
+    "y": 1059,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "barrow-rag": {
+    "x": 862,
+    "y": 1059,
+    "w": 54,
+    "h": 90,
+    "ox": 27,
+    "oy": 0
+   },
+   "barrow-rubble": {
+    "x": 68,
+    "y": 1188,
+    "w": 109,
+    "h": 28,
+    "ox": 54,
+    "oy": 28
+   },
+   "barrow-braces": {
+    "x": 1041,
+    "y": 1059,
+    "w": 89,
+    "h": 68,
+    "ox": 44,
+    "oy": 68
+   },
+   "barrow-forks": {
+    "x": 917,
+    "y": 1059,
+    "w": 88,
+    "h": 86,
+    "ox": 44,
+    "oy": 86
+   },
+   "barrow-freight": {
+    "x": 1877,
+    "y": 1059,
+    "w": 105,
+    "h": 39,
+    "ox": 52,
+    "oy": 39
+   },
+   "barrow-decal-1": {
+    "x": 1748,
+    "y": 1059,
+    "w": 27,
+    "h": 48,
+    "ox": 13,
+    "oy": 24
+   },
+   "barrow-decal-2": {
+    "x": 1714,
+    "y": 1059,
+    "w": 33,
+    "h": 50,
+    "ox": 16,
+    "oy": 25
+   },
+   "barrow-decal-3": {
+    "x": 1546,
+    "y": 1059,
+    "w": 24,
+    "h": 60,
+    "ox": 12,
+    "oy": 30
+   },
+   "barrow-decal-4": {
+    "x": 1571,
+    "y": 1059,
+    "w": 41,
+    "h": 56,
+    "ox": 20,
+    "oy": 28
+   },
+   "barrow-decal-5": {
+    "x": 1520,
+    "y": 1219,
+    "w": 38,
+    "h": 17,
+    "ox": 19,
+    "oy": 8
+   },
+   "barrow-decal-6": {
+    "x": 1037,
+    "y": 1219,
+    "w": 35,
+    "h": 22,
+    "ox": 17,
+    "oy": 11
+   },
+   "barrow-decal-7": {
+    "x": 31,
+    "y": 1188,
+    "w": 36,
+    "h": 29,
+    "ox": 18,
+    "oy": 14
+   },
+   "barrow-decal-8": {
+    "x": 1983,
+    "y": 1059,
+    "w": 37,
+    "h": 31,
+    "ox": 18,
+    "oy": 15
+   },
+   "barrow-decal-9": {
+    "x": 1559,
+    "y": 1219,
+    "w": 24,
+    "h": 17,
+    "ox": 12,
+    "oy": 8
+   },
+   "barrow-decal-10": {
+    "x": 1073,
+    "y": 1219,
+    "w": 19,
+    "h": 22,
+    "ox": 9,
+    "oy": 11
+   },
+   "barrow-decal-11": {
+    "x": 293,
+    "y": 1188,
+    "w": 24,
+    "h": 25,
+    "ox": 12,
+    "oy": 12
+   },
+   "barrow-decal-12": {
+    "x": 318,
+    "y": 1188,
+    "w": 30,
+    "h": 25,
+    "ox": 15,
+    "oy": 12
+   },
+   "barrow-decal-13": {
+    "x": 1209,
+    "y": 1219,
+    "w": 35,
+    "h": 20,
+    "ox": 17,
+    "oy": 10
+   },
+   "barrow-decal-14": {
+    "x": 1245,
+    "y": 1219,
+    "w": 22,
+    "h": 20,
+    "ox": 11,
+    "oy": 10
+   },
+   "barrow-decal-15": {
+    "x": 248,
+    "y": 1188,
+    "w": 44,
+    "h": 26,
+    "ox": 22,
+    "oy": 13
+   },
+   "barrow-decal-16": {
+    "x": 207,
+    "y": 1188,
+    "w": 40,
+    "h": 27,
+    "ox": 20,
+    "oy": 13
+   },
+   "barrow-decal-17": {
+    "x": 1268,
+    "y": 1219,
+    "w": 36,
+    "h": 20,
+    "ox": 18,
+    "oy": 10
+   },
+   "barrow-decal-18": {
+    "x": 1093,
+    "y": 1219,
+    "w": 33,
+    "h": 22,
+    "ox": 16,
+    "oy": 11
+   },
+   "barrow-decal-19": {
+    "x": 1127,
+    "y": 1219,
+    "w": 40,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "barrow-decal-20": {
+    "x": 1168,
+    "y": 1219,
+    "w": 40,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "barrow-decal-21": {
+    "x": 97,
+    "y": 1244,
+    "w": 14,
+    "h": 15,
+    "ox": 7,
+    "oy": 7
+   },
+   "barrow-decal-22": {
+    "x": 1402,
+    "y": 1219,
+    "w": 20,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "barrow-decal-23": {
+    "x": 178,
+    "y": 1188,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "barrow-decal-24": {
+    "x": 0,
+    "y": 1188,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "barrow-trim-1": {
+    "x": 500,
+    "y": 1244,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "barrow-trim-2": {
+    "x": 403,
+    "y": 1244,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "barrow-trim-3": {
+    "x": 112,
+    "y": 1244,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "barrow-trim-4": {
+    "x": 1584,
+    "y": 1219,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "barrow-trim-5": {
+    "x": 209,
+    "y": 1244,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "barrow-trim-6": {
+    "x": 1880,
+    "y": 1219,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "barrow-trim-7": {
+    "x": 1681,
+    "y": 1219,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "barrow-trim-8": {
+    "x": 1423,
+    "y": 1219,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "barrow-trim-9": {
+    "x": 306,
+    "y": 1244,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "barrow-trim-10": {
+    "x": 0,
+    "y": 1244,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "barrow-trim-11": {
+    "x": 1778,
+    "y": 1219,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "barrow-trim-12": {
+    "x": 1305,
+    "y": 1219,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "barrow-column-1": {
+    "x": 1006,
+    "y": 1059,
+    "w": 34,
+    "h": 86,
+    "ox": 17,
+    "oy": 86
+   },
+   "barrow-column-2": {
+    "x": 711,
+    "y": 1059,
+    "w": 36,
+    "h": 101,
+    "ox": 18,
+    "oy": 101
+   },
+   "barrow-column-3": {
+    "x": 561,
+    "y": 1059,
+    "w": 40,
+    "h": 116,
+    "ox": 20,
+    "oy": 116
+   },
+   "barrow-column-4": {
+    "x": 163,
+    "y": 912,
+    "w": 44,
+    "h": 131,
+    "ox": 22,
+    "oy": 131
+   },
+   "barrow-column-5": {
+    "x": 0,
+    "y": 912,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "barrow-column-6": {
+    "x": 1952,
+    "y": 687,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "barrow-light-1": {
+    "x": 1488,
+    "y": 1059,
+    "w": 57,
+    "h": 62,
+    "ox": 28,
+    "oy": 31
+   },
+   "barrow-light-2": {
+    "x": 1281,
+    "y": 1059,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "barrow-light-3": {
+    "x": 1131,
+    "y": 1059,
+    "w": 67,
+    "h": 66,
+    "ox": 33,
+    "oy": 33
+   },
+   "barrow-light-4": {
+    "x": 1338,
+    "y": 1059,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "barrow-light-5": {
+    "x": 1199,
+    "y": 1059,
+    "w": 81,
+    "h": 65,
+    "ox": 40,
+    "oy": 32
+   },
+   "barrow-light-6": {
+    "x": 1406,
+    "y": 1059,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}
