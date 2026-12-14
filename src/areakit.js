@@ -127,13 +127,13 @@ export function composeKit(r, canvasFor) {
 // what lies behind a designed room: the night, then its layers far to near. A layer's foot stands L.y px over the foot of
 // the view when the camera is at the bottom of the room, and sinks as he climbs, by p of the climb.
 export function drawKitSky(ctx, cx, cy) {
-  const r = G.room, S = ART.sky, N = S.night;
+  const r = G.room, S = ART.sky, N = S.woods_night || S.night;   // the night with no moon in it: the room hangs its own, once
   if (!r.par || !r.par.length) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); return; }
   for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
   if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
   const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640, t = G.tick;
   // one moon, and the road's thin cloud crossing it
-  { const M = S.woods_moon, mo = r.moon || [0.72, 58]; if (M) ctx.drawImage(M.img, Math.round(mo[0] * G.ww - cx * 0.02 - (M.w >> 1)), Math.round(mo[1] + lift * 0.02 - (M.h >> 1))); if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
+  { const M = S.woods_moonS || S.woods_moon, mo = r.moon || [0.72, 58]; if (M) ctx.drawImage(M.img, Math.round(mo[0] * G.ww - cx * 0.02 - (M.w >> 1)), Math.round(mo[1] + lift * 0.02 - (M.h >> 1))); if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
   for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (!im) continue;
     const w = im.width, y = Math.round(G.wh - L.y - im.height + lift * (L.p || 0)); let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
     for (; x < G.ww; x += w) ctx.drawImage(im, x, y);

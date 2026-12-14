@@ -23,6 +23,16 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
 * **The Marble Cloister** (`src/areas/cloister.js`): 17 rooms by hand, the font / wayring / relic / secret rooms and the
   Warden's arena re-skinned (`DRESS`). Scenarios: the Great Garth (ambush), the Tomb Walk (ward of candles), the
   Chapter House (vigil), the Sunken Garden (the Walking Yew, before the Slide).
+* **Critics.** Round 1: both REVISE. Round 2 (the last allowed): the designer APPROVED; the veteran asked for two more
+  fixes (one moon to a room, a leftover slab in the Well Shaft), both made after his review and not re-reviewed.
+* **Left for a later pass (the critics' next-iteration notes):** the Warden's arena galleries are a mirrored four-step
+  pair a side (two long galleries each would fight better; it is the boss module's own `arena`); the Long Gallery's
+  niche strip repeats about fifty statues and its colossus is cut by the balcony; the chairs on the Chapter House tiers
+  and its bracket pair; the font, wayring, relic and secret rooms are bare beyond their shrine; the turret winders are
+  one stamp in seven rooms (break one or two); three stair shafts (6, e, f) and bats in five rooms; crows stand on the
+  Leads' landings; the Garth's chest bough wants a limb under it; a bigger reward when a scenario repeats; the bone
+  bowman's bow 4 to 6 px longer and clear of the ribs; the crow one step more rim. The Gardener's Store wants a loft.
+  Nobody has played the area by hand: the scenarios' numbers (vigil 35 s, wave sizes, the Yew at 2.2x life) are untuned.
 * **Next, in order:** Undercroft, Chapel, Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
 
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.

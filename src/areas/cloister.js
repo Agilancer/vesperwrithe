@@ -91,7 +91,7 @@ const ROOM = {
   cloister_4(r, K) {
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
     K.air(1, 2, 38, 47).solid(1, 23, 23, 24).solid(29, 23, 38, 24);
-    K.solid(1, 36, 11, 37).down(12, 36, 12).plat(13, 17, 32, 'mason_scaffold').plat(20, 24, 29, 'mason_scaffold').plat(26, 28, 26, 'stepped_cyma');
+    K.solid(1, 36, 11, 37).down(12, 36, 12).plat(13, 17, 32, 'mason_scaffold').plat(20, 24, 29, 'mason_scaffold').plat(26, 28, 26, 'mason_scaffold').pole(26, 26, 48).pole(28, 26, 48).pole(20, 29, 48).pole(24, 29, 48);
     K.down(29, 14, 9).plat(25, 28, 14, 'beam_ends_lilies').plat(23, 26, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).band('ivy_arcade', 1, 38, 23, { dim: 0.44 }).band('romanesque_walk', 1, 38, 48, { dim: 0.44 });
     K.prop('large/windlass_well', 30, 48).prop('cistern', 36, 48).prop('barrow', 20, 48).prop('pruning_ladder', 13, 36).prop('lawn_roller', 6, 36)
@@ -264,8 +264,8 @@ const ROOM = {
   cloister_f(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 38, 72);
-    K.solid(1, 48, 14, 49).solid(25, 48, 38, 49).up(6, 47, 10).plat(16, 19, 38, 'stepped_cyma').plat(18, 21, 34, 'fallen_shaft').up(22, 33, 11).solid(33, 23, 38, 24);
-    K.down(14, 60, 13).plat(9, 13, 60, 'stepped_cyma').plat(16, 19, 56, 'fallen_shaft').plat(16, 19, 52, 'stepped_cyma');
+    K.solid(1, 48, 14, 49).solid(25, 48, 38, 49).up(6, 47, 10).plat(16, 19, 38, 'acanthus_corbels').plat(18, 21, 34, 'fallen_shaft').up(22, 33, 11).solid(33, 23, 38, 24);
+    K.down(14, 60, 13).plat(9, 13, 60, 'acanthus_corbels').plat(16, 19, 56, 'fallen_shaft').plat(16, 19, 52, 'acanthus_corbels');
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).wall('belgian_black', 1, 50, 38, 74, 0.62).band('blind_trefoil', 1, 38, 48, { dim: 0.42 }).band('lily_frieze', 1, 38, 23, { dim: 0.44 }).band('columbarium', 1, 38, 73, { dim: 0.42 });
     K.prop('bgobj/mourning_monument', 8, 48, { dim: 0.1 }).prop('bgobj/weeping_muse', 32, 48, { dim: 0.1 }).prop('bgobj/memorial_obelisk', 20, 73, { dim: 0.2 }).prop('monk_statue', 36, 23).prop('brazier', 34.5, 23)
       .prop('extras/newel', 6, 48).prop('extras/newel', 27, 73).prop('votive_slab', 12, 48).prop('pricket_stand', 30, 48).prop('extras/sconce_candle', 4, 40).prop('extras/sconce_candle', 36, 16).prop('extras/crack_star', 20, 40);
