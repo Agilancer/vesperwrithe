@@ -362,12 +362,29 @@ KINDS.bonelobber = {
 
 // ---- Knitbones: lanky, grave-light in its sockets, a burial band round its loins and an iron collar. Struck down it
 // falls to a heap that twitches and knits itself back together, unless the heap is struck while it lies there
+// Keep the moving jaw and neck anchors, even as the bones reassemble.
+const stitched={...SKULL,level:{at:[4,10],g:`
+    ...23334....
+    ..234m444...
+    .23443m444..
+    1234433m444.
+    12333333344.
+    12233kkk344.
+    1123kKook4k.
+    .1233kkk44k.
+    ..11233t4t..
+    ...112TtT...`}};
 KINDS.knitbones = {
   name: 'Knitbones',
   kit: {
-    d: { ...STD, T: 16.5, UA: 10.5, FA: 10 }, bone: B, eye: SOUL, fw: 100, fh: 84, fox: 46, foy: 74,
+    skull: stitched, d: { ...STD, T: 16.5, UA: 10.5, FA: 10 }, bone: B, eye: SOUL, fw: 100, fh: 84, fox: 46, foy: 74,
     base: { hip: [0, H0], lean: 10, curl: 10, head: 'level', an: [30, 30], af: [20, 40], fn: [4, 0, 0], ff: [-4, 0, 0], hn: 'open', hf: 'open' },
     front: (F, g, p, T) => F.part((L) => {
+      for(let j=0;j<3;j++){
+        const a=T(g.at(14-j*2,-4));
+        bar(L,a,add(a,[-4-j,-4+j]),2.4,B,3);
+        dot(L,a,SO[3]);
+      }
       const lo = T(g.at(1, 0)); ribbon(L, [add(lo, [0, -1]), [lo[0] - (p.sway || 0) * 0.6 - 1, lo[1] + 6]], [8.5, 7], (s, u, x) => (u > 4.6 && hash(x, 9) > 0.45 ? 0 : ((u + s * 2) % 3 < 0.8 ? ZOMBIE.shroud[1] : tone(ZOMBIE.shroud, 0.55 - s * 0.25))), { flat: true });
       const c = T(add(g.neck, g.u2, -0.6)); L.ellipse(c[0], c[1], 3.2, 1.6, (x, y, u, v) => (v < -0.2 ? RU[3] : RU[1])); dot(L, [c[0] + 1, c[1] - 1], RU[4]);
       if (p.chain !== 0) { const a = [c[0] - 2, c[1] + 1]; for (let i = 0; i < 4; i++) dot(L, [a[0] - i * 0.6 + (p.sway || 0) * 0.3 * i, a[1] + i * 2], i & 1 ? IR[3] : IR[4], 1, 2); }
@@ -467,7 +484,15 @@ KINDS.bonearcher = {
       for (let i = 0; i < 3; i++) { const q = add(add(a, u, 1 + i * 0.6), perp(u), -1.5 + i * 1.5), e = add(q, rot(u, -8 + i * 8), 4); bar(L, q, e, 1, WD, 4); dot(L, e, i === 1 ? ENV.carpet[3] : FD.parch[4], 1, 2); }
     }, { sep: INK }),
     front: (F, g, p, T) => F.part((L) => { const a = g.at(16.6, -1.5), b = add(g.at(15, -5), [-(p.sway || 0) * 0.4, 5]); ribbon(L, [T(a), T(g.at(14, -4.5)), T(b)], [6, 6.5, 4], (s, u, x) => (u > 9 && hash(x, 7) > 0.5 ? 0 : tone(ZOMBIE.hose, 0.5 - s * 0.3)), { flat: true }); }, { sep: ZOMBIE.hose[0] }),
-    helm: (F, g, p, T) => F.part((L) => { const h = HELM.hood; stamp(L, spr(h.g, HPAL, 'hood'), h.at, T(g.head)); }, { sep: INK }),
+    helm: (F, g, p, T) => F.part((L) => { const h = HELM.hood; stamp(L, spr(h.g, HPAL, 'hood'), h.at, T(g.head));
+      const a=T(g.head);
+      for(let j=0;j<3;j++){
+        const q=add(a,[-3-j,-6+j*3]);
+        bar(L,q,add(q,[-3-j,4+(j%2)*5]),3.4,ZOMBIE.shroud,1+j%2);
+        bar(L,q,add(q,[-2-j,3+(j%2)*4]),1.2,ZOMBIE.shroud,3);
+      }
+      const x=Math.round(a[0]),y=Math.round(a[1]);
+      for(let i=-4;i<=5;i++)L.px(x+i,y-9+Math.round(i*i*.09),GD[3]);L.rect(x-3,y-9,3,3,GD[3]);L.px(x-2,y-8,GD[1]); }, { sep: INK }),
     held: (L, g, p, T, near) => { if (p.aim === undefined || p.aim === null) return; const u = dir(p.aim); const nk = p.draw > 0.05 ? T(p.nockAt) : null; if (!near) bow(L, T(p.bowAt), u, nk, 'stave'); else { bow(L, T(p.bowAt), u, nk, 'string'); if (p.nocked) arrow(L, T(p.nockAt), u, 15); } },
   },
   anims(k) {

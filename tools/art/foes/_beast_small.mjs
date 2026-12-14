@@ -16,9 +16,9 @@ const RAT_SHUT = pad(['', '..3445', '.34455e4', '.3344554p', '..33444t', '...33'
 const RAT_EARS = { up: { at: [1, 0], g: ['.pp', 'pqp'] }, back: { at: [0, 0], g: ['', 'pp', '.pq'] } };
 const ratHead = headSet({ shut: RAT_SHUT, jaws: { hinge: [4, 3], slope: 0.4, wide: 0.6, ut: [6], lt: [7] }, ears: RAT_EARS, pivot: [2, 2], max: 0.9, step: 0.25, pal: headPal(P.rat, [P.ember[3], P.ember[5]], { p: P.pink[3], q: P.pink[1] }) });
 // the rat alone (not the rats of the rat king): a bead of an eye with a glint, a pale rim along the lit line of its back
-const RAT_LIT = RAT_SHUT.map((r, y) => (y === 2 ? r.replace('5e', 'eg') : r)), RAT_RIM = P.gill[3];
+const RAT_LIT = pad(['','','..2344','..344554','.23411eg4','.23445554p','..233344t','...1233'],11), RAT_RIM = P.gill[3];
 const ratPalLit = (p) => ({ ...headPal(P.rat, [P.ember[3], P.ember[4]], { p: P.pink[3], q: P.pink[1] })(p), g: (p.eye ?? 1) <= 0.5 ? P.rat[1] : P.mercury[6] });
-const ratHeadLit = headSet({ shut: RAT_LIT, jaws: { hinge: [4, 3], slope: 0.4, wide: 0.6, ut: [6], lt: [7] }, ears: RAT_EARS, pivot: [2, 2], max: 0.9, step: 0.25, pal: ratPalLit });
+const ratHeadLit = headSet({ shut: RAT_LIT, jaws: { hinge:[4,5],slope:.4,wide:.6,ut:[6],lt:[7] }, ears:{up:{at:[0,0],g:['.111.','1ppp1','1pqq1','.121.']},back:{at:[0,1],g:['1111','1ppq1','.121']}},pivot:[2,4],max:.9,step:.25,pal:ratPalLit });
 const pinkFoot = (L, T, g, K) => { const q = T(g.pad), d = dv(g.toe); line(L, add(q, [0, -1]), add(add(q, [0, -1]), d, 2.2), P.pink[g.far ? 2 : 4], 1.6); };
 export const rat = {
   size: [72, 48, 36, 38], R: P.rat, tone: 3, furW: 4, furA: 0.04, len: 8, rest: [4, -5],
@@ -31,7 +31,19 @@ export const rat = {
   mark: (t, s, u, v) => (v < 1.3 && t > 0.02 && t < 1.08 ? RAT_RIM : 0),
   base: { hip: [-4, -5.4], sp: 0, arch: 1.2, nk: 4, hd: -8, jaw: 0, ear: 0, eye: 1, tl: 0, sw: 0, br: 0, fn: [4.5, 0, 0], ff: [3, 0, 0], bn: [-5, 0, 0], bf: [-3.6, 0, 0] },
 };
-rat.draw = (F, p) => quadruped(F, p, rat);
+// Separate profile so the rats in the King's knot keep their old anatomy.
+const larder={...rat,prof:[[-.25,2,2],[0,4.4,3.5],[.4,5.1,3.7],[.8,3.8,3.1],[1.2,2.2,2.1]],
+ tail:{...rat.tail,len:18,curl:15,wave:23},
+ mark:(t,s,u,v)=>v<1.2?P.rat[5]:s>.42?P.pink[2]:t<.33&&s<0?P.rat[2]:0};
+// The rump tangent wraps at steep pitches. Keep the lifted tail in world space.
+const raisedRat={...larder,tail:null,under(F,J,p){
+  F.part((L,T)=>{
+    const curl=Math.min(1,p.sp/60),q=J.Q(0);
+    const points=[q,add(q,[-6,2]),add(q,[-11,3]),add(q,[-15,1]),add(q,[-15+3*curl,-2]),add(q,[-11,-2])];
+    for(let i=1;i<points.length;i++)line(L,T(points[i-1]),T(points[i]),P.pink[i<3?3:4],i<3?2:1);
+  });
+}};
+rat.draw = (F,p) => quadruped(F,p.tl===30?{...p,nk:18,fn:[8,0,0]}:p,p.sp>25&&p.sp<90?raisedRat:larder);
 // up on its haunches, forepaws at its chest
 const ratUp = { hip: [-4, -5], sp: 52, arch: 1.6, nk: 40, hd: 10, fn: [3, -7.5, 0.7], ff: [2, -6.5, 0.7], bn: [-3, 0, 0], bf: [-1.8, 0, 0], tl: -50, tc: 40 };
 {

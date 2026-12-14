@@ -196,36 +196,36 @@ const HEADS = {
   // underside, steel-grey with rust blooming up from the brim, one glint.
   guard: {
     level: { at: [5, 11], g: `
-      ....iIfffFfi...
-      ...iIIfFWWFfi..
-      ...iIIffFFffi..
-      ...ivwIffffvi..
-      IfFFFFFFFwFFFFf
-      .luviiilliivul.
-      ...bc1kkkk23...
-      ...bc12kok34...
-      ...bdM234k4k...
+      ..viIIFWWFFi...
+      ..viIFFFWWFFi..
+      .viIIffFWWFfIi.
+      .iivwwvfwfwvii.
+      IfFFFi.FFwFFf..
+      .luvi..lliivu..
+      ..ibc1kkkk23...
+      ..iIc12kok34...
+      ..iIdM234k4k...
       ...cdM23tTtT...
       ...bcdMkkkk....
       ....bc1MtTt....
       .....b1223.....` },
     shut: { at: [5, 10], g: `
-      ....iIfffFfi...
-      ...iIIfFWWFfi..
-      ...iIIffFFffi..
-      ...ivwIffffvi..
-      IfFFFFFFFwFFFFf
-      .luviiilliivul.
-      ...bc1kkkk23...
-      ...bc12kok34...
-      ...bdM234k4k...
+      ..viIIFWWFFi...
+      ..viIFFFWWFFi..
+      .viIIffFWWFfIi.
+      .iivwwvfwfwvii.
+      IfFFFi.FFwFFf..
+      .luvi..lliivu..
+      ..ibc1kkkk23...
+      ..iIc12kok34...
+      ..iIdM234k4k...
       ...cdM23tTtT...
       ...bcdMktTt....
       ....bc1223.....` },
     hang: { at: [5, 11], g: `
       .....iIfffFi....
       ....iIIfFWWFi...
-      ...iIIffFFffi...
+      .viIIffFWWFfIi..
       IfFivIIfffvwi...
       .lIfFFFvwIfffi..
       ...liIfFFFFFFFFf
@@ -273,12 +273,12 @@ HEADS.mourner.shut = { at: HEADS.mourner.level.at, g: HEADS.mourner.level.g.repl
 // the helm on its own, for when it leaves the head: sitting on its brim, and tipped as it rolls
 const HELM = {
   up: { at: [7, 5], g: `
-      ....iIfffFfi...
-      ...iIIfFWWFfi..
-      ...iIIffFFffi..
-      ...ivwIffffvi..
-      IfFFFFFFFwFFFFf
-      .luviiilliivul.` },
+      ..viIIFWWFFi...
+      ..viIFFFWWFFi..
+      .viIIffFWWFfIi.
+      .iivwwvfwfwvii.
+      IfFFFi.FFwFFf..
+      .luvi..lliivu..` },
   tip: { at: [7, 5], g: `
       ...iIffFi......
       ..iIfFWWFi...Ff
@@ -518,7 +518,13 @@ function drawTorso(L, kind, at, o = {}) {
     const a = at(4.5, 3.6), b = [a[0] - sw * 0.9 + 0.5, a[1] + 12]; ribbon(L, [a, b], [5.4, 4.6], (s, u, x, y) => (u > 9.5 && hash(x, 7) > 0.45 ? 0 : s < -0.55 ? Z.tabard[0] : tone(Z.tabard, 0.5 + s * 0.3 - (u > 8 ? 0.2 : 0))), { flat: true });
   }
 }
-const spaulder = (L, c) => { L.ellipse(c[0], c[1], 4.4, 3.8, (x, y, u, v) => (v > 0.55 ? Z.rust[1] : Z.rust[clamp(Math.round(2.4 + u * 0.9 - v * 1.6), 1, 4)])); L.px(c[0] + 1, c[1] - 2, ENV.iron[5]); };
+const spaulder = (L, c) => {
+  for(let j=0;j<3;j++){
+    const a=add(c,[-3-j*2,j]),b=add(a,[-3,8+j*2]);
+    seg(L,c,a,6,5,Z.shroud);
+    seg(L,a,b,5,1,Z.shroud);
+  }
+  L.ellipse(c[0], c[1], 4.4, 3.8, (x, y, u, v) => (v > 0.55 ? Z.rust[1] : Z.rust[clamp(Math.round(2.4 + u * 0.9 - v * 1.6), 1, 4)])); L.px(c[0] + 1, c[1] - 2, ENV.iron[5]); };
 const arrows = (L, at, lean) => { for (const [u, a, n] of [[17, -50, 14], [12, -70, 12]]) { const A = at(u, -4.5), e = dir(180 + a - lean), B = add(A, e, n); L.line(A[0], A[1], B[0], B[1], ENV.wood[4]); const w = unit(A, B), nn = [-w[1], w[0]]; for (let i = 0; i < 4; i++) for (const s of [-1, 1]) L.px(B[0] - w[0] * i + nn[0] * s, B[1] - w[1] * i + nn[1] * s, Z.bone[i === 1 ? 3 : 2]); } };
 
 // ------------------------------------------------------------------------------------------------ the figure
@@ -570,7 +576,24 @@ export function drawZombie(kind, pose, o = {}) {
     F.part((L) => { const c = T(add(g.hip, g.u1, 2.5)), w = k.tw[0] / 2; L.ellipse(c[0], c[1], w, 2.2, (x, y, u, v) => (v < -0.1 ? (Math.abs(u) < 0.7 ? BL[3] : BL[2]) : Z.rot[0])); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 4, 2, 4, Z.bone[2]); L.px(Math.round(c[0]), Math.round(c[1]) - 5, Z.bone[3]); L.px(Math.round(c[0]) - 1, Math.round(c[1]) - 3, Z.bone[1]); }, { sep: sepC });
   } else {
     F.part((L) => drawTorso(L, kind, at, { sw, occ: (x, y) => F.img.a(x, y) }), { sep: sepC, sepAll: true });
+    if(kind==='guard')F.part(L=>{
+      for(let j=0;j<4;j++){
+        const h=14-j*2.4;
+        seg(L,at(h,-1),at(h-1.8,5),3,2.8,Z.boot);
+        seg(L,at(h,-1),at(h-1,4.6),1.5,1.3,Z.bone);
+      }
+    });
     // The Mourner wears the brass wake chain. The Gravewalker's split coat exposes a rib cage.
+    if(kind==='guard')F.part(L=>{
+      // Corroded mail, brass baldric and the split breastplate.
+      for(let j=0;j<4;j++){
+        const h=15-j*2.5;
+        seg(L,at(h,-4),at(h-1,4),2.5,2,Z.rust,-.08);
+      }
+      seg(L,at(17,4),at(4,-4),3,2.5,Z.boot);
+      const [x,y]=at(11,0).map(Math.round);
+      L.rect(x-1,y-1,3,3,Z.rust[4]);L.px(x,y,Z.rust[1]);
+    });
     if(kind!=='guard')F.part(L=>{
       if(kind==='mourner'){
         for(const side of [-1,1]){
