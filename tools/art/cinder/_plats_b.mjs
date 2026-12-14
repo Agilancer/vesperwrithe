@@ -59,7 +59,7 @@ export function partB() {
   }));
   // 17. the crest of an ash drift: a soft dune, its foot a long scallop, ripples running along it
   K.push(mk('cip_ash_crest', 'Ash-drift crest with a scalloped foot', 21, OLD, (img, n, W, T) => {
-    for (let x = 0; x < W; x++) { const depth = 14 + 2 * Math.round(1.2 * Math.sin((x / 16) * Math.PI * 2 + 0.5));
+    for (let x = 0; x < W; x++) { const depth = 15 + (x % 16 < 8 ? 0 : 1);
       for (let y = 0; y <= depth; y++) { const rip = (y + Math.round(1.4 * Math.sin((x / 16) * Math.PI * 2 + y * 0.3))) % 6; let t = y === 0 ? 3.6 : y === 1 ? 3.2 : 2.6 + (rip === 0 ? 0.4 : rip === 5 ? -0.4 : 0) - (y > depth - 3 ? 0.6 : 0); img.px(x, y, idx(ST, t)); } }
   }));
   // 18. a scorched oak workbench: a thick top knife-scored and burnt black in patches, an apron board, two stout legs shod in iron, a stretcher
