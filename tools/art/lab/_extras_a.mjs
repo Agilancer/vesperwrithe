@@ -43,14 +43,15 @@ const tileCrack = (img) => {
   const p = crack(img, 1, 9, 33, 4, 4, IR[0], { seg: 4, wob: 1.6 }); crack(img, p[3][0], p[3][1], 20, 11, 7, IR[0], { seg: 3, wob: 1.2 }); crack(img, p[6][0], p[6][1], 27, 0, 9, IR[0], { seg: 3, wob: 1.2 });
   for (let y = 0; y < 12; y++) for (let x = 0; x < 34; x++) if (img.get(x, y) === IR[0] && !img.a(x, y - 1) && !img.a(x + 1, y)) img.px(x + 1, y - 1, ST[3]); };
 const cartDrag = (img) => {
-  for (const [y, off] of [[2, 0], [6, 5]]) for (let x = 0; x < 52; x++) { const g = ((x + off) % 22) < 15; if (!g) continue; img.px(x, y, ST[3]); img.px(x, y + 1, ER[0]); img.px(x, y + 2, ER[1]); }
-  for (const [x, w] of [[6, 7], [20, 5], [33, 8]]) for (let i = 0; i < w; i++) img.px(x + i, 9, ER[2]); };
+  for (const y of [1, 6]) for (let x = 0; x < 52; x++) { const e = Math.min(x, 51 - x), th = e < 3 ? 1 : 2, dy = x > 26 ? 0 : 0; img.px(x, y + dy, ST[4]); img.px(x, y + 1, ER[0]); if (th > 1) img.px(x, y + 2, ER[1]); }
+  for (const x of [10, 11, 12, 30, 31, 32, 41, 42]) img.px(x, 4, ER[2]);   // loose grit between the ruts
+  for (let x = 4; x < 48; x += 11) { img.px(x, 4, ST[3]); img.px(x + 1, 4, ST[3]); } };
 const foamStain = (img) => {
   for (const [x, y, r] of [[5, 5, 3], [10, 4, 2], [14, 6, 3], [9, 7, 2], [17, 4, 1.6], [3, 2, 1.5]]) for (let a = 0; a < 6.3; a += 0.25) { const X = Math.round(x + Math.cos(a) * r), Y = Math.round(y + Math.sin(a) * r * 0.8); img.px(X, Y, a > 4 && a < 5.8 ? ST[6] : ST[4]); }
   for (let x = 2; x < 19; x++) if (hash(x, 7) > 0.35) img.px(x, 8, ST[2]); };
 const bootPrints = (img) => {
-  blob(img, 22, 4.5, 21, 3.9, 3, (x, y, d, u, v) => img.px(x, y, d > 0.7 ? ST[2] : v < -0.3 ? ST[4] : ST[3]), 0.2);
-  for (const x of [5, 27]) { img.ellipse(x + 6, 4, 5, 2.2, ER[1]); img.ellipse(x - 1, 4, 2.6, 1.8, ER[1]); img.px(x + 3, 3, ST[2]); img.px(x + 5, 3, ST[2]); img.px(x + 7, 3, ST[2]); } };
+  blob(img, 22, 4.5, 21.5, 4, 3, (x, y, d, u, v) => img.px(x, y, d > 0.75 ? ST[3] : v < -0.3 ? ST[5] : ST[4]), 0.12);
+  for (const x of [4, 25]) { img.ellipse(x + 9, 4.5, 6, 2.8, DP[0]); img.ellipse(x, 4.5, 2.6, 2.3, DP[0]); for (const k of [8, 11, 14]) img.vline(x + k, 3, 6, ER[1]); } };
 const mercuryBeads = (img) => {
   img.ellipse(6, 5, 5.2, 1.7, (x, y, u, v) => (v < -0.2 && u > 0 ? MB[6] : v > 0.35 ? IR[3] : IR[5]));
   for (const [x, y, r] of [[13, 4, 1.7], [16, 5, 1.2], [11, 6, 1.1]]) img.ellipse(x, y, r + 0.3, r, (X, Y, u, v) => (v < -0.2 && u > -0.1 ? MB[6] : v > 0.4 ? IR[2] : IR[4]));

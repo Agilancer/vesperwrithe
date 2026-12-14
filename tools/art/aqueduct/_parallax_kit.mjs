@@ -111,3 +111,25 @@ export function cresset(T, x, y, o = {}) { const s = o.s ?? 1;
 // silhouette helper: a transparent canvas painted in one dark ramp tone with a one-step lighter upper-right rim
 export function rim(T, d = 1) { const src = new Uint32Array(T.d), A = (x, y) => (src[(((y % T.h) + T.h) % T.h) * W + (((x % W) + W) % W)] >>> 24) && y >= 0 && y < T.h;
   for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) { if (!(src[y * W + x] >>> 24)) continue; if (!A(x, y - 1) || !A(x + 1, y)) T.d[y * W + x] = lit(src[y * W + x], d); } }
+// ---- round things, lit from the right ---------------------------------------------------------------------------------
+const cyT = (u) => (u < 0.12 ? -1.6 : u < 0.3 ? -0.8 : u < 0.55 ? 0 : u < 0.75 ? 0.8 : u < 0.92 ? 1.5 : 0.6);
+// a vertical cylinder (column, barrel, pipe standing): x0..x1, y0..y1; o.joints = every n rows a darker seam
+export function cylV(T, x0, y0, x1, y1, R, b, o = {}) { const w = x1 - x0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = b + cyT((x - x0 + 0.5) / w); if (o.joints && (y - y0) % o.joints === 0) t -= 1.4; else if (o.joints && (y - y0) % o.joints === 1) t += 0.5; if (o.grain && hash(x, Math.floor(y / 4), 6) < 0.1) t -= 0.7; T.px(x, y, at(R, t)); } }
+// a horizontal cylinder (pipe, drum): lit on the upper edge
+export function cylH(T, x0, y0, x1, y1, R, b, o = {}) { const h = y1 - y0;
+  for (let y = y0; y < y1; y++) { const u = 1 - (y - y0 + 0.5) / h; for (let x = x0; x < x1; x++) { let t = b + cyT(u); if (o.joints && (x - x0) % o.joints === 0) t -= 1.4; else if (o.joints && (x - x0) % o.joints === 1) t += 0.5; T.px(x, y, at(R, t)); } } }
+// a flange (a wider ring) round a pipe: horizontal pipe at x, vertical extent y0..y1
+export const flangeV = (T, x, y0, y1, R = Ir, b = 3) => { for (let y = y0; y < y1; y++) { T.px(x, y, at(R, b - 1)); T.px(x + 1, y, at(R, b + 0.4)); T.px(x + 2, y, at(R, b + 1.4)); } };
+export const flangeH = (T, y, x0, x1, R = Ir, b = 3) => { for (let x = x0; x < x1; x++) { T.px(x, y, at(R, b + 1.4)); T.px(x, y + 1, at(R, b + 0.2)); T.px(x, y + 2, at(R, b - 1)); } };
+// a lit rectangle of stone in 3 tones (a plinth, a pier face)
+export function slab(T, x0, y0, x1, y1, b = 3.4, R = St) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(R, y === y0 ? b + 1.6 : x === x1 - 1 ? b + 1 : y === y1 - 1 ? b - 1.4 : x === x0 ? b - 0.8 : b)); }
+// copy of the canvas (for arch holes that show what is behind)
+export const clone = (T) => { const c = new Tx(T.h); c.d.set(T.d); return c; };
+// the wet stone quay a strip stands on: flags with a worn lit lip and a dark seam
+export function quay(T, y0, h = 12) { for (let y = y0; y < y0 + h; y++) for (let x = 0; x < W; x++) { const r = y - y0; let t = r === 0 ? 5 : r === 1 ? 4 : 3.2 - r * 0.12; const k = Math.floor((x + (r < 6 ? 0 : 20)) / 40), seam = (x + (r < 6 ? 0 : 20)) % 40;
+  if (r === 6) t = 2; else if (seam === 0 && r !== 0) t = 1.6; else if (hash(k, r < 6 ? 0 : 1, 3) < 0.2) t -= 0.7; T.px(x, y, at(St, t)); } }
+// a cornice / coping: a lit top course, a shadowed band under it
+export function coping(T, y, h = 8) { for (let j = 0; j < h; j++) for (let x = 0; x < W; x++) { const t = j === 0 ? 5.4 : j < h - 3 ? 4 : j === h - 3 ? 2.6 : 1.4; T.px(x, y + j, at(St, t - (x % 64 === 0 ? 1 : 0))); } }
+// a window-like void fill: dark gradient with a pale far light low down (o.light = [x, y, r])
+export const voidFill = (b0 = 0.4, b1 = 1.6, y0 = 0, y1 = 200) => (x, y) => at(St, b0 + (b1 - b0) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))));

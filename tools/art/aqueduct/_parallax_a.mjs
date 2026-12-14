@@ -1,12 +1,5 @@
 // Aqueduct parallax, part A: arcades, sluice wall, weir, cistern, pump room.
-import { Tx, at, lit, pool, shade, hash, W, bricks, bayer, E, St, Dp, Ic, Wt, Mi, Gl, Gr, Lf, Wx, Mb, Ir, Wd, Bk, Bz, Vd, Fl, Mo, Rs, Ea, vn, ashlar, tide, moss, lime, weep, archHole, water, reflect, thread, shaft, reed, reedClump, band, timber, bolt, rust, walk, fillAll, gradient, cresset } from './_parallax_kit.mjs';
-
-const clone = (T) => { const c = new Tx(T.h); c.d.set(T.d); return c; };
-// the wet stone quay a strip stands on: flags with a worn lit lip and a dark seam; h rows from y0
-function quay(T, y0, h = 12) { for (let y = y0; y < y0 + h; y++) for (let x = 0; x < W; x++) { const r = y - y0; let t = r === 0 ? 5 : r === 1 ? 4 : 3.2 - r * 0.12; const k = Math.floor((x + (r < 6 ? 0 : 20)) / 40), seam = (x + (r < 6 ? 0 : 20)) % 40;
-  if (r === 6) t = 2; else if (seam === 0 && r !== 0) t = 1.6; else if (hash(k, r < 6 ? 0 : 1, 3) < 0.2) t -= 0.7; T.px(x, y, at(St, t)); } }
-// a cornice/coping: a lit top course, a shadowed band under it
-function coping(T, y, h = 8) { for (let j = 0; j < h; j++) for (let x = 0; x < W; x++) { const t = j === 0 ? 5.4 : j < h - 3 ? 4 : j === h - 3 ? 2.6 : 1.4; T.px(x, y + j, at(St, t - (x % 64 === 0 ? 1 : 0))); } }
+import { clone, quay, coping, cylV, cylH, flangeV, flangeH, slab, voidFill, Tx, at, lit, pool, shade, hash, W, bricks, bayer, E, St, Dp, Ic, Wt, Mi, Gl, Gr, Lf, Wx, Mb, Ir, Wd, Bk, Bz, Vd, Fl, Mo, Rs, Ea, vn, ashlar, tide, moss, lime, weep, archHole, water, reflect, thread, shaft, reed, reedClump, band, timber, bolt, rust, walk, fillAll, gradient, cresset } from './_parallax_kit.mjs';
 
 // 1: a round-arched arcade over the channel
 export function arcadeChannel() {

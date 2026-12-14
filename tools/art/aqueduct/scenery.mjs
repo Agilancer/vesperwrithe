@@ -1,2 +1,3 @@
-// The aqueduct library: the scenery group (see index.mjs). Skeleton only: no items built yet.
-export const ITEMS = [];
+// The Drowned Aqueduct's scenery: 80 hand-scale props (40 floor, 20 wall, 10 ceiling, 10 front-layer). Parts _scenery_a..h.
+import { ITEMS as A } from './_scenery_a.mjs';
+export const ITEMS = [...A];
