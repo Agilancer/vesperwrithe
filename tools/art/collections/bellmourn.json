@@ -21,5 +21,7 @@
   "family": "city",
   "surfaces": "ashlar slabs flags/stone brick/earth render boards/wood timber/bark staves/wood panels/wood roof/stone scales/earth cobbles/wood rubble/stone moss/stone curtain/teal grille/iron plate/iron glass/glass reeds/ragB slate/stone",
   "revision": "bronze-runoff",
-  "focus": "plate"
+  "focus": "plate",
+  "review": "bellmourn",
+  "detailPass": true
 }

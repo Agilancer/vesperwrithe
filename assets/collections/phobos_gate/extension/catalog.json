@@ -1,0 +1,3522 @@
+{
+ "area": "phobos_gate",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "watch-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "watch-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "watch-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "watch-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "watch-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "watch-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "watch-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "watch-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-dentil-l",
+    "m": "watch-dentil-m",
+    "c": "watch-dentil-c",
+    "a": "watch-dentil-a",
+    "r": "watch-dentil-r",
+    "s": "watch-dentil-s",
+    "l2": "watch-dentil-l2",
+    "r2": "watch-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-truss-l",
+    "m": "watch-truss-m",
+    "c": "watch-truss-c",
+    "a": "watch-truss-a",
+    "r": "watch-truss-r",
+    "s": "watch-truss-s",
+    "l2": "watch-truss-l2",
+    "r2": "watch-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-keystone-l",
+    "m": "watch-keystone-m",
+    "c": "watch-keystone-c",
+    "a": "watch-keystone-a",
+    "r": "watch-keystone-r",
+    "s": "watch-keystone-s",
+    "l2": "watch-keystone-l2",
+    "r2": "watch-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-slatted-l",
+    "m": "watch-slatted-m",
+    "c": "watch-slatted-c",
+    "a": "watch-slatted-a",
+    "r": "watch-slatted-r",
+    "s": "watch-slatted-s",
+    "l2": "watch-slatted-l2",
+    "r2": "watch-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-footbridge-l",
+    "m": "watch-footbridge-m",
+    "c": "watch-footbridge-c",
+    "a": "watch-footbridge-a",
+    "r": "watch-footbridge-r",
+    "s": "watch-footbridge-s",
+    "l2": "watch-footbridge-l2",
+    "r2": "watch-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-scallop-l",
+    "m": "watch-scallop-m",
+    "c": "watch-scallop-c",
+    "a": "watch-scallop-a",
+    "r": "watch-scallop-r",
+    "s": "watch-scallop-s",
+    "l2": "watch-scallop-l2",
+    "r2": "watch-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-staple-l",
+    "m": "watch-staple-m",
+    "c": "watch-staple-c",
+    "a": "watch-staple-a",
+    "r": "watch-staple-r",
+    "s": "watch-staple-s",
+    "l2": "watch-staple-l2",
+    "r2": "watch-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-architrave-l",
+    "m": "watch-architrave-m",
+    "c": "watch-architrave-c",
+    "a": "watch-architrave-a",
+    "r": "watch-architrave-r",
+    "s": "watch-architrave-s",
+    "l2": "watch-architrave-l2",
+    "r2": "watch-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-rail-l",
+    "m": "watch-rail-m",
+    "c": "watch-rail-c",
+    "a": "watch-rail-a",
+    "r": "watch-rail-r",
+    "s": "watch-rail-s",
+    "l2": "watch-rail-l2",
+    "r2": "watch-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-toothless-l",
+    "m": "watch-toothless-m",
+    "c": "watch-toothless-c",
+    "a": "watch-toothless-a",
+    "r": "watch-toothless-r",
+    "s": "watch-toothless-s",
+    "l2": "watch-toothless-l2",
+    "r2": "watch-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-corbel-l",
+    "m": "watch-corbel-m",
+    "c": "watch-corbel-c",
+    "a": "watch-corbel-a",
+    "r": "watch-corbel-r",
+    "s": "watch-corbel-s",
+    "l2": "watch-corbel-l2",
+    "r2": "watch-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "watch-vent-l",
+    "m": "watch-vent-m",
+    "c": "watch-vent-c",
+    "a": "watch-vent-a",
+    "r": "watch-vent-r",
+    "s": "watch-vent-s",
+    "l2": "watch-vent-l2",
+    "r2": "watch-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "watch-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-quarterfoil-l",
+    "m": "watch-quarterfoil-m",
+    "c": "watch-quarterfoil-c",
+    "a": "watch-quarterfoil-a",
+    "r": "watch-quarterfoil-r",
+    "s": "watch-quarterfoil-s",
+    "l2": "watch-quarterfoil-l2",
+    "r2": "watch-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "ledge",
+   "key": "watch-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-dovetail-l",
+    "m": "watch-dovetail-m",
+    "c": "watch-dovetail-c",
+    "a": "watch-dovetail-a",
+    "r": "watch-dovetail-r",
+    "s": "watch-dovetail-s",
+    "l2": "watch-dovetail-l2",
+    "r2": "watch-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "ledge",
+   "key": "watch-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-pendant-l",
+    "m": "watch-pendant-m",
+    "c": "watch-pendant-c",
+    "a": "watch-pendant-a",
+    "r": "watch-pendant-r",
+    "s": "watch-pendant-s",
+    "l2": "watch-pendant-l2",
+    "r2": "watch-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "ledge",
+   "key": "watch-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-coffer-l",
+    "m": "watch-coffer-m",
+    "c": "watch-coffer-c",
+    "a": "watch-coffer-a",
+    "r": "watch-coffer-r",
+    "s": "watch-coffer-s",
+    "l2": "watch-coffer-l2",
+    "r2": "watch-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "ledge",
+   "key": "watch-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-knot-l",
+    "m": "watch-knot-m",
+    "c": "watch-knot-c",
+    "a": "watch-knot-a",
+    "r": "watch-knot-r",
+    "s": "watch-knot-s",
+    "l2": "watch-knot-l2",
+    "r2": "watch-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "ledge",
+   "key": "watch-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-beam-l",
+    "m": "watch-beam-m",
+    "c": "watch-beam-c",
+    "a": "watch-beam-a",
+    "r": "watch-beam-r",
+    "s": "watch-beam-s",
+    "l2": "watch-beam-l2",
+    "r2": "watch-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "ledge",
+   "key": "watch-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-plinth-l",
+    "m": "watch-plinth-m",
+    "c": "watch-plinth-c",
+    "a": "watch-plinth-a",
+    "r": "watch-plinth-r",
+    "s": "watch-plinth-s",
+    "l2": "watch-plinth-l2",
+    "r2": "watch-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "ledge",
+   "key": "watch-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "watch-collar-l",
+    "m": "watch-collar-m",
+    "c": "watch-collar-c",
+    "a": "watch-collar-a",
+    "r": "watch-collar-r",
+    "s": "watch-collar-s",
+    "l2": "watch-collar-l2",
+    "r2": "watch-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "watch-link"
+  },
+  {
+   "group": "background",
+   "key": "watch-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "watch-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 270,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "watch-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 291,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "watch-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 278,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "watch-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 290,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "watch-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-swag",
+   "at": "floor",
+   "w": 103,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-steps",
+   "at": "floor",
+   "w": 95,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-sapling",
+   "at": "floor",
+   "w": 67,
+   "h": 90,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-rag",
+   "at": "ceiling",
+   "w": 46,
+   "h": 84,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-rubble",
+   "at": "floor",
+   "w": 110,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-braces",
+   "at": "floor",
+   "w": 74,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-forks",
+   "at": "floor",
+   "w": 95,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "watch-freight",
+   "at": "floor",
+   "w": 78,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-1",
+   "at": "wall",
+   "w": 23,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-2",
+   "at": "wall",
+   "w": 26,
+   "h": 69
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-3",
+   "at": "wall",
+   "w": 26,
+   "h": 64
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-4",
+   "at": "wall",
+   "w": 28,
+   "h": 63
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-5",
+   "at": "wall",
+   "w": 34,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-6",
+   "at": "wall",
+   "w": 33,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-7",
+   "at": "wall",
+   "w": 37,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-8",
+   "at": "wall",
+   "w": 37,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-9",
+   "at": "wall",
+   "w": 20,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-10",
+   "at": "wall",
+   "w": 29,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-11",
+   "at": "wall",
+   "w": 34,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-12",
+   "at": "wall",
+   "w": 35,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-13",
+   "at": "wall",
+   "w": 25,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-14",
+   "at": "wall",
+   "w": 32,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-15",
+   "at": "wall",
+   "w": 41,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-16",
+   "at": "wall",
+   "w": 37,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-17",
+   "at": "wall",
+   "w": 25,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-18",
+   "at": "wall",
+   "w": 31,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-19",
+   "at": "wall",
+   "w": 42,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-20",
+   "at": "wall",
+   "w": 43,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-21",
+   "at": "wall",
+   "w": 19,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "watch-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "watch-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "watch-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "watch-column-2",
+   "at": "floor",
+   "w": 44,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "watch-column-3",
+   "at": "floor",
+   "w": 36,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "watch-column-4",
+   "at": "floor",
+   "w": 40,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "watch-column-5",
+   "at": "floor",
+   "w": 36,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "watch-column-6",
+   "at": "floor",
+   "w": 40,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "watch-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "watch-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "watch-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "watch-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "watch-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "watch-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "watch-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "watch-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-ridge-near": {
+    "x": 0,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-colonnade-near": {
+    "x": 513,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-upperworks-near": {
+    "x": 1026,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-spans-near": {
+    "x": 0,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-clerestory-near": {
+    "x": 513,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rampart-near": {
+    "x": 1026,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-orchard-near": {
+    "x": 0,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-overhang-near": {
+    "x": 513,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-procession-near": {
+    "x": 1026,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-skyline-ruin-near": {
+    "x": 0,
+    "y": 967,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-basket-bond": {
+    "x": 753,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-broken-course": {
+    "x": 882,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-check-inlay": {
+    "x": 1011,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarry-split": {
+    "x": 1140,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-tongue-groove": {
+    "x": 1269,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-hooked-slate": {
+    "x": 1398,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-fan-brick": {
+    "x": 1527,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-square-coffer": {
+    "x": 1656,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-fishbone": {
+    "x": 1785,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rib-vault": {
+    "x": 1914,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-tesserae": {
+    "x": 0,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-boss-plate": {
+    "x": 129,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rope-lath": {
+    "x": 258,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-fluted-facing": {
+    "x": 387,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-chip-bed": {
+    "x": 516,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-seal-course": {
+    "x": 645,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-link": {
+    "x": 1981,
+    "y": 1364,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-l": {
+    "x": 395,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-m": {
+    "x": 412,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-c": {
+    "x": 429,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-a": {
+    "x": 446,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-r": {
+    "x": 463,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-s": {
+    "x": 480,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-l2": {
+    "x": 497,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dentil-r2": {
+    "x": 514,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-l": {
+    "x": 531,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-m": {
+    "x": 548,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-c": {
+    "x": 565,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-a": {
+    "x": 582,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-r": {
+    "x": 599,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-s": {
+    "x": 616,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-l2": {
+    "x": 633,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-truss-r2": {
+    "x": 650,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-l": {
+    "x": 667,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-m": {
+    "x": 684,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-c": {
+    "x": 701,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-a": {
+    "x": 718,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-r": {
+    "x": 735,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-s": {
+    "x": 752,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-l2": {
+    "x": 769,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-keystone-r2": {
+    "x": 786,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-l": {
+    "x": 803,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-m": {
+    "x": 820,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-c": {
+    "x": 837,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-a": {
+    "x": 854,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-r": {
+    "x": 871,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-s": {
+    "x": 888,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-l2": {
+    "x": 905,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-slatted-r2": {
+    "x": 922,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-l": {
+    "x": 939,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-m": {
+    "x": 956,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-c": {
+    "x": 973,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-a": {
+    "x": 990,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-r": {
+    "x": 1007,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-s": {
+    "x": 1024,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-l2": {
+    "x": 1041,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-footbridge-r2": {
+    "x": 1058,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-l": {
+    "x": 1075,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-m": {
+    "x": 1092,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-c": {
+    "x": 1109,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-a": {
+    "x": 1126,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-r": {
+    "x": 1143,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-s": {
+    "x": 1160,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-l2": {
+    "x": 1177,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-scallop-r2": {
+    "x": 1194,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-l": {
+    "x": 1211,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-m": {
+    "x": 1228,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-c": {
+    "x": 1245,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-a": {
+    "x": 1262,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-r": {
+    "x": 1279,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-s": {
+    "x": 1296,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-l2": {
+    "x": 1313,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-staple-r2": {
+    "x": 1330,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-l": {
+    "x": 1347,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-m": {
+    "x": 1364,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-c": {
+    "x": 1381,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-a": {
+    "x": 1398,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-r": {
+    "x": 1415,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-s": {
+    "x": 1432,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-l2": {
+    "x": 1449,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-architrave-r2": {
+    "x": 1466,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-l": {
+    "x": 1483,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-m": {
+    "x": 1500,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-c": {
+    "x": 1517,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-a": {
+    "x": 1534,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-r": {
+    "x": 1551,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-s": {
+    "x": 1568,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-l2": {
+    "x": 1585,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-rail-r2": {
+    "x": 1602,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-l": {
+    "x": 1619,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-m": {
+    "x": 1636,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-c": {
+    "x": 1653,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-a": {
+    "x": 1670,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-r": {
+    "x": 1687,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-s": {
+    "x": 1704,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-l2": {
+    "x": 1721,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-toothless-r2": {
+    "x": 1738,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-l": {
+    "x": 1755,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-m": {
+    "x": 1772,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-c": {
+    "x": 1789,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-a": {
+    "x": 1806,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-r": {
+    "x": 1823,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-s": {
+    "x": 1840,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-l2": {
+    "x": 1857,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-corbel-r2": {
+    "x": 1874,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-l": {
+    "x": 1891,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-m": {
+    "x": 1908,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-c": {
+    "x": 1925,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-a": {
+    "x": 1942,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-r": {
+    "x": 1959,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-s": {
+    "x": 1976,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-l2": {
+    "x": 1993,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-vent-r2": {
+    "x": 2010,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-l": {
+    "x": 2027,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-m": {
+    "x": 0,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-c": {
+    "x": 17,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-a": {
+    "x": 34,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-r": {
+    "x": 51,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-s": {
+    "x": 68,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-l2": {
+    "x": 85,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-quarterfoil-r2": {
+    "x": 102,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-l": {
+    "x": 119,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-m": {
+    "x": 136,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-c": {
+    "x": 153,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-a": {
+    "x": 170,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-r": {
+    "x": 187,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-s": {
+    "x": 204,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-l2": {
+    "x": 221,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-dovetail-r2": {
+    "x": 238,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-l": {
+    "x": 255,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-m": {
+    "x": 272,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-c": {
+    "x": 289,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-a": {
+    "x": 306,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-r": {
+    "x": 323,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-s": {
+    "x": 340,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-l2": {
+    "x": 357,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-pendant-r2": {
+    "x": 374,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-l": {
+    "x": 391,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-m": {
+    "x": 408,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-c": {
+    "x": 425,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-a": {
+    "x": 442,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-r": {
+    "x": 459,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-s": {
+    "x": 476,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-l2": {
+    "x": 493,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-coffer-r2": {
+    "x": 510,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-l": {
+    "x": 527,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-m": {
+    "x": 544,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-c": {
+    "x": 561,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-a": {
+    "x": 578,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-r": {
+    "x": 595,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-s": {
+    "x": 612,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-l2": {
+    "x": 629,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-knot-r2": {
+    "x": 646,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-l": {
+    "x": 663,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-m": {
+    "x": 680,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-c": {
+    "x": 697,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-a": {
+    "x": 714,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-r": {
+    "x": 731,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-s": {
+    "x": 748,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-l2": {
+    "x": 765,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-beam-r2": {
+    "x": 782,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-l": {
+    "x": 799,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-m": {
+    "x": 816,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-c": {
+    "x": 833,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-a": {
+    "x": 850,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-r": {
+    "x": 867,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-s": {
+    "x": 884,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-l2": {
+    "x": 901,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-plinth-r2": {
+    "x": 918,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-l": {
+    "x": 935,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-m": {
+    "x": 952,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-c": {
+    "x": 969,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-a": {
+    "x": 986,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-r": {
+    "x": 1003,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-s": {
+    "x": 1020,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-l2": {
+    "x": 1037,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-collar-r2": {
+    "x": 1054,
+    "y": 1364,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "watch-belfry": {
+    "x": 1172,
+    "y": 0,
+    "w": 218,
+    "h": 266,
+    "ox": 109,
+    "oy": 266
+   },
+   "watch-stepped-bays": {
+    "x": 867,
+    "y": 0,
+    "w": 304,
+    "h": 270,
+    "ox": 152,
+    "oy": 270
+   },
+   "watch-triple-court": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 291,
+    "ox": 169,
+    "oy": 291
+   },
+   "watch-service-gallery": {
+    "x": 594,
+    "y": 0,
+    "w": 272,
+    "h": 278,
+    "ox": 136,
+    "oy": 278
+   },
+   "watch-high-seal": {
+    "x": 339,
+    "y": 0,
+    "w": 254,
+    "h": 290,
+    "ox": 127,
+    "oy": 290
+   },
+   "watch-pier": {
+    "x": 591,
+    "y": 967,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "watch-swag": {
+    "x": 1764,
+    "y": 1192,
+    "w": 103,
+    "h": 53,
+    "ox": 51,
+    "oy": 53
+   },
+   "watch-steps": {
+    "x": 1892,
+    "y": 1192,
+    "w": 95,
+    "h": 43,
+    "ox": 47,
+    "oy": 43
+   },
+   "watch-sapling": {
+    "x": 1141,
+    "y": 1192,
+    "w": 67,
+    "h": 90,
+    "ox": 33,
+    "oy": 90
+   },
+   "watch-drops": {
+    "x": 1027,
+    "y": 1192,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "watch-rag": {
+    "x": 1258,
+    "y": 1192,
+    "w": 46,
+    "h": 84,
+    "ox": 23,
+    "oy": 0
+   },
+   "watch-rubble": {
+    "x": 186,
+    "y": 1321,
+    "w": 110,
+    "h": 28,
+    "ox": 55,
+    "oy": 28
+   },
+   "watch-braces": {
+    "x": 856,
+    "y": 1192,
+    "w": 74,
+    "h": 97,
+    "ox": 37,
+    "oy": 97
+   },
+   "watch-forks": {
+    "x": 931,
+    "y": 1192,
+    "w": 95,
+    "h": 96,
+    "ox": 47,
+    "oy": 96
+   },
+   "watch-freight": {
+    "x": 0,
+    "y": 1321,
+    "w": 78,
+    "h": 42,
+    "ox": 39,
+    "oy": 42
+   },
+   "watch-decal-1": {
+    "x": 1868,
+    "y": 1192,
+    "w": 23,
+    "h": 47,
+    "ox": 11,
+    "oy": 23
+   },
+   "watch-decal-2": {
+    "x": 1305,
+    "y": 1192,
+    "w": 26,
+    "h": 69,
+    "ox": 13,
+    "oy": 34
+   },
+   "watch-decal-3": {
+    "x": 1332,
+    "y": 1192,
+    "w": 26,
+    "h": 64,
+    "ox": 13,
+    "oy": 32
+   },
+   "watch-decal-4": {
+    "x": 1618,
+    "y": 1192,
+    "w": 28,
+    "h": 63,
+    "ox": 14,
+    "oy": 31
+   },
+   "watch-decal-5": {
+    "x": 1655,
+    "y": 1364,
+    "w": 34,
+    "h": 17,
+    "ox": 17,
+    "oy": 8
+   },
+   "watch-decal-6": {
+    "x": 1315,
+    "y": 1364,
+    "w": 33,
+    "h": 21,
+    "ox": 16,
+    "oy": 10
+   },
+   "watch-decal-7": {
+    "x": 148,
+    "y": 1321,
+    "w": 37,
+    "h": 29,
+    "ox": 18,
+    "oy": 14
+   },
+   "watch-decal-8": {
+    "x": 79,
+    "y": 1321,
+    "w": 37,
+    "h": 35,
+    "ox": 18,
+    "oy": 17
+   },
+   "watch-decal-9": {
+    "x": 1391,
+    "y": 1364,
+    "w": 20,
+    "h": 19,
+    "ox": 10,
+    "oy": 9
+   },
+   "watch-decal-10": {
+    "x": 1509,
+    "y": 1364,
+    "w": 29,
+    "h": 18,
+    "ox": 14,
+    "oy": 9
+   },
+   "watch-decal-11": {
+    "x": 1115,
+    "y": 1364,
+    "w": 34,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "watch-decal-12": {
+    "x": 359,
+    "y": 1321,
+    "w": 35,
+    "h": 25,
+    "ox": 17,
+    "oy": 12
+   },
+   "watch-decal-13": {
+    "x": 1150,
+    "y": 1364,
+    "w": 25,
+    "h": 23,
+    "ox": 12,
+    "oy": 11
+   },
+   "watch-decal-14": {
+    "x": 297,
+    "y": 1321,
+    "w": 32,
+    "h": 28,
+    "ox": 16,
+    "oy": 14
+   },
+   "watch-decal-15": {
+    "x": 1349,
+    "y": 1364,
+    "w": 41,
+    "h": 21,
+    "ox": 20,
+    "oy": 10
+   },
+   "watch-decal-16": {
+    "x": 1176,
+    "y": 1364,
+    "w": 37,
+    "h": 23,
+    "ox": 18,
+    "oy": 11
+   },
+   "watch-decal-17": {
+    "x": 1214,
+    "y": 1364,
+    "w": 25,
+    "h": 23,
+    "ox": 12,
+    "oy": 11
+   },
+   "watch-decal-18": {
+    "x": 1240,
+    "y": 1364,
+    "w": 31,
+    "h": 22,
+    "ox": 15,
+    "oy": 11
+   },
+   "watch-decal-19": {
+    "x": 1272,
+    "y": 1364,
+    "w": 42,
+    "h": 22,
+    "ox": 21,
+    "oy": 11
+   },
+   "watch-decal-20": {
+    "x": 1071,
+    "y": 1364,
+    "w": 43,
+    "h": 24,
+    "ox": 21,
+    "oy": 12
+   },
+   "watch-decal-21": {
+    "x": 1986,
+    "y": 1364,
+    "w": 19,
+    "h": 16,
+    "ox": 9,
+    "oy": 8
+   },
+   "watch-decal-22": {
+    "x": 1539,
+    "y": 1364,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "watch-decal-23": {
+    "x": 330,
+    "y": 1321,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "watch-decal-24": {
+    "x": 117,
+    "y": 1321,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "watch-trim-1": {
+    "x": 582,
+    "y": 1389,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "watch-trim-2": {
+    "x": 485,
+    "y": 1389,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "watch-trim-3": {
+    "x": 194,
+    "y": 1389,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "watch-trim-4": {
+    "x": 1690,
+    "y": 1364,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "watch-trim-5": {
+    "x": 291,
+    "y": 1389,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "watch-trim-6": {
+    "x": 0,
+    "y": 1389,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "watch-trim-7": {
+    "x": 1787,
+    "y": 1364,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "watch-trim-8": {
+    "x": 1558,
+    "y": 1364,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "watch-trim-9": {
+    "x": 388,
+    "y": 1389,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "watch-trim-10": {
+    "x": 97,
+    "y": 1389,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "watch-trim-11": {
+    "x": 1884,
+    "y": 1364,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "watch-trim-12": {
+    "x": 1412,
+    "y": 1364,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "watch-column-1": {
+    "x": 1209,
+    "y": 1192,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "watch-column-2": {
+    "x": 811,
+    "y": 1192,
+    "w": 44,
+    "h": 101,
+    "ox": 22,
+    "oy": 101
+   },
+   "watch-column-3": {
+    "x": 774,
+    "y": 1192,
+    "w": 36,
+    "h": 116,
+    "ox": 18,
+    "oy": 116
+   },
+   "watch-column-4": {
+    "x": 712,
+    "y": 967,
+    "w": 40,
+    "h": 131,
+    "ox": 20,
+    "oy": 131
+   },
+   "watch-column-5": {
+    "x": 554,
+    "y": 967,
+    "w": 36,
+    "h": 146,
+    "ox": 18,
+    "oy": 146
+   },
+   "watch-column-6": {
+    "x": 513,
+    "y": 967,
+    "w": 40,
+    "h": 161,
+    "ox": 20,
+    "oy": 161
+   },
+   "watch-light-1": {
+    "x": 1647,
+    "y": 1192,
+    "w": 57,
+    "h": 60,
+    "ox": 28,
+    "oy": 30
+   },
+   "watch-light-2": {
+    "x": 1359,
+    "y": 1192,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "watch-light-3": {
+    "x": 1705,
+    "y": 1192,
+    "w": 58,
+    "h": 60,
+    "ox": 29,
+    "oy": 30
+   },
+   "watch-light-4": {
+    "x": 1416,
+    "y": 1192,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "watch-light-5": {
+    "x": 1474,
+    "y": 1192,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 32
+   },
+   "watch-light-6": {
+    "x": 1546,
+    "y": 1192,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}

@@ -1471,3 +1471,22 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **wharf** — ChatGPT review. Replaced overhead water streams with slung cables and cleats. Align the cargo hoist with the dock.
 * **tanners** — ChatGPT review. Stretched a shaped hide between laced uprights and grounded the masonry. Place the frame at wall height.
 * **magesrise** — ChatGPT review. Set a diamond rune across divided violet glass. Use the dimmer panes at depth.
+* **dukesrow** — ChatGPT review. Worked local heraldry into the central medallion. Keep the cloth clear of the floor.
+* **approach** — ChatGPT review. Replaced bright glass with dark stone and red mineral veins. Keep the masonry behind the standards.
+* **phobos_gate** — ChatGPT review. Added a barred gate with iron crossrails and cleared props from its threshold. Keep the opening visible.
+* **bellmourn** — ChatGPT review. Dimmed bright shelf squares and strapped cargo into the rack. Keep the bells above the cargo.
+* **road** — ChatGPT review. Added a timber waymarker and seated the lintel on three capped posts. Leave the crosspiece visible.
+* **hall** — ChatGPT review. Replaced the empty hoop with a rayed sun and central seal. Frame the central aisle with the dim variant.
+* **library** — ChatGPT review. Carried the bookcase sides to the floor and lowered distant gilt. Keep the uprights visible.
+* **woods1** — ChatGPT review. Added wheat ears along the bank and seated the lintel on capped posts. Keep the field edge open.
+* **woods2** — ChatGPT review. Spread broad oak crowns over forked trunks and stacked cut logs along alternating banks. Allow room for the canopy.
+* **woods3** — ChatGPT review. Lowered willow fronds toward a rippled waterline and planted reeds along the bank. Align ripples with the water.
+* **woods4** — ChatGPT review. Hung a loop beneath the braced crosspiece and stripped foliage from the forked trees. Leave space around the loop.
+* **woods5** — ChatGPT review. Broke up the dark grove with birch trunks and marked the walkable edge in jade. Keep the pale trunks behind the ledges.
+* **woods6** — ChatGPT review. Replaced green trim with ash and branched the bare thorns into hooked tips. Reserve ember accents for the fittings.
+* **woods_sett** — ChatGPT review. Built turf burrows with arched entrances and roots at the side posts. Keep openings clear of loose props.
+* **woods_crypt** — ChatGPT review. Recessed the skull into a grave marker and gave the crypt a stone lintel and pilasters. Use the dark branch layer in the distance.
+
+## ChatGPT collection extensions
+
+See the [collection handoff and area ledger](COLLECTIONS_EXTENSION.md) for the new strips, surfaces, platforms, backgrounds, scenery and extras. The ledger is updated with each area merge. These remain optional under assets/collections, separate from the area art libraries.

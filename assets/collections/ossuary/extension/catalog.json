@@ -1,0 +1,3522 @@
+{
+ "area": "ossuary",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "deathmask-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "deathmask-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "deathmask-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-dentil-l",
+    "m": "deathmask-dentil-m",
+    "c": "deathmask-dentil-c",
+    "a": "deathmask-dentil-a",
+    "r": "deathmask-dentil-r",
+    "s": "deathmask-dentil-s",
+    "l2": "deathmask-dentil-l2",
+    "r2": "deathmask-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-truss-l",
+    "m": "deathmask-truss-m",
+    "c": "deathmask-truss-c",
+    "a": "deathmask-truss-a",
+    "r": "deathmask-truss-r",
+    "s": "deathmask-truss-s",
+    "l2": "deathmask-truss-l2",
+    "r2": "deathmask-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-keystone-l",
+    "m": "deathmask-keystone-m",
+    "c": "deathmask-keystone-c",
+    "a": "deathmask-keystone-a",
+    "r": "deathmask-keystone-r",
+    "s": "deathmask-keystone-s",
+    "l2": "deathmask-keystone-l2",
+    "r2": "deathmask-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-slatted-l",
+    "m": "deathmask-slatted-m",
+    "c": "deathmask-slatted-c",
+    "a": "deathmask-slatted-a",
+    "r": "deathmask-slatted-r",
+    "s": "deathmask-slatted-s",
+    "l2": "deathmask-slatted-l2",
+    "r2": "deathmask-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-footbridge-l",
+    "m": "deathmask-footbridge-m",
+    "c": "deathmask-footbridge-c",
+    "a": "deathmask-footbridge-a",
+    "r": "deathmask-footbridge-r",
+    "s": "deathmask-footbridge-s",
+    "l2": "deathmask-footbridge-l2",
+    "r2": "deathmask-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-scallop-l",
+    "m": "deathmask-scallop-m",
+    "c": "deathmask-scallop-c",
+    "a": "deathmask-scallop-a",
+    "r": "deathmask-scallop-r",
+    "s": "deathmask-scallop-s",
+    "l2": "deathmask-scallop-l2",
+    "r2": "deathmask-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-staple-l",
+    "m": "deathmask-staple-m",
+    "c": "deathmask-staple-c",
+    "a": "deathmask-staple-a",
+    "r": "deathmask-staple-r",
+    "s": "deathmask-staple-s",
+    "l2": "deathmask-staple-l2",
+    "r2": "deathmask-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-architrave-l",
+    "m": "deathmask-architrave-m",
+    "c": "deathmask-architrave-c",
+    "a": "deathmask-architrave-a",
+    "r": "deathmask-architrave-r",
+    "s": "deathmask-architrave-s",
+    "l2": "deathmask-architrave-l2",
+    "r2": "deathmask-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-rail-l",
+    "m": "deathmask-rail-m",
+    "c": "deathmask-rail-c",
+    "a": "deathmask-rail-a",
+    "r": "deathmask-rail-r",
+    "s": "deathmask-rail-s",
+    "l2": "deathmask-rail-l2",
+    "r2": "deathmask-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-toothless-l",
+    "m": "deathmask-toothless-m",
+    "c": "deathmask-toothless-c",
+    "a": "deathmask-toothless-a",
+    "r": "deathmask-toothless-r",
+    "s": "deathmask-toothless-s",
+    "l2": "deathmask-toothless-l2",
+    "r2": "deathmask-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-corbel-l",
+    "m": "deathmask-corbel-m",
+    "c": "deathmask-corbel-c",
+    "a": "deathmask-corbel-a",
+    "r": "deathmask-corbel-r",
+    "s": "deathmask-corbel-s",
+    "l2": "deathmask-corbel-l2",
+    "r2": "deathmask-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "deathmask-vent-l",
+    "m": "deathmask-vent-m",
+    "c": "deathmask-vent-c",
+    "a": "deathmask-vent-a",
+    "r": "deathmask-vent-r",
+    "s": "deathmask-vent-s",
+    "l2": "deathmask-vent-l2",
+    "r2": "deathmask-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-quarterfoil-l",
+    "m": "deathmask-quarterfoil-m",
+    "c": "deathmask-quarterfoil-c",
+    "a": "deathmask-quarterfoil-a",
+    "r": "deathmask-quarterfoil-r",
+    "s": "deathmask-quarterfoil-s",
+    "l2": "deathmask-quarterfoil-l2",
+    "r2": "deathmask-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-dovetail-l",
+    "m": "deathmask-dovetail-m",
+    "c": "deathmask-dovetail-c",
+    "a": "deathmask-dovetail-a",
+    "r": "deathmask-dovetail-r",
+    "s": "deathmask-dovetail-s",
+    "l2": "deathmask-dovetail-l2",
+    "r2": "deathmask-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-pendant-l",
+    "m": "deathmask-pendant-m",
+    "c": "deathmask-pendant-c",
+    "a": "deathmask-pendant-a",
+    "r": "deathmask-pendant-r",
+    "s": "deathmask-pendant-s",
+    "l2": "deathmask-pendant-l2",
+    "r2": "deathmask-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-coffer-l",
+    "m": "deathmask-coffer-m",
+    "c": "deathmask-coffer-c",
+    "a": "deathmask-coffer-a",
+    "r": "deathmask-coffer-r",
+    "s": "deathmask-coffer-s",
+    "l2": "deathmask-coffer-l2",
+    "r2": "deathmask-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-knot-l",
+    "m": "deathmask-knot-m",
+    "c": "deathmask-knot-c",
+    "a": "deathmask-knot-a",
+    "r": "deathmask-knot-r",
+    "s": "deathmask-knot-s",
+    "l2": "deathmask-knot-l2",
+    "r2": "deathmask-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-beam-l",
+    "m": "deathmask-beam-m",
+    "c": "deathmask-beam-c",
+    "a": "deathmask-beam-a",
+    "r": "deathmask-beam-r",
+    "s": "deathmask-beam-s",
+    "l2": "deathmask-beam-l2",
+    "r2": "deathmask-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-plinth-l",
+    "m": "deathmask-plinth-m",
+    "c": "deathmask-plinth-c",
+    "a": "deathmask-plinth-a",
+    "r": "deathmask-plinth-r",
+    "s": "deathmask-plinth-s",
+    "l2": "deathmask-plinth-l2",
+    "r2": "deathmask-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "deathmask-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "deathmask-collar-l",
+    "m": "deathmask-collar-m",
+    "c": "deathmask-collar-c",
+    "a": "deathmask-collar-a",
+    "r": "deathmask-collar-r",
+    "s": "deathmask-collar-s",
+    "l2": "deathmask-collar-l2",
+    "r2": "deathmask-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "deathmask-link"
+  },
+  {
+   "group": "background",
+   "key": "deathmask-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "deathmask-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 252,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "deathmask-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 270,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "deathmask-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 256,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "deathmask-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 278,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "deathmask-pier",
+   "at": "floor",
+   "w": 116,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-swag",
+   "at": "floor",
+   "w": 105,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-sapling",
+   "at": "floor",
+   "w": 65,
+   "h": 82,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-rag",
+   "at": "ceiling",
+   "w": 46,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-rubble",
+   "at": "floor",
+   "w": 105,
+   "h": 26,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-braces",
+   "at": "floor",
+   "w": 69,
+   "h": 73,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-forks",
+   "at": "floor",
+   "w": 94,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "deathmask-freight",
+   "at": "floor",
+   "w": 81,
+   "h": 48,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-1",
+   "at": "wall",
+   "w": 18,
+   "h": 42
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-2",
+   "at": "wall",
+   "w": 25,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-3",
+   "at": "wall",
+   "w": 34,
+   "h": 61
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-4",
+   "at": "wall",
+   "w": 43,
+   "h": 70
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-5",
+   "at": "wall",
+   "w": 26,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-6",
+   "at": "wall",
+   "w": 34,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-7",
+   "at": "wall",
+   "w": 38,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-8",
+   "at": "wall",
+   "w": 30,
+   "h": 34
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-9",
+   "at": "wall",
+   "w": 14,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-10",
+   "at": "wall",
+   "w": 31,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-11",
+   "at": "wall",
+   "w": 21,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-12",
+   "at": "wall",
+   "w": 32,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-13",
+   "at": "wall",
+   "w": 44,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-14",
+   "at": "wall",
+   "w": 35,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-15",
+   "at": "wall",
+   "w": 43,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-16",
+   "at": "wall",
+   "w": 45,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-17",
+   "at": "wall",
+   "w": 31,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-18",
+   "at": "wall",
+   "w": 30,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-19",
+   "at": "wall",
+   "w": 41,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-20",
+   "at": "wall",
+   "w": 34,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-21",
+   "at": "wall",
+   "w": 14,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "deathmask-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "deathmask-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "deathmask-column-1",
+   "at": "floor",
+   "w": 40,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "deathmask-column-2",
+   "at": "floor",
+   "w": 46,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "deathmask-column-3",
+   "at": "floor",
+   "w": 46,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "deathmask-column-4",
+   "at": "floor",
+   "w": 44,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "deathmask-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "deathmask-column-6",
+   "at": "floor",
+   "w": 40,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "deathmask-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "deathmask-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "deathmask-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "deathmask-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "deathmask-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "deathmask-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "deathmask-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "deathmask-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-ridge-near": {
+    "x": 0,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-colonnade-near": {
+    "x": 513,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-upperworks-near": {
+    "x": 1026,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-spans-near": {
+    "x": 0,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-clerestory-near": {
+    "x": 513,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rampart-near": {
+    "x": 1026,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-orchard-near": {
+    "x": 0,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-overhang-near": {
+    "x": 513,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-procession-near": {
+    "x": 1026,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-skyline-ruin-near": {
+    "x": 0,
+    "y": 958,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-basket-bond": {
+    "x": 759,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-broken-course": {
+    "x": 888,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-check-inlay": {
+    "x": 1017,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarry-split": {
+    "x": 1146,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-tongue-groove": {
+    "x": 1275,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-hooked-slate": {
+    "x": 1404,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-fan-brick": {
+    "x": 1533,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-square-coffer": {
+    "x": 1662,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-fishbone": {
+    "x": 1791,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rib-vault": {
+    "x": 0,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-tesserae": {
+    "x": 129,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-boss-plate": {
+    "x": 258,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rope-lath": {
+    "x": 387,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-fluted-facing": {
+    "x": 516,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-chip-bed": {
+    "x": 645,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-seal-course": {
+    "x": 774,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-link": {
+    "x": 97,
+    "y": 1386,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-l": {
+    "x": 581,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-m": {
+    "x": 598,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-c": {
+    "x": 615,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-a": {
+    "x": 632,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-r": {
+    "x": 649,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-s": {
+    "x": 666,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-l2": {
+    "x": 683,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dentil-r2": {
+    "x": 700,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-l": {
+    "x": 717,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-m": {
+    "x": 734,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-c": {
+    "x": 751,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-a": {
+    "x": 768,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-r": {
+    "x": 785,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-s": {
+    "x": 802,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-l2": {
+    "x": 819,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-truss-r2": {
+    "x": 836,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-l": {
+    "x": 853,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-m": {
+    "x": 870,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-c": {
+    "x": 887,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-a": {
+    "x": 904,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-r": {
+    "x": 921,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-s": {
+    "x": 938,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-l2": {
+    "x": 955,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-keystone-r2": {
+    "x": 972,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-l": {
+    "x": 989,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-m": {
+    "x": 1006,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-c": {
+    "x": 1023,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-a": {
+    "x": 1040,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-r": {
+    "x": 1057,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-s": {
+    "x": 1074,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-l2": {
+    "x": 1091,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-slatted-r2": {
+    "x": 1108,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-l": {
+    "x": 1125,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-m": {
+    "x": 1142,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-c": {
+    "x": 1159,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-a": {
+    "x": 1176,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-r": {
+    "x": 1193,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-s": {
+    "x": 1210,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-l2": {
+    "x": 1227,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-footbridge-r2": {
+    "x": 1244,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-l": {
+    "x": 1261,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-m": {
+    "x": 1278,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-c": {
+    "x": 1295,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-a": {
+    "x": 1312,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-r": {
+    "x": 1329,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-s": {
+    "x": 1346,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-l2": {
+    "x": 1363,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-scallop-r2": {
+    "x": 1380,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-l": {
+    "x": 1397,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-m": {
+    "x": 1414,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-c": {
+    "x": 1431,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-a": {
+    "x": 1448,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-r": {
+    "x": 1465,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-s": {
+    "x": 1482,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-l2": {
+    "x": 1499,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-staple-r2": {
+    "x": 1516,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-l": {
+    "x": 1533,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-m": {
+    "x": 1550,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-c": {
+    "x": 1567,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-a": {
+    "x": 1584,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-r": {
+    "x": 1601,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-s": {
+    "x": 1618,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-l2": {
+    "x": 1635,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-architrave-r2": {
+    "x": 1652,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-l": {
+    "x": 1669,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-m": {
+    "x": 1686,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-c": {
+    "x": 1703,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-a": {
+    "x": 1720,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-r": {
+    "x": 1737,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-s": {
+    "x": 1754,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-l2": {
+    "x": 1771,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-rail-r2": {
+    "x": 1788,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-l": {
+    "x": 1805,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-m": {
+    "x": 1822,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-c": {
+    "x": 1839,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-a": {
+    "x": 1856,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-r": {
+    "x": 1873,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-s": {
+    "x": 1890,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-l2": {
+    "x": 1907,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-toothless-r2": {
+    "x": 1924,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-l": {
+    "x": 1941,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-m": {
+    "x": 1958,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-c": {
+    "x": 1975,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-a": {
+    "x": 1992,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-r": {
+    "x": 2009,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-s": {
+    "x": 2026,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-l2": {
+    "x": 0,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-corbel-r2": {
+    "x": 17,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-l": {
+    "x": 34,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-m": {
+    "x": 51,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-c": {
+    "x": 68,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-a": {
+    "x": 85,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-r": {
+    "x": 102,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-s": {
+    "x": 119,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-l2": {
+    "x": 136,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-vent-r2": {
+    "x": 153,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-l": {
+    "x": 170,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-m": {
+    "x": 187,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-c": {
+    "x": 204,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-a": {
+    "x": 221,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-r": {
+    "x": 238,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-s": {
+    "x": 255,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-l2": {
+    "x": 272,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-quarterfoil-r2": {
+    "x": 289,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-l": {
+    "x": 306,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-m": {
+    "x": 323,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-c": {
+    "x": 340,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-a": {
+    "x": 357,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-r": {
+    "x": 374,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-s": {
+    "x": 391,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-l2": {
+    "x": 408,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-dovetail-r2": {
+    "x": 425,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-l": {
+    "x": 442,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-m": {
+    "x": 459,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-c": {
+    "x": 476,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-a": {
+    "x": 493,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-r": {
+    "x": 510,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-s": {
+    "x": 527,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-l2": {
+    "x": 544,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-pendant-r2": {
+    "x": 561,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-l": {
+    "x": 578,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-m": {
+    "x": 595,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-c": {
+    "x": 612,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-a": {
+    "x": 629,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-r": {
+    "x": 646,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-s": {
+    "x": 663,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-l2": {
+    "x": 680,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-coffer-r2": {
+    "x": 697,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-l": {
+    "x": 714,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-m": {
+    "x": 731,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-c": {
+    "x": 748,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-a": {
+    "x": 765,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-r": {
+    "x": 782,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-s": {
+    "x": 799,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-l2": {
+    "x": 816,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-knot-r2": {
+    "x": 833,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-l": {
+    "x": 850,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-m": {
+    "x": 867,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-c": {
+    "x": 884,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-a": {
+    "x": 901,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-r": {
+    "x": 918,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-s": {
+    "x": 935,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-l2": {
+    "x": 952,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-beam-r2": {
+    "x": 969,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-l": {
+    "x": 986,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-m": {
+    "x": 1003,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-c": {
+    "x": 1020,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-a": {
+    "x": 1037,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-r": {
+    "x": 1054,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-s": {
+    "x": 1071,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-l2": {
+    "x": 1088,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-plinth-r2": {
+    "x": 1105,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-l": {
+    "x": 1122,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-m": {
+    "x": 1139,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-c": {
+    "x": 1156,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-a": {
+    "x": 1173,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-r": {
+    "x": 1190,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-s": {
+    "x": 1207,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-l2": {
+    "x": 1224,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-collar-r2": {
+    "x": 1241,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "deathmask-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 282,
+    "ox": 109,
+    "oy": 282
+   },
+   "deathmask-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 252,
+    "ox": 152,
+    "oy": 252
+   },
+   "deathmask-triple-court": {
+    "x": 474,
+    "y": 0,
+    "w": 338,
+    "h": 270,
+    "ox": 169,
+    "oy": 270
+   },
+   "deathmask-service-gallery": {
+    "x": 813,
+    "y": 0,
+    "w": 272,
+    "h": 256,
+    "ox": 136,
+    "oy": 256
+   },
+   "deathmask-high-seal": {
+    "x": 219,
+    "y": 0,
+    "w": 254,
+    "h": 278,
+    "ox": 127,
+    "oy": 278
+   },
+   "deathmask-pier": {
+    "x": 597,
+    "y": 958,
+    "w": 116,
+    "h": 144,
+    "ox": 58,
+    "oy": 144
+   },
+   "deathmask-swag": {
+    "x": 1885,
+    "y": 1183,
+    "w": 105,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "deathmask-steps": {
+    "x": 108,
+    "y": 1312,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "deathmask-sapling": {
+    "x": 1247,
+    "y": 1183,
+    "w": 65,
+    "h": 82,
+    "ox": 32,
+    "oy": 82
+   },
+   "deathmask-drops": {
+    "x": 997,
+    "y": 1183,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "deathmask-rag": {
+    "x": 1427,
+    "y": 1183,
+    "w": 46,
+    "h": 66,
+    "ox": 23,
+    "oy": 0
+   },
+   "deathmask-rubble": {
+    "x": 319,
+    "y": 1312,
+    "w": 105,
+    "h": 26,
+    "ox": 52,
+    "oy": 26
+   },
+   "deathmask-braces": {
+    "x": 1313,
+    "y": 1183,
+    "w": 69,
+    "h": 73,
+    "ox": 34,
+    "oy": 73
+   },
+   "deathmask-forks": {
+    "x": 1111,
+    "y": 1183,
+    "w": 94,
+    "h": 91,
+    "ox": 47,
+    "oy": 91
+   },
+   "deathmask-freight": {
+    "x": 0,
+    "y": 1312,
+    "w": 81,
+    "h": 48,
+    "ox": 40,
+    "oy": 48
+   },
+   "deathmask-decal-1": {
+    "x": 209,
+    "y": 1312,
+    "w": 18,
+    "h": 42,
+    "ox": 9,
+    "oy": 21
+   },
+   "deathmask-decal-2": {
+    "x": 82,
+    "y": 1312,
+    "w": 25,
+    "h": 47,
+    "ox": 12,
+    "oy": 23
+   },
+   "deathmask-decal-3": {
+    "x": 1778,
+    "y": 1183,
+    "w": 34,
+    "h": 61,
+    "ox": 17,
+    "oy": 30
+   },
+   "deathmask-decal-4": {
+    "x": 1383,
+    "y": 1183,
+    "w": 43,
+    "h": 70,
+    "ox": 21,
+    "oy": 35
+   },
+   "deathmask-decal-5": {
+    "x": 1485,
+    "y": 1361,
+    "w": 26,
+    "h": 19,
+    "ox": 13,
+    "oy": 9
+   },
+   "deathmask-decal-6": {
+    "x": 1512,
+    "y": 1361,
+    "w": 34,
+    "h": 19,
+    "ox": 17,
+    "oy": 9
+   },
+   "deathmask-decal-7": {
+    "x": 461,
+    "y": 1312,
+    "w": 38,
+    "h": 25,
+    "ox": 19,
+    "oy": 12
+   },
+   "deathmask-decal-8": {
+    "x": 228,
+    "y": 1312,
+    "w": 30,
+    "h": 34,
+    "ox": 15,
+    "oy": 17
+   },
+   "deathmask-decal-9": {
+    "x": 587,
+    "y": 1386,
+    "w": 14,
+    "h": 14,
+    "ox": 7,
+    "oy": 7
+   },
+   "deathmask-decal-10": {
+    "x": 602,
+    "y": 1386,
+    "w": 31,
+    "h": 14,
+    "ox": 15,
+    "oy": 7
+   },
+   "deathmask-decal-11": {
+    "x": 1644,
+    "y": 1361,
+    "w": 21,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "deathmask-decal-12": {
+    "x": 1375,
+    "y": 1361,
+    "w": 32,
+    "h": 21,
+    "ox": 16,
+    "oy": 10
+   },
+   "deathmask-decal-13": {
+    "x": 1440,
+    "y": 1361,
+    "w": 44,
+    "h": 20,
+    "ox": 22,
+    "oy": 10
+   },
+   "deathmask-decal-14": {
+    "x": 425,
+    "y": 1312,
+    "w": 35,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "deathmask-decal-15": {
+    "x": 1289,
+    "y": 1361,
+    "w": 43,
+    "h": 23,
+    "ox": 21,
+    "oy": 11
+   },
+   "deathmask-decal-16": {
+    "x": 500,
+    "y": 1312,
+    "w": 45,
+    "h": 25,
+    "ox": 22,
+    "oy": 12
+   },
+   "deathmask-decal-17": {
+    "x": 1408,
+    "y": 1361,
+    "w": 31,
+    "h": 21,
+    "ox": 15,
+    "oy": 10
+   },
+   "deathmask-decal-18": {
+    "x": 1258,
+    "y": 1361,
+    "w": 30,
+    "h": 24,
+    "ox": 15,
+    "oy": 12
+   },
+   "deathmask-decal-19": {
+    "x": 1333,
+    "y": 1361,
+    "w": 41,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "deathmask-decal-20": {
+    "x": 546,
+    "y": 1312,
+    "w": 34,
+    "h": 25,
+    "ox": 17,
+    "oy": 12
+   },
+   "deathmask-decal-21": {
+    "x": 634,
+    "y": 1386,
+    "w": 14,
+    "h": 14,
+    "ox": 7,
+    "oy": 7
+   },
+   "deathmask-decal-22": {
+    "x": 1666,
+    "y": 1361,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "deathmask-decal-23": {
+    "x": 290,
+    "y": 1312,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "deathmask-decal-24": {
+    "x": 259,
+    "y": 1312,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "deathmask-trim-1": {
+    "x": 746,
+    "y": 1386,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "deathmask-trim-2": {
+    "x": 649,
+    "y": 1386,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "deathmask-trim-3": {
+    "x": 296,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "deathmask-trim-4": {
+    "x": 1782,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "deathmask-trim-5": {
+    "x": 393,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "deathmask-trim-6": {
+    "x": 102,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "deathmask-trim-7": {
+    "x": 1879,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "deathmask-trim-8": {
+    "x": 1685,
+    "y": 1361,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "deathmask-trim-9": {
+    "x": 490,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "deathmask-trim-10": {
+    "x": 199,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "deathmask-trim-11": {
+    "x": 0,
+    "y": 1386,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "deathmask-trim-12": {
+    "x": 1547,
+    "y": 1361,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "deathmask-column-1": {
+    "x": 1206,
+    "y": 1183,
+    "w": 40,
+    "h": 86,
+    "ox": 20,
+    "oy": 86
+   },
+   "deathmask-column-2": {
+    "x": 950,
+    "y": 1183,
+    "w": 46,
+    "h": 101,
+    "ox": 23,
+    "oy": 101
+   },
+   "deathmask-column-3": {
+    "x": 903,
+    "y": 1183,
+    "w": 46,
+    "h": 116,
+    "ox": 23,
+    "oy": 116
+   },
+   "deathmask-column-4": {
+    "x": 714,
+    "y": 958,
+    "w": 44,
+    "h": 131,
+    "ox": 22,
+    "oy": 131
+   },
+   "deathmask-column-5": {
+    "x": 554,
+    "y": 958,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "deathmask-column-6": {
+    "x": 513,
+    "y": 958,
+    "w": 40,
+    "h": 161,
+    "ox": 20,
+    "oy": 161
+   },
+   "deathmask-light-1": {
+    "x": 1474,
+    "y": 1183,
+    "w": 57,
+    "h": 65,
+    "ox": 28,
+    "oy": 32
+   },
+   "deathmask-light-2": {
+    "x": 1532,
+    "y": 1183,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "deathmask-light-3": {
+    "x": 1719,
+    "y": 1183,
+    "w": 58,
+    "h": 63,
+    "ox": 29,
+    "oy": 31
+   },
+   "deathmask-light-4": {
+    "x": 1589,
+    "y": 1183,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "deathmask-light-5": {
+    "x": 1813,
+    "y": 1183,
+    "w": 71,
+    "h": 61,
+    "ox": 35,
+    "oy": 30
+   },
+   "deathmask-light-6": {
+    "x": 1647,
+    "y": 1183,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}

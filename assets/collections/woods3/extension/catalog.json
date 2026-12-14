@@ -1,0 +1,3522 @@
+{
+ "area": "woods3",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 50,
+  "wall": 20,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "willow-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "willow-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "willow-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "willow-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "willow-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "willow-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "willow-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "willow-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-dentil-l",
+    "m": "willow-dentil-m",
+    "c": "willow-dentil-c",
+    "a": "willow-dentil-a",
+    "r": "willow-dentil-r",
+    "s": "willow-dentil-s",
+    "l2": "willow-dentil-l2",
+    "r2": "willow-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-truss-l",
+    "m": "willow-truss-m",
+    "c": "willow-truss-c",
+    "a": "willow-truss-a",
+    "r": "willow-truss-r",
+    "s": "willow-truss-s",
+    "l2": "willow-truss-l2",
+    "r2": "willow-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-keystone-l",
+    "m": "willow-keystone-m",
+    "c": "willow-keystone-c",
+    "a": "willow-keystone-a",
+    "r": "willow-keystone-r",
+    "s": "willow-keystone-s",
+    "l2": "willow-keystone-l2",
+    "r2": "willow-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-slatted-l",
+    "m": "willow-slatted-m",
+    "c": "willow-slatted-c",
+    "a": "willow-slatted-a",
+    "r": "willow-slatted-r",
+    "s": "willow-slatted-s",
+    "l2": "willow-slatted-l2",
+    "r2": "willow-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-footbridge-l",
+    "m": "willow-footbridge-m",
+    "c": "willow-footbridge-c",
+    "a": "willow-footbridge-a",
+    "r": "willow-footbridge-r",
+    "s": "willow-footbridge-s",
+    "l2": "willow-footbridge-l2",
+    "r2": "willow-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-scallop-l",
+    "m": "willow-scallop-m",
+    "c": "willow-scallop-c",
+    "a": "willow-scallop-a",
+    "r": "willow-scallop-r",
+    "s": "willow-scallop-s",
+    "l2": "willow-scallop-l2",
+    "r2": "willow-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-staple-l",
+    "m": "willow-staple-m",
+    "c": "willow-staple-c",
+    "a": "willow-staple-a",
+    "r": "willow-staple-r",
+    "s": "willow-staple-s",
+    "l2": "willow-staple-l2",
+    "r2": "willow-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-architrave-l",
+    "m": "willow-architrave-m",
+    "c": "willow-architrave-c",
+    "a": "willow-architrave-a",
+    "r": "willow-architrave-r",
+    "s": "willow-architrave-s",
+    "l2": "willow-architrave-l2",
+    "r2": "willow-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-rail-l",
+    "m": "willow-rail-m",
+    "c": "willow-rail-c",
+    "a": "willow-rail-a",
+    "r": "willow-rail-r",
+    "s": "willow-rail-s",
+    "l2": "willow-rail-l2",
+    "r2": "willow-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-toothless-l",
+    "m": "willow-toothless-m",
+    "c": "willow-toothless-c",
+    "a": "willow-toothless-a",
+    "r": "willow-toothless-r",
+    "s": "willow-toothless-s",
+    "l2": "willow-toothless-l2",
+    "r2": "willow-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-corbel-l",
+    "m": "willow-corbel-m",
+    "c": "willow-corbel-c",
+    "a": "willow-corbel-a",
+    "r": "willow-corbel-r",
+    "s": "willow-corbel-s",
+    "l2": "willow-corbel-l2",
+    "r2": "willow-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "willow-vent-l",
+    "m": "willow-vent-m",
+    "c": "willow-vent-c",
+    "a": "willow-vent-a",
+    "r": "willow-vent-r",
+    "s": "willow-vent-s",
+    "l2": "willow-vent-l2",
+    "r2": "willow-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "willow-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-quarterfoil-l",
+    "m": "willow-quarterfoil-m",
+    "c": "willow-quarterfoil-c",
+    "a": "willow-quarterfoil-a",
+    "r": "willow-quarterfoil-r",
+    "s": "willow-quarterfoil-s",
+    "l2": "willow-quarterfoil-l2",
+    "r2": "willow-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "willow-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-dovetail-l",
+    "m": "willow-dovetail-m",
+    "c": "willow-dovetail-c",
+    "a": "willow-dovetail-a",
+    "r": "willow-dovetail-r",
+    "s": "willow-dovetail-s",
+    "l2": "willow-dovetail-l2",
+    "r2": "willow-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "willow-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-pendant-l",
+    "m": "willow-pendant-m",
+    "c": "willow-pendant-c",
+    "a": "willow-pendant-a",
+    "r": "willow-pendant-r",
+    "s": "willow-pendant-s",
+    "l2": "willow-pendant-l2",
+    "r2": "willow-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "willow-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-coffer-l",
+    "m": "willow-coffer-m",
+    "c": "willow-coffer-c",
+    "a": "willow-coffer-a",
+    "r": "willow-coffer-r",
+    "s": "willow-coffer-s",
+    "l2": "willow-coffer-l2",
+    "r2": "willow-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "willow-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-knot-l",
+    "m": "willow-knot-m",
+    "c": "willow-knot-c",
+    "a": "willow-knot-a",
+    "r": "willow-knot-r",
+    "s": "willow-knot-s",
+    "l2": "willow-knot-l2",
+    "r2": "willow-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "willow-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-beam-l",
+    "m": "willow-beam-m",
+    "c": "willow-beam-c",
+    "a": "willow-beam-a",
+    "r": "willow-beam-r",
+    "s": "willow-beam-s",
+    "l2": "willow-beam-l2",
+    "r2": "willow-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "willow-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-plinth-l",
+    "m": "willow-plinth-m",
+    "c": "willow-plinth-c",
+    "a": "willow-plinth-a",
+    "r": "willow-plinth-r",
+    "s": "willow-plinth-s",
+    "l2": "willow-plinth-l2",
+    "r2": "willow-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "ledge",
+   "key": "willow-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "willow-collar-l",
+    "m": "willow-collar-m",
+    "c": "willow-collar-c",
+    "a": "willow-collar-a",
+    "r": "willow-collar-r",
+    "s": "willow-collar-s",
+    "l2": "willow-collar-l2",
+    "r2": "willow-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "willow-link"
+  },
+  {
+   "group": "background",
+   "key": "willow-belfry",
+   "at": "floor",
+   "w": 301,
+   "h": 254,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "willow-stepped-bays",
+   "at": "floor",
+   "w": 332,
+   "h": 232,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "willow-triple-court",
+   "at": "floor",
+   "w": 301,
+   "h": 116,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "willow-service-gallery",
+   "at": "floor",
+   "w": 301,
+   "h": 234,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "willow-high-seal",
+   "at": "floor",
+   "w": 301,
+   "h": 236,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "willow-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-swag",
+   "at": "floor",
+   "w": 101,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-steps",
+   "at": "floor",
+   "w": 99,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-sapling",
+   "at": "floor",
+   "w": 103,
+   "h": 124,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-rag",
+   "at": "ceiling",
+   "w": 42,
+   "h": 78,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-rubble",
+   "at": "floor",
+   "w": 109,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-braces",
+   "at": "floor",
+   "w": 94,
+   "h": 108,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-forks",
+   "at": "floor",
+   "w": 95,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "willow-freight",
+   "at": "floor",
+   "w": 90,
+   "h": 39,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-1",
+   "at": "wall",
+   "w": 29,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-2",
+   "at": "wall",
+   "w": 32,
+   "h": 52
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-3",
+   "at": "wall",
+   "w": 26,
+   "h": 60
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-4",
+   "at": "wall",
+   "w": 30,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-5",
+   "at": "wall",
+   "w": 39,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-6",
+   "at": "wall",
+   "w": 34,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-7",
+   "at": "wall",
+   "w": 42,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-8",
+   "at": "wall",
+   "w": 40,
+   "h": 34
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-9",
+   "at": "wall",
+   "w": 22,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-10",
+   "at": "wall",
+   "w": 29,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-11",
+   "at": "wall",
+   "w": 32,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-12",
+   "at": "wall",
+   "w": 31,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-13",
+   "at": "wall",
+   "w": 39,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-14",
+   "at": "wall",
+   "w": 43,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-15",
+   "at": "wall",
+   "w": 45,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-16",
+   "at": "wall",
+   "w": 34,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-17",
+   "at": "wall",
+   "w": 33,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-18",
+   "at": "wall",
+   "w": 32,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-19",
+   "at": "wall",
+   "w": 41,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-20",
+   "at": "wall",
+   "w": 44,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-21",
+   "at": "wall",
+   "w": 11,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "willow-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "willow-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "willow-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "willow-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "willow-column-3",
+   "at": "floor",
+   "w": 40,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "willow-column-4",
+   "at": "floor",
+   "w": 44,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "willow-column-5",
+   "at": "floor",
+   "w": 46,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "willow-column-6",
+   "at": "floor",
+   "w": 36,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "willow-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "willow-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "willow-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "willow-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "willow-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "willow-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "willow-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "willow-underpass-near": {
+    "x": 1239,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-ridge-near": {
+    "x": 0,
+    "y": 255,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-colonnade-near": {
+    "x": 513,
+    "y": 255,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-upperworks-near": {
+    "x": 1026,
+    "y": 255,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-spans-near": {
+    "x": 0,
+    "y": 480,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-clerestory-near": {
+    "x": 513,
+    "y": 480,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rampart-near": {
+    "x": 1026,
+    "y": 480,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-orchard-near": {
+    "x": 0,
+    "y": 705,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-overhang-near": {
+    "x": 513,
+    "y": 705,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-procession-near": {
+    "x": 1026,
+    "y": 705,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-skyline-ruin-near": {
+    "x": 0,
+    "y": 930,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-basket-bond": {
+    "x": 763,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-broken-course": {
+    "x": 892,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-check-inlay": {
+    "x": 1021,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarry-split": {
+    "x": 1150,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-tongue-groove": {
+    "x": 1279,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-hooked-slate": {
+    "x": 1408,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-fan-brick": {
+    "x": 1537,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-square-coffer": {
+    "x": 1666,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-fishbone": {
+    "x": 1795,
+    "y": 930,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rib-vault": {
+    "x": 0,
+    "y": 1155,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-tesserae": {
+    "x": 129,
+    "y": 1155,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-boss-plate": {
+    "x": 258,
+    "y": 1155,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rope-lath": {
+    "x": 387,
+    "y": 1155,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-fluted-facing": {
+    "x": 516,
+    "y": 1155,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-chip-bed": {
+    "x": 645,
+    "y": 1155,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-seal-course": {
+    "x": 774,
+    "y": 1155,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-link": {
+    "x": 577,
+    "y": 1374,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-l": {
+    "x": 1012,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-m": {
+    "x": 1029,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-c": {
+    "x": 1046,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-a": {
+    "x": 1063,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-r": {
+    "x": 1080,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-s": {
+    "x": 1097,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-l2": {
+    "x": 1114,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dentil-r2": {
+    "x": 1131,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-l": {
+    "x": 1148,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-m": {
+    "x": 1165,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-c": {
+    "x": 1182,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-a": {
+    "x": 1199,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-r": {
+    "x": 1216,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-s": {
+    "x": 1233,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-l2": {
+    "x": 1250,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-truss-r2": {
+    "x": 1267,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-l": {
+    "x": 1284,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-m": {
+    "x": 1301,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-c": {
+    "x": 1318,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-a": {
+    "x": 1335,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-r": {
+    "x": 1352,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-s": {
+    "x": 1369,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-l2": {
+    "x": 1386,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-keystone-r2": {
+    "x": 1403,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-l": {
+    "x": 1420,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-m": {
+    "x": 1437,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-c": {
+    "x": 1454,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-a": {
+    "x": 1471,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-r": {
+    "x": 1488,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-s": {
+    "x": 1505,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-l2": {
+    "x": 1522,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-slatted-r2": {
+    "x": 1539,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-l": {
+    "x": 1556,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-m": {
+    "x": 1573,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-c": {
+    "x": 1590,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-a": {
+    "x": 1607,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-r": {
+    "x": 1624,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-s": {
+    "x": 1641,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-l2": {
+    "x": 1658,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-footbridge-r2": {
+    "x": 1675,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-l": {
+    "x": 1692,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-m": {
+    "x": 1709,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-c": {
+    "x": 1726,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-a": {
+    "x": 1743,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-r": {
+    "x": 1760,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-s": {
+    "x": 1777,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-l2": {
+    "x": 1794,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-scallop-r2": {
+    "x": 1811,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-l": {
+    "x": 1828,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-m": {
+    "x": 1845,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-c": {
+    "x": 1862,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-a": {
+    "x": 1879,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-r": {
+    "x": 1896,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-s": {
+    "x": 1913,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-l2": {
+    "x": 1930,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-staple-r2": {
+    "x": 1947,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-l": {
+    "x": 1964,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-m": {
+    "x": 1981,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-c": {
+    "x": 1998,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-a": {
+    "x": 2015,
+    "y": 1284,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-r": {
+    "x": 0,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-s": {
+    "x": 17,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-l2": {
+    "x": 34,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-architrave-r2": {
+    "x": 51,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-l": {
+    "x": 68,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-m": {
+    "x": 85,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-c": {
+    "x": 102,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-a": {
+    "x": 119,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-r": {
+    "x": 136,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-s": {
+    "x": 153,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-l2": {
+    "x": 170,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-rail-r2": {
+    "x": 187,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-l": {
+    "x": 204,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-m": {
+    "x": 221,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-c": {
+    "x": 238,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-a": {
+    "x": 255,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-r": {
+    "x": 272,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-s": {
+    "x": 289,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-l2": {
+    "x": 306,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-toothless-r2": {
+    "x": 323,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-l": {
+    "x": 340,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-m": {
+    "x": 357,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-c": {
+    "x": 374,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-a": {
+    "x": 391,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-r": {
+    "x": 408,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-s": {
+    "x": 425,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-l2": {
+    "x": 442,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-corbel-r2": {
+    "x": 459,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-l": {
+    "x": 476,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-m": {
+    "x": 493,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-c": {
+    "x": 510,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-a": {
+    "x": 527,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-r": {
+    "x": 544,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-s": {
+    "x": 561,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-l2": {
+    "x": 578,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-vent-r2": {
+    "x": 595,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-l": {
+    "x": 612,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-m": {
+    "x": 629,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-c": {
+    "x": 646,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-a": {
+    "x": 663,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-r": {
+    "x": 680,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-s": {
+    "x": 697,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-l2": {
+    "x": 714,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-quarterfoil-r2": {
+    "x": 731,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-l": {
+    "x": 748,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-m": {
+    "x": 765,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-c": {
+    "x": 782,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-a": {
+    "x": 799,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-r": {
+    "x": 816,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-s": {
+    "x": 833,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-l2": {
+    "x": 850,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-dovetail-r2": {
+    "x": 867,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-l": {
+    "x": 884,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-m": {
+    "x": 901,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-c": {
+    "x": 918,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-a": {
+    "x": 935,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-r": {
+    "x": 952,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-s": {
+    "x": 969,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-l2": {
+    "x": 986,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-pendant-r2": {
+    "x": 1003,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-l": {
+    "x": 1020,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-m": {
+    "x": 1037,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-c": {
+    "x": 1054,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-a": {
+    "x": 1071,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-r": {
+    "x": 1088,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-s": {
+    "x": 1105,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-l2": {
+    "x": 1122,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-coffer-r2": {
+    "x": 1139,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-l": {
+    "x": 1156,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-m": {
+    "x": 1173,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-c": {
+    "x": 1190,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-a": {
+    "x": 1207,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-r": {
+    "x": 1224,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-s": {
+    "x": 1241,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-l2": {
+    "x": 1258,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-knot-r2": {
+    "x": 1275,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-l": {
+    "x": 1292,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-m": {
+    "x": 1309,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-c": {
+    "x": 1326,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-a": {
+    "x": 1343,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-r": {
+    "x": 1360,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-s": {
+    "x": 1377,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-l2": {
+    "x": 1394,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-beam-r2": {
+    "x": 1411,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-l": {
+    "x": 1428,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-m": {
+    "x": 1445,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-c": {
+    "x": 1462,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-a": {
+    "x": 1479,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-r": {
+    "x": 1496,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-s": {
+    "x": 1513,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-l2": {
+    "x": 1530,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-plinth-r2": {
+    "x": 1547,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-l": {
+    "x": 1564,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-m": {
+    "x": 1581,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-c": {
+    "x": 1598,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-a": {
+    "x": 1615,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-r": {
+    "x": 1632,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-s": {
+    "x": 1649,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-l2": {
+    "x": 1666,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-collar-r2": {
+    "x": 1683,
+    "y": 1349,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "willow-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 301,
+    "h": 254,
+    "ox": 150,
+    "oy": 254
+   },
+   "willow-stepped-bays": {
+    "x": 906,
+    "y": 0,
+    "w": 332,
+    "h": 232,
+    "ox": 166,
+    "oy": 232
+   },
+   "willow-triple-court": {
+    "x": 1007,
+    "y": 1155,
+    "w": 301,
+    "h": 116,
+    "ox": 150,
+    "oy": 116
+   },
+   "willow-service-gallery": {
+    "x": 604,
+    "y": 0,
+    "w": 301,
+    "h": 234,
+    "ox": 150,
+    "oy": 234
+   },
+   "willow-high-seal": {
+    "x": 302,
+    "y": 0,
+    "w": 301,
+    "h": 236,
+    "ox": 150,
+    "oy": 236
+   },
+   "willow-pier": {
+    "x": 597,
+    "y": 930,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "willow-swag": {
+    "x": 280,
+    "y": 1284,
+    "w": 101,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "willow-steps": {
+    "x": 445,
+    "y": 1284,
+    "w": 99,
+    "h": 43,
+    "ox": 49,
+    "oy": 43
+   },
+   "willow-sapling": {
+    "x": 903,
+    "y": 1155,
+    "w": 103,
+    "h": 124,
+    "ox": 51,
+    "oy": 124
+   },
+   "willow-drops": {
+    "x": 1580,
+    "y": 1155,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "willow-rag": {
+    "x": 1743,
+    "y": 1155,
+    "w": 42,
+    "h": 78,
+    "ox": 21,
+    "oy": 0
+   },
+   "willow-rubble": {
+    "x": 708,
+    "y": 1284,
+    "w": 109,
+    "h": 28,
+    "ox": 54,
+    "oy": 28
+   },
+   "willow-braces": {
+    "x": 1350,
+    "y": 1155,
+    "w": 94,
+    "h": 108,
+    "ox": 47,
+    "oy": 108
+   },
+   "willow-forks": {
+    "x": 1484,
+    "y": 1155,
+    "w": 95,
+    "h": 96,
+    "ox": 47,
+    "oy": 96
+   },
+   "willow-freight": {
+    "x": 545,
+    "y": 1284,
+    "w": 90,
+    "h": 39,
+    "ox": 45,
+    "oy": 39
+   },
+   "willow-decal-1": {
+    "x": 415,
+    "y": 1284,
+    "w": 29,
+    "h": 47,
+    "ox": 14,
+    "oy": 23
+   },
+   "willow-decal-2": {
+    "x": 382,
+    "y": 1284,
+    "w": 32,
+    "h": 52,
+    "ox": 16,
+    "oy": 26
+   },
+   "willow-decal-3": {
+    "x": 222,
+    "y": 1284,
+    "w": 26,
+    "h": 60,
+    "ox": 13,
+    "oy": 30
+   },
+   "willow-decal-4": {
+    "x": 249,
+    "y": 1284,
+    "w": 30,
+    "h": 56,
+    "ox": 15,
+    "oy": 28
+   },
+   "willow-decal-5": {
+    "x": 246,
+    "y": 1374,
+    "w": 39,
+    "h": 17,
+    "ox": 19,
+    "oy": 8
+   },
+   "willow-decal-6": {
+    "x": 1982,
+    "y": 1349,
+    "w": 34,
+    "h": 20,
+    "ox": 17,
+    "oy": 10
+   },
+   "willow-decal-7": {
+    "x": 818,
+    "y": 1284,
+    "w": 42,
+    "h": 28,
+    "ox": 21,
+    "oy": 14
+   },
+   "willow-decal-8": {
+    "x": 636,
+    "y": 1284,
+    "w": 40,
+    "h": 34,
+    "ox": 20,
+    "oy": 17
+   },
+   "willow-decal-9": {
+    "x": 1959,
+    "y": 1349,
+    "w": 22,
+    "h": 22,
+    "ox": 11,
+    "oy": 11
+   },
+   "willow-decal-10": {
+    "x": 1700,
+    "y": 1349,
+    "w": 29,
+    "h": 24,
+    "ox": 14,
+    "oy": 12
+   },
+   "willow-decal-11": {
+    "x": 0,
+    "y": 1374,
+    "w": 32,
+    "h": 19,
+    "ox": 16,
+    "oy": 9
+   },
+   "willow-decal-12": {
+    "x": 1808,
+    "y": 1349,
+    "w": 31,
+    "h": 23,
+    "ox": 15,
+    "oy": 11
+   },
+   "willow-decal-13": {
+    "x": 1840,
+    "y": 1349,
+    "w": 39,
+    "h": 23,
+    "ox": 19,
+    "oy": 11
+   },
+   "willow-decal-14": {
+    "x": 1880,
+    "y": 1349,
+    "w": 43,
+    "h": 23,
+    "ox": 21,
+    "oy": 11
+   },
+   "willow-decal-15": {
+    "x": 890,
+    "y": 1284,
+    "w": 45,
+    "h": 27,
+    "ox": 22,
+    "oy": 13
+   },
+   "willow-decal-16": {
+    "x": 1924,
+    "y": 1349,
+    "w": 34,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "willow-decal-17": {
+    "x": 936,
+    "y": 1284,
+    "w": 33,
+    "h": 26,
+    "ox": 16,
+    "oy": 13
+   },
+   "willow-decal-18": {
+    "x": 1730,
+    "y": 1349,
+    "w": 32,
+    "h": 24,
+    "ox": 16,
+    "oy": 12
+   },
+   "willow-decal-19": {
+    "x": 970,
+    "y": 1284,
+    "w": 41,
+    "h": 26,
+    "ox": 20,
+    "oy": 13
+   },
+   "willow-decal-20": {
+    "x": 1763,
+    "y": 1349,
+    "w": 44,
+    "h": 24,
+    "ox": 22,
+    "oy": 12
+   },
+   "willow-decal-21": {
+    "x": 776,
+    "y": 1374,
+    "w": 11,
+    "h": 15,
+    "ox": 5,
+    "oy": 7
+   },
+   "willow-decal-22": {
+    "x": 130,
+    "y": 1374,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "willow-decal-23": {
+    "x": 861,
+    "y": 1284,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "willow-decal-24": {
+    "x": 677,
+    "y": 1284,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "willow-trim-1": {
+    "x": 1176,
+    "y": 1374,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "willow-trim-2": {
+    "x": 1079,
+    "y": 1374,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "willow-trim-3": {
+    "x": 788,
+    "y": 1374,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "willow-trim-4": {
+    "x": 286,
+    "y": 1374,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "willow-trim-5": {
+    "x": 885,
+    "y": 1374,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "willow-trim-6": {
+    "x": 582,
+    "y": 1374,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "willow-trim-7": {
+    "x": 383,
+    "y": 1374,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "willow-trim-8": {
+    "x": 149,
+    "y": 1374,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "willow-trim-9": {
+    "x": 982,
+    "y": 1374,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "willow-trim-10": {
+    "x": 679,
+    "y": 1374,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "willow-trim-11": {
+    "x": 480,
+    "y": 1374,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "willow-trim-12": {
+    "x": 33,
+    "y": 1374,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "willow-column-1": {
+    "x": 1694,
+    "y": 1155,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "willow-column-2": {
+    "x": 1445,
+    "y": 1155,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "willow-column-3": {
+    "x": 1309,
+    "y": 1155,
+    "w": 40,
+    "h": 116,
+    "ox": 20,
+    "oy": 116
+   },
+   "willow-column-4": {
+    "x": 718,
+    "y": 930,
+    "w": 44,
+    "h": 131,
+    "ox": 22,
+    "oy": 131
+   },
+   "willow-column-5": {
+    "x": 550,
+    "y": 930,
+    "w": 46,
+    "h": 146,
+    "ox": 23,
+    "oy": 146
+   },
+   "willow-column-6": {
+    "x": 513,
+    "y": 930,
+    "w": 36,
+    "h": 161,
+    "ox": 18,
+    "oy": 161
+   },
+   "willow-light-1": {
+    "x": 164,
+    "y": 1284,
+    "w": 57,
+    "h": 62,
+    "ox": 28,
+    "oy": 31
+   },
+   "willow-light-2": {
+    "x": 1854,
+    "y": 1155,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "willow-light-3": {
+    "x": 1786,
+    "y": 1155,
+    "w": 67,
+    "h": 65,
+    "ox": 33,
+    "oy": 32
+   },
+   "willow-light-4": {
+    "x": 1911,
+    "y": 1155,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "willow-light-5": {
+    "x": 82,
+    "y": 1284,
+    "w": 81,
+    "h": 63,
+    "ox": 40,
+    "oy": 31
+   },
+   "willow-light-6": {
+    "x": 0,
+    "y": 1284,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}

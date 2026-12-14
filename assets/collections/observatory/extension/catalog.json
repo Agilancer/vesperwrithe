@@ -1,0 +1,3522 @@
+{
+ "area": "observatory",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "polaris-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "polaris-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "polaris-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "polaris-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-dentil-l",
+    "m": "polaris-dentil-m",
+    "c": "polaris-dentil-c",
+    "a": "polaris-dentil-a",
+    "r": "polaris-dentil-r",
+    "s": "polaris-dentil-s",
+    "l2": "polaris-dentil-l2",
+    "r2": "polaris-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-truss-l",
+    "m": "polaris-truss-m",
+    "c": "polaris-truss-c",
+    "a": "polaris-truss-a",
+    "r": "polaris-truss-r",
+    "s": "polaris-truss-s",
+    "l2": "polaris-truss-l2",
+    "r2": "polaris-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-keystone-l",
+    "m": "polaris-keystone-m",
+    "c": "polaris-keystone-c",
+    "a": "polaris-keystone-a",
+    "r": "polaris-keystone-r",
+    "s": "polaris-keystone-s",
+    "l2": "polaris-keystone-l2",
+    "r2": "polaris-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-slatted-l",
+    "m": "polaris-slatted-m",
+    "c": "polaris-slatted-c",
+    "a": "polaris-slatted-a",
+    "r": "polaris-slatted-r",
+    "s": "polaris-slatted-s",
+    "l2": "polaris-slatted-l2",
+    "r2": "polaris-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-footbridge-l",
+    "m": "polaris-footbridge-m",
+    "c": "polaris-footbridge-c",
+    "a": "polaris-footbridge-a",
+    "r": "polaris-footbridge-r",
+    "s": "polaris-footbridge-s",
+    "l2": "polaris-footbridge-l2",
+    "r2": "polaris-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-scallop-l",
+    "m": "polaris-scallop-m",
+    "c": "polaris-scallop-c",
+    "a": "polaris-scallop-a",
+    "r": "polaris-scallop-r",
+    "s": "polaris-scallop-s",
+    "l2": "polaris-scallop-l2",
+    "r2": "polaris-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-staple-l",
+    "m": "polaris-staple-m",
+    "c": "polaris-staple-c",
+    "a": "polaris-staple-a",
+    "r": "polaris-staple-r",
+    "s": "polaris-staple-s",
+    "l2": "polaris-staple-l2",
+    "r2": "polaris-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-architrave-l",
+    "m": "polaris-architrave-m",
+    "c": "polaris-architrave-c",
+    "a": "polaris-architrave-a",
+    "r": "polaris-architrave-r",
+    "s": "polaris-architrave-s",
+    "l2": "polaris-architrave-l2",
+    "r2": "polaris-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-rail-l",
+    "m": "polaris-rail-m",
+    "c": "polaris-rail-c",
+    "a": "polaris-rail-a",
+    "r": "polaris-rail-r",
+    "s": "polaris-rail-s",
+    "l2": "polaris-rail-l2",
+    "r2": "polaris-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-toothless-l",
+    "m": "polaris-toothless-m",
+    "c": "polaris-toothless-c",
+    "a": "polaris-toothless-a",
+    "r": "polaris-toothless-r",
+    "s": "polaris-toothless-s",
+    "l2": "polaris-toothless-l2",
+    "r2": "polaris-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-corbel-l",
+    "m": "polaris-corbel-m",
+    "c": "polaris-corbel-c",
+    "a": "polaris-corbel-a",
+    "r": "polaris-corbel-r",
+    "s": "polaris-corbel-s",
+    "l2": "polaris-corbel-l2",
+    "r2": "polaris-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "polaris-vent-l",
+    "m": "polaris-vent-m",
+    "c": "polaris-vent-c",
+    "a": "polaris-vent-a",
+    "r": "polaris-vent-r",
+    "s": "polaris-vent-s",
+    "l2": "polaris-vent-l2",
+    "r2": "polaris-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-quarterfoil-l",
+    "m": "polaris-quarterfoil-m",
+    "c": "polaris-quarterfoil-c",
+    "a": "polaris-quarterfoil-a",
+    "r": "polaris-quarterfoil-r",
+    "s": "polaris-quarterfoil-s",
+    "l2": "polaris-quarterfoil-l2",
+    "r2": "polaris-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-dovetail-l",
+    "m": "polaris-dovetail-m",
+    "c": "polaris-dovetail-c",
+    "a": "polaris-dovetail-a",
+    "r": "polaris-dovetail-r",
+    "s": "polaris-dovetail-s",
+    "l2": "polaris-dovetail-l2",
+    "r2": "polaris-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-pendant-l",
+    "m": "polaris-pendant-m",
+    "c": "polaris-pendant-c",
+    "a": "polaris-pendant-a",
+    "r": "polaris-pendant-r",
+    "s": "polaris-pendant-s",
+    "l2": "polaris-pendant-l2",
+    "r2": "polaris-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-coffer-l",
+    "m": "polaris-coffer-m",
+    "c": "polaris-coffer-c",
+    "a": "polaris-coffer-a",
+    "r": "polaris-coffer-r",
+    "s": "polaris-coffer-s",
+    "l2": "polaris-coffer-l2",
+    "r2": "polaris-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-knot-l",
+    "m": "polaris-knot-m",
+    "c": "polaris-knot-c",
+    "a": "polaris-knot-a",
+    "r": "polaris-knot-r",
+    "s": "polaris-knot-s",
+    "l2": "polaris-knot-l2",
+    "r2": "polaris-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-beam-l",
+    "m": "polaris-beam-m",
+    "c": "polaris-beam-c",
+    "a": "polaris-beam-a",
+    "r": "polaris-beam-r",
+    "s": "polaris-beam-s",
+    "l2": "polaris-beam-l2",
+    "r2": "polaris-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-plinth-l",
+    "m": "polaris-plinth-m",
+    "c": "polaris-plinth-c",
+    "a": "polaris-plinth-a",
+    "r": "polaris-plinth-r",
+    "s": "polaris-plinth-s",
+    "l2": "polaris-plinth-l2",
+    "r2": "polaris-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "ledge",
+   "key": "polaris-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "polaris-collar-l",
+    "m": "polaris-collar-m",
+    "c": "polaris-collar-c",
+    "a": "polaris-collar-a",
+    "r": "polaris-collar-r",
+    "s": "polaris-collar-s",
+    "l2": "polaris-collar-l2",
+    "r2": "polaris-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "polaris-link"
+  },
+  {
+   "group": "background",
+   "key": "polaris-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 306,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "polaris-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 298,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "polaris-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 286,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "polaris-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 302,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "polaris-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 294,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "polaris-pier",
+   "at": "floor",
+   "w": 113,
+   "h": 143,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-swag",
+   "at": "floor",
+   "w": 100,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-steps",
+   "at": "floor",
+   "w": 99,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-sapling",
+   "at": "floor",
+   "w": 64,
+   "h": 84,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-rubble",
+   "at": "floor",
+   "w": 105,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-braces",
+   "at": "floor",
+   "w": 66,
+   "h": 55,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-forks",
+   "at": "floor",
+   "w": 90,
+   "h": 86,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "polaris-freight",
+   "at": "floor",
+   "w": 74,
+   "h": 44,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-1",
+   "at": "wall",
+   "w": 25,
+   "h": 57
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-2",
+   "at": "wall",
+   "w": 22,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-3",
+   "at": "wall",
+   "w": 39,
+   "h": 52
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-4",
+   "at": "wall",
+   "w": 26,
+   "h": 69
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-5",
+   "at": "wall",
+   "w": 28,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-6",
+   "at": "wall",
+   "w": 39,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-7",
+   "at": "wall",
+   "w": 32,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-8",
+   "at": "wall",
+   "w": 36,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-9",
+   "at": "wall",
+   "w": 18,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-10",
+   "at": "wall",
+   "w": 29,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-11",
+   "at": "wall",
+   "w": 33,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-12",
+   "at": "wall",
+   "w": 30,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-13",
+   "at": "wall",
+   "w": 28,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-14",
+   "at": "wall",
+   "w": 40,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-15",
+   "at": "wall",
+   "w": 46,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-16",
+   "at": "wall",
+   "w": 36,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-17",
+   "at": "wall",
+   "w": 41,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-18",
+   "at": "wall",
+   "w": 29,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-19",
+   "at": "wall",
+   "w": 41,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-20",
+   "at": "wall",
+   "w": 45,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-21",
+   "at": "wall",
+   "w": 17,
+   "h": 12
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "polaris-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "polaris-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "polaris-column-1",
+   "at": "floor",
+   "w": 34,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "polaris-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "polaris-column-3",
+   "at": "floor",
+   "w": 44,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "polaris-column-4",
+   "at": "floor",
+   "w": 36,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "polaris-column-5",
+   "at": "floor",
+   "w": 40,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "polaris-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "polaris-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "polaris-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "polaris-light-3",
+   "at": "wall",
+   "w": 62,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "polaris-light-4",
+   "at": "ceiling",
+   "w": 62,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "polaris-light-5",
+   "at": "wall",
+   "w": 76,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "polaris-light-6",
+   "at": "ceiling",
+   "w": 76,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "polaris-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "polaris-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-ridge-near": {
+    "x": 0,
+    "y": 307,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-colonnade-near": {
+    "x": 513,
+    "y": 307,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-upperworks-near": {
+    "x": 1026,
+    "y": 307,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-spans-near": {
+    "x": 0,
+    "y": 532,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-clerestory-near": {
+    "x": 513,
+    "y": 532,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rampart-near": {
+    "x": 1026,
+    "y": 532,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-orchard-near": {
+    "x": 0,
+    "y": 757,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-overhang-near": {
+    "x": 513,
+    "y": 757,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-procession-near": {
+    "x": 1026,
+    "y": 757,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-skyline-ruin-near": {
+    "x": 0,
+    "y": 982,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-basket-bond": {
+    "x": 754,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-broken-course": {
+    "x": 883,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-check-inlay": {
+    "x": 1012,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarry-split": {
+    "x": 1141,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-tongue-groove": {
+    "x": 1270,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-hooked-slate": {
+    "x": 1399,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-fan-brick": {
+    "x": 1528,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-square-coffer": {
+    "x": 1657,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-fishbone": {
+    "x": 1786,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rib-vault": {
+    "x": 1915,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-tesserae": {
+    "x": 0,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-boss-plate": {
+    "x": 129,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rope-lath": {
+    "x": 258,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-fluted-facing": {
+    "x": 387,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-chip-bed": {
+    "x": 516,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-seal-course": {
+    "x": 645,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-link": {
+    "x": 1991,
+    "y": 1380,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-l": {
+    "x": 457,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-m": {
+    "x": 474,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-c": {
+    "x": 491,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-a": {
+    "x": 508,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-r": {
+    "x": 525,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-s": {
+    "x": 542,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-l2": {
+    "x": 559,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dentil-r2": {
+    "x": 576,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-l": {
+    "x": 593,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-m": {
+    "x": 610,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-c": {
+    "x": 627,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-a": {
+    "x": 644,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-r": {
+    "x": 661,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-s": {
+    "x": 678,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-l2": {
+    "x": 695,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-truss-r2": {
+    "x": 712,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-l": {
+    "x": 729,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-m": {
+    "x": 746,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-c": {
+    "x": 763,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-a": {
+    "x": 780,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-r": {
+    "x": 797,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-s": {
+    "x": 814,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-l2": {
+    "x": 831,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-keystone-r2": {
+    "x": 848,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-l": {
+    "x": 865,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-m": {
+    "x": 882,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-c": {
+    "x": 899,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-a": {
+    "x": 916,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-r": {
+    "x": 933,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-s": {
+    "x": 950,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-l2": {
+    "x": 967,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-slatted-r2": {
+    "x": 984,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-l": {
+    "x": 1001,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-m": {
+    "x": 1018,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-c": {
+    "x": 1035,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-a": {
+    "x": 1052,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-r": {
+    "x": 1069,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-s": {
+    "x": 1086,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-l2": {
+    "x": 1103,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-footbridge-r2": {
+    "x": 1120,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-l": {
+    "x": 1137,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-m": {
+    "x": 1154,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-c": {
+    "x": 1171,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-a": {
+    "x": 1188,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-r": {
+    "x": 1205,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-s": {
+    "x": 1222,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-l2": {
+    "x": 1239,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-scallop-r2": {
+    "x": 1256,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-l": {
+    "x": 1273,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-m": {
+    "x": 1290,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-c": {
+    "x": 1307,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-a": {
+    "x": 1324,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-r": {
+    "x": 1341,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-s": {
+    "x": 1358,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-l2": {
+    "x": 1375,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-staple-r2": {
+    "x": 1392,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-l": {
+    "x": 1409,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-m": {
+    "x": 1426,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-c": {
+    "x": 1443,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-a": {
+    "x": 1460,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-r": {
+    "x": 1477,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-s": {
+    "x": 1494,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-l2": {
+    "x": 1511,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-architrave-r2": {
+    "x": 1528,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-l": {
+    "x": 1545,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-m": {
+    "x": 1562,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-c": {
+    "x": 1579,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-a": {
+    "x": 1596,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-r": {
+    "x": 1613,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-s": {
+    "x": 1630,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-l2": {
+    "x": 1647,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-rail-r2": {
+    "x": 1664,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-l": {
+    "x": 1681,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-m": {
+    "x": 1698,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-c": {
+    "x": 1715,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-a": {
+    "x": 1732,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-r": {
+    "x": 1749,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-s": {
+    "x": 1766,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-l2": {
+    "x": 1783,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-toothless-r2": {
+    "x": 1800,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-l": {
+    "x": 1817,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-m": {
+    "x": 1834,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-c": {
+    "x": 1851,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-a": {
+    "x": 1868,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-r": {
+    "x": 1885,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-s": {
+    "x": 1902,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-l2": {
+    "x": 1919,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-corbel-r2": {
+    "x": 1936,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-l": {
+    "x": 1953,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-m": {
+    "x": 1970,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-c": {
+    "x": 1987,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-a": {
+    "x": 2004,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-r": {
+    "x": 2021,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-s": {
+    "x": 0,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-l2": {
+    "x": 17,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-vent-r2": {
+    "x": 34,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-l": {
+    "x": 51,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-m": {
+    "x": 68,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-c": {
+    "x": 85,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-a": {
+    "x": 102,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-r": {
+    "x": 119,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-s": {
+    "x": 136,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-l2": {
+    "x": 153,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-quarterfoil-r2": {
+    "x": 170,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-l": {
+    "x": 187,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-m": {
+    "x": 204,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-c": {
+    "x": 221,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-a": {
+    "x": 238,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-r": {
+    "x": 255,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-s": {
+    "x": 272,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-l2": {
+    "x": 289,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-dovetail-r2": {
+    "x": 306,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-l": {
+    "x": 323,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-m": {
+    "x": 340,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-c": {
+    "x": 357,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-a": {
+    "x": 374,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-r": {
+    "x": 391,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-s": {
+    "x": 408,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-l2": {
+    "x": 425,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-pendant-r2": {
+    "x": 442,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-l": {
+    "x": 459,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-m": {
+    "x": 476,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-c": {
+    "x": 493,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-a": {
+    "x": 510,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-r": {
+    "x": 527,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-s": {
+    "x": 544,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-l2": {
+    "x": 561,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-coffer-r2": {
+    "x": 578,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-l": {
+    "x": 595,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-m": {
+    "x": 612,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-c": {
+    "x": 629,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-a": {
+    "x": 646,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-r": {
+    "x": 663,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-s": {
+    "x": 680,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-l2": {
+    "x": 697,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-knot-r2": {
+    "x": 714,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-l": {
+    "x": 731,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-m": {
+    "x": 748,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-c": {
+    "x": 765,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-a": {
+    "x": 782,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-r": {
+    "x": 799,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-s": {
+    "x": 816,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-l2": {
+    "x": 833,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-beam-r2": {
+    "x": 850,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-l": {
+    "x": 867,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-m": {
+    "x": 884,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-c": {
+    "x": 901,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-a": {
+    "x": 918,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-r": {
+    "x": 935,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-s": {
+    "x": 952,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-l2": {
+    "x": 969,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-plinth-r2": {
+    "x": 986,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-l": {
+    "x": 1003,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-m": {
+    "x": 1020,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-c": {
+    "x": 1037,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-a": {
+    "x": 1054,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-r": {
+    "x": 1071,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-s": {
+    "x": 1088,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-l2": {
+    "x": 1105,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-collar-r2": {
+    "x": 1122,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "polaris-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 306,
+    "ox": 109,
+    "oy": 306
+   },
+   "polaris-stepped-bays": {
+    "x": 492,
+    "y": 0,
+    "w": 304,
+    "h": 298,
+    "ox": 152,
+    "oy": 298
+   },
+   "polaris-triple-court": {
+    "x": 1052,
+    "y": 0,
+    "w": 338,
+    "h": 286,
+    "ox": 169,
+    "oy": 286
+   },
+   "polaris-service-gallery": {
+    "x": 219,
+    "y": 0,
+    "w": 272,
+    "h": 302,
+    "ox": 136,
+    "oy": 302
+   },
+   "polaris-high-seal": {
+    "x": 797,
+    "y": 0,
+    "w": 254,
+    "h": 294,
+    "ox": 127,
+    "oy": 294
+   },
+   "polaris-pier": {
+    "x": 603,
+    "y": 982,
+    "w": 113,
+    "h": 143,
+    "ox": 56,
+    "oy": 143
+   },
+   "polaris-swag": {
+    "x": 1733,
+    "y": 1207,
+    "w": 100,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "polaris-steps": {
+    "x": 0,
+    "y": 1336,
+    "w": 99,
+    "h": 43,
+    "ox": 49,
+    "oy": 43
+   },
+   "polaris-sapling": {
+    "x": 1098,
+    "y": 1207,
+    "w": 64,
+    "h": 84,
+    "ox": 32,
+    "oy": 84
+   },
+   "polaris-drops": {
+    "x": 858,
+    "y": 1207,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "polaris-rag": {
+    "x": 1190,
+    "y": 1207,
+    "w": 54,
+    "h": 66,
+    "ox": 27,
+    "oy": 0
+   },
+   "polaris-rubble": {
+    "x": 168,
+    "y": 1336,
+    "w": 105,
+    "h": 28,
+    "ox": 52,
+    "oy": 28
+   },
+   "polaris-braces": {
+    "x": 1666,
+    "y": 1207,
+    "w": 66,
+    "h": 55,
+    "ox": 33,
+    "oy": 55
+   },
+   "polaris-forks": {
+    "x": 972,
+    "y": 1207,
+    "w": 90,
+    "h": 86,
+    "ox": 45,
+    "oy": 86
+   },
+   "polaris-freight": {
+    "x": 1897,
+    "y": 1207,
+    "w": 74,
+    "h": 44,
+    "ox": 37,
+    "oy": 44
+   },
+   "polaris-decal-1": {
+    "x": 1640,
+    "y": 1207,
+    "w": 25,
+    "h": 57,
+    "ox": 12,
+    "oy": 28
+   },
+   "polaris-decal-2": {
+    "x": 1874,
+    "y": 1207,
+    "w": 22,
+    "h": 47,
+    "ox": 11,
+    "oy": 23
+   },
+   "polaris-decal-3": {
+    "x": 1834,
+    "y": 1207,
+    "w": 39,
+    "h": 52,
+    "ox": 19,
+    "oy": 26
+   },
+   "polaris-decal-4": {
+    "x": 1163,
+    "y": 1207,
+    "w": 26,
+    "h": 69,
+    "ox": 13,
+    "oy": 34
+   },
+   "polaris-decal-5": {
+    "x": 1996,
+    "y": 1380,
+    "w": 28,
+    "h": 16,
+    "ox": 14,
+    "oy": 8
+   },
+   "polaris-decal-6": {
+    "x": 1368,
+    "y": 1380,
+    "w": 39,
+    "h": 22,
+    "ox": 19,
+    "oy": 11
+   },
+   "polaris-decal-7": {
+    "x": 1139,
+    "y": 1380,
+    "w": 32,
+    "h": 24,
+    "ox": 16,
+    "oy": 12
+   },
+   "polaris-decal-8": {
+    "x": 100,
+    "y": 1336,
+    "w": 36,
+    "h": 35,
+    "ox": 18,
+    "oy": 17
+   },
+   "polaris-decal-9": {
+    "x": 1467,
+    "y": 1380,
+    "w": 18,
+    "h": 21,
+    "ox": 9,
+    "oy": 10
+   },
+   "polaris-decal-10": {
+    "x": 1408,
+    "y": 1380,
+    "w": 29,
+    "h": 22,
+    "ox": 14,
+    "oy": 11
+   },
+   "polaris-decal-11": {
+    "x": 344,
+    "y": 1336,
+    "w": 33,
+    "h": 25,
+    "ox": 16,
+    "oy": 12
+   },
+   "polaris-decal-12": {
+    "x": 1248,
+    "y": 1380,
+    "w": 30,
+    "h": 23,
+    "ox": 15,
+    "oy": 11
+   },
+   "polaris-decal-13": {
+    "x": 1438,
+    "y": 1380,
+    "w": 28,
+    "h": 22,
+    "ox": 14,
+    "oy": 11
+   },
+   "polaris-decal-14": {
+    "x": 303,
+    "y": 1336,
+    "w": 40,
+    "h": 27,
+    "ox": 20,
+    "oy": 13
+   },
+   "polaris-decal-15": {
+    "x": 1279,
+    "y": 1380,
+    "w": 46,
+    "h": 23,
+    "ox": 23,
+    "oy": 11
+   },
+   "polaris-decal-16": {
+    "x": 378,
+    "y": 1336,
+    "w": 36,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "polaris-decal-17": {
+    "x": 1326,
+    "y": 1380,
+    "w": 41,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "polaris-decal-18": {
+    "x": 1172,
+    "y": 1380,
+    "w": 29,
+    "h": 24,
+    "ox": 14,
+    "oy": 12
+   },
+   "polaris-decal-19": {
+    "x": 415,
+    "y": 1336,
+    "w": 41,
+    "h": 25,
+    "ox": 20,
+    "oy": 12
+   },
+   "polaris-decal-20": {
+    "x": 1202,
+    "y": 1380,
+    "w": 45,
+    "h": 24,
+    "ox": 22,
+    "oy": 12
+   },
+   "polaris-decal-21": {
+    "x": 582,
+    "y": 1405,
+    "w": 17,
+    "h": 12,
+    "ox": 8,
+    "oy": 6
+   },
+   "polaris-decal-22": {
+    "x": 1583,
+    "y": 1380,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "polaris-decal-23": {
+    "x": 274,
+    "y": 1336,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "polaris-decal-24": {
+    "x": 137,
+    "y": 1336,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "polaris-trim-1": {
+    "x": 600,
+    "y": 1405,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "polaris-trim-2": {
+    "x": 485,
+    "y": 1405,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "polaris-trim-3": {
+    "x": 194,
+    "y": 1405,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "polaris-trim-4": {
+    "x": 1700,
+    "y": 1380,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "polaris-trim-5": {
+    "x": 291,
+    "y": 1405,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "polaris-trim-6": {
+    "x": 0,
+    "y": 1405,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "polaris-trim-7": {
+    "x": 1797,
+    "y": 1380,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "polaris-trim-8": {
+    "x": 1603,
+    "y": 1380,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "polaris-trim-9": {
+    "x": 388,
+    "y": 1405,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "polaris-trim-10": {
+    "x": 97,
+    "y": 1405,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "polaris-trim-11": {
+    "x": 1894,
+    "y": 1380,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "polaris-trim-12": {
+    "x": 1486,
+    "y": 1380,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "polaris-column-1": {
+    "x": 1063,
+    "y": 1207,
+    "w": 34,
+    "h": 86,
+    "ox": 17,
+    "oy": 86
+   },
+   "polaris-column-2": {
+    "x": 819,
+    "y": 1207,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "polaris-column-3": {
+    "x": 774,
+    "y": 1207,
+    "w": 44,
+    "h": 116,
+    "ox": 22,
+    "oy": 116
+   },
+   "polaris-column-4": {
+    "x": 717,
+    "y": 982,
+    "w": 36,
+    "h": 131,
+    "ox": 18,
+    "oy": 131
+   },
+   "polaris-column-5": {
+    "x": 562,
+    "y": 982,
+    "w": 40,
+    "h": 146,
+    "ox": 20,
+    "oy": 146
+   },
+   "polaris-column-6": {
+    "x": 513,
+    "y": 982,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "polaris-light-1": {
+    "x": 1245,
+    "y": 1207,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 32
+   },
+   "polaris-light-2": {
+    "x": 1303,
+    "y": 1207,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "polaris-light-3": {
+    "x": 1500,
+    "y": 1207,
+    "w": 62,
+    "h": 62,
+    "ox": 31,
+    "oy": 31
+   },
+   "polaris-light-4": {
+    "x": 1360,
+    "y": 1207,
+    "w": 62,
+    "h": 64,
+    "ox": 31,
+    "oy": 0
+   },
+   "polaris-light-5": {
+    "x": 1563,
+    "y": 1207,
+    "w": 76,
+    "h": 61,
+    "ox": 38,
+    "oy": 30
+   },
+   "polaris-light-6": {
+    "x": 1423,
+    "y": 1207,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 0
+   }
+  }
+ ]
+}

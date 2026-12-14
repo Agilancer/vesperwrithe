@@ -20,5 +20,7 @@
   "family": "wild",
   "surfaces": "roots/earth loam/earth leaves/grass thicket/bark bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/grass sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
   "revision": "sett-pebbles",
-  "focus": "roots"
+  "focus": "roots",
+  "review": "woods_sett",
+  "detailPass": true
 }

@@ -1,0 +1,3522 @@
+{
+ "area": "library",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "quill-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "quill-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "quill-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "quill-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "quill-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "quill-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "quill-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "quill-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-dentil-l",
+    "m": "quill-dentil-m",
+    "c": "quill-dentil-c",
+    "a": "quill-dentil-a",
+    "r": "quill-dentil-r",
+    "s": "quill-dentil-s",
+    "l2": "quill-dentil-l2",
+    "r2": "quill-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-truss-l",
+    "m": "quill-truss-m",
+    "c": "quill-truss-c",
+    "a": "quill-truss-a",
+    "r": "quill-truss-r",
+    "s": "quill-truss-s",
+    "l2": "quill-truss-l2",
+    "r2": "quill-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-keystone-l",
+    "m": "quill-keystone-m",
+    "c": "quill-keystone-c",
+    "a": "quill-keystone-a",
+    "r": "quill-keystone-r",
+    "s": "quill-keystone-s",
+    "l2": "quill-keystone-l2",
+    "r2": "quill-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-slatted-l",
+    "m": "quill-slatted-m",
+    "c": "quill-slatted-c",
+    "a": "quill-slatted-a",
+    "r": "quill-slatted-r",
+    "s": "quill-slatted-s",
+    "l2": "quill-slatted-l2",
+    "r2": "quill-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-footbridge-l",
+    "m": "quill-footbridge-m",
+    "c": "quill-footbridge-c",
+    "a": "quill-footbridge-a",
+    "r": "quill-footbridge-r",
+    "s": "quill-footbridge-s",
+    "l2": "quill-footbridge-l2",
+    "r2": "quill-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-scallop-l",
+    "m": "quill-scallop-m",
+    "c": "quill-scallop-c",
+    "a": "quill-scallop-a",
+    "r": "quill-scallop-r",
+    "s": "quill-scallop-s",
+    "l2": "quill-scallop-l2",
+    "r2": "quill-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-staple-l",
+    "m": "quill-staple-m",
+    "c": "quill-staple-c",
+    "a": "quill-staple-a",
+    "r": "quill-staple-r",
+    "s": "quill-staple-s",
+    "l2": "quill-staple-l2",
+    "r2": "quill-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-architrave-l",
+    "m": "quill-architrave-m",
+    "c": "quill-architrave-c",
+    "a": "quill-architrave-a",
+    "r": "quill-architrave-r",
+    "s": "quill-architrave-s",
+    "l2": "quill-architrave-l2",
+    "r2": "quill-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-rail-l",
+    "m": "quill-rail-m",
+    "c": "quill-rail-c",
+    "a": "quill-rail-a",
+    "r": "quill-rail-r",
+    "s": "quill-rail-s",
+    "l2": "quill-rail-l2",
+    "r2": "quill-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-toothless-l",
+    "m": "quill-toothless-m",
+    "c": "quill-toothless-c",
+    "a": "quill-toothless-a",
+    "r": "quill-toothless-r",
+    "s": "quill-toothless-s",
+    "l2": "quill-toothless-l2",
+    "r2": "quill-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-corbel-l",
+    "m": "quill-corbel-m",
+    "c": "quill-corbel-c",
+    "a": "quill-corbel-a",
+    "r": "quill-corbel-r",
+    "s": "quill-corbel-s",
+    "l2": "quill-corbel-l2",
+    "r2": "quill-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "quill-vent-l",
+    "m": "quill-vent-m",
+    "c": "quill-vent-c",
+    "a": "quill-vent-a",
+    "r": "quill-vent-r",
+    "s": "quill-vent-s",
+    "l2": "quill-vent-l2",
+    "r2": "quill-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "quill-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-quarterfoil-l",
+    "m": "quill-quarterfoil-m",
+    "c": "quill-quarterfoil-c",
+    "a": "quill-quarterfoil-a",
+    "r": "quill-quarterfoil-r",
+    "s": "quill-quarterfoil-s",
+    "l2": "quill-quarterfoil-l2",
+    "r2": "quill-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "ledge",
+   "key": "quill-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-dovetail-l",
+    "m": "quill-dovetail-m",
+    "c": "quill-dovetail-c",
+    "a": "quill-dovetail-a",
+    "r": "quill-dovetail-r",
+    "s": "quill-dovetail-s",
+    "l2": "quill-dovetail-l2",
+    "r2": "quill-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "ledge",
+   "key": "quill-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-pendant-l",
+    "m": "quill-pendant-m",
+    "c": "quill-pendant-c",
+    "a": "quill-pendant-a",
+    "r": "quill-pendant-r",
+    "s": "quill-pendant-s",
+    "l2": "quill-pendant-l2",
+    "r2": "quill-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "ledge",
+   "key": "quill-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-coffer-l",
+    "m": "quill-coffer-m",
+    "c": "quill-coffer-c",
+    "a": "quill-coffer-a",
+    "r": "quill-coffer-r",
+    "s": "quill-coffer-s",
+    "l2": "quill-coffer-l2",
+    "r2": "quill-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "ledge",
+   "key": "quill-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-knot-l",
+    "m": "quill-knot-m",
+    "c": "quill-knot-c",
+    "a": "quill-knot-a",
+    "r": "quill-knot-r",
+    "s": "quill-knot-s",
+    "l2": "quill-knot-l2",
+    "r2": "quill-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "ledge",
+   "key": "quill-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-beam-l",
+    "m": "quill-beam-m",
+    "c": "quill-beam-c",
+    "a": "quill-beam-a",
+    "r": "quill-beam-r",
+    "s": "quill-beam-s",
+    "l2": "quill-beam-l2",
+    "r2": "quill-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "ledge",
+   "key": "quill-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-plinth-l",
+    "m": "quill-plinth-m",
+    "c": "quill-plinth-c",
+    "a": "quill-plinth-a",
+    "r": "quill-plinth-r",
+    "s": "quill-plinth-s",
+    "l2": "quill-plinth-l2",
+    "r2": "quill-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "ledge",
+   "key": "quill-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "quill-collar-l",
+    "m": "quill-collar-m",
+    "c": "quill-collar-c",
+    "a": "quill-collar-a",
+    "r": "quill-collar-r",
+    "s": "quill-collar-s",
+    "l2": "quill-collar-l2",
+    "r2": "quill-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "quill-link"
+  },
+  {
+   "group": "background",
+   "key": "quill-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 294,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "quill-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 276,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "quill-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 290,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "quill-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 268,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "quill-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "quill-pier",
+   "at": "floor",
+   "w": 113,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-swag",
+   "at": "floor",
+   "w": 98,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-steps",
+   "at": "floor",
+   "w": 95,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-sapling",
+   "at": "floor",
+   "w": 69,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-rag",
+   "at": "ceiling",
+   "w": 48,
+   "h": 84,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-rubble",
+   "at": "floor",
+   "w": 108,
+   "h": 26,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-braces",
+   "at": "floor",
+   "w": 71,
+   "h": 55,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-forks",
+   "at": "floor",
+   "w": 88,
+   "h": 71,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "quill-freight",
+   "at": "floor",
+   "w": 72,
+   "h": 40,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-1",
+   "at": "wall",
+   "w": 21,
+   "h": 52
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-2",
+   "at": "wall",
+   "w": 26,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-3",
+   "at": "wall",
+   "w": 33,
+   "h": 51
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-4",
+   "at": "wall",
+   "w": 33,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-5",
+   "at": "wall",
+   "w": 40,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-6",
+   "at": "wall",
+   "w": 37,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-7",
+   "at": "wall",
+   "w": 41,
+   "h": 31
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-8",
+   "at": "wall",
+   "w": 40,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-9",
+   "at": "wall",
+   "w": 18,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-10",
+   "at": "wall",
+   "w": 25,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-11",
+   "at": "wall",
+   "w": 22,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-12",
+   "at": "wall",
+   "w": 26,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-13",
+   "at": "wall",
+   "w": 27,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-14",
+   "at": "wall",
+   "w": 43,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-15",
+   "at": "wall",
+   "w": 40,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-16",
+   "at": "wall",
+   "w": 43,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-17",
+   "at": "wall",
+   "w": 34,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-18",
+   "at": "wall",
+   "w": 33,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-19",
+   "at": "wall",
+   "w": 32,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-20",
+   "at": "wall",
+   "w": 47,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-21",
+   "at": "wall",
+   "w": 16,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "quill-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "quill-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "quill-column-1",
+   "at": "floor",
+   "w": 34,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "quill-column-2",
+   "at": "floor",
+   "w": 34,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "quill-column-3",
+   "at": "floor",
+   "w": 36,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "quill-column-4",
+   "at": "floor",
+   "w": 38,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "quill-column-5",
+   "at": "floor",
+   "w": 40,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "quill-column-6",
+   "at": "floor",
+   "w": 42,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "quill-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "quill-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "quill-light-3",
+   "at": "wall",
+   "w": 62,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "quill-light-4",
+   "at": "ceiling",
+   "w": 62,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "quill-light-5",
+   "at": "wall",
+   "w": 76,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "quill-light-6",
+   "at": "ceiling",
+   "w": 76,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "quill-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "quill-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-ridge-near": {
+    "x": 0,
+    "y": 295,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-colonnade-near": {
+    "x": 513,
+    "y": 295,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-upperworks-near": {
+    "x": 1026,
+    "y": 295,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-spans-near": {
+    "x": 0,
+    "y": 520,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-clerestory-near": {
+    "x": 513,
+    "y": 520,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rampart-near": {
+    "x": 1026,
+    "y": 520,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-orchard-near": {
+    "x": 0,
+    "y": 745,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-overhang-near": {
+    "x": 513,
+    "y": 745,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-procession-near": {
+    "x": 1026,
+    "y": 745,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-skyline-ruin-near": {
+    "x": 0,
+    "y": 970,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-basket-bond": {
+    "x": 750,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-broken-course": {
+    "x": 879,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-check-inlay": {
+    "x": 1008,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarry-split": {
+    "x": 1137,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-tongue-groove": {
+    "x": 1266,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-hooked-slate": {
+    "x": 1395,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-fan-brick": {
+    "x": 1524,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-square-coffer": {
+    "x": 1653,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-fishbone": {
+    "x": 1782,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rib-vault": {
+    "x": 1911,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-tesserae": {
+    "x": 0,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-boss-plate": {
+    "x": 129,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rope-lath": {
+    "x": 258,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-fluted-facing": {
+    "x": 387,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-chip-bed": {
+    "x": 516,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-seal-course": {
+    "x": 645,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-link": {
+    "x": 1969,
+    "y": 1365,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-l": {
+    "x": 424,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-m": {
+    "x": 441,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-c": {
+    "x": 458,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-a": {
+    "x": 475,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-r": {
+    "x": 492,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-s": {
+    "x": 509,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-l2": {
+    "x": 526,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dentil-r2": {
+    "x": 543,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-l": {
+    "x": 560,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-m": {
+    "x": 577,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-c": {
+    "x": 594,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-a": {
+    "x": 611,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-r": {
+    "x": 628,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-s": {
+    "x": 645,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-l2": {
+    "x": 662,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-truss-r2": {
+    "x": 679,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-l": {
+    "x": 696,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-m": {
+    "x": 713,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-c": {
+    "x": 730,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-a": {
+    "x": 747,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-r": {
+    "x": 764,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-s": {
+    "x": 781,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-l2": {
+    "x": 798,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-keystone-r2": {
+    "x": 815,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-l": {
+    "x": 832,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-m": {
+    "x": 849,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-c": {
+    "x": 866,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-a": {
+    "x": 883,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-r": {
+    "x": 900,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-s": {
+    "x": 917,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-l2": {
+    "x": 934,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-slatted-r2": {
+    "x": 951,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-l": {
+    "x": 968,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-m": {
+    "x": 985,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-c": {
+    "x": 1002,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-a": {
+    "x": 1019,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-r": {
+    "x": 1036,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-s": {
+    "x": 1053,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-l2": {
+    "x": 1070,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-footbridge-r2": {
+    "x": 1087,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-l": {
+    "x": 1104,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-m": {
+    "x": 1121,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-c": {
+    "x": 1138,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-a": {
+    "x": 1155,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-r": {
+    "x": 1172,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-s": {
+    "x": 1189,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-l2": {
+    "x": 1206,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-scallop-r2": {
+    "x": 1223,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-l": {
+    "x": 1240,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-m": {
+    "x": 1257,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-c": {
+    "x": 1274,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-a": {
+    "x": 1291,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-r": {
+    "x": 1308,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-s": {
+    "x": 1325,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-l2": {
+    "x": 1342,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-staple-r2": {
+    "x": 1359,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-l": {
+    "x": 1376,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-m": {
+    "x": 1393,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-c": {
+    "x": 1410,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-a": {
+    "x": 1427,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-r": {
+    "x": 1444,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-s": {
+    "x": 1461,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-l2": {
+    "x": 1478,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-architrave-r2": {
+    "x": 1495,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-l": {
+    "x": 1512,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-m": {
+    "x": 1529,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-c": {
+    "x": 1546,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-a": {
+    "x": 1563,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-r": {
+    "x": 1580,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-s": {
+    "x": 1597,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-l2": {
+    "x": 1614,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-rail-r2": {
+    "x": 1631,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-l": {
+    "x": 1648,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-m": {
+    "x": 1665,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-c": {
+    "x": 1682,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-a": {
+    "x": 1699,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-r": {
+    "x": 1716,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-s": {
+    "x": 1733,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-l2": {
+    "x": 1750,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-toothless-r2": {
+    "x": 1767,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-l": {
+    "x": 1784,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-m": {
+    "x": 1801,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-c": {
+    "x": 1818,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-a": {
+    "x": 1835,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-r": {
+    "x": 1852,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-s": {
+    "x": 1869,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-l2": {
+    "x": 1886,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-corbel-r2": {
+    "x": 1903,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-l": {
+    "x": 1920,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-m": {
+    "x": 1937,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-c": {
+    "x": 1954,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-a": {
+    "x": 1971,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-r": {
+    "x": 1988,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-s": {
+    "x": 2005,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-l2": {
+    "x": 2022,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-vent-r2": {
+    "x": 0,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-l": {
+    "x": 17,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-m": {
+    "x": 34,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-c": {
+    "x": 51,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-a": {
+    "x": 68,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-r": {
+    "x": 85,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-s": {
+    "x": 102,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-l2": {
+    "x": 119,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-quarterfoil-r2": {
+    "x": 136,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-l": {
+    "x": 153,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-m": {
+    "x": 170,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-c": {
+    "x": 187,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-a": {
+    "x": 204,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-r": {
+    "x": 221,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-s": {
+    "x": 238,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-l2": {
+    "x": 255,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-dovetail-r2": {
+    "x": 272,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-l": {
+    "x": 289,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-m": {
+    "x": 306,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-c": {
+    "x": 323,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-a": {
+    "x": 340,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-r": {
+    "x": 357,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-s": {
+    "x": 374,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-l2": {
+    "x": 391,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-pendant-r2": {
+    "x": 408,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-l": {
+    "x": 425,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-m": {
+    "x": 442,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-c": {
+    "x": 459,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-a": {
+    "x": 476,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-r": {
+    "x": 493,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-s": {
+    "x": 510,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-l2": {
+    "x": 527,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-coffer-r2": {
+    "x": 544,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-l": {
+    "x": 561,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-m": {
+    "x": 578,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-c": {
+    "x": 595,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-a": {
+    "x": 612,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-r": {
+    "x": 629,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-s": {
+    "x": 646,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-l2": {
+    "x": 663,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-knot-r2": {
+    "x": 680,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-l": {
+    "x": 697,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-m": {
+    "x": 714,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-c": {
+    "x": 731,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-a": {
+    "x": 748,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-r": {
+    "x": 765,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-s": {
+    "x": 782,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-l2": {
+    "x": 799,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-beam-r2": {
+    "x": 816,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-l": {
+    "x": 833,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-m": {
+    "x": 850,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-c": {
+    "x": 867,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-a": {
+    "x": 884,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-r": {
+    "x": 901,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-s": {
+    "x": 918,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-l2": {
+    "x": 935,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-plinth-r2": {
+    "x": 952,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-l": {
+    "x": 969,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-m": {
+    "x": 986,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-c": {
+    "x": 1003,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-a": {
+    "x": 1020,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-r": {
+    "x": 1037,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-s": {
+    "x": 1054,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-l2": {
+    "x": 1071,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-collar-r2": {
+    "x": 1088,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "quill-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 294,
+    "ox": 109,
+    "oy": 294
+   },
+   "quill-stepped-bays": {
+    "x": 813,
+    "y": 0,
+    "w": 304,
+    "h": 276,
+    "ox": 152,
+    "oy": 276
+   },
+   "quill-triple-court": {
+    "x": 219,
+    "y": 0,
+    "w": 338,
+    "h": 290,
+    "ox": 169,
+    "oy": 290
+   },
+   "quill-service-gallery": {
+    "x": 1118,
+    "y": 0,
+    "w": 272,
+    "h": 268,
+    "ox": 136,
+    "oy": 268
+   },
+   "quill-high-seal": {
+    "x": 558,
+    "y": 0,
+    "w": 254,
+    "h": 282,
+    "ox": 127,
+    "oy": 282
+   },
+   "quill-pier": {
+    "x": 597,
+    "y": 970,
+    "w": 113,
+    "h": 144,
+    "ox": 56,
+    "oy": 144
+   },
+   "quill-swag": {
+    "x": 1704,
+    "y": 1195,
+    "w": 98,
+    "h": 53,
+    "ox": 49,
+    "oy": 53
+   },
+   "quill-steps": {
+    "x": 1886,
+    "y": 1195,
+    "w": 95,
+    "h": 43,
+    "ox": 47,
+    "oy": 43
+   },
+   "quill-sapling": {
+    "x": 960,
+    "y": 1195,
+    "w": 69,
+    "h": 91,
+    "ox": 34,
+    "oy": 91
+   },
+   "quill-drops": {
+    "x": 846,
+    "y": 1195,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "quill-rag": {
+    "x": 1065,
+    "y": 1195,
+    "w": 48,
+    "h": 84,
+    "ox": 24,
+    "oy": 0
+   },
+   "quill-rubble": {
+    "x": 260,
+    "y": 1324,
+    "w": 108,
+    "h": 26,
+    "ox": 54,
+    "oy": 26
+   },
+   "quill-braces": {
+    "x": 1632,
+    "y": 1195,
+    "w": 71,
+    "h": 55,
+    "ox": 35,
+    "oy": 55
+   },
+   "quill-forks": {
+    "x": 1114,
+    "y": 1195,
+    "w": 88,
+    "h": 71,
+    "ox": 44,
+    "oy": 71
+   },
+   "quill-freight": {
+    "x": 0,
+    "y": 1324,
+    "w": 72,
+    "h": 40,
+    "ox": 36,
+    "oy": 40
+   },
+   "quill-decal-1": {
+    "x": 1803,
+    "y": 1195,
+    "w": 21,
+    "h": 52,
+    "ox": 10,
+    "oy": 26
+   },
+   "quill-decal-2": {
+    "x": 1859,
+    "y": 1195,
+    "w": 26,
+    "h": 47,
+    "ox": 13,
+    "oy": 23
+   },
+   "quill-decal-3": {
+    "x": 1825,
+    "y": 1195,
+    "w": 33,
+    "h": 51,
+    "ox": 16,
+    "oy": 25
+   },
+   "quill-decal-4": {
+    "x": 1598,
+    "y": 1195,
+    "w": 33,
+    "h": 56,
+    "ox": 16,
+    "oy": 28
+   },
+   "quill-decal-5": {
+    "x": 1637,
+    "y": 1365,
+    "w": 40,
+    "h": 17,
+    "ox": 20,
+    "oy": 8
+   },
+   "quill-decal-6": {
+    "x": 1482,
+    "y": 1365,
+    "w": 37,
+    "h": 18,
+    "ox": 18,
+    "oy": 9
+   },
+   "quill-decal-7": {
+    "x": 114,
+    "y": 1324,
+    "w": 41,
+    "h": 31,
+    "ox": 20,
+    "oy": 15
+   },
+   "quill-decal-8": {
+    "x": 73,
+    "y": 1324,
+    "w": 40,
+    "h": 35,
+    "ox": 20,
+    "oy": 17
+   },
+   "quill-decal-9": {
+    "x": 1366,
+    "y": 1365,
+    "w": 18,
+    "h": 19,
+    "ox": 9,
+    "oy": 9
+   },
+   "quill-decal-10": {
+    "x": 1259,
+    "y": 1365,
+    "w": 25,
+    "h": 22,
+    "ox": 12,
+    "oy": 11
+   },
+   "quill-decal-11": {
+    "x": 485,
+    "y": 1390,
+    "w": 22,
+    "h": 14,
+    "ox": 11,
+    "oy": 7
+   },
+   "quill-decal-12": {
+    "x": 369,
+    "y": 1324,
+    "w": 26,
+    "h": 25,
+    "ox": 13,
+    "oy": 12
+   },
+   "quill-decal-13": {
+    "x": 396,
+    "y": 1324,
+    "w": 27,
+    "h": 25,
+    "ox": 13,
+    "oy": 12
+   },
+   "quill-decal-14": {
+    "x": 1105,
+    "y": 1365,
+    "w": 43,
+    "h": 24,
+    "ox": 21,
+    "oy": 12
+   },
+   "quill-decal-15": {
+    "x": 1184,
+    "y": 1365,
+    "w": 40,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "quill-decal-16": {
+    "x": 187,
+    "y": 1324,
+    "w": 43,
+    "h": 28,
+    "ox": 21,
+    "oy": 14
+   },
+   "quill-decal-17": {
+    "x": 1149,
+    "y": 1365,
+    "w": 34,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "quill-decal-18": {
+    "x": 1225,
+    "y": 1365,
+    "w": 33,
+    "h": 23,
+    "ox": 16,
+    "oy": 11
+   },
+   "quill-decal-19": {
+    "x": 1285,
+    "y": 1365,
+    "w": 32,
+    "h": 22,
+    "ox": 16,
+    "oy": 11
+   },
+   "quill-decal-20": {
+    "x": 1318,
+    "y": 1365,
+    "w": 47,
+    "h": 20,
+    "ox": 23,
+    "oy": 10
+   },
+   "quill-decal-21": {
+    "x": 508,
+    "y": 1390,
+    "w": 16,
+    "h": 13,
+    "ox": 8,
+    "oy": 6
+   },
+   "quill-decal-22": {
+    "x": 1520,
+    "y": 1365,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "quill-decal-23": {
+    "x": 231,
+    "y": 1324,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "quill-decal-24": {
+    "x": 156,
+    "y": 1324,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "quill-trim-1": {
+    "x": 622,
+    "y": 1390,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "quill-trim-2": {
+    "x": 525,
+    "y": 1390,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "quill-trim-3": {
+    "x": 194,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "quill-trim-4": {
+    "x": 1678,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "quill-trim-5": {
+    "x": 291,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "quill-trim-6": {
+    "x": 0,
+    "y": 1390,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "quill-trim-7": {
+    "x": 1775,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "quill-trim-8": {
+    "x": 1540,
+    "y": 1365,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "quill-trim-9": {
+    "x": 388,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "quill-trim-10": {
+    "x": 97,
+    "y": 1390,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "quill-trim-11": {
+    "x": 1872,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "quill-trim-12": {
+    "x": 1385,
+    "y": 1365,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "quill-column-1": {
+    "x": 1030,
+    "y": 1195,
+    "w": 34,
+    "h": 86,
+    "ox": 17,
+    "oy": 86
+   },
+   "quill-column-2": {
+    "x": 811,
+    "y": 1195,
+    "w": 34,
+    "h": 101,
+    "ox": 17,
+    "oy": 101
+   },
+   "quill-column-3": {
+    "x": 774,
+    "y": 1195,
+    "w": 36,
+    "h": 116,
+    "ox": 18,
+    "oy": 116
+   },
+   "quill-column-4": {
+    "x": 711,
+    "y": 970,
+    "w": 38,
+    "h": 131,
+    "ox": 19,
+    "oy": 131
+   },
+   "quill-column-5": {
+    "x": 556,
+    "y": 970,
+    "w": 40,
+    "h": 146,
+    "ox": 20,
+    "oy": 146
+   },
+   "quill-column-6": {
+    "x": 513,
+    "y": 970,
+    "w": 42,
+    "h": 161,
+    "ox": 21,
+    "oy": 161
+   },
+   "quill-light-1": {
+    "x": 1540,
+    "y": 1195,
+    "w": 57,
+    "h": 60,
+    "ox": 28,
+    "oy": 30
+   },
+   "quill-light-2": {
+    "x": 1203,
+    "y": 1195,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "quill-light-3": {
+    "x": 1477,
+    "y": 1195,
+    "w": 62,
+    "h": 62,
+    "ox": 31,
+    "oy": 31
+   },
+   "quill-light-4": {
+    "x": 1260,
+    "y": 1195,
+    "w": 62,
+    "h": 64,
+    "ox": 31,
+    "oy": 0
+   },
+   "quill-light-5": {
+    "x": 1323,
+    "y": 1195,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 32
+   },
+   "quill-light-6": {
+    "x": 1400,
+    "y": 1195,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 0
+   }
+  }
+ ]
+}

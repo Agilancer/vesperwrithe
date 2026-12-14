@@ -1,0 +1,3522 @@
+{
+ "area": "barbican",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "portcullis-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "portcullis-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "portcullis-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-dentil-l",
+    "m": "portcullis-dentil-m",
+    "c": "portcullis-dentil-c",
+    "a": "portcullis-dentil-a",
+    "r": "portcullis-dentil-r",
+    "s": "portcullis-dentil-s",
+    "l2": "portcullis-dentil-l2",
+    "r2": "portcullis-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-truss-l",
+    "m": "portcullis-truss-m",
+    "c": "portcullis-truss-c",
+    "a": "portcullis-truss-a",
+    "r": "portcullis-truss-r",
+    "s": "portcullis-truss-s",
+    "l2": "portcullis-truss-l2",
+    "r2": "portcullis-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-keystone-l",
+    "m": "portcullis-keystone-m",
+    "c": "portcullis-keystone-c",
+    "a": "portcullis-keystone-a",
+    "r": "portcullis-keystone-r",
+    "s": "portcullis-keystone-s",
+    "l2": "portcullis-keystone-l2",
+    "r2": "portcullis-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-slatted-l",
+    "m": "portcullis-slatted-m",
+    "c": "portcullis-slatted-c",
+    "a": "portcullis-slatted-a",
+    "r": "portcullis-slatted-r",
+    "s": "portcullis-slatted-s",
+    "l2": "portcullis-slatted-l2",
+    "r2": "portcullis-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-footbridge-l",
+    "m": "portcullis-footbridge-m",
+    "c": "portcullis-footbridge-c",
+    "a": "portcullis-footbridge-a",
+    "r": "portcullis-footbridge-r",
+    "s": "portcullis-footbridge-s",
+    "l2": "portcullis-footbridge-l2",
+    "r2": "portcullis-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-scallop-l",
+    "m": "portcullis-scallop-m",
+    "c": "portcullis-scallop-c",
+    "a": "portcullis-scallop-a",
+    "r": "portcullis-scallop-r",
+    "s": "portcullis-scallop-s",
+    "l2": "portcullis-scallop-l2",
+    "r2": "portcullis-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-staple-l",
+    "m": "portcullis-staple-m",
+    "c": "portcullis-staple-c",
+    "a": "portcullis-staple-a",
+    "r": "portcullis-staple-r",
+    "s": "portcullis-staple-s",
+    "l2": "portcullis-staple-l2",
+    "r2": "portcullis-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-architrave-l",
+    "m": "portcullis-architrave-m",
+    "c": "portcullis-architrave-c",
+    "a": "portcullis-architrave-a",
+    "r": "portcullis-architrave-r",
+    "s": "portcullis-architrave-s",
+    "l2": "portcullis-architrave-l2",
+    "r2": "portcullis-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-rail-l",
+    "m": "portcullis-rail-m",
+    "c": "portcullis-rail-c",
+    "a": "portcullis-rail-a",
+    "r": "portcullis-rail-r",
+    "s": "portcullis-rail-s",
+    "l2": "portcullis-rail-l2",
+    "r2": "portcullis-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-toothless-l",
+    "m": "portcullis-toothless-m",
+    "c": "portcullis-toothless-c",
+    "a": "portcullis-toothless-a",
+    "r": "portcullis-toothless-r",
+    "s": "portcullis-toothless-s",
+    "l2": "portcullis-toothless-l2",
+    "r2": "portcullis-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-corbel-l",
+    "m": "portcullis-corbel-m",
+    "c": "portcullis-corbel-c",
+    "a": "portcullis-corbel-a",
+    "r": "portcullis-corbel-r",
+    "s": "portcullis-corbel-s",
+    "l2": "portcullis-corbel-l2",
+    "r2": "portcullis-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "portcullis-vent-l",
+    "m": "portcullis-vent-m",
+    "c": "portcullis-vent-c",
+    "a": "portcullis-vent-a",
+    "r": "portcullis-vent-r",
+    "s": "portcullis-vent-s",
+    "l2": "portcullis-vent-l2",
+    "r2": "portcullis-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-quarterfoil-l",
+    "m": "portcullis-quarterfoil-m",
+    "c": "portcullis-quarterfoil-c",
+    "a": "portcullis-quarterfoil-a",
+    "r": "portcullis-quarterfoil-r",
+    "s": "portcullis-quarterfoil-s",
+    "l2": "portcullis-quarterfoil-l2",
+    "r2": "portcullis-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-dovetail-l",
+    "m": "portcullis-dovetail-m",
+    "c": "portcullis-dovetail-c",
+    "a": "portcullis-dovetail-a",
+    "r": "portcullis-dovetail-r",
+    "s": "portcullis-dovetail-s",
+    "l2": "portcullis-dovetail-l2",
+    "r2": "portcullis-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-pendant-l",
+    "m": "portcullis-pendant-m",
+    "c": "portcullis-pendant-c",
+    "a": "portcullis-pendant-a",
+    "r": "portcullis-pendant-r",
+    "s": "portcullis-pendant-s",
+    "l2": "portcullis-pendant-l2",
+    "r2": "portcullis-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-coffer-l",
+    "m": "portcullis-coffer-m",
+    "c": "portcullis-coffer-c",
+    "a": "portcullis-coffer-a",
+    "r": "portcullis-coffer-r",
+    "s": "portcullis-coffer-s",
+    "l2": "portcullis-coffer-l2",
+    "r2": "portcullis-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-knot-l",
+    "m": "portcullis-knot-m",
+    "c": "portcullis-knot-c",
+    "a": "portcullis-knot-a",
+    "r": "portcullis-knot-r",
+    "s": "portcullis-knot-s",
+    "l2": "portcullis-knot-l2",
+    "r2": "portcullis-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-beam-l",
+    "m": "portcullis-beam-m",
+    "c": "portcullis-beam-c",
+    "a": "portcullis-beam-a",
+    "r": "portcullis-beam-r",
+    "s": "portcullis-beam-s",
+    "l2": "portcullis-beam-l2",
+    "r2": "portcullis-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-plinth-l",
+    "m": "portcullis-plinth-m",
+    "c": "portcullis-plinth-c",
+    "a": "portcullis-plinth-a",
+    "r": "portcullis-plinth-r",
+    "s": "portcullis-plinth-s",
+    "l2": "portcullis-plinth-l2",
+    "r2": "portcullis-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "ledge",
+   "key": "portcullis-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "portcullis-collar-l",
+    "m": "portcullis-collar-m",
+    "c": "portcullis-collar-c",
+    "a": "portcullis-collar-a",
+    "r": "portcullis-collar-r",
+    "s": "portcullis-collar-s",
+    "l2": "portcullis-collar-l2",
+    "r2": "portcullis-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "portcullis-link"
+  },
+  {
+   "group": "background",
+   "key": "portcullis-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "portcullis-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 262,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "portcullis-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 291,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "portcullis-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 286,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "portcullis-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "portcullis-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-swag",
+   "at": "floor",
+   "w": 105,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-steps",
+   "at": "floor",
+   "w": 98,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-sapling",
+   "at": "floor",
+   "w": 70,
+   "h": 90,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 60,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-rubble",
+   "at": "floor",
+   "w": 106,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-braces",
+   "at": "floor",
+   "w": 71,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-forks",
+   "at": "floor",
+   "w": 95,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "portcullis-freight",
+   "at": "floor",
+   "w": 79,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-1",
+   "at": "wall",
+   "w": 18,
+   "h": 44
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-2",
+   "at": "wall",
+   "w": 23,
+   "h": 51
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-3",
+   "at": "wall",
+   "w": 25,
+   "h": 55
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-4",
+   "at": "wall",
+   "w": 28,
+   "h": 83
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-5",
+   "at": "wall",
+   "w": 29,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-6",
+   "at": "wall",
+   "w": 39,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-7",
+   "at": "wall",
+   "w": 38,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-8",
+   "at": "wall",
+   "w": 40,
+   "h": 37
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-9",
+   "at": "wall",
+   "w": 27,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-10",
+   "at": "wall",
+   "w": 30,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-11",
+   "at": "wall",
+   "w": 24,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-12",
+   "at": "wall",
+   "w": 33,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-13",
+   "at": "wall",
+   "w": 39,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-14",
+   "at": "wall",
+   "w": 45,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-15",
+   "at": "wall",
+   "w": 38,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-16",
+   "at": "wall",
+   "w": 40,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-17",
+   "at": "wall",
+   "w": 39,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-18",
+   "at": "wall",
+   "w": 41,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-19",
+   "at": "wall",
+   "w": 35,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-20",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-21",
+   "at": "wall",
+   "w": 17,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "portcullis-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "portcullis-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "column",
+   "key": "portcullis-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "portcullis-column-2",
+   "at": "floor",
+   "w": 48,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "portcullis-column-3",
+   "at": "floor",
+   "w": 36,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "portcullis-column-4",
+   "at": "floor",
+   "w": 36,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "portcullis-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "portcullis-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "portcullis-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "portcullis-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "portcullis-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "portcullis-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "portcullis-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "portcullis-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "portcullis-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "portcullis-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-ridge-near": {
+    "x": 0,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-colonnade-near": {
+    "x": 513,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-upperworks-near": {
+    "x": 1026,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-spans-near": {
+    "x": 0,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-clerestory-near": {
+    "x": 513,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rampart-near": {
+    "x": 1026,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-orchard-near": {
+    "x": 0,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-overhang-near": {
+    "x": 513,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-procession-near": {
+    "x": 1026,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-skyline-ruin-near": {
+    "x": 0,
+    "y": 967,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-basket-bond": {
+    "x": 769,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-broken-course": {
+    "x": 898,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-check-inlay": {
+    "x": 1027,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarry-split": {
+    "x": 1156,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-tongue-groove": {
+    "x": 1285,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-hooked-slate": {
+    "x": 1414,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-fan-brick": {
+    "x": 1543,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-square-coffer": {
+    "x": 1672,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-fishbone": {
+    "x": 1801,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rib-vault": {
+    "x": 0,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-tesserae": {
+    "x": 129,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-boss-plate": {
+    "x": 258,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rope-lath": {
+    "x": 387,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-fluted-facing": {
+    "x": 516,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-chip-bed": {
+    "x": 645,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-seal-course": {
+    "x": 774,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-link": {
+    "x": 97,
+    "y": 1390,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-l": {
+    "x": 572,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-m": {
+    "x": 589,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-c": {
+    "x": 606,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-a": {
+    "x": 623,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-r": {
+    "x": 640,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-s": {
+    "x": 657,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-l2": {
+    "x": 674,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dentil-r2": {
+    "x": 691,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-l": {
+    "x": 708,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-m": {
+    "x": 725,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-c": {
+    "x": 742,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-a": {
+    "x": 759,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-r": {
+    "x": 776,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-s": {
+    "x": 793,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-l2": {
+    "x": 810,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-truss-r2": {
+    "x": 827,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-l": {
+    "x": 844,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-m": {
+    "x": 861,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-c": {
+    "x": 878,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-a": {
+    "x": 895,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-r": {
+    "x": 912,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-s": {
+    "x": 929,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-l2": {
+    "x": 946,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-keystone-r2": {
+    "x": 963,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-l": {
+    "x": 980,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-m": {
+    "x": 997,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-c": {
+    "x": 1014,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-a": {
+    "x": 1031,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-r": {
+    "x": 1048,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-s": {
+    "x": 1065,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-l2": {
+    "x": 1082,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-slatted-r2": {
+    "x": 1099,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-l": {
+    "x": 1116,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-m": {
+    "x": 1133,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-c": {
+    "x": 1150,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-a": {
+    "x": 1167,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-r": {
+    "x": 1184,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-s": {
+    "x": 1201,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-l2": {
+    "x": 1218,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-footbridge-r2": {
+    "x": 1235,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-l": {
+    "x": 1252,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-m": {
+    "x": 1269,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-c": {
+    "x": 1286,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-a": {
+    "x": 1303,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-r": {
+    "x": 1320,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-s": {
+    "x": 1337,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-l2": {
+    "x": 1354,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-scallop-r2": {
+    "x": 1371,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-l": {
+    "x": 1388,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-m": {
+    "x": 1405,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-c": {
+    "x": 1422,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-a": {
+    "x": 1439,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-r": {
+    "x": 1456,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-s": {
+    "x": 1473,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-l2": {
+    "x": 1490,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-staple-r2": {
+    "x": 1507,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-l": {
+    "x": 1524,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-m": {
+    "x": 1541,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-c": {
+    "x": 1558,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-a": {
+    "x": 1575,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-r": {
+    "x": 1592,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-s": {
+    "x": 1609,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-l2": {
+    "x": 1626,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-architrave-r2": {
+    "x": 1643,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-l": {
+    "x": 1660,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-m": {
+    "x": 1677,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-c": {
+    "x": 1694,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-a": {
+    "x": 1711,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-r": {
+    "x": 1728,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-s": {
+    "x": 1745,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-l2": {
+    "x": 1762,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-rail-r2": {
+    "x": 1779,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-l": {
+    "x": 1796,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-m": {
+    "x": 1813,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-c": {
+    "x": 1830,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-a": {
+    "x": 1847,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-r": {
+    "x": 1864,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-s": {
+    "x": 1881,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-l2": {
+    "x": 1898,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-toothless-r2": {
+    "x": 1915,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-l": {
+    "x": 1932,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-m": {
+    "x": 1949,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-c": {
+    "x": 1966,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-a": {
+    "x": 1983,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-r": {
+    "x": 2000,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-s": {
+    "x": 2017,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-l2": {
+    "x": 0,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-corbel-r2": {
+    "x": 17,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-l": {
+    "x": 34,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-m": {
+    "x": 51,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-c": {
+    "x": 68,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-a": {
+    "x": 85,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-r": {
+    "x": 102,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-s": {
+    "x": 119,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-l2": {
+    "x": 136,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-vent-r2": {
+    "x": 153,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-l": {
+    "x": 170,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-m": {
+    "x": 187,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-c": {
+    "x": 204,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-a": {
+    "x": 221,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-r": {
+    "x": 238,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-s": {
+    "x": 255,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-l2": {
+    "x": 272,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-quarterfoil-r2": {
+    "x": 289,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-l": {
+    "x": 306,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-m": {
+    "x": 323,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-c": {
+    "x": 340,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-a": {
+    "x": 357,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-r": {
+    "x": 374,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-s": {
+    "x": 391,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-l2": {
+    "x": 408,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-dovetail-r2": {
+    "x": 425,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-l": {
+    "x": 442,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-m": {
+    "x": 459,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-c": {
+    "x": 476,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-a": {
+    "x": 493,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-r": {
+    "x": 510,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-s": {
+    "x": 527,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-l2": {
+    "x": 544,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-pendant-r2": {
+    "x": 561,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-l": {
+    "x": 578,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-m": {
+    "x": 595,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-c": {
+    "x": 612,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-a": {
+    "x": 629,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-r": {
+    "x": 646,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-s": {
+    "x": 663,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-l2": {
+    "x": 680,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-coffer-r2": {
+    "x": 697,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-l": {
+    "x": 714,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-m": {
+    "x": 731,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-c": {
+    "x": 748,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-a": {
+    "x": 765,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-r": {
+    "x": 782,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-s": {
+    "x": 799,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-l2": {
+    "x": 816,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-knot-r2": {
+    "x": 833,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-l": {
+    "x": 850,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-m": {
+    "x": 867,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-c": {
+    "x": 884,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-a": {
+    "x": 901,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-r": {
+    "x": 918,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-s": {
+    "x": 935,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-l2": {
+    "x": 952,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-beam-r2": {
+    "x": 969,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-l": {
+    "x": 986,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-m": {
+    "x": 1003,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-c": {
+    "x": 1020,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-a": {
+    "x": 1037,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-r": {
+    "x": 1054,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-s": {
+    "x": 1071,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-l2": {
+    "x": 1088,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-plinth-r2": {
+    "x": 1105,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-l": {
+    "x": 1122,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-m": {
+    "x": 1139,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-c": {
+    "x": 1156,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-a": {
+    "x": 1173,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-r": {
+    "x": 1190,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-s": {
+    "x": 1207,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-l2": {
+    "x": 1224,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-collar-r2": {
+    "x": 1241,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "portcullis-belfry": {
+    "x": 612,
+    "y": 0,
+    "w": 218,
+    "h": 266,
+    "ox": 109,
+    "oy": 266
+   },
+   "portcullis-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 262,
+    "ox": 152,
+    "oy": 262
+   },
+   "portcullis-triple-court": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 291,
+    "ox": 169,
+    "oy": 291
+   },
+   "portcullis-service-gallery": {
+    "x": 339,
+    "y": 0,
+    "w": 272,
+    "h": 286,
+    "ox": 136,
+    "oy": 286
+   },
+   "portcullis-high-seal": {
+    "x": 831,
+    "y": 0,
+    "w": 254,
+    "h": 266,
+    "ox": 127,
+    "oy": 266
+   },
+   "portcullis-pier": {
+    "x": 611,
+    "y": 967,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "portcullis-swag": {
+    "x": 1877,
+    "y": 1192,
+    "w": 105,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "portcullis-steps": {
+    "x": 0,
+    "y": 1321,
+    "w": 98,
+    "h": 43,
+    "ox": 49,
+    "oy": 43
+   },
+   "portcullis-sapling": {
+    "x": 1271,
+    "y": 1192,
+    "w": 70,
+    "h": 90,
+    "ox": 35,
+    "oy": 90
+   },
+   "portcullis-drops": {
+    "x": 1157,
+    "y": 1192,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "portcullis-rag": {
+    "x": 1666,
+    "y": 1192,
+    "w": 54,
+    "h": 60,
+    "ox": 27,
+    "oy": 0
+   },
+   "portcullis-rubble": {
+    "x": 290,
+    "y": 1321,
+    "w": 106,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "portcullis-braces": {
+    "x": 989,
+    "y": 1192,
+    "w": 71,
+    "h": 97,
+    "ox": 35,
+    "oy": 97
+   },
+   "portcullis-forks": {
+    "x": 1061,
+    "y": 1192,
+    "w": 95,
+    "h": 96,
+    "ox": 47,
+    "oy": 96
+   },
+   "portcullis-freight": {
+    "x": 99,
+    "y": 1321,
+    "w": 79,
+    "h": 42,
+    "ox": 39,
+    "oy": 42
+   },
+   "portcullis-decal-1": {
+    "x": 2007,
+    "y": 1192,
+    "w": 18,
+    "h": 44,
+    "ox": 9,
+    "oy": 22
+   },
+   "portcullis-decal-2": {
+    "x": 1983,
+    "y": 1192,
+    "w": 23,
+    "h": 51,
+    "ox": 11,
+    "oy": 25
+   },
+   "portcullis-decal-3": {
+    "x": 1851,
+    "y": 1192,
+    "w": 25,
+    "h": 55,
+    "ox": 12,
+    "oy": 27
+   },
+   "portcullis-decal-4": {
+    "x": 1391,
+    "y": 1192,
+    "w": 28,
+    "h": 83,
+    "ox": 14,
+    "oy": 41
+   },
+   "portcullis-decal-5": {
+    "x": 1790,
+    "y": 1365,
+    "w": 29,
+    "h": 17,
+    "ox": 14,
+    "oy": 8
+   },
+   "portcullis-decal-6": {
+    "x": 1300,
+    "y": 1365,
+    "w": 39,
+    "h": 23,
+    "ox": 19,
+    "oy": 11
+   },
+   "portcullis-decal-7": {
+    "x": 251,
+    "y": 1321,
+    "w": 38,
+    "h": 29,
+    "ox": 19,
+    "oy": 14
+   },
+   "portcullis-decal-8": {
+    "x": 179,
+    "y": 1321,
+    "w": 40,
+    "h": 37,
+    "ox": 20,
+    "oy": 18
+   },
+   "portcullis-decal-9": {
+    "x": 1568,
+    "y": 1365,
+    "w": 27,
+    "h": 18,
+    "ox": 13,
+    "oy": 9
+   },
+   "portcullis-decal-10": {
+    "x": 1422,
+    "y": 1365,
+    "w": 30,
+    "h": 21,
+    "ox": 15,
+    "oy": 10
+   },
+   "portcullis-decal-11": {
+    "x": 426,
+    "y": 1321,
+    "w": 24,
+    "h": 27,
+    "ox": 12,
+    "oy": 13
+   },
+   "portcullis-decal-12": {
+    "x": 451,
+    "y": 1321,
+    "w": 33,
+    "h": 26,
+    "ox": 16,
+    "oy": 13
+   },
+   "portcullis-decal-13": {
+    "x": 1453,
+    "y": 1365,
+    "w": 39,
+    "h": 21,
+    "ox": 19,
+    "oy": 10
+   },
+   "portcullis-decal-14": {
+    "x": 485,
+    "y": 1321,
+    "w": 45,
+    "h": 25,
+    "ox": 22,
+    "oy": 12
+   },
+   "portcullis-decal-15": {
+    "x": 1529,
+    "y": 1365,
+    "w": 38,
+    "h": 19,
+    "ox": 19,
+    "oy": 9
+   },
+   "portcullis-decal-16": {
+    "x": 531,
+    "y": 1321,
+    "w": 40,
+    "h": 25,
+    "ox": 20,
+    "oy": 12
+   },
+   "portcullis-decal-17": {
+    "x": 1340,
+    "y": 1365,
+    "w": 39,
+    "h": 23,
+    "ox": 19,
+    "oy": 11
+   },
+   "portcullis-decal-18": {
+    "x": 1380,
+    "y": 1365,
+    "w": 41,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "portcullis-decal-19": {
+    "x": 1493,
+    "y": 1365,
+    "w": 35,
+    "h": 21,
+    "ox": 17,
+    "oy": 10
+   },
+   "portcullis-decal-20": {
+    "x": 1258,
+    "y": 1365,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "portcullis-decal-21": {
+    "x": 587,
+    "y": 1390,
+    "w": 17,
+    "h": 13,
+    "ox": 8,
+    "oy": 6
+   },
+   "portcullis-decal-22": {
+    "x": 1820,
+    "y": 1365,
+    "w": 19,
+    "h": 17,
+    "ox": 9,
+    "oy": 8
+   },
+   "portcullis-decal-23": {
+    "x": 397,
+    "y": 1321,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "portcullis-decal-24": {
+    "x": 220,
+    "y": 1321,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "portcullis-trim-1": {
+    "x": 702,
+    "y": 1390,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "portcullis-trim-2": {
+    "x": 605,
+    "y": 1390,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "portcullis-trim-3": {
+    "x": 296,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "portcullis-trim-4": {
+    "x": 1840,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "portcullis-trim-5": {
+    "x": 393,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "portcullis-trim-6": {
+    "x": 102,
+    "y": 1390,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "portcullis-trim-7": {
+    "x": 1937,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "portcullis-trim-8": {
+    "x": 1596,
+    "y": 1365,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "portcullis-trim-9": {
+    "x": 490,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "portcullis-trim-10": {
+    "x": 199,
+    "y": 1390,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "portcullis-trim-11": {
+    "x": 0,
+    "y": 1390,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "portcullis-trim-12": {
+    "x": 1693,
+    "y": 1365,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "portcullis-column-1": {
+    "x": 1342,
+    "y": 1192,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "portcullis-column-2": {
+    "x": 940,
+    "y": 1192,
+    "w": 48,
+    "h": 101,
+    "ox": 24,
+    "oy": 101
+   },
+   "portcullis-column-3": {
+    "x": 903,
+    "y": 1192,
+    "w": 36,
+    "h": 116,
+    "ox": 18,
+    "oy": 116
+   },
+   "portcullis-column-4": {
+    "x": 732,
+    "y": 967,
+    "w": 36,
+    "h": 131,
+    "ox": 18,
+    "oy": 131
+   },
+   "portcullis-column-5": {
+    "x": 562,
+    "y": 967,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "portcullis-column-6": {
+    "x": 513,
+    "y": 967,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "portcullis-light-1": {
+    "x": 1721,
+    "y": 1192,
+    "w": 57,
+    "h": 60,
+    "ox": 28,
+    "oy": 30
+   },
+   "portcullis-light-2": {
+    "x": 1479,
+    "y": 1192,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "portcullis-light-3": {
+    "x": 1420,
+    "y": 1192,
+    "w": 58,
+    "h": 66,
+    "ox": 29,
+    "oy": 33
+   },
+   "portcullis-light-4": {
+    "x": 1536,
+    "y": 1192,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "portcullis-light-5": {
+    "x": 1779,
+    "y": 1192,
+    "w": 71,
+    "h": 60,
+    "ox": 35,
+    "oy": 30
+   },
+   "portcullis-light-6": {
+    "x": 1594,
+    "y": 1192,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}

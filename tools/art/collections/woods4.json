@@ -20,5 +20,7 @@
   "family": "wild",
   "surfaces": "roots/earth loam/bark leaves/grass thicket/iron bark/bark timber/wood boards/wood outcrop/stone bedoutcrop/stone water/water moss/stone cobbles/earth reeds/ragB sand/earth shards/stone slate/stone seep/earth rubble/stone staves/bark flags/stone",
   "revision": "twisted-rope",
-  "focus": "thicket"
+  "focus": "thicket",
+  "review": "woods4",
+  "detailPass": true
 }

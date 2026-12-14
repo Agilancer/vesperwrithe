@@ -1,0 +1,3552 @@
+{
+ "area": "oubliette",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "floor": 2,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 29,
+  "ceiling": 23,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "shackle-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "shackle-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "shackle-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "shackle-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-dentil-l",
+    "m": "shackle-dentil-m",
+    "c": "shackle-dentil-c",
+    "a": "shackle-dentil-a",
+    "r": "shackle-dentil-r",
+    "s": "shackle-dentil-s",
+    "l2": "shackle-dentil-l2",
+    "r2": "shackle-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-truss-l",
+    "m": "shackle-truss-m",
+    "c": "shackle-truss-c",
+    "a": "shackle-truss-a",
+    "r": "shackle-truss-r",
+    "s": "shackle-truss-s",
+    "l2": "shackle-truss-l2",
+    "r2": "shackle-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-keystone-l",
+    "m": "shackle-keystone-m",
+    "c": "shackle-keystone-c",
+    "a": "shackle-keystone-a",
+    "r": "shackle-keystone-r",
+    "s": "shackle-keystone-s",
+    "l2": "shackle-keystone-l2",
+    "r2": "shackle-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-slatted-l",
+    "m": "shackle-slatted-m",
+    "c": "shackle-slatted-c",
+    "a": "shackle-slatted-a",
+    "r": "shackle-slatted-r",
+    "s": "shackle-slatted-s",
+    "l2": "shackle-slatted-l2",
+    "r2": "shackle-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-footbridge-l",
+    "m": "shackle-footbridge-m",
+    "c": "shackle-footbridge-c",
+    "a": "shackle-footbridge-a",
+    "r": "shackle-footbridge-r",
+    "s": "shackle-footbridge-s",
+    "l2": "shackle-footbridge-l2",
+    "r2": "shackle-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-scallop-l",
+    "m": "shackle-scallop-m",
+    "c": "shackle-scallop-c",
+    "a": "shackle-scallop-a",
+    "r": "shackle-scallop-r",
+    "s": "shackle-scallop-s",
+    "l2": "shackle-scallop-l2",
+    "r2": "shackle-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-staple-l",
+    "m": "shackle-staple-m",
+    "c": "shackle-staple-c",
+    "a": "shackle-staple-a",
+    "r": "shackle-staple-r",
+    "s": "shackle-staple-s",
+    "l2": "shackle-staple-l2",
+    "r2": "shackle-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-architrave-l",
+    "m": "shackle-architrave-m",
+    "c": "shackle-architrave-c",
+    "a": "shackle-architrave-a",
+    "r": "shackle-architrave-r",
+    "s": "shackle-architrave-s",
+    "l2": "shackle-architrave-l2",
+    "r2": "shackle-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-rail-l",
+    "m": "shackle-rail-m",
+    "c": "shackle-rail-c",
+    "a": "shackle-rail-a",
+    "r": "shackle-rail-r",
+    "s": "shackle-rail-s",
+    "l2": "shackle-rail-l2",
+    "r2": "shackle-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-toothless-l",
+    "m": "shackle-toothless-m",
+    "c": "shackle-toothless-c",
+    "a": "shackle-toothless-a",
+    "r": "shackle-toothless-r",
+    "s": "shackle-toothless-s",
+    "l2": "shackle-toothless-l2",
+    "r2": "shackle-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-corbel-l",
+    "m": "shackle-corbel-m",
+    "c": "shackle-corbel-c",
+    "a": "shackle-corbel-a",
+    "r": "shackle-corbel-r",
+    "s": "shackle-corbel-s",
+    "l2": "shackle-corbel-l2",
+    "r2": "shackle-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-vent-l",
+    "m": "shackle-vent-m",
+    "c": "shackle-vent-c",
+    "a": "shackle-vent-a",
+    "r": "shackle-vent-r",
+    "s": "shackle-vent-s",
+    "l2": "shackle-vent-l2",
+    "r2": "shackle-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "shackle-quarterfoil-l",
+    "m": "shackle-quarterfoil-m",
+    "c": "shackle-quarterfoil-c",
+    "a": "shackle-quarterfoil-a",
+    "r": "shackle-quarterfoil-r",
+    "s": "shackle-quarterfoil-s",
+    "l2": "shackle-quarterfoil-l2",
+    "r2": "shackle-quarterfoil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "shackle-dovetail-l",
+    "m": "shackle-dovetail-m",
+    "c": "shackle-dovetail-c",
+    "a": "shackle-dovetail-a",
+    "r": "shackle-dovetail-r",
+    "s": "shackle-dovetail-s",
+    "l2": "shackle-dovetail-l2",
+    "r2": "shackle-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "shackle-link"
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "shackle-pendant-l",
+    "m": "shackle-pendant-m",
+    "c": "shackle-pendant-c",
+    "a": "shackle-pendant-a",
+    "r": "shackle-pendant-r",
+    "s": "shackle-pendant-s",
+    "l2": "shackle-pendant-l2",
+    "r2": "shackle-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "shackle-link"
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "shackle-coffer-l",
+    "m": "shackle-coffer-m",
+    "c": "shackle-coffer-c",
+    "a": "shackle-coffer-a",
+    "r": "shackle-coffer-r",
+    "s": "shackle-coffer-s",
+    "l2": "shackle-coffer-l2",
+    "r2": "shackle-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "shackle-link"
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "shackle-knot-l",
+    "m": "shackle-knot-m",
+    "c": "shackle-knot-c",
+    "a": "shackle-knot-a",
+    "r": "shackle-knot-r",
+    "s": "shackle-knot-s",
+    "l2": "shackle-knot-l2",
+    "r2": "shackle-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "shackle-link"
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "shackle-beam-l",
+    "m": "shackle-beam-m",
+    "c": "shackle-beam-c",
+    "a": "shackle-beam-a",
+    "r": "shackle-beam-r",
+    "s": "shackle-beam-s",
+    "l2": "shackle-beam-l2",
+    "r2": "shackle-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "shackle-link"
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "shackle-plinth-l",
+    "m": "shackle-plinth-m",
+    "c": "shackle-plinth-c",
+    "a": "shackle-plinth-a",
+    "r": "shackle-plinth-r",
+    "s": "shackle-plinth-s",
+    "l2": "shackle-plinth-l2",
+    "r2": "shackle-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "shackle-link"
+  },
+  {
+   "group": "ledge",
+   "key": "shackle-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "shackle-collar-l",
+    "m": "shackle-collar-m",
+    "c": "shackle-collar-c",
+    "a": "shackle-collar-a",
+    "r": "shackle-collar-r",
+    "s": "shackle-collar-s",
+    "l2": "shackle-collar-l2",
+    "r2": "shackle-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "shackle-link"
+  },
+  {
+   "group": "background",
+   "key": "shackle-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "shackle-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 260,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "shackle-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 274,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "shackle-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 252,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "shackle-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 270,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "shackle-pier",
+   "at": "floor",
+   "w": 116,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-swag",
+   "at": "floor",
+   "w": 104,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-steps",
+   "at": "floor",
+   "w": 101,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-sapling",
+   "at": "floor",
+   "w": 79,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-rubble",
+   "at": "floor",
+   "w": 110,
+   "h": 30,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-braces",
+   "at": "floor",
+   "w": 74,
+   "h": 73,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-forks",
+   "at": "floor",
+   "w": 93,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "shackle-freight",
+   "at": "floor",
+   "w": 80,
+   "h": 44,
+   "layer": "front"
+  },
+  {
+   "group": "floor",
+   "key": "shackle-restraint-rack",
+   "at": "floor",
+   "w": 77,
+   "h": 61
+  },
+  {
+   "group": "floor",
+   "key": "shackle-confiscated-goods",
+   "at": "floor",
+   "w": 65,
+   "h": 39
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-1",
+   "at": "wall",
+   "w": 31,
+   "h": 45
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-2",
+   "at": "wall",
+   "w": 23,
+   "h": 38
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-3",
+   "at": "wall",
+   "w": 49,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-4",
+   "at": "wall",
+   "w": 39,
+   "h": 51
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-5",
+   "at": "wall",
+   "w": 39,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-6",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-7",
+   "at": "wall",
+   "w": 38,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-8",
+   "at": "wall",
+   "w": 36,
+   "h": 31
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-9",
+   "at": "wall",
+   "w": 29,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-10",
+   "at": "wall",
+   "w": 27,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-11",
+   "at": "wall",
+   "w": 25,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-12",
+   "at": "wall",
+   "w": 27,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-13",
+   "at": "wall",
+   "w": 46,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-14",
+   "at": "wall",
+   "w": 24,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-15",
+   "at": "wall",
+   "w": 33,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-16",
+   "at": "wall",
+   "w": 40,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-17",
+   "at": "wall",
+   "w": 31,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-18",
+   "at": "wall",
+   "w": 37,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-19",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-20",
+   "at": "wall",
+   "w": 43,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-21",
+   "at": "wall",
+   "w": 15,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "shackle-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "shackle-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "shackle-column-1",
+   "at": "floor",
+   "w": 40,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "shackle-column-2",
+   "at": "floor",
+   "w": 42,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "shackle-column-3",
+   "at": "floor",
+   "w": 44,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "shackle-column-4",
+   "at": "floor",
+   "w": 46,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "shackle-column-5",
+   "at": "floor",
+   "w": 46,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "shackle-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "shackle-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "shackle-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "shackle-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "shackle-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "shackle-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "shackle-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "shackle-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "shackle-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-ridge-near": {
+    "x": 0,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-colonnade-near": {
+    "x": 513,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-upperworks-near": {
+    "x": 1026,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-spans-near": {
+    "x": 0,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-clerestory-near": {
+    "x": 513,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rampart-near": {
+    "x": 1026,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-orchard-near": {
+    "x": 0,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-overhang-near": {
+    "x": 513,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-procession-near": {
+    "x": 1026,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-skyline-ruin-near": {
+    "x": 0,
+    "y": 958,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-basket-bond": {
+    "x": 773,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-broken-course": {
+    "x": 902,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-check-inlay": {
+    "x": 1031,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarry-split": {
+    "x": 1160,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-tongue-groove": {
+    "x": 1289,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-hooked-slate": {
+    "x": 1418,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-fan-brick": {
+    "x": 1547,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-square-coffer": {
+    "x": 1676,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-fishbone": {
+    "x": 1805,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rib-vault": {
+    "x": 0,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-tesserae": {
+    "x": 129,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-boss-plate": {
+    "x": 258,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rope-lath": {
+    "x": 387,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-fluted-facing": {
+    "x": 516,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-chip-bed": {
+    "x": 645,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-seal-course": {
+    "x": 774,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-link": {
+    "x": 388,
+    "y": 1391,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-l": {
+    "x": 813,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-m": {
+    "x": 830,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-c": {
+    "x": 847,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-a": {
+    "x": 864,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-r": {
+    "x": 881,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-s": {
+    "x": 898,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-l2": {
+    "x": 915,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dentil-r2": {
+    "x": 932,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-l": {
+    "x": 949,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-m": {
+    "x": 966,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-c": {
+    "x": 983,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-a": {
+    "x": 1000,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-r": {
+    "x": 1017,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-s": {
+    "x": 1034,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-l2": {
+    "x": 1051,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-truss-r2": {
+    "x": 1068,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-l": {
+    "x": 1085,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-m": {
+    "x": 1102,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-c": {
+    "x": 1119,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-a": {
+    "x": 1136,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-r": {
+    "x": 1153,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-s": {
+    "x": 1170,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-l2": {
+    "x": 1187,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-keystone-r2": {
+    "x": 1204,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-l": {
+    "x": 1221,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-m": {
+    "x": 1238,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-c": {
+    "x": 1255,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-a": {
+    "x": 1272,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-r": {
+    "x": 1289,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-s": {
+    "x": 1306,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-l2": {
+    "x": 1323,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-slatted-r2": {
+    "x": 1340,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-l": {
+    "x": 1357,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-m": {
+    "x": 1374,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-c": {
+    "x": 1391,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-a": {
+    "x": 1408,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-r": {
+    "x": 1425,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-s": {
+    "x": 1442,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-l2": {
+    "x": 1459,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-footbridge-r2": {
+    "x": 1476,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-l": {
+    "x": 1493,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-m": {
+    "x": 1510,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-c": {
+    "x": 1527,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-a": {
+    "x": 1544,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-r": {
+    "x": 1561,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-s": {
+    "x": 1578,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-l2": {
+    "x": 1595,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-scallop-r2": {
+    "x": 1612,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-l": {
+    "x": 1629,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-m": {
+    "x": 1646,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-c": {
+    "x": 1663,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-a": {
+    "x": 1680,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-r": {
+    "x": 1697,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-s": {
+    "x": 1714,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-l2": {
+    "x": 1731,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-staple-r2": {
+    "x": 1748,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-l": {
+    "x": 1765,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-m": {
+    "x": 1782,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-c": {
+    "x": 1799,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-a": {
+    "x": 1816,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-r": {
+    "x": 1833,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-s": {
+    "x": 1850,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-l2": {
+    "x": 1867,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-architrave-r2": {
+    "x": 1884,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-l": {
+    "x": 1901,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-m": {
+    "x": 1918,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-c": {
+    "x": 1935,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-a": {
+    "x": 1952,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-r": {
+    "x": 1969,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-s": {
+    "x": 1986,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-l2": {
+    "x": 2003,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-rail-r2": {
+    "x": 2020,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-l": {
+    "x": 0,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-m": {
+    "x": 17,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-c": {
+    "x": 34,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-a": {
+    "x": 51,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-r": {
+    "x": 68,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-s": {
+    "x": 85,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-l2": {
+    "x": 102,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-toothless-r2": {
+    "x": 119,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-l": {
+    "x": 136,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-m": {
+    "x": 153,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-c": {
+    "x": 170,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-a": {
+    "x": 187,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-r": {
+    "x": 204,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-s": {
+    "x": 221,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-l2": {
+    "x": 238,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-corbel-r2": {
+    "x": 255,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-l": {
+    "x": 272,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-m": {
+    "x": 289,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-c": {
+    "x": 306,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-a": {
+    "x": 323,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-r": {
+    "x": 340,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-s": {
+    "x": 357,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-l2": {
+    "x": 374,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-vent-r2": {
+    "x": 391,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-l": {
+    "x": 408,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-m": {
+    "x": 425,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-c": {
+    "x": 442,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-a": {
+    "x": 459,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-r": {
+    "x": 476,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-s": {
+    "x": 493,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-l2": {
+    "x": 510,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-quarterfoil-r2": {
+    "x": 527,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-l": {
+    "x": 544,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-m": {
+    "x": 561,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-c": {
+    "x": 578,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-a": {
+    "x": 595,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-r": {
+    "x": 612,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-s": {
+    "x": 629,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-l2": {
+    "x": 646,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-dovetail-r2": {
+    "x": 663,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-l": {
+    "x": 680,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-m": {
+    "x": 697,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-c": {
+    "x": 714,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-a": {
+    "x": 731,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-r": {
+    "x": 748,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-s": {
+    "x": 765,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-l2": {
+    "x": 782,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-pendant-r2": {
+    "x": 799,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-l": {
+    "x": 816,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-m": {
+    "x": 833,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-c": {
+    "x": 850,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-a": {
+    "x": 867,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-r": {
+    "x": 884,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-s": {
+    "x": 901,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-l2": {
+    "x": 918,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-coffer-r2": {
+    "x": 935,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-l": {
+    "x": 952,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-m": {
+    "x": 969,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-c": {
+    "x": 986,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-a": {
+    "x": 1003,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-r": {
+    "x": 1020,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-s": {
+    "x": 1037,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-l2": {
+    "x": 1054,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-knot-r2": {
+    "x": 1071,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-l": {
+    "x": 1088,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-m": {
+    "x": 1105,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-c": {
+    "x": 1122,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-a": {
+    "x": 1139,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-r": {
+    "x": 1156,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-s": {
+    "x": 1173,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-l2": {
+    "x": 1190,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-beam-r2": {
+    "x": 1207,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-l": {
+    "x": 1224,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-m": {
+    "x": 1241,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-c": {
+    "x": 1258,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-a": {
+    "x": 1275,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-r": {
+    "x": 1292,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-s": {
+    "x": 1309,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-l2": {
+    "x": 1326,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-plinth-r2": {
+    "x": 1343,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-l": {
+    "x": 1360,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-m": {
+    "x": 1377,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-c": {
+    "x": 1394,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-a": {
+    "x": 1411,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-r": {
+    "x": 1428,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-s": {
+    "x": 1445,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-l2": {
+    "x": 1462,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-collar-r2": {
+    "x": 1479,
+    "y": 1366,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "shackle-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 282,
+    "ox": 109,
+    "oy": 282
+   },
+   "shackle-stepped-bays": {
+    "x": 813,
+    "y": 0,
+    "w": 304,
+    "h": 260,
+    "ox": 152,
+    "oy": 260
+   },
+   "shackle-triple-court": {
+    "x": 219,
+    "y": 0,
+    "w": 338,
+    "h": 274,
+    "ox": 169,
+    "oy": 274
+   },
+   "shackle-service-gallery": {
+    "x": 1118,
+    "y": 0,
+    "w": 272,
+    "h": 252,
+    "ox": 136,
+    "oy": 252
+   },
+   "shackle-high-seal": {
+    "x": 558,
+    "y": 0,
+    "w": 254,
+    "h": 270,
+    "ox": 127,
+    "oy": 270
+   },
+   "shackle-pier": {
+    "x": 609,
+    "y": 958,
+    "w": 116,
+    "h": 144,
+    "ox": 58,
+    "oy": 144
+   },
+   "shackle-swag": {
+    "x": 0,
+    "y": 1312,
+    "w": 104,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "shackle-steps": {
+    "x": 258,
+    "y": 1312,
+    "w": 101,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "shackle-sapling": {
+    "x": 991,
+    "y": 1183,
+    "w": 79,
+    "h": 96,
+    "ox": 39,
+    "oy": 96
+   },
+   "shackle-drops": {
+    "x": 1126,
+    "y": 1183,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "shackle-rag": {
+    "x": 1071,
+    "y": 1183,
+    "w": 54,
+    "h": 96,
+    "ox": 27,
+    "oy": 0
+   },
+   "shackle-rubble": {
+    "x": 487,
+    "y": 1312,
+    "w": 110,
+    "h": 30,
+    "ox": 55,
+    "oy": 30
+   },
+   "shackle-braces": {
+    "x": 1375,
+    "y": 1183,
+    "w": 74,
+    "h": 73,
+    "ox": 37,
+    "oy": 73
+   },
+   "shackle-forks": {
+    "x": 1240,
+    "y": 1183,
+    "w": 93,
+    "h": 91,
+    "ox": 46,
+    "oy": 91
+   },
+   "shackle-freight": {
+    "x": 177,
+    "y": 1312,
+    "w": 80,
+    "h": 44,
+    "ox": 40,
+    "oy": 44
+   },
+   "shackle-restraint-rack": {
+    "x": 1826,
+    "y": 1183,
+    "w": 77,
+    "h": 61,
+    "ox": 38,
+    "oy": 61
+   },
+   "shackle-confiscated-goods": {
+    "x": 360,
+    "y": 1312,
+    "w": 65,
+    "h": 39,
+    "ox": 32,
+    "oy": 39
+   },
+   "shackle-decal-1": {
+    "x": 145,
+    "y": 1312,
+    "w": 31,
+    "h": 45,
+    "ox": 15,
+    "oy": 22
+   },
+   "shackle-decal-2": {
+    "x": 426,
+    "y": 1312,
+    "w": 23,
+    "h": 38,
+    "ox": 11,
+    "oy": 19
+   },
+   "shackle-decal-3": {
+    "x": 1904,
+    "y": 1183,
+    "w": 49,
+    "h": 56,
+    "ox": 24,
+    "oy": 28
+   },
+   "shackle-decal-4": {
+    "x": 105,
+    "y": 1312,
+    "w": 39,
+    "h": 51,
+    "ox": 19,
+    "oy": 25
+   },
+   "shackle-decal-5": {
+    "x": 1934,
+    "y": 1366,
+    "w": 39,
+    "h": 18,
+    "ox": 19,
+    "oy": 9
+   },
+   "shackle-decal-6": {
+    "x": 1496,
+    "y": 1366,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "shackle-decal-7": {
+    "x": 658,
+    "y": 1312,
+    "w": 38,
+    "h": 26,
+    "ox": 19,
+    "oy": 13
+   },
+   "shackle-decal-8": {
+    "x": 450,
+    "y": 1312,
+    "w": 36,
+    "h": 31,
+    "ox": 18,
+    "oy": 15
+   },
+   "shackle-decal-9": {
+    "x": 1769,
+    "y": 1366,
+    "w": 29,
+    "h": 20,
+    "ox": 14,
+    "oy": 10
+   },
+   "shackle-decal-10": {
+    "x": 1538,
+    "y": 1366,
+    "w": 27,
+    "h": 24,
+    "ox": 13,
+    "oy": 12
+   },
+   "shackle-decal-11": {
+    "x": 1566,
+    "y": 1366,
+    "w": 25,
+    "h": 24,
+    "ox": 12,
+    "oy": 12
+   },
+   "shackle-decal-12": {
+    "x": 697,
+    "y": 1312,
+    "w": 27,
+    "h": 26,
+    "ox": 13,
+    "oy": 13
+   },
+   "shackle-decal-13": {
+    "x": 766,
+    "y": 1312,
+    "w": 46,
+    "h": 25,
+    "ox": 23,
+    "oy": 12
+   },
+   "shackle-decal-14": {
+    "x": 1592,
+    "y": 1366,
+    "w": 24,
+    "h": 24,
+    "ox": 12,
+    "oy": 12
+   },
+   "shackle-decal-15": {
+    "x": 1703,
+    "y": 1366,
+    "w": 33,
+    "h": 23,
+    "ox": 16,
+    "oy": 11
+   },
+   "shackle-decal-16": {
+    "x": 725,
+    "y": 1312,
+    "w": 40,
+    "h": 26,
+    "ox": 20,
+    "oy": 13
+   },
+   "shackle-decal-17": {
+    "x": 1737,
+    "y": 1366,
+    "w": 31,
+    "h": 21,
+    "ox": 15,
+    "oy": 10
+   },
+   "shackle-decal-18": {
+    "x": 1799,
+    "y": 1366,
+    "w": 37,
+    "h": 19,
+    "ox": 18,
+    "oy": 9
+   },
+   "shackle-decal-19": {
+    "x": 1617,
+    "y": 1366,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "shackle-decal-20": {
+    "x": 1659,
+    "y": 1366,
+    "w": 43,
+    "h": 24,
+    "ox": 21,
+    "oy": 12
+   },
+   "shackle-decal-21": {
+    "x": 878,
+    "y": 1391,
+    "w": 15,
+    "h": 14,
+    "ox": 7,
+    "oy": 7
+   },
+   "shackle-decal-22": {
+    "x": 1974,
+    "y": 1366,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "shackle-decal-23": {
+    "x": 629,
+    "y": 1312,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "shackle-decal-24": {
+    "x": 598,
+    "y": 1312,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "shackle-trim-1": {
+    "x": 991,
+    "y": 1391,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "shackle-trim-2": {
+    "x": 894,
+    "y": 1391,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "shackle-trim-3": {
+    "x": 587,
+    "y": 1391,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "shackle-trim-4": {
+    "x": 97,
+    "y": 1391,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "shackle-trim-5": {
+    "x": 684,
+    "y": 1391,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "shackle-trim-6": {
+    "x": 393,
+    "y": 1391,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "shackle-trim-7": {
+    "x": 194,
+    "y": 1391,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "shackle-trim-8": {
+    "x": 0,
+    "y": 1391,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "shackle-trim-9": {
+    "x": 781,
+    "y": 1391,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "shackle-trim-10": {
+    "x": 490,
+    "y": 1391,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "shackle-trim-11": {
+    "x": 291,
+    "y": 1391,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "shackle-trim-12": {
+    "x": 1837,
+    "y": 1366,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "shackle-column-1": {
+    "x": 1334,
+    "y": 1183,
+    "w": 40,
+    "h": 86,
+    "ox": 20,
+    "oy": 86
+   },
+   "shackle-column-2": {
+    "x": 948,
+    "y": 1183,
+    "w": 42,
+    "h": 101,
+    "ox": 21,
+    "oy": 101
+   },
+   "shackle-column-3": {
+    "x": 903,
+    "y": 1183,
+    "w": 44,
+    "h": 116,
+    "ox": 22,
+    "oy": 116
+   },
+   "shackle-column-4": {
+    "x": 726,
+    "y": 958,
+    "w": 46,
+    "h": 131,
+    "ox": 23,
+    "oy": 131
+   },
+   "shackle-column-5": {
+    "x": 562,
+    "y": 958,
+    "w": 46,
+    "h": 146,
+    "ox": 23,
+    "oy": 146
+   },
+   "shackle-column-6": {
+    "x": 513,
+    "y": 958,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "shackle-light-1": {
+    "x": 1581,
+    "y": 1183,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 32
+   },
+   "shackle-light-2": {
+    "x": 1639,
+    "y": 1183,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "shackle-light-3": {
+    "x": 1522,
+    "y": 1183,
+    "w": 58,
+    "h": 65,
+    "ox": 29,
+    "oy": 32
+   },
+   "shackle-light-4": {
+    "x": 1696,
+    "y": 1183,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "shackle-light-5": {
+    "x": 1450,
+    "y": 1183,
+    "w": 71,
+    "h": 66,
+    "ox": 35,
+    "oy": 33
+   },
+   "shackle-light-6": {
+    "x": 1754,
+    "y": 1183,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
