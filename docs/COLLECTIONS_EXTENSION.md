@@ -1,0 +1,20 @@
+# ChatGPT supplemental collection handoff
+
+These additions belong exclusively to `assets/collections/<area>/extension/`. Claude’s area libraries have separate catalogs and counts. No room placement, collisions or loader defaults change here.
+
+## Loading the art
+
+Read the parent collection JSON and area index alongside the extension’s `catalog.json`. The catalog lists the new items and combined counts. Each map in `frames` corresponds to the same zero-based PNG number. Use the frame’s x, y, w, h and subtract ox, oy from the placement point. Draw at native resolution with nearest-neighbor sampling. Straker stands 64 pixels tall.
+
+- Repeat the 512-pixel strips horizontally at their indicated depth, aligned to their floor or ceiling edge. Tile 128-pixel surfaces on both axes. The older far variants and duplicate base wall slots do not contribute to the 36-surface count.
+- For platforms use the named 16-pixel frames. Use s alone, l2/r2 for pairs, then l/r caps with alternating m/a interiors and c at odd centers. Repeat the link frame upward on chain ledges at x=2 and width−6. Collision follows the unbroken top row. Ledge item width and height describe the sample run with its chains. Use height for the deck.
+- Place background landmarks at their foot. Existing LargeScenery supplies the showpieces. Scenery counts include base props, Scenery and Hangings. Front pieces draw over the scene and should stay clear of the player. Extra fixtures include painted fire. Add light effects separately if desired.
+- Rebuild a set from the repository root with `node tools/art/collections/extension.mjs <area>`. The PNGs and catalog go into that area’s extension folder. Contact sheets and comparison hashes go in work. The production build does not require the draft sheets.
+
+## Delivery ledger
+
+Each row covers one critic pass and one revision of all new pieces in that area. The figures count the combined optional collection. Extras are 24 decals, 12 trims, 6 columns and 6 fixtures per area.
+
+| Area and catalog | Added | Strips | Surfaces | Ledges (hung) | Large BG | Floor / wall / ceiling / front | Showpieces | Extras | Revision |
+|---|---:|---:|---:|---:|---:|---|---:|---:|---|
+| [oubliette](../assets/collections/oubliette/extension/catalog.json) | 137 | 36 | 36 | 40 (10) | 30 | 40 / 29 / 23 / 10 | 25 | 48 | Paired shackles now hang from crossheads. The restraint rack and confiscated cargo supply the two missing floor props. |

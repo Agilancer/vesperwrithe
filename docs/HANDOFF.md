@@ -1486,3 +1486,7 @@ The review covers the regular and low-value repeats, scenery, wall and ceiling h
 * **woods6** — ChatGPT review. Replaced green trim with ash and branched the bare thorns into hooked tips. Reserve ember accents for the fittings.
 * **woods_sett** — ChatGPT review. Built turf burrows with arched entrances and roots at the side posts. Keep openings clear of loose props.
 * **woods_crypt** — ChatGPT review. Recessed the skull into a grave marker and gave the crypt a stone lintel and pilasters. Use the dark branch layer in the distance.
+
+## ChatGPT collection extensions
+
+See the [collection handoff and area ledger](COLLECTIONS_EXTENSION.md) for the new strips, surfaces, platforms, backgrounds, scenery and extras. The ledger is updated with each area merge. These remain optional under assets/collections, separate from the area art libraries.
