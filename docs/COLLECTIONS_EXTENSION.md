@@ -56,3 +56,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [woods3](../assets/collections/woods3/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 50 / 20 / 20 / 10 | 25 | 48 | Uneven willow switches trail toward the broken waterline. |
 | [woods4](../assets/collections/woods4/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 50 / 20 / 20 / 10 | 25 | 48 | Bare oak limbs frame a loop under the braced crossbar. |
 | [woods5](../assets/collections/woods5/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 50 / 20 / 20 / 10 | 25 | 48 | Stepped yew fans flank the pale trunks. |
+| [woods6](../assets/collections/woods6/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 50 / 20 / 20 / 10 | 25 | 48 | Charred forks replace the hanging greenery. |
