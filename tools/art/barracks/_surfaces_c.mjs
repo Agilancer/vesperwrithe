@@ -24,8 +24,8 @@ export const PART_C = [
   } },
   // 18. packed clay of the parade: smooth, hard, one family, raked in faint long lines, hairline cracks stepping across, a few pressed stones
   { k: 'bk_clay_parade', title: 'Packed clay of the parade ground, raked and cracked', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, CLAY, 2), F = field(211, S, 8, 3);
-    for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) { const f = F(x, y), hh = hash(x >> 1, y >> 1, 212), t = 2 + (f > 0.5 ? 1 : f < -0.5 ? -1 : 0) + (hh > 0.93 ? 1 : 0); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) P(im, x + i, y + j, idx(CLAY, t)); }
+    const S = 128, im = mkI(S, CLAY, 3), F = field(211, S, 8, 3);
+    for (let y = 0; y < S; y += 2) for (let x = 0; x < S; x += 2) { const f = F(x, y), hh = hash(x >> 1, y >> 1, 212), t = 2 + (f > 0.5 ? 1 : f < -0.5 ? -1 : 0) + (hh > 0.93 ? 1 : 0); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) P(im, x + i, y + j, idx(CLAY, t + 1)); }
     for (let r = 0; r < 14; r++) { const y = 4 + r * 9 + (r % 3), x0 = Math.floor(hash(r, 1, 213) * S), len = 24 + Math.floor(hash(r, 2, 213) * 40); for (let i = 0; i < len; i++) { lift(im, x0 + i, y, -1); lift(im, x0 + i, y + 1, 1); } }
     for (const [x0, y0, n] of [[10, 20, 22], [80, 70, 26], [40, 100, 18]]) { let cx = x0, cy = y0; for (let k = 0; k < n; k++) { for (let q = 0; q < 2; q++) lift(im, cx + q, cy, -2); cx += 2 + (hash(k, x0, 4) < 0.4 ? 1 : 0); cy += hash(k, y0, 5) < 0.5 ? 1 : 0; } }
     for (let k = 0; k < 12; k++) pebble(im, Math.floor(hash(k, 1, 215) * S), Math.floor(hash(k, 2, 215) * S), 3, 2, SLATE, 2);
@@ -50,7 +50,7 @@ export const PART_C = [
   { k: 'bk_bunk_boards', title: 'Bunk-room boards worn pale down the aisle', kind: 'floor', paint() {
     const S = 128, im = mkI(S, DEAL, 3); let x = 0;
     for (const w of fit(S, [10, 12, 11, 13], 9)) { const t = dt(hash(x, 1, 241));
-      plank(im, x, 0, w, S, DEAL, t, { vert: true, seed: x + 242, f: (a, l) => { const d = Math.abs(l - 64); return d < 26 && a > 1 && a < w - 1 ? 1 : 0; } });
+      plank(im, x, 0, w, S, DEAL, t, { vert: true, seed: x + 242, f: (a, l) => { const d = Math.abs(l - 64), reach = 14 + Math.floor(hash(x, 3, 243) * 14); return t < 4 && d < reach && a > 1 && a < w - 1 ? 1 : 0; } });
       for (const ny of [8, 40, 72, 104]) if (!(ny > 36 && ny < 92)) { nail(im, x + 2, ny, IR, 3); nail(im, x + w - 4, ny, IR, 3); } x += w; }
     return im;
   } },

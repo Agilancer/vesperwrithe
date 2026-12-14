@@ -94,6 +94,5 @@ export function wash(im, S, mask, rects, o = {}) {
     P(im, x, y, idx(LIME, t));
   }
   for (const [x, y, len] of o.st || []) for (let j = 0; j < len; j++) for (let i = 0; i < 2; i++) if (m(x + i, y + j)) lift(im, x + i, y + j, -1);
-  for (const [x, y, n] of o.crack || []) { let cx = x, cy = y; for (let k = 0; k < n; k++) { for (let q = 0; q < 2; q++) if (m(cx + q, cy)) lift(im, cx + q, cy, -1); cy++; if (hash(k, x, 9) < 0.45) cx += hash(y, k, 4) < 0.5 ? 1 : -1; } }
   return M;
 }

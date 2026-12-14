@@ -123,8 +123,9 @@ export function door(T, cx, yb, o = {}) {
     for (const [sx, dx] of [[x0, 1], [x1 - 1, -1]]) for (let i = 0; i < 8; i++) T.px(sx + dx * i, top + i, P[0]); // knee braces are drawn as a short diagonal shadow on the lintel
     open(x0, x1, top, yb); }
   else if (kind === 'arch') { const rise = o.rise ?? 8, R = (w * w / 4 + rise * rise) / (2 * rise), cyc = top + R, ringT = o.ringT ?? 9;
+    const keep = new Map(); for (let y = top - ringT - 2; y < top + 4; y++) for (let x = x0 - jw; x < x1 + jw; x++) keep.set(x + ',' + y, T.get(x, y));
     T.rect(x0 - jw, top - ringT + 1, w + 2 * jw, h + ringT - 1, (x, y) => { const lx = x - (x0 - jw); return (y - top) % 12 === 11 && y >= top + rise ? at(F, 2.4) : x === x1 + jw - 1 ? at(F, 4.6) : lx === 0 ? at(F, 3) : at(F, 3.7 + (hash(Math.floor((y - top) / 12), x < cx ? 0 : 1, 3) > 0.7 ? 0.6 : 0)); });
-    for (let x = x0 - jw; x < x1 + jw; x++) { const dx = x + 0.5 - cx, ro = R + ringT; if (Math.abs(dx) < ro) { const ye = Math.round(cyc - Math.sqrt(ro * ro - dx * dx)); for (let y = top - ringT - 2; y < ye; y++) T.px(x, y, 0); } }
+    for (let x = x0 - jw; x < x1 + jw; x++) { const dx = x + 0.5 - cx, ro = R + ringT; if (Math.abs(dx) < ro) { const ye = Math.round(cyc - Math.sqrt(ro * ro - dx * dx)); for (let y = top - ringT - 2; y < ye; y++) T.px(x, y, keep.get(x + ',' + y) || 0); } else for (let y = top - ringT - 2; y < top + 4; y++) T.px(x, y, keep.get(x + ',' + y) || 0); }
     for (let x = x0 - jw; x < x1 + jw; x++) { const dx = x + 0.5 - cx, ro = R + ringT; if (Math.abs(dx) < ro) { const ye = Math.round(cyc - Math.sqrt(ro * ro - dx * dx)); T.px(x, ye, at(F, 5.2)); if (T.a(x, ye + 1)) T.px(x, ye + 1, at(F, 4.6)); } }
     for (let i = -4; i <= 4; i++) { const ang = i * 0.15, x = Math.round(cx + Math.sin(ang) * (R + 4)), ytop = Math.round(cyc - Math.cos(ang) * (R + ringT)), ybot = Math.round(cyc - Math.cos(ang) * R); T.vline(x, ytop + 1, Math.min(ybot, top + rise), at(F, i === 0 ? 5 : 2.2)); }
     for (let x = x0; x < x1; x++) { const dx = x + 0.5 - cx, ye = Math.round(cyc - Math.sqrt(R * R - dx * dx)); T.rect(x, ye, 1, yb - ye, OPEN); } }

@@ -64,7 +64,7 @@ export const PART_A = [
       for (let j = 0; j < 52; j++) for (let i = 0; i < 32; i++) P(im, x + i, 68 + j, idx(DEAL, i === 0 ? 1 : i === 31 ? 4 : j === 0 ? 2 : j === 51 ? 1 : 3));
       for (let j = 0; j < 40; j++) for (let i = 0; i < 20; i++) { const t = j === 0 ? 5 : i === 19 ? 4 : j === 39 ? 1 : i === 0 ? 2 : (i > 1 && i < 18 && j > 1 && j < 38) ? 3 : 3; P(im, x + 6 + i, 74 + j, idx(DEAL, t)); }
       for (let j = 0; j < 40; j += 1) { P(im, x + 7, 74 + j, idx(DEAL, 1)); }
-      for (let j = 0; j < 36; j += 1) if (hash(j >> 3, k, 97) < 0.4) P(im, x + 12 + (j % 2), 76 + j, idx(DEAL, 2)); }
+    }
     plank(im, 0, 120, S, 8, OLDDEAL, 3, { vert: false, seed: 93, seam: 2 });
     return im;
   } },

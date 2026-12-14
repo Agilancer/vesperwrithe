@@ -82,7 +82,7 @@ const sentryBox = () => mk(50, 96, (img) => {
   box(img, 9, 56, 32, 3, WD, 3, { hi: 1 }); for (const x of [10, 38]) bar(img, x, 59, 3, 5, 2, WD);
   bar(img, 20, 26, 3, 2, 3);
   // front posts: stripes in diagonal stepped runs, slate and dull red
-  for (const x0 of [3, 41]) { cylV(img, x0, 10, 6, 78, WD, 2); for (let j = 10; j < 88; j++) for (let i = 0; i < 6; i++) { const d = (j + i) % 16, a = i === 5 ? 1 : i === 0 ? -1 : 0; if (d < 8) img.px(x0 + i, j, TB[1 + (a > 0 ? 1 : 0)] ); else img.px(x0 + i, j, HM[1 + (a > 0 ? 1 : 0) + (a < 0 ? -1 : 0) + 1]); } }
+  for (const x0 of [3, 41]) { cylV(img, x0, 10, 6, 78, WD, 2); for (let j = 10; j < 88; j++) for (let i = 0; i < 6; i++) { const d = (j + i) % 16, a = i === 5 ? 1 : i === 0 ? -1 : 0; if (d < 8) img.px(x0 + i, j, TB[1 + (a > 0 ? 1 : 0)] ); else img.px(x0 + i, j, HM[1 + (a > 0 ? 1 : 0)]); } }
   // roof: a thick plank slab with an overhanging drip board and a plain coping
   box(img, 0, 3, 50, 8, WD, 3, { hi: 2 }); boards(img, 1, 4, 48, 5, { vert: false, bw: 5, seed: 2, b: 3, rimR: false }); for (let x = 0; x < 50; x++) { img.px(x, 3, ST[5]); img.px(x, 10, WD[1]); } for (let j = 3; j < 11; j++) img.px(49, j, WD[4]);
   box(img, 3, 0, 44, 4, ST, 3, { hi: 2 }); for (let x = 3; x < 47; x++) img.px(x, 0, ST[5]); for (let x = 3; x < 47; x += 11) for (let j = 0; j < 4; j++) img.px(x, j, ST[1]);
