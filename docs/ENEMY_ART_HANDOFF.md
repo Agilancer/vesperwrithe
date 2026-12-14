@@ -1,0 +1,64 @@
+# Enemy art handoff for Claude Fable and Opus
+
+14 December 2026 · Gallowswood opening route
+
+## Which enemies changed
+
+Use the first possible encounter with each distinct kind. Combine authored foe entities with the seeded results of `makeSlots` in `src/enemies.js`. Follow woods_0 through woods_4, sorting west to east by spawn x within each room. Check scenario overrides and skip bosses, repeats and the eight earlier studies. This is a reproducible route convention. Platform choices, vertical detours and aggro can change the order a player actually sees.
+
+| # | Room / x | Enemy | Kind | Family | Design and pose cue |
+|---|---|---|---|---|---|
+| 1 | woods_0 / 786 | Thistledown | `thistle` | plants | Forked tufts define the direction of drift. |
+| 2 | woods_0 / 882 | Carrion Crow | `crow` | bats | Pitch the beak down and curl the claws under the body. |
+| 3 | woods_0 / 945 | Tumble Bramble | `bramble` | plants | Interlace the spinning briars around berry clusters. |
+| 4 | woods_0 / 1512 | Screech Bat | `screecher` | bats | Separate long ears from violet wing membranes and expand the throat on the cry. |
+| 5 | woods_0 / 1749 | Gallowswood Lycan | `lycan` | lycans | Layer a slate mane behind the articulated muzzle. Check the jaw on the howl. |
+| 6 | woods_1 / 189 | Blood Tick | `tick` | insects | Spread jaws across two distinct five-tick crouch drawings. |
+| 7 | woods_1 / 265 | Pall Moth | `moth` | insects | Draw both hind wings first so the paired eyespots read on the forward wings. |
+| 8 | woods_1 / 281 | Mourner | `mourner` | zombie | Frame the face with a violet veil and a broken brass edge. |
+| 9 | woods_1 / 557 | Puffball | `sporepod` | plants | Open the pore above a leafy cup. Keep the cup grounded. |
+| 10 | woods_1 / 896 | Bat Cloud | `batswarm` | bats | Four hand-keyed wing grids per small bat keep the cluster legible. |
+| 11 | woods_2 / 267 | Gallows Footpad | `footpad` | rogues | Separate the hood and mask from the moss sleeves and leather chest. |
+| 12 | woods_2 / 442 | Gravewalker | `walker` | zombie | Expose ribs and bony fingers between two hanging cloth strips. |
+| 13 | woods_2 / 680 | Grindylow | `grindylow` | merfolk | Widen the fin collar around a compact face. |
+| 14 | woods_2 / 936 | River Nix | `nix` | merfolk | Sweep the eel crest away from the circlet. |
+| 15 | woods_2 / 1624 | Hedge-Knife | `hedgeknife` | rogues | Break up the dark hood and arm with contrasting wraps. |
+| 16 | woods_2 / 1691 | Tusk Boar | `boar` | beasts | Split the raised tusks against a heavy coat and shoulder mantle. |
+| 17 | woods_3 / 172 | Waylayer | `waylayer` | rogues | Use the low cap and scarf to give the smaller figure its own profile. |
+| 18 | woods_3 / 347 | Poacher | `poacher` | rogues | Separate the feather, fur mantle and bracer from the bow arm. |
+| 19 | woods_4 / 533 | Harpy | `harpy` | bats | Push the head forward of the crest, add a gold collar and split the tail. |
+| 20 | woods_4 / 706 | Root-Gnawer | `rootgnawer` | ghouls | Frame the teeth with the root mantle. |
+
+## Carry the earlier studies forward
+
+The Grey Wolf and the seven follow-ups were separate previews excluded from this change. The seven were Walking Yew, Vampire Bat, Lycan Whelp, Blood-red Shield-bearer, Knife-thrower, Burnt Walker and Fire Adept. Do not count an adult Lycan as the Whelp or substitute a Screech Bat for the Vampire Bat.
+
+Start a new design with the character brief, the hero at gameplay size, the biome references and `docs/ART_BIBLE.md`. Reserve the old rendering for comparison. Recover the skeleton, anchors, pose names and event timings from code. The wolf study used hand-drawn pixel clusters for folded ears and throat, then moved the paws farther apart in the stride. Keep the stock pose solver and check the bite against hit index 2 across the seven clips and 45 timeline entries. Apply that thinking to a Yew's planted roots during a slam, a Whelp's muzzle during a swipe or a bat's wing tip at the clip boundary. On humanoids, check the bracer against the torso at release. A good idle can hide a missing hand during the attack.
+
+## Paint an enemy on the existing rig
+
+1. Find the kind in `tools/art/foes/<family>.mjs` and follow its imports. For this batch the plant and insect drawings live in `_seedpods.mjs`, flying creatures in `_nightwings.mjs`, aquatic and ghoul heads in `_wildfaces.mjs`, and the boar in `_beast_big.mjs`. Lycan work is in `lycans.mjs`. The two undead use `tools/art/zombie.mjs`. Preserve the shared solver, clip order, anchors and gameplay events. Gate each override by kind, especially when a boss uses the same painter.
+2. Block the silhouette on the integer grid. Choose a single identifying shape visible against dark stone and bright sky. Work from the foot or flight origin out to the spine, skull and extremities. Draw far limbs in shadow, then the trunk, near limbs and face. Overlap joints by enough pixels to survive the longest reach. Keep negative space between legs and around the jaw.
+3. Use the master ramps and a consistent light. Group shadow, local colour and light into connected shapes. Reserve the brightest pixels for the focal plane. Give metal short hard breaks, cloth broader folds, fur tapered clumps. Match the hero's value separation at 1× before adding stitching or jewellery. Check both facings.
+4. Bind details to the solved part. In `rogues.mjs` inspect `headOf` and `dressRoad` for head and costume work. Keep a cuff on the forearm and a collar on the chest. Redraw the contour for foreshortening. Avoid rotating a finished bitmap. Keep cloth or ear follow-through small enough to expose the attack contact point.
+5. Read anticipation, contact and recovery consecutively. The Tick's two wind-up slots used to read alike. Giving each its own drawing keeps the original 5 + 5 ticks while making the jaws spread before the lunge. This can change packed frame names and locations. Never infer a timing change from atlas coordinates.
+
+## Bake and verify
+
+Start on a clean branch and record the baseline commit. For one family run e.g. `node tools/bake_packs.mjs foe_bats` from the repository root with the existing manifest present. Repeat for each affected pack. For the standalone zombies use `node tools/bake.mjs` in a clean checkout and inspect the wider diff. This batch used scoped calls to the family bakers with pack polish before atlas build, and the standalone zombie baker with its own build. Keep the emitted PNGs and corresponding `assets/art.json` entries together. Preserve zombie gib references, shot data and unrelated atlas fields. Never edit packed pixels manually.
+
+Run this against the pre-change commit with the revised assets in the working tree. Substitute the baseline and exact kind list on future passes.
+
+```sh
+node tools/check_enemy_art.mjs e579149b1ead7e153862721fbeb64c0256770eb5 thistle crow bramble screecher lycan tick moth mourner sporepod batswarm footpad walker grindylow nix hedgeknife boar waylayer poacher harpy rootgnawer
+```
+
+The checker reads the project's baked PNG format, validates clip metadata and frame counts, resolves new frame references and compares unaffected cropped pixels and origins in touched atlases. It permits repacking. It cannot judge drawing quality. A separate visual comparison should align the two origins on a common ground line and use the same tick modulo the sum of clip durations. Keep a fixed camera and nearest-neighbour enlargement. Show the polished output at 1× and 3×, with original left and revised right. Avoid recentering each frame, which conceals foot slide.
+
+## Review record and next pass
+
+Two independent reviewers checked shape and motion. The first review flagged the crow, tick, moth, Mourner, Footpad, Gravewalker, boar, Poacher and Harpy. The second left the Gravewalker unresolved. The third accepted the revised anatomy and cloth separation. Both reviewers approved the full set. A separate scope check caught a shared change to Brood Mother. Its original rendering was restored and verified.
+
+Across nine atlases, 148 clips retained their timing and combat metadata. Of 782 timeline entries, 754 differed in pixels or origin. Repeated drawings and effects can remain identical. The regression command checked 1,736 unaffected frame keys. These are atlas checks and staged animation reviews. A live gameplay pass remains useful.
+
+For future work, capture a real encounter on both light and dark backgrounds and test crowded spawns on a phone. Watch wing clearance under low ceilings, planted feet on slopes and hand position at projectile release. Ask one reviewer to identify each enemy from its silhouette and a second to identify the contact frame without labels. Record failures by kind, clip and tick. Fix the largest silhouette or timing-read issue first, rebake, then rerun both reviews. Stop after three passes and hold any unapproved work for review.

@@ -1,3 +1,4 @@
+import {raven,cloud,siren,shriek} from './_nightwings.mjs';
 // The Wing: everything that flies or perches on the castle's heights. Bats in four bodies (the dusk bat that roosts in
 // the vault, the belfry flitter, the brood mother, the vampire bat, the screech bat, the ember bat and the bat cloud),
 // the stone things (gargoyle, rainspout grotesque, chapel cherub), the harpy and the carrion crow.
@@ -80,7 +81,7 @@ function drawBat(F, p, k) {
     if (k.sac) { const sc = [cc[0] + 0.5, cc[1] + k.ry * 0.9 + 2], g = p.glow ?? 0.5; ball(L, sc, k.sac + g, k.sac + g * 0.8, P.ember, { bias: 0.15 + g * 0.25 }); }
     if (k.pups) for (const [px, py] of k.pups) { const q = [cc[0] + px, cc[1] + py]; ball(L, q, 2.6, 3, P.batFur, { bias: 0.1 }); L.px(Math.round(q[0]) + 1, Math.round(q[1]) - 1, k.eye[1]); }
   }, { sep: R[0] });
-  F.part((L, T) => { const cc = T(c), h = [cc[0] + 1.5 + (p.tilt || 0) * 0.08, cc[1] - k.ry - k.head * 0.35]; batHead(L, k, h, p, R); if (k.mane) { for (let i = -3; i <= 3; i++) { const b = [cc[0] + i * 1.6, cc[1] - k.ry * 0.7]; seg(L, b, add(b, dv(i * 14), 3 + (i & 1)), 2.2, 1, R, { bias: 0.1 }); } } }, { sep: R[0], sepAll: true });
+  F.part((L, T) => { const cc = T(c), h = [cc[0] + 1.5 + (p.tilt || 0) * 0.08, cc[1] - k.ry - k.head * 0.35]; (k.face ? k.face(L,h,p) : batHead(L,k,h,p,R)); if (k.mane) { for (let i = -3; i <= 3; i++) { const b = [cc[0] + i * 1.6, cc[1] - k.ry * 0.7]; seg(L, b, add(b, dv(i * 14), 3 + (i & 1)), 2.2, 1, R, { bias: 0.1 }); } } }, { sep: R[0], sepAll: true });
 }
 
 // hanging from the vault: feet up at y = -h, wrapped in its wings, head at the bottom upside down
@@ -206,9 +207,9 @@ vampbat.anims = {
 };
 
 // the Screech Bat: brown, ears taller than its body, a leaf of a nose; it shouts rings of sound down the hall
-const screecher = batKind({
+const screecher = batKind({ face: shriek, clip: false,
   size: [100, 84, 50, 58], cy: 15, rx: 5.2, ry: 6, head: 4.8, ear: [12, 3.4, 5], hum: 8, fore: 11, fing: [13, 15, 11], gape: 3.2, armW: 2.4, leg: 4, scallop: 2.2, fan: 30,
-  fur: P.boar, mem: P.bear, skin: P.bear, inner: P.pink, eye: EYE_PALE, leafNose: true, tail: 6,
+  fur: P.batFur, mem: P.violet, skin: P.batSkin, inner: P.pink, eye: EYE_PALE, leafNose: true, tail: 6,
   base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.3, eye: 1, ears: 0, tilt: 0 },
 });
 screecher.draw = (F, p, k) => (p.splat ? drawSplat(F, p, k) : drawBat(F, p, k));
@@ -241,38 +242,11 @@ lanternbat.anims = {
 
 // ------------------------------------------------------------------------------------------------ the bat cloud
 // a dozen bats no bigger than a hand, pixelled by hand in three wing positions; the cloud is drawn member by member
-const TINY = {
-  up: `
-    a.......a
-    ab.....ba
-    .bb.c.bb.
-    ..bcecb..
-    ...ccc...
-    ....c....`,
-  mid: `
-    .ab...ba.
-    abbbcbbba
-    ...ceec..
-    ...ccc...
-    ....c....`,
-  down: `
-    ...cec...
-    ..bcccb..
-    .bb.c.bb.
-    ab.....ba
-    a.......a`,
-  tumble: `
-    ..a..
-    .ab.c
-    .bccc
-    bbec.
-    ab.b.
-    ...ba`,
-};
+
 const swarm = {
   size: [24, 20, 12, 12], clip: false,
   base: { g: 'mid', eyeHot: 0 },
-  draw(F, p) { const pal = { a: P.batSkin[1], b: P.batSkin[3], c: P.batFur[3], e: p.eyeHot ? P.ember[5] : P.ember[3] }; F.part((L, T) => stamp(L, TINY[p.g], pal, [4, 3], T([0, -3]))); },
+  draw: cloud,
 };
 swarm.anims = {
   idle: { loop: true, frames: [[4, { g: 'up' }], [3, { g: 'mid' }], [4, { g: 'down' }], [3, { g: 'mid' }]] },
@@ -439,24 +413,25 @@ function drawHarpy(F, p) {
   const legDraw = (far) => (L, T) => { const hp = add(H, fw, far ? -1 : 1), kn = add(hp, p.fk || [4, 6], 1), an = add(kn, sub(p.ff, p.fk || [4, 6]), 1); tube(L, [T(hp), T(kn)], [6, 4], R, { bias: far ? -0.25 : -0.05 }); tube(L, [T(kn), T(an)], [2.2, 1.8], P.beak, { bias: far ? -0.25 : 0 }); talons(L, T(an), p.grip || 0, far ? -0.2 : 0); };
   F.part(legDraw(true), { sep: R[0] });
   F.part((L, T) => { // tail feathers fanned behind the hips
-    for (let i = 0; i < 4; i++) { const q = add(H, fw, -2); tube(L, [T(q), T(along(q, -40 - i * 10 - p.lean * 0.6 + (p.tail || 0), 12 - i))], [3, 0.8], R, { bias: -0.1 - (i & 1) * 0.08 }); } }, { sep: R[0] });
+    for (let i = 0; i < 4; i++) { const q = add(H, fw, -2); tube(L, [T(q), T(along(q, -40 - i * 10 - p.lean * 0.6 + (p.tail || 0), i===0||i===3?19:9))], [4, 1.4], R, { bias: 0.06 - (i & 1) * 0.08 }); } }, { sep: R[0] });
   F.part((L, T) => { // the body: a lean torso, a mantle of small feathers over the breast and shoulders
     tube(L, [T(H), T(mid(H, ch)), T(ch)], [6.4, 6, 7.4], S, { pat: (s, u) => (u > 9 ? (s > -0.2 ? 1000 + 0 : 0) : 0) });
     tube(L, [T(add(add(ch, up, -1), fw, -1.5)), T(add(add(ch, up, 2.5), fw, -1))], [7, 6], R, { bias: 0.02, pat: (s, u, x, y) => ((((x >> 1) + (y >> 1)) & 1) ? 1 : 0) });
     ball(L, T(add(H, fw, -0.5)), 4.6, 4, R, { bias: -0.04 });
   }, { sep: R[0] });
   F.part(legDraw(false), { sep: R[0], sepAll: true });
+  F.part(wing(false), { sep: R[0] });
+  F.part((L,T)=>{
+    const a=T(ch);
+    tube(L,[add(a,[-4,0]),add(a,[1,4]),add(a,[4,1])],[2,3,2],P.beak);
+    ball(L,add(a,[1,4]),1.5,2,P.ember);
+  });
   F.part((L, T) => { // head: a sharp face under a crest of feathers that streams back
     const h = T(hd), f = dv(90 + (p.nod || 0)), u = dv(180 + (p.nod || 0));
     seg(L, T(ch), T(nk), 3.6, 3, S);
     for (let i = 0; i < 5; i++) { const q = add(add(h, u, 2 - i * 0.6), f, -1); tube(L, [q, along(q, -100 - i * 9 + (p.hair || 0), 9 - i * 0.8), along(q, -80 - i * 14 + (p.hair || 0) * 1.5, 13 - i)], [2.6, 1.8, 0.6], R, { bias: -0.04 - (i & 1) * 0.1 }); }
-    ball(L, h, 4.3, 4.6, S, { bias: 0.02 });
-    ball(L, add(add(h, f, 3.4), u, -1.5), 1.6, 1.4, S, { bias: 0.1 });       // the hooked nose
-    const e = add(add(h, f, 1.6), u, 0.8); L.px(Math.round(e[0]), Math.round(e[1]), P.ember[4]); L.px(Math.round(e[0]) - 1, Math.round(e[1]), VOID);
-    if (p.mouth) { const m = add(add(h, f, 2.4), u, -2.6); L.rect(Math.round(m[0]) - 1, Math.round(m[1]), 2, 1 + Math.round(p.mouth), VOID); }
-    tube(L, [add(add(h, u, 3.6), f, 1.6), add(add(h, u, 4.2), f, -2)], [2.6, 2], R, { bias: 0.1 });   // the crest's lit front
+    siren(L,h,p);
   }, { sep: R[0], sepAll: true });
-  F.part(wing(false), { sep: R[0] });
 }
 function talons(L, q, grip, bias) { for (let i = -1; i <= 1; i++) { const a = [q[0] + 0.5, q[1]], b = [q[0] + 2.6 + i * 0.4 - grip * 1.4, q[1] + 1.6 + i * 1.3 + grip]; line(L, a, b, tone(P.beak, 0.6 + bias)); L.px(Math.round(b[0]) + (grip > 0.5 ? 0 : 1), Math.round(b[1]) + 1, P.claw[3]); } L.px(Math.round(q[0]) - 2, Math.round(q[1]) + 1, P.claw[3]); }
 const harpy = { size: [120, 110, 60, 76], draw: (F, p) => (p.lie ? drawHarpyDead(F, p) : drawHarpy(F, p)),
@@ -545,22 +520,18 @@ function drawCrow(F, p) {
   const fold = p.wa === undefined || p.wa < 0;
   if (!fold) F.part((L, T) => featherWing(L, T(add(add(c, u, 2), f, 1)), p.wa + 14, p.wa + p.we + 12, { l1: 5, l2: 7, pl: 12, n: 5, ns: 3, R, bias: -0.22, spread: 0.8, cw: 3 }));
   F.part((L, T) => { // legs
-    for (const [s, b] of [[-1, -0.2], [1, 0]]) { const hp = T(add(c, u, -3)), st = p.step || 0, ft = p.legs ? add(hp, [-3 - p.legs, 3], 1) : [hp[0] + s * st * 2.5, hp[1] + 7 - Math.max(0, s * st) * 2];
-      line(L, hp, ft, B[b < 0 ? 1 : 2]); for (const d of [[3, 0], [2, 1], [-2, 0]]) L.px(Math.round(ft[0]) + d[0] * (p.legs ? 0.4 : 1), Math.round(ft[1]) + d[1], B[2]); line(L, ft, [ft[0] + 2, ft[1]], B[b < 0 ? 1 : 2]); }
+    for (const [s, b] of [[-1, -0.2], [1, 0]]) { const hp = T(add(c, u, -3)), st = p.step || 0, ft = p.legs ? add(hp, [-3 - p.legs, 3], 1) : [hp[0] + s * (2 + st * 1.5), hp[1] + 4.5 - Math.max(0, s * st) * 2];
+      const knee=add(mid(hp,ft),[-1,0]); line(L,hp,knee,B[2]); line(L,knee,ft,B[b<0?1:3]); for (const d of [[3, 0], [2, 1], [-2, 0]]) L.px(Math.round(ft[0]) + d[0] * (p.legs ? 0.4 : 1), Math.round(ft[1]) + d[1], B[2]); line(L, ft, [ft[0] + 2, ft[1]], B[b < 0 ? 1 : 2]); }
   }, { sep: R[0] });
   F.part((L, T) => { // tail: a wedge of long feathers
     const t0 = T(add(c, f, -4)); for (let i = 0; i < 3; i++) tube(L, [t0, along(t0, -100 - tl * 0.6 + i * 9 + (p.tail || 0), 10 - i)], [3.4, 1.4], R, { bias: -0.05 - i * 0.06 });
     ball(L, T(c), 6.4, 4.4, R, { pat: (x, y, uu, v) => (v < -0.4 && uu > -0.2 ? 1 : 0) });
     rimTop(L, R[5]);   // the moon along the tail and the back
-    if (fold) { const s = T(add(add(c, u, 1.5), f, 2)); tube(L, [s, along(s, -96 - tl, 6), along(s, -102 - tl, 12)], [5, 4.4, 1.6], R, { bias: 0.04, pat: (ss, uu) => (uu > 6 && ((uu | 0) & 1) ? -1 : 0) }); const bx = T(c)[0]; rimTop(L, MOONLIT, (x) => x > bx - 8); }
+    if (fold) { const s = T(add(add(c, u, 1.5), f, 2)); tube(L, [s, along(s, -96 - tl, 6), along(s, -102 - tl, 12)], [5, 4.4, 1.6], R, { bias: 0.04, pat: (ss, uu) => (uu > 6 && ((uu | 0) & 1) ? -1 : 0) }); const bx = T(c)[0]; rimTop(L, MOONLIT, (x) => x > bx - 8); for(let i=0;i<3;i++) line(L,add(s,[-i*2,0]),add(s,[-i*2-3,2]),P.feather[4-i]); }
   }, { sep: R[0] });
   F.part((L, T) => { // head and beak
     const hd = (p.head || 0), hf = dv(90 + tl + hd), hu = dv(180 + tl + hd), h = T(add(add(c, u, 3 + hd * -0.05), f, 5));
-    ball(L, h, 3.4, 3.2, R, { bias: 0.04 }); rimTop(L, MOONLIT);
-    const bo = p.beak || 0, b0 = add(h, hf, 2), tip = add(add(h, hf, 8), hu, -0.6);
-    plate(L, [add(b0, hu, 1.4), add(tip, hu, 0.4), add(b0, hu, -0.2 + bo * 0.6)], B, { bias: 0.4 });
-    plate(L, [add(b0, hu, -0.4 - bo * 0.4), add(add(tip, hu, -1 - bo * 2), hf, -1), add(b0, hu, -1.6)], B, { bias: 0.12 });
-    const e = add(add(h, hf, -0.2), hu, 0.8), ex = Math.round(e[0]), ey = Math.round(e[1]); L.rect(ex - 1, ey, 2, 2, R[0]); L.px(ex, ey, P.ember[5]);
+    raven(L,h,p);
   }, { sep: R[0], sepAll: true });
   if (!fold) F.part((L, T) => featherWing(L, T(add(add(c, u, 2), f, 0)), p.wa, p.wa + p.we, { l1: 5, l2: 7, pl: 13, n: 5, ns: 3, R, bias: 0.02, spread: 0.8, cw: 3, rim: MOONLIT }), { sep: R[0] });
 }

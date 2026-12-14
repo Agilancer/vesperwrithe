@@ -1,3 +1,4 @@
+import {drawThistle,drawPuff,drawBramble} from './_seedpods.mjs';
 // The Overgrowth: what grows in the castle and will not stay put. The mandrake, the snapjaw lily, the thorn lash, the
 // walking yew, the puffball, the pitcher plant, the tumble bramble, the seed gourd, the iron flytrap, the strangler
 // creeper, the shambling cap, thistledown. Atlas foe_plants; behaviour in src/foes/plants.js.
@@ -147,15 +148,7 @@ treant.anims = {
 // ------------------------------------------------------------------------------------------------ the puffball
 // a fat pale puffball in a ring of grass: it swells and bursts in a choking cloud, slumps flat, and slowly fills again.
 // Pose: sw (swell, -1 slumped .. 1.4 about to burst), burst
-function drawPuff(F, p) {
-  const R = P.spore, sw = p.sw || 0, r = 8 + sw * 4, h = 7 + sw * 5;
-  F.part((L, T) => { for (let i = 0; i < 5; i++) leaf(L, T, [(i - 2) * 4, -1], 180 + (i - 2) * 22, 6, 1.6, P.leaf, -0.05); });
-  F.part((L, T) => {
-    if (p.burst) { ball(L, T([0, -3]), 9, 3, R, { bias: -0.2, flat: 0.6 }); L.ellipse(T([0, -4])[0], T([0, -4])[1], 3, 1, VOID); return; }
-    ball(L, T([0, -h]), r, h, R, { bias: 0.04, pat: (x, y, u, v) => (hash(x >> 1, y >> 1, 6) > 0.82 ? -1 : (v < -0.6 && sw > 0.8 ? 1 : 0)) });
-    const pore = T([0, -h * 2 + 1]); L.rect(Math.round(pore[0]) - 1, Math.round(pore[1]), 3, 1, R[1]); if (sw > 0.9) L.px(Math.round(pore[0]), Math.round(pore[1]) - 1, P.spore[2]);
-  }, { sep: R[0] });
-}
+
 const sporepod = { size: [60, 60, 30, 46], base: { sw: 0 }, draw: (F, p) => drawPuff(F, p) };
 sporepod.anims = {
   idle: { loop: true, frames: [[20, { sw: 0 }], [20, { sw: 0.06 }]] },
@@ -192,26 +185,7 @@ pitcher.anims = {
 // ------------------------------------------------------------------------------------------------ the tumble bramble
 // a ball of dead thorny canes that bounds along the floor at him. Pose: spin (0..1, the canes drawn afresh at each
 // turn), sq (squash on landing)
-function drawBramble(F, p) {
-  const R = P.thorn, TH = P.quill, LF = P.spore, sp = (p.spin || 0) * Math.PI * 2, sq = p.sq || 0, c = [0, -11 + sq * 3], kx = 1 + sq * 0.18, ky = 1 - sq * 0.28;
-  // the outline is lumpy, never a ring: the radius swells and pinches round the ball, and the lumps turn with it
-  const rad = (t) => 8.6 + 1.9 * Math.sin(3 * (t - sp) + 1) + 1.3 * Math.sin(5 * (t - sp) + 0.4), at = (t, k = 1, r0 = rad(t)) => add(c, [Math.cos(t) * r0 * k * kx, Math.sin(t) * r0 * k * ky]);
-  F.part((L, T) => {
-    ball(L, T(c), 6.5 * kx, 6.5 * ky, R.slice(0, 3), { bias: -0.2 });   // the dark heart of the tangle
-    for (let i = 0; i < 4; i++) { const a0 = sp + i * 1.6 + 0.4, pts = []; for (let j = 0; j <= 6; j++) pts.push(at(a0 + j * 0.5, 0.25 + 0.45 * Math.abs(Math.sin(i * 2.1 + j * 0.9)))); tube(L, pts.map(T), pts.map(() => 1.6), R.slice(0, 4), { bias: -0.1, plain: true }); }   // canes crossing inside
-    for (let i = 0; i < 6; i++) {   // the outer canes: each an arc of its own depth, one end springing out past the ball
-      const a0 = sp + i * 1.05, n = 5 + (i % 3), pts = [];
-      for (let j = 0; j <= n; j++) pts.push(at(a0 + j * 0.36, 0.78 + 0.22 * Math.sin(i * 1.3 + j * 0.8)));
-      if (i % 2 === 0) { const e = pts[pts.length - 1], t = a0 + n * 0.36; pts.push(add(e, [Math.cos(t + 0.5) * 2.6, Math.sin(t + 0.5) * 2.6]), add(e, [Math.cos(t + 0.2) * 5.4, Math.sin(t + 0.2) * 5.4])); }
-      tube(L, pts.map(T), pts.map((_, j) => (j > n ? 1.2 : 2)), R, { bias: (i & 1) ? -0.08 : 0.1, plain: true });
-    }
-    for (let i = 0; i < 11; i++) {   // thorns: pale hooks standing straight out all round
-      const t = sp + i * 0.571 + 0.2, b = at(t, 0.92), o = [Math.cos(t + 0.25), Math.sin(t + 0.25)], l = 2.6 + (i % 3) * 0.7, e = add(b, o, l);
-      line(L, T(b), T(e), TH[3]); const q = T(e); L.rect(Math.round(q[0]), Math.round(q[1]), 1, 1, TH[4]); line(L, T(add(b, [o[1], -o[0]], 1)), T(add(b, o, l * 0.5)), TH[2]);
-    }
-    for (const [i, t0] of [[0, 0.9], [1, 3.1], [2, 5.0]]) { const t = sp + t0, b = at(t, 0.8); leaf(L, T, b, 90 - (t + 0.5 - i * 0.5) * 180 / Math.PI, 5, 1.7, LF.slice(0, 4), i === 1 ? -0.15 : 0.05, { droop: 1 }); }   // dead leaves still caught in it
-  });
-}
+
 const bramble = { size: [56, 56, 28, 44], base: { spin: 0, sq: 0 }, draw: (F, p) => drawBramble(F, p) };
 bramble.anims = {
   idle: { loop: true, frames: cycle(6, 4, (t) => ({ spin: t })) },
@@ -317,13 +291,7 @@ shroom.anims = {
 // ------------------------------------------------------------------------------------------------ thistledown
 // a big thistle head adrift on the air, its silver down bristling: it floats at him and bursts into barbs.
 // Pose: ph (the down stirring), burst
-function drawThistle(F, p) {
-  const c = [0, -16], ph = p.ph || 0, sw = p.sw || 0;
-  F.part((L, T) => {
-    for (let i = 0; i < 14; i++) { const a = i * (360 / 14) + Math.sin(ph + i) * 8, len = (p.burst ? 14 + p.burst * 8 : 9 + sw * 4) + (i & 1) * 2, e = along(c, a, len); line(L, T(c), T(e), P.silk[(i & 1) + 1]); if (!p.burst) { const f1 = T(e); L.px(Math.round(f1[0]), Math.round(f1[1]), P.silk[3]); } }
-    if (!p.burst) { ball(L, T(c), 4.4 + sw, 4.4 + sw, P.violet, { bias: 0.06, pat: (x, y) => ((x + y) % 3 === 0 ? -1 : 0) }); ball(L, T(add(c, [0, 4])), 3, 2.4, P.stem, { bias: 0 }); }
-  }, {});
-}
+
 const thistle = { size: [60, 60, 30, 46], base: { ph: 0 }, draw: (F, p) => drawThistle(F, p), finish: { selout: true } };
 thistle.anims = { idle: { loop: true, frames: cycle(4, 6, (t) => ({ ph: t * 6.28 })) }, attack: { loop: false, hit: 4, frames: [[6, { ph: 0, sw: 0.4 }], [6, { ph: 2, sw: 0.8 }], [5, { ph: 4, sw: 1.2 }], [4, { ph: 5, sw: 1.6 }], [3, { burst: 0.5 }], [4, { burst: 1 }]] }, hurt: { loop: false, frames: [[3, { ph: 2 }], [4, {}]] }, death: { loop: false, frames: [[3, { burst: 0.4 }], [4, { burst: 1 }], ...fadeOut({ burst: 1.2 }, 3, 4)] } };
 

@@ -1,3 +1,4 @@
+import {marshHead,shoulder} from './_wildfaces.mjs';
 // The ghouls of the Gallowswood (atlas foe_ghouls): grave-eaters. Every one of them comes up out of the earth, hands
 // first, and goes about on all fours as often as not. They were men: each stands on the hero's own skeleton
 // (tools/art/foes/_elements.mjs kin), gone gaunt and slack, the forearms grown long, the head (pixelled on his skull)
@@ -126,7 +127,8 @@ function weedsOn(k, g) { for (const [u, v, l, i] of [[15.5, -5.4, 9, 2], [12, -6
 const ghoul = (R, o = {}) => { const t = o.t ?? 1, a = o.arm ?? 1; return {
   B: { ...HB0, torso: 17 * t, ua: 8.8 * a, fa: 9.8 * a, th: 15 * t * (o.leg ?? 1), sh: 14.5 * t * (o.leg ?? 1), shN: 4.6 * t, shF: 5.2 * t, shDrop: 2.4 * t, wd: o.wd ?? -0.9, k: o.k ?? 0.8, tk: t, belly: o.belly || 0 },
   R: { skin: R, claw: CLAW }, si: 2, sep: R[0], fore: 0.92, neckW: o.neck ?? 4.4, hump: o.hump, fire: { level: [14, 9], up: [13, 9], down: [15, 9] },
-  head: headOf(R, o.eye || TOOTH[3], o.head), mouth: (p) => ((p.jaw || 0) > 13 ? 'open' : 'shut'), hand: (p) => (p.claw ? 'rake' : 'claw'), leg: 'man', calf: 0.86,
+  mid: o.head==='gnaw' ? (k,g)=>shoulder(k,g,'gnaw') : undefined,
+  head: o.head==='gnaw' ? marshHead('gnaw') : headOf(R, o.eye || TOOTH[3], o.head), mouth: (p) => ((p.jaw || 0) > 13 ? 'open' : 'shut'), hand: (p) => (p.claw ? 'rake' : 'claw'), leg: 'man', calf: 0.86,
   foot: (k, T, l, far, p, i) => bareFoot(k, T, l, far, R, i, { len: 7, claws: CLAW }),
   // the trunk: a rag knotted round the hips, the belly sunk, the ribs standing on the flank, the spine knuckled
   torso: (c) => {

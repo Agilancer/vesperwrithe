@@ -1,3 +1,4 @@
+import {marshHead,shoulder} from './_wildfaces.mjs';
 // The river folk of the Gallowswood (atlas foe_merfolk): what lives under the black water at the fords. Not the
 // aqueduct's fish-men: these are old and of the wood, weed-haired and eel-skinned.
 //   River Nix     rises to the chest out of the river, its weed hair streaming, and spits a gob of river at him
@@ -86,7 +87,8 @@ function surface(k, p) {
 const river = (R, BL, o = {}) => { const z = o.z ?? 1, n = R.length, wd = o.wd ?? -0.4, F2 = o.fin || FIN, WB = o.web || F2, si = n - 4 + (o.lift || 0); return {
   B: { ...HB0, torso: 17 * z, ua: 8.5 * z, fa: 8 * z, th: 15 * z, sh: 14.5 * z, shN: 4.6 * z, shF: 5.2 * z, shDrop: 2.4 * z, wd, k: (o.lk ?? 0.9) * z, tk: z, ...(o.build || {}) },
   R: { skin: R, web: WB, claw: F2 }, si, sep: R[0], leg: 'man', neckW: 4.6, fire: { level: [15, 9], up: [14, 9], down: [16, 9] },
-  head: headOf(R, BL, o), mouth: (p) => ((p.jaw || 0) > 13 ? 'open' : 'shut'), hand: () => 'web', handOff: 1.8,
+  mid: o.species ? (k,g)=>shoulder(k,g,o.species) : undefined,
+  head: o.species ? marshHead(o.species) : headOf(R, BL, o), mouth: (p) => ((p.jaw || 0) > 13 ? 'open' : 'shut'), hand: () => 'web', handOff: 1.8,
   foot: (k, T, l, far, p, i) => bareFoot(k, T, l, far, R, i, { len: o.footL ?? 5.4, web: WB }),
   // the trunk: the hide in his planes, the pale belly down the front, a pike's scales in rows where it has them
   torso: (c) => {
@@ -142,7 +144,7 @@ const draw = (K, cs, o = {}) => (k, p) => kin(k, K, fromBiped(p, cs, { level: 20
 const TH = heroAnim('throw_stand').map((h) => h.pose), thr = (i, z) => ({ hn: [TH[i].hn[0] * z, TH[i].hn[1] * z], heroIK: true, lean: TH[i].lean });
 export const KINDS = {
   nix: { name: 'River Nix', cell: [128, 112, 64, 88], base: { hip: [0, 1], lean: 8, curl: 6, an: [16, 100], af: [6, 104], fn: [3, 0, 0], ff: [-3, 0, 0], ha: 0, jaw: 0 },
-    draw: draw(river(EEL, E.belly, { hair: 7, hairL: 17, ring: KELP[5], wd: -0.7, lk: 0.84, lift: 1, wet: true }), 1.3),
+    draw: draw(river(EEL, E.belly, { species:'nix', hair: 9, hairL: 17, ring: KELP[5], wd: -0.7, lk: 0.84, lift: 1, wet: true }), 1.3),
     anims: () => riverAnims(1, { H: 1, extra: (X, H, up) => ({
       // the throat fills, the head goes back, and it spits: the gob leaves the open mouth
       attack: { hit: 3, frames: [fr(8, up(H, { ha: -10, jaw: 2, an: [60, 50], af: [40, 50] })), fr(10, up(H - 1, { lean: -4, curl: -8, ha: -30, jaw: 4, an: [80, 60], af: [70, 60], hs: -1 })),
@@ -150,7 +152,7 @@ export const KINDS = {
     }) }),
     shots: { glob, splash } },
   grindylow: { name: 'Grindylow', cell: [144, 112, 64, 96], base: { hip: [0, 10], lean: 40, curl: 18, an: [40, 50], af: [26, 50], fn: [6, 0, 0], ff: [-6, 0, 0], ha: 0, jaw: 2 },
-    draw: draw(river(E.gill, E.belly, { z: 0.74, wd: 0.8, lk: 1.1, lift: 1, fin: E.merrow, web: E.belly, ring: E.lure[3], hair: 5, hairL: 11, fan: 6.4, wet: true, weed: true, footL: 6.6, build: { ua: 8.4, fa: 9.4, th: 9.6, sh: 9.4 } }), 1.25, { level: 46, nod: 0.5, deep: 4 }),
+    draw: draw(river(E.gill, E.belly, { species:'grind', z: 0.74, wd: 0.8, lk: 1.1, lift: 1, fin: E.merrow, web: E.belly, ring: E.lure[3], hair: 5, hairL: 11, fan: 6.4, wet: true, weed: true, footL: 6.6, build: { ua: 8.4, fa: 9.4, th: 9.6, sh: 9.4 } }), 1.25, { level: 46, nod: 0.5, deep: 4 }),
     anims() {
       const H = 10, crouch = { hip: [-1, 6], lean: 50, curl: 16, ha: -16, an: [20, 40], af: [10, 40], fn: [7, 0, -10], ff: [-6, 0, -10], jaw: 6 };
       const fly = { hip: [0, 14], lean: 40, curl: 4, ha: -8, jaw: 24, an: [100, -6], af: [86, 0], claw: 1.4, fn: [-7, 5, 30], ff: [-10, 3, 30], drip: 0.6, air: true };

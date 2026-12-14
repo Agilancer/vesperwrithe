@@ -49,63 +49,117 @@ const W = {
 // ------------------------------------------------------------------------------------------------ heads
 // on the hero's skull (the legend is in _folk.mjs headOf): hood and mask, hood and a bare lean face, a boy in a cap,
 // a bearded man under a wide brim
+// Faces use the common 10,11 neck register. Each decoration is part of its own pitch family.
 const HOODED = [
-  '.......ABCCB....',
-  '.....ABCCDDDCB..',
-  '....ABCCDDDDDCB.',
-  '....ABCCCDDDDDDC',
-  '...ABBCCCCAsmrrr',
-  '...ABBCCCCAmwel.',
-  '...ABBCCCCAVWWWW',
-  '...ABBCCCCAVWWW.',
-  '...ABBCCCCAXVWW.',
-  '...AABCCCCAXVW..',
-  '....AABBCCCAX...',
-  '....AAABBCCC....'];
+ '......ABCCCDD....',
+ '....AABCCCDDDB...',
+ '...ABBBCCCDDDBC..',
+ '..AABCCDDDCCCCDC.',
+ '..ABCCCTTCCCCDDDD',
+ '...ABCTTTBAAmmrr.',
+ '....ABCTAABslweL.',
+ '....AABBBAXVVVWWX',
+ '...ABBCCBAXXVVWW.',
+ '..ABBCCCBBAAXVVW.',
+ '..AABCCCDDCAAXV..',
+ '...AAABCCCDDCBA..',
+ '.....AABBCCCCD...'];
 const COWLED = [
-  '.......ABCCB....',
-  '.....ABCCDDDCB..',
-  '....ABCCDDDDDCB.',
-  '....ABCCCDDDDDC.',
-  '...ABBCCCCB1mrr.',
-  '...ABBCCCCAlweL.',
-  '...ABBCCCCAsllLl',
-  '...ABBCCCCAaslvv',
-  '...AABCCCCAUmNMu',
-  '...AABCCCCAUuuuv',
-  '....AABBCCCUUuv.',
-  '....AAABBCCsms..'];
+ '........BCD......',
+ '......ABCCDD.....',
+ '.....ABCCDDDC....',
+ '....ABBCDTTTDC...',
+ '...ABBCDTAABCDT..',
+ '..AABCDTA11mmrr..',
+ '..ABBCDT11mslweL.',
+ '..ABBCDT12sslmlLl',
+ '...ABCDTAassmmNm.',
+ '...ABCDTA1asmMX..',
+ '..ABBCCDT1aassm..',
+ '..AABBCCDTAAAX...',
+ '...AAABBCCDT.....'];
 const CAPPED = [
-  '.......ABCCB....',
-  '.....ABCCDDDCB..',
-  '.....ABCCDDDDCB.',
-  '....ABBCCCCCCDCB',
-  '......23344mmrr.',
-  '......23lL3lweL.',
-  '.....VW2sl3VWWWW',
-  '.....XV2asXVWWW.',
-  '.......asXVVWWW.',
-  '.......aasXVWW..',
-  '........aassXV..',
-  '........asmms...'];
+ '...BCDD..........',
+ '....ABCDCCCDD....',
+ '....AABCCCCDDDC..',
+ '.....ABCDDDDDDDB.',
+ '.....ABTTTTTTTTTT',
+ '.....1233smmsrr..',
+ '.....12sllsmwel..',
+ '....VX21asXVVWWW.',
+ '...VWVX1asXXVVWW.',
+ '....X..1asXXVVW..',
+ '.......aaasXXV...',
+ '.......aassml....'];
 const BRIMMED = [
-  '.......ABCCB....',
-  '......ABCCDDC...',
-  '......ABBCCDDC..',
-  '......ATTTTTTC..',
-  '..AAABBBCCCCDDCB',
-  '......1122smmrr.',
-  '......12lLsmweL.',
-  '......11slsmllLl',
-  '......11UUuulvv.',
-  '.......1UUuuNMu.',
-  '.......1UUuuuuv.',
-  '........UUUuuuv.',
-  '.........UUuv...'];
-
+ '...D...............',
+ '...CD...BCCDD......',
+ '....CD.ABCCDDD.....',
+ '.....DTABCBDDDC....',
+ '.....ATTTTTTTTT....',
+ '..ABBBCCDDDDDDDDDCB',
+ '.....11233asmmrr...',
+ '.....1122smlsweLl..',
+ '.....11UuusmmllLLl.',
+ '.....1UUuvvuuuvv...',
+ '.....1UUuvvUNMuv...',
+ '......UUuvuuuvvv...',
+ '.......UUuuuvvv....',
+ '........Uuuvv......'];
+// Cloth and metal follow the spine even in the crouched reload and the fleeing stride.
+function dressRoad(id,S){
+ const foot=id==='footpad',knife=id==='hedgeknife',runner=id==='waylayer';
+ const trim=foot?MU:knife?FG.wine:runner?FG.teal:FG.birch;
+ const back=S.back, over=S.over;
+ if(foot||id==='poacher')S.front=(L,T,g,p)=>{
+  const {sh,el,hand}=g.armN, q=T(sh);
+  const along=(a,b,t)=>T(add(a,sub(b,a),t));
+  if(foot){
+   for(let i=2;i>=0;i--){
+    const c=along(sh,el,.24*i);
+    rb(L,[add(c,[-5+i*.6,0]),add(c,[0,-2]),add(c,[4-i*.4,0])],[3,5,3],band(HID,3-i%2));
+    L.line(...add(c,[-4,1]),...add(c,[2,1]),HID[1]);
+    L.px(...add(c,[2,0]).map(R),HERO.gold[3]);
+   }
+   for(let j of [.25,.53,.78])rb(L,[along(el,hand,j-.06),along(el,hand,j+.068)],[4.7,4.5],band(FG.linen,2));
+  }else{
+   for(let i=0;i<6;i++){
+    const a=add(q,[i*1.7-5,-3+Math.abs(i-3)*.55]);
+    rb(L,[a,add(a,[-2,3]),add(a,[-3,6+i%3])],[3,3.6,.6],band(FG.birch,3-i%2));
+   }
+   const {knee,ankle}=g.legN;
+   rb(L,[along(knee,ankle,.21),along(knee,ankle,.46)],[7.6,7],band(HID,3));
+   rb(L,[along(knee,ankle,.22),along(knee,ankle,.32)],[8,8],band(FG.birch,2));
+  }
+ };
+ S.back=(L,T,g,p,ctx)=>{
+  if(back)back(L,T,g,p,ctx);
+  if(Math.abs(p.lean||0)>60)return;
+  const q=T(g.at(runner?13:16,-3)), drift=(p.ck||0)*.14;
+  if(foot){
+   const hem=T(g.at(-7,-7));
+   for(let j=0;j<3;j++)rb(L,[q,add(hem,[-3-j*1.5,-6]),add(hem,[-9-j*1.8-drift,6-j*5])],[4,6,1],band(FG.teal,3-j));
+  }
+  if(runner||knife){
+   for(let j=0;j<2;j++)rb(L,[q,add(q,[-8,j*2+1-drift]),add(q,[-17+j*4,6*j-drift*2])],[4,3,1],band(trim,3-j));
+  }
+ };
+ S.over=(L,T,g,p,ctx)=>{
+  if(over)over(L,T,g,p,ctx);
+  const a=(y,x)=>T(g.at(y,x));
+  const h=runner?13:16;
+  rb(L,[a(h,-5),a(h-2,1),a(h-1,5)],[4,3,2],band(trim,2));
+  if(!runner)for(let i=0;i<3;i++)rb(L,[a(h-2-i*1.8,-5),a(h-3-i*1.8,-2)],[2,1],band(foot?ST:trim,3-i%2));
+  const [x,y]=a(h-2,3).map(R);L.rect(x-1,y-1,3,3,HERO.gold[1]);L.rect(x,y-1,2,2,HERO.gold[4]);
+  if(runner||foot){
+   rb(L,[a(4,-5),a(4,4)],[3,2],band(trim,2));
+   rb(L,[a(4,-3),a(0,-6),a(-4,-5)],[4,3,1],band(LE,2));
+  }
+ };
+}
 // ------------------------------------------------------------------------------------------------ the kinds
 const KINDS = {};
-const def = (id, cfg, anims) => { const look = man({ weapons: W, ...cfg }); KINDS[id] = { look, anims: () => anims(look), draw: (p, o) => drawMan(look, p, o) }; };
+const def = (id, cfg, anims) => { const look = man({ weapons: W, ...cfg }); dressRoad(id,look); KINDS[id] = { look, anims: () => anims(look), draw: (p, o) => drawMan(look, p, o) }; };
 const P = (base, o) => ({ ...base, ...o });
 // struck: his flinch;  killed: thrown off his feet on to his back the way the hero falls, the weapon gone from his hand,
 // he lies, and breaks up
@@ -123,11 +177,11 @@ const tw = (a, b, t, d) => f(d, mix(a, b, t));
 // on his shoulder; it goes up and back over his head (the tell, held), whips over the top in one smear and is HELD out
 // level at chest height at the full stretch of his arm (the hero's cut); then he hauls it back to his shoulder.
 def('footpad', { B: { wd: 0.5, k: 1.06, shN: 5, shF: 5.6 }, skin: SK, glove: LE, legs: DK, ti: 3, boot: HID, bi: 2, bootKind: 'tall', sleeve: MO, si: 2, cuff: LE, wN: 'cudgel',
-  head: headOf(HOODED, { skin: [SK[0], SK[1], SK[2], SK[3], SK[3]], hat: MO, mask: HID.slice(1, 6), brow: HERO.hair[0] }), headSep: MO[0],   // the band of his face lit under the hood's edge, so the brow and the eye read
+  head: headOf(HOODED, { skin: [SK[0], SK[1], SK[2], SK[3], SK[3]], hat: FG.teal, trim: HERO.gold[3], mask: HID.slice(1, 6), brow: HERO.hair[0] }), headSep: MO[0],   // the band of his face lit under the hood's edge, so the brow and the eye read
   torso: (c) => belt(c, HID, IR) || (c.u > 15 && c.v > c.e + 0.4 ? ix(MO, c.v > c.front - 1.2 ? 3 : 2) : Math.abs(c.v - (c.e - 0.4)) < 0.55 && c.u > 5 && c.u < 14.6 ? LE[0] : planes(LE, c, 2)),
   skirt: { R: LE, back: 5.8, front: 5.2, hem: 23, base: 2, folds: [[0.5, 0.46, 0.05, -1]] },
   over: (L, T, g) => { for (const u of [7, 9.6, 12.2]) { const q = T(bodyPt(g, u, lerp(2.5, 1.5, clamp((u - 5) / 11)) - 0.4)); L.rect(Math.round(q[0]) - 1, Math.round(q[1]), 3, 1, RAG[3]); } }, overSep: 0,
-  cape: cloakOf(MO, 30, { base: 1 }), capeSep: MO[0],
+  cape: cloakOf(FG.teal, 32, { base: 2 }), capeSep: MO[0],
   collar: (L, T, g, p, c) => drawWrap(L, c.F, g, MO, { knot: false }), collarSep: MO[0] }, () => {
   const base = P(STANDM, { hn: [4.6, 2.6], w: 112, lean: 3 });   // the cudgel leaning on his shoulder
   const sw = swing('slash_stand', { d: [16, 4, 3, 3, 9, 6, 5, 4], hits: [2, 3], each: (i) => (i === 3 ? { hold: 1 } : null) });
@@ -139,12 +193,12 @@ def('footpad', { B: { wd: 0.5, k: 1.06, shN: 5, shF: 5.6 }, skin: SK, glove: LE,
 
 // ---- Hedge-Knife: lean, in a long ash-grey cloak with the hood up, a bandolier of knives across a black coat. He keeps
 // his distance; the knife goes back behind his head (held), comes over, and leaves his hand (the hero's throw)
-def('hedgeknife', { B: { wd: -0.4, k: 0.96 }, skin: SK, glove: LE, legs: LE, ti: 2, boot: DK, bi: 3, bootKind: 'tall', sleeve: DK, si: 3, cuff: ASH, wN: 'knife',
-  head: headOf(COWLED, { skin: SK, hat: ASH, hair: HERO.hair, beard: HERO.stubble, brow: HERO.hair[0] }), headSep: ASH[0],
+def('hedgeknife', { B: { wd: -0.4, k: 0.96 }, skin: SK, glove: LE, legs: LE, ti: 2, boot: DK, bi: 3, bootKind: 'tall', sleeve: DK, si: 3, cuff: FG.wine, wN: 'knife',
+  head: headOf(COWLED, { skin: SK, hat: FG.nightblue, trim: HERO.gold[2], hair: HERO.hair, beard: HERO.stubble, brow: HERO.hair[0] }), headSep: ASH[0],
   torso: (c) => { const st = lerp(-5.5, 4.2, clamp((16.5 - c.u) / 11)); return belt(c, LE, GD) || (c.u > 5 && Math.abs(c.v - st) < 1.1 ? LE[c.v > st ? 4 : 3] : planes(DK, c, 3)); },
   skirt: { R: DK, back: 5.6, front: 5, hem: 21, base: 3, folds: [[0.5, 0.46, 0.05, -1]] },
   over: (L, T, g) => { for (const u of [14.2, 11.8, 9.4, 7]) { const v = lerp(-5.5, 4.2, clamp((16.5 - u) / 11)), q = T(bodyPt(g, u + 0.6, v + 0.2)); L.rect(Math.round(q[0]), Math.round(q[1]) - 1, 1, 3, ST[5]); L.rect(Math.round(q[0]), Math.round(q[1]) + 2, 1, 1, ST[3]); } }, overSep: 0,
-  cape: cloakOf(ASH, 38, { base: 2, w0: 9, seed: 1 }), capeSep: ASH[0],
+  cape: cloakOf(FG.nightblue, 36, { base: 2, w0: 9, seed: 1 }), capeSep: ASH[0],
   collar: (L, T, g, p, c) => drawWrap(L, c.F, g, ASH.slice(0, 5), { knot: false }), collarSep: ASH[0] }, () => {
   const base = P(STANDM, { hn: [10.5, 6.5], w: 52, lean: 4, hf: [3, 12] });   // the knife held up and out in front of him, clear of his coat
   // the hand goes back (5), the knife stands up over his head with the light on it and is HELD there (13), comes over in
@@ -164,8 +218,8 @@ def('hedgeknife', { B: { wd: -0.4, k: 0.96 }, skin: SK, glove: LE, legs: LE, ti:
 // his head (held), comes over on to you (the hero's cut), his other hand has your purse, and he runs with it held high
 const BOY = { k: 0.9, tk: 0.9, wd: -0.4, torso: 15.3, th: 13.4, sh: 13, ua: 7.7, fa: 6.9, shN: 4.2, shF: 4.7, shDrop: 2.2 }, bk = 0.9;
 const boy = (p) => ({ ...p, hip: [p.hip[0] * bk, p.hip[1] * bk], fn: [p.fn[0] * bk, p.fn[1] * bk + 0.3, p.fn[2] || 0], ff: [p.ff[0] * bk, p.ff[1] * bk + 0.3, p.ff[2] || 0], ...(p.hn ? { hn: [p.hn[0] * bk, p.hn[1] * bk] } : {}), ...(p.hf ? { hf: [p.hf[0] * bk, p.hf[1] * bk] } : {}) });
-def('waylayer', { B: BOY, skin: SK, glove: SK, legs: HID, ti: 2, boot: LE, bi: 2, bootKind: 'shoe', sleeve: ASH, si: 2, sleeveKind: 'rolled', cuff: ASH, wN: 'sap',
-  head: headOf(CAPPED, { skin: SK, hat: DK.slice(1, 5), mask: DK.slice(1, 6), hair: HERO.hair, brow: HERO.hair[1] }),
+def('waylayer', { B: BOY, skin: SK, glove: SK, legs: HID, ti: 2, boot: LE, bi: 2, bootKind: 'shoe', sleeve: FG.teal, si: 2, sleeveKind: 'rolled', cuff: ASH, wN: 'sap',
+  head: headOf(CAPPED, { skin: SK, hat: WINE, trim: HERO.gold[3], mask: DK.slice(1, 6), hair: HERO.hair, brow: HERO.hair[1] }),
   torso: (c) => (c.u >= 3.4 && c.u < 4.6 ? ix(LE, c.v > 0 ? 4 : 2) : c.u < 3.4 ? HID[1] : c.u > 14.4 && c.v > c.e - 0.6 ? WINE[c.v > c.front - 1.4 ? 3 : 2] : planes(ASH, c, 2)) }, () => {
   const base = boy(P(STANDM, { lean: 8, hip: [-0.6, 30.2], an: [4, 62], af: [24, 50], handN: 'fist', w: -30 }));
   const R8 = heroAnim('run').filter((_, i) => i % 2 === 0).map((h) => boy({ ...h.pose, lean: h.pose.lean + 6 }));
@@ -184,12 +238,12 @@ def('waylayer', { B: BOY, skin: SK, glove: SK, legs: HID, ti: 2, boot: LE, bi: 2
 // ---- Poacher: a wide felt hat, a beard, a hide jerkin, a quiver at his back, a crossbow. He drops to one knee and the
 // stock comes up level (the tell, held: the hero's crouching shot); the bolt goes; he stands to span the bow again
 def('poacher', { skin: SK, glove: LE, legs: DK, ti: 3, boot: LE, bi: 2, bootKind: 'tall', sleeve: MO, si: 2, cuff: HID, wN: 'xbow',
-  head: headOf(BRIMMED, { skin: SK, hat: MO, trim: LE[2], hair: Z.hair.concat([HID[3], HID[4]]), beard: [HID[1], HID[2], HID[3]], brow: HID[1], top: 1 }), headSep: MO[0],
+  head: headOf(BRIMMED, { skin: SK, hat: MO, trim: HERO.gold[3], hair: Z.hair.concat([HID[3], HID[4]]), beard: [HID[1], HID[2], HID[3]], brow: HID[1], top: 1 }), headSep: MO[0],
   torso: (c) => belt(c, LE, IR) || (c.u > 14.6 && c.v > c.e ? ix(MO, c.v > c.front - 1.2 ? 3 : 2) : c.u > 5 && Math.abs(c.v - lerp(4.4, -5.6, clamp((c.u - 5) / 11.5))) < 0.9 ? LE[2] : planes(HID, c, 2)),
   skirt: { R: HID, back: 5.6, front: 5.2, hem: 22, base: 2, folds: [[0.5, 0.46, 0.05, -1]] },
   back: (L, T, g, p) => { if (Math.abs(p.lean || 0) > 60) return; const a = bodyPt(g, 3.5, -6.6), b = bodyPt(g, 15.5, -9.4), n = perp([(b[0] - a[0]) / 12.3, (b[1] - a[1]) / 12.3]);
     rb(L, [T(a), T(b)], [5.4, 6], band(LE, 2, { hi: 0.3, lo: 0.3 }), { flat: true });
-    for (const s of [-1.6, 0.4, 2.2]) { const q = add(b, n, s), t = add(q, sub(b, a), 0.42); rb(L, [T(q), T(t)], [1, 1], () => WD[4], { flat: true }); rb(L, [T(add(q, sub(b, a), 0.22)), T(t)], [2.4, 1], () => MO[s > 0 ? 4 : 3], { flat: true }); } }, backSep: LE[0] }, () => {
+    for (const s of [-1.6, 0.4, 2.2]) { const q = add(b, n, s), t = add(q, sub(b, a), s===0.4?.44:.74); rb(L, [T(q), T(t)], [1, 1], () => WD[4], { flat: true }); rb(L, [T(add(q, sub(b, a), 0.32)), T(t)], [3, 1], () => FG.mustard[s > 0 ? 4 : 3], { flat: true }); } }, backSep: LE[0] }, () => {
   const two = (u) => ({ both: [u[0] * 7.5 - 0.5, u[1] * 7.5 + 1.5], handF: 'fist' }), uOf = (w) => [Math.cos((w * Math.PI) / 180), -Math.sin((w * Math.PI) / 180)];
   const base = P(STANDM, { hn: [7, 9.5], w: -12, lean: 3, ...two(uOf(-12)) });   // the bow carried out ahead of his belly, its prod clear of him
   const S = lend('shoot_crouch', { d: [7, 18, 3, 6, 12, 6], each: (i, q) => ({ ...two(uOf(q.w)), spent: i >= 2 ? 1 : 0, face: i < 3 ? 'atk' : 'n' }) });

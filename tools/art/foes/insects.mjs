@@ -1,3 +1,4 @@
+import {mothWing,tickShell} from './_seedpods.mjs';
 // The Swarm: what crawls and flies in the castle. The vault spider on its thread, the roller beetle, the pall moth, the
 // spire wasp, the glasshouse mantis, the ossuary scorpion, the barrow centipede, the bombardier beetle, the plague
 // locust, the blood tick, the carrion grub and the blowfly it becomes, the stag beetle.
@@ -101,19 +102,11 @@ roller.anims = {
 // ------------------------------------------------------------------------------------------------ the pall moth
 // a dusty moth as wide as he is tall, eyes painted on its forewings; each downbeat sheds a cloud of grey scale.
 // Pose: wa (wing angle, dv degrees: 180 straight up, 90 out forward-flat, 20 down), hb (hind wing lag), cy, tilt, fold
-function mothWing(L, T, S, e, side, p) {
-  // seen from in front: the wing swings up and down about the body, e its elevation (degrees, + up)
-  const R = P.moth, r = (d) => (d * Math.PI) / 180, out = (a, l) => [S[0] + side * Math.cos(r(a)) * l, S[1] - Math.sin(r(a)) * l];
-  const fe = e, he = e - 34 - (p.hb || 0);
-  const hind = [S, out(he + 6, 12), out(he - 8, 17), out(he - 26, 15), out(he - 44, 9), [S[0] + side * 2, S[1] + 6]];
-  plate(L, hind.map(T), R, { bias: -0.12 + Math.sin(r(he)) * 0.1, pat: (x, y) => (hash(x >> 1, y >> 1, 5) > 0.78 ? -1 : 0) });
-  const fore = [S, out(fe + 16, 10), out(fe + 8, 22), out(fe - 4, 25), out(fe - 18, 20), out(fe - 30, 11)], sc = out(fe - 4, 14), sp = T(sc);
-  plate(L, fore.map(T), R, { bias: 0.02 + Math.sin(r(fe)) * 0.12, pat: (x, y) => { const d = Math.hypot(x + 0.5 - sp[0], y + 0.5 - sp[1]); if (d < 1.8) return P.ember[1]; if (d < 3) return P.moth[1]; if (d < 4.2) return P.moth[6]; const w = Math.hypot(x + 0.5 - T(S)[0], y + 0.5 - T(S)[1]); return Math.abs(w - 19) < 0.8 ? -2 : hash(x >> 1, y, 9) > 0.84 ? -1 : 0; } });
-}
+
 function drawMoth(F, p) {
   const R = P.moth, c = [p.cx || 0, -(p.cy ?? 34)], S = [c[0], c[1] - 1];
   if (p.flat) { F.part((L, T) => { for (const sd of [-1, 1]) plate(L, [T([sd * 2, -3]), T([sd * 22, -2]), T([sd * 24, 0]), T([sd * 3, 0])], R, { bias: sd > 0 ? 0 : -0.15, pat: (x, y) => (hash(x >> 1, y, 3) > 0.7 ? -1 : 0) }); tube(L, [T([0, -2]), T([0, -6])], [5, 4], R, { bias: 0.1 }); }); return; }
-  const wings = (L, T) => { mothWing(L, T, S, p.wa, -1, p); mothWing(L, T, S, p.wa, 1, p); };
+  const wings = (L, T) => { for(const hind of [true,false]) for(const side of [-1,1]) mothWing(L,T,S,p.wa,side,p,hind); };
   if ((p.wa ?? 0) > 20) F.part(wings);   // raised, the wings are behind the body; lowered, in front of it
   F.part((L, T) => {
     tube(L, [T([c[0], c[1] + 2]), T([c[0], c[1] + 8]), T([c[0], c[1] + 13])], [6.4, 5, 2], R, { bias: -0.04, pat: (s0, u) => ((u | 0) % 3 === 0 ? -1 : 0) });
@@ -306,14 +299,14 @@ function drawTick(F, p) {
   if (p.burst) { F.part((L, T) => { for (let i = 0; i < 7; i++) { const a = i * 52, q = T(add(c, dv(a), 4 + p.burst * 8)); ball(L, q, 2 - p.burst * 0.6, 1.8, RED.slice(0, 4), { bias: 0.1 }); } ball(L, T([0, -1.4]), 5, 1.6, P.centi, { bias: -0.15 }); }); return; }
   const legs = (far) => (L, T) => { for (let i = 0; i < 4; i++) { const root = add(c, [3 - i * 2, ry * 0.4]), g = p.walk ?? null, ph = g === null ? 0 : Math.sin(g * 6.28 + i * 1.7 + (far ? 3 : 0)); let foot; if (p.hop) foot = add(root, dv(40 - i * 50 + (far ? 10 : 0)), 6); else if (p.clutch) foot = add(root, dv(170 - i * 40), 5); else foot = [[7, 3, -3, -7][i] + ph * 1.6 - (far ? 1 : 0), -Math.max(0, ph) * 1.4]; leg(L, T, root, foot, 3, 4, P.centi, far, { w: [1.6, 1.4, 1] }); } };
   F.part(legs(true));
-  F.part((L, T) => { ball(L, T(c), rx, ry, R, { bias: 0.06, pat: (x, y, u, v) => (s < 0.5 && u > -0.5 && u < 0.3 && v < -0.2 ? -1 : (v < -0.55 && u > 0.1 ? 2 : 0)) }); const h = T(add(c, [rx - 0.4, ry * 0.3])); ball(L, h, 2, 1.6, P.centi, { bias: 0.1 }); L.px(Math.round(h[0]) + 2, Math.round(h[1]), P.tusk[1]); }, { sep: P.centi[0] });
+  F.part((L, T) => { tickShell(L,T(c),rx,ry,s,p.wind); }, { sep: P.centi[0] });
   F.part(legs(false), { sep: P.centi[0] });
 }
 const tick = { size: [44, 44, 22, 34], base: { sw: 0 }, draw: (F, p) => drawTick(F, p) };
 tick.anims = {
   idle: { loop: true, frames: [[12, {}], [8, { walk: 0.25 }]] },
   walk: { loop: true, frames: cycle(4, 3, (t) => ({ walk: t })), speed: 0.6 },
-  attack: { loop: false, frames: [[5, { walk: 0.5, sw: 0 }], [5, { walk: 0.75 }]] },
+  attack: { loop: false, frames: [[5, { walk: 0.5, sw: 0, wind:1 }], [5, { walk: 0.75, wind:2 }]] },
   hop: { loop: true, frames: [[4, { hop: 1 }]] },
   latch: { loop: true, frames: [[6, { clutch: 1, sw: 0.1 }], [6, { clutch: 1, sw: 0.18 }]] },
   latch2: { loop: true, frames: [[6, { clutch: 1, sw: 0.45 }], [6, { clutch: 1, sw: 0.55 }]] },
