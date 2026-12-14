@@ -39,3 +39,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [chainmarket](../assets/collections/chainmarket/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Low awnings cover the balance arms and pans. |
 | [cinder](../assets/collections/cinder/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Streaked flues stand over irregular banks of coals. |
 | [rookeries](../assets/collections/rookeries/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Rooks perch on narrow raised dormers. |
+| [barracks](../assets/collections/barracks/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Twin chevron standards hang below long low roofs. |

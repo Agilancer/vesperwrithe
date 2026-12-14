@@ -1,0 +1,3522 @@
+{
+ "area": "barracks",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "chevron-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "chevron-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "chevron-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "chevron-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-dentil-l",
+    "m": "chevron-dentil-m",
+    "c": "chevron-dentil-c",
+    "a": "chevron-dentil-a",
+    "r": "chevron-dentil-r",
+    "s": "chevron-dentil-s",
+    "l2": "chevron-dentil-l2",
+    "r2": "chevron-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-truss-l",
+    "m": "chevron-truss-m",
+    "c": "chevron-truss-c",
+    "a": "chevron-truss-a",
+    "r": "chevron-truss-r",
+    "s": "chevron-truss-s",
+    "l2": "chevron-truss-l2",
+    "r2": "chevron-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-keystone-l",
+    "m": "chevron-keystone-m",
+    "c": "chevron-keystone-c",
+    "a": "chevron-keystone-a",
+    "r": "chevron-keystone-r",
+    "s": "chevron-keystone-s",
+    "l2": "chevron-keystone-l2",
+    "r2": "chevron-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-slatted-l",
+    "m": "chevron-slatted-m",
+    "c": "chevron-slatted-c",
+    "a": "chevron-slatted-a",
+    "r": "chevron-slatted-r",
+    "s": "chevron-slatted-s",
+    "l2": "chevron-slatted-l2",
+    "r2": "chevron-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-footbridge-l",
+    "m": "chevron-footbridge-m",
+    "c": "chevron-footbridge-c",
+    "a": "chevron-footbridge-a",
+    "r": "chevron-footbridge-r",
+    "s": "chevron-footbridge-s",
+    "l2": "chevron-footbridge-l2",
+    "r2": "chevron-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-scallop-l",
+    "m": "chevron-scallop-m",
+    "c": "chevron-scallop-c",
+    "a": "chevron-scallop-a",
+    "r": "chevron-scallop-r",
+    "s": "chevron-scallop-s",
+    "l2": "chevron-scallop-l2",
+    "r2": "chevron-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-staple-l",
+    "m": "chevron-staple-m",
+    "c": "chevron-staple-c",
+    "a": "chevron-staple-a",
+    "r": "chevron-staple-r",
+    "s": "chevron-staple-s",
+    "l2": "chevron-staple-l2",
+    "r2": "chevron-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-architrave-l",
+    "m": "chevron-architrave-m",
+    "c": "chevron-architrave-c",
+    "a": "chevron-architrave-a",
+    "r": "chevron-architrave-r",
+    "s": "chevron-architrave-s",
+    "l2": "chevron-architrave-l2",
+    "r2": "chevron-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-rail-l",
+    "m": "chevron-rail-m",
+    "c": "chevron-rail-c",
+    "a": "chevron-rail-a",
+    "r": "chevron-rail-r",
+    "s": "chevron-rail-s",
+    "l2": "chevron-rail-l2",
+    "r2": "chevron-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-toothless-l",
+    "m": "chevron-toothless-m",
+    "c": "chevron-toothless-c",
+    "a": "chevron-toothless-a",
+    "r": "chevron-toothless-r",
+    "s": "chevron-toothless-s",
+    "l2": "chevron-toothless-l2",
+    "r2": "chevron-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-corbel-l",
+    "m": "chevron-corbel-m",
+    "c": "chevron-corbel-c",
+    "a": "chevron-corbel-a",
+    "r": "chevron-corbel-r",
+    "s": "chevron-corbel-s",
+    "l2": "chevron-corbel-l2",
+    "r2": "chevron-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "chevron-vent-l",
+    "m": "chevron-vent-m",
+    "c": "chevron-vent-c",
+    "a": "chevron-vent-a",
+    "r": "chevron-vent-r",
+    "s": "chevron-vent-s",
+    "l2": "chevron-vent-l2",
+    "r2": "chevron-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-quarterfoil-l",
+    "m": "chevron-quarterfoil-m",
+    "c": "chevron-quarterfoil-c",
+    "a": "chevron-quarterfoil-a",
+    "r": "chevron-quarterfoil-r",
+    "s": "chevron-quarterfoil-s",
+    "l2": "chevron-quarterfoil-l2",
+    "r2": "chevron-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-dovetail-l",
+    "m": "chevron-dovetail-m",
+    "c": "chevron-dovetail-c",
+    "a": "chevron-dovetail-a",
+    "r": "chevron-dovetail-r",
+    "s": "chevron-dovetail-s",
+    "l2": "chevron-dovetail-l2",
+    "r2": "chevron-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-pendant-l",
+    "m": "chevron-pendant-m",
+    "c": "chevron-pendant-c",
+    "a": "chevron-pendant-a",
+    "r": "chevron-pendant-r",
+    "s": "chevron-pendant-s",
+    "l2": "chevron-pendant-l2",
+    "r2": "chevron-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-coffer-l",
+    "m": "chevron-coffer-m",
+    "c": "chevron-coffer-c",
+    "a": "chevron-coffer-a",
+    "r": "chevron-coffer-r",
+    "s": "chevron-coffer-s",
+    "l2": "chevron-coffer-l2",
+    "r2": "chevron-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-knot-l",
+    "m": "chevron-knot-m",
+    "c": "chevron-knot-c",
+    "a": "chevron-knot-a",
+    "r": "chevron-knot-r",
+    "s": "chevron-knot-s",
+    "l2": "chevron-knot-l2",
+    "r2": "chevron-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-beam-l",
+    "m": "chevron-beam-m",
+    "c": "chevron-beam-c",
+    "a": "chevron-beam-a",
+    "r": "chevron-beam-r",
+    "s": "chevron-beam-s",
+    "l2": "chevron-beam-l2",
+    "r2": "chevron-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-plinth-l",
+    "m": "chevron-plinth-m",
+    "c": "chevron-plinth-c",
+    "a": "chevron-plinth-a",
+    "r": "chevron-plinth-r",
+    "s": "chevron-plinth-s",
+    "l2": "chevron-plinth-l2",
+    "r2": "chevron-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "ledge",
+   "key": "chevron-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "chevron-collar-l",
+    "m": "chevron-collar-m",
+    "c": "chevron-collar-c",
+    "a": "chevron-collar-a",
+    "r": "chevron-collar-r",
+    "s": "chevron-collar-s",
+    "l2": "chevron-collar-l2",
+    "r2": "chevron-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "chevron-link"
+  },
+  {
+   "group": "background",
+   "key": "chevron-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 294,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "chevron-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 272,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "chevron-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 287,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "chevron-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 264,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "chevron-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 278,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "chevron-pier",
+   "at": "floor",
+   "w": 113,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-swag",
+   "at": "floor",
+   "w": 99,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-steps",
+   "at": "floor",
+   "w": 96,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-sapling",
+   "at": "floor",
+   "w": 73,
+   "h": 89,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-rag",
+   "at": "ceiling",
+   "w": 50,
+   "h": 90,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-rubble",
+   "at": "floor",
+   "w": 109,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-braces",
+   "at": "floor",
+   "w": 72,
+   "h": 55,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-forks",
+   "at": "floor",
+   "w": 88,
+   "h": 76,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "chevron-freight",
+   "at": "floor",
+   "w": 74,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-1",
+   "at": "wall",
+   "w": 22,
+   "h": 38
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-2",
+   "at": "wall",
+   "w": 25,
+   "h": 53
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-3",
+   "at": "wall",
+   "w": 34,
+   "h": 57
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-4",
+   "at": "wall",
+   "w": 19,
+   "h": 66
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-5",
+   "at": "wall",
+   "w": 40,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-6",
+   "at": "wall",
+   "w": 39,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-7",
+   "at": "wall",
+   "w": 35,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-8",
+   "at": "wall",
+   "w": 36,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-9",
+   "at": "wall",
+   "w": 15,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-10",
+   "at": "wall",
+   "w": 25,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-11",
+   "at": "wall",
+   "w": 31,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-12",
+   "at": "wall",
+   "w": 35,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-13",
+   "at": "wall",
+   "w": 23,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-14",
+   "at": "wall",
+   "w": 35,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-15",
+   "at": "wall",
+   "w": 29,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-16",
+   "at": "wall",
+   "w": 33,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-17",
+   "at": "wall",
+   "w": 33,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-18",
+   "at": "wall",
+   "w": 37,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-19",
+   "at": "wall",
+   "w": 34,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-20",
+   "at": "wall",
+   "w": 45,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-21",
+   "at": "wall",
+   "w": 13,
+   "h": 11
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "chevron-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "chevron-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "chevron-column-1",
+   "at": "floor",
+   "w": 34,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "chevron-column-2",
+   "at": "floor",
+   "w": 36,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "chevron-column-3",
+   "at": "floor",
+   "w": 38,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "chevron-column-4",
+   "at": "floor",
+   "w": 40,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "chevron-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "chevron-column-6",
+   "at": "floor",
+   "w": 44,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "chevron-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "chevron-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "chevron-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "chevron-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "chevron-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "chevron-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "chevron-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "chevron-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-ridge-near": {
+    "x": 0,
+    "y": 295,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-colonnade-near": {
+    "x": 513,
+    "y": 295,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-upperworks-near": {
+    "x": 1026,
+    "y": 295,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-spans-near": {
+    "x": 0,
+    "y": 520,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-clerestory-near": {
+    "x": 513,
+    "y": 520,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rampart-near": {
+    "x": 1026,
+    "y": 520,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-orchard-near": {
+    "x": 0,
+    "y": 745,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-overhang-near": {
+    "x": 513,
+    "y": 745,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-procession-near": {
+    "x": 1026,
+    "y": 745,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-skyline-ruin-near": {
+    "x": 0,
+    "y": 970,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-basket-bond": {
+    "x": 756,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-broken-course": {
+    "x": 885,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-check-inlay": {
+    "x": 1014,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarry-split": {
+    "x": 1143,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-tongue-groove": {
+    "x": 1272,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-hooked-slate": {
+    "x": 1401,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-fan-brick": {
+    "x": 1530,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-square-coffer": {
+    "x": 1659,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-fishbone": {
+    "x": 1788,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rib-vault": {
+    "x": 1917,
+    "y": 970,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-tesserae": {
+    "x": 0,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-boss-plate": {
+    "x": 129,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rope-lath": {
+    "x": 258,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-fluted-facing": {
+    "x": 387,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-chip-bed": {
+    "x": 516,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-seal-course": {
+    "x": 645,
+    "y": 1195,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-link": {
+    "x": 1884,
+    "y": 1360,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-l": {
+    "x": 403,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-m": {
+    "x": 420,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-c": {
+    "x": 437,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-a": {
+    "x": 454,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-r": {
+    "x": 471,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-s": {
+    "x": 488,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-l2": {
+    "x": 505,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dentil-r2": {
+    "x": 522,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-l": {
+    "x": 539,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-m": {
+    "x": 556,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-c": {
+    "x": 573,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-a": {
+    "x": 590,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-r": {
+    "x": 607,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-s": {
+    "x": 624,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-l2": {
+    "x": 641,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-truss-r2": {
+    "x": 658,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-l": {
+    "x": 675,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-m": {
+    "x": 692,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-c": {
+    "x": 709,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-a": {
+    "x": 726,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-r": {
+    "x": 743,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-s": {
+    "x": 760,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-l2": {
+    "x": 777,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-keystone-r2": {
+    "x": 794,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-l": {
+    "x": 811,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-m": {
+    "x": 828,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-c": {
+    "x": 845,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-a": {
+    "x": 862,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-r": {
+    "x": 879,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-s": {
+    "x": 896,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-l2": {
+    "x": 913,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-slatted-r2": {
+    "x": 930,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-l": {
+    "x": 947,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-m": {
+    "x": 964,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-c": {
+    "x": 981,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-a": {
+    "x": 998,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-r": {
+    "x": 1015,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-s": {
+    "x": 1032,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-l2": {
+    "x": 1049,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-footbridge-r2": {
+    "x": 1066,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-l": {
+    "x": 1083,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-m": {
+    "x": 1100,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-c": {
+    "x": 1117,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-a": {
+    "x": 1134,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-r": {
+    "x": 1151,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-s": {
+    "x": 1168,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-l2": {
+    "x": 1185,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-scallop-r2": {
+    "x": 1202,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-l": {
+    "x": 1219,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-m": {
+    "x": 1236,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-c": {
+    "x": 1253,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-a": {
+    "x": 1270,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-r": {
+    "x": 1287,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-s": {
+    "x": 1304,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-l2": {
+    "x": 1321,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-staple-r2": {
+    "x": 1338,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-l": {
+    "x": 1355,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-m": {
+    "x": 1372,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-c": {
+    "x": 1389,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-a": {
+    "x": 1406,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-r": {
+    "x": 1423,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-s": {
+    "x": 1440,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-l2": {
+    "x": 1457,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-architrave-r2": {
+    "x": 1474,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-l": {
+    "x": 1491,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-m": {
+    "x": 1508,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-c": {
+    "x": 1525,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-a": {
+    "x": 1542,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-r": {
+    "x": 1559,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-s": {
+    "x": 1576,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-l2": {
+    "x": 1593,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-rail-r2": {
+    "x": 1610,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-l": {
+    "x": 1627,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-m": {
+    "x": 1644,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-c": {
+    "x": 1661,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-a": {
+    "x": 1678,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-r": {
+    "x": 1695,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-s": {
+    "x": 1712,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-l2": {
+    "x": 1729,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-toothless-r2": {
+    "x": 1746,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-l": {
+    "x": 1763,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-m": {
+    "x": 1780,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-c": {
+    "x": 1797,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-a": {
+    "x": 1814,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-r": {
+    "x": 1831,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-s": {
+    "x": 1848,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-l2": {
+    "x": 1865,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-corbel-r2": {
+    "x": 1882,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-l": {
+    "x": 1899,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-m": {
+    "x": 1916,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-c": {
+    "x": 1933,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-a": {
+    "x": 1950,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-r": {
+    "x": 1967,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-s": {
+    "x": 1984,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-l2": {
+    "x": 2001,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-vent-r2": {
+    "x": 2018,
+    "y": 1324,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-l": {
+    "x": 0,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-m": {
+    "x": 17,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-c": {
+    "x": 34,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-a": {
+    "x": 51,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-r": {
+    "x": 68,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-s": {
+    "x": 85,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-l2": {
+    "x": 102,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-quarterfoil-r2": {
+    "x": 119,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-l": {
+    "x": 136,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-m": {
+    "x": 153,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-c": {
+    "x": 170,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-a": {
+    "x": 187,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-r": {
+    "x": 204,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-s": {
+    "x": 221,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-l2": {
+    "x": 238,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-dovetail-r2": {
+    "x": 255,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-l": {
+    "x": 272,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-m": {
+    "x": 289,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-c": {
+    "x": 306,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-a": {
+    "x": 323,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-r": {
+    "x": 340,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-s": {
+    "x": 357,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-l2": {
+    "x": 374,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-pendant-r2": {
+    "x": 391,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-l": {
+    "x": 408,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-m": {
+    "x": 425,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-c": {
+    "x": 442,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-a": {
+    "x": 459,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-r": {
+    "x": 476,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-s": {
+    "x": 493,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-l2": {
+    "x": 510,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-coffer-r2": {
+    "x": 527,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-l": {
+    "x": 544,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-m": {
+    "x": 561,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-c": {
+    "x": 578,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-a": {
+    "x": 595,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-r": {
+    "x": 612,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-s": {
+    "x": 629,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-l2": {
+    "x": 646,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-knot-r2": {
+    "x": 663,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-l": {
+    "x": 680,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-m": {
+    "x": 697,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-c": {
+    "x": 714,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-a": {
+    "x": 731,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-r": {
+    "x": 748,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-s": {
+    "x": 765,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-l2": {
+    "x": 782,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-beam-r2": {
+    "x": 799,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-l": {
+    "x": 816,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-m": {
+    "x": 833,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-c": {
+    "x": 850,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-a": {
+    "x": 867,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-r": {
+    "x": 884,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-s": {
+    "x": 901,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-l2": {
+    "x": 918,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-plinth-r2": {
+    "x": 935,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-l": {
+    "x": 952,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-m": {
+    "x": 969,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-c": {
+    "x": 986,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-a": {
+    "x": 1003,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-r": {
+    "x": 1020,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-s": {
+    "x": 1037,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-l2": {
+    "x": 1054,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-collar-r2": {
+    "x": 1071,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "chevron-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 294,
+    "ox": 109,
+    "oy": 294
+   },
+   "chevron-stepped-bays": {
+    "x": 813,
+    "y": 0,
+    "w": 304,
+    "h": 272,
+    "ox": 152,
+    "oy": 272
+   },
+   "chevron-triple-court": {
+    "x": 219,
+    "y": 0,
+    "w": 338,
+    "h": 287,
+    "ox": 169,
+    "oy": 287
+   },
+   "chevron-service-gallery": {
+    "x": 1118,
+    "y": 0,
+    "w": 272,
+    "h": 264,
+    "ox": 136,
+    "oy": 264
+   },
+   "chevron-high-seal": {
+    "x": 558,
+    "y": 0,
+    "w": 254,
+    "h": 278,
+    "ox": 127,
+    "oy": 278
+   },
+   "chevron-pier": {
+    "x": 601,
+    "y": 970,
+    "w": 113,
+    "h": 144,
+    "ox": 56,
+    "oy": 144
+   },
+   "chevron-swag": {
+    "x": 1717,
+    "y": 1195,
+    "w": 99,
+    "h": 53,
+    "ox": 49,
+    "oy": 53
+   },
+   "chevron-steps": {
+    "x": 1843,
+    "y": 1195,
+    "w": 96,
+    "h": 42,
+    "ox": 48,
+    "oy": 42
+   },
+   "chevron-sapling": {
+    "x": 1015,
+    "y": 1195,
+    "w": 73,
+    "h": 89,
+    "ox": 36,
+    "oy": 89
+   },
+   "chevron-drops": {
+    "x": 850,
+    "y": 1195,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "chevron-rag": {
+    "x": 964,
+    "y": 1195,
+    "w": 50,
+    "h": 90,
+    "ox": 25,
+    "oy": 0
+   },
+   "chevron-rubble": {
+    "x": 68,
+    "y": 1324,
+    "w": 109,
+    "h": 28,
+    "ox": 54,
+    "oy": 28
+   },
+   "chevron-braces": {
+    "x": 1644,
+    "y": 1195,
+    "w": 72,
+    "h": 55,
+    "ox": 36,
+    "oy": 55
+   },
+   "chevron-forks": {
+    "x": 1124,
+    "y": 1195,
+    "w": 88,
+    "h": 76,
+    "ox": 44,
+    "oy": 76
+   },
+   "chevron-freight": {
+    "x": 1940,
+    "y": 1195,
+    "w": 74,
+    "h": 42,
+    "ox": 37,
+    "oy": 42
+   },
+   "chevron-decal-1": {
+    "x": 2015,
+    "y": 1195,
+    "w": 22,
+    "h": 38,
+    "ox": 11,
+    "oy": 19
+   },
+   "chevron-decal-2": {
+    "x": 1817,
+    "y": 1195,
+    "w": 25,
+    "h": 53,
+    "ox": 12,
+    "oy": 26
+   },
+   "chevron-decal-3": {
+    "x": 1609,
+    "y": 1195,
+    "w": 34,
+    "h": 57,
+    "ox": 17,
+    "oy": 28
+   },
+   "chevron-decal-4": {
+    "x": 1213,
+    "y": 1195,
+    "w": 19,
+    "h": 66,
+    "ox": 9,
+    "oy": 33
+   },
+   "chevron-decal-5": {
+    "x": 1305,
+    "y": 1360,
+    "w": 40,
+    "h": 19,
+    "ox": 20,
+    "oy": 9
+   },
+   "chevron-decal-6": {
+    "x": 1088,
+    "y": 1360,
+    "w": 39,
+    "h": 24,
+    "ox": 19,
+    "oy": 12
+   },
+   "chevron-decal-7": {
+    "x": 1164,
+    "y": 1360,
+    "w": 35,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "chevron-decal-8": {
+    "x": 0,
+    "y": 1324,
+    "w": 36,
+    "h": 35,
+    "ox": 18,
+    "oy": 17
+   },
+   "chevron-decal-9": {
+    "x": 97,
+    "y": 1385,
+    "w": 15,
+    "h": 15,
+    "ox": 7,
+    "oy": 7
+   },
+   "chevron-decal-10": {
+    "x": 207,
+    "y": 1324,
+    "w": 25,
+    "h": 26,
+    "ox": 12,
+    "oy": 13
+   },
+   "chevron-decal-11": {
+    "x": 1200,
+    "y": 1360,
+    "w": 31,
+    "h": 23,
+    "ox": 15,
+    "oy": 11
+   },
+   "chevron-decal-12": {
+    "x": 233,
+    "y": 1324,
+    "w": 35,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "chevron-decal-13": {
+    "x": 303,
+    "y": 1324,
+    "w": 23,
+    "h": 25,
+    "ox": 11,
+    "oy": 12
+   },
+   "chevron-decal-14": {
+    "x": 1128,
+    "y": 1360,
+    "w": 35,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "chevron-decal-15": {
+    "x": 327,
+    "y": 1324,
+    "w": 29,
+    "h": 25,
+    "ox": 14,
+    "oy": 12
+   },
+   "chevron-decal-16": {
+    "x": 269,
+    "y": 1324,
+    "w": 33,
+    "h": 26,
+    "ox": 16,
+    "oy": 13
+   },
+   "chevron-decal-17": {
+    "x": 1443,
+    "y": 1360,
+    "w": 33,
+    "h": 18,
+    "ox": 16,
+    "oy": 9
+   },
+   "chevron-decal-18": {
+    "x": 1232,
+    "y": 1360,
+    "w": 37,
+    "h": 23,
+    "ox": 18,
+    "oy": 11
+   },
+   "chevron-decal-19": {
+    "x": 1270,
+    "y": 1360,
+    "w": 34,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "chevron-decal-20": {
+    "x": 357,
+    "y": 1324,
+    "w": 45,
+    "h": 25,
+    "ox": 22,
+    "oy": 12
+   },
+   "chevron-decal-21": {
+    "x": 501,
+    "y": 1385,
+    "w": 13,
+    "h": 11,
+    "ox": 6,
+    "oy": 5
+   },
+   "chevron-decal-22": {
+    "x": 1477,
+    "y": 1360,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "chevron-decal-23": {
+    "x": 178,
+    "y": 1324,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "chevron-decal-24": {
+    "x": 37,
+    "y": 1324,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "chevron-trim-1": {
+    "x": 515,
+    "y": 1385,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "chevron-trim-2": {
+    "x": 404,
+    "y": 1385,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "chevron-trim-3": {
+    "x": 113,
+    "y": 1385,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "chevron-trim-4": {
+    "x": 1593,
+    "y": 1360,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "chevron-trim-5": {
+    "x": 210,
+    "y": 1385,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "chevron-trim-6": {
+    "x": 1889,
+    "y": 1360,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "chevron-trim-7": {
+    "x": 1690,
+    "y": 1360,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "chevron-trim-8": {
+    "x": 1496,
+    "y": 1360,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "chevron-trim-9": {
+    "x": 307,
+    "y": 1385,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "chevron-trim-10": {
+    "x": 0,
+    "y": 1385,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "chevron-trim-11": {
+    "x": 1787,
+    "y": 1360,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "chevron-trim-12": {
+    "x": 1346,
+    "y": 1360,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "chevron-column-1": {
+    "x": 1089,
+    "y": 1195,
+    "w": 34,
+    "h": 86,
+    "ox": 17,
+    "oy": 86
+   },
+   "chevron-column-2": {
+    "x": 813,
+    "y": 1195,
+    "w": 36,
+    "h": 101,
+    "ox": 18,
+    "oy": 101
+   },
+   "chevron-column-3": {
+    "x": 774,
+    "y": 1195,
+    "w": 38,
+    "h": 116,
+    "ox": 19,
+    "oy": 116
+   },
+   "chevron-column-4": {
+    "x": 715,
+    "y": 970,
+    "w": 40,
+    "h": 131,
+    "ox": 20,
+    "oy": 131
+   },
+   "chevron-column-5": {
+    "x": 558,
+    "y": 970,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "chevron-column-6": {
+    "x": 513,
+    "y": 970,
+    "w": 44,
+    "h": 161,
+    "ox": 22,
+    "oy": 161
+   },
+   "chevron-light-1": {
+    "x": 1551,
+    "y": 1195,
+    "w": 57,
+    "h": 61,
+    "ox": 28,
+    "oy": 30
+   },
+   "chevron-light-2": {
+    "x": 1305,
+    "y": 1195,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "chevron-light-3": {
+    "x": 1492,
+    "y": 1195,
+    "w": 58,
+    "h": 63,
+    "ox": 29,
+    "oy": 31
+   },
+   "chevron-light-4": {
+    "x": 1362,
+    "y": 1195,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "chevron-light-5": {
+    "x": 1233,
+    "y": 1195,
+    "w": 71,
+    "h": 65,
+    "ox": 35,
+    "oy": 32
+   },
+   "chevron-light-6": {
+    "x": 1420,
+    "y": 1195,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
