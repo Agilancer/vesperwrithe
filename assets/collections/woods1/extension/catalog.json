@@ -1,0 +1,3522 @@
+{
+ "area": "woods1",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 50,
+  "wall": 20,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "wheat-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "wheat-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "wheat-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "wheat-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-dentil-l",
+    "m": "wheat-dentil-m",
+    "c": "wheat-dentil-c",
+    "a": "wheat-dentil-a",
+    "r": "wheat-dentil-r",
+    "s": "wheat-dentil-s",
+    "l2": "wheat-dentil-l2",
+    "r2": "wheat-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-truss-l",
+    "m": "wheat-truss-m",
+    "c": "wheat-truss-c",
+    "a": "wheat-truss-a",
+    "r": "wheat-truss-r",
+    "s": "wheat-truss-s",
+    "l2": "wheat-truss-l2",
+    "r2": "wheat-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-keystone-l",
+    "m": "wheat-keystone-m",
+    "c": "wheat-keystone-c",
+    "a": "wheat-keystone-a",
+    "r": "wheat-keystone-r",
+    "s": "wheat-keystone-s",
+    "l2": "wheat-keystone-l2",
+    "r2": "wheat-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-slatted-l",
+    "m": "wheat-slatted-m",
+    "c": "wheat-slatted-c",
+    "a": "wheat-slatted-a",
+    "r": "wheat-slatted-r",
+    "s": "wheat-slatted-s",
+    "l2": "wheat-slatted-l2",
+    "r2": "wheat-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-footbridge-l",
+    "m": "wheat-footbridge-m",
+    "c": "wheat-footbridge-c",
+    "a": "wheat-footbridge-a",
+    "r": "wheat-footbridge-r",
+    "s": "wheat-footbridge-s",
+    "l2": "wheat-footbridge-l2",
+    "r2": "wheat-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-scallop-l",
+    "m": "wheat-scallop-m",
+    "c": "wheat-scallop-c",
+    "a": "wheat-scallop-a",
+    "r": "wheat-scallop-r",
+    "s": "wheat-scallop-s",
+    "l2": "wheat-scallop-l2",
+    "r2": "wheat-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-staple-l",
+    "m": "wheat-staple-m",
+    "c": "wheat-staple-c",
+    "a": "wheat-staple-a",
+    "r": "wheat-staple-r",
+    "s": "wheat-staple-s",
+    "l2": "wheat-staple-l2",
+    "r2": "wheat-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-architrave-l",
+    "m": "wheat-architrave-m",
+    "c": "wheat-architrave-c",
+    "a": "wheat-architrave-a",
+    "r": "wheat-architrave-r",
+    "s": "wheat-architrave-s",
+    "l2": "wheat-architrave-l2",
+    "r2": "wheat-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-rail-l",
+    "m": "wheat-rail-m",
+    "c": "wheat-rail-c",
+    "a": "wheat-rail-a",
+    "r": "wheat-rail-r",
+    "s": "wheat-rail-s",
+    "l2": "wheat-rail-l2",
+    "r2": "wheat-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-toothless-l",
+    "m": "wheat-toothless-m",
+    "c": "wheat-toothless-c",
+    "a": "wheat-toothless-a",
+    "r": "wheat-toothless-r",
+    "s": "wheat-toothless-s",
+    "l2": "wheat-toothless-l2",
+    "r2": "wheat-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-corbel-l",
+    "m": "wheat-corbel-m",
+    "c": "wheat-corbel-c",
+    "a": "wheat-corbel-a",
+    "r": "wheat-corbel-r",
+    "s": "wheat-corbel-s",
+    "l2": "wheat-corbel-l2",
+    "r2": "wheat-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "wheat-vent-l",
+    "m": "wheat-vent-m",
+    "c": "wheat-vent-c",
+    "a": "wheat-vent-a",
+    "r": "wheat-vent-r",
+    "s": "wheat-vent-s",
+    "l2": "wheat-vent-l2",
+    "r2": "wheat-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-quarterfoil-l",
+    "m": "wheat-quarterfoil-m",
+    "c": "wheat-quarterfoil-c",
+    "a": "wheat-quarterfoil-a",
+    "r": "wheat-quarterfoil-r",
+    "s": "wheat-quarterfoil-s",
+    "l2": "wheat-quarterfoil-l2",
+    "r2": "wheat-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-dovetail-l",
+    "m": "wheat-dovetail-m",
+    "c": "wheat-dovetail-c",
+    "a": "wheat-dovetail-a",
+    "r": "wheat-dovetail-r",
+    "s": "wheat-dovetail-s",
+    "l2": "wheat-dovetail-l2",
+    "r2": "wheat-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-pendant-l",
+    "m": "wheat-pendant-m",
+    "c": "wheat-pendant-c",
+    "a": "wheat-pendant-a",
+    "r": "wheat-pendant-r",
+    "s": "wheat-pendant-s",
+    "l2": "wheat-pendant-l2",
+    "r2": "wheat-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-coffer-l",
+    "m": "wheat-coffer-m",
+    "c": "wheat-coffer-c",
+    "a": "wheat-coffer-a",
+    "r": "wheat-coffer-r",
+    "s": "wheat-coffer-s",
+    "l2": "wheat-coffer-l2",
+    "r2": "wheat-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-knot-l",
+    "m": "wheat-knot-m",
+    "c": "wheat-knot-c",
+    "a": "wheat-knot-a",
+    "r": "wheat-knot-r",
+    "s": "wheat-knot-s",
+    "l2": "wheat-knot-l2",
+    "r2": "wheat-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-beam-l",
+    "m": "wheat-beam-m",
+    "c": "wheat-beam-c",
+    "a": "wheat-beam-a",
+    "r": "wheat-beam-r",
+    "s": "wheat-beam-s",
+    "l2": "wheat-beam-l2",
+    "r2": "wheat-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-plinth-l",
+    "m": "wheat-plinth-m",
+    "c": "wheat-plinth-c",
+    "a": "wheat-plinth-a",
+    "r": "wheat-plinth-r",
+    "s": "wheat-plinth-s",
+    "l2": "wheat-plinth-l2",
+    "r2": "wheat-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "ledge",
+   "key": "wheat-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "wheat-collar-l",
+    "m": "wheat-collar-m",
+    "c": "wheat-collar-c",
+    "a": "wheat-collar-a",
+    "r": "wheat-collar-r",
+    "s": "wheat-collar-s",
+    "l2": "wheat-collar-l2",
+    "r2": "wheat-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "wheat-link"
+  },
+  {
+   "group": "background",
+   "key": "wheat-belfry",
+   "at": "floor",
+   "w": 305,
+   "h": 187,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "wheat-stepped-bays",
+   "at": "floor",
+   "w": 319,
+   "h": 225,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "wheat-triple-court",
+   "at": "floor",
+   "w": 305,
+   "h": 116,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "wheat-service-gallery",
+   "at": "floor",
+   "w": 305,
+   "h": 207,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "wheat-high-seal",
+   "at": "floor",
+   "w": 305,
+   "h": 236,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "wheat-pier",
+   "at": "floor",
+   "w": 114,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-swag",
+   "at": "floor",
+   "w": 100,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-steps",
+   "at": "floor",
+   "w": 101,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-sapling",
+   "at": "floor",
+   "w": 106,
+   "h": 117,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-rag",
+   "at": "ceiling",
+   "w": 52,
+   "h": 78,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-rubble",
+   "at": "floor",
+   "w": 107,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-braces",
+   "at": "floor",
+   "w": 91,
+   "h": 73,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-forks",
+   "at": "floor",
+   "w": 90,
+   "h": 81,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "wheat-freight",
+   "at": "floor",
+   "w": 93,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-1",
+   "at": "wall",
+   "w": 14,
+   "h": 46
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-2",
+   "at": "wall",
+   "w": 21,
+   "h": 41
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-3",
+   "at": "wall",
+   "w": 31,
+   "h": 61
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-4",
+   "at": "wall",
+   "w": 40,
+   "h": 64
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-5",
+   "at": "wall",
+   "w": 39,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-6",
+   "at": "wall",
+   "w": 38,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-7",
+   "at": "wall",
+   "w": 36,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-8",
+   "at": "wall",
+   "w": 30,
+   "h": 31
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-9",
+   "at": "wall",
+   "w": 16,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-10",
+   "at": "wall",
+   "w": 21,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-11",
+   "at": "wall",
+   "w": 34,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-12",
+   "at": "wall",
+   "w": 26,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-13",
+   "at": "wall",
+   "w": 42,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-14",
+   "at": "wall",
+   "w": 46,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-15",
+   "at": "wall",
+   "w": 45,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-16",
+   "at": "wall",
+   "w": 43,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-17",
+   "at": "wall",
+   "w": 29,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-18",
+   "at": "wall",
+   "w": 39,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-19",
+   "at": "wall",
+   "w": 45,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-20",
+   "at": "wall",
+   "w": 39,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-21",
+   "at": "wall",
+   "w": 19,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "wheat-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "wheat-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "wheat-column-1",
+   "at": "floor",
+   "w": 36,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "wheat-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "wheat-column-3",
+   "at": "floor",
+   "w": 42,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "wheat-column-4",
+   "at": "floor",
+   "w": 40,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "wheat-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "wheat-column-6",
+   "at": "floor",
+   "w": 46,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "wheat-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "wheat-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "wheat-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "wheat-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "wheat-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "wheat-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "wheat-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "wheat-underpass-near": {
+    "x": 626,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-ridge-near": {
+    "x": 1139,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-colonnade-near": {
+    "x": 0,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-upperworks-near": {
+    "x": 513,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-spans-near": {
+    "x": 1026,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-clerestory-near": {
+    "x": 0,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rampart-near": {
+    "x": 513,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-orchard-near": {
+    "x": 1026,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-overhang-near": {
+    "x": 0,
+    "y": 687,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-procession-near": {
+    "x": 513,
+    "y": 687,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-skyline-ruin-near": {
+    "x": 1026,
+    "y": 687,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-basket-bond": {
+    "x": 558,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-broken-course": {
+    "x": 687,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-check-inlay": {
+    "x": 816,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarry-split": {
+    "x": 945,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-tongue-groove": {
+    "x": 1074,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-hooked-slate": {
+    "x": 1203,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-fan-brick": {
+    "x": 1332,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-square-coffer": {
+    "x": 1461,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-fishbone": {
+    "x": 1590,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rib-vault": {
+    "x": 1719,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-tesserae": {
+    "x": 1848,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-boss-plate": {
+    "x": 0,
+    "y": 1100,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rope-lath": {
+    "x": 129,
+    "y": 1100,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-fluted-facing": {
+    "x": 258,
+    "y": 1100,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-chip-bed": {
+    "x": 387,
+    "y": 1100,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-seal-course": {
+    "x": 516,
+    "y": 1100,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-link": {
+    "x": 291,
+    "y": 1308,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-l": {
+    "x": 747,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-m": {
+    "x": 764,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-c": {
+    "x": 781,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-a": {
+    "x": 798,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-r": {
+    "x": 815,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-s": {
+    "x": 832,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-l2": {
+    "x": 849,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dentil-r2": {
+    "x": 866,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-l": {
+    "x": 883,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-m": {
+    "x": 900,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-c": {
+    "x": 917,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-a": {
+    "x": 934,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-r": {
+    "x": 951,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-s": {
+    "x": 968,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-l2": {
+    "x": 985,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-truss-r2": {
+    "x": 1002,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-l": {
+    "x": 1019,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-m": {
+    "x": 1036,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-c": {
+    "x": 1053,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-a": {
+    "x": 1070,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-r": {
+    "x": 1087,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-s": {
+    "x": 1104,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-l2": {
+    "x": 1121,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-keystone-r2": {
+    "x": 1138,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-l": {
+    "x": 1155,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-m": {
+    "x": 1172,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-c": {
+    "x": 1189,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-a": {
+    "x": 1206,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-r": {
+    "x": 1223,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-s": {
+    "x": 1240,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-l2": {
+    "x": 1257,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-slatted-r2": {
+    "x": 1274,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-l": {
+    "x": 1291,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-m": {
+    "x": 1308,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-c": {
+    "x": 1325,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-a": {
+    "x": 1342,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-r": {
+    "x": 1359,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-s": {
+    "x": 1376,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-l2": {
+    "x": 1393,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-footbridge-r2": {
+    "x": 1410,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-l": {
+    "x": 1427,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-m": {
+    "x": 1444,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-c": {
+    "x": 1461,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-a": {
+    "x": 1478,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-r": {
+    "x": 1495,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-s": {
+    "x": 1512,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-l2": {
+    "x": 1529,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-scallop-r2": {
+    "x": 1546,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-l": {
+    "x": 1563,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-m": {
+    "x": 1580,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-c": {
+    "x": 1597,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-a": {
+    "x": 1614,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-r": {
+    "x": 1631,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-s": {
+    "x": 1648,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-l2": {
+    "x": 1665,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-staple-r2": {
+    "x": 1682,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-l": {
+    "x": 1699,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-m": {
+    "x": 1716,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-c": {
+    "x": 1733,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-a": {
+    "x": 1750,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-r": {
+    "x": 1767,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-s": {
+    "x": 1784,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-l2": {
+    "x": 1801,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-architrave-r2": {
+    "x": 1818,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-l": {
+    "x": 1835,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-m": {
+    "x": 1852,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-c": {
+    "x": 1869,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-a": {
+    "x": 1886,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-r": {
+    "x": 1903,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-s": {
+    "x": 1920,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-l2": {
+    "x": 1937,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-rail-r2": {
+    "x": 1954,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-l": {
+    "x": 1971,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-m": {
+    "x": 1988,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-c": {
+    "x": 2005,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-a": {
+    "x": 2022,
+    "y": 1229,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-r": {
+    "x": 0,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-s": {
+    "x": 17,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-l2": {
+    "x": 34,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-toothless-r2": {
+    "x": 51,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-l": {
+    "x": 68,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-m": {
+    "x": 85,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-c": {
+    "x": 102,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-a": {
+    "x": 119,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-r": {
+    "x": 136,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-s": {
+    "x": 153,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-l2": {
+    "x": 170,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-corbel-r2": {
+    "x": 187,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-l": {
+    "x": 204,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-m": {
+    "x": 221,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-c": {
+    "x": 238,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-a": {
+    "x": 255,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-r": {
+    "x": 272,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-s": {
+    "x": 289,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-l2": {
+    "x": 306,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-vent-r2": {
+    "x": 323,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-l": {
+    "x": 340,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-m": {
+    "x": 357,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-c": {
+    "x": 374,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-a": {
+    "x": 391,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-r": {
+    "x": 408,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-s": {
+    "x": 425,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-l2": {
+    "x": 442,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-quarterfoil-r2": {
+    "x": 459,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-l": {
+    "x": 476,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-m": {
+    "x": 493,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-c": {
+    "x": 510,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-a": {
+    "x": 527,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-r": {
+    "x": 544,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-s": {
+    "x": 561,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-l2": {
+    "x": 578,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-dovetail-r2": {
+    "x": 595,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-l": {
+    "x": 612,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-m": {
+    "x": 629,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-c": {
+    "x": 646,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-a": {
+    "x": 663,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-r": {
+    "x": 680,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-s": {
+    "x": 697,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-l2": {
+    "x": 714,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-pendant-r2": {
+    "x": 731,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-l": {
+    "x": 748,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-m": {
+    "x": 765,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-c": {
+    "x": 782,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-a": {
+    "x": 799,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-r": {
+    "x": 816,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-s": {
+    "x": 833,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-l2": {
+    "x": 850,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-coffer-r2": {
+    "x": 867,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-l": {
+    "x": 884,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-m": {
+    "x": 901,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-c": {
+    "x": 918,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-a": {
+    "x": 935,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-r": {
+    "x": 952,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-s": {
+    "x": 969,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-l2": {
+    "x": 986,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-knot-r2": {
+    "x": 1003,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-l": {
+    "x": 1020,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-m": {
+    "x": 1037,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-c": {
+    "x": 1054,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-a": {
+    "x": 1071,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-r": {
+    "x": 1088,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-s": {
+    "x": 1105,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-l2": {
+    "x": 1122,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-beam-r2": {
+    "x": 1139,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-l": {
+    "x": 1156,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-m": {
+    "x": 1173,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-c": {
+    "x": 1190,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-a": {
+    "x": 1207,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-r": {
+    "x": 1224,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-s": {
+    "x": 1241,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-l2": {
+    "x": 1258,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-plinth-r2": {
+    "x": 1275,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-l": {
+    "x": 1292,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-m": {
+    "x": 1309,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-c": {
+    "x": 1326,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-a": {
+    "x": 1343,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-r": {
+    "x": 1360,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-s": {
+    "x": 1377,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-l2": {
+    "x": 1394,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-collar-r2": {
+    "x": 1411,
+    "y": 1283,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "wheat-belfry": {
+    "x": 0,
+    "y": 912,
+    "w": 305,
+    "h": 187,
+    "ox": 152,
+    "oy": 187
+   },
+   "wheat-stepped-bays": {
+    "x": 306,
+    "y": 0,
+    "w": 319,
+    "h": 225,
+    "ox": 159,
+    "oy": 225
+   },
+   "wheat-triple-court": {
+    "x": 752,
+    "y": 1100,
+    "w": 305,
+    "h": 116,
+    "ox": 152,
+    "oy": 116
+   },
+   "wheat-service-gallery": {
+    "x": 1539,
+    "y": 687,
+    "w": 305,
+    "h": 207,
+    "ox": 152,
+    "oy": 207
+   },
+   "wheat-high-seal": {
+    "x": 0,
+    "y": 0,
+    "w": 305,
+    "h": 236,
+    "ox": 152,
+    "oy": 236
+   },
+   "wheat-pier": {
+    "x": 402,
+    "y": 912,
+    "w": 114,
+    "h": 144,
+    "ox": 57,
+    "oy": 144
+   },
+   "wheat-swag": {
+    "x": 0,
+    "y": 1229,
+    "w": 100,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "wheat-steps": {
+    "x": 116,
+    "y": 1229,
+    "w": 101,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "wheat-sapling": {
+    "x": 645,
+    "y": 1100,
+    "w": 106,
+    "h": 117,
+    "ox": 53,
+    "oy": 117
+   },
+   "wheat-drops": {
+    "x": 1140,
+    "y": 1100,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "wheat-rag": {
+    "x": 1382,
+    "y": 1100,
+    "w": 52,
+    "h": 78,
+    "ox": 26,
+    "oy": 0
+   },
+   "wheat-rubble": {
+    "x": 396,
+    "y": 1229,
+    "w": 107,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "wheat-braces": {
+    "x": 1435,
+    "y": 1100,
+    "w": 91,
+    "h": 73,
+    "ox": 45,
+    "oy": 73
+   },
+   "wheat-forks": {
+    "x": 1291,
+    "y": 1100,
+    "w": 90,
+    "h": 81,
+    "ox": 45,
+    "oy": 81
+   },
+   "wheat-freight": {
+    "x": 218,
+    "y": 1229,
+    "w": 93,
+    "h": 42,
+    "ox": 46,
+    "oy": 42
+   },
+   "wheat-decal-1": {
+    "x": 101,
+    "y": 1229,
+    "w": 14,
+    "h": 46,
+    "ox": 7,
+    "oy": 23
+   },
+   "wheat-decal-2": {
+    "x": 312,
+    "y": 1229,
+    "w": 21,
+    "h": 41,
+    "ox": 10,
+    "oy": 20
+   },
+   "wheat-decal-3": {
+    "x": 1983,
+    "y": 1100,
+    "w": 31,
+    "h": 61,
+    "ox": 15,
+    "oy": 30
+   },
+   "wheat-decal-4": {
+    "x": 1595,
+    "y": 1100,
+    "w": 40,
+    "h": 64,
+    "ox": 20,
+    "oy": 32
+   },
+   "wheat-decal-5": {
+    "x": 1675,
+    "y": 1283,
+    "w": 39,
+    "h": 19,
+    "ox": 19,
+    "oy": 9
+   },
+   "wheat-decal-6": {
+    "x": 1550,
+    "y": 1283,
+    "w": 38,
+    "h": 22,
+    "ox": 19,
+    "oy": 11
+   },
+   "wheat-decal-7": {
+    "x": 504,
+    "y": 1229,
+    "w": 36,
+    "h": 28,
+    "ox": 18,
+    "oy": 14
+   },
+   "wheat-decal-8": {
+    "x": 334,
+    "y": 1229,
+    "w": 30,
+    "h": 31,
+    "ox": 15,
+    "oy": 15
+   },
+   "wheat-decal-9": {
+    "x": 1812,
+    "y": 1283,
+    "w": 16,
+    "h": 18,
+    "ox": 8,
+    "oy": 9
+   },
+   "wheat-decal-10": {
+    "x": 1428,
+    "y": 1283,
+    "w": 21,
+    "h": 24,
+    "ox": 10,
+    "oy": 12
+   },
+   "wheat-decal-11": {
+    "x": 1829,
+    "y": 1283,
+    "w": 34,
+    "h": 18,
+    "ox": 17,
+    "oy": 9
+   },
+   "wheat-decal-12": {
+    "x": 1450,
+    "y": 1283,
+    "w": 26,
+    "h": 24,
+    "ox": 13,
+    "oy": 12
+   },
+   "wheat-decal-13": {
+    "x": 1477,
+    "y": 1283,
+    "w": 42,
+    "h": 23,
+    "ox": 21,
+    "oy": 11
+   },
+   "wheat-decal-14": {
+    "x": 660,
+    "y": 1229,
+    "w": 46,
+    "h": 25,
+    "ox": 23,
+    "oy": 12
+   },
+   "wheat-decal-15": {
+    "x": 614,
+    "y": 1229,
+    "w": 45,
+    "h": 26,
+    "ox": 22,
+    "oy": 13
+   },
+   "wheat-decal-16": {
+    "x": 570,
+    "y": 1229,
+    "w": 43,
+    "h": 27,
+    "ox": 21,
+    "oy": 13
+   },
+   "wheat-decal-17": {
+    "x": 1520,
+    "y": 1283,
+    "w": 29,
+    "h": 23,
+    "ox": 14,
+    "oy": 11
+   },
+   "wheat-decal-18": {
+    "x": 1589,
+    "y": 1283,
+    "w": 39,
+    "h": 22,
+    "ox": 19,
+    "oy": 11
+   },
+   "wheat-decal-19": {
+    "x": 1629,
+    "y": 1283,
+    "w": 45,
+    "h": 21,
+    "ox": 22,
+    "oy": 10
+   },
+   "wheat-decal-20": {
+    "x": 707,
+    "y": 1229,
+    "w": 39,
+    "h": 25,
+    "ox": 19,
+    "oy": 12
+   },
+   "wheat-decal-21": {
+    "x": 490,
+    "y": 1308,
+    "w": 19,
+    "h": 15,
+    "ox": 9,
+    "oy": 7
+   },
+   "wheat-decal-22": {
+    "x": 1864,
+    "y": 1283,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "wheat-decal-23": {
+    "x": 541,
+    "y": 1229,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "wheat-decal-24": {
+    "x": 365,
+    "y": 1229,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "wheat-trim-1": {
+    "x": 898,
+    "y": 1308,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "wheat-trim-2": {
+    "x": 801,
+    "y": 1308,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "wheat-trim-3": {
+    "x": 510,
+    "y": 1308,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "wheat-trim-4": {
+    "x": 0,
+    "y": 1308,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "wheat-trim-5": {
+    "x": 607,
+    "y": 1308,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "wheat-trim-6": {
+    "x": 296,
+    "y": 1308,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "wheat-trim-7": {
+    "x": 97,
+    "y": 1308,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "wheat-trim-8": {
+    "x": 1883,
+    "y": 1283,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "wheat-trim-9": {
+    "x": 704,
+    "y": 1308,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "wheat-trim-10": {
+    "x": 393,
+    "y": 1308,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "wheat-trim-11": {
+    "x": 194,
+    "y": 1308,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "wheat-trim-12": {
+    "x": 1715,
+    "y": 1283,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "wheat-column-1": {
+    "x": 1254,
+    "y": 1100,
+    "w": 36,
+    "h": 86,
+    "ox": 18,
+    "oy": 86
+   },
+   "wheat-column-2": {
+    "x": 1101,
+    "y": 1100,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "wheat-column-3": {
+    "x": 1058,
+    "y": 1100,
+    "w": 42,
+    "h": 116,
+    "ox": 21,
+    "oy": 116
+   },
+   "wheat-column-4": {
+    "x": 517,
+    "y": 912,
+    "w": 40,
+    "h": 131,
+    "ox": 20,
+    "oy": 131
+   },
+   "wheat-column-5": {
+    "x": 353,
+    "y": 912,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "wheat-column-6": {
+    "x": 306,
+    "y": 912,
+    "w": 46,
+    "h": 161,
+    "ox": 23,
+    "oy": 161
+   },
+   "wheat-light-1": {
+    "x": 1843,
+    "y": 1100,
+    "w": 57,
+    "h": 63,
+    "ox": 28,
+    "oy": 31
+   },
+   "wheat-light-2": {
+    "x": 1636,
+    "y": 1100,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "wheat-light-3": {
+    "x": 1527,
+    "y": 1100,
+    "w": 67,
+    "h": 66,
+    "ox": 33,
+    "oy": 33
+   },
+   "wheat-light-4": {
+    "x": 1693,
+    "y": 1100,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "wheat-light-5": {
+    "x": 1901,
+    "y": 1100,
+    "w": 81,
+    "h": 63,
+    "ox": 40,
+    "oy": 31
+   },
+   "wheat-light-6": {
+    "x": 1761,
+    "y": 1100,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}
