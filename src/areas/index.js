@@ -1,3 +1,4 @@
 // Areas whose rooms are laid out by hand from their own art library, instead of grown by src/castle.js buildRoom.
 import { buildCloister } from './cloister.js';
-export const DESIGNED = { cloister: buildCloister };
+import { buildUndercroft } from './undercroft.js';
+export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft };

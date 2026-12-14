@@ -11,7 +11,7 @@ import { DYES } from './kit.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
-import { floorAt, wallAt, solid, tile, treadDy } from './world.js';
+import { floorAt, wallAt, solid, tile, treadDy, openStair } from './world.js';
 import { daisLift } from './shrines.js';
 import { T, TILE } from './rooms.js';
 import { roomLv } from './castle.js';
@@ -123,11 +123,16 @@ export function updatePlayer() {
   if (p.kickT > 0) p.kickT--; if (p.flingT > 0) p.flingT--;
   // water and molten metal: what is under the surface at his feet
   const wet = liquidAt(p.x, p.y - 4);
-  if (wet && !p.dead && !(wet.kind === 'water' ? s.abil.tide || wet.wade : s.abil.ward)) {   // a ford's shallows (wade) are walked through
+  // deep water takes him only once he is in it over the waist (28 px under its surface): brushing its edge, or the first steps down a shelving bed, do not
+  if (wet && !p.dead && !(wet.kind === 'water' ? s.abil.tide || wet.wade || p.y - wet.y0 * TILE < 28 : s.abil.ward)) {   // a ford's shallows (wade) are walked through
     if (wet.kind === 'lava') hurtPlayer(20, p.x + p.face); else if (!G.msg || G.msg.t > 60) G.msg = { text: 'THE WATER IS TOO DEEP AND TOO COLD.', t: 0 };
-    p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.state = 'idle'; G.fade = 1; return;
+    p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.state = 'idle'; G.fade = 1;
+    G.cam.x = clamp(p.x - G.ww / 2, 0, Math.max(0, G.rw - G.ww)); G.cam.y = clamp(p.y - G.wh * 0.66, 0, Math.max(0, G.rh - G.wh)); return;   // the view goes back with him
   }
-  if (wet) RUN *= wet.kind === 'water' ? 0.7 : 0.75;
+  // a ford's shallows barely slow him; deep water he cannot breathe slows him hard from the knee down and says so, before it takes him at the waist
+  const deepening = wet && wet.kind === 'water' && !wet.wade && !s.abil.tide && p.y - wet.y0 * TILE > 10;
+  if (deepening && (!G.msg || G.msg.t > 90)) G.msg = { text: 'THE BED SHELVES AWAY. THE WATER IS TOO DEEP TO WADE.', t: 0 };
+  if (wet) RUN *= deepening ? 0.45 : wet.kind === 'water' ? (wet.wade ? 0.88 : 0.7) : 0.75;
   let mv = (held.right ? 1 : 0) - (held.left ? 1 : 0);
   if (pressed.jump) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
 
@@ -211,8 +216,11 @@ export function updatePlayer() {
   let nx = p.x + p.vx; nx = clamp(nx, HW + 1, G.rw - HW - 1);
   if (!wallAt(nx, p.y, HW, h)) p.x = nx; else p.vx = 0;
   if (p.onGround) {
-    const f = floorAt(p.x, p.y - 14, p.y + 10, p.dropT <= 0);
-    if (f === null) { p.onGround = false; p.vy = 0; } else p.y = f;
+    // An open flight is climbed only by one who means to: UP held at its foot (or already on it, or stepping down onto
+    // its head from the landing it leaves). Otherwise he walks on under it.
+    const pl = p.dropT <= 0, all = floorAt(p.x, p.y - 14, p.y + 10, pl), flat = all === null ? null : floorAt(p.x, p.y - 14, p.y + 10, pl, true); let f = all; p.stairAt = false;
+    if (all !== flat && !p.stair && !held.up) { if (flat !== null) { f = flat; p.stairAt = all < p.y - 1.5; } else if (all < p.y - 1.5) f = null; }
+    if (f === null) { p.onGround = false; p.vy = 0; p.stair = false; } else { p.y = f; p.stair = f === all && all !== flat; }
   } else {
     const ny = p.y + p.vy;
     if (p.vy >= 0) {
@@ -400,7 +408,9 @@ export function drawPlayer(ctx, cx, cy) {
   for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= GAP - 4) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has left it behind
   if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch') return;
   if (p.gone) return;   // carried off by a Wayring (src/shrines.js)
-  cy -= p.onGround ? Math.round(treadDy(p.x, p.y)) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
+  // on a stair he glides along the ramp while he moves and settles onto the painted tread when he stops (no bobbing from tread to tread)
+  p.td = (p.td || 0) + ((p.onGround && Math.abs(p.vx) < 0.2 ? treadDy(p.x, p.y) : 0) - (p.td || 0)) * 0.25;
+  cy -= p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
   drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
 }

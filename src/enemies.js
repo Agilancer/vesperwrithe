@@ -127,7 +127,7 @@ function chestDrop(e) {
   drop('weapon', e.x, e.y - 16, { item, vx: 0, vy: -3.4 });
 }
 function updateProps() {
-  const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
+  const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = p.stairAt && p.onGround && !p.atk ? { x: p.x, y: p.y - 26, text: '↑ STAIRS' } : null;   // at the foot of an open flight
   for (const e of G.ents) {
     e.t++;
     if (e.type === 'candle' && !e.broken && ab && overlap(ab, [e.x - 6, e.y - 32, 12, 32])) {
@@ -174,11 +174,11 @@ function updateProps() {
 const zbox = (z, st) => [z.x - st.hw, z.y - st.h, st.hw * 2, st.h];
 const setState = (z, s) => { z.state = s; z.at = 0; };
 function canStep(z, st, dx) {
-  const nx = z.x + z.face * dx; if (wallAt(nx, z.y, st.hw, Math.min(40, st.h))) return false;
-  if (floorAt(nx + z.face * 8, z.y - 10, z.y + 12, false) === null) return false;
+  const nx = z.x + z.face * dx; if (wallAt(nx, z.y, Math.min(8, st.hw), Math.min(40, st.h), 20)) return false;   // a kerb or one step is walked up
+  if (floorAt(nx + z.face * 8, z.y - 20, z.y + 36, false) === null) return false;
   return nx > z.zone.x0 - 40 && nx < z.zone.x1 + 40;
 }
-const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 10, z.y + 12, false); if (f !== null) z.y = f; };
+const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 20, z.y + 40, false); if (f !== null) z.y = f; };
 // ---- who lives in a room. Every foe has its own place (a slot): it stands there when he comes in, held still until it is
 // on screen. Killed, it comes back only when the room is entered again, or once its place has been out of the view for
 // SPAWN_WAIT ticks on end (thirty seconds), and then it waits there, held, until he comes back to it. The dead that claw
@@ -203,7 +203,8 @@ function makeSlots() {
       }
     }
   }
-  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y, sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
 // one foe, of the risen dead or of any family, standing at a point. o: what its family reads, and scen (a fight's own)
@@ -404,7 +405,8 @@ export function drawLiquids(ctx, cx, cy) {
   for (const l of r.liquids) {
     if (l.look === 'woods') {   // over everyone: the lit surface, wavering in runs of six, and the ripples drifting with the stream
       const { x0, y0, w, h } = woodsWater(l, cx, cy);
-      for (let x = 0; x < w; x += 6) { const yy = Math.round(Math.sin((l.x0 * TILE + x + G.tick * 0.5) * 0.05)), ww = Math.min(6, w - x); ctx.fillStyle = WOOD_S[2]; ctx.fillRect(x0 + x, y0 + yy, ww, 1); ctx.fillStyle = WOOD_S[1]; ctx.fillRect(x0 + x, y0 + yy + 1, ww, 1); }
+      ctx.fillStyle = WOOD_S[2]; ctx.fillRect(x0, y0, w, 1); ctx.fillStyle = WOOD_S[1]; ctx.fillRect(x0, y0 + 1, w, 1);   // one level crest, the whole river long
+      ctx.fillStyle = WOOD_S[1]; for (let x = 0; x < w; x += 22) { const gx = (l.x0 * TILE + x + Math.round(G.tick * 0.3)) % w; ctx.fillRect(x0 + gx, y0, Math.min(3, w - gx), 1); }   // small ripples breaking it, drifting
       ctx.fillStyle = WOOD_S[0];
       for (let y = 7, j = 0; y < h - 2; y += 6, j++) for (let k = 0; k < w / 40; k++) { const len = 6 + ((k * 13 + j * 7) % 10), x = ((k * 40 + j * 23 + Math.round(G.tick * (0.25 + (j % 3) * 0.1))) % w); ctx.fillRect(x0 + x, y0 + y, Math.min(len, w - x), 1); }
       continue;

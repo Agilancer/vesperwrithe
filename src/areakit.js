@@ -74,7 +74,7 @@ export function composeKit(r, canvasFor) {
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false; b.clearRect(0, 0, sw, ph); t.clearRect(0, 0, sw, ph);
     // ---- the back wall, region by region, then the strips of architecture standing on it
     b.save(); b.translate(-sx, 0);
-    const wallOn = (z) => { for (const w of r.walls || []) { if (!!w.z !== z) continue; const im = dimmed('surfaces/' + w.k, area, w.dim ?? 0.6); if (!im) continue; b.fillStyle = pattern(b, im); b.fillRect(w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE); } };
+    const wallOn = (z) => { for (const w of r.walls || []) { if (!!w.z !== z) continue; const im = dimmed('surfaces/' + w.k, area, w.dim ?? r.wallDim ?? 0.6); if (!im) continue; b.fillStyle = pattern(b, im); b.fillRect(w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE); } };
     wallOn(false);
     for (const q of r.bands || []) { const im = dimmed('parallax/' + q.k, area, q.dim ?? 0.4); if (!im) continue; const y = q.y * TILE - im.height, x0 = q.x0 * TILE, x1 = (q.x1 + 1) * TILE;
       b.save(); b.beginPath(); b.rect(x0, y, x1 - x0, im.height); b.clip(); for (let x = x0 - (q.dx || 0); x < x1; x += im.width) b.drawImage(im, x, y); b.restore(); }
@@ -97,7 +97,8 @@ export function composeKit(r, canvasFor) {
         if (n) draw(t, at, 'eN', X, Y); if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
         if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
       } else if (g === T.UP || g === T.DOWN) { r.treads = 4;
-        if (!S(x, y + 1)) for (let i = 0; i < TILE; i++) { const sy = Y + (g === T.UP ? TILE - 1 - i : i) + 5; STR.forEach((c, k) => { t.fillStyle = c; t.fillRect(X + i, sy + STRY[k], 1, STRY[k + 1] - STRY[k]); }); }   // an open flight: the stringer under its treads
+        if (!S(x, y + 1)) for (let i = 0; i < TILE; i++) { const sy = Y + (g === T.UP ? TILE - 1 - i : i) + 5; (r.stairTones || STR).forEach((c, k) => { t.fillStyle = c; t.fillRect(X + i, sy + STRY[k], 1, STRY[k + 1] - STRY[k]); }); }   // an open flight: the stringer under its treads
+        if (!S(x, y + 1) && x % 5 === 2) { let yy = y + 1; while (yy < H && yy < y + 20 && r.g[yy * W + x] !== T.SOLID) yy++; if (yy < H && r.g[yy * W + x] === T.SOLID && yy > y + 2) { const tn = r.stairTones || STR; b.fillStyle = tn[3]; b.fillRect(X + 6, Y + 18, 4, yy * TILE - Y - 18); b.fillStyle = tn[1]; b.fillRect(X + 6, Y + 18, 1, yy * TILE - Y - 18); b.fillStyle = tn[2]; b.fillRect(X + 4, yy * TILE - 3, 8, 3); } }   // a post under an open flight, down to what it stands on
         if (has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); }
     }
     // ---- the ledges: each run one of the library's kinds
@@ -128,7 +129,13 @@ export function composeKit(r, canvasFor) {
 // the view when the camera is at the bottom of the room, and sinks as he climbs, by p of the climb.
 export function drawKitSky(ctx, cx, cy) {
   const r = G.room, S = ART.sky, N = S.woods_night || S.night;   // the night with no moon in it: the room hangs its own, once
-  if (!r.par || !r.par.length) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); return; }
+  if (!r.par || !r.par.length || r.fog) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); }
+  if (!r.par || !r.par.length) return;
+  if (r.fog) {   // under ground: no night, only the far vaults sliding behind the room
+    const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640;
+    for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (!im) continue; const w = im.width, y = Math.round(G.wh - L.y - im.height + lift * (L.p || 0)); let x = Math.round(-gx * (L.p || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(im, x, y); }
+    return;
+  }
   for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
   if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
   const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640, t = G.tick;
@@ -161,6 +168,8 @@ export function kit(r) {
     foe: (kind, x, y, o = {}) => (r.spawns.push({ kind, x: Math.round(x * TILE) + 8, y: y * TILE, ...o }), K),
     sentry: (kind, x, y, opt) => (r.ents.push({ type: 'foe', kind, x: Math.round(x * TILE) + 8, y: y * TILE, opt }), K),
     ent: (type, x, y, o) => (r.ent(type, x, y, o), K),
+    fog: (c = '#0d0a14') => { r.fog = c; return K; },
+    tone: (wallDim, stairTones) => { r.wallDim = wallDim; r.stairTones = stairTones; return K; },
     pole: (x, y0, y1) => ((r.poles = r.poles || []).push({ x: x * TILE + 6, y0: y0 * TILE, y1: y1 * TILE }), K),
     candles: (y, ...xs) => { for (const x of xs) r.ent('candle', x, y); return K; },
   };

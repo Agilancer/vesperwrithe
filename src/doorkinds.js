@@ -6,7 +6,7 @@
 //   * a generated room (the castle, the houses and streets of Phobos) gets one in every doorway with no work at
 //     all: its kind comes from the room's theme (THEME below); the way into a boss's arena is the dread door, on
 //     both sides (inside, the portcullis drops in front of it when the fight starts and it stays shut till the end);
-//   * a hand-made room names its own: r.door(..., { leaf: { hinge, top, kind?, D?, out?, frame? } }) in src/rooms.js;
+//   * a hand-made room names its own: r.door(..., { leaf: { hinge, top, kind?, D?, frame? } }) in src/rooms.js;
 //   * only the open air has none: a way marked `bare`, a land in NO_DOORS, or `leaf: false`.
 import { ROOMS, TILE } from './rooms.js';
 
@@ -47,14 +47,14 @@ export const GEN = { D: 28, H: 64 }, JAMB = 9;           // the arch's jamb stan
 //   side: which end of the room the doorway is in (-1 west, 1 east); dir: which way the free edge swings (the
 //   leaf comes to rest flat from hinge to hinge + dir * D). `hinge` is the face of the post the leaf hangs on, and
 //   the leaf stays on the swing side of it shut, swinging and open, so the post and the lintel over it are never
-//   covered. A door opens INTO the room, on his side of the wall, and lies against the room's back wall. The one
-//   exception is a hand-made doorway painted with a deep recess for its leaf and no free wall beside it: its leaf
-//   says `out: true` and swings out into that recess. `frame` ('timber', 'hall', 'stone') has the game stand a post
+//   covered. Every door is hinged on the wall at the back of its doorway and opens INTO the room, TOWARD the man
+//   coming at it from inside: its free edge swings out at him and round, and it lies against the room's back wall.
+//   There are no exceptions (a door never swings away from him into its passage). `frame` ('timber', 'hall', 'stone') has the game stand a post
 //   and a head for the leaf to hang on where the room's own art has none.
 export function leafOf(r, d) {
   if (!d || d.bare || d.leaf === false) return null;
   const side = d.x + d.w / 2 > (r.w * TILE) / 2 ? 1 : -1, bot = d.y + d.h, kind = kindOf(r, d), L = d.leaf;
-  if (L) return { kind, hinge: L.hinge, top: L.top, H: bot - L.top, D: L.D || 30, T: KINDS[kind].T, side, dir: L.out ? side : -side, frame: L.frame || null };
+  if (L) return { kind, hinge: L.hinge, top: L.top, H: bot - L.top, D: L.D || 30, T: KINDS[kind].T, side, dir: -side, frame: L.frame || null };
   if (!r.gen || NO_DOORS.has(r.theme)) return null;
   // the arch stands at the inner face of the end wall (src/world.js); the leaf hangs on the room-side face of its jamb.
   // In a boss's arena the portcullis drops in the first column inside the jamb, so the leaf hangs one column further in.

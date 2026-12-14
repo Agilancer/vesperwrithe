@@ -128,6 +128,8 @@ const flap = (k, n = 6, dur = 4, o = {}) => cycle(n, dur, (t) => { const a = Mat
 const duskbat = batKind({
   size: [80, 64, 40, 44], cy: 12, hh: 22, rx: 4.6, ry: 5.4, head: 4, ear: [6, 2.2, 16], hum: 7, fore: 10, fing: [13, 15, 11], gape: 2,
   base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.3, eye: 1, ears: 0, tilt: 0 },
+  mem: P.batSkin.slice(1),                                   // the membrane a ramp step up, so it parts from the purple brick
+  eyeW: 2, eye: [P.ember[3], P.ember[4], P.ember[5]],        // eye points: two pixels each, the hot one to the front
 });
 duskbat.draw = (F, p, k) => (p.hang ? drawHang(F, p, k) : p.splat ? drawSplat(F, p, k) : drawBat(F, p, k));
 duskbat.anims = {

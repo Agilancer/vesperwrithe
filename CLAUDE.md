@@ -19,9 +19,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
   `tools/art/door.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D slab (three.js)
   only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it shuts behind him.
-  It hangs on the room-side face of its post and opens into the room, never covering its own jamb. Generated rooms
+  It hangs on the room-side face of its post, hinged on the wall at the BACK of the doorway, and opens into the room
+  toward him (its free edge swings out at him), never covering its own jamb; no door swings away into its passage. Generated rooms
   get their doors by themselves (kind by theme, the dread door before a boss); give a hand-made doorway a
-  `leaf: { hinge, top, kind?, out?, frame? }` in its `r.door(...)` and leave its leaf off the room painter. Only open
+  `leaf: { hinge, top, kind?, D?, frame? }` in its `r.door(...)` and leave its leaf off the room painter. Only open
   air (`bare`, `leaf: false`, the woods) has none. A new kind is a painter in `tools/art/door.mjs` plus a line in
   `KINDS`. Candle light is a per-candle patch,
   never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
@@ -39,3 +40,5 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
 - **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
   to do. `ambush`, `vigil`, `snuff`.
+- **Open stairs** (slope tiles with nothing built under them) are climbed by holding UP at the foot; he walks under
+  them otherwise. Never stop a flight short of its floor or stand a step at its foot.

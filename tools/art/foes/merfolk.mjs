@@ -1,7 +1,7 @@
 // The river folk of the Gallowswood (atlas foe_merfolk): what lives under the black water at the fords. Not the
 // aqueduct's fish-men: these are old and of the wood, weed-haired and eel-skinned.
 //   River Nix     rises to the chest out of the river, its weed hair streaming, and spits a gob of river at him
-//   Grindylow     a squat green imp with a frog's legs and arms too long: its eyes come up first (the tell), then it
+//   Grindylow     a squat imp the cold teal of deep water, weed on its head and shoulder, wet, with a frog's legs, great webbed hands and arms too long: its eyes come up first (the tell), then it
 //                 leaps out of the water in an arc on to the bank, fights there, and leaps back in
 //   Weir Warden   tall, scaled like a pike, a crown of reeds: it stands up out of the deep and throws its leister
 // They are built as the hero is built (tools/art/foes/_elements.mjs kin: his trunk and shoulders in his three-quarter
@@ -83,21 +83,32 @@ function surface(k, p) {
 }
 
 // K for kin(). o: z (size), wd, lk (limb thickness), hair, crown, scales, leister, ring, build (overrides of B)
-const river = (R, BL, o = {}) => { const z = o.z ?? 1, n = R.length, wd = o.wd ?? -0.4, F2 = o.fin || FIN; return {
+const river = (R, BL, o = {}) => { const z = o.z ?? 1, n = R.length, wd = o.wd ?? -0.4, F2 = o.fin || FIN, WB = o.web || F2, si = n - 4 + (o.lift || 0); return {
   B: { ...HB0, torso: 17 * z, ua: 8.5 * z, fa: 8 * z, th: 15 * z, sh: 14.5 * z, shN: 4.6 * z, shF: 5.2 * z, shDrop: 2.4 * z, wd, k: (o.lk ?? 0.9) * z, tk: z, ...(o.build || {}) },
-  R: { skin: R, web: F2, claw: F2 }, si: n - 4, sep: R[0], leg: 'man', neckW: 4.6, fire: { level: [15, 9], up: [14, 9], down: [16, 9] },
+  R: { skin: R, web: WB, claw: F2 }, si, sep: R[0], leg: 'man', neckW: 4.6, fire: { level: [15, 9], up: [14, 9], down: [16, 9] },
   head: headOf(R, BL, o), mouth: (p) => ((p.jaw || 0) > 13 ? 'open' : 'shut'), hand: () => 'web', handOff: 1.8,
-  foot: (k, T, l, far, p, i) => bareFoot(k, T, l, far, R, i, { len: 5.4, web: F2 }),
+  foot: (k, T, l, far, p, i) => bareFoot(k, T, l, far, R, i, { len: o.footL ?? 5.4, web: WB }),
   // the trunk: the hide in his planes, the pale belly down the front, a pike's scales in rows where it has them
   torso: (c) => {
     if (c.v > c.e + 0.4 && c.u < 15.2) return BL[clamp(BL.length - 3 + (c.v > c.front - 1.1 ? -1 : c.u > 11.5 ? 1 : 0), 0, BL.length - 1)];
     if (o.scales && c.u > 1 && c.u < 15 && c.v < c.e - 0.6 && c.v > c.back + 1.6 && (c.u % 3) < 1 && ((c.v + (Math.floor(c.u / 3) & 1) * 1.6) % 3.2) < 1.7) return R[n - 5];
-    return planes(R, c, n - 4); },
+    return planes(R, c, si); },
   back: (k, g, p) => { if (o.hair) weedHair(k, g, p, o.hair, o.hairL || 14); backFin(k, g, F2, wd); }, backSep: R[0],
   // a fin off the back of the forearm
-  armOver: (k, a, u, far) => { const nn = [-u[1], u[0]], bk = nn[0] <= 0 ? 1 : -1, q = add(vlerp(a.el, a.hand, 0.2), nn, bk * 1.6 * z); k.poly([add(q, u, -2), add(add(q, nn, bk * 4.4 * z), u, 1), add(q, u, 5 * z)], F2, { i: far ? 1 : 2 }); },
-  headOver: o.crown ? (k, g, p, T, h) => { for (let j = 0; j < 5; j++) { const b = add(h, [5 + j * 1.8, 2]); k.tube([b, add(b, ray(-104 + j * 7 - (p.hs || 0) * 4), 6 + (j % 2) * 3)], [1.6, 0.7], KELP, { i: 4 }); } } : undefined,
+  armOver: (k, a, u, far) => { const nn = [-u[1], u[0]], bk = nn[0] <= 0 ? 1 : -1, q = add(vlerp(a.el, a.hand, 0.2), nn, bk * 1.6 * z); k.poly([add(q, u, -2), add(add(q, nn, bk * 4.4 * z), u, 1), add(q, u, 5 * z)], F2, { i: far ? 1 : 2 });
+    // a frog's hand: three long fingers splayed wide, the skin between them stretched pale (drawn under the pixelled palm)
+    if (o.fan) { const h = add(a.hand, u, 1.2), L = o.fan, tips = [-1, 0, 1].map((d) => add(add(h, u, L * (d ? 0.82 : 1)), nn, d * L * 0.62));
+      k.poly([add(h, nn, -1.6), tips[0], tips[1], tips[2], add(h, nn, 1.6)], WB, { i: WB.length - (far ? 4 : 3) });
+      for (const t of tips) k.tube([h, t], [1.5, 1], R, { i: clamp(si + (far ? 0 : 1), 0, n - 2) }); } },
   near: o.leister ? (k, g, p) => { if (p.wa !== undefined && p.hip[1] > -14) { const tip = leister(k, g.armN.hand, p.wa); k.mark('tip', tip); } } : undefined,
+  // river weed caught on it (a strand over the near shoulder, one off the hip) and the wet on its back and brow: short
+  // bars of water-light on the lit side, a run of drops off the elbow
+  over: o.wet ? (k, g, p) => { if (p.hip[1] < 0) return;
+    if (o.weed) { const a = g.at(15.6, -3.4), b = g.at(16.4, 1.6), c = add(g.at(9.5, 4.2), [1 + (p.hs || 0), 0]); k.tube([a, b, vlerp(b, c, 0.5), c], [2.4, 2.6, 2.2, 1.2], KELP, { i: 4 }); const d = g.at(3, -5.2); k.tube([d, add(d, [-2.4, 3]), add(d, [-3 - (p.hs || 0), 7])], [2.2, 2, 1], KELP, { i: 4 }); }
+    for (const [u, v, w] of [[14.6, -4.8, 3], [10.6, -5.6, 2], [6.4, -4.6, 2]]) k.dot(g.at(u, v - wd), WAT[4], w, 1);
+    const e = g.armN.el; k.dot(add(e, [-1, 2.6]), WAT[3], 1, 2); if (p.drip || p.air) k.dot(add(e, [-2, 6]), WAT[4], 1, 2); } : undefined, overSep: 0,
+  headOver: o.crown || o.wet ? (k, g, p, T, h) => { if (o.weed) for (let j = 0; j < 3; j++) { const b = add(h, [7 - j * 1.6, 1.6 + j * 0.8]), sw = (p.hs || 0) * 1.5; k.tube([b, add(b, [-3 - j - sw, 2]), add(b, [-4.4 - j * 1.4 - sw * 2, 8 + j * 2])], [2.2, 2, 1], KELP, { i: j === 1 ? 3 : 4 }); }
+    if (o.wet) k.dot(add(h, [8, 2]), WAT[4], 3, 1); if (!o.crown) return; for (let j = 0; j < 5; j++) { const b = add(h, [5 + j * 1.8, 2]); k.tube([b, add(b, ray(-104 + j * 7 - (p.hs || 0) * 4), 6 + (j % 2) * 3)], [1.6, 0.7], KELP, { i: 4 }); } } : undefined,
   front: (k, g, p) => { if (p.sm) arcSmear(k, g.armN.sh, p.sm, 20 * z); surface(k, p); },
 }; };
 
@@ -131,7 +142,7 @@ const draw = (K, cs, o = {}) => (k, p) => kin(k, K, fromBiped(p, cs, { level: 20
 const TH = heroAnim('throw_stand').map((h) => h.pose), thr = (i, z) => ({ hn: [TH[i].hn[0] * z, TH[i].hn[1] * z], heroIK: true, lean: TH[i].lean });
 export const KINDS = {
   nix: { name: 'River Nix', cell: [128, 112, 64, 88], base: { hip: [0, 1], lean: 8, curl: 6, an: [16, 100], af: [6, 104], fn: [3, 0, 0], ff: [-3, 0, 0], ha: 0, jaw: 0 },
-    draw: draw(river(EEL, E.belly, { hair: 7, hairL: 17, ring: KELP[5], wd: -0.7, lk: 0.84 }), 1.3),
+    draw: draw(river(EEL, E.belly, { hair: 7, hairL: 17, ring: KELP[5], wd: -0.7, lk: 0.84, lift: 1, wet: true }), 1.3),
     anims: () => riverAnims(1, { H: 1, extra: (X, H, up) => ({
       // the throat fills, the head goes back, and it spits: the gob leaves the open mouth
       attack: { hit: 3, frames: [fr(8, up(H, { ha: -10, jaw: 2, an: [60, 50], af: [40, 50] })), fr(10, up(H - 1, { lean: -4, curl: -8, ha: -30, jaw: 4, an: [80, 60], af: [70, 60], hs: -1 })),
@@ -139,7 +150,7 @@ export const KINDS = {
     }) }),
     shots: { glob, splash } },
   grindylow: { name: 'Grindylow', cell: [144, 112, 64, 96], base: { hip: [0, 10], lean: 40, curl: 18, an: [40, 50], af: [26, 50], fn: [6, 0, 0], ff: [-6, 0, 0], ha: 0, jaw: 2 },
-    draw: draw(river(E.toad, E.toadB, { z: 0.74, wd: 0.8, lk: 1.1, ring: E.toadB[3], build: { ua: 8.4, fa: 9.4, th: 9.6, sh: 9.4 } }), 1.25, { level: 46, nod: 0.5, deep: 4 }),
+    draw: draw(river(E.gill, E.belly, { z: 0.74, wd: 0.8, lk: 1.1, lift: 1, fin: E.merrow, web: E.belly, ring: E.lure[3], hair: 5, hairL: 11, fan: 6.4, wet: true, weed: true, footL: 6.6, build: { ua: 8.4, fa: 9.4, th: 9.6, sh: 9.4 } }), 1.25, { level: 46, nod: 0.5, deep: 4 }),
     anims() {
       const H = 10, crouch = { hip: [-1, 6], lean: 50, curl: 16, ha: -16, an: [20, 40], af: [10, 40], fn: [7, 0, -10], ff: [-6, 0, -10], jaw: 6 };
       const fly = { hip: [0, 14], lean: 40, curl: 4, ha: -8, jaw: 24, an: [100, -6], af: [86, 0], claw: 1.4, fn: [-7, 5, 30], ff: [-10, 3, 30], drip: 0.6, air: true };

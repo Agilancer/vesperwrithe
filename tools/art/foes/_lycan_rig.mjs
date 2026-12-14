@@ -109,20 +109,12 @@ function arm(k, K, a, far, p, g) {
   }, { sep, sepAll: !far && shape !== 'plant' });
   if (!far && K.MN && g) k.part(() => cape(k, K, g, p), { sep: K.MN[0] });
 }
-// what is left of his breeches: a cord at the waist (drawn with the trunk) and two ragged tabs hanging from it
-function tabs(k, K, g, p) {
-  const z = K.z, RG = K.RAG, sw = (p.sw || 0) * z;
-  for (const [off, w, l, i] of [[4.6, 6.5, 10, 2], [-5.4, 5.5, 8, 1]]) { const q = add(add(g.hip, g.u1, 3.4 * z), g.f1, off * z), x = q[0], y = q[1], W = w * z, L = l * z;
-    k.poly([[x - W / 2, y], [x + W / 2, y], [x + W / 2 + sw, y + L], [x + W / 6 + sw, y + L * 0.72], [x - W / 6 + sw, y + L * 1.08], [x - W / 2 + sw, y + L * 0.8]], RG, { i, up: 1, down: 1 }); }
-}
-
 // the trunk: rump and loins to the narrow waist; over them the deep chest; over that the hump of the shoulders
 function spine(K, g, p) { const z = K.z, w = K.wide || 1, br = (p.br || 0) * 1.5;
   return { pts: [add(g.hip, g.u1, -4 * z), g.hip, add(g.waist, g.f1, 0.6 * z), add(add(g.waist, g.u2, 8 * z), g.f2, (2 + br * 0.5) * z), add(g.neck, g.f2, 0.5 * z)], ws: [10 * z, 12.4 * z, (K.waist ?? 9) * z, (21 + br) * z * w, 16.5 * z * w] }; }
 function torso(k, K, g, p) {
-  const z = K.z, R = K.R, BL = K.BL || R, si = K.si, S = spine(K, g, p), RG = K.RAG, u0 = 4 * z, sep = R[0], f4 = coat(K, si, 0), w = K.wide || 1, tri = (v) => Math.abs(((v % 1) + 1) % 1 - 0.5) * 2;
+  const z = K.z, R = K.R, BL = K.BL || R, si = K.si, S = spine(K, g, p), sep = R[0], f4 = coat(K, si, 0), w = K.wide || 1, tri = (v) => Math.abs(((v % 1) + 1) % 1 - 0.5) * 2;
   k.part(() => k.tube([S.pts[0], S.pts[1], S.pts[2], add(S.pts[2], g.u2, 4 * z)], [S.ws[0], S.ws[1], S.ws[2], S.ws[2] + 1.5 * z], R, { fn: (s, u, t) => {
-    if (RG && u < u0 + 4.6 * z) return u > u0 + 3.2 * z ? I(RG, s > 0.3 ? 3 : 2) : tone(RG, 1, { b: 0.12 })(s, u, t);   // the waist of his breeches, a cord round it
     return f4(s, u, t - 0.12); } }), { sep });
   // the chest, with the pale fur of the breast, its edge broken into tufts
   const c0 = add(S.pts[2], g.u2, 1.5 * z), fb = tone(BL, K.bi ?? si, { b: 0.1 });
@@ -193,7 +185,6 @@ export function wolfman(k, K, p) {
   leg(k, K, g.legF, true, p);
   torso(k, K, g, p);
   leg(k, K, g.legN, false, p);
-  if (K.RAG) k.part(() => tabs(k, K, g, p), { sep: K.RAG[0] });
   head(k, K, g, p);
   arm(k, K, g.armN, false, p, g);
   if (p.sm) k.part(() => smear(k, K, p));

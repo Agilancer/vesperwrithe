@@ -19,6 +19,9 @@ import { DESIGNED } from './areas/index.js';   // areas whose rooms are laid out
 export const CW = 40, CH = 25, FL = CH - 2;   // tiles in one map cell; the row a storey's floor is on
 const MID = CW / 2, HX = MID - 3;           // the middle column of a cell; where a hatch is cut by default (six wide)
 export const rng = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+// a shuffle that comes out the same on every engine (a sort with a random comparator does not: the browsers and node each
+// laid the font, wayring and secret rooms out differently, so the checker walked a castle nobody played)
+const shuffled = (list, R) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 export const DX = { E: 1, W: -1, N: 0, S: 0 }, DY = { E: 0, W: 0, N: -1, S: 1 }, OPP = { E: 'W', W: 'E', N: 'S', S: 'N' };
 
@@ -309,7 +312,7 @@ function layout() {
   let vessel = 0;
   for (const A of AREAS) if (A.spot === 'mid' && A.relic) {
     const R = rng(5000 + A.k), D = depths(A), deep = Math.max(...A.rooms.map((r) => D.get(r.id) || 0)), [bx, by, bw, bh] = A.box, inBox = (x, y) => x >= bx && y >= by && x < bx + bw && y < by + bh;
-    const mids = A.rooms.filter((r) => r.kind === 'room' && !r.fixed && (D.get(r.id) ?? 0) >= Math.floor(deep * 0.35) && (D.get(r.id) ?? 0) <= Math.ceil(deep * 0.65)).sort(() => R() - 0.5);
+    const mids = shuffled(A.rooms.filter((r) => r.kind === 'room' && !r.fixed && (D.get(r.id) ?? 0) >= Math.floor(deep * 0.35) && (D.get(r.id) ?? 0) <= Math.ceil(deep * 0.65)), R);
     for (const r of mids) { const m = annex(A, r, 'relic', inBox, R); if (m) { m.gives = A.gives; A.relic.gives = vessel++ % 2 ? 'mana' : 'life'; A.midRelic = m; break; } }
   }
   // loops inside each area, a warp room near each vestibule, and secrets behind later gates
@@ -324,7 +327,7 @@ function layout() {
     }
     // single-screen rooms off the way: a warp stone near the way in and another deep in; a place to rest near the way
     // in, one midway, and one on the way to the boss
-    const D = depths(A), deep = Math.max(...A.rooms.map((r) => D.get(r.id) || 0)), at = (lo, hi) => A.rooms.filter((r) => r.kind === 'room' && (D.get(r.id) ?? 99) >= lo && (D.get(r.id) ?? 99) <= hi).sort(() => R() - 0.5);
+    const D = depths(A), deep = Math.max(...A.rooms.map((r) => D.get(r.id) || 0)), at = (lo, hi) => shuffled(A.rooms.filter((r) => r.kind === 'room' && (D.get(r.id) ?? 99) >= lo && (D.get(r.id) ?? 99) <= hi), R);
     const one = (kind, list) => { for (const r of list) { const w = annex(A, r, kind, inBox, R); if (w) return w; } return null; };
     A.warp = one('warp', at(0, 3)); one('warp', at(Math.ceil(deep * 0.55), deep));
     one('save', at(0, 2)); one('save', at(Math.floor(deep * 0.35), Math.ceil(deep * 0.6)));

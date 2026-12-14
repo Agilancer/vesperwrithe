@@ -33,7 +33,37 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   Leads' landings; the Garth's chest bough wants a limb under it; a bigger reward when a scenario repeats; the bone
   bowman's bow 4 to 6 px longer and clear of the ribs; the crow one step more rim. The Gardener's Store wants a loft.
   Nobody has played the area by hand: the scenarios' numbers (vigil 35 s, wave sizes, the Yew at 2.2x life) are untuned.
-* **Next, in order:** Undercroft, Chapel, Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
+* **The Undercroft** (`src/areas/undercroft.js`, 14 December): 19 rooms by hand, the rest re-skinned; no sky, far vaults
+  in parallax behind the Great Cellar. Scenarios: the Rat Run (three waves and the Rat King), the Great Cellar (vigil),
+  the Long Cellar (black tapers), the Buttery (ambush). The last font stands in the Butcher's Walk itself (the plan had
+  no cell for a save room beside it); the Butcher's arena has one chain-hung gallery a side. Both critics APPROVED in
+  round 2. Left for later: the turret winders read as drawer fronts and are one stamp in ten rooms; the shaft's cask ramp
+  is a bare brick wedge; the Coal Hole and the gaol passage are plain; the Long Cellar's floor is flat for 60 tiles;
+  switchback flights are nearly the area's only way up; the relic wants a plinth; back walls share the masonry's
+  herringbone. Rat, mold, dusk bat and slime were redrawn (the slime's last two fade frames have no highlight).
+* **Open stairs (all areas).** An open flight is climbed by holding UP at its foot (a prompt shows); otherwise he walks
+  on under it; stepping off a landing onto its head takes it down (`openStair`, `floorAt(.., noOpen)` in `src/world.js`,
+  the grounded branch of `src/player.js`). Stairs built solid underneath are walked as before. On a stair he and the
+  foes glide along the ramp and settle onto the tread when they stop.
+* **The plan is now the same on every engine.** `castle.js` shuffled its font, wayring and secret rooms with a
+  random-comparator sort, which node and each browser order differently: the checker had been walking a castle nobody
+  played. It is a seeded shuffle now, so **those small rooms moved** (old saves standing in one fall back to the room's
+  door). The checker also walks to every chest, relic and shrine of a designed room.
+* **The Gallowswood pass (14 December, owner's order; both critics judged its six points fixed).** Werewolves: the
+  breeches tabs, cord and the whelp's ochre patches are gone, muzzles longer. Ghouls are three builds (squat mire ghoul
+  in mud grey-brown, stooped lank ghast, low root-gnawer). Rogues' faces and weapons read; the grindylow is a teal water
+  thing; the Gallowshade a grey hanged man. Trees stand whole on their ground (narrow and sloping root flares: `tkB3`,
+  `alderF`, `roots` ext/fall in `src/woods.js`); bank roots are one picture a face; the fallen oak has an upturned root
+  plate. **The Grey Ford (woods_9) is one river**: shallows, a dry bar at each lip, one channel whose bed shelves down,
+  crossed by the landing-stage stub, the raft and a fallen pine. Left for later: the shelf cannot be seen under the water
+  (lighten the first bed rows); the root plate wants earth between its roots; the bank roots are one tuft at one size;
+  the moon differs in size from room to room; woods_8's rock faces read as stacked blocks; the sett's root curtain.
+* **Water (all areas).** Deep water takes him only once he is in over the waist (28 px); from the knee it slows him
+  hard and says the bed is shelving away; a ford's shallows barely slow him; the view goes back with him on a reset.
+* **Footing (all foes).** `F.step` in `src/foes.js` is the one step every family takes (`F.walk` and each family's
+  `stepBy` call it): a kerb or single step is walked up, a bank of two rows walked down, wide bodies tested at their
+  middle. The risen dead's `canStep` / `moveZ` in `src/enemies.js` follow the same numbers.
+* **Next, in order:** Chapel, Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
 
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
@@ -407,7 +437,7 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   sounds. A generated room (castle, Phobos) gets a leaf in every doorway by itself, 28 x 64 under the arch's lintel,
   hung on the room-side face of the jamb, its kind from the room's theme (`THEME`); the way into a boss's arena is
   the `dread` door on both sides (inside, it hangs one column in from the portcullis and is held shut while the
-  portcullis is down). A hand-made room names its own with `leaf: { hinge, top, kind?, D?, out?, frame? }`. One
+  portcullis is down). A hand-made room names its own with `leaf: { hinge, top, kind?, D?, frame? }`. One
   door is the same kind seen from both of its rooms (`kindOf`). Only open air has none: `bare`, `leaf: false`, the
   woods (`NO_DOORS`).
   The behaviour follows the genre's PlayStation benchmark, whose shut door is a plain edge-on sprite that is
@@ -421,9 +451,11 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   eye that sees a leaf stands in front of that leaf's own hinge (`DCAM` = 200 px, level with the door's middle),
   not at the middle of the screen: that is why a shut door shows no face at any scroll.
   `hinge` is the face of the post the leaf hangs on; the leaf stays on the swing side of it at every angle, so the
-  post and lintel are never covered. Doors open INTO the room and lie on its back wall. The exception is a
-  hand-made doorway painted with a deep recess for its leaf (the hall, the library, Bellmourn): `out: true` swings
-  it out into the recess, whose back wall is coursed (`recessWall`, tools/art/env.mjs) so the leaf lies on masonry.
+  post and lintel are never covered. Every door is hinged on the wall at the BACK of its doorway and opens INTO the
+  room, toward him: its free edge swings out at him and round, and it lies on the room's back wall. In three.js the
+  pivot stands D back from the picture plane when shut and comes up to it as the leaf opens (z = -D cos a), so the
+  shut edge and the open face both sit in the plane at one texel to a pixel. There are no exceptions: the old
+  `out: true` (swing away into the doorway's recess) is gone.
   Where a room paints no jamb, `frame: 'timber' | 'hall' | 'stone'` stands a post and head behind the leaf.
   Pictures come from `tools/art/door.mjs` (`door` atlas, frames `<kind>_<D>x<H>_<face|edge>_<band>`, three light
   bands, and `frame_<mat>_<H>`); `tools/bake.mjs` builds every room and bakes each kind and size any doorway asks
