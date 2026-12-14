@@ -133,18 +133,26 @@ moth.anims = {
 // phase), cy, tilt, legs (dangle), dead
 function drawWasp(F, p) {
   const R = P.wasp, c = [0, -(p.cy ?? 26)], B = frame(c, p.tilt || 0), th = B(1, 0), cu = p.curl || 0;
-  const wings = (far) => (L, T) => { const a = 160 - (p.wb || 0) * 50 + (far ? 14 : 0); glassWing(L, T, B(1.4, 2.4), a, 15, 3.6, far); };
+  const wings = (far) => (L, T) => { const a = 160 - (p.wb || 0) * 50 + (far ? 14 : 0); glassWing(L, T, B(1.4, 2.4), a, 19, 4.3, far); glassWing(L,T,B(-1,1),a-24,12,2.8,far); };
   if (p.dead) { F.part((L, T) => { tube(L, [T([-11, -3]), T([-3, -3.4])], [5, 5.4], R, { pat: (s, u) => ((u | 0) % 4 < 2 ? 0 : P.sting[1]) }); ball(L, T([1, -3.6]), 3.8, 3.4, R); ball(L, T([5, -3]), 2.8, 2.6, R); for (let i = 0; i < 3; i++) line(L, T([-1 + i * 2, -6]), T([-2 + i * 2.6, -10]), P.sting[2]); }); return; }
   F.part(wings(true));
   F.part((L, T) => { for (let i = 0; i < 3; i++) { const r = B(2 - i * 1.4, -2.4), f = add(r, dv(10 - i * 14 + (p.legs || 0) * 20), 7); tube(L, [T(r), T(mid(r, f)), T(f)], [1.4, 1.2, 1], P.sting, { bias: -0.1 }); } });
   F.part((L, T) => {
     // the abdomen hangs off a thin waist: curled, it swings under the body and the sting points at him
     const w0 = B(-3, -0.4), a = -96 + (p.tilt || 0) + cu * 150, a1 = a + 14 + cu * 20, m1 = along(w0, a, 6.6), tip = along(m1, a1, 6.4);
-    tube(L, [T(w0), T(m1), T(tip)], [5.4, 6.4, 2.6], R, { bias: 0.02, pat: (s, u) => (((u + 1) | 0) % 5 < 2 ? P.sting[s > 0.3 ? 2 : 1] : 0) });
+    tube(L, [T(w0), T(m1), T(tip)], [4.2, 8, 2.9], R, { bias: 0.02, pat: (s, u) => (((u + 1) | 0) % 5 < 2 ? P.sting[s > 0.3 ? 2 : 1] : 0) });
     const st = along(tip, a1, 3.4); line(L, T(tip), T(st), P.sting[3]);
     ball(L, T(th), 4.2, 3.8, R, { bias: 0.1, pat: (x, y, u, v) => (v < -0.4 ? P.sting[2] : 0) });
-    const h = T(B(5.6, 0.4)); ball(L, h, 3.2, 3, R, { bias: 0.06 }); L.rect(Math.round(h[0]), Math.round(h[1]) - 2, 2, 3, P.sting[1]); L.px(Math.round(h[0]) + 1, Math.round(h[1]) - 1, P.ember[4]);
-    line(L, add(h, [1, -3]), add(h, [5, -6]), P.sting[2]); line(L, add(h, [3, 1]), add(h, [5, 2.6]), P.sting[3]);
+    const h = T(B(6, .4)), base=[Math.round(h[0]),Math.round(h[1])];
+    const pal={...R,x:P.sting[0],c:P.sting[3],g:P.ember[5]};
+    ['..34454..','.2455554.','x344xxc44','x23xgcx34','xx2xccx3x','.x3xxx44x','..x234xxc','....xx..x'].forEach((row,y)=>{
+      [...row].forEach((v,x)=>{if(v!=='.')L.px(base[0]+x-4,base[1]+y-4,pal[v]);});
+    });
+    for(const s of [-1,1]){
+      const tip=add(h,[5+s*2,-7+s]);
+      line(L,add(h,[1,-3]),tip,P.sting[3]);line(L,tip,add(tip,[2,1]),R[4]);
+    }
+    line(L,add(h,[1,3]),add(h,[4,5]),P.sting[3]);
   }, { sep: P.sting[0] });
   F.part(wings(false));
 }

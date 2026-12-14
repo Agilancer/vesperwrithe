@@ -1,3 +1,5 @@
+import {dressWharf} from './_wharf.mjs';
+import { dressMarket } from './_market.mjs';
 // The magi of Phobos (atlas foe_magi; behaviour src/foes/magi.js): the robed casters of Mages' Rise, the burnt
 // streets and the Bone Yards. Every spell is told before it lands: the light gathers in the hands or at the staff head
 // and is held there (the tell), and a spell that falls on him first marks the ground where it will fall. Fire-adepts
@@ -97,6 +99,8 @@ export const DEFS = (() => {
   { const L = mage({ robe: PH.blood, hood: PH.black, head: 'cowl', eye: PH.blood[5], eye2: PH.blood[4], hem: PH.black[3], rope: PH.black, sleeve: PH.blood, wpn: W.dagger({ len: 11 }) }), b = L.b;
     const st = stand(b, { lean: 6, p: { hn: [6, 10], w: -70, hf: [5, 9], handF: 'open' } });
     D.bloodacolyte = { look: L, anims: { idle: M.idle(st), walk: robeWalk(b, st), attack: M.cast({ ...st, w: -70 }, { R: PH.blood, hold: 10 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
+  for (const id of ["blinker"]) dressMarket(D[id].look, id);
+  for (const id of ["rimemagus","bloodacolyte","blindaugur","wardweaver"]) dressWharf(D[id].look,id);
   return D;
 })();
 

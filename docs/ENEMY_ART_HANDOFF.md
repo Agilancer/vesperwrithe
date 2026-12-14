@@ -62,3 +62,125 @@ Two independent reviewers checked shape and motion. The first review flagged the
 Across nine atlases, 148 clips retained their timing and combat metadata. Of 782 timeline entries, 754 differed in pixels or origin. Repeated drawings and effects can remain identical. The regression command checked 1,736 unaffected frame keys. These are atlas checks and staged animation reviews. A live gameplay pass remains useful.
 
 For future work, capture a real encounter on both light and dark backgrounds and test crowded spawns on a phone. Watch wing clearance under low ceilings, planted feet on slopes and hand position at projectile release. Ask one reviewer to identify each enemy from its silhouette and a second to identify the contact frame without labels. Record failures by kind, clip and tick. Fix the largest silhouette or timing-read issue first, rebake, then rerun both reviews. Stop after three passes and hold any unapproved work for review.
+
+## Road to Phobos · encounters 21–30 · 14 December 2026
+
+Continue the west-to-east route after Root-Gnawer. Exclude relic-gated side trips and already counted kinds. Brood Mother was outside the first batch. She is an ordinary rare air spawn in `src/foes/bats.js` and appears in the seeded woods_7 slots, so she belongs here.
+
+| # | Room / x | Name | Kind | Painter and design |
+|---|---|---|---|---|
+| 21 | woods_5 / 984 | Weir Warden | `weirwarden` | merfolk.mjs · reed crown, brass brow and layered fin collar |
+| 22 | woods_6 / 1032 | Moonhowler | `moonhowler` | lycans.mjs · scarred long muzzle, independently keyed jaw and silver hackles |
+| 23 | woods_7 / 481 | Brood Mother | `broodmother` | bats.mjs · folding ears, crimson membranes and distinct clinging pups |
+| 24 | woods_8 / 666 | Lank Ghast | `lankghast` | ghouls.mjs · hollow skull, exposed ribs and bony shoulder spurs |
+| 25 | woods_8 / 1511 | Will-o'-Wisp | `willowisp` | wisps.mjs · asymmetric flame with a trailing tip driven by lean |
+| 26 | woods_9 / 1306 | Spire Wasp | `wasp` | insects.mjs · paired glass wings, banded abdomen and faceted eye |
+| 27 | phobos_gate / 1629 | Lantern Watchman | `watchman` | soldiery.mjs · lit chamber under the fist and a masked face |
+| 28 | barbican_1 / 265 | Blood-red Halberdier | `redhalberd` | soldiery.mjs · sallet, swept plume and split red mantle |
+| 29 | barbican_1 / 2328 | Wall Archer | `wallarcher` | soldiery.mjs · hood and fletching behind the shoulder |
+| 30 | barbican_7 / 166 | Blood-red Swordsman | `redsword` | soldiery.mjs · ridged steel helm and trailing cloth |
+
+The Warden and Ghast also share `_wildfaces.mjs`. The Phobos changes are restricted to four looks in `dressGate`. Keep the far accessories behind the torso, the collar and head under the near arm and the lantern light tied to the solved far fist. Give the pitched and prone death keys their own horizontal drawings when the gear drops. Check the last solid frame before dissolve. A vertical plume on a fallen body escaped the idle and attack preview.
+
+Round one flagged the guards' death poses, the Watchman's occluded lamp, the short feline muzzle and the Wisp's symmetrical flames. Round two passed both art and motion review after those changes. All seven baseline PNGs matched main byte for byte. The following check covered 69 clips, 338 timeline entries and 1,363 unchanged frame keys. Review was performed on staged atlas playback. Live encounters remain untested.
+
+```sh
+node tools/check_enemy_art.mjs cfe0632dfa8056c91c07f2a375f6d450b827a29e weirwarden moonhowler broodmother lankghast willowisp wasp watchman redhalberd wallarcher redsword
+```
+
+For the next batch continue after the Swordsman in barbican_7. Recheck the room links and any encounter overrides against the current revision before choosing the next kinds.
+
+## Streets of Phobos · encounters 31–40 · 14 December 2026
+
+Continue after barbican_7. The city branches, so use DISTRICTS order in src/phobos.js to break ties between the Barbican, Chainmarket, Cinder Quarter and Rookeries. Within each district retain room registration order and sort by spawn x. The Champion appears in repeated normal slots despite the family name lords. The Chain Duke himself is excluded.
+
+| # | Room / x | Enemy | Kind | Painter family and visual cue |
+|---|---|---|---|---|
+| 31 | barbican_8 / 182 | Cutpurse | `snatcher` | cutpurses · ochre face wrap and coin pouch |
+| 32 | barbican_9 / 117 | Blood-red Crossbowman | `redbow` | soldiery · closed steel visor and red fletching |
+| 33 | chainmarket_5 / 258 | Blinker | `blinker` | magi · violet rune hood, orbiting lights and robe stitching |
+| 34 | chainmarket_7 / 169 | Chain Duke's Champion | `chainchampion` | lords · broad dark shoulder guard with gold links |
+| 35 | chainmarket_8 / 190 | Bravo | `bravo` | cutpurses · feathered cap, moustache and white ruff |
+| 36 | chainmarket_a / 405 | Chain Duke's Slaver | `chainman` | cutpurses · high hood, brass grille and sash clasp |
+| 37 | chainmarket_d / 197 | Roof-runner | `roofrunner` | cutpurses · lit goggles and green scarf |
+| 38 | cinder_2 / 201 | Pitch-thrower | `pitchlobber` | cutpurses · bronze lenses, breathing mask and back canister |
+| 39 | cinder_2 / 354 | Ash-risen | `ashrisen` | citydead · fractured skull, exposed embers and charred ribs |
+| 40 | rookeries_7 / 270 | Fence's Bruiser | `bruiser` | cutpurses · scarred scalp, stubble and studded leather |
+
+### Extending the street rigs
+
+In `tools/art/foes/_market.mjs` each profile is an integer grid anchored to the solved neck. Use a primary ramp for volume and a contrasting material for the silhouette cue. Register only the intended kind in the family's definitions before returning D. Retain the previous callbacks. Place distant cloth and equipment in under, the head and chest in mid, and arm trim in over. Interpolate from the near elbow to wrist for cuffs. Keep the fingers and release point clear. Compare the brightest shoulder against the face at gameplay size before adding trim.
+
+The first review caught the Champion's stacked silver shapes, an unreadable Roof-runner face, a missing Bravo cap in death, and the Pitch-thrower switching to a fallen head during release. The second round approved the revisions. Use `fallenPose` as the reference for these tracks. The gone flag also appears when throwing a pot or emerging from ash. Inspect the flat head and forward pitch before drawing the horizontal profile. Review release, recovery and the last opaque death frame separately. Check the Blinker during dissolve and the Roof-runner at leap apex. The motion reviewer also verified Ash-risen's rise after the complete rebake.
+
+All five original PNGs and their frame tables matched the baseline. The staged render check covered 59 clips, 336 entries and 1,210 unchanged frame keys. Live gameplay remains untested. From the repository root, rebake foe_cutpurses, foe_soldiery, foe_magi, foe_lords and foe_citydead with the filtered pack command above, then run
+
+```sh
+node tools/check_enemy_art.mjs 267effbaa269d8b05daf0919ac8d9416caf0501f snatcher redbow blinker chainchampion bravo chainman roofrunner pitchlobber ashrisen bruiser
+```
+
+Resume after the Bruiser in rookeries_7 and check the remaining Rookeries rooms before Barracks Ward.
+
+## Barracks Ward and Bone Yards · encounters 41–50 · 14 December 2026
+
+No new eligible kind appeared after the Bruiser in the remaining Rookeries slots. Continue through Barracks Ward and the Bone Yards using district order, room registration order and spawn x. The captain, standard-bearer and lich are regular spawned enemies in the lords family. Keep the district bosses out of this list.
+
+| # | Room / x | Name | Kind | Painter family and identifying shape |
+|---|---|---|---|---|
+| 41 | barracks_2 / 428 | Knight-Captain | `knightcaptain` | lords · crowned greathelm and arched scarlet plume |
+| 42 | barracks_2 / 727 | Iron Ward Swordsman | `ironsword` | soldiery · swept gilt crest with a steel socket |
+| 43 | barracks_2 / 1008 | Blood-red Spearman | `redspear` | soldiery · mail hood, visor and scarf ends |
+| 44 | barracks_4 / 176 | Iron Ward Halberdier | `ironhalberd` | soldiery · forward peak and swept rear fin |
+| 45 | barracks_6 / 238 | Hanged Man | `hanged` | citydead · hollow eye, knotted rope and torn shirt |
+| 46 | barracks_9 / 456 | Iron Ward Standard-bearer | `standardbearer` | lords · finial helm and stitched banner |
+| 47 | barracks_a / 174 | Blood-red Sergeant | `sergeant` | soldiery · short red brush and barred visor |
+| 48 | boneyards_2 / 249 | Grave-hound | `gravehound` | citydead · exposed skull, spinal ridges and separate jaws |
+| 49 | boneyards_2 / 469 | Lich | `lich` | lords · three-point crown and luminous ribbed robes |
+| 50 | boneyards_3 / 260 | Ossuary Guard | `boneguard` | soldiery · bone mask and skull pauldron |
+
+### Lessons for the next rig
+
+Use `tools/art/foes/_ward.mjs` for the neck socket, prone profile, shoulder and knee layers. Keep the callbacks on the selected looks. The Ward wears grey and gold, while the city soldiers wear blood red. Give each helmet its own outline even when the metal ramps match. Check the join between any swept plume and the rear rim at 1× in idle, block and attack. A single transparent column made the Swordsman's crest appear detached. The revision extends a socket from the crest into the helmet.
+
+For a cloth emblem follow `lords.mjs`. Shade the symbol inside the banner polygon using the projected cross-bar width and flap offset. Suppress embroidery on edge-on cloth. A fixed screen-space emblem floated over the spearhead during thrust. Inspect the full rally and thrust, including their narrowest frames.
+
+The Grave-hound uses its own body axis and four IK legs in `citydead.mjs`. Attach the dorsal spines to the shoulder along the local back axis. Keep the skull on the neck endpoint, key the jaw separately for open bite and recovery, and check the flat and buried poses. Preserve the bite event and foot targets.
+
+Both reviewers approved round two. The three original atlases matched main by PNG hash and metadata. The check below covered 61 clips, 322 timeline entries and 597 unaffected frame keys. Reviews used staged baked frames. Live gameplay remains untested.
+
+```sh
+node tools/check_enemy_art.mjs 34eadb49b406ee134d0fd96d53a21d33d60aaf32 knightcaptain ironsword redspear ironhalberd hanged standardbearer sergeant gravehound lich boneguard
+```
+
+Resume after the Ossuary Guard in boneyards_3. Recheck the remaining Bone Yards and the Drowned Wharf against the current room data.
+
+## Bone Yards to Mages’ Rise · encounters 51–60 · 14 December 2026
+
+Follow the remaining Bone Yards slots after boneyards_3, then the Drowned Wharf, Tanners’ Steps and Mages’ Rise. Keep district order as a tie-breaker for branches. The Skull Knight is a regular spawn in the lords family.
+
+| # | Room / x | Name | Kind | Family and design cue |
+|---|---|---|---|---|
+| 51 | boneyards_5 / 214 | Skull Knight | `skullknight` | lords · horned bone helm and skull pauldron |
+| 52 | wharf_2 / 271 | Drowned | `drowned` | citydead · trailing weed, waterlogged face and exposed ribs |
+| 53 | wharf_3 / 453 | Sluice Guard | `sluiceguard` | soldiery · green scarf and steel brim |
+| 54 | wharf_5 / 185 | Rime Magus | `rimemagus` | magi · ice crown and frost embroidery |
+| 55 | tanners_2 / 195 | Blood Acolyte | `bloodacolyte` | magi · pointed crimson hood and lit casting sleeve |
+| 56 | tanners_2 / 1402 | Plague-dead | `plaguedead` | citydead · asymmetric swellings and ragged jaw |
+| 57 | tanners_4 / 824 | Garrotter | `garrotter` | cutpurses · crooked hood and crossed leather straps |
+| 58 | magesrise_2 / 480 | Blind Augur | `blindaugur` | magi · knotted blindfold and ochre robes |
+| 59 | magesrise_3 / 461 | Ward-weaver | `wardweaver` | magi · curved mantle and hand-centred sparks |
+| 60 | magesrise_4 / 271 | Rise Warden | `risewarden` | soldiery · royal blue visor crest and fletching |
+
+### Painting related enemies without losing their identities
+
+See `tools/art/foes/_wharf.mjs`. Each entry combines two master ramps with a grid anchored to the solved neck. Add only selected looks in each family. Keep the old under, mid and over callbacks. Attach hanging layers to the far shoulder and hip, align the face after applying nod offsets, and attach the sleeve and magical details to the solved near arm. Leave the original gameplay markers and timing intact. Check the five families together after rebaking, especially effects layered over the hand.
+
+Review one found the Acolyte's collar and casting arm merging. A darker far shoulder and a narrow highlight from elbow to wrist separate them. The shared prone shape also lost the red hood, so the fallen pose now has its own horizontal hood and face opening. Check the last opaque pose before dissolve. The Augur's blindfold needed a dark band and visible knot. The Ward-weaver initially resembled the earlier Blinker. Swap tall points for a curved mantle and move the sparks from the head to the casting fist. Compare the ward and attack frames to confirm that the existing ring and spell remain legible.
+
+Both critics approved round two. Baseline PNGs and atlas metadata matched main. The regression check covered 52 clips, 298 entries and 1,245 unaffected frame keys. The reviews used staged baked playback. Live gameplay remains untested.
+
+```sh
+node tools/check_enemy_art.mjs c0ccf60a5f9458ad1c42d9c660c78ffc90d36f86 skullknight drowned sluiceguard rimemagus bloodacolyte plaguedead garrotter blindaugur wardweaver risewarden
+```
+
+Resume after the Rise Warden in magesrise_4. Check remaining Mages’ Rise rooms before moving on to Dukes’ Row.

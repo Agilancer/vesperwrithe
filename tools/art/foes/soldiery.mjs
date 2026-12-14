@@ -1,3 +1,6 @@
+import {dressWharf} from './_wharf.mjs';
+import {ward} from './_ward.mjs';
+import { dressMarket } from './_market.mjs';
 // Velscour's soldiers in Phobos, in his liveries (atlas foe_soldiery; behaviour src/foes/soldiery.js). Palette swaps
 // of one soldier, the owner's way: blood red in the city (spear, halberd, crossbow, shield, sword, the sergeant, the
 // wall bowmen), the Lantern Watch in black and red, grey with gold for General Varkoth's Iron Ward in the Barracks, white
@@ -80,6 +83,10 @@ export const DEFS = (() => {
     D.risewarden = kit(L, st, M.crossbow(L.b, st, { hold: 20 })); }
   // ---- forest green: the Sluice Guard
   { const L = soldier({ livery: 'forest', head: 'kettle', wpn: bill(), greave: false }), st = ST.halberd(L.b); D.sluiceguard = kit(L, st, M.chop(st, { hold: 13 })); }
+  for(const id of ['watchman','redhalberd','wallarcher','redsword']) dressGate(D[id].look,id);
+  for (const id of ["redbow"]) dressMarket(D[id].look, id);
+  for (const id of ["ironsword","redspear","ironhalberd","sergeant","boneguard"]) ward(D[id].look,id);
+  for (const id of ["sluiceguard","risewarden"]) dressWharf(D[id].look,id);
   return D;
 })();
 
@@ -123,4 +130,89 @@ function missiles(atlas) {
     out[name] = fr; };
   shaft('bolt', 11, 1, PH.bone[3]); shaft('arrow', 17, 1, PH.blood[4]);
   return out;
+}
+
+// Gate patrol. Keep the stock head pivot, arm order and solved grips.
+// Side profiles at rest. The nod follows the neck.
+const gateHelms={
+ watchman:[
+ '......rrrR.......','.....rRrrr.......','....1123344......','....12333455.....',
+ '...112333345.....','..12222333344....','..rRRRRRGGGGG....','12344455555554432',
+ '....111000000....','....11200g0g0....','....11221001.....','....1222rrrR.....',
+ '...112331rrr.....','...11223211......','...0111111.......'],
+ redhalberd:[
+ '...23345554....','..1233445544...', '..11233445554..','.112233344455..',
+ '.1233344555555.','123344444333322','11222210000000.','11223320g0000..',
+ '.12334334455554','..123341414143.','...1223131313..','....11233334...','.....112233....'],
+ wallarcher:[
+ '......rrR......','....rrRRRrr....','...rrRRRRRrr...','..rrRRRrrrRRr..',
+ '..rRRrr11112Rr.','.rrRr11222223r.','.rRr1120000000.','.rRr1120g0023..',
+ '.rrr112200011..','.rrr112233332..','..rrr1223332...','..rrr1122221...',
+ '...rrRr1111....','...rrrRRrr.....'],
+ redsword:[
+ '......355......','.....33554.....','....2345544....','...234455544...',
+ '..12334555443..','..12344555544..','.123344GGGGGGG.',
+ '123444555554444','..12221000000..','..1232200g00...','..12332123344..',
+ '...1223131313..','...112222233...','....1111222....']
+};
+function dressGate(look,id){
+ const watch=id==='watchman',bow=id==='wallarcher',heavy=id==='redhalberd';
+ const R=PH.blood,pal={...PH.plate,r:R[2],R:R[4],G:GOLD[3],g:GOLD[5]??GOLD[4]};
+ const paint=(L,a,x,y,rows)=>rows.forEach((row,j)=>[...row].forEach((v,i)=>{
+   if(v!=='.')L.px(Math.round(a[0])+x+i,Math.round(a[1])+y+j,pal[v]);
+ }));
+ look.under=(L,g,T,p)=>{
+  const a=T(g.shN),drift=Math.round((p.cape||0)*.25);
+  if(p.gone){
+   const b=T(g.legN.root);
+   if(bow){
+    for(let j=0;j<3;j++)paint(L,a,1+j*3,-9+j,['..34','3455','12..']);
+    seg(L,add(a,[-10,-3]),add(a,[4,-7]),4,3,band(PH.leather,2));
+   }else if(!watch)seg(L,add(b,[-9,1]),a,5,6,band(R,2));
+   return;
+  }
+  if(bow){
+   for(let i=0;i<3;i++){
+    const x=-8-i*2,y=-10+i*2;
+    L.line(Math.round(a[0]+x),Math.round(a[1]+y),Math.round(a[0]+2),Math.round(a[1]+9),GOLD[2]);
+    paint(L,a,x-2,y-2,['45.','345','.23']);
+   }
+  }else if(!watch){
+   const b=T(g.legN.root);
+   seg(L,a,add(b,[heavy?-7:-5,3]),9,10,band(R,2));
+   for(let j=0;j<3;j++){
+    const h=add(b,[-10+j*3,2]);
+    seg(L,h,add(h,[-drift-3,7+(j%2)*4]),4,1,band(R,3-j%2));
+   }
+  }
+ };
+ look.mid=(L,g,T,p)=>{
+  const a=T(g.top),nod=p.nod||0;
+  const h=T(add(add(g.top,g.n,(p.hx||0)+nod*.6),[0,(p.hy||0)+nod*.5]));
+  if(p.gone){
+   paint(L,a,-3,-6,['rRr1.','rRr12','rRr13','rRr24','rrr2G','rrR3G','rrR2G','rrR23','rrR12','rrr11']);
+   if(heavy)paint(L,h,-6,-10,['rrRRRRrrr','..rrRRRRRRr','......rrrRRr','.........rRr','..........G']);
+   paint(L,h,-1,-6,bow?
+    ['...rrrRRRrr','..rrRRRRRRRr','.rrRrrrRRRRrr','rRRr1111rrRRr','rrr1222221rRr','rrr12333221rr','rr112001111rr','...1210012rr','...121111rr','....1233rr']:
+    ['.....122333...','...112334543..','..1223344554..','.123334445543.','1122223334554.','12233331123543','12343410012443','12343410012343','.1233310012332','..12331001222.','..12221..112..']);
+   return;
+  }
+  paint(L,a,-7,-1,['.rrrRRRRRRrrr','rrRRrrrrrRRRRr','rrr123444321rr','..1234GGG4321','...1123G3211','.....11211']);
+  if(heavy)paint(L,h,-15,-18,['....rrRRRRrrr','..rrRRRRRRRRRr','.rRRRrrrrrrrRRr','rRRrr.....rrrRr','rrr.........rrr','rr...........G','r............G']);
+  if(bow)paint(L,h,-11,-15,['54....','354...','.345..','..344.','...334','....23']);
+  paint(L,h,watch?-8:-7,watch?-13:-12,gateHelms[id]);
+ };
+ look.head=null;
+ look.over=(L,g,T,p)=>{
+  if(watch&&g.wF&&!p.gone&&!p.unlit){
+   const c=T(g.wF.at),x=Math.round(c[0]),y=Math.round(c[1]);
+   L.rect(x-2,y+4,4,6,ENV.flame[3]);
+   L.rect(x-1,y+5,2,4,ENV.flame[5]??ENV.flame[4]);
+   L.hline(x-2,x+2,y+10,GOLD[3]);L.px(x-2,y+2,GOLD[4]);
+  }
+  const a=T(g.shN);
+  paint(L,a,-5,-5,bow||watch?
+   ['..rrRRRr..','.rRRRrrRr.','rrRrrrGrrr','rrr1GGG1rr','.rrr1G1rr.','..rrrrrr..']:
+   ['...34455...','..3455554..','.234444554.','12333334443','11222223332','1G1234444G1','.112233321.','..1234432..','...11111...']);
+ };
 }

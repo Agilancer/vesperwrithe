@@ -1,3 +1,6 @@
+import {dressWharf} from './_wharf.mjs';
+import {ward} from './_ward.mjs';
+import { dressMarket } from './_market.mjs';
 // The great of Phobos (atlas foe_lords; behaviour src/foes/lords.js): knight-captains of Velscour's blood-red host in
 // full plate with the two-handed sword, the duellist duke of the Duke's Row with rapier and dagger, the standard-bearer
 // of General Varkoth's Iron Ward (grey and gold) who plants the standard and rallies the Ward round it, a lich in robes
@@ -40,9 +43,24 @@ export const DEFS = (() => {
       // the cross-bar and the banner hanging from it, a little stirred
       const a = add(top, n, 1), c = add(top, n, 13), pts = [a, c, add(c, [wv0, 17]), add(mid2(a, c), [wv0 * 0.5, 21]), add(a, [0, 17])];
       seg(L0, add(top, n, -1), add(top, n, 14), 1.4, 1.4, solid(ENV.wood[3]));
-      L0.poly(pts, (x, y) => { const k = (x - a[0]) / 13; return PH.grey[k > 0.66 ? 2 : k > 0.25 ? 3 : 4]; });
-      L0.line(R(a[0]), R(a[1] + 17), R(mid2(a, c)[0] + wv0 * 0.5), R(a[1] + 21), GOLD[3]); L0.line(R(mid2(a, c)[0] + wv0 * 0.5), R(a[1] + 21), R(c[0] + wv0), R(c[1] + 17), GOLD[3]);
-      const v = mid2(a, c); for (let i = 0; i < 4; i++) { L0.px(R(v[0] - 3 + i), R(v[1] + 6 + i), GOLD[4]); L0.px(R(v[0] + 3 - i), R(v[1] + 6 + i), GOLD[4]); } };
+      // Paint only inside the cloth. The cross-bar is nearly vertical in a thrust.
+      L0.poly(pts, (x,y)=>{
+        const width=c[0]-a[0];
+        if(Math.abs(width)<8)return PH.grey[3];
+        const t=(x-a[0])/width, row=R(y-a[1]-t*(c[1]-a[1]));
+        const col=R(12*(x-a[0]-wv0*Math.max(0,row)/34)/width)-6;
+        if(row>=1&&row<=16){
+          if(Math.abs(col)===5)return GOLD[col<0?2:4];
+          if(row>=3&&row<=14&&col===0)return GOLD[3];
+          if((row===4||row===12)&&Math.abs(col)<=2)return GOLD[3];
+          if(row>=6&&row<=9&&Math.abs(col)===9-row)return GOLD[4];
+        }
+        return PH.grey[col>2?2:col>-3?3:4];
+      });
+      const v=mid2(a,c);
+      L0.line(R(a[0]),R(a[1]+17),R(v[0]+wv0*.5),R(v[1]+21),GOLD[3]);
+      L0.line(R(v[0]+wv0*.5),R(v[1]+21),R(c[0]+wv0),R(c[1]+17),GOLD[3]);
+    };
     const L = soldier({ livery: 'gilt', head: 'sallet', build: 'knight', wpn: W.pole({ head: 'spear', len: 52, back: 16, grip2: 12, draw: flag }), greave: true, more: plate(PH.grey, { d: 0 }) });
     const b = L.b, st = { hip: [0, h0(b)], lean: 3, fn: [5, 0], ff: [-6, 0], hn: [6, 6], w: 84, grip2: true, cape: 6 };
     const plant = P(st, { hip: [1, st.hip[1] + 2], lean: 8, hn: [9, 10], w: 88, fn: [8, 0], ff: [-8, 0] });
@@ -85,6 +103,9 @@ export const DEFS = (() => {
     const b = L.b, st = { hip: [0, h0(b)], lean: 5, fn: [6, 0], ff: [-6, 0], hn: [3, 10], w: 52, hf: [14, 7], wf: 90, cape: 6 };
     D.skullknight = { look: L, anims: { idle: M.idle(st), walk: M.walk(b, st, { stride: 12, dur: 6 }), attack: M.swing(st, { hold: 10 }),
       block: { frames: [[6, P(st, { hf: [12, 4], lean: 8, hip: [1, st.hip[1] + 2], fn: [8, 0], ff: [-8, 0] })]], loop: true }, hurt: M.hurt(st), death: M.death(b, st) } }; }
+  for (const id of ["chainchampion"]) dressMarket(D[id].look, id);
+  for (const id of ["knightcaptain","standardbearer","lich"]) ward(D[id].look,id);
+  for (const id of ["skullknight"]) dressWharf(D[id].look,id);
   return D;
 })();
 function mid2(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }

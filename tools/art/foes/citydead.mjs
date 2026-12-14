@@ -1,10 +1,12 @@
+import {dressWharf} from './_wharf.mjs';
+import {ward,graveMask} from './_ward.mjs';
+import { dressMarket } from './_market.mjs';
 // The dead of Phobos (atlas foe_citydead; behaviour src/foes/citydead.js): the risen of the Bone Yards and the Cinder
 // Quarter, who only ever claw up out of earth (the rise is clipped at the floor: the hands first, then the head, the
 // shoulders, a knee), plague-dead in the Tanners' Row, hanged men cut down from the gibbets of the Barracks Ward, burnt
 // walkers still alight, the drowned of the Wharf and the sewers, charnel knights in their rusted harness, and the
 // grave-hounds that run the Bone Yards (a dog's body of its own, below).
-import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, sub, ball, glow, seg, band, metal, solid, sprite, stamp, R, D2R, VOID, bayer, hash } from './_phobos.mjs';
-import { HEADS } from './_heads.mjs';
+import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, sub, ball, glow, seg, band, metal, solid, R, D2R, VOID, bayer, hash } from './_phobos.mjs';
 import * as M from './_moves.mjs';
 import { Frame, ikp, ribbon } from '../rig.mjs';
 import { Img } from '../px.mjs';
@@ -95,6 +97,9 @@ export const DEFS = (() => {
     D.charnelknight = { look: L, anims: { rise: rise(b, st), idle: M.idle(st), walk: M.walk(b, st, { stride: 11, dur: 6 }), attack: M.swing(st, { hold: 11 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the grave-hound
   D.gravehound = hound();
+  for (const id of ["ashrisen"]) dressMarket(D[id].look, id);
+  for (const id of ["hanged"]) ward(D[id].look,id);
+  for (const id of ["drowned","plaguedead"]) dressWharf(D[id].look,id);
   return D;
 })();
 
@@ -115,11 +120,16 @@ function hound() {
     // far legs (a step darker), then the body, then the near legs
     F.part((L) => { leg(L, add(shJ, ax, -1), p.ff, -1, LEG.f, -1, 4.4); leg(L, add(hpJ, ax, 1), p.rf, 1, LEG.r, -1, 6); }, { sep: VOID });
     const tailA = (p.tail ?? 20) * D2R, tail = [hp, add(hp, [-Math.cos(tailA) * 7, -Math.sin(tailA) * 7]), add(hp, [-Math.cos(tailA * 0.6) * 13, -Math.sin(tailA * 1.3) * 12])];
-    F.part((L) => ribbon(L, tail.map(T), [3, 2, 0.8], band(hide, 2)), { sep: VOID });
+    F.part((L) => ribbon(L, tail.map(T), [5, 3, 1], band(hide, 2)), { sep: VOID });
     F.part((L) => {
       // the trunk: a deep chest, a tucked waist, the haunch; the hide over the back, the flesh beneath
-      ribbon(L, [T(add(hp, ax, -3)), T(add(hp, ax, 2)), T(B), T(add(sh, ax, -2)), T(add(sh, ax, 4))], [9, 9, 7, 11, 10], band(sk, 2));
+      ribbon(L, [T(add(hp, ax, -3)), T(add(hp, ax, 2)), T(B), T(add(sh, ax, -2)), T(add(sh, ax, 4))], [10, 10, 8, 14, 11], band(sk, 2));
       ribbon(L, [T(add(add(hp, ax, -3), up, 2.5)), T(add(B, up, 2.5)), T(add(add(sh, ax, 3), up, 3))], [4.5, 3.5, 5], band(hide, 2));
+      for(let j=0;j<5;j++){
+        const a=add(add(sh,ax,2-j*3),up,3);
+        seg(L,T(a),T(add(add(a,up,7-j*.7),ax,-5)),4.6,1,band(hide,4-j%2));
+        seg(L,T(a),T(add(add(a,up,4-j*.5),ax,-3)),2,1,band(bone,3));
+      }
       // ribs: bone arcs down the flank, the spine ridge
       for (let k = 0; k < 4; k++) { const c = add(add(sh, ax, -2 - k * 3), up, 0.5); const a = T(c), z = T(add(add(c, up, -5 + k * 0.6), ax, -1.5)); L.line(R(a[0]), R(a[1]), R(z[0]), R(z[1]), bone[k & 1 ? 2 : 3]); }
       for (let k = -2; k <= 2; k++) { const q = T(add(add(B, ax, k * 3.4), up, 4.5)); L.px(R(q[0]), R(q[1]), bone[3]); }
@@ -128,7 +138,7 @@ function hound() {
     }, { sep: VOID });
     // the neck and the head
     const nk = add(add(sh, ax, 4), up, 3), hd = add(nk, p.neck || [5, -3]);
-    F.part((L) => { seg(L, T(nk), T(hd), 5, 4, band(hide, 2)); const v = HEADS.hound[p.head || 'level']; stamp(L, sprite(v.g, Lk.headPal), v.at, T(add(hd, [-1, 1]))); }, { sep: VOID });
+    F.part((L) => { seg(L, T(nk), T(hd), 5, 4, band(hide, 2)); graveMask(L,T(hd),p.head); }, { sep: VOID });
     F.part((L) => { leg(L, add(shJ, ax, 1), p.fn, -1, LEG.f, 0, 4.6); leg(L, add(hpJ, ax, -1), p.rn, 1, LEG.r, 0, 6.4); }, { sep: VOID });
     if (p.rise !== undefined) for (let y = F.oy + p.rise; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
     if (p.dissolve) for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) if (bayer(x >> 1, y >> 1) * 0.6 + hash(x >> 2, y >> 2, 3) * 0.4 < p.dissolve) F.img.px(x, y, 0);

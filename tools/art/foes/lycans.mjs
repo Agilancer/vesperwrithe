@@ -175,9 +175,34 @@ const GREY = kind('ly', mantle, { z:1.09, MN:mantle, mi:3, BL:BE.wolf, bi:4, aw:
  head:{eye:BE.ember[3],glint:BE.ember[5],lift:0} });
 // near black, not navy: the hound's neutral darks for his body over the crow's black, the crow's blue left only as a
 // thin cold rim where the moon catches him
-const NIGHT = [BE.crow[0], BE.hound[0], BE.hound[1], BE.hound[2], BE.hound[3], BE.crow[4]];
-const OLD = kind('mh', NIGHT, { z: 1.3, si: 3, wide: 1.12, aw: 1.1, neckW: 14.5, tailK: 1.12, tlAdd: [34, -4, -3], MN: ENV.moon, mi: 2, cuff: ENV.iron,
-  heads: BIG, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[4], lift: 0 } });
+const NIGHT = [BE.crow[0], BE.hound[0], BE.hound[1], BE.hound[2], BE.hound[3], BE.crow[5], ENV.moon[3]];
+// A split silver brow, cut by the scar. Key the lower jaw independently.
+const elderBrow=[
+ '......lLLLHLLL......',
+ '...lLLHHLLLllmlLL...',
+ '..mlLHLLLllxmmmlll..',
+ '.smllLLLllmxllLLHLL.',
+ 'smmllLllmmxxoooomlll',
+ 'ammlLlLLHloygokkmlLLLHHHLnnn',
+ 'asmlLHHllxookkmmllLLHHHHHlnn',
+ '.smllLllxllLLHHHHHLLLllllln.',
+ '..smlLHHLlllllmmmssssoooooso.',
+ '..amlLllmmooTTokkoookkooTTo.'];
+const tipElder=(rows,s)=>rows.map((r,i)=>r.padEnd(29,'.')).reduce((out,r,y)=>{
+ [...r].forEach((c,x)=>{out[y+5+Math.round((x-11)*s)][x]=c;});return out;
+},Array.from({length:rows.length+12},()=>Array(29).fill('.'))).map(r=>r.join(''));
+const elderHead=s=>({pivot:[6,14-Math.round(s*5)],earN:[5,5],earF:[10,5],
+ shut:tipElder([...elderBrow,'..smlLlmssooTokkkkkkkooto','..smllmsmmlLLHHHHHHLLlo','..ammmsammmlllmmma','..asa..asmmssaa'],s),
+ open:tipElder([...elderBrow,'..smlLlmsqooTokkkkkkkkTo','..smllmsqoqqkkkkkko','..ammmsaoqppqqkkoo','..asmmsoqppppppppppTTo','...asmmmllLLLHHHHHHllo','.....aassmmllllmma'],s)});
+const OLD = kind('mh', NIGHT, { z: 1.3, si: 3, wide: 1.23, aw: 1.18, neckW: 17, tailK: 1.12, tlAdd: [34, -4, -3], MN: ENV.moon, mi: 2, cuff: ENV.iron,
+  headOver(k,g,p){
+    const sh=g.armN.sh;
+    for(const [x,y,l] of [[-6,-4,15],[-3,-6,12],[1,-5,9]]){
+      const a=[sh[0]+x,sh[1]+y],b=[a[0]-l,a[1]-7-(p.hack||0)*3];
+      k.tube([a,[a[0]-6,a[1]-2],b],[7,5,1],ENV.moon,{i:2});
+    }
+  },
+  heads:{level:elderHead(0),up:elderHead(-.28),down:elderHead(.24),howl:BIG.howl}, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[4], lift: 0 } });
 export const KINDS = {
   lycan: { name: 'Gallowswood Lycan', cell: [224, 176, 96, 152], base: BASE, draw: draw(GREY), anims: () => anims({ base: BASE, z: 1.09, walk: 0.417, run: 2.6, rakeBox: [6, -70, 46, 67], biteBox: [20, -46, 52, 33], airBox: [-3, -58, 49, 49] }) },
   // the old one, black, half again the lycan's weight and a head taller: a silver mane, a torn ear, a scar across an

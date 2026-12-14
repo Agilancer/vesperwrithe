@@ -1,3 +1,5 @@
+import {dressWharf} from './_wharf.mjs';
+import { dressMarket } from './_market.mjs';
 // The thieves of Phobos (atlas foe_cutpurses; behaviour src/foes/cutpurses.js): the gutter-born of the Rookeries and
 // the Cinder Quarter and the Chain Duke's men of Chainmarket (an ochre sash). Snatchers who take his gold and bolt,
 // knife-throwers, roof-runners who come down off the tenements feet first, garrotters waiting in doorways, bravos with
@@ -94,6 +96,8 @@ export const DEFS = (() => {
       wpn: W.hook() }), b = L.b;
     const st = stand(b, { lean: 6, p: { hn: [6, 11], w: 50, hf: [2, 14] } });
     D.dockhook = { look: L, anims: { idle: M.idle(st), walk: M.walk(b, st, { stride: 13 }), attack: M.swing(st, { hold: 9 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
+  for (const id of ["snatcher","bravo","chainman","roofrunner","pitchlobber","bruiser"]) dressMarket(D[id].look, id);
+  for (const id of ["garrotter"]) dressWharf(D[id].look,id);
   return D;
 })();
 
