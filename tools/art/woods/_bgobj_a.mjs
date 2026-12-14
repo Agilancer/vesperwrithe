@@ -5,7 +5,7 @@ const edgeL = (S, cx, y) => { let x = Math.round(cx); while (S.get(x - 1, y)) x-
 const tree = (W, H, sd, fn, pals = PALS) => mk(W, H, (T) => { const S = new Shape(W, H, false), R = rng(sd * 97 + 3); const post = fn(S, R, T, W, H); S.paint(T, pals, { rim: 2, seed: sd }); if (post) post(T, S, R); });
 
 // 1: the great oak with its hollow and root plate: a trunk 56 wide, crown to 300
-export const greatOak = () => tree(420, 360, 1, (S, R, T, W, H) => { const cx = 210, yb = H - 6; oak(S, R, cx, yb, 244, 56, { limbs: 5, leaf: 26, bole: 0.42, flare: 0.55, bend: 0.1, spread: 1.0, skew: 0.1, reach: 0.78 });
+export const greatOak = () => tree(420, 360, 1, (S, R, T, W, H) => { const cx = 210, yb = H - 6; oak(S, R, cx, yb, 244, 48, { limbs: 5, leaf: 26, bole: 0.42, flare: 0.55, bend: 0.1, spread: 1.0, skew: 0.1, reach: 0.78 });
   for (const [y, s] of [[110, 1], [64, 0.8]]) { const x = edgeR(S, cx, yb - y); S.ell(x + 2, yb - y, 10 * s, 3.6 * s, 4); S.ell(x + 3, yb - y - 4, 7 * s, 3 * s, 4); }
   return (T, S) => { moss(T, S, 0.52, [2], 5); const hx = cx + 4; for (let y = -28; y <= 26; y++) for (let x = -15; x <= 15; x++) { const d = Math.hypot(x / 13, (y + 0) / 26); if (d <= 1) T.px(hx + x, yb - 38 + y, x < -3 && y > -16 ? Lf[0] : at(Bk, 0 + (d > 0.8 ? 0 : 0))); else if (d < 1.2 && x > 4 && y < 6) T.px(hx + x, yb - 38 + y, Bk[4]); else if (d < 1.2) T.px(hx + x, yb - 38 + y, Bk[1]); }
     for (let i = 0; i < 3; i++) for (let j = 0; j < 12; j++) T.px(hx - 8 + i * 8, yb - 12 + j - 20 + 18, Bk[1]); foot(T, 100, 320, yb + 6, { h: 7 }); tufts(T, 110, 310, yb + 6, 10); }; });
@@ -13,15 +13,15 @@ export const greatOak = () => tree(420, 360, 1, (S, R, T, W, H) => { const cx = 
 export const deadOak = () => tree(380, 330, 2, (S, R, T, W, H) => { const cx = 190, yb = H - 6; oak(S, R, cx, yb, 280, 48, { limbs: 5, dead: true, bole: 0.34, flare: 0.5, bend: 0.2, spread: 1.15, reach: 0.9, skew: -0.1, depth: 2 });
   S.poly([[cx + 30, yb - 120], [cx + 52, yb - 138], [cx + 44, yb - 124], [cx + 62, yb - 120], [cx + 40, yb - 104]], 2); return (T, S) => { moss(T, S, 0.62, [2], 8); for (let y = -9; y <= 9; y++) for (let x = -6; x <= 6; x++) if (Math.hypot(x / 6, y / 9) <= 1) T.px(cx + 6 + x, yb - 78 + y, x < 1 ? Lf[0] : Bk[0]); foot(T, 100, 290, yb + 6, { h: 6 }); tufts(T, 110, 280, yb + 6, 6); }; }, [null, LEAF, BARK2, BIRCH, CUTW, PALS[5], PALS[6]]);
 // 3: twin birch growing from one root, leaning apart, pale and slim
-export const twinBirch = () => tree(220, 270, 3, (S, R, T, W, H) => { const yb = H - 5; birch(S, R, 92, yb, 250, 17, { lean: -0.12, leaf: 12, limbs: 6 }); birch(S, R, 122, yb, 228, 15, { lean: 0.1, leaf: 11, limbs: 5 }); S.ell(106, yb - 3, 26, 6, 6); roots(S, R, 106, yb, 20, 2, 3);
+export const twinBirch = () => tree(220, 270, 3, (S, R, T, W, H) => { const yb = H - 5; birch(S, R, 92, yb, 250, 26, { lean: -0.12, leaf: 12, limbs: 6 }); birch(S, R, 122, yb, 228, 24, { lean: 0.1, leaf: 11, limbs: 5 }); S.ell(106, yb - 3, 26, 6, 6); roots(S, R, 106, yb, 20, 2, 3);
   return (T) => { foot(T, 60, 160, yb + 5, { h: 6 }); tufts(T, 70, 150, yb + 5, 7); }; });
 // 4: the split elm: a bole that forks in a deep cleft, one stem broken off, the other crowned
 export const splitElm = () => tree(300, 360, 4, (S, R, T, W, H) => { const cx = 130, yb = H - 6; const [tx, ty] = trunk(S, cx, yb, 120, 50, { flare: 0.55, lean: 0.01, bend: 0.1, top: 0.85 }); roots(S, R, cx, yb, 50, 4);
   limb(S, R, tx - 12, ty + 4, 0.3, 108, 32, { depth: 2, leaf: 24, wob: 0.25, sl: 12, taper: 0.55, side: 0.45 }); clump(S, R, tx + 22, ty - 88, 44, 30, 1);
   limb(S, R, tx - 22, ty + 6, -0.28, 80, 30, { depth: 0, wob: 0.15, sl: 12, taper: 0.8 }); S.poly([[tx - 52, ty - 72], [tx - 47, ty - 96], [tx - 42, ty - 80], [tx - 34, ty - 104], [tx - 26, ty - 76], [tx - 30, ty - 68]], 4); S.rect(tx - 20, ty - 4, tx - 16, ty + 16, 0);
-  return (T, S) => { moss(T, S, 0.56, [2], 9); for (let y = 0; y < 38; y++) { const w = Math.max(1, 6 - Math.floor(y / 6)); for (let x = -w; x <= w; x++) T.px(tx - 8 + x, ty + 2 + y, Lf[0]); } foot(T, 54, 200, yb + 6, { h: 6 }); tufts(T, 60, 190, yb + 6, 7); }; });
+  return (T, S) => { moss(T, S, 0.56, [2], 9); for (let y = 0; y < 38; y++) { const w = Math.max(1, 6 - Math.floor(y / 6)); for (let x = -w; x <= w; x++) T.px(tx - 8 + x, ty + 2 + y, Lf[0]); } foot(T, 54, 200, yb + 6, { h: 6 }); tufts(T, 60, 190, yb + 6, 7); }; }, [null, LEAF, BARK, BIRCH, { s: Wx[0], b: Wx[1], m: Wx[1], h: Wx[2], tex: 'plain' }, PALS[5], PALS[6]]);
 // 5: the fallen giant: a trunk 52 thick on its side, its root plate stood on end 140 tall with the roots clawing out
-export const fallenGiant = () => tree(420, 190, 5, (S, R, T, W, H) => { const yb = H - 6, x0 = 10, x1 = 236, th = 54;
+export const fallenGiant = () => tree(420, 190, 5, (S, R, T, W, H) => { const yb = H - 6, x0 = 10, x1 = 210, th = 54;
   S.poly([[x0, yb], [x0 + 2, yb - th * 0.9], [x0 + 40, yb - th - 1], [x1, yb - th + 2], [x1 + 6, yb]], 2); S.ell(x0 + 3, yb - th * 0.5, 11, th * 0.5, 4); S.ell(x0 + 3, yb - th * 0.5, 5, th * 0.26, 4);
   for (const x of [70, 120, 176]) S.seg(x, yb - th + 3, x + (R() - 0.5) * 14, yb - th - 14 - R() * 12, 9, 6, 2); S.seg(150, yb - th, 172, yb - th - 24, 12, 4, 2);
   const cx = x1 + 12, cy = yb - 72; S.ell(cx, cy, 20, 72, 6); S.poly([[x1 - 6, yb], [x1 - 2, yb - 60], [x1 + 8, yb - 100], [x1 + 14, yb - 60], [x1 + 12, yb]], 2);

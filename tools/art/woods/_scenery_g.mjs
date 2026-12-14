@@ -18,10 +18,9 @@ function bramblesprig() { return { img: mk(46, 30, (img) => {
 function reedStems() { return { img: mk(38, 40, (img) => {
   for (let k = 0; k < 11; k++) { const x = 3 + k * 3 + ((k * 7) % 3), len = 24 + ((k * 11) % 17), lean = ((k % 5) - 2) * 2; for (let j = 0; j < len; j++) { const xo = Math.round(lean * (j / len) ** 2); img.px(x + xo, 39 - j, GR[j > len - 6 ? 2 : 1 + (k % 2) + 1]); if (k % 3 === 0) img.px(x + xo + 1, 39 - j, GR[4]); } if (k % 4 === 1) for (let j = 0; j < 7; j++) img.px(x + lean, 39 - len + j, EA[j < 5 ? 2 : 3]); } }), layer: 'front' }; }
 
-function mistWisp() { return { img: mk(72, 22, (img) => {
-  // ground fog: a flat-footed bank with a billowed top, pale cold greys; haze dither on the upper edge only
-  for (let x = 0; x < 72; x++) { const e = Math.min(x, 71 - x) / 14, env = Math.min(1, e), top = 21 - Math.round(env * (6 + 2.5 * (1 + Math.sin(x / 8 + 1)) + 1.2 * Math.sin(x / 3.1))) - 1;
-    for (let y = Math.max(0, top); y < 22; y++) { const d = y - top; let c; if (d < 3) { if ((x + y + (d < 1 ? 1 : 0)) % 2) continue; c = MS[2]; } else if (d < 5) c = ((x >> 1) + y) % 2 ? MS[2] : CL[3]; else if (d < 8) c = (x >> 3) % 2 ? CL[4] : CL[3]; else c = y > 18 ? MS[2] : CL[4]; if (y > 19 && (x >> 2) % 3 === 0) c = CL[3]; img.px(x, y, c); } } }, true), layer: 'front' }; }
+function mistWisp() { return { img: mk(72, 18, (img) => {
+  // ground haze: three long thin horizontal bands, ragged and dithered at their ends, no body to it
+  for (const [y, h, x0, x1, c] of [[3, 2, 6, 60, MS[2]], [8, 3, 0, 72, CL[3]], [13, 2, 10, 66, MS[2]], [15, 2, 2, 50, CL[3]]]) for (let j = 0; j < h; j++) for (let x = x0; x < x1; x++) { const e = Math.min(x - x0, x1 - 1 - x); if (e < 6 && (x + j + y) % 2 && e < 3 + (j ? 1 : 0)) continue; if (e < 3 && (x + y) % 3 === 0) continue; img.px(x, y + j, j === 0 && h > 2 ? CL[4] : c); } }, true), layer: 'front' }; }
 
 function leafDrift() { return { img: mk(62, 14, (img) => {
   lump(img, [[0, 13], [4, 9], [12, 5], [22, 3], [34, 4], [46, 6], [56, 9], [61, 13]], EA, 3, { band: 2, hi: 1, tone: (x, y) => (H(x >> 1, y >> 1, 4) > 0.7 ? 1 : H(x >> 1, y >> 1, 5) > 0.82 ? -1 : 0) });

@@ -2,7 +2,7 @@
 // scarecrow, burrow, hunter's bench, molehills.
 //  waystone_small 28x46 | milestone 30x50 | cart_wheel_broken 40x38 | dropped_lantern 22x16 (fire) | small_bones 30x14
 //  wolf_skull_stake 20x46 | scarecrow 46x86 | rabbit_burrow 40x22 | hunter_bench 58x34 | molehill_row 56x16
-import { Img, idx, H, E, LF, GR, BK, WD, EA, ST, WX, I, FL, HL, WA, GL, lump, foot, trunkV, logH, limb, rope, blades, clump, board, post, sackB, mossCrown, mossSide, rock, rod, blade, shelfF, lantern, ringF, done, mk, cylTone } from './_scenery_kit.mjs';
+import { flame, Img, idx, H, E, LF, GR, BK, WD, EA, ST, WX, I, FL, HL, WA, GL, lump, foot, trunkV, logH, limb, rope, blades, clump, board, post, sackB, mossCrown, mossSide, rock, rod, blade, shelfF, lantern, ringF, done, mk, cylTone } from './_scenery_kit.mjs';
 
 function waystoneSmall() { return mk(30, 48, (img) => {
   // a rough-hewn pointing pillar: leaning, one shoulder chipped away, an arrow cut low on its face, packed round its foot with stones
@@ -96,6 +96,14 @@ function molehills() { return mk(56, 16, (img) => {
   for (const [cx, w, h] of [[9, 16, 8], [27, 20, 11], [46, 14, 7]]) { lump(img, [[cx - w / 2, 15], [cx - w * 0.32, 15 - h * 0.7], [cx - w * 0.08, 15 - h], [cx + w * 0.2, 15 - h * 0.9], [cx + w / 2, 15]], EA, 3, { band: 2, hi: 2, tone: (x, y) => (H(x >> 1, y >> 1, 3) > 0.75 ? 1 : 0) }); mossCrown(img, cx - w / 2, cx + w / 2, cx, 0.12, 1, EA); }
   for (let x = 14; x < 22; x++) img.px(x, 15, EA[3]); foot(img, 0, 56, 16, 3, 1); }); }
 
+function torchStake() { return { img: mk(22, 92, (img) => {
+  // a pine stake driven in at the roadside: a head of rag wound on and soaked in pitch, bound with cord, a flame above
+  limb(img, 10, 91, 10, 36, 4, 3, WD, 3); for (let x = 8; x < 13; x++) img.px(x, 90, WD[1]);
+  for (let j = 0; j < 17; j++) { const hw = j < 3 ? 2 + j : j > 13 ? 6 - (j - 13) : 5; for (let x = 11 - hw; x < 11 + hw; x++) { const u = (x + 0.5 - (11 - hw)) / (2 * hw); img.px(x, 22 + j, idx(EA, 1 + (u > 0.65 ? 1 : 0) + (j % 5 === 2 ? 1 : 0) - (u < 0.2 ? 1 : 0))); } }
+  for (const y of [26, 33]) for (let x = 6; x < 16; x++) img.px(x, y, WD[x > 11 ? 4 : 2]);
+  for (let k = 0; k < 4; k++) img.px(6 + k * 3, 21, EA[3]);
+  flame(img, 11, 22, 18, FL); flame(img, 8, 22, 9, FL); }), flames: [[11, 12]] }; }
+
 export const ITEMS = [
   { k: 'waystone_small', title: 'Squat waystone with an incised pointing arrow and a worn bar, mossed on its north face', at: 'floor', paint: waystoneSmall },
   { k: 'milestone', title: 'Dressed milestone with a rounded head and a band of chiselled stroke numerals', at: 'floor', paint: milestone },
@@ -107,4 +115,5 @@ export const ITEMS = [
   { k: 'rabbit_burrow', title: 'Grassy bank with a rabbit hole and a fan of scratched earth', at: 'floor', paint: rabbitBurrow },
   { k: 'hunter_bench', title: 'Half-log bench on splayed legs with a rolled green cloak strapped on it', at: 'floor', paint: hunterBench },
   { k: 'molehill_row', title: 'Three molehills of fresh earth in a line', at: 'floor', paint: molehills },
+  { k: 'torch_stake', title: 'Roadside torch: a driven pine stake with a rag head wound on, pitch-soaked and corded, burning', at: 'floor', paint: torchStake },
 ];

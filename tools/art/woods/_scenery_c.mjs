@@ -14,13 +14,13 @@ function hideFrame() { return mk(40, 50, (img) => {
   rope(img, 10, 38, 10, 41, 0, 4, EA); rope(img, 22, 38, 22, 41, 0, 4, EA); rope(img, 31, 37, 31, 41, 0, 4, EA);
   foot(img, 0, 40, 50, 2); }); }
 
-function ginTrap() { return mk(34, 14, (img) => {
+function ginTrap() { return mk(36, 15, (img) => {
   // a sprung gin trap lying shut: a flat oval of two iron jaws meeting in a toothed seam, two flat springs, a chain to a peg
-  lump(img, [[8, 12], [6, 9], [10, 6], [22, 6], [26, 9], [24, 12]], I, 3, { band: 1, hi: 2 });
-  for (let x = 9; x < 24; x += 2) { img.px(x, 9, I[1]); img.px(x + 1, 8, I[5]); }
-  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { img.px(Math.round(16 + s * (10 + k)), 10 - (k >> 1), I[s > 0 ? 4 : 2]); img.px(Math.round(16 + s * (10 + k)), 11 - (k >> 1), I[2]); }
-  for (let k = 0; k < 7; k++) img.px(27 + k, 11 + (k % 2 ? 0 : -1) + 0, I[k % 2 ? 3 : 4]); for (let j = 0; j < 4; j++) img.px(33, 9 + j, WD[j === 0 ? 5 : 4]);
-  foot(img, 0, 34, 14, 2, 1); }); }
+  lump(img, [[7, 14], [4, 9], [9, 4], [23, 4], [28, 9], [25, 14]], I, 3, { band: 1, hi: 2 });
+  for (let x = 8; x < 25; x += 2) { img.px(x, 9, I[1]); img.px(x + 1, 8, I[5]); }
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { img.px(Math.round(16 + s * (12 + k)), 11 - (k >> 1), I[s > 0 ? 4 : 2]); img.px(Math.round(16 + s * (12 + k)), 12 - (k >> 1), I[2]); }
+  for (let k = 0; k < 7; k++) img.px(29 + k, 12 + (k % 2 ? 0 : -1), I[k % 2 ? 3 : 4]); for (let j = 0; j < 4; j++) img.px(35, 10 + j, WD[j === 0 ? 5 : 4]);
+  foot(img, 0, 36, 15, 2, 1); }); }
 
 function snareSpringe() { return mk(34, 42, (img) => {
   // a hazel sapling bent over and pegged, a cord down to a noose of wire hung low over a run

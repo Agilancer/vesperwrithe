@@ -84,8 +84,8 @@ export function millHouse() { const W = 170, Hh = 226, img = new Img(W, Hh), gy 
   stoneWall(img, 8, 126, 154, 99, { b: 3, seed: 7, ch: 11 });
   for (let y = 126; y < 225; y++) { img.px(8, y, ST[1]); img.px(161, y, ST[5]); }
   for (let x = 8; x < 162; x++) { for (let y = 214; y < 225; y++) if (H(x >> 2, y >> 2, 3) > 0.35) img.px(x, y, idx(ST, (img.get(x, y) === ST[4] ? 3 : 2))); }
-  fillPoly(img, [[30, 225], [30, 153], [72, 153], [72, 225]], (x, y) => (y < 160 ? LF[0] : x < 36 ? LF[0] : (y > 218 ? EA[1] : LF[1])));
-  for (let y = 153; y < 225; y++) { for (let i = 0; i < 8; i++) { img.px(22 + i, y, ST[(i < 2 ? 2 : i < 6 ? 4 : 5) - (((y - 153) % 12) < 1 ? 2 : 0)]); img.px(72 + i, y, ST[(i < 2 ? 3 : i < 6 ? 5 : 6) - (((y - 153) % 12) < 1 ? 2 : 0)]); } }
+  fillPoly(img, [[30, 225], [30, 153], [74, 153], [74, 225]], (x, y) => (y < 160 ? LF[0] : x < 36 ? LF[0] : (y > 218 ? EA[1] : LF[1])));
+  for (let y = 153; y < 225; y++) { for (let i = 0; i < 8; i++) { img.px(22 + i, y, ST[(i < 2 ? 2 : i < 6 ? 4 : 5) - (((y - 153) % 12) < 1 ? 2 : 0)]); img.px(74 + i, y, ST[(i < 2 ? 3 : i < 6 ? 5 : 6) - (((y - 153) % 12) < 1 ? 2 : 0)]); } }
   for (let x = 20; x < 82; x++) { for (let j = 0; j < 12; j++) img.px(x, 141 + j, ST[j < 2 ? 6 : j < 9 ? 4 : 2] ); img.px(x, 152, ST[1]); }
   for (const x of [34, 52, 66]) for (let j = 142; j < 152; j++) img.px(x, j, ST[1]);
   for (let x = 24; x < 80; x++) { img.px(x, 224, ST[x % 9 < 6 ? 4 : 3]); img.px(x, 223, ST[5]); }

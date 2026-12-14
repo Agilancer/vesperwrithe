@@ -18,6 +18,7 @@ export function ruinedBridge() { const W = 228, Hh = 112, img = new Img(W, Hh), 
   for (const [x, y, dx, dy] of [[160, yD + 1, 14, 22], [160, yD + 8, 6, 18]]) { limb(img, x, y, x + dx, y + dy, 5, 5, WD, 3); for (let i = 0; i < 4; i++) img.px(x + dx + (i & 1), y + dy + 2, WD[5]); }
   rope(img, 152, 18, 152, 54, 2, 3); rope(img, 152, 54, 150, 62, 0, 4); img.px(149, 63, WD[5]); img.px(151, 64, WD[4]);
   // the far side: a torn lip of deck, a leaning rail post, planks fallen against the pier and into the water
+  rope(img, 204, 22, 203, 58, 2, 3); rope(img, 203, 58, 205, 66, 0, 4); img.px(204, 67, WD[5]);
   planks(196, 210, yD + 4, 7); limb(img, 196, yD + 14, 208, yD + 14, 4, 4, WD, 1); post(img, 202, 18, 5, yD - 14, 3, { seed: 9 }); limb(img, 198, 22, 192, 36, 3, 2, WD, 3);
   for (const [x0, y0, x1, y1] of [[196, yD + 6, 180, 86], [196, yD + 10, 186, 90]]) limb(img, x0, y0, x1, y1, 5, 5, WD, 2);
   waterBand(img, 0, W, wy, 20, 5); for (let x = 0; x < W; x++) { if ((x > 38 && x < 102) || (x > 134 && x < 198)) { } } for (const [x0, x1] of [[0, 40], [100, 136], [196, 228]]) for (let x = x0 - 4; x < x1 + 4; x++) { img.px(x, wy, GL[3]); if (x % 3 === 0) img.px(x, wy + 1, GL[4]); }
@@ -78,14 +79,14 @@ export function antleredShrine() { const W = 112, Hh = 134, img = new Img(W, Hh)
   limb(img, 36, 117, 47, 108, 5, 4, WD, 3); limb(img, 76, 117, 65, 108, 5, 4, WD, 3);
   // the house: back board, a pointed niche, side posts, a shelf, a roof
   fillPoly(img, [[26, 82], [26, 30], [86, 30], [86, 82]], (x, y) => { const k = Math.floor((x - 26) / 6), p = (x - 26) % 6; let t = 2 + (H(k, 4, 2) > 0.5 ? 0 : 1) - (p === 0 ? 2 : 0) + (p === 1 ? 1 : 0); return idx(WD, t); });
-  for (let y = 30; y < 82; y++) for (let x = 38; x < 74; x++) { const dx = Math.abs(x - 56), top = 38 + Math.round(Math.pow(dx / 18, 2) * 12); if (dx < 18 && y >= top && y < 76) img.px(x, y, LF[y < 44 ? 0 : 1]); }
+  for (let y = 30; y < 82; y++) for (let x = 38; x < 74; x++) { const dx = Math.abs(x - 56), top = 38 + Math.round(Math.pow(dx / 18, 2) * 12); if (dx < 18 && y >= top && y < 76) img.px(x, y, idx(WD, 2 - (y < 44 ? 1 : 0) + (((x - 38) % 7 === 0) ? -1 : 0))); }
   for (let y = 36; y < 76; y++) for (let x = 36; x < 76; x++) { const dx = Math.abs(x - 56), top = 38 + Math.round(Math.pow(dx / 18, 2) * 12); if (dx >= 18 && dx < 20 && y >= top - 1 && y < 76) img.px(x, y, WD[x > 56 ? 4 : 2]); if (dx < 18 && y >= top - 2 && y < top) img.px(x, y, WD[x > 56 ? 5 : 3]); }
   post(img, 22, 30, 5, 56, 3, { seed: 2 }); post(img, 85, 30, 5, 56, 4, { seed: 3 });
   // the saint: a carved long robe in pale wood, arms raised, a bearded face under a pair of antlers
-  lump(img, [[49, 76], [50, 56], [52, 47], [60, 47], [62, 56], [63, 76]], WD, 3, { band: 2, hi: 1 }); for (let y = 58; y < 76; y += 1) { img.px(54, y, WD[2]); img.px(58, y, WD[2]); }
-  lump(img, [[52, 48], [53, 41], [57, 39], [60, 41], [60, 48], [56, 51]], WD, 4, { band: 1, hi: 1 }); img.px(54, 44, LF[0]); img.px(58, 44, LF[0]); for (let x = 54; x < 59; x++) img.px(x, 49, WD[2]);
-  limb(img, 52, 52, 44, 45, 3, 3, WD, 3); limb(img, 62, 52, 70, 45, 3, 3, WD, 4);
-  const ant = (pts, w) => { for (let i = 0; i + 1 < pts.length; i++) limb(img, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w - 1, WX, 1); };
+  lump(img, [[46, 77], [47, 73], [65, 73], [66, 77]], WD, 3, { band: 1, hi: 1 }); lump(img, [[49, 73], [50, 56], [52, 47], [60, 47], [62, 56], [63, 73]], WX, 1, { band: 2, hi: 1 }); for (let y = 58; y < 73; y += 1) { img.px(54, y, WX[0]); img.px(58, y, WX[0]); }
+  lump(img, [[52, 48], [53, 41], [57, 39], [60, 41], [60, 48], [56, 51]], WX, 1, { band: 1, hi: 1 }); img.px(54, 44, LF[0]); img.px(58, 44, LF[0]); for (let x = 54; x < 59; x++) img.px(x, 49, WX[0]);
+  limb(img, 52, 52, 44, 45, 3, 3, WX, 1); limb(img, 62, 52, 70, 45, 3, 3, WX, 1);
+  const ant = (pts, w) => { for (let i = 0; i + 1 < pts.length; i++) limb(img, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, w - 1, WD, 5); };
   ant([[53, 41], [49, 34], [46, 31]], 2); ant([[49, 34], [45, 35]], 1); ant([[48, 33], [49, 29]], 1); ant([[60, 41], [64, 34], [67, 31]], 2); ant([[64, 34], [68, 35]], 1); ant([[65, 33], [64, 29]], 1);
   for (let x = 22; x < 90; x++) { img.px(x, 78, WD[x > 70 ? 5 : 4]); img.px(x, 79, WD[3]); img.px(x, 80, WD[1]); } for (let x = 20; x < 92; x++) img.px(x, 81, WD[2]);
   // clay lamps on the shelf

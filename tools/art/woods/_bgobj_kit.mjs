@@ -74,14 +74,14 @@ export function roof(T, cx, yE, hw, rise, o = {}) { const k = o.kind ?? 'shingle
 // a stone chimney stack from yb up to yTop, w wide, with a capped top and a flue
 export function chimney(T, x, yTop, yb, w = 16) { stoneWork(T, x, yTop, x + w, yb, { b: 3, seed: 9 }); for (let i = -1; i < w + 1; i++) { T.px(x + i, yTop - 1, St[5]); T.px(x + i, yTop - 2, St[4]); T.px(x + i, yTop - 3, St[3]); } T.rect(x + 4, yTop - 4, w - 8, 3, Lf[0]); }
 // a plank door in a timber frame: opening 42 x 72 with the foot at yb; kind shut | ajar | open (dark)
-export function doorway(T, cx, yb, o = {}) { const w = 42, h = 72, x0 = Math.round(cx - w / 2), j = 7, k = o.kind ?? 'shut', sd = o.seed ?? 2;
+export function doorway(T, cx, yb, o = {}) { const w = 42, h = 72, x0 = Math.round(cx - w / 2), j = 6, k = 'open', sd = o.seed ?? 2;
   for (let y = yb - h; y < yb; y++) for (let x = x0; x < x0 + w; x++) T.px(x, y, Lf[0]);
   if (k !== 'open') { const lw = k === 'ajar' ? 12 : w; for (let y = yb - h; y < yb; y++) for (let x = x0; x < x0 + lw; x++) { const lx = (x - x0) % 8, pl = Math.floor((x - x0) / 8); let t = 1.9 + (hash(pl, 1, sd) - 0.5) * 0.6; if (lx === 0) t = 0.5; else if (lx === 1) t += 0.9; else if (lx === 7) t -= 0.5; if (hash(Math.floor(x / 2), Math.floor(y / 6), sd) < 0.12) t -= 0.6; if (x >= x0 + lw - 3) t += 0.4; T.px(x, y, at(Wd, t)); }
     for (const sy of [yb - 56, yb - 16]) { for (let x = x0; x < x0 + (k === 'ajar' ? 12 : 30); x++) for (let q = 0; q < 4; q++) T.px(x, sy + q, at(Ir, q === 0 ? 3.6 : q === 3 ? 1.4 : 2.4)); for (let q = 0; q < 6; q++) for (let i = 0; i < 4; i++) T.px(x0 + i, sy - 1 + q, Ir[3]); }
     if (k === 'shut') { for (let q = 0; q < 4; q++) for (let i = 0; i < 4; i++) if (Math.hypot(i - 1.5, q - 1.5) < 2.1) T.px(x0 + w - 9 + i, yb - 36 + q, Ir[q < 2 ? 4 : 2]); } }
   for (let y = yb - h - 10; y < yb; y++) { for (let i = 0; i < j; i++) { const t = 2.2 + (i === 0 ? -0.8 : i === j - 1 ? 0.6 : 0) + (hash(i, y >> 3, 7) < 0.15 ? -0.5 : 0); T.px(x0 - j + i, y, at(Wd, t)); T.px(x0 + w + i, y, at(Wd, i === j - 1 ? 3.6 : i === 0 ? 1.6 : 2.7)); } }
-  for (let j2 = 0; j2 < 10; j2++) for (let x = x0 - j - 5; x < x0 + w + j + 5; x++) { const r = j2; if ((x < x0 - j + 1 || x >= x0 + w + j - 1) && (r < 2 || r > 7)) continue; T.px(x, yb - h - 10 + j2, at(Wd, r === 0 ? 3.4 : r < 3 ? 2.8 : r > 7 ? 1.2 : 2.2)); }
-  if (o.stone !== false) for (let y = yb - 5; y < yb; y++) for (let x = x0 - j - 4; x < x0 + w + j + 4; x++) T.px(x, y, at(St, y === yb - 5 ? 4.4 : 2.4 + (vn(x, y, 6, 4) > 0.6 ? 0.6 : 0))); }
+  for (let j2 = 0; j2 < 10; j2++) for (let x = x0 - j - 3; x < x0 + w + j + 3; x++) { const r = j2; if ((x < x0 - j + 1 || x >= x0 + w + j - 1) && (r < 2 || r > 7)) continue; T.px(x, yb - h - 10 + j2, at(Wd, r === 0 ? 3.4 : r < 3 ? 2.8 : r > 7 ? 1.2 : 2.2)); }
+  if (true) for (let y = yb - 5; y < yb; y++) for (let x = x0 - j - 4; x < x0 + w + j + 4; x++) T.px(x, y, at(St, y === yb - 5 ? 4.4 : 2.4 + (vn(x, y, 6, 4) > 0.6 ? 0.6 : 0))); }
 // a window w x h at (x, y) top-left: frame, four panes, open shutters; lit panes are warm and flagged as a flame point
 export function win(T, x, y, w = 24, h = 30, o = {}) { const lit_ = o.lit ?? false, fw = 3;
   for (let j = -fw; j < h + fw; j++) for (let i = -fw; i < w + fw; i++) { const inside = i >= 0 && i < w && j >= 0 && j < h; if (inside) { const mx = Math.abs(i - w / 2 + 0.5) < 1.2 || Math.abs(j - h / 2 + 0.5) < 1.2; const q = (i + j) % 11 === 0;

@@ -9,22 +9,22 @@ export const gibbet = () => mk(260, 232, (T, W, H) => { const yb = H - 8, gx = 6
   post(T, gx, yb - 212, yb, 14, 2.1); beam(T, gx + 7, yb - 150, gx + 60, yb - 204, 8, 2.1); post(T, gx - 4, yb - 218, yb - 204, 6, 2); for (let x = gx - 4; x < gx + 88; x++) for (let j = 0; j < 10; j++) T.px(x, yb - 212 + j, at(Wd, j === 0 ? 3.4 : j > 7 ? 0.9 : 2.1));
   const cx = gx + 80; for (let y = yb - 202; y < yb - 168; y++) T.px(cx + (y % 6 < 3 ? 0 : 1), y, Ir[3]);
   for (let y = yb - 168; y < yb - 122; y++) for (let x = cx - 12; x < cx + 12; x++) { const edge = x < cx - 10 || x > cx + 9, bar = (x - cx + 12) % 6 === 0, ring = y < yb - 164 || y > yb - 126 || (y - yb) % 14 === 0; T.px(x, y, ring ? at(Ir, 3.2) : edge || bar ? at(Ir, x > cx ? 3.4 : 1.6) : y > yb - 150 ? Lf[0] : Dp[0]); }
-  for (let x = cx - 14; x < cx + 14; x++) T.px(x, yb - 121, Ir[2]); const sx = 190; post(T, sx, yb - 96, yb, 10, 2.2);
+  for (let x = cx - 14; x < cx + 14; x++) T.px(x, yb - 121, Ir[2]); const sx = 190; post(T, sx, yb - 136, yb, 10, 2.2);
   const board = (y, dir, L) => { for (let j = 0; j < 12; j++) for (let i = 0; i < L; i++) { const x = dir > 0 ? sx + 10 + i : sx - i - 1, tip = i > L - 7 ? j < (i - (L - 7)) || 11 - j < (i - (L - 7)) : false; if (tip) continue; T.px(x, y + j, at(Wd, j === 0 ? 3.4 : j > 9 ? 1 : 2.3 + (hash(i >> 2, j, y) < 0.14 ? -0.5 : 0))); } for (let k = 0; k < L - 14; k += 7) T.px(dir > 0 ? sx + 14 + k : sx - 14 - k, y + 5, Wd[1]); };
-  board(yb - 90, 1, 34); board(yb - 74, -1, 32); board(yb - 58, 1, 28);
+  board(yb - 128, 1, 34); board(yb - 114, -1, 32); board(yb - 100, 1, 28);
   const R = rng(3); crow(new Shape(W, H, false), R, 0, 0); const S = new Shape(W, H, false); crow(S, gx + 44, yb - 216, 1.6, 0.3); crow(S, gx + 6, yb - 222, 1.4, 0.2); S.paint(T, [null, { s: Lf[0], b: Lf[0], m: Lf[1], h: Gr[2], tex: 'plain' }], { rim: 1 });
   foot(T, 30, 240, yb + 8, { h: 6 }); tufts(T, 36, 236, yb + 8, 7); });
 
 // 23: a stone well: kerb 30, two posts to 106, a shingled roof, a windlass at 92 with its rope and bucket
-export const stoneWell = () => mk(180, 170, (T, W, H) => { const yb = H - 8, cx = 90;
-  post(T, cx - 36, yb - 108, yb - 20, 9, 2.2); post(T, cx + 27, yb - 108, yb - 20, 9, 2.2);
-  for (let y = yb - 36; y < yb; y++) for (let x = cx - 46; x < cx + 46; x++) { T.px(x, y, at(St, 2.8)); } stoneWork(T, cx - 46, yb - 32, cx + 46, yb, { b: 3, seed: 14, moss: true }); for (let x = cx - 48; x < cx + 48; x++) for (let j = 0; j < 5; j++) T.px(x, yb - 34 + j, at(St, j === 0 ? 5.2 : j === 1 ? 4.2 : 3));
-  for (let x = cx - 28; x < cx + 28; x++) for (let j = 0; j < 10; j++) { const e = Math.hypot((x - cx) / 28, 0); T.px(x, yb - 100 + 8 + j, at(Wd, j === 0 ? 3.4 : j > 7 ? 1 : 2.4 + (x > cx + 16 ? 0.4 : 0))); }
-  for (let y = yb - 92; y < yb - 80; y++) for (let x = cx - 28; x < cx + 28; x++) { const t = Math.hypot(x + 0.5 - cx, 0); T.px(x, y, at(Wd, 1.8 + (y === yb - 92 ? 1.3 : y > yb - 84 ? -0.8 : 0) + ((x + 3) % 9 === 0 ? -0.7 : 0))); }
-  for (let y = yb - 92; y < yb - 54; y++) T.px(cx - 6 + (y % 5 < 3 ? 0 : 1), y, Wd[3]);
-  for (let x = cx + 28; x < cx + 42; x++) T.px(x, yb - 87, Ir[3]); for (let y = yb - 87; y < yb - 70; y++) T.px(cx + 41, y, Ir[3]); for (let x = cx + 38; x < cx + 46; x++) T.px(x, yb - 70, Ir[2]);
-  for (let y = yb - 54; y < yb - 42; y++) for (let x = cx - 13; x < cx + 1; x++) T.px(x, y, at(Wd, 2 + (x === cx - 13 ? -0.8 : x === cx ? 0.7 : 0) + ((y - yb) % 6 === 0 ? -0.8 : 0))); for (const y of [yb - 52, yb - 45]) for (let x = cx - 14; x < cx + 2; x++) T.px(x, y, Ir[2]);
-  roof(T, cx, yb - 108, 46, 24, { kind: 'shingle', ov: 6, seed: 2 }); foot(T, cx - 70, cx + 74, yb + 8, { h: 6 }); tufts(T, cx - 66, cx + 70, yb + 8, 6); });
+export const stoneWell = () => mk(180, 140, (T, W, H) => { const yb = H - 8, cx = 90;
+  post(T, cx - 34, yb - 84, yb - 16, 8, 2.2); post(T, cx + 26, yb - 84, yb - 16, 8, 2.2);
+  stoneWork(T, cx - 44, yb - 26, cx + 44, yb, { b: 3, seed: 14, moss: true }); for (let x = cx - 46; x < cx + 46; x++) for (let j = 0; j < 4; j++) T.px(x, yb - 30 + j, at(St, j === 0 ? 5.2 : j === 1 ? 4.2 : 3));
+  for (let x = cx - 28; x < cx + 28; x++) for (let j = 0; j < 7; j++) T.px(x, yb - 84 + j, at(Wd, j === 0 ? 3.4 : j > 5 ? 1 : 2.4 + (x > cx + 16 ? 0.4 : 0)));
+  for (let y = yb - 72; y < yb - 62; y++) for (let x = cx - 28; x < cx + 28; x++) T.px(x, y, at(Wd, 1.8 + (y === yb - 72 ? 1.3 : y > yb - 66 ? -0.8 : 0) + ((x + 3) % 9 === 0 ? -0.7 : 0)));
+  for (let y = yb - 62; y < yb - 42; y++) T.px(cx - 6 + (y % 5 < 3 ? 0 : 1), y, Wd[3]);
+  for (let x = cx + 28; x < cx + 40; x++) T.px(x, yb - 68, Ir[3]); for (let y = yb - 68; y < yb - 54; y++) T.px(cx + 39, y, Ir[3]); for (let x = cx + 36; x < cx + 44; x++) T.px(x, yb - 54, Ir[2]);
+  for (let y = yb - 42; y < yb - 32; y++) for (let x = cx - 12; x < cx; x++) T.px(x, y, at(Wd, 2 + (x === cx - 12 ? -0.8 : x === cx - 1 ? 0.7 : 0) + ((y - yb) % 5 === 0 ? -0.8 : 0))); for (const y of [yb - 40, yb - 34]) for (let x = cx - 13; x < cx + 1; x++) T.px(x, y, Ir[2]);
+  roof(T, cx, yb - 84, 40, 20, { kind: 'shingle', ov: 5, seed: 2 }); foot(T, cx - 64, cx + 68, yb + 8, { h: 6 }); tufts(T, cx - 60, cx + 64, yb + 8, 6); });
 
 // 24: the charnel pit: a spoil heap, a hand cart (bed 30, wheels 30) tipped up with its shrouded load, a spade, loose bones
 export const charnelCart = () => mk(300, 130, (T, W, H) => { const yb = H - 8, S = new Shape(W, H, false);
@@ -35,7 +35,8 @@ export const charnelCart = () => mk(300, 130, (T, W, H) => { const yb = H - 8, S
   for (let x = cx0; x < cx1; x++) { const y = cy(x); for (let j = 0; j < 9; j++) { const lx = (x - cx0) % 14; T.px(x, y + j, at(Wd, 2.3 + (j === 0 ? 1.2 : j > 6 ? -1.2 : 0) + (lx === 0 ? -1 : 0))); } for (const k of [0, 1]) T.px(x, y - 6 - k * 0, Wd[1]); }
   for (const x of [cx0 + 2, cx1 - 6]) for (let y = cy(x) - 18; y < cy(x); y++) for (let i = 0; i < 4; i++) T.px(x + i, y, at(Wd, i === 0 ? 1.4 : 2.6));
   beam(T, cx1 - 2, cy(cx1) + 3, cx1 + 34, yb - 2, 6, 2.1);
-  for (let k = 0; k < 3; k++) { const bx = cx0 + 14 + k * 22, by = cy(bx) - 10; for (let x = 0; x < 34; x++) for (let j = 0; j < 14; j++) { const r = Math.abs(j - 6.5) / 7, e = x < 3 ? 3 - x : x > 30 ? x - 30 : 0; if (r * r + (e / 3) ** 2 > 1) continue; T.px(bx - 8 + x - (k % 2) * 4, by - j + 6 + (x * 0.06 | 0) - k * 3, at(Wx, 0.6 + (j < 4 ? 0.9 : j > 10 ? -0.5 : 0.3) + (x > 24 ? 0.3 : 0))); } }
+  for (let k = 0; k < 2; k++) { const bx = cx0 + 8 + k * 6, by = cy(bx) - 8 - k * 11, L = 84; for (let x = 0; x < L; x++) { const t = x / L, hw = t < 0.12 ? 3 + t * 40 : t < 0.3 ? 8.5 - (t - 0.12) * 8 : 7 - (t - 0.3) * 7 + (t > 0.55 && t < 0.8 ? 0.8 : 0) - (t > 0.9 ? (t - 0.9) * 40 : 0); for (let j = -Math.round(hw); j <= Math.round(hw); j++) { const yy = by + j + Math.round(x * 0.1), top = j < -hw + 2.2, bot = j > hw - 2; let c = at(Wx, 0.5 + (top ? 0.9 : bot ? -0.5 : 0.2)); if (x % 17 === 12 || (t > 0.1 && t < 0.14)) c = at(Ea, 3.4); if (x < 2 || x > L - 3) c = Wx[0]; T.px(bx + x, yy, c); } }
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (Math.hypot(i - 1.5, j - 1.5) < 2.2) T.px(bx - 3 + i, by + j - 2, Wx[1]); }
   wheelDisc(T, cx0 + 46, yb - 14, 15, { rim: 3, spokes: 8, hub: 3, rot: 0.5 });
   for (const [x, y, L] of [[18, 6, 12], [138, 3, 10], [250, 3, 9], [60, 4, 8]]) { for (let i = 0; i < L; i++) T.px(x + i, yb - y, Wx[i < 2 || i > L - 3 ? 1 : 0]); T.px(x, yb - y - 1, Wx[1]); T.px(x + L - 1, yb - y + 1, Wx[1]); }
   foot(T, 0, 290, yb + 8, { h: 5 }); tufts(T, 6, 284, yb + 8, 4); });
@@ -77,7 +78,7 @@ export const giantStump = () => mk(260, 190, (T, W, H) => { const yb = H - 8, cx
 
 // 28: the road's last waystone: a carved pillar 100 tall with an arrow and roots cut in it, an iron arm and lamp
 export const waystoneLamp = () => mk(170, 190, (T, W, H) => { const yb = H - 8, cx = 70, S = new Shape(W, H, false);
-  S.poly([[cx - 20, yb], [cx - 17, yb - 70], [cx - 14, yb - 98], [cx - 4, yb - 106], [cx + 8, yb - 102], [cx + 15, yb - 90], [cx + 18, yb - 40], [cx + 22, yb]], 5); S.paint(T, PALS, { rim: 2, seed: 8 }); moss(T, S, 0.66, [5], 3); lichen(T, S, 0.8, [5], 2);
+  S.poly([[cx - 15, yb], [cx - 13, yb - 70], [cx - 11, yb - 98], [cx - 3, yb - 106], [cx + 6, yb - 102], [cx + 12, yb - 90], [cx + 14, yb - 40], [cx + 16, yb]], 5); S.paint(T, PALS, { rim: 2, seed: 8 }); moss(T, S, 0.66, [5], 3); lichen(T, S, 0.8, [5], 2);
   for (let i = 0; i < 26; i++) { T.px(cx - 2 + (i < 18 ? 0 : (i - 18)), yb - 84 + i, St[1]); T.px(cx - 1 + (i < 18 ? 0 : (i - 18)), yb - 84 + i, St[1]); } for (let i = 0; i < 8; i++) { T.px(cx - 2 - i, yb - 74 + i, St[1]); T.px(cx - 1 + i, yb - 74 + i, St[1]); }
   for (let i = 0; i < 14; i++) { T.px(cx - 8 + (i % 4), yb - 40 + i, St[1]); T.px(cx + 6 - (i % 3), yb - 40 + i, St[1]); }
   for (let y = yb - 120; y < yb; y++) for (let i = 0; i < 5; i++) T.px(cx + 24 + i, y, at(Ir, i === 0 ? 1.4 : i === 4 ? 3.6 : 2.4)); for (let x = cx + 24; x < cx + 50; x++) for (let j = 0; j < 4; j++) T.px(x, yb - 124 + j + Math.round((x - cx - 24) * 0.05), at(Ir, j === 0 ? 3.6 : 2));
