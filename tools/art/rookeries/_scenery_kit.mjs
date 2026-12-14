@@ -79,7 +79,7 @@ export function crate(img, x, yb, w, h, o = {}) { const R = o.R || SV, b = o.b ?
   rimOn(img, x, y, w, h, R === SV ? SV : R, true, true); }
 // a sack of coarse linen: neck, belly, folds, a rope tie; x left, yb floor
 export function sack(img, x, yb, w, h, o = {}) { const R = o.R || GM, b = o.b ?? 1, y0 = yb - h, cx = x + w / 2, tie = Math.round(h * 0.16);
-  for (let j = 0; j < h; j++) { const v = j / h, hw = (w / 2) * (v < 0.1 ? 0.45 : v < 0.2 ? 0.6 : 0.74 + 0.26 * Math.sin(Math.min(1, (v - 0.2) / 0.3) * Math.PI / 2)) * (v > 0.9 ? 0.86 : 1), xa = Math.round(cx - hw), xb = Math.round(cx + hw);
+  for (let j = 0; j < h; j++) { const v = j / h, hw = (w / 2) * (v < 0.1 ? 0.6 : v < 0.2 ? 0.74 : 0.84 + 0.16 * Math.sin(Math.min(1, (v - 0.2) / 0.3) * Math.PI / 2)) * (v > 0.9 ? 0.86 : 1), xa = Math.round(cx - hw), xb = Math.round(cx + hw);
     for (let X = xa; X < xb; X++) { const u = (X - xa + 0.5) / (xb - xa); let t = b + cylTone(u) * 0.8; if (j > tie + 2 && ((X + (j >> 2) * 3) % 9 === 0) && j % 8 < 5) t -= 1; if (j === 0 || (j === h - 1)) t -= 0; img.px(X, y0 + j, idx(R, Math.round(t))); } }
   for (let X = Math.round(cx - w * 0.2); X < Math.round(cx + w * 0.2); X++) img.px(X, y0 + tie, idx(RG, 2 + (X > cx ? 1 : 0))); }
 // a wicker basket / round pail body, tapered
@@ -107,7 +107,7 @@ export function stoneBlock(img, x, yb, w, h, b = 3) { for (let j = 0; j < h; j++
 // moss in 2 to 4 px runs
 export function moss(img, x, y, w, n = 3, s = 1) { for (let k = 0; k < n; k++) { const mx = x + Math.floor(H(k, s, 7) * Math.max(1, w - 4)), rw = 2 + Math.floor(H(k, s, 8) * 3); for (let i = 0; i < rw; i++) { if (img.a(mx + i, y)) img.px(mx + i, y, GR[2 + (i % 2)]); if (img.a(mx + i, y + 1) && i < rw - 1) img.px(mx + i, y + 1, LF[3]); } } }
 // a small dim lit pane (rushlight): a dark recess with a dim warm core; returns its flame point
-export function litPane(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = Math.hypot((i - (w - 1) / 2) / (w / 2), (j - (h - 1) / 2) / (h / 2)); img.px(x + i, y + j, d < 0.26 ? FL[1] : d < 0.8 ? FL[0] : HL[1]); } return [x + (w >> 1), y + (h >> 1)]; }
+export function litPane(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = Math.hypot((i - (w - 1) / 2) / (w / 2), (j - (h - 1) / 2) / (h / 2)); img.px(x + i, y + j, d < 0.16 ? FL[1] : d < 0.42 ? FL[0] : d < 0.85 ? HL[3] : HL[2]); } return [x + (w >> 1), y + (h >> 1)]; }
 // a window opening w x h: frame boards round it, a pane of rag/paper or dark
 export function windowFrame(img, x, y, w, h, o = {}) { box(img, x - 3, y - 3, w + 6, h + 6, SV, 3, { hi: 1 }); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, o.dark ? DP[1] : DP[2]); box(img, x - 3, y + h, w + 6, 3, SV, 4, { hi: 2 }); }
 // a rung ladder, vertical with stepped lean: x left, yb foot, h tall, w between rails; lean = px shift over the height

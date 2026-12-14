@@ -43,7 +43,7 @@ const lampChain = () => mk(30, 72, (img) => {
   // a hooded lantern on 40 px of chain from a beam: ring plate, chain, a round-shouldered iron hood, glass panes with a dim rush flame
   box(img, 6, 0, 18, 5, SV, 3, { hi: 1 }); bar(img, 13, 5, 4, 3, 3); chainV(img, 15, 8, 40, I);
   box(img, 8, 40, 14, 4, I, 3, { hi: 2 }); box(img, 10, 38, 10, 3, I, 4, { hi: 1 }); img.px(15, 37, I[4]); img.px(14, 37, I[3]);
-  for (let j = 0; j < 16; j++) for (let i = 0; i < 12; i++) img.px(9 + i, 44 + j, i < 1 || i > 10 ? I[2 + (i > 5 ? 1 : 0)] : j > 12 ? I[1] : i < 3 ? HL[1] : i > 8 ? HL[2] : FL[(j > 6 && j < 10 && i > 4 && i < 7) ? 1 : 0]);
+  for (let j = 0; j < 16; j++) for (let i = 0; i < 12; i++) img.px(9 + i, 44 + j, i < 1 || i > 10 ? I[2 + (i > 5 ? 1 : 0)] : j > 12 ? I[1] : i < 3 ? HL[1] : i > 8 ? HL[2] : ((j > 6 && j < 10 && i > 4 && i < 7) ? FL[1] : (j > 3 && j < 13 && i > 2 && i < 8) ? FL[0] : HL[3]));
   box(img, 8, 60, 14, 3, I, 3, { hi: 1 }); bar(img, 14, 63, 2, 2, 3);
   return [[15, 51]];
 });

@@ -66,8 +66,8 @@ export function wall(T, x0, y0, x1, y1, o = {}) {
     let y = y0; let r = 0; while (y < y1) { const ch = 8 + Math.floor(hash(r, sd, 1) * 5), ye = Math.min(y1, y + ch); let x = x0; let s = 0; while (x < x1) { const cw = 10 + Math.floor(hash(r, s, sd + 2) * 12), xe = Math.min(x1, x + cw), q = hash(r, s, sd + 6), t = q < 0.3 ? 1 : q < 0.75 ? 2 : 3;
         for (let yy = y; yy < ye; yy++) for (let xx = x; xx < xe; xx++) P(xx, yy, xx === x || yy === ye - 1 ? F[0] : yy === y ? F[Math.min(3, t + 1)] : F[t]); x = xe; s++; } y = ye; r++; }
   } else if (k === 'shingle') {
-    for (let r = 0, y = y0; y < y1; r++, y += 7) { const off = (r % 2) * 5; for (let x = x0 - off; x < x1; x += 10) { const t = 1 + Math.floor(hash(x >> 1, r, sd) * 3), mossy = F[3] === Gr[2] ? 0 : hash(x, r, sd + 1) < 0.18;
-      for (let yy = 0; yy < 7; yy++) for (let xx = 0; xx < 10; xx++) { const bx = x + xx; if (bx < x0 || bx >= x1) continue; const rnd = yy >= 5 && (xx < 1 || xx > 8) ? 1 : 0; P(bx, y + yy, xx === 0 || yy === 6 ? F[0] : mossy && yy < 3 && xx > 1 && xx < 8 ? Gr[1] : yy === 0 ? F[Math.min(3, t + 1)] : rnd ? F[0] : F[t]); } } }
+    for (let r = 0, y = y0; y < y1; r++, y += 6) { let x = x0 - Math.floor(hash(r, sd, 8) * 9), s = 0; while (x < x1) { const sw = 8 + Math.floor(hash(r, s, sd + 1) * 4), t = 1 + Math.floor(hash(r, s, sd) * 3), moss = hash(r, s, sd + 2) < 0.16;
+        for (let yy = 0; yy < 6; yy++) for (let xx = 0; xx < sw; xx++) { const bx = x + xx; if (bx < x0 || bx >= x1) continue; P(bx, y + yy, xx === 0 || yy === 5 ? F[0] : moss && yy >= 1 && yy < 4 && xx > 1 && xx < sw - 2 ? Gr[1] : yy === 0 ? F[Math.min(3, t + 1)] : F[t]); } x += sw; s++; } }
   } else if (k === 'tin') {
     R(x0, y0, w, h, F[2]); for (let x = x0; x < x1; x++) { const q = (x - x0) % 6; for (let y = y0; y < y1; y++) P(x, y, q === 0 ? F[3] : q === 1 || q === 2 ? F[2] : q === 5 ? F[1] : F[2]); }
     for (let n = 0; n < Math.floor(w * h / 400); n++) { const sx = x0 + Math.floor(hash(n, sd, 41) * (w - 6)), sy = y0 + Math.floor(hash(n, sd, 42) * (h - 4)); R(sx, sy, 3 + (n % 3), 2, Wd[1]); R(sx + 1, sy + 1, 2, 2, Ea[3]); }

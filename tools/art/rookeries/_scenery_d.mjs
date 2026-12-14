@@ -81,7 +81,7 @@ const lampBracket = () => mk(36, 44, (img) => {
   bar(img, 2, 4, 4, 30, 3); box(img, 1, 3, 6, 3, I, 3, { hi: 1 }); box(img, 1, 32, 6, 3, I, 3, { hi: 1 });
   bar(img, 5, 5, 22, 3, 3); rod(img, 5, 24, 18, 8, I, 3, 2); arc(img, 24, 8, 3, 3, Math.PI * 1.5, Math.PI * 2.5, I[4], null);
   const lx = 24; bar(img, lx - 1, 10, 3, 3, 3); box(img, lx - 5, 13, 11, 3, I, 3, { hi: 2 });
-  for (let j = 0; j < 14; j++) for (let i = 0; i < 9; i++) img.px(lx - 4 + i, 16 + j, i === 0 || i === 8 ? I[2] : j < 2 || j > 11 ? I[1] : (i < 3 || i > 5) ? HL[1 + (i > 5 ? 1 : 0)] : FL[(j > 6 && j < 9 && i > 3 && i < 5) ? 1 : 0]);
+  for (let j = 0; j < 14; j++) for (let i = 0; i < 9; i++) img.px(lx - 4 + i, 16 + j, i === 0 || i === 8 ? I[2] : j < 2 || j > 11 ? I[1] : (i < 3 || i > 5) ? HL[1 + (i > 5 ? 1 : 0)] : ((j > 6 && j < 9 && i > 3 && i < 5) ? FL[1] : (j > 3 && j < 11 && i > 2 && i < 6) ? FL[0] : HL[3]));
   box(img, lx - 5, 30, 11, 2, I, 3, { hi: 1 }); img.px(lx, 32, I[3]);
   return [[lx, 22]];
 });
