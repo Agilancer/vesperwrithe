@@ -35,7 +35,7 @@ function wallLantern() {
 function windowGlow() {
   const img = new Img(24, 34);
   for (let y = 0; y < 34; y++) for (let x = 0; x < 24; x++) { const gx = x % 6, gy = y % 7; if (gx === 5 || gy === 6) { img.px(x, y, IR[2]); continue; }
-    const d = Math.hypot((x - 12) / 12, (y - 22) / 18); img.px(x, y, d < 0.35 ? GD[5] : d < 0.62 ? FL[4] : d < 0.92 ? FL[3] : FL[2]); }
+    const d = Math.hypot((x - 12) / 12, (y - 22) / 18); img.px(x, y, d < 0.35 ? FL[3] : d < 0.62 ? FL[3] : d < 0.92 ? FL[2] : FL[1]); }
   rc(img, 17, 0, 2, 34, IR[3]); vl(img, 18, 0, 34, IR[4]);
   // inside: a shelf, a jug and a candle on it
   rc(img, 2, 28, 20, 2, WD[1]); hl(img, 2, 28, 20, WD[2]);
