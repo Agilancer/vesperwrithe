@@ -10,7 +10,7 @@ import { mk, item, box, cylV, cylH, bar, rod, rim, bricks, heap, rust, soot, sac
 
 const ash = [BK[1], BK[2], BK[3], BK[4], ST[3], ST[4]];
 
-const ashBarrow = () => mk(70, 40, (img) => {
+export const ashBarrow = () => mk(70, 40, (img) => {
   // a deep box, straight-sided, a big iron-tyred wheel under its middle, two legs behind, handles out to the right
   heap(img, 16, 14, 32, 10, ash, 2, { cs: 5, seed: 71, softTop: true });
   oak(img, 10, 12, 44, 15, 3, { bw: 5, seed: 9 }); for (let j = 0; j < 15; j++) { img.px(10, 12 + j, WD[1]); img.px(53, 12 + j, WD[2]); } for (let i = 0; i < 44; i++) { img.px(10 + i, 12, WD[5]); img.px(10 + i, 26, WD[1]); }
@@ -20,7 +20,7 @@ const ashBarrow = () => mk(70, 40, (img) => {
   rod(img, 48, 27, 46, 39, WD, 2, 3); rod(img, 60, 17, 60, 39, WD, 2, 3); box(img, 44, 38, 20, 2, I, 2);
   rust(img, 22, 14, 6); return []; });
 
-const ashSacks = () => mk(60, 38, (img) => {
+export const ashSacks = () => mk(60, 38, (img) => {
   drift(img, 2, 38, 56, 6, { peak: 0.55 });
   sack(img, 14, 36, 20, 24, BK, 3); sack(img, 34, 36, 20, 23, BK, 3, { tie: BK[1] });
   // one sack lying down on its side, bulging mouth to the right
@@ -76,7 +76,7 @@ const burntFurniture = () => mk(64, 42, (img) => {
   for (let i = 30; i < 58; i += 7) img.px(i, 20, BK[4]); for (let j = 32; j < 36; j++) img.px(32, j, BK[0]);
   return []; });
 
-const lampPost = () => mk(34, 110, (img) => {
+export const lampPost = () => mk(34, 110, (img) => {
   // cast iron: a fluted shaft on a stepped foot, ladder pegs, a scroll arm and a caged lantern whose flame stands at about 92
   box(img, 7, 104, 20, 6, I, 2, { hi: 1 }); box(img, 10, 98, 14, 6, I, 3, { hi: 1 });
   cylV(img, 14, 9, 6, 90, I, 3); for (const x of [16, 18]) for (let j = 14; j < 98; j++) if (j % 14 < 11) img.px(x, j, I[x === 16 ? 2 : 4]);

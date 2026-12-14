@@ -84,7 +84,7 @@ const ashPailScoop = () => mk(34, 34, (img) => {
   for (let t = 0; t < 26; t++) { img.px(23 + Math.round(t * 5 / 26), 28 - t, WD[3]); img.px(24 + Math.round(t * 5 / 26), 28 - t, WD[4]); }
   return []; });
 
-const cokeBasket = () => mk(24, 22, (img) => {
+export const cokeBasket = () => mk(24, 22, (img) => {
   for (let j = 0; j < 14; j++) { const hw = 10 - j * 0.12, x0 = Math.round(12 - hw), x1 = Math.round(12 + hw); for (let X = x0; X < x1; X++) { const u = (X - x0) / (x1 - x0); img.px(X, 8 + j, WD[cl(2 + (Math.floor((j + (X >> 2)) / 2) % 2) + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) - (j > 11 ? 1 : 0), 0, 5)]); } }
   for (let X = 1; X < 23; X++) { img.px(X, 8, I[X > 12 ? 4 : 3]); img.px(X, 9, I[X > 12 ? 3 : 1]); } heap(img, 3, 8, 18, 7, COKE, 2, { cs: 3, seed: 2 }); return []; });
 

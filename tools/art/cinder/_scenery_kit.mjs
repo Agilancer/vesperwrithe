@@ -60,7 +60,7 @@ export function corrug(img, x, y, w, h, o = {}) { const sw = o.sw ?? 6, b = o.b 
 // rust: runs of 2 to 3 px down a face (only over iron, drawn over existing pixels)
 export function rust(img, x, y, len, w = 2) { for (let j = 0; j < len; j++) for (let i = 0; i < w; i++) { const X = x + i + (j > len * 0.55 ? 1 : 0), Y = y + j; if (img.a(X, Y)) img.px(X, Y, j % 5 === 4 ? EA[4] : (i === 0 ? WD[2] : EA[5])); } }
 // soot: a darker streak (deep) over existing pixels
-export function soot(img, x, y, w, h, c = DP[1]) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (img.a(x + i, y + j) && (i + j) % 5 !== 4) img.px(x + i, y + j, c); }
+export function soot(img, x, y, w, h, c = DP[1]) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (img.a(x + i, y + j) && H((x + i) >> 1, (y + j) >> 1, 77) > 0.42 + 0.3 * (j / h)) img.px(x + i, y + j, c); }
 // a heap of lumps: Voronoi cells of size cs, profile prof(u) -> 0..1 height. R/b the ramp and base tone; o.glaze puts glazed lumps in deep violet; o.rimc moon tops
 export function heap(img, x, yb, w, h, R, b, o = {}) { const cs = o.cs ?? 5, seed = o.seed ?? 1, prof = o.prof || ((u) => Math.pow(Math.sin(u * Math.PI), 0.75));
   const cell = (px, py) => { const gx = Math.floor(px / cs), gy = Math.floor(py / cs); let d1 = 9, d2 = 9, bx = 0, by = 0, bh = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const cx = gx + a, cy = gy + c, ox = (cx + H(cx, cy, seed)) * cs, oy = (cy + H(cx, cy, seed + 1)) * cs, d = Math.hypot(px - ox, py - oy) / cs; if (d < d1) { d2 = d1; d1 = d; bx = ox; by = oy; bh = H(cx, cy, seed + 2); } else if (d < d2) d2 = d; } return { d1, d2, bx, by, bh }; };
@@ -138,3 +138,7 @@ export function ladle(img, x, y, len, o = {}) { for (let j = 0; j < len; j++) { 
 export function water(img, x, y, w, h = 3, seed = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, WT[j === 0 ? 2 : 1]); for (let s = 0; s < w - 8; s += 14) { const sx = x + 3 + s + Math.floor(H(s, 1, seed) * 5); for (let i = 0; i < 5; i++) img.px(sx + i, y, MS[i === 2 ? 2 : 1]); img.px(sx + 1, y + 1, WT[2]); } }
 // a small stacked clinker brick pile: n bricks per row
 export function brickPile(img, x, yb, w, rows, seed = 1) { for (let r = 0; r < rows; r++) { const off = (r % 2) * 3, y = yb - (r + 1) * 4; for (let xx = x + off; xx + 8 <= x + w; xx += 9) { const hh = H(xx, r, seed); for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) img.px(xx + i, y + j, EA[cl(2 + (hh > 0.6 ? 1 : hh < 0.3 ? -1 : 0) + (j === 0 ? 1 : 0) - (i === 0 ? 0 : 0), 0, 5)]); for (let j = 0; j < 4; j++) img.px(xx + 8, y + j, BK[2]); } } }
+
+// step the tone of every opaque pixel in a rect down (d > 0) or up (d < 0) its own ramp: a hard band of smoke or of moon, never noise
+const RAMPS = [EA, BK, I, WD, DP, ST, HL, CP], LOOK = new Map(); for (const R of RAMPS) R.forEach((c, i) => { if (!LOOK.has(c)) LOOK.set(c, [R, i]); });
+export function shade(img, x, y, w, h, d = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!img.a(x + i, y + j)) continue; const e = LOOK.get(img.get(x + i, y + j)); if (e) img.px(x + i, y + j, idx(e[0], e[1] - d)); } }

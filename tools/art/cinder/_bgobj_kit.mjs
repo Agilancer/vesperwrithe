@@ -39,7 +39,7 @@ export function brick(T, x0, y0, x1, y1, o = {}) {
       if (vnoise(x / 4, y / 38, sd + 5) > 0.74) t -= 0.8;
       let c;
       if (ry === 0 || (lx === 0 && ry > 0)) c = vnoise(x / 6, y / 9, sd + 2) > 0.66 ? Bk[2] : (o.mort ?? Bk[3]);
-      else if (hv > 0.955 && lx >= 4 && lx < 8 && ry >= 2 && ry < 4 && bwr >= 12) c = Dp[3];
+      else if (hv > 0.955 && lx >= 4 && lx < 8 && ry >= 2 && ry < 4 && bwr >= 12) c = Dp[2];
       else c = at(F, cl(Math.round(t), lo, hi));
       T.px(x, y, c); } } }
 // slag blocks: cast blocks 22 x 11 of one iron family, glazed faces, lit tops
@@ -56,7 +56,7 @@ export function boards(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1;
       T.px(x, y, at(o.R ?? Bk, t)); } } }
 // corrugated sheet iron, ribs every 5, rust in 4 px groups
 export function plate(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const lx = (x - x0) % 5; let t = lx === 0 ? 1 : lx === 1 ? 2.3 : lx === 2 ? 2.7 : lx === 3 ? 2 : 1.4; t += (o.t ?? 0);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const lx = (((x - (o.ox ?? x0)) % 5) + 5) % 5; let t = lx === 0 ? 1 : lx === 1 ? 2.3 : lx === 2 ? 2.7 : lx === 3 ? 2 : 1.4; t += (o.t ?? 0);
     if (vnoise(x / 3, y / 8, sd) > 0.76) { T.px(x, y, at(Wd, 1.5 + (lx > 1 ? 1 : 0))); continue; } T.px(x, y, at(Ir, t)); } }
 export function slab(T, x0, y0, x1, y1, t = 2, R = Ir, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let v = t; if (y === y0 && !o.flat) v += 1; else if (y === y1 - 1) v -= 1; if (x === x1 - 1 && !o.flat) v += 0.5; T.px(x, y, at(R, v)); } }
 // a charred beam run (horizontal when w > h) with split checks
@@ -89,7 +89,7 @@ export function door(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, ki
     for (const sg of [-1, 1]) { const xa = sg < 0 ? ox0 - lw - sdp : ox1 + lw; brick(T, xa, yb - sh, xa + sdp, yb, { ref: yb, seed: sd + 9, fam: Ea, base: 3.2, ch: 5, bw: 11, hi: 4, lo: 2 }); T.hline(xa, xa + sdp - 1, yb - sh, St[3]); T.hline(xa, xa + sdp - 1, yb - sh + 1, Bk[4]); T.vline(xa + sdp - 1, yb - sh + 1, yb - 1, Cd[3]); } } }
 // a window: brick head, sill, `kind` of fill: dark | bars | half (half-bricked, a slit above) | slit | lit (dim ember pane, two warm values, mullions). (cx, y0) = centre x, top of the opening
 export function win(T, cx, y0, w = 26, h = 34, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y1 = y0 + h, kind = o.kind ?? 'bars', F = o.fam ?? Ea;
-  if (o.soot) for (let y = y0 - 20; y < y0; y++) { const sp = Math.round((y0 - y) * 0.45); for (let x = x0 - sp; x < x1 + sp; x++) if (T.a(x, y)) T.px(x, y, lit(T.get(x, y), -1)); }
+  if (o.soot) for (let y = y0 - 14; y < y0; y++) { const sp = Math.round((y0 - y) * 0.3); for (let x = x0 - sp; x < x1 + sp; x++) if (T.a(x, y)) T.px(x, y, lit(T.get(x, y), -1)); }
   for (let y = y0 - 5; y < y0; y++) for (let x = x0 - 3; x < x1 + 3; x++) T.px(x, y, y === y0 - 5 ? St[3] : y === y0 - 1 ? Bk[2] : ((x - x0) % 5 === 0 ? Bk[3] : at(Ea, 3.2)));
   for (let y = y1; y < y1 + 3; y++) for (let x = x0 - 2; x < x1 + 2; x++) T.px(x, y, y === y1 ? at(Ir, 3) : at(Ir, 1.4));
   for (let y = y0; y < y1; y++) { T.px(x0 - 1, y, Bk[2]); T.px(x1, y, y > y0 ? Cd[3] : St[3]); }
@@ -104,7 +104,7 @@ export function win(T, cx, y0, w = 26, h = 34, o = {}) { const x0 = Math.round(c
 // the furnace mouth: an arch-headed opening (36..48 wide, 40..52 tall) in a firebrick ring, the inside DARK red-brown (the glow is the game's `flames` point), a low apron slab at the foot
 export function mouth(T, cx, yb, w = 40, h = 46, o = {}) { const hw = w / 2, ring = 5, spring = yb - (h - hw), ox0 = Math.round(cx - hw);
   for (let y = yb - h - ring; y < yb; y++) for (let x = ox0 - ring; x < ox0 + w + ring; x++) { const dx = x + 0.5 - cx, dy = spring - y, r = Math.hypot(dx, dy); const inArch = dy > 0 ? r <= hw : Math.abs(dx) <= hw, outer = dy > 0 ? r <= hw + ring : Math.abs(dx) <= hw + ring; if (!outer) continue;
-    if (inArch) { const q = (yb - y) / h; T.px(x, y, at(Cp, 0.1 + (1 - q) * 0.3 + (o.lit ? Math.max(0, q < 0.35 ? (0.35 - q) * 2.6 : 0) : 0))); }
+    if (inArch) { const q = (yb - y) / h; T.px(x, y, q > 0.5 ? at(Ea, 0.7 + (q - 0.5) * 0.4) : at(Cp, 0 + (1 - q * 2) * 0.35 + (o.lit ? Math.max(0, q < 0.3 ? (0.3 - q) * 3 : 0) : 0))); }
     else { const ang = Math.atan2(dy, dx), seam = dy > 0 && Math.abs(ang * 7 / Math.PI - Math.round(ang * 7 / Math.PI)) < 0.07; T.px(x, y, dy > 0 && r > hw + ring - 1 ? (dx > 0 ? Cd[3] : Bk[2]) : seam ? Bk[2] : at(Hl, 2.6 + (dx > hw * 0.4 ? 0.7 : 0) + (hash(Math.floor(x / 5), Math.floor(y / 5), 7) > 0.8 ? 0.6 : 0))); } }
   if (o.lit) { for (let k = 0; k < 4; k++) { const ex = Math.round(cx - hw * 0.5 + hash(k, 1, o.seed ?? 3) * hw), ey = yb - 4 - Math.floor(hash(k, 2, o.seed ?? 3) * 8); T.rect(ex, ey, 3, 2, at(Fl, hash(k, 3, o.seed ?? 3) > 0.5 ? 1 : 0)); } T.flames.push([Math.round(cx), yb - 12]); }
   slab(T, ox0 - ring - 2, yb - 3, ox0 + w + ring + 2, yb, 2.4, Ir, { flat: false }); }
@@ -139,10 +139,10 @@ export function eave(T, x0, x1, y, h = 5, o = {}) { for (let yy = y; yy < y + h;
 // a flat sheet-iron lean-to canopy: its LOWEST edge at yBot, depth `h`, held by two posts down to the floor yb (and braces)
 export function lean(T, x0, x1, yBot, h, yb, o = {}) { plate(T, x0, yBot - h, x1, yBot, { seed: o.seed ?? 4 }); T.hline(x0, x1 - 1, yBot - h, St[3]); T.hline(x0, x1 - 1, yBot - 1, Dp[0]);
   for (const px of o.posts ?? [x0 + 3, x1 - 7]) { beam(T, px, yBot, px + 5, yb, { seed: px, R: Bk }); for (let i = 0; i < 7; i++) T.rect(px - i - 1 + (px > (x0 + x1) / 2 ? 7 + 2 * i : 0), yBot + i, 1, 1, Bk[2]); } }
-export function ash(T, x0, x1, yb, h, sd = 1) { for (let x = x0; x < x1; x++) { const q = (x - x0) / (x1 - x0), prof = Math.sin(q * Math.PI), step = Math.round(h * Math.pow(prof, 0.8) * (0.8 + 0.2 * vnoise(x / 9, 0, sd)) / 2) * 2; for (let y = yb - step; y < yb; y++) T.px(x, y, y === yb - step ? Bk[4] : y < yb - step + 3 ? Bk[3] : at(Bk, 2.4 - (y - (yb - step)) * 0.05)); } }
+export function ash(T, x0, x1, yb, h, sd = 1) { const skip = (x) => (T.doors || []).some((d) => x >= d.x0 - 22 && x < d.x1 + 22); for (let x = x0; x < x1; x++) { if (skip(x)) continue; const q = (x - x0) / (x1 - x0), prof = Math.sin(q * Math.PI), step = Math.round(h * Math.pow(prof, 0.8) * (0.8 + 0.2 * vnoise(x / 9, 0, sd)) / 2) * 2; for (let y = yb - step; y < yb; y++) T.px(x, y, y === yb - step ? Bk[4] : y < yb - step + 3 ? Bk[3] : at(Bk, 2.4 - (y - (yb - step)) * 0.05)); } }
 // a heap of lumps: coal/clinker (Ea/Dp), slag (Ir with a glazed fleck) or ash; profile noisy, lumps in 3..5 px groups
 export function heap(T, cx, yb, w, h, o = {}) { const sd = o.seed ?? 1, kind = o.kind ?? 'coal';
-  for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) { const q = (x - (cx - w / 2)) / w, prof = Math.pow(Math.sin(q * Math.PI), 0.85), hh = Math.round(h * prof * (0.86 + 0.14 * vnoise(x / 5, 0, sd))); for (let y = yb - hh; y < yb; y++) { const cell = hash(Math.floor(x / 4), Math.floor(y / 4), sd); let c;
+  for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) { const q = (x - (cx - w / 2)) / w, prof = Math.pow(Math.sin(q * Math.PI), 0.85), hh = Math.round(h * prof * (0.86 + 0.14 * vnoise(x / 5, 0, sd))); for (let y = yb - hh; y < yb; y++) { const cell = hash(Math.floor((x + (Math.floor(y / 3) & 1) * 2) / 5), Math.floor(y / 3), sd); let c;
       if (kind === 'coal') c = at(Ea, 0.6 + cell * 1.7 + (y < yb - hh + 3 ? 1.1 : 0) + (x > cx + w * 0.2 ? 0.5 : 0)); else if (kind === 'slag') c = cell > 0.82 ? at(Dp, 3.1) : at(Ir, 1.2 + cell * 1.4 + (y < yb - hh + 3 ? 1 : 0) + (x > cx + w * 0.2 ? 0.4 : 0)); else c = at(Bk, 1.8 + cell * 1.2 + (y < yb - hh + 3 ? 1.2 : 0));
       if (y === yb - hh && x > cx) c = St[3]; T.px(x, y, c); } } }
 // ---- hanging things and small iron ---------------------------------------------------------------------------------------------------------------------------

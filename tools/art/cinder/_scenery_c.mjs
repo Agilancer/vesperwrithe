@@ -81,7 +81,7 @@ const toolLean = () => mk(56, 62, (img) => {
   rust(img, 41, 48, 5);
   return []; });
 
-const handPump = () => mk(52, 54, (img) => {
+export const handPump = () => mk(52, 54, (img) => {
   // plinth, column, head with a spout, lever
   bricks(img, 18, 32, 20, 22, { ch: 5, bw: 10, seed: 9 }); box(img, 16, 30, 24, 3, I, 3, { hi: 1 });
   cylV(img, 24, 10, 7, 20, I, 3); bar(img, 23, 22, 9, 2, 4);

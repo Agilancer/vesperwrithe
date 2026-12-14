@@ -21,7 +21,7 @@ export const chandleryGable = strip(256, { top: 0.9, bot: 4.0, moon: [440, 52, 9
   ruin(B, 14, 128, yb, { seed: 3, wins: [[44, 'dark', 0], [96, 'bars', 0], [44, 'dark', 1], [96, 'half', 1]], door: { cx: 70, kind: 'timber' }, holes: [[30, yb - 150, 36, 40]], rafters: 38 });
   ruin(B, 162, 262, yb, { seed: 7, h: 150, rag: 10, wins: [[196, 'bars', 0], [228, 'dark', 1]], holes: [[200, yb - 140, 28, 30]] });
   ruin(B, 300, 470, yb, { seed: 9, wins: [[338, 'bars', 0], [440, 'half', 0], [338, 'dark', 1], [386, 'dark', 1], [434, 'half', 1]], door: { cx: 392, kind: 'arch' }, holes: [[404, yb - 160, 40, 46]], rafters: 46 });
-  for (const [ex, ey] of [[60, 20], [370, 12]]) B.L.push((T) => { T.rect(ex, yb - ey, 3, 2, at(Fl, 0)); T.rect(ex + 5, yb - ey + 1, 2, 2, at(Wd, 2)); }); K.ash(B, 0, W, yb + 2, 9, 5); });
+  for (const [ex, ey] of [[26, 14], [318, 12]]) B.L.push((T) => { T.rect(ex, yb - ey, 3, 2, at(Fl, 0)); T.rect(ex + 5, yb - ey + 1, 2, 2, at(Wd, 2)); }); K.ash(B, 0, W, yb + 2, 9, 5); });
 
 // 10: a bridge of flues between two stacks: the stacks stand on brick piers either side of an arch, a flat iron flue duct on a trestle spans them with a hooded pipe run over it
 export const flueBridge = strip(240, { top: 0.9, bot: 4.1, smoke: [[64, 20, 2]], moon: [270, 40, 8] }, { t: 0.42 }, (B, H) => { const yb = H - 2;
@@ -50,7 +50,7 @@ export const smokeBands = strip(184, { top: 0.6, bot: 3.6, moon: [380, 66, 12] }
 // 13: a rank of tall kiln-stacks: six brick stacks of unequal girth with iron hoops, each over its own low kiln house with a lintelled or arched door and a mouth (one dim)
 export const kilnStacks = strip(256, { top: 0.9, bot: 4.0, smoke: [[84, 18, 3]], moon: [250, 40, 8] }, { t: 0.42 }, (B, H) => { const yb = H - 2;
   [[40, 62, 'lintel', 36, 24, 160], [136, 76, 'arch', 40, 26, 176], [226, 56, 'timber', 30, 20, 140], [316, 84, 'iron', 44, 28, 168], [408, 60, 'arch', 34, 22, 150], [482, 44, 'lintel', 28, 18, 130]].forEach(([cx, w, kd, w0, w1, sh], i) => { smoke(B, cx, yb - 84 - sh - 4, 60, { seed: i + 4, drift: 0.5, r0: 4, r1: 10 }); stack(B, cx, yb - 80, w0, w1, sh, { seed: i, hp: 22 + (i % 2) * 6 }); });
-  [[8, 100, 'lintel'], [122, 80, 'arch'], [212, 60, 'timber'], [282, 110, 'iron'], [396, 76, 'arch'], [472, 36, 'lintel']].forEach(([x0, w, kd], i) => { const x1 = Math.min(x0 + w, i === 5 ? 500 : 1e9); brick(B, x0, yb - 82, x1, yb, { ref: yb, seed: 60 + i, bw: 16 }); eave(B, x0 - 3, x1 + 3, yb - 87, 5); if (w > 50) { K.door(B, x0 + (i % 2 ? w - 30 : 30), yb, { kind: kd, h: 70, w: 40 }); if (w > 90) pmouth(B, x0 + (i % 2 ? 36 : w - 38), yb, 30, 40, i === 3, i); } });
+  [[8, 100, 'lintel'], [122, 80, 'arch'], [212, 60, 'timber'], [282, 110, 'iron'], [396, 76, 'arch'], [472, 36, 'lintel']].forEach(([x0, w, kd], i) => { const x1 = Math.min(x0 + w, i === 5 ? 500 : 1e9); brick(B, x0, yb - 82, x1, yb, { ref: yb, seed: 60 + i, bw: 16 }); eave(B, x0 - 3, x1 + 3, yb - 87, 5); if (w > 50) { K.door(B, x0 + (i % 2 ? w - 26 : 26), yb, { kind: kd, h: 70, w: 40 }); if (w > 90) pmouth(B, x0 + (i % 2 ? 32 : w - 34), yb, 30, 40, i === 3, i); } });
   ash(B, 0, W, yb + 2, 6, 3); });
 
 // 14: a coke-oven row: a long soot wall of flat arched oven doors in groups of three, iron door plates on strapped frames, tie-rods along the top, one door ajar with a dim glow

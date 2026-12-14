@@ -30,7 +30,7 @@ const coalHeap = () => mk(70, 44, (img) => {
   wicker(img, 22, 31, 20, 13); for (let i = 0; i < 18; i++) { const h = Math.round(2 + 1.5 * Math.sin(i / 3)); for (let j = 0; j < h; j++) img.px(23 + i, 30 - j, COAL[cl(2 + (j === h - 1 ? 2 : 0) - (i < 3 ? 1 : 0), 0, 5)]); }
   return []; });
 
-const cokeBaskets = () => mk(46, 27, (img) => {
+export const cokeBaskets = () => mk(46, 27, (img) => {
   for (const [x, f, sd] of [[2, 9, 3], [25, 5, 8]]) { wicker(img, x, 10, 19, 17); heap(img, x + 1, 11, 17, f, COKE, 2, { cs: 3, seed: sd, softTop: false }); }
   return []; });
 
@@ -65,7 +65,7 @@ const oreBarrow = () => mk(68, 38, (img) => {
   rod(img, 54, 20, 52, 37, WD, 2, 3); rod(img, 62, 22, 62, 37, WD, 2, 3); box(img, 50, 36, 16, 2, I, 2);
   rust(img, 20, 19, 6); return []; });
 
-const railTruck = () => mk(72, 46, (img) => {
+export const railTruck = () => mk(72, 46, (img) => {
   // sleepers and a rail under the wheels
   for (const x of [6, 26, 46, 62]) box(img, x, 44, 8, 2, BK, 2, { hi: 1 }); bar(img, 0, 42, 72, 2, 4);
   // heaped clinker load
@@ -90,7 +90,7 @@ const trough = () => mk(72, 30, (img) => {
   rust(img, 18, 9, 6); rust(img, 44, 10, 7);
   return []; });
 
-const quenchTub = () => mk(46, 38, (img) => {
+export const quenchTub = () => mk(46, 38, (img) => {
   barrel(img, 18, 8, 28, 30, { R: WD, b: 2, hoops: [1, 9, 21, 27], seed: 5 });
   for (let j = 0; j < 4; j++) for (let i = 0; i < 24; i++) img.px(6 + i, 5 + j, WT[j < 2 ? 2 : 1]); for (let i = 0; i < 5; i++) img.px(10 + i, 5, MS[i === 2 ? 2 : 1]); for (let i = 0; i < 4; i++) img.px(20 + i, 6, MS[1]);
   // tongs hung over the rim by their reins (handles up over the lip), a ladle leant on the right

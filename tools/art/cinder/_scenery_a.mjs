@@ -27,7 +27,7 @@ const basketPost = () => mk(28, 108, (img) => {
   bricks(img, 6, 98, 18, 10, { ch: 5, bw: 9, seed: 7 }); bar(img, 8, 96, 14, 2, 2);
   return [fl]; });
 
-const stove = () => mk(38, 66, (img) => {
+export const stove = () => mk(38, 66, (img) => {
   // flue pipe: up from the lid, elbowed over to the right and open
   cylV(img, 13, 10, 7, 28, I, 3); for (const y of [14, 26]) bar(img, 12, y, 9, 2, 3);
   cylH(img, 13, 6, 18, 6, I, 3); bar(img, 30, 5, 3, 8, 3); for (let j = 0; j < 4; j++) img.px(31, 7 + j, DP[0]);

@@ -38,7 +38,7 @@ export const sawtoothRow = strip(210, { top: 0.9, bot: 4.0, smoke: [[70, 20, 5]]
 export const tenementBlock = strip(256, { top: 1.0, bot: 4.0, moon: [60, 40, 8], smoke: [[60, 20, 6]] }, { t: 0.36 }, (B, H) => { const yb = H - 2, x0 = 24, x1 = 330, f1 = yb - 86, f2 = f1 - 3 - 76, f3 = f2 - 3 - 74;
   brick(B, x0, f3, x1, yb, { ref: yb, seed: 31, bw: 16 }); course(B, x0 - 2, x1 + 2, f1 - 3, 3); course(B, x0 - 2, x1 + 2, f2 - 3, 3); eave(B, x0 - 5, x1 + 5, f3 - 5, 5);
   const cols = [58, 110, 162, 262, 308]; cols.forEach((cx, i) => { pwin(B, cx, yb - 76, 24, 32, { kind: 'bars', lit: i === 3, soot: true }); pwin(B, cx, f1 - 3 - 70, 24, 32, { kind: 'half', lit: i === 1, soot: true }); pwin(B, cx, f2 - 3 - 66, 24, 32, { kind: 'half', lit: i === 4, soot: true }); });
-  K.door(B, 212, yb, { kind: 'arch', h: 70, w: 40, stoop: { h: 5, d: 12 } }); lean(B, 188, 238, yb - 94, 12, yb, { posts: [189, 232] });
+  K.door(B, 212, yb, { kind: 'arch', h: 70, w: 40, stoop: { h: 5, d: 12 } }); lean(B, 176, 248, yb - 94, 12, yb, { posts: [177, 242] });
   const fw = yb - 165; brick(B, 330, fw, 440, yb, { ref: yb, seed: 33, bw: 16 }); eave(B, 326, 444, fw - 5, 5); course(B, 328, 442, f1 - 3, 3); for (const cx of [358, 410]) { pwin(B, cx, yb - 76, 24, 32, { kind: 'bars' }); pwin(B, cx, f1 - 3 - 70, 24, 32, { kind: 'half', lit: cx === 410, soot: true }); }
   for (const cx of [346, 384, 424]) stack(B, cx, fw - 4, 14, 11, 34, { seed: cx });
   const sh = yb - 124; brick(B, 440, sh, 496, yb, { ref: yb, seed: 35, bw: 16 }); eave(B, 436, 500, sh - 5, 5); K.door(B, 468, yb, { kind: 'timber', h: 70, w: 40 }); pwin(B, 468, sh + 8, 20, 22, { kind: 'slit' }); ash(B, 0, W, yb + 2, 6, 3); });
@@ -48,7 +48,7 @@ export const coalYard = strip(176, { top: 0.9, bot: 4.0, smoke: [[60, 20, 3]], s
   heap(B, 380, yb - 20, 190, 70, { kind: 'coal', seed: 4 }); boards(B, 270, yb - 30, 500, yb, { seed: 5 }); eave(B, 268, 502, yb - 35, 4);
   boards(B, 6, yb - 92, 232, yb, { seed: 7 }); eave(B, 2, 236, yb - 98, 6); K.door(B, 60, yb, { kind: 'timber', w: 64, h: 70 }); K.door(B, 196, yb, { kind: 'iron', w: 40, h: 70 }); for (const hx of [118, 142]) { B.rect(hx, yb - 50, 18, 20, Dp[0]); B.hline(hx, hx + 17, yb - 50, Bk[3]); }
   for (const [x0, sd] of [[250, 1], [408, 2]]) { slab(B, x0, yb - 46, x0 + 100, yb - 40, 1.6, Wd); for (let x = x0; x < x0 + 100; x += 1) { const hh = 14 + Math.round(4 * Math.sin((x - x0) / 14)); for (let y = yb - 46 - hh; y < yb - 46; y++) B.px(x, y, at(Dp, 1.4 + (hash(x >> 2, y >> 2, sd) > 0.7 ? 0.8 : 0))); } wheel(B, x0 + 22, yb - 20, 20, { n: 10 }); wheel(B, x0 + 80, yb - 20, 20, { n: 10 }); beam(B, x0 + 100, yb - 38, x0 + 124, yb - 35, { seed: sd }); }
-  beam(B, 232, yb - 70, 238, yb, { seed: 9 }); beam(B, 232, yb - 70, 258, yb - 64, { seed: 10 }); chainV(B, 254, yb - 64, yb - 50); slab(B, 248, yb - 50, 262, yb - 42, 1.8, Ir); ash(B, 0, W, yb + 2, 6, 6); });
+  beam(B, 232, yb - 112, 238, yb, { seed: 9 }); beam(B, 232, yb - 112, 262, yb - 106, { seed: 10 }); chainV(B, 258, yb - 106, yb - 96); B.rect(255, yb - 96, 7, 4, Ir[3]); ash(B, 0, W, yb + 2, 6, 6); });
 
 // 6: the slag-heap ridge: a long clinker tip across the strip with a rail track on posts along its flank, a tub on the rails, a shed with a door at the foot
 export const slagRidge = strip(200, { top: 0.9, bot: 4.0, moon: [300, 36, 8], smoke: [[56, 18, 7]] }, { t: 0.42 }, (B, H) => { const yb = H - 2;

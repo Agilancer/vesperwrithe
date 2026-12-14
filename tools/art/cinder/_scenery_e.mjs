@@ -4,19 +4,19 @@
 //  sc_w_tuyere         an iron flange, pipe stub and clay nozzle at 28 (flames) [20] | sc_w_wall_bellows  a flat bellows bag and boards, centre 40 [27]
 //  sc_w_sign_bell      cut-iron bell sign on a scroll bracket, bottom 92 [92]  | sc_w_lintel_board a painted fascia board, bottom 96 [96]
 //  sc_w_hook_scoop     an iron wall hook holding a long coal scoop [30]       | sc_w_flue_hood    a sheet-iron hood over a door, bottom 90, pipe up [90]
-//  sc_w_cage_lamp      a caged wall lamp on an arm, bottom 90 (flames) [90]   | sc_w_basket_bracket a ribbed fire basket on a braced bracket, flame ~99 (flames) [80]
+//  sc_w_cage_lamp      a caged wall lamp on an arm, bottom 90 (flames) [90]   | sc_w_basket_bracket a ribbed fire basket on a braced bracket, flame ~102 (flames) [68]
 //  sc_w_ring_chain     a leaded iron ring and a heavy chain to 24 [24]        | sc_w_iron_patch   a nailed sheet-iron patch on brick, rusted [40]
 //  sc_w_drain_spout    a cast spout with a long wet streak [12]               | sc_w_chimney_breast a sooted breast with a small barred fire opening (flames) [0]
 //  sc_w_sally_hole     a low bricked arch 30x28 with a scratched mark above [0] | sc_w_mark_plaque an iron plate with a ring-and-bar mark [56]
 //  sc_w_tally_board    a slate soot-board in an oak frame with chalk tallies [52] | sc_w_louvre_vent a louvred iron vent [80]
-import { mk, item, lifted, box, cylV, cylH, bar, rod, rim, bricks, slagBlocks, heap, rust, soot, cage, basket, chainDrop, link, hook, wheel, oak,
+import { shade, mk, item, lifted, box, cylV, cylH, bar, rod, rim, bricks, slagBlocks, heap, rust, soot, cage, basket, chainDrop, link, hook, wheel, oak,
   H, idx, cl, DP, EA, BK, I, WD, ST, HL, FL, CP, SK, WT, MS, CL, BZ } from './_scenery_kit.mjs';
 
 // the dim ember pane: banded dark red-brown, never bright
 function ember(img, x, y, w, h, lit = true) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = j / h; let c = v < 0.3 ? DP[0] : v < 0.62 ? EA[0] : CP[0]; if (lit && v > 0.8 && i > w * 0.3 && i < w * 0.7) c = CP[1]; img.px(x + i, y + j, c); } if (lit) { for (let i = 0; i < 3; i++) img.px(x + (w >> 1) - 1 + i, y + h - 2, FL[0]); } }
 const barsV = (img, x, y, h, xs) => { for (const bx of xs) bar(img, bx, y, 3, h, 3); };
 
-const windowBricked = () => mk(40, 52, (img) => {
+export const windowBricked = () => mk(40, 52, (img) => {
   bricks(img, 1, 1, 38, 50, { ch: 7, bw: 14, seed: 6, b: 3 });
   // opening 26 wide, 34 tall (sill 6 up from the bottom); recess shadow, iron lintel course above
   ember(img, 7, 9, 26, 22, true); for (let i = 7; i < 33; i++) { img.px(i, 9, DP[0]); img.px(i, 10, DP[0]); } for (let j = 9; j < 31; j++) { img.px(7, j, DP[0]); img.px(8, j, DP[1]); }
@@ -24,14 +24,14 @@ const windowBricked = () => mk(40, 52, (img) => {
   bricks(img, 7, 31, 26, 13, { ch: 6, bw: 10, seed: 13, b: 1, rim: false }); for (let i = 7; i < 33; i++) { img.px(i, 31, DP[0]); img.px(i, 32, DP[1]); } for (let j = 31; j < 44; j++) { img.px(7, j, DP[0]); img.px(8, j, DP[1]); }
   barsV(img, 0, 0, 0, []); for (const bx of [10, 18, 26]) { bar(img, bx, 9, 3, 36, 3); } bar(img, 7, 20, 26, 2, 3);
   box(img, 3, 45, 34, 5, I, 2, { hi: 1 }); box(img, 2, 8, 36, 1, I, 3);
-  rust(img, 12, 22, 6); soot(img, 5, 0, 30, 6, DP[1]);
+  rust(img, 12, 22, 6); shade(img, 5, 1, 30, 6, 1);
   rim(img, 1, 1, 38, 50); return []; });
 
 const slitTrio = () => mk(38, 44, (img) => {
   bricks(img, 1, 1, 36, 42, { ch: 7, bw: 13, seed: 8 });
   for (const [x, lit] of [[6, false], [16, true], [26, false]]) { for (let j = 0; j < 28; j++) for (let i = 0; i < 7; i++) { const splay = i < 1 || i > 5; img.px(x + i, 8 + j, splay ? EA[2] : (lit && j > 14 && j < 24 ? CP[0] : DP[0])); } for (let i = 0; i < 7; i++) img.px(x + i, 8, DP[0]); if (lit) for (let j = 21; j < 24; j++) { img.px(x + 3, 8 + j, CP[1]); img.px(x + 4, 8 + j, CP[1]); } }
   for (const x of [5, 15, 25]) { for (let i = 0; i < 9; i++) img.px(x + i, 36, BK[3]); }
-  soot(img, 4, 36, 30, 7, DP[1]); rim(img, 1, 1, 36, 42); return []; });
+  shade(img, 4, 36, 30, 6, 1); rim(img, 1, 1, 36, 42); return []; });
 
 const oculus = () => mk(34, 34, (img) => {
   const cx = 17, cy = 17;
@@ -51,7 +51,7 @@ const furnaceMouth = () => mk(62, 68, (img) => {
     else if (out && y < 57) { const a = Math.atan2(y + 0.5 - cy, x + 0.5 - cx), sec = Math.floor((a + Math.PI) / (Math.PI * 2) * 30), frac = ((a + Math.PI) / (Math.PI * 2) * 30) % 1; const arc = y < cy; let t = 3 + (H(sec, 1, 3) > 0.6 ? 1 : H(sec, 1, 3) < 0.25 ? -1 : 0) + (x > cx + 12 ? 1 : 0); let c = HL[cl(t, 0, 7)]; if (arc && (frac < 0.12)) c = HL[1]; if (!arc && ((y - cy) % 8 === 7)) c = HL[1]; img.px(x, y, c); } }
   // heat-glazed hearth embers: groups of two or three dull points
   for (const [x, y] of [[20, 54], [32, 55], [40, 53]]) { img.px(x, y, FL[0]); img.px(x + 1, y, FL[0]); img.px(x + 2, y, CP[2]); }
-  soot(img, 5, 8, 52, 10, DP[1]); rim(img, 1, 6, 60, 52);
+  shade(img, 5, 8, 52, 8, 1); rim(img, 1, 6, 60, 52);
   return [[24, 48], [38, 48]]; });
 
 const tuyere = () => mk(30, 26, (img) => {
@@ -108,14 +108,14 @@ const flueHood = () => mk(56, 66, (img) => {
   const top = 22; for (let j = 0; j < 20; j++) { const t = j / 19, hw = 8 + 20 * t; for (let x = Math.round(28 - hw); x < Math.round(28 + hw); x++) { const u = (x - (28 - hw)) / (2 * hw); img.px(x, top + j, I[cl(2 + (u > 0.8 ? 2 : u > 0.5 ? 1 : u < 0.15 ? -1 : 0) + (j === 19 ? 1 : 0) - (j === 18 ? 0 : 0), 0, 5)]); } }
   for (let x = 0; x < 56; x++) { img.px(x, 42, I[x > 28 ? 4 : 2]); img.px(x, 43, I[1]); }
   box(img, 22, 14, 12, 8, I, 3, { hi: 1 }); cylV(img, 23, 2, 10, 14, I, 3); bar(img, 22, 12, 12, 2, 4); bar(img, 22, 5, 12, 2, 4);
-  rod(img, 2, 43, 2, 50, I, 3, 2); rod(img, 52, 43, 52, 50, I, 3, 2); rust(img, 18, 30, 8); soot(img, 24, 24, 8, 14, DP[1]);
+  rod(img, 2, 43, 2, 50, I, 3, 2); rod(img, 52, 43, 52, 50, I, 3, 2); rust(img, 18, 30, 8);
   return []; });
 
-const cageLamp = () => mk(26, 34, (img) => {
+export const cageLamp = () => mk(26, 34, (img) => {
   box(img, 1, 4, 5, 18, I, 3, { hi: 1 }); rod(img, 6, 7, 17, 7, I, 3, 2); rod(img, 6, 18, 14, 8, I, 3, 2); img.px(17, 8, I[3]);
   const fl = cage(img, 17, 9, 10, 18); return [fl]; });
 
-const basketBracket = () => mk(36, 46, (img) => {
+export const basketBracket = () => mk(36, 46, (img) => {
   // an L bracket from a wall plate: a horizontal arm and a diagonal brace, the basket set on the arm's end
   box(img, 1, 16, 5, 30, I, 3, { hi: 1 }); bar(img, 6, 28, 22, 3, 3); rod(img, 6, 44, 24, 31, I, 3, 2); rod(img, 6, 36, 20, 31, I, 3, 1);
   const fl = basket(img, 19, 14, 18, 13); return [fl]; });
@@ -141,7 +141,7 @@ const drainSpout = () => mk(24, 46, (img) => {
 const chimneyBreast = () => mk(60, 72, (img) => {
   bricks(img, 1, 1, 58, 70, { ch: 7, bw: 14, seed: 22 });
   // a soot fan over the fire opening, then the opening: an iron lintel, three bars, a dark red-brown inside on a raised hearth slab
-  soot(img, 6, 2, 48, 30, DP[1]); soot(img, 12, 2, 36, 16, DP[0]);
+  shade(img, 6, 2, 48, 30, 1); shade(img, 12, 2, 36, 16, 1);
   box(img, 14, 28, 32, 5, I, 3, { hi: 1 }); for (let j = 33; j < 58; j++) for (let i = 18; i < 42; i++) img.px(i, j, j < 38 ? DP[0] : (i < 21 || i > 38 ? EA[0] : j > 52 ? CP[1] : CP[0]));
   for (const x of [23, 30, 37]) bar(img, x, 33, 2, 25, 3); bar(img, 18, 44, 24, 2, 3);
   for (const [x, y] of [[25, 56], [31, 55], [36, 56]]) { img.px(x, y, FL[0]); img.px(x + 1, y, FL[0]); }
@@ -149,7 +149,7 @@ const chimneyBreast = () => mk(60, 72, (img) => {
   rim(img, 1, 1, 58, 70);
   return [[30, 51]]; });
 
-const sallyHole = () => mk(40, 44, (img) => {
+export const sallyHole = () => mk(40, 44, (img) => {
   // a bricked-up low arch, a dark hole in it, a scratched ring-and-bar mark above
   bricks(img, 1, 1, 38, 43, { ch: 7, bw: 14, seed: 12 });
   const cx = 20, cy = 28; for (let y = 14; y < 44; y++) for (let x = 3; x < 37; x++) { const inn = y >= cy ? Math.abs(x + 0.5 - cx) <= 10 : ((x + 0.5 - cx) / 10) ** 2 + ((y + 0.5 - cy) / 11) ** 2 <= 1, out = y >= cy ? Math.abs(x + 0.5 - cx) <= 15 : ((x + 0.5 - cx) / 15) ** 2 + ((y + 0.5 - cy) / 15) ** 2 <= 1;
@@ -157,7 +157,7 @@ const sallyHole = () => mk(40, 44, (img) => {
   for (let a = 0; a < 16; a++) img.px(Math.round(20 + Math.cos(a / 16 * Math.PI * 2) * 3), Math.round(7 + Math.sin(a / 16 * Math.PI * 2) * 3), ST[4]); for (let j = 3; j < 12; j++) img.px(20, j, ST[3]);
   rim(img, 1, 1, 38, 43); return []; });
 
-const markPlaque = () => mk(18, 20, (img) => {
+export const markPlaque = () => mk(18, 20, (img) => {
   box(img, 2, 2, 14, 16, I, 3, { hi: 1 }); for (const [x, y] of [[4, 4], [13, 4], [4, 15], [13, 15]]) { img.px(x, y, I[5]); }
   for (let a = 0; a < 20; a++) img.px(Math.round(9 + Math.cos(a / 20 * Math.PI * 2) * 3.5), Math.round(8 + Math.sin(a / 20 * Math.PI * 2) * 3.5), I[1]);
   for (let i = 3; i < 15; i++) img.px(i, 8, I[1]); for (let j = 13; j < 17; j++) img.px(9, j, I[1]); rust(img, 6, 11, 5); return []; });
@@ -186,7 +186,7 @@ export const ITEMS = [
   lifted(item('sc_w_hook_scoop', 'An iron wall hook with a long-handled iron coal scoop hanging by its handle, coal dust in the bowl', 'wall', hookScoop), 30),
   lifted(item('sc_w_flue_hood', 'A sheet-iron flue hood (flat front, 56 wide) with a collar and pipe running up, two stays; lower lip at 90', 'wall', flueHood), 90),
   lifted(item('sc_w_cage_lamp', 'A caged wall lamp on an iron arm and plate, bottom 90, flame at ~100 (flames)', 'wall', cageLamp), 90),
-  lifted(item('sc_w_basket_bracket', 'A ribbed fire basket on a braced iron wall bracket; bracket foot at 80, flame at ~100 (flames)', 'wall', basketBracket), 80),
+  lifted(item('sc_w_basket_bracket', 'A ribbed fire basket on a braced iron wall bracket; bracket foot at 68, basket bottom ~86, flame at ~102 (flames)', 'wall', basketBracket), 68),
   lifted(item('sc_w_ring_chain', 'An iron ring leaded into a brick patch with a heavy chain hanging to 24 over the floor', 'wall', ringChain), 24),
   lifted(item('sc_w_iron_patch', 'A sheet-iron patch nailed over a hole in the brick, rust runs down it', 'wall', ironPatch), 40),
   lifted(item('sc_w_drain_spout', 'A cast-iron drain mouth with a flange and a long wet streak below', 'wall', drainSpout), 12),
