@@ -278,11 +278,14 @@ function blade(L, h, u, n0, n1, w, R = HERO.steel, curve = 0, tip = 0.25) {
 // a crossguard and grip for a sword in the hand at h along u
 function hilt(L, h, u, R = GD, gw = 3.4) { const nn = perp(u); bar(L, add(h, u, -2.4), add(h, u, 2), 1.8, HERO.leather, 3); bar(L, add(add(h, u, 2.6), nn, -gw), add(add(h, u, 2.6), nn, gw), 1.6, R, 2); ball(L, ...add(h, u, -3.2), 1.2, 1.2, R); }
 // a recurve bow gripped at q, aimed along u, its string to the nock point
-function bow(L, q, u, nock) {
-  const nn = perp(u), tip = (s) => add(add(q, nn, s * 11), u, -2.6), mid = (s) => add(add(q, nn, s * 6), u, 0.6), cur = (s) => add(add(q, nn, s * 12.4), u, -0.4);
-  for (const s of [-1, 1]) ribbon(L, [q, mid(s), tip(s), cur(s)], [2.4, 2, 1.6, 1.2], (ss) => (ss * LS(u) > 0.2 ? WD[5] : WD[3]), { flat: true });
-  for (const s of [-1, 1]) { const a = tip(s), b = nock || add(q, u, -2.6); L.line(Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), FD.parch[4]); }
-  dot(L, add(q, [-0.5, -0.5]), HERO.leather[3], 2, 2);
+// (about the height of his ribs and spine: slim limbs that bend back as the string comes to the cheek, tips curling
+// forward; the string a 1 px line standing well off the belly). part: 'stave', 'string' or both
+function bow(L, q, u, nock, part) {
+  const nn = perp(u), dr = nock ? clamp((Math.hypot(q[0] - nock[0], q[1] - nock[1]) - 3) / 12, 0, 1) : 0, rest = add(q, u, -5.5);
+  const tip = (s) => add(add(q, nn, s * (13 - dr * 2)), u, -5 - dr * 3.5), mid = (s) => add(add(q, nn, s * 6.5), u, 0.4 - dr * 0.6), cur = (s) => add(add(q, nn, s * (15 - dr * 2)), u, -3.4 - dr * 3.5);
+  if (part !== 'string') { for (const s of [-1, 1]) ribbon(L, [q, mid(s), tip(s), cur(s)], [2.2, 1.9, 1.5, 1.1], (ss) => (ss * LS(u) > 0.2 ? WD[5] : WD[3]), { flat: true });
+    dot(L, add(q, [-0.5, -0.5]), HERO.leather[3], 2, 2); }
+  if (part !== 'stave') for (const s of [-1, 1]) { const a = tip(s), b = nock || rest; L.line(Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), FD.parch[4]); }
 }
 // an arrow nocked at h along u: iron head, ash shaft, grey goose fletching
 function arrow(L, h, u, n = 15) {
@@ -458,19 +461,19 @@ KINDS.bonearcher = {
   name: 'Bone Bowman',
   kit: {
     d: { ...STD }, bone: B, eye: EMBER, fw: 104, fh: 88, fox: 48, foy: 78,
-    base: { hip: [0, H0], lean: 6, curl: 6, head: 'level', aim: 30, draw: 0, hn: 'grip', hf: 'grip', fn: [4, 0, 0], ff: [-4, 0, 0] },
+    base: { hip: [0, H0], lean: 6, curl: 6, head: 'level', aim: 56, draw: 0, hn: 'grip', hf: 'grip', fn: [4, 0, 0], ff: [-4, 0, 0] },
     under: (F, g, p, T) => F.part((L) => {
       const a = T(g.at(15, -4.5)), b = T(g.at(5, -6)), u = unit(b, a); bar(L, b, a, 4.4, HERO.leather, 3); bar(L, add(a, u, -1), add(a, u, 0.5), 5, HERO.leather, 4);
       for (let i = 0; i < 3; i++) { const q = add(add(a, u, 1 + i * 0.6), perp(u), -1.5 + i * 1.5), e = add(q, rot(u, -8 + i * 8), 4); bar(L, q, e, 1, WD, 4); dot(L, e, i === 1 ? ENV.carpet[3] : FD.parch[4], 1, 2); }
     }, { sep: INK }),
     front: (F, g, p, T) => F.part((L) => { const a = g.at(16.6, -1.5), b = add(g.at(15, -5), [-(p.sway || 0) * 0.4, 5]); ribbon(L, [T(a), T(g.at(14, -4.5)), T(b)], [6, 6.5, 4], (s, u, x) => (u > 9 && hash(x, 7) > 0.5 ? 0 : tone(ZOMBIE.hose, 0.5 - s * 0.3)), { flat: true }); }, { sep: ZOMBIE.hose[0] }),
     helm: (F, g, p, T) => F.part((L) => { const h = HELM.hood; stamp(L, spr(h.g, HPAL, 'hood'), h.at, T(g.head)); }, { sep: INK }),
-    held: (L, g, p, T, near) => { if (p.aim === undefined || p.aim === null) return; const u = dir(p.aim); if (!near) bow(L, T(p.bowAt), u, p.draw > 0.05 ? T(p.nockAt) : null); else if (p.nocked) arrow(L, T(p.nockAt), u, 15); },
+    held: (L, g, p, T, near) => { if (p.aim === undefined || p.aim === null) return; const u = dir(p.aim); const nk = p.draw > 0.05 ? T(p.nockAt) : null; if (!near) bow(L, T(p.bowAt), u, nk, 'stave'); else { bow(L, T(p.bowAt), u, nk, 'string'); if (p.nocked) arrow(L, T(p.nockAt), u, 15); } },
   },
   anims(k) {
     const H = k.base.hip[1], A = {};
-    A.idle = { loop: true, frames: [kf(14, {}), kf(12, { hip: [0, H - 0.5], jaw: 1, aim: 28 }), kf(14, { hip: [0, H - 0.6], head: 'down' }), kf(10, { aim: 32 })] };
-    A.walk = { loop: true, frames: gait({ n: 8, D: 24, dur: 6, H, bob: 1.2, lift: 3, duty: 0.6, base: k.base, pose: (ph) => { const s = Math.sin(ph * Math.PI * 2); return { aim: 28 + s * 8, lean: 7 + Math.abs(s) * 2, jaw: ph > 0.45 && ph < 0.6 ? 1 : 0 }; } }) };
+    A.idle = { loop: true, frames: [kf(14, {}), kf(12, { hip: [0, H - 0.5], jaw: 1, aim: 54 }), kf(14, { hip: [0, H - 0.6], head: 'down' }), kf(10, { aim: 58 })] };
+    A.walk = { loop: true, frames: gait({ n: 8, D: 24, dur: 6, H, bob: 1.2, lift: 3, duty: 0.6, base: k.base, pose: (ph) => { const s = Math.sin(ph * Math.PI * 2); return { aim: 56 + s * 6, lean: 7 + Math.abs(s) * 2, jaw: ph > 0.45 && ph < 0.6 ? 1 : 0 }; } }) };
     const shot = (aim, hold) => { const hd = aim > 100 ? 'up' : 'level', st = { hip: [-1, H + 0.3], fn: [6, 0, 0], ff: [-6, 0, 0], head: hd, lean: 0, curl: 0 }; return { fire: 4, at: aim > 100 ? [8, -46] : [12, -38], frames: [
       kf(5, { aim: (aim + 30) / 2, draw: 0 }), kf(5, { ...st, aim, draw: 0.1, nocked: 1, jaw: 1 }), kf(6, { ...st, aim, draw: 0.6, nocked: 1 }),
       kf(hold, { ...st, aim, draw: 1, nocked: 1 }),

@@ -29,7 +29,7 @@
 import { G, WEAPONS, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
 import { TILE } from './rooms.js';
-import { floorAt, wallAt, solid, treadDy } from './world.js';
+import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, impact, debris, blood } from './fx.js';
 import { sfx } from './audio.js';
@@ -102,7 +102,7 @@ export const F = {
 const flashOf = (e) => (e.flash > 3 ? 'hit1' : e.flash ? 'hit2' : null);
 
 // ---------------------------------------------------------------- appearing
-function makeFoe(kind, x, y, lv, zone, o = {}) {
+export function makeFoe(kind, x, y, lv, zone, o = {}) {
   const fam = FAMILIES[KINDS[kind].family], e = { fam: fam.id, kind, atlas: atlasOf(fam), lv, zone, x, y, vx: 0, vy: 0, face: x < G.player.x ? 1 : -1, state: 'idle', anim: 'idle', at: 0, flash: 0, cd: irnd(30, 70), ground: false, t: 0, ...o };
   e.hp = e.hpMax = fst(e).hp; need(e.atlas); if (fam.init) fam.init(e, F); G.enemies.push(e); return e;
 }
@@ -183,6 +183,7 @@ export function updateFoes(onDown) {
       const fb = e.boss && fam.field; if (fb && p.x > fb.x0 * TILE && p.x < fb.x1 * TILE && !p.dead) { e.asleep = false; e.at = 0; G.banner = { text: e.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = Math.max(G.shake, 4); }
       continue;
     }
+    if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
     if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, F); else if (F.done(e)) e.dead = true; continue; }
     if (ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, G.tick & 1)) continue;
@@ -190,7 +191,8 @@ export function updateFoes(onDown) {
     else if (fam.think) fam.think(e, F);
     if (!st.fly && !e.hang) fall(e, st);
     if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && overlap(pb, box(e))) hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x);
-    if (!e.boss && !e.placed && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
+    if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
+    if (e.slot && (e.x < -80 || e.x > G.rw + 80 || e.y < -240)) e.dead = true;   // flown out of the room
     if (e.y > G.rh + 80) { e.dead = true; if (e.zone) e.zone.alive--; }
   }
   updateShots(p, ab, pb);

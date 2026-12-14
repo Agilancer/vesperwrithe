@@ -1,5 +1,6 @@
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
+import { armScenario, updateScenario, drawScenario } from './scenario.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
@@ -95,7 +96,7 @@ function goRoom(id, x, y, face) {
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   G.save.room = id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); resetMagic(); camera(true); markSeen();
+  spawnRoom(); spawnDoors(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
 // Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and the camera keeps its place in
@@ -107,7 +108,7 @@ function crossHatch() {
   const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy };
   const cam = { x: G.cam.x + ox, y: G.cam.y + oy };
   enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); resetMagic();
+  spawnRoom(); spawnDoors(); resetMagic(); armScenario();
   const f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null; p.safe = [p.x, f ?? p.y];
   G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); markSeen(); arriveArea();
 }
@@ -117,6 +118,7 @@ const WALK_OUT = 20, WALK_IN = 24;
 function checkDoors() {
   const p = G.player, b = hbox(p); if (p.dead || G.cut) return;
   for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) {
+    if (G.lock) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; return; }   // a scenario holds every way shut (src/scenario.js)
     if (!ROOMS[d.to]) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; G.msg = { text: 'THE WAY ON IS NOT OPEN YET.', t: 0 }; return; }   // a way into a land not yet built
     const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
     force({ [dir > 0 ? 'right' : 'left']: true }); if (!G.leaves || !G.leaves.some((l) => l.d === d)) sfx('door'); return; }   // a door with a leaf has already creaked open
@@ -141,7 +143,7 @@ function update() {
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
-  updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
@@ -231,7 +233,7 @@ function render() {
   drawPools(w, 'tiles', cx, cy);
   drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
-  drawDoors(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
+  drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
   drawFx(w, cx, cy, false);
   drawDecals(w, G.decals, cx, cy);

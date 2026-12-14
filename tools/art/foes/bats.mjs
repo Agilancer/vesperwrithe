@@ -422,6 +422,7 @@ function featherWing(L, S, a1, a2, o) {
   for (let j = ns - 1; j >= 0; j--) { const t = (j + 1) / (ns + 1), q = mid(E, Wr, t), a = a2 + back * (100 + j * 8) * (0.5 + spread * 0.5); tube(L, [q, along(q, a, pl * (0.55 + t * 0.2))], [2.8, 1], R, { bias: bias - 0.08 - (j & 1) * 0.06 }); }
   for (let i = n - 1; i >= 0; i--) { const a = a2 + back * (8 + i * 16 * spread), q = along(Wr, a2, -i * 0.6); tube(L, [q, along(q, a, pl * (1 - i * 0.07))], [3, 0.8], R, { bias: bias - (i & 1) * 0.08, pat: (s) => (s > 0.4 ? 1 : 0) }); }
   tube(L, [S, E, Wr], [cw + 1, cw, cw - 1.4], R, { bias: bias + 0.06, pat: (s, u, x, y) => (((x + y) & 3) === 0 ? -1 : 0) });
+  if (o.rim) line(L, add(S, [0, -1]), add(E, [0, -1]), o.rim), line(L, add(E, [0, -1]), add(Wr, [0, -1]), o.rim);   // the moon on the wing's leading edge
   return { E, W: Wr };
 }
 
@@ -481,38 +482,46 @@ function drawHarpyDead(F, p) {
 }
 
 // ------------------------------------------------------------------------------------------------ the chapel cherub
-// a fat stone infant with stubby wings and a little bow, gone blind and grey with candle-smoke. Pose: fl (wing flutter
+// a fat marble infant with a little gilt bow, the wings standing clear of its back, lit from above. Pose: fl (wing flutter
 // -1..1), draw (bowstring 0..1), y (bob), lean, aim (bow angle, 90 = level), crack
+const MARBLE = ENV.marble;
+// the top edge of what is on the layer takes a lighter step (a rim where the light or the moon lies)
+function rimTop(L, c, keep) { for (let y = 1; y < L.h - 1; y++) for (let x = 0; x < L.w; x++) if (L.a(x, y) && !L.a(x, y - 1) && L.a(x, y + 1) && (!keep || keep(x, y))) L.px(x, y, c); }
 function drawCherub(F, p) {
-  const R = STONE, c = [0, -22 + (p.y || 0)], lean = p.lean || 0, f = dv(90 + lean), u = dv(180 + lean), fl = p.fl || 0;
-  const wing = (far) => (L, T) => { const s = T(add(add(c, u, 5), f, far ? -3 : -4)), a = -150 - fl * 40 + (far ? 15 : 0);
-    for (let i = 0; i < 4; i++) tube(L, [s, along(s, a + i * 18, 9 - i * 1.2)], [3.6, 1.2], R, { bias: (far ? -0.2 : 0.06) - (i & 1) * 0.08 }); ball(L, s, 3, 2.6, R, { bias: far ? -0.15 : 0.08 }); };
+  const R = MARBLE, c = [0, -22 + (p.y || 0)], lean = p.lean || 0, f = dv(90 + lean), u = dv(180 + lean), fl = p.fl || 0;
+  // a wing: the arm up and back from the shoulder blade, four long feathers fanned behind it, the nearest the body shortest
+  const wing = (far) => (L, T) => { const s = T(add(add(c, u, 5), f, far ? -1.5 : -4.5)), a = 232 - fl * 26 + lean + (far ? -26 : 0), e = along(s, a, far ? 8 : 9), b = far ? -0.24 : 0.04;
+    for (let j = 3; j >= 0; j--) { const q = mid(s, e, 1 - j * 0.26); tube(L, [q, along(q, a + 24 + j * 17, (far ? 10 : 12.5) - j * 1.8)], [4.6, 2.2], R, { bias: b - (j & 1) * 0.12, plain: true }); }
+    tube(L, [s, e], [3.8, 2.8], R, { bias: b + 0.16, plain: true }); ball(L, s, 2.6, 2.4, R, { bias: b + 0.1 }); if (!far) rimTop(L, R[7]); };
   F.part(wing(true));
-  F.part((L, T) => { // legs tucked, the far arm holding the bow out
-    for (const [x, b] of [[-2, -0.2], [2, 0]]) { const hp = T(add(add(c, u, -5), f, x)); tube(L, [hp, add(hp, [3, 4], 1), add(hp, [1, 7], 1)], [4.4, 3.6, 3.2], R, { bias: b }); }
-  }, { sep: R[0] });
-  F.part((L, T) => { ball(L, T(c), 6.4, 7, R, { pat: (x, y, uu, v) => (v > 0.2 && Math.abs(uu) < 0.4 ? 1 : 0) }); ball(L, T(add(c, f, 1.6)), 3.6, 3.4, R, { bias: 0.06 }); }, { sep: R[0] });
-  F.part((L, T) => { // head: round and too big, curls cut in rings, blank eyes
-    const h = T(add(add(c, u, 10.5), f, 1.5)); ball(L, h, 5.6, 5.2, R, { pat: (x, y, uu, v) => (v < -0.2 && (((x >> 1) + (y >> 1)) & 1) ? 1 : 0) });
-    for (const [dx, dy] of [[-4, -3], [-1, -5], [2, -4.4], [-5, 0]]) { const q = [h[0] + dx, h[1] + dy]; ball(L, q, 1.8, 1.6, R, { bias: 0.12 }); L.px(Math.round(q[0]), Math.round(q[1]), R[3]); }
-    ball(L, [h[0] + 3.2, h[1] + 1.2], 2.2, 1.8, R, { bias: 0.05 });
-    const e = [h[0] + 2.4, h[1] - 0.4]; L.rect(Math.round(e[0]), Math.round(e[1]), 2, 1, (p.eye ?? 0) > 0.5 ? P.ember[4] : R[2]);
-    L.px(Math.round(h[0]) + 4, Math.round(h[1]) + 3, R[1]);
-  }, { sep: R[0], sepAll: true });
-  F.part((L, T) => { // the bow: a short stone arc held out at the aim, the string drawn back to the cheek
-    const aim = p.aim ?? 90, g = add(add(c, u, 6), f, 7), gp = T(g), ax = dv(aim), nx = perp(ax), dr = p.draw || 0;
-    const top = add(gp, nx, -8), bot = add(gp, nx, 8), bend = add(gp, ax, 2.5 - dr * 0.8);
-    tube(L, [top, add(bend, nx, -4), bend, add(bend, nx, 4), bot], [1.6, 2.2, 2.4, 2.2, 1.6], R, { bias: 0.08 });
-    const nock = add(gp, ax, -2 - dr * 7); line(L, top, nock, P.silk[1]); line(L, nock, bot, P.silk[1]);
-    if (dr > 0.2) { const tip = add(nock, ax, 13), sp = unit(nock, tip); line(L, nock, tip, R[5], 1); plate(L, [add(tip, sp, 3), add(tip, perp(sp), 1.6), add(tip, perp(sp), -1.6)], R, { bias: 0.15 }); }
-    const sh = T(add(add(c, u, 4), f, 2)); tube(L, [sh, add(sh, sub(gp, sh), 0.55), gp], [3.4, 3, 2.8], R, { bias: 0.02 });
-    tube(L, [T(add(add(c, u, 4.5), f, -1)), add(nock, ax, -1)], [3.2, 2.8], R, { bias: -0.04 });
-  }, { sep: R[0], sepAll: true });
   F.part(wing(false), { sep: R[0] });
-  if (p.crack) F.part((L, T) => { for (let i = 0; i < 4; i++) { const q = T([(hash(i, 2) - 0.5) * 14, -30 + p.crack * 22 * (0.4 + hash(i, 6))]); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2, R[5]); } });
+  F.part((L, T) => { // legs tucked under it, in the body's shade
+    for (const [x, b] of [[-2, -0.3], [2, -0.1]]) { const hp = T(add(add(c, u, -5), f, x)); tube(L, [hp, add(hp, [3, 4], 1), add(hp, [1, 7], 1)], [4.4, 3.6, 3.2], R, { bias: b, plain: true }); }
+  }, { sep: R[0], sepAll: true });
+  F.part((L, T) => { ball(L, T(c), 5.8, 6.6, R, { bias: 0.04, rim: 0.16 }); ball(L, T(add(c, f, 1.8)), 3.4, 3.2, R, { bias: 0.08 }); }, { sep: R[0], sepAll: true });
+  F.part((L, T) => { // head: round and too big, a cap of curls, a brow, a dark eye, a button nose and a pursed mouth
+    const h = T(add(add(c, u, 10.5), f, 1.5)), hx = Math.round(h[0]), hy = Math.round(h[1]); ball(L, h, 5.4, 5.2, R, { bias: 0.1 });
+    for (const [dx, dy] of [[-4, -2.6], [-1.6, -4.6], [1.4, -4.4], [-5, 0.4]]) { const q = [h[0] + dx, h[1] + dy]; ball(L, q, 2, 1.8, R, { bias: 0.16 }); }
+    L.rect(hx - 5, hy - 2, 2, 1, R[3]); L.rect(hx - 2, hy - 3, 2, 1, R[4]);                       // the cuts between the curls
+    ball(L, [h[0] + 2.6, h[1] + 2], 2.2, 1.8, R, { bias: 0.16 });                                // the cheek
+    L.rect(hx + 1, hy - 2, 4, 1, R[3]);                                                          // the brow
+    L.rect(hx + 2, hy - 1, 2, 2, (p.eye ?? 0) > 0.5 ? P.ember[4] : R[1]); if ((p.eye ?? 0) > 0.5) L.px(hx + 3, hy - 1, P.ember[5]);
+    L.rect(hx + 5, hy, 2, 2, R[6]); L.px(hx + 6, hy + 1, R[4]);                                  // the nose
+    L.rect(hx + 3, hy + 3, 2, 1, R[2]);                                                          // the mouth
+  }, { sep: R[0], sepAll: true });
+  F.part((L, T) => { // the bow: gilt, held well out in front on a straight arm, the string drawn back to the cheek
+    const aim = p.aim ?? 90, g = add(add(c, u, 5), f, 12), gp = T(g), ax = dv(aim), nx = perp(ax), dr = p.draw || 0, G = P.beak;
+    const top = add(add(gp, nx, -8.5), ax, -1.5 - dr * 1.5), bot = add(add(gp, nx, 8.5), ax, -1.5 - dr * 1.5), bend = add(gp, ax, 1);
+    const nock = add(gp, ax, -3 - dr * 7); line(L, top, nock, P.silk[2]); line(L, nock, bot, P.silk[2]);
+    tube(L, [T(add(add(c, u, 4.5), f, 0)), add(nock, ax, -0.5)], [3, 2.6], R, { bias: -0.1, plain: true });                    // the string hand
+    tube(L, [top, add(bend, nx, -4.5), bend, add(bend, nx, 4.5), bot], [1.4, 2, 2.2, 2, 1.4], G, { bias: 0.2, plain: true });
+    if (dr > 0.2) { const tip = add(nock, ax, 13), sp = unit(nock, tip); line(L, nock, tip, R[6], 1); plate(L, [add(tip, sp, 3), add(tip, perp(sp), 1.6), add(tip, perp(sp), -1.6)], R, { bias: 0.3 }); }
+    const sh = T(add(add(c, u, 4), f, 3)); tube(L, [sh, add(sh, sub(gp, sh), 0.55), gp], [3.4, 3, 2.8], R, { bias: 0.12, plain: true }); ball(L, gp, 1.8, 1.8, R, { bias: 0.2 });   // the bow arm and its fist
+  }, { sep: R[0], sepAll: true });
+  if (p.crack) F.part((L, T) => { for (let i = 0; i < 4; i++) { const q = T([(hash(i, 2) - 0.5) * 14, -30 + p.crack * 22 * (0.4 + hash(i, 6))]); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2, R[7]); } });
 }
 const cherub = { size: [72, 72, 36, 56], base: { fl: 0, draw: 0, y: 0, lean: 0, aim: 90, eye: 0, crack: 0 } };
-cherub.draw = (F, p) => (p.rubble ? drawRubble(F, { ...p }, STONE, false) : drawCherub(F, p));
+cherub.draw = (F, p) => (p.rubble ? drawRubble(F, { ...p }, MARBLE, false) : drawCherub(F, p));
 const cfl = (n, dur, o = {}) => cycle(n, dur, (t) => ({ fl: Math.sin(t * 6.28), y: Math.cos(t * 6.28) * 1.5, ...o }));
 cherub.anims = {
   idle: { loop: true, frames: cfl(4, 5) },
@@ -528,6 +537,7 @@ cherub.anims = {
 // in profile, blue-black, a heavy beak; it struts and pecks on the floor, then goes for the eyes. Pose: body [x, y],
 // tilt (+ head down), head (nod), beak (open), wa / we (wing raise and bend; wa < 0: folded on the side), legs (0 stand,
 // 1 tucked), step (-1..1)
+const MOONLIT = P.chain[4];   // the cold light on a black feather
 function drawCrow(F, p) {
   const R = P.crow, B = P.beak, c = [p.bx || 0, p.by ?? -10], tl = p.tilt || 0, f = dv(90 + tl), u = dv(180 + tl);
   const fold = p.wa === undefined || p.wa < 0;
@@ -539,17 +549,18 @@ function drawCrow(F, p) {
   F.part((L, T) => { // tail: a wedge of long feathers
     const t0 = T(add(c, f, -4)); for (let i = 0; i < 3; i++) tube(L, [t0, along(t0, -100 - tl * 0.6 + i * 9 + (p.tail || 0), 10 - i)], [3.4, 1.4], R, { bias: -0.05 - i * 0.06 });
     ball(L, T(c), 6.4, 4.4, R, { pat: (x, y, uu, v) => (v < -0.4 && uu > -0.2 ? 1 : 0) });
-    if (fold) { const s = T(add(add(c, u, 1.5), f, 2)); tube(L, [s, along(s, -96 - tl, 6), along(s, -102 - tl, 12)], [5, 4.4, 1.6], R, { bias: 0.04, pat: (ss, uu) => (uu > 6 && ((uu | 0) & 1) ? -1 : 0) }); }
+    rimTop(L, R[5]);   // the moon along the tail and the back
+    if (fold) { const s = T(add(add(c, u, 1.5), f, 2)); tube(L, [s, along(s, -96 - tl, 6), along(s, -102 - tl, 12)], [5, 4.4, 1.6], R, { bias: 0.04, pat: (ss, uu) => (uu > 6 && ((uu | 0) & 1) ? -1 : 0) }); const bx = T(c)[0]; rimTop(L, MOONLIT, (x) => x > bx - 8); }
   }, { sep: R[0] });
   F.part((L, T) => { // head and beak
     const hd = (p.head || 0), hf = dv(90 + tl + hd), hu = dv(180 + tl + hd), h = T(add(add(c, u, 3 + hd * -0.05), f, 5));
-    ball(L, h, 3.4, 3.2, R, { bias: 0.04 });
+    ball(L, h, 3.4, 3.2, R, { bias: 0.04 }); rimTop(L, MOONLIT);
     const bo = p.beak || 0, b0 = add(h, hf, 2), tip = add(add(h, hf, 8), hu, -0.6);
-    plate(L, [add(b0, hu, 1.4), add(tip, hu, 0.4), add(b0, hu, -0.2 + bo * 0.6)], B, { bias: 0.12 });
-    plate(L, [add(b0, hu, -0.4 - bo * 0.4), add(add(tip, hu, -1 - bo * 2), hf, -1), add(b0, hu, -1.6)], B, { bias: -0.08 });
-    const e = add(add(h, hf, 1), hu, 0.8); L.px(Math.round(e[0]), Math.round(e[1]), P.ember[4]);
+    plate(L, [add(b0, hu, 1.4), add(tip, hu, 0.4), add(b0, hu, -0.2 + bo * 0.6)], B, { bias: 0.4 });
+    plate(L, [add(b0, hu, -0.4 - bo * 0.4), add(add(tip, hu, -1 - bo * 2), hf, -1), add(b0, hu, -1.6)], B, { bias: 0.12 });
+    const e = add(add(h, hf, -0.2), hu, 0.8), ex = Math.round(e[0]), ey = Math.round(e[1]); L.rect(ex - 1, ey, 2, 2, R[0]); L.px(ex, ey, P.ember[5]);
   }, { sep: R[0], sepAll: true });
-  if (!fold) F.part((L, T) => featherWing(L, T(add(add(c, u, 2), f, 0)), p.wa, p.wa + p.we, { l1: 5, l2: 7, pl: 13, n: 5, ns: 3, R, bias: 0.02, spread: 0.8, cw: 3 }), { sep: R[0] });
+  if (!fold) F.part((L, T) => featherWing(L, T(add(add(c, u, 2), f, 0)), p.wa, p.wa + p.we, { l1: 5, l2: 7, pl: 13, n: 5, ns: 3, R, bias: 0.02, spread: 0.8, cw: 3, rim: MOONLIT }), { sep: R[0] });
 }
 const crow = { size: [72, 60, 36, 48], draw: (F, p) => (p.lie ? drawCrowDead(F, p) : drawCrow(F, p)), base: { by: -8, tilt: 0, head: 0, beak: 0, legs: 0, step: 0, tail: 0 } };
 function drawCrowDead(F, p) { F.part((L, T) => { ball(L, T([0, -3.6]), 6.4, 3.6, P.crow); featherWing(L, T([1, -5 - (p.lift || 0)]), -40, -80, { l1: 5, l2: 6, pl: 11, n: 4, ns: 3, R: P.crow, bias: 0, spread: 0.6, cw: 3 }); ball(L, T([7, -3]), 3, 2.6, P.crow); plate(L, [T([9, -4]), T([15, -2]), T([9, -2])], P.beak); line(L, T([-1, -6]), T([1, -10]), P.beak[2]); line(L, T([1, -6]), T([4, -9]), P.beak[2]); }); }

@@ -33,6 +33,7 @@ for (const st of script.split(/\s+/).filter(Boolean)) {
   else if (cmd === 'stick') { if (arg === 'off') { await lift('stick'); stick0 = null; } else { const [dx, dy] = arg.split(',').map(Number); if (!stick0) { stick0 = await centre('.tzone'); await put('stick', stick0[0], stick0[1]); } await put('stick', stick0[0] + dx, stick0[1] + dy); } }
   else if (cmd === 'tapat') { const [lx, ly] = arg.split(',').map(Number), v = await page.evaluate(() => window.__game.G.view); await page.touchscreen.tap(v.left + lx * v.css, v.top + ly * v.css); }
   else if (cmd === 'eval') await page.evaluate(arg);
+  else if (cmd === 'pause') await page.waitForTimeout(+arg);   // real time, for art that loads as the room wants it
   else if (cmd === 'shot') await page.screenshot({ path: `${out}${n++}.png` });
 }
 if (process.env.DUMP) console.log(await page.evaluate(process.env.DUMP));
