@@ -1,0 +1,3522 @@
+{
+ "area": "tanners",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "hide-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "hide-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "hide-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "hide-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "hide-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "hide-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "hide-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "hide-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-dentil-l",
+    "m": "hide-dentil-m",
+    "c": "hide-dentil-c",
+    "a": "hide-dentil-a",
+    "r": "hide-dentil-r",
+    "s": "hide-dentil-s",
+    "l2": "hide-dentil-l2",
+    "r2": "hide-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-truss-l",
+    "m": "hide-truss-m",
+    "c": "hide-truss-c",
+    "a": "hide-truss-a",
+    "r": "hide-truss-r",
+    "s": "hide-truss-s",
+    "l2": "hide-truss-l2",
+    "r2": "hide-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-keystone-l",
+    "m": "hide-keystone-m",
+    "c": "hide-keystone-c",
+    "a": "hide-keystone-a",
+    "r": "hide-keystone-r",
+    "s": "hide-keystone-s",
+    "l2": "hide-keystone-l2",
+    "r2": "hide-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-slatted-l",
+    "m": "hide-slatted-m",
+    "c": "hide-slatted-c",
+    "a": "hide-slatted-a",
+    "r": "hide-slatted-r",
+    "s": "hide-slatted-s",
+    "l2": "hide-slatted-l2",
+    "r2": "hide-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-footbridge-l",
+    "m": "hide-footbridge-m",
+    "c": "hide-footbridge-c",
+    "a": "hide-footbridge-a",
+    "r": "hide-footbridge-r",
+    "s": "hide-footbridge-s",
+    "l2": "hide-footbridge-l2",
+    "r2": "hide-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-scallop-l",
+    "m": "hide-scallop-m",
+    "c": "hide-scallop-c",
+    "a": "hide-scallop-a",
+    "r": "hide-scallop-r",
+    "s": "hide-scallop-s",
+    "l2": "hide-scallop-l2",
+    "r2": "hide-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-staple-l",
+    "m": "hide-staple-m",
+    "c": "hide-staple-c",
+    "a": "hide-staple-a",
+    "r": "hide-staple-r",
+    "s": "hide-staple-s",
+    "l2": "hide-staple-l2",
+    "r2": "hide-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-architrave-l",
+    "m": "hide-architrave-m",
+    "c": "hide-architrave-c",
+    "a": "hide-architrave-a",
+    "r": "hide-architrave-r",
+    "s": "hide-architrave-s",
+    "l2": "hide-architrave-l2",
+    "r2": "hide-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-rail-l",
+    "m": "hide-rail-m",
+    "c": "hide-rail-c",
+    "a": "hide-rail-a",
+    "r": "hide-rail-r",
+    "s": "hide-rail-s",
+    "l2": "hide-rail-l2",
+    "r2": "hide-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-toothless-l",
+    "m": "hide-toothless-m",
+    "c": "hide-toothless-c",
+    "a": "hide-toothless-a",
+    "r": "hide-toothless-r",
+    "s": "hide-toothless-s",
+    "l2": "hide-toothless-l2",
+    "r2": "hide-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-corbel-l",
+    "m": "hide-corbel-m",
+    "c": "hide-corbel-c",
+    "a": "hide-corbel-a",
+    "r": "hide-corbel-r",
+    "s": "hide-corbel-s",
+    "l2": "hide-corbel-l2",
+    "r2": "hide-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "hide-vent-l",
+    "m": "hide-vent-m",
+    "c": "hide-vent-c",
+    "a": "hide-vent-a",
+    "r": "hide-vent-r",
+    "s": "hide-vent-s",
+    "l2": "hide-vent-l2",
+    "r2": "hide-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "hide-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-quarterfoil-l",
+    "m": "hide-quarterfoil-m",
+    "c": "hide-quarterfoil-c",
+    "a": "hide-quarterfoil-a",
+    "r": "hide-quarterfoil-r",
+    "s": "hide-quarterfoil-s",
+    "l2": "hide-quarterfoil-l2",
+    "r2": "hide-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "ledge",
+   "key": "hide-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-dovetail-l",
+    "m": "hide-dovetail-m",
+    "c": "hide-dovetail-c",
+    "a": "hide-dovetail-a",
+    "r": "hide-dovetail-r",
+    "s": "hide-dovetail-s",
+    "l2": "hide-dovetail-l2",
+    "r2": "hide-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "ledge",
+   "key": "hide-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-pendant-l",
+    "m": "hide-pendant-m",
+    "c": "hide-pendant-c",
+    "a": "hide-pendant-a",
+    "r": "hide-pendant-r",
+    "s": "hide-pendant-s",
+    "l2": "hide-pendant-l2",
+    "r2": "hide-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "ledge",
+   "key": "hide-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-coffer-l",
+    "m": "hide-coffer-m",
+    "c": "hide-coffer-c",
+    "a": "hide-coffer-a",
+    "r": "hide-coffer-r",
+    "s": "hide-coffer-s",
+    "l2": "hide-coffer-l2",
+    "r2": "hide-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "ledge",
+   "key": "hide-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-knot-l",
+    "m": "hide-knot-m",
+    "c": "hide-knot-c",
+    "a": "hide-knot-a",
+    "r": "hide-knot-r",
+    "s": "hide-knot-s",
+    "l2": "hide-knot-l2",
+    "r2": "hide-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "ledge",
+   "key": "hide-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-beam-l",
+    "m": "hide-beam-m",
+    "c": "hide-beam-c",
+    "a": "hide-beam-a",
+    "r": "hide-beam-r",
+    "s": "hide-beam-s",
+    "l2": "hide-beam-l2",
+    "r2": "hide-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "ledge",
+   "key": "hide-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-plinth-l",
+    "m": "hide-plinth-m",
+    "c": "hide-plinth-c",
+    "a": "hide-plinth-a",
+    "r": "hide-plinth-r",
+    "s": "hide-plinth-s",
+    "l2": "hide-plinth-l2",
+    "r2": "hide-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "ledge",
+   "key": "hide-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "hide-collar-l",
+    "m": "hide-collar-m",
+    "c": "hide-collar-c",
+    "a": "hide-collar-a",
+    "r": "hide-collar-r",
+    "s": "hide-collar-s",
+    "l2": "hide-collar-l2",
+    "r2": "hide-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "hide-link"
+  },
+  {
+   "group": "background",
+   "key": "hide-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "hide-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 274,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "hide-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "hide-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "hide-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 274,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "hide-pier",
+   "at": "floor",
+   "w": 119,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-swag",
+   "at": "floor",
+   "w": 102,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-steps",
+   "at": "floor",
+   "w": 96,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-sapling",
+   "at": "floor",
+   "w": 72,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-rag",
+   "at": "ceiling",
+   "w": 48,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-rubble",
+   "at": "floor",
+   "w": 106,
+   "h": 26,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-braces",
+   "at": "floor",
+   "w": 72,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-forks",
+   "at": "floor",
+   "w": 94,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "hide-freight",
+   "at": "floor",
+   "w": 76,
+   "h": 41,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-1",
+   "at": "wall",
+   "w": 18,
+   "h": 52
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-2",
+   "at": "wall",
+   "w": 38,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-3",
+   "at": "wall",
+   "w": 32,
+   "h": 54
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-4",
+   "at": "wall",
+   "w": 31,
+   "h": 69
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-5",
+   "at": "wall",
+   "w": 33,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-6",
+   "at": "wall",
+   "w": 41,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-7",
+   "at": "wall",
+   "w": 39,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-8",
+   "at": "wall",
+   "w": 33,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-9",
+   "at": "wall",
+   "w": 26,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-10",
+   "at": "wall",
+   "w": 29,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-11",
+   "at": "wall",
+   "w": 28,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-12",
+   "at": "wall",
+   "w": 34,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-13",
+   "at": "wall",
+   "w": 37,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-14",
+   "at": "wall",
+   "w": 27,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-15",
+   "at": "wall",
+   "w": 43,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-16",
+   "at": "wall",
+   "w": 31,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-17",
+   "at": "wall",
+   "w": 30,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-18",
+   "at": "wall",
+   "w": 39,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-19",
+   "at": "wall",
+   "w": 42,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-20",
+   "at": "wall",
+   "w": 47,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-21",
+   "at": "wall",
+   "w": 15,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "hide-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "hide-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "hide-column-1",
+   "at": "floor",
+   "w": 46,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "hide-column-2",
+   "at": "floor",
+   "w": 42,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "hide-column-3",
+   "at": "floor",
+   "w": 38,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "hide-column-4",
+   "at": "floor",
+   "w": 38,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "hide-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "hide-column-6",
+   "at": "floor",
+   "w": 42,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "hide-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "hide-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "hide-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "hide-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "hide-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "hide-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "hide-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "hide-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-ridge-near": {
+    "x": 0,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-colonnade-near": {
+    "x": 513,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-upperworks-near": {
+    "x": 1026,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-spans-near": {
+    "x": 0,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-clerestory-near": {
+    "x": 513,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rampart-near": {
+    "x": 1026,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-orchard-near": {
+    "x": 0,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-overhang-near": {
+    "x": 513,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-procession-near": {
+    "x": 1026,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-skyline-ruin-near": {
+    "x": 0,
+    "y": 958,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-basket-bond": {
+    "x": 758,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-broken-course": {
+    "x": 887,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-check-inlay": {
+    "x": 1016,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarry-split": {
+    "x": 1145,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-tongue-groove": {
+    "x": 1274,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-hooked-slate": {
+    "x": 1403,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-fan-brick": {
+    "x": 1532,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-square-coffer": {
+    "x": 1661,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-fishbone": {
+    "x": 1790,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rib-vault": {
+    "x": 1919,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-tesserae": {
+    "x": 0,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-boss-plate": {
+    "x": 129,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rope-lath": {
+    "x": 258,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-fluted-facing": {
+    "x": 387,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-chip-bed": {
+    "x": 516,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-seal-course": {
+    "x": 645,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-link": {
+    "x": 2006,
+    "y": 1354,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-l": {
+    "x": 525,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-m": {
+    "x": 542,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-c": {
+    "x": 559,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-a": {
+    "x": 576,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-r": {
+    "x": 593,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-s": {
+    "x": 610,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-l2": {
+    "x": 627,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dentil-r2": {
+    "x": 644,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-l": {
+    "x": 661,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-m": {
+    "x": 678,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-c": {
+    "x": 695,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-a": {
+    "x": 712,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-r": {
+    "x": 729,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-s": {
+    "x": 746,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-l2": {
+    "x": 763,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-truss-r2": {
+    "x": 780,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-l": {
+    "x": 797,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-m": {
+    "x": 814,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-c": {
+    "x": 831,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-a": {
+    "x": 848,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-r": {
+    "x": 865,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-s": {
+    "x": 882,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-l2": {
+    "x": 899,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-keystone-r2": {
+    "x": 916,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-l": {
+    "x": 933,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-m": {
+    "x": 950,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-c": {
+    "x": 967,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-a": {
+    "x": 984,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-r": {
+    "x": 1001,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-s": {
+    "x": 1018,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-l2": {
+    "x": 1035,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-slatted-r2": {
+    "x": 1052,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-l": {
+    "x": 1069,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-m": {
+    "x": 1086,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-c": {
+    "x": 1103,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-a": {
+    "x": 1120,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-r": {
+    "x": 1137,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-s": {
+    "x": 1154,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-l2": {
+    "x": 1171,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-footbridge-r2": {
+    "x": 1188,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-l": {
+    "x": 1205,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-m": {
+    "x": 1222,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-c": {
+    "x": 1239,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-a": {
+    "x": 1256,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-r": {
+    "x": 1273,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-s": {
+    "x": 1290,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-l2": {
+    "x": 1307,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-scallop-r2": {
+    "x": 1324,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-l": {
+    "x": 1341,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-m": {
+    "x": 1358,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-c": {
+    "x": 1375,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-a": {
+    "x": 1392,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-r": {
+    "x": 1409,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-s": {
+    "x": 1426,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-l2": {
+    "x": 1443,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-staple-r2": {
+    "x": 1460,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-l": {
+    "x": 1477,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-m": {
+    "x": 1494,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-c": {
+    "x": 1511,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-a": {
+    "x": 1528,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-r": {
+    "x": 1545,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-s": {
+    "x": 1562,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-l2": {
+    "x": 1579,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-architrave-r2": {
+    "x": 1596,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-l": {
+    "x": 1613,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-m": {
+    "x": 1630,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-c": {
+    "x": 1647,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-a": {
+    "x": 1664,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-r": {
+    "x": 1681,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-s": {
+    "x": 1698,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-l2": {
+    "x": 1715,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-rail-r2": {
+    "x": 1732,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-l": {
+    "x": 1749,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-m": {
+    "x": 1766,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-c": {
+    "x": 1783,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-a": {
+    "x": 1800,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-r": {
+    "x": 1817,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-s": {
+    "x": 1834,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-l2": {
+    "x": 1851,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-toothless-r2": {
+    "x": 1868,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-l": {
+    "x": 1885,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-m": {
+    "x": 1902,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-c": {
+    "x": 1919,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-a": {
+    "x": 1936,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-r": {
+    "x": 1953,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-s": {
+    "x": 1970,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-l2": {
+    "x": 1987,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-corbel-r2": {
+    "x": 2004,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-l": {
+    "x": 2021,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-m": {
+    "x": 0,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-c": {
+    "x": 17,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-a": {
+    "x": 34,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-r": {
+    "x": 51,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-s": {
+    "x": 68,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-l2": {
+    "x": 85,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-vent-r2": {
+    "x": 102,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-l": {
+    "x": 119,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-m": {
+    "x": 136,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-c": {
+    "x": 153,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-a": {
+    "x": 170,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-r": {
+    "x": 187,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-s": {
+    "x": 204,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-l2": {
+    "x": 221,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-quarterfoil-r2": {
+    "x": 238,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-l": {
+    "x": 255,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-m": {
+    "x": 272,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-c": {
+    "x": 289,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-a": {
+    "x": 306,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-r": {
+    "x": 323,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-s": {
+    "x": 340,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-l2": {
+    "x": 357,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-dovetail-r2": {
+    "x": 374,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-l": {
+    "x": 391,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-m": {
+    "x": 408,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-c": {
+    "x": 425,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-a": {
+    "x": 442,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-r": {
+    "x": 459,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-s": {
+    "x": 476,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-l2": {
+    "x": 493,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-pendant-r2": {
+    "x": 510,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-l": {
+    "x": 527,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-m": {
+    "x": 544,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-c": {
+    "x": 561,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-a": {
+    "x": 578,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-r": {
+    "x": 595,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-s": {
+    "x": 612,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-l2": {
+    "x": 629,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-coffer-r2": {
+    "x": 646,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-l": {
+    "x": 663,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-m": {
+    "x": 680,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-c": {
+    "x": 697,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-a": {
+    "x": 714,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-r": {
+    "x": 731,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-s": {
+    "x": 748,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-l2": {
+    "x": 765,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-knot-r2": {
+    "x": 782,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-l": {
+    "x": 799,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-m": {
+    "x": 816,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-c": {
+    "x": 833,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-a": {
+    "x": 850,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-r": {
+    "x": 867,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-s": {
+    "x": 884,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-l2": {
+    "x": 901,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-beam-r2": {
+    "x": 918,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-l": {
+    "x": 935,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-m": {
+    "x": 952,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-c": {
+    "x": 969,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-a": {
+    "x": 986,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-r": {
+    "x": 1003,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-s": {
+    "x": 1020,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-l2": {
+    "x": 1037,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-plinth-r2": {
+    "x": 1054,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-l": {
+    "x": 1071,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-m": {
+    "x": 1088,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-c": {
+    "x": 1105,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-a": {
+    "x": 1122,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-r": {
+    "x": 1139,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-s": {
+    "x": 1156,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-l2": {
+    "x": 1173,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-collar-r2": {
+    "x": 1190,
+    "y": 1354,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "hide-belfry": {
+    "x": 1172,
+    "y": 0,
+    "w": 218,
+    "h": 266,
+    "ox": 109,
+    "oy": 266
+   },
+   "hide-stepped-bays": {
+    "x": 612,
+    "y": 0,
+    "w": 304,
+    "h": 274,
+    "ox": 152,
+    "oy": 274
+   },
+   "hide-triple-court": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 282,
+    "ox": 169,
+    "oy": 282
+   },
+   "hide-service-gallery": {
+    "x": 339,
+    "y": 0,
+    "w": 272,
+    "h": 282,
+    "ox": 136,
+    "oy": 282
+   },
+   "hide-high-seal": {
+    "x": 917,
+    "y": 0,
+    "w": 254,
+    "h": 274,
+    "ox": 127,
+    "oy": 274
+   },
+   "hide-pier": {
+    "x": 599,
+    "y": 958,
+    "w": 119,
+    "h": 144,
+    "ox": 59,
+    "oy": 144
+   },
+   "hide-swag": {
+    "x": 1748,
+    "y": 1183,
+    "w": 102,
+    "h": 53,
+    "ox": 51,
+    "oy": 53
+   },
+   "hide-steps": {
+    "x": 1909,
+    "y": 1183,
+    "w": 96,
+    "h": 43,
+    "ox": 48,
+    "oy": 43
+   },
+   "hide-sapling": {
+    "x": 856,
+    "y": 1183,
+    "w": 72,
+    "h": 96,
+    "ox": 36,
+    "oy": 96
+   },
+   "hide-drops": {
+    "x": 929,
+    "y": 1183,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "hide-rag": {
+    "x": 1290,
+    "y": 1183,
+    "w": 48,
+    "h": 66,
+    "ox": 24,
+    "oy": 0
+   },
+   "hide-rubble": {
+    "x": 316,
+    "y": 1312,
+    "w": 106,
+    "h": 26,
+    "ox": 53,
+    "oy": 26
+   },
+   "hide-braces": {
+    "x": 1043,
+    "y": 1183,
+    "w": 72,
+    "h": 91,
+    "ox": 36,
+    "oy": 91
+   },
+   "hide-forks": {
+    "x": 1116,
+    "y": 1183,
+    "w": 94,
+    "h": 91,
+    "ox": 47,
+    "oy": 91
+   },
+   "hide-freight": {
+    "x": 0,
+    "y": 1312,
+    "w": 76,
+    "h": 41,
+    "ox": 38,
+    "oy": 41
+   },
+   "hide-decal-1": {
+    "x": 1851,
+    "y": 1183,
+    "w": 18,
+    "h": 52,
+    "ox": 9,
+    "oy": 26
+   },
+   "hide-decal-2": {
+    "x": 1870,
+    "y": 1183,
+    "w": 38,
+    "h": 47,
+    "ox": 19,
+    "oy": 23
+   },
+   "hide-decal-3": {
+    "x": 1715,
+    "y": 1183,
+    "w": 32,
+    "h": 54,
+    "ox": 16,
+    "oy": 27
+   },
+   "hide-decal-4": {
+    "x": 1258,
+    "y": 1183,
+    "w": 31,
+    "h": 69,
+    "ox": 15,
+    "oy": 34
+   },
+   "hide-decal-5": {
+    "x": 1564,
+    "y": 1354,
+    "w": 33,
+    "h": 18,
+    "ox": 16,
+    "oy": 9
+   },
+   "hide-decal-6": {
+    "x": 1346,
+    "y": 1354,
+    "w": 41,
+    "h": 19,
+    "ox": 20,
+    "oy": 9
+   },
+   "hide-decal-7": {
+    "x": 142,
+    "y": 1312,
+    "w": 39,
+    "h": 29,
+    "ox": 19,
+    "oy": 14
+   },
+   "hide-decal-8": {
+    "x": 77,
+    "y": 1312,
+    "w": 33,
+    "h": 35,
+    "ox": 16,
+    "oy": 17
+   },
+   "hide-decal-9": {
+    "x": 1250,
+    "y": 1354,
+    "w": 26,
+    "h": 21,
+    "ox": 13,
+    "oy": 10
+   },
+   "hide-decal-10": {
+    "x": 451,
+    "y": 1312,
+    "w": 29,
+    "h": 25,
+    "ox": 14,
+    "oy": 12
+   },
+   "hide-decal-11": {
+    "x": 1277,
+    "y": 1354,
+    "w": 28,
+    "h": 20,
+    "ox": 14,
+    "oy": 10
+   },
+   "hide-decal-12": {
+    "x": 182,
+    "y": 1312,
+    "w": 34,
+    "h": 28,
+    "ox": 17,
+    "oy": 14
+   },
+   "hide-decal-13": {
+    "x": 217,
+    "y": 1312,
+    "w": 37,
+    "h": 28,
+    "ox": 18,
+    "oy": 14
+   },
+   "hide-decal-14": {
+    "x": 423,
+    "y": 1312,
+    "w": 27,
+    "h": 26,
+    "ox": 13,
+    "oy": 13
+   },
+   "hide-decal-15": {
+    "x": 481,
+    "y": 1312,
+    "w": 43,
+    "h": 25,
+    "ox": 21,
+    "oy": 12
+   },
+   "hide-decal-16": {
+    "x": 284,
+    "y": 1312,
+    "w": 31,
+    "h": 27,
+    "ox": 15,
+    "oy": 13
+   },
+   "hide-decal-17": {
+    "x": 1388,
+    "y": 1354,
+    "w": 30,
+    "h": 19,
+    "ox": 15,
+    "oy": 9
+   },
+   "hide-decal-18": {
+    "x": 1306,
+    "y": 1354,
+    "w": 39,
+    "h": 20,
+    "ox": 19,
+    "oy": 10
+   },
+   "hide-decal-19": {
+    "x": 1207,
+    "y": 1354,
+    "w": 42,
+    "h": 24,
+    "ox": 21,
+    "oy": 12
+   },
+   "hide-decal-20": {
+    "x": 1419,
+    "y": 1354,
+    "w": 47,
+    "h": 19,
+    "ox": 23,
+    "oy": 9
+   },
+   "hide-decal-21": {
+    "x": 194,
+    "y": 1379,
+    "w": 15,
+    "h": 15,
+    "ox": 7,
+    "oy": 7
+   },
+   "hide-decal-22": {
+    "x": 1598,
+    "y": 1354,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "hide-decal-23": {
+    "x": 255,
+    "y": 1312,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "hide-decal-24": {
+    "x": 111,
+    "y": 1312,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "hide-trim-1": {
+    "x": 598,
+    "y": 1379,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "hide-trim-2": {
+    "x": 501,
+    "y": 1379,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "hide-trim-3": {
+    "x": 210,
+    "y": 1379,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "hide-trim-4": {
+    "x": 1715,
+    "y": 1354,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "hide-trim-5": {
+    "x": 307,
+    "y": 1379,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "hide-trim-6": {
+    "x": 0,
+    "y": 1379,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "hide-trim-7": {
+    "x": 1812,
+    "y": 1354,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "hide-trim-8": {
+    "x": 1618,
+    "y": 1354,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "hide-trim-9": {
+    "x": 404,
+    "y": 1379,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "hide-trim-10": {
+    "x": 97,
+    "y": 1379,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "hide-trim-11": {
+    "x": 1909,
+    "y": 1354,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "hide-trim-12": {
+    "x": 1467,
+    "y": 1354,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "hide-column-1": {
+    "x": 1211,
+    "y": 1183,
+    "w": 46,
+    "h": 86,
+    "ox": 23,
+    "oy": 86
+   },
+   "hide-column-2": {
+    "x": 813,
+    "y": 1183,
+    "w": 42,
+    "h": 101,
+    "ox": 21,
+    "oy": 101
+   },
+   "hide-column-3": {
+    "x": 774,
+    "y": 1183,
+    "w": 38,
+    "h": 116,
+    "ox": 19,
+    "oy": 116
+   },
+   "hide-column-4": {
+    "x": 719,
+    "y": 958,
+    "w": 38,
+    "h": 131,
+    "ox": 19,
+    "oy": 131
+   },
+   "hide-column-5": {
+    "x": 556,
+    "y": 958,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "hide-column-6": {
+    "x": 513,
+    "y": 958,
+    "w": 42,
+    "h": 161,
+    "ox": 21,
+    "oy": 161
+   },
+   "hide-light-1": {
+    "x": 1585,
+    "y": 1183,
+    "w": 57,
+    "h": 61,
+    "ox": 28,
+    "oy": 30
+   },
+   "hide-light-2": {
+    "x": 1339,
+    "y": 1183,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "hide-light-3": {
+    "x": 1526,
+    "y": 1183,
+    "w": 58,
+    "h": 63,
+    "ox": 29,
+    "oy": 31
+   },
+   "hide-light-4": {
+    "x": 1396,
+    "y": 1183,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "hide-light-5": {
+    "x": 1643,
+    "y": 1183,
+    "w": 71,
+    "h": 61,
+    "ox": 35,
+    "oy": 30
+   },
+   "hide-light-6": {
+    "x": 1454,
+    "y": 1183,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
