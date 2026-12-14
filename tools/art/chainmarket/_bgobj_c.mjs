@@ -37,7 +37,7 @@ export function merchantHouse() { return mk(340, 360, (T, W, H) => { const yb = 
 export function warehouse() { return mk(340, 300, (T, W, H) => { const yb = H - 1, x0 = 50, x1 = 264, cxd = 130;
   const g = shell(T, x0, x1, yb, { seed: 25, steps: 6, chim: [x1 - 24, 24] });
   doorway(T, cxd, yb, { head: 'flat', stoop: false }); plinth(T, x0, x1, yb, 8, [[cxd - 21 - 7, cxd + 21 + 7]]);
-  for (const sx of [x0 + 24, x0 + 62, x1 - 62, x1 - 24]) { for (let y = yb - 72; y < yb - 44; y++) for (let x = sx - 4; x < sx + 4; x++) T.px(x, y, at(Dp, 0.3 + (x > sx + 1 ? 0.6 : 0))); slab(T, sx - 6, yb - 76, sx + 6, yb - 72, 4.6, LS); slab(T, sx - 6, yb - 44, sx + 6, yb - 40, 4.2, LS); for (let x = sx - 3; x < sx + 3; x += 3) for (let y = yb - 72; y < yb - 44; y++) T.px(x, y, at(Ir, 2.6)); }
+  for (const sx of [x0 + 20, x0 + 46, x1 - 62, x1 - 24]) { for (let y = yb - 72; y < yb - 44; y++) for (let x = sx - 4; x < sx + 4; x++) T.px(x, y, at(Dp, 0.3 + (x > sx + 1 ? 0.6 : 0))); slab(T, sx - 6, yb - 76, sx + 6, yb - 72, 4.6, LS); slab(T, sx - 6, yb - 44, sx + 6, yb - 40, 4.2, LS); for (let x = sx - 3; x < sx + 3; x += 3) for (let y = yb - 72; y < yb - 44; y++) T.px(x, y, at(Ir, 2.6)); }
   // upper floor: loading door with plank leaves open, a stone head, the hoist beam projecting over it with a hanging bale
   const lx = cxd - 30, ly = g.floors[0] - 4 - 4;
   for (let y = g.floors[0] - 60; y < g.floors[0] - 8; y++) for (let x = lx; x < lx + 34; x++) T.px(x, y, at(Dp, 0.2 + (x > lx + 30 ? 0.5 : 0))); slab(T, lx - 4, g.floors[0] - 66, lx + 38, g.floors[0] - 60, 4.5, LS); slab(T, lx - 3, g.floors[0] - 8, lx + 37, g.floors[0] - 4, 4.3, LS);

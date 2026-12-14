@@ -119,7 +119,7 @@ export function win(T, cx, y0, w, h, o = {}) {
   const x0 = Math.round(cx - w / 2), f = o.f ?? 3, d = o.d ?? 0;
   for (let y = y0 - f; y < y0 + h; y++) for (let x = x0 - f; x < x0 + w + f; x++) { const inner = x >= x0 && x < x0 + w && y >= y0; if (inner) continue; const t = 4.5 - d + (y === y0 - f ? 1 : x === x0 + w + f - 1 ? 0.5 : x === x0 - f ? -0.8 : 0); T.px(x, y, lsc(t, (x < x0 ? 0 : 1))); }
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const q = (y - y0) / h; let c;
-    if (o.lit) c = at(Gd, 1.0 + (1 - Math.abs(q - 0.45) * 1.6) * 1.6 - (x === x0 || y === y0 ? 0.6 : 0) - (o.ld ?? 0)); else c = at(Gl, 0.3 + (x === x0 + w - 1 || y === y0 ? 1.1 : 0) + (q > 0.7 ? 0.3 : 0)); T.px(x, y, c); }
+    if (o.lit) c = at(Gd, 1.0 + (1 - Math.abs(q - 0.45) * 1.6) * 1.6 - (x === x0 || y === y0 ? 0.6 : 0) - (o.ld ?? 0)); else if (o.far) c = at(Dp, 0.5 + (x === x0 + w - 1 || y === y0 ? 1 : 0) + (q > 0.7 ? 0.4 : 0)); else c = at(Gl, 0.3 + (x === x0 + w - 1 || y === y0 ? 1.1 : 0) + (q > 0.7 ? 0.3 : 0)); T.px(x, y, c); }
   const mx = x0 + Math.floor(w / 2) - 1; if (o.mull !== false && w >= 20) for (let y = y0; y < y0 + h; y++) { T.px(mx, y, lsc(3.4 - d, 0)); T.px(mx + 1, y, lsc(4.2 - d, 0)); }
   const ty = y0 + Math.round(h * 0.4); if (o.trans !== false && h >= 28) for (let x = x0; x < x0 + w; x++) { T.px(x, ty, lsc(4.2 - d, 0)); T.px(x, ty + 1, lsc(3 - d, 0)); }
   if (o.bars) for (let x = x0 + 1; x < x0 + w - 1; x += 6) for (let y = y0; y < y0 + h; y++) { T.px(x, y, at(Ir, 2.6)); T.px(x + 1, y, at(Ir, 4)); }

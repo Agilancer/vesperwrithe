@@ -1,2 +1,6 @@
-// Chainmarket parallax (see docs/briefs/art-chainmarket.md for the roster). Not built yet.
-export const ITEMS = [];
+// Chainmarket parallax: 36 strips of 512 (24 opaque depth layers of the market quarter and 12 silhouettes), wrapping left-right. Depth is value.
+import { A } from './_parallax_a.mjs';
+import { B } from './_parallax_b.mjs';
+import { C } from './_parallax_c.mjs';
+import { D } from './_parallax_d.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D];

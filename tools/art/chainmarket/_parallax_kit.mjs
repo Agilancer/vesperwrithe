@@ -43,9 +43,9 @@ export function bldg(T, o) { const { x0, x1, yb } = o, d = o.d ?? 1.4, n = o.n ?
   if (o.door != null) doorway(T, o.door, yb, { d, stoop: false, head: o.doorHead ?? 'seg' });
   const dr = o.door != null ? [o.door - 28 - 4, o.door + 28 + 4] : [1e9, 1e9];
   // upper windows
-  const ws = o.wins ?? Math.max(1, Math.floor((w - 20) / 52)); for (let s = 1; s < n; s++) for (let i = 0; i < ws; i++) { const cx = Math.round(x0 + (w / ws) * (i + 0.5)); const k = (i + s * 2 + (o.wo ?? 0)) % 5; win(T, cx, fl[s - 1] - 40 - 34, 26, 34, { d: d - 0.4, lit: (o.lit ?? [3]).includes(k), ld: 0.9, bars: (o.bars ?? [0, 1, 2, 4]).includes(k), shut: o.shut ? 'closed' : undefined, lintel: false }); }
+  const ws = o.wins ?? Math.max(1, Math.floor((w - 20) / 52)); for (let s = 1; s < n; s++) for (let i = 0; i < ws; i++) { const cx = Math.round(x0 + (w / ws) * (i + 0.5)); const k = (i + s * 2 + (o.wo ?? 0)) % 5; win(T, cx, fl[s - 1] - 40 - 34, 26, 34, { d: d - 0.4, far: true, lit: (o.lit ?? [3]).includes(k), ld: 1.5, bars: (o.bars ?? [0, 1, 2, 4]).includes(k), shut: o.shut ? 'closed' : undefined, lintel: false }); }
   // ground windows
-  if (o.gw !== false) { const gws = o.gwins ?? Math.max(0, Math.floor((w - 20) / 70)); for (let i = 0; i < gws; i++) { const cx = Math.round(x0 + (w / gws) * (i + 0.5)); if (cx + 22 > dr[0] && cx - 22 < dr[1]) continue; win(T, cx, yb - 76, 26, 36, { d: d - 0.4, bars: true, lit: (o.glit ?? []).includes(i), ld: 0.9 }); } }
+  if (o.gw !== false) { const gws = o.gwins ?? Math.max(0, Math.floor((w - 20) / 70)); for (let i = 0; i < gws; i++) { const cx = Math.round(x0 + (w / gws) * (i + 0.5)); if (cx + 22 > dr[0] && cx - 22 < dr[1]) continue; win(T, cx, yb - 76, 26, 36, { d: d - 0.4, bars: true, far: true, lit: (o.glit ?? []).includes(i), ld: 1.5 }); } }
   plinth(T, x0, x1, yb, 7, o.door != null ? [dr] : [], { d });
   return { top, apex, fl }; }
 // a dim lamp: a 3 x 4 patch of warm glass on a bracket stub (far lights are dim, never a flame)
