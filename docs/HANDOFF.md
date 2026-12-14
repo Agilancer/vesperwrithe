@@ -407,7 +407,7 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   sounds. A generated room (castle, Phobos) gets a leaf in every doorway by itself, 28 x 64 under the arch's lintel,
   hung on the room-side face of the jamb, its kind from the room's theme (`THEME`); the way into a boss's arena is
   the `dread` door on both sides (inside, it hangs one column in from the portcullis and is held shut while the
-  portcullis is down). A hand-made room names its own with `leaf: { hinge, top, kind?, D?, out?, frame? }`. One
+  portcullis is down). A hand-made room names its own with `leaf: { hinge, top, kind?, D?, frame? }`. One
   door is the same kind seen from both of its rooms (`kindOf`). Only open air has none: `bare`, `leaf: false`, the
   woods (`NO_DOORS`).
   The behaviour follows the genre's PlayStation benchmark, whose shut door is a plain edge-on sprite that is
@@ -421,9 +421,11 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   eye that sees a leaf stands in front of that leaf's own hinge (`DCAM` = 200 px, level with the door's middle),
   not at the middle of the screen: that is why a shut door shows no face at any scroll.
   `hinge` is the face of the post the leaf hangs on; the leaf stays on the swing side of it at every angle, so the
-  post and lintel are never covered. Doors open INTO the room and lie on its back wall. The exception is a
-  hand-made doorway painted with a deep recess for its leaf (the hall, the library, Bellmourn): `out: true` swings
-  it out into the recess, whose back wall is coursed (`recessWall`, tools/art/env.mjs) so the leaf lies on masonry.
+  post and lintel are never covered. Every door is hinged on the wall at the BACK of its doorway and opens INTO the
+  room, toward him: its free edge swings out at him and round, and it lies on the room's back wall. In three.js the
+  pivot stands D back from the picture plane when shut and comes up to it as the leaf opens (z = -D cos a), so the
+  shut edge and the open face both sit in the plane at one texel to a pixel. There are no exceptions: the old
+  `out: true` (swing away into the doorway's recess) is gone.
   Where a room paints no jamb, `frame: 'timber' | 'hall' | 'stone'` stands a post and head behind the leaf.
   Pictures come from `tools/art/door.mjs` (`door` atlas, frames `<kind>_<D>x<H>_<face|edge>_<band>`, three light
   bands, and `frame_<mat>_<H>`); `tools/bake.mjs` builds every room and bakes each kind and size any doorway asks

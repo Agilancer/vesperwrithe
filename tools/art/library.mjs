@@ -158,7 +158,7 @@ export function paintLibrary(room) {
   // mirror, lit the same way: the jamb's east face takes the light)
   { const dT = 11 * TILE;
     for (let y = dT; y < FL; y++) for (let x = W - 30; x < W; x++) back.px(x, y, idx(D, y > FL - 7 ? 2 : x >= W - 12 ? 0 : 1));
-    recessWall(back, W - 30, W, dT, FL - 7, D);   // the passage's far wall, where the open leaf lies
+    recessWall(back, W - 30, W, dT, FL - 7, D);   // the passage's far wall
     for (let x = W - 42; x < W; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : (W - 1 - x) % 18 === 17 ? 3 : 5));
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(W - 30 + i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));
     for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(W - 31 - i, y, idx(Hh, i === 0 ? 6 : i === 4 ? 2 : 4 - ((y - dT) % 14 === 13 ? 1 : 0))); }
