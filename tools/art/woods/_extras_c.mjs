@@ -143,12 +143,16 @@ const stepEdge = (img) => {                 // 54 x 12
   for (let x = 3; x < 52; x += 2) if (hash(x, 2, 2) > 0.55) img.px(x, 5, BK[2]);
   mossCap(img, 1, 52, 10, 1, 0.45); return done(img); };
 
+// narrow a 44 wide opening to 42 (one jamb column grown inward each side), and close the plank frame's 71 to 72
+const narrow = (fn) => (img) => { const r = fn(img), c = img.w >> 1;
+  for (let y = 0; y < img.h; y++) { if (img.a(c, y)) continue; let a = c, b = c; while (a > 0 && !img.a(a - 1, y)) a--; while (b < img.w - 1 && !img.a(b + 1, y)) b++; if (b - a + 1 === 44 && a > 0 && b < img.w - 1) { img.px(a, y, img.get(a - 1, y)); img.px(b, y, img.get(b + 1, y)); } }
+  return r; };
 export const ITEMS_C = [
-  D('cabin_frame_log', 'Cabin door frame: squared jambs under a round lintel log', 'floor', 70, 90, cabinFrameLog),
-  D('cabin_frame_plank', 'Plank door frame, two boards a side, nailed', 'floor', 64, 88, cabinFramePlank),
+  D('cabin_frame_log', 'Cabin door frame: squared jambs under a round lintel log', 'floor', 70, 90, narrow(cabinFrameLog)),
+  D('cabin_frame_plank', 'Plank door frame, two boards a side, nailed', 'floor', 64, 88, narrow(cabinFramePlank)),
   D('lintel_log', 'Lintel log with tenon bites and tally cuts', 'floor', 76, 15, lintelLog),
-  D('root_arch_frame', 'Arched frame of two great roots over a hollow door', 'floor', 68, 94, rootArch),
-  D('mill_door_frame', 'Mill door frame of long-and-short stone and one lintel block', 'floor', 70, 90, millFrame),
+  D('root_arch_frame', 'Arched frame of two great roots over a hollow door', 'floor', 68, 94, narrow(rootArch)),
+  D('mill_door_frame', 'Mill door frame of long-and-short stone and one lintel block', 'floor', 70, 90, narrow(millFrame)),
   D('window_shutters', 'Cabin window frame with both shutters hung open', 'wall', 56, 46, windowShutters),
   D('eave_boards', 'Shingle eave over a fascia board and rafter tails', 'wall', 86, 17, eaveBoards),
   D('post_caps', 'Two post tops: a pitched cap and a nailed cap board', 'floor', 42, 26, postCaps),
