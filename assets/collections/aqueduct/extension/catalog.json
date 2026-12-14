@@ -1,0 +1,3522 @@
+{
+ "area": "aqueduct",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "cascade-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cascade-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "cascade-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cascade-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-dentil-l",
+    "m": "cascade-dentil-m",
+    "c": "cascade-dentil-c",
+    "a": "cascade-dentil-a",
+    "r": "cascade-dentil-r",
+    "s": "cascade-dentil-s",
+    "l2": "cascade-dentil-l2",
+    "r2": "cascade-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-truss-l",
+    "m": "cascade-truss-m",
+    "c": "cascade-truss-c",
+    "a": "cascade-truss-a",
+    "r": "cascade-truss-r",
+    "s": "cascade-truss-s",
+    "l2": "cascade-truss-l2",
+    "r2": "cascade-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-keystone-l",
+    "m": "cascade-keystone-m",
+    "c": "cascade-keystone-c",
+    "a": "cascade-keystone-a",
+    "r": "cascade-keystone-r",
+    "s": "cascade-keystone-s",
+    "l2": "cascade-keystone-l2",
+    "r2": "cascade-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-slatted-l",
+    "m": "cascade-slatted-m",
+    "c": "cascade-slatted-c",
+    "a": "cascade-slatted-a",
+    "r": "cascade-slatted-r",
+    "s": "cascade-slatted-s",
+    "l2": "cascade-slatted-l2",
+    "r2": "cascade-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-footbridge-l",
+    "m": "cascade-footbridge-m",
+    "c": "cascade-footbridge-c",
+    "a": "cascade-footbridge-a",
+    "r": "cascade-footbridge-r",
+    "s": "cascade-footbridge-s",
+    "l2": "cascade-footbridge-l2",
+    "r2": "cascade-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-scallop-l",
+    "m": "cascade-scallop-m",
+    "c": "cascade-scallop-c",
+    "a": "cascade-scallop-a",
+    "r": "cascade-scallop-r",
+    "s": "cascade-scallop-s",
+    "l2": "cascade-scallop-l2",
+    "r2": "cascade-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-staple-l",
+    "m": "cascade-staple-m",
+    "c": "cascade-staple-c",
+    "a": "cascade-staple-a",
+    "r": "cascade-staple-r",
+    "s": "cascade-staple-s",
+    "l2": "cascade-staple-l2",
+    "r2": "cascade-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-architrave-l",
+    "m": "cascade-architrave-m",
+    "c": "cascade-architrave-c",
+    "a": "cascade-architrave-a",
+    "r": "cascade-architrave-r",
+    "s": "cascade-architrave-s",
+    "l2": "cascade-architrave-l2",
+    "r2": "cascade-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-rail-l",
+    "m": "cascade-rail-m",
+    "c": "cascade-rail-c",
+    "a": "cascade-rail-a",
+    "r": "cascade-rail-r",
+    "s": "cascade-rail-s",
+    "l2": "cascade-rail-l2",
+    "r2": "cascade-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-toothless-l",
+    "m": "cascade-toothless-m",
+    "c": "cascade-toothless-c",
+    "a": "cascade-toothless-a",
+    "r": "cascade-toothless-r",
+    "s": "cascade-toothless-s",
+    "l2": "cascade-toothless-l2",
+    "r2": "cascade-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-corbel-l",
+    "m": "cascade-corbel-m",
+    "c": "cascade-corbel-c",
+    "a": "cascade-corbel-a",
+    "r": "cascade-corbel-r",
+    "s": "cascade-corbel-s",
+    "l2": "cascade-corbel-l2",
+    "r2": "cascade-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cascade-vent-l",
+    "m": "cascade-vent-m",
+    "c": "cascade-vent-c",
+    "a": "cascade-vent-a",
+    "r": "cascade-vent-r",
+    "s": "cascade-vent-s",
+    "l2": "cascade-vent-l2",
+    "r2": "cascade-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-quarterfoil-l",
+    "m": "cascade-quarterfoil-m",
+    "c": "cascade-quarterfoil-c",
+    "a": "cascade-quarterfoil-a",
+    "r": "cascade-quarterfoil-r",
+    "s": "cascade-quarterfoil-s",
+    "l2": "cascade-quarterfoil-l2",
+    "r2": "cascade-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-dovetail-l",
+    "m": "cascade-dovetail-m",
+    "c": "cascade-dovetail-c",
+    "a": "cascade-dovetail-a",
+    "r": "cascade-dovetail-r",
+    "s": "cascade-dovetail-s",
+    "l2": "cascade-dovetail-l2",
+    "r2": "cascade-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-pendant-l",
+    "m": "cascade-pendant-m",
+    "c": "cascade-pendant-c",
+    "a": "cascade-pendant-a",
+    "r": "cascade-pendant-r",
+    "s": "cascade-pendant-s",
+    "l2": "cascade-pendant-l2",
+    "r2": "cascade-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-coffer-l",
+    "m": "cascade-coffer-m",
+    "c": "cascade-coffer-c",
+    "a": "cascade-coffer-a",
+    "r": "cascade-coffer-r",
+    "s": "cascade-coffer-s",
+    "l2": "cascade-coffer-l2",
+    "r2": "cascade-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-knot-l",
+    "m": "cascade-knot-m",
+    "c": "cascade-knot-c",
+    "a": "cascade-knot-a",
+    "r": "cascade-knot-r",
+    "s": "cascade-knot-s",
+    "l2": "cascade-knot-l2",
+    "r2": "cascade-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-beam-l",
+    "m": "cascade-beam-m",
+    "c": "cascade-beam-c",
+    "a": "cascade-beam-a",
+    "r": "cascade-beam-r",
+    "s": "cascade-beam-s",
+    "l2": "cascade-beam-l2",
+    "r2": "cascade-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-plinth-l",
+    "m": "cascade-plinth-m",
+    "c": "cascade-plinth-c",
+    "a": "cascade-plinth-a",
+    "r": "cascade-plinth-r",
+    "s": "cascade-plinth-s",
+    "l2": "cascade-plinth-l2",
+    "r2": "cascade-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cascade-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cascade-collar-l",
+    "m": "cascade-collar-m",
+    "c": "cascade-collar-c",
+    "a": "cascade-collar-a",
+    "r": "cascade-collar-r",
+    "s": "cascade-collar-s",
+    "l2": "cascade-collar-l2",
+    "r2": "cascade-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "cascade-link"
+  },
+  {
+   "group": "background",
+   "key": "cascade-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 267,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cascade-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 252,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cascade-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 279,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cascade-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 268,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cascade-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 291,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "cascade-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-swag",
+   "at": "floor",
+   "w": 104,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-steps",
+   "at": "floor",
+   "w": 98,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-sapling",
+   "at": "floor",
+   "w": 65,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-rag",
+   "at": "ceiling",
+   "w": 44,
+   "h": 72,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-rubble",
+   "at": "floor",
+   "w": 108,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-braces",
+   "at": "floor",
+   "w": 73,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-forks",
+   "at": "floor",
+   "w": 96,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cascade-freight",
+   "at": "floor",
+   "w": 91,
+   "h": 47,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-1",
+   "at": "wall",
+   "w": 20,
+   "h": 46
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-2",
+   "at": "wall",
+   "w": 39,
+   "h": 54
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-3",
+   "at": "wall",
+   "w": 35,
+   "h": 51
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-4",
+   "at": "wall",
+   "w": 41,
+   "h": 50
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-5",
+   "at": "wall",
+   "w": 39,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-6",
+   "at": "wall",
+   "w": 39,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-7",
+   "at": "wall",
+   "w": 39,
+   "h": 30
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-8",
+   "at": "wall",
+   "w": 41,
+   "h": 32
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-9",
+   "at": "wall",
+   "w": 28,
+   "h": 10
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-10",
+   "at": "wall",
+   "w": 28,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-11",
+   "at": "wall",
+   "w": 19,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-12",
+   "at": "wall",
+   "w": 30,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-13",
+   "at": "wall",
+   "w": 37,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-14",
+   "at": "wall",
+   "w": 31,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-15",
+   "at": "wall",
+   "w": 41,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-16",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-17",
+   "at": "wall",
+   "w": 33,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-18",
+   "at": "wall",
+   "w": 37,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-19",
+   "at": "wall",
+   "w": 41,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-20",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-21",
+   "at": "wall",
+   "w": 13,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "cascade-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "cascade-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "cascade-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "cascade-column-2",
+   "at": "floor",
+   "w": 46,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "cascade-column-3",
+   "at": "floor",
+   "w": 42,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "cascade-column-4",
+   "at": "floor",
+   "w": 38,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "cascade-column-5",
+   "at": "floor",
+   "w": 36,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "cascade-column-6",
+   "at": "floor",
+   "w": 38,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "cascade-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "cascade-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "cascade-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "cascade-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "cascade-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "cascade-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "cascade-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "cascade-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-ridge-near": {
+    "x": 0,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-colonnade-near": {
+    "x": 513,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-upperworks-near": {
+    "x": 1026,
+    "y": 292,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-spans-near": {
+    "x": 0,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-clerestory-near": {
+    "x": 513,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rampart-near": {
+    "x": 1026,
+    "y": 517,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-orchard-near": {
+    "x": 0,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-overhang-near": {
+    "x": 513,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-procession-near": {
+    "x": 1026,
+    "y": 742,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-skyline-ruin-near": {
+    "x": 0,
+    "y": 967,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-basket-bond": {
+    "x": 749,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-broken-course": {
+    "x": 878,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-check-inlay": {
+    "x": 1007,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarry-split": {
+    "x": 1136,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-tongue-groove": {
+    "x": 1265,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-hooked-slate": {
+    "x": 1394,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-fan-brick": {
+    "x": 1523,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-square-coffer": {
+    "x": 1652,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-fishbone": {
+    "x": 1781,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rib-vault": {
+    "x": 1910,
+    "y": 967,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-tesserae": {
+    "x": 0,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-boss-plate": {
+    "x": 129,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rope-lath": {
+    "x": 258,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-fluted-facing": {
+    "x": 387,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-chip-bed": {
+    "x": 516,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-seal-course": {
+    "x": 645,
+    "y": 1192,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-link": {
+    "x": 1973,
+    "y": 1365,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-l": {
+    "x": 451,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-m": {
+    "x": 468,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-c": {
+    "x": 485,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-a": {
+    "x": 502,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-r": {
+    "x": 519,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-s": {
+    "x": 536,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-l2": {
+    "x": 553,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dentil-r2": {
+    "x": 570,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-l": {
+    "x": 587,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-m": {
+    "x": 604,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-c": {
+    "x": 621,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-a": {
+    "x": 638,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-r": {
+    "x": 655,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-s": {
+    "x": 672,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-l2": {
+    "x": 689,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-truss-r2": {
+    "x": 706,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-l": {
+    "x": 723,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-m": {
+    "x": 740,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-c": {
+    "x": 757,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-a": {
+    "x": 774,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-r": {
+    "x": 791,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-s": {
+    "x": 808,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-l2": {
+    "x": 825,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-keystone-r2": {
+    "x": 842,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-l": {
+    "x": 859,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-m": {
+    "x": 876,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-c": {
+    "x": 893,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-a": {
+    "x": 910,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-r": {
+    "x": 927,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-s": {
+    "x": 944,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-l2": {
+    "x": 961,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-slatted-r2": {
+    "x": 978,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-l": {
+    "x": 995,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-m": {
+    "x": 1012,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-c": {
+    "x": 1029,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-a": {
+    "x": 1046,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-r": {
+    "x": 1063,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-s": {
+    "x": 1080,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-l2": {
+    "x": 1097,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-footbridge-r2": {
+    "x": 1114,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-l": {
+    "x": 1131,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-m": {
+    "x": 1148,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-c": {
+    "x": 1165,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-a": {
+    "x": 1182,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-r": {
+    "x": 1199,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-s": {
+    "x": 1216,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-l2": {
+    "x": 1233,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-scallop-r2": {
+    "x": 1250,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-l": {
+    "x": 1267,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-m": {
+    "x": 1284,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-c": {
+    "x": 1301,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-a": {
+    "x": 1318,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-r": {
+    "x": 1335,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-s": {
+    "x": 1352,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-l2": {
+    "x": 1369,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-staple-r2": {
+    "x": 1386,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-l": {
+    "x": 1403,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-m": {
+    "x": 1420,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-c": {
+    "x": 1437,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-a": {
+    "x": 1454,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-r": {
+    "x": 1471,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-s": {
+    "x": 1488,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-l2": {
+    "x": 1505,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-architrave-r2": {
+    "x": 1522,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-l": {
+    "x": 1539,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-m": {
+    "x": 1556,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-c": {
+    "x": 1573,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-a": {
+    "x": 1590,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-r": {
+    "x": 1607,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-s": {
+    "x": 1624,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-l2": {
+    "x": 1641,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-rail-r2": {
+    "x": 1658,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-l": {
+    "x": 1675,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-m": {
+    "x": 1692,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-c": {
+    "x": 1709,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-a": {
+    "x": 1726,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-r": {
+    "x": 1743,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-s": {
+    "x": 1760,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-l2": {
+    "x": 1777,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-toothless-r2": {
+    "x": 1794,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-l": {
+    "x": 1811,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-m": {
+    "x": 1828,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-c": {
+    "x": 1845,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-a": {
+    "x": 1862,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-r": {
+    "x": 1879,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-s": {
+    "x": 1896,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-l2": {
+    "x": 1913,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-corbel-r2": {
+    "x": 1930,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-l": {
+    "x": 1947,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-m": {
+    "x": 1964,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-c": {
+    "x": 1981,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-a": {
+    "x": 1998,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-r": {
+    "x": 2015,
+    "y": 1321,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-s": {
+    "x": 0,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-l2": {
+    "x": 17,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-vent-r2": {
+    "x": 34,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-l": {
+    "x": 51,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-m": {
+    "x": 68,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-c": {
+    "x": 85,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-a": {
+    "x": 102,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-r": {
+    "x": 119,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-s": {
+    "x": 136,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-l2": {
+    "x": 153,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-quarterfoil-r2": {
+    "x": 170,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-l": {
+    "x": 187,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-m": {
+    "x": 204,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-c": {
+    "x": 221,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-a": {
+    "x": 238,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-r": {
+    "x": 255,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-s": {
+    "x": 272,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-l2": {
+    "x": 289,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-dovetail-r2": {
+    "x": 306,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-l": {
+    "x": 323,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-m": {
+    "x": 340,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-c": {
+    "x": 357,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-a": {
+    "x": 374,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-r": {
+    "x": 391,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-s": {
+    "x": 408,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-l2": {
+    "x": 425,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-pendant-r2": {
+    "x": 442,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-l": {
+    "x": 459,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-m": {
+    "x": 476,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-c": {
+    "x": 493,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-a": {
+    "x": 510,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-r": {
+    "x": 527,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-s": {
+    "x": 544,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-l2": {
+    "x": 561,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-coffer-r2": {
+    "x": 578,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-l": {
+    "x": 595,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-m": {
+    "x": 612,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-c": {
+    "x": 629,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-a": {
+    "x": 646,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-r": {
+    "x": 663,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-s": {
+    "x": 680,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-l2": {
+    "x": 697,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-knot-r2": {
+    "x": 714,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-l": {
+    "x": 731,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-m": {
+    "x": 748,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-c": {
+    "x": 765,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-a": {
+    "x": 782,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-r": {
+    "x": 799,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-s": {
+    "x": 816,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-l2": {
+    "x": 833,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-beam-r2": {
+    "x": 850,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-l": {
+    "x": 867,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-m": {
+    "x": 884,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-c": {
+    "x": 901,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-a": {
+    "x": 918,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-r": {
+    "x": 935,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-s": {
+    "x": 952,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-l2": {
+    "x": 969,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-plinth-r2": {
+    "x": 986,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-l": {
+    "x": 1003,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-m": {
+    "x": 1020,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-c": {
+    "x": 1037,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-a": {
+    "x": 1054,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-r": {
+    "x": 1071,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-s": {
+    "x": 1088,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-l2": {
+    "x": 1105,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-collar-r2": {
+    "x": 1122,
+    "y": 1365,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cascade-belfry": {
+    "x": 867,
+    "y": 0,
+    "w": 218,
+    "h": 267,
+    "ox": 109,
+    "oy": 267
+   },
+   "cascade-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 252,
+    "ox": 152,
+    "oy": 252
+   },
+   "cascade-triple-court": {
+    "x": 255,
+    "y": 0,
+    "w": 338,
+    "h": 279,
+    "ox": 169,
+    "oy": 279
+   },
+   "cascade-service-gallery": {
+    "x": 594,
+    "y": 0,
+    "w": 272,
+    "h": 268,
+    "ox": 136,
+    "oy": 268
+   },
+   "cascade-high-seal": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 291,
+    "ox": 127,
+    "oy": 291
+   },
+   "cascade-pier": {
+    "x": 589,
+    "y": 967,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "cascade-swag": {
+    "x": 1725,
+    "y": 1192,
+    "w": 104,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "cascade-steps": {
+    "x": 0,
+    "y": 1321,
+    "w": 98,
+    "h": 43,
+    "ox": 49,
+    "oy": 43
+   },
+   "cascade-sapling": {
+    "x": 1149,
+    "y": 1192,
+    "w": 65,
+    "h": 91,
+    "ox": 32,
+    "oy": 91
+   },
+   "cascade-drops": {
+    "x": 1035,
+    "y": 1192,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "cascade-rag": {
+    "x": 1264,
+    "y": 1192,
+    "w": 44,
+    "h": 72,
+    "ox": 22,
+    "oy": 0
+   },
+   "cascade-rubble": {
+    "x": 212,
+    "y": 1321,
+    "w": 108,
+    "h": 28,
+    "ox": 54,
+    "oy": 28
+   },
+   "cascade-braces": {
+    "x": 864,
+    "y": 1192,
+    "w": 73,
+    "h": 97,
+    "ox": 36,
+    "oy": 97
+   },
+   "cascade-forks": {
+    "x": 938,
+    "y": 1192,
+    "w": 96,
+    "h": 96,
+    "ox": 48,
+    "oy": 96
+   },
+   "cascade-freight": {
+    "x": 1908,
+    "y": 1192,
+    "w": 91,
+    "h": 47,
+    "ox": 45,
+    "oy": 47
+   },
+   "cascade-decal-1": {
+    "x": 2000,
+    "y": 1192,
+    "w": 20,
+    "h": 46,
+    "ox": 10,
+    "oy": 23
+   },
+   "cascade-decal-2": {
+    "x": 1685,
+    "y": 1192,
+    "w": 39,
+    "h": 54,
+    "ox": 19,
+    "oy": 27
+   },
+   "cascade-decal-3": {
+    "x": 1830,
+    "y": 1192,
+    "w": 35,
+    "h": 51,
+    "ox": 17,
+    "oy": 25
+   },
+   "cascade-decal-4": {
+    "x": 1866,
+    "y": 1192,
+    "w": 41,
+    "h": 50,
+    "ox": 20,
+    "oy": 25
+   },
+   "cascade-decal-5": {
+    "x": 1978,
+    "y": 1365,
+    "w": 39,
+    "h": 16,
+    "ox": 19,
+    "oy": 8
+   },
+   "cascade-decal-6": {
+    "x": 1399,
+    "y": 1365,
+    "w": 39,
+    "h": 20,
+    "ox": 19,
+    "oy": 10
+   },
+   "cascade-decal-7": {
+    "x": 141,
+    "y": 1321,
+    "w": 39,
+    "h": 30,
+    "ox": 19,
+    "oy": 15
+   },
+   "cascade-decal-8": {
+    "x": 99,
+    "y": 1321,
+    "w": 41,
+    "h": 32,
+    "ox": 20,
+    "oy": 16
+   },
+   "cascade-decal-9": {
+    "x": 693,
+    "y": 1390,
+    "w": 28,
+    "h": 10,
+    "ox": 14,
+    "oy": 5
+   },
+   "cascade-decal-10": {
+    "x": 1653,
+    "y": 1365,
+    "w": 28,
+    "h": 17,
+    "ox": 14,
+    "oy": 8
+   },
+   "cascade-decal-11": {
+    "x": 1139,
+    "y": 1365,
+    "w": 19,
+    "h": 24,
+    "ox": 9,
+    "oy": 12
+   },
+   "cascade-decal-12": {
+    "x": 420,
+    "y": 1321,
+    "w": 30,
+    "h": 26,
+    "ox": 15,
+    "oy": 13
+   },
+   "cascade-decal-13": {
+    "x": 1159,
+    "y": 1365,
+    "w": 37,
+    "h": 24,
+    "ox": 18,
+    "oy": 12
+   },
+   "cascade-decal-14": {
+    "x": 321,
+    "y": 1321,
+    "w": 31,
+    "h": 28,
+    "ox": 15,
+    "oy": 14
+   },
+   "cascade-decal-15": {
+    "x": 1281,
+    "y": 1365,
+    "w": 41,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "cascade-decal-16": {
+    "x": 1197,
+    "y": 1365,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "cascade-decal-17": {
+    "x": 1323,
+    "y": 1365,
+    "w": 33,
+    "h": 22,
+    "ox": 16,
+    "oy": 11
+   },
+   "cascade-decal-18": {
+    "x": 382,
+    "y": 1321,
+    "w": 37,
+    "h": 27,
+    "ox": 18,
+    "oy": 13
+   },
+   "cascade-decal-19": {
+    "x": 1357,
+    "y": 1365,
+    "w": 41,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "cascade-decal-20": {
+    "x": 1239,
+    "y": 1365,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "cascade-decal-21": {
+    "x": 485,
+    "y": 1390,
+    "w": 13,
+    "h": 13,
+    "ox": 6,
+    "oy": 6
+   },
+   "cascade-decal-22": {
+    "x": 1536,
+    "y": 1365,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "cascade-decal-23": {
+    "x": 353,
+    "y": 1321,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "cascade-decal-24": {
+    "x": 181,
+    "y": 1321,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "cascade-trim-1": {
+    "x": 596,
+    "y": 1390,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "cascade-trim-2": {
+    "x": 499,
+    "y": 1390,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "cascade-trim-3": {
+    "x": 194,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "cascade-trim-4": {
+    "x": 1682,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "cascade-trim-5": {
+    "x": 291,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "cascade-trim-6": {
+    "x": 0,
+    "y": 1390,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "cascade-trim-7": {
+    "x": 1779,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "cascade-trim-8": {
+    "x": 1556,
+    "y": 1365,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "cascade-trim-9": {
+    "x": 388,
+    "y": 1390,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "cascade-trim-10": {
+    "x": 97,
+    "y": 1390,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "cascade-trim-11": {
+    "x": 1876,
+    "y": 1365,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "cascade-trim-12": {
+    "x": 1439,
+    "y": 1365,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "cascade-column-1": {
+    "x": 1215,
+    "y": 1192,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "cascade-column-2": {
+    "x": 817,
+    "y": 1192,
+    "w": 46,
+    "h": 101,
+    "ox": 23,
+    "oy": 101
+   },
+   "cascade-column-3": {
+    "x": 774,
+    "y": 1192,
+    "w": 42,
+    "h": 116,
+    "ox": 21,
+    "oy": 116
+   },
+   "cascade-column-4": {
+    "x": 710,
+    "y": 967,
+    "w": 38,
+    "h": 131,
+    "ox": 19,
+    "oy": 131
+   },
+   "cascade-column-5": {
+    "x": 552,
+    "y": 967,
+    "w": 36,
+    "h": 146,
+    "ox": 18,
+    "oy": 146
+   },
+   "cascade-column-6": {
+    "x": 513,
+    "y": 967,
+    "w": 38,
+    "h": 161,
+    "ox": 19,
+    "oy": 161
+   },
+   "cascade-light-1": {
+    "x": 1496,
+    "y": 1192,
+    "w": 57,
+    "h": 63,
+    "ox": 28,
+    "oy": 31
+   },
+   "cascade-light-2": {
+    "x": 1309,
+    "y": 1192,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "cascade-light-3": {
+    "x": 1626,
+    "y": 1192,
+    "w": 58,
+    "h": 60,
+    "ox": 29,
+    "oy": 30
+   },
+   "cascade-light-4": {
+    "x": 1366,
+    "y": 1192,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "cascade-light-5": {
+    "x": 1554,
+    "y": 1192,
+    "w": 71,
+    "h": 62,
+    "ox": 35,
+    "oy": 31
+   },
+   "cascade-light-6": {
+    "x": 1424,
+    "y": 1192,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
