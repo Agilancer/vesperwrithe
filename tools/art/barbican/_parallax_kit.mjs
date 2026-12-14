@@ -36,9 +36,9 @@ export function cloudBand(T, y, thick, o = {}) { const R = o.R ?? Cl, sd = o.see
 
 // ---- far masonry -----------------------------------------------------------------------------------------------------------------------
 // far wall tone: faint courses ch apart, joints bw apart (half-lapped), a lit top row and a lit right edge on every mass (o.rim), a sink at the foot
-export function farColor(x, y, y1, o) { const R = o.R ?? Dp, b = o.base ?? 3.4, ch = o.ch ?? 12, bw = o.bw ?? 24, row = Math.floor((y1 - 1 - y) / ch), ry = (y1 - 1 - y) - row * ch, off = ((row * 11) % bw), lx = (((x + off) % bw) + bw) % bw;
+export function farColor(x, y, y1, o) { const R = o.R ?? Dp, b = o.base ?? 3.4, ch = o.ch ?? 12, bw = (o.bw ?? 24) <= 24 ? 16 : 32, row = Math.floor((y1 - 1 - y) / ch), ry = (y1 - 1 - y) - row * ch, off = ((row * 11) % bw), lx = (((x + off) % bw) + bw) % bw;
   let t = b + (fb(x, o.seed ?? 2, row) - 0.5) * (o.vary ?? 0.9); if (ry === 0) t -= o.line ?? 0.9; else if (lx === 0 && o.joints !== false) t -= 0.6; else if (ry === ch - 1) t += 0.4; return at(R, t); }
-export function farWall(T, x0, x1, y0, y1, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let c = farColor(x, y, y1, o); if (o.rim !== false) { if (y === y0) c = lit(c, 1); if (x >= x1 - 1) c = lit(c, 1); else if (x === x0) c = lit(c, -1); } if (o.fog && y > y1 - o.fog) c = lit(c, -1); T.px(x, y, c); } }
+export function farWall(T, x0, x1, y0, y1, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let c = farColor(x, y, y1, o); if (o.rim !== false) { if (y === y0) c = lit(c, 1); if (!(x0 <= 0 && x1 >= W)) { if (x >= x1 - 1) c = lit(c, 1); else if (x === x0) c = lit(c, -1); } } if (o.fog && y > y1 - o.fog) c = lit(c, -1); T.px(x, y, c); } }
 // a merlon line on a far wall: lit caps; width/height a touch under life
 export function farMerlons(T, x0, x1, y, o = {}) { const mw = o.mw ?? 18, cw = o.cw ?? 11, mh = o.mh ?? 13, R = o.R ?? Dp, b = o.base ?? 3.4;
   for (let x = x0 + (o.off ?? 0); x < x1; x += mw + cw) for (let i = 0; i < mw; i++) for (let j = 0; j < mh; j++) { let t = b + (j === 0 ? 1 : 0) + (i >= mw - 1 ? 1 : i === 0 ? -0.8 : 0) + (j === 6 ? -0.6 : 0); T.px(x + i, y - mh + j, at(R, t)); } }
@@ -83,4 +83,4 @@ export class Sil {
   paint(T, o = {}) { const base = o.base ?? Dp[0], base2 = o.base2 ?? Dp[1], rim = o.rim ?? St[3], rimTop = o.rimTop ?? St[4];
     for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { if (!this.m[y * W + x]) continue; const R = !this.get(x + 1, y), U = !this.get(x, y - 1), R2 = !this.get(x + 2, y); let c = (x + y) % 9 === 0 && false ? base2 : base; if (this.m[y * W + x] === 2) c = base2; if (U) c = rimTop; else if (R) c = rim; else if (R2 && o.rim2 !== false) c = St[1]; T.px(x, y, c); } }
 }
-export const silTx = (H, fn, o = {}) => { const T = new Tx(H), S = new Sil(H); fn(S, T, H); S.paint(T, o); return T; };
+export const silTx = (H, fn, o = {}) => { const T = new Tx(H), S = new Sil(H), post = fn(S, T, H); S.paint(T, o); if (typeof post === 'function') post(T, H, S); return T; };
