@@ -10,7 +10,7 @@ const loft = (T, cx, y) => win(T, cx, y, 12, 16, { bars: true, mull: false, tran
 export function dukeHall() { return mk(400, 330, (T, W, H) => { const yb = H - 1, x0 = 40, x1 = 360, cxd = 200;
   wall(T, x0, x1, yb - 92, yb, { ref: yb, seed: 21 }); belt(T, x0, x1, yb - 96, 4); wall(T, x0, x1, yb - 184, yb - 96, { ref: yb, seed: 22 }); belt(T, x0, x1, yb - 188, 3);
   // raised centre block over the door, with a round window and its own parapet
-  ashlar(T, cxd - 62, yb - 250, cxd + 62, yb - 188, { ref: yb, t: 3.5, seed: 24 }); quoins(T, [[cxd - 62, 1], [cxd + 62, -1]], yb - 250, yb - 188, yb, {}); oculus(T, cxd, yb - 222, 14, { lit: true });
+  ashlar(T, cxd - 62, yb - 250, cxd + 62, yb - 188, { ref: yb, t: 3.5, seed: 24 }); quoins(T, [[cxd - 62, 1], [cxd + 62, -1]], yb - 250, yb - 188, yb, {}); oculus(T, cxd, yb - 222, 14, { lit: false });
   parapet(T, cxd - 62, cxd + 62, yb - 250, 14, { ref: yb, fin: [cxd - 56, cxd, cxd + 56] }); parapet(T, x0, cxd - 62, yb - 188, 12, { ref: yb, fin: [x0 + 6] }); parapet(T, cxd + 62, x1, yb - 188, 12, { ref: yb, fin: [x1 - 6] });
   doorway(T, cxd, yb, { w: 70, head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 35 - 7 - 12, cxd + 35 + 7 + 12]]);
   // ground windows barred; upper windows lit

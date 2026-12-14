@@ -4,7 +4,7 @@
 //  sc_w_scales_sign 34x(34+44) | sc_w_key_rack 32x20 | sc_w_chain_eye 44x(20+40) | sc_w_ring_chain 18x28 | sc_w_lantern 30x(36+40) flames
 //  sc_w_hood_lamp 24x(30+40) flames | sc_w_bell 20x(26+44) | sc_w_pigeonholes 56x56 | sc_w_price_board 34x26 | sc_w_weights_rack 34x36
 //  sc_w_plaque 24x18 | sc_w_hatch 32x24 | sc_w_spout 18x24 | sc_w_clock 32x32
-import { mk, mkWall, item, box, cylV, cylH, bar, rod, oak, boards, blob, padlock, hasp, verd, rust, chalk, slab, lime, rim, rows, chainDrop, chainSag, chainPath, link, lamp, hooded, weight, pan, balance, canvas,
+import { padded, device, mk, mkWall, item, box, cylV, cylH, bar, rod, oak, boards, blob, padlock, hasp, verd, rust, chalk, slab, lime, rim, rows, chainDrop, chainSag, chainPath, link, lamp, hooded, weight, pan, balance, canvas,
   H, idx, cylTone, ST, HL, DP, I, WD, BK, EA, GR, LF, WX, BZ, VG, GO, SK, CP, LM, WT, MS, FL, cl } from './_scenery_kit.mjs';
 
 const stoneFrame = (img, x, y, w, h, t = 3) => { lime(img, x, y, w, h, { ch: h, b: 4, bw: w, seed: x + y }); };
@@ -36,18 +36,15 @@ const haspBoard = () => mk(20, 24, (img) => {
   hasp(img, 2, 5, 16, 4); box(img, 13, 5, 3, 7, I, 3, { hi: 1 }); padlock(img, 6, 11, 8); rust(img, 4, 9, 5); verd(img, 9, 12, 4);
 });
 
-const guildSign = () => mkWall(32, 26, 44, (img) => {
-  // a brass guild sign: a scrolled iron bracket from the wall, a round brass disc hung by two chains, a raised bell over a balance beam on its face, a verdigris streak
+const guildSign = () => mkWall(32, 29, 46, (img) => {
+  // a guild sign: a scrolled iron bracket from the wall, a heater-shaped board hung by two chains, framed in dark iron, its field dull bronze with a relief chain-link device, a verdigris streak
   rod(img, 0, 2, 28, 2, I, 3, 2); rod(img, 0, 14, 12, 3, I, 3, 2); for (let j = 0; j < 4; j++) img.px(28, 2 + j, I[4]); box(img, 0, 0, 3, 16, I, 3, { hi: 1 });
   chainDrop(img, 12, 4, 7, { s: 4, sp: 2 }); chainDrop(img, 25, 4, 7, { s: 4, sp: 2 });
-  for (let y = 6; y < 26; y++) for (let x = 8; x < 30; x++) { const d = Math.hypot(x + 0.5 - 19, y + 0.5 - 16), l = (x - 19) * 0.6 - (y - 16) * 0.8; if (d > 10.4) continue; img.px(x, y, d > 9 ? BZ[l > 3 ? 6 : l < -3 ? 2 : 4] : BZ[l > 5 ? 5 : l < -5 ? 3 : 4]); }
-  for (let j = 0; j < 5; j++) { const hw = j < 1 ? 1 : 2 + (j > 3 ? 1 : 0); for (let i = 19 - hw; i < 19 + hw; i++) img.px(i, 9 + j, BZ[i >= 19 ? 6 : 5]); } img.px(19, 14, BZ[2]);
-  for (let i = 12; i < 27; i++) img.px(i, 17, BZ[6 - (i < 19 ? 2 : 0)]); img.px(19, 15, BZ[5]); img.px(19, 16, BZ[5]);
-  for (const x of [13, 25]) for (let j = 0; j < 3; j++) img.px(x, 18 + j, BZ[5]); for (let i = 11; i < 16; i++) img.px(i, 21, BZ[5]); for (let i = 22; i < 28; i++) img.px(i, 21, BZ[5]);
-  verd(img, 22, 14, 6); verd(img, 12, 20, 3);
+  for (let y = 6; y < 29; y++) { const hw = y <= 16 ? 11 : Math.max(0, 11 * (28 - y) / 12); for (let x = Math.round(18.5 - hw); x < Math.round(18.5 + hw); x++) { const edge = x < Math.round(18.5 - hw) + 2 || x >= Math.round(18.5 + hw) - 2 || y < 8 || (y > 16 && hw - Math.abs(x + 0.5 - 18.5) < 2.2); img.px(x, y, edge ? I[x > 18 ? 4 : 2] : BZ[x > 22 ? 4 : 3]); } }
+  device(img, 19, 15, 'link'); verd(img, 24, 10, 5); verd(img, 14, 20, 3);
 });
 
-const guildBoard = () => mkWall(38, 36, 44, (img) => {
+const guildBoard = () => mkWall(38, 36, 46, (img) => {
   // a painted guild board: a limestone-grey board 28 x 20 hung from two chains off an oak arm on a wall plate; a white-lead balance painted on a green ground, brass nail heads at the corners
   box(img, 0, 0, 4, 22, WD, 3, { hi: 1 }); cylH(img, 0, 2, 36, 4, WD, 4, { grain: true }); rod(img, 2, 18, 16, 6, WD, 3, 2);
   chainDrop(img, 8, 6, 12, { s: 4, sp: 2 }); chainDrop(img, 31, 6, 12, { s: 4, sp: 2 });
@@ -60,7 +57,7 @@ const guildBoard = () => mkWall(38, 36, 44, (img) => {
   chalk(img, 11, 28, 20, 1, 3, WX[0]);
 });
 
-const scalesSign = () => mkWall(36, 38, 44, (img) => {
+const scalesSign = () => mkWall(36, 38, 46, (img) => {
   // a scale-maker's sign: a big brass balance hung off an iron bracket by a ring, beam 28 long, two pans on chains, the low pan edge at 90 or more over the floor
   rod(img, 0, 2, 18, 2, I, 3, 2); box(img, 0, 0, 3, 14, I, 3, { hi: 1 }); rod(img, 0, 13, 12, 3, I, 3, 2); chainDrop(img, 19, 3, 7, { s: 4, sp: 2 });
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const d = Math.hypot(i - 1.5, j - 1.5); if (d > 0.9 && d < 2.1) img.px(17 + i, 7 + j, BZ[i > 2 ? 6 : 4]); }
@@ -75,7 +72,7 @@ const keyRack = () => mk(34, 22, (img) => {
   for (let k = 0; k < 7; k++) { const x = 4 + k * 4; img.px(x, 5, I[5]); img.px(x, 6, I[3]); const L = 8 + (k % 3); for (let j = 0; j < L; j++) img.px(x, 7 + j, BZ[j < 2 ? 5 : 3]); img.px(x + 1, 7 + L - 1, BZ[4]); if (k % 2 === 0) img.px(x + 1, 7 + L - 3, BZ[4]); img.px(x - 1, 7, BZ[4]); img.px(x - 1, 8, BZ[2]); img.px(x + 1, 7, BZ[5]); }
 });
 
-const chainEye = () => mkWall(46, 22, 40, (img) => {
+const chainEye = () => mkWall(46, 22, 44, (img) => {
   // an iron eye-bolt leaded into a limestone block, a heavy chain starting from it in a swag that drops away to the right (the anchor of a festoon)
   lime(img, 0, 0, 16, 18, { ch: 18, b: 4, bw: 16, seed: 31 }); rim(img, 0, 0, 16, 18, true, true);
   for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const d = Math.hypot(i - 3, j - 3); if (d > 1.9 && d < 3.5) img.px(4 + i, 3 + j, I[i > 3 && j < 4 ? 5 : i < 3 ? 2 : 3]); } box(img, 6, 11, 4, 3, I, 3);
@@ -89,7 +86,7 @@ const ringChain = () => mk(20, 30, (img) => {
   chainDrop(img, 10, 17, 27, { s: 5, sp: 3.5 }); img.px(10, 27, I[4]); img.px(11, 27, I[3]); img.px(11, 28, I[3]); img.px(10, 29, I[2]);
 });
 
-const wallLantern = () => mkWall(32, 38, 40, (img) => {
+const wallLantern = () => mkWall(32, 38, 44, (img) => {
   // a brass lantern on a scrolled iron bracket: back plate on the wall, an arm with a curl, a pierced cap, lit panes (the flame is the game's, at about 96)
   box(img, 0, 2, 4, 26, I, 3, { hi: 1 }); rod(img, 2, 5, 24, 5, I, 3, 2); rod(img, 3, 24, 18, 6, I, 3, 2);
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const d = Math.hypot(i - 1.5, j - 1.5); if (d > 0.9 && d < 2.1) img.px(4 + i, 24 + j, I[3]); }
@@ -97,13 +94,13 @@ const wallLantern = () => mkWall(32, 38, 40, (img) => {
   const f = lamp(img, 24, 10, 10, 18); return [f];
 });
 
-const hoodLamp = () => mkWall(26, 32, 40, (img) => {
+const hoodLamp = () => mkWall(26, 32, 44, (img) => {
   // a hooded wall lamp: a tin hood over an open oil flame on a short bracket; the hood shields it from the wind and from the curfew watch
   box(img, 0, 6, 4, 22, I, 3, { hi: 1 }); rod(img, 2, 14, 14, 14, I, 3, 2); box(img, 8, 14, 12, 3, I, 4, { hi: 1 }); rod(img, 3, 26, 9, 16, I, 3, 1);
   const f = hooded(img, 14, 3, 14); return [[f[0], f[1] + 0]];
 });
 
-const wallBell = () => mkWall(24, 30, 44, (img) => {
+const wallBell = () => mkWall(24, 30, 46, (img) => {
   // a wall bell on a bracket: iron arm out of the wall, a headstock yoke, a small bronze bell 12 tall with a lip and a hanging clapper, green at the crown
   box(img, 0, 0, 3, 20, I, 3, { hi: 1 }); rod(img, 0, 3, 20, 3, I, 3, 2); rod(img, 0, 18, 14, 4, I, 3, 2); box(img, 11, 3, 10, 3, I, 4, { hi: 1 });
   for (let j = 0; j < 14; j++) { const t = j / 13, hw = 2 + 4.6 * Math.pow(t, 1.5) + (j > 12 ? 0.6 : 0); for (let i = Math.round(16 - hw); i < Math.round(16 + hw); i++) { const u = (i + 0.5 - (16 - hw)) / (2 * hw); img.px(i, 6 + j, BZ[cl(3 + (u > 0.62 ? 2 : u < 0.2 ? -1 : 0) + (j > 12 ? 0 : 0) - (j === 13 ? 1 : 0), 0, 6)]); } }
@@ -165,12 +162,12 @@ const clock = () => mkWall(34, 34, 24, (img) => {
   rod(img, 17, 17, 17, 8, I, 2, 2); rod(img, 17, 17, 25, 20, I, 2, 1); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) img.px(17 + i, 17 + j, BZ[4]);
 });
 
-export const ITEMS = [
+const _ITEMS = [
   item('sc_w_barred_window', 'Barred window: dressed limestone surround with a projecting sill, a dark opening 18 x 28, five round iron bars and a cross bar', 'wall', barredWindow),
   item('sc_w_slit_pair', 'Pair of barred slit lights in a limestone panel, 6 x 30 each, with cross bars', 'wall', slitPair),
   item('sc_w_shutters', 'Pair of closed plank shutters with battens, strap hinges, a hasp and a padlock across the joint, a stone sill', 'wall', shutters),
   item('sc_w_hasp', 'Hasp, staple and a heavy brass padlock on a worn oak patch', 'wall', haspBoard),
-  item('sc_w_guild_sign', 'Brass guild sign: scrolled iron bracket, a round brass disc on two chains with a raised bell over a balance beam; its lower edge stands at 92 over the floor at the default mount (44 px padding)', 'wall', guildSign),
+  item('sc_w_guild_sign', 'Guild sign: scrolled iron bracket, a heater-shaped dull bronze board in an iron frame on two chains with a relief chain-link device; its lower edge stands at 94 over the floor at the default mount (anchor lifted 46)', 'wall', guildSign),
   item('sc_w_guild_board', 'Painted guild board on chains from an oak arm: a green board with a white balance and chalk strokes; lower edge at 92 at the default mount', 'wall', guildBoard),
   item('sc_w_scales_sign', 'Scale-maker\'s sign: a brass balance with chained pans hung from an iron bracket by a ring; the low pan edge at 92 at the default mount', 'wall', scalesSign),
   item('sc_w_key_rack', 'Key rack: an oak board with a rail of seven hooks and a key hung on each', 'wall', keyRack),
@@ -187,3 +184,6 @@ export const ITEMS = [
   item('sc_w_spout', 'Drain spout: a brass mask with brow, hollow eyes and an open mouth feeding a lead pipe, a green stain under', 'wall', spout),
   item('sc_w_clock', 'Clock face: a round dial on a limestone tablet with twelve hour strokes, a brass rim and two iron hands; standing 24 px higher than its tablet at the default mount', 'wall', clock),
 ];
+
+const PADS = { sc_w_guild_sign: 46, sc_w_guild_board: 46, sc_w_scales_sign: 46, sc_w_chain_eye: 44, sc_w_lantern: 44, sc_w_hood_lamp: 44, sc_w_bell: 46, sc_w_clock: 24 };
+export const ITEMS = _ITEMS.map((it) => (PADS[it.k] ? padded(it, PADS[it.k]) : it));

@@ -1,6 +1,6 @@
 // Chainmarket large A: the money-changer's counter set, the barred-shutter shop at curfew, the chain gate, the curfew bell frame.
 //  lg_money_changer 176x116 (flames) | lg_shutter_shop 204x128 (flames) | lg_chain_gate 196x140 (flames) | lg_curfew_bell 156x156 (flames)
-import { mk, lg, box, cylV, cylH, bar, rod, oak, lime, rim, frame, mouth, slab, wall, doorway, eave, crowStep, shutterWall, fascia, litPane, padlock, hasp, verd, rust, chalk, chainSag, chainDrop, chainPath, link, lamp, hooded, pan, weight, balance, canvas, blob, wheel, sackP, barrelP, crateP, brassBall,
+import { device, mk, lg, box, cylV, cylH, bar, rod, oak, lime, rim, frame, mouth, slab, wall, doorway, eave, crowStep, shutterWall, fascia, litPane, padlock, hasp, verd, rust, chalk, chainSag, chainDrop, chainPath, link, lamp, hooded, pan, weight, balance, canvas, blob, wheel, sackP, barrelP, crateP, brassBall,
   H, idx, cl, cylTone, ST, HL, DP, I, WD, BK, EA, GR, WX, BZ, VG, GO, SK, CP, LM, FL, MS } from './_large_kit.mjs';
 
 // a great padlock: brass body 12 x 11 with a boss, an iron shackle 8 wide, a keyhole
@@ -29,7 +29,7 @@ const moneyChanger = () => { const fl = []; const img = mk(176, 116, (img) => {
   box(img, 92, 10, 4, 24, I, 3, { hi: 1 }); rod(img, 94, 14, 108, 14, I, 3, 2); rod(img, 95, 30, 106, 15, I, 3, 2); fl.push(lamp(img, 108, 15, 10, 17));
   // right: a brass plaque, a strongbox with a padlock and a smaller one on it, a limestone pier at the end
   box(img, 120, 44, 24, 18, BZ, 3, { hi: 2 }); for (let j = 46; j < 60; j++) for (let i = 122; i < 142; i++) img.px(i, j, BZ[j === 46 ? 4 : 3]);
-  for (let j = 0; j < 7; j++) { const hw = j < 1 ? 1 : 2 + (j > 5 ? 1 : 0); for (let i = 132 - hw; i < 132 + hw; i++) img.px(i, 48 + j, BZ[i >= 132 ? 6 : 5]); } for (let i = 125; i < 139; i++) img.px(i, 57, BZ[i < 132 ? 5 : 6]);
+  device(img, 132, 52, 'scale');
   for (const [x, y] of [[121, 45], [141, 45], [121, 59], [141, 59]]) img.px(x, y, BZ[6]); verd(img, 123, 56, 3);
   box(img, 124, 98, 26, 18, WD, 3, { hi: 2 }); for (const x of [127, 144]) bar(img, x, 98, 4, 18, 3); box(img, 124, 98, 26, 2, I, 3, { hi: 1 }); box(img, 124, 114, 26, 2, I, 2); box(img, 134, 104, 6, 7, BZ, 3, { hi: 1 }); padlock(img, 134, 98, 6);
   box(img, 129, 84, 17, 14, WD, 4, { hi: 2 }); for (const x of [131, 142]) bar(img, x, 84, 3, 14, 3); box(img, 129, 84, 17, 2, I, 3, { hi: 1 });
@@ -41,8 +41,8 @@ const moneyChanger = () => { const fl = []; const img = mk(176, 116, (img) => {
 const shutterShop = () => { const fl = []; const img = mk(204, 128, (img) => {
   wall(img, 0, 12, 204, 116, { seed: 6 }); eave(img, 0, 0, 204, 12);
   // the whole front shut for the curfew: a fascia (indigo, painted name bars), four barred plank leaves with straps, a hasp and padlock on each pair, a stone sill
-  fascia(img, 12, 16, 78, 17, SK, 3, { len: 48 }); shutterWall(img, 14, 38, 76, 80, 4, { seed: 1 });
-  box(img, 6, 36, 8, 84, ST, 4, { hi: 1 }); box(img, 90, 36, 8, 84, ST, 3, { hi: 1 }); rim(img, 90, 36, 8, 84, false, true);
+  fascia(img, 12, 16, 82, 17, SK, 3, { len: 48 }); shutterWall(img, 15, 40, 76, 76, 4, { seed: 1 });
+  box(img, 7, 38, 8, 82, ST, 4, { hi: 1 }); box(img, 91, 38, 8, 82, ST, 3, { hi: 1 }); rim(img, 91, 38, 8, 82, false, true);
   // the door: dressed frame round a 42 x 72 opening, stoop steps outside the jambs
   doorway(img, 138, 128, { w: 42, h: 72 });
   // price board on the wall between the shop and the door, a hooded lantern on a bracket (flame about 96) right of the door
@@ -66,7 +66,7 @@ const chainGate = () => { const fl = []; const img = mk(198, 142, (img) => {
   box(img, cx - 5, cy - R0 - 8, 10, 10, ST, 5, { hi: 2 }); for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const d = Math.hypot(i - 2, j - 2); if (d < 2.4) img.px(cx - 2 + i, cy - R0 - 6 + j, BZ[i > 2 && j < 3 ? 6 : i > 2 ? 5 : 4]); }
   for (const x of [cx - R0 - 4, cx + R0 - 2]) box(img, x - 4, cy - 3, 12, 5, ST, 5, { hi: 2 });                       // the impost blocks
   // the posterns: frames for 42 x 72 openings (no stoop: they open on the flags)
-  doorway(img, 12, FY, { w: 42, h: 72, stoop: false }); doorway(img, 144, FY, { w: 42, h: 72, stoop: false });
+  doorway(img, 8, FY, { w: 46, h: 72, stoop: false }); doorway(img, 145, FY, { w: 46, h: 72, stoop: false });
   // the three chains across the arch: iron staples in each jamb, each strand a swag drawn link by link; a great padlock joins them to a drop at the middle
   for (const [yy, sag, x0, x1] of [[FY - 30, 6, 78, 120], [FY - 50, 6, 78, 120], [FY - 68, 4, 84, 114]]) { chainSag(img, x0, yy, x1, yy, sag, { s: 7, sp: 5 }); for (const x of [x0 - 1, x1]) { box(img, x - 1, yy - 2, 4, 5, I, 4, { hi: 1 }); } }
   chainDrop(img, cx, FY - 66, FY - 38, { s: 6, sp: 4.5 }); bigLock(img, cx, FY - 52);
@@ -74,16 +74,16 @@ const chainGate = () => { const fl = []; const img = mk(198, 142, (img) => {
   for (const x of [66, 128]) { for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const d = Math.hypot(i - 2.5, j - 2.5); if (d > 1.4 && d < 3.1) img.px(x + i, 52 + j, I[i > 3 && j < 3 ? 5 : 3]); } }
   chainSag(img, 69, 55, 131, 55, 6, { s: 8, sp: 6 });
   // a brass guild boss on the gable, a hooded lantern on the right pier's bracket (flame about 96)
-  box(img, 91, 8, 16, 14, BZ, 3, { hi: 2 }); for (let j = 0; j < 6; j++) { const hw = j < 1 ? 1 : 2 + (j > 4 ? 1 : 0); for (let i = 99 - hw; i < 99 + hw; i++) img.px(i, 10 + j, BZ[i >= 99 ? 6 : 5]); }
+  box(img, 91, 8, 16, 14, BZ, 3, { hi: 2 }); device(img, 99, 15, 'link');
   box(img, 138, 48, 4, 20, I, 3, { hi: 1 }); rod(img, 140, 52, 152, 52, I, 3, 2); rod(img, 140, 64, 150, 53, I, 3, 1); fl.push(hooded(img, 153, 44, 14));
   rust(img, 70, 80, 8); rust(img, 126, 90, 7);
   }); return { img, flames: fl }; };
 
-const curfewBell = () => { const fl = []; const img = mk(156, 156, (img) => {
-  const FY = 156;
+const curfewBell = () => { const fl = []; const img = mk(156, 166, (img) => {
+  const FY = 166;
   // footings, two oak posts, a crossbeam with iron straps, outward braces
   for (const x of [18, 114]) { lime(img, x, FY - 12, 28, 12, { ch: 12, b: 4, bw: 14, seed: x }); box(img, x - 1, FY - 13, 30, 3, ST, 5, { hi: 2 }); }
-  for (const x of [24, 120]) { cylV(img, x, 24, 13, 120, WD, 3, { grain: true, seed: x }); box(img, x - 1, 136, 15, 4, I, 3, { hi: 1 }); }
+  for (const x of [24, 120]) { cylV(img, x, 24, 13, 130, WD, 3, { grain: true, seed: x }); box(img, x - 1, 146, 15, 4, I, 3, { hi: 1 }); }
   cylH(img, 6, 10, 144, 16, WD, 3, { grain: true, seed: 2 }); for (const x of [26, 122]) { bar(img, x, 10, 4, 16, 3); bar(img, x + 7, 10, 3, 16, 3); }
   rod(img, 24, 66, 10, 26, WD, 3, 4); rod(img, 132, 66, 146, 26, WD, 3, 4); rod(img, 25, 70, 12, 28, WD, 2, 2); rod(img, 133, 70, 146, 28, WD, 4, 2);
   // the headstock under the beam: an oak stock on two iron gudgeons, the bell hung from it by two straps; the ringing wheel at its right end
@@ -97,7 +97,7 @@ const curfewBell = () => { const fl = []; const img = mk(156, 156, (img) => {
   wheel(img, 108, 42, 14, { rt: 3, n: 8, rot: 0.2 }); for (let j = 0; j < 12; j++) { img.px(121, 42 + j, BK[3]); img.px(122, 42 + j, BK[2]); }
   for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const d = Math.hypot(i - 4, j - 4); if (d < 4.4 && d > 2) img.px(119 + i, 52 + j, BK[2 + ((i + j) % 3 ? 1 : 0)]); } box(img, 119, 61, 11, 3, I, 4, { hi: 1 });
   // a bench between the posts, 20 high, with a lit lamp on an arm from the left post (flame about 96)
-  box(img, 42, 136, 66, 5, WD, 4, { hi: 2 }); for (const x of [46, 100]) box(img, x, 141, 5, 15, WD, 3); box(img, 46, 148, 58, 3, WD, 2); for (const x of [50, 62, 74, 86]) img.px(x, 138, WD[2]);
+  box(img, 42, 146, 66, 5, WD, 4, { hi: 2 }); for (const x of [46, 100]) box(img, x, 151, 5, 15, WD, 3); box(img, 46, 158, 58, 3, WD, 2); for (const x of [50, 62, 74, 86]) img.px(x, 148, WD[2]);
   box(img, 37, 44, 4, 6, I, 3, { hi: 1 }); rod(img, 37, 46, 50, 46, I, 3, 2); rod(img, 37, 54, 47, 47, I, 3, 1); fl.push(lamp(img, 52, 47, 10, 17));
   // a brass plate on the left post and a stack of the ringers' log-sticks leaning by the bench
   box(img, 26, 96, 9, 12, BZ, 3, { hi: 2 }); for (let j = 0; j < 4; j++) { img.px(30, 99 + j, BZ[5]); } verd(img, 28, 104, 3);
@@ -108,5 +108,5 @@ export const ITEMS = [
   lg('lg_money_changer', 'The money-changer\'s counter set: a limestone front with a lit counting window behind a fine brass and iron grille, a stone counter at 36 with a brass balance, iron weights, a tray of a few dull coins, a ledger and a dish at the sill, a keyed cupboard, a lamp on a bracket (flames), a plaque and two strongboxes', 'floor', moneyChanger),
   lg('lg_shutter_shop', 'A barred-shutter shop at curfew: indigo fascia board, four barred plank leaves with straps, hasps and padlocks, a slate price board, a door frame round a 42 x 72 opening with stoop steps outside the jambs, a hooded lantern on a bracket (flames)', 'floor', shutterShop),
   lg('lg_chain_gate', 'The chain gate: a crow-stepped limestone gate block with a round arch 44 x 72 closed by three swags of chain and a great padlock, a heavy lintel chain at 96, two postern frames for 42 x 72 openings, a brass boss and a hooded lantern (flames)', 'floor', chainGate),
-  lg('lg_curfew_bell', 'The curfew bell frame at ground scale: two oak posts on limestone footings, a crossbeam with braces, a headstock with a bronze bell (lip at 90), the ringing wheel and rope tied off on a cleat, a bench and a lit lamp on an arm (flames)', 'floor', curfewBell),
+  lg('lg_curfew_bell', 'The curfew bell frame at ground scale: two oak posts on limestone footings, a crossbeam with braces, a headstock with a bronze bell (lip at 99, rope coil at 102), the ringing wheel and rope tied off on a cleat, a bench and a lit lamp on an arm (flames)', 'floor', curfewBell),
 ];

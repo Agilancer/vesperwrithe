@@ -78,10 +78,11 @@ export const craneRow = S(240, { cloud: 56, cs: 7, stars: 34 }, (T, H) => { cons
 
 // 18: the market hall's long roof: a single long slate roof band with a ridge row and four lantern cupolas with dim lit panes, an open arcade under it (piers 16, arches 94 to the crown), stalls dark
 export const marketHall = S(232, { cloud: 60, cs: 8, stars: 44, moon: [452, 38, 9] }, (T, H) => { const yb = H, ye = yb - 116;
-  for (const cx of [60, 188, 316, 444]) { const bx = cx; ashlar(T, bx - 12, ye - 76, bx + 12, ye - 40, { ref: yb, t: 3.5, d: 2, seed: 9, ch: 9, bw: 12 }); for (let y = ye - 70; y < ye - 46; y++) for (let x = bx - 7; x < bx + 7; x++) T.px(x, y, at(Gd, -0.5 + (1 - Math.abs((y - (ye - 58)) / 12)) * 0.7)); slab(T, bx - 15, ye - 80, bx + 15, ye - 76, 2.8, LS, { v: 1 }); slateBand(T, bx - 14, bx + 14, ye - 80, 12, { hip: 0.9, d: 2.3 }); }
+  for (const cx of [30, 150, 290, 400]) { const bx = cx; ashlar(T, bx - 12, ye - 76, bx + 12, ye - 40, { ref: yb, t: 3.5, d: 2, seed: 9, ch: 9, bw: 12 }); for (let y = ye - 70; y < ye - 46; y++) for (let x = bx - 7; x < bx + 7; x++) T.px(x, y, at(Gd, -0.5 + (1 - Math.abs((y - (ye - 58)) / 12)) * 0.7)); slab(T, bx - 15, ye - 80, bx + 15, ye - 76, 2.8, LS, { v: 1 }); slateBand(T, bx - 14, bx + 14, ye - 80, 12, { hip: 0.9, d: 2.3 }); }
   slateBand(T, -8, W + 8, ye, 36, { hip: 0, d: 2.0 }); slab(T, -8, ye - 40, W + 8, ye - 36, 2.8, LS); cornice(T, -8, W + 8, ye, 5, 2.4);
-  wall(T, 0, W, ye + 5, yb, { ref: yb, quoins: false, d: 2.4, seed: 81 }); for (let b = 0; b < 8; b++) { const bc = b * 64 + 16 + 24; archOpen(T, bc, yb, 48, 94, { d: 2.2 }); for (let y = yb - 60; y < yb - 36; y++) for (let x = bc - 16; x < bc + 16; x++) T.px(x, y, at(Dp, 0.6 + (y - (yb - 60)) / 24 * 0.5)); slab(T, bc - 18, yb - 36, bc + 18, yb - 32, 2.0, Wd); }
-  for (let b = 0; b < 8; b++) { const px = b * 64; ashlar(T, px, yb - 86, px + 16, yb - 6, { ref: yb, t: 3.5, d: 2.1, bw: 16, ch: 12, seed: 9 }); slab(T, px - 2, yb - 6, px + 18, yb, 1.8, LS); slab(T, px - 2, yb - 92, px + 18, yb - 86, 2.8, LS, { v: 1 }); }
+  wall(T, 0, W, ye + 5, yb, { ref: yb, quoins: false, d: 2.4, seed: 81 }); const BY = P.bays(16);
+  BY.forEach(({ bc, bw }) => { archOpen(T, bc, yb, bw, 94, { d: 2.2 }); const ww = Math.min(32, bw - 8); for (let y = yb - 60; y < yb - 36; y++) for (let x = bc - ww / 2; x < bc + ww / 2; x++) T.px(x, y, at(Dp, 0.6 + (y - (yb - 60)) / 24 * 0.5)); slab(T, bc - ww / 2 - 2, yb - 36, bc + ww / 2 + 2, yb - 32, 2.0, Wd); });
+  BY.forEach(({ pc }) => { const px = pc - 8; ashlar(T, px, yb - 86, px + 16, yb - 6, { ref: yb, t: 3.4, d: 2.1, bw: 16, ch: 12, seed: 9 }); slab(T, px - 2, yb - 6, px + 18, yb, 1.8, LS); slab(T, px - 2, yb - 92, px + 18, yb - 86, 2.8, LS, { v: 1 }); });
   haze(T, yb - 130, yb - 60, { k: 0.9 }); foot(T, 8); });
 
 export const B = [

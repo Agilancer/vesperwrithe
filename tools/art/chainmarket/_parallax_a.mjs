@@ -9,9 +9,10 @@ export const arcadeLane = S(224, { cloud: 62, cs: 4, moon: [420, 38, 9], stars: 
   slateBand(T, -8, W + 8, yb - 134, 34, { hip: 0, d: 2 }); for (const cx of [40, 170, 300, 420]) chimney(T, cx, yb - 190, 60, { w: 14, d: 2 });
   ashlar(T, 0, yb - 134, W, yb - 108, { ref: yb, t: 3.5, d: 2.1, seed: 5 }); belt(T, 0, W, yb - 108, 4, 2);
   wall(T, 0, W, yb - 104, yb, { ref: yb, quoins: false, d: 2.6, seed: 8 });
-  for (let b = 0; b < 8; b++) { const cx = b * pitch + pitch / 2 + pw / 2 - 0; const bc = b * pitch + pw + (pitch - pw) / 2; archOpen(T, bc, yb, pitch - pw, 94, { d: 2.1 }); const lit_ = b % 3 === 1;
-    for (let y = yb - 70; y < yb - 36; y++) for (let x = bc - 13; x < bc + 13; x++) T.px(x, y, lit_ ? at(Gd, -0.5 + (1 - Math.abs((y - (yb - 53)) / 17)) * 0.9) : at(Dp, 0.8)); slab(T, bc - 15, yb - 36, bc + 15, yb - 32, 3 - 1.5, Wd); }
-  for (let b = 0; b < 8; b++) { const px = b * pitch; ashlar(T, px, yb - 86, px + pw, yb - 6, { ref: yb, t: 3.5, d: 2.0, bw: 16, ch: 12, seed: 9 }); slab(T, px - 2, yb - 6, px + pw + 2, yb, 1.8, LS); slab(T, px - 2, yb - 92, px + pw + 2, yb - 86, 2.8, LS, { v: 1 }); }
+  const BY = P.bays(pw);
+  BY.forEach(({ bc, bw }, b) => { archOpen(T, bc, yb, bw, 94, { d: 2.1 }); const lit_ = b === 3, ww = Math.min(26, bw - 10);
+    for (let y = yb - 70; y < yb - 36; y++) for (let x = bc - ww / 2; x < bc + ww / 2; x++) T.px(x, y, lit_ ? at(Gd, -0.5 + (1 - Math.abs((y - (yb - 53)) / 17)) * 0.9) : at(Dp, 0.8)); slab(T, bc - ww / 2 - 2, yb - 36, bc + ww / 2 + 2, yb - 32, 1.5, Wd); });
+  BY.forEach(({ pc }) => { const px = pc - pw / 2; ashlar(T, px, yb - 86, px + pw, yb - 6, { ref: yb, t: 3.4, d: 2.0, bw: 16, ch: 12, seed: 9 }); slab(T, px - 2, yb - 6, px + pw + 2, yb, 1.8, LS); slab(T, px - 2, yb - 92, px + pw + 2, yb - 86, 2.8, LS, { v: 1 }); });
   haze(T, yb - 120, yb - 40, { k: 1.0, seed: 3 }); foot(T, 8); });
 
 // 2: a crow-stepped roofline at dusk: house fronts of every width, low ones of one storey and a few of two, doors at 72, stacks, one dim pane lit
@@ -22,8 +23,8 @@ export const crowRoofline = S(256, { cloud: 70, cs: 9, stars: 60, ss: 5 }, (T, H
 
 // 3: the guildhall row (far): three fronts of 172 each with a double door 70, brass discs on a rail and a brass guild sign on its arm, boards on pegs
 export const guildRow = S(240, { cloud: 48, cs: 7, moon: [90, 40, 8], stars: 34 }, (T, H) => { const yb = H;
-  [[-86, 172, 14], [86, 168, 18], [254, 172, 22]].forEach(([x0, w, sd], i) => { const cx = x0 + w / 2; bldg(T, { x0, x1: x0 + w, yb, n: 2, steps: 4 + (i & 1), seed: sd, d: 1.6, door: null, wins: 4, gwins: 0, lit: [1], chim: [x0 + 24, 12] });
-    doorway(T, cx, yb, { w: 70, d: 1.6, stoop: false, head: 'seg' }); for (const sx of [x0 + 26, x0 + w - 26]) win(T, sx, yb - 76, 26, 38, { d: 1.2, bars: true, far: true });
+  [[-86, 172, 14], [86, 168, 18], [254, 172, 22]].forEach(([x0, w, sd], i) => { const cx = x0 + w / 2; bldg(T, { x0, x1: x0 + w, yb, n: 2, steps: 4 + (i & 1), seed: sd, d: 1.6, door: null, wins: [3, 4, 2][i], gwins: 0, lit: i === 1 ? [1] : [], chim: [x0 + 24, 12] });
+    doorway(T, cx, yb, { w: 70, d: 1.6, stoop: false, head: ['seg', 'flat', 'flat'][i], R: i === 2 ? 'wood' : undefined }); for (const sx of [x0 + 26, x0 + w - 26]) win(T, sx, yb - 76, 26, 38, { d: 1.2, bars: true, far: true });
     iron(T, cx - 40, yb - 112, cx + 40, yb - 110, 1.6); for (let k = 0; k < 5; k++) ball(T, cx - 32 + k * 16, yb - 105, 4, Bz, 2.2); });
   haze(T, yb - 200, yb - 150, { k: 1.2, seed: 2 }); foot(T, 8); });
 
@@ -43,7 +44,7 @@ export const awningRow = S(200, { cloud: 50, cs: 13, stars: 30 }, (T, H) => { co
   slateBand(T, -6, W + 6, yb - 150, 30, { hip: 0, d: 2 }); wall(T, 0, W, yb - 148, yb, { ref: yb, quoins: false, d: 2.0, seed: 3 }); belt(T, 0, W, yb - 126, 4, 2);
   const dyes = ['indigo', 'moss', 'ochre', 'oxblood', 'indigo', 'linen', 'moss', 'ochre'];
   for (let b = 0; b < 8; b++) { const x0 = b * 64 + 3, x1 = b * 64 + 61; awning(T, x0, x1, yb, { a: dyes[b], b: dyes[(b + 3) % 8] === dyes[b] ? 'linen' : 'linen', vb: 92 + (b % 3), d: 17, sw: 6, noShadow: true });
-    for (let y = yb - 76; y < yb - 34; y++) for (let x = x0 + 8; x < x1 - 8; x++) T.px(x, y, (b % 3 === 0) ? at(Gd, -0.5 + (1 - Math.abs((y - (yb - 55)) / 21)) * 0.8) : at(Dp, 0.8)); if (b % 3 === 0) { } slab(T, x0 + 6, yb - 34, x1 - 6, yb - 30, 2, Wd); }
+    for (let y = yb - 76; y < yb - 34; y++) for (let x = x0 + 8; x < x1 - 8; x++) T.px(x, y, (b === 3) ? at(Gd, -0.5 + (1 - Math.abs((y - (yb - 55)) / 21)) * 0.8) : at(Dp, 0.8)); if (b % 3 === 0) { } slab(T, x0 + 6, yb - 34, x1 - 6, yb - 30, 2, Wd); }
   tone(T, 0, yb - 130, W, yb, 1.5); haze(T, yb - 110, yb - 40, { k: 0.9, seed: 8 }); foot(T, 8); });
 
 // 6: shop-houses bridging a lane: two bridge blocks, each an arch 112 wide and 96 clear over the lane, a crow gable and lit windows above, dim far gables seen through
@@ -62,8 +63,10 @@ export const bridgeHouses = S(256, { cloud: 40, cs: 5, stars: 40, moon: [60, 30,
 // 7: counting-house windows in a row: a long wall of tall barred windows, every third lit; a pair of plain doors (72 x 42); a coped parapet
 export const countingWindows = S(184, { cloud: 36, cs: 12, stars: 24 }, (T, H) => { const yb = H;
   wall(T, 0, W, yb - 128, yb, { ref: yb, quoins: false, d: 1.7, seed: 12 }); parapet(T, -4, W + 4, yb - 128, 12, { ref: yb, d: 1.7, fin: [20, 148, 276, 404] }); belt(T, 0, W, yb - 96, 4, 1.7);
-  for (let i = 0; i < 8; i++) { const cx = i * 64 + 32; if (i === 2 || i === 6) { doorway(T, cx, yb, { d: 1.7, stoop: false, head: 'flat' }); win(T, cx, yb - 138 + 6, 26, 30, { d: 1.4, bars: true, far: true, lit: i === 2, ld: 1.5, mull: false }); continue; } win(T, cx, yb - 78, 28, 38, { d: 1.3, bars: true, far: true, lit: i % 3 === 0, ld: 1.5 }); win(T, cx, yb - 124 + 6, 22, 24, { d: 1.4, bars: true, far: true, mull: false, trans: false }); }
-  plinth(T, 0, W, yb, 7, [[160 - 28, 160 + 28], [416 - 28, 416 + 28]], { d: 1.7 }); haze(T, yb - 130, yb - 60, { k: 0.8 }); foot(T, 8); });
+  const doors = [[150, 'flat'], [430, 'wood']]; for (const [cx, hd] of doors) doorway(T, cx, yb, { d: 1.7, stoop: false, head: hd, R: hd === 'wood' ? 'wood' : undefined });
+  for (const [cx, w] of [[28, 26], [84, 26], [214, 26], [262, 14], [318, 26], [366, 26], [490, 26]]) win(T, cx, yb - 78, w, w > 20 ? 38 : 30, { d: 1.3, bars: true, far: true, lit: cx === 318, ld: 1.5, mull: w > 20 });
+  for (const [cx, w] of [[44, 22], [112, 26], [196, 26], [240, 18], [300, 26], [350, 22], [404, 26], [470, 22], [506, 14]]) win(T, cx, yb - 124 + 6, w, 24, { d: 1.4, bars: true, far: true, mull: false, trans: false });
+  plinth(T, 0, W, yb, 7, [[150 - 28, 150 + 28], [430 - 28, 430 + 28]], { d: 1.7 }); haze(T, yb - 130, yb - 60, { k: 0.8 }); foot(T, 8); });
 
 // 8: warehouse gables at dusk: three single-storey warehouses under tall crow gables (6 steps), a carriage door at 72, a loft loading door high in each gable with a hoist beam over it and a bale hanging
 export const warehouseGables = S(232, { cloud: 56, cs: 3, stars: 42, moon: [440, 40, 8] }, (T, H) => { const yb = H;

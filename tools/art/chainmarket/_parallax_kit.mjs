@@ -40,15 +40,17 @@ export function bldg(T, o) { const { x0, x1, yb } = o, d = o.d ?? 1.4, n = o.n ?
   if (o.roof === 'crow' || !o.roof) apex = crowGable(T, x0 + 1, x1 - 1, top, o.steps ?? Math.max(2, Math.floor(w / 36)), { ref: yb, sh: 9, d });
   else if (o.roof === 'hip') { hipRoof(T, x0, x1, top, o.h ?? 36, { d }); apex = top - (o.h ?? 36); }
   else if (o.roof === 'parapet') { parapet(T, x0, x1, top, o.ph ?? 14, { ref: yb, d }); apex = top - (o.ph ?? 14) - 4; }
-  if (o.door != null) doorway(T, o.door, yb, { d, stoop: false, head: o.doorHead ?? 'seg' });
+  if (o.door != null) { const hv = sd % 4, hd = o.doorHead ?? (hv === 0 || hv === 2 ? 'seg' : 'flat'); doorway(T, o.door, yb, { d, stoop: false, head: hd, R: hv === 3 && !o.doorHead ? 'wood' : undefined, rise: hv === 2 ? 12 : 8, vous: 5 + (sd % 3) * 2 }); }
   const dr = o.door != null ? [o.door - 28 - 4, o.door + 28 + 4] : [1e9, 1e9];
   // upper windows
-  const ws = o.wins ?? Math.max(1, Math.floor((w - 20) / 52)); for (let s = 1; s < n; s++) for (let i = 0; i < ws; i++) { const cx = Math.round(x0 + (w / ws) * (i + 0.5)); const k = (i + s * 2 + (o.wo ?? 0)) % 5; win(T, cx, fl[s - 1] - 40 - 34, 26, 34, { d: d - 0.4, far: true, lit: (o.lit ?? [3]).includes(k), ld: 1.5, bars: (o.bars ?? [0, 1, 2, 4]).includes(k), shut: o.shut ? 'closed' : undefined, lintel: false }); }
+  const ws = o.wins ?? Math.max(1, Math.floor((w - 20) / 52)); for (let s = 1; s < n; s++) for (let i = 0; i < ws; i++) { const cx = Math.round(x0 + (w / ws) * (i + 0.5)); const k = (i + s * 2 + (o.wo ?? 0)) % 5; win(T, cx, fl[s - 1] - 40 - 34, 26, 34, { d: d - 0.4, far: true, lit: (o.lit ?? []).includes(k), ld: 1.5, bars: (o.bars ?? [0, 1, 2, 4]).includes(k), shut: o.shut ? 'closed' : undefined, lintel: false }); }
   // ground windows
   if (o.gw !== false) { const gws = o.gwins ?? Math.max(0, Math.floor((w - 20) / 70)); for (let i = 0; i < gws; i++) { const cx = Math.round(x0 + (w / gws) * (i + 0.5)); if (cx + 22 > dr[0] && cx - 22 < dr[1]) continue; win(T, cx, yb - 76, 26, 36, { d: d - 0.4, bars: true, far: true, lit: (o.glit ?? []).includes(i), ld: 1.5 }); } }
   plinth(T, x0, x1, yb, 7, o.door != null ? [dr] : [], { d });
   return { top, apex, fl }; }
 // a dim lamp: a 3 x 4 patch of warm glass on a bracket stub (far lights are dim, never a flame)
+export const PIT = [72, 58, 66, 60, 70, 58, 68, 60];
+export const bays = (pw) => { let c = 0; return PIT.map((p) => { const o = { pc: c, bc: c + p / 2, bw: p - pw }; c += p; return o; }); };
 export const dot = (T, x, y, o = {}) => { for (let j = 0; j < (o.h ?? 4); j++) for (let i = 0; i < (o.w ?? 3); i++) T.px(x + i, y + j, at(Gd, (o.t ?? 1.4) + (j === 0 ? 0.3 : 0))); };
 // an arch-headed opening cut in a mass with a dark void (round head), cx centre, yb floor
 export function archOpen(T, cx, yb, w, h, o = {}) { const hw = w / 2, spring = yb - (h - hw); for (let y = yb - h; y < yb; y++) for (let x = cx - hw; x < cx + hw; x++) { const dy = spring - y; if (dy > 0 && Math.hypot(x + 0.5 - cx, dy) > hw) continue; T.px(x, y, at(Dp, 0.3 + (yb - y) / h * 0.5 + (x > cx + hw - 4 ? 0.5 : 0))); }

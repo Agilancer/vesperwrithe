@@ -5,7 +5,7 @@ const S = (H, o, fn) => () => { const T = Tx(H); dusk(T, H, o); fn(T, H); return
 
 // 19: a cobbled lane stepping up a hill between gables: eight 64 px house fronts climbing 14 px each then back down, a retaining wall course under each, doors at 72, stacks
 export const hillLane = S(232, { cloud: 62, cs: 6, stars: 40, moon: [250, 40, 8] }, (T, H) => { const rise = [0, 1, 2, 3, 4, 3, 2, 1];
-  rise.forEach((k, i) => { const x0 = i * 64 - 32, yb = H - 6 - 14 * k; ashlar(T, x0, yb, x0 + 64, H, { ref: H, t: 3.5, d: 2.6, ch: 12, bw: 24, seed: 3 + i }); for (let x = x0; x < x0 + 64; x++) T.px(x, yb, lsc(2.8, 1)); bldg(T, { x0, x1: x0 + 64, yb, n: 1, steps: 2, seed: 20 + i * 3, d: 2.0 + (i & 1) * 0.3, door: x0 + 32 - (i % 3 === 0 ? 0 : 0), doorHead: i & 1 ? 'flat' : 'seg', gwins: 0, wins: 0, chim: i % 2 ? [x0 + 48, 12] : null }); });
+  rise.forEach((k, i) => { const x0 = i * 64 - 32, yb = H - 6 - 14 * k; ashlar(T, x0, yb, x0 + 64, H, { ref: H, t: 3.5, d: 2.6, ch: 12, bw: 24, seed: 3 + i }); for (let x = x0; x < x0 + 64; x++) T.px(x, yb, lsc(2.8, 1)); bldg(T, { x0, x1: x0 + 64, yb, n: 1, steps: 2, seed: 20 + i * 3, d: 2.0 + (i & 1) * 0.3, door: i & 1 ? null : x0 + 32, gwins: i & 1 ? 1 : 0, wins: 0, chim: i % 2 ? [x0 + 48, 12] : null }); });
   haze(T, H - 150, H - 100, { k: 1.2 }); foot(T, 6); });
 
 // 20: an iron-gated lane mouth: two arches 76 wide and 100 tall at 128 and 384, each shut by an iron grille of bars (3 wide, 8 apart) with a dim lamp, house masses either side
@@ -38,8 +38,9 @@ export const stallFringe = S(208, { cloud: 40, cs: 10, stars: 30 }, (T, H) => { 
 // 23: limestone arcade piers with lamps: piers every 64 carrying round arches, a hooded lamp on an arm off every second pier (flame at 96..108, lowest edge 90), dim, a dark bay behind
 export const pierLamps = S(216, { cloud: 50, cs: 2, stars: 30 }, (T, H) => { const yb = H, pw = 18;
   slateBand(T, -8, W + 8, yb - 136, 30, { hip: 0, d: 2.2 }); wall(T, 0, W, yb - 134, yb, { ref: yb, quoins: false, d: 2.5, seed: 5 }); belt(T, 0, W, yb - 108, 4, 2.2);
-  for (let b = 0; b < 8; b++) { const bc = b * 64 + 32; archOpen(T, bc, yb, 64 - pw, 94, { d: 2.0 }); }
-  for (let b = 0; b < 8; b++) { const px = b * 64 - pw / 2; ashlar(T, px, yb - 86, px + pw, yb - 6, { ref: yb, t: 3.5, d: 1.7, bw: 18, ch: 12, seed: 9 }); slab(T, px - 2, yb - 6, px + pw + 2, yb, 1.8, LS); slab(T, px - 2, yb - 92, px + pw + 2, yb - 86, 2.8, LS, { v: 1 }); if (b % 2 === 0) { signArm(T, px + pw, yb - 112, 1, 12, {}); lamp(T, px + pw + 13, yb - 112, {}); tone(T, px + pw - 2, yb - 116, px + pw + 20, yb - 90, 1.7); } }
+  const BY = P.bays(pw);
+  BY.forEach(({ bc, bw }) => archOpen(T, bc, yb, bw, 94, { d: 2.0 }));
+  BY.forEach(({ pc }, b) => { const px = pc - pw / 2; ashlar(T, px, yb - 86, px + pw, yb - 6, { ref: yb, t: 3.4, d: 1.7, bw: 18, ch: 12, seed: 9 }); slab(T, px - 2, yb - 6, px + pw + 2, yb, 1.8, LS); slab(T, px - 2, yb - 92, px + pw + 2, yb - 86, 2.8, LS, { v: 1 }); if (b % 3 === 0) { signArm(T, px + pw, yb - 112, 1, 12, {}); lamp(T, px + pw + 13, yb - 112, {}); tone(T, px + pw - 2, yb - 116, px + pw + 20, yb - 90, 1.7); } });
   haze(T, yb - 130, yb - 50, { k: 0.9 }); foot(T, 8); });
 
 // 24: drizzle over slate roofs, wet shine: hip roofs in a row with chimneys, rows of lit slate courses, rain in 2 x 6 px streaks slanting nowhere (straight down), a gutter line

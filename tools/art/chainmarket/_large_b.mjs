@@ -1,11 +1,10 @@
 // Chainmarket large B: the guild-hall porch, the weigh-house crane scale, the well-and-fountain square, the cloth merchant's stall set.
 //  lg_guild_porch 200x150 | lg_weigh_crane 180x122 | lg_well_fountain 214x124 | lg_cloth_stall 214x128 (flames)
-import { mk, lg, box, cylV, cylH, bar, rod, oak, boards, lime, rim, frame, mouth, slab, wall, doorway, eave, crowStep, fascia, banner, bolts, padlock, hasp, verd, rust, chalk, chainSag, chainDrop, chainPath, link, lamp, hooded, pan, weight, balance, canvas, blob, wheel, sackP, barrelP, crateP, baleP,
+import { device, wellHouse, mk, lg, box, cylV, cylH, bar, rod, oak, boards, lime, rim, frame, mouth, slab, wall, doorway, eave, crowStep, fascia, banner, bolts, padlock, hasp, verd, rust, chalk, chainSag, chainDrop, chainPath, link, lamp, hooded, pan, weight, balance, canvas, blob, wheel, sackP, barrelP, crateP, baleP,
   H, idx, cl, cylTone, ST, HL, DP, I, WD, BK, EA, GR, WX, BZ, VG, GO, SK, CP, LM, FL, MS, WT, GL } from './_large_kit.mjs';
 
-const brassBoard = (img, x, y, w, h) => { box(img, x, y, w, h, BZ, 3, { hi: 2 }); for (let j = 2; j < h - 2; j++) for (let i = 2; i < w - 2; i++) img.px(x + i, y + j, BZ[j === 2 ? 4 : 3]);
-  const cx = x + (w >> 1), by = y + 4; for (let j = 0; j < 6; j++) { const hw = j < 1 ? 1 : 2 + (j > 4 ? 1 : 0); for (let i = cx - hw; i < cx + hw; i++) img.px(i, by + j, BZ[i >= cx ? 6 : 5]); }
-  for (let i = x + 4; i < x + w - 4; i++) img.px(i, y + h - 7, BZ[i < cx ? 5 : 6]); for (let j = 0; j < 2; j++) { img.px(x + 5, y + h - 6 + j, BZ[5]); img.px(x + w - 6, y + h - 6 + j, BZ[5]); }
+const brassBoard = (img, x, y, w, h, kind) => { box(img, x, y, w, h, BZ, 3, { hi: 2 }); for (let j = 2; j < h - 2; j++) for (let i = 2; i < w - 2; i++) img.px(x + i, y + j, BZ[j === 2 ? 4 : 3]);
+  device(img, x + (w >> 1), y + (h >> 1), kind);
   for (const [px, py] of [[x + 1, y + 1], [x + w - 2, y + 1], [x + 1, y + h - 2], [x + w - 2, y + h - 2]]) img.px(px, py, BZ[6]); verd(img, x + 3, y + h - 5, 3); };
 
 const guildPorch = () => mk(202, 150, (img) => {
@@ -13,26 +12,24 @@ const guildPorch = () => mk(202, 150, (img) => {
   wall(img, 0, 30, 202, 120, { seed: 31, bw: 26, pins: true }); eave(img, 0, 30, 202, 10);
   crowStep(img, 36, 30, 130, 3);                                                                                // flat crow-stepped gable over the porch
   // two stone pilasters with bell-boss capitals and the double door between: opening 68 x 72, jambs 8, lintel 14, stoops outside the jambs
-  for (const x of [30, 160]) { lime(img, x, 40, 13, 110, { ch: 14, b: 5, bw: 13, seed: x }); box(img, x - 2, 40, 17, 5, ST, 6, { hi: 2 }); box(img, x - 2, 142, 17, 8, ST, 4, { hi: 1 }); for (let j = 45; j < 142; j++) img.px(x + 12, j, ST[5]); for (let j = 0; j < 5; j++) { const hw = j < 1 ? 1 : 2 + (j > 3 ? 1 : 0); for (let i = x + 6 - hw; i < x + 6 + hw; i++) img.px(i, 48 + j, BZ[i >= x + 6 ? 6 : 4]); } }
+  for (const x of [30, 160]) { lime(img, x, 40, 13, 110, { ch: 14, b: 5, bw: 13, seed: x }); box(img, x - 2, 40, 17, 5, ST, 6, { hi: 2 }); box(img, x - 2, 142, 17, 8, ST, 4, { hi: 1 }); for (let j = 45; j < 142; j++) img.px(x + 12, j, ST[5]); for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { if (Math.hypot(i - 2.5, j - 1.5) < 3) img.px(x + 3 + i, 48 + j, BZ[i > 3 ? 5 : 3]); } }
   doorway(img, 67, FY, { w: 68, h: 72, jw: 8, lh: 14 });
   fascia(img, 77, 44, 48, 17, GR, 3, { len: 30 });                                                              // the guild's name board over the lintel (lower edge at 89 over the floor)
   for (const x of [112, 80]) { }
   // a banner at 90 on an arm at the left, brass boards on the right wall, a bench-rail and the guild chest at the foot
   rod(img, 6, 34, 26, 34, I, 3, 2); banner(img, 8, 37, 18, 21, GR, 3, { tail: 6, stripe: [7, 11, WX, 0], ph: 2 });
-  brassBoard(img, 174, 66, 22, 24); brassBoard(img, 178, 98, 14, 12);
-  box(img, 4, 128, 22, 22, WD, 3, { hi: 2 }); for (const x of [7, 20]) bar(img, x, 128, 3, 22, 3); box(img, 4, 128, 22, 2, I, 3, { hi: 1 }); padlock(img, 12, 130, 6);
-  rust(img, 8, 134, 6);
+  brassBoard(img, 174, 66, 22, 24, 'key'); brassBoard(img, 178, 98, 14, 12, 'quill');
 });
 
 const weighCrane = () => mk(182, 122, (img) => {
   const FY = 122;
   // the crane: stone footing, an oak post 14 wide, a gallows arm at 108 over the floor with a brace, a sheave at its tip; a chain drops to a spreader bar and four chains carry the wagon pan
   lime(img, 8, FY - 14, 40, 14, { ch: 14, b: 4, bw: 20, seed: 2 }); box(img, 6, FY - 16, 44, 3, ST, 5, { hi: 2 });
-  cylV(img, 20, 12, 14, FY - 28, WD, 3, { grain: true, seed: 5 }); box(img, 18, FY - 30, 18, 4, WD, 4, { hi: 1 });
-  box(img, 18, 6, 128, 10, WD, 4, { hi: 2 }); rod(img, 34, 56, 64, 16, WD, 3, 5); rod(img, 35, 60, 66, 17, WD, 2, 2);
-  for (const x of [22, 60, 110]) { bar(img, x, 6, 3, 10, 3); }
-  box(img, 140, 14, 10, 8, I, 4, { hi: 1 }); for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { const d = Math.hypot(i - 5.5, j - 5.5); if (d < 5.8) img.px(138 + i, 18 + j, d < 1.8 ? I[1] : d > 4.5 ? I[cl(3 + (i > 5 ? 2 : -1), 0, 5)] : I[2]); }
-  chainDrop(img, 144, 28, 56, { s: 8, sp: 6 }); box(img, 118, 56, 54, 5, I, 4, { hi: 1 }); for (const x of [120, 168]) { img.px(x, 58, I[5]); }
+  cylV(img, 20, 20, 14, FY - 36, WD, 3, { grain: true, seed: 5 }); box(img, 18, FY - 30, 18, 4, WD, 4, { hi: 1 });
+  box(img, 18, 14, 128, 10, WD, 4, { hi: 2 }); rod(img, 34, 60, 64, 24, WD, 3, 5); rod(img, 35, 64, 66, 25, WD, 2, 2);
+  for (const x of [22, 60, 110]) { bar(img, x, 14, 3, 10, 3); }
+  box(img, 140, 22, 10, 8, I, 4, { hi: 1 }); for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { const d = Math.hypot(i - 5.5, j - 5.5); if (d < 5.8) img.px(138 + i, 26 + j, d < 1.8 ? I[1] : d > 4.5 ? I[cl(3 + (i > 5 ? 2 : -1), 0, 5)] : I[2]); }
+  chainDrop(img, 144, 36, 56, { s: 8, sp: 6 }); box(img, 118, 56, 54, 5, I, 4, { hi: 1 }); for (const x of [120, 168]) { img.px(x, 58, I[5]); }
   for (const x of [121, 165]) chainDrop(img, x, 61, 90, { s: 6, sp: 4.5 }); for (const [x0, x1] of [[121, 138], [165, 148]]) { rod(img, 144, 56, x0, 62, I, 3, 1); }
   // the pan: a plank platform with an iron rim, its load of grain sacks and a hooped barrel; the pan hangs 30 over the floor
   box(img, 112, 88, 66, 6, WD, 4, { hi: 2 }); oak(img, 114, 94, 62, 4, 2, { bw: 4 }); box(img, 110, 92, 70, 3, I, 3, { hi: 1 });
@@ -48,16 +45,7 @@ const weighCrane = () => mk(182, 122, (img) => {
 
 const wellFountain = () => mk(216, 126, (img) => {
   const FY = 126;
-  // the well-house: a limestone kerb 30 high, two stone pillars, a lintel, a slate gable roof with a finial, a windlass with rope, a crank and a hanging stave bucket
-  lime(img, 0, FY - 30, 98, 30, { ch: 10, b: 4, bw: 22, seed: 3 }); rim(img, 0, FY - 30, 98, 30, true, true); box(img, -1 < 0 ? 0 : 0, FY - 33, 98, 4, ST, 5, { hi: 2 });
-  for (const x of [8, 76]) { lime(img, x, 24, 14, FY - 54, { ch: 14, b: 5, bw: 14, seed: x }); box(img, x - 2, 24, 18, 4, ST, 6, { hi: 2 }); box(img, x - 2, FY - 36, 18, 4, ST, 4, { hi: 1 }); for (let j = 28; j < FY - 36; j++) img.px(x + 13, j, ST[5]); }
-  box(img, 4, 20, 90, 8, ST, 5, { hi: 2 }); for (let i = 5; i < 92; i += 22) img.px(i, 27, ST[2]);
-  img.poly([[0, 20], [49, 0], [98, 20]], (x, y) => { const row = Math.floor((y + (x >> 4)) / 4); return (x + row * 5) % 11 === 0 ? DP[2] : DP[row % 2 ? 3 : 4] ; });
-  for (let i = 0; i < 50; i++) { img.px(i, 20 - Math.round(i * 20 / 49), ST[5]); img.px(i + 49, Math.round(i * 20 / 49), ST[5]); } for (let i = 0; i < 98; i++) img.px(i, 20, ST[3]);
-  bar(img, 47, 0, 4, 5, 4);
-  cylH(img, 20, 36, 58, 8, WD, 3, { grain: true }); for (let x = 30; x < 70; x += 4) for (let j = 0; j < 8; j++) img.px(x, 36 + j, BK[3 + (j < 2 ? 1 : 0)]);
-  rod(img, 80, 40, 86, 40, I, 3, 2); rod(img, 86, 40, 86, 54, WD, 3, 2);
-  rod(img, 49, 44, 49, 70, BK, 3, 1); rod(img, 50, 44, 50, 70, BK, 2, 1); box(img, 40, 70, 20, 16, WD, 3, { hi: 1 }); for (const y of [73, 82]) box(img, 40, y, 20, 2, I, 3, { hi: 1 }); rod(img, 42, 70, 49, 64, I, 3, 1); rod(img, 58, 70, 50, 64, I, 3, 1);
+  wellHouse(img, 0, 98, FY, 22, { pw: 12, sh: 6 });
   // the fountain: two steps, a stem, a lower bowl lipped at 30, a small upper bowl and a brass spout; water falls in streams over the upper rim
   const cx = 160; slab(img, cx - 46, FY - 6, 92, 6, 4, 0); slab(img, cx - 38, FY - 12, 76, 6, 4, 1);
   for (let j = 0; j < 14; j++) { const hw = 6 + (j > 10 ? (j - 10) * 1.3 : 0); for (let i = Math.round(cx - hw); i < Math.round(cx + hw); i++) { const u = (i + 0.5 - (cx - hw)) / (2 * hw); img.px(i, FY - 26 + j, LM(4 + cylTone(u), 1)); } }
