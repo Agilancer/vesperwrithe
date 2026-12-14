@@ -79,7 +79,10 @@ export function barrel(T, cx, yb, w = 22, h = 34, o = {}) { const x0 = Math.roun
   for (const q of [0.14, 0.34, 0.66, 0.86]) { const y = yb - Math.round(h * q), bulge = Math.sin((1 - q) * Math.PI) * 1.4, hw = w / 2 - 1.5 + bulge * 1.3; for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { T.px(x, y, at(Ir, 3 + ((x + 0.5 - cx) / hw > 0.3 ? 1 : 0))); T.px(x, y + 1, at(Ir, 1.8)); } }
   for (let x = Math.floor(cx - w / 2 + 2); x < Math.ceil(cx + w / 2 - 2); x++) { T.px(x, yb - h, at(Wd, 4)); } }
 export function crate(T, x0, yb, w = 26, h = 26, o = {}) { slab(T, x0, yb - h, x0 + w, yb, 2.6, Wd); for (let y = yb - h + 2; y < yb - 2; y += 6) for (let x = x0 + 2; x < x0 + w - 2; x++) T.px(x, y, at(Wd, 1.6)); for (const x of [x0, x0 + w - 4]) { iron(T, x, yb - h, x + 4, yb, 2.8); } for (const y of [yb - h + 4, yb - 8]) for (const x of [x0 + 1, x0 + w - 3]) T.px(x + 1, y, at(Ir, 4.8)); if (o.cross) for (let k = 0; k < w - 8; k++) { T.px(x0 + 4 + k, yb - 4 - Math.round(k * (h - 8) / (w - 8)), at(Ir, 2.8)); } }
-export function sack(T, cx, yb, w = 20, h = 24) { for (let y = yb - h; y < yb; y++) { const q = (y - (yb - h)) / h, hw = q < 0.14 ? 2 + q * 20 : q < 0.5 ? w / 2 * (0.7 + 0.6 * (q - 0.14) / 0.36) - 1 : w / 2 - 1 - (q - 0.5) * 2; for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; T.px(x, y, at(Wx, 0.1 + u * 0.9 + (q < 0.18 ? 0.4 : 0) - (q > 0.88 ? 0.5 : 0) - (hash(Math.floor((y + x) / 4), 2, 4) < 0.15 ? 0.45 : 0))); } } for (let x = cx - 3; x < cx + 3; x++) T.px(x, yb - h + 4, at(Wd, 2)); }
+export function sack(T, cx, yb, w = 20, h = 24) { const hw0 = w / 2 - 1;
+  for (let y = yb - h; y < yb; y++) { const q = (y - (yb - h)) / h; let hw = q < 0.12 ? 2.6 : q < 0.4 ? 2.6 + (hw0 - 2.6) * Math.sqrt((q - 0.12) / 0.28) : hw0 + Math.sin((q - 0.4) * 3) * 0.5; if (q > 0.93) hw -= 1.2;
+    for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / Math.max(hw, 3); T.px(x, y, at(Wx, 0.1 + u * 0.9 + (q < 0.14 ? 0.4 : 0) - (q > 0.88 ? 0.5 : 0) - (hash(Math.floor((y + x) / 4), 2, 4) < 0.15 ? 0.45 : 0))); } }
+  for (let x = cx - 3; x < cx + 3; x++) T.px(x, yb - h + 3, at(Wd, 2)); }
 export function basket(T, cx, yb, w = 16, h = 16) { for (let y = yb - h; y < yb; y++) { const hw = w / 2 - (y - (yb - h)) / h * 2; for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) T.px(x, y, at(Wd, 3.4 + (((x >> 1) + (y >> 1)) & 1 ? -0.8 : 0.2) + ((x + 0.5 - cx) / hw > 0.4 ? 0.5 : 0))); } for (let x = Math.floor(cx - w / 2); x < Math.ceil(cx + w / 2); x++) T.px(x, yb - h, at(Wd, 4.4)); }
 export function wheel(T, cx, cy, r, o = {}) { // spoked wheel: iron tyre, felloe ring, 8 spokes, hub
   for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r) continue; if (d > r - 2) { T.px(x, y, at(Ir, 2.6 + (x > cx && y < cy ? 1.4 : 0))); continue; } if (d > r - 5) { T.px(x, y, at(Wd, 2.6 + (x > cx ? 0.5 : -0.3))); continue; } }
@@ -104,13 +107,51 @@ export function stall(T, x0, x1, yb, o = {}) { const pw = 8;
   for (let y = yb - 92; y < yb - 36; y++) for (let x = x0 + 8; x < x1 - 8; x++) T.px(x, y, at(Dp, 1.2 + (y - (yb - 92)) / 70 * 0.6));
   if (o.goods === 'cloth') { for (let k = 0; k < 4; k++) { const [R, t] = [[Sk, 3.6], [Gr, 3.2], [Cp, 1.7], [Wx, 0.9]][(k + (o.seed ?? 0)) % 4]; for (let i = 0; i < 3; i++) { const yy = yb - 80 + i * 12, xx = x0 + 12 + k * ((x1 - x0 - 36) / 4); slab(T, xx, yy, xx + (x1 - x0 - 40) / 4 - 2, yy + 10, t, R); T.rect(xx + 2, yy + 4, (x1 - x0 - 40) / 4 - 6, 1, at(R, t - 0.7)); } } }
   else if (o.goods === 'ironware') { for (let k = 0; k < 3; k++) beam(T, x0 + 10, yb - 78 + k * 14, x1 - 10, yb - 75 + k * 14, 2.4, Wd); goods(T, 'ironware', x0 + 10, yb - 92, x1 - 10, yb - 75, 3); goods(T, 'tools', x0 + 10, yb - 75 + 0, x1 - 10, yb - 62, 2); goods(T, 'locks', x0 + 10, yb - 62, x1 - 10, yb - 47, 4); }
-  else if (o.goods === 'rope') { for (let k = 0; k < 3; k++) { const xx = x0 + 14 + k * ((x1 - x0 - 30) / 3); goods(T, 'rope', xx, yb - 80, xx + (x1 - x0 - 30) / 3 - 2, yb - 40, 3 + k); } }
+  else if (o.goods === 'rope') { beam(T, x0 + 10, yb - 84, x1 - 10, yb - 81, 2.4, Wd); for (let k = 0; k < 4; k++) { const cx = x0 + 22 + k * ((x1 - x0 - 44) / 3); T.rect(cx - 1, yb - 81, 3, 4, at(Ir, 3.4)); EMB.coil(T, cx, yb - 66); } }
   else { for (let k = 0; k < 4; k++) { const xx = x0 + 12 + k * ((x1 - x0 - 36) / 4); goods(T, 'jars', xx, yb - 80, xx + (x1 - x0 - 36) / 4 - 2, yb - 55, k + (o.seed ?? 0)); beam(T, xx - 2, yb - 55, xx + (x1 - x0 - 36) / 4, yb - 52, 2.4, Wd); } }
   // posts, counter, awning
   post(T, x0, yb - 106, yb, pw, 2.6); post(T, x1 - pw, yb - 106, yb, pw, 2.6);
   counter(T, x0 + 2, x1 - 2, yb, 36);
   if (o.goods === 'cloth') for (let k = 0; k < 2; k++) slab(T, x0 + 22 + k * 40, yb - 46, x0 + 22 + k * 40 + 30, yb - 36, [Sk, Gr][k] === Sk ? 3.6 : 3.2, [Sk, Gr][k]);
   if (o.goods === 'ironware') { for (let k = 0; k < 4; k++) { const hx = x0 + 24 + k * 22; for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) T.px(hx + i, yb - 44 + j, at(Ir, 2.4 + (j === 0 ? 1.4 : 0) + (i > 6 ? 1 : 0))); } }
+  if (o.goods === 'rope') { for (let k = 0; k < 3; k++) { const cx = x0 + 26 + k * 32; for (let j = 0; j < 8; j++) for (let i = -9; i < 9; i++) T.px(cx + i, yb - 44 + j, at(Wx, 0.2 + (j % 3 === 0 ? -0.7 : 0) + (i > 5 ? 0.6 : 0))); } }
   if (o.goods === 'herbs') { for (let k = 0; k < 3; k++) basket(T, x0 + 26 + k * 28, yb - 36, 18, 12); }
   awning(T, x0 - 4, x1 + 4, yb, { a: o.a ?? 'indigo', b: o.b ?? 'linen', vb: 92, d: 16, sw: 6, noShadow: true });
 }
+
+// a hanging banner from a timber rod fixed to the wall by two iron brackets: cloth in three tones with fold lines, a notched hem; len px long, hem at yTop+len
+export function banner(T, cx, yTop, w, len, R, t, o = {}) { const x0 = Math.round(cx - w / 2);
+  beam(T, x0 - 3, yTop, x0 + w + 3, yTop + 3, 2.6, Wd); for (const x of [x0 - 3, x0 + w + 1]) { ball(T, x + (x > x0 ? 1 : 0), yTop + 1, 2, Ir, 3.6); }
+  for (const x of [x0 + 2, x0 + w - 3]) iron(T, x, yTop - 4, x + 2, yTop, 3);
+  for (let y = yTop + 3; y < yTop + 3 + len; y++) for (let x = x0; x < x0 + w; x++) { const lx = x - x0, notch = y > yTop + len - 7 && Math.abs(lx - w / 2) < (y - (yTop + len - 7)) * 0.9 && y > yTop + len - 7 ? false : true; if (!notch) continue; let tt = t + (((lx + 2) % 7) < 2 ? -0.7 : ((lx + 2) % 7) === 6 ? 0.5 : 0) + (lx === w - 1 ? 0.6 : lx === 0 ? -0.5 : 0) + (y === yTop + 3 ? 0.6 : 0); T.px(x, y, at(R, tt)); }
+  if (o.emblem) o.emblem(T, cx, yTop + 3 + Math.round(len * 0.4)); if (o.band) { for (let y = yTop + 3 + len - 14; y < yTop + 3 + len - 11; y++) for (let x = x0; x < x0 + w; x++) T.px(x, y, at(o.band[0], o.band[1])); } }
+// a round window with an iron grille (oculus): r radius
+export function oculus(T, cx, cy, r, o = {}) { for (let y = cy - r - 3; y <= cy + r + 3; y++) for (let x = cx - r - 3; x <= cx + r + 3; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r + 3) continue; if (d > r) { T.px(x, y, lsc(4.4 + (x > cx && y < cy ? 1 : 0) - (x < cx ? 0.8 : 0), x < cx ? 0 : 1)); continue; } T.px(x, y, o.lit ? at(Gd, 1.2 + (1 - d / r) * 1.6) : at(Gl, 0.4 + (x > cx + r * 0.4 ? 1 : 0))); }
+  for (let i = -r; i <= r; i += 4) { for (let j = -r; j <= r; j++) if (Math.hypot(i + 0.5, j + 0.5) < r) { T.px(cx + i, cy + j, at(Ir, 2.6)); T.px(cx + j, cy + i, at(Ir, 2.6)); } } }
+// a clock face (flat, hands dark): ring of bronze, pale dial, 12 ticks, two hands
+export function clockFace(T, cx, cy, r) { ball(T, cx, cy, r + 2, Bz, 3.4); for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d <= r - 0.5) T.px(x, y, at(Wx, 0.1 + (x > cx && y < cy ? 0.5 : 0))); }
+  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; for (let q = r - 4; q < r - 1; q += 1) T.px(cx + Math.cos(a) * q, cy + Math.sin(a) * q, at(Dp, 1)); }
+  for (let q = 0; q < r - 5; q++) T.px(cx + q * 0.2, cy - q, at(Ir, 1.4)); for (let q = 0; q < r - 8; q++) T.px(cx + q, cy + q * 0.1, at(Ir, 1.4)); T.px(cx, cy, at(Ir, 3)); }
+// louvres: slanted slats in an opening (dark gaps), x0..x1, y0..y1
+export function louvres(T, x0, y0, x1, y1) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = (y - y0) % 4; T.px(x, y, k === 0 ? at(Wd, 3.2) : k === 1 ? at(Wd, 1.6) : at(Dp, 0.4)); } }
+
+// a canvas-wrapped bale roped in two bands, hung from its top ring: x centre, y top of the ring
+export function bale(T, cx, y, w = 20, h = 16) { T.rect(cx - 1, y, 2, 4, at(Wx, 0.3)); for (let j = 0; j < 3; j++) T.px(cx - 2 + (j & 1) * 3, y + 3, at(Ir, 3)); const x0 = Math.round(cx - w / 2), y0 = y + 4;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1 || j === 0 || j === h - 1; if (e && ((i === 0 || i === w - 1) && (j === 0 || j === h - 1))) continue; let t = 0.5 + (i / w) * 0.9 - 0.4 + (j === 0 ? 0.4 : j === h - 1 ? -0.5 : 0) + ((i + j * 2) % 9 < 1 ? -0.4 : 0); T.px(x0 + i, y0 + j, at(Wx, t)); }
+  for (const bx of [x0 + 4, x0 + w - 6]) for (let j = 0; j < h; j++) { T.px(bx, y0 + j, at(Wd, 2.4)); T.px(bx + 1, y0 + j, at(Wd, 3.2)); } }
+
+// a spoked-wheel merchant wagon (side view): bed top at 36, 130 long, sides, hooped canvas cover to 84, shafts, wheels 42 across. x0 left end of the bed
+export function wagon(T, x0, yb, o = {}) { const L = o.len ?? 130, R = 21;
+  const wx = [x0 + 24, x0 + L - 22]; wheel(T, wx[1] + 0, yb - R, R, { spokes: 10 }); wheel(T, wx[0], yb - R, R, { spokes: 10 });
+  hplanks(T, x0, yb - 36, x0 + L, yb - 24, { ph: 6, t: 2.4 }); slab(T, x0 - 1, yb - 38, x0 + L + 1, yb - 35, 3.6, Wd); for (const x of [x0 + 2, x0 + L - 6]) iron(T, x, yb - 36, x + 4, yb - 24, 2.8);
+  // side boards up to 50 and the hooped cover
+  hplanks(T, x0, yb - 50, x0 + L, yb - 38, { ph: 6, t: 2.7 }); slab(T, x0 - 1, yb - 52, x0 + L + 1, yb - 49, 3.8, Wd);
+  if (o.cover !== false) { const cx0 = x0 + 8, cx1 = x0 + L - 8; for (let y = yb - 84; y < yb - 52; y++) for (let x = cx0; x < cx1; x++) { const dx = Math.min(x - cx0, cx1 - 1 - x), r = 14; if (y < yb - 84 + r && dx < r && Math.hypot(r - dx - 0.5, yb - 84 + r - y - 0.5) > r) continue; const hoop = ((x - cx0) % 24) < 3; let t = 0.5 + ((x - cx0) / (cx1 - cx0)) * 0.9 - (y > yb - 62 ? 0.5 : 0) + (y === yb - 84 ? 0.6 : 0) + (((x - cx0 + 12) % 24) < 2 ? -0.5 : 0); T.px(x, y, hoop ? at(Wd, 2.4 + (((x - cx0) % 24) === 2 ? 0.8 : 0)) : at(Wx, t)); }
+    for (let x = cx0; x < cx1; x++) { T.px(x, yb - 52, at(Wd, 2)); } }
+  // the shafts and the tailboard chain
+  beam(T, x0 - 40, yb - 30, x0 + 6, yb - 27, 2.6, Wd); chain(T, x0 - 2, yb - 36, x0 - 2, yb - 26, 0, {}); }
+// a hand cart with sacks: bed at 30, 96 long, wheel 30 across, handles; x0 left
+export function handCart(T, x0, yb, o = {}) { const L = o.len ?? 96; wheel(T, x0 + L - 34, yb - 15, 15, { spokes: 8 }); hplanks(T, x0, yb - 30, x0 + L, yb - 22, { ph: 4, t: 2.4 }); slab(T, x0 - 1, yb - 32, x0 + L + 1, yb - 29, 3.6, Wd);
+  for (let k = 0; k < 3; k++) sack(T, x0 + 22 + k * 22, yb - 32, 18, 28); for (const x of [x0 + 4, x0 + L - 8]) post(T, x, yb - 56, yb - 30, 3, 2.5); hplanks(T, x0 + 4, yb - 46, x0 + L - 4, yb - 34, { ph: 4, t: 2.6 }); beam(T, x0 - 30, yb - 24, x0 + 6, yb - 21, 2.6, Wd); post(T, x0 + 8, yb - 22, yb, 3, 2.2); }
+// a lamp post: iron-shod timber post 6 wide to `h` (flame at 92..104), a hooded lantern on a short arm
+export function lampPost(T, cx, yb, h = 118) { post(T, cx - 3, yb - h + 6, yb, 6, 2.2); slab(T, cx - 5, yb - 6, cx + 5, yb, 3.4, LS); signArm(T, cx + 3, yb - h + 6, 1, 14, {}); lamp(T, cx + 17, yb - h + 6, {}); slab(T, cx - 4, yb - h + 2, cx + 4, yb - h + 6, 3.2, Ir); }

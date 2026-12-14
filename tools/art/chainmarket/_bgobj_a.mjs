@@ -61,7 +61,7 @@ export function pawnbroker() { return mk(300, 284, (T, W, H) => { const yb = H -
   const g = shell(T, x0, x1, yb, { seed: 9, roof: 'hip', h: 44, chim: [x1 - 28, 26] });
   for (const dx of [x0 + 44, x1 - 44]) dormer(T, dx, g.top - 4, 24, 34);
   doorway(T, cxd, yb, { head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12], [x1 - 66, x1 - 8]]);
-  hatch(T, x0 + 104, yb - 66, 22, 30);
+  hatch(T, x0 + 100, yb - 66, 22, 30);
   bulkhead(T, x1 - 66, x1 - 8, yb, 32, { pw: 15 }); shopWin(T, x1 - 66, yb - 32, 58, 38, { bars: true, goods: 'locks', goods2: 'ironware', seed: 4, lamp: 0.7 });
   const bx = x1 + 1, by = yb - 92 - 24 - 10; signArm(T, bx, by, 1, 36); for (const [dx, dy] of [[14, 6], [28, 6], [21, 17]]) { T.rect(bx + dx, by + 2, 1, dy - 3, at(Ir, 3)); ball(T, bx + dx, by + dy + 4, 5.5, Bz, 3.6, { verd: true }); }
   upperWins(T, [x0 + 28, x0 + 84, x0 + 140], g.floors[0], ['bars', 'bars', 'lit'], { lintel: true }); plaque(T, cxd - 14, yb - 128, 28, 16, {}); }); }
@@ -72,7 +72,7 @@ export function locksmith() { return mk(290, 270, (T, W, H) => { const yb = H - 
   doorway(T, cxd, yb, { head: 'flat', stoop: { h: 4, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12], [x1 - 60, x1 - 6]]);
   bulkhead(T, x1 - 60, x1 - 6, yb, 32, { pw: 16 }); shopWin(T, x1 - 60, yb - 32, 54, 38, { bars: true, goods: 'keys', goods2: 'locks', seed: 5, half: 'r', lamp: 0.3 });
   const bx = x0 - 1, by = yb - 92 - 30 - 12; signArm(T, bx, by, -1, 40); T.rect(bx - 28, by + 2, 1, 4, at(Ir, 3)); EMB.key(T, bx - 28, by + 21);
-  upperWins(T, [x0 + 40, x0 + 96], g.floors[0], ['lit', 'closed'], { lintel: true }); hoist(T, x1 - 2, g.floors[0] - 6, 1, 34, { drop: 36 });
+  upperWins(T, [x0 + 40, x0 + 96], g.floors[0], ['lit', 'closed'], { lintel: true }); hoist(T, x1 - 2, g.floors[1] - 8, 1, 34, { drop: 4 }); K.bale(T, x1 + 28, g.floors[1] - 8 + 15, 20, 16);
   plaque(T, cxd - 14, yb - 128, 28, 16, { mark: true }); loft(T, (x0 + x1) / 2, g.apex + 24); }); }
 
 // 6: the scale-maker's front: a wide low house with one storey under a coped parapet and a huge brass balance over the door, a crane scale post
@@ -80,7 +80,7 @@ export function scaleMaker() { return mk(300, 252, (T, W, H) => { const yb = H -
   const g = shell(T, x0, x1, yb, { seed: 13, storeys: 1, roof: 'parapet', ph: 20, fin: [x0 + 14, (x0 + x1) / 2, x1 - 14], chim: [x1 - 34, 34] });
   bulkhead(T, x0 + 8, x0 + 64, yb, 32, { pw: 16 }); shopWin(T, x0 + 8, yb - 32, 56, 38, { bars: true, goods: 'ironware', goods2: 'coins', seed: 6 });
   doorway(T, cxd, yb, { head: 'seg', stoop: { h: 4, d: 12 } }); plinth(T, x0, x1, yb, 7, [[x0 + 8, x0 + 64], [cxd - 28 - 12, cxd + 28 + 12]]);
-  win(T, x0 + 96 - 6, yb - 92 + 18, 20, 30, { bars: true });
+  win(T, 219, yb - 92 + 18, 20, 30, { bars: true });
   const bx = x0 - 1, by = yb - 92 - 40 - 10; signArm(T, bx, by, -1, 48); const mx = bx - 36;
   T.rect(mx, by + 2, 1, 6, at(Ir, 3)); T.rect(mx - 17, by + 8, 34, 3, at(Bz, 4.2)); T.rect(mx - 17, by + 8, 34, 1, at(Bz, 5.3)); ball(T, mx, by + 9, 3, Bz, 4);
   for (const s of [-1, 1]) { const px = mx + s * 16; for (let k = 0; k < 18; k++) { T.px(px - Math.round(k * 0.35), by + 11 + k, at(Bz, 3.2)); T.px(px + Math.round(k * 0.35), by + 11 + k, at(Bz, 3.2)); } for (let i = -7; i <= 7; i++) { const y = by + 29 + (Math.abs(i) > 5 ? 0 : Math.abs(i) > 3 ? 1 : 2); T.px(px + i, y, at(Bz, 4.2 - (i < 0 ? 0.6 : 0))); T.px(px + i, y + 1, at(Bz, 2.6)); T.px(px + i, y + 2, at(Bz, 2)); } }

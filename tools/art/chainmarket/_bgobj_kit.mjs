@@ -189,7 +189,7 @@ export function chimney(T, cx, yTop, h, o = {}) { const w = o.w ?? 16, x0 = cx -
   if (!o.noPot) { for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) T.px(cx - 3 + i, yTop - 7 + j, at(Ea, 3.5 + (i === 5 ? 0.8 : i === 0 ? -0.8 : 0) + (j === 0 ? 0.8 : 0))); } }
 // a slate roof seen as a flat band between x0 and x1, base at yBase and `h` tall, chamfered ends, ridge cap
 export function slateBand(T, x0, x1, yBase, h, o = {}) { const ch = o.ch ?? chamfer(o), d = o.d ?? 0;
-  for (let y = yBase - h; y < yBase; y++) { const k = (yBase - 1 - y); const cut = Math.max(0, Math.round(((yBase - 1 - y) < h ? (h - 1 - k) : 0) * ch)); for (let x = x0 + cut; x < x1 - cut; x++) { const row = Math.floor(k / 4), ry = k % 4, off = (row & 1) * 4, lx = (x + off) % 8; let t = 2.7 - d + (hash(Math.floor((x + off) / 8), row, 5) * 0.8 - 0.4);
+  for (let y = yBase - h; y < yBase; y++) { const k = (yBase - 1 - y); const cut = Math.max(0, Math.round(k * ch)); for (let x = x0 + cut; x < x1 - cut; x++) { const row = Math.floor(k / 4), ry = k % 4, off = (row & 1) * 4, lx = (x + off) % 8; let t = 2.7 - d + (hash(Math.floor((x + off) / 8), row, 5) * 0.8 - 0.4);
       if (ry === 3) t += 0.7; else if (ry === 0) t -= 1.1; else if (lx === 0) t -= 0.8; if (y === yBase - h) t += 1.4; else if (x >= x1 - cut - 1) t += 0.7; T.px(x, y, at(o.R ?? Dp, t)); } } }
 const chamfer = (o) => o.hip ?? 0.5;
 

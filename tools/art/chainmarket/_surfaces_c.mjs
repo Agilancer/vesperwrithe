@@ -105,7 +105,7 @@ export const PART_C = [
       else { const e = Math.min(ci - 6, rj - 6, 63 - ci, 63 - rj); if (ci - 6 < 3 || rj - 6 < 3) t = 3; else if (63 - ci < 3 || 63 - rj < 3) t = 5; }
       P(im, i, j, idx(LS, t)); }
     const bell = ['.....XXXX.....', '....XXXXXX....', '...XXXXXXXX...', '...XXXXXXXX...', '..XXXXXXXXXX..', '..XXXXXXXXXX..', '..XXXXXXXXXX..', '.XXXXXXXXXXXX.', '.XXXXXXXXXXXX.', 'XXXXXXXXXXXXXX', 'DDDDDDDDDDDDDD', '.DDDDDDDDDDDD.', '.....DDDD.....'];
-    for (let by = 0; by < 128; by += 64) for (let bx = 0; bx < 128; bx += 64) bell.forEach((r, j) => { for (let i = 0; i < 14; i++) { if (r[i] === '.') continue; const lit = i > 9 || j < 2; P(im, bx - 4 + i, by - 4 + j, r[i] === 'D' ? idx(LS, j === 10 ? 2 : 1) : idx(LS, lit ? 9 : i < 4 ? 5 : 7)); } });
+    for (let by = 0; by < 128; by += 64) for (let bx = 0; bx < 128; bx += 64) bell.forEach((r, j) => { for (let i = 0; i < 14; i++) { if (r[i] === '.') continue; const lit = i > 9 || j < 2; P(im, bx - 4 + i, by - 4 + j, r[i] === 'D' ? idx(LS, 0) : idx(LS, lit ? 8 : i < 4 ? 2 : 4)); } });
     return im;
   } },
   // 27. a canvas cover: two stretched sheets (indigo and green) between rafters 6 wide at 0 and 64, a sewn seam, taut ripples darker towards the rafters; every

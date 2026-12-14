@@ -9,7 +9,9 @@ export const OL = ST[0];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 // warm-grey limestone: k picks the stone ramp (cold) or the hall ramp (warm); alternate courses and blocks mix them
-export const LM = (t, k = 0) => ((k & 1) ? HL[cl(Math.round(t) - 1, 0, 7)] : ST[cl(Math.round(t), 0, 7)]);
+// the warm limestone ramp: taupe from the bark ramp, lit with the wax ramp's grey; alternated with the cold stone ramp so the wall reads warm grey
+export const WR = [ST[0], ST[1], BK[2], BK[3], BK[4], WX[0], WX[0], WX[1]];
+export const LM = (t, k = 0) => ((k & 1) ? WR : ST)[cl(Math.round(t), 0, 7)];
 export const done = (img, o) => outline(img, OL, o);
 // a prop: paint fn(img) -> optional flame list; { img, flames } when it returns an array
 export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); done(img, o); return Array.isArray(r) ? { img, flames: r } : img; }
@@ -31,7 +33,7 @@ export function rod(img, x0, y0, x1, y1, R, b, w = 2) { const n = Math.ceil(Math
 // dressed limestone: courses ch tall, blocks bw.. wide, lit top arris, dark joints. o.pins puts 2x2 brass studs at block corners
 export function lime(img, x, y, w, h, o = {}) { const ch = o.ch ?? 10, b = o.b ?? 4, seed = o.seed ?? 1, bw = o.bw ?? 22;
   for (let r = 0, yy = y; yy < y + h; r++, yy += ch) { const rh = Math.min(ch, y + h - yy); let xx = x - Math.floor(H(r, seed, 1) * bw);
-    while (xx < x + w) { const w2 = bw + Math.floor(H(xx, r, seed) * 8), k = H(xx, r, seed + 9) > 0.62 ? 1 : 0, base = b + (H(xx, r, seed + 3) > 0.78 ? 1 : H(xx, r, seed + 3) < 0.18 ? -1 : 0);
+    while (xx < x + w) { const w2 = bw + Math.floor(H(xx, r, seed) * 8), k = H(xx, r, seed + 9) > 0.45 ? 1 : 0, base = b + (H(xx, r, seed + 3) > 0.78 ? 1 : H(xx, r, seed + 3) < 0.18 ? -1 : 0);
       for (let j = 0; j < rh; j++) for (let i = 0; i < w2; i++) { const X = xx + i, Y = yy + j; if (X < x || X >= x + w) continue; let t = base; if (j === 0) t += 1; if (i === w2 - 1) t -= 2; else if (i === 0) t -= 1; if (j === rh - 1) t -= 2; if (j > 1 && i > 1 && j < rh - 2 && H(X >> 2, Y >> 1, seed + 5) > 0.95) t -= 1; img.px(X, Y, LM(t, k)); }
       if (o.pins && H(xx, r, seed + 11) > 0.45) { const px = xx + 3, py = yy + 3; for (const [a, c] of [[0, 0], [w2 - 7, 0]]) if (px + a >= x && px + a + 1 < x + w && py + 1 < y + h) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) img.px(px + a + i, py + j, BZ[j === 0 && i === 1 ? 5 : j === 0 ? 4 : 3]); }
       xx += w2; } }
@@ -143,3 +145,9 @@ export function wheel(img, cx, cy, r, o = {}) { const rt = o.rt ?? 3, n = o.n ??
   for (let y = Math.floor(cy - hub); y <= Math.ceil(cy + hub); y++) for (let x = Math.floor(cx - hub); x <= Math.ceil(cx + hub); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > hub) continue; const l = lit(x, y); img.px(x, y, d < hub * 0.42 ? I[1] : idx(WD, 3 + (l > hub * 0.4 ? 1 : l < -hub * 0.4 ? -1 : 0))); }
   for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; img.px(Math.round(cx + Math.cos(t) * hub), Math.round(cy + Math.sin(t) * hub), I[Math.cos(t) - Math.sin(t) > 0.3 ? 4 : 2]); }
   return img; }
+
+// a bale of cloth sewn in undyed canvas, corded with tarred rope; w x h at (x, y); a blue stencil mark
+export function baleP(img, x, y, w, h, o = {}) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const cut = (j < 2 && (i < 2 - j || i > w - 3 + j)) || (j > h - 3 && (i < j - (h - 3) || i > w - 1 - (j - (h - 3)))); if (cut) continue; const v = j < 2 ? 2 : j < h * 0.4 ? 1 : j < h - 3 ? 0 : -1; let t = v + (i > w - 4 ? 1 : i < 2 ? -1 : 0); if (((i + 3) % 13 < 2) && j > 3 && j < h - 3) t -= 1; img.px(x + i, y + j, WX[cl(t, 0, 2)]); }
+  for (const cx of o.cx || [Math.round(w * 0.22), Math.round(w * 0.5), Math.round(w * 0.78)]) for (let j = 0; j < h; j++) if (img.a(x + cx, y + j)) { img.px(x + cx, y + j, BK[3]); img.px(x + cx + 1, y + j, BK[2]); }
+  for (const cy of o.cy || [Math.round(h * 0.38), Math.round(h * 0.78)]) for (let i = 0; i < w; i++) if (img.a(x + i, y + cy)) { img.px(x + i, y + cy, BK[3]); img.px(x + i, y + cy + 1, BK[2]); }
+  const mx = x + Math.round(w * 0.58), my = y + Math.round(h * 0.45); for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) if (j === 0 || j === 2 || j === 4 || i === 0) img.px(mx + i, my + j, SK[4]); }

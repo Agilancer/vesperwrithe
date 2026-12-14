@@ -50,19 +50,17 @@ export function goldsmith() { return mk(290, 256, (T, W, H) => { const yb = H - 
 // 11: the stall row: three counter stalls (cloth, ironware with a hammer sign, rope) under awnings ending at 92; counters at 36; posts to 106
 export function stallRow() { return mk(380, 190, (T, W, H) => { const yb = H - 1;
   stall(T, 12, 132, yb, { goods: 'cloth', a: 'indigo', b: 'linen', seed: 0 }); stall(T, 140, 250, yb, { goods: 'ironware', a: 'oxblood', b: 'linen', seed: 1 }); stall(T, 258, 368, yb, { goods: 'rope', a: 'moss', b: 'linen', seed: 2 });
-  // a hammer sign hung from the middle stall's right post by a short arm: board bottom at 94
-  signArm(T, 250, yb - 94 - 22 - 8, 1, 0, {}); }); }
+  }); }
 
 // 12: the guildhall front: two storeys, a double door 70 wide under a flat head, four hall windows, guild boards on pegs and brass discs on a rail, a six-step crow gable
 export function guildhall() { return mk(340, 330, (T, W, H) => { const yb = H - 1, x0 = 50, x1 = 290, cxd = 170;
   const g = shell(T, x0, x1, yb, { seed: 19, steps: 6, chim: [x1 - 40, 26] });
   doorway(T, cxd, yb, { w: 70, head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 35 - 7 - 12, cxd + 35 + 7 + 12]]);
-  for (const sx of [x0 + 40, x0 + 100]) win(T, sx, yb - 76, 28, 38, { bars: true, d: 0 }); for (const sx of [x1 - 100, x1 - 40]) win(T, sx, yb - 76, 28, 38, { bars: true });
-  // guild boards on pegs between the windows: small painted boards with a brass disc each
-  for (const bx of [cxd - 78, cxd + 78]) { slab(T, bx - 13, yb - 90 + 4, bx + 13, yb - 90 + 22, 2.3, Wd); for (let y = yb - 84; y < yb - 72; y++) for (let x = bx - 11; x < bx + 11; x++) T.px(x, y, at(Dp, 2.4)); ball(T, bx, yb - 78, 4.5, Bz, 3.8); }
+  for (const sx of [x0 + 28, x1 - 28]) win(T, sx, yb - 76, 26, 38, { bars: true });
+  for (const bx of [cxd - 63, cxd + 63]) { slab(T, bx - 13, yb - 90, bx + 13, yb - 54, 2.3, Wd); for (let y = yb - 88; y < yb - 56; y++) for (let x = bx - 11; x < bx + 11; x++) T.px(x, y, at(Dp, 2.4)); ball(T, bx, yb - 72, 5, Bz, 3.8); for (let k = 0; k < 3; k++) T.rect(bx - 8, yb - 62 + k * 0, 16, 1, at(Bz, 2.2)); }
   upperWins(T, [x0 + 30, x0 + 74, x0 + 118, x0 + 162, x0 + 206], g.floors[0], ['lit', 'bars', 'bars', 'bars', 'lit'], { lintel: true, h: 38 });
   // brass discs on a rail across the front at 100..112 (bottom 98)
-  iron(T, cxd - 50, yb - 112, cxd + 50, yb - 110, 2.8); for (let k = 0; k < 5; k++) { const dx = cxd - 40 + k * 20; T.rect(dx, yb - 110, 1, 3, at(Ir, 3)); ball(T, dx, yb - 105, 5, Bz, 3.8); }
+  iron(T, cxd - 50, yb - 112, cxd + 50, yb - 110, 2.8); for (const sx of [cxd - 52, cxd + 50]) iron(T, sx, yb - 115, sx + 3, yb - 106, 3.2); for (let k = 0; k < 5; k++) { const dx = cxd - 40 + k * 20; T.rect(dx, yb - 110, 1, 3, at(Ir, 3)); ball(T, dx, yb - 105, 5, Bz, 3.8); }
   }); }
 
 export const B = [

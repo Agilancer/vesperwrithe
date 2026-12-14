@@ -1,7 +1,7 @@
 // Chainmarket scenery B (floor): chests, casks and heaps.
 //  sc_padlock_chest 30x24 | sc_strongboxes_stacked 26x34 | sc_barrel 26x36 | sc_barrel_tap 46x32 | sc_water_butt 30x42
 //  sc_barrels_two 58x38 | sc_crate_stack 36x54 | sc_sack_heap 52x32 | sc_cloth_bale 36x24 | sc_herb_basket 26x28
-import { mk, item, box, cylV, cylH, bar, rod, oak, blob, sackP, barrelP, crateP, padlock, hasp, verd, rust, chalk, slab, rows, chainDrop,
+import { baleP, mk, item, box, cylV, cylH, bar, rod, oak, blob, sackP, barrelP, crateP, padlock, hasp, verd, rust, chalk, slab, rows, chainDrop,
   H, idx, cylTone, ST, DP, I, WD, BK, EA, GR, LF, WX, BZ, VG, LM, cl, SK } from './_scenery_kit.mjs';
 
 const padlockChest = () => mk(32, 24, (img) => {
@@ -74,13 +74,7 @@ const sackHeap = () => mk(54, 34, (img) => {
   chalk(img, 8, 26, 8, 1, 4); for (let i = 0; i < 4; i++) img.px(36 + i, 27, BK[3]);
 });
 
-const clothBale = () => mk(38, 26, (img) => {
-  // a bale of cloth sewn up in undyed canvas, corded with tarred rope in both directions, an indigo stencil mark; folds run in bands of three tones
-  for (let j = 0; j < 23; j++) for (let i = 0; i < 38; i++) { const cut = (j < 2 && (i < 2 - j || i > 35 + j)) || (j > 20 && (i < j - 20 || i > 57 - j)); if (cut) continue; const v = j < 2 ? 2 : j < 9 ? 1 : j < 16 ? 0 : j < 20 ? 0 : -1; let t = v + (i > 34 ? 1 : i < 2 ? -1 : 0); if (((i + 3) % 13 < 2) && j > 3 && j < 20) t -= 1; img.px(i, 3 + j, WX[cl(t, 0, 2)]); }
-  for (const x of [8, 18, 29]) for (let j = 3; j < 26; j++) if (img.a(x, j)) { img.px(x, j, BK[3]); img.px(x + 1, j, BK[2]); }
-  for (const y of [9, 18]) for (let i = 0; i < 38; i++) if (img.a(i, y)) { img.px(i, y, BK[3]); img.px(i, y + 1, BK[2]); }
-  for (let j = 11; j < 16; j++) for (let i = 21; i < 27; i++) if (j === 11 || j === 13 || j === 15 || i === 21) img.px(i, j, SK[4]);
-});
+const clothBale = () => mk(38, 26, (img) => baleP(img, 0, 3, 38, 23));
 
 const herbBasket = () => mk(28, 30, (img) => {
   // a wicker basket of cut herbs: woven rim and body in bands, two handles' stumps, sprigs of green over the top
