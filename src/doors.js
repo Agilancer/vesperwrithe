@@ -90,7 +90,7 @@ export function updateDoors() {
     // It opens to a man walking into it, from either side: he must be moving at it or pushing at it, not just looking.
     const push = to && p.face === to && ((to > 0 ? held.right : held.left) || p.vx * to > 0.3);
     // (a few ticks of it: a flick of the stick beside a door, turning in a fight, does not throw it open)
-    l.push = !(l.arena && barred) && at && !p.dead && push && dist < NEAR + LEAD * Math.abs(p.vx) ? (l.push || 0) + 1 : 0;
+    l.push = !(l.arena && barred) && !G.lock && at && !p.dead && push && dist < NEAR + LEAD * Math.abs(p.vx) ? (l.push || 0) + 1 : 0;
     const wanted = l.behind || going || l.push >= 3 || (l.want && l.push > 0);
     if (wanted) { if (!l.want && l.a < 1) sfx(K.open); l.want = true; l.hold = 10; }
     else if (l.want && --l.hold <= 0) l.want = false;

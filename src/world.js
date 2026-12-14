@@ -3,10 +3,19 @@ import { ROOMS, TILE, T } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
+import { composeKit, kitReady, drawKitSky } from './areakit.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
 // the walking surface under x, searching from y0 down to y1. Platforms count only when asked for.
+// Is a point in (or within m px of) the view; and whether a foe that lives in the room is held still because it is out of it:
+// it wakes the moment it comes on screen and is held again once it is well off it (foes a fight brings in are never held).
+export const onScreen = (x, y, m = 0) => x > G.cam.x - m && x < G.cam.x + G.ww + m && y > G.cam.y - m && y < G.cam.y + G.wh + m;
+export function sleeping(e, hh) {
+  if (e.boss || e.scen || (!e.slot && !e.placed)) return false;
+  if (onScreen(e.x, e.y - hh, e.awake ? 220 : 6)) { e.awake = true; return false; }
+  e.awake = false; return true;
+}
 export function floorAt(x, y0, y1, plats = true) {
   const tx = Math.floor(x / TILE), lx = x - tx * TILE;
   for (let ty = Math.floor(y0 / TILE); ty <= Math.floor(y1 / TILE); ty++) {
@@ -37,12 +46,14 @@ export function enterRoom(id) {
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
   for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
+  for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
   G.art = G.room.gen ? composeRoom(G.room) : ART.rooms[id];
 }
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
 // it hands back the new flames to light.
 export function decoReady() {
-  const a = G.art; if (!a || !a.decoWait || !need(a.decoWait)) return null;
+  const a = G.art; if (a && a.kitWait) { if (!kitReady(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
+  if (!a || !a.decoWait || !need(a.decoWait)) return null;
   G.art = composeRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
 
@@ -59,6 +70,7 @@ function patternOf(atlas, name) {
 export const themeMeta = (th) => { const a = atlasMeta('tiles_' + th); return (a && a.meta) || a || {}; };
 export function composeRoom(r) {
   while (used.length) pool.push(used.pop());
+  if (r.kit) return composeKit(r, canvasFor);   // a room laid out by hand from its area's library (src/areakit.js)
   const W = r.w, H = r.h, pw = W * TILE, ph = H * TILE, at = 'tiles_' + r.theme, A = ART.atlases[at], save = G.save;
   const has = (n) => A && A.frames[n];
   const gate = (b) => b && save && save.abil[b];
@@ -221,6 +233,7 @@ export function camera(snap = false) {
 const tileX = (ctx, s, x, y) => { const w = s.w; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.ww; sx += w) ctx.drawImage(s.img, sx, Math.round(y)); };
 export function drawSky(ctx, cx, cy) {
   const S = ART.sky, th = G.room.theme, t = G.tick;
+  if (G.room.kit) return drawKitSky(ctx, cx, cy);
   if (th === 'road') {
     const lift = (G.rh - G.wh - cy); // how far above the bottom of the room the camera sits
     for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);

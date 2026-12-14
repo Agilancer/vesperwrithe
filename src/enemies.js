@@ -1,16 +1,16 @@
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
 import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from './assets.js';
 import { TILE, T } from './rooms.js';
-import { AREA, roomLv } from './castle.js';
+import { AREA, roomLv, rng, hashStr } from './castle.js';
 import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
-import { floorAt, wallAt, solid, eraseTiles, themeMeta } from './world.js';
+import { floorAt, wallAt, solid, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
 import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
 import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
-import { spawnFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith } from './foes.js';
+import { spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith } from './foes.js';
 import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 
@@ -61,6 +61,7 @@ export function spawnRoom() {
     G.ents.push(o);
   }
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
+  makeSlots();
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
@@ -178,6 +179,54 @@ function canStep(z, st, dx) {
   return nx > z.zone.x0 - 40 && nx < z.zone.x1 + 40;
 }
 const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 10, z.y + 12, false); if (f !== null) z.y = f; };
+// ---- who lives in a room. Every foe has its own place (a slot): it stands there when he comes in, held still until it is
+// on screen. Killed, it comes back only when the room is entered again, or once its place has been out of the view for
+// SPAWN_WAIT ticks on end (thirty seconds), and then it waits there, held, until he comes back to it. The dead that claw
+// up out of earth lie under their place until he walks near. A room's zones (src/rooms.js, src/castle.js) say what lives
+// where; a designed room names each foe's place itself (r.spawns: { kind, x, y, opt }).
+export const SPAWN_WAIT = 1800;
+function makeSlots() {
+  const r = G.room, R = rng(hashStr(G.roomId + ':slots')), S = (G.slots = []);
+  const doors = r.doors.map((d) => [d.x + d.w / 2, d.y + d.h]), nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < 150 && Math.abs(dy - y) < 90);
+  for (const z of r.zones) {
+    const w = z.x1 - z.x0, n = Math.min(Math.max(z.max, Math.round(w / 280)), z.max * 3);
+    for (let i = 0; i < n; i++) {
+      const kind = z.kinds[Math.floor(R() * z.kinds.length)], K = KINDS[kind], sp = K ? K.spawn || 'edge' : z.from === 'edge' ? 'edge' : 'earth';
+      if (sp === 'place' || (K && sp === 'earth' && z.from === 'edge')) continue;
+      for (let t = 0; t < 8; t++) {
+        const x = Math.round(z.x0 + 20 + (w - 40) * ((i + 0.15 + R() * 0.7) / n)); let y = floorAt(x, z.y - 20, z.y + 20, false);
+        if (y === null || nearDoor(x, y)) continue;
+        if (sp === 'air' || sp === 'wave') { y = Math.round(z.y - 56 - R() * 70); if (y < 40 || solid(x, y) || solid(x, y - 24)) continue; }
+        else if (sp === 'ceiling') { let c = null; for (let yy = z.y - 40; yy > z.y - 360 && yy > 0; yy -= 4) if (solid(x, yy)) { c = yy + 4; break; } if (c === null) continue; y = c + K.h; }
+        if (S.some((s) => Math.abs(s.x - x) < 28 && Math.abs(s.y - y) < 30)) continue;
+        S.push({ kind, x, y, sp, zone: z, lv: z.lv || 0, e: null, wait: 0, armed: true }); break;
+      }
+    }
+  }
+  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y, sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+  for (const s of S) if (s.sp !== 'earth') fillSlot(s);
+}
+// one foe, of the risen dead or of any family, standing at a point. o: what its family reads, and scen (a fight's own)
+export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
+  if (KINDS[kind]) return makeFoe(kind, x, y, lv, zone, o);
+  if (!ZOMBIES[kind]) return null;
+  const st = zst({ kind, lv }), z = { kind, zone: zone || { x0: 16, x1: G.rw - 16, y, alive: 0, max: 0 }, lv, x, y, vx: 0, face: x < G.player.x ? 1 : -1, hp: st.hp, state: rise ? 'rise' : 'idle', at: 0, flash: 0, cd: irnd(20, 60), block: 0, ...o };
+  G.enemies.push(z); return z;
+}
+function fillSlot(s) {
+  const earth = s.sp === 'earth', e = spawnAt(s.kind, s.x, s.y, s.lv, { spawned: s.sp, ...(s.opt || {}) }, s.zone, earth); if (!e) { s.armed = false; s.wait = -1e9; return; }
+  e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); sfx('rise'); }
+}
+function updateSlots() {
+  const p = G.player;
+  for (const s of G.slots || []) {
+    if (s.e) { if (s.e.dead) { s.e = null; s.wait = 0; s.armed = false; } continue; }
+    if (!s.armed) { if (onScreen(s.x, s.y - 20, 48)) s.wait = 0; else if (++s.wait >= SPAWN_WAIT) s.armed = true; continue; }
+    if (G.scen && G.scen.phase !== 'done') continue;
+    if (s.sp !== 'earth') fillSlot(s);
+    else if (onScreen(s.x, s.y - 20, -24) && Math.abs(p.x - s.x) < 170 && Math.abs(p.x - s.x) > 40 && Math.abs(p.y - s.y) < 70 && !p.dead) fillSlot(s);
+  }
+}
 function spawnZombie(zone) {
   const k0 = pickOf(zone.kinds); if (KINDS[k0]) return spawnFoe(zone, k0);   // one of the castle's other foes (src/foes.js)
   const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face;
@@ -244,7 +293,8 @@ function bossDown(z) {
 }
 function updateZombies() {
   const p = G.player, K = ART.atlases.zombie.kinds, ab = attackBox(p), pb = hbox(p);
-  for (const zone of G.bossZone && !G.bossZone.off ? [...G.room.zones, G.bossZone] : G.room.zones) {
+  updateSlots();
+  for (const zone of G.bossZone && !G.bossZone.off ? [G.bossZone] : []) {   // only a boss calls the dead up without end
     const inside = p.x > zone.x0 - 30 && p.x < zone.x1 + 30 && Math.abs(p.y - zone.y) < 70;
     if (inside && zone.alive < zone.max && --zone.timer <= 0) { if (spawnZombie(zone)) { zone.alive++; zone.timer = zone.every * rnd(0.6, 1.2); } else zone.timer = 30; }
   }
@@ -252,6 +302,7 @@ function updateZombies() {
     if (z.fam) continue;                                   // the other foes and the bosses: src/foes.js
     const st = zst(z), A = K[z.kind]; if (z.flash > 0) z.flash--;
     if (z.asleep) { z.at++; continue; }
+    if (z.state !== 'death' && sleeping(z, 30)) continue;   // out of the view: held as it stands
     if (z.state === 'death') { // the body going down: knocked back, then it lies and bleeds and is gone
       const an = A[z.anim], [i] = animAt(an, ++z.at);
       if (i < 3 && Math.abs(z.vx) > 0.1) { if (!wallAt(z.x + z.vx, z.y, st.hw, 30) && floorAt(z.x + z.vx * 4, z.y - 8, z.y + 8) !== null) z.x += z.vx; z.vx *= 0.84; }
@@ -286,7 +337,7 @@ function updateZombies() {
       if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else { setState(z, 'idle'); z.block = 30; } }
       if (Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12)) setState(z, 'idle'); // never walks through its prey
       if (Math.random() < 0.002) sfx('groan');
-      if (Math.abs(dx) > 420 && !z.boss) { z.dead = true; z.zone.alive--; }
+      if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
     // touching the dead hurts, but less than being struck
     if (z.state !== 'rise' && z.state !== 'hurt' && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);

@@ -139,6 +139,7 @@ export function drawHud(ctx) {
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
   if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ ctx.drawImage(p, Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2), Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height + ((G.tick >> 4) & 1)); }   // its foot stays 71 world px above the thing, clear of his head
   if (G.banner) { const b = G.banner, a = bannerArt(b); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), 42 + safe.t, inOut(b.t, 12, BANNER_LIFE, 14)); }
+  if (G.note && !G.banner) { const a = msgArt(G.note.text, 300); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }   // what a scenario asks of him (src/scenario.js)
   if (G.msg) { const m = G.msg, t = touchActive(), a = msgArt(m.text, t ? 220 : 300); wipeDraw(ctx, a, Math.round(G.vw / 2 - (t ? 8 : 0) - a.width / 2), G.vh - 34 - safe.b - (t ? 14 : 0) - (a.height - 21), inOut(m.t, 8, MSG_LIFE, 10)); }
 }
 const promptArt = (s) => cached('prompt|' + s, textW(s) + 12, 15, (c, w, h) => { plate(c, 0, 0, w, h, DEEP[1]); text(c, s, 6, 4, GOLD[4], { shadow: null }); });

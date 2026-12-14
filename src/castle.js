@@ -14,6 +14,7 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { RELICS } from './state.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
+import { DESIGNED } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
 
 export const CW = 40, CH = 25, FL = CH - 2;   // tiles in one map cell; the row a storey's floor is on
 const MID = CW / 2, HX = MID - 3;           // the middle column of a cell; where a hatch is cut by default (six wide)
@@ -117,7 +118,7 @@ export class CastleRoom extends Room {
   }
   at(x, y) { if (!this.built) this.build(); return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
   get start() { const d = this.links.find((l) => l.dir === 'E' || l.dir === 'W'); const j = d ? d.j : this.ch - 1; return [(d && d.dir === 'E' ? this.w - 3 : 3) * TILE, (j * CH + (d ? d.f : FL)) * TILE]; }
-  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || buildRoom)(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way
+  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way
 }
 
 // the map grid: which room holds each cell (shared by every land, so none overlaps another)
@@ -520,5 +521,22 @@ export function buildRoom(r) {
     const n = r.kind === 'boss' && BOSSES[A.id] && (BOSSES[A.id].outdoor || BOSSES[A.id].bare) ? 0 :   // core: `bare` on a boss module, an indoor arena with no furniture where he fights
       1 + Math.floor(R() * 2);   // no hearths or furniture in an arena under the sky
     for (let t = 0; t < n; t++) { const fxx = X(i, 9 + Math.floor(R() * (CW - 18))), k = 'feat' + Math.floor(R() * 6); if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, FL) * TILE }); }   // nothing stood in a trough
+  }
+}
+
+// For a room laid out by hand (src/areas/): its doorways and hatches, cut where the castle's plan put them. A doorway
+// is four rows of the end wall over the floor row its link names; a hatch is a gap six wide in the vault (the design
+// brings a way up to it) or a trap flush with the floor.
+export function shellOf(r) { r.bars = []; r.liquids = []; r.rings = []; r.feats = []; }
+export function cutLinks(r) {
+  const W = r.w, H = r.h;
+  for (const l of r.links) {
+    const f = l.j * CH + l.f;
+    if (l.dir === 'W' || l.dir === 'E') {
+      const e = l.dir === 'W', x = e ? 0 : W - 1; r.air(x, f - 4, x, f - 1);
+      const tr = ROOMS[l.to], ty = tr.gen ? l.tj * CH + l.tf : l.tf;
+      r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE });
+    } else if (l.dir === 'N') { const x0 = l.i * CW + l.hx; r.air(x0, 0, x0 + 5, 1); }
+    else { const x0 = l.i * CW + l.hx, y = H - 2; for (let x = x0; x <= x0 + 5; x++) { r.set(x, y, T.PLAT); r.set(x, y + 1, T.AIR); } }
   }
 }
