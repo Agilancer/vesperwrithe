@@ -19,7 +19,7 @@ export const PART = [
       const lime = bx === 1 && by === 1;
       blobs.forEach(([cx, cy, r], bi) => blob(im, cx, cy, r, seed * 7 + bi, (x, y, d) => {
         if (x < X0 || x >= X0 + W || y < Y0 || y >= Y0 + H) return; const lx = x + 0.5 - cx, ly = y + 0.5 - cy;
-        const hh = hash(x >> 3, y >> 3, seed + 2); let t = 3.9 + (hh < 0.3 ? -0.8 : hh > 0.75 ? 0.7 : 0); if (d > 0.92) t = lx - ly > 0 ? 5.3 : 1.6; else if (d > 0.86) t = lx - ly > 0 ? 4.8 : 2.6;
+        let t = 3.9; if (d > 0.92) t = lx - ly > 0 ? 5.3 : 1.6; else if (d > 0.86) t = lx - ly > 0 ? 4.8 : 2.6;
         P(im, x, y, lime && d < 0.85 ? idx(WX, (t - 3.9) * 0.55 + 0.1) : lime && d >= 0.85 ? idx(WX, lx - ly > 0 ? 1.4 : 0) : idx(EA, t)); }));
       // finger swipes: short arcs a tone lighter, over the clay only
       for (let k = 0; k < 10; k++) { const sx = X0 + 10 + Math.floor(hash(k, bx, 31 + seed) * (W - 24)), sy = Y0 + 10 + Math.floor(hash(k, by, 41 + seed) * (H - 24)); const g = G(im, sx, sy);
