@@ -1,17 +1,17 @@
 // Cinder ledges, part C: iron work, shelves and pipes (ten).
-//  cip_crucible_shelf | cip_hopper_lip | cip_rib_walkway | cip_pipe_bundle | cip_stair_landing | cip_chute_hatch | cip_girder_deck | cip_lattice_stringer | cip_picket_top | cip_flue_pipe
+//  cip_ingot_mould_rack | cip_hopper_lip | cip_rib_walkway | cip_pipe_bundle | cip_stair_landing | cip_chute_hatch | cip_girder_deck | cip_lattice_stringer | cip_picket_top | cip_flue_pipe
 import { mk, slab, fillR, rc, idx, hash, brick, plate, nail, upright, brace, disc, jt, ST, DP, IR, WD, BK, EA, WA, CLAY, E, OLE, OLB, OLI, OLW, OLD } from './_plats_kit.mjs';
 
 const legRole = (role) => role === 'w' || role === 'e' || role === 's' || role === 'c';
 
 export function partC() {
   const K = [];
-  // 21. a crucible rack: an oak top plank over iron uprights, a lower shelf under it carrying a clay crucible to each tile (a pot, 8 wide at the foot, a lipped mouth)
-  K.push(mk('cip_crucible_shelf', 'Crucible rack: clay crucibles on a lower shelf under an oak top', 41, OLW, (img, n, W, T) => {
-    slab(img, n, [3.4, 3, 2.4, 1.6], WD, jt); fillR(img, 0, W, 28, [3, 2.4, 1.8, 0.8], WD); fillR(img, 0, W, 4, [1], WD);
-    T((x0, role, t) => { const h = 12 + (t % 2); const cx = x0 + 8;
-      for (let j = 0; j < h; j++) { const w = j < 2 ? 4 : 3 + Math.round((j / h) * 2.4) + (j > h - 3 ? 0 : 0), y = 27 - h + j + 1; for (let i = -w; i < w + (j < 2 ? 1 : 0); i++) img.px(cx + i, y, idx(CLAY, 2.4 + (i >= w - 2 ? 0.9 : i <= -w + 1 ? -1 : 0) + (j < 2 ? 0.6 : 0) - (j > h - 3 ? 0.8 : 0))); }
-      rc(img, cx - 3, 27 - h - 0, 6, 1, idx(CLAY, 1)); if (legRole(role)) { const ux = role === 'e' ? x0 + 12 : role === 'w' ? x0 : x0 + 6; upright(img, ux, 4, 37, 3, 3); rc(img, ux - 1, 37, 5, 4, (i, j) => IR[j === 0 ? 4 : j === 3 ? 1 : i === 4 ? 3 : 2]); } });
+  // 21. an ingot-mould rack: a cast-iron plate over a bed of moulds, one big mould to a tile (a trapezoid trough, wider at its mouth, its lit east wall), on a heavy iron foot rail
+  K.push(mk('cip_ingot_mould_rack', 'Cast ingot-mould bed: a plate over trapezoid moulds', 30, OLI, (img, n, W, T) => {
+    slab(img, n, [4.6, 4, 3.2, 2.2], IR, jt);
+    for (let y = 4; y < 26; y++) for (let x = 0; x < W; x++) { const xi = x % 16, d = y - 4, half = 3 + Math.floor((21 - d) * 0.0) + Math.floor((8 - d * 0.22)), inM = d > 2 && d < 19 && Math.abs(xi - 7.5) < 6 - d * 0.18;
+      let t = 2 + (y === 4 ? -0.6 : 0) + (xi === 15 ? 0.6 : xi === 0 ? -0.8 : 0); if (inM) { const e = xi > 7.5 + 5 - d * 0.18; img.px(x, y, idx(EA, e ? 1.6 : 0.4 + (d < 5 ? 0.5 : 0))); } else img.px(x, y, idx(IR, t)); }
+    fillR(img, 0, W, 26, [3.8, 3, 2, 0.8], IR);
   }));
   // 22. the lip of a coal hopper: a rolled iron rim, a chute plate folded in stepped runs (the chute drawn side-on), coal dust smeared down it, a heavy lower rim
   K.push(mk('cip_hopper_lip', 'Coal hopper lip over a stepped chute plate', 32, OLI, (img, n, W, T) => {
@@ -30,7 +30,7 @@ export function partC() {
   // 24. a bundle of blast pipes: a fat main on top, a middling one clamped under it, a thin one under that, three strap clamps to a tile
   K.push(mk('cip_pipe_bundle', 'Three blast pipes strapped one over another', 28, OLI, (img, n, W, T) => {
     const pipe = (y0, d, b) => { for (let j = 0; j < d; j++) { const f = j / (d - 1), t = f < 0.2 ? b + 1.6 : f < 0.45 ? b + 0.6 : f < 0.7 ? b - 0.4 : b - 1.4; for (let x = 0; x < W; x++) img.px(x, y0 + j, idx(IR, t + (x % 16 === 15 ? 0.5 : 0))); } };
-    pipe(0, 11, 3.6); pipe(11, 9, 3); pipe(20, 7, 2.4);
+    pipe(0, 11, 3.6); pipe(11, 9, 3); pipe(20, 7, 2.4); fillR(img, 0, W, 0, [4.4, 3.8], IR);
     T((x0, role, t) => { for (const x of (t % 2 ? [x0 + 7] : [x0 + 3, x0 + 12])) { rc(img, x, 0, 3, 27, (i, j) => idx(IR, 4 + (i === 2 ? 0.8 : -0.8) - (j % 11 === 0 && j > 0 ? 0 : 0))); nail(img, x, 5, 4.6); nail(img, x, 15, 4.6); } });
     rc(img, 0, 0, 0, 0, 0);
   }));

@@ -18,7 +18,7 @@ const cap = (img, x, y, w, h = 3) => { for (let j = 0; j < h; j++) for (let i = 
 const doorBrick = () => {
   const img = new Img(64, 88);
   bricks(img, 1, 15, 9, 66, { L: 9, seed: 3, base: 0 }); bricks(img, 54, 15, 9, 66, { L: 9, seed: 5, base: 0 });
-  foot(img, 1, 81, 9); foot(img, 54, 81, 9);
+  foot(img, 1, 81, 9, 7); foot(img, 54, 81, 9, 7);
   soldiers(img, 1, 4, 62, 11, 4); cap(img, 1, 1, 62, 3);
   tie(img, 2, 8); tie(img, 58, 8);
   hl(img, 10, 14, 44, DP[1]);
@@ -63,13 +63,13 @@ const doorArch = () => {
 // ---------------------------------------------------------------- cart_door_frame: an iron-beam lintel over brick jambs, wheel-guard blocks of slag; cut 70 x 73 -> 68 x 72
 const cartDoor = () => {
   const img = new Img(90, 90);
-  bricks(img, 1, 17, 9, 67, { L: 9, seed: 12, base: 0 }); bricks(img, 80, 17, 9, 67, { L: 9, seed: 14, base: 0 });
+  bricks(img, 1, 17, 9, 73, { L: 9, seed: 12, base: 0 }); bricks(img, 80, 17, 9, 73, { L: 9, seed: 14, base: 0 });
   rc(img, 0, 3, 90, 14, IR[2]); hl(img, 0, 3, 90, IR[5]); hl(img, 0, 4, 90, IR[4]); hl(img, 0, 16, 90, IR[0]); hl(img, 0, 15, 90, IR[1]); hl(img, 0, 8, 90, IR[1]); hl(img, 0, 12, 90, IR[1]);
   for (const x of [20, 45, 70]) { vl(img, x, 9, 3, IR[4]); vl(img, x + 1, 9, 3, IR[1]); }
   for (const x of [1, 83]) { rc(img, x, 1, 6, 17, IR[3]); hl(img, x, 1, 6, IR[5]); vl(img, x + 5, 2, 16, IR[4]); bolt(img, x + 2, 5); bolt(img, x + 2, 12); }
   // wheel guards: a slag block course and a cast kerb piece along each jamb foot
-  slag(img, 1, 68, 9, 8, { seed: 2 }); slag(img, 1, 76, 9, 8, { seed: 5 }); slag(img, 80, 68, 9, 8, { seed: 7 }); slag(img, 80, 76, 9, 8, { seed: 9 });
-  rimR(img, 9, 17, 67); rimR(img, 88, 17, 67);
+  slag(img, 1, 74, 9, 8, { seed: 2 }); slag(img, 1, 82, 9, 8, { seed: 5 }); slag(img, 80, 74, 9, 8, { seed: 7 }); slag(img, 80, 82, 9, 8, { seed: 9 });
+  rimR(img, 9, 17, 73); rimR(img, 88, 17, 73);
   return done(img); };
 
 // bars: 3 wide, gaps 4,5,4,4 across 26; a cross rail at mid height

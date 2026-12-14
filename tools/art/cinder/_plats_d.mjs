@@ -40,12 +40,12 @@ export function partD() {
     eyes(img, W, 1);
   }));
   // 35. a quench tray: a rim, a dark wet body streaked with water, three weeps of water at the foot (dull, short)
-  K.push(C('cip_chain_quench_tray', 'Chain-hung quench tray weeping water', 24, OLI, (img, n, W, T) => {
+  K.push(C('cip_chain_quench_tray', 'Chain-hung quench tray streaked with water', 21, OLI, (img, n, W, T) => {
     slab(img, n, [4.6, 4, 3.2, 2.2], IR, jt);
     for (let y = 4; y < 18; y++) for (let x = 0; x < W; x++) { const xi = x % 16; img.px(x, y, idx(IR, 1.5 + (y === 4 ? 0.4 : 0) + (xi === 15 ? 0.5 : xi === 0 ? -0.8 : 0) - (y > 12 ? 0.5 : 0))); }
     fillR(img, 0, W, 18, [1.6, 0.9, 0.5], IR);
     T((x0, role, t) => { for (const x of [x0 + 5, x0 + 11]) { for (let y = 6; y < 17; y++) img.px(x, y, idx(WA, y % 6 === 5 ? 0.4 : 1.2 + (y < 9 ? 0.4 : 0))); }
-      const dx = x0 + 8; rc(img, dx, 21, 1, 3, idx(WA, 1.2)); rc(img, dx - 1, 23, 3, 1, idx(WA, 1.6)); });
+      });
     eyes(img, W, 1);
   }));
   // 36. a sign gallery: an oak plank with a tarred board hung under it on two straps, a band of worn ash-grey paint on it, nothing lettered

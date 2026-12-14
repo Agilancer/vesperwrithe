@@ -7,12 +7,12 @@ const legRole = (role) => role === 'w' || role === 'e' || role === 's' || role =
 export function partB() {
   const K = [];
   // 11. a cooling trough: a cast-iron lip, a body of cast panels with plain upright ribs every 8, wet at the foot, two stub feet at the ends
-  K.push(mk('cip_trough_rim', 'Cast-iron cooling trough on stub feet', 28, OLI, (img, n, W, T) => {
+  K.push(mk('cip_trough_rim', 'Cast-iron cooling trough on stub feet', 23, OLI, (img, n, W, T) => {
     slab(img, n, [4.6, 4, 3.2, 2.2], IR, jt);
-    for (let y = 4; y < 23; y++) for (let x = 0; x < W; x++) { const xi = x % 8; let t = 2.2 + (xi === 0 ? -1.2 : xi === 1 ? 1.2 : xi === 2 ? 0.4 : xi === 7 ? -0.5 : 0) + (y === 4 ? -1 : 0) + (y > 18 ? -0.5 : 0); img.px(x, y, idx(IR, t)); }
-    fillR(img, 0, W, 23, [1.2, 0.6], IR);
-    T((x0, role, t) => { for (const x of [x0 + 3, x0 + 11]) { img.px(x, 5, idx(WA, 1.5)); for (let y = 6; y < 6 + 4 + (x % 3) * 2; y++) img.px(x, y, idx(WA, y % 5 === 4 ? 0.4 : 1)); }
-      if (legRole(role)) rc(img, role === 'e' ? x0 + 8 : x0 + 2, 25, 6, 3, (i, j) => IR[j === 2 ? 1 : i === 5 ? 3 : 2]); });
+    for (let y = 4; y < 19; y++) for (let x = 0; x < W; x++) { const xi = x % 8; let t = 2.2 + (xi === 0 ? -1.2 : xi === 1 ? 1.2 : xi === 2 ? 0.4 : xi === 7 ? -0.5 : 0) + (y === 4 ? -1 : 0) + (y > 15 ? -0.5 : 0); img.px(x, y, idx(IR, t)); }
+    fillR(img, 0, W, 19, [1.2, 0.6], IR);
+    T((x0, role, t) => { for (const x of [x0 + 3, x0 + 11]) { img.px(x, 5, idx(WA, 1.5)); for (let y = 6; y < 6 + 3 + (x % 3); y++) img.px(x, y, idx(WA, y % 5 === 4 ? 0.4 : 1)); }
+      if (legRole(role)) rc(img, role === 'e' ? x0 + 8 : x0 + 2, 21, 6, 2, (i, j) => IR[j === 2 ? 1 : i === 5 ? 3 : 2]); });
   }));
   // 12. a quench tub: oak staves 4 wide, two iron hoops, a lip of bare oak on top, a wet streak down one stave
   K.push(mk('cip_quench_tub', 'Oak quench tub with two iron hoops', 31, OLW, (img, n, W, T) => {
@@ -43,7 +43,7 @@ export function partB() {
   }));
   // 15. a heap of coal: the packed top, lumps of black in three close values, the foot ragged, a charred kerb board at each end
   K.push(mk('cip_coal_heap', 'Coal heap with a ragged foot and charred kerb boards', 26, OLB, (img, n, W, T) => {
-    for (let y = 0; y < 24; y++) for (let x = 0; x < W; x++) { const depth = 19 + Math.floor(hash(Math.floor(x / 3), 3, 16) * 5); if (y > depth) continue;
+    for (let y = 0; y < 24; y++) for (let x = 0; x < W; x++) { const depth = 21; if (y > depth) continue;
       const lw = 4 + (hash(Math.floor(y / 4), 9, 16) < 0.5 ? 1 : 0), lx = Math.floor((x + Math.floor(y / 4) * 3) / lw), ly = y % 4, q = hash(lx, Math.floor(y / 4), 17);
       let t = (q < 0.34 ? 1.7 : q < 0.7 ? 2.4 : 3) + (ly === 0 ? 0.8 : ly === 3 ? -0.8 : 0) + ((x + Math.floor(y / 4) * 3) % lw === lw - 1 ? 0.5 : 0); if (y === 0) t = 3.2; else if (y === 1) t = 2.6;
       img.px(x, y, idx(BK, t)); }
@@ -51,7 +51,7 @@ export function partB() {
   }));
   // 16. a clinker tip: a bank in terraces, each four columns deeper than the last, lumps fused in bands, glazed black here and there
   K.push(mk('cip_clinker_tip', 'Clinker tip in fused terraces', 32, OLE, (img, n, W, T) => {
-    for (let x = 0; x < W; x++) { const xi = x % 16, depth = 22 + Math.floor(xi / 4) * 3;
+    for (let x = 0; x < W; x++) { const xi = x % 16, depth = xi < 8 ? 25 : 29;
       for (let y = 0; y <= depth; y++) { const xi5 = (x % 16) < 5 ? 0 : (x % 16) < 10 ? 1 : 2, cg = xi5 + 3 * Math.floor(x / 16) * 0, sh = Math.floor(hash(cg, 2, 18) * 5), band = Math.floor((y + sh) / 5), lw = 5, lx = cg, q = hash(lx, band, 18), j = (y + sh) % 5;
         let c = idx(EA, (q < 0.34 ? 1.4 : q < 0.7 ? 2 : 2.7) + (j === 0 ? 0.8 : j === 4 ? -0.8 : 0) + ([4, 9, 15].includes(x % 16) ? 0.5 : [0, 5, 10].includes(x % 16) ? -0.6 : 0));
         if (q > 0.95 && j > 0 && j < 3 && ![0, 5, 10, 4, 9, 15].includes(x % 16)) c = idx(DP, 1.8 + (j === 1 ? 1.2 : 0));
@@ -60,7 +60,7 @@ export function partB() {
   // 17. the crest of an ash drift: a soft dune, its foot a long scallop, ripples running along it
   K.push(mk('cip_ash_crest', 'Ash-drift crest with a scalloped foot', 21, OLD, (img, n, W, T) => {
     for (let x = 0; x < W; x++) { const depth = 14 + 2 * Math.round(1.2 * Math.sin((x / 16) * Math.PI * 2 + 0.5));
-      for (let y = 0; y <= depth; y++) { const rip = (y + Math.round(1.4 * Math.sin((x / 16) * Math.PI * 2 + y * 0.3))) % 6; let t = y === 0 ? 4.4 : y === 1 ? 3.8 : 3 + (rip === 0 ? 0.6 : rip === 5 ? -0.6 : 0) - (y > depth - 3 ? 0.8 : 0); img.px(x, y, idx(ST, t)); } }
+      for (let y = 0; y <= depth; y++) { const rip = (y + Math.round(1.4 * Math.sin((x / 16) * Math.PI * 2 + y * 0.3))) % 6; let t = y === 0 ? 3.6 : y === 1 ? 3.2 : 2.6 + (rip === 0 ? 0.4 : rip === 5 ? -0.4 : 0) - (y > depth - 3 ? 0.6 : 0); img.px(x, y, idx(ST, t)); } }
   }));
   // 18. a scorched oak workbench: a thick top knife-scored and burnt black in patches, an apron board, two stout legs shod in iron, a stretcher
   K.push(mk('cip_workbench', 'Scorched oak workbench on shod legs', 39, OLW, (img, n, W, T) => {

@@ -8,7 +8,7 @@ export const SCENES = [
     hero: { x: 497 } },
   { name: 'casting_floor', wall: 'ci_firebrick_lining', floor: 'ci_iron_floor_plates', ceil: 'ci_ceil_iron_purlins', par: [{ k: 'par_casting_shed' }],
     bg: [{ k: 'ci_founders_shed', x: 190 }],
-    plats: [{ k: 'cip_girder_deck', run: 4, x: 520, y: 232 }, { k: 'cip_crucible_shelf', run: 3, x: 40, y: 216 }],
+    plats: [{ k: 'cip_girder_deck', run: 4, x: 520, y: 232 }, { k: 'cip_ingot_mould_rack', run: 3, x: 40, y: 216 }],
     props: [{ k: 'lg_casting_floor', x: 330, group: 'large' }, { k: 'sc_f_crucible_stand', x: 590 }, { k: 'sc_f_barrels_two', x: 90 }, { k: 'sc_c_ladle_rail', x: 400, y: 0 }],
     hero: { x: 258 } },
   { name: 'forge_bay', wall: 'ci_halfbrick_slits', floor: 'ci_brick_on_edge', par: [{ k: 'par_bellows_houses' }],

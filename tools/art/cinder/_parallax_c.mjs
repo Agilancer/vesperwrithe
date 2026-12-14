@@ -11,7 +11,7 @@ export const shantyHill = strip(232, { top: 0.9, bot: 4.0, moon: [60, 44, 8], sm
   for (const [xa, xb, ty] of terr) for (let x = xa; x < xb; x++) { const sl = Math.round(10 * Math.abs(Math.sin(x / 9)) * 0), top = yb - ty; for (let y = top; y < yb; y++) { const cell = hash(Math.floor(x / 6), Math.floor(y / 4), 4), d = y - top; B.px(x, y, d < 2 ? St[3] : at(Ea, 1.6 + (d < 8 ? 0.6 : 0) + (cell > 0.85 ? 0.6 : 0))); } }
   const shanty = (x0, w, ty, kd, sd) => { const yy = yb - ty, wh = 76; if (kd === 'plank') boards(B, x0, yy - wh, x0 + w, yy, { seed: sd }); else plate(B, x0, yy - wh, x0 + w, yy, { seed: sd });
     for (let x = x0 - 3; x < x0 + w + 3; x++) { for (let j = 0; j < 5; j++) B.px(x, yy - wh - 5 + j, j === 0 ? St[3] : j === 4 ? Dp[0] : at(Ir, 1.8 + (x > x0 + w ? 0.8 : 0))); }
-    K.door(B, x0 + (sd % 2 ? w - 30 : 30), yy, { kind: kd === 'plank' ? 'timber' : 'iron', h: 68, w: 38, j: 6 }); if (sd === 3) pwin(B, x0 + 60, yy - 62, 20, 26, { kind: 'slit', lit: true, dim: 0.5 }); };
+    K.door(B, x0 + (sd % 2 ? w - 30 : 30), yy, { kind: kd === 'plank' ? 'timber' : 'iron', h: 68, w: 38, j: 6 }); if (sd === 3) pwin(B, x0 + 20, yy - 62, 20, 26, { kind: 'slit', lit: true, dim: 0.5 }); };
   shanty(10, 98, 0, 'plate', 1); shanty(160, 100, 44, 'plank', 2); shanty(284, 86, 84, 'plate', 3); shanty(392, 52, 44, 'plank', 4); shanty(458, 46, 0, 'plate', 5);
  ash(B, 0, W, yb + 2, 4, 5); });
 

@@ -24,11 +24,11 @@ const bracketLamp = () => {
 
 // ---------------------------------------------------------------- fire_basket_stake: a ribbed iron fire basket (staves bowed out, three hoops, a coal-black cup) on an iron stake driven through a slag footing; flame at 68
 const fireBasket = () => {
-  const W = 26, H = 72, img = new Img(W, H), cx = 13;
+  const W = 26, H = 44, img = new Img(W, H), cx = 13;
   // footing and stake
-  slag(img, 5, 62, 16, 10, { seed: 9 }); rc(img, 6, 59, 14, 3, DP[1]); hl(img, 6, 59, 14, ST[3]);
-  for (let y = 26; y < 59; y++) { img.px(11, y, IR[1]); img.px(12, y, IR[2]); img.px(13, y, IR[3]); img.px(14, y, IR[2]); }
-  rc(img, 10, 30, 5, 2, IR[3]); hl(img, 10, 30, 5, IR[4]); rc(img, 10, 50, 5, 2, IR[3]); hl(img, 10, 50, 5, IR[4]);
+  slag(img, 5, 36, 16, 8, { seed: 9 }); rc(img, 6, 33, 14, 3, DP[1]); hl(img, 6, 33, 14, ST[3]);
+  for (let y = 26; y < 33; y++) { img.px(11, y, IR[1]); img.px(12, y, IR[2]); img.px(13, y, IR[3]); img.px(14, y, IR[2]); }
+  
   // the basket: 18 wide at the rim, 16 tall, staves bowing in to a cup at the foot, three hoops, a socket collar
   const hw = (y) => { const t = (y - 4) / 17; return Math.max(2, Math.round(9 - 6 * t * t - 0.5 * t)); };
   for (let y = 4; y <= 21; y++) { const w = hw(y); for (let x = cx - w; x <= cx + w; x++) { const u = (x - (cx - w)) / (2 * w), st = Math.round(u * 6); const on = Math.abs(u * 6 - st) < 0.34;
@@ -103,7 +103,7 @@ const emberPane = () => {
 
 export const ITEMS_E = [
   D('ex_wall_bracket_lamp', 'Caged lamp hung from a gusseted iron crane on a back plate (flame at 96 at the default mount, lifted)', 'wall', 26, 40, bracketLamp, { anchor: [13, 40 + 38] }),
-  D('ex_fire_basket_stake', 'Ribbed iron fire basket on an iron stake through a slag footing (flame at 68)', 'floor', 26, 72, fireBasket),
+  D('ex_fire_basket_stake', 'Ribbed iron fire basket on an iron stake through a slag footing (a floor cresset, flame at 42)', 'floor', 26, 44, fireBasket),
   D('ex_furnace_mouth_plate', 'Furnace mouth: arched, framed in clinker brick and cast plates, a slag apron; dark inside, flame glows it', 'wall', 58, 58, furnaceMouth, { anchor: [29, 58 - 44] }),
   D('ex_pole_lantern', 'Caged lantern on the iron crook of a charred pole in a slag socket (lowest edge 90, flame 101 over the floor)', 'floor', 26, 126, poleLantern),
   D('ex_hanging_cage_lamp', 'Caged lamp under a hood on a chain from a beam eye, a drip pan below', 'ceil', 22, 58, hangingLamp),
