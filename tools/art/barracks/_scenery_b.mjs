@@ -6,11 +6,11 @@
 //  sc_f_log_trough      a hollowed log horse trough on two blocks with a wooden bucket beside it, 24 high
 //  sc_f_feed_bin        a lidded corn bin on legs with a tin scoop hung on its side, 30 high
 //  sc_f_water_cask      a 32 water cask cradled on a timber stand with a wooden tap and a tin cup, 38 high
-//  sc_f_sentry_box      a plain open-fronted timber sentry box, 90 tall x 46 wide, empty, with a bench shelf inside and striped posts
+//  sc_f_sentry_box      a plain open-fronted timber sentry box, 90 tall x 50 wide, empty, with a bench shelf inside and striped posts
 //  sc_f_lantern_post    a hooded lantern on an iron-banded post, flame at 93 (flames)
 //  sc_f_rush_post       a rush-light holder on a 34 post: iron jaws, a rush, a drip dish (flames)
 import { mk, item, box, cylV, cylH, bar, rod, rim, ashlar, boards, stoneBox, moss, gravel, pail, rope, lantern, barrel, H, idx, cl,
-  DP, EA, BK, I, WD, ST, LM, BN, TB, HM, RG, RP, HY, WT, GR, FL } from './_scenery_kit.mjs';
+  DP, EA, BK, I, WD, ST, LM, BN, TB, HM, RG, RP, HY, WT, GR, FL, E } from './_scenery_kit.mjs';
 
 const mountBlock = () => mk(40, 28, (img) => {
   stoneBox(img, 2, 15, 36, 12, { seed: 4 }); stoneBox(img, 10, 3, 22, 13, { seed: 5 });
@@ -41,23 +41,24 @@ const strawHeap = () => mk(54, 24, (img) => {
 });
 
 const logTrough = () => mk(72, 30, (img) => {
-  // a hollowed oak log, rim at 22, on two timber blocks; the near face shows the cut end as a wide board, iron bands
-  for (const x of [8, 40]) box(img, x, 22, 10, 7, WD, 2, { hi: 1 });
-  cylH(img, 2, 7, 54, 16, WD, 3, { grain: true, seed: 4 }); for (let x = 3; x < 55; x++) img.px(x, 7, WD[5]);
-  for (let j = 8; j < 22; j += 5) for (let x = 6 + j; x < 22 + j; x++) img.px(x, j, WD[2]);
-  for (const x of [8, 42]) { for (let j = 7; j < 23; j++) { img.px(x, j, I[2]); img.px(x + 1, j, I[3]); } }
-  box(img, 0, 8, 3, 14, WD, 1, { hi: 1 }); box(img, 54, 8, 3, 14, WD, 4, { hi: 1 });
-  for (let x = 6; x < 52; x++) img.px(x, 6, WT[3]);
+  // a hollowed oak log on two blocks, rim at 23 over the floor: the far rim shows above the near wall with dark water between, iron bands, a wooden bucket beside it
+  for (const x of [8, 40]) box(img, x, 23, 10, 6, WD, 2, { hi: 1 });
+  box(img, 3, 5, 52, 3, WD, 4, { hi: 2 }); for (let x = 3; x < 55; x++) img.px(x, 5, WD[5]);
+  for (let x = 5; x < 53; x++) { img.px(x, 8, WT[3]); img.px(x, 9, x % 11 < 3 ? CLw : WT[2]); }
+  cylH(img, 2, 10, 54, 13, WD, 3, { grain: true, seed: 4 }); for (let x = 3; x < 55; x++) img.px(x, 10, WD[5]);
+  for (let j = 11; j < 22; j += 5) for (let x = 6 + j; x < 22 + j; x++) img.px(x, j, WD[2]);
+  for (const x of [9, 43]) { for (let j = 5; j < 23; j++) { img.px(x, j, I[2]); img.px(x + 1, j, I[3]); } }
+  box(img, 0, 10, 3, 13, WD, 1, { hi: 1 }); box(img, 54, 10, 3, 13, WD, 4, { hi: 1 });
   pail(img, 63, 28, 13, 15, { water: false, bail: true });
   gravel(img, 0, 29, 72, 8);
 });
+const CLw = E.cloud[4];
 
 const feedBin = () => mk(40, 36, (img) => {
   for (const x of [4, 31]) box(img, x, 27, 4, 8, WD, 2, { hi: 1 });
   boards(img, 2, 8, 34, 20, { vert: false, bw: 5, seed: 6, b: 3, rimR: false }); box(img, 1, 5, 36, 4, WD, 4, { hi: 2 });
   for (let x = 2; x < 37; x++) img.px(x, 9, DP[1]);
   for (const x of [5, 30]) { bar(img, x, 8, 3, 20, 3); }
-  bar(img, 16, 8, 5, 8, 3); img.px(18, 14, DP[0]); img.px(18, 15, I[5]);
   // a tin scoop on a nail at the right
   rod(img, 36, 14, 36, 16, I, 3, 1); box(img, 36, 16, 3, 4, I, 4, { hi: 1 });
 });
@@ -72,17 +73,16 @@ const waterCask = () => mk(40, 44, (img) => {
   for (let j = 14; j < 18; j++) for (let i = 0; i < 5; i++) img.px(30 + i, 6 + j - 4, 0);
 });
 
-const sentryBox = () => mk(50, 96, (img) => {
+const sentryBox = () => mk(50, 90, (img) => {
   // stone footing, back wall of deal boards, two stout front posts in dull slate-and-bone stripes, a flat plank roof with a coping
-  stoneBox(img, 2, 88, 46, 7, { seed: 6 });
-  box(img, 7, 10, 36, 78, DP, 1, { hi: 0 });
-  boards(img, 9, 10, 32, 78, { vert: true, bw: 8, seed: 3, R: BK, b: 2, rimR: false });
-  for (let j = 10; j < 88; j++) for (let i = 9; i < 41; i++) { const c = img.get(i, j); if ((j < 14)) img.px(i, j, DP[0]); }
+  stoneBox(img, 2, 82, 46, 7, { seed: 6 });
+  box(img, 7, 10, 36, 72, DP, 1, { hi: 0 });
+  boards(img, 9, 10, 32, 72, { vert: true, bw: 8, seed: 3, R: BK, b: 2, rimR: false });
+  for (let j = 10; j < 14; j++) for (let i = 9; i < 41; i++) img.px(i, j, DP[0]);
   // the empty bench shelf and a peg inside
-  box(img, 9, 56, 32, 3, WD, 3, { hi: 1 }); for (const x of [10, 38]) bar(img, x, 59, 3, 5, 2, WD);
-  bar(img, 20, 26, 3, 2, 3);
+  box(img, 9, 50, 32, 3, WD, 3, { hi: 1 }); for (const x of [10, 38]) bar(img, x, 53, 3, 5, 2, WD);
   // front posts: stripes in diagonal stepped runs, slate and dull red
-  for (const x0 of [3, 41]) { cylV(img, x0, 10, 6, 78, WD, 2); for (let j = 10; j < 88; j++) for (let i = 0; i < 6; i++) { const d = (j + i) % 16, a = i === 5 ? 1 : i === 0 ? -1 : 0; if (d < 8) img.px(x0 + i, j, TB[1 + (a > 0 ? 1 : 0)] ); else img.px(x0 + i, j, HM[1 + (a > 0 ? 1 : 0)]); } }
+  for (const x0 of [3, 41]) { cylV(img, x0, 10, 6, 72, WD, 2); for (let j = 10; j < 82; j++) for (let i = 0; i < 6; i++) { const d = (j + i) % 16, a = i === 5 ? 1 : 0; img.px(x0 + i, j, d < 8 ? HM[2 + a] : BN[1 + a]); } }
   // roof: a thick plank slab with an overhanging drip board and a plain coping
   box(img, 0, 3, 50, 8, WD, 3, { hi: 2 }); boards(img, 1, 4, 48, 5, { vert: false, bw: 5, seed: 2, b: 3, rimR: false }); for (let x = 0; x < 50; x++) { img.px(x, 3, ST[5]); img.px(x, 10, WD[1]); } for (let j = 3; j < 11; j++) img.px(49, j, WD[4]);
   box(img, 3, 0, 44, 4, ST, 3, { hi: 2 }); for (let x = 3; x < 47; x++) img.px(x, 0, ST[5]); for (let x = 3; x < 47; x += 11) for (let j = 0; j < 4; j++) img.px(x, j, ST[1]);
@@ -96,13 +96,13 @@ const lanternPost = () => mk(34, 108, (img) => {
   box(img, 12, 21, 11, 5, I, 3, { hi: 2 }); rod(img, 17, 24, 8, 19, I, 3, 2); rod(img, 17, 24, 26, 19, I, 3, 2); bar(img, 10, 19, 14, 2, 3);
   return [lantern(img, 17, 2, { w: 11, h: 17 })]; });
 
-const rushPost = () => mk(26, 52, (img) => {
-  stoneBox(img, 4, 44, 18, 7, { seed: 5 });
-  cylV(img, 10, 16, 6, 29, WD, 2, { grain: true, seed: 11 }); bar(img, 9, 32, 8, 2, 3);
-  // a wooden post head with an iron spring clip (a U of two short arms) that grips a brown rush: no cross bar, a small drip pin below
-  box(img, 9, 12, 8, 4, WD, 4, { hi: 2 }); rod(img, 11, 12, 10, 7, I, 3, 1); rod(img, 15, 12, 16, 7, I, 3, 1);
-  for (let y = 3; y < 13; y++) { img.px(12, y, RP[2]); img.px(13, y, HY[2]); img.px(14, y, RP[3]); }
-  return [[13, 4]]; });
+const rushPost = () => mk(26, 42, (img) => {
+  stoneBox(img, 4, 34, 18, 7, { seed: 5 });
+  cylV(img, 10, 11, 6, 24, WD, 2, { grain: true, seed: 11 }); bar(img, 9, 24, 8, 2, 3);
+  // a wooden post head with an iron spring clip (a U of two short arms) that grips a brown rush
+  box(img, 9, 8, 8, 4, WD, 4, { hi: 2 }); rod(img, 11, 8, 10, 4, I, 3, 1); rod(img, 15, 8, 16, 4, I, 3, 1);
+  for (let y = 2; y < 9; y++) { img.px(12, y, RP[2]); img.px(13, y, HY[2]); img.px(14, y, RP[3]); }
+  return [[13, 3]]; });
 
 export const ITEMS = [
   item('sc_f_mount_block', 'A cut stone mounting block of two steps, 12 and 24 high', 'floor', mountBlock),
@@ -112,7 +112,7 @@ export const ITEMS = [
   item('sc_f_log_trough', 'A hollowed log horse trough on two blocks, iron-banded, with a wooden bucket beside it', 'floor', logTrough),
   item('sc_f_feed_bin', 'A lidded corn bin on legs with a tin scoop hung on its side', 'floor', feedBin),
   item('sc_f_water_cask', 'A 32 water cask cradled on a timber stand with a wooden tap', 'floor', waterCask),
-  item('sc_f_sentry_box', 'A plain open-fronted timber sentry box, 90 tall x 46 wide, empty, a bench shelf inside, striped front posts', 'floor', sentryBox),
+  item('sc_f_sentry_box', 'A plain open-fronted timber sentry box, 90 tall x 50 wide, empty, a bench shelf inside, slate-and-bone striped front posts', 'floor', sentryBox),
   item('sc_f_lantern_post', 'A hooded lantern on an iron-banded post, flame at about 93 (flames)', 'floor', lanternPost),
   item('sc_f_rush_post', 'A rush-light holder on a 34 post: iron jaws, a rush and its flame (flames)', 'floor', rushPost),
 ];

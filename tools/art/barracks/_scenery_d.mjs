@@ -17,17 +17,16 @@ const BZ = E.bronze;
 // a stepped leaning line: from (xb, yb) up to (xt, yt), w px wide, tones by column
 function lean(img, xb, yb, xt, yt, w, cols) { for (let y = yt; y <= yb; y++) { const t = (y - yt) / (yb - yt), x = Math.round(xt + (xb - xt) * t); for (let i = 0; i < w; i++) img.px(x + i, y, cols[Math.min(cols.length - 1, i)]); } }
 
-const toolPost = () => mk(42, 74, (img) => {
-  stoneBox(img, 2, 66, 14, 7, { seed: 2 });
-  cylV(img, 6, 34, 6, 33, WD, 2, { grain: true, seed: 3 }); box(img, 5, 32, 8, 3, WD, 4, { hi: 1 }); bar(img, 5, 46, 8, 2, 3);
-  // hay fork, tines up: shaft in ash, an iron socket and three tines
-  lean(img, 24, 66, 14, 6, 2, [WD[4], WD[3]]); box(img, 12, 5, 4, 5, I, 3, { hi: 1 });
-  for (const dx of [-1, 1, 3]) for (let j = 0; j < 5; j++) img.px(13 + dx, 1 + j, I[j === 0 ? 5 : 4]);
+const toolPost = () => mk(42, 76, (img) => {
+  stoneBox(img, 2, 68, 14, 7, { seed: 2 });
+  cylV(img, 6, 36, 6, 33, WD, 2, { grain: true, seed: 3 }); box(img, 5, 34, 8, 3, WD, 4, { hi: 1 }); bar(img, 5, 48, 8, 2, 3);
+  // a garden rake: shaft leaning on the post, a toothed head resting on the ground
+  lean(img, 24, 68, 13, 8, 2, [WD[4], WD[3]]); box(img, 15, 66, 18, 3, WD, 4, { hi: 1 }); for (let k = 0; k < 6; k++) { img.px(16 + k * 3, 69, I[4]); img.px(16 + k * 3, 70, I[3]); img.px(16 + k * 3, 71, I[2]); }
   // besom: a long shaft, a bound head of birch twigs at the foot
-  lean(img, 30, 66, 15, 16, 2, [WD[3], WD[2]]); for (let j = 0; j < 10; j++) { const hw = 3 + (j > 3 ? Math.floor((j - 3) / 2) : 0); for (let x = 30 - hw; x < 30 + hw + 1; x++) img.px(x - 0, 56 + j, (x + j) % 3 === 0 ? HY[2] : (x > 30 ? HY[4] : HY[3])); } for (let x = 26; x < 35; x++) img.px(x, 56, RP[2]);
+  lean(img, 30, 70, 14, 18, 2, [WD[3], WD[2]]); for (let j = 0; j < 10; j++) { const hw = 3 + (j > 3 ? Math.floor((j - 3) / 2) : 0); for (let x = 30 - hw; x < 30 + hw + 1; x++) img.px(x, 62 + j, (x + j) % 3 === 0 ? HY[2] : (x > 30 ? HY[4] : HY[3])); } for (let x = 26; x < 35; x++) img.px(x, 62, RP[2]);
   // spade: shaft with a T grip, a flat iron blade at the foot
-  lean(img, 37, 66, 16, 26, 2, [WD[4], WD[3]]); for (let j = 0; j < 12; j++) for (let x = 33; x < 41; x++) img.px(x, 56 + j - 0, I[j < 2 ? 4 : x > 38 ? 4 : x < 35 ? 2 : 3]); box(img, 14, 24, 6, 3, WD, 4, { hi: 1 });
-  gravel(img, 0, 73, 42, 3);
+  lean(img, 37, 70, 15, 28, 2, [WD[4], WD[3]]); for (let j = 0; j < 12; j++) for (let x = 33; x < 41; x++) img.px(x, 60 + j, I[j < 2 ? 4 : x > 38 ? 4 : x < 35 ? 2 : 3]); box(img, 13, 26, 6, 3, WD, 4, { hi: 1 });
+  gravel(img, 0, 75, 42, 3);
 });
 
 const boot = (img, x, yb, k) => { // a plain boot in profile, toe right: leg 5 wide x 10, foot 11 long x 4, heel block
@@ -43,13 +42,14 @@ const bootRack = () => mk(56, 44, (img) => {
   for (const [x, k] of [[11, 1], [29, 0], [40, 1]]) boot(img, x, 18, k);
 });
 
-const flagChest = () => mk(46, 36, (img) => {
-  boards(img, 3, 12, 40, 20, { vert: false, bw: 5, seed: 8, b: 3, rimR: false }); box(img, 2, 8, 42, 5, WD, 4, { hi: 2 });
-  for (const x of [8, 34]) { bar(img, x, 8, 4, 24, 3); img.px(x + 1, 20, I[5]); } bar(img, 20, 12, 5, 7, 3); img.px(22, 15, DP[0]);
-  box(img, 3, 31, 5, 3, WD, 1); box(img, 38, 31, 5, 3, WD, 1);
-  // the colours rolled and tied across the lid: three bands of dull red, slate and red, a cord at each end
-  for (let i = 0; i < 38; i++) for (let j = 0; j < 8; j++) { const band = i < 13 ? TB : i < 25 ? HM : TB; const u = (j + 0.5) / 8; img.px(4 + i, 1 + j, band[cl((i < 13 || i >= 25 ? 1 : 2) + (u < 0.25 ? 1 : u > 0.75 ? -1 : 0), 0, band.length - 1)]); }
-  for (const x of [9, 33]) for (let j = 0; j < 8; j++) img.px(x, 1 + j, RP[3]);
+const flagChest = () => mk(54, 38, (img) => {
+  // a plain trestle board at 22 and the colours folded into a neat bundle on it: stacked layers of dull red and slate cloth with a strap
+  boards(img, 2, 22, 50, 4, { vert: false, bw: 4, seed: 8, b: 3, rimR: false }); for (let i = 2; i < 52; i++) img.px(i, 22, WD[5]);
+  for (const x of [8, 40]) for (let j = 26; j < 37; j++) { const sp = Math.floor((j - 26) / 4); img.px(x - sp, j, WD[2]); img.px(x - sp + 1, j, WD[3]); img.px(x - sp + 2, j, WD[3]); img.px(x - sp + 3, j, WD[4]); img.px(x + 7 + sp, j, WD[2]); img.px(x + 8 + sp, j, WD[3]); img.px(x + 9 + sp, j, WD[4]); }
+  bar(img, 12, 31, 32, 2, 2, WD);
+  const layers = [[TB, 1], [HM, 2], [TB, 2], [HM, 1], [TB, 1]];
+  layers.forEach(([R, t], k) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 40 - (k === 4 ? 6 : 0); i++) img.px(6 + i + (k === 4 ? 3 : 0), 21 - k * 4 - j + 0, idx(R, t + (j === 3 ? 1 : j === 0 ? -1 : 0) + (i > 36 ? 1 : 0) - (i < 2 ? 1 : 0))); });
+  for (let j = 1; j < 21; j++) for (const x of [16, 31]) img.px(x, j, RP[3]);
 });
 
 const chalkBucket = () => mk(32, 36, (img) => {
@@ -82,14 +82,13 @@ const bellFrame = () => mk(46, 50, (img) => {
   rope(img, 28, 9, 38, 10); for (let y = 10; y < 38; y++) { img.px(40, y, RP[2 + (y % 3 === 0 ? 1 : 0)]); } for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(39 + i, 38 + j, RP[3]);
 });
 
-const drillRoller = () => mk(54, 56, (img) => {
-  // the roller: a stone drum, a lit top, banded; the iron frame carries a long handle that rises to the left in a stepped run to a cross grip
-  cylH(img, 18, 30, 30, 22, ST, 3, { grain: true, seed: 3 }); for (let i = 18; i < 48; i++) img.px(i, 30, ST[5]); for (let j = 31; j < 52; j++) img.px(47, j, ST[4]);
-  for (const x of [22, 34]) for (let j = 32; j < 50; j++) if (j % 8 !== 0) img.px(x, j, ST[1]);
-  box(img, 14, 38, 6, 6, I, 3, { hi: 2 }); box(img, 46, 38, 5, 6, I, 3, { hi: 2 }); bar(img, 16, 40, 34, 2, 4);
-  rod(img, 12, 41, 3, 8, I, 3, 2); rod(img, 17, 41, 8, 8, I, 3, 2);
-  box(img, 1, 5, 12, 4, WD, 4, { hi: 2 }); lean(img, 8, 44, 3, 10, 2, [WD[4], WD[3]]);
-  gravel(img, 14, 55, 36, 3);
+const drillRoller = () => mk(60, 56, (img) => {
+  // a squat stone drum on its side (36 long, 22 across, flat-topped by its shading), iron end bands, a short iron arm each side to a long T handle rising to the left
+  cylH(img, 14, 32, 38, 22, ST, 3, { grain: true, seed: 3 }); for (let i = 14; i < 52; i++) img.px(i, 32, ST[5]); for (let j = 33; j < 54; j++) img.px(51, j, ST[4]);
+  for (const x of [14, 48]) for (let j = 32; j < 54; j++) { img.px(x, j, I[2]); img.px(x + 1, j, I[3]); img.px(x + 2, j, I[4]); }
+  for (const x of [26, 38]) for (let j = 33; j < 53; j++) if (j % 7 !== 0) img.px(x, j, ST[1]);
+  box(img, 6, 40, 10, 5, I, 3, { hi: 2 }); rod(img, 10, 40, 3, 22, I, 3, 2); box(img, 0, 18, 12, 4, WD, 4, { hi: 2 });
+  gravel(img, 14, 55, 38, 3);
 });
 
 const drumStool = () => mk(32, 40, (img) => {

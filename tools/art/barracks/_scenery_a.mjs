@@ -7,10 +7,10 @@
 //  sc_f_drill_post      a pell: a 58 timber post with a rope-bound pad and a base stone
 //  sc_f_quintain        a quintain: a 108 post, a swinging arm with a plank board and a hung sandbag (lowest edges 91) and a plain plank board
 //  sc_f_target_butt     a turf-and-timber target butt, 56 wide x 64 tall, face with three muted rings
-//  sc_f_stave_stack     unheaded ash staves leaning against a drill post, lashed with rope, 104 tall
+//  sc_f_faggot_stack    three faggots of brushwood bound with withies, stacked two and one, 30 tall
 //  sc_f_hitch_rail      a hitching rail: two posts and a rail at 34, an iron ring on the left post
 import { mk, item, box, cylV, cylH, bar, rod, rim, ashlar, boards, stoneBox, moss, gravel, pail, rope, mug, barrel, cloth, H, idx, cl,
-  DP, EA, BK, I, WD, ST, LM, BN, TB, HM, RG, RP, HY, WT, GR } from './_scenery_kit.mjs';
+  DP, EA, BK, I, WD, ST, LM, BN, TB, HM, RG, RP, HY, WT, GR, LT } from './_scenery_kit.mjs';
 
 const bootScraper = () => mk(26, 20, (img) => {
   stoneBox(img, 2, 11, 22, 8, { seed: 3 });
@@ -57,6 +57,8 @@ const kitbagPair = () => mk(44, 26, (img) => {
   bar(img, 11, 7, 3, 12, 2, WD); box(img, 10, 12, 5, 3, I, 3, { hi: 1 });
   for (let x = 22; x < 43; x += 1) if (x % 6 < 3) img.px(x, 19, RP[1]);
   rope(img, 24, 14, 29, 12);
+  for (const y of [10, 21]) for (let x = 3; x < 21; x++) img.px(x, y, LT[3]); for (const x of [6, 17]) for (let j = 4; j < 24; j++) img.px(x, j, LT[3]); for (const [x, y] of [[6, 10], [17, 21]]) { img.px(x - 1, y - 1, I[4]); img.px(x, y - 1, I[4]); img.px(x - 1, y, I[3]); img.px(x, y, DP[1]); }
+  for (const x of [30, 38]) for (let j = 12; j < 25; j++) img.px(x, j, LT[3]);
 });
 const cylTn = (u) => (u < 0.1 ? -2 : u < 0.26 ? -1 : u < 0.56 ? 0 : u < 0.8 ? 1 : 2);
 
@@ -98,16 +100,13 @@ const targetButt = () => mk(64, 70, (img) => {
   gravel(img, 2, 69, 60, 6);
 });
 
-const staveStack = () => mk(36, 108, (img) => {
-  stoneBox(img, 2, 98, 14, 8, { seed: 3 });
-  cylV(img, 5, 36, 8, 63, WD, 2, { grain: true, seed: 7 });
-  box(img, 4, 34, 10, 3, WD, 3, { hi: 1 });
-  // four unheaded ash staves leaning on the post in stepped runs, back to front, blunt tops; lashed with rope at 44 and 54 over the floor
-  for (let k = 3; k >= 0; k--) { const yt = 6 + k * 3, xt = 11 + k * 2, xb = 17 + k * 4;
-    for (let y = yt; y < 100; y++) { const t = (y - yt) / (100 - yt), x = Math.round(xt + (xb - xt) * t); img.px(x, y, WD[1]); img.px(x + 1, y, WD[k % 2 ? 3 : 2]); img.px(x + 2, y, WD[k % 2 ? 4 : 3]); img.px(x + 3, y, WD[5 - (k % 2)]); }
-    for (let i = 0; i < 4; i++) img.px(xt + i, yt, WD[5]); }
-  for (const y of [46, 56]) for (let x = 7; x < 26 + (y > 50 ? 1 : 0); x++) img.px(x, y, x % 3 === 0 ? RP[2] : RP[3]);
-  gravel(img, 2, 106, 32, 4);
+// a faggot: a bundle of brushwood lying on its side, cut ends showing as short sticks, bound with two withy bands
+const faggot = (img, x, y, w, h, seed) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = (j + 0.5) / h, g = H(i >> 1, j >> 1, seed); let t = 2 + (v < 0.25 ? 2 : v < 0.5 ? 1 : v > 0.8 ? -1 : 0) + (g > 0.75 ? 1 : g < 0.25 ? -1 : 0); const cap = Math.round(1 + 2 * Math.sin(Math.PI * v)); if (i < 1 || i >= w - 1) continue; img.px(x + i, y + j, idx(BK, t)); }
+  for (let k = 0; k < 7; k++) { const sy = y + 2 + Math.floor(H(k, seed, 3) * (h - 5)), sx = x + 1 + Math.floor(H(k, seed, 4) * (w - 8)); for (let p = 0; p < 6; p++) img.px(sx + p, sy, WD[3 + (p > 3 ? 1 : 0)]); }
+  for (const bx of [Math.round(w * 0.22), Math.round(w * 0.74)]) for (let j = 0; j < h; j++) { img.px(x + bx, y + j, RP[2]); img.px(x + bx + 1, y + j, RP[3]); img.px(x + bx + 2, y + j, RP[2]); } };
+const staveStack = () => mk(72, 34, (img) => {
+  faggot(img, 2, 18, 34, 14, 3); faggot(img, 36, 18, 34, 14, 5); faggot(img, 12, 5, 36, 14, 8);
+  for (let x = 4; x < 68; x += 7) img.px(x, 32, EA[2]);
 });
 
 const hitchRail = () => mk(72, 48, (img) => {
@@ -129,6 +128,6 @@ export const ITEMS = [
   item('sc_f_drill_post', 'A drill post (pell): a 58 timber post with a rope-bound straw pad on a base stone', 'floor', drillPost),
   item('sc_f_quintain', 'A quintain: a 108 post with a swinging arm, a plank board at one end and a small sandbag hung from the other (both lowest edges 91)', 'floor', quintain),
   item('sc_f_target_butt', 'A turf-and-timber target butt, 56 wide x 64 tall, a straw face with three muted rings in slate and bone', 'floor', targetButt),
-  item('sc_f_stave_stack', 'Unheaded ash staves lashed against a drill post, 104 tall', 'floor', staveStack),
+  item('sc_f_faggot_stack', 'Three faggots of brushwood bound with withies, stacked two and one, 30 tall', 'floor', staveStack),
   item('sc_f_hitch_rail', 'A hitching rail: two posts on stone footings, a rail at 34 and an iron ring', 'floor', hitchRail),
 ];

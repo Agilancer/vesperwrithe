@@ -64,17 +64,16 @@ const pegRail = () => mk(68, 16, (img) => {
   for (let k = 0; k < 7; k++) { const cx = 9 + k * 8; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { if ((i === 0 || i === 4) && (j === 0 || j === 4)) continue; img.px(cx - 2 + i, 6 + j - 0, WD[cl(3 + (i > 2 && j < 3 ? 2 : i > 2 ? 1 : i < 1 ? -1 : 0) + (j === 4 ? -1 : 0), 1, 5)]); } img.px(cx, 8, WD[1]); }
 });
 
-const shutterWindow = () => mk(52, 52, (img) => {
-  // open leaf (folded flat against the wall at the left, 11 wide), stone surround, the dim pane with a cross of bars
-  ashlar(img, 14, 2, 36, 5, { ch: 5, seed: 4, rim: false }); for (let i = 14; i < 50; i++) img.px(i, 2, ST[5]);
-  ashlar(img, 14, 7, 4, 36, { seed: 5, rim: false, ch: 6 }); ashlar(img, 46, 7, 4, 36, { seed: 6, rim: false, ch: 6 }); for (let j = 7; j < 43; j++) img.px(49, j, ST[4]);
-  box(img, 12, 43, 40, 4, ST, 4, { hi: 2 }); for (let j = 44; j < 47; j++) img.px(51, j, ST[5]);
-  for (let j = 7; j < 43; j++) for (let i = 18; i < 46; i++) img.px(i, j, j < 9 || i < 20 ? DP[0] : (i - j > 28 && i - j < 31 ? GL[1] : GL[0]));
-  for (const x of [31]) for (let j = 7; j < 43; j++) img.px(x, j, I[2]); for (const y of [20, 31]) for (let i = 18; i < 46; i++) img.px(i, y, I[2]);
-  for (let j = 7; j < 43; j++) img.px(45, j, I[3]);
-  img.px(36, 33, FL[1]); img.px(37, 33, FL[1]); img.px(36, 34, FL[0]); img.px(37, 34, FL[0]);
-  boards(img, 1, 7, 12, 36, { vert: true, bw: 4, seed: 9, b: 3, rimR: false }); bar(img, 1, 12, 12, 3, 3); bar(img, 1, 34, 12, 3, 3); for (let j = 7; j < 43; j++) img.px(12, j, WD[1]);
-  return [[37, 35]]; });
+const shutterWindow = () => mk(30, 40, (img) => {
+  // a 26 wide stone surround round a 18 x 29 opening: the left half a dim pane with a cross bar and a 2 x 2 amber ember, the right shutter leaf closed over its half; sill at the foot
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 26; i++) img.px(2 + i, 1 + j, j === 0 ? ST[5] : j === 4 ? ST[1] : ST[3 + ((i + 40) % 13 === 0 ? -1 : 0)]);
+  for (let j = 6; j < 35; j++) { for (let i = 0; i < 4; i++) { img.px(2 + i, j, i === 0 ? ST[2] : ST[3]); img.px(24 + i, j, i === 3 ? ST[4] : ST[4]); } }
+  for (let j = 6; j < 35; j++) for (let i = 6; i < 24; i++) img.px(i, j, j < 8 ? DP[0] : GL[0]);
+  for (let j = 6; j < 35; j++) img.px(10, j, I[2]); for (let i = 6; i < 15; i++) img.px(i, 19, I[2]);
+  img.px(11, 29, E.gold[2]); img.px(12, 29, E.gold[2]); img.px(11, 30, E.gold[1]); img.px(12, 30, E.gold[1]);
+  boards(img, 14, 6, 10, 29, { vert: true, bw: 5, seed: 9, b: 3, rimR: false }); bar(img, 14, 11, 10, 2, 3); bar(img, 14, 28, 10, 2, 3); for (let j = 6; j < 35; j++) img.px(14, j, WD[1]);
+  for (let j = 0; j < 4; j++) for (let i = -1; i < 27; i++) img.px(3 + i, 35 + j, j === 0 ? ST[5] : j === 3 ? ST[1] : ST[3 + (i > 20 ? 1 : 0)]);
+  return [[12, 31]]; });
 
 const barredSlit = () => mk(26, 48, (img) => {
   ashlar(img, 2, 2, 22, 44, { seed: 9, ch: 8 });
@@ -127,14 +126,13 @@ const drainButt = () => mk(36, 76, (img) => {
 });
 function gravelFoot(img) { for (let i = 4; i < 34; i += 6) { img.px(i, 71, ST[3]); img.px(i + 1, 71, ST[3]); } }
 
-const hayHatch = () => mk(44, 44, (img) => {
-  stoneBox(img, 2, 2, 40, 5, { seed: 3, ch: 5 });
-  box(img, 6, 6, 32, 5, WD, 4, { hi: 2 });
-  for (let j = 11; j < 37; j++) for (let i = 10; i < 34; i++) img.px(i, j, j < 13 ? DP[0] : DP[1 + (i > 28 ? 0 : 0)]);
-  // the opening is 22 x 24; hay at its sill and a wisp over the edge; the two leaves are folded back against the wall
-  for (let i = 11; i < 33; i++) { img.px(i, 35, HY[3]); img.px(i, 34, i % 5 < 3 ? HY[2] : HY[3]); img.px(i, 36, HY[1]); } for (let k = 0; k < 3; k++) for (let p = 0; p < 5; p++) img.px(14 + k * 7 + (p >> 1), 33 - p, HY[3 + (p > 3 ? 1 : 0)]);
-  box(img, 5, 11, 5, 26, WD, 3, { hi: 1 }); box(img, 34, 11, 5, 26, WD, 3, { hi: 1 }); bar(img, 5, 16, 5, 2, 3); bar(img, 5, 30, 5, 2, 3); bar(img, 34, 16, 5, 2, 3); bar(img, 34, 30, 5, 2, 3);
-  box(img, 6, 37, 32, 4, WD, 3, { hi: 2 }); for (let i = 6; i < 38; i++) img.px(i, 37, WD[5]);
+const hayHatch = () => mk(28, 32, (img) => {
+  // a loft hatch 22 x 24 with a thin plank frame, dark inside, hay at the sill and a wisp over the edge
+  box(img, 1, 1, 26, 3, WD, 4, { hi: 2 });
+  for (let j = 4; j < 28; j++) for (let i = 3; i < 25; i++) img.px(i, j, j < 6 ? DP[0] : DP[1]);
+  for (let j = 4; j < 28; j++) { img.px(1, j, WD[3]); img.px(2, j, WD[2]); img.px(25, j, WD[4]); img.px(26, j, WD[3]); }
+  for (let i = 3; i < 25; i++) { img.px(i, 25, HY[3]); img.px(i, 26, i % 5 < 3 ? HY[2] : HY[3]); img.px(i, 27, HY[1]); } for (let k = 0; k < 3; k++) for (let p = 0; p < 5; p++) img.px(6 + k * 7 + (p >> 2), 24 - p, HY[3 + (p > 3 ? 1 : 0)]);
+  box(img, 1, 28, 26, 3, WD, 3, { hi: 2 });
 });
 
 const wallBench = () => mk(72, 40, (img) => {
@@ -219,13 +217,13 @@ export const ITEMS = [
   lifted(item('sc_w_lantern_bracket', 'A hooded lantern on a chain from a scrolled wall bracket, lowest edge 90 (flames)', 'wall', lanternBracket), 90),
   lifted(item('sc_w_rush_bracket', 'A rush-light holder on a short wall bracket, lowest edge 90, flame about 119 (flames)', 'wall', rushBracket), 90),
   lifted(item('sc_w_peg_rail', 'A deal peg rail with seven bare pegs, bottom at 56', 'wall', pegRail), 56),
-  lifted(item('sc_w_shutter_window', 'A 24 x 32 window in a stone surround with one shutter leaf folded open and a dim pane with a 2 x 2 ember; sill at 40 (flames)', 'wall', shutterWindow), 40),
+  lifted(item('sc_w_shutter_window', 'A 26 x 35 window: stone surround, a dim pane with an amber 2 x 2 ember and a closed shutter leaf over the right half; sill at 40 (flames)', 'wall', shutterWindow), 40),
   lifted(item('sc_w_barred_slit', 'An arrow slit 7 x 28 with two iron bars in a patch of barrack stone, foot at 52', 'wall', barredSlit), 52),
   lifted(item('sc_w_bell_bracket', 'A small bronze bell on a wall bracket with a rope tail ending at 90', 'wall', bellBracket), 90),
   lifted(item('sc_w_timetable', 'A ruled slate duty timetable in a deal frame, chalk columns, bottom at 90', 'wall', timetable), 90),
   lifted(item('sc_w_sundial', 'A square stone sundial plate with a gnomon, bottom at 94', 'wall', sundial), 94),
   lifted(item('sc_w_drain_butt', 'A drain hopper and downpipe running into a 34 water butt', 'wall', drainButt), 0),
-  lifted(item('sc_w_hay_hatch', 'A hay-loft hatch 22 x 24 in a timber surround, leaves folded back, hay at the sill, bottom at 88', 'wall', hayHatch), 88),
+  lifted(item('sc_w_hay_hatch', 'A hay-loft hatch, 22 x 24 opening in a thin plank frame, hay at the sill, bottom at 88', 'wall', hayHatch), 88),
   lifted(item('sc_w_wall_bench', 'A plain deal bench with a back rail on two wall posts, seat 20', 'wall', wallBench), 0),
   lifted(item('sc_w_bunk_pair', 'A two-tier deal bunk, 72 tall, ticking mattresses and slate blankets (no figure)', 'wall', bunkPair), 0),
   lifted(item('sc_w_mug_shelf', 'A shelf of tin mugs and two loaves on iron brackets, at 56', 'wall', mugShelf), 56),

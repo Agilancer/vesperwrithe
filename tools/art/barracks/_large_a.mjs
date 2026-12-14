@@ -43,7 +43,7 @@ const paradeGate = () => mk(212, 192, (img) => {
   for (const jx of [W0 - 11, W1]) quoin(img, jx, sp, 11, yb - sp - 8, { ch: 14, seed: jx, right: jx > cx });
   for (let y = sp; y < 178; y++) img.px(W1 + 10, y, ST[4]);
   // the guard-room window above the keystone and two barred slits in the flanking walls
-  const fl = windowAt(img, Math.round(cx) - 13, 30, { mode: 'lit' });
+  const fl = windowAt(img, Math.round(cx) - 9, 30, { mode: 'lit' });
   for (const sx of [28, 176]) { for (let j = 0; j < 28; j++) for (let i = 0; i < 7; i++) img.px(sx + i, 100 + j, i === 0 || j === 0 ? DP[0] : DP[1]); for (let i = 0; i < 9; i++) img.px(sx - 1 + i, 99, ST[5]); bar(img, sx - 1, 108, 9, 1, 3); bar(img, sx - 1, 118, 9, 1, 3); for (let j = 100; j < 128; j++) { img.px(sx - 1, j, ST[2]); img.px(sx + 7, j, ST[4]); } }
   return fl; });
 
@@ -71,7 +71,7 @@ const messHall = () => mk(230, 126, (img) => {
   boards(img, 2, yb - 34, 226, 25, { vert: true, bw: 9, seed: 6, R: BK, b: 3, rimR: false }); box(img, 0, yb - 38, 230, 4, BK, 4, { hi: 1 }); for (let i = 0; i < 230; i++) img.px(i, yb - 38, BK[4]); box(img, 0, yb - 12, 230, 2, BK, 2);
   // lit panes in two pairs and a single, each 26 wide overall (opening 18 x 29, sill at 44), and two short bare peg rails at 56
   for (const x of [28, 58, 110, 160, 190]) fl.push(...windowAt(img, x, yb - 44 - 29, { mode: 'lit' }));
-  for (const [x, n] of [[84, 4], [138, 3]]) { box(img, x, yb - 64, n * 6 + 4, 8, WD, 3, { hi: 1 }); for (let k = 0; k < n; k++) { const px = x + 3 + k * 6; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { if ((i === 0 || i === 3) && (j === 0 || j === 3)) continue; img.px(px + i, yb - 63 + j, WD[cl(3 + (i > 1 && j < 2 ? 2 : i > 1 ? 1 : 0), 1, 5)]); } } }
+  for (const [x, n] of [[86, 2], [136, 2]]) { box(img, x, yb - 64, n * 6 + 4, 8, WD, 3, { hi: 1 }); for (let k = 0; k < n; k++) { const px = x + 3 + k * 6; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { if ((i === 0 || i === 3) && (j === 0 || j === 3)) continue; img.px(px + i, yb - 63 + j, WD[cl(3 + (i > 1 && j < 2 ? 2 : i > 1 ? 1 : 0), 1, 5)]); } } }
   // the long table: 176 at 36 over the floor, trestle ends, a stretcher; and the bench in front at 20, shorter and set in
   const tx = 28, tw = 176, ty = yb - 36;
   for (const x of [tx + 10, tx + 94, tx + tw - 22]) for (let j = ty + 4; j < yb; j++) { const sp = Math.floor((j - ty) / 11); img.px(x - sp, j, WD[2]); img.px(x - sp + 1, j, WD[3]); img.px(x - sp + 2, j, WD[3]); img.px(x - sp + 3, j, WD[4]); img.px(x + 8 + sp, j, WD[2]); img.px(x + 9 + sp, j, WD[3]); img.px(x + 10 + sp, j, WD[4]); }

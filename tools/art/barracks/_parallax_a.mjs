@@ -31,9 +31,10 @@ export const officersRow = strip(224, { top: 0.9, bot: 4.2, moon: [74, 38, 8], s
 
 // 5: the curtain wall and the parade gate, far: big rusticated blocks, a segmental gateway 96 x 70 with no portcullis, a lit guard-room pane over it, slit lights, a few plain coping blocks
 export const curtainGate = strip(214, { top: 0.9, bot: 4.1, moon: [430, 34, 8], stars: 30 }, { t: 0.18, target: Cd[3] }, (B, H) => { const yb = H - 6;
-  K.gateblocks(B, 0, 512, yb - 118, yb, { seed: 31, ref: yb }); K.coping(B, -4, 516, yb - 124, 6); K.blocksTop(B, 0, 130, yb - 124, { w: 18, g: 30, h: 8 }); K.blocksTop(B, 300, 512, yb - 124, { w: 18, g: 34, h: 8 });
+  K.gateblocks(B, 30, yb - 118, 482, yb, { seed: 31, ref: yb }); K.coping(B, 28, 484, yb - 124, 6); K.blocksTop(B, 30, 130, yb - 124, { w: 18, g: 30, h: 8 }); K.blocksTop(B, 300, 482, yb - 124, { w: 18, g: 34, h: 8 });
+  K.gateblocks(B, 482, yb - 150, 542, yb, { seed: 35, ref: yb }); K.coping(B, 479, 545, yb - 156, 6); K.win(B, 512, yb - 120, { kind: 'slit', h: 30 }); K.win(B, 512, yb - 70, { kind: 'slit', h: 30 });
   K.door(B, 200, yb, { kind: 'arch', w: 96, h: 70, jw: 12, rise: 11, ringT: 11 }); K.win(B, 200, yb - 132 + 12, { w: 24, h: 32, kind: 'pane' }); glow(B, 193, yb - 132 + 12 + 22);
-  for (const x of [46, 118, 142, 322, 404, 438, 480]) K.win(B, x, yb - 94 - (x % 3) * 3, { kind: 'slit', h: 30 }); K.gateblocks(B, 400, yb - 124 - 30, 436, yb - 124, { seed: 33, ref: yb - 124 }); K.coping(B, 397, 439, yb - 124 - 35, 5); K.win(B, 418, yb - 124 - 24, { kind: 'slit', h: 20 }); ground(B, 6, { seed: 7 }); });
+  for (const x of [58, 118, 142, 322, 404, 438]) K.win(B, x, yb - 94 - (x % 3) * 3, { kind: 'slit', h: 30 }); K.gateblocks(B, 400, yb - 124 - 30, 436, yb - 124, { seed: 33, ref: yb - 124 }); K.coping(B, 397, 439, yb - 124 - 35, 5); K.win(B, 418, yb - 124 - 24, { kind: 'slit', h: 20 }); ground(B, 6, { seed: 7 }); });
 
 // 6: the mess hall front: long panes under one eave (three of them dim-lit), a double door, a cookhouse annex with a tall brick stack, a second lower hall to the left
 export const messFront = strip(210, { top: 1.0, bot: 4.2, moon: [86, 40, 8], stars: 28, clouds: [[100, 16, 3]] }, { t: 0.4 }, (B, H) => { const yb = H - 6;

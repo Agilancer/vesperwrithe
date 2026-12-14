@@ -1,7 +1,7 @@
 // Barracks large B: the stable bays, the target range, the sentry pair and the water tower foot.
 //  lg_stable_bays   224x176 three open stalls (56, 72 and 56 wide) under a 92 high lintel, mangers at 24..44, hay racks, a bridle pegs, a ladder, the loft wall with two 22 x 24 hatches and a hoist beam end with rope and hook (lowest edge 98)
 //  lg_target_range  232x98  three turf-and-timber butts (60, 64 and 60 wide; 62, 70 and 66 tall) with muted three-ring faces and chalk numbers, a stake-and-rope firing line in front
-//  lg_sentry_pair   206x110 two empty open-fronted sentry boxes (48 x 92) either side of a 64 wide gate gap with a flag threshold, and a hooded lantern post (flame at 95)
+//  lg_sentry_pair   206x110 two empty open-fronted sentry boxes (48 x 90) either side of a 64 wide gate gap with a flag threshold, and a hooded lantern post (flame at 95)
 //  lg_water_tower   96x224  a 60 wide stone shaft with a 72 x 42 door (stoops outside the jambs), a fixed ladder above reach, slits, a timber tank under a plank lid, an overflow pipe
 import { mk, lg, box, cylV, cylH, bar, rod, ashlar, boards, stoneBox, lime, rope, mug, loaf, put, bigBlocks, coping, plinth, quoin, windowAt, doorFrame, digit, studs, gravel, moss, lantern, pail, barrel, H, idx, cl, E,
   DP, I, WD, ST, LM, BN, TB, HM, RP, HY, GL, FL, BK, EA, GR, WT } from './_large_kit.mjs';
@@ -69,16 +69,15 @@ const targetRange = () => mk(230, 100, (img) => {
 });
 
 const sentryBox = (img, x, yb, v) => {
-  // footing, back boards, two stout front posts in dull red and slate diagonal stripes, a plank roof under a coping; the inside is empty
+  // footing, back boards, two stout front posts in slate and bone stripes, a plank roof under a coping; empty, ~90 tall
   stoneBox(img, x + 2, yb - 7, 44, 7, { seed: 6 + v });
-  box(img, x + 7, yb - 82, 34, 75, DP, 1, { hi: 0 }); boards(img, x + 9, yb - 82, 30, 75, { vert: true, bw: 8, seed: 3 + v, R: BK, b: 2, rimR: false });
-  for (let j = 0; j < 4; j++) for (let i = 9; i < 39; i++) img.px(x + i, yb - 82 + j, DP[0]);
-  box(img, x + 9, yb - 36, 30, 3, WD, 3, { hi: 1 }); for (const px of [10, 36]) bar(img, x + px, yb - 33, 3, 5, 2, WD);
-  if (v === 0) { bar(img, x + 20, yb - 62, 3, 2, 3); bar(img, x + 28, yb - 62, 3, 2, 3); }
-  else { box(img, x + 14, yb - 66, 20, 16, HM, 1, { hi: 1 }); for (let i = 16; i < 32; i += 4) for (let j = 69; j < 60 + 0; j++) void 0; for (const [a, b] of [[16, 68], [16, 62], [24, 68], [24, 62], [30, 64]]) for (let p = 0; p < 4; p++) img.px(x + a + p, yb - b + 0, BN[2]); box(img, x + 12, yb - 68, 24, 2, WD, 4); }
-  for (const x0 of [x + 3, x + 41]) { cylV(img, x0, yb - 82, 6, 75, WD, 2); for (let j = yb - 82; j < yb - 7; j++) for (let i = 0; i < 6; i++) { const d = (j + i) % 16, a = i === 5 ? 1 : 0; img.px(x0 + i, j, d < 8 ? TB[1 + a] : HM[1 + a]); } }
-  box(img, x, yb - 90, 50, 8, WD, 3, { hi: 2 }); boards(img, x + 1, yb - 89, 48, 5, { vert: false, bw: 5, seed: 2, b: 3, rimR: false }); for (let i = 0; i < 50; i++) { img.px(x + i, yb - 90, ST[5]); img.px(x + i, yb - 83, WD[1]); } for (let j = 7; j < 15; j++) img.px(x + 49, yb - 97 + j, WD[4]);
-  box(img, x + 3, yb - 94, 44, 4, ST, 3, { hi: 2 }); for (let i = 3; i < 47; i++) img.px(x + i, yb - 94, ST[5]); for (let i = 3; i < 47; i += 11) for (let j = 0; j < 4; j++) img.px(x + i, yb - 94 + j, ST[1]); };
+  box(img, x + 7, yb - 76, 34, 69, DP, 1, { hi: 0 }); boards(img, x + 9, yb - 76, 30, 69, { vert: true, bw: 8, seed: 3 + v, R: BK, b: 2, rimR: false });
+  for (let j = 0; j < 4; j++) for (let i = 9; i < 39; i++) img.px(x + i, yb - 76 + j, DP[0]);
+  box(img, x + 9, yb - 34, 30, 3, WD, 3, { hi: 1 }); for (const px of [10, 36]) bar(img, x + px, yb - 31, 3, 5, 2, WD);
+  if (v === 1) { for (let j = 0; j < 2; j++) for (let i = 0; i < 14; i++) img.px(x + 17 + i, yb - 58 + j * 8, BN[1]); }
+  for (const x0 of [x + 3, x + 41]) { cylV(img, x0, yb - 76, 6, 69, WD, 2); for (let j = yb - 76; j < yb - 7; j++) for (let i = 0; i < 6; i++) { const d = (j + i) % 16, a = i === 5 ? 1 : 0; img.px(x0 + i, j, d < 8 ? HM[2 + a] : BN[1 + a]); } }
+  box(img, x, yb - 84, 50, 8, WD, 3, { hi: 2 }); boards(img, x + 1, yb - 83, 48, 5, { vert: false, bw: 5, seed: 2, b: 3, rimR: false }); for (let i = 0; i < 50; i++) { img.px(x + i, yb - 84, ST[5]); img.px(x + i, yb - 77, WD[1]); } for (let j = 0; j < 8; j++) img.px(x + 49, yb - 84 + j, WD[4]);
+  box(img, x + 3, yb - 88, 44, 4, ST, 3, { hi: 2 }); for (let i = 3; i < 47; i++) img.px(x + i, yb - 88, ST[5]); for (let i = 3; i < 47; i += 11) for (let j = 0; j < 4; j++) img.px(x + i, yb - 88 + j, ST[1]); };
 const sentryPair = () => mk(208, 112, (img) => {
   const yb = 108; sentryBox(img, 2, yb, 0); sentryBox(img, 112, yb, 1);
   // a flag threshold between the boxes
@@ -114,6 +113,6 @@ const waterTower = () => mk(98, 224, (img) => {
 export const ITEMS = [
   lg('lg_stable_bays', 'The stable bays: three open stalls under a 92 lintel, mangers, hay racks, bridle pegs, a ladder, a loft wall with two 22 x 24 hatches and a hoist beam with rope and hook at 98', 'floor', stableBays),
   lg('lg_target_range', 'The target range: three turf-and-timber butts of different widths with muted three-ring faces and chalk numbers, a stake-and-rope firing line', 'floor', targetRange),
-  lg('lg_sentry_pair', 'The sentry-box pair at a gate: two empty open-fronted boxes (48 x 92) either side of a flag threshold and a hooded lantern post beyond (flames)', 'floor', sentryPair),
+  lg('lg_sentry_pair', 'The sentry-box pair at a gate: two empty open-fronted boxes (48 x 90) either side of a flag threshold and a hooded lantern post beyond (flames)', 'floor', sentryPair),
   lg('lg_water_tower', 'The water tower foot: a 60 wide stone shaft with a 72 x 42 door, stoops outside the jambs, a fixed ladder above reach, slits, a timber tank and an overflow pipe', 'floor', waterTower),
 ];

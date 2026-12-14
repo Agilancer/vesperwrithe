@@ -10,7 +10,7 @@
 //  sc_f_handcart        a two-wheeled handcart, bed at 26, a spoked wheel, two shafts to the ground, two sacks
 //  sc_f_muck_barrow     a one-wheel barrow of stable muck: tray, wheel, legs and handles
 import { mk, item, box, cylV, cylH, bar, rod, rim, ashlar, boards, stoneBox, moss, gravel, pail, rope, cresset, barrel, crate, sack, mug, loaf, H, idx, cl,
-  DP, EA, BK, I, WD, ST, LM, BN, TB, HM, RG, RP, HY, WT, GR, FL, DT } from './_scenery_kit.mjs';
+  DP, EA, BK, I, WD, ST, LM, BN, TB, HM, RG, RP, HY, WT, GR, FL, DT, LT } from './_scenery_kit.mjs';
 
 // a spoked cart wheel side-on: iron tyre, oak felloe, eight spokes, hub
 export function wheel(img, cx, cy, r, n = 8) { const lit = (x, y) => (x + 0.5 - cx) * 0.6 - (y + 0.5 - cy) * 0.8;
@@ -19,7 +19,14 @@ export function wheel(img, cx, cy, r, n = 8) { const lit = (x, y) => (x + 0.5 - 
     if (d >= r - 1.2) img.px(x, y, I[cl(2 + (l > r * 0.4 ? 2 : l > 0 ? 1 : l < -r * 0.5 ? -1 : 0), 0, 5)]); else if (d >= r - 3) img.px(x, y, WD[cl(3 + (l > 0 ? 1 : -1), 0, 5)]); }
   for (let y = cy - 2; y <= cy + 2; y++) for (let x = cx - 2; x <= cx + 2; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= 2.4) img.px(x, y, I[x > cx ? 4 : 2]); }
 
-const cressetP = () => mk(22, 44, (img) => [cresset(img, 11, 4, 38)]);
+const cressetP = () => mk(26, 44, (img) => {
+  // a wide shallow iron bowl (18 across, 6 deep, rounded) on a stout timber post 5 wide with two iron straps, on a stone footing; the post is plain
+  stoneBox(img, 5, 36, 16, 7, { seed: 6 });
+  cylV(img, 10, 14, 6, 23, WD, 2, { grain: true, seed: 4 }); bar(img, 9, 24, 8, 2, 3);
+  for (let j = 0; j < 6; j++) { const hw = 9 - Math.round(Math.pow(j / 5, 2.2) * 5), x0 = 13 - hw, x1 = 13 + hw; for (let x = x0; x < x1; x++) { const u = (x - x0) / (x1 - x0); img.px(x, 8 + j, I[cl(3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) - (j > 3 ? 1 : 0), 0, 5)]); } }
+  for (let x = 3; x < 24; x++) { img.px(x, 7, I[x > 13 ? 5 : 3]); } for (let x = 5; x < 22; x++) img.px(x, 8, DP[x > 13 ? 2 : 0]);
+  box(img, 9, 14, 8, 2, I, 3, { hi: 1 });
+  return [[13, 7]]; });
 
 const noticePosts = () => mk(46, 86, (img) => {
   stoneBox(img, 3, 79, 11, 6, { seed: 3 }); stoneBox(img, 32, 79, 11, 6, { seed: 4 });
@@ -42,11 +49,11 @@ const messBench = () => mk(72, 26, (img) => {
   bar(img, 10, 17, 50, 2, 2, WD);
 });
 
-const messTable = () => mk(72, 42, (img) => {
+const messTable = () => mk(72, 38, (img) => {
   boards(img, 1, 5, 70, 4, { vert: false, bw: 4, seed: 4, b: 3, rimR: false }); for (let i = 1; i < 71; i++) { img.px(i, 5, WD[5]); } for (let j = 6; j < 9; j++) img.px(70, j, WD[4]);
   box(img, 6, 9, 58, 3, WD, 2, { hi: 0 });
-  for (const x of [10, 56]) { for (let j = 12; j < 41; j++) { const sp = Math.floor((j - 12) / 10); img.px(x - sp, j, WD[2]); img.px(x - sp + 1, j, WD[3]); img.px(x - sp + 2, j, WD[3]); img.px(x - sp + 3, j, WD[4]); img.px(x + 5 + sp, j, WD[2]); img.px(x + 6 + sp, j, WD[3]); img.px(x + 7 + sp, j, WD[4]); } }
-  bar(img, 12, 30, 54, 2, 2, WD);
+  for (const x of [10, 56]) { for (let j = 12; j < 37; j++) { const sp = Math.floor((j - 12) / 9); img.px(x - sp, j, WD[2]); img.px(x - sp + 1, j, WD[3]); img.px(x - sp + 2, j, WD[3]); img.px(x - sp + 3, j, WD[4]); img.px(x + 5 + sp, j, WD[2]); img.px(x + 6 + sp, j, WD[3]); img.px(x + 7 + sp, j, WD[4]); } }
+  bar(img, 12, 27, 54, 2, 2, WD);
   mug(img, 12, 5); mug(img, 22, 5); mug(img, 46, 5); loaf(img, 32, 5, 9); loaf(img, 58, 5, 8);
   
 });
@@ -76,6 +83,8 @@ const sackStack = () => mk(54, 52, (img) => {
   sack(img, 14, 50, 24, 24, LM, 2, { seed: 1 }); sack(img, 39, 50, 24, 22, LM, 3, { seed: 2 }); sack(img, 27, 28, 22, 22, LM, 2, { seed: 3 });
   for (let j = 36; j < 40; j++) img.px(27, j, 0);
   for (let i = 0; i < 4; i++) { img.px(21 + i, 40, RP[1]); }
+  for (const [x0, x1, y] of [[3, 26, 40], [28, 51, 40], [17, 38, 18]]) for (let x = x0; x < x1; x++) { img.px(x, y, LT[3]); img.px(x, y + 1, LT[2]); }
+  for (const [x, y] of [[14, 40], [39, 40], [27, 18]]) { img.px(x, y - 1, I[4]); img.px(x + 1, y - 1, I[4]); img.px(x, y, I[3]); img.px(x + 1, y, DP[1]); }
 });
 
 const handCart = () => mk(72, 46, (img) => {
@@ -103,7 +112,7 @@ export const ITEMS = [
   item('sc_f_cresset', 'A plain open iron cresset bowl on a stem and splayed foot, 42 tall, no ribs (flames)', 'floor', cressetP),
   item('sc_f_notice_posts', 'A notice board on two posts: pinned papers and a chalk slate, board bottom at 26, top at 74', 'floor', noticePosts),
   item('sc_f_mess_bench', 'A scrubbed deal mess bench, 70 long, 20 tall, on splayed trestle ends', 'floor', messBench),
-  item('sc_f_mess_table', 'A mess table at belt height 36, 72 long, three tin mugs and two loaves', 'floor', messTable),
+  item('sc_f_mess_table', 'A mess table at 32, 72 long, three tin mugs and two loaves', 'floor', messTable),
   item('sc_f_stool', 'A deal stool, 18 tall', 'floor', stool),
   item('sc_f_barrel_pair', 'Two 34 stave barrels with iron hoops, one raised on a sleeper', 'floor', barrelPair),
   item('sc_f_crate_stack', 'Two plank crates of 28 and 26, the upper set back', 'floor', crateStack),
