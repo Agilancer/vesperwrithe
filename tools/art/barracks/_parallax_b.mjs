@@ -1,7 +1,7 @@
 // Barracks parallax, part B (opaque layers 10..18): the wall-walk, the store with its hoist, the punishment yard, the midden and stable yard, the hay barn, the gatehouse, the dark alley,
 // the lime-washed hospital block and the drill-yard wall with its blind arches.
 import * as P from './_parallax_kit.mjs';
-const { K, W, strip, bl, pdoor, pwin, glow, smoke, ground, heap, haze, at, hash, pn, lit, Dp, St, Ir, Cd, Sk, Dl, Lm, Ea, Dt, Rg, Bn, Ru } = P;
+const { FB, K, W, strip, bl, pdoor, pwin, glow, smoke, ground, heap, haze, at, hash, pn, lit, Dp, St, Ir, Cd, Sk, Dl, Lm, Ea, Dt, Rg, Bn, Ru } = P;
 
 // 10: a long wall-walk: a rubble wall with a stone walk on corbels, a parapet over it with plain coping, drain spouts, a timber stair up at the left, a gate tower with a lit slit
 export const wallWalk = strip(214, { top: 0.9, bot: 4.2, moon: [392, 38, 8], stars: 30, clouds: [[96, 14, 5]] }, { t: 0.4 }, (B, H) => { const yb = H - 6, yw = yb - 80;
@@ -17,7 +17,7 @@ export const storeHatch = strip(210, { top: 1.0, bot: 4.2, moon: [66, 40, 8], st
   bl(B, 268, 420, yb, { st: [84], seed: 92, mat: 'deal', top: 'eave', doors: [[330, 'timber', 70]], wins: [[396, 0, 'shut']] }); K.crate(B, 280, yb, 24, 24); ground(B, 6, { seed: 13 }); });
 
 // 12: the punishment yard: a low rubble wall with two gate piers and an open gap, a bare post with an iron ring on a base stone, a bench, an officers' gable showing over the wall
-export const punishWall = strip(190, { top: 1.0, bot: 4.2, moon: [450, 38, 8], stars: 28 }, { t: 0.52 }, (B, H) => { const yb = H - 5;
+export const punishWall = strip(190, { top: 1.0, bot: 4.2, moon: [450, 38, 8], stars: 28 }, { t: 0.3, target: FB[3] }, (B, H) => { const yb = H - 5;
   bl(B, 256, 470, yb - 46, { st: [80], seed: 101, mat: 'lime', top: 'gable', ga: 40, doors: [], wins: [[290, 0, 'pane'], [350, 0, 'shut'], [410, 0, 'pane', true]], stacks: [[270, 14, 22]], pl: 0 });
   K.rubble(B, 0, yb - 46, 512, yb, { seed: 102, ref: yb }); K.coping(B, -2, 514, yb - 51, 5); B.rect(168, yb - 51, 44, 51, 0);
   for (const a of [150, 210]) { K.gateblocks(B, a, yb - 92, a + 20, yb, { seed: 103, ref: yb }); K.coping(B, a - 3, a + 23, yb - 98, 6); }
@@ -43,14 +43,14 @@ export const gatehouse = strip(246, { top: 0.8, bot: 4.2, moon: [420, 50, 9], st
   bl(B, 0, 196, yb, { st: [84], seed: 132, mat: 'rub', top: 'cop', doors: [[52, 'lintel', 38, true]], wins: [[132, 0, 'bars']] }); bl(B, 296, 512, yb, { st: [84], seed: 133, mat: 'rub', top: 'cop', doors: [[420, 'arch', 40, true]], wins: [[340, 0, 'slit']] }); ground(B, 6, { seed: 17 }); });
 
 // 16: a dark alley between two barrack blocks: tall blocks left and right, a narrow lane running back to a small far wall and door, almost no light but one dim pane
-export const alley = strip(236, { top: 0.6, bot: 3.6, moon: [250, 40, 7], stars: 40, clouds: [[70, 12, 1]] }, { t: 0.5, target: Cd[2] }, (B, H) => { const yb = H - 6;
-  bl(B, 196, 316, yb - 6, { st: [70], seed: 141, mat: 'rub', top: 'cop', doors: [[256, 'timber', 38]], base: 2.6 }); K.shade(B, 196, yb - 76, 316, yb, 1);
-  bl(B, 0, 186, yb, { st: [86, 80], seed: 142, mat: 'ash', top: 'cop', stacks: [[60, 16, 30]], doors: [[100, 'lintel', 40, true]], wins: [[40, 0, 'shut'], [150, 0, 'bars'], [40, 1, 'shut'], [100, 1, 'pane'], [150, 1, 'shut']] });
-  bl(B, 326, 512, yb, { st: [86, 80], seed: 143, mat: 'ash', top: 'cop', stacks: [[440, 16, 26]], doors: [[460, 'timber', 40]], wins: [[360, 0, 'shut'], [400, 0, 'half'], [360, 1, 'half', true], [400, 1, 'shut'], [460, 1, 'shut']] });
+export const alley = strip(236, { top: 0.6, bot: 3.6, moon: [250, 40, 7], stars: 40, clouds: [[70, 12, 1]] }, { t: 0.36, target: Cd[2] }, (B, H) => { const yb = H - 6;
+  bl(B, 196, 316, yb - 6, { st: [70], seed: 141, mat: 'ash', top: 'cop', doors: [[256, 'timber', 38]] }); K.shade(B, 196, yb - 76, 316, yb, 1);
+  bl(B, 0, 186, yb, { st: [86, 80], seed: 142, mat: 'ash', top: 'cop', stacks: [[60, 16, 30]], doors: [[88, 'lintel', 40, true]], wins: [[34, 0, 'shut'], [142, 0, 'bars'], [30, 1, 'half'], [70, 1, 'shut'], [100, 1, 'pane'], [158, 1, 'shut']] });
+  bl(B, 326, 512, yb, { st: [86, 80], seed: 143, mat: 'ash', top: 'cop', stacks: [[440, 16, 26]], doors: [[470, 'timber', 40]], wins: [[352, 0, 'shut'], [418, 0, 'half'], [346, 1, 'half', true], [382, 1, 'shut'], [440, 1, 'shut'], [490, 1, 'pane']] });
   for (let y = 0; y < H; y++) for (let x = 186; x < 196; x++) if (B.a(x, y) === 0 && y > yb - 100) B.px(x, y, Dp[2]); B.rect(186, yb - 6, 10, 6, Dp[2]); ground(B, 6, { seed: 18 }); });
 
 // 17: a far hospital block: a long lime-washed front, plain: a door pair, regular windows with a gap, ridge stacks, a low sluice ward at the right; no colour at all
-export const hospitalFar = strip(226, { top: 0.9, bot: 4.2, moon: [60, 42, 8], stars: 26, clouds: [[108, 14, 2]] }, { t: 0.58 }, (B, H) => { const yb = H - 6;
+export const hospitalFar = strip(226, { top: 0.9, bot: 4.2, moon: [60, 42, 8], stars: 26, clouds: [[108, 14, 2]] }, { t: 0.3, target: FB[3] }, (B, H) => { const yb = H - 6;
   bl(B, 8, 410, yb, { st: [86, 80], seed: 151, mat: 'lime', stacks: [[70, 16, 24], [250, 16, 26], [352, 16, 24]], doors: [[170, 'lintel', 40, true], [236, 'quoin', 40, true]],
     wins: [[40, 0, 'pane'], [96, 0, 'pane'], [128, 0, 'shut'], [300, 0, 'pane'], [352, 0, 'pane'], [40, 1, 'shut'], [80, 1, 'pane'], [120, 1, 'shut'], [160, 1, 'pane'], [200, 1, 'shut'], [240, 1, 'pane'], [280, 1, 'shut'], [320, 1, 'pane', true], [360, 1, 'shut'], [392, 1, 'pane']] });
   bl(B, 418, 504, yb, { st: [80], seed: 152, mat: 'lime', top: 'gable', ga: 30, doors: [[456, 'lintel', 38]], wins: [[490, 0, 'pane']] }); ground(B, 6, { seed: 19 }); });
@@ -59,7 +59,7 @@ export const hospitalFar = strip(226, { top: 0.9, bot: 4.2, moon: [60, 42, 8], s
 export const drillArches = strip(200, { top: 1.0, bot: 4.2, moon: [300, 38, 8], stars: 28 }, { t: 0.38 }, (B, H) => { const yb = H - 6, yt = yb - 96;
   K.ashlar(B, 0, yt, W, yb, { seed: 161, ref: yb, base: 3.8 }); K.coping(B, -2, W + 2, yt - 5, 5);
   let x = 6; for (const w of [48, 60, 44, 58, 52, 46, 56, 62]) { if (x + w > W - 4) break; if (w === 44) pdoor(B, x + w / 2, yb, 'arch', { w: 40 }); else { const rise = 10, R = (w * w / 4 + rise * rise) / (2 * rise), spring = yb - 64, cyc = spring - rise + R, cx = x + w / 2;
-      const Bk = new K.Cv(W, H); K.ashlar(Bk, x, yt, x + w, yb, { seed: 165 + x, ref: yb, base: 2.8, ox: x + 3 }); for (let xx = x; xx < x + w; xx++) { const dx = xx + 0.5 - cx, top = Math.round(cyc - Math.sqrt(R * R - dx * dx)); for (let y = top; y < yb; y++) B.px(xx, y, y - top < 2 ? Dp[1] : Bk.get(xx, y)); B.px(xx, top - 1, St[5]); } B.rect(x - 3, spring - 3, 3, 4, St[2]); B.rect(x + w, spring - 3, 3, 4, St[4]); }
+      const Bk = new K.Cv(W, H); K.ashlar(Bk, x, yt, x + w, yb, { seed: 165 + x, ref: yb, base: 2.8, ox: x + 3 }); for (let xx = x; xx < x + w; xx++) { const dx = xx + 0.5 - cx, top = Math.round(cyc - Math.sqrt(R * R - dx * dx)); for (let y = top; y < yb; y++) B.px(xx, y, y - top < 3 ? Dp[1] : Dp[2]); B.px(xx, top - 1, St[5]); } B.rect(x - 3, spring - 3, 3, 4, St[2]); B.rect(x + w, spring - 3, 3, 4, St[4]); }
     x += w + 10; }
   K.stair(B, 506, yb, 5, -1); ground(B, 6, { seed: 20 }); });
 

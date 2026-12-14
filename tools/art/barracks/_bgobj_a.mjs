@@ -6,7 +6,7 @@ const { item, ashlar, lime, deal, brickw, rubble, gateblocks, coping, eave, cour
 const wins = (T, fy, list, o = {}) => { for (const [cx, kind, lt] of list) K.win(T, cx, fy - 80, { kind, lit: !!lt, ...o }); };
 
 // 1: a two-storey barrack block: ground door pair, a guardroom window, six shuttered windows over them (uneven), and a taller stair tower at the right
-export const barrackTwo = item('bk_barrack_two', 'two-storey barrack block with stair tower', 360, 236, (T, W, H) => { const yb = H, g = 92, u = 84, yg = yb - g, yu = yg - 3 - u;
+export const barrackTwo = item('bk_barrack_two', 'two-storey barrack block with stair tower', 360, 236, (T, W, H) => { const yb = H, g = 88, u = 84, yg = yb - g, yu = yg - 3 - u;
   ashlar(T, 8, yu, 250, yb, { seed: 1, ref: yb }); course(T, 6, 252, yg - 3, 3); coping(T, 4, 254, yu - 5, 5); blocksTop(T, 10, 250, yu - 5, { w: 16, g: 28, h: 7 });
   stack(T, 60, yu - 5, 20, 34, { seed: 2 }); stack(T, 176, yu - 5, 20, 40, { seed: 3 });
   ashlar(T, 250, yu - 38, 346, yb, { seed: 5, ref: yb, ox: 252 }); course(T, 248, 348, yg - 3, 3); course(T, 248, 348, yu - 3, 3); coping(T, 246, 350, yu - 43, 5);

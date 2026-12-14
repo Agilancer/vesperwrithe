@@ -69,10 +69,9 @@ const messHall = () => mk(230, 126, (img) => {
   // the wall: scrubbed lime-wash chipped to stone at the plinth, a timber dado panelled 34 high, a coping
   lime(img, 2, 14, 226, 108, { seed: 4, chip: 9 }); coping(img, 0, 8, 230, { h: 6 });
   boards(img, 2, yb - 34, 226, 25, { vert: true, bw: 9, seed: 6, R: BK, b: 3, rimR: false }); box(img, 0, yb - 38, 230, 4, BK, 4, { hi: 1 }); for (let i = 0; i < 230; i++) img.px(i, yb - 38, BK[4]); box(img, 0, yb - 12, 230, 2, BK, 2);
-  // three lit panes at uneven spacing, sill at 40
-  for (const x of [24, 102, 178]) fl.push(...windowAt(img, x, yb - 44 - 34, { mode: 'lit' }));
-  // two bare peg rails between the windows at 56
-  for (const x of [66, 140]) { box(img, x, yb - 64, 30, 8, WD, 3, { hi: 1 }); for (let k = 0; k < 5; k++) { const px = x + 3 + k * 6; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { if ((i === 0 || i === 3) && (j === 0 || j === 3)) continue; img.px(px + i, yb - 63 + j, WD[cl(3 + (i > 1 && j < 2 ? 2 : i > 1 ? 1 : 0), 1, 5)]); } } }
+  // lit panes in two pairs and a single, each 26 wide overall (opening 18 x 29, sill at 44), and two short bare peg rails at 56
+  for (const x of [28, 58, 110, 160, 190]) fl.push(...windowAt(img, x, yb - 44 - 29, { mode: 'lit' }));
+  for (const [x, n] of [[84, 4], [138, 3]]) { box(img, x, yb - 64, n * 6 + 4, 8, WD, 3, { hi: 1 }); for (let k = 0; k < n; k++) { const px = x + 3 + k * 6; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { if ((i === 0 || i === 3) && (j === 0 || j === 3)) continue; img.px(px + i, yb - 63 + j, WD[cl(3 + (i > 1 && j < 2 ? 2 : i > 1 ? 1 : 0), 1, 5)]); } } }
   // the long table: 176 at 36 over the floor, trestle ends, a stretcher; and the bench in front at 20, shorter and set in
   const tx = 28, tw = 176, ty = yb - 36;
   for (const x of [tx + 10, tx + 94, tx + tw - 22]) for (let j = ty + 4; j < yb; j++) { const sp = Math.floor((j - ty) / 11); img.px(x - sp, j, WD[2]); img.px(x - sp + 1, j, WD[3]); img.px(x - sp + 2, j, WD[3]); img.px(x - sp + 3, j, WD[4]); img.px(x + 8 + sp, j, WD[2]); img.px(x + 9 + sp, j, WD[3]); img.px(x + 10 + sp, j, WD[4]); }
@@ -92,5 +91,5 @@ export const ITEMS = [
   lg('lg_flagstaff', 'The Parade Ground flagstaff: stone socket, 7 px mast, cross-tree, dull red-and-slate colours (lowest edge 151) and a halyard to a cleat at 40', 'floor', flagstaff),
   lg('lg_parade_gate', 'The parade gate: a rusticated wall with a 79 x 108 passage (segmental head), no portcullis, a lit guard-room window and two barred slits (flames)', 'floor', paradeGate),
   lg('lg_bell_frame', 'The curfew bell frame: a stone bell-cote arch with a headstock beam, a bronze bell (clapper at 88) and a rope tail ending at 92', 'floor', bellFrame),
-  lg('lg_mess_hall', 'The great mess hall: lime-washed wall, dado, three lit panes, two peg rails and a 176 long mess table at 36 with bench, mugs, plates and loaves (flames)', 'floor', messHall),
+  lg('lg_mess_hall', 'The great mess hall: lime-washed wall, dado, five lit panes in two pairs and a single, two peg rails and a 176 long mess table at 36 with bench, mugs, plates and loaves (flames)', 'floor', messHall),
 ];

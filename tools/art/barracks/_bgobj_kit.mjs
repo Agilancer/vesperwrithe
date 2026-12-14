@@ -10,8 +10,8 @@ export const cl = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const at = (R, i) => R[cl(Math.round(i), 0, R.length - 1)];
 export const hash = (x, y = 0, s = 0) => H0(Math.floor(x), Math.floor(y), s);
 export const St = E.stone, Dp = E.deep, Ir = E.iron, Wd = E.wood, Bk = E.bark, Ea = E.earth, Sk = E.sky, Cd = E.cloud, Mo = E.moon, Fl = E.flame, Hl = E.hall, Br = E.bronze, Mi = E.mist,
-  Lm = Z.gambeson, Dl = Z.ragB, Rg = Z.rag, Ru = Z.rust, Dt = Z.dirt, Tb = Z.tabard, Hs = Z.hose, Bn = Z.bone, Gc = E.grass;
-const WH = new Map(); for (const R of [St, Dp, Ir, Wd, Bk, Ea, Sk, Cd, Mo, Fl, Hl, Br, Mi, Lm, Dl, Rg, Ru, Dt, Tb, Hs, Bn, Gc]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
+  Lm = Z.gambeson, FB = Z.fleshB, Dl = Z.fleshC, Rg = Z.rag, Ru = Z.rust, Dt = Z.dirt, Tb = Z.tabard, Hs = Z.hose, Bn = Z.bone, Gc = E.grass, RB = Z.ragB;
+const WH = new Map(); for (const R of [St, Dp, Ir, Wd, Bk, Ea, Sk, Cd, Mo, Fl, Hl, Br, Mi, Lm, FB, Dl, Rg, Ru, Dt, Tb, Hs, Bn, Gc]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
 export const lit = (c, d) => { const w = WH.get(c); return w ? at(w[0], w[1] + d) : c; };
 
 // a canvas whose writes may wrap left-right (parallax strips); `doors` / `wins` record what was cut (for measuring)
@@ -34,38 +34,38 @@ export const PANE = Dp[1];       // the dark of a window pane, a shed's open fro
 // the signature stone: stretcher-and-header bond, courses 8 high, stretchers 16 x 8 and headers 8 x 8 alternating, bevelled (light top and right, dark joint left and under),
 // three close slate values. A course is counted up from `ref`; alternate courses shift 12 so headers sit over stretchers.
 export function ashlar(T, x0, y0, x1, y1, o = {}) {
-  const sd = o.seed ?? 1, ref = o.ref ?? y1, F = o.fam ?? St, b = o.base ?? 4, P = 24;
-  for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / 8), ry = d - row * 8, off = (row & 1) * 12 + Math.floor(hash(row, 5, sd) * 3) * 0;
+  const sd = o.seed ?? 1, ref = o.ref ?? y1, F = o.fam ?? St, b = 5, P = 24;
+  for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / 8), ry = d - row * 8, off = (row & 1) * 12;
     for (let x = x0; x < x1; x++) { const s = x - (o.ox ?? x0) + off + 960, k = Math.floor(s / P), r = s - k * P, hd = r >= 16, lx = hd ? r - 16 : r, bw = hd ? 8 : 16, id = k * 2 + (hd ? 1 : 0), hv = hash(id, row, sd);
       let c;
-      if (ry === 0 || lx === 0) c = at(F, b - 2);
-      else { let t = b + (hv < 0.2 ? -1 : hv > 0.82 ? 1 : 0); if (ry === 7 || lx === bw - 1) t += 1; if (hv > 0.94 && lx > 3 && lx < 6 && ry > 2 && ry < 5) t -= 1; c = at(F, t); }
+      if (ry === 0 || lx === 0) c = F[3];
+      else { let t = b + (hv < 0.12 ? -1 : hv > 0.9 ? 1 : 0); if (ry === 7 || lx === bw - 1) t = Math.min(t + 1, b + 1); c = F[t]; }
       T.px(x, y, c); } } }
 // lime-wash over stone: dusk beige in two tones, stain streaks, flaked patches (4+ wide) that show the slate stone under it, a stone plinth `pl` high with a ragged top edge
 export function lime(T, x0, y0, x1, y1, o = {}) {
-  const sd = o.seed ?? 1, pl = o.pl ?? 14, ref = o.ref ?? y1;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = 2; const hs = Math.floor((y - y0) / 14), n = vnoise(x / 3, hs * 0.9, sd + 11);
-    if (x >= x1 - 3) t = 2.8; else if (n > 0.8 && ((x - x0) % 40) < 22) t = 1.6; T.px(x, y, at(Lm, t)); }
-  for (let x = x0 + 5; x < x1 - 6; x += 7) { const n = hash(x, 4, sd), L = 8 + Math.floor(n * 18); if (hash(x, 5, sd) > 0.5) T.rect(x, y0 + 6, 2, L, Lm[1]); }
+  const sd = o.seed ?? 1, pl = o.pl ?? 14, ref = o.ref ?? y1, L = [FB[2], FB[3], Bn[2]];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) T.px(x, y, x >= x1 - 3 ? L[2] : L[1]);
+  for (let y = y0 + 3; y < y1 - pl; y += 4) { let x = x0 + Math.floor(hash(y, 1, sd) * 14); while (x < x1 - 6) { const len = 10 + Math.floor(hash(x, y, sd + 3) * 18), tone = hash(y, x, sd + 5) > 0.5 ? L[2] : L[0]; if (hash(x, y, sd + 6) > 0.45) for (let j = 0; j < 2; j++) for (let i = 0; i < len && x + i < x1 - 3; i++) T.px(x + i, y + j, tone); x += len + 4 + Math.floor(hash(x, y, sd + 7) * 12); } }
+  for (let x = x0 + 5; x < x1 - 6; x += 7) { const n = hash(x, 4, sd), L2 = 8 + Math.floor(n * 18); if (hash(x, 5, sd) > 0.5) T.rect(x, y0 + 6, 2, L2, L[0]); }
   for (let x = x0; x < x1; x++) { const top = ref - pl - (hash(x >> 2, 2, sd) > 0.5 ? 0 : 2) - (hash(x >> 4, 9, sd) > 0.75 ? 2 : 0); for (let y = Math.max(y0, top); y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / 7), ry = d - row * 7, lx = (x + (row & 1) * 9 + 400) % 18, hv = hash(Math.floor((x + (row & 1) * 9 + 400) / 18), row, sd + 2);
-      T.px(x, y, (ry === 0 || lx === 0) ? St[2] : at(St, 3.5 + (hv > 0.8 ? 1 : hv < 0.2 ? -1 : 0))); } }
+      T.px(x, y, (ry === 0 || lx === 0) ? St[3] : St[hv > 0.85 ? 5 : 4]); } }
   const nf = Math.floor((x1 - x0) / 40); for (let i = 0; i < nf; i++) { const fx = x0 + 6 + Math.floor(hash(i, 1, sd + 8) * (x1 - x0 - 24)), fy = ref - pl - 4 - Math.floor(hash(i, 2, sd + 8) * 16), fw = 6 + Math.floor(hash(i, 3, sd + 8) * 8), fh = 4 + Math.floor(hash(i, 4, sd + 8) * 3);
-    if (fy > y0 + 4 && hash(i, 7, sd) > 0.3) T.rect(fx, fy, fw, fh, (xx, yy) => (xx === fx + fw - 1 || yy === fy + fh - 1) ? St[2] : at(St, 3.4)); } }
+    if (fy > y0 + 4 && hash(i, 7, sd) > 0.3) T.rect(fx, fy, fw, fh, (xx, yy) => (xx === fx + fw - 1 || yy === fy + fh - 1) ? St[3] : St[4]); } }
 // deal boarding: upright boards 8 wide in pale scrubbed deal, a rail at 32 and a kick board 10 high, nail pairs in 2 x 2 groups
 export function deal(T, x0, y0, x1, y1, o = {}) {
   const sd = o.seed ?? 1, ref = o.ref ?? y1, rail = o.rail ?? 32, kick = o.kick ?? 10;
-  for (let y = y0; y < y1; y++) { const d = ref - 1 - y; for (let x = x0; x < x1; x++) { const s = x - x0, k = Math.floor(s / 8), lx = s - k * 8, hv = hash(k, 0, sd); let t = 2 + (hv < 0.25 ? -1 : hv > 0.75 ? 0.6 : 0);
-    if (lx === 0) t = 0; else if (lx === 7) t += 0.7; else if (lx === 3 && hash(k, Math.floor(d / 22), sd + 3) > 0.78) t -= 0.8;
-    if (d < kick) { t = 1.2 + (hv > 0.5 ? 0.6 : 0); if (d === kick - 1) t = 2.6; if (d === 0 || (x - x0 + (Math.floor(d / 5)) * 7) % 22 === 0) t = 0.4; }
-    if (rail >= 0 && d >= rail && d < rail + 4) { t = d === rail + 3 ? 3 : d === rail ? 0.6 : 2.2; }
+  for (let y = y0; y < y1; y++) { const d = ref - 1 - y; for (let x = x0; x < x1; x++) { const s = x - x0, k = Math.floor(s / 8), lx = s - k * 8, hv = hash(k, 0, sd); let t = 3 + (hv < 0.3 ? -1 : hv > 0.7 ? 1 : 0);
+    if (lx === 0) t = 1; else if (lx === 7) t = Math.min(4, t + 1); else if (lx === 3 && hash(k, Math.floor(d / 22), sd + 3) > 0.78) t -= 1;
+    if (d < kick) { t = 2 + (hv > 0.5 ? 0.6 : 0); if (d === kick - 1) t = 3.6; if (d === 0 || (x - x0 + (Math.floor(d / 5)) * 7) % 22 === 0) t = 1; }
+    if (rail >= 0 && d >= rail && d < rail + 4) { t = d === rail + 3 ? 4 : d === rail ? 1 : 3; }
     T.px(x, y, at(Dl, t)); } }
   if (rail >= 0) for (let x = x0 + 4; x < x1 - 6; x += 8) { const c = at(Dl, 0.4); T.rect(x, ref - rail - 3, 2, 2, c); } }
 // brick cookhouse wall: courses 5, bricks 12, running bond, three warm earth tones, pale lime mortar
 export function brickw(T, x0, y0, x1, y1, o = {}) {
-  const sd = o.seed ?? 1, ref = o.ref ?? y1, F = o.fam ?? Ea, b = o.base ?? 4, bw = o.bw ?? 12;
+  const sd = o.seed ?? 1, ref = o.ref ?? y1, F = o.fam ?? Lm, b = o.base ?? 3, bw = o.bw ?? 12;
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / 5), ry = d - row * 5, off = (row & 1) * (bw >> 1), rb = hash(row, 5, sd);
     for (let x = x0; x < x1; x++) { const s = x - x0 + off + 600, k = Math.floor(s / bw), lx = s - k * bw, hv = hash(k, row, sd); let c;
-      if (ry === 0 || lx === 0) c = Lm[1]; else { let t = b + (hv < 0.2 ? -1 : hv > 0.85 ? 1 : 0) + (rb > 0.8 ? -0.6 : 0); if (vnoise(x / 5, y / 30, sd + 3) > 0.76) t -= 1; if (ry === 4) t += 0.4; c = at(F, t); }
+      if (ry === 0 || lx === 0) c = Bn[1]; else { let t = b + (hv < 0.2 ? -1 : hv > 0.85 ? 1 : 0); if (ry === 4) t = Math.min(4, t + 1); c = at(F, t); }
       T.px(x, y, c); } } }
 // drill-yard rubble: rough grey stones of unequal size, mortar dark, long pale through-stones every third course
 export function rubble(T, x0, y0, x1, y1, o = {}) {
@@ -79,8 +79,8 @@ export function rubble(T, x0, y0, x1, y1, o = {}) {
 export function gateblocks(T, x0, y0, x1, y1, o = {}) {
   const sd = o.seed ?? 1, ref = o.ref ?? y1;
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / 16), ry = d - row * 16, off = (row & 1) * 8;
-    for (let x = x0; x < x1; x++) { const s = x - x0 + off + 800, k = Math.floor(s / 16), lx = s - k * 16, hv = hash(k, row, sd); let t = 3.6 + (hv < 0.2 ? -0.8 : hv > 0.8 ? 0.8 : 0), c;
-      if (ry === 0 || lx === 0) c = St[1]; else if (ry === 1 || lx === 1) c = at(St, 2.4); else if (ry === 15 || lx === 15) c = at(St, t + 1.2); else if (ry === 14 || lx === 14) c = at(St, t + 0.4); else c = at(St, t);
+    for (let x = x0; x < x1; x++) { const s = x - x0 + off + 800, k = Math.floor(s / 16), lx = s - k * 16, hv = hash(k, row, sd); let c;
+      if (ry === 0 || lx === 0) c = St[2]; else if (ry === 1 || lx === 1) c = St[3]; else if (ry === 15 || lx === 15 || ry === 14 || lx === 14) c = St[6]; else c = St[hv > 0.88 ? 5 : 4];
       T.px(x, y, c); } } }
 // timber planking laid across (bunk-room, shed fronts), boards 6 high with butt joints
 export function planks(T, x0, y0, x1, y1, o = {}) {
@@ -104,8 +104,8 @@ export function gable(T, x0, x1, yb, ga, paintFn, o = {}) { const cx = (x0 + x1)
 // a stepped parapet block: a few plain blocks of coping (not a toy fort): n blocks of `w` x `h`, gaps `g`
 export function blocksTop(T, x0, x1, y, o = {}) { const w = o.w ?? 18, g = o.g ?? 12, h = o.h ?? 10; for (let x = x0 + 4; x + w <= x1 - 2; x += w + g) { T.rect(x, y - h, w, h, (xx, yy) => yy === y - h ? St[5] : xx === x + w - 1 ? St[5] : xx === x ? St[3] : St[4]); } }
 // a chimney stack: brick or stone, tapering 2, two bands, a cap that overhangs 2
-export function stack(T, cx, y, w, h, o = {}) { const sd = o.seed ?? 1, F = o.fam ?? Ea, x0 = Math.round(cx - w / 2);
-  for (let j = 0; j < h; j++) { const yy = y - 1 - j; for (let i = 0; i < w; i++) { const d = j, row = Math.floor(d / 5), ry = d - row * 5, lx = (i + (row & 1) * 5) % 10; let c = (ry === 0 || lx === 0) ? Lm[1] : at(F, 3.6 + (hash(Math.floor((i + (row & 1) * 5) / 10), row, sd) > 0.8 ? 0.8 : 0) + (i >= w - 2 ? 0.6 : 0)); T.px(x0 + i, yy, c); } }
+export function stack(T, cx, y, w, h, o = {}) { const sd = o.seed ?? 1, F = o.fam ?? Lm, x0 = Math.round(cx - w / 2);
+  for (let j = 0; j < h; j++) { const yy = y - 1 - j; for (let i = 0; i < w; i++) { const d = j, row = Math.floor(d / 5), ry = d - row * 5, lx = (i + (row & 1) * 5) % 10; let c = (ry === 0 || lx === 0) ? Bn[1] : at(F, 3 + (hash(Math.floor((i + (row & 1) * 5) / 10), row, sd) > 0.8 ? 1 : 0) + (i >= w - 2 ? 1 : 0)); T.px(x0 + i, yy, c); } }
   for (const k of [Math.round(h * 0.45), h - 7]) if (k > 4) T.rect(x0 - 1, y - 1 - k, w + 2, 3, (x, yy) => yy === y - 1 - k ? St[5] : St[3]);
   T.rect(x0 - 2, y - h - 3, w + 4, 3, (x, yy) => yy === y - h - 3 ? St[5] : St[3]); }
 // a stone ridge cap for gables and ridge stacks

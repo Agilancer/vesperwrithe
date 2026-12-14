@@ -13,7 +13,7 @@ export const PART_A = [
   // 1. THE signature wall: Flemish stretcher-and-header, 16 x 8 stretchers with 8 x 8 headers between them, each course stepped half a period so a header sits over a stretcher's middle
   { k: 'bk_stone_flemish', title: 'Scrubbed slate stone, stretchers and headers alternating', kind: 'wall', paint() {
     const S = 256, im = mkI(S, SLATE, 0), rows = Array.from({ length: 32 }, (_, r) => ({ h: 8, w: [...Array(10).fill([16, 8]).flat(), 16], off: (r % 2) * 12 + (r % 8 === 5 ? 0 : 0) }));
-    lay(im, 0, rows, (r, n, x, w, y, h) => { const hd = w === 8, b = hd ? 2 : 2, hh = hash(r, n, 11); return [SLATE, hd ? (hh < 0.35 ? 3 : 2) : bt(hh, b, 0.1, 0.8), { m: 0, cut: hh > 0.93 ? 3 : 0, cutR: hash(n, r, 3) < 0.5, f: (i, j) => (!hd && hash(r, n, 15) < 0.5 && j === 4 && i > 3 && i < 10 ? -1 : 0) }]; });
+    lay(im, 0, rows, (r, n, x, w, y, h) => { const hd = w === 8, b = hd ? 2 : 2, hh = hash(r, n, 11); return [SLATE, hd ? 3 : bt(hh, 3, 0.1, 0.9), { m: 0, cut: hh > 0.93 ? 3 : 0, cutR: hash(n, r, 3) < 0.5, f: (i, j) => (!hd && hash(r, n, 15) < 0.5 && j === 4 && i > 3 && i < 10 ? -1 : 0) }]; });
     return im;
   } },
   // 2. English bond: a course of all stretchers (16 long), a course of all headers (8 square), with a lime-washed band across the middle chipped to the stone
@@ -28,7 +28,7 @@ export const PART_A = [
   { k: 'bk_officers_chipped', title: "Officers' lime-wash chipped back to stone", kind: 'wall', paint() {
     const S = 128, im = mkI(S, SLATE, 0), rows = courses(S, 16, 8, [24, 16, 28, 20, 12, 24], (r) => Math.floor(hash(r, 3, 41) * 30), 41);
     lay(im, 0, rows, stoneBlock(2, 43));
-    wash(im, S, null, [...scatter(S, 70, 47, 118, 36, 6, 20, 8), ...scatter(S, 8, 48, 50, 90, 3, 7, 4)], { b: 2, seed: 3, strokes: 6, ghost: true, st: [[14, 30, 14], [100, 52, 12]], crack: [[60, 8, 18]] });
+    wash(im, S, null, [...scatter(S, 70, 47, 118, 36, 6, 20, 8), ...scatter(S, 8, 48, 50, 90, 3, 7, 4)], { b: 2, seed: 3, strokes: 22, ghost: true, st: [[14, 30, 14], [100, 52, 12]], crack: [[60, 8, 18]] });
     return im;
   } },
   // 4. a scrubbed lime-wash panel with a quoin column down its east end: stones long (30) and short (20) alternate, 16 high, bevelled, the lime showing beside the short ones
@@ -58,7 +58,7 @@ export const PART_A = [
   // 7. a mess hall: fielded panels (24 x 44, a raised field in a 4 px frame) under a dado rail 8 deep over a skirting board, lime-wash above scrubbed bare of marks
   { k: 'bk_mess_dado', title: 'Mess-hall lime-wash over a panelled dado', kind: 'wall', paint() {
     const S = 128, im = mkI(S, SLATE, 2);
-    wash(im, S, (x, y) => y < 62, [], { b: 2, seed: 9, strokes: 12, st: [[20, 6, 12], [90, 8, 10]], crack: [[70, 20, 12]] });
+    wash(im, S, (x, y) => y < 62, [], { b: 2, seed: 9, strokes: 24, st: [[20, 6, 12], [90, 8, 10]], crack: [[70, 20, 12]] });
     plank(im, 0, 60, S, 8, OLDDEAL, 4, { vert: false, seed: 92 });
     for (let k = 0; k < 4; k++) { const x = k * 32;
       for (let j = 0; j < 52; j++) for (let i = 0; i < 32; i++) P(im, x + i, 68 + j, idx(DEAL, i === 0 ? 1 : i === 31 ? 4 : j === 0 ? 2 : j === 51 ? 1 : 3));
@@ -71,7 +71,7 @@ export const PART_A = [
   // 8. a cookhouse: brick in plain stretcher bond, 16 x 8, each course half a brick along; the face tones from one earth family, a lime-grey mortar
   { k: 'bk_brick_stretcher', title: 'Cookhouse brick in stretcher bond', kind: 'wall', paint() {
     const S = 64, im = mkI(S, BRICK, 0), rows = Array.from({ length: 8 }, (_, r) => ({ h: 8, w: [16, 16, 16, 16], off: (r % 2) * 8 }));
-    lay(im, 0, rows, (r, n, x, w, y, h) => [BRICK, bt(hash(r, n, 101), 3, 0.25, 0.8), { M: LIME, mt: 2, rim: 1, low: 1, e: 0 }]);
+    lay(im, 0, rows, (r, n, x, w, y, h) => [BRICK, bt(hash(r, n, 101), 2, 0.2, 0.85), { M: LIME, mt: 2, rim: 1, low: 1, e: 0 }]);
     return im;
   } },
 ];

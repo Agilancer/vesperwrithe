@@ -5,7 +5,7 @@ import * as K from './_bgobj_kit.mjs';
 import { mix, bayer } from '../px.mjs';
 export * from './_bgobj_kit.mjs';
 export { K };
-const { Cv, at, cl, hash, lit, Dp, St, Ir, Cd, Sk, Mo, Mi, Lm, Dl, Ea, Bk, Wd, Ru, Dt, Gc, Tb, Hs, Rg, Bn, Br, vnoise, ember } = K;
+const { FB, Cv, at, cl, hash, lit, Dp, St, Ir, Cd, Sk, Mo, Mi, Lm, Dl, Ea, Bk, Wd, Ru, Dt, Gc, Tb, Hs, Rg, Bn, Br, vnoise, ember } = K;
 export const W = 512;
 export const Tx = (h) => new Cv(W, h, true);
 
@@ -27,7 +27,7 @@ export function cloud(T, y, thick, seed = 3, R = Cd) { for (let x = 0; x < W; x+
 export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.1; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, o.seed ?? 4, y >> 3) * 0.8), s = Math.floor(v + bayer(x, y) * 0.9); if (s > 0) T.px(x, y, lit(c, s)); } } }
 
 // ---- depth: fog a painted layer toward a tone, snapping to the master ramps -------------------------------------------------------------------------------------
-const SET = []; for (const R of [Dp, Ir, St, Cd, Sk, Mi, Lm.slice(0, 3), Dl, Ea, Bk, Wd]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);
+const SET = []; for (const R of [Dp, Ir, St, Cd, Sk, Mi, Lm.slice(0, 4), FB.slice(1, 4), Bn.slice(1, 3), Dl, Ea, Bk, Wd]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);
 const NN = new Map(); const nearest = (c) => { let r = NN.get(c); if (r) return r; const R = c & 255, G = (c >> 8) & 255, B = (c >> 16) & 255; let best = 1e9; r = c; for (const [cc, a, b, d] of SET) { const e = (a - R) ** 2 + (b - G) ** 2 + (d - B) ** 2; if (e < best) { best = e; r = cc; } } NN.set(c, r); return r; };
 export function fog(T, t, target = Cd[2]) { const cache = new Map(); for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; let r = cache.get(c); if (r === undefined) { r = nearest(mix(c, target, t) | 0xff000000); cache.set(c, r); } T.px(x, y, r); } }
 export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>> 24) T.d[i] = B.d[i]; }

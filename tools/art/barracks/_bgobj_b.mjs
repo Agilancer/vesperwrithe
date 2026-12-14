@@ -51,7 +51,7 @@ export const drillShed = item('bk_drill_shed', 'open drill shed with tie-beam tr
 // 17: the target butts: three turf-and-timber banks of different width and height on a stepped timber frame, muted bone and slate rings (no red), a plank walkway step
 export const butts = item('bk_target_butts', 'target butt bank', 308, 118, (T, W, H) => { const yb = H;
   for (const [x0, w, h, sd] of [[16, 62, 62, 1], [112, 72, 70, 2], [226, 56, 54, 3]]) {
-    for (let y = yb - h; y < yb; y++) { const q = (y - (yb - h)) / h, ins = Math.round((1 - q) * 5); for (let x = x0 + ins; x < x0 + w - ins; x++) { const n = hash(x >> 2, y >> 2, sd), lx = x - x0; T.px(x, y, y < yb - h + 4 ? Gc[3 + (n > 0.6 ? 0 : 0)] : q > 0.82 ? Dt[2] : lx < 4 ? Gc[1] : lx > w - 7 ? Gc[3] : Gc[2 + (n > 0.78 ? 1 : 0)]); } }
+    for (let y = yb - h; y < yb; y++) { const q = (y - (yb - h)) / h, ins = Math.round((1 - q) * 5); for (let x = x0 + ins; x < x0 + w - ins; x++) { const n = hash(x >> 2, y >> 2, sd), lx = x - x0; T.px(x, y, y < yb - h + 4 ? Dt[3] : q > 0.82 ? Dt[1] : lx < 4 ? Dt[2] : lx > w - 7 ? Dt[4] : Dt[3 - (n > 0.78 ? 1 : 0)]); } }
     const fx = x0 + (w >> 1) - 20, fy = yb - h + 10; T.rect(fx, fy, 40, h - 14, (x, y) => (x === fx || y === fy) ? Dl[3] : (x === fx + 39 || y === yb - 5) ? Dl[0] : (x - fx) % 8 === 4 ? Dl[1] : Dl[2]); for (const [r, c] of [[16, Bn[1]], [11, St[4]], [6, Bn[2]], [2, St[2]]]) T.ellipse(fx + 20, fy + 20, r, r, c);
     post(T, x0 - 4, yb - h - 8, yb, 6); post(T, x0 + w - 2, yb - h - 8, yb, 6); T.rect(x0 - 4, yb - h - 10, w + 8, 4, (x, y) => y === yb - h - 10 ? Dl[3] : Dl[1]); T.rect(x0 + 6, yb - 7, w - 12, 3, Dl[3]); } });
 

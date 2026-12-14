@@ -61,7 +61,7 @@ const tinLantern = () => mk(20, 50, (img) => {
   for (let j = 0; j < 4; j++) for (let x = 10 - (1 + j); x < 10 + 1 + j; x++) img.px(x, 18 + j, HM[j === 0 ? 5 : x > 10 ? 4 : 3]);
   for (let x = 4; x < 17; x++) img.px(x, 22, HM[x > 10 ? 4 : 2]);
   for (let j = 23; j < 40; j++) for (let x = 5; x < 16; x++) { const u = (x - 5) / 10; img.px(x, j, HM[cl(3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0), 0, 5)]); }
-  for (const y of [25, 30, 35]) for (const x of [7, 11]) { img.px(x, y, DP[0]); img.px(x + 1, y, DP[0]); img.px(x, y + 1, DP[0]); img.px(x + 1, y + 1, y === 30 && x === 7 ? FL[1] : DP[0]); }
+  for (const y of [25, 30, 35]) for (const x of [7, 11]) { img.px(x, y, DP[0]); img.px(x + 1, y, DP[0]); img.px(x, y + 1, DP[0]); img.px(x + 1, y + 1, y === 30 && x === 7 ? E.gold[2] : DP[0]); }
   for (let x = 4; x < 17; x++) { img.px(x, 40, HM[x > 10 ? 4 : 2]); img.px(x, 41, HM[1]); }
   return [[10, 33]]; });
 

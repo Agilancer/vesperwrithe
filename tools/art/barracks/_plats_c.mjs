@@ -44,7 +44,7 @@ export function partC() {
   // 6. a worn stone step: a tread 5 thick with a rounded nose and a pale dip worn in the middle of each tile, over a brick riser in running bond
   K.push(mk('bkp_stone_step_run', 'Worn stone tread over a brick riser', 22, OLS, (img, n, W, T) => {
     slab(img, n, [5, 4, 4, 3, 2], S, (x, y) => (y === 0 && x % 16 > 3 && x % 16 < 12 ? 0 : 0) + (y > 0 && y < 4 && x % 16 > 4 && x % 16 < 11 ? 1 : 0) + (x % 16 === 15 && y > 0 && y < 4 ? -1 : 0));
-    fillR(img, 0, W, 5, [0], S); masonry(img, W, 6, 22, { R: BR, b: 3, bond: 'run', ch: 8, M: MORT, mt: 2, seed: 58 });
+    fillR(img, 0, W, 5, [0], S); masonry(img, W, 6, 22, { R: BR, b: 3, bond: 'run', ch: 8, M: L, mt: 2, seed: 58 });
   }));
   // 7. rain butts in a row, one a tile: a lid of planks 4 thick, staves in vertical lines, two iron hoops, the belly bulging a pixel at each end of the run
   K.push(mk('bkp_water_butt_lid', 'Rain butts: plank lids over hooped staves', 30, OLW, (img, n, W, T) => {

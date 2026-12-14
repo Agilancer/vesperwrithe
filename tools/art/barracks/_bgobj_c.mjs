@@ -60,7 +60,7 @@ export const arcade = item('bk_drill_arcade', 'drill-yard arcade, three open arc
   for (const [cx, w] of [[74, 66], [166, 64], [260, 68]]) { const rise = 12, R = (w * w / 4 + rise * rise) / (2 * rise), spring = yb - 82, cyc = spring - rise + R, x0 = cx - w / 2;
     for (let x = x0; x < x0 + w; x++) { const dx = x + 0.5 - cx, top = Math.round(cyc - Math.sqrt(R * R - dx * dx)); for (let y = top; y < yb; y++) { const q = y - top < 4 ? 2 : (y - top < 7 ? 1 : 0); T.px(x, y, 0); } }
     const B = new K.Cv(T.w, T.h); ashlar(B, x0, yt, x0 + w, yb, { seed: 171 + cx, ref: yb, base: 2.8, ox: x0 + 5 });
-    for (let x = x0; x < x0 + w; x++) { const dx = x + 0.5 - cx, top = Math.round(cyc - Math.sqrt(R * R - dx * dx)); for (let y = top; y < yb; y++) { let c = B.get(x, y); T.px(x, y, y - top < 3 ? Dp[1] : c); } }
+    for (let x = x0; x < x0 + w; x++) { const dx = x + 0.5 - cx, top = Math.round(cyc - Math.sqrt(R * R - dx * dx)); for (let y = top; y < yb; y++) { T.px(x, y, y - top < 4 ? Dp[1] : Dp[2]); } }
     for (let x = x0 - 1; x <= x0 + w; x++) { const dx = x + 0.5 - cx, top = Math.round(cyc - Math.sqrt(Math.max(0, R * R - dx * dx))) - 1; if (Math.abs(dx) <= w / 2 + 0.6) { T.px(x, top, St[5]); T.px(x, top - 1, St[4]); } }
     for (const ix of [x0 - 4, x0 + w]) T.rect(ix, spring - 4, 4, 5, (x, y) => y === spring - 4 ? St[5] : St[2]); for (let y = spring; y < yb; y++) { T.px(x0 - 1, y, St[2]); T.px(x0 + w, y, St[5]); } }
   K.footing(T, 10, 338, yb); });

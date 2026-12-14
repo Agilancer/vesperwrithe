@@ -2,6 +2,7 @@
 // OUTSIDE the jambs, 26 x 34 windows (shut, half open, or a dim lit pane with a 2 x 2 ember), and the helpers the set pieces share. Builds on the scenery kit.
 // Every piece returns { img, flames }. Warmth is never baked.
 export * from './_scenery_kit.mjs';
+import { E } from './_scenery_kit.mjs';
 import { mk, box, cylV, bar, rod, ashlar, boards, stoneBox, H, idx, cl, ST, DP, WD, I, LM, BN, TB, HM, RP, GL, FL, WT } from './_scenery_kit.mjs';
 export const lg = (k, title, at, paint) => ({ k, title, at, paint });
 export const DOORS = [];
@@ -32,13 +33,13 @@ export function doorFrame(img, x, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 
   return { x, y, w, h }; }
 // a window: surround 4 wide, lintel 5, sill 4; opening 26 x 34 (o.w, o.h). mode: 'dim' a dark pane with bars; 'lit' the same with a 2 x 2 ember (returns its flame point);
 // 'closed' two shuttered leaves; 'half' left leaf folded open beside the frame (adds 12 to the left), right pane dim. (x, y) the opening's top left. returns [flame] or []
-export function windowAt(img, x, y, o = {}) { const w = o.w ?? 26, h = o.h ?? 34, mode = o.mode || 'dim', fl = [];
+export function windowAt(img, x, y, o = {}) { const w = o.w ?? 18, h = o.h ?? 29, mode = o.mode || 'dim', fl = [];
   for (let j = -5; j < 0; j++) for (let i = -4; i < w + 4; i++) img.px(x + i, y + j, j === -5 ? ST[5] : j === -1 ? ST[1] : ST[3 + ((i + 40) % 15 === 0 ? -1 : 0)]);
   for (let j = 0; j < h; j++) { for (let i = 1; i <= 4; i++) { img.px(x - i, y + j, i === 4 ? ST[2] : i === 1 ? ST[2] : ST[3]); img.px(x + w - 1 + i, y + j, i === 4 ? ST[4] : i === 1 ? ST[3] : ST[4]); } }
   for (let j = 0; j < 4; j++) for (let i = -6; i < w + 6; i++) img.px(x + i, y + h + j, j === 0 ? ST[5] : j === 3 ? ST[1] : ST[3 + (i > w ? 1 : 0)]);
   if (mode === 'closed') { for (const [lx, lw] of [[0, w >> 1], [w >> 1, w - (w >> 1)]]) { boards(img, x + lx, y, lw, h, { vert: true, bw: lw > 12 ? 6 : 6, seed: 11 + lx, b: 3, rimR: false }); bar(img, x + lx, y + 6, lw, 2, 3); bar(img, x + lx, y + h - 9, lw, 2, 3); } for (let j = 0; j < h; j++) img.px(x + (w >> 1), j + y, WD[0]); }
   else { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const bar1 = i === (w >> 1) || j === (h >> 1) - 2; img.px(x + i, y + j, j < 2 ? DP[0] : bar1 ? I[2] : i - j > w - 10 && i - j < w - 7 ? GL[1] : GL[0]); }
-    if (mode === 'lit') { const ex = x + (w >> 1) + 2, ey = y + h - 12; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) img.px(ex + i, ey + j, j ? FL[0] : FL[1]); fl.push([ex + 1, ey + 3]); }
+    if (mode === 'lit') { const ex = x + (w >> 1) + 2, ey = y + h - 12; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) img.px(ex + i, ey + j, j ? E.gold[1] : E.gold[2]); fl.push([ex + 1, ey + 3]); }
     if (mode === 'half') { boards(img, x - 16, y - 1, 11, h + 2, { vert: true, bw: 4, seed: 3, b: 3, rimR: false }); bar(img, x - 16, y + 5, 11, 2, 3); bar(img, x - 16, y + h - 8, 11, 2, 3); } }
   return fl; }
 // a chalked digit 5 wide x 9 tall in 2 px strokes, on any surface: d 1..4

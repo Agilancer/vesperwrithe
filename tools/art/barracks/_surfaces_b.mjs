@@ -6,7 +6,7 @@ export const PART_B = [
   // 9. brick in Flemish bond (stretcher 16, header 8, alternating, each course a half period along), dressed with slate quoins on the east end and a string course of stone across it
   { k: 'bk_brick_dressed', title: 'Brick in Flemish bond with slate quoins and a string course', kind: 'wall', paint() {
     const S = 128, im = mkI(S, BRICK, 0), rows = Array.from({ length: 16 }, (_, r) => ({ h: 8, w: [...Array(5).fill([16, 8]).flat(), 8], off: (r % 2) * 12 }));
-    lay(im, 0, rows, (r, n, x, w) => [BRICK, bt(hash(r, n, 111), 3, 0.2, 0.82), { M: LIME, mt: 2, e: 0 }]);
+    lay(im, 0, rows, (r, n, x, w) => [BRICK, bt(hash(r, n, 111), 2, 0.2, 0.85), { M: LIME, mt: 2, e: 0 }]);
     for (let k = 0; k < 16; k++) { if (k === 8) continue; const long = k % 2 === 0, w = long ? 28 : 16; blk(im, 100 + (28 - w), k * 8, w, 8, SLATE, bt(hash(k, 3, 113), 2, 0.25, 0.8), {}); }
     let x = -8; for (const w of fit(S + 8, [32, 28, 36], 6)) { blk(im, x, 64, w, 8, SLATE, 3, { rim: 1 }); x += w; }
     return im;
@@ -28,7 +28,7 @@ export const PART_B = [
   // 11. parade-gate blocks: big dressed blocks 32 x 16 in running bond, each with a flat 3 px margin and a raised pecked face (lit top and east, shaded west and foot)
   { k: 'bk_gate_rusticated', title: 'Parade-gate blocks with flat margins and raised faces', kind: 'wall', paint() {
     const S = 128, im = mkI(S, SLATE, 0);
-    for (let r = 0; r < 8; r++) for (let n = 0; n < 4; n++) { const x = n * 32 - (r % 2) * 16, y = r * 16, b = bt(hash(r, n, 131), 2, 0.25, 0.8);
+    for (let r = 0; r < 8; r++) for (let n = 0; n < 4; n++) { const x = n * 32 - (r % 2) * 16, y = r * 16, b = bt(hash(r, n, 131), 3, 0.1, 0.9);
       for (let j = 0; j < 16; j++) for (let i = 0; i < 32; i++) { let t, ring = i < 4 || j < 4 || i > 28 || j > 11;
         if (i === 0 || j === 15) t = 0; else if (ring) t = b - 1 + (j === 1 ? 2 : 0) + (i === 31 ? 1 : 0) - (j === 14 ? 1 : 0);
         else { t = b + (j === 4 ? 1 : 0) + (i === 28 ? 1 : 0) + (j === 11 ? -1 : 0) + (i === 4 ? -1 : 0); const pk = hash(i >> 1, j >> 1, 132 + r * 5 + n); if (pk < 0.06 && i > 5 && i < 27 && j > 5 && j < 10) t -= 1; }
@@ -59,7 +59,7 @@ export const PART_B = [
   { k: 'bk_slate_hung', title: 'Slate-hung wall in flat courses', kind: 'wall', paint() {
     const S = 64, im = mkI(S, SLT, 2);
     for (let r = 0; r < 8; r++) { const off = (r % 2) * 6, ws = fit(S - 4, [12], 1); let x = -off; for (let n = 0; n < 6; n++) { const w = n === 5 ? 64 - 60 + 8 : 12, hh = hash(r, n, 161);
-      for (let j = 0; j < 8; j++) for (let i = 0; i < 12; i++) { let t = bt(hh, 2, 0.12, 0.92); if (j < 2) t -= 1; if (j === 7) t = 4; if (i === 0) t -= 1; if (i === 11 && j < 7) t += 1; if (j === 7 && i === 0) t = 1; P(im, x + i, r * 8 + j, idx(SLT, t)); }
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 12; i++) { let t = bt(hh, 2, 0.12, 0.92); if (j < 2) t -= 1; if (j === 7) t = 3; if (i === 0) t -= 1; if (i === 11 && j < 7) t += 1; if (j === 7 && i === 0) t = 1; P(im, x + i, r * 8 + j, idx(SLT, t)); }
       x += 12; } }
     return im;
   } },

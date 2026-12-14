@@ -1,12 +1,12 @@
 // Barracks parallax, part A (opaque layers 1..9): the far barrack block, the parade ground with its flagstaff, the stable range, the officers' row, the curtain wall and parade gate, the mess hall front,
 // the cookhouse stack, the stair-gallery barrack, the moon over the roofs. Every wall is ONE material family; bays differ in width, doors in kind, rhythm is broken; far lights are dim embers.
 import * as P from './_parallax_kit.mjs';
-const { K, W, strip, bl, pdoor, pwin, glow, smoke, ground, cloud, haze, at, hash, pn, fb, lit, Dp, St, Ir, Cd, Sk, Dl, Lm, Ea, Dt, Rg, Tb, Hs, Bn, Ru } = P;
+const { FB, K, W, strip, bl, pdoor, pwin, glow, smoke, ground, cloud, haze, at, hash, pn, fb, lit, Dp, St, Ir, Cd, Sk, Dl, Lm, Ea, Dt, Rg, Tb, Hs, Bn, Ru } = P;
 
 // 1: a far two-storey barrack block: shuttered windows in uneven runs, a taller stair tower breaking the rhythm, one lit pane in six, a low annex of boards at the right
 export const blockFar = strip(240, { top: 0.9, bot: 4.2, moon: [452, 40, 8], stars: 34, clouds: [[104, 18, 4]] }, { t: 0.42 }, (B, H) => { const yb = H - 6;
-  bl(B, 6, 322, yb, { st: [86, 80], seed: 1, stacks: [[70, 18, 30], [214, 18, 34]], doors: [[56, 'lintel', 40, true], [190, 'timber']], wins: [[104, 0, 'bars'], [148, 0, 'shut'], [246, 0, 'shut'], [288, 0, 'shut'],
-    [26, 1, 'shut'], [58, 1, 'half'], [90, 1, 'shut'], [140, 1, 'pane', true], [172, 1, 'shut'], [244, 1, 'half'], [282, 1, 'shut']] });
+  bl(B, 6, 322, yb, { st: [86, 80], seed: 1, stacks: [[70, 18, 30], [214, 18, 34]], doors: [[56, 'lintel', 40, true], [176, 'timber']], wins: [[100, 0, 'bars'], [134, 0, 'shut'], [232, 0, 'half'], [292, 0, 'slit'],
+    [24, 1, 'shut'], [52, 1, 'half'], [118, 1, 'shut'], [146, 1, 'pane', true], [214, 1, 'shut'], [250, 1, 'shut'], [296, 1, 'half']] });
   const t = bl(B, 322, 402, yb, { st: [86, 80, 26], seed: 3, doors: [[362, 'arch', 40, true]], wins: [[362, 1, 'shut']] }); bl(B, 402, 500, yb, { st: [70], seed: 5, mat: 'deal', top: 'eave', doors: [[440, 'timber']], wins: [[478, 0, 'shut']] }); ground(B, 6); });
 
 // 2: the parade ground at dusk: a long rubble drill-yard wall behind, a flagstaff with colours, a sentry box, chalk lines broken across the gravel
@@ -23,17 +23,17 @@ export const stableRange = strip(196, { top: 1.0, bot: 4.2, moon: [462, 36, 8], 
   for (const [a, b] of [[76, 100], [146, 198]]) { B.rect(a, yb - 30, b - a, 3, Dl[3]); K.post(B, a, yb - 32, yb, 3); K.post(B, b - 3, yb - 32, yb, 3); } ground(B, 5, { seed: 4 }); });
 
 // 4: an officers' row: four lime-washed houses of unequal width and height, each a door beside a window (or a pair), chipped to stone at the plinth, ridge stacks between
-export const officersRow = strip(224, { top: 0.9, bot: 4.2, moon: [74, 38, 8], stars: 26, clouds: [[110, 16, 8]] }, { t: 0.5 }, (B, H) => { const yb = H - 6;
+export const officersRow = strip(224, { top: 0.9, bot: 4.2, moon: [74, 38, 8], stars: 26, clouds: [[110, 16, 8]] }, { t: 0.3, target: FB[3] }, (B, H) => { const yb = H - 6;
   bl(B, 4, 128, yb, { st: [86, 78], seed: 21, mat: 'lime', stacks: [[40, 16, 28]], doors: [[34, 'relieve', 40, true]], wins: [[78, 0, 'pane'], [106, 0, 'shut'], [34, 1, 'pane'], [78, 1, 'shut', true], [106, 1, 'pane']] });
   bl(B, 134, 226, yb, { st: [88], seed: 22, mat: 'lime', top: 'gable', ga: 36, doors: [[210, 'lintel', 38]], wins: [[160, 0, 'pane'], [186, 0, 'shut']], stacks: [[150, 14, 22]] });
   bl(B, 232, 380, yb, { st: [86, 80], seed: 23, mat: 'lime', stacks: [[262, 16, 26], [350, 16, 30]], doors: [[300, 'quoin', 40, true]], wins: [[256, 0, 'shut'], [340, 0, 'pane'], [256, 1, 'pane'], [300, 1, 'shut'], [340, 1, 'half']] });
   bl(B, 386, 506, yb, { st: [84, 76], seed: 24, mat: 'lime', doors: [[420, 'lintel', 40, true]], wins: [[460, 0, 'pane'], [486, 0, 'shut'], [420, 1, 'shut'], [460, 1, 'pane'], [486, 1, 'pane']] }); ground(B, 6, { seed: 6 }); });
 
 // 5: the curtain wall and the parade gate, far: big rusticated blocks, a segmental gateway 96 x 70 with no portcullis, a lit guard-room pane over it, slit lights, a few plain coping blocks
-export const curtainGate = strip(214, { top: 0.9, bot: 4.1, moon: [430, 34, 8], stars: 30 }, { t: 0.3, target: Cd[3] }, (B, H) => { const yb = H - 6;
+export const curtainGate = strip(214, { top: 0.9, bot: 4.1, moon: [430, 34, 8], stars: 30 }, { t: 0.18, target: Cd[3] }, (B, H) => { const yb = H - 6;
   K.gateblocks(B, 0, 512, yb - 118, yb, { seed: 31, ref: yb }); K.coping(B, -4, 516, yb - 124, 6); K.blocksTop(B, 0, 130, yb - 124, { w: 18, g: 30, h: 8 }); K.blocksTop(B, 300, 512, yb - 124, { w: 18, g: 34, h: 8 });
   K.door(B, 200, yb, { kind: 'arch', w: 96, h: 70, jw: 12, rise: 11, ringT: 11 }); K.win(B, 200, yb - 132 + 12, { w: 24, h: 32, kind: 'pane' }); glow(B, 193, yb - 132 + 12 + 22);
-  for (const x of [60, 112, 300, 380, 470]) K.win(B, x, yb - 94, { kind: 'slit', h: 30 }); K.gateblocks(B, 400, yb - 124 - 30, 436, yb - 124, { seed: 33, ref: yb - 124 }); K.coping(B, 397, 439, yb - 124 - 35, 5); K.win(B, 418, yb - 124 - 24, { kind: 'slit', h: 20 }); ground(B, 6, { seed: 7 }); });
+  for (const x of [46, 118, 142, 322, 404, 438, 480]) K.win(B, x, yb - 94 - (x % 3) * 3, { kind: 'slit', h: 30 }); K.gateblocks(B, 400, yb - 124 - 30, 436, yb - 124, { seed: 33, ref: yb - 124 }); K.coping(B, 397, 439, yb - 124 - 35, 5); K.win(B, 418, yb - 124 - 24, { kind: 'slit', h: 20 }); ground(B, 6, { seed: 7 }); });
 
 // 6: the mess hall front: long panes under one eave (three of them dim-lit), a double door, a cookhouse annex with a tall brick stack, a second lower hall to the left
 export const messFront = strip(210, { top: 1.0, bot: 4.2, moon: [86, 40, 8], stars: 28, clouds: [[100, 16, 3]] }, { t: 0.4 }, (B, H) => { const yb = H - 6;

@@ -6,6 +6,7 @@ import { Img, outline, idx, hash, cylTone, E, Z, block } from '../deco/_brush.mj
 export { Img, idx, hash, cylTone, E, Z };
 export const ST = E.stone, DP = E.deep, WD = E.wood, BK = E.bark, EA = E.earth, I = E.iron, FL = E.flame, GR = E.grass, CL = E.cloud, WT = E.water, GL = E.glass,
   LM = Z.gambeson, BN = Z.bone, TB = Z.tabard, HM = Z.helm, RG = Z.ragB, RP = Z.rag, HY = Z.fleshC, HL = E.hall, DT = Z.dirt, LT = Z.boot;
+export const GD = E.gold;
 export const OL = DP[0];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -92,7 +93,7 @@ export function lantern(img, cx, y, o = {}) { const w = o.w ?? 9, h = o.h ?? 16,
   img.px(cx, y - 1, I[4]); img.px(cx - 1, y - 1, I[3]); img.px(cx, y - 2, I[3]);
   for (let j = y + 6; j < y + h - 2; j++) for (let x = x0; x <= x1; x++) { const edge = x === x0 || x === x1; img.px(x, j, edge ? I[x === x1 ? 4 : 2] : GL[0]); }
   for (let x = x0; x <= x1; x++) { img.px(x, y + h - 2, I[x > cx ? 4 : 2]); img.px(x, y + h - 1, I[1]); }
-  const ey = y + Math.round(h / 2) + 1; img.px(cx - 1, ey, FL[1]); img.px(cx, ey, FL[1]); img.px(cx - 1, ey + 1, FL[0]); img.px(cx, ey + 1, FL[0]);
+  const ey = y + Math.round(h / 2) + 1; img.px(cx - 1, ey, GD[2]); img.px(cx, ey, GD[2]); img.px(cx - 1, ey + 1, GD[1]); img.px(cx, ey + 1, GD[1]);
   return [cx, ey + 2]; }
 // a plain iron cresset: an open iron bowl (no ribs) on a stem; cx centre, y top of the bowl; foot at y + h. returns the flame point
 export function cresset(img, cx, y, h = 40) { for (let j = 0; j < 5; j++) { const hw = 6 - Math.round(j * 0.9), x0 = cx - hw, x1 = cx + hw; for (let x = x0; x < x1; x++) img.px(x, y + 4 + j - 4, I[cl((j === 0 ? 4 : 3) + (x > cx + 1 ? 1 : x < cx - 2 ? -1 : 0), 0, 5)]); }

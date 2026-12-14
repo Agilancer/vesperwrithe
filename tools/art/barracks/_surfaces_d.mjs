@@ -47,8 +47,8 @@ export const PART_D = [
   // 29. the barrel-vaulted guardroom ceiling: long ashlar courses 8 high with joints running in step (the vault's courses), a rib 12 wide every 64 banded with a dark joint line
   { k: 'bk_ceil_vault', title: 'Barrel-vaulted guardroom stone with ribs', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, SLATE, 0), rows = courses(S, 16, 8, [32, 32], (r) => (r % 2) * 16, 61);
-    lay(im, 0, rows, (r, n) => [SLATE, bt(hash(r, n, 62), 1, 0.2, 0.85) + (hash(n, r, 63) < 0.1 ? 1 : 0), { rim: 0, low: 1, e: 0 }]);
-    for (const rx of [0, 64]) for (let y = 0; y < S; y++) for (let i = 0; i < 12; i++) P(im, rx + 10 + i, y, idx(SLATE, i === 0 ? 0 : i === 11 ? 0 : (y % 10 === 9 ? 1 : i === 10 ? 3 : i === 1 ? 2 : 2)));
+    lay(im, 0, rows, (r, n) => [SLATE, bt(hash(r, n, 62), 2, 0.2, 0.85), { rim: 1, low: 1, e: 0 }]);
+    for (const rx of [0, 64]) for (let y = 0; y < S; y++) for (let i = 0; i < 12; i++) P(im, rx + 10 + i, y, idx(SLATE, i === 0 ? 0 : i === 11 ? 0 : (y % 10 === 9 ? 2 : i === 10 ? 5 : i === 1 ? 4 : 3)));
     for (let j = 0; j < S; j++) for (const rx of [0, 64]) P(im, rx + 20, j, idx(SLATE, 3));
     return im;
   } },
@@ -82,10 +82,10 @@ export const PART_D = [
   } },
   // 33. a tower stair with no newel: a straight flight, narrow chamfered nosings (4 high, lit), risers of long ashlar 12 high, the whole dimmer (inside the tower)
   { k: 'bk_stair_tower', title: 'Straight tower stair of chamfered stone treads', kind: 'stair', paint() {
-    const S = 64, im = mkI(S, SLATE, 2);
+    const S = 64, im = mkI(S, SLATE, 3);
     for (let r = 0; r < 4; r++) { const y0 = r * 16;
-      for (let j = 0; j < 4; j++) for (let x = 0; x < S; x++) P(im, x, y0 + j, idx(SLATE, j === 0 ? 5 : j === 1 ? 4 : j === 2 ? 3 : 0));
-      blk(im, -(r * 10) % 40, y0 + 4, 40, 12, SLATE, 2, { rim: 0, low: 1, e: 0 }); blk(im, 40 - (r * 10) % 40, y0 + 4, 40, 12, SLATE, 2, { rim: 0, low: 1, e: 0 }); blk(im, 80 - (r * 10) % 40, y0 + 4, 40, 12, SLATE, 2, { rim: 0, low: 1, e: 0 });
+      for (let j = 0; j < 4; j++) for (let x = 0; x < S; x++) P(im, x, y0 + j, idx(SLATE, j === 0 ? 6 : j === 1 ? 5 : j === 2 ? 4 : 0));
+      blk(im, -(r * 10) % 40, y0 + 4, 40, 12, SLATE, 3, { rim: 1, low: 1, e: 0 }); blk(im, 40 - (r * 10) % 40, y0 + 4, 40, 12, SLATE, 3, { rim: 0, low: 1, e: 0 }); blk(im, 80 - (r * 10) % 40, y0 + 4, 40, 12, SLATE, 3, { rim: 0, low: 1, e: 0 });
       for (let x = 0; x < S; x++) if (hash(x >> 3, r, 101) < 0.3) P(im, x, y0 + 4, idx(SLATE, 1)); }
     return im;
   } },

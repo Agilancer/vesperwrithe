@@ -39,7 +39,7 @@ export function partB() {
   // 6. a hay-loft floor: loose boards on joists whose ends show 8 deep, and straw wisps hanging from the gaps, blunt-ended
   K.push(mk('bkp_hay_loft_floor', 'Loft boards on joist ends with straw hanging through', 24, OLW, (img, n, W, T) => {
     boardsH(img, 0, W, 0, 5, D, 3, { bh: 5, seed: 38, dt: true });
-    T((x0) => { for (const dx of [0, 8]) rc(img, x0 + dx, 5, 7, 8, (i, j) => idx(O, j === 0 ? 4 : i === 6 ? 4 : i === 0 || j === 7 ? 1 : 3)); for (const [dx, len, w] of [[3, 8, 2], [11, 6, 2], [7, 10, 2]]) for (let j = 0; j < len; j++) for (let i = 0; i < w; i++) img.px(x0 + dx + i + (j > len - 3 ? 1 : 0), 13 + j, idx(STR, i === w - 1 ? 3 : 2)); });
+    T((x0) => { for (const dx of [0, 8]) rc(img, x0 + dx, 5, 7, 8, (i, j) => idx(O, j === 0 ? 4 : i === 6 ? 4 : i === 0 || j === 7 ? 1 : 3)); rc(img, x0, 13, 16, 3, (i, j) => idx(STR, j === 0 ? 3 : (i + j) % 5 === 0 ? 1 : 2)); for (let i = 0; i < 16; i += 2) rc(img, x0 + i, 16, 2, 1 + (hash(i, x0, 91) < 0.5 ? 0 : 1), idx(STR, 2)); });
   }));
   // 7. an eave: a deal fascia, a drip board, and an iron half-round gutter hung on a strap every 16 (lit lip, dark trough, round belly)
   K.push(mk('bkp_eave_ledge', 'Eave fascia with an iron gutter on strap hangers', 19, OLW, (img, n, W, T) => {

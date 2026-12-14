@@ -80,13 +80,13 @@ const barrackFront = () => mk(228, 198, (img) => {
   box(img, 0, 90, 228, 6, ST, 4, { hi: 1 }); for (let i = 0; i < 228; i++) { img.px(i, 90, ST[5]); img.px(i, 95, ST[1]); } for (let i = 20; i < 228; i += 33) for (let j = 91; j < 95; j++) img.px(i, j, ST[2]);
   // ground storey: the door (72 x 42), a window pair, a barred slit
   doorFrame(img, 36, yb - 8 + 8, { jw: 7, lh: 10 });
-  fl.push(...windowAt(img, 114, yb - 44 - 34, { mode: 'closed' })); fl.push(...windowAt(img, 150, yb - 44 - 34, { mode: 'lit' }));
+  fl.push(...windowAt(img, 114, yb - 44 - 29, { mode: 'closed' })); fl.push(...windowAt(img, 148, yb - 44 - 29, { mode: 'lit' }));
   for (let j = 0; j < 28; j++) for (let i = 0; i < 7; i++) img.px(198 + i, 120 + j, i === 0 || j === 0 ? DP[0] : DP[1]); bar(img, 197, 129, 9, 1, 3); bar(img, 197, 139, 9, 1, 3); for (let i = -1; i < 8; i++) img.px(198 + i, 119, ST[5]); for (let j = 0; j < 28; j++) { img.px(197, 120 + j, ST[2]); img.px(205, 120 + j, ST[4]); }
   // lantern bracket between the door and the windows: lamp's lowest edge at 90 over the floor
   box(img, 92, 70, 4, 28, I, 3, { hi: 1 }); rod(img, 96, 74, 104, 74, I, 3, 2); rod(img, 96, 90, 103, 76, I, 3, 1);
   fl.push(lantern(img, 103, 78, { w: 10, h: 17 }));
   // upper storey: five windows, uneven; the storey floor is the stringcourse top (y 96): sill at 40 over it
-  for (const [x, m] of [[14, 'closed'], [54, 'lit'], [100, 'dim'], [132, 'closed'], [176, 'lit']]) fl.push(...windowAt(img, x, 96 - 40 - 34 - 0, { mode: m }));
+  for (const [x, m] of [[14, 'closed'], [54, 'lit'], [100, 'dim'], [132, 'closed'], [176, 'lit']]) fl.push(...windowAt(img, x, 96 - 40 - 29, { mode: m }));
   // a lead downpipe and hopper at the right end
   box(img, 212, 20, 9, 8, I, 3, { hi: 2 }); cylV(img, 214, 28, 5, 60, I, 3); for (const y of [34, 60]) bar(img, 212, y, 9, 2, 4);
   return fl; });
