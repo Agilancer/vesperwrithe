@@ -1,2 +1,34 @@
-// Cinder composed-room mocks for arealib/mock.mjs: stub.
-export const SCENES = [];
+// Hand-composed Cinder Quarter scenes (render: node tools/art/arealib/mock.mjs cinder out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+// Workshop doorways are ~72 px openings; Straker stands before one in smelter_hall_front, forge_bay, coal_wagon_yard and stove_lane. Signs, lamps and hoods hang at 90 px or more above the floor.
+export const SCENES = [
+  { name: 'smelter_hall_front', wall: 'ci_clinker_english', floor: 'ci_coaldust_flags', par: [{ k: 'par_smelter_row' }],
+    bg: [{ k: 'ci_smelter_hall', x: 330 }],
+    plats: [{ k: 'cip_brick_coping', run: 3, x: 20, y: 232 }, { k: 'cip_slag_ledge', run: 3, x: 576, y: 232 }],
+    props: [{ k: 'sc_f_swage_block', x: 440 }, { k: 'sc_f_barrel', x: 395 }, { k: 'sc_f_quench_tub', x: 120 }, { k: 'sc_f_coal_sacks', x: 60 }],
+    hero: { x: 497 } },
+  { name: 'casting_floor', wall: 'ci_firebrick_lining', floor: 'ci_iron_floor_plates', ceil: 'ci_ceil_iron_purlins', par: [{ k: 'par_casting_shed' }],
+    bg: [{ k: 'ci_founders_shed', x: 190 }],
+    plats: [{ k: 'cip_girder_deck', run: 4, x: 520, y: 232 }, { k: 'cip_crucible_shelf', run: 3, x: 40, y: 216 }],
+    props: [{ k: 'lg_casting_floor', x: 330, group: 'large' }, { k: 'sc_f_crucible_stand', x: 590 }, { k: 'sc_f_barrels_two', x: 90 }, { k: 'sc_c_ladle_rail', x: 400, y: 0 }],
+    hero: { x: 258 } },
+  { name: 'forge_bay', wall: 'ci_halfbrick_slits', floor: 'ci_brick_on_edge', par: [{ k: 'par_bellows_houses' }],
+    bg: [{ k: 'ci_smithy_front', x: 160 }],
+    plats: [{ k: 'cip_corbel_shelf', run: 3, x: 300, y: 232 }, { k: 'cip_furnace_hood', run: 3, x: 500, y: 232 }],
+    props: [{ k: 'sc_f_swage_block', x: 300 }, { k: 'sc_f_trough', x: 400 }, { k: 'sc_f_barrel', x: 40 }, { k: 'sc_w_flue_hood', x: 120, lift: 96 }, { k: 'sc_f_small_furnace', x: 560 }],
+    hero: { x: 226 } },
+  { name: 'coal_wagon_yard', wall: 'ci_sheet_iron', floor: 'ci_coke_breeze', par: [{ k: 'par_coal_yard' }],
+    bg: [{ k: 'ci_coal_merchant', x: 470 }, { k: 'ci_coal_wagon', x: 150 }],
+    plats: [{ k: 'cip_shed_roof', run: 3, x: 300, y: 232 }, { k: 'cip_coal_heap', run: 3, x: 40, y: 248 }],
+    props: [{ k: 'sc_f_coal_heap', x: 240 }, { k: 'sc_f_barrel', x: 570 }, { k: 'sc_f_swage_block', x: 440 }],
+    hero: { x: 372 } },
+  { name: 'stove_lane', wall: 'ci_soot_fans', floor: 'ci_slag_setts', par: [{ k: 'par_stack_bases' }],
+    bg: [{ k: 'ci_great_stack', x: 90 }, { k: 'ci_bellows_house', x: 400 }],
+    plats: [{ k: 'cip_eave_board', run: 3, x: 220, y: 232 }, { k: 'cip_lean_to_sheet', run: 3, x: 140, y: 248 }],
+    props: [{ k: 'lg_stove_lane', x: 590, group: 'large' }, { k: 'sc_f_trough', x: 250 }, { k: 'sc_f_barrel', x: 300 }, { k: 'sc_f_swage_block', x: 330 }],
+    hero: { x: 445 } },
+  { name: 'furnace_alley_night', dark: true, wall: 'ci_charred_planks', floor: 'ci_clinker_bed', par: [{ k: 'par_smoke_bands' }],
+    bg: [{ k: 'ci_loft_workshop', x: 230 }, { k: 'ci_bolthole_front', x: 500 }],
+    plats: [{ k: 'cip_lean_to_sheet', run: 3, x: 30, y: 248 }],
+    props: [{ k: 'sc_f_lamp_post', x: 360 }, { k: 'sc_f_tar_barrel', x: 120 }, { k: 'sc_w_furnace_mouth', x: 600, lift: 8 }, { k: 'sc_f_crate_stack', x: 305 }],
+    hero: { x: 420 } },
+];
