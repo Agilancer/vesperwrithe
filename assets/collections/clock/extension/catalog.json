@@ -1,0 +1,3522 @@
+{
+ "area": "clock",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "ratchet-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "ratchet-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "ratchet-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-dentil-l",
+    "m": "ratchet-dentil-m",
+    "c": "ratchet-dentil-c",
+    "a": "ratchet-dentil-a",
+    "r": "ratchet-dentil-r",
+    "s": "ratchet-dentil-s",
+    "l2": "ratchet-dentil-l2",
+    "r2": "ratchet-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-truss-l",
+    "m": "ratchet-truss-m",
+    "c": "ratchet-truss-c",
+    "a": "ratchet-truss-a",
+    "r": "ratchet-truss-r",
+    "s": "ratchet-truss-s",
+    "l2": "ratchet-truss-l2",
+    "r2": "ratchet-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-keystone-l",
+    "m": "ratchet-keystone-m",
+    "c": "ratchet-keystone-c",
+    "a": "ratchet-keystone-a",
+    "r": "ratchet-keystone-r",
+    "s": "ratchet-keystone-s",
+    "l2": "ratchet-keystone-l2",
+    "r2": "ratchet-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-slatted-l",
+    "m": "ratchet-slatted-m",
+    "c": "ratchet-slatted-c",
+    "a": "ratchet-slatted-a",
+    "r": "ratchet-slatted-r",
+    "s": "ratchet-slatted-s",
+    "l2": "ratchet-slatted-l2",
+    "r2": "ratchet-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-footbridge-l",
+    "m": "ratchet-footbridge-m",
+    "c": "ratchet-footbridge-c",
+    "a": "ratchet-footbridge-a",
+    "r": "ratchet-footbridge-r",
+    "s": "ratchet-footbridge-s",
+    "l2": "ratchet-footbridge-l2",
+    "r2": "ratchet-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-scallop-l",
+    "m": "ratchet-scallop-m",
+    "c": "ratchet-scallop-c",
+    "a": "ratchet-scallop-a",
+    "r": "ratchet-scallop-r",
+    "s": "ratchet-scallop-s",
+    "l2": "ratchet-scallop-l2",
+    "r2": "ratchet-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-staple-l",
+    "m": "ratchet-staple-m",
+    "c": "ratchet-staple-c",
+    "a": "ratchet-staple-a",
+    "r": "ratchet-staple-r",
+    "s": "ratchet-staple-s",
+    "l2": "ratchet-staple-l2",
+    "r2": "ratchet-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-architrave-l",
+    "m": "ratchet-architrave-m",
+    "c": "ratchet-architrave-c",
+    "a": "ratchet-architrave-a",
+    "r": "ratchet-architrave-r",
+    "s": "ratchet-architrave-s",
+    "l2": "ratchet-architrave-l2",
+    "r2": "ratchet-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-rail-l",
+    "m": "ratchet-rail-m",
+    "c": "ratchet-rail-c",
+    "a": "ratchet-rail-a",
+    "r": "ratchet-rail-r",
+    "s": "ratchet-rail-s",
+    "l2": "ratchet-rail-l2",
+    "r2": "ratchet-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-toothless-l",
+    "m": "ratchet-toothless-m",
+    "c": "ratchet-toothless-c",
+    "a": "ratchet-toothless-a",
+    "r": "ratchet-toothless-r",
+    "s": "ratchet-toothless-s",
+    "l2": "ratchet-toothless-l2",
+    "r2": "ratchet-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-corbel-l",
+    "m": "ratchet-corbel-m",
+    "c": "ratchet-corbel-c",
+    "a": "ratchet-corbel-a",
+    "r": "ratchet-corbel-r",
+    "s": "ratchet-corbel-s",
+    "l2": "ratchet-corbel-l2",
+    "r2": "ratchet-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "ratchet-vent-l",
+    "m": "ratchet-vent-m",
+    "c": "ratchet-vent-c",
+    "a": "ratchet-vent-a",
+    "r": "ratchet-vent-r",
+    "s": "ratchet-vent-s",
+    "l2": "ratchet-vent-l2",
+    "r2": "ratchet-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-quarterfoil-l",
+    "m": "ratchet-quarterfoil-m",
+    "c": "ratchet-quarterfoil-c",
+    "a": "ratchet-quarterfoil-a",
+    "r": "ratchet-quarterfoil-r",
+    "s": "ratchet-quarterfoil-s",
+    "l2": "ratchet-quarterfoil-l2",
+    "r2": "ratchet-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-dovetail-l",
+    "m": "ratchet-dovetail-m",
+    "c": "ratchet-dovetail-c",
+    "a": "ratchet-dovetail-a",
+    "r": "ratchet-dovetail-r",
+    "s": "ratchet-dovetail-s",
+    "l2": "ratchet-dovetail-l2",
+    "r2": "ratchet-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-pendant-l",
+    "m": "ratchet-pendant-m",
+    "c": "ratchet-pendant-c",
+    "a": "ratchet-pendant-a",
+    "r": "ratchet-pendant-r",
+    "s": "ratchet-pendant-s",
+    "l2": "ratchet-pendant-l2",
+    "r2": "ratchet-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-coffer-l",
+    "m": "ratchet-coffer-m",
+    "c": "ratchet-coffer-c",
+    "a": "ratchet-coffer-a",
+    "r": "ratchet-coffer-r",
+    "s": "ratchet-coffer-s",
+    "l2": "ratchet-coffer-l2",
+    "r2": "ratchet-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-knot-l",
+    "m": "ratchet-knot-m",
+    "c": "ratchet-knot-c",
+    "a": "ratchet-knot-a",
+    "r": "ratchet-knot-r",
+    "s": "ratchet-knot-s",
+    "l2": "ratchet-knot-l2",
+    "r2": "ratchet-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-beam-l",
+    "m": "ratchet-beam-m",
+    "c": "ratchet-beam-c",
+    "a": "ratchet-beam-a",
+    "r": "ratchet-beam-r",
+    "s": "ratchet-beam-s",
+    "l2": "ratchet-beam-l2",
+    "r2": "ratchet-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-plinth-l",
+    "m": "ratchet-plinth-m",
+    "c": "ratchet-plinth-c",
+    "a": "ratchet-plinth-a",
+    "r": "ratchet-plinth-r",
+    "s": "ratchet-plinth-s",
+    "l2": "ratchet-plinth-l2",
+    "r2": "ratchet-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "ratchet-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "ratchet-collar-l",
+    "m": "ratchet-collar-m",
+    "c": "ratchet-collar-c",
+    "a": "ratchet-collar-a",
+    "r": "ratchet-collar-r",
+    "s": "ratchet-collar-s",
+    "l2": "ratchet-collar-l2",
+    "r2": "ratchet-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "ratchet-link"
+  },
+  {
+   "group": "background",
+   "key": "ratchet-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 267,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "ratchet-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 268,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "ratchet-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 267,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "ratchet-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 268,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "ratchet-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 267,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "ratchet-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-swag",
+   "at": "floor",
+   "w": 100,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-steps",
+   "at": "floor",
+   "w": 104,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-sapling",
+   "at": "floor",
+   "w": 64,
+   "h": 84,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-rag",
+   "at": "ceiling",
+   "w": 44,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-rubble",
+   "at": "floor",
+   "w": 112,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-braces",
+   "at": "floor",
+   "w": 67,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-forks",
+   "at": "floor",
+   "w": 99,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "ratchet-freight",
+   "at": "floor",
+   "w": 87,
+   "h": 51,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-1",
+   "at": "wall",
+   "w": 39,
+   "h": 39
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-2",
+   "at": "wall",
+   "w": 20,
+   "h": 49
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-3",
+   "at": "wall",
+   "w": 29,
+   "h": 54
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-4",
+   "at": "wall",
+   "w": 18,
+   "h": 60
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-5",
+   "at": "wall",
+   "w": 28,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-6",
+   "at": "wall",
+   "w": 38,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-7",
+   "at": "wall",
+   "w": 34,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-8",
+   "at": "wall",
+   "w": 31,
+   "h": 36
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-9",
+   "at": "wall",
+   "w": 29,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-10",
+   "at": "wall",
+   "w": 29,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-11",
+   "at": "wall",
+   "w": 24,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-12",
+   "at": "wall",
+   "w": 31,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-13",
+   "at": "wall",
+   "w": 25,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-14",
+   "at": "wall",
+   "w": 29,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-15",
+   "at": "wall",
+   "w": 24,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-16",
+   "at": "wall",
+   "w": 40,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-17",
+   "at": "wall",
+   "w": 34,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-18",
+   "at": "wall",
+   "w": 38,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-19",
+   "at": "wall",
+   "w": 33,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-20",
+   "at": "wall",
+   "w": 39,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-21",
+   "at": "wall",
+   "w": 20,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "ratchet-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "ratchet-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "ratchet-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "ratchet-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "ratchet-column-3",
+   "at": "floor",
+   "w": 48,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "ratchet-column-4",
+   "at": "floor",
+   "w": 38,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "ratchet-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "ratchet-column-6",
+   "at": "floor",
+   "w": 38,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "ratchet-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "ratchet-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "ratchet-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "ratchet-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "ratchet-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "ratchet-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "ratchet-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "ratchet-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-ridge-near": {
+    "x": 0,
+    "y": 269,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-colonnade-near": {
+    "x": 513,
+    "y": 269,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-upperworks-near": {
+    "x": 1026,
+    "y": 269,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-spans-near": {
+    "x": 0,
+    "y": 494,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-clerestory-near": {
+    "x": 513,
+    "y": 494,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rampart-near": {
+    "x": 1026,
+    "y": 494,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-orchard-near": {
+    "x": 0,
+    "y": 719,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-overhang-near": {
+    "x": 513,
+    "y": 719,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-procession-near": {
+    "x": 1026,
+    "y": 719,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-skyline-ruin-near": {
+    "x": 0,
+    "y": 944,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-basket-bond": {
+    "x": 761,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-broken-course": {
+    "x": 890,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-check-inlay": {
+    "x": 1019,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarry-split": {
+    "x": 1148,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-tongue-groove": {
+    "x": 1277,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-hooked-slate": {
+    "x": 1406,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-fan-brick": {
+    "x": 1535,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-square-coffer": {
+    "x": 1664,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-fishbone": {
+    "x": 1793,
+    "y": 944,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rib-vault": {
+    "x": 0,
+    "y": 1169,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-tesserae": {
+    "x": 129,
+    "y": 1169,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-boss-plate": {
+    "x": 258,
+    "y": 1169,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rope-lath": {
+    "x": 387,
+    "y": 1169,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-fluted-facing": {
+    "x": 516,
+    "y": 1169,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-chip-bed": {
+    "x": 645,
+    "y": 1169,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-seal-course": {
+    "x": 774,
+    "y": 1169,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-link": {
+    "x": 1990,
+    "y": 1348,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-l": {
+    "x": 457,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-m": {
+    "x": 474,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-c": {
+    "x": 491,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-a": {
+    "x": 508,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-r": {
+    "x": 525,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-s": {
+    "x": 542,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-l2": {
+    "x": 559,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dentil-r2": {
+    "x": 576,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-l": {
+    "x": 593,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-m": {
+    "x": 610,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-c": {
+    "x": 627,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-a": {
+    "x": 644,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-r": {
+    "x": 661,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-s": {
+    "x": 678,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-l2": {
+    "x": 695,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-truss-r2": {
+    "x": 712,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-l": {
+    "x": 729,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-m": {
+    "x": 746,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-c": {
+    "x": 763,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-a": {
+    "x": 780,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-r": {
+    "x": 797,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-s": {
+    "x": 814,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-l2": {
+    "x": 831,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-keystone-r2": {
+    "x": 848,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-l": {
+    "x": 865,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-m": {
+    "x": 882,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-c": {
+    "x": 899,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-a": {
+    "x": 916,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-r": {
+    "x": 933,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-s": {
+    "x": 950,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-l2": {
+    "x": 967,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-slatted-r2": {
+    "x": 984,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-l": {
+    "x": 1001,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-m": {
+    "x": 1018,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-c": {
+    "x": 1035,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-a": {
+    "x": 1052,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-r": {
+    "x": 1069,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-s": {
+    "x": 1086,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-l2": {
+    "x": 1103,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-footbridge-r2": {
+    "x": 1120,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-l": {
+    "x": 1137,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-m": {
+    "x": 1154,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-c": {
+    "x": 1171,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-a": {
+    "x": 1188,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-r": {
+    "x": 1205,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-s": {
+    "x": 1222,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-l2": {
+    "x": 1239,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-scallop-r2": {
+    "x": 1256,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-l": {
+    "x": 1273,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-m": {
+    "x": 1290,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-c": {
+    "x": 1307,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-a": {
+    "x": 1324,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-r": {
+    "x": 1341,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-s": {
+    "x": 1358,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-l2": {
+    "x": 1375,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-staple-r2": {
+    "x": 1392,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-l": {
+    "x": 1409,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-m": {
+    "x": 1426,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-c": {
+    "x": 1443,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-a": {
+    "x": 1460,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-r": {
+    "x": 1477,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-s": {
+    "x": 1494,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-l2": {
+    "x": 1511,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-architrave-r2": {
+    "x": 1528,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-l": {
+    "x": 1545,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-m": {
+    "x": 1562,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-c": {
+    "x": 1579,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-a": {
+    "x": 1596,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-r": {
+    "x": 1613,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-s": {
+    "x": 1630,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-l2": {
+    "x": 1647,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-rail-r2": {
+    "x": 1664,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-l": {
+    "x": 1681,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-m": {
+    "x": 1698,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-c": {
+    "x": 1715,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-a": {
+    "x": 1732,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-r": {
+    "x": 1749,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-s": {
+    "x": 1766,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-l2": {
+    "x": 1783,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-toothless-r2": {
+    "x": 1800,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-l": {
+    "x": 1817,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-m": {
+    "x": 1834,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-c": {
+    "x": 1851,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-a": {
+    "x": 1868,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-r": {
+    "x": 1885,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-s": {
+    "x": 1902,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-l2": {
+    "x": 1919,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-corbel-r2": {
+    "x": 1936,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-l": {
+    "x": 1953,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-m": {
+    "x": 1970,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-c": {
+    "x": 1987,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-a": {
+    "x": 2004,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-r": {
+    "x": 2021,
+    "y": 1298,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-s": {
+    "x": 0,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-l2": {
+    "x": 17,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-vent-r2": {
+    "x": 34,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-l": {
+    "x": 51,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-m": {
+    "x": 68,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-c": {
+    "x": 85,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-a": {
+    "x": 102,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-r": {
+    "x": 119,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-s": {
+    "x": 136,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-l2": {
+    "x": 153,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-quarterfoil-r2": {
+    "x": 170,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-l": {
+    "x": 187,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-m": {
+    "x": 204,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-c": {
+    "x": 221,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-a": {
+    "x": 238,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-r": {
+    "x": 255,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-s": {
+    "x": 272,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-l2": {
+    "x": 289,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-dovetail-r2": {
+    "x": 306,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-l": {
+    "x": 323,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-m": {
+    "x": 340,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-c": {
+    "x": 357,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-a": {
+    "x": 374,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-r": {
+    "x": 391,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-s": {
+    "x": 408,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-l2": {
+    "x": 425,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-pendant-r2": {
+    "x": 442,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-l": {
+    "x": 459,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-m": {
+    "x": 476,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-c": {
+    "x": 493,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-a": {
+    "x": 510,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-r": {
+    "x": 527,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-s": {
+    "x": 544,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-l2": {
+    "x": 561,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-coffer-r2": {
+    "x": 578,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-l": {
+    "x": 595,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-m": {
+    "x": 612,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-c": {
+    "x": 629,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-a": {
+    "x": 646,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-r": {
+    "x": 663,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-s": {
+    "x": 680,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-l2": {
+    "x": 697,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-knot-r2": {
+    "x": 714,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-l": {
+    "x": 731,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-m": {
+    "x": 748,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-c": {
+    "x": 765,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-a": {
+    "x": 782,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-r": {
+    "x": 799,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-s": {
+    "x": 816,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-l2": {
+    "x": 833,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-beam-r2": {
+    "x": 850,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-l": {
+    "x": 867,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-m": {
+    "x": 884,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-c": {
+    "x": 901,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-a": {
+    "x": 918,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-r": {
+    "x": 935,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-s": {
+    "x": 952,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-l2": {
+    "x": 969,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-plinth-r2": {
+    "x": 986,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-l": {
+    "x": 1003,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-m": {
+    "x": 1020,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-c": {
+    "x": 1037,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-a": {
+    "x": 1054,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-r": {
+    "x": 1071,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-s": {
+    "x": 1088,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-l2": {
+    "x": 1105,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-collar-r2": {
+    "x": 1122,
+    "y": 1348,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "ratchet-belfry": {
+    "x": 578,
+    "y": 0,
+    "w": 218,
+    "h": 267,
+    "ox": 109,
+    "oy": 267
+   },
+   "ratchet-stepped-bays": {
+    "x": 0,
+    "y": 0,
+    "w": 304,
+    "h": 268,
+    "ox": 152,
+    "oy": 268
+   },
+   "ratchet-triple-court": {
+    "x": 797,
+    "y": 0,
+    "w": 338,
+    "h": 267,
+    "ox": 169,
+    "oy": 267
+   },
+   "ratchet-service-gallery": {
+    "x": 305,
+    "y": 0,
+    "w": 272,
+    "h": 268,
+    "ox": 136,
+    "oy": 268
+   },
+   "ratchet-high-seal": {
+    "x": 1136,
+    "y": 0,
+    "w": 254,
+    "h": 267,
+    "ox": 127,
+    "oy": 267
+   },
+   "ratchet-pier": {
+    "x": 601,
+    "y": 944,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "ratchet-swag": {
+    "x": 1857,
+    "y": 1169,
+    "w": 100,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "ratchet-steps": {
+    "x": 21,
+    "y": 1298,
+    "w": 104,
+    "h": 43,
+    "ox": 52,
+    "oy": 43
+   },
+   "ratchet-sapling": {
+    "x": 1367,
+    "y": 1169,
+    "w": 64,
+    "h": 84,
+    "ox": 32,
+    "oy": 84
+   },
+   "ratchet-drops": {
+    "x": 1204,
+    "y": 1169,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "ratchet-rag": {
+    "x": 1059,
+    "y": 1169,
+    "w": 44,
+    "h": 96,
+    "ox": 22,
+    "oy": 0
+   },
+   "ratchet-rubble": {
+    "x": 229,
+    "y": 1298,
+    "w": 112,
+    "h": 28,
+    "ox": 56,
+    "oy": 28
+   },
+   "ratchet-braces": {
+    "x": 991,
+    "y": 1169,
+    "w": 67,
+    "h": 97,
+    "ox": 33,
+    "oy": 97
+   },
+   "ratchet-forks": {
+    "x": 1104,
+    "y": 1169,
+    "w": 99,
+    "h": 96,
+    "ox": 49,
+    "oy": 96
+   },
+   "ratchet-freight": {
+    "x": 1958,
+    "y": 1169,
+    "w": 87,
+    "h": 51,
+    "ox": 43,
+    "oy": 51
+   },
+   "ratchet-decal-1": {
+    "x": 126,
+    "y": 1298,
+    "w": 39,
+    "h": 39,
+    "ox": 19,
+    "oy": 19
+   },
+   "ratchet-decal-2": {
+    "x": 0,
+    "y": 1298,
+    "w": 20,
+    "h": 49,
+    "ox": 10,
+    "oy": 24
+   },
+   "ratchet-decal-3": {
+    "x": 1827,
+    "y": 1169,
+    "w": 29,
+    "h": 54,
+    "ox": 14,
+    "oy": 27
+   },
+   "ratchet-decal-4": {
+    "x": 1808,
+    "y": 1169,
+    "w": 18,
+    "h": 60,
+    "ox": 9,
+    "oy": 30
+   },
+   "ratchet-decal-5": {
+    "x": 194,
+    "y": 1373,
+    "w": 28,
+    "h": 15,
+    "ox": 14,
+    "oy": 7
+   },
+   "ratchet-decal-6": {
+    "x": 1220,
+    "y": 1348,
+    "w": 38,
+    "h": 23,
+    "ox": 19,
+    "oy": 11
+   },
+   "ratchet-decal-7": {
+    "x": 422,
+    "y": 1298,
+    "w": 34,
+    "h": 25,
+    "ox": 17,
+    "oy": 12
+   },
+   "ratchet-decal-8": {
+    "x": 166,
+    "y": 1298,
+    "w": 31,
+    "h": 36,
+    "ox": 15,
+    "oy": 18
+   },
+   "ratchet-decal-9": {
+    "x": 535,
+    "y": 1373,
+    "w": 29,
+    "h": 14,
+    "ox": 14,
+    "oy": 7
+   },
+   "ratchet-decal-10": {
+    "x": 1392,
+    "y": 1348,
+    "w": 29,
+    "h": 22,
+    "ox": 14,
+    "oy": 11
+   },
+   "ratchet-decal-11": {
+    "x": 1259,
+    "y": 1348,
+    "w": 24,
+    "h": 23,
+    "ox": 12,
+    "oy": 11
+   },
+   "ratchet-decal-12": {
+    "x": 1452,
+    "y": 1348,
+    "w": 31,
+    "h": 21,
+    "ox": 15,
+    "oy": 10
+   },
+   "ratchet-decal-13": {
+    "x": 371,
+    "y": 1298,
+    "w": 25,
+    "h": 26,
+    "ox": 12,
+    "oy": 13
+   },
+   "ratchet-decal-14": {
+    "x": 1422,
+    "y": 1348,
+    "w": 29,
+    "h": 22,
+    "ox": 14,
+    "oy": 11
+   },
+   "ratchet-decal-15": {
+    "x": 397,
+    "y": 1298,
+    "w": 24,
+    "h": 26,
+    "ox": 12,
+    "oy": 13
+   },
+   "ratchet-decal-16": {
+    "x": 1139,
+    "y": 1348,
+    "w": 40,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "ratchet-decal-17": {
+    "x": 1284,
+    "y": 1348,
+    "w": 34,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "ratchet-decal-18": {
+    "x": 1319,
+    "y": 1348,
+    "w": 38,
+    "h": 23,
+    "ox": 19,
+    "oy": 11
+   },
+   "ratchet-decal-19": {
+    "x": 1358,
+    "y": 1348,
+    "w": 33,
+    "h": 23,
+    "ox": 16,
+    "oy": 11
+   },
+   "ratchet-decal-20": {
+    "x": 1180,
+    "y": 1348,
+    "w": 39,
+    "h": 24,
+    "ox": 19,
+    "oy": 12
+   },
+   "ratchet-decal-21": {
+    "x": 223,
+    "y": 1373,
+    "w": 20,
+    "h": 15,
+    "ox": 10,
+    "oy": 7
+   },
+   "ratchet-decal-22": {
+    "x": 1581,
+    "y": 1348,
+    "w": 20,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "ratchet-decal-23": {
+    "x": 342,
+    "y": 1298,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "ratchet-decal-24": {
+    "x": 198,
+    "y": 1298,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "ratchet-trim-1": {
+    "x": 662,
+    "y": 1373,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "ratchet-trim-2": {
+    "x": 565,
+    "y": 1373,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "ratchet-trim-3": {
+    "x": 244,
+    "y": 1373,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "ratchet-trim-4": {
+    "x": 1699,
+    "y": 1348,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "ratchet-trim-5": {
+    "x": 341,
+    "y": 1373,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "ratchet-trim-6": {
+    "x": 0,
+    "y": 1373,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "ratchet-trim-7": {
+    "x": 1796,
+    "y": 1348,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "ratchet-trim-8": {
+    "x": 1602,
+    "y": 1348,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "ratchet-trim-9": {
+    "x": 438,
+    "y": 1373,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "ratchet-trim-10": {
+    "x": 97,
+    "y": 1373,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "ratchet-trim-11": {
+    "x": 1893,
+    "y": 1348,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "ratchet-trim-12": {
+    "x": 1484,
+    "y": 1348,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "ratchet-column-1": {
+    "x": 1318,
+    "y": 1169,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "ratchet-column-2": {
+    "x": 952,
+    "y": 1169,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "ratchet-column-3": {
+    "x": 903,
+    "y": 1169,
+    "w": 48,
+    "h": 116,
+    "ox": 24,
+    "oy": 116
+   },
+   "ratchet-column-4": {
+    "x": 722,
+    "y": 944,
+    "w": 38,
+    "h": 131,
+    "ox": 19,
+    "oy": 131
+   },
+   "ratchet-column-5": {
+    "x": 552,
+    "y": 944,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "ratchet-column-6": {
+    "x": 513,
+    "y": 944,
+    "w": 38,
+    "h": 161,
+    "ox": 19,
+    "oy": 161
+   },
+   "ratchet-light-1": {
+    "x": 1432,
+    "y": 1169,
+    "w": 57,
+    "h": 66,
+    "ox": 28,
+    "oy": 33
+   },
+   "ratchet-light-2": {
+    "x": 1621,
+    "y": 1169,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "ratchet-light-3": {
+    "x": 1490,
+    "y": 1169,
+    "w": 58,
+    "h": 66,
+    "ox": 29,
+    "oy": 33
+   },
+   "ratchet-light-4": {
+    "x": 1678,
+    "y": 1169,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "ratchet-light-5": {
+    "x": 1549,
+    "y": 1169,
+    "w": 71,
+    "h": 66,
+    "ox": 35,
+    "oy": 33
+   },
+   "ratchet-light-6": {
+    "x": 1736,
+    "y": 1169,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
