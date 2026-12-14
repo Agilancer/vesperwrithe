@@ -106,7 +106,7 @@ export const PART_A = [
     for (const [y0, h, ws] of rows) { let x0 = Math.floor(hash(y0, 1, 7) * 20);
       for (const w of ws) { const id = hash(x0, y0, 5);
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i, y = y0 + j; let R = IR, t = 2.5 + (id < 0.3 ? -0.5 : id > 0.7 ? 0.4 : 0);
-          const dep = 2 + Math.floor(hash(x >> 2, y0, 6) * 6), f = (j >= h - dep ? 1 : 0) + (i < 2 + Math.floor(hash(y >> 2, x0, 7) * 3) ? 0.6 : 0) + (F(x, y) > 0.55 ? 1 : 0); if (f >= 1) { R = RU; t = j >= h - dep + 2 || F(x, y) > 0.55 ? 1.6 : 1; } else if (f > 0.5) { R = RU; t = 0.5; }
+          const dep = 2 + Math.floor(hash(x >> 2, y0, 6) * 6), f = (j >= h - dep ? 1 : 0) + (i < 2 + Math.floor(hash(y >> 2, x0, 7) * 3) ? 0.6 : 0); if (f >= 1) { R = RU; t = j >= h - dep + 2 ? 1.6 : 1; } else if (f > 0.5) { R = RU; t = 0.5; }
           if (j === 0) t += R === IR ? 1.1 : 0.8; else if (j === h - 1) t = 0.4; else if (j === h - 2) t -= 0.7; if (i === w - 1) t = R === IR ? 0.7 : 0.4; else if (i === w - 2) t += 0.5; else if (i === 0) t -= 0.4; P(im, x, y, idx(R, t)); }
         for (const yy of [y0 + 4, y0 + h - 6]) for (let x = x0 + 4; x < x0 + w - 3; x += 8) { P(im, x, yy, IR[5]); P(im, x + 1, yy, IR[4]); P(im, x, yy + 1, IR[2]); P(im, x + 1, yy + 1, IR[1]);
           if (hash(x, yy, 9) < 0.6) { const L = 4 + Math.floor(hash(x, yy, 10) * 9); for (let q = 0; q < L; q++) { P(im, x, yy + 2 + q, RU[q < 4 ? 1.4 : 1]); P(im, x + 1, yy + 2 + q, RU[0]); } } }

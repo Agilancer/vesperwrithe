@@ -18,18 +18,19 @@ export const PART_B = [
     const gl = field(8, S, 3, 3); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (gl(x, y) > 0.7 && G(im, x, y) !== DP[0]) lift(im, x, y, 1); // a band of glassy flow across the lumps
     return im;
   } },
-  // 10. sulphur: ashlar blocks of cold stone, the yellow crust gathered only at the joints and along two fissures, needles hanging from its lower edge
-  { k: 'sulphur_crust', title: 'Ashlar with sulphur crust at joints and fissures', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, ST, 1), F2 = field(4, S, 4, 2), F = field(3, S, 6, 5), pts = [];
-    for (let j = 0; j < 4; j++) { const y0 = j * 32; for (let y = 0; y < 32; y++) for (let x = 0; x < S; x++) P(im, x, y0 + y, idx(ST, 1.7 + F2(x, y0 + y) * 0.7 + (y === 0 ? 0.8 : y > 29 ? -0.8 : 0)));
-      for (let x = 0; x < S; x++) { P(im, x, y0 + 31, ST[0]); pts.push([x, y0 + 31 + Math.round(Math.sin(x * 0.1 + j) * 1)]); }
-      for (const xv of [(j * 37) % 64, ((j * 37) % 64) + 64]) for (let y = 0; y < 32; y++) { P(im, xv, y0 + y, ST[0]); P(im, xv + 1, y0 + y, ST[3]); if (y % 2 === 0 || j % 2) pts.push([xv, y0 + y]); } }
-    for (const [sx, sy, dx] of [[20, 0, 0.3], [88, 20, -0.4]]) { let x = sx, y = sy; for (let s = 0; s < 120; s++) { y += 1; x += dx + (hash(s, sx, 3) - 0.5) * 1.2; pts.push([wrap(x, S), wrap(y, S)]); P(im, x, y, ST[0]); } }
-    const grid = new Map(); for (const [x, y] of pts) { const k = ((x >> 3) & 15) + 16 * ((y >> 3) & 15); (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); }
-    const dist = (x, y) => { let m = 99; const gx = x >> 3, gy = y >> 3; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(((gx + a) & 15) + 16 * ((gy + b) & 15)); if (!l) continue; for (const [px, py] of l) { let dx = Math.abs(x - px), dy = Math.abs(y - py); if (dx > 64) dx = S - dx; if (dy > 64) dy = S - dy; const d = Math.hypot(dx, dy); if (d < m) m = d; } } return m; };
-    const h = (x, y) => 3.6 - dist(x, y) + F(x, y) * 1.8;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y); if (v > 0.6) { const up = h(x + 1, y - 1) - v, dn = h(x - 1, y + 1) - v; let t = 0.7 + Math.min(0.5, v * 0.15) + (up < -0.2 ? 0.5 : 0) + (dn < -0.2 ? -0.6 : 0); P(im, x, y, idx(SL, t)); } }
-    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) if (h(x, y) > 0.6 && h(x, y + 1) <= 0.6 && hash(x >> 1, y, 5) < 0.5) { P(im, x, y + 1, SL[2]); if (hash(x, y, 6) < 0.5) P(im, x, y + 2, SL[1]); }
+  // 10. sulphur: ashlar of cold stone whose lower courses and joints are coated in a dull, powdery ochre crust with a pale lit lip and a dark underside; bright yellow only in three small fissure pockets
+  { k: 'sulphur_crust', title: 'Ashlar coated with dull sulphur crust', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, ST, 1), F2 = field(4, S, 4, 2), F = field(3, S, 6, 5);
+    for (let j = 0; j < 4; j++) { const y0 = j * 32;
+      for (let y = 0; y < 32; y++) for (let x = 0; x < S; x++) P(im, x, y0 + y, idx(ST, 1.7 + F2(x, y0 + y) * 0.7 + (y === 0 ? 0.8 : y > 29 ? -0.8 : 0)));
+      for (let x = 0; x < S; x++) P(im, x, y0 + 31, ST[0]);
+      for (const xv of [(j * 37) % 64, ((j * 37) % 64) + 64]) for (let y = 0; y < 32; y++) { P(im, xv, y0 + y, ST[0]); P(im, xv + 1, y0 + y, ST[3]); }
+      const base = [4, 7, 11, 15][j];
+      for (let x = 0; x < S; x++) { const hgt = Math.round(base + F(x, y0) * 3.5 + (hash(x >> 2, j, 3) - 0.5) * 2); for (let k = 0; k < hgt && k < 31; k++) { const y = y0 + 30 - k, top = k === hgt - 1, near = k >= hgt - 3; P(im, x, y, top ? GM[2] : near ? idx(RG, 3.2 + (x % 16 > 12 ? 0.4 : 0)) : idx(RG, 2.2 - (k < 3 ? 0.6 : 0) + (hash(x >> 1, y >> 1, 6) < 0.12 ? 0.5 : 0))); }
+        if (hgt > 1) P(im, x, y0 + 30 - hgt, ST[0]); } // the dark undercut where the crust meets clean stone
+      for (const xv of [(j * 37) % 64, ((j * 37) % 64) + 64]) for (let y = 0; y < 31 - base; y++) if (hash(xv, y + j * 32, 4) < 0.5) { P(im, xv, y0 + y, RG[2]); P(im, xv + 1, y0 + y, RG[1]); } // a thin fur of crust along the joints above
+    }
+    for (const [cx, cy] of [[30, 94], [92, 70], [60, 118]]) blot(im, cx, cy, 5, 3, cx, (x, y, e, dx, dy) => P(im, x, y, e > 0.72 ? DP[0] : dy < 0 && dx > 0 ? SL[3] : SL[2]), 0.2);
     return im;
   } },
   // 11. salt bloom: warm brick; the white gathers along the sills (the lower joints of a few courses) in long bands of changing height, and in two tall blooms low in the wall
@@ -127,16 +128,16 @@ export const PART_B = [
     for (const q of cen) if (hash(q[2], q[3], 19) < 0.07) { let cx = q[0] - 4, cy = q[1] - 6; for (let k = 0; k < 12; k++) { cx += hash(k, q[2], 3) < 0.5 ? 0 : 1; cy++; P(im, cx, cy, DP[0]); } } // a cracked cell
     return im;
   } },
-  // 16. firebrick of the furnace lining: buff brick in stack bond, one great flow of green-brown glaze run down three courses, heat cracks beside it
-  { k: 'firebrick_glaze', title: 'Buff firebrick with one great glaze flow', kind: 'wall', paint() {
+  // 16. firebrick of the furnace lining: buff brick in stack bond, three glaze flows of unlike width and length (a drab olive glass), heat cracks beside them
+  { k: 'firebrick_glaze', title: 'Buff firebrick, glaze flows of unlike size', kind: 'wall', paint() {
     const S = 64, im = mkI(S, EA, 1);
     bricks(im, { bh: 8, bond: 'stack', bw: 16, seed: 3, joint: [DT, 1], pick: (n, j, h) => (h < 0.5 ? [GM, 2.2] : [GM, 1.6]) });
-    const wob = (y) => Math.round(Math.sin(y * 0.22) * 2);
-    for (let y = 2; y < 50; y++) { const w = y < 8 ? 6 + y : y < 36 ? 14 - Math.floor((y - 8) / 6) : Math.max(3, 9 - Math.floor((y - 36) / 2)), cx = 30 + wob(y);
-      for (let i = -(w >> 1); i < (w >> 1); i++) { const e = i / (w / 2); P(im, cx + i, y, idx(GN, 1.8 + (e > 0.5 ? 1.6 : e > 0 ? 0.8 : e < -0.6 ? -0.8 : 0) + (hash(i, y >> 2, 4) < 0.1 ? 0.4 : 0))); }
-      for (let i = -(w >> 1) - 1; i <= (w >> 1); i += w) P(im, cx + i, y, DT[1]); }
-    blot(im, 30, 51, 4, 3, 5, (x, y, e, dx) => P(im, x, y, idx(GN, 1.4 + (dx > 0 ? 1 : 0))), 0.1);
-    for (const [sx, sy] of [[52, 6], [8, 30]]) for (let k = 0; k < 9; k++) { P(im, sx + (k >> 1), sy + k, GM[0]); P(im, sx + 1 + (k >> 1), sy + k, GM[3]); }
+    for (const [x0, w0, len, y0, ph] of [[11, 7, 20, 0, 0], [33, 13, 47, 6, 2], [55, 4, 12, 30, 4]]) {
+      for (let y = 0; y < len; y++) { const w = Math.max(2, Math.round(w0 * (y < 6 ? 0.6 + y / 15 : 1 - ((y - 6) / len) * 0.5))), cx = x0 + Math.round(Math.sin(y * 0.2 + ph) * 1.5);
+        for (let i = -(w >> 1); i < (w >> 1) + (w & 1); i++) { const e = i / (w / 2); P(im, cx + i, y0 + y, e > 0.5 ? GM[1] : e < -0.5 ? RG[1] : idx(RG, 2.2 + (hash(i, y >> 2, 4) < 0.1 ? 0.5 : 0))); }
+        P(im, cx - (w >> 1) - 1, y0 + y, DT[1]); }
+      blot(im, x0 + Math.round(Math.sin(len * 0.2 + ph) * 1.5), y0 + len, (w0 >> 1) + 1, 2, ph, (x, y, e, dx) => P(im, x, y, dx > 0 ? GM[1] : RG[2]), 0.1); }
+    for (const [sx, sy] of [[52, 6], [8, 38]]) for (let k = 0; k < 9; k++) { P(im, sx + (k >> 1), sy + k, GM[0]); P(im, sx + 1 + (k >> 1), sy + k, GM[3]); }
     return im;
   } },
 ];
