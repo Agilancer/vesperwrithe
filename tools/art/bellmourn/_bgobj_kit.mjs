@@ -169,20 +169,20 @@ export function hood(T, cx, y, hw, rise, o = {}) { gableTri(T, cx, y, hw, rise, 
 
 // ---- roofs --------------------------------------------------------------------------------------------------------------------
 // the colour of a roof tile at a pixel; d counts rows up from the eave; xr the left of the roof (so joints line up)
-export const ROOF = { slate: { R: St, b: 2.9, rh: 5, sw: 10 }, clay: { R: Ea, b: 4.0, rh: 6, sw: 8 }, pan: { R: Ea, b: 3.9, rh: 7, sw: 10 }, thatch: { R: Wd, b: 3.3, rh: 9, sw: 6 }, shingle: { R: Wd, b: 2.5, rh: 5, sw: 7 }, bluslate: { R: St, b: 3.6, rh: 5, sw: 10 } };
+export const ROOF = { slate: { R: St, b: 2.9, rh: 5, sw: 10 }, clay: { R: Ea, b: 4.0, rh: 6, sw: 8, clay: true }, pan: { R: Ea, b: 3.9, rh: 7, sw: 10, pan: true }, thatch: { R: Wd, b: 3.3, rh: 9, sw: 6, thatch: true }, shingle: { R: Wd, b: 2.5, rh: 5, sw: 7 }, bluslate: { R: St, b: 3.6, rh: 5, sw: 10 } };
 export function roofTone(k, x, y, yE, xr, bias = 0, sd = 2) {
   const K = typeof k === 'string' ? ROOF[k] : k, d = yE - 1 - y, rh = K.rh, r = Math.floor(d / rh), ry = d % rh, off = (r & 1) ? Math.floor(K.sw / 2) : 0, q = x - xr + off, bx = Math.floor(q / K.sw), lx = q % K.sw, hv = hash(bx, r, sd);
   let t = K.R === St ? K.b + bias : K.b + bias;
-  if (K === ROOF.thatch) { const sk = hash(x >> 1, r, 2); t = K.b + bias + (sk < 0.2 ? -0.55 : sk > 0.82 ? 0.55 : 0); if (ry >= rh - 2) t -= 1.5; else if (ry <= 1) t += 0.6; else if (ry === 4 && (r & 1)) t += 1.0; else if (ry === 3 && (r & 1)) t -= 0.8; return at(K.R, t); }
-  if (K === ROOF.pan) { const lp = ((x - xr) % K.sw + K.sw) % K.sw; t = K.b + bias + (lp < 2 ? -1.1 : lp < 4 ? -0.2 : lp < 7 ? 0.9 : lp < 8 ? 0.3 : -0.7); if (ry === rh - 1 && lp < 6) t -= 1.2; else if (ry === 0 && lp >= 3 && lp < 7) t += 0.5; if (hash(Math.floor((x - xr) / K.sw), r, sd) > 0.85) t -= 0.5; return at(K.R, t); }
+  if (K.thatch) { const sk = hash(x >> 1, r, 2); t = K.b + bias + (sk < 0.2 ? -0.55 : sk > 0.82 ? 0.55 : 0); if (ry >= rh - 2) t -= 1.5; else if (ry <= 1) t += 0.6; else if (ry === 4 && (r & 1)) t += 1.0; else if (ry === 3 && (r & 1)) t -= 0.8; return at(K.R, t); }
+  if (K.pan) { const lp = ((x - xr) % K.sw + K.sw) % K.sw; t = K.b + bias + (lp < 2 ? -1.1 : lp < 4 ? -0.2 : lp < 7 ? 0.9 : lp < 8 ? 0.3 : -0.7); if (ry === rh - 1 && lp < 6) t -= 1.2; else if (ry === 0 && lp >= 3 && lp < 7) t += 0.5; if (hash(Math.floor((x - xr) / K.sw), r, sd) > 0.85) t -= 0.5; return at(K.R, t); }
   t += (hv < 0.2 ? -0.6 : hv > 0.82 ? 0.7 : 0);
-  if (ry === rh - 1) t -= 1.7; else if (lx === 0) t -= 1.3; else if (ry === 0) t += 0.9; else if (K === ROOF.clay && hv > 0.9) { return at(Hl, 3.2); }
+  if (ry === rh - 1) t -= 1.7; else if (lx === 0) t -= 1.3; else if (ry === 0) t += 0.9; else if (K.clay && hv > 0.9) { return at(Hl, 3.2); }
   if (K.R === St && hv > 0.94 && ry < 3 && ry > 0) return at(Gl, 1.6);
   return at(K.R, t);
 }
 // the eave-front roof, seen straight on: tile courses from the eave (yE) to the ridge (yR), a ridge cap, gable-end verges
 export function roofEave(T, xa, xb, yE, yR, o = {}) {
-  const k = o.kind || 'slate', K = ROOF[k], mid = (xa + xb) / 2, hw = (xb - xa) / 2;
+  const k = o.kind || 'slate', K = typeof k === 'string' ? ROOF[k] : k, mid = (xa + xb) / 2, hw = (xb - xa) / 2;
   for (let y = yR; y < yE; y++) for (let x = xa; x < xb; x++) { const bias = Math.round(((x - mid) / hw) * 0.7 * 2) / 2 + (o.tone ?? 0); T.px(x, y, roofTone(k, x, y, yE, xa, bias, o.seed ?? 2)); }
   const rb = K.b + (o.tone ?? 0);
   for (let x = xa; x < xb; x++) { T.px(x, yR, at(K.R, rb + 1.8)); T.px(x, yR + 1, at(K.R, rb + 0.9)); T.px(x, yR + 2, at(K.R, rb - 0.4)); T.px(x, yR + 3, at(K.R, rb - 1.5)); }
@@ -193,7 +193,7 @@ export function roofEave(T, xa, xb, yE, yR, o = {}) {
 }
 // a gable triangle (cx, apex at yE - rise): used for the wall above the eave line; o.plain draws only the roof verge
 export function gableTri(T, cx, yE, hw, rise, o = {}) {
-  const k = o.kind || 'slate', K = ROOF[k], s = rise / hw, ov = o.ov ?? 10, vt = o.vt ?? 6, L = (x) => yE - rise * (1 - Math.abs(x - cx) / hw);
+  const k = o.kind || 'slate', K = typeof k === 'string' ? ROOF[k] : k, s = rise / hw, ov = o.ov ?? 10, vt = o.vt ?? 6, L = (x) => yE - rise * (1 - Math.abs(x - cx) / hw);
   if (!o.plain) {
     const w = o.wash || WASH.cream; T.poly([[cx - hw, yE], [cx, yE - rise], [cx + hw, yE]], (x, y) => plasterAt(w, x, y, o.seed ?? 3));
     if (o.stone) T.poly([[cx - hw, yE], [cx, yE - rise], [cx + hw, yE]], (x, y) => { const r = Math.floor((yE - y) / 9), q = x + (r & 1) * 11; const ry = (yE - y) % 9, lx = ((q % 22) + 22) % 22; const hv = hash(Math.floor(q / 22), r, 4); return at(St, 3.4 + (ry === 0 || lx === 0 ? -1.8 : ry === 8 ? 0.8 : hv < 0.2 ? -0.7 : hv > 0.8 ? 0.6 : 0)); });
