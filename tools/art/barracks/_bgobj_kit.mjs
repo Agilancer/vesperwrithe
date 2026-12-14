@@ -118,8 +118,8 @@ export function door(T, cx, yb, o = {}) {
   const w = o.w ?? 42, h = o.h ?? 72, kind = o.kind ?? 'lintel', jw = o.jw ?? 7, x0 = Math.round(cx - w / 2), x1 = x0 + w, F = o.fam ?? St, top = yb - h;
   const open = (a, b, c, d) => T.rect(a, c, b - a, d - c, OPEN);
   if (kind === 'timber') { const P = Dl, lh = 8;
-    T.rect(x0 - 6, top - lh, w + 12, lh, (x, y) => y === top - lh ? P[3] : y === top - 1 ? P[0] : P[2]); for (let x = x0 - 2; x < x1 + 2; x += 14) T.vline(x, top - lh + 1, top - 2, P[1]);
-    for (const [a, b] of [[x0 - 6, x0], [x1, x1 + 6]]) T.rect(a, top, b - a, h, (x, y) => x === b - 1 ? P[3] : x === a ? P[0] : P[2]); for (const x of [x0 - 3, x1 + 3 - 1]) for (let y = top + 6; y < yb - 6; y += 18) T.rect(x - 0, y, 2, 2, P[0]);
+    T.rect(x0 - 6, top - lh, w + 12, lh, (x, y) => y === top - lh ? P[3] : y === top - 1 ? P[1] : P[2]); for (let x = x0 - 2; x < x1 + 2; x += 14) T.vline(x, top - lh + 1, top - 2, P[1]);
+    for (const [a, b] of [[x0 - 6, x0], [x1, x1 + 6]]) T.rect(a, top, b - a, h, (x, y) => x === b - 1 ? P[3] : x === a ? (a < cx ? P[0] : P[2]) : P[2]); for (const x of [x0 - 3, x1 + 3 - 1]) for (let y = top + 6; y < yb - 6; y += 18) T.rect(x - 0, y, 2, 2, P[0]);
     for (const [sx, dx] of [[x0, 1], [x1 - 1, -1]]) for (let i = 0; i < 8; i++) T.px(sx + dx * i, top + i, P[0]); // knee braces are drawn as a short diagonal shadow on the lintel
     open(x0, x1, top, yb); }
   else if (kind === 'arch') { const rise = o.rise ?? 8, R = (w * w / 4 + rise * rise) / (2 * rise), cyc = top + R, ringT = o.ringT ?? 9;
@@ -136,8 +136,8 @@ export function door(T, cx, yb, o = {}) {
     T.rect(x0 - jw - 3, top - lh, w + 2 * jw + 6, lh, (x, y) => y === top - lh ? at(F, 5.2) : y === top - 1 ? at(F, 2) : x === x1 + jw + 2 ? at(F, 4.8) : at(F, 4)); for (const dx of [-8, 12, 33]) T.vline(x0 + dx, top - lh + 1, top - 2, at(F, 2.4));
     if (kind === 'relieve') { const half = (w + 2 * jw) / 2 + 6, rise = 6, R = (half * half + rise * rise) / (2 * rise), cyc = top - lh - rise + R, rt = 6;
       for (let x = Math.floor(cx - half - rt); x < cx + half + rt; x++) { const dx = x + 0.5 - cx; if (Math.abs(dx) >= R + rt) continue; const yo = Math.round(cyc - Math.sqrt((R + rt) ** 2 - dx * dx)), yi = Math.abs(dx) < R ? Math.round(cyc - Math.sqrt(R * R - dx * dx)) : 1e9; for (let y = yo; y < Math.min(yi, top - lh); y++) T.px(x, y, y === yo ? at(F, 5.2) : (Math.floor(Math.atan2(dx, cyc - y) * 14) & 1) ? at(F, 3.7) : at(F, 4.2)); } } }
-  if (kind !== 'arch' && kind !== 'timber') open(x0, x1, top, yb);
-  if (kind === 'timber') open(x0, x1, top, yb);
+  open(x0, x1, top, yb);
+  { const LC = kind === 'timber' ? Dl[3] : at(F, 4.8), r0 = kind === 'arch' ? top + (o.rise ?? 8) : top; T.vline(x0 - 1, r0, yb - 1, LC); T.vline(x1, r0, yb - 1, LC); if (kind !== 'arch') T.hline(x0 - 1, x1, top - 1, LC); }
   if (o.stoop) stoop(T, x0, x1, yb, kind === 'timber' ? 6 : jw, o.stoop.d ?? 12, o.stoop.h ?? 7, o.stoop.fam ?? St);
   T.doors.push({ cx, x: x0, y: top, w, h, kind });
 }
@@ -192,7 +192,7 @@ export function gallery(T, x0, x1, y, o = {}) { T.rect(x0, y, x1 - x0, 9, (x, yy
 // moon rim: tops and right edges of every shape get one step lighter (upper right light)
 export function rim(T) { const snap = []; for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) { if (!T.a(x, y)) continue; const c = T.get(x, y); if (c === OPEN || c === PANE) continue; if (!T.a(x, y - 1)) snap.push([x, y, lit(c, 1)]); else if (!T.a(x + 1, y)) snap.push([x, y, lit(c, 0.6)]); } for (const [x, y, c] of snap) T.px(x, y, c); }
 // the footing: a dark course along the foot of a wall, interrupted by doorways (call after the doors are cut)
-export function footing(T, x0, x1, yb, F = St) { for (let x = x0; x < x1; x++) { if (T.get(x, yb - 1) === OPEN) continue; T.px(x, yb - 1, at(F, 1.4)); T.px(x, yb - 2, at(F, 2.2)); } }
+export function footing(T, x0, x1, yb, F = St) { for (let x = x0; x < x1; x++) { if (T.get(x, yb - 1) === OPEN) continue; T.px(x, yb - 1, at(F, 2.4)); T.px(x, yb - 2, at(F, 3)); } }
 export const finish = (T) => { rim(T); return T; };
 // roster helper: a bgobj entry { k, title, paint }
 export const item = (k, title, W, H, fn) => ({ k, title, paint() { const T = new Cv(W, H); fn(T, W, H); rim(T); return T; } });
