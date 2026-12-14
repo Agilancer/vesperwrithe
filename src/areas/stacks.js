@@ -60,7 +60,7 @@ const ROOM = {
       .prop('section_plaque', 12, 16).prop('section_plaque', 68, 16).prop('ladder_hung', 90, 15).prop('extras/dust_corner', 2, 23);
     K.candles(23, 8, 24, 44, 70, 88, 116); K.candles(19, 54);
     K.ent('chest', 108, 19, { item: 'gold', id: r.id });
-    K.foe('inkblot', 26, 23).foe('inkblot', 74, 23).foe('folio', 56, 12).foe('folio', 88, 12);
+    K.foe('inkblot', 26, 23).foe('inkblot', 74, 23).foe('folio', 56, 12).foe('folio', 81, 12);
     r.scen = { type: 'snuff', title: 'THE NIGHT LAMPS', text: 'A WARD BURNS ON THE READING CANDLES. PUT OUT EVERY ONE.', pool: ['folio', 'inkblot', 'folio'], points: [P(20, 23), P(56, 12), P(72, 23), P(104, 23)], max: 4, every: 100 };
   },
   // The Bindery: presses and sewing frames, the vice back up to the long stacks. A scribe at his desk, alone.
@@ -84,7 +84,7 @@ const ROOM = {
   stacks_1x(r, K) {
     L(K, 'gallery_slot_plate', 'skylight_iron_glass'); K.air(1, 2, 38, 47).solid(1, 23, 14, 24);
     spiral(K, 16, 2, 48); for (let y = 6, rt = 1; y < 47; y += 4, rt ^= 1) K.plat(rt ? 20 : 17, rt ? 22 : 19, y, TREAD); K.plat(17, 18, 2, LIP); trap(r, 17);
-    K.wall('brick_alcoves', 0, 0, 39, 49).band('spiral_stairs', 1, 38, 48, { dim: 0.5 }).band('sil_spirals', 25, 38, 26, { dim: 0.4 });
+    K.wall('brick_alcoves', 0, 0, 39, 49).band('rolling_ladders', 1, 38, 48, { dim: 0.5 });
     K.prop('map_bin', 30, 48).prop('lamp_standard', 34, 48).prop('notice_board', 8, 17).prop('bookcase_narrow', 4, 23).prop('wall_clock', 32, 40).prop('extras/web_corner', 37, 5);
     K.candles(48, 6, 34); K.candles(23, 10);
     K.foe('lanternghost', 30, 30);
@@ -214,6 +214,6 @@ export function buildStacks(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r);
   // the Archivist's own ground: two hung shelves at two heights, the middle of his hall open
-  if (r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(4, 12, r.h - 9); r.plat(r.w - 16, r.w - 7, r.h - 7); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
+  if (r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(8, 16, r.h - 9); r.plat(r.w - 20, r.w - 11, r.h - 7); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
 }

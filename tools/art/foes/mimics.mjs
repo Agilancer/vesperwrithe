@@ -78,6 +78,7 @@ function chair(p) {
     L.poly([X([-12, -44]), X([-11, -47]), X([-8, -50]), X([-3, -51]), X([0, -49]), X([1.4, -46]), X([1, -43]), X([-12, -43])], (x, y) => { const q = R2([x - F.ox, y - F.oy], piv, tl); return q[1] + (p.lift || 0) < -48 ? W[5] : q[1] + (p.lift || 0) < -46 ? W[4] : W[3]; });   // the carved crest
     for (const fx of [-11.6, 1]) ball(L, ...X([fx, -44.6]), 1.9, 1.9, W, { lo: 2, hi: 5 });                                        // its scrolled ears
     ball(L, ...X([-5.4, -52]), 1.8, 1.8, GO, { lo: 1, hi: 4 });                                                                   // a brass finial
+    for (const ex of [-7.4, -3.4]) { const q = X([ex, -47]); L.rect(rnd(q[0]) - 2, rnd(q[1]) - 1, 4, 3, INK); }                         // the eyeholes cut in it
     eyes(L, X([-7.4, -47]), X([-3.4, -47]), p.glow ?? 1);
     bar(L, X([-7, -30]), X([10, -30]), 2.6, W, 4); ball(L, ...X([10.6, -29.6]), 2, 2, W, { lo: 2, hi: 5 }); bar(L, X([9, -28.6]), X([9, -21]), 2.2, W, 2);   // the arm, its scroll, its post
     slab(L, [X([-11, -19]), X([13, -19]), X([13, -14]), X([-11, -14])], W, 3, { front: true });                                   // the seat rail
