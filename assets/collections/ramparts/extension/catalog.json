@@ -1,0 +1,3522 @@
+{
+ "area": "ramparts",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "merlon-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "merlon-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "merlon-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "merlon-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-dentil-l",
+    "m": "merlon-dentil-m",
+    "c": "merlon-dentil-c",
+    "a": "merlon-dentil-a",
+    "r": "merlon-dentil-r",
+    "s": "merlon-dentil-s",
+    "l2": "merlon-dentil-l2",
+    "r2": "merlon-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-truss-l",
+    "m": "merlon-truss-m",
+    "c": "merlon-truss-c",
+    "a": "merlon-truss-a",
+    "r": "merlon-truss-r",
+    "s": "merlon-truss-s",
+    "l2": "merlon-truss-l2",
+    "r2": "merlon-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-keystone-l",
+    "m": "merlon-keystone-m",
+    "c": "merlon-keystone-c",
+    "a": "merlon-keystone-a",
+    "r": "merlon-keystone-r",
+    "s": "merlon-keystone-s",
+    "l2": "merlon-keystone-l2",
+    "r2": "merlon-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-slatted-l",
+    "m": "merlon-slatted-m",
+    "c": "merlon-slatted-c",
+    "a": "merlon-slatted-a",
+    "r": "merlon-slatted-r",
+    "s": "merlon-slatted-s",
+    "l2": "merlon-slatted-l2",
+    "r2": "merlon-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-footbridge-l",
+    "m": "merlon-footbridge-m",
+    "c": "merlon-footbridge-c",
+    "a": "merlon-footbridge-a",
+    "r": "merlon-footbridge-r",
+    "s": "merlon-footbridge-s",
+    "l2": "merlon-footbridge-l2",
+    "r2": "merlon-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-scallop-l",
+    "m": "merlon-scallop-m",
+    "c": "merlon-scallop-c",
+    "a": "merlon-scallop-a",
+    "r": "merlon-scallop-r",
+    "s": "merlon-scallop-s",
+    "l2": "merlon-scallop-l2",
+    "r2": "merlon-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-staple-l",
+    "m": "merlon-staple-m",
+    "c": "merlon-staple-c",
+    "a": "merlon-staple-a",
+    "r": "merlon-staple-r",
+    "s": "merlon-staple-s",
+    "l2": "merlon-staple-l2",
+    "r2": "merlon-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-architrave-l",
+    "m": "merlon-architrave-m",
+    "c": "merlon-architrave-c",
+    "a": "merlon-architrave-a",
+    "r": "merlon-architrave-r",
+    "s": "merlon-architrave-s",
+    "l2": "merlon-architrave-l2",
+    "r2": "merlon-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-rail-l",
+    "m": "merlon-rail-m",
+    "c": "merlon-rail-c",
+    "a": "merlon-rail-a",
+    "r": "merlon-rail-r",
+    "s": "merlon-rail-s",
+    "l2": "merlon-rail-l2",
+    "r2": "merlon-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-toothless-l",
+    "m": "merlon-toothless-m",
+    "c": "merlon-toothless-c",
+    "a": "merlon-toothless-a",
+    "r": "merlon-toothless-r",
+    "s": "merlon-toothless-s",
+    "l2": "merlon-toothless-l2",
+    "r2": "merlon-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-corbel-l",
+    "m": "merlon-corbel-m",
+    "c": "merlon-corbel-c",
+    "a": "merlon-corbel-a",
+    "r": "merlon-corbel-r",
+    "s": "merlon-corbel-s",
+    "l2": "merlon-corbel-l2",
+    "r2": "merlon-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "merlon-vent-l",
+    "m": "merlon-vent-m",
+    "c": "merlon-vent-c",
+    "a": "merlon-vent-a",
+    "r": "merlon-vent-r",
+    "s": "merlon-vent-s",
+    "l2": "merlon-vent-l2",
+    "r2": "merlon-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-quarterfoil-l",
+    "m": "merlon-quarterfoil-m",
+    "c": "merlon-quarterfoil-c",
+    "a": "merlon-quarterfoil-a",
+    "r": "merlon-quarterfoil-r",
+    "s": "merlon-quarterfoil-s",
+    "l2": "merlon-quarterfoil-l2",
+    "r2": "merlon-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-dovetail-l",
+    "m": "merlon-dovetail-m",
+    "c": "merlon-dovetail-c",
+    "a": "merlon-dovetail-a",
+    "r": "merlon-dovetail-r",
+    "s": "merlon-dovetail-s",
+    "l2": "merlon-dovetail-l2",
+    "r2": "merlon-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-pendant-l",
+    "m": "merlon-pendant-m",
+    "c": "merlon-pendant-c",
+    "a": "merlon-pendant-a",
+    "r": "merlon-pendant-r",
+    "s": "merlon-pendant-s",
+    "l2": "merlon-pendant-l2",
+    "r2": "merlon-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-coffer-l",
+    "m": "merlon-coffer-m",
+    "c": "merlon-coffer-c",
+    "a": "merlon-coffer-a",
+    "r": "merlon-coffer-r",
+    "s": "merlon-coffer-s",
+    "l2": "merlon-coffer-l2",
+    "r2": "merlon-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-knot-l",
+    "m": "merlon-knot-m",
+    "c": "merlon-knot-c",
+    "a": "merlon-knot-a",
+    "r": "merlon-knot-r",
+    "s": "merlon-knot-s",
+    "l2": "merlon-knot-l2",
+    "r2": "merlon-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-beam-l",
+    "m": "merlon-beam-m",
+    "c": "merlon-beam-c",
+    "a": "merlon-beam-a",
+    "r": "merlon-beam-r",
+    "s": "merlon-beam-s",
+    "l2": "merlon-beam-l2",
+    "r2": "merlon-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-plinth-l",
+    "m": "merlon-plinth-m",
+    "c": "merlon-plinth-c",
+    "a": "merlon-plinth-a",
+    "r": "merlon-plinth-r",
+    "s": "merlon-plinth-s",
+    "l2": "merlon-plinth-l2",
+    "r2": "merlon-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "ledge",
+   "key": "merlon-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "merlon-collar-l",
+    "m": "merlon-collar-m",
+    "c": "merlon-collar-c",
+    "a": "merlon-collar-a",
+    "r": "merlon-collar-r",
+    "s": "merlon-collar-s",
+    "l2": "merlon-collar-l2",
+    "r2": "merlon-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "merlon-link"
+  },
+  {
+   "group": "background",
+   "key": "merlon-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "merlon-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 261,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "merlon-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 287,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "merlon-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 281,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "merlon-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "merlon-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-swag",
+   "at": "floor",
+   "w": 105,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-steps",
+   "at": "floor",
+   "w": 99,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-sapling",
+   "at": "floor",
+   "w": 70,
+   "h": 90,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-rubble",
+   "at": "floor",
+   "w": 107,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-braces",
+   "at": "floor",
+   "w": 71,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-forks",
+   "at": "floor",
+   "w": 95,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "merlon-freight",
+   "at": "floor",
+   "w": 79,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-1",
+   "at": "wall",
+   "w": 17,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-2",
+   "at": "wall",
+   "w": 30,
+   "h": 45
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-3",
+   "at": "wall",
+   "w": 20,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-4",
+   "at": "wall",
+   "w": 42,
+   "h": 73
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-5",
+   "at": "wall",
+   "w": 36,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-6",
+   "at": "wall",
+   "w": 36,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-7",
+   "at": "wall",
+   "w": 37,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-8",
+   "at": "wall",
+   "w": 34,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-9",
+   "at": "wall",
+   "w": 19,
+   "h": 12
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-10",
+   "at": "wall",
+   "w": 24,
+   "h": 12
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-11",
+   "at": "wall",
+   "w": 26,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-12",
+   "at": "wall",
+   "w": 30,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-13",
+   "at": "wall",
+   "w": 40,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-14",
+   "at": "wall",
+   "w": 42,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-15",
+   "at": "wall",
+   "w": 39,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-16",
+   "at": "wall",
+   "w": 34,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-17",
+   "at": "wall",
+   "w": 28,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-18",
+   "at": "wall",
+   "w": 35,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-19",
+   "at": "wall",
+   "w": 37,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-20",
+   "at": "wall",
+   "w": 47,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-21",
+   "at": "wall",
+   "w": 16,
+   "h": 11
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "merlon-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "merlon-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "merlon-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "merlon-column-2",
+   "at": "floor",
+   "w": 48,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "merlon-column-3",
+   "at": "floor",
+   "w": 38,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "merlon-column-4",
+   "at": "floor",
+   "w": 38,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "merlon-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "merlon-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "merlon-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "merlon-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "merlon-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "merlon-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "merlon-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "merlon-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "merlon-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "merlon-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-ridge-near": {
+    "x": 0,
+    "y": 288,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-colonnade-near": {
+    "x": 513,
+    "y": 288,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-upperworks-near": {
+    "x": 1026,
+    "y": 288,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-spans-near": {
+    "x": 0,
+    "y": 513,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-clerestory-near": {
+    "x": 513,
+    "y": 513,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rampart-near": {
+    "x": 1026,
+    "y": 513,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-orchard-near": {
+    "x": 0,
+    "y": 738,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-overhang-near": {
+    "x": 513,
+    "y": 738,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-procession-near": {
+    "x": 1026,
+    "y": 738,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-skyline-ruin-near": {
+    "x": 0,
+    "y": 963,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-basket-bond": {
+    "x": 771,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-broken-course": {
+    "x": 900,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-check-inlay": {
+    "x": 1029,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarry-split": {
+    "x": 1158,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-tongue-groove": {
+    "x": 1287,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-hooked-slate": {
+    "x": 1416,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-fan-brick": {
+    "x": 1545,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-square-coffer": {
+    "x": 1674,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-fishbone": {
+    "x": 1803,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rib-vault": {
+    "x": 0,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-tesserae": {
+    "x": 129,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-boss-plate": {
+    "x": 258,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rope-lath": {
+    "x": 387,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-fluted-facing": {
+    "x": 516,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-chip-bed": {
+    "x": 645,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-seal-course": {
+    "x": 774,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-link": {
+    "x": 2037,
+    "y": 1361,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-l": {
+    "x": 511,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-m": {
+    "x": 528,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-c": {
+    "x": 545,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-a": {
+    "x": 562,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-r": {
+    "x": 579,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-s": {
+    "x": 596,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-l2": {
+    "x": 613,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dentil-r2": {
+    "x": 630,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-l": {
+    "x": 647,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-m": {
+    "x": 664,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-c": {
+    "x": 681,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-a": {
+    "x": 698,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-r": {
+    "x": 715,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-s": {
+    "x": 732,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-l2": {
+    "x": 749,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-truss-r2": {
+    "x": 766,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-l": {
+    "x": 783,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-m": {
+    "x": 800,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-c": {
+    "x": 817,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-a": {
+    "x": 834,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-r": {
+    "x": 851,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-s": {
+    "x": 868,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-l2": {
+    "x": 885,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-keystone-r2": {
+    "x": 902,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-l": {
+    "x": 919,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-m": {
+    "x": 936,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-c": {
+    "x": 953,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-a": {
+    "x": 970,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-r": {
+    "x": 987,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-s": {
+    "x": 1004,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-l2": {
+    "x": 1021,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-slatted-r2": {
+    "x": 1038,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-l": {
+    "x": 1055,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-m": {
+    "x": 1072,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-c": {
+    "x": 1089,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-a": {
+    "x": 1106,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-r": {
+    "x": 1123,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-s": {
+    "x": 1140,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-l2": {
+    "x": 1157,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-footbridge-r2": {
+    "x": 1174,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-l": {
+    "x": 1191,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-m": {
+    "x": 1208,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-c": {
+    "x": 1225,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-a": {
+    "x": 1242,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-r": {
+    "x": 1259,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-s": {
+    "x": 1276,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-l2": {
+    "x": 1293,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-scallop-r2": {
+    "x": 1310,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-l": {
+    "x": 1327,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-m": {
+    "x": 1344,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-c": {
+    "x": 1361,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-a": {
+    "x": 1378,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-r": {
+    "x": 1395,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-s": {
+    "x": 1412,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-l2": {
+    "x": 1429,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-staple-r2": {
+    "x": 1446,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-l": {
+    "x": 1463,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-m": {
+    "x": 1480,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-c": {
+    "x": 1497,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-a": {
+    "x": 1514,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-r": {
+    "x": 1531,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-s": {
+    "x": 1548,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-l2": {
+    "x": 1565,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-architrave-r2": {
+    "x": 1582,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-l": {
+    "x": 1599,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-m": {
+    "x": 1616,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-c": {
+    "x": 1633,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-a": {
+    "x": 1650,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-r": {
+    "x": 1667,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-s": {
+    "x": 1684,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-l2": {
+    "x": 1701,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-rail-r2": {
+    "x": 1718,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-l": {
+    "x": 1735,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-m": {
+    "x": 1752,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-c": {
+    "x": 1769,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-a": {
+    "x": 1786,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-r": {
+    "x": 1803,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-s": {
+    "x": 1820,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-l2": {
+    "x": 1837,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-toothless-r2": {
+    "x": 1854,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-l": {
+    "x": 1871,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-m": {
+    "x": 1888,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-c": {
+    "x": 1905,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-a": {
+    "x": 1922,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-r": {
+    "x": 1939,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-s": {
+    "x": 1956,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-l2": {
+    "x": 1973,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-corbel-r2": {
+    "x": 1990,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-l": {
+    "x": 2007,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-m": {
+    "x": 2024,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-c": {
+    "x": 0,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-a": {
+    "x": 17,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-r": {
+    "x": 34,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-s": {
+    "x": 51,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-l2": {
+    "x": 68,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-vent-r2": {
+    "x": 85,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-l": {
+    "x": 102,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-m": {
+    "x": 119,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-c": {
+    "x": 136,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-a": {
+    "x": 153,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-r": {
+    "x": 170,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-s": {
+    "x": 187,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-l2": {
+    "x": 204,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-quarterfoil-r2": {
+    "x": 221,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-l": {
+    "x": 238,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-m": {
+    "x": 255,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-c": {
+    "x": 272,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-a": {
+    "x": 289,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-r": {
+    "x": 306,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-s": {
+    "x": 323,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-l2": {
+    "x": 340,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-dovetail-r2": {
+    "x": 357,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-l": {
+    "x": 374,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-m": {
+    "x": 391,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-c": {
+    "x": 408,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-a": {
+    "x": 425,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-r": {
+    "x": 442,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-s": {
+    "x": 459,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-l2": {
+    "x": 476,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-pendant-r2": {
+    "x": 493,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-l": {
+    "x": 510,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-m": {
+    "x": 527,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-c": {
+    "x": 544,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-a": {
+    "x": 561,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-r": {
+    "x": 578,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-s": {
+    "x": 595,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-l2": {
+    "x": 612,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-coffer-r2": {
+    "x": 629,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-l": {
+    "x": 646,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-m": {
+    "x": 663,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-c": {
+    "x": 680,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-a": {
+    "x": 697,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-r": {
+    "x": 714,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-s": {
+    "x": 731,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-l2": {
+    "x": 748,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-knot-r2": {
+    "x": 765,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-l": {
+    "x": 782,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-m": {
+    "x": 799,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-c": {
+    "x": 816,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-a": {
+    "x": 833,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-r": {
+    "x": 850,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-s": {
+    "x": 867,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-l2": {
+    "x": 884,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-beam-r2": {
+    "x": 901,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-l": {
+    "x": 918,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-m": {
+    "x": 935,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-c": {
+    "x": 952,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-a": {
+    "x": 969,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-r": {
+    "x": 986,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-s": {
+    "x": 1003,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-l2": {
+    "x": 1020,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-plinth-r2": {
+    "x": 1037,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-l": {
+    "x": 1054,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-m": {
+    "x": 1071,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-c": {
+    "x": 1088,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-a": {
+    "x": 1105,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-r": {
+    "x": 1122,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-s": {
+    "x": 1139,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-l2": {
+    "x": 1156,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-collar-r2": {
+    "x": 1173,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "merlon-belfry": {
+    "x": 612,
+    "y": 0,
+    "w": 218,
+    "h": 266,
+    "ox": 109,
+    "oy": 266
+   },
+   "merlon-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 261,
+    "ox": 152,
+    "oy": 261
+   },
+   "merlon-triple-court": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 287,
+    "ox": 169,
+    "oy": 287
+   },
+   "merlon-service-gallery": {
+    "x": 339,
+    "y": 0,
+    "w": 272,
+    "h": 281,
+    "ox": 136,
+    "oy": 281
+   },
+   "merlon-high-seal": {
+    "x": 831,
+    "y": 0,
+    "w": 254,
+    "h": 266,
+    "ox": 127,
+    "oy": 266
+   },
+   "merlon-pier": {
+    "x": 611,
+    "y": 963,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "merlon-swag": {
+    "x": 1888,
+    "y": 1188,
+    "w": 105,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "merlon-steps": {
+    "x": 0,
+    "y": 1317,
+    "w": 99,
+    "h": 43,
+    "ox": 49,
+    "oy": 43
+   },
+   "merlon-sapling": {
+    "x": 1273,
+    "y": 1188,
+    "w": 70,
+    "h": 90,
+    "ox": 35,
+    "oy": 90
+   },
+   "merlon-drops": {
+    "x": 1159,
+    "y": 1188,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "merlon-rag": {
+    "x": 1436,
+    "y": 1188,
+    "w": 54,
+    "h": 66,
+    "ox": 27,
+    "oy": 0
+   },
+   "merlon-rubble": {
+    "x": 302,
+    "y": 1317,
+    "w": 107,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "merlon-braces": {
+    "x": 991,
+    "y": 1188,
+    "w": 71,
+    "h": 97,
+    "ox": 35,
+    "oy": 97
+   },
+   "merlon-forks": {
+    "x": 1063,
+    "y": 1188,
+    "w": 95,
+    "h": 96,
+    "ox": 47,
+    "oy": 96
+   },
+   "merlon-freight": {
+    "x": 100,
+    "y": 1317,
+    "w": 79,
+    "h": 42,
+    "ox": 39,
+    "oy": 42
+   },
+   "merlon-decal-1": {
+    "x": 180,
+    "y": 1317,
+    "w": 17,
+    "h": 35,
+    "ox": 8,
+    "oy": 17
+   },
+   "merlon-decal-2": {
+    "x": 1994,
+    "y": 1188,
+    "w": 30,
+    "h": 45,
+    "ox": 15,
+    "oy": 22
+   },
+   "merlon-decal-3": {
+    "x": 1867,
+    "y": 1188,
+    "w": 20,
+    "h": 56,
+    "ox": 10,
+    "oy": 28
+   },
+   "merlon-decal-4": {
+    "x": 1393,
+    "y": 1188,
+    "w": 42,
+    "h": 73,
+    "ox": 21,
+    "oy": 36
+   },
+   "merlon-decal-5": {
+    "x": 1709,
+    "y": 1361,
+    "w": 36,
+    "h": 17,
+    "ox": 18,
+    "oy": 8
+   },
+   "merlon-decal-6": {
+    "x": 1386,
+    "y": 1361,
+    "w": 36,
+    "h": 22,
+    "ox": 18,
+    "oy": 11
+   },
+   "merlon-decal-7": {
+    "x": 264,
+    "y": 1317,
+    "w": 37,
+    "h": 29,
+    "ox": 18,
+    "oy": 14
+   },
+   "merlon-decal-8": {
+    "x": 198,
+    "y": 1317,
+    "w": 34,
+    "h": 35,
+    "ox": 17,
+    "oy": 17
+   },
+   "merlon-decal-9": {
+    "x": 609,
+    "y": 1386,
+    "w": 19,
+    "h": 12,
+    "ox": 9,
+    "oy": 6
+   },
+   "merlon-decal-10": {
+    "x": 629,
+    "y": 1386,
+    "w": 24,
+    "h": 12,
+    "ox": 12,
+    "oy": 6
+   },
+   "merlon-decal-11": {
+    "x": 485,
+    "y": 1386,
+    "w": 26,
+    "h": 13,
+    "ox": 13,
+    "oy": 6
+   },
+   "merlon-decal-12": {
+    "x": 439,
+    "y": 1317,
+    "w": 30,
+    "h": 26,
+    "ox": 15,
+    "oy": 13
+   },
+   "merlon-decal-13": {
+    "x": 470,
+    "y": 1317,
+    "w": 40,
+    "h": 25,
+    "ox": 20,
+    "oy": 12
+   },
+   "merlon-decal-14": {
+    "x": 1190,
+    "y": 1361,
+    "w": 42,
+    "h": 24,
+    "ox": 21,
+    "oy": 12
+   },
+   "merlon-decal-15": {
+    "x": 1310,
+    "y": 1361,
+    "w": 39,
+    "h": 23,
+    "ox": 19,
+    "oy": 11
+   },
+   "merlon-decal-16": {
+    "x": 1423,
+    "y": 1361,
+    "w": 34,
+    "h": 20,
+    "ox": 17,
+    "oy": 10
+   },
+   "merlon-decal-17": {
+    "x": 1233,
+    "y": 1361,
+    "w": 28,
+    "h": 24,
+    "ox": 14,
+    "oy": 12
+   },
+   "merlon-decal-18": {
+    "x": 1350,
+    "y": 1361,
+    "w": 35,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "merlon-decal-19": {
+    "x": 1458,
+    "y": 1361,
+    "w": 37,
+    "h": 20,
+    "ox": 18,
+    "oy": 10
+   },
+   "merlon-decal-20": {
+    "x": 1262,
+    "y": 1361,
+    "w": 47,
+    "h": 24,
+    "ox": 23,
+    "oy": 12
+   },
+   "merlon-decal-21": {
+    "x": 654,
+    "y": 1386,
+    "w": 16,
+    "h": 11,
+    "ox": 8,
+    "oy": 5
+   },
+   "merlon-decal-22": {
+    "x": 1593,
+    "y": 1361,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "merlon-decal-23": {
+    "x": 410,
+    "y": 1317,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "merlon-decal-24": {
+    "x": 233,
+    "y": 1317,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "merlon-trim-1": {
+    "x": 671,
+    "y": 1386,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "merlon-trim-2": {
+    "x": 512,
+    "y": 1386,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "merlon-trim-3": {
+    "x": 194,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "merlon-trim-4": {
+    "x": 1746,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "merlon-trim-5": {
+    "x": 291,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "merlon-trim-6": {
+    "x": 0,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "merlon-trim-7": {
+    "x": 1843,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "merlon-trim-8": {
+    "x": 1612,
+    "y": 1361,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "merlon-trim-9": {
+    "x": 388,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "merlon-trim-10": {
+    "x": 97,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "merlon-trim-11": {
+    "x": 1940,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "merlon-trim-12": {
+    "x": 1496,
+    "y": 1361,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "merlon-column-1": {
+    "x": 1344,
+    "y": 1188,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "merlon-column-2": {
+    "x": 942,
+    "y": 1188,
+    "w": 48,
+    "h": 101,
+    "ox": 24,
+    "oy": 101
+   },
+   "merlon-column-3": {
+    "x": 903,
+    "y": 1188,
+    "w": 38,
+    "h": 116,
+    "ox": 19,
+    "oy": 116
+   },
+   "merlon-column-4": {
+    "x": 732,
+    "y": 963,
+    "w": 38,
+    "h": 131,
+    "ox": 19,
+    "oy": 131
+   },
+   "merlon-column-5": {
+    "x": 562,
+    "y": 963,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "merlon-column-6": {
+    "x": 513,
+    "y": 963,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "merlon-light-1": {
+    "x": 1737,
+    "y": 1188,
+    "w": 57,
+    "h": 61,
+    "ox": 28,
+    "oy": 30
+   },
+   "merlon-light-2": {
+    "x": 1550,
+    "y": 1188,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "merlon-light-3": {
+    "x": 1491,
+    "y": 1188,
+    "w": 58,
+    "h": 66,
+    "ox": 29,
+    "oy": 33
+   },
+   "merlon-light-4": {
+    "x": 1607,
+    "y": 1188,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "merlon-light-5": {
+    "x": 1795,
+    "y": 1188,
+    "w": 71,
+    "h": 61,
+    "ox": 35,
+    "oy": 30
+   },
+   "merlon-light-6": {
+    "x": 1665,
+    "y": 1188,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
