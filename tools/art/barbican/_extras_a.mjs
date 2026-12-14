@@ -8,7 +8,7 @@
 //   tower_door_hood 76x96 | guardpost_frame_oak 64x86 | lintel_murder_slot 84x20 | portcullis_groove_frame 76x96 | arrow_slit_frame 22x46
 //   corbel_row 80x24 | merlon_caps 72x20 | string_course_sill 84x16 | step_edge 56x12
 // columns (_extras_d, at floor, 100..130): gate_pillar 34x128 | winch_post 46x112 | pennant_pole 60x130 | stone_pier 44x120 | lamp_post 30x124 | timber_post 36x112
-// lights (_extras_e, {img, flames}): wall_torch_bracket 24x46 | tripod_brazier 34x46 | crook_lantern 40x122 | hanging_lamp 22x58 | guardpost_lamp 28x30 | guardroom_pane_glow 30x40
+// lights (_extras_e, {img, flames}): wall_torch_bracket 24x46 | fire_basket 30x62 | crook_lantern 40x122 | hanging_lamp 22x58 | guardpost_lamp 28x30 | guardroom_pane_glow 30x40
 import { D, Img, ST, DP, IR, WD, BK, EA, FL, CP, SK, WX, MS, GR, hash, hl, vl, rc, over, lineC, tint, blob, bolt, CH } from './_extras_kit.mjs';
 
 // soot under an arrow slit: a dark plume off the sill, ragged, thinning down

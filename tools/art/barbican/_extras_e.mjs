@@ -18,23 +18,22 @@ const wallTorch = () => {
   hl(img, 7, 27, 11, IR[5]); hl(img, 8, 34, 7, IR[1]);
   return { img: done(img), flames: [[12, 8]] }; };
 
-// ------------------------------------------------------------------ tripod_brazier: an iron basket of strap ribs on three legs, a hoop brace, cold ash and dull coals heaped over the rim
+// ------------------------------------------------------------------ fire_basket: a cage of iron bars on a post, open at the top, a bed of embers heaped in it
 const brazier = () => {
-  const img = new Img(34, 46), sh = new Shape(34, 46);
-  sh.poly([[4, 18], [30, 18], [27, 29], [7, 29]], 1);                                              // basket
-  sh.rect(3, 16, 28, 3, 2);                                                                        // rim
-  sh.line(9, 29, 4, 44, 3, 2); sh.line(25, 29, 30, 44, 3, 2); sh.rect(16, 29, 3, 15, 3);           // legs: two splayed, the third behind
-  render(img, sh, { 1: cH(IR, 2), 2: bx(IR, 3, { hi: 2 }), 3: cy(IR, 3) });
-  // strap ribs round the basket and the slits between
-  for (const x of [8, 13, 18, 23]) { vl(img, x, 19, 10, IR[1]); vl(img, x + 1, 19, 9, IR[4]); }
-  hl(img, 7, 28, 20, IR[1]); hl(img, 5, 18, 24, IR[1]);
-  // hoop brace across the legs, feet that curl
-  hl(img, 7, 37, 20, IR[4]); hl(img, 7, 38, 20, IR[2]); for (const x of [3, 29]) { hl(img, x, 44, 3, IR[4]); img.px(x - 1 + (x > 20 ? 3 : 0), 45, IR[1]); }
-  hl(img, 3, 45, 5, IR[1]); hl(img, 27, 45, 5, IR[1]);
-  // coals heaped over the rim: black ash, a few dull embers low in the heap
-  for (let x = 5; x < 29; x++) { const u = (x - 17) / 12, h = Math.round(7 * Math.sqrt(Math.max(0, 1 - u * u)) * (0.8 + 0.2 * hash(x >> 1, 2, 3))); for (let j = 0; j < h; j++) img.px(x, 15 - j, j === h - 1 ? ST[3] : j > h - 3 ? ST[2] : DP[1]); }
-  for (const [x, y] of [[11, 13], [18, 12], [23, 14], [14, 9]]) { rc(img, x, y, 3, 2, EA[3]); hl(img, x, y, 3, FL[0]); }
-  return { img: done(img), flames: [[17, 9]] }; };
+  const img = new Img(30, 62), sh = new Shape(30, 62);
+  sh.rect(13, 32, 4, 26, 1); sh.rect(11, 29, 8, 3, 2); sh.rect(7, 57, 16, 3, 2);                    // post, the cage seat, base plate
+  sh.line(14, 54, 5, 61, 3, 1); sh.line(15, 54, 24, 61, 3, 1);                                       // two splayed feet
+  render(img, sh, { 1: cy(IR, 3), 2: bx(IR, 3, { hi: 2 }) });
+  // the cage: bars that bow out from a narrow foot to a wide mouth, two hoops, a rim
+  for (let y = 14; y < 30; y++) { const t = (y - 14) / 15, hw = Math.round(11 - 5 * t);
+    for (const k of [-1, -0.6, -0.2, 0.2, 0.6, 1]) { const x = Math.round(15 + k * hw); img.px(x, y, k > 0 ? IR[4] : IR[2]); }
+    for (let x = 15 - hw + 1; x < 15 + hw; x++) if (!img.a(x, y)) img.px(x, y, DP[0]); }
+  for (const y of [18, 25]) { const hw = Math.round(11 - 5 * (y - 14) / 15); hl(img, 15 - hw, y, hw * 2 + 1, IR[3]); hl(img, 15 - hw, y + 1, hw * 2 + 1, IR[1]); }
+  hl(img, 3, 13, 25, IR[5]); hl(img, 3, 14, 25, IR[2]); rc(img, 9, 30, 12, 1, IR[1]);
+  // embers heaped over the rim: ash over a dull red bed
+  for (let x = 5; x < 26; x++) { const u = (x - 15.5) / 10.5, h = Math.round(7 * Math.sqrt(Math.max(0, 1 - u * u)) * (0.8 + 0.2 * hash(x >> 1, 2, 3))); for (let j = 0; j < h; j++) img.px(x, 12 - j, j === h - 1 ? ST[3] : j > h - 3 ? ST[2] : DP[1]); }
+  for (const [x, y] of [[9, 10], [15, 9], [20, 11], [13, 6]]) { rc(img, x, y, 3, 2, EA[3]); hl(img, x, y, 3, FL[0]); }
+  return { img: done(img), flames: [[15, 6]] }; };
 
 // ------------------------------------------------------------------ crook_lantern: a street pole with a hooked crook, the lantern hung from it (flame at 97 px, lowest edge at 88)
 const crookLantern = () => {
@@ -101,7 +100,7 @@ const paneGlow = () => {
 
 export const ITEMS_E = [
   D('wall_torch_bracket', 'Pitch torch wrapped in cord, in an iron cup on a bolted wall bracket', 'wall', 24, 46, wallTorch),
-  D('tripod_brazier', 'Iron strap-basket brazier on three legs with a hoop brace, coals heaped', 'floor', 34, 46, brazier),
+  D('fire_basket', 'Iron fire basket: a cage of bars on a post, open top, embers heaped', 'floor', 30, 62, brazier),
   D('crook_lantern', 'Street pole with a hooked crook and a hung lantern (flame at 97)', 'floor', 40, 122, crookLantern),
   D('hanging_lamp', 'Iron cage lamp on a chain from a ring in the vault', 'ceil', 22, 58, hangingLamp),
   D('guardpost_lamp', 'Hooded horn lamp on a bolted bracket', 'wall', 28, 30, guardLamp),
