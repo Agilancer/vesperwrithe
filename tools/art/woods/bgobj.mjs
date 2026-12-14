@@ -1,2 +1,5 @@
-// woods bgobj: stub, to be built from docs/briefs/art-woods.md
-export const ITEMS = [];
+// The Gallowswood's large background objects: 30 flat side-on pieces (great trees, cabins, the mill, bridges, stones, tents, wagons,
+// a gibbet, a well, a shrine ...). Foot at the bottom centre. See _bgobj_kit.mjs.
+import { A } from './_bgobj_a.mjs';
+import { B } from './_bgobj_b.mjs';
+export const ITEMS = [...A, ...B];

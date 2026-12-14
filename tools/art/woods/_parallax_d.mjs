@@ -4,9 +4,9 @@ const P6 = pals(6), SIL = [null, { ...P6[1], h: Gr[2], flat: true }, { ...P6[2],
 const sil = (H, fn, sd = 1) => { const T = new Tx(H), S = new Shape(W, H), R = rng(sd * 131 + 7); fn(S, R, H); S.paint(T, SIL, { rim: 2, seed: sd, flat: true }); return T; };
 
 // 25: one tall tree
-export const tallTree = () => sil(256, (S, R, H) => { oak(S, R, 250, H - 2, 236, 42, { limbs: 5, leaf: 22, bole: 0.34, bend: 0.2 }); oakLine(S, R, new Array(W).fill(H - 2), 90, 150, 30, 46, { leaf: 7 }); }, 1);
+export const tallTree = () => sil(256, (S, R, H) => { oak(S, R, 250, H - 2, 236, 42, { limbs: 5, leaf: 15, bole: 0.42, bend: 0.2, reach: 0.85 }); oakLine(S, R, new Array(W).fill(H - 2), 90, 150, 30, 46, { leaf: 7 }); }, 1);
 // 26: a pair of twisted oaks leaning together
-export const twistedPair = () => sil(240, (S, R, H) => { oak(S, R, 190, H - 2, 200, 36, { limbs: 4, leaf: 17, lean: 0.12, bend: 0.5, bole: 0.3, skew: 0.3 }); oak(S, R, 300, H - 2, 180, 32, { limbs: 4, leaf: 16, lean: -0.14, bend: -0.5, bole: 0.3, skew: -0.3 }); }, 2);
+export const twistedPair = () => sil(240, (S, R, H) => { oak(S, R, 150, H - 2, 200, 36, { limbs: 4, leaf: 12, lean: 0.12, bend: 0.5, bole: 0.4, skew: 0.3, reach: 0.7 }); oak(S, R, 370, H - 2, 180, 32, { limbs: 4, leaf: 11, lean: -0.14, bend: -0.5, bole: 0.4, skew: -0.3, reach: 0.7 }); }, 2);
 // 27: a dead snag with a crow on a limb and another taking wing
 export const snagCrow = () => sil(224, (S, R, H) => { const [tx, ty] = snag(S, R, 256, H - 2, 200, 26, { limbs: 5, lean: 0.03 }); S.seg(tx + 4, ty + 40, tx + 56, ty + 28, 7, 3, 2); crow(S, tx + 48, ty + 24, 1.6, 0.2); crow(S, tx + 120, ty - 30, 1.5, 1); crow(S, tx - 90, ty + 10, 1.2, 0.6); }, 3);
 // 28: a tree line with a gap where the wood opens

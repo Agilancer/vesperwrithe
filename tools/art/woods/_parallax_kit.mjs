@@ -121,7 +121,7 @@ export function limb(S, R, x, y, a, len, w, o = {}) { const segs = Math.max(2, M
   else if (o.leaf) clump(S, R, cx, cy - o.leaf * 0.1, o.leaf * (0.75 + 0.5 * R()), o.leaf * (0.6 + 0.35 * R()), 1); }
 // a broad-leaved tree: a bole, a few big limbs, asymmetric clumps. o: lean, leaf (clump radius), dead, limbs, spread
 export function oak(S, R, cx, yb, h, w, o = {}) { const bole = h * (o.bole ?? 0.36), [tx, ty] = trunk(S, cx, yb, bole, w, { flare: o.flare ?? 1, lean: o.lean ?? 0, bend: o.bend ?? 0.15, top: 0.82 }); if (w >= 14) roots(S, R, cx, yb, w, 4);
-  const n = o.limbs ?? 4, depth = h > 170 ? 3 : h > 70 ? 2 : 1, leaf = o.dead ? 0 : (o.leaf ?? h * 0.11);
+  const n = o.limbs ?? 4, depth = o.depth ?? (h > 170 ? 3 : h > 70 ? 2 : 1), leaf = o.dead ? 0 : (o.leaf ?? h * 0.11);
   for (let i = 0; i < n; i++) { const a = (-1 + (2 * (i + 0.5)) / n) * (o.spread ?? 1.05) + (R() - 0.5) * 0.4 + (o.skew ?? 0), L = h * (0.28 + 0.26 * R()) * (o.reach ?? 1) * (i === (n >> 1) ? 1.15 : 1); limb(S, R, tx + (R() - 0.5) * w * 0.3, ty + w * 0.2, a, L, w * (0.48 - 0.04 * i % 3), { depth, leaf, wob: 0.5, side: 0.3, sl: Math.max(5, w * 0.35), sag: o.dead ? 0.3 : 0 }); }
   if (!o.dead && leaf) clump(S, R, tx + (R() - 0.5) * h * 0.1, ty - h * 0.08, leaf * 1.4, leaf * 1.0, 1); return [tx, ty]; }
 export function snag(S, R, cx, yb, h, w, o = {}) { const [tx, ty] = trunk(S, cx, yb, h * 0.8, w, { flare: 0.9, lean: o.lean ?? 0.02, bend: 0.2, top: 0.5 }); if (w >= 14) roots(S, R, cx, yb, w, 3);
@@ -136,14 +136,16 @@ export function fir(S, R, cx, yb, h, w, o = {}) { const nt = o.tiers ?? Math.max
 export function pine(S, R, cx, yb, h, w, o = {}) { const lean = o.lean ?? 0.05, cr = h * 0.3; trunk(S, cx, yb, h * 0.8, w, { flare: 0.7, lean, bend: 0.25, top: 0.6 });
   const tx = cx + lean * h * 0.8, ty = yb - h * 0.8; for (let i = 0; i < 4; i++) { const px = tx + (i - 1.5) * cr * 0.35 + (R() - 0.5) * 6, py = ty - i * h * 0.05 + h * 0.04, rx = cr * (0.5 + 0.35 * R()), ry = h * 0.045; S.seg(tx, ty + 4 - i * 5, px, py, w * 0.4, 3, 2); S.ell(px, py - ry * 0.3, rx, ry * 1.3, 1); S.ell(px + rx * 0.2, py - ry * 1.2, rx * 0.6, ry * 0.9, 1); } }
 // a birch: pale slim bole (kind 3), thin limbs, thin sparse leaf
-export function birch(S, R, cx, yb, h, w, o = {}) { const [tx, ty] = trunk(S, cx, yb, h * 0.78, w, { flare: 0.35, lean: o.lean ?? (R() - 0.5) * 0.06, bend: 0.3, top: 0.5, k: 3, fh: w * 0.7 });
-  for (let i = 0; i < (o.limbs ?? 5); i++) { const t = 0.35 + 0.6 * R(), y = yb - h * 0.78 * t, dir = i % 2 ? 1 : -1; S.seg(tx + (cx - tx) * 0, y, tx + dir * h * 0.1, y - h * 0.12, w * 0.45, 2, 3); S.seg(tx + dir * h * 0.1, y - h * 0.12, tx + dir * h * 0.15, y - h * 0.25, 2, 2, 3); if (o.leaf) clump(S, R, tx + dir * h * 0.14, y - h * 0.2, o.leaf, o.leaf * 0.7, 1); }
-  if (o.leaf) clump(S, R, tx, ty - h * 0.05, o.leaf * 1.2, o.leaf, 1); return [tx, ty]; }
+export function birch(S, R, cx, yb, h, w, o = {}) { const lean = o.lean ?? (R() - 0.5) * 0.06, bend = 0.3, hh = h * 0.78, [tx, ty] = trunk(S, cx, yb, hh, w, { flare: 0.35, lean, bend, top: 0.5, k: 3, fh: w * 0.7 });
+  const ctr = (y) => { const t = (yb - y) / hh; return cx + lean * t * hh + bend * Math.sin(t * Math.PI) * w; };
+  for (let i = 0; i < (o.limbs ?? 5); i++) { const t = 0.3 + 0.62 * R(), y = yb - hh * t, dir = i % 2 ? 1 : -1, x0 = ctr(y), w0 = Math.max(3, w * 0.5 * (1 - 0.5 * t)), L = h * (0.12 + 0.1 * R()) * (1.2 - t * 0.6);
+    S.seg(x0, y, x0 + dir * L, y - L * 0.9, w0, 3, 3); S.seg(x0 + dir * L, y - L * 0.9, x0 + dir * L * 1.5, y - L * 2.0, 3, 2, 3); if (o.leaf) { clump(S, R, x0 + dir * L * 1.5, y - L * 2.0, o.leaf, o.leaf * 0.75, 1); clump(S, R, x0 + dir * L * 0.9, y - L * 1.3, o.leaf * 0.7, o.leaf * 0.5, 1); } }
+  if (o.leaf) clump(S, R, tx, ty - h * 0.03, o.leaf * 1.3, o.leaf * 1.1, 1); return [tx, ty]; }
 // a willow: leaning bole, a crown mound, fronds hung to len
 export function willow(S, R, cx, yb, h, w, o = {}) { const [tx, ty] = trunk(S, cx, yb, h * 0.5, w, { flare: 0.9, lean: o.lean ?? 0.12, bend: 0.4, top: 0.7 }); roots(S, R, cx, yb, w, 2);
-  for (let i = 0; i < 3; i++) limb(S, R, tx, ty + 4, (i - 1) * 0.9, h * 0.3, w * 0.4, { depth: 1, wob: 0.4, sl: 7 });
+  for (let i = 0; i < 3; i++) limb(S, R, tx, ty + 4, (i - 1) * 0.9, h * 0.17, w * 0.4, { depth: 0, wob: 0.4, sl: 7 });
   const rx = h * (o.wide ?? 0.46), cy = ty - h * 0.06, ry = h * 0.2; clump(S, R, tx, cy, rx, ry, 1); const len = o.len ?? h * 0.62;
-  for (let x = Math.round(tx - rx); x < tx + rx; x += 4) { const u = (x - tx) / rx; if (Math.abs(u) > 0.98) continue; const yTop = cy + ry * Math.sqrt(1 - u * u) * 0.7, L = len * (0.55 + 0.45 * vn(x, 2, 16, o.seed ?? 2)) * (1 - 0.35 * Math.abs(u) ** 2); if (R() < 0.12) continue; S.rect(x, yTop, x + 3, Math.min(yb - 2, yTop + L * (0.7 + 0.3 * R())), 1); } }
+  for (let x = Math.round(tx - rx); x < tx + rx; x += 5) { const u = (x - tx) / rx; if (Math.abs(u) > 0.98) continue; const yTop = cy + ry * Math.sqrt(1 - u * u) * 0.7, L = len * (0.55 + 0.45 * vn(x, 2, 16, o.seed ?? 2)) * (1 - 0.35 * Math.abs(u) ** 2); if (R() < 0.1) continue; const Lq = Math.min(yb - 2 - yTop, L * (0.55 + 0.45 * vn(x, 7, 8, 3))), sw = (vn(x, 3, 16, 5) - 0.5) * 10; S.seg(x + 1, yTop, x + 1 + sw, yTop + Lq, 3, 2, 1); } }
 // a thorn tangle: bare crossing canes
 export function thorn(S, R, cx, yb, w, h, n = 26) { for (let i = 0; i < n; i++) { let x = cx + (R() - 0.5) * w * 0.5, y = yb, a = (R() - 0.5) * 1.5, wd = 4; const L = h * (0.35 + 0.6 * R()), st = 7;
     for (let s = 0; s < L / st; s++) { a += (R() - 0.5) * 1.1; a = cl(a, -1.4, 1.4); const nx = x + Math.sin(a) * st, ny = y - Math.cos(a) * st * 0.85; S.seg(x, y, nx, ny, wd, Math.max(2, wd - 0.6), 2); if (R() < 0.35) S.seg(nx, ny, nx + (R() < 0.5 ? -4 : 4), ny - 3, 2, 2, 2); x = nx; y = ny; wd = Math.max(2, wd - 0.35); } } }

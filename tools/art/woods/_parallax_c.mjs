@@ -7,7 +7,7 @@ const burnt = (S, R, x, yb, h, w) => { const [tx, ty] = trunk(S, x, yb, h, w, { 
   for (let i = 0; i < 4; i++) { const y = ty + (yb - ty) * (0.1 + 0.6 * R()), dir = i % 2 ? 1 : -1; S.seg(tx + dir * 1, y, tx + dir * (7 + R() * 14), y - 5 - R() * 10, w * 0.3, 2, 2); } };
 
 // 17: burnt pines on the Phobos side with the far city's glow on the horizon
-export function burntPines() { const H = 232, T = new Tx(H); sky(T, H, { top: 1, bot: 6.4, to: 176, warm: 28 }); clouds(T, 56, 4, 6, { d: 0.5 });
+export function burntPines() { const H = 232, T = new Tx(H); sky(T, H, { top: 1, bot: 6.4, to: 176, warm: 16 }); clouds(T, 56, 4, 6, { d: 0.5 });
   layer(T, H, 0, (S, R) => { const hs = ridge(S, 168, 10, 160, 4); for (let x = 20; x < W; x += 40 + Math.floor(R() * 40)) { const h = 14 + R() * 24, w = 10 + R() * 8; S.rect(x, hs[x] - h, x + w, hs[x] + 2, 1); if (R() < 0.5) S.poly([[x - 1, hs[x] - h], [x + w / 2, hs[x] - h - 9], [x + w + 1, hs[x] - h]], 1); } }, { seed: 1 }); fog(T, 148, 184, { k: 1, peak: 176, spread: 18 });
   layer(T, H, 2, (S, R) => { const hs = ridge(S, 190, 8, 96, 3); for (let x = 10; x < W; x += 26 + Math.floor(R() * 26)) burnt(S, R, x, hs[x] + 2, 40 + R() * 38, 4 + R() * 2); }, { seed: 2 }); fog(T, 176, 210, { k: 2, peak: 206, spread: 24, seed: 5 });
   layer(T, H, 5, (S, R) => { const hs = ridge(S, 214, 6, 64, 6); for (let x = 20; x < W; x += 70 + Math.floor(R() * 60)) burnt(S, R, x, hs[x] + 2, 110 + R() * 90, 10 + R() * 5); }, { seed: 3 }); floor(T, 6, 224, H, 6); return T; }
@@ -37,7 +37,7 @@ export function wildOrchard() { const H = 224, T = new Tx(H); sky(T, H, { top: 1
 export function millPond() { const H = 232, T = new Tx(H); sky(T, H, { top: 1.6, bot: 6.3, to: 124 }); moon(T, 380, 44, 13); clouds(T, 70, 4, 14); stars(T, 14, 40, 8);
   layer(T, H, 1, (S, R) => { const hs = ridge(S, 124, 18, 160, 3); oakLine(S, R, hs, 16, 26, 22, 36, { leaf: 6 }); }, { seed: 1 }); fog(T, 104, 138, { k: 2, peak: 132, spread: 18 });
   layer(T, H, 2, (S, R) => { const hs = ridge(S, 140, 8, 96, 8); oakLine(S, R, hs, 24, 40, 34, 56, { leaf: 8 }); }, { seed: 2 });
-  layer(T, H, 3, (S, R) => { const x = 150, y = 142; S.rect(x, y - 54, x + 62, y + 2, 1); S.poly([[x - 6, y - 52], [x + 31, y - 82], [x + 68, y - 52]], 1); S.rect(x + 50, y - 90, x + 58, y - 60, 5); S.rect(x - 14, y - 22, x, y + 2, 1);
+  layer(T, H, 4, (S, R) => { const x = 150, y = 142; S.rect(x, y - 54, x + 62, y + 2, 1); S.poly([[x - 6, y - 52], [x + 31, y - 82], [x + 68, y - 52]], 1); S.rect(x + 50, y - 90, x + 58, y - 60, 5); S.rect(x - 14, y - 22, x, y + 2, 1);
     const cx = x - 20, cy = y - 18, r = 28; for (let a = 0; a < 6.283; a += 0.04) for (let q = 0; q < 4; q++) S.set(Math.round(cx + Math.cos(a) * (r - q)), Math.round(cy + Math.sin(a) * (r - q)), 1); for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 4; S.seg(cx - Math.cos(a) * r, cy - Math.sin(a) * r, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3, 3, 1); } for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6; S.seg(cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1), cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6), 4, 4, 1); } }, { seed: 7 });
   fog(T, 120, 150, { k: 1, peak: 146, spread: 12, seed: 3 }); water(T, 142, 200, { moon: 380 }); reflect(T, 142, 200, { sq: 0.9 });
   layer(T, H, 5, (S, R) => { ridge(S, 204, 6, 48, 6); reeds(S, R, 0, W, 208, 10, 28, { heads: true }); for (let x = 40; x < W; x += 150) willow(S, R, x, 216, 70, 6, { seed: x }); ridge(S, 220, 4, 48, 3); }, { seed: 3 }); return T; }

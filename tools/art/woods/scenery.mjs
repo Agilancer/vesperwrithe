@@ -4,4 +4,6 @@ import { ITEMS as B } from './_scenery_b.mjs';
 import { ITEMS as C } from './_scenery_c.mjs';
 import { ITEMS as D } from './_scenery_d.mjs';
 import { ITEMS as E } from './_scenery_e.mjs';
-export const ITEMS = [...A, ...B, ...C, ...D, ...E];
+import { ITEMS as F } from './_scenery_f.mjs';
+import { ITEMS as G } from './_scenery_g.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D, ...E, ...F, ...G];

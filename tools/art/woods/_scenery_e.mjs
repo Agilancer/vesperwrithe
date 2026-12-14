@@ -12,7 +12,7 @@ function bark(img, x, y, w, h, seed = 1, b = 2) { const pts = []; for (let k = 0
 const hole = (img, cx, cy, rx, ry) => { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry; if (u * u + v * v <= 1) img.px(x, y, v < -0.35 || u < -0.5 ? LF[0] : LF[1]); } };
 
 function bracketFungusTrio() { return mk(36, 30, (img) => {
-  bark(img, 0, 0, 9, 30, 3); shelfF(img, 9, 3, 18, 8, 4); shelfF(img, 9, 12, 25, 9, 3); shelfF(img, 9, 22, 14, 6, 4);
+  bark(img, 0, 0, 9, 30, 3); shelfF(img, 9, 3, 18, 8, 5); shelfF(img, 9, 12, 25, 9, 4); shelfF(img, 9, 22, 14, 6, 5);
   for (const [x, y] of [[14, 6], [22, 15], [16, 25]]) { img.px(x, y, WX[1]); img.px(x + 1, y, WX[1]); } }); }
 
 function owlHole() { return mk(30, 42, (img) => {
@@ -86,13 +86,13 @@ function ropeLashing() { return mk(26, 32, (img) => {
   for (let j = 0; j < 12; j++) { img.px(21 + (j > 8 ? 1 : 0), 20 + j, WD[j % 3 ? 3 : 4]); img.px(22, 20 + j, WD[2]); } img.px(21, 31, WD[5]); img.px(22, 31, WD[4]);
   for (let k = 0; k < 3; k++) { img.px(7 + k, 25 - k, WD[5]); } }); }
 
-function trunkShrine() { const fl = [17, 27]; return { img: mk(34, 48, (img) => {
+function trunkShrine() { const fl = [16, 30]; return { img: mk(34, 48, (img) => {
   bark(img, 1, 0, 32, 48, 19, 3);
   lump(img, [[6, 44], [6, 16], [10, 8], [17, 5], [24, 8], [28, 16], [28, 44]], BK, 1, { band: 1, hi: 0 });
   for (let y = 8; y < 42; y++) for (let x = 8; x < 27; x++) { const dx = Math.abs(x - 17.5), top = 9 + Math.round(dx * dx * 0.07); if (y > top) img.px(x, y, LF[y < 13 ? 0 : 1]); }
   for (let x = 7; x < 28; x++) { img.px(x, 41, WD[x > 20 ? 4 : 3]); img.px(x, 42, WD[2]); img.px(x, 43, WD[1]); }
   // a saucer of clay with a tallow stub and its flame; a small bone laid beside it; a feather
-  for (let x = 12; x < 23; x++) { img.px(x, 40, EA[x > 18 ? 5 : 4]); } for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) img.px(15 + i, 36 + j, WX[i > 2 ? 2 : j === 0 ? 2 : 1]); img.px(17, 35, I[1]);
+  for (let x = 12; x < 23; x++) { img.px(x, 40, EA[x > 18 ? 5 : 4]); } for (let j = 0; j < 6; j++) for (let i = 0; i < 5; i++) img.px(14 + i, 34 + j, WX[i > 3 ? 2 : j === 0 ? 2 : 1]); img.px(16, 33, I[1]);
   for (let x = 9; x < 14; x++) img.px(x, 40 - (x < 11 ? 0 : 0), WX[x % 2 ? 2 : 1]); img.px(9, 39, WX[2]); img.px(13, 39, WX[2]);
   for (let k = 0; k < 4; k++) img.px(24 + k, 39 - (k >> 1), WX[1]);
   }), flames: [fl] }; }

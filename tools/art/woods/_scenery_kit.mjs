@@ -109,7 +109,7 @@ export function sackB(img, cx, yb, w, h, R = HL, b = 3, seed = 1) { const pts = 
 export const CV = [HL[2], ST[2], HL[3], HL[4], HL[5], ST[5]];
 // quick sprite from rows: '.' empty, chars index a palette object
 export function rows(img, x, y, rs, pal) { rs.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = pal[r[i]]; if (c !== undefined && r[i] !== '.') img.px(x + i, y + j, c); } }); return img; }
-export const mk = (w, h, fn) => { const img = new Img(w, h); const r = fn(img); return r && r.img ? { img: done(r.img), flames: r.flames } : done(img); };
+export const mk = (w, h, fn, raw) => { const img = new Img(w, h); const r = fn(img); if (raw) return img; return r && r.img ? { img: done(r.img), flames: r.flames } : done(img); };
 // a leaf or moss clump: ragged ellipse, hard bands, lit top-right (R ramp, base tone b)
 export function clump(img, cx, cy, rx, ry, R = GR, b = 3, seed = 1) { for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++) for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
   const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, e = 1 + (H(x >> 1, y >> 1, seed) - 0.5) * 0.45; if (u * u + v * v > e) continue; const l = u * 0.5 - v * 0.7; img.px(x, y, idx(R, b + (l > 0.55 ? 1 : l < -0.45 ? -1 : 0))); } return img; }
