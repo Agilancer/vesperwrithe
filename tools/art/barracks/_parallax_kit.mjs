@@ -27,7 +27,7 @@ export function cloud(T, y, thick, seed = 3, R = Cd) { for (let x = 0; x < W; x+
 export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.1; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, o.seed ?? 4, y >> 3) * 0.8), s = Math.floor(v + bayer(x, y) * 0.9); if (s > 0) T.px(x, y, lit(c, s)); } } }
 
 // ---- depth: fog a painted layer toward a tone, snapping to the master ramps -------------------------------------------------------------------------------------
-const SET = []; for (const R of [Dp, Ir, St, Cd, Sk, Mi, Lm, Dl, Ea, Bk, Wd]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);
+const SET = []; for (const R of [Dp, Ir, St, Cd, Sk, Mi, Lm.slice(0, 3), Dl, Ea, Bk, Wd]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);
 const NN = new Map(); const nearest = (c) => { let r = NN.get(c); if (r) return r; const R = c & 255, G = (c >> 8) & 255, B = (c >> 16) & 255; let best = 1e9; r = c; for (const [cc, a, b, d] of SET) { const e = (a - R) ** 2 + (b - G) ** 2 + (d - B) ** 2; if (e < best) { best = e; r = cc; } } NN.set(c, r); return r; };
 export function fog(T, t, target = Cd[2]) { const cache = new Map(); for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; let r = cache.get(c); if (r === undefined) { r = nearest(mix(c, target, t) | 0xff000000); cache.set(c, r); } T.px(x, y, r); } }
 export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>> 24) T.d[i] = B.d[i]; }
@@ -47,7 +47,7 @@ export const glow = (B, x, y) => B.L.push((T) => ember(T, x, y, 1));
 // o.stacks [[cx, w, h]] | o.ga gable apex | returns { yt, fy: floor lines from the ground up }
 export function bl(B, x0, x1, yb, o = {}) { const st = o.st ?? [86], sd = o.seed ?? 1, mat = o.mat ?? 'ash', tot = st.reduce((a, b) => a + b, 0) + 3 * (st.length - 1), yt = yb - tot, fy = [yb]; for (let i = 0; i < st.length - 1; i++) fy.push(fy[i] - st[i] - 3);
   const paint = { ash: () => K.ashlar(B, x0, yt, x1, yb, { seed: sd, ref: yb, base: o.base ?? 3.7 }), lime: () => K.lime(B, x0, yt, x1, yb, { seed: sd, ref: yb, pl: o.pl ?? 12 }), deal: () => K.deal(B, x0, yt, x1, yb, { seed: sd, ref: yb, rail: o.rail ?? 30, kick: o.kick ?? 10 }), brick: () => K.brickw(B, x0, yt, x1, yb, { seed: sd, ref: yb }), rub: () => K.rubble(B, x0, yt, x1, yb, { seed: sd, ref: yb }), gate: () => K.gateblocks(B, x0, yt, x1, yb, { seed: sd, ref: yb }), plank: () => K.planks(B, x0, yt, x1, yb, { seed: sd, ref: yb }) }[mat]; 
-  if (o.top === 'gable') K.gable(B, x0, x1, yt, o.ga ?? 44, (T, a, b, c, d) => paint2(T, mat, a, b, c, d, sd, yb), { tim: mat === 'deal' || mat === 'plank' }); paint(); 
+  if (o.top === 'gable') K.gable(B, x0, x1, yt, o.ga ?? 44, (T, a, b, c, d) => paint2(T, mat, a, b, c, d, sd, yb), { tim: mat === 'deal' || mat === 'plank' }); paint(); if (mat === 'lime') B.map(x0, yt - (o.top === 'gable' ? (o.ga ?? 44) : 0), x1, yb, (c) => lit(c, -1));
   for (let i = 1; i < st.length; i++) (mat === 'deal' || mat === 'plank') ? K.tband(B, x0 - 1, x1 + 1, fy[i] + 0, 3) : K.course(B, x0 - 1, x1 + 1, fy[i], 3);
   if (o.top === 'cop' || (o.top === undefined)) K.coping(B, x0 - 2, x1 + 2, yt - 4, 4); else if (o.top === 'eave') K.eave(B, x0, x1, yt - 5, 5);
   for (const [cx, w, h] of o.stacks ?? []) K.stack(B, cx, yt - (o.top === 'gable' ? (o.ga ?? 44) - 4 : 4), w, h, { seed: cx });
@@ -64,7 +64,7 @@ export class Sil {
   constructor(H) { this.h = H; this.m = new Uint8Array(W * H); }
   set(x, y, v = 1) { x = ((Math.floor(x) % W) + W) % W; y = Math.floor(y); if (y >= 0 && y < this.h) this.m[y * W + x] = v; }
   get(x, y) { x = ((Math.floor(x) % W) + W) % W; return y >= 0 && y < this.h ? this.m[y * W + x] : 0; }
-  rect(x0, y0, x1, y1, v = 1) { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) this.set(x, y, v); }
+  rect(x, y, w, h, v = 1) { for (let j = Math.floor(y); j < Math.ceil(y + h); j++) for (let i = Math.floor(x); i < Math.ceil(x + w); i++) this.set(i, j, v); }
   poly(pts, v = 1) { let y0 = 1e9, y1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) { const yc = y + 0.5, xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc)) xs.push(a[0] + ((yc - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); } xs.sort((p, q) => p - q); for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) this.set(x, y, v); } }
   ell(cx, cy, rx, ry, v = 1) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry; if (u * u + w * w <= 1) this.set(x, y, v); } }
   seg(x0, y0, x1, y1, w = 2, v = 1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; for (let j = 0; j < w; j++) for (let k = 0; k < w; k++) this.set(Math.round(x - w / 2 + j), Math.round(y - w / 2 + k), v); } }

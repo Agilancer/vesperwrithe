@@ -2,7 +2,7 @@
 //  sc_w_banner_bracket  regimental colours (dull red and slate halves, swallow tail) hanging from a pole on a wall bracket, tail at 90
 //  sc_w_board_wall      a notice board nailed to the wall with iron straps, pinned papers, bottom at 90, 32 x 44
 //  sc_w_lantern_bracket a hooded lantern hung from a scrolled wall bracket, lowest edge 90, flame near 101 (flames)
-//  sc_w_rush_bracket    a rush-light holder on a short wall bracket, dish at 84, flame at about 99 (flames)
+//  sc_w_rush_bracket    a rush-light holder on a short wall bracket, lowest edge 90, flame at about 119 (flames)
 //  sc_w_peg_rail        a deal peg rail with seven bare pegs, bottom at 56
 //  sc_w_shutter_window  a 24 x 32 window in a stone surround, one leaf folded open, a dim pane with a 2 x 2 ember (flames), sill at 40
 //  sc_w_barred_slit     an arrow slit 7 x 28, splayed, with two iron cross bars, in a patch of barrack stone, foot at 52
@@ -217,7 +217,7 @@ export const ITEMS = [
   lifted(item('sc_w_banner_bracket', 'Regimental colours in dull red and slate halves with a swallow tail, hung from a pole on a wall bracket; tail at 90', 'wall', bannerBracket), 90),
   lifted(item('sc_w_board_wall', 'A notice board nailed to the wall with iron straps and pinned papers, bottom at 90', 'wall', boardWall), 90),
   lifted(item('sc_w_lantern_bracket', 'A hooded lantern on a chain from a scrolled wall bracket, lowest edge 90 (flames)', 'wall', lanternBracket), 90),
-  lifted(item('sc_w_rush_bracket', 'A rush-light holder on a short wall bracket, dish at 84, flame about 99 (flames)', 'wall', rushBracket), 84),
+  lifted(item('sc_w_rush_bracket', 'A rush-light holder on a short wall bracket, lowest edge 90, flame about 119 (flames)', 'wall', rushBracket), 90),
   lifted(item('sc_w_peg_rail', 'A deal peg rail with seven bare pegs, bottom at 56', 'wall', pegRail), 56),
   lifted(item('sc_w_shutter_window', 'A 24 x 32 window in a stone surround with one shutter leaf folded open and a dim pane with a 2 x 2 ember; sill at 40 (flames)', 'wall', shutterWindow), 40),
   lifted(item('sc_w_barred_slit', 'An arrow slit 7 x 28 with two iron bars in a patch of barrack stone, foot at 52', 'wall', barredSlit), 52),

@@ -5,7 +5,7 @@ const { K, W, strip, bl, pdoor, pwin, glow, smoke, ground, heap, haze, at, hash,
 
 // 10: a long wall-walk: a rubble wall with a stone walk on corbels, a parapet over it with plain coping, drain spouts, a timber stair up at the left, a gate tower with a lit slit
 export const wallWalk = strip(214, { top: 0.9, bot: 4.2, moon: [392, 38, 8], stars: 30, clouds: [[96, 14, 5]] }, { t: 0.4 }, (B, H) => { const yb = H - 6, yw = yb - 80;
-  K.rubble(B, 0, W, yw, yb, { seed: 81, ref: yb }); K.shade(B, 0, yw, W, yb, -1); B.rect(0, yw - 8, W, 8, (x, y) => y === yw - 8 ? St[5] : y === yw - 1 ? St[1] : St[3]); for (let x = 6; x < W; x += 24) { B.rect(x, yw, 10, 9, (xx, y) => y === yw ? St[4] : xx === x + 9 ? St[4] : St[2]); }
+  K.rubble(B, 0, yw, W, yb, { seed: 81, ref: yb }); B.map(0, yw, W, yb, (c) => lit(c, 1)); B.rect(0, yw - 8, W, 8, (x, y) => y === yw - 8 ? St[5] : y === yw - 1 ? St[1] : St[3]); for (let x = 6; x < W; x += 24) { B.rect(x, yw, 10, 9, (xx, y) => y === yw ? St[4] : xx === x + 9 ? St[4] : St[2]); }
   K.ashlar(B, 0, yw - 38, W, yw - 8, { seed: 82, ref: yw - 8, base: 3.9 }); K.coping(B, -2, W + 2, yw - 42, 5); for (const x of [84, 196, 330, 470]) { B.rect(x, yw - 2, 8, 6, St[3]); B.rect(x + 2, yw + 1, 4, 2, Dp[0]); }
   K.ashlar(B, 232, yw - 70, 292, yb, { seed: 83, ref: yb, base: 3.9 }); K.coping(B, 229, 295, yw - 75, 5); B.rect(255, yw - 54, 4, 26, Dp[1]); glow(B, 254, yw - 34);
   pdoor(B, 120, yb, 'arch', { w: 40, stoop: true }); pdoor(B, 392, yb, 'lintel', { w: 40 }); K.stair(B, 40, yb, 5, 1); B.rect(56, yb - 80, 40, 0, 0); ground(B, 6, { seed: 12 }); });
@@ -19,7 +19,7 @@ export const storeHatch = strip(210, { top: 1.0, bot: 4.2, moon: [66, 40, 8], st
 // 12: the punishment yard: a low rubble wall with two gate piers and an open gap, a bare post with an iron ring on a base stone, a bench, an officers' gable showing over the wall
 export const punishWall = strip(190, { top: 1.0, bot: 4.2, moon: [450, 38, 8], stars: 28 }, { t: 0.52 }, (B, H) => { const yb = H - 5;
   bl(B, 256, 470, yb - 46, { st: [80], seed: 101, mat: 'lime', top: 'gable', ga: 40, doors: [], wins: [[290, 0, 'pane'], [350, 0, 'shut'], [410, 0, 'pane', true]], stacks: [[270, 14, 22]], pl: 0 });
-  K.rubble(B, 0, 512, yb - 46, yb, { seed: 102, ref: yb }); K.coping(B, -2, 514, yb - 51, 5); B.rect(168, yb - 51, 44, 51, 0);
+  K.rubble(B, 0, yb - 46, 512, yb, { seed: 102, ref: yb }); K.coping(B, -2, 514, yb - 51, 5); B.rect(168, yb - 51, 44, 51, 0);
   for (const a of [150, 210]) { K.gateblocks(B, a, yb - 92, a + 20, yb, { seed: 103, ref: yb }); K.coping(B, a - 3, a + 23, yb - 98, 6); }
   B.rect(50, yb - 6, 20, 6, (x, y) => y === yb - 6 ? St[5] : St[3]); K.post(B, 56, yb - 66, yb - 6, 9); B.rect(54, yb - 68, 13, 3, Dl[3]); B.rect(60, yb - 54, 3, 8, Ir[4]); K.bench(B, 92, yb, 44); K.bench(B, 330, yb, 36); ground(B, 5, { seed: 14 }); });
 

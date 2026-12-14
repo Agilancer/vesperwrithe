@@ -35,16 +35,16 @@ export const granaryFar = strip(222, { top: 1.0, bot: 4.2, moon: [330, 36, 8], s
   bl(B, 262, 400, yb, { st: [80], seed: 203, mat: 'lime', top: 'gable', ga: 34, doors: [[300, 'lintel', 38, true]], wins: [[356, 0, 'pane', true], [384, 0, 'shut']], stacks: [[280, 14, 20]] }); K.stair(B, 470, yb, 5, -1); K.sack(B, 240, yb, 22, 22); K.sack(B, 254, yb, 20, 20); ground(B, 6, { seed: 24 }); });
 
 // 23: a lane: a plain long lime-wash wall behind a low picket fence, notice boards on their own posts, lamp posts with hooded lanterns, boot-scraper blocks
-export const laneBoards = strip(196, { top: 1.0, bot: 4.2, moon: [70, 36, 8], stars: 26, clouds: [[96, 12, 5]] }, { t: 0.46 }, (B, H) => { const yb = H - 6;
+export const laneBoards = strip(196, { top: 1.0, bot: 4.2, moon: [70, 36, 8], stars: 26, clouds: [[96, 12, 5]] }, { t: 0.56 }, (B, H) => { const yb = H - 6;
   bl(B, 8, 504, yb - 18, { st: [70], seed: 211, mat: 'lime', top: 'cop', pl: 8, doors: [[110, 'lintel', 40, true], [350, 'timber', 40]], wins: [[190, 0, 'shut'], [250, 0, 'pane'], [430, 0, 'shut']] });
-  for (let x = 0; x < W; x += 8) { B.rect(x, yb - 40, 5, 40, (xx, y) => xx === x ? Dl[0] : xx === x + 4 ? Dl[3] : Dl[2]); B.rect(x, yb - 40, 5, 2, Dl[3]); } B.rect(0, yb - 30, W, 2, Dl[0]); B.rect(0, yb - 12, W, 2, Dl[0]);
+  for (let x = 0; x < W; x += 8) { if ([110, 350].some((d) => Math.abs(x - d) < 30)) continue; B.rect(x, yb - 40, 5, 40, (xx, y) => xx === x ? Dl[0] : xx === x + 4 ? Dl[3] : Dl[2]); B.rect(x, yb - 40, 5, 2, Dl[3]); } for (let x = 0; x < W; x += 8) { if ([110, 350].some((d) => Math.abs(x - d) < 30)) continue; B.rect(x, yb - 30, 8, 2, Dl[0]); B.rect(x, yb - 12, 8, 2, Dl[0]); }
   for (const [x, w] of [[60, 34], [286, 40], [470, 30]]) { K.post(B, x + 4, yb - 70, yb, 5); K.post(B, x + w - 6, yb - 70, yb, 5); B.rect(x, yb - 74, w, 28, (xx, y) => xx === x || y === yb - 74 || xx === x + w - 1 || y === yb - 47 ? Dl[0] : Dl[2]); for (let i = 0; i < 3; i++) B.rect(x + 4, yb - 69 + i * 8, w - 14 - (i % 2) * 8, 3, Lm[2]); }
   for (const x of [170, 400]) K.lampPost(B, x, yb, 116, false); ground(B, 6, { seed: 25 }); });
 
 // 24: the guardroom row: a stone guardroom with a barred lit pane, two sentry boxes on stone plinths, a rubble wall between with a gate gap, a bench, a notice board
 export const guardRow = strip(190, { top: 1.0, bot: 4.2, moon: [440, 34, 8], stars: 28 }, { t: 0.4 }, (B, H) => { const yb = H - 6;
   bl(B, 8, 150, yb, { st: [84], seed: 221, mat: 'ash', top: 'cop', stacks: [[110, 14, 26]], doors: [[56, 'lintel', 40, true]], wins: [[110, 0, 'bars', true]] });
-  K.rubble(B, 150, 512, yb - 44, yb, { seed: 222, ref: yb }); K.coping(B, 148, 514, yb - 48, 4); B.rect(300, yb - 48, 40, 48, 0);
+  K.rubble(B, 150, yb - 44, 512, yb, { seed: 222, ref: yb }); K.coping(B, 148, 514, yb - 48, 4); B.rect(300, yb - 48, 40, 48, 0);
   for (const [x, w] of [[170, 44], [260, 44], [400, 46]]) { K.ashlar(B, x, yb - 88, x + w, yb, { seed: 223 + x, ref: yb, base: 3.8 }); K.coping(B, x - 3, x + w + 3, yb - 94, 6); B.rect(x + 7, yb - 78, w - 14, 78, Dp[1]); B.rect(x + 7, yb - 78, w - 14, 3, Dp[0]); B.rect(x + 8, yb - 28, w - 16, 5, St[3]); B.rect(x - 3, yb - 4, w + 6, 4, St[4]); }
   for (const a of [282, 336]) { K.gateblocks(B, a, yb - 84, a + 18, yb, { seed: 224, ref: yb }); K.coping(B, a - 3, a + 21, yb - 90, 6); } K.bench(B, 460, yb, 40); ground(B, 6, { seed: 26 }); });
 
