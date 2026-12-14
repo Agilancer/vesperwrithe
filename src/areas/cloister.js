@@ -281,7 +281,7 @@ const ROOM = {
     K.prop('large/bronze_aviary', 20, 23).prop('bgobj/dovecote', 31, 23, { dim: 0.18 }).prop('extras/feathers', 14, 23).prop('extras/feathers', 26, 23).prop('extras/droppings', 22, 23).prop('putto_plinth', 6, 23).prop('herb_box', 34, 23);
     K.candles(23, 12, 28);
     K.ent('chest', 7, 11, { item: 'gold', id: r.id });
-    K.foe('crow', 32, 15).foe('crow', 24, 23);
+    K.foe('crow', 32, 15).foe('crow', 7, 15);
   },
 };
 // the small rooms the castle's plan fills itself (the font, the wayring, a relic's cell, a secret, the Warden's arena): its own
