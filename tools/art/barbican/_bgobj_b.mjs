@@ -31,9 +31,9 @@ export const wallwalkStair = () => mk(330, 270, (T, W, H) => { const x0 = 12, x1
   const pts = [[sx0, yb]]; for (let k = 0; k < n; k++) { pts.push([sx0 + k * tread, yb - (k + 1) * rise]); pts.push([sx0 + (k + 1) * tread, yb - (k + 1) * rise]); } pts.push([sx0 + n * tread, yb]);
   ashPoly(T, pts, { yb, seed: 53, base: 3.5, x0: sx0, x1: sx0 + n * tread, ch: 8, bw: 22 });
   for (let k = 0; k < n; k++) for (let x = sx0 + k * tread; x < sx0 + (k + 1) * tread; x++) { T.px(x, yb - (k + 1) * rise, at(St, 5.4)); T.px(x, yb - (k + 1) * rise + 1, at(St, 4.6)); }
-  // the arch under the high end, in shadow
-  const ax = sx0 + 84, aw = 36; for (let y = yb - 62; y < yb - 8; y++) for (let x = ax; x < ax + aw; x++) { const dx = x + 0.5 - (ax + aw / 2), dy = (yb - 40) - (y + 0.5); if (dy <= 0 || dx * dx + dy * dy * (18 * 18) / (22 * 22) <= 18 * 18) T.px(x, y, at(Dp, 0.4 + (yb - y) / 60 * 0.6)); }
-  for (let a = 0; a <= 18; a++) { const th = Math.PI * a / 18; for (let r = 18; r < 22; r++) T.px(Math.round(ax + aw / 2 + Math.cos(th) * r), Math.round(yb - 40 - Math.sin(th) * r * 22 / 18 + 0), at(St, 4 - (a === 9 ? 1.6 : 0))); }
+  // the arch under the high end: 42 wide x 72 tall from the ground (the plinth is cut through), round head, a voussoir ring
+  const ax = sx0 + 84, aw = 42, acx = ax + aw / 2, acy = yb - 72 + aw / 2; for (let y = yb - 72; y < yb; y++) for (let x = ax; x < ax + aw; x++) { const dx = x + 0.5 - acx, dy = acy - (y + 0.5); if (dy > 0 && dx * dx + dy * dy > (aw / 2) * (aw / 2)) continue; T.px(x, y, at(Dp, 0.4 + (yb - y) / 72 * 0.6 + (x > ax + aw - 4 ? 0.4 : 0))); }
+  for (let y = yb - 72 - 5; y < yb; y++) for (let x = ax - 5; x < ax + aw + 5; x++) { const dx = x + 0.5 - acx, dy = acy - (y + 0.5), r = dy > 0 ? Math.hypot(dx, dy) : Math.abs(dx); if (r > aw / 2 && r <= aw / 2 + 5) { const ang = Math.atan2(Math.max(dy, 0), dx), seam = Math.abs(ang * 8 / Math.PI - Math.round(ang * 8 / Math.PI)) < 0.07 && dy > 0; T.px(x, y, at(St, 3.8 + (seam ? -1.8 : 0) + (r < aw / 2 + 1.5 ? -1 : 0) + (dx > 0 ? 0.5 : 0))); } }
   // a rail wall along the climb, 18 high, stepped with a lit cap
   for (let k = 0; k < n; k++) for (let x = sx0 + k * tread; x < sx0 + (k + 1) * tread; x++) for (let j = 0; j < 18; j++) { const y = yb - (k + 1) * rise - 18 + j; T.px(x, y, at(St, 3.2 + (j === 0 ? 1.8 : j < 3 ? 0.5 : j === 17 ? -1.5 : 0) + (x === sx0 + k * tread ? -0.8 : x === sx0 + (k + 1) * tread - 1 ? 0.7 : 0))); }
   slit(T, x0 + 22, yb - 66, 32, {}); slit(T, x1 - 30, yb - 66, 32, {}); });

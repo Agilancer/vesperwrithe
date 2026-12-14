@@ -44,8 +44,9 @@ export const sBeaconRow = () => silTx(192, (S, T, H) => { S.rect(0, H - 8, W, H)
 // 8: a banner row hanging on a long wall: banners of differing width (18 to 32), length (50 to 92) and cut (swallow tail, point, square), red and slate blue, a gap or two, some paired
 export const sBannerRow = () => silTx(224, (S, T, H) => { S.rect(0, H - 70, W, H); S.merlons(0, W, H - 70, 22, 12, 14, 3); let x = 6, i = 0;
   while (x < W - 30) { const r = (n) => hash(i, n, 33), w = 18 + Math.floor(r(1) * 15), len = 50 + Math.floor(r(2) * 43), cut = Math.floor(r(3) * 3), col = r(4) < 0.35 ? 3 : 2, top = H - 140 - Math.floor(r(5) * 10), pair = r(6) > 0.8;
-    const one = (bx) => { S.rect(bx - 2, top - 8, bx + w + 2, top - 4, 1); S.rect(bx + 2, top - 4, bx + 4, top, 1); const bot = top + len; const pts = cut === 0 ? [[bx, top], [bx + w, top], [bx + w, bot], [bx + w / 2, bot - 12], [bx, bot]] : cut === 1 ? [[bx, top], [bx + w, top], [bx + w, bot - 8], [bx + w / 2, bot + 2], [bx, bot - 8]] : [[bx, top], [bx + w, top], [bx + w, bot], [bx, bot]]; S.poly(pts, col); };
-    one(x); if (pair) { one(x + w + 5); x += w + 5; } x += w + 14 + Math.floor(r(7) * 40); i++; }
+    const one = (bx) => { const bot = H - 90 - Math.floor(r(8) * 6), top = bot - len, mx = bx + (w >> 1); S.rect(mx - 1, top - 10, mx + 2, H - 70); S.rect(bx - 3, top - 6, bx + w + 3, top - 3, 1); S.rect(bx - 3, top - 8, bx - 1, top - 3, 1); S.rect(bx + w + 1, top - 8, bx + w + 3, top - 3, 1);
+      const pts = cut === 0 ? [[bx, top - 3], [bx + w, top - 3], [bx + w, bot], [bx + w / 2, bot - 12], [bx, bot]] : cut === 1 ? [[bx, top - 3], [bx + w, top - 3], [bx + w, bot - 8], [bx + w / 2, bot + 2], [bx, bot - 8]] : [[bx, top - 3], [bx + w, top - 3], [bx + w, bot], [bx, bot]]; S.poly(pts, col); };
+    one(x); if (pair) { one(x + w + 5); x += w + 5; } x += w + 22 + Math.floor(r(7) * 40); i++; }
   S.rect(0, H - 70, W, H - 66, 1); }, sk({ base2: Cp[1], base3: Sk[2] }));
 
 // 9: the murder-hole corbel line: a wall with a corbelled parapet (corbels 10 wide at 24, the recessed gaps a step lighter), the parapet band and merlons
