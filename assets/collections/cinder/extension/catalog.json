@@ -1,0 +1,3522 @@
+{
+ "area": "cinder",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "forge-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "forge-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "forge-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "forge-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "forge-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "forge-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "forge-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "forge-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-dentil-l",
+    "m": "forge-dentil-m",
+    "c": "forge-dentil-c",
+    "a": "forge-dentil-a",
+    "r": "forge-dentil-r",
+    "s": "forge-dentil-s",
+    "l2": "forge-dentil-l2",
+    "r2": "forge-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-truss-l",
+    "m": "forge-truss-m",
+    "c": "forge-truss-c",
+    "a": "forge-truss-a",
+    "r": "forge-truss-r",
+    "s": "forge-truss-s",
+    "l2": "forge-truss-l2",
+    "r2": "forge-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-keystone-l",
+    "m": "forge-keystone-m",
+    "c": "forge-keystone-c",
+    "a": "forge-keystone-a",
+    "r": "forge-keystone-r",
+    "s": "forge-keystone-s",
+    "l2": "forge-keystone-l2",
+    "r2": "forge-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-slatted-l",
+    "m": "forge-slatted-m",
+    "c": "forge-slatted-c",
+    "a": "forge-slatted-a",
+    "r": "forge-slatted-r",
+    "s": "forge-slatted-s",
+    "l2": "forge-slatted-l2",
+    "r2": "forge-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-footbridge-l",
+    "m": "forge-footbridge-m",
+    "c": "forge-footbridge-c",
+    "a": "forge-footbridge-a",
+    "r": "forge-footbridge-r",
+    "s": "forge-footbridge-s",
+    "l2": "forge-footbridge-l2",
+    "r2": "forge-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-scallop-l",
+    "m": "forge-scallop-m",
+    "c": "forge-scallop-c",
+    "a": "forge-scallop-a",
+    "r": "forge-scallop-r",
+    "s": "forge-scallop-s",
+    "l2": "forge-scallop-l2",
+    "r2": "forge-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-staple-l",
+    "m": "forge-staple-m",
+    "c": "forge-staple-c",
+    "a": "forge-staple-a",
+    "r": "forge-staple-r",
+    "s": "forge-staple-s",
+    "l2": "forge-staple-l2",
+    "r2": "forge-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-architrave-l",
+    "m": "forge-architrave-m",
+    "c": "forge-architrave-c",
+    "a": "forge-architrave-a",
+    "r": "forge-architrave-r",
+    "s": "forge-architrave-s",
+    "l2": "forge-architrave-l2",
+    "r2": "forge-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-rail-l",
+    "m": "forge-rail-m",
+    "c": "forge-rail-c",
+    "a": "forge-rail-a",
+    "r": "forge-rail-r",
+    "s": "forge-rail-s",
+    "l2": "forge-rail-l2",
+    "r2": "forge-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-toothless-l",
+    "m": "forge-toothless-m",
+    "c": "forge-toothless-c",
+    "a": "forge-toothless-a",
+    "r": "forge-toothless-r",
+    "s": "forge-toothless-s",
+    "l2": "forge-toothless-l2",
+    "r2": "forge-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-corbel-l",
+    "m": "forge-corbel-m",
+    "c": "forge-corbel-c",
+    "a": "forge-corbel-a",
+    "r": "forge-corbel-r",
+    "s": "forge-corbel-s",
+    "l2": "forge-corbel-l2",
+    "r2": "forge-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "forge-vent-l",
+    "m": "forge-vent-m",
+    "c": "forge-vent-c",
+    "a": "forge-vent-a",
+    "r": "forge-vent-r",
+    "s": "forge-vent-s",
+    "l2": "forge-vent-l2",
+    "r2": "forge-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "forge-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-quarterfoil-l",
+    "m": "forge-quarterfoil-m",
+    "c": "forge-quarterfoil-c",
+    "a": "forge-quarterfoil-a",
+    "r": "forge-quarterfoil-r",
+    "s": "forge-quarterfoil-s",
+    "l2": "forge-quarterfoil-l2",
+    "r2": "forge-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "ledge",
+   "key": "forge-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-dovetail-l",
+    "m": "forge-dovetail-m",
+    "c": "forge-dovetail-c",
+    "a": "forge-dovetail-a",
+    "r": "forge-dovetail-r",
+    "s": "forge-dovetail-s",
+    "l2": "forge-dovetail-l2",
+    "r2": "forge-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "ledge",
+   "key": "forge-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-pendant-l",
+    "m": "forge-pendant-m",
+    "c": "forge-pendant-c",
+    "a": "forge-pendant-a",
+    "r": "forge-pendant-r",
+    "s": "forge-pendant-s",
+    "l2": "forge-pendant-l2",
+    "r2": "forge-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "ledge",
+   "key": "forge-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-coffer-l",
+    "m": "forge-coffer-m",
+    "c": "forge-coffer-c",
+    "a": "forge-coffer-a",
+    "r": "forge-coffer-r",
+    "s": "forge-coffer-s",
+    "l2": "forge-coffer-l2",
+    "r2": "forge-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "ledge",
+   "key": "forge-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-knot-l",
+    "m": "forge-knot-m",
+    "c": "forge-knot-c",
+    "a": "forge-knot-a",
+    "r": "forge-knot-r",
+    "s": "forge-knot-s",
+    "l2": "forge-knot-l2",
+    "r2": "forge-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "ledge",
+   "key": "forge-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-beam-l",
+    "m": "forge-beam-m",
+    "c": "forge-beam-c",
+    "a": "forge-beam-a",
+    "r": "forge-beam-r",
+    "s": "forge-beam-s",
+    "l2": "forge-beam-l2",
+    "r2": "forge-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "ledge",
+   "key": "forge-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-plinth-l",
+    "m": "forge-plinth-m",
+    "c": "forge-plinth-c",
+    "a": "forge-plinth-a",
+    "r": "forge-plinth-r",
+    "s": "forge-plinth-s",
+    "l2": "forge-plinth-l2",
+    "r2": "forge-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "ledge",
+   "key": "forge-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "forge-collar-l",
+    "m": "forge-collar-m",
+    "c": "forge-collar-c",
+    "a": "forge-collar-a",
+    "r": "forge-collar-r",
+    "s": "forge-collar-s",
+    "l2": "forge-collar-l2",
+    "r2": "forge-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "forge-link"
+  },
+  {
+   "group": "background",
+   "key": "forge-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 303,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "forge-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 287,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "forge-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 283,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "forge-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 299,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "forge-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 291,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "forge-pier",
+   "at": "floor",
+   "w": 114,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-swag",
+   "at": "floor",
+   "w": 103,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-sapling",
+   "at": "floor",
+   "w": 64,
+   "h": 82,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 72,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-rubble",
+   "at": "floor",
+   "w": 106,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-braces",
+   "at": "floor",
+   "w": 68,
+   "h": 61,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-forks",
+   "at": "floor",
+   "w": 92,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "forge-freight",
+   "at": "floor",
+   "w": 77,
+   "h": 47,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-1",
+   "at": "wall",
+   "w": 19,
+   "h": 48
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-2",
+   "at": "wall",
+   "w": 39,
+   "h": 51
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-3",
+   "at": "wall",
+   "w": 31,
+   "h": 49
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-4",
+   "at": "wall",
+   "w": 38,
+   "h": 63
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-5",
+   "at": "wall",
+   "w": 41,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-6",
+   "at": "wall",
+   "w": 32,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-7",
+   "at": "wall",
+   "w": 33,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-8",
+   "at": "wall",
+   "w": 39,
+   "h": 37
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-9",
+   "at": "wall",
+   "w": 22,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-10",
+   "at": "wall",
+   "w": 29,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-11",
+   "at": "wall",
+   "w": 28,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-12",
+   "at": "wall",
+   "w": 35,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-13",
+   "at": "wall",
+   "w": 34,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-14",
+   "at": "wall",
+   "w": 39,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-15",
+   "at": "wall",
+   "w": 38,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-16",
+   "at": "wall",
+   "w": 34,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-17",
+   "at": "wall",
+   "w": 38,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-18",
+   "at": "wall",
+   "w": 41,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-19",
+   "at": "wall",
+   "w": 46,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-20",
+   "at": "wall",
+   "w": 40,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-21",
+   "at": "wall",
+   "w": 15,
+   "h": 12
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "forge-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "forge-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "forge-column-1",
+   "at": "floor",
+   "w": 36,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "forge-column-2",
+   "at": "floor",
+   "w": 44,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "forge-column-3",
+   "at": "floor",
+   "w": 46,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "forge-column-4",
+   "at": "floor",
+   "w": 38,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "forge-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "forge-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "forge-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "forge-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "forge-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "forge-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "forge-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "forge-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "forge-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "forge-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-ridge-near": {
+    "x": 0,
+    "y": 304,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-colonnade-near": {
+    "x": 513,
+    "y": 304,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-upperworks-near": {
+    "x": 1026,
+    "y": 304,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-spans-near": {
+    "x": 0,
+    "y": 529,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-clerestory-near": {
+    "x": 513,
+    "y": 529,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rampart-near": {
+    "x": 1026,
+    "y": 529,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-orchard-near": {
+    "x": 0,
+    "y": 754,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-overhang-near": {
+    "x": 513,
+    "y": 754,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-procession-near": {
+    "x": 1026,
+    "y": 754,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-skyline-ruin-near": {
+    "x": 0,
+    "y": 979,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-basket-bond": {
+    "x": 759,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-broken-course": {
+    "x": 888,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-check-inlay": {
+    "x": 1017,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarry-split": {
+    "x": 1146,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-tongue-groove": {
+    "x": 1275,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-hooked-slate": {
+    "x": 1404,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-fan-brick": {
+    "x": 1533,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-square-coffer": {
+    "x": 1662,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-fishbone": {
+    "x": 1791,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rib-vault": {
+    "x": 0,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-tesserae": {
+    "x": 129,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-boss-plate": {
+    "x": 258,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rope-lath": {
+    "x": 387,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-fluted-facing": {
+    "x": 516,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-chip-bed": {
+    "x": 645,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-seal-course": {
+    "x": 774,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-link": {
+    "x": 0,
+    "y": 1406,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-l": {
+    "x": 593,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-m": {
+    "x": 610,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-c": {
+    "x": 627,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-a": {
+    "x": 644,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-r": {
+    "x": 661,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-s": {
+    "x": 678,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-l2": {
+    "x": 695,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dentil-r2": {
+    "x": 712,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-l": {
+    "x": 729,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-m": {
+    "x": 746,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-c": {
+    "x": 763,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-a": {
+    "x": 780,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-r": {
+    "x": 797,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-s": {
+    "x": 814,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-l2": {
+    "x": 831,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-truss-r2": {
+    "x": 848,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-l": {
+    "x": 865,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-m": {
+    "x": 882,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-c": {
+    "x": 899,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-a": {
+    "x": 916,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-r": {
+    "x": 933,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-s": {
+    "x": 950,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-l2": {
+    "x": 967,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-keystone-r2": {
+    "x": 984,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-l": {
+    "x": 1001,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-m": {
+    "x": 1018,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-c": {
+    "x": 1035,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-a": {
+    "x": 1052,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-r": {
+    "x": 1069,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-s": {
+    "x": 1086,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-l2": {
+    "x": 1103,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-slatted-r2": {
+    "x": 1120,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-l": {
+    "x": 1137,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-m": {
+    "x": 1154,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-c": {
+    "x": 1171,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-a": {
+    "x": 1188,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-r": {
+    "x": 1205,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-s": {
+    "x": 1222,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-l2": {
+    "x": 1239,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-footbridge-r2": {
+    "x": 1256,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-l": {
+    "x": 1273,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-m": {
+    "x": 1290,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-c": {
+    "x": 1307,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-a": {
+    "x": 1324,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-r": {
+    "x": 1341,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-s": {
+    "x": 1358,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-l2": {
+    "x": 1375,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-scallop-r2": {
+    "x": 1392,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-l": {
+    "x": 1409,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-m": {
+    "x": 1426,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-c": {
+    "x": 1443,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-a": {
+    "x": 1460,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-r": {
+    "x": 1477,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-s": {
+    "x": 1494,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-l2": {
+    "x": 1511,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-staple-r2": {
+    "x": 1528,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-l": {
+    "x": 1545,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-m": {
+    "x": 1562,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-c": {
+    "x": 1579,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-a": {
+    "x": 1596,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-r": {
+    "x": 1613,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-s": {
+    "x": 1630,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-l2": {
+    "x": 1647,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-architrave-r2": {
+    "x": 1664,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-l": {
+    "x": 1681,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-m": {
+    "x": 1698,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-c": {
+    "x": 1715,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-a": {
+    "x": 1732,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-r": {
+    "x": 1749,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-s": {
+    "x": 1766,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-l2": {
+    "x": 1783,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-rail-r2": {
+    "x": 1800,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-l": {
+    "x": 1817,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-m": {
+    "x": 1834,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-c": {
+    "x": 1851,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-a": {
+    "x": 1868,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-r": {
+    "x": 1885,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-s": {
+    "x": 1902,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-l2": {
+    "x": 1919,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-toothless-r2": {
+    "x": 1936,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-l": {
+    "x": 1953,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-m": {
+    "x": 1970,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-c": {
+    "x": 1987,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-a": {
+    "x": 2004,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-r": {
+    "x": 2021,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-s": {
+    "x": 0,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-l2": {
+    "x": 17,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-corbel-r2": {
+    "x": 34,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-l": {
+    "x": 51,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-m": {
+    "x": 68,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-c": {
+    "x": 85,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-a": {
+    "x": 102,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-r": {
+    "x": 119,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-s": {
+    "x": 136,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-l2": {
+    "x": 153,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-vent-r2": {
+    "x": 170,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-l": {
+    "x": 187,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-m": {
+    "x": 204,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-c": {
+    "x": 221,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-a": {
+    "x": 238,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-r": {
+    "x": 255,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-s": {
+    "x": 272,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-l2": {
+    "x": 289,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-quarterfoil-r2": {
+    "x": 306,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-l": {
+    "x": 323,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-m": {
+    "x": 340,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-c": {
+    "x": 357,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-a": {
+    "x": 374,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-r": {
+    "x": 391,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-s": {
+    "x": 408,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-l2": {
+    "x": 425,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-dovetail-r2": {
+    "x": 442,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-l": {
+    "x": 459,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-m": {
+    "x": 476,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-c": {
+    "x": 493,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-a": {
+    "x": 510,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-r": {
+    "x": 527,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-s": {
+    "x": 544,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-l2": {
+    "x": 561,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-pendant-r2": {
+    "x": 578,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-l": {
+    "x": 595,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-m": {
+    "x": 612,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-c": {
+    "x": 629,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-a": {
+    "x": 646,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-r": {
+    "x": 663,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-s": {
+    "x": 680,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-l2": {
+    "x": 697,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-coffer-r2": {
+    "x": 714,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-l": {
+    "x": 731,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-m": {
+    "x": 748,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-c": {
+    "x": 765,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-a": {
+    "x": 782,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-r": {
+    "x": 799,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-s": {
+    "x": 816,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-l2": {
+    "x": 833,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-knot-r2": {
+    "x": 850,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-l": {
+    "x": 867,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-m": {
+    "x": 884,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-c": {
+    "x": 901,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-a": {
+    "x": 918,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-r": {
+    "x": 935,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-s": {
+    "x": 952,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-l2": {
+    "x": 969,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-beam-r2": {
+    "x": 986,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-l": {
+    "x": 1003,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-m": {
+    "x": 1020,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-c": {
+    "x": 1037,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-a": {
+    "x": 1054,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-r": {
+    "x": 1071,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-s": {
+    "x": 1088,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-l2": {
+    "x": 1105,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-plinth-r2": {
+    "x": 1122,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-l": {
+    "x": 1139,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-m": {
+    "x": 1156,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-c": {
+    "x": 1173,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-a": {
+    "x": 1190,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-r": {
+    "x": 1207,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-s": {
+    "x": 1224,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-l2": {
+    "x": 1241,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-collar-r2": {
+    "x": 1258,
+    "y": 1381,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "forge-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 303,
+    "ox": 109,
+    "oy": 303
+   },
+   "forge-stepped-bays": {
+    "x": 747,
+    "y": 0,
+    "w": 304,
+    "h": 287,
+    "ox": 152,
+    "oy": 287
+   },
+   "forge-triple-court": {
+    "x": 1052,
+    "y": 0,
+    "w": 338,
+    "h": 283,
+    "ox": 169,
+    "oy": 283
+   },
+   "forge-service-gallery": {
+    "x": 219,
+    "y": 0,
+    "w": 272,
+    "h": 299,
+    "ox": 136,
+    "oy": 299
+   },
+   "forge-high-seal": {
+    "x": 492,
+    "y": 0,
+    "w": 254,
+    "h": 291,
+    "ox": 127,
+    "oy": 291
+   },
+   "forge-pier": {
+    "x": 605,
+    "y": 979,
+    "w": 114,
+    "h": 144,
+    "ox": 57,
+    "oy": 144
+   },
+   "forge-swag": {
+    "x": 1843,
+    "y": 1204,
+    "w": 103,
+    "h": 53,
+    "ox": 51,
+    "oy": 53
+   },
+   "forge-steps": {
+    "x": 78,
+    "y": 1333,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "forge-sapling": {
+    "x": 1239,
+    "y": 1204,
+    "w": 64,
+    "h": 82,
+    "ox": 32,
+    "oy": 82
+   },
+   "forge-drops": {
+    "x": 995,
+    "y": 1204,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "forge-rag": {
+    "x": 1304,
+    "y": 1204,
+    "w": 54,
+    "h": 72,
+    "ox": 27,
+    "oy": 0
+   },
+   "forge-rubble": {
+    "x": 250,
+    "y": 1333,
+    "w": 106,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "forge-braces": {
+    "x": 1774,
+    "y": 1204,
+    "w": 68,
+    "h": 61,
+    "ox": 34,
+    "oy": 61
+   },
+   "forge-forks": {
+    "x": 1109,
+    "y": 1204,
+    "w": 92,
+    "h": 91,
+    "ox": 46,
+    "oy": 91
+   },
+   "forge-freight": {
+    "x": 0,
+    "y": 1333,
+    "w": 77,
+    "h": 47,
+    "ox": 38,
+    "oy": 47
+   },
+   "forge-decal-1": {
+    "x": 2019,
+    "y": 1204,
+    "w": 19,
+    "h": 48,
+    "ox": 9,
+    "oy": 24
+   },
+   "forge-decal-2": {
+    "x": 1947,
+    "y": 1204,
+    "w": 39,
+    "h": 51,
+    "ox": 19,
+    "oy": 25
+   },
+   "forge-decal-3": {
+    "x": 1987,
+    "y": 1204,
+    "w": 31,
+    "h": 49,
+    "ox": 15,
+    "oy": 24
+   },
+   "forge-decal-4": {
+    "x": 1604,
+    "y": 1204,
+    "w": 38,
+    "h": 63,
+    "ox": 19,
+    "oy": 31
+   },
+   "forge-decal-5": {
+    "x": 5,
+    "y": 1406,
+    "w": 41,
+    "h": 16,
+    "ox": 20,
+    "oy": 8
+   },
+   "forge-decal-6": {
+    "x": 1399,
+    "y": 1381,
+    "w": 32,
+    "h": 22,
+    "ox": 16,
+    "oy": 11
+   },
+   "forge-decal-7": {
+    "x": 357,
+    "y": 1333,
+    "w": 33,
+    "h": 28,
+    "ox": 16,
+    "oy": 14
+   },
+   "forge-decal-8": {
+    "x": 179,
+    "y": 1333,
+    "w": 39,
+    "h": 37,
+    "ox": 19,
+    "oy": 18
+   },
+   "forge-decal-9": {
+    "x": 570,
+    "y": 1333,
+    "w": 22,
+    "h": 25,
+    "ox": 11,
+    "oy": 12
+   },
+   "forge-decal-10": {
+    "x": 241,
+    "y": 1406,
+    "w": 29,
+    "h": 15,
+    "ox": 14,
+    "oy": 7
+   },
+   "forge-decal-11": {
+    "x": 1512,
+    "y": 1381,
+    "w": 28,
+    "h": 19,
+    "ox": 14,
+    "oy": 9
+   },
+   "forge-decal-12": {
+    "x": 494,
+    "y": 1333,
+    "w": 35,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "forge-decal-13": {
+    "x": 1275,
+    "y": 1381,
+    "w": 34,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "forge-decal-14": {
+    "x": 530,
+    "y": 1333,
+    "w": 39,
+    "h": 26,
+    "ox": 19,
+    "oy": 13
+   },
+   "forge-decal-15": {
+    "x": 420,
+    "y": 1333,
+    "w": 38,
+    "h": 27,
+    "ox": 19,
+    "oy": 13
+   },
+   "forge-decal-16": {
+    "x": 459,
+    "y": 1333,
+    "w": 34,
+    "h": 27,
+    "ox": 17,
+    "oy": 13
+   },
+   "forge-decal-17": {
+    "x": 1432,
+    "y": 1381,
+    "w": 38,
+    "h": 22,
+    "ox": 19,
+    "oy": 11
+   },
+   "forge-decal-18": {
+    "x": 1310,
+    "y": 1381,
+    "w": 41,
+    "h": 23,
+    "ox": 20,
+    "oy": 11
+   },
+   "forge-decal-19": {
+    "x": 1352,
+    "y": 1381,
+    "w": 46,
+    "h": 23,
+    "ox": 23,
+    "oy": 11
+   },
+   "forge-decal-20": {
+    "x": 1471,
+    "y": 1381,
+    "w": 40,
+    "h": 20,
+    "ox": 20,
+    "oy": 10
+   },
+   "forge-decal-21": {
+    "x": 659,
+    "y": 1406,
+    "w": 15,
+    "h": 12,
+    "ox": 7,
+    "oy": 6
+   },
+   "forge-decal-22": {
+    "x": 1638,
+    "y": 1381,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "forge-decal-23": {
+    "x": 391,
+    "y": 1333,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "forge-decal-24": {
+    "x": 219,
+    "y": 1333,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "forge-trim-1": {
+    "x": 675,
+    "y": 1406,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "forge-trim-2": {
+    "x": 562,
+    "y": 1406,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "forge-trim-3": {
+    "x": 271,
+    "y": 1406,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "forge-trim-4": {
+    "x": 1755,
+    "y": 1381,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "forge-trim-5": {
+    "x": 368,
+    "y": 1406,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "forge-trim-6": {
+    "x": 47,
+    "y": 1406,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "forge-trim-7": {
+    "x": 1852,
+    "y": 1381,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "forge-trim-8": {
+    "x": 1658,
+    "y": 1381,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "forge-trim-9": {
+    "x": 465,
+    "y": 1406,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "forge-trim-10": {
+    "x": 144,
+    "y": 1406,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "forge-trim-11": {
+    "x": 1949,
+    "y": 1381,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "forge-trim-12": {
+    "x": 1541,
+    "y": 1381,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "forge-column-1": {
+    "x": 1202,
+    "y": 1204,
+    "w": 36,
+    "h": 86,
+    "ox": 18,
+    "oy": 86
+   },
+   "forge-column-2": {
+    "x": 950,
+    "y": 1204,
+    "w": 44,
+    "h": 101,
+    "ox": 22,
+    "oy": 101
+   },
+   "forge-column-3": {
+    "x": 903,
+    "y": 1204,
+    "w": 46,
+    "h": 116,
+    "ox": 23,
+    "oy": 116
+   },
+   "forge-column-4": {
+    "x": 720,
+    "y": 979,
+    "w": 38,
+    "h": 131,
+    "ox": 19,
+    "oy": 131
+   },
+   "forge-column-5": {
+    "x": 562,
+    "y": 979,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "forge-column-6": {
+    "x": 513,
+    "y": 979,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "forge-light-1": {
+    "x": 1359,
+    "y": 1204,
+    "w": 57,
+    "h": 65,
+    "ox": 28,
+    "oy": 32
+   },
+   "forge-light-2": {
+    "x": 1417,
+    "y": 1204,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "forge-light-3": {
+    "x": 1643,
+    "y": 1204,
+    "w": 58,
+    "h": 63,
+    "ox": 29,
+    "oy": 31
+   },
+   "forge-light-4": {
+    "x": 1474,
+    "y": 1204,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "forge-light-5": {
+    "x": 1702,
+    "y": 1204,
+    "w": 71,
+    "h": 62,
+    "ox": 35,
+    "oy": 31
+   },
+   "forge-light-6": {
+    "x": 1532,
+    "y": 1204,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
