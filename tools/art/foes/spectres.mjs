@@ -191,13 +191,20 @@ KINDS.hollowplate = {
   },
 };
 
-// ---- Lamplighter: a stooped old ghost in a green-grey coat with a long pole and a lantern of cold light at its end. It
-// swings the lantern and corpse-lights spill out and sink, burning where they land
+// ---- Lamplighter: a stooped old ghost in a pale grey-green coat with a long pole and a brass lantern of cold light at
+// its end: the lantern is the only thing about it that glows. It swings the lantern and corpse-lights spill out and
+// sink, burning where they land
+const LG = [FD.stoneG[1], FD.stoneG[2], FD.stoneG[3], FD.stoneG[4], FD.stoneG[4], FD.stoneG[5]];   // the coat: stone grey-green, a step up its ramp
+function lantern(L, c) {
+  const x = Math.round(c[0]), y = Math.round(c[1]);
+  L.rect(x - 3, y - 4, 7, 9, GD[1]); L.rect(x - 2, y - 3, 5, 7, SO[3]); L.rect(x - 1, y - 2, 3, 5, SO[4]); L.rect(x - 1, y - 1, 3, 3, SO[5]);   // the cage, the glass, the light
+  L.rect(x - 3, y - 5, 7, 1, GD[3]); L.rect(x - 2, y - 6, 5, 1, GD[2]); L.rect(x - 1, y - 7, 3, 1, GD[3]); L.rect(x - 3, y + 5, 7, 1, GD[2]);      // its cap and its foot
+}
 KINDS.lanternghost = {
   name: 'Lamplighter',
-  kit: { d: { ...GD0 }, R: EC, robe: EC, hand: EC, tw: [10, 9, 10, 9], tail: [20, 11], head: hooded(EC, SO, null), fw: 130, fh: 120, fox: 60, foy: 104,
+  kit: { d: { ...GD0 }, R: LG, robe: LG, hand: LG, tw: [10, 9, 10, 9], tail: [20, 11], head: hooded(LG, SO, null), fw: 130, fh: 120, fox: 60, foy: 104,
     base: { hip: [0, 22], lean: 22, curl: 18, anT: [10, 24, 1], afT: [6, 22, 1], pole: 130, tx: -10 },
-    held: (L, g, p, T, near) => { if (!near) return; const h = T(g.armN.hand), u = dir(p.pole); bar(L, add(h, u, -10), add(h, u, 28), 1.6, WD, 3); const e = add(h, u, 28), sw = p.lsw || 0, c = add(e, [sw, 7]); L.line(Math.round(e[0]), Math.round(e[1]), Math.round(c[0]), Math.round(c[1] - 4), IR[3]); lamp(L, c, 1); } },
+    held: (L, g, p, T, near) => { if (!near) return; const h = T(g.armN.hand), u = dir(p.pole); bar(L, add(h, u, -10), add(h, u, 28), 1.6, WD, 3); const e = add(h, u, 28), sw = p.lsw || 0, c = add(e, [sw, 10]); L.line(Math.round(e[0]), Math.round(e[1]), Math.round(c[0]), Math.round(c[1] - 7), IR[3]); lantern(L, c); } },
   anims(k) {
     const A = {};
     A.idle = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(9, { hip: [0, 22 + Math.sin(i * 1.57)], tx: -10 + Math.cos(i * 1.57) * 2, wave: Math.sin(i * 1.57) * 2, lsw: Math.sin(i * 1.57) * 1.5 })) };
@@ -359,13 +366,25 @@ KINDS.shroud = {
 
 // ---- Phantom Scribe: a hunched clerk's ghost in a scholar's gown and cap, a quill and an inkhorn. It flicks the pen
 // and blots of ink fly and spatter where they land
+// the gown is ink: black lacquer in its folds, night blue where it turns to the light, and a pale wet rim along its lit edge
+const INKR = [EB[1], EB[2], GH[1], GH[1], GH[2], GH[2], GH[3]], INKSET = new Set([...INKR, EB[0]]);
+const SCF = [GH[3], GH[4], GH[4], GH[5], GH[5], GH[5]];   // his face and hands: the shade's ramp, moon white
+function inkRim(F) {
+  const w = F.w, h = F.h, d = F.img.d, A = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? d[y * w + x] >>> 24 : 0), hits = [];
+  for (let y = 1; y < h - 2; y++) for (let x = 1; x < w - 1; x++) {
+    if (!INKSET.has(d[y * w + x]) || !A(x - 1, y) || !A(x, y + 1) || !A(x, y + 2)) continue;   // (never in the tail's dither)
+    if (!A(x, y - 1) || !A(x + 1, y)) hits.push(y * w + x);
+  }
+  for (const i of hits) d[i] = GH[4];
+}
 KINDS.inkshade = {
   name: 'Phantom Scribe',
-  kit: { d: { ...GD0, T: 15 }, R: GH, robe: EB, sleeve: EB, hand: GH, tw: [10, 9, 10, 9], tail: [18, 12], tailR: EB,
-    head: (L, c, p, s) => { haired(GH, GH, { long: 3, eye: SO[4] })(L, c, p, s); L.rect(Math.round(c[0] - 4), Math.round(c[1] - 5), 8, 2, INK); L.rect(Math.round(c[0] - 3), Math.round(c[1] - 6), 6, 1, EB[2]); dot(L, [c[0] + 4, c[1] - 6], EB[3], 2, 1); },
+  kit: { d: { ...GD0, T: 15 }, R: GH, robe: INKR, sleeve: INKR, hand: SCF, tw: [10, 9, 10, 9], tail: [18, 12], tailR: INKR, over: (F) => inkRim(F),
+    head: (L, c, p, s) => { haired(SCF, GH, { long: 3 })(L, c, p, s); L.rect(Math.round(c[0] - 4), Math.round(c[1] - 5), 8, 2, INK); L.rect(Math.round(c[0] - 3), Math.round(c[1] - 6), 6, 1, EB[2]); dot(L, [c[0] + 4, c[1] - 6], EB[3], 2, 1); },
     fw: 110, fh: 90, fox: 54, foy: 82,
     base: { hip: [0, 20], lean: 30, curl: 24, anT: [12, 30, 1], af: [60, 40], tx: -8 },
-    held: (L, g, p, T, near) => { const h = T((near ? g.armN : g.armF).hand); if (near) { const u = dir(p.quill ?? 150); L.line(Math.round(h[0]), Math.round(h[1]), Math.round(h[0] + u[0] * 9), Math.round(h[1] + u[1] * 9), PA[5]); dot(L, add(h, u, 8), PA[4], 2, 1); dot(L, add(h, u, -1.5), INK); } else { L.rect(Math.round(h[0]) - 1, Math.round(h[1]) - 2, 3, 4, EB[3]); dot(L, [h[0], h[1] - 2], INK); } } },
+    held: (L, g, p, T, near) => { const h = T((near ? g.armN : g.armF).hand); if (near) { const u = dir(p.quill ?? 150), n = perp(u), ls = LS(n); ribbon(L, [add(h, u, 3), add(h, u, 7), add(h, u, 11), add(h, u, 14)], [1.6, 4, 3.4, 1.2], (ss) => (ss * ls > -0.2 ? WHITE : PA[4]), { flat: true }); L.line(Math.round(h[0] - u[0] * 3), Math.round(h[1] - u[1] * 3), Math.round(h[0] + u[0] * 4), Math.round(h[1] + u[1] * 4), PA[5]); dot(L, add(h, u, -3.6), GH[1], 2, 2); }   // the quill: a white feather, a wet nib
+      else { L.rect(Math.round(h[0]) - 2, Math.round(h[1]) - 2, 4, 5, GD[2]); L.rect(Math.round(h[0]) - 2, Math.round(h[1]) - 3, 4, 1, GD[4]); L.rect(Math.round(h[0]) - 1, Math.round(h[1]) - 2, 2, 1, INK); } } },   // the inkhorn, brass
   anims(k) {
     const A = {};
     A.idle = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(8, { hip: [0, 20 + Math.sin(i * 1.57)], tx: -8 + Math.cos(i * 1.57) * 2, quill: 150 + (i & 1) * 20, anT: [12 + (i & 1), 30 - (i & 1), 1] })) };
