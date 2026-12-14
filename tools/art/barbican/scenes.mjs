@@ -19,7 +19,7 @@ export const SCENES = [
   { name: 'wall_walk', wall: 'bb_machicolation_course', floor: 'bb_wallwalk_flags_gutter', par: [{ k: 'par_moon_battlement' }, { k: 'par_crag_far' }],
     bg: [{ k: 'machicolated_wall', x: 170 }],
     plats: [{ k: 'bbp_merlon_loop', run: 3, x: 450, y: 248 }, { k: 'bbp_crenel_sill', run: 3, x: 560, y: 200 }],
-    props: [{ k: 'stair_gate', x: 360, group: 'large' }, { k: 'barrels_two', x: 100 }, { k: 'sandbag_stack', x: 600 }, { k: 'arrow_barrel', x: 40 }],
+    props: [{ k: 'stair_gate', x: 360, group: 'large' }, { k: 'barrels_two', x: 222 }, { k: 'sandbag_stack', x: 600 }, { k: 'arrow_barrel', x: 40 }],
     hero: { x: 415 } },
   { name: 'barracks_post', wall: 'bb_guardpost_planks', floor: 'bb_guardroom_boots', ceil: 'bb_guard_joists', par: [{ k: 'par_smoke_barracks' }],
     bg: [{ k: 'barracks_block', x: 200 }],
