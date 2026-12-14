@@ -1,0 +1,3522 @@
+{
+ "area": "approach",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "citadel-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "citadel-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "citadel-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "citadel-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-dentil-l",
+    "m": "citadel-dentil-m",
+    "c": "citadel-dentil-c",
+    "a": "citadel-dentil-a",
+    "r": "citadel-dentil-r",
+    "s": "citadel-dentil-s",
+    "l2": "citadel-dentil-l2",
+    "r2": "citadel-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-truss-l",
+    "m": "citadel-truss-m",
+    "c": "citadel-truss-c",
+    "a": "citadel-truss-a",
+    "r": "citadel-truss-r",
+    "s": "citadel-truss-s",
+    "l2": "citadel-truss-l2",
+    "r2": "citadel-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-keystone-l",
+    "m": "citadel-keystone-m",
+    "c": "citadel-keystone-c",
+    "a": "citadel-keystone-a",
+    "r": "citadel-keystone-r",
+    "s": "citadel-keystone-s",
+    "l2": "citadel-keystone-l2",
+    "r2": "citadel-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-slatted-l",
+    "m": "citadel-slatted-m",
+    "c": "citadel-slatted-c",
+    "a": "citadel-slatted-a",
+    "r": "citadel-slatted-r",
+    "s": "citadel-slatted-s",
+    "l2": "citadel-slatted-l2",
+    "r2": "citadel-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-footbridge-l",
+    "m": "citadel-footbridge-m",
+    "c": "citadel-footbridge-c",
+    "a": "citadel-footbridge-a",
+    "r": "citadel-footbridge-r",
+    "s": "citadel-footbridge-s",
+    "l2": "citadel-footbridge-l2",
+    "r2": "citadel-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-scallop-l",
+    "m": "citadel-scallop-m",
+    "c": "citadel-scallop-c",
+    "a": "citadel-scallop-a",
+    "r": "citadel-scallop-r",
+    "s": "citadel-scallop-s",
+    "l2": "citadel-scallop-l2",
+    "r2": "citadel-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-staple-l",
+    "m": "citadel-staple-m",
+    "c": "citadel-staple-c",
+    "a": "citadel-staple-a",
+    "r": "citadel-staple-r",
+    "s": "citadel-staple-s",
+    "l2": "citadel-staple-l2",
+    "r2": "citadel-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-architrave-l",
+    "m": "citadel-architrave-m",
+    "c": "citadel-architrave-c",
+    "a": "citadel-architrave-a",
+    "r": "citadel-architrave-r",
+    "s": "citadel-architrave-s",
+    "l2": "citadel-architrave-l2",
+    "r2": "citadel-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-rail-l",
+    "m": "citadel-rail-m",
+    "c": "citadel-rail-c",
+    "a": "citadel-rail-a",
+    "r": "citadel-rail-r",
+    "s": "citadel-rail-s",
+    "l2": "citadel-rail-l2",
+    "r2": "citadel-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-toothless-l",
+    "m": "citadel-toothless-m",
+    "c": "citadel-toothless-c",
+    "a": "citadel-toothless-a",
+    "r": "citadel-toothless-r",
+    "s": "citadel-toothless-s",
+    "l2": "citadel-toothless-l2",
+    "r2": "citadel-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-corbel-l",
+    "m": "citadel-corbel-m",
+    "c": "citadel-corbel-c",
+    "a": "citadel-corbel-a",
+    "r": "citadel-corbel-r",
+    "s": "citadel-corbel-s",
+    "l2": "citadel-corbel-l2",
+    "r2": "citadel-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "citadel-vent-l",
+    "m": "citadel-vent-m",
+    "c": "citadel-vent-c",
+    "a": "citadel-vent-a",
+    "r": "citadel-vent-r",
+    "s": "citadel-vent-s",
+    "l2": "citadel-vent-l2",
+    "r2": "citadel-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-quarterfoil-l",
+    "m": "citadel-quarterfoil-m",
+    "c": "citadel-quarterfoil-c",
+    "a": "citadel-quarterfoil-a",
+    "r": "citadel-quarterfoil-r",
+    "s": "citadel-quarterfoil-s",
+    "l2": "citadel-quarterfoil-l2",
+    "r2": "citadel-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-dovetail-l",
+    "m": "citadel-dovetail-m",
+    "c": "citadel-dovetail-c",
+    "a": "citadel-dovetail-a",
+    "r": "citadel-dovetail-r",
+    "s": "citadel-dovetail-s",
+    "l2": "citadel-dovetail-l2",
+    "r2": "citadel-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-pendant-l",
+    "m": "citadel-pendant-m",
+    "c": "citadel-pendant-c",
+    "a": "citadel-pendant-a",
+    "r": "citadel-pendant-r",
+    "s": "citadel-pendant-s",
+    "l2": "citadel-pendant-l2",
+    "r2": "citadel-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-coffer-l",
+    "m": "citadel-coffer-m",
+    "c": "citadel-coffer-c",
+    "a": "citadel-coffer-a",
+    "r": "citadel-coffer-r",
+    "s": "citadel-coffer-s",
+    "l2": "citadel-coffer-l2",
+    "r2": "citadel-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-knot-l",
+    "m": "citadel-knot-m",
+    "c": "citadel-knot-c",
+    "a": "citadel-knot-a",
+    "r": "citadel-knot-r",
+    "s": "citadel-knot-s",
+    "l2": "citadel-knot-l2",
+    "r2": "citadel-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-beam-l",
+    "m": "citadel-beam-m",
+    "c": "citadel-beam-c",
+    "a": "citadel-beam-a",
+    "r": "citadel-beam-r",
+    "s": "citadel-beam-s",
+    "l2": "citadel-beam-l2",
+    "r2": "citadel-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-plinth-l",
+    "m": "citadel-plinth-m",
+    "c": "citadel-plinth-c",
+    "a": "citadel-plinth-a",
+    "r": "citadel-plinth-r",
+    "s": "citadel-plinth-s",
+    "l2": "citadel-plinth-l2",
+    "r2": "citadel-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "ledge",
+   "key": "citadel-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "citadel-collar-l",
+    "m": "citadel-collar-m",
+    "c": "citadel-collar-c",
+    "a": "citadel-collar-a",
+    "r": "citadel-collar-r",
+    "s": "citadel-collar-s",
+    "l2": "citadel-collar-l2",
+    "r2": "citadel-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "citadel-link"
+  },
+  {
+   "group": "background",
+   "key": "citadel-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "citadel-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 261,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "citadel-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 287,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "citadel-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 269,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "citadel-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 274,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "citadel-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-swag",
+   "at": "floor",
+   "w": 106,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-steps",
+   "at": "floor",
+   "w": 97,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-sapling",
+   "at": "floor",
+   "w": 68,
+   "h": 94,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-rag",
+   "at": "ceiling",
+   "w": 44,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-rubble",
+   "at": "floor",
+   "w": 112,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-braces",
+   "at": "floor",
+   "w": 76,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-forks",
+   "at": "floor",
+   "w": 95,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "citadel-freight",
+   "at": "floor",
+   "w": 82,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-1",
+   "at": "wall",
+   "w": 26,
+   "h": 37
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-2",
+   "at": "wall",
+   "w": 21,
+   "h": 54
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-3",
+   "at": "wall",
+   "w": 26,
+   "h": 59
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-4",
+   "at": "wall",
+   "w": 36,
+   "h": 62
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-5",
+   "at": "wall",
+   "w": 33,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-6",
+   "at": "wall",
+   "w": 37,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-7",
+   "at": "wall",
+   "w": 39,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-8",
+   "at": "wall",
+   "w": 37,
+   "h": 30
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-9",
+   "at": "wall",
+   "w": 25,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-10",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-11",
+   "at": "wall",
+   "w": 32,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-12",
+   "at": "wall",
+   "w": 29,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-13",
+   "at": "wall",
+   "w": 42,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-14",
+   "at": "wall",
+   "w": 38,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-15",
+   "at": "wall",
+   "w": 40,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-16",
+   "at": "wall",
+   "w": 27,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-17",
+   "at": "wall",
+   "w": 32,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-18",
+   "at": "wall",
+   "w": 39,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-19",
+   "at": "wall",
+   "w": 42,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-20",
+   "at": "wall",
+   "w": 42,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-21",
+   "at": "wall",
+   "w": 19,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "citadel-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "citadel-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "citadel-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "citadel-column-2",
+   "at": "floor",
+   "w": 48,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "citadel-column-3",
+   "at": "floor",
+   "w": 38,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "citadel-column-4",
+   "at": "floor",
+   "w": 44,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "citadel-column-5",
+   "at": "floor",
+   "w": 44,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "citadel-column-6",
+   "at": "floor",
+   "w": 38,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "citadel-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "citadel-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "citadel-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "citadel-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "citadel-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "citadel-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "citadel-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "citadel-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-ridge-near": {
+    "x": 0,
+    "y": 288,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-colonnade-near": {
+    "x": 513,
+    "y": 288,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-upperworks-near": {
+    "x": 1026,
+    "y": 288,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-spans-near": {
+    "x": 0,
+    "y": 513,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-clerestory-near": {
+    "x": 513,
+    "y": 513,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rampart-near": {
+    "x": 1026,
+    "y": 513,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-orchard-near": {
+    "x": 0,
+    "y": 738,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-overhang-near": {
+    "x": 513,
+    "y": 738,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-procession-near": {
+    "x": 1026,
+    "y": 738,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-skyline-ruin-near": {
+    "x": 0,
+    "y": 963,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-basket-bond": {
+    "x": 763,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-broken-course": {
+    "x": 892,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-check-inlay": {
+    "x": 1021,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarry-split": {
+    "x": 1150,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-tongue-groove": {
+    "x": 1279,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-hooked-slate": {
+    "x": 1408,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-fan-brick": {
+    "x": 1537,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-square-coffer": {
+    "x": 1666,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-fishbone": {
+    "x": 1795,
+    "y": 963,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rib-vault": {
+    "x": 0,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-tesserae": {
+    "x": 129,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-boss-plate": {
+    "x": 258,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rope-lath": {
+    "x": 387,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-fluted-facing": {
+    "x": 516,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-chip-bed": {
+    "x": 645,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-seal-course": {
+    "x": 774,
+    "y": 1188,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-link": {
+    "x": 97,
+    "y": 1386,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-l": {
+    "x": 599,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-m": {
+    "x": 616,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-c": {
+    "x": 633,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-a": {
+    "x": 650,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-r": {
+    "x": 667,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-s": {
+    "x": 684,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-l2": {
+    "x": 701,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dentil-r2": {
+    "x": 718,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-l": {
+    "x": 735,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-m": {
+    "x": 752,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-c": {
+    "x": 769,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-a": {
+    "x": 786,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-r": {
+    "x": 803,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-s": {
+    "x": 820,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-l2": {
+    "x": 837,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-truss-r2": {
+    "x": 854,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-l": {
+    "x": 871,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-m": {
+    "x": 888,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-c": {
+    "x": 905,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-a": {
+    "x": 922,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-r": {
+    "x": 939,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-s": {
+    "x": 956,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-l2": {
+    "x": 973,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-keystone-r2": {
+    "x": 990,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-l": {
+    "x": 1007,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-m": {
+    "x": 1024,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-c": {
+    "x": 1041,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-a": {
+    "x": 1058,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-r": {
+    "x": 1075,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-s": {
+    "x": 1092,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-l2": {
+    "x": 1109,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-slatted-r2": {
+    "x": 1126,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-l": {
+    "x": 1143,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-m": {
+    "x": 1160,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-c": {
+    "x": 1177,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-a": {
+    "x": 1194,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-r": {
+    "x": 1211,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-s": {
+    "x": 1228,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-l2": {
+    "x": 1245,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-footbridge-r2": {
+    "x": 1262,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-l": {
+    "x": 1279,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-m": {
+    "x": 1296,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-c": {
+    "x": 1313,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-a": {
+    "x": 1330,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-r": {
+    "x": 1347,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-s": {
+    "x": 1364,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-l2": {
+    "x": 1381,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-scallop-r2": {
+    "x": 1398,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-l": {
+    "x": 1415,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-m": {
+    "x": 1432,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-c": {
+    "x": 1449,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-a": {
+    "x": 1466,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-r": {
+    "x": 1483,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-s": {
+    "x": 1500,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-l2": {
+    "x": 1517,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-staple-r2": {
+    "x": 1534,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-l": {
+    "x": 1551,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-m": {
+    "x": 1568,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-c": {
+    "x": 1585,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-a": {
+    "x": 1602,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-r": {
+    "x": 1619,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-s": {
+    "x": 1636,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-l2": {
+    "x": 1653,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-architrave-r2": {
+    "x": 1670,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-l": {
+    "x": 1687,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-m": {
+    "x": 1704,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-c": {
+    "x": 1721,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-a": {
+    "x": 1738,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-r": {
+    "x": 1755,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-s": {
+    "x": 1772,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-l2": {
+    "x": 1789,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-rail-r2": {
+    "x": 1806,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-l": {
+    "x": 1823,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-m": {
+    "x": 1840,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-c": {
+    "x": 1857,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-a": {
+    "x": 1874,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-r": {
+    "x": 1891,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-s": {
+    "x": 1908,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-l2": {
+    "x": 1925,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-toothless-r2": {
+    "x": 1942,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-l": {
+    "x": 1959,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-m": {
+    "x": 1976,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-c": {
+    "x": 1993,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-a": {
+    "x": 2010,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-r": {
+    "x": 2027,
+    "y": 1317,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-s": {
+    "x": 0,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-l2": {
+    "x": 17,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-corbel-r2": {
+    "x": 34,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-l": {
+    "x": 51,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-m": {
+    "x": 68,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-c": {
+    "x": 85,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-a": {
+    "x": 102,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-r": {
+    "x": 119,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-s": {
+    "x": 136,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-l2": {
+    "x": 153,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-vent-r2": {
+    "x": 170,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-l": {
+    "x": 187,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-m": {
+    "x": 204,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-c": {
+    "x": 221,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-a": {
+    "x": 238,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-r": {
+    "x": 255,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-s": {
+    "x": 272,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-l2": {
+    "x": 289,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-quarterfoil-r2": {
+    "x": 306,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-l": {
+    "x": 323,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-m": {
+    "x": 340,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-c": {
+    "x": 357,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-a": {
+    "x": 374,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-r": {
+    "x": 391,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-s": {
+    "x": 408,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-l2": {
+    "x": 425,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-dovetail-r2": {
+    "x": 442,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-l": {
+    "x": 459,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-m": {
+    "x": 476,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-c": {
+    "x": 493,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-a": {
+    "x": 510,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-r": {
+    "x": 527,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-s": {
+    "x": 544,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-l2": {
+    "x": 561,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-pendant-r2": {
+    "x": 578,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-l": {
+    "x": 595,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-m": {
+    "x": 612,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-c": {
+    "x": 629,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-a": {
+    "x": 646,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-r": {
+    "x": 663,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-s": {
+    "x": 680,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-l2": {
+    "x": 697,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-coffer-r2": {
+    "x": 714,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-l": {
+    "x": 731,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-m": {
+    "x": 748,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-c": {
+    "x": 765,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-a": {
+    "x": 782,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-r": {
+    "x": 799,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-s": {
+    "x": 816,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-l2": {
+    "x": 833,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-knot-r2": {
+    "x": 850,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-l": {
+    "x": 867,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-m": {
+    "x": 884,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-c": {
+    "x": 901,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-a": {
+    "x": 918,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-r": {
+    "x": 935,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-s": {
+    "x": 952,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-l2": {
+    "x": 969,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-beam-r2": {
+    "x": 986,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-l": {
+    "x": 1003,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-m": {
+    "x": 1020,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-c": {
+    "x": 1037,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-a": {
+    "x": 1054,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-r": {
+    "x": 1071,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-s": {
+    "x": 1088,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-l2": {
+    "x": 1105,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-plinth-r2": {
+    "x": 1122,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-l": {
+    "x": 1139,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-m": {
+    "x": 1156,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-c": {
+    "x": 1173,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-a": {
+    "x": 1190,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-r": {
+    "x": 1207,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-s": {
+    "x": 1224,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-l2": {
+    "x": 1241,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-collar-r2": {
+    "x": 1258,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "citadel-belfry": {
+    "x": 867,
+    "y": 0,
+    "w": 218,
+    "h": 266,
+    "ox": 109,
+    "oy": 266
+   },
+   "citadel-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 261,
+    "ox": 152,
+    "oy": 261
+   },
+   "citadel-triple-court": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 287,
+    "ox": 169,
+    "oy": 287
+   },
+   "citadel-service-gallery": {
+    "x": 594,
+    "y": 0,
+    "w": 272,
+    "h": 269,
+    "ox": 136,
+    "oy": 269
+   },
+   "citadel-high-seal": {
+    "x": 339,
+    "y": 0,
+    "w": 254,
+    "h": 274,
+    "ox": 127,
+    "oy": 274
+   },
+   "citadel-pier": {
+    "x": 597,
+    "y": 963,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "citadel-swag": {
+    "x": 1903,
+    "y": 1188,
+    "w": 106,
+    "h": 53,
+    "ox": 53,
+    "oy": 53
+   },
+   "citadel-steps": {
+    "x": 0,
+    "y": 1317,
+    "w": 97,
+    "h": 43,
+    "ox": 48,
+    "oy": 43
+   },
+   "citadel-sapling": {
+    "x": 1209,
+    "y": 1188,
+    "w": 68,
+    "h": 94,
+    "ox": 34,
+    "oy": 94
+   },
+   "citadel-drops": {
+    "x": 1278,
+    "y": 1188,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "citadel-rag": {
+    "x": 1068,
+    "y": 1188,
+    "w": 44,
+    "h": 96,
+    "ox": 22,
+    "oy": 0
+   },
+   "citadel-rubble": {
+    "x": 277,
+    "y": 1317,
+    "w": 112,
+    "h": 28,
+    "ox": 56,
+    "oy": 28
+   },
+   "citadel-braces": {
+    "x": 991,
+    "y": 1188,
+    "w": 76,
+    "h": 97,
+    "ox": 38,
+    "oy": 97
+   },
+   "citadel-forks": {
+    "x": 1113,
+    "y": 1188,
+    "w": 95,
+    "h": 96,
+    "ox": 47,
+    "oy": 96
+   },
+   "citadel-freight": {
+    "x": 98,
+    "y": 1317,
+    "w": 82,
+    "h": 42,
+    "ox": 41,
+    "oy": 42
+   },
+   "citadel-decal-1": {
+    "x": 181,
+    "y": 1317,
+    "w": 26,
+    "h": 37,
+    "ox": 13,
+    "oy": 18
+   },
+   "citadel-decal-2": {
+    "x": 1881,
+    "y": 1188,
+    "w": 21,
+    "h": 54,
+    "ox": 10,
+    "oy": 27
+   },
+   "citadel-decal-3": {
+    "x": 1854,
+    "y": 1188,
+    "w": 26,
+    "h": 59,
+    "ox": 13,
+    "oy": 29
+   },
+   "citadel-decal-4": {
+    "x": 1759,
+    "y": 1188,
+    "w": 36,
+    "h": 62,
+    "ox": 18,
+    "oy": 31
+   },
+   "citadel-decal-5": {
+    "x": 1610,
+    "y": 1361,
+    "w": 33,
+    "h": 18,
+    "ox": 16,
+    "oy": 9
+   },
+   "citadel-decal-6": {
+    "x": 1394,
+    "y": 1361,
+    "w": 37,
+    "h": 20,
+    "ox": 18,
+    "oy": 10
+   },
+   "citadel-decal-7": {
+    "x": 419,
+    "y": 1317,
+    "w": 39,
+    "h": 27,
+    "ox": 19,
+    "oy": 13
+   },
+   "citadel-decal-8": {
+    "x": 208,
+    "y": 1317,
+    "w": 37,
+    "h": 30,
+    "ox": 18,
+    "oy": 15
+   },
+   "citadel-decal-9": {
+    "x": 1644,
+    "y": 1361,
+    "w": 25,
+    "h": 18,
+    "ox": 12,
+    "oy": 9
+   },
+   "citadel-decal-10": {
+    "x": 1670,
+    "y": 1361,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "citadel-decal-11": {
+    "x": 1275,
+    "y": 1361,
+    "w": 32,
+    "h": 22,
+    "ox": 16,
+    "oy": 11
+   },
+   "citadel-decal-12": {
+    "x": 498,
+    "y": 1317,
+    "w": 29,
+    "h": 25,
+    "ox": 14,
+    "oy": 12
+   },
+   "citadel-decal-13": {
+    "x": 1351,
+    "y": 1361,
+    "w": 42,
+    "h": 21,
+    "ox": 21,
+    "oy": 10
+   },
+   "citadel-decal-14": {
+    "x": 459,
+    "y": 1317,
+    "w": 38,
+    "h": 26,
+    "ox": 19,
+    "oy": 13
+   },
+   "citadel-decal-15": {
+    "x": 1432,
+    "y": 1361,
+    "w": 40,
+    "h": 20,
+    "ox": 20,
+    "oy": 10
+   },
+   "citadel-decal-16": {
+    "x": 528,
+    "y": 1317,
+    "w": 27,
+    "h": 25,
+    "ox": 13,
+    "oy": 12
+   },
+   "citadel-decal-17": {
+    "x": 1690,
+    "y": 1361,
+    "w": 32,
+    "h": 18,
+    "ox": 16,
+    "oy": 9
+   },
+   "citadel-decal-18": {
+    "x": 1473,
+    "y": 1361,
+    "w": 39,
+    "h": 20,
+    "ox": 19,
+    "oy": 10
+   },
+   "citadel-decal-19": {
+    "x": 556,
+    "y": 1317,
+    "w": 42,
+    "h": 25,
+    "ox": 21,
+    "oy": 12
+   },
+   "citadel-decal-20": {
+    "x": 1308,
+    "y": 1361,
+    "w": 42,
+    "h": 22,
+    "ox": 21,
+    "oy": 11
+   },
+   "citadel-decal-21": {
+    "x": 587,
+    "y": 1386,
+    "w": 19,
+    "h": 13,
+    "ox": 9,
+    "oy": 6
+   },
+   "citadel-decal-22": {
+    "x": 1723,
+    "y": 1361,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "citadel-decal-23": {
+    "x": 390,
+    "y": 1317,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "citadel-decal-24": {
+    "x": 246,
+    "y": 1317,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "citadel-trim-1": {
+    "x": 704,
+    "y": 1386,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "citadel-trim-2": {
+    "x": 607,
+    "y": 1386,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "citadel-trim-3": {
+    "x": 296,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "citadel-trim-4": {
+    "x": 1839,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "citadel-trim-5": {
+    "x": 393,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "citadel-trim-6": {
+    "x": 102,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "citadel-trim-7": {
+    "x": 1936,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "citadel-trim-8": {
+    "x": 1742,
+    "y": 1361,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "citadel-trim-9": {
+    "x": 490,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "citadel-trim-10": {
+    "x": 199,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "citadel-trim-11": {
+    "x": 0,
+    "y": 1386,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "citadel-trim-12": {
+    "x": 1513,
+    "y": 1361,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "citadel-column-1": {
+    "x": 1392,
+    "y": 1188,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "citadel-column-2": {
+    "x": 942,
+    "y": 1188,
+    "w": 48,
+    "h": 101,
+    "ox": 24,
+    "oy": 101
+   },
+   "citadel-column-3": {
+    "x": 903,
+    "y": 1188,
+    "w": 38,
+    "h": 116,
+    "ox": 19,
+    "oy": 116
+   },
+   "citadel-column-4": {
+    "x": 718,
+    "y": 963,
+    "w": 44,
+    "h": 131,
+    "ox": 22,
+    "oy": 131
+   },
+   "citadel-column-5": {
+    "x": 552,
+    "y": 963,
+    "w": 44,
+    "h": 146,
+    "ox": 22,
+    "oy": 146
+   },
+   "citadel-column-6": {
+    "x": 513,
+    "y": 963,
+    "w": 38,
+    "h": 161,
+    "ox": 19,
+    "oy": 161
+   },
+   "citadel-light-1": {
+    "x": 1796,
+    "y": 1188,
+    "w": 57,
+    "h": 61,
+    "ox": 28,
+    "oy": 30
+   },
+   "citadel-light-2": {
+    "x": 1513,
+    "y": 1188,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "citadel-light-3": {
+    "x": 1570,
+    "y": 1188,
+    "w": 58,
+    "h": 64,
+    "ox": 29,
+    "oy": 32
+   },
+   "citadel-light-4": {
+    "x": 1629,
+    "y": 1188,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "citadel-light-5": {
+    "x": 1441,
+    "y": 1188,
+    "w": 71,
+    "h": 66,
+    "ox": 35,
+    "oy": 33
+   },
+   "citadel-light-6": {
+    "x": 1687,
+    "y": 1188,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
