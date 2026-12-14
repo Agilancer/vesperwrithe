@@ -1,3 +1,4 @@
+import { dressMarket } from './_market.mjs';
 // The great of Phobos (atlas foe_lords; behaviour src/foes/lords.js): knight-captains of Velscour's blood-red host in
 // full plate with the two-handed sword, the duellist duke of the Duke's Row with rapier and dagger, the standard-bearer
 // of General Varkoth's Iron Ward (grey and gold) who plants the standard and rallies the Ward round it, a lich in robes
@@ -85,6 +86,7 @@ export const DEFS = (() => {
     const b = L.b, st = { hip: [0, h0(b)], lean: 5, fn: [6, 0], ff: [-6, 0], hn: [3, 10], w: 52, hf: [14, 7], wf: 90, cape: 6 };
     D.skullknight = { look: L, anims: { idle: M.idle(st), walk: M.walk(b, st, { stride: 12, dur: 6 }), attack: M.swing(st, { hold: 10 }),
       block: { frames: [[6, P(st, { hf: [12, 4], lean: 8, hip: [1, st.hip[1] + 2], fn: [8, 0], ff: [-8, 0] })]], loop: true }, hurt: M.hurt(st), death: M.death(b, st) } }; }
+  for (const id of ["chainchampion"]) dressMarket(D[id].look, id);
   return D;
 })();
 function mid2(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }

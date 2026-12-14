@@ -1,3 +1,4 @@
+import { dressMarket } from './_market.mjs';
 // Velscour's soldiers in Phobos, in his liveries (atlas foe_soldiery; behaviour src/foes/soldiery.js). Palette swaps
 // of one soldier, the owner's way: blood red in the city (spear, halberd, crossbow, shield, sword, the sergeant, the
 // wall bowmen), the Lantern Watch in black and red, grey with gold for General Varkoth's Iron Ward in the Barracks, white
@@ -81,6 +82,7 @@ export const DEFS = (() => {
   // ---- forest green: the Sluice Guard
   { const L = soldier({ livery: 'forest', head: 'kettle', wpn: bill(), greave: false }), st = ST.halberd(L.b); D.sluiceguard = kit(L, st, M.chop(st, { hold: 13 })); }
   for(const id of ['watchman','redhalberd','wallarcher','redsword']) dressGate(D[id].look,id);
+  for (const id of ["redbow"]) dressMarket(D[id].look, id);
   return D;
 })();
 

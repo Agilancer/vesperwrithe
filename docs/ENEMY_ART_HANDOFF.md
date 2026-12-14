@@ -89,3 +89,34 @@ node tools/check_enemy_art.mjs cfe0632dfa8056c91c07f2a375f6d450b827a29e weirward
 ```
 
 For the next batch continue after the Swordsman in barbican_7. Recheck the room links and any encounter overrides against the current revision before choosing the next kinds.
+
+## Streets of Phobos · encounters 31–40 · 14 December 2026
+
+Continue after barbican_7. The city branches, so use DISTRICTS order in src/phobos.js to break ties between the Barbican, Chainmarket, Cinder Quarter and Rookeries. Within each district retain room registration order and sort by spawn x. The Champion appears in repeated normal slots despite the family name lords. The Chain Duke himself is excluded.
+
+| # | Room / x | Enemy | Kind | Painter family and visual cue |
+|---|---|---|---|---|
+| 31 | barbican_8 / 182 | Cutpurse | `snatcher` | cutpurses · ochre face wrap and coin pouch |
+| 32 | barbican_9 / 117 | Blood-red Crossbowman | `redbow` | soldiery · closed steel visor and red fletching |
+| 33 | chainmarket_5 / 258 | Blinker | `blinker` | magi · violet rune hood, orbiting lights and robe stitching |
+| 34 | chainmarket_7 / 169 | Chain Duke's Champion | `chainchampion` | lords · broad dark shoulder guard with gold links |
+| 35 | chainmarket_8 / 190 | Bravo | `bravo` | cutpurses · feathered cap, moustache and white ruff |
+| 36 | chainmarket_a / 405 | Chain Duke's Slaver | `chainman` | cutpurses · high hood, brass grille and sash clasp |
+| 37 | chainmarket_d / 197 | Roof-runner | `roofrunner` | cutpurses · lit goggles and green scarf |
+| 38 | cinder_2 / 201 | Pitch-thrower | `pitchlobber` | cutpurses · bronze lenses, breathing mask and back canister |
+| 39 | cinder_2 / 354 | Ash-risen | `ashrisen` | citydead · fractured skull, exposed embers and charred ribs |
+| 40 | rookeries_7 / 270 | Fence's Bruiser | `bruiser` | cutpurses · scarred scalp, stubble and studded leather |
+
+### Extending the street rigs
+
+In `tools/art/foes/_market.mjs` each profile is an integer grid anchored to the solved neck. Use a primary ramp for volume and a contrasting material for the silhouette cue. Register only the intended kind in the family's definitions before returning D. Retain the previous callbacks. Place distant cloth and equipment in under, the head and chest in mid, and arm trim in over. Interpolate from the near elbow to wrist for cuffs. Keep the fingers and release point clear. Compare the brightest shoulder against the face at gameplay size before adding trim.
+
+The first review caught the Champion's stacked silver shapes, an unreadable Roof-runner face, a missing Bravo cap in death, and the Pitch-thrower switching to a fallen head during release. The second round approved the revisions. Use `fallenPose` as the reference for these tracks. The gone flag also appears when throwing a pot or emerging from ash. Inspect the flat head and forward pitch before drawing the horizontal profile. Review release, recovery and the last opaque death frame separately. Check the Blinker during dissolve and the Roof-runner at leap apex. The motion reviewer also verified Ash-risen's rise after the complete rebake.
+
+All five original PNGs and their frame tables matched the baseline. The staged render check covered 59 clips, 336 entries and 1,210 unchanged frame keys. Live gameplay remains untested. From the repository root, rebake foe_cutpurses, foe_soldiery, foe_magi, foe_lords and foe_citydead with the filtered pack command above, then run
+
+```sh
+node tools/check_enemy_art.mjs 267effbaa269d8b05daf0919ac8d9416caf0501f snatcher redbow blinker chainchampion bravo chainman roofrunner pitchlobber ashrisen bruiser
+```
+
+Resume after the Bruiser in rookeries_7 and check the remaining Rookeries rooms before Barracks Ward.
