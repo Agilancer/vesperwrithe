@@ -126,7 +126,7 @@ const grooveFrame = (img) => {
 const slitFrame = (img) => {
   blk(img, 0, 0, 22, 46, 3, 1); hl(img, 0, 9, 22, ST[1]); hl(img, 0, 24, 22, ST[1]); hl(img, 0, 38, 22, ST[1]); vl(img, 10, 0, 9, ST[1]);
   // the splay: a tall recess, darker on the left reveal, lit on the right, narrowing to the slit
-  for (let y = 4; y < 42; y++) { x0 = 8, x1 = 13;
+  for (let y = 4; y < 42; y++) { const x0 = 8, x1 = 13;
     for (let x = x0; x <= x1; x++) img.px(x, y, x - x0 < 2 ? ST[1] : x1 - x < 2 ? ST[4] : ST[2]); }
   for (let y = 6; y < 36; y++) { for (let x = 10; x <= 11; x++) img.px(x, y, y < 12 ? SK[3] : y < 22 ? SK[2] : SK[1]); img.px(9, y, DP[0]); img.px(12, y, ST[3]); }
   for (let x = 7; x <= 14; x++) { img.px(x, 4, ST[0]); img.px(x, 42, ST[5]); img.px(x, 43, ST[4]); img.px(x, 41, ST[3]); }
