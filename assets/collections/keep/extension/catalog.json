@@ -1,0 +1,3522 @@
+{
+ "area": "keep",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "coronet-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "coronet-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "coronet-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "coronet-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-dentil-l",
+    "m": "coronet-dentil-m",
+    "c": "coronet-dentil-c",
+    "a": "coronet-dentil-a",
+    "r": "coronet-dentil-r",
+    "s": "coronet-dentil-s",
+    "l2": "coronet-dentil-l2",
+    "r2": "coronet-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-truss-l",
+    "m": "coronet-truss-m",
+    "c": "coronet-truss-c",
+    "a": "coronet-truss-a",
+    "r": "coronet-truss-r",
+    "s": "coronet-truss-s",
+    "l2": "coronet-truss-l2",
+    "r2": "coronet-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-keystone-l",
+    "m": "coronet-keystone-m",
+    "c": "coronet-keystone-c",
+    "a": "coronet-keystone-a",
+    "r": "coronet-keystone-r",
+    "s": "coronet-keystone-s",
+    "l2": "coronet-keystone-l2",
+    "r2": "coronet-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-slatted-l",
+    "m": "coronet-slatted-m",
+    "c": "coronet-slatted-c",
+    "a": "coronet-slatted-a",
+    "r": "coronet-slatted-r",
+    "s": "coronet-slatted-s",
+    "l2": "coronet-slatted-l2",
+    "r2": "coronet-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-footbridge-l",
+    "m": "coronet-footbridge-m",
+    "c": "coronet-footbridge-c",
+    "a": "coronet-footbridge-a",
+    "r": "coronet-footbridge-r",
+    "s": "coronet-footbridge-s",
+    "l2": "coronet-footbridge-l2",
+    "r2": "coronet-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-scallop-l",
+    "m": "coronet-scallop-m",
+    "c": "coronet-scallop-c",
+    "a": "coronet-scallop-a",
+    "r": "coronet-scallop-r",
+    "s": "coronet-scallop-s",
+    "l2": "coronet-scallop-l2",
+    "r2": "coronet-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-staple-l",
+    "m": "coronet-staple-m",
+    "c": "coronet-staple-c",
+    "a": "coronet-staple-a",
+    "r": "coronet-staple-r",
+    "s": "coronet-staple-s",
+    "l2": "coronet-staple-l2",
+    "r2": "coronet-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-architrave-l",
+    "m": "coronet-architrave-m",
+    "c": "coronet-architrave-c",
+    "a": "coronet-architrave-a",
+    "r": "coronet-architrave-r",
+    "s": "coronet-architrave-s",
+    "l2": "coronet-architrave-l2",
+    "r2": "coronet-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-rail-l",
+    "m": "coronet-rail-m",
+    "c": "coronet-rail-c",
+    "a": "coronet-rail-a",
+    "r": "coronet-rail-r",
+    "s": "coronet-rail-s",
+    "l2": "coronet-rail-l2",
+    "r2": "coronet-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-toothless-l",
+    "m": "coronet-toothless-m",
+    "c": "coronet-toothless-c",
+    "a": "coronet-toothless-a",
+    "r": "coronet-toothless-r",
+    "s": "coronet-toothless-s",
+    "l2": "coronet-toothless-l2",
+    "r2": "coronet-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-corbel-l",
+    "m": "coronet-corbel-m",
+    "c": "coronet-corbel-c",
+    "a": "coronet-corbel-a",
+    "r": "coronet-corbel-r",
+    "s": "coronet-corbel-s",
+    "l2": "coronet-corbel-l2",
+    "r2": "coronet-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "coronet-vent-l",
+    "m": "coronet-vent-m",
+    "c": "coronet-vent-c",
+    "a": "coronet-vent-a",
+    "r": "coronet-vent-r",
+    "s": "coronet-vent-s",
+    "l2": "coronet-vent-l2",
+    "r2": "coronet-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-quarterfoil-l",
+    "m": "coronet-quarterfoil-m",
+    "c": "coronet-quarterfoil-c",
+    "a": "coronet-quarterfoil-a",
+    "r": "coronet-quarterfoil-r",
+    "s": "coronet-quarterfoil-s",
+    "l2": "coronet-quarterfoil-l2",
+    "r2": "coronet-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-dovetail-l",
+    "m": "coronet-dovetail-m",
+    "c": "coronet-dovetail-c",
+    "a": "coronet-dovetail-a",
+    "r": "coronet-dovetail-r",
+    "s": "coronet-dovetail-s",
+    "l2": "coronet-dovetail-l2",
+    "r2": "coronet-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-pendant-l",
+    "m": "coronet-pendant-m",
+    "c": "coronet-pendant-c",
+    "a": "coronet-pendant-a",
+    "r": "coronet-pendant-r",
+    "s": "coronet-pendant-s",
+    "l2": "coronet-pendant-l2",
+    "r2": "coronet-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-coffer-l",
+    "m": "coronet-coffer-m",
+    "c": "coronet-coffer-c",
+    "a": "coronet-coffer-a",
+    "r": "coronet-coffer-r",
+    "s": "coronet-coffer-s",
+    "l2": "coronet-coffer-l2",
+    "r2": "coronet-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-knot-l",
+    "m": "coronet-knot-m",
+    "c": "coronet-knot-c",
+    "a": "coronet-knot-a",
+    "r": "coronet-knot-r",
+    "s": "coronet-knot-s",
+    "l2": "coronet-knot-l2",
+    "r2": "coronet-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-beam-l",
+    "m": "coronet-beam-m",
+    "c": "coronet-beam-c",
+    "a": "coronet-beam-a",
+    "r": "coronet-beam-r",
+    "s": "coronet-beam-s",
+    "l2": "coronet-beam-l2",
+    "r2": "coronet-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-plinth-l",
+    "m": "coronet-plinth-m",
+    "c": "coronet-plinth-c",
+    "a": "coronet-plinth-a",
+    "r": "coronet-plinth-r",
+    "s": "coronet-plinth-s",
+    "l2": "coronet-plinth-l2",
+    "r2": "coronet-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "coronet-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "coronet-collar-l",
+    "m": "coronet-collar-m",
+    "c": "coronet-collar-c",
+    "a": "coronet-collar-a",
+    "r": "coronet-collar-r",
+    "s": "coronet-collar-s",
+    "l2": "coronet-collar-l2",
+    "r2": "coronet-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "coronet-link"
+  },
+  {
+   "group": "background",
+   "key": "coronet-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 270,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "coronet-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 272,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "coronet-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "coronet-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 256,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "coronet-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "coronet-pier",
+   "at": "floor",
+   "w": 119,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-swag",
+   "at": "floor",
+   "w": 100,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-sapling",
+   "at": "floor",
+   "w": 63,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-rag",
+   "at": "ceiling",
+   "w": 48,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-rubble",
+   "at": "floor",
+   "w": 106,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-braces",
+   "at": "floor",
+   "w": 66,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-forks",
+   "at": "floor",
+   "w": 94,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "coronet-freight",
+   "at": "floor",
+   "w": 76,
+   "h": 40,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-1",
+   "at": "wall",
+   "w": 21,
+   "h": 43
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-2",
+   "at": "wall",
+   "w": 33,
+   "h": 54
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-3",
+   "at": "wall",
+   "w": 32,
+   "h": 44
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-4",
+   "at": "wall",
+   "w": 31,
+   "h": 58
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-5",
+   "at": "wall",
+   "w": 33,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-6",
+   "at": "wall",
+   "w": 36,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-7",
+   "at": "wall",
+   "w": 37,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-8",
+   "at": "wall",
+   "w": 39,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-9",
+   "at": "wall",
+   "w": 24,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-10",
+   "at": "wall",
+   "w": 32,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-11",
+   "at": "wall",
+   "w": 31,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-12",
+   "at": "wall",
+   "w": 31,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-13",
+   "at": "wall",
+   "w": 38,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-14",
+   "at": "wall",
+   "w": 35,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-15",
+   "at": "wall",
+   "w": 29,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-16",
+   "at": "wall",
+   "w": 35,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-17",
+   "at": "wall",
+   "w": 42,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-18",
+   "at": "wall",
+   "w": 31,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-19",
+   "at": "wall",
+   "w": 36,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-20",
+   "at": "wall",
+   "w": 42,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-21",
+   "at": "wall",
+   "w": 14,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "coronet-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "coronet-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "column",
+   "key": "coronet-column-1",
+   "at": "floor",
+   "w": 46,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "coronet-column-2",
+   "at": "floor",
+   "w": 36,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "coronet-column-3",
+   "at": "floor",
+   "w": 40,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "coronet-column-4",
+   "at": "floor",
+   "w": 44,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "coronet-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "coronet-column-6",
+   "at": "floor",
+   "w": 42,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "coronet-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "coronet-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "coronet-light-3",
+   "at": "wall",
+   "w": 62,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "coronet-light-4",
+   "at": "ceiling",
+   "w": 62,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "coronet-light-5",
+   "at": "wall",
+   "w": 76,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "coronet-light-6",
+   "at": "ceiling",
+   "w": 76,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "coronet-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "coronet-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-ridge-near": {
+    "x": 0,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-colonnade-near": {
+    "x": 513,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-upperworks-near": {
+    "x": 1026,
+    "y": 283,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-spans-near": {
+    "x": 0,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-clerestory-near": {
+    "x": 513,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rampart-near": {
+    "x": 1026,
+    "y": 508,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-orchard-near": {
+    "x": 0,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-overhang-near": {
+    "x": 513,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-procession-near": {
+    "x": 1026,
+    "y": 733,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-skyline-ruin-near": {
+    "x": 0,
+    "y": 958,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-basket-bond": {
+    "x": 770,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-broken-course": {
+    "x": 899,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-check-inlay": {
+    "x": 1028,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarry-split": {
+    "x": 1157,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-tongue-groove": {
+    "x": 1286,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-hooked-slate": {
+    "x": 1415,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-fan-brick": {
+    "x": 1544,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-square-coffer": {
+    "x": 1673,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-fishbone": {
+    "x": 1802,
+    "y": 958,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rib-vault": {
+    "x": 0,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-tesserae": {
+    "x": 129,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-boss-plate": {
+    "x": 258,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rope-lath": {
+    "x": 387,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-fluted-facing": {
+    "x": 516,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-chip-bed": {
+    "x": 645,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-seal-course": {
+    "x": 774,
+    "y": 1183,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-link": {
+    "x": 97,
+    "y": 1381,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-l": {
+    "x": 659,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-m": {
+    "x": 676,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-c": {
+    "x": 693,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-a": {
+    "x": 710,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-r": {
+    "x": 727,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-s": {
+    "x": 744,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-l2": {
+    "x": 761,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dentil-r2": {
+    "x": 778,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-l": {
+    "x": 795,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-m": {
+    "x": 812,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-c": {
+    "x": 829,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-a": {
+    "x": 846,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-r": {
+    "x": 863,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-s": {
+    "x": 880,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-l2": {
+    "x": 897,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-truss-r2": {
+    "x": 914,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-l": {
+    "x": 931,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-m": {
+    "x": 948,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-c": {
+    "x": 965,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-a": {
+    "x": 982,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-r": {
+    "x": 999,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-s": {
+    "x": 1016,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-l2": {
+    "x": 1033,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-keystone-r2": {
+    "x": 1050,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-l": {
+    "x": 1067,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-m": {
+    "x": 1084,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-c": {
+    "x": 1101,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-a": {
+    "x": 1118,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-r": {
+    "x": 1135,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-s": {
+    "x": 1152,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-l2": {
+    "x": 1169,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-slatted-r2": {
+    "x": 1186,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-l": {
+    "x": 1203,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-m": {
+    "x": 1220,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-c": {
+    "x": 1237,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-a": {
+    "x": 1254,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-r": {
+    "x": 1271,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-s": {
+    "x": 1288,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-l2": {
+    "x": 1305,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-footbridge-r2": {
+    "x": 1322,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-l": {
+    "x": 1339,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-m": {
+    "x": 1356,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-c": {
+    "x": 1373,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-a": {
+    "x": 1390,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-r": {
+    "x": 1407,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-s": {
+    "x": 1424,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-l2": {
+    "x": 1441,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-scallop-r2": {
+    "x": 1458,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-l": {
+    "x": 1475,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-m": {
+    "x": 1492,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-c": {
+    "x": 1509,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-a": {
+    "x": 1526,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-r": {
+    "x": 1543,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-s": {
+    "x": 1560,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-l2": {
+    "x": 1577,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-staple-r2": {
+    "x": 1594,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-l": {
+    "x": 1611,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-m": {
+    "x": 1628,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-c": {
+    "x": 1645,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-a": {
+    "x": 1662,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-r": {
+    "x": 1679,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-s": {
+    "x": 1696,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-l2": {
+    "x": 1713,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-architrave-r2": {
+    "x": 1730,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-l": {
+    "x": 1747,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-m": {
+    "x": 1764,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-c": {
+    "x": 1781,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-a": {
+    "x": 1798,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-r": {
+    "x": 1815,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-s": {
+    "x": 1832,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-l2": {
+    "x": 1849,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-rail-r2": {
+    "x": 1866,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-l": {
+    "x": 1883,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-m": {
+    "x": 1900,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-c": {
+    "x": 1917,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-a": {
+    "x": 1934,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-r": {
+    "x": 1951,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-s": {
+    "x": 1968,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-l2": {
+    "x": 1985,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-toothless-r2": {
+    "x": 2002,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-l": {
+    "x": 2019,
+    "y": 1312,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-m": {
+    "x": 0,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-c": {
+    "x": 17,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-a": {
+    "x": 34,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-r": {
+    "x": 51,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-s": {
+    "x": 68,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-l2": {
+    "x": 85,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-corbel-r2": {
+    "x": 102,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-l": {
+    "x": 119,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-m": {
+    "x": 136,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-c": {
+    "x": 153,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-a": {
+    "x": 170,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-r": {
+    "x": 187,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-s": {
+    "x": 204,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-l2": {
+    "x": 221,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-vent-r2": {
+    "x": 238,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-l": {
+    "x": 255,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-m": {
+    "x": 272,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-c": {
+    "x": 289,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-a": {
+    "x": 306,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-r": {
+    "x": 323,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-s": {
+    "x": 340,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-l2": {
+    "x": 357,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-quarterfoil-r2": {
+    "x": 374,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-l": {
+    "x": 391,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-m": {
+    "x": 408,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-c": {
+    "x": 425,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-a": {
+    "x": 442,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-r": {
+    "x": 459,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-s": {
+    "x": 476,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-l2": {
+    "x": 493,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-dovetail-r2": {
+    "x": 510,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-l": {
+    "x": 527,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-m": {
+    "x": 544,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-c": {
+    "x": 561,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-a": {
+    "x": 578,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-r": {
+    "x": 595,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-s": {
+    "x": 612,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-l2": {
+    "x": 629,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-pendant-r2": {
+    "x": 646,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-l": {
+    "x": 663,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-m": {
+    "x": 680,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-c": {
+    "x": 697,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-a": {
+    "x": 714,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-r": {
+    "x": 731,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-s": {
+    "x": 748,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-l2": {
+    "x": 765,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-coffer-r2": {
+    "x": 782,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-l": {
+    "x": 799,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-m": {
+    "x": 816,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-c": {
+    "x": 833,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-a": {
+    "x": 850,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-r": {
+    "x": 867,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-s": {
+    "x": 884,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-l2": {
+    "x": 901,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-knot-r2": {
+    "x": 918,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-l": {
+    "x": 935,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-m": {
+    "x": 952,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-c": {
+    "x": 969,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-a": {
+    "x": 986,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-r": {
+    "x": 1003,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-s": {
+    "x": 1020,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-l2": {
+    "x": 1037,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-beam-r2": {
+    "x": 1054,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-l": {
+    "x": 1071,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-m": {
+    "x": 1088,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-c": {
+    "x": 1105,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-a": {
+    "x": 1122,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-r": {
+    "x": 1139,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-s": {
+    "x": 1156,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-l2": {
+    "x": 1173,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-plinth-r2": {
+    "x": 1190,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-l": {
+    "x": 1207,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-m": {
+    "x": 1224,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-c": {
+    "x": 1241,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-a": {
+    "x": 1258,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-r": {
+    "x": 1275,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-s": {
+    "x": 1292,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-l2": {
+    "x": 1309,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-collar-r2": {
+    "x": 1326,
+    "y": 1356,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "coronet-belfry": {
+    "x": 644,
+    "y": 0,
+    "w": 218,
+    "h": 270,
+    "ox": 109,
+    "oy": 270
+   },
+   "coronet-stepped-bays": {
+    "x": 339,
+    "y": 0,
+    "w": 304,
+    "h": 272,
+    "ox": 152,
+    "oy": 272
+   },
+   "coronet-triple-court": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 282,
+    "ox": 169,
+    "oy": 282
+   },
+   "coronet-service-gallery": {
+    "x": 1118,
+    "y": 0,
+    "w": 272,
+    "h": 256,
+    "ox": 136,
+    "oy": 256
+   },
+   "coronet-high-seal": {
+    "x": 863,
+    "y": 0,
+    "w": 254,
+    "h": 266,
+    "ox": 127,
+    "oy": 266
+   },
+   "coronet-pier": {
+    "x": 605,
+    "y": 958,
+    "w": 119,
+    "h": 144,
+    "ox": 59,
+    "oy": 144
+   },
+   "coronet-swag": {
+    "x": 1878,
+    "y": 1183,
+    "w": 100,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "coronet-steps": {
+    "x": 0,
+    "y": 1312,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "coronet-sapling": {
+    "x": 981,
+    "y": 1183,
+    "w": 63,
+    "h": 92,
+    "ox": 31,
+    "oy": 92
+   },
+   "coronet-drops": {
+    "x": 1045,
+    "y": 1183,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "coronet-rag": {
+    "x": 1368,
+    "y": 1183,
+    "w": 48,
+    "h": 66,
+    "ox": 24,
+    "oy": 0
+   },
+   "coronet-rubble": {
+    "x": 231,
+    "y": 1312,
+    "w": 106,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "coronet-braces": {
+    "x": 1159,
+    "y": 1183,
+    "w": 66,
+    "h": 91,
+    "ox": 33,
+    "oy": 91
+   },
+   "coronet-forks": {
+    "x": 1226,
+    "y": 1183,
+    "w": 94,
+    "h": 91,
+    "ox": 47,
+    "oy": 91
+   },
+   "coronet-freight": {
+    "x": 123,
+    "y": 1312,
+    "w": 76,
+    "h": 40,
+    "ox": 38,
+    "oy": 40
+   },
+   "coronet-decal-1": {
+    "x": 101,
+    "y": 1312,
+    "w": 21,
+    "h": 43,
+    "ox": 10,
+    "oy": 21
+   },
+   "coronet-decal-2": {
+    "x": 1844,
+    "y": 1183,
+    "w": 33,
+    "h": 54,
+    "ox": 16,
+    "oy": 27
+   },
+   "coronet-decal-3": {
+    "x": 1979,
+    "y": 1183,
+    "w": 32,
+    "h": 44,
+    "ox": 16,
+    "oy": 22
+   },
+   "coronet-decal-4": {
+    "x": 1812,
+    "y": 1183,
+    "w": 31,
+    "h": 58,
+    "ox": 15,
+    "oy": 29
+   },
+   "coronet-decal-5": {
+    "x": 1552,
+    "y": 1356,
+    "w": 33,
+    "h": 18,
+    "ox": 16,
+    "oy": 9
+   },
+   "coronet-decal-6": {
+    "x": 1411,
+    "y": 1356,
+    "w": 36,
+    "h": 23,
+    "ox": 18,
+    "oy": 11
+   },
+   "coronet-decal-7": {
+    "x": 1343,
+    "y": 1356,
+    "w": 37,
+    "h": 24,
+    "ox": 18,
+    "oy": 12
+   },
+   "coronet-decal-8": {
+    "x": 338,
+    "y": 1312,
+    "w": 39,
+    "h": 28,
+    "ox": 19,
+    "oy": 14
+   },
+   "coronet-decal-9": {
+    "x": 475,
+    "y": 1312,
+    "w": 24,
+    "h": 26,
+    "ox": 12,
+    "oy": 13
+   },
+   "coronet-decal-10": {
+    "x": 1448,
+    "y": 1356,
+    "w": 32,
+    "h": 23,
+    "ox": 16,
+    "oy": 11
+   },
+   "coronet-decal-11": {
+    "x": 296,
+    "y": 1381,
+    "w": 31,
+    "h": 15,
+    "ox": 15,
+    "oy": 7
+   },
+   "coronet-decal-12": {
+    "x": 378,
+    "y": 1312,
+    "w": 31,
+    "h": 28,
+    "ox": 15,
+    "oy": 14
+   },
+   "coronet-decal-13": {
+    "x": 1513,
+    "y": 1356,
+    "w": 38,
+    "h": 21,
+    "ox": 19,
+    "oy": 10
+   },
+   "coronet-decal-14": {
+    "x": 500,
+    "y": 1312,
+    "w": 35,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "coronet-decal-15": {
+    "x": 1381,
+    "y": 1356,
+    "w": 29,
+    "h": 24,
+    "ox": 14,
+    "oy": 12
+   },
+   "coronet-decal-16": {
+    "x": 439,
+    "y": 1312,
+    "w": 35,
+    "h": 27,
+    "ox": 17,
+    "oy": 13
+   },
+   "coronet-decal-17": {
+    "x": 536,
+    "y": 1312,
+    "w": 42,
+    "h": 26,
+    "ox": 21,
+    "oy": 13
+   },
+   "coronet-decal-18": {
+    "x": 1481,
+    "y": 1356,
+    "w": 31,
+    "h": 22,
+    "ox": 15,
+    "oy": 11
+   },
+   "coronet-decal-19": {
+    "x": 579,
+    "y": 1312,
+    "w": 36,
+    "h": 26,
+    "ox": 18,
+    "oy": 13
+   },
+   "coronet-decal-20": {
+    "x": 616,
+    "y": 1312,
+    "w": 42,
+    "h": 26,
+    "ox": 21,
+    "oy": 13
+   },
+   "coronet-decal-21": {
+    "x": 328,
+    "y": 1381,
+    "w": 14,
+    "h": 15,
+    "ox": 7,
+    "oy": 7
+   },
+   "coronet-decal-22": {
+    "x": 634,
+    "y": 1381,
+    "w": 20,
+    "h": 14,
+    "ox": 10,
+    "oy": 7
+   },
+   "coronet-decal-23": {
+    "x": 410,
+    "y": 1312,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "coronet-decal-24": {
+    "x": 200,
+    "y": 1312,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "coronet-trim-1": {
+    "x": 752,
+    "y": 1381,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "coronet-trim-2": {
+    "x": 655,
+    "y": 1381,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "coronet-trim-3": {
+    "x": 343,
+    "y": 1381,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "coronet-trim-4": {
+    "x": 1780,
+    "y": 1356,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "coronet-trim-5": {
+    "x": 440,
+    "y": 1381,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "coronet-trim-6": {
+    "x": 102,
+    "y": 1381,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "coronet-trim-7": {
+    "x": 1877,
+    "y": 1356,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "coronet-trim-8": {
+    "x": 1586,
+    "y": 1356,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "coronet-trim-9": {
+    "x": 537,
+    "y": 1381,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "coronet-trim-10": {
+    "x": 199,
+    "y": 1381,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "coronet-trim-11": {
+    "x": 0,
+    "y": 1381,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "coronet-trim-12": {
+    "x": 1683,
+    "y": 1356,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "coronet-column-1": {
+    "x": 1321,
+    "y": 1183,
+    "w": 46,
+    "h": 86,
+    "ox": 23,
+    "oy": 86
+   },
+   "coronet-column-2": {
+    "x": 944,
+    "y": 1183,
+    "w": 36,
+    "h": 101,
+    "ox": 18,
+    "oy": 101
+   },
+   "coronet-column-3": {
+    "x": 903,
+    "y": 1183,
+    "w": 40,
+    "h": 116,
+    "ox": 20,
+    "oy": 116
+   },
+   "coronet-column-4": {
+    "x": 725,
+    "y": 958,
+    "w": 44,
+    "h": 131,
+    "ox": 22,
+    "oy": 131
+   },
+   "coronet-column-5": {
+    "x": 556,
+    "y": 958,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "coronet-column-6": {
+    "x": 513,
+    "y": 958,
+    "w": 42,
+    "h": 161,
+    "ox": 21,
+    "oy": 161
+   },
+   "coronet-light-1": {
+    "x": 1677,
+    "y": 1183,
+    "w": 57,
+    "h": 62,
+    "ox": 28,
+    "oy": 31
+   },
+   "coronet-light-2": {
+    "x": 1480,
+    "y": 1183,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "coronet-light-3": {
+    "x": 1417,
+    "y": 1183,
+    "w": 62,
+    "h": 66,
+    "ox": 31,
+    "oy": 33
+   },
+   "coronet-light-4": {
+    "x": 1537,
+    "y": 1183,
+    "w": 62,
+    "h": 64,
+    "ox": 31,
+    "oy": 0
+   },
+   "coronet-light-5": {
+    "x": 1735,
+    "y": 1183,
+    "w": 76,
+    "h": 61,
+    "ox": 38,
+    "oy": 30
+   },
+   "coronet-light-6": {
+    "x": 1600,
+    "y": 1183,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 0
+   }
+  }
+ ]
+}
