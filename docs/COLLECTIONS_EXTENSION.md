@@ -49,3 +49,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [phobos_gate](../assets/collections/phobos_gate/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | An eye keystone marks the recessed iron grille. |
 | [bellmourn](../assets/collections/bellmourn/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 47 / 23 / 20 / 10 | 25 | 48 | A common yoke carries uneven bells beneath a crown. |
 | [road](../assets/collections/road/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 47 / 23 / 20 / 10 | 25 | 48 | Fence gaps open under crow perches and road signs. |
+| [hall](../assets/collections/hall/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | The shared pediment spans the standard brackets. |
