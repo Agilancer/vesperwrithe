@@ -1,0 +1,3113 @@
+{
+ "note": "The barbican art library; see docs/BARBICAN_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_curtain_walk": {
+    "title": "Far curtain wall with a continuous wall-walk and merlons under haze",
+    "w": 512,
+    "h": 192
+   },
+   "par_square_towers": {
+    "title": "Curtain wall with square towers every 160",
+    "w": 512,
+    "h": 224
+   },
+   "par_drum_march": {
+    "title": "The twelve-sided wall: drum towers marching off, value-banded",
+    "w": 512,
+    "h": 224
+   },
+   "par_gatehouse_far": {
+    "title": "Gatehouse across the yard, twin lit slits, passage mouth 68 wide",
+    "w": 512,
+    "h": 248
+   },
+   "par_roofline": {
+    "title": "Far barbican roofline of hip, gable and flat roofs, chimneys, a lit pane",
+    "w": 512,
+    "h": 200
+   },
+   "par_slot_grids": {
+    "title": "Portcullis grids raised in a row of gate pylons",
+    "w": 512,
+    "h": 256
+   },
+   "par_mach_parapet": {
+    "title": "Machicolated parapet with lamp panes under it",
+    "w": 512,
+    "h": 208
+   },
+   "par_pennant_row": {
+    "title": "A pennant row on poles at dusk",
+    "w": 512,
+    "h": 224
+   },
+   "par_tower_stack": {
+    "title": "Tower stack with arrow slits in rows, two ranks",
+    "w": 512,
+    "h": 248
+   },
+   "par_moat_wall": {
+    "title": "The moat wall across a dark water band with lamp glints",
+    "w": 512,
+    "h": 208
+   },
+   "par_inner_braziers": {
+    "title": "The inner wall at dusk with a few dim brazier embers",
+    "w": 512,
+    "h": 224
+   },
+   "par_winch_gable": {
+    "title": "A winch-house gable with its great drum window",
+    "w": 512,
+    "h": 256
+   },
+   "par_guard_arcade": {
+    "title": "The yard's far arcade of guard posts",
+    "w": 512,
+    "h": 196
+   },
+   "par_stair_wall": {
+    "title": "Stair-and-wall-walk steps climbing a far wall",
+    "w": 512,
+    "h": 256
+   },
+   "par_moon_battlement": {
+    "title": "A battlement shadow band with the moon above",
+    "w": 512,
+    "h": 200
+   },
+   "par_gate_mouths": {
+    "title": "Dark gate-passage mouths in a long wall, one lit",
+    "w": 512,
+    "h": 248
+   },
+   "par_ladder_racks": {
+    "title": "Siege-ladder racks on a far wall",
+    "w": 512,
+    "h": 232
+   },
+   "par_bastion_hoarding": {
+    "title": "A bastion with a timber hoarding",
+    "w": 512,
+    "h": 248
+   },
+   "par_smoke_barracks": {
+    "title": "Chimney stacks and smoke over barracks roofs",
+    "w": 512,
+    "h": 224
+   },
+   "par_cinder_pall": {
+    "title": "Cinder-smoke pall with the moon behind",
+    "w": 512,
+    "h": 224
+   },
+   "par_rain_granite": {
+    "title": "Rain-streaked granite flank",
+    "w": 512,
+    "h": 232
+   },
+   "par_fog_passage": {
+    "title": "Fog drift in a passage",
+    "w": 512,
+    "h": 208
+   },
+   "par_turret_tops": {
+    "title": "Tall narrow turret tops",
+    "w": 512,
+    "h": 256
+   },
+   "par_crag_far": {
+    "title": "The castle crag far behind, lower and hazier",
+    "w": 512,
+    "h": 176
+   },
+   "sil_drawbridge_gear": {
+    "title": "Drawbridge chain gear against the sky (silhouette)",
+    "w": 512,
+    "h": 224
+   },
+   "sil_hoarding_gallery": {
+    "title": "Timber hoarding gallery on a wall (silhouette)",
+    "w": 512,
+    "h": 208
+   },
+   "sil_star_battlement": {
+    "title": "Star field over a battlement (silhouette)",
+    "w": 512,
+    "h": 192
+   },
+   "sil_ravens_merlons": {
+    "title": "Ravens on merlons (silhouette)",
+    "w": 512,
+    "h": 176
+   },
+   "sil_crenel_ridge": {
+    "title": "The outer wall seen from within, its walk stepping with the ridge (silhouette)",
+    "w": 512,
+    "h": 176
+   },
+   "sil_crane_frame": {
+    "title": "Timber lifting-frame crane (silhouette)",
+    "w": 512,
+    "h": 240
+   },
+   "sil_beacon_braziers": {
+    "title": "A row of beacon braziers (silhouette)",
+    "w": 512,
+    "h": 192
+   },
+   "sil_banner_row": {
+    "title": "Hanging banner row on a long wall (silhouette)",
+    "w": 512,
+    "h": 224
+   },
+   "sil_corbel_line": {
+    "title": "Murder-hole corbel line under a wall-walk (silhouette)",
+    "w": 512,
+    "h": 176
+   },
+   "sil_storm_towers": {
+    "title": "Low storm cloud over tower tops (silhouette)",
+    "w": 512,
+    "h": 224
+   },
+   "sil_watch_beacon": {
+    "title": "Watch-tower beacon on its stack (silhouette)",
+    "w": 512,
+    "h": 256
+   },
+   "sil_gate_doors": {
+    "title": "Iron-banded gate doors in a far wall (silhouette)",
+    "w": 512,
+    "h": 208
+   }
+  },
+  "surfaces": {
+   "bb_ashlar_rack": {
+    "title": "Small ashlar blocks in rack bond, drafted margins",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_ashlar_flemish": {
+    "title": "Big-block Flemish ashlar, long stretchers and headers",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "bb_ashlar_bracket_soot": {
+    "title": "Rubble with through-stones, lamp bracket and its soot run",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "bb_granite_chipped": {
+    "title": "Banded granite: pale courses between dark bands",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_slate_rubble": {
+    "title": "Slate-blue squared rubble, two heights",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_passage_scraped": {
+    "title": "Smooth ashlar scored by hubs over a battered plinth",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "bb_machicolation_course": {
+    "title": "Machicolation: stepped corbels with infilled wall between",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_arrowslit_wall": {
+    "title": "Arrow slit in ashlar with long-and-short jambs",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_iron_banded": {
+    "title": "Ashlar strapped with riveted iron bands",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_portcullis_grid": {
+    "title": "Portcullis grid: round bars over the dark of the passage",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "bb_gate_plate": {
+    "title": "Heavy gate planks under strap hinges and bolts",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_guardpost_planks": {
+    "title": "Pale-oak guard-post boards on a pegged ledger",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_tarred_hoarding": {
+    "title": "Tarred shiplap hoarding on studs",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "bb_whitewash_peeling": {
+    "title": "Lime wash flaked in rectangles off squared rubble",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "bb_brick_tallies": {
+    "title": "Barrack brick with chalked tally gates",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "bb_winch_timber": {
+    "title": "Winch-house frame: heavy beams, boarding, iron pins",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "bb_gate_flags_ruts": {
+    "title": "Gate flags worn into two cart-wheel ruts",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "bb_toll_cinders": {
+    "title": "Trodden toll-yard cinders and ash",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "bb_wallwalk_flags_gutter": {
+    "title": "Wall-walk flags with a drain gutter and scupper",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "bb_carriageway_setts": {
+    "title": "Long granite setts in running courses, two sunk wheel grooves",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "bb_guardroom_boots": {
+    "title": "Guardroom planks scuffed by boots, patched",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "bb_iron_grate_walk": {
+    "title": "Flagstone with a single heavy drain grate",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "bb_earth_straw": {
+    "title": "Packed earth with irregular straw clumps",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "bb_winch_slate_trough": {
+    "title": "Slate flags with a rope-worn trough",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "bb_passage_vault_slot": {
+    "title": "Gate-passage vault: ribs, webbing and a murder-hole slot",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "bb_barrel_vault_ashlar": {
+    "title": "Barrel vault of long ashlar courses",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "bb_guard_joists": {
+    "title": "Guardroom ceiling: oak joists and floor boards",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "bb_portcullis_roof_slots": {
+    "title": "Chamber roof: chain slots in two uneven rows, beam between",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "bb_machicolation_underside": {
+    "title": "Machicolation soffit: two uneven rows of open slots",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "bb_beams_chain_eyes": {
+    "title": "Beams with iron eye plates for the chains",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "bb_stair_tower_worn": {
+    "title": "Tower stair of worn stone steps",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "bb_stair_walk_rail": {
+    "title": "Wall-walk steps behind a flat iron rail",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "bb_stair_winch_timber": {
+    "title": "Oak treads and boarded risers, pegged stringer",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "bb_stair_rope_rail": {
+    "title": "Stone steps with one straight rope rail on posts",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "bb_stair_newel_post": {
+    "title": "Newel post with treads stepping out alternately",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "bb_stair_cart_ramp": {
+    "title": "Gate-ramp steps with worn cart ruts",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "bbp_walk_gutter": {
+    "title": "Wall-walk flags over a drain gutter and ashlar",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_walk_corbels": {
+    "title": "Wall-walk slab on stepped corbels",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_merlon_loop": {
+    "title": "Crenellated tooth course under a slab (real notches)",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_crenel_sill": {
+    "title": "Sill on a dentil course",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_coping_round": {
+    "title": "Coping on a corbel table of round arches",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_tower_floor": {
+    "title": "Tower-top flags on rubble and a corbel ring",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_lead_roofwalk": {
+    "title": "Lead-sheeted roof-walk on an oak fascia",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_stair_landing": {
+    "title": "Landing with a stepped soffit and worn nosing",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_buttress_weathering": {
+    "title": "Shelf on a stepped buttress pier",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_slot_lintel": {
+    "title": "Slot lintel: dressed stone over the grid slot",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_embrasure_sill": {
+    "title": "Sill with square stone water-spouts",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_well_kerb": {
+    "title": "Round-footed kerbstones under an iron collar",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_rubble_top": {
+    "title": "Rubble wall-top with a ragged underside",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_corbel_brackets": {
+    "title": "Slab on separate stone corbel brackets",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_hoarding_gallery": {
+    "title": "Timber hoarding gallery on posts and knee braces",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_tollbooth_roof": {
+    "title": "Tarred toll-booth roof on rafter feet",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_guardpost_roof": {
+    "title": "Pale-oak guard-post roof with an eave board",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_winch_beam": {
+    "title": "Iron-pinned oak winch beam",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_capstan_deck": {
+    "title": "Capstan deck with bar sockets on log bearers",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_axle_beam": {
+    "title": "Round oak drum-axle with iron hoops",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_scaffold_plank": {
+    "title": "Scaffold plank on wedge-pinned putlogs",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_ladder_head": {
+    "title": "Platform over a ladder-head",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_timber_landing": {
+    "title": "Timber landing on joists and newel posts",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_crate_stack": {
+    "title": "Two stacked slatted crates",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_cart_bed": {
+    "title": "Toll-wagon bed with sideboard and underframe",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_barrel_row": {
+    "title": "Row of hooped barrels, planked lids",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_sandbag_wall": {
+    "title": "Sandbag wall of stretcher-laid sacks",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_kennel_roof": {
+    "title": "Shingled kennel roof under a ridge board",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_rack_top": {
+    "title": "Plain rack: pegged top rail, posts, lower rail",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_lamp_arm": {
+    "title": "Trussed iron bracket arm",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bbp_chain_cradle": {
+    "title": "Chain-hung guard cradle plank on bearers",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_sally_stage": {
+    "title": "Chain-hung sally-port stage on a tie-beam",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_hoist_deck": {
+    "title": "Chain-hung hoist deck with a sling ring",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_trimmer_board": {
+    "title": "Chain-hung trimmer's board with a hook bracket",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_dropbar_floor": {
+    "title": "Chain-hung iron drop-bar grating",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_sentry_perch": {
+    "title": "Bracket-hung sentry perch on iron L-brackets",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_powder_pallet": {
+    "title": "Chain-hung tarred powder pallet on runners",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_banner_plank": {
+    "title": "Chain-hung banner plank with iron pole-sockets",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_bell_board": {
+    "title": "Chain-hung bell-stand board with iron stays",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "bbp_chain_vat_plank": {
+    "title": "Chain-hung plank carrying tallow vats",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "gatehouse_inner": {
+    "title": "Gatehouse inner face: the vaulted passage 79 x 108 with the portcullis raised, towers to 220",
+    "w": 328,
+    "h": 275,
+    "anchor": [
+     164,
+     275
+    ],
+    "strakers": 4.3
+   },
+   "guard_tower_square": {
+    "title": "Square guard tower with slit rows, a lit pane and a hooded doorway",
+    "w": 124,
+    "h": 269,
+    "anchor": [
+     62,
+     269
+    ],
+    "strakers": 4.2
+   },
+   "drum_tower_inner": {
+    "title": "Drum tower inner face with a hooded door and stair-slits",
+    "w": 152,
+    "h": 259,
+    "anchor": [
+     76,
+     259
+    ],
+    "strakers": 4.05
+   },
+   "guardhouse_two_storey": {
+    "title": "Two-storey guardhouse: stone below, oak above, hip roof, door and barred windows",
+    "w": 206,
+    "h": 243,
+    "flames": [
+     [
+      37,
+      143
+     ]
+    ],
+    "anchor": [
+     103,
+     243
+    ],
+    "strakers": 3.8
+   },
+   "tollbooth": {
+    "title": "Roofed timber toll booth with counter window, lantern and tally rack",
+    "w": 154,
+    "h": 128,
+    "flames": [
+     [
+      57,
+      80
+     ],
+     [
+      131,
+      56
+     ]
+    ],
+    "anchor": [
+     77,
+     128
+    ],
+    "strakers": 2
+   },
+   "winch_house_front": {
+    "title": "Winch-house front: great drum window with drum, ratchet and chain, a plain doorway",
+    "w": 226,
+    "h": 249,
+    "anchor": [
+     113,
+     249
+    ],
+    "strakers": 3.89
+   },
+   "barracks_block": {
+    "title": "Barracks front: two stone storeys, one door, rows of barred windows, hip roof and stacks",
+    "w": 338,
+    "h": 237,
+    "flames": [
+     [
+      213,
+      147
+     ]
+    ],
+    "anchor": [
+     169,
+     237
+    ],
+    "strakers": 3.7
+   },
+   "sally_port_wall": {
+    "title": "Sally-port: a round-headed postern 72 x 44 under an iron tie-bar",
+    "w": 218,
+    "h": 161,
+    "flames": [
+     [
+      163,
+      77
+     ]
+    ],
+    "anchor": [
+     109,
+     161
+    ],
+    "strakers": 2.52
+   },
+   "wallwalk_stair": {
+    "title": "Wall-walk stair: eight treads of 16 climbing the wall to the walk door, parapet stepped, arch beneath",
+    "w": 314,
+    "h": 178,
+    "anchor": [
+     157,
+     178
+    ],
+    "strakers": 2.78
+   },
+   "machicolated_wall": {
+    "title": "Machicolated wall with a postern and slits",
+    "w": 340,
+    "h": 203,
+    "anchor": [
+     170,
+     203
+    ],
+    "strakers": 3.17
+   },
+   "muster_flagpole": {
+    "title": "Muster ground flagpole on a stepped base, long pennant",
+    "w": 111,
+    "h": 220,
+    "anchor": [
+     55,
+     220
+    ],
+    "strakers": 3.44
+   },
+   "pennant_pole_group": {
+    "title": "Three pennant poles of differing height on a plinth",
+    "w": 142,
+    "h": 231,
+    "anchor": [
+     71,
+     231
+    ],
+    "strakers": 3.61
+   },
+   "well_house": {
+    "title": "Well house: kerb, windlass and crank, bucket, slate hood on 108 posts",
+    "w": 120,
+    "h": 137,
+    "anchor": [
+     60,
+     137
+    ],
+    "strakers": 2.14
+   },
+   "pump_trough": {
+    "title": "Water trough and an iron-banded pump",
+    "w": 185,
+    "h": 116,
+    "anchor": [
+     92,
+     116
+    ],
+    "strakers": 1.81
+   },
+   "powder_store": {
+    "title": "Powder store: squat and buttressed, a plain doorway 72, vent cowls",
+    "w": 178,
+    "h": 126,
+    "anchor": [
+     89,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "stable_leanto": {
+    "title": "Stable and farrier lean-to: boarding on a stone footing, a doorway, a hay hatch",
+    "w": 254,
+    "h": 112,
+    "flames": [
+     [
+      185,
+      48
+     ]
+    ],
+    "anchor": [
+     127,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "toll_wagon": {
+    "title": "Toll wagon: bed at 36, 140 long, hooped canvas canopy, spoked wheels 42, shaft",
+    "w": 241,
+    "h": 87,
+    "anchor": [
+     120,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "watch_chapel": {
+    "title": "Chapel of the watch: gabled nave, lancets, a plain porch with a hung lamp",
+    "w": 189,
+    "h": 167,
+    "flames": [
+     [
+      119,
+      87
+     ]
+    ],
+    "anchor": [
+     94,
+     167
+    ],
+    "strakers": 2.61
+   },
+   "bell_turret_gable": {
+    "title": "Gable end with a bell turret: louvre, bell, slate spire",
+    "w": 131,
+    "h": 245,
+    "anchor": [
+     65,
+     245
+    ],
+    "strakers": 3.83
+   },
+   "beacon_stack": {
+    "title": "Watch-fire beacon: a battered stone stack with staples and an iron cresset",
+    "w": 70,
+    "h": 200,
+    "flames": [
+     [
+      35,
+      3
+     ],
+     [
+      27,
+      5
+     ],
+     [
+      43,
+      5
+     ]
+    ],
+    "anchor": [
+     35,
+     200
+    ],
+    "strakers": 3.13
+   },
+   "keeper_lodge": {
+    "title": "Gate-keeper lodge: two storeys, door, windows, notice board",
+    "w": 162,
+    "h": 225,
+    "anchor": [
+     81,
+     225
+    ],
+    "strakers": 3.52
+   },
+   "cart_shed": {
+    "title": "Cart shed open on four posts with a hand cart inside",
+    "w": 276,
+    "h": 137,
+    "flames": [
+     [
+      233,
+      53
+     ]
+    ],
+    "anchor": [
+     138,
+     137
+    ],
+    "strakers": 2.14
+   },
+   "chain_winch_housing": {
+    "title": "Drawbridge chain winch housing: flange wheel, ratchet, chains, counterweight",
+    "w": 258,
+    "h": 173,
+    "anchor": [
+     129,
+     173
+    ],
+    "strakers": 2.7
+   },
+   "portcullis_chamber": {
+    "title": "Portcullis chamber cutaway: the raised grid with teeth, chains and pulleys over the passage",
+    "w": 238,
+    "h": 302,
+    "anchor": [
+     119,
+     302
+    ],
+    "strakers": 4.72
+   },
+   "guard_arcade": {
+    "title": "Arcade of guard posts: three arches with benches and pikes",
+    "w": 264,
+    "h": 115,
+    "anchor": [
+     132,
+     115
+    ],
+    "strakers": 1.8
+   },
+   "sentry_box": {
+    "title": "Sentry box, hooded, with a lamp pole on a mounting block",
+    "w": 126,
+    "h": 117,
+    "flames": [
+     [
+      91,
+      13
+     ]
+    ],
+    "anchor": [
+     63,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "hoarded_wall": {
+    "title": "Hoarded timber wall: gallery on raked brackets with firing slots",
+    "w": 370,
+    "h": 196,
+    "anchor": [
+     185,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "broken_wall_repair": {
+    "title": "Broken wall with a fresh timber repair, rubble and gabions",
+    "w": 298,
+    "h": 147,
+    "anchor": [
+     149,
+     147
+    ],
+    "strakers": 2.3
+   },
+   "toll_cairn_post": {
+    "title": "Toll cairn and post with a tally board",
+    "w": 120,
+    "h": 127,
+    "anchor": [
+     60,
+     127
+    ],
+    "strakers": 1.98
+   },
+   "bridge_pier": {
+    "title": "Moat bridge pier with arch haunches and a parapet deck",
+    "w": 314,
+    "h": 170,
+    "anchor": [
+     157,
+     170
+    ],
+    "strakers": 2.66
+   }
+  },
+  "scenery": {
+   "brazier_tripod": {
+    "title": "Iron fire basket: a ribbed open cage on a three-legged iron tripod with a ring brace, an ember bed heaped over the rim (the game lights it)",
+    "w": 32,
+    "h": 43,
+    "flames": [
+     [
+      16,
+      2
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     16,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "fire_buckets": {
+    "title": "Rack of three leather fire buckets hung by their bails from an oak rail between two posts",
+    "w": 46,
+    "h": 41,
+    "at": "floor",
+    "anchor": [
+     23,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "cresset_stake": {
+    "title": "Slatted iron cresset cage on an oak stake in an iron foot plate, coals inside",
+    "w": 18,
+    "h": 56,
+    "flames": [
+     [
+      9,
+      1
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     9,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "torch_stand": {
+    "title": "Floor stand for a torch: an iron staff on splayed feet carrying a pitch-wrapped, iron-banded torch head",
+    "w": 18,
+    "h": 69,
+    "flames": [
+     [
+      8,
+      2
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     9,
+     69
+    ],
+    "strakers": 1.08
+   },
+   "lantern_post": {
+    "title": "Oak lamp-post on a stone footing with a bracket arm and brace carrying a horn lantern, flame at 95 up",
+    "w": 25,
+    "h": 108,
+    "flames": [
+     [
+      19,
+      18
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     12,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "pennant_pole": {
+    "title": "Small pennant pole in a stone socket with an iron finial and a red swallow-tail streamer flying right",
+    "w": 44,
+    "h": 108,
+    "at": "floor",
+    "anchor": [
+     22,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "barrel": {
+    "title": "Oak barrel, four iron hoops, 38 px",
+    "w": 34,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     17,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "barrels_two": {
+    "title": "Two stave barrels side by side, one hooped higher",
+    "w": 69,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     34,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "water_butt": {
+    "title": "Water butt: a tall hooped barrel with a lid board half across, an iron tap and a wet streak",
+    "w": 36,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     18,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "crate": {
+    "title": "Plank crate with corner posts and a diagonal brace, 28 px",
+    "w": 30,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     15,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "crate_stack": {
+    "title": "Three plank crates stacked two and one, the upper one set off-centre",
+    "w": 58,
+    "h": 53,
+    "at": "floor",
+    "anchor": [
+     29,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sack_heap": {
+    "title": "Heap of three grain sacks, two on the flags and one across them",
+    "w": 56,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     28,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "powder_kegs": {
+    "title": "Three tarred powder kegs with iron bands, two on the flags and one stacked on them",
+    "w": 43,
+    "h": 41,
+    "at": "floor",
+    "anchor": [
+     21,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "pike_rack": {
+    "title": "Spare pike rack: five long pikes standing butt-down in a plank box between two oak posts with a cross rail",
+    "w": 44,
+    "h": 107,
+    "at": "floor",
+    "anchor": [
+     22,
+     107
+    ],
+    "strakers": 1.67
+   },
+   "halberd_lean": {
+    "title": "Four halberds with axe blade and spike leaned against a rail pegged between two stakes",
+    "w": 50,
+    "h": 78,
+    "at": "floor",
+    "anchor": [
+     25,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "spear_bundle": {
+    "title": "Five spears lashed in a bundle with tarred cord, stood in a stone socket",
+    "w": 26,
+    "h": 80,
+    "at": "floor",
+    "anchor": [
+     13,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "arrow_barrel": {
+    "title": "Hooped barrel of arrows with iron heads and fletched shafts sticking out of the top",
+    "w": 32,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     16,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sandbag_stack": {
+    "title": "Pyramid of six burlap sandbags, three on two on one",
+    "w": 62,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     31,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "bolt_rack": {
+    "title": "Ballista bolt rack: three heavy iron-headed bolts lying in oak cradles, vanes to the left",
+    "w": 60,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     30,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "toll_chest": {
+    "title": "Toll chest: domed oak lid, three iron straps and a hasp lock",
+    "w": 40,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     20,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "toll_bar_post": {
+    "title": "Toll bar: a stone-weighted pale-and-tarred oak arm pivoted on an oak post, resting in a fork rest at 44 px",
+    "w": 72,
+    "h": 51,
+    "at": "floor",
+    "anchor": [
+     36,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "tally_stand": {
+    "title": "Tally-stick stand: notched hazel sticks standing in a plank tray",
+    "w": 26,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     13,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "weighing_scale": {
+    "title": "Toll weighing scale on a low bench: an iron stand, a crested beam, two pans on chains and a few weights",
+    "w": 46,
+    "h": 70,
+    "at": "floor",
+    "anchor": [
+     23,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "bench": {
+    "title": "Plank bench, 22 px, with a stretcher between the legs",
+    "w": 48,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     24,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "trestle_dice": {
+    "title": "Trestle table with a pair of dice on it and a three-legged stool beside",
+    "w": 64,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     32,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "dice_barrel": {
+    "title": "Guard's barrel table with a lid board, a pewter tankard and two dice",
+    "w": 34,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     17,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "cloak_rail": {
+    "title": "Pegged rail between two posts with three short watch coats of different lengths hung by their collars",
+    "w": 40,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     20,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "milestone": {
+    "title": "The Phobos milestone: a round-topped stone with a deep-cut numeral on a stepped foot",
+    "w": 26,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     13,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "trough_bucket": {
+    "title": "Hewn granite water trough on foot blocks, water level a hand below the rim, and a stave bucket beside it",
+    "w": 72,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     36,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "bending_stump": {
+    "title": "Farrier's rivet-bending stump: an oak block with a pinned iron bending plate and a mallet laid across it",
+    "w": 28,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     14,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "hay_bale": {
+    "title": "Wire-less bale of straw with two tarred cord bands",
+    "w": 42,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     21,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "tether_post": {
+    "title": "Horse tether post: a squat oak post on a stone footing with an iron ring on a staple and rope turns",
+    "w": 18,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     9,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "hand_cart": {
+    "title": "Hand cart: plank bed 30 px up, side boards, two shafts forward and a prop leg, one spoked wheel, a load of grain sacks",
+    "w": 69,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     34,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "toll_wagon": {
+    "title": "Small toll wagon: bed at 36, a four-hoop canvas tilt to 84, one great iron-tyred wheel, shafts on a prop",
+    "w": 71,
+    "h": 81,
+    "at": "floor",
+    "anchor": [
+     35,
+     81
+    ],
+    "strakers": 1.27
+   },
+   "spare_grid": {
+    "title": "Spare short portcullis grid stood on two stone sleepers and held by two timber stays",
+    "w": 49,
+    "h": 73,
+    "at": "floor",
+    "anchor": [
+     24,
+     73
+    ],
+    "strakers": 1.14
+   },
+   "chain_coil": {
+    "title": "Coil of heavy chain heaped on the flags in rings",
+    "w": 36,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     18,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "rope_coil": {
+    "title": "Flat coil of thick rope laid in three turns",
+    "w": 34,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     17,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "wall_ladder": {
+    "title": "Wooden ladder stood upright against a wall, rungs pinned in the rails, on two footstones",
+    "w": 20,
+    "h": 98,
+    "at": "floor",
+    "anchor": [
+     10,
+     98
+    ],
+    "strakers": 1.53
+   },
+   "well_windlass": {
+    "title": "Yard well: stone kerb, two oak posts carrying a roller wound with rope and a crank, a stave bucket hung just over the kerb",
+    "w": 57,
+    "h": 95,
+    "at": "floor",
+    "anchor": [
+     28,
+     95
+    ],
+    "strakers": 1.48
+   },
+   "mounting_block": {
+    "title": "Stepped granite mounting block, two stone steps with a drafted top",
+    "w": 38,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     19,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "arrow_slit_lit": {
+    "title": "Arrow slit in a dressed stone surround, a thin warm sliver of guardroom light low inside it",
+    "w": 20,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     10,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "arrow_slit_pair": {
+    "title": "Two arrow slits side by side in one stone surround with a mullion pier between",
+    "w": 38,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     19,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "cross_slit": {
+    "title": "Cross-shaped arrow slit (tall slot with a wide arm) in a stone surround",
+    "w": 30,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     15,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "wall_torch": {
+    "title": "Wall torch in an iron ring on a bolted plate: a pitch-wrapped, iron-banded head on a shaft",
+    "w": 14,
+    "h": 39,
+    "flames": [
+     [
+      7,
+      2
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     7,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "wall_lantern": {
+    "title": "Horn lantern hung from an iron wall arm with a brace",
+    "w": 26,
+    "h": 32,
+    "flames": [
+     [
+      20,
+      20
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     13,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "banner_hung": {
+    "title": "Red banner hung from a pole by two loops with a straight dark portcullis grid on it, swallow tail",
+    "w": 34,
+    "h": 64,
+    "at": "wall",
+    "anchor": [
+     17,
+     64
+    ],
+    "strakers": 1
+   },
+   "murder_grille": {
+    "title": "Iron-barred murder-hole grille: a low barred slot in a stone surround, the dark of the passage beyond",
+    "w": 30,
+    "h": 22,
+    "at": "wall",
+    "anchor": [
+     15,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "barred_window": {
+    "title": "Guard-room window: dark glass behind two cross bars in a stone surround with a sill",
+    "w": 38,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     19,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "shuttered_window": {
+    "title": "Guard-room window shuttered with strapped oak boards, a thin warm light along the closing gap",
+    "w": 34,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     17,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "ring_chain": {
+    "title": "Iron tether ring on a bolted plate with a short chain hanging from it",
+    "w": 13,
+    "h": 41,
+    "at": "wall",
+    "anchor": [
+     6,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "chain_hook": {
+    "title": "Chain falling from a bolted eye-plate to a swivel hook",
+    "w": 12,
+    "h": 35,
+    "at": "wall",
+    "anchor": [
+     6,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "arms_rack": {
+    "title": "Plain oak wall rack: three horizontal polearms (pike, bill, spear) on iron peg brackets, heads to the right",
+    "w": 66,
+    "h": 37,
+    "at": "wall",
+    "anchor": [
+     33,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "notice_board": {
+    "title": "Oak notice board of the watch with four pinned paper orders, ruled lines of text",
+    "w": 36,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     18,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "alarm_bell": {
+    "title": "Alarm bell: a bronze bell hung from an iron wall arm with a rope pull ending in a wooden toggle",
+    "w": 27,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     13,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "drain_spout": {
+    "title": "Plain stone water spout on a block with its channel and a damp streak running down below",
+    "w": 18,
+    "h": 45,
+    "at": "wall",
+    "anchor": [
+     9,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "torch_bracket": {
+    "title": "Iron wall bracket holding three spare unlit pitch torches upright in loops",
+    "w": 28,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     14,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "bar_cradles": {
+    "title": "Pair of iron cradles bolted either side of a passage with the oak drop-bar lying in them",
+    "w": 60,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     30,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "tally_board": {
+    "title": "Slate-dark tally board in an oak frame with chalk five-bar tallies",
+    "w": 34,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     17,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "guard_hatch": {
+    "title": "Guard hatch: a small shuttered window in a stone surround, its plank flap propped open on a stick over a stone sill",
+    "w": 36,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     18,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "rope_peg": {
+    "title": "Oak peg on a wall board with a hank of tarred rope hung from it in loops and a coil at its foot",
+    "w": 22,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     11,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "hanging_lantern": {
+    "title": "Horn lantern on a long chain from a vault ring",
+    "w": 12,
+    "h": 70,
+    "flames": [
+     [
+      6,
+      61
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     6,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "hood_lamp": {
+    "title": "Hooded iron lamp on a chain: a conical reflector hood over a lit glass cage",
+    "w": 30,
+    "h": 59,
+    "flames": [
+     [
+      15,
+      50
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     15,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "chain_hook_ceil": {
+    "title": "A hanging chain from a bolted plate ending in a big iron hook",
+    "w": 13,
+    "h": 62,
+    "at": "ceil",
+    "anchor": [
+     6,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "hoist_block": {
+    "title": "Block-and-tackle hung from a vault ring by a chain: oak block shell with an iron sheave, two falls of rope and a hook",
+    "w": 18,
+    "h": 80,
+    "at": "ceil",
+    "anchor": [
+     9,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "banner_red": {
+    "title": "Red banner hung on two chains from a crossbar, a dark grid device, swallow tail",
+    "w": 32,
+    "h": 84,
+    "at": "ceil",
+    "anchor": [
+     16,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "banner_slate": {
+    "title": "Blue-grey banner hung on two chains from a crossbar with a darker grid device",
+    "w": 32,
+    "h": 84,
+    "at": "ceil",
+    "anchor": [
+     16,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "pennant_string": {
+    "title": "String of red and blue-grey pennants on a sagging cord from two chains",
+    "w": 70,
+    "h": 27,
+    "at": "ceil",
+    "anchor": [
+     35,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "slot_grid": {
+    "title": "The foot of a raised portcullis showing out of its slot in the vault: bars, two cross-bars and a shod foot rail",
+    "w": 44,
+    "h": 43,
+    "at": "ceil",
+    "anchor": [
+     22,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "murder_corbels": {
+    "title": "Pair of stone corbels under a vault course with the dark murder-hole slot between them",
+    "w": 40,
+    "h": 26,
+    "at": "ceil",
+    "anchor": [
+     20,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "joist_hooks": {
+    "title": "Oak joist stub pinned to the vault by iron straps with two iron hooks and a slack rope",
+    "w": 58,
+    "h": 34,
+    "at": "ceil",
+    "anchor": [
+     29,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sandbags_low": {
+    "title": "Low sandbag cover: a course of two and a course of three burlap-and-earth bags",
+    "w": 54,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     27,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "rope_heap": {
+    "title": "Heap of tarred rope with one end trailing on the flags",
+    "w": 45,
+    "h": 9,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "chain_spill": {
+    "title": "A length of heavy chain spilled in a low arch on the flags",
+    "w": 54,
+    "h": 9,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     27,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "straw_heap": {
+    "title": "Heap of loose stable straw with stray stalks",
+    "w": 48,
+    "h": 18,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     24,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "cinder_mound": {
+    "title": "Mound of raked yard cinders with a few kerb chips in it",
+    "w": 52,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     26,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "loose_staves": {
+    "title": "Fallen barrel staves, two propped on the rest, with a loose iron hoop",
+    "w": 44,
+    "h": 18,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "bucket_mop": {
+    "title": "Stave bucket with a mop standing in it, handle on the rim",
+    "w": 27,
+    "h": 37,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     13,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "spare_wheel": {
+    "title": "Spare cart wheel stood on its rim: iron tyre, ten spokes, an iron hub, a chock beneath",
+    "w": 36,
+    "h": 36,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "shot_pile": {
+    "title": "Pyramid of ten iron round shot on a plank tray",
+    "w": 30,
+    "h": 30,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "broken_crate": {
+    "title": "Smashed crate: two corner posts standing, slats sprung off and a short plank base",
+    "w": 38,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     24
+    ],
+    "strakers": 0.38
+   }
+  },
+  "large": {
+   "winch_alcove": {
+    "title": "The winch alcove: great iron-tyred winch wheel with crank pegs and a ratchet, chain climbing to its slot in the stone lintel, guard's stool, wall lantern (flames)",
+    "w": 140,
+    "h": 124,
+    "flames": [
+     [
+      112,
+      34
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     70,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "portcullis_raised": {
+    "title": "Gate passage head: portcullis raised into its slot (foot rail and shod teeth showing), two chains in their channels, corbel course, torch on each pier (flames)",
+    "w": 150,
+    "h": 200,
+    "flames": [
+     [
+      20,
+      93
+     ],
+     [
+      130,
+      93
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     75,
+     200
+    ],
+    "strakers": 3.13
+   },
+   "portcullis_lowered": {
+    "title": "The lowered inner portcullis: a rusting grid shut across the passage, chains out of the lintel, a barred postern bay beside it with a lit sliver, a lit slit above",
+    "w": 200,
+    "h": 150,
+    "at": "floor",
+    "anchor": [
+     100,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "toll_yard": {
+    "title": "Toll yard: planked tollbooth with a lamp-lit counter window, scale and writ, toll chest, stone-weighted toll bar on its fork, lantern (flames)",
+    "w": 212,
+    "h": 108,
+    "flames": [
+     [
+      97,
+      22
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     106,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "muster_brazier": {
+    "title": "Muster set: a great iron brazier on a tripod with banked coals (flames), two plank benches and a spear rack with five spears",
+    "w": 173,
+    "h": 77,
+    "flames": [
+     [
+      90,
+      22
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     86,
+     77
+    ],
+    "strakers": 1.2
+   },
+   "guard_post": {
+    "title": "Guard post front: pale-oak planked hut with a tarred hood roof, a 42 x 72 timber door frame on a stone stoop, a barred lit window, a halberd rack and a bench",
+    "w": 168,
+    "h": 115,
+    "at": "floor",
+    "anchor": [
+     84,
+     115
+    ],
+    "strakers": 1.8
+   },
+   "chain_works": {
+    "title": "Drawbridge chain works: two great chains from slots over iron sheaves on an axle, dropping into wall channels to stone counterweights",
+    "w": 160,
+    "h": 200,
+    "at": "floor",
+    "anchor": [
+     80,
+     200
+    ],
+    "strakers": 3.13
+   },
+   "machicolation_passage": {
+    "title": "Machicolated passage wall seen from within: a corbel course with open murder-holes, soot-fanned, a torch each side (flames) and a splayed arrow slit with a lit sliver",
+    "w": 170,
+    "h": 150,
+    "flames": [
+     [
+      36,
+      69
+     ],
+     [
+      132,
+      69
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     85,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "sally_port": {
+    "title": "Sally-port: a round-arched stone postern 44 wide x 72 tall closed by an iron bar gate with a lock plate, keystone, step and a wall lantern (flames)",
+    "w": 110,
+    "h": 126,
+    "flames": [
+     [
+      83,
+      41
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     55,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "stair_gate": {
+    "title": "Wall-walk stair gate: two stone steps to a landing, an iron rail, a 44 x 72 door frame with a lit sliver, two arrow slits",
+    "w": 170,
+    "h": 134,
+    "at": "floor",
+    "anchor": [
+     85,
+     134
+    ],
+    "strakers": 2.09
+   },
+   "pennant_yard": {
+    "title": "Pennant yard: three oak poles of 100 to 200 px with iron finials, collars, halyards and cleats, red and blue-grey streamers, on a stepped stone base",
+    "w": 127,
+    "h": 222,
+    "at": "floor",
+    "anchor": [
+     63,
+     222
+    ],
+    "strakers": 3.47
+   },
+   "warden_porch": {
+    "title": "Gate-warden lodge porch: stone front with a 44 x 72 door frame, oak-post porch hood with underside at 88, step, spear stand and a lantern on a bracket (flames)",
+    "w": 168,
+    "h": 119,
+    "flames": [
+     [
+      157,
+      43
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     84,
+     119
+    ],
+    "strakers": 1.86
+   }
+  },
+  "extras": {
+   "soot_slit_streak": {
+    "title": "Soot plume streaked down from an arrow-slit sill",
+    "w": 14,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "soot_fan": {
+    "title": "Soot fan above a torch bracket",
+    "w": 30,
+    "h": 23,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "rust_run_plate": {
+    "title": "Rust running down from a bolt head",
+    "w": 10,
+    "h": 35,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "chain_drag": {
+    "title": "Two chain-drag grooves scored across the flags",
+    "w": 44,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "oil_stain": {
+    "title": "Lamp-oil stain, black with a dull sheen",
+    "w": 28,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "wheel_ruts": {
+    "title": "Cart-wheel ruts worn into the gate flags",
+    "w": 47,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "order_notice": {
+    "title": "Order sheet pinned up, lines of writing and a red seal",
+    "w": 16,
+    "h": 26,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "tally_chalk": {
+    "title": "Chalk tally groups of five on a wall",
+    "w": 18,
+    "h": 13,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "scorch_flags": {
+    "title": "Flags scorched black where pitch burned",
+    "w": 34,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "spilled_grain": {
+    "title": "Grain spilled from a split sack",
+    "w": 22,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "cobweb_corner": {
+    "title": "Cobweb in a wall corner",
+    "w": 22,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "arrow_scars": {
+    "title": "Arrow-struck patch: snapped shafts and chipped pocks",
+    "w": 22,
+    "h": 25,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "bird_lime": {
+    "title": "Bird lime dribbled down under a ledge",
+    "w": 10,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "boot_scuffs": {
+    "title": "Boot scuffs: heel crescents and dragged toes",
+    "w": 32,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "chalk_arrow": {
+    "title": "A chalked arrow pointing the way",
+    "w": 18,
+    "h": 8,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "chipped_block": {
+    "title": "Block arris broken away, a flake fallen",
+    "w": 16,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "mortar_crack": {
+    "title": "Crack through the mortar joints",
+    "w": 10,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "lichen_granite": {
+    "title": "Grey-green lichen rosettes on granite",
+    "w": 22,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "damp_patch": {
+    "title": "Rising damp with a salt rim",
+    "w": 22,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "straw_scatter": {
+    "title": "Straw trodden into the yard",
+    "w": 28,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "cinder_scatter": {
+    "title": "Clinker and ash raked from a brazier",
+    "w": 30,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "lead_tokens": {
+    "title": "Dropped toll tokens, pewter and bronze",
+    "w": 12,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     6,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "dried_blood": {
+    "title": "Dried blood stain, small and dark",
+    "w": 15,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     7,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "torch_ash": {
+    "title": "A burnt-out torch head lying in its ash",
+    "w": 19,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     9,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "door_frame_stone": {
+    "title": "Stone door frame: long-and-short jambs, one lintel block (72 x 44 opening)",
+    "w": 66,
+    "h": 86,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "door_frame_strapped": {
+    "title": "Iron-strapped door frame: bolted straps, bar across the lintel, pintle and keeper plates",
+    "w": 66,
+    "h": 86,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "sally_arch": {
+    "title": "Sally-port frame: voussoir arch over a flat-headed port, bar staples",
+    "w": 66,
+    "h": 98,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     98
+    ],
+    "strakers": 1.53
+   },
+   "tower_door_hood": {
+    "title": "Tower door frame under a drip-mould hood with label stops",
+    "w": 78,
+    "h": 94,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     39,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "guardpost_frame_oak": {
+    "title": "Guard-post door frame of pale oak posts and head beam, pegged",
+    "w": 66,
+    "h": 86,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "lintel_murder_slot": {
+    "title": "Long stone lintel on end corbels with a murder-slot through its face",
+    "w": 84,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     42,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "portcullis_groove_frame": {
+    "title": "Passage frame: iron-lined portcullis grooves in the jambs and a head slot",
+    "w": 76,
+    "h": 96,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     38,
+     96
+    ],
+    "strakers": 1.5
+   },
+   "arrow_slit_frame": {
+    "title": "Arrow-slit embrasure seen from inside: splay, slit and cill",
+    "w": 22,
+    "h": 46,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "corbel_row": {
+    "title": "Machicolation: parapet course over stepped corbels with open gaps",
+    "w": 84,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     42,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "merlon_caps": {
+    "title": "Two coped merlons with a crenel over the parapet top",
+    "w": 66,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     33,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "string_course_sill": {
+    "title": "String course with a window sill block and drip nose",
+    "w": 84,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     42,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "step_edge": {
+    "title": "Worn stone step nosing with a polished dip",
+    "w": 56,
+    "h": 12,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     28,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "gate_pillar": {
+    "title": "Gate pillar: monolith drums, hinge straps with pintle eyes, an iron wheel-guard foot",
+    "w": 34,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     128
+    ],
+    "strakers": 2
+   },
+   "winch_post": {
+    "title": "Winch post: sheave wheel at the head, chain, ratchet and pawl, braced on a sleeper",
+    "w": 46,
+    "h": 110,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "pennant_pole": {
+    "title": "Pennant pole in a stone socket, a swallow-tailed red streamer high up",
+    "w": 59,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     29,
+     128
+    ],
+    "strakers": 2
+   },
+   "stone_pier": {
+    "title": "Buttress pier: weathered set-offs, pyramid cap, a hawser-worn corner",
+    "w": 44,
+    "h": 119,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     119
+    ],
+    "strakers": 1.86
+   },
+   "lamp_post": {
+    "title": "Cast-iron lamp standard with a ladder bar and an unlit hooded lamp",
+    "w": 26,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "timber_post": {
+    "title": "Hoarding post: tie-beam stub, knee brace, iron bands, hook and padstone",
+    "w": 36,
+    "h": 112,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "wall_torch_bracket": {
+    "title": "Pitch torch wrapped in cord, in an iron cup on a bolted wall bracket",
+    "w": 19,
+    "h": 39,
+    "flames": [
+     [
+      12,
+      1
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "fire_basket": {
+    "title": "Iron fire basket: a cage of bars on a post, open top, embers heaped",
+    "w": 27,
+    "h": 56,
+    "flames": [
+     [
+      13,
+      1
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "crook_lantern": {
+    "title": "Street pole with a hooked crook and a hung lantern (flame at 97)",
+    "w": 35,
+    "h": 121,
+    "flames": [
+     [
+      28,
+      28
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     121
+    ],
+    "strakers": 1.89
+   },
+   "hanging_lamp": {
+    "title": "Iron cage lamp on a chain from a ring in the vault",
+    "w": 22,
+    "h": 58,
+    "flames": [
+     [
+      11,
+      44
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     11,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "guardpost_lamp": {
+    "title": "Hooded horn lamp on a bolted bracket",
+    "w": 28,
+    "h": 29,
+    "flames": [
+     [
+      17,
+      18
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "guardroom_pane_glow": {
+    "title": "Barred guardroom window lit from within, a sill below",
+    "w": 30,
+    "h": 42,
+    "flames": [
+     [
+      15,
+      22
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     42
+    ],
+    "strakers": 0.66
+   }
+  }
+ }
+}
