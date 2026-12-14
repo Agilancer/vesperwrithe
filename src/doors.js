@@ -19,7 +19,7 @@
 // filtered or blended, at one texel to one world pixel; the light is chosen per face from three baked bands by how
 // far the leaf has turned, so a turning door steps through its bands and never leaves the palette.
 import { G } from './state.js';
-import { ART } from './assets.js';
+import { ART, tinted } from './assets.js';
 import { sfx } from './audio.js';
 import { held } from './input.js';
 import { spawnFx } from './fx.js';
@@ -151,9 +151,11 @@ export function drawDoors(ctx, cx, cy) {
   }
 }
 // The door at rest, a plain 2D picture. Shut: its edge, standing in the doorway. Open: its face, flat beside it.
+const reds = new WeakMap();
 function still(ctx, l, cx, cy, open) {
   if (open) ctx.drawImage(pic(`${l.key}_face_2`, l.dir < 0), (l.dir > 0 ? l.hinge : l.hinge - l.D) - cx, l.top - cy);
   else ctx.drawImage(pic(`${l.key}_edge_2`, l.dir < 0), (l.dir > 0 ? l.hinge : l.hinge - l.T) - cx, l.top - cy);
+  if (G.scen && G.scen.glow > 0 && !open) { const im = pic(`${l.key}_edge_2`, l.dir < 0); let rc = reds.get(im); if (!rc) { rc = tinted(im, '#d8283a'); reds.set(im, rc); } ctx.globalAlpha = G.scen.glow * (0.5 + 0.12 * ((G.tick >> 3) & 1)); ctx.drawImage(rc, (l.dir > 0 ? l.hinge : l.hinge - l.T) - cx, l.top - cy); ctx.globalAlpha = 1; }   // a scenario's lock: the shut door glows red
 }
 // A post and a head for the leaf to hang on, where the room's own art has none (leaf.frame): it stands on the far side
 // of the hinge from the leaf, its head reaching over the shut door.

@@ -33,6 +33,7 @@ function dimmed(ref, area, t) {
   c = canvasOf(im.width, im.height); const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = t; x.fillStyle = INK; x.fillRect(0, 0, c.width, c.height);
   return (L.dim[key] = c);
 }
+export const kitPic = dimmed;   // tools/overview.mjs
 // every piece a room is painted from
 function refsOf(r) {
   const s = r.skin || {}, o = [];
@@ -60,7 +61,7 @@ export function composeKit(r, canvasFor) {
   const S = (x, y) => { if (x < 0 || x >= W) return true; if (y < 0) return r.g[x] === T.SOLID; if (y >= H) return true; const i = y * W + x, m = r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
   const slope = (x, y) => x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN), Sx = (x, y) => S(x, y) || slope(x, y);
   const sk = r.skin || {}, depth = sk.depth ?? 2;
-  const fillIm = sk.fill && pic('surfaces/' + sk.fill, area), floorIm = sk.floor && pic('surfaces/' + sk.floor, area), ceilIm = sk.ceil && pic('surfaces/' + sk.ceil, area);
+  const fillIm = sk.fill && dimmed('surfaces/' + sk.fill, area, sk.fillDim || 0), floorIm = sk.floor && pic('surfaces/' + sk.floor, area), ceilIm = sk.ceil && pic('surfaces/' + sk.ceil, area);
   const props = (r.props || []).map((p) => ({ ...p, m: meta(p.ref, area), im: p.dim ? dimmed(p.ref, area, p.dim) : pic(p.ref, area) })).filter((p) => p.m && p.im);
   const box = (p) => { const a = p.m.anchor || [p.m.w >> 1, p.m.h], x0 = Math.round(p.x - (p.flip ? p.m.w - a[0] : a[0])), y0 = Math.round(p.at === 'top' ? p.y : p.y - a[1]); return [x0, y0]; };
   for (const p of props) { const [x0, y0] = box(p); for (const [fx, fy] of p.m.flames || []) out.lights.push({ x: x0 + (p.flip ? p.m.w - 1 - fx : fx), y: y0 + fy - 12 }); }
@@ -143,7 +144,7 @@ export function kit(r) {
     air: (x0, y0, x1, y1) => (r.air(x0, y0, x1, y1), K), solid: (x0, y0, x1, y1) => (r.solid(x0, y0, x1, y1), K),
     plat: (x0, x1, y, kind) => { for (let x = x0; x <= x1; x++) if (r.g[y * r.w + x] === T.AIR) r.set(x, y, T.PLAT); if (kind) { let a = x0; while (a > 0 && r.g[y * r.w + a - 1] === T.PLAT) a--; r.pl[a + ',' + y] = kind; } return K; },
     up: (x, y, n, floor) => (r.up(x, y, n, floor), K), down: (x, y, n, floor) => (r.down(x, y, n, floor), K),
-    skin: (fill, floor, ceil, depth) => { r.skin = { fill, floor, ceil, depth }; return K; },
+    skin: (fill, floor, ceil, depth, fillDim) => { r.skin = { fill, floor, ceil, depth, fillDim }; return K; },
     wall: (k, x0 = 0, y0 = 0, x1 = r.w - 1, y1 = r.h - 1, dim) => (r.walls.push({ k, x0, y0, x1, y1, dim }), K),
     band: (k, x0, x1, y, o = {}) => (r.bands.push({ k, x0, x1, y, ...o }), K),
     par: (k, p, y, o = {}) => (r.par.push({ k, p, y, ...o }), K),

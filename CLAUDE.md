@@ -30,3 +30,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - The hero is Straker ("Lord Straker" where it reads naturally; Jamie is a townsman of Bellmourn): a small man bun
   at the back of the crown, buzzed undercut, dark-brown hair, stubble, a man's build (square shoulders, a flat chest,
   a coat that falls straight), a slim purple scarf at the neck. Keep him that way.
+- **Areas are being rebuilt by hand, in the order he meets them** (`docs/LEVEL_DESIGN.md` has the rules; the Marble
+  Cloister, `src/areas/cloister.js`, is the worked example). A designed area registers in `src/areas/index.js`; its rooms
+  are laid out with `kit(r)` and painted from the area's own library (`assets/<area>/`, `src/areakit.js`), parallax
+  behind. Look at a whole room with `node tools/overview.mjs <room id> <out.png>`; `node tools/check_castle.mjs` must
+  report 0 rooms with a way he cannot reach.
+- **Foes stand in fixed places** (`makeSlots` in `src/enemies.js`): held still off screen, back only when the room is
+  entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
+- **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
+  to do. `ambush`, `vigil`, `snuff`.

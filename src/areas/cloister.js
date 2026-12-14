@@ -25,7 +25,7 @@ const ROOM = {
   // The Cloister Walk: the way in from the hall's gallery. A vaulted walk whose middle bays have fallen in, open to the
   // moon. One squire holds the rubble: the area's first foe, met alone, with room to read him.
   cloister_0(r, K) {
-    K.skin('mossy_weeps', 'wet_slabs', 'ribbed_vault_bay');
+    K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 4, 44, 22).air(45, 0, 75, 22).air(76, 4, 118, 22);
     K.solid(45, 0, 46, 5).solid(74, 0, 75, 3);                       // the broken ends of the vault
     K.up(47, 22, 2, 22).solid(49, 21, 57, 22).down(58, 21, 2, 22);   // the mound of the fall
@@ -43,7 +43,7 @@ const ROOM = {
   // The Fountain House: the cloister's hub. The lavatorium fountain under its vault, a terrace to the east with the
   // vice up to the chapter house, a cistern trap down to the stair foot. A stone cherub drifts over the water, alone.
   cloister_1(r, K) {
-    K.skin('carrara_ashlar', 'wet_slabs', 'star_lozenge_vault');
+    K.skin('mossy_weeps', 'wet_slabs', 'star_lozenge_vault');
     K.air(1, 2, 78, 22).solid(1, 2, 10, 7).solid(44, 2, 49, 6);
     K.up(44, 22, 6, 22).solid(50, 17, 78, 22);
     vice(K, 57, 17); trap(r, 17);
@@ -58,7 +58,7 @@ const ROOM = {
   // The Tomb Walk: the low road back to the hall's sealed door. Two low passages and, between them, a burial vault with a
   // knight's tomb on its dais. A ward burns on its candles the first time through; a bowman holds the far passage.
   cloister_2(r, K) {
-    K.skin('belgian_black', 'herringbone_brick');
+    K.skin('mossy_weeps', 'herringbone_brick', null, 2, 0.4);
     K.air(1, 12, 40, 22).air(41, 2, 84, 22).air(85, 12, 118, 22).air(85, 6, 94, 10);
     K.up(50, 22, 2, 22).solid(52, 21, 68, 22).down(69, 21, 2, 22);
     K.plat(42, 46, 18, 'tomb_loculi').plat(42, 45, 14, 'votive_niches').plat(48, 51, 10, 'plinth_bell').plat(56, 59, 9, 'censer_beam').plat(64, 67, 9, 'censer_beam').plat(72, 75, 10, 'censer_beam').plat(79, 83, 10, 'plinth_bell');
@@ -74,10 +74,10 @@ const ROOM = {
   // The Stair Foot: he drops in from the fountain house onto a gallery of saints; an open stair comes down to the floor,
   // where the well shaft's trap is. Under the gallery runs the way to the tomb walk.
   cloister_3(r, K) {
-    K.skin('carrara_ashlar', 'wet_slabs', 'ribbed_vault_bay');
+    K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 78, 22).solid(1, 10, 30, 11).down(31, 10, 13).solid(66, 2, 78, 12);
     K.plat(19, 22, 6, 'stepped_cyma').plat(17, 18, 2, 'ringed_threshold'); trap(r, 57);
-    K.wall('carrara_ashlar', 0, 0, 79, 24).wall('belgian_black', 1, 12, 30, 24, 0.62).band('niche_statues', 1, 30, 10, { dim: 0.4 }).band('lily_frieze', 31, 78, 23, { dim: 0.46 });
+    K.wall('carrara_ashlar', 0, 0, 79, 24).wall('mossy_weeps', 1, 12, 30, 24, 0.74).band('niche_statues', 1, 30, 10, { dim: 0.4 }).band('lily_frieze', 31, 78, 23, { dim: 0.46 });
     K.prop('extras/newel', 31, 10).prop('extras/newel', 44.5, 23).prop('extras/col_cluster', 30, 23).prop('extras/col_cluster', 14, 23).prop('large/niche_statue', 72, 23)
       .prop('garden_bench', 50, 23).prop('sleeping_hound', 8, 10).prop('urn_pedestal', 26, 10).prop('extras/torch_pitch', 6, 19).prop('extras/torch_pitch', 22, 19).prop('extras/skirting', 54, 23);
     K.hang('hang_lantern', 40, 2).hang('hang_lantern', 60, 2);
@@ -111,7 +111,7 @@ const ROOM = {
   // The Bell Stair: the cloister's spine. Five open flights switch back up three storeys of the campanile, bats crossing
   // the flights; the mason's tower opens off the second landing, the leads off the top.
   cloister_6(r, K) {
-    K.skin('carrara_ashlar', 'wet_slabs', 'ribbed_vault_bay');
+    K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 38, 72);
     K.solid(1, 61, 12, 62).down(13, 61, 12).up(3, 60, 13).solid(16, 48, 38, 49);
     K.up(18, 47, 12).solid(30, 36, 38, 37).down(25, 23, 13).solid(1, 23, 24, 24);
@@ -144,7 +144,7 @@ const ROOM = {
   },
   // The Mason's Tower: a turret under repair, climbed by the masons' scaffold decks with bats across the jumps.
   cloister_8(r, K) {
-    K.skin('rubble_ashlar_ruin', 'wet_slabs');
+    K.skin('mossy_weeps', 'wet_slabs');
     K.air(1, 2, 38, 47).solid(24, 23, 38, 24).solid(1, 2, 6, 14).solid(33, 26, 38, 40);
     const S = 'mason_scaffold';
     K.plat(4, 11, 45, S).plat(14, 21, 41, S).plat(24, 31, 37, S).plat(13, 20, 34, S).plat(4, 11, 30, S).plat(13, 19, 27, S);
@@ -171,7 +171,7 @@ const ROOM = {
   // The Long Gallery: the longest room of the cloister, statues in their niches the whole way, the road to the chapel.
   // Marble busts roll its length; a balcony in the middle holds a bowman and a chest.
   cloister_a(r, K) {
-    K.skin('carrara_ashlar', 'petals_hex_flags', 'ribbed_vault_bay');
+    K.skin('mossy_weeps', 'petals_hex_flags', 'ribbed_vault_bay');
     K.air(1, 2, 198, 22);
     for (const x of [78, 118, 158]) K.solid(x, 2, x + 3, 8);
     K.solid(1, 2, 8, 6).solid(190, 2, 198, 9);
@@ -192,7 +192,7 @@ const ROOM = {
     K.air(1, 0, 78, 22);
     K.up(28, 22, 8, 22).solid(36, 15, 39, 22).down(40, 15, 8, 22);
     K.solid(66, 19, 72, 22).plat(8, 12, 19, 'pantile_eaves').plat(48, 52, 18, 'pantile_eaves').plat(73, 77, 15, 'hopper_downspout');
-    trap(r, 17, 'lead_glass_deck'); trap(r, 57, 'lead_glass_deck');
+    trap(r, 17); trap(r, 57);
     K.par('moon_clouds', 0.02, 150, { drift: 0.012 }).par('cupola_domes', 0.06, 70, { dim: 0.1 }).par('parapet_statues', 0.2, 28, { ground: '#0d0b18' }).par('chapel_buttress', 0.5, 2, { dim: 0.45 });
     K.wall('rubble_ashlar_ruin', 64, 12, 79, 24, 0.62);
     K.prop('bgobj/bell_gable', 38, 15, { dim: 0.1 }).prop('bgobj/dovecote', 69, 19, { dim: 0.1 }).prop('extras/balustrade_post', 2, 23).prop('extras/balustrade_post', 26, 23, { flip: true }).prop('cistern', 44, 23)
@@ -222,7 +222,7 @@ const ROOM = {
   // The Chapter House: the great hall of the cloister, two storeys under a rose window. Stone tiers of seats climb the
   // west wall, a gallery the east. The chapter bell tolls a vigil the first time he stands in it.
   cloister_d(r, K) {
-    K.skin('carrara_ashlar', 'compass_rose_inlay', 'star_lozenge_vault');
+    K.skin('mossy_weeps', 'stair_bronze_nosing', 'star_lozenge_vault', 1);
     K.air(1, 2, 78, 47);
     K.solid(1, 36, 8, 47).solid(9, 40, 14, 47).solid(15, 44, 20, 47);
     K.up(46, 47, 12).solid(58, 36, 78, 37).solid(1, 24, 20, 25).plat(22, 26, 32, 'acanthus_corbels').plat(22, 26, 28, 'acanthus_corbels');
@@ -241,7 +241,7 @@ const ROOM = {
   // The Campanile: the bell tower proper. Two open flights to the bell chamber's floor, then the timber frames of the
   // bells themselves up to the wayring and the vault.
   cloister_e(r, K) {
-    K.skin('carrara_ashlar', 'wet_slabs', 'ruined_rafters');
+    K.skin('mossy_weeps', 'stair_bronze_nosing', 'ruined_rafters', 1);
     K.air(1, 2, 38, 72);
     K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);
     const B = 'beam_ends_lilies';
@@ -257,7 +257,7 @@ const ROOM = {
   // The Warden's Stair: the way up to him. Nothing lives here: a broken stair past the mourning statues, the font to the
   // east of the landing, and far below, for one who comes back able, the spirit gate.
   cloister_f(r, K) {
-    K.skin('carrara_ashlar', 'basketweave_inlay', 'ribbed_vault_bay');
+    K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 38, 72);
     K.solid(1, 48, 14, 49).solid(25, 48, 38, 49).up(6, 47, 10).plat(16, 19, 38, 'stepped_cyma').plat(18, 21, 34, 'fallen_shaft').up(22, 33, 11).solid(33, 23, 38, 24);
     K.down(14, 60, 13).plat(9, 13, 60, 'stepped_cyma').plat(16, 19, 56, 'fallen_shaft').plat(16, 19, 52, 'stepped_cyma');
@@ -282,11 +282,11 @@ const ROOM = {
 // the small rooms the castle's plan fills itself (the font, the wayring, a relic's cell, a secret, the Warden's arena): its own
 // layout, in the cloister's stone
 const DRESS = {
-  save: (K) => K.skin('carrara_ashlar', 'compass_rose_inlay', 'star_lozenge_vault').wall('serpentine_net', 0, 0, 39, 24, 0.62).band('apse_arcade', 1, 38, 23, { dim: 0.44 }).prop('lily_vase', 6, 23).prop('lily_vase', 33, 23, { flip: true }),
-  warp: (K) => K.skin('belgian_black', 'basketweave_inlay', 'star_lozenge_vault').wall('belgian_black', 0, 0, 39, 24, 0.62).band('quatrefoil_screen', 1, 38, 23, { dim: 0.4 }),
-  relic: (K) => K.skin('carrara_ashlar', 'bell_medallion_floor', 'ribbed_vault_bay').wall('giallo_slabs', 0, 0, 39, 24, 0.62).band('lunette_frescoes', 1, 38, 23, { dim: 0.4 }).prop('extras/col_spiral', 8, 23).prop('extras/col_spiral', 31, 23),
+  save: (K) => K.skin('mossy_weeps', 'stair_bronze_nosing', 'star_lozenge_vault', 1).wall('serpentine_net', 0, 0, 39, 24, 0.62).band('apse_arcade', 1, 38, 23, { dim: 0.44 }).prop('lily_vase', 6, 23).prop('lily_vase', 33, 23, { flip: true }),
+  warp: (K) => K.skin('mossy_weeps', 'basketweave_inlay', 'star_lozenge_vault', 1, 0.4).wall('belgian_black', 0, 0, 39, 24, 0.62).band('quatrefoil_screen', 1, 38, 23, { dim: 0.4 }),
+  relic: (K) => K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1).wall('giallo_slabs', 0, 0, 39, 24, 0.62).band('lunette_frescoes', 1, 38, 23, { dim: 0.4 }).prop('extras/col_spiral', 8, 23).prop('extras/col_spiral', 31, 23),
   secret: (K) => K.skin('rubble_ashlar_ruin', 'cracked_mosaic').wall('cracked_ivied_marble', 0, 0, 39, 24, 0.62).prop('extras/web_corner', 3, 6).prop('marble_hand', 30, 23).prop('extras/col_broken_ivy', 9, 23),
-  boss: (K) => K.skin('carrara_ashlar', 'wet_slabs', 'ribbed_vault_bay').wall('carrara_ashlar', 0, 0, K.W - 1, K.H - 1, 0.62),
+  boss: (K) => K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1).wall('carrara_ashlar', 0, 0, K.W - 1, K.H - 1, 0.62),
 };
 
 export function buildCloister(r) {
