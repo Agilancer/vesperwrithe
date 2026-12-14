@@ -22,3 +22,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [undercroft](../assets/collections/undercroft/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Braced timber shelves support the upper casks. |
 | [chapel](../assets/collections/chapel/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Bell yokes and clappers hang within narrow belfries. |
 | [stacks](../assets/collections/stacks/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Books vary in height behind diagonal ladder rails. |
+| [lab](../assets/collections/lab/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Clamps connect the retorts to their stands and bent tubes. |
