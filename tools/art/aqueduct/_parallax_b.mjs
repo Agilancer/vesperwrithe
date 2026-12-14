@@ -45,11 +45,13 @@ export function bridgePiers() {
   for (let x = 0; x < W; x++) for (let y = 150; y < wl; y++) T.px(x, y, at(E.sky, 1));
   water(T, 150, wl, { seed: 12, tone: 0.4 }); reflect(T, 150, wl, { dark: 1.5 });
   const bg = clone(T);
-  // near span: a thick arch-ring bridge; the sky and the far arcade show through between big arches
-  fillAll(T, 0, wl, (x, y) => at(St, 3));
+  // near span: tall lancet arches on stout piers, each pier with a pointed cutwater buttress rising from the water to the springing
   ashlar(T, 0, 0, W, wl, 3.0, { bw: 32, bh: 12, seed: 21 });
-  for (let k = 0; k < 4; k++) { const cx = 64 + k * 128; archHole(T, cx, 104, 52, wl, (x, y) => bg.get(x, y), { t: 12, b: 3.6, n: 11, key: true }); }
-  coping(T, 0, 10); moss(T, 0, 10, W, wl, { th: 0.72, seed: 5 }); lime(T, 0, 20, W, wl, { th: 0.84 }); tide(T, 0, W, wl - 14, wl);
+  for (let k = 0; k < 4; k++) { const cx = 64 + k * 128; archHole(T, cx, 126, 40, wl, (x, y) => bg.get(x, y), { t: 11, b: 3.7, n: 13, key: true, pointed: true, rise: 100 }); }
+  coping(T, 0, 10); moss(T, 0, 10, W, wl, { th: 0.74, seed: 5 }); lime(T, 0, 20, W, wl, { th: 0.86 }); 
+  // cutwaters: a two-faced prism on the pier centre line (dark west face, lit east face), capped by a sloped roof of ashlar
+  for (let k = 0; k < 4; k++) { const px = k * 128 + 132; for (let y = 84; y < wl; y++) { const top = y < 108, hw = top ? Math.round((y - 84) / 24 * 8) : 8; for (let x = px - hw; x < px + hw; x++) T.px(x, y, at(St, 3.4 + (x >= px ? 1.5 : -1.1) + ((y - 84) % 12 === 11 ? -1.2 : 0) + (x === px ? 0.5 : 0))); } for (let x = px - 8; x < px + 8; x++) T.px(x, 108, at(St, 5)); }
+  tide(T, 0, W, wl - 14, wl);
   quay(T, wl, H - wl); pool(T, 420, 90, 70, 60, 2); return T; }
 
 // 10: a drowned gallery: the water is up past the springers, the piers go on under it into weed and silt
