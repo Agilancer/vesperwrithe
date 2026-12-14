@@ -15,7 +15,7 @@ export const rnd = (a, b, s = 0) => hash(a, b, s);
 
 // value noise that wraps in x (cell size s divides 512)
 export function vn(x, y, s, seed = 1) {
-  const gx = Math.floor(x / s), gy = Math.floor(y / s), fx = (x / s) - gx, fy = (y / s) - gy, n = Math.round(W / s);
+  const n = Math.max(1, Math.round(W / s)), sx = W / n, xx = ((x % W) + W) % W, gx = Math.floor(xx / sx), gy = Math.floor(y / s), fx = (xx / sx) - gx, fy = (y / s) - gy;
   const h = (i, j) => hash(((i % n) + n) % n, j, seed), sm = (t) => t * t * (3 - 2 * t);
   const a = h(gx, gy), b = h(gx + 1, gy), c = h(gx, gy + 1), d = h(gx + 1, gy + 1), u = sm(fx), v = sm(fy);
   return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;

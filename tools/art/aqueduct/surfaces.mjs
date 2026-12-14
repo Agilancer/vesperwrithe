@@ -2,5 +2,7 @@
 import { settle } from './_surfaces_kit.mjs';
 import { PART_A } from './_surfaces_a.mjs';
 import { PART_B } from './_surfaces_b.mjs';
-const roll = (i) => ({ ...i, paint() { return settle(i.paint()); } });
-export const ITEMS = [...PART_A, ...PART_B].map(roll);
+import { PART_C } from './_surfaces_c.mjs';
+import { CEIL, STAIRS } from './_surfaces_d.mjs';
+const roll = (i) => ({ ...i, paint() { return i.noRoll ? i.paint() : settle(i.paint()); } });
+export const ITEMS = [...PART_A, ...PART_B, ...PART_C, ...CEIL, ...STAIRS].map(roll);

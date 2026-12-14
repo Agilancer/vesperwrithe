@@ -48,10 +48,10 @@ const limeCrust = (img) => {
 const rustStreak = (img) => {
   for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { const u = (x - 2.5) / 3, v = (y - 2) / 2.5; if (u * u + v * v <= 1) img.px(x + 2, y, u > 0 && v < 0.2 ? IR[5] : u < -0.4 ? IR[3] : IR[4]); }
   img.px(6, 1, IR[3]); img.px(3, 3, IR[2]);
-  blob(img, 5, 5, 4.5, 2, 4, (x, y, d) => img.px(x, y, d > 0.6 ? RS[0] : RS[1]), 0.3);
-  runV(img, 4, 6, 26, 2, (j, i, len) => (j > len - 5 ? (i ? 0 : RS[0]) : i === 1 ? RS[2] : RS[1]), 1, 3);
+  blob(img, 5, 5, 4.5, 2, 4, (x, y, d) => img.px(x, y, RS[0]), 0.3);
+  runV(img, 4, 6, 26, 2, (j, i, len) => (j > len - 5 ? (i ? 0 : RS[0]) : i === 1 ? RS[1] : RS[0]), 1, 3);
   runV(img, 7, 6, 14, 1, (j) => (j % 6 < 4 ? RS[0] : 0), 0, 5);
-  img.px(5, 32, RS[1]); img.px(5, 33, RS[0]); };
+  img.px(5, 32, RS[0]); };
 const barnacles = (img) => {
   for (let x = 0; x < 24; x++) { const t = 11 + Math.round(hash(x >> 1, 6) * 1); for (let y = t; y < 14; y++) img.px(x, y, y === t ? ST[3] : ST[2]); }
   const pts = []; for (let k = 0; k < 26; k++) pts.push([1 + Math.floor(hash(k, 1, 4) * 19), 3 + Math.floor(hash(k, 2, 4) * 8), 3 + Math.floor(hash(k, 3, 4) * 2)]);

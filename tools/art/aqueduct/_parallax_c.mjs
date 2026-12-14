@@ -125,7 +125,7 @@ export function inletGrille() {
     for (let x = x0 + 3; x < x1 - 2; x += 6) for (let y = y0 - 2; y < y1; y++) { T.px(x, y, at(Ir, 2.6)); T.px(x + 1, y, at(Ir, 4)); }
     for (let x = x0 + 3; x < x1 - 2; x += 6) { T.px(x, y0 - 4, at(Ir, 3)); T.px(x + 1, y0 - 4, at(Ir, 4.6)); T.px(x + 1, y0 - 5, at(Ir, 5)); }
     for (const y of [y0 + 10, y0 + 56, y1 - 14]) band(T, x0, y, x1, y + 4, Ir, 2.6);
-    rust(T, x0, y0, x1, y1, 0.72, k + 4);
+    rust(T, x0, y0, x1, y1, 0.84, k + 4);
     // flood wrack caught on the bars: a branch and a rag of weed on bays 1 and 3
     if (k % 2 === 1) { lineT(T, x0 + 2, y1 - 24, x1 - 8, y1 - 40, 3, E.bark, 3, { grain: 1 }); lineT(T, x0 + 30, y1 - 31, x0 + 46, y1 - 52, 2, E.bark, 3.4); for (let j = 0; j < 22; j++) for (let i = 0; i < 12 - (j > 14 ? j - 14 : 0); i++) if (hash(i, j, k + 3) < 0.7) T.px(x0 + 44 + i, y1 - 44 + j, at(Lf, 0.8 + (i > 6 ? 1.2 : 0.3))); }
     // water over the sill: the river pours through the lowest gap as a thread each side
