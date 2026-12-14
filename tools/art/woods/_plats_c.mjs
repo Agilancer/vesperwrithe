@@ -31,8 +31,8 @@ export function partC() {
   // 24. a canvas tent's ridge: the ridge pole with the cloth over it in vertical folds, a toggle and a guy loop at every tile edge
   K.push(mk('tent_ridge', 'Poachers\' tent: ridge pole and hanging canvas folds', 24, OL, (img, n, W, T) => {
     cylBand(img, 0, W, 0, 5, WD, 2.2, { seed: 4, fur: 0.3, hi: null });
-    for (let x = 0; x < W; x++) for (let j = 5; j < 24; j++) { const f = (x + 3) % 8; let tn = f < 1 ? 0.8 : f < 3 ? 2.2 : f < 6 ? 3.6 : f < 7 ? 4.6 : 3; if (j < 7) tn -= 0.6; img.px(x, j, idx(ST, tn)); }
-    for (let x = 0; x < W; x++) { const f = (x + 3) % 8; for (let j = 5; j < 24; j++) if (f >= 3 && f < 6) { const lit = f === 5 ? 1 : 0; img.px(x, j, idx(WX, 0 - (j > 18 ? 0.6 : 0) + (lit ? 0.5 : -0.3) - (j < 7 ? 0.6 : 0))); } }
+    for (let x = 0; x < W; x++) for (let j = 5; j < 24; j++) { const f = (x + 3) % 8; let tn = f < 1 ? 2.2 : f < 3 ? 3 : f < 6 ? 4 : f < 7 ? 5 : 3.4; if (j < 7) tn -= 0.6; img.px(x, j, idx(ST, tn)); }
+    for (let x = 0; x < W; x++) { const f = (x + 3) % 8; for (let j = 5; j < 21; j++) if (f === 5 && j > 6) img.px(x, j, idx(WX, 0)); }
     for (let x = 0; x < W; x++) { img.px(x, 21, idx(ST, 1.6)); img.px(x, 22, idx(ST, 2.4)); img.px(x, 23, idx(LF, 0.6)); }
     T((x0, role, t) => { for (let j = 3; j < 9; j++) { img.px(x0 + 14, j, idx(WD, j === 3 ? 3.6 : 2.2)); img.px(x0 + 15, j, idx(WD, 1.4)); } rc(img, x0 + 13, 9, 3, 2, idx(WD, 2.6)); for (let j = 11; j < 20; j++) img.px(x0 + 14, j, idx(WD, 1.6 + (j % 4 < 2 ? 0.7 : 0))); rc(img, x0 + 13, 20, 3, 2, (i, j) => idx(WD, j === 0 ? 3.4 : 1.6)); });
   }));
@@ -47,8 +47,8 @@ export function partC() {
   }));
   // 26. a pallet of sacks: tied sacks lying side by side, the pallet boards and two log blocks under them
   K.push(mk('sacks_on_pallet', 'Tied sacks on a pallet over log blocks', 28, OL, (img, n, W, T) => {
-    T((x0, role, t) => { for (let lx = 0; lx < 16; lx++) for (let j = 0; j < 12; j++) { const e = Math.min(lx, 15 - lx), r = j < 2 ? 1 : j > 9 ? 1 : 0; if (j > 0 && ((e < 1 && (j < 2 || j > 9)) || (e < 2 && j > 10))) continue; let tn = 0.5 + (j < 3 ? 0.7 : 0) - (j > 8 ? 0.7 : 0) + (lx > 10 ? 0.3 : 0) - (lx < 2 ? 0.4 : 0) + (hash((lx + t * 16) >> 1, (j + (lx >> 2) * 2) >> 1, 7) < 0.14 ? -0.5 : 0); img.px(x0 + lx, j, tn > 1.2 ? idx(WX, 1) : idx(WX, tn)); }
-      for (let j = 1; j < 11; j++) { img.px(x0 + 13, j, idx(WX, -0.8)); img.px(x0 + 14, j, idx(WX, 0.6 + (j < 4 ? 0.5 : 0))); } for (let i = 0; i < 3; i++) img.px(x0 + 12 + i, 5, idx(WD, 2.2));
+    T((x0, role, t) => { for (let lx = 0; lx < 16; lx++) for (let j = 0; j < 12; j++) { const e = Math.min(lx, 15 - lx), r = j < 2 ? 1 : j > 9 ? 1 : 0; if (j > 0 && ((e < 1 && (j < 2 || j > 9)) || (e < 2 && j > 10))) continue; let tn = 0.4 + (j < 3 ? 0.4 : 0) - (j > 8 ? 0.8 : 0) + (lx > 10 ? 0.2 : 0) - (lx < 2 ? 0.5 : 0) + (hash((lx + t * 16) >> 1, (j + (lx >> 2) * 2) >> 1, 7) < 0.14 ? -0.7 : 0); img.px(x0 + lx, j, tn > 0.2 ? idx(WX, 0) : idx(EA, 4.2 + tn * 1.5)); }
+      for (let j = 1; j < 11; j++) { img.px(x0 + 13, j, idx(EA, 3)); img.px(x0 + 14, j, j < 4 ? idx(WX, 0) : idx(EA, 4.4)); } for (let i = 0; i < 3; i++) img.px(x0 + 12 + i, 5, idx(WD, 2.2));
       for (let lx = 0; lx < 16; lx++) { img.px(x0 + lx, 12, idx(WD, 3.2)); img.px(x0 + lx, 13, idx(WD, 2.4)); img.px(x0 + lx, 14, idx(WD, 1.4)); }
       if (role === 'w' || role === 'e' || role === 's') for (const bx of role === 's' ? [1, 9] : role === 'w' ? [1] : [8]) for (let j = 15; j < 28; j++) for (let i = 0; i < 7; i++) { const e = Math.min(i, 6 - i); if (e === 0 && j > 24) continue; img.px(x0 + bx + i, j, idx(BK, j === 15 ? 3.5 : 2.4 + (i > 3 ? 0.6 : -0.4) - (j > 24 ? 0.8 : 0) + (hash(i, j >> 1, 2) < 0.2 ? -0.5 : 0))); } });
   }));
@@ -84,7 +84,7 @@ export function partC() {
     cylBand(img, 0, W, 7, 7, WD, 2.2, { seed: 7, fur: 0.4, hi: null });
     T((x0, role, t) => { const ux = x0 + 5; postI(img, ux, 14, 33, 6, BK, 2.7, { grain: true, seed: t + 2 }); for (let j = 33; j < 36; j++) for (let i = -2; i < 9; i++) img.px(ux + i, j, idx(EA, j === 33 ? 2.2 : 1.1));
       wrapBand(img, ux - 1, 6, 8, 5, WD, 2.9); wrapBand(img, ux - 1, 20, 8, 3, WD, 2.9);
-      tubeI(img, ux + 6, 14, x0 + 15, 30, 3, WD, 2.0, { k: 2, cap: false, minY: 14 }); });
+      if (role === 'w' || role === 'c' || role === 's') tubeI(img, ux + 6, 14, x0 + 15, 30, 3, WD, 2.0, { k: 2, cap: false, minY: 14 }); });
   }));
   return K;
 }
