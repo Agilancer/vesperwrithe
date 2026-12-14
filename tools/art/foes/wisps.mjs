@@ -16,10 +16,19 @@ const EC = D.ecto, GH = D.ghost, GV = D.ghostV, HEMP = D.hemp, LEAF = BE.leaf, T
 function wispDraw(k, p) {
   const c = [0, -10 + (p.y || 0)], s = p.s ?? 1, f = p.f || 0;
   k.part(() => {
-    k.glow(c, 9 * s, EC[2], 0.35 * s);
-    for (let j = 0; j < 3; j++) { const a = -100 - j * 18 + Math.sin(f * 1.7 + j) * 12 - (p.lean || 0), b = add(c, [-1 + j, 1]), l = (7 + j * 2) * s; k.tube([b, add(b, ray(a), l * 0.5), add(b, ray(a - 10), l)], [4 * s - j * 0.6, 2.4 * s, 0.6], EC, { i: 3, full: true }); }
-    k.ball(c, 3.6 * s, 4.2 * s, EC, { i: 4, hi: true, full: true });
-    k.dot(add(c, [0.5, 0.5]), EC[5], 2, 3);
+    k.glow(c, 13*s, EC[2], .42*s);
+    const q=(x,y)=>add(c,[(x+y*(p.lean||0)*.017)*s,y*s]);
+    for(const side of [-1,1]){
+      const sway=Math.sin(f*1.6+side)*2,short=side===1;
+      k.tube([q(0,5),q(side*6,1),q(side*7,-4),q(side*4+sway,short?-6:-11),q(short?2+sway:-10+sway,short?-5:-14)],
+       [2*s,2.5*s,2*s,1.6*s,.6],EC,{i:3,full:true});
+    }
+    const wind=Math.cos(f*1.4)*2;
+    k.poly([q(-5,1),q(-3,-5),q(0,-8),q(wind-3,-13),q(3,-7),q(5,-1),q(3,3),q(0,6),q(-3,3)],EC,{i:3,full:true});
+    k.ball(c,3.9*s,4*s,EC,{i:1,full:true});
+    k.line(q(-3,-1),q(0,-3),EC[4]);k.line(q(0,-3),q(3,-1),EC[5]);
+    k.tube([q(0,-2),q(0,0),q(0,3)],[s,3*s,s],EC,{i:5,full:true});
+    k.dot(q(0,7+Math.sin(f)),EC[4],1,2);
   });
 }
 // ------------------------------------------------------------------------------------------------ Wood Wraith

@@ -79,7 +79,8 @@ function drawBat(F, p, k) {
     // the body: furred, a lit ruff over the shoulders, the belly a step lighter
     ball(L, cc, k.rx, k.ry, R, { rim: 0.12, pat: (x, y, u, v, kk) => (v < -0.35 && Math.abs(u) < 0.8 && (((x >> 1) + (y >> 1)) & 1) ? 1 : v > 0.1 && Math.abs(u) < 0.45 ? 1 : 0) });
     if (k.sac) { const sc = [cc[0] + 0.5, cc[1] + k.ry * 0.9 + 2], g = p.glow ?? 0.5; ball(L, sc, k.sac + g, k.sac + g * 0.8, P.ember, { bias: 0.15 + g * 0.25 }); }
-    if (k.pups) for (const [px, py] of k.pups) { const q = [cc[0] + px, cc[1] + py]; ball(L, q, 2.6, 3, P.batFur, { bias: 0.1 }); L.px(Math.round(q[0]) + 1, Math.round(q[1]) - 1, k.eye[1]); }
+    if (k.pups) for (const [px, py] of k.pups) { const q = [cc[0] + px, cc[1] + py]; for(const s of [-1,1])seg(L,add(q,[s,-1]),add(q,[3*s,-5]),2.6,1,P.batFur);
+      ball(L, q, 3.2, 3.6, P.batFur, { bias: 0.22 }); L.px(Math.round(q[0]) + 1, Math.round(q[1]) - 1, k.eye[1]); }
   }, { sep: R[0] });
   F.part((L, T) => { const cc = T(c), h = [cc[0] + 1.5 + (p.tilt || 0) * 0.08, cc[1] - k.ry - k.head * 0.35]; (k.face ? k.face(L,h,p) : batHead(L,k,h,p,R)); if (k.mane) { for (let i = -3; i <= 3; i++) { const b = [cc[0] + i * 1.6, cc[1] - k.ry * 0.7]; seg(L, b, add(b, dv(i * 14), 3 + (i & 1)), 2.2, 1, R, { bias: 0.1 }); } } }, { sep: R[0], sepAll: true });
 }
@@ -167,9 +168,30 @@ flitter.anims = {
 };
 
 // the Brood Mother: wide as a door, a shaggy ruff, her young clinging to the belly fur
+// Brood Mother. Fold the ear tips on the downstroke and expose the fangs on release.
+function matron(L,h,p){
+ const R=P.batFur, M=P.vamp, w=p.wing>110?3:0;
+ for(const s of [-1,1]){
+  const a=add(h,[5*s,-3]),b=add(h,[(11+w)*s,-16+w]);
+  tube(L,[a,add(h,[9*s,-8]),b],[8,6,1],R);
+  line(L,a,add(b,[-s,3]),P.pink[3]);
+  for(let i=0;i<3;i++)seg(L,add(h,[s*4,i*3]),add(h,[s*(13-i),i*4+4]),5,1,R,{bias:.18-i*.1});
+ }
+ const face=[
+ '.....3444555443.....','...23455544444432...',
+ '..1234433233323443..','.123322111011122334.',
+ '.122234443134443222.','..1120eeg000gee0211.',
+ '...112000343000211..','...12223pprpp32221..',
+ '....1234r000r4321...','.....12w00000w21....',
+ '......1w0rrr0w1.....',...(p.mouth?['......1w0ppp0w1.....','......110000011.....']:[]),
+ '.......1233321......'];
+ const pal={...R,e:P.ember[3],g:P.ember[5],p:P.pink[3],r:M[2],w:P.claw[3]};
+ face.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.')L.px(Math.round(h[0])+x-10,Math.round(h[1])+y-7,pal[v]);}));
+}
 const broodmother = batKind({
+  face:matron,
   size: [210, 150, 105, 108], cy: 30, rx: 11, ry: 13, head: 7.5, ear: [11, 4, 14], hum: 15, fore: 22, fing: [27, 31, 24], gape: 3.4, armW: 4.4, leg: 6, scallop: 4.2, fan: 28,
-  fur: P.batFur, mem: P.batSkin, mane: true, fangs: true, pups: [[-6, 7], [5, 9], [0, 12]], memBias: -0.04,
+  fur: P.batFur, mem: P.vamp, mane: false, fangs: true, pups: [[-6, 7], [5, 9], [0, 12]], memBias: -0.04,
   base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.2, eye: 1, ears: 0, tilt: 0 },
 });
 broodmother.draw = (F, p, k) => (p.splat ? drawSplat(F, p, k) : drawBat(F, p, p.nopups ? { ...k, pups: null } : k));

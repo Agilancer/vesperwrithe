@@ -62,3 +62,30 @@ Two independent reviewers checked shape and motion. The first review flagged the
 Across nine atlases, 148 clips retained their timing and combat metadata. Of 782 timeline entries, 754 differed in pixels or origin. Repeated drawings and effects can remain identical. The regression command checked 1,736 unaffected frame keys. These are atlas checks and staged animation reviews. A live gameplay pass remains useful.
 
 For future work, capture a real encounter on both light and dark backgrounds and test crowded spawns on a phone. Watch wing clearance under low ceilings, planted feet on slopes and hand position at projectile release. Ask one reviewer to identify each enemy from its silhouette and a second to identify the contact frame without labels. Record failures by kind, clip and tick. Fix the largest silhouette or timing-read issue first, rebake, then rerun both reviews. Stop after three passes and hold any unapproved work for review.
+
+## Road to Phobos · encounters 21–30 · 14 December 2026
+
+Continue the west-to-east route after Root-Gnawer. Exclude relic-gated side trips and already counted kinds. Brood Mother was outside the first batch. She is an ordinary rare air spawn in `src/foes/bats.js` and appears in the seeded woods_7 slots, so she belongs here.
+
+| # | Room / x | Name | Kind | Painter and design |
+|---|---|---|---|---|
+| 21 | woods_5 / 984 | Weir Warden | `weirwarden` | merfolk.mjs · reed crown, brass brow and layered fin collar |
+| 22 | woods_6 / 1032 | Moonhowler | `moonhowler` | lycans.mjs · scarred long muzzle, independently keyed jaw and silver hackles |
+| 23 | woods_7 / 481 | Brood Mother | `broodmother` | bats.mjs · folding ears, crimson membranes and distinct clinging pups |
+| 24 | woods_8 / 666 | Lank Ghast | `lankghast` | ghouls.mjs · hollow skull, exposed ribs and bony shoulder spurs |
+| 25 | woods_8 / 1511 | Will-o'-Wisp | `willowisp` | wisps.mjs · asymmetric flame with a trailing tip driven by lean |
+| 26 | woods_9 / 1306 | Spire Wasp | `wasp` | insects.mjs · paired glass wings, banded abdomen and faceted eye |
+| 27 | phobos_gate / 1629 | Lantern Watchman | `watchman` | soldiery.mjs · lit chamber under the fist and a masked face |
+| 28 | barbican_1 / 265 | Blood-red Halberdier | `redhalberd` | soldiery.mjs · sallet, swept plume and split red mantle |
+| 29 | barbican_1 / 2328 | Wall Archer | `wallarcher` | soldiery.mjs · hood and fletching behind the shoulder |
+| 30 | barbican_7 / 166 | Blood-red Swordsman | `redsword` | soldiery.mjs · ridged steel helm and trailing cloth |
+
+The Warden and Ghast also share `_wildfaces.mjs`. The Phobos changes are restricted to four looks in `dressGate`. Keep the far accessories behind the torso, the collar and head under the near arm and the lantern light tied to the solved far fist. Give the pitched and prone death keys their own horizontal drawings when the gear drops. Check the last solid frame before dissolve. A vertical plume on a fallen body escaped the idle and attack preview.
+
+Round one flagged the guards' death poses, the Watchman's occluded lamp, the short feline muzzle and the Wisp's symmetrical flames. Round two passed both art and motion review after those changes. All seven baseline PNGs matched main byte for byte. The following check covered 69 clips, 338 timeline entries and 1,363 unchanged frame keys. Review was performed on staged atlas playback. Live encounters remain untested.
+
+```sh
+node tools/check_enemy_art.mjs cfe0632dfa8056c91c07f2a375f6d450b827a29e weirwarden moonhowler broodmother lankghast willowisp wasp watchman redhalberd wallarcher redsword
+```
+
+For the next batch continue after the Swordsman in barbican_7. Recheck the room links and any encounter overrides against the current revision before choosing the next kinds.
