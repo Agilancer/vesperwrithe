@@ -1,0 +1,3522 @@
+{
+ "area": "conservatory",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "bud-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "bud-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "bud-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "bud-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "bud-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "bud-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "bud-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "bud-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-dentil-l",
+    "m": "bud-dentil-m",
+    "c": "bud-dentil-c",
+    "a": "bud-dentil-a",
+    "r": "bud-dentil-r",
+    "s": "bud-dentil-s",
+    "l2": "bud-dentil-l2",
+    "r2": "bud-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-truss-l",
+    "m": "bud-truss-m",
+    "c": "bud-truss-c",
+    "a": "bud-truss-a",
+    "r": "bud-truss-r",
+    "s": "bud-truss-s",
+    "l2": "bud-truss-l2",
+    "r2": "bud-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-keystone-l",
+    "m": "bud-keystone-m",
+    "c": "bud-keystone-c",
+    "a": "bud-keystone-a",
+    "r": "bud-keystone-r",
+    "s": "bud-keystone-s",
+    "l2": "bud-keystone-l2",
+    "r2": "bud-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-slatted-l",
+    "m": "bud-slatted-m",
+    "c": "bud-slatted-c",
+    "a": "bud-slatted-a",
+    "r": "bud-slatted-r",
+    "s": "bud-slatted-s",
+    "l2": "bud-slatted-l2",
+    "r2": "bud-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-footbridge-l",
+    "m": "bud-footbridge-m",
+    "c": "bud-footbridge-c",
+    "a": "bud-footbridge-a",
+    "r": "bud-footbridge-r",
+    "s": "bud-footbridge-s",
+    "l2": "bud-footbridge-l2",
+    "r2": "bud-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-scallop-l",
+    "m": "bud-scallop-m",
+    "c": "bud-scallop-c",
+    "a": "bud-scallop-a",
+    "r": "bud-scallop-r",
+    "s": "bud-scallop-s",
+    "l2": "bud-scallop-l2",
+    "r2": "bud-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-staple-l",
+    "m": "bud-staple-m",
+    "c": "bud-staple-c",
+    "a": "bud-staple-a",
+    "r": "bud-staple-r",
+    "s": "bud-staple-s",
+    "l2": "bud-staple-l2",
+    "r2": "bud-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-architrave-l",
+    "m": "bud-architrave-m",
+    "c": "bud-architrave-c",
+    "a": "bud-architrave-a",
+    "r": "bud-architrave-r",
+    "s": "bud-architrave-s",
+    "l2": "bud-architrave-l2",
+    "r2": "bud-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-rail-l",
+    "m": "bud-rail-m",
+    "c": "bud-rail-c",
+    "a": "bud-rail-a",
+    "r": "bud-rail-r",
+    "s": "bud-rail-s",
+    "l2": "bud-rail-l2",
+    "r2": "bud-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-toothless-l",
+    "m": "bud-toothless-m",
+    "c": "bud-toothless-c",
+    "a": "bud-toothless-a",
+    "r": "bud-toothless-r",
+    "s": "bud-toothless-s",
+    "l2": "bud-toothless-l2",
+    "r2": "bud-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-corbel-l",
+    "m": "bud-corbel-m",
+    "c": "bud-corbel-c",
+    "a": "bud-corbel-a",
+    "r": "bud-corbel-r",
+    "s": "bud-corbel-s",
+    "l2": "bud-corbel-l2",
+    "r2": "bud-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "bud-vent-l",
+    "m": "bud-vent-m",
+    "c": "bud-vent-c",
+    "a": "bud-vent-a",
+    "r": "bud-vent-r",
+    "s": "bud-vent-s",
+    "l2": "bud-vent-l2",
+    "r2": "bud-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "bud-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-quarterfoil-l",
+    "m": "bud-quarterfoil-m",
+    "c": "bud-quarterfoil-c",
+    "a": "bud-quarterfoil-a",
+    "r": "bud-quarterfoil-r",
+    "s": "bud-quarterfoil-s",
+    "l2": "bud-quarterfoil-l2",
+    "r2": "bud-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "ledge",
+   "key": "bud-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-dovetail-l",
+    "m": "bud-dovetail-m",
+    "c": "bud-dovetail-c",
+    "a": "bud-dovetail-a",
+    "r": "bud-dovetail-r",
+    "s": "bud-dovetail-s",
+    "l2": "bud-dovetail-l2",
+    "r2": "bud-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "ledge",
+   "key": "bud-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-pendant-l",
+    "m": "bud-pendant-m",
+    "c": "bud-pendant-c",
+    "a": "bud-pendant-a",
+    "r": "bud-pendant-r",
+    "s": "bud-pendant-s",
+    "l2": "bud-pendant-l2",
+    "r2": "bud-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "ledge",
+   "key": "bud-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-coffer-l",
+    "m": "bud-coffer-m",
+    "c": "bud-coffer-c",
+    "a": "bud-coffer-a",
+    "r": "bud-coffer-r",
+    "s": "bud-coffer-s",
+    "l2": "bud-coffer-l2",
+    "r2": "bud-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "ledge",
+   "key": "bud-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-knot-l",
+    "m": "bud-knot-m",
+    "c": "bud-knot-c",
+    "a": "bud-knot-a",
+    "r": "bud-knot-r",
+    "s": "bud-knot-s",
+    "l2": "bud-knot-l2",
+    "r2": "bud-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "ledge",
+   "key": "bud-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-beam-l",
+    "m": "bud-beam-m",
+    "c": "bud-beam-c",
+    "a": "bud-beam-a",
+    "r": "bud-beam-r",
+    "s": "bud-beam-s",
+    "l2": "bud-beam-l2",
+    "r2": "bud-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "ledge",
+   "key": "bud-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-plinth-l",
+    "m": "bud-plinth-m",
+    "c": "bud-plinth-c",
+    "a": "bud-plinth-a",
+    "r": "bud-plinth-r",
+    "s": "bud-plinth-s",
+    "l2": "bud-plinth-l2",
+    "r2": "bud-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "ledge",
+   "key": "bud-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "bud-collar-l",
+    "m": "bud-collar-m",
+    "c": "bud-collar-c",
+    "a": "bud-collar-a",
+    "r": "bud-collar-r",
+    "s": "bud-collar-s",
+    "l2": "bud-collar-l2",
+    "r2": "bud-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "bud-link"
+  },
+  {
+   "group": "background",
+   "key": "bud-belfry",
+   "at": "floor",
+   "w": 224,
+   "h": 302,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "bud-stepped-bays",
+   "at": "floor",
+   "w": 312,
+   "h": 290,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "bud-triple-court",
+   "at": "floor",
+   "w": 345,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "bud-service-gallery",
+   "at": "floor",
+   "w": 280,
+   "h": 278,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "bud-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 286,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "bud-pier",
+   "at": "floor",
+   "w": 114,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-swag",
+   "at": "floor",
+   "w": 105,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-steps",
+   "at": "floor",
+   "w": 101,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-sapling",
+   "at": "floor",
+   "w": 109,
+   "h": 119,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-rag",
+   "at": "ceiling",
+   "w": 46,
+   "h": 60,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-rubble",
+   "at": "floor",
+   "w": 104,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-braces",
+   "at": "floor",
+   "w": 66,
+   "h": 61,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-forks",
+   "at": "floor",
+   "w": 92,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "bud-freight",
+   "at": "floor",
+   "w": 81,
+   "h": 48,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-1",
+   "at": "wall",
+   "w": 17,
+   "h": 53
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-2",
+   "at": "wall",
+   "w": 30,
+   "h": 60
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-3",
+   "at": "wall",
+   "w": 42,
+   "h": 65
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-4",
+   "at": "wall",
+   "w": 24,
+   "h": 68
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-5",
+   "at": "wall",
+   "w": 40,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-6",
+   "at": "wall",
+   "w": 27,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-7",
+   "at": "wall",
+   "w": 34,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-8",
+   "at": "wall",
+   "w": 36,
+   "h": 36
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-9",
+   "at": "wall",
+   "w": 25,
+   "h": 9
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-10",
+   "at": "wall",
+   "w": 29,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-11",
+   "at": "wall",
+   "w": 32,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-12",
+   "at": "wall",
+   "w": 36,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-13",
+   "at": "wall",
+   "w": 23,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-14",
+   "at": "wall",
+   "w": 32,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-15",
+   "at": "wall",
+   "w": 30,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-16",
+   "at": "wall",
+   "w": 34,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-17",
+   "at": "wall",
+   "w": 34,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-18",
+   "at": "wall",
+   "w": 38,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-19",
+   "at": "wall",
+   "w": 40,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-20",
+   "at": "wall",
+   "w": 43,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-21",
+   "at": "wall",
+   "w": 13,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "bud-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "bud-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "bud-column-1",
+   "at": "floor",
+   "w": 36,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "bud-column-2",
+   "at": "floor",
+   "w": 42,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "bud-column-3",
+   "at": "floor",
+   "w": 46,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "bud-column-4",
+   "at": "floor",
+   "w": 48,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "bud-column-5",
+   "at": "floor",
+   "w": 44,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "bud-column-6",
+   "at": "floor",
+   "w": 40,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "bud-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "bud-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "bud-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "bud-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "bud-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 60
+  },
+  {
+   "group": "light",
+   "key": "bud-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "bud-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "bud-underpass-near": {
+    "x": 1420,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-ridge-near": {
+    "x": 0,
+    "y": 303,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-colonnade-near": {
+    "x": 513,
+    "y": 303,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-upperworks-near": {
+    "x": 1026,
+    "y": 303,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-spans-near": {
+    "x": 0,
+    "y": 528,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-clerestory-near": {
+    "x": 513,
+    "y": 528,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rampart-near": {
+    "x": 1026,
+    "y": 528,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-orchard-near": {
+    "x": 0,
+    "y": 753,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-overhang-near": {
+    "x": 513,
+    "y": 753,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-procession-near": {
+    "x": 1026,
+    "y": 753,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-skyline-ruin-near": {
+    "x": 0,
+    "y": 978,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-basket-bond": {
+    "x": 763,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-broken-course": {
+    "x": 892,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-check-inlay": {
+    "x": 1021,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarry-split": {
+    "x": 1150,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-tongue-groove": {
+    "x": 1279,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-hooked-slate": {
+    "x": 1408,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-fan-brick": {
+    "x": 1537,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-square-coffer": {
+    "x": 1666,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-fishbone": {
+    "x": 1795,
+    "y": 978,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rib-vault": {
+    "x": 0,
+    "y": 1203,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-tesserae": {
+    "x": 129,
+    "y": 1203,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-boss-plate": {
+    "x": 258,
+    "y": 1203,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rope-lath": {
+    "x": 387,
+    "y": 1203,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-fluted-facing": {
+    "x": 516,
+    "y": 1203,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-chip-bed": {
+    "x": 645,
+    "y": 1203,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-seal-course": {
+    "x": 774,
+    "y": 1203,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-link": {
+    "x": 194,
+    "y": 1411,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-l": {
+    "x": 606,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-m": {
+    "x": 623,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-c": {
+    "x": 640,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-a": {
+    "x": 657,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-r": {
+    "x": 674,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-s": {
+    "x": 691,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-l2": {
+    "x": 708,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dentil-r2": {
+    "x": 725,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-l": {
+    "x": 742,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-m": {
+    "x": 759,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-c": {
+    "x": 776,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-a": {
+    "x": 793,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-r": {
+    "x": 810,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-s": {
+    "x": 827,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-l2": {
+    "x": 844,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-truss-r2": {
+    "x": 861,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-l": {
+    "x": 878,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-m": {
+    "x": 895,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-c": {
+    "x": 912,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-a": {
+    "x": 929,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-r": {
+    "x": 946,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-s": {
+    "x": 963,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-l2": {
+    "x": 980,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-keystone-r2": {
+    "x": 997,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-l": {
+    "x": 1014,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-m": {
+    "x": 1031,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-c": {
+    "x": 1048,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-a": {
+    "x": 1065,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-r": {
+    "x": 1082,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-s": {
+    "x": 1099,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-l2": {
+    "x": 1116,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-slatted-r2": {
+    "x": 1133,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-l": {
+    "x": 1150,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-m": {
+    "x": 1167,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-c": {
+    "x": 1184,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-a": {
+    "x": 1201,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-r": {
+    "x": 1218,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-s": {
+    "x": 1235,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-l2": {
+    "x": 1252,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-footbridge-r2": {
+    "x": 1269,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-l": {
+    "x": 1286,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-m": {
+    "x": 1303,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-c": {
+    "x": 1320,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-a": {
+    "x": 1337,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-r": {
+    "x": 1354,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-s": {
+    "x": 1371,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-l2": {
+    "x": 1388,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-scallop-r2": {
+    "x": 1405,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-l": {
+    "x": 1422,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-m": {
+    "x": 1439,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-c": {
+    "x": 1456,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-a": {
+    "x": 1473,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-r": {
+    "x": 1490,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-s": {
+    "x": 1507,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-l2": {
+    "x": 1524,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-staple-r2": {
+    "x": 1541,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-l": {
+    "x": 1558,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-m": {
+    "x": 1575,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-c": {
+    "x": 1592,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-a": {
+    "x": 1609,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-r": {
+    "x": 1626,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-s": {
+    "x": 1643,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-l2": {
+    "x": 1660,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-architrave-r2": {
+    "x": 1677,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-l": {
+    "x": 1694,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-m": {
+    "x": 1711,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-c": {
+    "x": 1728,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-a": {
+    "x": 1745,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-r": {
+    "x": 1762,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-s": {
+    "x": 1779,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-l2": {
+    "x": 1796,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-rail-r2": {
+    "x": 1813,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-l": {
+    "x": 1830,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-m": {
+    "x": 1847,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-c": {
+    "x": 1864,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-a": {
+    "x": 1881,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-r": {
+    "x": 1898,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-s": {
+    "x": 1915,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-l2": {
+    "x": 1932,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-toothless-r2": {
+    "x": 1949,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-l": {
+    "x": 1966,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-m": {
+    "x": 1983,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-c": {
+    "x": 2000,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-a": {
+    "x": 2017,
+    "y": 1332,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-r": {
+    "x": 0,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-s": {
+    "x": 17,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-l2": {
+    "x": 34,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-corbel-r2": {
+    "x": 51,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-l": {
+    "x": 68,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-m": {
+    "x": 85,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-c": {
+    "x": 102,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-a": {
+    "x": 119,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-r": {
+    "x": 136,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-s": {
+    "x": 153,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-l2": {
+    "x": 170,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-vent-r2": {
+    "x": 187,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-l": {
+    "x": 204,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-m": {
+    "x": 221,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-c": {
+    "x": 238,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-a": {
+    "x": 255,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-r": {
+    "x": 272,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-s": {
+    "x": 289,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-l2": {
+    "x": 306,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-quarterfoil-r2": {
+    "x": 323,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-l": {
+    "x": 340,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-m": {
+    "x": 357,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-c": {
+    "x": 374,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-a": {
+    "x": 391,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-r": {
+    "x": 408,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-s": {
+    "x": 425,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-l2": {
+    "x": 442,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-dovetail-r2": {
+    "x": 459,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-l": {
+    "x": 476,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-m": {
+    "x": 493,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-c": {
+    "x": 510,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-a": {
+    "x": 527,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-r": {
+    "x": 544,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-s": {
+    "x": 561,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-l2": {
+    "x": 578,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-pendant-r2": {
+    "x": 595,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-l": {
+    "x": 612,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-m": {
+    "x": 629,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-c": {
+    "x": 646,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-a": {
+    "x": 663,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-r": {
+    "x": 680,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-s": {
+    "x": 697,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-l2": {
+    "x": 714,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-coffer-r2": {
+    "x": 731,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-l": {
+    "x": 748,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-m": {
+    "x": 765,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-c": {
+    "x": 782,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-a": {
+    "x": 799,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-r": {
+    "x": 816,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-s": {
+    "x": 833,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-l2": {
+    "x": 850,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-knot-r2": {
+    "x": 867,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-l": {
+    "x": 884,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-m": {
+    "x": 901,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-c": {
+    "x": 918,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-a": {
+    "x": 935,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-r": {
+    "x": 952,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-s": {
+    "x": 969,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-l2": {
+    "x": 986,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-beam-r2": {
+    "x": 1003,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-l": {
+    "x": 1020,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-m": {
+    "x": 1037,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-c": {
+    "x": 1054,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-a": {
+    "x": 1071,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-r": {
+    "x": 1088,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-s": {
+    "x": 1105,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-l2": {
+    "x": 1122,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-plinth-r2": {
+    "x": 1139,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-l": {
+    "x": 1156,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-m": {
+    "x": 1173,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-c": {
+    "x": 1190,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-a": {
+    "x": 1207,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-r": {
+    "x": 1224,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-s": {
+    "x": 1241,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-l2": {
+    "x": 1258,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-collar-r2": {
+    "x": 1275,
+    "y": 1386,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "bud-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 224,
+    "h": 302,
+    "ox": 112,
+    "oy": 302
+   },
+   "bud-stepped-bays": {
+    "x": 225,
+    "y": 0,
+    "w": 312,
+    "h": 290,
+    "ox": 156,
+    "oy": 290
+   },
+   "bud-triple-court": {
+    "x": 793,
+    "y": 0,
+    "w": 345,
+    "h": 282,
+    "ox": 172,
+    "oy": 282
+   },
+   "bud-service-gallery": {
+    "x": 1139,
+    "y": 0,
+    "w": 280,
+    "h": 278,
+    "ox": 140,
+    "oy": 278
+   },
+   "bud-high-seal": {
+    "x": 538,
+    "y": 0,
+    "w": 254,
+    "h": 286,
+    "ox": 127,
+    "oy": 286
+   },
+   "bud-pier": {
+    "x": 599,
+    "y": 978,
+    "w": 114,
+    "h": 144,
+    "ox": 57,
+    "oy": 144
+   },
+   "bud-swag": {
+    "x": 0,
+    "y": 1332,
+    "w": 105,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "bud-steps": {
+    "x": 206,
+    "y": 1332,
+    "w": 101,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "bud-sapling": {
+    "x": 903,
+    "y": 1203,
+    "w": 109,
+    "h": 119,
+    "ox": 54,
+    "oy": 119
+   },
+   "bud-drops": {
+    "x": 1196,
+    "y": 1203,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "bud-rag": {
+    "x": 1815,
+    "y": 1203,
+    "w": 46,
+    "h": 60,
+    "ox": 23,
+    "oy": 0
+   },
+   "bud-rubble": {
+    "x": 376,
+    "y": 1332,
+    "w": 104,
+    "h": 28,
+    "ox": 52,
+    "oy": 28
+   },
+   "bud-braces": {
+    "x": 1748,
+    "y": 1203,
+    "w": 66,
+    "h": 61,
+    "ox": 33,
+    "oy": 61
+   },
+   "bud-forks": {
+    "x": 1103,
+    "y": 1203,
+    "w": 92,
+    "h": 96,
+    "ox": 46,
+    "oy": 96
+   },
+   "bud-freight": {
+    "x": 124,
+    "y": 1332,
+    "w": 81,
+    "h": 48,
+    "ox": 40,
+    "oy": 48
+   },
+   "bud-decal-1": {
+    "x": 106,
+    "y": 1332,
+    "w": 17,
+    "h": 53,
+    "ox": 8,
+    "oy": 26
+   },
+   "bud-decal-2": {
+    "x": 1862,
+    "y": 1203,
+    "w": 30,
+    "h": 60,
+    "ox": 15,
+    "oy": 30
+   },
+   "bud-decal-3": {
+    "x": 1372,
+    "y": 1203,
+    "w": 42,
+    "h": 65,
+    "ox": 21,
+    "oy": 32
+   },
+   "bud-decal-4": {
+    "x": 1347,
+    "y": 1203,
+    "w": 24,
+    "h": 68,
+    "ox": 12,
+    "oy": 34
+   },
+   "bud-decal-5": {
+    "x": 1714,
+    "y": 1386,
+    "w": 40,
+    "h": 18,
+    "ox": 20,
+    "oy": 9
+   },
+   "bud-decal-6": {
+    "x": 1371,
+    "y": 1386,
+    "w": 27,
+    "h": 23,
+    "ox": 13,
+    "oy": 11
+   },
+   "bud-decal-7": {
+    "x": 540,
+    "y": 1332,
+    "w": 34,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "bud-decal-8": {
+    "x": 308,
+    "y": 1332,
+    "w": 36,
+    "h": 36,
+    "ox": 18,
+    "oy": 18
+   },
+   "bud-decal-9": {
+    "x": 916,
+    "y": 1411,
+    "w": 25,
+    "h": 9,
+    "ox": 12,
+    "oy": 4
+   },
+   "bud-decal-10": {
+    "x": 510,
+    "y": 1332,
+    "w": 29,
+    "h": 27,
+    "ox": 14,
+    "oy": 13
+   },
+   "bud-decal-11": {
+    "x": 1399,
+    "y": 1386,
+    "w": 32,
+    "h": 23,
+    "ox": 16,
+    "oy": 11
+   },
+   "bud-decal-12": {
+    "x": 1580,
+    "y": 1386,
+    "w": 36,
+    "h": 20,
+    "ox": 18,
+    "oy": 10
+   },
+   "bud-decal-13": {
+    "x": 393,
+    "y": 1411,
+    "w": 23,
+    "h": 15,
+    "ox": 11,
+    "oy": 7
+   },
+   "bud-decal-14": {
+    "x": 1432,
+    "y": 1386,
+    "w": 32,
+    "h": 22,
+    "ox": 16,
+    "oy": 11
+   },
+   "bud-decal-15": {
+    "x": 575,
+    "y": 1332,
+    "w": 30,
+    "h": 26,
+    "ox": 15,
+    "oy": 13
+   },
+   "bud-decal-16": {
+    "x": 1292,
+    "y": 1386,
+    "w": 34,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "bud-decal-17": {
+    "x": 1465,
+    "y": 1386,
+    "w": 34,
+    "h": 22,
+    "ox": 17,
+    "oy": 11
+   },
+   "bud-decal-18": {
+    "x": 1541,
+    "y": 1386,
+    "w": 38,
+    "h": 21,
+    "ox": 19,
+    "oy": 10
+   },
+   "bud-decal-19": {
+    "x": 1500,
+    "y": 1386,
+    "w": 40,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "bud-decal-20": {
+    "x": 1327,
+    "y": 1386,
+    "w": 43,
+    "h": 24,
+    "ox": 21,
+    "oy": 12
+   },
+   "bud-decal-21": {
+    "x": 708,
+    "y": 1411,
+    "w": 13,
+    "h": 14,
+    "ox": 6,
+    "oy": 7
+   },
+   "bud-decal-22": {
+    "x": 1755,
+    "y": 1386,
+    "w": 20,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "bud-decal-23": {
+    "x": 481,
+    "y": 1332,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "bud-decal-24": {
+    "x": 345,
+    "y": 1332,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "bud-trim-1": {
+    "x": 819,
+    "y": 1411,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "bud-trim-2": {
+    "x": 722,
+    "y": 1411,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "bud-trim-3": {
+    "x": 417,
+    "y": 1411,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "bud-trim-4": {
+    "x": 1873,
+    "y": 1386,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "bud-trim-5": {
+    "x": 514,
+    "y": 1411,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "bud-trim-6": {
+    "x": 199,
+    "y": 1411,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "bud-trim-7": {
+    "x": 0,
+    "y": 1411,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "bud-trim-8": {
+    "x": 1776,
+    "y": 1386,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "bud-trim-9": {
+    "x": 611,
+    "y": 1411,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "bud-trim-10": {
+    "x": 296,
+    "y": 1411,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "bud-trim-11": {
+    "x": 97,
+    "y": 1411,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "bud-trim-12": {
+    "x": 1617,
+    "y": 1386,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "bud-column-1": {
+    "x": 1310,
+    "y": 1203,
+    "w": 36,
+    "h": 86,
+    "ox": 18,
+    "oy": 86
+   },
+   "bud-column-2": {
+    "x": 1060,
+    "y": 1203,
+    "w": 42,
+    "h": 101,
+    "ox": 21,
+    "oy": 101
+   },
+   "bud-column-3": {
+    "x": 1013,
+    "y": 1203,
+    "w": 46,
+    "h": 116,
+    "ox": 23,
+    "oy": 116
+   },
+   "bud-column-4": {
+    "x": 714,
+    "y": 978,
+    "w": 48,
+    "h": 131,
+    "ox": 24,
+    "oy": 131
+   },
+   "bud-column-5": {
+    "x": 554,
+    "y": 978,
+    "w": 44,
+    "h": 146,
+    "ox": 22,
+    "oy": 146
+   },
+   "bud-column-6": {
+    "x": 513,
+    "y": 978,
+    "w": 40,
+    "h": 161,
+    "ox": 20,
+    "oy": 161
+   },
+   "bud-light-1": {
+    "x": 1415,
+    "y": 1203,
+    "w": 57,
+    "h": 65,
+    "ox": 28,
+    "oy": 32
+   },
+   "bud-light-2": {
+    "x": 1473,
+    "y": 1203,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "bud-light-3": {
+    "x": 1530,
+    "y": 1203,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 32
+   },
+   "bud-light-4": {
+    "x": 1598,
+    "y": 1203,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "bud-light-5": {
+    "x": 1893,
+    "y": 1203,
+    "w": 81,
+    "h": 60,
+    "ox": 40,
+    "oy": 30
+   },
+   "bud-light-6": {
+    "x": 1666,
+    "y": 1203,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}
