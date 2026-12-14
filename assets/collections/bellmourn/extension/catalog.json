@@ -1,0 +1,3522 @@
+{
+ "area": "bellmourn",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 47,
+  "wall": 23,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "vespers-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "vespers-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "vespers-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "vespers-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-dentil-l",
+    "m": "vespers-dentil-m",
+    "c": "vespers-dentil-c",
+    "a": "vespers-dentil-a",
+    "r": "vespers-dentil-r",
+    "s": "vespers-dentil-s",
+    "l2": "vespers-dentil-l2",
+    "r2": "vespers-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-truss-l",
+    "m": "vespers-truss-m",
+    "c": "vespers-truss-c",
+    "a": "vespers-truss-a",
+    "r": "vespers-truss-r",
+    "s": "vespers-truss-s",
+    "l2": "vespers-truss-l2",
+    "r2": "vespers-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-keystone-l",
+    "m": "vespers-keystone-m",
+    "c": "vespers-keystone-c",
+    "a": "vespers-keystone-a",
+    "r": "vespers-keystone-r",
+    "s": "vespers-keystone-s",
+    "l2": "vespers-keystone-l2",
+    "r2": "vespers-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-slatted-l",
+    "m": "vespers-slatted-m",
+    "c": "vespers-slatted-c",
+    "a": "vespers-slatted-a",
+    "r": "vespers-slatted-r",
+    "s": "vespers-slatted-s",
+    "l2": "vespers-slatted-l2",
+    "r2": "vespers-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-footbridge-l",
+    "m": "vespers-footbridge-m",
+    "c": "vespers-footbridge-c",
+    "a": "vespers-footbridge-a",
+    "r": "vespers-footbridge-r",
+    "s": "vespers-footbridge-s",
+    "l2": "vespers-footbridge-l2",
+    "r2": "vespers-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-scallop-l",
+    "m": "vespers-scallop-m",
+    "c": "vespers-scallop-c",
+    "a": "vespers-scallop-a",
+    "r": "vespers-scallop-r",
+    "s": "vespers-scallop-s",
+    "l2": "vespers-scallop-l2",
+    "r2": "vespers-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-staple-l",
+    "m": "vespers-staple-m",
+    "c": "vespers-staple-c",
+    "a": "vespers-staple-a",
+    "r": "vespers-staple-r",
+    "s": "vespers-staple-s",
+    "l2": "vespers-staple-l2",
+    "r2": "vespers-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-architrave-l",
+    "m": "vespers-architrave-m",
+    "c": "vespers-architrave-c",
+    "a": "vespers-architrave-a",
+    "r": "vespers-architrave-r",
+    "s": "vespers-architrave-s",
+    "l2": "vespers-architrave-l2",
+    "r2": "vespers-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-rail-l",
+    "m": "vespers-rail-m",
+    "c": "vespers-rail-c",
+    "a": "vespers-rail-a",
+    "r": "vespers-rail-r",
+    "s": "vespers-rail-s",
+    "l2": "vespers-rail-l2",
+    "r2": "vespers-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-toothless-l",
+    "m": "vespers-toothless-m",
+    "c": "vespers-toothless-c",
+    "a": "vespers-toothless-a",
+    "r": "vespers-toothless-r",
+    "s": "vespers-toothless-s",
+    "l2": "vespers-toothless-l2",
+    "r2": "vespers-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-corbel-l",
+    "m": "vespers-corbel-m",
+    "c": "vespers-corbel-c",
+    "a": "vespers-corbel-a",
+    "r": "vespers-corbel-r",
+    "s": "vespers-corbel-s",
+    "l2": "vespers-corbel-l2",
+    "r2": "vespers-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "vespers-vent-l",
+    "m": "vespers-vent-m",
+    "c": "vespers-vent-c",
+    "a": "vespers-vent-a",
+    "r": "vespers-vent-r",
+    "s": "vespers-vent-s",
+    "l2": "vespers-vent-l2",
+    "r2": "vespers-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-quarterfoil-l",
+    "m": "vespers-quarterfoil-m",
+    "c": "vespers-quarterfoil-c",
+    "a": "vespers-quarterfoil-a",
+    "r": "vespers-quarterfoil-r",
+    "s": "vespers-quarterfoil-s",
+    "l2": "vespers-quarterfoil-l2",
+    "r2": "vespers-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-dovetail-l",
+    "m": "vespers-dovetail-m",
+    "c": "vespers-dovetail-c",
+    "a": "vespers-dovetail-a",
+    "r": "vespers-dovetail-r",
+    "s": "vespers-dovetail-s",
+    "l2": "vespers-dovetail-l2",
+    "r2": "vespers-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-pendant-l",
+    "m": "vespers-pendant-m",
+    "c": "vespers-pendant-c",
+    "a": "vespers-pendant-a",
+    "r": "vespers-pendant-r",
+    "s": "vespers-pendant-s",
+    "l2": "vespers-pendant-l2",
+    "r2": "vespers-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-coffer-l",
+    "m": "vespers-coffer-m",
+    "c": "vespers-coffer-c",
+    "a": "vespers-coffer-a",
+    "r": "vespers-coffer-r",
+    "s": "vespers-coffer-s",
+    "l2": "vespers-coffer-l2",
+    "r2": "vespers-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-knot-l",
+    "m": "vespers-knot-m",
+    "c": "vespers-knot-c",
+    "a": "vespers-knot-a",
+    "r": "vespers-knot-r",
+    "s": "vespers-knot-s",
+    "l2": "vespers-knot-l2",
+    "r2": "vespers-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-beam-l",
+    "m": "vespers-beam-m",
+    "c": "vespers-beam-c",
+    "a": "vespers-beam-a",
+    "r": "vespers-beam-r",
+    "s": "vespers-beam-s",
+    "l2": "vespers-beam-l2",
+    "r2": "vespers-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-plinth-l",
+    "m": "vespers-plinth-m",
+    "c": "vespers-plinth-c",
+    "a": "vespers-plinth-a",
+    "r": "vespers-plinth-r",
+    "s": "vespers-plinth-s",
+    "l2": "vespers-plinth-l2",
+    "r2": "vespers-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "ledge",
+   "key": "vespers-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "vespers-collar-l",
+    "m": "vespers-collar-m",
+    "c": "vespers-collar-c",
+    "a": "vespers-collar-a",
+    "r": "vespers-collar-r",
+    "s": "vespers-collar-s",
+    "l2": "vespers-collar-l2",
+    "r2": "vespers-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "vespers-link"
+  },
+  {
+   "group": "background",
+   "key": "vespers-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 310,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "vespers-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 306,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "vespers-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 306,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "vespers-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 302,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "vespers-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 298,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "vespers-pier",
+   "at": "floor",
+   "w": 114,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-swag",
+   "at": "floor",
+   "w": 100,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-steps",
+   "at": "floor",
+   "w": 96,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-sapling",
+   "at": "floor",
+   "w": 74,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-rag",
+   "at": "ceiling",
+   "w": 50,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-rubble",
+   "at": "floor",
+   "w": 110,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-braces",
+   "at": "floor",
+   "w": 72,
+   "h": 61,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-forks",
+   "at": "floor",
+   "w": 89,
+   "h": 76,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "vespers-freight",
+   "at": "floor",
+   "w": 75,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-1",
+   "at": "wall",
+   "w": 28,
+   "h": 37
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-2",
+   "at": "wall",
+   "w": 20,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-3",
+   "at": "wall",
+   "w": 26,
+   "h": 61
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-4",
+   "at": "wall",
+   "w": 23,
+   "h": 63
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-5",
+   "at": "wall",
+   "w": 40,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-6",
+   "at": "wall",
+   "w": 40,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-7",
+   "at": "wall",
+   "w": 38,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-8",
+   "at": "wall",
+   "w": 39,
+   "h": 32
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-9",
+   "at": "wall",
+   "w": 16,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-10",
+   "at": "wall",
+   "w": 20,
+   "h": 11
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-11",
+   "at": "wall",
+   "w": 29,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-12",
+   "at": "wall",
+   "w": 30,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-13",
+   "at": "wall",
+   "w": 32,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-14",
+   "at": "wall",
+   "w": 43,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-15",
+   "at": "wall",
+   "w": 35,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-16",
+   "at": "wall",
+   "w": 42,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-17",
+   "at": "wall",
+   "w": 31,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-18",
+   "at": "wall",
+   "w": 36,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-19",
+   "at": "wall",
+   "w": 34,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-20",
+   "at": "wall",
+   "w": 48,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-21",
+   "at": "wall",
+   "w": 14,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "vespers-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "vespers-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "vespers-column-1",
+   "at": "floor",
+   "w": 36,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "vespers-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "vespers-column-3",
+   "at": "floor",
+   "w": 38,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "vespers-column-4",
+   "at": "floor",
+   "w": 40,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "vespers-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "vespers-column-6",
+   "at": "floor",
+   "w": 44,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "vespers-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "vespers-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "vespers-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "vespers-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "vespers-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "vespers-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "vespers-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "vespers-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-ridge-near": {
+    "x": 0,
+    "y": 311,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-colonnade-near": {
+    "x": 513,
+    "y": 311,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-upperworks-near": {
+    "x": 1026,
+    "y": 311,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-spans-near": {
+    "x": 0,
+    "y": 536,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-clerestory-near": {
+    "x": 513,
+    "y": 536,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rampart-near": {
+    "x": 1026,
+    "y": 536,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-orchard-near": {
+    "x": 0,
+    "y": 761,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-overhang-near": {
+    "x": 513,
+    "y": 761,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-procession-near": {
+    "x": 1026,
+    "y": 761,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-skyline-ruin-near": {
+    "x": 0,
+    "y": 986,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-basket-bond": {
+    "x": 757,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-broken-course": {
+    "x": 886,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-check-inlay": {
+    "x": 1015,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarry-split": {
+    "x": 1144,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-tongue-groove": {
+    "x": 1273,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-hooked-slate": {
+    "x": 1402,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-fan-brick": {
+    "x": 1531,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-square-coffer": {
+    "x": 1660,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-fishbone": {
+    "x": 1789,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rib-vault": {
+    "x": 1918,
+    "y": 986,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-tesserae": {
+    "x": 0,
+    "y": 1211,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-boss-plate": {
+    "x": 129,
+    "y": 1211,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rope-lath": {
+    "x": 258,
+    "y": 1211,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-fluted-facing": {
+    "x": 387,
+    "y": 1211,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-chip-bed": {
+    "x": 516,
+    "y": 1211,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-seal-course": {
+    "x": 645,
+    "y": 1211,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-link": {
+    "x": 1837,
+    "y": 1373,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-l": {
+    "x": 450,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-m": {
+    "x": 467,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-c": {
+    "x": 484,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-a": {
+    "x": 501,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-r": {
+    "x": 518,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-s": {
+    "x": 535,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-l2": {
+    "x": 552,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dentil-r2": {
+    "x": 569,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-l": {
+    "x": 586,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-m": {
+    "x": 603,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-c": {
+    "x": 620,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-a": {
+    "x": 637,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-r": {
+    "x": 654,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-s": {
+    "x": 671,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-l2": {
+    "x": 688,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-truss-r2": {
+    "x": 705,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-l": {
+    "x": 722,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-m": {
+    "x": 739,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-c": {
+    "x": 756,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-a": {
+    "x": 773,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-r": {
+    "x": 790,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-s": {
+    "x": 807,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-l2": {
+    "x": 824,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-keystone-r2": {
+    "x": 841,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-l": {
+    "x": 858,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-m": {
+    "x": 875,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-c": {
+    "x": 892,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-a": {
+    "x": 909,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-r": {
+    "x": 926,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-s": {
+    "x": 943,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-l2": {
+    "x": 960,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-slatted-r2": {
+    "x": 977,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-l": {
+    "x": 994,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-m": {
+    "x": 1011,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-c": {
+    "x": 1028,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-a": {
+    "x": 1045,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-r": {
+    "x": 1062,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-s": {
+    "x": 1079,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-l2": {
+    "x": 1096,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-footbridge-r2": {
+    "x": 1113,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-l": {
+    "x": 1130,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-m": {
+    "x": 1147,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-c": {
+    "x": 1164,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-a": {
+    "x": 1181,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-r": {
+    "x": 1198,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-s": {
+    "x": 1215,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-l2": {
+    "x": 1232,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-scallop-r2": {
+    "x": 1249,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-l": {
+    "x": 1266,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-m": {
+    "x": 1283,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-c": {
+    "x": 1300,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-a": {
+    "x": 1317,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-r": {
+    "x": 1334,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-s": {
+    "x": 1351,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-l2": {
+    "x": 1368,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-staple-r2": {
+    "x": 1385,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-l": {
+    "x": 1402,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-m": {
+    "x": 1419,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-c": {
+    "x": 1436,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-a": {
+    "x": 1453,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-r": {
+    "x": 1470,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-s": {
+    "x": 1487,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-l2": {
+    "x": 1504,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-architrave-r2": {
+    "x": 1521,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-l": {
+    "x": 1538,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-m": {
+    "x": 1555,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-c": {
+    "x": 1572,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-a": {
+    "x": 1589,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-r": {
+    "x": 1606,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-s": {
+    "x": 1623,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-l2": {
+    "x": 1640,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-rail-r2": {
+    "x": 1657,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-l": {
+    "x": 1674,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-m": {
+    "x": 1691,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-c": {
+    "x": 1708,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-a": {
+    "x": 1725,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-r": {
+    "x": 1742,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-s": {
+    "x": 1759,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-l2": {
+    "x": 1776,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-toothless-r2": {
+    "x": 1793,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-l": {
+    "x": 1810,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-m": {
+    "x": 1827,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-c": {
+    "x": 1844,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-a": {
+    "x": 1861,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-r": {
+    "x": 1878,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-s": {
+    "x": 1895,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-l2": {
+    "x": 1912,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-corbel-r2": {
+    "x": 1929,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-l": {
+    "x": 1946,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-m": {
+    "x": 1963,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-c": {
+    "x": 1980,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-a": {
+    "x": 1997,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-r": {
+    "x": 2014,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-s": {
+    "x": 2031,
+    "y": 1340,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-l2": {
+    "x": 0,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-vent-r2": {
+    "x": 17,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-l": {
+    "x": 34,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-m": {
+    "x": 51,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-c": {
+    "x": 68,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-a": {
+    "x": 85,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-r": {
+    "x": 102,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-s": {
+    "x": 119,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-l2": {
+    "x": 136,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-quarterfoil-r2": {
+    "x": 153,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-l": {
+    "x": 170,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-m": {
+    "x": 187,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-c": {
+    "x": 204,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-a": {
+    "x": 221,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-r": {
+    "x": 238,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-s": {
+    "x": 255,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-l2": {
+    "x": 272,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-dovetail-r2": {
+    "x": 289,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-l": {
+    "x": 306,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-m": {
+    "x": 323,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-c": {
+    "x": 340,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-a": {
+    "x": 357,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-r": {
+    "x": 374,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-s": {
+    "x": 391,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-l2": {
+    "x": 408,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-pendant-r2": {
+    "x": 425,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-l": {
+    "x": 442,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-m": {
+    "x": 459,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-c": {
+    "x": 476,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-a": {
+    "x": 493,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-r": {
+    "x": 510,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-s": {
+    "x": 527,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-l2": {
+    "x": 544,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-coffer-r2": {
+    "x": 561,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-l": {
+    "x": 578,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-m": {
+    "x": 595,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-c": {
+    "x": 612,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-a": {
+    "x": 629,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-r": {
+    "x": 646,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-s": {
+    "x": 663,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-l2": {
+    "x": 680,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-knot-r2": {
+    "x": 697,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-l": {
+    "x": 714,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-m": {
+    "x": 731,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-c": {
+    "x": 748,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-a": {
+    "x": 765,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-r": {
+    "x": 782,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-s": {
+    "x": 799,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-l2": {
+    "x": 816,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-beam-r2": {
+    "x": 833,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-l": {
+    "x": 850,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-m": {
+    "x": 867,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-c": {
+    "x": 884,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-a": {
+    "x": 901,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-r": {
+    "x": 918,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-s": {
+    "x": 935,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-l2": {
+    "x": 952,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-plinth-r2": {
+    "x": 969,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-l": {
+    "x": 986,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-m": {
+    "x": 1003,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-c": {
+    "x": 1020,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-a": {
+    "x": 1037,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-r": {
+    "x": 1054,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-s": {
+    "x": 1071,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-l2": {
+    "x": 1088,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-collar-r2": {
+    "x": 1105,
+    "y": 1373,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "vespers-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 310,
+    "ox": 109,
+    "oy": 310
+   },
+   "vespers-stepped-bays": {
+    "x": 219,
+    "y": 0,
+    "w": 304,
+    "h": 306,
+    "ox": 152,
+    "oy": 306
+   },
+   "vespers-triple-court": {
+    "x": 524,
+    "y": 0,
+    "w": 338,
+    "h": 306,
+    "ox": 169,
+    "oy": 306
+   },
+   "vespers-service-gallery": {
+    "x": 863,
+    "y": 0,
+    "w": 272,
+    "h": 302,
+    "ox": 136,
+    "oy": 302
+   },
+   "vespers-high-seal": {
+    "x": 1136,
+    "y": 0,
+    "w": 254,
+    "h": 298,
+    "ox": 127,
+    "oy": 298
+   },
+   "vespers-pier": {
+    "x": 601,
+    "y": 986,
+    "w": 114,
+    "h": 144,
+    "ox": 57,
+    "oy": 144
+   },
+   "vespers-swag": {
+    "x": 1719,
+    "y": 1211,
+    "w": 100,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "vespers-steps": {
+    "x": 1841,
+    "y": 1211,
+    "w": 96,
+    "h": 43,
+    "ox": 48,
+    "oy": 43
+   },
+   "vespers-sapling": {
+    "x": 852,
+    "y": 1211,
+    "w": 74,
+    "h": 96,
+    "ox": 37,
+    "oy": 96
+   },
+   "vespers-drops": {
+    "x": 978,
+    "y": 1211,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "vespers-rag": {
+    "x": 927,
+    "y": 1211,
+    "w": 50,
+    "h": 96,
+    "ox": 25,
+    "oy": 0
+   },
+   "vespers-rubble": {
+    "x": 71,
+    "y": 1340,
+    "w": 110,
+    "h": 28,
+    "ox": 55,
+    "oy": 28
+   },
+   "vespers-braces": {
+    "x": 1561,
+    "y": 1211,
+    "w": 72,
+    "h": 61,
+    "ox": 36,
+    "oy": 61
+   },
+   "vespers-forks": {
+    "x": 1129,
+    "y": 1211,
+    "w": 89,
+    "h": 76,
+    "ox": 44,
+    "oy": 76
+   },
+   "vespers-freight": {
+    "x": 1938,
+    "y": 1211,
+    "w": 75,
+    "h": 42,
+    "ox": 37,
+    "oy": 42
+   },
+   "vespers-decal-1": {
+    "x": 2014,
+    "y": 1211,
+    "w": 28,
+    "h": 37,
+    "ox": 14,
+    "oy": 18
+   },
+   "vespers-decal-2": {
+    "x": 1820,
+    "y": 1211,
+    "w": 20,
+    "h": 47,
+    "ox": 10,
+    "oy": 23
+   },
+   "vespers-decal-3": {
+    "x": 1634,
+    "y": 1211,
+    "w": 26,
+    "h": 61,
+    "ox": 13,
+    "oy": 30
+   },
+   "vespers-decal-4": {
+    "x": 1478,
+    "y": 1211,
+    "w": 23,
+    "h": 63,
+    "ox": 11,
+    "oy": 31
+   },
+   "vespers-decal-5": {
+    "x": 1842,
+    "y": 1373,
+    "w": 40,
+    "h": 16,
+    "ox": 20,
+    "oy": 8
+   },
+   "vespers-decal-6": {
+    "x": 1190,
+    "y": 1373,
+    "w": 40,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "vespers-decal-7": {
+    "x": 291,
+    "y": 1340,
+    "w": 38,
+    "h": 25,
+    "ox": 19,
+    "oy": 12
+   },
+   "vespers-decal-8": {
+    "x": 0,
+    "y": 1340,
+    "w": 39,
+    "h": 32,
+    "ox": 19,
+    "oy": 16
+   },
+   "vespers-decal-9": {
+    "x": 403,
+    "y": 1398,
+    "w": 16,
+    "h": 14,
+    "ox": 8,
+    "oy": 7
+   },
+   "vespers-decal-10": {
+    "x": 517,
+    "y": 1398,
+    "w": 20,
+    "h": 11,
+    "ox": 10,
+    "oy": 5
+   },
+   "vespers-decal-11": {
+    "x": 1400,
+    "y": 1373,
+    "w": 29,
+    "h": 18,
+    "ox": 14,
+    "oy": 9
+   },
+   "vespers-decal-12": {
+    "x": 211,
+    "y": 1340,
+    "w": 30,
+    "h": 27,
+    "ox": 15,
+    "oy": 13
+   },
+   "vespers-decal-13": {
+    "x": 330,
+    "y": 1340,
+    "w": 32,
+    "h": 25,
+    "ox": 16,
+    "oy": 12
+   },
+   "vespers-decal-14": {
+    "x": 363,
+    "y": 1340,
+    "w": 43,
+    "h": 25,
+    "ox": 21,
+    "oy": 12
+   },
+   "vespers-decal-15": {
+    "x": 1122,
+    "y": 1373,
+    "w": 35,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "vespers-decal-16": {
+    "x": 407,
+    "y": 1340,
+    "w": 42,
+    "h": 25,
+    "ox": 21,
+    "oy": 12
+   },
+   "vespers-decal-17": {
+    "x": 1158,
+    "y": 1373,
+    "w": 31,
+    "h": 23,
+    "ox": 15,
+    "oy": 11
+   },
+   "vespers-decal-18": {
+    "x": 1231,
+    "y": 1373,
+    "w": 36,
+    "h": 22,
+    "ox": 18,
+    "oy": 11
+   },
+   "vespers-decal-19": {
+    "x": 1268,
+    "y": 1373,
+    "w": 34,
+    "h": 22,
+    "ox": 17,
+    "oy": 11
+   },
+   "vespers-decal-20": {
+    "x": 242,
+    "y": 1340,
+    "w": 48,
+    "h": 26,
+    "ox": 24,
+    "oy": 13
+   },
+   "vespers-decal-21": {
+    "x": 97,
+    "y": 1398,
+    "w": 14,
+    "h": 15,
+    "ox": 7,
+    "oy": 7
+   },
+   "vespers-decal-22": {
+    "x": 1430,
+    "y": 1373,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "vespers-decal-23": {
+    "x": 182,
+    "y": 1340,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "vespers-decal-24": {
+    "x": 40,
+    "y": 1340,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "vespers-trim-1": {
+    "x": 538,
+    "y": 1398,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "vespers-trim-2": {
+    "x": 420,
+    "y": 1398,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "vespers-trim-3": {
+    "x": 112,
+    "y": 1398,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "vespers-trim-4": {
+    "x": 1546,
+    "y": 1373,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "vespers-trim-5": {
+    "x": 209,
+    "y": 1398,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "vespers-trim-6": {
+    "x": 1883,
+    "y": 1373,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "vespers-trim-7": {
+    "x": 1643,
+    "y": 1373,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "vespers-trim-8": {
+    "x": 1449,
+    "y": 1373,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "vespers-trim-9": {
+    "x": 306,
+    "y": 1398,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "vespers-trim-10": {
+    "x": 0,
+    "y": 1398,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "vespers-trim-11": {
+    "x": 1740,
+    "y": 1373,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "vespers-trim-12": {
+    "x": 1303,
+    "y": 1373,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "vespers-column-1": {
+    "x": 1092,
+    "y": 1211,
+    "w": 36,
+    "h": 86,
+    "ox": 18,
+    "oy": 86
+   },
+   "vespers-column-2": {
+    "x": 813,
+    "y": 1211,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "vespers-column-3": {
+    "x": 774,
+    "y": 1211,
+    "w": 38,
+    "h": 116,
+    "ox": 19,
+    "oy": 116
+   },
+   "vespers-column-4": {
+    "x": 716,
+    "y": 986,
+    "w": 40,
+    "h": 131,
+    "ox": 20,
+    "oy": 131
+   },
+   "vespers-column-5": {
+    "x": 558,
+    "y": 986,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "vespers-column-6": {
+    "x": 513,
+    "y": 986,
+    "w": 44,
+    "h": 161,
+    "ox": 22,
+    "oy": 161
+   },
+   "vespers-light-1": {
+    "x": 1661,
+    "y": 1211,
+    "w": 57,
+    "h": 61,
+    "ox": 28,
+    "oy": 30
+   },
+   "vespers-light-2": {
+    "x": 1291,
+    "y": 1211,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "vespers-light-3": {
+    "x": 1502,
+    "y": 1211,
+    "w": 58,
+    "h": 63,
+    "ox": 29,
+    "oy": 31
+   },
+   "vespers-light-4": {
+    "x": 1348,
+    "y": 1211,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "vespers-light-5": {
+    "x": 1219,
+    "y": 1211,
+    "w": 71,
+    "h": 66,
+    "ox": 35,
+    "oy": 33
+   },
+   "vespers-light-6": {
+    "x": 1406,
+    "y": 1211,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
