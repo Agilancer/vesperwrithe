@@ -21,7 +21,7 @@ export function partD() {
   // 32. a single thick plank slung from two ropes: the ropes pass under it in a sling, the grain cracked, the ends bound with a strap
   K.push(mk('hung_plank', 'Plank slung from ropes in slings', 10, OLH, (img, n, W, T) => {
     for (let x = 0; x < W; x++) for (let j = 0; j < 6; j++) { const tn = [3.4, 3, 2.6, 2.3, 1.8, 1.2][j] + (hash((x + j * 5) >> 3, j, 3) < 0.2 ? -0.7 : 0) + (x > W - 4 ? 0.4 : 0); img.px(x, j, idx(WD, tn)); }
-    T((x0, role, t) => { for (let i = 0; i < 10; i += 5) { img.px(x0 + 3 + i, 2, idx(WD, 0.6)); img.px(x0 + 4 + i, 3, idx(WD, 0.6)); }
+    T((x0, role, t) => { for (const ex of feet(x0, role)) rc(img, ex - 1, 0, 6, 6, (i, j) => idx(IR, j === 0 ? 4 : i === 0 ? 1.6 : i === 5 ? 4.2 : 2.8)); for (let i = 0; i < 10; i += 5) { img.px(x0 + 3 + i, 2, idx(WD, 0.6)); img.px(x0 + 4 + i, 3, idx(WD, 0.6)); }
       for (const ex of feet(x0, role)) { knot(img, ex, 0, 2, 2.0); for (let j = 2; j < 10; j++) { img.px(ex, j, idx(WD, 2)); img.px(ex + 1, j, idx(WD, 3.2)); img.px(ex + 2, j, idx(WD, 3.4 - (j > 7 ? 0.6 : 0))); img.px(ex + 3, j, idx(WD, 2.2)); } for (let i = 0; i < 4; i++) img.px(ex + i, 9, idx(WD, 1.4)); } });
   }));
   // 33. a log slung under two rope slings: the bark on, the ropes wrapped round it, their tails hanging
@@ -31,14 +31,14 @@ export function partD() {
   }));
   // 34. a swing seat: a thin board notched at both ends, the rope passing through a drilled hole and knotted under it
   K.push(mk('rope_swing_seat', 'Swing seat: board with drilled holes and knots', 12, OLH, (img, n, W, T) => {
-    for (let x = 0; x < W; x++) for (let j = 0; j < 4; j++) { const e = Math.min(x, W - 1 - x); if (j > 0 && e < 1) continue; img.px(x, j, idx(WD, [3.5, 3, 2.3, 1.4][j] + (hash(x >> 3, j, 2) < 0.15 ? -0.5 : 0))); }
+    for (let x = 0; x < W; x++) for (let j = 0; j < 3; j++) { const e = Math.min(x, W - 1 - x); if (j > 0 && e < 2) continue; img.px(x, j, idx(WD, [3.5, 2.6, 1.4][j] + (hash(x >> 3, j, 2) < 0.15 ? -0.5 : 0))); }
     for (let x = 3; x < W - 3; x++) { img.px(x, 4, idx(WD, 1.2)); if (x > 5 && x < W - 6) img.px(x, 5, idx(WD, 0.8)); }
     T((x0, role) => { for (const ex of feet(x0, role)) { img.px(ex + 1, 1, idx(WD, 0.4)); img.px(ex + 2, 1, idx(WD, 0.4)); img.px(ex + 1, 2, idx(WD, 0.8)); img.px(ex + 2, 2, idx(WD, 0.8));
         for (let j = 4; j < 11; j++) { img.px(ex + 1, j, idx(WD, 3.2 - (j > 7 ? 0.6 : 0))); img.px(ex + 2, j, idx(WD, 2.2)); } rc(img, ex, 8, 4, 2, (i, j) => idx(WD, j === 0 ? 3.4 : 1.6)); } });
   }));
   // 35. a wicker basket: a withy rim to walk on, the body woven in basket-weave with upright stakes, rounded below, hung by rope bridles
   K.push(mk('wicker_basket', 'Wicker basket platform, rim and woven body', 26, OLH, (img, n, W, T) => {
-    for (let x = 0; x < W; x++) { const d = Math.min(x, W - 1 - x), yb = 26 - (d < 7 ? Math.round(10 * Math.pow((7 - d) / 7, 1.4)) : 0);
+    for (let x = 0; x < W; x++) { const d = Math.min(x, W - 1 - x), yb = 26 - (d < 4 ? Math.round(6 * Math.pow((4 - d) / 4, 1.4)) : 0);
       for (let j = 0; j < yb; j++) { let tn; if (j < 3) tn = [3.6, 3.2, 2.2][j] + ((x >> 2) % 2 ? 0.3 : 0); else { const cell = ((x >> 2) + (j >> 1)) % 2; tn = (cell ? 2.8 : 2.0) + (x % 4 === 3 ? 0.6 : x % 4 === 0 ? -0.5 : 0) - (j > yb - 4 ? 1 : 0) - (j > 12 ? 0.2 : 0); if (j % 2 === 0) tn -= 0.3; } img.px(x, j, idx(WD, tn)); } }
     T((x0, role) => { for (const ex of feet(x0, role)) { knot(img, ex, 0, 5, 2.0); for (let j = 5; j < 12; j++) { img.px(ex + 1, j, idx(WD, 3.4)); img.px(ex + 2, j, idx(WD, 2.4)); } } });
   }));

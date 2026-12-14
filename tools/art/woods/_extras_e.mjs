@@ -61,8 +61,8 @@ const shrineCandle = () => {                        // 26 x 30
   for (const [x, y, w, h, b] of [[1, 20, 24, 10, 3], [3, 14, 20, 7, 3], [4, 10, 18, 5, 4]]) stone(img, x, y, w, h, b);
   for (let x = 3; x < 22; x += 5) hl(img, x, 20, 2, ST[1]);
   mossCap(img, 1, 24, 6, 2, 0.5);
-  rc(img, 7, 8, 11, 2, IR[3]); hl(img, 7, 8, 11, IR[5]); hl(img, 8, 10, 9, IR[1]); rc(img, 11, 5, 2, 3, IR[3]);                  // the iron dish and its prick
-  rc(img, 10, 1, 4, 7, WX[1]); vl(img, 13, 1, 7, WX[2]); vl(img, 10, 2, 6, WX[0]); img.px(11, 0, IR[1]); img.px(12, 0, IR[2]);            // a stub of tallow candle
+  for (let j = 0; j < 5; j++) { const w = 10 - j * 1; hl(img, 12 - (w >> 1) + (j === 0 ? 0 : 0), 5 + j, w, j === 0 ? IR[5] : j > 3 ? IR[1] : IR[3]); } vl(img, 7, 5, 2, IR[4]); vl(img, 16, 5, 2, IR[4]);                  // the iron dish and its prick
+  rc(img, 10, 1, 4, 5, WX[1]); vl(img, 13, 1, 5, WX[2]); vl(img, 10, 2, 4, WX[0]); img.px(11, 0, IR[1]); img.px(12, 0, IR[2]);            // a stub of tallow candle
   hl(img, 14, 7, 2, WX[1]); img.px(15, 8, WX[0]); img.px(9, 8, WX[0]);
   rc(img, 17, 9, 3, 2, EA[4]); hl(img, 17, 9, 3, EA[5]); rc(img, 19, 7, 2, 3, BK[4]);                                           // a hazel nut and a dried twig left as offerings
   return { img: done(img), flames: [[12, 0]] }; };
@@ -75,7 +75,7 @@ const wispStake = () => {                           // 22 x 62
   rc(img, 3, 6, 6, 3, WX[0]); hl(img, 3, 6, 6, WX[1]);                                                    // a reed lashing
   rc(img, 8, 9, 10, 3, IR[3]); hl(img, 8, 9, 10, IR[5]); hl(img, 8, 11, 10, IR[1]); rc(img, 17, 9, 2, 5, IR[3]);                // an iron arm with a hook
   rc(img, 17, 14, 1, 3, IR[4]); rc(img, 15, 16, 5, 1, IR[3]);
-  for (let y = 17; y < 31; y++) { const t = (y - 17) / 13, hw = y < 19 ? 2 : 4.5 - (t > 0.9 ? 1 : 0); for (let x = Math.round(17.5 - hw); x < Math.round(17.5 + hw); x++) { const d = Math.hypot((x + 0.5 - 17.5) / 4.5, (y + 0.5 - 24) / 6.5); img.px(x, y, d < 0.35 ? GL[5] : d < 0.6 ? VG[2] : d < 0.85 ? GL[3] : GL[2]); } }
+  for (let y = 17; y < 31; y++) { const t = (y - 17) / 13, hw = y < 19 ? 2 : 4.5 - (t > 0.9 ? 1 : 0); for (let x = Math.round(17.5 - hw); x < Math.round(17.5 + hw); x++) { const d = Math.hypot((x + 0.5 - 17.5) / 4.5, (y + 0.5 - 24) / 6.5); img.px(x, y, d < 0.35 ? GL[5] : d < 0.6 ? VG[2] : d < 0.85 ? VG[1] : VG[0]); } }
   vl(img, 13, 19, 10, IR[3]); vl(img, 22 - 1, 19, 10, IR[1]);
   for (const y of [18, 31]) hl(img, 14, y, 8, IR[4]);
   for (let j = 0; j < 14; j++) { const w = 3 - (j > 8 ? 1 : 0) - (j > 11 ? 1 : 0); hl(img, 8 - Math.round(j * 0.25), 50 - j, w, j % 3 ? WX[1] : WX[0]); }

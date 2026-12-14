@@ -152,7 +152,7 @@ export const ITEMS_C = [
   D('window_shutters', 'Cabin window frame with both shutters hung open', 'wall', 56, 46, windowShutters),
   D('eave_boards', 'Shingle eave over a fascia board and rafter tails', 'wall', 86, 17, eaveBoards),
   D('post_caps', 'Two post tops: a pitched cap and a nailed cap board', 'floor', 42, 26, postCaps),
-  D('bridge_rail', 'Bridge rail between two posts, the lower rail snapped', 'floor', 86, 42, bridgeRail),
+  D('bridge_rail', 'Bridge rail between two posts, the lower rail snapped', 'floor', 86, 38, (img) => { const s = new Img(86, 42); const r = bridgeRail(s); for (let y = 0; y < 38; y++) { const sy = y < 12 ? y : y + 4; for (let x = 0; x < 86; x++) img.px(x, y, r.get(x, sy)); } }),
   D('fence_rail', 'Split-rail fence bay with a dropped rail', 'floor', 86, 38, fenceRail),
   D('log_corner_ends', 'Log cabin corner, alternate course ends proud, chinked', 'floor', 40, 76, logCornerEnds),
   D('step_edge', 'Half-round log tread on stakes', 'floor', 54, 12, stepEdge),

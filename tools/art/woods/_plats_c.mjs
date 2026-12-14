@@ -8,7 +8,9 @@ export function partC() {
     for (let x = 0; x < W; x++) { for (let j = 0; j < 11; j++) { let R = EA, tn; if (j === 0) { R = GR; tn = 2.6; } else if (j < 3) { R = GR; tn = 2.2 - j * 0.4 + (hash(x >> 1, j, 3) < 0.3 ? 0.6 : 0); } else { tn = 2.9 - (j > 7 ? 0.8 : 0) + (hash(x >> 2, j >> 1, 4) < 0.22 ? -0.6 : 0) + ((x * 5 + j * 3) % 11 === 0 && j > 3 ? -0.9 : 0); } img.px(x, j, idx(R, tn)); }
       const fr = 11 + Math.round(hash(x >> 1, 2, 7) * 2); for (let j = 11; j < fr + 1; j++) img.px(x, j, idx(GR, 1.6 - (j - 11) * 0.3));
       for (let j = 12; j < 15; j++) img.px(x, j, idx(ST, j === 12 ? 4.4 : j === 13 ? 3.4 : 2)); }
-    T((x0, role, t) => { const cx = x0 + 8, cy = 19; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i + 0.5, j + 0.5); if (d > 4.4) continue; const ring = Math.floor(d * 0.9); img.px(cx + i, cy + j, d > 3.5 ? idx(BK, 1.6) : d < 0.9 ? idx(WD, 1.2) : idx(WD, 3.1 - (ring % 2 ? 0.8 : 0) + ((i - j) > 0 ? 0.3 : 0))); } });
+    T((x0, role, t) => { for (let x = 0; x < 16; x++) { img.px(x0 + x, 15, idx(WD, 3.2)); img.px(x0 + x, 16, idx(WD, 2.4)); img.px(x0 + x, 17, idx(WD, 1.2)); }          // a batten laid across
+      for (let j = 18; j < 23; j++) for (let i = 5; i < 11; i++) img.px(x0 + i, j, idx(WD, j === 18 ? 2.8 : 2 + (i > 8 ? 0.6 : -0.3) - (j > 20 ? 0.6 : 0)));    // the rafter tail it rests on
+      for (let i = 5; i < 11; i++) img.px(x0 + i, 23, idx(WD, 0.8)); });
   }));
   // 22. a shingled eave: ridge board, courses of cleft shingles laid in running bond, rafter tails under the verge
   K.push(mk('roof_shingle', 'Shingled eave with rafter tails', 22, OL, (img, n, W, T) => {

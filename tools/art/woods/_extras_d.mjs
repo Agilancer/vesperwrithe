@@ -64,7 +64,7 @@ const totem = (img) => {                           // 34 x 122, a poachers' ward
   for (const y of [86, 92]) { rc(img, 7, y, 20, 3, WX[0]); hl(img, 7, y, 20, WX[1]); for (let x = 8; x < 26; x += 3) img.px(x, y + 2, BK[1]); }
   // cairn of stones round the foot
   for (const [x, y, w, h] of [[2, 112, 10, 9], [11, 115, 12, 6], [22, 110, 11, 11], [6, 105, 7, 8]]) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; img.px(x + i, y + j, ST[j === 0 ? 5 : i > w * 0.65 ? 4 : j > h - 3 ? 2 : 3]); } }
-  rc(img, 0, 121, 34, 1, EA[2]);
+  rc(img, 2, 117, 30, 5, WD[2]); hl(img, 2, 117, 30, WD[4]); hl(img, 2, 121, 30, WD[0]); for (const x of [6, 27]) { img.px(x, 119, WD[0]); img.px(x + 1, 119, ST[4]); } vl(img, 16, 118, 3, WD[1]);   // a plank base
   return done(img); };
 
 const gatePost = (img) => {                        // 38 x 112
