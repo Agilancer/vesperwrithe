@@ -22,11 +22,12 @@ export function wheel(img, cx, cy, r, n = 8) { const lit = (x, y) => (x + 0.5 - 
 const cressetP = () => mk(26, 44, (img) => {
   // a wide shallow iron bowl (18 across, 6 deep, rounded) on a stout timber post 5 wide with two iron straps, on a stone footing; the post is plain
   stoneBox(img, 5, 36, 16, 7, { seed: 6 });
-  cylV(img, 10, 14, 6, 23, WD, 2, { grain: true, seed: 4 }); bar(img, 9, 24, 8, 2, 3);
-  for (let j = 0; j < 6; j++) { const hw = 9 - Math.round(Math.pow(j / 5, 2.2) * 5), x0 = 13 - hw, x1 = 13 + hw; for (let x = x0; x < x1; x++) { const u = (x - x0) / (x1 - x0); img.px(x, 8 + j, I[cl(3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) - (j > 3 ? 1 : 0), 0, 5)]); } }
-  for (let x = 3; x < 24; x++) { img.px(x, 7, I[x > 13 ? 5 : 3]); } for (let x = 5; x < 22; x++) img.px(x, 8, DP[x > 13 ? 2 : 0]);
-  box(img, 9, 14, 8, 2, I, 3, { hi: 1 });
-  return [[13, 7]]; });
+  cylV(img, 11, 18, 4, 19, WD, 2, { grain: true, seed: 4 }); bar(img, 10, 26, 6, 2, 3);
+  for (let j = 0; j < 11; j++) { const hw = 9 - Math.round(Math.pow(j / 10, 1.8) * 6), x0 = 13 - hw, x1 = 13 + hw; for (let x = x0; x < x1; x++) { const u = (x - x0) / (x1 - x0); img.px(x, 6 + j, I[cl(3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) - (j > 7 ? 1 : 0) + (j < 2 ? 1 : 0), 0, 5)]); } }
+  for (let x = 3; x < 24; x++) img.px(x, 5, I[x > 13 ? 5 : 4]); for (let x = 5; x < 22; x++) { img.px(x, 6, DP[x > 13 ? 2 : 0]); }
+  for (const y of [9, 13]) for (let x = 6; x < 21; x++) if (x % 4 === 0) img.px(x, y, I[1]);
+  box(img, 10, 17, 6, 2, I, 3, { hi: 1 });
+  return [[13, 5]]; });
 
 const noticePosts = () => mk(46, 86, (img) => {
   stoneBox(img, 3, 79, 11, 6, { seed: 3 }); stoneBox(img, 32, 79, 11, 6, { seed: 4 });
