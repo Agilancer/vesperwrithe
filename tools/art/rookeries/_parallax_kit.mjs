@@ -35,7 +35,7 @@ export function rim(B, t, H, so) { const src = new Uint32Array(B.d); const A = (
 export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>> 24) T.d[i] = B.d[i]; }
 // a strip: the sky, then layers: ctx.layer(t, fn) paints fn(B, H) on a clear layer, fogs it by t, rims it and lays it over what is there
 export const strip = (H, so, fn) => () => { const T = new Cv(W, H, true); sky(T, H, so);
-  const ctx = { H, T, so, layer(t, f, o = {}) { const B = new Cv(W, H, true); f(B, H); if (t > 0 && !globalThis.__NOFOG) fog(B, t, H, so); if (o.rim !== false) rim(B, t, H, so); comp(T, B); for (const l of B.L) l(T); return B; } };
+  const ctx = { H, T, so, layer(t, f, o = {}) { const B = new Cv(W, H, true); f(B, H); for (const d of B.doors) { const m = K.measureDoor(B, d); m.cx = d.cx; m.yb = d.yb; (T.meas = T.meas || []).push(m); } if (t > 0 && !globalThis.__NOFOG) fog(B, t, H, so); if (o.rim !== false) rim(B, t, H, so); comp(T, B); for (const l of B.L) l(T); return B; } };
   fn(ctx, H, T); return T; };
 
 // ---- ground and smoke ---------------------------------------------------------------------------------------------------------------------------------------------

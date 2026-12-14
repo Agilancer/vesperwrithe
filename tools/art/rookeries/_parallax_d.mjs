@@ -19,11 +19,11 @@ const hood = (B, x, y, dir) => { B.hline(x, x + 11 * dir, y, FAM.tin[2]); B.vlin
 export const awningLane = strip(224, { top: 1.0, bot: 4.6, moon: [330, 44, 10], clouds: [[92, 20, 31, 1.0]], stars: 16 }, ({ layer, T, H }) => { const yb = gy(H);
   layer(0.58, (B) => { ten(B, { far: true, x: 40, w: 110, yb: yb - 2, f: FAM.cool, sd: 311, hs: [84, 70, 56], win: [[[30, 'pane']], [[24, 'pane'], [76, 'shut1']], [[50, 'pane']]], roof: { k: 'flat', par: 4 } }); ten(B, { far: true, x: 300, w: 130, yb: yb - 2, f: FAM.silv, sd: 312, hs: [84, 70], win: [[[40, 'pane'], [90, 'rag']], [[30, 'pane'], [80, 'pane']]], roof: { k: 'gable', rise: 20 } }); });
   layer(0.3, (B) => {
-    ten(B, { far: true, x: 4, w: 120, yb, f: FAM.silv, sd: 321, hs: [84, 70], door: { dx: 50, k: 'lintel' }, win: [[[100, 'shut1']], [[24, 'pane'], [66, 'pane', 1], [104, 'rag']]], roof: { k: 'flat', par: 4 }, chim: [[100, 14, 3]] }); awning(B, 4, 104, yb - 112, yb - 94, FAM.silv, 1); hood(B, 128, yb - 100, -1);
+    ten(B, { far: true, x: 4, w: 120, yb, f: FAM.silv, sd: 321, hs: [84, 70], door: { dx: 50, k: 'lintel' }, win: [[[100, 'shut1']], [[24, 'pane'], [66, 'pane', 1], [104, 'rag']]], roof: { k: 'flat', par: 4 }, chim: [[100, 14, 3]] }); awning(B, 4, 104, yb - 112, yb - 96, FAM.silv, 1); hood(B, 128, yb - 110, -1);
     ten(B, { far: true, x: 132, w: 84, yb, f: FAM.drift, kind: 'lap', sd: 322, hs: [84, 70, 50], door: { dx: 24, k: 'corbel' }, win: [[[64, 'shut2']], [[20, 'pane'], [54, 'pane']], [[40, 'bare']]], roof: { k: 'shed', rise: 14, dir: 1 } });
-    ten(B, { far: true, x: 224, w: 150, yb, f: FAM.silv, sd: 323, hs: [84, 70], door: { dx: 110, k: 'timber' }, win: [[[24, 'shut1'], [60, 'pane']], [[20, 'pane'], [62, 'rag'], [110, 'pane']]], roof: { k: 'gable', rise: 24 }, chim: [[16, 10, 2]] }); awning(B, 224 + 56, 224 + 150, yb - 108, yb - 94, FAM.silv, 3); hood(B, 224 + 4, yb - 100, -1);
+    ten(B, { far: true, x: 224, w: 150, yb, f: FAM.silv, sd: 323, hs: [84, 70], door: { dx: 110, k: 'timber' }, win: [[[24, 'shut1'], [60, 'pane']], [[20, 'pane'], [62, 'rag'], [110, 'pane']]], roof: { k: 'gable', rise: 24 }, chim: [[16, 10, 2]] }); awning(B, 224 + 56, 224 + 150, yb - 108, yb - 96, FAM.silv, 3); hood(B, 224 + 4, yb - 110, -1);
     ten(B, { far: true, x: 384, w: 62, yb, f: FAM.fresh, sd: 324, hs: [84, 70], door: { dx: 30, k: 'arch' }, win: [[], [[30, 'pane']]], roof: { k: 'tin' } });
-    ten(B, { far: true, x: 452, w: 56, yb, f: FAM.cool, sd: 325, hs: [84], door: { dx: 28, k: 'batten' }, roof: { k: 'flat', par: 6 } }); awning(B, 452, 508, yb - 104, yb - 94, FAM.cool, 5); });
+    ten(B, { far: true, x: 452, w: 56, yb, f: FAM.cool, sd: 325, hs: [84], door: { dx: 28, k: 'batten' }, roof: { k: 'flat', par: 6 } }); awning(B, 452, 508, yb - 106, yb - 96, FAM.cool, 5); });
   ground(T, 5, { seed: 31 }); });
 
 export const shutterWall = strip(240, { top: 1.0, bot: 4.6, moon: [446, 40, 10], clouds: [[80, 18, 32, 1.0]], stars: 16 }, ({ layer, T, H }) => { const yb = gy(H);
@@ -78,12 +78,12 @@ export const crowdBalconies = strip(256, { top: 1.0, bot: 4.8, moon: [60, 40, 11
     if (kind === 0) { B.rect(xl - 4, ry, xr - xl + 11, 5, F[2]); B.hline(xl - 4, xr + 6, ry, F[3]); B.hline(xl - 4, xr + 6, ry + 4, F[0]); } else if (kind === 1) { for (let i = 0; i < 3; i++) rope(B, xl - 4, ry + i * 10, xr + 6, ry + i * 10 + 1, 2, Rp[3]); } else { for (let x = xl; x < xr + 4; x += 6) B.vline(x, ry + 2, y - 3, Ir[2]); B.hline(xl - 4, xr + 6, ry + 1, Ir[3]); } };
   layer(0.58, (B) => { ten(B, { far: true, x: 330, w: 150, yb: yb - 3, f: FAM.cool, sd: 361, hs: [84, 70, 60], win: [[[30, 'pane'], [90, 'shut1']], [[20, 'pane'], [70, 'pane'], [120, 'bare']], [[40, 'pane'], [100, 'pane']]], roof: { k: 'flat', par: 4 } }); });
   layer(0.28, (B) => {
-    const a = ten(B, { far: true, x: 6, w: 200, yb, f: FAM.silv, sd: 371, hs: [84, 70, 56], door: { dx: 40, k: 'lintel' }, win: [[[100, 'shut1'], [160, 'pane']], [[110, 'pane'], [150, 'rag']], [[30, 'pane'], [100, 'pane', 1], [150, 'shut2']]], roof: { k: 'flat', par: 3 }, chim: [[170, 10, 3]] });
-    balcony(B, 20, 120, yb - 84, FAM.drift, 0, 1); door(B, 70, yb - 84, { w: 40, h: 70, k: 'batten', f: FAM.silv, hs: 62 }); balcony(B, 60, 190, yb - 154, FAM.drift, 1, 2); door(B, 96, yb - 154, { w: 40, h: 70, k: 'lintel', f: FAM.silv, hs: 62 });
-    const b = ten(B, { far: true, x: 216, w: 110, yb, f: FAM.drift, kind: 'lap', sd: 372, hs: [84, 70, 56], jet: 2, door: { dx: 80, k: 'corbel' }, win: [[[26, 'pane']], [[22, 'pane'], [100, 'shut2']], [[30, 'pane'], [80, 'pane']]], roof: { k: 'gable', rise: 20 } });
-    balcony(B, 224, 316, yb - 84, FAM.silv, 2, 3); balcony(B, 222, 290, yb - 154, FAM.silv, 0, 4); door(B, 250, yb - 154, { w: 40, h: 70, k: 'timber', f: FAM.drift, hs: 62 });
-    const c = ten(B, { far: true, x: 334, w: 170, yb, f: FAM.silv, sd: 373, hs: [84, 70, 56], jet: 2, door: { dx: 24, k: 'arch', f: FAM.silv }, win: [[[90, 'pane'], [140, 'shut1']], [[20, 'shut2'], [60, 'pane'], [150, 'pane']], [[30, 'pane'], [70, 'bare'], [120, 'pane', 1]]], roof: { k: 'shed', rise: 18, dir: -1 }, chim: [[150, 10, 2]] });
-    balcony(B, 372, 488, yb - 84, FAM.drift, 1, 5); door(B, 430, yb - 84, { w: 40, h: 70, k: 'batten', f: FAM.silv, hs: 62 }); balcony(B, 350, 424, yb - 154, FAM.drift, 2, 6); });
+    const a = ten(B, { far: true, x: 6, w: 200, yb, f: FAM.silv, sd: 371, hs: [84, 84, 56], door: { dx: 40, k: 'lintel' }, win: [[[100, 'shut1'], [160, 'pane']], [[110, 'pane'], [150, 'rag']], [[30, 'pane'], [100, 'pane', 1], [150, 'shut2']]], roof: { k: 'flat', par: 3 }, chim: [[170, 10, 3]] });
+    balcony(B, 20, 120, yb - 84, FAM.drift, 0, 1); door(B, 70, yb - 84, { w: 40, h: 70, k: 'batten', f: FAM.silv, hs: 62 }); balcony(B, 60, 190, yb - 168, FAM.drift, 1, 2);
+    const b = ten(B, { far: true, x: 216, w: 110, yb, f: FAM.drift, kind: 'lap', sd: 372, hs: [84, 84, 56], jet: 2, door: { dx: 80, k: 'corbel' }, win: [[[26, 'pane']], [[22, 'pane'], [100, 'shut2']], [[30, 'pane'], [80, 'pane']]], roof: { k: 'gable', rise: 20 } });
+    balcony(B, 224, 316, yb - 84, FAM.silv, 2, 3); balcony(B, 222, 290, yb - 168, FAM.silv, 0, 4);
+    const c = ten(B, { far: true, x: 334, w: 170, yb, f: FAM.silv, sd: 373, hs: [84, 84, 56], jet: 2, door: { dx: 24, k: 'arch', f: FAM.silv }, win: [[[90, 'pane'], [140, 'shut1']], [[20, 'shut2'], [60, 'pane'], [150, 'pane']], [[30, 'pane'], [70, 'bare'], [120, 'pane', 1]]], roof: { k: 'shed', rise: 18, dir: -1 }, chim: [[150, 10, 2]] });
+    balcony(B, 372, 488, yb - 84, FAM.drift, 1, 5); door(B, 430, yb - 84, { w: 40, h: 70, k: 'batten', f: FAM.silv, hs: 62 }); balcony(B, 350, 424, yb - 168, FAM.drift, 2, 6); });
   ground(T, 5, { seed: 36 }); });
 
 export const D = [

@@ -10,7 +10,7 @@ export const Gm = Z.gambeson, Rg = Z.ragB, Rp = Z.rag, Sh = Z.fleshB, Pl = Z.shr
 export const at = (R, v) => R[Math.max(0, Math.min(R.length - 1, Math.round(v)))];
 // wall families: [seam, dark, mid, light]
 export const FAM = {
-  silv: [Bk[1], Bk[2], Bk[3], Bk[4]], cool: [St[1], St[2], St[3], St[4]], drift: [Bk[0], Bk[1], Bk[2], Bk[3]], lime: [Gm[0], Gm[1], Gm[2], Gm[2]],
+  silv: [Bk[1], Bk[2], Bk[3], Bk[4]], cool: [St[1], St[2], St[3], St[4]], drift: [Bk[0], Bk[1], Bk[2], Bk[3]], lime: [Sh[0], Sh[1], Sh[2], Sh[2]],
   brick: [Hl[1], Ea[2], Ea[3], Ea[4]], tar: [Bk[0], Bk[1], Bk[2], Ir[2]], fresh: [Wd[0], Wd[1], Wd[2], Wd[3]], tin: [Ir[1], Ir[2], Ir[3], Ir[4]],
   rub: [Dp[2], St[2], St[3], St[4]], moss: [Lf[1], Bk[2], Bk[3], Gr[2]],
 };
@@ -52,8 +52,8 @@ export function wall(T, x0, y0, x1, y1, o = {}) {
         if (x > x0) for (let yy = 2; yy < 8; yy++) P(x, y + yy, F[0]); x = xe; s++; } }
   } else if (k === 'lime') {
     R(x0, y0, w, h, F[1]);
-    for (let n = 0; n < Math.max(1, Math.floor(w * h / 2600)); n++) { const sx = x0 + Math.floor(hash(n, sd, 11) * (w - 8)), sy = y0 + Math.floor(hash(n, sd, 12) * (h - 12)), sw = 10 + Math.floor(hash(n, sd, 13) * 12), sh = 10 + Math.floor(hash(n, sd, 14) * 14);
-      for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) { if ((xx < 2 || xx >= sw - 2) && (yy < 2 || yy >= sh - 2)) continue; const edge = yy === 0 || xx === 0 ? F[0] : yy === sh - 1 || xx === sw - 1 ? F[2] : (yy >> 1) % 2 ? Wd[1] : Wd[2]; P(sx + xx, sy + yy, edge); } }
+    for (let n = 0; n < Math.max(1, Math.floor(w * h / 2600)); n++) { const sx = x0 + Math.floor(hash(n, sd, 11) * (w - 8)), sy = y0 + Math.floor(hash(n, sd, 12) * (h - 12)), sw = 8 + Math.floor(hash(n, sd, 13) * 8), sh = 8 + Math.floor(hash(n, sd, 14) * 8);
+      for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) { if ((xx < 2 || xx >= sw - 2) && (yy < 2 || yy >= sh - 2)) continue; const edge = yy === 0 || xx === 0 ? F[0] : yy === sh - 1 || xx === sw - 1 ? F[2] : yy % 4 === 2 ? Wd[2] : Wd[1]; P(sx + xx, sy + yy, edge); } }
     for (let n = 0; n < Math.floor(w / 18); n++) { const sx = x0 + 3 + Math.floor(hash(n, sd, 21) * (w - 6)), sy = y0 + Math.floor(hash(n, sd, 22) * h * 0.5), len = 12 + Math.floor(hash(n, sd, 23) * 14); for (let yy = sy; yy < Math.min(y1, sy + len); yy++) { P(sx, yy, F[0]); P(sx + 1, yy, F[0]); } }
     for (let n = 0; n < Math.floor(w / 30); n++) { const sx = x0 + 3 + Math.floor(hash(n, sd, 25) * (w - 20)), sy = y0 + 4 + Math.floor(hash(n, sd, 26) * (h - 14)); R(sx, sy, 10 + (n % 3) * 4, 2, F[2]); }
   } else if (k === 'brick') {
@@ -201,7 +201,7 @@ export const pole = (T, x, y0, y1, F = FAM.drift, w = 4) => { for (let y = y0; y
 export const lash = (T, x, y, w = 6) => { for (let j = 0; j < 4; j++) T.hline(x - 1, x + w, y + j, j % 2 ? Rp[2] : Rp[3]); };
 // an outside stair flight seen side-on from its foot (x0, y0) to its top (x1, y1): risers 16, treads 3 thick on a stringer 8 thick; lashed posts every 3 steps and a hand rope at 34
 export function stairRun(T, x0, y0, x1, y1, F = FAM.silv, o = {}) { const rise = 16, n = Math.max(1, Math.round(Math.abs(y0 - y1) / rise)), dx = (x1 - x0) / n, dy = (y1 - y0) / n, dir = Math.sign(dx) || 1, aw = Math.abs(dx);
-  for (let i = 0; i < n; i++) { const xs = Math.round(x0 + dx * i), ys = Math.round(y0 + dy * (i + 1)); for (let j = 0; j < aw; j++) { const xx = dir > 0 ? xs + j : xs - j; for (let k = 0; k < 11; k++) T.px(xx, ys + 3 + k, k === 10 ? F[0] : k < 2 ? F[1] : F[1]); T.px(xx, ys, F[3]); T.px(xx, ys + 1, F[2]); T.px(xx, ys + 2, F[0]); } T.vline(dir > 0 ? xs : xs, ys, ys + 2, F[0]); }
+  for (let i = 0; i < n; i++) { const xs = Math.round(x0 + dx * i), ys = Math.round(y0 + dy * (i + 1)); for (let j = 0; j < aw; j++) { const xx = dir > 0 ? xs + j : xs - j; for (let k = 0; k < 11; k++) T.px(xx, ys + 3 + k, k === 10 ? F[0] : F[2]); for (let k = 11; k < 17; k++) T.px(xx, ys + 3 + k, Dp[0]); T.px(xx, ys, F[3]); T.px(xx, ys + 1, F[2]); T.px(xx, ys + 2, F[0]); } T.vline(dir > 0 ? xs : xs, ys, ys + 2, F[0]); }
   if (o.rail !== false) { const pts = []; for (let i = 0; i <= n; i += (o.every ?? 3)) pts.push(i); if (pts[pts.length - 1] !== n) pts.push(n); for (const i of pts) { const xs = Math.round(x0 + dx * i), ys = Math.round(y0 + dy * i); pole(T, xs - 1, ys - 36, ys + (i === 0 ? 0 : 3), o.pf || FAM.drift, 3); }
     for (let k = 0; k <= n * aw; k++) { const t = k / (n * aw), xx = Math.round(x0 + (x1 - x0) * t), yy = Math.round(y0 + (y1 - y0) * t - 34); T.px(xx, yy, Rp[3]); T.px(xx, yy + 1, Rp[2]); } } }
 // a landing or gallery deck: 9 thick (a plank and the joist under it) from xl to xr at floor level y, brackets under it; rails optional (kind 'plank' | 'rope')
