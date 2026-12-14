@@ -1,11 +1,12 @@
 // Rookeries large C: the shrine niche, the rooftop cooking yard, the chimney crowd, the rope-bridge anchor.
 //  lg_shrine_niche   a board wall panel with a deep niche (a painted board with a plain bell mark, a shelf, a candle stub, a jar of dry herbs), a hood over it
-//  lg_cooking_yard   three pots (a tripod, a three-stone fire, a pot on the ground), a straw pallet, a salt barrel, a drying rack of flat cloth
+//  lg_cooking_yard   three pots (a hung pot, a three-stone fire, a pot on the ground), a straw pallet, a salt barrel, a drying rack of flat cloth
 //  lg_chimney_crowd  a brick stack with twelve pots in two ranks, iron straps, tarpaper flashing, and a ladder to its cap
 //  lg_bridge_anchor  two timber anchor posts with a crossbeam on a crib, the first span of a rope bridge with its hand rope, and a hooded lamp on a post
-import { mk, lg, box, boards, rimOn, post, beam, bar, rod, rope, coil, barrel, crate, sack, basket, pail, pot, heap, cloth, stoneBlock, moss, tarpaper, tin, bricks, clayPot, ladder, litPane, wallBB, eave, tinRoof, doorFrame, win, forkPole, stones3, arc,
+import { AMB, AMD, mk, lg, box, boards, rimOn, post, beam, bar, rod, rope, coil, barrel, crate, sack, basket, pail, pot, heap, cloth, stoneBlock, moss, tarpaper, tin, bricks, clayPot, ladder, litPane, wallBB, eave, tinRoof, doorFrame, win, forkPole, stones3, arc,
   H, idx, cl, cylTone, BK, WD, I, ST, EA, GR, LF, FL, HL, DP, GM, FB, SHR, RG, RU, SV, TAR, WT, LIME } from './_large_kit.mjs';
 import { chainV } from '../deco/_brush.mjs';
+import { hangPot } from './_scenery_a.mjs';
 
 const shrineNiche = () => mk(100, 126, (img) => {
   const FY = 125, X0 = 8, W = 84, T = FY - 112, nx = X0 + 25, nw = 34, ny = T + 26, nh = 50;
@@ -34,12 +35,12 @@ const cookingYard = () => mk(230, 96, (img) => {
   beam(img, 4, FY - 62, 53, 4, SV, 3); rope(img, 3, FY - 61, 9, FY - 61, 0, { th: 2 }); rope(img, 51, FY - 61, 57, FY - 61, 0, { th: 2 });
   cloth(img, 11, FY - 58, 24, 36, GM, 1, { ph: 1 }); cloth(img, 37, FY - 58, 13, 22, FB, 1, { ph: 3 });
   // a tripod: three lashed poles 52 tall, a rope down to a pot, three stones under it
-  const t = (cx) => { rod(img, cx, FY - 52, cx - 16, FY, SV, 3, 3); rod(img, cx, FY - 52, cx + 16, FY, SV, 4, 3); rod(img, cx, FY - 52, cx + 1, FY - 4, SV, 3, 3); rope(img, cx - 2, FY - 52, cx + 3, FY - 52, 0, { th: 3 }); rope(img, cx, FY - 49, cx, FY - 32, 0, { th: 2 }); pot(img, cx - 9, FY - 14, 18, 15); bar(img, cx - 10, FY - 30, 20, 2, 3); stoneBlock(img, cx - 14, FY, 10, 7, 3); stoneBlock(img, cx + 4, FY, 10, 7, 4); stoneBlock(img, cx - 5, FY, 9, 5, 3); fl.push([cx, FY - 8]); };
-  t(84);
+  const tOld = (cx) => { rod(img, cx, FY - 52, cx - 16, FY, SV, 3, 3); rod(img, cx, FY - 52, cx + 16, FY, SV, 4, 3); rod(img, cx, FY - 52, cx + 1, FY - 4, SV, 3, 3); rope(img, cx - 2, FY - 52, cx + 3, FY - 52, 0, { th: 3 }); rope(img, cx, FY - 49, cx, FY - 32, 0, { th: 2 }); pot(img, cx - 9, FY - 14, 18, 15); bar(img, cx - 10, FY - 30, 20, 2, 3); stoneBlock(img, cx - 14, FY, 10, 7, 3); stoneBlock(img, cx + 4, FY, 10, 7, 4); stoneBlock(img, cx - 5, FY, 9, 5, 3); fl.push([cx, FY - 8]); };
+  hangPot(img, 86, FY, fl);
   // a three-stone fire with a squat pot on it
-  stones3(img, 112, FY); pot(img, 115, FY - 8, 16, 11, { R: I }); bar(img, 114, FY - 19, 18, 2, 3); fl.push([123, FY - 4]);
+  stones3(img, 112, FY); pot(img, 115, FY - 8, 16, 11, { R: ST }); fl.push([123, FY - 4]);
   // a ground pot with a ladle and a heap of kindling
-  pot(img, 140, FY, 14, 14, { R: I }); box(img, 139, FY - 15, 16, 2, I, 3, { hi: 1 }); rod(img, 150, FY - 14, 160, FY - 3, WD, 3, 2); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(157 + i, FY - 4 + j, I[3]);
+  pot(img, 140, FY, 14, 14, { R: EA, }); box(img, 139, FY - 15, 16, 2, EA, 4, { hi: 1 }); rod(img, 150, FY - 14, 160, FY - 3, WD, 3, 2); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(157 + i, FY - 4 + j, I[3]);
   // a salt barrel with a lid board
   barrel(img, 166, FY, 26, 34, { R: SV, b: 3, hoops: [3, 15, 28], seed: 14 }); box(img, 165, FY - 36, 28, 3, SV, 4, { hi: 2 });
   // a straw pallet at the right, 8 high, with a folded blanket
@@ -82,11 +83,11 @@ const bridgeAnchor = () => mk(182, 144, (img) => {
   // a lamp post on the crib's left end, 126 tall, with an iron arm and a hooded lantern on a chain: its bottom 92 over the deck
   const lpx = 86; // lamp post stands at the deck's start, in front of the crib's right end
   post(img, 76, CT - 128, 5, 128, SV, 3, { grain: false }); box(img, 74, CT - 130, 9, 3, SV, 4, { hi: 1 }); bar(img, 80, CT - 126, 22, 3, 3); rod(img, 80, CT - 108, 92, CT - 124, I, 3, 2);
-  chainV(img, 99, CT - 123, CT - 116, I);
-  box(img, 93, CT - 117, 13, 3, I, 3, { hi: 2 }); for (let j = 0; j < 17; j++) for (let i = 0; i < 11; i++) img.px(94 + i, CT - 114 + j, i < 1 || i > 9 ? I[2 + (i > 5 ? 1 : 0)] : j > 14 ? I[1] : (i < 3 || i > 7) ? HL[1 + (i > 5 ? 1 : 0)] : ((j > 6 && j < 10 && i > 4 && i < 7) ? FL[1] : (j > 3 && j < 13 && i > 2 && i < 8) ? FL[0] : HL[3]));
-  box(img, 93, CT - 98, 13, 3, I, 3, { hi: 1 });
+  chainV(img, 99, CT - 123, CT - 111, I);
+  box(img, 94, CT - 111, 11, 3, I, 3, { hi: 2 }); for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) img.px(95 + i - 0, CT - 108 + j, i < 1 || i > 7 ? I[2 + (i > 4 ? 1 : 0)] : (j > 3 && j < 6 && i > 3 && i < 6) ? AMB : (j > 1 && j < 8 && i > 2 && i < 7) ? AMD : HL[2]);
+  box(img, 94, CT - 99, 11, 3, I, 3, { hi: 1 });
   moss(img, 6, FY - 1, 70, 3, 11);
-  return [[99, CT - 106]]; });
+  return [[99, CT - 103]]; });
 
 export const ITEMS = [
   lg('lg_shrine_niche', 'A wayside shrine: a recessed niche with a painted board and a plain bell mark, a shelf with a candle stub and herbs, a tarred hood', 'floor', shrineNiche),

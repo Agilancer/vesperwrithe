@@ -18,10 +18,10 @@ const stairTower = () => mk(206, 224, (img) => {
   clayPot(img, X0 + 63, uTop - 32, 6, 8, { b: 3 }); clayPot(img, X0 + 72, uTop - 32, 6, 6, { b: 3 });
   // ground storey: a window with one shutter folded, the street door (opening 42 x 72, head 82 incl. lintel), a vent
   const fl = [];
-  win(img, X0 + 10, FY - 78, 26, 34, { shut: 'left' });
+  win(img, X0 + 12, FY - 78, 22, 34, { shut: 'left' });
   const dX = X0 + 49; doorFrame(img, dX, FY, { w: 42 - 0, kind: 'corbel' });
   // upper storey: a lit window on the left, the gallery door above the deck at the same bay, a round vent
-  fl.push(...win(img, X0 + 8, deck - 62, 26, 34, { lit: true }));
+  fl.push(...win(img, X0 + 10, deck - 62, 22, 34, { lit: true }));
   const uX = dX; doorFrame(img, uX, deck, { stoop: false });
   // the gallery deck: a plank deck 8 thick on three iron-strapped brackets, in front of the face, x from the stair head to past the door; rail with a gap at the door
   const dx0 = X0 - 10, dx1 = X0 + TW + 4; box(img, dx0, deck, dx1 - dx0, 8, SV, 4, { hi: 2 }); rimOn(img, dx0, deck, dx1 - dx0, 1, SV, true, true); for (let i = 3; i < dx1 - dx0 - 2; i += 14) img.px(dx0 + i, deck + 3, SV[1]);
@@ -87,14 +87,14 @@ const pigeonLoft = () => mk(150, 190, (img) => {
 function DT0() { return BK; }
 
 const roofCistern = () => mk(118, 100, (img) => {
-  const FY = 99, TX = 8, TW = 78, TH = 44, st = 28, tb = FY - st - TH;
+  const FY = 99, TX = 8, TW = 78, TH = 34, st = 28, tb = FY - st - TH;
   // stand: four posts, two cross-braces, a bearer under the tank
   for (const x of [TX + 4, TX + 22, TX + 48, TX + 66]) post(img, x, FY - st, 8, st, SV, 3, { grain: false });
   rod(img, TX + 12, FY - 2, TX + 22, FY - st + 4, SV, 2, 2); rod(img, TX + 56, FY - 2, TX + 48, FY - st + 4, SV, 3, 2); rod(img, TX + 4, FY - 4, TX + 74, FY - 4, SV, 2, 2);
   beam(img, TX - 2, FY - st - 4, TW + 4, 6, SV, 3);
   // the tank: iron-banded timber staves, a plank lid, a wooden peg, a hatch of two boards
   for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) { const u = (i + 0.5) / TW; let t = 3 + (u < 0.08 ? -1 : u > 0.9 ? 1 : 0) + (j === 0 ? 1 : 0) - (j === TH - 1 ? 1 : 0); if (i % 9 === 8) t -= 1; if (j % 11 >= 2 && j % 11 <= 4 && H(Math.floor(i / 9), Math.floor(j / 11), 4) > 0.8 && i % 9 === 3) t -= 1; img.px(TX + i, tb + j, idx(SV, t)); }
-  for (const by of [tb + 6, tb + 22, tb + 36]) { for (let i = 0; i < TW; i++) { img.px(TX + i, by, I[i > TW * 0.8 ? 4 : 3]); img.px(TX + i, by + 1, I[i > TW * 0.8 ? 3 : 2]); img.px(TX + i, by + 2, I[1]); } for (const q of [TX + 14, TX + 60]) { img.px(q, by, I[5]); img.px(q + 1, by, I[4]); } }
+  for (const by of [tb + 5, tb + 17, tb + 28]) { for (let i = 0; i < TW; i++) { img.px(TX + i, by, I[i > TW * 0.8 ? 4 : 3]); img.px(TX + i, by + 1, I[i > TW * 0.8 ? 3 : 2]); img.px(TX + i, by + 2, I[1]); } for (const q of [TX + 14, TX + 60]) { img.px(q, by, I[5]); img.px(q + 1, by, I[4]); } }
   box(img, TX - 2, tb - 5, TW + 4, 6, SV, 3, { hi: 2 }); rimOn(img, TX - 2, tb - 5, TW + 4, 1, SV, true, true); box(img, TX + 28, tb - 9, 26, 5, SV, 4, { hi: 2 }); box(img, TX + 38, tb - 12, 6, 3, WD, 3, { hi: 1 });
   rimOn(img, TX, tb, TW, TH, SV, false, true);
   for (let i = 0; i < 10; i++) { img.px(TX + 6 + i, tb + TH - 2, GR[2 + (i % 4 > 1 ? 1 : 0)]); }
