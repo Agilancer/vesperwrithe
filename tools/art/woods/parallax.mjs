@@ -3,4 +3,5 @@
 import { A } from './_parallax_a.mjs';
 import { B } from './_parallax_b.mjs';
 import { C } from './_parallax_c.mjs';
-export const ITEMS = [...A, ...B, ...C];
+import { D } from './_parallax_d.mjs';
+export const ITEMS = [...A, ...B, ...C, ...D];
