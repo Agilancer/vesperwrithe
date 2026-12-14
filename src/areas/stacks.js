@@ -92,7 +92,7 @@ const ROOM = {
   // The Map Room: the great map table, sheets on every wall, the vice up to the celestial stacks. A phantom scribe, alone.
   stacks_1y(r, K) {
     L(K, 'compass_inlay'); K.air(1, 2, 38, 22).solid(28, 2, 38, 8); vice(K, 17, 23);
-    K.wall('map_sheets', 0, 0, 39, 24, 0.82).band('map_wall', 1, 38, 23, { dim: 0.45 });
+    K.wall('silk_bays_pilasters', 0, 0, 39, 24).band('map_wall', 1, 38, 23, { dim: 0.45 });
     K.prop('large/map_table_rack', 30, 23, { dim: 0.08 }).prop('atlas_stand', 8, 23).prop('map_rolls_pegs', 10, 17).prop('unrolled_scroll', 14, 23).hang('hung_globe_lamp', 30, 8, { at: 'top' });
     K.candles(23, 5, 26);
     K.foe('inkshade', 28, 15);
@@ -204,7 +204,7 @@ const DRESS = {
   relic: (K, r) => (r.gives === 'glass' ? L(K, 'compass_inlay', 'celestial_vault').wall('spines_folios', 0, 0, 39, 24, 0.78).band('celestial_wall', 1, 38, 23, { dim: 0.42 }).prop('bgobj/orrery', 20, 23, { dim: 0.3 }).hang('star_mobile', 20, 2)
     : L(K, 'tooled_leather_floor').wall('silk_bays_pilasters').band('record_vault', 1, 38, 23, { dim: 0.48 }).prop('extras/post_spiral', 8, 23).prop('extras/post_spiral', 31, 23)),
   secret: (K) => L(K, 'boards_pages', 'sooted_beam_grid').wall('brick_alcoves', 0, 0, 39, 24).band('heaped_archive', 1, 38, 23, { dim: 0.5 }).prop('extras/web_corner', 3, 6).prop('dust_sheet', 30, 23),
-  vest: (K) => L(K, 'boards_pages', undefined, 'brick_alcoves').wall('silk_bays_pilasters', 0, 0, K.W - 1, K.H - 1).band('nave_arcade', 1, K.W - 2, 23, { dim: 0.45 }).prop('lamp_standard', 8, 23).prop('lamp_standard', K.W - 8, 23, { flip: true }),
+  vest: (K) => L(K, 'boards_pages', undefined, 'brick_alcoves').wall('silk_bays_pilasters', 0, 0, K.W - 1, K.H - 1).band('nave_arcade', 1, K.W - 2, 23, { dim: 0.45 }).prop('extras/door_frame', K.W / 2, 23).prop('extras/lintel', K.W / 2, 17).prop('lamp_standard', 8, 23).prop('lamp_standard', K.W - 8, 23, { flip: true }),
   boss: (K) => L(K, 'compass_inlay', 'celestial_vault').wall('silk_bays_pilasters', 0, 0, K.W - 1, K.H - 1, 0.76).band('gallery_tiers', 1, K.W - 2, K.H - 2, { dim: 0.45 }).band('bay_ranks', 1, K.W - 2, K.H - 18, { dim: 0.55 }).band('clerestory', 1, K.W - 2, K.H - 32, { dim: 0.6 }).platKind('hung_shelf')
     .prop('bgobj/archivist_throne', K.W / 2, K.H - 2, { dim: 0.2 }).prop('extras/pier_oak', 4, K.H - 2).prop('extras/pier_oak', K.W - 4, K.H - 2).prop('lamp_standard', 8, K.H - 2).prop('lamp_standard', K.W - 8, K.H - 2, { flip: true }),
 };
