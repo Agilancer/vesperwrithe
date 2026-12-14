@@ -20,3 +20,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [oubliette](../assets/collections/oubliette/extension/catalog.json) | 137 | 36 | 36 | 40 (10) | 30 | 40 / 29 / 23 / 10 | 25 | 48 | Paired shackles now hang from crossheads. The restraint rack and confiscated cargo supply the two missing floor props. |
 | [cloister](../assets/collections/cloister/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Trefoils sit on recessed panels with a sill beneath the stem. |
 | [undercroft](../assets/collections/undercroft/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Braced timber shelves support the upper casks. |
+| [chapel](../assets/collections/chapel/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Bell yokes and clappers hang within narrow belfries. |
