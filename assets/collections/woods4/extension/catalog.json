@@ -1,0 +1,3522 @@
+{
+ "area": "woods4",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 50,
+  "wall": 20,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "noose-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "noose-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "noose-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "noose-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "noose-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "noose-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "noose-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "noose-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-dentil-l",
+    "m": "noose-dentil-m",
+    "c": "noose-dentil-c",
+    "a": "noose-dentil-a",
+    "r": "noose-dentil-r",
+    "s": "noose-dentil-s",
+    "l2": "noose-dentil-l2",
+    "r2": "noose-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-truss-l",
+    "m": "noose-truss-m",
+    "c": "noose-truss-c",
+    "a": "noose-truss-a",
+    "r": "noose-truss-r",
+    "s": "noose-truss-s",
+    "l2": "noose-truss-l2",
+    "r2": "noose-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-keystone-l",
+    "m": "noose-keystone-m",
+    "c": "noose-keystone-c",
+    "a": "noose-keystone-a",
+    "r": "noose-keystone-r",
+    "s": "noose-keystone-s",
+    "l2": "noose-keystone-l2",
+    "r2": "noose-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-slatted-l",
+    "m": "noose-slatted-m",
+    "c": "noose-slatted-c",
+    "a": "noose-slatted-a",
+    "r": "noose-slatted-r",
+    "s": "noose-slatted-s",
+    "l2": "noose-slatted-l2",
+    "r2": "noose-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-footbridge-l",
+    "m": "noose-footbridge-m",
+    "c": "noose-footbridge-c",
+    "a": "noose-footbridge-a",
+    "r": "noose-footbridge-r",
+    "s": "noose-footbridge-s",
+    "l2": "noose-footbridge-l2",
+    "r2": "noose-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-scallop-l",
+    "m": "noose-scallop-m",
+    "c": "noose-scallop-c",
+    "a": "noose-scallop-a",
+    "r": "noose-scallop-r",
+    "s": "noose-scallop-s",
+    "l2": "noose-scallop-l2",
+    "r2": "noose-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-staple-l",
+    "m": "noose-staple-m",
+    "c": "noose-staple-c",
+    "a": "noose-staple-a",
+    "r": "noose-staple-r",
+    "s": "noose-staple-s",
+    "l2": "noose-staple-l2",
+    "r2": "noose-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-architrave-l",
+    "m": "noose-architrave-m",
+    "c": "noose-architrave-c",
+    "a": "noose-architrave-a",
+    "r": "noose-architrave-r",
+    "s": "noose-architrave-s",
+    "l2": "noose-architrave-l2",
+    "r2": "noose-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-rail-l",
+    "m": "noose-rail-m",
+    "c": "noose-rail-c",
+    "a": "noose-rail-a",
+    "r": "noose-rail-r",
+    "s": "noose-rail-s",
+    "l2": "noose-rail-l2",
+    "r2": "noose-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-toothless-l",
+    "m": "noose-toothless-m",
+    "c": "noose-toothless-c",
+    "a": "noose-toothless-a",
+    "r": "noose-toothless-r",
+    "s": "noose-toothless-s",
+    "l2": "noose-toothless-l2",
+    "r2": "noose-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-corbel-l",
+    "m": "noose-corbel-m",
+    "c": "noose-corbel-c",
+    "a": "noose-corbel-a",
+    "r": "noose-corbel-r",
+    "s": "noose-corbel-s",
+    "l2": "noose-corbel-l2",
+    "r2": "noose-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "noose-vent-l",
+    "m": "noose-vent-m",
+    "c": "noose-vent-c",
+    "a": "noose-vent-a",
+    "r": "noose-vent-r",
+    "s": "noose-vent-s",
+    "l2": "noose-vent-l2",
+    "r2": "noose-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "noose-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-quarterfoil-l",
+    "m": "noose-quarterfoil-m",
+    "c": "noose-quarterfoil-c",
+    "a": "noose-quarterfoil-a",
+    "r": "noose-quarterfoil-r",
+    "s": "noose-quarterfoil-s",
+    "l2": "noose-quarterfoil-l2",
+    "r2": "noose-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "ledge",
+   "key": "noose-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-dovetail-l",
+    "m": "noose-dovetail-m",
+    "c": "noose-dovetail-c",
+    "a": "noose-dovetail-a",
+    "r": "noose-dovetail-r",
+    "s": "noose-dovetail-s",
+    "l2": "noose-dovetail-l2",
+    "r2": "noose-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "ledge",
+   "key": "noose-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-pendant-l",
+    "m": "noose-pendant-m",
+    "c": "noose-pendant-c",
+    "a": "noose-pendant-a",
+    "r": "noose-pendant-r",
+    "s": "noose-pendant-s",
+    "l2": "noose-pendant-l2",
+    "r2": "noose-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "ledge",
+   "key": "noose-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-coffer-l",
+    "m": "noose-coffer-m",
+    "c": "noose-coffer-c",
+    "a": "noose-coffer-a",
+    "r": "noose-coffer-r",
+    "s": "noose-coffer-s",
+    "l2": "noose-coffer-l2",
+    "r2": "noose-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "ledge",
+   "key": "noose-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-knot-l",
+    "m": "noose-knot-m",
+    "c": "noose-knot-c",
+    "a": "noose-knot-a",
+    "r": "noose-knot-r",
+    "s": "noose-knot-s",
+    "l2": "noose-knot-l2",
+    "r2": "noose-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "ledge",
+   "key": "noose-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-beam-l",
+    "m": "noose-beam-m",
+    "c": "noose-beam-c",
+    "a": "noose-beam-a",
+    "r": "noose-beam-r",
+    "s": "noose-beam-s",
+    "l2": "noose-beam-l2",
+    "r2": "noose-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "ledge",
+   "key": "noose-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-plinth-l",
+    "m": "noose-plinth-m",
+    "c": "noose-plinth-c",
+    "a": "noose-plinth-a",
+    "r": "noose-plinth-r",
+    "s": "noose-plinth-s",
+    "l2": "noose-plinth-l2",
+    "r2": "noose-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "ledge",
+   "key": "noose-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "noose-collar-l",
+    "m": "noose-collar-m",
+    "c": "noose-collar-c",
+    "a": "noose-collar-a",
+    "r": "noose-collar-r",
+    "s": "noose-collar-s",
+    "l2": "noose-collar-l2",
+    "r2": "noose-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "noose-link"
+  },
+  {
+   "group": "background",
+   "key": "noose-belfry",
+   "at": "floor",
+   "w": 299,
+   "h": 195,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "noose-stepped-bays",
+   "at": "floor",
+   "w": 330,
+   "h": 207,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "noose-triple-court",
+   "at": "floor",
+   "w": 299,
+   "h": 116,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "noose-service-gallery",
+   "at": "floor",
+   "w": 299,
+   "h": 202,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "noose-high-seal",
+   "at": "floor",
+   "w": 299,
+   "h": 236,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "noose-pier",
+   "at": "floor",
+   "w": 117,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-swag",
+   "at": "floor",
+   "w": 101,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-steps",
+   "at": "floor",
+   "w": 97,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-sapling",
+   "at": "floor",
+   "w": 112,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-rag",
+   "at": "ceiling",
+   "w": 52,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-rubble",
+   "at": "floor",
+   "w": 110,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-braces",
+   "at": "floor",
+   "w": 90,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-forks",
+   "at": "floor",
+   "w": 92,
+   "h": 81,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "noose-freight",
+   "at": "floor",
+   "w": 96,
+   "h": 39,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-1",
+   "at": "wall",
+   "w": 22,
+   "h": 48
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-2",
+   "at": "wall",
+   "w": 17,
+   "h": 44
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-3",
+   "at": "wall",
+   "w": 22,
+   "h": 51
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-4",
+   "at": "wall",
+   "w": 33,
+   "h": 58
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-5",
+   "at": "wall",
+   "w": 33,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-6",
+   "at": "wall",
+   "w": 39,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-7",
+   "at": "wall",
+   "w": 41,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-8",
+   "at": "wall",
+   "w": 33,
+   "h": 32
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-9",
+   "at": "wall",
+   "w": 14,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-10",
+   "at": "wall",
+   "w": 25,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-11",
+   "at": "wall",
+   "w": 29,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-12",
+   "at": "wall",
+   "w": 30,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-13",
+   "at": "wall",
+   "w": 40,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-14",
+   "at": "wall",
+   "w": 36,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-15",
+   "at": "wall",
+   "w": 41,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-16",
+   "at": "wall",
+   "w": 34,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-17",
+   "at": "wall",
+   "w": 37,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-18",
+   "at": "wall",
+   "w": 36,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-19",
+   "at": "wall",
+   "w": 36,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-20",
+   "at": "wall",
+   "w": 39,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-21",
+   "at": "wall",
+   "w": 14,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-22",
+   "at": "wall",
+   "w": 15,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "noose-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "noose-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "noose-column-1",
+   "at": "floor",
+   "w": 42,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "noose-column-2",
+   "at": "floor",
+   "w": 40,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "noose-column-3",
+   "at": "floor",
+   "w": 40,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "noose-column-4",
+   "at": "floor",
+   "w": 38,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "noose-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "noose-column-6",
+   "at": "floor",
+   "w": 46,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "noose-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "noose-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "noose-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "noose-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "noose-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "noose-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "noose-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "noose-underpass-near": {
+    "x": 300,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-ridge-near": {
+    "x": 813,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-colonnade-near": {
+    "x": 1326,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-upperworks-near": {
+    "x": 0,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-spans-near": {
+    "x": 513,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-clerestory-near": {
+    "x": 1026,
+    "y": 237,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rampart-near": {
+    "x": 0,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-orchard-near": {
+    "x": 513,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-overhang-near": {
+    "x": 1026,
+    "y": 462,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-procession-near": {
+    "x": 0,
+    "y": 687,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-skyline-ruin-near": {
+    "x": 513,
+    "y": 687,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-basket-bond": {
+    "x": 157,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-broken-course": {
+    "x": 286,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-check-inlay": {
+    "x": 415,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarry-split": {
+    "x": 544,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-tongue-groove": {
+    "x": 673,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-hooked-slate": {
+    "x": 802,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-fan-brick": {
+    "x": 931,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-square-coffer": {
+    "x": 1060,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-fishbone": {
+    "x": 1189,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rib-vault": {
+    "x": 1318,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-tesserae": {
+    "x": 1447,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-boss-plate": {
+    "x": 1576,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rope-lath": {
+    "x": 1705,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-fluted-facing": {
+    "x": 1834,
+    "y": 912,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-chip-bed": {
+    "x": 0,
+    "y": 1057,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-seal-course": {
+    "x": 129,
+    "y": 1057,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-link": {
+    "x": 1823,
+    "y": 1215,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-l": {
+    "x": 446,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-m": {
+    "x": 463,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-c": {
+    "x": 480,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-a": {
+    "x": 497,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-r": {
+    "x": 514,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-s": {
+    "x": 531,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-l2": {
+    "x": 548,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dentil-r2": {
+    "x": 565,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-l": {
+    "x": 582,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-m": {
+    "x": 599,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-c": {
+    "x": 616,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-a": {
+    "x": 633,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-r": {
+    "x": 650,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-s": {
+    "x": 667,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-l2": {
+    "x": 684,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-truss-r2": {
+    "x": 701,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-l": {
+    "x": 718,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-m": {
+    "x": 735,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-c": {
+    "x": 752,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-a": {
+    "x": 769,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-r": {
+    "x": 786,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-s": {
+    "x": 803,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-l2": {
+    "x": 820,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-keystone-r2": {
+    "x": 837,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-l": {
+    "x": 854,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-m": {
+    "x": 871,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-c": {
+    "x": 888,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-a": {
+    "x": 905,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-r": {
+    "x": 922,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-s": {
+    "x": 939,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-l2": {
+    "x": 956,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-slatted-r2": {
+    "x": 973,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-l": {
+    "x": 990,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-m": {
+    "x": 1007,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-c": {
+    "x": 1024,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-a": {
+    "x": 1041,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-r": {
+    "x": 1058,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-s": {
+    "x": 1075,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-l2": {
+    "x": 1092,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-footbridge-r2": {
+    "x": 1109,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-l": {
+    "x": 1126,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-m": {
+    "x": 1143,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-c": {
+    "x": 1160,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-a": {
+    "x": 1177,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-r": {
+    "x": 1194,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-s": {
+    "x": 1211,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-l2": {
+    "x": 1228,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-scallop-r2": {
+    "x": 1245,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-l": {
+    "x": 1262,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-m": {
+    "x": 1279,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-c": {
+    "x": 1296,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-a": {
+    "x": 1313,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-r": {
+    "x": 1330,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-s": {
+    "x": 1347,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-l2": {
+    "x": 1364,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-staple-r2": {
+    "x": 1381,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-l": {
+    "x": 1398,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-m": {
+    "x": 1415,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-c": {
+    "x": 1432,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-a": {
+    "x": 1449,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-r": {
+    "x": 1466,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-s": {
+    "x": 1483,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-l2": {
+    "x": 1500,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-architrave-r2": {
+    "x": 1517,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-l": {
+    "x": 1534,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-m": {
+    "x": 1551,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-c": {
+    "x": 1568,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-a": {
+    "x": 1585,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-r": {
+    "x": 1602,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-s": {
+    "x": 1619,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-l2": {
+    "x": 1636,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-rail-r2": {
+    "x": 1653,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-l": {
+    "x": 1670,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-m": {
+    "x": 1687,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-c": {
+    "x": 1704,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-a": {
+    "x": 1721,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-r": {
+    "x": 1738,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-s": {
+    "x": 1755,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-l2": {
+    "x": 1772,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-toothless-r2": {
+    "x": 1789,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-l": {
+    "x": 1806,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-m": {
+    "x": 1823,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-c": {
+    "x": 1840,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-a": {
+    "x": 1857,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-r": {
+    "x": 1874,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-s": {
+    "x": 1891,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-l2": {
+    "x": 1908,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-corbel-r2": {
+    "x": 1925,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-l": {
+    "x": 1942,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-m": {
+    "x": 1959,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-c": {
+    "x": 1976,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-a": {
+    "x": 1993,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-r": {
+    "x": 2010,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-s": {
+    "x": 2027,
+    "y": 1186,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-l2": {
+    "x": 0,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-vent-r2": {
+    "x": 17,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-l": {
+    "x": 34,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-m": {
+    "x": 51,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-c": {
+    "x": 68,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-a": {
+    "x": 85,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-r": {
+    "x": 102,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-s": {
+    "x": 119,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-l2": {
+    "x": 136,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-quarterfoil-r2": {
+    "x": 153,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-l": {
+    "x": 170,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-m": {
+    "x": 187,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-c": {
+    "x": 204,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-a": {
+    "x": 221,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-r": {
+    "x": 238,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-s": {
+    "x": 255,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-l2": {
+    "x": 272,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-dovetail-r2": {
+    "x": 289,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-l": {
+    "x": 306,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-m": {
+    "x": 323,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-c": {
+    "x": 340,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-a": {
+    "x": 357,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-r": {
+    "x": 374,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-s": {
+    "x": 391,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-l2": {
+    "x": 408,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-pendant-r2": {
+    "x": 425,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-l": {
+    "x": 442,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-m": {
+    "x": 459,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-c": {
+    "x": 476,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-a": {
+    "x": 493,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-r": {
+    "x": 510,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-s": {
+    "x": 527,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-l2": {
+    "x": 544,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-coffer-r2": {
+    "x": 561,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-l": {
+    "x": 578,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-m": {
+    "x": 595,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-c": {
+    "x": 612,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-a": {
+    "x": 629,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-r": {
+    "x": 646,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-s": {
+    "x": 663,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-l2": {
+    "x": 680,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-knot-r2": {
+    "x": 697,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-l": {
+    "x": 714,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-m": {
+    "x": 731,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-c": {
+    "x": 748,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-a": {
+    "x": 765,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-r": {
+    "x": 782,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-s": {
+    "x": 799,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-l2": {
+    "x": 816,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-beam-r2": {
+    "x": 833,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-l": {
+    "x": 850,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-m": {
+    "x": 867,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-c": {
+    "x": 884,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-a": {
+    "x": 901,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-r": {
+    "x": 918,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-s": {
+    "x": 935,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-l2": {
+    "x": 952,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-plinth-r2": {
+    "x": 969,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-l": {
+    "x": 986,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-m": {
+    "x": 1003,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-c": {
+    "x": 1020,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-a": {
+    "x": 1037,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-r": {
+    "x": 1054,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-s": {
+    "x": 1071,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-l2": {
+    "x": 1088,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-collar-r2": {
+    "x": 1105,
+    "y": 1215,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "noose-belfry": {
+    "x": 1657,
+    "y": 687,
+    "w": 299,
+    "h": 195,
+    "ox": 149,
+    "oy": 195
+   },
+   "noose-stepped-bays": {
+    "x": 1026,
+    "y": 687,
+    "w": 330,
+    "h": 207,
+    "ox": 165,
+    "oy": 207
+   },
+   "noose-triple-court": {
+    "x": 258,
+    "y": 1057,
+    "w": 299,
+    "h": 116,
+    "ox": 149,
+    "oy": 116
+   },
+   "noose-service-gallery": {
+    "x": 1357,
+    "y": 687,
+    "w": 299,
+    "h": 202,
+    "ox": 149,
+    "oy": 202
+   },
+   "noose-high-seal": {
+    "x": 0,
+    "y": 0,
+    "w": 299,
+    "h": 236,
+    "ox": 149,
+    "oy": 236
+   },
+   "noose-pier": {
+    "x": 0,
+    "y": 912,
+    "w": 117,
+    "h": 144,
+    "ox": 58,
+    "oy": 144
+   },
+   "noose-swag": {
+    "x": 1596,
+    "y": 1057,
+    "w": 101,
+    "h": 53,
+    "ox": 50,
+    "oy": 53
+   },
+   "noose-steps": {
+    "x": 1762,
+    "y": 1057,
+    "w": 97,
+    "h": 43,
+    "ox": 48,
+    "oy": 43
+   },
+   "noose-sapling": {
+    "x": 640,
+    "y": 1057,
+    "w": 112,
+    "h": 97,
+    "ox": 56,
+    "oy": 97
+   },
+   "noose-drops": {
+    "x": 806,
+    "y": 1057,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "noose-rag": {
+    "x": 753,
+    "y": 1057,
+    "w": 52,
+    "h": 96,
+    "ox": 26,
+    "oy": 0
+   },
+   "noose-rubble": {
+    "x": 0,
+    "y": 1186,
+    "w": 110,
+    "h": 28,
+    "ox": 55,
+    "oy": 28
+   },
+   "noose-braces": {
+    "x": 920,
+    "y": 1057,
+    "w": 90,
+    "h": 92,
+    "ox": 45,
+    "oy": 92
+   },
+   "noose-forks": {
+    "x": 1054,
+    "y": 1057,
+    "w": 92,
+    "h": 81,
+    "ox": 46,
+    "oy": 81
+   },
+   "noose-freight": {
+    "x": 1860,
+    "y": 1057,
+    "w": 96,
+    "h": 39,
+    "ox": 48,
+    "oy": 39
+   },
+   "noose-decal-1": {
+    "x": 1721,
+    "y": 1057,
+    "w": 22,
+    "h": 48,
+    "ox": 11,
+    "oy": 24
+   },
+   "noose-decal-2": {
+    "x": 1744,
+    "y": 1057,
+    "w": 17,
+    "h": 44,
+    "ox": 8,
+    "oy": 22
+   },
+   "noose-decal-3": {
+    "x": 1698,
+    "y": 1057,
+    "w": 22,
+    "h": 51,
+    "ox": 11,
+    "oy": 25
+   },
+   "noose-decal-4": {
+    "x": 1562,
+    "y": 1057,
+    "w": 33,
+    "h": 58,
+    "ox": 16,
+    "oy": 29
+   },
+   "noose-decal-5": {
+    "x": 1828,
+    "y": 1215,
+    "w": 33,
+    "h": 16,
+    "ox": 16,
+    "oy": 8
+   },
+   "noose-decal-6": {
+    "x": 1185,
+    "y": 1215,
+    "w": 39,
+    "h": 22,
+    "ox": 19,
+    "oy": 11
+   },
+   "noose-decal-7": {
+    "x": 1225,
+    "y": 1215,
+    "w": 41,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "noose-decal-8": {
+    "x": 1957,
+    "y": 1057,
+    "w": 33,
+    "h": 32,
+    "ox": 16,
+    "oy": 16
+   },
+   "noose-decal-9": {
+    "x": 182,
+    "y": 1186,
+    "w": 14,
+    "h": 27,
+    "ox": 7,
+    "oy": 13
+   },
+   "noose-decal-10": {
+    "x": 1159,
+    "y": 1215,
+    "w": 25,
+    "h": 23,
+    "ox": 12,
+    "oy": 11
+   },
+   "noose-decal-11": {
+    "x": 197,
+    "y": 1186,
+    "w": 29,
+    "h": 26,
+    "ox": 14,
+    "oy": 13
+   },
+   "noose-decal-12": {
+    "x": 227,
+    "y": 1186,
+    "w": 30,
+    "h": 26,
+    "ox": 15,
+    "oy": 13
+   },
+   "noose-decal-13": {
+    "x": 258,
+    "y": 1186,
+    "w": 40,
+    "h": 26,
+    "ox": 20,
+    "oy": 13
+   },
+   "noose-decal-14": {
+    "x": 299,
+    "y": 1186,
+    "w": 36,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "noose-decal-15": {
+    "x": 111,
+    "y": 1186,
+    "w": 41,
+    "h": 28,
+    "ox": 20,
+    "oy": 14
+   },
+   "noose-decal-16": {
+    "x": 336,
+    "y": 1186,
+    "w": 34,
+    "h": 25,
+    "ox": 17,
+    "oy": 12
+   },
+   "noose-decal-17": {
+    "x": 371,
+    "y": 1186,
+    "w": 37,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "noose-decal-18": {
+    "x": 409,
+    "y": 1186,
+    "w": 36,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "noose-decal-19": {
+    "x": 1122,
+    "y": 1215,
+    "w": 36,
+    "h": 24,
+    "ox": 18,
+    "oy": 12
+   },
+   "noose-decal-20": {
+    "x": 1267,
+    "y": 1215,
+    "w": 39,
+    "h": 22,
+    "ox": 19,
+    "oy": 11
+   },
+   "noose-decal-21": {
+    "x": 1517,
+    "y": 1215,
+    "w": 14,
+    "h": 17,
+    "ox": 7,
+    "oy": 8
+   },
+   "noose-decal-22": {
+    "x": 1404,
+    "y": 1215,
+    "w": 15,
+    "h": 18,
+    "ox": 7,
+    "oy": 9
+   },
+   "noose-decal-23": {
+    "x": 153,
+    "y": 1186,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "noose-decal-24": {
+    "x": 1991,
+    "y": 1057,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "noose-trim-1": {
+    "x": 485,
+    "y": 1240,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "noose-trim-2": {
+    "x": 388,
+    "y": 1240,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "noose-trim-3": {
+    "x": 97,
+    "y": 1240,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "noose-trim-4": {
+    "x": 1532,
+    "y": 1215,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "noose-trim-5": {
+    "x": 194,
+    "y": 1240,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "noose-trim-6": {
+    "x": 1862,
+    "y": 1215,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "noose-trim-7": {
+    "x": 1629,
+    "y": 1215,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "noose-trim-8": {
+    "x": 1420,
+    "y": 1215,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "noose-trim-9": {
+    "x": 291,
+    "y": 1240,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "noose-trim-10": {
+    "x": 0,
+    "y": 1240,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "noose-trim-11": {
+    "x": 1726,
+    "y": 1215,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "noose-trim-12": {
+    "x": 1307,
+    "y": 1215,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "noose-column-1": {
+    "x": 1011,
+    "y": 1057,
+    "w": 42,
+    "h": 86,
+    "ox": 21,
+    "oy": 86
+   },
+   "noose-column-2": {
+    "x": 599,
+    "y": 1057,
+    "w": 40,
+    "h": 101,
+    "ox": 20,
+    "oy": 101
+   },
+   "noose-column-3": {
+    "x": 558,
+    "y": 1057,
+    "w": 40,
+    "h": 116,
+    "ox": 20,
+    "oy": 116
+   },
+   "noose-column-4": {
+    "x": 118,
+    "y": 912,
+    "w": 38,
+    "h": 131,
+    "ox": 19,
+    "oy": 131
+   },
+   "noose-column-5": {
+    "x": 2004,
+    "y": 687,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "noose-column-6": {
+    "x": 1957,
+    "y": 687,
+    "w": 46,
+    "h": 161,
+    "ox": 23,
+    "oy": 161
+   },
+   "noose-light-1": {
+    "x": 1504,
+    "y": 1057,
+    "w": 57,
+    "h": 62,
+    "ox": 28,
+    "oy": 31
+   },
+   "noose-light-2": {
+    "x": 1229,
+    "y": 1057,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "noose-light-3": {
+    "x": 1436,
+    "y": 1057,
+    "w": 67,
+    "h": 63,
+    "ox": 33,
+    "oy": 31
+   },
+   "noose-light-4": {
+    "x": 1286,
+    "y": 1057,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "noose-light-5": {
+    "x": 1147,
+    "y": 1057,
+    "w": 81,
+    "h": 66,
+    "ox": 40,
+    "oy": 33
+   },
+   "noose-light-6": {
+    "x": 1354,
+    "y": 1057,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}
