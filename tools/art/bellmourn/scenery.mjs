@@ -1,2 +1,4 @@
-// bellmourn: the scenery group (roster in docs/briefs/art-bellmourn.md). Builders fill ITEMS.
-export const ITEMS = [];
+// Bellmourn's scenery: 80 hand-scale props (40 floor, 20 wall, 10 ceiling, 10 front-layer). Parts _scenery_a..f.
+import { ITEMS as A } from './_scenery_a.mjs';
+import { ITEMS as B } from './_scenery_b.mjs';
+export const ITEMS = [...A, ...B];

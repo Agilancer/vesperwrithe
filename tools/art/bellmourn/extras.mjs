@@ -1,2 +1,7 @@
-// bellmourn: the extras group (roster in docs/briefs/art-bellmourn.md). Builders fill ITEMS.
-export const ITEMS = [];
+// bellmourn: the extras group. Roster in _extras_a.mjs.
+import { ITEMS_A } from './_extras_a.mjs';
+import { ITEMS_B } from './_extras_b.mjs';
+import { ITEMS_C } from './_extras_c.mjs';
+import { ITEMS_D } from './_extras_d.mjs';
+import { ITEMS_E } from './_extras_e.mjs';
+export const ITEMS = [...ITEMS_A, ...ITEMS_B, ...ITEMS_C, ...ITEMS_D, ...ITEMS_E];
