@@ -11,7 +11,7 @@ import { DYES } from './kit.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
-import { floorAt, wallAt, solid, tile, treadDy } from './world.js';
+import { floorAt, wallAt, solid, tile, treadDy, openStair } from './world.js';
 import { daisLift } from './shrines.js';
 import { T, TILE } from './rooms.js';
 import { roomLv } from './castle.js';
@@ -211,8 +211,11 @@ export function updatePlayer() {
   let nx = p.x + p.vx; nx = clamp(nx, HW + 1, G.rw - HW - 1);
   if (!wallAt(nx, p.y, HW, h)) p.x = nx; else p.vx = 0;
   if (p.onGround) {
-    const f = floorAt(p.x, p.y - 14, p.y + 10, p.dropT <= 0);
-    if (f === null) { p.onGround = false; p.vy = 0; } else p.y = f;
+    // An open flight is climbed only by one who means to: UP held at its foot (or already on it, or stepping down onto
+    // its head from the landing it leaves). Otherwise he walks on under it.
+    const pl = p.dropT <= 0, all = floorAt(p.x, p.y - 14, p.y + 10, pl), flat = all === null ? null : floorAt(p.x, p.y - 14, p.y + 10, pl, true); let f = all; p.stairAt = false;
+    if (all !== flat && !p.stair && !held.up) { if (flat !== null) { f = flat; p.stairAt = all < p.y - 1.5; } else if (all < p.y - 1.5) f = null; }
+    if (f === null) { p.onGround = false; p.vy = 0; p.stair = false; } else { p.y = f; p.stair = f === all && all !== flat; }
   } else {
     const ny = p.y + p.vy;
     if (p.vy >= 0) {
@@ -400,7 +403,9 @@ export function drawPlayer(ctx, cx, cy) {
   for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= GAP - 4) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has left it behind
   if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch') return;
   if (p.gone) return;   // carried off by a Wayring (src/shrines.js)
-  cy -= p.onGround ? Math.round(treadDy(p.x, p.y)) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
+  // on a stair he glides along the ramp while he moves and settles onto the painted tread when he stops (no bobbing from tread to tread)
+  p.td = (p.td || 0) + ((p.onGround && Math.abs(p.vx) < 0.2 ? treadDy(p.x, p.y) : 0) - (p.td || 0)) * 0.25;
+  cy -= p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
   drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
 }

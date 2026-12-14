@@ -16,10 +16,15 @@ export function sleeping(e, hh) {
   if (onScreen(e.x, e.y - hh, e.awake ? 220 : 6)) { e.awake = true; return false; }
   e.awake = false; return true;
 }
-export function floorAt(x, y0, y1, plats = true) {
+// An open stair is a flight with nothing built under it (slope tiles over air): he walks past its foot unless he means
+// to climb (src/player.js), so a way can run under it. noOpen leaves such flights out of the search.
+const openTile = (tx, ty, t) => (t === T.UP || t === T.DOWN) && !(G.room.at(tx, ty + 1) === T.SOLID && G.room.at(tx + (t === T.UP ? 1 : -1), ty) === T.SOLID);   // built solid under itself and under the next step up: a ramp, not a flight
+export const openStair = (x, y) => { const tx = Math.floor(x / TILE), ty = Math.floor((y - 0.5) / TILE); return openTile(tx, ty, G.room.at(tx, ty)); };
+export function floorAt(x, y0, y1, plats = true, noOpen = false) {
   const tx = Math.floor(x / TILE), lx = x - tx * TILE;
   for (let ty = Math.floor(y0 / TILE); ty <= Math.floor(y1 / TILE); ty++) {
     const t = G.room.at(tx, ty); let s = null;
+    if (noOpen && openTile(tx, ty, t)) continue;
     if (t === T.SOLID) s = ty * TILE; else if (t === T.UP) s = ty * TILE + TILE - lx; else if (t === T.DOWN) s = ty * TILE + lx; else if (t === T.PLAT && plats) s = ty * TILE;
     if (s !== null && s >= y0 - 0.01 && s <= y1 + 0.01) return s;
     if (s !== null && t !== T.PLAT && s < y0 && ty * TILE + TILE > y0) return s; // already inside a block: its top

@@ -43,6 +43,8 @@ function check(r, raven) {
   }
   const bad = [];
   if (process.env.DEBUG === r.id) for (const a of ways) { const S = reach(...a.in); console.log(a.l.dir + a.l.j, a.in, [...S].join(' ')); }
+  // a room laid out by hand: every chest, relic, vessel, font and wayring in it can be walked to from its first way in
+  if (r.kit && ways.length && ways[0].in[1] >= 0) { const S = reach(...ways[0].in); for (const e of r.ents) if (['chest', 'relic', 'vessel', 'save', 'warp'].includes(e.type)) { const x = Math.floor(e.x / 16), y = Math.round(e.y / 16); if (![x - 1, x, x + 1].some((q) => S.has(q + ',' + y))) bad.push(e.type + ' at ' + x + ',' + y + ' out of reach'); } }
   for (const a of ways) { if (a.in[1] < 0) { bad.push(a.l.dir + ' lands nowhere'); continue; } const S = reach(...a.in); for (const b of ways) if (b !== a && !b.out(S)) bad.push(a.l.dir + a.l.i + ',' + a.l.j + ' -> ' + b.l.dir + b.l.i + ',' + b.l.j); }
   return bad;
 }

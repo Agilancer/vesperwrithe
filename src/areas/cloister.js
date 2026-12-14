@@ -125,8 +125,8 @@ const ROOM = {
     K.candles(73, 31); K.candles(48, 30); K.candles(23, 12);
     K.foe('flitter', 26, 58).foe('flitter', 10, 40).foe('flitter', 28, 16).foe('bonearcher', 34, 36); K.sentry('gargoyle', 8, 23);
   },
-  // The Great Garth: the open court. A terrace with the fountain under the old yew, a belvedere over the east walk.
-  // The first time he crosses it the doors shut on an ambush.
+  // The Great Garth: the open court. A terrace with the fountain under the old yew, a belvedere over the east walk, the
+  // Slide's cell beyond its east door. The first time he crosses it the gates shut, and the last thing to come is the yew.
   cloister_7(r, K) {
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
     K.air(1, 6, 29, 22).air(30, 0, 119, 22).air(120, 2, 158, 22);
@@ -141,8 +141,10 @@ const ROOM = {
     K.candles(23, 8, 22, 126, 150);
     K.ent('chest', 75, 9, { item: 'gold', id: r.id });
     K.foe('squire', 68, 20).foe('crow', 110, 23).foe('bramble', 40, 23).foe('bonearcher', 128, 15);
-    r.scen = { type: 'ambush', waves: [[{ kind: 'squire', x: 56 * 16, y: 20 * 16 }, { kind: 'squire', x: 86 * 16, y: 20 * 16 }, { kind: 'crow', x: 70 * 16, y: 12 * 16 }],
-      [{ kind: 'bramble', x: 40 * 16, y: 23 * 16 }, { kind: 'bonearcher', x: 106 * 16, y: 23 * 16 }, { kind: 'cherub', x: 70 * 16, y: 11 * 16 }, { kind: 'shieldknight', x: 60 * 16, y: 20 * 16 }]] };
+    r.scen = { type: 'ambush', title: 'THE WALKING YEW', text: 'THE GARTH SHUTS ITS GATES. SLAY WHAT COMES, AND FELL WHAT GUARDS IT.', note: 'CLEAR THE GARTH',
+      waves: [[{ kind: 'squire', x: 56 * 16, y: 20 * 16 }, { kind: 'squire', x: 86 * 16, y: 20 * 16 }, { kind: 'crow', x: 70 * 16, y: 12 * 16 }],
+        [{ kind: 'bramble', x: 40 * 16, y: 23 * 16 }, { kind: 'bonearcher', x: 106 * 16, y: 23 * 16 }, { kind: 'cherub', x: 70 * 16, y: 11 * 16 }],
+        [{ kind: 'treant', x: 96 * 16, y: 23 * 16, elite: true }]] };
   },
   // The Mason's Tower: a turret under repair, climbed by the masons' scaffold decks with bats across the jumps.
   cloister_8(r, K) {
@@ -205,8 +207,8 @@ const ROOM = {
     K.ent('chest', 75, 15, { item: 'gold', id: r.id });
     K.foe('crow', 29, 19).foe('crow', 46, 19); K.sentry('gargoyle', 37, 15);
   },
-  // The Sunken Garden: the lowest court, a hump-backed bridge over the lily water, the vice up to the garth. The old yew
-  // at its east end wakes when he comes for what it guards.
+  // The Sunken Garden: the lowest court, a hump-backed bridge over the lily water, the vice up to the garth, the well
+  // down to the Undercroft. A quiet place between the two.
   cloister_c(r, K) {
     K.skin('mossy_weeps', 'gravel_moss', 'wisteria_pergola');
     K.air(1, 2, 158, 22).solid(1, 2, 20, 8).solid(120, 2, 158, 6);
@@ -221,8 +223,6 @@ const ROOM = {
       .prop('violets', 66, 23).prop('mushroom_ring', 116, 23).prop('ivy_runner', 150, 23).prop('extras/lamp_garden', 54, 23).prop('extras/lamp_garden', 118, 23);
     K.candles(23, 22, 64, 92, 136, 154);
     K.foe('bramble', 69, 23).foe('bramble', 108, 23).foe('crow', 86, 17).foe('squire', 39, 19); K.sentry('thornvine', 78, 21);
-    r.scen = { type: 'ambush', title: 'THE WALKING YEW', text: 'THE GARDEN SHUTS ITS GATES. FELL WHAT GUARDS IT.', note: 'FELL THE YEW',
-      waves: [[{ kind: 'bramble', x: 112 * 16, y: 23 * 16 }, { kind: 'bramble', x: 150 * 16, y: 23 * 16 }, { kind: 'crow', x: 130 * 16, y: 12 * 16 }], [{ kind: 'treant', x: 142 * 16, y: 23 * 16, elite: true }]] };
   },
   // The Chapter House: the great hall of the cloister, two storeys under a rose window. Stone tiers of seats climb the
   // west wall, a gallery the east. The chapter bell tolls a vigil the first time he stands in it.
@@ -230,16 +230,16 @@ const ROOM = {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'star_lozenge_vault', 1);
     K.air(1, 2, 78, 47);
     K.solid(1, 36, 8, 47).solid(9, 40, 14, 47).solid(15, 44, 20, 47);
-    K.up(46, 47, 12).solid(58, 36, 78, 37).solid(1, 24, 20, 25).plat(22, 26, 32, 'acanthus_corbels').plat(22, 26, 28, 'acanthus_corbels');
-    K.plat(30, 34, 22, 'bronze_lily_plate').plat(40, 44, 20, 'bronze_lily_plate').plat(50, 54, 22, 'bronze_lily_plate').solid(60, 24, 78, 25);
+    K.up(46, 47, 12).solid(58, 36, 78, 37).solid(1, 24, 8, 25).plat(10, 14, 32, 'acanthus_corbels').plat(10, 14, 28, 'acanthus_corbels');
+    K.plat(16, 20, 24, 'bronze_lily_plate').plat(25, 29, 22, 'bronze_lily_plate').plat(34, 38, 20, 'bronze_lily_plate').plat(43, 47, 20, 'bronze_lily_plate').plat(51, 55, 22, 'bronze_lily_plate').solid(60, 23, 78, 24);
     trap(r, 57);
     K.wall('carrara_ashlar', 0, 0, 79, 49, 0.72).wall('serpentine_net', 1, 38, 78, 49, 0.62).band('chapter_front', 21, 57, 48, { dim: 0.4 }).band('traceried_lights', 1, 78, 24, { dim: 0.4 });
     K.prop('bgobj/rose_window', 40, 22, { dim: 0.05 }).prop('bgobj/reader_pulpit', 66, 36, { dim: 0.1 }).prop('stone_lectern', 34, 48).prop('brazier', 26, 48).prop('brazier', 50, 48, { flip: true })
       .prop('stone_chair', 4, 36).prop('stone_chair', 11, 40).prop('stone_chair', 17, 44).prop('prie_dieu', 70, 48).prop('monks_desk', 74, 36).prop('extras/balustrade_post', 59, 36)
-      .prop('extras/col_acanthus', 22, 48).prop('extras/col_acanthus', 56, 48, { flip: true }).prop('lily_vase', 64, 24).prop('shield_relief', 10, 18);
+      .prop('extras/col_acanthus', 22, 48).prop('extras/col_acanthus', 56, 48, { flip: true }).prop('lily_vase', 64, 23).prop('shield_relief', 5, 18);
     for (const x of [30, 50]) K.hang('censer', x, 2);
-    K.candles(48, 30, 46, 66); K.candles(24, 4, 16, 74); K.candles(36, 62);
-    K.ent('chest', 10, 24, { item: 'arms', id: r.id });
+    K.candles(48, 30, 46, 66); K.candles(24, 6); K.candles(23, 74); K.candles(36, 62);
+    K.ent('chest', 3, 24, { item: 'arms', id: r.id });
     K.foe('squire', 38, 48).foe('squire', 12, 40).foe('bonearcher', 70, 36).foe('cherub', 42, 30).foe('cherub', 44, 12);
     r.scen = { type: 'vigil', title: 'THE CHAPTER BELL', text: 'THE DOORS ARE SEALED. STAY ALIVE UNTIL THE LAST STROKE.', time: 2100, pool: ['flitter', 'squire', 'cherub', 'flitter'], points: [P(6, 36), P(30, 48), P(70, 36), P(40, 16), P(70, 48), P(10, 24)], max: 4, every: 80 };
   },

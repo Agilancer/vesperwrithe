@@ -229,7 +229,7 @@ export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
     if (!e.fam || e.dead || !ART.atlases[e.atlas]) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50);
-    const ty = e.ground && !e.boss ? Math.round(treadDy(e.x, e.y)) : 0;   // on a stair, standing on the painted tread
+    e.td = (e.td || 0) + ((e.ground && !e.boss && e.x === e.lx ? treadDy(e.x, e.y) : 0) - (e.td || 0)) * 0.25; e.lx = e.x; const ty = Math.round(e.td);   // as the hero: along the ramp while it moves, onto the tread when it stands   // on a stair, standing on the painted tread
     if (fam.draw) fam.draw(ctx, e, e.x - cx, e.y + ty - cy, F); else F.drawAnim(ctx, e, e.x - cx, e.y + ty - cy);
   }
 }
