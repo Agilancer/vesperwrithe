@@ -49,8 +49,21 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   random-comparator sort, which node and each browser order differently: the checker had been walking a castle nobody
   played. It is a seeded shuffle now, so **those small rooms moved** (old saves standing in one fall back to the room's
   door). The checker also walks to every chest, relic and shrine of a designed room.
-* **Next, in order:** the Gallowswood pass and the foes' footing (owner's order of 14 December), then Chapel, Stacks
-  (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
+* **The Gallowswood pass (14 December, owner's order; both critics judged its six points fixed).** Werewolves: the
+  breeches tabs, cord and the whelp's ochre patches are gone, muzzles longer. Ghouls are three builds (squat mire ghoul
+  in mud grey-brown, stooped lank ghast, low root-gnawer). Rogues' faces and weapons read; the grindylow is a teal water
+  thing; the Gallowshade a grey hanged man. Trees stand whole on their ground (narrow and sloping root flares: `tkB3`,
+  `alderF`, `roots` ext/fall in `src/woods.js`); bank roots are one picture a face; the fallen oak has an upturned root
+  plate. **The Grey Ford (woods_9) is one river**: shallows, a dry bar at each lip, one channel whose bed shelves down,
+  crossed by the landing-stage stub, the raft and a fallen pine. Left for later: the shelf cannot be seen under the water
+  (lighten the first bed rows); the root plate wants earth between its roots; the bank roots are one tuft at one size;
+  the moon differs in size from room to room; woods_8's rock faces read as stacked blocks; the sett's root curtain.
+* **Water (all areas).** Deep water takes him only once he is in over the waist (28 px); from the knee it slows him
+  hard and says the bed is shelving away; a ford's shallows barely slow him; the view goes back with him on a reset.
+* **Footing (all foes).** `F.step` in `src/foes.js` is the one step every family takes (`F.walk` and each family's
+  `stepBy` call it): a kerb or single step is walked up, a bank of two rows walked down, wide bodies tested at their
+  middle. The risen dead's `canStep` / `moveZ` in `src/enemies.js` follow the same numbers.
+* **Next, in order:** Chapel, Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
 
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches

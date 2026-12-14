@@ -126,9 +126,13 @@ export function updatePlayer() {
   // deep water takes him only once he is in it over the waist (28 px under its surface): brushing its edge, or the first steps down a shelving bed, do not
   if (wet && !p.dead && !(wet.kind === 'water' ? s.abil.tide || wet.wade || p.y - wet.y0 * TILE < 28 : s.abil.ward)) {   // a ford's shallows (wade) are walked through
     if (wet.kind === 'lava') hurtPlayer(20, p.x + p.face); else if (!G.msg || G.msg.t > 60) G.msg = { text: 'THE WATER IS TOO DEEP AND TOO COLD.', t: 0 };
-    p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.state = 'idle'; G.fade = 1; return;
+    p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.state = 'idle'; G.fade = 1;
+    G.cam.x = clamp(p.x - G.ww / 2, 0, Math.max(0, G.rw - G.ww)); G.cam.y = clamp(p.y - G.wh * 0.66, 0, Math.max(0, G.rh - G.wh)); return;   // the view goes back with him
   }
-  if (wet) RUN *= wet.kind === 'water' ? 0.7 : 0.75;
+  // a ford's shallows barely slow him; deep water he cannot breathe slows him hard from the knee down and says so, before it takes him at the waist
+  const deepening = wet && wet.kind === 'water' && !wet.wade && !s.abil.tide && p.y - wet.y0 * TILE > 10;
+  if (deepening && (!G.msg || G.msg.t > 90)) G.msg = { text: 'THE BED SHELVES AWAY. THE WATER IS TOO DEEP TO WADE.', t: 0 };
+  if (wet) RUN *= deepening ? 0.45 : wet.kind === 'water' ? (wet.wade ? 0.88 : 0.7) : 0.75;
   let mv = (held.right ? 1 : 0) - (held.left ? 1 : 0);
   if (pressed.jump) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
 

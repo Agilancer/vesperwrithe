@@ -405,7 +405,8 @@ export function drawLiquids(ctx, cx, cy) {
   for (const l of r.liquids) {
     if (l.look === 'woods') {   // over everyone: the lit surface, wavering in runs of six, and the ripples drifting with the stream
       const { x0, y0, w, h } = woodsWater(l, cx, cy);
-      for (let x = 0; x < w; x += 6) { const yy = Math.round(Math.sin((l.x0 * TILE + x + G.tick * 0.5) * 0.05)), ww = Math.min(6, w - x); ctx.fillStyle = WOOD_S[2]; ctx.fillRect(x0 + x, y0 + yy, ww, 1); ctx.fillStyle = WOOD_S[1]; ctx.fillRect(x0 + x, y0 + yy + 1, ww, 1); }
+      ctx.fillStyle = WOOD_S[2]; ctx.fillRect(x0, y0, w, 1); ctx.fillStyle = WOOD_S[1]; ctx.fillRect(x0, y0 + 1, w, 1);   // one level crest, the whole river long
+      ctx.fillStyle = WOOD_S[1]; for (let x = 0; x < w; x += 22) { const gx = (l.x0 * TILE + x + Math.round(G.tick * 0.3)) % w; ctx.fillRect(x0 + gx, y0, Math.min(3, w - gx), 1); }   // small ripples breaking it, drifting
       ctx.fillStyle = WOOD_S[0];
       for (let y = 7, j = 0; y < h - 2; y += 6, j++) for (let k = 0; k < w / 40; k++) { const len = 6 + ((k * 13 + j * 7) % 10), x = ((k * 40 + j * 23 + Math.round(G.tick * (0.25 + (j % 3) * 0.1))) % w); ctx.fillRect(x0 + x, y0 + y, Math.min(len, w - x), 1); }
       continue;

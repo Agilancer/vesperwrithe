@@ -222,7 +222,7 @@ const BUILD = {
     k.stand('waystone', 6); k.sign(8, 'THE GALLOWS ROAD. BELLMOURN BEHIND, PHOBOS THROUGH THE WOOD TO THE EAST.');
     k.stand('cross', 17);
     for (const [x, v] of [[23, 0], [50, 2], [70, 1], [78, 0]]) k.stand('hazel' + v, x, { z: 1 });
-    k.stand('oakB', 65, { z: 0, dx: 0 }); k.stand('oakA', 97, { z: 0 });   // the first oak whole on its level (columns 60 to 69), the boulder before its west roots k.stand('oakB', 116, { z: 0 });
+    k.stand('oakB', 65, { z: 0, dx: 0 }); k.stand('oakA', 97, { z: 0 }); k.stand('oakB', 116, { z: 0 });   // the first oak whole on its level (columns 60 to 69), the boulder before its west roots
     k.tree(88); k.tree(106);
     k.log(40, 45, 16);
     k.rock(62, 3, 17);
@@ -383,8 +383,8 @@ const BUILD = {
   },
   // 6. THE BLIGHTED WOOD. The Grey Ford on the Leat, through pines the charcoal burners' fires got into. One river, as a
   // river lies: gravel shallows he wades from either bank, a dry bar at the lip of each, and between the bars the one deep
-  // channel, its bed shelving down from both sides. The way over it is what the ford's keepers left: a boulder, the
-  // old ferry's raft still on its rope, a burnt pine fallen across. Who walks down the shelf wades in deeper until the
+  // channel, its bed shelving down from both sides. The way over it is what the ford's keepers left: the stub of the
+  // landing stage, the old ferry's raft still on its rope, a burnt pine fallen across. Who walks down the shelf wades in deeper until the
   // cold takes him (src/player.js); nothing here kills at a touch.
   woods_9(k) {
     k.ground([['f', 6], ['u', 1], ['f', 16], ['d', 2], ['f', 72], ['u', 2], ['f', 14], ['d', 1]], 20);
@@ -396,7 +396,7 @@ const BUILD = {
       k.solid(a, row + 1, a, k.H - 1); k.set(a, row, T.DOWN); r.surf[a] = row + 1; r.slope[a] = 'd';
       k.solid(b, row + 1, b, k.H - 1); k.set(b, row, T.UP); r.surf[b] = row + 1; r.slope[b] = 'u';
     }
-    k.rock(52, 2, 19, 24); k.planks(56, 61, 19); k.log(64, 69, 19, true);   // the way over: boulder, raft, the fallen pine
+    k.planks(50, 52, 19); k.planks(56, 61, 19); k.log(64, 70, 19, true);   // the way over: the stub of the old landing stage, the raft, the fallen pine
     k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('clamp', 15, { z: 2 }); k.stand('burnt3', 18, { z: 0 });
     k.stand('willowD', 38, { foot: 21, z: 0 }); k.bough(34, 40, 16); k.stand('willowD', 92, { foot: 21, z: 0 }); k.r.trunks.push([38, 0, 21]);
     k.stand('fbole', 9, { layer: 'front' }); k.stand('fbole', 116, { layer: 'front' });
@@ -404,7 +404,7 @@ const BUILD = {
     k.stand('burnt1', 30, { foot: 21, z: 0 }); k.stand('burnt2', 84, { foot: 21, z: 0 });
     k.stand('burnhut', 105); k.stand('sacks', 108); k.stand('burnt2', 102, { z: 0 }); k.stand('burnt0', 116, { z: 0 }); k.stand('stump1', 110); k.stand('stump1', 4);
     k.ent('chest', 62, 24, { item: 'arms', id: 'woods_9:arms' });   // on the bed of the channel, in plain sight: one for the Tidebreath
-    k.foe('grindylow', 58, 24); k.foe('weirwarden', 68, 24); k.foe('nix', 88, 21);
+    k.foe('grindylow', 56, 24); k.foe('weirwarden', 66, 24); k.foe('nix', 70, 24);
     k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
     k.air(20, 100, 20, ['willowisp']);
   },
