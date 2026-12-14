@@ -1,0 +1,3522 @@
+{
+ "area": "boneyards",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 46,
+  "wall": 24,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "grave-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "grave-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "grave-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "grave-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "grave-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "grave-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "grave-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "grave-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-dentil-l",
+    "m": "grave-dentil-m",
+    "c": "grave-dentil-c",
+    "a": "grave-dentil-a",
+    "r": "grave-dentil-r",
+    "s": "grave-dentil-s",
+    "l2": "grave-dentil-l2",
+    "r2": "grave-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-truss-l",
+    "m": "grave-truss-m",
+    "c": "grave-truss-c",
+    "a": "grave-truss-a",
+    "r": "grave-truss-r",
+    "s": "grave-truss-s",
+    "l2": "grave-truss-l2",
+    "r2": "grave-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-keystone-l",
+    "m": "grave-keystone-m",
+    "c": "grave-keystone-c",
+    "a": "grave-keystone-a",
+    "r": "grave-keystone-r",
+    "s": "grave-keystone-s",
+    "l2": "grave-keystone-l2",
+    "r2": "grave-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-slatted-l",
+    "m": "grave-slatted-m",
+    "c": "grave-slatted-c",
+    "a": "grave-slatted-a",
+    "r": "grave-slatted-r",
+    "s": "grave-slatted-s",
+    "l2": "grave-slatted-l2",
+    "r2": "grave-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-footbridge-l",
+    "m": "grave-footbridge-m",
+    "c": "grave-footbridge-c",
+    "a": "grave-footbridge-a",
+    "r": "grave-footbridge-r",
+    "s": "grave-footbridge-s",
+    "l2": "grave-footbridge-l2",
+    "r2": "grave-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-scallop-l",
+    "m": "grave-scallop-m",
+    "c": "grave-scallop-c",
+    "a": "grave-scallop-a",
+    "r": "grave-scallop-r",
+    "s": "grave-scallop-s",
+    "l2": "grave-scallop-l2",
+    "r2": "grave-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-staple-l",
+    "m": "grave-staple-m",
+    "c": "grave-staple-c",
+    "a": "grave-staple-a",
+    "r": "grave-staple-r",
+    "s": "grave-staple-s",
+    "l2": "grave-staple-l2",
+    "r2": "grave-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-architrave-l",
+    "m": "grave-architrave-m",
+    "c": "grave-architrave-c",
+    "a": "grave-architrave-a",
+    "r": "grave-architrave-r",
+    "s": "grave-architrave-s",
+    "l2": "grave-architrave-l2",
+    "r2": "grave-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-rail-l",
+    "m": "grave-rail-m",
+    "c": "grave-rail-c",
+    "a": "grave-rail-a",
+    "r": "grave-rail-r",
+    "s": "grave-rail-s",
+    "l2": "grave-rail-l2",
+    "r2": "grave-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-toothless-l",
+    "m": "grave-toothless-m",
+    "c": "grave-toothless-c",
+    "a": "grave-toothless-a",
+    "r": "grave-toothless-r",
+    "s": "grave-toothless-s",
+    "l2": "grave-toothless-l2",
+    "r2": "grave-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-corbel-l",
+    "m": "grave-corbel-m",
+    "c": "grave-corbel-c",
+    "a": "grave-corbel-a",
+    "r": "grave-corbel-r",
+    "s": "grave-corbel-s",
+    "l2": "grave-corbel-l2",
+    "r2": "grave-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "grave-vent-l",
+    "m": "grave-vent-m",
+    "c": "grave-vent-c",
+    "a": "grave-vent-a",
+    "r": "grave-vent-r",
+    "s": "grave-vent-s",
+    "l2": "grave-vent-l2",
+    "r2": "grave-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "grave-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-quarterfoil-l",
+    "m": "grave-quarterfoil-m",
+    "c": "grave-quarterfoil-c",
+    "a": "grave-quarterfoil-a",
+    "r": "grave-quarterfoil-r",
+    "s": "grave-quarterfoil-s",
+    "l2": "grave-quarterfoil-l2",
+    "r2": "grave-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "ledge",
+   "key": "grave-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-dovetail-l",
+    "m": "grave-dovetail-m",
+    "c": "grave-dovetail-c",
+    "a": "grave-dovetail-a",
+    "r": "grave-dovetail-r",
+    "s": "grave-dovetail-s",
+    "l2": "grave-dovetail-l2",
+    "r2": "grave-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "ledge",
+   "key": "grave-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-pendant-l",
+    "m": "grave-pendant-m",
+    "c": "grave-pendant-c",
+    "a": "grave-pendant-a",
+    "r": "grave-pendant-r",
+    "s": "grave-pendant-s",
+    "l2": "grave-pendant-l2",
+    "r2": "grave-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "ledge",
+   "key": "grave-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-coffer-l",
+    "m": "grave-coffer-m",
+    "c": "grave-coffer-c",
+    "a": "grave-coffer-a",
+    "r": "grave-coffer-r",
+    "s": "grave-coffer-s",
+    "l2": "grave-coffer-l2",
+    "r2": "grave-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "ledge",
+   "key": "grave-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-knot-l",
+    "m": "grave-knot-m",
+    "c": "grave-knot-c",
+    "a": "grave-knot-a",
+    "r": "grave-knot-r",
+    "s": "grave-knot-s",
+    "l2": "grave-knot-l2",
+    "r2": "grave-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "ledge",
+   "key": "grave-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-beam-l",
+    "m": "grave-beam-m",
+    "c": "grave-beam-c",
+    "a": "grave-beam-a",
+    "r": "grave-beam-r",
+    "s": "grave-beam-s",
+    "l2": "grave-beam-l2",
+    "r2": "grave-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "ledge",
+   "key": "grave-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-plinth-l",
+    "m": "grave-plinth-m",
+    "c": "grave-plinth-c",
+    "a": "grave-plinth-a",
+    "r": "grave-plinth-r",
+    "s": "grave-plinth-s",
+    "l2": "grave-plinth-l2",
+    "r2": "grave-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "ledge",
+   "key": "grave-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "grave-collar-l",
+    "m": "grave-collar-m",
+    "c": "grave-collar-c",
+    "a": "grave-collar-a",
+    "r": "grave-collar-r",
+    "s": "grave-collar-s",
+    "l2": "grave-collar-l2",
+    "r2": "grave-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "grave-link"
+  },
+  {
+   "group": "background",
+   "key": "grave-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 278,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "grave-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 256,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "grave-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 270,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "grave-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 248,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "grave-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "grave-pier",
+   "at": "floor",
+   "w": 117,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-swag",
+   "at": "floor",
+   "w": 106,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-steps",
+   "at": "floor",
+   "w": 103,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-sapling",
+   "at": "floor",
+   "w": 70,
+   "h": 87,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-rag",
+   "at": "ceiling",
+   "w": 52,
+   "h": 84,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-rubble",
+   "at": "floor",
+   "w": 108,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-braces",
+   "at": "floor",
+   "w": 71,
+   "h": 79,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-forks",
+   "at": "floor",
+   "w": 95,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "grave-freight",
+   "at": "floor",
+   "w": 82,
+   "h": 48,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-1",
+   "at": "wall",
+   "w": 23,
+   "h": 42
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-2",
+   "at": "wall",
+   "w": 24,
+   "h": 49
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-3",
+   "at": "wall",
+   "w": 28,
+   "h": 60
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-4",
+   "at": "wall",
+   "w": 31,
+   "h": 79
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-5",
+   "at": "wall",
+   "w": 36,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-6",
+   "at": "wall",
+   "w": 34,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-7",
+   "at": "wall",
+   "w": 38,
+   "h": 30
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-8",
+   "at": "wall",
+   "w": 42,
+   "h": 32
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-9",
+   "at": "wall",
+   "w": 24,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-10",
+   "at": "wall",
+   "w": 25,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-11",
+   "at": "wall",
+   "w": 30,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-12",
+   "at": "wall",
+   "w": 27,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-13",
+   "at": "wall",
+   "w": 23,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-14",
+   "at": "wall",
+   "w": 34,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-15",
+   "at": "wall",
+   "w": 43,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-16",
+   "at": "wall",
+   "w": 37,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-17",
+   "at": "wall",
+   "w": 40,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-18",
+   "at": "wall",
+   "w": 42,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-19",
+   "at": "wall",
+   "w": 39,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-20",
+   "at": "wall",
+   "w": 43,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-21",
+   "at": "wall",
+   "w": 19,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "grave-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "grave-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "grave-column-1",
+   "at": "floor",
+   "w": 42,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "grave-column-2",
+   "at": "floor",
+   "w": 44,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "grave-column-3",
+   "at": "floor",
+   "w": 46,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "grave-column-4",
+   "at": "floor",
+   "w": 48,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "grave-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "grave-column-6",
+   "at": "floor",
+   "w": 46,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "grave-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "grave-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "grave-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "grave-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "grave-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "grave-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "grave-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "grave-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-ridge-near": {
+    "x": 0,
+    "y": 279,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-colonnade-near": {
+    "x": 513,
+    "y": 279,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-upperworks-near": {
+    "x": 1026,
+    "y": 279,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-spans-near": {
+    "x": 0,
+    "y": 504,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-clerestory-near": {
+    "x": 513,
+    "y": 504,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rampart-near": {
+    "x": 1026,
+    "y": 504,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-orchard-near": {
+    "x": 0,
+    "y": 729,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-overhang-near": {
+    "x": 513,
+    "y": 729,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-procession-near": {
+    "x": 1026,
+    "y": 729,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-skyline-ruin-near": {
+    "x": 0,
+    "y": 954,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-basket-bond": {
+    "x": 776,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-broken-course": {
+    "x": 905,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-check-inlay": {
+    "x": 1034,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarry-split": {
+    "x": 1163,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-tongue-groove": {
+    "x": 1292,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-hooked-slate": {
+    "x": 1421,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-fan-brick": {
+    "x": 1550,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-square-coffer": {
+    "x": 1679,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-fishbone": {
+    "x": 1808,
+    "y": 954,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rib-vault": {
+    "x": 0,
+    "y": 1179,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-tesserae": {
+    "x": 129,
+    "y": 1179,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-boss-plate": {
+    "x": 258,
+    "y": 1179,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rope-lath": {
+    "x": 387,
+    "y": 1179,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-fluted-facing": {
+    "x": 516,
+    "y": 1179,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-chip-bed": {
+    "x": 645,
+    "y": 1179,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-seal-course": {
+    "x": 774,
+    "y": 1179,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-link": {
+    "x": 97,
+    "y": 1382,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-l": {
+    "x": 579,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-m": {
+    "x": 596,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-c": {
+    "x": 613,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-a": {
+    "x": 630,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-r": {
+    "x": 647,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-s": {
+    "x": 664,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-l2": {
+    "x": 681,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dentil-r2": {
+    "x": 698,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-l": {
+    "x": 715,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-m": {
+    "x": 732,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-c": {
+    "x": 749,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-a": {
+    "x": 766,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-r": {
+    "x": 783,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-s": {
+    "x": 800,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-l2": {
+    "x": 817,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-truss-r2": {
+    "x": 834,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-l": {
+    "x": 851,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-m": {
+    "x": 868,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-c": {
+    "x": 885,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-a": {
+    "x": 902,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-r": {
+    "x": 919,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-s": {
+    "x": 936,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-l2": {
+    "x": 953,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-keystone-r2": {
+    "x": 970,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-l": {
+    "x": 987,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-m": {
+    "x": 1004,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-c": {
+    "x": 1021,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-a": {
+    "x": 1038,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-r": {
+    "x": 1055,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-s": {
+    "x": 1072,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-l2": {
+    "x": 1089,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-slatted-r2": {
+    "x": 1106,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-l": {
+    "x": 1123,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-m": {
+    "x": 1140,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-c": {
+    "x": 1157,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-a": {
+    "x": 1174,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-r": {
+    "x": 1191,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-s": {
+    "x": 1208,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-l2": {
+    "x": 1225,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-footbridge-r2": {
+    "x": 1242,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-l": {
+    "x": 1259,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-m": {
+    "x": 1276,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-c": {
+    "x": 1293,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-a": {
+    "x": 1310,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-r": {
+    "x": 1327,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-s": {
+    "x": 1344,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-l2": {
+    "x": 1361,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-scallop-r2": {
+    "x": 1378,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-l": {
+    "x": 1395,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-m": {
+    "x": 1412,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-c": {
+    "x": 1429,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-a": {
+    "x": 1446,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-r": {
+    "x": 1463,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-s": {
+    "x": 1480,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-l2": {
+    "x": 1497,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-staple-r2": {
+    "x": 1514,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-l": {
+    "x": 1531,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-m": {
+    "x": 1548,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-c": {
+    "x": 1565,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-a": {
+    "x": 1582,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-r": {
+    "x": 1599,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-s": {
+    "x": 1616,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-l2": {
+    "x": 1633,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-architrave-r2": {
+    "x": 1650,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-l": {
+    "x": 1667,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-m": {
+    "x": 1684,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-c": {
+    "x": 1701,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-a": {
+    "x": 1718,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-r": {
+    "x": 1735,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-s": {
+    "x": 1752,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-l2": {
+    "x": 1769,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-rail-r2": {
+    "x": 1786,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-l": {
+    "x": 1803,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-m": {
+    "x": 1820,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-c": {
+    "x": 1837,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-a": {
+    "x": 1854,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-r": {
+    "x": 1871,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-s": {
+    "x": 1888,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-l2": {
+    "x": 1905,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-toothless-r2": {
+    "x": 1922,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-l": {
+    "x": 1939,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-m": {
+    "x": 1956,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-c": {
+    "x": 1973,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-a": {
+    "x": 1990,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-r": {
+    "x": 2007,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-s": {
+    "x": 2024,
+    "y": 1308,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-l2": {
+    "x": 0,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-corbel-r2": {
+    "x": 17,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-l": {
+    "x": 34,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-m": {
+    "x": 51,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-c": {
+    "x": 68,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-a": {
+    "x": 85,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-r": {
+    "x": 102,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-s": {
+    "x": 119,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-l2": {
+    "x": 136,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-vent-r2": {
+    "x": 153,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-l": {
+    "x": 170,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-m": {
+    "x": 187,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-c": {
+    "x": 204,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-a": {
+    "x": 221,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-r": {
+    "x": 238,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-s": {
+    "x": 255,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-l2": {
+    "x": 272,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-quarterfoil-r2": {
+    "x": 289,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-l": {
+    "x": 306,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-m": {
+    "x": 323,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-c": {
+    "x": 340,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-a": {
+    "x": 357,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-r": {
+    "x": 374,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-s": {
+    "x": 391,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-l2": {
+    "x": 408,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-dovetail-r2": {
+    "x": 425,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-l": {
+    "x": 442,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-m": {
+    "x": 459,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-c": {
+    "x": 476,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-a": {
+    "x": 493,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-r": {
+    "x": 510,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-s": {
+    "x": 527,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-l2": {
+    "x": 544,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-pendant-r2": {
+    "x": 561,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-l": {
+    "x": 578,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-m": {
+    "x": 595,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-c": {
+    "x": 612,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-a": {
+    "x": 629,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-r": {
+    "x": 646,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-s": {
+    "x": 663,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-l2": {
+    "x": 680,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-coffer-r2": {
+    "x": 697,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-l": {
+    "x": 714,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-m": {
+    "x": 731,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-c": {
+    "x": 748,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-a": {
+    "x": 765,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-r": {
+    "x": 782,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-s": {
+    "x": 799,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-l2": {
+    "x": 816,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-knot-r2": {
+    "x": 833,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-l": {
+    "x": 850,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-m": {
+    "x": 867,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-c": {
+    "x": 884,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-a": {
+    "x": 901,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-r": {
+    "x": 918,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-s": {
+    "x": 935,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-l2": {
+    "x": 952,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-beam-r2": {
+    "x": 969,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-l": {
+    "x": 986,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-m": {
+    "x": 1003,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-c": {
+    "x": 1020,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-a": {
+    "x": 1037,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-r": {
+    "x": 1054,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-s": {
+    "x": 1071,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-l2": {
+    "x": 1088,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-plinth-r2": {
+    "x": 1105,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-l": {
+    "x": 1122,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-m": {
+    "x": 1139,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-c": {
+    "x": 1156,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-a": {
+    "x": 1173,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-r": {
+    "x": 1190,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-s": {
+    "x": 1207,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-l2": {
+    "x": 1224,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-collar-r2": {
+    "x": 1241,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "grave-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 278,
+    "ox": 109,
+    "oy": 278
+   },
+   "grave-stepped-bays": {
+    "x": 813,
+    "y": 0,
+    "w": 304,
+    "h": 256,
+    "ox": 152,
+    "oy": 256
+   },
+   "grave-triple-court": {
+    "x": 219,
+    "y": 0,
+    "w": 338,
+    "h": 270,
+    "ox": 169,
+    "oy": 270
+   },
+   "grave-service-gallery": {
+    "x": 1118,
+    "y": 0,
+    "w": 272,
+    "h": 248,
+    "ox": 136,
+    "oy": 248
+   },
+   "grave-high-seal": {
+    "x": 558,
+    "y": 0,
+    "w": 254,
+    "h": 266,
+    "ox": 127,
+    "oy": 266
+   },
+   "grave-pier": {
+    "x": 609,
+    "y": 954,
+    "w": 117,
+    "h": 144,
+    "ox": 58,
+    "oy": 144
+   },
+   "grave-swag": {
+    "x": 1881,
+    "y": 1179,
+    "w": 106,
+    "h": 53,
+    "ox": 53,
+    "oy": 53
+   },
+   "grave-steps": {
+    "x": 83,
+    "y": 1308,
+    "w": 103,
+    "h": 43,
+    "ox": 51,
+    "oy": 43
+   },
+   "grave-sapling": {
+    "x": 1205,
+    "y": 1179,
+    "w": 70,
+    "h": 87,
+    "ox": 35,
+    "oy": 87
+   },
+   "grave-drops": {
+    "x": 1091,
+    "y": 1179,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "grave-rag": {
+    "x": 1319,
+    "y": 1179,
+    "w": 52,
+    "h": 84,
+    "ox": 26,
+    "oy": 0
+   },
+   "grave-rubble": {
+    "x": 324,
+    "y": 1308,
+    "w": 108,
+    "h": 28,
+    "ox": 54,
+    "oy": 28
+   },
+   "grave-braces": {
+    "x": 1372,
+    "y": 1179,
+    "w": 71,
+    "h": 79,
+    "ox": 35,
+    "oy": 79
+   },
+   "grave-forks": {
+    "x": 995,
+    "y": 1179,
+    "w": 95,
+    "h": 96,
+    "ox": 47,
+    "oy": 96
+   },
+   "grave-freight": {
+    "x": 0,
+    "y": 1308,
+    "w": 82,
+    "h": 48,
+    "ox": 41,
+    "oy": 48
+   },
+   "grave-decal-1": {
+    "x": 187,
+    "y": 1308,
+    "w": 23,
+    "h": 42,
+    "ox": 11,
+    "oy": 21
+   },
+   "grave-decal-2": {
+    "x": 1988,
+    "y": 1179,
+    "w": 24,
+    "h": 49,
+    "ox": 12,
+    "oy": 24
+   },
+   "grave-decal-3": {
+    "x": 1852,
+    "y": 1179,
+    "w": 28,
+    "h": 60,
+    "ox": 14,
+    "oy": 30
+   },
+   "grave-decal-4": {
+    "x": 1444,
+    "y": 1179,
+    "w": 31,
+    "h": 79,
+    "ox": 15,
+    "oy": 39
+   },
+   "grave-decal-5": {
+    "x": 102,
+    "y": 1382,
+    "w": 36,
+    "h": 16,
+    "ox": 18,
+    "oy": 8
+   },
+   "grave-decal-6": {
+    "x": 1339,
+    "y": 1357,
+    "w": 34,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "grave-decal-7": {
+    "x": 254,
+    "y": 1308,
+    "w": 38,
+    "h": 30,
+    "ox": 19,
+    "oy": 15
+   },
+   "grave-decal-8": {
+    "x": 211,
+    "y": 1308,
+    "w": 42,
+    "h": 32,
+    "ox": 21,
+    "oy": 16
+   },
+   "grave-decal-9": {
+    "x": 1727,
+    "y": 1357,
+    "w": 24,
+    "h": 17,
+    "ox": 12,
+    "oy": 8
+   },
+   "grave-decal-10": {
+    "x": 1752,
+    "y": 1357,
+    "w": 25,
+    "h": 17,
+    "ox": 12,
+    "oy": 8
+   },
+   "grave-decal-11": {
+    "x": 1778,
+    "y": 1357,
+    "w": 30,
+    "h": 17,
+    "ox": 15,
+    "oy": 8
+   },
+   "grave-decal-12": {
+    "x": 1374,
+    "y": 1357,
+    "w": 27,
+    "h": 23,
+    "ox": 13,
+    "oy": 11
+   },
+   "grave-decal-13": {
+    "x": 1402,
+    "y": 1357,
+    "w": 23,
+    "h": 23,
+    "ox": 11,
+    "oy": 11
+   },
+   "grave-decal-14": {
+    "x": 500,
+    "y": 1308,
+    "w": 34,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "grave-decal-15": {
+    "x": 535,
+    "y": 1308,
+    "w": 43,
+    "h": 25,
+    "ox": 21,
+    "oy": 12
+   },
+   "grave-decal-16": {
+    "x": 462,
+    "y": 1308,
+    "w": 37,
+    "h": 27,
+    "ox": 18,
+    "oy": 13
+   },
+   "grave-decal-17": {
+    "x": 1258,
+    "y": 1357,
+    "w": 40,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "grave-decal-18": {
+    "x": 1470,
+    "y": 1357,
+    "w": 42,
+    "h": 19,
+    "ox": 21,
+    "oy": 9
+   },
+   "grave-decal-19": {
+    "x": 1299,
+    "y": 1357,
+    "w": 39,
+    "h": 24,
+    "ox": 19,
+    "oy": 12
+   },
+   "grave-decal-20": {
+    "x": 1426,
+    "y": 1357,
+    "w": 43,
+    "h": 23,
+    "ox": 21,
+    "oy": 11
+   },
+   "grave-decal-21": {
+    "x": 333,
+    "y": 1382,
+    "w": 19,
+    "h": 15,
+    "ox": 9,
+    "oy": 7
+   },
+   "grave-decal-22": {
+    "x": 1610,
+    "y": 1357,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "grave-decal-23": {
+    "x": 433,
+    "y": 1308,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "grave-decal-24": {
+    "x": 293,
+    "y": 1308,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "grave-trim-1": {
+    "x": 741,
+    "y": 1382,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "grave-trim-2": {
+    "x": 644,
+    "y": 1382,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "grave-trim-3": {
+    "x": 353,
+    "y": 1382,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "grave-trim-4": {
+    "x": 1809,
+    "y": 1357,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "grave-trim-5": {
+    "x": 450,
+    "y": 1382,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "grave-trim-6": {
+    "x": 139,
+    "y": 1382,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "grave-trim-7": {
+    "x": 1906,
+    "y": 1357,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "grave-trim-8": {
+    "x": 1630,
+    "y": 1357,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "grave-trim-9": {
+    "x": 547,
+    "y": 1382,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "grave-trim-10": {
+    "x": 236,
+    "y": 1382,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "grave-trim-11": {
+    "x": 0,
+    "y": 1382,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "grave-trim-12": {
+    "x": 1513,
+    "y": 1357,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "grave-column-1": {
+    "x": 1276,
+    "y": 1179,
+    "w": 42,
+    "h": 86,
+    "ox": 21,
+    "oy": 86
+   },
+   "grave-column-2": {
+    "x": 950,
+    "y": 1179,
+    "w": 44,
+    "h": 101,
+    "ox": 22,
+    "oy": 101
+   },
+   "grave-column-3": {
+    "x": 903,
+    "y": 1179,
+    "w": 46,
+    "h": 116,
+    "ox": 23,
+    "oy": 116
+   },
+   "grave-column-4": {
+    "x": 727,
+    "y": 954,
+    "w": 48,
+    "h": 131,
+    "ox": 24,
+    "oy": 131
+   },
+   "grave-column-5": {
+    "x": 560,
+    "y": 954,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "grave-column-6": {
+    "x": 513,
+    "y": 954,
+    "w": 46,
+    "h": 161,
+    "ox": 23,
+    "oy": 161
+   },
+   "grave-light-1": {
+    "x": 1535,
+    "y": 1179,
+    "w": 57,
+    "h": 65,
+    "ox": 28,
+    "oy": 32
+   },
+   "grave-light-2": {
+    "x": 1593,
+    "y": 1179,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "grave-light-3": {
+    "x": 1476,
+    "y": 1179,
+    "w": 58,
+    "h": 66,
+    "ox": 29,
+    "oy": 33
+   },
+   "grave-light-4": {
+    "x": 1650,
+    "y": 1179,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "grave-light-5": {
+    "x": 1708,
+    "y": 1179,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 32
+   },
+   "grave-light-6": {
+    "x": 1780,
+    "y": 1179,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
