@@ -7,7 +7,7 @@
 import { fr, cycle, fade, bakeFamily, S, Cc, VOID, clamp, lerp } from './_elements.mjs';
 import { wolfman, LEN } from './_lycan_rig.mjs';
 import { headPal, WHELP, BIG, BIGEARS } from './_lycan_heads.mjs';
-import { FOES_BEASTS as BE, FOES_ELEMENTS as FE, ZOMBIE as Z, ENV } from '../palette.mjs';
+import { FOES_BEASTS as BE, ZOMBIE as Z, ENV } from '../palette.mjs';
 
 const dark = (R) => R.map((_, i) => R[Math.max(0, i - 1)]);
 const kind = (id, R, o = {}) => { const hp = { nose: VOID, eye: Z.eye, glint: Z.eyeGlow, tooth: Z.bone, maw: Z.rot, lift: 1, ...(o.head || {}) };
@@ -144,10 +144,10 @@ const PUP = kind('wh', BE.wolf, { z: 0.66, patch: BE.bear, heads: WHELP, hackle:
   L: { ...LEN, lumbar: 11, chest: 13, ua: 17, fa: 17, th: 13, sh: 16, mt: 10, neck: 6 } });
 const draw = (K) => (k, p) => wolfman(k, K, p);
 const GREY = kind('ly', BE.wolf, { z: 1.09 });
-// near black, not navy: the crow grey's neutral darks for his body, the blue-black only in the deepest shadow and as a
+// near black, not navy: the hound's neutral darks for his body over the crow's black, the crow's blue left only as a
 // thin cold rim where the moon catches him
-const NIGHT = [FE.crow[0], BE.crow[1], FE.crow[1], FE.crow[2], BE.crow[4], BE.crow[5]];
-const OLD = kind('mh', NIGHT, { z: 1.3, si: 2, wide: 1.12, aw: 1.1, neckW: 14.5, tailK: 1.12, tlAdd: [34, -4, -3], MN: ENV.moon, mi: 2, cuff: ENV.iron,
+const NIGHT = [BE.crow[0], BE.hound[0], BE.hound[1], BE.hound[2], BE.hound[3], BE.crow[4]];
+const OLD = kind('mh', NIGHT, { z: 1.3, si: 3, wide: 1.12, aw: 1.1, neckW: 14.5, tailK: 1.12, tlAdd: [34, -4, -3], MN: ENV.moon, mi: 2, cuff: ENV.iron,
   heads: BIG, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[4], lift: 0 } });
 export const KINDS = {
   lycan: { name: 'Gallowswood Lycan', cell: [224, 176, 96, 152], base: BASE, draw: draw(GREY), anims: () => anims({ base: BASE, z: 1.09, walk: 0.417, run: 2.6, rakeBox: [6, -70, 46, 67], biteBox: [20, -46, 52, 33], airBox: [-3, -58, 49, 49] }) },
