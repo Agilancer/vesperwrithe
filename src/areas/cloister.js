@@ -92,7 +92,7 @@ const ROOM = {
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
     K.air(1, 2, 38, 47).solid(1, 23, 23, 24).solid(29, 23, 38, 24);
     K.solid(1, 36, 11, 37).down(12, 36, 10).plat(22, 23, 46, 'ringed_threshold').plat(13, 17, 32, 'mason_scaffold').plat(20, 24, 29, 'mason_scaffold').plat(26, 28, 26, 'mason_scaffold').pole(26, 26, 48).pole(28, 26, 48).pole(20, 29, 48).pole(24, 29, 48);
-    K.down(29, 14, 7).plat(36, 37, 21, 'ringed_threshold').plat(25, 28, 14, 'beam_ends_lilies').plat(23, 26, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
+    K.down(29, 14, 9).plat(25, 28, 14, 'beam_ends_lilies').plat(23, 26, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).band('ivy_arcade', 1, 38, 23, { dim: 0.44 }).band('romanesque_walk', 1, 38, 48, { dim: 0.44 });
     K.prop('large/windlass_well', 30, 48).prop('cistern', 36, 48).prop('barrow', 20, 48).prop('pruning_ladder', 13, 36).prop('lawn_roller', 6, 36)
       .prop('rose_standard', 4, 23).prop('extras/lantern_hook', 10, 19).prop('extras/lantern_hook', 30, 44);
@@ -115,11 +115,11 @@ const ROOM = {
   cloister_6(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 38, 72);
-    K.solid(1, 61, 12, 62).down(13, 61, 10).plat(23, 24, 71, 'ringed_threshold').up(5, 58, 11).plat(3, 4, 59, 'ringed_threshold').solid(16, 48, 38, 49);
+    K.solid(1, 61, 12, 62).down(13, 61, 10).plat(23, 24, 71, 'ringed_threshold').up(3, 60, 13).solid(16, 48, 38, 49);
     K.up(20, 45, 10).plat(18, 19, 46, 'ringed_threshold').solid(30, 36, 38, 37).down(25, 23, 13).solid(1, 23, 24, 24);
-    K.up(5, 20, 11).plat(3, 4, 21, 'ringed_threshold').solid(16, 10, 24, 11).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
+    K.up(3, 22, 13).solid(16, 10, 24, 11).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 23, { dim: 0.42 }).band('traceried_lights', 1, 38, 48, { dim: 0.4 }).band('sundial_wall', 1, 38, 73, { dim: 0.44 });
-    K.prop('bgobj/great_urn', 34, 73, { dim: 0.1 }).prop('extras/newel', 17, 48).prop('extras/newel', 37, 36)
+    K.prop('bgobj/great_urn', 34, 73, { dim: 0.1 }).prop('extras/newel', 2, 61).prop('extras/newel', 17, 48).prop('extras/newel', 37, 36).prop('extras/newel', 2, 23)
       .prop('bell_pull', 34, 41).prop('extras/torch_pitch', 6, 68).prop('extras/torch_pitch', 33, 31).prop('extras/torch_pitch', 6, 18);
     K.hang('hung_handbell', 30, 2).hang('hung_handbell', 34, 2).hang('wind_chimes', 10, 25);
     K.candles(73, 31); K.candles(48, 30); K.candles(23, 12);
@@ -248,12 +248,12 @@ const ROOM = {
   cloister_e(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ruined_rafters', 1);
     K.air(1, 2, 38, 72);
-    K.solid(27, 61, 38, 62).up(17, 70, 10).plat(15, 16, 71, 'ringed_threshold').down(24, 48, 11).plat(35, 36, 59, 'ringed_threshold').solid(1, 48, 23, 49).solid(30, 48, 38, 49);
+    K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);
     const B = 'beam_ends_lilies';
-    K.down(26, 36, 10).plat(36, 37, 46, 'ringed_threshold').plat(21, 25, 36, B).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair, the bell-frame gallery, the upper flight
+    K.down(26, 36, 12).plat(21, 25, 36, B).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair, the bell-frame gallery, the upper flight
     K.up(4, 20, 15).plat(2, 3, 21, 'ringed_threshold').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 38, 73, { dim: 0.44 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
-    K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
+    K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 37.5, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
       .prop('extras/torch_pitch', 8, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
     K.hang('hung_handbell', 28, 2).hang('hung_handbell', 33, 2);
     K.candles(73, 6, 33); K.candles(48, 33, 5); K.candles(23, 5);
