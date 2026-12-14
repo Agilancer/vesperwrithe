@@ -5,8 +5,8 @@ const { K, W, strip, bl, pdoor, pwin, glow, smoke, ground, heap, haze, at, hash,
 
 // 10: a long wall-walk: a rubble wall with a stone walk on corbels, a parapet over it with plain coping, drain spouts, a timber stair up at the left, a gate tower with a lit slit
 export const wallWalk = strip(214, { top: 0.9, bot: 4.2, moon: [392, 38, 8], stars: 30, clouds: [[96, 14, 5]] }, { t: 0.4 }, (B, H) => { const yb = H - 6, yw = yb - 80;
-  K.rubble(B, 0, yw, W, yb, { seed: 81, ref: yb }); B.map(0, yw, W, yb, (c) => lit(c, 1)); B.rect(0, yw - 8, W, 8, (x, y) => y === yw - 8 ? St[5] : y === yw - 1 ? St[1] : St[3]); for (let x = 6; x < W; x += 24) { B.rect(x, yw, 10, 9, (xx, y) => y === yw ? St[4] : xx === x + 9 ? St[4] : St[2]); }
-  K.ashlar(B, 0, yw - 38, W, yw - 8, { seed: 82, ref: yw - 8, base: 3.9 }); K.coping(B, -2, W + 2, yw - 42, 5); for (const x of [84, 196, 330, 470]) { B.rect(x, yw - 2, 8, 6, St[3]); B.rect(x + 2, yw + 1, 4, 2, Dp[0]); }
+  K.rubble(B, 0, yw, W, yb, { seed: 81, ref: yb }); B.map(0, yw, W, yb, (c) => lit(c, 1)); B.rect(0, yw - 8, W, 8, (x, y) => y === yw - 8 ? St[5] : y === yw - 1 ? St[1] : St[3]); for (let x = 8; x < W; x += 32) { B.rect(x, yw, 10, 9, (xx, y) => y === yw ? St[4] : xx === x + 9 ? St[4] : St[2]); }
+  K.gateblocks(B, 0, yw - 38, W, yw - 8, { seed: 82, ref: yw - 8 }); K.coping(B, -2, W + 2, yw - 42, 5); for (const x of [84, 196, 330, 470]) { B.rect(x, yw - 2, 8, 6, St[3]); B.rect(x + 2, yw + 1, 4, 2, Dp[0]); }
   K.ashlar(B, 232, yw - 70, 292, yb, { seed: 83, ref: yb, base: 3.9 }); K.coping(B, 229, 295, yw - 75, 5); B.rect(255, yw - 54, 4, 26, Dp[1]); glow(B, 254, yw - 34);
   pdoor(B, 120, yb, 'arch', { w: 40, stoop: true }); pdoor(B, 392, yb, 'lintel', { w: 40 }); K.stair(B, 40, yb, 5, 1); B.rect(56, yb - 80, 40, 0, 0); ground(B, 6, { seed: 12 }); });
 

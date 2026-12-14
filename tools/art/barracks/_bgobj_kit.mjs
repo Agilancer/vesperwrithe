@@ -72,7 +72,7 @@ export function rubble(T, x0, y0, x1, y1, o = {}) {
   const sd = o.seed ?? 1, ref = o.ref ?? y1; let yy = ref, row = 0;
   while (yy > y0) { const rh = 6 + Math.floor(hash(row, 1, sd) * 5), yt = Math.max(y0, yy - rh), thr = row % 3 === 1; let x = x0, k = 0;
     while (x < x1) { const w = thr ? 24 + Math.floor(hash(row, k, sd + 4) * 10) : 8 + Math.floor(hash(row, k, sd + 3) * 14), xe = Math.min(x1, x + w), hv = hash(row * 7 + k, 2, sd);
-      for (let y = yt; y < yy; y++) for (let xx = x; xx < xe; xx++) { let t = thr ? 4.3 : 2.6 + (hv < 0.25 ? -0.8 : hv > 0.75 ? 0.9 : 0); if (xx === x || y === yy - 1) t = 1.2; else if (y === yt && !thr) t += 0.6; else if (xx === xe - 1) t += 0.5; T.px(xx, y, at(St, t)); }
+      for (let y = yt; y < yy; y++) for (let xx = x; xx < xe; xx++) { let t = thr ? 4.3 : 2.6 + (hv < 0.25 ? -0.8 : hv > 0.75 ? 0.9 : 0); if ((xx === x && x > x0) || y === yy - 1) t = 1.2; else if (y === yt && !thr) t += 0.6; else if (xx === xe - 1) t += 0.5; T.px(xx, y, at(St, t)); }
       x = xe; k++; }
     yy = yt; row++; } }
 // the parade-gate bond: 16 x 16 dressed blocks, rusticated margins (a dark joint, a drawn face), alternate courses shifted 8

@@ -205,8 +205,8 @@ const washShelf = () => mk(56, 40, (img) => {
   boards(img, 3, 22, 50, 4, { vert: false, bw: 4, seed: 3, b: 4, rimR: false }); for (let i = 3; i < 53; i++) img.px(i, 22, WD[5]);
   for (const x of [8, 45]) { bar(img, x, 25, 3, 8, 3); rod(img, x + 1, 31, x + 6, 26, I, 3, 1); }
   // tin basin: a wide shallow bowl; an ewer with a lip and handle
-  for (let j = 0; j < 7; j++) { const hw = 9 - Math.floor((6 - j) * 0.9) + 0, x0 = 18 - hw, x1 = 18 + hw; for (let x = x0; x < x1; x++) { const u = (x - x0) / (x1 - x0); img.px(x, 15 + j, HM[cl(3 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) + (j === 0 ? 2 : 0) - (j > 5 ? 1 : 0), 0, 5)]); } }
-  for (let x = 8; x < 29; x++) img.px(x, 15, x > 18 ? HM[5] : HM[4]);
+  for (let j = 0; j < 8; j++) { const hw = 8 - Math.round(Math.pow((7 - j) / 7, 1.6) * 3.5), x0 = 18 - hw, x1 = 18 + hw; for (let x = x0; x < x1; x++) { const u = (x - x0) / (x1 - x0); img.px(x, 14 + j, HM[cl(3 + (u > 0.65 ? 1 : u < 0.2 ? -1 : 0) - (j > 5 ? 1 : 0), 0, 5)]); } }
+  for (let x = 9; x < 27; x++) img.px(x, 14, HM[x > 18 ? 5 : 4]); for (let x = 10; x < 26; x++) img.px(x, 15, DP[2]);
   for (let j = 0; j < 12; j++) { const hw = 3 + (j > 7 ? 1 : 0) + (j < 2 ? 0 : 0), x0 = 40 - hw, x1 = 40 + hw; for (let x = x0; x < x1; x++) img.px(x, 11 + j, HM[cl(3 + (x > 40 ? 1 : x < 38 ? -1 : 0) + (j === 0 ? 1 : 0), 0, 5)]); }
   img.px(36, 11, HM[4]); img.px(35, 12, HM[3]); for (let j = 13; j < 19; j++) img.px(44, j, HM[3]); img.px(43, 13, HM[4]); img.px(43, 18, HM[3]);
   // a towel rail below: a rod on two eyes with a linen towel folded over it

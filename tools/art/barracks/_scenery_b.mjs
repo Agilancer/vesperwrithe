@@ -98,12 +98,11 @@ const lanternPost = () => mk(34, 108, (img) => {
 
 const rushPost = () => mk(26, 52, (img) => {
   stoneBox(img, 4, 44, 18, 7, { seed: 5 });
-  cylV(img, 11, 20, 5, 25, WD, 2, { grain: true, seed: 11 }); bar(img, 10, 32, 7, 2, 3);
-  // an iron stem up from the post carrying a shallow drip dish and a spring clip that grips the rush
-  bar(img, 12, 14, 2, 7, 3); for (let i = 7; i < 20; i++) { img.px(i, 18, I[i > 13 ? 4 : 3]); img.px(i, 19, I[1]); } img.px(6, 17, I[3]); img.px(20, 17, I[4]);
-  rod(img, 13, 15, 10, 10, I, 3, 1); rod(img, 14, 15, 17, 10, I, 3, 1);
-  for (let y = 5; y < 15; y++) { img.px(12, y, RP[3]); img.px(13, y, HY[3]); img.px(14, y, HY[2]); }
-  return [[13, 5]]; });
+  cylV(img, 10, 16, 6, 29, WD, 2, { grain: true, seed: 11 }); bar(img, 9, 32, 8, 2, 3);
+  // a wooden post head with an iron spring clip (a U of two short arms) that grips a brown rush: no cross bar, a small drip pin below
+  box(img, 9, 12, 8, 4, WD, 4, { hi: 2 }); rod(img, 11, 12, 10, 7, I, 3, 1); rod(img, 15, 12, 16, 7, I, 3, 1);
+  for (let y = 3; y < 13; y++) { img.px(12, y, RP[2]); img.px(13, y, HY[2]); img.px(14, y, RP[3]); }
+  return [[13, 4]]; });
 
 export const ITEMS = [
   item('sc_f_mount_block', 'A cut stone mounting block of two steps, 12 and 24 high', 'floor', mountBlock),
