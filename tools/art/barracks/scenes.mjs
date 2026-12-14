@@ -1,2 +1,35 @@
-// Hand-composed Barracks Ward scenes (render: node tools/art/arealib/mock.mjs barracks out scenes). Empty until built.
-export const SCENES = [];
+// Hand-composed Barracks Ward scenes (render: node tools/art/arealib/mock.mjs barracks out scenes). 640 x 360, floor line y = 296, Straker 64 px.
+// Doorways are ~72 px openings (he is ~8 px shorter): he stands before one in barrack_block_front, mess_hall_front, stables_front and guardroom_night, and in the passage of parade_gate (108 x 79);
+// beside a trough (~22), a barrel, a bench, a stair (16 px rise) and a window; lamps and hooks hang at 90+ px; ledges are 3-4 tile jumps off the floor; nothing stands in a doorway.
+export const SCENES = [
+  { name: 'barrack_block_front', wall: 'bk_stone_flemish', floor: 'bk_gravel_chalk', par: [{ k: 'par_block_far' }],
+    bg: [{ k: 'bk_barrack_gallery', x: 320 }],
+    plats: [],
+    props: [{ k: 'sc_f_stone_trough', x: 110 }, { k: 'sc_f_barrel_pair', x: 570 }, { k: 'sc_f_boot_bench', x: 200 }, { k: 'sc_f_boot_scraper', x: 520 }],
+    hero: { x: 262 } },
+  { name: 'mess_hall_front', wall: 'bk_limewash_quoin', floor: 'bk_clay_parade', par: [{ k: 'par_mess_front' }],
+    bg: [{ k: 'bk_mess_hall', x: 330 }],
+    plats: [],
+    props: [{ k: 'sc_f_mess_bench', x: 90 }, { k: 'sc_f_barrel_pair', x: 575 }, { k: 'sc_f_log_trough', x: 30 }],
+    hero: { x: 330 } },
+  { name: 'stables_front', wall: 'bk_stable_boarding', floor: 'bk_stable_brick_straw', par: [{ k: 'par_stable_range' }],
+    bg: [{ k: 'bk_stable_range', x: 320 }],
+    plats: [{ k: 'bkp_hay_bale_row', run: 3, x: 40, y: 248 }],
+    props: [{ k: 'sc_f_log_trough', x: 560 }, { k: 'sc_f_hitch_rail', x: 100 }, { k: 'sc_f_bale_stack', x: 620 }],
+    hero: { x: 300 } },
+  { name: 'parade_gate', wall: 'bk_gate_rusticated', floor: 'bk_gate_ruts', par: [{ k: 'par_gatehouse' }],
+    bg: [{ k: 'bk_parade_gate', x: 320 }],
+    plats: [],
+    props: [{ k: 'sc_f_sentry_box', x: 60 }, { k: 'sc_f_barrel_pair', x: 590 }],
+    hero: { x: 320 } },
+  { name: 'drill_yard', wall: 'bk_brick_stretcher', floor: 'bk_clay_parade', par: [{ k: 'par_drill_arches' }, { k: 'par_sil_flagstaffs', y: 236, dim: 0.35 }],
+    bg: [{ k: 'bk_target_butts', x: 400 }, { k: 'bk_flagstaff', x: 120 }],
+    plats: [{ k: 'bkp_mounting_block', run: 3, x: 232, y: 272 }, { k: 'bkp_drill_beam', run: 4, x: 296, y: 232 }],
+    props: [{ k: 'sc_f_target_butt', x: 500 }, { k: 'sc_f_drill_post', x: 568 }, { k: 'sc_x_chalk_tally', x: 180 }, { k: 'sc_x_gravel_clumps', x: 330 }, { k: 'sc_f_chalk_bucket', x: 160 }],
+    hero: { x: 262 } },
+  { name: 'guardroom_night', dark: true, wall: 'bk_guard_planks', floor: 'bk_guard_slabs', par: [{ k: 'par_night_square' }],
+    bg: [{ k: 'bk_guardroom', x: 300 }],
+    plats: [],
+    props: [{ k: 'sc_f_lantern_post', x: 440 }, { k: 'sc_f_stone_trough', x: 130 }, { k: 'sc_f_barrel_pair', x: 540 }, { k: 'sc_f_rush_post', x: 220 }],
+    hero: { x: 340 } },
+];
