@@ -1,0 +1,3522 @@
+{
+ "area": "foundry",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "crucible-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "crucible-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "crucible-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "crucible-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-dentil-l",
+    "m": "crucible-dentil-m",
+    "c": "crucible-dentil-c",
+    "a": "crucible-dentil-a",
+    "r": "crucible-dentil-r",
+    "s": "crucible-dentil-s",
+    "l2": "crucible-dentil-l2",
+    "r2": "crucible-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-truss-l",
+    "m": "crucible-truss-m",
+    "c": "crucible-truss-c",
+    "a": "crucible-truss-a",
+    "r": "crucible-truss-r",
+    "s": "crucible-truss-s",
+    "l2": "crucible-truss-l2",
+    "r2": "crucible-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-keystone-l",
+    "m": "crucible-keystone-m",
+    "c": "crucible-keystone-c",
+    "a": "crucible-keystone-a",
+    "r": "crucible-keystone-r",
+    "s": "crucible-keystone-s",
+    "l2": "crucible-keystone-l2",
+    "r2": "crucible-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-slatted-l",
+    "m": "crucible-slatted-m",
+    "c": "crucible-slatted-c",
+    "a": "crucible-slatted-a",
+    "r": "crucible-slatted-r",
+    "s": "crucible-slatted-s",
+    "l2": "crucible-slatted-l2",
+    "r2": "crucible-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-footbridge-l",
+    "m": "crucible-footbridge-m",
+    "c": "crucible-footbridge-c",
+    "a": "crucible-footbridge-a",
+    "r": "crucible-footbridge-r",
+    "s": "crucible-footbridge-s",
+    "l2": "crucible-footbridge-l2",
+    "r2": "crucible-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-scallop-l",
+    "m": "crucible-scallop-m",
+    "c": "crucible-scallop-c",
+    "a": "crucible-scallop-a",
+    "r": "crucible-scallop-r",
+    "s": "crucible-scallop-s",
+    "l2": "crucible-scallop-l2",
+    "r2": "crucible-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-staple-l",
+    "m": "crucible-staple-m",
+    "c": "crucible-staple-c",
+    "a": "crucible-staple-a",
+    "r": "crucible-staple-r",
+    "s": "crucible-staple-s",
+    "l2": "crucible-staple-l2",
+    "r2": "crucible-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-architrave-l",
+    "m": "crucible-architrave-m",
+    "c": "crucible-architrave-c",
+    "a": "crucible-architrave-a",
+    "r": "crucible-architrave-r",
+    "s": "crucible-architrave-s",
+    "l2": "crucible-architrave-l2",
+    "r2": "crucible-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-rail-l",
+    "m": "crucible-rail-m",
+    "c": "crucible-rail-c",
+    "a": "crucible-rail-a",
+    "r": "crucible-rail-r",
+    "s": "crucible-rail-s",
+    "l2": "crucible-rail-l2",
+    "r2": "crucible-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-toothless-l",
+    "m": "crucible-toothless-m",
+    "c": "crucible-toothless-c",
+    "a": "crucible-toothless-a",
+    "r": "crucible-toothless-r",
+    "s": "crucible-toothless-s",
+    "l2": "crucible-toothless-l2",
+    "r2": "crucible-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-corbel-l",
+    "m": "crucible-corbel-m",
+    "c": "crucible-corbel-c",
+    "a": "crucible-corbel-a",
+    "r": "crucible-corbel-r",
+    "s": "crucible-corbel-s",
+    "l2": "crucible-corbel-l2",
+    "r2": "crucible-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "crucible-vent-l",
+    "m": "crucible-vent-m",
+    "c": "crucible-vent-c",
+    "a": "crucible-vent-a",
+    "r": "crucible-vent-r",
+    "s": "crucible-vent-s",
+    "l2": "crucible-vent-l2",
+    "r2": "crucible-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-quarterfoil-l",
+    "m": "crucible-quarterfoil-m",
+    "c": "crucible-quarterfoil-c",
+    "a": "crucible-quarterfoil-a",
+    "r": "crucible-quarterfoil-r",
+    "s": "crucible-quarterfoil-s",
+    "l2": "crucible-quarterfoil-l2",
+    "r2": "crucible-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-dovetail-l",
+    "m": "crucible-dovetail-m",
+    "c": "crucible-dovetail-c",
+    "a": "crucible-dovetail-a",
+    "r": "crucible-dovetail-r",
+    "s": "crucible-dovetail-s",
+    "l2": "crucible-dovetail-l2",
+    "r2": "crucible-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-pendant-l",
+    "m": "crucible-pendant-m",
+    "c": "crucible-pendant-c",
+    "a": "crucible-pendant-a",
+    "r": "crucible-pendant-r",
+    "s": "crucible-pendant-s",
+    "l2": "crucible-pendant-l2",
+    "r2": "crucible-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-coffer-l",
+    "m": "crucible-coffer-m",
+    "c": "crucible-coffer-c",
+    "a": "crucible-coffer-a",
+    "r": "crucible-coffer-r",
+    "s": "crucible-coffer-s",
+    "l2": "crucible-coffer-l2",
+    "r2": "crucible-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-knot-l",
+    "m": "crucible-knot-m",
+    "c": "crucible-knot-c",
+    "a": "crucible-knot-a",
+    "r": "crucible-knot-r",
+    "s": "crucible-knot-s",
+    "l2": "crucible-knot-l2",
+    "r2": "crucible-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-beam-l",
+    "m": "crucible-beam-m",
+    "c": "crucible-beam-c",
+    "a": "crucible-beam-a",
+    "r": "crucible-beam-r",
+    "s": "crucible-beam-s",
+    "l2": "crucible-beam-l2",
+    "r2": "crucible-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-plinth-l",
+    "m": "crucible-plinth-m",
+    "c": "crucible-plinth-c",
+    "a": "crucible-plinth-a",
+    "r": "crucible-plinth-r",
+    "s": "crucible-plinth-s",
+    "l2": "crucible-plinth-l2",
+    "r2": "crucible-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "ledge",
+   "key": "crucible-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "crucible-collar-l",
+    "m": "crucible-collar-m",
+    "c": "crucible-collar-c",
+    "a": "crucible-collar-a",
+    "r": "crucible-collar-r",
+    "s": "crucible-collar-s",
+    "l2": "crucible-collar-l2",
+    "r2": "crucible-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "crucible-link"
+  },
+  {
+   "group": "background",
+   "key": "crucible-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 279,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "crucible-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 287,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "crucible-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 299,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "crucible-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 303,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "crucible-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 295,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "crucible-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-swag",
+   "at": "floor",
+   "w": 103,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-steps",
+   "at": "floor",
+   "w": 96,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-sapling",
+   "at": "floor",
+   "w": 72,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-rag",
+   "at": "ceiling",
+   "w": 50,
+   "h": 90,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-rubble",
+   "at": "floor",
+   "w": 111,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-braces",
+   "at": "floor",
+   "w": 74,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-forks",
+   "at": "floor",
+   "w": 95,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "crucible-freight",
+   "at": "floor",
+   "w": 90,
+   "h": 47,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-1",
+   "at": "wall",
+   "w": 19,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-2",
+   "at": "wall",
+   "w": 33,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-3",
+   "at": "wall",
+   "w": 33,
+   "h": 58
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-4",
+   "at": "wall",
+   "w": 29,
+   "h": 59
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-5",
+   "at": "wall",
+   "w": 41,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-6",
+   "at": "wall",
+   "w": 32,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-7",
+   "at": "wall",
+   "w": 39,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-8",
+   "at": "wall",
+   "w": 31,
+   "h": 32
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-9",
+   "at": "wall",
+   "w": 21,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-10",
+   "at": "wall",
+   "w": 30,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-11",
+   "at": "wall",
+   "w": 27,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-12",
+   "at": "wall",
+   "w": 34,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-13",
+   "at": "wall",
+   "w": 29,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-14",
+   "at": "wall",
+   "w": 27,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-15",
+   "at": "wall",
+   "w": 43,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-16",
+   "at": "wall",
+   "w": 26,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-17",
+   "at": "wall",
+   "w": 38,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-18",
+   "at": "wall",
+   "w": 40,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-19",
+   "at": "wall",
+   "w": 40,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-20",
+   "at": "wall",
+   "w": 46,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-21",
+   "at": "wall",
+   "w": 17,
+   "h": 12
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "crucible-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "crucible-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "crucible-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "crucible-column-2",
+   "at": "floor",
+   "w": 44,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "crucible-column-3",
+   "at": "floor",
+   "w": 38,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "crucible-column-4",
+   "at": "floor",
+   "w": 36,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "crucible-column-5",
+   "at": "floor",
+   "w": 40,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "crucible-column-6",
+   "at": "floor",
+   "w": 44,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "crucible-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "crucible-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "crucible-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "crucible-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "crucible-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "crucible-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "crucible-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "crucible-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-ridge-near": {
+    "x": 0,
+    "y": 304,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-colonnade-near": {
+    "x": 513,
+    "y": 304,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-upperworks-near": {
+    "x": 1026,
+    "y": 304,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-spans-near": {
+    "x": 0,
+    "y": 529,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-clerestory-near": {
+    "x": 513,
+    "y": 529,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rampart-near": {
+    "x": 1026,
+    "y": 529,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-orchard-near": {
+    "x": 0,
+    "y": 754,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-overhang-near": {
+    "x": 513,
+    "y": 754,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-procession-near": {
+    "x": 1026,
+    "y": 754,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-skyline-ruin-near": {
+    "x": 0,
+    "y": 979,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-basket-bond": {
+    "x": 757,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-broken-course": {
+    "x": 886,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-check-inlay": {
+    "x": 1015,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarry-split": {
+    "x": 1144,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-tongue-groove": {
+    "x": 1273,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-hooked-slate": {
+    "x": 1402,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-fan-brick": {
+    "x": 1531,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-square-coffer": {
+    "x": 1660,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-fishbone": {
+    "x": 1789,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rib-vault": {
+    "x": 1918,
+    "y": 979,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-tesserae": {
+    "x": 0,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-boss-plate": {
+    "x": 129,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rope-lath": {
+    "x": 258,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-fluted-facing": {
+    "x": 387,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-chip-bed": {
+    "x": 516,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-seal-course": {
+    "x": 645,
+    "y": 1204,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-link": {
+    "x": 2022,
+    "y": 1377,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-l": {
+    "x": 503,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-m": {
+    "x": 520,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-c": {
+    "x": 537,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-a": {
+    "x": 554,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-r": {
+    "x": 571,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-s": {
+    "x": 588,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-l2": {
+    "x": 605,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dentil-r2": {
+    "x": 622,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-l": {
+    "x": 639,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-m": {
+    "x": 656,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-c": {
+    "x": 673,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-a": {
+    "x": 690,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-r": {
+    "x": 707,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-s": {
+    "x": 724,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-l2": {
+    "x": 741,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-truss-r2": {
+    "x": 758,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-l": {
+    "x": 775,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-m": {
+    "x": 792,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-c": {
+    "x": 809,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-a": {
+    "x": 826,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-r": {
+    "x": 843,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-s": {
+    "x": 860,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-l2": {
+    "x": 877,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-keystone-r2": {
+    "x": 894,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-l": {
+    "x": 911,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-m": {
+    "x": 928,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-c": {
+    "x": 945,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-a": {
+    "x": 962,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-r": {
+    "x": 979,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-s": {
+    "x": 996,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-l2": {
+    "x": 1013,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-slatted-r2": {
+    "x": 1030,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-l": {
+    "x": 1047,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-m": {
+    "x": 1064,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-c": {
+    "x": 1081,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-a": {
+    "x": 1098,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-r": {
+    "x": 1115,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-s": {
+    "x": 1132,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-l2": {
+    "x": 1149,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-footbridge-r2": {
+    "x": 1166,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-l": {
+    "x": 1183,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-m": {
+    "x": 1200,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-c": {
+    "x": 1217,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-a": {
+    "x": 1234,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-r": {
+    "x": 1251,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-s": {
+    "x": 1268,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-l2": {
+    "x": 1285,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-scallop-r2": {
+    "x": 1302,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-l": {
+    "x": 1319,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-m": {
+    "x": 1336,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-c": {
+    "x": 1353,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-a": {
+    "x": 1370,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-r": {
+    "x": 1387,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-s": {
+    "x": 1404,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-l2": {
+    "x": 1421,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-staple-r2": {
+    "x": 1438,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-l": {
+    "x": 1455,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-m": {
+    "x": 1472,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-c": {
+    "x": 1489,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-a": {
+    "x": 1506,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-r": {
+    "x": 1523,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-s": {
+    "x": 1540,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-l2": {
+    "x": 1557,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-architrave-r2": {
+    "x": 1574,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-l": {
+    "x": 1591,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-m": {
+    "x": 1608,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-c": {
+    "x": 1625,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-a": {
+    "x": 1642,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-r": {
+    "x": 1659,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-s": {
+    "x": 1676,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-l2": {
+    "x": 1693,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-rail-r2": {
+    "x": 1710,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-l": {
+    "x": 1727,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-m": {
+    "x": 1744,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-c": {
+    "x": 1761,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-a": {
+    "x": 1778,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-r": {
+    "x": 1795,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-s": {
+    "x": 1812,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-l2": {
+    "x": 1829,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-toothless-r2": {
+    "x": 1846,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-l": {
+    "x": 1863,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-m": {
+    "x": 1880,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-c": {
+    "x": 1897,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-a": {
+    "x": 1914,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-r": {
+    "x": 1931,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-s": {
+    "x": 1948,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-l2": {
+    "x": 1965,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-corbel-r2": {
+    "x": 1982,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-l": {
+    "x": 1999,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-m": {
+    "x": 2016,
+    "y": 1333,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-c": {
+    "x": 0,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-a": {
+    "x": 17,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-r": {
+    "x": 34,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-s": {
+    "x": 51,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-l2": {
+    "x": 68,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-vent-r2": {
+    "x": 85,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-l": {
+    "x": 102,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-m": {
+    "x": 119,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-c": {
+    "x": 136,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-a": {
+    "x": 153,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-r": {
+    "x": 170,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-s": {
+    "x": 187,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-l2": {
+    "x": 204,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-quarterfoil-r2": {
+    "x": 221,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-l": {
+    "x": 238,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-m": {
+    "x": 255,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-c": {
+    "x": 272,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-a": {
+    "x": 289,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-r": {
+    "x": 306,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-s": {
+    "x": 323,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-l2": {
+    "x": 340,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-dovetail-r2": {
+    "x": 357,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-l": {
+    "x": 374,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-m": {
+    "x": 391,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-c": {
+    "x": 408,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-a": {
+    "x": 425,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-r": {
+    "x": 442,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-s": {
+    "x": 459,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-l2": {
+    "x": 476,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-pendant-r2": {
+    "x": 493,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-l": {
+    "x": 510,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-m": {
+    "x": 527,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-c": {
+    "x": 544,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-a": {
+    "x": 561,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-r": {
+    "x": 578,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-s": {
+    "x": 595,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-l2": {
+    "x": 612,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-coffer-r2": {
+    "x": 629,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-l": {
+    "x": 646,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-m": {
+    "x": 663,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-c": {
+    "x": 680,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-a": {
+    "x": 697,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-r": {
+    "x": 714,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-s": {
+    "x": 731,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-l2": {
+    "x": 748,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-knot-r2": {
+    "x": 765,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-l": {
+    "x": 782,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-m": {
+    "x": 799,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-c": {
+    "x": 816,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-a": {
+    "x": 833,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-r": {
+    "x": 850,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-s": {
+    "x": 867,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-l2": {
+    "x": 884,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-beam-r2": {
+    "x": 901,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-l": {
+    "x": 918,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-m": {
+    "x": 935,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-c": {
+    "x": 952,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-a": {
+    "x": 969,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-r": {
+    "x": 986,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-s": {
+    "x": 1003,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-l2": {
+    "x": 1020,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-plinth-r2": {
+    "x": 1037,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-l": {
+    "x": 1054,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-m": {
+    "x": 1071,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-c": {
+    "x": 1088,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-a": {
+    "x": 1105,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-r": {
+    "x": 1122,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-s": {
+    "x": 1139,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-l2": {
+    "x": 1156,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-collar-r2": {
+    "x": 1173,
+    "y": 1377,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "crucible-belfry": {
+    "x": 1172,
+    "y": 0,
+    "w": 218,
+    "h": 279,
+    "ox": 109,
+    "oy": 279
+   },
+   "crucible-stepped-bays": {
+    "x": 867,
+    "y": 0,
+    "w": 304,
+    "h": 287,
+    "ox": 152,
+    "oy": 287
+   },
+   "crucible-triple-court": {
+    "x": 273,
+    "y": 0,
+    "w": 338,
+    "h": 299,
+    "ox": 169,
+    "oy": 299
+   },
+   "crucible-service-gallery": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 303,
+    "ox": 136,
+    "oy": 303
+   },
+   "crucible-high-seal": {
+    "x": 612,
+    "y": 0,
+    "w": 254,
+    "h": 295,
+    "ox": 127,
+    "oy": 295
+   },
+   "crucible-pier": {
+    "x": 599,
+    "y": 979,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "crucible-swag": {
+    "x": 1790,
+    "y": 1204,
+    "w": 103,
+    "h": 53,
+    "ox": 51,
+    "oy": 53
+   },
+   "crucible-steps": {
+    "x": 0,
+    "y": 1333,
+    "w": 96,
+    "h": 43,
+    "ox": 48,
+    "oy": 43
+   },
+   "crucible-sapling": {
+    "x": 933,
+    "y": 1204,
+    "w": 72,
+    "h": 96,
+    "ox": 36,
+    "oy": 96
+   },
+   "crucible-drops": {
+    "x": 1102,
+    "y": 1204,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "crucible-rag": {
+    "x": 1216,
+    "y": 1204,
+    "w": 50,
+    "h": 90,
+    "ox": 25,
+    "oy": 0
+   },
+   "crucible-rubble": {
+    "x": 201,
+    "y": 1333,
+    "w": 111,
+    "h": 28,
+    "ox": 55,
+    "oy": 28
+   },
+   "crucible-braces": {
+    "x": 858,
+    "y": 1204,
+    "w": 74,
+    "h": 97,
+    "ox": 37,
+    "oy": 97
+   },
+   "crucible-forks": {
+    "x": 1006,
+    "y": 1204,
+    "w": 95,
+    "h": 96,
+    "ox": 47,
+    "oy": 96
+   },
+   "crucible-freight": {
+    "x": 1894,
+    "y": 1204,
+    "w": 90,
+    "h": 47,
+    "ox": 45,
+    "oy": 47
+   },
+   "crucible-decal-1": {
+    "x": 1985,
+    "y": 1204,
+    "w": 19,
+    "h": 47,
+    "ox": 9,
+    "oy": 23
+   },
+   "crucible-decal-2": {
+    "x": 1756,
+    "y": 1204,
+    "w": 33,
+    "h": 56,
+    "ox": 16,
+    "oy": 28
+   },
+   "crucible-decal-3": {
+    "x": 1722,
+    "y": 1204,
+    "w": 33,
+    "h": 58,
+    "ox": 16,
+    "oy": 29
+   },
+   "crucible-decal-4": {
+    "x": 1692,
+    "y": 1204,
+    "w": 29,
+    "h": 59,
+    "ox": 14,
+    "oy": 29
+   },
+   "crucible-decal-5": {
+    "x": 1689,
+    "y": 1377,
+    "w": 41,
+    "h": 17,
+    "ox": 20,
+    "oy": 8
+   },
+   "crucible-decal-6": {
+    "x": 1347,
+    "y": 1377,
+    "w": 32,
+    "h": 22,
+    "ox": 16,
+    "oy": 11
+   },
+   "crucible-decal-7": {
+    "x": 389,
+    "y": 1333,
+    "w": 39,
+    "h": 27,
+    "ox": 19,
+    "oy": 13
+   },
+   "crucible-decal-8": {
+    "x": 97,
+    "y": 1333,
+    "w": 31,
+    "h": 32,
+    "ox": 15,
+    "oy": 16
+   },
+   "crucible-decal-9": {
+    "x": 1518,
+    "y": 1377,
+    "w": 21,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "crucible-decal-10": {
+    "x": 1540,
+    "y": 1377,
+    "w": 30,
+    "h": 18,
+    "ox": 15,
+    "oy": 9
+   },
+   "crucible-decal-11": {
+    "x": 1229,
+    "y": 1377,
+    "w": 27,
+    "h": 23,
+    "ox": 13,
+    "oy": 11
+   },
+   "crucible-decal-12": {
+    "x": 1257,
+    "y": 1377,
+    "w": 34,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "crucible-decal-13": {
+    "x": 473,
+    "y": 1333,
+    "w": 29,
+    "h": 25,
+    "ox": 14,
+    "oy": 12
+   },
+   "crucible-decal-14": {
+    "x": 1292,
+    "y": 1377,
+    "w": 27,
+    "h": 23,
+    "ox": 13,
+    "oy": 11
+   },
+   "crucible-decal-15": {
+    "x": 429,
+    "y": 1333,
+    "w": 43,
+    "h": 26,
+    "ox": 21,
+    "oy": 13
+   },
+   "crucible-decal-16": {
+    "x": 1320,
+    "y": 1377,
+    "w": 26,
+    "h": 23,
+    "ox": 13,
+    "oy": 11
+   },
+   "crucible-decal-17": {
+    "x": 1190,
+    "y": 1377,
+    "w": 38,
+    "h": 24,
+    "ox": 19,
+    "oy": 12
+   },
+   "crucible-decal-18": {
+    "x": 160,
+    "y": 1333,
+    "w": 40,
+    "h": 29,
+    "ox": 20,
+    "oy": 14
+   },
+   "crucible-decal-19": {
+    "x": 1380,
+    "y": 1377,
+    "w": 40,
+    "h": 20,
+    "ox": 20,
+    "oy": 10
+   },
+   "crucible-decal-20": {
+    "x": 313,
+    "y": 1333,
+    "w": 46,
+    "h": 28,
+    "ox": 23,
+    "oy": 14
+   },
+   "crucible-decal-21": {
+    "x": 582,
+    "y": 1402,
+    "w": 17,
+    "h": 12,
+    "ox": 8,
+    "oy": 6
+   },
+   "crucible-decal-22": {
+    "x": 1571,
+    "y": 1377,
+    "w": 20,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "crucible-decal-23": {
+    "x": 360,
+    "y": 1333,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "crucible-decal-24": {
+    "x": 129,
+    "y": 1333,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "crucible-trim-1": {
+    "x": 600,
+    "y": 1402,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "crucible-trim-2": {
+    "x": 485,
+    "y": 1402,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "crucible-trim-3": {
+    "x": 194,
+    "y": 1402,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "crucible-trim-4": {
+    "x": 1731,
+    "y": 1377,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "crucible-trim-5": {
+    "x": 291,
+    "y": 1402,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "crucible-trim-6": {
+    "x": 0,
+    "y": 1402,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "crucible-trim-7": {
+    "x": 1828,
+    "y": 1377,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "crucible-trim-8": {
+    "x": 1592,
+    "y": 1377,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "crucible-trim-9": {
+    "x": 388,
+    "y": 1402,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "crucible-trim-10": {
+    "x": 97,
+    "y": 1402,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "crucible-trim-11": {
+    "x": 1925,
+    "y": 1377,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "crucible-trim-12": {
+    "x": 1421,
+    "y": 1377,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "crucible-column-1": {
+    "x": 1267,
+    "y": 1204,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "crucible-column-2": {
+    "x": 813,
+    "y": 1204,
+    "w": 44,
+    "h": 101,
+    "ox": 22,
+    "oy": 101
+   },
+   "crucible-column-3": {
+    "x": 774,
+    "y": 1204,
+    "w": 38,
+    "h": 116,
+    "ox": 19,
+    "oy": 116
+   },
+   "crucible-column-4": {
+    "x": 720,
+    "y": 979,
+    "w": 36,
+    "h": 131,
+    "ox": 18,
+    "oy": 131
+   },
+   "crucible-column-5": {
+    "x": 558,
+    "y": 979,
+    "w": 40,
+    "h": 146,
+    "ox": 20,
+    "oy": 146
+   },
+   "crucible-column-6": {
+    "x": 513,
+    "y": 979,
+    "w": 44,
+    "h": 161,
+    "ox": 22,
+    "oy": 161
+   },
+   "crucible-light-1": {
+    "x": 1634,
+    "y": 1204,
+    "w": 57,
+    "h": 61,
+    "ox": 28,
+    "oy": 30
+   },
+   "crucible-light-2": {
+    "x": 1388,
+    "y": 1204,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "crucible-light-3": {
+    "x": 1575,
+    "y": 1204,
+    "w": 58,
+    "h": 62,
+    "ox": 29,
+    "oy": 31
+   },
+   "crucible-light-4": {
+    "x": 1445,
+    "y": 1204,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "crucible-light-5": {
+    "x": 1316,
+    "y": 1204,
+    "w": 71,
+    "h": 65,
+    "ox": 35,
+    "oy": 32
+   },
+   "crucible-light-6": {
+    "x": 1503,
+    "y": 1204,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
