@@ -1,0 +1,3522 @@
+{
+ "area": "woods2",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 50,
+  "wall": 20,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "acorn-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "acorn-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "acorn-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "acorn-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-dentil-l",
+    "m": "acorn-dentil-m",
+    "c": "acorn-dentil-c",
+    "a": "acorn-dentil-a",
+    "r": "acorn-dentil-r",
+    "s": "acorn-dentil-s",
+    "l2": "acorn-dentil-l2",
+    "r2": "acorn-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-truss-l",
+    "m": "acorn-truss-m",
+    "c": "acorn-truss-c",
+    "a": "acorn-truss-a",
+    "r": "acorn-truss-r",
+    "s": "acorn-truss-s",
+    "l2": "acorn-truss-l2",
+    "r2": "acorn-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-keystone-l",
+    "m": "acorn-keystone-m",
+    "c": "acorn-keystone-c",
+    "a": "acorn-keystone-a",
+    "r": "acorn-keystone-r",
+    "s": "acorn-keystone-s",
+    "l2": "acorn-keystone-l2",
+    "r2": "acorn-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-slatted-l",
+    "m": "acorn-slatted-m",
+    "c": "acorn-slatted-c",
+    "a": "acorn-slatted-a",
+    "r": "acorn-slatted-r",
+    "s": "acorn-slatted-s",
+    "l2": "acorn-slatted-l2",
+    "r2": "acorn-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-footbridge-l",
+    "m": "acorn-footbridge-m",
+    "c": "acorn-footbridge-c",
+    "a": "acorn-footbridge-a",
+    "r": "acorn-footbridge-r",
+    "s": "acorn-footbridge-s",
+    "l2": "acorn-footbridge-l2",
+    "r2": "acorn-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-scallop-l",
+    "m": "acorn-scallop-m",
+    "c": "acorn-scallop-c",
+    "a": "acorn-scallop-a",
+    "r": "acorn-scallop-r",
+    "s": "acorn-scallop-s",
+    "l2": "acorn-scallop-l2",
+    "r2": "acorn-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-staple-l",
+    "m": "acorn-staple-m",
+    "c": "acorn-staple-c",
+    "a": "acorn-staple-a",
+    "r": "acorn-staple-r",
+    "s": "acorn-staple-s",
+    "l2": "acorn-staple-l2",
+    "r2": "acorn-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-architrave-l",
+    "m": "acorn-architrave-m",
+    "c": "acorn-architrave-c",
+    "a": "acorn-architrave-a",
+    "r": "acorn-architrave-r",
+    "s": "acorn-architrave-s",
+    "l2": "acorn-architrave-l2",
+    "r2": "acorn-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-rail-l",
+    "m": "acorn-rail-m",
+    "c": "acorn-rail-c",
+    "a": "acorn-rail-a",
+    "r": "acorn-rail-r",
+    "s": "acorn-rail-s",
+    "l2": "acorn-rail-l2",
+    "r2": "acorn-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-toothless-l",
+    "m": "acorn-toothless-m",
+    "c": "acorn-toothless-c",
+    "a": "acorn-toothless-a",
+    "r": "acorn-toothless-r",
+    "s": "acorn-toothless-s",
+    "l2": "acorn-toothless-l2",
+    "r2": "acorn-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-corbel-l",
+    "m": "acorn-corbel-m",
+    "c": "acorn-corbel-c",
+    "a": "acorn-corbel-a",
+    "r": "acorn-corbel-r",
+    "s": "acorn-corbel-s",
+    "l2": "acorn-corbel-l2",
+    "r2": "acorn-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "acorn-vent-l",
+    "m": "acorn-vent-m",
+    "c": "acorn-vent-c",
+    "a": "acorn-vent-a",
+    "r": "acorn-vent-r",
+    "s": "acorn-vent-s",
+    "l2": "acorn-vent-l2",
+    "r2": "acorn-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-quarterfoil-l",
+    "m": "acorn-quarterfoil-m",
+    "c": "acorn-quarterfoil-c",
+    "a": "acorn-quarterfoil-a",
+    "r": "acorn-quarterfoil-r",
+    "s": "acorn-quarterfoil-s",
+    "l2": "acorn-quarterfoil-l2",
+    "r2": "acorn-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-dovetail-l",
+    "m": "acorn-dovetail-m",
+    "c": "acorn-dovetail-c",
+    "a": "acorn-dovetail-a",
+    "r": "acorn-dovetail-r",
+    "s": "acorn-dovetail-s",
+    "l2": "acorn-dovetail-l2",
+    "r2": "acorn-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-pendant-l",
+    "m": "acorn-pendant-m",
+    "c": "acorn-pendant-c",
+    "a": "acorn-pendant-a",
+    "r": "acorn-pendant-r",
+    "s": "acorn-pendant-s",
+    "l2": "acorn-pendant-l2",
+    "r2": "acorn-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-coffer-l",
+    "m": "acorn-coffer-m",
+    "c": "acorn-coffer-c",
+    "a": "acorn-coffer-a",
+    "r": "acorn-coffer-r",
+    "s": "acorn-coffer-s",
+    "l2": "acorn-coffer-l2",
+    "r2": "acorn-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-knot-l",
+    "m": "acorn-knot-m",
+    "c": "acorn-knot-c",
+    "a": "acorn-knot-a",
+    "r": "acorn-knot-r",
+    "s": "acorn-knot-s",
+    "l2": "acorn-knot-l2",
+    "r2": "acorn-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-beam-l",
+    "m": "acorn-beam-m",
+    "c": "acorn-beam-c",
+    "a": "acorn-beam-a",
+    "r": "acorn-beam-r",
+    "s": "acorn-beam-s",
+    "l2": "acorn-beam-l2",
+    "r2": "acorn-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-plinth-l",
+    "m": "acorn-plinth-m",
+    "c": "acorn-plinth-c",
+    "a": "acorn-plinth-a",
+    "r": "acorn-plinth-r",
+    "s": "acorn-plinth-s",
+    "l2": "acorn-plinth-l2",
+    "r2": "acorn-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "acorn-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "acorn-collar-l",
+    "m": "acorn-collar-m",
+    "c": "acorn-collar-c",
+    "a": "acorn-collar-a",
+    "r": "acorn-collar-r",
+    "s": "acorn-collar-s",
+    "l2": "acorn-collar-l2",
+    "r2": "acorn-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "acorn-link"
+  },
+  {
+   "group": "background",
+   "key": "acorn-belfry",
+   "at": "floor",
+   "w": 322,
+   "h": 195,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "acorn-stepped-bays",
+   "at": "floor",
+   "w": 359,
+   "h": 247,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "acorn-triple-court",
+   "at": "floor",
+   "w": 303,
+   "h": 116,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "acorn-service-gallery",
+   "at": "floor",
+   "w": 322,
+   "h": 255,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "acorn-high-seal",
+   "at": "floor",
+   "w": 303,
+   "h": 236,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "acorn-pier",
+   "at": "floor",
+   "w": 114,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-swag",
+   "at": "floor",
+   "w": 104,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-steps",
+   "at": "floor",
+   "w": 102,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-sapling",
+   "at": "floor",
+   "w": 148,
+   "h": 129,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-rag",
+   "at": "ceiling",
+   "w": 52,
+   "h": 72,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-rubble",
+   "at": "floor",
+   "w": 106,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-braces",
+   "at": "floor",
+   "w": 91,
+   "h": 73,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-forks",
+   "at": "floor",
+   "w": 91,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "acorn-freight",
+   "at": "floor",
+   "w": 104,
+   "h": 45,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-1",
+   "at": "wall",
+   "w": 18,
+   "h": 54
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-2",
+   "at": "wall",
+   "w": 40,
+   "h": 49
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-3",
+   "at": "wall",
+   "w": 31,
+   "h": 55
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-4",
+   "at": "wall",
+   "w": 30,
+   "h": 66
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-5",
+   "at": "wall",
+   "w": 35,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-6",
+   "at": "wall",
+   "w": 27,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-7",
+   "at": "wall",
+   "w": 32,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-8",
+   "at": "wall",
+   "w": 40,
+   "h": 31
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-9",
+   "at": "wall",
+   "w": 22,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-10",
+   "at": "wall",
+   "w": 31,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-11",
+   "at": "wall",
+   "w": 24,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-12",
+   "at": "wall",
+   "w": 37,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-13",
+   "at": "wall",
+   "w": 41,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-14",
+   "at": "wall",
+   "w": 42,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-15",
+   "at": "wall",
+   "w": 44,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-16",
+   "at": "wall",
+   "w": 43,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-17",
+   "at": "wall",
+   "w": 28,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-18",
+   "at": "wall",
+   "w": 35,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-19",
+   "at": "wall",
+   "w": 38,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-20",
+   "at": "wall",
+   "w": 48,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-21",
+   "at": "wall",
+   "w": 19,
+   "h": 9
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-22",
+   "at": "wall",
+   "w": 19,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "acorn-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "acorn-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "acorn-column-1",
+   "at": "floor",
+   "w": 36,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "acorn-column-2",
+   "at": "floor",
+   "w": 40,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "acorn-column-3",
+   "at": "floor",
+   "w": 44,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "acorn-column-4",
+   "at": "floor",
+   "w": 48,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "acorn-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "acorn-column-6",
+   "at": "floor",
+   "w": 46,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "acorn-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "acorn-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "acorn-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "acorn-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "acorn-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "acorn-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "acorn-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "acorn-underpass-near": {
+    "x": 987,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-ridge-near": {
+    "x": 1500,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-colonnade-near": {
+    "x": 0,
+    "y": 256,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-upperworks-near": {
+    "x": 513,
+    "y": 256,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-spans-near": {
+    "x": 1026,
+    "y": 256,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-clerestory-near": {
+    "x": 0,
+    "y": 481,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rampart-near": {
+    "x": 513,
+    "y": 481,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-orchard-near": {
+    "x": 1026,
+    "y": 481,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-overhang-near": {
+    "x": 0,
+    "y": 706,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-procession-near": {
+    "x": 513,
+    "y": 706,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-skyline-ruin-near": {
+    "x": 1026,
+    "y": 706,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-basket-bond": {
+    "x": 313,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-broken-course": {
+    "x": 442,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-check-inlay": {
+    "x": 571,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarry-split": {
+    "x": 700,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-tongue-groove": {
+    "x": 829,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-hooked-slate": {
+    "x": 958,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-fan-brick": {
+    "x": 1087,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-square-coffer": {
+    "x": 1216,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-fishbone": {
+    "x": 1345,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rib-vault": {
+    "x": 1474,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-tesserae": {
+    "x": 1603,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-boss-plate": {
+    "x": 1732,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rope-lath": {
+    "x": 1861,
+    "y": 931,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-fluted-facing": {
+    "x": 0,
+    "y": 1076,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-chip-bed": {
+    "x": 129,
+    "y": 1076,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-seal-course": {
+    "x": 258,
+    "y": 1076,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-link": {
+    "x": 1937,
+    "y": 1237,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-l": {
+    "x": 593,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-m": {
+    "x": 610,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-c": {
+    "x": 627,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-a": {
+    "x": 644,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-r": {
+    "x": 661,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-s": {
+    "x": 678,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-l2": {
+    "x": 695,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dentil-r2": {
+    "x": 712,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-l": {
+    "x": 729,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-m": {
+    "x": 746,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-c": {
+    "x": 763,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-a": {
+    "x": 780,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-r": {
+    "x": 797,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-s": {
+    "x": 814,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-l2": {
+    "x": 831,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-truss-r2": {
+    "x": 848,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-l": {
+    "x": 865,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-m": {
+    "x": 882,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-c": {
+    "x": 899,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-a": {
+    "x": 916,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-r": {
+    "x": 933,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-s": {
+    "x": 950,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-l2": {
+    "x": 967,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-keystone-r2": {
+    "x": 984,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-l": {
+    "x": 1001,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-m": {
+    "x": 1018,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-c": {
+    "x": 1035,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-a": {
+    "x": 1052,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-r": {
+    "x": 1069,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-s": {
+    "x": 1086,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-l2": {
+    "x": 1103,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-slatted-r2": {
+    "x": 1120,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-l": {
+    "x": 1137,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-m": {
+    "x": 1154,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-c": {
+    "x": 1171,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-a": {
+    "x": 1188,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-r": {
+    "x": 1205,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-s": {
+    "x": 1222,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-l2": {
+    "x": 1239,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-footbridge-r2": {
+    "x": 1256,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-l": {
+    "x": 1273,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-m": {
+    "x": 1290,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-c": {
+    "x": 1307,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-a": {
+    "x": 1324,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-r": {
+    "x": 1341,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-s": {
+    "x": 1358,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-l2": {
+    "x": 1375,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-scallop-r2": {
+    "x": 1392,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-l": {
+    "x": 1409,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-m": {
+    "x": 1426,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-c": {
+    "x": 1443,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-a": {
+    "x": 1460,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-r": {
+    "x": 1477,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-s": {
+    "x": 1494,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-l2": {
+    "x": 1511,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-staple-r2": {
+    "x": 1528,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-l": {
+    "x": 1545,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-m": {
+    "x": 1562,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-c": {
+    "x": 1579,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-a": {
+    "x": 1596,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-r": {
+    "x": 1613,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-s": {
+    "x": 1630,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-l2": {
+    "x": 1647,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-architrave-r2": {
+    "x": 1664,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-l": {
+    "x": 1681,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-m": {
+    "x": 1698,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-c": {
+    "x": 1715,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-a": {
+    "x": 1732,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-r": {
+    "x": 1749,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-s": {
+    "x": 1766,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-l2": {
+    "x": 1783,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-rail-r2": {
+    "x": 1800,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-l": {
+    "x": 1817,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-m": {
+    "x": 1834,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-c": {
+    "x": 1851,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-a": {
+    "x": 1868,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-r": {
+    "x": 1885,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-s": {
+    "x": 1902,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-l2": {
+    "x": 1919,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-toothless-r2": {
+    "x": 1936,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-l": {
+    "x": 1953,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-m": {
+    "x": 1970,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-c": {
+    "x": 1987,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-a": {
+    "x": 2004,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-r": {
+    "x": 2021,
+    "y": 1205,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-s": {
+    "x": 0,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-l2": {
+    "x": 17,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-corbel-r2": {
+    "x": 34,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-l": {
+    "x": 51,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-m": {
+    "x": 68,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-c": {
+    "x": 85,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-a": {
+    "x": 102,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-r": {
+    "x": 119,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-s": {
+    "x": 136,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-l2": {
+    "x": 153,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-vent-r2": {
+    "x": 170,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-l": {
+    "x": 187,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-m": {
+    "x": 204,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-c": {
+    "x": 221,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-a": {
+    "x": 238,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-r": {
+    "x": 255,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-s": {
+    "x": 272,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-l2": {
+    "x": 289,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-quarterfoil-r2": {
+    "x": 306,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-l": {
+    "x": 323,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-m": {
+    "x": 340,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-c": {
+    "x": 357,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-a": {
+    "x": 374,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-r": {
+    "x": 391,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-s": {
+    "x": 408,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-l2": {
+    "x": 425,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-dovetail-r2": {
+    "x": 442,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-l": {
+    "x": 459,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-m": {
+    "x": 476,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-c": {
+    "x": 493,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-a": {
+    "x": 510,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-r": {
+    "x": 527,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-s": {
+    "x": 544,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-l2": {
+    "x": 561,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-pendant-r2": {
+    "x": 578,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-l": {
+    "x": 595,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-m": {
+    "x": 612,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-c": {
+    "x": 629,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-a": {
+    "x": 646,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-r": {
+    "x": 663,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-s": {
+    "x": 680,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-l2": {
+    "x": 697,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-coffer-r2": {
+    "x": 714,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-l": {
+    "x": 731,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-m": {
+    "x": 748,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-c": {
+    "x": 765,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-a": {
+    "x": 782,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-r": {
+    "x": 799,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-s": {
+    "x": 816,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-l2": {
+    "x": 833,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-knot-r2": {
+    "x": 850,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-l": {
+    "x": 867,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-m": {
+    "x": 884,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-c": {
+    "x": 901,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-a": {
+    "x": 918,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-r": {
+    "x": 935,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-s": {
+    "x": 952,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-l2": {
+    "x": 969,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-beam-r2": {
+    "x": 986,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-l": {
+    "x": 1003,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-m": {
+    "x": 1020,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-c": {
+    "x": 1037,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-a": {
+    "x": 1054,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-r": {
+    "x": 1071,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-s": {
+    "x": 1088,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-l2": {
+    "x": 1105,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-plinth-r2": {
+    "x": 1122,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-l": {
+    "x": 1139,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-m": {
+    "x": 1156,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-c": {
+    "x": 1173,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-a": {
+    "x": 1190,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-r": {
+    "x": 1207,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-s": {
+    "x": 1224,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-l2": {
+    "x": 1241,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-collar-r2": {
+    "x": 1258,
+    "y": 1237,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "acorn-belfry": {
+    "x": 1539,
+    "y": 706,
+    "w": 322,
+    "h": 195,
+    "ox": 161,
+    "oy": 195
+   },
+   "acorn-stepped-bays": {
+    "x": 323,
+    "y": 0,
+    "w": 359,
+    "h": 247,
+    "ox": 179,
+    "oy": 247
+   },
+   "acorn-triple-court": {
+    "x": 387,
+    "y": 1076,
+    "w": 303,
+    "h": 116,
+    "ox": 151,
+    "oy": 116
+   },
+   "acorn-service-gallery": {
+    "x": 0,
+    "y": 0,
+    "w": 322,
+    "h": 255,
+    "ox": 161,
+    "oy": 255
+   },
+   "acorn-high-seal": {
+    "x": 683,
+    "y": 0,
+    "w": 303,
+    "h": 236,
+    "ox": 151,
+    "oy": 236
+   },
+   "acorn-pier": {
+    "x": 0,
+    "y": 931,
+    "w": 114,
+    "h": 144,
+    "ox": 57,
+    "oy": 144
+   },
+   "acorn-swag": {
+    "x": 1662,
+    "y": 1076,
+    "w": 104,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "acorn-steps": {
+    "x": 1913,
+    "y": 1076,
+    "w": 102,
+    "h": 43,
+    "ox": 51,
+    "oy": 43
+   },
+   "acorn-sapling": {
+    "x": 164,
+    "y": 931,
+    "w": 148,
+    "h": 129,
+    "ox": 74,
+    "oy": 129
+   },
+   "acorn-drops": {
+    "x": 869,
+    "y": 1076,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "acorn-rag": {
+    "x": 1112,
+    "y": 1076,
+    "w": 52,
+    "h": 72,
+    "ox": 26,
+    "oy": 0
+   },
+   "acorn-rubble": {
+    "x": 105,
+    "y": 1205,
+    "w": 106,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "acorn-braces": {
+    "x": 1020,
+    "y": 1076,
+    "w": 91,
+    "h": 73,
+    "ox": 45,
+    "oy": 73
+   },
+   "acorn-forks": {
+    "x": 777,
+    "y": 1076,
+    "w": 91,
+    "h": 96,
+    "ox": 45,
+    "oy": 96
+   },
+   "acorn-freight": {
+    "x": 1808,
+    "y": 1076,
+    "w": 104,
+    "h": 45,
+    "ox": 52,
+    "oy": 45
+   },
+   "acorn-decal-1": {
+    "x": 1643,
+    "y": 1076,
+    "w": 18,
+    "h": 54,
+    "ox": 9,
+    "oy": 27
+   },
+   "acorn-decal-2": {
+    "x": 1767,
+    "y": 1076,
+    "w": 40,
+    "h": 49,
+    "ox": 20,
+    "oy": 24
+   },
+   "acorn-decal-3": {
+    "x": 1611,
+    "y": 1076,
+    "w": 31,
+    "h": 55,
+    "ox": 15,
+    "oy": 27
+   },
+   "acorn-decal-4": {
+    "x": 1165,
+    "y": 1076,
+    "w": 30,
+    "h": 66,
+    "ox": 15,
+    "oy": 33
+   },
+   "acorn-decal-5": {
+    "x": 1371,
+    "y": 1237,
+    "w": 35,
+    "h": 20,
+    "ox": 17,
+    "oy": 10
+   },
+   "acorn-decal-6": {
+    "x": 1343,
+    "y": 1237,
+    "w": 27,
+    "h": 21,
+    "ox": 13,
+    "oy": 10
+   },
+   "acorn-decal-7": {
+    "x": 72,
+    "y": 1205,
+    "w": 32,
+    "h": 29,
+    "ox": 16,
+    "oy": 14
+   },
+   "acorn-decal-8": {
+    "x": 0,
+    "y": 1205,
+    "w": 40,
+    "h": 31,
+    "ox": 20,
+    "oy": 15
+   },
+   "acorn-decal-9": {
+    "x": 408,
+    "y": 1205,
+    "w": 22,
+    "h": 25,
+    "ox": 11,
+    "oy": 12
+   },
+   "acorn-decal-10": {
+    "x": 1311,
+    "y": 1237,
+    "w": 31,
+    "h": 23,
+    "ox": 15,
+    "oy": 11
+   },
+   "acorn-decal-11": {
+    "x": 1407,
+    "y": 1237,
+    "w": 24,
+    "h": 20,
+    "ox": 12,
+    "oy": 10
+   },
+   "acorn-decal-12": {
+    "x": 327,
+    "y": 1205,
+    "w": 37,
+    "h": 26,
+    "ox": 18,
+    "oy": 13
+   },
+   "acorn-decal-13": {
+    "x": 285,
+    "y": 1205,
+    "w": 41,
+    "h": 27,
+    "ox": 20,
+    "oy": 13
+   },
+   "acorn-decal-14": {
+    "x": 365,
+    "y": 1205,
+    "w": 42,
+    "h": 26,
+    "ox": 21,
+    "oy": 13
+   },
+   "acorn-decal-15": {
+    "x": 431,
+    "y": 1205,
+    "w": 44,
+    "h": 25,
+    "ox": 22,
+    "oy": 12
+   },
+   "acorn-decal-16": {
+    "x": 212,
+    "y": 1205,
+    "w": 43,
+    "h": 28,
+    "ox": 21,
+    "oy": 14
+   },
+   "acorn-decal-17": {
+    "x": 476,
+    "y": 1205,
+    "w": 28,
+    "h": 25,
+    "ox": 14,
+    "oy": 12
+   },
+   "acorn-decal-18": {
+    "x": 1275,
+    "y": 1237,
+    "w": 35,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "acorn-decal-19": {
+    "x": 505,
+    "y": 1205,
+    "w": 38,
+    "h": 25,
+    "ox": 19,
+    "oy": 12
+   },
+   "acorn-decal-20": {
+    "x": 544,
+    "y": 1205,
+    "w": 48,
+    "h": 25,
+    "ox": 24,
+    "oy": 12
+   },
+   "acorn-decal-21": {
+    "x": 582,
+    "y": 1262,
+    "w": 19,
+    "h": 9,
+    "ox": 9,
+    "oy": 4
+   },
+   "acorn-decal-22": {
+    "x": 1529,
+    "y": 1237,
+    "w": 19,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "acorn-decal-23": {
+    "x": 256,
+    "y": 1205,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "acorn-decal-24": {
+    "x": 41,
+    "y": 1205,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "acorn-trim-1": {
+    "x": 485,
+    "y": 1262,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "acorn-trim-2": {
+    "x": 388,
+    "y": 1262,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "acorn-trim-3": {
+    "x": 97,
+    "y": 1262,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "acorn-trim-4": {
+    "x": 1646,
+    "y": 1237,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "acorn-trim-5": {
+    "x": 194,
+    "y": 1262,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "acorn-trim-6": {
+    "x": 1942,
+    "y": 1237,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "acorn-trim-7": {
+    "x": 1743,
+    "y": 1237,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "acorn-trim-8": {
+    "x": 1549,
+    "y": 1237,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "acorn-trim-9": {
+    "x": 291,
+    "y": 1262,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "acorn-trim-10": {
+    "x": 0,
+    "y": 1262,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "acorn-trim-11": {
+    "x": 1840,
+    "y": 1237,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "acorn-trim-12": {
+    "x": 1432,
+    "y": 1237,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "acorn-column-1": {
+    "x": 983,
+    "y": 1076,
+    "w": 36,
+    "h": 86,
+    "ox": 18,
+    "oy": 86
+   },
+   "acorn-column-2": {
+    "x": 736,
+    "y": 1076,
+    "w": 40,
+    "h": 101,
+    "ox": 20,
+    "oy": 101
+   },
+   "acorn-column-3": {
+    "x": 691,
+    "y": 1076,
+    "w": 44,
+    "h": 116,
+    "ox": 22,
+    "oy": 116
+   },
+   "acorn-column-4": {
+    "x": 115,
+    "y": 931,
+    "w": 48,
+    "h": 131,
+    "ox": 24,
+    "oy": 131
+   },
+   "acorn-column-5": {
+    "x": 1909,
+    "y": 706,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "acorn-column-6": {
+    "x": 1862,
+    "y": 706,
+    "w": 46,
+    "h": 161,
+    "ox": 23,
+    "oy": 161
+   },
+   "acorn-light-1": {
+    "x": 1264,
+    "y": 1076,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 32
+   },
+   "acorn-light-2": {
+    "x": 1322,
+    "y": 1076,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "acorn-light-3": {
+    "x": 1196,
+    "y": 1076,
+    "w": 67,
+    "h": 66,
+    "ox": 33,
+    "oy": 33
+   },
+   "acorn-light-4": {
+    "x": 1379,
+    "y": 1076,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "acorn-light-5": {
+    "x": 1529,
+    "y": 1076,
+    "w": 81,
+    "h": 62,
+    "ox": 40,
+    "oy": 31
+   },
+   "acorn-light-6": {
+    "x": 1447,
+    "y": 1076,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}
