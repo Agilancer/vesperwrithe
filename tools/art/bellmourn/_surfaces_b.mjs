@@ -19,7 +19,7 @@ export const PART_B = [
     const blk = (x, y, w, h, b, r, n) => stone(im, x, y, w, h, ST2, b + (F(x, y) > 0.45 ? 0.5 : F(x, y) < -0.45 ? -0.6 : 0) + (hash(r, n, 9) - 0.5) * 0.9, { cut: 1 });
     // string course: a projecting band 8 high, lit on top, shadow under it
     for (let j = 0; j < 8; j++) for (let x = 0; x < S; x++) P(im, x, j, idx(ST2, [6, 5.2, 4.6, 4.4, 4.2, 3.6, 2.4, 1.2][j] + (x % 32 === 0 ? -1 : 0)));
-    let y = 8; for (let r = 0; r < 9; r++, y += 11) { let x = (r % 2) * 24 - 8, n = 0; while (x < S) { const w = (n + r) % 2 ? 16 : 32; blk(x, y, w, 11, 3.7, r, n); x += w; n++; } }
+    let y = 8; for (let r = 0; r < 9; r++, y += 11) { let x = -(r % 3) * 16, n = 0; for (const w of [32, 16, 32, 16, 32]) { blk(x, y, w, 11, 3.7, r, n); x += w; n++; } }
     // battered plinth: two deeper courses of 12 px blocks, a lit sloped weathering across the top of it
     for (let j = 0; j < 5; j++) for (let x = 0; x < S; x++) P(im, x, y + j, idx(ST2, [5, 4.6, 4.2, 3.6, 2.6][j]));
     y += 5; for (let r = 0; r < 1; r++) { let x = 6; for (const w of [40, 28, 36, 24]) { blk(x, y, w, 12, 3.2, 20, x); x += w; } }
