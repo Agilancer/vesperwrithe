@@ -11,6 +11,7 @@ export const SV = [BK[1], BK[2], BK[3], BK[4], GM[1], ST[5], ST[6]];
 export const TAR = [BK[0], BK[1], BK[2], I[2], I[3]];
 export const LIME = [GM[0], GM[1], GM[2], GM[3]];
 export const OL = BK[0];
+export const AMB = E.gold[2], AMD = E.gold[1];   // a dim amber ember, for lit panes
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export const box = (img, x, y, w, h, R, b, o = {}) => block(img, x, y, w, h, R, b, o);
@@ -107,7 +108,7 @@ export function stoneBlock(img, x, yb, w, h, b = 3) { for (let j = 0; j < h; j++
 // moss in 2 to 4 px runs
 export function moss(img, x, y, w, n = 3, s = 1) { for (let k = 0; k < n; k++) { const mx = x + Math.floor(H(k, s, 7) * Math.max(1, w - 4)), rw = 2 + Math.floor(H(k, s, 8) * 3); for (let i = 0; i < rw; i++) { if (img.a(mx + i, y)) img.px(mx + i, y, GR[2 + (i % 2)]); if (img.a(mx + i, y + 1) && i < rw - 1) img.px(mx + i, y + 1, LF[3]); } } }
 // a small dim lit pane (rushlight): a dark recess with a dim warm core; returns its flame point
-export function litPane(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = Math.hypot((i - (w - 1) / 2) / (w / 2), (j - (h - 1) / 2) / (h / 2)); img.px(x + i, y + j, d < 0.16 ? FL[1] : d < 0.42 ? FL[0] : d < 0.85 ? HL[3] : HL[2]); } return [x + (w >> 1), y + (h >> 1)]; }
+export function litPane(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, DP[2]); const cx = x + (w >> 1) - 1, cy = y + (h >> 1) - 1; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) img.px(cx + i, cy + j, AMB); return [cx + 1, cy + 1]; }
 // a window opening w x h: frame boards round it, a pane of rag/paper or dark
 export function windowFrame(img, x, y, w, h, o = {}) { box(img, x - 3, y - 3, w + 6, h + 6, SV, 3, { hi: 1 }); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, o.dark ? DP[1] : DP[2]); box(img, x - 3, y + h, w + 6, 3, SV, 4, { hi: 2 }); }
 // a rung ladder, vertical with stepped lean: x left, yb foot, h tall, w between rails; lean = px shift over the height
@@ -129,6 +130,6 @@ export function wheel(img, cx, cy, r, o = {}) { const R = o.R || SV, n = o.spoke
 export function clayPot(img, x, yb, w, h, o = {}) { const R = o.R || EA, b = o.b ?? 3, y0 = yb - h;
   for (let j = 0; j < h; j++) { const hw = (w / 2) * (j < 2 ? 1 : 0.84 + 0.16 * (1 - j / h)), x0 = Math.round(x + w / 2 - hw), x1 = Math.round(x + w / 2 + hw); for (let X = x0; X < x1; X++) { const u = (X - x0 + 0.5) / (x1 - x0); img.px(X, y0 + j, idx(R, b + cylTone(u) + (j === 0 ? 1 : 0) - (j === h - 1 ? 1 : 0))); } } }
 // a pigeon, small and grey, side-on, 8 wide x 7 tall, facing right (flip = left); x left, yb feet row
-export function pigeon(img, x, yb, flip = false) { const rows = ['..2222..', '.3333222', '33333332', '.4444443', '..4444..', '...11...'], map = { '1': ST[3], '2': ST[6], '3': ST[5], '4': ST[4] };
+export function pigeon(img, x, yb, flip = false) { const rows = ['.....hh.', 'tbbbbhhH', 'ttbbbppp', '.tbbbppp', '..bbbpp.', '...l.l..'], map = { h: ST[5], H: GM[1], b: ST[4], t: ST[3], p: ST[6], l: FB[1] };
   rows.forEach((r, j) => { for (let i = 0; i < 8; i++) { const c = r[flip ? 7 - i : i]; if (c !== '.') img.px(x + i, yb - rows.length + j, map[c]); } });
-  const hx = flip ? x + 1 : x + 6; img.px(hx, yb - 5, FB[0]); }
+  img.px(flip ? x + 1 : x + 6, yb - 5, DP[0]); }

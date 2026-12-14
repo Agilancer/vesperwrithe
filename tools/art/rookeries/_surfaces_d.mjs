@@ -70,17 +70,13 @@ export const PART_D = [
       for (let j = 3; j < 16; j++) for (let i = 2; i < 5; i++) P(im, sx + i + (j > 9 ? 1 : 0), sy + j, idx(SHING, 0.2)); }
     return im;
   } },
-  // 31. an outside timber stair: a plank tread 4 high with a lit edge and a nail pair, open risers (the lath wall dark behind), two posts 4 wide every 32 carrying a hemp handrope that
-  //     sags 3 px from post to post at the height of a hand.
-  { k: 'rk_stair_outside', title: 'Open-riser outside timber stair with a rope rail', kind: 'stair', paint() {
-    const S = 64, im = mkI(S, DK, 0.3);
+  // 31. an outside timber stair: a plank tread 5 high with a lit edge, an open riser (dark) under it, and a plank stringer post 6 wide every 32 down the full height.
+  { k: 'rk_stair_outside', title: 'Open-riser outside timber stair with plank treads and posts', kind: 'stair', paint() {
+    const S = 64, im = mkI(S, DK, 0.4);
     for (let r = 0; r < 4; r++) { const y0 = r * 16;
-      for (let y = 4; y < 16; y++) for (let x = 0; x < S; x++) P(im, x, y0 + y, idx(DK, y < 6 ? 0 : 0.5 + (y % 4 === 1 ? 0.4 : 0)));
-      plank(im, 0, y0, S, 4, SIL, 3.6, { vert: false, seed: r + 360, joint: 1.2 });
-      nail(im, 10 + r * 5, y0 + 2, SIL, 2.2); nail(im, 40 - r * 3, y0 + 2, SIL, 2.2);
-      for (const px of [6, 38]) plank(im, px, y0 + 4, 4, 12, SIL, 2.8, { seed: px + r, joint: 1.2 });
-      for (let x = 10; x < 38; x++) { const sag = Math.round(3 * Math.sin(((x - 10) / 28) * Math.PI)); P(im, x, y0 + 7 + sag, idx(ROPE, 4.4)); P(im, x, y0 + 8 + sag, idx(ROPE, 2.4)); }
-      for (let x = 42; x < 70; x++) { const sag = Math.round(3 * Math.sin(((x - 42) / 28) * Math.PI)); P(im, x % S, y0 + 7 + sag, idx(ROPE, 4.4)); P(im, x % S, y0 + 8 + sag, idx(ROPE, 2.4)); } }
+      for (let y = 5; y < 16; y++) for (let x = 0; x < S; x++) P(im, x, y0 + y, idx(DK, y < 7 ? 0 : 0.6));
+      plank(im, 0, y0, S, 5, SIL, 3.8, { vert: false, seed: r + 360, joint: 1.4 });
+      for (const px of [4, 36]) plank(im, px, y0 + 5, 6, 11, SIL, 2.8, { seed: px + r, joint: 1.2 }); }
     return im;
   } },
   // 32. a worn tenement stair: a plank tread 5 high whose middle is polished into a bright dip a different width on every step, the lit nosing, a dark shadow under it; the riser boards
@@ -116,25 +112,22 @@ export const PART_D = [
       for (let k = 0; k < 4; k++) clump(im, Math.floor(rnd(r, k, 395) * S), y0 + 6, MOSS, 1.2 + rnd(k, r, 396), r * 4 + k, 3); }
     return im;
   } },
-  // 35. a roof step: a flat tarpaper tread 3 high with a wet sheen row, and the riser a double course of mossed shingles (6 high each) hanging over a dark drip gap; the shingle ends are square.
+  // 35. a roof step: a flat tarpaper tread 4 high with a lit edge over a riser of one shingle course 12 high (shingles 12 wide, a dark foot).
   { k: 'rk_stair_shingle', title: 'Roof steps of tarpaper treads on a shingled riser', kind: 'stair', paint() {
-    const S = 64, im = mkI(S, FELT, 2);
+    const S = 64, im = mkI(S, FELT, 3);
     for (let r = 0; r < 4; r++) { const y0 = r * 16;
-      for (let j = 0; j < 4; j++) for (let x = 0; x < S; x++) P(im, x, y0 + j, idx(FELT, j === 0 ? 3.8 : j === 1 ? 3.0 : j === 3 ? 1.6 : 2.4));
-      for (let x = 6 + r * 7; x < S; x += 22) for (let i = 0; i < 8; i++) P(im, x + i, y0 + 1, idx(E.iron, 2.4));
-      for (let c = 0; c < 2; c++) { const ws = fit(S, (k, q) => 8 + Math.floor(q * 4), 400 + r * 2 + c); let x = Math.floor(rnd(r, c, 401) * 6);
-        ws.forEach((w, n) => { for (let j = 0; j < 6; j++) for (let i = 0; i < w; i++) P(im, x + i, y0 + 4 + c * 6 + j, idx(SHING, 2.4 + (rnd(r * 2 + c, n, 402) - 0.5) * 0.9 + (j === 0 ? 0.6 : 0) - (j >= 4 ? (j === 5 ? 2 : 1) : 0) + (i === 0 ? -1.0 : i === w - 1 ? 0.5 : 0))); if (rnd(r * 2 + c, n, 403) < 0.2) clump(im, x + 1, y0 + 6 + c * 6, MOSS, 1.4 + rnd(n, c, 404) * 1.4, n + r, 3); x += w; }); } }
+      for (let j = 0; j < 4; j++) for (let x = 0; x < S; x++) P(im, x, y0 + j, idx(FELT, j === 0 ? 4.4 : j === 3 ? 2.0 : 3.4));
+      const ws = fit(S, [12, 13, 11, 14, 14], 400 + r); let x = 0; ws.forEach((w, n) => { for (let j = 4; j < 16; j++) for (let i = 0; i < w; i++) P(im, x + i, y0 + j, idx(SHING, 2.6 + (rnd(r, n, 402) - 0.5) * 0.8 + (j === 4 ? 0.8 : 0) - (j >= 14 ? (j === 15 ? 2 : 1) : 0) + (i === 0 ? -1.2 : i === w - 1 ? 0.5 : 0))); x += w; }); }
     return im;
   } },
-  // 36. a narrow tenement stair with a rope rail: thick plank treads 5 high, risers of upright boards, and a hemp rail strung through iron eye-brackets every 16 on the wall (the bracket 3 wide,
-  //     the rope 2 thick sagging 2 px between), the wall boards dark behind.
-  { k: 'rk_stair_rope', title: 'Narrow plank stair with a rope rail through wall brackets', kind: 'stair', paint() {
-    const S = 64, im = mkI(S, SIL, 1.2);
+  // 36. a narrow plank stair: a thick tread 6 high (lit edge), an upright-board riser 10 high, and one straight hemp rope rail along the top of each band, held on an iron eye every 32.
+  { k: 'rk_stair_rope', title: 'Narrow plank stair with a straight rope rail', kind: 'stair', paint() {
+    const S = 64, im = mkI(S, SIL, 1.6);
     for (let r = 0; r < 4; r++) { const y0 = r * 16;
-      for (let y = 0; y < 16; y++) for (let x = 0; x < S; x++) P(im, x, y0 + y, idx(SIL, 1.0 + (x % 8 === 0 ? -0.5 : 0) + (rnd(x >> 3, y >> 3, 411 + r) < 0.2 ? 0.4 : 0)));
-      plank(im, 0, y0 + 9, S, 5, SIL, 3.4, { vert: false, seed: r + 410, joint: 1.5 }); for (let x = 0; x < S; x++) P(im, x, y0 + 14, idx(SIL, 0.6));
-      for (let x = 0; x < S; x++) { const sag = Math.round(2 * Math.sin(((x % 16) / 15) * Math.PI)); P(im, x, y0 + 3 + sag, idx(ROPE, 4.4)); P(im, x, y0 + 4 + sag, idx(ROPE, 2.4)); }
-      for (let bx = 0; bx < S; bx += 16) for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) P(im, bx + 6 + i, y0 + 1 + j, idx(E.iron, (i === 0 || j === 4) ? 1.4 : (i === 2 || j === 0) ? 3.8 : 2.6)); }
+      plank(im, 0, y0, S, 6, SIL, 3.8, { vert: false, seed: r + 410, joint: 1.5 });
+      for (let y = 6; y < 16; y++) for (let x = 0; x < S; x++) P(im, x, y0 + y, idx(SIL, 1.8 + (x % 16 === 0 ? -0.8 : x % 16 === 15 ? 0.5 : 0) - (y < 8 ? 0.8 : 0)));
+      for (let x = 0; x < S; x++) { P(im, x, y0 + 1, idx(ROPE, 3)); P(im, x, y0 + 2, idx(ROPE, 1.6)); }
+      for (const bx of [8, 40]) for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) P(im, bx + i, y0 + j, idx(E.iron, (i === 0 || j === 3) ? 1.4 : 3.6)); }
     return im;
   } },
 ];

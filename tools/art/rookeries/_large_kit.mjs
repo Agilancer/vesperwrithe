@@ -43,7 +43,8 @@ export function win(img, x, y, w, h, o = {}) { const fl = []; box(img, x - 3, y 
 export function forkPole(img, x, yb, h, o = {}) { const y = yb - h; post(img, x, y + 6, 6, h - 6, SV, o.b ?? 3); post(img, x, y, 2, 7, SV, 3, { grain: false }); post(img, x + 4, y, 2, 7, SV, 4, { grain: false }); box(img, x - 2, yb - 3, 10, 3, SV, 2, { hi: 1 }); stoneBlock(img, x - 5, yb, 6, 5, 3); stoneBlock(img, x + 5, yb, 6, 5, 4); }
 // a ribbed iron fire basket is banned here; a three-stone fire:
 export function stones3(img, x, yb) { stoneBlock(img, x, yb, 10, 8, 3); stoneBlock(img, x + 13, yb, 10, 8, 4); stoneBlock(img, x + 6, yb, 10, 6, 3); for (let i = 0; i < 5; i++) { img.px(x + 7 + i, yb - 2, EA[2]); } img.px(x + 9, yb - 3, FL[0]); img.px(x + 10, yb - 3, FL[0]); }
-// a fish, hung by its tail loop (head down): length l, body 6 thick, silver back
-export function fish(img, cx, y, l = 22) { rod(img, cx, y, cx, y + 3, RG, 3, 1);
-  for (let j = 0; j < l; j++) { const v = j / l, hw = v < 0.12 ? 1 : v < 0.2 ? 2 : 1.2 + 2.2 * Math.sin(Math.min(1, (v - 0.12) / 0.55) * Math.PI * 0.55) * (v > 0.8 ? 0.55 : 1); for (let X = Math.round(cx - hw); X < Math.round(cx + hw); X++) { const u = (X - (cx - hw)) / (2 * hw); img.px(X, y + 3 + j, idx(ST, 4 + (u > 0.65 ? 1 : 0) - (u < 0.25 ? 1 : 0) - (j % 7 === 3 ? 0 : 0))); } }
-  img.px(cx, y + 3 + Math.round(l * 0.82), ST[2]); img.px(cx + 1, y + 3 + Math.round(l * 0.82), ST[2]); img.px(cx - 1, y + l - 1, DP[2]); img.px(cx, y + l - 1, DP[1]); }
+// a fish seen side-on, l long, 6 tall: dark back, paler belly, an eye, a gill line, a forked tail; the cord passes through the gill at (cx, y); dir 1 = body to the right
+export function fishSide(img, cx, y, l = 16, dir = 1) { const cy = y + 3;
+  for (let k = 0; k < l; k++) { const u = k / l, ht = u < 0.15 ? 4 : u < 0.7 ? 6 : Math.max(2, Math.round(6 - (u - 0.7) * 14)); const x = dir > 0 ? cx + k : cx - k;
+    for (let j = 0; j < ht; j++) { const yy = cy - Math.floor(ht / 2) + j; if (u > 0.86 && Math.abs(yy - cy) < 1) continue; img.px(x, yy, idx(ST, j < ht / 3 ? 3 : j < ht * 0.66 ? 4 : 6)); } }
+  img.px(dir > 0 ? cx + 2 : cx - 2, cy - 1, DP[0]); for (let j = 0; j < 4; j++) img.px(dir > 0 ? cx + 4 : cx - 4, cy - 2 + j, ST[2]); }
