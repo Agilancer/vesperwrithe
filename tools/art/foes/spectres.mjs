@@ -262,7 +262,7 @@ KINDS.chorister = {
     A.idle = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(9, { hip: [0, 21 + Math.sin(i * 1.57)], tx: -6 + Math.cos(i * 1.57) * 2, wave: Math.sin(i * 1.57) * 2 })) };
     A.walk = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(6, { hip: [0, 21 + Math.sin(i * 1.57)], lean: 12, tx: -12, wave: Math.sin(i * 1.57) * 3 })) };
     // a breath (the tell), and a long held note
-    A.sing = { fire: 3, at: [6, -40], frames: [kf(6, { head: 'down', hip: [0, 20], mouth: 0 }), kf(10, { head: 'level', hip: [0, 22], lean: -4, curl: -4, mouth: 0 }), kf(4, { head: 'up', mouth: 1, hip: [0, 23], lean: -8 }), kf(20, { head: 'up', mouth: 2, hip: [0, 23.5], lean: -8, wave: 2 }), kf(8, { head: 'level', mouth: 1 }), kf(6, {})] };
+    A.sing = { fire: 3, at: [6, -46], frames: [kf(6, { head: 'down', hip: [0, 20], mouth: 0 }), kf(10, { head: 'level', hip: [0, 22], lean: -4, curl: -4, mouth: 0 }), kf(4, { head: 'up', mouth: 1, hip: [0, 23], lean: -8 }), kf(20, { head: 'up', mouth: 2, hip: [0, 23.5], lean: -8, wave: 2 }), kf(8, { head: 'level', mouth: 2 }), kf(6, {})] };
     A.hurt = { frames: [kf(3, { lean: -12, head: 'up', mouth: 2 }), kf(6, {}), kf(4, {})] };
     A.death = thin({ mouth: 2 });
     return A;
