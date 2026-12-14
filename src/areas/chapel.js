@@ -95,11 +95,16 @@ const ROOM = {
   // drop below the last, and one flight at the bottom to the abbess's door. Shades drift in the well of it.
   chapel_1c(r, K) {
     C(K, 'wax_splashed_flags', 'leaking_vault', 'salt_bloom_stone'); K.air(1, 2, 38, 72);
-    K.solid(20, 23, 38, 24).solid(1, 23, 7, 23).solid(1, 31, 18, 32).solid(20, 39, 38, 40).solid(1, 47, 18, 48).solid(20, 55, 38, 56).solid(1, 61, 14, 62).down(15, 61, 12);
-    K.wall('salt_bloom_stone', 0, 0, 39, 74).band('tomb_recesses', 1, 38, 73, { dim: 0.45 }).band('crypt_arches', 20, 38, 39, { dim: 0.5 }).band('tomb_recesses', 1, 18, 47, { dim: 0.5, dx: 120 }).band('crypt_arches', 20, 38, 55, { dim: 0.5, dx: 90 }).band('candle_stands', 20, 38, 23, { dim: 0.48 });
-    K.prop('chest_tomb', 30, 73).prop('grave_cross', 34, 73).prop('mourner_statue', 32, 39).prop('broken_saint', 6, 47).prop('veiled_cross', 34, 18).prop('hand_bier', 28, 55).prop('pitch_torch', 36, 68).prop('pitch_torch', 3, 42).prop('pitch_torch', 36, 34).prop('extras/web_b', 36, 5).prop('extras/salt_bloom', 10, 56);
-    K.candles(73, 32); K.candles(47, 4); K.candles(23, 24); K.candles(39, 36);
-    K.foe('shade', 19, 36).foe('shade', 19, 58).foe('chatterskull', 10, 47);
+    K.solid(20, 23, 38, 24).solid(1, 23, 7, 23);
+    for (const y of [29, 41, 53]) K.solid(1, y, 16, y + 1);   // west shelves
+    for (const y of [35, 47, 59]) K.solid(20, y, 38, y + 1);  // east shelves: six rows between one and the next, a three-tile well between their ends
+    K.up(6, 72, 14);
+    K.wall('salt_bloom_stone', 0, 0, 39, 74).band('tomb_recesses', 1, 38, 73, { dim: 0.45 }).band('candle_stands', 20, 38, 23, { dim: 0.48 });
+    for (const y of [35, 47, 59]) K.band('crypt_arches', 20, 38, y, { dim: 0.5, dx: y * 3 });
+    for (const y of [41, 53]) K.band('tomb_recesses', 1, 16, y, { dim: 0.5, dx: y * 5 });
+    K.prop('chest_tomb', 30, 73).prop('grave_cross', 34, 73).prop('mourner_statue', 32, 35).prop('broken_saint', 6, 41).prop('veiled_cross', 34, 18).prop('hand_bier', 30, 47).prop('pitch_torch', 36, 68).prop('pitch_torch', 3, 36).prop('pitch_torch', 36, 30).prop('extras/web_b', 36, 5).prop('extras/salt_bloom', 10, 50);
+    K.candles(73, 32); K.candles(41, 3); K.candles(23, 24); K.candles(47, 36); K.candles(59, 34);
+    K.foe('shade', 9, 38).foe('shade', 30, 56).foe('chatterskull', 12, 53);
   },
   // The Ossuary Chantry: a dead end under the aisle with a chantry altar and something worth taking from it. It is kept.
   chapel_1d(r, K) {
@@ -157,7 +162,7 @@ const ROOM = {
   chapel_1i(r, K) {
     K.skin('tooled_ashlar', 'tumbling_block_marble', null, 2, 0.24).tone(0.7, undefined, true); K.air(1, 0, 158, 22);
     K.up(22, 22, 5, 22).solid(27, 18, 32, 22).down(33, 18, 5, 22).up(112, 22, 6, 22).solid(118, 17, 124, 22).down(125, 17, 6, 22).solid(1, 19, 8, 22).solid(68, 19, 77, 22).solid(84, 19, 93, 22);   // the middle roof a flat parapet walk, a flying buttress to hop between its halves
-    K.plat(78, 83, 17, 'open_arcade_gallery').plat(140, 144, 19, 'raven_cornice').plat(146, 150, 15, 'raven_cornice'); trap(r, 57, 'leaded_roof_walk'); trap(r, 97, 'leaded_roof_walk');
+    K.plat(78, 83, 19, 'open_arcade_gallery').plat(140, 144, 19, 'raven_cornice').plat(146, 150, 15, 'raven_cornice'); trap(r, 57, 'leaded_roof_walk'); trap(r, 97, 'leaded_roof_walk');
     K.par('pinnacle_forest', 0.06, 96, { dim: 0.1 }).par('twin_belfries', 0.14, 60, { dim: 0.1, ground: '#0d0b18' }).par('gargoyle_parapet', 0.5, 20, { dim: 0.3, ground: '#0d0b18' });
     K.wall('tooled_ashlar', 138, 8, 159, 24);
     K.prop('bgobj/high_cross', 30, 18, { dim: 0.15 }).prop('bgobj/lantern_of_dead', 121, 17, { dim: 0.15 }).prop('raven_perch', 4, 19).prop('yard_lantern', 66, 23).prop('yard_lantern', 104, 23).prop('extras/feather', 50, 23).prop('extras/raven_drop', 90, 23)
@@ -245,7 +250,7 @@ export function buildChapel(r) {
   buildRoom(r);
   const clear = (x0, x1) => { for (let y = 2; y < r.h - 2; y++) for (let x = x0; x <= x1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; };
   // the Abbess's own ground: one tribune gallery a side on its brackets, the apse wall above left to the glass
-  if (r.kind === 'boss') { clear(1, r.w - 2); r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); }
+  if (r.kind === 'boss') { clear(1, r.w - 2); r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }   // and no candle left standing on a shelf that is gone
   const K = kit(r); if (r.id === 'chapel_ac') { clear(10, 30); vice(K, 17, 23); }   // the gaol passage's hatch gets the chapel's newel stair, not a ladder of planks
   if (DRESS[r.kind]) DRESS[r.kind](K);
 }
