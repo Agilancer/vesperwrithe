@@ -1,0 +1,3522 @@
+{
+ "area": "cloister",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "trefoil-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "trefoil-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "trefoil-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-dentil-l",
+    "m": "trefoil-dentil-m",
+    "c": "trefoil-dentil-c",
+    "a": "trefoil-dentil-a",
+    "r": "trefoil-dentil-r",
+    "s": "trefoil-dentil-s",
+    "l2": "trefoil-dentil-l2",
+    "r2": "trefoil-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-truss-l",
+    "m": "trefoil-truss-m",
+    "c": "trefoil-truss-c",
+    "a": "trefoil-truss-a",
+    "r": "trefoil-truss-r",
+    "s": "trefoil-truss-s",
+    "l2": "trefoil-truss-l2",
+    "r2": "trefoil-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-keystone-l",
+    "m": "trefoil-keystone-m",
+    "c": "trefoil-keystone-c",
+    "a": "trefoil-keystone-a",
+    "r": "trefoil-keystone-r",
+    "s": "trefoil-keystone-s",
+    "l2": "trefoil-keystone-l2",
+    "r2": "trefoil-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-slatted-l",
+    "m": "trefoil-slatted-m",
+    "c": "trefoil-slatted-c",
+    "a": "trefoil-slatted-a",
+    "r": "trefoil-slatted-r",
+    "s": "trefoil-slatted-s",
+    "l2": "trefoil-slatted-l2",
+    "r2": "trefoil-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-footbridge-l",
+    "m": "trefoil-footbridge-m",
+    "c": "trefoil-footbridge-c",
+    "a": "trefoil-footbridge-a",
+    "r": "trefoil-footbridge-r",
+    "s": "trefoil-footbridge-s",
+    "l2": "trefoil-footbridge-l2",
+    "r2": "trefoil-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-scallop-l",
+    "m": "trefoil-scallop-m",
+    "c": "trefoil-scallop-c",
+    "a": "trefoil-scallop-a",
+    "r": "trefoil-scallop-r",
+    "s": "trefoil-scallop-s",
+    "l2": "trefoil-scallop-l2",
+    "r2": "trefoil-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-staple-l",
+    "m": "trefoil-staple-m",
+    "c": "trefoil-staple-c",
+    "a": "trefoil-staple-a",
+    "r": "trefoil-staple-r",
+    "s": "trefoil-staple-s",
+    "l2": "trefoil-staple-l2",
+    "r2": "trefoil-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-architrave-l",
+    "m": "trefoil-architrave-m",
+    "c": "trefoil-architrave-c",
+    "a": "trefoil-architrave-a",
+    "r": "trefoil-architrave-r",
+    "s": "trefoil-architrave-s",
+    "l2": "trefoil-architrave-l2",
+    "r2": "trefoil-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-rail-l",
+    "m": "trefoil-rail-m",
+    "c": "trefoil-rail-c",
+    "a": "trefoil-rail-a",
+    "r": "trefoil-rail-r",
+    "s": "trefoil-rail-s",
+    "l2": "trefoil-rail-l2",
+    "r2": "trefoil-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-toothless-l",
+    "m": "trefoil-toothless-m",
+    "c": "trefoil-toothless-c",
+    "a": "trefoil-toothless-a",
+    "r": "trefoil-toothless-r",
+    "s": "trefoil-toothless-s",
+    "l2": "trefoil-toothless-l2",
+    "r2": "trefoil-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-corbel-l",
+    "m": "trefoil-corbel-m",
+    "c": "trefoil-corbel-c",
+    "a": "trefoil-corbel-a",
+    "r": "trefoil-corbel-r",
+    "s": "trefoil-corbel-s",
+    "l2": "trefoil-corbel-l2",
+    "r2": "trefoil-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "trefoil-vent-l",
+    "m": "trefoil-vent-m",
+    "c": "trefoil-vent-c",
+    "a": "trefoil-vent-a",
+    "r": "trefoil-vent-r",
+    "s": "trefoil-vent-s",
+    "l2": "trefoil-vent-l2",
+    "r2": "trefoil-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-quarterfoil-l",
+    "m": "trefoil-quarterfoil-m",
+    "c": "trefoil-quarterfoil-c",
+    "a": "trefoil-quarterfoil-a",
+    "r": "trefoil-quarterfoil-r",
+    "s": "trefoil-quarterfoil-s",
+    "l2": "trefoil-quarterfoil-l2",
+    "r2": "trefoil-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-dovetail-l",
+    "m": "trefoil-dovetail-m",
+    "c": "trefoil-dovetail-c",
+    "a": "trefoil-dovetail-a",
+    "r": "trefoil-dovetail-r",
+    "s": "trefoil-dovetail-s",
+    "l2": "trefoil-dovetail-l2",
+    "r2": "trefoil-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-pendant-l",
+    "m": "trefoil-pendant-m",
+    "c": "trefoil-pendant-c",
+    "a": "trefoil-pendant-a",
+    "r": "trefoil-pendant-r",
+    "s": "trefoil-pendant-s",
+    "l2": "trefoil-pendant-l2",
+    "r2": "trefoil-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-coffer-l",
+    "m": "trefoil-coffer-m",
+    "c": "trefoil-coffer-c",
+    "a": "trefoil-coffer-a",
+    "r": "trefoil-coffer-r",
+    "s": "trefoil-coffer-s",
+    "l2": "trefoil-coffer-l2",
+    "r2": "trefoil-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-knot-l",
+    "m": "trefoil-knot-m",
+    "c": "trefoil-knot-c",
+    "a": "trefoil-knot-a",
+    "r": "trefoil-knot-r",
+    "s": "trefoil-knot-s",
+    "l2": "trefoil-knot-l2",
+    "r2": "trefoil-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-beam-l",
+    "m": "trefoil-beam-m",
+    "c": "trefoil-beam-c",
+    "a": "trefoil-beam-a",
+    "r": "trefoil-beam-r",
+    "s": "trefoil-beam-s",
+    "l2": "trefoil-beam-l2",
+    "r2": "trefoil-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-plinth-l",
+    "m": "trefoil-plinth-m",
+    "c": "trefoil-plinth-c",
+    "a": "trefoil-plinth-a",
+    "r": "trefoil-plinth-r",
+    "s": "trefoil-plinth-s",
+    "l2": "trefoil-plinth-l2",
+    "r2": "trefoil-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "ledge",
+   "key": "trefoil-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "trefoil-collar-l",
+    "m": "trefoil-collar-m",
+    "c": "trefoil-collar-c",
+    "a": "trefoil-collar-a",
+    "r": "trefoil-collar-r",
+    "s": "trefoil-collar-s",
+    "l2": "trefoil-collar-l2",
+    "r2": "trefoil-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "trefoil-link"
+  },
+  {
+   "group": "background",
+   "key": "trefoil-belfry",
+   "at": "floor",
+   "w": 225,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "trefoil-stepped-bays",
+   "at": "floor",
+   "w": 311,
+   "h": 248,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "trefoil-triple-court",
+   "at": "floor",
+   "w": 345,
+   "h": 270,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "trefoil-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 260,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "trefoil-high-seal",
+   "at": "floor",
+   "w": 260,
+   "h": 286,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "trefoil-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-swag",
+   "at": "floor",
+   "w": 105,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-sapling",
+   "at": "floor",
+   "w": 84,
+   "h": 122,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-rag",
+   "at": "ceiling",
+   "w": 42,
+   "h": 54,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-rubble",
+   "at": "floor",
+   "w": 105,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-braces",
+   "at": "floor",
+   "w": 71,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-forks",
+   "at": "floor",
+   "w": 98,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "trefoil-freight",
+   "at": "floor",
+   "w": 81,
+   "h": 48,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-1",
+   "at": "wall",
+   "w": 28,
+   "h": 44
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-2",
+   "at": "wall",
+   "w": 29,
+   "h": 52
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-3",
+   "at": "wall",
+   "w": 25,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-4",
+   "at": "wall",
+   "w": 42,
+   "h": 62
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-5",
+   "at": "wall",
+   "w": 37,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-6",
+   "at": "wall",
+   "w": 36,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-7",
+   "at": "wall",
+   "w": 30,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-8",
+   "at": "wall",
+   "w": 39,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-9",
+   "at": "wall",
+   "w": 32,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-10",
+   "at": "wall",
+   "w": 22,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-11",
+   "at": "wall",
+   "w": 33,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-12",
+   "at": "wall",
+   "w": 31,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-13",
+   "at": "wall",
+   "w": 37,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-14",
+   "at": "wall",
+   "w": 38,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-15",
+   "at": "wall",
+   "w": 36,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-16",
+   "at": "wall",
+   "w": 44,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-17",
+   "at": "wall",
+   "w": 35,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-18",
+   "at": "wall",
+   "w": 32,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-19",
+   "at": "wall",
+   "w": 40,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-20",
+   "at": "wall",
+   "w": 46,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-21",
+   "at": "wall",
+   "w": 18,
+   "h": 10
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "trefoil-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "trefoil-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "trefoil-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "trefoil-column-2",
+   "at": "floor",
+   "w": 48,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "trefoil-column-3",
+   "at": "floor",
+   "w": 46,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "trefoil-column-4",
+   "at": "floor",
+   "w": 42,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "trefoil-column-5",
+   "at": "floor",
+   "w": 38,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "trefoil-column-6",
+   "at": "floor",
+   "w": 36,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "trefoil-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "trefoil-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "trefoil-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "trefoil-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "trefoil-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 59
+  },
+  {
+   "group": "light",
+   "key": "trefoil-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "trefoil-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "trefoil-underpass-near": {
+    "x": 1418,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-ridge-near": {
+    "x": 0,
+    "y": 287,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-colonnade-near": {
+    "x": 513,
+    "y": 287,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-upperworks-near": {
+    "x": 1026,
+    "y": 287,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-spans-near": {
+    "x": 0,
+    "y": 512,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-clerestory-near": {
+    "x": 513,
+    "y": 512,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rampart-near": {
+    "x": 1026,
+    "y": 512,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-orchard-near": {
+    "x": 0,
+    "y": 737,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-overhang-near": {
+    "x": 513,
+    "y": 737,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-procession-near": {
+    "x": 1026,
+    "y": 737,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-skyline-ruin-near": {
+    "x": 0,
+    "y": 962,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-basket-bond": {
+    "x": 753,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-broken-course": {
+    "x": 882,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-check-inlay": {
+    "x": 1011,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarry-split": {
+    "x": 1140,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-tongue-groove": {
+    "x": 1269,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-hooked-slate": {
+    "x": 1398,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-fan-brick": {
+    "x": 1527,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-square-coffer": {
+    "x": 1656,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-fishbone": {
+    "x": 1785,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rib-vault": {
+    "x": 1914,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-tesserae": {
+    "x": 0,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-boss-plate": {
+    "x": 129,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rope-lath": {
+    "x": 258,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-fluted-facing": {
+    "x": 387,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-chip-bed": {
+    "x": 516,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-seal-course": {
+    "x": 645,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-link": {
+    "x": 2030,
+    "y": 1361,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-l": {
+    "x": 559,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-m": {
+    "x": 576,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-c": {
+    "x": 593,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-a": {
+    "x": 610,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-r": {
+    "x": 627,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-s": {
+    "x": 644,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-l2": {
+    "x": 661,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dentil-r2": {
+    "x": 678,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-l": {
+    "x": 695,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-m": {
+    "x": 712,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-c": {
+    "x": 729,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-a": {
+    "x": 746,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-r": {
+    "x": 763,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-s": {
+    "x": 780,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-l2": {
+    "x": 797,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-truss-r2": {
+    "x": 814,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-l": {
+    "x": 831,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-m": {
+    "x": 848,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-c": {
+    "x": 865,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-a": {
+    "x": 882,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-r": {
+    "x": 899,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-s": {
+    "x": 916,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-l2": {
+    "x": 933,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-keystone-r2": {
+    "x": 950,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-l": {
+    "x": 967,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-m": {
+    "x": 984,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-c": {
+    "x": 1001,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-a": {
+    "x": 1018,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-r": {
+    "x": 1035,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-s": {
+    "x": 1052,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-l2": {
+    "x": 1069,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-slatted-r2": {
+    "x": 1086,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-l": {
+    "x": 1103,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-m": {
+    "x": 1120,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-c": {
+    "x": 1137,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-a": {
+    "x": 1154,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-r": {
+    "x": 1171,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-s": {
+    "x": 1188,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-l2": {
+    "x": 1205,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-footbridge-r2": {
+    "x": 1222,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-l": {
+    "x": 1239,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-m": {
+    "x": 1256,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-c": {
+    "x": 1273,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-a": {
+    "x": 1290,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-r": {
+    "x": 1307,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-s": {
+    "x": 1324,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-l2": {
+    "x": 1341,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-scallop-r2": {
+    "x": 1358,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-l": {
+    "x": 1375,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-m": {
+    "x": 1392,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-c": {
+    "x": 1409,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-a": {
+    "x": 1426,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-r": {
+    "x": 1443,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-s": {
+    "x": 1460,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-l2": {
+    "x": 1477,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-staple-r2": {
+    "x": 1494,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-l": {
+    "x": 1511,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-m": {
+    "x": 1528,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-c": {
+    "x": 1545,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-a": {
+    "x": 1562,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-r": {
+    "x": 1579,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-s": {
+    "x": 1596,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-l2": {
+    "x": 1613,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-architrave-r2": {
+    "x": 1630,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-l": {
+    "x": 1647,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-m": {
+    "x": 1664,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-c": {
+    "x": 1681,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-a": {
+    "x": 1698,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-r": {
+    "x": 1715,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-s": {
+    "x": 1732,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-l2": {
+    "x": 1749,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-rail-r2": {
+    "x": 1766,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-l": {
+    "x": 1783,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-m": {
+    "x": 1800,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-c": {
+    "x": 1817,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-a": {
+    "x": 1834,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-r": {
+    "x": 1851,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-s": {
+    "x": 1868,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-l2": {
+    "x": 1885,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-toothless-r2": {
+    "x": 1902,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-l": {
+    "x": 1919,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-m": {
+    "x": 1936,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-c": {
+    "x": 1953,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-a": {
+    "x": 1970,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-r": {
+    "x": 1987,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-s": {
+    "x": 2004,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-l2": {
+    "x": 2021,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-corbel-r2": {
+    "x": 0,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-l": {
+    "x": 17,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-m": {
+    "x": 34,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-c": {
+    "x": 51,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-a": {
+    "x": 68,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-r": {
+    "x": 85,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-s": {
+    "x": 102,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-l2": {
+    "x": 119,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-vent-r2": {
+    "x": 136,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-l": {
+    "x": 153,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-m": {
+    "x": 170,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-c": {
+    "x": 187,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-a": {
+    "x": 204,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-r": {
+    "x": 221,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-s": {
+    "x": 238,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-l2": {
+    "x": 255,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-quarterfoil-r2": {
+    "x": 272,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-l": {
+    "x": 289,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-m": {
+    "x": 306,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-c": {
+    "x": 323,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-a": {
+    "x": 340,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-r": {
+    "x": 357,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-s": {
+    "x": 374,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-l2": {
+    "x": 391,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-dovetail-r2": {
+    "x": 408,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-l": {
+    "x": 425,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-m": {
+    "x": 442,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-c": {
+    "x": 459,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-a": {
+    "x": 476,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-r": {
+    "x": 493,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-s": {
+    "x": 510,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-l2": {
+    "x": 527,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-pendant-r2": {
+    "x": 544,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-l": {
+    "x": 561,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-m": {
+    "x": 578,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-c": {
+    "x": 595,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-a": {
+    "x": 612,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-r": {
+    "x": 629,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-s": {
+    "x": 646,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-l2": {
+    "x": 663,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-coffer-r2": {
+    "x": 680,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-l": {
+    "x": 697,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-m": {
+    "x": 714,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-c": {
+    "x": 731,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-a": {
+    "x": 748,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-r": {
+    "x": 765,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-s": {
+    "x": 782,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-l2": {
+    "x": 799,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-knot-r2": {
+    "x": 816,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-l": {
+    "x": 833,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-m": {
+    "x": 850,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-c": {
+    "x": 867,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-a": {
+    "x": 884,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-r": {
+    "x": 901,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-s": {
+    "x": 918,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-l2": {
+    "x": 935,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-beam-r2": {
+    "x": 952,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-l": {
+    "x": 969,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-m": {
+    "x": 986,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-c": {
+    "x": 1003,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-a": {
+    "x": 1020,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-r": {
+    "x": 1037,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-s": {
+    "x": 1054,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-l2": {
+    "x": 1071,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-plinth-r2": {
+    "x": 1088,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-l": {
+    "x": 1105,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-m": {
+    "x": 1122,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-c": {
+    "x": 1139,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-a": {
+    "x": 1156,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-r": {
+    "x": 1173,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-s": {
+    "x": 1190,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-l2": {
+    "x": 1207,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-collar-r2": {
+    "x": 1224,
+    "y": 1361,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "trefoil-belfry": {
+    "x": 607,
+    "y": 0,
+    "w": 225,
+    "h": 266,
+    "ox": 112,
+    "oy": 266
+   },
+   "trefoil-stepped-bays": {
+    "x": 1106,
+    "y": 0,
+    "w": 311,
+    "h": 248,
+    "ox": 155,
+    "oy": 248
+   },
+   "trefoil-triple-court": {
+    "x": 261,
+    "y": 0,
+    "w": 345,
+    "h": 270,
+    "ox": 172,
+    "oy": 270
+   },
+   "trefoil-service-gallery": {
+    "x": 833,
+    "y": 0,
+    "w": 272,
+    "h": 260,
+    "ox": 136,
+    "oy": 260
+   },
+   "trefoil-high-seal": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 286,
+    "ox": 130,
+    "oy": 286
+   },
+   "trefoil-pier": {
+    "x": 589,
+    "y": 962,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "trefoil-swag": {
+    "x": 1816,
+    "y": 1187,
+    "w": 105,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "trefoil-steps": {
+    "x": 29,
+    "y": 1316,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "trefoil-sapling": {
+    "x": 774,
+    "y": 1187,
+    "w": 84,
+    "h": 122,
+    "ox": 42,
+    "oy": 122
+   },
+   "trefoil-drops": {
+    "x": 1126,
+    "y": 1187,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "trefoil-rag": {
+    "x": 1773,
+    "y": 1187,
+    "w": 42,
+    "h": 54,
+    "ox": 21,
+    "oy": 0
+   },
+   "trefoil-rubble": {
+    "x": 201,
+    "y": 1316,
+    "w": 105,
+    "h": 28,
+    "ox": 52,
+    "oy": 28
+   },
+   "trefoil-braces": {
+    "x": 955,
+    "y": 1187,
+    "w": 71,
+    "h": 97,
+    "ox": 35,
+    "oy": 97
+   },
+   "trefoil-forks": {
+    "x": 1027,
+    "y": 1187,
+    "w": 98,
+    "h": 96,
+    "ox": 49,
+    "oy": 96
+   },
+   "trefoil-freight": {
+    "x": 1952,
+    "y": 1187,
+    "w": 81,
+    "h": 48,
+    "ox": 40,
+    "oy": 48
+   },
+   "trefoil-decal-1": {
+    "x": 0,
+    "y": 1316,
+    "w": 28,
+    "h": 44,
+    "ox": 14,
+    "oy": 22
+   },
+   "trefoil-decal-2": {
+    "x": 1922,
+    "y": 1187,
+    "w": 29,
+    "h": 52,
+    "ox": 14,
+    "oy": 26
+   },
+   "trefoil-decal-3": {
+    "x": 1747,
+    "y": 1187,
+    "w": 25,
+    "h": 56,
+    "ox": 12,
+    "oy": 28
+   },
+   "trefoil-decal-4": {
+    "x": 1554,
+    "y": 1187,
+    "w": 42,
+    "h": 62,
+    "ox": 21,
+    "oy": 31
+   },
+   "trefoil-decal-5": {
+    "x": 485,
+    "y": 1386,
+    "w": 37,
+    "h": 14,
+    "ox": 18,
+    "oy": 7
+   },
+   "trefoil-decal-6": {
+    "x": 522,
+    "y": 1316,
+    "w": 36,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "trefoil-decal-7": {
+    "x": 307,
+    "y": 1316,
+    "w": 30,
+    "h": 28,
+    "ox": 15,
+    "oy": 14
+   },
+   "trefoil-decal-8": {
+    "x": 161,
+    "y": 1316,
+    "w": 39,
+    "h": 29,
+    "ox": 19,
+    "oy": 14
+   },
+   "trefoil-decal-9": {
+    "x": 1436,
+    "y": 1361,
+    "w": 32,
+    "h": 20,
+    "ox": 16,
+    "oy": 10
+   },
+   "trefoil-decal-10": {
+    "x": 1598,
+    "y": 1361,
+    "w": 22,
+    "h": 18,
+    "ox": 11,
+    "oy": 9
+   },
+   "trefoil-decal-11": {
+    "x": 451,
+    "y": 1316,
+    "w": 33,
+    "h": 26,
+    "ox": 16,
+    "oy": 13
+   },
+   "trefoil-decal-12": {
+    "x": 1469,
+    "y": 1361,
+    "w": 31,
+    "h": 19,
+    "ox": 15,
+    "oy": 9
+   },
+   "trefoil-decal-13": {
+    "x": 1351,
+    "y": 1361,
+    "w": 37,
+    "h": 21,
+    "ox": 18,
+    "oy": 10
+   },
+   "trefoil-decal-14": {
+    "x": 367,
+    "y": 1316,
+    "w": 38,
+    "h": 27,
+    "ox": 19,
+    "oy": 13
+   },
+   "trefoil-decal-15": {
+    "x": 485,
+    "y": 1316,
+    "w": 36,
+    "h": 26,
+    "ox": 18,
+    "oy": 13
+   },
+   "trefoil-decal-16": {
+    "x": 406,
+    "y": 1316,
+    "w": 44,
+    "h": 27,
+    "ox": 22,
+    "oy": 13
+   },
+   "trefoil-decal-17": {
+    "x": 1282,
+    "y": 1361,
+    "w": 35,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "trefoil-decal-18": {
+    "x": 1318,
+    "y": 1361,
+    "w": 32,
+    "h": 23,
+    "ox": 16,
+    "oy": 11
+   },
+   "trefoil-decal-19": {
+    "x": 1241,
+    "y": 1361,
+    "w": 40,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "trefoil-decal-20": {
+    "x": 1389,
+    "y": 1361,
+    "w": 46,
+    "h": 21,
+    "ox": 23,
+    "oy": 10
+   },
+   "trefoil-decal-21": {
+    "x": 717,
+    "y": 1386,
+    "w": 18,
+    "h": 10,
+    "ox": 9,
+    "oy": 5
+   },
+   "trefoil-decal-22": {
+    "x": 1621,
+    "y": 1361,
+    "w": 20,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "trefoil-decal-23": {
+    "x": 338,
+    "y": 1316,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "trefoil-decal-24": {
+    "x": 130,
+    "y": 1316,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "trefoil-trim-1": {
+    "x": 620,
+    "y": 1386,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "trefoil-trim-2": {
+    "x": 523,
+    "y": 1386,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "trefoil-trim-3": {
+    "x": 194,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "trefoil-trim-4": {
+    "x": 1739,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "trefoil-trim-5": {
+    "x": 291,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "trefoil-trim-6": {
+    "x": 0,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "trefoil-trim-7": {
+    "x": 1836,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "trefoil-trim-8": {
+    "x": 1642,
+    "y": 1361,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "trefoil-trim-9": {
+    "x": 388,
+    "y": 1386,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "trefoil-trim-10": {
+    "x": 97,
+    "y": 1386,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "trefoil-trim-11": {
+    "x": 1933,
+    "y": 1361,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "trefoil-trim-12": {
+    "x": 1501,
+    "y": 1361,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "trefoil-column-1": {
+    "x": 1240,
+    "y": 1187,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "trefoil-column-2": {
+    "x": 906,
+    "y": 1187,
+    "w": 48,
+    "h": 101,
+    "ox": 24,
+    "oy": 101
+   },
+   "trefoil-column-3": {
+    "x": 859,
+    "y": 1187,
+    "w": 46,
+    "h": 116,
+    "ox": 23,
+    "oy": 116
+   },
+   "trefoil-column-4": {
+    "x": 710,
+    "y": 962,
+    "w": 42,
+    "h": 131,
+    "ox": 21,
+    "oy": 131
+   },
+   "trefoil-column-5": {
+    "x": 550,
+    "y": 962,
+    "w": 38,
+    "h": 146,
+    "ox": 19,
+    "oy": 146
+   },
+   "trefoil-column-6": {
+    "x": 513,
+    "y": 962,
+    "w": 36,
+    "h": 161,
+    "ox": 18,
+    "oy": 161
+   },
+   "trefoil-light-1": {
+    "x": 1289,
+    "y": 1187,
+    "w": 57,
+    "h": 65,
+    "ox": 28,
+    "oy": 32
+   },
+   "trefoil-light-2": {
+    "x": 1347,
+    "y": 1187,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "trefoil-light-3": {
+    "x": 1597,
+    "y": 1187,
+    "w": 67,
+    "h": 61,
+    "ox": 33,
+    "oy": 30
+   },
+   "trefoil-light-4": {
+    "x": 1404,
+    "y": 1187,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "trefoil-light-5": {
+    "x": 1665,
+    "y": 1187,
+    "w": 81,
+    "h": 59,
+    "ox": 40,
+    "oy": 29
+   },
+   "trefoil-light-6": {
+    "x": 1472,
+    "y": 1187,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}
