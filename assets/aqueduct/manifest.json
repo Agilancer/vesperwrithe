@@ -1,0 +1,3011 @@
+{
+ "note": "The aqueduct art library; see docs/AQUEDUCT_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "arcade_channel": {
+    "title": "Round arcade over the channel",
+    "w": 512,
+    "h": 208
+   },
+   "double_arcade": {
+    "title": "Two storeys of arches with a tide line",
+    "w": 512,
+    "h": 224
+   },
+   "sluice_wall": {
+    "title": "Sluice wall of gates and racks",
+    "w": 512,
+    "h": 208
+   },
+   "weir_falls": {
+    "title": "Weir with falling threads",
+    "w": 512,
+    "h": 224
+   },
+   "cistern_hall": {
+    "title": "Cistern hall of columns in water",
+    "w": 512,
+    "h": 216
+   },
+   "pump_room": {
+    "title": "Pump room with rocking beams",
+    "w": 512,
+    "h": 208
+   },
+   "tunnel_mouth": {
+    "title": "Tunnel mouths with a far light",
+    "w": 512,
+    "h": 208
+   },
+   "skylight_shafts": {
+    "title": "Grated skylights and moon shafts",
+    "w": 512,
+    "h": 224
+   },
+   "bridge_piers": {
+    "title": "Bridge piers over the night",
+    "w": 512,
+    "h": 224
+   },
+   "drowned_gallery": {
+    "title": "Drowned gallery of half-sunk arches",
+    "w": 512,
+    "h": 224
+   },
+   "lime_vault": {
+    "title": "Lime-crusted vault with stalactites",
+    "w": 512,
+    "h": 216
+   },
+   "mossy_ashlar": {
+    "title": "Mossy ashlar with weep lines and spouts",
+    "w": 512,
+    "h": 192
+   },
+   "tide_brick": {
+    "title": "Tide-marked brick wall with gauge posts",
+    "w": 512,
+    "h": 192
+   },
+   "lock_chamber": {
+    "title": "Lock chamber with plank gates and beams",
+    "w": 512,
+    "h": 224
+   },
+   "reed_cut": {
+    "title": "Reed-lined cut with a punt",
+    "w": 512,
+    "h": 192
+   },
+   "wheel_house": {
+    "title": "Waterwheel house wall",
+    "w": 512,
+    "h": 224
+   },
+   "three_threads": {
+    "title": "Arch with three falling threads",
+    "w": 512,
+    "h": 224
+   },
+   "inlet_grille": {
+    "title": "Inlet grille wall with flood wrack",
+    "w": 512,
+    "h": 208
+   },
+   "voussoir_frieze": {
+    "title": "Keystone and voussoir frieze",
+    "w": 512,
+    "h": 176
+   },
+   "mill_race": {
+    "title": "Mill-race launder on oak trestles",
+    "w": 512,
+    "h": 224
+   },
+   "settling_tanks": {
+    "title": "Settling tanks spilling down in steps",
+    "w": 512,
+    "h": 208
+   },
+   "culvert_pipes": {
+    "title": "Rows of culvert outlets over a trough",
+    "w": 512,
+    "h": 200
+   },
+   "fountain_spouts": {
+    "title": "Fountain-head wall with water-god spouts",
+    "w": 512,
+    "h": 216
+   },
+   "iron_trusses": {
+    "title": "Rusted iron trusses over the channel",
+    "w": 512,
+    "h": 224
+   },
+   "sil_arch_row": {
+    "title": "Silhouette: bare arcade of round arches",
+    "w": 512,
+    "h": 208
+   },
+   "sil_pier_stumps": {
+    "title": "Silhouette: broken pier stumps",
+    "w": 512,
+    "h": 176
+   },
+   "sil_reed_beds": {
+    "title": "Silhouette: reed beds with cattails",
+    "w": 512,
+    "h": 192
+   },
+   "sil_hang_roots": {
+    "title": "Silhouette: hanging roots",
+    "w": 512,
+    "h": 192
+   },
+   "sil_gate_windlass": {
+    "title": "Silhouette: gate beams and windlass",
+    "w": 512,
+    "h": 208
+   },
+   "sil_bridge_span": {
+    "title": "Silhouette: aqueduct bridge span",
+    "w": 512,
+    "h": 240
+   },
+   "sil_standpipes": {
+    "title": "Silhouette: row of standpipes",
+    "w": 512,
+    "h": 176
+   },
+   "sil_heron_post": {
+    "title": "Silhouette: heron on a mooring pile",
+    "w": 512,
+    "h": 176
+   },
+   "sil_bats_arch": {
+    "title": "Silhouette: bats under an arch",
+    "w": 512,
+    "h": 192
+   },
+   "sil_vault_roots": {
+    "title": "Silhouette: roots through the vault",
+    "w": 512,
+    "h": 208
+   },
+   "sil_lamp_posts": {
+    "title": "Silhouette: lamp posts along a path",
+    "w": 512,
+    "h": 176
+   },
+   "sil_broken_arch": {
+    "title": "Silhouette: broken arch with sky",
+    "w": 512,
+    "h": 224
+   }
+  },
+  "surfaces": {
+   "tide_ashlar": {
+    "title": "Tide-marked ashlar, lime line and weed below",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "voussoir_rings": {
+    "title": "Voussoir arch ring over a sunken recess",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "lime_travertine": {
+    "title": "Grey-ochre travertine, cream only at the drip lips",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "slime_film_sill": {
+    "title": "Slime films running down from sills",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "weep_throughslabs": {
+    "title": "Large through-slabs with weep runs from the joints",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "sluice_planking": {
+    "title": "Black wet sluice boards with iron-strapped wales",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "rusted_plate": {
+    "title": "Lapped iron plates gone to rust",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "barnacle_stone": {
+    "title": "Tide-line barnacles, dense at the mark and thinning away",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "channel_brick_stretcher": {
+    "title": "Stretcher-bond channel brick, water-polished arrises",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "coursed_rubble_through": {
+    "title": "Coursed rubble with long through-stones and moss",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "reed_mats": {
+    "title": "Plaited reed mats with lashing cord",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "opus_incertum_lime": {
+    "title": "Opus incertum: small irregular stones in pale lime mortar",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "spout_reliefs": {
+    "title": "Carved fish and shell panels over a wave frieze",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "iron_grille_lock": {
+    "title": "Iron gate grille with a lock box and hasp",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tufa_pitted": {
+    "title": "Pitted tufa: big and small cavities, thickest along two seep lines",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "segmental_ripple": {
+    "title": "Segmental voussoir rings with ripple light",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "channel_flags_trough": {
+    "title": "Channel flags with a worn water trough",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "stepping_stones": {
+    "title": "Stepping stones in the shallows",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "slime_setts": {
+    "title": "Setts with a slime film pooled in the joints",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "rusted_grating_water": {
+    "title": "Rusted walkway grating, the water clear between the bars",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "silt_pebble_bed": {
+    "title": "Ripple-marked silt and pebbles",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "drain_slot_slabs": {
+    "title": "Slabs cut with long drain slots",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "planks_half_sunk": {
+    "title": "Boards half sunk in the water",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "sluice_wheel_medallion": {
+    "title": "Great roundel: a drowned sluice hand-wheel in a wave ring",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "vault_ribs_drip": {
+    "title": "Ribbed stone vault with drip lines",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "lime_stalactite_crust": {
+    "title": "Grey lime crust hung with blunt-tipped drips",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "timber_beam_deck": {
+    "title": "Deck boards between black oak joists",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "brick_barrel_seep": {
+    "title": "Brick barrel vault, joints seeping lime",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "root_pierced_vault": {
+    "title": "Roots through the vault stones",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "girder_jack_arches": {
+    "title": "Riveted girder flanges over brick soffit",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "stair_wet_worn": {
+    "title": "Wet stone steps worn hollow in the middle",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_iron_ladder": {
+    "title": "Steep iron ladder-stair, open risers",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_timber_landing": {
+    "title": "Black oak steps with cleats, weed at the foot",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_sunk_steps": {
+    "title": "Steps going down under the water",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_spiral_newel": {
+    "title": "Spiral stair: wedge treads about a drum newel",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_weir_cascade": {
+    "title": "Weir steps with one broad fall over each lip",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "sluice_sill": {
+    "title": "Sluice sill with a gate slot and slide",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "spillway_lip": {
+    "title": "Spillway trough lip with iron end caps",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pier_cap": {
+    "title": "Coping over square piers",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mooring_ledge": {
+    "title": "Quay ledge with a mooring ring",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mossy_corbel": {
+    "title": "Ledge on stepped mossy corbels",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "keystone_bracket": {
+    "title": "Ledge on keystone brackets",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "weir_crest": {
+    "title": "Weir crest, threads over the lip",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lime_shelf": {
+    "title": "Rock shelf bearded with lime",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "buttress_step": {
+    "title": "Buttress with a sloped set-off",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "broken_haunch": {
+    "title": "Broken arch haunch under the ledge",
+    "h": 29,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lock_beam": {
+    "title": "Lock-gate balance beam, iron strapped",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "plank_walk": {
+    "title": "Plank walk on posts in the water",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "boom_log": {
+    "title": "Boom log with iron collars",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "trestle_bridge": {
+    "title": "Trestle bridge standing in water",
+    "h": 44,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "punt_hull": {
+    "title": "Moored punt, clinker strakes",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "barrel_row": {
+    "title": "Row of standing barrels",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "crate_sacks": {
+    "title": "Crates stacked on silt sacks",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "net_crossbar": {
+    "title": "Net-pole crossbar with a hanging net",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tide_gauge_top": {
+    "title": "Tide-gauge staffs under a cap beam",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lantern_beam": {
+    "title": "Hook beam, an unlit lantern hung",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "truss_grating": {
+    "title": "Grating walk on a zigzag truss",
+    "h": 10,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rusted_girder": {
+    "title": "Riveted girder, rust-streaked web",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "sluice_head": {
+    "title": "Sluice-gate head beam over the iron leaf",
+    "h": 38,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pipe_run": {
+    "title": "Flanged cast-iron pipe",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pump_top": {
+    "title": "Pump housing with a dial gauge",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cistern_rim": {
+    "title": "Cistern coping with iron rungs",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "paddle_boards": {
+    "title": "Mill-wheel felloe with hanging paddle boards",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "windlass_deck": {
+    "title": "Deck with a windlass, ratchet and crank",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "trap_lid": {
+    "title": "Wicker trap-lid ledge on willow hoops",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tiered_cornice": {
+    "title": "Tiered cornice with drip grooves",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "chain_planks": {
+    "title": "Planks slung on chains",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "hung_grating": {
+    "title": "Iron grating hung on chains",
+    "h": 11,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "reed_raft": {
+    "title": "Lashed reed-bundle raft on chains",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "hung_slab": {
+    "title": "Stone slab slung in an iron cradle",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "boat_thwart": {
+    "title": "Boat thwart on curved knees",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "hung_sluice_board": {
+    "title": "Sluice board with clamps and a lift ring",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "stave_panel": {
+    "title": "Lashed barrel-stave panel",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "boiler_plate": {
+    "title": "Riveted boiler plate with lifting lugs",
+    "h": 11,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "lashed_poles": {
+    "title": "Poles lashed into a deck",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "hung_pallet": {
+    "title": "Slatted pallet on blocks",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "rope_sling_deck": {
+    "title": "Planks lashed in rope slings",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "pulley_block_deck": {
+    "title": "Deck with a pulley block and hook",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "great_sluice": {
+    "title": "Great sluice gate on twin racks",
+    "w": 300,
+    "h": 244,
+    "anchor": [
+     150,
+     244
+    ],
+    "strakers": 3.81
+   },
+   "waterwheel": {
+    "title": "Overshot waterwheel in its pit",
+    "w": 310,
+    "h": 229,
+    "anchor": [
+     155,
+     229
+    ],
+    "strakers": 3.58
+   },
+   "pump_beam": {
+    "title": "Pump house rocking beam and barrel",
+    "w": 234,
+    "h": 189,
+    "anchor": [
+     117,
+     189
+    ],
+    "strakers": 2.95
+   },
+   "pier_springer": {
+    "title": "Stone pier with arch springers",
+    "w": 172,
+    "h": 223,
+    "anchor": [
+     86,
+     223
+    ],
+    "strakers": 3.48
+   },
+   "cistern_ladder": {
+    "title": "Cistern with ladder and overflow",
+    "w": 218,
+    "h": 161,
+    "anchor": [
+     109,
+     161
+    ],
+    "strakers": 2.52
+   },
+   "lock_gates": {
+    "title": "Pair of lock gates with balance beams",
+    "w": 420,
+    "h": 201,
+    "anchor": [
+     210,
+     201
+    ],
+    "strakers": 3.14
+   },
+   "weir_threefold": {
+    "title": "Weir with threefold falls",
+    "w": 300,
+    "h": 167,
+    "anchor": [
+     150,
+     167
+    ],
+    "strakers": 2.61
+   },
+   "fountain_head": {
+    "title": "Fountain-head wall with water-god mask",
+    "w": 208,
+    "h": 215,
+    "anchor": [
+     104,
+     215
+    ],
+    "strakers": 3.36
+   },
+   "windlass_chain": {
+    "title": "Windlass with chain, hook and hung block",
+    "w": 207,
+    "h": 183,
+    "anchor": [
+     103,
+     183
+    ],
+    "strakers": 2.86
+   },
+   "derelict_punt": {
+    "title": "Derelict stove-in punt on the silt",
+    "w": 312,
+    "h": 118,
+    "anchor": [
+     156,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "heron_post": {
+    "title": "Heron on a mooring post",
+    "w": 120,
+    "h": 200,
+    "anchor": [
+     60,
+     200
+    ],
+    "strakers": 3.13
+   },
+   "drowned_statue": {
+    "title": "Drowned statue of a robed figure",
+    "w": 128,
+    "h": 107,
+    "anchor": [
+     64,
+     107
+    ],
+    "strakers": 1.67
+   },
+   "reed_tall": {
+    "title": "Tall reed clump with cattails",
+    "w": 180,
+    "h": 216,
+    "anchor": [
+     90,
+     216
+    ],
+    "strakers": 3.38
+   },
+   "root_curtain": {
+    "title": "Curtain of tree roots under a broken lip",
+    "w": 268,
+    "h": 232,
+    "anchor": [
+     134,
+     232
+    ],
+    "strakers": 3.63
+   },
+   "culvert_mouth": {
+    "title": "Culvert mouth with barred bore",
+    "w": 252,
+    "h": 193,
+    "anchor": [
+     126,
+     193
+    ],
+    "strakers": 3.02
+   },
+   "iron_crane": {
+    "title": "Iron lattice crane with hung block",
+    "w": 241,
+    "h": 229,
+    "anchor": [
+     120,
+     229
+    ],
+    "strakers": 3.58
+   },
+   "millrace_chute": {
+    "title": "Mill-race chute on oak trestles",
+    "w": 300,
+    "h": 196,
+    "anchor": [
+     150,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "standpipe_tower": {
+    "title": "Round standpipe tower with iron riser",
+    "w": 120,
+    "h": 252,
+    "anchor": [
+     60,
+     252
+    ],
+    "strakers": 3.94
+   },
+   "bollard_quay": {
+    "title": "Quay wall with a row of bollards and chain",
+    "w": 336,
+    "h": 135,
+    "anchor": [
+     168,
+     135
+    ],
+    "strakers": 2.11
+   },
+   "eel_racks": {
+    "title": "Eel-trap racks with pots and net",
+    "w": 263,
+    "h": 145,
+    "anchor": [
+     131,
+     145
+    ],
+    "strakers": 2.27
+   },
+   "arch_threads": {
+    "title": "Free arch with three falling threads",
+    "w": 262,
+    "h": 239,
+    "anchor": [
+     131,
+     239
+    ],
+    "strakers": 3.73
+   },
+   "lime_stalagmite": {
+    "title": "Lime stalagmites with a drip",
+    "w": 150,
+    "h": 128,
+    "anchor": [
+     75,
+     128
+    ],
+    "strakers": 2
+   },
+   "barnacled_column": {
+    "title": "Barnacled column in the channel",
+    "w": 116,
+    "h": 235,
+    "anchor": [
+     58,
+     235
+    ],
+    "strakers": 3.67
+   },
+   "lantern_post": {
+    "title": "Iron lantern post on a stone footing",
+    "w": 82,
+    "h": 192,
+    "anchor": [
+     41,
+     192
+    ],
+    "strakers": 3
+   },
+   "sunken_gate": {
+    "title": "Sunken gate leaf tipped in the silt",
+    "w": 292,
+    "h": 176,
+    "anchor": [
+     146,
+     176
+    ],
+    "strakers": 2.75
+   },
+   "tide_gauge": {
+    "title": "Tide gauge staff on a stone post",
+    "w": 111,
+    "h": 226,
+    "anchor": [
+     55,
+     226
+    ],
+    "strakers": 3.53
+   },
+   "lead_pipe_stack": {
+    "title": "Stack of lead and iron pipes on bearers",
+    "w": 196,
+    "h": 143,
+    "anchor": [
+     98,
+     143
+    ],
+    "strakers": 2.23
+   },
+   "moss_boulder": {
+    "title": "Moss-covered fallen boulder",
+    "w": 236,
+    "h": 144,
+    "anchor": [
+     118,
+     144
+    ],
+    "strakers": 2.25
+   },
+   "broken_span": {
+    "title": "Broken aqueduct span with fallen voussoirs",
+    "w": 420,
+    "h": 227,
+    "anchor": [
+     210,
+     227
+    ],
+    "strakers": 3.55
+   },
+   "capstan": {
+    "title": "Capstan with bars and rope on a footing",
+    "w": 184,
+    "h": 139,
+    "anchor": [
+     92,
+     139
+    ],
+    "strakers": 2.17
+   }
+  },
+  "scenery": {
+   "bulrush_stand": {
+    "title": "Stand of bulrushes, brown heads on tall stems, mud at the foot",
+    "w": 24,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     12,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sedge_tuft": {
+    "title": "Arching tuft of sedge",
+    "w": 26,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     13,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "silt_sack": {
+    "title": "Sack of dredged silt, tied at the neck, spilling at the foot",
+    "w": 24,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     12,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "coiled_rope": {
+    "title": "Hawser coiled in three turns with its end trailing",
+    "w": 29,
+    "h": 13,
+    "at": "floor",
+    "anchor": [
+     14,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "fishing_creel": {
+    "title": "Wicker fishing creel with a strap and a hole in the lid",
+    "w": 22,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     11,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "net_heap": {
+    "title": "Heap of drying net with cork floats",
+    "w": 36,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     18,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "wooden_bucket": {
+    "title": "Iron-hooped oak bucket with a bail, a puddle at its foot",
+    "w": 19,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     9,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "crab_pot": {
+    "title": "Withy crab pot with a funnel mouth and a rope loop",
+    "w": 30,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     15,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "cork_buoy": {
+    "title": "Cork buoy roped in a net, a line trailing",
+    "w": 33,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     16,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "paddle_and_hook": {
+    "title": "Iron-banded post with a paddle and a boat hook leant on it",
+    "w": 39,
+    "h": 59,
+    "at": "floor",
+    "anchor": [
+     19,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "mooring_stub": {
+    "title": "Stone mooring stub with an iron ring and hawser scars",
+    "w": 22,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     11,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "driftwood_log": {
+    "title": "Bleached driftwood log with snapped branch stubs",
+    "w": 48,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     24,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "drowned_barrel": {
+    "title": "Staved barrel half buried in silt, weed streaming off it",
+    "w": 34,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     17,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "mud_heap": {
+    "title": "Heap of dredged mud with sprouting reed stubs",
+    "w": 40,
+    "h": 17,
+    "at": "floor",
+    "anchor": [
+     20,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "snail_shells": {
+    "title": "Three snails creeping across a flat stone",
+    "w": 30,
+    "h": 13,
+    "at": "floor",
+    "anchor": [
+     15,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "lily_pool": {
+    "title": "Kerbed shallow pool, banded water and lily pads",
+    "w": 52,
+    "h": 17,
+    "at": "floor",
+    "anchor": [
+     26,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "frog_on_stone": {
+    "title": "Green frog sitting on a wet stone",
+    "w": 26,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     13,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "cormorant_post": {
+    "title": "Bronze cormorant, greened, drying its wings on a stone mooring post",
+    "w": 34,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     17,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sluice_board": {
+    "title": "Stop-boards slotted between two stone posts, a thread spilling over",
+    "w": 38,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     19,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "toppled_cairn": {
+    "title": "Toppled cairn of river stones",
+    "w": 39,
+    "h": 20,
+    "at": "floor",
+    "anchor": [
+     19,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "anchor_chain_heap": {
+    "title": "Rusted anchor chain in a heap of links",
+    "w": 40,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     20,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "stone_lantern": {
+    "title": "Iron lantern with a lit wick set on a stone block",
+    "w": 24,
+    "h": 41,
+    "flames": [
+     [
+      11,
+      21
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     12,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "gauge_staff": {
+    "title": "Tide-gauge staff banded black and chalk, set in a stone footing",
+    "w": 16,
+    "h": 66,
+    "at": "floor",
+    "anchor": [
+     8,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "lime_lump": {
+    "title": "Lumps of lime crust grown up from a drip",
+    "w": 31,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     15,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "silt_fan": {
+    "title": "Fan of silt spread from a drain mouth, ripple-marked",
+    "w": 50,
+    "h": 13,
+    "at": "floor",
+    "anchor": [
+     25,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "pipe_section": {
+    "title": "Spare socketed iron pipe section on two chocks",
+    "w": 45,
+    "h": 20,
+    "at": "floor",
+    "anchor": [
+     22,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "plank_stack": {
+    "title": "Stack of black-oak sluice planks with stickers between",
+    "w": 42,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     21,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "silted_amphora": {
+    "title": "Two-handled clay jar silted up to the belly",
+    "w": 28,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     14,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "valve_stub": {
+    "title": "Cast-iron pipe stub with a bronze handwheel valve and a side spout",
+    "w": 35,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     17,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sandbag_stack": {
+    "title": "Pyramid of sandbags stacked against the flood",
+    "w": 46,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     23,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "fallen_voussoir": {
+    "title": "Fallen arch voussoir, chisel-marked and mossed",
+    "w": 33,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     16,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "column_drum": {
+    "title": "Fluted column drum with a chipped edge",
+    "w": 28,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     14,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "mallet_and_wedges": {
+    "title": "Caulker's mallet and chisel left on a stone block",
+    "w": 28,
+    "h": 17,
+    "at": "floor",
+    "anchor": [
+     14,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "hand_windlass": {
+    "title": "Hand windlass on two oak posts, rope wound on the drum",
+    "w": 42,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     21,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "flotsam_tangle": {
+    "title": "Tangle of sticks, weed and a split plank left by the flood",
+    "w": 45,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     22,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "weed_stone": {
+    "title": "Boulder trailing slimed weed",
+    "w": 32,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     16,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "clay_pipe_stack": {
+    "title": "Clay drain pipes stacked end-on and chocked",
+    "w": 46,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     23,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "bailiff_stool": {
+    "title": "Water bailiff's three-legged stool with a tin cup",
+    "w": 26,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     13,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "boat_ribs": {
+    "title": "Ribs and keel of a rotted boat in the silt",
+    "w": 64,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     32,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "pitch_kettle": {
+    "title": "Cold iron pitch kettle on two stones, tar-crusted",
+    "w": 30,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     15,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "drip_spout_basin": {
+    "title": "Lead spout dropping a thread into a bracketed stone basin",
+    "w": 24,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     12,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "weeping_crack": {
+    "title": "Wall crack weeping a dark stain with a lime lip",
+    "w": 19,
+    "h": 58,
+    "at": "wall",
+    "anchor": [
+     9,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "iron_ring_staple": {
+    "title": "Iron ring on a rusted staple leaded into a stone",
+    "w": 22,
+    "h": 23,
+    "at": "wall",
+    "anchor": [
+     11,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "tide_scale_board": {
+    "title": "Carved stone tide scale, slimed below the old waterline",
+    "w": 20,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     10,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "wall_tap": {
+    "title": "Bronze wall tap with a cross handle, greened and dripping",
+    "w": 23,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     11,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "water_god_mask": {
+    "title": "Carved river-god mask pouring water into a lip",
+    "w": 30,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     15,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "net_on_pegs": {
+    "title": "Fishing net hung over two iron pegs, corks along the foot",
+    "w": 38,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     19,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "oil_dish_niche": {
+    "title": "Soot-topped niche holding a clay oil dish with a wick alight",
+    "w": 26,
+    "h": 30,
+    "flames": [
+     [
+      13,
+      17
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     13,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "cleat_rail": {
+    "title": "Oak belaying rail with three pins and a hawser hung on one",
+    "w": 36,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     18,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "culvert_hatch": {
+    "title": "Arched iron hatch in a stone frame with a ring pull",
+    "w": 34,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     17,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "root_hang_wall": {
+    "title": "Tree roots pushing through a cracked wall course",
+    "w": 30,
+    "h": 60,
+    "at": "wall",
+    "anchor": [
+     15,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "lime_flowstone": {
+    "title": "Lime flowstone drape down a wall, ribbed in bands",
+    "w": 36,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     18,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "iron_rungs": {
+    "title": "Six iron rungs leaded into the wall, rusting",
+    "w": 22,
+    "h": 68,
+    "at": "wall",
+    "anchor": [
+     11,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "valve_wheel_wall": {
+    "title": "Bronze handwheel on an iron plate, verdigris on the rim",
+    "w": 32,
+    "h": 33,
+    "at": "wall",
+    "anchor": [
+     16,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "lantern_hook_wall": {
+    "title": "Scrolled iron arm on the wall with a lit lantern hung from it",
+    "w": 26,
+    "h": 41,
+    "flames": [
+     [
+      21,
+      31
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     13,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "lead_pipe_run": {
+    "title": "Iron pipe run along the wall and down, clamped, weeping at the flange",
+    "w": 41,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     20,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "crank_gearbox": {
+    "title": "Plate with a ratchet wheel, pawl and a crank handle",
+    "w": 36,
+    "h": 29,
+    "at": "wall",
+    "anchor": [
+     18,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "scupper": {
+    "title": "Stone scupper with a projecting sill and a thread running out",
+    "w": 38,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     19,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "bell_keystone": {
+    "title": "Keystone carved with a bell, a drip below",
+    "w": 27,
+    "h": 39,
+    "at": "wall",
+    "anchor": [
+     13,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "corbel_drip": {
+    "title": "Stepped stone corbel with moss above and a lime drip beneath",
+    "w": 27,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     13,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "dripstone_cluster": {
+    "title": "Cluster of lime stalactites, the longest bearing a drop",
+    "w": 37,
+    "h": 48,
+    "at": "ceil",
+    "anchor": [
+     18,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "root_hang_ceil": {
+    "title": "Roots forced through the vault and hanging in three ropes",
+    "w": 30,
+    "h": 54,
+    "at": "ceil",
+    "anchor": [
+     15,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "net_hang": {
+    "title": "Fishing net strung from three vault hooks, leaded along the hem",
+    "w": 43,
+    "h": 38,
+    "at": "ceil",
+    "anchor": [
+     21,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "hurricane_lamp": {
+    "title": "Hurricane lamp on a chain from a ring plate, wick alight",
+    "w": 16,
+    "h": 43,
+    "flames": [
+     [
+      8,
+      32
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     8,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "guano_roost": {
+    "title": "Old bat roost: a pale guano and lime stain on the vault, hung with droppings",
+    "w": 40,
+    "h": 31,
+    "at": "ceil",
+    "anchor": [
+     20,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "lime_curtain": {
+    "title": "Fluted curtain of flowstone hanging from the vault",
+    "w": 41,
+    "h": 44,
+    "at": "ceil",
+    "anchor": [
+     20,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "hook_and_rope": {
+    "title": "Iron S hook on a ring plate with a frayed rope hanging",
+    "w": 14,
+    "h": 48,
+    "at": "ceil",
+    "anchor": [
+     7,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "dangling_weed": {
+    "title": "River weed hung in strands from a vault crack",
+    "w": 31,
+    "h": 49,
+    "at": "ceil",
+    "anchor": [
+     15,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "pulley_block": {
+    "title": "Oak pulley block on a chain, rope running through its sheave",
+    "w": 22,
+    "h": 53,
+    "at": "ceil",
+    "anchor": [
+     11,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "vault_leak": {
+    "title": "Vault leak: three threads breaking into drops under a lime lip",
+    "w": 32,
+    "h": 50,
+    "at": "ceil",
+    "anchor": [
+     16,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "puddle_flat": {
+    "title": "Shallow puddle on the flags, banded and glinting, silt at its edges",
+    "w": 56,
+    "h": 7,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     28,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "reed_blades_front": {
+    "title": "Dark foreground reed blades rising from mud",
+    "w": 40,
+    "h": 38,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     20,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "shingle_front": {
+    "title": "Row of flat river pebbles",
+    "w": 43,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "rope_flake_front": {
+    "title": "Rope flaked in loose S-turns on the floor",
+    "w": 37,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "weed_wrack_front": {
+    "title": "Mound of washed-up weed with long ribbons",
+    "w": 46,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "net_scrap_front": {
+    "title": "Scrap of torn net with a cork, flat on the floor",
+    "w": 38,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "bucket_tipped": {
+    "title": "Tipped bucket with water running out of its mouth",
+    "w": 43,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "plank_scrap": {
+    "title": "Broken plank with a bent nail, wet along its top",
+    "w": 42,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "moss_cobble": {
+    "title": "Mossy cobbles half sunk in silt",
+    "w": 38,
+    "h": 20,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "stick_bundle_front": {
+    "title": "Faggot of sticks tied with two lashings",
+    "w": 42,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     13
+    ],
+    "strakers": 0.2
+   }
+  },
+  "large": {
+   "three_thread_arch": {
+    "title": "Stone arch with three falling threads, a clear gap between, reflections broken above the water",
+    "w": 160,
+    "h": 144,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     80,
+     144
+    ],
+    "strakers": 2.25
+   },
+   "great_sluice": {
+    "title": "Great sluice: oak gate raised on chains by a windlass between stone piers",
+    "w": 156,
+    "h": 143,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     78,
+     143
+    ],
+    "strakers": 2.23
+   },
+   "waterwheel_race": {
+    "title": "Oak waterwheel turned by a timber launder, standing in its stone pit and tail race",
+    "w": 176,
+    "h": 133,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     88,
+     133
+    ],
+    "strakers": 2.08
+   },
+   "pump_engine": {
+    "title": "Pump-house beam engine: rocking beam on an A-frame, cylinder, flywheel and crank rod",
+    "w": 153,
+    "h": 116,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     76,
+     116
+    ],
+    "strakers": 1.81
+   },
+   "river_god_fountain": {
+    "title": "Standing river-god fountain pouring from an urn into a kerbed pool",
+    "w": 124,
+    "h": 120,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     62,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "lock_gates": {
+    "title": "Pair of black-oak lock gates with balance beams, paddles and seeping seam",
+    "w": 172,
+    "h": 115,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     86,
+     115
+    ],
+    "strakers": 1.8
+   },
+   "cistern_ladder": {
+    "title": "Breached stone cistern with an iron ladder hooked over the rim and down into the water",
+    "w": 132,
+    "h": 102,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     66,
+     102
+    ],
+    "strakers": 1.59
+   },
+   "derelict_barge": {
+    "title": "Derelict barge with a rotted-open hull, a broken mast and the water to her chine",
+    "w": 188,
+    "h": 73,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     94,
+     73
+    ],
+    "strakers": 1.14
+   },
+   "weir_cascade": {
+    "title": "Stepped stone weir shedding three threads over each lip into a tail pool",
+    "w": 184,
+    "h": 93,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     92,
+     93
+    ],
+    "strakers": 1.45
+   },
+   "crane_over_shaft": {
+    "title": "Oak crane with a tie rod, strut and winch over a shuttered shaft-head, a dripping bucket on its hook",
+    "w": 131,
+    "h": 155,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     65,
+     155
+    ],
+    "strakers": 2.42
+   },
+   "lamp_quay": {
+    "title": "Lamp-lit mooring quay: bollards, a lamp on an arm over the water, a punt tied up",
+    "w": 188,
+    "h": 110,
+    "flames": [
+     [
+      141,
+      30
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     94,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "eel_weir": {
+    "title": "Stake weir of withy hurdles with three hoop-nets set in its gaps, a catwalk on top",
+    "w": 190,
+    "h": 87,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     95,
+     87
+    ],
+    "strakers": 1.36
+   }
+  },
+  "extras": {
+   "water_run": {
+    "title": "water stain with three runs down the wall",
+    "w": 14,
+    "h": 41,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "tide_band": {
+    "title": "a crisp tide band with a lime fringe",
+    "w": 48,
+    "h": 11,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     24,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "ripple_band": {
+    "title": "stacked ripple reflections of a falling thread",
+    "w": 25,
+    "h": 23,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "drip_circle": {
+    "title": "a drip puddle with a ring",
+    "w": 18,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     9,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "moss_bloom": {
+    "title": "a bloom of moss with hanging fringe",
+    "w": 23,
+    "h": 12,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "lime_crust": {
+    "title": "a patch of lime crust",
+    "w": 27,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "rust_streak": {
+    "title": "a bolt with a rust run",
+    "w": 9,
+    "h": 33,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "barnacle_patch": {
+    "title": "a patch of barnacles",
+    "w": 24,
+    "h": 11,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "slime_smear": {
+    "title": "a smear of slime on the flags",
+    "w": 27,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "weed_fringe": {
+    "title": "weed hanging from a ledge",
+    "w": 32,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     16,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "algae_gloss": {
+    "title": "a glossy patch of algae",
+    "w": 26,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "silt_line": {
+    "title": "a silt drift with ripple lines",
+    "w": 40,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "wet_prints": {
+    "title": "wet bootprints fading across the flags",
+    "w": 28,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "fish_scales": {
+    "title": "a few fish scales dropped on the flags",
+    "w": 17,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     8,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "bubble_cluster": {
+    "title": "a cluster of bubbles on wet stone",
+    "w": 14,
+    "h": 15,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "foam_edge": {
+    "title": "a scalloped foam edge on the water",
+    "w": 44,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "crack_seep": {
+    "title": "a crack weeping to a lime crust",
+    "w": 10,
+    "h": 35,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "snail_trail": {
+    "title": "a snail and its silver trail",
+    "w": 29,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "bird_lime": {
+    "title": "bird droppings and their run",
+    "w": 12,
+    "h": 17,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "bolt_halo": {
+    "title": "an iron bolt with a rust halo",
+    "w": 15,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "rope_rub": {
+    "title": "a polished groove where rope has rubbed",
+    "w": 7,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     3,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "mud_splash": {
+    "title": "a splash of river mud",
+    "w": 26,
+    "h": 10,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "leaf_scatter": {
+    "title": "dead leaves blown in",
+    "w": 30,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "water_glint": {
+    "title": "a wet patch with a moonlit glint",
+    "w": 18,
+    "h": 15,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "coping_tide": {
+    "title": "waterline coping with a tide mark",
+    "w": 48,
+    "h": 13,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "nosing_worn": {
+    "title": "a stone nosing worn into a dip",
+    "w": 48,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "lip_wet": {
+    "title": "a wet lip with a notch and a falling thread",
+    "w": 44,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "plank_edge": {
+    "title": "the black oak edge of a plank deck",
+    "w": 48,
+    "h": 12,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "iron_angle": {
+    "title": "an iron angle guarding a corner",
+    "w": 8,
+    "h": 48,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "moss_fringe": {
+    "title": "a mossy ledge edge with a fringe",
+    "w": 48,
+    "h": 13,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     24,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "drain_slot": {
+    "title": "a drain slot barred with iron",
+    "w": 36,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "rope_rail": {
+    "title": "a rope rail between iron stanchions",
+    "w": 54,
+    "h": 33,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     27,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "lime_fringe": {
+    "title": "a lime drip fringe under a ledge",
+    "w": 40,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "grate_trim": {
+    "title": "the framed edge of a grating walk",
+    "w": 44,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "gutter_run": {
+    "title": "an iron gutter on brackets",
+    "w": 48,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     24,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "rivet_band": {
+    "title": "a riveted iron band",
+    "w": 48,
+    "h": 9,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     24,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "pier_tide": {
+    "title": "a round pier of drums with a tide mark",
+    "w": 32,
+    "h": 120,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "col_barnacled": {
+    "title": "a barnacled column with weed",
+    "w": 34,
+    "h": 112,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "pillar_roots": {
+    "title": "a pillar split and wrapped by roots",
+    "w": 40,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "post_pipes": {
+    "title": "a post of lead and bronze pipes on iron clamps",
+    "w": 34,
+    "h": 108,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "buttress_stub": {
+    "title": "a broken stepped buttress",
+    "w": 42,
+    "h": 100,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     100
+    ],
+    "strakers": 1.56
+   },
+   "col_drowned": {
+    "title": "a fluted column drowned in silt and algae",
+    "w": 32,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "cresset_basket": {
+    "title": "an iron cresset basket of coals on a tripod",
+    "w": 25,
+    "h": 51,
+    "flames": [
+     [
+      12,
+      1
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     12,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "lamp_chain": {
+    "title": "a bronze oil lamp hung on three chains",
+    "w": 24,
+    "h": 52,
+    "flames": [
+     [
+      0,
+      32
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     12,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "lantern_pole": {
+    "title": "a lantern hung from the crook of an oak pole",
+    "w": 24,
+    "h": 95,
+    "flames": [
+     [
+      7,
+      20
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     12,
+     95
+    ],
+    "strakers": 1.48
+   },
+   "torch_bracket": {
+    "title": "a pitch torch in an iron wall bracket",
+    "w": 16,
+    "h": 35,
+    "flames": [
+     [
+      10,
+      2
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "glow_weed": {
+    "title": "a cluster of glow-weed bladders on a stone",
+    "w": 26,
+    "h": 32,
+    "flames": [],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "moon_shaft": {
+    "title": "a shaft of moonlight falling through a grate",
+    "w": 46,
+    "h": 95,
+    "flames": [],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     23,
+     95
+    ],
+    "strakers": 1.48
+   }
+  }
+ }
+}
