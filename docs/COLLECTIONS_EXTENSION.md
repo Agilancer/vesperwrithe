@@ -44,3 +44,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [wharf](../assets/collections/wharf/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Rigging connects the mast and boom over suspended anchors. |
 | [tanners](../assets/collections/tanners/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 46 / 24 / 20 / 10 | 25 | 48 | Corner ties spread the hides against side frames. |
 | [magesrise](../assets/collections/magesrise/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 45 / 25 / 20 / 10 | 25 | 48 | Faceted violet crystals stand under steep pinnacles. |
+| [dukesrow](../assets/collections/dukesrow/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 45 / 25 / 20 / 10 | 25 | 48 | Corbels and rails give the heraldic bays projecting balconies. |

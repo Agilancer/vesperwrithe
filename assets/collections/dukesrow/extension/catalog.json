@@ -1,0 +1,3522 @@
+{
+ "area": "dukesrow",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 45,
+  "wall": 25,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "peacock-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "peacock-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "peacock-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "peacock-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-dentil-l",
+    "m": "peacock-dentil-m",
+    "c": "peacock-dentil-c",
+    "a": "peacock-dentil-a",
+    "r": "peacock-dentil-r",
+    "s": "peacock-dentil-s",
+    "l2": "peacock-dentil-l2",
+    "r2": "peacock-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-truss-l",
+    "m": "peacock-truss-m",
+    "c": "peacock-truss-c",
+    "a": "peacock-truss-a",
+    "r": "peacock-truss-r",
+    "s": "peacock-truss-s",
+    "l2": "peacock-truss-l2",
+    "r2": "peacock-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-keystone-l",
+    "m": "peacock-keystone-m",
+    "c": "peacock-keystone-c",
+    "a": "peacock-keystone-a",
+    "r": "peacock-keystone-r",
+    "s": "peacock-keystone-s",
+    "l2": "peacock-keystone-l2",
+    "r2": "peacock-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-slatted-l",
+    "m": "peacock-slatted-m",
+    "c": "peacock-slatted-c",
+    "a": "peacock-slatted-a",
+    "r": "peacock-slatted-r",
+    "s": "peacock-slatted-s",
+    "l2": "peacock-slatted-l2",
+    "r2": "peacock-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-footbridge-l",
+    "m": "peacock-footbridge-m",
+    "c": "peacock-footbridge-c",
+    "a": "peacock-footbridge-a",
+    "r": "peacock-footbridge-r",
+    "s": "peacock-footbridge-s",
+    "l2": "peacock-footbridge-l2",
+    "r2": "peacock-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-scallop-l",
+    "m": "peacock-scallop-m",
+    "c": "peacock-scallop-c",
+    "a": "peacock-scallop-a",
+    "r": "peacock-scallop-r",
+    "s": "peacock-scallop-s",
+    "l2": "peacock-scallop-l2",
+    "r2": "peacock-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-staple-l",
+    "m": "peacock-staple-m",
+    "c": "peacock-staple-c",
+    "a": "peacock-staple-a",
+    "r": "peacock-staple-r",
+    "s": "peacock-staple-s",
+    "l2": "peacock-staple-l2",
+    "r2": "peacock-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-architrave-l",
+    "m": "peacock-architrave-m",
+    "c": "peacock-architrave-c",
+    "a": "peacock-architrave-a",
+    "r": "peacock-architrave-r",
+    "s": "peacock-architrave-s",
+    "l2": "peacock-architrave-l2",
+    "r2": "peacock-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-rail-l",
+    "m": "peacock-rail-m",
+    "c": "peacock-rail-c",
+    "a": "peacock-rail-a",
+    "r": "peacock-rail-r",
+    "s": "peacock-rail-s",
+    "l2": "peacock-rail-l2",
+    "r2": "peacock-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-toothless-l",
+    "m": "peacock-toothless-m",
+    "c": "peacock-toothless-c",
+    "a": "peacock-toothless-a",
+    "r": "peacock-toothless-r",
+    "s": "peacock-toothless-s",
+    "l2": "peacock-toothless-l2",
+    "r2": "peacock-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-corbel-l",
+    "m": "peacock-corbel-m",
+    "c": "peacock-corbel-c",
+    "a": "peacock-corbel-a",
+    "r": "peacock-corbel-r",
+    "s": "peacock-corbel-s",
+    "l2": "peacock-corbel-l2",
+    "r2": "peacock-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "peacock-vent-l",
+    "m": "peacock-vent-m",
+    "c": "peacock-vent-c",
+    "a": "peacock-vent-a",
+    "r": "peacock-vent-r",
+    "s": "peacock-vent-s",
+    "l2": "peacock-vent-l2",
+    "r2": "peacock-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-quarterfoil-l",
+    "m": "peacock-quarterfoil-m",
+    "c": "peacock-quarterfoil-c",
+    "a": "peacock-quarterfoil-a",
+    "r": "peacock-quarterfoil-r",
+    "s": "peacock-quarterfoil-s",
+    "l2": "peacock-quarterfoil-l2",
+    "r2": "peacock-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-dovetail-l",
+    "m": "peacock-dovetail-m",
+    "c": "peacock-dovetail-c",
+    "a": "peacock-dovetail-a",
+    "r": "peacock-dovetail-r",
+    "s": "peacock-dovetail-s",
+    "l2": "peacock-dovetail-l2",
+    "r2": "peacock-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-pendant-l",
+    "m": "peacock-pendant-m",
+    "c": "peacock-pendant-c",
+    "a": "peacock-pendant-a",
+    "r": "peacock-pendant-r",
+    "s": "peacock-pendant-s",
+    "l2": "peacock-pendant-l2",
+    "r2": "peacock-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-coffer-l",
+    "m": "peacock-coffer-m",
+    "c": "peacock-coffer-c",
+    "a": "peacock-coffer-a",
+    "r": "peacock-coffer-r",
+    "s": "peacock-coffer-s",
+    "l2": "peacock-coffer-l2",
+    "r2": "peacock-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-knot-l",
+    "m": "peacock-knot-m",
+    "c": "peacock-knot-c",
+    "a": "peacock-knot-a",
+    "r": "peacock-knot-r",
+    "s": "peacock-knot-s",
+    "l2": "peacock-knot-l2",
+    "r2": "peacock-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-beam-l",
+    "m": "peacock-beam-m",
+    "c": "peacock-beam-c",
+    "a": "peacock-beam-a",
+    "r": "peacock-beam-r",
+    "s": "peacock-beam-s",
+    "l2": "peacock-beam-l2",
+    "r2": "peacock-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-plinth-l",
+    "m": "peacock-plinth-m",
+    "c": "peacock-plinth-c",
+    "a": "peacock-plinth-a",
+    "r": "peacock-plinth-r",
+    "s": "peacock-plinth-s",
+    "l2": "peacock-plinth-l2",
+    "r2": "peacock-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "ledge",
+   "key": "peacock-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "peacock-collar-l",
+    "m": "peacock-collar-m",
+    "c": "peacock-collar-c",
+    "a": "peacock-collar-a",
+    "r": "peacock-collar-r",
+    "s": "peacock-collar-s",
+    "l2": "peacock-collar-l2",
+    "r2": "peacock-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "peacock-link"
+  },
+  {
+   "group": "background",
+   "key": "peacock-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "peacock-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 252,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "peacock-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 274,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "peacock-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 260,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "peacock-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 270,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "peacock-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 143,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-swag",
+   "at": "floor",
+   "w": 104,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-steps",
+   "at": "floor",
+   "w": 101,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-sapling",
+   "at": "floor",
+   "w": 76,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 84,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-rubble",
+   "at": "floor",
+   "w": 110,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-braces",
+   "at": "floor",
+   "w": 72,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-forks",
+   "at": "floor",
+   "w": 97,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "peacock-freight",
+   "at": "floor",
+   "w": 80,
+   "h": 45,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-1",
+   "at": "wall",
+   "w": 34,
+   "h": 43
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-2",
+   "at": "wall",
+   "w": 21,
+   "h": 52
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-3",
+   "at": "wall",
+   "w": 29,
+   "h": 53
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-4",
+   "at": "wall",
+   "w": 23,
+   "h": 66
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-5",
+   "at": "wall",
+   "w": 41,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-6",
+   "at": "wall",
+   "w": 37,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-7",
+   "at": "wall",
+   "w": 36,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-8",
+   "at": "wall",
+   "w": 37,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-9",
+   "at": "wall",
+   "w": 21,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-10",
+   "at": "wall",
+   "w": 26,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-11",
+   "at": "wall",
+   "w": 30,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-12",
+   "at": "wall",
+   "w": 26,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-13",
+   "at": "wall",
+   "w": 29,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-14",
+   "at": "wall",
+   "w": 36,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-15",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-16",
+   "at": "wall",
+   "w": 45,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-17",
+   "at": "wall",
+   "w": 34,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-18",
+   "at": "wall",
+   "w": 37,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-19",
+   "at": "wall",
+   "w": 37,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-20",
+   "at": "wall",
+   "w": 43,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-21",
+   "at": "wall",
+   "w": 18,
+   "h": 11
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "peacock-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "peacock-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "peacock-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "peacock-column-2",
+   "at": "floor",
+   "w": 46,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "peacock-column-3",
+   "at": "floor",
+   "w": 44,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "peacock-column-4",
+   "at": "floor",
+   "w": 42,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "peacock-column-5",
+   "at": "floor",
+   "w": 46,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "peacock-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "peacock-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "peacock-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "peacock-light-3",
+   "at": "wall",
+   "w": 62,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "peacock-light-4",
+   "at": "ceiling",
+   "w": 62,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "peacock-light-5",
+   "at": "wall",
+   "w": 76,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "peacock-light-6",
+   "at": "ceiling",
+   "w": 76,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "peacock-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "peacock-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-ridge-near": {
+    "x": 0,
+    "y": 275,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-colonnade-near": {
+    "x": 513,
+    "y": 275,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-upperworks-near": {
+    "x": 1026,
+    "y": 275,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-spans-near": {
+    "x": 0,
+    "y": 500,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-clerestory-near": {
+    "x": 513,
+    "y": 500,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rampart-near": {
+    "x": 1026,
+    "y": 500,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-orchard-near": {
+    "x": 0,
+    "y": 725,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-overhang-near": {
+    "x": 513,
+    "y": 725,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-procession-near": {
+    "x": 1026,
+    "y": 725,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-skyline-ruin-near": {
+    "x": 0,
+    "y": 950,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-basket-bond": {
+    "x": 773,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-broken-course": {
+    "x": 902,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-check-inlay": {
+    "x": 1031,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarry-split": {
+    "x": 1160,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-tongue-groove": {
+    "x": 1289,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-hooked-slate": {
+    "x": 1418,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-fan-brick": {
+    "x": 1547,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-square-coffer": {
+    "x": 1676,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-fishbone": {
+    "x": 1805,
+    "y": 950,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rib-vault": {
+    "x": 0,
+    "y": 1175,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-tesserae": {
+    "x": 129,
+    "y": 1175,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-boss-plate": {
+    "x": 258,
+    "y": 1175,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rope-lath": {
+    "x": 387,
+    "y": 1175,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-fluted-facing": {
+    "x": 516,
+    "y": 1175,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-chip-bed": {
+    "x": 645,
+    "y": 1175,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-seal-course": {
+    "x": 774,
+    "y": 1175,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-link": {
+    "x": 97,
+    "y": 1375,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-l": {
+    "x": 659,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-m": {
+    "x": 676,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-c": {
+    "x": 693,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-a": {
+    "x": 710,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-r": {
+    "x": 727,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-s": {
+    "x": 744,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-l2": {
+    "x": 761,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dentil-r2": {
+    "x": 778,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-l": {
+    "x": 795,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-m": {
+    "x": 812,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-c": {
+    "x": 829,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-a": {
+    "x": 846,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-r": {
+    "x": 863,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-s": {
+    "x": 880,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-l2": {
+    "x": 897,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-truss-r2": {
+    "x": 914,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-l": {
+    "x": 931,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-m": {
+    "x": 948,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-c": {
+    "x": 965,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-a": {
+    "x": 982,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-r": {
+    "x": 999,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-s": {
+    "x": 1016,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-l2": {
+    "x": 1033,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-keystone-r2": {
+    "x": 1050,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-l": {
+    "x": 1067,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-m": {
+    "x": 1084,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-c": {
+    "x": 1101,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-a": {
+    "x": 1118,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-r": {
+    "x": 1135,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-s": {
+    "x": 1152,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-l2": {
+    "x": 1169,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-slatted-r2": {
+    "x": 1186,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-l": {
+    "x": 1203,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-m": {
+    "x": 1220,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-c": {
+    "x": 1237,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-a": {
+    "x": 1254,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-r": {
+    "x": 1271,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-s": {
+    "x": 1288,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-l2": {
+    "x": 1305,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-footbridge-r2": {
+    "x": 1322,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-l": {
+    "x": 1339,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-m": {
+    "x": 1356,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-c": {
+    "x": 1373,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-a": {
+    "x": 1390,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-r": {
+    "x": 1407,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-s": {
+    "x": 1424,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-l2": {
+    "x": 1441,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-scallop-r2": {
+    "x": 1458,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-l": {
+    "x": 1475,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-m": {
+    "x": 1492,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-c": {
+    "x": 1509,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-a": {
+    "x": 1526,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-r": {
+    "x": 1543,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-s": {
+    "x": 1560,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-l2": {
+    "x": 1577,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-staple-r2": {
+    "x": 1594,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-l": {
+    "x": 1611,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-m": {
+    "x": 1628,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-c": {
+    "x": 1645,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-a": {
+    "x": 1662,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-r": {
+    "x": 1679,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-s": {
+    "x": 1696,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-l2": {
+    "x": 1713,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-architrave-r2": {
+    "x": 1730,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-l": {
+    "x": 1747,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-m": {
+    "x": 1764,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-c": {
+    "x": 1781,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-a": {
+    "x": 1798,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-r": {
+    "x": 1815,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-s": {
+    "x": 1832,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-l2": {
+    "x": 1849,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-rail-r2": {
+    "x": 1866,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-l": {
+    "x": 1883,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-m": {
+    "x": 1900,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-c": {
+    "x": 1917,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-a": {
+    "x": 1934,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-r": {
+    "x": 1951,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-s": {
+    "x": 1968,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-l2": {
+    "x": 1985,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-toothless-r2": {
+    "x": 2002,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-l": {
+    "x": 2019,
+    "y": 1304,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-m": {
+    "x": 0,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-c": {
+    "x": 17,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-a": {
+    "x": 34,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-r": {
+    "x": 51,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-s": {
+    "x": 68,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-l2": {
+    "x": 85,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-corbel-r2": {
+    "x": 102,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-l": {
+    "x": 119,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-m": {
+    "x": 136,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-c": {
+    "x": 153,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-a": {
+    "x": 170,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-r": {
+    "x": 187,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-s": {
+    "x": 204,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-l2": {
+    "x": 221,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-vent-r2": {
+    "x": 238,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-l": {
+    "x": 255,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-m": {
+    "x": 272,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-c": {
+    "x": 289,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-a": {
+    "x": 306,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-r": {
+    "x": 323,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-s": {
+    "x": 340,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-l2": {
+    "x": 357,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-quarterfoil-r2": {
+    "x": 374,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-l": {
+    "x": 391,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-m": {
+    "x": 408,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-c": {
+    "x": 425,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-a": {
+    "x": 442,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-r": {
+    "x": 459,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-s": {
+    "x": 476,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-l2": {
+    "x": 493,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-dovetail-r2": {
+    "x": 510,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-l": {
+    "x": 527,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-m": {
+    "x": 544,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-c": {
+    "x": 561,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-a": {
+    "x": 578,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-r": {
+    "x": 595,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-s": {
+    "x": 612,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-l2": {
+    "x": 629,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-pendant-r2": {
+    "x": 646,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-l": {
+    "x": 663,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-m": {
+    "x": 680,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-c": {
+    "x": 697,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-a": {
+    "x": 714,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-r": {
+    "x": 731,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-s": {
+    "x": 748,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-l2": {
+    "x": 765,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-coffer-r2": {
+    "x": 782,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-l": {
+    "x": 799,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-m": {
+    "x": 816,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-c": {
+    "x": 833,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-a": {
+    "x": 850,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-r": {
+    "x": 867,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-s": {
+    "x": 884,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-l2": {
+    "x": 901,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-knot-r2": {
+    "x": 918,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-l": {
+    "x": 935,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-m": {
+    "x": 952,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-c": {
+    "x": 969,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-a": {
+    "x": 986,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-r": {
+    "x": 1003,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-s": {
+    "x": 1020,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-l2": {
+    "x": 1037,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-beam-r2": {
+    "x": 1054,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-l": {
+    "x": 1071,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-m": {
+    "x": 1088,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-c": {
+    "x": 1105,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-a": {
+    "x": 1122,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-r": {
+    "x": 1139,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-s": {
+    "x": 1156,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-l2": {
+    "x": 1173,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-plinth-r2": {
+    "x": 1190,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-l": {
+    "x": 1207,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-m": {
+    "x": 1224,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-c": {
+    "x": 1241,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-a": {
+    "x": 1258,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-r": {
+    "x": 1275,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-s": {
+    "x": 1292,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-l2": {
+    "x": 1309,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-collar-r2": {
+    "x": 1326,
+    "y": 1350,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "peacock-belfry": {
+    "x": 594,
+    "y": 0,
+    "w": 218,
+    "h": 266,
+    "ox": 109,
+    "oy": 266
+   },
+   "peacock-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 252,
+    "ox": 152,
+    "oy": 252
+   },
+   "peacock-triple-court": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 274,
+    "ox": 169,
+    "oy": 274
+   },
+   "peacock-service-gallery": {
+    "x": 813,
+    "y": 0,
+    "w": 272,
+    "h": 260,
+    "ox": 136,
+    "oy": 260
+   },
+   "peacock-high-seal": {
+    "x": 339,
+    "y": 0,
+    "w": 254,
+    "h": 270,
+    "ox": 127,
+    "oy": 270
+   },
+   "peacock-pier": {
+    "x": 609,
+    "y": 950,
+    "w": 120,
+    "h": 143,
+    "ox": 60,
+    "oy": 143
+   },
+   "peacock-swag": {
+    "x": 1880,
+    "y": 1175,
+    "w": 104,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "peacock-steps": {
+    "x": 81,
+    "y": 1304,
+    "w": 101,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "peacock-sapling": {
+    "x": 1166,
+    "y": 1175,
+    "w": 76,
+    "h": 92,
+    "ox": 38,
+    "oy": 92
+   },
+   "peacock-drops": {
+    "x": 1243,
+    "y": 1175,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "peacock-rag": {
+    "x": 1406,
+    "y": 1175,
+    "w": 54,
+    "h": 84,
+    "ox": 27,
+    "oy": 0
+   },
+   "peacock-rubble": {
+    "x": 249,
+    "y": 1304,
+    "w": 110,
+    "h": 28,
+    "ox": 55,
+    "oy": 28
+   },
+   "peacock-braces": {
+    "x": 995,
+    "y": 1175,
+    "w": 72,
+    "h": 97,
+    "ox": 36,
+    "oy": 97
+   },
+   "peacock-forks": {
+    "x": 1068,
+    "y": 1175,
+    "w": 97,
+    "h": 96,
+    "ox": 48,
+    "oy": 96
+   },
+   "peacock-freight": {
+    "x": 0,
+    "y": 1304,
+    "w": 80,
+    "h": 45,
+    "ox": 40,
+    "oy": 45
+   },
+   "peacock-decal-1": {
+    "x": 183,
+    "y": 1304,
+    "w": 34,
+    "h": 43,
+    "ox": 17,
+    "oy": 21
+   },
+   "peacock-decal-2": {
+    "x": 2015,
+    "y": 1175,
+    "w": 21,
+    "h": 52,
+    "ox": 10,
+    "oy": 26
+   },
+   "peacock-decal-3": {
+    "x": 1985,
+    "y": 1175,
+    "w": 29,
+    "h": 53,
+    "ox": 14,
+    "oy": 26
+   },
+   "peacock-decal-4": {
+    "x": 1461,
+    "y": 1175,
+    "w": 23,
+    "h": 66,
+    "ox": 11,
+    "oy": 33
+   },
+   "peacock-decal-5": {
+    "x": 1516,
+    "y": 1350,
+    "w": 41,
+    "h": 19,
+    "ox": 20,
+    "oy": 9
+   },
+   "peacock-decal-6": {
+    "x": 538,
+    "y": 1304,
+    "w": 37,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "peacock-decal-7": {
+    "x": 360,
+    "y": 1304,
+    "w": 36,
+    "h": 28,
+    "ox": 18,
+    "oy": 14
+   },
+   "peacock-decal-8": {
+    "x": 470,
+    "y": 1304,
+    "w": 37,
+    "h": 27,
+    "ox": 18,
+    "oy": 13
+   },
+   "peacock-decal-9": {
+    "x": 587,
+    "y": 1375,
+    "w": 21,
+    "h": 13,
+    "ox": 10,
+    "oy": 6
+   },
+   "peacock-decal-10": {
+    "x": 1558,
+    "y": 1350,
+    "w": 26,
+    "h": 19,
+    "ox": 13,
+    "oy": 9
+   },
+   "peacock-decal-11": {
+    "x": 1447,
+    "y": 1350,
+    "w": 30,
+    "h": 22,
+    "ox": 15,
+    "oy": 11
+   },
+   "peacock-decal-12": {
+    "x": 1420,
+    "y": 1350,
+    "w": 26,
+    "h": 23,
+    "ox": 13,
+    "oy": 11
+   },
+   "peacock-decal-13": {
+    "x": 508,
+    "y": 1304,
+    "w": 29,
+    "h": 26,
+    "ox": 14,
+    "oy": 13
+   },
+   "peacock-decal-14": {
+    "x": 576,
+    "y": 1304,
+    "w": 36,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "peacock-decal-15": {
+    "x": 1343,
+    "y": 1350,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "peacock-decal-16": {
+    "x": 613,
+    "y": 1304,
+    "w": 45,
+    "h": 25,
+    "ox": 22,
+    "oy": 12
+   },
+   "peacock-decal-17": {
+    "x": 1385,
+    "y": 1350,
+    "w": 34,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "peacock-decal-18": {
+    "x": 1585,
+    "y": 1350,
+    "w": 37,
+    "h": 19,
+    "ox": 18,
+    "oy": 9
+   },
+   "peacock-decal-19": {
+    "x": 1478,
+    "y": 1350,
+    "w": 37,
+    "h": 22,
+    "ox": 18,
+    "oy": 11
+   },
+   "peacock-decal-20": {
+    "x": 397,
+    "y": 1304,
+    "w": 43,
+    "h": 28,
+    "ox": 21,
+    "oy": 14
+   },
+   "peacock-decal-21": {
+    "x": 706,
+    "y": 1375,
+    "w": 18,
+    "h": 11,
+    "ox": 9,
+    "oy": 5
+   },
+   "peacock-decal-22": {
+    "x": 1720,
+    "y": 1350,
+    "w": 20,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "peacock-decal-23": {
+    "x": 441,
+    "y": 1304,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "peacock-decal-24": {
+    "x": 218,
+    "y": 1304,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "peacock-trim-1": {
+    "x": 725,
+    "y": 1375,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "peacock-trim-2": {
+    "x": 609,
+    "y": 1375,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "peacock-trim-3": {
+    "x": 296,
+    "y": 1375,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "peacock-trim-4": {
+    "x": 1838,
+    "y": 1350,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "peacock-trim-5": {
+    "x": 393,
+    "y": 1375,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "peacock-trim-6": {
+    "x": 102,
+    "y": 1375,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "peacock-trim-7": {
+    "x": 1935,
+    "y": 1350,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "peacock-trim-8": {
+    "x": 1741,
+    "y": 1350,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "peacock-trim-9": {
+    "x": 490,
+    "y": 1375,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "peacock-trim-10": {
+    "x": 199,
+    "y": 1375,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "peacock-trim-11": {
+    "x": 0,
+    "y": 1375,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "peacock-trim-12": {
+    "x": 1623,
+    "y": 1350,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "peacock-column-1": {
+    "x": 1357,
+    "y": 1175,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "peacock-column-2": {
+    "x": 948,
+    "y": 1175,
+    "w": 46,
+    "h": 101,
+    "ox": 23,
+    "oy": 101
+   },
+   "peacock-column-3": {
+    "x": 903,
+    "y": 1175,
+    "w": 44,
+    "h": 116,
+    "ox": 22,
+    "oy": 116
+   },
+   "peacock-column-4": {
+    "x": 730,
+    "y": 950,
+    "w": 42,
+    "h": 131,
+    "ox": 21,
+    "oy": 131
+   },
+   "peacock-column-5": {
+    "x": 562,
+    "y": 950,
+    "w": 46,
+    "h": 146,
+    "ox": 23,
+    "oy": 146
+   },
+   "peacock-column-6": {
+    "x": 513,
+    "y": 950,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "peacock-light-1": {
+    "x": 1548,
+    "y": 1175,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 32
+   },
+   "peacock-light-2": {
+    "x": 1606,
+    "y": 1175,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "peacock-light-3": {
+    "x": 1485,
+    "y": 1175,
+    "w": 62,
+    "h": 65,
+    "ox": 31,
+    "oy": 32
+   },
+   "peacock-light-4": {
+    "x": 1663,
+    "y": 1175,
+    "w": 62,
+    "h": 64,
+    "ox": 31,
+    "oy": 0
+   },
+   "peacock-light-5": {
+    "x": 1726,
+    "y": 1175,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 32
+   },
+   "peacock-light-6": {
+    "x": 1803,
+    "y": 1175,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 0
+   }
+  }
+ ]
+}
