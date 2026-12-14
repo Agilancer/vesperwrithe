@@ -1,6 +1,6 @@
 // Cinder surfaces, part B: more walls.
 //  ci_halfbrick_slits (128) | ci_soot_fans (128) | ci_tarred_boards | ci_firebrick_lining | ci_spalled_render (128) | ci_strapped_shed (128) | ci_rubble_quoins (128) | ci_quench_wet
-import { tone, P, G, idx, hash, lift, cloud, mkI, brickWall, blk, blister, soot, fan, plate, bolt, rust, chip, charBoard, rect, fit, DP, EA, BK, IR, HL, AS, OB, WD, WA, MI, E } from './_surfaces_kit.mjs';
+import { scorch, tone, P, G, idx, hash, lift, cloud, mkI, brickWall, blk, blister, soot, fan, plate, bolt, rust, chip, charBoard, rect, fit, DP, EA, BK, IR, HL, AS, OB, WD, WA, MI, E } from './_surfaces_kit.mjs';
 import { ZOMBIE } from '../palette.mjs';
 
 const FB = ZOMBIE.fleshB; // ash-grey render: the greyed violet of the master ramps
@@ -44,31 +44,30 @@ export const PART_B = [
   } },
   // 11. tarred weatherboard: boards 8 high lapped over one another, lit on the top edge, a black shadow under every lap
   { k: 'ci_tarred_boards', title: 'Tarred overlapping weatherboard, black', kind: 'wall', paint() {
-    const S = 64, im = mkI(S, BK, 2);
-    for (let r = 0; r < 8; r++) { const tone = [1.4, 2, 2.6][Math.floor(hash(r, 1, 55) * 3)], w = fit(S, [32, 24, 40, 28], r * 3 + 1); let x = -Math.floor(hash(r, 2, 55) * 20);
+    const S = 128, im = mkI(S, BK, 2);
+    for (let r = 0; r < 16; r++) { const tone = [1.4, 2.2, 3][Math.floor(hash(r, 1, 55) * 3)], w = fit(S, [32, 24, 40, 28, 48], r * 3 + 1); let x = -Math.floor(hash(r, 2, 55) * 20);
       w.forEach((ww) => { for (let j = 0; j < 8; j++) for (let i = 0; i < ww; i++) { let v = tone;
-          if (j === 0) v = tone + 1.8; else if (j === 1) v = tone + 0.9; else if (j > 5) v = tone - 0.9; if (j === 7) v = 0.5;
-          if (i === 0) v -= 1; else if (i === ww - 1) v += 0.5; P(im, x + i, r * 8 + j, idx(BK, v)); }
-        x += ww; }); }
+          if (j === 0) v = tone + 2; else if (j === 1) v = tone + 1; else if (j > 5) v = tone - 1; if (j === 7) v = 0.4;
+          if (i === 0) v -= 1.2; else if (i === ww - 1) v += 0.6; P(im, x + i, r * 8 + j, idx(BK, v)); }
+        for (const nx of [3, ww - 5]) if (hash(nx, r, 56) < 0.5) bolt(im, x + nx, r * 8 + 3, IR, 3.2); x += ww; }); }
+    scorch(im, 20, 30, 26, 18, -1.5, true); scorch(im, 84, 84, 30, 14, -1.5);
     return im;
   } },
   // 12. firebrick lining of a smelter: the warm pale blocks gone smoky dark, glazed along the crown courses, hair cracks
-  { k: 'ci_firebrick_lining', title: 'Smoked firebrick lining, hair-cracked', kind: 'wall', paint() {
-    const S = 64, FR = ZOMBIE.ragB, im = mkI(S, FR, 1);
-    brickWall(im, { R: FR, tones: [0.4, 1, 1.6], MR: FR, m: 0.1, rows: 8, bw: [16, 16, 16, 16], off: (r) => (r % 2) * 8, seed: 61, lit: 0.6 });
-    for (const [x, y] of [[10, 10], [42, 36]]) for (let k = 0; k < 16; k++) { P(im, x + [0, 0, 1, 1, 1, 2, 2, 1, 1, 0, 0, -1, -1, 0, 0, 1][k], y + k, idx(E.earth, 0.8)); }
-    for (let x = 0; x < S; x++) if (x % 16 > 1) lift(im, x, 41, -0.8);
+  { k: 'ci_firebrick_lining', title: 'Dark glazed firebrick lining, hair-cracked', kind: 'wall', paint() {
+    const S = 64, im = mkI(S, DP, 1);
+    brickWall(im, { R: DP, tones: [1.4, 2.2, 3], MR: EA, m: 0.8, rows: 8, bw: [16, 16, 16, 16], off: (r) => (r % 2) * 8, seed: 61, lit: 1.2, blister: 0.35 });
+    for (const [x, y] of [[10, 10], [42, 36]]) for (let k = 0; k < 16; k++) { P(im, x + [0, 0, 1, 1, 1, 2, 2, 1, 1, 0, 0, -1, -1, 0, 0, 1][k], y + k, idx(E.earth, 0.4)); }
     return im;
   } },
   // 13. grey lime render over clinker, fallen away in spalls: the brick shows through in stepped patches, the render's edge a dark lip
-  { k: 'ci_spalled_render', title: 'Ash-grey render spalled off to the brick', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, FB, 1), RC = cloud(77, S, 5, 3), spalls = [[6, 8, 38, 26], [60, 20, 14, 10], [84, 4, 30, 34], [10, 62, 18, 40], [50, 70, 44, 20], [102, 64, 20, 18], [34, 108, 22, 14], [76, 104, 36, 18]];
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(FB, 1 + (y % 32 === 0 ? -0.6 : 0)));
-    const inS = (x, y) => { for (const [sx, sy, w, h] of spalls) { const jx = Math.floor(hash(Math.floor(y / 4), sx, 3) * 5) - 2, jx2 = Math.floor(hash(Math.floor(y / 4), sy, 4) * 5) - 2; if (y >= sy && y < sy + h && x >= sx + jx + ((y - sy) % 12 < 4 ? 2 : 0) && x < sx + w + jx2) return true; } return false; };
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (inS(x, y)) { const row = Math.floor(y / 8), jy = y % 8, bx = (x + (row % 2) * 8) % 16;
-      P(im, x, y, jy === 7 || bx === 0 ? idx(AS, 1) : idx(EA, 1.4 + (hash(Math.floor((x + (row % 2) * 8) / 16), row, 72) < 0.4 ? 0.7 : 0) + (jy === 0 ? 0.6 : 0))); }
-    // the lip: the render's own edge, dark where it overhangs the hole, lit on the top of what is left
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (inS(x, y)) continue; if (inS(x, y - 1) || inS(x - 1, y)) lift(im, x, y, 0.8); if (inS(x, y + 1) || inS(x + 1, y)) lift(im, x, y, -1.1); }
+  { k: 'ci_spalled_render', title: 'Ash-grey render flaked off along the brick courses', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, EA, 2), F = cloud(78, S, 9, 7);
+    brickWall(im, { R: EA, tones: [1.2, 2, 2.9], MR: AS, m: 1.5, rows: 8, bw: [16], off: (r) => (r % 2) * 8, seed: 71, lit: 1.2 });
+    const spal = (x, y) => { const r = Math.floor(y / 8), off = (r % 2) * 8, cx = Math.floor((x + off) / 16); return F(cx * 16 - off + 8, r * 8 + 4) > 0.3; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (!spal(x, y)) {
+      let v = 0.7 + ((y % 32) === 0 ? -0.5 : 0); const up = spal(x, y - 1), dn = spal(x, y + 1), lf = spal(x - 1, y), rt = spal(x + 1, y);
+      if (up || lf) v = 1.8; if (dn || rt) v = 0.2; P(im, x, y, idx(FB, v)); }
     return im;
   } },
   // 14. a shed's wall: upright oak boards that survived the char, two iron straps across with a nail at every board, a tie strap

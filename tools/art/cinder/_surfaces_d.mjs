@@ -1,6 +1,6 @@
 // Cinder surfaces, part D: ceilings (the soffit seen from below, flat).
 //  ci_ceil_charred_beams (128) | ci_ceil_brick_barrel (128) | ci_ceil_iron_purlins (128) | ci_ceil_hoist_joists (128) | ci_ceil_sawtooth (128) | ci_ceil_flue_ribs (128)
-import { P, idx, hash, lift, cloud, mkI, brickWall, blk, soot, plate, bolt, rust, rect, fit, DP, EA, BK, IR, WD, AS, OB, ST, E } from './_surfaces_kit.mjs';
+import { scorch, P, idx, hash, lift, cloud, mkI, brickWall, blk, soot, plate, bolt, rust, rect, fit, DP, EA, BK, IR, WD, AS, OB, ST, E } from './_surfaces_kit.mjs';
 
 // a burnt beam running along x: h high, lit upper edge, charred checks along it (short dark runs with a pale scale beside them)
 function hBeam(im, x, y, w, h, R, t, sd) {
@@ -29,10 +29,13 @@ export const PART_D = [
   // 3. the underside of a sheet-iron roof: corrugated sheets lapped, a purlin across every 64 with bolts through, rust where the rain finds the laps
   { k: 'ci_ceil_iron_purlins', title: 'Sheet-iron roof underside on bolted purlins', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, IR, 1);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const ly = y % 8, v = 1.3 + (ly === 0 ? -0.9 : ly < 3 ? 0.5 : ly === 3 ? 1.1 : ly === 4 ? 0.6 : -0.4) + (x % 64 < 2 ? -0.8 : 0); P(im, x, y, idx(IR, v)); }
-    for (const x0 of [14, 78]) { rect(im, x0, 0, 10, S, (i, j) => idx(BK, [1, 3, 3.2, 3.4, 3.4, 3.4, 3.4, 3.8, 2.6, 0.6][i] + (hash(j >> 3, x0, 121) < 0.15 ? -0.4 : 0)));
-      for (let y = 6; y < S; y += 32) bolt(im, x0 + 4, y, IR, 4.4); }
-    for (const [x, y] of [[40, 8], [100, 50], [6, 90], [60, 110]]) rust(im, x, y, 14, 3);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const ly = y % 8, v = 1.3 + (ly === 0 ? -0.9 : ly < 3 ? 0.5 : ly === 3 ? 1.1 : ly === 4 ? 0.6 : -0.4); P(im, x, y, idx(IR, v)); }
+    // sheet laps at uneven heights: a lit edge and a dark shadow, bolts along each lap
+    for (const y of [22, 70, 104]) { for (let x = 0; x < S; x++) { P(im, x, y, idx(IR, 4)); P(im, x, y + 1, idx(IR, 3)); P(im, x, y + 2, idx(IR, 0.4)); } for (let x = 5; x < S; x += 12) bolt(im, x, y + 3, IR, 4.4); }
+    for (const [x0, w] of [[10, 10], [76, 14]]) { rect(im, x0, 0, w, S, (i, j) => idx(BK, [1, 3, 3.2, 3.4, 3.4, 3.4, 3.4, 3.4, 3.8, 3.8, 3.8, 3.4, 3, 2.6][Math.min(i, 13)] * (i >= w - 2 ? 0.5 : 1) + (hash(j >> 3, x0, 121) < 0.15 ? -0.4 : 0)));
+      for (let y = 6; y < S; y += 26) bolt(im, x0 + (w >> 1) - 1, y, IR, 4.4); }
+    scorch(im, 30, 36, 30, 18, -1.5, true); scorch(im, 96, 80, 24, 20, -1.5); scorch(im, 40, 108, 22, 12, -1.3);
+    for (const [x, y] of [[46, 8], [104, 50], [6, 94], [60, 76]]) rust(im, x, y, 12, 3);
     return im;
   } },
   // 4. the joists of a hoist loft: joists every 32 across planks, an iron eye plate with its ring on two of them, a pulley block hung from a third
@@ -47,23 +50,24 @@ export const PART_D = [
   } },
   // 5. a sawtooth skylight seen from below: a frame of burnt battens, slats between them, the dim smoke-sky showing in the gaps
   { k: 'ci_ceil_sawtooth', title: 'Sawtooth skylight soffit of battens and slats', kind: 'ceiling', paint() {
-    const S = 128, im = mkI(S, BK, 1);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const cell = x % 32, sy = y % 8;
-      let c; if (cell < 3) c = idx(BK, [2.4, 3.2, 1][cell]); else if (cell > 28) c = idx(BK, [3.2, 2.6, 1][cell - 29]);
-      else if (sy < 3) c = idx(E.sky, 1.2 + (cell > 24 ? 0.5 : 0) + (hash(Math.floor(y / 8), Math.floor(x / 32), 141) < 0.5 ? 0.6 : 0)); else if (sy === 3) c = idx(BK, 3.4); else if (sy < 7) c = idx(BK, 2 - (sy - 4) * 0.4); else c = idx(BK, 0.5);
+    const S = 128, im = mkI(S, BK, 1), cols = [[0, 34], [34, 22], [56, 46], [102, 26]];
+    for (let y = 0; y < S; y++) for (const [cx, cw] of cols) for (let i = 0; i < cw; i++) { const x = cx + i, pitch = cw > 30 ? 8 : 6, sy = y % pitch; let c;
+      if (i < 3) c = idx(BK, [2.4, 3.4, 1][i]); else if (i >= cw - 3) c = idx(BK, [3.4, 2.6, 1][i - cw + 3]);
+      else if (sy < 3) c = idx(E.sky, 1.4 + (i > cw - 8 ? 0.5 : 0) + (hash(Math.floor(y / pitch), cx, 141) < 0.4 ? 0.7 : 0)); else if (sy === 3) c = idx(BK, 3.6); else if (sy < pitch - 1) c = idx(BK, 2.2 - (sy - 4) * 0.4); else c = idx(BK, 0.5);
       P(im, x, y, c); }
-    for (const y of [28, 92]) { for (let x = 0; x < S; x++) P(im, x, y, idx(BK, 3.4)), P(im, x, y + 1, idx(BK, 2.6)), P(im, x, y + 2, idx(BK, 2)), P(im, x, y + 3, idx(BK, 0.6)); for (let x = 0; x < S; x += 32) bolt(im, x + 12, y + 1, IR, 2.8); }
+    for (const y of [30, 84]) { for (let x = 0; x < S; x++) { P(im, x, y, idx(BK, 3.6)); P(im, x, y + 1, idx(BK, 2.8)); P(im, x, y + 2, idx(BK, 2)); P(im, x, y + 3, idx(BK, 0.6)); } for (const x of [14, 50, 90]) bolt(im, x, y + 1, IR, 3); }
     return im;
   } },
   // 6. a flue-ribbed ceiling: a slab of brick with a row of flue mouths let into it every 32, each with an iron lip and a fan of soot above it on the slab
-  { k: 'ci_ceil_flue_ribs', title: 'Brick slab ceiling with a row of flue mouths', kind: 'ceiling', paint() {
+  { k: 'ci_ceil_flue_ribs', title: 'Brick slab ceiling with scattered flue mouths', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, EA, 2);
-    brickWall(im, { R: EA, tones: [1.3, 2, 2.7], MR: AS, m: 1.4, rows: 8, bw: [16, 14, 16, 17], seed: 151 });
-    for (const y0 of [24, 88]) for (let k = 0; k < 4; k++) { const x0 = k * 32 + 8 + (y0 > 50 ? 16 : 0);
-      for (let y = -12; y < 0; y++) for (let x = -10; x < 26; x++) { const a = Math.abs(x - 8) / (8 + (-y)), d = -1 - (a < 0.5 ? 0.4 : 0); if (a < 1) lift(im, x0 + x, y0 + y, d * (1 + y / 20)); }
-      rect(im, x0, y0, 16, 14, (i, j) => idx(EA, 0.3 + (i === 15 ? 1 : 0)));
-      for (let x = -2; x < 18; x++) { P(im, x0 + x, y0 - 2, idx(IR, 3.4)); P(im, x0 + x, y0 - 1, idx(IR, 2.2)); P(im, x0 + x, y0 + 14, idx(IR, 1)); P(im, x0 + x, y0 + 13, idx(IR, 3.8)); }
-      for (let j = 0; j < 14; j++) { P(im, x0 - 2, y0 + j, idx(IR, 2.4)); P(im, x0 - 1, y0 + j, idx(IR, 1.2)); P(im, x0 + 16, y0 + j, idx(IR, 3.4)); P(im, x0 + 17, y0 + j, idx(IR, 3)); } }
+    brickWall(im, { R: EA, tones: [0.9, 2, 3.1], MR: AS, m: 1.5, rows: 8, bw: [16, 14, 16, 17], seed: 151, lit: 1.3 });
+    // flue mouths of different bores at uneven places: [x, y, w, h]
+    for (const [x0, y0, w, h] of [[6, 14, 12, 9], [44, 30, 20, 12], [96, 6, 10, 8], [76, 70, 14, 10], [14, 88, 22, 13], [60, 108, 12, 9], [108, 50, 16, 11]]) {
+      for (let y = -12; y < 0; y++) for (let x = -6; x < w + 6; x++) { const a = Math.abs(x - w / 2) / (w / 2 + (-y)); if (a < 1) lift(im, x0 + x, y0 + y, -1 * (1 + y / 16)); }
+      rect(im, x0, y0, w, h, (i, j) => idx(EA, 0.2 + (i === w - 1 ? 0.8 : 0)));
+      for (let x = -2; x < w + 2; x++) { P(im, x0 + x, y0 - 2, idx(IR, 3.8)); P(im, x0 + x, y0 - 1, idx(IR, 2.2)); P(im, x0 + x, y0 + h, idx(IR, 1)); P(im, x0 + x, y0 + h - 1, idx(IR, 3.8)); }
+      for (let j = -1; j < h; j++) { P(im, x0 - 2, y0 + j, idx(IR, 2.4)); P(im, x0 - 1, y0 + j, idx(IR, 1.2)); P(im, x0 + w, y0 + j, idx(IR, 3.4)); P(im, x0 + w + 1, y0 + j, idx(IR, 3)); } }
     return im;
   } },
 ];

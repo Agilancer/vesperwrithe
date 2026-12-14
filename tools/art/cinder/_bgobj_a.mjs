@@ -17,7 +17,7 @@ export function pier(T, cx, y0, yb, w = 14) { brick(T, cx - w / 2, y0, cx + w / 
 export const smelterHall = () => mk(420, 372, (T, W, H) => { const yb = H - 2, x0 = 12, x1 = 404, hh = 118;
   stack(T, 78, yb - 96, 36, 24, 250, { seed: 3, hp: 28 }); brick(T, x0, yb - hh, x1, yb, { ref: yb, seed: 4, bw: 16 }); eave(T, x0 - 6, x1 + 6, yb - hh - 6, 6); louvres(T, x0 + 8, x1 - 8, yb - hh + 6, 10, 26);
   for (const px of [28, 108, 190, 272, 338]) pier(T, px, yb - hh + 20, yb, 14); [[68, 44, 48, false], [149, 40, 44, true], [231, 48, 50, false], [305, 36, 42, false]].forEach(([cx, w, h, lt], i) => mouth(T, cx, yb, w, h, { lit: lt, seed: i + 2 }));
-  door(T, 376, yb, { kind: 'iron', stoop: { h: 4, d: 10 } }); rim(T, x0, yb - hh, x1, yb); });
+  door(T, 376, yb, { kind: 'corbel', stoop: { h: 4, d: 10 } }); rim(T, x0, yb - hh, x1, yb); });
 
 // 2: the smithy front: an open forge bay (a timber lintel at 100, the hood's lowest edge at 88 over a 32 high hearth bed), an anvil face at 34 on a stump, a quench tub, a lit ember pane and a door 72 x 42
 export const smithyFront = () => mk(300, 232, (T, W, H) => { const yb = H - 2, x0 = 14, x1 = 262; const g = body(T, x0, x1, yb, 1, { seed: 6 }); gable(T, x0 + 18, x1 - 18, g.top - 5, 30, { seed: 7 });
@@ -26,7 +26,7 @@ export const smithyFront = () => mk(300, 232, (T, W, H) => { const yb = H - 2, x
   slab(T, 82, yb - 32, 124, yb, 2.2, Ea); for (let x = 82; x < 124; x++) T.px(x, yb - 32, St[3]); T.rect(90, yb - 30, 26, 4, Dp[0]); T.rect(98, yb - 36, 4, 4, Fl[0]); T.flames.push([100, yb - 36]);
   T.poly([[78, yb - 88], [128, yb - 88], [116, yb - 98], [90, yb - 98]], at(Ir, 2)); T.rect(100, yb - 130, 10, 32, at(Ir, 1.8)); T.hline(78, 127, yb - 88, Ir[3]);
   slab(T, 46, yb - 34, 66, yb - 30, 3, Ir); T.rect(52, yb - 30, 8, 8, at(Ir, 2)); T.rect(50, yb - 22, 12, 22, at(Bk, 2.2)); T.rect(66, yb - 38, 8, 4, Ir[3]); barrel(T, 140, yb, 26, 24);
-  door(T, 202, yb, { kind: 'iron', stoop: { h: 5, d: 12 } }); win(T, 160, yb - 76, 26, 34, { kind: 'lit' }); stack(T, 232, g.top - 3, 18, 14, 50, { seed: 9 }); });
+  door(T, 202, yb, { kind: 'lintel', stoop: { h: 5, d: 12 } }); win(T, 160, yb - 76, 26, 34, { kind: 'lit' }); stack(T, 232, g.top - 3, 18, 14, 50, { seed: 9 }); });
 
 // 3: the founder's shed: an open-sided casting shed on four charred posts under a flat tarred roof, a hoist beam run out on the right with its chain and a crucible hung at 92, clay crucibles on iron stands, a furnace mouth glowing at the back
 export const foundersShed = () => mk(360, 260, (T, W, H) => { const yb = H - 2, x0 = 20, x1 = 310;
@@ -41,7 +41,7 @@ export const foundersShed = () => mk(360, 260, (T, W, H) => { const yb = H - 2, 
 // 4: the coal shed: a long tarred-board front with a cart door (64 wide x 72), a side door 72 x 42, a chute hatch with its lid propped, a coal heap spilling at the end, a flat tarred eave
 export const coalShed = () => mk(400, 200, (T, W, H) => { const yb = H - 2, x0 = 10, x1 = 318;
   boards(T, x0, yb - 98, x1, yb, { seed: 5 }); for (const bx of [x0, 112, 222, x1 - 8]) { beam(T, bx, yb - 98, bx + 8, yb, { seed: bx, b: 1.8 }); } eave(T, x0 - 6, x1 + 6, yb - 106, 8); for (let x = x0; x < x1; x += 14) T.rect(x, yb - 100, 6, 2, Bk[3]);
-  door(T, 70, yb, { kind: 'timber', w: 64, h: 72, stoop: { h: 4, d: 12 } }); door(T, 248, yb, { kind: 'iron' }); const hx = 150; for (let y = yb - 76; y < yb - 46; y++) for (let x = hx; x < hx + 38; x++) T.px(x, y, at(Dp, 0.4)); beam(T, hx - 3, yb - 80, hx + 41, yb - 76, { seed: 3, b: 2 }); beam(T, hx - 3, yb - 76, hx, yb - 44, { seed: 4, b: 2 }); beam(T, hx + 38, yb - 76, hx + 41, yb - 44, { seed: 5, b: 2 });
+  door(T, 70, yb, { kind: 'timber', w: 64, h: 72, stoop: { h: 4, d: 12 } }); door(T, 248, yb, { kind: 'arch' }); const hx = 150; for (let y = yb - 76; y < yb - 46; y++) for (let x = hx; x < hx + 38; x++) T.px(x, y, at(Dp, 0.4)); beam(T, hx - 3, yb - 80, hx + 41, yb - 76, { seed: 3, b: 2 }); beam(T, hx - 3, yb - 76, hx, yb - 44, { seed: 4, b: 2 }); beam(T, hx + 38, yb - 76, hx + 41, yb - 44, { seed: 5, b: 2 });
   boards(T, hx + 4, yb - 100, hx + 34, yb - 84, { seed: 9 }); for (let i = 0; i < 12; i++) { T.rect(hx + 8 + i * 2, yb - 46 + (i >> 1), 2, 6, at(Ea, 1.4)); }
   heap(T, 350, yb, 100, 46, { kind: 'coal', seed: 3 }); rim(T, x0 - 6, yb - 106, x1 + 6, yb); });
 
@@ -59,7 +59,7 @@ export const bellowsHouse = () => mk(340, 260, (T, W, H) => { const yb = H - 2, 
   slab(T, bx - 4, by - 10, bx + bw + 4, by, 2.4, Wd); slab(T, bx - 4, by + 62, bx + bw + 4, by + 67, 2.2, Wd); for (const sx of [bx + 10, bx + bw / 2 - 2, bx + bw - 14]) { T.rect(sx, by, 4, 62, Ir[2]); T.vline(sx + 3, by, by + 61, Ir[3]); } T.rect(bx + bw + 4, by + 24, 22, 6, Ir[2]); T.rect(bx + bw + 24, by + 22, 5, 10, Ir[3]);
   const ly = g.top - 28; beam(T, x0 - 6, ly, x1 + 44, ly + 7, { seed: 8, b: 1.9 }); beam(T, 94, ly + 7, 102, g.top - 5, { seed: 9, b: 1.9 }); for (let i = 0; i < 14; i++) { T.rect(102 + i, ly + 7 + i, 1, 1, Bk[2]); T.rect(93 - i, ly + 7 + i, 1, 1, Bk[2]); }
   chainV(T, x1 + 34, ly + 7, yb - 100 + 0 + 8); slab(T, x1 + 22, yb - 92 - 18, x1 + 46, yb - 92, 2.0, Ir); T.hline(x1 + 24, x1 + 44, yb - 110, Ir[4]); T.rect(x1 + 33, yb - 99, 2, 7, Ir[1]);
-  door(T, 214, yb, { kind: 'timber', stoop: { h: 4, d: 12 } }); win(T, 262, yb - 76, 20, 34, { kind: 'lit' }); stack(T, 256, g.top - 3, 20, 15, 50, { seed: 2 }); rim(T, x0 - 6, ly, x1 + 46, yb); });
+  door(T, 214, yb, { kind: 'corbel', stoop: { h: 4, d: 12 } }); win(T, 262, yb - 76, 20, 34, { kind: 'lit' }); stack(T, 256, g.top - 3, 20, 15, 50, { seed: 2 }); rim(T, x0 - 6, ly, x1 + 46, yb); });
 
 // 7: the great stack: a tapered banded smelter stack (foot 34 to crown 22, iron hoops every 28, a corbelled cap) on a brick base 92 tall with a door 72 x 42 and a flue pipe leaving its foot
 export const greatStack = () => mk(180, 372, (T, W, H) => { const yb = H - 2, cx = 90, bh = 96;
@@ -80,7 +80,7 @@ export const twinStacks = () => mk(300, 372, (T, W, H) => { const yb = H - 2, bh
 // 9: the kiln house: three flat-fronted kilns of unequal width (96 / 80 / 104), each with an arched mouth and a stack of its own over a banded cap, a door 72 x 42 between the second and third
 export const kilnHouse = () => mk(400, 300, (T, W, H) => { const yb = H - 2, hh = 106;
   [[10, 106, 40, 46, 30, 150, 0], [116, 82, 34, 44, 24, 110, 1], [254, 112, 44, 48, 28, 170, 2]].forEach(([x0, w, mw, mh, sw, sh, i]) => { stack(T, x0 + w / 2, yb - hh + 2, sw, sw - 10, sh, { seed: i + 1, hp: 26 }); brick(T, x0, yb - hh, x0 + w, yb, { ref: yb, seed: 20 + i, bw: 16 }); slab(T, x0 - 4, yb - hh - 6, x0 + w + 4, yb - hh, 3.0, Ea); mouth(T, x0 + w / 2, yb, mw, mh, { lit: i === 2, seed: i }); });
-  brick(T, 198, yb - 82, 254, yb, { ref: yb, seed: 28, bw: 16 }); slab(T, 194, yb - 88, 258, yb - 82, 3, Ea); door(T, 226, yb, { kind: 'timber', w: 40, stoop: undefined }); eave(T, 192, 260, yb - 93, 5);
+  brick(T, 198, yb - 82, 254, yb, { ref: yb, seed: 28, bw: 16 }); slab(T, 194, yb - 88, 258, yb - 82, 3, Ea); door(T, 226, yb, { kind: 'arch', w: 42 }); eave(T, 192, 260, yb - 93, 5);
   rim(T, 0, 0, W, yb); });
 
 // 10: the brickworks front: a boarded drying shed with a door 72 x 42 and a lit window, three timber racks of stacked bricks on the right, a clamp (a banked pile of bricks under an ash skin) at the end

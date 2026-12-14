@@ -7,8 +7,7 @@ const { mk, brick, door, win, stack, eave, course, levels, rim, beam, slab, boar
 
 // 21: a clinker tip: a tall heap of fused lumps (260 wide, 104 high) in tipping strata, a timber trestle carrying a rail track over its crown to a tipping end, an iron tub on the rails with a load of clinker
 export const clinkerTip = () => mk(420, 210, (T, W, H) => { const yb = H - 2, cx = 230, hw = 130, hh = 104;
-  for (let x = cx - hw; x < cx + hw; x++) { const q = (x - (cx - hw)) / (2 * hw), prof = Math.pow(Math.sin(q * Math.PI), 0.9), top = yb - Math.round(hh * prof * (0.92 + 0.08 * vnoise(x / 6, 0, 3)));
-    for (let y = top; y < yb; y++) { const cell = hash(Math.floor((x + (Math.floor(y / 4) & 1) * 3) / 6), Math.floor(y / 4), 5), strata = Math.floor((y + Math.round(x * 0.35)) / 12) % 3, lt = y < top + 3; T.px(x, y, lt ? (x % 6 < 3 ? St[3] : Ir[3]) : cell > 0.9 ? at(Dp, 3) : at(Ir, 0.9 + strata * 0.7 + (cell > 0.65 ? 0.5 : 0) + (x > cx + hw * 0.5 ? 0.3 : 0))); } }
+  heap(T, cx, yb, hw * 2, hh, { kind: 'lump', seed: 5 });
   const ry = yb - hh - 14; for (let x = 20; x < 380; x += 52) { let by = yb; for (let y = ry; y < yb; y++) if (T.a(x + 3, y)) { by = y; break; } beam(T, x, ry + 4, x + 6, Math.max(by + 4, ry + 8), { seed: x, b: 1.9 }); }
   slab(T, 14, ry, 392, ry + 4, 2.6, Wd); slab(T, 14, ry + 4, 392, ry + 7, 1.2, Bk); for (let x = 20; x < 392; x += 9) T.rect(x, ry + 4, 5, 2, Bk[1]); for (let x = 14; x < 392; x += 26) T.rect(x, ry - 1, 2, 2, Ir[3]);
   const tx = 72; T.poly([[tx, ry - 3], [tx + 52, ry - 3], [tx + 46, ry - 30], [tx + 6, ry - 30]], (x, y) => at(Ir, y < ry - 27 ? 3.4 : 1.8 + (x > tx + 38 ? 0.8 : 0))); heap(T, tx + 26, ry - 28, 48, 14, { kind: 'slag', seed: 4 }); wheel(T, tx + 12, ry - 5, 7, { n: 6 }); wheel(T, tx + 42, ry - 5, 7, { n: 6 }); T.rect(tx + 52, ry - 20, 14, 3, Ir[2]);
@@ -16,14 +15,16 @@ export const clinkerTip = () => mk(420, 210, (T, W, H) => { const yb = H - 2, cx
 
 // a soft column of steam: mist dithered on what lies behind it (haze, never blocks), widening as it rises
 const steam = (T, cx, y0, h, w0) => { for (let y = y0 - h; y < y0; y++) { const q = (y0 - y) / h, hw = w0 * (0.5 + q * 0.8); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const edge = 1 - Math.abs(x - cx) / hw, thr = edge * (1 - q * 0.85), n = vnoise(x / 6, y / 6, 3) * 0.5 + K.bayer(x, y) * 0.5; if (n < thr * 0.95 && T.a(x, y)) T.px(x, y, thr > 0.55 ? Mi[2] : Mi[1]); } } };
+// a standpipe at x with a spout over the channel and a real water jet: a falling arc of water (three widths, a bright core), splash flecks where it lands
+const jet = (T, x, y, dir) => { T.rect(x - 4, y - 42, 8, 42, Ir[2]); T.vline(x + 3, y - 42, y - 1, Ir[3]); T.rect(x - 7, y - 46, 14, 4, Ir[3]); T.rect(x - 4 + dir * 10, y - 38, 10, 4, Ir[2]); const sx = x + dir * 14, sy = y - 36; for (let k = 0; k <= 30; k++) { const t = k / 30, px = sx + dir * Math.round(t * 22), py = sy + Math.round(t * t * 34); T.rect(px - 1, py, 3, 2, at(Wt, 2.6)); T.px(px, py, at(Mi, 2)); } for (const d of [-6, 0, 5]) T.rect(sx + dir * 22 + d, y - 4 - Math.abs(d) % 3, 2, 2, at(Mi, 2)); };
 // 22: the slag heap with its quench channel: a long dark heap of glazed lumps (370 wide, 92 high), at its foot a cast-iron quench channel on brick piers carrying water (level), a standpipe with a tap, soft steam above the channel
 export const slagQuench = () => mk(420, 190, (T, W, H) => { const yb = H - 2, cx = 210, hw = 195;
-  heap(T, cx, yb - 16, hw * 2, 92, { kind: 'slag', seed: 8 }); for (let x = cx - hw + 10; x < cx + hw - 20; x += 36) for (let k = 0; k < 4; k++) T.rect(x + k * 3, yb - 52 - hash(x, k, 2) * 20, 2, 2, Dp[3]);
+  heap(T, cx, yb - 16, hw * 2, 92, { kind: 'lump', seed: 8 });
   for (let y = yb - 16; y < yb; y++) for (let x = 24; x < 396; x++) T.px(x, y, at(Ea, 1.2 + (hash(x >> 3, y >> 2, 4) > 0.8 ? 0.6 : 0)));
   const cy = yb - 20; for (let x = 34; x < 340; x++) { const y0 = cy - 14; for (let y = y0; y < cy; y++) { const edge = y < y0 + 3 || y === cy - 1; T.px(x, y, y === y0 ? Ir[4] : edge ? at(Ir, 2.8) : (y === y0 + 3 ? at(Wt, 2.6) : at(Ir, 1.3 + ((x - 34) % 38 === 0 ? 1 : 0) + (x > 330 ? 0.5 : 0)))); } }
   for (const px of [44, 120, 196, 272, 330]) { brick(T, px, cy, px + 12, yb, { ref: yb, seed: px, bw: 12, base: 2 }); slab(T, px - 2, cy - 1, px + 14, cy + 2, 2.8, Ea); }
   for (let x = 36; x < 338; x++) T.px(x, cy - 12, at(Wt, 2.8 + ((x >> 3) & 1) * 0.4)); T.rect(344, cy - 64, 8, 62, at(Ir, 2)); T.vline(350, cy - 64, cy - 3, Ir[3]); T.rect(340, cy - 66, 16, 4, Ir[3]); T.rect(352, cy - 36, 12, 4, Ir[2]); T.rect(362, cy - 36, 4, 10, Ir[2]);
-  steam(T, 90, cy - 16, 56, 18); steam(T, 230, cy - 16, 50, 16); rim(T, 0, 0, W, yb); });
+  jet(T, 100, cy - 14, -1); jet(T, 236, cy - 14, -1); steam(T, 100, cy - 18, 26, 8); rim(T, 0, 0, W, yb); });
 
 // 23: a well: a brick kerb (32 high, 64 wide) with a coping, two timber posts carrying a windlass with its crank and the rope running down behind the kerb, a small gable roof of boards over it (peak 134), a bucket on the kerb
 export const well = () => mk(160, 160, (T, W, H) => { const yb = H - 2, cx = 80, kh = 32;
@@ -37,7 +38,7 @@ export const well = () => mk(160, 160, (T, W, H) => { const yb = H - 2, cx = 80,
 export const coalWagon = () => mk(300, 140, (T, W, H) => { const yb = H - 2, x0 = 40, x1 = 190;
   for (let y = yb - 52; y < yb - 30; y++) for (let x = x0; x < x1; x++) { const pl = Math.floor((yb - y) / 7), px = (yb - y) % 7; T.px(x, y, px === 0 ? Bk[1] : at(Wd, 1.5 + (hash(x >> 4, pl, 4) > 0.7 ? 0.5 : 0) + (x > x1 - 5 ? 0.6 : 0) + (y < yb - 49 ? 0.8 : 0))); } for (const sx of [x0 + 6, x0 + 52, x0 + 98, x1 - 10]) { T.rect(sx, yb - 52, 5, 22, Ir[2]); T.vline(sx + 4, yb - 52, yb - 31, Ir[3]); }
   slab(T, x0 - 2, yb - 31, x1 + 2, yb - 27, 2.4, Ir); heap(T, (x0 + x1) / 2, yb - 52, x1 - x0 - 8, 12, { kind: 'coal', seed: 7 }); beam(T, x0 + 18, yb - 27, x1 - 24, yb - 22, { seed: 2, b: 1.6 });
-  wheel(T, x0 + 26, yb - 21, 21, { n: 12 }); wheel(T, x1 - 26, yb - 21, 21, { n: 12 }); beam(T, x1 + 2, yb - 40, x1 + 78, yb - 36, { seed: 8, b: 1.9 }); T.line(x1 + 70, yb - 36, x1 + 100, yb - 4, Wd[2]); T.line(x1 + 70, yb - 35, x1 + 100, yb - 3, Wd[1]); T.line(x1 + 71, yb - 36, x1 + 101, yb - 4, Wd[2]);
+  wheel(T, x0 + 26, yb - 19, 19, { n: 12 }); wheel(T, x1 - 26, yb - 19, 19, { n: 12 }); beam(T, x1 + 2, yb - 40, x1 + 78, yb - 36, { seed: 8, b: 1.9 }); T.line(x1 + 70, yb - 36, x1 + 100, yb - 4, Wd[2]); T.line(x1 + 70, yb - 35, x1 + 100, yb - 3, Wd[1]); T.line(x1 + 71, yb - 36, x1 + 101, yb - 4, Wd[2]);
   for (let i = 0; i < 6; i++) { T.rect(x1 + 2 + i * 12, yb - 36 + (i > 4 ? 2 : 0), 12, 5, at(Wd, 1.8)); } T.rect(x1 + 76, yb - 38, 5, 8, Ir[2]); T.rect(x0 - 8, yb - 40, 8, 4, Ir[2]); T.vline(x0 - 6, yb - 36, yb - 24, Ir[3]); T.rect(x0 + 40, yb - 36, 8, 8, Wd[2]);
   rim(T, 0, 0, W, yb); });
 
@@ -62,7 +63,7 @@ export const craneGantry = () => mk(340, 340, (T, W, H) => { const yb = H - 2, b
 // 27: the tinsmith's front: a brick storey under a taller attic wall, a door 72 x 42 with a stoop, a barred window, a trestle bench at 34 with kettles and a stack of pans, an iron cut-out kettle sign on a bracket (bottom 94), a flat sheet-iron roof
 export const tinsmith = () => mk(320, 220, (T, W, H) => { const yb = H - 2, x0 = 14, x1 = 236; const g = body(T, x0, x1, yb, 1, { seed: 80, eave: false }); brick(T, x0, yb - 128, x1, g.top - 4, { ref: yb, seed: 81, bw: 16 }); course(T, x0 - 2, x1 + 2, g.top - 4, 4);
   for (let y = yb - 140; y < yb - 128; y++) for (let x = x0 - 6; x < x1 + 6; x++) T.px(x, y, y === yb - 140 ? St[3] : y === yb - 129 ? Dp[0] : at(Ir, 1.8 + ((x - x0) % 5 === 1 ? 0.7 : 0) + (x > x1 + 2 ? 0.7 : 0)));
-  door(T, 58, yb, { kind: 'iron', stoop: { h: 4, d: 12 } }); win(T, 196, yb - 76, 26, 34, { kind: 'bars', soot: true }); win(T, 120, yb - 118, 20, 22, { kind: 'half' });
+  door(T, 58, yb, { kind: 'lintel', stoop: { h: 4, d: 12 } }); win(T, 196, yb - 76, 26, 34, { kind: 'bars', soot: true }); win(T, 120, yb - 118, 20, 22, { kind: 'half' });
   slab(T, 104, yb - 36, 176, yb - 32, 2.8, Wd); for (const lx of [108, 170]) beam(T, lx, yb - 32, lx + 4, yb, { seed: lx, b: 1.8 });
   for (const kx of [116, 142]) { for (let y = yb - 48; y < yb - 36; y++) { const q = (y - (yb - 48)) / 12, hw = 5 + q * 2.5; for (let x = Math.round(kx - hw); x < Math.round(kx + hw); x++) T.px(x, y, at(Ir, 2 + (x > kx + 2 ? 0.9 : x < kx - 3 ? -0.6 : 0))); } T.rect(kx + 6, yb - 44, 5, 2, Ir[3]); T.hline(kx - 4, kx + 3, yb - 49, Ir[3]); }
   for (let k = 0; k < 4; k++) { T.rect(156 + k * 2, yb - 36 - (k + 1) * 3, 16 - k * 3, 3, at(Ir, 2 + k * 0.4)); } sign(T, 234, yb - 94, { side: 1, mark: 'kettle', w: 30, h: 22 }); stack(T, 70, yb - 140, 14, 11, 30, { seed: 6 }); rim(T, x0 - 6, yb - 140, 290, yb); });
@@ -79,7 +80,7 @@ export const signpost = () => mk(140, 170, (T, W, H) => { const yb = H - 2, cx =
 // 29: a sawtooth workshop row: three workshops under one run of sawtooth roofs (teeth 32 wide, 19 tall, glazed edge dim), each with its own door 72 x 42 (lintel, timber, iron), a barred window, brick party piers between, one dim pane
 export const sawtoothRow = () => mk(430, 220, (T, W, H) => { const yb = H - 2, x0 = 14, x1 = 410, g = 92;
   brick(T, x0, yb - g, x1, yb, { ref: yb, seed: 90, bw: 16 }); course(T, x0 - 3, x1 + 3, yb - g - 4, 4); sawtooth(T, x0 - 3, x1 + 3, yb - g - 4, 32, 19, { lit: 5 });
-  [[x0, 138, 'lintel', 0], [152, 124, 'timber', 1], [276, 134, 'iron', 2]].forEach(([xa, w, kd, i]) => { const dx = i % 2 ? xa + w - 36 : xa + 36; door(T, dx, yb, { kind: kd, stoop: i === 2 ? { h: 4, d: 10 } : undefined }); win(T, i % 2 ? xa + 32 : xa + w - 34, yb - 76, 26, 34, { kind: i === 1 ? 'lit' : 'bars', dim: true, soot: true }); });
+  [[x0, 138, 'corbel', 0], [152, 124, 'timber', 1], [276, 134, 'arch', 2]].forEach(([xa, w, kd, i]) => { const dx = i % 2 ? xa + w - 36 : xa + 36; door(T, dx, yb, { kind: kd, stoop: i === 2 ? { h: 4, d: 10 } : undefined }); win(T, i % 2 ? xa + 32 : xa + w - 34, yb - 76, 26, 34, { kind: i === 1 ? 'lit' : 'bars', dim: true, soot: true }); });
   for (const px of [152, 276, x1 - 4]) { brick(T, px - 6, yb - g - 4, px + 6, yb, { ref: yb, seed: px, bw: 12, base: 2.3, hi: 4 }); slab(T, px - 8, yb - g - 8, px + 8, yb - g - 4, 3, Ea); } stack(T, 214, yb - g - 22, 16, 12, 40, { seed: 3 }); rim(T, x0 - 3, yb - g - 70, x1 + 3, yb); });
 
 // 30: the pit head: a timber headgear of two inclined legs (100 apart at the foot, 36 at the crown, 230 tall) with cross braces and a sheave wheel, the rope to a winding house, a skip hung in the frame over the brick shaft collar, the house with a door 72 x 42
@@ -89,7 +90,7 @@ export const pithead = () => mk(380, 340, (T, W, H) => { const yb = H - 2, cx = 
   slab(T, cx - 24, top - 6, cx + 24, top, 2.6, Wd); for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++) { const d = Math.hypot(x, y); if (d <= 16 && d > 3) T.px(cx + x, top - 22 + y, d > 14 ? at(Ir, x > 0 ? 3.4 : 2) : (Math.abs(x) < 2 || Math.abs(y) < 2 || Math.abs(Math.abs(x) - Math.abs(y)) < 2 ? at(Ir, 1.6) : 0)); }
   T.rect(cx - 2, top - 24, 4, 4, Dp[0]); T.vline(cx - 1, top - 6, yb - 118, Bk[4]); T.vline(cx, top - 6, yb - 118, Bk[2]); T.rect(cx - 12, yb - 118, 24, 4, Ir[3]); for (const sx of [cx - 10, cx + 8]) T.rect(sx, yb - 114, 3, 46, Ir[2]); slab(T, cx - 12, yb - 68, cx + 12, yb - 64, 2.6, Ir);
   T.line(cx + 16, top - 22 + 16, 300, yb - 80, Bk[3]); brick(T, cx - 36, yb - 30, cx + 36, yb, { ref: yb, seed: 9, bw: 14, base: 2.2, hi: 4 }); slab(T, cx - 40, yb - 36, cx + 40, yb - 30, 3.2, Ea); T.rect(cx - 16, yb - 24, 32, 24, Dp[0]); for (let x = cx - 14; x < cx + 14; x += 7) T.rect(x, yb - 24, 2, 24, Ir[2]);
-  const hx0 = 236, hx1 = 366; const g = body(T, hx0, hx1, yb, 1, { seed: 91 }); door(T, 292, yb, { kind: 'iron', stoop: { h: 4, d: 12 } }); win(T, 340, yb - 76, 18, 34, { kind: 'bars', soot: true }); stack(T, 262, g.top - 3, 18, 14, 54, { seed: 4 }); lamp(T, 244, yb - 92, { side: -1, flames: true });
+  const hx0 = 236, hx1 = 366; const g = body(T, hx0, hx1, yb, 1, { seed: 91 }); door(T, 292, yb, { kind: 'timber', stoop: { h: 4, d: 12 } }); win(T, 340, yb - 76, 18, 34, { kind: 'bars', soot: true }); stack(T, 262, g.top - 3, 18, 14, 54, { seed: 4 }); lamp(T, 244, yb - 92, { side: -1, flames: true });
   rim(T, cx - 70, top - 40, 370, yb); });
 
 export const C = [

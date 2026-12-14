@@ -19,7 +19,7 @@ export function fit(S, pat, seed = 1) {
 // A block of w x h: the west column and the foot row are mortar (MR at tone m), the face is `t`, lit on its top row and east column.
 // o: lit (top/east lift, default 0.8), foot (extra dark foot row), cut (a chipped top corner)
 export function blk(im, x, y, w, h, R, t, MR, m, o = {}) {
-  const lit = o.lit ?? 0.8;
+  const lit = o.lit ?? 1.1;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     let c;
     if (i === 0 || j === h - 1) c = idx(MR, m + (j === h - 1 && i > 0 ? -0.2 : 0));
@@ -80,3 +80,9 @@ export function charBoard(im, x, y, w, h, R, b, o = {}) {
 }
 // a smooth value field cloud for tone drift (use thresholded in steps only)
 export const cloud = (seed, S, n = 6, mf = 4) => field(seed, S, n, mf);
+
+// a scorched patch: a ragged-edged rectangle darkened by d, with a dull ember glint (2 x 1, hall ramp) near its heart when ember is set
+export function scorch(im, x, y, w, h, d = -1.6, ember = false) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = (i < 2 || i >= w - 2) && (j < 2 || j >= h - 2); const r = hash(i >> 1, j >> 1, x + y) < 0.25 && (i < 3 || j < 2 || i > w - 4 || j > h - 3); if (!e && !r) lift(im, x + i, y + j, d); }
+  if (ember) { P(im, x + (w >> 1), y + (h >> 1), idx(E.hall, 4)); P(im, x + (w >> 1) + 1, y + (h >> 1), idx(E.hall, 3)); }
+}

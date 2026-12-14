@@ -13,7 +13,7 @@ export const tenementBlock = () => mk(300, 350, (T, W, H) => { const yb = H - 2,
 
 // 12: the two-storey loft workshop: a door 72 x 42 and a barred window below, a loft loading door (40 x 56) above, a timber jib post at the wall's end with its arm run out over the lane, a pulley, a rope and a hung sack (bottom 110), a flat gable
 export const loftWorkshop = () => mk(320, 300, (T, W, H) => { const yb = H - 2, x0 = 14, x1 = 232; const g = body(T, x0, x1, yb, 2, { seed: 24 }); gable(T, x0 + 12, x1 - 12, g.top - 5, 44, { seed: 25 });
-  door(T, 70, yb, { kind: 'iron', stoop: { h: 4, d: 12 } }); win(T, 160, yb - 76, 26, 34, { kind: 'bars' }); win(T, 34, g.L[1].y1 - 74, 20, 30, { kind: 'half' }); win(T, 100, g.L[1].y1 - 74, 26, 34, { kind: 'lit', dim: true });
+  door(T, 70, yb, { kind: 'corbel', stoop: { h: 4, d: 12 } }); win(T, 160, yb - 76, 26, 34, { kind: 'bars' }); win(T, 34, g.L[1].y1 - 74, 20, 30, { kind: 'half' }); win(T, 100, g.L[1].y1 - 74, 26, 34, { kind: 'lit', dim: true });
   const fy = g.L[1].y1; door(T, 176, fy, { kind: 'timber', w: 40, h: 56, j: 6 }); const jp = x1 - 4, by = g.L[1].y0 + 6;
   beam(T, jp, by - 10, jp + 8, fy - 2, { seed: 4, b: 2 }); beam(T, jp - 6, by - 10, jp + 62, by - 3, { seed: 7, b: 1.9 }); for (let i = 0; i < 18; i++) { T.rect(jp + 8 + i, by - 3 + i, 1, 1, Bk[2]); T.rect(jp + 8 + i, by - 2 + i, 1, 1, Bk[1]); }
   T.rect(jp + 56, by - 3, 8, 8, Ir[2]); T.rect(jp + 58, by - 1, 4, 4, Dp[0]); chainV(T, jp + 60, by + 5, fy - 38); T.rect(jp + 58, fy - 38, 5, 4, Ir[3]); sack(T, jp + 60, fy - 14, 22, 24, Bk);
@@ -21,9 +21,9 @@ export const loftWorkshop = () => mk(320, 300, (T, W, H) => { const yb = H - 2, 
 
 // 13: the Pennyless bolthole front: a blank soot wall with a bricked sally-hole (54 tall x 30 wide) at the foot under a chalked ring-and-bar mark, tally scratches, the proper doorway 72 x 42 beside it, a caged lamp on a bracket (bottom 92)
 export const bolthole = () => mk(320, 220, (T, W, H) => { const yb = H - 2, x0 = 14, x1 = 290; const g = body(T, x0, x1, yb, 1, { seed: 30, eave: false }); brick(T, x0, yb - 126, x1, g.top - 4, { ref: yb, seed: 31, bw: 16 }); course(T, x0 - 2, x1 + 2, g.top - 4, 4); eave(T, x0 - 6, x1 + 6, yb - 131, 5);
-  door(T, 72, yb, { kind: 'arch', w: 30, h: 54, j: 6 }); heap(T, 34, yb, 34, 8, { kind: 'coal', seed: 3 }); heap(T, 112, yb, 30, 7, { kind: 'coal', seed: 4 }); for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; T.px(72 + Math.round(Math.cos(an) * 6), yb - 78 + Math.round(Math.sin(an) * 6), Mo[0]); } T.rect(70, yb - 72, 4, 2, Mo[0]); T.vline(72, yb - 92, yb - 84, Mo[0]);
-  for (let i = 0; i < 4; i++) T.vline(116 + i * 4, yb - 60, yb - 52, Bk[4]); T.line(114, yb - 52, 128, yb - 60, Bk[4]);
-  door(T, 214, yb, { kind: 'iron', stoop: { h: 5, d: 12 } }); for (const sx of [130, 152, 262]) win(T, sx, yb - 70, 8, 26, { kind: 'slit' }); lamp(T, 160, yb - 92, { side: 1 }); rim(T, x0 - 6, yb - 131, x1 + 6, yb); });
+  door(T, 72, yb, { kind: 'lintel', stoop: { h: 4, d: 12 } }); T.rect(122, yb - 62, 14, 16, Ir[1]); T.hline(122, 135, yb - 62, Ir[3]); T.vline(135, yb - 61, yb - 47, Ir[0]); for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; T.px(129 + Math.round(Math.cos(an) * 4), yb - 57 + Math.round(Math.sin(an) * 4), Mo[0]); } T.rect(127, yb - 53, 5, 1, Mo[0]);
+  for (let i = 0; i < 4; i++) T.vline(146 + i * 4, yb - 60, yb - 52, Bk[4]); T.line(144, yb - 52, 158, yb - 60, Bk[4]);
+  door(T, 214, yb, { kind: 'timber', stoop: { h: 5, d: 12 } }); for (const sx of [130, 152, 262]) win(T, sx, yb - 70, 8, 26, { kind: 'slit' }); lamp(T, 160, yb - 92, { side: 1 }); rim(T, x0 - 6, yb - 131, x1 + 6, yb); });
 
 // 14: the burnt chandlery gable: a gutted brick front with a ragged top, scorched windows and a charred door frame 72 x 42, bare rafters over a torn gable, a fallen beam across a rubble heap with two dim embers
 export const chandleryGable = () => mk(320, 330, (T, W, H) => { const yb = H - 2, x0 = 26, x1 = 236; const g = body(T, x0, x1, yb, 2, { seed: 34, eave: false }); gable(T, x0 + 4, x1 - 4, g.top - 1, 58, { seed: 35 });
@@ -54,7 +54,7 @@ export const cokeBank = () => mk(420, 190, (T, W, H) => { const yb = H - 2, x0 =
     for (let y = yb - h - 5; y < yb; y++) for (let x = cx - hw - 5; x < cx + hw + 5; x++) { const dx = x + 0.5 - cx, dy = spring - y, r = Math.hypot(dx, dy); if (dy > 0 ? r > hw + 5 : Math.abs(dx) > hw + 5) continue; const inn = dy > 0 ? r <= hw : Math.abs(dx) <= hw;
       T.px(x, y, inn ? at(Ir, 1.5 + (dx > 4 ? 0.7 : 0) + (dy < 0 && (yb - y) % 12 === 0 ? 0.9 : 0)) : (dy > 0 && r > hw + 4 ? (dx > 0 ? Cd[3] : Bk[2]) : at(Ea, 3.2 + (dx > 0 ? 0.4 : 0)))); }
     T.vline(cx, yb - h + 8, yb - 3, Ir[3]); T.rect(cx - 9, yb - 28, 6, 3, Ir[3]); T.rect(cx + 3, yb - 28, 6, 3, Ir[3]); T.rect(cx - 2, yb - h - 2, 4, 6, Ir[2]); if (i === 4) { T.rect(cx + 5, yb - h + 12, 3, h - 14, at(Cp, 0)); T.rect(cx + 5, yb - 12, 3, 4, at(Fl, 0)); T.flames.push([cx + 6, yb - 12]); } });
-  door(T, 192, yb, { kind: 'iron', stoop: { h: 4, d: 10 } }); rim(T, x0 - 4, yb - hh - 7, x1 + 4, yb); });
+  door(T, 192, yb, { kind: 'lintel', stoop: { h: 4, d: 10 } }); rim(T, x0 - 4, yb - hh - 7, x1 + 4, yb); });
 
 // 18: the quench house: a flat brick front with a door 72 x 42 and a barred window, a cast-iron cooling trough (22 high, 100 long, water level) along the foot and a hand pump (50) on a stone base
 export const quenchHouse = () => mk(360, 200, (T, W, H) => { const yb = H - 2, x0 = 14, x1 = 320; const g = body(T, x0, x1, yb, 1, { seed: 64 }); gable(T, x0 + 8, x1 - 8, g.top - 5, 34, { seed: 65 });
@@ -80,7 +80,7 @@ export const engineHouse = () => mk(400, 330, (T, W, H) => { const yb = H - 2, x
       if (inn) { const lt = i === 2; T.px(x, y, lt ? ((x === cx || y === yb - 24 - 38) ? Dp[1] : at(Wd, (y > yb - 24 - 26 ? 3 : 2))) : at(Dp, 0.3)); if (!lt && (x - cx + 11) % 7 === 3) T.px(x, y, at(Ir, 2)); } else T.px(x, y, dy > 0 && r > hw + 3 ? (dx > 0 ? Cd[3] : Bk[2]) : at(Ea, 3.3 + (dx > 0 ? 0.4 : 0))); } slab(T, cx - hw - 4, yb - 24, cx + hw + 4, yb - 20, 3, Ir); });
   const bx0 = 232, bx1 = 322, by0 = yb - hh - 7 - 62; brick(T, bx0, by0, bx1, yb - hh - 7, { ref: yb - hh - 7, seed: 71, bw: 16 }); eave(T, bx0 - 5, bx1 + 5, by0 - 5, 5); const ocx = 277; for (let y = by0 + 8; y < yb - hh - 7; y++) for (let x = ocx - 22; x < ocx + 22; x++) { const dy = (by0 + 8 + 22) - y; if (dy > 0 && Math.hypot(x + 0.5 - ocx, dy) > 22) continue; T.px(x, y, at(Dp, 0.2)); }
   T.rect(ocx - 28 + 6, by0 + 38, 60, 6, Ir[1]); T.rect(ocx - 4, by0 + 30, 8, 24, Ir[1]); T.rect(ocx - 22, by0 + 34, 6, 14, Ir[1]); T.rect(ocx + 18, by0 + 34, 6, 14, Ir[1]);
-  door(T, 292, yb, { kind: 'arch', stoop: { h: 5, d: 12 } }); T.rect(250, yb - 18, 26, 2, Bk[3]); rim(T, x0 - 5, yb - hh - 70, x1 + 5, yb); });
+  door(T, 292, yb, { kind: 'corbel', stoop: { h: 5, d: 12 } }); T.rect(250, yb - 18, 26, 2, Bk[3]); rim(T, x0 - 5, yb - hh - 70, x1 + 5, yb); });
 
 export const B = [
   { k: 'ci_tenement_block', title: 'The tenement block: three storeys of half-bricked windows, one ember pane, a door and stoop under an iron lean-to, a chimney row', paint: tenementBlock },

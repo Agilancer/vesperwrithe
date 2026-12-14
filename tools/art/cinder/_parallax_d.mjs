@@ -71,12 +71,13 @@ export const waterTower = silTx(256, (S, T, H) => { const yb = H, tx = 150;
   post(S, tx + 70, yb - 214, tx + 74, yb); post(S, tx + 82, yb - 214, tx + 86, yb); for (let y = yb - 210; y < yb; y += 9) S.rect(tx + 70, y, tx + 86, y + 2, 2);
   post(S, 340, yb - 190, 350, yb); S.seg(345, yb - 188, 300, yb - 178, 5); S.seg(345, yb - 130, 308, yb - 176, 3, 2); S.rect(299, yb - 178, 303, yb - 106, 2); S.poly([[292, yb - 106], [310, yb - 106], [308, yb - 88], [294, yb - 88]]); S.rect(330, yb - 30, 400, yb); S.poly([[326, yb - 30], [404, yb - 30], [396, yb - 46], [334, yb - 46]]); S.rect(0, yb - 8, W, yb, 1); });
 
-// 33: a hoist-chain row: low brick fronts each with a hoist beam run out over the lane on a wall bracket, chains with hooks hanging in different lengths, a sagging chain between two beams, a bucket and a sling
-export const hoistChains = silTx(192, (S, T, H) => { const yb = H;
-  [[8, 120], [150, 230], [262, 372], [400, 498]].forEach(([x0, x1], i) => { S.rect(x0, yb - 104, x1, yb); S.rect(x0 - 4, yb - 110, x1 + 4, yb - 104, 2); const bx = i % 2 ? x1 : x0 + 10, dir = i % 2 ? 1 : -1; S.rect(Math.min(bx, bx + dir * 58), yb - 142, Math.max(bx, bx + dir * 58), yb - 136); S.seg(bx, yb - 110, bx + dir * 40, yb - 138, 3, 2); S.rect(x0 + 20, yb - 70, x0 + 42, yb - 30, 3); });
-  const hang = (x, y0, len, hook) => { S.rect(x, y0, x + 2, y0 + len); if (hook) { S.rect(x - 2, y0 + len, x + 4, y0 + len + 3); S.rect(x - 2, y0 + len + 3, x, y0 + len + 8); } };
-  hang(62, yb - 136, 40, true); hang(150 - 12 + 0, yb - 136, 24, true); hang(262 + 4, yb - 136, 54, true); hang(498 - 4, yb - 136, 30, false); S.poly([[480, yb - 106], [494, yb - 106], [492, yb - 90], [482, yb - 90]]);
-  S.cat(12, yb - 138, 118, yb - 138, 14, 2); S.cat(262, yb - 136, 372, yb - 136, 16, 2); S.rect(0, yb - 5, W, yb, 1); });
+// 33: a hoist-chain row: low brick fronts, each with a wall hoist: a post up the wall, a boom 70 long on a brace, a pulley block, a heavy chain of links with a hook and a hung crate or barrel (bottom at 96), a chain sagging between two booms
+export const hoistChains = silTx(200, (S, T, H) => { const yb = H;
+  const chain = (x, y0, y1) => { for (let y = y0, i = 0; y < y1; y += 4, i++) S.rect(x - (i & 1 ? 1 : 2), y, x + (i & 1 ? 2 : 3), y + 3, i & 1 ? 2 : 1); };
+  [[8, 128, 1], [150, 236, -1], [270, 372, 1], [404, 500, -1]].forEach(([x0, x1, dir], i) => { S.rect(x0, yb - 104, x1, yb); S.rect(x0 - 4, yb - 110, x1 + 4, yb - 104, 2); S.rect(x0 + 18, yb - 70, x0 + 40, yb - 30, 3); const px = dir > 0 ? x1 - 10 : x0 + 4, ex = px + dir * 68, by = yb - 160;
+    S.rect(px, by, px + 7, yb - 104); S.rect(Math.min(px, ex), by - 6, Math.max(px + 7, ex), by + 3); S.seg(px + 3, yb - 134, ex - dir * 6, by + 3, 3, 2); S.rect(ex - 5, by + 3, ex + 5, by + 12, 2); chain(ex, by + 12, yb - 118); S.rect(ex - 3, yb - 118, ex + 4, yb - 112); S.rect(ex - 3, yb - 112, ex - 1, yb - 106);
+    if (i % 2 === 0) { S.rect(ex - 12, yb - 106, ex + 13, yb - 96); S.rect(ex - 12, yb - 106, ex + 13, yb - 104, 2); } else { S.ell(ex, yb - 102, 9, 7, 1); S.rect(ex - 9, yb - 104, ex + 10, yb - 97); } });
+  S.cat(150, yb - 154, 128 + 70 - 0, yb - 154, 0, 1, 0); S.rect(0, yb - 5, W, yb, 1); });
 
 // 34: fallen-stack stumps: four broken stacks with jagged crowns and spilled brick, one stack toppled in sections along the ground, rubble heaps and a leaning iron hoop
 export const stackStumps = silTx(200, (S, T, H) => { const yb = H;
@@ -89,11 +90,12 @@ export const latticeCrane = silTx(256, (S, T, H) => { const yb = H, lat = (x0, x
   S.rect(200, yb - 244, 250, yb - 226); S.rect(196, yb - 228, 254, yb - 224, 2); S.rect(222, yb - 224, 226, yb - 110); S.rect(214, yb - 112, 236, yb - 100); S.rect(218, yb - 100, 222, yb - 90); S.rect(216, yb - 90, 230, yb - 86);
   S.rect(120, yb - 236, 136, yb - 212); S.rect(116, yb - 240, 140, yb - 236, 2); S.rect(250, yb - 40, 330, yb); S.rect(262, yb - 60, 322, yb - 40); S.rect(0, yb - 6, W, yb, 1); });
 
-// 36: a smoke-plume column row: six stacks of unequal height on a low roof, each trailing a column of puffs that swell and lean in the wind, two tones, the last puffs thinning into ragged tops
+// 36: a smoke-plume column row: five stacks on a low roof each throwing a billowing column: overlapping round masses that swell as they climb and lean in the wind, lit puffs on their upper right
 export const smokePlumes = silTx(256, (S, T, H) => { const yb = H;
   S.rect(0, yb - 34, W, yb); S.rect(-4, yb - 38, W + 4, yb - 34, 2);
-  [[40, 14, 70], [120, 18, 90], [200, 12, 56], [290, 20, 96], [380, 14, 74], [460, 16, 84]].forEach(([cx, w, h], i) => { S.rect(cx - w / 2, yb - 34 - h, cx + w / 2, yb - 34); S.rect(cx - w / 2 - 3, yb - 34 - h - 4, cx + w / 2 + 3, yb - 34 - h, 2);
-    const top = yb - 34 - h - 6; for (let k = 0; k < 11; k++) { const q = k / 10, r = 5 + q * 15 + hash(k, i, 9) * 3, x = cx + q * q * 46 + (hash(k, i, 3) - 0.5) * 6, y = top - k * 14 * (1 - q * 0.2); if (y - r < 0) break; S.ell(x, y, r, r * 0.9, k % 3 === 2 ? 2 : 1); } }); });
+  [[50, 16, 62], [150, 20, 84], [262, 14, 50], [356, 22, 90], [452, 16, 70]].forEach(([cx, w, h], i) => { S.rect(cx - w / 2, yb - 34 - h, cx + w / 2, yb - 34); S.rect(cx - w / 2 - 3, yb - 34 - h - 4, cx + w / 2 + 3, yb - 34 - h, 2);
+    const top = yb - 34 - h - 8; for (let k = 0; k < 13; k++) { const q = k / 12, r = 7 + q * 24 + hash(k, i, 9) * 5, x = cx + q * q * 54 + Math.sin(k * 1.7 + i) * 6, y = top - k * 15 * (1 - q * 0.25); if (y - r < -4) break; S.ell(x, y, r, r * 0.88, 1); S.ell(x - r * 0.65, y + r * 0.2, r * 0.6, r * 0.55, 1); S.ell(x + r * 0.6, y + r * 0.1, r * 0.6, r * 0.55, 1); }
+    for (let k = 2; k < 13; k++) { const q = k / 12, r = 7 + q * 24, x = cx + q * q * 54 + Math.sin(k * 1.7 + i) * 6, y = top - k * 15 * (1 - q * 0.25); if (y - r < 0) break; S.ell(x + r * 0.3, y - r * 0.3, r * 0.45, r * 0.35, 2); } }); });
 
 export const D = [
   { k: 'par_casting_shed', title: 'An open casting shed on posts: a hoist beam, chain and hung crucible, crucibles on stands (silhouette)', paint: castingShed },

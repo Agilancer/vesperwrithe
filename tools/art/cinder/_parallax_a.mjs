@@ -30,7 +30,7 @@ export const stackForest = strip(256, { top: 0.8, bot: 4.0, moon: [96, 60, 8], s
 
 // 3: a sawtooth workshop roofline: four workshops, each a flat front under its own row of teeth (24 to 32 wide), doors of four kinds, two ember panes
 export const sawtoothRow = strip(210, { top: 0.9, bot: 4.0, smoke: [[70, 20, 5]], stars: 30 }, { t: 0.38 }, (B, H) => { const yb = H - 2;
-  [[6, 104, 28, 17, 'timber', 0], [118, 88, 24, 15, 'lintel', 1], [214, 124, 32, 19, 'iron', 2], [346, 76, 26, 16, 'arch', 3], [430, 78, 24, 14, 'lintel', 4]].forEach(([x0, w, tw, th, kd, i]) => { const wh = 84 + (i % 2) * 4; brick(B, x0, yb - wh, x0 + w, yb, { ref: yb, seed: 20 + i, bw: 16 }); sawtooth(B, x0, x0 + w, yb - wh, tw, th, { lit: -1 });
+  [[6, 104, 28, 17, 'timber', 0], [118, 88, 24, 15, 'lintel', 1], [214, 124, 32, 19, 'iron', 2], [346, 76, 26, 16, 'arch', 3], [430, 78, 24, 14, 'lintel', 4]].forEach(([x0, w, tw, th, kd, i]) => { const wh = [84, 98, 80, 104, 88][i]; brick(B, x0, yb - wh, x0 + w, yb, { ref: yb, seed: 20 + i, bw: 16 }); sawtooth(B, x0, x0 + w, yb - wh, tw, th, { lit: -1 });
     K.course(B, x0 - 2, x0 + w + 2, yb - wh, 3); const dx = i % 2 ? x0 + w - 28 : x0 + 28; K.door(B, dx, yb, { kind: kd, h: 70, w: 40, stoop: i === 2 ? { h: 4, d: 10 } : undefined }); const wx = i % 2 ? x0 + 24 : x0 + w - 26; if (w > 80) pwin(B, wx, yb - 74, 26, 34, { kind: i === 2 ? 'bars' : 'half', lit: i === 0 || i === 3, dim: 1 }); });
   smoke(B, 150, yb - 110, 70, { seed: 4 }); stack(B, 160, yb - 70, 18, 12, 70, { seed: 8 }); K.ash(B, 0, W, yb + 2, 6, 2); });
 
@@ -52,7 +52,7 @@ export const coalYard = strip(176, { top: 0.9, bot: 4.0, smoke: [[60, 20, 3]], s
 
 // 6: the slag-heap ridge: a long clinker tip across the strip with a rail track on posts along its flank, a tub on the rails, a shed with a door at the foot
 export const slagRidge = strip(200, { top: 0.9, bot: 4.0, moon: [300, 36, 8], smoke: [[56, 18, 7]] }, { t: 0.42 }, (B, H) => { const yb = H - 2;
-  for (let x = 0; x < W; x++) { const hh = Math.round(60 + 48 * (pn(x, 128, 9) * 0.65 + pn(x, 32, 3) * 0.3 + pn(x, 8, 2) * 0.1)); for (let y = yb - hh; y < yb; y++) { const cell = hash(Math.floor(x / 6), Math.floor(y / 4), 6), strata = Math.floor((y + (x >> 4) * 3) / 11) % 3, top = y < yb - hh + 3; B.px(x, y, top ? (x % 6 < 3 ? St[3] : Ir[3]) : cell > 0.93 ? at(Dp, 3) : at(Ir, 1.0 + strata * 0.7 + (cell > 0.6 ? 0.5 : 0) + (y < yb - hh + 8 ? 0.6 : 0))); } }
+  for (let x = 0; x < W; x++) { const hh = Math.round(60 + 48 * (pn(x, 128, 9) * 0.75 + pn(x, 32, 3) * 0.25)); for (let y = yb - hh; y < yb; y++) { const strata = Math.floor((y + (x >> 5) * 4) / 14) % 3; B.px(x, y, y < yb - hh + 2 ? St[3] : at(Ir, 1.2 + strata * 0.8)); } }
   const ty = yb - 92; for (let x = 120; x < 420; x += 40) { beam(B, x, ty, x + 5, yb - 30 - Math.round(24 * (1 - Math.abs(Math.sin((x - 120) / 300 * Math.PI)))), { seed: x }); } slab(B, 118, ty - 3, 424, ty + 1, 2.4, Ir); slab(B, 118, ty + 1, 424, ty + 3, 1.2, Wd);
   slab(B, 260, ty - 30, 304, ty - 6, 1.6, Ir); slab(B, 256, ty - 34, 308, ty - 30, 2.6, Ir); wheel(B, 270, ty - 3, 8, { n: 6 }); wheel(B, 294, ty - 3, 8, { n: 6 });
   brick(B, 440, yb - 86, 508, yb, { ref: yb, seed: 12, bw: 16 }); eave(B, 436, 512, yb - 91, 5); K.door(B, 474, yb, { kind: 'iron', w: 40, h: 70 }); ash(B, 0, W, yb + 2, 5, 8); });

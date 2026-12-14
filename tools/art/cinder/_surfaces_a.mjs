@@ -1,20 +1,21 @@
 // Cinder surfaces, part A: the walls of fired and cast things.
 //  ci_clinker_signature (128) | ci_clinker_english (128) | ci_slag_blocks (128) | ci_charred_planks (128) | ci_ribbed_plate (128) | ci_sheet_iron (128) | ci_arch_springers (128) | ci_chimney_breast (128)
-import { P, idx, hash, lift, cloud, mkI, brickWall, blk, blister, soot, plate, bolt, rust, chip, charBoard, rect, fit, DP, EA, BK, IR, HL, AS, CH, OB, EB, WD } from './_surfaces_kit.mjs';
+import { scorch, bolt as bolt2, P, idx, hash, lift, cloud, mkI, brickWall, blk, blister, soot, plate, bolt, rust, chip, charBoard, rect, fit, DP, EA, BK, IR, HL, AS, CH, OB, EB, WD } from './_surfaces_kit.mjs';
 
 export const PART_A = [
   // 1. the signature wall: soot-black clinker in even 8 px courses, ash-grey mortar, a few blistered faces and soot streaks
   { k: 'ci_clinker_signature', title: 'Soot-black clinker brick with vitrified blisters', kind: 'wall', paint() {
     const S = 128, im = mkI(S, EA, 2);
-    brickWall(im, { R: EA, tones: [1.2, 1.9, 2.6], MR: AS, m: 1.6, rows: 8, bw: [15, 16, 14, 16, 15, 17], seed: 3, blister: 0.12 });
+    brickWall(im, { R: EA, tones: [0.9, 2, 3.1], MR: AS, m: 1.5, rows: 8, bw: [15, 16, 14, 16, 15, 17], seed: 3, blister: 0.5, lit: 1.3 });
+    // fused glaze runs: long dull violet-black seams of vitrified clinker lying along a course, lit on their upper edge
+    for (const [x, y, w] of [[6, 18, 22], [70, 34, 26], [30, 58, 18], [96, 82, 24], [10, 100, 20], [62, 114, 22]]) for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) P(im, x + i, y + j, idx(OB, [3, 2, 0.8][j] + (i > w - 4 ? 0.5 : 0)));
     for (const [x, y] of [[22, 6], [88, 40], [50, 78], [110, 100], [6, 108]]) soot(im, x, y, 22, 4, -0.9);
     return im;
   } },
   // 2. English bond: a course of stretchers, a course of headers; the headers are the burnt ends and sit a shade darker
-  { k: 'ci_clinker_english', title: 'Clinker brick in English bond, ash-grey joints', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, EA, 2);
-    brickWall(im, { R: EA, tones: [1.1, 1.8, 2.5], MR: AS, m: 1.6, rows: 8, bw: (k, q, r) => (r % 2 ? [8, 8] : [16, 16])[k % 2], off: (r) => (r % 2 ? 4 : 0) + (r % 4 > 1 ? 8 : 0), seed: 9, lit: 0.9,
-      shade: (x, y) => (Math.floor(y / 8) % 2 ? -0.4 : 0) });
+  { k: 'ci_clinker_english', title: 'Big clinker blocks in English bond, charcoal-black', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, BK, 2), rows = fit(S, [11, 11, 10], 5);
+    brickWall(im, { R: BK, tones: [1.2, 2, 2.9], MR: AS, m: 1.6, rows, bw: (k, q, r) => (r % 2 ? [12, 12] : [32, 24, 28])[k % (r % 2 ? 2 : 3)], off: (r) => (r % 2 ? 6 : 10 * (r % 4 > 1 ? 1 : 0)), seed: 9, lit: 1.2 });
     soot(im, 64, 20, 28, 5, -0.9); soot(im, 12, 84, 24, 4, -0.9);
     return im;
   } },
@@ -51,6 +52,10 @@ export const PART_A = [
         if (j === 0) v = t + 1.4; else if (j === h - 1) v = 0.6; else if (j === h - 2) v = t - 1;
         P(im, x, y + j, idx(IR, v)); }
       y += h; });
+    // plate seams: each plate is cast in lengths, the vertical butt seams at different places in each plate, a bolt row along every horizontal seam
+    let yy0 = 0; hs.forEach((h, r) => { for (const sx of [[12, 76], [44, 108], [28, 92]][r]) for (let j = 1; j < h - 1; j++) { P(im, sx, yy0 + j, idx(IR, 0.4)); P(im, sx + 1, yy0 + j, idx(IR, 3.4)); }
+      for (let x = 2; x < S; x += 8) if (x % 16 > 3) bolt2(im, x, yy0 + 3, IR, 4.2); yy0 += h; });
+    scorch(im, 34, 60, 22, 14, -1.4, true); scorch(im, 100, 14, 18, 12, -1.4); scorch(im, 6, 104, 20, 12, -1.4, true);
     for (const [x, yy] of [[20, 44], [70, 88], [100, 6], [4, 92]]) rust(im, x, yy, 14, 3);
     return im;
   } },
@@ -65,25 +70,27 @@ export const PART_A = [
       if (jy === 0) v = 3.8; else if (jy === 1) v = 3; else if (jy > 29) v -= 1.4;
       P(im, x, y, idx(IR, v));
     }
-    for (let sh = 0; sh < 4; sh++) for (const o of [10, 50, 90]) rust(im, (o + sh * 23) % 120, sh * 32 + 2, 12 + (sh % 3) * 3, 3);
+    for (let sh = 0; sh < 4; sh++) for (let x = 3; x < S; x += 16) bolt2(im, (x + sh * 8) % S, sh * 32 + 4, IR, 4.4);
+    for (let sh = 0; sh < 4; sh++) for (const o of [10, 50, 90]) rust(im, (o + sh * 23) % 120, sh * 32 + 6, 10 + (sh % 3) * 3, 3);
+    scorch(im, 20, 40, 24, 16, -1.4, true); scorch(im, 84, 92, 28, 14, -1.4); scorch(im, 100, 10, 16, 12, -1.2);
     return im;
   } },
   // 7. the springers of heat-cracked firebrick arches: a row of blind segmental arches in a clinker wall, voussoirs of smoked firebrick, a crack through each crown
-  { k: 'ci_arch_springers', title: 'Clinker wall with blind firebrick arches, heat-cracked', kind: 'wall', paint() {
+  { k: 'ci_arch_springers', title: 'Clinker wall with heat-cracked firebrick arches of unequal span', kind: 'wall', paint() {
     const S = 128, im = mkI(S, EA, 2);
-    brickWall(im, { R: EA, tones: [1.2, 1.9, 2.6], MR: AS, m: 1.6, rows: 8, bw: [16, 15, 16, 17], seed: 12 });
-    for (let row = 0; row < 2; row++) for (let a = 0; a < 4; a++) { const cx = a * 32 + 16 - (row ? 16 : 0) + 0.5, sy = row * 64 + 30, r0 = 10, r1 = 15;
-      for (let y = row * 64 + 8; y < row * 64 + 60; y++) for (let x = a * 32 + (row ? -16 : 0) + 2; x < a * 32 + (row ? -16 : 0) + 31; x++) {
+    brickWall(im, { R: EA, tones: [0.9, 2, 3.1], MR: AS, m: 1.5, rows: 8, bw: [16, 15, 16, 17], seed: 12, lit: 1.3 });
+    const rowsA = [[0, [[2, 20, 34], [30, 32, 44], [70, 24, 40], [100, 22, 28]]], [64, [[10, 28, 42], [46, 20, 30], [74, 34, 46], [114, 22, 34]]]];
+    for (const [ry, list] of rowsA) for (const [ax, aw, ah] of list) {
+      const r0 = aw / 2 - 3, r1 = r0 + 5, cx = ax + aw / 2 - 0.5 + 0, sy = ry + 8 + (ah - r1);
+      for (let y = sy - Math.ceil(r1) - 1; y < ry + 8 + ah; y++) for (let x = ax - 1; x < ax + aw + 1; x++) {
         const dx = x - cx, dy = y - sy;
-        if (dy < 0) { const d = Math.hypot(dx, dy * 1.0);
-          if (d > r1) continue;
-          if (d >= r0) { const ang = Math.atan2(dy, dx), seg = Math.floor(((ang + Math.PI) / Math.PI) * 6), edge = Math.abs(((ang + Math.PI) / Math.PI) * 6 - Math.round(((ang + Math.PI) / Math.PI) * 6)) < 0.11;
-            const t = edge ? 0.6 : 2 + (seg % 3) * 0.6 + (dx > 0 && d > r1 - 1.6 ? 0.8 : 0) - (d < r0 + 1.4 ? 0.6 : 0); P(im, x, y, idx(HL, t)); }
-          else P(im, x, y, idx(EA, 0.9 + (dx > 6 ? 0.5 : 0))); }
-        else { if (Math.abs(dx) <= r0) P(im, x, y, idx(EA, 0.9 + (dx > r0 - 3 ? 0.6 : 0))); else if (Math.abs(dx) <= r1 && dy < 12) P(im, x, y, idx(HL, (dy < 3 ? 2.6 : 2 + (dx > 0 ? 0.6 : 0)) - (Math.abs(dx) <= r0 + 1 ? 0.6 : 0))); }
+        if (dy < 0) { const d = Math.hypot(dx, dy); if (d > r1) continue;
+          if (d >= r0) { const ang = Math.atan2(dy, dx), u = ((ang + Math.PI) / Math.PI) * 7, seg = Math.floor(u), edge = Math.abs(u - Math.round(u)) < 0.1;
+            P(im, x, y, idx(HL, edge ? 0.6 : 2 + (seg % 3) * 0.7 + (dx > 0 && d > r1 - 1.6 ? 0.8 : 0) - (d < r0 + 1.4 ? 0.6 : 0))); }
+          else P(im, x, y, idx(EA, 0.8 + (dx > r0 - 4 ? 0.5 : 0))); }
+        else { if (Math.abs(dx) <= r0) P(im, x, y, idx(EA, 0.8 + (dx > r0 - 3 ? 0.6 : 0))); else if (Math.abs(dx) <= r1 && dy < 10) P(im, x, y, idx(HL, (dy < 3 ? 2.8 : 2.2 + (dx > 0 ? 0.6 : 0)) - (Math.abs(dx) <= r0 + 1 ? 0.6 : 0))); }
       }
-      // the crack: a stepped dark line through the crown, 1 px wide, 12 long, ending short of the springers
-      let cxx = Math.round(cx) + 1; for (let k = 0; k < 7; k++) { P(im, cxx, sy - 15 + k * 2, idx(OB, 0.8)); P(im, cxx, sy - 14 + k * 2, idx(OB, 0.8)); cxx += (k % 2 ? 1 : -1); } }
+      let cxx = Math.round(cx) + 1; for (let k = 0; k < 6; k++) { P(im, cxx, sy - Math.round(r1) + 1 + k * 2, idx(OB, 0.8)); P(im, cxx, sy - Math.round(r1) + 2 + k * 2, idx(OB, 0.8)); cxx += (k % 2 ? 1 : -1); } }
     return im;
   } },
   // 8. the breast of a smelter chimney seen flat: 64 wide stack faces, banded brick dark to lit across each (the roundness is the value, never a far side), an iron hoop every 32

@@ -8,12 +8,12 @@ const { K, W, strip, pwin, ember, glowMouth, smoke, stack, brick, door, win, eav
 // 17: tin-roof shanties stepped up a rubble hill: four terraces of rubble, plank and sheet-iron shanties on each with a low door (68) and a flat iron lean roof, stove pipes, ladders between
 export const shantyHill = strip(232, { top: 0.9, bot: 4.0, moon: [60, 44, 8], smoke: [[56, 18, 4]] }, { t: 0.4 }, (B, H) => { const yb = H - 2;
   const terr = [[0, 150, 0], [150, 270, 44], [270, 380, 84], [380, 450, 44], [450, 512, 0]];
-  for (const [xa, xb, ty] of terr) for (let x = xa; x < xb; x++) { const sl = Math.round(10 * Math.abs(Math.sin(x / 9)) * 0), top = yb - ty; for (let y = top; y < yb; y++) { const cell = hash(Math.floor(x / 6), Math.floor(y / 4), 4), d = y - top; B.px(x, y, d < 2 ? (x % 6 < 3 ? St[3] : Bk[4]) : cell > 0.92 ? at(Bk, 4) : at(Ea, 1.3 + Math.floor(cell * 3) * 0.6 + (d < 8 ? 0.6 : 0))); } }
+  for (const [xa, xb, ty] of terr) for (let x = xa; x < xb; x++) { const sl = Math.round(10 * Math.abs(Math.sin(x / 9)) * 0), top = yb - ty; for (let y = top; y < yb; y++) { const cell = hash(Math.floor(x / 6), Math.floor(y / 4), 4), d = y - top; B.px(x, y, d < 2 ? St[3] : at(Ea, 1.6 + (d < 8 ? 0.6 : 0) + (cell > 0.85 ? 0.6 : 0))); } }
   const shanty = (x0, w, ty, kd, sd) => { const yy = yb - ty, wh = 76; if (kd === 'plank') boards(B, x0, yy - wh, x0 + w, yy, { seed: sd }); else plate(B, x0, yy - wh, x0 + w, yy, { seed: sd });
     for (let x = x0 - 3; x < x0 + w + 3; x++) { for (let j = 0; j < 5; j++) B.px(x, yy - wh - 5 + j, j === 0 ? St[3] : j === 4 ? Dp[0] : at(Ir, 1.8 + (x > x0 + w ? 0.8 : 0))); }
-    K.door(B, x0 + (sd % 2 ? w - 30 : 30), yy, { kind: kd === 'plank' ? 'timber' : 'iron', h: 68, w: 38, j: 6 }); stack(B, x0 + (sd % 2 ? 14 : w - 14), yy - wh - 4, 9, 7, 26, { seed: sd }); if (w > 80) pwin(B, x0 + (sd % 2 ? 36 : w - 36), yy - 62, 20, 26, { kind: 'slit', lit: sd === 3, dim: 0.5 }); };
+    K.door(B, x0 + (sd % 2 ? w - 30 : 30), yy, { kind: kd === 'plank' ? 'timber' : 'iron', h: 68, w: 38, j: 6 }); if (sd === 3) pwin(B, x0 + 60, yy - 62, 20, 26, { kind: 'slit', lit: true, dim: 0.5 }); };
   shanty(10, 98, 0, 'plate', 1); shanty(160, 100, 44, 'plank', 2); shanty(284, 86, 84, 'plate', 3); shanty(392, 52, 44, 'plank', 4); shanty(458, 46, 0, 'plate', 5);
-  for (const [lx, ty] of [[118, 22], [372, 64], [440, 22]]) { for (const rx of [lx, lx + 11]) B.vline(rx, yb - ty - 46, yb - 2, at(Wd, 1.8)); for (let y = yb - ty - 42; y < yb - 4; y += 9) B.hline(lx, lx + 11, y, at(Wd, 2.2)); } ash(B, 0, W, yb + 2, 4, 5); });
+ ash(B, 0, W, yb + 2, 4, 5); });
 
 // 18: a far crag of the castle through smoke: a dark rock crag with a curtain wall, round and square towers and a gatehouse, two dim embers, banks of smoke across its flank
 export const castleCrag = strip(208, { top: 0.8, bot: 3.8, moon: [430, 44, 9], stars: 40, smoke: [[96, 20, 2]] }, { t: 0.0, rim: false }, (B, H, T) => { const yb = H;
@@ -27,10 +27,8 @@ export const castleCrag = strip(208, { top: 0.8, bot: 3.8, moon: [430, 44, 9], s
 
 // 19: cooled slag-glass cliffs: stepped cliffs of fused slag in violet-black with vertical flow runs, glassy sheen streaks on their right faces, a cold moon rim, a dark ravine
 export const glassCliffs = strip(232, { top: 0.9, bot: 4.0, moon: [130, 46, 9], smoke: [[72, 20, 5]] }, { t: 0.32 }, (B, H) => { const yb = H - 2;
-  const prof = (x) => { const q = x / W; return Math.round(96 + 60 * Math.pow(Math.max(0, Math.sin(q * Math.PI * 2 + 0.7)), 1.4) + 40 * Math.max(0, Math.sin(q * Math.PI * 4 + 2)) * 0.6); };
-  let x = 0; while (x < W) { const cw = 12 + Math.floor(hash(x, 1, 3) * 14), hh = Math.round(prof(x) / 12) * 12 + Math.round((hash(x, 2, 3) - 0.5) * 8), xe = Math.min(W, x + cw);
-    for (let xx = x; xx < xe; xx++) { const q = (xx - x) / cw, face = q > 0.7 ? 1.1 : q < 0.25 ? -0.8 : 0.1; for (let y = yb - hh; y < yb; y++) { const run = pn(xx, 4, 7 + x, y >> 4); let t = 1.4 + face + (run > 0.66 ? 0.6 : 0) + (y < yb - hh + 3 ? 1.1 : 0), c = at(Dp, t);
-        if (q > 0.7 && hash(x, y >> 4, 9) > 0.55 && (y % 16) < 6) c = at(St, 2.2 + (q > 0.85 ? 0.8 : 0)); B.px(xx, y, c); } } x = xe; }
+  const prof = (x) => { const q = x / W, rid = Math.abs(pn(x, 32, 7) - 0.5) * 2, jag = Math.abs(pn(x, 8, 5) - 0.5) * 2; return Math.round(100 + 50 * Math.max(0, Math.sin(q * Math.PI * 2 + 0.7)) + 26 * rid + 16 * jag); };
+  for (let x = 0; x < W; x++) { const hh = prof(x); for (let y = yb - hh; y < yb; y++) { const f = Math.floor((x + (yb - y) * 0.55) / 15), hv = hash(f, 3, 8), edge = (x + Math.round((yb - y) * 0.55)) % 15; let t = 1.2 + hv * 1.6 + (edge >= 13 ? 0.9 : edge === 0 ? -0.8 : 0) + (y < yb - hh + 3 ? 1 : 0); let c = at(Dp, t); if (edge >= 13 && hv > 0.4 && (yb - y) % 9 < 4) c = at(St, 2.4); B.px(x, y, c); } }
   K.door(B, 118, yb, { kind: 'iron', h: 70, w: 40, stoop: { h: 4, d: 10 } }); brick(B, 90, yb - 90, 146, yb - 70, { ref: yb, seed: 4 }); ash(B, 0, W, yb + 2, 6, 3); });
 
 // 20: a far Pennyless gate arch in a long wall: a clinker wall with a round-headed gate (62 wide, 84 to the crown) of voussoirs, a low sally-hole and its scratched mark, buttresses, a lamp

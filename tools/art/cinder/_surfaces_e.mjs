@@ -29,10 +29,10 @@ export const PART_E = [
   { k: 'ci_stair_ribbed_plate', title: 'Ribbed cast-iron stair plates', kind: 'stair', paint() {
     const im = mkI(64, IR, 1);
     steps((y0, n) => { for (let j = 0; j < 16; j++) for (let x = 0; x < 64; x++) { let t;
-      if (j < 6) { const xi = x % 4; t = 2 + (j === 0 ? 1.8 : j > 4 ? -1 : 0) + (xi === 0 ? 1 : xi === 1 ? 0.5 : xi === 3 ? -0.8 : 0); }
-      else if (j === 6) t = 0.4; else if (j === 15) t = 0.3; else { const xi = x % 16; t = 1.7 + (xi < 2 ? -1 : xi < 4 ? 1.3 : xi === 4 ? 0.4 : xi > 12 ? -0.5 : 0); }
+      if (j < 6) { const xi = x % 16; t = 2.2 + (j === 0 ? 1.8 : j > 4 ? -1 : 0) + (xi > 3 && xi < 6 && j > 0 && j < 5 ? 0.9 : 0); }
+      else if (j === 6) t = 0.4; else if (j === 15) t = 0.3; else { t = 1.9 + (j === 7 ? 0.8 : 0) + (x % 32 === 0 ? -1.2 : 0); }
       P(im, x, y0 + j, idx(IR, t)); }
-      for (const x of [4, 58]) bolt(im, x, y0 + 9, IR, 3.6); rust(im, (n * 17 + 12) % 50, y0 + 7, 5, 2); });
+      bolt(im, 6, y0 + 9, IR, 4); bolt(im, 56, y0 + 9, IR, 4); });
     return im;
   } },
   // 3. the coal-shed stair: oak treads burnt black on top, the wear showing pale oak in the middle where feet fall, boarded risers
@@ -58,11 +58,10 @@ export const PART_E = [
   { k: 'ci_stair_flue_rail', title: 'Brick steps behind a flue-pipe handrail', kind: 'stair', paint() {
     const im = mkI(64, EA, 2);
     steps((y0, n) => { brickStep(im, y0, n, { tone: 1.9 });
-      const yr = y0 - 10; // the rail run for this step, 10 over its tread, running on into the next tile
-      for (let u = 0; u < 4; u++) for (let x = 0; x < 64; x++) P(im, x, yr + u, idx(IR, [4.2, 3.2, 2, 0.8][u] + ((x % 32 > 13 && x % 32 < 17) ? 0.6 : 0)));
-      for (const x of [13, 45]) { rect(im, x, yr - 1, 5, 6, (i, j) => idx(IR, i === 4 ? 4.4 : i === 0 ? 1.4 : 3.2)); }
-      for (const x of [6, 38]) { for (let y = yr + 4; y < y0 + 2; y++) for (let i = 0; i < 3; i++) P(im, x + i, y, idx(IR, [2, 3.4, 4.2][i])); rect(im, x - 1, y0 + 2, 5, 2, (i, j) => idx(IR, j === 0 ? 4.2 : 1)); bolt(im, x, y0 + 2, IR, 5); }
-      rust(im, 8, y0 + 4, 3, 2); });
+      const yr = y0 - 11; // the pipe: 4 thick, 11 over its tread, on into the next tile; one stand-off post per step
+      for (let u = 0; u < 4; u++) for (let x = 0; x < 64; x++) P(im, x, yr + u, idx(IR, [4.2, 3.2, 2, 0.8][u]));
+      for (let y = yr + 4; y < y0 + 2; y++) for (let i = 0; i < 3; i++) P(im, 30 + i, y, idx(IR, [2, 3.4, 4.2][i]));
+      rect(im, 28, y0 + 2, 7, 2, (i, j) => idx(IR, j === 0 ? 4.2 : 1)); });
     return im;
   } },
   // 6. a steep iron ladder-stair, seen flat: two cheeks, flat treads 4 thick with a gap between, the dark of the well behind
