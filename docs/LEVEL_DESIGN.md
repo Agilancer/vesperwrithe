@@ -15,9 +15,6 @@ and three DS games) and of the platformer-design literature (sources at the foot
   under them: walked under, jumped through), galleries, terraces, a mason's scaffold, bell frames, and under every vault
   hatch a *vice* (the spiral stair of a turret in section: `vice()` in the cloister file). A climb of bare ledges is
   allowed once an area, as that room's whole idea (the Mason's Tower).
-* **An open stair is climbed by whoever walks into its foot.** Where a way runs past the foot (door to door along the
-  same floor), end the flight two rows up on a two-tile mounting step (a one-way ledge): he walks under it, and hops up
-  to climb.
 * **Safe pocket at every door**: nothing stands within 150 px of a doorway, and the first thing in a room can be read
   before it can hurt. Jumps are 3 to 4 tiles up, 6 across at most (the checker walks every room with a 4-tile jump);
   what is hard is what overlaps the jump, never the distance.
