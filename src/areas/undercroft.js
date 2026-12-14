@@ -5,16 +5,15 @@ import { TILE, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
 
-const STEP = 'sawhorse_planks', TREAD = 'slate_larder', LIP = 'gutter_grate';
+const TREAD = 'slate_larder', LIP = 'gutter_grate';
 const U = (K, floor = 'wine_flags', ceil = 'brick_barrel_vault') => K.skin('vault_herring', floor, ceil, 2, 0.34).fog().tone(0.72, ['#a98a62', '#8a6a4a', '#5c423e', '#30222a', '#1c1420']);
 const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
 const trap = (r, x0, kind = 'gutter_grate') => { r.pl[x0 + ',' + (r.h - 2)] = kind; };
-// An open flight that stops two rows short on a mounting step, so the way past its foot stays open (he hops up to climb).
-// upS: rising to the right from the floor under row y at column x, n rows; dnS: rising to the left, its head at (x, y).
-const upS = (K, x, y, n) => K.up(x + 2, y - 2, n - 2).plat(x, x + 1, y - 1, STEP);
-const dnS = (K, x, y, n) => K.down(x, y, n - 2).plat(x + n - 2, x + n - 1, y + n - 2, STEP);
+// An open flight: upS rises to the right from the floor under row y at column x, n rows; dnS rises to the left, its head at (x, y).
+const upS = (K, x, y, n) => K.up(x, y, n);
+const dnS = (K, x, y, n) => K.down(x, y, n);
 // the cellar's vice: a stone stair-well in section under a hatch, winders alternating round its newel
 function vice(K, hx, from) {
   K.wall('stair_cellar_stone', hx + 1, 2, hx + 6, from - 1, 0.7, 1).wall('vault_herring', hx, 2, hx, from - 1, 0.3, 1).wall('vault_herring', hx + 7, 2, hx + 7, from - 1, 0.3, 1).wall('vault_herring', hx + 3, 8, hx + 4, from - 1, 0.45, 1);
@@ -245,7 +244,7 @@ const DRESS = {
   relic: (K) => U(K, 'end_grain').wall('vault_herring').band('carved_tuns', 1, 38, 23, { dim: 0.42 }).prop('extras/pillar_barrels', 8, 23).prop('extras/pillar_barrels', 31, 23),
   secret: (K) => U(K, 'rut_earth').wall('vault_herring', 0, 0, 39, 24, 0.8).band('bottle_bins', 1, 38, 23, { dim: 0.55 }).prop('extras/web_ul', 3, 6).prop('burst_cask', 30, 23),
   vest: (K) => U(K).wall('vault_herring', 0, 0, K.W - 1, K.H - 1).band('bin_doors', 1, K.W - 2, 23, { dim: 0.45 }).prop('stave_barrel', 8, 23).prop('key_board', 20, 18).prop('cellar_torch', 30, 19).prop('cellar_torch', K.W - 30, 19),
-  boss: (K) => U(K, 'trap_planks', 'joist_hooks').wall('vault_herring', 0, 0, K.W - 1, K.H - 1, 0.8).band('smokehouse', 1, K.W - 2, K.H - 2, { dim: 0.45 }).platKind('hoist_sling')
+  boss: (K) => U(K, 'trap_planks', 'joist_hooks').wall('vault_herring', 0, 0, K.W - 1, K.H - 1, 0.8).band('smokehouse', 1, K.W - 2, K.H - 2, { dim: 0.45 }).platKind('stave_cradle')
     .prop('extras/pier_brick', 4, K.H - 2).prop('extras/pier_brick', K.W - 4, K.H - 2).prop('coal_brazier', 6, K.H - 2).prop('coal_brazier', K.W - 6, K.H - 2),
 };
 
@@ -254,6 +253,6 @@ export function buildUndercroft(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r);
   // the Butcher's own ground: one long meat-rail gallery a side, hung on chains, the middle of the larder left open
-  if (r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 7); r.plat(r.w - 21, r.w - 7, r.h - 7); }
+  if (r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); }
   if (DRESS[r.kind]) DRESS[r.kind](kit(r));
 }

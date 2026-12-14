@@ -39,3 +39,5 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
 - **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
   to do. `ambush`, `vigil`, `snuff`.
+- **Open stairs** (slope tiles with nothing built under them) are climbed by holding UP at the foot; he walks under
+  them otherwise. Never stop a flight short of its floor or stand a step at its foot.

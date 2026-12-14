@@ -127,7 +127,7 @@ function chestDrop(e) {
   drop('weapon', e.x, e.y - 16, { item, vx: 0, vy: -3.4 });
 }
 function updateProps() {
-  const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
+  const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = p.stairAt && p.onGround && !p.atk ? { x: p.x, y: p.y - 26, text: '↑ STAIRS' } : null;   // at the foot of an open flight
   for (const e of G.ents) {
     e.t++;
     if (e.type === 'candle' && !e.broken && ab && overlap(ab, [e.x - 6, e.y - 32, 12, 32])) {

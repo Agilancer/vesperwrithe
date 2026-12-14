@@ -33,7 +33,24 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   Leads' landings; the Garth's chest bough wants a limb under it; a bigger reward when a scenario repeats; the bone
   bowman's bow 4 to 6 px longer and clear of the ribs; the crow one step more rim. The Gardener's Store wants a loft.
   Nobody has played the area by hand: the scenarios' numbers (vigil 35 s, wave sizes, the Yew at 2.2x life) are untuned.
-* **Next, in order:** Undercroft, Chapel, Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
+* **The Undercroft** (`src/areas/undercroft.js`, 14 December): 19 rooms by hand, the rest re-skinned; no sky, far vaults
+  in parallax behind the Great Cellar. Scenarios: the Rat Run (three waves and the Rat King), the Great Cellar (vigil),
+  the Long Cellar (black tapers), the Buttery (ambush). The last font stands in the Butcher's Walk itself (the plan had
+  no cell for a save room beside it); the Butcher's arena has one chain-hung gallery a side. Both critics APPROVED in
+  round 2. Left for later: the turret winders read as drawer fronts and are one stamp in ten rooms; the shaft's cask ramp
+  is a bare brick wedge; the Coal Hole and the gaol passage are plain; the Long Cellar's floor is flat for 60 tiles;
+  switchback flights are nearly the area's only way up; the relic wants a plinth; back walls share the masonry's
+  herringbone. Rat, mold, dusk bat and slime were redrawn (the slime's last two fade frames have no highlight).
+* **Open stairs (all areas).** An open flight is climbed by holding UP at its foot (a prompt shows); otherwise he walks
+  on under it; stepping off a landing onto its head takes it down (`openStair`, `floorAt(.., noOpen)` in `src/world.js`,
+  the grounded branch of `src/player.js`). Stairs built solid underneath are walked as before. On a stair he and the
+  foes glide along the ramp and settle onto the tread when they stop.
+* **The plan is now the same on every engine.** `castle.js` shuffled its font, wayring and secret rooms with a
+  random-comparator sort, which node and each browser order differently: the checker had been walking a castle nobody
+  played. It is a seeded shuffle now, so **those small rooms moved** (old saves standing in one fall back to the room's
+  door). The checker also walks to every chest, relic and shrine of a designed room.
+* **Next, in order:** the Gallowswood pass and the foes' footing (owner's order of 14 December), then Chapel, Stacks
+  (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
 
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
