@@ -1,5 +1,5 @@
 // The Aqueduct's ledges, part A (10 standing, in cut stone): arch_ledge | spillway_lip | pier_cap | mooring_ring_ledge | mossy_corbel | keystone_bracket | weir_crest | lime_shelf | buttress_step | broken_haunch
-import { mk, slab, fillR, rc, gl, idx, hash, ST, DP, WT, IC, GR, WX, MB, IR, RU, TOPS, joint, wband, bolt, moss, drip, cylH } from './_plats_kit.mjs';
+import { mk, slab, fillR, rc, gl, idx, hash, ST, DP, WT, MS, IC, GR, WX, MB, IR, RU, TOPS, joint, wband, bolt, moss, drip, cylH } from './_plats_kit.mjs';
 const OL = ST[0];
 export function partA() {
   const K = [];
@@ -62,8 +62,9 @@ export function partA() {
   // 7. the crest of a weir: the water goes over the lip in two clean threads a tile, breaks to foam and runs on in bands
   K.push(mk('weir_crest', 'Weir crest, threads over the lip', 25, OL, (img, n, W, T) => {
     slab(img, n, [6, 5.4, 4.6, 3.4, 2.4], ST, joint);
-    T((x0, role, t) => { for (let y = 5; y < 25; y++) for (let x = 0; x < 16; x++) img.px(x0 + x, y, idx(ST, y > 19 ? 0.8 : 2 + ((y - 5) % 8 === 7 ? -0.8 : 0) + (x > 13 ? 0.4 : 0)));
-      for (const tx of [3, 10]) { for (let y = 5; y < 20; y++) { img.px(x0 + tx, y, y % 6 === 4 ? IC[2] : IC[4]); img.px(x0 + tx + 1, y, y % 6 === 1 ? MB[3] : IC[3]); } for (let i = -1; i < 4; i++) img.px(x0 + tx + i, 20, MB[5 - (i === 0 || i === 1 ? 0 : 1)]); }
+    T((x0, role, t) => { for (let y = 5; y < 25; y++) for (let x = 0; x < 16; x++) { const j = (y - 5) % 8, lx = (x + (((y - 5) / 8 | 0) + t) % 2 * 8) % 16; img.px(x0 + x, y, idx(ST, y > 19 ? 1 : j === 7 || lx === 15 ? 1 : 3 + (x > 13 ? 0.5 : 0))); }
+      for (let y = 5; y < 20; y++) { for (let i = 0; i < 4; i++) img.px(x0 + 6 + i, y, i === 0 ? MS[2] : i === 3 ? IC[3] : (y % 5 === 3 ? IC[3] : IC[4])); if (y % 5 === 3) img.px(x0 + 7, y, MB[4]); }
+      for (let i = 4; i < 12; i++) img.px(x0 + i, 20, MB[i % 5 === 0 ? 4 : 5]); for (let i = 3; i < 13; i += 4) img.px(x0 + i, 19, MB[5]);
       wband(img, x0, x0 + 16, 21, 4, t + 1); });
   }));
   // 8. a shelf of rock with a beard of lime: the flowstone hangs under the slab in a curtain with stalactites of every length

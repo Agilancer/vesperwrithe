@@ -1,2 +1,4 @@
-// The aqueduct library: the large group (see index.mjs). Skeleton only: no items built yet.
-export const ITEMS = [];
+// The Drowned Aqueduct's showpieces: 12 large set pieces. Parts _large_a..c.
+import { ITEMS as A } from './_large_a.mjs';
+import { ITEMS as B } from './_large_b.mjs';
+export const ITEMS = [...A, ...B];
