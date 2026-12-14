@@ -89,7 +89,7 @@ export const PART_A = [
     // [x, y, colour, size(1 small .. 3 big), runLen]
     const sp = [[40, 62, 0, 3, 30], [58, 70, 1, 2, 18], [76, 58, 2, 3, 34], [30, 84, 3, 2, 12], [64, 88, 0, 2, 10], [90, 80, 1, 3, 20], [48, 100, 2, 1, 0], [100, 96, 0, 1, 0], [20, 6, 1, 1, 8], [112, 14, 3, 2, 14], [70, 20, 0, 1, 0], [12, 50, 2, 1, 0]];
     sp.forEach(([x, y0, k, sz, len], n) => { const [R, t] = col[k]; const rr = 2 + sz * 1.6;
-      if (len) { drip(im, x + 1, y0, len, sz > 2 ? 4 : 3, R, t, { taper: true }); if (sz > 1) drip(im, x + 7, y0 + 2, Math.floor(len * 0.4), 2, R, t - 0.5, {}); }
+      if (len) { drip(im, x + 2, y0, len, 3, R, t, { taper: true }); if (sz > 1) drip(im, x + 8, y0 + 2, Math.floor(len * 0.4), 2, R, t - 0.5, {}); }
       blot(im, x + 3, y0, Math.round(rr * 1.4), Math.round(rr), n, (a, b, e, dx) => P(im, a, b, idx(R, t + (dx > 1 ? 1 : dx < -2 ? -1 : 0))), 0.2);
       for (let q = 0; q < sz + 1; q++) { const a = x + 3 + Math.round(Math.cos(q * 2.4 + n) * (rr * 2.2)), b = y0 + Math.round(Math.sin(q * 2.4 + n) * (rr * 1.6)); rect(im, a, b, 2, 2, idx(R, t - 0.5)); } });
     return im;
@@ -99,9 +99,9 @@ export const PART_A = [
     const S = 128, im = mkI(S, RG, 2), F = field(23, S, 4, 2);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = F(x, y); P(im, x, y, idx(RG, 2 + (f > 0.3 ? 0.6 : f < -0.4 ? -0.6 : 0))); }
     for (let k = 0; k < 6; k++) { const y = 12 + k * 21 + Math.floor(hash(k, 1, 2) * 6); for (let x = 0; x < S; x++) if (hash((x >> 4) + k * 9, k, 3) < 0.7) { P(im, x, y, idx(RG, 3)); P(im, x, y + 1, idx(RG, 1)); } }
-    [[16, 4, SL, 2, 8, 70], [50, 0, GN, 3, 6, 96], [84, 12, GV, 3.2, 7, 60], [112, 2, SL, 2, 5, 40], [34, 70, GN, 3, 5, 44]].forEach(([x, y0, R, t, w, len], n) => {
-      for (let j = 0; j < len; j++) { const sw = Math.round(Math.sin(j * 0.09 + n * 2) * 3); for (let i = -2; i < w + 3; i++) lift(im, x + i + sw, y0 + j, -1); }
-      for (let j = 0; j < len; j++) { const sw = Math.round(Math.sin(j * 0.09 + n * 2) * 3), ww = Math.round(w * (0.7 + 0.5 * Math.sin(j * 0.13 + n) * 0.5 + 0.3)); for (let i = 0; i < ww; i++) P(im, x + i + sw, y0 + j, idx(R, t + (i >= ww - 2 ? 1 : i === 0 ? -1 : 0) - (j > len - 6 ? 0.6 : 0))); }
+    [[16, 4, SL, 2, 5, 70], [50, 0, GN, 3, 4, 96], [84, 12, GV, 3.2, 5, 60], [112, 2, SL, 2, 4, 40], [34, 70, GN, 3, 4, 44]].forEach(([x, y0, R, t, w, len], n) => {
+      for (let j = 0; j < len; j++) { const sw = Math.round(Math.sin(j * 0.09 + n * 2) * 2); for (let i = -2; i < w + 3; i++) lift(im, x + i + sw, y0 + j, -1); }
+      for (let j = 0; j < len; j++) { const sw = Math.round(Math.sin(j * 0.09 + n * 2) * 2), ww = Math.round(w * (0.85 + 0.15 * Math.sin(j * 0.13 + n))); for (let i = 0; i < ww; i++) P(im, x + i + sw, y0 + j, idx(R, t + (i >= ww - 2 ? 1 : i === 0 ? -1 : 0) - (j > len - 6 ? 0.6 : 0))); }
       const sw = Math.round(Math.sin(len * 0.09 + n * 2) * 3); blot(im, x + sw + (w >> 1), y0 + len, (w >> 1) + 3, 4, n, (a, b, e, dx) => P(im, a, b, idx(R, t - 0.3 + (dx > 1 ? 1 : 0))), 0.2);
       blot(im, x + (w >> 1), y0 + 2, (w >> 1) + 5, 4, n + 3, (a, b, e, dx) => P(im, a, b, idx(R, t + (dx > 1 ? 1 : -0.3))), 0.2); });
     return im;
@@ -120,7 +120,7 @@ export const PART_A = [
   // 8. glass bricks: square blocks of bottle glass set in a lead came grid, bubbles and seed in the glass, a few amber and clouded ones, a cracked one
   { k: 'glass_brick_came', title: 'Square glass bricks in lead came', kind: 'wall', paint() {
     const S = 128, im = mkI(S, ST, 1), T = 16;
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const x0 = i * T + (j % 2) * 0, y0 = j * T, h = hash(i, j, 61), pal = h < 0.62 ? [GN, 2.2] : h < 0.84 ? [SL, 1.3] : h < 0.94 ? [VG, 1.6] : [DP, 3];
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const x0 = i * T + (j % 2) * 0, y0 = j * T, h = hash(i, j, 61), pal = h < 0.7 ? [GN, 2.2] : h < 0.79 ? [SL, 0.9] : h < 0.9 ? [VG, 1.6] : [DP, 3];
       for (let y = 2; y < T; y++) for (let x = 2; x < T; x++) { const l = ((x - 8) - (y - 8)) / 14; let t = pal[1] + (y === 2 ? 0.8 : 0) + (x === T - 1 ? 0.8 : 0) + (x === 2 || y === T - 1 ? -0.8 : 0) + (l > 0.2 ? 0.5 : -0.2) * (Math.abs(x - 8) < 5 && Math.abs(y - 8) < 5 ? 0.5 : 0.1) + (Math.floor((x + y) / 7) % 2 ? 0.3 : 0); P(im, x0 + x, y0 + y, idx(pal[0], t)); }
       for (let x = 0; x < T; x++) { P(im, x0 + x, y0, ST[4]); P(im, x0 + x, y0 + 1, ST[2]); } for (let y = 0; y < T; y++) { P(im, x0, y0 + y, ST[1]); P(im, x0 + 1, y0 + y, ST[3]); }
       const r = hash(i, j, 62); for (let b = 0; b < 3; b++) { const bx = x0 + 4 + Math.floor(hash(i, j, 70 + b) * 9), by = y0 + 4 + Math.floor(hash(i, j, 80 + b) * 9); P(im, bx, by, idx(pal[0], pal[1] + 1.8)); P(im, bx + 1, by, idx(pal[0], pal[1] + 0.8)); P(im, bx, by + 1, idx(pal[0], pal[1] - 0.8)); }

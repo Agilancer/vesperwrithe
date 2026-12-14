@@ -27,9 +27,9 @@ export const PART_B = [
     for (const [sx, sy, dx] of [[20, 0, 0.3], [88, 20, -0.4]]) { let x = sx, y = sy; for (let s = 0; s < 120; s++) { y += 1; x += dx + (hash(s, sx, 3) - 0.5) * 1.2; pts.push([wrap(x, S), wrap(y, S)]); P(im, x, y, ST[0]); } }
     const grid = new Map(); for (const [x, y] of pts) { const k = ((x >> 3) & 15) + 16 * ((y >> 3) & 15); (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); }
     const dist = (x, y) => { let m = 99; const gx = x >> 3, gy = y >> 3; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(((gx + a) & 15) + 16 * ((gy + b) & 15)); if (!l) continue; for (const [px, py] of l) { let dx = Math.abs(x - px), dy = Math.abs(y - py); if (dx > 64) dx = S - dx; if (dy > 64) dy = S - dy; const d = Math.hypot(dx, dy); if (d < m) m = d; } } return m; };
-    const h = (x, y) => 5.5 - dist(x, y) + F(x, y) * 2.2;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y); if (v > 1.2) { const up = h(x + 1, y - 1) - v, dn = h(x - 1, y + 1) - v; let t = 1.1 + Math.min(0.7, v * 0.12) + (up < -0.2 ? 0.7 : 0) + (dn < -0.2 ? -0.8 : 0); P(im, x, y, idx(SL, t)); } }
-    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) if (h(x, y) > 1.2 && h(x, y + 1) <= 1.2 && hash(x >> 1, y, 5) < 0.5) { P(im, x, y + 1, SL[2]); if (hash(x, y, 6) < 0.5) P(im, x, y + 2, SL[1]); }
+    const h = (x, y) => 3.6 - dist(x, y) + F(x, y) * 1.8;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y); if (v > 0.6) { const up = h(x + 1, y - 1) - v, dn = h(x - 1, y + 1) - v; let t = 0.7 + Math.min(0.5, v * 0.15) + (up < -0.2 ? 0.5 : 0) + (dn < -0.2 ? -0.6 : 0); P(im, x, y, idx(SL, t)); } }
+    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) if (h(x, y) > 0.6 && h(x, y + 1) <= 0.6 && hash(x >> 1, y, 5) < 0.5) { P(im, x, y + 1, SL[2]); if (hash(x, y, 6) < 0.5) P(im, x, y + 2, SL[1]); }
     return im;
   } },
   // 11. salt bloom: warm brick; the white gathers along the sills (the lower joints of a few courses) in long bands of changing height, and in two tall blooms low in the wall
@@ -133,7 +133,7 @@ export const PART_B = [
     bricks(im, { bh: 8, bond: 'stack', bw: 16, seed: 3, joint: [DT, 1], pick: (n, j, h) => (h < 0.5 ? [GM, 2.2] : [GM, 1.6]) });
     const wob = (y) => Math.round(Math.sin(y * 0.22) * 2);
     for (let y = 2; y < 50; y++) { const w = y < 8 ? 6 + y : y < 36 ? 14 - Math.floor((y - 8) / 6) : Math.max(3, 9 - Math.floor((y - 36) / 2)), cx = 30 + wob(y);
-      for (let i = -(w >> 1); i < (w >> 1); i++) { const e = i / (w / 2); P(im, cx + i, y, idx(GN, 1.2 + (e > 0.5 ? 1.6 : e > 0 ? 0.8 : e < -0.6 ? -0.8 : 0) + (hash(i, y >> 2, 4) < 0.1 ? 0.4 : 0))); }
+      for (let i = -(w >> 1); i < (w >> 1); i++) { const e = i / (w / 2); P(im, cx + i, y, idx(GN, 1.8 + (e > 0.5 ? 1.6 : e > 0 ? 0.8 : e < -0.6 ? -0.8 : 0) + (hash(i, y >> 2, 4) < 0.1 ? 0.4 : 0))); }
       for (let i = -(w >> 1) - 1; i <= (w >> 1); i += w) P(im, cx + i, y, DT[1]); }
     blot(im, 30, 51, 4, 3, 5, (x, y, e, dx) => P(im, x, y, idx(GN, 1.4 + (dx > 0 ? 1 : 0))), 0.1);
     for (const [sx, sy] of [[52, 6], [8, 30]]) for (let k = 0; k < 9; k++) { P(im, sx + (k >> 1), sy + k, GM[0]); P(im, sx + 1 + (k >> 1), sy + k, GM[3]); }

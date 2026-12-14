@@ -5,11 +5,11 @@ export const PART_A = [
   // 1. 256 tile: ashlar with the high-tide mark: a crisp lime line, weed and slime just under it, the dark wet fading out below
   { k: 'tide_ashlar', title: 'Tide-marked ashlar, lime line and weed below', kind: 'wall', paint() {
     const S = 256, TIDE = 70, F = field(11, S, 5, 4), mark = (x) => TIDE + Math.round(1.6 * Math.sin((x / S) * TAU * 3) + 0.6 * Math.sin((x / S) * TAU * 7 + 1));
-    const dOf = (x, y) => (((y - mark(x)) % S) + S) % S, edge = (x, y) => 92 + F(x, y) * 34;
-    const wetOf = (x, y) => { const d = dOf(x, y); return d < edge(x, y) - 14 ? 1 : d < edge(x, y) ? 0.5 : 0; };
+    const dOf = (x, y) => (((y - mark(x)) % S) + S) % S, edge = (x, y, b) => 64 + 8 * Math.floor(hash(b, 2, 2) * 7) + 4 * Math.sin((x / S) * TAU * 2);
+    const wetOf = (x, y, b = 0) => { const d = dOf(x, y); return d < edge(x, y, b) - 6 ? 1 : d < edge(x, y, b) ? 0.5 : 0; };
     const im = mkI(S, ST, 4);
-    const m = ashlar(im, { seed: 3, bh: 8, lo: 22, hi: 40, base: 4.3, fx: (x, y, t) => t - 1.9 * wetOf(x, y) - (dOf(x, y) > S - 4 ? 0.7 : 0) });
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, d = dOf(x, y), w = wetOf(x, y);
+    const m = ashlar(im, { seed: 3, bh: 8, lo: 22, hi: 40, base: 4.3, fx: (x, y, t, b) => t - 1.9 * wetOf(x, y, b) - (dOf(x, y) > S - 4 ? 0.7 : 0) });
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, d = dOf(x, y), w = d < 70 ? 1 : 0;
       if (m.B[i] < 0) { if (w) lift(im, x, y, -1); if (d === S - 1 || d === S - 2) lift(im, x, y, -1); }
       if (d === 0 && m.B[i] >= 0) P(im, x, y, WX[1]); else if (d === 1 && m.B[i] >= 0) P(im, x, y, WX[0]); else if (d === 0 || d === 1) P(im, x, y, WX[0]);
       // slime and weed on the top faces just under the mark
@@ -63,8 +63,6 @@ export const PART_A = [
       let b = 0; while (b < edges.length - 1 && vv >= edges[b + 1]) b++; const f = vv - edges[b], h = edges[b + 1] - edges[b], [R, t] = SEQ[b % SEQ.length];
       P(im, x, y, idx(R, t + (f < 1 ? 1 : f >= h - 1 ? -1.6 : f >= h - 2 ? -0.6 : 0) + (F2(x, y) > 0.5 ? 0.4 : 0)));
     }
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (F(x, y + 40) > 0.62 && F2(x, y) < 0.35) { const j = Math.floor(y / 8), ly = y % 8, lx = (x + (j % 2) * 12) % 24;
-      P(im, x, y, ly === 7 || lx === 23 ? ST[1] : idx(ST, 3.4 + (ly === 0 ? 1 : 0) + (lx === 22 ? 0.6 : 0))); } }
     for (let k = 0; k < 9; k++) { const cx = Math.floor(hash(k, 1, 4) * S), cy = Math.floor(hash(k, 2, 4) * S), w = 4 + Math.floor(hash(k, 3, 4) * 3);
       rect(im, cx, cy, w, 2, ST[2]); rect(im, cx + 1, cy + 2, w - 1, 1, ST[1]); rect(im, cx + 1, cy + 3, w, 1, WX[2]); P(im, cx + w, cy + 2, WX[2]); }
     for (let k = 0; k < 8; k++) { const x = Math.floor(hash(k, 5, 4) * S), y = Math.floor(hash(k, 6, 4) * S), L = 4 + Math.floor(hash(k, 7, 4) * 4);
@@ -84,9 +82,9 @@ export const PART_A = [
   { k: 'weep_streaks', title: 'Weep lines running down from the joints', kind: 'wall', paint() {
     const S = 128, im = mkI(S, ST, 4); ashlar(im, { seed: 13, bh: 8, lo: 18, hi: 30, base: 4.4 });
     [8, 27, 41, 58, 70, 88, 99, 114, 20, 50, 79, 106].forEach((x0, k) => { const y0 = 8 * Math.floor(hash(k, 1, 6) * 16) + 7, L = 28 + Math.floor(hash(k, 2, 6) * 44), wd = 3 + (k % 3 === 0 ? 1 : 0);
-      for (let j = 2; j < L; j++) { const d = j < 14 ? -2 : j < L * 0.7 ? -2 : -1; for (let i = 0; i < wd; i++) { lift(im, x0 + i, y0 + j, d); if (j < 10 && i > 0) lift(im, x0 + i, y0 + j, -1); } lift(im, x0 + wd, y0 + j, j > 3 ? 1 : 0); }
-      rect(im, x0 - 1, y0, wd + 2, 3, (i, j) => (j === 0 ? WX[2] : j === 1 ? WX[1] : WX[0]));
-      for (let i = 0; i < wd + 2; i++) for (let j = 0; j < 3; j++) P(im, x0 - 1 + i, y0 + L + j, idx(GR, 2.4 + (j === 0 ? 1 : j === 2 ? -1 : 0) + (i > 2 ? 0.5 : 0))); });
+      for (let j = 1; j < L; j++) { const w2 = j > L - 10 ? Math.max(1, wd - Math.floor((j - (L - 10)) / 4)) : wd; for (let i = 0; i < w2; i++) lift(im, x0 + i, y0 + j, j < 3 ? -1 : -2); }
+      if (k % 3 !== 1) rect(im, x0 - 1, y0 - 1, wd + 2, 2, (i, j) => (j === 0 ? WX[2] : WX[0]));
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) P(im, x0 - 1 + i, y0 + L + j, idx(GR, 2.6 + (j === 0 ? 1 : -0.4) + (i > 1 ? 0.5 : 0))); });
     return im;
   } },
   // 6. 64 tile: sluice planking gone black in the wet: four broad vertical oak boards, two iron-strapped wales, rust and weed run from the bolts
@@ -94,7 +92,7 @@ export const PART_A = [
     const S = 64, im = mkI(S, BK, 1);
     for (let k = 0; k < 4; k++) { const x0 = k * 16, w = 16, bt = 1.2 + (k % 2 ? 0.5 : 0);
       for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) { let t = bt + (i === 0 ? -1.4 : i === 1 ? -0.4 : i === w - 2 ? 0.9 : i === w - 1 ? -1.6 : 0.1); const gr = hash(k, (y + (i >> 2) * 11) >> 3, 4); if (i >= 3 && i <= 12 && gr < 0.22 && y % 8 < 6) t -= 0.7; if ((i === 5 || i === 10) && gr > 0.5 && y % 16 < 9) t += 0.5; P(im, x0 + i, y, idx(WD, t)); }
-      for (let q = 0; q < 2; q++) { const y = Math.floor(hash(k, q + 20, 3) * 50), x = x0 + 4 + q * 5; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) P(im, x + i, y + j, idx(WD, j === 1 ? 0.2 : 0.8 + (i === 1 ? 0.3 : 0))); } }
+    }
     for (const y0 of [8, 40]) { rect(im, 0, y0, S, 12, (i, j) => idx(IR, j === 0 ? 3.4 : j === 11 ? 0.4 : j > 8 ? 1 : 2));
       for (let x = 4; x < S; x += 8) { rect(im, x, y0 + 4, 3, 3, (i, j) => (j === 0 && i < 2 ? IR[5] : j === 2 || i === 0 ? IR[1] : IR[3]));
         for (let j = 0; j < 6 + (x % 3) * 2; j++) { P(im, x + 1, y0 + 12 + j, RU[j < 3 ? 2 : 1]); if (j > 1) P(im, x + 2, y0 + 12 + j, RU[0]); } } }
@@ -108,7 +106,7 @@ export const PART_A = [
     for (const [y0, h, ws] of rows) { let x0 = Math.floor(hash(y0, 1, 7) * 20);
       for (const w of ws) { const id = hash(x0, y0, 5);
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i, y = y0 + j; let R = IR, t = 2.5 + (id < 0.3 ? -0.5 : id > 0.7 ? 0.4 : 0);
-          const f = F(x, y) + (j > h - 7 ? 0.32 : 0) + (i < 3 || i > w - 4 ? 0.1 : 0); if (f > 0.44) { R = RU; t = f > 0.6 ? 2 : 1.2; } else if (f > 0.32) { R = RU; t = 0.4; }
+          const dep = 2 + Math.floor(hash(x >> 2, y0, 6) * 6), f = (j >= h - dep ? 1 : 0) + (i < 2 + Math.floor(hash(y >> 2, x0, 7) * 3) ? 0.6 : 0) + (F(x, y) > 0.55 ? 1 : 0); if (f >= 1) { R = RU; t = j >= h - dep + 2 || F(x, y) > 0.55 ? 1.6 : 1; } else if (f > 0.5) { R = RU; t = 0.5; }
           if (j === 0) t += R === IR ? 1.1 : 0.8; else if (j === h - 1) t = 0.4; else if (j === h - 2) t -= 0.7; if (i === w - 1) t = R === IR ? 0.7 : 0.4; else if (i === w - 2) t += 0.5; else if (i === 0) t -= 0.4; P(im, x, y, idx(R, t)); }
         for (const yy of [y0 + 4, y0 + h - 6]) for (let x = x0 + 4; x < x0 + w - 3; x += 8) { P(im, x, yy, IR[5]); P(im, x + 1, yy, IR[4]); P(im, x, yy + 1, IR[2]); P(im, x + 1, yy + 1, IR[1]);
           if (hash(x, yy, 9) < 0.6) { const L = 4 + Math.floor(hash(x, yy, 10) * 9); for (let q = 0; q < L; q++) { P(im, x, yy + 2 + q, RU[q < 4 ? 1.4 : 1]); P(im, x + 1, yy + 2 + q, RU[0]); } } }
@@ -119,9 +117,10 @@ export const PART_A = [
   { k: 'barnacle_stone', title: 'Barnacle colonies and mussel beds on wet stone', kind: 'wall', paint() {
     const S = 64, im = mkI(S, ST, 3), F = field(81, S, 4, 3);
     ashlar(im, { seed: 5, bh: 16, lo: 22, hi: 40, base: 3, fx: (x, y, t) => t - 0.2 + F(x, y) * 0.3 });
-    const cone = (x, y) => { P(im, x + 1, y, MB[5]); P(im, x + 2, y, MB[6]); for (let i = 0; i < 4; i++) P(im, x + i, y + 1, i === 3 ? MB[6] : i === 0 ? MB[3] : MB[5]); for (let i = 0; i < 4; i++) P(im, x + i, y + 2, i === 3 ? ST[1] : ST[0]); };
-    for (const [cx, cy] of [[4, 6], [34, 3], [44, 36], [10, 40], [24, 26]]) for (let r = 0; r < 3; r++) for (let q = 0; q < 5 - (r % 2); q++) { if ((q + r * 3 + cx) % 7 === 0) continue; cone(cx + q * 5 + (r % 2) * 2 + (hash(q, r, cx) < 0.5 ? 1 : 0), cy + r * 3); }
-    for (const [mx, my] of [[44, 6], [4, 22], [32, 52]]) for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) { const x = mx + q * 7 + (r % 2) * 3, y = my + r * 4; rect(im, x, y, 7, 4, (i, j) => { const e = (i === 0 || i === 6) && (j === 0 || j === 3); if (e) return idx(ST, 3); return j === 0 ? DP[4] : j === 1 ? (i > 3 ? DP[3] : DP[2]) : j === 2 ? DP[1] : ST[0]; }); }
+    const cone = (x, y) => { const rows = [[1, 3, [5, 6, 6]], [0, 5, [3, 5, 5, 6, 6]], [0, 5, [3, 4, 5, 5, 6]], [0, 5, [0, 0, 0, 0, 1]]];
+      rows.forEach(([o, n, ts], j) => { for (let i = 0; i < n; i++) P(im, x + o + i, y + j, j === 3 ? ST[ts[i]] : MB[ts[i]]); }); };
+    for (const [cx, cy] of [[3, 3], [36, 14], [14, 38], [44, 46]]) for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) { if ((q * 3 + r * 5 + cx) % 11 === 0) continue; cone(cx + q * 5 + (r % 2) * 3 + (hash(q, r, cx) < 0.4 ? 1 : 0), cy + r * 3); }
+    for (const [mx, my] of [[40, 2], [2, 28], [30, 58]]) for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) { const x = mx + q * 7 + (r % 2) * 3, y = my + r * 4; rect(im, x, y, 7, 4, (i, j) => { const e = (i === 0 || i === 6) && (j === 0 || j === 3); if (e) return idx(ST, 3); return j === 0 ? DP[4] : j === 1 ? (i > 3 ? DP[3] : DP[2]) : j === 2 ? DP[1] : ST[0]; }); }
     return im;
   } },
 ];

@@ -37,7 +37,7 @@ export function moss(T, x0, y0, x1, y1, o = {}) {
   T.map(x0, y0, x1, y1, (c, x, y) => { const si = St.indexOf(c); if (si < (o.min ?? 3)) return c; const v = vn(x, y, s, sd) + (o.bias ? o.bias(x, y) : 0); if (v < th) return c; return at(Gr, 1.4 + (v - th) * 7 + (hash(x >> 1, y >> 1, sd) < 0.3 ? 0.8 : 0)); }); }
 // lime and salt crust: pale clusters
 export function lime(T, x0, y0, x1, y1, o = {}) {
-  const th = o.th ?? 0.66, s = o.s ?? 8, sd = o.seed ?? 21;
+  const th = Math.max(o.th ?? 0.8, 0.78), s = o.s ?? 8, sd = o.seed ?? 21;
   T.map(x0, y0, x1, y1, (c, x, y) => { const si = St.indexOf(c); if (si < (o.min ?? 3)) return c; const v = vn(x, y, s, sd); if (v < th) return c; return at(Wx, (v - th) * 8 + (hash(x >> 1, y >> 1, sd) < 0.3 ? 0.7 : 0)); }); }
 // a weep line: a wet streak that runs down a wall, broken into runs
 export function weep(T, x, y0, y1, o = {}) {

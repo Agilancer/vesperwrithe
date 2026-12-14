@@ -60,10 +60,11 @@ export function ringF(img, cx, cy0, r, R = I, b = 3, t = 1) { for (let y = Math.
 export const rivets = (img, pts, R = I) => { for (const [x, y] of pts) { img.px(x, y, R[5]); img.px(x + 1, y + 1, R[1]); } };
 // a blade of reed or sedge: tapers from 2 px to 1, curves over by `lean`
 export function blade(img, x, yb, h, lean = 0, b = 3, R = GR) { for (let j = 0; j < h; j++) { const t = j / h, xo = Math.round(lean * t * t), y = yb - 1 - j; if (t < 0.55) img.px(x + xo - 1, y, R[Math.max(0, b - 1)]); img.px(x + xo, y, R[b + (t > 0.7 ? 1 : 0)]); if (t < 0.3) img.px(x + xo + 1, y, R[b + 1]); } }
-// rust: a patch of two or three tones on iron, clustered (a streak, not noise)
-export function rust(img, x, y, w, h, seed = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!img.a(x + i, y + j)) continue; const e = Math.abs(i - w / 2) / (w / 2) + Math.abs(j - h / 2) / (h / 2); if (e > 1.15 + hash(i, j, seed) * 0.2) continue; img.px(x + i, y + j, RS[e < 0.55 ? 3 : e < 0.9 ? 2 : 1]); } }
-// lime crust on a downward / lit face: marble light end
-export function lime(img, x0, x1, y0, y1, seed = 1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (!img.a(x, y)) continue; const n = hash(x >> 1, y >> 1, seed); if (n > 0.55) img.px(x, y, n > 0.82 ? MB[6] : MB[5]); } }
+// rust: weeping streaks down iron (a few columns of runs, darker at the foot), never a round blot
+export function rust(img, x, y, w, h, seed = 1) { for (let i = 0; i < w; i++) { if (hash(i >> 1, seed, 3) > 0.62) continue; const len = Math.max(2, Math.floor(h * (0.35 + hash(i, seed, 4) * 0.65)));
+  for (let j = 0; j < len; j++) if (img.a(x + i, y + j)) img.px(x + i, y + j, j < 2 ? RS[2] : RS[1]); } }
+// lime crust: short ledges of pale crust on a face, in rows three apart (never speckle)
+export function lime(img, x0, x1, y0, y1, seed = 1) { for (let y = y0; y <= y1; y += 3) { let x = x0 + Math.floor(hash(y, seed, 1) * 4); while (x < x1) { const len = 3 + Math.floor(hash(x, y, seed) * 3); if (hash(x, y, seed + 2) > 0.4) for (let i = 0; i < len; i++) if (img.a(x + i, y) && x + i <= x1) img.px(x + i, y, MB[i === len - 1 ? 4 : 5]); x += len + 2 + Math.floor(hash(x, y, 9) * 5); } } }
 // a rope coil run: rope along a polyline, two tones, lit on top
 export const rope = (img, x0, y0, x1, y1, R = RG, b = 2, sag = 0) => cord(img, x0, y0, x1, y1, R, b, sag);
 export function iw(img, x, y, c) { img.px(x, y, c); }
