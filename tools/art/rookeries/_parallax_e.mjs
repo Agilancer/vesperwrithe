@@ -17,12 +17,17 @@ const pots = (S, cx, y, n, v = 1) => { for (let i = 0; i < n; i++) { const x = c
 const stack = (S, cx, y, w, h, n, v = 1) => { S.rect(cx - w / 2, y - h, cx + w / 2, y, v); S.rect(cx - w / 2 - 1, y - h - 2, cx + w / 2 + 1, y - h, v); pots(S, cx, y - h - 2, n, v); };
 // a house mass with a flat, shed or gable top; windows are cut as value 3 (darker) panes
 const blk = (S, x0, w, top, yb, roof, rise, v, o = {}) => { S.house(x0, x0 + w, yb, top, roof, rise, v); for (let i = 0; i < (o.win ?? 0); i++) S.rect(x0 + 8 + i * 22, top + 12, x0 + 18 + i * 22, top + 26, v === 2 ? 1 : 3); };
-const lights = (S, list) => { for (const [x, y, w, h] of list) slit(S, x, y, w ?? 4, h ?? 6); };
+// a lit pane or a dark window ATTACHED to a wall: find the top of the mass at x and set it 12 below, only if the wall is there
+const topAt = (S, x) => { for (let y = 0; y < S.h; y++) if (S.get(x, y)) return y; return -1; };
+const lights = (S, list) => { for (const [x, , w, h] of list) { const t = topAt(S, x); if (t < 0) continue; const y = t + 12, ww = w ?? 4, hh = h ?? 6; if (S.get(x, y) && S.get(x + ww, y + hh) && S.get(x, y + hh) && S.get(x + ww, y)) slit(S, x, y, ww, hh); } };
+const win3 = (S, x, w = 6, h = 9) => { const t = topAt(S, x); if (t < 0) return; const y = t + 12; if (S.get(x, y) && S.get(x + w, y + h)) S.rect(x, y, x + w, y + h, 3); };
+// a wharf crane: mast, jib on a stay, hoist line and hook block
+const crane = (S, x, yb, h, dir = 1) => { S.seg(x, yb - h, x, yb, 4, 1); S.seg(x - 5 * dir, yb - h + 8, x + 44 * dir, yb - h - 12, 2, 1); S.seg(x, yb - h - 4, x + 44 * dir, yb - h - 12, 1, 1); S.seg(x - 1, yb - h + 2, x + 30 * dir, yb - h - 8, 1, 1); S.seg(x + 40 * dir, yb - h - 10, x + 40 * dir, yb - h + 26, 1, 1); S.rect(x + 37 * dir - 2, yb - h + 26, x + 37 * dir + 5, yb - h + 33, 1); };
 
 export const silSkyline = silStrip(176, (S, T, H) => { const yb = H;
   let x = -10, k = 0; while (x < W - 10) { const w = 30 + Math.floor(hash(k, 1, 2) * 50), top = yb - (70 + Math.floor(hash(k, 2, 2) * 50)), r = ['flat', 'shed', 'gable', 'shedR', 'eave'][k % 5]; blk(S, x, w, top, yb, r, 8 + k % 4 * 3, 2); if (k % 2 === 0) stack(S, x + 8 + (k % 3) * 6, top, 10, 8 + k % 3 * 6, 2 + k % 4, 2); x += w - 2 - (k % 3); k++; }
   x = 0; k = 0; while (x < W) { const w = 40 + Math.floor(hash(k, 3, 3) * 60), top = yb - (30 + Math.floor(hash(k, 4, 3) * 50)), r = ['flat', 'gable', 'shed', 'eave'][k % 4]; blk(S, x, w, top, yb, r, 10 + (k % 3) * 4, 1); if (k % 3 !== 1) stack(S, x + w - 12 - (k % 2) * 8, top, 12, 10 + (k % 4) * 5, 3 + (k % 4), 1); x += w; k++; }
-  for (const [px, py] of [[44, 96], [208, 100], [350, 92], [470, 104]]) S.rect(px, py, px + 6, py + 8, 3); lights(S, [[44, 96, 5, 7], [350, 92, 5, 7]]); });
+  for (const x of [44, 100, 150, 208, 260, 310, 350, 410, 470]) win3(S, x); crane(S, 120, yb - 56, 40, 1); crane(S, 400, yb - 50, 44, -1); lights(S, [[48, 0], [214, 0], [356, 0], [474, 0]]); });
 
 export const silShacks = silStrip(176, (S, T, H) => { const yb = H;
   for (let x = 0; x < W; x += 6) S.rect(x, yb - 40 - Math.round(pn(x, 64, 3) * 18), x + 6, yb, 2); // the ridge of roofs under the shacks
@@ -31,13 +36,13 @@ export const silShacks = silStrip(176, (S, T, H) => { const yb = H;
     if (k % 2 === 0) S.rect(x + w - 10, base - h - 18, x + w - 6, base - h, 1); S.rect(x + 8, base - 24, x + 16, base, 3); if (k % 3 === 1) S.rect(x + w - 16, base - 22, x + w - 8, base - 12, 3);
     if (k % 2 === 1) { S.seg(x - 8, base, x - 8, base - h - 16, 2, 1); S.seg(x - 12, base - h - 16, x - 4, base - h - 16, 2, 1); } x += w + 8 + (k * 5) % 14; k++; }
   for (let xx = 0; xx < W; xx += 96) { S.rect(xx + 40, yb - 52 - Math.round(pn(xx + 40, 64, 3) * 18), xx + 78, yb - 50 - Math.round(pn(xx + 40, 64, 3) * 18), 1); }
-  lights(S, [[30, yb - 70, 5, 7], [190, yb - 74, 5, 7], [330, yb - 66, 5, 7], [440, yb - 72, 5, 7]]); });
+  lights(S, [[44, 0], [168, 0], [300, 0], [420, 0]]); for (let x = 20; x < W; x += 110) stack(S, x, yb - 48 - Math.round(pn(x, 64, 3) * 18) + 2, 10, 16 + (x % 3) * 6, 2 + (x % 3), 2); });
 
 export const silRopebridges = silStrip(192, (S, T, H) => { const yb = H;
   for (const [x0, w, h, r] of [[0, 56, 96, 'flat'], [86, 50, 120, 'shed'], [170, 66, 100, 'flat'], [262, 48, 130, 'gable'], [344, 64, 92, 'shedR'], [440, 72, 112, 'flat']]) blk(S, x0, w, yb - h, yb, r, 10, 1, { win: 2 });
   const bridge = (xa, ya, xb, yb2, sag) => { S.cat(xa, ya, xb, yb2, sag, 2, 3); S.cat(xa, ya - 26, xb, yb2 - 26, sag * 0.7, 1, 3); for (let i = 1; i < 12; i++) { const t = i / 12, x = xa + (xb - xa) * t, yd = ya + (yb2 - ya) * t + 4 * sag * t * (1 - t), yr = ya - 26 + (yb2 - ya) * t + 4 * sag * 0.7 * t * (1 - t); S.seg(x, yd, x, yr, 1, 3); } S.seg(xa, ya - 40, xa, ya + 6, 3, 3); S.seg(xb, yb2 - 40, xb, yb2 + 6, 3, 3); };
   bridge(56, yb - 96, 86, yb - 100, 2); bridge(136, yb - 112, 170, yb - 96, 4); bridge(236, yb - 94, 262, yb - 112, 3); bridge(310, yb - 120, 344, yb - 90, 5); bridge(408, yb - 88, 440, yb - 106, 3); bridge(500, yb - 100, 552, yb - 96, 4);
-  lights(S, [[100, yb - 150, 4, 6], [284, yb - 84, 4, 6]]); });
+  lights(S, [[24, 0], [100, 0], [190, 0], [284, 0], [372, 0]]); stack(S, 24, yb - 96, 12, 18, 3, 1); stack(S, 202, yb - 100, 12, 14, 2, 1); crane(S, 470, yb - 112, 50, -1); });
 
 export const silWashing = silStrip(176, (S, T, H) => { const yb = H;
   for (const [x0, w, h, r] of [[0, 70, 60, 'flat'], [74, 60, 86, 'shed'], [150, 92, 64, 'gable'], [258, 54, 92, 'flat'], [330, 70, 70, 'shedR'], [420, 92, 80, 'eave']]) blk(S, x0, w, yb - h, yb, r, 12, 2);
@@ -54,19 +59,19 @@ export const silLofts = silStrip(224, (S, T, H) => { const yb = H;
   tower(40, 70, 150, 1); tower(330, 56, 120, 1); // landing ledges stick out under each row of holes
   for (const [x0, w, y] of [[40, 70, yb - 150 + 28], [40, 70, yb - 150 + 44], [330, 56, yb - 120 + 28]]) for (let i = 0; i < 3; i++) bird(S, x0 - 2 + i * 22 + 4, y, i % 2 ? -1 : 1);
   for (const [x0, w, h] of [[130, 60, 78], [214, 74, 96], [400, 80, 84], [468, 40, 70]]) { S.rect(x0, yb - h, x0 + w, yb, 1); S.rect(x0 - 3, yb - h - 3, x0 + w + 3, yb - h, 1); for (let c = 0; c < Math.floor(w / 12); c++) S.rect(x0 + 6 + c * 12, yb - h + 8, x0 + 10 + c * 12, yb - h + 13, 0); }
-  stack(S, 156, yb - 78, 12, 18, 3, 1); stack(S, 440, yb - 84, 12, 14, 2, 1); });
+  stack(S, 156, yb - 78, 12, 18, 3, 1); stack(S, 440, yb - 84, 12, 14, 2, 1); crane(S, 20, yb - 36, 60, 1); lights(S, [[150, 0], [226, 0], [410, 0]]); });
 
 export const silCisterns = silStrip(208, (S, T, H) => { const yb = H;
   for (const [x0, w, h, r] of [[0, 64, 72, 'flat'], [70, 54, 96, 'shed'], [150, 72, 80, 'flat'], [236, 56, 104, 'gable'], [300, 62, 70, 'flat'], [370, 70, 92, 'shedR'], [450, 62, 76, 'flat']]) blk(S, x0, w, yb - h, yb, r, 8, 2);
   const tank = (cx, top, w, h, lg) => { for (const dx of [-w / 2 + 3, w / 2 - 3]) S.seg(cx + dx, top + h, cx + dx, top + h + lg, 3, 1); S.seg(cx - w / 2 + 3, top + h + lg - 4, cx + w / 2 - 3, top + h + 6, 2, 1); S.seg(cx + w / 2 - 3, top + h + lg - 4, cx - w / 2 + 3, top + h + 6, 2, 1); S.rect(cx - w / 2, top, cx + w / 2, top + h, 1); S.rect(cx - w / 2 - 1, top - 3, cx + w / 2 + 1, top, 1); for (const q of [0.25, 0.7]) S.rect(cx - w / 2 - 1, top + h * q, cx + w / 2 + 1, top + h * q + 2, 3); S.seg(cx + w / 2 + 1, top + h - 4, cx + w / 2 + 14, top + h + 14, 2, 1); S.seg(cx + w / 2 + 14, top + h + 14, cx + w / 2 + 14, top + h + lg, 2, 1); S.seg(cx - w / 2 - 4, top + h + lg, cx - w / 2 - 4, top - 4, 1, 3); for (let y = top + 6; y < top + h + lg - 4; y += 8) S.rect(cx - w / 2 - 6, y, cx - w / 2 - 1, y + 1, 3); };
-  tank(100, yb - 96 - 78 - 40, 64, 44, 44); tank(268, yb - 104 - 70, 52, 38, 36); tank(404, yb - 92 - 80 - 8, 72, 50, 40); tank(32, yb - 72 - 52 - 20, 36, 28, 26); });
+  tank(100, yb - 96 - 78 - 40, 64, 44, 44); tank(268, yb - 104 - 70, 52, 38, 36); tank(404, yb - 92 - 80 - 8, 72, 50, 40); tank(32, yb - 72 - 52 - 20, 36, 28, 26); stack(S, 180, yb - 80, 12, 30, 3, 2); stack(S, 330, yb - 70, 12, 22, 2, 2); lights(S, [[30, 0], [160, 0], [250, 0], [320, 0], [470, 0]]); });
 
 export const silWalkways = silStrip(176, (S, T, H) => { const yb = H;
   for (const [x0, w, h, r] of [[0, 70, 70, 'flat'], [70, 58, 104, 'flat'], [150, 76, 74, 'shed'], [226, 60, 108, 'flat'], [310, 74, 80, 'gable'], [394, 56, 100, 'flat'], [450, 62, 76, 'shedR']]) blk(S, x0, w, yb - h, yb, r, 9, 2, { win: 2 });
   const walk = (xa, xb, y, v = 1) => { S.rect(xa, y, xb, y + 5, v); for (let x = xa + 4; x < xb; x += 26) { S.seg(x, y - 30, x, y, 3, v); } S.rect(xa, y - 30, xb, y - 28, v); S.rect(xa, y - 14, xb, y - 13, v); for (let x = xa + 8; x < xb - 6; x += 26) S.seg(x, y + 5, x + 8, y + 14, 2, v); };
   walk(60, 160, yb - 106); walk(222, 320, yb - 110); walk(380, 460, yb - 100); walk(120, 232, yb - 76, 3); walk(310, 400, yb - 82, 3); walk(468, 522, yb - 78, 3);
   for (const [x, y] of [[148, yb - 106], [300, yb - 110], [440, yb - 100]]) { S.seg(x, y, x + 3, y + 30, 3, 3); for (let i = 0; i < 4; i++) S.rect(x - 2, y + 6 + i * 8, x + 6, y + 7 + i * 8, 3); }
-  lights(S, [[112, yb - 62, 4, 6], [348, yb - 66, 4, 6]]); });
+  lights(S, [[20, 0], [100, 0], [176, 0], [340, 0], [420, 0]]); stack(S, 36, yb - 70, 12, 22, 3, 2); stack(S, 340, yb - 80, 12, 18, 4, 2); });
 
 export const silScaffold = silStrip(224, (S, T, H) => { const yb = H;
   for (let x = 0; x < W; x++) { S.rect(x, yb - 40 - Math.round(pn(x, 32, 9) * 10), x + 1, yb, 2); }
@@ -74,7 +79,7 @@ export const silScaffold = silStrip(224, (S, T, H) => { const yb = H;
   frame(18, 160, 168, 1); frame(250, 120, 132, 1); frame(414, 84, 150, 1);
   S.rect(18, yb - 138, 178, yb - 24, 1); S.rect(250, yb - 100, 370, yb - 24, 1); S.rect(414, yb - 120, 498, yb - 24, 1);
   for (const [x, y0, y1] of [[204, yb, yb - 144], [376, yb, yb - 108], [500, yb, yb - 120]]) { S.seg(x, y0, x, y1, 3, 3); S.seg(x + 12, y0, x + 12, y1, 3, 3); for (let y = y0 - 8; y > y1; y -= 10) S.rect(x, y, x + 14, y + 2, 3); }
-  lights(S, [[60, yb - 110, 4, 6]]); });
+  for (const x of [40, 280, 440]) stack(S, x, yb - 24, 12, 20, 3, 2); lights(S, [[60, 0], [300, 0]]); });
 
 export const silPrivies = silStrip(208, (S, T, H) => { const yb = H;
   // the roofs end at a drop: masses at the left of each run, stilted cabins and gantries over the edge, a hoist beam out of a wall with a rope and basket
@@ -84,7 +89,7 @@ export const silPrivies = silStrip(208, (S, T, H) => { const yb = H;
   cabin(90, yb - 150, 34, 38); cabin(250, yb - 148, 40, 40); cabin(430, yb - 140, 36, 38);
   S.rect(130, yb - 150 + 6, 170, yb - 150 + 9, 1); S.seg(140, yb - 150, 140, yb - 150 + 6, 3, 1); S.seg(168, yb - 150 + 8, 168, yb - 100, 1, 1); S.rect(160, yb - 100, 176, yb - 88, 1);
   S.rect(250 + 40, yb - 130, 330, yb - 127, 1); S.seg(322, yb - 128, 322, yb - 96, 1, 1); S.rect(314, yb - 96, 330, yb - 84, 1);
-  S.rect(100, yb - 112, 104, yb - 40, 1); S.rect(396, yb - 112, 400, yb - 44, 1); lights(S, [[200, yb - 180, 4, 6]]); });
+  S.rect(100, yb - 112, 104, yb - 40, 1); S.rect(396, yb - 112, 400, yb - 44, 1); lights(S, [[30, 0], [190, 0], [350, 0]]); });
 
 export const silRuin = silStrip(192, (S, T, H) => { const yb = H;
   for (let x = 0; x < W; x += 4) S.rect(x, yb - 30 - Math.round(pn(x, 48, 5) * 12), x + 4, yb, 2);

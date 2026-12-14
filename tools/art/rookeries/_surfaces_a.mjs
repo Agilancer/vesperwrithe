@@ -43,7 +43,7 @@ export const PART_A = [
   { k: 'rk_limewash_lath', title: 'Coursed lime-wash flaking to bare lath in rectangular patches', kind: 'wall', paint() {
     const S = 128, im = mkI(S, LIME, 2), M = rectSpalls(S, 61, 6, { wmin: 12, wmax: 32, hmin: 12, hmax: 24 }), C = rectSpalls(S, 91, 8, { wmin: 4, wmax: 8, hmin: 4, hmax: 4 });
     for (let y = 0; y < S; y += 16) for (let x = 0; x < S; x++) if (!M[y * S + x]) { P(im, x, y, idx(LIME, 1)); }
-    spall(im, C, (x, y) => idx(E.hall, 2.2), LIME);
+    spall(im, C, (x, y) => idx(Z.gambeson, 0.6), LIME);
     spall(im, M, (x, y) => { const r = y % 4, gap = r >= 2; return gap ? idx(DK, (x >> 3) % 2 ? 0.8 : 0.4) : idx(LATH, r === 0 ? 3.4 : 2.4); }, LIME);
     for (let y = 0; y < S; y += 4) for (let x = 0; x < S; x++) if (M[y * S + x] && (x % 32 === 9) && M[(y + 1) * S + x]) nail(im, x, y, TIN, 2.6);
     return im;

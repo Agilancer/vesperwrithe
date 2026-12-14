@@ -75,17 +75,14 @@ const poleStump = () => mk(30, 56, (img) => {
   rope(img, 21, 32, 21, 36, 0, { th: 2 });
   });
 
-const cookTripod = () => mk(46, 52, (img) => {
-  const cx = 23, yb = 51;
-  // three poles lashed at the apex 44 over the ground, a rope drops to the pot
-  rod(img, cx, 8, cx - 15, yb, SV, 3, 3); rod(img, cx, 8, cx + 15, yb, SV, 4, 3); rod(img, cx, 8, cx + 1, yb - 4, SV, 3, 3);
-  rope(img, cx - 2, 8, cx + 3, 8, 0, { th: 3 }); rope(img, cx, 11, cx, 24, 0, { th: 2 }); for (let i = 0; i < 4; i++) img.px(cx - 2 + i, 12, RG[3]);
-  // the pot, 14 wide, hung 13 over the stones
-  pot(img, cx - 8, 38, 16, 14); bar(img, cx - 9, 25, 18, 2, 3); img.px(cx - 1, 24, I[4]);
-  // the fire stones and coals under it
-  stoneBlock(img, cx - 13, yb, 10, 8, 3); stoneBlock(img, cx + 3, yb, 10, 8, 4); stoneBlock(img, cx - 5, yb, 9, 6, 3);
-  for (let i = 0; i < 4; i++) { img.px(cx - 3 + i, yb - 1, EA[2]); } img.px(cx - 1, yb - 2, FL[0]); img.px(cx, yb - 2, FL[0]);
-  return [[cx, 43]]; });
+// a pot hung on a rope from a crossbar between two forked sticks, over three stones (flames at the fire); the pot is stoneware grey
+export function hangPot(img, cx, yb, fl) { const sx = [cx - 17, cx + 15];
+  for (const x of sx) { post(img, x, yb - 44, 3, 44, SV, 3, { grain: false }); post(img, x - 2, yb - 48, 2, 5, SV, 3, { grain: false }); post(img, x + 3, yb - 48, 2, 5, SV, 4, { grain: false }); }
+  rod(img, sx[0] - 2, yb - 44, sx[1] + 5, yb - 44, SV, 3, 3);
+  rope(img, cx, yb - 41, cx, yb - 26, 0, { th: 2 }); bar(img, cx - 8, yb - 27, 16, 2, 3, I);
+  pot(img, cx - 8, yb - 9, 16, 13, { R: ST }); stoneBlock(img, cx - 14, yb, 9, 7, 3); stoneBlock(img, cx + 5, yb, 9, 7, 4); stoneBlock(img, cx - 4, yb, 8, 5, 3);
+  for (let i = 0; i < 4; i++) img.px(cx - 2 + i, yb - 1, EA[2]); img.px(cx, yb - 2, FL[0]); img.px(cx + 1, yb - 2, FL[0]); fl.push([cx, yb - 5]); }
+const cookTripod = () => { const fl = []; const im = mk(46, 52, (img) => { hangPot(img, 23, 51, fl); }); return { img: im, flames: fl }; };
 
 const cookStones = () => mk(40, 22, (img) => {
   stoneBlock(img, 2, 21, 12, 10, 3); stoneBlock(img, 26, 21, 12, 10, 4); stoneBlock(img, 14, 21, 11, 7, 3);
@@ -135,7 +132,7 @@ export const ITEMS = [
   item('sc_f_tub_stool', 'A wash tub on a stool with a shirt over the rim', 'floor', tubStool),
   item('sc_f_washboard_tub', 'A stave tub with a ribbed washboard leaning in it', 'floor', washboardTub),
   item('sc_f_pole_stump', 'A forked clothes-pole stump with a rope coil on its peg', 'floor', poleStump),
-  item('sc_f_cook_tripod', 'A cooking pot on a lashed tripod over three stones', 'floor', cookTripod),
+  item('sc_f_cook_crossbar', 'A stoneware pot hung from a crossbar between two forked sticks over three stones', 'floor', cookTripod),
   item('sc_f_cook_stones', 'A three-stone cook fire with charred sticks', 'floor', cookStones),
   item('sc_f_straw_pallet', 'A straw pallet on boards with a rag blanket', 'floor', strawPallet),
   item('sc_f_cradle', 'A board cradle on rockers with a folded blanket', 'floor', cradle),

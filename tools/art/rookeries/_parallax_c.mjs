@@ -10,12 +10,12 @@ import { shack } from './_parallax_a.mjs';
 
 const gy = (H) => H - 5;
 
-export const alleyMouth = strip(240, { top: 1.0, bot: 4.4, moon: [440, 40, 10], clouds: [[80, 18, 21, 1.0]], stars: 14 }, ({ layer, T, H }) => { const yb = gy(H);
+export const alleyMouth = strip(240, { fogTo: K.St[1], top: 1.0, bot: 4.4, moon: [440, 40, 10], clouds: [[80, 18, 21, 1.0]], stars: 14 }, ({ layer, T, H }) => { const yb = gy(H);
   layer(0.74, (B) => { // the far end of the alley: a blank wall with one dim pane and a rope with a flat cloth, seen between the near walls
     wall(B, 196, yb - 130, 270, yb, { f: FAM.cool, kind: 'board', sd: 201 }); tarTop(B, 196, 270, yb - 130, { f: FAM.cool, sd: 3 }); win(B, 232, yb - 90, { w: 22, h: 28, f: FAM.cool, k: 'pane' }); B.L.push((Q) => K.litPane(Q, 221, yb - 90, 22, 28, 1)); });
   layer(0.3, (B) => {
     ten(B, { far: true, x: 250, w: 250, yb, f: FAM.silv, sd: 211, hs: [84, 70, 46], ex: [[0, 0], [-6, 0], [-12, 0]], door: { dx: 150, k: 'lintel', stoop: 1 }, win: [[[48, 'shut1'], [220, 'pane']], [[30, 'pane'], [80, 'rag'], [180, 'shut2']], [[26, 'pane'], [70, 'bare'], [166, 'pane', 1]]], roof: { k: 'flat', par: 5 }, chim: [[200, 12, 4]] });
-    ten(B, { far: true, x: -10, w: 202, yb, f: FAM.drift, kind: 'lap', sd: 212, hs: [84, 70, 48], ex: [[0, 0], [0, 8], [0, 16]], door: { dx: 60, k: 'timber' }, win: [[[130, 'shut1']], [[24, 'pane'], [96, 'pane'], [150, 'rag']], [[40, 'shut2'], [110, 'pane']]], roof: { k: 'shed', rise: 16, dir: -1 } });
+    ten(B, { far: true, x: -10, w: 202, yb, f: FAM.brick, kind: 'brick', sd: 212, hs: [84, 70, 48], ex: [[0, 0], [0, 8], [0, 16]], door: { dx: 60, k: 'timber' }, win: [[[130, 'shut1']], [[24, 'pane'], [96, 'pane'], [150, 'rag']], [[40, 'shut2'], [110, 'pane']]], roof: { k: 'shed', rise: 16, dir: -1 } });
     // lashed beams across the alley mouth, high up, and a washing rope tied to bracket hooks on both walls (a flat cloth)
     const ya = yb - 150; beam(B, 198, ya, 250, ya + 4, FAM.silv, { t: 2 }); B.rect(198, ya + 10, 5, 3, Ir[3]); B.rect(246, ya + 11, 5, 3, Ir[3]); rope(B, 202, ya + 11, 247, ya + 12, 4, Rp[3]); sheet(B, 216, ya + 17, 12, 22, Gm, 1.2); });
   ground(T, 5, { seed: 21 }); });
@@ -72,7 +72,7 @@ export const crookedSpire = strip(240, { top: 1.0, bot: 4.8, moon: [96, 62, 12],
   ground(T, 5, { seed: 25 }); });
 
 export const bridgeLamps = strip(256, { top: 1.0, bot: 4.6, moon: [60, 36, 10], clouds: [[90, 20, 27, 1.0]], stars: 18 }, ({ layer, T, H }) => { const yb = gy(H);
-  const lampPost = (B, x, y) => { post(B, x, y - 44, y, 4, FAM.drift); B.hline(x, x + 12, y - 44, FAM.drift[2]); B.vline(x + 12, y - 44, y - 40, Rp[3]); const lx = x + 9; B.rect(lx, y - 40, 7, 11, Ir[2]); B.rect(lx + 1, y - 39, 5, 8, Ir[1]); B.hline(lx - 1, lx + 7, y - 41, Ir[3]); B.L.push((Q) => Q.rect(lx + 2, y - 38, 3, 6, Wd[2])); };
+  const lampPost = (B, x, y) => { post(B, x, y - 52, y, 4, FAM.drift); B.hline(x, x + 16, y - 52, FAM.drift[3]); B.hline(x, x + 16, y - 51, FAM.drift[0]); B.line(x + 4, y - 40, x + 12, y - 51, FAM.drift[2]); B.vline(x + 16, y - 52, y - 47, Rp[3]); const lx = x + 11; B.rect(lx, y - 47, 11, 17, Ir[3]); B.rect(lx + 1, y - 46, 9, 15, Ir[1]); B.hline(lx - 1, lx + 11, y - 48, Ir[4]); B.rect(lx + 2, y - 31, 7, 2, Ir[4]); B.L.push((Q) => { Q.rect(lx + 2, y - 45, 7, 7, Wd[3]); Q.rect(lx + 2, y - 38, 7, 6, Wd[2]); Q.vline(lx + 5, y - 45, y - 33, Dp[1]); }); };
   const bridge = (B, xa, xb, y, sag = 0, F = FAM.silv) => { const n = xb - xa; beam(B, xa, y, xb, y + 5, F, { t: 3 }); beam(B, xa + 2, y + 5, xb - 2, y + 9, F, { t: 1, noend: true }); for (let x = xa + 6; x < xb - 4; x += 11 + (x % 3)) B.vline(x, y, y + 3, F[0]); for (let x = xa + 2; x < xb; x += 22) { B.vline(x, y + 4, y + 9, Rp[2]); } B.hline(xa, xb - 1, y + 9, F[0]); for (let x = xa + 8; x <= xb - 8; x += 26) post(B, x, y - 32, y, 3, F); B.hline(xa + 8, xb - 8, y - 32, Rp[3]); };
   layer(0.6, (B) => { ten(B, { far: true, x: 188, w: 100, yb: yb - 2, f: FAM.cool, sd: 291, hs: [84, 70, 70], win: [[[30, 'pane']], [[20, 'pane'], [70, 'shut1']], [[50, 'rag']]], roof: { k: 'flat', par: 5 } }); bridge(B, 120, 240, yb - 120, 0, FAM.cool); ten(B, { far: true, x: 330, w: 90, yb: yb - 2, f: FAM.silv, sd: 292, hs: [84, 70], win: [[[28, 'pane']], [[22, 'pane'], [60, 'pane']]], roof: { k: 'gable', rise: 20 } }); });
   layer(0.32, (B) => {

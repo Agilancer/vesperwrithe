@@ -59,22 +59,21 @@ const standpipe = () => mk(32, 66, (img) => {
   pail(img, 3, 65, 14, 13, { R: SV });
 });
 
-const stoneTrough = () => mk(64, 28, (img) => {
-  // a plain stone trough, 22 tall, on two end blocks: stone courses in one cool family
-  for (let j = 0; j < 14; j++) for (let i = 0; i < 60; i++) { const course = j < 7 ? 0 : 1, joint = (i + course * 9) % 20 === 0 || j === 7; let t = 3 + (course ? -1 : 0) + (H(Math.floor((i + course * 9) / 20), course, 3) > 0.6 ? 1 : 0); if (j === 0) t += 1; if (i === 59) t += 1; if (joint) t -= 2; img.px(2 + i, 8 + j, idx(ST, t)); }
-  box(img, 0, 5, 64, 4, ST, 4, { hi: 2 }); rimOn(img, 0, 5, 64, 4, ST, true, true);
-  for (const x of [6, 48]) box(img, x, 22, 10, 6, ST, 3, { hi: 1 });
-  moss(img, 8, 27, 10, 2, 5); moss(img, 50, 27, 8, 2, 6);
+const plankTrough = () => mk(64, 28, (img) => {
+  // a plank trough, 22 tall: two end boards, lapped side boards held by two iron straps, on four stubby feet
+  boards(img, 2, 6, 60, 16, { bw: 8, vert: false, seed: 14, nonail: true }); box(img, 0, 3, 64, 4, SV, 4, { hi: 2 }); rimOn(img, 0, 3, 64, 4, SV, true, true);
+  for (const x of [8, 50]) { bar(img, x, 6, 3, 17, 3); box(img, x - 1, 21, 5, 2, I, 3); }
+  for (const x of [3, 54]) box(img, x, 22, 6, 5, SV, 2, { hi: 1 });
+  for (let i = 0; i < 4; i++) img.px(24 + i, 12, SV[1]);
+  moss(img, 6, 27, 10, 2, 5);
 });
 
-const catBarrel = () => mk(34, 52, (img) => {
-  barrel(img, 4, 51, 26, 34, { R: SV, b: 3, hoops: [3, 15, 29], seed: 12 });
-  // a grey cat sitting upright on the lid, facing right: a mound of body, a head with two ears, a tail hanging down the stave
-  for (let j = 0; j < 12; j++) { const v = j / 12, hw = 3.5 + 3.5 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.65) / 0.65, 2))); for (let X = Math.round(14 - hw); X < Math.round(14 + hw); X++) { const u = (X - (14 - hw)) / (2 * hw); img.px(X, 5 + j, idx(FB, 1 + (u > 0.6 ? 1 : 0) + (j < 2 ? 1 : 0) - (u < 0.15 ? 1 : 0))); } }
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const d = Math.hypot(i - 3, j - 3); if (d < 3.6) img.px(14 + i + 1, 0 + j + 1, idx(FB, 2 + (i > 3 ? 1 : 0) - (j > 5 ? 1 : 0))); }
-  img.px(16, 1, FB[2]); img.px(16, 0, FB[2]); img.px(20, 1, FB[2]); img.px(20, 0, FB[3]);
-  img.px(20, 4, DP[1]); 
-  for (let j = 0; j < 14; j++) { const x = 6 + Math.round(Math.sin(j / 4) * 1.2); img.px(x, 14 + j + 4, FB[1]); img.px(x + 1, 14 + j + 4, FB[2]); }
+const catBarrel = () => mk(34, 50, (img) => {
+  barrel(img, 4, 49, 26, 34, { R: SV, b: 3, hoops: [3, 15, 29], seed: 12 });
+  // a grey cat sitting on the lid: a plain mound of body and a round head with two ear points
+  for (let j = 0; j < 11; j++) { const v = j / 11, hw = 3 + 4 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.7) / 0.7, 2))); for (let X = Math.round(14 - hw); X < Math.round(14 + hw); X++) { const u = (X - (14 - hw)) / (2 * hw); img.px(X, 4 + j, idx(FB, 1 + (u > 0.6 ? 1 : 0))); } }
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) if (Math.hypot(i - 2.5, j - 2.5) < 3) img.px(14 + i, 1 + j, idx(FB, 2 + (i > 3 ? 1 : 0)));
+  img.px(15, 0, FB[2]); img.px(19, 0, FB[3]);
 });
 
 const windlass = () => mk(48, 50, (img) => {
@@ -85,13 +84,13 @@ const windlass = () => mk(48, 50, (img) => {
   rope(img, 22, 24, 22, 40, 0, { th: 2 }); bar(img, 21, 40, 3, 2, 4); rod(img, 22, 42, 22, 45, I, 3, 2); rod(img, 22, 45, 18, 45, I, 3, 2);
 });
 
-const chimneyPots = () => mk(36, 66, (img) => {
+const chimneyPots = () => mk(36, 62, (img) => {
   // a roof chimney stack: tarpaper flashing at the foot, a brick shaft 18 wide, a board cap, three pots of different heights
-  tarpaper(img, 1, 56, 34, 9, { seed: 5 }); bricks(img, 8, 20, 20, 36, { seed: 3 }); for (let j = 0; j < 36; j++) img.px(27, 20 + j, EA[5]);
-  box(img, 6, 16, 24, 5, SV, 3, { hi: 2 }); rimOn(img, 6, 16, 24, 5, SV, true, true);
-  clayPot(img, 9, 16, 6, 9, { b: 3 }); clayPot(img, 15, 16, 6, 13, { b: 2 }); clayPot(img, 21, 16, 6, 7, { b: 3 });
-  for (const [x, h] of [[9, 9], [15, 13], [21, 7]]) { for (let i = 0; i < 6; i++) img.px(x + i, 16 - h, EA[1]); }
-  moss(img, 8, 55, 20, 2, 7);
+  tarpaper(img, 1, 54, 34, 7, { seed: 5 }); bricks(img, 8, 26, 20, 30, { seed: 3 }); for (let j = 0; j < 30; j++) img.px(27, 26 + j, EA[5]);
+  box(img, 6, 22, 24, 5, SV, 3, { hi: 2 }); rimOn(img, 6, 22, 24, 5, SV, true, true);
+  clayPot(img, 9, 22, 6, 9, { b: 3 }); clayPot(img, 15, 22, 6, 13, { b: 2 }); clayPot(img, 21, 22, 6, 7, { b: 3 });
+  for (const [x, h] of [[9, 9], [15, 13], [21, 7]]) { for (let i = 0; i < 6; i++) img.px(x + i, 22 - h, EA[1]); }
+  moss(img, 8, 53, 20, 2, 7);
 });
 
 const dryingFrame = () => mk(68, 56, (img) => {
@@ -111,7 +110,7 @@ export const ITEMS = [
   item('sc_f_tin_sheets', 'A stack of corrugated tin sheets with a few leaning', 'floor', tinSheets),
   item('sc_f_pigeon_crate', 'A slatted pigeon crate with three small grey pigeons on the lid', 'floor', pigeonCrate),
   item('sc_f_standpipe_pail', 'A street standpipe with a pail under its spout', 'floor', standpipe),
-  item('sc_f_stone_trough', 'A plain stone water trough on end blocks', 'floor', stoneTrough),
+  item('sc_f_plank_trough', 'A plank water trough with iron straps on stubby feet', 'floor', plankTrough),
   item('sc_f_cat_barrel', 'A grey cat sitting on a barrel', 'floor', catBarrel),
   item('sc_f_windlass', 'A rope-wound windlass on two posts, with a crank and a hook', 'floor', windlass),
   item('sc_f_chimney_pots', 'A brick chimney stack with three pots and a board cap', 'floor', chimneyPots),

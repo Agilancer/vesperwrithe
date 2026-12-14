@@ -6,7 +6,7 @@
 //  par_stacks         a rank of thin chimney stacks with cooking smoke over low roofs                                  - the cook-fire smell of a slum
 //  par_stair_flank    outside stairs zigzagging the flank of a tenement, far                                           - how the roofs are reached
 //  par_galleries      a gallery-run tenement, a plank gallery on every storey, flat laundry far                        - the Washing Galleries' own face
-import { strip, ground, smoke, flight, K, Cv, Bk, St, Dp, Wd, Ir, Ea, Sk, Cd, Gm, Rg, Rp, Sh, FAM, ten, wall, beam, post, tarTop, chimney, pot, rope, sheet, shirt, ladder, win, door, tinRoof, at, hash, barrel, crate } from './_parallax_kit.mjs';
+import { strip, ground, smoke, flight, stairRun, K, Cv, Bk, St, Dp, Wd, Ir, Ea, Sk, Cd, Gm, Rg, Rp, Sh, FAM, ten, wall, beam, post, tarTop, chimney, pot, rope, sheet, shirt, ladder, win, door, tinRoof, at, hash, barrel, crate } from './_parallax_kit.mjs';
 
 const gy = (H) => H - 5;
 // a lean-to: a shed end of boards (high side at the wall) with a tin or tar top, a door and a window
@@ -17,33 +17,33 @@ export const shack = (B, x0, w, yb, h, o = {}) => { const F = o.f || FAM.silv, f
   if (o.pipe != null) { post(B, x0 + o.pipe, yb - h - 16, yb - h, 4, FAM.tin); }
 };
 
-export const block = strip(256, { top: 1.0, bot: 4.8, moon: [388, 70, 12], clouds: [[130, 26, 2, 1.0], [190, 20, 5, 1.2]], stars: 22 }, ({ layer, T, H }) => { const yb = gy(H);
+export const block = strip(256, { fogTo: K.Hl[2], top: 1.0, bot: 4.8, moon: [388, 70, 12], clouds: [[130, 26, 2, 1.0], [190, 20, 5, 1.2]], stars: 22 }, ({ layer, T, H }) => { const yb = gy(H);
   layer(0.7, (B) => { // far: lower roofs behind
     ten(B, { far: true, x: 20, w: 90, yb: yb - 6, f: FAM.cool, sd: 21, hs: [84, 70], win: [[[20, 'pane'], [60, 'shut1']], [[14, 'bare'], [52, 'pane']]], roof: { k: 'gable', rise: 22 } });
     ten(B, { far: true, x: 300, w: 120, yb: yb - 6, f: FAM.silv, sd: 22, hs: [84, 70, 70], win: [[[30, 'rag']], [[20, 'pane'], [70, 'shut2']], [[44, 'bare']]], roof: { k: 'flat', par: 6 }, chim: [[24, 12, 3]] }); });
   layer(0.42, (B) => {
     ten(B, { far: true, x: 4, w: 120, yb, f: FAM.silv, sd: 1, hs: [84, 68, 60], jet: 3, door: { dx: 36, k: 'lintel' }, win: [[[96, 'shut1']], [[16, 'pane'], [52, 'rag'], [92, 'shut2']], [[18, 'bare'], [56, 'pane', 1], [96, 'hatch']]], roof: { k: 'flat', par: 5 }, chim: [[92, 10, 3], [30, 6, 2, 14]] });
-    ten(B, { far: true, x: 134, w: 78, yb, f: FAM.cool, sd: 2, hs: [84, 66], jet: 2, door: { dx: 54, k: 'timber', stoop: 1 }, win: [[[20, 'pane']], [[22, 'shut1'], [56, 'pane']]], roof: { k: 'shed', rise: 18, dir: 1 }, chim: [[16, 16, 2, 15]] });
+    ten(B, { far: true, x: 134, w: 78, yb, f: FAM.brick, kind: 'brick', sd: 2, hs: [84, 66], jet: 2, door: { dx: 54, k: 'timber', stoop: 1 }, win: [[[20, 'pane']], [[22, 'shut1'], [56, 'pane']]], roof: { k: 'shed', rise: 18, dir: 1 }, chim: [[16, 16, 2, 15]] });
     ten(B, { far: true, x: 222, w: 150, yb, f: FAM.silv, kind: 'lap', sd: 3, hs: [84, 68, 60], jet: 3, door: { dx: 100, k: 'corbel' }, win: [[[18, 'shut2'], [52, 'pane']], [[16, 'pane'], [48, 'bare'], [92, 'rag', 1], [128, 'shut1']], [[24, 'hatch'], [64, 'pane'], [120, 'pane']]], roof: { k: 'gable', rise: 20 }, chim: [[12, 10, 4]] });
     ten(B, { far: true, x: 382, w: 96, yb, f: FAM.drift, sd: 4, hs: [84, 66], jet: 2, door: { dx: 26, k: 'batten' }, win: [[[72, 'pane']], [[24, 'pane', 1], [70, 'shut1']]], roof: { k: 'flat', par: 4 }, chim: [[60, 24, 3]] });
-    ten(B, { far: true, x: 482, w: 40, yb, f: FAM.cool, sd: 5, hs: [84, 70], door: { dx: 20, k: 'lintel' }, win: [[], [[20, 'pane']]], roof: { k: 'tin' } });
+    ten(B, { far: true, x: 482, w: 40, yb, f: FAM.lime, kind: 'lime', sd: 5, hs: [84, 70], door: { dx: 20, k: 'lintel' }, win: [[], [[20, 'pane']]], roof: { k: 'tin' } });
   });
   ground(T, 5, { seed: 2 }); });
 
-export const terraces = strip(256, { top: 1.0, bot: 4.6, moon: [410, 40, 11], clouds: [[100, 20, 4, 1.0]], stars: 18 }, ({ layer, T, H }) => { const yb = gy(H);
+export const terraces = strip(256, { fogTo: K.Bk[3], top: 1.0, bot: 4.6, moon: [410, 40, 11], clouds: [[100, 20, 4, 1.0]], stars: 18 }, ({ layer, T, H }) => { const yb = gy(H);
   // five terrace blocks climbing left to right (their roofs are the terraces): unequal widths and heights, a shack (door 70 x 40) or a stack on each roof
   layer(0.62, (B) => { for (const [x0, w, h, f, sd] of [[-14, 100, 96, FAM.cool, 1], [110, 120, 150, FAM.silv, 2], [240, 80, 120, FAM.drift, 3], [340, 112, 190, FAM.cool, 4], [466, 90, 110, FAM.silv, 5]]) { wall(B, x0, yb - h, x0 + w, yb, { f, kind: 'board', sd }); tarTop(B, x0, x0 + w, yb - h, { f, sd }); } });
   layer(0.38, (B) => {
     ten(B, { far: true, x: 0, w: 92, yb, f: FAM.silv, sd: 11, hs: [84], door: { dx: 28, k: 'lintel' }, win: [[[72, 'pane']]], roof: { k: 'flat', par: 3 } }); shack(B, 14, 62, yb - 87, 82, { f: FAM.drift, door: 16, dk: 'batten', roof: 'tar', win: [[48, 'pane']], wy: 36 });
     ten(B, { far: true, x: 100, w: 100, yb, f: FAM.drift, kind: 'lap', sd: 12, hs: [84, 66], door: { dx: 70, k: 'corbel' }, win: [[[20, 'shut1'], [44, 'pane']], [[24, 'rag'], [64, 'pane', 1]]], roof: { k: 'flat', par: 4 } }); chimney(B, 186, yb - 154, 15, 26, { pots: 3, sd: 3 }); shack(B, 108, 66, yb - 154, 82, { f: FAM.silv, door: 20, dk: 'lintel', roof: 'tin', wy: 36 });
-    ten(B, { far: true, x: 210, w: 84, yb, f: FAM.silv, sd: 13, hs: [84, 66, 56], jet: 2, door: { dx: 24, k: 'timber' }, win: [[[64, 'pane']], [[22, 'pane'], [58, 'bare']], [[40, 'shut2']]], roof: { k: 'flat', par: 3 } }); chimney(B, 214, yb - 210, 14, 20, { pots: 2, sd: 5 });
+    ten(B, { far: true, x: 210, w: 84, yb, f: FAM.brick, kind: 'brick', sd: 13, hs: [84, 66, 56], jet: 2, door: { dx: 24, k: 'timber' }, win: [[[64, 'pane']], [[22, 'pane'], [58, 'bare']], [[40, 'shut2']]], roof: { k: 'flat', par: 3 } }); chimney(B, 214, yb - 210, 14, 20, { pots: 2, sd: 5 });
     ten(B, { far: true, x: 302, w: 128, yb, f: FAM.cool, sd: 14, hs: [84, 70, 66], jet: 3, door: { dx: 90, k: 'arch', f: FAM.cool }, win: [[[20, 'pane'], [52, 'shut1']], [[18, 'shut2'], [56, 'pane'], [96, 'rag']], [[30, 'pane', 1], [84, 'hatch']]], roof: { k: 'shed', rise: 14, dir: -1 } }); chimney(B, 410, yb - 236, 14, 14, { pots: 2, sd: 7 });
-    ten(B, { far: true, x: 440, w: 70, yb, f: FAM.drift, sd: 15, hs: [84, 70], door: { dx: 22, k: 'lintel' }, win: [[], [[20, 'pane'], [50, 'rag']]], roof: { k: 'flat', par: 5 } }); shack(B, 446, 58, yb - 160, 82, { f: FAM.silv, door: 16, dk: 'batten', roof: 'tin', wy: 36 }); 
+    ten(B, { far: true, x: 440, w: 70, yb, f: FAM.lime, kind: 'lime', sd: 15, hs: [84, 70], door: { dx: 22, k: 'lintel' }, win: [[], [[20, 'pane'], [50, 'rag']]], roof: { k: 'flat', par: 5 } }); shack(B, 446, 58, yb - 160, 82, { f: FAM.silv, door: 16, dk: 'batten', roof: 'tin', wy: 36 }); 
   });
   ground(T, 5, { seed: 4 }); });
 
-export const leantos = strip(208, { top: 1.0, bot: 4.6, moon: [76, 60, 10], clouds: [[96, 20, 6, 1.0]], stars: 16 }, ({ layer, T, H }) => { const yb = gy(H);
-  layer(0.58, (B) => { ten(B, { far: true, x: 0, w: 512, yb: yb - 4, f: FAM.cool, sd: 31, hs: [84, 70], win: [[[40, 'pane'], [150, 'shut1'], [260, 'bare'], [380, 'pane']], [[10, 'rag'], [110, 'pane'], [230, 'shut2'], [330, 'bare'], [450, 'pane']]], roof: { k: 'flat' } }); });
+export const leantos = strip(208, { fogTo: K.Ea[3], top: 1.0, bot: 4.6, moon: [76, 60, 10], clouds: [[96, 20, 6, 1.0]], stars: 16 }, ({ layer, T, H }) => { const yb = gy(H);
+  layer(0.58, (B) => { ten(B, { far: true, x: 0, w: 512, yb: yb - 4, f: FAM.brick, kind: 'brick', sd: 31, hs: [84, 70], win: [[[40, 'pane'], [150, 'shut1'], [260, 'bare'], [380, 'pane']], [[10, 'rag'], [110, 'pane'], [230, 'shut2'], [330, 'bare'], [450, 'pane']]], roof: { k: 'flat' } }); });
   layer(0.36, (B) => {
     shack(B, 6, 70, yb, 84, { f: FAM.silv, door: 22, dk: 'batten', roof: 'tin', win: [[56, 'pane', 1]], wy: 48 });
     shack(B, 80, 54, yb, 30, { f: FAM.tar, kind: 'tar', roof: 'tin' });
@@ -76,9 +76,9 @@ export const stairFlank = strip(256, { top: 1.0, bot: 4.8, moon: [90, 58, 12], c
     ten(B, { far: true, x: 316, w: 84, yb, f: FAM.lime, kind: 'lime', sd: 52, hs: [84, 70], door: { dx: 30, k: 'arch' }, win: [[[66, 'pane']], [[20, 'shut1'], [60, 'pane']]], roof: { k: 'shed', rise: 16, dir: 1 } });
     ten(B, { far: true, x: 410, w: 96, yb, f: FAM.drift, sd: 54, hs: [84, 70, 40], door: { dx: 60, k: 'timber' }, win: [[[22, 'shut2']], [[24, 'pane'], [66, 'rag']]], roof: { k: 'gable', rise: 20 }, chim: [[10, 8, 2]] });
   });
-  layer(0.2, (B) => { // the outside stair on the long tenement's right half: three flights, a landing and a doorway at each upper floor
-    for (let f = 0; f < 3; f++) { const xa = f % 2 ? 292 : 190, xb = f % 2 ? 190 : 292; flight(B, xa, fl[f], xb, fl[f + 1], FAM.cool); }
-    for (let f = 1; f <= 3; f++) { const y = fl[f], lx = f % 2 ? 292 : 190; beam(B, lx - 8, y, lx + 18, y + 4, FAM.cool, { t: 3 }); if (f === 1) door(B, 236, y, { w: 40, h: 70, k: 'batten', f: FAM.cool, hs: 62 }); }
+  layer(0.1, (B) => { // the outside stair on the long tenement's right half: three flights, a landing and a doorway at each upper floor
+    for (let f = 0; f < 3; f++) { const xa = f % 2 ? 292 : 190, xb = f % 2 ? 190 : 292; stairRun(B, xa, fl[f], xb, fl[f + 1], FAM.fresh, { every: 2 }); }
+    for (let f = 1; f <= 3; f++) { const y = fl[f], lx = f % 2 ? 292 : 190; beam(B, lx - 8, y, lx + 18, y + 5, FAM.fresh, { t: 3 }); if (f === 1) door(B, 236, y, { w: 40, h: 70, k: 'batten', f: FAM.fresh, hs: 62 }); }
   });
   ground(T, 5, { seed: 3 }); });
 

@@ -1,6 +1,6 @@
 // Rookeries ledges, part D: ten hung on chains from eye plates (the room draws the chain up from the eyes at each end), with ropes, tails and hangings of their own.
 //  rkp_rope_bridge | rkp_rope_bridge_net | rkp_swing_plank | rkp_hoist_board | rkp_loft_crates | rkp_washing_deck | rkp_basket_tray | rkp_sign_shelf | rkp_rope_ladder_step | rkp_pulley_lift
-import { mk, slab, fillR, rc, idx, hash, eyes, SIL, WITHY, TN, RP, DECK, dj, boardsH, rope, poleH, band, nail, E } from './_plats_kit.mjs';
+import { mk, slab, fillR, rc, idx, hash, eyes, SIL, TN, RP, DECK, dj, boardsH, rope, poleH, band, nail, E } from './_plats_kit.mjs';
 import { ZOMBIE as Z } from '../palette.mjs';
 
 const OLB = E.bark[0], OLI = E.iron[0];
@@ -42,11 +42,11 @@ export function partD() {
     T((x0, role) => { if (role === 'c' || role === 's') { for (let j = 0; j < 4; j++) img.px(x0 + 7, 7 + j, idx(TN, 3.4)); const ring = ['.1111.', '1....1', '1....1', '1....1', '.1111.']; ring.forEach((r, j) => { for (let i = 0; i < 6; i++) if (r[i] === '1') img.px(x0 + 5 + i, 10 + j, idx(TN, i >= 4 ? 4.4 : 2.4)); });
       for (let j = 0; j < 6; j++) img.px(x0 + 7, 15 + j, idx(TN, 3.2)); for (const [dx, dy] of [[8, 21], [9, 21], [9, 20], [9, 19]]) img.px(x0 + dx - 0, dy, idx(TN, 3.8)); } });
   }));
-  // 35. a hanging loft row: a board 4 high and under it, tied up by two rope loops, a pigeon box to every tile (12 wide, 12 high, a dark round entry, a lit landing lip), open air between the boxes.
-  K.push(C('rkp_loft_crates', 'Board carrying a row of hung pigeon boxes', 22, OLS0(), (img, n, W, T) => {
+  // 35. a hanging loft row: a board 4 high and under it, tied up by two rope loops, a slatted pigeon crate to every tile (12 wide, 12 high, flat top, three slats with dark gaps, corner posts), open air between.
+  K.push(C('rkp_loft_crates', 'Board carrying a row of slatted hung crates', 22, OLS0(), (img, n, W, T) => {
     slab(img, n, [4.8, 4.2, 3.4, 2.4], SIL, dj); eyes(img, W, 1);
     T((x0) => { for (const dx of [4, 11]) for (let j = 4; j < 7; j++) img.px(x0 + dx, j, idx(RP, j % 2 ? 1.6 : 3));
-      rc(img, x0 + 2, 7, 12, 12, (i, j) => idx(SIL, 2.6 + (j === 0 ? 0.8 : 0) + (i === 11 ? 0.6 : 0) - (i === 0 ? 1.0 : 0) - (j === 11 ? 1.2 : 0))); rc(img, x0 + 6, 10, 4, 4, (i, j) => idx(E.deep, (i === 0 || j === 0) ? 0 : 0.8)); rc(img, x0 + 4, 19, 8, 2, idx(SIL, 3.4)); });
+      rc(img, x0 + 2, 7, 12, 12, (i, j) => { if (i < 2 || i > 9) return idx(SIL, 3.4 + (i === 11 ? 0.6 : 0) - (i === 0 ? 1.0 : 0)); const sj = j % 4; return sj === 3 ? idx(E.deep, 0.6) : idx(SIL, 3.6 + (sj === 0 ? 0.6 : 0)); }); for (let i = 0; i < 12; i++) { img.px(x0 + 2 + i, 7, idx(SIL, 4.8)); } });
   }));
   // 36. a washing deck: a narrow plank 4 high, and slung under it from two pegs a line of flat cloths hung straight: one to a tile, 10 wide and 14 long, in dull cloth tones (linen, grey, plum-dim), a peg at each top corner.
   K.push(C('rkp_washing_deck', 'Narrow deck with a line of flat washing hung beneath', 24, OLS0(), (img, n, W, T) => {
@@ -57,8 +57,8 @@ export function partD() {
   }));
   // 37. a basket tray: a woven withy tray hung on four ropes: a plaited rim on top (cylinder 3 rows), the bowl woven in 3 px bands and rounded off at the ends of a run; blunt.
   K.push(C('rkp_basket_tray', 'Woven withy tray with a plaited rim', 20, E.bark[0], (img, n, W, T) => {
-    for (let j = 0; j < 3; j++) for (let x = 0; x < W; x++) img.px(x, j, idx(WITHY, [3.6, 2.8, 1.6][j] + (Math.floor(x / 4) % 2 ? 0.4 : -0.2)));
-    for (let y = 3; y < 18; y++) for (let x = 0; x < W; x++) { const band = Math.floor((y - 3) / 3), over = ((x >> 2) + band) % 2 === 0; img.px(x, y, idx(WITHY, 1.8 + ((y - 3) % 3 === 0 ? 0.7 : (y - 3) % 3 === 2 ? -0.9 : 0) + (over ? 0.4 : -0.3))); }
+    for (let j = 0; j < 3; j++) for (let x = 0; x < W; x++) img.px(x, j, idx(SIL, [4.4, 3.6, 2.6][j] + (Math.floor(x / 4) % 2 ? 0.4 : -0.2)));
+    for (let y = 3; y < 18; y++) for (let x = 0; x < W; x++) { const band = Math.floor((y - 3) / 3), over = ((x >> 2) + band) % 2 === 0; img.px(x, y, idx(SIL, 2.8 + ((y - 3) % 3 === 0 ? 0.7 : (y - 3) % 3 === 2 ? -0.9 : 0) + (over ? 0.4 : -0.3))); }
     eyes(img, W, 3);
     T((x0, role) => { if (role === 'w' || role === 's') for (let k = 0; k < 4; k++) for (let j = 0; j < 4 - k; j++) img.px(x0 + k, 17 - j, 0); if (role === 'e' || role === 's') for (let k = 0; k < 4; k++) for (let j = 0; j < 4 - k; j++) img.px(x0 + 15 - k, 17 - j, 0); });
   }));
@@ -66,7 +66,7 @@ export function partD() {
   K.push(C('rkp_sign_shelf', 'Board with blank tarred sign boards hung beneath', 22, OLS0(), (img, n, W, T) => {
     slab(img, n, [4.8, 4.2, 3.4, 2.4], SIL, dj); eyes(img, W, 1);
     T((x0, role, t) => { for (const dx of [5, 11]) { for (let j = 4; j < 8; j++) img.px(x0 + dx, j, idx(RP, j % 2 ? 1.6 : 3)); img.px(x0 + dx, 7, idx(TN, 3.6)); }
-      rc(img, x0 + 3, 8, 11, 10, (i, j) => idx(E.bark, 2.4 + (j === 0 ? 1.0 : 0) + (i === 10 ? 0.7 : 0) - (i === 0 ? 0.8 : 0) - (j === 9 ? 1.2 : 0))); rc(img, x0 + 5, 11 + (t % 2), 7, 2, idx(Z.gambeson, 1.2)); });
+      rc(img, x0 + 3, 8, 11, 10, (i, j) => (i === 0 || i === 10 || j === 0 || j === 9) ? idx(SIL, 1.6) : idx(SIL, 3.8 + (j === 1 ? 0.6 : 0))); rc(img, x0 + 5, 11 + (t % 2), 7, 2, idx(Z.gambeson, 2.0)); });
   }));
   // 39. a rope-ladder step: a plank deck 5 high with, hanging under it, a rope ladder in each tile: two ropes 10 apart and rungs (flat boards 12 wide, 2 high) every 6 rows, ending blunt on a rung.
   K.push(C('rkp_rope_ladder_step', 'Plank deck over a hanging rope ladder', 28, OLS0(), (img, n, W, T) => {

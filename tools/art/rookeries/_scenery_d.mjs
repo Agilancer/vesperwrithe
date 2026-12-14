@@ -3,7 +3,7 @@
 //  sc_w_shutter_open | sc_w_shutter_lit_slit (flames) | sc_w_window_rag | sc_w_window_rush (flames) | sc_w_garret_hatch | sc_w_rung_row
 //  sc_w_pigeon_coop | sc_w_downpipe | sc_w_lamp_bracket (flames) | sc_w_sign_key | sc_w_kettle_bracket | sc_w_herb_bundle
 //  sc_w_notice_board | sc_w_tin_bath | sc_w_pump_post | sc_w_rope_loop | sc_w_hanging_basket | sc_w_shutter_latch | sc_w_washing_hook | sc_w_vane
-import { mk, item, lifted, box, boards, rimOn, post, beam, bar, rod, rope, basket, pot, cloth, moss, litPane, windowFrame, pigeon,
+import { AMB, AMD, mk, item, lifted, box, boards, rimOn, post, beam, bar, rod, rope, basket, pot, cloth, moss, litPane, windowFrame, pigeon,
   H, idx, cl, cylTone, BK, WD, I, ST, EA, GR, LF, FL, HL, DP, GM, FB, SHR, RG, RU, SV, TAR, LIME } from './_scenery_kit.mjs';
 import { arc } from './_scenery_a.mjs';
 
@@ -20,36 +20,34 @@ const shutterOpen = () => mk(48, 42, (img) => {
   for (let j = 0; j < 4; j++) img.px(24, 22 + j, WD[2]);
 });
 
-const shutterLit = () => { const fl = []; const im = mk(36, 42, (img) => {
-  windowFrame(img, 5, 4, 26, 34, { dark: true });
-  leaf(img, 5, 4, 12, 34, 4); leaf(img, 19, 4, 12, 34, 7); box(img, 17, 4, 2, 34, DP, 1);
-  // a lit slit between the leaves: a dim rushlight showing through
-  for (let j = 12; j < 28; j++) { img.px(17, j, FL[j > 16 && j < 24 ? 1 : 0]); img.px(18, j, FL[0]); }
-  bar(img, 14, 22, 8, 2, 3); img.px(21, 21, I[4]);
-  return [[18, 20]]; }); return im; };
+const shutterLit = () => mk(30, 42, (img) => {
+  windowFrame(img, 4, 4, 22, 34, { dark: true });
+  leaf(img, 4, 4, 11, 34, 4); leaf(img, 15, 4, 11, 34, 7); box(img, 14, 4, 2, 34, DP, 1);
+  // a dim ember of rushlight in the slit between the leaves
+  for (let j = 18; j < 22; j++) { img.px(14, j, AMB); img.px(15, j, AMD); }
+  bar(img, 11, 22, 8, 2, 3); img.px(18, 21, I[4]);
+  return [[15, 20]]; });
 
-const windowRag = () => mk(38, 42, (img) => {
-  windowFrame(img, 6, 5, 26, 30, { dark: true });
-  // a rag curtain on a string, gathered to the right: three tones of folded cloth
-  rod(img, 6, 8, 31, 8, RG, 3, 1);
-  for (let i = 0; i < 26; i++) { const edge = 17 + Math.round(Math.sin(i / 3) * 0); if (i < 16) for (let j = 0; j < 18 + (i % 5 === 2 ? 2 : 0); j++) { const f = Math.floor((i + 1) / 4) % 3; img.px(6 + i, 9 + j, idx(FB, 1 + f + (i % 4 === 3 ? 1 : 0) - (j > 14 ? 1 : 0))); } }
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 14; j++) img.px(26 + i, 9 + j, idx(FB, 1 + (i % 3 === 2 ? 1 : 0) - (j > 11 ? 1 : 0)));
-  for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) img.px(22 + i, 12 + j, RG[2]);
+const windowRag = () => mk(26, 34, (img) => {
+  windowFrame(img, 4, 4, 18, 24, { dark: true });
+  // a rag curtain on a string, gathered to the right
+  rod(img, 4, 6, 21, 6, RG, 3, 1);
+  for (let i = 0; i < 11; i++) for (let j = 0; j < 16 + (i % 5 === 2 ? 2 : 0); j++) { const f = Math.floor((i + 1) / 4) % 3; img.px(4 + i, 7 + j, idx(FB, 1 + f + (i % 4 === 3 ? 1 : 0) - (j > 12 ? 1 : 0))); }
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 12; j++) img.px(17 + i, 7 + j, idx(FB, 1 + (i % 3 === 2 ? 1 : 0) - (j > 9 ? 1 : 0)));
 });
 
-const windowRush = () => mk(38, 42, (img) => {
-  windowFrame(img, 6, 5, 26, 30, {});
-  const f = litPane(img, 8, 7, 22, 26);
-  for (let j = 0; j < 26; j++) img.px(19, 7 + j, SV[1]); for (let i = 0; i < 22; i++) img.px(8 + i, 20, SV[1]);   // a wooden cross of glazing bars
-  for (let j = 0; j < 26; j++) img.px(8 + 22 - 1, 7 + j, FL[0]);
-  return [[16, 16]];
+const windowRush = () => mk(26, 34, (img) => {
+  windowFrame(img, 4, 4, 18, 24, {});
+  const f = litPane(img, 5, 5, 16, 22);
+  for (let j = 0; j < 22; j++) img.px(12, 5 + j, SV[1]); for (let i = 0; i < 16; i++) img.px(5 + i, 15, SV[1]);   // glazing bars
+  return [f];
 });
 
-const garretHatch = () => mk(34, 38, (img) => {
+const garretHatch = () => mk(24, 26, (img) => {
   // a 22 x 24 hatch: a plank leaf with two strap hinges and a wooden turn-latch, an iron ring pull, a sill board under
-  box(img, 3, 2, 28, 28, SV, 3, { hi: 1 }); leaf(img, 6, 5, 22, 24, 2); strap(img, 6, 9, 22); strap(img, 6, 22, 22);
-  box(img, 4, 31, 26, 3, SV, 4, { hi: 2 }); arc(img, 22, 17, 3, 3, 0, Math.PI * 2, I[3], null); box(img, 15, 15, 5, 3, WD, 3, { hi: 1 });
-  rimOn(img, 3, 2, 28, 1, SV, true, false);
+  box(img, 1, 1, 22, 20, SV, 3, { hi: 1 }); leaf(img, 3, 3, 18, 16, 2); strap(img, 3, 6, 18); strap(img, 3, 14, 18);
+  box(img, 1, 21, 22, 3, SV, 4, { hi: 2 }); arc(img, 15, 11, 2, 2, 0, Math.PI * 2, I[3], null); box(img, 9, 9, 4, 3, WD, 3, { hi: 1 });
+  rimOn(img, 1, 1, 22, 1, SV, true, false);
 });
 
 const rungRow = () => mk(22, 66, (img) => {
@@ -81,19 +79,18 @@ const lampBracket = () => mk(36, 44, (img) => {
   bar(img, 2, 4, 4, 30, 3); box(img, 1, 3, 6, 3, I, 3, { hi: 1 }); box(img, 1, 32, 6, 3, I, 3, { hi: 1 });
   bar(img, 5, 5, 22, 3, 3); rod(img, 5, 24, 18, 8, I, 3, 2); arc(img, 24, 8, 3, 3, Math.PI * 1.5, Math.PI * 2.5, I[4], null);
   const lx = 24; bar(img, lx - 1, 10, 3, 3, 3); box(img, lx - 5, 13, 11, 3, I, 3, { hi: 2 });
-  for (let j = 0; j < 14; j++) for (let i = 0; i < 9; i++) img.px(lx - 4 + i, 16 + j, i === 0 || i === 8 ? I[2] : j < 2 || j > 11 ? I[1] : (i < 3 || i > 5) ? HL[1 + (i > 5 ? 1 : 0)] : ((j > 6 && j < 9 && i > 3 && i < 5) ? FL[1] : (j > 3 && j < 11 && i > 2 && i < 6) ? FL[0] : HL[3]));
+  for (let j = 0; j < 14; j++) for (let i = 0; i < 9; i++) img.px(lx - 4 + i, 16 + j, i === 0 || i === 8 ? I[2] : j < 2 || j > 11 ? I[1] : (i < 3 || i > 5) ? HL[1 + (i > 5 ? 1 : 0)] : ((j > 6 && j < 9 && i > 3 && i < 5) ? AMB : (j > 3 && j < 11 && i > 2 && i < 6) ? AMD : HL[2]));
   box(img, lx - 5, 30, 11, 2, I, 3, { hi: 1 }); img.px(lx, 32, I[3]);
   return [[lx, 22]];
 });
 
-const signKey = () => mk(44, 46, (img) => {
-  // a hanging board sign 28 x 20 from a bracket arm: two short chains of iron eyes, a plain iron key on a grey-washed board
-  bar(img, 2, 3, 4, 30, 3); box(img, 1, 2, 6, 3, I, 3, { hi: 1 }); bar(img, 5, 4, 32, 3, 3); rod(img, 5, 20, 22, 6, I, 3, 2);
-  for (const x of [10, 33]) { rod(img, x, 7, x, 14, I, 3, 1); img.px(x - 1, 9, I[2]); img.px(x + 1, 11, I[4]); }
-  box(img, 6, 14, 32, 22, SV, 3, { hi: 1 }); boards(img, 7, 15, 30, 20, { bw: 6, seed: 13, nonail: true }); for (let j = 0; j < 22; j++) img.px(6, 14 + j, SV[2]); rimOn(img, 6, 14, 32, 22, SV, true, true);
-  for (let j = 0; j < 22; j++) { img.px(6, 14 + j, WD[3]); img.px(37, 14 + j, WD[4]); } for (let i = 0; i < 32; i++) { img.px(6 + i, 14, WD[4]); img.px(6 + i, 35, WD[2]); }
-  // the key: a ring bow, a long shaft, two teeth
-  arc(img, 13, 25, 4, 4, 0, Math.PI * 2, GM[2], null); arc(img, 13, 25, 3, 3, 0, Math.PI * 2, GM[1], null); rod(img, 17, 25, 33, 25, GM, 2, 2); box(img, 28, 27, 3, 4, GM, 2, { hi: 1 }); box(img, 32, 27, 3, 3, GM, 2, { hi: 1 });
+
+const signKey = () => mk(32, 44, (img) => {
+  // a plain hanging board sign 24 x 18 from a bracket arm: two short chains of iron eyes, a grey-washed board with a painted rule
+  bar(img, 2, 3, 4, 30, 3); box(img, 1, 2, 6, 3, I, 3, { hi: 1 }); bar(img, 5, 4, 24, 3, 3); rod(img, 5, 20, 20, 6, I, 3, 2);
+  for (const x of [9, 25]) { rod(img, x, 7, x, 14, I, 3, 1); img.px(x - 1, 9, I[2]); img.px(x + 1, 11, I[4]); }
+  box(img, 5, 14, 26, 20, SV, 3, { hi: 1 }); boards(img, 6, 15, 24, 18, { bw: 6, seed: 13, nonail: true }); rimOn(img, 5, 14, 26, 20, SV, true, true);
+  for (let i = 0; i < 20; i++) { img.px(8 + i, 17, SV[1]); img.px(8 + i, 30, SV[1]); } for (let j = 0; j < 12; j++) { img.px(8, 18 + j, SV[1]); img.px(27, 18 + j, SV[1]); }
 });
 
 const kettleBracket = () => mk(40, 40, (img) => {
@@ -120,13 +117,13 @@ const noticeBoard = () => mk(32, 40, (img) => {
   for (const [x, y, w, h, c] of [[6, 5, 11, 14, 2], [18, 8, 9, 10, 1], [8, 22, 12, 12, 2], [22, 22, 6, 11, 1]]) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, LIME[c + (i === w - 1 ? 1 : 0)]); for (let k = 3; k < h - 2; k += 3) for (let i = 2; i < w - 2 - (k % 2) * 2; i++) img.px(x + i, y + k, LIME[0]); img.px(x + (w >> 1), y, I[4]); img.px(x + (w >> 1) + 1, y, I[3]); }
 });
 
-const tinBath = () => mk(42, 44, (img) => {
-  // a round tin bath hung on a nail, seen from the front: a rolled rim, a dark hollow, a handle ear each side; the nail and a short loop
-  const cx = 21, cy = 25, r = 17;
-  for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r) continue; const lit = (x - cx) * 0.6 - (y - cy) * 0.8; img.px(x, y, d > r - 2.2 ? idx(I, 3 + (lit > 4 ? 2 : lit > -6 ? 1 : -1)) : d > r - 3.4 ? I[1] : idx(I, 2 - (d > 10 ? 1 : 0) + (lit > 4 && d > 8 ? 1 : 0))); }
-  for (const s of [-1, 1]) { box(img, cx + s * (r + 1) - (s < 0 ? 3 : 0), cy - 2, 3, 5, I, 3, { hi: 1 }); }
-  arc(img, cx, 4, 2, 2, 0, Math.PI * 2, I[4], null); box(img, cx - 1, 1, 3, 2, I, 4, { hi: 1 });
-  for (let i = 0; i < 3; i++) { img.px(14 + i, 28, RU[1]); img.px(24 + i, 33, RU[1]); img.px(25 + i, 34, RU[2]); }
+const tinBath = () => mk(48, 34, (img) => {
+  // an oval tin bath hung on a nail, seen from the front: a rolled rim, a dark hollow, a handle loop at each end; the nail and a loop above
+  const cx = 24, cy = 18, rx = 21, ry = 13;
+  for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.sqrt(u * u + v * v); if (d > 1) continue; const lit = u * 0.6 - v * 0.8; img.px(x, y, d > 0.88 ? idx(I, 3 + (lit > 0.3 ? 2 : lit > -0.5 ? 1 : -1)) : d > 0.8 ? I[1] : idx(I, 2 - (d > 0.45 ? 1 : 0) + (lit > 0.3 && d > 0.3 ? 1 : 0))); }
+  for (const s of [-1, 1]) { arc(img, cx + s * (rx + 2), cy, 3, 4, s > 0 ? -Math.PI / 2 : Math.PI / 2, s > 0 ? Math.PI / 2 : Math.PI * 1.5, I[4], I[2]); }
+  box(img, cx - 1, 1, 3, 2, I, 4, { hi: 1 }); arc(img, cx, 4, 2, 2, 0, Math.PI * 2, I[4], null);
+  for (let i = 0; i < 3; i++) { img.px(14 + i, 22, RU[1]); img.px(30 + i, 20, RU[1]); img.px(31 + i, 21, RU[2]); }
 });
 
 const pumpPost = () => mk(40, 68, (img) => {
@@ -169,12 +166,14 @@ const washingHook = () => mk(62, 36, (img) => {
   cloth(img, 24, 11, 14, 17, GM, 1, { ph: 2 });
 });
 
-const vane = () => mk(42, 54, (img) => {
-  // an iron bracket from a wall plate, a spindle with a flat arrow vane (head right, tail cut) and a ball finial
-  bar(img, 2, 22, 4, 28, 3); box(img, 1, 21, 6, 3, I, 3, { hi: 1 }); box(img, 1, 48, 6, 3, I, 3, { hi: 1 });
-  bar(img, 5, 23, 18, 3, 3); rod(img, 5, 36, 14, 25, I, 3, 2);
-  post(img, 21, 6, 3, 18, I, 3, { grain: false }); box(img, 19, 5, 7, 3, I, 3, { hi: 2 });
-  for (let j = 0; j < 9; j++) for (let i = 0; i < 28; i++) { const head = i > 20 ? 9 - (i - 20) * 1.1 : 4.5, tail = i < 8 ? (i / 8) * 4.5 : 4.5, hh = Math.min(head, tail); if (Math.abs(j - 4) <= hh) img.px(10 + i, 10 + j - 4 + 4, idx(I, 3 + (j < 3 ? 1 : j > 6 ? -1 : 0))); }
+const vane = () => mk(42, 40, (img) => {
+  // an iron bracket from a wall plate, a spindle with a plain flat arrow vane (arrowhead right, a small cross-tail left) and a ball finial
+  bar(img, 2, 12, 4, 26, 3); box(img, 1, 11, 6, 3, I, 3, { hi: 1 }); box(img, 1, 36, 6, 3, I, 3, { hi: 1 });
+  bar(img, 5, 13, 18, 3, 3); rod(img, 5, 26, 14, 15, I, 3, 2);
+  post(img, 21, 6, 3, 10, I, 3, { grain: false });
+  rod(img, 8, 8, 34, 8, I, 4, 2);                                           // the shaft of the arrow
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 6; i++) if (Math.abs(j - 3) <= 3 - i * 0.5 && i < 7) img.px(34 + i - (j === 3 ? 0 : 1), 5 + j, idx(I, 3 + (j < 3 ? 1 : 0)));
+  for (let k = 0; k < 4; k++) { img.px(8 + k, 6 - k + 2 - 0, I[3]); img.px(8 + k, 11 + k - 2, I[2]); }
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (Math.hypot(i - 1.5, j - 1.5) < 2.2) img.px(20 + i, 1 + j, I[3 + (i > 1 ? 1 : 0)]);
 });
 
@@ -188,11 +187,11 @@ export const ITEMS = [
   lifted(item('sc_w_pigeon_coop', 'A wall coop of six holes with landing ledges and small grey pigeons', 'wall', pigeonCoop), 52),
   lifted(item('sc_w_downpipe', 'An eave gutter end with a hopper and a strapped drainpipe', 'wall', downpipe), 4),
   lifted(item('sc_w_lamp_bracket', 'A hooded lantern hung from an iron bracket by a ring', 'wall', lampBracket), 90),
-  lifted(item('sc_w_sign_key', 'A plain board sign with an iron key on a bracket', 'wall', signKey), 90),
+  lifted(item('sc_w_sign_key', 'A plain grey board sign hung from a wall bracket', 'wall', signKey), 90),
   lifted(item('sc_w_kettle_bracket', 'A kettle hung from a wall bracket by its bail', 'wall', kettleBracket), 90),
   lifted(item('sc_w_herb_bundle', 'A bundle of dried herbs hung head-down from a hook', 'wall', herbBundle), 90),
   item('sc_w_notice_board', 'A nailed board with tacked paper scraps', 'wall', noticeBoard),
-  lifted(item('sc_w_tin_bath', 'A tin bath hung on a nail', 'wall', tinBath), 36),
+  lifted(item('sc_w_tin_bath', 'An oval tin bath with handles hung on a nail', 'wall', tinBath), 36),
   lifted(item('sc_w_pump_post', 'A wall pump on a stone sill with a long lever', 'wall', pumpPost), 0),
   lifted(item('sc_w_rope_loop', 'An iron ring in a plate with a rope end tied and coiled', 'wall', ropeLoop), 40),
   lifted(item('sc_w_hanging_basket', 'A basket of trailing greens hung from a bracket', 'wall', hangingBasket), 90),

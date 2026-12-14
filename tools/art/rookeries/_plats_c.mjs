@@ -25,11 +25,10 @@ export function partC() {
       const std = (px) => { poleV(img, px, 9, 24, 4, SIL, 2.4); for (let k = 0; k < 2; k++) for (let i = 0; i < 4; i++) img.px(px + i, 5 + k * 2 + (i >> 1), idx(RP, i % 2 ? 3 : 1.6)); };
       if (role === 'w' || role === 's') std(x0 + 2); if (role === 'e') std(x0 + 10); if (role === 'c') std(x0 + 6); });
   }));
-  // 24. beam ends: a rim board 3 high on top and under it the round ends of poles built into the wall, two to a tile (7 and 5 across, staggered), each a lit disc with growth rings and a heart.
-  K.push(mk('rkp_beam_ends', 'Rim board over round log ends of unequal bore', 21, OLS, (img, n, W, T) => {
+  // 24. beam ends: a rim board 3 high on top and under it the square ends of joists built into the wall, two to a tile (8 and 6 across, staggered), each a lit end-grain face with a heart.
+  K.push(mk('rkp_beam_ends', 'Rim board over square joist ends of unequal size', 21, OLS, (img, n, W, T) => {
     slab(img, n, [4.8, 4.0, 3.0], SIL, dj);
-    const disc = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r + 0.3) continue; const l = (x - y) / (r * 1.4); let t = 3.8 + l * 0.7; if (d > r - 1) t = 2.6 + l * 0.5; else if (Math.abs(d - r * 0.55) < 0.55 && r > 3) t -= 0.7; if (d < 1.2) t = 2.4; img.px(cx + x, cy + y, idx(SIL, t)); } };
-    T((x0, role, t) => { disc(x0 + 4, 10 + (t % 2) * 2, 4); disc(x0 + 12, 12 - (t % 2) * 2, 3); });
+    T((x0, role, t) => { endGrain(img, x0 + 1, 5 + (t % 2) * 2, 8, 8, 3.4); endGrain(img, x0 + 10, 8 - (t % 2) * 2, 5, 7, 3.2); });
   }));
   // 25. a stoop roof: boards on top (a lit row, then a drip), and under it a fascia plank with a scalloped lower edge (an 8 px arc, rounded, never pointed) on every half tile.
   K.push(mk('rkp_stoop_roof', 'Stoop roof boards over a scallop-edged fascia', 17, OLS, (img, n, W, T) => {
@@ -38,7 +37,7 @@ export function partC() {
   }));
   // 26. a rubbish heap crest: packed mud on top (flat), under it a bank of lumps whose foot steps in blunt 4 px runs, straw and a rag clump, an end of board standing out of it on a middle tile.
   K.push(mk('rkp_rubbish_crest', 'Packed rubbish crest of mud, straw and rags', 18, E.earth[0], (img, n, W, T) => {
-    for (let x = 0; x < W; x++) { const d = 11 + Math.round(2.5 * Math.sin(x * 0.45 + 1) + hash(x >> 3, 1, 26) * 2); for (let y = 0; y < d; y++) { const t = (y === 0 ? 5.2 : y < 3 ? 4.4 : 3.8) + (hash(x >> 1, y >> 1, 27) - 0.5) * 1.4 - (y > d - 3 ? 0.8 : 0); img.px(x, y, idx(MUD, t)); } }
+    for (let x = 0; x < W; x++) { const d = 12 + ((x >> 3) % 2); for (let y = 0; y < d; y++) { const t = (y === 0 ? 5.2 : y < 3 ? 4.4 : 3.8) + (hash(x >> 1, y >> 1, 27) - 0.5) * 1.4 - (y > d - 3 ? 0.8 : 0); img.px(x, y, idx(MUD, t)); } }
     T((x0, role, t) => { for (let i = 0; i < 5; i++) img.px(x0 + 3 + i, 5 + (i >> 2), idx(RP, 3 - (i % 2))); for (let i = 0; i < 4; i++) img.px(x0 + 10 + i, 9 - (i >> 1), idx(RP, 2.4 + (i % 2))); if (role === 'c' || role === 's') { for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) img.px(x0 + 5 + i, 4 + j, idx(SIL, j === 0 ? 3.6 : j === 2 ? 1.6 : 2.6)); } if (role === 'm') rc(img, x0 + 5, 7, 4, 3, (i, j) => idx(E.hall, 2 + (j === 0 ? 0.8 : 0))); });
   }));
   // 27. an outside landing: the landing deck and a fascia, and under it a trestle at the ends and middle: two legs 4 wide splayed outward by one pixel every five rows, a cross-tie, blunt feet.
@@ -50,10 +49,10 @@ export function partC() {
   }));
   // 28. a withy fence top: a woven rod (a cylinder 3 rows) along the top, under it a hurdle of rods 3 high woven over and under stakes 3 wide every 8, the weave drawn rod by rod.
   K.push(mk('rkp_withy_fence', 'Woven withy hurdle with a plaited top rod', 20, E.bark[0], (img, n, W, T) => {
-    for (let j = 0; j < 3; j++) for (let x = 0; x < W; x++) img.px(x, j, idx(WITHY, [3.4, 2.6, 1.4][j] + (Math.floor(x / 4) % 2 ? 0.4 : -0.2)));
-    for (let x = 0; x < W; x++) img.px(x, 3, idx(WITHY, 1.2));
-    for (let x = 0; x < W; x++) if (x % 8 > 0 && x % 8 < 4) for (let y = 4; y < 20; y++) img.px(x, y, idx(WITHY, 1.8 + (x % 8 === 3 ? 0.8 : x % 8 === 1 ? -0.8 : 0)));
-    for (let r = 0; r < 4; r++) for (let x = 0; x < W; x++) { const seg = Math.floor(x / 8), over = (seg + r) % 2 === 0, xi = x % 8; if (over || xi >= 4 || xi === 0) { for (let j = 0; j < 3; j++) img.px(x, 4 + r * 4 + j, idx(WITHY, [2.6, 1.8, 0.8][j] + (hash(x >> 3, r, 30) - 0.5) * 0.8)); } }
+    for (let j = 0; j < 3; j++) for (let x = 0; x < W; x++) img.px(x, j, idx(SIL, [4.2, 3.4, 2.4][j] + (Math.floor(x / 4) % 2 ? 0.4 : -0.2)));
+    for (let x = 0; x < W; x++) img.px(x, 3, idx(SIL, 2.2));
+    for (let x = 0; x < W; x++) if (x % 8 > 0 && x % 8 < 4) for (let y = 4; y < 20; y++) img.px(x, y, idx(SIL, 2.8 + (x % 8 === 3 ? 0.8 : x % 8 === 1 ? -0.8 : 0)));
+    for (let r = 0; r < 4; r++) for (let x = 0; x < W; x++) { const seg = Math.floor(x / 8), over = (seg + r) % 2 === 0, xi = x % 8; if (over || xi >= 4 || xi === 0) { for (let j = 0; j < 3; j++) img.px(x, 4 + r * 4 + j, idx(SIL, [3.6, 2.8, 1.8][j] + (hash(x >> 3, r, 30) - 0.5) * 0.8)); } }
   }));
   // 29. a rubble cap: flat slabs on top (joints every 16, the top row lit), under them rubble 5 courses of unmatched stones 6 to 10 long with dark mortar and a chip off the odd corner.
   K.push(mk('rkp_rubble_cap', 'Rubble wall with flat capping slabs', 24, E.bark[0], (img, n, W, T) => {

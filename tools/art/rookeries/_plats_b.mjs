@@ -54,10 +54,10 @@ export function partB() {
   // 18. a row of kegs: one 16 wide to a tile, the lid rim on top, staves 4 wide, two iron hoops, the belly one pixel proud and the foot one in; the wood a dull brown.
   K.push(mk('rkp_keg_row', 'A row of hooped kegs side by side', 26, E.wood[0], (img, n, W, T) => {
     for (let y = 0; y < 26; y++) for (let x = 0; x < W; x++) { const xi = x % 16, belly = (y < 3 || y > 22) ? 1 : 0; if (belly && (xi === 0 || xi === 15) && y === 25) continue;
-      const st = xi % 4; let t = 1.6 + (st === 0 ? -1.0 : st === 3 ? 0.7 : 0) + (xi > 11 ? 0.3 : 0) + (hash(x >> 2, y >> 3, 22) - 0.5) * 0.5; if (y === 0) t = 2.8; else if (y === 1) t = 2.2; if (y > 21) t -= 0.7; img.px(x, y, idx(WDP, t)); }
+      const st = xi % 4; let t = 2.8 + (st === 0 ? -1.0 : st === 3 ? 0.7 : 0) + (xi > 11 ? 0.3 : 0) + (hash(x >> 2, y >> 3, 22) - 0.5) * 0.5; if (y === 0) t = 4.2; else if (y === 1) t = 3.6; if (y > 21) t -= 0.7; img.px(x, y, idx(SIL, t)); }
     for (const hy of [5, 19]) for (let j = 0; j < 2; j++) for (let x = 0; x < W; x++) img.px(x, hy + j, idx(TN, j ? 1.4 : 3.4));
     for (let x = 0; x < W; x++) { img.px(x, 12, idx(TN, 2.8)); img.px(x, 13, idx(TN, 1.2)); }
-    T((x0) => { rc(img, x0 + 6, 7, 4, 4, (i, j) => idx(E.deep, 0.4)); rc(img, x0 + 6, 10, 4, 1, idx(WDP, 1.2)); });
+    T((x0) => { rc(img, x0 + 6, 7, 4, 4, (i, j) => idx(E.deep, 0.4)); rc(img, x0 + 6, 10, 4, 1, idx(SIL, 1.2)); });
   }));
   // 19. a hand-rail he can stand on: a round rail 5 rows thick on top, a lower rail 3 rows at mid height, a foot rail at the bottom, and a post 4 wide every tile joining them; open air between.
   K.push(mk('rkp_handrail_top', 'Round top rail on posts with a mid and a foot rail', 22, OLS, (img, n, W, T) => {

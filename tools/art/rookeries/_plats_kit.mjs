@@ -6,7 +6,8 @@ import { mk, slab, fillR, rc, idx, hash, E, IR, WD, BK, DP, ST, EA } from '../ba
 import { ZOMBIE as Z } from '../palette.mjs';
 import { SIL, FELT, SHING, BRK, MORT, STN, MOSS, ROPE as RPE, WITHY, MUD, LIME } from './_surfaces_kit.mjs';
 export { SIL, FELT, SHING, BRK, MORT, STN, MOSS, WITHY, MUD, LIME };
-export const TN = E.iron, RP = RPE, WX = E.wax, GB = Z.gambeson;
+export const RP = [E.bark[2], E.bark[3], E.bark[4], Z.gambeson[1], Z.gambeson[2]];   // hemp: grey-tan, never yellow
+export const TN = E.iron, WX = E.wax, GB = Z.gambeson;
 export const OLS = E.bark[0];                       // outline for board work
 // the walking slab in silvered board: top row the moon-lit rim, then the board faces
 export const DECK = [4.8, 4.2, 3.6, 3.0];

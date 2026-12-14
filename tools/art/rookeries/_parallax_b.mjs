@@ -45,22 +45,22 @@ export const moonroofs = strip(192, { top: 0.6, bot: 4.9, y1: 150, pow: 1.4, moo
   layer(0.5, (B) => { smoke(B, 100, yb - 88, 70, { seed: 3, drift: 0.7, r0: 3, r1: 12 }); smoke(B, 424, yb - 100, 80, { seed: 5, drift: 0.6, r0: 3, r1: 11 }); }, { rim: false });
   ground(T, 5, { seed: 13 }); });
 
-export const laneFronts = strip(208, { top: 1.0, bot: 4.8, moon: [452, 46, 10], clouds: [[96, 20, 11, 1.0]], stars: 18 }, ({ layer, T, H }) => { const yb = gy(H);
+export const laneFronts = strip(208, { fogTo: K.Ea[3], top: 1.0, bot: 4.8, moon: [452, 46, 10], clouds: [[96, 20, 11, 1.0]], stars: 18 }, ({ layer, T, H }) => { const yb = gy(H);
   const lamp = (B, x, y, side) => { B.hline(x, x + 12 * side, y, FAM.tin[2]); B.vline(x + 12 * side, y, y + 3, FAM.tin[2]); const lx = x + 12 * side - 3; B.rect(lx, y + 3, 7, 11, Ir[2]); B.rect(lx + 1, y + 4, 5, 8, Ir[1]); B.hline(lx - 1, lx + 7, y + 2, Ir[3]); B.L.push((Q) => Q.rect(lx + 2, y + 5, 3, 6, Wd[2])); };
   layer(0.6, (B) => { ten(B, { far: true, x: 90, w: 110, yb: yb - 4, f: FAM.cool, sd: 111, hs: [84, 70], win: [[[30, 'pane'], [80, 'shut1']], [[20, 'pane'], [70, 'pane']]], roof: { k: 'gable', rise: 20 } }); ten(B, { far: true, x: 360, w: 120, yb: yb - 4, f: FAM.silv, sd: 112, hs: [84, 70], win: [[[40, 'rag']], [[30, 'pane'], [80, 'bare']]], roof: { k: 'flat', par: 5 } }); });
   layer(0.34, (B) => {
     ten(B, { far: true, x: 8, w: 68, yb, f: FAM.silv, sd: 121, hs: [84, 70, 56], ex: [[0, 0], [-4, 3], [-9, 6]], door: { dx: 24, k: 'lintel' }, win: [[[52, 'pane']], [[24, 'rag']], [[30, 'shut1']]], roof: { k: 'shed', rise: 16, dir: -1 } });
     ten(B, { far: true, x: 86, w: 88, yb, f: FAM.drift, kind: 'lap', sd: 122, hs: [84, 70], ex: [[0, 0], [-3, 6]], door: { dx: 60, k: 'timber', stoop: 1 }, win: [[[16, 'shut2']], [[22, 'pane'], [66, 'pane', 1]]], roof: { k: 'flat', par: 3 }, chim: [[70, 16, 2]] }); lamp(B, 86 + 82, yb - 110, 1);
-    ten(B, { far: true, x: 186, w: 74, yb, f: FAM.cool, sd: 123, hs: [84, 70, 70], ex: [[0, 0], [2, -2], [5, -4]], door: { dx: 22, k: 'corbel' }, win: [[[56, 'pane']], [[34, 'pane']], [[22, 'bare'], [52, 'pane']]], roof: { k: 'gable', rise: 18 } });
-    ten(B, { far: true, x: 272, w: 112, yb, f: FAM.silv, sd: 124, hs: [84, 70], ex: [[0, 0], [-4, 4]], door: { dx: 80, k: 'batten' }, win: [[[24, 'shut1'], [50, 'pane']], [[20, 'pane'], [56, 'rag'], [96, 'pane']]], roof: { k: 'flat', par: 5 }, chim: [[24, 14, 3]] }); lamp(B, 272 + 4, yb - 110, -1);
+    ten(B, { far: true, x: 186, w: 74, yb, f: FAM.lime, kind: 'lime', sd: 123, hs: [84, 70, 70], ex: [[0, 0], [2, -2], [5, -4]], door: { dx: 22, k: 'corbel' }, win: [[[56, 'pane']], [[34, 'pane']], [[22, 'bare'], [52, 'pane']]], roof: { k: 'gable', rise: 18 } });
+    ten(B, { far: true, x: 272, w: 112, yb, f: FAM.brick, kind: 'brick', sd: 124, hs: [84, 70], ex: [[0, 0], [-4, 4]], door: { dx: 80, k: 'batten' }, win: [[[24, 'shut1'], [50, 'pane']], [[20, 'pane'], [56, 'rag'], [96, 'pane']]], roof: { k: 'flat', par: 5 }, chim: [[24, 14, 3]] }); lamp(B, 272 + 4, yb - 110, -1);
     ten(B, { far: true, x: 396, w: 60, yb, f: FAM.fresh, sd: 125, hs: [84, 70], door: { dx: 34, k: 'arch' }, win: [[], [[30, 'pane']]], roof: { k: 'tin' } });
     ten(B, { far: true, x: 462, w: 46, yb, f: FAM.cool, sd: 126, hs: [84, 70, 70], ex: [[0, 0], [-2, 2], [-5, 3]], win: [[[30, 'pane']], [[22, 'pane']], [[24, 'shut2']]], roof: { k: 'flat', par: 3 } }); });
   ground(T, 5, { seed: 14 }); });
 
-export const eaves = strip(176, { top: 1.0, bot: 4.4, moon: [60, 30, 9], clouds: [[70, 16, 12, 1.1]], stars: 14 }, ({ layer, T, H }) => { const yb = gy(H);
+export const eaves = strip(176, { fogTo: K.Lf[3], top: 1.0, bot: 4.4, moon: [60, 30, 9], clouds: [[70, 16, 12, 1.1]], stars: 14 }, ({ layer, T, H }) => { const yb = gy(H);
   layer(0.3, (B) => { // fronts cut at the second storey: deep eaves (8..10 out), a gutter and drainpipes on straps; the upper wall lit only at the right
-    [[112, 70, FAM.cool, 10, 2], [186, 130, FAM.drift, 9, 3], [320, 84, FAM.silv, 10, 4], [408, 74, FAM.cool, 8, 5], [-30, 142, FAM.silv, 8, 1]].forEach(([x0, w, f, ov, sd], i) => { const top = 36 + (i % 3) * 14;
-      wall(B, x0, top, x0 + w, yb, { f, kind: i % 2 ? 'lap' : 'board', sd: sd * 5 }); // eave: a board 4 thick, projecting, over a drip board, the gutter a thin iron strip with an end cap
+    [[112, 70, FAM.lime, 10, 2], [186, 130, FAM.drift, 9, 3], [320, 84, FAM.silv, 10, 4], [408, 74, FAM.brick, 8, 5], [-30, 142, FAM.silv, 8, 1]].forEach(([x0, w, f, ov, sd], i) => { const top = 36 + (i % 3) * 14;
+      wall(B, x0, top, x0 + w, yb, { f, kind: f === FAM.lime ? 'lime' : f === FAM.brick ? 'brick' : i % 2 ? 'lap' : 'board', sd: sd * 5 }); // eave: a board 4 thick, projecting, over a drip board, the gutter a thin iron strip with an end cap
       beam(B, x0 - ov, top - 4, x0 + w + ov, top + 3, f, { t: 1 }); for (let x = x0 - ov; x < x0 + w + ov; x++) { B.px(x, top - 5, Bk[2]); B.px(x, top - 6, Bk[1]); B.px(x, top + 4, Ir[2]); B.px(x, top + 5, Ir[1]); } B.px(x0 + w + ov - 1, top + 4, Ir[4]);
       for (let x = x0 - ov + 4; x < x0 + w + ov - 4; x += 12) B.rect(x, top + 3, 3, 4, f[0]); // rafter ends under the eave
       const pipes = [x0 + 6 + (i * 5) % 11, x0 + w - 8 - (i * 3) % 9]; for (const px of i % 2 ? [pipes[0]] : pipes) { post(B, px, top + 4, yb - 4, 5, FAM.tin); for (let y = top + 16; y < yb - 6; y += 24) B.rect(px - 1, y, 7, 2, Ir[4]); B.rect(px - 1, top + 3, 7, 4, Ir[3]); B.rect(px - 2, yb - 8, 9, 3, Ir[3]); }
