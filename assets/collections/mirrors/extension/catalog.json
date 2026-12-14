@@ -1,0 +1,3522 @@
+{
+ "area": "mirrors",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "facet-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "facet-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "facet-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "facet-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "facet-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "facet-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "facet-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "facet-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-dentil-l",
+    "m": "facet-dentil-m",
+    "c": "facet-dentil-c",
+    "a": "facet-dentil-a",
+    "r": "facet-dentil-r",
+    "s": "facet-dentil-s",
+    "l2": "facet-dentil-l2",
+    "r2": "facet-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-truss-l",
+    "m": "facet-truss-m",
+    "c": "facet-truss-c",
+    "a": "facet-truss-a",
+    "r": "facet-truss-r",
+    "s": "facet-truss-s",
+    "l2": "facet-truss-l2",
+    "r2": "facet-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-keystone-l",
+    "m": "facet-keystone-m",
+    "c": "facet-keystone-c",
+    "a": "facet-keystone-a",
+    "r": "facet-keystone-r",
+    "s": "facet-keystone-s",
+    "l2": "facet-keystone-l2",
+    "r2": "facet-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-slatted-l",
+    "m": "facet-slatted-m",
+    "c": "facet-slatted-c",
+    "a": "facet-slatted-a",
+    "r": "facet-slatted-r",
+    "s": "facet-slatted-s",
+    "l2": "facet-slatted-l2",
+    "r2": "facet-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-footbridge-l",
+    "m": "facet-footbridge-m",
+    "c": "facet-footbridge-c",
+    "a": "facet-footbridge-a",
+    "r": "facet-footbridge-r",
+    "s": "facet-footbridge-s",
+    "l2": "facet-footbridge-l2",
+    "r2": "facet-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-scallop-l",
+    "m": "facet-scallop-m",
+    "c": "facet-scallop-c",
+    "a": "facet-scallop-a",
+    "r": "facet-scallop-r",
+    "s": "facet-scallop-s",
+    "l2": "facet-scallop-l2",
+    "r2": "facet-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-staple-l",
+    "m": "facet-staple-m",
+    "c": "facet-staple-c",
+    "a": "facet-staple-a",
+    "r": "facet-staple-r",
+    "s": "facet-staple-s",
+    "l2": "facet-staple-l2",
+    "r2": "facet-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-architrave-l",
+    "m": "facet-architrave-m",
+    "c": "facet-architrave-c",
+    "a": "facet-architrave-a",
+    "r": "facet-architrave-r",
+    "s": "facet-architrave-s",
+    "l2": "facet-architrave-l2",
+    "r2": "facet-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-rail-l",
+    "m": "facet-rail-m",
+    "c": "facet-rail-c",
+    "a": "facet-rail-a",
+    "r": "facet-rail-r",
+    "s": "facet-rail-s",
+    "l2": "facet-rail-l2",
+    "r2": "facet-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-toothless-l",
+    "m": "facet-toothless-m",
+    "c": "facet-toothless-c",
+    "a": "facet-toothless-a",
+    "r": "facet-toothless-r",
+    "s": "facet-toothless-s",
+    "l2": "facet-toothless-l2",
+    "r2": "facet-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-corbel-l",
+    "m": "facet-corbel-m",
+    "c": "facet-corbel-c",
+    "a": "facet-corbel-a",
+    "r": "facet-corbel-r",
+    "s": "facet-corbel-s",
+    "l2": "facet-corbel-l2",
+    "r2": "facet-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "facet-vent-l",
+    "m": "facet-vent-m",
+    "c": "facet-vent-c",
+    "a": "facet-vent-a",
+    "r": "facet-vent-r",
+    "s": "facet-vent-s",
+    "l2": "facet-vent-l2",
+    "r2": "facet-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "facet-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-quarterfoil-l",
+    "m": "facet-quarterfoil-m",
+    "c": "facet-quarterfoil-c",
+    "a": "facet-quarterfoil-a",
+    "r": "facet-quarterfoil-r",
+    "s": "facet-quarterfoil-s",
+    "l2": "facet-quarterfoil-l2",
+    "r2": "facet-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "facet-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-dovetail-l",
+    "m": "facet-dovetail-m",
+    "c": "facet-dovetail-c",
+    "a": "facet-dovetail-a",
+    "r": "facet-dovetail-r",
+    "s": "facet-dovetail-s",
+    "l2": "facet-dovetail-l2",
+    "r2": "facet-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "facet-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-pendant-l",
+    "m": "facet-pendant-m",
+    "c": "facet-pendant-c",
+    "a": "facet-pendant-a",
+    "r": "facet-pendant-r",
+    "s": "facet-pendant-s",
+    "l2": "facet-pendant-l2",
+    "r2": "facet-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "facet-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-coffer-l",
+    "m": "facet-coffer-m",
+    "c": "facet-coffer-c",
+    "a": "facet-coffer-a",
+    "r": "facet-coffer-r",
+    "s": "facet-coffer-s",
+    "l2": "facet-coffer-l2",
+    "r2": "facet-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "facet-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-knot-l",
+    "m": "facet-knot-m",
+    "c": "facet-knot-c",
+    "a": "facet-knot-a",
+    "r": "facet-knot-r",
+    "s": "facet-knot-s",
+    "l2": "facet-knot-l2",
+    "r2": "facet-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "facet-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-beam-l",
+    "m": "facet-beam-m",
+    "c": "facet-beam-c",
+    "a": "facet-beam-a",
+    "r": "facet-beam-r",
+    "s": "facet-beam-s",
+    "l2": "facet-beam-l2",
+    "r2": "facet-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "facet-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-plinth-l",
+    "m": "facet-plinth-m",
+    "c": "facet-plinth-c",
+    "a": "facet-plinth-a",
+    "r": "facet-plinth-r",
+    "s": "facet-plinth-s",
+    "l2": "facet-plinth-l2",
+    "r2": "facet-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "ledge",
+   "key": "facet-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "facet-collar-l",
+    "m": "facet-collar-m",
+    "c": "facet-collar-c",
+    "a": "facet-collar-a",
+    "r": "facet-collar-r",
+    "s": "facet-collar-s",
+    "l2": "facet-collar-l2",
+    "r2": "facet-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "facet-link"
+  },
+  {
+   "group": "background",
+   "key": "facet-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 306,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "facet-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 298,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "facet-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 290,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "facet-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 278,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "facet-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "facet-pier",
+   "at": "floor",
+   "w": 113,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-swag",
+   "at": "floor",
+   "w": 103,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-sapling",
+   "at": "floor",
+   "w": 64,
+   "h": 88,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-rag",
+   "at": "ceiling",
+   "w": 48,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-rubble",
+   "at": "floor",
+   "w": 105,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-braces",
+   "at": "floor",
+   "w": 65,
+   "h": 55,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-forks",
+   "at": "floor",
+   "w": 89,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "facet-freight",
+   "at": "floor",
+   "w": 79,
+   "h": 42,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-1",
+   "at": "wall",
+   "w": 13,
+   "h": 42
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-2",
+   "at": "wall",
+   "w": 22,
+   "h": 50
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-3",
+   "at": "wall",
+   "w": 41,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-4",
+   "at": "wall",
+   "w": 30,
+   "h": 56
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-5",
+   "at": "wall",
+   "w": 36,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-6",
+   "at": "wall",
+   "w": 35,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-7",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-8",
+   "at": "wall",
+   "w": 30,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-9",
+   "at": "wall",
+   "w": 29,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-10",
+   "at": "wall",
+   "w": 16,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-11",
+   "at": "wall",
+   "w": 30,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-12",
+   "at": "wall",
+   "w": 35,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-13",
+   "at": "wall",
+   "w": 39,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-14",
+   "at": "wall",
+   "w": 41,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-15",
+   "at": "wall",
+   "w": 35,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-16",
+   "at": "wall",
+   "w": 39,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-17",
+   "at": "wall",
+   "w": 30,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-18",
+   "at": "wall",
+   "w": 37,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-19",
+   "at": "wall",
+   "w": 42,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-20",
+   "at": "wall",
+   "w": 41,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-21",
+   "at": "wall",
+   "w": 16,
+   "h": 15
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "facet-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "facet-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "facet-column-1",
+   "at": "floor",
+   "w": 34,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "facet-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "facet-column-3",
+   "at": "floor",
+   "w": 42,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "facet-column-4",
+   "at": "floor",
+   "w": 48,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "facet-column-5",
+   "at": "floor",
+   "w": 46,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "facet-column-6",
+   "at": "floor",
+   "w": 42,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "facet-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "facet-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "facet-light-3",
+   "at": "wall",
+   "w": 62,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "facet-light-4",
+   "at": "ceiling",
+   "w": 62,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "facet-light-5",
+   "at": "wall",
+   "w": 76,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "facet-light-6",
+   "at": "ceiling",
+   "w": 76,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "facet-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "facet-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-ridge-near": {
+    "x": 0,
+    "y": 307,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-colonnade-near": {
+    "x": 513,
+    "y": 307,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-upperworks-near": {
+    "x": 1026,
+    "y": 307,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-spans-near": {
+    "x": 0,
+    "y": 532,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-clerestory-near": {
+    "x": 513,
+    "y": 532,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rampart-near": {
+    "x": 1026,
+    "y": 532,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-orchard-near": {
+    "x": 0,
+    "y": 757,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-overhang-near": {
+    "x": 513,
+    "y": 757,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-procession-near": {
+    "x": 1026,
+    "y": 757,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-skyline-ruin-near": {
+    "x": 0,
+    "y": 982,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-basket-bond": {
+    "x": 766,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-broken-course": {
+    "x": 895,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-check-inlay": {
+    "x": 1024,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarry-split": {
+    "x": 1153,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-tongue-groove": {
+    "x": 1282,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-hooked-slate": {
+    "x": 1411,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-fan-brick": {
+    "x": 1540,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-square-coffer": {
+    "x": 1669,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-fishbone": {
+    "x": 1798,
+    "y": 982,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rib-vault": {
+    "x": 0,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-tesserae": {
+    "x": 129,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-boss-plate": {
+    "x": 258,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rope-lath": {
+    "x": 387,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-fluted-facing": {
+    "x": 516,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-chip-bed": {
+    "x": 645,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-seal-course": {
+    "x": 774,
+    "y": 1207,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-link": {
+    "x": 97,
+    "y": 1405,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-l": {
+    "x": 658,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-m": {
+    "x": 675,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-c": {
+    "x": 692,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-a": {
+    "x": 709,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-r": {
+    "x": 726,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-s": {
+    "x": 743,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-l2": {
+    "x": 760,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dentil-r2": {
+    "x": 777,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-l": {
+    "x": 794,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-m": {
+    "x": 811,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-c": {
+    "x": 828,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-a": {
+    "x": 845,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-r": {
+    "x": 862,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-s": {
+    "x": 879,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-l2": {
+    "x": 896,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-truss-r2": {
+    "x": 913,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-l": {
+    "x": 930,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-m": {
+    "x": 947,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-c": {
+    "x": 964,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-a": {
+    "x": 981,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-r": {
+    "x": 998,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-s": {
+    "x": 1015,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-l2": {
+    "x": 1032,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-keystone-r2": {
+    "x": 1049,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-l": {
+    "x": 1066,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-m": {
+    "x": 1083,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-c": {
+    "x": 1100,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-a": {
+    "x": 1117,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-r": {
+    "x": 1134,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-s": {
+    "x": 1151,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-l2": {
+    "x": 1168,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-slatted-r2": {
+    "x": 1185,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-l": {
+    "x": 1202,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-m": {
+    "x": 1219,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-c": {
+    "x": 1236,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-a": {
+    "x": 1253,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-r": {
+    "x": 1270,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-s": {
+    "x": 1287,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-l2": {
+    "x": 1304,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-footbridge-r2": {
+    "x": 1321,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-l": {
+    "x": 1338,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-m": {
+    "x": 1355,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-c": {
+    "x": 1372,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-a": {
+    "x": 1389,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-r": {
+    "x": 1406,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-s": {
+    "x": 1423,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-l2": {
+    "x": 1440,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-scallop-r2": {
+    "x": 1457,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-l": {
+    "x": 1474,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-m": {
+    "x": 1491,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-c": {
+    "x": 1508,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-a": {
+    "x": 1525,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-r": {
+    "x": 1542,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-s": {
+    "x": 1559,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-l2": {
+    "x": 1576,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-staple-r2": {
+    "x": 1593,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-l": {
+    "x": 1610,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-m": {
+    "x": 1627,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-c": {
+    "x": 1644,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-a": {
+    "x": 1661,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-r": {
+    "x": 1678,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-s": {
+    "x": 1695,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-l2": {
+    "x": 1712,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-architrave-r2": {
+    "x": 1729,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-l": {
+    "x": 1746,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-m": {
+    "x": 1763,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-c": {
+    "x": 1780,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-a": {
+    "x": 1797,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-r": {
+    "x": 1814,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-s": {
+    "x": 1831,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-l2": {
+    "x": 1848,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-rail-r2": {
+    "x": 1865,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-l": {
+    "x": 1882,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-m": {
+    "x": 1899,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-c": {
+    "x": 1916,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-a": {
+    "x": 1933,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-r": {
+    "x": 1950,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-s": {
+    "x": 1967,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-l2": {
+    "x": 1984,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-toothless-r2": {
+    "x": 2001,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-l": {
+    "x": 2018,
+    "y": 1336,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-m": {
+    "x": 0,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-c": {
+    "x": 17,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-a": {
+    "x": 34,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-r": {
+    "x": 51,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-s": {
+    "x": 68,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-l2": {
+    "x": 85,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-corbel-r2": {
+    "x": 102,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-l": {
+    "x": 119,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-m": {
+    "x": 136,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-c": {
+    "x": 153,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-a": {
+    "x": 170,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-r": {
+    "x": 187,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-s": {
+    "x": 204,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-l2": {
+    "x": 221,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-vent-r2": {
+    "x": 238,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-l": {
+    "x": 255,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-m": {
+    "x": 272,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-c": {
+    "x": 289,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-a": {
+    "x": 306,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-r": {
+    "x": 323,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-s": {
+    "x": 340,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-l2": {
+    "x": 357,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-quarterfoil-r2": {
+    "x": 374,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-l": {
+    "x": 391,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-m": {
+    "x": 408,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-c": {
+    "x": 425,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-a": {
+    "x": 442,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-r": {
+    "x": 459,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-s": {
+    "x": 476,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-l2": {
+    "x": 493,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-dovetail-r2": {
+    "x": 510,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-l": {
+    "x": 527,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-m": {
+    "x": 544,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-c": {
+    "x": 561,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-a": {
+    "x": 578,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-r": {
+    "x": 595,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-s": {
+    "x": 612,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-l2": {
+    "x": 629,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-pendant-r2": {
+    "x": 646,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-l": {
+    "x": 663,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-m": {
+    "x": 680,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-c": {
+    "x": 697,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-a": {
+    "x": 714,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-r": {
+    "x": 731,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-s": {
+    "x": 748,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-l2": {
+    "x": 765,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-coffer-r2": {
+    "x": 782,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-l": {
+    "x": 799,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-m": {
+    "x": 816,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-c": {
+    "x": 833,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-a": {
+    "x": 850,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-r": {
+    "x": 867,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-s": {
+    "x": 884,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-l2": {
+    "x": 901,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-knot-r2": {
+    "x": 918,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-l": {
+    "x": 935,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-m": {
+    "x": 952,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-c": {
+    "x": 969,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-a": {
+    "x": 986,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-r": {
+    "x": 1003,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-s": {
+    "x": 1020,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-l2": {
+    "x": 1037,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-beam-r2": {
+    "x": 1054,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-l": {
+    "x": 1071,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-m": {
+    "x": 1088,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-c": {
+    "x": 1105,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-a": {
+    "x": 1122,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-r": {
+    "x": 1139,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-s": {
+    "x": 1156,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-l2": {
+    "x": 1173,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-plinth-r2": {
+    "x": 1190,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-l": {
+    "x": 1207,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-m": {
+    "x": 1224,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-c": {
+    "x": 1241,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-a": {
+    "x": 1258,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-r": {
+    "x": 1275,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-s": {
+    "x": 1292,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-l2": {
+    "x": 1309,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-collar-r2": {
+    "x": 1326,
+    "y": 1380,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "facet-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 306,
+    "ox": 109,
+    "oy": 306
+   },
+   "facet-stepped-bays": {
+    "x": 219,
+    "y": 0,
+    "w": 304,
+    "h": 298,
+    "ox": 152,
+    "oy": 298
+   },
+   "facet-triple-court": {
+    "x": 524,
+    "y": 0,
+    "w": 338,
+    "h": 290,
+    "ox": 169,
+    "oy": 290
+   },
+   "facet-service-gallery": {
+    "x": 1118,
+    "y": 0,
+    "w": 272,
+    "h": 278,
+    "ox": 136,
+    "oy": 278
+   },
+   "facet-high-seal": {
+    "x": 863,
+    "y": 0,
+    "w": 254,
+    "h": 282,
+    "ox": 127,
+    "oy": 282
+   },
+   "facet-pier": {
+    "x": 603,
+    "y": 982,
+    "w": 113,
+    "h": 144,
+    "ox": 56,
+    "oy": 144
+   },
+   "facet-swag": {
+    "x": 1872,
+    "y": 1207,
+    "w": 103,
+    "h": 53,
+    "ox": 51,
+    "oy": 53
+   },
+   "facet-steps": {
+    "x": 0,
+    "y": 1336,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "facet-sapling": {
+    "x": 1189,
+    "y": 1207,
+    "w": 64,
+    "h": 88,
+    "ox": 32,
+    "oy": 88
+   },
+   "facet-drops": {
+    "x": 1075,
+    "y": 1207,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "facet-rag": {
+    "x": 1289,
+    "y": 1207,
+    "w": 48,
+    "h": 66,
+    "ox": 24,
+    "oy": 0
+   },
+   "facet-rubble": {
+    "x": 257,
+    "y": 1336,
+    "w": 105,
+    "h": 28,
+    "ox": 52,
+    "oy": 28
+   },
+   "facet-braces": {
+    "x": 1806,
+    "y": 1207,
+    "w": 65,
+    "h": 55,
+    "ox": 32,
+    "oy": 55
+   },
+   "facet-forks": {
+    "x": 985,
+    "y": 1207,
+    "w": 89,
+    "h": 96,
+    "ox": 44,
+    "oy": 96
+   },
+   "facet-freight": {
+    "x": 101,
+    "y": 1336,
+    "w": 79,
+    "h": 42,
+    "ox": 39,
+    "oy": 42
+   },
+   "facet-decal-1": {
+    "x": 181,
+    "y": 1336,
+    "w": 13,
+    "h": 42,
+    "ox": 6,
+    "oy": 21
+   },
+   "facet-decal-2": {
+    "x": 1976,
+    "y": 1207,
+    "w": 22,
+    "h": 50,
+    "ox": 11,
+    "oy": 25
+   },
+   "facet-decal-3": {
+    "x": 1733,
+    "y": 1207,
+    "w": 41,
+    "h": 56,
+    "ox": 20,
+    "oy": 28
+   },
+   "facet-decal-4": {
+    "x": 1775,
+    "y": 1207,
+    "w": 30,
+    "h": 56,
+    "ox": 15,
+    "oy": 28
+   },
+   "facet-decal-5": {
+    "x": 1568,
+    "y": 1380,
+    "w": 36,
+    "h": 19,
+    "ox": 18,
+    "oy": 9
+   },
+   "facet-decal-6": {
+    "x": 1464,
+    "y": 1380,
+    "w": 35,
+    "h": 22,
+    "ox": 17,
+    "oy": 11
+   },
+   "facet-decal-7": {
+    "x": 363,
+    "y": 1336,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "facet-decal-8": {
+    "x": 226,
+    "y": 1336,
+    "w": 30,
+    "h": 29,
+    "ox": 15,
+    "oy": 14
+   },
+   "facet-decal-9": {
+    "x": 1500,
+    "y": 1380,
+    "w": 29,
+    "h": 22,
+    "ox": 14,
+    "oy": 11
+   },
+   "facet-decal-10": {
+    "x": 565,
+    "y": 1336,
+    "w": 16,
+    "h": 26,
+    "ox": 8,
+    "oy": 13
+   },
+   "facet-decal-11": {
+    "x": 492,
+    "y": 1336,
+    "w": 30,
+    "h": 27,
+    "ox": 15,
+    "oy": 13
+   },
+   "facet-decal-12": {
+    "x": 1428,
+    "y": 1380,
+    "w": 35,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "facet-decal-13": {
+    "x": 392,
+    "y": 1336,
+    "w": 39,
+    "h": 28,
+    "ox": 19,
+    "oy": 14
+   },
+   "facet-decal-14": {
+    "x": 523,
+    "y": 1336,
+    "w": 41,
+    "h": 27,
+    "ox": 20,
+    "oy": 13
+   },
+   "facet-decal-15": {
+    "x": 582,
+    "y": 1336,
+    "w": 35,
+    "h": 26,
+    "ox": 17,
+    "oy": 13
+   },
+   "facet-decal-16": {
+    "x": 618,
+    "y": 1336,
+    "w": 39,
+    "h": 25,
+    "ox": 19,
+    "oy": 12
+   },
+   "facet-decal-17": {
+    "x": 432,
+    "y": 1336,
+    "w": 30,
+    "h": 28,
+    "ox": 15,
+    "oy": 14
+   },
+   "facet-decal-18": {
+    "x": 1530,
+    "y": 1380,
+    "w": 37,
+    "h": 22,
+    "ox": 18,
+    "oy": 11
+   },
+   "facet-decal-19": {
+    "x": 1343,
+    "y": 1380,
+    "w": 42,
+    "h": 24,
+    "ox": 21,
+    "oy": 12
+   },
+   "facet-decal-20": {
+    "x": 1386,
+    "y": 1380,
+    "w": 41,
+    "h": 24,
+    "ox": 20,
+    "oy": 12
+   },
+   "facet-decal-21": {
+    "x": 296,
+    "y": 1405,
+    "w": 16,
+    "h": 15,
+    "ox": 8,
+    "oy": 7
+   },
+   "facet-decal-22": {
+    "x": 1702,
+    "y": 1380,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "facet-decal-23": {
+    "x": 463,
+    "y": 1336,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "facet-decal-24": {
+    "x": 195,
+    "y": 1336,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "facet-trim-1": {
+    "x": 701,
+    "y": 1405,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "facet-trim-2": {
+    "x": 604,
+    "y": 1405,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "facet-trim-3": {
+    "x": 313,
+    "y": 1405,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "facet-trim-4": {
+    "x": 1818,
+    "y": 1380,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "facet-trim-5": {
+    "x": 410,
+    "y": 1405,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "facet-trim-6": {
+    "x": 102,
+    "y": 1405,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "facet-trim-7": {
+    "x": 1915,
+    "y": 1380,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "facet-trim-8": {
+    "x": 1721,
+    "y": 1380,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "facet-trim-9": {
+    "x": 507,
+    "y": 1405,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "facet-trim-10": {
+    "x": 199,
+    "y": 1405,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "facet-trim-11": {
+    "x": 0,
+    "y": 1405,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "facet-trim-12": {
+    "x": 1605,
+    "y": 1380,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "facet-column-1": {
+    "x": 1254,
+    "y": 1207,
+    "w": 34,
+    "h": 86,
+    "ox": 17,
+    "oy": 86
+   },
+   "facet-column-2": {
+    "x": 946,
+    "y": 1207,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "facet-column-3": {
+    "x": 903,
+    "y": 1207,
+    "w": 42,
+    "h": 116,
+    "ox": 21,
+    "oy": 116
+   },
+   "facet-column-4": {
+    "x": 717,
+    "y": 982,
+    "w": 48,
+    "h": 131,
+    "ox": 24,
+    "oy": 131
+   },
+   "facet-column-5": {
+    "x": 556,
+    "y": 982,
+    "w": 46,
+    "h": 146,
+    "ox": 23,
+    "oy": 146
+   },
+   "facet-column-6": {
+    "x": 513,
+    "y": 982,
+    "w": 42,
+    "h": 161,
+    "ox": 21,
+    "oy": 161
+   },
+   "facet-light-1": {
+    "x": 1598,
+    "y": 1207,
+    "w": 57,
+    "h": 63,
+    "ox": 28,
+    "oy": 31
+   },
+   "facet-light-2": {
+    "x": 1401,
+    "y": 1207,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "facet-light-3": {
+    "x": 1338,
+    "y": 1207,
+    "w": 62,
+    "h": 65,
+    "ox": 31,
+    "oy": 32
+   },
+   "facet-light-4": {
+    "x": 1458,
+    "y": 1207,
+    "w": 62,
+    "h": 64,
+    "ox": 31,
+    "oy": 0
+   },
+   "facet-light-5": {
+    "x": 1656,
+    "y": 1207,
+    "w": 76,
+    "h": 61,
+    "ox": 38,
+    "oy": 30
+   },
+   "facet-light-6": {
+    "x": 1521,
+    "y": 1207,
+    "w": 76,
+    "h": 64,
+    "ox": 38,
+    "oy": 0
+   }
+  }
+ ]
+}
