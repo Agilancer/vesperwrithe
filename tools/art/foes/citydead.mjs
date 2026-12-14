@@ -1,3 +1,4 @@
+import { dressMarket } from './_market.mjs';
 // The dead of Phobos (atlas foe_citydead; behaviour src/foes/citydead.js): the risen of the Bone Yards and the Cinder
 // Quarter, who only ever claw up out of earth (the rise is clipped at the floor: the hands first, then the head, the
 // shoulders, a knee), plague-dead in the Tanners' Row, hanged men cut down from the gibbets of the Barracks Ward, burnt
@@ -95,6 +96,7 @@ export const DEFS = (() => {
     D.charnelknight = { look: L, anims: { rise: rise(b, st), idle: M.idle(st), walk: M.walk(b, st, { stride: 11, dur: 6 }), attack: M.swing(st, { hold: 11 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the grave-hound
   D.gravehound = hound();
+  for (const id of ["ashrisen"]) dressMarket(D[id].look, id);
   return D;
 })();
 
