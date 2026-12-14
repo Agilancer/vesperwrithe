@@ -68,7 +68,7 @@ const ROOM = {
     K.hang('tackle_block', 21, 2);
     K.candles(23, 12); K.candles(48, 30); K.candles(73, 10);
     K.ent('chest', 32, 23, { item: 'gold', id: r.id });
-    K.foe('rat', 37, 36).foe('duskbat', 30, 50).foe('rat', 8, 73).foe('slime', 31, 73);
+    K.foe('rat', 37, 36).foe('duskbat', 30, 50).foe('rat', 11, 73).foe('slime', 4, 73);
   },
   // The Rat Run: a long low cellar of bottle bins, the way to the wayring. The first time through the rats come out of
   // every bin, and their king after them.
@@ -216,7 +216,7 @@ const ROOM = {
     K.plat(24, 29, 19, 'butcher_block'); K.wall('vault_herring').band('chain_hooks', 1, 38, 15, { dim: 0.3 }).band('brick_arcade', 1, 38, 23, { dim: 0.5 });
     K.prop('straw_bale', 8, 23).prop('extras/straw_scatter', 13, 23).prop('wall_ring', 12, 18).prop('wall_ring', 28, 18).prop('butcher_stump', 4, 20).prop('salting_trough', 30, 23).prop('extras/gnaw_corner', 26, 23);
     K.candles(23, 34);
-    K.foe('hound', 9, 23).foe('hound', 31, 23);
+    K.foe('hound', 9, 23).foe('hound', 23, 23);
   },
   // The Ice Well: the font to the west, the gaol's barred door to the east, a trap of planks between them over the ice
   // store. What is kept cold down there is worth the climb back.
