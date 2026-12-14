@@ -26,7 +26,7 @@ export const SCENES = [
     bg: [{ k: 'bk_target_butts', x: 400 }, { k: 'bk_flagstaff', x: 120 }],
     plats: [{ k: 'bkp_mounting_block', run: 3, x: 232, y: 272 }, { k: 'bkp_drill_beam', run: 4, x: 296, y: 232 }],
     props: [{ k: 'sc_f_target_butt', x: 500 }, { k: 'sc_f_drill_post', x: 568 }, { k: 'sc_x_chalk_tally', x: 90 }, { k: 'sc_x_chalk_tally', x: 450 }, { k: 'sc_x_gravel_clumps', x: 330 }, { k: 'sc_f_chalk_bucket', x: 215 }],
-    hero: { x: 190 } },
+    hero: { x: 156 } },
   { name: 'guardroom_night', dark: true, wall: 'bk_guard_planks', floor: 'bk_guard_slabs', par: [{ k: 'par_night_square' }],
     bg: [{ k: 'bk_guardroom', x: 300 }],
     plats: [],
