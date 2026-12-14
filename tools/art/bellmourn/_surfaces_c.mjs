@@ -9,12 +9,12 @@ export const PART_C = [
     const S = 128, im = mkI(S, DE, 3), rows = split(S, 22), F = field(101, S, 6, 4), SW = 12;
     for (let r = 21; r >= 0; r--) { const y0 = rows[r], ch = rows[r + 1] - rows[r], off = (r % 2) * (SW >> 1);
       for (let n = -1; n < S / SW + 1; n++) { const x = n * SW + off - 0, h = hash(((n % 11) + 11) % 11, r, 5), slip = h > 0.93 ? 2 : 0, hh = ch + 3;
-        const b = 2.7 + (h < 0.25 ? -0.8 : h > 0.7 ? 0.7 : 0) + (F(x + 6, y0) > 0.5 ? 0.6 : 0) - (F(x + 6, y0) < -0.5 ? 0.5 : 0);
+        const b = 3.5 + (h < 0.25 ? -0.9 : h > 0.7 ? 0.8 : 0) + (F(x + 6, y0) > 0.5 ? 0.6 : 0) - (F(x + 6, y0) < -0.5 ? 0.5 : 0);
         if (r === 4 && n === 6) { rect(im, x, y0, SW, hh, (i, j) => idx(WO, j < 2 ? 1.2 : 2.2 - (j % 3 === 2 ? 1 : 0))); rect(im, x, y0 + hh - 1, SW, 1, DE[0]); continue; } // a slate lost: the batten and the dark of the loft
         for (let i = 0; i < SW; i++) { const mid = (SW - 1) / 2, u = (i - mid) / (mid + 0.6), drop = Math.round((1 - Math.sqrt(Math.max(0, 1 - u * u))) * 2.6), h2 = hh - drop + slip;
-          for (let j = 0; j < h2; j++) { let t = b + (j < 1 ? 0.6 : 0) - (j >= h2 - 2 ? 0.8 : 0) + (i === SW - 1 ? 0.8 : i === 0 ? -0.9 : 0); if (j === h2 - 1) t -= 0.6; P(im, x + i, y0 + j, idx(ST2, t)); }
+          for (let j = 0; j < h2; j++) { let t = b + (j < 1 ? 1.2 : 0) - (j >= h2 - 2 ? 0.6 : 0) + (i === SW - 1 ? 1 : i === 0 ? -1.2 : 0); if (j === h2 - 1) t += 0.9; P(im, x + i, y0 + j, idx(ST2, t)); }
           // the shadow the foot throws on the course below
-          for (let k = 0; k < 2; k++) lift(im, x + i, y0 + h2 + k, k ? -0.7 : -1.6);
+          for (let k = 0; k < 2; k++) lift(im, x + i, y0 + h2 + k, k ? -1.2 : -2.2);
           if (hash(n, r, 11) < 0.22 && i > 2 && i < SW - 3 && h2 > 3) P(im, x + i, y0 + h2 - 1, idx(GRS, i % 2 ? 2 : 1.4)); }
         if (h > 0.55 && h < 0.7) { P(im, x + SW - 4, y0 + 1, GL[3]); P(im, x + SW - 3, y0 + 1, GL[3]); P(im, x + SW - 3, y0 + 2, GL[2]); } // a wet glint on the lit shoulder
       } }
@@ -22,14 +22,14 @@ export const PART_C = [
   } },
   // 10. clay pantiles: S-section tiles laid in columns, each with a rounded roll on the sun side and a trough, courses 5 to 6 px, lapped feet, weathered paler tiles and moss in the troughs
   { k: 'clay_pantile', title: 'Clay pantiles, roll and trough', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, EAR, 2), rows = split(S, 22), PWD = 16, prof = [-1.6, -0.9, -0.5, -0.1, 0.3, 0.8, 1.3, 1.8, 1.3, 0.7, 0.1, -0.3, -0.7, -1, -1.2, -1.4];
-    for (let r = 0; r < 22; r++) { const y0 = rows[r], ch = rows[r + 1] - y0;
-      for (let c = 0; c < S / PWD; c++) { const h = hash(c, r, 15), pale = h > 0.78, dk = h < 0.2, moss = hash(c, r, 19) < 0.16, off = 0;
+    const S = 128, im = mkI(S, EAR, 2), rows = split(S, 22), PWD = 16, prof = [-2, -1.4, -0.8, -0.3, 0.3, 1, 1.7, 2.3, 1.6, 0.8, 0.1, -0.5, -1, -1.4, -1.6, -1.8];
+    for (let r = 21; r >= 0; r--) { const y0 = rows[r], ch = rows[r + 1] - y0;
+      for (let c = 0; c < S / PWD; c++) { const h = hash(c, r, 15), pale = h > 0.78, dk = h < 0.2, moss = false, off = 0;
         for (let j = 0; j < ch + 1; j++) for (let i = 0; i < PWD; i++) { const x = c * PWD + i;
-          let t = 3.6 + prof[i] * 0.8 + (pale ? 0.9 : dk ? -0.7 : 0);
-          if (j === 0) t += 0.9; if (j >= ch - 2) t -= j === ch - 1 ? 1.2 : 0.5; if (j === ch) t = 0.3; // the foot overlaps the course below; its shadow
+          let t = 4.3 + prof[i] * 0.7 + (pale ? 0.9 : dk ? -0.7 : 0);
+          if (j === 0) t += 1.3; if (j >= ch - 2) t -= j === ch - 1 ? 2.4 : 1; if (j === ch) t = 0.3; // the foot overlaps the course below; its shadow
           let R = EAR; if (pale && j < ch - 1 && i > 4 && i < 13) { R = HA; t -= 0.5; } if (moss && i < 5 && j > 1 && j < ch - 1) { R = GRS; t = 1.6 + (j === 2 ? 0.6 : 0); }
-          if (j === ch) { lift(im, x, y0 + j, -1.4); continue; }
+          if (j === ch) { lift(im, x, (y0 + j) % S, -2); continue; }
           P(im, x, y0 + j, idx(R, t)); } } }
     return im;
   } },
@@ -40,7 +40,7 @@ export const PART_C = [
       for (let x = 0; x < S; x += 2) { const w = 2; // a strand bundle 2 px wide, drawn in whole runs down its length
         let y = 0; const L = hash(x, c, 3); const butt = CH - 1 + Math.round((hash(x >> 1, c, 9) - 0.5) * 4);
         while (y < butt) { const seg = 4 + Math.floor(hash(x, y + c * 40, 5) * 7), g = hash(x >> 1, y + c * 51, 7); const wea = F(x, y0 + y) > 0.3;
-          for (let j = y; j < Math.min(butt, y + seg); j++) for (let i = 0; i < w; i++) { let t = (wea ? 3.2 : 4.0) + (g < 0.25 ? -0.9 : g > 0.75 ? 0.7 : 0) + (i === w - 1 ? 0.6 : -0.3) - (j < 4 ? 1.6 - j * 0.45 : 0) - (j > butt - 3 ? 0.5 : 0); let R = wea && g > 0.5 ? HA : WO; if (R === HA) t -= 0.2; P(im, x + i, y0 + j, idx(R, t)); }
+          for (let j = y; j < Math.min(butt, y + seg); j++) for (let i = 0; i < w; i++) { let t = (wea ? 2.6 : 3.4) + (g < 0.25 ? -0.9 : g > 0.75 ? 0.7 : 0) + (i === w - 1 ? 0.6 : -0.3) - (j < 4 ? 1.6 - j * 0.45 : 0) - (j > butt - 3 ? 0.5 : 0); const R = WO; P(im, x + i, y0 + j, idx(R, t)); }
           y += seg; }
         for (let j = butt; j < CH; j++) for (let i = 0; i < w; i++) P(im, x + i, y0 + j, idx(WO, 1.2)); // the dark under the lip: the course below is in shadow
       }
@@ -54,8 +54,8 @@ export const PART_C = [
   { k: 'plank_shutter_oxblood', title: 'Oxblood-painted plank shutters, strap hinges', kind: 'wall', paint() {
     const S = 128, im = mkI(S, WO, 2), F = field(121, S, 8, 6);
     for (let p = 0; p < 16; p++) { const x0 = p * 8, tone = hash(p, 1, 31);
-      for (let j = 0; j < S; j++) for (let i = 0; i < 8; i++) { let R = CAR, t = 1.9 + (tone < 0.3 ? -0.3 : tone > 0.7 ? 0.4 : 0) + (i === 7 ? 0.7 : i === 1 ? -0.4 : 0); if (i === 0) t = 0.2;
-        const f = F(x0 + i, j) + (hash(p, j >> 3, 2) - 0.5) * 0.3; if (f > 0.48 && i > 0) { R = WO; t = 2.2 + (i === 7 ? 0.6 : 0) + (hash(i, j >> 2, p) < 0.3 ? -0.5 : 0); }
+      for (let j = 0; j < S; j++) for (let i = 0; i < 8; i++) { let R = CAR, t = 0.5 + (tone < 0.3 ? -0.3 : tone > 0.7 ? 0.4 : 0) + (i === 7 ? 0.7 : i === 1 ? -0.4 : 0); if (i === 0) t = 0.2;
+        const f = F(x0 + i, j) + (hash(p, j >> 3, 2) - 0.5) * 0.3; if (f > 0.62 && i > 0) { R = WO; t = 2.2 + (i === 7 ? 0.6 : 0) + (hash(i, j >> 2, p) < 0.3 ? -0.5 : 0); }
         P(im, x0 + i, j, idx(R, t)); } }
     // hinge straps: a leaf is four planks (32 px) wide; the strap runs 26 px in from the hanging edge, tapering to a point, its eye at the edge
     for (const [lx, flip] of [[0, false], [32, true], [64, false], [96, true]]) for (const y of [14, 50, 78, 114]) {
@@ -88,9 +88,9 @@ export const PART_C = [
     const S = 128, im = mkI(S, WO, 2), Q = 16;
     for (let qy = 0; qy < 8; qy++) for (let qx = 0; qx < 8; qx++) { const x0 = qx * Q + 3, y0 = qy * Q + 3, W = 13, h = hash(qx, qy, 51), lit = hash(qx >> 1, qy >> 1, 52) < 0.22 && ((qx >> 1) + (qy >> 1)) % 2 === 0;
       for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { let c; const came = i === 0 || j === 0 || i === W - 1 || j === W - 1;
-        if (came) c = IRN[(i === W - 1 || j === 0) ? 3 : 1]; else if (lit) c = idx(AMB, 1.2 + (i + (W - j) > 16 ? 0.7 : 0) + (h > 0.7 ? 0.3 : 0)); else c = idx(GL, 1.2 + (i + (W - 1 - j) > 17 ? 0.8 : 0) + (h > 0.8 ? -0.5 : 0));
+        if (came) c = IRN[(i === W - 1 || j === 0) ? 3 : 1]; else if (lit) c = idx(AMB, 1); else c = idx(GL, 0.9 + (h > 0.8 ? -0.5 : 0));
         P(im, x0 + i, y0 + j, c); }
-      if (!lit) { for (let k = 0; k < 4; k++) { P(im, x0 + 8 + k, y0 + 5 - k, GL[4 - (k > 1 ? 1 : 0)]); } P(im, x0 + 9, y0 + 5, GL[3]); }
+      if (!lit) { for (let k = 0; k < 3; k++) { P(im, x0 + 8 + k, y0 + 5 - k, GL[2]); P(im, x0 + 9 + k, y0 + 5 - k, GL[3]); } }
     }
     // the oak grid: top and east edges lit
     for (let qx = 0; qx < 8; qx++) { const wide = qx % 4 === 0; for (let j = 0; j < S; j++) for (let i = 0; i < 3; i++) P(im, qx * Q + i, j, idx(WO, [2, 3, 3.4][i] - (wide ? 0.2 : 0))); }
@@ -101,7 +101,8 @@ export const PART_C = [
   // 15. a painted shop dado: plaster above a moulded rail, green tongue-and-groove boarding with beaded joints below, a skirting; paint chipped at the foot
   { k: 'shop_dado_green', title: 'Green shop dado: rail, beaded boarding, skirting', kind: 'wall', paint() {
     const S = 128, im = mkI(S, HA, 5), F = field(141, S, 8, 6);
-    for (let y = 0; y < 72; y++) for (let x = 0; x < S; x++) { const f = F(x, y); P(im, x, y, idx(HA, 5.4 + (f > 0.5 ? 0.9 : f < -0.5 ? -0.8 : 0) - (y < 2 ? 1 : 0))); }
+    for (let y = 0; y < 72; y++) for (let x = 0; x < S; x++) { const f = F(x, y); P(im, x, y, idx(HA, 5.4 - (y < 2 ? 1 : 0))); }
+    for (let k = 0; k < 12; k++) { const y = Math.floor(hash(k, 1, 7) * 70), x = Math.floor(hash(k, 2, 7) * S), l = 14 + Math.floor(hash(k, 3, 7) * 22); for (let i = 0; i < l; i++) lift(im, x + i, y, 0.9); }
     // the rail: a cap, a bead, a hollow, drawn as bands
     const rail = [5.8, 5, 3.6, 3.2, 3, 2.4, 1.4]; rail.forEach((t, j) => { for (let x = 0; x < S; x++) P(im, x, 72 + j, idx(GRS, t * 0.75 + 0.4)); });
     for (let x = 0; x < S; x++) { lift(im, x, 79, -1.4); lift(im, x, 80, -0.9); }

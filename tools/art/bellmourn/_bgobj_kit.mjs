@@ -19,7 +19,7 @@ export const Hl = E.hall, Cd = E.cloud, St = E.stone, Dp = E.deep, Ea = E.earth,
   Gl = E.glass, Gr = E.grass, Lf = E.leaf, Sk = E.sky, Mo = E.moon, Bz = E.bronze, Wx = E.wax, Mi = E.mist, Wt = E.water;
 const WH = new Map(); for (const R of [Hl, Cd, St, Dp, Ea, Wd, Bk, Ir, Fl, Gd, Cp, Gl, Gr, Lf, Sk, Mo, Bz, Wx, Mi, Wt, E.marble]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
 export const rampOf = (c) => (WH.get(c) || [null])[0];
-export const lit = (c, d) => { const w = WH.get(c); if (!w) return c; return w[0][cl(w[1] + d, 0, w[0].length - 1)]; };
+export const lit = (c, d) => { const w = WH.get(c); if (!w) return c; return w[0][cl(Math.round(w[1] + d), 0, w[0].length - 1)]; };
 export const idx = (c) => (WH.get(c) || [0, -1])[1];
 
 // value noise (cell s divides 512 so it wraps)
@@ -32,12 +32,12 @@ export function vn(x, y, s, seed = 1) {
 
 // ---- washes: the colours a plaster front is limed in -------------------------------------------------------------------------
 export const WASH = {
-  cream: { R: Hl, b: 4.7 }, rose: { R: Hl, b: 3.9 }, lime: { R: Cd, b: 4.1 }, umber: { R: Ea, b: 4.5 }, bone: { R: Hl, b: 5.4 }, dusk: { R: St, b: 4.2 },
+  cream: { R: Hl, b: 5.0 }, rose: { R: Hl, b: 3.9 }, lime: { R: Cd, b: 4.6 }, umber: { R: Ea, b: 4.5 }, bone: { R: Hl, b: 5.4 }, dusk: { R: St, b: 4.2 },
 };
 // plaster colour at a pixel: lime breaks, damp patches (clusters, never single pixels)
 export function plasterAt(w, x, y, seed = 3, o = {}) {
   const n = vn(x, y, 8, seed), m = vn(x, y, 16, seed + 5); let t = w.b;
-  if (n > 0.74) t += 0.7; else if (n < 0.2) t -= 0.6; if (m > 0.8) t += 0.4;
+  if (n > 0.8) t += 0.55; else if (n < 0.14) t -= 0.55; if (m > 0.85) t += 0.3;
   if (o.damp && y > o.damp && vn(x, y, 8, seed + 9) > 0.55) t -= 0.7;
   return at(w.R, t);
 }
@@ -55,6 +55,8 @@ export function beamV(T, x, y0, w, y1, b = 2.4, R = Wd) {
   for (let i = 0; i < w; i++) for (let y = y0; y < y1; y++) { let t = b; if (i === 0) t = b - 1.2; else if (i === w - 1) t = b + 1.3; else if (i === w - 2 && w > 4) t = b + 0.5; else if (hash(x + i, Math.floor(y / 8), 6) < 0.17) t = b - 0.6; T.px(x + i, y, at(R, t)); } }
 // a diagonal brace, w wide (measured across x), from (x0, y0) to (x1, y1)
 export function brace(T, x0, y0, x1, y1, w = 4, b = 2.4) {
+  if (Math.abs(x1 - x0) > Math.abs(y1 - y0)) { const m = (y1 - y0) / (x1 - x0), t = Math.max(3, Math.round(w * 0.9)); const xa = Math.min(x0, x1), xb = Math.max(x0, x1);
+    for (let x = xa; x < xb; x++) { const yc = Math.round(y0 + (x + 0.5 - x0) * m); for (let j = 0; j < t; j++) T.px(x, yc + j, at(Wd, b + (j === 0 ? 1.2 : j === t - 1 ? -1.2 : (hash(Math.floor(x / 4), j, 5) < 0.14 ? -0.6 : 0)))); } return; }
   const f = (x, y) => { const xl = x0 + (y - y0) / (y1 - y0) * (x1 - x0), u = x - xl; return at(Wd, u < 1 ? b - 1.2 : u >= w - 1 ? b + 1.2 : b + (hash(Math.floor(x / 3), Math.floor(y / 3), 5) < 0.14 ? -0.6 : 0)); };
   T.poly([[x0, y0], [x0 + w, y0], [x1 + w, y1], [x1, y1]], f); }
 // darken plaster-ish pixels in a box by d steps (cast shadow of a proud timber, an eave, an awning)
@@ -96,17 +98,18 @@ export function inShape(x, y, x0, y0, w, h, arch) {
 // outer w x h, frame f; lit panes are warm (flame 2..3.4), dark ones are glass with a lit top and right edge
 export function win(T, cx, y0, w, h, o = {}) {
   const x0 = Math.round(cx - w / 2), f = o.f ?? (w >= 22 ? 2 : 1), lt = o.lit, arch = o.arch, sd = o.seed ?? 1;
-  const mull = o.mull ?? (w >= 22), trans = o.trans ?? (h >= 28 ? Math.round(h * 0.38) : 0), glow = o.glow ?? 0;
-  const ix0 = x0 + f, ix1 = x0 + w - f, iy0 = y0 + f, iy1 = y0 + h - f, mx = Math.floor((ix0 + ix1) / 2);
+  const cols = o.cols ?? (w >= 22 ? 2 : 1), trans = o.trans ?? (h >= 28 ? Math.round(h * 0.38) : 0), glow = o.glow ?? 0;
+  const ix0 = x0 + f, ix1 = x0 + w - f, iy0 = y0 + f, iy1 = y0 + h - f, mxs = []; for (let k = 1; k < cols; k++) mxs.push(Math.floor(ix0 + (ix1 - ix0) * k / cols));
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
     if (!inShape(x, y, x0, y0, w, h, arch)) continue;
     const inner = inShape(x, y, ix0, iy0, ix1 - ix0, iy1 - iy0, arch);
     if (!inner) { const edgeR = !inShape(x + 1, y, x0, y0, w, h, arch), edgeT = !inShape(x, y - 1, x0, y0, w, h, arch), edgeL = !inShape(x - 1, y, x0, y0, w, h, arch); T.px(x, y, at(o.fR || Wd, (o.fb ?? 2.5) + (edgeT ? 1.2 : edgeR ? 0.9 : edgeL ? -1 : y >= y0 + h - 1 ? -1.2 : 0))); continue; }
     // pane space
-    const isMull = (mull && x >= mx - 1 && x < mx + 1) || (trans && y >= y0 + trans && y < y0 + trans + 2);
-    if (isMull) { T.px(x, y, at(o.fR || Wd, (o.fb ?? 2.5) - 0.3 + (x === mx ? 0.6 : 0))); continue; }
+    const mm = mxs.find((m) => x >= m - 1 && x < m + 1), isMull = mm !== undefined || (trans && y >= y0 + trans && y < y0 + trans + 2);
+    if (isMull) { T.px(x, y, at(o.fR || Wd, (o.fb ?? 2.5) - 0.3 + (x === mm ? 0.6 : 0))); continue; }
     // which pane (for a per-pane glow)
-    const px0 = mull ? (x < mx ? ix0 : mx + 1) : ix0, px1 = mull ? (x < mx ? mx - 1 : ix1) : ix1, py0 = trans ? (y < y0 + trans ? iy0 : y0 + trans + 2) : iy0, py1 = trans ? (y < y0 + trans ? y0 + trans : iy1) : iy1;
+    let px0 = ix0, px1 = ix1; for (const m of mxs) { if (x < m - 1) { px1 = Math.min(px1, m - 1); } else if (x >= m + 1) px0 = Math.max(px0, m + 1); }
+    const py0 = trans ? (y < y0 + trans ? iy0 : y0 + trans + 2) : iy0, py1 = trans ? (y < y0 + trans ? y0 + trans : iy1) : iy1;
     const pu = (x - px0 + 0.5) / Math.max(1, px1 - px0), pv = (y - py0 + 0.5) / Math.max(1, py1 - py0), pk = hash(Math.floor(px0 / 3), Math.floor(py0 / 3), sd);
     if (lt) { const e = 1 - Math.max(Math.abs(pu - 0.5), Math.abs(pv - 0.5)) * 2; let t = 1.9 + e * 1.5 + (pk - 0.5) * 0.7 + glow; if (x === ix0 || y === iy0) t -= 0.7; T.px(x, y, at(Fl, t)); }
     else { let t = 1.1 + pk * 0.6 + (arch ? 0.3 : 0); if (x === ix1 - 1 || y === iy0) t += 1.1; else if (x === ix0 || y === iy1 - 1) t -= 0.5; if (o.dim) t -= 0.6; T.px(x, y, at(Gl, t)); }
@@ -117,12 +120,12 @@ export function win(T, cx, y0, w, h, o = {}) {
 }
 // a pair of plank shutters; open ones stand against the wall beside the window, closed ones cover it (a warm slit in the join)
 export function shutters(T, cx, y0, w, h, o = {}) {
-  const R = o.R || Gr, b = o.b ?? 1.9, lw = Math.round(w / 2), x0 = Math.round(cx - w / 2);
+  const R = o.R || Gr, b = o.b ?? 1.9, lw = o.lw ?? Math.round(w / 2), x0 = Math.round(cx - (o.gap ?? w) / 2); if (o.gap) w = o.gap;
   const leaf = (xa, wd, side) => { for (let y = y0; y < y0 + h; y++) for (let x = xa; x < xa + wd; x++) { const lx = x - xa, k = Math.floor(lx / 4), rx = lx % 4; let t = b + (hash(k, 3, 8) < 0.25 ? -0.4 : 0); if (rx === 0) t = b - 1.1; else if (rx === 3) t = b + 0.4; if (y === y0) t = b + 1.2; else if (y === y0 + h - 1) t = b - 1.2; T.px(x, y, at(R, t)); }
     for (const yy of [y0 + 5, y0 + h - 7]) for (let x = xa; x < xa + wd; x++) { T.px(x, yy, at(Ir, 2.6)); T.px(x, yy + 1, at(Ir, 1.6)); } };
   if (o.closed) { leaf(x0, lw - 1, -1); leaf(x0 + lw + 1, w - lw - 1, 1); if (o.glow !== false) for (let y = y0 + 2; y < y0 + h - 2; y++) { T.px(x0 + lw - 1, y, at(Fl, 1.6)); T.px(x0 + lw, y, at(Fl, 2.2)); }
     const cy = y0 + 8; for (const xa of [x0 + Math.floor(lw / 2) - 1, x0 + lw + 1 + Math.floor((w - lw) / 2) - 1]) { T.px(xa, cy, at(Fl, 2.2)); T.px(xa + 1, cy, at(Fl, 2.6)); T.px(xa, cy + 1, at(Fl, 2.2)); T.px(xa + 1, cy + 1, at(Fl, 2.6)); T.px(xa, cy + 2, at(Fl, 1.8)); } }
-  else { leaf(x0 - lw - 1, lw, -1); leaf(x0 + w + 1, lw, 1); }
+  else { leaf(x0 - lw, lw, -1); leaf(x0 + w, lw, 1); }
 }
 export function flowerBox(T, cx, y, w, o = {}) {
   const x0 = Math.round(cx - w / 2); for (let j = 0; j < 6; j++) for (let x = x0; x < x0 + w; x++) T.px(x, y + j, at(Wd, j === 0 ? 3.4 : j === 5 ? 1 : x === x0 ? 1.6 : x === x0 + w - 1 ? 3 : 2.3));
@@ -133,8 +136,8 @@ export function flowerBox(T, cx, y, w, o = {}) {
 // opening x0..x1, top y0, floor yb. interior: deep ramp bands; o.glow a warm slit on the far side
 export function opening(T, x0, y0, x1, yb, o = {}) {
   const w = x1 - x0, h = yb - y0;
-  for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { if (!inShape(x, y, x0, y0, w, h, o.arch)) continue; const u = (y - y0) / h; let t = 0.4 + u * 1.3 + (x < x0 + 3 ? -0.4 : 0) + (x >= x1 - 2 ? 0.2 : 0);
-    if (o.glow && x >= x1 - 5 - (o.glowW ?? 0) && u > 0.1) t = 1.6; T.px(x, y, o.glow && x >= x1 - 5 - (o.glowW ?? 0) && u > 0.1 ? at(Fl, 0.5 + u * 1.2) : at(Dp, t)); }
+  for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { if (!inShape(x, y, x0, y0, w, h, o.arch)) continue; const u = (y - y0) / h; let t = 1.0 + u * 0.8 + (x < x0 + 3 ? -0.5 : 0) + (x >= x1 - 2 ? 0.3 : 0); if (!o.glow && u > 0.8 && x > x0 + 3) { T.px(x, y, at(Hl, 0.6 + (u - 0.8) * 5 + (x > x0 + w * 0.5 ? 0.6 : 0))); continue; }
+    if (o.glow && x >= x0 + w * 0.45 && u > 0.12) { T.px(x, y, at(Hl, 1.2 + u * 1.6 + (x > x1 - 4 ? -0.6 : 0))); continue; } T.px(x, y, at(Dp, t)); }
   // the floor beyond the sill: one lighter band
   for (let x = x0; x < x1; x++) { T.px(x, yb - 4, at(Dp, 2.4)); T.px(x, yb - 3, at(Dp, 1.8)); }
 }
@@ -166,11 +169,11 @@ export function hood(T, cx, y, hw, rise, o = {}) { gableTri(T, cx, y, hw, rise, 
 
 // ---- roofs --------------------------------------------------------------------------------------------------------------------
 // the colour of a roof tile at a pixel; d counts rows up from the eave; xr the left of the roof (so joints line up)
-export const ROOF = { slate: { R: St, b: 2.9, rh: 5, sw: 10 }, clay: { R: Ea, b: 4.0, rh: 6, sw: 8 }, pan: { R: Ea, b: 3.9, rh: 7, sw: 10 }, thatch: { R: Wd, b: 3.3, rh: 7, sw: 6 }, shingle: { R: Wd, b: 2.5, rh: 5, sw: 7 }, bluslate: { R: St, b: 3.6, rh: 5, sw: 10 } };
+export const ROOF = { slate: { R: St, b: 2.9, rh: 5, sw: 10 }, clay: { R: Ea, b: 4.0, rh: 6, sw: 8 }, pan: { R: Ea, b: 3.9, rh: 7, sw: 10 }, thatch: { R: Wd, b: 3.3, rh: 9, sw: 6 }, shingle: { R: Wd, b: 2.5, rh: 5, sw: 7 }, bluslate: { R: St, b: 3.6, rh: 5, sw: 10 } };
 export function roofTone(k, x, y, yE, xr, bias = 0, sd = 2) {
   const K = typeof k === 'string' ? ROOF[k] : k, d = yE - 1 - y, rh = K.rh, r = Math.floor(d / rh), ry = d % rh, off = (r & 1) ? Math.floor(K.sw / 2) : 0, q = x - xr + off, bx = Math.floor(q / K.sw), lx = q % K.sw, hv = hash(bx, r, sd);
   let t = K.R === St ? K.b + bias : K.b + bias;
-  if (k === 'thatch' || K.R === Wd && K === ROOF.thatch) { const rb = Math.floor(hash(x >> 1, r, 5) * 3); if (ry < rb) return at(Wd, 1.4); t = K.b + (ry > rh - 3 ? 0.5 : 0) + (hash(x, Math.floor((y + r * 3) / 5), 2) < 0.22 ? -0.9 : hash(x, Math.floor((y + r * 4) / 4), 3) > 0.85 ? 0.7 : 0) + bias; if (ry === rh - 1) t = K.b - 1; return at(K.R, t); }
+  if (K === ROOF.thatch) { const sk = hash(x >> 1, r, 2); t = K.b + bias + (sk < 0.2 ? -0.55 : sk > 0.82 ? 0.55 : 0); if (ry >= rh - 2) t -= 1.5; else if (ry <= 1) t += 0.6; else if (ry === 4 && (r & 1)) t += 1.0; else if (ry === 3 && (r & 1)) t -= 0.8; return at(K.R, t); }
   if (K === ROOF.pan) { const lp = ((x - xr) % K.sw + K.sw) % K.sw; t = K.b + bias + (lp < 2 ? -1.1 : lp < 4 ? -0.2 : lp < 7 ? 0.9 : lp < 8 ? 0.3 : -0.7); if (ry === rh - 1 && lp < 6) t -= 1.2; else if (ry === 0 && lp >= 3 && lp < 7) t += 0.5; if (hash(Math.floor((x - xr) / K.sw), r, sd) > 0.85) t -= 0.5; return at(K.R, t); }
   t += (hv < 0.2 ? -0.6 : hv > 0.82 ? 0.7 : 0);
   if (ry === rh - 1) t -= 1.7; else if (lx === 0) t -= 1.3; else if (ry === 0) t += 0.9; else if (K === ROOF.clay && hv > 0.9) { return at(Hl, 3.2); }
@@ -195,6 +198,7 @@ export function gableTri(T, cx, yE, hw, rise, o = {}) {
     const w = o.wash || WASH.cream; T.poly([[cx - hw, yE], [cx, yE - rise], [cx + hw, yE]], (x, y) => plasterAt(w, x, y, o.seed ?? 3));
     if (o.stone) T.poly([[cx - hw, yE], [cx, yE - rise], [cx + hw, yE]], (x, y) => { const r = Math.floor((yE - y) / 9), q = x + (r & 1) * 11; const ry = (yE - y) % 9, lx = ((q % 22) + 22) % 22; const hv = hash(Math.floor(q / 22), r, 4); return at(St, 3.4 + (ry === 0 || lx === 0 ? -1.8 : ry === 8 ? 0.8 : hv < 0.2 ? -0.7 : hv > 0.8 ? 0.6 : 0)); });
   }
+  if (o.chim) chimney(T, o.chim.x, Math.round(L(o.chim.x + (o.chim.w ?? 16) / 2)) + 24, o.chim.h, { ...o.chim, flash: false });
   // verge bands
   const band = (sgn) => { const xe = cx + sgn * (hw + ov), pts = [[xe, L(xe) - vt], [cx, L(cx) - vt], [cx, L(cx)], [xe, L(xe)]];
     T.poly(pts, (x, y) => { const lx = Math.abs(x - cx), seg = Math.floor(lx / 7), top = y - (L(x) - vt), rb = K.b + (sgn > 0 ? 0.6 : -0.9) + (hash(seg, sgn, 6) < 0.3 ? -0.4 : hash(seg, sgn, 7) > 0.75 ? 0.4 : 0);
@@ -218,7 +222,7 @@ export function chimney(T, x, yBase, h, o = {}) {
     if (ry === 3 || jx === 0) t = b - 1.3; else if (ry === 0) t += 0.4; if (i < 2) t -= 0.9; else if (i >= w - 3) t += 0.9 + (i === w - 1 ? 0.3 : 0); T.px(xx, y, at(R, t)); }
   const wy = top + Math.round(h * 0.45); for (let i = -1; i < w + 1; i++) { T.px(x + i, wy, at(St, 4.6)); T.px(x + i, wy + 1, at(St, 3.4)); T.px(x + i, wy + 2, at(St, 1.8)); }
   for (let j = 0; j < 4; j++) for (let i = -2; i < w + 2; i++) T.px(x + i, top + j, at(St, j === 0 ? 5.3 : j === 3 ? 1.6 : 3.8 + (i > w - 4 ? 0.7 : 0)));
-  for (let i = -1; i < w + 1; i++) { T.px(x + i, yBase, at(Ir, 3.8)); T.px(x + i, yBase + 1, at(Ir, 2)); }
+  if (o.flash !== false) for (let i = -1; i < w + 1; i++) { T.px(x + i, yBase, at(Ir, 3.8)); T.px(x + i, yBase + 1, at(Ir, 2)); }
   const gap = w / (pots + 1);
   for (let p = 0; p < pots; p++) { const pc = Math.round(x + gap * (p + 1)), pw = 6, ph = 9 + (p % 2); for (let j = 0; j < ph; j++) { const ww = j < 2 ? pw : j > ph - 3 ? pw - 1 : pw - 2 + (j % 5 === 0 ? 1 : 0); for (let i = 0; i < ww; i++) { const xx = pc - (ww >> 1) + i; T.px(xx, top - 1 - j + 0, at(Ea, 4.4 + (i === ww - 1 ? 0.9 : i === 0 ? -1 : 0) + (j < 1 ? 0.5 : 0))); } }
     for (let i = -2; i < 2; i++) T.px(pc + i, top - ph, at(Dp, 0.2)); for (let i = -3; i < 3; i++) T.px(pc + i, top - ph + 1, at(Ea, 5)); }
@@ -261,7 +265,7 @@ export function fascia(T, x0, y0, w, h, field = [Cp, 1.6]) { for (let j = 0; j <
 export const EMB = {
   bell(T, cx, cy) { const rows = ['..bb..', '.bBBb.', '.bBBc.', 'bBBBcc', 'bBBBcc', 'bBBBcc', 'bbbbcc', '..dd..']; rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const k = r[i]; if (k === '.') continue; T.px(cx - 3 + i, cy - 4 + j, at(Bz, k === 'b' ? 4 : k === 'B' ? 4.4 : k === 'c' ? 3.2 : 2.2)); } }); },
   loaf(T, cx, cy) { for (const [dx, dy] of [[-4, 2], [3, -1]]) for (let j = -2; j <= 2; j++) for (let i = -4; i <= 4; i++) { if (Math.hypot(i / 4.4, j / 2.6) <= 1) T.px(cx + dx + i, cy + dy + j - 1, at(Wd, 4.1 + (j < 0 ? 0.8 : j > 1 ? -0.9 : 0) + ((i + 8) % 4 === 0 && j < 1 ? -0.8 : 0))); } },
-  shears(T, cx, cy) { for (let k = -3; k <= 3; k++) { T.px(cx + k, cy - 5 + Math.abs(k) + 3, at(Ir, 4.5)); T.px(cx - k, cy - 5 + Math.abs(k) + 3, at(Ir, 3.4)); } for (const dx of [-3, 3]) { for (let i = -1; i <= 1; i++) { T.px(cx + dx + i, cy + 4, at(Ir, 4)); T.px(cx + dx + i, cy + 6, at(Ir, 3)); } T.px(cx + dx - 2, cy + 5, at(Ir, 3)); T.px(cx + dx + 2, cy + 5, at(Ir, 4)); } },
+  shears(T, cx, cy) { for (let k = -3; k <= 3; k++) { T.px(cx + k, cy - 5 + Math.abs(k) + 3, at(Ir, 5)); T.px(cx - k, cy - 5 + Math.abs(k) + 3, at(Ir, 4)); } for (const dx of [-3, 3]) { for (let i = -1; i <= 1; i++) { T.px(cx + dx + i, cy + 4, at(Ir, 5)); T.px(cx + dx + i, cy + 6, at(Ir, 4)); } T.px(cx + dx - 2, cy + 5, at(Ir, 4)); T.px(cx + dx + 2, cy + 5, at(Ir, 5)); } },
   mortar(T, cx, cy) { for (let j = 0; j < 6; j++) for (let i = -5 + Math.floor(j / 2); i <= 5 - Math.floor(j / 2); i++) T.px(cx + i, cy + j, at(Bz, 3.2 + (i > 1 ? 0.9 : i < -3 ? -0.6 : 0) + (j === 0 ? 0.6 : 0))); for (let k = 0; k < 9; k++) { T.px(cx + 3 + Math.floor(k * 0.7), cy - 5 + Math.floor(k * 0.9), at(Hl, 5.2)); T.px(cx + 4 + Math.floor(k * 0.7), cy - 5 + Math.floor(k * 0.9), at(Hl, 4)); } },
   candle(T, cx, cy) { for (let j = 0; j < 9; j++) for (let i = -2; i <= 2; i++) T.px(cx + i, cy - 1 + j, at(Wx, i > 0 ? 2 : i < -1 ? 0.2 : 1.2)); for (let i = -3; i <= 3; i++) T.px(cx + i, cy + 8, at(Bz, 3.2)); for (let j = 0; j < 5; j++) { const hw = j < 1 ? 0 : j > 3 ? 1 : 1; for (let i = -hw; i <= hw; i++) T.px(cx + i, cy - 2 - j, at(Fl, j < 2 ? 3.5 : 2.4)); } T.px(cx, cy - 1, at(Dp, 1)); },
   pig(T, cx, cy) { for (let j = -3; j <= 3; j++) for (let i = -6; i <= 5; i++) if (Math.hypot(i / 6.4, j / 3.6) <= 1) T.px(cx + i, cy + j, at(Hl, 5.4 + (j < -1 ? 0.5 : j > 1 ? -1.2 : 0))); for (const lx of [-4, -1, 2, 4]) for (let j = 0; j < 3; j++) { T.px(cx + lx, cy + 3 + j, at(Hl, 4.3)); T.px(cx + lx + 1, cy + 3 + j, at(Hl, 3.2)); } for (let j = -2; j <= 1; j++) for (let i = 5; i < 8; i++) T.px(cx + i, cy + j, at(Hl, 6)); T.px(cx + 7, cy, at(Hl, 4)); T.px(cx + 3, cy - 4, at(Hl, 6)); T.px(cx + 4, cy - 3, at(Hl, 4.4)); T.px(cx + 4, cy - 1, at(Dp, 1)); T.px(cx - 7, cy - 2, at(Hl, 4.6)); T.px(cx - 8, cy - 3, at(Hl, 4.6)); },
@@ -273,3 +277,18 @@ export const EMB = {
   horseshoe(T, cx, cy) { for (let a = 0; a <= 12; a++) { const t = Math.PI * 0.12 + a / 12 * (Math.PI * 0.76 + Math.PI * 0.0); } for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const d = Math.hypot(i, j); if (d <= 5.4 && d >= 3.2 && !(j > 1 && Math.abs(i) < 4.6 && d < 4.6 || (j > 3.2 && Math.abs(i) < 3))) T.px(cx + i, cy + j - 1, at(Ir, 4 + (i > 2 ? 0.7 : i < -2 ? -0.8 : 0))); } },
   wheat(T, cx, cy) { for (let j = -5; j <= 5; j++) T.px(cx, cy + j, at(Wd, 4)); for (let k = 0; k < 4; k++) { T.px(cx - 1, cy - 4 + k * 2, at(Wd, 5)); T.px(cx - 2, cy - 5 + k * 2, at(Wd, 4)); T.px(cx + 1, cy - 4 + k * 2, at(Wd, 4)); T.px(cx + 2, cy - 5 + k * 2, at(Wd, 5)); } },
 };
+
+// ---- finishing ----------------------------------------------------------------------------------------------------------------------
+// run a painter on an Ob(W, H) with the ground on the last row; crop to what was drawn (width) keeping the foot at the bottom; outline
+export function mk(W, H, fn, o = {}) {
+  const T = new Ob(W, H); fn(T, W, H); const b = T.bounds(); const c = T.crop(Math.max(0, b.x - 1), Math.max(0, b.y - 1), Math.min(W, b.w + 2), H - Math.max(0, b.y - 1)); const out = new Ob(c.w + 2, c.h + 1); out.blit(c, 1, 1); fin(out);
+  return out; }
+// a dormer on a tiled roof: a small front with a window and its own little gable, cheeks as shadow
+export function dormer(T, cx, yBase, w, o = {}) {
+  const hF = o.hF ?? 30, wash = o.wash || WASH.cream, x0 = Math.round(cx - w / 2), k = o.kind || 'slate';
+  plaster(T, x0, yBase - hF, x0 + w, yBase, wash, { seed: 7 }); beamV(T, x0, yBase - hF, 3, yBase, 2.4); beamV(T, x0 + w - 3, yBase - hF, 3, yBase, 2.4); beamH(T, x0, yBase - 3, x0 + w, 3, 2.2);
+  win(T, cx, yBase - hF + 5, w - 10, hF - 10, { lit: o.lit, f: 1, cols: 1, trans: 0, seed: 5, sill: false }); beamH(T, x0, yBase - hF, x0 + w, 3, 2.4);
+  gableTri(T, cx, yBase - hF, Math.round(w / 2) + 1, o.rise ?? 13, { kind: k, plain: true, ov: 4, vt: 5 });
+  shadow(T, x0 - 3, yBase - 2, x0 + w + 3, yBase + 4, 1.5, (c) => !!rampOf(c)); }
+// a loft hoist: a beam projecting from the gable with a pulley and a rope
+export function hoist(T, x, y, L = 22) { beamH(T, x, y, x + L, 4, 2.4); for (let i = 0; i < 9; i++) T.px(x + 3 + i, y + 4 + Math.floor(i * 0.9), at(Wd, 2.2 + (i > 4 ? 0.4 : 0))); const px = x + L - 3; for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j - 1.5) <= 3) T.px(px + i, y + 4 + j, at(Ir, 3.4 + (i > 0 ? 0.6 : -0.5))); for (let j = 8; j < 30; j++) { T.px(px, y + j, at(Wd, 4.2)); if (j % 3 === 0) T.px(px + 1, y + j, at(Wd, 2.4)); } for (let j = 0; j < 4; j++) { T.px(px - 1, y + 30 + j, at(Ir, 3)); T.px(px + 1, y + 30 + j, at(Ir, 3)); } T.px(px, y + 33, at(Ir, 3)); }
