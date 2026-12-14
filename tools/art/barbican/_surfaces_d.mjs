@@ -83,8 +83,8 @@ export const PART_D = [
   } },
   // 24. winch-house slate: large slate flags 32 x 16, a shallow trough worn across them where the rope ran back and forth, its floor scored with strand marks
   { k: 'bb_winch_slate_trough', title: 'Slate flags with a rope-worn trough', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, SK, 3), F = cloud(117, S, 7, 5);
-    for (let r = 0; r < 8; r++) { const w = fit(S, [32, 48, 24, 24], r * 5 + 2); let x = -((r * 27) % 31); w.forEach((ww, n) => { dressed(im, x, r * 16, ww, 16, SK, 3.4 + (hash(n, r, 5) - 0.5) * 0.8 + (F(x, r * 16) > 0.45 ? 0.4 : 0), { face: 0.2, m: 0.5 }); x += ww; }); }
+    const S = 128, im = mkI(S, SN, 3), F = cloud(117, S, 7, 5);
+    for (let r = 0; r < 8; r++) { const w = fit(S, [32, 48, 24, 24], r * 5 + 2); let x = -((r * 27) % 31); w.forEach((ww, n) => { dressed(im, x, r * 16, ww, 16, SN, 3.2 + (hash(n, r, 5) - 0.5) * 0.8 + (F(x, r * 16) > 0.45 ? 0.4 : 0), { face: 0.2, m: 0.5 }); x += ww; }); }
     // the trough: 18 px wide band, a dark shoulder, a paler dished floor, a lit far lip; the wear is wavy
     for (let x = 0; x < S; x++) { const o = Math.round(Math.sin(x * 0.05) * 2); for (let j = 0; j < 18; j++) lift(im, x, 52 + j + o, [-1, -1.6, -1.2, 0, 0.5, 0.8, 0.9, 1, 1, 1, 0.9, 0.8, 0.6, 0.2, -0.4, -1, -0.8, 1][j]); }
     for (let k = 0; k < 13; k++) { const x = (k * 10 + 3) % S, y = 56 + (k % 3) * 4; for (let i = 0; i < 6; i++) lift(im, x + i, y + (i >> 1), -1.2); } // strand scores: short slanting runs

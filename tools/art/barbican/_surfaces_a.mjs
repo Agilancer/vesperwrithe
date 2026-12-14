@@ -36,7 +36,7 @@ export const PART_A = [
   // 4. granite: 8 px courses of squared blocks, the arrises chipped and the faces pecked into pale and dark patches
   { k: 'bb_granite_chipped', title: 'Coursed granite with chipped arrises', kind: 'wall', paint() {
     const S = 64, im = mkI(S, SN, 3), F = cloud(19, S, 6, 4), rows = courses(S, 8, 8, [16, 24, 12, 20, 28], (r) => (r * 11) % 17, 7);
-    lay(im, 0, rows, (r, n, x, w, y) => [SN, 3.4 + mixTone(F, x, y, r, n, 8) * 1.2, { f: (i, j) => (F(x + i, y + j) > 0.55 ? 0.7 : F(x + i, y + j) < -0.55 ? -0.7 : 0), cut: 3, cutR: hash(r, n, 4) < 0.2, cutL: hash(r, n, 5) < 0.12 }]);
+    lay(im, 0, rows, (r, n, x, w, y) => [SN, 3.4 + mixTone(F, x, y, r, n, 8) * 1.2, { f: (i, j) => (F(x + i, y + j) > 0.7 ? 0.4 : F(x + i, y + j) < -0.7 ? -0.4 : 0), cut: 3, cutR: hash(r, n, 4) < 0.07, cutL: hash(r, n, 5) < 0.04 }]);
     for (const [x, y] of [[8, 4], [38, 28], [20, 44]]) chip(im, x, y, 4, 3, SN, 0.4);
     soot(im, 52, 6, 24, 4, -1);
     return im;
@@ -47,7 +47,7 @@ export const PART_A = [
     // each 16 px band is either one course of 16 or two of 8, with the blocks different in each
     const bands = [[16], [8, 8], [8, 8], [16]]; let y = 0;
     bands.forEach((hs, bi) => hs.forEach((h, ri) => { const w = fit(S, h === 16 ? [14, 20, 12, 18] : [18, 12, 22, 12], bi * 5 + ri + 3); let x = -((bi * 13 + ri * 7) % 11);
-      w.forEach((ww, n) => { const hh = hash(bi, n + ri * 9, 2), R = hh < 0.4 ? SK : SN, b = R === SK ? 3.4 + (hash(n, bi, 8) - 0.5) : 3.4 + (hash(n, bi, 8) - 0.5) * 1.2;
+      w.forEach((ww, n) => { const hh = hash(bi, n + ri * 9, 2), R = SN, b = (hh < 0.4 ? 3.8 : 2.6) + (hash(n, bi, 8) - 0.5) * 1.1;
         dressed(im, x, y, ww, h, R, b + (F(x, y) > 0.5 ? 0.5 : 0), { cut: 2, cutR: hash(n, bi, 3) < 0.3, f: (i, j) => (j > h - 4 ? -0.3 : 0) }); x += ww; });
       y += h; }));
     return im;
