@@ -1,6 +1,6 @@
 // Barracks large A: the flagstaff, the parade gate, the curfew bell frame and the mess hall (all scaled to Straker, 64 tall; lamps and lit panes return flames).
 //  lg_flagstaff     70x224  a stone socket, a 7 px mast with a truck cap, a 26 wide cross-tree, dull red-and-slate colours (lowest edge 151), a halyard to a cleat at 40
-//  lg_parade_gate   184x156 a heavy rusticated wall with a 56 x 72 segmental arch (no portcullis), a lit guard-room window above, barred slits, coping
+//  lg_parade_gate   212x192 a heavy rusticated wall with a 79 wide x 108 tall passage (segmental head) (no portcullis), a lit guard-room window above, barred slits, coping
 //  lg_bell_frame    104x204 a stone bell-cote arch: a headstock beam, a bronze bell, a wheel arm and a rope tail (lowest edge 92), the clapper at 88
 //  lg_mess_hall     228x124 a lime-washed mess wall with a timber dado, three lit panes, bare peg rails, and a 176 long mess table at 36 with its bench and plates
 import { mk, lg, box, cylV, cylH, bar, rod, ashlar, boards, stoneBox, lime, rope, mug, loaf, put, bigBlocks, coping, plinth, quoin, windowAt, digit, studs, gravel, moss, H, idx, cl, E,
@@ -31,21 +31,20 @@ const flagstaff = () => mk(70, 224, (img) => {
   for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) img.px(25 + i, 184 + k, RP[2 + (i === 3 ? 1 : 0)]);
 });
 
-const paradeGate = () => mk(186, 158, (img) => {
-  const yb = 152, cx = 93, R = 35, yc = 115, W0 = 65, W1 = 121;
-  // the heavy wall: 16 x 16 rusticated blocks in running bond, a plinth, a plain coping
-  bigBlocks(img, 4, 18, 178, 126, { seed: 6 }); plinth(img, 4, 144, 178, 8); coping(img, 2, 12, 182, { h: 6 }); coping(img, 20, 8, 146, { h: 5, shift: 7 });
-  for (let j = 12; j < 18; j++) img.px(183, j, ST[4]);
-  // the passage and its segmental arch: ring 10 thick of long voussoirs, radial joints every 7 degrees
-  for (let y = 60; y < yb; y++) for (let x = W0 - 12; x < W1 + 12; x++) { const dx = x + 0.5 - cx, d = Math.hypot(dx, y + 0.5 - yc), inside = x >= W0 && x < W1 && (y >= 94 || d < R);
-    if (inside) { const iy = y - 80; img.px(x, y, iy < 4 ? DP[0] : x < W0 + 2 || x >= W1 - 3 ? DP[0] : DP[1]); continue; }
-    if (y < 94 && d >= R && d < R + 10) { const a = Math.atan2(dx, -(y + 0.5 - yc)), sec = Math.floor((a + 1.2) / 0.1222), fr = ((a + 1.2) / 0.1222) % 1; const t = 3 + (H(sec, 1, 7) > 0.6 ? 1 : H(sec, 1, 7) < 0.25 ? -1 : 0) + (dx > 12 ? 0 : 0); img.px(x, y, fr < 0.1 ? ST[1] : d < R + 1.5 ? ST[2] : d > R + 8.5 ? idx(ST, t + 1) : idx(ST, t)); } }
-  for (const jx of [W0 - 11, W1]) { quoin(img, jx, 94, 11, yb - 94 - 8 + 8, { ch: 14, seed: jx, right: jx > cx }); }
-  for (let y = 94; y < 144; y++) img.px(W1 + 10, y, ST[4]);
-  // the guard-room window above the keystone and the two barred slits in the flanking walls
-  const fl = windowAt(img, cx - 13, 28, { mode: 'lit' });
-  for (const sx of [24, 150]) { for (let j = 0; j < 28; j++) for (let i = 0; i < 7; i++) img.px(sx + i, 70 + j, i === 0 || j === 0 ? DP[0] : DP[1]); for (let i = 0; i < 9; i++) { img.px(sx - 1 + i, 69, ST[5]); } bar(img, sx - 1, 78, 9, 1, 3); bar(img, sx - 1, 88, 9, 1, 3); for (let j = 70; j < 98; j++) { img.px(sx - 1, j, ST[2]); img.px(sx + 7, j, ST[4]); } }
-  // a plain stone tablet over the keystone: three chalk-white bars
+const paradeGate = () => mk(212, 192, (img) => {
+  const yb = 186, cx = 105.5, W0 = 66, W1 = 145, sp = yb - 92, crown = yb - 108, R = 56.75, yc = crown + R;
+  // the heavy wall: 16 x 16 rusticated blocks in running bond, a plinth, a plain coping in two courses
+  bigBlocks(img, 4, 20, 204, 158, { seed: 6 }); plinth(img, 4, 178, 204, 8); coping(img, 2, 14, 208, { h: 6 }); coping(img, 24, 8, 164, { h: 6, shift: 7 });
+  for (let j = 14; j < 20; j++) img.px(209, j, ST[4]);
+  // the passage: 79 wide, straight to 92 then a segmental head to 108; a ring of long voussoirs 10 thick, radial joints
+  for (let y = crown - 12; y < yb; y++) for (let x = W0 - 12; x < W1 + 12; x++) { const dx = x + 0.5 - cx, d = Math.hypot(dx, y + 0.5 - yc), inside = x >= W0 && x < W1 && (y >= sp || d < R);
+    if (inside) { const iy = y - crown; img.px(x, y, iy < 4 ? DP[0] : x < W0 + 2 || x >= W1 - 3 ? DP[0] : DP[1]); continue; }
+    if (y < sp && d >= R && d < R + 10) { const a = Math.atan2(dx, -(y + 0.5 - yc)), sec = Math.floor((a + 1.2) / 0.1), fr = ((a + 1.2) / 0.1) % 1; const t = 3 + (H(sec, 1, 7) > 0.6 ? 1 : H(sec, 1, 7) < 0.25 ? -1 : 0); img.px(x, y, fr < 0.1 ? ST[1] : d < R + 1.5 ? ST[2] : d > R + 8.5 ? idx(ST, t + 1) : idx(ST, t)); } }
+  for (const jx of [W0 - 11, W1]) quoin(img, jx, sp, 11, yb - sp - 8, { ch: 14, seed: jx, right: jx > cx });
+  for (let y = sp; y < 178; y++) img.px(W1 + 10, y, ST[4]);
+  // the guard-room window above the keystone and two barred slits in the flanking walls
+  const fl = windowAt(img, Math.round(cx) - 13, 30, { mode: 'lit' });
+  for (const sx of [28, 176]) { for (let j = 0; j < 28; j++) for (let i = 0; i < 7; i++) img.px(sx + i, 100 + j, i === 0 || j === 0 ? DP[0] : DP[1]); for (let i = 0; i < 9; i++) img.px(sx - 1 + i, 99, ST[5]); bar(img, sx - 1, 108, 9, 1, 3); bar(img, sx - 1, 118, 9, 1, 3); for (let j = 100; j < 128; j++) { img.px(sx - 1, j, ST[2]); img.px(sx + 7, j, ST[4]); } }
   return fl; });
 
 const bellFrame = () => mk(106, 214, (img) => {
@@ -91,7 +90,7 @@ const messHall = () => mk(230, 126, (img) => {
 
 export const ITEMS = [
   lg('lg_flagstaff', 'The Parade Ground flagstaff: stone socket, 7 px mast, cross-tree, dull red-and-slate colours (lowest edge 151) and a halyard to a cleat at 40', 'floor', flagstaff),
-  lg('lg_parade_gate', 'The parade gate: a rusticated wall with a 56 x 72 segmental arch, no portcullis, a lit guard-room window and two barred slits (flames)', 'floor', paradeGate),
+  lg('lg_parade_gate', 'The parade gate: a rusticated wall with a 79 x 108 passage (segmental head), no portcullis, a lit guard-room window and two barred slits (flames)', 'floor', paradeGate),
   lg('lg_bell_frame', 'The curfew bell frame: a stone bell-cote arch with a headstock beam, a bronze bell (clapper at 88) and a rope tail ending at 92', 'floor', bellFrame),
   lg('lg_mess_hall', 'The great mess hall: lime-washed wall, dado, three lit panes, two peg rails and a 176 long mess table at 36 with bench, mugs, plates and loaves (flames)', 'floor', messHall),
 ];
