@@ -49,11 +49,10 @@ const privyGantry = () => mk(230, 270, (T, W, H) => { const F = FAM.silv, fl = H
 const scaffoldFront = () => mk(340, 300, (T, W, H) => { const x0 = 44, x1 = 284, top = H - 230;
   lath(T, x0, top, x1, H, 5); wall(T, x0, top + 30, x0 + 136, H, { f: FAM.silv, kind: 'board', sd: 41, clip: (x, y) => y > top + 40 + Math.floor(hash(x >> 3, 2, 41) * 56) });
   door(T, x0 + 66, H, { k: 'timber', f: FAM.silv, w: 42, h: 72 }); beam(T, x0, top - 4, x1, top, FAM.silv, { t: 2 });
-  win(T, x0 + 190, H - 76 - 92, { f: FAM.silv, k: 'shut1', w: 26, h: 34 }); win(T, x0 + 160, H - 76, { f: FAM.silv, k: 'pane', w: 26, h: 34 });
-  const px = [20, 154, 230, 288]; for (const x of px) pole(T, x, top - 20, H, FAM.drift, 5);
-  for (const [y, xa, xb] of [[H - 92, 14, 292], [H - 184, 14, 292]]) { beam(T, xa, y, xb, y + 5, FAM.silv, { t: 2 }); beam(T, xa + 2, y + 5, xb - 2, y + 8, FAM.silv, { t: 1, noend: true }); for (const x of px) lash(T, x - 1, y - 3, 7); for (let x = xa + 8; x < xb; x += 40) pole(T, x, y - 34, y, FAM.drift, 3); T.rect(xa, y - 34, xb - xa, 2, Rp[3]); }
-  for (let i = 0; i < 36; i++) { T.px(26 + i * 2, H - 90 - Math.round(i * 2.4), FAM.drift[2]); T.px(27 + i * 2, H - 90 - Math.round(i * 2.4), FAM.drift[3]); T.px(266 - i * 2, H - 94 - Math.round(i * 2.4), FAM.drift[2]); T.px(265 - i * 2, H - 94 - Math.round(i * 2.4), FAM.drift[1]); }
-  ladder(T, 306, H - 184, H, 14, FAM.drift); ladder(T, 306, H - 276, H - 180, 14, FAM.drift); crate(T, 224, H, 26, 24); edge(T); });
+  win(T, x0 + 190, H - 76 - 92, { f: FAM.silv, k: 'shut1', w: 22, h: 30 }); win(T, x0 + 160, H - 76, { f: FAM.silv, k: 'pane', w: 22, h: 30 });
+  const px = [154, 230, 288]; for (const x of px) pole(T, x, H - 200, H, FAM.drift, 5);
+  { const y = H - 96, xa = 148, xb = 296; beam(T, xa, y, xb, y + 5, FAM.silv, { t: 2 }); for (const x of px) lash(T, x - 1, y - 3, 7); for (let x = xa + 8; x < xb; x += 46) pole(T, x, y - 34, y, FAM.drift, 3); T.rect(xa, y - 34, xb - xa, 2, Rp[3]); }
+  ladder(T, 306, H - 100, H, 14, FAM.drift); crate(T, 224, H, 26, 24); edge(T); });
 
 const dormerGarret = () => mk(270, 330, (T, W, H) => { const xl = 28, w = 200;
   const r = ten(T, { x: xl, w, yb: H, f: FAM.drift, kind: 'lap', sd: 51, hs: [92, 84], ex: [[0, 0], [-4, 4]], door: { dx: 54, k: 'lintel', stoop: true }, win: [[[130, 'shut1'], [172, 'pane']], [[30, 'pane'], [96, 'rag'], [166, 'shut2']]], roof: { k: 'flat', par: 0 }, chim: [[176, 40, 3, 18]] });
@@ -71,7 +70,7 @@ const brokenTenement = () => mk(330, 320, (T, W, H) => { const xl = 22, F = FAM.
   const cut = (x) => top + Math.round(Math.max(0, x - 160) * 0.62) + Math.floor(hash(x >> 2, 3, 7) * 7); // the fallen side's broken top edge
   wall(T, 152, top, 300, f1 + 4, { f: F, kind: 'board', sd: 72, clip: (x, y) => y >= cut(x) }); wall(T, 152, f1, 300, H, { f: F, kind: 'board', sd: 73, clip: (x, y) => y >= f1 + 10 + Math.floor(hash(x >> 2, 8, 9) * 9) + Math.max(0, x - 230) * 0.4 });
   for (let x = 170; x < 300; x += 20) { const y = f1 + 6; T.rect(x, y, 14, 7, F[2]); T.hline(x, x + 13, y, F[3]); T.rect(x + 12, y, 2, 7, F[0]); } // joist ends along the broken floor
-  lath(T, 184, top + 30, 232, f1 - 6, 3, ragged(184, top + 30, 232, f1 - 6, 4, 5)); win(T, 262, top + 52, { f: F, k: 'bare', w: 26, h: 34, sill: false });
+  lath(T, 184, top + 30, 232, f1 - 6, 3, ragged(184, top + 30, 232, f1 - 6, 4, 5)); win(T, 262, top + 52, { f: F, k: 'bare', w: 22, h: 30, sill: false });
   for (const [xa, ya, xb, yb2] of [[150, top - 4, 236, top + 40], [150, top + 6, 214, top + 40], [236, f1 - 4, 300, f1 + 40]]) for (let i = 0; i <= 60; i++) { const t = i / 60, x = Math.round(xa + (xb - xa) * t), y = Math.round(ya + (yb2 - ya) * t); T.rect(x, y, 3, 3, F[i % 7 ? 2 : 0]); T.px(x + 2, y, F[3]); }
   edge(T); });
 

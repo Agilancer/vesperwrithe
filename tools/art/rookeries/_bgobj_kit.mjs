@@ -11,7 +11,7 @@ export const at = (R, v) => R[Math.max(0, Math.min(R.length - 1, Math.round(v)))
 // wall families: [seam, dark, mid, light]
 export const FAM = {
   silv: [Bk[1], Bk[2], Bk[3], Bk[4]], cool: [St[1], St[2], St[3], St[4]], drift: [Bk[0], Bk[1], Bk[2], Bk[3]], lime: [Sh[0], Sh[1], Sh[2], Sh[2]],
-  brick: [Hl[1], Ea[2], Ea[3], Ea[4]], tar: [Bk[0], Bk[1], Bk[2], Ir[2]], fresh: [Wd[0], Wd[1], Wd[2], Wd[3]], tin: [Ir[1], Ir[2], Ir[3], Ir[4]],
+  brick: [Gm[1], Hl[3], Hl[4], Hl[5]], tar: [Bk[0], Bk[1], Bk[2], Ir[2]], fresh: [Wd[0], Wd[1], Wd[2], Wd[3]], tin: [Ir[1], Ir[2], Ir[3], Ir[4]],
   rub: [Dp[2], St[2], St[3], St[4]], moss: [Lf[1], Bk[2], Bk[3], Gr[2]],
 };
 
@@ -51,11 +51,11 @@ export function wall(T, x0, y0, x1, y1, o = {}) {
         for (let yy = 0; yy < 8; yy++) for (let xx = x; xx < xe; xx++) P(xx, y + yy, yy < 2 ? F[0] : yy === 7 ? F[Math.min(3, t + 1)] : F[t]);
         if (x > x0) for (let yy = 2; yy < 8; yy++) P(x, y + yy, F[0]); x = xe; s++; } }
   } else if (k === 'lime') {
-    R(x0, y0, w, h, F[1]);
-    for (let n = 0; n < Math.max(1, Math.floor(w * h / 2600)); n++) { const sx = x0 + Math.floor(hash(n, sd, 11) * (w - 8)), sy = y0 + Math.floor(hash(n, sd, 12) * (h - 12)), sw = 8 + Math.floor(hash(n, sd, 13) * 8), sh = 8 + Math.floor(hash(n, sd, 14) * 8);
-      for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) { if ((xx < 2 || xx >= sw - 2) && (yy < 2 || yy >= sh - 2)) continue; const edge = yy === 0 || xx === 0 ? F[0] : yy === sh - 1 || xx === sw - 1 ? F[2] : yy % 4 === 2 ? Wd[2] : Wd[1]; P(sx + xx, sy + yy, edge); } }
-    for (let n = 0; n < Math.floor(w / 18); n++) { const sx = x0 + 3 + Math.floor(hash(n, sd, 21) * (w - 6)), sy = y0 + Math.floor(hash(n, sd, 22) * h * 0.5), len = 12 + Math.floor(hash(n, sd, 23) * 14); for (let yy = sy; yy < Math.min(y1, sy + len); yy++) { P(sx, yy, F[0]); P(sx + 1, yy, F[0]); } }
-    for (let n = 0; n < Math.floor(w / 30); n++) { const sx = x0 + 3 + Math.floor(hash(n, sd, 25) * (w - 20)), sy = y0 + 4 + Math.floor(hash(n, sd, 26) * (h - 14)); R(sx, sy, 10 + (n % 3) * 4, 2, F[2]); }
+    // coursed lime wash: courses 10 high (a lit lip, a shaded foot), flaking away in lath-shaped rectangles one or two courses high
+    for (let r = 0, y = y0; y < y1; r++, y += 10) for (let yy = 0; yy < 10; yy++) for (let x = x0; x < x1; x++) P(x, y + yy, yy === 0 ? F[2] : yy >= 9 ? F[0] : F[1]);
+    for (let n = 0; n < Math.max(1, Math.floor(w * h / 2400)); n++) { const r = Math.floor(hash(n, sd, 11) * Math.floor((h - 10) / 10)), sw = 14 + Math.floor(hash(n, sd, 13) * 14), sx = x0 + 3 + Math.floor(hash(n, sd, 12) * Math.max(1, w - sw - 6)), sy = y0 + r * 10 + 1, sh = hash(n, sd, 14) < 0.4 ? 18 : 8;
+      for (let yy = 0; yy < sh; yy++) for (let xx = 0; xx < sw; xx++) P(sx + xx, sy + yy, yy === 0 ? F[0] : yy % 4 === 1 ? Wd[2] : yy % 4 === 3 ? Wd[0] : Wd[1]); }
+    for (let n = 0; n < Math.floor(w / 26); n++) { const sx = x0 + 3 + Math.floor(hash(n, sd, 21) * (w - 6)), sy = y0 + Math.floor(hash(n, sd, 22) * h * 0.5), len = 12 + Math.floor(hash(n, sd, 23) * 14); for (let yy = sy; yy < Math.min(y1, sy + len); yy++) { P(sx, yy, F[0]); P(sx + 1, yy, F[0]); } }
   } else if (k === 'brick') {
     for (let r = 0, y = y0; y < y1; r++, y += 6) { const off = (r % 2) * 6 + Math.floor(hash(r, sd, 2) * 3); for (let x = x0 - off; x < x1; x += 12) { const t = 1 + Math.floor(hash(x >> 2, r, sd) * 3);
       for (let yy = 0; yy < 6; yy++) for (let xx = 0; xx < 12; xx++) { const bx = x + xx; if (bx < x0 || bx >= x1) continue; P(bx, y + yy, yy === 0 || xx === 0 ? F[0] : yy === 1 ? F[Math.min(3, t + 1)] : F[t]); } } }
@@ -81,7 +81,7 @@ export const post = (T, x, y0, y1, w = 5, F = FAM.silv) => { for (let y = y0; y 
 // ---- windows ------------------------------------------------------------------------------------------------------------------------------------------------------
 // kinds: bare (dark), shut1 (one plank leaf closed, the other open on the dark), shut2 (both closed), rag (a rag curtain), pane (dark glass, a moon glint), lit (two warm values, mullions), hatch (a small plank hatch)
 export function win(T, cx, y0, o = {}) {
-  const w = o.w ?? 26, h = o.h ?? 34, F = o.f || FAM.silv, k = o.k || 'bare', x0 = Math.round(cx - w / 2);
+  const w = o.w ?? 22, h = o.h ?? 30, F = o.f || FAM.silv, k = o.k || 'bare', x0 = Math.round(cx - w / 2);
   T.rect(x0 - 2, y0 - 2, w + 4, h + 4, F[0]); T.rect(x0 - 1, y0 - 1, w + 2, h + 2, F[2]); T.vline(x0 + w, y0 - 1, y0 + h, F[3]); T.hline(x0 - 1, x0 + w, y0 - 1, F[3]);
   T.rect(x0, y0, w, h, Dp[1]); T.rect(x0, y0, w, 4, Dp[0]);
   const lw = (w >> 1);
@@ -109,7 +109,7 @@ export function door(T, cx, yb, o = {}) {
   const w = o.w ?? 42, h = o.h ?? 72, k = o.k || 'lintel', F = o.f || FAM.silv, x0 = Math.round(cx - w / 2), x1 = x0 + w, hs = o.hs ?? 64;
   const open = (topAt) => { for (let x = x0; x < x1; x++) { const t = topAt ? topAt(x) : yb - h; for (let y = t; y < yb; y++) T.px(x, y, y < t + 6 ? Dp[0] : (x < x0 + 3 ? Dp[0] : Dp[1])); } };
   const jamb = (jw, top) => { for (let y = top; y < yb; y++) { for (let i = 0; i < jw; i++) { T.px(x0 - jw + i, y, i === 0 ? F[0] : i === jw - 1 ? F[1] : F[3]); T.px(x1 + i, y, i === 0 ? F[1] : i === jw - 1 ? F[3] : F[2]); } } };
-  if (k === 'lintel' || k === 'hood') { jamb(7, yb - h - 10); open(); beam(T, x0 - 10, yb - h - 10, x1 + 10, yb - h, F, { t: 3 }); T.hline(x0, x1 - 1, yb - h, Dp[0]);
+  if (k === 'lintel' || k === 'hood') { jamb(6, yb - h - 8); open(); beam(T, x0 - 7, yb - h - 8, x1 + 7, yb - h, F, { t: 3 }); T.hline(x0, x1 - 1, yb - h, Dp[0]);
     if (k === 'hood') { beam(T, x0 - 14, yb - h - 15, x1 + 14, yb - h - 10, F, { t: 1 }); for (let i = 0; i < 4; i++) T.hline(x0 - 14 + i, x0 - 14 + i, yb - h - 10, F[0]); } }
   else if (k === 'timber') { jamb(8, yb - h - 12); open(); beam(T, x0 - 18, yb - h - 12, x1 + 18, yb - h, F, { t: 3 }); T.hline(x0, x1 - 1, yb - h, Dp[0]);
     for (const s of [-1, 1]) for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) T.px(s < 0 ? x0 - 9 - i : x1 + 8 + i, yb - h + i + j, i === 0 ? F[3] : F[1]); }
@@ -118,9 +118,9 @@ export function door(T, cx, yb, o = {}) {
   else if (k === 'arch') { const rise = h - hs, topAt = (x) => yb - hs - Math.round(rise * (1 - Math.pow((x + 0.5 - cx) / (w / 2), 2)));
     open(topAt); const A = o.af || FAM.brick; jamb(7, yb - hs);
     for (let x = x0 - 7; x < x1 + 7; x++) { const inside = x >= x0 && x < x1, ti = inside ? topAt(x) : yb - hs; for (let y = ti - 7; y < ti; y++) T.px(x, y, (x - x0 + 70) % 9 === 0 ? A[0] : y === ti - 7 ? A[3] : x >= x1 ? A[3] : A[2]); } }
-  else if (k === 'batten') { jamb(6, yb - h - 8); open(); beam(T, x0 - 8, yb - h - 8, x1 + 8, yb - h, F, { t: 1 }); T.hline(x0, x1 - 1, yb - h, Dp[0]); }
+  else if (k === 'batten') { jamb(5, yb - h - 7); open(); beam(T, x0 - 6, yb - h - 7, x1 + 6, yb - h, F, { t: 1 }); T.hline(x0, x1 - 1, yb - h, Dp[0]); }
   T.doors.push({ cx, yb, w, h, x0, x1 });
-  if (o.stoop) { const sh = o.sh ?? 6; for (const s of [-1, 1]) { const jw = (k === 'timber' ? 8 : k === 'batten' ? 6 : 7), sx = s < 0 ? x0 - jw - 12 : x1 + jw; for (let j = 0; j < sh; j++) for (let i = 0; i < 12; i++) T.px(sx + i, yb - sh + j, j === 0 ? F[3] : i === (s < 0 ? 0 : 11) ? F[0] : (j === sh - 1 ? F[0] : F[2])); } }
+  if (o.stoop) { const sh = o.sh ?? 6; for (const s of [-1, 1]) { const jw = (k === 'timber' ? 8 : k === 'batten' ? 5 : k === 'lintel' ? 6 : 7), sx = s < 0 ? x0 - jw - 12 : x1 + jw; for (let j = 0; j < sh; j++) for (let i = 0; i < 12; i++) T.px(sx + i, yb - sh + j, j === 0 ? F[3] : i === (s < 0 ? 0 : 11) ? F[0] : (j === sh - 1 ? F[0] : F[2])); } }
 }
 
 // ---- roofs and tops -----------------------------------------------------------------------------------------------------------------------------------------------
@@ -150,7 +150,7 @@ export function pot(T, cx, y, w = 7, h = 10) { const x0 = Math.round(cx - w / 2)
 
 // ---- the tenement: a leaning stack of storeys (stepped jetties), a door and windows, a roof -----------------------------------------------------------------------
 // o: x w yb f kind sd far  hs[] storey heights bottom-up  ex[] [l, r] per storey (extra reach, a stepped jetty)  door {dx k stoop f} win[] per storey [[dx, kind, lit?]...] roof {k rise par} chim [[dx h pots w]]
-export function ten(T, o) { const far = !!o.far, M = far ? { gh: 84, uh: 70, ww: 22, wh: 28, dw: 40, dh: 70, wy: 66 } : { gh: 92, uh: 84, ww: 26, wh: 34, dw: 42, dh: 72, wy: 76 };
+export function ten(T, o) { const far = !!o.far, M = far ? { gh: 84, uh: 70, ww: 18, wh: 24, dw: 40, dh: 70, wy: 62 } : { gh: 92, uh: 84, ww: 22, wh: 30, dw: 42, dh: 72, wy: 76 };
   const F = o.f || FAM.silv, kind = o.kind || 'board', sd = o.sd || 1, hs = o.hs || [M.gh, M.uh], ex = o.ex || hs.map((_, i) => [-Math.min(i, 3) * (o.jet ?? 2), Math.min(i, 3) * (o.jet ?? 2)]);
   let yb = o.yb; const sto = [];
   hs.forEach((h, i) => { const xl = o.x + ex[i][0], xr = o.x + o.w + ex[i][1], y1 = yb, y0 = yb - h; sto.push({ xl, xr, y0, y1 });
@@ -200,12 +200,16 @@ export function measureDoor(T, d) { const dark = (c) => c === Dp[0] || c === Dp[
 export const pole = (T, x, y0, y1, F = FAM.drift, w = 4) => { for (let y = y0; y < y1; y++) for (let i = 0; i < w; i++) T.px(x + i, y, i === 0 ? F[0] : i === w - 1 ? F[3] : F[2]); };
 export const lash = (T, x, y, w = 6) => { for (let j = 0; j < 4; j++) T.hline(x - 1, x + w, y + j, j % 2 ? Rp[2] : Rp[3]); };
 // an outside stair flight seen side-on from its foot (x0, y0) to its top (x1, y1): risers 16, treads 3 thick on a stringer 8 thick; lashed posts every 3 steps and a hand rope at 34
-export function stairRun(T, x0, y0, x1, y1, F = FAM.silv, o = {}) { const rise = 16, n = Math.max(1, Math.round(Math.abs(y0 - y1) / rise)), dx = (x1 - x0) / n, dy = (y1 - y0) / n, dir = Math.sign(dx) || 1, aw = Math.abs(dx);
-  for (let i = 0; i < n; i++) { const xs = Math.round(x0 + dx * i), ys = Math.round(y0 + dy * (i + 1)); for (let j = 0; j < aw; j++) { const xx = dir > 0 ? xs + j : xs - j; for (let k = 0; k < 11; k++) T.px(xx, ys + 3 + k, k === 10 ? F[0] : F[2]); for (let k = 11; k < 17; k++) T.px(xx, ys + 3 + k, Dp[0]); T.px(xx, ys, F[3]); T.px(xx, ys + 1, F[2]); T.px(xx, ys + 2, F[0]); } T.vline(dir > 0 ? xs : xs, ys, ys + 2, F[0]); }
+export function stairRun(T, x0, y0, x1, y1, F = FAM.fresh, o = {}) { const rise = 16, n = Math.max(1, Math.round(Math.abs(y0 - y1) / rise)), dx = (x1 - x0) / n, dy = (y1 - y0) / n, dir = Math.sign(dx) || 1, aw = Math.abs(dx);
+  const sy = (x) => y0 + (y1 - y0) * ((x - x0) / (x1 - x0));
+  for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) { const y = Math.round(sy(x)) + 4; for (let j = 0; j < 6; j++) T.px(x, y + j, j === 0 ? F[3] : j === 5 ? F[0] : F[2]); } // the stringer: a timber board under the treads
+  for (let i = 0; i < n; i++) { const xs = Math.round(x0 + dx * i), ys = Math.round(y0 + dy * (i + 1)); for (let j = -1; j < aw + 1; j++) { const xx = dir > 0 ? xs + j : xs - j; T.px(xx, ys, F[3]); T.px(xx, ys + 1, F[3]); T.px(xx, ys + 2, F[2]); T.px(xx, ys + 3, F[0]); T.px(xx, ys + 4, Dp[0]); } T.vline(dir > 0 ? xs + aw : xs - aw, ys + 3, ys + 4, F[0]);
+    if (i % 2 === 0) for (let j = 0; j < 7; j++) { T.px(xs + dir * (aw / 2 | 0) + j * dir * 0, ys + 10 + j, F[1]); } }
+  for (let i = 0; i <= n; i += 3) { const xs = Math.round(x0 + dx * i), ys = Math.round(y0 + dy * i); for (let j = 0; j < 8; j++) { T.px(xs - dir * j, ys + 9 + j, F[2]); T.px(xs - dir * j, ys + 10 + j, F[0]); } } // brackets down to the wall
   if (o.rail !== false) { const pts = []; for (let i = 0; i <= n; i += (o.every ?? 3)) pts.push(i); if (pts[pts.length - 1] !== n) pts.push(n); for (const i of pts) { const xs = Math.round(x0 + dx * i), ys = Math.round(y0 + dy * i); pole(T, xs - 1, ys - 36, ys + (i === 0 ? 0 : 3), o.pf || FAM.drift, 3); }
-    for (let k = 0; k <= n * aw; k++) { const t = k / (n * aw), xx = Math.round(x0 + (x1 - x0) * t), yy = Math.round(y0 + (y1 - y0) * t - 34); T.px(xx, yy, Rp[3]); T.px(xx, yy + 1, Rp[2]); } } }
+    for (let k = 0; k <= n * aw; k++) { const t = k / (n * aw), xx = Math.round(x0 + (x1 - x0) * t), yy = Math.round(y0 + (y1 - y0) * t - 34); T.px(xx, yy, Rp[3]); T.px(xx, yy + 1, Rp[3]); } } }
 // a landing or gallery deck: 9 thick (a plank and the joist under it) from xl to xr at floor level y, brackets under it; rails optional (kind 'plank' | 'rope')
-export function deck(T, xl, xr, y, F = FAM.silv, o = {}) { beam(T, xl, y, xr, y + 4, F, { t: 3 }); beam(T, xl + 2, y + 4, xr - 2, y + 9, F, { t: 1, noend: true }); for (let x = xl + 10; x < xr - 14; x += o.every ?? 44) for (let j = 0; j < 12; j++) { T.px(x + j, y + 9 + j, F[1]); T.px(x + j + 1, y + 9 + j, F[2]); }
+export function deck(T, xl, xr, y, F = FAM.silv, o = {}) { beam(T, xl, y, xr, y + 4, F, { t: 3 }); beam(T, xl + 2, y + 4, xr - 2, y + 8, F, { t: 1, noend: true }); for (let x = xl + 10; x < xr - 14; x += o.every ?? 44) for (let j = 0; j < 12; j++) { T.px(x + j, y + 8 + j, F[1]); T.px(x + j + 1, y + 8 + j, F[2]); }
   if (o.rail) { const ry = y - 34, a = o.rail === 'rope' ? 0 : 1; for (let x = xl + 1; x <= xr - 4; x += o.post ?? 34) pole(T, x, ry, y, FAM.drift, 4); if (o.rail === 'rope') { for (const q of [ry + 2, ry + 15]) { rope(T, xl + 2, q, xr - 2, q, 0, Rp[3], 2); } } else { beam(T, xl, ry, xr, ry + 5, F, { t: 2 }); beam(T, xl, ry + 15, xr, ry + 19, F, { t: 1 }); } } }
 // pigeon holes: a row of n round holes 7 wide (a dark disc with a lit rim above), landing board under the row
 export function holes(T, x0, y, n, gap = 12, w = 7) { for (let i = 0; i < n; i++) { const x = x0 + i * gap; for (let j = 0; j < w; j++) for (let k = 0; k < w; k++) { const dx = k - (w - 1) / 2, dy = j - (w - 1) / 2; if (dx * dx + dy * dy <= (w / 2) * (w / 2) + 0.6) T.px(x + k, y + j, Dp[0]); } T.hline(x + 1, x + w - 2, y - 1, FAM.silv[3]); } }

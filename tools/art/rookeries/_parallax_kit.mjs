@@ -25,7 +25,7 @@ export function moon(T, cx, cy, r) { const halo = r * 2.3;
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (Math.hypot(x + 0.5, y + 0.5) > r) continue; const sh = (x - y * 0.4) / r; let t = 1.0 + sh * 0.6; if ([[r * 0.25, r * 0.4, r * 0.2], [-r * 0.1, -r * 0.45, r * 0.16], [-r * 0.5, r * 0.1, r * 0.12]].some(([a, b, c]) => Math.hypot(x - a, y - b) < c)) t -= 0.9; T.px(cx + x, cy + y, at(K.Mo, t)); } }
 
 // ---- depth: fog a painted layer toward the sky tone of each row, snapped to the master ramps ------------------------------------------------------------------------
-const SET = []; for (const R of [St, Dp, Bk, Ir, Ea.slice(0, 4), Sk, Cd, Ms, Hl.slice(0, 4), Gm.slice(0, 2), Rg.slice(0, 3)]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);
+const SET = []; for (const R of [St, Dp, Bk, Ir, Ea.slice(0, 4), Sk, Cd, Ms, Hl, Gm.slice(0, 2), Rg.slice(0, 3)]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);
 const NN = new Map(); const nearest = (c) => { let r = NN.get(c); if (r) return r; const R = c & 255, G = (c >> 8) & 255, B = (c >> 16) & 255; let best = 1e9; r = c; for (const [cc, a, b, d] of SET) { const e = (a - R) ** 2 + (b - G) ** 2 + (d - B) ** 2; if (e < best) { best = e; r = cc; } } NN.set(c, r); return r; };
 export function fog(B, t, H, so) { const cache = new Map(); const tone = skyTone(H * 0.7, H, so); for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) { const c = B.d[y * W + x]; if (!(c >>> 24)) continue; const key = c; let r = cache.get(key); if (r === undefined) { r = nearest(mix(c, tone, t) | 0xff000000); cache.set(key, r); } B.d[y * W + x] = r; } } }
 // the moon's rim on tops and right edges of a fogged layer (itself fogged: far rims are faint)

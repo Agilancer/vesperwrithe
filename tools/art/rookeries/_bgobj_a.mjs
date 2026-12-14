@@ -14,21 +14,23 @@ import { mk, Cv, ten, wall, beam, post, door, win, tarTop, tinRoof, shedEnd, gab
 
 // a hut: walls of boards, a roof (tin | tar | shed), a 72 x 42 door and a window
 export const hut = (T, x0, w, yb, o = {}) => { const F = o.f || FAM.silv, h = o.h ?? 96; wall(T, x0, yb - h, x0 + w, yb, { f: F, kind: o.kind || 'board', sd: o.sd || 7 }); T.vline(x0, yb - h, yb - 1, F[0]); T.vline(x0 + w - 1, yb - h, yb - 1, F[3]);
-  if (o.roof === 'tin') tinRoof(T, x0, x0 + w, yb - h, { ov: 5 }); else if (o.roof === 'shed') { shedEnd(T, x0, x0 + w, yb - h, 16, { f: F, dir: o.dir ?? 1, sd: 9, kind: 'board' }); } else tarTop(T, x0, x0 + w, yb - h, { f: F, ov: 4, sd: o.sd || 1 });
+  if (o.roof === 'tin') { gable(T, x0 - 3, x0 + w + 3, yb - h, 20, { f: FAM.tin, kind: 'tin', sd: 9 }); } else if (o.roof === 'shed') { shedEnd(T, x0, x0 + w, yb - h, 20, { f: F, dir: o.dir ?? 1, sd: 9, kind: 'board' }); } else { shedEnd(T, x0 - 2, x0 + w + 2, yb - h, 16, { f: FAM.tar, dir: o.dir ?? -1, sd: 9, kind: 'tar' }); }
+  { const dc = o.door != null ? o.door : -99, wc = o.win != null ? o.win : -99; for (const px of [8, w - 34]) if (Math.abs(px + 13 - dc) > 40 && Math.abs(px + 13 - wc) > 30 && px > 2) { wall(T, x0 + px, yb - 66, x0 + px + 26, yb - 30, { f: FAM.tin, kind: 'tin', sd: px }); beam(T, x0 + px, yb - 66, x0 + px + 26, yb - 64, FAM.tin, { t: 3 }); break; }
+    if (o.pole !== false) { pole(T, x0 - 5, yb - h - 8, yb, FAM.drift, 4); lash(T, x0 - 5, yb - h + 6, 4); lash(T, x0 - 5, yb - 30, 4); } }
   if (o.door != null) door(T, x0 + o.door, yb, { k: o.dk || 'batten', f: F, stoop: o.stoop, w: 42, h: 72 });
-  if (o.win != null) win(T, x0 + o.win, yb - 76, { f: F, k: o.wk || 'shut1', w: 26, h: 34 });
+  if (o.win != null) win(T, x0 + o.win, yb - 76, { f: F, k: o.wk || 'shut1', w: 22, h: 30 });
   if (o.pipe != null) { flue(T, x0 + o.pipe, yb - h - 26, yb - h); T.rect(x0 + o.pipe, yb - h - 1, 6, 2, Ir[0]); } };
 // a flat tarpaper roof section seen edge-on (what a rooftop shack stands on): tarred boards under a lipped tar top
 export const roofSlab = (T, x0, x1, y, h = 18) => { wall(T, x0, y, x1, y + h, { f: FAM.tar, kind: 'tar', sd: 5 }); T.rect(x0 - 2, y - 2, x1 - x0 + 4, 3, Bk[3]); T.hline(x0 - 2, x1 + 1, y - 2, St[4]); for (let x = x0 + 4; x < x1 - 10; x += 44) T.rect(x, y - 1, 6, 1, Ir[3]); };
 
-const tenementStoop = () => mk(250, 232, (T, W, H) => { const r = ten(T, { x: 22, w: 200, yb: H, f: FAM.silv, sd: 3, hs: [92, 84], ex: [[0, 0], [-4, 4]], door: { dx: 60, k: 'lintel', stoop: true }, win: [[[148, 'shut1']], [[34, 'shut2'], [98, 'rag'], [162, 'pane']]], roof: { k: 'flat', par: 10 }, chim: [[168, 36, 3, 18]] });
+const tenementStoop = () => mk(250, 232, (T, W, H) => { const r = ten(T, { x: 22, w: 200, yb: H, f: FAM.silv, sd: 3, hs: [92, 84], ex: [[0, 0], [-4, 4]], door: { dx: 60, k: 'lintel', stoop: true }, win: [[[148, 'shut1']], [[34, 'shut2'], [98, 'rag'], [162, 'pane']]], roof: { k: 'flat', par: 0 }, chim: [[168, 36, 3, 18]] });
   downpipe(T, 22 + 200 - 6, H - 176 + 4, H - 4); barrel(T, 22 + 186, H, 30, 34); edge(T); });
 
-const tenementStair = () => mk(330, 330, (T, W, H) => { const xl = 22, w = 270, F = FAM.silv, floor1 = H - 98;
-  ten(T, { x: xl, w, yb: H, f: F, sd: 5, hs: [98, 84, 84], ex: [[0, 0], [-3, 3], [-6, 6]], door: { dx: 34, k: 'corbel' }, win: [[[222, 'shut1']], [[24, 'pane'], [72, 'rag'], [118, 'shut2']], [[28, 'pane'], [76, 'pane', 0], [132, 'lit'], [196, 'shut2'], [244, 'bare']]], roof: { k: 'flat', par: 8 }, chim: [[40, 30, 4, 18]] });
+const tenementStair = () => mk(330, 330, (T, W, H) => { const xl = 22, w = 270, F = FAM.silv, floor1 = H - 96;
+  ten(T, { x: xl, w, yb: H, f: F, sd: 5, hs: [96, 84, 84], ex: [[0, 0], [-3, 3], [-6, 6]], door: { dx: 34, k: 'corbel' }, win: [[[222, 'shut1']], [[24, 'pane'], [72, 'rag'], [118, 'shut2']], [[28, 'pane'], [76, 'pane', 0], [132, 'lit'], [196, 'shut2'], [244, 'bare']]], roof: { k: 'flat', par: 8 }, chim: [[40, 30, 4, 18]] });
   // the gallery: a rope-railed deck at the first floor with its door, reached by an outside stair of six 16-px risers
   deck(T, xl + 160, xl + w + 18, floor1, F, { rail: 'rope', post: 36 }); door(T, xl + 216, floor1, { k: 'batten', f: F, w: 42, h: 72 });
-  stairRun(T, xl + 60, H, xl + 156, floor1, FAM.cool, { pf: FAM.drift }); for (const x of [xl + 166, xl + w + 6]) { pole(T, x, floor1 + 9, H, FAM.drift, 5); } lash(T, xl + 167, floor1 + 14); lash(T, xl + w + 7, floor1 + 14); edge(T); });
+  stairRun(T, xl + 60, H, xl + 156, floor1, FAM.fresh, { pf: FAM.drift }); for (const x of [xl + 166, xl + w + 6]) { pole(T, x, floor1 + 9, H, FAM.drift, 5); } lash(T, xl + 167, floor1 + 14); lash(T, xl + w + 7, floor1 + 14); edge(T); });
 
 const limewashArch = () => mk(236, 236, (T, W, H) => { ten(T, { x: 18, w: 200, yb: H, f: FAM.lime, kind: 'lime', sd: 9, hs: [92, 84], ex: [[0, 0], [-3, 3]], door: { dx: 100, k: 'arch', f: FAM.drift }, win: [[[34, 'shut1'], [168, 'pane']], [[30, 'pane'], [86, 'lit'], [142, 'rag'], [186, 'shut2']]], roof: { k: 'gable', rise: 34, wk: 'lime' }, chim: [[24, 18, 2, 16]] }); edge(T); });
 
@@ -36,14 +38,14 @@ const brickGround = () => mk(250, 250, (T, W, H) => { ten(T, { x: 22, w: 206, yb
 
 const narrowPlank = () => mk(210, 310, (T, W, H) => { ten(T, { x: 24, w: 160, yb: H, f: FAM.drift, kind: 'lap', sd: 6, hs: [92, 84, 84], ex: [[0, 0], [-4, 4], [-8, 8]], door: { dx: 46, k: 'batten', stoop: true }, win: [[[120, 'shut1']], [[26, 'pane'], [100, 'pane'], [136, 'rag']], [[62, 'lit'], [128, 'shut2']]], roof: { k: 'shed', rise: 22, dir: 1 }, chim: [[24, 26, 3, 16]] }); downpipe(T, 24 - 8, H - 200, H - 4); edge(T); });
 
-const galleryThree = () => mk(380, 330, (T, W, H) => { const xl = 28, w = 300, F = FAM.silv, f1 = H - 98, f2 = H - 182;
-  ten(T, { x: xl, w, yb: H, f: F, sd: 7, hs: [98, 84, 84], door: { dx: 52, k: 'lintel', stoop: true }, win: [[[200, 'shut1'], [248, 'pane']], [[38, 'pane'], [152, 'shut2'], [262, 'rag']], [[30, 'shut1'], [140, 'pane', 0], [210, 'lit'], [264, 'pane']]], roof: { k: 'flat', par: 6 } });
+const galleryThree = () => mk(380, 330, (T, W, H) => { const xl = 28, w = 300, F = FAM.silv, f1 = H - 96, f2 = H - 180;
+  ten(T, { x: xl, w, yb: H, f: F, sd: 7, hs: [96, 84, 84], door: { dx: 52, k: 'lintel', stoop: true }, win: [[[200, 'shut1'], [248, 'pane']], [[38, 'pane'], [152, 'shut2'], [262, 'rag']], [[30, 'shut1'], [140, 'pane', 0], [210, 'lit'], [264, 'pane']]], roof: { k: 'flat', par: 6 } });
   deck(T, xl - 12, xl + w + 28, f1, FAM.drift, { rail: 'rope', post: 30 }); deck(T, xl - 12, xl + w + 28, f2, FAM.drift, { rail: 'plank', post: 40 });
   door(T, xl + 90, f1, { k: 'batten', f: F, w: 42, h: 72 }); door(T, xl + 190, f2, { k: 'lintel', f: F, w: 42, h: 72 });
-  stairRun(T, xl + 112, H, xl + 112 + 96, f1, FAM.cool, { pf: FAM.drift }); ladder(T, xl + w + 6, f2 + 9, f1, 14, FAM.drift);
+  stairRun(T, xl + 112, H, xl + 112 + 96, f1, FAM.fresh, { pf: FAM.drift }); ladder(T, xl + w + 6, f2 + 9, f1, 14, FAM.drift);
   for (const x of [xl - 6, xl + w + 22]) pole(T, x, f2 + 9, H, FAM.drift, 5); edge(T); });
 
-const shackFront = () => mk(230, 150, (T, W, H) => { hut(T, 24, 150, H, { f: FAM.tar, kind: 'tar', roof: 'tin', door: 36, dk: 'batten', win: 108, wk: 'shut1', pipe: 118, h: 90, stoop: true, sd: 4 }); wall(T, 24 + 126, H - 70, 24 + 148, H - 34, { f: FAM.tin, kind: 'tin', sd: 3 }); beam(T, 24 + 126, H - 70, 24 + 148, H - 68, FAM.tin, { t: 3 }); wall(T, 24 + 6, H - 60, 24 + 22, H - 30, { f: FAM.tin, kind: 'tin', sd: 5 }); barrel(T, 24 + 164, H, 28, 30); post(T, 20, H - 30, H, 4, FAM.drift); edge(T); });
+const shackFront = () => mk(230, 150, (T, W, H) => { hut(T, 24, 150, H, { f: FAM.tar, kind: 'tar', roof: 'tin', door: 36, dk: 'batten', win: 108, wk: 'shut1', pipe: 118, h: 90, stoop: true, sd: 4 }); barrel(T, 24 + 164, H, 28, 30); post(T, 20, H - 30, H, 4, FAM.drift); edge(T); });
 
 const roofShack = () => mk(200, 156, (T, W, H) => { const yb = H - 18; roofSlab(T, 14, 188, yb, 18);
   hut(T, 34, 112, yb, { f: FAM.drift, kind: 'board', roof: 'tin', door: 30, dk: 'batten', win: 86, wk: 'shut2', pipe: 94, h: 96, sd: 11 });

@@ -89,12 +89,12 @@ const shutterLeaf = (img, x, y, w, h, seed, open = true) => {
   for (const hy of [y + 5, y + h - 7]) { rc(img, open ? x + w - 6 : x, hy, 6, 2, IR[2]); hl(img, open ? x + w - 6 : x, hy, 6, IR[4]); }
   vl(img, x + w - 1, y, h, SV[4]); };
 const winOpen = () => {
-  const W = 56, H = 48, img = new Img(W, H), px0 = 17, py0 = 5;                     // pane at 17..42 x 5..38
-  shutterLeaf(img, 1, 3, 13, 40, 5, true);
+  const W = 48, H = 46, img = new Img(W, H), px0 = 15, py0 = 4;                     // pane at 17..42 x 5..38
+  shutterLeaf(img, 1, 2, 12, 38, 5, true);
   // the frame
-  rc(img, px0 - 4, py0 - 4, 34, 4, SV[3]); hl(img, px0 - 4, py0 - 4, 34, SV[5]); hl(img, px0 - 4, py0 - 1, 34, SV[0]);
-  rc(img, px0 - 4, py0, 4, 34, SV[2]); rc(img, px0 + 26, py0, 4, 34, SV[3]); vl(img, px0 + 29, py0, 34, SV[5]); vl(img, px0 - 4, py0, 34, SV[1]);
-  rc(img, px0 - 4, py0 + 34, 36, 4, SV[3]); hl(img, px0 - 4, py0 + 34, 36, SV[5]); hl(img, px0 - 4, py0 + 37, 36, SV[0]);   // the sill, projecting 2 beyond
+  rc(img, px0 - 2, py0 - 3, 30, 3, SV[3]); hl(img, px0 - 2, py0 - 3, 30, SV[5]); hl(img, px0 - 2, py0 - 1, 30, SV[0]);
+  rc(img, px0 - 2, py0, 2, 34, SV[2]); rc(img, px0 + 26, py0, 2, 34, SV[3]); vl(img, px0 + 27, py0, 34, SV[5]); vl(img, px0 - 2, py0, 34, SV[1]);
+  rc(img, px0 - 3, py0 + 34, 32, 3, SV[3]); hl(img, px0 - 3, py0 + 34, 32, SV[5]); hl(img, px0 - 3, py0 + 36, 32, SV[0]);   // the sill, projecting 2 beyond
   // the pane: dark room, a sagging rag curtain over the lower half, a cross glazing bar
   rc(img, px0, py0, 26, 34, DP[0]); rc(img, px0 + 3, py0 + 20, 8, 10, DP[1]); rc(img, px0 + 15, py0 + 20, 8, 10, DP[1]);
   // a rag swagged from a rod across the head of the pane: a sagging hem, two soft folds
@@ -104,22 +104,21 @@ const winOpen = () => {
   rc(img, px0, py0 + 17, 26, 2, SV[2]); hl(img, px0, py0 + 17, 26, SV[4]);          // the transom bar
   vl(img, px0 + 12, py0 + 19, 15, SV[2]); vl(img, px0 + 13, py0 + 19, 15, SV[4]);
   // a hook for the open leaf on the wall at its foot, rain run under the sill
-  rc(img, 12, 20, 3, 2, IR[3]); streak(img, px0 + 5, py0 + 38, 5, SV[1]); streak(img, px0 + 20, py0 + 38, 7, SV[1]);
+  rc(img, 13, 20, 2, 2, IR[3]); streak(img, px0 + 5, py0 + 38, 5, SV[1]); streak(img, px0 + 20, py0 + 38, 7, SV[1]);
   return done(img); };
 
 // ---------------------------------------------------------------- window_shuttered_shut: both leaves closed over a window, a lit slit between them (the light is the game's flame point). Pane 26 x 34.
 const winShut = () => {
-  const W = 38, H = 46, img = new Img(W, H);
-  rc(img, 0, 0, 38, 4, SV[3]); hl(img, 0, 0, 38, SV[5]); hl(img, 0, 3, 38, SV[0]);
-  rc(img, 0, 4, 5, 34, SV[2]); rc(img, 33, 4, 5, 34, SV[3]); vl(img, 37, 4, 34, SV[5]); vl(img, 0, 4, 34, SV[1]);
-  rc(img, 0, 38, 38, 5, SV[3]); hl(img, 0, 38, 38, SV[5]); hl(img, 0, 42, 38, SV[0]);
-  // two leaves, 13 wide, a slit of 0..2 between them, the right one a hair proud
-  shutterLeaf(img, 5, 4, 13, 34, 9, false); shutterLeaf(img, 20, 4, 13, 34, 11, true);
-  rc(img, 18, 4, 2, 34, DP[0]); vl(img, 18, 15, 9, FL[0]); vl(img, 19, 17, 5, FL[1]);   // the lit slit, dim ember
-  // a wooden latch bar across both
-  rc(img, 12, 20, 14, 2, SV[4]); hl(img, 12, 20, 14, SV[5]); nail(img, 14, 21); nail(img, 23, 21);
-  rc(img, 6, 40, 3, 2, GR[1]); streak(img, 24, 43, 3, SV[1]);
-  return done(img); };
+  const W = 32, H = 39, img = new Img(W, H);
+  rc(img, 0, 0, 32, 2, SV[3]); hl(img, 0, 0, 32, SV[5]);
+  rc(img, 0, 2, 3, 34, SV[2]); rc(img, 29, 2, 3, 34, SV[3]); vl(img, 31, 2, 34, SV[5]); vl(img, 0, 2, 34, SV[1]);
+  rc(img, 0, 36, 32, 3, SV[3]); hl(img, 0, 36, 32, SV[5]); hl(img, 0, 38, 32, SV[0]);
+  // two leaves 12 wide, a slit of 2 between them (pane 26 x 34 in all)
+  shutterLeaf(img, 3, 2, 12, 34, 9, false); shutterLeaf(img, 17, 2, 12, 34, 11, true);
+  rc(img, 15, 2, 2, 34, DP[0]); vl(img, 15, 15, 9, FL[0]); vl(img, 16, 17, 5, FL[0]);   // the slit, a dim ember
+  rc(img, 10, 20, 12, 2, SV[4]); hl(img, 10, 20, 12, SV[5]); nail(img, 12, 21); nail(img, 19, 21);
+  streak(img, 22, 37, 2, SV[1]);
+  return done(img, { only: (x, y) => y < H }); };
 
 // ---------------------------------------------------------------- eave_board: a bargeboard / eave board, a tarred drip lip and a lead gutter with two brackets
 const eaveBoard = () => {
@@ -196,7 +195,7 @@ export const ITEMS_C = [
   D('ex_door_frame_batten', 'Shack door surround of rough boards, lapped head, tarred drip board and a tin patch; opening 42 x 72', 'wall', 62, 88, doorBatten),
   D('ex_door_frame_limewash', 'Door frame of thick lime-washed reveals flaking to lath, an oak head beam; opening 42 x 72', 'wall', 64, 88, doorLime),
   D('ex_window_shuttered_open', 'Board window frame with a sill, a rag across the pane and one shutter leaf hooked open at its side; pane 26 x 34', 'wall', 56, 48, winOpen),
-  D('ex_window_shuttered_shut', 'Window frame with both shutter leaves barred shut, a dim slit of light between them; pane 26 x 34', 'wall', 38, 46, winShut),
+  D('ex_window_shuttered_shut', 'Window frame with both shutter leaves barred shut, a dim slit of light between them; pane 26 x 34', 'wall', 32, 40, winShut),
   D('ex_eave_board', 'Eave board: tarred edge, lapped fascia, a half-round lead gutter on three brackets', 'wall', 72, 16, eaveBoard),
   D('ex_corner_post', 'Tenement corner post on a stone footing, strapped, with the wall boards butting to it', 'wall', 16, 72, cornerPost),
   D('ex_rope_cleat', 'Horned wooden cleat bolted to a board, a rope made fast to it and the end coiled', 'wall', 24, 28, ropeCleat),

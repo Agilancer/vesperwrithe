@@ -72,6 +72,17 @@ export function ragSpalls(S, seed, n, o = {}) {
   }
   return M;
 }
+// rectangular flakes: n rectangles aligned to the 4 px lath rows (and columns), sometimes with a stepped neighbour; where render has come off along the lath
+export function rectSpalls(S, seed, n, o = {}) {
+  const M = new Uint8Array(S * S), wmin = o.wmin ?? 12, wmax = o.wmax ?? 32, hmin = o.hmin ?? 12, hmax = o.hmax ?? 24, ymax = o.ymax ?? S;
+  const box = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) M[wrap(y + j, S) * S + wrap(x + i, S)] = 1; };
+  for (let k = 0; k < n; k++) {
+    const w = 4 * Math.round((wmin + hash(k, 3, seed) * (wmax - wmin)) / 4), h = 4 * Math.round((hmin + hash(k, 4, seed) * (hmax - hmin)) / 4), x = 4 * Math.floor(hash(k, 1, seed) * S / 4), y = 4 * Math.floor(hash(k, 2, seed) * ymax / 4);
+    box(x, y, w, h); if (hash(k, 5, seed) < 0.5) box(x + w, y + 4 * Math.floor(hash(k, 6, seed) * (h / 4)), 8 + 4 * Math.floor(hash(k, 7, seed) * 3), 8);
+  }
+  return M;
+}
+export const RB = [Z.boot[2], Z.rust[1], Z.boot[3], Z.rust[2]];   // red-brown brick, lighter and redder than the Cinder's plum
 // a spall: M is a Uint8Array S*S (1 = plaster gone). fill(x, y) -> colour for the hole. The plaster edge facing up or right is lit, the edge facing
 // down or left sits in shade, and the hole takes a 1 px cast shadow under a lit-side lip (light upper right).
 export function spall(im, M, fill, R, lo = 1.1, hi = 1.0) {

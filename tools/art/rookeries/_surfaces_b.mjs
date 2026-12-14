@@ -1,6 +1,6 @@
 // Rookeries surfaces, part B: eight more walls: damp boards, brick, nogging, rubble, shutters, felt, withy, scaffold.
 //  rk_damp_boards | rk_brick_breast | rk_nogging | rk_rubble_sill | rk_shutter_row | rk_felt_batten | rk_hurdle | rk_scaffold_wall
-import { P, G, idx, hash, mkI, lift, SIL, LATH, FRESH, FELT, BRK, MORT, STN, ROPE, WITHY, TIN, RUST, MOSS, DK, E, Z, fit, plank, nail, streak, clump, lash, bricks } from './_surfaces_kit.mjs';
+import { P, G, idx, hash, mkI, lift, SIL, LATH, FRESH, FELT, BRK, MORT, STN, ROPE, WITHY, TIN, RUST, MOSS, DK, E, Z, fit, plank, nail, streak, clump, lash, bricks, RB } from './_surfaces_kit.mjs';
 
 const rnd = (a, b, s) => hash(a, b, s);
 // a rectangle of bevelled colour lit from the upper right
@@ -21,35 +21,35 @@ export const PART_B = [
   // 10. the chimney-breast: brick in running bond, courses 8 high, bricks 16 long in three close tones with a pale lime joint; a few chipped bricks; an iron tie-plate
   //     (a square anchor plate with a bolt) in two places.
   { k: 'rk_brick_breast', title: 'Brick chimney-breast, running bond, with tie plates', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, BRK, 2);
-    bricks(im, { bh: 8, bw: 16, seed: 17, joint: [E.hall, 2], pick: (n, j, h) => [BRK, 2.2 + (h < 0.25 ? -0.9 : h > 0.75 ? 0.9 : 0)] });
-    for (let n = 0; n < 7; n++) { const x = Math.floor(rnd(n, 1, 101) * 30) * 4 + 2, y = Math.floor(rnd(n, 2, 101) * 15) * 8 + 1; for (let j = 0; j < 3; j++) for (let i = 0; i < 4 - j; i++) P(im, x + i, y + j, idx(E.hall, 2.0)); }
+    const S = 128, im = mkI(S, RB, 1.5);
+    bricks(im, { bh: 8, bw: 16, seed: 17, joint: [Z.gambeson, 1.8], pick: (n, j, h) => [RB, 1.6 + (h < 0.25 ? -1 : h > 0.75 ? 1.2 : 0)] });
+    for (let n = 0; n < 7; n++) { const x = Math.floor(rnd(n, 1, 101) * 30) * 4 + 2, y = Math.floor(rnd(n, 2, 101) * 15) * 8 + 1; for (let j = 0; j < 3; j++) for (let i = 0; i < 4 - j; i++) P(im, x + i, y + j, idx(Z.gambeson, 1.4)); }
     for (const [px, py] of [[40, 24], [104, 88]]) { for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) P(im, px + i, py + j, idx(E.iron, (i === 0 || j === 6) ? 1.0 : (i === 6 || j === 0) ? 3.4 : 2.2)); P(im, px + 3, py + 3, idx(E.iron, 4.2)); P(im, px + 2, py + 3, idx(E.iron, 0.6)); for (let j = 7; j < 14; j++) P(im, px + 2 + (j % 2), py + j, idx(RUST, 1.0)); }
     return im;
   } },
   // 11. timber and brick nogging: silvered oak posts 6 wide every 32 with a rail 6 high each 64, the panels between filled with small bricks (8 x 3 and a joint) in running bond,
   //     one panel braced across by a diagonal strut. Running bond, never herringbone.
   { k: 'rk_nogging', title: 'Timber frame filled with small running-bond brick', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, BRK, 2);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = Math.floor(y / 4), jj = y % 4, off = (c % 2) * 4, bx = (x + off) % 8; let t = 2.1 + (rnd(Math.floor((x + off) / 8), c, 111) - 0.5) * 1.6; if (jj === 3 || bx === 7) { P(im, x, y, idx(E.hall, 2)); continue; } if (jj === 0) t += 0.7; if (bx === 6) t += 0.5; P(im, x, y, idx(BRK, t)); }
+    const S = 128, im = mkI(S, RB, 2);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = Math.floor(y / 4), jj = y % 4, off = (c % 2) * 4, bx = (x + off) % 8; let t = 2.1 + (rnd(Math.floor((x + off) / 8), c, 111) - 0.5) * 1.6; if (jj === 3 || bx === 7) { P(im, x, y, idx(Z.gambeson, 1.6)); continue; } t -= 0.4; if (jj === 0) t += 0.7; if (bx === 6) t += 0.5; P(im, x, y, idx(RB, t)); }
     for (const px of [0, 32, 64, 96]) plank(im, px, 0, 6, S, SIL, 2.6, { seed: px, joint: 1.2, knot: px === 64 ? [1, 40] : null });
     for (const ry of [0, 64]) plank(im, 0, ry, S, 6, SIL, 2.7, { vert: false, seed: ry + 3, joint: 1.4 });
     for (let t = 0; t < 58; t++) for (let k = 0; k < 5; k++) { const x = 38 + t + k - 1, y = 70 + 52 - Math.round(t * 1.0) - 4; if (y > 70 && y < 124) P(im, x, y, idx(SIL, 2.4 + (k === 4 ? 0.9 : k === 0 ? -0.8 : 0))); }
     for (const px of [0, 32, 64, 96]) for (const ry of [0, 64]) { P(im, px + 2, ry + 2, idx(SIL, 0.8)); P(im, px + 3, ry + 2, idx(SIL, 4)); }
     return im;
   } },
-  // 12. a ground storey of rough rubble: courses 9 to 15 high of unmatched stones (14 to 34 long, a chipped corner or two, three close grey tones, one grey family), dark dirt joints,
-  //     a hint of moss in joints, and a timber sill beam 12 high laid along the course 64 down with a scarf joint and two pegs.
-  { k: 'rk_rubble_sill', title: 'Rough rubble ground storey with a timber sill beam', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, STN, 0.2), rows = [[0, 14], [14, 11], [25, 15], [40, 10], [50, 14], [64, 8], [88, 12], [100, 14], [114, 14]];
-    rows.forEach(([y0, h], r) => { const ws = fit(S, (k, q) => 10 + Math.floor(q * 22), 120 + r); let x = Math.floor(rnd(r, 1, 121) * 30);
-      ws.forEach((w, n) => { const b = 2.2 + (rnd(r, n, 122) - 0.5) * 1.8, hh = Math.max(6, h - 1 - Math.floor(rnd(r, n, 123) * 4)), top = y0 + (h - hh) - (rnd(r, n, 129) < 0.3 ? 1 : 0), ww = w - 1 - (rnd(r, n, 128) < 0.4 ? 1 : 0);
-        for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) { const cut = (i + j < 2 + Math.floor(rnd(r, n, 124) * 2)) || (ww - 1 - i + hh - 1 - j < 2 + Math.floor(rnd(r, n, 125) * 3)) || (ww - 1 - i + j < 2 + Math.floor(rnd(r, n, 126) * 2)) || (i + hh - 1 - j < 2); if (cut) continue; let t = b; if (j === 0) t += 1.0; else if (j === hh - 1) t -= 0.9; if (i === ww - 1) t += 0.7; else if (i === 0) t -= 0.7; P(im, x + i, top + j, idx(STN, t)); }
+  // 12. a ground storey of broken rubble laid in pale lime mortar: angular stones with flat sides and sloping tops (no rounded corners), 12 to 30 long in courses 10 to 16 high,
+  //     three close grey tones, mortar 2 px; a timber sill beam 12 high with a scarf joint and two pegs 64 down.
+  { k: 'rk_rubble_sill', title: 'Angular broken rubble in lime mortar with a timber sill beam', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, [Z.gambeson[1]], 0), rows = [[0, 14], [14, 11], [25, 15], [40, 10], [50, 14], [64, 8], [88, 12], [100, 14], [114, 14]];
+    rows.forEach(([y0, h], r) => { const ws = fit(S, (k, q) => 12 + Math.floor(q * 18), 120 + r); let x = Math.floor(rnd(r, 1, 121) * 30);
+      ws.forEach((w, n) => { const b = 2.2 + (rnd(r, n, 122) - 0.5) * 1.6, ww = w - 2, hh = Math.max(6, h - 2 - Math.floor(rnd(r, n, 123) * 3)), sl = Math.floor((rnd(r, n, 124) - 0.5) * 5), sb = Math.floor((rnd(r, n, 125) - 0.5) * 3);
+        for (let i = 0; i < ww; i++) { const top = y0 + 1 + Math.max(0, Math.round(sl * (i / ww))) + (sl < 0 ? -Math.round(sl * (1 - i / ww)) * 0 : 0), bot = y0 + h - 1 - Math.max(0, Math.round(sb * (i / ww)));
+          for (let y = top; y < bot; y++) { let t = b; if (y === top) t += 1.0; else if (y === bot - 1) t -= 0.9; if (i === ww - 1) t += 0.6; else if (i === 0) t -= 0.7; P(im, x + i + 1, y, idx(STN, t)); } }
         x += w; }); });
     plank(im, 0, 72, S, 12, SIL, 2.9, { vert: false, seed: 9, joint: 1.6 });
     for (let j = 0; j < 12; j++) P(im, 56, 72 + j, idx(SIL, 0.6)); for (let j = 0; j < 12; j++) P(im, 57, 72 + j, idx(SIL, 3.9));
     for (const px of [20, 96]) { P(im, px, 77, idx(E.bark, 0.4)); P(im, px + 1, 77, idx(SIL, 4.4)); P(im, px, 78, idx(E.bark, 0.4)); P(im, px + 1, 78, idx(E.bark, 1)); }
-    for (let n = 0; n < 8; n++) clump(im, Math.floor(rnd(n, 1, 127) * S), [11, 22, 46, 58, 98, 112][n % 6] + 0, MOSS, 1.2, n, 3);
     return im;
   } },
   // 13. a row of shutters in a plank wall, 256 square so the windows fall at no regular pitch: a closed pair (26 x 34, each leaf of three boards with two ledges, a strap hinge and a
@@ -79,8 +79,8 @@ export const PART_B = [
   // 14. tarred roofing felt laid up the wall in strips 14 wide with a 3 px batten over each seam, nailed every 12; each strip a step of its own black-brown, the odd lap across where
   //     two lengths meet (a lit lip over a dark shadow), and one torn corner showing grey board beneath.
   { k: 'rk_felt_batten', title: 'Tarpaper strips with battens, laps and a torn corner', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, FELT, 2.4), ws = fit(S, [16], 1);
-    ws.forEach((w, n) => { const x0 = n * 16, t = 2.5 + (rnd(n, 1, 141) - 0.5) * 1.0;
+    const S = 128, im = mkI(S, FELT, 3.2), ws = fit(S, [16], 1);
+    ws.forEach((w, n) => { const x0 = n * 16, t = 3.3 + (rnd(n, 1, 141) - 0.5) * 1.0;
       for (let y = 0; y < S; y++) for (let i = 3; i < 16; i++) P(im, x0 + i, y, idx(FELT, t + (i === 15 ? 0.6 : 0) + (rnd(n, y >> 3, 142) < 0.12 ? -0.5 : 0)));
       const ly = 20 + Math.floor(rnd(n, 2, 143) * 90); for (let i = 3; i < 16; i++) { P(im, x0 + i, ly, idx(FELT, t + 1.3)); P(im, x0 + i, ly + 1, idx(FELT, t - 1.1)); P(im, x0 + i, ly + 2, idx(FELT, t - 0.6)); }
       plank(im, x0, 0, 3, S, SIL, 3.0, { seed: n + 140, joint: 1.0 });
@@ -91,10 +91,10 @@ export const PART_B = [
   // 15. a withy hurdle: stakes 4 wide every 12, rods 3 high on a 4 px pitch woven over one stake and under the next (the weave is the rhythm, drawn rod by rod), each rod its own
   //     brown, the stakes a step lighter; flat, no ropes.
   { k: 'rk_hurdle', title: 'Woven withy hurdle on stakes', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, E.bark, 1), stakes = []; for (let x = 0; x < S; x += 12) stakes.push(x === 120 ? 116 : x);
-    for (let x = 4; x < S; x += 12) { const sx = x - 2; for (let y = 0; y < S; y++) for (let i = 0; i < 4; i++) P(im, sx + i, y, idx(WITHY, 2.3 + (i === 3 ? 0.9 : i === 0 ? -0.8 : 0) + (rnd(sx, y >> 4, 151) < 0.15 ? -0.4 : 0))); }
-    for (let r = 0; r < S / 4; r++) for (let k = 0; k < 11; k++) { const sx = k * 12 + 2, front = (k + r) % 2 === 0, t = 1.2 + (rnd(r, k >> 1, 152) - 0.5) * 1.4; // rod from stake k to stake k+1
-      for (let x = sx + (front ? 0 : 4); x < sx + 12 + (front ? 4 : 0) - (front ? 0 : 0); x++) { if (!front && ((x - 2) % 12) < 4) continue; for (let j = 0; j < 3; j++) P(im, x, r * 4 + j, idx(WITHY, t + (j === 0 ? 1.1 : j === 2 ? -1.2 : 0) + (rnd(x >> 2, r, 153) < 0.1 ? 0.5 : 0))); } }
+    const S = 128, WY = [Z.ragB[1], Z.ragB[2], Z.dirt[2], Z.ragB[3]], im = mkI(S, E.bark, 1), stakes = []; for (let x = 0; x < S; x += 12) stakes.push(x === 120 ? 116 : x);
+    for (let x = 4; x < S; x += 12) { const sx = x - 2; for (let y = 0; y < S; y++) for (let i = 0; i < 4; i++) P(im, sx + i, y, idx(WY, 1.9 + (i === 3 ? 0.9 : i === 0 ? -0.8 : 0) + (rnd(sx, y >> 4, 151) < 0.15 ? -0.4 : 0))); }
+    for (let r = 0; r < S / 4; r++) for (let k = 0; k < 11; k++) { const sx = k * 12 + 2, front = (k + r) % 2 === 0, t = 1.0 + (rnd(r, k >> 1, 152) - 0.5) * 1.2; // rod from stake k to stake k+1
+      for (let x = sx + (front ? 0 : 4); x < sx + 12 + (front ? 4 : 0) - (front ? 0 : 0); x++) { if (!front && ((x - 2) % 12) < 4) continue; for (let j = 0; j < 3; j++) P(im, x, r * 4 + j, idx(WY, t + (j === 0 ? 1.0 : j === 2 ? -1.0 : 0) + (rnd(x >> 2, r, 153) < 0.1 ? 0.5 : 0))); } }
     return im;
   } },
   // 16. a lashed pole scaffold against a dark lath wall: round standards 6 wide on a 64 pitch, ledgers 6 high on a 64 pitch, a diagonal brace 4 thick, a walking plank on the ledger,

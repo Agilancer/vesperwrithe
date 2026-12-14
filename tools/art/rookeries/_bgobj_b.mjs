@@ -23,10 +23,10 @@ const stairHouse = () => mk(190, 170, (T, W, H) => { const yb = H - 18; roofSlab
   hut(T, 36, 104, yb, { f: FAM.drift, kind: 'board', roof: 'shed', dir: -1, door: 34, dk: 'batten', h: 98, pipe: 84, sd: 21 }); T.rect(36 + 74, yb - 70, 20, 20, FAM.drift[1]); // a small boarded vent under the eave
   for (let i = 0; i < 4; i++) T.vline(36 + 76 + i * 5, yb - 70, yb - 51, FAM.drift[0]); crate(T, 156, yb, 26, 24); edge(T); });
 
-const stairTower = () => mk(230, 236, (T, W, H) => { const F = FAM.silv, f1 = H - 98, f2 = H - 196;
+const stairTower = () => mk(230, 236, (T, W, H) => { const F = FAM.silv, f1 = H - 96, f2 = H - 192;
   for (const x of [20, 56]) pole(T, x, f1 - 36, H, FAM.drift, 5); for (const x of [150, 190]) pole(T, x, f2 - 36, H, FAM.drift, 5); pole(T, 104, f1 + 20, H, FAM.drift, 5); pole(T, 104, f2 + 30, f1 - 4, FAM.drift, 5);
   deck(T, 14, 76, f1, F, { rail: 'rope', post: 28 }); deck(T, 144, 206, f2, F, { rail: 'rope', post: 28 });
-  stairRun(T, 150, H, 78, f1, FAM.cool, { pf: FAM.drift, every: 2 }); stairRun(T, 76, f1, 146, f2, FAM.cool, { pf: FAM.drift, every: 2 });
+  stairRun(T, 150, H, 78, f1, FAM.fresh, { pf: FAM.drift, every: 2 }); stairRun(T, 76, f1, 146, f2, FAM.fresh, { pf: FAM.drift, every: 2 });
   for (const [x, y] of [[18, f1 + 40], [18, H - 40], [150, f2 + 40], [150, H - 60]]) for (let i = 0; i < 30; i++) { T.px(x + 4 + i, y + Math.round(i * 0.9), FAM.drift[2]); T.px(x + 5 + i, y + Math.round(i * 0.9), FAM.drift[3]); }
   for (const [x, y] of [[20, f1 + 4], [56, f1 + 4], [150, f2 + 4], [190, f2 + 4], [20, H - 44], [56, H - 44], [104, f1 + 34], [104, f2 + 40]]) lash(T, x, y, 7); edge(T); });
 

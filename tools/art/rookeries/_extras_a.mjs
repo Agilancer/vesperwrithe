@@ -7,7 +7,7 @@
 // trim, 12 (_extras_c; openings measured after the outline: doors 42 x 72, windows 26 x 34): ex_door_frame_timber | ex_door_frame_corbel | ex_door_frame_batten | ex_door_frame_limewash
 //   ex_window_shuttered_open | ex_window_shuttered_shut | ex_eave_board | ex_corner_post | ex_rope_cleat | ex_stair_stringer | ex_step_edge | ex_sill_board
 // columns (_extras_d, at floor, 100..130): ex_lashed_pole 18x116 | ex_bridge_anchor_post 22x104 | ex_timber_post 20x112 | ex_chimney_stack_foot 36x122 | ex_lamp_post (flames) 26x128 | ex_washing_pole 18x120
-// lights (_extras_e, {img, flames}): ex_lantern_on_post | ex_hanging_lamp | ex_wall_bracket_lamp | ex_fire_basket | ex_window_glow | ex_rooftop_lamp
+// lights (_extras_e, {img, flames}): ex_lantern_on_post | ex_hanging_lamp | ex_wall_bracket_lamp | ex_rush_holder_post | ex_window_glow | ex_rooftop_lamp
 import { D, Img, ST, DP, IR, WD, BK, EA, FL, GR, LF, MS, WT, LM, MD, RB, RP, SV, WX, hash, idx, hl, vl, rc, over, lineC, blob, nail, nails, timber, boards, done } from './_extras_kit.mjs';
 
 // ---- mud at a wall foot: a trodden band, with splash flicks thrown up the board, 2 to 3 px groups

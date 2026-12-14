@@ -1,6 +1,6 @@
 // Rookeries surfaces, part A: eight walls of board, lime-wash, lath, tar and tin.
 //  rk_board_batten | rk_weatherboard | rk_limewash_lath | rk_lattice_render | rk_tar_lap | rk_tin_patched | rk_shack_lashed | rk_patch_boards
-import { P, G, idx, hash, mkI, field, lift, ragSpalls, SIL, LIME, LATH, FRESH, TAR, TIN, RUST, ROPE, DK, E, Z, fit, plank, nail, streak, clump, spall, shade } from './_surfaces_kit.mjs';
+import { P, G, idx, hash, mkI, field, lift, ragSpalls, rectSpalls, SIL, LIME, LATH, FRESH, TAR, TIN, RUST, ROPE, DK, E, Z, fit, plank, nail, streak, clump, spall, shade } from './_surfaces_kit.mjs';
 
 const rnd = (a, b, s) => hash(a, b, s);
 
@@ -38,29 +38,23 @@ export const PART_A = [
         x += w; }); }
     return im;
   } },
-  // 3. lime-wash dimmed to the grey of old milk, flaking: angular spalls where the render has broken along the lath, each showing nailed lath (2 thick every 4, a nail every 32)
-  //    over a dark gap; small chips of the brown coat; a few hairline cracks; a short damp run under the largest spalls.
-  { k: 'rk_limewash_lath', title: 'Lime-wash flaking to bare lath', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LIME, 1.0), M = ragSpalls(S, 61, 6, { wmin: 14, wmax: 40, rmin: 2, rmax: 6 }), C = ragSpalls(S, 91, 9, { wmin: 4, wmax: 9, rmin: 1, rmax: 2 });
-    // two quiet steps of wash: a band a step darker where water runs (wide soft columns), no blobs
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if ((x + 60) % 64 < 10 && !M[y * S + x]) P(im, x, y, idx(LIME, 0.6));
-    for (let n = 0; n < 4; n++) { let x = Math.floor(rnd(n, 1, 41) * S), y = Math.floor(rnd(n, 2, 41) * S); for (let i = 0; i < 16 + n * 4; i++) { if (!M[(y % S) * S + (x % S)]) P(im, x, y, idx(LIME, 0)); x += 1; if (rnd(i, n, 42) < 0.3) y += 1; } }
-    spall(im, C, (x, y) => idx(E.hall, 1.8), LIME);
-    spall(im, M, (x, y) => { const r = y % 4, gap = r >= 2; return gap ? idx(DK, (x >> 3) % 2 ? 0.6 : 0.1) : idx(LATH, r === 0 ? 3.2 : 2.2); }, LIME);
+  // 3. lime-wash dimmed to a warm grey, laid in courses 16 high (a trowel line between), flaking off in rectangles that follow the lath: each flake is whole lath rows (2 thick every 4)
+  //    over a dark gap, a nail every 32; a few small brown-coat chips and one short crack.
+  { k: 'rk_limewash_lath', title: 'Coursed lime-wash flaking to bare lath in rectangular patches', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LIME, 2), M = rectSpalls(S, 61, 6, { wmin: 12, wmax: 32, hmin: 12, hmax: 24 }), C = rectSpalls(S, 91, 8, { wmin: 4, wmax: 8, hmin: 4, hmax: 4 });
+    for (let y = 0; y < S; y += 16) for (let x = 0; x < S; x++) if (!M[y * S + x]) { P(im, x, y, idx(LIME, 1)); }
+    spall(im, C, (x, y) => idx(E.hall, 2.2), LIME);
+    spall(im, M, (x, y) => { const r = y % 4, gap = r >= 2; return gap ? idx(DK, (x >> 3) % 2 ? 0.8 : 0.4) : idx(LATH, r === 0 ? 3.4 : 2.4); }, LIME);
     for (let y = 0; y < S; y += 4) for (let x = 0; x < S; x++) if (M[y * S + x] && (x % 32 === 9) && M[(y + 1) * S + x]) nail(im, x, y, TIN, 2.6);
-    for (let x = 0; x < S; x++) { let run = 0; for (let y = 0; y < S; y++) { if (M[y * S + x]) run = 3 + Math.floor(rnd(x >> 2, y >> 4, 44) * 9); else if (run > 0) { P(im, x, y, idx(LIME, 0)); run--; } } }
     return im;
   } },
-  // 4. a rendered wall over riven lath laid CROSSWISE: where the render has broken away the lath lattice shows (two sets of 2 px strips on an 8 px diagonal, the upper set lit);
-  //    a stained dado at the foot of every 128 with a dark tide line and damp mottles.
-  { k: 'rk_lattice_render', title: 'Grey render fallen from crosswise riven lath, stained dado', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LIME, 1.0), M = ragSpalls(S, 71, 5, { wmin: 16, wmax: 38, rmin: 3, rmax: 7, ymax: 80 });
-    for (let y = 100; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LIME, y === 100 ? 0 : 0.4));
-    for (let i = 0; i < 9; i++) clump(im, Math.floor(rnd(i, 1, 73) * S), 104 + Math.floor(rnd(i, 2, 73) * 18), LIME, 0, i, 4);
-    for (let x = 0; x < S; x += 2) if (rnd(x, 1, 74) < 0.5) { const l = 2 + Math.floor(rnd(x, 2, 74) * 5); for (let j = 0; j < l; j++) P(im, x, 102 + j, idx(LIME, 0)); }
-    for (let y = 0; y < 100; y++) if (y % 20 === 8) for (let x = 0; x < S; x++) if (!M[y * S + x]) P(im, x, y, idx(LIME, 0));
-    spall(im, M, (x, y) => { const a = (x + y) % 8, b = ((x - y) % 8 + 8) % 8; if (a < 2) return idx(LATH, 3.2 + (a === 0 ? 0.6 : 0)); if (b < 2) return idx(LATH, 2.2 + (b === 0 ? 0.5 : 0)); return idx(DK, 0.4); }, LIME);
-    for (let i = 0; i < 5; i++) { const x = Math.floor(rnd(i, 1, 72) * 120), y = Math.floor(rnd(i, 2, 72) * 90); for (let k = 0; k < 14; k++) if (!M[((y + (k >> 2)) % S) * S + ((x + k) % S)]) P(im, x + k, y + (k >> 2), idx(LIME, 0)); }
+  // 4. a rendered wall with a stained dado: courses of grey render, and where it has come off in rectangles, riven lath set UPRIGHT (2 wide every 4) over a dark gap, one consistent lath.
+  { k: 'rk_lattice_render', title: 'Grey render with rectangular flakes over upright lath, stained dado', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LIME, 1.6), M = rectSpalls(S, 71, 4, { wmin: 16, wmax: 32, hmin: 16, hmax: 28, ymax: 72 });
+    for (let y = 100; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LIME, y === 100 ? 0 : 1));
+    for (let i = 0; i < 6; i++) clump(im, Math.floor(rnd(i, 1, 73) * S), 104 + Math.floor(rnd(i, 2, 73) * 18), LIME, 0, i, 4);
+    for (let y = 0; y < 100; y += 20) for (let x = 0; x < S; x++) if (!M[y * S + x]) P(im, x, y, idx(LIME, 1));
+    spall(im, M, (x, y) => ((x % 4) < 2 ? idx(LATH, (x % 4) === 0 ? 3.2 : 2.4) : idx(DK, 0.5)), LIME);
     return im;
   } },
   // 5. tarred board: black-brown boards lapped 8 high, tar crept to the lap edge in a thick lip, drips 2 wide running down from some laps, a wet sheen (iron) on the lit

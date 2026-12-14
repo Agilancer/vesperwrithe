@@ -1,7 +1,7 @@
 // Rookeries surfaces, part D: six ceilings and six stairs (stairs are 16 px treads: tread on the top rows of each band, riser below).
 //  rk_ceil_lath | rk_ceil_rafters | rk_ceil_soffit | rk_ceil_truss | rk_ceil_hooks | rk_ceil_shingle
 //  rk_stair_outside | rk_stair_worn | rk_stair_ladder | rk_stair_rubble | rk_stair_shingle | rk_stair_rope
-import { P, G, idx, hash, mkI, lift, shade, ragSpalls, spall, SIL, LIME, LATH, FELT, SHING, STN, ROPE, TIN, MOSS, MUD, DK, E, Z, fit, plank, nail, clump } from './_surfaces_kit.mjs';
+import { P, G, idx, hash, mkI, lift, shade, ragSpalls, rectSpalls, spall, SIL, LIME, LATH, FELT, SHING, STN, ROPE, TIN, MOSS, MUD, DK, E, Z, fit, plank, nail, clump } from './_surfaces_kit.mjs';
 
 const rnd = (a, b, s) => hash(a, b, s);
 
@@ -9,7 +9,7 @@ export const PART_D = [
   // 25. a joisted ceiling of lath and plaster: two joists 8 high (dark, a lit lower arris) at 0 and 64, the plaster between laid grey and sagged, spalled along the lath in places with
   //     lath and dark key showing, a brown damp stain at the joists.
   { k: 'rk_ceil_lath', title: 'Joisted lath-and-plaster ceiling with a fallen patch', kind: 'ceiling', paint() {
-    const S = 128, im = mkI(S, LIME, 0.6), M = ragSpalls(S, 301, 3, { wmin: 18, wmax: 38, rmin: 2, rmax: 5, ymax: 100 });
+    const S = 128, im = mkI(S, LIME, 1.4), M = rectSpalls(S, 301, 3, { wmin: 16, wmax: 32, hmin: 12, hmax: 20, ymax: 100 });
     for (const jy of [0, 64]) for (let j = 0; j < 8; j++) for (let x = 0; x < S; x++) P(im, x, (jy + j) % S, idx(SIL, j === 0 ? 1.6 : j === 7 ? 2.6 : j === 6 ? 0.8 : 1.4 + (rnd(x >> 4, jy, 302) < 0.15 ? -0.4 : 0)));
     for (const jy of [0, 64]) for (let x = 6; x < S; x += 22) { nail(im, x, jy + 3, TIN, 2.2); }
     spall(im, M, (x, y) => { const r = y % 4, gap = r >= 2; return gap ? idx(DK, (x >> 3) % 2 ? 0.6 : 0.1) : idx(LATH, r === 0 ? 2.8 : 1.8); }, LIME);
@@ -19,9 +19,9 @@ export const PART_D = [
   // 26. bare rafters and tarpaper: rafters 6 wide every 16 (lit east face, dark west), a purlin 3 high at 0 and 48, the felt between in panels with a nail row down each rafter and a seam
   //     where two lengths overlap.
   { k: 'rk_ceil_rafters', title: 'Bare rafters and purlins over tarpaper', kind: 'ceiling', paint() {
-    const S = 64, im = mkI(S, FELT, 2);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(FELT, 2 + (rnd(x >> 3, y >> 2, 311) < 0.15 ? -0.6 : 0) + (y % 32 === 20 ? 1 : y % 32 === 21 ? -0.7 : 0)));
-    for (let rx = 0; rx < S; rx += 16) plank(im, rx, 0, 6, S, SIL, 2.2 + (rnd(rx, 1, 312) - 0.5) * 0.8, { seed: rx + 310, joint: 1.2 });
+    const S = 64, im = mkI(S, FELT, 3);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(FELT, 3 + (rnd(x >> 3, y >> 2, 311) < 0.15 ? -0.6 : 0) + (y % 32 === 20 ? 1 : y % 32 === 21 ? -0.7 : 0)));
+    for (let rx = 0; rx < S; rx += 16) plank(im, rx, 0, 6, S, SIL, 2.8 + (rnd(rx, 1, 312) - 0.5) * 0.8, { seed: rx + 310, joint: 1.2 });
     for (const py of [0, 48]) plank(im, 0, py, S, 4, SIL, 3.0, { vert: false, seed: py + 7, joint: 1.2 });
     for (let rx = 0; rx < S; rx += 16) for (let y = 8; y < S; y += 10) if (y % 48 > 5) nail(im, rx + 2, y, TIN, 2.2);
     return im;
@@ -29,18 +29,16 @@ export const PART_D = [
   // 27. the soffit of a gallery: boards 8 high laid lengthwise across joists seen from below, each joist 8 wide every 32 darker with its lit east arris, a bolt pair at each crossing, the
   //     boards a step lighter at their butts.
   { k: 'rk_ceil_soffit', title: 'Plank soffit crossed by joists', kind: 'ceiling', paint() {
-    const S = 128, im = mkI(S, SIL, 2);
-    for (let r = 0; r < 16; r++) { const ws = fit(S, (k, q) => 40 + Math.floor(q * 40), 320 + r); let x = Math.floor(rnd(r, 1, 321) * 50); ws.forEach((w, n) => { plank(im, x, r * 8, w, 8, SIL, 2.6 + (rnd(r, n, 322) - 0.5) * 1.0, { vert: false, seed: r * 9 + n, joint: 1.5 }); x += w; }); }
+    const S = 128, im = mkI(S, SIL, 2.6);
+    for (let r = 0; r < 16; r++) { const ws = fit(S, (k, q) => 40 + Math.floor(q * 40), 320 + r); let x = Math.floor(rnd(r, 1, 321) * 50); ws.forEach((w, n) => { plank(im, x, r * 8, w, 8, SIL, 3.2 + (rnd(r, n, 322) - 0.5) * 1.0, { vert: false, seed: r * 9 + n, joint: 1.5 }); x += w; }); }
     for (let jx = 12; jx < S; jx += 32) { plank(im, jx, 0, 8, S, SIL, 1.6, { seed: jx, joint: 0.6 }); for (let y = 4; y < S; y += 16) { P(im, jx + 2, y, idx(SIL, 0.6)); P(im, jx + 3, y, idx(SIL, 3.6)); P(im, jx + 5, y + 8, idx(SIL, 0.6)); P(im, jx + 6, y + 8, idx(SIL, 3.6)); } }
     return im;
   } },
   // 28. a roof truss and sacking: a tie beam 10 high across the top and two posts 10 wide at 0 and 64 (mortised, a peg in each joint); between them sacking stretched, in folds of three
   //     tones 6 to 12 wide, tacked along the beams every 8, a seam stitched down the middle of each panel, a ragged hem along the tie.
-  { k: 'rk_ceil_truss', title: 'Timber truss with sacking stretched between', kind: 'ceiling', paint() {
-    const S = 128, im = mkI(S, ROPE, 1);
-    for (const [x0, x1] of [[10, 64], [74, 128]]) { let x = x0, k = 0; while (x < x1) { const w = Math.min(x1 - x, 6 + Math.floor(rnd(k, x0, 331) * 7)), t = [0.8, 1.4, 2.0][k % 3 === 1 ? 1 : (k + Math.floor(rnd(k, 2, 331) * 2)) % 3];
-      for (let y = 10; y < S; y++) for (let i = 0; i < w; i++) P(im, x + i, y, idx(ROPE, t + (i === w - 1 ? 0.5 : i === 0 ? -0.5 : 0) - (y > 118 ? 0.6 : 0) + (rnd(x + i >> 2, y >> 3, 332) < 0.1 ? -0.4 : 0)));
-      x += w; k++; } const mid = Math.floor((x0 + x1) / 2); for (let y = 12; y < S; y += 3) P(im, mid, y, idx(ROPE, 3)); }
+  { k: 'rk_ceil_truss', title: 'Timber truss with boarded panels between', kind: 'ceiling', paint() {
+    const S = 128, im = mkI(S, E.wood, 1);
+    for (const [x0, x1] of [[10, 64], [74, 128]]) { let x = x0, k = 0; while (x < x1) { const w = Math.min(x1 - x, 7 + Math.floor(rnd(k, x0, 331) * 4)); plank(im, x, 10, w, S - 10, E.wood, 2.4 + (rnd(k, x0, 332) - 0.5) * 0.8, { seed: k + x0, joint: 1.2 }); x += w; k++; } }
     for (let x = 0; x < S; x++) for (let y = 0; y < 10; y++) P(im, x, y, idx(SIL, y === 0 ? 3.8 : y === 9 ? 0.8 : y < 3 ? 2.8 : 2.0 + (rnd(x >> 4, 1, 333) < 0.2 ? -0.4 : 0)));
     for (const px of [0, 64]) for (let y = 10; y < S; y++) for (let i = 0; i < 10; i++) P(im, px + i, y, idx(SIL, i === 0 ? 0.8 : i === 9 ? 3.6 : i < 3 ? 1.8 : 2.6 + (rnd(i, y >> 4, 334) < 0.15 ? -0.5 : 0)));
     for (const px of [0, 64]) { P(im, px + 4, 5, idx(SIL, 0.6)); P(im, px + 5, 5, idx(SIL, 4)); }
@@ -51,7 +49,7 @@ export const PART_D = [
   //     with a rounded 4 px bend (blunt tips), a rope loop on one; nothing taller than 7 px.
   { k: 'rk_ceil_hooks', title: 'Floorboard underside with a hooked beam', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, SIL, 1.8);
-    for (let r = 0; r < 8; r++) { const y0 = r * 16; for (let q = 0; q < 2; q++) { const ws = fit(S, (k, t) => 36 + Math.floor(t * 40), 340 + r * 2 + q); let x = Math.floor(rnd(r, q, 341) * 40); ws.forEach((w, n) => { plank(im, x, y0 + q * 8, w, 8, SIL, 1.9 + (rnd(r, n + q * 9, 342) - 0.5) * 0.9, { vert: false, seed: r * 9 + n + q * 5, joint: 1.4 }); x += w; }); } }
+    for (let r = 0; r < 8; r++) { const y0 = r * 16; for (let q = 0; q < 2; q++) { const ws = fit(S, (k, t) => 36 + Math.floor(t * 40), 340 + r * 2 + q); let x = Math.floor(rnd(r, q, 341) * 40); ws.forEach((w, n) => { plank(im, x, y0 + q * 8, w, 8, SIL, 2.6 + (rnd(r, n + q * 9, 342) - 0.5) * 0.9, { vert: false, seed: r * 9 + n + q * 5, joint: 1.4 }); x += w; }); } }
     plank(im, 0, 48, S, 12, SIL, 2.8, { vert: false, seed: 9, joint: 1.8 });
     for (let x = 0; x < S; x++) P(im, x, 60, idx(SIL, 0.4));
     [10, 38, 71, 99].forEach((hx, n) => { for (let j = 0; j < 4; j++) { P(im, hx, 61 + j, idx(E.iron, 2.0)); P(im, hx + 1, 61 + j, idx(E.iron, 4.0)); } for (const [dx, dy] of [[0, 4], [1, 5], [2, 5], [3, 4], [3, 3]]) P(im, hx + dx, 61 + dy, idx(E.iron, dx > 1 ? 4.2 : 2.2)); P(im, hx - 1, 60, idx(E.iron, 3)); P(im, hx + 2, 60, idx(E.iron, 3)); });
@@ -62,11 +60,11 @@ export const PART_D = [
   // 30. the underside of a shingle roof: battens 4 high every 12 (darker), shingle butts between them in rough rows (vertical joints, a step different each), three thin slits of dim sky at
   //     joints where a shingle is split, a dark water stain running down from each slit.
   { k: 'rk_ceil_shingle', title: 'Shingle underside with battens and slits of daylight', kind: 'ceiling', paint() {
-    const S = 128, im = mkI(S, SHING, 1.4);
+    const S = 128, im = mkI(S, SHING, 2.2);
     for (let r = 0; r < S / 12 | 0; r++) { const y0 = r * 12; } 
     const rows = fit(S, [12], 1);
     rows.forEach((h, r) => { const y0 = r * 12, ws = fit(S, (k, q) => 8 + Math.floor(q * 6), 350 + r); let x = Math.floor(rnd(r, 1, 351) * 6);
-      ws.forEach((w, n) => { for (let j = 4; j < h; j++) for (let i = 0; i < w; i++) P(im, x + i, y0 + j, idx(SHING, 1.3 + (rnd(r, n, 352) - 0.5) * 0.9 + (i === 0 ? -0.8 : 0) + (i === w - 1 ? 0.5 : 0) + (j === 4 ? -0.5 : 0))); x += w; });
+      ws.forEach((w, n) => { for (let j = 4; j < h; j++) for (let i = 0; i < w; i++) P(im, x + i, y0 + j, idx(SHING, 2.1 + (rnd(r, n, 352) - 0.5) * 0.9 + (i === 0 ? -0.8 : 0) + (i === w - 1 ? 0.5 : 0) + (j === 4 ? -0.5 : 0))); x += w; });
       plank(im, 0, y0, S, 4, SIL, 1.7, { vert: false, seed: r + 355, joint: 1.2 }); });
     for (const [sx, sy, sw] of [[22, 21, 8], [84, 57, 9], [50, 93, 7]]) { for (let i = 0; i < sw; i++) { P(im, sx + i, sy, idx(E.sky, 6.0 + (i % 3 === 0 ? 0.6 : 0))); P(im, sx + i, sy + 1, idx(E.sky, 5.0)); if (i > 1 && i < sw - 2) P(im, sx + i, sy + 2, idx(E.sky, 3.4)); }
       for (let j = 3; j < 16; j++) for (let i = 2; i < 5; i++) P(im, sx + i + (j > 9 ? 1 : 0), sy + j, idx(SHING, 0.2)); }

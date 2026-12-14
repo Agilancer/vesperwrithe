@@ -1,6 +1,6 @@
 // light fixtures, each { img, flames: [[x, y]] } (fire is never baked in: the game puts its flame at the point).
 // Wall pieces carry an `anchor` (the baker crops transparent rows): anchor = [x, h + lift] sets the piece's foot `lift` px above the default mount (48).
-import { D, Img, ST, DP, IR, WD, BK, EA, FL, LM, MD, RP, SV, hash, idx, hl, vl, rc, over, lineC, nail, nails, timber, lashing, ropeH, ropeV, band, moss, done } from './_extras_kit.mjs';
+import { D, Img, ST, DP, IR, WD, BK, EA, FL, LM, MD, RP, SV, WX, hash, idx, hl, vl, rc, over, lineC, nail, nails, timber, lashing, ropeH, ropeV, band, moss, done } from './_extras_kit.mjs';
 
 // a tin lantern: rolled cap, a ring, a glazed body of four small panes (dark glass; the game's flame lights it), a drip rim and foot. cx centre, y top of the ring
 const lantern = (img, cx, y, w = 9, h = 12, hood = false) => {
@@ -51,34 +51,31 @@ const bracketLamp = () => {
   lantern(img, 21, 8, 9, 22, false);
   return { img: done(img), flames: [[21, 22]] }; };
 
-// ---------------------------------------------------------------- fire_basket: a cage of bent iron ribs (not a grill: a deep open pot, ribs bowing out, three hoops) on a strapped timber post; pitch-wood billets heaped in it, unlit
-const fireBasket = () => {
-  const W = 34, H = 72, img = new Img(W, H), cx = 17;
-  timber(img, 14, 28, 7, 40, { seed: 8, b: 2 });
-  // the cage: 20 wide at the lip, narrowing to 8 at the cup, ribs 3 wide with dark gaps
-  const hw = (y) => { const t = (y - 6) / 20, k = [[0, 8], [0.3, 9], [0.6, 8], [0.85, 6], [1, 4]]; for (let i = 1; i < k.length; i++) if (t <= k[i][0]) return Math.round(k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return 4; };
-  for (let y = 6; y <= 26; y++) { const w = hw(y); for (let x = cx - w; x <= cx + w; x++) { const u = (x - (cx - w)) / (2 * w), st = Math.round(u * 5), on = Math.abs(u * 5 - st) < 0.3;
-      img.px(x, y, on ? (u > 0.6 ? IR[4] : u > 0.3 ? IR[3] : IR[2]) : (u > 0.5 ? BK[2] : DP[0])); } }
-  for (const y of [9, 16, 23]) { const w = hw(y) + 1; hl(img, cx - w, y, 2 * w + 1, IR[2]); hl(img, cx - w, y + 1, 2 * w + 1, IR[0]); img.px(cx + w, y, IR[4]); }
-  rc(img, 11, 26, 13, 3, IR[3]); hl(img, 11, 26, 13, IR[5]); hl(img, 11, 28, 13, IR[0]);                                                      // the cup and socket
-  // the lip ring and the heap of pitch-wood billets
-  hl(img, cx - 9, 5, 19, IR[4]); hl(img, cx - 9, 6, 19, IR[0]); rc(img, cx - 8, 3, 17, 2, BK[1]);
-  for (const [x, y, w] of [[10, 2, 6], [15, 1, 5], [19, 2, 5], [12, 3, 4]]) { rc(img, x, y, w, 2, BK[2]); hl(img, x, y, w, BK[4]); }
-  band(img, 14, 38, 7, 2); band(img, 14, 56, 7, 2); lashing(img, 14, 46, 7, 3);
-  // footing: three stones wedged round the post
-  rc(img, 6, 64, 22, 8, LM[2]); hl(img, 6, 64, 22, LM[4]); vl(img, 27, 65, 7, LM[3]); hl(img, 7, 68, 14, LM[1]); hl(img, 6, 71, 22, LM[0]); rc(img, 10, 61, 14, 3, LM[1]); hl(img, 10, 61, 14, LM[3]);
-  return { img: done(img), flames: [[cx, 2]] }; };
+// ---------------------------------------------------------------- rush_holder_post: a timber stand with an iron rush-holder at its head: spring tongs pinching a fat-dipped rush at a slant, a drip dish beneath. Flame 98 over the floor.
+const rushHolder = () => {
+  const W = 26, H = 108, img = new Img(W, H);
+  timber(img, 8, 20, 6, 82, { seed: 5, b: 2 });
+  // the iron head: a socket collar, an arm out to the right, a pair of tongs closing on the rush, a dish under it
+  rc(img, 7, 16, 8, 5, IR[3]); hl(img, 7, 16, 8, IR[5]); hl(img, 7, 20, 8, IR[0]);
+  rc(img, 14, 17, 7, 2, IR[3]); hl(img, 14, 17, 7, IR[5]);
+  rc(img, 19, 14, 2, 5, IR[3]); vl(img, 20, 14, 5, IR[5]); rc(img, 16, 14, 2, 5, IR[2]);
+  rc(img, 15, 19, 8, 2, IR[2]); hl(img, 15, 19, 8, IR[4]); hl(img, 16, 21, 6, IR[0]);                                   // the drip dish
+  // the rush: a pale thin reed pinched upright, its tip charred
+  for (let j = 2; j < 15; j++) { img.px(18, j, WX[0]); img.px(19, j, j % 4 === 0 ? WX[0] : WX[1]); }
+  img.px(18, 2, BK[2]); img.px(19, 2, BK[3]);
+  band(img, 8, 34, 6, 2); band(img, 8, 70, 6, 2); nail(img, 10, 50);
+  rc(img, 3, 100, 18, 8, LM[2]); hl(img, 3, 100, 18, LM[4]); vl(img, 20, 101, 7, LM[3]); hl(img, 4, 104, 12, LM[1]); hl(img, 3, 107, 18, LM[0]);
+  return { img: done(img), flames: [[19, 1]] }; };
 
 // ---------------------------------------------------------------- window_glow: the dim pane of a window, a rushlight burning in the room: a warm ember patch, a darker glazing cross, a rag at one side. 26 x 34
 const glow = () => {
   const img = new Img(26, 34);
-  for (let y = 0; y < 34; y++) for (let x = 0; x < 26; x++) { const d = Math.hypot((x - 14) / 13, (y - 20) / 15); img.px(x, y, d < 0.2 ? WD[4] : d < 0.36 ? WD[3] : d < 0.6 ? WD[2] : d < 0.85 ? EA[2] : EA[1]); }
-  // a pane cross and an old pane's cracks in the glazing lead
+  for (let y = 0; y < 34; y++) for (let x = 0; x < 26; x++) img.px(x, y, y < 12 ? DP[0] : (y < 24 ? EA[0] : DP[1]));
+  rc(img, 4, 14, 18, 14, EA[1]); hl(img, 4, 14, 18, EA[2]);                    // a pale wall of the room, the faintest
   rc(img, 12, 0, 2, 34, DP[0]); hl(img, 0, 15, 26, DP[0]); hl(img, 0, 16, 26, DP[1]);
-  // the dark of a stool back and a pot shelf in the room against the light
-  rc(img, 1, 22, 5, 12, EA[0]); rc(img, 18, 26, 8, 8, EA[0]); hl(img, 18, 26, 8, EA[1]);
+  rc(img, 1, 22, 5, 12, DP[0]); rc(img, 18, 26, 8, 8, DP[0]); hl(img, 18, 26, 8, EA[0]);
   hl(img, 0, 0, 26, DP[0]); hl(img, 0, 1, 26, DP[1]);
-  return { img, flames: [[14, 20]] }; };
+  return { img, flames: [[14, 21]] }; };
 
 // ---------------------------------------------------------------- rooftop_lamp: a mast with a hooded lamp hoisted up on a halyard: rope over a sheave at the head and down to a cleat on the mast. Lowest edge 92 over the floor.
 const mastLamp = () => {
@@ -87,19 +84,19 @@ const mastLamp = () => {
   rc(img, 3, 4, 8, 7, SV[3]); hl(img, 3, 4, 8, SV[5]); rc(img, 5, 5, 4, 3, DP[0]);                                                           // the head with its sheave slot
   rc(img, 5, 1, 4, 3, IR[3]); hl(img, 5, 1, 4, IR[5]);
   // the halyard: from the sheave out to the right, down to the lamp's ring; the other part goes down the mast to a cleat
-  vl(img, 11, 6, 3, RP[3]); hl(img, 10, 6, 4, RP[4]); vl(img, 14, 6, 14, RP[3]); vl(img, 15, 7, 12, RP[1]);
+  vl(img, 11, 6, 3, RP[3]); hl(img, 10, 6, 4, RP[4]); vl(img, 14, 6, 9, RP[3]); vl(img, 15, 7, 7, RP[1]);
   vl(img, 3, 8, 70, RP[3]); vl(img, 2, 8, 70, RP[1]);
   rc(img, 0, 78, 9, 3, SV[3]); hl(img, 0, 78, 9, SV[5]); rc(img, 2, 80, 4, 4, RP[1]); hl(img, 2, 80, 4, RP[4]);
-  lantern(img, 14, 19, 9, 17, true);
+  lantern(img, 14, 15, 9, 17, true);
   band(img, 4, 46, 6, 2); band(img, 4, 98, 6, 2); lashing(img, 4, 66, 6, 3);
   rc(img, 1, 116, 14, 12, LM[2]); hl(img, 1, 116, 14, LM[4]); vl(img, 14, 117, 11, LM[3]); hl(img, 2, 121, 9, LM[1]); hl(img, 1, 127, 14, LM[0]); moss(img, 3, 125, 3, 1);
-  return { img: done(img), flames: [[14, 33]] }; };
+  return { img: done(img), flames: [[14, 29]] }; };
 
 export const ITEMS_E = [
   D('ex_lantern_on_post', 'Hooded tin lantern hung from an iron crook on a timber stake in a stone footing (lowest edge 93 over the floor, flame at 98)', 'floor', 30, 128, lanternPost),
   D('ex_hanging_lamp', 'Tin lamp on a short chain from an iron eye in a joist end, a drip pan below', 'ceil', 24, 52, hangLamp),
   D('ex_wall_bracket_lamp', 'Tin lamp on a hook from an iron crane arm on a board back plate (lowest edge 92, flame about 102 at the default mount, lifted 44)', 'wall', 26, 38, bracketLamp, { anchor: [13, 38 + 44] }),
-  D('ex_fire_basket', 'Deep cage of bent iron ribs on a strapped timber post in a stone footing, pitch-wood billets heaped in it (an open fire basket, not a grill)', 'floor', 34, 72, fireBasket),
-  D('ex_window_glow', 'Dim rushlight pane for a window opening 26 x 34: an ember patch, a glazing cross, room shapes dark against it', 'wall', 26, 34, glow, { anchor: [13, 34 + 6] }),
+  D('ex_rush_holder_post', 'Timber stand with an iron rush-holder: tongs pinching a fat-dipped rush, a drip dish below (flame 98 over the floor)', 'floor', 26, 108, rushHolder),
+  D('ex_window_glow', 'Dim pane for a window opening 26 x 34: a glazing cross, room shapes dark against it', 'wall', 26, 34, glow, { anchor: [13, 34 + 4] }),
   D('ex_rooftop_lamp', 'Roof mast with a hooded lamp hoisted on a halyard over a sheave, the rope belayed to a cleat (lowest edge 92 over the floor)', 'floor', 28, 128, mastLamp),
 ];
