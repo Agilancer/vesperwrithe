@@ -98,3 +98,13 @@ export function ground(img, x0, x1, yb) { for (let x = x0; x < x1; x++) { img.px
 export function rod(img, x0, y0, x1, y1, R, b, w = 2) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2) + 1; for (let s = 0; s <= n; s++) { const x = Math.round(x0 + (x1 - x0) * s / n), y = Math.round(y0 + (y1 - y0) * s / n); for (let i = 0; i < w; i++) img.px(x + i, y, idx(R, b + (w > 1 ? (i === w - 1 ? 1 : i === 0 ? -1 : 0) : 0))); } return img; }
 // a mound of dull coals in a basket mouth: cx, rim y (coals sit on it), width w; 2-4 px groups only
 export function coals(img, cx, y, w, seed = 1) { const hw = w / 2; for (let x = Math.round(cx - hw + 1); x < Math.round(cx + hw - 1); x++) { const t = 1 - Math.abs(x + 0.5 - cx) / hw, h = Math.max(1, Math.round(3 * Math.sqrt(t))); for (let j = 0; j < h; j++) { const g = H(x >> 1, j, seed); img.px(x, y - 1 - j, FL[j === h - 1 ? 0 : g > 0.6 ? 2 : 1]); } } return img; }
+// an iron fire basket: open-topped cage of ribs (flared at the mouth, narrowing to a bottom ring), dark between the ribs, a bed of dull embers
+// heaped over the rim; cx, rim y, mouth width w, depth d. The game adds the live flame (20 to 32 tall) at the returned point.
+export function fireBasket(img, cx, y, w, d, o = {}) { const ribs = o.ribs ?? Math.max(5, Math.round(w / 5)), bw = Math.round(w * 0.5);
+  const half = (t) => (w / 2) * (1 - (1 - bw / w) * t);
+  for (let j = 0; j < d; j++) { const t = j / (d - 1), hw = half(t); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) img.px(x, y + j, j > d - 4 ? FL[0] : DP[1]); }
+  for (let k = 0; k < ribs; k++) { const u = k / (ribs - 1); for (let j = 0; j < d; j++) { const t = j / (d - 1), x = Math.round(cx - half(t) + 1 + u * (2 * half(t) - 3)); img.px(x, y + j, I[u > 0.6 ? 4 : u < 0.25 ? 2 : 3]); img.px(x + 1, y + j, I[u > 0.6 ? 5 : 3]); } }
+  for (const j of [0, Math.round(d * 0.5)]) { const hw = half(j / (d - 1)); for (let x = Math.round(cx - hw); x < Math.round(cx + hw) + 1; x++) { img.px(x, y + j, I[x > cx ? 5 : 3]); } }
+  const bwid = Math.round(half(1)); for (let x = cx - bwid; x <= cx + bwid; x++) { img.px(x, y + d, I[x > cx ? 4 : 2]); img.px(x, y + d + 1, I[1]); }
+  coals(img, cx, y, w - 2, o.seed ?? 1); for (let x = Math.round(cx - w / 2 + 2); x < cx + w / 2 - 2; x += 5) img.px(x, y - 4 + ((x >> 2) % 2), FL[2]);
+  return [cx, y - 3]; }

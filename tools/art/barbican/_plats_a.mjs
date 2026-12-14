@@ -88,5 +88,60 @@ export function partA() {
     const bracket = (x0) => { for (const [dx, w, y, b] of [[0, 10, 6, 4], [1, 8, 12, 3.6], [2, 6, 18, 3.2]]) rc(img, x0 + dx, y, w, 6, (i, j) => idx(ST, b + (j === 0 ? 0.9 : j === 5 ? -1.4 : 0) + (i === w - 1 ? 0.8 : i === 0 ? -0.6 : 0))); };
     T((x0, role) => { if (role === 'w') bracket(x0 + 1); if (role === 'e') bracket(x0 + 5); if (role === 'c' || role === 's') bracket(x0 + 3); });
   }));
-  return K;
+  return redo(K);
 }
+
+// round two (critic): the plain slate blocks became distinct silhouettes. Same keys (scenes use them), new bodies.
+const clear = (img, W, H, keep) => { for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (!keep(x, y)) img.d[y * img.w + x] = 0; };
+const NEW = [];
+// hanging crenellated teeth: a thin slab with merlon-shaped teeth 10 wide and 6 apart, each with a loop slit
+NEW.push(mk('bbp_merlon_loop', 'Crenellated tooth course under a slab (real notches)', 28, OLS, (img, n, W, T) => {
+  slab(img, n, [5.8, 5.2, 4.4, 3.4, 1.6], ST, joint); ashlar(img, W, 5, 28, 3.2, { ch: 8 });
+  T((x0) => { rc(img, x0 + 6, 11, 4, 11, (i, j) => (i === 3 ? idx(DP, 2) : idx(DP, 0.3))); });
+  clear(img, W, 28, (x, y) => y < 6 || (x % 16) < 11);
+  for (let y = 6; y < 28; y++) for (let x = 0; x < W; x++) if (x % 16 === 10 && (img.d[y * img.w + x] >>> 24)) img.px(x, y, idx(ST, 5));
+}));
+// dentil course: small square teeth 4 wide, 4 deep, every 8
+NEW.push(mk('bbp_crenel_sill', 'Sill on a dentil course', 14, OLS, (img, n, W, T) => {
+  slab(img, n, [5.4, 4.8, 4, 3.4, 2.8, 1.4], ST, joint);
+  for (let y = 6; y < 11; y++) for (let x = 0; x < W; x++) if (x % 8 < 4) img.px(x, y, idx(ST, 3.6 + (x % 8 === 3 ? 0.8 : x % 8 === 0 ? -0.8 : 0) - (y === 10 ? 1.4 : y === 6 ? -0.4 : 0)));
+}));
+// corbel table of round arches under a coping
+NEW.push(mk('bbp_coping_round', 'Coping on a corbel table of round arches', 20, OLS, (img, n, W, T) => {
+  slab(img, n, [5.8, 5.4, 4.6, 3.8, 3, 1.6], ST, (x, y) => (x % 16 === 15 && y > 0 && y < 5 ? -1.8 : 0));
+  ashlar(img, W, 6, 20, 3, { ch: 7 });
+  clear(img, W, 20, (x, y) => { const u = (x % 16) - 7.5; return y < 11 || Math.hypot(u, y - 20) > 10 - 0 ? true : false; });
+  for (let y = 11; y < 20; y++) for (let x = 0; x < W; x++) { const u = (x % 16) - 7.5; if (Math.hypot(u, y - 20) <= 10 && Math.hypot(u, y - 20) > 8.6 && (img.d[y * img.w + x] >>> 24)) img.px(x, y, idx(ST, u > 0 ? 4.6 : 1.6)); }
+}));
+// a stair landing: the underside steps down in three 5 px treads across every tile, nosing worn pale
+NEW.push(mk('bbp_stair_landing', 'Landing with a stepped soffit and worn nosing', 26, OLS, (img, n, W, T) => {
+  slab(img, n, [5.8, 5.4, 4.8, 4.2], ST, joint); ashlar(img, W, 4, 26, 3, { ch: 7 });
+  for (let x = 0; x < W; x++) for (let y = 0; y < 3; y++) if ((x % 16) > 3 && (x % 16) < 12) img.px(x, y, idx(ST, 6.2 - y * 0.5));
+  clear(img, W, 26, (x, y) => y < 12 + Math.floor((x % 16) / 6) * 5);
+}));
+// a buttress shelf: slab on a stepped pier under the middle (and under both ends)
+NEW.push(mk('bbp_buttress_weathering', 'Shelf on a stepped buttress pier', 30, OLS, (img, n, W, T) => {
+  slab(img, n, [5.6, 4.8, 4, 2.6], ST, joint);
+  T((x0, role) => { const pier = (cx) => { for (const [w, y, b] of [[12, 4, 4], [10, 11, 3.6], [8, 18, 3.2], [6, 25, 2.8]]) for (let j = 0; j < 7; j++) for (let i = 0; i < w; i++) img.px(cx - (w >> 1) + i, y + j, idx(ST, b + (j === 0 ? 1 : j === 6 ? -1.4 : 0) + (i === w - 1 ? 0.8 : i === 0 ? -0.6 : 0))); };
+    if (role === 'c' || role === 's') pier(x0 + 8); if (role === 'w') pier(x0 + 8); if (role === 'e') pier(x0 + 8); });
+  fillR(img, 0, W, 4, [2], ST);
+}));
+// spout run: a thick sill with a square stone water-spout under every tile, the channel dark in the face
+NEW.push(mk('bbp_embrasure_sill', 'Sill with square stone water-spouts', 22, OLS, (img, n, W, T) => {
+  slab(img, n, [5.6, 5, 4.4, 4], ST, joint); ashlar(img, W, 4, 14, 2.8, { ch: 10 });
+  T((x0) => { rc(img, x0 + 4, 14, 8, 8, (i, j) => idx(ST, 3.6 + (i === 7 ? 0.8 : i === 0 ? -0.7 : 0) - (j === 7 ? 1.4 : 0))); rc(img, x0 + 6, 18, 4, 4, DP[1]); rc(img, x0 + 6, 20, 4, 2, DP[0]); sootV(img, x0 + 6, 22, 0); });
+  for (let x = 0; x < W; x++) img.px(x, 13, idx(ST, 1));
+}));
+// kerbstones with rounded feet and an iron collar
+NEW.push(mk('bbp_well_kerb', 'Round-footed kerbstones under an iron collar', 22, OLS, (img, n, W, T) => {
+  slab(img, n, [5.6, 5, 4.4, 3.6], ST, joint); ashlar(img, W, 4, 22, 3.2, { ch: 18 });
+  strapH(img, 0, W, 8, 3, 3.4); T((x0) => { nail(img, x0 + 3, 9, IR, 5); nail(img, x0 + 12, 9, IR, 5); });
+  clear(img, W, 22, (x, y) => { const u = x % 16; const d = Math.min(u, 15 - u); return y < 17 || d >= (y - 16) * 0 + (y === 21 ? 3 : y === 20 ? 2 : y === 19 ? 1 : 0); });
+}));
+// rubble top with a ragged blunt underside: columns of 4 px at varied depth
+NEW.push(mk('bbp_rubble_top', 'Rubble wall-top with a ragged underside', 22, OLS, (img, n, W, T) => {
+  slab(img, n, [5.4, 4.8, 4, 3], ST, joint);
+  for (let y = 4; y < 22; y++) for (let x = 0; x < W; x++) { const row = Math.floor((y - 4) / 6), off = (row * 7) % 16, k = Math.floor((x + off) / 8), g = hash(k, row, 7), edge = (x + off) % 8 === 0 || (y - 4) % 6 === 5; img.px(x, y, idx(ST, edge ? 0.8 : 2.6 + (g - 0.5) * 1.4 + ((y - 4) % 6 === 0 ? 0.8 : 0))); }
+  const depth = [22, 14, 18, 12]; clear(img, W, 22, (x, y) => y < depth[(x >> 2) % 4]);
+}));
+const redo = (K) => K.map((k) => NEW.find((m) => m.k === k.k) || k);

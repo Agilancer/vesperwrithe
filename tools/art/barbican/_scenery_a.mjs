@@ -1,21 +1,22 @@
 // Barbican scenery A (floor 1..10): fire and light on the walking flags, and the first barrels and crates.
 //  brazier_tripod 36x54 | brazier_post 30x62 | cresset_stake 22x60 | torch_stand 20x70 | lantern_post 28x116
 //  pennant_pole 44x110 | barrel 36x38 | barrels_two 72x38 | water_butt 38x42 | crate 30x28
-import { mk, item, box, cylV, cylH, bar, ash, boards, planksH, barrel, crate, lantern, torchHead, basket, coals, rod, rust, soot, H, idx, ST, DP, I, WD, BK, EA, CP, FL, GO, cloth } from './_scenery_kit.mjs';
+import { fireBasket, mk, item, box, cylV, cylH, bar, ash, boards, planksH, barrel, crate, lantern, torchHead, basket, coals, rod, rust, soot, H, idx, ST, DP, I, WD, BK, EA, CP, FL, GO, cloth } from './_scenery_kit.mjs';
 
-const brazierTripod = () => mk(36, 54, (img) => {
-  rod(img, 9, 24, 3, 53, I, 3, 2); rod(img, 25, 24, 31, 53, I, 3, 2); rod(img, 17, 25, 17, 53, I, 2, 2);
-  for (let x = 6; x < 29; x++) { img.px(x, 40, I[x > 17 ? 4 : 2]); img.px(x, 41, I[1]); }
-  for (const x of [3, 31]) { img.px(x, 53, I[4]); img.px(x + 1, 53, I[4]); }
-  basket(img, 18, 17, 28, 9); rust(img, 12, 20, 5); soot(img, 24, 16, 0);
-  coals(img, 18, 17, 24, 1); return [[18, 15]]; });
+const brazierTripod = () => mk(36, 58, (img) => {
+  rod(img, 9, 34, 3, 57, I, 3, 2); rod(img, 25, 34, 31, 57, I, 3, 2); rod(img, 17, 35, 17, 57, I, 2, 2);
+  for (let x = 6; x < 29; x++) { img.px(x, 47, I[x > 17 ? 4 : 2]); img.px(x, 48, I[1]); }
+  for (const x of [3, 31]) { img.px(x, 57, I[4]); img.px(x + 1, 57, I[4]); }
+  rod(img, 6, 30, 10, 34, I, 3, 2); rod(img, 28, 30, 25, 34, I, 3, 2);
+  const f = fireBasket(img, 18, 20, 26, 14, { seed: 3 }); return [f]; });
 
-const brazierPost = () => mk(30, 62, (img) => {
-  cylV(img, 13, 24, 4, 36, I, 3); box(img, 9, 59, 12, 3, I, 3); box(img, 11, 56, 8, 3, I, 3);
-  for (let j = 32; j < 36; j++) { img.px(12, 24 + j - 24, I[2]); }
-  box(img, 11, 36, 8, 2, I, 4);
-  basket(img, 15, 17, 26, 9); rod(img, 6, 26, 12, 36, I, 3, 2); rod(img, 23, 26, 18, 36, I, 3, 2);
-  rust(img, 14, 40, 8); coals(img, 15, 17, 22, 2); return [[15, 15]]; });
+const fireBucketRack = () => mk(46, 44, (img) => {
+  // a plank-and-post rack of leather fire buckets hung by their bails, a rope on the left post
+  box(img, 0, 6, 5, 38, WD, 3); box(img, 41, 6, 5, 38, WD, 3); box(img, 0, 4, 46, 5, WD, 4, { hi: 2 });
+  for (const x of [11, 23, 35]) { box(img, x, 9, 3, 4, I, 3); for (let j = 12; j < 16; j++) { img.px(x + 1 - (j % 2), j, I[3]); }
+    for (let j = 0; j < 20; j++) { const hw = 5 - Math.round(j / 9); for (let i = -hw; i < hw; i++) { const u = (i + hw + 0.5) / (2 * hw); img.px(x + 1 + i, 16 + j, idx(BK, 3 + (u < 0.15 ? -2 : u < 0.4 ? -1 : u < 0.7 ? 0 : 1) + (j === 0 ? 1 : 0) - (j > 18 ? 1 : 0))); } }
+    for (let i = -6; i < 6; i++) img.px(x + 1 + i, 16, I[i > 1 ? 4 : 2]); }
+  box(img, 0, 38, 46, 6, WD, 2, { hi: 1 }); });
 
 const cressetStake = () => mk(22, 60, (img) => {
   cylV(img, 9, 20, 4, 40, WD, 2, { grain: true }); box(img, 5, 57, 12, 3, I, 3); // a stake in an iron foot plate
@@ -61,8 +62,8 @@ const waterButt = () => mk(38, 42, (img) => {
 const crateOne = () => mk(30, 28, (img) => crate(img, 1, 1, 28, 27, { seed: 4 }));
 
 export const ITEMS = [
-  item('brazier_tripod', 'Iron brazier basket on a three-legged iron tripod with a ring brace, banked coals in the mouth (the game lights it)', 'floor', brazierTripod),
-  item('brazier_post', 'Iron brazier basket on a single post with a stone-weighted foot and two struts, banked coals', 'floor', brazierPost),
+  item('brazier_tripod', 'Iron fire basket: a ribbed open cage on a three-legged iron tripod with a ring brace, an ember bed heaped over the rim (the game lights it)', 'floor', brazierTripod),
+  item('fire_buckets', 'Rack of three leather fire buckets hung by their bails from an oak rail between two posts', 'floor', fireBucketRack),
   item('cresset_stake', 'Slatted iron cresset cage on an oak stake in an iron foot plate, coals inside', 'floor', cressetStake),
   item('torch_stand', 'Floor stand for a torch: an iron staff on splayed feet carrying a pitch-wrapped, iron-banded torch head', 'floor', torchStand),
   item('lantern_post', 'Oak lamp-post on a stone footing with a bracket arm and brace carrying a horn lantern, flame at 95 up', 'floor', lanternPost),
