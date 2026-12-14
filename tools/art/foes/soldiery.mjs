@@ -1,3 +1,4 @@
+import {dressWharf} from './_wharf.mjs';
 import {ward} from './_ward.mjs';
 import { dressMarket } from './_market.mjs';
 // Velscour's soldiers in Phobos, in his liveries (atlas foe_soldiery; behaviour src/foes/soldiery.js). Palette swaps
@@ -85,6 +86,7 @@ export const DEFS = (() => {
   for(const id of ['watchman','redhalberd','wallarcher','redsword']) dressGate(D[id].look,id);
   for (const id of ["redbow"]) dressMarket(D[id].look, id);
   for (const id of ["ironsword","redspear","ironhalberd","sergeant","boneguard"]) ward(D[id].look,id);
+  for (const id of ["sluiceguard","risewarden"]) dressWharf(D[id].look,id);
   return D;
 })();
 

@@ -1,3 +1,4 @@
+import {dressWharf} from './_wharf.mjs';
 import {ward} from './_ward.mjs';
 import { dressMarket } from './_market.mjs';
 // The great of Phobos (atlas foe_lords; behaviour src/foes/lords.js): knight-captains of Velscour's blood-red host in
@@ -104,6 +105,7 @@ export const DEFS = (() => {
       block: { frames: [[6, P(st, { hf: [12, 4], lean: 8, hip: [1, st.hip[1] + 2], fn: [8, 0], ff: [-8, 0] })]], loop: true }, hurt: M.hurt(st), death: M.death(b, st) } }; }
   for (const id of ["chainchampion"]) dressMarket(D[id].look, id);
   for (const id of ["knightcaptain","standardbearer","lich"]) ward(D[id].look,id);
+  for (const id of ["skullknight"]) dressWharf(D[id].look,id);
   return D;
 })();
 function mid2(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
