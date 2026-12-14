@@ -39,26 +39,12 @@ export function partA() {
       if (bar) c = idx(IR, xi === 0 ? 2.4 : 4.4); if (y === 14 || y === 15) c = idx(IR, y === 14 ? 4.4 : 2); img.px(x, y, c); }
     for (let y = 25; y < 30; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(LS, y === 25 ? 7 : y === 29 ? 1.4 : 4));
   }));
-  // 6. a well kerb: two courses of curved kerb stones with an iron cramp bridging each joint, the lower course damp and greened at the foot
-  K.push(mk('cmp_well_kerb', 'Cramped limestone well kerb, damp at the foot', 26, OL_S, (img, n, W, T) => {
-    top(img, n);
-    for (let c = 0; c < 2; c++) for (let y = 4 + c * 10; y < 14 + c * 10; y++) for (let x = 0; x < W; x++) { const xi = (x + c * 8) % 16, j = y - 4 - c * 10; let t = c ? 4 : 5; if (j === 0) t += 1; else if (j === 9) t = 1.4; if (xi === 0) t = 1.4; else if (xi === 15 && j < 9) t += 1; img.px(x, y, idx(LS, t)); }
-    T((x0) => { for (const [x, y] of [[x0 - 3, 6], [x0 + 5, 16]]) for (let i = 0; i < 6; i++) { const X = ((x + i) % W + W) % W; img.px(X, y, idx(IR, 4.2)); img.px(X, y + 1, idx(IR, 2)); } });
-    for (let y = 24; y < 26; y++) for (let x = 0; x < W; x++) if (hash(Math.floor(x / 5), y, 7) < 0.7) img.px(x, y, idx(GR, y === 24 ? 2.4 : 1.4));
-  }));
   // 7. a fountain basin rim: a lipped rim, under it a gadrooned bowl (four rounded flutes to a tile, lit on the right of each), a water-stained foot
   K.push(mk('cmp_fountain_rim', 'Fluted fountain-basin rim', 22, OL_S, (img, n, W, T) => {
     slab(img, n, [8, 7, 6, 5, 3], LS, jn);
     for (let y = 5; y < 21; y++) for (let x = 0; x < W; x++) { const xi = x % 4, f = [3, 5, 6, 4][xi]; let t = f + (y < 7 ? 0 : 0); if (y > 16) t -= 1; if (y < 7 && xi === 0) t = 2; if (y > 18) t -= 0.4; img.px(x, y, idx(LS, t)); }
     for (let x = 0; x < W; x++) { img.px(x, 21, idx(LS, 2)); }
     T((x0, role) => { if (role === 'c' || role === 's') { rc(img, x0 + 6, 10, 4, 3, idx(BZ, 4)); rc(img, x0 + 6, 13, 4, 2, idx(BZ, 2)); rc(img, x0 + 7, 15, 2, 3, idx(VG, 1)); } });
-  }));
-  // 8. a stair landing: flags on top, then two risers stepping back, each with a pale worn nosing, the lower one darker
-  K.push(mk('cmp_stair_landing', 'Landing flags over two worn risers', 28, OL_S, (img, n, W, T) => {
-    top(img, n);
-    for (let y = 4; y < 28; y++) for (let x = 0; x < W; x++) { let t; const xi = x % 16;
-      if (y < 12) t = y === 4 ? 3 : 5; else if (y < 14) t = y === 12 ? 9 : 7; else if (y < 22) t = y === 14 ? 3 : 4; else if (y < 24) t = y === 22 ? 8 : 6; else t = y === 24 ? 2.4 : 3;
-      if ((y > 4 && y < 12 || y > 14 && y < 22 || y > 24) && (xi === (y > 14 ? 8 : 0))) t = 1.4; if (y === 27) t = 1.4; img.px(x, y, idx(LS, t)); }
   }));
   // 9. a strongroom parapet: coping over a face of bolted iron plate, 16 wide, a square nut at each corner, the plate edges lit
   K.push(mk('cmp_strong_parapet', 'Coping over bolted iron strongroom plate', 24, OL_S, (img, n, W, T) => {

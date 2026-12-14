@@ -85,7 +85,7 @@ export function weighHouse() { return mk(400, 200, (T, W, H) => { const yb = H -
 // 24: the stable and cart-yard gate: a gate pier-and-arch (opening 72 x 42 in a limestone surround) beside a lean-to under a slate shed roof, a hooped merchant wagon in the yard
 export function cartYard() { return mk(420, 190, (T, W, H) => { const yb = H - 1, x0 = 16, x1 = 120, cxd = 68;
   ashlar(T, x0, yb - 112, x1, yb, { ref: yb, t: 3.4, seed: 51, ch: 12, bw: 28 }); quoins(T, [[x0, 1], [x1, -1]], yb - 112, yb, yb, {}); parapet(T, x0 - 2, x1 + 2, yb - 112, 12, { ref: yb, fin: [x0 + 6, x1 - 6] });
-  doorway(T, cxd, yb, { head: 'seg', stoop: { h: 4, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12]]);
+  doorway(T, cxd, yb, { head: 'seg', rise: 12, vous: 5, stoop: { h: 4, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12]]);
   signArm(T, x1 + 1, yb - 114, 1, 16, {}); lamp(T, x1 + 17, yb - 114, {});
   // the lean-to: posts to 100, a flat slate shed band, a back wall; the wagon stands under it
   const lx0 = 150, lx1 = 404; for (let y = yb - 96; y < yb; y++) for (let x = lx0; x < lx1; x++) T.px(x, y, at(Dp, 1 + (y - (yb - 96)) / 96 * 0.4));

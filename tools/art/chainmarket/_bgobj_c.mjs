@@ -15,7 +15,7 @@ export function dukeHall() { return mk(400, 330, (T, W, H) => { const yb = H - 1
   doorway(T, cxd, yb, { w: 70, head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 35 - 7 - 12, cxd + 35 + 7 + 12]]);
   // ground windows barred; upper windows lit
   for (const sx of [x0 + 34, x0 + 84, x1 - 84, x1 - 34]) win(T, sx, yb - 76, 26, 36, { bars: true });
-  for (const sx of [x0 + 34, x0 + 84, x1 - 84, x1 - 34]) win(T, sx, yb - 96 - 4 - 40 - 34, 26, 34, { lit: sx === x0 + 84 || sx === x1 - 84, bars: sx === x0 + 34 || sx === x1 - 34, lintel: true });
+  for (const sx of [x0 + 34, x0 + 84, x1 - 84, x1 - 34]) win(T, sx, yb - 96 - 4 - 40 - 34, 26, 34, { lit: sx === x0 + 84, bars: sx === x0 + 34 || sx === x1 - 34, lintel: true });
   // banners: green (left of the door) and grey-gold (right), each 22 wide, hem at 90 above the ground; rods on the wall at 150
   for (const [bx, R, t, band] of [[cxd - 42, Gr, 2.6, [Gd, 2.2]], [cxd + 42, Ir, 3.2, [Gd, 2.2]]]) banner(T, bx, yb - 150, 22, 56, R, t, { band });
   // the chain festoon across the lintel: lowest link at 96, hooked on two iron eyes
@@ -24,12 +24,12 @@ export function dukeHall() { return mk(400, 330, (T, W, H) => { const yb = H - 1
 // 14: the merchant's house: three storeys, a six-step crow gable, a door and barred windows, a loading hatch on the first floor and a hoist beam with a hanging bale (lowest edge 100)
 export function merchantHouse() { return mk(340, 360, (T, W, H) => { const yb = H - 1, x0 = 70, x1 = 250, cxd = 148;
   const g = shell(T, x0, x1, yb, { seed: 23, storeys: 3, steps: 5, chim: [x0 + 30, 24] });
-  doorway(T, cxd, yb, { head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12]]);
+  doorway(T, cxd, yb, { R: 'wood', head: 'flat', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12]]);
   win(T, x1 - 34, yb - 76, 26, 34, { bars: true }); win(T, x0 + 30, yb - 76, 26, 34, { bars: true });
   upperWins(T, [x0 + 34, x0 + 85], g.floors[0], ['bars', 'lit'], { lintel: true });
   // the loading hatch on the first floor: a plank door standing open leaf flat to the wall, the dark opening, a stone sill; hoist above
   const hx = x1 - 34; win(T, hx, g.floors[0] - 44 - 0, 26, 30, { shut: 'open', bars: false, mull: false, trans: false });
-  upperWins(T, [x0 + 34, x0 + 85], g.floors[1], ['lit', 'bars'], { lintel: true }); upperWins(T, [x1 - 34], g.floors[1], ['bars'], { lintel: true });
+  upperWins(T, [x0 + 34, x0 + 85], g.floors[1], ['bars', 'bars'], { lintel: true }); upperWins(T, [x1 - 34], g.floors[1], ['bars'], { lintel: true });
   loft(T, (x0 + x1) / 2, g.apex + 22);
   hoist(T, x1 - 4, g.floors[1] - 8, 1, 32, { drop: 4 }); K.bale(T, x1 + 24, g.floors[1] - 8 + 11 + 4 + 5, 22, 18); }); }
 
@@ -55,8 +55,7 @@ export function strongroomStore() { return mk(300, 190, (T, W, H) => { const yb 
   for (const s of [-1, 1]) { const jx = s < 0 ? cxd - 21 - 7 : cxd + 21; iron(T, jx, yb - 80, jx + 7, yb - 2, 2.6); for (let y = yb - 76; y < yb - 6; y += 10) { T.rect(jx + 2, y, 3, 3, at(Ir, 4.4)); } }
   for (const py of [yb - 30, yb - 46, yb - 62]) padlock(T, cxd - 21 - 3, py, {}); iron(T, cxd - 21 - 7, yb - 90, cxd + 21 + 7, yb - 80, 2.8); for (let x = cxd - 26; x < cxd + 26; x += 8) T.rect(x, yb - 87, 3, 3, at(Ir, 4.6));
   // the slit and the brass notice board, a plaque row
-  for (let y = yb - 74; y < yb - 44; y++) for (let x = x0 + 30; x < x0 + 35; x++) T.px(x, y, at(Dp, 0.3)); slab(T, x0 + 28, yb - 78, x0 + 37, yb - 74, 4.6, LS);
-  slab(T, x1 - 66, yb - 84, x1 - 20, yb - 50, 2.4, Wd); for (let y = yb - 82; y < yb - 52; y++) for (let x = x1 - 64; x < x1 - 22; x++) T.px(x, y, at(Dp, 2.2)); for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) T.rect(x1 - 60 + k * 8, yb - 78 + j * 8, 6, 2, at(Bz, 2.6 + (hash(k, j, 3) > 0.5 ? 0.7 : 0)));
+    slab(T, x1 - 66, yb - 84, x1 - 20, yb - 50, 2.4, Wd); for (let y = yb - 82; y < yb - 52; y++) for (let x = x1 - 64; x < x1 - 22; x++) T.px(x, y, at(Dp, 2.2)); for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) T.rect(x1 - 60 + k * 8, yb - 78 + j * 8, 6, 2, at(Bz, 2.6 + (hash(k, j, 3) > 0.5 ? 0.7 : 0)));
   plaque(T, x0 + 12, yb - 40, 22, 14, { mark: true }); plaque(T, x1 - 36, yb - 40, 22, 14, {}); }); }
 
 // 17: the curfew bell tower: a limestone slab tower (the huge piece): door at the foot, a long shaft with a clock face, a belfry stage whose louvred openings show the bell (stage at 200..250), a coped parapet with four pinnacles and a lit lantern light under a lead cap

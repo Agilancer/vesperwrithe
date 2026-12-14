@@ -11,7 +11,7 @@ export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 // warm-grey limestone: k picks the stone ramp (cold) or the hall ramp (warm); alternate courses and blocks mix them
 // the warm limestone ramp: taupe from the bark ramp, lit with the wax ramp's grey; alternated with the cold stone ramp so the wall reads warm grey
 export const WR = [ST[0], ST[1], BK[2], BK[3], BK[4], WX[0], WX[0], WX[1]];
-export const LM = (t, k = 0) => ((k & 1) ? WR : ST)[cl(Math.round(t), 0, 7)];
+export const LM = (t, k = 0) => ST[cl(Math.round(t), 0, 7)];   // one limestone family: the cold stone ramp, three close values per wall
 export const done = (img, o) => outline(img, OL, o);
 // a prop: paint fn(img) -> optional flame list; { img, flames } when it returns an array
 export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); done(img, o); return Array.isArray(r) ? { img, flames: r } : img; }
@@ -33,8 +33,8 @@ export function rod(img, x0, y0, x1, y1, R, b, w = 2) { const n = Math.ceil(Math
 // dressed limestone: courses ch tall, blocks bw.. wide, lit top arris, dark joints. o.pins puts 2x2 brass studs at block corners
 export function lime(img, x, y, w, h, o = {}) { const ch = o.ch ?? 10, b = o.b ?? 4, seed = o.seed ?? 1, bw = o.bw ?? 22;
   for (let r = 0, yy = y; yy < y + h; r++, yy += ch) { const rh = Math.min(ch, y + h - yy); let xx = x - Math.floor(H(r, seed, 1) * bw);
-    while (xx < x + w) { const w2 = bw + Math.floor(H(xx, r, seed) * 8), k = H(xx, r, seed + 9) > 0.45 ? 1 : 0, base = b + (H(xx, r, seed + 3) > 0.78 ? 1 : H(xx, r, seed + 3) < 0.18 ? -1 : 0);
-      for (let j = 0; j < rh; j++) for (let i = 0; i < w2; i++) { const X = xx + i, Y = yy + j; if (X < x || X >= x + w) continue; let t = base; if (j === 0) t += 1; if (i === w2 - 1) t -= 2; else if (i === 0) t -= 1; if (j === rh - 1) t -= 2; if (j > 1 && i > 1 && j < rh - 2 && H(X >> 2, Y >> 1, seed + 5) > 0.95) t -= 1; img.px(X, Y, LM(t, k)); }
+    while (xx < x + w) { const w2 = bw + Math.floor(H(xx, r, seed) * 8), k = 0, base = b + (H(xx, r, seed + 3) > 0.78 ? 1 : H(xx, r, seed + 3) < 0.18 ? -1 : 0);
+      for (let j = 0; j < rh; j++) for (let i = 0; i < w2; i++) { const X = xx + i, Y = yy + j; if (X < x || X >= x + w) continue; let t = base; if (j === 0) t += 1; if (i === w2 - 1) t -= 2; else if (i === 0) t -= 1; if (j === rh - 1) t -= 2; img.px(X, Y, LM(t, k)); }
       if (o.pins && H(xx, r, seed + 11) > 0.45) { const px = xx + 3, py = yy + 3; for (const [a, c] of [[0, 0], [w2 - 7, 0]]) if (px + a >= x && px + a + 1 < x + w && py + 1 < y + h) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) img.px(px + a + i, py + j, BZ[j === 0 && i === 1 ? 5 : j === 0 ? 4 : 3]); }
       xx += w2; } }
   return img; }
@@ -151,3 +151,12 @@ export function baleP(img, x, y, w, h, o = {}) { for (let j = 0; j < h; j++) for
   for (const cx of o.cx || [Math.round(w * 0.22), Math.round(w * 0.5), Math.round(w * 0.78)]) for (let j = 0; j < h; j++) if (img.a(x + cx, y + j)) { img.px(x + cx, y + j, BK[3]); img.px(x + cx + 1, y + j, BK[2]); }
   for (const cy of o.cy || [Math.round(h * 0.38), Math.round(h * 0.78)]) for (let i = 0; i < w; i++) if (img.a(x + i, y + cy)) { img.px(x + i, y + cy, BK[3]); img.px(x + i, y + cy + 1, BK[2]); }
   const mx = x + Math.round(w * 0.58), my = y + Math.round(h * 0.45); for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) if (j === 0 || j === 2 || j === 4 || i === 0) img.px(mx + i, my + j, SK[4]); }
+
+// a wall item whose visible foot must stand `pad` px above the default mount: the baker crops transparent rows, so the anchor carries the lift
+export function padded(it, pad) { const r = it.paint(), im = r.img || r, b = im.bounds(); return { ...it, anchor: [Math.floor(b.w / 2), b.h + pad] }; }
+// a small relief device in bronze on a plate: scale, key, link or quill (about 12 x 9), centred (cx, cy)
+export function device(img, cx, cy, kind) { const L = (x0, y0, x1, y1) => { img.line(cx + x0 + 1, cy + y0 + 1, cx + x1 + 1, cy + y1 + 1, BZ[1]); img.line(cx + x0, cy + y0, cx + x1, cy + y1, BZ[5]); };
+  if (kind === 'scale') { L(-5, -1, 5, -1); L(0, -4, 0, 3); L(-5, -1, -6, 3); L(-5, -1, -4, 3); L(5, -1, 4, 3); L(5, -1, 6, 3); L(-6, 3, -3, 3); L(3, 3, 6, 3); L(-2, 3, 2, 3); }
+  else if (kind === 'key') { L(-5, -2, -3, -2); L(-5, -2, -5, 0); L(-5, 0, -3, 0); L(-3, -2, -3, 0); L(-2, -1, 5, -1); L(4, -1, 4, 2); L(2, -1, 2, 1); }
+  else if (kind === 'link') { L(-5, -2, -1, -2); L(-5, -2, -5, 1); L(-5, 1, -1, 1); L(-1, -2, -1, 1); L(-3, -1, 1, -1); L(-3, 2, 1, 2); L(1, -1, 1, 2); L(-3, -1, -3, 2); L(1, -1, 5, -1); L(5, -1, 5, 2); L(1, 2, 5, 2); }
+  else { L(-4, 4, 4, -4); L(0, 0, -3, -1); L(1, -1, -2, -3); L(2, -2, -1, -4); L(-1, 1, -4, 1); } }

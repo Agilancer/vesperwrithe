@@ -5,16 +5,15 @@ import { mk, item, box, cylV, cylH, bar, rod, oak, blob, sackP, barrelP, crateP,
   H, idx, cylTone, ST, DP, I, WD, BK, EA, GR, LF, WX, BZ, VG, GO, SK, CP, LM, cl } from './_scenery_kit.mjs';
 
 const handCart = () => mk(72, 64, (img) => {
-  // a hand cart: plank bed at 30 over the floor, low side boards, two long shafts forward (right), a prop leg behind, one spoked wheel 30 across; two small casks strapped on
-  rod(img, 36, 31, 69, 36, WD, 3, 3); rod(img, 36, 34, 69, 39, WD, 2, 2);                                  // the shafts
-  box(img, 3, 28, 52, 6, WD, 4, { hi: 2 }); oak(img, 4, 34, 50, 3, 2, { bw: 3 }); box(img, 3, 22, 3, 7, WD, 3); box(img, 51, 22, 4, 7, WD, 3); box(img, 3, 22, 52, 2, WD, 4, { hi: 1 });  // bed and boards
-  for (const x of [14, 36]) { box(img, x, 22, 2, 6, WD, 3); }
-  rod(img, 5, 36, 3, 63, WD, 3, 3); box(img, 0, 61, 8, 3, WD, 2, { hi: 1 });                               // the prop leg
-  wheel(img, 29, 46, 15, { rt: 3, n: 8, rot: 0.3 });
-  box(img, 12, 37, 36, 3, I, 3, { hi: 1 });                                                                // the axle bar under the bed
-  barrelP(img, 18, 2, 17, 21, { b: 3, hoops: [2, 9, 15, 19] }); barrelP(img, 38, 4, 17, 19, { b: 2, hoops: [2, 8, 13, 17] });
-  for (let i = 8; i < 50; i += 1) img.px(i, 14 + (i > 27 ? 2 : 0), BK[3]);                                   // lashing across
-  chalk(img, 12, 9, 8, 1, 6);
+  // a hand cart in side view: plank bed 30 over the floor on an axle bar, low side boards, two long shafts forward (right, to the 72 px limit of a scenery piece), a prop leg, one spoked iron-tyred wheel 30 across, two small casks lashed on
+  rod(img, 40, 36, 71, 40, WD, 3, 3); rod(img, 40, 39, 71, 43, WD, 2, 2);
+  box(img, 2, 34, 60, 5, WD, 4, { hi: 2 }); oak(img, 3, 39, 58, 3, 2, { bw: 3 }); box(img, 2, 26, 3, 9, WD, 3); box(img, 58, 26, 4, 9, WD, 3); box(img, 2, 26, 60, 2, WD, 4, { hi: 1 });
+  for (const x of [20, 40]) box(img, x, 26, 2, 8, WD, 3);
+  rod(img, 5, 41, 3, 63, WD, 3, 3); box(img, 0, 61, 8, 3, WD, 2, { hi: 1 });
+  wheel(img, 31, 48, 15, { rt: 3, n: 8, rot: 0.3 }); box(img, 14, 42, 36, 3, I, 3, { hi: 1 });
+  barrelP(img, 16, 13, 17, 21, { b: 3, hoops: [2, 9, 15, 19] }); barrelP(img, 40, 15, 17, 19, { b: 2, hoops: [2, 8, 13, 17] });
+  for (let i = 8; i < 56; i += 1) img.px(i, 25 + (i > 27 ? 2 : 0), BK[3]);
+  chalk(img, 10, 20, 8, 1, 6);
 });
 
 const barrow = () => mk(72, 42, (img) => {

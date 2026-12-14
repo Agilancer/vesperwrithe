@@ -109,11 +109,11 @@ const fBucket = () => mk(20, 20, (img) => {
 });
 const fWeightsPair = () => mk(24, 14, (img) => { weight(img, 7, 13, 11, 10); weight(img, 18, 13, 8, 7); });
 const fPadlockKey = () => mk(20, 11, (img) => {
-  // a padlock lying on its back on the flags with its shackle open, and its key beside it
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) { if (j === 0 || i < 2 || i > 5) img.px(1 + i, 6 + j, BZ[i > 5 ? 4 : i < 2 ? 2 : 3 + (j === 0 ? 2 : 0)]); }
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) img.px(1 + i, 6 + j, BZ[j === 0 ? 5 : i === 7 ? 4 : j === 3 ? 2 : 3]);
-  rod(img, 3, 6, 3, 1, I, 4, 1); rod(img, 7, 6, 7, 3, I, 3, 1); img.px(4, 1, I[5]); img.px(5, 1, I[4]); img.px(6, 3, I[3]);
-  for (let i = 0; i < 6; i++) img.px(11 + i, 8, BZ[4]); for (let j = 6; j < 10; j++) { img.px(16, j, BZ[3]); img.px(17, j, BZ[4]); } img.px(11, 7, BZ[5]); img.px(10, 8, BZ[5]); img.px(11, 9, BZ[3]);
+  // a rusted iron padlock lying half buried in a wisp of straw (nothing bright: it is rubbish)
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) img.px(3 + i, 3 + j, j === 0 ? I[3] : i > 6 ? EA[4] : j > 4 ? EA[3] : I[2]);
+  for (let j = 0; j < 3; j++) { img.px(4, j, I[3]); img.px(10, j, I[3]); } for (let i = 4; i < 11; i++) img.px(i, 0, I[4]);
+  for (let i = 0; i < 20; i++) { const h = [1, 2, 3, 3, 4, 4, 5, 4, 4, 3, 3, 4, 3, 2, 2, 3, 2, 1, 1, 1][i]; for (let j = 0; j < h; j++) img.px(i, 10 - j, BZ[j === h - 1 ? 4 : j > 1 ? 3 : 2]); }
+  for (let i = 2; i < 18; i += 5) img.px(i, 5, BZ[4]);
 });
 const fHayBundle = () => mk(34, 18, (img) => {
   // a hay bundle tied with cord: strands laid along in runs of two tones, ragged ends, a cord band each side of centre
@@ -141,6 +141,6 @@ export const ITEMS = [
   item('sc_f_sack_pair', 'Two grain sacks slumped together', 'floor', fSackPair, 'front'),
   item('sc_f_bucket', 'Stave bucket with two iron hoops and a rope bail', 'floor', fBucket, 'front'),
   item('sc_f_weights_pair', 'Two iron weights standing together', 'floor', fWeightsPair, 'front'),
-  item('sc_f_padlock_key', 'A padlock with its shackle open lying on the flags, and its key beside it', 'floor', fPadlockKey, 'front'),
+  item('sc_f_padlock_key', 'A rusted iron padlock half buried in a wisp of straw', 'floor', fPadlockKey, 'front'),
   item('sc_f_hay_bundle', 'Hay bundle tied with two cords', 'floor', fHayBundle, 'front'),
 ];

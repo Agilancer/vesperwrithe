@@ -37,16 +37,16 @@ export function vn(x, y, s, seed = 1) { const gx = Math.floor(x / s), gy = Math.
 // ---- limestone -------------------------------------------------------------------------------------------------------------------
 // tone t (0..6): v 0 leans on the cool stone ramp, v 1 on the warm hall ramp (a little higher so both read the same value)
 const WARM = [Hl[1], Hl[2], Z.gambeson[0], Z.gambeson[1], Z.gambeson[2], Z.gambeson[3], Z.gambeson[4]];
-export const lsc = (t, v = 0) => (v ? WARM[cl(Math.round(t), 0, 6)] : St[cl(Math.round(t) + 1, 0, 7)]);
+export const lsc = (t, v = 0) => (v === 2 ? WARM[cl(Math.round(t), 0, 6)] : St[cl(Math.round(t) + 1, 0, 7)]);
 const LS = 'ls';
 export const col = (R, t, v = 0) => (R === LS ? lsc(t, v) : at(R, t));
 export { LS };
 
 // dressed ashlar, courses ch high counted up from `ref` (the ground), blocks bw wide, half-lapped; alternate courses cool and warm
 export function ashlar(T, x0, y0, x1, y1, o = {}) {
-  const ch = o.ch ?? 11, bw = o.bw ?? 26, t0 = (o.t ?? 3.5) - (o.d ?? 0), ref = o.ref ?? y1, sd = o.seed ?? 3, ox = o.ox ?? 0;
+  const ch = o.ch ?? 11, bw = o.bw ?? 26, t0 = (o.t ?? 3.4) - (o.d ?? 0), ref = o.ref ?? y1, sd = o.seed ?? 3, ox = o.ox ?? 0;
   for (let y = y0; y < y1; y++) { const row = Math.floor((ref - 1 - y) / ch), ry = ref - 1 - y - row * ch, wv = bw + ((row * 7 + sd) % 3) * 4, off = (row * 13 + sd * 5) % wv;
-    for (let x = x0; x < x1; x++) { const q = x + off + ox, bi = Math.floor(q / wv), lx = q - bi * wv, hv = hash(bi, row, sd); let t = t0 + (hv < 0.18 ? -0.55 : hv > 0.84 ? 0.55 : 0), v = ((row + (hv > 0.8 ? 1 : 0)) % 3 === 0) ? 0 : 1;
+    for (let x = x0; x < x1; x++) { const q = x + off + ox, bi = Math.floor(q / wv), lx = q - bi * wv, hv = hash(bi, row, sd); let t = t0 + (hv < 0.18 ? -0.55 : hv > 0.84 ? 0.55 : 0), v = 0;
       if (o.damp && ref - y < o.damp && vn(x, y, 6, sd + 4) > 0.5) t -= 0.7;
       if (ry === ch - 1) t += 0.9; else if (ry === 0) t -= 1.3; else if (lx === 0) t -= 1.2; else if (lx === wv - 1) t += 0.35;
       T.px(x, y, lsc(t, v)); } } }
@@ -56,7 +56,7 @@ export function slab(T, x0, y0, x1, y1, t = 4, R = LS, o = {}) {
 export const cornice = (T, x0, x1, y, h = 5, t = 4.1) => { for (let j = 0; j < h; j++) for (let x = x0; x < x1; x++) T.px(x, y + j, lsc(j === 0 ? t + 1.4 : j === h - 1 ? t - 1.7 : j === h - 2 ? t - 0.6 : t + (x === x1 - 1 ? 0.6 : 0), 0)); };
 // corner quoins, long and short by turns
 export function quoins(T, xs, y0, y1, ref, o = {}) { const w0 = o.w ?? 12, ch = o.ch ?? 11;
-  for (const [x, dir] of xs) for (let y = y1 - 1; y >= y0; y -= ch) { const row = Math.floor((ref - 1 - y) / ch), w = w0 - (row & 1) * 4, ya = Math.max(y0, y - ch + 1), xa = dir > 0 ? x : x - w; slab(T, xa, ya, xa + w, y + 1, 4.4 - (o.d ?? 0), LS, { v: row & 1 }); } }
+  for (const [x, dir] of xs) for (let y = y1 - 1; y >= y0; y -= ch) { const row = Math.floor((ref - 1 - y) / ch), w = w0 - (row & 1) * 4, ya = Math.max(y0, y - ch + 1), xa = dir > 0 ? x : x - w; slab(T, xa, ya, xa + w, y + 1, 4.4 - (o.d ?? 0), LS, { v: 2 }); } }
 // a plinth band, left open where a doorway stands (gaps: [[x0, x1], ...])
 export function plinth(T, x0, x1, yb, h = 8, gaps = [], o = {}) { for (let x = x0; x < x1; x++) { if (gaps.some((g) => x >= g[0] && x < g[1])) continue; for (let j = 0; j < h; j++) { const y = yb - h + j; let t = 3.4 - (o.d ?? 0); if (j === 0) t += 1.6; else if (j === h - 1) t -= 1; else if (x % 28 === 0) t -= 1.1; else if (x % 28 === 27) t += 0.5; T.px(x, y, lsc(t, (x / 28 | 0) & 1)); } } }
 // a brass-pinned plaque set in the wall (4 pins), optional chiselled mark
@@ -68,16 +68,16 @@ export function plaque(T, x, y, w, h, o = {}) { slab(T, x, y, x + w, y + h, 3.2,
 // the opening is w x h INSIDE the jambs (default 42 x 72); jambs 7, lintel 11; a segmental head springs at h - 8. Stoop blocks (0..8 high, 12 deep) stand
 // OUTSIDE the jambs, never over the opening. Leaves are not painted (door.mjs). Records the opening in T.doors for measuring.
 export function doorway(T, cx, yb, o = {}) {
-  const w = o.w ?? 42, h = o.h ?? 72, j = o.jamb ?? 7, lint = o.lintel ?? 11, x0 = Math.round(cx - w / 2), x1 = x0 + w, y0 = yb - h, arch = o.head === 'seg', rise = 8, Rr = (w * w / 4 + rise * rise) / (2 * rise), ccy = y0 + Rr;
+  const w = o.w ?? 42, h = o.h ?? 72, j = o.jamb ?? 7, lint = o.lintel ?? 11, x0 = Math.round(cx - w / 2), x1 = x0 + w, y0 = yb - h, arch = o.head === 'seg', rise = o.rise ?? 8, VN = o.vous ?? 9, Rr = (w * w / 4 + rise * rise) / (2 * rise), ccy = y0 + Rr;
   const topAt = (x) => (arch ? ccy - Math.sqrt(Math.max(0, Rr * Rr - (x + 0.5 - (x0 + w / 2)) ** 2)) : y0);
   const d = o.d ?? 0, R = o.R ?? LS;
   if (R === 'wood') { for (let y = y0 - lint; y < yb; y++) for (let x = x0 - j; x < x1 + j; x++) { if (x >= x0 && x < x1 && y + 0.5 >= topAt(x)) continue; T.px(x, y, at(Wd, 2.3 + (x === x1 + j - 1 ? 0.8 : x === x0 - j ? -0.4 : 0) + (y === y0 - lint ? 1 : 0))); } }
   else {
     for (let y = y0 - lint - (arch ? 0 : 0); y < yb; y++) for (let x = x0 - j; x < x1 + j; x++) { if (x >= x0 && x < x1 && y + 0.5 >= topAt(x)) continue; if (y >= y0 + (arch ? rise : 0) && x >= x0 && x < x1) continue;
       const inLint = y < y0 + (arch ? rise : 0) && (x >= x0 && x < x1 || y < y0); let t, v;
-      if (inLint) { const k = arch ? Math.round(Math.atan2(ccy - y, x + 0.5 - (x0 + w / 2)) * 9 / Math.PI) : Math.floor((x - x0 + j) / ((w + 2 * j) / 3)); const seam = arch ? Math.abs(Math.atan2(ccy - y, x + 0.5 - (x0 + w / 2)) * 9 / Math.PI - k) < 0.12 : ((x - x0 + j) % Math.round((w + 2 * j) / 3) === 0);
-        t = 4.4 - d + (y === y0 - lint ? 1.1 : 0) + (x >= x1 ? 0.5 : 0) - (seam ? 1.5 : 0) - (!arch && y === y0 - 1 ? 1.2 : 0); v = (k & 1); if (arch && Math.hypot(x + 0.5 - (x0 + w / 2), y + 0.5 - ccy) < Rr + 1.2) t -= 1.0; }
-      else { const row = Math.floor((yb - 1 - y) / 12), ry = (yb - 1 - y) - row * 12, xin = x < x0 ? x0 - 1 - x : x - x1; t = 4.5 - d + (xin === j - 1 ? 0.4 : xin === 0 ? -0.8 : 0) - (ry === 0 ? 1.3 : ry === 11 ? -0.9 : 0) + (x >= x1 ? 0.4 : 0); v = (row & 1) ^ (x < x0 ? 0 : 1); }
+      if (inLint) { const k = arch ? Math.round(Math.atan2(ccy - y, x + 0.5 - (x0 + w / 2)) * VN / Math.PI) : Math.floor((x - x0 + j) / ((w + 2 * j) / 3)); const seam = arch ? Math.abs(Math.atan2(ccy - y, x + 0.5 - (x0 + w / 2)) * VN / Math.PI - k) < 0.12 : ((x - x0 + j) % Math.round((w + 2 * j) / 3) === 0);
+        t = 4.4 - d + (y === y0 - lint ? 1.1 : 0) + (x >= x1 ? 0.5 : 0) - (seam ? 1.5 : 0) - (!arch && y === y0 - 1 ? 1.2 : 0); v = 2; if (arch && Math.hypot(x + 0.5 - (x0 + w / 2), y + 0.5 - ccy) < Rr + 1.2) t -= 1.0; }
+      else { const row = Math.floor((yb - 1 - y) / 12), ry = (yb - 1 - y) - row * 12, xin = x < x0 ? x0 - 1 - x : x - x1; t = 4.5 - d + (xin === j - 1 ? 0.4 : xin === 0 ? -0.8 : 0) - (ry === 0 ? 1.3 : ry === 11 ? -0.9 : 0) + (x >= x1 ? 0.4 : 0); v = 2; }
       T.px(x, y, lsc(t, v)); } }
   // the dark opening: a shadowed passage, floor line lighter, lit sliver on request
   for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { if (y + 0.5 < topAt(x)) continue; const q = (yb - y) / h; let c = at(Dp, 0.2 + (1 - q) * 0.2 + (x >= x1 - 3 ? 0.6 : 0)); if (y >= yb - 2) c = at(Dp, 1.6); if (o.lit && x >= x0 + 4 && x < x0 + 7 && y > y0 + 6 && y < yb - 2) c = at(Gd, 1.3 + (x === x0 + 5 ? 0.9 : 0)); T.px(x, y, c); }
@@ -119,7 +119,7 @@ export function win(T, cx, y0, w, h, o = {}) {
   const x0 = Math.round(cx - w / 2), f = o.f ?? 3, d = o.d ?? 0;
   for (let y = y0 - f; y < y0 + h; y++) for (let x = x0 - f; x < x0 + w + f; x++) { const inner = x >= x0 && x < x0 + w && y >= y0; if (inner) continue; const t = 4.5 - d + (y === y0 - f ? 1 : x === x0 + w + f - 1 ? 0.5 : x === x0 - f ? -0.8 : 0); T.px(x, y, lsc(t, (x < x0 ? 0 : 1))); }
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const q = (y - y0) / h; let c;
-    if (o.lit) c = at(Gd, 1.0 + (1 - Math.abs(q - 0.45) * 1.6) * 1.6 - (x === x0 || y === y0 ? 0.6 : 0) - (o.ld ?? 0)); else if (o.far) c = at(Dp, 0.5 + (x === x0 + w - 1 || y === y0 ? 1 : 0) + (q > 0.7 ? 0.4 : 0)); else c = at(Gl, 0.3 + (x === x0 + w - 1 || y === y0 ? 1.1 : 0) + (q > 0.7 ? 0.3 : 0)); T.px(x, y, c); }
+    if (o.lit) { const u = (x - x0) / w, cur = u < 0.38 && y < y0 + h * 0.7 && !(u > 0.3 && y > y0 + h * 0.5); c = cur ? at(Wx, 0.1 - (o.ld ?? 0) * 0.5 + (((x - x0) % 4) === 0 ? -0.5 : 0)) : at(Gd, 1.3 + (q < 0.5 ? 0.9 : 0) + (u > 0.6 ? 0.3 : 0) - (o.ld ?? 0)); } else if (o.far) c = at(Dp, 0.5 + (x === x0 + w - 1 || y === y0 ? 1 : 0) + (q > 0.7 ? 0.4 : 0)); else c = at(Gl, 0.3 + (x === x0 + w - 1 || y === y0 ? 1.1 : 0) + (q > 0.7 ? 0.3 : 0)); T.px(x, y, c); }
   const mx = x0 + Math.floor(w / 2) - 1; if (o.mull !== false && w >= 20) for (let y = y0; y < y0 + h; y++) { T.px(mx, y, lsc(3.4 - d, 0)); T.px(mx + 1, y, lsc(4.2 - d, 0)); }
   const ty = y0 + Math.round(h * 0.4); if (o.trans !== false && h >= 28) for (let x = x0; x < x0 + w; x++) { T.px(x, ty, lsc(4.2 - d, 0)); T.px(x, ty + 1, lsc(3 - d, 0)); }
   if (o.bars) for (let x = x0 + 1; x < x0 + w - 1; x += 6) for (let y = y0; y < y0 + h; y++) { T.px(x, y, at(Ir, 2.6)); T.px(x + 1, y, at(Ir, 4)); }
@@ -174,7 +174,7 @@ export function crowGable(T, x0, x1, yEave, n, o = {}) { const sh = o.sh ?? 9, h
   const lvl = (dx) => Math.min(n, Math.max(0, Math.floor((half - dx) / sw)));
   for (let x = x0; x < x1; x++) { const dx = Math.abs(x + 0.5 - xc), yt = yEave - sh * (lvl(dx) + 1);
     for (let y = yt; y < yEave; y++) { const row = Math.floor((ref - 1 - y) / ch), ry = ref - 1 - y - row * ch, wv = 26 + ((row * 7 + 3) % 3) * 4, q = x + (row * 13 + 15) % wv, bi = Math.floor(q / wv), lx = q - bi * wv, hv = hash(bi, row, 3);
-      let t = (o.t ?? 3.5) - d + (hv < 0.18 ? -0.55 : hv > 0.84 ? 0.55 : 0); if (ry === ch - 1) t += 0.9; else if (ry === 0) t -= 1.3; else if (lx === 0) t -= 1.2; T.px(x, y, lsc(t, ((row + (hv > 0.8 ? 1 : 0)) % 3 === 0) ? 0 : 1)); } }
+      let t = (o.t ?? 3.4) - d + (hv < 0.18 ? -0.55 : hv > 0.84 ? 0.55 : 0); if (ry === ch - 1) t += 0.9; else if (ry === 0) t -= 1.3; else if (lx === 0) t -= 1.2; T.px(x, y, lsc(t, 0)); } }
   for (let k = 0; k <= n; k++) { const ytop = yEave - sh * (k + 1), a = half - k * sw, b = half - (k + 1) * sw;
     if (k === n) slab(T, Math.round(xc - a) - 1, ytop - 3, Math.round(xc + a) + 1, ytop, 4.4 - d, LS, { v: 1 });
     else { slab(T, Math.round(xc - a) - 1, ytop - 3, Math.round(xc - b) + 1, ytop, 4.4 - d, LS, { v: k & 1 }); slab(T, Math.round(xc + b) - 1, ytop - 3, Math.round(xc + a) + 1, ytop, 4.4 - d, LS, { v: k & 1 }); } }

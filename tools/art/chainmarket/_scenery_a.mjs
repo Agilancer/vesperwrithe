@@ -1,41 +1,48 @@
 // Chainmarket scenery A (floor): five counter stalls and the weighing goods.
 //  sc_stall_cloth 72x108 | sc_stall_spice 72x108 | sc_stall_iron 72x108 | sc_stall_rope 72x108 | sc_stall_greens 72x108
 //  sc_balance_post 36x58 | sc_scale_trestle 52x62 | sc_weights_stand 46x56 | sc_crane_scale 44x100 | sc_strongbox 24x18
-import { mk, item, box, cylV, cylH, bar, rod, oak, boards, blob, sackP, barrelP, weight, pan, balance, padlock, hasp, verd, rust, canvas, chainDrop, chainSag, chalk, slab, rows, link,
+import { lime, rim, mk, item, box, cylV, cylH, bar, rod, oak, boards, blob, sackP, barrelP, weight, pan, balance, padlock, hasp, verd, rust, canvas, chainDrop, chainSag, chalk, slab, rows, link,
   H, idx, ST, DP, I, WD, BK, EA, CP, SK, GR, LF, FL, GO, WX, BZ, VG, LM, HL } from './_scenery_kit.mjs';
 
-// the common stall frame (72 x 108): two posts, a ridge pole, a canvas band whose valance ends at 91 over the floor, a dark back, a shelf at 56, a counter at 38
-function stallFrame(img, aw) {
+// the stall frames (72 x 108): each stall is built differently. roof: 'canvas' | 'slate' | 'leanto' | 'tar'; back: 'boards' | 'shutter' | 'open'; counter: 'board' | 'trestle' | 'stone' | 'shelf'
+function stallFrame(img, o) {
+  const aw = o.aw || [SK, 3, WX, 0, 0];
   for (let y = 18; y < 72; y++) for (let x = 8; x < 64; x++) img.px(x, y, y < 24 ? DP[0] : DP[x < 12 ? 2 : 1]);
-  boards(img, 9, 24, 54, 48, { bw: 9, b: 1, seed: 7 });
-  for (let y = 18; y < 24; y++) for (let x = 9; x < 63; x++) img.px(x, y, DP[0]);
-  box(img, 8, 52, 56, 3, WD, 3, { hi: 2 }); for (const x of [14, 54]) box(img, x, 55, 3, 5, WD, 2);          // the back shelf, 56 over the floor
-  cylV(img, 2, 3, 6, 105, WD, 3, { grain: true }); cylV(img, 64, 3, 6, 105, WD, 3, { grain: true });
-  cylH(img, 0, 2, 72, 4, WD, 4);                                                                           // the ridge pole
-  canvas(img, 2, 6, 68, 12, aw[0], aw[1], aw[2], aw[3], { sw: 7, sc: 3, ph: aw[4] || 0 });                // the awning, a flat band, valance scalloped
-  for (let i = 2; i < 70; i++) { img.px(i, 6, aw[0][aw[1] + 2]); }
-  // the counter: worn oak top at 38 over the floor, a plank front board with a kick rail
-  box(img, 3, 70, 66, 4, WD, 4, { hi: 2 }); oak(img, 6, 74, 60, 31, 3, { vert: true, bw: 10, seed: 3 }); box(img, 5, 74, 62, 2, WD, 2); box(img, 5, 104, 62, 4, WD, 2, { hi: 1 });
-  for (const x of [5, 61]) bar(img, x, 74, 2, 34, 3);                                                      // iron corner straps
-  for (let x = 14; x < 60; x += 10) { img.px(x, 90, I[3]); img.px(x + 1, 90, I[4]); img.px(x, 91, I[1]); }
+  if (o.back === 'boards') boards(img, 9, 24, 54, 48, { bw: 9, b: 1, seed: 7 });
+  if (o.back === 'shutter') { oak(img, 9, 20, 54, 51, 3, { vert: true, bw: 9, seed: 12 }); for (const y of [30, 54]) { bar(img, 9, y, 54, 4, 3); for (let x = 14; x < 62; x += 12) { img.px(x, y + 1, I[5]); img.px(x + 1, y + 1, I[4]); } } box(img, 9, 20, 54, 2, WD, 4, { hi: 1 }); hasp(img, 30, 40, 12, 4); padlock(img, 33, 44, 6); }
+  if (o.back === 'open') for (let y = 18; y < 72; y++) for (let x = 9; x < 63; x++) img.px(x, y, y < 26 ? DP[0] : DP[1]);
+  if (o.shelf !== false) { box(img, 8, 52, 56, 3, WD, 3, { hi: 2 }); for (const x of [14, 54]) box(img, x, 55, 3, 5, WD, 2); }
+  cylV(img, 2, o.roof === 'leanto' ? 1 : 3, 6, o.roof === 'leanto' ? 107 : 105, WD, 3, { grain: true }); cylV(img, 64, o.roof === 'leanto' ? 9 : 3, 6, o.roof === 'leanto' ? 99 : 105, WD, 3, { grain: true });
+  if (o.roof === 'canvas') { cylH(img, 0, 2, 72, 4, WD, 4); canvas(img, 2, 6, 68, 12, aw[0], aw[1], aw[2], aw[3], { sw: 7, sc: 3, ph: aw[4] || 0 }); for (let i = 2; i < 70; i++) img.px(i, 6, aw[0][aw[1] + 2]); }
+  if (o.roof === 'slate') { // a pent canopy of slate: courses of slates, a lead ridge cap, a plank fascia; the lower edge is at 91 over the floor
+    for (let j = 0; j < 14; j++) for (let i = 0; i < 70; i++) { const row = Math.floor(j / 4), off = (row % 2) * 4, edge = j % 4 === 3, vj = (i + off) % 8 === 7; img.px(1 + i, 4 + j, edge ? DP[1] : vj ? DP[2] : DP[3 + ((i + row) % 5 === 0 ? 1 : 0)] ); }
+    for (let i = 1; i < 71; i++) { img.px(i, 4, ST[4]); img.px(i, 5, ST[3]); } box(img, 0, 2, 72, 3, I, 4, { hi: 1 }); box(img, 1, 17, 70, 2, WD, 3, { hi: 1 }); }
+  if (o.roof === 'tar') { box(img, 0, 3, 72, 12, BK, 3, { hi: 2 }); for (let i = 3; i < 70; i += 9) { img.px(i, 9, BK[1]); img.px(i + 1, 9, BK[1]); } for (let x = 6; x < 68; x += 12) { img.px(x, 15, WD[2]); img.px(x + 1, 16, WD[2]); } box(img, 1, 15, 70, 3, WD, 3, { hi: 1 }); }
+  if (o.roof === 'leanto') { // a sheet of canvas pitched from a tall left post to a low right post, rope lashings, the low edge at 90
+    for (let i = 0; i < 70; i++) { const top = 1 + Math.round(i * 7 / 70), bot = top + 10, s = Math.floor(i / 8) % 2, f = i % 9; for (let j = top; j < bot; j++) img.px(1 + i, j, idx(s ? WX : aw[0], s ? 0 : aw[1] + (f < 2 ? 1 : f > 5 ? -1 : 0))); img.px(1 + i, top, idx(s ? WX : aw[0], s ? 1 : aw[1] + 2)); if (i % 9 > 2 && j2(i)) { } }
+    for (const x of [8, 30, 52]) { for (let j = 0; j < 4; j++) img.px(x, 2 + Math.round(x * 7 / 70) + 10 + j, BK[3]); } for (let i = 0; i < 70; i += 2) img.px(1 + i, 1 + Math.round(i * 7 / 70) + 10, aw[0][1]); }
+  // counters
+  if (o.counter === 'board' || !o.counter) { box(img, 3, 70, 66, 4, WD, 4, { hi: 2 }); oak(img, 6, 74, 60, 31, 3, { vert: true, bw: 10, seed: 3 }); box(img, 5, 74, 62, 2, WD, 2); box(img, 5, 104, 62, 4, WD, 2, { hi: 1 });
+    for (const x of [5, 61]) bar(img, x, 74, 2, 34, 3); for (let x = 14; x < 60; x += 10) { img.px(x, 90, I[3]); img.px(x + 1, 90, I[4]); img.px(x, 91, I[1]); } }
+  if (o.counter === 'trestle' || o.counter === 'shelf') { box(img, 3, 70, 66, 4, WD, 4, { hi: 2 }); for (const [x0, d] of [[10, 1], [54, -1]]) { rod(img, x0, 74, x0 - d * 4, 107, WD, 3, 3); rod(img, x0 + 4, 74, x0 + 4 + d * 4, 107, WD, 2, 3); } box(img, 8, 92, 56, 3, WD, 3, { hi: 1 });
+    if (o.counter === 'trestle') for (let i = 6; i < 66; i++) { const w = 20 - (((i >> 2) % 3 === 0) ? 1 : 0); for (let j = 0; j < w; j++) img.px(i, 74 + j, idx(aw[0], aw[1] + (i % 9 < 2 ? 1 : i % 9 > 5 ? -1 : 0) - (j > w - 3 ? 1 : 0))); } }
+  if (o.counter === 'stone') { lime(img, 5, 72, 62, 36, { ch: 12, b: 4, bw: 22, seed: 19 }); rim(img, 5, 72, 62, 36, false, true); box(img, 2, 69, 68, 5, ST, 5, { hi: 2 }); for (let i = 4; i < 70; i += 17) img.px(i, 73, ST[2]); }
   return { top: 70 };
 }
+const j2 = () => false;
 const bolt = (img, x, y, w, h, R, b, band) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b + (j === 0 ? 2 : j === 1 ? 1 : j === h - 1 ? -2 : j === h - 2 ? -1 : 0) + (i === w - 1 ? 1 : 0); img.px(x + i, y + j, idx(R, t)); } if (band) for (let i = 0; i < w; i++) if (i % 8 < 3) img.px(x + i, y + (h >> 1), idx(band[0], band[1])); };
 
 const stallCloth = () => mk(72, 108, (img) => {
-  stallFrame(img, [SK, 3, WX, 0, 0]);
-  // bolts of cloth lie in stacks on the back shelf (2 high) and on a rack above it
-  let x = 12; for (const [R, b] of [[SK, 4], [GR, 3], [WX, 0], [BZ, 3], [CP, 1], [SK, 3]]) { bolt(img, x, 46, 8, 6, R, b, [R, b + 1]); bolt(img, x + 1, 40, 8, 6, R === SK ? GR : SK, 3); x += 8; if (x > 54) break; }
-  bolt(img, 12, 34, 22, 6, WX, 1); bolt(img, 38, 34, 22, 6, BZ, 2);
-  // a folded stack and a yard-rod on the counter
-  for (let k = 0; k < 4; k++) { const R = [SK, GR, WX, BZ][k], b = [4, 3, 1, 3][k]; box(img, 12, 66 - k * 3, 22, 3, R, b, { hi: 1 }); }
-  box(img, 46, 66, 16, 4, BZ, 3, { hi: 1 }); for (let i = 0; i < 16; i += 4) img.px(47 + i, 67, BZ[1]);    // a brass-tipped ell rod laid down
-  for (let i = 0; i < 20; i++) img.px(38 + i, 62, WD[4]), img.px(38 + i, 63, WD[2]);
-  for (let i = 0; i < 20; i += 5) img.px(38 + i, 62, WX[2]);
+  // hanging-rail cloth stall: open back, a rail across at 82 over the floor from which lengths of dyed cloth hang to the counter, a trestle counter draped in indigo, canvas awning
+  stallFrame(img, { roof: 'canvas', back: 'open', counter: 'trestle', shelf: false, aw: [SK, 3, WX, 0, 0] });
+  cylH(img, 9, 26, 54, 3, I, 3);
+  [[SK, 4], [GR, 3], [WX, 0], [BZ, 3], [CP, 1], [SK, 3], [GR, 4]].forEach(([R, b], k) => { const x = 11 + k * 7.5, len = 30 + (k * 7) % 12; for (let i = 0; i < 6; i++) for (let j = 0; j < len; j++) img.px(Math.round(x) + i, 29 + j, idx(R, b + (i < 2 ? 1 : i > 4 ? -1 : 0) + (j > len - 3 ? -1 : 0) + (j === 0 ? 1 : 0))); for (let i = 0; i < 6; i += 2) img.px(Math.round(x) + i, 29, I[4]); });
+  for (let k = 0; k < 3; k++) box(img, 12 + k, 67 - k * 3, 22, 3, [WX, GR, BZ][k], [1, 3, 3][k], { hi: 1 });
+  for (let i = 0; i < 20; i++) img.px(38 + i, 62, WD[4]), img.px(38 + i, 63, WD[2]); for (let i = 0; i < 20; i += 5) img.px(38 + i, 62, WX[2]);
 });
 
 const stallSpice = () => mk(72, 108, (img) => {
-  stallFrame(img, [WX, 0, BZ, 3, 3]);
+  stallFrame(img, { roof: 'slate', back: 'boards', counter: 'stone' });
   // stoneware jars with wooden lids along the shelf, one with a dipper
   [[12, 12, 18, EA, 4], [26, 10, 15, WD, 3], [40, 12, 20, EA, 3], [54, 8, 14, BK, 3]].forEach(([jx, jw, jh, R, b]) => { const top = 52 - jh; for (let j = 0; j < jh; j++) { const t = j / jh, hw = jw / 2 * (0.62 + 0.38 * Math.sin(Math.min(1, t * 1.5) * Math.PI * 0.55 + 0.4)); for (let i = Math.round(jx + jw / 2 - hw); i < Math.round(jx + jw / 2 + hw); i++) { const u = (i + 0.5 - (jx + jw / 2 - hw)) / (2 * hw); img.px(i, top + j, idx(R, b + (u > 0.66 ? 1 : u < 0.22 ? -1 : 0) + (j === jh - 1 ? -1 : 0))); } }
     box(img, jx + 2, top - 3, jw - 4, 3, WD, 4, { hi: 1 }); img.px(jx + (jw >> 1), top - 4, WD[2]); });
@@ -47,36 +54,30 @@ const stallSpice = () => mk(72, 108, (img) => {
 });
 
 const stallIron = () => mk(72, 108, (img) => {
-  stallFrame(img, [SK, 3, GR, 3, 0]);
-  // iron pots hung on pegs along a rear rail (at 70 to 96 over the floor, behind the counter), lock and key on a board
-  cylH(img, 10, 26, 52, 2, I, 3);
-  [[16, 9, 12], [30, 11, 13], [46, 8, 11]].forEach(([cx, w, h]) => { for (let j = 0; j < h; j++) { const t = j / h, hw = w / 2 * (0.72 + 0.4 * Math.sin(t * Math.PI * 0.85 + 0.3)); for (let i = Math.round(cx - hw); i < Math.round(cx + hw); i++) { const u = (i + 0.5 - (cx - hw)) / (2 * hw); img.px(i, 29 + j, I[cl(2 + (u > 0.62 ? 1 : u < 0.2 ? -1 : 0) + (j < 2 ? 1 : 0) - (j > h - 2 ? 1 : 0), 0, 5)]); } } img.px(cx, 28, I[4]); img.px(cx - 1, 28, I[2]); });
-  // padlocks on a board
-  box(img, 10, 38, 30, 12, WD, 2); for (let k = 0; k < 4; k++) padlock(img, 12 + k * 7, 38 + 2, 6);
+  // ironmonger's stall at the end of the day: the great iron-banded shutter is down over the back, locked; padlocks and keys hang on a board on it, a cauldron and bar iron stand on the counter; canvas awning
+  stallFrame(img, { roof: 'canvas', back: 'shutter', counter: 'board', shelf: false, aw: [SK, 3, GR, 3, 0] });
+  box(img, 12, 42, 30, 12, WD, 2); for (let k = 0; k < 4; k++) padlock(img, 14 + k * 7, 42, 6);
   for (let k = 0; k < 3; k++) { cylH(img, 46 + k * 5, 38, 2, 10, I, 3); }
-  // counter goods: a cauldron-pot, hinges laid in a row, a brass-bound padlock heap
   for (let j = 0; j < 12; j++) { const t = j / 12, hw = 9 * (0.55 + 0.45 * Math.sin(t * Math.PI * 0.8 + 0.4)); for (let i = Math.round(24 - hw); i < Math.round(24 + hw); i++) { const u = (i + 0.5 - (24 - hw)) / (2 * hw); img.px(i, 58 + j, I[cl(3 + (u > 0.64 ? 1 : u < 0.2 ? -1 : 0) + (j < 2 ? 1 : 0) - (j > 9 ? 1 : 0), 0, 5)]); } }
   for (let i = 15; i < 33; i++) img.px(i, 58, I[5]);
   bar(img, 40, 66, 24, 3, 3); bar(img, 42, 63, 20, 3, 4); bar(img, 44, 60, 16, 3, 3);
-  padlock(img, 54, 56, 6);
+  for (const x of [8, 62]) bar(img, x, 70, 2, 3, 4);
 });
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const stallRope = () => mk(72, 108, (img) => {
-  stallFrame(img, [BZ, 3, WX, 0, 4]);
-  // coils of rope hung on pegs on the back board: rings drawn as twisted annuli
-  [[17, 34], [34, 34], [51, 34]].forEach(([cx, cy], k) => { const r = 8 - (k === 1 ? 1 : 0); for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r || d < r - 5) continue; const l = (x - cx) * 0.6 - (y - cy) * 0.8, tw = (x + y) % 3 === 0 ? -1 : 0; img.px(x, y, idx(BZ, 2 + (l > r * 0.5 ? 2 : l > 0 ? 1 : l < -r * 0.5 ? -1 : 0) + tw)); } rod(img, cx, cy - r - 1, cx, cy - r + 1, WD, 4, 1); });
-  // chain lengths hung from a rail, each a few links long (chain here is goods)
-  cylH(img, 9, 20, 54, 2, I, 3);
-  for (const x of [14, 22, 30, 38, 46, 54]) chainDrop(img, x, 22, 22 + 8 + (x % 3) * 3, { s: 5, sp: 3.5 });
-  // counter: a hawser coil laid flat (stacked rings), a cord reel and a brass-bound measure
+  // cordage stall on bare posts: a tarred plank roof, no back wall, a trestle shelf instead of a counter front, rope coils hung from pegs, chain lengths from an overhead rail
+  stallFrame(img, { roof: 'tar', back: 'open', counter: 'shelf', shelf: false });
+  [[17, 38], [34, 38], [51, 38]].forEach(([cx, cy], k) => { const r = 8 - (k === 1 ? 1 : 0); for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r || d < r - 5) continue; const l = (x - cx) * 0.6 - (y - cy) * 0.8, tw = (x + y) % 3 === 0 ? -1 : 0; img.px(x, y, idx(BZ, 2 + (l > r * 0.5 ? 2 : l > 0 ? 1 : l < -r * 0.5 ? -1 : 0) + tw)); } rod(img, cx, cy - r - 1, cx, cy - r + 1, WD, 4, 1); });
+  cylH(img, 9, 20, 54, 2, I, 3); for (const x of [14, 22, 30, 38, 46, 54]) chainDrop(img, x, 22, 22 + 8 + (x % 3) * 3, { s: 5, sp: 3.5 });
   for (let k = 0; k < 4; k++) { const w = 26 - k, y = 69 - k * 3; for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) img.px(14 + (k >> 1) + i, y - j, idx(BZ, 3 + (j === 2 ? 1 : j === 0 ? -1 : 0) + ((i + k) % 5 === 0 ? -1 : 0))); }
   cylV(img, 50, 56, 12, 14, WD, 3); box(img, 48, 54, 16, 3, WD, 4, { hi: 1 }); box(img, 48, 69, 16, 1, WD, 2);
   for (let j = 58; j < 68; j += 2) for (let i = 51; i < 61; i++) img.px(i, j, idx(BZ, 3 + ((i + j) % 4 === 0 ? 1 : 0)));
+  for (let k = 0; k < 3; k++) { cylV(img, 10 + k * 20, 95, 8, 13, BK, 3); }
 });
 
 const stallGreens = () => mk(72, 108, (img) => {
-  stallFrame(img, [GR, 3, WX, 0, 0]);
+  stallFrame(img, { roof: 'leanto', back: 'boards', counter: 'board', aw: [GR, 3, WX, 0, 0] });
   // crates and baskets of cabbages, leeks and turnips; the counter is stacked with them
   const cab = (cx, cy, r) => { blob(img, cx, cy, r, r, GR, 3); for (let a = 0; a < 3; a++) img.px(cx - 2 + a * 2, cy + (a % 2) - 1, GR[2]); for (let i = -r + 2; i < r - 2; i++) img.px(cx + i, cy + 1, GR[2]); };
   cab(16, 63, 7); cab(30, 64, 6); cab(43, 62, 7); cab(56, 64, 6);

@@ -68,7 +68,7 @@ export function bulkhead(T, x0, x1, yb, h = 32, o = {}) { const pw = o.pw ?? 18;
 
 // ---- storeys -----------------------------------------------------------------------------------------------------------------
 // the plain wall of a storey (from y0 to yb), with quoins at its two ends
-export function wall(T, x0, x1, y0, y1, o = {}) { ashlar(T, x0, y0, x1, y1, { t: o.t ?? 3.5, d: o.d ?? 0, ref: o.ref ?? y1, seed: o.seed ?? 3, ch: o.ch ?? 11, bw: o.bw ?? 26, damp: o.damp }); if (o.quoins !== false) quoins(T, [[x0, 1], [x1, -1]], y0, y1, o.ref ?? y1, { d: o.d ?? 0, w: o.qw ?? 12 }); }
+export function wall(T, x0, x1, y0, y1, o = {}) { ashlar(T, x0, y0, x1, y1, { t: o.t ?? 3.4, d: o.d ?? 0, ref: o.ref ?? y1, seed: o.seed ?? 3, ch: o.ch ?? 11, bw: o.bw ?? 26, damp: o.damp }); if (o.quoins !== false) quoins(T, [[x0, 1], [x1, -1]], y0, y1, o.ref ?? y1, { d: o.d ?? 0, w: o.qw ?? 12 }); }
 export const belt = (T, x0, x1, y, h = 4, d = 0) => { for (let j = 0; j < h; j++) for (let x = x0 - 2; x < x1 + 2; x++) T.px(x, y + j, lsc(j === 0 ? 5 - d : j === h - 1 ? 2.2 - d : 3.8 - d + (x >= x1 + 1 ? 0.6 : 0), ((x / 30) | 0) & 1)); };
 // an upper-storey window row: n windows centred on the given xs; modes per window: 'dark' | 'lit' | 'bars' | 'open' (open shutters) | 'closed'
 export function upperWins(T, xs, yFloor, modes, o = {}) { xs.forEach((x, i) => { const m = modes[i % modes.length], h = o.h ?? 34, y0 = yFloor - (o.sill ?? 40) - h; win(T, x, y0, o.w ?? 26, h, { lit: m === 'lit', bars: m === 'bars', shut: m === 'open' ? 'open' : m === 'closed' ? 'closed' : undefined, d: o.d ?? 0, lintel: o.lintel }); }); }

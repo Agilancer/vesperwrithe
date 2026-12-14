@@ -3,7 +3,7 @@
 import { P, G, idx, hash, mkI, rect, LS, OAK, BRK, IRN, BRZ, VRD, DPR, GRS, WXR, fit, blk, lay, courseRows, plaque, stud, strip, dim, cl } from './_surfaces_kit.mjs';
 
 // a block's base tone: mostly its course's, now and then the neighbouring step (warm swaps with grey-lilac); `lo`/`hi` bound the odds
-const course = (r, n, seed, base, lo = 0.16, hi = 0.97) => { const h = hash(r, n, seed); return h < lo ? (base % 2 ? base + 1 : base - 1) : h > hi ? base + 2 : base; };
+const course = () => 4; // one limestone family per wall: a single face tone, lit rim and shadow come from the block itself
 
 export const PART_A = [
   // 1. the arcade stone: 11 and 12 px courses of one long stretcher (44) and a short (20) in turn, the short block under the middle of the long one:
@@ -14,18 +14,18 @@ export const PART_A = [
     lay(im, 0, rows, (r, n, x, w, y) => [course(r, n, 3, r % 2 ? 4 : 5), { cut: hash(r, n, 7) < 0.08 ? 3 : 0, draft: 0 }]);
     // plaques: (row, block) chosen so each sits wholly inside a long block
     let y = 0; const ys = []; rows.forEach((row) => { ys.push(y); y += row.h; });
-    for (const [r, n] of [[2, 0], [6, 2], [9, 0]]) { let x = rows[r].off; for (let k = 0; k < n; k++) x += rows[r].w[k]; const w = rows[r].w[n]; if (w < 40) continue; const px = x + ((w - 10) >> 1) + 1, py = ys[r] + 2; plaque(im, px, py, 10, 8, 4); for (let j = 0; j < 4; j++) { P(im, px + 3, py + 8 + j, idx(VRD, 1 - (j > 2 ? 1 : 0))); P(im, px + 4, py + 8 + j, idx(VRD, 1 - (j > 2 ? 1 : 0))); } }
+    for (const [r, n] of [[2, 0], [6, 2], [9, 0]]) { let x = rows[r].off; for (let k = 0; k < n; k++) x += rows[r].w[k]; const w = rows[r].w[n]; if (w < 40) continue; const px = x + ((w - 12) >> 1) + 1, py = ys[r] + 1; plaque(im, px, py, 12, 9, 4); for (let j = 0; j < 4; j++) { P(im, px + 4, py + 9 + j, idx(VRD, 1 - (j > 2 ? 1 : 0))); P(im, px + 5, py + 9 + j, idx(VRD, 1 - (j > 2 ? 1 : 0))); } }
     return im;
   } },
   // 2. dressed limestone with a chisel margin on every face, big 24-28 blocks in 12 px courses; one guild mark per 128, painted dull ochre on a block:
   //    a pair of scales (beam, post, two pans on hangers)
   { k: 'cm_drafted_marked', title: 'Chisel-drafted limestone with a painted guild mark', kind: 'wall', paint() {
     const S = 128, im = mkI(S, LS, 4);
-    const rows = courseRows(S, [12], [28, 24, 28, 24, 24], (r) => (r * 13) % 28, 5);
-    lay(im, 0, rows, (r, n, x, w, y) => [course(r, n, 9, r % 2 ? 4 : 5, 0.12), { draft: 1 }]);
+    const rows = courseRows(S, [16], [56, 40, 32], (r) => (r * 24) % 56, 5);
+    lay(im, 0, rows, (r, n, x, w, y) => [4, { draft: 2 }]);
     // the mark on the block that starts nearest (50, 24)
     const R = rows[2]; let bx = R.off, bn = 0; for (let k = 0; k < R.w.length; k++) { if (bx + R.w[k] > 48) { bn = k; break; } bx += R.w[k]; }
-    const mx = bx + ((R.w[bn] - 14) >> 1), my = 24 + 1;
+    const mx = bx + ((R.w[bn] - 14) >> 1), my = 32 + 3;
     const ink = (x, y, t = 3.4) => P(im, mx + x, my + y, idx(BRZ, t));
     for (let x = 0; x < 14; x++) { ink(x, 2, 4); ink(x, 3, 3); }          // the beam
     for (let y = 0; y < 10; y++) { ink(6, y, 3.6); ink(7, y, 3); }       // the post
@@ -92,31 +92,33 @@ export const PART_A = [
     }
     return im;
   } },
-  // 6. the money-changer's grille: dark behind; iron bars 2 wide on a 4 pitch, brass rails every 16 with a brass boss at every second bar
-  { k: 'cm_grille_changer', title: 'Fine iron grille with brass rails and bosses', kind: 'wall', paint() {
-    const S = 64, im = mkI(S, DPR, 1);
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const dark = j % 16 < 6 ? 0.4 : 1; P(im, i, j, idx(DPR, dark)); }
-    for (let b = 0; b < 16; b++) for (let j = 0; j < S; j++) { P(im, b * 4, j, idx(IRN, 2.4)); P(im, b * 4 + 1, j, idx(IRN, 4.2 + (j % 16 === 0 ? 0 : 0))); }
-    for (let r = 0; r < 4; r++) { const y = r * 16 + 6; for (let i = 0; i < S; i++) { P(im, i, y, idx(BRZ, 4)); P(im, i, y + 1, idx(BRZ, 3)); P(im, i, y + 2, idx(BRZ, 1.6)); }
-      for (let b = 0; b < 8; b++) stud(im, b * 8 - 0, y - 0, BRZ, 4.6); }
+  // 6. the money-changer's grille: two grille panels per 128 set in limestone piers; each panel a brass frame 4 wide round dark, iron bars 4 wide on an 8 pitch, and two brass rails
+  //     4 tall with a boss at every bar
+  { k: 'cm_grille_changer', title: 'Two framed brass-and-iron grille panels in limestone', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LS, 4);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const pi = (i - 4 + S) % 64; if (i < 4 || (i >= 60 && i < 68) || i >= 124) { P(im, i, j, idx(LS, (i === 60 || i === 124 || i === 0) ? 3 : (i === 67 || i === 3 || i === 63 && false) ? 6 : 4)); } }
+    for (const px of [4, 68]) {
+      for (let j = 0; j < S; j++) for (let i = 0; i < 56; i++) { let c;
+        if (i < 4 || i >= 52) c = idx(BRZ, i === 0 || i === 52 ? 2 : i === 3 || i === 55 ? 5 : 3.6); else c = idx(DPR, 0.6);
+        if (j < 4 && i >= 0) c = idx(BRZ, j === 0 ? 5 : j === 3 ? 2 : 3.6); if (j >= 124) c = idx(BRZ, j === 124 ? 5 : j === 127 ? 2 : 3.6); P(im, px + i, j, c); }
+      for (let b = 0; b < 6; b++) for (let j = 4; j < 124; j++) for (let i = 0; i < 4; i++) P(im, px + 6 + b * 8 + i, j, idx(IRN, i === 0 ? 2 : i === 3 ? 4.6 : 3.2));
+      for (const ry of [40, 84]) { for (let j = 0; j < 4; j++) for (let i = 4; i < 52; i++) P(im, px + i, ry + j, idx(BRZ, j === 0 ? 5 : j === 3 ? 1.8 : 3.8)); for (let b = 0; b < 6; b++) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) P(im, px + 7 + b * 8 + i, ry + 1 + j, idx(BRZ, i && !j ? 5.8 : 4.4)); }
+    }
     return im;
   } },
-  // 7. counting-house oak: 4 panels per 128 (two columns, two rows), each a raised panel in a moulded frame; a brass drop pull on the lower panels
+  // 7. counting-house oak on a 256: three columns of raised panels (88, 72, 96 wide) in two rows (132, 124 tall), each moulded in a 4 px frame; a brass drop pull on the lower panels
   { k: 'cm_oak_panelled', title: 'Panelled counting-house oak with brass pulls', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, OAK, 2.2);
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { // the framing: stiles and rails, lit on the right and top of each member
-      const ci = i % 64, rj = j % 64; let t = 2.4; if (ci === 0) t = 1.2; else if (ci === 63) t = 3.1; if (rj === 0) t = 3.4; else if (rj === 63) t = 1.2; P(im, i, j, idx(OAK, t + (hash(Math.floor(j / 9), i, 2) < 0.1 ? -0.5 : 0))); }
-    for (const [px, py] of [[0, 0], [64, 0], [0, 64], [64, 64]]) {
-      const x0 = px + 4, y0 = py + 4, w = 56, h = 56;
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 3;
-        const bev = 3; if (i < bev || j < bev || i >= w - bev || j >= h - bev) { // the moulding: lit top and right, dark bottom and left
-          if (j < bev && i >= j && i < w - j) t = 3.9; else if (i >= w - bev && j >= w - i - 1 && j < h - (w - 1 - i)) t = 3.3; else if (i < bev && j > i) t = 1.6; else t = 1.0; if (j >= h - bev && i >= h - 1 - j && i < w - (h - 1 - j)) t = 0.8; }
-        else if (hash(Math.floor(j / 8) + px, i >> 1, 3) < 0.1) t = 2.4;
+    const S = 256, im = mkI(S, OAK, 2.4), cols = [88, 72, 96], rowsH = [132, 124];
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) P(im, i, j, idx(OAK, 2.2 + (hash(Math.floor(j / 11), i, 2) < 0.08 ? -0.5 : 0)));
+    let py = 0; rowsH.forEach((rh, ry) => { let px = 0; cols.forEach((cw, cx) => {
+      const x0 = px + 6, y0 = py + 6, w = cw - 12, h = rh - 12;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 3; const bev = 4;
+        if (i < bev || j < bev || i >= w - bev || j >= h - bev) { if (j < bev && i >= j && i < w - j) t = 3.9; else if (i >= w - bev && j >= w - i - 1 && j < h - (w - 1 - i)) t = 3.3; else if (i < bev && j > i) t = 1.6; else t = 1.0; if (j >= h - bev && i >= h - 1 - j && i < w - (h - 1 - j)) t = 0.8; }
+        else if (hash(Math.floor(j / 9) + cx * 7, (i >> 1) + ry * 3, 3) < 0.08) t = 2.4;
         P(im, x0 + i, y0 + j, idx(OAK, t)); }
-      if (py === 64) { // brass drop pull: backplate, a loop hanging under it
-        const cx = x0 + 28, cy = y0 + 8; for (let j = 0; j < 4; j++) for (let i = 0; i < 10; i++) P(im, cx - 5 + i, cy + j, idx(BRZ, (j === 0 || i === 9) ? 5 : (j === 3 || i === 0) ? 2 : 3.6));
-        for (let j = 0; j < 5; j++) { P(im, cx - 2, cy + 4 + j, idx(BRZ, 3)); P(im, cx + 2, cy + 4 + j, idx(BRZ, 5)); } for (let i = -1; i < 3; i++) P(im, cx + i, cy + 8, idx(BRZ, 4.4)); }
-    }
+      if (ry === 1) { const mx = x0 + (w >> 1), my = y0 + 14; for (let j = 0; j < 4; j++) for (let i = 0; i < 12; i++) P(im, mx - 6 + i, my + j, idx(BRZ, (j === 0 || i === 11) ? 5 : (j === 3 || i === 0) ? 2 : 3.6));
+        for (let j = 0; j < 6; j++) { P(im, mx - 3, my + 4 + j, idx(BRZ, 3)); P(im, mx + 2, my + 4 + j, idx(BRZ, 5)); } for (let i = -3; i < 3; i++) P(im, mx + i, my + 10, idx(BRZ, 4.4)); }
+      px += cw; }); py += rh; });
     return im;
   } },
   // 8. a pigeonhole wall: eight rows of eight cubbies, 13 x 12, divided by oak shelves; about every third cubby holds a hanging tag on a brass tack

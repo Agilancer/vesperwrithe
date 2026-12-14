@@ -43,14 +43,14 @@ const barrelTap = () => mk(48, 34, (img) => {
   rust(img, 12, 6, 5);
 });
 
-const waterButt = () => mk(30, 44, (img) => {
+const waterButt = () => mk(30, 40, (img) => {
   // a water butt: tall, slightly tapered, three hoops, a lipped plank lid, a brass spigot at the foot, on a stone plinth
-  box(img, 1, 40, 28, 4, ST, 4, { hi: 2 }); for (let i = 2; i < 28; i += 9) img.px(i, 43, ST[2]);
-  for (let j = 0; j < 39; j++) { const hw = 11 - (1 - j / 39) * 1.2 + (j > 3 && j < 36 ? 0.8 * Math.sin((j / 39) * Math.PI) : 0), x0 = Math.round(15 - hw), x1 = Math.round(15 + hw);
-    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (15 - hw)) / (2 * hw); let t = 3 + cylTone(u); if ((x - x0) % 6 === 0 && x > x0 + 1) t -= 1; if (j > 38 - 1) t -= 1; img.px(x, 4 + j, WD[cl(t, 0, 5)]); } }
-  for (const y of [8, 22, 35]) for (let j = 0; j < 2; j++) for (let x = 3; x < 28; x++) if (img.a(x, y + j)) img.px(x, y + j, I[j === 0 ? (x > 18 ? 5 : 3) : (x > 18 ? 4 : 2)]);
+  box(img, 1, 37, 28, 3, ST, 4, { hi: 2 }); for (let i = 2; i < 28; i += 9) img.px(i, 39, ST[2]);
+  for (let j = 0; j < 35; j++) { const hw = 11 - (1 - j / 35) * 1.2 + (j > 3 && j < 32 ? 0.8 * Math.sin((j / 35) * Math.PI) : 0), x0 = Math.round(15 - hw), x1 = Math.round(15 + hw);
+    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (15 - hw)) / (2 * hw); let t = 3 + cylTone(u); if ((x - x0) % 6 === 0 && x > x0 + 1) t -= 1; if (j > 33) t -= 1; img.px(x, 3 + j, WD[cl(t, 0, 5)]); } }
+  for (const y of [7, 19, 30]) for (let j = 0; j < 2; j++) for (let x = 3; x < 28; x++) if (img.a(x, y + j)) img.px(x, y + j, I[j === 0 ? (x > 18 ? 5 : 3) : (x > 18 ? 4 : 2)]);
   box(img, 3, 1, 24, 4, WD, 4, { hi: 2 }); for (let i = 7; i < 26; i += 7) img.px(i, 3, WD[2]); box(img, 12, 0, 7, 2, WD, 3, { hi: 1 });                       // the lid and its grip
-  box(img, 24, 34, 6, 3, BZ, 3, { hi: 1 }); box(img, 28, 33, 2, 5, BZ, 4); img.px(29, 38, BZ[2]);
+  box(img, 24, 30, 6, 3, BZ, 3, { hi: 1 }); box(img, 28, 29, 2, 5, BZ, 4); img.px(29, 34, BZ[2]);
   // a green waterline stain run down from the lid joint
   for (let j = 0; j < 8; j++) { img.px(8, 6 + j, VG[1]); img.px(9, 6 + j, VG[j % 3 ? 0 : 1]); }
 });

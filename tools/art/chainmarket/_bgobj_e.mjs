@@ -8,9 +8,9 @@ const loft = (T, cx, y) => win(T, cx, y, 12, 16, { bars: true, mull: false, tran
 // 25: the tavern, the Counting Penny: a wide two-storey front, a double door 70 wide with a step block outside each jamb and a lit sliver inside, two lit windows, a brass penny sign on an arm
 export function tavern() { return mk(360, 296, (T, W, H) => { const yb = H - 1, x0 = 60, x1 = 270, cxd = 165;
   const g = shell(T, x0, x1, yb, { seed: 53, steps: 4, chim: [x0 + 34, 28] });
-  doorway(T, cxd, yb, { w: 70, head: 'seg', lit: true, stoop: { h: 8, d: 14 } }); plinth(T, x0, x1, yb, 7, [[cxd - 35 - 7 - 14, cxd + 35 + 7 + 14]]);
-  for (const sx of [x0 + 28, x1 - 28]) { win(T, sx, yb - 76, 28, 36, { lit: true, bars: true, mull: true }); }
-  upperWins(T, [x0 + 28, x0 + 76, x0 + 122, x0 + 170], g.floors[0], ['lit', 'bars', 'lit', 'bars'], { lintel: true }); loft(T, (x0 + x1) / 2, g.apex + 22);
+  doorway(T, cxd, yb, { w: 70, head: 'seg', rise: 11, vous: 11, lit: true, stoop: { h: 8, d: 14 } }); plinth(T, x0, x1, yb, 7, [[cxd - 35 - 7 - 14, cxd + 35 + 7 + 14]]);
+  for (const sx of [x0 + 28, x1 - 28]) { win(T, sx, yb - 76, 26, 34, { bars: true, mull: true }); }
+  upperWins(T, [x0 + 28, x0 + 76, x0 + 122, x0 + 170], g.floors[0], ['lit', 'bars', 'bars', 'bars'], { lintel: true }); loft(T, (x0 + x1) / 2, g.apex + 22);
   // a hooded lamp over the door on a short arm of its own pier is skipped; the brass penny: a disc 20 across with a square hole, hung from an arm at the right corner (lowest edge 92)
   const bx = x1 + 1, by = yb - 92 - 26 - 8; signArm(T, bx, by, 1, 40); const mx = bx + 28; T.rect(mx - 4, by + 2, 1, 6, at(Ir, 3)); T.rect(mx + 3, by + 2, 1, 6, at(Ir, 3)); slab(T, mx - 6, by + 8, mx + 6, by + 10, 3, Ir);
   ball(T, mx, by + 20, 11, Bz, 3.8); for (let y = by + 17; y < by + 23; y++) for (let x = mx - 3; x < mx + 3; x++) T.px(x, y, at(Dp, 0.4)); for (let a = -6; a <= 6; a++) { T.px(mx + a, by + 20 + 0 + (a === 0 ? 0 : 0), T.get(mx + a, by + 20)); }
@@ -19,19 +19,19 @@ export function tavern() { return mk(360, 296, (T, W, H) => { const yb = H - 1, 
 // 26: the inn-yard gallery: a flat two-storey gallery round the yard: a ground row of four limestone piers under flat lintels (clear 52 between, 80 to the lintel), an oak gallery with a balustrade above, an open stone stair from the left to the gallery floor, a hung lantern at 92
 export function innGallery() { return mk(420, 250, (T, W, H) => { const yb = H - 1, gx0 = 130, gx1 = 400, pw = 18, n = 5, span = (gx1 - gx0 - pw) / (n - 1);
   // the yard's back wall in shadow, the gallery floor beam, the upper wall
-  wall(T, gx0, gx1, yb - 100, yb, { ref: yb, seed: 55, quoins: false, d: 1.4 });
+  wall(T, gx0, gx1, yb - 100, yb, { ref: yb, seed: 55, quoins: false, d: 1.4 }); for (let i = 0; i < n - 1; i++) { const bx0 = gx0 + i * span + pw, bx1 = gx0 + (i + 1) * span; for (let y = yb - 84; y < yb; y++) for (let x = bx0; x < bx1; x++) T.px(x, y, at(Dp, 0.3 + (x > bx1 - 4 ? 0.4 : 0) + ((yb - y) < 3 ? 1 : 0))); }
   ashlar(T, gx0 - 2, yb - 92, gx1 + 2, yb - 80, { ref: yb, t: 3.6, seed: 56, ch: 12 }); belt(T, gx0 - 4, gx1 + 4, yb - 84, 4);
   // ground piers and lintels
   for (let i = 0; i < n; i++) { const px = gx0 + i * span; ashlar(T, px, yb - 84, px + pw, yb - 8, { ref: yb, t: 3.5, seed: 57 + i, bw: 18, ch: 12 }); slab(T, px - 2, yb - 8, px + pw + 2, yb, 3.4, LS); slab(T, px - 2, yb - 92, px + pw + 2, yb - 84, 4.6, LS, { v: 1 }); }
   // the gallery above: oak floor face, posts, balustrade rail, the upper wall with lit windows behind
-  wall(T, gx0, gx1, yb - 186, yb - 108, { ref: yb, seed: 58, quoins: false, d: 1.2 }); for (let i = 0; i < 4; i++) { const cx = gx0 + pw / 2 + (i + 0.5) * span; win(T, cx, yb - 170, 24, 36, { lit: i === 1 || i === 3, bars: i === 0, d: 1 }); }
+  wall(T, gx0, gx1, yb - 186, yb - 108, { ref: yb, seed: 58, quoins: false, d: 1.2 }); for (let i = 0; i < 4; i++) { const cx = gx0 + pw / 2 + (i + 0.5) * span; win(T, cx, yb - 170, 24, 36, { lit: i === 1, bars: i === 0, d: 1 }); }
   hplanks(T, gx0 - 6, yb - 106, gx1 + 6, yb - 96, { ph: 5, t: 2.4 }); slab(T, gx0 - 8, yb - 110, gx1 + 8, yb - 106, 3.6, Wd);
   for (let x = gx0 - 4; x < gx1 + 4; x += 10) { const bp = (x - gx0 + 4) / 10 | 0; for (let y = yb - 134; y < yb - 110; y++) { T.px(x + 1, y, at(Wd, 2.2)); T.px(x + 2, y, at(Wd, 3)); } } beam(T, gx0 - 8, yb - 138, gx1 + 8, yb - 134, 2.8, Wd);
   for (let i = 0; i <= n; i += 1) { const px = gx0 - 4 + i * ((gx1 - gx0 + 8) / n); post(T, Math.round(px) - 2, yb - 142, yb - 106, 5, 2.5); }
   slateBand(T, gx0 - 8, gx1 + 8, yb - 186, 30, { hip: 0.5 }); cornice(T, gx0 - 8, gx1 + 8, yb - 186, 5, 4);
   // the open stair: 12 steps 8 high, 12 deep, running right to the gallery floor at 108 (reads as a stone stair on a solid stringer); a handrail on iron posts
-  const sx0 = 20, steps = 13, rise = 8, run = 8; for (let k = 0; k < steps; k++) { const x = sx0 + k * run, top = yb - (k + 1) * rise; slab(T, x, top, x + run + (k === steps - 1 ? 8 : 0), yb, 3.6, LS, { v: k & 1 }); T.rect(x, top, run, 1, lsc(5, 0)); }
-  slab(T, sx0 + steps * run, yb - 108, gx0 - 6, yb - 104, 4.2, LS); ashlar(T, sx0 + steps * run, yb - 104, gx0 - 6, yb, { ref: yb, t: 3.4, seed: 60, bw: 16, ch: 12 });
+  const sx0 = 16, steps = 7, rise = 16, run = 14; for (let k = 0; k < steps; k++) { const x = sx0 + k * run, top = yb - (k + 1) * rise; slab(T, x, top, x + run + (k === steps - 1 ? 8 : 0), yb, 3.6, LS, { v: k & 1 }); T.rect(x, top, run, 1, lsc(5, 0)); }
+  slab(T, sx0 + steps * run, yb - 114, gx0 - 6, yb - 110, 4.2, LS); ashlar(T, sx0 + steps * run, yb - 110, gx0 - 6, yb, { ref: yb, t: 3.4, seed: 60, bw: 16, ch: 12 });
   for (let k = 0; k <= steps; k += 3) { const x = sx0 + k * run + 2, top = yb - (k + 1) * rise; for (let y = top - 28; y < top; y++) T.px(x, y, at(Ir, y === top - 28 ? 4.5 : 2.8)); }
   for (let x = sx0; x < sx0 + steps * run; x++) { const y = yb - Math.floor((x - sx0) / run + 1) * rise - 28; T.px(x, y, at(Ir, 3.4)); T.px(x, y + 1, at(Ir, 2)); }
   // the hung lantern over the middle bay from the gallery beam: lowest edge at 92 over the ground, on a short chain
@@ -43,15 +43,12 @@ export function guildChapel() { return mk(300, 300, (T, W, H) => { const yb = H 
   ashlar(T, x0, yb - 150, x1, yb, { ref: yb, t: 3.5, seed: 61 }); quoins(T, [[x0, 1], [x1, -1]], yb - 150, yb, yb, {}); belt(T, x0, x1, yb - 154, 3);
   const apex = crowGable(T, x0 + 1, x1 - 1, yb - 154, 4, { ref: yb, sh: 9 });
   // bell-cote: two small piers carrying an arch and the bell
-  const bx = (x0 + x1) / 2; ashlar(T, bx - 12, apex - 26, bx - 4, apex + 2, { ref: yb, t: 3.5, seed: 62, ch: 9, bw: 8 }); ashlar(T, bx + 4, apex - 26, bx + 12, apex + 2, { ref: yb, t: 3.5, seed: 63, ch: 9, bw: 8 });
-  for (let y = apex - 24; y < apex; y++) for (let x = bx - 4; x < bx + 4; x++) T.px(x, y, at(Dp, 0.4)); slab(T, bx - 14, apex - 32, bx + 14, apex - 26, 4.6, LS, { v: 1 }); bell(T, bx, apex - 22, 10, 14, { verd: true }); ball(T, bx, apex - 35, 3, St, 5);
+  const bx = (x0 + x1) / 2; ashlar(T, bx - 18, apex - 34, bx - 9, apex + 2, { ref: yb, t: 3.4, seed: 62, ch: 9, bw: 9 }); ashlar(T, bx + 9, apex - 34, bx + 18, apex + 2, { ref: yb, t: 3.4, seed: 63, ch: 9, bw: 9 });
+  for (let y = apex - 32; y < apex; y++) for (let x = bx - 9; x < bx + 9; x++) { const dy = (apex - 32 + 9) - y; if (dy > 0 && Math.hypot(x + 0.5 - bx, dy) > 9) continue; T.px(x, y, at(Dp, 0.4)); } slab(T, bx - 21, apex - 42, bx + 21, apex - 34, 4.4, LS); beam(T, bx - 9, apex - 31, bx + 9, apex - 28, 2.6, Wd); bell(T, bx, apex - 28, 13, 20, { verd: true }); ball(T, bx, apex - 46, 3, St, 5);
   // the porch: two piers and a slate band as a pent roof, the door recessed behind (frame 72 x 42), a lamp on an arm
   const px0 = cxd - 52, px1 = cxd + 52; ashlar(T, px0, yb - 100, px1, yb, { ref: yb, t: 3.3, seed: 64, d: 0.4 });
   doorway(T, cxd, yb, { head: 'seg', stoop: { h: 4, d: 12 }, R: LS }); plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12]]);
-  slateBand(T, px0 - 10, px1 + 10, yb - 104, 24, { hip: 0.6 }); cornice(T, px0 - 10, px1 + 10, yb - 104, 5, 4);
   signArm(T, x1 + 1, yb - 126, 1, 18, {}); lamp(T, x1 + 19, yb - 126, {});
-  // the brass bell relief in a round panel on the nave wall above the porch: a bell 30 tall on a bronze disc
-  oculus(T, cxd, yb - 134, 0, {}); ball(T, cxd, yb - 134, 16, Bz, 2.6); for (let j = 0; j < 20; j++) { const hw = 3 + Math.round(j * 0.45); for (let i = -hw; i < hw; i++) T.px(cxd + i, yb - 143 + j, at(Bz, 4.2 + (i > 1 ? 0.9 : i < -hw + 2 ? -0.7 : 0))); } T.rect(cxd - 8, yb - 124, 16, 2, at(Bz, 3)); ball(T, cxd, yb - 121, 2, Bz, 4);
   win(T, x0 + 24, yb - 122, 18, 40, { bars: true, mull: false }); win(T, x1 - 24, yb - 122, 18, 40, { bars: true, mull: false }); }); }
 
 // 28: the notice-and-tally house: a limestone front with a great oak board wall covering most of it, ruled with chalk tallies (groups of five) and pinned bills; a door and a stone step outside its jambs

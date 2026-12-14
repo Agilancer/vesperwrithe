@@ -2,7 +2,7 @@
 //  cm_stair_guildhall | cm_stair_cart_ramp | cm_stair_loft_rope | cm_stair_arcade_brass | cm_stair_warehouse_ladder | cm_stair_newel_landing
 import { P, G, idx, hash, mkI, Z, LS, OAK, BRK, IRN, BRZ, VRD, DPR, WXR, fit, blk, stud, dim } from './_surfaces_kit.mjs';
 
-const stone = (r, n, seed, base, p = 0.16) => { const h = hash(r, n, seed); return h < p ? (base % 2 ? base + 1 : base - 1) : base; };
+const stone = () => 4; // one limestone family per surface
 // a stone band: nosing row lit, tread rows, riser of blocks `bw` wide jointed, a shadow foot row
 function stoneBand(im, S, y0, r, bw, off, seed, o = {}) {
   const ws = fit(S, bw, seed + r); let x = off;
@@ -18,26 +18,22 @@ export const PART_D = [
       const cx = Math.floor(hash(r, 1, 12) * S), hw = 12 + Math.floor(hash(r, 2, 12) * 10); for (let i = -hw; i <= hw; i++) { P(im, cx + i, r * 16 + 1, idx(LS, 9)); P(im, cx + i, r * 16 + 2, idx(LS, 8)); P(im, cx + i, r * 16 + 3, idx(LS, Math.abs(i) < hw - 4 ? 6 : 5)); } }
     return im;
   } },
-  // 32. the cart-yard ramp-steps: an iron nosing bar 3 high with nuts every 16 over setts 16 x 8, and two wheel grooves worn straight down the stone
-  { k: 'cm_stair_cart_ramp', title: 'Ramp steps with an iron nosing and wheel grooves', kind: 'stair', paint() {
+  // 32. the cart-yard ramp-steps: an iron nosing bar 3 high across each tread, limestone blocks 32 wide under it (the joints break by half), and two plain wheel ruts a step darker
+  { k: 'cm_stair_cart_ramp', title: 'Ramp steps with an iron nosing and worn wheel ruts', kind: 'stair', paint() {
     const S = 64, im = mkI(S, LS, 4);
-    for (let r = 0; r < 4; r++) { const y0 = r * 16;
-      for (let k = 0; k < 2; k++) { const ws = fit(S, [16], r); let x = k ? 8 : 0; for (let n = 0; n < ws.length; n++) { blk(im, x, y0 + 3 + k * 6, ws[n], 6 + (k ? 4 : 0) - 0 > 10 ? 7 : 6, stone(r * 2 + k, n, 8, 4 + k), { J: 1 }); x += ws[n]; } }
+    for (let r = 0; r < 4; r++) { const y0 = r * 16; for (let n = 0; n < 2; n++) blk(im, (r % 2 ? 16 : 0) + n * 32, y0 + 3, 32, 12, 4, { J: 1.2 });
       for (let i = 0; i < S; i++) { P(im, i, y0 + 15, idx(LS, 1)); for (let j = 0; j < 3; j++) P(im, i, y0 + j, idx(IRN, j === 0 ? 4.8 : j === 1 ? 3.2 : 1.6)); }
-      for (let n = 0; n < 4; n++) { P(im, n * 16 + 6, y0 + 1, IRN[5]); P(im, n * 16 + 7, y0 + 1, IRN[5]); }
-      for (const gx of [12, 44]) for (let j = 3; j < 15; j++) { P(im, gx, y0 + j, idx(LS, 1)); P(im, gx + 1, y0 + j, idx(LS, 2)); P(im, gx + 2, y0 + j, idx(LS, 2)); P(im, gx + 3, y0 + j, idx(LS, 7)); } }
+      for (let n = 0; n < 4; n++) { P(im, n * 16 + 7, y0 + 1, IRN[5]); P(im, n * 16 + 8, y0 + 1, IRN[5]); }
+      for (const gx of [8, 40]) for (let j = 3; j < 15; j++) for (let i = 0; i < 8; i++) dim(im, gx + i, y0 + j, -1); }
     return im;
   } },
-  // 33. a loft stair: oak treads with a rounded lit nosing, a closed riser of upright boards, posts at 0 and 32 and a hemp rope rail sagging from post to post
-  { k: 'cm_stair_loft_rope', title: 'Timber loft stair with posts and a sagging rope rail', kind: 'stair', paint() {
-    const S = 64, im = mkI(S, OAK, 2.4);
+  // 33. a loft stair: oak treads with a lit nosing 4 deep, a plain dark riser under each, one post 4 wide every 64 and a hemp rope rail sagging 3 px from post to post on every tread
+  { k: 'cm_stair_loft_rope', title: 'Timber loft stair with a post and a sagging rope rail', kind: 'stair', paint() {
+    const S = 64, im = mkI(S, OAK, 1.8);
     for (let r = 0; r < 4; r++) { const y0 = r * 16;
-      for (let j = 0; j < 16; j++) for (let i = 0; i < S; i++) { let t;
-        if (j === 0) t = 5; else if (j === 1) t = 4; else if (j === 2) t = 3; else if (j === 3) t = 0.6; else { const b = Math.floor(i / 8) % 3; t = [2.4, 2.8, 2.1][b] + (i % 8 === 0 ? -1.2 : i % 8 === 7 ? 0.9 : 0) + (hash(Math.floor(i / 8), r, 5) < 0.12 && j > 5 && j < 13 ? -0.6 : 0); if (j === 15) t = 1.2; }
-        P(im, i, y0 + j, idx(OAK, t)); }
-      for (const px of [0, 32]) for (let j = 0; j < 16; j++) for (let i = 0; i < 4; i++) P(im, px + i, y0 + j, idx(BRK, i === 0 ? 3 : i === 3 ? 4.4 : 3.6));
-      for (let i = 4; i < 32; i++) { const sag = Math.round(3 * Math.sin((((i - 4) % 28) / 28) * 3.1416)); const yy = y0 + 4 + sag; P(im, (i + 0) % S, yy, Z.ragB[3]); P(im, i, yy + 1, Z.ragB[2]); P(im, (i + 32) % S, yy, Z.ragB[3]); P(im, (i + 32) % S, yy + 1, Z.ragB[2]); }
-      for (const px of [1, 33]) { P(im, px + 1, y0 + 3, idx(Z.ragB, 3)); P(im, px + 2, y0 + 3, idx(Z.ragB, 3)); } }
+      for (let j = 0; j < 16; j++) for (let i = 0; i < S; i++) { let t; if (j === 0) t = 5; else if (j < 3) t = 4; else if (j === 3) t = 3; else if (j === 4) t = 0.6; else t = 1.8 - (j > 13 ? 0.4 : 0); if (j === 15) t = 0.8; P(im, i, y0 + j, idx(OAK, t)); }
+      for (let j = 5; j < 16; j++) for (let i = 0; i < 4; i++) P(im, i, y0 + j, idx(BRK, i === 0 ? 3 : i === 3 ? 4.4 : 3.6));
+      for (let i = 4; i < 64; i++) { const sag = Math.round(3 * Math.sin(((i - 4) / 60) * 3.1416)); P(im, i, y0 + 7 + sag, Z.ragB[3]); P(im, i, y0 + 8 + sag, Z.ragB[2]); } }
     return im;
   } },
   // 34. arcade-end steps: pale limestone risers with a lit nosing and, along the riser, a brass handrail on stanchions every 32 (green at the joints)

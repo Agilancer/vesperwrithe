@@ -28,13 +28,6 @@ export function partB() {
     T((x0) => { rc(img, x0 + 5, 11, 6, 5, (i, j) => idx(WD, 2.4 + (i === 5 ? 0.8 : 0) - (j === 4 ? 0.8 : 0))); });
     for (let x = 0; x < W; x++) { const xi = x % 8, edge = 22 + Math.round(3 * Math.sqrt(Math.max(0, 1 - Math.pow((xi - 3.5) / 4.2, 2)))); for (let y = 11; y < edge; y++) { if (x % 16 > 4 && x % 16 < 11 && y < 16) continue; const stripe = y >= 17 && y < 20; img.px(x, y, idx(stripe ? LS : CV, stripe ? 5 : (xi === 0 ? 2.6 : xi === 7 ? 4.4 : 3.6))); } }
   }));
-  // 14. an awning frame: an oak top rail with iron hooks, and the green-and-linen striped valance (stripes 8 wide) hanging 14 under it, scalloped in 6 px arcs
-  K.push(mk('cmp_awning_frame', 'Awning frame with a green and linen striped valance', 24, OW, (img, n, W, T) => {
-    slab(img, n, [4.4, 4, 3.4, 2.4], WD, dj); fillR(img, 0, W, 4, [1.4], WD);
-    T((x0) => { rc(img, x0 + 2, 5, 3, 2, idx(IR, 4)); rc(img, x0 + 11, 5, 3, 2, idx(IR, 4)); });
-    for (let x = 0; x < W; x++) { const xi = x % 8, st = Math.floor((x % 16) / 8), edge = 18 + Math.round(2.5 * Math.sqrt(Math.max(0, 1 - Math.pow(((x % 6) - 2.5) / 3.2, 2))));
-      for (let y = 5; y < edge; y++) { const fold = xi === 0 ? -1 : xi > 5 ? 0.6 : 0; img.px(x, y, st ? idx(LS, 5 + fold) : idx(GR, 3.2 + fold)); if (y === 5) img.px(x, y, idx(st ? LS : GR, st ? 3 : 2)); } }
-  }));
   // 15. a gallows beam: an oak top chord, a lower rail, and a Warren truss of diagonal braces between them (a V to every tile) pinned at the joints
   K.push(mk('cmp_gallows_beam', 'Guild-board gallows beam on a braced truss', 30, OW, (img, n, W, T) => {
     slab(img, n, [4.8, 4.2, 3.6, 3], WD, dj); fillR(img, 0, W, 4, [1.4, 1], WD);

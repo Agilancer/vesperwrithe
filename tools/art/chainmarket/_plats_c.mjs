@@ -9,20 +9,6 @@ const C = (k, t, h, OL, fn) => mk(k, t, h, OL, fn, { chain: true });
 export function partC() {
   const K = [];
   // 31. a market awning board: an oak board, and slung under it the awning rolled up on its pole, undyed canvas shaded round (lit above) with an indigo stripe 4 wide in each tile
-  //     and a tarred tie-cord at each tile edge
-  K.push(C('cmp_chain_awning_roll', 'Chain-hung awning board with the canvas rolled under', 22, OW, (img, n, W, T) => {
-    slab(img, n, [4.8, 4.4, 3.6, 2.6], WD, dj); fillR(img, 0, W, 4, [1.2], WD); eyes(img, W, 1);
-    for (let y = 5; y < 19; y++) for (let x = 0; x < W; x++) { const j = y - 5, t = [7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2.4, 2, 1.6, 1.2][j], xi = x % 16, st = xi >= 6 && xi < 10; img.px(x, y, st ? idx(CV, Math.min(5, t - 2)) : idx(LS, t)); }
-    for (let x = 0; x < W; x += 16) for (let y = 5; y < 19; y++) { img.px(x + 0, y, idx(BK, 1)); img.px(x + 1, y, idx(BK, 2.4)); }
-    for (let x = 0; x < W; x++) { img.px(x, 19, idx(LS, 0.8)); }
-  }));
-  // 32. a cargo deck: two planks over a pair of bearers, rope seizings round the bearers, an iron bar under them with a D-ring lug in each tile
-  K.push(C('cmp_chain_cargo_deck', 'Chain-hung cargo deck on seized bearers', 26, OW, (img, n, W, T) => {
-    slab(img, n, [4.4, 4, 3.4, 2.4], WD, dj); boards(img, 0, W, 4, 10, 2.8, { bh: 6, seed: 32 }); fillR(img, 0, W, 10, [1.2], WD);
-    T((x0) => { rc(img, x0 + 1, 11, 14, 6, (i, j) => idx(WD, 2.6 + (i > 11 ? 0.7 : 0) - (j === 5 ? 0.9 : 0))); for (const dx of [3, 10]) for (let k = 0; k < 3; k++) { rope(img, x0 + dx, x0 + dx + 3, 11 + k * 2 > 15 ? 15 : 11 + k * 2); }
-      rc(img, x0 + 0, 17, 16, 3, (i, j) => idx(IR, j === 0 ? 4.6 : j === 2 ? 1.4 : 3)); for (let a = 0; a < 18; a++) { const t = (a / 18) * 6.28; img.px(x0 + 8 + Math.round(Math.cos(t) * 3), 21 + Math.round(Math.sin(t) * 2), idx(IR, 4 + Math.cos(t))); } });
-    eyes(img, W, 1);
-  }));
   // 33. a scale pan: the huge brass pan of a crane scale, a lipped rim to walk on, a bowl of banded bronze with a rivet row and verdigris tears, a heavy foot band;
   //     a lug under the middle tile where the third chain would take it
   K.push(C('cmp_chain_scale_pan', 'Chain-hung brass scale pan, riveted and greened', 22, BZ[0], (img, n, W, T) => {

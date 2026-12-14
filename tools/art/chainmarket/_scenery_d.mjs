@@ -1,6 +1,7 @@
 // Chainmarket scenery D (floor): lamps, water, rails, boards and the kiosk.
 //  sc_lamp_post 28x110 (flames) | sc_lamp_standard 26x110 (flames) | sc_well_head 66x110 | sc_fountain_bowl 46x64 | sc_hitching_rail 68x44
 //  sc_horse_trough 72x28 | sc_mounting_block 42x30 | sc_notice_board 52x92 | sc_guild_standard 40x110 | sc_milestone 26x38 | sc_kiosk 62x70
+import { wellHouse } from './_large_kit.mjs';
 import { mk, item, box, cylV, cylH, bar, rod, oak, boards, blob, padlock, hasp, verd, rust, chalk, slab, lime, rim, rows, chainDrop, chainSag, link, wheel, lamp, hooded, canvas,
   H, idx, cylTone, ST, HL, DP, I, WD, BK, EA, GR, LF, WX, BZ, VG, GO, SK, CP, LM, WT, MS, FL, cl, GL } from './_scenery_kit.mjs';
 
@@ -26,21 +27,9 @@ const lampStandard = () => mk(28, 110, (img) => {
   const f = hooded(img, 13, 6, 14); return [f];
 });
 
-const wellHead = () => mk(68, 110, (img) => {
-  // the square's well: a limestone kerb 30 high, two oak posts to 100 carrying a windlass roller wound with rope and a crank, a flat gable roof above; a stave bucket hangs just over the kerb
-  lime(img, 2, 80, 64, 30, { ch: 10, b: 4, bw: 20, seed: 8, pins: false }); rim(img, 2, 80, 64, 30, true, true); box(img, 0, 78, 68, 4, ST, 5, { hi: 2 });
-  for (const x of [5, 57]) { cylV(img, x, 26, 6, 52, WD, 3, { grain: true }); box(img, x - 1, 74, 8, 5, WD, 4, { hi: 1 }); }
-  cylH(img, 8, 34, 52, 7, WD, 3, { grain: true });                                          // the windlass roller
-  for (let x = 20; x < 46; x += 4) { for (let j = 0; j < 7; j++) img.px(x, 34 + j, BK[3 + (j < 2 ? 1 : 0)]); img.px(x + 1, 36, BK[2]); }
-  rod(img, 60, 37, 64, 37, I, 3, 2); rod(img, 64, 37, 64, 50, WD, 3, 2); img.px(64, 51, WD[4]);   // the crank
-  for (const x of [3, 59]) box(img, x, 32, 7, 2, I, 4);
-  rod(img, 33, 41, 33, 61, BK, 3, 1); rod(img, 34, 41, 34, 61, BK, 2, 1);                   // the rope
-  box(img, 26, 61, 14, 13, WD, 3, { hi: 1 }); for (const y of [63, 71]) box(img, 26, y, 14, 2, I, 3, { hi: 1 }); rod(img, 28, 62, 33, 57, I, 3, 1); rod(img, 38, 62, 33, 57, I, 3, 1);
-  // the gable end: a flat triangle of boards over the posts, copings lit on the right
-  img.poly([[0, 28], [34, 4], [68, 28]], (x, y) => { const k = (y + (x >> 3)) % 4; return WD[cl(3 + (k === 0 ? -1 : 0) + (x > 34 ? 1 : 0), 0, 5)]; });
-  for (let i = 0; i < 36; i++) { img.px(i, 28 - Math.round(i * 24 / 34), WD[5]); img.px(i + 34, 4 + Math.round(i * 24 / 34), WD[5]); }
-  box(img, 0, 28, 68, 3, WD, 2, { hi: 1 });
-  bar(img, 33, 2, 2, 4, 4);
+const wellHead = () => mk(66, 110, (img) => {
+  // a covered stone well-house: limestone kerb 30 high, two stone pillars under a stone lintel and a flat crow-stepped gable, an iron winch with a crank and a chain letting an iron-banded bucket down
+  wellHouse(img, 0, 66, 110, 24, { pw: 10, sh: 8 });
 });
 
 const fountainBowl = () => mk(48, 66, (img) => {
@@ -65,13 +54,13 @@ const hitchingRail = () => mk(70, 46, (img) => {
   for (let j = 0; j < 12; j++) { img.px(33, 14 + j, BK[3]); img.px(34, 14 + j, BK[2]); } for (let i = 0; i < 4; i++) { img.px(32 + i, 26, BK[3]); }
 });
 
-const horseTrough = () => mk(72, 28, (img) => {
-  // a limestone horse trough: a long block 22 high with a chamfered lip, two foot blocks, a green waterline stain, a lead pipe and brass tap at one end
-  box(img, 6, 22, 14, 6, ST, 3, { hi: 1 }); box(img, 52, 22, 14, 6, ST, 3, { hi: 1 });
-  lime(img, 2, 4, 68, 19, { ch: 19, b: 4, bw: 34, seed: 12 }); rim(img, 2, 4, 68, 19, true, true); box(img, 0, 2, 72, 3, ST, 5, { hi: 2 });
-  for (let i = 8; i < 60; i += 1) img.px(i, 6, ST[2]);
-  for (let i = 12; i < 40; i++) { if (i % 9 < 5) { img.px(i, 14, VG[1]); img.px(i, 15, VG[0]); } }
-  box(img, 64, 8, 7, 4, I, 3, { hi: 1 }); box(img, 69, 9, 2, 8, BZ, 4); box(img, 68, 16, 4, 2, BZ, 3);
+const horseTrough = () => mk(72, 23, (img) => {
+  // a limestone horse trough 22 high: a long block with a chamfered lip on two foot blocks, a green waterline stain, a lead pipe and brass tap at one end
+  box(img, 6, 19, 14, 4, ST, 3, { hi: 1 }); box(img, 52, 19, 14, 4, ST, 3, { hi: 1 });
+  lime(img, 2, 3, 68, 17, { ch: 17, b: 4, bw: 34, seed: 12 }); rim(img, 2, 3, 68, 17, true, true); box(img, 0, 0, 72, 3, ST, 5, { hi: 2 });
+  for (let i = 8; i < 60; i += 1) img.px(i, 5, ST[2]);
+  for (let i = 12; i < 40; i++) { if (i % 9 < 5) { img.px(i, 11, VG[1]); img.px(i, 12, VG[0]); } }
+  box(img, 64, 6, 7, 3, I, 3, { hi: 1 }); box(img, 69, 7, 2, 7, BZ, 4); box(img, 68, 13, 4, 2, BZ, 3);
 });
 
 const mountingBlock = () => mk(44, 32, (img) => {
@@ -93,16 +82,11 @@ const noticeBoard = () => mk(54, 94, (img) => {
 });
 
 const guildStandard = () => mk(42, 110, (img) => {
-  // a guild standard: a stone socket, an oak pole with an iron collar, a crossbar at 104 carrying a banner in dull green with an undyed stripe, its lower edge swallow-tailed at 88; a brass bell finial
+  // a guild standard: a stone socket, an oak pole with iron collars and a brass bell finial, a swallow-tailed streamer of dull green with an undyed stripe flying from the pole at the top, its lower edge at 90 over the floor
   box(img, 6, 100, 16, 10, ST, 4, { hi: 2 }); lime(img, 6, 101, 16, 9, { ch: 9, b: 4, bw: 16, seed: 9 }); rim(img, 6, 100, 16, 10, true, true);
-  cylV(img, 12, 10, 4, 90, WD, 3, { grain: true }); box(img, 11, 86, 6, 3, I, 3, { hi: 1 }); box(img, 11, 100, 6, 3, I, 3, { hi: 1 });
-  cylH(img, 5, 14, 32, 3, WD, 4); for (const x of [5, 35]) { img.px(x, 14, BZ[5]); img.px(x, 15, BZ[3]); }
-  for (let i = 0; i < 28; i++) { const ph = i % 9; for (let j = 0; j < 26 - (Math.abs(i - 13.5) < 3 ? 0 : 0) - Math.round(Math.abs(i - 13.5) > 6 ? 0 : 0); j++) { if (j >= 20 + Math.round(Math.abs(i - 13.5) / 13.5 * -0) ) {} } }
-  for (let i = 0; i < 28; i++) { const cutDepth = Math.round(8 * (1 - Math.abs(i - 13.5) / 13.5)), hh = 22 + (i < 13.5 ? Math.round((13.5 - i) / 13.5 * 5) : Math.round((i - 13.5) / 13.5 * 5)) - Math.round(cutDepth * 0.0);
-    const bottom = 17 + 22 - Math.round(7 * (1 - Math.abs(i - 13.5) / 13.5)) + (i > 20 || i < 7 ? 0 : 0);
-    for (let j = 17; j < bottom; j++) { const stripe = j > 21 && j < 26; const R = stripe ? WX : GR; const b = stripe ? 0 : 3; img.px(8 + i, j, idx(R, b + ((i + 3) % 9 < 2 ? 1 : (i + 3) % 9 > 5 ? -1 : 0) + (j === 17 ? 1 : 0))); } }
-  for (let j = 0; j < 9; j++) { const hw = j < 2 ? 1 : 2 + (j > 5 ? 1 : 0); for (let i = 14 - hw; i < 14 + hw; i++) img.px(i, 1 + j, BZ[cl(3 + (i >= 14 ? 1 : -1) + (j < 2 ? 1 : 0), 0, 6)]); } img.px(14, 10, BZ[2]); for (let i = 12; i < 16; i++) img.px(i, 11, BZ[2]);
-  for (let j = 24; j < 29; j++) for (let i = 0; i < 0; i++) img.px(i, j, 0);
+  cylV(img, 12, 8, 4, 92, WD, 3, { grain: true }); box(img, 11, 86, 6, 3, I, 3, { hi: 1 }); box(img, 11, 100, 6, 3, I, 3, { hi: 1 });
+  for (let j = 0; j < 8; j++) { const hw = j < 2 ? 1 : 2 + (j > 5 ? 1 : 0); for (let i = 14 - hw; i < 14 + hw; i++) img.px(i, 0 + j, BZ[cl(3 + (i >= 14 ? 1 : -1) + (j < 2 ? 1 : 0), 0, 6)]); } img.px(14, 8, BZ[2]);
+  for (let i = 0; i < 26; i++) { const cut = Math.round(5 * Math.max(0, (i - 17) / 8)), top = 9 + Math.round(i * 0.0), bot = 20 - cut; for (let j = top + cut; j < bot; j++) { const stripe = j >= 13 && j < 16, f = (i + 2) % 9; img.px(16 + i, j, idx(stripe ? WX : GR, (stripe ? 0 : 3) + (f < 2 ? 1 : f > 5 ? -1 : 0) + (j === top + cut ? 1 : 0))); } }
 });
 
 const milestone = () => mk(28, 40, (img) => {

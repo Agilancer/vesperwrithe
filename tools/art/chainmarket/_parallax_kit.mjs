@@ -34,7 +34,7 @@ export const dusk = (T, H, o = {}) => { sky(T, H, o); if (o.cloud) cloudBand(T, 
 // ---- far architecture (the bgobj painters, dimmed by d; every piece at life size) -----------------------------------------------
 // a limestone front: ground storey (92) and n-1 upper storeys (84) from yb, windows in rows, optional door, a roof kind. o: x0 x1 yb d n roof steps ph h door doorHead lit[] bars[] shut chim
 export function bldg(T, o) { const { x0, x1, yb } = o, d = o.d ?? 1.4, n = o.n ?? 2, sd = o.seed ?? 3, g = 92; wall(T, x0, x1, yb - g, yb, { ref: yb, seed: sd, d }); belt(T, x0, x1, yb - g - 4, 4, d);
-  const fl = [yb - g - 4]; for (let i = 1; i < n; i++) { const t2 = yb - g - 4 - 84 * i - 4 * (i - 1); wall(T, x0, x1, t2, fl[i - 1], { ref: yb, seed: sd + i, d }); belt(T, x0, x1, t2 - 3, 3, d); fl.push(t2 - 3); } const top = fl[fl.length - 1], w = x1 - x0, xc = (x0 + x1) / 2;
+  const fl = [yb - g - 4]; for (let i = 1; i < n; i++) { const t2 = yb - g - 4 - 80 * i - 4 * (i - 1); wall(T, x0, x1, t2, fl[i - 1], { ref: yb, seed: sd + i, d }); belt(T, x0, x1, t2 - 3, 3, d); fl.push(t2 - 3); } const top = fl[fl.length - 1], w = x1 - x0, xc = (x0 + x1) / 2;
   let apex = top;
   if (o.chim) { const cx = o.chim[0], rise = o.chim[1]; chimney(T, cx, top - rise - (o.roof === 'crow' ? 24 : (o.h ?? 30)), rise + 60, { w: 14, d }); }
   if (o.roof === 'crow' || !o.roof) apex = crowGable(T, x0 + 1, x1 - 1, top, o.steps ?? Math.max(2, Math.floor(w / 36)), { ref: yb, sh: 9, d });

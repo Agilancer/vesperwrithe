@@ -23,15 +23,15 @@ export function clothMerchant() { return mk(310, 300, (T, W, H) => { const yb = 
   const g = shell(T, x0, x1, yb, { seed: 16, steps: 5, chim: [x0 + 40, 26] });
   bulkhead(T, x0 + 8, x0 + 72, yb, 32, { pw: 15 }); shopWin(T, x0 + 8, yb - 32, 64, 38, { goods: 'cloth', goods2: 'cloth', seed: 1, mullions: [0.5] });
   bulkhead(T, x1 - 72, x1 - 8, yb, 32, { pw: 15 }); shopWin(T, x1 - 72, yb - 32, 64, 38, { goods: 'cloth', goods2: 'cloth', seed: 4, half: 'r' });
-  doorway(T, cxd, yb, { head: 'seg', stoop: { h: 4, d: 12 } }); plinth(T, x0, x1, yb, 7, [[x0 + 8, x0 + 72], [cxd - 40, cxd + 40], [x1 - 72, x1 - 8]]);
+  doorway(T, cxd, yb, { head: 'flat', stoop: { h: 4, d: 12 } }); plinth(T, x0, x1, yb, 7, [[x0 + 8, x0 + 72], [cxd - 40, cxd + 40], [x1 - 72, x1 - 8]]);
   awning(T, x0 + 6, x1 - 6, yb, { a: 'indigo', b: 'linen', vb: 93, d: 20, sw: 6, noShadow: true });
   upperWins(T, [x0 + 30, x0 + 82, x0 + 134, x0 + 186], g.floors[0], ['bars', 'lit', 'open', 'bars'], { lintel: true }); loft(T, (x0 + x1) / 2, g.apex + 22);
   }); }
 
 // 9: the apothecary: a narrow three-storey front, steep crow gable, a mortar on an arm, a door and a bay of jars; a hoist beam at the top with a hanging bale
-export function apothecary() { return mk(270, 340, (T, W, H) => { const yb = H - 1, x0 = 60, x1 = 190, cxd = 98;
-  const g = shell(T, x0, x1, yb, { seed: 17, storeys: 3, steps: 5, chim: [x1 - 28, 26] });
-  doorway(T, cxd, yb, { head: 'seg', stoop: { h: 4, d: 12 } }); bulkhead(T, x1 - 54, x1 - 4, yb, 32, { pw: 12 }); shopWin(T, x1 - 54, yb - 32, 50, 38, { goods: 'jars', goods2: 'jars', seed: 7 });
+export function apothecary() { return mk(270, 310, (T, W, H) => { const yb = H - 1, x0 = 60, x1 = 190, cxd = 98;
+  const g = shell(T, x0, x1, yb, { seed: 17, storeys: 3, steps: 3, chim: [x1 - 28, 26] });
+  doorway(T, cxd, yb, { head: 'seg', rise: 12, vous: 7, stoop: { h: 4, d: 12 } }); bulkhead(T, x1 - 54, x1 - 4, yb, 32, { pw: 12 }); shopWin(T, x1 - 54, yb - 32, 50, 38, { goods: 'jars', goods2: 'jars', seed: 7 });
   plinth(T, x0, x1, yb, 7, [[cxd - 28 - 12, cxd + 28 + 12], [x1 - 54, x1 - 4]]);
   upperWins(T, [x0 + 32, x0 + 90], g.floors[0], ['lit', 'bars'], { lintel: true }); upperWins(T, [x0 + 32, x0 + 90], g.floors[1], ['bars', 'open'], { lintel: true });
   loft(T, (x0 + x1) / 2, g.apex + 22); hoist(T, x0 - 1, g.floors[1] - 6, -1, 30, { drop: 30 });
@@ -55,10 +55,10 @@ export function stallRow() { return mk(380, 190, (T, W, H) => { const yb = H - 1
 // 12: the guildhall front: two storeys, a double door 70 wide under a flat head, four hall windows, guild boards on pegs and brass discs on a rail, a six-step crow gable
 export function guildhall() { return mk(340, 330, (T, W, H) => { const yb = H - 1, x0 = 50, x1 = 290, cxd = 170;
   const g = shell(T, x0, x1, yb, { seed: 19, steps: 6, chim: [x1 - 40, 26] });
-  doorway(T, cxd, yb, { w: 70, head: 'seg', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 35 - 7 - 12, cxd + 35 + 7 + 12]]);
+  doorway(T, cxd, yb, { w: 70, head: 'flat', R: 'wood', stoop: { h: 8, d: 12 } }); plinth(T, x0, x1, yb, 7, [[cxd - 35 - 7 - 12, cxd + 35 + 7 + 12]]);
   for (const sx of [x0 + 28, x1 - 28]) win(T, sx, yb - 76, 26, 38, { bars: true });
   for (const bx of [cxd - 63, cxd + 63]) { slab(T, bx - 13, yb - 90, bx + 13, yb - 54, 2.3, Wd); for (let y = yb - 88; y < yb - 56; y++) for (let x = bx - 11; x < bx + 11; x++) T.px(x, y, at(Dp, 2.4)); ball(T, bx, yb - 72, 5, Bz, 3.8); for (let k = 0; k < 3; k++) T.rect(bx - 8, yb - 62 + k * 0, 16, 1, at(Bz, 2.2)); }
-  upperWins(T, [x0 + 30, x0 + 74, x0 + 118, x0 + 162, x0 + 206], g.floors[0], ['lit', 'bars', 'bars', 'bars', 'lit'], { lintel: true, h: 38 });
+  upperWins(T, [x0 + 30, x0 + 74, x0 + 118, x0 + 162, x0 + 206], g.floors[0], ['lit', 'bars', 'bars', 'bars', 'bars'], { lintel: true, h: 38 });
   // brass discs on a rail across the front at 100..112 (bottom 98)
   iron(T, cxd - 50, yb - 112, cxd + 50, yb - 110, 2.8); for (const sx of [cxd - 52, cxd + 50]) iron(T, sx, yb - 115, sx + 3, yb - 106, 3.2); for (let k = 0; k < 5; k++) { const dx = cxd - 40 + k * 20; T.rect(dx, yb - 110, 1, 3, at(Ir, 3)); ball(T, dx, yb - 105, 5, Bz, 3.8); }
   }); }

@@ -42,8 +42,9 @@ export function lay(im, y0, rows, paint) {
 export const courseRows = (S, hs, pat, off, seed = 1) => { const hh = fit(S, hs, seed); return hh.map((h, r) => ({ h, w: fit(S, typeof pat === 'function' ? (k, q) => pat(k, q, r) : pat, seed + r * 17), off: typeof off === 'function' ? off(r) : off })); };
 // a brass (bronze) plate with two pin heads, lit upper right: w x h at x, y
 export function plaque(im, x, y, w, h, b = 4) {
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === 0 || i === w - 1) t += 1; if (i === 0 || j === h - 1) t -= 1.4; P(im, x + i, y + j, idx(BRZ, t)); }
-  for (const px of [x + 2, x + w - 4]) { P(im, px, y + (h >> 1) - 0, idx(BRZ, b + 1.4)); P(im, px + 1, y + (h >> 1), idx(BRZ, b + 1.4)); P(im, px, y + (h >> 1) + 1, idx(BRZ, b - 1.6)); P(im, px + 1, y + (h >> 1) + 1, idx(BRZ, b - 1.6)); }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === 0 || i === w - 1) t += 1; if (i === 0 || j === h - 1) t -= 1.6; else if (j === 1 || i === 1) t -= 0.4; P(im, x + i, y + j, idx(BRZ, t)); }
+  for (const [px, py] of [[x + 2, y + 2], [x + w - 4, y + 2], [x + 2, y + h - 4], [x + w - 4, y + h - 4]]) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) P(im, px + i, py + j, idx(BRZ, i === 1 && j === 0 ? b + 1.8 : i === 0 && j === 1 ? b - 2 : b + 0.4));
+  for (let i = 4; i < w - 4; i++) P(im, x + i, y + (h >> 1), idx(BRZ, b - 1.2));
 }
 // a 3 x 3 nail-stud, lit upper right (bronze)
 export function stud(im, x, y, R = BRZ, b = 4.4) { P(im, x, y, idx(R, b - 1)); P(im, x + 1, y, idx(R, b + 1)); P(im, x + 2, y, idx(R, b + 1)); P(im, x, y + 1, idx(R, b - 1)); P(im, x + 1, y + 1, idx(R, b)); P(im, x + 2, y + 1, idx(R, b + 0.8)); P(im, x + 1, y + 2, idx(R, b - 1.6)); P(im, x + 2, y + 2, idx(R, b - 1)); }

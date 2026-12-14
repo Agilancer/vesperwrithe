@@ -3,7 +3,7 @@
 //  ceilings: cm_counting_beams | cm_arcade_soffit | cm_canvas_cover | cm_hoist_joists | cm_cellar_vault_ribs | cm_chain_eye_beams
 import { P, G, idx, hash, mkI, rect, E, Z, LS, OAK, BRK, IRN, BRZ, VRD, DPR, ERT, GRS, CNV, WXR, fit, blk, lay, courseRows, stud, strip, dim, eyeRing } from './_surfaces_kit.mjs';
 
-const stone = (r, n, seed, base, p = 0.16) => { const h = hash(r, n, seed); return h < p ? (base % 2 ? base + 1 : base - 1) : base; };
+const stone = () => 4; // one limestone family per surface
 // planks laid in rows h high on S: butt joints every `len` staggered, tone from `tones`, lit top, dark foot
 function planks(im, S, h, len, tones, R, seed, y0 = 0, rows = S / h) {
   for (let r = 0; r < rows; r++) { const off = Math.floor(hash(r, 1, seed) * len), tone = tones[Math.floor(hash(r, 2, seed) * tones.length)];
@@ -21,11 +21,12 @@ export const PART_C = [
     for (let x = 0; x < S; x++) { const yy = Math.round(62 + 12 * Math.sin((x / S) * 6.2832) + 3 * Math.sin((x / S) * 18.85)); dim(im, x, yy - 1, 1); for (let k = 0; k < 2; k++) dim(im, x, yy + k, -2); dim(im, x, yy + 2, -1); }
     return im;
   } },
-  // 18. setts: rectangular stone 16 x 8 in running bond (a half-bond offset), corners eased, joints dark and 1 px; each sett its own cut of grey
-  { k: 'cm_setts_stretcher', title: 'Rectangular setts in running bond', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, LS, 3), rows = courseRows(S, [8], [16], (r) => (r % 2 ? 8 : 0), 2);
-    lay(im, 0, rows, (r, n, x, w, y) => [[4, 4, 5, 4, 5, 4][Math.floor(hash(r, n, 23) * 6)], { J: 0.8 }]);
-    rows.forEach((row, r) => { let x = row.off, y = r * 8; row.w.forEach((w) => { for (const [dx, dy] of [[1, 0], [w - 1, 0]]) P(im, x + dx, y + dy, idx(LS, 0.8)); x += w; }); });
+  // 18. setts: granite-grey stones in courses 14 high, each 20 to 32 long, laid with a 2 px dark joint all round and a slightly domed face (a lit top-right corner), no two courses
+  //     breaking joint together; they are bigger and more irregular than brick, a lane stone and not a wall
+  { k: 'cm_setts_stretcher', title: 'Coursed setts of varied length with domed faces', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, LS, 1), hs = [14, 14, 14, 14, 14, 14, 14, 14, 14, 16];
+    let y = 0; hs.slice(0, 9).forEach((h, r) => { const ws = fit(S, (k, q) => [20, 24, 28, 32][Math.floor(q * 4)], 31 + r * 5); let x = (r * 19) % 24; for (let n = 0; n < ws.length; n++) { const w = ws[n];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 4; if (i < 2 || j >= h - 2) t = 1; else if (j === 2 || i === w - 1) t = 5; else if (i >= w - 5 && j < 5) t = 5; P(im, x + i, y + j, idx(LS, t)); } x += w; } y += h; });
     return im;
   } },
   // 19. a counting-room floor: oak planks 8 high worn pale in the walking lane, boot scuffs along the grain, and a brass inlay line across (a 4 px strip
@@ -58,21 +59,26 @@ export const PART_C = [
     for (let i = 0; i < 20; i++) { P(im, 42 + i, 56, idx(IRN, 3)); P(im, 42 + i, 70, idx(IRN, 1.4)); } 
     return im;
   } },
-  // 22. an iron loading-bay floor: 32 x 32 plates, each with a chequered non-slip pattern (short ribs, one flat, the next upright), a countersunk screw at each corner
-  { k: 'cm_loading_plate', title: 'Chequer-plate loading bay iron', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, IRN, 2.4);
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const pj = j % 32, pi = i % 32; let t = 2.4; if (pi === 0 || pj === 31) t = 0.8; else if (pi === 31 || pj === 0) t = 3.6; P(im, i, j, idx(IRN, t)); }
-    for (let cy = 0; cy < 8; cy++) for (let cx = 0; cx < 8; cx++) { const x = cx * 8, y = cy * 8, horiz = (cx + cy) % 2 === 0; const w = horiz ? 7 : 3, h = horiz ? 3 : 7, ox = horiz ? 0 : 2, oy = horiz ? 2 : 0;
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (((x + ox + i) % 32 === 0) || ((y + oy + j) % 32 === 0)) continue; P(im, x + ox + i, y + oy + j, idx(IRN, j === 0 || i === w - 1 ? 4.4 : j === h - 1 ? 1.4 : 2.8)); } }
-    for (const [px, py] of [[0, 0], [32, 0], [0, 32], [32, 32]]) for (const [dx, dy] of [[3, 3], [26, 3], [3, 26], [26, 26]]) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) P(im, px + dx + i, py + dy + j, idx(IRN, (i === 1 && j === 1) ? 0.6 : (i + j > 2) ? 1.4 : 3.8));
+  // 22. an iron loading-bay floor: 32 x 32 plates, each with four raised bars (20 long, 3 high, a 5 gap) lying one way, the next plate the other: bold and few; the plates bolted at the corners
+  { k: 'cm_loading_plate', title: 'Bolted iron plates with four raised bars each', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, IRN, 2.4);
+    for (let q = 0; q < 16; q++) { const px = (q % 4) * 32, py = Math.floor(q / 4) * 32, horiz = ((q % 4) + Math.floor(q / 4)) % 2 === 0;
+      for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { let t = 2.4 + (hash(q, 1, 22) < 0.3 ? 0.3 : 0); if (i === 0 || j === 31) t = 0.8; else if (i === 31 || j === 0) t = 3.6; P(im, px + i, py + j, idx(IRN, t)); }
+      for (let b = 0; b < 4; b++) { const w = horiz ? 20 : 3, h = horiz ? 3 : 20, ox = horiz ? 6 : 5 + b * 7 + 1, oy = horiz ? 5 + b * 7 + 1 : 6;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(im, px + ox + i, py + oy + j, idx(IRN, j === 0 || i === w - 1 ? 4.6 : j === h - 1 || i === 0 ? 1.4 : 3.2)); }
+      for (const [dx, dy] of [[2, 2], [27, 2], [2, 27], [27, 27]]) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) P(im, px + dx + i, py + dy + j, idx(IRN, (i === 1 && j === 1) ? 0.6 : (i + j > 2) ? 1.4 : 3.8)); }
     return im;
   } },
-  // 23. the weigh-house floor: square 8 px setts in stack bond (a grid, not a bond), and a brass rail let into the floor along row 28: lit top, dark edge, studs
-  { k: 'cm_weigh_sett_rail', title: 'Square setts with a brass rail set in the floor', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, LS, 3), rows = courseRows(S, [8], [8], 0, 4);
-    lay(im, 0, rows, (r, n, x, w, y) => [[4, 4, 4, 4, 5, 4][Math.floor(hash(r, n, 33) * 6)], { J: 0.8 }]);
-    for (let i = 0; i < S; i++) { P(im, i, 27, idx(LS, 0)); P(im, i, 28, idx(BRZ, 5)); P(im, i, 29, idx(BRZ, 3.6)); P(im, i, 30, idx(BRZ, 2.4)); P(im, i, 31, idx(LS, 0)); }
-    for (let k = 0; k < 4; k++) { for (let i = 0; i < 4; i++) { P(im, k * 16 + 6 + i, 28, idx(BRZ, 6)); P(im, k * 16 + 6 + i, 29, idx(BRZ, 4.4)); } }
+  // 23. the weigh-house floor: big flags 32 wide and 20 high, a brass rail let into the floor along row 36 with studs every 16, and a 40 x 24 iron weighbridge plate let in below it
+  //     (two bolts at each end, a pale wear line) once to a tile
+  { k: 'cm_weigh_sett_rail', title: 'Weigh-house flags with a brass rail and an iron plate', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, LS, 4), rows = courseRows(S, [20, 20, 16, 20, 20, 16, 20], [32, 32, 32, 32], (r) => (r * 16) % 32, 8);
+    lay(im, 0, rows, (r, n, x, w, y) => [4, {}]);
+    for (let i = 0; i < S; i++) { P(im, i, 40, idx(LS, 0)); P(im, i, 41, idx(BRZ, 4.4)); P(im, i, 42, idx(BRZ, 3.4)); P(im, i, 43, idx(BRZ, 2)); P(im, i, 44, idx(LS, 0)); }
+    for (let k = 0; k < 8; k++) { for (let i = 0; i < 4; i++) { P(im, k * 16 + 6 + i, 41, idx(BRZ, 5.6)); P(im, k * 16 + 6 + i, 42, idx(BRZ, 4)); } }
+    for (let j = 0; j < 24; j++) for (let i = 0; i < 40; i++) { const x = 44 + i, y = 60 + j; let t = 2.6; if (i === 0 || j === 23) t = 0.8; else if (i === 39 || j === 0) t = 4; else if (j === 1 || i === 38) t = 3.6; P(im, x, y, idx(IRN, t)); }
+    for (const [bx, by] of [[48, 64], [76, 64], [48, 76], [76, 76]]) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) P(im, bx + i, by + j, idx(IRN, (i === 0 || j === 3) ? 1.2 : 4.8));
+    for (let i = 8; i < 32; i++) P(im, 44 + i, 71, idx(IRN, 3.6));
     return im;
   } },
   // 24. a guildhall floor: dark oak planks 12 high, a woven floorcloth runner (undyed linen woven in 6 px bands, an indigo border at each edge) laid across, and
