@@ -29,13 +29,13 @@ export function partC() {
     for (let y = 3; y < 12; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(BZ, 1.4 + (y === 3 ? 0.6 : 0)));
     T((x0, role, t) => { const pal = t % 3 === 1 ? [SL, 1.2] : [GN, 2.4]; ball(img, x0 + 7, 7, 4, (l, d) => (d > 0.8 ? idx(pal[0], pal[1] - 1.4 + (l > 0.2 ? 1 : 0)) : d < 0.3 ? idx(pal[0], pal[1] - 1) : idx(pal[0], pal[1] + (l > 0.3 ? 1 : l < -0.4 ? -0.6 : 0)))); img.px(x0 + 9, 5, idx(pal[0], pal[1] + 2)); bolt(img, x0 + 14, 5, BZ, 4.4); });
   }));
-  // 25. a desk plank on iron knee brackets: a drawer-front apron under the top, brass pulls, a pigeonhole shelf low under it
-  K.push(mk('wall_bracket_desk', 'Desk plank on iron knee brackets', 26, OL, (img, n, W, T) => {
-    slab(img, n, [4.2, 3.8, 3, 1.6], WD, (x, y) => (x % 16 === 15 && y < 3 ? -1 : 0));
-    fillR(img, 0, W, 4, [3, 2.8, 2.6, 2.6, 2.4, 2.4, 1.8, 1], WD);
-    T((x0, role, t) => { rc(img, x0 + 2, 5, 12, 6, (i, j) => idx(WD, j === 0 ? 1.4 : j === 5 ? 1 : i === 0 ? 2 : i === 11 ? 4 : 3.2)); rc(img, x0 + 6, 7, 4, 1, BZ[4]); img.px(x0 + 5, 7, BZ[2]); img.px(x0 + 10, 7, BZ[2]); });
-    T((x0, role) => { const knee = (ax, dir) => { dline(img, ax, 12, ax, 25, () => IR[3]); dline(img, ax + dir, 12, ax + dir, 25, () => IR[2]); for (let j = 0; j < 11; j++) { img.px(ax + dir * (1 + j), 13 + j, IR[2]); img.px(ax + dir * (2 + j), 13 + j, IR[3]); } bolt(img, ax - 1 + (dir > 0 ? 0 : 1), 13, IR, 4.4); };
-      if (role === 'w' || role === 's') knee(x0 + 2, 1); if (role === 'e' || role === 's') knee(x0 + 13, -1); if (role === 'c') knee(x0 + 4, 1); });
+  // 25. a sheet-iron tray carried on vertical pipes: bronze collars under the tray, a pipe at each end with a foot flange, a cross-pipe between them
+  K.push(mk('pipe_tray_ledge', 'Iron tray carried on pipe legs', 26, OL, (img, n, W, T) => {
+    fillR(img, 0, W, 0, [4, 3.4, 2.6, 1.6], IR); for (let x = 0; x < W; x++) if (x % 16 === 15) { img.px(x, 1, IR[1]); }
+    T((x0, role, t) => { bolt(img, x0 + 4, 1, IR, 4.4); bolt(img, x0 + 11, 1, IR, 4.4);
+      const pipe = (px) => { cylV(img, px, 4, 4, 20, IR, 3); rc(img, px - 1, 4, 6, 3, (i, j) => idx(BZ, j === 0 ? 5 : j === 2 ? 1.6 : 3.6 + (i > 3 ? 0.8 : 0))); rc(img, px - 1, 23, 6, 3, (i, j) => idx(IR, j === 0 ? 4 : 1.8)); bolt(img, px, 24, IR, 4.8); };
+      if (role === 'w' || role === 's') pipe(x0 + 1); if (role === 'e' || role === 's') pipe(x0 + 11); if (role === 'c') pipe(x0 + 6); });
+    T((x0, role) => { if (n > 1) { cylH(img, role === 'w' ? x0 + 5 : x0, role === 'e' ? x0 + 11 : x0 + 16, 13, 3, BZ, 3, false); } });
   }));
   // 26. the rim of a great iron cauldron: a rolled lip, riveted staves, the belly sooted black below, stubby feet at the ends
   K.push(mk('cauldron_rim', 'Rim and belly of an iron cauldron', 30, OL, (img, n, W, T) => {

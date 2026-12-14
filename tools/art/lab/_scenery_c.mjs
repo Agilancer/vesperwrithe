@@ -20,11 +20,14 @@ function pipeRiser() { const img = new Img(30, 52); block(img, 2, 48, 26, 4, IR,
 function crucibleTrio() { const img = new Img(40, 32); block(img, 2, 22, 36, 9, E.earth, 3, { hi: 1 }); brick(img, 2, 23, 35, 8, 8, E.earth, 3); for (const [x, h, w] of [[10, 16, 5], [20, 20, 6], [30, 14, 5]]) { const sh = new Shape(40, 32); sh.poly([[x - w, 22 - h], [x + w, 22 - h], [x + w - 2, 22], [x - w + 2, 22]], 1); render(img, sh, { 1: cy(E.hall, 3, { hi: 1 }) }); img.hline(x - w, x + w - 1, 22 - h, E.hall[5]); img.hline(x - w + 1, x + w - 2, 23 - h, E.deep[1]); img.hline(x - w + 1, x + w - 2, 24 - h, E.deep[2]); }
   img.hline(7, 12, 14, E.hall[1]); img.hline(26, 33, 18, E.hall[1]); img.px(21, 6, E.deep[3]); return done(img); }
 // iron brazier of live coals on three legs; flame patch
-function brazier() { const img = new Img(36, 38), sh = new Shape(36, 38);
-  sh.poly([[3, 14], [33, 14], [28, 24], [8, 24]], 1); for (const [a, b, c] of [[9, 24, 5], [26, 24, 31], [17, 24, 19]]) sh.poly([[a, 24], [a + 3, 24], [c + 3, 37], [c, 37]], 2); render(img, sh, { 1: cy(IR, 3, { hi: 1 }), 2: cy(IR, 2) });
-  img.hline(3, 32, 14, IR[5]); band(img, 4, 31, 18, 2, IR); for (let x = 5; x < 32; x += 3) img.px(x, 16, IR[1]);
-  for (let x = 5; x < 31; x++) { const k = hash(x, 3, 8); img.px(x, 13, E.flame[k > 0.6 ? 2 : k > 0.3 ? 1 : 0]); img.px(x, 12, hash(x, 5, 3) > 0.55 ? E.flame[1] : E.earth[2]); } for (const x of [10, 17, 24]) { img.px(x, 12, E.flame[2]); img.px(x + 1, 12, E.flame[3]); }
-  return { img: done(img), flames: [[17, 8]] }; }
+function brazier() { const img = new Img(40, 46), sh = new Shape(40, 46);
+  sh.rect(3, 38, 30, 7, 1); sh.poly([[5, 14], [31, 14], [34, 22], [34, 38], [2, 38], [2, 22]], 2); sh.rect(26, 0, 8, 16, 3);
+  render(img, sh, { 1: bx(E.earth, 3, { hi: 1 }), 2: cy(E.hall, 3, { hi: 1 }), 3: cy(IR, 3, { hi: 1 }) });
+  brick(img, 3, 39, 29, 6, 6, E.earth, 3); img.hline(5, 30, 14, E.hall[5]); for (const y of [20, 33]) img.hline(3, 33, y, E.hall[1]); band(img, 25, 35, 12, 3, IR); band(img, 25, 35, 4, 2, IR); img.px(30, 0, IR[5]);
+  // the iron door with a latch and a glowing draught slit; an ash drawer under
+  block(img, 8, 22, 18, 14, IR, 3, { hi: 1 }); img.rect(11, 25, 12, 2, E.flame[1]); img.hline(12, 21, 25, E.flame[3]); img.px(17, 26, E.flame[4]); img.rect(23, 28, 2, 4, IR[5]); for (const [x, y] of [[9, 23], [23, 23], [9, 34]]) { img.px(x, y, IR[5]); }
+  for (let x = 10; x < 25; x++) img.px(x, 34, E.earth[2]); img.rect(11, 18, 8, 2, E.deep[1]);
+  return { img: done(img), flames: [[17, 22]] }; }
 // two-trestle plank bench with glass and a mortar
 function workTrestle() { const img = new Img(60, 40); for (const x of [4, 50]) { rod(img, x, 14, x - 3, 39, OAK, 3, 3); rod(img, x + 5, 14, x + 8, 39, OAK, 3, 3); img.hline(x - 1, x + 7, 28, OAK[3]); } top(img, 0, 11, 60, 4, OAK, 4); img.hline(1, 58, 11, OAK[5]); img.hline(3, 56, 16, OAK[1]);
   vessel(img, 10, flaskPts(10, 5, 2, 1), 'green', 7, { hl: false }); cork(img, 10, 0, 1.5, 2); vessel(img, 20, bottlePts(11, 10, 3, 1, 4), 'amber', 5, { hl: false }); cork(img, 20, 0, 1.5, 2);
@@ -48,7 +51,7 @@ export const ITEMS = [
   { k: 'sand_bath', title: 'Iron pan of hot sand on a brick stand with a thermometer', at: 'floor', paint: sandBath },
   { k: 'pipe_riser', title: 'Copper riser pipe with flanges, valve wheel and a plate', at: 'floor', paint: pipeRiser },
   { k: 'crucible_trio', title: 'Three clay crucibles on a firebrick block', at: 'floor', paint: crucibleTrio },
-  { k: 'brazier_coals', title: 'Iron brazier of live coals on three legs', at: 'floor', paint: brazier },
+  { k: 'brazier_coals', title: 'Squat clay muffle stove with an iron door, draught slit and flue pipe', at: 'floor', paint: brazier },
   { k: 'work_trestle', title: 'Plank bench on trestles with a flask, a bottle and a mortar', at: 'floor', paint: workTrestle },
   { k: 'crock_row', title: 'Three wax-sealed stoneware crocks', at: 'floor', paint: crockRow },
   { k: 'mop_bucket', title: 'Hooped pail with a mop standing in it', at: 'floor', paint: mopBucket },

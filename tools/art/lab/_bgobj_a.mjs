@@ -81,8 +81,8 @@ export function retortTrio() { return mk(224, (T, cx) => { const FL = 220, cols 
     // the bulb in a ring clamp, the neck leaving at the top right, arching down into a receiver on the plank
     vessel(T, bx, by - r, Pf.round(r), { R, b, LR, lb, fill: Math.round(r * 1.1) }); for (let q = 0; q < 3; q++) T.ellipse(bx - 8 + q * 7, by + 6 - q * 5, 2, 2, (x, y, u, v) => at(LR, lb + 1.6 - (u * 0.5 - v * 0.6 < 0 ? 1 : 0)));
     for (const sx of [-1, 1]) { T.rect(bx + sx * (r - 1) - 1, FL - 108, 3, 5, at(Ir, 3.4)); } fillRect(T, bx - r - 3, FL - 111, bx + r + 4, FL - 107, (x, y) => at(Ir, y === FL - 111 ? 5 : 2.6));
-    const nx = bx + 15, ny = by - 20; tube(T, [[nx, ny], [nx + 14, ny - 22], [nx + 34, ny - 24], [nx + 52, ny - 8], [bx + 58, FL - 72]], 7, R, b + 0.3); T.px(nx + 14, ny - 28, at(R, b + 2.4));
-    vessel(T, bx + 58, FL - 70, Pf.flask(11, 3, 12), { R, b, LR, lb, fill: 14 + i * 3 }); cork(T, bx + 58, FL - 71, 2, 1); T.rect(bx + 52, FL - 56 + 0, 13, 0, at(Ir, 2)); }); }); }
+    const nx = bx + 15, ny = by - 20; tube(T, [[nx, ny], [nx + 14, ny - 22], [nx + 34, ny - 24], [nx + 52, ny - 8], [bx + 58, FL - 94]], 7, R, b + 0.3); T.px(nx + 14, ny - 28, at(R, b + 2.4));
+    vessel(T, bx + 58, FL - 91, Pf.flask(11, 3, 12), { R, b, LR, lb, fill: 14 + i * 3 }); cork(T, bx + 58, FL - 92, 2, 1); T.rect(bx + 52, FL - 56 + 0, 13, 0, at(Ir, 2)); }); }); }
 
 // 4 ------------------------------------------------------------------------------------------------------------------------------------
 export function paddleVat() { return mk(240, (T, cx) => { const FL = 236, vw = 160, vh = 104, y0 = FL - 12 - vh;

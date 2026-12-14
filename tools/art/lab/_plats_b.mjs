@@ -26,12 +26,12 @@ export function partB() {
     T((x0, role, t) => { for (const dx of [2, 10]) { rc(img, x0 + dx, 9, 4, 6, (i, j) => idx(WD, j === 0 ? 1 : i === 0 ? 2 : i === 3 ? 4 : 3)); } bolt(img, x0 + 8, 1, ST, 3.4); img.px(x0 + 4, 5, ST[5]); img.px(x0 + 12, 4, ST[5]); });
     for (let x = 2; x < W - 4; x++) if (hash(x >> 3, 2, 3) < 0.3) img.px(x, 6, BN[0]);
   }));
-  // 14. an oven shelf: a firebrick course on top, then brick with a baker's arch to the mouth of each oven, soot over every arch
-  K.push(mk('brick_oven_shelf', 'Oven shelf of firebrick with arched mouths', 32, OL, (img, n, W, T) => {
-    slab(img, n, [2.8, 2.4, 1.8, 1], GM, (x, y) => (x % 16 === 15 && y > 0 ? -1 : 0));
-    for (let y = 4; y < 32; y++) for (let x = 0; x < W; x++) { const c = ((y - 4) / 7) | 0, off = (c % 2) * 8, jx = (x + off) % 16 === 0, jy = (y - 4) % 7 === 0; img.px(x, y, jx || jy ? DT[1] : idx(GM, 1.6 + hash((x + off) >> 4, c, 5) * 0.8 - (y > 26 ? 0.8 : 0))); }
-    T((x0) => { for (let y = 12; y < 30; y++) { const r = Math.max(0, 5.4 - (y < 17 ? 5.4 - Math.hypot(0, y - 17) * 0 : 0)); for (let x = 0; x < 11; x++) { const cx = x - 5, top = 13 + (Math.abs(cx) > 2 ? (Math.abs(cx) - 2) * 1.6 : 0); if (y >= top) img.px(x0 + 3 + x, y, y < top + 1.5 ? IR[3] : idx(DP, 0.5 + (y > 26 ? 0.8 : 0))); } }
-      rc(img, x0 + 3, 30, 11, 2, IR[2]); img.px(x0 + 8, 12, IR[5]); });
+  // 14. a firebrick oven shelf: the same buff brick right to the top, a flat iron lintel bar over each square oven mouth, an iron peg row, soot running up the face from every mouth
+  K.push(mk('brick_oven_shelf', 'Firebrick oven shelf, iron lintels, soot', 32, OL, (img, n, W, T) => {
+    for (let y = 0; y < 32; y++) for (let x = 0; x < W; x++) { const c = (y / 7) | 0, off = (c % 2) * 8, jx = (x + off) % 16 === 0, jy = y % 7 === 0 && y > 0; img.px(x, y, y === 0 ? idx(GM, 2.6) : jx || jy ? DT[1] : idx(GM, 1.5 + hash((x + off) >> 4, c, 5) * 0.8 - (y > 26 ? 0.8 : 0) + (y === 1 ? 0.6 : 0))); }
+    T((x0, role, t) => { for (let y = 3; y < 15; y++) { const w = 3 + ((y * 5 + t * 3) % 3 === 0 ? 1 : 0); for (let i = 0; i < w; i++) img.px(x0 + 7 + i - (t % 2), y, idx(DP, 1 + (y > 9 ? 0.4 : 0))); } // soot rising from the mouth
+      rc(img, x0 + 2, 15, 12, 2, (i, j) => idx(IR, j === 0 ? 4.4 : 2)); rc(img, x0 + 2, 17, 2, 2, IR[3]); rc(img, x0 + 12, 17, 2, 2, IR[3]);
+      rc(img, x0 + 4, 17, 8, 12, (i, j) => idx(DP, j < 3 ? 0 : 0.8 + (j > 9 ? 0.6 : 0))); rc(img, x0 + 3, 29, 10, 2, IR[2]); for (const px of [2, 13]) { img.px(x0 + px, 8, IR[5]); img.px(x0 + px, 9, IR[2]); } });
   }));
   // 15. a plank over bellows: a pair of hand bellows lying under it, boards and a leather gusset, an iron nozzle at the east
   K.push(mk('bellows_plank', 'Plank over lying bellows', 24, OL, (img, n, W, T) => {
@@ -66,19 +66,17 @@ export function partB() {
       for (let j = 0; j < len; j++) { const w = 1 + Math.min(5, Math.floor(j * 0.5)) - (j > len - 4 ? Math.floor((j - (len - 4)) * 1.2) : 0); for (let i = 0; i < Math.max(1, w); i++) { const px = cx - (w >> 1) + i; img.px(px, 8 + j, idx(R, b + (i >= w - 1 ? 1 : i === 0 ? -0.8 : 0) + (hash(px, j, t + k) < 0.2 ? -0.6 : 0) - (j > len - 5 ? 0.6 : 0))); } } } });
     T((x0, role) => { if (role === 'w' || role === 's') rc(img, x0, 1, 2, 29, (i) => WD[2 + i * 1.5]); if (role === 'e' || role === 's') rc(img, x0 + 14, 1, 2, 29, (i) => WD[3 + i]); });
   }));
-  // 19. an iron stair landing: a flanged plate, riveted, a channel under it and knee braces to the wall
-  K.push(mk('iron_landing', 'Iron landing plate with knee braces', 22, OL, (img, n, W, T) => {
-    fillR(img, 0, W, 0, [4.4, 3.6, 3, 2.6], IR); for (let x = 0; x < W; x++) img.px(x, 4, IR[1]); fillR(img, 0, W, 5, [3, 2.6, 2.2, 1.6, 0.8], IR);
-    T((x0, role) => { bolt(img, x0 + 3, 1, IR, 3.8); bolt(img, x0 + 11, 1, IR, 3.8); for (let x = 2; x < 14; x += 4) img.px(x0 + x, 6, IR[4]); });
-    T((x0, role) => { if (role === 'w' || role === 's' || role === 'c') { dline(img, x0 + 3, 10, x0 + 3, 21, (f) => IR[2]); dline(img, x0 + 4, 10, x0 + 4, 21, (f) => IR[4]); for (let j = 0; j < 10; j++) { img.px(x0 + 4 + j, 10 + j, IR[2]); img.px(x0 + 5 + j, 10 + j, IR[3]); } }
-      if (role === 'e' || role === 's') { dline(img, x0 + 12, 10, x0 + 12, 21, (f) => IR[2]); dline(img, x0 + 11, 10, x0 + 11, 21, (f) => IR[4]); for (let j = 0; j < 10; j++) { img.px(x0 + 11 - j, 10 + j, IR[2]); img.px(x0 + 10 - j, 10 + j, IR[3]); } } });
+  // 19. a riveted copper plate with a rolled flange: a bright lip, a bolted flange band, the plate below stiffened with a half-round rib, verdigris at the bolts
+  K.push(mk('copper_flange_plate', 'Riveted copper plate with a bolted flange', 17, OL, (img, n, W, T) => {
+    fillR(img, 0, W, 0, [3.2, 2.8, 2.2], CU); fillR(img, 0, W, 3, [3, 1.4], CU); fillR(img, 0, W, 5, [2, 1.8, 1.6, 1.6, 1.6, 1.4, 1.2, 1, 0.8, 0.6], CU); fillR(img, 0, W, 10, [2.6, 1.4], CU);
+    fillR(img, 0, W, 12, [1.8, 1.6, 1.4, 1.2, 0.8], CU);
+    T((x0, role, t) => { for (const x of [2, 7, 12]) bolt(img, x0 + x, 3, CU, 3.8); for (let x = 1; x < 15; x += 7) { img.px(x0 + x + 1, 5, VG[1]); img.px(x0 + x + 1, 6, VG[0]); } bolt(img, x0 + 8, 13, CU, 3.2); for (let x = 0; x < 16; x++) img.px(x0 + x, 10, idx(CU, 2.8 - (x > 12 ? 0 : 0))); if (t % 2) { img.px(x0 + 4, 14, VG[1]); img.px(x0 + 4, 15, VG[2]); } });
   }));
-  // 20. a rail of retort clamps: a round iron rail, a bosshead and clamp on a rod over each tile, holding an empty flask of green glass
-  K.push(mk('clamp_rail', 'Rail of retort clamps holding flasks', 28, OL, (img, n, W, T) => {
-    cylH(img, 0, W, 0, 4, IR, 3, false); img.d.fill; for (let x = 0; x < W; x++) img.px(x, 0, IR[4.6 | 0]);
-    T((x0, role, t) => { rc(img, x0 + 6, 4, 4, 4, (i, j) => idx(BZ, j === 0 ? 5 : i === 3 ? 5 : i === 0 ? 2 : 3.6)); bolt(img, x0 + 7, 5, BZ, 6); rc(img, x0 + 7, 8, 2, 4, (i) => IR[3 + i]);
-      rc(img, x0 + 4, 11, 8, 2, (i, j) => idx(BZ, j === 0 ? 5 : 2.6)); const R = GN;
-      rc(img, x0 + 7, 13, 2, 3, (i) => idx(R, 2 + i)); ball(img, x0 + 8 - 1, 22, 5, (l, d) => (d > 0.84 ? idx(R, 1.4 + (l > 0 ? 1.4 : 0)) : idx(R, 0.4 + (l > 0.5 ? 1.4 : 0) + (d < 0.4 ? -0.4 : 0)))); img.px(x0 + 9, 19, R[5]); img.px(x0 + 10, 20, R[4]); });
+  // 20. a rail of retort clamps: a round iron rail, a small bosshead and clamp over each tile holding a little empty flask of green glass (all under 14 px)
+  K.push(mk('clamp_rail', 'Rail of retort clamps holding flasks', 13, OL, (img, n, W, T) => {
+    cylH(img, 0, W, 0, 4, IR, 3, false); for (let x = 0; x < W; x++) img.px(x, 0, IR[4]);
+    T((x0, role, t) => { rc(img, x0 + 6, 4, 4, 2, (i, j) => idx(BZ, j === 0 ? 5 : i === 3 ? 5 : 3.2)); rc(img, x0 + 5, 6, 6, 1, BZ[4]); rc(img, x0 + 7, 7, 2, 1, GN[3]);
+      ball(img, x0 + 7, 10, 2, (l, d) => (d > 0.7 ? idx(GN, 1.4 + (l > 0 ? 1.4 : 0)) : idx(GN, 0.6 + (l > 0.4 ? 1 : 0)))); img.px(x0 + 9, 9, GN[5]); });
   }));
   return K;
 }

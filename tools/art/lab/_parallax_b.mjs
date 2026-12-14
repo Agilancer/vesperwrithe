@@ -17,13 +17,13 @@ function specimen(T, cx, y0, kind) { // inside a jar whose liquor spans about cx
 export function specimenCellar() { const H = 224, FL = 214, T = new Tx(H);
   sootBrick(T, 0, 0, W, H, 2.2, { seed: 21 }); T.map(0, 0, W, 26, (c) => lit(c, -1));
   const liq = [[GA, 2.1], [Gn, 2.7], [Ic, 2.2], [GA, 1.9], [Gn, 2.3], [Ic, 2.6], [GA, 2.2], [Gn, 2.9]];
-  for (let k = 0; k < 8; k++) { const cx = 32 + k * 64, hw = 25, arch = roundArch(cx, 70, hw), y1 = 176;
+  for (let k = 0; k < 8; k++) { const cx = 32 + k * 64, hw = [25, 21, 25, 19, 25, 22, 24, 19][k], ys = [70, 62, 76, 66, 70, 58, 74, 64][k], jh = [56, 46, 58, 42, 56, 50, 60, 40][k], arch = roundArch(cx, ys, hw), y1 = 176;
     // the niche: a round-headed hole with a stone surround and a slab shelf
-    for (let y = 36; y < y1 + 6; y++) for (let x = cx - hw - 5; x < cx + hw + 5; x++) { const out = y < 70 ? roundArch(cx, 70, hw + 5)(x, y) : Math.abs(x + 0.5 - cx) < hw + 5; if (!out) continue; const inn = y < 70 ? arch(x, y) : Math.abs(x + 0.5 - cx) < hw; if (inn) T.px(x, y, at(Dp, 0.7 + (x > cx + hw - 4 ? 0.6 : 0) + (x < cx - hw + 3 ? -0.4 : 0))); else T.px(x, y, at(St, 2.5 + (y < 70 && !roundArch(cx, 70, hw + 5)(x, y - 1) ? 1.5 : 0) + (x > cx + hw ? 0.8 : x < cx - hw - 2 ? -0.5 : 0))); }
+    for (let y = 36; y < y1 + 6; y++) for (let x = cx - hw - 5; x < cx + hw + 5; x++) { const out = y < ys ? roundArch(cx, ys, hw + 5)(x, y) : Math.abs(x + 0.5 - cx) < hw + 5; if (!out) continue; const inn = y < ys ? arch(x, y) : Math.abs(x + 0.5 - cx) < hw; if (inn) T.px(x, y, at(Dp, 0.7 + (x > cx + hw - 4 ? 0.6 : 0) + (x < cx - hw + 3 ? -0.4 : 0))); else T.px(x, y, at(St, 2.5 + (y < ys && !roundArch(cx, ys, hw + 5)(x, y - 1) ? 1.5 : 0) + (x > cx + hw ? 0.8 : x < cx - hw - 2 ? -0.5 : 0))); }
     slab(T, cx - hw - 6, cx + hw + 6, y1, 6, St, 3); for (const sx of [cx - hw - 2, cx + hw - 6]) corbel(T, sx, y1 + 6, 8);
     // the jar: lead-capped, liquor to the shoulder, the specimen floating in it; a tag on a cord
-    const L = liq[k], [gR, gb] = [GB, 3], pf = Pf.jar(13, 56, 8, 3), jy = y1 - pf.length;
-    vessel(T, cx, jy, pf, { R: k % 2 ? Gn : GB, b: k % 2 ? 2.6 : 3, LR: L[0], lb: L[1], fill: 50 }); specimen(T, cx, jy + 12, k % 5);
+    const L = liq[k], [gR, gb] = [GB, 3], pf = Pf.jar(k % 2 ? 11 : 13, jh, 8, 3), jy = y1 - pf.length;
+    vessel(T, cx, jy, pf, { R: k % 2 ? Gn : GB, b: k % 2 ? 2.6 : 3, LR: L[0], lb: L[1], fill: jh - 6 }); specimen(T, cx, jy + 12, k % 5);
     T.rect(cx - 9, jy - 2, 19, 3, at(Ir, 3)); T.rect(cx - 9, jy - 2, 19, 1, at(Ir, 4.6)); T.rect(cx - 9, jy + 1, 19, 1, at(Ir, 1)); T.rect(cx - 5, jy - 4, 11, 2, at(Ir, 3.4));
     for (let j = 0; j < 14; j++) T.px(cx + 9 + (j > 8 ? 1 : 0), jy + j, at(Wd, 3)); T.rect(cx + 8, jy + 14, 6, 7, at(Cu, 3.2)); T.rect(cx + 8, jy + 14, 6, 1, at(Cu, 4.8)); glyph(T, cx + 8, jy + 15, k * 3 + 1, at(Cu, 0.6));
     pool(T, cx + 6, y1 - 20, 34, 40, 2); }

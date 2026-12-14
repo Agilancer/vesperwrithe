@@ -21,9 +21,13 @@ function basinStand() { const img = new Img(36, 46); for (const [x, c] of [[6, 2
 function weightsBox() { const img = new Img(34, 20); block(img, 1, 8, 32, 11, OAK, 3, { hi: 1 }); img.rect(2, 11, 30, 6, E.deep[1]); for (let k = 0; k < 7; k++) { const h = 5 - (k >> 1) + (k > 4 ? 1 : 0), x = 4 + k * 4; img.rect(x, 17 - h, 3, h, CU[k % 2 ? 4 : 3]); img.hline(x, x + 2, 17 - h, CU[6]); img.px(x + 1, 16 - h, CU[5]); }
   block(img, 0, 7, 34, 2, OAK, 4, { hi: 1 }); band(img, 14, 20, 18, 1, CU); img.rect(26, 1, 6, 5, OAK[3]); img.hline(26, 31, 1, OAK[5]); return done(img); }
 // standing hourglass in a turned frame
-function hourglassStand() { const img = new Img(26, 52); postV(img, 3, 6, 3, 40, OAK, 3); postV(img, 20, 6, 3, 40, OAK, 3); block(img, 2, 2, 22, 5, OAK, 4, { hi: 1 }); block(img, 1, 45, 24, 5, OAK, 3, { hi: 1 }); const sh = new Shape(26, 52); sh.turn(13, [[8, 8], [14, 7], [24, 1.5], [28, 1.5], [38, 7], [44, 8]], 1); render(img, sh, { 1: { R: E.glass, b: 1, mode: 'cyl', hi: 1 } });
-  for (let y = 14; y < 24; y++) for (let x = 8; x < 18; x++) if (sh.get(x, y) === 1 && y > 17) img.px(x, y, E.wax[(x - 13) > 1 ? 2 : 1]); heapFill(img, sh); for (let y = 28; y < 44; y++) img.px(13, y, y < 31 ? E.wax[1] : E.glass[1]); return done(img); }
-function heapFill(img, sh) { for (let y = 36; y < 44; y++) for (let x = 5; x < 22; x++) if (sh.get(x, y) === 1 && y > 44 - (9 - Math.abs(x - 13) * 0.0) - Math.abs(x - 13) * 0.5 + 0) img.px(x, y, E.wax[(x - 13) > 1 ? 2 : x < 10 ? 0 : 1]); }
+function hourglassStand() { const img = new Img(34, 54); postV(img, 5, 6, 4, 44, CU, 3); block(img, 1, 48, 14, 5, CU, 3, { hi: 1 }); block(img, 3, 2, 8, 5, CU, 4, { hi: 1 }); img.px(7, 1, CU[6]);
+  // pivot arm: a brass bar from the post to the frame, with a pin
+  rod(img, 9, 26, 20, 26, CU, 4, 3); img.rect(5, 24, 6, 5, CU[5]); img.px(6, 25, CU[6]); img.px(9, 27, CU[1]);
+  // frame: two brass discs and three rods round a pair of glass bulbs
+  block(img, 12, 8, 17, 3, CU, 4, { hi: 1 }); block(img, 12, 43, 17, 3, CU, 4, { hi: 1 }); for (const x of [13, 27]) postV(img, x, 11, 2, 32, CU, 3); const sh = new Shape(34, 54); sh.turn(20, [[11, 6], [16, 5.5], [25, 1], [29, 1], [38, 5.5], [43, 6]], 1); render(img, sh, { 1: { R: E.glass, b: 1, mode: 'cyl', hi: 1 } });
+  for (let y = 36; y < 43; y++) for (let x = 14; x < 27; x++) if (sh.get(x, y) === 1) img.px(x, y, E.wax[x > 21 ? 1 : 0]); for (let y = 27; y < 36; y++) img.px(20, y, E.wax[1]); img.px(20, 35, E.wax[2]); for (let y = 12; y < 16; y++) for (let x = 14; x < 27; x++) if (sh.get(x, y) === 1 && y > 13) img.px(x, y, E.glass[1]);
+  for (let x = 16; x < 25; x++) if (sh.get(x, 15) === 1) img.px(x, 15, E.wax[0]); return done(img); }
 // a wicker basket of coke
 function cokeBasket() { const img = new Img(34, 28); heap(img, 16, 12, 13, 8, E.stone, 1, { chunk: 1, seed: 4 }); const sh = new Shape(34, 28); sh.poly([[2, 10], [31, 10], [29, 27], [5, 27]], 1); render(img, sh, { 1: cy(E.gold, 1, { hi: 1 }) });
   for (let y = 12; y < 27; y += 3) img.hline(4, 29, y, E.gold[0]); for (let x = 6; x < 29; x += 5) img.vline(x, 11, 26, E.gold[2]); img.hline(2, 31, 10, E.gold[2]); img.hline(2, 31, 11, E.gold[1]); for (const [x, y] of [[9, 7], [18, 5], [24, 8]]) img.px(x, y, E.stone[5]); return done(img); }
@@ -43,7 +47,7 @@ export const ITEMS = [
   { k: 'water_butt', title: 'Copper-hooped water butt with a hung dipper', at: 'floor', paint: waterButt },
   { k: 'basin_stand', title: 'Copper wash basin on iron legs with a spout and soap', at: 'floor', paint: basinStand },
   { k: 'weights_box', title: 'Open box of graded brass weights', at: 'floor', paint: weightsBox },
-  { k: 'hourglass_stand', title: 'Tall hourglass in a turned oak frame', at: 'floor', paint: hourglassStand },
+  { k: 'hourglass_stand', title: 'Brass-framed sandglass on a pivoting arm and a brass post', at: 'floor', paint: hourglassStand },
   { k: 'coke_basket', title: 'Wicker basket of coke for the furnaces', at: 'floor', paint: cokeBasket },
   { k: 'firebrick_pile', title: 'Ragged pile of buff firebricks', at: 'floor', paint: firebrickStack },
   { k: 'lead_pigs', title: 'Stack of stamped lead ingots', at: 'floor', paint: leadIngots },

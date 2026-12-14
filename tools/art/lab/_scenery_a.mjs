@@ -27,7 +27,7 @@ function tongsRack() { const img = new Img(34, 46); postV(img, 2, 4, 3, 41, OAK,
 function ashPile() { const img = new Img(40, 14); heap(img, 20, 13, 18, 11, E.stone, 2, { chunk: 1, seed: 7 }); heap(img, 25, 12, 8, 6, E.hall, 1, { chunk: 1, seed: 2 });
   for (const [x, y] of [[8, 11], [30, 10], [14, 9]]) { img.rect(x, y, 3, 2, E.deep[2]); img.px(x + 2, y, E.deep[4]); } return done(img); }
 // heap of broken green and blue glass sherds, edges catching light
-function glassHeap() { const img = new Img(36, 18); heap(img, 18, 17, 16, 11, E.glass, 1, { chunk: 1, seed: 11 });
+function glassHeap() { const img = new Img(36, 20); heap(img, 18, 19, 17, 8, E.deep, 1, { chunk: 1, seed: 3 }); heap(img, 18, 16, 15, 11, E.glass, 1, { chunk: 1, seed: 11 }); for (let x = 5; x < 31; x += 4) img.hline(x, x + 1, 17, E.deep[0]);
   for (const [x, y, w] of [[8, 14, 5], [15, 9, 4], [22, 12, 6], [28, 15, 4], [12, 6, 3]]) { img.hline(x, x + w - 1, y, E.glass[4]); img.px(x + w - 1, y + 1, E.glass[3]); img.px(x, y + 1, E.glass[1]); }
   for (const [x, y] of [[10, 12], [24, 10], [19, 15]]) { img.px(x, y, E.verdigris[2]); img.px(x + 1, y, E.verdigris[1]); } return done(img); }
 // wooden bottle crate, straw sticking out and glass necks with corks

@@ -12,9 +12,15 @@ function pipeElbow() { const img = new Img(34, 44); block(img, 0, 2, 5, 14, CU, 
 // round pressure gauge on a short pipe, needle in the red, a brass nut
 function gaugeWall() { const img = new Img(26, 36); block(img, 9, 20, 8, 16, CU, 3, { hi: 1 }); block(img, 7, 32, 12, 4, CU, 4, { hi: 1 }); gauge(img, 13, 11, 10, 0.78, E.wax); block(img, 11, 19, 4, 3, CU, 4); return done(img); }
 // leather apron and gloves hung from a bracket peg
-function apronGloves() { const img = new Img(34, 56); block(img, 12, 1, 11, 3, OAK, 4, { hi: 1 }); img.px(17, 0, OAK[5]); const sh = new Shape(34, 56); sh.poly([[9, 6], [26, 6], [30, 14], [28, 52], [6, 52], [4, 14]], 1); render(img, sh, { 1: cy(HP.leather, 2, { hi: 1 }) });
-  img.hline(9, 26, 6, HP.leather[4]); img.rect(10, 22, 14, 11, HP.leather[1]); img.hline(10, 23, 22, HP.leather[3]); img.vline(23, 23, 32, HP.leather[0]); img.hline(10, 23, 33, HP.leather[3]); for (const x of [8, 9]) img.vline(x, 14, 50, HP.leather[1]); img.vline(26, 10, 49, HP.leather[4]); img.vline(25, 14, 40, HP.leather[3]);
-  rod(img, 14, 5, 12, 14, HP.leather, 1, 1); rod(img, 21, 5, 23, 14, HP.leather, 1, 1); for (const [x, y] of [[13, 36], [20, 38]]) { img.rect(x, y, 5, 8, E.wax[0]); img.hline(x, x + 4, y, E.wax[1]); img.vline(x + 4, y + 1, y + 7, E.wax[1]); img.rect(x + 1, y + 8, 3, 3, E.wax[0]); img.px(x - 1, y + 4, E.wax[0]); img.px(x + 2, y + 5, E.earth[3]); } return done(img); }
+function apronGloves() { const img = new Img(46, 58); const sh = new Shape(46, 58);
+  // apron: a narrow bib, then a broad skirt; neck strap loops over the left peg; waist ties dangle
+  sh.poly([[11, 8], [22, 8], [23, 22], [29, 24], [31, 54], [3, 54], [5, 24], [10, 22]], 1); render(img, sh, { 1: cy(HP.leather, 2, { hi: 1 }) });
+  img.hline(11, 21, 8, HP.leather[4]); img.hline(4, 30, 24, HP.leather[1]); img.hline(5, 29, 25, HP.leather[3]); img.rect(9, 34, 10, 8, HP.leather[1]); img.hline(9, 18, 34, HP.leather[3]); img.vline(18, 35, 41, HP.leather[0]); img.hline(9, 18, 42, HP.leather[3]); img.vline(27, 28, 52, HP.leather[4]); img.vline(5, 26, 52, HP.leather[1]); for (const x of [7, 14, 21]) img.px(x, 52, HP.leather[1]);
+  block(img, 9, 2, 12, 3, OAK, 4, { hi: 1 }); img.px(14, 1, OAK[5]); rod(img, 12, 6, 12, 3, HP.leather, 3, 1); rod(img, 20, 6, 20, 3, HP.leather, 3, 1);
+  for (const [x, y] of [[4, 24], [30, 24]]) { rod(img, x, y, x - 1, y + 8, HP.leather, 3, 1); img.px(x - 1, y + 9, HP.leather[1]); }
+  block(img, 36, 2, 9, 3, OAK, 4, { hi: 1 }); img.px(40, 1, OAK[5]);
+  for (const [x, c] of [[36, 3], [41, 4]]) { img.rect(x, 5, 4, 3, E.wax[1]); img.hline(x, x + 3, 5, E.wax[2]); const g = new Shape(46, 58); g.poly([[x, 8], [x + 4, 8], [x + 4, 20], [x + 5, 24], [x + 4, 28], [x, 28], [x - 1, 18]], 1); render(img, g, { 1: cy(HP.leather, c, { hi: 1 }) }); img.hline(x, x + 3, 8, HP.leather[4]); img.vline(x + 1, 12, 26, HP.leather[1]); }
+  return done(img); }
 // black-painted chalk board: slate in an oak frame with chalked circles, arcs and a glyph row (shapes only)
 function chalkBoard() { const img = new Img(60, 44); block(img, 0, 0, 60, 44, OAK, 3, { hi: 1 }); img.rect(4, 4, 52, 36, E.deep[1]); for (let x = 4; x < 56; x++) img.px(x, 39, E.deep[0]); img.hline(4, 55, 4, E.deep[0]); img.vline(4, 4, 39, E.deep[0]);
   const ch = E.wax[1], cd = E.wax[0]; const circ = (cx, cy0, r, c) => { for (let a = 0; a < 80; a++) { const t = a / 80 * Math.PI * 2; img.px(Math.round(cx + Math.cos(t) * r), Math.round(cy0 + Math.sin(t) * r), c); } };
@@ -41,7 +47,7 @@ export const ITEMS = [
   { k: 'vial_shelf', title: 'Narrow plank shelf of stoppered vials on two corbels', at: 'wall', paint: vialShelf },
   { k: 'pipe_elbow', title: 'Copper pipe elbow from the wall with a clamped, weeping joint', at: 'wall', paint: pipeElbow },
   { k: 'gauge_wall', title: 'Round pressure gauge on a short copper stem', at: 'wall', paint: gaugeWall },
-  { k: 'apron_gloves', title: 'Leather apron and gloves hung from an oak peg', at: 'wall', paint: apronGloves },
+  { k: 'apron_gloves', title: 'Leather apron with bib, neck strap and ties on a peg; gloves hung by their cuffs', at: 'wall', paint: apronGloves },
   { k: 'chalk_board', title: 'Framed slate chalked with circles and glyph rows', at: 'wall', paint: chalkBoard },
   { k: 'drawer_cabinet', title: 'Cabinet of eighteen small drawers with brass pulls and cards', at: 'wall', paint: drawerCabinet },
   { k: 'bracket_lamp', title: 'Iron bracket oil lamp with a glass chimney', at: 'wall', paint: bracketLamp },

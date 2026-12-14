@@ -18,23 +18,28 @@ export const PART_B = [
     const gl = field(8, S, 3, 3); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (gl(x, y) > 0.7 && G(im, x, y) !== DP[0]) lift(im, x, y, 1); // a band of glassy flow across the lumps
     return im;
   } },
-  // 10. sulphur: cold stone furred with a yellow crust that lies in ragged patches along the bedding; the crust is raised, lit on its upper right, with a cluster of needle crystals at its edge
-  { k: 'sulphur_crust', title: 'Stone crusted with sulphur along the bedding', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, ST, 1), F = field(3, S, 7, 4), F2 = field(4, S, 4, 2);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = F2(x, y); P(im, x, y, idx(ST, 1.6 + (f > 0.45 ? 0.7 : f < -0.45 ? -0.7 : 0))); }
-    for (const y0 of [12, 40, 70, 98]) for (let x = 0; x < S; x++) { const w = Math.round(Math.sin(x * 0.1 + y0) * 2); P(im, x, y0 + w, ST[0]); P(im, x, y0 + w + 1, ST[3]); }
-    const h = (x, y) => F(x, y * 2) * 0.6 + 0.12 * F2(x, y) + 0.12; // crust height, patchy and stretched along the bedding
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y); if (v > 0.32) { const up = h(x + 1, y - 1) - v, dn = h(x - 1, y + 1) - v; let t = 1.1 + Math.min(0.6, (v - 0.32) * 1.5) + (up < -0.03 ? 0.7 : 0) + (dn < -0.03 ? -0.8 : 0); if (v < 0.38) t = 0.8; P(im, x, y, idx(SL, t)); } }
-    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) if (h(x, y) > 0.32 && h(x, y + 1) <= 0.32 && hash(x >> 1, y, 5) < 0.5) { P(im, x, y + 1, SL[2]); if (hash(x, y, 6) < 0.5) P(im, x, y + 2, SL[1]); } // needles hanging from the lower edge
+  // 10. sulphur: ashlar blocks of cold stone, the yellow crust gathered only at the joints and along two fissures, needles hanging from its lower edge
+  { k: 'sulphur_crust', title: 'Ashlar with sulphur crust at joints and fissures', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, ST, 1), F2 = field(4, S, 4, 2), F = field(3, S, 6, 5), pts = [];
+    for (let j = 0; j < 4; j++) { const y0 = j * 32; for (let y = 0; y < 32; y++) for (let x = 0; x < S; x++) P(im, x, y0 + y, idx(ST, 1.7 + F2(x, y0 + y) * 0.7 + (y === 0 ? 0.8 : y > 29 ? -0.8 : 0)));
+      for (let x = 0; x < S; x++) { P(im, x, y0 + 31, ST[0]); pts.push([x, y0 + 31 + Math.round(Math.sin(x * 0.1 + j) * 1)]); }
+      for (const xv of [(j * 37) % 64, ((j * 37) % 64) + 64]) for (let y = 0; y < 32; y++) { P(im, xv, y0 + y, ST[0]); P(im, xv + 1, y0 + y, ST[3]); if (y % 2 === 0 || j % 2) pts.push([xv, y0 + y]); } }
+    for (const [sx, sy, dx] of [[20, 0, 0.3], [88, 20, -0.4]]) { let x = sx, y = sy; for (let s = 0; s < 120; s++) { y += 1; x += dx + (hash(s, sx, 3) - 0.5) * 1.2; pts.push([wrap(x, S), wrap(y, S)]); P(im, x, y, ST[0]); } }
+    const grid = new Map(); for (const [x, y] of pts) { const k = ((x >> 3) & 15) + 16 * ((y >> 3) & 15); (grid.get(k) || grid.set(k, []).get(k)).push([x, y]); }
+    const dist = (x, y) => { let m = 99; const gx = x >> 3, gy = y >> 3; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get(((gx + a) & 15) + 16 * ((gy + b) & 15)); if (!l) continue; for (const [px, py] of l) { let dx = Math.abs(x - px), dy = Math.abs(y - py); if (dx > 64) dx = S - dx; if (dy > 64) dy = S - dy; const d = Math.hypot(dx, dy); if (d < m) m = d; } } return m; };
+    const h = (x, y) => 5.5 - dist(x, y) + F(x, y) * 2.2;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y); if (v > 1.2) { const up = h(x + 1, y - 1) - v, dn = h(x - 1, y + 1) - v; let t = 1.1 + Math.min(0.7, v * 0.12) + (up < -0.2 ? 0.7 : 0) + (dn < -0.2 ? -0.8 : 0); P(im, x, y, idx(SL, t)); } }
+    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) if (h(x, y) > 1.2 && h(x, y + 1) <= 1.2 && hash(x >> 1, y, 5) < 0.5) { P(im, x, y + 1, SL[2]); if (hash(x, y, 6) < 0.5) P(im, x, y + 2, SL[1]); }
     return im;
   } },
-  // 11. salt bloom: warm brick with a white crystalline efflorescence wicking out of some joints and up some brick faces, in ragged tongues
-  { k: 'salt_bloom_brick', title: 'Brick furred with salt bloom', kind: 'wall', paint() {
+  // 11. salt bloom: warm brick; the white gathers along the sills (the lower joints of a few courses) in long bands of changing height, and in two tall blooms low in the wall
+  { k: 'salt_bloom_brick', title: 'Brick furred with salt along the sills', kind: 'wall', paint() {
     const S = 64, im = mkI(S, EA, 1);
     bricks(im, { bh: 8, bw: 16, bond: 'third', seed: 9, joint: [EA, 1], pick: (n, j, h) => (h < 0.3 ? [HL, 2.6] : h < 0.7 ? [HL, 2] : [EA, 4]) });
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) if (hash(i, j, 3) < 0.55) { const x0 = i * 16 + Math.floor(hash(i, j, 8) * 7) - 2, w = 6 + Math.floor(hash(i, j, 4) * 7), top = 2 + Math.floor(hash(i, j, 5) * 5);
-      for (let a = 0; a < w; a++) { const hgt = Math.max(1, Math.round(top * Math.sin(((a + 0.7) / (w + 0.5)) * 3.1416) + hash(a >> 1, i + j * 3, 6) * 1.6)); for (let k = 0; k < hgt; k++) P(im, x0 + a, j * 8 + 7 - k, idx(MB, k === hgt - 1 ? 5.6 : k > hgt - 3 ? 5 : 4)); } }
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) if (hash(i, j, 7) < 0.22) for (let k = 0; k < 7; k++) { P(im, (i * 16 + 14 + (j % 3) * 5) % S, j * 8 + 1 + k, MB[5]); P(im, (i * 16 + 13 + (j % 3) * 5) % S, j * 8 + 2 + k, MB[3]); }
+    const bands = [[1, 0, 44, 2], [3, 20, 30, 1], [4, 6, 56, 3.4], [6, 30, 34, 4.6], [7, 0, 24, 2.4]];
+    for (const [c, sx, len, mh] of bands) for (let i = 0; i < len; i++) { const x = sx + i, env = Math.sin(((i + 0.5) / len) * 3.1416), hgt = Math.round(mh * env * (0.55 + 0.9 * hash(i >> 2, c, 3)) + 0.4); for (let k = 0; k < hgt; k++) P(im, x, c * 8 + 7 - k, idx(MB, k === hgt - 1 ? 5.6 : k > hgt - 3 ? 5 : 4)); }
+    for (const [x, c, hh] of [[14, 5, 12], [46, 6, 9]]) for (let i = 0; i < 6; i++) { const env = Math.sin(((i + 0.5) / 6) * 3.1416), hgt = Math.round(hh * env); for (let k = 0; k < hgt; k++) P(im, x + i, c * 8 + 7 - k, idx(MB, k === hgt - 1 ? 5.6 : k > hgt - 3 ? 5 : 4 - (k < 2 ? 0 : 0))); }
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) if (hash(i, j, 7) < 0.12) for (let k = 0; k < 6; k++) P(im, (i * 16 + 14 + (j % 3) * 5) % S, j * 8 + 1 + k, MB[5]);
     return im;
   } },
   // 12. a plaster wall carrying pipes: iron, bronze and a fat bronze main, with collars and a valve; a green stain under a joint
@@ -68,14 +73,14 @@ export const PART_B = [
       (x, y) => inPoly([[16, 3], [20, 5], [22, 13], [25, 23], [28, 26], [4, 26], [7, 23], [10, 13], [12, 5]], x, y) || Math.hypot(x - 16, y - 28) < 3, // the bell with its clapper
     ];
     for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-      const x0 = i * T, y0 = j * T, m = motifs[(i * 2 + j * 3 + (j > 1 ? 1 : 0)) % 5], b = 3 + (hash(i, j, 3) < 0.3 ? -0.6 : hash(i, j, 3) > 0.7 ? 0.4 : 0);
+      const x0 = i * T, y0 = j * T, m = motifs[[2, 0, 4, 1, 3, 2, 1, 0, 4, 3, 0, 4, 2, 1, 3, 0][j * 4 + i]], b = 3 + (hash(i, j, 3) < 0.3 ? -0.6 : hash(i, j, 3) > 0.7 ? 0.4 : 0);
       for (let y = 0; y < T - 1; y++) for (let x = 0; x < T - 1; x++) { const inn = m(x, y); let t = b - 0.6 + (y < 1 ? 1 : 0) + (x > T - 3 ? 0.6 : 0) - (y > T - 3 ? 0.6 : 0);
         if (inn) { t = b + 0.7; const nl = !m(x - 1, y + 1), nu = !m(x + 1, y - 1); if (nu) t = b + 2; else if (nl || !m(x - 1, y)) t = b - 0.6; }
         else if (m(x + 1, y - 1) || m(x + 2, y - 2)) t = b - 2; // the shade of the relief falls to the lower left
         P(im, x0 + x, y0 + y, idx(DT, t)); }
       for (let k = 0; k < T; k++) { P(im, x0 + k, y0 + T - 1, EA[1]); P(im, x0 + T - 1, y0 + k, EA[1]); }
-      if (hash(i, j, 12) < 0.18) { let cx = x0 + 3, cy = y0 + 2; for (let k = 0; k < 22; k++) { cx += hash(k, i, 5) < 0.5 ? 1 : 0; cy += 1; P(im, cx, cy, EA[1]); P(im, cx + 1, cy, DT[4]); } }
-      if (hash(i, j, 13) < 0.14) rect(im, x0 + 26, y0 + 26, 5, 5, EA[1]);
+      if (hash(i, j, 12) < 0.4) { const sx = 2 + Math.floor(hash(i, j, 14) * 24), len = 8 + Math.floor(hash(i, j, 15) * 20), dir = hash(i, j, 16) < 0.5 ? -1 : 1; let cx = x0 + sx, cy = y0 + (hash(i, j, 17) < 0.5 ? 0 : 6); for (let k = 0; k < len; k++) { cx += hash(k, i + j * 5, 5) < 0.4 ? dir : 0; cy += 1; P(im, cx, cy, EA[1]); P(im, cx + 1, cy, DT[4]); } }
+      if (hash(i, j, 13) < 0.2) { const cx = hash(i, j, 18) < 0.5 ? 0 : 25, cy = hash(i, j, 19) < 0.5 ? 0 : 25; rect(im, x0 + cx, y0 + cy, 6, 6 - 1, EA[1]); }
     }
     return im;
   } },
@@ -122,13 +127,16 @@ export const PART_B = [
     for (const q of cen) if (hash(q[2], q[3], 19) < 0.07) { let cx = q[0] - 4, cy = q[1] - 6; for (let k = 0; k < 12; k++) { cx += hash(k, q[2], 3) < 0.5 ? 0 : 1; cy++; P(im, cx, cy, DP[0]); } } // a cracked cell
     return im;
   } },
-  // 16. firebrick of the furnace lining: buff brick in stack bond, some bricks burnt dark and glassy, heat-crazing cracks
-  { k: 'firebrick_glaze', title: 'Buff firebrick, some burnt glassy dark', kind: 'wall', paint() {
+  // 16. firebrick of the furnace lining: buff brick in stack bond, one great flow of green-brown glaze run down three courses, heat cracks beside it
+  { k: 'firebrick_glaze', title: 'Buff firebrick with one great glaze flow', kind: 'wall', paint() {
     const S = 64, im = mkI(S, EA, 1);
-    bricks(im, { bh: 8, bw: 16, bond: 'stack', seed: 3, joint: [DT, 1], pick: (n, j, h) => (h < 0.16 ? [DT, 3.2] : h < 0.6 ? [GM, 2.2] : [GM, 1.6]) });
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) { const h = hash(i, j, 3), x0 = i * 16, y0 = j * 8;
-      if (h < 0.16) { for (let x = 0; x < 15; x++) { P(im, x0 + x, y0 + 1, idx(DT, 4.4)); } P(im, x0 + 11, y0 + 3, DT[4]); P(im, x0 + 12, y0 + 3, DT[4]); } // a burnt brick: a glassy skin, one glint
-      else if (h < 0.34) { const sx = x0 + 3 + Math.floor(hash(i, j, 4) * 4); for (let k = 0; k < 7; k++) { P(im, sx + k, y0 + 1 + (k >> 1), GM[0]); P(im, sx + k + 1, y0 + 1 + (k >> 1), GM[3]); } } } // a heat crack
+    bricks(im, { bh: 8, bond: 'stack', bw: 16, seed: 3, joint: [DT, 1], pick: (n, j, h) => (h < 0.5 ? [GM, 2.2] : [GM, 1.6]) });
+    const wob = (y) => Math.round(Math.sin(y * 0.22) * 2);
+    for (let y = 2; y < 50; y++) { const w = y < 8 ? 6 + y : y < 36 ? 14 - Math.floor((y - 8) / 6) : Math.max(3, 9 - Math.floor((y - 36) / 2)), cx = 30 + wob(y);
+      for (let i = -(w >> 1); i < (w >> 1); i++) { const e = i / (w / 2); P(im, cx + i, y, idx(GN, 1.2 + (e > 0.5 ? 1.6 : e > 0 ? 0.8 : e < -0.6 ? -0.8 : 0) + (hash(i, y >> 2, 4) < 0.1 ? 0.4 : 0))); }
+      for (let i = -(w >> 1) - 1; i <= (w >> 1); i += w) P(im, cx + i, y, DT[1]); }
+    blot(im, 30, 51, 4, 3, 5, (x, y, e, dx) => P(im, x, y, idx(GN, 1.4 + (dx > 0 ? 1 : 0))), 0.1);
+    for (const [sx, sy] of [[52, 6], [8, 30]]) for (let k = 0; k < 9; k++) { P(im, sx + (k >> 1), sy + k, GM[0]); P(im, sx + 1 + (k >> 1), sy + k, GM[3]); }
     return im;
   } },
 ];

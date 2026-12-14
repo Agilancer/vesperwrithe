@@ -15,18 +15,14 @@ function deskLectern() { const W = 150, H = 84, img = new Img(W, H), T = 44;
   vessel(img, 32, flaskPts(T - 1, 6, 2, T - 14), 'amber', T - 7, { hl: false }); cork(img, 32, T - 15, 1.5, 2); rod(img, 52, T, 52, T - 8, CU, 3, 2); rod(img, 46, T - 8, 60, T - 8, CU, 4, 2); img.px(46, T - 7, CU[5]); img.px(60, T - 7, CU[5]); img.hline(44, 48, T - 5, CU[4]); img.hline(58, 62, T - 5, CU[4]);
   block(img, 68, T - 7, 16, 7, E.wax, 0, { hi: 1 }); img.hline(69, 82, T - 5, E.wax[1]); img.hline(69, 80, T - 3, E.wax[0]); skull(img, 88, T - 7, Z.bone, 3, 0); return done(img); }
 // the obsidian altar: stepped black stone, a slab with thin green fissures, a chalked ring of dashes on the step and a basin of dark water
-function obsidianAltar() { const W = 150, H = 92, img = new Img(W, H);
-  block(img, 2, 80, 146, 12, E.deep, 2, { hi: 1 }); block(img, 12, 66, 126, 14, E.deep, 3, { hi: 1 }); block(img, 24, 28, 102, 38, E.deep, 2, { hi: 1 }); block(img, 16, 18, 118, 12, E.deep, 3, { hi: 2 }); img.hline(16, 133, 18, E.deep[5]);
-  // faceted black sheen: lit upper right
-  for (let y = 30; y < 66; y++) for (let x = 26; x < 124; x++) { const u = (x - 26) / 98; if (u > 0.78 && y % 12 < 9) img.px(x, y, E.deep[3]); else if (u > 0.55 && u < 0.62) img.px(x, y, E.deep[3]); } for (let y = 68; y < 80; y++) for (let x = 14; x < 136; x++) if (x > 100 && x < 112) img.px(x, y, E.deep[4]);
-  // fissures: thin green cracks inside the stone only
+function obsidianAltar() { const W = 150, H = 76, img = new Img(W, H);
+  block(img, 2, 66, 146, 10, E.deep, 2, { hi: 1 }); block(img, 12, 58, 126, 9, E.deep, 3, { hi: 1 }); block(img, 24, 38, 102, 21, E.deep, 2, { hi: 1 }); block(img, 16, 31, 118, 8, E.deep, 3, { hi: 2 }); img.hline(16, 133, 31, E.deep[5]);
+  for (let y = 40; y < 58; y++) for (let x = 26; x < 124; x++) { const u = (x - 26) / 98; if (u > 0.8 && y % 10 < 7) img.px(x, y, E.deep[3]); else if (u > 0.55 && u < 0.6) img.px(x, y, E.deep[3]); } for (let y = 60; y < 66; y++) for (let x = 100; x < 112; x++) img.px(x, y, E.deep[4]);
   const crack = (pts) => { for (let i = 0; i + 1 < pts.length; i++) img.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], E.verdigris[1]); for (const [x, y] of pts) img.px(x, y, E.verdigris[2]); };
-  crack([[40, 34], [43, 41], [41, 48], [46, 56], [45, 64]]); crack([[98, 32], [95, 40], [100, 47], [97, 55]]); crack([[70, 70], [74, 74], [72, 79]]); crack([[32, 22], [36, 25], [35, 28]]);
-  // the sigil: a chalked ring of dashes and a central stroke carved into the front face (shapes, never text)
-  for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; if (k % 3 !== 2) img.px(Math.round(75 + Math.cos(t) * 17), Math.round(47 + Math.sin(t) * 13), E.wax[0]); } for (let k = 0; k < 5; k++) { const t = -Math.PI / 2 + k * 1.2566, t2 = t + 2.5133; img.line(Math.round(75 + Math.cos(t) * 11), Math.round(47 + Math.sin(t) * 8), Math.round(75 + Math.cos(t2) * 11), Math.round(47 + Math.sin(t2) * 8), E.wax[0]); }
-  // top: a stone basin of still dark water and two blunt iron spikes holding unlit black chunks? no: two iron pricket stands
-  block(img, 54, 8, 42, 10, E.deep, 4, { hi: 1 }); img.rect(58, 6, 34, 3, E.deep[5]); for (let x = 60; x < 90; x++) img.px(x, 7, E.ice[x % 9 < 6 ? 0 : 1]); img.hline(60, 66, 6, E.ice[2]);
-  for (const x of [26, 118]) { postV(img, x, 2, 6, 17, IR, 3); block(img, x - 1, 0, 8, 3, IR, 4, { hi: 1 }); img.px(x + 2, 0, IR[5]); } return done(img); }
+  crack([[40, 40], [43, 46], [41, 51], [45, 57]]); crack([[100, 39], [97, 45], [101, 51], [98, 57]]); crack([[70, 61], [74, 64], [72, 66]]); crack([[32, 33], [36, 35], [35, 37]]);
+  for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; if (k % 3 !== 2) img.px(Math.round(75 + Math.cos(t) * 17), Math.round(48 + Math.sin(t) * 8), E.wax[0]); } for (let k = 0; k < 5; k++) { const t = -Math.PI / 2 + k * 1.2566, t2 = t + 2.5133; img.line(Math.round(75 + Math.cos(t) * 11), Math.round(48 + Math.sin(t) * 5), Math.round(75 + Math.cos(t2) * 11), Math.round(48 + Math.sin(t2) * 5), E.wax[0]); }
+  block(img, 54, 23, 42, 8, E.deep, 4, { hi: 1 }); img.rect(58, 21, 34, 3, E.deep[5]); for (let x = 60; x < 90; x++) img.px(x, 22, E.ice[x % 9 < 6 ? 0 : 1]); img.hline(60, 66, 21, E.ice[2]);
+  for (const x of [26, 118]) { postV(img, x, 4, 6, 28, IR, 3); block(img, x - 1, 1, 8, 4, IR, 4, { hi: 1 }); img.px(x + 2, 1, IR[5]); for (let y = 12; y < 30; y += 8) band(img, x - 1, x + 6, y, 1, IR); } return done(img); }
 // cauldron on a crane: an iron post and a swinging arm with a brace; the cauldron hangs by a chain over a low log fire; flames
 function cauldronCrane() { const W = 152, H = 150, img = new Img(W, H);
   block(img, 8, 142, 38, 8, OAK, 3, { hi: 1 }); postV(img, 20, 12, 8, 132, OAK, 3); for (const y of [30, 70, 110]) block(img, 18, y, 12, 3, IR, 3); rod(img, 22, 20, 104, 20, OAK, 3, 7); img.hline(26, 100, 17, OAK[5]); rod(img, 24, 62, 70, 22, OAK, 3, 4); img.rect(14, 18, 20, 4, IR[3]); img.hline(14, 33, 18, IR[5]); rivRow(img, 16, 30, 19, 5, IR); band(img, 98, 108, 14, 10, IR); img.px(101, 16, IR[5]); img.px(104, 18, IR[1]);

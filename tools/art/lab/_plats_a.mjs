@@ -7,8 +7,8 @@ export function partA() {
   const K = [];
   // 1. a bench topped with a riveted copper sheet, an oak apron under it, plain turned legs at the ends and a stretcher
   K.push(mk('copper_bench', 'Copper-topped oak bench', 26, OL, (img, n, W, T) => {
-    slab(img, n, [2.4, 2.2, 1.8, 1.2], CU, (x, y) => (x % 16 === 15 && y > 0 ? -1 : 0));
-    T((x0, role, t) => { bolt(img, x0 + 3, 1, CU, 3.2); bolt(img, x0 + 11, 1, CU, 3.2); if (t % 2) { img.px(x0 + 7, 4, VG[1]); img.px(x0 + 7, 5, VG[1]); img.px(x0 + 8, 5, VG[0]); } }); // verdigris under a rivet
+    slab(img, n, [3.2, 2.6, 2, 1.2], CU, (x, y) => (x % 16 === 15 && y > 0 ? -1 : 0)); for (let x = 0; x < W; x++) if (x % 16 > 4 && x % 16 < 12) img.px(x, 0, idx(CU, 4));
+    T((x0, role, t) => { bolt(img, x0 + 2, 1, CU, 4.2); bolt(img, x0 + 8, 1, CU, 4.2); bolt(img, x0 + 13, 1, CU, 4.2); if (t % 2) { img.px(x0 + 7, 4, VG[1]); img.px(x0 + 7, 5, VG[1]); img.px(x0 + 8, 5, VG[0]); } }); // verdigris under a rivet
     fillR(img, 0, W, 4, [4, 3.4, 3, 3, 3, 2.4, 1.4], WD);
     T((x0, role) => { if (role === 'w' || role === 's') leg(img, x0 + 1, 11, 26); if (role === 'e' || role === 's') leg(img, x0 + 11, 11, 26); if (role === 'c') leg(img, x0 + 6, 11, 26); });
     fillR(img, 0, W, 20, [1], WD); for (let x = 3; x < W - 3; x++) img.px(x, 20, x % 16 < 9 ? WD[2] : WD[1]);

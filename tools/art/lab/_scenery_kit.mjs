@@ -30,7 +30,9 @@ export function heap(img, cx, yb, rx, ry, R, b, o = {}) { for (let j = 0; j < ry
 // coal / clinker lumps: n angular lumps in a mound
 export function lumps2(img, cx, yb, rx, ry, R, b, seed = 1) { heap(img, cx, yb, rx, ry, R, b, { chunk: 1, seed }); }
 // a glowing crystal prism of height h, width w, tip left/right; tone 0=teal(ice) 1=violet 2=green
-export function prism(img, x, yb, w, h, R, b, lean = 0) { for (let j = 0; j < h; j++) { const t = j / h, hw = w * (t < 0.2 ? 0.45 + t * 2.7 : 1), sx = Math.round(lean * (1 - t)); for (let i = 0; i < Math.round(hw); i++) { const u = i / Math.max(1, Math.round(hw) - 1); img.px(x + sx + i + Math.round((w - hw) / 2), yb - h + j, idx(R, b + (u > 0.6 ? 1 : u < 0.25 ? -1 : 0) + (j < 2 ? 1 : 0) - (j > h - 3 ? 1 : 0))); } } }
+export function prism(img, x, yb, w, h, R, b, lean = 0) { for (let j = 0; j < h; j++) { const t = j / h, hw = w * (t < 0.2 ? 0.45 + t * 2.7 : 1), sx = Math.round(lean * (1 - t)), W = Math.round(hw);
+  for (let i = 0; i < W; i++) { const u = i / Math.max(1, W - 1); let tone = b + (u > 0.65 ? 1 : u < 0.25 ? -1 : 0) - (t > 0.7 ? 1 : 0) + (j < 2 ? 1 : 0) + (t < 0.35 && u > 0.35 && u < 0.6 ? 1 : 0) - (j > h - 3 ? 1 : 0); if (W > 4 && Math.abs(i - W * 0.45) < 0.6) tone -= 1;
+    img.px(x + sx + i + Math.round((w - hw) / 2), yb - h + j, idx(R, tone)); } } }
 // a gauge dial in copper: face of dark/wax, a needle
 export function gauge(img, cx, cy0, r, ang = 0.6, face = E.wax) { for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r) continue; const l = (x - y) / (d * 1.41 + 0.01);
   if (d > r - 1.6) img.px(cx + x, cy0 + y, idx(CU, 4 + (l > 0.4 ? 2 : l > -0.2 ? 1 : -1))); else img.px(cx + x, cy0 + y, face[d > r - 2.6 ? 0 : 1]); }

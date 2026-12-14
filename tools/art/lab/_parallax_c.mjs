@@ -49,7 +49,7 @@ export function vaultRibs() { const H = 192, FL = 182, T = new Tx(H);
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // 15 copper wall: riveted copper plates, verdigris seams and drips, iron bands, bolted hatches, embossed bells
 export function copperWall() { const H = 192, FL = 182, T = new Tx(H);
-  plates(T, -28, 0, W - 28, FL, 64, 48, 2.3, { seed: 4 }); T.map(0, 0, W, 20, (c) => lit(c, -1));
+  plates(T, -28, 0, W - 28, FL, 64, 48, 2.3, { seed: 4 }); T.map(0, 0, W, FL, (c) => lit(c, -1)); T.map(0, 0, W, 20, (c) => lit(c, -1));
   // iron bands at two heights, with bolt heads, over the vertical seams
   for (const by of [36, 118]) { fillRect(T, 0, by, W, by + 8, (x, y) => at(Ir, y === by ? 4.8 : y === by + 7 ? 1.2 : y === by + 1 ? 3.6 : 2.8)); rivets(T, 6, W, by + 4, 16, Ir, 4); }
   // seam rivets

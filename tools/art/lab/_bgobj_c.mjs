@@ -15,8 +15,8 @@ export function giantMortar() { return mk(230, (T, cx) => { const FL = 226, mx =
   // a pile of pale powder spilled at the foot
   for (let j = 0; j < 10; j++) { const hw = 30 - j * 2.6; for (let i = -hw; i <= hw; i++) T.px(mx + 70 + i, FL - 1 - 24 + 24 - j - 0, at(Wx, 0.8 + (i > hw * 0.3 ? 1 : -0.3) + (j > 7 ? 0.5 : 0))); }
   // the pestle: a long shaft of ash wood with an iron-shod head, hung by a rope from a springy pole bent over from a post to the right of the footing
-  const px = mx - 6, ptop = FL - 218; for (let y = ptop + 8; y < rimY + 14; y++) for (let i = 0; i < 11; i++) T.px(px + i, y, at(Wd, 3.2 + (i === 0 ? -1.4 : i > 7 ? 1.6 : i > 4 ? 0.6 : 0))); T.rect(px - 1, rimY - 24, 13, 5, at(Ir, 3.4)); T.rect(px - 1, rimY - 24, 13, 1, at(Ir, 5)); T.rect(px - 1, ptop + 4, 13, 5, at(Ir, 3.4));
-  for (let y = ptop - 22; y < ptop + 4; y++) T.px(px + 5, y, at(Wd, 4.6 + (y & 1)));
+  const px = mx - 6, ptop = FL - 190; for (let y = ptop + 8; y < rimY + 14; y++) for (let i = 0; i < 11; i++) T.px(px + i, y, at(Wd, 3.2 + (i === 0 ? -1.4 : i > 7 ? 1.6 : i > 4 ? 0.6 : 0))); T.rect(px - 1, rimY - 24, 13, 5, at(Ir, 3.4)); T.rect(px - 1, rimY - 24, 13, 1, at(Ir, 5)); T.rect(px - 1, ptop + 4, 13, 5, at(Ir, 3.4));
+  chainV(T, px + 5, FL - 234, ptop + 4, Ir, 3.4); T.rect(px + 1, FL - 240, 9, 5, at(Ir, 3.6)); T.rect(px + 1, FL - 240, 9, 1, at(Ir, 5));
   const sx = cx - 120, sh = FL - 240; K.post(T, sx, FL - 214, FL - 24, 12, Wd, 3); timber(T, sx - 18, FL - 24, 48, 24, 2.6);
   for (let i = 0; i <= 90; i++) { const t = i / 90, x = sx + 6 + t * (px + 5 - sx - 6), y = FL - 214 - Math.round(24 * t) - Math.round(9 * Math.sin(t * Math.PI)), th = Math.round(9 - 4 * t); for (let q = 0; q < th; q++) T.px(Math.round(x), y + q, at(Wd, 3.4 + (q === 0 ? 1.4 : q === th - 1 ? -1.2 : 0))); }
   T.rect(sx - 3, FL - 218, 18, 4, at(Ir, 3.4)); braceL(T, sx + 10, FL - 150, sx + 40, FL - 24, 4, Wd, 2.8); }); }

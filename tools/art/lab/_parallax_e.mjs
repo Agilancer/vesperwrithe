@@ -49,7 +49,7 @@ export function silScales() { const H = 192, T = new Tx(H);
   scale(52, 28, 46, 3); scale(168, 60, 36, -4); scale(272, 30, 56, 0); scale(376, 70, 32, 5); scale(460, 36, 38, -2);
   // a steelyard: a long arm on a hook with a sliding weight and a hook pan
   { const cx = 100; for (let y = 8; y < 100; y++) { T.px(cx, y, at(Dp, SB + 0.5)); T.px(cx + 1, y, at(Dp, SB)); } sLine(T, cx - 12, 108, cx + 60, 100, 3, SB + 0.4); sDisc(T, cx + 44, 114, 6); sLine(T, cx - 12, 108, cx - 12, 130, 1); sPoly(T, [[cx - 24, 130], [cx, 130], [cx - 4, 138], [cx - 20, 138]]); }
-  sFinish(T); return T; }
+  sFinish(T, 1, 2); return T; }
 
 export function silGantry() { const H = 192, T = new Tx(H);
   // two overhead rails of I-section carried on posts, trolleys on them, chain hoists with hooks and a bucket and a barrel
@@ -59,7 +59,7 @@ export function silGantry() { const H = 192, T = new Tx(H);
     if (load === 'bucket') { sPoly(T, [[cx - 14, y + drop + 22], [cx + 14, y + drop + 22], [cx + 10, y + drop + 44], [cx - 10, y + drop + 44]]); sLine(T, cx - 14, y + drop + 22, cx, y + drop + 12, 1); sLine(T, cx + 14, y + drop + 22, cx, y + drop + 12, 1); }
     else if (load === 'barrel') { sEll(T, cx, y + drop + 38, 16, 20); sRect(T, cx - 17, y + drop + 30, 35, 3, SB + 0.5); sRect(T, cx - 17, y + drop + 44, 35, 3, SB + 0.5); sLine(T, cx - 14, y + drop + 20, cx, y + drop + 12, 1); sLine(T, cx + 14, y + drop + 20, cx, y + drop + 12, 1); } };
   hoist(66, 14, 60, 'bucket'); hoist(180, 14, 34, null); hoist(300, 14, 52, 'barrel'); hoist(404, 14, 80, null); hoist(470, 86, 30, 'bucket'); hoist(120, 86, 40, null);
-  sFinish(T); return T; }
+  sFinish(T, 1, 2); return T; }
 
 export function silSpouts() { const H = 192, T = new Tx(H);
   // a wall of dark masonry below a corbelled gutter course; gargoyle spouts jutting out of the course over a drain, down-pipes between

@@ -44,6 +44,7 @@ function glowShard() { const img = new Img(26, 32); heap(img, 13, 31, 11, 8, E.d
 function apronPost() { const img = new Img(26, 62); postV(img, 11, 4, 4, 54, OAK, 3); block(img, 4, 58, 18, 4, OAK, 3, { hi: 1 }); for (const [x, y] of [[7, 4], [15, 4], [8, 14], [16, 14]]) { block(img, x, y, 3, 2, OAK, 4); }
   block(img, 9, 2, 8, 3, OAK, 4, { hi: 1 }); const sh = new Shape(26, 62); sh.poly([[5, 14], [20, 14], [22, 20], [21, 45], [4, 45], [3, 20]], 1); render(img, sh, { 1: cy(HP.leather, 2, { hi: 1 }) });
   img.hline(5, 20, 14, HP.leather[4]); img.rect(8, 26, 9, 8, HP.leather[1]); img.hline(8, 16, 26, HP.leather[3]); img.vline(12, 17, 25, HP.leather[1]); img.vline(8, 27, 44, HP.leather[3]); img.vline(19, 22, 43, HP.leather[5]); for (const x of [5, 6]) img.vline(x, 20, 44, HP.leather[1]);
+  block(img, 3, 10, 20, 3, OAK, 5, { hi: 1 }); img.px(2, 11, OAK[3]); img.px(23, 11, OAK[3]); for (const x of [8, 16]) img.px(x, 14, OAK[1]);
   img.hline(9, 15, 19, HP.leather[1]); for (const [x, y] of [[9, 40], [16, 40]]) { img.px(x, y, HP.leather[1]); img.px(x + 1, y, HP.leather[4]); }
   for (let j = 0; j < 8; j++) { img.px(21 + (j > 5 ? 1 : 0), 16 + j, HP.leather[j % 3 === 0 ? 2 : 3]); img.px(22 + (j > 5 ? 1 : 0), 16 + j, HP.leather[4]); } img.rect(20, 24, 4, 5, HP.leather[3]); img.hline(20, 23, 24, HP.leather[5]); img.vline(23, 25, 28, HP.leather[2]); return done(img); }
 export const ITEMS = [

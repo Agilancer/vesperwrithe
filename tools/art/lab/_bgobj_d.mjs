@@ -69,6 +69,7 @@ export function gargoyleFountain() { return mk(232, (T, cx) => { const FL = 228;
   T.ellipse(cx, FL - 160, 44, 18, (x, y, u, v) => (y < FL - 160 ? null : at(Hl, 3.4 + (u * 0.55 - v * 0.65 > 0.5 ? 1.6 : u * 0.55 - v * 0.65 < -0.4 ? -1.2 : 0.1)))); fillRect(T, cx - 48, FL - 166, cx + 49, FL - 158, (x, y) => at(Hl, y === FL - 166 ? 6 : y === FL - 165 ? 5 : y === FL - 159 ? 2 : 3.8 + (x > cx + 30 ? 0.8 : 0)));
   // the gargoyle in profile on the rim of the upper basin, facing left: a bronze grotesque with a brow, a snout, open jaws; its stream arcs into the lower basin
   const gx = cx - 46, gy = FL - 168, P = (a, b) => [gx + a, gy + b];
+  fillRect(T, cx - 14, gy - 30, cx + 15, FL - 160, (x, y) => at(Hl, 3.4 + (x < cx - 10 ? -0.8 : x > cx + 9 ? 0.9 : 0) + ((y - gy) % 9 === 8 ? -0.6 : 0))); fillRect(T, cx - 18, gy - 36, cx + 19, gy - 30, (x, y) => at(Hl, y === gy - 36 ? 6 : 4)); T.poly([P(26, -18), P(34, -14), P(34, 14), P(26, 14)], at(Cu, 3.2)); fillRect(T, cx - 24, gy - 18, cx - 13, gy + 14, (x, y) => at(Cu, 2.8 + (y < gy - 12 ? 1.4 : 0)));
   T.poly([P(24, -16), P(12, -24), P(2, -22), P(-6, -15), P(-14, -13), P(-28, -11), P(-31, -5), P(-27, 0), P(-8, 0), P(8, 0), P(24, 4)], (x, y) => at(Cu, 2.8 + (y < gy - 14 ? 1.6 : 0) + (x > gx + 10 ? 0.8 : -0.3)));
   T.poly([P(-27, 6), P(-8, 6), P(10, 8), P(16, 14), P(4, 16), P(-12, 14), P(-24, 11)], (x, y) => at(Cu, 2.4 + (y > gy + 12 ? -0.8 : 0.2) + (x > gx + 4 ? 0.8 : 0)));
   T.rect(gx - 26, gy + 1, 24, 4, at(Dp, 0.4)); for (let q = 0; q < 6; q++) { T.px(gx - 25 + q * 4, gy + 1, at(Wx, 1.8)); T.px(gx - 25 + q * 4, gy + 2, at(Wx, 1)); T.px(gx - 23 + q * 4, gy + 4, at(Wx, 1.2)); }
@@ -91,26 +92,21 @@ export function obsidianAltar() { return mk(186, (T, cx) => { const FL = 182;
   pool(T, cx, ay0 - 20, 110, 50, 2); }); }
 
 // 30 -----------------------------------------------------------------------------------------------------------------------------------
-export function curioCabinet() { return mk(250, (T, cx) => { const FL = 246, cw = 140, x0 = cx - cw / 2, top = FL - 214;
-  // turned feet, a plinth, the carcase in dark wood with bronze mouldings, a stepped cornice with a small bell on top
-  for (const dx of [-62, 52]) { fillRect(T, cx + dx, FL - 16, cx + dx + 11, FL, (x, y) => at(Ea, 3 + (x > cx + dx + 7 ? 1 : x < cx + dx + 2 ? -1 : 0) + (Math.abs(y - FL + 8) < 2 ? 0.8 : 0))); }
-  fillRect(T, x0 - 4, FL - 28, x0 + cw + 4, FL - 16, (x, y) => at(Ea, y === FL - 28 ? 4.8 : 2.4 + (x > x0 + cw - 3 ? 0.8 : 0))); fillRect(T, x0, top + 14, x0 + cw, FL - 28, (x, y) => at(Ea, 2 + (x < x0 + 6 ? -0.6 : x > x0 + cw - 7 ? 0.8 : 0)));
-  fillRect(T, x0 - 9, top + 6, x0 + cw + 9, top + 18, (x, y) => at(Ea, y === top + 6 ? 5 : y === top + 17 ? 1 : 3.2)); fillRect(T, x0 - 3, top, x0 + cw + 3, top + 6, (x, y) => at(Cu, y === top ? 5 : y === top + 5 ? 1.4 : 3.2)); K.bell(T, cx, top - 12, Cu, 0.4); T.rect(cx - 2, top - 15, 5, 3, at(Cu, 4));
-  // the glazed front: bronze muntins in a 3 x 4 grid over a dark green back; four shelves
-  const gx0 = x0 + 10, gx1 = x0 + cw - 10, gy0 = top + 26, gy1 = FL - 38; fillRect(T, gx0, gy0, gx1, gy1, (x, y) => at(Gn, 0.7 + (x - gx0) / (gx1 - gx0) * 0.5));
-  const shelf = [gy0 + 44, gy0 + 88, gy0 + 132, gy1 - 2]; shelf.forEach((sy) => { fillRect(T, gx0, sy, gx1, sy + 4, (x, y) => at(Wd, y === sy ? 4.4 : 2)); });
-  // curiosities: top shelf — violet and teal crystals and a split geode; second — a conch, a skull, a brass bird on a perch; third — jars with pale specimens; bottom — a stack of bones, a bell jar
-  const sy1 = shelf[0], sy2 = shelf[1], sy3 = shelf[2], sy4 = shelf[3];
-  for (let q = 0; q < 4; q++) crystal(T, gx0 + 14 + q * 12, sy1, 6 + (q & 1), 22 + (q % 3) * 6, q % 2 ? GVi : Ic, 3, { lean: q - 2 }); T.ellipse(gx0 + 74, sy1 - 8, 14, 9, (x, y, u, v) => (y > sy1 - 1 ? null : at(Dp, 2 + (u > 0.3 ? 1 : 0)))); T.ellipse(gx0 + 74, sy1 - 8, 10, 6, (x, y, u, v) => (y > sy1 - 1 ? null : at(GVi, 1.6 + Math.hypot(u, v) * -0.6 + 1.4)));
-  // a conch: a spiral cone with ridges
-  for (let j = 0; j < 22; j++) { const hw = Math.round(2 + Math.sin(j / 22 * Math.PI * 0.9) * 8), x = gx0 + 12 + 0; for (let i = -hw; i <= hw; i++) T.px(x + 12 + i, sy2 - 24 + j - (j > 17 ? 0 : 0), at(Hl, 4.4 + (i > hw * 0.3 ? 0.9 : i < -hw * 0.4 ? -0.8 : 0) + (j % 5 === 0 ? -0.8 : 0))); } T.rect(gx0 + 20, sy2 - 5, 16, 3, at(Hl, 3.6));
-  const skx = gx0 + 46; const SKR = ['..aaaaa..', '.abbbbbc.', 'abbbbbbbc', 'abbdbbbbc', 'abbbbbbcc', '.abbbbec.', '..ccbbbc.', '..cddddd.', '..cccccc.']; const SP = { a: at(Bn, 2.2), b: at(Bn, 2.9), c: at(Bn, 1.4), d: at(Bn, 0.2), e: at(Bn, 3.6) }; SKR.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = SP[r[i]]; if (c) T.px(skx + i, sy2 - 9 + j, c); } }); T.px(skx + 3, sy2 - 6, at(Dp, 0)); T.px(skx + 4, sy2 - 6, at(Dp, 0));
-  // a brass automaton bird on a perch
-  const bx = gx0 + 80; T.rect(bx + 6, sy2 - 20, 2, 20, at(Cu, 3)); T.rect(bx - 2, sy2 - 21, 20, 2, at(Cu, 4)); bulge(T, bx + 7, sy2 - 31, 8, 7, Cu, 3.6); bulge(T, bx - 1, sy2 - 36, 4, 4, Cu, 4); T.rect(bx - 9, sy2 - 36, 6, 2, at(Cu, 4.8)); T.px(bx - 2, sy2 - 37, at(Dp, 0)); T.poly([[bx + 12, sy2 - 31], [bx + 24, sy2 - 25], [bx + 24, sy2 - 21], [bx + 12, sy2 - 27]], at(Cu, 3));
-  for (let q = 0; q < 3; q++) { vessel(T, gx0 + 14 + q * 28, sy3 - 40, Pf.jar(9, 34, 6, 2), { R: q === 1 ? Gn : GB, b: q === 1 ? 2.6 : 3, LR: [GA, Gn, Ic][q], lb: 2.2, fill: 30 }); T.rect(gx0 + 14 + q * 28 - 6, sy3 - 42, 13, 3, at(Ir, 3)); T.ellipse(gx0 + 14 + q * 28, sy3 - 16, 3 + (q & 1), 3 + (q & 1), (x, y, u, v) => at(Wx, 1.2 + (u > 0.2 ? 0.8 : -0.4))); }
-  for (let q = 0; q < 3; q++) { T.rect(gx0 + 8 + q * 4, sy4 - 6 - q * 4, 30 - q * 3, 4, at(Bn, 2.6)); T.ellipse(gx0 + 8 + q * 4, sy4 - 4 - q * 4, 3, 3, at(Bn, 3.2)); } vessel(T, gx0 + 84, sy4 - 44, Pf.round(14).slice(0, 15).concat([14, 14, 14, 14, 14]), { R: GB, b: 3 }); T.rect(gx0 + 68, sy4 - 4, 33, 4, at(Wd, 3.4)); bulge(T, gx0 + 84, sy4 - 10, 8, 6, Cu, 3.4);
-  // the glass: muntins and a diagonal sheen, then the frame and a lock plate
-  for (let k = 1; k < 3; k++) fillRect(T, gx0 + k * Math.round((gx1 - gx0) / 3), gy0, gx0 + k * Math.round((gx1 - gx0) / 3) + 2, gy1, (x, y) => at(Cu, x & 1 ? 4.4 : 2.4)); for (const sy of shelf.slice(0, 3)) fillRect(T, gx0, sy - 2, gx1, sy, at(Cu, 3));
-  T.map(gx0, gy0, gx1, gy1, (c, x, y) => { const q = (x - gx0) + (y - gy0) * 0.7; return (q > 22 && q < 36) || (q > 52 && q < 56) ? lit(c, 1) : c; });
-  for (let y = gy0 - 4; y < gy1 + 4; y++) for (let x = gx0 - 4; x < gx1 + 4; x++) { if (x >= gx0 && x < gx1 && y >= gy0 && y < gy1) continue; T.px(x, y, at(Cu, 3 + (y === gy0 - 4 || x === gx1 + 3 ? 1.8 : 0) - (y === gy1 + 3 || x === gx0 - 4 ? 1.2 : 0))); }
-  T.rect(gx1 + 4, gy0 + 90, 6, 12, at(Cu, 4.4)); T.rect(gx1 + 6, gy0 + 94, 2, 3, at(Dp, 0)); pool(T, cx, gy0 + 70, 60, 90, 1); }); }
+export function curioCabinet() { return mk(150, (T, cx) => { const FL = 146, cw = 104, x0 = cx - cw / 2, top = FL - 124;
+  // a low cabinet of curiosities: turned feet, plinth, dark carcase with bronze mouldings, a cornice with a small bell
+  for (const dx of [-44, 36]) fillRect(T, cx + dx, FL - 8, cx + dx + 9, FL, (x, y) => at(Ea, 3 + (x > cx + dx + 5 ? 1 : x < cx + dx + 2 ? -1 : 0)));
+  fillRect(T, x0 - 3, FL - 16, x0 + cw + 3, FL - 8, (x, y) => at(Ea, y === FL - 16 ? 4.8 : 2.4 + (x > x0 + cw - 3 ? 0.8 : 0))); fillRect(T, x0, top + 10, x0 + cw, FL - 16, (x, y) => at(Ea, 2 + (x < x0 + 4 ? -0.6 : x > x0 + cw - 5 ? 0.8 : 0)));
+  fillRect(T, x0 - 5, top + 4, x0 + cw + 5, top + 11, (x, y) => at(Ea, y === top + 4 ? 5 : y === top + 10 ? 1 : 3.2)); fillRect(T, x0 - 2, top, x0 + cw + 2, top + 4, (x, y) => at(Cu, y === top ? 5 : y === top + 3 ? 1.4 : 3.2)); K.bell(T, cx, top - 9, Cu, 0.4);
+  const gx0 = x0 + 7, gx1 = x0 + cw - 7, gy0 = top + 16, gy1 = FL - 21; fillRect(T, gx0, gy0, gx1, gy1, (x, y) => at(Gn, 0.7 + (x - gx0) / (gx1 - gx0) * 0.5));
+  const s1 = gy0 + 44, s2 = gy1 - 1; for (const sy of [s1, s2]) fillRect(T, gx0, sy, gx1, sy + 3, (x, y) => at(Wd, y === sy ? 4.4 : 2));
+  // upper shelf: crystals, a split geode, a skull; lower shelf: a conch, a brass bird on a perch, a jar with a pale specimen
+  for (let q = 0; q < 3; q++) crystal(T, gx0 + 8 + q * 9, s1, 5 + (q & 1), 20 + (q % 3) * 5, q % 2 ? GVi : Ic, 3, { lean: q - 1 });
+  T.ellipse(gx0 + 44, s1 - 5, 9, 6, (x, y, u, v) => (y > s1 - 1 ? null : at(Dp, 2 + (u > 0.3 ? 1 : 0)))); T.ellipse(gx0 + 44, s1 - 5, 6, 4, (x, y, u, v) => (y > s1 - 1 ? null : at(GVi, 2.6 - Math.hypot(u, v) * 0.6)));
+  const SKR = ['..aaaaa..', '.abbbbbc.', 'abbbbbbbc', 'abbdbbbbc', 'abbbbbbcc', '.abbbbec.', '..ccbbbc.', '..cddddd.', '..cccccc.']; const SP = { a: at(Bn, 2.2), b: at(Bn, 2.9), c: at(Bn, 1.4), d: at(Bn, 0.2), e: at(Bn, 3.6) }; SKR.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = SP[r[i]]; if (c) T.px(gx0 + 62 + i, s1 - 9 + j, c); } }); T.px(gx0 + 65, s1 - 6, at(Dp, 0)); T.px(gx0 + 66, s1 - 6, at(Dp, 0));
+  for (let j = 0; j < 14; j++) { const hw = Math.round(1 + Math.sin(j / 14 * Math.PI * 0.9) * 5); for (let i = -hw; i <= hw; i++) T.px(gx0 + 11 + i, s2 - 15 + j, at(Hl, 4.4 + (i > hw * 0.3 ? 0.9 : i < -hw * 0.4 ? -0.8 : 0) + (j % 5 === 0 ? -0.8 : 0))); }
+  const bx = gx0 + 26; T.rect(bx + 5, s2 - 14, 2, 14, at(Cu, 3)); T.rect(bx - 1, s2 - 15, 14, 2, at(Cu, 4)); bulge(T, bx + 5, s2 - 22, 6, 5, Cu, 3.6); bulge(T, bx - 1, s2 - 26, 3, 3, Cu, 4); T.rect(bx - 7, s2 - 26, 4, 2, at(Cu, 4.8)); T.poly([[bx + 9, s2 - 22], [bx + 17, s2 - 17], [bx + 17, s2 - 14], [bx + 9, s2 - 19]], at(Cu, 3));
+  vessel(T, gx0 + 62, s2 - 32, Pf.jar(8, 26, 5, 2), { R: GB, b: 3, LR: GA, lb: 2.2, fill: 22 }); T.rect(gx0 + 56, s2 - 34, 13, 2, at(Ir, 3)); T.ellipse(gx0 + 62, s2 - 12, 3, 3, (x, y, u, v) => at(Wx, 1.2 + (u > 0.2 ? 0.8 : -0.4)));
+  fillRect(T, gx0 + 33, gy0, gx0 + 35, gy1, (x, y) => at(Cu, x & 1 ? 4.4 : 2.4)); fillRect(T, gx0 + 66, gy0, gx0 + 68, gy1, (x, y) => at(Cu, x & 1 ? 4.4 : 2.4));
+  T.map(gx0, gy0, gx1, gy1, (c, x, y) => { const q = (x - gx0) + (y - gy0) * 0.7; return (q > 18 && q < 28) || (q > 44 && q < 47) ? lit(c, 1) : c; });
+  for (let y = gy0 - 3; y < gy1 + 3; y++) for (let x = gx0 - 3; x < gx1 + 3; x++) { if (x >= gx0 && x < gx1 && y >= gy0 && y < gy1) continue; T.px(x, y, at(Cu, 3 + (y === gy0 - 3 || x === gx1 + 2 ? 1.8 : 0) - (y === gy1 + 2 || x === gx0 - 3 ? 1.2 : 0))); }
+  T.rect(gx1 + 3, gy0 + 40, 4, 9, at(Cu, 4.4)); T.rect(gx1 + 4, gy0 + 43, 2, 2, at(Dp, 0)); }); }

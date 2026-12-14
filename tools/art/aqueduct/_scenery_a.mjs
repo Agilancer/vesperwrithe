@@ -29,7 +29,6 @@ function coiledRope() { const img = new Img(30, 14);
   for (let r = 0; r < 3; r++) { const y = 2 + r * 3, x0 = 2 + (r === 1 ? 0 : 1), x1 = 24 - (r === 1 ? 0 : 1);
     for (let j = 0; j < 3; j++) for (let x = x0 + (j === 0 || j === 2 ? 1 : 0); x <= x1 - (j === 0 || j === 2 ? 1 : 0); x++) { const tw = ((x + j) % 4) < 2; img.px(x, y + j, GB[(r === 0 && j === 0) ? 3 : j === 2 ? 1 : tw ? 2 : 1]); } }
   for (let x = 4; x < 24; x += 4) img.px(x, 4, GB[3]);
-  for (let r = 0; r < 4; r++) for (let x = 3 + r; x < 23 - r; x++) img.px(x, 11 + (r > 2 ? 0 : 0) - 0, x > 12 ? GB[1] : GB[0]) && 0;
   for (let x = 3; x <= 22; x++) { img.px(x, 11, GB[2]); img.px(x, 12, GB[1]); }
   for (let x = 23; x <= 29; x++) { img.px(x, 11 + (x > 26 ? 1 : 0), GB[x % 2 ? 2 : 1]); img.px(x, 12 + (x > 26 ? 1 : 0), GB[1]); }
   img.px(29, 13, GB[3]); img.px(28, 13, GB[1]); return done(img); }
@@ -45,10 +44,10 @@ const DP0 = () => E.deep[1];
 
 function netHeap() { const img = new Img(36, 22), sh = new Shape(36, 22);
   sh.ell(18, 15, 17, 7, 1); sh.rect(1, 18, 34, 4, 1);
-  render(img, sh, { 1: ba(RG, 2) });
-  for (let k = 0; k < 9; k++) { const cx = 4 + k * 3.4, ry = 3 + (k % 3), y0 = 12 + (k % 2) * 3; for (let a = 0; a <= 12; a++) { const t = Math.PI * (0.1 + 0.8 * a / 12); img.px(Math.round(cx + Math.cos(t) * 4), Math.round(y0 - Math.sin(t) * ry + 3), RG[(k + a) % 2 ? 3 : 2]); } }
-  for (const [x, y] of [[5, 16], [14, 11], [22, 13], [29, 17]]) { for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(x + i, y + j, WD[j === 0 ? 5 : i > 2 ? 4 : 3]); }
-  for (let x = 2; x < 34; x += 1) if (img.a(x, 20)) img.px(x, 20, RG[1]); return done(img); }
+  render(img, sh, { 1: ba(BK, 2) });
+  for (let k = 0; k < 9; k++) { const cx = 4 + k * 3.4, ry = 3 + (k % 3), y0 = 12 + (k % 2) * 3; for (let a = 0; a <= 12; a++) { const t = Math.PI * (0.1 + 0.8 * a / 12); img.px(Math.round(cx + Math.cos(t) * 4), Math.round(y0 - Math.sin(t) * ry + 3), BK[(k + a) % 2 ? 4 : 3]); } }
+  for (const [x, y] of [[5, 16], [14, 11], [22, 13], [29, 17]]) { for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(x + i, y + j, WD[j === 0 ? 4 : i > 2 ? 3 : 2]); }
+  for (let x = 2; x < 34; x += 1) if (img.a(x, 20)) img.px(x, 20, BK[1]); return done(img); }
 
 function woodenBucket() { const img = new Img(22, 22), sh = new Shape(22, 22);
   sh.poly([[3, 6], [17, 6], [16, 19], [4, 19]], 1);
@@ -79,7 +78,7 @@ function paddleAndHook() { const img = new Img(44, 66);
   // a squat iron-banded oak post with a ring, two poles leant against it
   postV(img, 28, 10, 10, 54, WD, 2, { grain: (i, j) => (hash(i, j >> 3, 7) > 0.8 ? -1 : 0) }); for (let x = 28; x < 38; x++) { img.px(x, 9, WD[4]); img.px(x, 8, WD[3]); }
   for (const y of [20, 48]) for (let x = 28; x < 38; x++) { img.px(x, y, I[x > 34 ? 4 : 3]); img.px(x, y + 1, I[1]); } rivets(img, [[30, 21], [35, 49]]);
-  ringF(img, 33, 32, 3, I, 3, 1); rust(img, 28, 44, 9, 8, 3);
+  ringF(img, 33, 32, 3, I, 3, 1); for (let j = 0; j < 9; j++) img.px(29 + (j > 4 ? 1 : 0), 22 + j, RS[j % 4 ? 1 : 2]); for (let j = 0; j < 6; j++) img.px(34, 50 + j, RS[1]);
   moss(img, 28, 37, 6, 14, 2, 4);
   rod(img, 6, 63, 27, 18, WD, 2, 2); rod(img, 3, 63, 9, 49, WD, 3, 5); // the paddle: a long shaft up to the post, its blade on the floor
   rod(img, 14, 63, 27, 24, WD, 3, 2); for (let k = 0; k < 4; k++) { img.px(24 + k, 23 - k * 0 + (k > 2 ? 1 : 0), I[3 + (k > 1 ? 1 : 0)]); } // hook

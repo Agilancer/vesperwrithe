@@ -36,7 +36,7 @@ export const PART_A = [
   { k: 'copper_plate_patina', title: 'Riveted copper plate, verdigris at the laps', kind: 'wall', paint() {
     const S = 128, im = mkI(S, CU, 1), PW = 64, PH = 32, F = field(9, S, 4, 3), F2 = field(19, S, 6, 5);
     for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) {
-      const x0 = i * PW + (j % 2) * 32, y0 = j * PH, h = hash(i, j, 3), green = (i === 0 && j === 1) || (i === 1 && j === 3), base = 0.7 + (h < 0.3 ? -0.4 : h > 0.7 ? 0.5 : 0);
+      const x0 = i * PW + (j % 2) * 32, y0 = j * PH, h = hash(i, j, 3), green = (i === 0 && j === 1) || (i === 1 && j === 3), base = 0.4 + (h < 0.3 ? -0.4 : h > 0.7 ? 0.5 : 0);
       for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { let c;
         if (green) { const f = F2(x0 + x, y0 + y); c = idx(VG, 1 + (f > 0.25 ? 1 : f < -0.3 ? -1 : 0) + (y < 4 ? 0.5 : 0)); }
         else { const bulge = Math.round(1.1 * (1 - Math.abs(y - 13) / 18)) + (x > PW * 0.66 ? 1 : 0); c = idx(CU, base + bulge - (y > 25 ? 1 : 0) + (F(x0 + x, y0 + y) > 0.5 ? -0.6 : 0)); }
@@ -77,33 +77,33 @@ export const PART_A = [
     for (const k of fissure) { const [x, y] = k.split(',').map(Number); if (hash(x, y, 2) < 0.5 && G(im, x - 1, y) === DP[0]) { /* keep the dark edge */ } }
     return im;
   } },
-  // 5. glazed tiles (16 px), off-white under their soot, splashed and run with reagents: amber, green, violet, red and teal, each a different run
-  { k: 'splash_tile_white', title: 'Glazed white tile, splashes and runs of reagent', kind: 'wall', paint() {
+  // 5. glazed tiles (16 px), off-white under their soot; the splashes cluster where the bench stood (lower middle), big and small, a few strays high up
+  { k: 'splash_tile_white', title: 'Glazed white tile, splashed round the bench', kind: 'wall', paint() {
     const S = 128, im = mkI(S, EA, 0);
     for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const h = hash(i, j, 41), b = 1.7 + (h < 0.2 ? -0.5 : h > 0.8 ? 0.5 : 0);
       for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) { let t = b + (y < 1 ? 0.9 : y > 12 ? -0.9 : 0) + (x > 12 ? 0.6 : x < 1 ? -0.6 : 0); P(im, i * 16 + x, j * 16 + y, idx(BN, t)); }
       for (let x = 0; x < 16; x++) P(im, i * 16 + x, j * 16 + 15, EA[1]); for (let y = 0; y < 16; y++) P(im, i * 16 + 15, j * 16 + y, EA[1]);
       if (hash(i, j, 43) < 0.12) { const cx = hash(i, j, 44) < 0.5 ? 1 : 12; rect(im, i * 16 + cx, j * 16 + 11, 3, 3, EA[1]); }
-      if (hash(i, j, 46) < 0.1) { const a = i * 16 + 3 + Math.floor(hash(i, j, 47) * 8); for (let k = 0; k < 9; k++) P(im, a + Math.round(Math.sin(k) * 1), j * 16 + 3 + k, BN[0]); } }
-    const col = [[SL, 2], [GN, 3], [GV, 3], [GRD, 2], [SL, 1.5], [IC, 3], [GN, 2]];
-    const splashes = [[18, 8, 0], [58, 2, 1], [90, 10, 2], [116, 0, 3], [34, 56, 5], [76, 48, 0], [104, 60, 1], [8, 88, 2], [50, 94, 4], [96, 102, 6], [64, 22, 3]];
-    splashes.forEach(([x, y0, k], n) => { const [R, t] = col[k % col.length]; const len = 8 + Math.floor(hash(n, 5, 6) * 22);
-      drip(im, x, y0, len, 4, R, t, { taper: true }); drip(im, x + 6, y0 + 2, Math.floor(len * 0.5), 2, R, t - 0.5, {});
-      for (let yy = -3; yy <= 4; yy++) for (let xx = -4; xx <= 9; xx++) if (Math.hypot(xx - 2.5, (yy - 0.5) * 1.3) < 4.8) P(im, x + xx, y0 + yy, idx(R, t + (xx > 5 ? 1 : xx < 0 ? -1 : 0)));
-      rect(im, x - 7, y0 + 3, 2, 2, idx(R, t - 0.5)); rect(im, x + 12, y0 + 1, 2, 2, idx(R, t)); rect(im, x + 5, y0 - 6, 2, 2, idx(R, t - 0.5)); });
+      if (hash(i, j, 46) < 0.1) { const a = i * 16 + 3 + Math.floor(hash(i, j, 47) * 8); for (let k = 0; k < 9; k++) P(im, a + Math.round(Math.sin(k)), j * 16 + 3 + k, BN[0]); } }
+    const col = [[SL, 2], [GN, 3], [GV, 3], [GRD, 2], [SL, 1.5], [IC, 3]];
+    // [x, y, colour, size(1 small .. 3 big), runLen]
+    const sp = [[40, 62, 0, 3, 30], [58, 70, 1, 2, 18], [76, 58, 2, 3, 34], [30, 84, 3, 2, 12], [64, 88, 0, 2, 10], [90, 80, 1, 3, 20], [48, 100, 2, 1, 0], [100, 96, 0, 1, 0], [20, 6, 1, 1, 8], [112, 14, 3, 2, 14], [70, 20, 0, 1, 0], [12, 50, 2, 1, 0]];
+    sp.forEach(([x, y0, k, sz, len], n) => { const [R, t] = col[k]; const rr = 2 + sz * 1.6;
+      if (len) { drip(im, x + 1, y0, len, sz > 2 ? 4 : 3, R, t, { taper: true }); if (sz > 1) drip(im, x + 7, y0 + 2, Math.floor(len * 0.4), 2, R, t - 0.5, {}); }
+      blot(im, x + 3, y0, Math.round(rr * 1.4), Math.round(rr), n, (a, b, e, dx) => P(im, a, b, idx(R, t + (dx > 1 ? 1 : dx < -2 ? -1 : 0))), 0.2);
+      for (let q = 0; q < sz + 1; q++) { const a = x + 3 + Math.round(Math.cos(q * 2.4 + n) * (rr * 2.2)), b = y0 + Math.round(Math.sin(q * 2.4 + n) * (rr * 1.6)); rect(im, a, b, 2, 2, idx(R, t - 0.5)); } });
     return im;
   } },
-  // 6. lime plaster over brick, trowelled in soft planes, with a dozen reagent runs of different colours, widths and lengths; two spalls show the brick
-  { k: 'reagent_plaster_drips', title: 'Plaster hung with runs of every reagent', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, RG, 2), F = field(23, S, 4, 2), F2 = field(24, S, 5, 4);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = F(x, y), g = F2(x, y); P(im, x, y, idx(RG, 2 + (f > 0.3 ? 0.6 : f < -0.4 ? -0.6 : 0))); }
+  // 6. lime plaster over brick, trowelled in soft planes, with five great runs of reagent, runny and wide, in amber, green and violet, each with a lit east edge and a pooled head
+  { k: 'reagent_plaster_drips', title: 'Plaster with great runs of three reagents', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, RG, 2), F = field(23, S, 4, 2);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = F(x, y); P(im, x, y, idx(RG, 2 + (f > 0.3 ? 0.6 : f < -0.4 ? -0.6 : 0))); }
     for (let k = 0; k < 6; k++) { const y = 12 + k * 21 + Math.floor(hash(k, 1, 2) * 6); for (let x = 0; x < S; x++) if (hash((x >> 4) + k * 9, k, 3) < 0.7) { P(im, x, y, idx(RG, 3)); P(im, x, y + 1, idx(RG, 1)); } }
-    for (const [sx, sy, w, h] of [[22, 74, 24, 18], [90, 20, 20, 16]]) { const bx = new Map(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (x - w / 2) / (w / 2), dy = (y - h / 2) / (h / 2), e = Math.hypot(dx, dy) * (1 + 0.18 * Math.sin(Math.atan2(dy, dx) * 3 + sx)); if (e < 1) { const course = (y / 6) | 0, off = (course % 2) * 5, jx = (x + off) % 10 === 0, jy = y % 6 === 0; P(im, sx + x, sy + y, e > 0.84 ? RG[0] : jx || jy ? EA[1] : idx(EA, 3 - (y % 6 === 5 ? 1 : 0) + (x % 10 > 7 ? 0.8 : 0) + hash(x / 10 | 0, course, sx) * 0.9)); } } }
-    const C = [[SL, 2], [GN, 3], [GV, 3], [GRD, 2], [GB, 3], [IC, 3], [SL, 1], [GN, 2], [GV, 4], [GRD, 3], [IC, 2], [GB, 2]];
-    C.forEach(([R, t], n) => { const x = 4 + n * 10 + Math.floor(hash(n, 1, 9) * 5), y0 = Math.floor(hash((n * 5) % 12, 2, 9) * 84), len = 14 + Math.floor(hash(n, 3, 9) * 34), w = 3 + (hash(n, 4, 9) < 0.5 ? 0 : 1);
-      for (let j = 0; j < len * 0.8; j++) for (let i = -2; i < w + 2; i++) lift(im, x + i, y0 + j, -1); // the plaster soaks dark round the run
-      drip(im, x, y0, len, w, R, t, { taper: true, bead: true }); if (hash(n, 6, 9) < 0.5) drip(im, x + w + 3, y0 + 4, Math.floor(len * 0.5), 2, R, t, {});
-      for (let yy = -2; yy <= 2; yy++) for (let xx = -2; xx < w + 3; xx++) if (Math.hypot((xx - w / 2) / 1.3, yy) < 3) P(im, x + xx, y0 + yy, idx(R, t - (xx < 1 ? 1 : 0))); });
+    [[16, 4, SL, 2, 8, 70], [50, 0, GN, 3, 6, 96], [84, 12, GV, 3.2, 7, 60], [112, 2, SL, 2, 5, 40], [34, 70, GN, 3, 5, 44]].forEach(([x, y0, R, t, w, len], n) => {
+      for (let j = 0; j < len; j++) { const sw = Math.round(Math.sin(j * 0.09 + n * 2) * 3); for (let i = -2; i < w + 3; i++) lift(im, x + i + sw, y0 + j, -1); }
+      for (let j = 0; j < len; j++) { const sw = Math.round(Math.sin(j * 0.09 + n * 2) * 3), ww = Math.round(w * (0.7 + 0.5 * Math.sin(j * 0.13 + n) * 0.5 + 0.3)); for (let i = 0; i < ww; i++) P(im, x + i + sw, y0 + j, idx(R, t + (i >= ww - 2 ? 1 : i === 0 ? -1 : 0) - (j > len - 6 ? 0.6 : 0))); }
+      const sw = Math.round(Math.sin(len * 0.09 + n * 2) * 3); blot(im, x + sw + (w >> 1), y0 + len, (w >> 1) + 3, 4, n, (a, b, e, dx) => P(im, a, b, idx(R, t - 0.3 + (dx > 1 ? 1 : 0))), 0.2);
+      blot(im, x + (w >> 1), y0 + 2, (w >> 1) + 5, 4, n + 3, (a, b, e, dx) => P(im, a, b, idx(R, t + (dx > 1 ? 1 : -0.3))), 0.2); });
     return im;
   } },
   // 7. oak wainscot of broad vertical boards, iron straps nailed across, a plank burnt dark by an acid spill
@@ -117,16 +117,16 @@ export const PART_A = [
     for (const [sx, sy, w, h] of [[34, 40, 14, 40], [98, 52, 12, 34]]) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const wob = Math.round(Math.sin(y * 0.4) * 2), e = Math.hypot((x - w / 2 + wob) / (w / 2), (y - h / 2) / (h / 2)); if (e < 1) lift(im, sx + x, sy + y, e < 0.6 ? -2 : -1); }
     return im;
   } },
-  // 8. a wall of glass: bottle bottoms (punts) set in lime, offset rows; mostly bottle green, some amber, rare teal and violet
-  { k: 'bottle_end_glass', title: 'Bottle-bottom glass wall in lime', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, RG, 1), F = field(61, S, 4, 3);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x, y) > 0.3) lift(im, x, y, -1);
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
-      const cx = i * 16 + 8 + (j % 2) * 8, cy = j * 16 + 8, h = hash(i, j, 61), pal = h < 0.7 ? [GN, 2.2] : h < 0.88 ? [SL, 1.2] : h < 0.96 ? [IC, 2.2] : [GV, 2.5];
-      for (let a = -6; a <= 6; a++) for (let b = -2; b <= 2; b++) { if (Math.hypot(a, b * 2.2) < 6.2) P(im, cx + a + 1, cy + 6 + b + 1, RG[0]); } // the lime shade under each bottle end
-      disc(im, cx, cy, 6, (l, d) => { const [R, t] = pal; if (d > 0.84) return idx(R, t - 1.4 + (l > 0.3 ? 1 : 0)); if (d < 0.3) return idx(R, t - 1.2); if (d < 0.48) return idx(R, t + (l > 0.1 ? 1 : -0.4)); return idx(R, t - 0.3 + (l > 0.4 ? 1 : l < -0.4 ? -0.8 : 0)); });
-      P(im, cx + 2, cy - 3, idx(pal[0], pal[1] + 2)); P(im, cx + 3, cy - 3, idx(pal[0], pal[1] + 1.5)); P(im, cx + 3, cy - 2, idx(pal[0], pal[1] + 1.5));
-    }
+  // 8. glass bricks: square blocks of bottle glass set in a lead came grid, bubbles and seed in the glass, a few amber and clouded ones, a cracked one
+  { k: 'glass_brick_came', title: 'Square glass bricks in lead came', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, ST, 1), T = 16;
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const x0 = i * T + (j % 2) * 0, y0 = j * T, h = hash(i, j, 61), pal = h < 0.62 ? [GN, 2.2] : h < 0.84 ? [SL, 1.3] : h < 0.94 ? [VG, 1.6] : [DP, 3];
+      for (let y = 2; y < T; y++) for (let x = 2; x < T; x++) { const l = ((x - 8) - (y - 8)) / 14; let t = pal[1] + (y === 2 ? 0.8 : 0) + (x === T - 1 ? 0.8 : 0) + (x === 2 || y === T - 1 ? -0.8 : 0) + (l > 0.2 ? 0.5 : -0.2) * (Math.abs(x - 8) < 5 && Math.abs(y - 8) < 5 ? 0.5 : 0.1) + (Math.floor((x + y) / 7) % 2 ? 0.3 : 0); P(im, x0 + x, y0 + y, idx(pal[0], t)); }
+      for (let x = 0; x < T; x++) { P(im, x0 + x, y0, ST[4]); P(im, x0 + x, y0 + 1, ST[2]); } for (let y = 0; y < T; y++) { P(im, x0, y0 + y, ST[1]); P(im, x0 + 1, y0 + y, ST[3]); }
+      const r = hash(i, j, 62); for (let b = 0; b < 3; b++) { const bx = x0 + 4 + Math.floor(hash(i, j, 70 + b) * 9), by = y0 + 4 + Math.floor(hash(i, j, 80 + b) * 9); P(im, bx, by, idx(pal[0], pal[1] + 1.8)); P(im, bx + 1, by, idx(pal[0], pal[1] + 0.8)); P(im, bx, by + 1, idx(pal[0], pal[1] - 0.8)); }
+      if (r < 0.1) { let cx = x0 + 3, cy = y0 + 2; for (let k = 0; k < 14; k++) { cx += hash(k, i, 3) < 0.6 ? 1 : 0; cy += 1; P(im, cx, cy, DP[0]); P(im, cx + 1, cy, idx(pal[0], pal[1] + 1.6)); } }
+      if (hash(i, j, 66) < 0.16) rect(im, x0 + 2, y0 + 14 - 0, 2, 2, DP[0]); }
+    for (let k = 0; k < 8; k++) for (let j = 0; j < 8; j++) { P(im, k * T + 7 + (j % 3), j * T, ST[5]); }
     return im;
   } },
 ];

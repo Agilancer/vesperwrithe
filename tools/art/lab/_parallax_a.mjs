@@ -58,7 +58,7 @@ function still(T, cx, FL, o = {}) { const pr = o.pr ?? 24, seat = o.seat ?? 30, 
   cyl(T, cx - 8, py - pr - 3, 17, 7, Cu, 3.2, { hoops: [] }); T.rect(cx - 10, py - pr + 3, 21, 2, at(Cu, 4.4)); T.rect(cx - 10, py - pr + 5, 21, 1, at(Cu, 1.8));
   // the head (a Moor's head dome) on the collar, the swan neck arching over to a tub
   const hy = py - pr - 3; bulge(T, hx, hy - 3, 12, hh, Cu, 3.4); T.rect(hx - 6, hy - 3 + hh - 3, 13, 4, at(Cu, 2.8)); T.rect(hx - 8, hy + hh - 7, 17, 2, at(Cu, 4.2));
-  const tx = cx + pr + 14, ty = FL - (o.tubH ?? 62), top = hy - hh - 6; tube(T, [[hx + 1, hy - hh - 6], [hx + 3, top - 12], [hx + 14, top - 20], [hx + 30, top - 16], [tx + 5, ty - 18], [tx + 12, ty - 2]], 5, Cu, 3.4);
+  const tx = cx + pr + 14, ty = FL - (o.tubH ?? 62), top = hy - hh - 6 - (o.col ? 44 : 0); if (o.col) { cyl(T, hx - 8, top + 4, 17, 46, Cu, 3.2, { hoops: [10, 28], HR: Cu, hb: 3.8 }); T.rect(hx - 10, top + 2, 21, 3, at(Cu, 4.6)); } tube(T, [[hx + 1, top + 2], [hx + 3, top - 12], [hx + 14, top - 20], [hx + 30, top - 16], [tx + 5, ty - 18], [tx + 12, ty - 2]], 5, Cu, 3.4);
   collar(T, hx + 2, top - 6, 5, true, Cu, 3.4); collar(T, tx + 12, ty - 8, 5, true, Cu, 3.4);
   // the condenser: a cooling tub of copper with a lid, hoops, a water gauge and a tap with a receiver under it
   const tw = 30; cyl(T, tx - 2, ty, tw, FL - ty, Cu, 2.9, { hoops: [6, FL - ty - 12], HR: Cu, hb: 3.4 }); T.rect(tx - 3, ty - 3, tw + 2, 4, at(Cu, 4.2)); T.rect(tx - 3, ty + 1, tw + 2, 1, at(Cu, 1.6));
@@ -70,7 +70,7 @@ export function stillHall() { const H = 224, FL = 214, T = new Tx(H);
   // vault shadow at the top and cold arches in the dark wall behind
   for (let k = 0; k < 4; k++) { const cx = 52 + k * 128; fillRect(T, cx - 36, 26, cx + 36, 130, (x, y) => (roundArch(cx, 62, 36)(x, y) ? at(Ea, 0.6 + (x > cx + 30 ? 0.8 : 0)) : null) || T.get(x, y)); }
   T.map(0, 0, W, 40, (c, x, y) => lit(c, -2 + (y > 22 ? 1 : 0)));
-  still(T, 52, FL, { pr: 26, seat: 30, seed: 1, tubH: 70, hh: 16 }); still(T, 180, FL, { pr: 20, seat: 26, seed: 2, tubH: 56, hh: 14 }); still(T, 308, FL, { pr: 26, seat: 30, seed: 3, tubH: 66, hh: 17 }); still(T, 436, FL, { pr: 20, seat: 28, seed: 4, tubH: 60, hh: 14 });
+  still(T, 52, FL, { pr: 26, seat: 30, seed: 1, tubH: 70, hh: 16 }); still(T, 180, FL, { pr: 20, seat: 26, seed: 2, tubH: 74, hh: 14, col: 1 }); still(T, 308, FL, { pr: 26, seat: 30, seed: 3, tubH: 66, hh: 17 }); still(T, 436, FL, { pr: 20, seat: 40, seed: 4, tubH: 48, hh: 12 });
   for (const cx of [52, 180, 308, 436]) pool(T, cx - 15, FL - 14, 40, 28, 3);
   skirt(T, FL, 10, { b: 2.4, nose: false });
   for (let x = 0; x < W; x += 4) {} return T; }
@@ -99,11 +99,11 @@ export function alembicWall() { const H = 192, FL = 184, T = new Tx(H);
 // 3 bottle bays: stone piers, round-arched bays, slate shelves of bottles, glyph plates on the piers
 export function bottleBays() { const H = 224, FL = 216, T = new Tx(H), KINDS = ['wine', 'sq', 'flask', 'tall', 'jar', 'cone', 'sm', 'wine', 'tall'], WD = { wine: 9, sq: 11, flask: 15, tall: 7, jar: 13, cone: 15, sm: 7 };
   sootBrick(T, 0, 0, W, H, 2.5, { seed: 8 });
-  for (let k = 0; k < 8; k++) { const x0 = k * 64 + 7, x1 = k * 64 + 57, cx = (x0 + x1) / 2, arch = roundArch(cx, 46, 25);
-    fillRect(T, x0, 20, x1, FL - 8, (x, y) => (y >= 46 || arch(x, y) ? at(Dp, 0.8 + (x > x1 - 4 ? 0.5 : 0)) : T.get(x, y)));
+  for (let k = 0; k < 8; k++) { const x0 = k * 64 + 7, x1 = k * 64 + 57, cx = (x0 + x1) / 2, ys = [46, 38, 54, 44, 58, 40, 50, 36][k], arch = roundArch(cx, ys, 25);
+    fillRect(T, x0, ys - 26, x1, FL - 8, (x, y) => (y >= ys || arch(x, y) ? at(Dp, 0.8 + (x > x1 - 4 ? 0.5 : 0)) : T.get(x, y)));
     // a stone voussoir ring around the arch
-    for (let y = 18; y < 46; y++) for (let x = x0 - 3; x < x1 + 3; x++) { if (!roundArch(cx, 46, 28)(x, y) || arch(x, y)) continue; const e = !roundArch(cx, 46, 28)(x, y - 1) || x > cx + 20 ? 1.2 : 0; T.px(x, y, at(St, 2.4 + e + (((x * 3 + y) >> 3) % 2 ? 0.3 : -0.3))); }
-    const sh = [44, 76, 108, 140, 172, 204];
+    for (let y = ys - 28; y < ys; y++) for (let x = x0 - 3; x < x1 + 3; x++) { if (!roundArch(cx, ys, 28)(x, y) || arch(x, y)) continue; const e = !roundArch(cx, ys, 28)(x, y - 1) || x > cx + 20 ? 1.2 : 0; T.px(x, y, at(St, 2.4 + e + (((x * 3 + y) >> 3) % 2 ? 0.3 : -0.3))); }
+    const sh = k % 3 === 1 ? [56, 90, 124, 158, 192] : k % 4 === 3 ? [48, 84, 120, 156, 192] : [44, 76, 108, 140, 172, 204];
     sh.forEach((sy, ri) => { slab(T, x0, x1, sy, 3, St, 3.4); let x = x0 + 3, i = 0; const lim = ri === 0 ? 14 : 29;
       while (x < x1 - 4 && i < 20) { const kd = ri === 0 ? 'sm' : KINDS[Math.floor(hv(k * 7 + i, ri, 31) * KINDS.length)], w = WD[kd], g = Math.floor(hv(i, k + ri, 33) * 4); if (hv(i, ri + k * 3, 34) < 0.1) { x += 8; i++; continue; }
         if (x + w > x1 - 3) break; const L = LIQ[Math.floor(hv(k + i * 5, ri, 35) * LIQ.length)], fill = [0, 0.4, 0.7, 0.9][Math.floor(hv(i, ri + k, 36) * 4)];
