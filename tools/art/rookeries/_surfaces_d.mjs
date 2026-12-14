@@ -92,7 +92,7 @@ export const PART_D = [
     for (let r = 0; r < 4; r++) { const y0 = r * 16, cx = 20 + Math.floor(rnd(r, 1, 371) * 24), hw = 10 + Math.floor(rnd(r, 2, 371) * 12);
       for (let j = 0; j < 5; j++) for (let x = 0; x < S; x++) { const d = Math.abs(x - cx), wear = d < hw ? (d < hw - 4 ? 1.0 : 0.5) : 0; P(im, x, y0 + j, idx(SIL, (j === 0 ? 4.4 : j === 4 ? 2.2 : 3.4) + wear * (j === 0 ? 0.3 : 1) + (rnd(x >> 3, r, 372) < 0.1 ? -0.4 : 0))); }
       for (let x = 0; x < S; x++) P(im, x, y0 + 5, idx(SIL, 0.4));
-      const ws = fit(S, [16, 24, 24], 370 + r); let x = 0; ws.forEach((w, n) => { plank(im, x, y0 + 6, w, 10, SIL, 2.0 + (rnd(r, n, 373) - 0.5) * 0.7, { seed: r * 5 + n, joint: 1.2 }); nail(im, x + 3, y0 + 10, SIL, 3.4); x += w; });
+      const ws = fit(S, [16, 24, 24], 370 + r); let x = 0; ws.forEach((w, n) => { const b = 2.0 + (rnd(r, n, 373) - 0.5) * 0.7; for (let j = 6; j < 16; j++) for (let i = 0; i < w; i++) P(im, x + i, y0 + j, idx(SIL, b + (i === 0 ? -1.4 : i === w - 1 ? 0.7 : 0) + (j === 6 ? -0.6 : j === 15 ? -0.6 : 0))); nail(im, x + 3, y0 + 10, SIL, 3.4); x += w; });
       for (let x = 0; x < S; x++) P(im, x, y0 + 6, idx(SIL, 0.8)); }
     return im;
   } },
