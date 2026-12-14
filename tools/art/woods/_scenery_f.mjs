@@ -46,34 +46,29 @@ function waspNest() { return mk(28, 46, (img) => {
   for (let y = 12; y < 42; y += 4) for (let x = 3; x < 24; x++) if (img.a(x, y)) img.px(x, y, ST[2]);
   for (let j = 38; j < 44; j++) for (let i = 11; i < 16; i++) if (img.a(i, j - 1) || j > 40) img.px(i, j, j > 41 ? LF[0] : LF[1]); }); }
 
-function crowCage() { return mk(32, 66, (img) => {
+function birdCage() { return mk(32, 66, (img) => {
   limb(img, 0, 3, 31, 2, 4, 3, BK, 3); ringF(img, 16, 8, 3, I, 3, 1); chainV(img, 16, 11, 26, I);
-  // an iron cage of strap hoops and bars, domed, a flat floor; a dead crow lies on it, wings slack
-  for (let j = 26; j < 64; j++) { const t = (j - 26) / 38, hw = j < 36 ? 4 + (j - 26) * 1.1 : 11; for (const sx of [-1, 1]) { const x = Math.round(16 + sx * hw); img.px(x, j, I[sx > 0 ? 4 : 2]); if (hw > 6 && sx > 0) img.px(x + 1, j, I[3]); } }
+  for (let j = 26; j < 64; j++) { const hw = j < 36 ? 4 + (j - 26) * 1.1 : 11; for (const sx of [-1, 1]) { const x = Math.round(16 + sx * hw); img.px(x, j, I[sx > 0 ? 4 : 2]); if (hw > 6 && sx > 0) img.px(x + 1, j, I[3]); } }
   for (const x of [11, 16, 21]) for (let j = 31; j < 63; j++) img.px(x, j, I[x > 15 ? 4 : 3]); for (const y of [34, 48, 62]) for (let x = 5; x < 28; x++) img.px(x, y, I[y === 62 ? 3 : x > 16 ? 5 : 3]);
   for (let x = 5; x < 28; x++) { img.px(x, 63, I[1]); img.px(x, 64, I[2]); }
-  // the crow
-  lump(img, [[8, 62], [9, 57], [14, 54], [21, 55], [25, 58], [24, 62]], LF, 2, { band: 1, hi: 1 });
-  for (let k = 0; k < 6; k++) { img.px(10 + k * 2, 60, LF[1]); } lump(img, [[7, 57], [4, 55], [5, 51], [9, 53]], LF, 1, { band: 1, hi: 1 }); img.px(3, 53, WX[0]); img.px(4, 53, WX[1]); img.px(8, 54, ST[3]);
-  for (let k = 0; k < 4; k++) { img.px(24 + (k > 1 ? 1 : 0), 61 + 0, I[3]); }
-  img.px(26, 62, ST[3]); img.px(27, 63, ST[3]); img.px(10, 63, LF[1]); }); }
+  // empty: a bone and a feather on the floor of it, the little door ajar
+  for (let x = 8; x < 17; x++) { img.px(x, 61, WX[x % 4 < 3 ? 2 : 1]); } img.px(7, 60, WX[2]); img.px(8, 60, WX[2]); img.px(17, 60, WX[2]); img.px(17, 62, WX[1]);
+  for (let k = 0; k < 7; k++) { img.px(19 + k, 60 - (k > 3 ? 0 : 0), ST[3 + (k % 2)]); img.px(19 + k, 61, ST[2]); } img.px(26, 60, ST[5]);
+  for (let j = 40; j < 52; j++) img.px(24, j, 0); for (let j = 40; j < 52; j++) img.px(25, j, I[2]); }); }
 
 function swayingLantern() { const fl = [11, 54]; return { img: mk(22, 74, (img) => {
   limb(img, 0, 3, 21, 2, 4, 3, BK, 3); for (let j = 0; j < 4; j++) { img.px(9, 5 + j, I[4]); img.px(10, 5 + j, I[2]); } ringF(img, 10, 11, 3, I, 3, 1);
   chainV(img, 10, 13, 44, I); for (let k = 0; k < 4; k++) { img.px(10, 44 + k, I[3]); } ringF(img, 11, 48, 3, I, 3, 1);
   lantern(img, 11, 50, 11, 20); }), flames: [fl] }; }
 
-function hungDeer() { return mk(42, 80, (img) => {
-  limb(img, 0, 3, 41, 2, 4, 3, BK, 3); for (let j = 0; j < 14; j++) { img.px(20, 5 + j, WD[3]); img.px(21, 5 + j, WD[4]); }
-  // a gambrel stick through the hocks, then the dressed carcass hung head-down: opened ribs, flank, forelegs, neck
-  limb(img, 11, 19, 31, 19, 2, 2, WD, 4);
-  for (const x of [14, 28]) limb(img, x, 20, x - 1 + (x > 20 ? 2 : 0), 32, 3, 2, EA, 3);
-  lump(img, [[11, 22], [31, 22], [34, 34], [33, 48], [28, 58], [21, 60], [14, 58], [9, 48], [8, 34]], EA, 4, { band: 2, tone: (x, y) => (y > 50 ? -1 : 0) });
-  lump(img, [[15, 32], [27, 32], [29, 46], [25, 55], [17, 55], [13, 46]], E.blood, 0, { band: 1, hi: 0, tone: () => 0 });
-  for (let y = 34; y < 54; y += 4) for (let x = 16; x < 27; x++) if (img.a(x, y)) img.px(x, y, WX[x > 21 ? 1 : 0]);
-  for (const [x0, x1] of [[16, 13], [26, 29]]) limb(img, x0, 55, x1, 70, 4, 2, EA, 3);
-  for (const x of [15, 27]) limb(img, x, 58, x + (x < 20 ? -1 : 1), 72, 3, 2, EA, 4); img.px(14, 73, ST[3]); img.px(28, 73, ST[3]);
-  limb(img, 21, 56, 21, 68, 7, 5, EA, 4); lump(img, [[17, 66], [25, 66], [24, 74], [22, 79], [20, 79], [18, 74]], EA, 4, { band: 1, hi: 1 }); img.px(21, 77, LF[0]); img.px(22, 77, LF[0]); img.px(16, 66, EA[3]); img.px(26, 66, EA[4]); }); }
+function hungGame() { return mk(42, 66, (img) => {
+  limb(img, 0, 3, 41, 2, 4, 3, BK, 3); rope(img, 6, 5, 6, 12, 0, 3); rope(img, 36, 5, 36, 12, 0, 3); limb(img, 3, 13, 39, 13, 3, 3, WD, 3);
+  // two hares and a cock pheasant hung by the hocks / feet from a pole rail
+  const hare = (x) => { rope(img, x, 14, x, 17, 0, 3); lump(img, [[x - 5, 17], [x + 5, 17], [x + 6, 30], [x + 4, 40], [x, 42], [x - 4, 40], [x - 6, 30]], WD, 2, { band: 2, hi: 1, tone: (X, Y) => (Y > 34 ? -1 : 0) + (H(X >> 1, Y >> 2, x) > 0.8 ? 1 : 0) });
+    limb(img, x - 1, 40, x - 3, 49, 4, 3, WD, 2); lump(img, [[x - 5, 48], [x + 1, 48], [x + 2, 56], [x - 2, 59], [x - 6, 54]], EA, 3, { band: 1, hi: 1 }); limb(img, x - 3, 49, x - 8, 60, 2, 2, EA, 3); limb(img, x - 1, 47, x + 2, 62, 2, 2, EA, 4); img.px(x - 4, 55, LF[0]); for (let j = 0; j < 7; j++) { img.px(x + 5 - (j > 3 ? 1 : 0), 28 + j, WD[4]); } img.px(x, 43, WX[2]); img.px(x + 1, 43, WX[1]); };
+  hare(10); hare(26);
+  rope(img, 37, 14, 37, 17, 0, 3); lump(img, [[34, 17], [40, 17], [41, 26], [39, 34], [35, 34], [33, 26]], EA, 4, { band: 2, hi: 1, tone: (X, Y) => ((X + Y) % 5 === 0 ? -1 : 0) }); limb(img, 37, 33, 37, 48, 3, 2, EA, 3); limb(img, 36, 33, 35, 62, 2, 1, WD, 3); limb(img, 38, 33, 40, 56, 2, 1, WD, 4);
+  for (let j = 0; j < 4; j++) { img.px(36 + (j & 1), 48 + j, LF[1]); } img.px(37, 62, WX[2]); }); }
 
 export const ITEMS = [
   { k: 'moss_curtain', title: 'Curtain of grey-green moss hanging in strands from a bough', at: 'ceil', paint: mossCurtain },
@@ -83,7 +78,7 @@ export const ITEMS = [
   { k: 'noose_bough', title: 'Bough with a hangman\'s rope: seven-turn knot and the loop beneath', at: 'ceil', paint: nooseBough },
   { k: 'mistletoe_ball', title: 'Ball of mistletoe with pale berries, hung under a twig', at: 'ceil', paint: mistletoe },
   { k: 'wasp_nest', title: 'Grey paper wasp nest hung from a twig by a short stalk, mouth below', at: 'ceil', paint: waspNest },
-  { k: 'crow_cage', title: 'Iron bird cage on a chain from a bough with a dead crow lying in it', at: 'ceil', paint: crowCage },
+  { k: 'bird_cage', title: 'Empty iron bird cage on a chain from a bough, the door ajar, a bone and a grey feather on its floor', at: 'ceil', paint: birdCage },
   { k: 'swaying_lantern', title: 'Lantern on a long chain from a bough, lit', at: 'ceil', paint: swayingLantern },
-  { k: 'hung_deer', title: 'Dressed deer carcass hung head-down by its hocks from a gambrel stick on a rope', at: 'ceil', paint: hungDeer },
+  { k: 'hung_game', title: 'Pole rail on two ropes from a bough with two hares and a pheasant hung from it', at: 'ceil', paint: hungGame },
 ];

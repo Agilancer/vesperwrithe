@@ -112,21 +112,17 @@ function mossDrape() { return mk(34, 48, (img) => {
   lump(img, [[0, 0], [33, 0], [33, 12], [30, 22], [26, 30], [23, 24], [19, 38], [15, 46], [11, 34], [8, 26], [4, 32], [0, 20]], GR, 3, { band: 3, hi: 1, tone: (x, y) => (H(x >> 1, y >> 2, 4) > 0.75 ? -1 : 0) + (y > 24 ? -1 : 0) });
   for (const x of [4, 12, 19, 27]) for (let j = 0; j < 10; j++) if (img.a(x, 8 + j)) img.px(x, 8 + j, GR[j < 2 ? 4 : 2]); }); }
 
-function cabinShutter() { return mk(28, 44, (img) => {
-  for (let i = 0; i < 20; i++) for (let j = 0; j < 42; j++) { const x = 4 + i, y = 1 + j, k = Math.floor(i / 5), p = i % 5; let t = 3 + (H(k, 3, 3) > 0.5 ? 0 : 1) - 1; if (p === 0 && i > 0) t -= 2; else if (p === 1) t += 1; if (j === 0) t += 1; if (H(k, Math.floor(j / 9), 6) > 0.85) t -= 1; img.px(x, y, idx(WD, t)); }
-  for (const y of [7, 31]) { board(img, 4, y, 20, 5, 3, { seed: y }); for (const x of [6, 21]) { img.px(x, y + 1, I[5]); img.px(x + 1, y + 2, I[1]); } }
-  for (const y of [8, 32]) for (let x = 0; x < 8; x++) { img.px(x, y, I[x > 4 ? 4 : 3]); img.px(x, y + 1, I[2]); } img.px(0, 7, I[3]); img.px(0, 10, I[3]);
-  for (let j = 0; j < 6; j++) img.px(24, 18 + j, I[j === 0 ? 5 : 3]); img.px(25, 18, I[4]);
-  img.px(14, 38, WD[1]); img.px(15, 39, WD[1]); }); }
+function cabinShutter() { return mk(15, 34, (img) => {
+  for (let i = 0; i < 11; i++) for (let j = 0; j < 32; j++) { const x = 3 + i, y = 1 + j, k = Math.floor(i / 4), p = i % 4; let t = 3 + (H(k, 3, 3) > 0.5 ? 0 : 1) - 1; if (p === 0 && i > 0) t -= 2; else if (p === 1) t += 1; if (j === 0) t += 1; if (H(k, Math.floor(j / 9), 6) > 0.85) t -= 1; img.px(x, y, idx(WD, t)); }
+  for (const y of [6, 24]) { board(img, 3, y, 11, 4, 3, { seed: y }); img.px(12, y + 1, I[5]); }
+  for (const y of [7, 25]) for (let x = 0; x < 5; x++) { img.px(x, y, I[x > 2 ? 4 : 3]); img.px(x, y + 1, I[2]); }
+  for (let j = 0; j < 4; j++) img.px(13, 14 + j, I[j === 0 ? 5 : 3]); }); }
 
-function cabinWindowLit() { const fl = [18, 24]; return { img: mk(36, 46, (img) => {
-  // a squared plank frame, sill and lintel; four small leaded panes lit from inside, a wooden cross
-  board(img, 1, 1, 34, 6, 4, { seed: 2 }); board(img, 1, 39, 36, 6, 3, { seed: 3 }); post(img, 1, 6, 6, 34, 3, { seed: 4 }); post(img, 29, 6, 6, 34, 4, { seed: 5 });
-  for (let j = 7; j < 39; j++) for (let i = 7; i < 29; i++) { const dx = Math.abs(i - 18), dy = Math.abs(j - 23), d = dx * 0.35 + dy * 0.3; img.px(i, j, GO[Math.max(1, Math.min(3, Math.round(3.4 - d)))]); }
-  for (let j = 7; j < 39; j++) { img.px(17, j, WD[2]); img.px(18, j, WD[3]); } for (let i = 7; i < 29; i++) { img.px(i, 22, WD[2]); img.px(i, 23, WD[3]); }
-  for (let i = 7; i < 29; i++) { img.px(i, 7, WD[1]); } for (let j = 7; j < 39; j++) { img.px(7, j, WD[1]); }
-  for (const [x, y] of [[11, 11], [22, 11], [11, 28], [22, 28]]) { img.px(x, y, GO[4]); img.px(x + 1, y, GO[4]); }
-  for (const x of [2, 33]) img.px(x, 3, I[4]); }), flames: [fl] }; }
+function cabinWindowLit() { const fl = [13, 16]; return { img: mk(26, 34, (img) => {
+  board(img, 1, 1, 24, 4, 4, { seed: 2 }); board(img, 1, 29, 26 - 1, 4, 3, { seed: 3 }); post(img, 1, 4, 4, 26, 3, { seed: 4 }); post(img, 21, 4, 4, 26, 4, { seed: 5 });
+  for (let j = 5; j < 29; j++) for (let i = 5; i < 21; i++) { const dx = Math.abs(i - 13), dy = Math.abs(j - 17), d = dx * 0.4 + dy * 0.3; img.px(i, j, GO[Math.max(1, Math.min(3, Math.round(3.4 - d)))]); }
+  for (let j = 5; j < 29; j++) { img.px(12, j, WD[2]); img.px(13, j, WD[3]); } for (let i = 5; i < 21; i++) { img.px(i, 16, WD[2]); img.px(i, 17, WD[3]); }
+  for (const [x, y] of [[8, 8], [16, 8], [8, 21], [16, 21]]) { img.px(x, y, GO[4]); img.px(x + 1, y, GO[4]); } }), flames: [fl] }; }
 
 function lintelAntlers() { return mk(62, 30, (img) => {
   logH(img, 0, 18, 62, 12, { b: 3, seed: 12, endL: 'cut', endR: 'cut' });

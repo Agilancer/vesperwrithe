@@ -14,15 +14,13 @@ function hideFrame() { return mk(40, 50, (img) => {
   rope(img, 10, 38, 10, 41, 0, 4, EA); rope(img, 22, 38, 22, 41, 0, 4, EA); rope(img, 31, 37, 31, 41, 0, 4, EA);
   foot(img, 0, 40, 50, 2); }); }
 
-function ginTrap() { return mk(30, 18, (img) => {
-  // plate, springs, two toothed jaws sprung wide open, a chain to a stake
-  for (let x = 9; x < 21; x++) { img.px(x, 15, I[x > 16 ? 4 : 3]); img.px(x, 16, I[2]); img.px(x, 14, I[x > 14 ? 5 : 3]); }
-  for (let x = 12; x < 18; x++) { img.px(x, 13, I[x > 14 ? 4 : 2]); }
-  for (const s of [-1, 1]) { for (let k = 0; k < 10; k++) { const x = 15 + s * (3 + k * 0.9), y = 14 - k * 1.05; img.px(Math.round(x), Math.round(y), I[s > 0 ? 4 : 3]); img.px(Math.round(x), Math.round(y) + 1, I[s > 0 ? 3 : 2]); if (k > 1 && k % 2 === 0) img.px(Math.round(x - s * 1), Math.round(y) - 1 + 0, I[5]); } }
-  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { img.px(15 + s * (4 + k), 15, I[2]); }
-  for (let k = 0; k < 6; k++) { img.px(21 + k, 16 + (k % 2 ? 0 : -1), I[k % 2 ? 3 : 4]); } for (let j = 0; j < 8; j++) img.px(28, 10 + j, WD[j === 0 ? 5 : 4]); img.px(27, 10, WD[3]);
-  for (let x = 0; x < 30; x++) if (H(x >> 1, 3, 1) > 0.5) img.px(x, 17, EA[2]);
-  foot(img, 0, 30, 18, 2, 1); }); }
+function ginTrap() { return mk(34, 14, (img) => {
+  // a sprung gin trap lying shut: a flat oval of two iron jaws meeting in a toothed seam, two flat springs, a chain to a peg
+  lump(img, [[8, 12], [6, 9], [10, 6], [22, 6], [26, 9], [24, 12]], I, 3, { band: 1, hi: 2 });
+  for (let x = 9; x < 24; x += 2) { img.px(x, 9, I[1]); img.px(x + 1, 8, I[5]); }
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { img.px(Math.round(16 + s * (10 + k)), 10 - (k >> 1), I[s > 0 ? 4 : 2]); img.px(Math.round(16 + s * (10 + k)), 11 - (k >> 1), I[2]); }
+  for (let k = 0; k < 7; k++) img.px(27 + k, 11 + (k % 2 ? 0 : -1) + 0, I[k % 2 ? 3 : 4]); for (let j = 0; j < 4; j++) img.px(33, 9 + j, WD[j === 0 ? 5 : 4]);
+  foot(img, 0, 34, 14, 2, 1); }); }
 
 function snareSpringe() { return mk(34, 42, (img) => {
   // a hazel sapling bent over and pegged, a cord down to a noose of wire hung low over a run
@@ -85,7 +83,7 @@ function cairnSmall() { return mk(34, 38, (img) => {
 
 export const ITEMS = [
   { k: 'hide_frame', title: 'Stretching frame of two posts and two bars with a deer hide laced into it', at: 'floor', paint: hideFrame },
-  { k: 'gin_trap', title: 'Iron gin trap sprung open, toothed jaws up, chained to a stake', at: 'floor', paint: ginTrap },
+  { k: 'gin_trap', title: 'Iron gin trap sprung shut, lying flat, chained to a peg', at: 'floor', paint: ginTrap },
   { k: 'snare_springe', title: 'Hazel springe: bent sapling, cord, peg and a wire noose low over a run', at: 'floor', paint: snareSpringe },
   { k: 'fish_rack', title: 'Drying rack of two forked posts and a pole with five split fish hung by cords', at: 'floor', paint: fishRack },
   { k: 'net_creel', title: 'Fishing net hung to dry between two poles, cork floats, a wicker creel at the foot', at: 'floor', paint: netCreel },

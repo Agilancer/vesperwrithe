@@ -33,14 +33,13 @@ function cartWheel() { return mk(40, 38, (img) => {
   for (let x = 3; x < 36; x++) { img.px(x, 37, EA[1]); if (x % 3) img.px(x, 36, EA[2]); }
   mossCrown(img, 8, 30, 3, 0.4, 1); foot(img, 0, 40, 38, 5, 1); }); }
 
-function droppedLantern() { return { img: mk(22, 16, (img) => {
-  // a horn lantern fallen on its side: cap to the right, the glass still lit, the ring handle upturned
-  for (let x = 4; x < 16; x++) for (let j = 4; j < 13; j++) { const edge = x === 4 || x === 15 || j === 4 || j === 12 || x === 9; const dx = Math.abs(x - 10), dy = Math.abs(j - 8); if (edge) img.px(x, j, I[x === 15 || j === 4 ? 4 : 2]); else img.px(x, j, FL[dx * 0.8 + dy * 0.9 < 1.6 ? 4 : dx * 0.8 + dy * 0.9 < 3 ? 3 : 2]); }
+function droppedLantern() { return mk(24, 16, (img) => {
+  // a horn lantern lying on its side, put out: dull glass, a cold wick, lamp oil run out onto the ground
+  for (let x = 4; x < 16; x++) for (let j = 4; j < 13; j++) { const edge = x === 4 || x === 15 || j === 4 || j === 12 || x === 9; if (edge) img.px(x, j, I[x === 15 || j === 4 ? 4 : 2]); else img.px(x, j, (x + j) % 5 === 0 ? E.glass[2] : E.glass[1]); }
   for (let j = 4; j < 13; j++) for (let i = 0; i < 3; i++) img.px(16 + i, j, I[i === 2 ? 3 : i === 0 ? 4 : 5 - (j > 9 ? 2 : 0)]);
   for (let j = 5; j < 12; j++) img.px(2 + (j & 1 ? 0 : 1), j, I[2]); img.px(3, 8, I[3]);
   ringF(img, 11, 3, 3, I, 3, 1); for (let x = 3; x < 20; x++) img.px(x, 13, I[1]);
-  for (let x = 2; x < 20; x++) if (H(x >> 1, 4, 3) > 0.4) img.px(x, 14, EA[2]);
-  }), flames: [[10, 8]] }; }
+  for (let x = 0; x < 11; x++) { img.px(x, 14, WA[x % 4 < 3 ? 0 : 1]); if (x > 1 && x < 9) img.px(x, 13, WA[1]); } img.px(5, 13, GL[2]); img.px(6, 13, GL[3]); }); }
 
 function smallBones() { return mk(30, 14, (img) => {
   const bone = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.4); for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(x0 + (x1 - x0) * t), y = Math.round(y0 + (y1 - y0) * t); img.px(x, y, WX[i % 5 < 3 ? 2 : 1]); img.px(x, y + 1, WX[0]); } for (const [x, y] of [[x0, y0], [x1, y1]]) { img.px(x, y - 1, WX[2]); img.px(x + 1, y, WX[2]); } };
@@ -64,10 +63,14 @@ function scarecrow() { return mk(46, 86, (img) => {
   // a leaning pole and cross-bar, a sack head stuffed with straw, a rag coat hung on the bar, straw spilling from the cuffs and hem
   limb(img, 22, 85, 22, 8, 4, 3, WD, 3); limb(img, 2, 25, 44, 27, 3, 3, WD, 3);
   lump(img, [[19, 16], [18, 11], [20, 6], [25, 4], [29, 7], [29, 13], [27, 18]], WD, 3, { band: 2, tone: (x, y) => (y > 14 ? -1 : 0) });
-  for (let x = 20; x < 28; x++) { img.px(x, 17, WD[2]); img.px(x, 18, WD[3]); } for (const [x, y] of [[21, 10], [22, 10], [25, 9], [26, 9], [23, 13], [24, 13]]) img.px(x, y, LF[1]);
+  for (let x = 20; x < 28; x++) { img.px(x, 17, WD[2]); img.px(x, 18, WD[3]); }
+  for (const x of [21, 25]) { img.px(x, 10, WX[2]); img.px(x + 1, 10, WX[1]); img.px(x, 11, WX[1]); img.px(x + 1, 11, LF[0]); }
+  for (let k = 0; k < 5; k++) img.px(21 + k, 14 + (k & 1), LF[1]);
+  lump(img, [[14, 7], [16, 5], [34, 5], [35, 8]], BK, 2, { band: 1, hi: 2 }); lump(img, [[20, 5], [20, 0], [24, -1], [29, 0], [29, 5]], BK, 2, { band: 2, hi: 2 }); for (let x = 20; x < 30; x++) img.px(x, 4, EA[3]);
   for (let k = 0; k < 7; k++) { img.px(19 + k, 3 - (k % 3 === 0 ? 1 : 0), WD[4 + (k % 2)]); img.px(28 + (k > 4 ? 1 : 0), 5 + (k % 3), WD[4]); }
   lump(img, [[9, 24], [14, 21], [20, 20], [26, 20], [32, 21], [38, 24], [37, 37], [33, 50], [34, 58], [31, 56], [28, 60], [24, 56], [20, 61], [16, 56], [12, 58], [12, 48], [10, 38]], EA, 4, { band: 2, tone: (x, y) => (((x + (y >> 3)) % 11 === 0) ? -1 : 0) + (y > 44 ? -1 : 0) });
   for (let y = 22; y < 56; y += 6) for (let x = 14; x < 32; x++) if (img.a(x, y) && (x % 7 < 3)) img.px(x, y, EA[2]);
+  for (const [x, y] of [[20, 24], [25, 24], [20, 28], [25, 28]]) { img.px(x, y, I[5]); img.px(x + 1, y + 1, I[2]); } rope(img, 18, 22, 28, 30, 0, 3); rope(img, 28, 22, 18, 30, 0, 3);
   for (const x of [5, 40]) for (let k = 0; k < 8; k++) { img.px(x + (k % 3) - 1, 26 + k, WD[4 + (k % 2)]); }
   for (const [x, y] of [[8, 56], [33, 58], [14, 60]]) for (let k = 0; k < 5; k++) img.px(x + (k % 2), y + k, WD[4 + (k % 2)]);
   rope(img, 14, 46, 30, 46, 0, 2, EA);
@@ -97,7 +100,7 @@ export const ITEMS = [
   { k: 'waystone_small', title: 'Squat waystone with an incised pointing arrow and a worn bar, mossed on its north face', at: 'floor', paint: waystoneSmall },
   { k: 'milestone', title: 'Dressed milestone with a rounded head and a band of chiselled stroke numerals', at: 'floor', paint: milestone },
   { k: 'cart_wheel_broken', title: 'Cart wheel sunk in the rut: iron tyre, snapped spokes, split hub', at: 'floor', paint: cartWheel },
-  { k: 'dropped_lantern', title: 'Horn lantern fallen on its side in the leaves, its light still burning', at: 'floor', paint: droppedLantern },
+  { k: 'dropped_lantern', title: 'Horn lantern fallen on its side in the leaves, put out, its oil spilled', at: 'floor', paint: droppedLantern },
   { k: 'small_bones', title: 'Scatter of small animal bones: a jaw, ribs and long bones', at: 'floor', paint: smallBones },
   { k: 'wolf_skull_stake', title: 'Wolf skull set on a driven stake as a warning mark', at: 'floor', paint: wolfSkullStake },
   { k: 'scarecrow', title: 'Leaning field scarecrow on a pole and cross-bar: sack head, rag coat, straw', at: 'floor', paint: scarecrow },

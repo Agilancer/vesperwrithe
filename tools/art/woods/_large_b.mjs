@@ -40,15 +40,14 @@ export function gibbetSignpost() { const W = 150, Hh = 216, img = new Img(W, Hh)
     ringF(img, cx, top - 3, 3, I, 3, 1); };
   chainV(img, 20, 28, 56, I); ringF(img, 20, 27, 2.5, I, 3, 1); cage(20, 60, 46);
   chainV(img, 48, 28, 70, I); ringF(img, 48, 27, 2.5, I, 3, 1); cage(48, 74, 42);
-  // three finger boards: pointed ends, nailed on, the lowest a clear 56 above the ground
+  // three finger boards: pointed ends, nailed on, the lowest 74 above the ground, clear of his head
   const bd = (y, dir, len, seed) => { const x0 = dir > 0 ? px + 10 : px - len, x1 = dir > 0 ? px + 10 + len : px;
     fillPoly(img, dir > 0 ? [[x0, y], [x1 - 9, y], [x1, y + 6], [x1 - 9, y + 13], [x0, y + 13]] : [[x1, y], [x0 + 9, y], [x0, y + 6], [x0 + 9, y + 13], [x1, y + 13]], (x, yy) => { const j = yy - y; let t = 3 + (j < 2 ? 1 : j > 10 ? -2 : 0); if (H(x >> 3, j >> 2, seed) > 0.8) t -= 1; return idx(WD, t); });
     for (let k = 0; k < 4; k++) { const x = (dir > 0 ? x0 + 6 : x1 - 6) + dir * k * 4; for (let j = 4; j < 10; j++) { img.px(x, y + j, WD[1]); img.px(x + 1, y + j, WD[2]); } }
     img.px(dir > 0 ? x0 + 2 : x1 - 3, y + 6, I[5]); img.px(dir > 0 ? x0 + 2 : x1 - 3, y + 7, I[2]); };
-  bd(112, 1, 38, 1); bd(130, -1, 34, 2); bd(148, 1, 40, 3);
+  bd(98, 1, 38, 1); bd(113, 1, 40, 3); bd(128, -1, 34, 2);
   // crows: one on the arm's end, one on the top board
   const crow = (x, y) => { lump(img, [[x, y], [x + 1, y - 5], [x + 6, y - 7], [x + 11, y - 5], [x + 14, y - 3], [x + 10, y]], LF, 2, { band: 1, hi: 1 }); img.px(x + 12, y - 5, I[2]); img.px(x + 13, y - 4, I[3]); img.px(x + 14, y - 5, WX[0]); lump(img, [[x, y - 1], [x - 5, y + 3], [x - 3, y]], LF, 1, { band: 1, hi: 0 }); };
-  crow(8, 14); crow(px + 14, 111);
   rope(img, 34, 20, 34, 24, 0, 3); foot(img, 30, 116, 216, 7, 2);
   return done(img); }
 
