@@ -58,25 +58,27 @@ function heronPost() {
   T.poly([[bx + 9, by - 42], [bx + 18, by - 42], [bx + 19, by - 35], [bx + 10, by - 35]], at(Mb, 6)); lineT(T, bx + 18, by - 39, bx + 32, by - 37, 3, Bz, 5); lineT(T, bx + 9, by - 41, bx + 3, by - 45, 1, Dp, 2); T.px(bx + 14, by - 40, at(Dp, 0.4));
   return fin(T); }
 
-// a drowned statue (150 x 236): a robed figure on a plinth, water at its waist, one arm broken at the elbow, weed on the hem
+// a drowned statue (128 x 116): a robed figure about 1.5 Straker tall with a hood, shoulders and a left hand resting on a drowned pillar-plinth; water to its knees in a stone basin
 function drownedStatue() {
-  const W = 150, H = 236, F = H - 1, T = new Ob(W, H), cx = 75;
+  const W = 128, H = 116, F = H - 1, T = new Ob(W, H), cx = 46;
   const sh = new Shape(W, H);
-  sh.turn(cx, [[34, 9], [38, 12], [46, 14], [58, 18], [90, 22], [130, 28], [164, 34], [172, 36]], 1);          // the robe
-  sh.turn(cx, [[18, 4], [20, 8], [28, 9], [36, 8], [38, 4]], 2);                                               // the head and hood
-  sh.poly([[cx - 20, 58], [cx - 34, 92], [cx - 26, 110], [cx - 18, 100], [cx - 14, 70]], 3);                    // left arm folded across
-  sh.poly([[cx + 18, 58], [cx + 28, 76], [cx + 22, 90], [cx + 14, 80]], 3);                                       // right arm broken at the elbow
-  sh.rect(cx - 34, 164, 68, 12, 4); sh.rect(cx - 44, 176, 88, 60, 5);                                         // plinth cap and block
-  render(T, sh, { 1: cyl(St, 3, {}), 2: ball(St, 3.6), 3: box(St, 3.2), 4: box(St, 3.8), 5: box(St, 3.2) });
-  // face: a pale smoothed oval with the hood's shadow above it
-  for (let y = 21; y < 34; y++) for (let x = cx - 5; x < cx + 6; x++) { const e = Math.hypot((x - cx) / 5.5, (y - 28) / 6.5); if (e < 1) T.px(x, y, at(St, y < 24 ? 2.2 : 4 + (x > cx + 1 ? 0.8 : 0) - (y > 31 ? 0.8 : 0))); }
-  for (let k = 0; k < 6; k++) lineT(T, cx - 14 + k * 5, 60, cx - 18 + k * 6, 160, 1, St, 2, {});        // robe folds
-  // the inscription plate on the plinth: a lead plaque with worn lines
-  slab(T, cx - 24, 196, cx + 24, 220, 2.4, Ir); for (let y = 202; y < 216; y += 4) for (let x = cx - 18; x < cx + 18; x++) if (hash(x >> 1, y, 3) < 0.7) T.px(x, y, at(Ir, 4));
-  // the water: it stands at the statue's hip, a crisp row; weed hangs on the hem; green moss above
-  T.map(40, 176, 110, 200, (c, x, y) => (St.includes(c) ? lit(c, -1) : c)); waterR(T, 0, 200, W, F + 1, { seed: 19 }); for (let x = 34; x < 116; x += 1) if (vn(x, 8, 12, 3) > 0.5) { const L = 4 + Math.round(vn(x, 2, 6, 4) * 10); for (let j = 0; j < L; j++) T.px(x, 192 + j, at(Gr, 1 + j * 0.05)); }
-  moss(T, 20, 30, 130, 170, { th: 0.7, seed: 8, min: 2 }); lime(T, 30, 30, 120, 170, { th: 0.86 }); tide(T, 32, 118, 184, 200, { weed: false });
-  for (let k = 0; k < 4; k++) weedUp(T, 40 + k * 22, F - 6, 12 + k * 4, k + 2);
+  sh.turn(cx, [[34, 12], [40, 14], [52, 15], [70, 18], [88, 21], [100, 22]], 1);                 // robe from shoulders to hem
+  sh.poly([[cx - 15, 33], [cx + 15, 33], [cx + 17, 44], [cx - 17, 44]], 1);                       // shoulders
+  sh.turn(cx, [[10, 4], [12, 7], [18, 8], [26, 8], [32, 6], [34, 4]], 2);                          // head in its hood
+  sh.poly([[cx - 16, 38], [cx - 24, 56], [cx - 30, 66], [cx - 22, 68], [cx - 14, 54]], 3);        // left arm, hand toward the pillar
+  sh.poly([[cx + 14, 38], [cx + 20, 56], [cx + 14, 66], [cx + 8, 60]], 3);                         // right arm folded
+  sh.rect(cx + 24, 60, 28, 56, 4); sh.rect(cx + 21, 56, 34, 6, 5);                                 // the pillar-plinth and its cap
+  render(T, sh, { 1: cyl(St, 3, {}), 2: ball(St, 3.6), 3: box(St, 3.2), 4: box(St, 3.2), 5: box(St, 3.9) });
+  for (let y = 15; y < 30; y++) for (let x = cx - 5; x < cx + 6; x++) { const e = Math.hypot((x - cx) / 5, (y - 22) / 7); if (e < 1) T.px(x, y, at(St, y < 17 ? 2 : 4.2 + (x > cx + 1 ? 0.7 : 0) - (y > 27 ? 0.8 : 0))); }
+  T.rect(cx - 36, 64, 7, 4, at(St, 4.6));                                                          // the hand, lit on its back
+  for (let k = 0; k < 5; k++) lineT(T, cx - 12 + k * 6, 52, cx - 15 + k * 7, 96, 1, St, 2);      // robe folds
+  for (let x = cx - 16; x < cx + 18; x++) T.px(x, 33, at(St, 5));                                  // lit shoulder line
+  // a broken lip where the pillar cap has lost a corner
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 6 - j; i++) T.px(cx + 49 + i, 56 + j, 0);
+  basin(T, 10, W - 10, 80, { seed: 19 }); T.map(0, 70, W, 80, (c) => c);
+  tide(T, 14, 80, 74, 80, { weed: false });
+  moss(T, cx - 18, 34, cx + 60, 80, { th: 0.74, seed: 8, min: 2 }); lime(T, cx - 18, 34, cx + 60, 80, { th: 0.86 });
+  for (let k = 0; k < 4; k++) weedUp(T, 24 + k * 22, F - 10, 8 + k * 2, k + 2);
   return fin(T); }
 
 // stalks of reed for the big picture: width w, curving, with blade leaves

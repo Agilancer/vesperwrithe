@@ -32,6 +32,6 @@ export function rack(img, x, y0, y1) { for (let y = y0; y <= y1; y++) { img.px(x
 // banded water over a rectangle, with a reflected thread under each x in `cols`: short stacked bands (the thread's reflection, broken)
 export function pool(img, x0, x1, y, h, cols = [], seed = 1, o = {}) {
   water(img, x0, x1, y, h, seed, o);
-  for (const cx of cols) for (let j = 2; j < h - 1; j += 3) { const w = 2 + ((j + cx) % 3), off = (j % 2) * 1; for (let i = 0; i < w; i++) img.px(cx - 1 + i + off, y + j, IC[j < 4 ? 5 : 4]); } }
+  for (const cx of cols) for (let j = 2; j < h - 1; j += 3) { const w = 2 + ((j + cx) % 3), off = (j % 2) * 1; for (let i = 0; i < w; i++) img.px(cx - 1 + i + off, y + j, IC[j < 4 ? 4 : 3]); } }
 // timber bracing: a diagonal brace of w px thick from (x0,y0) to (x1,y1) in oak
 export const brace = (img, x0, y0, x1, y1, w = 3, b = 3) => rod(img, x0, y0, x1, y1, WD, b, w);

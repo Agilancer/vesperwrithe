@@ -1,21 +1,20 @@
 // Aqueduct bgobj, batch D: sunken gate, tide gauge, lead pipe stack, moss boulder, broken span, capstan.
 import { basin, Ob, fin, stoneR, plankR, waterR, rack, chainT, wheelR, weedUp, at, hash, vn, lit, moss, lime, weep, tide, archHole, thread, band, bolt, rust, timber, cylV, cylH, slab, lineT, ringT, flangeH, flangeV, shade, St, Dp, Ic, Mi, Mb, Cl, Gr, Lf, Wx, Ir, Wd, Bk, Bz, Vd, Fl, Ea, E } from './_bgobj_kit.mjs';
 
-// a sunken gate (292 x 176): a timber gate leaf tipped out of its stone slot, one corner in the silt, weed on it, the water at its middle
+// a sunken gate (292 x 176): one timber gate leaf stove-in and leaning against the pier's slot, its foot in the silt, the corner broken off, standing in a stone basin of water
 function sunkenGate() {
   const W = 292, H = 176, F = H - 1, T = new Ob(W, H);
   stoneR(T, 0, 10, 54, H, 3.0, { seed: 91 }); for (let y = 0; y < 10; y++) for (let x = 0; x < 62; x++) T.px(x, y, at(St, y === 0 ? 5.4 : 3.8));
-  for (let y = 22; y < F - 10; y++) for (let x = 38; x < 54; x++) T.px(x, y, at(Dp, 0.4));                         // the empty groove the gate ran in
-  // the silt bank under the leaf
-  for (let x = 40; x < W - 4; x++) { const h = 12 + Math.round(vn(x, 3, 36, 4) * 12); for (let y = F - h; y < H; y++) T.px(x, y, at(Ea, 2 + (y < F - h + 2 ? 1 : 0) + (hash(x >> 2, y >> 1, 5) < 0.14 ? 0.7 : 0))); }
-  // the leaf: a 176 x 104 plank panel rotated 16 degrees about its lower left corner, painted per pixel in the leaf's own frame
-  const a = -0.28, ca = Math.cos(a), sa = Math.sin(a), ox = 66, oy = F - 12;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x + 0.5 - ox, dy = y + 0.5 - oy, u = dx * ca + dy * sa, v = -dx * sa + dy * ca; if (u < 0 || u >= 176 || v > 0 || v < -104) continue; const k = Math.floor(u / 12), r = Math.floor(u) % 12; let t = 2 + (hash(k, 3, 6) < 0.2 ? -0.5 : hash(k, 4, 6) > 0.8 ? 0.5 : 0); if (r === 0) t -= 1.6; else if (r === 11) t -= 0.6; else if (r === 1) t += 0.5; else if (hash(Math.floor(v / 6), k, 7) < 0.1) t -= 0.7; if (v > -3) t += 1.4; else if (v < -101) t -= 1.4; if (Math.abs(v + 70) < 3 || Math.abs(v + 26) < 3) t = Ir.indexOf(Ir[3]) >= 0 ? -99 : t; T.px(x, y, t === -99 ? at(Ir, Math.abs(v + 70) < 1 ? 4 : 2.4) : at(Wd, t)); }
-  // a missing board and a broken strap
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x + 0.5 - ox, dy = y + 0.5 - oy, u = dx * ca + dy * sa, v = -dx * sa + dy * ca; if (u > 100 && u < 112 && v < -40 && v > -104) T.px(x, y, 0); }
-  // the water: stands at the leaf's mid height; weed and mud lines above it
-  waterR(T, 54, F - 52, W, F + 1, { seed: 5 }); for (let k = 0; k < 8; k++) weedUp(T, 74 + k * 26, F - 12, 20 + (k % 3) * 8, k);
-  moss(T, 0, 10, 54, H, { th: 0.7, seed: 2 }); tide(T, 0, 54, F - 54, F - 12, { weed: true });
+  for (let y = 22; y < F - 30; y++) for (let x = 38; x < 54; x++) T.px(x, y, at(Dp, 0.4));
+  basin(T, 54, W - 10, F - 64, { seed: 5, l: false });
+  // silt heap against the pier foot, inside the basin
+  for (let x = 54; x < 200; x++) { const h = 6 + Math.round(Math.max(0, 1 - (x - 54) / 140) * 14 + vn(x, 3, 30, 4) * 3); for (let y = F - 9 - h; y < F - 8; y++) T.px(x, y, at(Ea, 2 + (y < F - 9 - h + 2 ? 1 : 0) + (hash(x >> 2, y >> 1, 5) < 0.14 ? 0.7 : 0))); }
+  const a = -0.56, ca = Math.cos(a), sa = Math.sin(a), ox = 104, oy = F - 24;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = x + 0.5 - ox, dy = y + 0.5 - oy, u = dx * ca + dy * sa, v = -dx * sa + dy * ca; if (u < 0 || u >= 118 || v > 0 || v < -108) continue; if (u > 84 && v < -72 + (u - 84) * 1.6) continue;
+    const k = Math.floor(u / 12), r = Math.floor(u) % 12; let t = 2 + (hash(k, 3, 6) < 0.2 ? -0.5 : hash(k, 4, 6) > 0.8 ? 0.5 : 0); if (r === 0) t -= 1.6; else if (r === 11) t -= 0.6; else if (r === 1) t += 0.5; else if (hash(Math.floor(v / 6), k, 7) < 0.1) t -= 0.7; if (v > -3) t += 1.4; else if (v < -105) t -= 1.4;
+    if (Math.abs(v + 74) < 3 || Math.abs(v + 28) < 3) T.px(x, y, at(Ir, Math.abs(v + 74) < 1 || Math.abs(v + 28) < 1 ? 4 : 2.4)); else T.px(x, y, at(Wd, t)); }
+  for (let k = 0; k < 6; k++) weedUp(T, 80 + k * 26, F - 12, 12 + (k % 3) * 6, k);
+  moss(T, 0, 10, 54, H, { th: 0.7, seed: 2 }); tide(T, 0, 54, F - 56, F - 20, { weed: true });
   return fin(T); }
 
 // a tide gauge (112 x 226): a square stone post carrying an oak staff painted in alternating bands, fixed by two iron brackets, a lead plate with the datum
@@ -31,8 +30,8 @@ function tideGauge() {
   // lead plate on the stone with scored marks
   slab(T, cx - 14, 96, cx + 14, 128, 2.6, Ir); for (let y = 102; y < 124; y += 5) for (let x = cx - 10; x < cx + 6 + (y % 10 ? 0 : 4); x++) T.px(x, y, at(Ir, 4.8));
   // water low on the post; the staff below it is dark and green
-  T.map(sx, 170, sx + 14, F, (c, x, y) => lit(c, -2)); waterR(T, 0, 170, W, F + 1, { seed: 9 });
-  T.map(cx - 22, 160, cx + 22, 170, (c) => (St.includes(c) ? lit(c, -1) : c)); tide(T, cx - 22, cx + 22, 150, 170, { weed: true }); for (let k = 0; k < 4; k++) weedUp(T, 10 + k * 28, F - 6, 12 + k * 3, k);
+  T.map(sx, 170, sx + 14, F, (c, x, y) => lit(c, -2)); { const keep = new Ob(W, H); keep.d.set(T.d); basin(T, 10, W - 12, 170, { seed: 9 }); for (let y = 170; y < F - 8; y++) for (let x = sx; x < sx + 14; x++) { const c = keep.get(x, y); if (c >>> 24) T.px(x, y, lit(c, 0)); } T.map(sx, 170, sx + 14, F - 9, (c) => lit(c, -2)); }
+  T.map(cx - 22, 160, cx + 22, 170, (c) => (St.includes(c) ? lit(c, -1) : c)); tide(T, cx - 22, cx + 22, 150, 170, { weed: true }); for (let k = 0; k < 4; k++) weedUp(T, 24 + k * 22, F - 12, 10 + k * 3, k);
   moss(T, cx - 22, 70, cx + 22, 170, { th: 0.72, seed: 4 });
   return fin(T); }
 

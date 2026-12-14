@@ -3,10 +3,9 @@ import { Img, Shape, render, idx, hash, cylTone, E, St, DP, GR, LF, WA, IC, MS, 
 
 function puddleFlat() { const img = new Img(56, 10);
   for (let x = 0; x < 56; x++) { const e = Math.min(x, 55 - x); if (e < 1) continue; const d = e < 3 ? 1 : 0;
-    img.px(x, 4 + d, IC[3]); img.px(x, 5 + d, IC[2]); if (e > 2) img.px(x, 6, IC[1]); if (e > 4) img.px(x, 7, WA[2]); if (e > 3 && e < 52) img.px(x, 8, WA[1]); }
+    img.px(x, 4 + d, IC[1]); img.px(x, 5 + d, (x >> 3) % 2 ? IC[2] : IC[1]); if (e > 2) img.px(x, 6, (x >> 2) % 3 ? IC[1] : IC[2]); if (e > 4) img.px(x, 7, WA[2]); if (e > 3 && e < 52) img.px(x, 8, WA[1]); }
   for (let x = 0; x < 56; x++) { const e = Math.min(x, 55 - x); if (e < 6) { img.px(x, 6 + (e < 3 ? 1 : 0), DT[3]); img.px(x, 7 + (e < 3 ? 1 : 0), DT[2]); } }
-  for (const [x, w, y] of [[8, 5, 4], [20, 7, 5], [34, 4, 4], [42, 5, 5], [14, 4, 6]]) for (let i = 0; i < w; i++) img.px(x + i, y, IC[5]);
-  for (let x = 12; x < 44; x++) if (x % 9 < 3) img.px(x, 7, IC[1]);
+  for (const [x, w, y] of [[8, 5, 5], [20, 7, 6], [34, 4, 5], [42, 5, 6]]) for (let i = 0; i < w; i++) img.px(x + i, y, IC[3]);
   return done(img, { lift: 60 }); }
 
 function reedBladesFront() { const img = new Img(40, 44);

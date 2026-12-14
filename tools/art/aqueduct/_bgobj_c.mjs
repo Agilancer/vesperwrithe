@@ -100,16 +100,18 @@ function archThreads() {
 // a profile helper: stacked rows of varying half-width, shaded across by the light from the right
 const LM = [St[2], St[4], Wx[0], Wx[1], Wx[2]];
 function cone(T, cx, yb, h, w0, w1, b, o = {}) { for (let j = 0; j < h; j++) { const t = j / (h - 1), hw = Math.max(1, Math.round((w0 + (w1 - w0) * t ** 0.8) * (o.ridge && j % o.ridge < 2 ? 0.88 : 1))); for (let i = -hw; i <= hw; i++) { const u = (i + hw) / Math.max(1, 2 * hw); T.px(cx + i, yb - j, at(LM, b + (u < 0.15 ? -1.4 : u < 0.35 ? -0.4 : u < 0.62 ? 0.4 : u < 0.85 ? 1 : 1.6) + (o.ridge && j % o.ridge < 2 ? -0.8 : 0))); } } }
-// lime stalagmites (156 x 214): a tall cone with growth rings, two lesser, a skirt of flowstone, a still puddle with ring ripples at the foot
+// lime flowstone (150 x 128): a lumpy mound of travertine with a fat stalagmite leaning out of it, two stubs, a scalloped skirt and a still puddle with ring ripples
 function limeStalagmite() {
-  const W = 156, H = 214, F = H - 1, T = new Ob(W, H);
-  for (let x = 4; x < W - 4; x++) { const h = Math.round(Math.sin((x - 4) / (W - 8) * Math.PI) * 14) + 2; for (let y = F - h; y < H; y++) T.px(x, y, at(St, 2.2 + (y < F - h + 2 ? 1.2 : 0))); }
-  cone(T, 76, F - 8, 188, 38, 4, 2.2, { ridge: 14 }); cone(T, 34, F - 6, 96, 20, 3, 2, { ridge: 12 }); cone(T, 122, F - 6, 66, 18, 3, 2.2, { ridge: 11 });
-  // flowstone skirt: scalloped rim round the cone's foot
-  for (let x = 30; x < 124; x++) { const e = Math.round(Math.abs(Math.sin(x * 0.35)) * 3); for (let y = F - 14; y < F - 6 + e; y++) if (!(T.get(x, y) >>> 24) || St.includes(T.get(x, y))) T.px(x, y, at(LM, 2.6 + (x > 100 ? 1.2 : x < 50 ? -0.6 : 0.4))); }
-  // the drip: a bead of water at the tip, a puddle with two ring ripples
-  T.px(76, F - 196, at(Ic, 5)); T.px(76, F - 195, at(Ic, 3)); waterR(T, 0, F - 6, W, F + 1, { seed: 41 }); for (const [x, r] of [[76, 18], [76, 30]]) for (let i = -r; i <= r; i++) if (Math.abs(i) > r - 3) T.px(x + i, F - 4, at(Ic, 5));
-  moss(T, 4, F - 40, W - 4, H, { th: 0.8, seed: 7, min: 2 });
+  const W = 150, H = 128, F = H - 1, T = new Ob(W, H);
+  // irregular body: half-width from layered noise, tone banded by the light from the right
+  const body = (cx, yb, h, w0, w1, lean, sd, b) => { for (let j = 0; j < h; j++) { const t = j / (h - 1), n = vn(j, sd, 9, sd) - 0.5, hw = Math.max(1, Math.round(w0 + (w1 - w0) * t ** 0.75 + n * 9 * (1 - t * 0.5))), c = Math.round(cx + lean * t * t + (vn(j, sd + 3, 14, sd) - 0.5) * 6);
+    for (let i = -hw; i <= hw; i++) { const u = (i + hw) / Math.max(1, 2 * hw); let tn = b + (u < 0.14 ? -1.4 : u < 0.34 ? -0.4 : u < 0.6 ? 0.4 : u < 0.84 ? 1 : 1.6); if (vn(c + i, yb - j, 5, sd + 7) > 0.74) tn -= 0.9; if (j % 17 < 2 && j > 6) tn -= 0.7; T.px(c + i, yb - j, at(LM, tn)); } } };
+  body(46, F - 8, 56, 34, 10, -6, 2, 2.2); body(92, F - 8, 120, 24, 3, 8, 4, 2.4); body(122, F - 6, 38, 12, 3, 4, 6, 2.2);
+  // flowstone skirt: scalloped, with drip lines
+  for (let x = 6; x < 144; x++) { const e = Math.round(Math.abs(Math.sin(x * 0.28 + vn(x, 1, 20, 3) * 3)) * 4); for (let y = F - 16; y < F - 6 + e; y++) { const c = T.get(x, y); if (!(c >>> 24) || St.includes(c)) T.px(x, y, at(LM, 2.4 + (x > 110 ? 1.2 : x < 40 ? -0.6 : 0.4) + (y > F - 9 ? -0.6 : 0))); } }
+  T.px(92, F - 122, at(Ic, 5)); T.px(92, F - 121, at(Ic, 3));
+  waterR(T, 0, F - 6, W, F + 1, { seed: 41 }); for (const r of [20, 34]) for (let i = -r; i <= r; i++) if (Math.abs(i) > r - 3) T.px(92 + i, F - 4, at(Ic, 5));
+  moss(T, 4, F - 40, W - 4, H, { th: 0.82, seed: 7, min: 2 });
   return fin(T); }
 
 // a barnacled column (116 x 248): a fluted stone shaft standing in the channel, crusted with barnacles below a tide line, weed on its foot, a cracked capital

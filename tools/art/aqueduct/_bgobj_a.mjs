@@ -37,6 +37,9 @@ function waterwheel() {
   // two bearing blocks and the axle
   slab(T, cx - 22, cy + 36, cx + 22, F - 52, 3.4); slab(T, cx - 16, cy - 12, cx + 16, cy + 12, 3);
   wheelR(T, cx, cy, r, { n: 16, sp: 5, hub: 12, R: Wd, b: 2.4, ph: 0.1 });
+  // the axle: a squared oak beam through the hub, resting in a notched post on each side (left on the pit wall, right on the stone block)
+  slab(T, 6, cy + 6, 26, F - 52, 3.2, Wd); slab(T, 224, cy + 6, 244, F - 112, 3.2, Wd); timber(T, 2, cy - 5, 250, cy + 6, 2.5, true); for (const x of [10, 232]) { band(T, x, cy - 6, x + 8, cy + 7, Ir, 2.8); }
+  ringT(T, cx, cy, 0, 11, Wd, 3); ringT(T, cx, cy, 0, 5, Ir, 4.2);
   // buckets: bars across the felloe, each a little board set at a slant
   for (let i = 0; i < 24; i++) { const a = i * Math.PI * 2 / 24, c = Math.cos(a), s = Math.sin(a); lineT(T, cx + c * (r - 9), cy + s * (r - 9), cx + c * (r + 3) - s * 5, cy + s * (r + 3) + c * 5, 3, Wd, 2.6); }
   // trough on trestles feeding the top of the wheel from the right; its thread lands in the buckets

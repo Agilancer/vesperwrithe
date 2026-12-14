@@ -1,5 +1,5 @@
 // Aqueduct scenery E (wall 1): spouts, cracks, rings, gauges, taps, a mask, a net, a niche lamp, a cleat rail, a hatch.
-import { Img, Shape, render, idx, hash, E, St, DP, GR, LF, WA, IC, MS, WD, BK, I, RS, DT, RG, GB, MB, WX, BZ, VG, FL, HR, HP, Z, OL, done, bx, cy, cH, ba, fl, mk, moss, mossBlob, bead, water, tide, ashlar, postV, beamH, oak, rod, ringF, rivets, blade, rust, cord, thread, lime, dn, up } from './_scenery_kit.mjs';
+import { Img, Shape, render, idx, hash, E, godFace, St, DP, GR, LF, WA, IC, MS, WD, BK, I, RS, DT, RG, GB, MB, WX, BZ, VG, FL, HR, HP, Z, OL, done, bx, cy, cH, ba, fl, mk, moss, mossBlob, bead, water, tide, ashlar, postV, beamH, oak, rod, ringF, rivets, blade, rust, cord, thread, lime, dn, up } from './_scenery_kit.mjs';
 
 function dripSpoutBasin() { const img = new Img(26, 48), sh = new Shape(26, 48);
   sh.rect(5, 0, 16, 10, 1); sh.rect(9, 10, 8, 4, 2); sh.rect(2, 33, 22, 4, 3); sh.poly([[3, 37], [23, 37], [20, 47], [6, 47]], 4);
@@ -44,17 +44,17 @@ function wallTap() { const img = new Img(26, 32), sh = new Shape(26, 32);
   bead(img, 20, 26); for (let y = 14; y < 31; y += 1) { img.px(18, y, St[1]); img.px(19, y, y > 20 ? St[2] : St[1]); } for (let y = 16; y < 28; y++) img.px(21, y, St[2]);
   img.px(17, 15, VG[2]); return done(img); }
 
-function waterGodMask() { const img = new Img(36, 54), sh = new Shape(36, 54);
-  sh.ell(18, 17, 14, 15, 1); sh.rect(4, 12, 28, 3, 2); sh.poly([[4, 22], [32, 22], [28, 36], [18, 40], [8, 36]], 3); sh.rect(6, 49, 24, 5, 4);
-  render(img, sh, { 1: ba(St, 3), 2: bx(St, 4), 3: cy(St, 3, { tone: (i, y) => (y % 4 === 1 ? 1 : y % 4 === 3 ? -1 : 0) }), 4: bx(St, 4) });
-  // brow, eyes, nose, a wide open mouth that pours
-  for (let x = 7; x < 29; x++) { img.px(x, 11, St[1]); img.px(x, 12, St[5]); } for (const x0 of [8, 20]) for (let i = 0; i < 7; i++) { img.px(x0 + i, 15, E.deep[0]); img.px(x0 + i, 16, E.deep[1]); if (i > 0 && i < 6) img.px(x0 + i, 14, St[2]); }
-  for (let y = 15; y < 25; y++) { img.px(17, y, St[5]); img.px(18, y, St[4]); img.px(16, y, St[2]); } img.rect(14, 24, 8, 2, St[1]);
-  for (let y = 27; y < 31; y++) for (let x = 11; x < 25; x++) img.px(x, y, y === 27 ? St[1] : E.deep[0]);
-  for (let x = 12; x < 24; x++) img.px(x, 31, St[5]);
-  thread(img, 16, 30, 47, { w: 2, seg: 6, gap: 2 }); for (let x = 7; x < 29; x++) { img.px(x, 49, IC[x > 15 ? 4 : 3]); img.px(x, 50, IC[2]); } for (let x = 14; x < 19; x++) img.px(x, 49, IC[5]);
-  for (const x of [4, 30]) for (let y = 14; y < 26; y += 2) img.px(x + (y % 4 ? 0 : 1), y, St[4]);
-  moss(img, 6, 30, 4, 12, 2, 5); lime(img, 6, 20, 34, 38, 7);
+function waterGodMask() { const img = new Img(38, 56), sh = new Shape(38, 56);
+  sh.ell(19, 17, 14, 14, 1); sh.rect(5, 50, 28, 6, 2);
+  render(img, sh, { 1: ba(St, 3), 2: bx(St, 4) });
+  // hair in wave bands down both sides, a crown of three wave crests
+  for (const [x0, x1] of [[4, 9], [29, 34]]) for (let y = 8; y < 34; y++) for (let x = x0; x < x1; x++) if (img.a(x, y)) img.px(x, y, (y + (x - x0)) % 5 < 2 ? St[5] : St[3]);
+  for (let k = 0; k < 3; k++) { const cx = 10 + k * 9; for (let a = 0; a < 14; a++) { const t = a / 13 * Math.PI, x = Math.round(cx - 4 + a * 8 / 13), y = 3 - Math.round(Math.sin(t) * 3); img.px(x, y + 1, St[6]); img.px(x, y + 2, St[4]); img.px(x, y + 3, St[2]); } }
+  for (let x = 6; x < 32; x++) { img.px(x, 4, St[3]); }
+  const my = godFace(img, 19, 17, 11, 12, 20);
+  thread(img, 18, my + 1, 49, { w: 2, seg: 8, gap: 1 });
+  for (let x = 6; x < 32; x++) { img.px(x, 50, IC[x > 15 ? 3 : 2]); img.px(x, 51, IC[1]); } for (let x = 15; x < 21; x++) img.px(x, 50, IC[4]);
+  moss(img, 5, 33, 1, 8, 2, 5); lime(img, 8, 20, 40, 48, 7);
   return done(img); }
 
 function netOnPegs() { const img = new Img(42, 44);

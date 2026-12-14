@@ -1,5 +1,5 @@
 // Aqueduct scenery B (floor 2): stone stumps, driftwood, silt, still water, a statue.
-import { Img, Shape, render, idx, hash, E, St, DP, GR, LF, WA, IC, WD, BK, I, RS, DT, RG, GB, MB, WX, HP, Z, OL, done, bx, cy, cH, ba, fl, mk, moss, mossBlob, bead, water, tide, ashlar, postV, beamH, oak, rod, ringF, rivets, blade, rust, cord, thread, lime } from './_scenery_kit.mjs';
+import { Img, Shape, render, idx, hash, E, St, DP, GR, LF, WA, IC, WD, BK, I, RS, DT, RG, GB, MB, WX, BZ, VG, HP, Z, OL, done, bx, cy, cH, ba, fl, mk, moss, mossBlob, bead, water, tide, ashlar, postV, beamH, oak, rod, ringF, rivets, blade, rust, cord, thread, lime } from './_scenery_kit.mjs';
 
 function mooringStub() { const img = new Img(26, 34), sh = new Shape(26, 34);
   sh.rect(5, 6, 16, 26, 1); sh.rect(3, 28, 20, 6, 2); sh.rect(6, 4, 14, 3, 3);
@@ -46,8 +46,8 @@ function snailShells() { const img = new Img(30, 16), sh = new Shape(30, 16);
 
 function lilyPool() { const img = new Img(52, 20);
   for (let x = 0; x < 6; x++) for (let y = 4; y < 20; y++) { img.px(x, y, St[y === 4 ? 5 : x === 5 ? 4 : 3]); img.px(51 - x, y, St[y === 4 ? 5 : x === 5 ? 2 : 3]); }
-  for (let x = 6; x < 46; x++) for (let y = 7; y < 20; y++) { const j = y - 7; img.px(x, y, j === 0 ? IC[4] : j < 3 ? IC[3] : j < 6 ? IC[2] : j < 10 ? IC[1] : WA[2]); }
-  for (const [x, w, y] of [[10, 6, 7], [22, 4, 8], [33, 7, 7], [14, 3, 11], [28, 5, 12], [38, 4, 10]]) for (let i = 0; i < w; i++) img.px(x + i, y, IC[5]);
+  for (let x = 6; x < 46; x++) for (let y = 7; y < 20; y++) { const j = y - 7; img.px(x, y, j === 0 ? IC[1] : j < 2 ? IC[2] : j < 10 ? ((j + (x >> 4)) % 3 === 0 ? IC[2] : IC[1]) : WA[2]); }
+  for (const [x, w, y] of [[10, 6, 7], [22, 4, 8], [33, 7, 7], [14, 3, 11], [28, 5, 12], [38, 4, 10]]) for (let i = 0; i < w; i++) img.px(x + i, y, IC[3]);
   for (const [x, w] of [[12, 7], [26, 6], [36, 8]]) { for (let i = 0; i < w; i++) { img.px(x + i, 6, GR[i > w - 3 ? 4 : 3]); if (i > 0 && i < w - 1) img.px(x + i, 7, GR[2]); } }
   for (const x of [15, 29]) { img.px(x, 5, MB[6]); img.px(x + 1, 5, MB[7]); img.px(x, 4, MB[5]); img.px(x + 1, 6, GR[3]); }
   for (let x = 1; x < 5; x++) for (let y = 6; y < 20; y++) if (y % 8 < 3 && hash(x, y, 2) > 0.3) img.px(x, y, GR[2]); moss(img, 0, 5, 3, 8, 2, 8); moss(img, 46, 51, 3, 8, 2, 3);
@@ -61,16 +61,18 @@ function frogOnStone() { const img = new Img(26, 18), sh = new Shape(26, 18);
   for (let x = 9; x < 17; x++) if (img.a(x, 9)) img.px(x, 9, GR[2]); for (let x = 7; x < 12; x++) if (img.a(x, 13)) img.px(x, 13, GR[2]);
   moss(img, 2, 8, 9, 15, 1, 4); tide(img, 1, 24, 16); return done(img); }
 
-function heronStatue() { const img = new Img(28, 62), sh = new Shape(28, 62);
-  sh.rect(5, 50, 18, 12, 1); sh.rect(3, 58, 22, 4, 1);
-  sh.ell(13, 36, 8, 5.5, 2); sh.poly([[5, 33], [0, 40], [4, 38]], 2);
-  sh.curve([[15, 33], [19, 28], [14, 22], [17, 15], [16, 9]], 3, 3); sh.ell(16, 7, 3, 2.5, 2); sh.poly([[18, 6], [27, 8], [18, 9]], 4); sh.rect(12, 41, 2, 9, 5);
-  render(img, sh, { 1: bx(St, 3), 2: ba(St, 4), 3: cy(St, 4), 4: bx(St, 3), 5: cy(St, 3) });
-  img.px(16, 6, E.deep[0]); for (let x = 8; x < 18; x++) if (img.a(x, 32)) img.px(x, 32, MB[4]);
-  for (let y = 34; y < 40; y++) for (let x = 8; x < 12; x++) if (img.a(x, y) && (x + y) % 2 === 0 && x > 8) img.px(x, y, St[2]);
-  moss(img, 7, 19, 29, 36, 2, 2); moss(img, 4, 23, 50, 52, 2, 9); tide(img, 3, 25, 57);
-  for (let y = 51; y < 62; y += 1) if (y % 5 < 3) img.px(7, y, GR[2]); for (let x = 3; x < 25; x++) img.px(x, 61, St[1]);
-  return done(img); }
+function cormorantPost() { const img = new Img(34, 60), sh = new Shape(34, 60);
+  sh.rect(10, 36, 14, 24, 1); sh.rect(8, 33, 18, 4, 2);
+  // the bird: a bronze cormorant on the post head, wings half spread to dry, a hooked beak
+  sh.ell(17, 24, 5, 9, 3); sh.poly([[12, 18], [4, 22], [1, 32], [6, 36], [11, 30]], 4); sh.poly([[22, 18], [30, 22], [33, 32], [28, 36], [23, 30]], 4);
+  sh.poly([[14, 31], [11, 38], [17, 34]], 3); sh.curve([[19, 18], [21, 12], [18, 8], [20, 5]], 5, 3); sh.ell(21, 5, 3, 2.5, 3); sh.poly([[23, 4], [28, 5], [27, 8], [25, 6]], 6);
+  render(img, sh, { 1: cy(St, 3), 2: bx(St, 5), 3: cy(BZ, 3), 4: cy(BZ, 2), 5: cy(BZ, 3), 6: bx(BZ, 4) });
+  for (const [x0, y0, x1, y1] of [[10, 22, 4, 30], [24, 22, 30, 30]]) for (let i = 0; i <= 8; i++) { const x = Math.round(x0 + (x1 - x0) * i / 8), y = Math.round(y0 + (y1 - y0) * i / 8); if (img.a(x, y)) img.px(x, y, BZ[1]); if (img.a(x, y + 3)) img.px(x, y + 3, BZ[1]); }
+  for (let y = 16; y < 30; y += 2) for (let x = 14; x < 20; x++) if (img.a(x, y) && x > 16) img.px(x, y, VG[1 + (y % 4 ? 0 : 1)]);
+  for (let x = 4; x < 31; x++) { if (img.a(x, 19) && x % 3 < 2) img.px(x, 19, VG[2]); } img.px(22, 4, WX[2]); img.px(23, 4, BZ[1]);
+  for (let y = 40; y < 56; y++) for (let x = 10; x < 24; x++) if (img.a(x, y) && (y % 8 === 5)) img.px(x, y, GB[x > 16 ? 3 : 2]);
+  ringF(img, 17, 46, 3, I, 3, 1); moss(img, 8, 25, 32, 37, 2, 3, 0.6); tide(img, 8, 25, 52); for (let y = 36; y < 52; y++) if (y % 9 < 4) img.px(11, y, GR[2]);
+  for (let x = 6; x < 28; x++) if (img.a(x, 59)) img.px(x, 59, St[1]); return done(img); }
 
 function sluiceBoard() { const img = new Img(38, 42), sh = new Shape(38, 42);
   sh.rect(1, 2, 8, 40, 1); sh.rect(29, 2, 8, 40, 1); sh.rect(0, 0, 10, 3, 2); sh.rect(28, 0, 10, 3, 2);
@@ -100,7 +102,7 @@ export const ITEMS = [
   { k: 'snail_shells', title: 'Three snails creeping across a flat stone', at: 'floor', paint: snailShells },
   { k: 'lily_pool', title: 'Kerbed shallow pool, banded water and lily pads', at: 'floor', paint: lilyPool },
   { k: 'frog_on_stone', title: 'Green frog sitting on a wet stone', at: 'floor', paint: frogOnStone },
-  { k: 'heron_statue', title: 'Weathered stone heron on one leg, on a plinth', at: 'floor', paint: heronStatue },
+  { k: 'cormorant_post', title: 'Bronze cormorant, greened, drying its wings on a stone mooring post', at: 'floor', paint: cormorantPost },
   { k: 'sluice_board', title: 'Stop-boards slotted between two stone posts, a thread spilling over', at: 'floor', paint: sluiceBoard },
   { k: 'toppled_cairn', title: 'Toppled cairn of river stones', at: 'floor', paint: toppledCairn },
 ];

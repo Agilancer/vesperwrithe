@@ -33,11 +33,13 @@ function hurricaneLamp() { const img = new Img(22, 50);
   for (let y = 25; y < 31; y++) img.px(15, y, E.glass[1]);
   for (let x = 5; x < 18; x++) { img.px(x, 38, I[4]); img.px(x, 39, I[2]); img.px(x, 40, I[1]); } for (let x = 8; x < 14; x++) img.px(x, 41, I[2]); return { img: done(img), flames: [[11, 32]] }; }
 
-function batColony() { const img = new Img(40, 30); cap(img, 1, 38, 6, 7);
-  for (let x = 4; x < 36; x++) if (x % 5 < 3) img.px(x, 5, MB[2]);
-  const bats = [[6, 6, 11], [12, 6, 14], [18, 6, 10], [24, 6, 15], [30, 6, 12], [9, 7, 7], [21, 7, 7], [27, 7, 7], [34, 6, 9]];
-  for (const [x, y, len] of bats) { for (let j = 0; j < len; j++) { const hw = j < 2 ? 1 : j < len - 3 ? 2 : 1; for (let i = -hw; i < hw; i++) img.px(x + i, y + j, E.earth[i >= 0 ? 3 : 1 + (j > len - 4 ? 0 : 1)]); }
-    img.px(x - 2, y + 2, E.earth[2]); img.px(x + 1, y + 3, E.earth[4]); img.px(x - 1, y + len, Z.fleshB[1]); img.px(x - 1, y + len - 1, Z.fleshB[2]); img.px(x, y + len - 1, E.earth[4]); img.px(x - 2, y + len - 1, E.earth[2]); img.px(x + 1, y + len - 1, E.earth[3]); }
+function guanoRoost() { const img = new Img(40, 32); cap(img, 1, 38, 6, 7);
+  // a pale lime-and-guano stain spreading below the crust, hung with sticky droppings and drip-pellets
+  for (let y = 6; y < 14; y++) for (let x = 3; x < 37; x++) { const e = Math.abs(x - 20) / 17 + (y - 6) / 9; if (e < 1 && hash(x >> 1, y >> 1, 4) > 0.2) img.px(x, y, e < 0.5 ? MB[4] : e < 0.8 ? WX[1] : MB[3]); }
+  for (let x = 6; x < 34; x++) if (x % 4 < 3 && img.a(x, 11)) img.px(x, 11, WX[0]);
+  for (const [x, len] of [[6, 7], [11, 14], [16, 9], [21, 18], [26, 11], [31, 8], [34, 5]]) for (let j = 0; j < len; j++) { const hw = j < 3 ? 1 : 0; for (let i = -hw; i <= 0; i++) img.px(x + i, 8 + j, j > len - 3 ? MB[5] : DT[j % 5 < 3 ? 3 : 2]); if (hw && j < 2) img.px(x + 1, 8 + j, WX[1]); }
+  for (const [x, y] of [[9, 12], [14, 18], [19, 14], [24, 24], [29, 16], [33, 13], [13, 25], [18, 28], [27, 21]]) { img.px(x, y, DT[3]); img.px(x + 1, y, DT[2]); img.px(x, y + 1, DT[1]); img.px(x + 1, y + 1, DT[1]); }
+  for (const [x, y] of [[21, 27], [11, 22], [26, 17]]) { img.px(x, y, WX[1]); img.px(x, y + 1, MB[4]); }
   return done(img); }
 
 function limeCurtain() { const img = new Img(42, 46);
@@ -71,7 +73,7 @@ function pulleyBlock() { const img = new Img(28, 56), sh = new Shape(28, 56);
 
 function leakThreads() { const img = new Img(34, 54); cap(img, 2, 31, 4, 9);
   for (let x = 6; x < 28; x++) img.px(x, 4, E.deep[x % 3 ? 0 : 1]); for (let x = 5; x < 29; x++) if (x % 5 < 3) img.px(x, 5, St[2]);
-  for (const [x, top, len] of [[8, 5, 30], [16, 5, 44], [24, 5, 22]]) { thread(img, x, top, top + len, { w: 2, seg: 6, gap: 2 }); bead(img, x, top + len + 2); }
+  for (const [x, top, len] of [[8, 5, 28], [16, 5, 42], [24, 5, 20]]) { for (let y = top; y < top + len; y++) if ((y - top) % 11 < 9) img.px(x, y, MB[(y - top) % 11 < 4 ? 5 : 4]); img.px(x, top + len, MB[6]); img.px(x, top + len + 1, MB[5]); img.px(x - 1, top + len + 1, MB[3]); }
   return done(img); }
 
 export const ITEMS = [
@@ -79,7 +81,7 @@ export const ITEMS = [
   { k: 'root_hang_ceil', title: 'Roots forced through the vault and hanging in three ropes', at: 'ceil', paint: rootHangCeil },
   { k: 'net_hang', title: 'Fishing net strung from three vault hooks, leaded along the hem', at: 'ceil', paint: netHang },
   { k: 'hurricane_lamp', title: 'Hurricane lamp on a chain from a ring plate, wick alight', at: 'ceil', paint: hurricaneLamp },
-  { k: 'bat_colony', title: 'Roosting bats clustered on a lime-crusted patch of the vault', at: 'ceil', paint: batColony },
+  { k: 'guano_roost', title: 'Old bat roost: a pale guano and lime stain on the vault, hung with droppings', at: 'ceil', paint: guanoRoost },
   { k: 'lime_curtain', title: 'Fluted curtain of flowstone hanging from the vault', at: 'ceil', paint: limeCurtain },
   { k: 'hook_and_rope', title: 'Iron S hook on a ring plate with a frayed rope hanging', at: 'ceil', paint: hookAndRope },
   { k: 'dangling_weed', title: 'River weed hung in strands from a vault crack', at: 'ceil', paint: danglingWeed },
