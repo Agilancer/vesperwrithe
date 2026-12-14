@@ -1,0 +1,3272 @@
+{
+ "note": "The cinder art library; see docs/CINDER_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_smelter_row": {
+    "title": "A far row of smelter halls: unequal arched mouths, vent rows, side doors, stacks behind",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_stack_forest": {
+    "title": "A forest of banded stacks trailing smoke over six unequal workshop fronts",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sawtooth_row": {
+    "title": "Four workshop fronts under sawtooth roofs, four kinds of door, two ember panes",
+    "w": 512,
+    "h": 210,
+    "flames": []
+   },
+   "par_tenement_block": {
+    "title": "A soot tenement block with windows in uneven groups, one ember pane a row, a wing and a shed",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_coal_yard": {
+    "title": "A coal yard: a tarred-board shed with a cart door, a coal tip, two wagons, a weigh post",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_slag_ridge": {
+    "title": "A long slag-heap ridge with a rail track on posts, a tub on the rails and a shed",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_trough_roofs": {
+    "title": "Quench houses under flat gables, troughs along their feet and steam rising",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_tank_pipes": {
+    "title": "Bolted-flange tanks on iron legs, a pipe bridge between them and a pump house",
+    "w": 512,
+    "h": 220,
+    "flames": []
+   },
+   "par_chandlery_gable": {
+    "title": "The burnt chandlery far: three gutted end walls, joist stubs, charred rafters, torn holes",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_flue_bridge": {
+    "title": "Two stacks on brick piers joined by a flat flue bridge with a hooded pipe run",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_bellows_houses": {
+    "title": "Two bellows-houses: a big flat bellows board in a bay, a lever and a hung counterweight",
+    "w": 512,
+    "h": 220,
+    "flames": []
+   },
+   "par_smoke_bands": {
+    "title": "Opaque ash-grey smoke banks over a low moon and a sawtooth edge",
+    "w": 512,
+    "h": 184,
+    "flames": []
+   },
+   "par_kiln_stacks": {
+    "title": "A rank of tall hooped kiln-stacks over low kiln houses of unequal width",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_coke_ovens": {
+    "title": "Two coke-oven banks of different length, ovens at uneven pitch, one ajar, a timber door and a corbel door",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_ash_dunes": {
+    "title": "Ash-drift dunes: three stepped ridges, burnt stakes, a half-buried wheel",
+    "w": 512,
+    "h": 168,
+    "flames": []
+   },
+   "par_soot_wall": {
+    "title": "A long soot wall in four runs of different height with grouped slits and four door kinds",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_shanty_hill": {
+    "title": "Tin-roof shanties stepped up a rubble hill: plank and sheet-iron fronts, low doors, ladders",
+    "w": 512,
+    "h": 232,
+    "flames": []
+   },
+   "par_castle_crag": {
+    "title": "A far crag of the castle through smoke: curtain wall, towers, two dim embers",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_glass_cliffs": {
+    "title": "Faceted slag-glass cliffs: crystalline peaks with a jagged skyline and lit right facets",
+    "w": 512,
+    "h": 232,
+    "flames": []
+   },
+   "par_pennyless_arch": {
+    "title": "A far Pennyless gate arch among wall runs of different heights, a sally-hole and its mark",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_eaves_tools": {
+    "title": "Five workshop fronts of unequal width, height and door kind under tarred eaves, tools on hook rails",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_lane_leantos": {
+    "title": "A lane of four unequal buildings, two with sheet-iron canopies on posts and bracket lamps",
+    "w": 512,
+    "h": 184,
+    "flames": []
+   },
+   "par_stack_bases": {
+    "title": "Hooped stack bases with doors, joined by flue runs on collars and brick piers",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_rust_roofs": {
+    "title": "Moonlit corrugated-iron gables of four pitches over unequal brick storeys and four door kinds",
+    "w": 512,
+    "h": 232,
+    "flames": []
+   },
+   "par_casting_shed": {
+    "title": "An open casting shed on posts: a hoist beam, chain and hung crucible, crucibles on stands (silhouette)",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_rafter_ruins": {
+    "title": "Bare charred rafters over broken wall stubs and a leaning chimney breast (silhouette)",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_gutted_tenement": {
+    "title": "A gutted tenement with the sky through it: joist stubs, a hanging stair, a chimney breast (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_derrick_skip": {
+    "title": "A derrick and skip over a pit mouth with an engine shed (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_chimney_pots": {
+    "title": "A roof ridge under a crowd of chimney pots and leaning stove pipes (silhouette)",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_pennyless_roofs": {
+    "title": "Pennyless rooftops: shacks stepped up, plank walkways with rope rails, ladders (silhouette)",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_rail_trestle": {
+    "title": "A tipping-rail trestle carrying coal trucks to a chute (silhouette)",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_water_tower": {
+    "title": "A banded water tower on a braced timber stage with a ladder, and a jib bucket hoist (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_hoist_chains": {
+    "title": "Brick fronts with hoist beams, hanging chains with hooks and a sagging chain (silhouette)",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_stack_stumps": {
+    "title": "Broken stack stumps, spilled brick and a toppled stack in sections (silhouette)",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_lattice_crane": {
+    "title": "An iron lattice gantry crane with a trolley, chain and hook (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_smoke_plumes": {
+    "title": "Six stacks on a roof trailing swelling columns of smoke (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "ci_clinker_signature": {
+    "title": "Soot-black clinker brick with vitrified blisters",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_clinker_english": {
+    "title": "Big clinker blocks in English bond, charcoal-black",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_slag_blocks": {
+    "title": "Cast slag blocks with glazed faces",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_charred_planks": {
+    "title": "Upright charred boards with split checks",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_ribbed_plate": {
+    "title": "Ribbed cast-iron plate wall, plain ribs",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_sheet_iron": {
+    "title": "Overlapping corrugated sheet-iron cladding",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_arch_springers": {
+    "title": "Clinker wall with heat-cracked firebrick arches of unequal span",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_chimney_breast": {
+    "title": "Banded chimney-stack brick with iron hoops",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_halfbrick_slits": {
+    "title": "Clinker wall with bricked-up windows, a slit left",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_soot_fans": {
+    "title": "Clinker brick with a soot fan above each window head",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_tarred_boards": {
+    "title": "Tarred overlapping weatherboard, black",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_firebrick_lining": {
+    "title": "Dark glazed firebrick lining, hair-cracked",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "ci_spalled_render": {
+    "title": "Ash-grey render flaked off along the brick courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_strapped_shed": {
+    "title": "Iron-strapped timber shed wall",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_rubble_quoins": {
+    "title": "Blackened rubble infill between brick quoins",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ci_quench_wet": {
+    "title": "Clinker brick wet from the quench, a ragged waterline",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "ci_ash_drift": {
+    "title": "Layered ash drift, laid in stepped beds",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ci_coke_breeze": {
+    "title": "Coke-breeze path of black grit and grey flecks",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ci_coaldust_flags": {
+    "title": "Coal-dust flags rubbed grey where boots go",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ci_clinker_bed": {
+    "title": "Clinker bed of fused lumps with glazed faces",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ci_iron_floor_plates": {
+    "title": "Ribbed cast-iron floor plates, 32 square",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ci_scorched_planks": {
+    "title": "Workshop planks scorched black in patches",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ci_brick_on_edge": {
+    "title": "Soot-black brick-on-edge paving, bold stack courses",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ci_slag_setts": {
+    "title": "Cast slag setts in running bond",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ci_ceil_charred_beams": {
+    "title": "Charred beams and blackened boards across them",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ci_ceil_brick_barrel": {
+    "title": "Brick barrel soffit with ribs, soot-black",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ci_ceil_iron_purlins": {
+    "title": "Sheet-iron roof underside on bolted purlins",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ci_ceil_hoist_joists": {
+    "title": "Hoist-loft joists with chain eyes and a pulley block",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ci_ceil_sawtooth": {
+    "title": "Sawtooth skylight soffit of battens and slats",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ci_ceil_flue_ribs": {
+    "title": "Brick slab ceiling with scattered flue mouths",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ci_stair_brick_nosing": {
+    "title": "Brick steps with a worn iron nosing",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "ci_stair_ribbed_plate": {
+    "title": "Ribbed cast-iron stair plates",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "ci_stair_coalshed": {
+    "title": "Charred coal-shed treads with worn oak showing",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "ci_stair_slag": {
+    "title": "Cast slag-block steps with a glazed tread",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "ci_stair_flue_rail": {
+    "title": "Brick steps behind a flue-pipe handrail",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "ci_stair_iron_ladder": {
+    "title": "Steep iron ladder-stair of open flat treads",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "cip_brick_coping": {
+    "title": "Clinker wall coping over two courses",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_slag_ledge": {
+    "title": "Cast slag-block ledge with glazed faces",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_corbel_shelf": {
+    "title": "Stepped brick corbel shelf at a chimney foot",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_furnace_hood": {
+    "title": "Brick furnace-hood roof over a sooted throat",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_eave_board": {
+    "title": "Tarred eave board on stepped brick brackets",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_lean_to_sheet": {
+    "title": "Sheet-iron lean-to roof with a rolled edge",
+    "h": 13,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_sawtooth_run": {
+    "title": "Sawtooth workshop roof: glazed faces and sheet slopes",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_kiln_top": {
+    "title": "Brick kiln lid with an iron hoop and vent slots",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_shed_roof": {
+    "title": "Tarred coal-shed roof with charred beam ends",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_charred_beam": {
+    "title": "Burnt oak beam, crazed char and a long split",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_trough_rim": {
+    "title": "Cast-iron cooling trough on stub feet",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_quench_tub": {
+    "title": "Oak quench tub with two iron hoops",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_wagon_bed": {
+    "title": "Coal-wagon bed on an iron frame, one wheel to each pair of tiles",
+    "h": 35,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_rail_truck": {
+    "title": "Iron rail truck on its wheels, rail and sleepers",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_coal_heap": {
+    "title": "Coal heap with a ragged foot and charred kerb boards",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_clinker_tip": {
+    "title": "Clinker tip in fused terraces",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_ash_crest": {
+    "title": "Ash-drift crest with a scalloped foot",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_workbench": {
+    "title": "Scorched oak workbench on shod legs",
+    "h": 39,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_bellows_board": {
+    "title": "Plank over a pleated leather bellows bag",
+    "h": 29,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_stump_row": {
+    "title": "Plank laid across charred stumps",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_ingot_mould_rack": {
+    "title": "Cast ingot-mould bed: a plate over trapezoid moulds",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_hopper_lip": {
+    "title": "Coal hopper lip over a stepped chute plate",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_rib_walkway": {
+    "title": "Cast ribbed walkway on gusseted posts",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_pipe_bundle": {
+    "title": "Three blast pipes strapped one over another",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_stair_landing": {
+    "title": "Brick stair landing with an iron nosing plate",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_chute_hatch": {
+    "title": "Coal-chute hatch lid with hasp and ring",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_girder_deck": {
+    "title": "Plain I-girder deck with lightening holes",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_lattice_stringer": {
+    "title": "Warren-lattice girder, open between the chords",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_picket_top": {
+    "title": "Iron picket fence on its rails",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_flue_pipe": {
+    "title": "Horizontal flue pipe with collars and hanger straps",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cip_chain_skip": {
+    "title": "Chain-hung iron coal skip with a rolled lip",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_hoist": {
+    "title": "Chain-hung hoist deck on bearers with a sling ring",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_cradle": {
+    "title": "Chain-hung ladle cradle of iron saddle hoops",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_slag_pan": {
+    "title": "Chain-hung cast slag pan, scorched band",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_quench_tray": {
+    "title": "Chain-hung quench tray streaked with water",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_sign_gallery": {
+    "title": "Chain-hung gallery plank with a tarred board under it",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_grating": {
+    "title": "Chain-hung flat-bar grating deck",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_lintel": {
+    "title": "Chain-hung strapped oak lintel board with hook straps",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_flue_hood": {
+    "title": "Chain-hung hood board over a collar pipe",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cip_chain_ladder": {
+    "title": "Chain-hung gantry deck with an iron ladder below",
+    "h": 46,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "ci_smelter_hall": {
+    "title": "The smelter hall: one tall storey, four arched furnace mouths on aprons, a louvred clerestory, a side door and the great stack behind",
+    "w": 410,
+    "h": 348,
+    "flames": [
+     [
+      144,
+      335
+     ]
+    ],
+    "anchor": [
+     205,
+     348
+    ],
+    "strakers": 5.44
+   },
+   "ci_smithy_front": {
+    "title": "The smithy front: an open forge bay with hood, hearth and anvil, a quench tub, a door and a lit pane",
+    "w": 262,
+    "h": 147,
+    "flames": [
+     [
+      93,
+      110
+     ]
+    ],
+    "anchor": [
+     131,
+     147
+    ],
+    "strakers": 2.3
+   },
+   "ci_founders_shed": {
+    "title": "The founder's shed: an open casting shed on posts with a hoist beam, chain, crucibles on stands and a glowing furnace behind",
+    "w": 346,
+    "h": 152,
+    "flames": [
+     [
+      158,
+      139
+     ]
+    ],
+    "anchor": [
+     173,
+     152
+    ],
+    "strakers": 2.38
+   },
+   "ci_coal_shed": {
+    "title": "The coal shed: a long tarred-board front with a cart door, a side door, a chute hatch and a coal heap",
+    "w": 398,
+    "h": 108,
+    "anchor": [
+     199,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "ci_coal_merchant": {
+    "title": "The coal merchant's yard front: a gate arch, a lean-to over the bins, a weigh post and an iron flame sign",
+    "w": 332,
+    "h": 144,
+    "anchor": [
+     166,
+     144
+    ],
+    "strakers": 2.25
+   },
+   "ci_bellows_house": {
+    "title": "The bellows-house: a big flat bellows board in a bay, a lever beam with a hung weight, a door and a lit pane",
+    "w": 330,
+    "h": 147,
+    "anchor": [
+     165,
+     147
+    ],
+    "strakers": 2.3
+   },
+   "ci_great_stack": {
+    "title": "The great stack: a tapered hooped smelter stack on a brick base with a door and a flue pipe",
+    "w": 126,
+    "h": 360,
+    "anchor": [
+     63,
+     360
+    ],
+    "strakers": 5.63
+   },
+   "ci_twin_stacks": {
+    "title": "Twin stacks of unequal height joined by a flat flue bridge with a hooded run and a valve wheel",
+    "w": 256,
+    "h": 332,
+    "anchor": [
+     128,
+     332
+    ],
+    "strakers": 5.19
+   },
+   "ci_kiln_house": {
+    "title": "The kiln house: three kilns of unequal width, each with a mouth and a stack, a door between",
+    "w": 366,
+    "h": 276,
+    "flames": [
+     [
+      305,
+      263
+     ]
+    ],
+    "anchor": [
+     183,
+     276
+    ],
+    "strakers": 4.31
+   },
+   "ci_brickworks": {
+    "title": "The brickworks front: a drying shed with a door, racks of stacked bricks and a clamp under ash",
+    "w": 414,
+    "h": 104,
+    "anchor": [
+     207,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "ci_tenement_block": {
+    "title": "The tenement block: three storeys of half-bricked windows, one ember pane, a door and stoop under an iron lean-to, a chimney row",
+    "w": 270,
+    "h": 317,
+    "anchor": [
+     135,
+     317
+    ],
+    "strakers": 4.95
+   },
+   "ci_loft_workshop": {
+    "title": "A two-storey workshop: a loft loading door with a hoist beam, pulley, rope and hung sack, a door and a barred window below",
+    "w": 293,
+    "h": 262,
+    "anchor": [
+     146,
+     262
+    ],
+    "strakers": 4.09
+   },
+   "ci_bolthole_front": {
+    "title": "The Pennyless bolthole front: a bricked sally-hole under a chalk mark, tally scratches, the proper doorway beside it, a bracket lamp",
+    "w": 290,
+    "h": 133,
+    "flames": [
+     [
+      165,
+      32
+     ]
+    ],
+    "anchor": [
+     145,
+     133
+    ],
+    "strakers": 2.08
+   },
+   "ci_chandlery_gable": {
+    "title": "The burnt chandlery gable: ragged brick, scorched windows, a charred doorway, bare rafters, a fallen beam on rubble with embers",
+    "w": 298,
+    "h": 241,
+    "anchor": [
+     149,
+     241
+    ],
+    "strakers": 3.77
+   },
+   "ci_gutted_tenement": {
+    "title": "A gutted tenement with the sky through it: two piers, a torn back wall, joists and a hanging stair",
+    "w": 274,
+    "h": 270,
+    "flames": [
+     [
+      157,
+      251
+     ]
+    ],
+    "anchor": [
+     137,
+     270
+    ],
+    "strakers": 4.22
+   },
+   "ci_cold_hearth": {
+    "title": "The Cold Hearth tavern: brick below, scorched boards above, a double door with a stoop, one dim pane and an iron sign on a bracket",
+    "w": 334,
+    "h": 230,
+    "anchor": [
+     167,
+     230
+    ],
+    "strakers": 3.59
+   },
+   "ci_coke_bank": {
+    "title": "A coke-oven bank: seven flat arched iron oven doors in two groups either side of a door, tie rods, one ajar and dim",
+    "w": 418,
+    "h": 139,
+    "flames": [
+     [
+      305,
+      126
+     ]
+    ],
+    "anchor": [
+     209,
+     139
+    ],
+    "strakers": 2.17
+   },
+   "ci_quench_house": {
+    "title": "The quench house: a door and a barred window, a cast-iron cooling trough along the foot and a hand pump on a stone base",
+    "w": 320,
+    "h": 141,
+    "anchor": [
+     160,
+     141
+    ],
+    "strakers": 2.2
+   },
+   "ci_water_tower": {
+    "title": "A water tower: a banded tank on a braced timber stage, a ladder, a down pipe with a valve wheel, a brick plinth",
+    "w": 123,
+    "h": 224,
+    "anchor": [
+     61,
+     224
+    ],
+    "strakers": 3.5
+   },
+   "ci_engine_house": {
+    "title": "The engine house: tall arched windows, a bob wall with the dark rocking beam in its arch, a door and a tall stack behind",
+    "w": 322,
+    "h": 316,
+    "anchor": [
+     161,
+     316
+    ],
+    "strakers": 4.94
+   },
+   "ci_clinker_tip": {
+    "title": "A clinker tip: a tall heap of fused lumps in strata, a timber trestle with a rail track over its crown and a loaded tub",
+    "w": 390,
+    "h": 164,
+    "anchor": [
+     195,
+     164
+    ],
+    "strakers": 2.56
+   },
+   "ci_slag_quench": {
+    "title": "A long slag heap with a cast-iron quench channel on brick piers at its foot, a standpipe with a tap and soft steam",
+    "w": 391,
+    "h": 107,
+    "anchor": [
+     195,
+     107
+    ],
+    "strakers": 1.67
+   },
+   "ci_well": {
+    "title": "A well: a brick kerb, two posts with a windlass and crank, a small board roof, a bucket on the kerb",
+    "w": 112,
+    "h": 136,
+    "anchor": [
+     56,
+     136
+    ],
+    "strakers": 2.13
+   },
+   "ci_coal_wagon": {
+    "title": "A coal wagon: a planked iron-strapped bed with a heaped load, four spoked wheels and two long shafts",
+    "w": 262,
+    "h": 67,
+    "anchor": [
+     131,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "ci_bridge_pier": {
+    "title": "A viaduct: two battered brick piers, a segmental arch over a 200 px span, a spandrel and an iron girder deck with a rail",
+    "w": 332,
+    "h": 264,
+    "anchor": [
+     166,
+     264
+    ],
+    "strakers": 4.13
+   },
+   "ci_crane_gantry": {
+    "title": "A lattice crane gantry on rail bogies with a trolley, cab, chain and hook over stacked castings",
+    "w": 330,
+    "h": 340,
+    "anchor": [
+     165,
+     340
+    ],
+    "strakers": 5.31
+   },
+   "ci_tinsmith": {
+    "title": "The tinsmith's front: a door with a stoop, a barred window, a bench of kettles and pans, an iron kettle sign on a bracket",
+    "w": 264,
+    "h": 172,
+    "anchor": [
+     132,
+     172
+    ],
+    "strakers": 2.69
+   },
+   "ci_signpost": {
+    "title": "A cast-iron fingerpost with three cut-iron arms on a stone block",
+    "w": 84,
+    "h": 153,
+    "anchor": [
+     42,
+     153
+    ],
+    "strakers": 2.39
+   },
+   "ci_sawtooth_row": {
+    "title": "A sawtooth workshop row: three workshops under one run of teeth, three kinds of door, party piers",
+    "w": 405,
+    "h": 156,
+    "anchor": [
+     202,
+     156
+    ],
+    "strakers": 2.44
+   },
+   "ci_pithead": {
+    "title": "A pit head: an inclined timber headgear with sheave wheel, a skip over the brick shaft collar, a winding house with a door and lamp",
+    "w": 310,
+    "h": 290,
+    "flames": [
+     [
+      169,
+      189
+     ]
+    ],
+    "anchor": [
+     155,
+     290
+    ],
+    "strakers": 4.53
+   }
+  },
+  "scenery": {
+   "sc_f_basket_stake": {
+    "title": "A low ribbed iron cresset on a short charred stake with two stays and a brick footing; rim ~39 over the floor, flame ~42",
+    "w": 22,
+    "h": 42,
+    "flames": [
+     [
+      11,
+      0
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     11,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sc_f_basket_post": {
+    "title": "A charred post 100 high strapped in iron, an iron cradle of two arms and a ribbed basket on top, rim at ~96 over the floor, on a brick plinth",
+    "w": 24,
+    "h": 103,
+    "flames": [
+     [
+      12,
+      0
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     12,
+     103
+    ],
+    "strakers": 1.61
+   },
+   "sc_f_stoker_stove": {
+    "title": "A bellied cast-iron stoker's stove on three legs with a door and draught slits; its flue pipe rises, collared, and elbows over to open air",
+    "w": 30,
+    "h": 62,
+    "flames": [
+     [
+      12,
+      49
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     15,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sc_f_crucible_stand": {
+    "title": "A clay crucible with a pour spout on a firebrick pedestal, a sand tray, a cast plate of four ingot moulds and tongs hung from an iron post",
+    "w": 70,
+    "h": 43,
+    "flames": [
+     [
+      26,
+      12
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     35,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sc_f_clay_bin": {
+    "title": "A plank bin of loam and clay with slatted sides on charred posts, a heap of damp clay in it (the founder's moulding clay)",
+    "w": 42,
+    "h": 35,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     21,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sc_f_small_furnace": {
+    "title": "A squat clinker-brick muffle furnace (38 high) on a brick plinth: iron bands, an arched firebrick-ringed mouth dark red-brown inside, a flue stub on its flat top",
+    "w": 46,
+    "h": 50,
+    "flames": [
+     [
+      23,
+      32
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     23,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "sc_f_tuyere_stand": {
+    "title": "A lever bellows (two oak boards, pleated leather) on a timber stand, an iron nozzle pipe to the left and a ring-handled lever at the right",
+    "w": 54,
+    "h": 44,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     27,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sc_f_foot_bellows": {
+    "title": "A wedge bellows on a frame, hinged at the back, worked by a treadle plank and an iron rod to the lifting arm",
+    "w": 50,
+    "h": 31,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     25,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sc_f_spoon_stand": {
+    "title": "A post with two iron hooks holding a long slag spoon (oak pole, iron bowl) and a flat skimmer paddle, on a charred block",
+    "w": 28,
+    "h": 65,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     14,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "sc_f_slag_heap": {
+    "title": "A heap of glazed slag lumps, cs 6, with a cast slag cake at either foot",
+    "w": 70,
+    "h": 37,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     35,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sc_f_clinker_heap": {
+    "title": "A steep clinker tip: fused lumps in 4 to 8 px groups, a few glazed violet-black, a small second heap at its foot",
+    "w": 62,
+    "h": 33,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     31,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sc_f_coal_heap": {
+    "title": "A black coal heap with sheeny lit lumps, an iron scuttle with a bail beside it and a wicker basket of coal at its foot",
+    "w": 69,
+    "h": 43,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     34,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sc_f_coke_baskets": {
+    "title": "Two iron-hooped wicker baskets of grey porous coke, one heaped, one low",
+    "w": 46,
+    "h": 26,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     23,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sc_f_coal_sacks": {
+    "title": "Three black coal sacks in a pyramid, tied at the neck, coal dust at the foot",
+    "w": 45,
+    "h": 31,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     22,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sc_f_coal_cart": {
+    "title": "A tipping coal cart: oak box (floor 30, sides 48) with iron straps, heaped coal, one spoked wheel, a trunnion cradle, a prop leg and a short shaft",
+    "w": 72,
+    "h": 49,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     36,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sc_f_ore_barrow": {
+    "title": "A one-wheeled ore barrow, oak tray at about 24, heaped with rusty ore lumps, two handles and two legs",
+    "w": 68,
+    "h": 31,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     34,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sc_f_rail_truck": {
+    "title": "A flat iron rail truck (deck 28 over the rail) with two axle boxes, buffers and a heaped clinker load, on a short length of track",
+    "w": 72,
+    "h": 45,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     36,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sc_f_trough": {
+    "title": "A cast-iron cooling trough (24 high) on two clinker brick piers, flanged ribbed plates, water showing over the front lip, a spout at the left end",
+    "w": 72,
+    "h": 25,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     36,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sc_f_quench_tub": {
+    "title": "A stave quench tub 30 tall with iron hoops, water at the rim, tongs hung over the lip and a ladle leant against it",
+    "w": 43,
+    "h": 37,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     21,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sc_f_water_butt": {
+    "title": "A tall water butt (41) with a lid, a cast tap with a drip, dark wet staves",
+    "w": 34,
+    "h": 44,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     17,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sc_f_tar_barrel": {
+    "title": "A tarred barrel with drips and a glossy rim, and a squat three-legged iron pitch pot with a bail and a stirring stick",
+    "w": 56,
+    "h": 35,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     28,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sc_f_barrel": {
+    "title": "A soot-black barrel 36 high, iron-hooped, one stave burnt through, a worn lid ring",
+    "w": 28,
+    "h": 38,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     14,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sc_f_barrels_two": {
+    "title": "A barrel standing and a cask on its side (24 high) on two oak chocks",
+    "w": 69,
+    "h": 35,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     34,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sc_f_crate_stack": {
+    "title": "Three sooted oak crates, two below and one on top (28 each)",
+    "w": 59,
+    "h": 55,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     29,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "sc_f_grindstone": {
+    "title": "A grindstone between two oak uprights over a water tray, a crank wheel, a pitman rod and a treadle plank",
+    "w": 52,
+    "h": 41,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     26,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "sc_f_swage_block": {
+    "title": "A squat holed and grooved iron swage block set on a charred timber stump with two iron bands; face at 34",
+    "w": 26,
+    "h": 35,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     13,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sc_f_tool_lean": {
+    "title": "A smith tool board: charred posts and an oak plank back with a hand hammer, a cross-peen and a sledge on pegs, three pairs of tongs and two punches hung flat",
+    "w": 54,
+    "h": 64,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     27,
+     64
+    ],
+    "strakers": 1
+   },
+   "sc_f_hand_pump": {
+    "title": "A hand pump: clinker plinth, iron column, spouted head and a lever with a weight; a stave pail under the spout",
+    "w": 49,
+    "h": 52,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     24,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sc_f_standpipe": {
+    "title": "A flanged iron standpipe 58 high with collars, a tap with a dull nozzle and a T handle",
+    "w": 26,
+    "h": 62,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     13,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sc_f_sorting_table": {
+    "title": "A trestle sorting table (top 34) with a heap of big clinker lumps, a heap of small, an iron scoop, and a round mesh riddle leant on the leg",
+    "w": 58,
+    "h": 50,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     29,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "sc_f_ash_barrow": {
+    "title": "A tub barrow: straight-sided oak box (about 24) heaped with ash, a spoked wheel under its middle, two rear legs, handles out to the right",
+    "w": 62,
+    "h": 37,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     31,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sc_f_ash_sacks": {
+    "title": "Two grey ash sacks standing and one lying on its side, a low drift spilling at the foot",
+    "w": 59,
+    "h": 27,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     29,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sc_f_vice_bench": {
+    "title": "A smith's trestle bench (top 36) with a leg vice fixed to the right edge and bar stock and a clamp on the top",
+    "w": 63,
+    "h": 52,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     31,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sc_f_flue_run": {
+    "title": "A cast smoke box with a clean-out door, a collared pipe rising to 64, a tee with a capped branch, an open top under a cowl on stays",
+    "w": 29,
+    "h": 66,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     14,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "sc_f_hoist_post": {
+    "title": "A charred post 86 high with an oak jib braced in iron, a spoked pulley wheel at its end and a chain running down to an iron bucket standing on the floor (a well-crane)",
+    "w": 40,
+    "h": 90,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     20,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "sc_f_rubble_heap": {
+    "title": "A rubble heap 26 high with a fallen run of brick courses on top and loose bricks around it",
+    "w": 68,
+    "h": 27,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     34,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sc_f_burnt_chair_table": {
+    "title": "The charred remains of a chair (spindles burnt through) and a table (top with a burnt gap, one leg gone), ash at the foot",
+    "w": 66,
+    "h": 41,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     33,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "sc_f_lamp_post": {
+    "title": "A cast-iron fluted lamp post 108 high with a stepped foot, a scroll arm and a caged lantern, flame at about 92",
+    "w": 28,
+    "h": 104,
+    "flames": [
+     [
+      6,
+      13
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     14,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "sc_f_slag_glass": {
+    "title": "A standing lump of fused slag glass (dull violet-black, striated, spalled), 36 high, on clinker rubble",
+    "w": 38,
+    "h": 24,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     19,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sc_f_ladder": {
+    "title": "A 100 ladder (oak rails, nine rungs, iron-shod feet) leant against a brick buttress stub with an iron cap",
+    "w": 40,
+    "h": 101,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     20,
+     101
+    ],
+    "strakers": 1.58
+   },
+   "sc_w_window_bricked": {
+    "title": "A half-bricked clinker window: 26 x 34 opening, three 3-wide bars 6 apart, the lower third bricked up, a dim ember pane behind; sill at 40",
+    "w": 40,
+    "h": 52,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     20,
+     44
+    ],
+    "strakers": 0.81
+   },
+   "sc_w_slit_trio": {
+    "title": "Three splayed ventilation slits 7 x 28 in a brick panel, the middle one dim red behind",
+    "w": 38,
+    "h": 44,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     19,
+     36
+    ],
+    "strakers": 0.69
+   },
+   "sc_w_oculus": {
+    "title": "A round 16 light with an iron cross of bars in a radiating brick ring, centre at ~78",
+    "w": 34,
+    "h": 34,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     17,
+     46
+    ],
+    "strakers": 0.53
+   },
+   "sc_w_furnace_mouth": {
+    "title": "A furnace mouth in a clinker slab: iron lintel, firebrick arch ring, 44 x 40 opening dark red-brown inside, a cast-slag apron; two flame points",
+    "w": 62,
+    "h": 66,
+    "flames": [
+     [
+      24,
+      47
+     ],
+     [
+      38,
+      47
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     31,
+     18
+    ],
+    "strakers": 1.03
+   },
+   "sc_w_tuyere": {
+    "title": "An iron flange leaded into the wall, a pipe stub with a collar and a clay nozzle at 28, dim",
+    "w": 29,
+    "h": 24,
+    "flames": [
+     [
+      27,
+      12
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     14,
+     -4
+    ],
+    "strakers": 0.38
+   },
+   "sc_w_wall_bellows": {
+    "title": "A flat wall bellows: two oak boards, pleated leather, iron nozzle pipe into the wall, a lever ring and chain at the right; centre at 40",
+    "w": 56,
+    "h": 28,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     28,
+     7
+    ],
+    "strakers": 0.44
+   },
+   "sc_w_sign_bell": {
+    "title": "A scroll bracket with two short chains and a cut-iron plate with a bell cut out of it; lowest edge 92",
+    "w": 40,
+    "h": 38,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     20,
+     82
+    ],
+    "strakers": 0.59
+   },
+   "sc_w_lintel_board": {
+    "title": "A painted charred-oak fascia board 68 x 16 with ash-white marks (a crucible, tally bars, a ring), iron end straps; bottom at 96",
+    "w": 70,
+    "h": 20,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     35,
+     68
+    ],
+    "strakers": 0.31
+   },
+   "sc_w_hook_scoop": {
+    "title": "An iron wall hook with a long-handled iron coal scoop hanging by its handle, coal dust in the bowl",
+    "w": 21,
+    "h": 39,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     10,
+     21
+    ],
+    "strakers": 0.61
+   },
+   "sc_w_flue_hood": {
+    "title": "A sheet-iron flue hood (flat front, 56 wide) with a collar and pipe running up, two stays; lower lip at 90",
+    "w": 56,
+    "h": 51,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     28,
+     93
+    ],
+    "strakers": 0.8
+   },
+   "sc_w_cage_lamp": {
+    "title": "A caged wall lamp on an iron arm and plate, bottom 90, flame at ~100 (flames)",
+    "w": 23,
+    "h": 24,
+    "flames": [
+     [
+      17,
+      15
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     11,
+     66
+    ],
+    "strakers": 0.38
+   },
+   "sc_w_basket_bracket": {
+    "title": "A ribbed fire basket on a braced iron wall bracket; bracket foot at 90, basket bottom ~108, flame at ~124 (flames)",
+    "w": 30,
+    "h": 35,
+    "flames": [
+     [
+      19,
+      0
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     15,
+     77
+    ],
+    "strakers": 0.55
+   },
+   "sc_w_ring_chain": {
+    "title": "An iron ring leaded into a brick patch with a heavy chain hanging, its end 90 over the floor",
+    "w": 22,
+    "h": 42,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     11,
+     84
+    ],
+    "strakers": 0.66
+   },
+   "sc_w_iron_patch": {
+    "title": "A sheet-iron patch nailed over a hole in the brick, rust runs down it",
+    "w": 36,
+    "h": 30,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     18,
+     22
+    ],
+    "strakers": 0.47
+   },
+   "sc_w_drain_spout": {
+    "title": "A cast-iron drain mouth with a flange and a long wet streak below",
+    "w": 22,
+    "h": 45,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     11,
+     9
+    ],
+    "strakers": 0.7
+   },
+   "sc_w_chimney_breast": {
+    "title": "A sooted brick chimney breast with a soot fan, an iron lintel and a small barred fire opening on a slag hearth (flames)",
+    "w": 60,
+    "h": 72,
+    "flames": [
+     [
+      30,
+      51
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     30,
+     24
+    ],
+    "strakers": 1.13
+   },
+   "sc_w_sally_hole": {
+    "title": "A low bricked arch 30 x 28 at the wall foot with a dark hole and a scratched ring-and-bar mark above (the Pennyless)",
+    "w": 40,
+    "h": 44,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     20,
+     -4
+    ],
+    "strakers": 0.69
+   },
+   "sc_w_mark_plaque": {
+    "title": "A small iron plate (14 x 16) with a scratched ring-and-bar mark and four nail heads",
+    "w": 16,
+    "h": 18,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     8,
+     26
+    ],
+    "strakers": 0.28
+   },
+   "sc_w_tally_board": {
+    "title": "A slate soot-board in an oak frame hung on two nails, chalk tallies in fives",
+    "w": 36,
+    "h": 31,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     18,
+     35
+    ],
+    "strakers": 0.48
+   },
+   "sc_w_louvre_vent": {
+    "title": "A louvred iron vent 38 x 22 with four slats, rusted, set under an eave",
+    "w": 40,
+    "h": 24,
+    "flames": [],
+    "at": "wall",
+    "anchor": [
+     20,
+     56
+    ],
+    "strakers": 0.38
+   },
+   "sc_c_hoist_block": {
+    "title": "An oak beam stub bolted to the vault, an iron pulley block (two cheeks, a sheave) and a heavy chain to a hook; low edge 96 when hung",
+    "w": 58,
+    "h": 74,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     29,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "sc_c_chain_hook": {
+    "title": "An iron eye plate, a heavy chain with 9 px links and a great hook, hanging 76",
+    "w": 15,
+    "h": 76,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     7,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "sc_c_hang_lamp": {
+    "title": "A caged lamp on a chain from an eye plate (flames), hanging 72",
+    "w": 12,
+    "h": 65,
+    "flames": [
+     [
+      6,
+      56
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     6,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "sc_c_flue_hood": {
+    "title": "A sheet-iron flue hood hung on two rods from the vault, a collared pipe going up into it",
+    "w": 56,
+    "h": 43,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     28,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sc_c_tongs_hang": {
+    "title": "A chain and hook from the vault with a pair of long crucible tongs hung on it",
+    "w": 15,
+    "h": 85,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     7,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "sc_c_ladle_rail": {
+    "title": "An iron rail hung on two chains from eye plates, three ladles of different lengths on hooks",
+    "w": 70,
+    "h": 67,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     35,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sc_c_smoke_baffle": {
+    "title": "A sooted sheet-iron smoke baffle hung by four rods from the vault",
+    "w": 58,
+    "h": 21,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     29,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sc_c_coal_basket": {
+    "title": "A wicker basket of coal slung on a rope from an eye plate, a spreader of two arms",
+    "w": 30,
+    "h": 61,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     15,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "sc_c_rafter_end": {
+    "title": "A charred rafter fixed to the vault by an iron strap, burnt through and ending in a ragged splintered tail",
+    "w": 53,
+    "h": 30,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     26,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sc_c_soot_web": {
+    "title": "A soot-grey cobweb across a beam corner (radials and sagging arcs)",
+    "w": 40,
+    "h": 32,
+    "flames": [],
+    "at": "ceil",
+    "anchor": [
+     20,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sc_x_clinker_pair": {
+    "title": "Two glazed clinker lumps (12 and 8 high)",
+    "w": 33,
+    "h": 13,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "sc_x_ash_pail_scoop": {
+    "title": "An iron ash pail with a bail and an iron ash scoop leaning on a stepped run",
+    "w": 31,
+    "h": 32,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sc_x_coke_basket": {
+    "title": "A single wicker coke basket (14) heaped with coke",
+    "w": 24,
+    "h": 22,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     12,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sc_x_coal_sack_pair": {
+    "title": "Two black coal sacks side by side (16 and 14)",
+    "w": 43,
+    "h": 17,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "sc_x_slag_blocks": {
+    "title": "Two cast slag blocks, one on the other, glazed faces",
+    "w": 32,
+    "h": 21,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sc_x_bucket_tongs": {
+    "title": "A stave bucket with a bail, water at the rim, and a pair of tongs lying on the floor beside it",
+    "w": 37,
+    "h": 26,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sc_x_shovel_heap": {
+    "title": "A short heap of coal with an iron shovel stuck in it, handle leant (stepped run)",
+    "w": 32,
+    "h": 32,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sc_x_brick_pile": {
+    "title": "A flat pile of clinker bricks, three courses (12 high)",
+    "w": 33,
+    "h": 13,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "sc_x_coal_scatter": {
+    "title": "A low scatter of coal lumps (6 high)",
+    "w": 42,
+    "h": 7,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "sc_x_cut_tub_ladle": {
+    "title": "A cut-down stave tub with water and a ladle hung over its rim",
+    "w": 34,
+    "h": 30,
+    "flames": [],
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     30
+    ],
+    "strakers": 0.47
+   }
+  },
+  "large": {
+   "lg_smelter_furnace": {
+    "title": "The great furnace set: a clinker slab with an arched firebrick mouth (dark red-brown, 48 x 50), iron hoops and tie rods, a stack neck, a tuyere fed by a timber-framed bellows, a tapping spout stepping down over a slag pot, a crucible stand and a slag spoon on hooks; slag apron at the foot (flames)",
+    "w": 217,
+    "h": 150,
+    "flames": [
+     [
+      93,
+      128
+     ],
+     [
+      111,
+      128
+     ],
+     [
+      191,
+      129
+     ],
+     [
+      208,
+      121
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     108,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "lg_casting_floor": {
+    "title": "The casting floor: a casting-house wall with its side door (72 x 42, iron lintel, stoops outside the jambs) and four plain clay crucibles on firebrick feet over an iron grating, tongs hung from a post and a ladle on a stand",
+    "w": 228,
+    "h": 105,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     114,
+     105
+    ],
+    "strakers": 1.64
+   },
+   "lg_forge_bay": {
+    "title": "The forge bay: a workshop front with its door (72 x 42), a barred ember-lit window and an open bay: flat iron hood (lowest edge 90), brick hearth bed, bellows, an anvil of forged iron on a slag plinth (face 34) and a quench tub (flames)",
+    "w": 228,
+    "h": 125,
+    "flames": [
+     [
+      188,
+      93
+     ],
+     [
+      176,
+      92
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     114,
+     125
+    ],
+    "strakers": 1.95
+   },
+   "lg_bellows_house": {
+    "title": "The bellows-house: a great bellows of two oak boards and pleated leather on a timber frame, an oak lever on a post with an iron counterweight on a chain, a stool and a caged wall lamp (flames)",
+    "w": 204,
+    "h": 117,
+    "flames": [
+     [
+      107,
+      19
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     102,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "lg_coal_wagon_yard": {
+    "title": "The coal wagon yard: a coal heap with a shovel in it, a brick hopper with a stepped iron spout over a coal wagon (oak box, bed 22, rail 36, load heaped to ~48, two spoked wheels of 30) and a cast lamp post whose lantern hangs over the load at 90 (flames)",
+    "w": 229,
+    "h": 113,
+    "flames": [
+     [
+      210,
+      12
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     114,
+     113
+    ],
+    "strakers": 1.77
+   },
+   "lg_trough_set": {
+    "title": "The cooling-trough set: a long cast-iron trough (rim 24, ribbed flanged plates, water over the lip) on brick piers, a hand pump, a quench tub, tongs hung from a hook (lowest 94) and a ribbed fire basket on a braced bracket high on the wall, bracket foot 90 (flames)",
+    "w": 226,
+    "h": 137,
+    "flames": [
+     [
+      151,
+      12
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     113,
+     137
+    ],
+    "strakers": 2.14
+   },
+   "lg_ash_yard": {
+    "title": "The ash yard: ash banked in drifts against a clinker wall with two half-bricked windows, two sieve frames on trestle legs, an ash barrow and grey sacks",
+    "w": 229,
+    "h": 113,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     114,
+     113
+    ],
+    "strakers": 1.77
+   },
+   "lg_stack_foot": {
+    "title": "The great stack's foot: a tapered banded stack with iron hoops and a corbelled cap, a door in its base (72 x 42, iron lintel, stoops outside the jambs), a smoke box with a collared riser and a flue run, a stay rod and a caged lamp at 90 (flames)",
+    "w": 196,
+    "h": 221,
+    "flames": [
+     [
+      178,
+      122
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     98,
+     221
+    ],
+    "strakers": 3.45
+   },
+   "lg_sally_corner": {
+    "title": "The Pennyless sally-hole corner: a low bricked arch (30 x 28) with a scratched mark above and a rubble step, an iron mark plate, a chalked ring-and-bar, a lantern on a bracket at 92 and a proper doorway nearby (72 x 42, stoops outside the jambs) (flames)",
+    "w": 202,
+    "h": 125,
+    "flames": [
+     [
+      119,
+      24
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     101,
+     125
+    ],
+    "strakers": 1.95
+   },
+   "lg_chandlery_door": {
+    "title": "The burnt chandlery doorway: a scorched half-fallen clinker wall with joist pockets, a charred timber door frame (72 x 42), a heap of rubble with a charred beam lying on it and a few dim embers (flames)",
+    "w": 214,
+    "h": 121,
+    "flames": [
+     [
+      132,
+      107
+     ],
+     [
+      156,
+      103
+     ],
+     [
+      176,
+      109
+     ],
+     [
+      122,
+      112
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     107,
+     121
+    ],
+    "strakers": 1.89
+   },
+   "lg_rail_tip": {
+    "title": "The rail truck and clinker tip: a steep glazed tip, a length of track, a loaded rail truck, a timber trestle with a stepped chute and an iron tub on the rails",
+    "w": 230,
+    "h": 83,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     115,
+     83
+    ],
+    "strakers": 1.3
+   },
+   "lg_stove_lane": {
+    "title": "The stove-and-flue lane at night: a bellied stoker's stove, a caged lamp on a bracket at 90, a coke basket, a door (72 x 42, stoops outside) under a sheet-iron flue hood (lowest 90), an ash barrow and banked drifts (flames)",
+    "w": 230,
+    "h": 125,
+    "flames": [
+     [
+      24,
+      112
+     ],
+     [
+      29,
+      26
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     115,
+     125
+    ],
+    "strakers": 1.95
+   }
+  },
+  "extras": {
+   "ex_ash_drift_lip": {
+    "title": "Ash drift blown against a wall foot: a stepped lip, lit tops, cinders sunk in it",
+    "w": 44,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ex_coke_scatter": {
+    "title": "Scattered coke lumps, black and porous, with a pale sheen on their top edges",
+    "w": 29,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_clinker_scatter": {
+    "title": "Fused clinker lumps with a little glaze and ash dust between",
+    "w": 28,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_coal_dust_smear": {
+    "title": "Black coal dust trodden into a smear with one lump in it",
+    "w": 34,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "ex_slag_spatter": {
+    "title": "Spatters of molten slag cooled to dull violet-black glaze",
+    "w": 21,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_wheel_ruts_ash": {
+    "title": "Two iron-tyred wheel tracks pressed through the ash",
+    "w": 52,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     26,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "ex_boot_prints_ash": {
+    "title": "Three boot prints dented into a patch of fine ash",
+    "w": 38,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_quench_puddle": {
+    "title": "A puddle of quench water, soot-dark, an ash rim and a band of smoke sky",
+    "w": 33,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_hammer_scale": {
+    "title": "Flat blue-black hammer-scale flakes shed round a smith's block",
+    "w": 23,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_broken_brick_scatter": {
+    "title": "Broken bricks with pale break faces and mortar dust",
+    "w": 27,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_drag_scar": {
+    "title": "A groove where something heavy was hauled through ash, a heap at each side and an end dent",
+    "w": 46,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_soot_fan_window": {
+    "title": "Soot fan fanned up a wall from a window head, banded black",
+    "w": 40,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "ex_soot_streak_flue": {
+    "title": "Black tongue streaked down a wall from a flue joint with a rust ring at its top",
+    "w": 12,
+    "h": 44,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "ex_scorched_brick": {
+    "title": "A patch of brick burnt black by a fire, ragged edged",
+    "w": 24,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "ex_charred_board_ends": {
+    "title": "Three burnt plank ends standing from a wall, split by heat",
+    "w": 20,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_firebrick_crack": {
+    "title": "Heat-cracked firebrick: a branching crack and a lost chip",
+    "w": 22,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_spalled_brick": {
+    "title": "Brick whose fired skin has fallen off, the soft core showing",
+    "w": 24,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_rust_run_hasp": {
+    "title": "An iron hasp on a staple with three rust runs below it",
+    "w": 9,
+    "h": 27,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "ex_ember_crevice": {
+    "title": "A crack in the brick with two dim embers glowing in it",
+    "w": 10,
+    "h": 10,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_chalk_tallies": {
+    "title": "Chalk tally groups kept by a stoker",
+    "w": 20,
+    "h": 13,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "ex_pennyless_mark": {
+    "title": "A scratched ring-and-bar mark, the thieves' sign",
+    "w": 9,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_notice_bill": {
+    "title": "A torn paper notice nailed up, heading and ruled print",
+    "w": 18,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_bird_lime": {
+    "title": "White bird lime streaked from a ledge edge",
+    "w": 10,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_cobweb_corner": {
+    "title": "A cobweb across a corner, dust balled in it",
+    "w": 24,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_door_frame_brick": {
+    "title": "Workshop door frame: clinker jambs, soldier-course lintel with tie plates, slag feet; opening 42 x 72",
+    "w": 64,
+    "h": 88,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     32,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "ex_door_frame_iron": {
+    "title": "Door frame of ribbed cast-iron jamb plates and a rolled I-beam lintel; opening 42 x 72",
+    "w": 62,
+    "h": 88,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     31,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "ex_door_arch_brick": {
+    "title": "Segmental brick arch head springing at 64 and crowning at 72; opening 42 wide",
+    "w": 64,
+    "h": 85,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     32,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "ex_cart_door_frame": {
+    "title": "Cart-door frame: iron beam lintel, brick jambs, slag wheel guards; opening 68 x 72",
+    "w": 90,
+    "h": 90,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     45,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "ex_window_barred": {
+    "title": "Barred workshop window surround: soldier lintel, slag sill, three iron bars; opening 26 x 34",
+    "w": 44,
+    "h": 49,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "ex_window_halfbricked": {
+    "title": "Half-bricked window surround: new brick below, a barred slit above; opening 26 x 34",
+    "w": 44,
+    "h": 49,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "ex_stoop_step_brick": {
+    "title": "Worn brick step with an iron nosing, set outside the jamb (9 high)",
+    "w": 30,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ex_cornice_corbel": {
+    "title": "Brick cornice: lit cap, corbelled stretchers, a soldier band",
+    "w": 72,
+    "h": 12,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     36,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "ex_coping_run": {
+    "title": "Brick-on-edge coping along a wall top with a drip course below",
+    "w": 72,
+    "h": 9,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     36,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ex_flue_collar": {
+    "title": "Stovepipe through a cast flange plate with clamp bands and a soot lip",
+    "w": 22,
+    "h": 40,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "ex_eave_flashing": {
+    "title": "Sheet-iron eave band with a rolled lip, seams and cast brackets",
+    "w": 80,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     40,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_sawtooth_gutter": {
+    "title": "Flat sawtooth gable teeth in tar board over an iron gutter and downpipe",
+    "w": 72,
+    "h": 26,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     36,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ex_cast_iron_column": {
+    "title": "Cast-iron column: fluted shaft, bolted collars, flared capital, slag plinth (110 tall)",
+    "w": 28,
+    "h": 110,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "ex_chimney_foot": {
+    "title": "Foot of a stack: tapered banded brick, iron hoops, corbelled cap, cast clean-out door (120 tall)",
+    "w": 40,
+    "h": 120,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "ex_slag_pier": {
+    "title": "Pier of cast slag blocks with glazed faces, iron cap plate and slag plinth (104 tall)",
+    "w": 26,
+    "h": 104,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "ex_gantry_post": {
+    "title": "Charred oak gantry post with a cap beam, two knee braces, straps and a hung pulley block (128 tall)",
+    "w": 34,
+    "h": 127,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     127
+    ],
+    "strakers": 1.98
+   },
+   "ex_lamp_post": {
+    "title": "Cast-iron lamp post with a caged lantern under a hood (flame at 98; 126 tall)",
+    "w": 28,
+    "h": 126,
+    "flames": [
+     [
+      14,
+      28
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_timber_post": {
+    "title": "Charred shed post with an iron strap cap and a burnt joist pocket on a slag stump (108 tall)",
+    "w": 22,
+    "h": 108,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "ex_wall_bracket_lamp": {
+    "title": "Caged lamp hung from a gusseted iron crane on a back plate (flame at 96 at the default mount, lifted)",
+    "w": 26,
+    "h": 33,
+    "flames": [
+     [
+      20,
+      21
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     78
+    ],
+    "strakers": 0.52
+   },
+   "ex_fire_basket_stake": {
+    "title": "Ribbed iron fire basket on an iron stake through a slag footing (a floor cresset, flame at 42)",
+    "w": 23,
+    "h": 44,
+    "flames": [
+     [
+      11,
+      2
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "ex_furnace_mouth_plate": {
+    "title": "Furnace mouth: arched, framed in clinker brick and cast plates, a slag apron; dark inside, flame glows it",
+    "w": 58,
+    "h": 58,
+    "flames": [
+     [
+      29,
+      40
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     29,
+     14
+    ],
+    "strakers": 0.91
+   },
+   "ex_pole_lantern": {
+    "title": "Caged lantern on the iron crook of a charred pole in a slag socket (lowest edge 90, flame 101 over the floor)",
+    "w": 26,
+    "h": 126,
+    "flames": [
+     [
+      21,
+      25
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_hanging_cage_lamp": {
+    "title": "Caged lamp under a hood on a chain from a beam eye, a drip pan below",
+    "w": 20,
+    "h": 58,
+    "flames": [
+     [
+      10,
+      42
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     10,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "ex_ember_window_pane": {
+    "title": "Dim ember pane behind three iron bars, for a window opening 26 x 34",
+    "w": 26,
+    "h": 34,
+    "flames": [
+     [
+      12,
+      22
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     72
+    ],
+    "strakers": 0.53
+   }
+  }
+ }
+}
