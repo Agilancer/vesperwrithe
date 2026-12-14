@@ -253,6 +253,6 @@ export function buildUndercroft(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r);
   // the Butcher's own ground: one long meat-rail gallery a side, hung on chains, the middle of the larder left open
-  if (r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); }
+  if (r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (DRESS[r.kind]) DRESS[r.kind](kit(r));
 }

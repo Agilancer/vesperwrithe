@@ -67,7 +67,17 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
 * **Footing (all foes).** `F.step` in `src/foes.js` is the one step every family takes (`F.walk` and each family's
   `stepBy` call it): a kerb or single step is walked up, a bank of two rows walked down, wide bodies tested at their
   middle. The risen dead's `canStep` / `moveZ` in `src/enemies.js` follow the same numbers.
-* **Next, in order:** Chapel, Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
+* **The Royal Chapel** (`src/areas/chapel.js`, 14 December): 21 rooms by hand, the rest re-skinned. The Nave is 3 x 2
+  (a gallery over each end, flights to a rood loft, the high altar, a rose window; the vigil "the Mass of the Dead");
+  the Leads are under the sky; the Charnel Shaft is ossuary shelves and drops, the Clerestory Turret an open newel stair.
+  Scenarios: the Nave (vigil), the Ossuary Chantry (ambush), the Abbess's Crypt (taper ward), the Leads (gargoyles).
+  The last font stands in the Abbess's Walk; her arena has one tribune gallery a side. **No gold on the walking row**:
+  floors are grey marble or flags, and `K.tone(dim, tones, true)` gives an area plain stone treads and a pale arris in
+  place of the tileset's brass nosing and fillet. Both critics APPROVED in round 2. Left for later: the tumbling-block
+  floor is loud (keep it for the Nave and the boss, or calm it); the top of the Abbess's arena and of her crypt is bare;
+  tomb bays and the gargoyle parapet repeat; the vice turret is one stamp in ten rooms; the relic wants a plinth; the
+  Leads' two ridges are twins. Winding sheet, cultist, chorister and portrait were redrawn to the critics' notes.
+* **Next, in order:** Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
 
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches

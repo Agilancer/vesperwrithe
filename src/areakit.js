@@ -94,12 +94,15 @@ export function composeKit(r, canvasFor) {
         if (top < 0 && ceilIm) for (let d = 0; d < 2; d++) if (bot < 0 && y + d + 1 < H && !Sx(x, y + d + 1)) { let all = true; for (let e = 1; e <= d; e++) if (!S(x, y + e)) all = false; if (all) bot = d; }
         if (top >= 0 && floorIm) body(floorIm, x, y, (y - top) * TILE); else if (bot >= 0) body(ceilIm, x, y, (y + bot + 1) * TILE - ceilIm.height); else body(fillIm, x, y, 0);
         const n = !Sx(x, y - 1) && y > 0, s = !Sx(x, y + 1), w = !Sx(x - 1, y), e = !Sx(x + 1, y);
-        if (n) draw(t, at, 'eN', X, Y); if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
-        if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
+        if (n && r.ownTreads) { const tn = r.stairTones || STR; t.fillStyle = tn[0]; t.fillRect(X, Y, TILE, 1); t.fillStyle = tn[2]; t.fillRect(X, Y + 1, TILE, 1); }   // a plain pale stone arris on what is walked, where the area forbids the tileset's brass fillet
+        else if (n) draw(t, at, 'eN', X, Y);
+        if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
+        if (!r.ownTreads) { if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); } if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
       } else if (g === T.UP || g === T.DOWN) { r.treads = 4;
         if (!S(x, y + 1)) for (let i = 0; i < TILE; i++) { const sy = Y + (g === T.UP ? TILE - 1 - i : i) + 5; (r.stairTones || STR).forEach((c, k) => { t.fillStyle = c; t.fillRect(X + i, sy + STRY[k], 1, STRY[k + 1] - STRY[k]); }); }   // an open flight: the stringer under its treads
-        if (!S(x, y + 1) && x % 5 === 2) { let yy = y + 1; while (yy < H && yy < y + 20 && r.g[yy * W + x] !== T.SOLID) yy++; if (yy < H && r.g[yy * W + x] === T.SOLID && yy > y + 2) { const tn = r.stairTones || STR; b.fillStyle = tn[3]; b.fillRect(X + 6, Y + 18, 4, yy * TILE - Y - 18); b.fillStyle = tn[1]; b.fillRect(X + 6, Y + 18, 1, yy * TILE - Y - 18); b.fillStyle = tn[2]; b.fillRect(X + 4, yy * TILE - 3, 8, 3); } }   // a post under an open flight, down to what it stands on
-        if (has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); }
+        if (!S(x, y + 1) && x % 5 === 2) { let yy = y + 1; while (yy < H && yy < y + 20 && r.g[yy * W + x] !== T.SOLID) yy++; if (yy < H && r.g[yy * W + x] === T.SOLID && yy > y + 2) { const tn = r.stairTones || STR; b.fillStyle = tn[2]; b.fillRect(X + 6, Y + 18, 4, yy * TILE - Y - 18); b.fillStyle = tn[0]; b.fillRect(X + 6, Y + 18, 1, yy * TILE - Y - 18); b.fillStyle = tn[4] || tn[3]; b.fillRect(X + 9, Y + 18, 1, yy * TILE - Y - 18); b.fillStyle = tn[1]; b.fillRect(X + 3, yy * TILE - 4, 10, 4); } }   // a post under an open flight, down to what it stands on
+        if (r.ownTreads) { const tn = r.stairTones || STR; for (let k = 0; k < 2; k++) { const up = g === T.UP, tx = X + k * 8, ty = Y + (up ? 8 - k * 8 : k * 8) + 0; t.fillStyle = tn[1]; t.fillRect(tx, ty, 8, 9); t.fillStyle = tn[0]; t.fillRect(tx, ty, 8, 1); t.fillStyle = tn[2]; t.fillRect(up ? tx : tx + 7, ty + 1, 1, 8); } }   // plain stone treads, two to the tile, in the stair's own tones (no brass nosing)
+        else if (has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); }
     }
     // ---- the ledges: each run one of the library's kinds
     for (let y = 0; y < H; y++) for (let x = cx0 - 1; x <= cx1; x++) {
@@ -169,7 +172,7 @@ export function kit(r) {
     sentry: (kind, x, y, opt) => (r.ents.push({ type: 'foe', kind, x: Math.round(x * TILE) + 8, y: y * TILE, opt }), K),
     ent: (type, x, y, o) => (r.ent(type, x, y, o), K),
     fog: (c = '#0d0a14') => { r.fog = c; return K; },
-    tone: (wallDim, stairTones) => { r.wallDim = wallDim; r.stairTones = stairTones; return K; },
+    tone: (wallDim, stairTones, ownTreads) => { r.wallDim = wallDim; r.stairTones = stairTones; r.ownTreads = ownTreads; return K; },
     pole: (x, y0, y1) => ((r.poles = r.poles || []).push({ x: x * TILE + 6, y0: y0 * TILE, y1: y1 * TILE }), K),
     candles: (y, ...xs) => { for (const x of xs) r.ent('candle', x, y); return K; },
   };

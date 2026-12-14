@@ -234,19 +234,36 @@ KINDS.headless = {
 
 // ---- Ghost Chorister: a child of the choir in a surplice over a red cassock, a hymn-book open in its hands; it sings,
 // and the notes come after you
+const BN = FD.bone;
+// a choirboy's head: a round pale face under a bowl of dark hair, the mouth open on its note (p.mouth 0 shuts it)
+const choirHead = (L, c, p) => {
+  const t = p.head === 'up' ? -1 : p.head === 'down' ? 1 : 0, P = FD.porcelain, H = ZOMBIE.hair, m = p.mouth ?? 1, r = Math.round;
+  ball(L, c[0] - 0.8, c[1] - 1.4, 4.8, 4.6, H, { lo: 0, hi: 2 });
+  ball(L, c[0] + 0.9, c[1] + 0.6, 3.6, 4, P, { lo: 2 });
+  L.rect(r(c[0] - 2), r(c[1] - 4 + t * 0.5), 7, 2, H[1]); L.rect(r(c[0] + 3), r(c[1] - 3 + t * 0.5), 2, 1, H[2]);
+  L.rect(r(c[0] + 1.6), r(c[1] - 1.4 + t * 0.6), 2, 1, INK);
+  if (m) L.ellipse(c[0] + 2.6, c[1] + 3 + t * 0.6 + m * 0.2, 1.2, 0.3 + m * 0.7, () => INK); else L.rect(r(c[0] + 2), r(c[1] + 3 + t * 0.6), 2, 1, P[1]);
+};
+const pleat = (s, k = 2.5) => (((s + 1) * k) % 1 < 0.2 ? -1 : 0);
 KINDS.chorister = {
   name: 'Ghost Chorister',
-  kit: { d: { ...GD0, T: 13, UA: 7.5, FA: 7 }, R: FD.porcelain, robe: PA, sleeve: PA, hand: FD.porcelain, tw: [9, 9, 9, 8], tail: [16, 10], tailR: ENV.carpet, head: haired(FD.porcelain, ZOMBIE.hair, { long: 2 }), fw: 90, fh: 80, fox: 44, foy: 72,
-    torsoFn: (s, u, x, y, nx, ny) => { const v = lit(s, nx, ny); return u < 6 && s > 0.5 ? ENV.carpet[2] : tone(PA, v * 0.85 + 0.1, ((u * 1.3 + s * 4) % 4 + 4) % 4 < 0.6 ? -1 : 0); },
-    base: { hip: [0, 18], lean: 0, curl: 0, anT: [9, 21, 1], afT: [8, 20, 1], tx: -6 },
-    held: (L, g, p, T, near) => { if (!near) return; const h = T(g.armN.hand), c = add(h, [0, -2]); L.poly([[c[0] - 3, c[1] - 2], [c[0] + 3, c[1] - 3], [c[0] + 3, c[1] + 1], [c[0] - 3, c[1] + 2]], (x) => (x === Math.round(c[0]) ? ENV.carpet[1] : x > c[0] ? PA[5] : PA[4])); } },
+  kit: { d: { ...GD0, T: 16, UA: 7.5, FA: 7 }, R: FD.porcelain, robe: BN, sleeve: BN, wide: 1.35, hand: FD.porcelain, tw: [10, 10, 9.5, 8], tail: [19, 10], tailR: ENV.carpet, pleats: 3, head: choirHead, fw: 90, fh: 80, fox: 44, foy: 72,
+    torsoFn: (s, u, x, y, nx, ny) => tone(BN, lit(s, nx, ny) * 0.75 + 0.24, pleat(s)),
+    base: { hip: [0, 21], lean: 0, curl: 0, anT: [9, 26, 1], afT: [8, 25, 1], tx: -6 },
+    // the surplice hangs full to below the hips over the red cassock, a band of lace at its hem; a ruff at the neck
+    front: (F, g, p, T) => F.part((L) => {
+      const h = T(g.at(1.5, 0)), lo = add(h, [(p.tx ?? -6) * 0.2, 8.5]);
+      ribbon(L, [h, lo], [10.5, 13.5], (s, u, x, y, nx, ny) => (u > 6.8 ? BN[3] : u > 5.4 ? BN[5] : tone(BN, lit(s, nx, ny) * 0.75 + 0.24, pleat(s, 3))), { flat: true });
+    }, { sep: INK }),
+    over: (F, g, p, T) => F.part((L) => { const n = T(g.at(13.6, 0.6)); L.ellipse(n[0], n[1], 5.2, 2.2, (x, y, u, v) => (v > 0.2 ? BN[2] : (x >> 1) & 1 ? BN[5] : BN[3])); }, { sep: INK, sepAll: true }),
+    held: (L, g, p, T, near) => { if (!near) return; const h = T(g.armN.hand), c = add(h, [0, -3.4]); L.poly([[c[0] - 4, c[1] - 2], [c[0] + 4, c[1] - 3], [c[0] + 4, c[1] + 2], [c[0] - 4, c[1] + 3]], (x, y) => (y > c[1] + 0.6 || x === Math.round(c[0]) ? ENV.carpet[2] : x > c[0] ? PA[4] : PA[3])); } },
   anims(k) {
     const A = {};
-    A.idle = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(9, { hip: [0, 18 + Math.sin(i * 1.57)], tx: -6 + Math.cos(i * 1.57) * 2, wave: Math.sin(i * 1.57) * 2 })) };
-    A.walk = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(6, { hip: [0, 18 + Math.sin(i * 1.57)], lean: 12, tx: -12, wave: Math.sin(i * 1.57) * 3 })) };
+    A.idle = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(9, { hip: [0, 21 + Math.sin(i * 1.57)], tx: -6 + Math.cos(i * 1.57) * 2, wave: Math.sin(i * 1.57) * 2 })) };
+    A.walk = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(6, { hip: [0, 21 + Math.sin(i * 1.57)], lean: 12, tx: -12, wave: Math.sin(i * 1.57) * 3 })) };
     // a breath (the tell), and a long held note
-    A.sing = { fire: 3, at: [6, -40], frames: [kf(6, { head: 'down', hip: [0, 17] }), kf(10, { head: 'level', hip: [0, 19], lean: -4, curl: -4, mouth: 0 }), kf(4, { head: 'up', mouth: 1, hip: [0, 20], lean: -8 }), kf(20, { head: 'up', mouth: 2, hip: [0, 20.5], lean: -8, wave: 2 }), kf(8, { head: 'level', mouth: 1 }), kf(6, {})] };
-    A.hurt = { frames: [kf(3, { lean: -12, head: 'up', mouth: 1 }), kf(6, {}), kf(4, {})] };
+    A.sing = { fire: 3, at: [6, -46], frames: [kf(6, { head: 'down', hip: [0, 20], mouth: 0 }), kf(10, { head: 'level', hip: [0, 22], lean: -4, curl: -4, mouth: 0 }), kf(4, { head: 'up', mouth: 1, hip: [0, 23], lean: -8 }), kf(20, { head: 'up', mouth: 2, hip: [0, 23.5], lean: -8, wave: 2 }), kf(8, { head: 'level', mouth: 2 }), kf(6, {})] };
+    A.hurt = { frames: [kf(3, { lean: -12, head: 'up', mouth: 2 }), kf(6, {}), kf(4, {})] };
     A.death = thin({ mouth: 2 });
     return A;
   },
@@ -298,15 +315,28 @@ KINDS.waltzer = {
   },
 };
 
-// ---- Winding Sheet: a grave-sheet with two holes in it, clinging up under the ceiling; it lets go when you pass
+// ---- Winding Sheet: a grave-sheet wound in bands round nobody, its hood hollow, clinging up under the ceiling; it lets go when you pass
 // beneath and comes billowing after you, and wraps round you
 function sheet(p) {
   const F = new Frame(72, 72, 36, 64), T = (q) => F.P(q), w = p.w ?? 1, fl = p.flap || 0, up = p.up || 0, R = PA;
   F.part((L) => {
     const top = [0 + (p.lean || 0), -(30 + up)], pts = [], ws = [];
     for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(T([top[0] - t * (p.trail ?? 6) + Math.sin(t * 4 + fl) * 2 * t, top[1] + t * (28 - up * 0.5)])); ws.push((8 + t * 14 + Math.sin(fl + t * 5) * 2 * t) * w); }
-    ribbon(L, pts, ws, (s, u, x, y, nx, ny) => { const t = u / 30; if (t > 0.86 && hash(x >> 1, 7) > 0.4 + (1 - t) * 3) return 0; if (t > 0.7 && bayer(x, y) < (t - 0.7) * 1.8) return 0; return tone(R, lit(s, nx, ny) * 0.8 + 0.16 - t * 0.12, (((u * 0.8 + s * 3 + fl) % 5) + 5) % 5 < 0.7 ? -1 : 0); });
-    const c = T([top[0] + 2, top[1] + 8]); if (!p.shut) { L.rect(Math.round(c[0]), Math.round(c[1]), 2, 3, INK); L.rect(Math.round(c[0]) + 4, Math.round(c[1]), 2, 3, INK); if (p.mouth) L.ellipse(c[0] + 3, c[1] + 7, 2, 1.4 + p.mouth * 0.6, () => INK); }
+    const tr = p.trail ?? 6;
+    if (!p.shut) { // a loose end of the winding, trailing off the back
+      const a = [top[0] - tr * 0.4 - 6.4 * w, top[1] + 12]; ribbon(L, [T([a[0] + 3, a[1] - 2]), T([a[0] - 3 - Math.sin(fl) * 1.5, a[1] + 8]), T([a[0] - 2 + Math.sin(fl + 1) * 2, a[1] + 15])], [2.6, 2.4, 1.6], (ss) => R[ss > 0 ? 1 : 2]);
+    }
+    // the sheet: bands wound round it, each lapped over the next (a lit lip and the shadow under it), and deep folds
+    // where it hangs loose below
+    ribbon(L, pts, ws, (s, u, x, y, nx, ny) => {
+      const t = u / 30; if (t > 0.86 && hash(x >> 1, 7) > 0.4 + (1 - t) * 3) return 0; if (t > 0.7 && bayer(x, y) < (t - 0.7) * 1.8) return 0;
+      const b = (((u * 0.9 + s * 3.2) % 6) + 6) % 6, fold = t > 0.42 && Math.sin(s * 6.5 + fl + t * 2) < -0.6 ? -2 : 0;
+      return tone(R, lit(s, nx, ny) * 0.72 + 0.1 - t * 0.1, b < 1 ? 1 : b < 2 ? -2 : fold);
+    });
+    if (!p.shut) { // the hood: a hollow, nothing in it; it gapes wider for the wrap
+      const g = p.mouth || 0, c = T([top[0] - tr * 0.3 + 1.3 * w, top[1] + 9.5 + g * 0.4]);
+      L.ellipse(c[0], c[1], 3.6, 4.6 + g * 0.7, () => R[1]); L.ellipse(c[0] + 0.5, c[1] + 0.5, 2.7, 3.7 + g * 0.7, () => INK);
+    }
   }, { sep: INK });
   F.finish(); return F;
 }
