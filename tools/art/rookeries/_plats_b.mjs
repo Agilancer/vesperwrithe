@@ -8,9 +8,9 @@ export function partB() {
   // 11. an eave ledge: a tarred board on top (black-brown, a lit rim row), carried on an iron bracket to each tile: a wall plate down the east side and a brace in stepped runs up to the board.
   K.push(mk('rkp_eave_ledge', 'Tarred eave board on iron wall brackets', 20, OLB, (img, n, W, T) => {
     for (let y = 0; y < 5; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(E.bark, [4.2, 3.4, 2.8, 2.2, 1.2][y] + (x % 16 === 15 && y > 0 ? -0.8 : 0) + (y === 1 && hash(x >> 3, 1, 3) < 0.15 ? 0.6 : 0)));
-    T((x0) => { rc(img, x0 + 12, 5, 3, 15, (i, j) => idx(TN, i === 0 ? 1.6 : i === 2 ? 4.4 : 2.8)); for (const ny of [8, 16]) { img.px(x0 + 13, ny, idx(TN, 4.8)); }
-      for (let k = 0; k < 11; k++) { const x = x0 + 11 - k, y = 18 - Math.round(k * 1.1) + 0; for (let i = 0; i < 2; i++) img.px(x - i + 1 - 1, y - i * 0, idx(TN, i ? 2.2 : 3.6)); img.px(x, y + 1, idx(TN, 1.6)); }
-      rc(img, x0, 5, 12, 1, idx(E.bark, 0.6)); });
+    T((x0, role) => { if (role !== 'w' && role !== 'e' && role !== 's' && role !== 'c') return; rc(img, x0 + 12, 5, 3, 15, (i, j) => idx(TN, i === 0 ? 1.6 : i === 2 ? 4.4 : 2.8)); rc(img, x0 + 10, 18, 7, 2, (i, j) => idx(TN, j === 0 ? 3.8 : 1.8));
+      for (let k = 0; k < 10; k++) { const x = x0 + 2 + k, y = 5 + k + 0; img.px(x + 0, y, idx(TN, 3.8)); img.px(x + 1, y, idx(TN, 2.6)); img.px(x, y + 1, idx(TN, 1.6)); }
+      for (const ny of [8, 15]) img.px(x0 + 13, ny, idx(TN, 4.8)); });
   }));
   // 12. a window-head hood: a short board hood on top (a drip edge under its lip), a lintel board, and the tops of two jambs either side of a dark opening 10 wide in every tile.
   K.push(mk('rkp_hood_ledge', 'Window-head board hood over lintel and jambs', 15, OLS, (img, n, W, T) => {

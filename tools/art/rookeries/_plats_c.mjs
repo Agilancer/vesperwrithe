@@ -33,7 +33,7 @@ export function partC() {
   // 25. a stoop roof: boards on top (a lit row, then a drip), and under it a fascia plank with a scalloped lower edge (an 8 px arc, rounded, never pointed) on every half tile.
   K.push(mk('rkp_stoop_roof', 'Stoop roof boards over a scallop-edged fascia', 17, OLS, (img, n, W, T) => {
     slab(img, n, [4.8, 4.2, 3.6, 3.0, 2.0], SIL, dj);
-    for (let x = 0; x < W; x++) { const xi = x % 8, depth = 5 + Math.round(8 * Math.sqrt(Math.max(0, 1 - Math.pow((xi - 3.5) / 4.2, 2)) * 0.8)); for (let y = 5; y < Math.min(17, 5 + depth); y++) { const edge = y >= 5 + depth - 2; img.px(x, y, idx(SIL, 3.0 + (y === 5 ? -1.4 : 0) + (xi === 0 ? -1.0 : xi === 7 ? 0.6 : 0) - (edge ? 1.2 : 0) + (hash(x >> 3, y >> 2, 25) - 0.5) * 0.5)); } }
+    for (let x = 0; x < W; x++) { const xi = x % 8, depth = xi < 6 ? 11 : 8; for (let y = 5; y < Math.min(17, 5 + depth); y++) { const edge = y >= 5 + depth - 2; img.px(x, y, idx(SIL, 3.0 + (y === 5 ? -1.4 : 0) + (xi === 0 ? -1.0 : xi === 7 ? 0.6 : 0) - (edge ? 1.2 : 0) + (hash(x >> 3, y >> 2, 25) - 0.5) * 0.5)); } }
   }));
   // 26. a rubbish heap crest: packed mud on top (flat), under it a bank of lumps whose foot steps in blunt 4 px runs, straw and a rag clump, an end of board standing out of it on a middle tile.
   K.push(mk('rkp_rubbish_crest', 'Packed rubbish crest of mud, straw and rags', 18, E.earth[0], (img, n, W, T) => {
