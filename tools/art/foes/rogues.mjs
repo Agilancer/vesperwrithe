@@ -123,7 +123,7 @@ const tw = (a, b, t, d) => f(d, mix(a, b, t));
 // on his shoulder; it goes up and back over his head (the tell, held), whips over the top in one smear and is HELD out
 // level at chest height at the full stretch of his arm (the hero's cut); then he hauls it back to his shoulder.
 def('footpad', { B: { wd: 0.5, k: 1.06, shN: 5, shF: 5.6 }, skin: SK, glove: LE, legs: DK, ti: 3, boot: HID, bi: 2, bootKind: 'tall', sleeve: MO, si: 2, cuff: LE, wN: 'cudgel',
-  head: headOf(HOODED, { skin: [SK[0], SK[0], SK[1], SK[2], SK[2]], hat: MO, mask: HID.slice(0, 5), brow: HERO.hair[0] }), headSep: MO[0],
+  head: headOf(HOODED, { skin: [SK[0], SK[1], SK[2], SK[3], SK[3]], hat: MO, mask: HID.slice(1, 6), brow: HERO.hair[0] }), headSep: MO[0],   // the band of his face lit under the hood's edge, so the brow and the eye read
   torso: (c) => belt(c, HID, IR) || (c.u > 15 && c.v > c.e + 0.4 ? ix(MO, c.v > c.front - 1.2 ? 3 : 2) : Math.abs(c.v - (c.e - 0.4)) < 0.55 && c.u > 5 && c.u < 14.6 ? LE[0] : planes(LE, c, 2)),
   skirt: { R: LE, back: 5.8, front: 5.2, hem: 23, base: 2, folds: [[0.5, 0.46, 0.05, -1]] },
   over: (L, T, g) => { for (const u of [7, 9.6, 12.2]) { const q = T(bodyPt(g, u, lerp(2.5, 1.5, clamp((u - 5) / 11)) - 0.4)); L.rect(Math.round(q[0]) - 1, Math.round(q[1]), 3, 1, RAG[3]); } }, overSep: 0,
@@ -146,7 +146,7 @@ def('hedgeknife', { B: { wd: -0.4, k: 0.96 }, skin: SK, glove: LE, legs: LE, ti:
   over: (L, T, g) => { for (const u of [14.2, 11.8, 9.4, 7]) { const v = lerp(-5.5, 4.2, clamp((16.5 - u) / 11)), q = T(bodyPt(g, u + 0.6, v + 0.2)); L.rect(Math.round(q[0]), Math.round(q[1]) - 1, 1, 3, ST[5]); L.rect(Math.round(q[0]), Math.round(q[1]) + 2, 1, 1, ST[3]); } }, overSep: 0,
   cape: cloakOf(ASH, 38, { base: 2, w0: 9, seed: 1 }), capeSep: ASH[0],
   collar: (L, T, g, p, c) => drawWrap(L, c.F, g, ASH.slice(0, 5), { knot: false }), collarSep: ASH[0] }, () => {
-  const base = P(STANDM, { hn: [5.5, 8.5], w: 62, lean: 4, hf: [3, 12] });
+  const base = P(STANDM, { hn: [10.5, 6.5], w: 52, lean: 4, hf: [3, 12] });   // the knife held up and out in front of him, clear of his coat
   // the hand goes back (5), the knife stands up over his head with the light on it and is HELD there (13), comes over in
   // one smear (3) and leaves the hand with the arm at its full stretch, held (8): 21 ticks to the release, as before
   const th = swing('throw_stand', { d: [5, 13, 8, 6, 6, 5], each: (i) => (i === 1 ? { glint: 1 } : i === 2 ? { hn: [15.2, 3.4], hd: 2 } : i === 3 ? { hn: [13.6, 6.5] } : null) });
@@ -191,7 +191,7 @@ def('poacher', { skin: SK, glove: LE, legs: DK, ti: 3, boot: LE, bi: 2, bootKind
     rb(L, [T(a), T(b)], [5.4, 6], band(LE, 2, { hi: 0.3, lo: 0.3 }), { flat: true });
     for (const s of [-1.6, 0.4, 2.2]) { const q = add(b, n, s), t = add(q, sub(b, a), 0.42); rb(L, [T(q), T(t)], [1, 1], () => WD[4], { flat: true }); rb(L, [T(add(q, sub(b, a), 0.22)), T(t)], [2.4, 1], () => MO[s > 0 ? 4 : 3], { flat: true }); } }, backSep: LE[0] }, () => {
   const two = (u) => ({ both: [u[0] * 7.5 - 0.5, u[1] * 7.5 + 1.5], handF: 'fist' }), uOf = (w) => [Math.cos((w * Math.PI) / 180), -Math.sin((w * Math.PI) / 180)];
-  const base = P(STANDM, { hn: [3.5, 10.5], w: -18, lean: 3, ...two(uOf(-18)) });
+  const base = P(STANDM, { hn: [7, 9.5], w: -12, lean: 3, ...two(uOf(-12)) });   // the bow carried out ahead of his belly, its prod clear of him
   const S = lend('shoot_crouch', { d: [7, 18, 3, 6, 12, 6], each: (i, q) => ({ ...two(uOf(q.w)), spent: i >= 2 ? 1 : 0, face: i < 3 ? 'atk' : 'n' }) });
   const cin = lend('crouchIn')[0], cout = lend('crouchOut')[1];
   const shoot = { loop: false, frames: [f(5, P(base, { hip: cin.p.hip, lean: cin.p.lean, fn: cin.p.fn, ff: cin.p.ff })), ...S, f(6, P(base, { hip: cout.p.hip, lean: cout.p.lean, fn: cout.p.fn, ff: cout.p.ff, spent: 1 }))] };

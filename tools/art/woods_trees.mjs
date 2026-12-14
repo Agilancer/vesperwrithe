@@ -16,8 +16,9 @@ function shelves(img, x, y, n, s = 1) { for (let k = 0; k < n; k++) { const w = 
 // the foot with its roots (anchor on the ground), and 32 px rounds stacked to the top of the room
 export function trunkSet(style, o = {}) {
   const F = {}, w = o.w ?? 34, wb = o.wb ?? 50;
-  for (let v = 0; v < 3; v++) F['tkB' + v] = () => { const img = new Img(wb + 70, 48);
-    trunk(img, img.w / 2, 0, 44, w, { wb, seed: 10 + v, style, b: o.b }); roots(img, img.w / 2, 44, wb, { seed: 10 + v, R: o.R, b: o.b, n: style === 'birch' ? 1 : 2, len: style === 'pine' || style === 'char' ? 14 : 24 });
+  // tkB3: a foot that keeps its toes close (a trunk at the head of a slope: the room asks for it with v: 3)
+  for (let v = 0; v < 4; v++) F['tkB' + v] = () => { const img = new Img(wb + 70, 48);
+    trunk(img, img.w / 2, 0, 44, w, { wb, seed: 10 + v, style, b: o.b }); roots(img, img.w / 2, 44, wb, { seed: 10 + v, R: o.R, b: o.b, n: style === 'birch' ? 1 : 2, len: style === 'pine' || style === 'char' ? 14 : 24, ...(v === 3 ? { ext: [wb / 2 + 12, wb / 2 + 12] } : {}) });
     if (style === 'oak') knot(img, img.w / 2 - 6 + v * 3, 16 + v * 4); outline(img, o.ol ?? OL); return [img, img.w >> 1, 44]; };
   for (let v = 0; v < 3; v++) F['tkM' + v] = () => { const img = new Img(w + 26, 32), cx = img.w >> 1; trunk(img, cx, 0, 32, w, { seed: 20 + v, style, b: o.b });
     if (v === 1 && style === 'oak') knot(img, cx - 4, 12);
@@ -80,13 +81,14 @@ export function hedge(v) { const W = 96, H = 60, img = new Img(W, H);
 // ---------------------------------------------------------------- the old oakwood
 // A great oak whole (about 340 tall): a bole a man could hide behind, buttress roots, heavy limbs that leave it low and
 // level before they climb, a crown in masses with sky between. o.hollow: a dark hollow at its foot; o.fungus: shelves.
-export function oak(seed, o = {}) { const W = 420, H = o.h ?? 340, img = new Img(W, H), cx = W / 2, r = rng(seed), bw = o.bw ?? 58, fork = Math.round(H * 0.44);
+// o.ext, o.fall (and o.deep, the rows the picture goes on under its foot): an oak at the brow of a bank (woods_kit roots).
+export function oak(seed, o = {}) { const W = 420, H = o.h ?? 340, img = new Img(W, H + (o.deep ?? 0)), cx = W / 2, r = rng(seed), bw = o.bw ?? 58, fork = Math.round(H * 0.44);
   // limbs first (the bole and the crown go over their roots and ends)
   const limbs = [[-1, fork + 26, 120, 56], [1, fork + 14, 136, 70], [-1, fork - 6, 70, 96], [1, fork - 14, 60, 110]];
   for (const [s, y0, dx, up] of limbs) { const ex = cx + s * dx, ey = y0 - up; branch(img, [[cx + s * bw * 0.3, y0], [cx + s * dx * 0.5, y0 - up * 0.18], [cx + s * dx * 0.8, y0 - up * 0.55], [ex, ey]], 20 - Math.abs(dx) * 0.03, 6, { rim: s > 0 });
     branch(img, [[cx + s * dx * 0.5, y0 - up * 0.18], [cx + s * dx * 0.66, y0 - up * 0.6 - 18]], 8, 3, {}); }
   trunk(img, cx, fork - 30, H - 2, bw * 0.84, { wf: (v) => bw * (0.84 + 0.16 * v) + (v > 0.78 ? Math.pow((v - 0.78) / 0.22, 2) * bw * 0.5 : 0), seed, lean: (v) => Math.sin(v * 2 + seed) * 3 });
-  roots(img, cx, H - 2, bw * 1.5, { seed, n: 3, len: 34, rise: 30 });
+  roots(img, cx, H - 2, bw * 1.5, { seed, n: 3, len: 34, rise: 30, ext: o.ext, fall: o.fall });
   knot(img, cx - 12, fork + 40); knot(img, cx + 9, fork + 86);
   if (o.hollow) { img.ellipse(cx - 4, H - 30, 13, 26, (x, y, u, v) => (y > H - 8 ? 0 : Math.hypot(u, v) > 0.8 ? idx(BK, u > 0 ? 4 : 1) : EA[0])); for (let k = 0; k < 4; k++) img.px(cx - 14 + k * 2, H - 56 - (k & 1), BK[4]); }
   if (o.fungus) { shelves(img, cx + Math.round(bw * 0.36), H - 70, 3, 1); shelves(img, cx - Math.round(bw * 0.4) - 6, H - 120, 2, -1); }
@@ -94,27 +96,68 @@ export function oak(seed, o = {}) { const W = 420, H = o.h ?? 340, img = new Img
   const L = (x, y, rx, ry, k, b = 1) => lobe(img, x, y, rx, ry, seed * 13 + k, { b, size: 7 });
   L(cx, fork - 34, 60, 26, 9, 0); L(cx - 20, 54, 120, 46, 0); L(cx + 96, 80, 86, 38, 1); L(cx - 122, 100, 70, 34, 2); L(cx + 30, 30, 70, 24, 3, 2);
   L(cx - 150, fork - 30, 44, 20, 4, 0); L(cx + 160, fork - 46, 46, 20, 5, 0); L(cx - 60, fork - 70, 40, 18, 6, 0);
-  hang(img, seed + 7, FOL, 0, 7);
+  hang(img, seed + 7, FOL, 0, 7, H - 44);
   outline(img, OL); return [img, cx, H - 2]; }
-// The fallen giant's root plate at the bank where it stood (the room lays the trunk on from it: the picture's column 50
-// is the bank's edge, its row 60 the ground): the plate of earth torn up on edge, the butt of the bole coming out of it
-// and running down into the trunk that lies across the brook, the roots broken short and thick, earth still between them
-export function rootplate() { const W = 86, H = 102, img = new Img(W, H), cx = 24, cy = 34, G = 60;
-  // the roots first: short, thick, broken off; the earth goes over their feet
-  for (const [x0, y0, x1, y1, w] of [[cx - 4, 10, cx - 15, 3, 8], [cx + 3, 7, cx + 9, 0, 7], [cx - 8, 22, cx - 21, 17, 8], [cx - 9, 38, cx - 22, 40, 8], [cx - 6, 52, cx - 19, 57, 7], [cx + 8, 12, cx + 18, 6, 6]]) branch(img, [[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 - 1], [x1, y1]], w, 4, { R: RT, b: 2 });
-  // the butt of the bole: out of the plate, down to the trunk lying at the ground line and on across the water
-  for (let x = cx; x < W; x++) { const top = Math.round(26 + Math.max(0, x - cx - 6) * 0.62); if (top >= G) break; for (let y = top; y < G; y++) { const j = y - top; let t = j === 0 ? 5 : j < 3 ? 4 : 3; if (j > 2 && hash(Math.floor(x / 5), y >> 1, 31) < 0.18) t -= 1; img.px(x, y, idx(BK, t)); } }
-  for (let x = 50; x < W; x++) for (let j = 0; j < 40; j++) { const v = (j + 0.5) / 40; let t = 3 + (v < 0.18 ? 1 : v < 0.45 ? 0 : v < 0.8 ? -1 : -2); if (hash(Math.floor(x / 5), j >> 1, 31) < 0.18 && v > 0.15 && v < 0.85) t -= 1; img.px(x, G + j, idx(BK, t)); }
-  // the plate: earth and clods, lit on its east edge, stones still gripped in it
-  img.ellipse(cx, cy, 13, 31, (x, y, u, v) => (y > G + 1 ? 0 : idx(EA, 2 + (u > 0.25 ? 1 : 0) + (v < -0.6 ? 1 : 0) - (v > 0.55 ? 1 : 0) - (hash(x >> 2, y >> 2, 4) > 0.78 ? 1 : 0))));
-  for (const [dx, dy, rx, ry] of [[-11, -20, 6, 5], [-13, -3, 6, 6], [-12, 14, 6, 5], [2, -29, 6, 4], [-9, 24, 5, 4]]) img.ellipse(cx + dx, cy + dy, rx, ry, (x, y, u, v) => (y > G + 1 ? 0 : idx(EA, 2 + (v < -0.3 ? 1 : 0) - (v > 0.4 ? 1 : 0))));   // earth clinging between the roots
-  for (const [dx, dy] of [[-4, -8], [5, -20], [2, 14]]) img.ellipse(cx + dx, cy + dy, 4, 3, (x, y, u, v) => idx(ST, 2 + (v < -0.2 ? 1 : 0)));
-  outline(img, OL); return [img, 40, G + 2]; }
+// The fallen giant's root plate, at the brink of the bank it stood on (laid OVER the ground: the picture's column BX is
+// the bank's edge, its row G the ground line; the room's trunk runs on east from it, 40 px deep under that line). The
+// oak went over to the east and took its ground with it: a disc of earth and roots stood up on edge, taller than a man,
+// its underside turned a little to the eye, the roots that held it torn off round its rim; the butt of the bole swells
+// up into the back of it; and at its foot the hollow it came out of, one root still in the earth across it. The moon
+// is behind it: the face is in shade, the rim and the old turf on its far edge take the light.
+export function rootplate() { const K = 1.3, BX = 84, G = 96, W = 136, H = G + 42, img = new Img(W, H);
+  // the design is laid out on a 64 x 72 sheet from the brink and the ground line, and rasterised K times that size
+  const X = (x) => BX + (x - 64) * K, Y = (y) => G + (y - 72) * K, P = (pts) => pts.map(([x, y]) => [X(x), Y(y)]);
+  const cx = X(47), cy = Y(50), RX = 17 * K, RY = 44 * K;
+  const under = (x, y) => y >= G && x < BX;   // the bank itself: nothing of the plate shows in it
+  // the rim is broken ground, never a drawn curve: lumps and bites round it (by angle)
+  const rim = (u, v) => { const a = Math.atan2(v, u); return 1 + 0.08 * Math.sin(a * 5 + 1) + 0.06 * Math.sin(a * 9 + 2.3) + 0.08 * (hash(Math.floor((a + 4) * 3), 3, 7) - 0.5); };
+  const disc = (ox, fn) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (under(x, y)) continue; const u = (x + 0.5 - cx - ox) / RX, v = (y + 0.5 - cy) / RY, e = Math.hypot(u, v) / rim(u, v); if (e <= 1) { const c = fn(x, y, u, v, e); if (c) img.px(x, y, c); } } };
+  // the butt of the bole: the trunk's own bark (woods_kit logSide), its top swept up into the back of the plate
+  const top = (x) => { const t = clamp((x - BX + 2) / 38, 0, 1); return Math.round(G - 36 * Math.pow(1 - t, 2.2)); };
+  for (let x = BX - 6; x < W; x++) { const y0 = top(x), y1 = G + 40; for (let y = y0; y < y1; y++) { if (under(x, y)) continue; const j = y - y0, v = (j + 0.5) / (y1 - y0); let t = 3 + (v < 0.18 ? 1 : v < 0.45 ? 0 : v < 0.8 ? -1 : -2);
+      if (hash(Math.floor(x / 5), (y - G + 40) >> 1, 31) < 0.18 && v > 0.15 && v < 0.85) t -= 1;
+      if (x < BX + 13 - j * 0.14) t = Math.min(t, 1);   // the plate's shadow on it
+      let c = idx(BK, t); if (j === 0 && x > BX + 26 && hash(x >> 2, 1, 8) > 0.35) c = idx(MO, 4); img.px(x, y, c); } }
+  // the plate's thickness on its near edge (east): torn earth, moonlit, the turf it carried still on it in lengths
+  disc(6, (x, y, u, v, e) => (e > 0.86 && u > 0.2 && hash(y >> 4, 2, 19) > 0.4 ? idx(MO, v < -0.3 ? 4 : 3) : idx(EA, v < -0.45 ? 4 : v > 0.3 ? 2 : 3)));
+  // what the turf still grows: a few blades, hanging over now
+  for (const [yy, n] of [[19, 4], [41, 5]]) { const y = Math.round(Y(yy)); let x = W - 1; while (x > 0 && !img.a(x, y)) x--; if (x > BX + 16) continue; for (let i = 1; i <= n; i++) img.px(x + i, y + (i >> 1) + (i === n ? 1 : 0), MO[i < 3 ? 3 : 4]); }
+  // the face: the underside of the ground, in shade; packed earth in clods, darker down toward the hollow
+  disc(0, (x, y, u, v, e) => { const clod = hash(Math.floor((x + (y >> 3) * 3) / 7), Math.floor(y / 6), 91);
+    let t = v < -0.55 ? 2 : v > 0.25 ? 1 : 1 + (clod > 0.55 ? 1 : 0); if (e > 0.86 && v < -0.1 && u > -0.75) t = 3 + (v < -0.6 && u > -0.2 ? 1 : 0); else if (v < -0.55 && clod > 0.7) t = 3; else if (v > 0.25 && clod < 0.3) t = 0;
+    return idx(EA, t); });
+  // clods standing off the face, and two stones it kept hold of
+  for (const [x, y, rx, ry] of [[37, 27, 4, 4], [36, 47, 3, 4], [57, 44, 4, 5]]) img.ellipse(X(x), Y(y), rx * K, ry * K, (px, py, u, v) => (under(px, py) ? 0 : idx(EA, 2 + (v < -0.35 ? 1 : 0) - (v > 0.4 ? 1 : 0))));
+  for (const [x, y, rx, ry] of [[53, 31, 3, 2], [55, 56, 2.4, 2]]) img.ellipse(X(x), Y(y), rx * K, ry * K, (px, py, u, v) => idx(ST, 2 + (v < -0.2 && u > -0.3 ? 1 : 0)));
+  // the hollow at its foot (in the ground, west of it): a dark scoop under a torn edge, its far wall catching the moon
+  const hx0 = Math.round(X(4)), hx1 = Math.round(X(40)), dep = (x) => { const t = (x - hx0) / (hx1 - hx0); return Math.round(3 + 19 * Math.sin(Math.PI * 0.76 * Math.pow(t, 1.2))); };
+  for (let x = hx0; x <= hx1; x++) for (let j = 0; j < dep(x); j++) { const w = x - hx0 - j * 0.5; const t = (x - hx0) / (hx1 - hx0), fl = dep(x) - j; img.px(x, G + j, w < 3 ? EA[5] : w < 6 ? EA[4] : t < 0.62 && fl <= 2 ? EA[4] : t < 0.7 && fl <= 5 ? EA[fl <= 3 || hash(x >> 2, j >> 1, 44) > 0.5 ? 3 : 2] : fl <= 2 ? EA[1] : OL); }
+  // The roots, each drawn where it lies (far ones first). They leave the middle of the face thick, wind out over the
+  // earth and are torn off short past the rim, a pale broken end on the big ones; gravity has every end. One still
+  // holds: it bridges the hollow to the ground it grew in. The upper ones stand in the moon, the rest in shade.
+  const inHollow = (x, y) => x >= hx0 && x <= hx1 && y >= G && y < G + dep(x);
+  const root = (pts, w0, w1, b = 1) => { const im = new Img(W, H); branch(im, P(pts), w0 * K, w1 * K, { R: RT, b }); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = im.get(x, y); if (c >>> 24 && (!under(x, y) || inHollow(x, y))) img.px(x, y, c); } };
+  const torn = (xx, yy) => { const x = Math.round(X(xx)), y = Math.round(Y(yy)); img.px(x, y - 1, RT[4]); img.px(x + 1, y - 1, RT[5]); img.px(x, y, RT[3]); img.px(x + 1, y, RT[4]); img.px(x, y + 1, RT[2]); img.px(x + 1, y + 1, RT[3]); };
+  root([[36, 18], [33, 13], [29, 9], [26, 9]], 4, 2.4, 2); root([[32, 43], [27, 43], [24, 45], [22, 49]], 4, 2.4, 1); root([[22, 50], [21, 55], [21.5, 60]], 1.5, 0.9, 1);   // stubs at the rim, from the far side of it
+  root([[50, 48], [52, 40], [56, 31], [57, 22], [61, 14], [66, 9]], 6, 2.8, 2); torn(66, 8.5);                        // up and over the near rim
+  root([[47, 50], [44, 40], [45, 30], [43, 20], [43, 10], [40, 3]], 8, 3.2, 2); torn(39.5, 2.5);                      // up
+  root([[45, 51], [40, 45], [36, 36], [30, 30], [26, 23], [20, 20], [17, 22]], 7, 2.8, 2); torn(16.5, 21.5); root([[18, 23], [17, 29], [17.5, 35]], 1.5, 0.9, 1);   // up to the west, a rootlet off its end
+  root([[51, 55], [55, 60], [57, 66], [58, 72]], 5, 4, 1); root([[48, 57], [49, 62], [47, 67], [47, 72]], 8, 6, 1);   // down into the ground it stands in
+  root([[46, 55], [42, 60], [40, 66], [37, 71], [35, 79]], 6, 2.8, 1); torn(34.5, 80);                               // down into the hollow, snapped there
+  root([[46, 52], [40, 53], [34, 57], [27, 59], [20, 64], [13, 72], [8, 77]], 7.5, 3.4, 1);                          // the one that held
+  root([[27, 60], [25, 65], [25.5, 69]], 1.5, 0.9, 1);
+  // torn ends left in the hollow's far wall, and the earth heaved up at its lip
+  root([[5, 76], [10, 78], [13, 81]], 2.6, 1.2, 2); root([[28, 86], [26, 83], [25, 79]], 2.2, 1, 1);
+  img.ellipse(hx0 - 2, G, 6, 4, (x, y, u, v) => (y >= G + 1 ? 0 : idx(EA, v < -0.3 ? 4 : 3)));
+  // its foot is bedded in the turf: the lip's own blades stand in front of its last rows
+  for (let x = hx1 + 1; x < BX; x++) for (let y = G - 3; y < G; y++) if (hash(x >> 1, 9, 5) < (y - (G - 4)) * 0.22) img.px(x, y, 0);
+  img.outline(OL, { only: (x, y) => !(y >= G - 1 && x < BX && !(x >= hx0 - 8 && x <= hx1 + 1)) && !(y === G - 1 && x <= hx1 + 1 && x > hx0) });
+  return [img, BX, G]; }
 
 // ---------------------------------------------------------------- the river
 // an alder leaning out over the water (about 320 tall): a slim dark stem, mossed on the moon side, small tiers of leaf
-export function alder(seed) { const W = 200, H = 330, img = new Img(W, H), s = seed % 2 ? 1 : -1, cx = W / 2 - s * 30, lean = (v) => s * (1 - v) * (1 - v) * 56;
-  trunk(img, cx, 30, H - 2, 12, { wb: 22, seed, style: 'alder', lean }); roots(img, cx, H - 2, 22, { seed, n: 2, len: 16, rise: 14, b: 1 });
+export function alder(seed, o = {}) { const W = 200, H = 330, img = new Img(W, H + (o.deep ?? 0)), s = seed % 2 ? 1 : -1, cx = W / 2 - s * 30, lean = (v) => s * (1 - v) * (1 - v) * 56;
+  trunk(img, cx, 30, H - 2, 12, { wb: 22, seed, style: 'alder', lean }); roots(img, cx, H - 2, 22, { seed, n: 2, len: 16, rise: 14, b: 1, ext: o.ext, fall: o.fall });
   for (let k = 0; k < 7; k++) { const v = 0.04 + k * 0.1, x = cx + lean(v), y = 30 + (H - 32) * v, sd = k % 2 ? 1 : -1, len = 44 - k * 3;
     branch(img, [[x, y], [x + sd * len * 0.6, y - 6], [x + sd * len, y - 2]], 4, 2, { b: 1 }); lobe(img, x + sd * len * 0.8, y - 8, 26 - k, 9, seed * 7 + k, { R: FOL, b: 1, size: 4 }); }
   lobe(img, cx + lean(0), 22, 28, 14, seed * 7 + 9, { R: FOL, b: 2, size: 4 });

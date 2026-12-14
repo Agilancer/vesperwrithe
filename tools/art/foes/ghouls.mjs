@@ -2,71 +2,143 @@
 // first, and goes about on all fours as often as not. They were men: each stands on the hero's own skeleton
 // (tools/art/foes/_elements.mjs kin), gone gaunt and slack, the forearms grown long, the head (pixelled on his skull)
 // bald, the nose a hollow, the mouth a row of needles.
-//   Mire Ghoul   grey-green and bald; it crawls at him and springs from a crouch
-//   Lank Ghast   a long white thing, all shins and forearms: it bounds across the clearing in great leaps
-//   Root-Gnawer  stocky, earth-brown, roots grown through it: it sinks into the ground and comes up under him jaws first
+//   Mire Ghoul   squat, bloated, mud grey-brown, hung with pond weed; it crawls at him and springs from a crouch
+//   Lank Ghast   a long white thing, stooped, all shins and forearms, a long narrow skull: it bounds across the clearing in great leaps
+//   Root-Gnawer  low, hunched, earth-brown, most of its head a jaw, roots grown through its hump: it sinks into the ground and comes up under him jaws first
 import { kin, beastHead, bareFoot, fromBiped, planes, HB0, fr, cycle, fade, bakeFamily, bipedDeath, down, arcSmear, add, vlerp, ray, perp, unit, loc, S, Cc, INK, VOID, hash, clamp } from './_elements.mjs';
-import { ZOMBIE as Z, FOES_BEASTS as BE, FOES_DEAD as D, ENV } from '../palette.mjs';
+import { ZOMBIE as Z, FOES_BEASTS as BE, FOES_DEAD as D, FOES_GARRISON as FG, PHOBOS_B2 as P2, ENV } from '../palette.mjs';
 
-const CLAW = BE.claw, MAW = Z.rot, TOOTH = Z.bone, DIRT = Z.dirt, ROOT = BE.root;
+const CLAW = BE.claw, MAW = Z.rot, TOOTH = Z.bone, DIRT = Z.dirt, ROOT = BE.root, WEED = FG.moss;
+// the mire ghoul's skin: grave flesh gone to clay, grey-brown mud (no green: that is the grindylow's)
+const MUD = P2.grave.slice(1, 6);
 
-// the head: a man's skull with the flesh drawn tight on it. E F the ear laid back to a point; r the brow's ridge; o the
-// socket and the hollow of the nose; e the glint in it; t T the needles; q the dark of the mouth
-const HEAD = {
-  shut: [
-    '........smmll...',
-    '.......smmlLLl..',
-    '......smmmlLLLl.',
-    '..E...ssmmmllLL.',
-    '..FEEassmmmrrrr.',
-    '...FEEslLsaoeo..',
-    '......aaslsaml..',
-    '......aaasaoll..',
-    '.......aastTtTt.',
-    '.......aaasssm..',
-    '........aaasm...',
-    '........aasms...'],
-  open: [
-    '........smmll...',
-    '.......smmlLLl..',
-    '......smmmlLLLl.',
-    '..E...ssmmmllLL.',
-    '..FEEassmmmrrrr.',
-    '...FEEslLsaoeo..',
-    '......aaslsaml..',
-    '......aaasaoll..',
-    '.......aastTtTt.',
-    '.......aasqqqqq.',
-    '.......aasqqqq..',
-    '........aatTtT..',
-    '........aassm...'],
+// the heads, each its own skull pixelled on his: a s m l L the skin from its darkest; r the brow's ridge; o the socket
+// and the hollow of the nose; e the glint in it; t T the needles; q the dark of the mouth; w W weed; b B root
+const HEADS = {
+  // the mire ghoul: bloated and earless, a round wet skull, jowls hung under a slack lip, pond weed draped over the crown
+  mire: {
+    shut: [
+      '......Wsmmll....',
+      '.....wWmmmlLLl..',
+      '....wWsmmmlLLLl.',
+      '....wWsmmmmllLL.',
+      '...wWsssmmrrrrr.',
+      '...wW.smlLsaoeo.',
+      '...w..asmllsaml.',
+      '..wW..aassmlloll',
+      '..w..aaasstTtTt.',
+      '.....aaassmmmll.',
+      '......aaassmmm..',
+      '.......aaasss...'],
+    open: [
+      '......Wsmmll....',
+      '.....wWmmmlLLl..',
+      '....wWsmmmlLLLl.',
+      '....wWsmmmmllLL.',
+      '...wWsssmmrrrrr.',
+      '...wW.smlLsaoeo.',
+      '...w..asmllsaml.',
+      '..wW..aassmlloll',
+      '..w..aaasstTtTt.',
+      '.....aaasqqqqqq.',
+      '.....aaasqqqqq..',
+      '.....aaasstTtT..',
+      '......aaassmml..',
+      '.......aaasss...'] },
+  // the lank ghast: a long narrow skull drawn out behind, the cheeks fallen in, a long lip and a long chin
+  lank: {
+    shut: [
+      '....smmmll......',
+      '..ssmmmmllLl....',
+      '.ssmmmmmmlLLLl..',
+      '.asmmmmmmmllLLl.',
+      '.aassmmmmmrrrrr.',
+      '..aaasslLsaoeo..',
+      '.....aaslsaml...',
+      '......aasaolll..',
+      '......aaslllm...',
+      '......aastTtTt..',
+      '.......aasssm...',
+      '.......aaasm....',
+      '........aasm....'],
+    open: [
+      '....smmmll......',
+      '..ssmmmmllLl....',
+      '.ssmmmmmmlLLLl..',
+      '.asmmmmmmmllLLl.',
+      '.aassmmmmmrrrrr.',
+      '..aaasslLsaoeo..',
+      '.....aaslsaml...',
+      '......aasaolll..',
+      '......aaslllm...',
+      '......aastTtTt..',
+      '.......aasqqqq..',
+      '.......aasqqqq..',
+      '.......aasqqq...',
+      '........atTtT...',
+      '........aassm...'] },
+  // the root-gnawer: a low small skull under a heavy brow, and most of the head a jaw that juts past the face, tusked;
+  // two shoots of root growing out of the crown
+  gnaw: {
+    shut: [
+      '.....bB..bB.....',
+      '......bB.bB.....',
+      '.......smmlll...',
+      '......smmmlLLl..',
+      '.....ssmmrrrrrr.',
+      '.....assmsaoeo..',
+      '....aassmlsaml..',
+      '....aasmmllollT.',
+      '....aasstTtTtTTl',
+      '....aassmmmmllLl',
+      '.....aassmmmmll.',
+      '......aaasssmm..'],
+    open: [
+      '.....bB..bB.....',
+      '......bB.bB.....',
+      '.......smmlll...',
+      '......smmmlLLl..',
+      '.....ssmmrrrrrr.',
+      '.....assmsaoeo..',
+      '....aassmlsaml..',
+      '....aasmmllollT.',
+      '....aasqqqqqqq.T',
+      '....aasqqqqqqqTT',
+      '....aastTtTtTtTl',
+      '....aassmmmmllLl',
+      '.....aassmmmmll.',
+      '......aaasssmm..'] },
 };
-const headOf = (R, eye) => beastHead(HEAD, { a: R[0], s: R[1], m: R[2], l: R[3], L: R[4], E: R[3], F: R[1], r: R[0], o: VOID, e: eye, t: TOOTH[1], T: TOOTH[3], q: MAW[0] });
+const headOf = (R, eye, set) => beastHead(HEADS[set], { a: R[0], s: R[1], m: R[2], l: R[3], L: R[4], r: R[0], o: VOID, e: eye, t: TOOTH[1], T: TOOTH[3], q: MAW[0], w: WEED[1], W: WEED[3], b: ROOT[2], B: ROOT[4] });
 // earth thrown up round it as it comes out of the ground (p.dirt: how much)
 function clods(k, p) {
   const n = Math.round((p.dirt || 0) * 6); for (let j = 0; j < n; j++) { const x = -10 + hash(j, 3, 9) * 20, y = -1 - hash(j, 5, 2) * (p.dirt || 0) * 9, r = 1 + hash(j, 7, 1) * 1.4;
     k.ball([x * 1.5, y * 1.3], r + 0.5, r, DIRT, { i: 3 }); }
   if (p.dirt) k.poly([[-17, 0], [-11, -3], [-4, -4.5], [4, -4.2], [12, -2.6], [17, 0]], DIRT, { i: 2 });   // the mound it broke
 }
-// a few roots grown through the root-gnawer's back and arms
-function rootsOn(k, g) { for (let j = 0; j < 3; j++) { const b = g.at(4 + j * 4, -4.6), e = add(b, ray(-150 + j * 25), 5 + j); k.tube([b, vlerp(b, e, 0.5), e], [1.8, 1.4, 0.8], ROOT, { i: 3 }); } }
+// roots grown through the root-gnawer's hump, standing off its back
+function rootsOn(k, g) { for (let j = 0; j < 4; j++) { const b = g.at(5 + j * 3.4, -5.6), e = add(b, ray(-160 + j * 24), 7 + (j & 1) * 3); k.tube([b, add(vlerp(b, e, 0.5), [0, -1.2]), e], [2.6, 2, 1.2], ROOT, { i: 3 }); } }
+// pond weed hung off the mire ghoul's shoulders and back: strands that fall straight down
+function weedsOn(k, g) { for (const [u, v, l, i] of [[15.5, -5.4, 9, 2], [12, -6.2, 7, 3], [8, -5.8, 8, 2], [15, 3.4, 6, 3]]) { const b = g.at(u, v); k.tube([b, add(b, [-0.6, l * 0.5]), add(b, [0.4, l])], [2.4, 2, 1.4], WEED, { i }); } }
 
 // K for kin(): a gaunt man. o: t (the trunk's and the legs' scale), arm (the arms'), wd (the trunk's depth), k (the limbs'
-// thickness), roots, eye
+// thickness), roots, eye, head (which of HEADS), fat (a bloated trunk: no ribs, a hung belly), weeds, hump, neck
 const ghoul = (R, o = {}) => { const t = o.t ?? 1, a = o.arm ?? 1; return {
-  B: { ...HB0, torso: 17 * t, ua: 8.8 * a, fa: 9.8 * a, th: 15 * t * (o.leg ?? 1), sh: 14.5 * t * (o.leg ?? 1), shN: 4.6 * t, shF: 5.2 * t, shDrop: 2.4 * t, wd: o.wd ?? -0.9, k: o.k ?? 0.8, tk: t },
-  R: { skin: R, claw: CLAW }, si: 2, sep: R[0], fore: 0.92, neckW: 4.4, fire: { level: [14, 9], up: [13, 9], down: [15, 9] },
-  head: headOf(R, o.eye || TOOTH[3]), mouth: (p) => ((p.jaw || 0) > 13 ? 'open' : 'shut'), hand: (p) => (p.claw ? 'rake' : 'claw'), leg: 'man', calf: 0.86,
+  B: { ...HB0, torso: 17 * t, ua: 8.8 * a, fa: 9.8 * a, th: 15 * t * (o.leg ?? 1), sh: 14.5 * t * (o.leg ?? 1), shN: 4.6 * t, shF: 5.2 * t, shDrop: 2.4 * t, wd: o.wd ?? -0.9, k: o.k ?? 0.8, tk: t, belly: o.belly || 0 },
+  R: { skin: R, claw: CLAW }, si: 2, sep: R[0], fore: 0.92, neckW: o.neck ?? 4.4, hump: o.hump, fire: { level: [14, 9], up: [13, 9], down: [15, 9] },
+  head: headOf(R, o.eye || TOOTH[3], o.head), mouth: (p) => ((p.jaw || 0) > 13 ? 'open' : 'shut'), hand: (p) => (p.claw ? 'rake' : 'claw'), leg: 'man', calf: 0.86,
   foot: (k, T, l, far, p, i) => bareFoot(k, T, l, far, R, i, { len: 7, claws: CLAW }),
   // the trunk: a rag knotted round the hips, the belly sunk, the ribs standing on the flank, the spine knuckled
   torso: (c) => {
     if (c.u < 4.4) return Z.rag[c.v < c.back + 1.6 ? 1 : c.v > c.e ? 3 : 2];
     if (c.u < 5.2) return R[1];
+    if (o.fat) return c.v > c.front - 1.6 && c.u < 9 ? R[1] : c.v > 1.5 && c.u > 6 && c.u < 11.5 && c.v < c.front - 2.4 ? R[3] : planes(R, c, 2);   // the belly: a lit swell, a shadow under its hang
     if (c.v < c.back + 1.2 && c.u < 15) return R[(c.u % 2.6) < 1.3 ? 3 : 1];
     if (c.u > 6.6 && c.u < 13.4 && c.v < c.e - 0.6 && c.v > c.back + 2.2 && ((c.u + c.v * 0.4) % 2.3) < 0.8) return R[1];
     if (c.u < 8.4 && c.v > c.front - 2) return R[1];
     return planes(R, c, 2); },
-  back: o.roots ? (k, g) => rootsOn(k, g) : undefined,
+  back: o.roots ? (k, g) => rootsOn(k, g) : undefined, backSep: ROOT[0],
+  over: o.weeds ? (k, g) => weedsOn(k, g) : undefined, overSep: WEED[0],
   // what is left of his shirt hangs from the knot in tatters
   lower: (k, g, p) => { if (Math.abs(p.lean || 0) > 70) return; const a0 = g.at(3.6, -3.6), b0 = g.at(3.6, 3.4); k.poly([a0, b0, add(b0, [-0.5, 6]), add(vlerp(a0, b0, 0.66), [0, 3.4]), add(vlerp(a0, b0, 0.4), [-0.6, 7.4]), add(a0, [-0.4, 4])], Z.rag, { i: 2 }); }, lowerSep: Z.rag[0],
   front: (k, g, p) => { if (p.sm) arcSmear(k, g.armN.sh, p.sm, 20 * a + 4); clods(k, p); },
@@ -116,9 +188,12 @@ const base = (H, s, x = {}) => ({ hip: [0, H * s], lean: 44, curl: 16, an: [30, 
 const sized = (A, bs) => { for (const an of Object.values(A)) if (an.box) an.box = an.box.map((v) => Math.round(v * bs)); return A; };
 const kind = (name, cell, K, H, s, cs, bs, bx, o = {}) => ({ name, cell, base: base(H, s, bx), draw: (k, p) => kin(k, K, fromBiped(p, cs, { level: 46, leg: 26 })), anims: () => sized(anims(H, s, o), bs) });
 export const KINDS = {
-  mireghoul: kind('Mire Ghoul', [160, 128, 72, 112], ghoul(Z.flesh), 16, 1, 1.6, 1.5, {}, { step: 8 }),
-  lankghast: kind('Lank Ghast', [192, 160, 88, 140], ghoul(Z.fleshB, { t: 1.14, arm: 1.26, k: 0.74, wd: -1.2, eye: Z.eye }), 20, 1.25, 1.36, 1.55, { lean: 30, curl: 14 }, { coil: 16, step: 7 }),
-  rootgnawer: kind('Root-Gnawer', [160, 128, 72, 112], ghoul(Z.fleshC, { t: 0.94, wd: 0.6, k: 0.96, roots: true }), 14, 1.05, 1.62, 1.5, { lean: 50 }, { step: 8, extra: (X, H) => ({
+  // squat and bloated: short thick legs under a hung belly, a fat neck, weed off its shoulders
+  mireghoul: kind('Mire Ghoul', [160, 128, 72, 112], ghoul(MUD, { head: 'mire', t: 0.92, leg: 0.78, arm: 0.94, wd: 1.2, belly: 3.4, k: 1.12, neck: 6.2, fat: true, weeds: true }), 13, 1, 1.6, 1.5, { lean: 26, curl: 10, an: [24, 40], af: [8, 44] }, { step: 8 }),
+  // tall and stooped: long shanks, the trunk hung forward off them, arms to its knees
+  lankghast: kind('Lank Ghast', [192, 160, 88, 140], ghoul(Z.fleshB, { head: 'lank', t: 1.1, leg: 1.15, arm: 1.5, k: 0.7, wd: -1.4, neck: 3.6, eye: Z.eye }), 20, 1.25, 1.36, 1.55, { lean: 50, curl: 26, an: [6, 16], af: [-4, 22] }, { coil: 16, step: 7 }),
+  // low and hunched: its hump higher than its head, short bowed legs, the jaw carried out in front
+  rootgnawer: kind('Root-Gnawer', [160, 128, 72, 112], ghoul(Z.fleshC, { head: 'gnaw', t: 0.94, leg: 0.7, arm: 1.1, wd: 1.4, hump: true, k: 1.04, neck: 5.4, roots: true }), 11, 1.05, 1.62, 1.5, { lean: 62, curl: 20, an: [16, 14], af: [2, 18], ha: -22 }, { step: 8, extra: (X, H) => ({
     // up out of the ground under him, jaws first, and the bite on the way up
     burst: { hit: [1, 2, 3], box: [X(-6), X(-40), X(24), X(40)], frames: [fr(4, { hip: [0, X(-10)], lean: 10, curl: 0, ha: -60, jaw: 34, an: [170, 0], af: [165, 0], dirt: 1.2 }), fr(4, { hip: [0, X(H + 2)], lean: 6, curl: -4, ha: -50, jaw: 34, an: [175, 0], af: [170, 0], claw: 1.4, dirt: 1.2 }),
       fr(5, { hip: [0, X(H + 3)], lean: 10, curl: 0, ha: -30, jaw: 6, an: [160, 10], af: [150, 10], dirt: 0.8 }), fr(5, { hip: [X(1), X(H)], lean: 30, curl: 10, ha: -10, jaw: 2, an: [90, 20], af: [70, 20], dirt: 0.4 }), fr(10, { dirt: 0.2 })] },

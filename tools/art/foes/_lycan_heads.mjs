@@ -159,11 +159,11 @@ export const HEADS = {
 // ears: near (n, lit) and far (f, in shadow), each anchored at the middle of its root. U pricked, UF pricked and tipped
 // forward, UB back, B laid flat back, DB flat on a head thrown back.
 export const EARS = {
-  U: { at: [3, 6], n: ['...l..', '..mlF.', '..mlF.', '.mmlFF', '.mmllF', 'smmmlF', 'smmmll'], fat: [2, 4], f: ['..s..', '.sFs.', '.sFs.', 'sFFs.', 'sFFss'] },
-  UF: { at: [1, 5], n: ['....lF', '..mlFF', '.mmlF.', 'mmllF.', 'mmml..', 'smm...'], fat: [1, 3], f: ['...s', '.sFs', 'sFFs', 'sss.'] },
-  UB: { at: [4, 5], n: ['ml....', 'mmlF..', '.mmlF.', '.smmlF', '..smml', '...sml'], fat: [3, 4], f: ['s....', 'sFs..', '.sFs.', '..sFs', '...ss'] },
-  B: { at: [6, 1], n: ['...mmlll', 'smmmlFFl', '.ssmmmm.'], fat: [5, 1], f: ['.ssss.', 'sFFFss', '.sss..'] },
-  DB: { at: [5, 1], n: ['...smm', '..smml', '.smmlF', 'smmlF.', 'smF...'], fat: [3, 0], f: ['..ss', '.sFs', 'sFs.', 'ss..'] },
+  U: { at: [3, 8], n: ['....l.', '...lF.', '...lF.', '..mlF.', '..mlFF', '.mmlFF', '.mmllF', 'smmmlF', 'smmmll'], fat: [2, 6], f: ['..s..', '..s..', '.sFs.', '.sFs.', '.sFs.', 'sFFs.', 'sFFss'] },
+  UF: { at: [1, 7], n: ['......lF', '.....lFF', '...mlFF.', '..mmlFF.', '.mmlFF..', 'mmllF...', 'mmml....', 'smm.....'], fat: [1, 5], f: ['....s', '...Fs', '..sFs', '.sFFs', 'sFFs.', 'sss..'] },
+  UB: { at: [6, 7], n: ['ml......', 'mmlF....', '.mmlF...', '.smmlF..', '..smmlF.', '...smmlF', '....smml', '.....sml'], fat: [4, 5], f: ['s.....', 'sFs...', '.sFs..', '..sFs.', '...sFs', '....ss'] },
+  B: { at: [8, 1], n: ['.....mmlll', 'smmmmmlFFl', '.sssmmmmm.'], fat: [6, 1], f: ['..ssss.', 'sFFFFss', '.ssss..'] },
+  DB: { at: [6, 1], n: ['....smm', '...smml', '..smmlF', '.smmlF.', 'smmlF..', 'smF....'], fat: [4, 0], f: ['...ss', '..sFs', '.sFs.', 'sFs..', 'ss...'] },
 };
 // which way the ears stand for each pitch of the head and each mood
 export const EARMAP = { level: { fwd: 'U', back: 'UB', flat: 'B' }, down: { fwd: 'UF', back: 'U', flat: 'UB' }, up: { fwd: 'UB', back: 'B', flat: 'B' }, howl: { fwd: 'B', back: 'DB', flat: 'DB' } };
@@ -367,9 +367,25 @@ export const BIG = {
       '.....aaa.aaa.a',] },
 };
 export const BIGEARS = {
-  U: { at: [4,8], n: ['........','........','...m.FF.','...mlFF.','..mm.FFF','..mmlllF','..mmlllF','ssmmmllF','ssmmmlll'], fat: [3,5], f: ['...s..','...s..','..sFs.','..sFs.','ssFFs.','ssFFss'] },
-  UF: { at: [1,6], n: ['........','........','...m.FFF','..mmlFF.','mmm.lFF.','mmmml...','mmmml...','ssmm....'], fat: [1,4], f: ['....s','....s','..sFs','ssFFs','ssss.'] },
-  UB: { at: [5,6], n: ['........','........','mm.lF...','..mm.FF.','..smmllF','...smmml','...smmml','....smml'], fat: [4,5], f: ['ss....','ss....','ssFs..','..sFs.','...sFs','....ss'] },
+  U: { at: [4,8], n: ['....mF..','....mFF.','...m.FF.','...mlFF.','..mm.FFF','..mmlllF','..mmlllF','ssmmmllF','ssmmmlll'], fat: [3,7], f: ['...s..','...s..','...s..','..sFs.','..sFs.','..sFs.','ssFFs.','ssFFss'] },
+  UF: { at: [1,6], n: ['.......F','.....mFF','...m.FFF','..mmlFF.','mmm.lFF.','mmmml...','mmmml...','ssmm....'], fat: [1,4], f: ['....s','....s','..sFs','ssFFs','ssss.'] },
+  UB: { at: [5,6], n: ['m.......','mml.....','mm.lF...','..mm.FF.','..smmllF','...smmml','...smmml','....smml'], fat: [4,5], f: ['ss....','ss....','ssFs..','..sFs.','...sFs','....ss'] },
   B: { at: [8,1], n: ['....m..lll','....m..lll','..mmmllFFl','...s.mmmm.'], fat: [6,1], f: ['..sssss.','..sssss.','ssFFFsss','..sss...'] },
   DB: { at: [6,1], n: ['....smmm','....smmm','...smmml','..sm.llF','..mmlFF.','mm......'], fat: [4,0], f: ['...ss','...ss','..sFs','ssFs.','sss..'] },
 };
+
+// ---- a wolf's head and no bear's: every muzzle is drawn out (columns of the level, lowered and raised heads, rows of
+// the head thrown back, set between the eye and the nose where the grid is the plain run of the muzzle) and the stop in
+// front of the eye is put in the brow's shadow. Done once here on the grids themselves, with their pivots and ear roots.
+function longer(H, o) {
+  const cols = [...(o.cols || [])].sort((a, b) => b - a), rows = [...(o.rows || [])].sort((a, b) => b - a);
+  for (const key of ['shut', 'open']) { if (!H[key]) continue; const w = Math.max(...H[key].map((r) => r.length)); let g = H[key].map((r) => r.padEnd(w, '.'));
+    for (const [x, y] of o.brow || []) if (g[y][x] !== '.') g[y] = g[y].slice(0, x) + 's' + g[y].slice(x + 1);
+    for (const c of cols) g = g.map((r) => r.slice(0, c + 1) + r[c] + r.slice(c + 1));
+    for (const r of rows) g.splice(r, 0, g[r]);
+    H[key] = g; }
+  for (const k of ['pivot', 'earN', 'earF', 'grip']) if (H[k]) H[k] = [H[k][0] + cols.filter((c) => c < H[k][0]).length, H[k][1] + rows.filter((r) => r < H[k][1]).length];
+}
+longer(HEADS.level, { cols: [17, 20], brow: [[16, 4]] }); longer(HEADS.down, { cols: [17, 19], brow: [[17, 5]] }); longer(HEADS.up, { cols: [15, 18], brow: [[14, 5]] }); longer(HEADS.howl, { rows: [4, 7] });
+longer(WHELP.level, { cols: [12] }); longer(WHELP.up, { cols: [9] });
+longer(BIG.level, { cols: [22, 24, 26], brow: [[20, 5], [20, 6]] }); longer(BIG.down, { cols: [22, 24, 26], brow: [[21, 7]] }); longer(BIG.up, { cols: [22, 24, 26], brow: [[17, 7]] }); longer(BIG.howl, { rows: [4, 8, 9] });

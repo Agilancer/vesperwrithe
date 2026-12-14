@@ -68,11 +68,15 @@ export const F = {
   done: (e) => { const an = F.an(e); return !an || e.at >= animLen(an); },
   len: (e, name) => { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; return an ? animLen(an) : 30; },
   // ground: walk a step if the way is clear (no wall, and ground ahead unless it may drop); true if it moved
-  walk(e, sp, mayDrop = false) {
-    const st = fst(e), nx = e.x + e.face * sp; if (nx < st.w + 2 || nx > G.rw - st.w - 2) return false;
-    if (wallAt(nx, e.y, st.w, Math.min(40, st.h))) return false;
-    if (!mayDrop && e.ground && floorAt(nx + e.face * st.w, e.y - 10, e.y + 12) === null) return false;
-    e.x = nx; if (e.ground) { const f = floorAt(e.x, e.y - 10, e.y + 12); if (f !== null) e.y = f; } return true;
+  walk(e, sp, mayDrop = false) { const k = F.step(e, e.face * sp, mayDrop); return k === 0; },
+  // one step along the ground by dx: 0 it moved, 1 a wall (or the room's end), 2 the ground ends. Footing for every
+  // family: a kerb or a step of one tile is walked up, a bank of two rows is walked down, and a wide body is tested at
+  // its middle, so nothing hangs on a root, a tread or the lip of a slope. Only a wall over 20 px or a real drop stops it.
+  step(e, dx, mayDrop = false) {
+    if (!dx) return 0; const st = fst(e), nx = e.x + dx, s = Math.sign(dx), hw = Math.min(st.w, 8);
+    if (nx < st.w + 2 || nx > G.rw - st.w - 2 || wallAt(nx, e.y, hw, Math.min(40, st.h), 20)) return 1;
+    if (!mayDrop && e.ground && floorAt(nx + s * hw, e.y - 20, e.y + 36) === null) return 2;
+    e.x = nx; if (e.ground) { const f = floorAt(e.x, e.y - 20, e.y + 12); if (f !== null) e.y = f; else e.ground = false; } return 0;
   },
   // a jump: up, and along by its own vx while airborne (fall() moves it)
   jump: (e, vy, vx = 0) => { e.vy = -vy; e.vx = vx; e.ground = false; },
