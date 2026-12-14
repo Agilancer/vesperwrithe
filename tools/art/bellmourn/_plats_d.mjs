@@ -3,6 +3,8 @@
 import { mk, slab, fillR, rc, idx, hash, planks, post, nail, strap, cloth, rope, eyes, WD, BK, IR, HA, ST, DP, EA, GR, LF, CP, GL, BZ, WX, OLW } from './_plats_kit.mjs';
 const OL = OLW;
 const deck = (img, n, rows = [3.8, 3.4, 3, 2.2]) => slab(img, n, rows, WD, (x, y) => (x % 16 === 15 && y > 0 && y < rows.length - 1 ? -1.2 : 0));
+const eyesBar = (img, W) => { for (const x of [2, W - 6]) { rc(img, x, 1, 4, 2, IR[3]); img.px(x, 1, IR[5]); img.px(x + 1, 1, IR[5]); rc(img, x + 1, 3, 2, 5, (i, j) => IR[i ? 4 : 2]); rc(img, x, 7, 4, 1, IR[2]); } };
+const eyesRope = (img, W) => { for (const x of [2, W - 6]) for (let y = 1; y < 8; y++) for (let i = 0; i < 4; i++) img.px(x + i, y, idx(WX, (y + i) % 2 ? 0 : 1)); };
 const C = (k, t, h, fn) => mk(k, t, h, OL, fn, { chain: true });
 
 export function partD() {
@@ -30,15 +32,16 @@ export function partD() {
   // 34. a hay-loft hoist deck: planks with an end board, loose straw hanging over the edge, a rope sling at each corner that meets the chain
   K.push(C('chain_hay_hoist_deck', 'Chain-hung hay hoist deck with straw', 24, (img, n, W, T) => {
     deck(img, n, [3.8, 3.4, 2.8, 2]);
-    T((x0, role, t) => { for (let k = 0; k < 7; k++) { const sx = x0 + 1 + k * 2, len = 4 + Math.round(hash(sx, 3, 5) * 9); for (let j = 0; j < len; j++) { img.px(sx, 4 + j, idx(WD, 4.6 - (j > len - 3 ? 1 : 0) + (k % 2 ? 0.4 : -0.3))); if (j < len - 2 && hash(sx, j, 8) < 0.5) img.px(sx + 1, 4 + j, idx(WD, 3.8)); } } });
-    for (const x of [1, W - 3]) for (let y = 4; y < 20; y++) img.px(x, y, idx(WX, y % 2 ? 0 : 1)); eyes(img, W, 1);
+    T((x0, role, t) => { for (let y = 3; y < 21; y++) { const v = (y - 3) / 17, hw = 7 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.35) / 0.65) ** 2)); for (let i = 0; i < 16; i++) { const u = Math.abs(i - 7.5); if (u > hw + 0.4) continue; const g = hash((i >> 1) + t * 3, y >> 1, 4); img.px(x0 + i, y, idx(WD, 3.8 + (g < 0.3 ? -0.8 : g > 0.75 ? 0.7 : 0) + (i > 10 ? 0.6 : i < 4 ? -0.7 : 0) - (y > 17 ? 0.9 : 0))); } }
+      for (const y of [8, 15]) for (let i = 1; i < 15; i++) { const v = (y - 3) / 17, hw = 7 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.35) / 0.65) ** 2)); if (Math.abs(i - 7.5) <= hw) img.px(x0 + i, y, idx(WX, i % 2 ? 0 : 1)); } });
+    eyes(img, W, 1);
   }));
   // 35. a scaffold board slung from the vault: a board 3 thick on a round ledger pole, rope lashings in X's at each tile, the pole's end sawn square
   K.push(C('chain_scaffold_slung', 'Chain-slung scaffold board on a lashed pole', 18, (img, n, W, T) => {
     deck(img, n, [3.8, 3.4, 2.8]);
     for (let j = 0; j < 7; j++) for (let x = 0; x < W; x++) { const f = j / 6, t = f < 0.2 ? 2.4 : f < 0.5 ? 3.6 : f < 0.75 ? 2.6 : 1.4; img.px(x, 4 + j, idx(WD, t + (hash(x >> 3, j, 5) < 0.14 ? -0.5 : 0))); }
     T((x0) => { for (let k = 0; k < 7; k++) { img.px(x0 + 5 + (k >> 1), 3 + k, idx(WX, 0)); img.px(x0 + 10 - (k >> 1), 3 + k, idx(WX, 1)); } });
-    eyes(img, W, 1); for (let x = 0; x < W; x++) img.px(x, 11, WD[0]);
+    eyesBar(img, W); for (let x = 0; x < W; x++) img.px(x, 11, WD[0]);
   }));
   // 36. a fascia board hung under the deck: dark green, lettered in cream blocks (the strokes of words you cannot quite read), edged with a bead
   K.push(C('chain_fascia_board', 'Chain-hung deck with a lettered fascia', 24, (img, n, W, T) => {
@@ -55,12 +58,12 @@ export function partD() {
     for (const x of [3, W - 5]) rc(img, x - 1, 12, 5, 3, (i, j) => idx(WD, j === 0 ? 3 : 1.4));
     T((x0, role) => { if (role === 'c' || role === 's') { const px = x0 + 3; img.px(px + 3, 3, IR[3]); for (let y = 3; y < 6; y++) img.px(px + 4, y, IR[3]); // the pail's bail from a hook
         rc(img, px, 7, 9, 3, (i, j) => idx(HA, j === 0 ? 7 : 5.8 - (i > 6 ? 0 : 0.3))); rc(img, px, 10, 9, 8, (i, j) => idx(WD, 2.8 + (i > 6 ? 1 : i < 2 ? -1 : 0) - (j === 7 ? 1 : 0))); for (const y of [11, 16]) rc(img, px, y, 9, 1, (i) => IR[i > 6 ? 4 : 2]); for (let k = 0; k < 6; k++) img.px(px + 6, 18 + k, idx(HA, k < 4 ? 6 : 5)); } });
-    eyes(img, W, 1);
+    eyesRope(img, W);
   }));
   // 38. a sack sling: a rope net slung under a deck, bellied by sacks, the lumps of three sacks showing through it, the net knotted to the chain eyes
   K.push(C('chain_sack_sling', 'Chain-hung deck over a rope-slung load of sacks', 30, (img, n, W, T) => {
     deck(img, n, [3.8, 3.4, 2.8]);
-    for (let y = 3; y < 30; y++) for (let x = 0; x < W; x++) { const belly = 4 + Math.round(Math.sin((x / 16) * Math.PI) * 22); if (y > belly + 3) continue; const sx = x % 16, u = (sx - 7.5) / 8, lim = 26 - Math.round(Math.abs(u) * 6); if (y > lim) continue; img.px(x, y, idx(WX, 0 + (sx > 11 ? 0.9 : sx < 3 ? -0.6 : 0) + (y < 6 ? 0.8 : y > lim - 3 ? -0.8 : 0) + (hash(x >> 2, y >> 2, 6) < 0.15 ? -0.5 : 0))); if ((x + y) % 5 === 0 || (x - y + 100) % 5 === 0) img.px(x, y, idx(WD, 1.6)); }
+    for (let y = 3; y < 28; y++) for (let x = 0; x < W; x++) { const sx = x % 16, v = (y - 14) / 13, hw = y < 14 ? 8 : 8 * Math.sqrt(Math.max(0, 1 - v * v)); if (Math.abs(sx - 7.5) > hw - 0.2) continue; img.px(x, y, idx(WX, 0 + (sx > 11 ? 0.9 : sx < 3 ? -0.6 : 0) + (y < 6 ? 0.8 : y > 23 ? -0.8 : 0) + (hash(x >> 2, y >> 2, 6) < 0.15 ? -0.5 : 0))); if ((x + y) % 5 === 0 || (x - y + 100) % 5 === 0) img.px(x, y, idx(WD, 1.6)); }
     T((x0) => { for (let y = 8; y < 18; y++) img.px(x0 + 7, y, WD[1]); });
     eyes(img, W, 1);
   }));

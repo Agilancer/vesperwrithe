@@ -57,7 +57,7 @@ export function limeBarn() {
     const r = stack(T, cx, yb, [{ h: 110, plinth: 10, wash, bays: [{ k: 'blank', w: 56, brace: 1, studs: 0 }, { k: 'door', w: 92 }, { k: 'blank', w: 56, brace: -1, studs: 0 }, { k: 'blank', w: 56, brace: 1, studs: 0 }] }], { wash });
     // vents: three slits in each outer bay near the top
     const f = r.floors[0]; for (const vx of [f.x0 + 30, f.x1 - 30]) for (let k = -1; k <= 1; k++) for (let j = 0; j < 14; j++) for (let i = 0; i < 2; i++) T.px(vx + k * 8 + i, yb - 100 + j, at(Dp, 0.7 + (i === 0 ? -0.3 : 0)));
-    roofEave(T, r.tx0 - 12, r.tx1 + 12, r.top + 1, r.top + 1 - 50, { kind: 'pan', cast: 7 });
+    roofEave(T, r.tx0 - 12, r.tx1 + 12, r.top + 1, r.top + 1 - 56, { kind: 'pan', cast: 7, hip: 28 });
     // hay hatch in the roof plane: a small dormer with plank doors
     P.boards(T, r.tx1 - 60, r.top - 42, r.tx1 - 38, r.top - 14, 2.3, { pw: 6 }); beamH(T, r.tx1 - 62, r.top - 44, r.tx1 - 36, 3, 2.4); beamV(T, r.tx1 - 62, r.top - 44, 3, r.top - 12, 2.2); beamV(T, r.tx1 - 39, r.top - 44, 3, r.top - 12, 2.5); }); }
 
@@ -72,7 +72,7 @@ export function hayWagon() {
     // bed and sides
     P.boards(T, bx0 - 8, by, bx1 + 10, by + 10, 2.5, { pw: 10 }); for (let x = bx0 - 8; x < bx1 + 10; x++) { T.px(x, by, at(Wd, 4.2)); T.px(x, by + 9, at(Wd, 1)); } beamH(T, bx0 - 10, by + 10, bx1 + 12, 5, 2.2);
     // axles and wheels (rear larger)
-    for (const [wx, r] of [[bx0 + 24, 22], [bx1 - 28, 20]]) { for (let x = wx - 8; x < wx + 8; x++) T.px(x, by + 14, at(Wd, 2)); wheel(T, wx, yb - r, r, 12); }
+    for (const [wx, r] of [[bx0 + 24, 20], [bx1 - 28, 19]]) { for (let x = wx - 8; x < wx + 8; x++) T.px(x, by + 14, at(Wd, 2)); wheel(T, wx, yb - r, r, 12); }
     // shafts: two long poles from under the bed, sloping to the ground at the left, with a prop stick
     for (let i = 0; i < 70; i++) { const x = bx0 - 8 - i, y = by + 12 + Math.floor(i * 0.33); for (let k = 0; k < 4; k++) T.px(x, y + k, at(Wd, k === 0 ? 3.6 : k === 3 ? 1.4 : 2.5)); }
     for (let j = 0; j < 14; j++) { T.px(bx0 - 56, yb - 14 + j, at(Wd, 2.6)); T.px(bx0 - 55, yb - 14 + j, at(Wd, 1.8)); } }); }

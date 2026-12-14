@@ -2,15 +2,15 @@
 import * as Q from './_parallax_kit.mjs';
 const { Tx, K, P, stack, at, hash, lit, vn, WASH, W, Hl, Cd, St, Dp, Ea, Wd, Ir, Fl, Gr, Gl, Cp, Lf, Sk, Bz, Wt, Bk, sky, street, layer, house, row, ashlarW, merlons, roofBand, RF, smoke, scene } = Q;
 const far = (T, H, yb, o = {}) => layer(T, (L) => row(L, yb, o.n ?? 8, o.p ?? 64, { x0: o.x0 ?? 32, S: o.S ?? 0.5, door: false, floors: 2, jit: 8, seed: o.seed ?? 3, chim: 1 }), { far: o.d ?? 0 });
-const S8 = 0.8;
+const S8 = 0.95;
 
 // 9 clay-tile eave roofs with dormers
-export function tileDormers() { return scene(232, (T, H) => { far(T, H, H - 70, { seed: 21 }); const yb = H - 8;
+export function tileDormers() { return scene(256, (T, H) => { far(T, H, H - 70, { seed: 21 }); const yb = H - 8;
   const rs = row(T, yb, 4, 128, { x0: 64, floorsOf: (i) => (i % 2 ? 2 : 1), roof: 'eave', kind: RF.clay, seed: 9, bays: 3, rise: 62 });
   rs.forEach((r, i) => { const xc = 64 + i * 128, yE = r.top + 1; for (const dx of [-26, 26]) K.dormer(T, xc + dx, yE - 6, 20, { kind: RF.clay, lit: (i + dx) % 3 !== 0, hF: 24, rise: 10 }); }); street(T, yb, H); }); }
 
 // 10 back gardens: palings, washing lines on poles, gables behind
-export function washingGardens() { return scene(224, (T, H) => { far(T, H, H - 76, { seed: 23 }); const yb = H - 8;
+export function washingGardens() { return scene(248, (T, H) => { far(T, H, H - 76, { seed: 23 }); const yb = H - 8;
   row(T, yb - 4, 4, 128, { x0: 64, floorsOf: (i) => (i % 2 ? 2 : 1), roof: 'gable', seed: 10, bays: 2, door: false, baysOf: (i) => (i % 2 ? 2 : 3) });
   // fence
   for (let x = 0; x < W; x += 5) { const h = 30 + (x % 40 === 0 ? 8 : 0); for (let y = yb - h; y < yb; y++) { T.px(x, y, at(Wd, 2.6)); T.px(x + 1, y, at(Wd, 3.4)); T.px(x + 2, y, at(Wd, 1.8)); T.px(x + 3, y, at(Wd, 1.2)); } T.px(x, yb - h - 1, at(Wd, 2.6)); T.px(x + 1, yb - h - 1, at(Wd, 3.4)); T.px(x + 1, yb - h - 2, at(Wd, 3.4)); }
@@ -22,16 +22,23 @@ export function washingGardens() { return scene(224, (T, H) => { far(T, H, H - 7
     for (let k = 0; k < Math.floor(n / 13); k++) { const x = xa + 8 + k * 13, [R, b] = cols[(k + xa) % cols.length], y0 = yt + Math.round(Math.sin(Math.PI * (x - xa) / n) * 7) + 1, h = 9 + (k % 3) * 4, wd = 7 + (k % 2) * 3; for (let j = 0; j < h; j++) for (let i = 0; i < wd; i++) { const sleeve = (k % 3 === 0) && j < 5 && (i < 2 || i > wd - 3); if ((k % 3 === 0) && j < 3 && i > 1 && i < wd - 2) continue; T.px((x + i) % W, y0 + j, at(R, b + (i > wd - 3 ? 0.6 : i < 1 ? -0.7 : 0) + (j === h - 1 ? -0.6 : 0))); } } }
   street(T, yb, H); }); }
 
-// 11 shuttered windows on timber walls, the lit slits glowing
-export function shutteredRows() { return scene(208, (T, H) => { const yb = H - 8, yt = 34;
-  for (let y = yt; y < yb; y++) for (let x = 0; x < W; x++) T.px(x, y, K.plasterAt(WASH.cream, x, y, 5));
-  const rows = [yt + 8, yt + 66, yt + 124], cols = [Gr, Cp, Gl];
-  for (let r = 0; r < 3; r++) { const y = rows[r]; for (let k = 0; k < 16; k++) { const cx = 16 + k * 32; K.win(T, cx, y, 20, 30, { lit: false, cols: 1, trans: 0, f: 1, sill: true, head: 'timber' }); K.shutters(T, cx, y, 20, 30, { closed: true, R: cols[(k + r) % 3], b: 1.9, glow: (k * 7 + r * 3) % 5 < 3 }); } }
-  for (const y of [yt, yt + 58, yt + 116, yb - 8]) K.beamH(T, 0, y, W, 7, 2.4); for (let x = 0; x < W; x += 64) K.beamV(T, x - 3, yt, 6, yb, 2.4);
-  roofBand(T, yt, yt - 46, RF.clay); P; street(T, yb, H); }); }
+// 11 a long timber-framed wall of unequal bays: shuttered and open windows, two doors, dormers and chimneys
+export function shutteredRows() { return scene(240, (T, H) => { far(T, H, H - 130, { seed: 49 }); const yb = H - 8, hg = 87, hu = 80, yt = yb - hg - hu, posts = [0, 58, 112, 190, 246, 318, 372, 430, 478, 512], WS2 = [WASH.cream, WASH.rose, WASH.lime, WASH.cream, WASH.umber];
+  const cols = [Gr, Cp, Gl];
+  for (let i = 0; i < posts.length - 1; i++) { const x0 = posts[i], x1 = posts[i + 1], w = x1 - x0, cx = (x0 + x1) >> 1, wash = WS2[i % 5];
+    for (let y = yt; y < yb; y++) for (let x = x0; x < x1; x++) T.px(x, y, K.plasterAt(wash, x, y, 5 + i));
+    for (const [fy1, fh, ground] of [[yb, hg, true], [yb - hg, hu, false]]) { const k = (i * 5 + (ground ? 1 : 3)) % 7, ww = w > 70 ? 24 : 20, wh = k % 3 === 0 ? 34 : 28, wy = fy1 - 36 - wh;
+      if (ground && (i === 2 || i === 6)) { K.opening(T, cx - 22, yb - 68, cx + 22, yb, { glow: i === 6 }); K.beamH(T, cx - 28, yb - 78, cx + 28, 10, 2.5); K.beamV(T, cx - 28, yb - 78, 6, yb, 2.4); K.beamV(T, cx + 22, yb - 78, 6, yb, 2.5); K.stoop(T, cx - 32, cx + 32, yb, 4); continue; }
+      if (k === 6 && w > 50) { K.brace(T, x0 + 4, fy1 - fh + 8, x1 - 8, fy1 - 10, 5, 2.4); continue; }
+      const two = w > 100; for (const wx of two ? [x0 + w * 0.3, x0 + w * 0.7] : [cx]) { const lit = (k + ((wx | 0) % 3)) % 3 === 0, shut = (k + (wx | 0)) % 2 === 0;
+        K.win(T, Math.round(wx), wy, ww, wh, { lit: lit && !shut, cols: ww > 20 ? 2 : 1, trans: wh > 30 ? 12 : 0, f: 2, head: 'timber', sill: true, seed: i + k });
+        if (shut) K.shutters(T, Math.round(wx), wy, ww, wh, { closed: true, R: cols[(i + k) % 3], b: 1.9, glow: lit }); else if (!lit && w > 50) K.shutters(T, Math.round(wx), wy, ww + 4, wh, { R: cols[(i + k + 1) % 3], b: 1.9, lw: 7, gap: ww + 2 }); } } }
+  for (const y of [yt, yb - hg, yb - 8]) K.beamH(T, 0, y, W, 7, 2.4); for (const x of posts.slice(0, -1)) K.beamV(T, x - 3, yt, 6, yb, 2.4); for (const x of posts.slice(0, -1)) K.shadow(T, x - 5, yt + 7, x - 3, yb - 8, 1, (c) => !!rampOf0(c));
+  roofBand(T, yt, yt - 44, RF.clay); for (const dx of [150, 340]) K.dormer(T, dx, yt - 6, 24, { kind: RF.clay, lit: dx > 200, hF: 28, rise: 11 }); for (const cx of [70, 262, 412]) K.chimney(T, cx, yt - 44 + 8, 46, { w: 15, pots: 2 }); street(T, yb, H); }); }
+const rampOf0 = (c) => Q.rampOf(c);
 
 // 12 stone houses with an outside stair to the upper door
-export function stoneStairs() { return scene(240, (T, H) => { far(T, H, H - 70, { seed: 25 }); const yb = H - 8;
+export function stoneStairs() { return scene(256, (T, H) => { far(T, H, H - 70, { seed: 25 }); const yb = H - 8;
   for (let i = 0; i < 3; i++) { const xc = 52 + i * 170; const r = stack(T, xc, yb, [{ h: 92, stone: 'rubble', bays: [{ k: 'win', w: 44, ww: 18, wh: 24, lit: i !== 1 }, { k: 'win', w: 44, ww: 18, wh: 24, lit: false }] }, { h: 84, wash: [WASH.cream, WASH.lime, WASH.rose][i], bays: [{ k: 'win', lit: true }, { k: 'door', w: 42 }] }], { S: S8 });
     // the stair: eleven treads climbing to the landing at the upper floor level, on a solid stone core
     const up = r.floors[1].y1, x1 = r.x1; for (let k = 0; k < 11; k++) { const x0 = x1 + (10 - k) * 7, top = yb - Math.round((k + 1) * (yb - up) / 11); K.slab(T, x0, top, x0 + 7, yb, 3.5, St); for (let x = x0; x < x0 + 7; x++) T.px(x, top, at(St, 5.4)); }
@@ -41,12 +48,12 @@ export function stoneStairs() { return scene(240, (T, H) => { far(T, H, H - 70, 
   street(T, yb, H); }); }
 
 // 13 bakers' row: great chimneys, loaf signs, lit shop bays
-export function bakeryRow() { return scene(232, (T, H) => { far(T, H, H - 66, { seed: 27 }); const yb = H - 8;
+export function bakeryRow() { return scene(256, (T, H) => { far(T, H, H - 66, { seed: 27 }); const yb = H - 8;
   const rs = row(T, yb, 4, 128, { x0: 64, floorsOf: (i) => (i % 2 ? 2 : 1), roof: 'eave', kind: RF.clay, seed: 13, bays: 3, shop: 'loaves', rise: 46, jit: 0 });
   rs.forEach((r, i) => { const xc = 64 + i * 128; K.chimney(T, xc + 12, r.top - 28, 56, { w: 18, pots: 3 }); const [sx] = [r.tx1]; K.hangSign(T, r.bx1 - 1, yb - 66 - 16, 20, 20, 16, 1, (T2, cx, cy) => P.bell && K.EMB.loaf(T2, cx, cy), { field: [Gl, 1.4] }); Q.smoke(T, xc + 21, r.top - 28 - 60 - 10, 30, 0.4, i); }); street(T, yb, H); }); }
 
 // 14 river quay: warehouses with hoists, bollards, banded water under
-export function quayWarehouses() { return scene(232, (T, H) => { far(T, H, H - 90, { seed: 29 }); const yb = H - 44;
+export function quayWarehouses() { return scene(256, (T, H) => { far(T, H, H - 90, { seed: 29 }); const yb = H - 44;
   for (let i = 0; i < 3; i++) { const xc = 85 + i * 170, S = S8;
     const r = stack(T, xc, yb, [{ h: 92, plinth: 8, bays: [{ k: 'blank', w: 36, brace: 1, studs: 0 }, { k: 'door', w: 52 }, { k: 'blank', w: 36, brace: -1, studs: 0 }] }, { h: 84, boards: true, bays: [{ k: 'loft', w: 40 }, { k: 'win', lit: i !== 1 }, { k: 'loft', w: 40 }] }], { S, wash: WASH.cream });
     K.gableTri(T, xc, r.top, Math.round((r.tx1 - r.tx0) / 2), 40, { kind: RF.slate, ov: 7, vt: 5, wash: WASH.cream, truss: false }); K.hoist(T, xc - 1, r.top - 44 + 6, 22); }
@@ -70,7 +77,7 @@ export function hillCottages() { return scene(240, (T, H) => { const xs = [60, 1
   for (let y = H - 8; y < H; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Gr, 1.2 + (y - H + 8) * 0.06)); }); }
 
 // 16 orchard wall: fruit trees over a low rubble wall, a gate with ball finials, a roof behind
-export function orchardWall() { return scene(224, (T, H) => { far(T, H, H - 66, { seed: 31 }); const yb = H - 8;
+export function orchardWall() { return scene(248, (T, H) => { far(T, H, H - 66, { seed: 31 }); const yb = H - 8;
   row(T, yb - 18, 2, 256, { x0: 128, floors: 2, roof: 'gable', seed: 16, bays: 2, door: false });
   for (let i = 0; i < 8; i++) { const cx = 32 + i * 64, ty = yb - 24 - 24 * (hash(i, 3, 5)), r = 26 + hash(i, 4, 5) * 8;
     for (let y = ty; y < yb; y++) for (let k = 0; k < 6; k++) T.px(cx - 3 + k, y, at(Bk, 2 + (k < 2 ? -1 : k > 3 ? 1.4 : 0) + (hash(k, y >> 3, 3) < 0.2 ? -0.6 : 0)));

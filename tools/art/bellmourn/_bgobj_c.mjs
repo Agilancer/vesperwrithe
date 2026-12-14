@@ -11,9 +11,9 @@ export function gatehouse() {
     ashlar(T, 8 + tw, yb - 150, W - 8 - tw, yb, 3.4, { seed: 4, bh: 11, bw: 24 });
     for (let x = 8 + tw; x < W - 8 - tw; x++) { T.px(x, yb - 150, at(St, 5.4)); T.px(x, yb - 149, at(St, 4.4)); T.px(x, yb - 148, at(St, 1.8)); }
     crenels(T, 8 + tw, W - 8 - tw, yb - 150, 16, 12, 8);
-    for (const tx of [8, W - 8 - tw]) { ashlar(T, tx, yb - 220, tx + tw, yb, 3.6, { seed: tx, bh: 11, bw: 24 }); for (let y = yb - 220; y < yb; y++) { T.px(tx, y, at(St, 2)); T.px(tx + tw - 1, y, at(St, 5.2)); T.px(tx + tw - 2, y, at(St, 4.6)); }
-      for (let x = tx - 4; x < tx + tw + 4; x++) { T.px(x, yb - 218, at(St, 5.3)); T.px(x, yb - 217, at(St, 4.2)); for (let j = -216; j < -208; j++) if ((x - tx) % 8 < 5 && j > -214) T.px(x, yb + j, at(St, 2.4 - (j > -211 ? 0.6 : 0) + ((x - tx) % 8 === 4 ? 0.6 : 0))); }
-      crenels(T, tx - 4, tx + tw + 4, yb - 218, 16, 14, 8);
+    for (const tx of [8, W - 8 - tw]) { ashlar(T, tx, yb - 196, tx + tw, yb, 3.6, { seed: tx, bh: 11, bw: 24 }); for (let y = yb - 196; y < yb; y++) { T.px(tx, y, at(St, 2)); T.px(tx + tw - 1, y, at(St, 5.2)); T.px(tx + tw - 2, y, at(St, 4.6)); }
+      for (let x = tx - 4; x < tx + tw + 4; x++) { T.px(x, yb - 194, at(St, 5.3)); T.px(x, yb - 193, at(St, 4.2)); for (let j = -192; j < -184; j++) if ((x - tx) % 8 < 5 && j > -190) T.px(x, yb + j, at(St, 2.4 - (j > -187 ? 0.6 : 0) + ((x - tx) % 8 === 4 ? 0.6 : 0))); }
+      crenels(T, tx - 4, tx + tw + 4, yb - 194, 16, 14, 8);
       for (const yy of [yb - 170, yb - 96]) for (const sx of [tx + 30, tx + tw - 34]) for (let j = 0; j < 22; j++) for (let i = 0; i < 4; i++) T.px(sx + i, yy + j, at(Dp, 0.6 + (i === 0 ? -0.4 : 0)));
       win(T, tx + tw / 2 | 0, yb - 140, 16, 26, { lit: tx < cx, arch: 'round', cols: 1, trans: 0, f: 2, head: 'stone' }); }
     P.buttress(T, 0, yb, 10, 40, { steps: 1 });
@@ -107,7 +107,7 @@ export function granary() {
     // the high door: a plank opening with a ladder to it
     const dx0 = cx - 18; K.opening(T, dx0, fl - 6 - 62, dx0 + 36, fl - 6, {}); beamV(T, dx0 - 6, fl - 6 - 70, 6, fl - 6, 2.4); beamV(T, dx0 + 36, fl - 6 - 70, 6, fl - 6, 2.5); beamH(T, dx0 - 8, fl - 6 - 70, dx0 + 44, 8, 2.5);
     for (const lx of [dx0 + 4, dx0 + 14]) for (let y = fl - 6; y < yb; y++) T.px(lx + (y - fl) / 10 | 0, y, at(Wd, 3.2)); for (let y = fl - 2; y < yb - 2; y += 6) for (let x = dx0 + 4; x < dx0 + 17; x++) T.px(x + ((y - fl) / 10 | 0), y, at(Wd, 3.8));
-    roofEave(T, x0 - 12, x1 + 12, fl - 90, fl - 90 - 52, { kind: 'clay', cast: 6 }); }); }
+    roofEave(T, x0 - 12, x1 + 12, fl - 90, fl - 90 - 56, { kind: 'clay', cast: 6, hip: 24 }); }); }
 
 export const C = [
   { k: 'gatehouse_east', title: 'East gatehouse: two crenellated towers, round passage, raised portcullis, wall walk', paint: gatehouse },

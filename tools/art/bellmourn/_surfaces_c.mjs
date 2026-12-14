@@ -2,6 +2,7 @@
 //  slate_fishtail | clay_pantile | thatch_combed | plank_shutter_oxblood | board_batten_stable | lead_came_panes | shop_dado_green
 import { mkI, P, G, rect, field, idx, hash, lift, ring, beam, runs, split, ST2, WO, HA, EAR, DE, IRN, GRS, LEF, BK, BLU, AMB, E, line, disc } from './_surfaces_kit.mjs';
 const CAR = E.carpet, GL = E.glass;
+const rc2 = (im, x, y, w, h) => rect(im, x, y, w, h, (i, j) => IRN[j === 0 ? 4 : 2]);
 
 export const PART_C = [
   // 9. slate roof: fish-tail slates in 5 to 6 px courses, each foot overlapping the course below and throwing a shadow on it, a slipped slate, a bare batten, moss on the north-facing feet
@@ -20,51 +21,43 @@ export const PART_C = [
       } }
     return im;
   } },
-  // 10. clay pantiles: S-section tiles laid in columns, each with a rounded roll on the sun side and a trough, courses 5 to 6 px, lapped feet, weathered paler tiles and moss in the troughs
-  { k: 'clay_pantile', title: 'Clay pantiles, roll and trough', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, EAR, 2), rows = split(S, 22), PWD = 16, prof = [-2, -1.4, -0.8, -0.3, 0.3, 1, 1.7, 2.3, 1.6, 0.8, 0.1, -0.5, -1, -1.4, -1.6, -1.8];
+  // 10. clay pantiles in clear 5 to 6 px courses: a lit lip on every course, one roll and one trough to a tile, the foot throwing a dark line on the course below
+  { k: 'clay_pantile', title: 'Clay pantiles in 5 to 6 px courses', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, EAR, 2), rows = split(S, 22), PWD = 16, prof = [-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2, 1.4, 1, 0.5, 0, -0.4, -0.7, -0.9, -1, -1.1];
     for (let r = 21; r >= 0; r--) { const y0 = rows[r], ch = rows[r + 1] - y0;
-      for (let c = 0; c < S / PWD; c++) { const h = hash(c, r, 15), pale = h > 0.78, dk = h < 0.2, moss = false, off = 0;
+      for (let c = 0; c < S / PWD; c++) { const h = hash(c, r, 15), pale = false;
         for (let j = 0; j < ch + 1; j++) for (let i = 0; i < PWD; i++) { const x = c * PWD + i;
-          let t = 4.3 + prof[i] * 0.7 + (pale ? 0.9 : dk ? -0.7 : 0);
-          if (j === 0) t += 1.3; if (j >= ch - 2) t -= j === ch - 1 ? 2.4 : 1; if (j === ch) t = 0.3; // the foot overlaps the course below; its shadow
-          let R = EAR; if (pale && j < ch - 1 && i > 4 && i < 13) { R = HA; t -= 0.5; } if (moss && i < 5 && j > 1 && j < ch - 1) { R = GRS; t = 1.6 + (j === 2 ? 0.6 : 0); }
-          if (j === ch) { lift(im, x, (y0 + j) % S, -2); continue; }
-          P(im, x, y0 + j, idx(R, t)); } } }
+          if (j === ch) { lift(im, x, (y0 + j) % S, -2.2); continue; }
+          let t = 4.2 + prof[i] * 0.75 + (pale ? 0.7 : 0) + (h < 0.2 ? -0.4 : 0); if (j === 0) t += 1.3; else if (j >= ch - 1) t -= 1.2;
+          P(im, x, y0 + j, idx(pale ? HA : EAR, pale ? t - 0.4 : t)); } } }
     return im;
   } },
-  // 11. thatch: bundles of combed straw hanging in courses, each course's butt ragged and overhanging the one below, spar bindings running across, weathered grey-gold straw
-  { k: 'thatch_combed', title: 'Combed straw thatch with bindings', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, WO, 2), CH = 16, F = field(111, S, 6, 5);
-    for (let c = 0; c < S / CH; c++) { const y0 = c * CH;
-      for (let x = 0; x < S; x += 2) { const w = 2; // a strand bundle 2 px wide, drawn in whole runs down its length
-        let y = 0; const L = hash(x, c, 3); const butt = CH - 1 + Math.round((hash(x >> 1, c, 9) - 0.5) * 4);
-        while (y < butt) { const seg = 4 + Math.floor(hash(x, y + c * 40, 5) * 7), g = hash(x >> 1, y + c * 51, 7); const wea = F(x, y0 + y) > 0.3;
-          for (let j = y; j < Math.min(butt, y + seg); j++) for (let i = 0; i < w; i++) { let t = (wea ? 2.6 : 3.4) + (g < 0.25 ? -0.9 : g > 0.75 ? 0.7 : 0) + (i === w - 1 ? 0.6 : -0.3) - (j < 4 ? 1.6 - j * 0.45 : 0) - (j > butt - 3 ? 0.5 : 0); const R = WO; P(im, x + i, y0 + j, idx(R, t)); }
-          y += seg; }
-        for (let j = butt; j < CH; j++) for (let i = 0; i < w; i++) P(im, x + i, y0 + j, idx(WO, 1.2)); // the dark under the lip: the course below is in shadow
-      }
-      // the binding: a hazel spar and its tarred cord, 3 px under the lip's top
-      for (let x = 0; x < S; x++) { P(im, x, y0 + 7, idx(WO, 1.2)); P(im, x, y0 + 8, idx(WO, x % 8 < 5 ? 2.6 : 1.8)); P(im, x, y0 + 9, idx(WO, 1.4)); }
-      for (let x = 3; x < S; x += 16) { P(im, x, y0 + 8, WO[4]); P(im, x + 1, y0 + 8, WO[3]); }
-    }
+  // 11. thatch laid in courses of 6 px: each course a lit butt edge, soft vertical combing in two close straw tones, a shadow under the lip, a hazel spar every fourth course
+  { k: 'thatch_combed', title: 'Combed straw thatch in 6 px courses', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, WO, 3), rows = split(S, 21);
+    for (let r = 0; r < 21; r++) { const y0 = rows[r], ch = rows[r + 1] - y0;
+      for (let j = 0; j < ch; j++) for (let x = 0; x < S; x++) { const g = hash(x >> 1, r, 5); let t = 3.3 + (g < 0.3 ? -0.5 : g > 0.75 ? 0.4 : 0) + (x % 2 ? 0.2 : -0.1); if (j === 0) t += 1.4; else if (j === 1) t += 0.5; else if (j >= ch - 2) t -= j === ch - 1 ? 1.8 : 0.8; P(im, x, y0 + j, idx(WO, t)); }
+      if (r % 4 === 3) for (let x = 0; x < S; x++) { P(im, x, y0 + 2, idx(WO, x % 8 < 5 ? 2.6 : 1.8)); } }
     return im;
   } },
-  // 12. shop shutters: vertical planks painted oxblood, flaked back to grey oak, iron strap hinges with pintle eyes and nail heads, a pair of leaves mirrored
-  { k: 'plank_shutter_oxblood', title: 'Oxblood-painted plank shutters, strap hinges', kind: 'wall', paint() {
+  // 12. shutters of unequal planks (6 to 12 wide) painted a faded oxblood and flaked to grey oak, two leaves with iron strap hinges, a drop-bar of oak across both in iron keepers
+  { k: 'plank_shutter_oxblood', title: 'Oxblood plank shutters, hinge straps and a drop-bar', kind: 'wall', paint() {
     const S = 128, im = mkI(S, WO, 2), F = field(121, S, 8, 6);
-    for (let p = 0; p < 16; p++) { const x0 = p * 8, tone = hash(p, 1, 31);
-      for (let j = 0; j < S; j++) for (let i = 0; i < 8; i++) { let R = CAR, t = 0.5 + (tone < 0.3 ? -0.3 : tone > 0.7 ? 0.4 : 0) + (i === 7 ? 0.7 : i === 1 ? -0.4 : 0); if (i === 0) t = 0.2;
-        const f = F(x0 + i, j) + (hash(p, j >> 3, 2) - 0.5) * 0.3; if (f > 0.62 && i > 0) { R = WO; t = 2.2 + (i === 7 ? 0.6 : 0) + (hash(i, j >> 2, p) < 0.3 ? -0.5 : 0); }
-        P(im, x0 + i, j, idx(R, t)); } }
-    // hinge straps: a leaf is four planks (32 px) wide; the strap runs 26 px in from the hanging edge, tapering to a point, its eye at the edge
-    for (const [lx, flip] of [[0, false], [32, true], [64, false], [96, true]]) for (const y of [14, 50, 78, 114]) {
-      const e = (i) => (flip ? lx + 31 - i : lx + i);
-      for (let i = 0; i < 28; i++) { const th = i < 18 ? 5 : 5 - Math.floor((i - 18) / 3); for (let j = 0; j < th; j++) { const jj = y + j + (i > 18 ? Math.floor((i - 18) / 6) : 0); P(im, e(i + 2), jj, idx(IRN, j === 0 ? 4 : j === th - 1 ? 1.4 : 2.6)); } }
-      for (const nx of [6, 12, 18]) { P(im, e(nx), y + 1, IRN[5]); P(im, e(nx + 1), y + 1, IRN[3]); P(im, e(nx), y + 2, IRN[3]); P(im, e(nx + 1), y + 2, IRN[1]); }
-      for (let j = -1; j < 7; j++) for (let i = 0; i < 4; i++) { const inRing = (i === 0 || i === 3 || j === -1 || j === 6); if (inRing && !((i === 0 || i === 3) && (j === -1 || j === 6))) P(im, e(i - 1), y + j, idx(IRN, 3.4)); } // the eye of the strap round its pintle
-      P(im, e(0), y + 2, DE[0]); P(im, e(0), y + 3, DE[0]);
+    let x0 = 0; for (const w of runs(S, [6, 8, 10, 12], 7, 5)) { const tone = hash(x0, 1, 31);
+      for (let j = 0; j < S; j++) for (let i = 0; i < w; i++) { let R = CAR, t = 0.6 + (tone < 0.3 ? -0.2 : tone > 0.7 ? 0.5 : 0) + (i === w - 1 ? 0.5 : 0); if (i === 0) t = 0;
+        const f = F(x0 + i, j) + (hash(x0, j >> 3, 2) - 0.5) * 0.3; if (f > 0.4 && i > 0) { R = WO; t = 1.8 + (i === w - 1 ? 0.5 : 0) + (hash(i, j >> 2, x0) < 0.3 ? -0.5 : 0); }
+        P(im, x0 + i, j, idx(R, t)); } x0 += w; }
+    for (const y of [14, 98]) for (const [lx, flip] of [[0, false], [64, true]]) {
+      const e = (i) => (flip ? lx + 63 - i : lx + i);
+      for (let i = 0; i < 40; i++) { const th = i < 28 ? 5 : 5 - Math.floor((i - 28) / 4); for (let j = 0; j < th; j++) P(im, e(i + 2), y + j + (i > 28 ? 1 : 0), idx(IRN, j === 0 ? 4 : j === th - 1 ? 1.4 : 2.6)); }
+      for (const nx of [8, 16, 24, 32]) { P(im, e(nx), y + 1, IRN[5]); P(im, e(nx + 1), y + 1, IRN[3]); P(im, e(nx), y + 2, IRN[3]); P(im, e(nx + 1), y + 2, IRN[1]); }
+      for (let j = -1; j < 7; j++) for (let i = 0; i < 4; i++) { const ring = (i === 0 || i === 3 || j === -1 || j === 6); if (ring && !((i === 0 || i === 3) && (j === -1 || j === 6))) P(im, e(i - 1), y + j, idx(IRN, 3.4)); }
     }
+    // the drop-bar: an oak beam across both leaves in two iron keepers
+    for (let j = 0; j < 8; j++) for (let x = 0; x < S; x++) { const g = hash((x / 9) | 0, j, 6); P(im, x, 54 + j, idx(WO, (j === 0 ? 3.6 : j === 7 ? 1 : 2.6) + (g < 0.2 ? -0.5 : 0))); }
+    for (let x = 0; x < S; x++) { lift(im, x, 62, -1.6); lift(im, x, 63, -0.8); }
+    for (const kx of [14, 78]) { rc2(im, kx, 51, 10, 3); rc2(im, kx, 62, 10, 3); for (let j = 51; j < 65; j++) { P(im, kx, j, IRN[3]); P(im, kx + 9, j, IRN[4]); } P(im, kx + 4, 52, IRN[5]); P(im, kx + 4, 63, IRN[5]); }
+    for (let y = 0; y < S; y++) { P(im, 63, y, DE[0]); P(im, 0, y, DE[0]); }
     return im;
   } },
   // 13. stable wall: boards 14 wide with a 3 px batten over every joint, nailed, weathered grey, knots, two girt rails across, gaps where boards have shrunk

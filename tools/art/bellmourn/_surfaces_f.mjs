@@ -49,16 +49,14 @@ export const PART_F = [
       if (j < 8) t = 5 + (j === 0 ? 1.3 : j === 1 ? 0.4 : 0) - (j > 5 ? 1 : 0) + (j > 1 && j < 7 ? c * 1.0 : 0) - (j > 1 && j < 7 && c > 0.05 && c < 0.25 ? 0.7 : 0) + (F(x, y0 + j) > 0.5 ? -0.5 : 0) + (((x + n * 21) % 64) === 0 && j > 0 ? -1.6 : 0); else if (j < 15) t = 3.4 + (j === 8 ? -1.4 : 0) - c * 0.4 + (j > 12 ? -0.5 : 0) + (((x + n * 7) % 24) === 0 ? -1.6 : 0) + (j === 9 ? 0.8 : 0); else t = 1; P(im, x, y0 + j, idx(HA, t)); } });
     return im;
   } },
-  // 35. a cobbled ramp-stair: each step a kerb of squared stone with a setts-and-cobble tread laid behind it, mud in the joints
-  { k: 'stair_cobble_ramp', title: 'Cobbled steps with kerb stones', kind: 'stair', paint() {
+  // 35. a cobbled ramp-stair: round cobbles of every size laid behind a kerb of long squared stones of unequal length, each kerb stone dished along its lip, mud in the joints
+  { k: 'stair_cobble_ramp', title: 'Cobbled steps with worn kerb stones', kind: 'stair', paint() {
     const im = mkI(64, EAR, 1);
     steps(im, (y0, n) => {
-      // tread: two rows of cobbles, 6 and 5 px
-      for (const [yy, hh, off] of [[0, 5, 0], [5, 4, 5]]) { let x = -off; for (let k = 0; k < 8; k++) { const w = 8 + Math.floor(hash(k, n * 2 + yy, 3) * 3), c = hash(k, yy + n, 5); stone(im, x, y0 + yy, w, hh, c < 0.6 ? ST2 : HA, 3.6 + (c - 0.5) * 1.1, { cut: 1 }); x += w; if (x >= 64) break; } }
-      for (let x = 0; x < 64; x++) { P(im, x, y0 + 9, idx(EAR, 1)); }
-      // riser: one long kerb stone per 32 px
-      for (let k = 0; k < 2; k++) { stone(im, k * 32 + (n % 2) * 8 - 8 + 8, y0 + 9, 31, 6, ST2, 3.9, { cut: 1 }); }
-      for (let x = 0; x < 64; x++) { P(im, x, y0 + 15, DE[0]); }
+      for (const [yy, hh] of [[0, 5], [5, 4]]) { let x = -((n * 5 + yy * 3) % 9); while (x < 64) { const w = 6 + Math.floor(hash(x + 20, n * 2 + yy, 3) * 7), c = hash(x + 9, yy + n, 5); stone(im, x, y0 + yy, w, hh, c < 0.65 ? ST2 : HA, 3.6 + (c - 0.5) * 1.2, { cut: 1 }); x += w; } }
+      for (let x = 0; x < 64; x++) P(im, x, y0 + 9, idx(EAR, 1));
+      let x = -((n * 17) % 40); for (const w of [20, 36, 24, 30]) { stone(im, x, y0 + 9, w - 1, 6, ST2, 3.8, { cut: 1 }); for (let i = 4; i < w - 5; i++) lift(im, x + i, y0 + 10, 0.8); x += w; }
+      for (let x2 = 0; x2 < 64; x2++) P(im, x2, y0 + 15, DE[0]);
     });
     return im;
   } },

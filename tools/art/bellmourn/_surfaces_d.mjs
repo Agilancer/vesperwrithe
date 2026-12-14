@@ -9,20 +9,18 @@ function rows(S, hs, ws, seed, paint) {
 }
 
 export const PART_D = [
-  // 16. the street: round cobbles in loose rows, two cart ruts running along it where the stones are worn flat and the joints filled with mud, a pale crown between them
-  { k: 'cartrut_cobbles', title: 'Cart-rut cobbles, worn crown and mud-filled ruts', kind: 'floor', paint() {
-    const S = 256, im = mkI(S, EAR, 1), F = field(151, S, 8, 5), rutY = (x) => 0;
+  // 16. the street: granite setts laid in courses 9 to 10 high, two cart ruts worn smooth and filled with mud, horse dung with straw in it on the crown
+  { k: 'cartrut_cobbles', title: 'Setts in courses, worn cart ruts, horse dung', kind: 'floor', paint() {
+    const S = 256, im = mkI(S, EAR, 1), F = field(151, S, 8, 5);
     const ruts = [[70, 24], [142, 24]], inRut = (x, y) => { for (const [c, w] of ruts) { const cy = c + Math.sin((x / S) * 6.2832 * 2 + c) * 3; if (Math.abs(y - cy) < w / 2) return Math.abs(y - cy) < w / 2 - 3 ? 2 : 1; } return 0; };
-    rows(S, [10, 11, 12], [9, 11, 13, 10], 3, (x, y, w, h, r, n) => {
-      const cx = x + w / 2, cy = y + h / 2, rut = inRut(cx, cy), hh = hash(r, n, 6);
-      const crown = cy > 100 && cy < 130 ? 0.7 : 0; // the pale crown between the ruts
-      const hue = hash(r, n, 22), R = hue < 0.55 ? ST2 : hue < 0.82 ? HA : EAR, b = (R === ST2 ? 3.9 : R === HA ? 3.9 : 4.6) + (hh - 0.5) * 1.2 + crown - (rut === 2 ? 1.1 : rut === 1 ? 0.5 : 0);
-      stone(im, x + 1, y + 1, w - 1, h - 1, R, b, { cut: 2, f: (i, j) => (F(x + i, y + j) > 0.5 ? 0.5 : 0) });
-      if (rut === 2) for (let i = 2; i < w - 2; i++) lift(im, x + i, y + 2, 0.8); // worn flat and bright on its crown
+    rows(S, [9, 10], [11, 14, 17, 13], 3, (x, y, w, h, r, n) => {
+      const cx = x + w / 2, cy = y + h / 2, rut = inRut(cx, cy), hh = hash(r, n, 6), hue = hash(r, n, 22), R = hue < 0.7 ? ST2 : hue < 0.9 ? HA : EAR;
+      const b = (R === EAR ? 4.6 : 3.9) + (hh - 0.5) * 1 + (cy > 100 && cy < 130 ? 0.6 : 0) - (rut === 2 ? 1 : rut === 1 ? 0.4 : 0);
+      stone(im, x + 1, y + 1, w - 1, h - 1, R, b, { cut: 1, f: (i, j) => (F(x + i, y + j) > 0.5 ? 0.4 : 0) });
+      if (rut === 2) for (let i = 2; i < w - 2; i++) lift(im, x + i, y + 2, 0.8);
     });
-    // mud in the ruts: a dark brown wash running along the joints
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (inRut(x, y) >= 1 && G(im, x, y) === EAR[1]) P(im, x, y, inRut(x, y) === 2 ? WO[2] : EAR[3]);
-    for (let k = 0; k < 14; k++) { const x = Math.floor(hash(k, 1, 4) * S), y = Math.floor(hash(k, 2, 4) * S); for (let i = 0; i < 4; i++) { P(im, x + i, y, WO[4]); } }
+    for (const [cx, cy] of [[40, 106], [150, 118], [226, 112]]) { blot(im, cx, cy, 7, 3, cx, (x, y, e, dx, dy) => P(im, x, y, idx(EAR, e > 0.7 ? 1.4 : dx > 2 ? 3 : 2)), 0.25); for (let k = 0; k < 4; k++) { P(im, cx - 4 + k * 3, cy - 3 - (k % 2), WO[4]); P(im, cx - 3 + k * 3, cy - 3 - (k % 2), WO[3]); } }
     return im;
   } },
   // 17. the market floor: packed earth trodden hard, hoof and boot dents, wheel track, straw trodden in, a squashed cabbage leaf, pebbles
@@ -39,14 +37,17 @@ export const PART_D = [
     for (let k = 0; k < 8; k++) { const x = Math.floor(hash(k, 1, 9) * S), y = Math.floor(hash(k, 2, 9) * S); rect(im, x, y, 3, 2, (i, j) => ST2[j === 0 ? 4 : 2]); P(im, x + 3, y + 1, EAR[0]); }
     return im;
   } },
-  // 18. a doorstep path: big flags, tight joints, each dished by feet, moss in the joints, one cracked across, a worn pale line down the middle of the traffic
-  { k: 'flag_doorstep_path', title: 'Worn flagstone path, mossed joints', kind: 'floor', paint() {
+  // 18. a doorstep path: a long threshold slab worn into a dish across its middle, then flags of unequal size, tight joints, moss where damp, one cracked across
+  { k: 'flag_doorstep_path', title: 'Threshold slab with a worn dip, unequal flags', kind: 'floor', paint() {
     const S = 128, im = mkI(S, ST2, 1), F = field(171, S, 6, 4);
-    rows(S, [30, 34, 28, 36], [32, 40, 48, 36], 5, (x, y, w, h, r, n) => { const hh = hash(r, n, 3);
-      stone(im, x + 1, y + 1, w - 1, h - 1, hash(r, n, 12) < 0.15 ? HA : ST2, 4.3 + (hh - 0.5) * 1.3, { cut: 1, f: (i, j) => (F(x + i, y + j) > 0.45 ? -0.7 : F(x + i, y + j) < -0.45 ? 0.6 : 0) });
-      if (hh > 0.72) { let cx = x + w * 0.3, cy = y + 3; for (let k = 0; k < h - 6; k++) { P(im, cx, cy, ST2[1]); cx += (hash(k, n, 4) - 0.5) * 2; cy += 1; } } // a crack across the flag
-    });
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (G(im, x, y) === ST2[1] && F(x, y) > 0.1) P(im, x, y, idx(GRS, 2 + (hash(x >> 2, y >> 2, 2) < 0.4 ? 0.8 : 0))); // moss where the joints stay damp
+    const flag = (x, y, w, h, r, n) => { const hh = hash(r, n, 3);
+      stone(im, x + 1, y + 1, w - 1, h - 1, hash(r * 7 + n * 3 + x, y, 12) < 0.08 ? HA : ST2, 4.3 + (hh - 0.5) * 1.3, { cut: 1, f: (i, j) => (F(x + i, y + j) > 0.45 ? -0.7 : F(x + i, y + j) < -0.45 ? 0.6 : 0) });
+      if (hh > 0.72 && h > 16) { let cx = x + w * 0.3, cy = y + 3; for (let k = 0; k < h - 6; k++) { P(im, cx, cy, ST2[1]); cx += (hash(k, n, 4) - 0.5) * 2; cy += 1; } } };
+    // threshold: one long slab, dished: shadow along the upper lip of the hollow, a lit lower edge, the hollow paler where feet land
+    flag(4, 0, 100, 22, 0, 0); flag(104, 0, 24, 22, 0, 1);
+    for (let i = 24; i < 80; i++) { const d = Math.sin(((i - 24) / 56) * Math.PI); for (let j = 4; j < 18; j++) { const dd = Math.min(1, d * 1.6); if (j < 6) lift(im, 4 + i, j, -1); else if (j > 15) lift(im, 4 + i, j, dd > 0.5 ? 1 : 0); else if (dd > 0.5) lift(im, 4 + i, j, 0.9); } }
+    let y = 22; for (let r = 1; r < 4; r++) { const h = [30, 38, 38][r - 1]; let x = -Math.floor(hash(r, 9, 5) * 40); runs(S, [20, 56, 34, 70, 28], 40 + r * 9, 14).forEach((w, n) => { flag(x, y, w, h, r, n); x += w; }); y += h; }
+    for (let yy = 0; yy < S; yy++) for (let x = 0; x < S; x++) if (G(im, x, yy) === ST2[1] && F(x, yy) > 0.1) P(im, x, yy, idx(GRS, 2 + (hash(x >> 2, yy >> 2, 2) < 0.4 ? 0.8 : 0)));
     return im;
   } },
   // 19. the smithy yard: dark sooted flags, ash and clinker drifted into the joints, hammer-scale flecks, a quench splash with a still skin of water
@@ -75,15 +76,15 @@ export const PART_D = [
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x, y) > 0.7 && G(im, x, y) !== WO[0]) lift(im, x, y, -1.1); // an old ale stain, soaked dark
     return im;
   } },
-  // 21. brick yard in 90 degree herringbone: 16 x 8 bricks, each fired a slightly different red, lime-grey joints, moss in the joints and a worn path
-  { k: 'herringbone_brick_yard', title: 'Herringbone brick yard paving', kind: 'floor', paint() {
-    const S = 128, u = 8, im = mkI(S, HA, 3), F = field(201, S, 6, 4), N = S / u;
-    const own = (a, b) => { const e = (((a - b) % 4) + 4) % 4; return e === 0 ? ['H', a, b] : e === 1 ? ['H', a - 1, b] : e === 3 ? ['V', a, b] : ['V', a, b - 1]; };
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const a = Math.floor(x / u), b = Math.floor(y / u), [t, aa, bb] = own(a, b), ax = (((aa % N) + N) % N) * u, ay = (((bb % N) + N) % N) * u, w = t === 'H' ? 2 * u : u, h = t === 'H' ? u : 2 * u;
-      const lx = (((x - ax) % S) + S) % S, ly = (((y - ay) % S) + S) % S, hh = hash(((aa % N) + N) % N, ((bb % N) + N) % N, t === 'H' ? 5 : 6);
-      let c; if (lx === w - 1 || ly === h - 1) c = idx(HA, 2.8 + (hh < 0.3 ? 0.8 : 0)); else { let q = 4 + (hh - 0.5) * 1.6; if (ly === 0) q += 1; else if (ly === 1) q += 0.4; if (lx === w - 2) q += 0.8; if (lx === 0) q -= 0.5; if (ly === h - 2) q -= 0.6; if (F(x, y) > 0.55) q += 0.6; c = idx(EAR, q); } P(im, x, y, c); }
-    // moss creeping along the damp joints
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x + 31, y + 17) > 0.55 && G(im, x, y) === HA[2]) P(im, x, y, idx(GRS, 2.4));
+  // 21. a brick yard in basket weave: pairs of 16 x 8 bricks laid in squares, flat pair and upright pair in turn, two cart ruts worn smooth across it with mud in the joints
+  { k: 'herringbone_brick_yard', title: 'Basket-weave brick yard with cart ruts', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, HA, 3), F = field(201, S, 6, 4), inRut = (y) => { for (const c of [38, 96]) { if (Math.abs(y - c) < 9) return Math.abs(y - c) < 6 ? 2 : 1; } return 0; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const a = (x / 16) | 0, b = (y / 16) | 0, lx = x % 16, ly = y % 16, horiz = (a + b) % 2 === 0, hh = hash(a, b, 5) , rut = inRut(y);
+      const w = horiz ? 16 : 8, h = horiz ? 8 : 16, bx = horiz ? 0 : (lx >> 3) * 8, by = horiz ? (ly >> 3) * 8 : 0, i = lx - bx, j = ly - by, bid = hash(a * 2 + (horiz ? 0 : (lx >> 3)), b * 2 + (horiz ? (ly >> 3) : 0), 8);
+      let c; if (i === w - 1 || j === h - 1) c = rut ? idx(EAR, 2) : idx(HA, 2.8); else { let q = 4.3 + (bid - 0.5) * 1.6 + (j === 0 ? 0.9 : 0) + (i === w - 2 ? 0.6 : 0) - (j === h - 2 ? 0.5 : 0) + (F(x, y) > 0.55 ? 0.5 : 0); if (rut === 2) q += 0.7 + (j === 0 ? 0.4 : 0); else if (rut === 1) q += 0.3; c = idx(EAR, q); }
+      P(im, x, y, c); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x + 31, y + 17) > 0.6 && G(im, x, y) === HA[2]) P(im, x, y, idx(GRS, 2.4));
     return im;
   } },
   // 22. a gravel track with weeds seeding up: chips of flint and limestone in whole stones, a tuft of grass and dock here and there, a worn bare line

@@ -144,35 +144,29 @@ function cathedralPorch() { const W = 160, H = 214, img = new Img(W, H), F = H;
   for (const x of [36, 124]) { for (let y = F - 86; y < F - 78; y++) img.px(x + 4, y, I[3]); img.px(x + 3, F - 78, I[5]); }
   return { img: done(img), flames: [f1, f2] }; }
 
-function townWell() { const W = 104, H = 112, img = new Img(W, H), F = H;
-  // a round-sided stone kerb 30 high drawn side-on, two oak posts to the roof beam, a windlass with crank and a rope and bucket, a shingled roof
-  const kx0 = 10, kx1 = 94, kt = F - 30;
+function townWell() { const W = 108, H = 112, img = new Img(W, H), F = H;
+  // a sweep well: a stone kerb with a bucket on a rope from the thin end of a tilting pole that pivots in a forked post; a stone counterweight hangs from the heavy end
+  const kx0 = 2, kx1 = 56, kt = F - 30;
   blocks(img, kx0, kt, kx1 - kx0, 30, { ch: 10, b: 4, seed: 31, lichen: 3 });
   for (let x = kx0 - 3; x < kx1 + 3; x++) { img.px(x, kt - 3, ST[7]); img.px(x, kt - 2, ST[6]); img.px(x, kt - 1, ST[5]); img.px(x, kt, ST[2]); img.px(x, kt + 1, ST[3]); }
   for (let y = kt - 3; y < kt; y++) { img.px(kx0 - 3, y, ST[3]); img.px(kx1 + 2, y, ST[6]); }
-  // the posts, leaning on nothing: set into the kerb
-  for (const px of [kx0 + 4, kx1 - 10]) post(img, px, 22, 7, kt - 22 - 2, 3);
-  for (const [px, s] of [[kx0 + 4, 1], [kx1 - 10, -1]]) strut(img, px + (s > 0 ? 7 : 0), 52, px + (s > 0 ? 17 : -10), 30, 3, 3);
-  // the roof beam and a shingled pitched roof seen from the gable end
-  rail(img, kx0 - 4, 20, kx1 - kx0 + 8, 6, 3);
-  const cx = W / 2, gm = gableMask(cx, 22, 54, 24);
-  for (let y = 0; y < 24; y++) for (let x = 0; x < W; x++) if (gm(x, y)) { const c = Math.floor(y / 4), jx = (x + (c % 2) * 4) % 8; img.px(x, y, idx(WD, 3 + (y % 4 === 3 ? -1 : y % 4 === 0 ? 1 : 0) + (jx === 0 ? -1 : 0) + (hash(c, x >> 3, 2) > 0.75 ? 1 : 0))); }
-  barge(img, cx, 23, 54, 24, 3, 4); for (let x = cx - 56; x < cx + 56; x++) { img.px(x, 25, WD[2]); }
-  // the windlass: a barrel on an axle between the posts, a crank handle, a rope in turns and a bucket on its end
-  for (let j = 0; j < 10; j++) for (let x = kx0 + 11; x < kx1 - 10; x++) { img.px(x, 36 + j, idx(WD, 3 + (j < 2 ? 2 : j < 5 ? 1 : j > 8 ? -1 : 0) + ((x + 3) % 5 === 0 ? -1 : 0))); }
-  for (let x = kx0 + 22; x < kx1 - 24; x += 3) for (let j = 0; j < 10; j++) img.px(x, 36 + j, EA[(j < 3 ? 4 : 3) + 0]);
-  for (let x = kx0 + 4; x < kx0 + 14; x++) { img.px(x, 40, I[5]); img.px(x, 41, I[3]); } for (let x = kx1 - 14; x < kx1 - 3; x++) { img.px(x, 40, I[5]); img.px(x, 41, I[3]); }
-  for (let y = 41; y < 52; y++) { img.px(kx1 - 3, y, WD[4]); img.px(kx1 - 2, y, WD[5]); } for (let x = kx1 - 4; x < kx1 + 4; x++) { img.px(x, 52, WD[4]); img.px(x, 53, WD[2]); }
-  const rx = 40; for (let y = 46; y < kt + 4; y++) { img.px(rx, y, EA[(y >> 1) % 2 ? 4 : 3]); img.px(rx + 1, y, EA[2]); }
-  // the bucket hangs low, just over the dark water
+  // the post, forked at the top, braced to the ground
+  const px = 70, py = 30; post(img, px, py + 6, 8, F - py - 6, 3);
+  for (const x of [px - 3, px + 7]) post(img, x, py, 4, 12, 4);
+  strut(img, px + 8, F - 8, px + 22, F - 38, 3, 3); strut(img, px, F - 8, px - 14, F - 38, 3, 3);
+  for (let x = px - 4; x < px + 12; x++) img.px(x, F - 1, WD[1]);
+  // the sweep: a long pole, thick at the right
+  rod(img, 24, 8, 100, 50, WD, 3, 4); rod(img, 70, 30, 100, 47, WD, 4, 6);
+  for (let k = -1; k < 3; k++) { img.px(px - 1 + k, py + 5, I[5]); img.px(px - 1 + k, py + 6, I[3]); } img.px(px + 4, py + 4, I[5]);
+  // the counterweight: a roped block of stone
+  for (let y = 54; y < 62; y++) { img.px(99, y, WD[(y >> 1) % 2 ? 4 : 3]); } 
+  for (let j = 0; j < 12; j++) for (let i = 0; i < 14; i++) img.px(93 + i, 62 + j, ST[3 + (j < 2 ? 2 : 0) + (i > 11 ? 1 : i < 2 ? -1 : 0) - (j > 9 ? 1 : 0)]);
+  // the rope and bucket from the thin end, hanging just over the well mouth
+  const rx = 26; for (let y = 10; y < kt - 12; y++) { img.px(rx, y, EA[(y >> 1) % 2 ? 4 : 3]); img.px(rx + 1, y, EA[2]); }
   for (let j = 0; j < 12; j++) { const hw = 7 - j * 0.1, x0b = Math.round(rx + 0.5 - hw), x1b = Math.round(rx + 0.5 + hw); for (let x = x0b; x < x1b; x++) { const u = (x - x0b + 0.5) / (x1b - x0b); let t = 3 + cylTone(u); if ((x - x0b) % 4 === 0 && x > x0b) t -= 1; if (j === 0) t += 1; img.px(x, kt - 14 + j, idx(WD, t)); } }
-  for (const hy of [kt - 11, kt - 5]) for (let x = rx - 6; x < rx + 8; x++) { if (img.a(x, hy)) { img.px(x, hy, I[x > rx + 2 ? 5 : 3]); img.px(x, hy + 1, I[2]); } }
-  for (let k = 0; k <= 12; k++) { img.px(rx - 6 + k, kt - 18 - Math.round(Math.sin(k / 12 * Math.PI) * 4), I[k > 6 ? 4 : 3]); }
-  // the mouth of the well: a dark slot above the kerb face, water light low
-  for (let x = kx0 + 20; x < kx1 - 20; x++) { img.px(x, kt - 1, DP[1]); }
-  // a tin dipper hooked on the kerb
-  for (let x = 74; x < 78; x++) { img.px(x, kt + 8, I[5]); } for (let y = kt + 8; y < kt + 14; y++) img.px(78, y, I[4]);
-  for (let i = 0; i < 6; i++) { img.px(70 + i, kt + 14, I[3]); }
+  for (const hy of [kt - 11, kt - 5]) for (let x = rx - 6; x < rx + 8; x++) if (img.a(x, hy)) { img.px(x, hy, I[x > rx + 2 ? 5 : 3]); img.px(x, hy + 1, I[2]); }
+  for (let k = 0; k <= 12; k++) img.px(rx - 6 + k, kt - 17 - Math.round(Math.sin(k / 12 * Math.PI) * 3), I[k > 6 ? 4 : 3]);
+  for (let x = kx0 + 14; x < kx1 - 14; x++) img.px(x, kt - 1, DP[1]);
   return done(img); }
 
 export const ITEMS = [

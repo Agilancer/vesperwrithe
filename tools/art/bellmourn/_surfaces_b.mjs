@@ -13,13 +13,17 @@ function courses(im, hs, ws, seed, pick, o = {}) {
 }
 
 export const PART_B = [
-  // 4. the town wall: big ashlar blocks in 10 to 11 px courses, joints dark, lichen crusting the sunny tops, rain-darkened blocks, chipped arrises
-  { k: 'ashlar_town_wall', title: 'Town wall ashlar in 10 px courses, lichen', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, ST2, 1), hs = split(S, 12).slice(1).map((v, i, a) => v - (i ? a[i - 1] : 0)), F = field(61, S, 7, 5), L = field(67, S, 8, 6);
-    courses(im, hs, [22, 28, 34, 40], 3, (r, n, h) => [ST2, 3.6 + (h < 0.2 ? -0.8 : h > 0.8 ? 0.7 : 0)], { f: (x, y) => (F(x, y) > 0.45 ? 0.6 : F(x, y) < -0.45 ? -0.7 : 0) });
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const l = L(x, y); if (l > 0.5 && G(im, x, y) !== ST2[1]) { const c = G(im, x, y); if (c !== ST2[1]) P(im, x, y, idx(GRS, l > 0.7 ? 3.2 : 2.4)); } }
-    // chipped arrises: a notch out of a block corner here and there (dark, 3 px)
-    for (let k = 0; k < 9; k++) { const x = Math.floor(hash(k, 1, 9) * 124), y = Math.floor(hash(k, 2, 9) * 124); rect(im, x, y, 3, 2, ST2[1]); P(im, x + 3, y, ST2[2]); }
+  // 4. the town wall: courses of 11 px laid long-and-short (a stretcher then a header), a projecting string course at the top, and a battered plinth of larger blocks at the foot with a lit chamfer
+  { k: 'ashlar_town_wall', title: 'Town wall: long-and-short ashlar, string course, battered plinth', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, ST2, 1), F = field(61, S, 7, 5), L = field(67, S, 8, 6);
+    const blk = (x, y, w, h, b, r, n) => stone(im, x, y, w, h, ST2, b + (F(x, y) > 0.45 ? 0.5 : F(x, y) < -0.45 ? -0.6 : 0) + (hash(r, n, 9) - 0.5) * 0.9, { cut: 1 });
+    // string course: a projecting band 8 high, lit on top, shadow under it
+    for (let j = 0; j < 8; j++) for (let x = 0; x < S; x++) P(im, x, j, idx(ST2, [6, 5.2, 4.6, 4.4, 4.2, 3.6, 2.4, 1.2][j] + (x % 32 === 0 ? -1 : 0)));
+    let y = 8; for (let r = 0; r < 9; r++, y += 11) { let x = (r % 2) * 24 - 8, n = 0; while (x < S) { const w = (n + r) % 2 ? 16 : 32; blk(x, y, w, 11, 3.7, r, n); x += w; n++; } }
+    // battered plinth: two deeper courses of 12 px blocks, a lit sloped weathering across the top of it
+    for (let j = 0; j < 5; j++) for (let x = 0; x < S; x++) P(im, x, y + j, idx(ST2, [5, 4.6, 4.2, 3.6, 2.6][j]));
+    y += 5; for (let r = 0; r < 1; r++) { let x = 6; for (const w of [40, 28, 36, 24]) { blk(x, y, w, 12, 3.2, 20, x); x += w; } }
+    for (let y2 = 0; y2 < S; y2++) for (let x = 0; x < S; x++) { const l = L(x, y2); if (l > 0.6 && y2 > 8 && y2 < 105 && G(im, x, y2) !== ST2[1]) P(im, x, y2, idx(GRS, l > 0.78 ? 3 : 2.2)); }
     return im;
   } },
   // 5. a cottage of field stones: round boulders of every size, dark mortar packed with small pinnings, rows that wander

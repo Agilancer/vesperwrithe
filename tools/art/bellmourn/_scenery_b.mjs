@@ -64,10 +64,14 @@ function birdCage() { const w = 20, h = 60, img = new Img(w, h);
   for (let j = 0; j < 20; j++) { const t = j / 20, hw = j < 6 ? 2 + j * 1.1 : 8; for (let x = Math.round(10 - hw); x < Math.round(10 + hw); x++) { const bar = (x - Math.round(10 - hw)) % 3 === 0; if (j < 6 || bar || x === Math.round(10 + hw) - 1) img.px(x, 4 + j, I[bar ? (x > 10 ? 5 : 3) : 2]); } }
   for (let x = 2; x < 18; x++) { img.px(x, 24 - 1, I[4]); } ringTop(img);
   slab(img, 1, 22, 18, 3, WD, 3);
-  // the bird on its perch, a small finch
+  // a finch on its perch: round body with a brown back, a bright breast, wing bar, head with beak and eye, forked tail
   for (let x = 4; x < 16; x++) img.px(x, 18, WD[4]);
-  for (const [x, y, c] of [[8, 14, EA[5]], [9, 14, EA[5]], [10, 14, EA[5]], [8, 15, EA[4]], [9, 15, EA[5]], [10, 15, EA[4]], [11, 15, EA[5]], [8, 16, EA[3]], [9, 16, EA[4]], [10, 16, EA[3]], [11, 13, EA[5]], [12, 13, EA[4]], [12, 14, BZ[5]], [7, 17, EA[2]], [6, 17, EA[2]], [9, 17, EA[1]], [10, 17, EA[1]]]) img.px(x, y, c);
-  img.px(11, 13, DP[0]);
+  for (let y = 11; y < 18; y++) for (let x = 5; x < 15; x++) { const u = (x + 0.5 - 9.5) / 4.8, v = (y + 0.5 - 14.5) / 3.4; if (u * u + v * v <= 1) img.px(x, y, v > 0.1 && u > -0.2 ? BZ[6] : v > -0.3 ? EA[5] : EA[4]); }
+  for (let y = 9; y < 15; y++) for (let x = 10; x < 16; x++) { const u = (x + 0.5 - 12.8) / 2.7, v = (y + 0.5 - 11.6) / 2.6; if (u * u + v * v <= 1) img.px(x, y, v > 0.2 ? BZ[6] : EA[5]); }
+  img.px(16, 12, BZ[5]); img.px(15, 12, BZ[5]); img.px(13, 10, DP[0]);
+  for (let k = 0; k < 4; k++) { img.px(4 - k + 1, 16 + (k > 1 ? 1 : 0), EA[2]); img.px(5 - k + 1, 15 + k * 0 + 1, EA[3]); }
+  for (let x = 6; x < 10; x++) img.px(x, 14, EA[3]);
+  img.px(8, 18, WD[2]); img.px(11, 18, WD[2]);
   return done(img); }
 function ringTop(img) { for (let k = 0; k < 8; k++) { img.px(8 + (k < 4 ? 0 : 3), 3 - (k % 4 === 0 ? 0 : 0), I[4]); } for (let x = 8; x < 12; x++) { img.px(x, 0, I[5]); img.px(x, 3, I[3]); } img.px(8, 1, I[4]); img.px(8, 2, I[3]); img.px(11, 1, I[5]); img.px(11, 2, I[4]); }
 

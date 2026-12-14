@@ -40,7 +40,7 @@ export function merlons(T, x0, x1, y, mh = 12, mw = 12, gap = 8, R = St, b = 3.6
 // ---- a house of the strip scale ---------------------------------------------------------------------------------------------------
 // o: seed, S, floors, bays, wash, roof ('gable'|'eave'), kind (tile), door (bool), litP, stone (ground), chim, shop
 export function house(T, xc, yb, o = {}) {
-  const S = o.S ?? 0.8, sd = o.seed ?? 1, rr = (k) => hash(sd, k, 11), nb = o.bays ?? 2 + Math.floor(rr(1) * 3), nf = o.floors ?? (rr(2) < 0.45 ? 3 : 2), wash = o.wash || WS[Math.floor(rr(3) * WS.length)];
+  const S = o.S ?? 0.95, sd = o.seed ?? 1, rr = (k) => hash(sd, k, 11), nb = o.bays ?? 2 + Math.floor(rr(1) * 3), nf = o.floors ?? (rr(2) < 0.45 ? 3 : 2), wash = o.wash || WS[Math.floor(rr(3) * WS.length)];
   const di = o.doorAt ?? Math.floor(rr(4) * nb), lp = o.litP ?? 0.5;
   const gb = []; for (let i = 0; i < nb; i++) gb.push(i === di && o.door !== false ? { k: 'door', w: Math.round(48 * S) } : { k: o.shop && i === (di + 1) % nb ? 'shop' : 'win', ...(o.shop && i === (di + 1) % nb ? { w: Math.round(64 * S), ww: Math.round(54 * S), goods: o.shop } : {}), lit: rr(10 + i) < lp + 0.2, shut: rr(20 + i) < 0.3 ? 'open' : undefined, shR: rr(30 + i) < 0.5 ? Gr : Cp });
   const floors = [{ plinth: 8, bays: gb, stone: o.stone ? 'ashlar' : undefined }];

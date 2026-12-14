@@ -45,27 +45,23 @@ function gatehouse() { const W = 230, H = 222, img = new Img(W, H), F = H, cx = 
   return { img: done(img), flames: [f1, f2] }; }
 
 function marketCross() { const W = 112, H = 152, img = new Img(W, H), F = H, cx = 56;
-  // three low steps (6 px risers, decor), a plinth block with four carved panels, a tapering shaft, a capital and a cross head with a bell
-  for (let k = 0; k < 3; k++) { const hw = 50 - k * 8, y = F - (k + 1) * 6; for (let j = 0; j < 6; j++) for (let x = cx - hw; x < cx + hw; x++) { let t = 4 + (j === 0 ? 3 : j === 5 ? -2 : 0) + (x > cx + hw - 4 ? 1 : 0) + (x < cx - hw + 2 ? -1 : 0) + (hash(x >> 3, k, 3) > 0.85 && j > 0 ? 1 : 0); img.px(x, y + j, idx(ST, t)); } for (let x = cx - hw + 6; x < cx + hw - 6; x += 14) for (let j = 1; j < 5; j++) img.px(x, y + j, ST[2]); }
-  const py = F - 18 - 30, ph = 30, pw = 32;
-  for (let j = 0; j < ph; j++) for (let x = cx - pw / 2; x < cx + pw / 2; x++) { let t = 5 + (j < 2 ? 2 : 0) + (x > cx + pw / 2 - 4 ? 1 : 0) - (x < cx - pw / 2 + 3 ? 1 : 0) - (j > ph - 3 ? 1 : 0); img.px(x, py + j, idx(ST, t)); }
-  for (const px of [cx - 12, cx + 2]) for (let j = 5; j < ph - 5; j++) for (let i = 0; i < 9; i++) { const e = i === 0 || i === 8 || j === 5 || j === ph - 6; img.px(px + i, py + j, ST[e ? (i === 8 || j === 5 ? 6 : 2) : 3]); }
-  for (let x = cx - pw / 2 - 3; x < cx + pw / 2 + 3; x++) { img.px(x, py - 3, ST[7]); img.px(x, py - 2, ST[6]); img.px(x, py - 1, ST[5]); img.px(x, py, ST[2]); } for (let x = cx - pw / 2 - 2; x < cx + pw / 2 + 2; x++) { img.px(x, py + ph, ST[2]); img.px(x, py + ph + 1, ST[1]); }
-  // a carved bell on the front panel
-  const BELL = ['..xx..', '.xxxx.', '.xxxx.', 'xxxxxx', 'xxxxxx']; BELL.forEach((row, j) => { for (let i = 0; i < 6; i++) if (row[i] === 'x') { img.px(cx - 10 + i, py + 9 + j * 2, ST[1]); img.px(cx - 10 + i, py + 10 + j * 2, ST[1]); } });
-  // the shaft: tapering octagonal, banded across its width, 62 px
-  const sy0 = py - 4 - 62, sh = 62;
-  for (let j = 0; j < sh; j++) { const hw = 6.5 - j * 0 + (1 - j / sh) * -1.5 + 1.5, x0 = Math.round(cx - hw), x1 = Math.round(cx + hw); for (let x = x0; x < x1; x++) { const u = (x - x0 + 0.5) / (x1 - x0); img.px(x, sy0 + j + 4, idx(ST, 4 + cylTone(u) + (hash(j >> 3, 1, 2) > 0.9 ? -1 : 0))); } }
-  for (let j = 0; j < 4; j++) for (let x = cx - 9; x < cx + 9; x++) img.px(x, sy0 + 62 + 4 + j - 4 + 0 - 0, 0);
-  for (let x = cx - 10; x < cx + 10; x++) { img.px(x, py - 8, ST[6]); img.px(x, py - 7, ST[4]); img.px(x, py - 6, ST[2]); }
-  for (const y of [sy0 + 22, sy0 + 40]) for (let x = cx - 8; x < cx + 8; x++) { img.px(x, y, ST[x > cx ? 6 : 3]); img.px(x, y + 1, ST[2]); }
-  // the capital and the cross head: a Latin cross with a ball boss at the crossing
-  for (let j = 0; j < 8; j++) { const hw = 6 + j * 0.8; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) img.px(x, sy0 - 4 + j, idx(ST, 4 + (j === 0 ? 3 : 0) + (x > cx ? 1 : -1) - (j > 6 ? 1 : 0))); }
-  for (let y = 0; y < 28; y++) for (let x = cx - 3; x < cx + 3; x++) { const yy = sy0 - 38 + y + 4 - 4; img.px(x, sy0 - 28 + y - 4, ST[x > cx + 1 ? 6 : x < cx - 1 ? 3 : 5]); }
-  for (let y = sy0 - 22; y < sy0 - 15; y++) for (let x = cx - 12; x < cx + 12; x++) img.px(x, y, ST[y === sy0 - 22 ? 7 : x > cx + 8 ? 6 : x < cx - 8 ? 3 : 5]);
-  for (let y = sy0 - 28; y < sy0 - 15; y++) { img.px(cx - 2, y, ST[4]); }
-  ball(img, cx, sy0 - 19, 5, ST, 5);
-  for (let k = -3; k <= 3; k++) { img.px(cx - 12 + 0, sy0 - 21 + (k > 0 ? 0 : 0), ST[6]); }
+  // a buttercross: three low steps (6 px risers), an open canopy of five visible stone posts under an entablature, and a slate conical roof with a bell finial
+  for (let k = 0; k < 3; k++) { const hw = 50 - k * 4, y = F - (k + 1) * 6; for (let j = 0; j < 6; j++) for (let x = cx - hw; x < cx + hw; x++) { let t = 4 + (j === 0 ? 3 : j === 5 ? -2 : 0) + (x > cx + hw - 4 ? 1 : 0) + (x < cx - hw + 2 ? -1 : 0) + (hash(x >> 3, k, 3) > 0.85 && j > 0 ? 1 : 0); img.px(x, y + j, idx(ST, t)); } for (let x = cx - hw + 6; x < cx + hw - 6; x += 14) for (let j = 1; j < 5; j++) img.px(x, y + j, ST[2]); }
+  const base = F - 18, colH = 54, top = base - colH;
+  for (let y = top; y < base; y++) for (let x = cx - 38; x < cx + 38; x++) img.px(x, y, DP[y < top + 14 ? 1 : 2]);
+  // a stone bench round the inside, a dark floor
+  for (let x = cx - 36; x < cx + 36; x++) { img.px(x, base - 12, ST[3]); img.px(x, base - 11, ST[2]); img.px(x, base - 10, ST[1]); }
+  for (const dx of [-36, -18, 0, 18, 36]) { const x0 = cx + dx - 3; for (let y = top; y < base; y++) for (let i = 0; i < 6; i++) img.px(x0 + i, y, idx(ST, 4 + cylTone((i + 0.5) / 6) + (dx === 0 ? 1 : 0)));
+    for (let i = -1; i < 7; i++) { img.px(x0 + i, base - 3, ST[i > 3 ? 6 : 4]); img.px(x0 + i, base - 2, ST[3]); img.px(x0 + i, top, ST[6]); img.px(x0 + i, top + 1, ST[3]); } }
+  for (let x = cx - 44; x < cx + 44; x++) { img.px(x, top - 6, ST[7]); img.px(x, top - 5, ST[6]); img.px(x, top - 4, ST[5]); img.px(x, top - 3, ST[4]); img.px(x, top - 2, ST[3]); img.px(x, top - 1, ST[2]); img.px(x, top, ST[1]); }
+  for (let x = cx - 40; x < cx + 40; x += 10) { img.px(x, top - 4, ST[2]); img.px(x + 1, top - 4, ST[2]); }
+  const rise = 36, rb = top - 6, gm = (X, Y) => { const t = (rb - Y) / rise; return Y <= rb && t >= 0 && Math.abs(X + 0.5 - cx) <= 50 * (1 - t); };
+  roofFill(img, 0, rb - rise, W, rise + 1, 'slate', gm, 5);
+  for (let k = 0; k <= 50; k++) { for (const s of [-1, 1]) { const X = Math.round(cx + s * k), Y = Math.round(rb - rise * (1 - k / 50)); img.px(X, Y, ST[s > 0 ? 7 : 3]); } }
+  for (let x = cx - 52; x < cx + 52; x++) { img.px(x, rb + 1, ST[6]); }
+  // finial: a ball on a short post, a small bronze bell hung under a bracket
+  const fy = rb - rise; for (let y = fy - 8; y < fy; y++) { img.px(cx, y, ST[6]); img.px(cx + 1, y, ST[3]); }
+  ball(img, cx, fy - 10, 3, ST, 5); bell(img, cx, fy - 8 + 0, 6, 7, BZ, 4);
   return done(img); }
 
 function merchantHouse() { const W = 172, H = 216, img = new Img(W, H), F = H, cx = 86;
@@ -133,7 +129,7 @@ function bakerShopfront() { const W = 164, H = 150, img = new Img(W, H), F = H;
   for (let x = bx - 6; x < bx + bw + 6; x++) { img.px(x, ay - 1, WD[3]); img.px(x, ay, WD[5]); }
   for (const x of [bx - 6, bx + bw + 4]) for (let y = ay; y < ay + ah + 2; y++) img.px(x, y, I[y < ay + 10 ? 4 : 3]);
   // the door at the right: frame only, oak, and a stoop stone
-  doorway(img, 116, F - 80, 42, 80, { jt: 6, lt: 8, warm: false }); step(img, 113, F - 4, 48, 4);
+  doorway(img, 106, F - 80, 54, 80, { jt: 6, lt: 8, warm: false }); step(img, 103, F - 4, 60, 4);
   // a lantern hung on a short chain from the fascia, its flame about 80 over the floor
   for (let y = 57; y < 62; y++) { img.px(97, y, I[3]); img.px(98, y, I[4]); }
   const f = lantern(img, 97, 62, 9, 15);

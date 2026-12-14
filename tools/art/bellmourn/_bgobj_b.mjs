@@ -13,7 +13,7 @@ const glow = (T, cx, cy, rx, ry, up = 3) => T.map(cx - rx, cy - ry, cx + rx + 1,
 export function inn() {
   return mk(400, 350, (T, W, H) => { const yb = H - 1, cx = W >> 1, wash = WASH.cream, wd = { w: 46, ww: 32, wh: 36, shut: 'open', lit: true };
     const r = stack(T, cx, yb, [
-      { plinth: 8, bays: [w_({ ...wd, box: true }), w_({ ...wd }), dr({ w: 74, glow: true }), w_({ ...wd }), w_({ ...wd, box: true })] },
+      { plinth: 8, bays: [w_({ ...wd, box: true }), w_({ ...wd }), dr({ w: 66, glow: true }), w_({ ...wd }), w_({ ...wd, box: true })] },
       { jet: 9, bays: [w_({ lit: true }), w_({ lit: false }), w_({ lit: true }), w_({ lit: true }), w_({ lit: false })] }], { wash });
     const x0 = r.tx0 - 12, x1 = r.tx1 + 12, yE = r.top + 1, rise = 64;
     roofEave(T, x0, x1, yE, yE - rise, { kind: 'slate', cast: 7 });
@@ -51,8 +51,8 @@ export function forgeHouse() {
     beamV(T, ox0 - 10, yb - oh - 14, 10, yb, 2.4); beamV(T, ox1, yb - oh - 14, 10, yb, 2.5); beamH(T, bx - 2, yb - oh - 14, bx + 156, 14, 2.4);
     shadow(T, ox0, yb - oh, ox1, yb - oh + 4, 1);
     // the stack: a rubble breast on the right of the front, a shoulder, then the shaft through the roof
-    const sx1 = f.x1 - 6, sx0 = sx1 - 34; rubble(T, sx0, top - 4, sx1, yb, 2.9, { seed: 11 }); for (let y = top - 4; y < yb; y++) { T.px(sx1 - 1, y, at(St, 4.4)); T.px(sx0, y, at(St, 1.6)); } for (let x = sx0 - 2; x < sx1 + 2; x++) { T.px(x, top - 6, at(St, 5)); T.px(x, top - 5, at(St, 4)); T.px(x, top - 4, at(St, 1.6)); }
-    gableTri(T, f.x0 + (f.x1 - f.x0) / 2 | 0, top, Math.round((f.x1 - f.x0) / 2), 58, { stone: true, kind: 'slate', ov: 10, truss: false, chim: { x: sx0 + 4, w: 26, h: 130, R: St, b: 2.9, pots: 2 } });
+    const sx1 = f.x1 - 6, sx0 = sx1 - 24; rubble(T, sx0, top - 4, sx1, yb, 2.9, { seed: 11 }); for (let y = top - 4; y < yb; y++) { T.px(sx1 - 1, y, at(St, 4.4)); T.px(sx0, y, at(St, 1.6)); } for (let x = sx0 - 2; x < sx1 + 2; x++) { T.px(x, top - 6, at(St, 5)); T.px(x, top - 5, at(St, 4)); T.px(x, top - 4, at(St, 1.6)); }
+    gableTri(T, f.x0 + (f.x1 - f.x0) / 2 | 0, top, Math.round((f.x1 - f.x0) / 2), 58, { stone: true, kind: 'slate', ov: 10, truss: false, chim: { x: sx0 + 2, w: 20, h: 130, R: St, b: 2.9, pots: 2 } });
     // quench trough in the yard
     P.trough(T, f.x0 - 66, f.x0 - 12, yb, 22);
     for (let x = f.x0 - 60; x < f.x0 - 18; x++) T.px(x, yb - 19, at(Cd, 3)); }); }
@@ -61,10 +61,10 @@ export function forgeHouse() {
 export function coachHouse() {
   return mk(340, 300, (T, W, H) => { const yb = H - 1, cx = W >> 1;
     const r = stack(T, cx, yb, [
-      { h: 108, stone: 'ashlar', sb3: 3.4, bays: [{ k: 'door', w: 100, arch: 'round', oh: 88, m: 10 }, w_({ w: 44, ww: 20, wh: 24, sill: 46, lit: true }), { k: 'door', w: 58, m: 7 }] },
+      { h: 96, stone: 'ashlar', sb3: 3.4, bays: [{ k: 'door', w: 100, arch: 'round', oh: 76, m: 10 }, w_({ w: 44, ww: 20, wh: 24, sill: 46, lit: true }), { k: 'door', w: 54, m: 7 }] },
       { jet: 0, h: 84, boards: true, bays: [{ k: 'loft', w: 56 }, { k: 'blank', studs: 0 }, w_({ lit: true }), { k: 'loft', w: 56 }] }]);
     const x0 = r.tx0 - 12, x1 = r.tx1 + 12, yE = r.top + 1, rise = 50;
-    roofEave(T, x0, x1, yE, yE - rise, { kind: 'slate', cast: 6 });
+    roofEave(T, x0, x1, yE, yE - rise, { kind: 'slate', cast: 6, hip: 20 });
     // louvred cupola
     const px = cx; for (let y = yE - rise - 22; y < yE - rise + 2; y++) for (let x = px - 13; x < px + 13; x++) T.px(x, y, at(Wd, 1.8 + ((y - yE) % 4 === 0 ? -0.8 : 0) + (x > px + 8 ? 0.8 : x < px - 9 ? -0.5 : 0)));
     beamV(T, px - 14, yE - rise - 22, 3, yE - rise + 2, 2.4); beamV(T, px + 11, yE - rise - 22, 3, yE - rise + 2, 2.5);
@@ -88,7 +88,7 @@ export function cooperShed() {
     for (let k = 0; k < 3; k++) { const hx = sx0 + 100 + k * 36; for (let a = 0; a < 40; a++) { const an = a / 40 * Math.PI * 2; for (const rr of [13, 12]) T.px(Math.round(hx + Math.cos(an) * rr), Math.round(yb - 92 + Math.sin(an) * rr * 0.0 + Math.sin(an) * rr), at(Ir, rr === 13 ? 3.8 : 2.4)); } for (let j = -14; j <= -12; j++) T.px(hx, yb - 92 + j, at(Wd, 2)); }
     // posts, plate, low shingled roof
     for (const x of [sx0 - 4, sx1 - 4]) beamV(T, x, top - 4, 9, yb, 2.4); beamH(T, sx0 - 8, top - 8, sx1 + 8, 9, 2.3);
-    roofEave(T, sx0 - 12, sx1 + 12, top - 8, top - 8 - 28, { kind: 'shingle', cast: 5 });
+    roofEave(T, sx0 - 12, sx1 + 12, top - 8, top - 8 - 34, { kind: 'shingle', cast: 5, hip: 18 });
     // the yard: palings and a gatepost with a ball
     for (let x = sx1 + 14; x < W - 14; x += 6) { const h = 52 + (x % 12 === 0 ? 0 : 0); for (let y = yb - h; y < yb; y++) { T.px(x, y, at(Wd, 2.6)); T.px(x + 1, y, at(Wd, 3.4)); T.px(x + 2, y, at(Wd, 1.8)); } T.px(x, yb - h - 1, at(Wd, 2.6)); T.px(x + 1, yb - h - 1, at(Wd, 3.4)); T.px(x + 1, yb - h - 2, at(Wd, 3.4)); }
     beamH(T, sx1 + 12, yb - 44, W - 10, 5, 2.3); beamH(T, sx1 + 12, yb - 20, W - 10, 5, 2.3);
@@ -114,8 +114,8 @@ export function guildArcade() {
 export function townHall() {
   return mk(420, 350, (T, W, H) => { const yb = H - 1, cx = W >> 1, aw = { w: 54, ww: 24, wh: 40, arch: 'round', sill: 36, lit: true };
     const r = stack(T, cx, yb, [
-      { h: 94, stone: 'ashlar', sb3: 3.7, bays: [w_({ ...aw, lit: false }), w_({ ...aw }), { k: 'door', w: 88, arch: 'round', oh: 72, m: 12, glow: true }, w_({ ...aw }), w_({ ...aw, lit: false })] },
-      { h: 82, stone: 'ashlar', sb3: 3.5, bays: [w_({ ...aw }), w_({ ...aw, lit: false }), w_({ ...aw, w: 88, ww: 26, wh: 44 }), w_({ ...aw, lit: false }), w_({ ...aw })] }]);
+      { h: 94, stone: 'ashlar', sb3: 3.7, bays: [w_({ ...aw, lit: false }), w_({ ...aw }), { k: 'door', w: 80, arch: 'round', oh: 72, m: 12, glow: true }, w_({ ...aw }), w_({ ...aw, lit: false })] },
+      { h: 82, stone: 'ashlar', sb3: 3.5, bays: [w_({ ...aw }), w_({ ...aw, lit: false }), w_({ ...aw, w: 80, ww: 26, wh: 44 }), w_({ ...aw, lit: false }), w_({ ...aw })] }]);
     const x0 = r.tx0 - 10, x1 = r.tx1 + 10, yE = r.top + 1, rise = 46;
     roofEave(T, x0, x1, yE, yE - rise, { kind: 'slate', cast: 6 });
     for (const dx of [-140, 140]) chimney(T, cx + dx, yE - rise + 8, 38, { w: 18, pots: 2 });

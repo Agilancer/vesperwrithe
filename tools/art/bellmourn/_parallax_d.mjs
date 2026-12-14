@@ -41,7 +41,7 @@ export function silBellMoon() { const T = new Tx(240), H = 240, cx = 256; for (l
   fillR(T, cx - 34, H - 156, cx + 34, H - 151, 2.2); disc(T, cx - 20, H - 144, 8, 2.6); fillR(T, cx - 28, H - 152, cx - 12, H - 148, 2.4); T.poly([[cx - 44, H - 206], [cx, H - 250 + 20], [cx + 44, H - 206]], () => dk(1.8)); fillR(T, cx - 1, H - 244, cx + 1, H - 224, 2.2);
   return out(T); }
 // 32 a crooked half-timber row
-export function silCrookedRow() { const T = new Tx(208), H = 208; for (let k = 0; k < 5; k++) { const x0 = k * 102 - 8, w = 100, lean = (k % 2 ? 1 : -1) * 5, h1 = 74, h2 = 66, t = 1.2 + (k % 3) * 0.4;
+export function silCrookedRow() { const T = new Tx(208), H = 208; for (let k = 0; k < 5; k++) { const x0 = k * 102 - 4, w = 90, lean = (k % 2 ? 1 : -1) * 5, h1 = 74, h2 = 66, t = 1.0 + (k % 4) * 0.5;
   T.poly([[x0 + 4, H], [x0 + 4 + lean * 0.5, H - h1], [x0 - 6, H - h1], [x0 - 6 + lean, H - h1 - h2], [x0 + w + 6 + lean, H - h1 - h2], [x0 + w + 6, H - h1], [x0 + w - 4, H - h1], [x0 + w - 4, H]], () => dk(t));
   T.poly([[x0 - 12 + lean, H - h1 - h2], [x0 + w / 2 + lean + 6, H - h1 - h2 - 38 - (k % 3) * 6], [x0 + w + 12 + lean, H - h1 - h2]], () => dk(t + 0.3)); silChim(T, x0 + 20 + lean, H - h1 - h2 - 6, 9, 22, 1, t + 0.3);
   for (let q = 0; q < 3; q++) for (let j = 0; j < 14; j++) for (let i = 0; i < 9; i++) if (hash(k, q, 8) > 0.35) T.px(x0 + 14 + q * 30 + i + lean, H - h1 - h2 + 18 + j, at(Fl, 2.2)); }

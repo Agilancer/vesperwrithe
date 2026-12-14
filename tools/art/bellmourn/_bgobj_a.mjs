@@ -25,10 +25,10 @@ export function thatchCottage() {
     for (let i = -10; i < 16; i++) { T.px(wx0 + i, yb - 88 + 14, at(St, 5)); T.px(wx0 + i, yb - 88 + 15, at(St, 2)); }
     for (let j = 0; j < 4; j++) for (let i = -10; i < 16; i++) T.px(wx0 + i, 26 + j, at(St, j === 0 ? 5.3 : j === 3 ? 1.6 : 3.8 + (i > 11 ? 0.7 : 0)));
     for (const px of [wx0 - 1, wx0 + 6]) { for (let j = 0; j < 10; j++) for (let i = 0; i < 6; i++) T.px(px + i, 25 - j, at(Ea, 4.4 + (i === 5 ? 0.9 : i === 0 ? -1 : 0))); for (let i = 0; i < 6; i++) { T.px(px + i, 15, at(Dp, 0.2)); } }
-    roofEave(T, wx0 + 14, wx1 + 12, yE, yE - 58, { kind: 'thatch', cast: 5 });
+    roofEave(T, wx0 + 14, wx1 + 14, yE, yE - 62, { kind: 'thatch', cast: 5, hip: 26 });
     // the eyebrow of the roof ridge: a roll of bound reed
-    for (let x = wx0 + 14; x < wx1 + 12; x++) { T.px(x, yE - 59, at(Wd, 4.4)); T.px(x, yE - 58, at(Wd, 3)); }
-    for (let x = wx0 + 14 + 8; x < wx1 + 8; x += 12) for (let y = yE - 60; y < yE - 56; y++) T.px(x, y, at(Wd, 1.4)); }); }
+    for (let x = wx0 + 14 + 26; x < wx1 + 14 - 26; x++) { T.px(x, yE - 63, at(Wd, 4.4)); T.px(x, yE - 62, at(Wd, 3)); }
+    for (let x = wx0 + 14 + 34; x < wx1 + 8 - 26; x += 12) for (let y = yE - 64; y < yE - 60; y++) T.px(x, y, at(Wd, 1.4)); }); }
 
 // 3. the merchant's house: tall and narrow, three storeys with two jetties, whitewashed, slate gable with a loft door and hoist
 export function merchantHouse() {
@@ -53,7 +53,7 @@ function shopEave(o) {
       { plinth: 8, wash, bays: o.ground },
       { jet: o.jet ?? 9, wash, bays: o.upper }], { wash });
     const x0 = r.tx0 - 12, x1 = r.tx1 + 12, yE = r.top + 1, rise = o.rise ?? 56;
-    roofEave(T, x0, x1, yE, yE - rise, { kind, cast: 7 });
+    roofEave(T, x0, x1, yE, yE - rise, { kind, cast: 7, hip: 22 });
     for (const [dx, lit] of o.dormers || []) dormer(T, cx + dx, yE - 6, 26, { kind, lit, wash, hF: 30 });
     for (const c of o.chim || []) chimney(T, cx + c.dx, yE - rise + 8, c.h ?? 44, { w: c.w ?? 17, pots: c.pots ?? 2 });
     if (o.awn) awning(T, r.bx0 + 4, r.bx1 - 4, yb - 112, yb - 93, { A: o.awn[0], B: o.awn[1] });

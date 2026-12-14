@@ -25,11 +25,11 @@ function flowerTub() { const w = 30, h = 36, img = new Img(w, h);
   return done(img); }
 function dx0(R) { return R[2]; }
 
-function marketScale() { const w = 42, h = 62, img = new Img(w, h);
+function marketScale() { const w = 42, h = 70, img = new Img(w, h);
   // a stall table at belt height with a shelf, and the balance on a pillar
   slab(img, 2, 36, 38, 4, WD, 4);
-  for (const x of [4, 34]) for (let y = 40; y < 62; y++) { img.px(x, y, WD[3]); img.px(x + 1, y, WD[5]); img.px(x + 2, y, WD[4]); img.px(x + 3, y, WD[2]); }
-  for (let x = 7; x < 34; x++) { img.px(x, 56, WD[3]); img.px(x, 57, WD[1]); }
+  for (const x of [4, 34]) for (let y = 40; y < 70; y++) { img.px(x, y, WD[3]); img.px(x + 1, y, WD[5]); img.px(x + 2, y, WD[4]); img.px(x + 3, y, WD[2]); }
+  for (let x = 7; x < 34; x++) { img.px(x, 62, WD[3]); img.px(x, 63, WD[1]); }
   // the balance: pillar, a beam, two chains and two pans
   for (let y = 12; y < 36; y++) { img.px(20, y, BZ[4]); img.px(21, y, BZ[6]); img.px(22, y, BZ[3]); } for (let x = 17; x < 26; x++) { img.px(x, 34, BZ[4]); img.px(x, 35, BZ[2]); }
   for (let x = 6; x < 37; x++) { img.px(x, 11, BZ[x > 22 ? 6 : 5]); img.px(x, 12, BZ[3]); } img.px(21, 9, BZ[6]); img.px(20, 10, BZ[5]); img.px(21, 10, BZ[6]); img.px(22, 10, BZ[4]);
@@ -86,19 +86,27 @@ function bellStand() { const w = 28, h = 46, img = new Img(w, h);
   return done(img); }
 
 function tiedGoat() { const w = 48, h = 36, img = new Img(w, h);
-  // body, belly, four legs, a neck up to the head with horns and a beard
-  for (let j = 0; j < 11; j++) for (let i = 0; i < 24; i++) { const u = (i - 12) / 12.5, v = (j - 5) / 6; if (u * u + v * v > 1) continue; img.px(14 + i, 10 + j, PL[j < 3 ? 6 : j < 7 ? 5 : 4 + (j > 9 ? -1 : 0)]); }
-  for (let j = 0; j < 9; j++) for (let x = 12; x < 20; x++) { const u = (x - 12) / 8; if (j < 4 + (x - 12) * 0.6 || x < 16 + 0) img.px(x + 0, 8 + j - Math.round((x - 12) * 0.8), PL[j < 3 ? 6 : 5]); }
-  for (const lx of [16, 19, 29, 33]) for (let y = 19; y < 33; y++) { img.px(lx, y, PL[(y > 28 ? 3 : 5)]); img.px(lx + 1, y, PL[y > 28 ? 2 : 4]); if (lx < 20 && lx > 15) { } } for (const lx of [16, 19, 29, 33]) { img.px(lx, 33, DP[2]); img.px(lx + 1, 33, DP[1]); img.px(lx, 32, DP[3]); }
-  // neck and head to the left, long face, a beard, curved horns, an eye
-  for (let j = 0; j < 10; j++) for (let x = 7; x < 15; x++) if (x - 7 < 8 && j + (x - 7) * -0.4 < 9) { if (j + Math.round((x - 7) * 0.3) < 10 && j > (x - 7) * -0.3 + 0) img.px(x, 4 + j - (x > 12 ? 2 : 0), PL[j < 3 ? 6 : 5]); }
-  for (let j = 0; j < 6; j++) for (let x = 3; x < 11; x++) if (x - 3 > j * 0.4 && x < 9 + (j < 2 ? 2 : 0)) img.px(x, 4 + j + 3, PL[j < 2 ? 6 : 5]);
-  for (let k = 0; k < 4; k++) { img.px(10 - k * 0 + 1, 3 + 0 - k, BK[4]); img.px(11, 4 - k, BK[3]); } img.px(12, 0, BK[4]); img.px(11, 1, BK[4]); img.px(10, 2, BK[3]); img.px(9, 3, BK[3]); img.px(9, 4, BK[4]);
-  img.px(6, 8, DP[1]); img.px(4, 10, DP[1]); img.px(5, 10, DP[1]); for (let y = 11; y < 15; y++) img.px(5, y, PL[4]); img.px(5, 14, PL[3]);
-  for (let x = 36; x < 39; x++) img.px(x, 13 - (x - 36), PL[5]);
-  // tether: a rope from the neck to a peg
-  for (let x = 4; x < 12; x++) img.px(x, 17 + Math.round((x - 4) * 0.6), WD[4]); for (let y = 24; y < 35; y++) { img.px(2, y, WD[4]); img.px(3, y, WD[2]); } img.px(2, 24, WD[5]);
-  for (let x = 2; x < 6; x++) img.px(x, 22 + 0, WD[3]);
+  // a goat side-on, facing left: short wedge head, beard, two short back-curved horns, barrel body, stub tail, split hooves, a rope to a post
+  const body = (x, y) => { const u = (x - 28) / 13, v = (y - 19) / 5.5; return u * u + v * v <= 1; };
+  for (let y = 12; y < 27; y++) for (let x = 14; x < 42; x++) if (body(x + 0.5, y + 0.5)) img.px(x, y, PL[5]);
+  img.poly([[15, 14], [12, 8], [14, 7], [20, 13], [21, 20], [15, 20]], PL[5]);
+  img.poly([[3, 10], [9, 6], [14, 7], [14, 12], [10, 14], [4, 13]], PL[5]);
+  for (const lx of [16, 19, 34, 37]) for (let y = 22; y < 32; y++) { img.px(lx, y, PL[y > 28 ? 3 : 4]); img.px(lx + 1, y, PL[y > 28 ? 2 : 3]); }
+  for (const lx of [16, 19, 34, 37]) { img.px(lx, 32, DP[1]); img.px(lx + 1, 32, DP[2]); img.px(lx, 33, DP[1]); img.px(lx + 1, 33, DP[1]); }
+  for (let y = 11; y < 28; y++) for (let x = 3; x < 43; x++) if (img.a(x, y)) { if (!img.a(x, y - 1)) img.px(x, y, PL[6]); else if (!img.a(x, y + 1) && y < 22) img.px(x, y, PL[4]); }
+  for (let x = 20; x < 38; x++) { if (img.a(x, 23)) img.px(x, 23, PL[3]); }
+  for (let y = 15; y < 22; y += 3) for (let x = 24; x < 38; x += 5) img.px(x, y, PL[4]);
+  // horns, ear, eye, nose, beard
+  for (const [x, y] of [[11, 6], [12, 4], [13, 3], [15, 2], [16, 2], [17, 3]]) { img.px(x, y, BK[4]); }
+  for (const [x, y] of [[12, 6], [13, 5], [14, 4], [16, 3]]) img.px(x, y, BK[2]);
+  for (const [x, y] of [[14, 8], [15, 9], [16, 9], [17, 9]]) img.px(x, y, PL[4]); img.px(15, 8, PL[2]);
+  img.px(8, 9, DP[0]); img.px(9, 9, DP[1]); img.px(3, 11, DP[1]); img.px(3, 12, DP[1]); img.px(4, 13, DP[2]);
+  for (const [x, y] of [[6, 14], [6, 15], [7, 15], [6, 16], [7, 17]]) img.px(x, y, PL[x > 6 ? 6 : 4]);
+  // tail
+  for (const [x, y] of [[41, 15], [42, 14], [43, 13], [43, 12]]) img.px(x, y, PL[5]);
+  // rope to a post
+  for (let k = 0; k < 8; k++) img.px(10 - Math.round(k * 0.6), 16 + k, WD[4]);
+  for (let y = 24; y < 36; y++) { img.px(2, y, WD[4]); img.px(3, y, WD[5]); img.px(4, y, WD[2]); } for (let x = 2; x < 5; x++) img.px(x, 24, WD[5]); img.px(5, 24, I[4]); img.px(5, 25, I[3]);
   return done(img); }
 
 function chickenCoop() { const w = 50, h = 38, img = new Img(w, h);

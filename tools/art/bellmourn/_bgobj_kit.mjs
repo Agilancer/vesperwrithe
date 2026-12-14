@@ -183,10 +183,11 @@ export function roofTone(k, x, y, yE, xr, bias = 0, sd = 2) {
 // the eave-front roof, seen straight on: tile courses from the eave (yE) to the ridge (yR), a ridge cap, gable-end verges
 export function roofEave(T, xa, xb, yE, yR, o = {}) {
   const k = o.kind || 'slate', K = typeof k === 'string' ? ROOF[k] : k, mid = (xa + xb) / 2, hw = (xb - xa) / 2;
-  for (let y = yR; y < yE; y++) for (let x = xa; x < xb; x++) { const bias = Math.round(((x - mid) / hw) * 0.7 * 2) / 2 + (o.tone ?? 0); T.px(x, y, roofTone(k, x, y, yE, xa, bias, o.seed ?? 2)); }
+  const hip = o.hip ?? 0, ins = (y) => Math.round((yE - y) / Math.max(1, yE - yR) * hip);
+  for (let y = yR; y < yE; y++) for (let x = xa + ins(y); x < xb - ins(y); x++) { const bias = Math.round(((x - mid) / hw) * 0.7 * 2) / 2 + (o.tone ?? 0); T.px(x, y, roofTone(k, x, y, yE, xa, bias, o.seed ?? 2)); }
   const rb = K.b + (o.tone ?? 0);
-  for (let x = xa; x < xb; x++) { T.px(x, yR, at(K.R, rb + 1.8)); T.px(x, yR + 1, at(K.R, rb + 0.9)); T.px(x, yR + 2, at(K.R, rb - 0.4)); T.px(x, yR + 3, at(K.R, rb - 1.5)); }
-  for (let y = yR; y < yE; y++) { for (let i = 0; i < 3; i++) { T.px(xa + i, y, at(K.R, rb + (i === 0 ? -1.4 : i === 1 ? -0.6 : 0))); T.px(xb - 1 - i, y, at(K.R, rb + (i === 0 ? 1.6 : 1.0))); } }
+  for (let x = xa + hip; x < xb - hip; x++) { T.px(x, yR, at(K.R, rb + 1.8)); T.px(x, yR + 1, at(K.R, rb + 0.9)); T.px(x, yR + 2, at(K.R, rb - 0.4)); T.px(x, yR + 3, at(K.R, rb - 1.5)); }
+  for (let y = yR; y < yE; y++) { const n = ins(y); for (let i = 0; i < 3; i++) { T.px(xa + n + i, y, at(K.R, rb + (i === 0 ? -1.4 : i === 1 ? -0.6 : 0))); T.px(xb - 1 - n - i, y, at(K.R, rb + (i === 0 ? 1.6 : 1.0))); } }
   // fascia board and the shadow it throws on the wall
   for (let x = xa; x < xb; x++) { T.px(x, yE, at(Wd, 3.2)); T.px(x, yE + 1, at(Wd, 2.2)); T.px(x, yE + 2, at(Wd, 1.0)); }
   shadow(T, xa + 3, yE + 3, xb - 2, yE + (o.cast ?? 6), 1.6, (c) => !!rampOf(c));

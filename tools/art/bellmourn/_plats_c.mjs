@@ -65,7 +65,7 @@ export function partC() {
   K.push(mk('bell_corbel_cornice', 'Cornice on bell-shaped corbels', 24, OL, (img, n, W, T) => {
     slab(img, n, [6, 5.4, 4.6, 5, 4.2, 3], HA, (x, y) => (x % 16 === 15 && y > 0 && y < 5 ? -1.4 : 0));
     for (let y = 6; y < 24; y++) for (let x = 0; x < W; x++) img.px(x, y, idx(HA, 1.6 - (y - 6) * 0.04));
-    T((x0) => { for (let j = 0; j < 16; j++) { const hw = j < 3 ? 2 : j < 9 ? 3 : 3 + Math.round((j - 8) * 0.55); for (let i = -hw; i < hw; i++) { const f = (i + hw) / (2 * hw); img.px(x0 + 8 + i, 6 + j, idx(HA, 4.2 + (f > 0.7 ? 1.2 : f < 0.2 ? -1.2 : 0) + (j > 13 ? -0.8 : 0))); } } for (let i = -6; i < 6; i++) img.px(x0 + 8 + i, 21, idx(HA, i > 2 ? 3.4 : 2.2)); });
+    T((x0) => { for (let j = 0; j < 16; j++) { const hw = j < 3 ? 2 : j < 9 ? 3 : Math.min(3 + Math.round((j - 8) * 0.55), j > 14 ? 6 : 7); for (let i = -hw; i < hw; i++) { const f = (i + hw) / (2 * hw); img.px(x0 + 8 + i, 6 + j, idx(HA, 4.2 + (f > 0.7 ? 1.2 : f < 0.2 ? -1.2 : 0) + (j > 13 ? -0.8 : 0))); } } for (let i = -5; i < 5; i++) img.px(x0 + 8 + i, 21, idx(HA, i > 2 ? 3.4 : 2.2)); });
   }));
   // 29. a belfry floor: thick oak boards, a joist under every tile, a ring-hatch in the middle of a long run and rope-worn grooves; the great beam below with iron bolt heads
   K.push(mk('belfry_floor', 'Belfry floor of thick boards on a great joist', 26, OL, (img, n, W, T) => {

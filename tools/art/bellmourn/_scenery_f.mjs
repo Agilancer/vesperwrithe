@@ -51,14 +51,19 @@ function besom() { const w = 16, h = 38, img = new Img(w, h);
   for (let x = 2; x < 15; x += 2) img.px(x, 37, WD[2]);
   return done(img); }
 
-function catSitting() { const w = 20, h = 24, img = new Img(w, h);
-  // side view: sitting, upright, tail curled round the front paws, ears up, grey tabby
-  for (let j = 0; j < 17; j++) { const t = j / 17, hw = j < 3 ? 0 : 2 + t * 5.5, x0 = Math.round(10 - hw), x1 = Math.round(10 + hw); for (let x = x0; x < x1; x++) { const st = (x + j) % 5 === 0 && j > 5; img.px(x + 1, 6 + j, WD[st ? 2 : (x > 10 ? 5 : x > 7 ? 4 : 3)]); } }
-  for (let j = 0; j < 8; j++) for (let x = 5; x < 15; x++) { const u = (x - 9.5) / 5.3, v = (j - 4) / 4.2; if (u * u + v * v > 1) continue; img.px(x, 1 + j, WD[j < 2 ? 5 : x > 10 ? 5 : 4]); }
-  for (const x of [5, 6, 13, 14]) { img.px(x, 1, WD[5]); } img.px(5, 0, WD[3]); img.px(6, 0, WD[5]); img.px(13, 0, WD[5]); img.px(14, 0, WD[3]);
-  img.px(8, 4, DP[1]); img.px(9, 4, DP[1]); img.px(12, 4, DP[1]); img.px(11, 4, DP[1]); img.px(10, 6, WD[2]); for (let x = 7; x < 13; x++) img.px(x, 8, WD[x % 2 ? 3 : 2]);
-  for (let x = 4; x < 11; x++) { img.px(x, 22, WD[x > 8 ? 5 : 3]); img.px(x, 23, WD[2]); } for (let x = 11; x < 18; x++) { img.px(x, 22, WD[4]); img.px(x, 23, WD[2]); }
-  for (let k = 0; k < 7; k++) { img.px(16 + Math.min(2, k >> 1), 22 - k * 0, WD[k % 2 ? 4 : 2]); } for (let k = 0; k < 8; k++) { img.px(17 + (k > 5 ? 0 : 0), 21 - k, WD[k % 3 ? 4 : 2]); }
+function catSitting() { const w = 22, h = 24, img = new Img(w, h);
+  // front-sitting ginger tabby: pear body, pale chest, round head, two pointed ears, striped brow, folded paws, tail curled round to the right
+  for (let j = 0; j < 15; j++) { const hw = 3.5 + j * 0.42; for (let x = Math.round(10 - hw); x < Math.round(10 + hw); x++) { const dx = x - 10; img.px(x, 8 + j, WD[dx > hw - 3 ? 5 : dx < -hw + 2 ? 3 : 4]); } }
+  for (let j = 1; j < 11; j++) for (let x = 8; x < 12; x++) if (!(j < 3 && (x === 8 || x === 11))) img.px(x, 9 + j, PL[j < 6 ? 6 : 5]);
+  for (let y = 12; y < 22; y += 3) { img.px(4 + (y - 12) / 6, y, WD[2]); img.px(5 + (y - 12) / 6, y, WD[2]); img.px(15 - (y - 12) / 6, y, WD[2]); }
+  for (let y = 1; y < 12; y++) for (let x = 3; x < 17; x++) { const u = (x + 0.5 - 10) / 6.5, v = (y + 0.5 - 6.5) / 5; if (u * u + v * v <= 1) img.px(x, y, WD[v < -0.4 ? 5 : u > 0.5 ? 5 : 4]); }
+  img.poly([[4, 6], [4, 0], [9, 2]], WD[4]); img.poly([[17, 6], [16, 0], [11, 2]], WD[5]);
+  img.px(5, 2, PL[4]); img.px(5, 3, PL[3]); img.px(15, 2, PL[4]); img.px(15, 3, PL[3]);
+  for (const [x, y] of [[8, 3], [10, 2], [12, 3], [10, 3]]) img.px(x, y, WD[2]);
+  for (const x of [7, 8]) { img.px(x, 6, DP[1]); img.px(x, 7, WD[2]); } for (const x of [12, 13]) { img.px(x, 6, DP[1]); img.px(x, 7, WD[2]); }
+  img.px(10, 8, PL[4]); img.px(9, 9, DP[3]); img.px(10, 9, DP[3]); img.px(11, 9, DP[3]);
+  for (const x of [7, 8, 9, 11, 12, 13]) { img.px(x, 22, PL[5]); img.px(x, 23, PL[3]); } img.px(10, 22, DP[3]);
+  for (const [x, y] of [[16, 22], [17, 22], [18, 21], [19, 19], [19, 17], [18, 15], [17, 14], [16, 15]]) { img.px(x, y, WD[4]); img.px(x, y + 1, WD[3]); } img.px(16, 14, WD[2]); img.px(17, 13, WD[2]);
   return done(img); }
 
 function flowerTrough() { const w = 42, h = 24, img = new Img(w, h);
