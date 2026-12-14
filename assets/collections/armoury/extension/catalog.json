@@ -1,0 +1,3522 @@
+{
+ "area": "armoury",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "heater-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "heater-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "heater-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "heater-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "heater-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "heater-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "heater-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "heater-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-dentil-l",
+    "m": "heater-dentil-m",
+    "c": "heater-dentil-c",
+    "a": "heater-dentil-a",
+    "r": "heater-dentil-r",
+    "s": "heater-dentil-s",
+    "l2": "heater-dentil-l2",
+    "r2": "heater-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-truss-l",
+    "m": "heater-truss-m",
+    "c": "heater-truss-c",
+    "a": "heater-truss-a",
+    "r": "heater-truss-r",
+    "s": "heater-truss-s",
+    "l2": "heater-truss-l2",
+    "r2": "heater-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-keystone-l",
+    "m": "heater-keystone-m",
+    "c": "heater-keystone-c",
+    "a": "heater-keystone-a",
+    "r": "heater-keystone-r",
+    "s": "heater-keystone-s",
+    "l2": "heater-keystone-l2",
+    "r2": "heater-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-slatted-l",
+    "m": "heater-slatted-m",
+    "c": "heater-slatted-c",
+    "a": "heater-slatted-a",
+    "r": "heater-slatted-r",
+    "s": "heater-slatted-s",
+    "l2": "heater-slatted-l2",
+    "r2": "heater-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-footbridge-l",
+    "m": "heater-footbridge-m",
+    "c": "heater-footbridge-c",
+    "a": "heater-footbridge-a",
+    "r": "heater-footbridge-r",
+    "s": "heater-footbridge-s",
+    "l2": "heater-footbridge-l2",
+    "r2": "heater-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-scallop-l",
+    "m": "heater-scallop-m",
+    "c": "heater-scallop-c",
+    "a": "heater-scallop-a",
+    "r": "heater-scallop-r",
+    "s": "heater-scallop-s",
+    "l2": "heater-scallop-l2",
+    "r2": "heater-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-staple-l",
+    "m": "heater-staple-m",
+    "c": "heater-staple-c",
+    "a": "heater-staple-a",
+    "r": "heater-staple-r",
+    "s": "heater-staple-s",
+    "l2": "heater-staple-l2",
+    "r2": "heater-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-architrave-l",
+    "m": "heater-architrave-m",
+    "c": "heater-architrave-c",
+    "a": "heater-architrave-a",
+    "r": "heater-architrave-r",
+    "s": "heater-architrave-s",
+    "l2": "heater-architrave-l2",
+    "r2": "heater-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-rail-l",
+    "m": "heater-rail-m",
+    "c": "heater-rail-c",
+    "a": "heater-rail-a",
+    "r": "heater-rail-r",
+    "s": "heater-rail-s",
+    "l2": "heater-rail-l2",
+    "r2": "heater-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-toothless-l",
+    "m": "heater-toothless-m",
+    "c": "heater-toothless-c",
+    "a": "heater-toothless-a",
+    "r": "heater-toothless-r",
+    "s": "heater-toothless-s",
+    "l2": "heater-toothless-l2",
+    "r2": "heater-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-corbel-l",
+    "m": "heater-corbel-m",
+    "c": "heater-corbel-c",
+    "a": "heater-corbel-a",
+    "r": "heater-corbel-r",
+    "s": "heater-corbel-s",
+    "l2": "heater-corbel-l2",
+    "r2": "heater-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "heater-vent-l",
+    "m": "heater-vent-m",
+    "c": "heater-vent-c",
+    "a": "heater-vent-a",
+    "r": "heater-vent-r",
+    "s": "heater-vent-s",
+    "l2": "heater-vent-l2",
+    "r2": "heater-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "heater-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-quarterfoil-l",
+    "m": "heater-quarterfoil-m",
+    "c": "heater-quarterfoil-c",
+    "a": "heater-quarterfoil-a",
+    "r": "heater-quarterfoil-r",
+    "s": "heater-quarterfoil-s",
+    "l2": "heater-quarterfoil-l2",
+    "r2": "heater-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "ledge",
+   "key": "heater-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-dovetail-l",
+    "m": "heater-dovetail-m",
+    "c": "heater-dovetail-c",
+    "a": "heater-dovetail-a",
+    "r": "heater-dovetail-r",
+    "s": "heater-dovetail-s",
+    "l2": "heater-dovetail-l2",
+    "r2": "heater-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "ledge",
+   "key": "heater-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-pendant-l",
+    "m": "heater-pendant-m",
+    "c": "heater-pendant-c",
+    "a": "heater-pendant-a",
+    "r": "heater-pendant-r",
+    "s": "heater-pendant-s",
+    "l2": "heater-pendant-l2",
+    "r2": "heater-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "ledge",
+   "key": "heater-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-coffer-l",
+    "m": "heater-coffer-m",
+    "c": "heater-coffer-c",
+    "a": "heater-coffer-a",
+    "r": "heater-coffer-r",
+    "s": "heater-coffer-s",
+    "l2": "heater-coffer-l2",
+    "r2": "heater-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "ledge",
+   "key": "heater-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-knot-l",
+    "m": "heater-knot-m",
+    "c": "heater-knot-c",
+    "a": "heater-knot-a",
+    "r": "heater-knot-r",
+    "s": "heater-knot-s",
+    "l2": "heater-knot-l2",
+    "r2": "heater-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "ledge",
+   "key": "heater-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-beam-l",
+    "m": "heater-beam-m",
+    "c": "heater-beam-c",
+    "a": "heater-beam-a",
+    "r": "heater-beam-r",
+    "s": "heater-beam-s",
+    "l2": "heater-beam-l2",
+    "r2": "heater-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "ledge",
+   "key": "heater-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-plinth-l",
+    "m": "heater-plinth-m",
+    "c": "heater-plinth-c",
+    "a": "heater-plinth-a",
+    "r": "heater-plinth-r",
+    "s": "heater-plinth-s",
+    "l2": "heater-plinth-l2",
+    "r2": "heater-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "ledge",
+   "key": "heater-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "heater-collar-l",
+    "m": "heater-collar-m",
+    "c": "heater-collar-c",
+    "a": "heater-collar-a",
+    "r": "heater-collar-r",
+    "s": "heater-collar-s",
+    "l2": "heater-collar-l2",
+    "r2": "heater-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "heater-link"
+  },
+  {
+   "group": "background",
+   "key": "heater-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 267,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "heater-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 252,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "heater-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 275,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "heater-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 256,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "heater-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 279,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "heater-pier",
+   "at": "floor",
+   "w": 120,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-swag",
+   "at": "floor",
+   "w": 105,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-steps",
+   "at": "floor",
+   "w": 99,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-sapling",
+   "at": "floor",
+   "w": 56,
+   "h": 82,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-rag",
+   "at": "ceiling",
+   "w": 46,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-rubble",
+   "at": "floor",
+   "w": 107,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-braces",
+   "at": "floor",
+   "w": 70,
+   "h": 97,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-forks",
+   "at": "floor",
+   "w": 97,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "heater-freight",
+   "at": "floor",
+   "w": 93,
+   "h": 47,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-1",
+   "at": "wall",
+   "w": 29,
+   "h": 39
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-2",
+   "at": "wall",
+   "w": 22,
+   "h": 57
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-3",
+   "at": "wall",
+   "w": 18,
+   "h": 68
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-4",
+   "at": "wall",
+   "w": 39,
+   "h": 66
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-5",
+   "at": "wall",
+   "w": 37,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-6",
+   "at": "wall",
+   "w": 40,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-7",
+   "at": "wall",
+   "w": 27,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-8",
+   "at": "wall",
+   "w": 40,
+   "h": 34
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-9",
+   "at": "wall",
+   "w": 21,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-10",
+   "at": "wall",
+   "w": 26,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-11",
+   "at": "wall",
+   "w": 31,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-12",
+   "at": "wall",
+   "w": 31,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-13",
+   "at": "wall",
+   "w": 44,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-14",
+   "at": "wall",
+   "w": 42,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-15",
+   "at": "wall",
+   "w": 35,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-16",
+   "at": "wall",
+   "w": 44,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-17",
+   "at": "wall",
+   "w": 35,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-18",
+   "at": "wall",
+   "w": 31,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-19",
+   "at": "wall",
+   "w": 37,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-20",
+   "at": "wall",
+   "w": 46,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-21",
+   "at": "wall",
+   "w": 15,
+   "h": 16
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-22",
+   "at": "wall",
+   "w": 20,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "heater-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "heater-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "heater-column-1",
+   "at": "floor",
+   "w": 48,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "heater-column-2",
+   "at": "floor",
+   "w": 46,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "heater-column-3",
+   "at": "floor",
+   "w": 44,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "heater-column-4",
+   "at": "floor",
+   "w": 44,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "heater-column-5",
+   "at": "floor",
+   "w": 42,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "heater-column-6",
+   "at": "floor",
+   "w": 40,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "heater-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "heater-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "heater-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 63
+  },
+  {
+   "group": "light",
+   "key": "heater-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "heater-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "heater-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "heater-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "heater-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-ridge-near": {
+    "x": 0,
+    "y": 280,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-colonnade-near": {
+    "x": 513,
+    "y": 280,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-upperworks-near": {
+    "x": 1026,
+    "y": 280,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-spans-near": {
+    "x": 0,
+    "y": 505,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-clerestory-near": {
+    "x": 513,
+    "y": 505,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rampart-near": {
+    "x": 1026,
+    "y": 505,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-orchard-near": {
+    "x": 0,
+    "y": 730,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-overhang-near": {
+    "x": 513,
+    "y": 730,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-procession-near": {
+    "x": 1026,
+    "y": 730,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-skyline-ruin-near": {
+    "x": 0,
+    "y": 955,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-basket-bond": {
+    "x": 763,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-broken-course": {
+    "x": 892,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-check-inlay": {
+    "x": 1021,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarry-split": {
+    "x": 1150,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-tongue-groove": {
+    "x": 1279,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-hooked-slate": {
+    "x": 1408,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-fan-brick": {
+    "x": 1537,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-square-coffer": {
+    "x": 1666,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-fishbone": {
+    "x": 1795,
+    "y": 955,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rib-vault": {
+    "x": 0,
+    "y": 1180,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-tesserae": {
+    "x": 129,
+    "y": 1180,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-boss-plate": {
+    "x": 258,
+    "y": 1180,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rope-lath": {
+    "x": 387,
+    "y": 1180,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-fluted-facing": {
+    "x": 516,
+    "y": 1180,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-chip-bed": {
+    "x": 645,
+    "y": 1180,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-seal-course": {
+    "x": 774,
+    "y": 1180,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-link": {
+    "x": 97,
+    "y": 1382,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-l": {
+    "x": 666,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-m": {
+    "x": 683,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-c": {
+    "x": 700,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-a": {
+    "x": 717,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-r": {
+    "x": 734,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-s": {
+    "x": 751,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-l2": {
+    "x": 768,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dentil-r2": {
+    "x": 785,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-l": {
+    "x": 802,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-m": {
+    "x": 819,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-c": {
+    "x": 836,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-a": {
+    "x": 853,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-r": {
+    "x": 870,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-s": {
+    "x": 887,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-l2": {
+    "x": 904,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-truss-r2": {
+    "x": 921,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-l": {
+    "x": 938,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-m": {
+    "x": 955,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-c": {
+    "x": 972,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-a": {
+    "x": 989,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-r": {
+    "x": 1006,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-s": {
+    "x": 1023,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-l2": {
+    "x": 1040,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-keystone-r2": {
+    "x": 1057,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-l": {
+    "x": 1074,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-m": {
+    "x": 1091,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-c": {
+    "x": 1108,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-a": {
+    "x": 1125,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-r": {
+    "x": 1142,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-s": {
+    "x": 1159,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-l2": {
+    "x": 1176,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-slatted-r2": {
+    "x": 1193,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-l": {
+    "x": 1210,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-m": {
+    "x": 1227,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-c": {
+    "x": 1244,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-a": {
+    "x": 1261,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-r": {
+    "x": 1278,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-s": {
+    "x": 1295,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-l2": {
+    "x": 1312,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-footbridge-r2": {
+    "x": 1329,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-l": {
+    "x": 1346,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-m": {
+    "x": 1363,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-c": {
+    "x": 1380,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-a": {
+    "x": 1397,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-r": {
+    "x": 1414,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-s": {
+    "x": 1431,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-l2": {
+    "x": 1448,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-scallop-r2": {
+    "x": 1465,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-l": {
+    "x": 1482,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-m": {
+    "x": 1499,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-c": {
+    "x": 1516,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-a": {
+    "x": 1533,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-r": {
+    "x": 1550,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-s": {
+    "x": 1567,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-l2": {
+    "x": 1584,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-staple-r2": {
+    "x": 1601,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-l": {
+    "x": 1618,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-m": {
+    "x": 1635,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-c": {
+    "x": 1652,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-a": {
+    "x": 1669,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-r": {
+    "x": 1686,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-s": {
+    "x": 1703,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-l2": {
+    "x": 1720,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-architrave-r2": {
+    "x": 1737,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-l": {
+    "x": 1754,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-m": {
+    "x": 1771,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-c": {
+    "x": 1788,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-a": {
+    "x": 1805,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-r": {
+    "x": 1822,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-s": {
+    "x": 1839,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-l2": {
+    "x": 1856,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-rail-r2": {
+    "x": 1873,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-l": {
+    "x": 1890,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-m": {
+    "x": 1907,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-c": {
+    "x": 1924,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-a": {
+    "x": 1941,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-r": {
+    "x": 1958,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-s": {
+    "x": 1975,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-l2": {
+    "x": 1992,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-toothless-r2": {
+    "x": 2009,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-l": {
+    "x": 2026,
+    "y": 1309,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-m": {
+    "x": 0,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-c": {
+    "x": 17,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-a": {
+    "x": 34,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-r": {
+    "x": 51,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-s": {
+    "x": 68,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-l2": {
+    "x": 85,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-corbel-r2": {
+    "x": 102,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-l": {
+    "x": 119,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-m": {
+    "x": 136,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-c": {
+    "x": 153,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-a": {
+    "x": 170,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-r": {
+    "x": 187,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-s": {
+    "x": 204,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-l2": {
+    "x": 221,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-vent-r2": {
+    "x": 238,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-l": {
+    "x": 255,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-m": {
+    "x": 272,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-c": {
+    "x": 289,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-a": {
+    "x": 306,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-r": {
+    "x": 323,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-s": {
+    "x": 340,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-l2": {
+    "x": 357,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-quarterfoil-r2": {
+    "x": 374,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-l": {
+    "x": 391,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-m": {
+    "x": 408,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-c": {
+    "x": 425,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-a": {
+    "x": 442,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-r": {
+    "x": 459,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-s": {
+    "x": 476,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-l2": {
+    "x": 493,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-dovetail-r2": {
+    "x": 510,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-l": {
+    "x": 527,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-m": {
+    "x": 544,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-c": {
+    "x": 561,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-a": {
+    "x": 578,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-r": {
+    "x": 595,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-s": {
+    "x": 612,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-l2": {
+    "x": 629,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-pendant-r2": {
+    "x": 646,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-l": {
+    "x": 663,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-m": {
+    "x": 680,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-c": {
+    "x": 697,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-a": {
+    "x": 714,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-r": {
+    "x": 731,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-s": {
+    "x": 748,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-l2": {
+    "x": 765,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-coffer-r2": {
+    "x": 782,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-l": {
+    "x": 799,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-m": {
+    "x": 816,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-c": {
+    "x": 833,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-a": {
+    "x": 850,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-r": {
+    "x": 867,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-s": {
+    "x": 884,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-l2": {
+    "x": 901,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-knot-r2": {
+    "x": 918,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-l": {
+    "x": 935,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-m": {
+    "x": 952,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-c": {
+    "x": 969,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-a": {
+    "x": 986,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-r": {
+    "x": 1003,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-s": {
+    "x": 1020,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-l2": {
+    "x": 1037,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-beam-r2": {
+    "x": 1054,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-l": {
+    "x": 1071,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-m": {
+    "x": 1088,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-c": {
+    "x": 1105,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-a": {
+    "x": 1122,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-r": {
+    "x": 1139,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-s": {
+    "x": 1156,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-l2": {
+    "x": 1173,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-plinth-r2": {
+    "x": 1190,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-l": {
+    "x": 1207,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-m": {
+    "x": 1224,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-c": {
+    "x": 1241,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-a": {
+    "x": 1258,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-r": {
+    "x": 1275,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-s": {
+    "x": 1292,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-l2": {
+    "x": 1309,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-collar-r2": {
+    "x": 1326,
+    "y": 1357,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "heater-belfry": {
+    "x": 594,
+    "y": 0,
+    "w": 218,
+    "h": 267,
+    "ox": 109,
+    "oy": 267
+   },
+   "heater-stepped-bays": {
+    "x": 1086,
+    "y": 0,
+    "w": 304,
+    "h": 252,
+    "ox": 152,
+    "oy": 252
+   },
+   "heater-triple-court": {
+    "x": 255,
+    "y": 0,
+    "w": 338,
+    "h": 275,
+    "ox": 169,
+    "oy": 275
+   },
+   "heater-service-gallery": {
+    "x": 813,
+    "y": 0,
+    "w": 272,
+    "h": 256,
+    "ox": 136,
+    "oy": 256
+   },
+   "heater-high-seal": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 279,
+    "ox": 127,
+    "oy": 279
+   },
+   "heater-pier": {
+    "x": 597,
+    "y": 955,
+    "w": 120,
+    "h": 144,
+    "ox": 60,
+    "oy": 144
+   },
+   "heater-swag": {
+    "x": 1889,
+    "y": 1180,
+    "w": 105,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "heater-steps": {
+    "x": 94,
+    "y": 1309,
+    "w": 99,
+    "h": 43,
+    "ox": 49,
+    "oy": 43
+   },
+   "heater-sapling": {
+    "x": 1327,
+    "y": 1180,
+    "w": 56,
+    "h": 82,
+    "ox": 28,
+    "oy": 82
+   },
+   "heater-drops": {
+    "x": 1164,
+    "y": 1180,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "heater-rag": {
+    "x": 1403,
+    "y": 1180,
+    "w": 46,
+    "h": 66,
+    "ox": 23,
+    "oy": 0
+   },
+   "heater-rubble": {
+    "x": 296,
+    "y": 1309,
+    "w": 107,
+    "h": 28,
+    "ox": 53,
+    "oy": 28
+   },
+   "heater-braces": {
+    "x": 995,
+    "y": 1180,
+    "w": 70,
+    "h": 97,
+    "ox": 35,
+    "oy": 97
+   },
+   "heater-forks": {
+    "x": 1066,
+    "y": 1180,
+    "w": 97,
+    "h": 96,
+    "ox": 48,
+    "oy": 96
+   },
+   "heater-freight": {
+    "x": 0,
+    "y": 1309,
+    "w": 93,
+    "h": 47,
+    "ox": 46,
+    "oy": 47
+   },
+   "heater-decal-1": {
+    "x": 194,
+    "y": 1309,
+    "w": 29,
+    "h": 39,
+    "ox": 14,
+    "oy": 19
+   },
+   "heater-decal-2": {
+    "x": 1866,
+    "y": 1180,
+    "w": 22,
+    "h": 57,
+    "ox": 11,
+    "oy": 28
+   },
+   "heater-decal-3": {
+    "x": 1384,
+    "y": 1180,
+    "w": 18,
+    "h": 68,
+    "ox": 9,
+    "oy": 34
+   },
+   "heater-decal-4": {
+    "x": 1450,
+    "y": 1180,
+    "w": 39,
+    "h": 66,
+    "ox": 19,
+    "oy": 33
+   },
+   "heater-decal-5": {
+    "x": 102,
+    "y": 1382,
+    "w": 37,
+    "h": 16,
+    "ox": 18,
+    "oy": 8
+   },
+   "heater-decal-6": {
+    "x": 1406,
+    "y": 1357,
+    "w": 40,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "heater-decal-7": {
+    "x": 553,
+    "y": 1309,
+    "w": 27,
+    "h": 25,
+    "ox": 13,
+    "oy": 12
+   },
+   "heater-decal-8": {
+    "x": 224,
+    "y": 1309,
+    "w": 40,
+    "h": 34,
+    "ox": 20,
+    "oy": 17
+   },
+   "heater-decal-9": {
+    "x": 1775,
+    "y": 1357,
+    "w": 21,
+    "h": 17,
+    "ox": 10,
+    "oy": 8
+   },
+   "heater-decal-10": {
+    "x": 1343,
+    "y": 1357,
+    "w": 26,
+    "h": 24,
+    "ox": 13,
+    "oy": 12
+   },
+   "heater-decal-11": {
+    "x": 1797,
+    "y": 1357,
+    "w": 31,
+    "h": 17,
+    "ox": 15,
+    "oy": 8
+   },
+   "heater-decal-12": {
+    "x": 476,
+    "y": 1309,
+    "w": 31,
+    "h": 26,
+    "ox": 15,
+    "oy": 13
+   },
+   "heater-decal-13": {
+    "x": 1447,
+    "y": 1357,
+    "w": 44,
+    "h": 22,
+    "ox": 22,
+    "oy": 11
+   },
+   "heater-decal-14": {
+    "x": 433,
+    "y": 1309,
+    "w": 42,
+    "h": 27,
+    "ox": 21,
+    "oy": 13
+   },
+   "heater-decal-15": {
+    "x": 1370,
+    "y": 1357,
+    "w": 35,
+    "h": 24,
+    "ox": 17,
+    "oy": 12
+   },
+   "heater-decal-16": {
+    "x": 508,
+    "y": 1309,
+    "w": 44,
+    "h": 26,
+    "ox": 22,
+    "oy": 13
+   },
+   "heater-decal-17": {
+    "x": 1524,
+    "y": 1357,
+    "w": 35,
+    "h": 21,
+    "ox": 17,
+    "oy": 10
+   },
+   "heater-decal-18": {
+    "x": 1492,
+    "y": 1357,
+    "w": 31,
+    "h": 22,
+    "ox": 15,
+    "oy": 11
+   },
+   "heater-decal-19": {
+    "x": 581,
+    "y": 1309,
+    "w": 37,
+    "h": 25,
+    "ox": 18,
+    "oy": 12
+   },
+   "heater-decal-20": {
+    "x": 619,
+    "y": 1309,
+    "w": 46,
+    "h": 25,
+    "ox": 23,
+    "oy": 12
+   },
+   "heater-decal-21": {
+    "x": 140,
+    "y": 1382,
+    "w": 15,
+    "h": 16,
+    "ox": 7,
+    "oy": 8
+   },
+   "heater-decal-22": {
+    "x": 1657,
+    "y": 1357,
+    "w": 20,
+    "h": 18,
+    "ox": 10,
+    "oy": 9
+   },
+   "heater-decal-23": {
+    "x": 404,
+    "y": 1309,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "heater-decal-24": {
+    "x": 265,
+    "y": 1309,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "heater-trim-1": {
+    "x": 738,
+    "y": 1382,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "heater-trim-2": {
+    "x": 641,
+    "y": 1382,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "heater-trim-3": {
+    "x": 350,
+    "y": 1382,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "heater-trim-4": {
+    "x": 1829,
+    "y": 1357,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "heater-trim-5": {
+    "x": 447,
+    "y": 1382,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "heater-trim-6": {
+    "x": 156,
+    "y": 1382,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "heater-trim-7": {
+    "x": 1926,
+    "y": 1357,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "heater-trim-8": {
+    "x": 1678,
+    "y": 1357,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "heater-trim-9": {
+    "x": 544,
+    "y": 1382,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "heater-trim-10": {
+    "x": 253,
+    "y": 1382,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "heater-trim-11": {
+    "x": 0,
+    "y": 1382,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "heater-trim-12": {
+    "x": 1560,
+    "y": 1357,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "heater-column-1": {
+    "x": 1278,
+    "y": 1180,
+    "w": 48,
+    "h": 86,
+    "ox": 24,
+    "oy": 86
+   },
+   "heater-column-2": {
+    "x": 948,
+    "y": 1180,
+    "w": 46,
+    "h": 101,
+    "ox": 23,
+    "oy": 101
+   },
+   "heater-column-3": {
+    "x": 903,
+    "y": 1180,
+    "w": 44,
+    "h": 116,
+    "ox": 22,
+    "oy": 116
+   },
+   "heater-column-4": {
+    "x": 718,
+    "y": 955,
+    "w": 44,
+    "h": 131,
+    "ox": 22,
+    "oy": 131
+   },
+   "heater-column-5": {
+    "x": 554,
+    "y": 955,
+    "w": 42,
+    "h": 146,
+    "ox": 21,
+    "oy": 146
+   },
+   "heater-column-6": {
+    "x": 513,
+    "y": 955,
+    "w": 40,
+    "h": 161,
+    "ox": 20,
+    "oy": 161
+   },
+   "heater-light-1": {
+    "x": 1490,
+    "y": 1180,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 32
+   },
+   "heater-light-2": {
+    "x": 1548,
+    "y": 1180,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "heater-light-3": {
+    "x": 1735,
+    "y": 1180,
+    "w": 58,
+    "h": 63,
+    "ox": 29,
+    "oy": 31
+   },
+   "heater-light-4": {
+    "x": 1605,
+    "y": 1180,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "heater-light-5": {
+    "x": 1794,
+    "y": 1180,
+    "w": 71,
+    "h": 61,
+    "ox": 35,
+    "oy": 30
+   },
+   "heater-light-6": {
+    "x": 1663,
+    "y": 1180,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
