@@ -5,6 +5,10 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Gallowswood enemy art · 14 December 2026
+
+[Enemy art handoff for Claude Fable and Opus](ENEMY_ART_HANDOFF.md) records the 20 kind IDs in route order, the eight excluded studies, painter locations, critique history and a reproducible regression command. The new drawings use existing pose tracks and combat events. Review a family at its packed origin after polish. Check the shared boss painter before committing. Both critics approved on pass three. The comparison reel uses baked clips, with live room testing still outstanding.
+
 ### 0.A The level rebuild, area by area (14 December 2026): engine in, the Marble Cloister done
 
 The owner's order: the areas were "a couple of platforms and a ladder of staggered ledges"; rebuild each area that has a

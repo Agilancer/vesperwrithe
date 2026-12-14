@@ -7,6 +7,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **Art is baked, never hand-edited.** Change the painters in `tools/art/` and run `node tools/bake.mjs`;
   commit the regenerated `assets/`. Follow `docs/ART_BIBLE.md` (master ramps only, one light, no rotated or
   scaled bitmaps, no single-pixel noise).
+- For enemy art read [the Gallowswood handoff](docs/ENEMY_ART_HANDOFF.md) before editing a shared painter.
+  Compare the baked atlases with `node tools/check_enemy_art.mjs <base-revision> <kind> ...` before review.
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.

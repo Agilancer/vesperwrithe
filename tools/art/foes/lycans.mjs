@@ -143,7 +143,36 @@ const PUP_BASE = { ...BASE, hip: [-6, 27], lean: 54, curl: 26, nk: 64, jaw: 0, h
 const PUP = kind('wh', BE.wolf, { z: 0.66, bi: 4, heads: WHELP, hackle: 0.5, lw: 0.8, aw: 0.8, waist: 8, neckW: 11, tailK: 0.9, wide: 0.86,
   L: { ...LEN, lumbar: 11, chest: 13, ua: 17, fa: 17, th: 13, sh: 16, mt: 10, neck: 6 } });
 const draw = (K) => (k, p) => wolfman(k, K, p);
-const GREY = kind('ly', BE.wolf, { z: 1.09 });
+// A slate saddle, lit throat and split silver eyebrow. Ear anchors still follow the shared rig.
+const mantle=[BE.crow[0],BE.wolf[1],BE.crow[3],BE.crow[4],BE.crow[5],BE.feather[5],BE.wolf[6]];
+const mask=[
+ '......ssmmllLLL',
+ '....asssmmlllLLH',
+ '..aasssmmsssmmllL',
+ '.assmlllmmmooommll',
+ 'assmlllmllLLHLoosmlL',
+ '.asmllmsllmooygkolllHHnn',
+ 'assmmsslLLLmsookmlLHHHnn',
+ 'aasssmlHHHHLLLHHHHHHHln',
+ '.assmlllmlHHHHllmmmsso',
+ '..assmmsmllloTTokkoTTo'];
+const muzzle={
+ shut:[...mask,'...asmmslllsokkooksso','..asmmsmlmmmlLLHHHlmo','..assmsssammmlllmma','...aasaa...asssa'],
+ open:[...mask,'...asmmsllmoqTokkkkTo','..assmsmlmoqkkkkkkko','..aasmmmoqppppqqko','...aasssoqppppppTTTo','.....aasmllLLHHHHlmo','.......aassmmllmma']
+};
+const tipped=(rows,s)=>{
+ const out=Array.from({length:rows.length+9},()=>Array(26).fill('.'));
+ rows.forEach((r,y)=>[...r].forEach((c,x)=>{out[y+4+Math.round((x-11)*s)][x]=c;}));
+ return out.map(r=>r.join(''));
+};
+const muzzleAt=s=>({pivot:[6,13-Math.round(s*5)],earN:[6,5-Math.round(s*5)],earF:[11,5],shut:tipped(muzzle.shut,s),open:tipped(muzzle.open,s)});
+const howl=[
+ '..............nnn','.............LHnn','............lHHlo','...........lHHHo...T','..........mlHHo...Tl','.........mmLHo...oHl',
+ '........smLHo...oHl','.......smLHo...oHl','......smLHo...oHl','.....smlLTo..oHHl','....smmlooqqoHHl',
+ '...smmllooqplHl','..assmoygoplHl','..assmmooqlHl','aassmmllLLHl','..assmllHHl','..assmmllHl','..aassmmll','...asssmml','....aassm'];
+const GREY = kind('ly', mantle, { z:1.09, MN:mantle, mi:3, BL:BE.wolf, bi:4, aw:1.04, neckW:14,
+ heads:{level:muzzleAt(0),up:muzzleAt(-.28),down:muzzleAt(.24),howl:{pivot:[8,18],earN:[3,15],earF:[4,12],neck:.78,shut:howl,open:howl}},
+ head:{eye:BE.ember[3],glint:BE.ember[5],lift:0} });
 // near black, not navy: the hound's neutral darks for his body over the crow's black, the crow's blue left only as a
 // thin cold rim where the moon catches him
 const NIGHT = [BE.crow[0], BE.hound[0], BE.hound[1], BE.hound[2], BE.hound[3], BE.crow[4]];

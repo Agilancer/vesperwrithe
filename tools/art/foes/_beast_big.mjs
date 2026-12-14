@@ -13,27 +13,27 @@ const headPal = (R, eye, more = {}) => (p) => { const shut = (p.eye ?? 1) <= 0.5
 // A wedge: a third of it is head, the shoulders stand a hand higher than the rump under a crest of bristle, the legs
 // are short and end in cloven hooves, and two tusks hook up out of the lower jaw.
 const BOAR_SHUT = pad([
-  '', '',
-  '.....44555',
-  '...445555555',
-  '..4455555555555',
-  '..445555500555555...T',
-  '.3445555eE4555555555TT',
-  '.344555544455555555TTppp',
-  '.3344555444444555TTtppqp',
-  '.3344554444444444TT4pppp',
-  '.2334454433kkkkkTTtkkpp',
-  '.2334444333333TTt33',
-  '..23344433322222222',
-  '..223344433222',
-  '...222333322',
-  '....22.222',
-], 24);
-const BOAR_EARS = { up: { at: [3, 0], g: ['..3', '.34', '.345', '3445', '34455'] }, back: { at: [0, 2], g: ['33', '.344', '..3445'] } };
-const boarHead = headSet({ shut: BOAR_SHUT, jaws: { hinge: [10, 10], slope: 0.22, wide: 0.34, ut: [12, 14], lt: [13], tongue: [12, 16] }, ears: BOAR_EARS, pivot: [4, 8], max: 0.7, pal: headPal(PACK.boar, [P.ember[3], P.ember[5]], { p: P.pink[2], q: P.pink[0], T: TOOTH, t: TOOTH2 }) });
+ '.....3......2',
+ '....34.....23',
+ '...3244..2233',
+ '...2123444543',
+ '..232234555554.......t',
+ '.1234432233445..T....t',
+ '12332110eE01234kT...Tt',
+ '123443211123334kTt..Tt',
+ '12234333444334TkTtpppTpp',
+ '.1232233345434TkTTtpqpqp',
+ '..1222333445321kTTtppppp',
+ '...11223332111kTTt21111',
+ '....11223332kTTTt2322',
+ '......112233ttt3321',
+ '.........112211'
+],24);
+const boarHead=headSet({shut:BOAR_SHUT, jaws:{hinge:[11,11],slope:.18,wide:.26,ut:[13],lt:[14],tongue:[13,17]},pivot:[5,8],max:.6,
+ pal:headPal(P.boar,[P.ember[3],P.ember[5]],{p:P.pink[3],q:P.pink[0],T:TOOTH,t:TOOTH2})});
 export const boar = {
-  size: [170, 110, 84, 92], R: PACK.boar, tone: 3, crestR: P.wolf, crestTone: 5, hoof: P.claw, furW: 5, furA: 0.05, len: 26, rest: [13, -16],
-  prof: [[-0.15, 3, 4], [0, 6, 7.5], [0.3, 7, 8.5], [0.6, 9, 10.5], [0.88, 11.5, 12], [1, 12, 12], [1.12, 10, 9.5]],
+  size: [170, 110, 84, 92], R: P.boar, tone: 3, crestR: P.wolf, crestTone: 5, hoof: P.claw, furW: 5, furA: 0.05, len: 26, rest: [13, -16],
+  prof: [[-0.15, 3, 4], [0, 6, 7.5], [0.3, 7, 8.5], [0.6, 9, 10.5], [0.88, 13, 12], [1, 14, 12], [1.12, 10, 9.5]],
   fore: { root: [0, 4], blade: [-4, -8], l: [7.5, 9, 4], past: [6, -90], w: [6, 11, 7.5, 5, 3.6, 3.4], paw: [5, 3.4], far: [3, -1] },
   hind: { root: [0, 0], blade: [0, -3], l: [8.5, 9, 6.5], past: [12, -45], w: [6, 12.5, 10, 6.5, 4.6, 3.4, 3.2], paw: [5, 3.4], far: [3, -1], hock: 1 },
   neck: { root: [2, 0], len: 5, w: [22, 21, 19, 17] },
@@ -43,6 +43,7 @@ export const boar = {
   locks: [['top', 0.1, 2.6, 1.4, 50, -2], ['top', 0.26, 3.2, 1.4, 46, -1], ['top', 0.42, 3.8, 1.5, 42, -2], ['top', 0.58, 4.6, 1.6, 38, -1], ['top', 0.72, 5.4, 1.6, 34, -2], ['top', 0.86, 6, 1.7, 30, -1], ['top', 1, 6.4, 1.7, 26, -2], ['top', 1.12, 5.6, 1.6, 24, -1], ['nt', 0.5, 4.6, 1.5, 22, -2], ['nt', 1, 3.6, 1.4, 20, -1],
     ['bot', 0.9, 3, 1.6, 50, -2], ['bot', 0.66, 2.6, 1.5, 56, -2], ['nb', 0.7, 3.4, 1.6, 40, -2]],
   head: boarHead,
+  mark:(t,s)=>s<-.42?-1:t>.68&&t<.92&&s>-.1?1:0,
   extra: (F, J, p, K) => { if (p.dust) F.part((L, T) => { for (let i = 0; i < 3; i++) { const q = T([J.fn.pad[0] - 6 - i * 5 * p.dust, -2 - i * 2.4 * p.dust]); ball(L, q, 3.4 - i * 0.6, 2.6 - i * 0.4, ENV.earth, { bias: 0.35, plain: true }); } }); },
   base: { hip: [-13, -20.5], sp: 5, arch: 0, nk: -10, hd: -14, jaw: 0, ear: 0, eye: 1, tl: 0, sw: 0, br: 0, fluff: 0, fn: [13, 0, 0], ff: [10, 0, 0], bn: [-16, 0, 0], bf: [-12, 0, 0] },
 };
