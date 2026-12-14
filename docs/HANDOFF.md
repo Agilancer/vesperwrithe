@@ -77,7 +77,17 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   floor is loud (keep it for the Nave and the boss, or calm it); the top of the Abbess's arena and of her crypt is bare;
   tomb bays and the gargoyle parapet repeat; the vice turret is one stamp in ten rooms; the relic wants a plinth; the
   Leads' two ridges are twins. Winding sheet, cultist, chorister and portrait were redrawn to the critics' notes.
-* **Next, in order:** Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
+* **The Long Library** (`src/areas/stacks.js`, 14 December): 17 rooms by hand, the rest re-skinned. Its masonry is
+  shelved spines (he stands on bookcases); upper floors are iron gallery decks; every stair-well is an open iron cage
+  (`spiral()`: rods drawn with `K.pole(x, y0, y1, tones)`), the Iron Spiral hub one cage two storeys tall. Set pieces:
+  the Catalogue Hall, the Great Reading Room (staggered hung lamp beams; vigil), the Index (ambush), the Celestial Stacks
+  (the orrery's arms and rings; the Reading Glass's wardens), the Iron Tiers (four decks, four ways up), the Long Stacks
+  (night-lamp ward). A font stands on the Catalogue Hall's west gallery and another in the Archivist's Stair; his arena
+  has two hung shelves at two heights. Both critics APPROVED in round 2. Left for later: three portrait faces repeat;
+  hung ledges in the Iron Tiers, the boss hall and the orrery's arms want visible brackets or arms; the hub's winders
+  still read as rungs (curve the treads); the seal vestibule is two screens for one seal; rooms 20 and 25 share a
+  skeleton. Chair, phantom scribe, lamplighter and folio were redrawn (viewed as first frames only).
+* **Next, in order:** Lab, Aqueduct, Armoury, Oubliette, Keep.
 
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches

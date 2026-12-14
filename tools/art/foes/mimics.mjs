@@ -46,14 +46,15 @@ function chest(p) {
 // a book flying on its covers: spine below, covers spread in a V, pages fanned between, a bookmark trailing.
 // p.wa (degrees each cover stands off the upright: small = shut), p.R (cover ramp), p.loose (death: pages scattering)
 function folio(p) {
-  const F = new Frame(52, 48, 26, 40), T = (q) => F.P(q), sp = [0, -8], wa = p.wa ?? 50, R = p.R || FD.bookB, D = [-4, -6], L0 = 13;
+  const F = new Frame(52, 48, 26, 40), T = (q) => F.P(q), sp = [0, -9], wa = p.wa ?? 50, R = p.R || FD.bookB, D = [-5, -7], L0 = 16;
   const cover = (L, sgn, far) => { const u = rot([0, -1], sgn * wa), a = T(sp), b = T(add(sp, u, L0)); const pts = [a, b, add(b, D), add(a, D)]; L.poly(pts, (x, y) => R[far ? 1 : (x + y) % 9 === 0 ? 2 : 3]); L.line(rnd(b[0]), rnd(b[1]), rnd(b[0] + D[0]), rnd(b[1] + D[1]), GO[far ? 2 : 4]); };
-  F.part((L) => { const a = T(add(sp, [1, 1])); ribbon(L, [a, add(a, [-3, 4 + (p.wv || 0)]), add(a, [-6, 7 - (p.wv || 0)])], [1.6, 1.6, 1.2], () => GZ[2]); });   // the bookmark
+  F.part((L) => { const a = T(add(sp, [1, 1])); ribbon(L, [a, add(a, [-3, 5 + (p.wv || 0)]), add(a, [-7, 8 - (p.wv || 0)])], [2, 2, 1.4], () => GZ[2]); });   // the bookmark
   F.part((L) => cover(L, -1, true), { sep: INK });
-  F.part((L) => { for (let i = 1; i <= 4; i++) { const a = -wa + (i / 5) * wa * 2, u = rot([0, -1], a), s0 = T(add(sp, [1, 0])), b = T(add(add(sp, [1, 0]), u, L0 - 1.5)); L.poly([s0, b, add(b, [-3.4, -5]), add(s0, [-3.4, -5])], () => PA[i & 1 ? 4 : 3]); } }, { sep: PA[1] });
+  // the page fan: five leaves, white paper against the dark covers, a shadow line between each
+  F.part((L) => { for (let i = 1; i <= 5; i++) { const a = -wa + (i / 6) * wa * 2, u = rot([0, -1], a), s0 = T(add(sp, [1, 0])), b = T(add(add(sp, [1, 0]), u, L0 - 1)); L.poly([s0, b, add(b, [-4.4, -6.2]), add(s0, [-4.4, -6.2])], () => (i & 1 ? PA[5] : PA[4])); } }, { sep: PA[2] });
   F.part((L) => cover(L, 1, false), { sep: INK });
-  F.part((L) => { const a = T(sp); bar(L, a, add(a, D), 2.4, R, 2); });
-  done(F); if (p.loose) { shatter(F, ...T([2, -14]), 6, p.loose, p.loose * 1.6, 23); dissolve(F.img, Math.min(0.8, p.loose / 14), 2, 5); }
+  F.part((L) => { const a = T(sp); bar(L, a, add(a, D), 2.8, R, 2); });
+  done(F); if (p.loose) { shatter(F, ...T([2, -16]), 6, p.loose, p.loose * 1.6, 23); dissolve(F.img, Math.min(0.8, p.loose / 14), 2, 5); }
   return F;
 }
 
@@ -61,18 +62,32 @@ function folio(p) {
 // a high-backed chair with a red seat, its crest carved with two eyeholes that glow. It walks on its legs; it rears
 // on its back legs and stamps down. p.tilt (deg, + rears back, about the back foot), p.legs (stride), p.glow
 function chair(p) {
-  const F = new Frame(56, 64, 28, 58), T = (q) => F.P(q), tl = p.tilt || 0, piv = tl >= 0 ? [-7, 0] : [8, 0], X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], piv, -tl)), lg = p.legs || 0, W = EB, CU = FD.hood;
-  const leg = (L, x, sw, far) => { const top = X([x, -14]), ft = X([x + sw, 0]); ribbon(L, [top, X([x + sw * 0.4 + (x > 0 ? 1.4 : -1.4), -7]), ft], [2.6, 2, 2.4], (s) => W[far ? 1 : s < 0 ? 4 : 2]); dot(L, [ft[0] - 1, ft[1] - 1], W[far ? 1 : 3], 3, 1); };
-  F.part((L) => { leg(L, -5, -lg, true); leg(L, 9, lg, true); });
+  const F = new Frame(88, 72, 50, 64), T = (q) => F.P(q), tl = p.tilt || 0, piv = tl >= 0 ? [-8, 0] : [10, 0], X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], piv, -tl)), lg = p.legs || 0, W = WD, CU = CP;
+  const rear = clamp(tl / 24, 0, 1);   // reared: the front legs come up and paw
+  // a back leg is a straight raked post; a front leg is a cabriole: a knee, a shin, a paw foot
+  const leg = (L, x, sw, far, front) => {
+    const top = X([x, -15]), fx = x + sw + (front ? rear * 6 : 0), fy = front ? -rear * 5 : 0, ft = X([fx, fy]), kn = X([x + sw * 0.4 + (front ? 1.8 + rear * 4 : -1.2), -8 - (front ? rear * 2 : 0)]);
+    ribbon(L, [top, kn, ft], [4, 3, 3], (s) => W[far ? 1 : s < -0.2 ? 4 : s > 0.5 ? 2 : 3]);
+    const f = X([fx + (front ? 1 : -0.5), fy - 0.6]); L.ellipse(f[0], f[1], 2.4, 1.5, () => W[far ? 1 : 3]);
+  };
+  F.part((L) => { leg(L, -5, -lg, true, false); leg(L, 12, lg, true, true); });
   F.part((L) => {
-    slab(L, [X([-8, -42]), X([-4, -42]), X([-4, -15]), X([-8, -15])], W, 3, { front: true });                                  // the back
-    L.poly([X([-9, -42]), X([-7, -46]), X([-3, -46]), X([-2, -42])], () => W[4]); slab(L, [X([-7.4, -39]), X([-4.6, -39]), X([-4.6, -20]), X([-7.4, -20])], CU, 3);
-    eyes(L, X([-6.6, -43.6]), X([-4.4, -43.6]), p.glow ?? 1);
-    slab(L, [X([-8, -16]), X([10, -16]), X([10, -13]), X([-8, -13])], W, 3, { front: true }); slab(L, [X([-6, -18]), X([9, -18]), X([9.4, -16]), X([-6, -16])], CU, 3);   // seat, cushion
-    dot(L, X([9, -13]), W[1], 2, 1);
+    slab(L, [X([-11, -44]), X([-7, -44]), X([-7, -14]), X([-11, -14])], W, 3, { front: true });                                 // the back post
+    slab(L, [X([-7, -43]), X([0, -43]), X([0, -21]), X([-7, -21])], W, 2, { front: true });                                      // the back, turned a little to us
+    L.poly([X([-6, -40]), X([-1.4, -40]), X([-1.4, -24]), X([-6, -24])], (x, y) => CU[(x + y) % 4 === 0 ? 1 : (x - y + 400) % 4 === 0 ? 1 : 3]);   // its quilted panel
+    L.poly([X([-12, -44]), X([-11, -47]), X([-8, -50]), X([-3, -51]), X([0, -49]), X([1.4, -46]), X([1, -43]), X([-12, -43])], (x, y) => { const q = R2([x - F.ox, y - F.oy], piv, tl); return q[1] + (p.lift || 0) < -48 ? W[5] : q[1] + (p.lift || 0) < -46 ? W[4] : W[3]; });   // the carved crest
+    for (const fx of [-11.6, 1]) ball(L, ...X([fx, -44.6]), 1.9, 1.9, W, { lo: 2, hi: 5 });                                        // its scrolled ears
+    ball(L, ...X([-5.4, -52]), 1.8, 1.8, GO, { lo: 1, hi: 4 });                                                                   // a brass finial
+    for (const ex of [-7.4, -3.4]) { const q = X([ex, -47]); L.rect(rnd(q[0]) - 2, rnd(q[1]) - 1, 4, 3, INK); }                         // the eyeholes cut in it
+    eyes(L, X([-7.4, -47]), X([-3.4, -47]), p.glow ?? 1);
+    bar(L, X([-7, -30]), X([10, -30]), 2.6, W, 4); ball(L, ...X([10.6, -29.6]), 2, 2, W, { lo: 2, hi: 5 }); bar(L, X([9, -28.6]), X([9, -21]), 2.2, W, 2);   // the arm, its scroll, its post
+    slab(L, [X([-11, -19]), X([13, -19]), X([13, -14]), X([-11, -14])], W, 3, { front: true });                                   // the seat rail
+    L.poly([X([-4, -14]), X([10, -14]), X([7, -11.6]), X([-1, -11.6])], () => W[2]);                                              // its apron
+    slab(L, [X([-7, -23.4]), X([10, -23.4]), X([12, -19]), X([-7, -19])], CU, 3, { front: true });                                // the cushion
+    bar(L, X([-6, -20]), X([11, -20]), 1.2, CU, 1); for (const sx of [-7, 1, 9]) dot(L, X([sx, -17]), GO[4], 2, 2);                // its welt; brass studs on the rail
   }, { sep: INK, sepAll: true });
-  F.part((L) => { leg(L, -6, lg, false); leg(L, 8, -lg, false); }, { sep: INK });
-  done(F); if (p.split) shatter(F, ...X([0, -20]), 6, p.split, p.split * 1.4, 25); return F;
+  F.part((L) => { leg(L, -8, lg, false, false); leg(L, 10, -lg, false, true); }, { sep: INK });
+  done(F); if (p.split) shatter(F, ...X([0, -22]), 6, p.split, p.split * 1.4, 25); return F;
 }
 
 // ------------------------------------------------------------------------------------------------ Armoire

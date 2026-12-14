@@ -81,7 +81,7 @@ export function composeKit(r, canvasFor) {
     wallOn(true);   // what is built against the wall in front of its arcades (a turret's shell)
     b.restore();
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
-    for (const q of r.poles || []) { POLE.forEach((c, k) => { b.fillStyle = c; b.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { b.fillStyle = POLE[3]; b.fillRect(q.x - 1 - sx, y, 5, 2); } }   // scaffold standards, lashed
+    for (const q of r.poles || []) { const pc = q.c || POLE; pc.forEach((c, k) => { b.fillStyle = c; b.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { b.fillStyle = pc[3]; b.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
     for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') put(b, p, sx);
     // ---- the masonry: its body, the surface of what is walked on, the soffit of what hangs overhead
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE));
@@ -100,7 +100,7 @@ export function composeKit(r, canvasFor) {
         if (!r.ownTreads) { if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); } if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
       } else if (g === T.UP || g === T.DOWN) { r.treads = 4;
         if (!S(x, y + 1)) for (let i = 0; i < TILE; i++) { const sy = Y + (g === T.UP ? TILE - 1 - i : i) + 5; (r.stairTones || STR).forEach((c, k) => { t.fillStyle = c; t.fillRect(X + i, sy + STRY[k], 1, STRY[k + 1] - STRY[k]); }); }   // an open flight: the stringer under its treads
-        if (!S(x, y + 1) && x % 5 === 2) { let yy = y + 1; while (yy < H && yy < y + 20 && r.g[yy * W + x] !== T.SOLID) yy++; if (yy < H && r.g[yy * W + x] === T.SOLID && yy > y + 2) { const tn = r.stairTones || STR; b.fillStyle = tn[2]; b.fillRect(X + 6, Y + 18, 4, yy * TILE - Y - 18); b.fillStyle = tn[0]; b.fillRect(X + 6, Y + 18, 1, yy * TILE - Y - 18); b.fillStyle = tn[4] || tn[3]; b.fillRect(X + 9, Y + 18, 1, yy * TILE - Y - 18); b.fillStyle = tn[1]; b.fillRect(X + 3, yy * TILE - 4, 10, 4); } }   // a post under an open flight, down to what it stands on
+        if (!S(x, y + 1) && x % 5 === 2) { let yy = y + 1; while (yy < H && yy < y + 20 && r.g[yy * W + x] !== T.SOLID) yy++; if (yy < H && r.g[yy * W + x] === T.SOLID && yy > y + 2) { const tn = r.stairTones || STR; const ph = yy * TILE - Y - 18; b.fillStyle = tn[2]; b.fillRect(X + 5, Y + 18, 6, ph); b.fillStyle = tn[1]; b.fillRect(X + 5, Y + 18, 2, ph); b.fillStyle = tn[4] || tn[3]; b.fillRect(X + 10, Y + 18, 1, ph); b.fillStyle = tn[2]; b.fillRect(X + 2, yy * TILE - 5, 12, 5); b.fillStyle = tn[0]; b.fillRect(X + 2, yy * TILE - 5, 12, 1); } }   // a post under an open flight, down to what it stands on
         if (r.ownTreads) { const tn = r.stairTones || STR; for (let k = 0; k < 2; k++) { const up = g === T.UP, tx = X + k * 8, ty = Y + (up ? 8 - k * 8 : k * 8) + 0; t.fillStyle = tn[1]; t.fillRect(tx, ty, 8, 9); t.fillStyle = tn[0]; t.fillRect(tx, ty, 8, 1); t.fillStyle = tn[2]; t.fillRect(up ? tx : tx + 7, ty + 1, 1, 8); } }   // plain stone treads, two to the tile, in the stair's own tones (no brass nosing)
         else if (has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); }
     }
@@ -173,7 +173,7 @@ export function kit(r) {
     ent: (type, x, y, o) => (r.ent(type, x, y, o), K),
     fog: (c = '#0d0a14') => { r.fog = c; return K; },
     tone: (wallDim, stairTones, ownTreads) => { r.wallDim = wallDim; r.stairTones = stairTones; r.ownTreads = ownTreads; return K; },
-    pole: (x, y0, y1) => ((r.poles = r.poles || []).push({ x: x * TILE + 6, y0: y0 * TILE, y1: y1 * TILE }), K),
+    pole: (x, y0, y1, c) => ((r.poles = r.poles || []).push({ x: Math.round(x * TILE) + 6, y0: y0 * TILE, y1: y1 * TILE, c }), K),
     candles: (y, ...xs) => { for (const x of xs) r.ent('candle', x, y); return K; },
   };
   return K;
