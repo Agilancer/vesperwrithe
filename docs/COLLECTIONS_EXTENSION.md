@@ -30,3 +30,4 @@ Each row covers one critic pass and one revision of all new pieces in that area.
 | [menagerie](../assets/collections/menagerie/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Curved cage crowns and heavy feet anchor the bars. |
 | [mirrors](../assets/collections/mirrors/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Brackets support the mirrors and interrupted glints break up reflections. |
 | [foundry](../assets/collections/foundry/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Uneven flues rise above recessed furnace doors and grates. |
+| [clock](../assets/collections/clock/extension/catalog.json) | 135 | 36 | 36 | 40 (10) | 30 | 40 / 26 / 24 / 10 | 25 | 48 | Offset brass gears have an iron axle. |
