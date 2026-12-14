@@ -78,11 +78,18 @@ export function branch(img, pts, w0, w1, o = {}) {
         img.px(Math.round(x) + dx, Math.round(y) + dy, idx(R, b + (q < -0.72 ? (o.rim ? 2 : 1) : q < -0.3 ? 1 : q > 0.72 ? -2 : q > 0.3 ? -1 : 0))); } }
     acc += L[i]; }
 }
-// root toes spreading from the foot of a bole of width w standing at (cx, yb)
+// root toes spreading from the foot of a bole of width w standing at (cx, yb). o.ext [west, east]: how far from cx a toe
+// may reach on each side (a tree at the brow of a bank keeps its toes on its own ground). o.fall [{ s, at, run }]: on
+// side s (-1 west, 1 east) the ground falls away at 45 degrees from `at` px out, and a root goes down it for `run` px,
+// lying on the slope (the picture must be `run` rows deeper than its foot; the slope's own turf closes over its belly).
 export function roots(img, cx, yb, w, o = {}) {
-  const R = o.R || BK, b = o.b ?? 2, r = rng((o.seed || 1) * 7 + 3), n = o.n ?? 2;
-  for (const s of [-1, 1]) for (let k = 0; k < n; k++) { const len = (o.len ?? 22) * (0.7 + r() * 0.7) + k * 9, x0 = cx + s * w * (0.2 + k * 0.12), y0 = yb - (o.rise ?? 22) + k * 7;
+  const R = o.R || BK, b = o.b ?? 2, r = rng((o.seed || 1) * 7 + 3), n = o.n ?? 2, ext = o.ext || [1e9, 1e9];
+  for (const s of [-1, 1]) for (let k = 0; k < n; k++) { let len = (o.len ?? 22) * (0.7 + r() * 0.7) + k * 9; const x0 = cx + s * w * (0.2 + k * 0.12), y0 = yb - (o.rise ?? 22) + k * 7, lim = ext[s < 0 ? 0 : 1] - Math.abs(x0 - cx);
+    if (lim < 4) continue; len = Math.min(len, lim);
     branch(img, [[x0, y0], [x0 + s * len * 0.45, yb - 8 + k * 2], [x0 + s * len, yb + 1]], 10 - k * 2, 3, { R, b: b + (s > 0 ? 0 : -1) }); }
+  for (const { s, at, run } of o.fall || []) { const gl = yb - 2, x = cx + s * at;
+    branch(img, [[x - s * Math.min(14, at * 0.6), gl - 9], [x - s * 2, gl - 3], [x + s * 6, gl + 3], [x + s * run, gl + run - 2]], 8, 2.4, { R, b: b + (s > 0 ? 0 : -1) });
+    if (run > 20) branch(img, [[x + s * run * 0.45, gl + run * 0.45 - 3], [x + s * run * 0.7, gl + run * 0.45 + 3], [x + s * (run * 0.7 + 4), gl + run * 0.7 + 4]], 3.4, 1.4, { R, b: b - 1 }); }
 }
 
 // ---------------------------------------------------------------- leaves

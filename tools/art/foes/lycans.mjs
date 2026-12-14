@@ -139,8 +139,8 @@ function anims(o) {
 const BASE = { hip: [0, 37], lean: 14, curl: 28, nk: 62, head: 'level', jaw: 1, ears: 'fwd', an: [-4, 30], af: [32, 30], hn: 'hang', hf: 'hang', fn: [7, 0, 0], ff: [-8, 0, 0], tl: [100, 6, 5], hack: 0.6, br: 0 };
 const BASE_OLD = { ...BASE, lean: 8, curl: 26, nk: 54, an: [-8, 26], af: [26, 36] };   // he stands taller
 const PUP_BASE = { ...BASE, hip: [-6, 27], lean: 54, curl: 26, nk: 64, jaw: 0, hack: 1, anT: [15, 0.6, 1], afT: [20, 0.6, 1], hn: 'plant', hf: 'plant', fn: [-1, 0, 0], ff: [-8, 0, 0], tl: [116, 7, 3] };
-// half turned: the adults' grey coming through the brown it was born in, an adult's hands and feet on a body two thirds the size
-const PUP = kind('wh', BE.wolf, { z: 0.66, patch: BE.bear, heads: WHELP, hackle: 0.5, lw: 0.8, aw: 0.8, waist: 8, neckW: 11, tailK: 0.9, wide: 0.86,
+// the adults' grey all over, the breast a step paler; an adult's hands and feet on a body two thirds the size
+const PUP = kind('wh', BE.wolf, { z: 0.66, bi: 4, heads: WHELP, hackle: 0.5, lw: 0.8, aw: 0.8, waist: 8, neckW: 11, tailK: 0.9, wide: 0.86,
   L: { ...LEN, lumbar: 11, chest: 13, ua: 17, fa: 17, th: 13, sh: 16, mt: 10, neck: 6 } });
 const draw = (K) => (k, p) => wolfman(k, K, p);
 const GREY = kind('ly', BE.wolf, { z: 1.09 });

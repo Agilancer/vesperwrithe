@@ -80,13 +80,14 @@ export function hedge(v) { const W = 96, H = 60, img = new Img(W, H);
 // ---------------------------------------------------------------- the old oakwood
 // A great oak whole (about 340 tall): a bole a man could hide behind, buttress roots, heavy limbs that leave it low and
 // level before they climb, a crown in masses with sky between. o.hollow: a dark hollow at its foot; o.fungus: shelves.
-export function oak(seed, o = {}) { const W = 420, H = o.h ?? 340, img = new Img(W, H), cx = W / 2, r = rng(seed), bw = o.bw ?? 58, fork = Math.round(H * 0.44);
+// o.ext, o.fall (and o.deep, the rows the picture goes on under its foot): an oak at the brow of a bank (woods_kit roots).
+export function oak(seed, o = {}) { const W = 420, H = o.h ?? 340, img = new Img(W, H + (o.deep ?? 0)), cx = W / 2, r = rng(seed), bw = o.bw ?? 58, fork = Math.round(H * 0.44);
   // limbs first (the bole and the crown go over their roots and ends)
   const limbs = [[-1, fork + 26, 120, 56], [1, fork + 14, 136, 70], [-1, fork - 6, 70, 96], [1, fork - 14, 60, 110]];
   for (const [s, y0, dx, up] of limbs) { const ex = cx + s * dx, ey = y0 - up; branch(img, [[cx + s * bw * 0.3, y0], [cx + s * dx * 0.5, y0 - up * 0.18], [cx + s * dx * 0.8, y0 - up * 0.55], [ex, ey]], 20 - Math.abs(dx) * 0.03, 6, { rim: s > 0 });
     branch(img, [[cx + s * dx * 0.5, y0 - up * 0.18], [cx + s * dx * 0.66, y0 - up * 0.6 - 18]], 8, 3, {}); }
   trunk(img, cx, fork - 30, H - 2, bw * 0.84, { wf: (v) => bw * (0.84 + 0.16 * v) + (v > 0.78 ? Math.pow((v - 0.78) / 0.22, 2) * bw * 0.5 : 0), seed, lean: (v) => Math.sin(v * 2 + seed) * 3 });
-  roots(img, cx, H - 2, bw * 1.5, { seed, n: 3, len: 34, rise: 30 });
+  roots(img, cx, H - 2, bw * 1.5, { seed, n: 3, len: 34, rise: 30, ext: o.ext, fall: o.fall });
   knot(img, cx - 12, fork + 40); knot(img, cx + 9, fork + 86);
   if (o.hollow) { img.ellipse(cx - 4, H - 30, 13, 26, (x, y, u, v) => (y > H - 8 ? 0 : Math.hypot(u, v) > 0.8 ? idx(BK, u > 0 ? 4 : 1) : EA[0])); for (let k = 0; k < 4; k++) img.px(cx - 14 + k * 2, H - 56 - (k & 1), BK[4]); }
   if (o.fungus) { shelves(img, cx + Math.round(bw * 0.36), H - 70, 3, 1); shelves(img, cx - Math.round(bw * 0.4) - 6, H - 120, 2, -1); }
@@ -113,8 +114,8 @@ export function rootplate() { const W = 86, H = 102, img = new Img(W, H), cx = 2
 
 // ---------------------------------------------------------------- the river
 // an alder leaning out over the water (about 320 tall): a slim dark stem, mossed on the moon side, small tiers of leaf
-export function alder(seed) { const W = 200, H = 330, img = new Img(W, H), s = seed % 2 ? 1 : -1, cx = W / 2 - s * 30, lean = (v) => s * (1 - v) * (1 - v) * 56;
-  trunk(img, cx, 30, H - 2, 12, { wb: 22, seed, style: 'alder', lean }); roots(img, cx, H - 2, 22, { seed, n: 2, len: 16, rise: 14, b: 1 });
+export function alder(seed, o = {}) { const W = 200, H = 330, img = new Img(W, H + (o.deep ?? 0)), s = seed % 2 ? 1 : -1, cx = W / 2 - s * 30, lean = (v) => s * (1 - v) * (1 - v) * 56;
+  trunk(img, cx, 30, H - 2, 12, { wb: 22, seed, style: 'alder', lean }); roots(img, cx, H - 2, 22, { seed, n: 2, len: 16, rise: 14, b: 1, ext: o.ext, fall: o.fall });
   for (let k = 0; k < 7; k++) { const v = 0.04 + k * 0.1, x = cx + lean(v), y = 30 + (H - 32) * v, sd = k % 2 ? 1 : -1, len = 44 - k * 3;
     branch(img, [[x, y], [x + sd * len * 0.6, y - 6], [x + sd * len, y - 2]], 4, 2, { b: 1 }); lobe(img, x + sd * len * 0.8, y - 8, 26 - k, 9, seed * 7 + k, { R: FOL, b: 1, size: 4 }); }
   lobe(img, cx + lean(0), 22, 28, 14, seed * 7 + 9, { R: FOL, b: 2, size: 4 });
