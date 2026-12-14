@@ -59,14 +59,14 @@ export const cokeOvens = strip(200, { top: 1.0, bot: 4.1, stars: 30, smoke: [[60
   for (let x = 0; x < W; x++) { for (const ty of [yb - 112, yb - 106]) B.px(x, ty, Ir[2]); }
   const ovens = [24, 76, 128, 214, 266, 352, 404, 456]; ovens.forEach((cx, i) => { const w = 34, h = 46, hw = w / 2, spring = yb - (h - hw);
     for (let y = yb - h - 4; y < yb; y++) for (let x = cx - hw - 4; x < cx + hw + 4; x++) { const dx = x + 0.5 - cx, dy = spring - y, r = Math.hypot(dx, dy); if (dy > 0 ? r > hw + 4 : Math.abs(dx) > hw + 4) continue; const inn = dy > 0 ? r <= hw : Math.abs(dx) <= hw; B.px(x, y, inn ? at(Ir, 1.6 + (dx > 4 ? 0.7 : 0) + (y > spring && (y - spring) % 11 === 0 ? 0.9 : 0)) : at(Ea, 3.2 + (dx > 0 ? 0.4 : 0))); }
-    B.vline(cx, yb - h + 6, yb - 2, Ir[3]); B.rect(cx - 8, yb - 30, 5, 3, Ir[3]); B.rect(cx + 3, yb - 30, 5, 3, Ir[3]); if (i === 4) B.L.push((T) => { T.rect(cx + 6, yb - h + 14, 3, h - 18, at(Cp, 1.2)); T.rect(cx + 6, yb - 10, 3, 4, at(Fl, 0)); }); });
+    B.vline(cx, yb - h + 6, yb - 2, Ir[3]); B.rect(cx - 8, yb - 30, 5, 3, Ir[3]); B.rect(cx + 3, yb - 30, 5, 3, Ir[3]); if (i === 4) B.L.push((T) => { T.rect(cx + 6, yb - h + 14, 3, h - 18, at(Cp, 0)); T.rect(cx + 6, yb - 10, 3, 3, at(Fl, 0)); }); });
   K.door(B, 176, yb, { kind: 'iron', h: 70, w: 40 }); K.door(B, 318, yb, { kind: 'timber', h: 70, w: 40, stoop: { h: 4, d: 10 } }); for (const bx of [176, 318, 436 - 0]) {} ash(B, 0, W, yb + 2, 5, 2); });
 
 // 15: ash-drift dunes in the lane: three stepped ridges of ash and cinder, far to near, lit on the faces that look right, burnt stakes, a half-buried wheel, a far stack row
 export const ashDunes = strip(168, { top: 0.9, bot: 4.0, moon: [340, 40, 8], smoke: [[60, 20, 7]] }, { t: 0.0, rim: false }, (B, H, T) => { const yb = H;
   for (const cx of [30, 118, 250, 410, 470]) stack(B, cx, yb - 46, 10, 7, 54 + (cx % 5) * 8, { seed: cx }); P.fog(B, 0.6, Cd[2]);
-  [[58, 36, 3], [44, 28, 9], [30, 20, 5]].forEach(([base, amp, sd], r) => { const Rr = []; for (let x = 0; x < W; x++) Rr.push(Math.round((base + amp * (pn(x, 128, sd) * 0.7 + pn(x, 32, sd + 1) * 0.3)) / 3) * 3);
-    for (let x = 0; x < W; x++) { const sl = Rr[(x + 1) % W] - Rr[x], face = sl < 0 ? 0.9 : sl > 0 ? -0.7 : 0; for (let y = yb - Rr[x]; y < yb; y++) { const d = y - (yb - Rr[x]); B.px(x, y, d < 2 ? at(Bk, 4.4 - r * 0.4) : at(Bk, 2.7 - r * 0.45 + face - d * 0.012 - ((x + d * 2) % 24 < 3 && d % 7 === 3 ? 0.9 : 0))); } } });
+  [[58, 36, 3], [44, 28, 9], [30, 20, 5]].forEach(([base, amp, sd], r) => { const Rr = []; for (let x = 0; x < W; x++) Rr.push(Math.round((base + amp * (pn(x, 128, sd) * 0.7 + pn(x, 32, sd + 1) * 0.3 + pn(x, 8, sd + 4) * 0.08)) / 2) * 2);
+    for (let x = 0; x < W; x++) { const sl = Rr[(x + 7) % W] - Rr[x], face = sl < -1 ? 0.9 : sl > 1 ? -0.7 : 0; for (let y = yb - Rr[x]; y < yb; y++) { const d = y - (yb - Rr[x]); B.px(x, y, d < 2 ? at(Bk, 4.4 - r * 0.4) : at(Bk, 2.7 - r * 0.45 + face - d * 0.012 - ((x + d * 2) % 24 < 3 && d % 7 === 3 ? 0.9 : 0))); } } });
   for (const sx of [76, 214, 300, 468]) beam(B, sx, yb - 36, sx + 3, yb - 6, { seed: sx, b: 1.6 }); wheel(B, 150, yb - 12, 13, { n: 8 }); for (let y = yb - 6; y < yb; y++) for (let x = 130; x < 172; x++) if (B.get(x, y) >>> 24) B.px(x, y, at(Bk, 2.7)); });
 
 // 16: a long soot wall: 124 of clinker with a brick-on-edge coping, vent slits in irregular groups, two lit slits, buttresses at uneven spacing, two doors and a lamp bracket
