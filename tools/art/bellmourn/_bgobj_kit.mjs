@@ -37,7 +37,7 @@ export const WASH = {
 // plaster colour at a pixel: lime breaks, damp patches (clusters, never single pixels)
 export function plasterAt(w, x, y, seed = 3, o = {}) {
   const n = vn(x, y, 8, seed), m = vn(x, y, 16, seed + 5); let t = w.b;
-  if (n > 0.8) t += 0.55; else if (n < 0.14) t -= 0.55; if (m > 0.85) t += 0.3;
+  if (n > 0.86) t += 0.55; else if (n < 0.1) t -= 0.55;
   if (o.damp && y > o.damp && vn(x, y, 8, seed + 9) > 0.55) t -= 0.7;
   return at(w.R, t);
 }

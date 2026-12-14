@@ -2,7 +2,7 @@
 import * as K from './_bgobj_kit.mjs';
 import { stack } from './_bgobj_house.mjs';
 import * as P from './_bgobj_parts.mjs';
-const { mk, at, hash, WASH, gableTri, roofEave, beamH, beamV, brace, shadow, rampOf, plaster, slab, ashlar, awning, lantern, Wd, Ir, Hl, Gr, Gl, Cp, St, Ea, Dp, Fl, Bz, Wx, Cd } = K;
+const { mk, at, hash, WASH, gableTri, roofEave, beamH, beamV, brace, shadow, rampOf, plaster, slab, ashlar, awning, lantern, win, Wd, Ir, Hl, Gr, Gl, Cp, St, Ea, Dp, Fl, Bz, Wx, Cd } = K;
 const crenels = (T, x0, x1, y, mh = 14, mw = 12, gap = 8) => { for (let x = x0; x < x1 - 2; x += mw + gap) { const w = Math.min(mw, x1 - x); for (let j = 0; j < mh; j++) for (let i = 0; i < w; i++) T.px(x + i, y - mh + j, at(St, 3.6 + (i === w - 1 ? 1.1 : i === 0 ? -1 : 0) + (j === 0 ? 1.4 : 0))); } };
 
 // the east gatehouse: two crenellated towers with arrow slits, a round passage 76 wide and 108 tall, a raised portcullis, a wall walk over the arch
@@ -32,12 +32,9 @@ export function wallWalk() {
     for (let x = 0; x < W - 70; x++) { T.px(x, wt, at(St, 5.5)); T.px(x, wt + 1, at(St, 4.4)); T.px(x, wt + 2, at(St, 1.8)); }
     crenels(T, 0, W - 70, wt, 16, 14, 10);
     for (const sx of [50, 160]) for (let j = 0; j < 26; j++) for (let i = 0; i < 4; i++) T.px(sx + i, yb - 84 + j, at(Dp, 0.6 + (i === 0 ? -0.4 : 0)));
-    // stair: ten treads of 12 px, each a stone block face; the wall walk is the top
-    for (let k = 0; k < 10; k++) { const x0 = W - 70 + k * 7, top = yb - 12 * (k + 1); slab(T, x0, top, W, yb, 3.6, St); for (let y = top; y < yb; y += 12) for (let x = x0; x < W; x++) if (y > top) T.px(x, y, at(St, 2)); }
-    for (let k = 0; k < 10; k++) { const x0 = W - 70 + k * 7, top = yb - 12 * (k + 1); for (let x = x0; x < x0 + 7; x++) { T.px(x, top, at(St, 5.4)); } }
+    // stair: ten treads of 12 px climbing toward the wall; the top tread meets the wall walk
+    for (let k = 0; k < 10; k++) { const x0 = W - 70 + k * 7, top = yb - 12 * (10 - k); slab(T, x0, top, W - 70 + (k + 1) * 7 + (k === 9 ? 0 : 0), yb, 3.6, St); for (let y = top + 12; y < yb; y += 12) for (let x = x0; x < x0 + 7; x++) T.px(x, y, at(St, 2)); for (let x = x0; x < x0 + 7; x++) T.px(x, top, at(St, 5.4)); }
     for (let x = W - 70; x < W; x++) T.px(x, yb - 1, at(St, 1.6));
-    // iron handrail along the stair on posts
-    for (let k = 0; k < 10; k += 3) { const px = W - 70 + k * 7 + 3, ty = yb - 12 * (k + 1) - 28; for (let y = ty; y < yb - 12 * (k + 1); y++) T.px(px, y, at(Ir, 3)); } for (let x = W - 70; x < W - 4; x++) T.px(x, yb - 12 * (Math.floor((x - (W - 70)) / 7) + 1) - 26 - (0), at(Ir, 3.4));
     lantern(T, 90, yb - 104, 1); }); }
 
 // the market cross: two steps, four pillars (two seen, the shaft between), a lintel ring and a slate cone with a cross
@@ -105,7 +102,7 @@ export const clothStall = () => stall({ A: [Gl, 3.0], B: [Hl, 5.4], back: true, 
 export function granary() {
   return mk(170, 200, (T, W, H) => { const yb = H - 1, cx = W >> 1, x0 = 22, x1 = W - 22, fl = yb - 28;
     for (const sx of [x0 + 10, x0 + 52, x0 + 94, x1 - 22]) { for (let y = yb - 24; y < yb; y++) for (let i = 0; i < 14; i++) T.px(sx + i, y, at(St, 3.4 + (i < 3 ? -1.2 : i > 10 ? 1.2 : 0))); for (let j = 0; j < 7; j++) for (let i = -5 - Math.floor((6 - j) * 0.0); i < 19; i++) { const k = j < 2 ? 3 - j : 0; if (j > 4 && (i < -3 + (j - 4) * 1 || i > 17 - (j - 4))) continue; T.px(sx + i, yb - 30 + j, at(St, 3.6 + (j === 0 ? 1.4 : j > 5 ? -1.2 : 0) + (i > 12 ? 0.6 : 0))); } }
-    beamH(T, x0 - 4, fl - 6, x1 + 4, 8, 2.2); K.boards(T, x0, fl - 84, x1, fl - 6, 2.4, { pw: 8 }); for (const x of [x0, x1 - 6]) beamV(T, x, fl - 90, 6, fl - 6, 2.3); beamH(T, x0, fl - 90, x1, 7, 2.3);
+    beamH(T, x0 - 4, fl - 6, x1 + 4, 8, 2.2); P.boards(T, x0, fl - 84, x1, fl - 6, 2.4, { pw: 8 }); for (const x of [x0, x1 - 6]) beamV(T, x, fl - 90, 6, fl - 6, 2.3); beamH(T, x0, fl - 90, x1, 7, 2.3);
     for (const [yy] of [[fl - 52]]) beamH(T, x0, yy, x1, 4, 2.0);
     // the high door: a plank opening with a ladder to it
     const dx0 = cx - 18; K.opening(T, dx0, fl - 6 - 62, dx0 + 36, fl - 6, {}); beamV(T, dx0 - 6, fl - 6 - 70, 6, fl - 6, 2.4); beamV(T, dx0 + 36, fl - 6 - 70, 6, fl - 6, 2.5); beamH(T, dx0 - 8, fl - 6 - 70, dx0 + 44, 8, 2.5);
