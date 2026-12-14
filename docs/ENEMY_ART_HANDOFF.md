@@ -120,3 +120,36 @@ node tools/check_enemy_art.mjs 267effbaa269d8b05daf0919ac8d9416caf0501f snatcher
 ```
 
 Resume after the Bruiser in rookeries_7 and check the remaining Rookeries rooms before Barracks Ward.
+
+## Barracks Ward and Bone Yards · encounters 41–50 · 14 December 2026
+
+No new eligible kind appeared after the Bruiser in the remaining Rookeries slots. Continue through Barracks Ward and the Bone Yards using district order, room registration order and spawn x. The captain, standard-bearer and lich are regular spawned enemies in the lords family. Keep the district bosses out of this list.
+
+| # | Room / x | Name | Kind | Painter family and identifying shape |
+|---|---|---|---|---|
+| 41 | barracks_2 / 428 | Knight-Captain | `knightcaptain` | lords · crowned greathelm and arched scarlet plume |
+| 42 | barracks_2 / 727 | Iron Ward Swordsman | `ironsword` | soldiery · swept gilt crest with a steel socket |
+| 43 | barracks_2 / 1008 | Blood-red Spearman | `redspear` | soldiery · mail hood, visor and scarf ends |
+| 44 | barracks_4 / 176 | Iron Ward Halberdier | `ironhalberd` | soldiery · forward peak and swept rear fin |
+| 45 | barracks_6 / 238 | Hanged Man | `hanged` | citydead · hollow eye, knotted rope and torn shirt |
+| 46 | barracks_9 / 456 | Iron Ward Standard-bearer | `standardbearer` | lords · finial helm and stitched banner |
+| 47 | barracks_a / 174 | Blood-red Sergeant | `sergeant` | soldiery · short red brush and barred visor |
+| 48 | boneyards_2 / 249 | Grave-hound | `gravehound` | citydead · exposed skull, spinal ridges and separate jaws |
+| 49 | boneyards_2 / 469 | Lich | `lich` | lords · three-point crown and luminous ribbed robes |
+| 50 | boneyards_3 / 260 | Ossuary Guard | `boneguard` | soldiery · bone mask and skull pauldron |
+
+### Lessons for the next rig
+
+Use `tools/art/foes/_ward.mjs` for the neck socket, prone profile, shoulder and knee layers. Keep the callbacks on the selected looks. The Ward wears grey and gold, while the city soldiers wear blood red. Give each helmet its own outline even when the metal ramps match. Check the join between any swept plume and the rear rim at 1× in idle, block and attack. A single transparent column made the Swordsman's crest appear detached. The revision extends a socket from the crest into the helmet.
+
+For a cloth emblem follow `lords.mjs`. Shade the symbol inside the banner polygon using the projected cross-bar width and flap offset. Suppress embroidery on edge-on cloth. A fixed screen-space emblem floated over the spearhead during thrust. Inspect the full rally and thrust, including their narrowest frames.
+
+The Grave-hound uses its own body axis and four IK legs in `citydead.mjs`. Attach the dorsal spines to the shoulder along the local back axis. Keep the skull on the neck endpoint, key the jaw separately for open bite and recovery, and check the flat and buried poses. Preserve the bite event and foot targets.
+
+Both reviewers approved round two. The three original atlases matched main by PNG hash and metadata. The check below covered 61 clips, 322 timeline entries and 597 unaffected frame keys. Reviews used staged baked frames. Live gameplay remains untested.
+
+```sh
+node tools/check_enemy_art.mjs 34eadb49b406ee134d0fd96d53a21d33d60aaf32 knightcaptain ironsword redspear ironhalberd hanged standardbearer sergeant gravehound lich boneguard
+```
+
+Resume after the Ossuary Guard in boneyards_3. Recheck the remaining Bone Yards and the Drowned Wharf against the current room data.
