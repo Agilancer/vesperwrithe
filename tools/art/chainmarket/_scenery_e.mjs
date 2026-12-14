@@ -33,7 +33,7 @@ const shutters = () => mk(42, 44, (img) => {
 const haspBoard = () => mk(20, 24, (img) => {
   // a hasp, staple and a heavy brass padlock on a worn oak patch of door
   oak(img, 0, 0, 20, 24, 3, { vert: true, bw: 7, seed: 5 }); box(img, 0, 0, 20, 2, WD, 4, { hi: 1 });
-  hasp(img, 2, 5, 16, 5); box(img, 14, 5, 4, 10, I, 3, { hi: 1 }); padlock(img, 6, 11, 8); rust(img, 4, 9, 5); verd(img, 9, 12, 4);
+  hasp(img, 2, 5, 16, 4); box(img, 13, 5, 3, 7, I, 3, { hi: 1 }); padlock(img, 6, 11, 8); rust(img, 4, 9, 5); verd(img, 9, 12, 4);
 });
 
 const guildSign = () => mkWall(32, 26, 44, (img) => {
@@ -115,7 +115,7 @@ const pigeonholes = () => mk(58, 58, (img) => {
   // counting-room pigeonholes: a flat oak cabinet of 4 x 4 cubbies 11 x 11; paper tags hang from brass pins, rolled bills stand in some
   box(img, 0, 0, 58, 58, WD, 2, { hi: 1 }); box(img, 0, 0, 58, 4, WD, 4, { hi: 2 }); box(img, 0, 54, 58, 4, WD, 2);
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = 4 + c * 13, y = 5 + r * 12; for (let j = 0; j < 11; j++) for (let i = 0; i < 12; i++) img.px(x + i, y + j, j < 2 ? DP[0] : i < 2 ? DP[2] : DP[1]);
-    img.px(x + 5, y + 2, BZ[5]); img.px(x + 6, y + 2, BZ[3]); box(img, x + 3, y + 3, 6, 4, WX, 1, { hi: 1 }); if ((r + c) % 2) { for (let j = 3; j < 10; j++) { img.px(x + 9, y + j, WX[j % 2 ? 1 : 2]); img.px(x + 10, y + j, WX[0]); } } for (let i = 4; i < 8; i++) img.px(x + i, y + 5, BK[3]); }
+    img.px(x + 5, y + 2, BZ[5]); img.px(x + 6, y + 2, BZ[3]); box(img, x + 4, y + 3, 6, 4, WX, 1, { hi: 1 }); if ((r + c) % 2) { for (let j = 6; j < 11; j++) { img.px(x + 1, y + j, WX[2]); img.px(x + 2, y + j, WX[1]); } } for (let i = 4; i < 8; i++) img.px(x + i, y + 5, BK[3]); }
   for (let c = 0; c < 3; c++) for (let j = 5; j < 54; j++) img.px(16 + c * 13, j, WD[4]);
 });
 
@@ -160,7 +160,7 @@ const spout = () => mk(20, 26, (img) => {
 const clock = () => mkWall(34, 34, 24, (img) => {
   // a flat clock face on a limestone tablet: a round dial, twelve hour strokes, a brass rim, two iron hands (it keeps the curfew and the wrong time)
   lime(img, 0, 0, 34, 34, { ch: 17, b: 4, bw: 17, seed: 41 }); rim(img, 0, 0, 34, 34, true, true);
-  for (let y = 1; y < 33; y++) for (let x = 1; x < 33; x++) { const d = Math.hypot(x + 0.5 - 17, y + 0.5 - 17), l = (x - 17) * 0.6 - (y - 17) * 0.8; if (d > 14.5) continue; img.px(x, y, d > 13 ? BZ[l > 3 ? 5 : l < -3 ? 2 : 3] : WX[d > 12 ? 0 : 1]); }
+  for (let y = 1; y < 33; y++) for (let x = 1; x < 33; x++) { const d = Math.hypot(x + 0.5 - 17, y + 0.5 - 17), l = (x - 17) * 0.6 - (y - 17) * 0.8; if (d > 14.5) continue; img.px(x, y, d > 13 ? BZ[l > 3 ? 5 : l < -3 ? 2 : 3] : WX[0]); }
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, r0 = k % 3 === 0 ? 8.5 : 10, r1 = 12; for (let r = r0; r < r1; r += 0.5) img.px(Math.round(17 + Math.sin(a) * r), Math.round(17 - Math.cos(a) * r), BK[2]); }
   rod(img, 17, 17, 17, 8, I, 2, 2); rod(img, 17, 17, 25, 20, I, 2, 1); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) img.px(17 + i, 17 + j, BZ[4]);
 });

@@ -9,7 +9,7 @@ export const OL = ST[0];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 // warm-grey limestone: k picks the stone ramp (cold) or the hall ramp (warm); alternate courses and blocks mix them
-export const LM = (t, k = 0) => ((k & 1) ? HL : ST)[cl(Math.round(t), 0, 7)];
+export const LM = (t, k = 0) => ((k & 1) ? HL[cl(Math.round(t) - 1, 0, 7)] : ST[cl(Math.round(t), 0, 7)]);
 export const done = (img, o) => outline(img, OL, o);
 // a prop: paint fn(img) -> optional flame list; { img, flames } when it returns an array
 export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); done(img, o); return Array.isArray(r) ? { img, flames: r } : img; }
