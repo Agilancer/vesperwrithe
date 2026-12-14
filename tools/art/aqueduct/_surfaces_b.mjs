@@ -19,7 +19,6 @@ export const PART_B = [
       let t = 2.8 + (id < 0.25 ? -0.8 : id > 0.8 ? 0.8 : 0.1) + F(x, y) * 0.3; if (ly === 0) t += 1; else if (lx === w - 2) t += 0.7; else if (ly === h - 2) t -= 0.5;
       P(im, x, y, idx(ST, t));
     }
-    for (const [x, y, L] of [[10, 12, 9], [35, 40, 8], [52, 8, 7], [22, 52, 8]]) for (let j = 0; j < L; j++) for (let i = 0; i < 2; i++) { if (G(im, x + i, y + j) !== idx(MB, 2.6) && G(im, x + i, y + j) !== idx(MB, 3.3)) P(im, x + i, y + j, WX[j < 2 ? 1 : 0]); }
     return im;
   } },
   // 10. 128 tile: mossy rubble: a jittered lattice of rough stones, dark joints, moss on every upward face
@@ -45,8 +44,8 @@ export const PART_B = [
   { k: 'reed_mats', title: 'Plaited reed mats with lashing cord', kind: 'wall', paint() {
     const S = 64, im = mkI(S, Z.ragB, 2);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const u = x >> 2, v = y >> 2, over = ((u + v) & 3) < 2, lx = x & 3, ly = y & 3, sid = over ? hash(v, u >> 1, 2) : hash(u, v >> 1, 3);
-      const R = sid < 0.4 ? GR : Z.ragB, b = R === GR ? 2.2 : 2.6; let t = b + (sid * 0.8 - 0.3);
+      const u = x >> 2, v = y >> 2, over = ((u + v) & 3) < 2, lx = x & 3, ly = y & 3, sid = over ? hash(v, 0, 2) : hash(u, 0, 3);
+      const R = sid < 0.22 ? GR : Z.ragB, b = R === GR ? 2.4 : 2.4; let t = b + (sid * 0.9 - 0.3);
       if (over) { t += ly === 0 ? 1.1 : ly === 3 ? -1.2 : 0; if (lx === 3) t -= 0.7; if (ly === 1 && lx < 3) t += 0.3; } else { t += lx === 3 ? 1 : lx === 0 ? -1.2 : 0; if (ly === 3) t -= 0.7; }
       P(im, x, y, idx(R, t));
     }
@@ -59,10 +58,10 @@ export const PART_B = [
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const j = y >> 4, ly = y & 15, lx = (x + (j % 2) * 24) % 48; let t = 4 + F(x, y) * 0.5 + (hash(j, (x + (j % 2) * 24) / 48 | 0, 5) < 0.3 ? -0.4 : 0);
       if (ly === 0) t = 2.6; else if (ly === 1) t += 0.9; if (lx === 0) t = 2.8; else if (lx === 47 || lx === 1) t += 0.5; if (ly === 15) t -= 0.5; P(im, x, y, idx(MB, t)); }
     for (const [cx, cy, w, h] of [[20, 30, 26, 18], [84, 90, 30, 20], [100, 20, 16, 12]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const eg = Math.round(hash(i >> 1, j >> 1, cx) * 3); if (i < eg || i >= w - eg || j < eg || j >= h - eg) continue; const jj = (cy + j) % 8, lx = (cx + i + (((cy + j) >> 3) % 2) * 12) % 24;
-      P(im, cx + i, cy + j, idx(ST, jj === 7 || lx === 23 ? 1.4 : 3.4 + (jj === 0 ? 1 : 0) + (lx === 22 ? 0.5 : 0))); if (i === eg || j === eg) P(im, cx + i, cy + j, idx(MB, 7)); }
+      P(im, cx + i, cy + j, idx(ST, jj === 7 || lx === 23 ? 1.4 : 3.4 + (jj === 0 ? 1 : 0) + (lx === 22 ? 0.5 : 0))); if (i === eg || j === eg) P(im, cx + i, cy + j, idx(MB, 5)); }
     for (let k = 0; k < 6; k++) { let x = Math.floor(r() * S), y = Math.floor(r() * S); const L = 26 + Math.floor(r() * 26), dir = r() < 0.5 ? 1 : -1;
-      for (let s = 0; s < L; s++) { P(im, x, y, MB[1]); P(im, x + 1, y, MB[6]); const q = r(); if (q < 0.5) y++; else if (q < 0.8) x += dir; else { x += dir; y++; } } }
-    for (let y = 6; y < S; y += 22) { const x0 = Math.floor(hash(y, 1, 3) * 100); for (let i = 0; i < 14; i++) P(im, x0 + i, y, MB[6]); }
+      for (let s = 0; s < L; s++) { P(im, x, y, MB[1]); P(im, x + 1, y, MB[5]); const q = r(); if (q < 0.5) y++; else if (q < 0.8) x += dir; else { x += dir; y++; } } }
+    
     return im;
   } },
   // 13. 128 tile: carved water reliefs: a leaping fish and a scallop shell in arched panels over a frieze of waves
@@ -90,16 +89,16 @@ export const PART_B = [
     for (let k = 0; k < 4; k++) { const y = 4 + k * 16 + (k % 2) * 3, x0 = 6 + hash(k, 1, 2) * 30; for (let q = 0; q < 8; q++) P(im, x0 + q, y, idx(IC, q < 2 || q > 5 ? 0.5 : 1.2)); }
     for (let x0 = 2; x0 < S; x0 += 16) for (let y = 0; y < S; y++) { P(im, x0, y, IR[1]); P(im, x0 + 1, y, IR[3]); P(im, x0 + 2, y, IR[4]); P(im, x0 + 3, y, IR[2]); }
     for (const y0 of [12, 44]) for (let x = 0; x < S; x++) { const on = (x - 2 + S) % 16 < 4; for (let j = 0; j < 6; j++) P(im, x, y0 + j, idx(IR, on ? (j === 0 ? 4.4 : j === 5 ? 1 : 3.2) : j === 0 ? 4.8 : j === 1 ? 3.4 : j === 5 ? 0.6 : j === 4 ? 1.4 : 2.4)); }
-    for (const y0 of [12, 44]) for (let x0 = 2; x0 < S; x0 += 16) { rect(im, x0 - 1, y0 + 1, 6, 4, (i, j) => idx(IR, j === 0 ? 5 : j === 3 ? 1 : i === 4 ? 4 : 3)); for (let j = 0; j < 5 + (x0 % 3) * 3; j++) { P(im, x0 + 1, y0 + 6 + j, RU[j < 3 ? 2 : 1]); P(im, x0 + 2, y0 + 6 + j, RU[0]); } }
+    for (const y0 of [12, 44]) for (let x0 = 2; x0 < S; x0 += 16) { rect(im, x0 - 1, y0 + 1, 6, 4, (i, j) => idx(IR, j === 0 ? 5 : j === 3 ? 1 : i === 4 ? 4 : 3)); for (let j = 0; j < 4 + (x0 % 3) * 2; j++) { P(im, x0 + 1, y0 + 6 + j, RU[j < 3 ? 1.5 : 1]); P(im, x0 + 2, y0 + 6 + j, RU[0]); } }
     return im;
   } },
-  // 15. 64 tile: tufa, the pale pitted lime rock: layered grey, cavities each with a dark roof and a lit lower lip, moss in a few
+  // 15. 64 tile: tufa, the pale pitted lime rock: soft grey layers, big cavities each with a dark roof and a lit lower lip, moss in a few
   { k: 'tufa_pitted', title: 'Pitted tufa with moss in the cavities', kind: 'wall', paint() {
     const S = 64, F = field(121, S, 5, 3), im = mkI(S, MB, 3);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = F(x, y) + 0.3 * Math.sin((y / S) * TAU * 4 + F(x, y) * 2); P(im, x, y, idx(v > 0.25 ? MB : ST, v > 0.25 ? 3.2 + (v > 0.5 ? 1 : 0) : 5.6 - (v < -0.3 ? 1 : 0))); }
-    for (let k = 0; k < 14; k++) { const cx = 2 + Math.floor(hash(k, 1, 8) * 60), cy = 2 + Math.floor(hash(k, 2, 8) * 60), w = 4 + Math.floor(hash(k, 3, 8) * 5), h = 3 + Math.floor(hash(k, 4, 8) * 3), mossy = hash(k, 5, 8) < 0.35;
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = (i === 0 || i === w - 1) && (j === 0 || j === h - 1); if (e) continue; P(im, cx + i, cy + j, j === 0 ? ST[0] : j === 1 ? ST[1] : (mossy && j === h - 1 ? idx(GR, 2.4) : ST[2])); }
-      for (let i = 1; i < w; i++) P(im, cx + i, cy + h, idx(MB, 6)); P(im, cx + w, cy + h - 1, idx(MB, 5)); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = F(x, y) + 0.3 * Math.sin((y / S) * TAU * 4 + F(x, y) * 2); P(im, x, y, idx(MB, v > 0.2 ? 4.2 : v < -0.3 ? 2.8 : 3.5)); }
+    for (let k = 0; k < 9; k++) { const cx = 2 + Math.floor(hash(k, 1, 8) * 58), cy = 2 + Math.floor(hash(k, 2, 8) * 56), w = 6 + Math.floor(hash(k, 3, 8) * 5), h = 4 + Math.floor(hash(k, 4, 8) * 3), mossy = hash(k, 5, 8) < 0.4;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = (i < 1 || i >= w - 1) && (j === 0 || j === h - 1) || (j === 0 && (i < 2 || i > w - 3)); if (e) continue; P(im, cx + i, cy + j, j === 0 ? ST[0] : j === 1 ? ST[1] : mossy && j >= h - 2 ? idx(GR, 2 + (i > w / 2 ? 0.8 : 0)) : idx(ST, 2 - (i < 2 ? 0.8 : 0))); }
+      for (let i = 1; i < w; i++) P(im, cx + i, cy + h, idx(MB, 6)); P(im, cx + w, cy + h - 1, idx(MB, 5)); P(im, cx + w, cy + h - 2, idx(MB, 5)); }
     return im;
   } },
   // 16. 128 tile: ashlar at the waterline of a lit channel: the cold ripple light of the water thrown up the wall in short stacked bands
