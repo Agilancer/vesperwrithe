@@ -83,8 +83,7 @@ function caveFill() {
 function caveBack() {
   const W = 128, H = 128, img = new Img(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = lerp(fbm(x / 20, y / 20, 33, 3), fbm((x + 128) / 20, y / 20, 33, 3), x / W); img.px(x, y, idx(EA, n > 0.58 ? 1 : 0)); }
-  for (let i = 0; i < 8; i++) { const x = Math.floor(hash(i, 0, 3) * W), len = 30 + Math.floor(hash(i, 1, 3) * 60), y0 = Math.floor(hash(i, 2, 3) * H); let xx = x; for (let j = 0; j < len; j++) { xx += hash(i, j >> 2, 9) > 0.8 ? 1 : hash(i, j >> 2, 9) < 0.2 ? -1 : 0; img.px(mod(xx, W), mod(y0 + j, H), RT[1]); if (j % 9 === 0) img.px(mod(xx + 1, W), mod(y0 + j, H), RT[1]); } }
-  return img;
+  return img;   // (plain earth: the roots that come down through the sett are pictures hung from its roof, rootHang, never a pattern in the wall)
 }
 // the barrow chamber's wall (128 x 128, laid from the top of the room: the chamber's eight rows take its lower half
 // first): great uprights shoulder to shoulder, dry-stone corbelling over them, all two steps under the floor
@@ -100,7 +99,7 @@ function edges(cave) {
   if (!cave) eN = lipTile('c', 0);
   else for (let x = 0; x < 16; x++) { const d = 3 + (hash(x >> 2, 0, 5) > 0.5 ? 1 : 0); for (let y = 0; y < d; y++) eN.px(x, y, y === 0 ? ST[4] : y === 1 ? ST[3] : ST[2]); eN.px(x, d, EA[3]); }
   for (let x = 0; x < 16; x++) { eS.px(x, 15, EA[0]); eS.px(x, 14, EA[1]); }
-  for (const [x, h] of [[3, 3], [4, 2], [10, 4], [11, 2]]) for (let j = 0; j < h; j++) eS.px(x, 13 - j + h, RT[1]);
+  if (cave) for (const [x, h] of [[3, 3], [4, 2], [10, 4], [11, 2]]) for (let j = 0; j < h; j++) eS.px(x, 13 - j + h, RT[1]);   // (out of doors the roots under an overhang are pictures of their own: rootHang)
   for (let y = 0; y < 16; y++) { eW.px(0, y, EA[0]); eW.px(1, y, EA[1]); eE.px(15, y, EA[4]); eE.px(14, y, EA[3]); }
   const cNW = new Img(16, 16), cNE = new Img(16, 16), cSW = new Img(16, 16), cSE = new Img(16, 16);
   if (cave) { for (let y = 0; y < 8; y++) for (let x = 0; x < 3; x++) { const c = eN.get(x, y); if (c >>> 24) cNW.px(x, y, c); const c2 = eN.get(15 - x, y); if (c2 >>> 24) cNE.px(15 - x, y, c2); } cNE.px(15, 0, ST[5]); }
@@ -197,13 +196,51 @@ for (let v = 0; v < 4; v++) F['bl' + v] = () => { const w = 22 + v * 6, img = ne
   return [img, (w >> 1) + 4, 2]; };
 // a root or a turf fillet easing the foot of a slope into the flat (laid over the tiles): v 0 rises east, 1 rises west
 for (let v = 0; v < 2; v++) F['sf' + v] = () => { const img = new Img(14, 7); for (let x = 0; x < 14; x++) { const k = v ? x : 13 - x, h = Math.round((k / 13) * (k / 13) * 6); for (let j = 0; j < h; j++) img.px(x, 6 - j, j === h - 1 ? EA[4] : EA[2]); } return [img, v ? 14 : 0, 7]; };
-// roots breaking out of a bank's face where the ground steps down (bank0..2), and the rock's own face doing the same
-// (cf0..1): anchored on the bank's top corner, the face to the east (mirrored for a bank that faces west)
-for (let v = 0; v < 3; v++) F['bank' + v] = () => { const img = new Img(34, 60), r = rng(40 + v); for (let x = 0; x < 16; x++) { const h = 2 + Math.floor(hash(x >> 1, 1, v) * 3); for (let j = 0; j < h; j++) img.px(x + 4, 4 + j + Math.max(0, x - 12), j === 0 ? EA[4] : EA[2]); }
-  for (let k2 = 0; k2 < 5 + v; k2++) { const y0 = 6 + r() * 30, len = 10 + r() * 16, dr = 8 + r() * 22; branch(img, [[10, y0], [16 + len * 0.5, y0 + dr * 0.3], [15 + len, y0 + dr]], 4.2 - k2 * 0.4, 1.4, { R: RT, b: 1 }); }
-  return [img, 16, 4]; };
-for (let v = 0; v < 2; v++) F['cf' + v] = () => { const img = new Img(34, 54); for (let y = 2; y < 54; y++) { const band = Math.floor(y / 9), w = 6 + Math.round(hash(band, 1, v + 3) * 12) - (y > 44 ? (y - 44) : 0); for (let x = 8; x < 16 + w; x++) { const k2 = y % 9; img.px(x, y, idx(GROT, 3 + (x > 12 + w ? 1 : 0) + (k2 === 0 ? 1 : k2 === 8 ? -2 : 0) - (hash((x + band * 5) >> 2, band, v) > 0.75 ? 1 : 0))); } }
-  return [img, 16, 2]; };
+// A bank's face, where the ground steps straight up or down two rows or more (src/woods.js dress lays one picture a
+// bank, anchored on the brow's corner: no stamp is ever repeated down a face or along a room). Painted facing east and
+// mirrored for a bank that faces west, which is then painted darker (the moon is in the east: a west face is in shade).
+//   bank: roots out of the cut earth. Each is seen in the soil coming to the face, comes out of it, and gravity takes
+//   it: a thick one is broken off short, a thin one hangs down the face and tapers out, one loops out and back in, and
+//   one runs the whole way down to the lower ground and into it. Upper ones hang in front of lower ones; those close
+//   under the brow are in its shadow. None stands more than nine pixels off the face.
+//   cf: the hill's rock bedded in the face: level beds of different depth, some standing proud, seams of earth between,
+//   the lowest bed footed on the lower ground with what has fallen from it.
+// rows: the face's height; top: it begins at the brow (a sod of turf overhangs); foot: it ends on the lower ground.
+function bankFace(kind, west, rows, seed, top, foot) {
+  const FX = 26, AW = 14, OY = 4, h = rows * 16, img = new Img(FX + AW, h + OY + 4), r = rng(seed * 131 + rows * 17 + (west ? 53 : 0) + (top ? 7 : 0) + (foot ? 3 : 0) + (kind === 'cf' ? 900 : 0)), lit = !west;
+  if (kind === 'bank') { const B = lit ? 2 : 1, R2 = (pts, w0, w1, b) => branch(img, pts.map(([x, y]) => [FX + x, OY + y]), w0, w1, { R: RT, b: Math.max(0, b) });
+    const tornEnd = (x, y) => { x = Math.round(FX + x); y = Math.round(OY + y); img.px(x, y, RT[lit ? 5 : 4]); img.px(x, y + 1, RT[lit ? 4 : 3]); img.px(x - 1, y, RT[lit ? 4 : 3]); };
+    if (top) { for (let i = 0; i < 4; i++) { const th = 5 - i - (hash(i, seed, 3) > 0.6 ? 1 : 0); for (let j = 0; j < th; j++) img.px(FX + i, OY + j, j === 0 ? EA[4] : j === th - 1 ? EA[1] : EA[lit ? 3 : 2]); }
+      for (let j = 5; j < 12; j++) for (let i = 1; i <= 2; i++) img.px(FX - i, OY + j, EA[1]);                            // the brow's shadow on the face
+      for (let i = 0; i < 3; i++) { const len = 3 + Math.floor(r() * 6), x = FX + i + (i ? 1 : 0); for (let j = 0; j < len; j++) img.px(x, OY + 4 - i + j, RT[j > len - 3 ? 1 : 2]); } }   // root hairs under the sod
+    const run = foot && rows >= 3 && r() < 0.5, y0 = top ? 9 : 2, span = h - (foot ? 14 : 4) - y0, n = Math.max(2, rows - (run ? 1 : 0) - (rows > 4 ? 1 : 0) + (r() < 0.4 ? 1 : 0)), list = [];
+    for (let i = 0; i < n; i++) list.push({ y: y0 + (i + 0.15 + r() * 0.7) * span / n, t: (i * 0.37 + r() * 0.5 + seed * 0.21) % 1, a: r(), c: r() });
+    const inEarth = (y, a, c) => { if (a + c > 0.55) R2([[-5 - a * 7, y - 5 + c * 9], [-3, y - 1 + (c - 0.5) * 2], [-1, y]], 1.4, 2.6, 0); };   // seen in the cut, coming to the face: dark, each at its own slant
+    if (run) { const ys = top ? 10 + r() * 6 : 0, bow = 2.5 + r() * 2, m = ys + (h - ys) * (0.4 + r() * 0.2); inEarth(ys, r(), 0.1);
+      R2([[-1, ys], [2, ys + 2], [bow + 1, ys + (m - ys) * 0.6], [bow - 1.5, m], [bow + 0.5, m + (h - m) * 0.5], [3, h - 6], [6, h - 2], [10, h]], 4, 3, B - 1); }
+    for (const q of list.reverse()) { const b = B - (top && q.y < 18 ? 1 : 0), room = h - q.y - (foot ? 5 : 1); inEarth(q.y, q.a, q.c);
+      if (q.t < 0.3 || room < 14) { const e = [5 + q.a * 3, q.y + 3 + q.c * 3]; R2([[-1, q.y], [3, q.y + 0.6], e], 4.6, 3.2, b); tornEnd(e[0] + 1, e[1] - 1); }
+      else if (q.t > 0.74 && room >= 26) R2([[-1, q.y], [4, q.y + 1], [7, q.y + 6], [6.5, q.y + 13], [2, q.y + 19], [-8, q.y + 23]], 4.2, 3, b);
+      else { const L = Math.min(room - 2, 10 + q.a * 20), o = q.c * 3, curl = q.a > 0.5 ? -1.5 : 1.5; R2([[-1, q.y], [3 + o, q.y + 1], [5.5 + o, q.y + 5], [5 + o + curl * 0.4, q.y + L * 0.6], [4 + o + curl, q.y + L]], 3.6, 1.1, b);
+        if (L > 17) R2([[5.4 + o, q.y + L * 0.4], [7.5 + o, q.y + L * 0.5], [8 + o, q.y + L * 0.5 + 5 + q.c * 5]], 1.6, 0.9, b); } }
+    img.outline(RT[0], { only: (x) => x >= FX });
+  } else { const base = lit ? 3 : 2; let y = top ? 3 + Math.floor(r() * 3) : 0, k = 0, prev = 0;
+    while (y < h) { let bh = 6 + Math.floor(r() * 6); if (h - y - bh < 4) bh = h - y; const last = y + bh >= h, gap = !last && y > 4 && r() < 0.22;
+      const out = gap ? 0 : Math.round(r() * r() * 6) + (last && foot ? 3 : 0), inn = gap ? 0 : 5 + Math.floor(r() * r() * 22), jx = -3 - Math.floor(r() * (inn - 4));
+      for (let j = 0; j < bh && !gap; j++) { const o2 = out - (j === 0 && out > 1 ? 1 : 0) - (j === bh - 1 && out > 2 && !last ? 1 : 0), i2 = inn - (j === 0 || j === bh - 1 ? 2 : 0) - (hash(k, j >> 1, seed) > 0.7 ? 1 : 0);
+        for (let x = -i2; x < o2; x++) { let t = base + (j === 0 ? (x >= prev ? 2 : 1) : j === bh - 1 ? -2 : j === 1 && x < prev ? -1 : 0) + (x >= o2 - 2 && j > 0 && j < bh - 1 ? (lit ? 1 : -1) : 0);
+          if (hash((x + k * 5) >> 2, k, seed + 11) > 0.76 && j > 0) t -= 1; if (x === jx && j > 0) t = 1; img.px(FX + x, OY + y + j, idx(GROT, t)); } }
+      prev = out; y += bh; k++; }
+    if (foot) for (const [dx, rx, ry] of [[4 + r() * 3, 3.6, 2.6], [10 + r() * 2, 2.2, 1.6]]) img.ellipse(FX + prev + dx - 3, OY + h - ry + 0.5, rx, ry, (x, yy, u, v) => (yy >= OY + h ? 0 : idx(GROT, base + (v < -0.2 ? 1 : 0) - (v > 0.5 ? 1 : 0))));   // what has fallen from it
+    img.outline(GROT[0], { only: (x, yy) => x >= FX && yy < OY + h });
+  }
+  return west ? [img.flipX(), AW, OY] : [img, FX, OY];
+}
+// every face a room may ask for: <kind><E|W><rows><t><f>_<variant> (t: from the brow; f: to the foot). A face up to six
+// rows is one picture; a higher one is a top of four rows, middles of four, and a foot
+export const FACES = { tf: [[2, 3, 4, 5, 6], 3], t: [[2, 3, 4, 5, 6], 2], '': [[4], 3], f: [[2, 3, 4, 5], 2] };
+for (const kind of ['bank', 'cf']) for (const d of ['E', 'W']) for (const [tf, [rowsL, nv]] of Object.entries(FACES)) for (const rows of rowsL) for (let v = 0; v < nv; v++)
+  F[`${kind}${d}${rows}${tf}_${v}`] = () => bankFace(kind, d === 'W', rows, v + 1, tf.includes('t'), tf.includes('f'));
 // mist lying on the ford (laid in FRONT of him, a dither a few rows deep: his boots are in it)
 F.mistf = () => { const W = 224, H = 36, img = new Img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2), d = (1 - u * u) * (0.95 - Math.abs(y - 20) / 20) + Math.sin(x / 17 + y / 9) * 0.1; if (d > 0 && bayer(x, y) < d) img.px(x, y, y > 22 ? E.mist[1] : y > 10 ? E.mist[2] : CL[4]); } return [img, 0, H]; };
 // fallen trunks: lg (two rows, lying on the ground), lp (one row, a way across a gap), fg (the fallen giant: one row to
@@ -227,7 +264,17 @@ for (let v = 0; v < 3; v++) { F['pk' + v] = () => { const i = plank(v); outline(
 // a ledge of stone jutting from a rock face (the way up out of the ravine): L / M / R
 for (const e of ['L', 'M', 'R']) F['ld' + e] = () => { const img = new Img(16, 12); for (let x = 0; x < 16; x++) { const th = e === 'L' ? Math.min(9, 4 + x) : e === 'R' ? Math.min(9, 4 + (15 - x)) : 9 - (hash(x >> 2, 1, 4) > 0.6 ? 1 : 0); for (let j = 0; j < th; j++) img.px(x, j, idx(GROT, j === 0 ? 6 : j === 1 ? 5 : j === th - 1 ? 1 : 3 - (hash(x >> 2, j >> 1, 9) > 0.7 ? 1 : 0))); } return [img, 0, 0]; };
 // the dark behind a hole in the ground (the sett's crawl, the barrow's passage): packed earth, two steps under
-F.ub = () => { const img = new Img(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) img.px(x, y, fbm(x / 14, y / 14, 33, 3) > 0.56 ? EA[1] : EA[0]); for (let k = 0; k < 3; k++) { let xx = 10 + k * 20; for (let j = 0; j < 40; j++) { xx += hash(k, j >> 2, 9) > 0.8 ? 1 : hash(k, j >> 2, 9) < 0.2 ? -1 : 0; img.px(xx, 6 + k * 8 + j, RT[1]); } } return [img, 0, 0]; };
+F.ub = () => { const img = new Img(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) img.px(x, y, fbm(x / 14, y / 14, 33, 3) > 0.56 ? EA[1] : EA[0]); return [img, 0, 0]; };   // (no roots drawn in it: it is laid in rows, and a root would come round every 64 px)
+// roots hanging from an earth roof (a crawl under a bank, the sett): a few to a picture, each its own length and
+// thickness, tapering, pulled straight by its own weight with a kink or a hooked end, a hair or two beside them; hung
+// from the picture's top middle. `long`: a curtain of them (the sett's), down to 60 px
+function rootHang(v, long) { const r = rng(300 + v * 17 + (long ? 99 : 0)), n = long ? 9 : 2 + (v % 3), W = long ? 56 : 26, img = new Img(W, long ? 66 : 26), xs = [];
+  for (let i = 0; i < n; i++) xs.push(3 + (i + 0.2 + r() * 0.6) * (W - 6) / n);
+  for (let i = 0; i < n; i++) { const x = xs[(i * 3) % n], thick = r() < (long ? 0.45 : 0.4), L = (long ? 18 + r() * 44 : 6 + r() * (thick ? 9 : 14)), k = (r() - 0.5) * 5, hook = r() < 0.3 ? (r() < 0.5 ? -3 : 3) : 0;
+    branch(img, [[x, -1], [x + k * 0.3, L * 0.35], [x + k, L * 0.7], [x + k + hook * 0.4, L - 2], [x + k + hook, L - (hook ? 3 : 0)]], thick ? (long ? 4.6 : 3.6) : 2, thick ? 1.4 : 0.9, { R: RT, b: thick ? 2 : 1 });
+    if (thick && L > 14) branch(img, [[x + k * 0.4, L * 0.45], [x + k * 0.4 + (k > 0 ? -3 : 3), L * 0.6], [x + k * 0.4 + (k > 0 ? -3.5 : 3.5), L * 0.6 + 4 + r() * 5]], 1.5, 0.9, { R: RT, b: 1 }); }
+  return [img, W >> 1, 0]; }
+
 // warm light on the ground by a fire: the lip and a little of the earth under it in the fire's colours, its ends
 // dithered out (laid over the tiles of whatever stretch; a patch, never a glow in the air)
 F.fglow = () => { const W = 120, img = new Img(W, 12); for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2); for (let d = 0; d < 10; d++) { const dens = 1.15 - u * 1.1 - d * 0.05; if (bayer(x, d) >= dens) continue; img.px(x, d + 1, d === 0 ? (u < 0.4 ? WD[5] : WD[4]) : d < 3 ? WD[u < 0.4 ? 4 : 3] : d < 6 ? WD[2] : WD[1]); } } return [img, W >> 1, 1]; };
@@ -264,7 +311,7 @@ const CF = {
   beam: () => { const img = new Img(80, 12); for (let y = 0; y < 12; y++) for (let x = 0; x < 80; x++) img.px(x, y, idx(NW, 2 + (y < 3 ? 1 : y > 9 ? -1 : 0))); outline(img); return [img, 40, 0]; },
   bones: () => { const img = new Img(40, 14); for (const [x, y, n] of [[4, 10, 10], [16, 12, 12], [26, 9, 8]]) for (let i = 0; i < n; i++) { img.px(x + i, y, BONE[3]); img.px(x + i, y + 1, BONE[1]); }
     img.ellipse(12, 6, 5, 4, (x, y, u, v) => (u < -0.2 && v > -0.2 && v < 0.3 && Math.abs(u + 0.5) < 0.2 ? BONE[0] : idx(BONE, 2 + (u > 0.3 ? 1 : 0)))); outline(img); return [img, 20, 14]; },
-  rootcurtain: () => { const img = new Img(50, 70); for (let k = 0; k < 10; k++) { const x = 3 + k * 5, len = 30 + Math.floor(hash(k, 4, 6) * 40); for (let j = 0; j < len; j++) img.px(x + (j >> 4 & 1), j, idx(RT, 2 - (j > len - 6 ? 1 : 0))); } return [img, 25, 0]; },
+  rootcurtain: () => rootHang(1, true), ...Object.fromEntries(Array.from({ length: 6 }, (_, v) => ['rooth' + v, () => rootHang(v)])),
   tomb: () => { const img = new Img(100, 40); for (let y = 8; y < 40; y++) for (let x = 2; x < 98; x++) img.px(x, y, y === 8 ? ST[6] : y < 11 ? ST[5] : y === 39 ? ST[1] : x > 94 ? ST[5] : (x % 24 === 1 ? ST[2] : ST[4 - (hash(x >> 3, y >> 3, 3) > 0.7 ? 1 : 0)]));
     for (let x = 0; x < 100; x++) for (let j = 0; j < 4; j++) img.px(x, 4 + j, j === 0 ? ST[6] : j === 3 ? ST[2] : ST[5]);   // the lid, overhanging
     for (let k = 0; k < 3; k++) img.ellipse(26 + k * 24, 24, 6, 6, (x, y, u, v) => (Math.abs(Math.hypot(u, v) - 0.7) < 0.22 ? ST[2] : 0)); outline(img, ST[0]); return [img, 2, 40]; },
@@ -287,7 +334,7 @@ const STRETCH = {
     leanto: PROPS[2].leanto, firering: PROPS[2].firering, gamepole: PROPS[2].gamepole, snare: PROPS[2].snare, hideframe: PROPS[2].hideframe, bender: PROPS[2].bender, chop: PROPS[2].chop, trap: PROPS[2].trap }),
   // (the hollow is all banks: its oak stands at the brow of the first slope and sends a root down it, alderF the same on
   // its ledge, alder1 keeps its west toes on its own ground)
-  3: () => ({ ...T.trunkSet('alder', { w: 30, wb: 44 }), ...crowns(FOL), oakA: () => T.oak(3, { ext: [999, 44], fall: [{ s: 1, at: 44, run: 36 }], deep: 40 }), alder0: () => T.alder(4), alder1: () => T.alder(5, { ext: [22, 999] }), alderF: () => T.alder(4, { ext: [999, 16], fall: [{ s: 1, at: 16, run: 24 }], deep: 28 }), ...many('willow', 2, (v) => T.willow(2 + v * 5)), ...many('pollard', 2, (v) => T.pollard(3 + v * 4)),
+  3: () => ({ ...T.trunkSet('alder', { w: 30, wb: 44 }), ...crowns(FOL), ...many('rooth', 6, (v) => rootHang(v)), oakA: () => T.oak(3, { ext: [999, 44], fall: [{ s: 1, at: 44, run: 36 }], deep: 40 }), alder0: () => T.alder(4), alder1: () => T.alder(5, { ext: [22, 999] }), alderF: () => T.alder(4, { ext: [999, 16], fall: [{ s: 1, at: 16, run: 24 }], deep: 28 }), ...many('willow', 2, (v) => T.willow(2 + v * 5)), ...many('pollard', 2, (v) => T.pollard(3 + v * 4)),
     mill: PROPS[3].mill, millwheel: PROPS[3].millwheel, abut: PROPS[3].abut, abutE: () => { const [im, ox, oy] = PROPS[3].abut(); return [im.flipX(), im.w - ox, oy]; }, parapet: PROPS[3].parapet, parapetE: () => { const [im, ox, oy] = PROPS[3].parapet(); return [im.flipX(), im.w - ox, oy]; },
     pier: PROPS[3].pier, weir: PROPS[3].weir, punt: PROPS[3].punt, ...many('rush', 3, (v) => PROPS[3].rush(v)) }),
   4: () => ({ ...T.trunkSet('oak', { w: 36, wb: 52 }), tkT: T.trunkSet('oak', { w: 36 }).tkT, hangTree: T.hangTree, ...many('thorn', 2, (v) => T.thorn(2 + v * 3)), ...LOOK, ...crowns(FOL),

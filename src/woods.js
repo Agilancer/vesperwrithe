@@ -253,8 +253,8 @@ const BUILD = {
     k.ground([['f', 14], ['u', 1], ['f', 8], ['u', 2], ['f', 61], ['d', 3]], 20);
     k.water(36, 84, 19, 24);
     k.canopy(4, 0.5);
-    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(29); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
-    k.stand('rootplate', 35, { foot: 17, z: 9, dx: 6 });   // over the trunk's end: the butt of the bole runs on into it
+    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
+    k.feat('rootplate', 36 * TILE, 17 * TILE, { layer: 'over' });   // at the brink, over the ground and the trunk's end: the butt of the bole runs on into it, its hollow in the bank beside it
     k.stand('fbole', 7, { layer: 'front' }); k.stand('fbole', 113, { layer: 'front' });   // a bole near the eye, at the room's ends only
     k.log(36, 49, 17, 'giant'); k.log(55, 67, 17, 'giant'); k.log(72, 84, 17, 'giant');
     k.rock(76, 2, 21, 24); k.rock(44, 3, 22, 24);
@@ -287,9 +287,10 @@ const BUILD = {
       ['f', 14], ['u', 5], ['f', 2], ['s', -3], ['f', 3], ['u', 4], ['f', 1], ['s', -3], ['f', 2], ['u', 4], ['f', 1], ['s', -3], ['f', 2], ['u', 3]], 20);
     // the sett's way in: two rows high, under the roots of the west bank (only the Low Road goes in)
     k.carve(0, 41, 3, 44); k.carve(4, 43, 36, 44); k.backfill(0, 41, 36, 44);
-    k.stand('oakA', 2, { z: 0, foot: 20, dx: 4 }); k.stand('alderF', 25, { foot: k.top(25), z: 0, dx: 0 });   // each at the brow of its slope, a root gone down it (tools/art/woods.mjs) k.stand('willow0', 40, { z: 0 }); k.tree(46, { crownY: 6 });
+    k.stand('oakA', 2, { z: 0, foot: 20, dx: 4 }); k.stand('alderF', 25, { foot: k.top(25), z: 0, dx: 0 }); k.stand('willow0', 40, { z: 0 }); k.tree(46, { crownY: 6 });   // the oak and the alder each at the brow of its slope, a root gone down it (tools/art/woods.mjs)
     k.stand('alder1', 59, { z: 0, foot: k.top(59) }); k.stand('pollard0', 15, { dx: 0 }); k.stand('pollard1', 34);   // each on a level of the bank
     k.bough(46, 52, 37); k.bough(40, 45, 33);
+    for (const [px, v] of [[78, 2], [121, 0], [171, 4], [236, 1], [262, 5], [331, 3], [392, 0], [447, 2], [476, 4], [541, 1], [583, 3]]) k.feat('rooth' + v, px, 43 * TILE, { z: -8 });   // the roots through the crawl's roof, no two spaced alike
     for (const x of [38, 43, 49]) k.stand('rush' + (x % 3), x, { z: 7 });
     k.zones(37, 52, ['mireghoul', 'walker', 'rootgnawer', 'mourner', 'centipede'], { max: 3, every: 200 });
     k.zones(2, 30, ['walker', 'mandrake', 'shroom']); k.zones(53, 79, ['mireghoul', 'tick']);
@@ -396,12 +397,12 @@ const BUILD = {
       k.solid(b, row + 1, b, k.H - 1); k.set(b, row, T.UP); r.surf[b] = row + 1; r.slope[b] = 'u';
     }
     k.rock(52, 2, 19, 24); k.planks(56, 61, 19); k.log(64, 69, 19, true);   // the way over: boulder, raft, the fallen pine
-    k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('clamp', 15, { z: 2 }); k.stand('burnt3', 21, { z: 0 });
+    k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('clamp', 15, { z: 2 }); k.stand('burnt3', 18, { z: 0 });
     k.stand('willowD', 38, { foot: 21, z: 0 }); k.bough(34, 40, 16); k.stand('willowD', 92, { foot: 21, z: 0 }); k.r.trunks.push([38, 0, 21]);
     k.stand('fbole', 9, { layer: 'front' }); k.stand('fbole', 116, { layer: 'front' });
     k.stand('ferrypost', 46, { foot: 20 }); k.stand('ferrypost', 76, { foot: 20 });
     k.stand('burnt1', 30, { foot: 21, z: 0 }); k.stand('burnt2', 84, { foot: 21, z: 0 });
-    k.stand('burnhut', 105); k.stand('sacks', 110); k.stand('burnt2', 100, { z: 0 }); k.stand('burnt0', 115, { z: 0 }); k.stand('stump1', 112); k.stand('stump1', 5);
+    k.stand('burnhut', 105); k.stand('sacks', 108); k.stand('burnt2', 102, { z: 0 }); k.stand('burnt0', 116, { z: 0 }); k.stand('stump1', 110); k.stand('stump1', 4);
     k.ent('chest', 62, 24, { item: 'arms', id: 'woods_9:arms' });   // on the bed of the channel, in plain sight: one for the Tidebreath
     k.foe('grindylow', 58, 24); k.foe('weirwarden', 68, 24); k.foe('nix', 88, 21);
     k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
@@ -440,6 +441,7 @@ const BUILD = {
     k.ground([['f', 40]], 20); k.solid(0, 0, 39, 9); k.solid(0, 10, 4, 15); k.solid(33, 10, 39, 13);
     k.ent('vessel', 9.5, 20, { what: 'mana', id: 'woods_vessel_sett' }); k.ent('chest', 18, 20, { item: 'gold', id: 'woods_sett:gold' });
     k.stand('bones', 25, { dy: 0 }); k.stand('rootcurtain', 30, { foot: 14, dy: 0 });
+    for (const [px, v] of [[102, 3], [171, 0], [214, 5], [296, 2], [351, 4], [398, 1]]) k.feat('rooth' + v, px, 10 * TILE);   // roots through the roof
   },
   // the barrow's chamber: a grate a few steps in, a life vessel on the tomb of whoever was laid here first
   woods_crypt(k) {
@@ -466,7 +468,7 @@ const WSKY = {
 // grows in this stretch standing over the lip (grass, fern, reed, heather, burnt stubble), stones and roots breaking it,
 // stones and roots bedded in the earth under it, and leaves along every bough where the trees still have them. Seeded
 // by the room, never in a doorway or a river, and only where the earth is whole.
-const OVER = { bank: [3, 30], cf: [2, 30], tf: [6, 18], fn: [6, 50], rd: [6, 24], ht: [6, 32], dg: [6, 24], cs: [6, 24], og: [6, 24], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34], es: [6, 24] };   // variants, widest px
+const OVER = { tf: [6, 18], fn: [6, 50], rd: [6, 24], ht: [6, 32], dg: [6, 24], cs: [6, 24], og: [6, 24], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34], es: [6, 24] };   // variants, widest px
 function dress(k) {
   const r = k.r, W = k.W, H = k.H, R = rng(hashStr(r.id + ':dress')), out = (r.over = []), S = ST[r.st], paved = r.edgeF === 'g';
   const pick = (t) => t + Math.floor(R() * OVER[t][0]), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
@@ -480,9 +482,18 @@ function dress(k) {
   // on the slopes too (a slope is a bank of the same earth: what grows on the flat grows on it), each at the height of its column
   if (!paved) for (let x = 3; x < W - 3; x++) { if (!r.slope[x] || wet(x) || R() > 0.5 || r.at(x, r.surf[x] - 2) !== T.AIR) continue; const t = S.tufts[Math.floor(R() * S.tufts.length)], dx = 3 + Math.floor(R() * 10);
     out.push({ k: (t === 'fn' || t === 'rd' ? 'tf' : t) + Math.floor(R() * 3), x: x * TILE + dx, y: r.surf[x] * TILE - (r.slope[x] === 'u' ? dx : TILE - dx) + 1 }); }
-  // where the ground steps straight up or down (a bank two rows high or more), roots or rock break out of its face
-  for (let x = 3; x < W - 4; x++) { const a = k.top(x), b = k.top(x + 1), d = Math.abs(a - b); if (d < 2 || wet(x) || wet(x + 1) || r.bm[Math.min(a, b) * W + x] || r.bm[Math.min(a, b) * W + x + 1]) continue;
-    const rocky = r.fillF === 'fillrock', n = Math.min(3, Math.ceil(d / 3)); for (let i = 0; i < n; i++) out.push({ k: rocky ? pick('cf') : pick('bank'), x: (x + 1) * TILE, y: (Math.min(a, b) + i * 3) * TILE + (i ? Math.floor(R() * 10) : 0), ...(a < b ? {} : { flip: true }) }); }
+  // where the ground steps straight up or down (a bank two rows high or more), its face is dressed whole from brow to
+  // foot: roots out of the cut earth, or the hill's rock (tools/art/woods.mjs bankFace). One picture a bank (a face over
+  // six rows in lengths of four), and no picture twice in a room while there are others
+  const NV = { tf: 3, t: 2, '': 3, f: 2 }, used = {};
+  for (let x = 3; x < W - 4; x++) { const a = k.top(x), b = k.top(x + 1); if (Math.abs(a - b) < 2 || wet(x) || wet(x + 1)) continue;
+    const east = a < b, hi = east ? x : x + 1, lo = east ? x + 1 : x, y0 = Math.min(a, b), y1 = Math.max(a, b); let d = 0;
+    while (y0 + d < y1 && earth(hi, y0 + d) && r.at(lo, y0 + d) === T.AIR && !r.bm[(y0 + d) * W + lo]) d++;
+    if (d < 2) continue;
+    const pre = (r.fillF === 'fillrock' ? 'cf' : 'bank') + (east ? 'E' : 'W'), foot = y0 + d === y1;
+    const put = (rows, tf, y) => { const n = used[rows + tf] = (used[rows + tf] ?? -1) + 1; out.push({ k: `${pre}${rows}${tf}_${n % NV[tf]}`, x: (x + 1) * TILE, y: y * TILE }); };
+    if (d <= 6) { put(d, foot ? 'tf' : 't', y0); continue; }
+    put(4, 't', y0); let y = y0 + 4; while (y0 + d - y >= (foot ? 6 : 4)) { put(4, '', y); y += 4; } if (foot) put(y0 + d - y, 'f', y); }
   if (!paved) for (let x = 5 + Math.floor(R() * 10); x < W - 3; x += 12 + Math.floor(R() * 18)) { const t = S.roots && R() < 0.3 * S.roots ? 'lt' : 'lr', h = half(t); if (flat(x - h, x + h)) out.push({ k: pick(t), x: x * TILE + 8, y: r.surf[x] * TILE }); }
   for (let x = 4 + Math.floor(R() * 8); x < W - 3; x += 7 + Math.floor(R() * 12)) { const t = !S.roots || R() < 0.55 ? 'ec' : 'er', h = half(t), d = 1 + Math.floor(R() * 5), y = r.surf[x] + d;
     if (solidBox(x - h, x + h, y - 1, y + 2)) out.push({ k: pick(t), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 8) }); }
