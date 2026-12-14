@@ -191,8 +191,18 @@ function gobHead(k, q, deg, R, o = {}) {
   if (o.mo) { k.poly([L(0.5, 1.6), L(4.6, 1.4), L(4, 3.8), L(1, 3.8)], E.ink, { i: 1, rim: false }); for (const x of [1.4, 2.6, 3.8]) k.px(L(x, 1.8), HORN[4]); }
   else { k.line(L(0.5, 2), L(4.5, 1.6), E.ink[1]); for (const x of [1.5, 3.2]) k.px(L(x, 1.6), HORN[4]); }
   if (o.goggles) { k.ball(L(2.4, -1.6), 2.2, 2, GOLD, { i: 2 }); k.dot(L(2.6, -1.6), GLASS[o.goggles > 1 ? 5 : 4], 2, 2); k.line(L(0.5, -2), L(-3.5, -1.5), LEATH[2]); }
+  else if (o.bright) { k.dot(L(2.5, -1.6), R[1], 5, 4); k.dot(L(2.5, -1.6), o.eye ?? GOLD[4], 3, 2); k.px(L(3.5, -1.6), VOID); }
   else { k.dot(L(2.5, -1.6), o.eye ?? GOLD[4], 3, 2); k.px(L(3, -1.6), VOID); }
   if (o.horns) horn(k, L(0.5, -3.6), -95, -55, 5, 1.8, HORN, 3);
+}
+// a rim of light along the edges of the drawn figure that face the one light (above and in front), in the brightest tone
+// of whatever it falls on: it lifts a small dark thing off a dark wall
+function rimLit(k, ramps) {
+  k.part(() => { const I = k.F.img, A = (x, y) => I.a(x, y) > 0;
+    for (let y = 1; y < I.h; y++) for (let x = 0; x < I.w - 1; x++) {
+      if (!A(x, y) || !(!A(x, y - 1) || (!A(x + 1, y) && !A(x + 1, y - 1)))) continue;
+      const c = I.get(x, y), R = ramps.find((r) => r.includes(c)); if (R) k.L.px(x, y, R[R.length - 1]);
+    } });
 }
 // Gremlin: knee-high, olive, all ears and grin, a leather jerkin stuffed with stolen tools. It scampers about and throws
 // spanners
@@ -201,7 +211,7 @@ const GREM = {
   tw: [6, 6.5, 7], aw: [2.4, 2, 1.8], lw: [3, 2.6, 2],
   R: { body: LEATH, arm: E.grem, leg: E.grem, skin: E.grem }, sep: E.grem[0],
   lower: (k, g) => { k.tube([g.at(1, -3.5), g.at(1, 3.5)], [1.6, 1.6], LEATH, { i: 4 }); k.px(g.at(1, 2), IRN[4]); k.line(g.at(0.5, 3), g.at(-2.5, 4), IRN[3]); },
-  head: (k, g, p) => gobHead(k, add(g.head, [1, -1]), (p.ha || 0) + (p.lean || 0) * 0.4, E.grem, { mo: p.mo, ear: p.ear }),
+  head: (k, g, p) => gobHead(k, add(g.head, [1, -1]), (p.ha || 0) + (p.lean || 0) * 0.4, E.grem, { mo: p.mo, ear: p.ear, bright: true, eye: HF[5] }),
   hand: (k, el, h, far) => k.ball(h, 1.3, 1.2, E.grem, { i: far ? 2 : 3 }),
   foot: (k, a, pitch, far) => k.poly([add(a, [-1.5, -0.6]), add(a, [3, 0]), add(a, [3, 1.5]), add(a, [-1.5, 1.5])], E.grem, { i: far ? 1 : 2 }),
   near: (k, g, p) => { if (p.sp) spanner(k, g.armN.hand, p.sp); k.mark('fire', g.armN.hand); },
@@ -229,19 +239,27 @@ const HOMUN = {
 };
 const hmBase = { hip: [0, 9.5], lean: 14, curl: 4, an: [30, 60], af: [20, 50], ka: -10, fn: [2.5, 0, 0], ff: [-2.5, 0, 0] };
 
-// Retort Imp: a wingless imp in a scorched apron and brass goggles with a satchel of flasks, who throws them; they
+// Retort Imp: a wingless imp gone sooty violet at the bench, in a scorched apron and brass goggles, a great retort of
+// bile on its back; it throws flasks of the stuff, they
 // break and the stuff in them burns on the floor
 function flask(k, c, a, full = true) { const u = ray(a), n = perp(u); k.ball(c, 2.6, 2.6, GLASS, { i: 3, fn: (uu, v, t) => ((uu * u[0] + v * u[1]) > -0.1 && full ? band(E.bile, t, 3) : undefined) }); k.shaft(add(c, u, -2), add(c, u, -4.8), GLASS, { w: 1.6, i: 4 }); k.px(add(c, u, -5.2), WOOD[3]); k.px(add(add(c, u, 1), n, -1), WHITE); }
-const WOOD = ENV.wood;
+const WOOD = ENV.wood, SOOT = E.hell;
+// the great retort it carries on its back: a round glass belly half full of bile, a long neck up past its ear, a cork
+function retort(k, c, a) {
+  const u = ray(a), n = perp(u), top = add(c, u, 10.5);
+  k.tube([add(c, u, 4), top], [3.4, 2.6], GLASS, { i: 4 }); k.dot(add(top, u, 1), WOOD[3], 3, 2);
+  k.ball(c, 5.6, 5.6, GLASS, { i: 3, hi: true, fn: (uu, v, t) => (v > 0.3 ? band(E.bile, t, E.bile.length - 2) : v > 0.05 ? E.bile[E.bile.length - 1] : undefined) });
+  k.dot(add(c, [2, -3]), WHITE, 2, 2);
+}
 const RETORT = {
   d: { T: 9.5, UA: 5, FA: 5, TH: 6, SH: 6.5, ANK: 1.5, NK: 2, shD: 1.5, shN: -0.5, shF: 1.2 },
   tw: [6.4, 6.4, 7.4], aw: [2.4, 2, 1.8], lw: [3.2, 2.6, 2.1],
-  R: { body: E.imp, arm: E.imp, leg: E.imp, skin: E.imp }, sep: E.imp[0],
-  back: (k, g) => { const b = g.at(6, -4.5); k.ball(b, 3.2, 3.8, LEATH, { i: 3 }); flask(k, add(b, [-1, -4]), -80); flask(k, add(b, [1.5, -3.5]), -100); },
+  R: { body: SOOT, arm: SOOT, leg: SOOT, skin: SOOT }, sep: SOOT[0],
+  back: (k, g, p) => { const b = g.at(6.5, -7.5); retort(k, b, -112 + (p.lean || 0) * 0.5); },
   lower: (k, g) => { const a = g.at(9, 1.5), b = g.at(-3, 4); k.poly([add(a, [-1, 0]), add(a, [3.2, 0]), add(b, [3.4, 0]), add(b, [-1.5, 0])], LEATH, { i: 3 }); k.dot(vlerp(a, b, 0.6), HF[2], 2, 1); },
-  head: (k, g, p) => gobHead(k, add(g.head, [1, -1]), (p.ha || 0) + (p.lean || 0) * 0.4, E.imp, { goggles: p.gg ?? 1, horns: true, mo: p.mo, ear: 2 }),
-  hand: (k, el, h, far) => k.ball(h, 1.3, 1.2, E.imp, { i: far ? 2 : 3 }),
-  foot: (k, a, pitch, far) => hoof(k, add(a, [0, 0.4]), far, E.hell),
+  head: (k, g, p) => gobHead(k, add(g.head, [1, -1]), (p.ha || 0) + (p.lean || 0) * 0.4, SOOT, { goggles: p.gg ?? 1, horns: true, mo: p.mo, ear: 2 }),
+  hand: (k, el, h, far) => k.ball(h, 1.3, 1.2, SOOT, { i: far ? 2 : 3 }),
+  foot: (k, a, pitch, far) => hoof(k, add(a, [0, 0.4]), far, E.hound),
   near: (k, g, p) => { if (p.fl) flask(k, add(g.armN.hand, [0, -2]), p.fl); k.mark('fire', add(g.armN.hand, [0, -2])); },
 };
 const rtBase = { hip: [0, 10], lean: 12, curl: 4, an: [20, 40], af: [10, 40], fn: [2.5, 0, 0], ff: [-2.5, 0, 0] };
@@ -463,7 +481,7 @@ export const KINDS = {
     shots: { wisp: { n: 3, dur: 4, cell: [24, 32, 12, 16], draw: wispShot } },
   },
   gremlin: {
-    name: 'Gremlin', cell: [64, 48, 28, 40], base: grBase, draw: (k, p) => biped(k, GREM, p),
+    name: 'Gremlin', cell: [64, 48, 28, 40], base: grBase, draw: (k, p) => { const g = biped(k, GREM, p); rimLit(k, [E.grem, LEATH]); return g; },
     anims() {
       const b = grBase, H = b.hip[1];
       return {
