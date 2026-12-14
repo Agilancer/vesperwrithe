@@ -177,7 +177,7 @@ export const KINDS = {
     },
     shots: { splash } },
   weirwarden: { name: 'Weir Warden', cell: [192, 176, 88, 128], base: { hip: [0, -2], lean: 4, curl: 4, anT: [8, 22], af: [8, 100], fn: [3, 0, 0], ff: [-3, 0, 0], ha: 0, jaw: 0, wa: -80 },
-    draw: draw(river(E.scale, E.scaleB, { z: 1.22, wd: 0.6, lk: 1, crown: true, hair: 3, hairL: 12, ring: E.scaleB[4], leister: true, scales: true }), 1.25),
+    draw: draw(river(E.scale, E.scaleB, { species: 'warden', z: 1.22, wd: 0.6, lk: 1, crown: true, hair: 3, hairL: 12, ring: E.scaleB[4], leister: true, scales: true }), 1.25),
     anims: () => riverAnims(1.3, { H: -1.5, extra: (X, H, up) => ({
       // the leister comes back to its ear (the tell, held), then the hero's throw: over, and the spear leaves the hand
       attack: { hit: 2, from: 'tip', frames: [fr(8, up(H, { anT: undefined, ...thr(1, 1.1), lean: 0, wa: -40 })), fr(16, up(H - 0.5, { anT: undefined, ...thr(0, 1.22), wa: -14, ha: -6, jaw: 6 })),
