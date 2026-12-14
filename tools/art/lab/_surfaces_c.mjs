@@ -3,19 +3,17 @@
 import { mkI, P, G, rect, box, line, disc, ring, lift, field, idx, drip, blot, hash, rng, wrap, E, BZ, VG, IR, HL, DP, EA, ST, WD, WX, CU, SL, GN, IC, GV, GB, GRD, MB, BN, RG, GM, DT } from './_surfaces_kit.mjs';
 
 export const PART_C = [
-  // 17. a checker floor of ochre and black glazed tile (32 px), chipped, with burn holes where crucibles split: char-rimmed, down to the dark under-floor
-  { k: 'checker_burn_holes', title: 'Black and ochre checker, burnt through', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, DP, 0), T = 32;
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const ochre = (i + j) % 2 === 0, h = hash(i, j, 3);
-      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { let t; const rim = y < 2 ? 1 : y > T - 3 ? -1 : 0, ed = x > T - 3 ? 0.6 : x < 2 ? -0.6 : 0;
-        if (ochre) t = idx(RG, 1.9 + rim + ed + (h < 0.3 ? -0.5 : 0)); else t = idx(DP, 2 + rim * 0.8 + ed * 0.6 + (h > 0.7 ? 0.4 : 0));
-        P(im, i * T + x, j * T + y, t); }
-      for (let k = 0; k < T; k++) { P(im, i * T + k, j * T + T - 1, EA[0]); P(im, i * T + T - 1, j * T + k, EA[0]); P(im, i * T + k, j * T, ochre ? idx(RG, 3.6) : idx(DP, 3.4)); } }
-    for (const [cx, cy, rx, ry, sd] of [[40, 22, 9, 6, 1], [100, 70, 11, 7, 2], [30, 100, 7, 5, 3]]) {
-      blot(im, cx, cy, rx + 5, ry + 4, sd, (x, y, e) => { lift(im, x, y, e > 0.7 ? -2 : -3); }, 0.22);
-      blot(im, cx, cy, rx, ry, sd + 4, (x, y, e, dx, dy) => P(im, x, y, e > 0.82 ? EA[1] : dy < -ry * 0.3 && dx > 0 ? DP[1] : DP[0]), 0.25);
-      for (let a = 0; a < rx; a++) P(im, cx - 2 + a, cy + ry - 1, EA[2]); }
-    for (const [x, y] of [[26, 28], [92, 4], [60, 62], [120, 108]]) { rect(im, x, y, 4, 3, DP[0]); P(im, x + 1, y, RG[1]); } // chips off the corners
+  // 17. a floor of great ochre and black diamonds, and in the heart of one a hearth burn: charred rings, a black hole burnt through, cracked tile round it
+  { k: 'diamond_hearth_burn', title: 'Great diamonds, burnt through at the hearth', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, DP, 0), D = 64;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x + y, v = x - y + S, a = u % D, b = v % D, odd = (Math.floor(u / D) + Math.floor(v / D)) % 2 === 0, e = Math.min(a, D - 1 - a, b, D - 1 - b);
+      const lit = a < 3 && b > 3 ? 1 : (D - 1 - b < 3 ? 0.6 : 0), shade = (D - 1 - a < 3 || b < 3) ? -1 : 0;
+      let c = odd ? idx(RG, 1.9 + (hash(Math.floor(u / D), Math.floor(v / D), 3) < 0.3 ? -0.4 : 0) + lit * 0.8 + shade * 0.7) : idx(DP, 2 + lit * 0.8 + shade * 0.5); if (e === 0) c = EA[0]; P(im, x, y, c); }
+    blot(im, 64, 64, 30, 22, 2, (x, y, e) => lift(im, x, y, e > 0.8 ? -2 : -3), 0.22);
+    blot(im, 64, 64, 20, 14, 5, (x, y, e) => P(im, x, y, e > 0.82 ? EA[2] : e > 0.55 ? EA[0] : DP[0]), 0.25);
+    blot(im, 62, 66, 9, 6, 8, (x, y, e, dx, dy) => P(im, x, y, e > 0.8 ? EA[1] : dy < -2 && dx > 0 ? DP[1] : idx(DP, 0)), 0.3);
+    for (let k = 0; k < 7; k++) { let x = 64 + Math.cos(k * 0.9) * 20, y = 64 + Math.sin(k * 0.9) * 14; const a = k * 0.9; for (let s = 0; s < 16; s++) { x += Math.cos(a + (hash(s, k, 2) - 0.5) * 1.2); y += Math.sin(a + (hash(s, k, 3) - 0.5) * 1.2) * 0.8; P(im, x, y, DP[0]); P(im, x + 1, y, EA[2]); } }
+    blot(im, 18, 108, 5, 4, 4, (x, y, e) => P(im, x, y, e > 0.8 ? EA[1] : DP[0]), 0.25);
     return im;
   } },
   // 18. the great circle (256): slate flags with a seven-pointed star chalked in a double ring, seven small sigil rings round it, a tally ring; scuffed by many feet
@@ -74,13 +72,14 @@ export const PART_C = [
   // 22. glass lens floor: sixteen cells of iron frame, each with a thick round lens of green glass bolted in, a dim glow of the cellar below
   { k: 'glass_lens_floor', title: 'Iron frame set with glass lenses', kind: 'floor', paint() {
     const S = 128, im = mkI(S, IR, 1), T = 32;
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x0 = i * T, y0 = j * T, cx = x0 + 16, cy = y0 + 16, h = hash(i, j, 3), pal = h < 0.7 ? [GN, 2.4] : h < 0.88 ? [VG, 1.8] : [SL, 1.4];
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x0 = i * T, y0 = j * T, cx = x0 + 16, cy = y0 + 16, h = hash(i, j, 3), pal = h < 0.45 ? [GN, 2.4] : h < 0.62 ? [VG, 1.8] : h < 0.78 ? [SL, 1.2] : h < 0.9 ? [GN, 1.2] : [DP, 3];
       for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(im, x0 + x, y0 + y, idx(IR, 1.6 + (y < 2 ? 1.2 : y > T - 3 ? -1 : 0) + (x > T - 3 ? 0.7 : x < 2 ? -0.7 : 0)));
       disc(im, cx, cy, 13, (l, d) => (d > 0.9 ? IR[0] : d > 0.78 ? idx(IR, 2.4 + (l > 0 ? 1 : -1)) : d > 0.68 ? IR[0] : idx(pal[0], pal[1] + (d < 0.45 ? 0.6 : 0) + (l > 0.5 ? 0.9 : l < -0.5 ? -0.8 : 0))));
       disc(im, cx, cy, 5, (l, d) => idx(pal[0], pal[1] - 1 + (l > 0.3 ? 1.5 : 0))); // the cellar's lamp-glow seen through the glass
       for (let a = 0; a < 8; a++) { const px = Math.round(cx + Math.cos(a * 0.7854 + 0.39) * 11.5), py = Math.round(cy + Math.sin(a * 0.7854 + 0.39) * 11.5); P(im, px, py, IR[4]); P(im, px + 1, py, IR[3]); P(im, px, py + 1, IR[1]); }
       P(im, cx + 6, cy - 8, idx(pal[0], pal[1] + 2.4)); P(im, cx + 7, cy - 7, idx(pal[0], pal[1] + 2)); P(im, cx + 5, cy - 8, idx(pal[0], pal[1] + 1.6));
-      if (h > 0.9) for (let k = 0; k < 9; k++) P(im, cx - 6 + k, cy + 3 - (k >> 1), IR[0]); }
+      if (hash(i, j, 9) < 0.3) { for (let k = 0; k < 20; k++) { const px = cx - 9 + k, py = cy + 6 - Math.round(k * 0.55 + Math.sin(k) * 0.8); if (Math.hypot(px - cx, py - cy) < 12) { P(im, px, py, IR[0]); P(im, px + 1, py, idx(pal[0], pal[1] + 1.5)); } } }
+      if (hash(i, j, 10) < 0.22) { for (let y = -12; y <= 0; y++) for (let x = 4; x <= 12; x++) if (Math.hypot(x, y) < 13 && x > 4 - y * 0.6 + 4) P(im, cx + x, cy + y, IR[0]); } }
     return im;
   } },
   // 23. a lead floor, rolled: a welt every 32 px, the sheets nailed with a row of heads, a skin of water pooled in the dishes and a bloom of white on the dry edges
@@ -94,16 +93,18 @@ export const PART_C = [
     for (let x = 0; x < S; x++) if (hash(x >> 2, 3, 5) < 0.6) { P(im, x, 14, BN[1]); P(im, x, 13, BN[0]); }
     return im;
   } },
-  // 24. herringbone paving of dark clinker brick, a mortar of soot, run over by spilled reagent in three colours
-  { k: 'herringbone_stained_brick', title: 'Herringbone brick, reagent-spilled', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, DP, 0), U = 8, N = S / U;
-    const own = new Array(N * N).fill(null);
-    for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) { const s = (u + v) % 4; if (s === 0) { own[v * N + u] = [u, v, 'h', 0]; own[v * N + (u + 1) % N] = [u, v, 'h', 1]; } if (s === 2) { own[v * N + u] = [u, v, 'v', 0]; own[((v + 1) % N) * N + u] = [u, v, 'v', 1]; } }
-    for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) { const [bu, bv, o, half] = own[v * N + u], h = hash(bu, bv, 9), R = h < 0.3 ? [EA, 3.6] : h < 0.7 ? [EA, 3] : [HL, 2.6];
-      for (let y = 0; y < U; y++) for (let x = 0; x < U; x++) { const px = u * U + x, py = v * U + y; let t = R[1];
-        const topEdge = o === 'h' ? y === 0 : (y === 0 && half === 0), botEdge = o === 'h' ? y === U - 1 : (y === U - 1 && half === 1), left = o === 'h' ? (x === 0 && half === 0) : x === 0, right = o === 'h' ? (x === U - 1 && half === 1) : x === U - 1;
-        if (topEdge) t += 1.2; if (right) t += 0.8; if (botEdge || left) t = 0.2; P(im, px, py, idx(R[0], t)); } }
-    for (const [cx, cy, rx, ry, c, t, sd] of [[16, 44, 15, 9, SL, 1.6, 1], [50, 14, 13, 8, GN, 2.0, 2], [48, 52, 12, 8, GV, 2.2, 3]]) { blot(im, cx, cy, rx, ry, sd, (x, y, e, dx, dy) => { const g = G(im, x, y); if (g !== DP[0] && g !== EA[0]) P(im, x, y, idx(c, t + (e < 0.4 ? 0.6 : 0) - (dy > ry * 0.3 ? 0.8 : 0))); }, 0.13); }
+  // 24. flags burnt and blistered by spills, one acid-etched runnel winding right across them, pale at its lips, green where it pools, pitted at its bends
+  { k: 'burnt_flags_runnel', title: 'Burnt flags with an acid-etched runnel', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, HL, 2), F = field(88, S, 6, 3);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { const x0 = i * 64 + (j % 2) * 32, y0 = j * 32;
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) P(im, x0 + x, y0 + y, idx(HL, 2.4 + F(x0 + x, y0 + y) * 0.6 + (y === 0 ? 1 : y > 29 ? -1 : 0) + (x > 61 ? 0.6 : 0)));
+      for (let x = 0; x < 64; x++) P(im, x0 + x, y0 + 31, EA[0]); for (let y = 0; y < 32; y++) { P(im, x0, y0 + y, EA[0]); P(im, x0 + 1, y0 + y, HL[3]); } }
+    for (const [cx, cy, rx, ry, sd] of [[24, 24, 16, 9, 1], [100, 96, 14, 10, 2], [92, 20, 9, 6, 3]]) blot(im, cx, cy, rx, ry, sd, (x, y, e) => lift(im, x, y, e > 0.6 ? -1 : -2), 0.25);
+    const yc = (x) => 62 + Math.round(11 * Math.sin((x / 128) * 6.2832) + 4 * Math.sin((x / 128) * 12.566 + 1));
+    for (let x = 0; x < S; x++) { const y = yc(x); for (let k = -4; k <= 4; k++) { const ad = Math.abs(k); P(im, x, y + k, ad === 4 ? ST[1] : ad === 3 ? HL[4] : ad === 2 && k < 0 ? HL[1] : idx(DP, ad === 0 ? 0 : 1)); }
+      P(im, x, y - 5, HL[5]); P(im, x, y + 5, EA[0]); if (x % 5 < 3) P(im, x, y + 1, VG[1]); if (x % 11 < 4) P(im, x, y, VG[2]); }
+    for (const x of [22, 58, 97]) blot(im, x, yc(x) + 8, 5, 3, x, (a, b, e) => P(im, a, b, e > 0.7 ? EA[0] : DP[0]), 0.3);
+    for (const x of [8, 40, 76, 110]) { P(im, x, yc(x) - 8, EA[0]); P(im, x + 1, yc(x) - 8, EA[1]); P(im, x, yc(x) - 9, HL[4]); P(im, x + 1, yc(x) - 9, HL[5]); }
     return im;
   } },
 ];

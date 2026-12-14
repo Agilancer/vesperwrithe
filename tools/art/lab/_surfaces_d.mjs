@@ -10,11 +10,11 @@ export const CEIL = [
     const S = 256, im = mkI(S, EA, 1), C = 64;
     for (let cj = 0; cj < 4; cj++) for (let ci = 0; ci < 4; ci++) { const x0 = ci * C, y0 = cj * C, hh = hash(ci, cj, 3);
       for (let v = 0; v < C; v++) for (let u = 0; u < C; u++) { const d1 = Math.abs(u - v) * 0.7071, d2 = Math.abs(u + v - 63) * 0.7071, rib = Math.min(d1, d2), top = v < u && v < 63 - u, bot = v > u && v > 63 - u, left = u < v && u < 63 - v;
-        let c; if (rib < 3.2) { const t = 3 + (rib < 0.9 ? 1 : rib > 2.4 ? -1 : 0) + ((u + v) % 2 ? 0 : 0) + (d1 < d2 ? (u > v ? 0.6 : -0.4) : (u + v < 63 ? 0.6 : -0.4)); c = idx(HL, t - 0.6); }
+        let c; if (rib < 1.5) { const t = 3 + (rib < 0.7 ? 1.4 : -0.6) + ((u + v) % 2 ? 0 : 0) + (d1 < d2 ? (u > v ? 0.6 : -0.4) : (u + v < 63 ? 0.6 : -0.4)); c = idx(HL, t - 0.6); }
         else { const horiz = top || bot, k = horiz ? v : u, along = horiz ? u : v, course = (k / 8) | 0, j = (along + (course % 2) * 8) % 16; const joint = k % 8 === 0 || j === 0; let t = 2.2 + hash(course * 7 + ((along + (course % 2) * 8) / 16 | 0), ci + cj * 2 + horiz * 5, 4) * 1.3; if (joint) t = 0.4; else if (k % 8 === 1) t += 0.6; c = idx(EA, t); }
         P(im, x0 + u, y0 + v, c); }
-      for (let a = 0; a < C; a++) for (const e of [0, 1, 2]) { P(im, x0 + a, y0 + e, idx(HL, 3.4 - e * 0.8)); P(im, x0 + a, y0 + C - 1 - e, idx(HL, 1.6 - e * 0.4)); P(im, x0 + e, y0 + a, idx(HL, 1.6 - e * 0.4)); P(im, x0 + C - 1 - e, y0 + a, idx(HL, 3.4 - e * 0.8)); } // the wall ribs round the bay
-      for (let v = 0; v < C; v++) for (let u = 0; u < C; u++) { const d = Math.hypot(u - 31.5, v - 31.5); const dep = d < 12 ? 2 + (hh < 0.5 ? 1 : 0) : d < 20 ? 1 + (hh < 0.3 ? 1 : 0) : d < 30 ? (hh < 0.5 ? 1 : 0) : 0; if (dep) lift(im, x0 + u, y0 + v, -dep); } // smoke gathers at the crown
+      for (let a = 0; a < C; a++) for (const e of [0, 1]) { P(im, x0 + a, y0 + e, idx(HL, 3.4 - e * 0.8)); P(im, x0 + a, y0 + C - 1 - e, idx(HL, 1.6 - e * 0.4)); P(im, x0 + e, y0 + a, idx(HL, 1.6 - e * 0.4)); P(im, x0 + C - 1 - e, y0 + a, idx(HL, 3.4 - e * 0.8)); } // the wall ribs round the bay
+      for (let v = 0; v < C; v++) for (let u = 0; u < C; u++) { const d = Math.hypot(u - 31.5, v - 31.5); const dep = hh < 0.25 ? 0 : d < 12 ? 2 + (hh < 0.5 ? 1 : 0) : d < 20 ? 1 + (hh < 0.7 ? 1 : 0) : d < 30 ? (hh < 0.5 ? 1 : 0) : 0; if (dep) lift(im, x0 + u, y0 + v, -dep); } // smoke gathers at the crown
       if (hh > 0.12) disc(im, x0 + 32, y0 + 32, 6, (l, d) => idx(BZ, 2.4 + (d > 0.8 ? -1.2 : 0) + (l > 0.3 ? 1.6 : l < -0.4 ? -0.8 : 0))); if (hh > 0.12) { P(im, x0 + 31, y0 + 31, BZ[1]); P(im, x0 + 32, y0 + 31, BZ[1]); P(im, x0 + 31, y0 + 32, BZ[1]); } } // the boss: a bell-shaped bronze stop with a dark clapper hole
     return im;
   } },

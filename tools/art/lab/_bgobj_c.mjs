@@ -4,7 +4,7 @@ const fillRect = (T, x0, y0, x1, y1, fn) => { for (let y = y0; y < y1; y++) for 
 const timber = (T, x0, y0, w, h, b = 3) => { fillRect(T, x0, y0, x0 + w, y0 + h, (x, y) => at(Wd, b + (y === y0 ? 1.4 : y === y0 + h - 1 ? -1.4 : 0) + (x === x0 ? -0.8 : x === x0 + w - 1 ? 0.8 : 0))); };
 
 // 17 -----------------------------------------------------------------------------------------------------------------------------------
-export function giantMortar() { return mk(230, (T, cx) => { const FL = 226, mx = cx + 10, rimY = FL - 82;
+export function giantMortar() { return mk(272, (T, cx) => { const FL = 268, mx = cx + 10, rimY = FL - 82;
   // three stone blocks as a footing, the bronze bowl on a turned foot, two lugs, a thick rim
   for (const [x0, w, y0] of [[mx - 84, 168, FL - 24], [mx - 66, 132, FL - 44]]) fillRect(T, x0, y0, x0 + w, y0 + (y0 === FL - 24 ? 24 : 20), (x, y) => at(St, y === y0 ? 4.6 : 2.4 + (x < x0 + 3 ? -0.6 : x > x0 + w - 4 ? 0.8 : 0) + ((y - y0) % 11 === 10 ? -1 : 0) + (((x - x0) % 56) === 0 ? -0.8 : 0)));
   cyl(T, mx - 22, FL - 54, 44, 10, Cu, 3, { hoops: [] }); T.rect(mx - 24, FL - 56, 49, 3, at(Cu, 4.6));

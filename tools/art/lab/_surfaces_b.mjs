@@ -1,6 +1,6 @@
 // The Laboratory's surfaces, part B: eight more walls.
 //  slag_clinker (64) | sulphur_crust (128) | salt_bloom_brick (64) | pipe_collar_wall (128) | mortar_relief_tiles (128) | zodiac_copper_sheets (256) | honeycomb_tile (112) | firebrick_glaze (64)
-import { mkI, P, G, rect, box, line, disc, ring, lift, field, idx, drip, bricks, hash, rng, wrap, E, BZ, VG, IR, HL, DP, EA, ST, WD, WX, CU, SL, GN, IC, GV, GB, GRD, MB, BN, RG, GM, DT } from './_surfaces_kit.mjs';
+import { mkI, P, G, blot, rect, box, line, disc, ring, lift, field, idx, drip, bricks, hash, rng, wrap, E, BZ, VG, IR, HL, DP, EA, ST, WD, WX, CU, SL, GN, IC, GV, GB, GRD, MB, BN, RG, GM, DT } from './_surfaces_kit.mjs';
 
 // a tiny shape rasteriser for relief motifs: in(x, y) -> bool for a list of primitives
 const inPoly = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
@@ -103,7 +103,7 @@ export const PART_B = [
     ];
     const etch = (x, y, c1, c2) => { P(im, x, y, c1); if (G(im, x - 1, y + 1) !== c1) P(im, x - 1, y + 1, c2); };
     for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-      const x0 = i * SH + (j % 2) * 32 - 0, y0 = j * SH, h = hash(i, j, 3), base = 0.3 + (h < 0.3 ? -0.3 : h > 0.7 ? 0.4 : 0), cx = x0 + 32, cy = y0 + 33, sg = SIGNS[(i + j * 5) % 12];
+      const x0 = i * SH + (j % 2) * 32 - 0, y0 = j * SH, h = hash(i, j, 3), base = 0.1 + (h < 0.3 ? -0.3 : h > 0.7 ? 0.4 : 0), cx = x0 + 32, cy = y0 + 33, sg = SIGNS[(i + j * 5) % 12];
       for (let y = 0; y < SH; y++) for (let x = 0; x < SH; x++) { const bulge = Math.round(1.0 * (1 - Math.abs(y - 24) / 34)) + (x > 44 ? 1 : 0); P(im, x0 + x, y0 + y, idx(CU, base + bulge - (y > 56 ? 1 : 0) )); }
       for (let x = 0; x < SH; x++) { P(im, x0 + x, y0, CU[0]); P(im, x0 + x, y0 + 1, idx(CU, 3)); P(im, x0 + x, y0 + 2, idx(CU, 2)); } for (let y = 0; y < SH; y++) { P(im, x0, y0 + y, CU[0]); P(im, x0 + SH - 1, y0 + y, CU[1]); }
       for (const [rx, ry] of [[6, 7], [SH - 7, 7], [6, SH - 6], [SH - 7, SH - 6], [32, 7], [32, SH - 6]]) disc(im, x0 + rx, y0 + ry, 2, (l) => idx(CU, 3 + (l > 0.3 ? 2 : l > -0.3 ? 1 : -1)));

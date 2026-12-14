@@ -6,7 +6,7 @@ export const SCENES = [
   { name: 'athanor_hall', wall: 'firebrick_glaze', floor: 'scorched_hearth_flags', ceil: 'flue_beam_lattice', par: [{ k: 'furnace_row' }],
     bg: [{ k: 'crucible_forge', x: 150 }], plats: [{ k: 'copper_flange_plate', run: 3, x: 300, y: 224 }, { k: 'apparatus_gantry', run: 4, x: 400, y: 168 }],
     props: [{ k: 'athanor_tower', x: 540, group: 'large' }, { k: 'coke_basket', x: 250 }, { k: 'tongs_rack', x: 80 }, { k: 'brazier_coals', x: 360 }, { k: 'gauge_wall', x: 440 }], hero: { x: 220 } },
-  { name: 'glassblower', wall: 'bottle_end_glass', floor: 'herringbone_stained_brick', ceil: 'glass_lantern_roof', par: [{ k: 'glassblower_arcade' }],
+  { name: 'glassblower', wall: 'glass_brick_came', floor: 'burnt_flags_runnel', ceil: 'glass_lantern_roof', par: [{ k: 'glassblower_arcade' }],
     bg: [{ k: 'glass_furnace', x: 450 }], plats: [{ k: 'bench_bottle_rack', run: 4, x: 40, y: 224 }, { k: 'drying_rack', run: 3, x: 190, y: 168 }],
     props: [{ k: 'glassblower_furnace', x: 400, group: 'large' }, { k: 'glass_heap', x: 230 }, { k: 'demijohn', x: 160 }, { k: 'flask_tub', x: 560 }, { k: 'bellows_hung', x: 150 }, { k: 'tap_basin', x: 590 }], hero: { x: 290 } },
   { name: 'specimen_cellar', wall: 'salt_bloom_brick', floor: 'wet_lead_sheet', ceil: 'sooted_groin_vault', par: [{ k: 'specimen_cellar' }],
@@ -15,7 +15,7 @@ export const SCENES = [
   { name: 'obsidian_cavern', dark: true, wall: 'obsidian_fissures', floor: 'acid_etched_slate', par: [{ k: 'obsidian_cavern' }],
     bg: [{ k: 'geode_cluster', x: 200 }], plats: [{ k: 'obsidian_outcrop', run: 3, x: 330, y: 216 }, { k: 'crystal_pocket_ledge', run: 3, x: 450, y: 160 }],
     props: [{ k: 'crystal_plinth', x: 70, group: 'large' }, { k: 'obsidian_altar', x: 530, group: 'large' }, { k: 'sulphur_lumps', x: 400 }, { k: 'shard_mound', x: 160 }, { k: 'crystal_druse', x: 300, y: 32 }], hero: { x: 280 } },
-  { name: 'study_nook', wall: 'oak_wainscot_straps', floor: 'checker_burn_holes', ceil: 'star_chart_vault', par: [{ k: 'study_wall' }],
+  { name: 'study_nook', wall: 'oak_wainscot_straps', floor: 'diamond_hearth_burn', ceil: 'star_chart_vault', par: [{ k: 'study_wall' }],
     bg: [{ k: 'curio_cabinet', x: 540 }], plats: [{ k: 'pipe_tray_ledge', run: 3, x: 60, y: 224 }, { k: 'lead_sheet_shelf', run: 3, x: 240, y: 168 }],
     props: [{ k: 'desk_lectern', x: 200, group: 'large' }, { k: 'work_chair', x: 330 }, { k: 'hourglass_stand', x: 400 }, { k: 'scorched_book', x: 260 }, { k: 'poster_diagram', x: 130 }, { k: 'lamp_chain', x: 360, y: 32 }], hero: { x: 450 } },
 ];

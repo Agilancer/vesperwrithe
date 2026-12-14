@@ -1,6 +1,6 @@
 // The Laboratory's surfaces, part A: eight walls.
 //  soot_brick_chalk (128) | copper_plate_patina (128) | lead_wiped_seams (128) | obsidian_fissures (128) | splash_tile_white (128) | reagent_plaster_drips (128) | oak_wainscot_straps (128) | bottle_end_glass (128)
-import { mkI, P, G, rect, box, line, disc, ring, lift, field, idx, drip, sootDown, bricks, hash, rng, wrap, E, BZ, VG, IR, HL, DP, EA, ST, WD, WX, CU, SL, GN, IC, GV, GB, GRD, MB, BN, RG, GM } from './_surfaces_kit.mjs';
+import { mkI, P, G, rect, box, line, disc, ring, blot, lift, field, idx, drip, sootDown, bricks, hash, rng, wrap, E, BZ, VG, IR, HL, DP, EA, ST, WD, WX, CU, SL, GN, IC, GV, GB, GRD, MB, BN, RG, GM } from './_surfaces_kit.mjs';
 
 const chalkSeg = (im, x0, y0, x1, y1, seed, c1, c2) => { // a chalk stroke: 1 px, a run or two missing, a brighter run now and then
   const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) + 1;
