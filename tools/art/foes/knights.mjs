@@ -160,6 +160,9 @@ const HELM = {
   },
   // the squire's nasal helm: a cone, a bar down the nose, a boy's face in shadow
   nasal: (M) => (x, y, S) => {
+    if(inPoly(x,y,[[-6,-8],[-4,-12],[-9,-10],[-6,-14],[0,-15],[1,-11]]))return FG.moss[y<-13?4:2];
+    if(Math.abs(x)<5.8&&y>-8.4&&y<-6.7)return Math.abs(x-1)<1?GD[4]:M[x<0?3:5];
+    if(x>-4&&x<4&&y>-4.5&&y<-1)return Math.abs(x%2)<.8?M[1]:M[3];
     if (eye(x, y, 3, -5.4)) return O[3];
     if (x > 3.4 && x < 4.6 && y > -7.6 && y < -3.4) return S(M, x, y, 4, -5.5, 1, 2, 0.1);
     if (inPoly(x, y, [[-4.2, -6.4], [0.4, -12.6], [4.8, -6.6]])) return S(M, x, y, 0.2, -8, 4.6, 4.6, 0, true);
@@ -599,7 +602,7 @@ def('bellwarden', { M: FG.burnish, L: FG.wine, tabard: 'skirt', helm: HELM.bell(
 });
 
 // ---- Squire: a boy's harness too big for him, a nasal helm, a short sword and a buckler; darts in, stabs, darts out
-def('squire', { M: S, L: FG.moss, tabard: 'full', scale: 0.84, helm: HELM.nasal(S), pauldron: 'none', wN: 'shortsword', wF: 'buckler', hand: 'fist' }, (lk) => {
+def('squire', { M: S, L: FG.moss, tabard: 'full', scale: 0.84, helm: HELM.nasal(S), mailSkirt: S, pauldron: 'round', wN: 'shortsword', wF: 'buckler', hand: 'fist' }, (lk) => {
   const k = 0.84, base = sc({ ...STAND, an: [40, 40], w: 100, af: [50, 40], wfFront: 1, lean: 8 }, k);
   const idle = { loop: true, frames: [f(8, base), f(8, { ...base, hip: [0, base.hip[1] - 1], ht: 3 }), f(8, base), f(8, { ...base, hip: [0, base.hip[1] - 1], ht: -3 })] };
   const run = walk({ ...base, lean: 14 }, { n: 6, stride: 24, lift: 5, bob: 1.5, dur: 4, sink: 1, fx: (ph) => ({ an: [40 + cyc(ph) * 20, 50], af: [50 - cyc(ph) * 20, 40], sway: syc(ph) * 3 }) });

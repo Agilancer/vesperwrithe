@@ -184,3 +184,36 @@ node tools/check_enemy_art.mjs c0ccf60a5f9458ad1c42d9c660c78ffc90d36f86 skullkni
 ```
 
 Resume after the Rise Warden in magesrise_4. Check remaining Mages’ Rise rooms before moving on to Dukes’ Row.
+
+## Phobos to the Marble Cloister · encounters 61–70
+
+Follow the last three new Phobos spawns, the Vesper Road and the Grand Entrance. Take the gallery to the Cloister Walk and Fountain House. Drop south into the Stair Foot, head west into the Tomb Walk, then return to the Stair Foot and drop to the Well Shaft. This puts the eastern Bone Bowman before the first Knitbones. The direct lower door from the hall is sealed. The upper branch from the fountain gives another possible order.
+
+| # | Room / x | Enemy | Kind | Family and identifying feature |
+|---|---|---|---|---|
+| 61 | magesrise_6 / 419 | Storm Magus | `stormmagus` | magi · forked cowl and lightning embroidery |
+| 62 | dukesrow_7 / 270 | The Black Knight | `blackknight` | lords · deep plate and lit visor |
+| 63 | dukesrow_7 / 459 | Duellist Duke | `duellistduke` | lords · coronet, feather and gold slashed sleeves |
+| 64 | road / 1854 | Larder Rat | `rat` | beasts · pink ear rim, lifted muzzle and coiled tail |
+| 65 | hall / 170 | Gate Corpse | `guard` | zombie · broken brim, torn mantle and visible ribs |
+| 66 | cloister_0 / 856 | Squire | `squire` | knights · moss plume, nasal bar and mail skirt |
+| 67 | cloister_1 / 488 | Stone Cherub | `cherub` | bats · fragmented gilt halo and carved curls |
+| 68 | cloister_2 / 984 | Bone Bowman | `bonearcher` | bones · folded hood and curved band |
+| 69 | cloister_2 / 456 | Knitbones | `knitbones` | bones · cracked crown and shoulder spines |
+| 70 | cloister_4 / 88 | Rainspout Grotesque | `grotesque` | bats · fluted cheeks, hooked stone scrolls and a deep brow |
+
+### Lessons for mixed rigs
+
+In `_court.mjs` bind the Phobos portraits to the neck and trim to the forearm. Match brightness against the whole silhouette. The first Black Knight pass drew attention to the wrist. Darkening the cuff and leaving one steel edge directs the eye to the slit.
+
+Keep the Larder Rat overrides in `_beast_small.mjs` separate from the shared rat definition used by the Rat King. In the raised windup the rump tangent turned the tail under the floor. Anchor a short curl at the rump for those extreme poses and return to the chain solver during the lunge. Compare all five attack keys on one ground line. Leave enough grid rows above the skull to draw the pink ear inside a dark rim. Check the snout against the near paw on contact.
+
+The standalone Gate Corpse in `tools/art/zombie.mjs` has separate head, torso, arm and detached-part tracks. Keep the torn mantle on the shoulder and the exposed ribs on the torso. Check the missing-arm and headless clips as well as the normal walk. For the Squire in `knights.mjs` draw the plume in helmet coordinates. In `bones.mjs` retain the independent jaw and eye anchors, shade the Bowman's hood in separate folds and follow the brow with the gold band. Check Knitbones through collapse, heap and reconstruction. In `bats.mjs` keep the Cherub's halo relative to its head and the Grotesque's cheek scrolls on its pitched face. Leave room for the expanding cheek and the water spout.
+
+Both critics approved round two. The Gate Corpse remains the subtlest redesign. All seven baseline PNGs and metadata matched main. The check covered 65 clips, 386 timeline entries and 2,527 unchanged frame keys. Review used staged playback of baked frames. Live gameplay remains untested.
+
+```sh
+node tools/check_enemy_art.mjs d6b7f8fd5fb3d43f91a6e3adf3420880236f01da stormmagus blackknight duellistduke rat guard squire cherub bonearcher knitbones grotesque
+```
+
+Resume in cloister_4 after the Rainspout Grotesque at x=88. Check the Belfry Flitter before leaving the room.

@@ -388,11 +388,23 @@ function drawGrot(F, p) {
     ball(L, h, 8.4 + pf * 0.6, 7.4 + pf * 0.4, R, { pat: stonePat(6) });
     // cheeks bulging with water
     ball(L, add(add(h, f, 3.5), u, -2.5), 3.4 + pf * 2.2, 2.8 + pf * 1.6, R, { bias: 0.05 + pf * 0.06 });
+    // Stone volutes around the reservoir, with a fluted cheek under the eye.
+    for(let j=0;j<3;j++){
+      const a=add(add(h,f,-4+j),u,3-j*3),b=add(add(a,f,-7),u,4-j);
+      tube(L,[a,b,add(add(b,f,2),u,4-j)],[5,3,1],R,{bias:.12-j*.07});
+      line(L,a,b,R[5]);
+    }
+    for(let j=0;j<3;j++){
+      const a=add(add(h,f,1+j),u,-2-j);
+      line(L,a,add(add(a,f,-3),u,-2),R[2]);
+    }
     // the brow, heavy and lichened, two stubby horns
     tube(L, [add(add(h, u, 5), f, -4), add(add(h, u, 8.5), f, -6)], [3, 1], R, { bias: 0.1 });
     tube(L, [add(add(h, u, 5.4), f, 1), add(add(h, u, 8.6), f, 0)], [2.6, 0.8], R, { bias: 0.08 });
     line(L, add(add(h, u, 3), f, 1), add(add(h, u, 2), f, 7), R[6]);
     const e = add(add(h, f, 4.6), u, 1); if ((p.eye ?? 1) > 0.5) { L.rect(Math.round(e[0]) - 1, Math.round(e[1]), 2, 2, EYE_G[0]); L.px(Math.round(e[0]), Math.round(e[1]), EYE_G[2]); } else L.rect(Math.round(e[0]) - 1, Math.round(e[1]), 2, 1, R[1]);
+    line(L,add(e,[-4,-2]),add(e,[2,-1]),R[1]);
+    line(L,add(e,[-5,-4]),add(e,[2,-2]),R[6]);
     // the spout: a worn lip jutting forward, open
     const m = add(add(h, f, 8.5), u, -2), mo = p.mouth || 0; ball(L, m, 3.2, 2.2 + mo * 1.2, R, { bias: 0.1 });
     L.ellipse(m[0] + 1, m[1], 1.6, 0.8 + mo * 1.4, VOID);
@@ -501,9 +513,22 @@ function drawCherub(F, p) {
   F.part((L, T) => { // head: round and too big, a cap of curls, a brow, a dark eye, a button nose and a pursed mouth
     const h = T(add(add(c, u, 10.5), f, 1.5)), hx = Math.round(h[0]), hy = Math.round(h[1]); ball(L, h, 5.4, 5.2, R, { bias: 0.1 });
     for (const [dx, dy] of [[-4, -2.6], [-1.6, -4.6], [1.4, -4.4], [-5, 0.4]]) { const q = [h[0] + dx, h[1] + dy]; ball(L, q, 2, 1.8, R, { bias: 0.16 }); }
+    // Broken gilt nimbus, trailing laurel, and a dark cut under each curl.
+    const gold=ENV.gold;
+    for(let j=0;j<15;j++){
+      const t=j*Math.PI/8;
+      if(j===4||j===5)continue;
+      const x=hx+Math.round(Math.cos(t)*7),y=hy-9+Math.round(Math.sin(t)*2);
+      L.rect(x,y,2,1,gold[j>8?2:4]);
+    }
+    for(let j=0;j<4;j++){
+      const x=hx-6+j*2,y=hy-3-Math.min(j,2);
+      L.rect(x,y,2,2,R[2]);L.px(x,y-1,R[6]);
+      line(L,[x,y-2],[x-3,y-4],gold[3]);
+    }
     L.rect(hx - 5, hy - 2, 2, 1, R[3]); L.rect(hx - 2, hy - 3, 2, 1, R[4]);                       // the cuts between the curls
     ball(L, [h[0] + 2.6, h[1] + 2], 2.2, 1.8, R, { bias: 0.16 });                                // the cheek
-    L.rect(hx + 1, hy - 2, 4, 1, R[3]);                                                          // the brow
+    L.rect(hx + 1, hy - 2, 4, 1, R[2]); L.rect(hx-2,hy+1,3,1,R[3]); L.rect(hx-3,hy+2,2,1,R[4]);                                                          // the brow
     L.rect(hx + 2, hy - 1, 2, 2, (p.eye ?? 0) > 0.5 ? P.ember[4] : R[1]); if ((p.eye ?? 0) > 0.5) L.px(hx + 3, hy - 1, P.ember[5]);
     L.rect(hx + 5, hy, 2, 2, R[6]); L.px(hx + 6, hy + 1, R[4]);                                  // the nose
     L.rect(hx + 3, hy + 3, 2, 1, R[2]);                                                          // the mouth
