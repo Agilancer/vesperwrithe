@@ -8,7 +8,7 @@
 //   r.pl     { 'x,y': kind }                which of the library's ledges a run of T.PLAT is
 // Back layers are held down toward the ink ("two or three steps darker than anything you can touch"). Pieces load one by
 // one as rooms want them, so a phone holds only what is near.
-import { ART, draw, canvasOf } from './assets.js';
+import { ART, draw, canvasOf, need, atlasMeta } from './assets.js';
 import { TILE, T } from './rooms.js';
 import { G } from './state.js';
 
@@ -42,12 +42,13 @@ function refsOf(r) {
   for (const b of r.bands || []) o.push('parallax/' + b.k);
   for (const p of r.par || []) o.push('parallax/' + p.k);
   for (const p of r.props || []) o.push(p.ref);
-  for (const k of Object.values(r.pl || {})) o.push('plats/' + k);
+  for (const k of Object.values(r.pl || {})) o.push('plats/' + k); if (s.plat) o.push('plats/' + s.plat);
   return o;
 }
-export function kitReady(r) { const a = r.theme; libOf(a); let ok = !!LIBS[a].man; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }
+export function kitReady(r) { const a = r.theme; libOf(a); let ok = !!LIBS[a].man; for (const f of r.feats || []) if (f.atlas && atlasMeta(f.atlas) && !need(f.atlas)) ok = false; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }
 
 const STR = ['#b8bec8', '#9198aa', '#6f758c', '#393a56', '#25253e'], STRY = [0, 1, 3, 10, 12, 13];
+const POLE = ['#30222a', '#8a6a4a', '#5c423e', '#30222a'];
 const pats = new WeakMap();
 const pattern = (ctx, im) => { let p = pats.get(im); if (!p) { p = ctx.createPattern(im, 'repeat'); pats.set(im, p); } return p; };
 
@@ -73,11 +74,14 @@ export function composeKit(r, canvasFor) {
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false; b.clearRect(0, 0, sw, ph); t.clearRect(0, 0, sw, ph);
     // ---- the back wall, region by region, then the strips of architecture standing on it
     b.save(); b.translate(-sx, 0);
-    for (const w of r.walls || []) { const im = dimmed('surfaces/' + w.k, area, w.dim ?? 0.6); if (!im) continue; b.fillStyle = pattern(b, im); b.fillRect(w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE); }
+    const wallOn = (z) => { for (const w of r.walls || []) { if (!!w.z !== z) continue; const im = dimmed('surfaces/' + w.k, area, w.dim ?? 0.6); if (!im) continue; b.fillStyle = pattern(b, im); b.fillRect(w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE); } };
+    wallOn(false);
     for (const q of r.bands || []) { const im = dimmed('parallax/' + q.k, area, q.dim ?? 0.4); if (!im) continue; const y = q.y * TILE - im.height, x0 = q.x0 * TILE, x1 = (q.x1 + 1) * TILE;
       b.save(); b.beginPath(); b.rect(x0, y, x1 - x0, im.height); b.clip(); for (let x = x0 - (q.dx || 0); x < x1; x += im.width) b.drawImage(im, x, y); b.restore(); }
+    wallOn(true);   // what is built against the wall in front of its arcades (a turret's shell)
     b.restore();
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
+    for (const q of r.poles || []) { POLE.forEach((c, k) => { b.fillStyle = c; b.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { b.fillStyle = POLE[3]; b.fillRect(q.x - 1 - sx, y, 5, 2); } }   // scaffold standards, lashed
     for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') put(b, p, sx);
     // ---- the masonry: its body, the surface of what is walked on, the soffit of what hangs overhead
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE));
@@ -100,7 +104,7 @@ export function composeKit(r, canvasFor) {
     for (let y = 0; y < H; y++) for (let x = cx0 - 1; x <= cx1; x++) {
       if (x < 0 || r.g[y * W + x] !== T.PLAT || r.bm[y * W + x]) continue;
       let x0 = x, x1 = x; while (x0 > 0 && r.g[y * W + x0 - 1] === T.PLAT) x0--; while (x1 < W - 1 && r.g[y * W + x1 + 1] === T.PLAT) x1++;
-      const kind = (r.pl || {})[x0 + ',' + y], im = kind && pic('plats/' + kind, area), m = kind && meta('plats/' + kind, area), n = x1 - x0 + 1, i = x - x0, X = x * TILE - sx, Y = y * TILE;
+      const kind = (r.pl || {})[x0 + ',' + y] || sk.plat, im = kind && pic('plats/' + kind, area), m = kind && meta('plats/' + kind, area), n = x1 - x0 + 1, i = x - x0, X = x * TILE - sx, Y = y * TILE;
       if (im && m) { const f = n === 1 ? 5 : i === 0 ? 0 : i === n - 1 ? 4 : n % 2 && i === (n - 1) / 2 ? 3 : i % 2 ? 1 : 2; t.drawImage(im, f * 16, 0, 16, m.h, X, Y, 16, m.h);
         if (m.chain && (i === 0 || i === n - 1) && has('qchain')) { for (let yy = y - 1; yy >= 0; yy--) { if (r.g[yy * W + x] === T.SOLID) break; draw(t, at, 'qchain', X + (i ? 10 : 2), yy * TILE); } } }
       else if (has('pm')) { const l = i > 0, rr = i < n - 1; draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); }
@@ -128,6 +132,8 @@ export function drawKitSky(ctx, cx, cy) {
   for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
   if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
   const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640, t = G.tick;
+  // one moon, and the road's thin cloud crossing it
+  { const M = S.woods_moon, mo = r.moon || [0.72, 58]; if (M) ctx.drawImage(M.img, Math.round(mo[0] * G.ww - cx * 0.02 - (M.w >> 1)), Math.round(mo[1] + lift * 0.02 - (M.h >> 1))); if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
   for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (!im) continue;
     const w = im.width, y = Math.round(G.wh - L.y - im.height + lift * (L.p || 0)); let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
     for (; x < G.ww; x += w) ctx.drawImage(im, x, y);
@@ -145,7 +151,8 @@ export function kit(r) {
     plat: (x0, x1, y, kind) => { for (let x = x0; x <= x1; x++) if (r.g[y * r.w + x] === T.AIR) r.set(x, y, T.PLAT); if (kind) { let a = x0; while (a > 0 && r.g[y * r.w + a - 1] === T.PLAT) a--; r.pl[a + ',' + y] = kind; } return K; },
     up: (x, y, n, floor) => (r.up(x, y, n, floor), K), down: (x, y, n, floor) => (r.down(x, y, n, floor), K),
     skin: (fill, floor, ceil, depth, fillDim) => { r.skin = { fill, floor, ceil, depth, fillDim }; return K; },
-    wall: (k, x0 = 0, y0 = 0, x1 = r.w - 1, y1 = r.h - 1, dim) => (r.walls.push({ k, x0, y0, x1, y1, dim }), K),
+    wall: (k, x0 = 0, y0 = 0, x1 = r.w - 1, y1 = r.h - 1, dim, z) => (r.walls.push({ k, x0, y0, x1, y1, dim, z }), K),
+    platKind: (k) => { r.skin.plat = k; return K; },
     band: (k, x0, x1, y, o = {}) => (r.bands.push({ k, x0, x1, y, ...o }), K),
     par: (k, p, y, o = {}) => (r.par.push({ k, p, y, ...o }), K),
     // a piece standing on (or hung at) tile row y, its middle at tile column x (halves allowed)
@@ -154,6 +161,7 @@ export function kit(r) {
     foe: (kind, x, y, o = {}) => (r.spawns.push({ kind, x: Math.round(x * TILE) + 8, y: y * TILE, ...o }), K),
     sentry: (kind, x, y, opt) => (r.ents.push({ type: 'foe', kind, x: Math.round(x * TILE) + 8, y: y * TILE, opt }), K),
     ent: (type, x, y, o) => (r.ent(type, x, y, o), K),
+    pole: (x, y0, y1) => ((r.poles = r.poles || []).push({ x: x * TILE + 6, y0: y0 * TILE, y1: y1 * TILE }), K),
     candles: (y, ...xs) => { for (const x of xs) r.ent('candle', x, y); return K; },
   };
   return K;
