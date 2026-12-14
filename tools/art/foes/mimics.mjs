@@ -102,19 +102,27 @@ function armoire(p) {
 // ------------------------------------------------------------------------------------------------ the Portrait
 // a gilt-framed portrait of a gaunt old lord, hung on the wall well above a man's head; his eyes follow you and his
 // painted mouth spits. p.look, p.gape, p.wry (hurt: the canvas buckles), p.tear (death), p.split
+const GOD = GO.map((_, i) => GO[Math.max(0, i - 1)]);   // old gilt: the frame's gold a step down its ramp
 function portrait(p) {
-  const F = new Frame(48, 56, 24, 52), T = (q) => F.P(q), S = PO, BG = FD.hood;
+  const F = new Frame(48, 56, 24, 52), T = (q) => F.P(q), S = PA, BG = FD.hood;
   F.part((L) => {
-    slab(L, [T([-14, -42]), T([14, -42]), T([14, 0]), T([-14, 0])], GO, 3, { front: true });
-    for (const [x, y] of [[-14, -42], [14, -42], [-14, 0], [14, 0]]) ball(L, ...T([x, y]), 2.4, 2.4, GO, { lo: 2 });
+    slab(L, [T([-14, -42]), T([14, -42]), T([14, 0]), T([-14, 0])], GOD, 3, { front: true });
+    for (const [x, y] of [[-14, -42], [14, -42], [-14, 0], [14, 0]]) ball(L, ...T([x, y]), 2.4, 2.4, GOD, { lo: 2 });
     L.poly([T([-11, -39]), T([11, -39]), T([11, -3]), T([-11, -3])], (x, y) => BG[(y + (x >> 2)) % 7 === 0 ? 2 : 1]);
-    const w = p.wry || 0, c = [1 + w, -24];
-    ribbon(L, [T([-8, -3]), T([c[0] - 1, -13]), T([9, -3])], [3, 10, 3], (s) => (s > 0.3 ? EB[1] : EB[2]));                                // black coat
-    L.poly([T([c[0] - 4, -14]), T([c[0] + 5, -14]), T([c[0] + 3, -11.6]), T([c[0] - 3, -11.6])], () => PO[4]);                                // the ruff
-    ball(L, ...T(c), 5, 6.4, S, { lo: 1 }); ribbon(L, [T([c[0] - 4.6, -30]), T([c[0] - 5.4, -24]), T([c[0] - 4, -19])], [3, 3, 2], () => ZOMBIE.hair[1]);   // face, lank hair
-    const lk = p.look || 0; for (const ex of [-1.8, 2]) { const e = T([c[0] + ex, -25.6]); dot(L, [e[0] - 1, e[1]], PO[5], 3, 1); dot(L, [e[0] + lk, e[1]], INK); }
-    dot(L, T([c[0] + 0.4, -23.6]), S[1], 1, 2);
-    const m = T([c[0] + 0.2, -20.4]); if (p.gape) L.ellipse(m[0], m[1], 1.8, 0.8 + p.gape, () => INK); else L.rect(rnd(m[0] - 1), rnd(m[1]), 3, 1, S[1]);
+    const w = p.wry || 0, c = [0.5 + w, -25];
+    // the bust: square black shoulders with a chain of office, a ruff, a long sallow face between lank grey hair
+    slab(L, [T([-10, -3]), T([-9, -10]), T([-4, -14]), T([5, -14]), T([10, -10]), T([11, -3])], EB, 4, { front: true, back: false });
+    L.poly([T([-3, -13]), T([4, -13]), T([1.4, -3]), T([-0.4, -3])], () => EB[2]);                                                            // the coat's opening
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) dot(L, T([0.5 + s * (6.6 - i * 2.2) - 1, -11.4 + i * 2.2]), GOD[i === 2 ? 4 : 3], 2, 2);   // the chain
+    for (const s of [-1, 1]) ribbon(L, [T([c[0] + s * 4, -31]), T([c[0] + s * 5.6, -25]), T([c[0] + s * 4.8, -16])], [3, 3.4, 2.4], (ss) => (ss * s > 0 ? FD.bone[1] : FD.bone[2]));   // the hair
+    slab(L, [T([c[0] - 5.5, -17]), T([c[0] + 5.5, -17]), T([c[0] + 4.5, -13.6]), T([c[0] - 4.5, -13.6])], PO, 3, { front: true });               // the ruff
+    ball(L, ...T(c), 4.2, 5.6, S, { lo: 2, hi: 4 }); ball(L, ...T([c[0], -20.4]), 2.8, 3.2, S, { lo: 2, hi: 3 });                               // skull and long jaw
+    const lk = p.look || 0, es = [-2.6, 1.4].map((ex) => T([c[0] + ex, -25.4]).map(rnd));
+    for (const e of es) { dot(L, [e[0] - 1, e[1] - 1], S[1], 4, 1); dot(L, [e[0], e[1] + 1], S[2], 2, 1); dot(L, e, PO[5], 2, 1); dot(L, [e[0] + lk, e[1]], INK); }   // brow, bag, eye
+    if (p.glow) for (const e of es) { dot(L, [e[0] - 1, e[1]], S[0], 4, 1); dot(L, [e[0], e[1] + 1], S[1], 2, 1); dot(L, e, GZ[3], 2, 1); dot(L, [e[0] + lk, e[1]], GZ[5]); }   // the sockets go dark and the eyes light
+    dot(L, T([c[0] - 0.2, -24.4]), S[2], 1, 3);                                                                                              // the nose
+    for (const s of [-1, 1]) dot(L, T([c[0] + s * 3 - 0.5, -22.4]), S[2], 1, 2);                                                             // hollow cheeks
+    const m = T([c[0] - 0.3, -20.2]); if (p.gape) L.ellipse(m[0], m[1], 1.8, 0.8 + p.gape, () => INK); else L.rect(rnd(m[0] - 1), rnd(m[1]), 3, 1, S[1]);
   }, { sep: INK, sepAll: true });
   done(F); if (p.tear) { const a = T([-9, -36]), b = T([8, -8]); for (let t = 0; t <= 1; t += 0.02) { const x = lerp(a[0], b[0], t) + Math.sin(t * 20) * 1.4, y = lerp(a[1], b[1], t); F.img.px(rnd(x), rnd(y), INK); F.img.px(rnd(x) + 1, rnd(y), INK); } }
   if (p.split) shatter(F, ...T([0, -21]), 4, p.split, p.split * 2, 29); return F;
@@ -301,7 +309,7 @@ const KINDS = {
     A.idle = { loop: true, frames: [kf(30, { look: 1 }), kf(20, { look: 0 }), kf(30, { look: 1 })] };
     A.walk = { loop: true, frames: [kf(10, { look: 1 })] };
     // the painted mouth works and opens (the tell) and the paint flies
-    A.spit = { fire: 3, at: [1, -21], frames: [kf(6, { look: 1, gape: 0.6 }), kf(12, { look: 1, gape: 1.4 }), kf(4, { look: 1, gape: 0.4 }), kf(4, { look: 1, gape: 2.4 }), kf(12, { look: 1, gape: 1 })] };
+    A.spit = { fire: 3, at: [1, -21], frames: [kf(6, { look: 1, gape: 0.6 }), kf(12, { look: 1, gape: 1.4 }), kf(4, { look: 1, gape: 0.4, glow: 1 }), kf(4, { look: 1, gape: 2.4, glow: 1 }), kf(12, { look: 1, gape: 1 })] };
     A.hurt = { frames: [kf(3, { wry: 2, gape: 1 }), kf(4, { wry: -2, gape: 1 }), kf(4, { wry: 1 })] };
     A.death = { blink: 24, frames: [kf(4, { wry: 2, gape: 2.4 }), kf(6, { gape: 2.4, tear: 1 }), kf(4, { gape: 2.4, tear: 1, split: 3 }), kf(26, { gape: 2.4, tear: 1, split: 8 })] };
     return A; } },

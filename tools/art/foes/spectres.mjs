@@ -298,15 +298,28 @@ KINDS.waltzer = {
   },
 };
 
-// ---- Winding Sheet: a grave-sheet with two holes in it, clinging up under the ceiling; it lets go when you pass
+// ---- Winding Sheet: a grave-sheet wound in bands round nobody, its hood hollow, clinging up under the ceiling; it lets go when you pass
 // beneath and comes billowing after you, and wraps round you
 function sheet(p) {
   const F = new Frame(72, 72, 36, 64), T = (q) => F.P(q), w = p.w ?? 1, fl = p.flap || 0, up = p.up || 0, R = PA;
   F.part((L) => {
     const top = [0 + (p.lean || 0), -(30 + up)], pts = [], ws = [];
     for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(T([top[0] - t * (p.trail ?? 6) + Math.sin(t * 4 + fl) * 2 * t, top[1] + t * (28 - up * 0.5)])); ws.push((8 + t * 14 + Math.sin(fl + t * 5) * 2 * t) * w); }
-    ribbon(L, pts, ws, (s, u, x, y, nx, ny) => { const t = u / 30; if (t > 0.86 && hash(x >> 1, 7) > 0.4 + (1 - t) * 3) return 0; if (t > 0.7 && bayer(x, y) < (t - 0.7) * 1.8) return 0; return tone(R, lit(s, nx, ny) * 0.8 + 0.16 - t * 0.12, (((u * 0.8 + s * 3 + fl) % 5) + 5) % 5 < 0.7 ? -1 : 0); });
-    const c = T([top[0] + 2, top[1] + 8]); if (!p.shut) { L.rect(Math.round(c[0]), Math.round(c[1]), 2, 3, INK); L.rect(Math.round(c[0]) + 4, Math.round(c[1]), 2, 3, INK); if (p.mouth) L.ellipse(c[0] + 3, c[1] + 7, 2, 1.4 + p.mouth * 0.6, () => INK); }
+    const tr = p.trail ?? 6;
+    if (!p.shut) { // a loose end of the winding, trailing off the back
+      const a = [top[0] - tr * 0.4 - 6.4 * w, top[1] + 12]; ribbon(L, [T([a[0] + 3, a[1] - 2]), T([a[0] - 3 - Math.sin(fl) * 1.5, a[1] + 8]), T([a[0] - 2 + Math.sin(fl + 1) * 2, a[1] + 15])], [2.6, 2.4, 1.6], (ss) => R[ss > 0 ? 1 : 2]);
+    }
+    // the sheet: bands wound round it, each lapped over the next (a lit lip and the shadow under it), and deep folds
+    // where it hangs loose below
+    ribbon(L, pts, ws, (s, u, x, y, nx, ny) => {
+      const t = u / 30; if (t > 0.86 && hash(x >> 1, 7) > 0.4 + (1 - t) * 3) return 0; if (t > 0.7 && bayer(x, y) < (t - 0.7) * 1.8) return 0;
+      const b = (((u * 0.9 + s * 3.2) % 6) + 6) % 6, fold = t > 0.42 && Math.sin(s * 6.5 + fl + t * 2) < -0.6 ? -2 : 0;
+      return tone(R, lit(s, nx, ny) * 0.72 + 0.1 - t * 0.1, b < 1 ? 1 : b < 2 ? -2 : fold);
+    });
+    if (!p.shut) { // the hood: a hollow, nothing in it; it gapes wider for the wrap
+      const g = p.mouth || 0, c = T([top[0] - tr * 0.3 + 1.3 * w, top[1] + 9.5 + g * 0.4]);
+      L.ellipse(c[0], c[1], 3.6, 4.6 + g * 0.7, () => R[1]); L.ellipse(c[0] + 0.5, c[1] + 0.5, 2.7, 3.7 + g * 0.7, () => INK);
+    }
   }, { sep: INK });
   F.finish(); return F;
 }

@@ -62,7 +62,9 @@ def('witch', { coat: WI, sleeve: WI, skin: SK, legs: FG.black, shins: FG.black, 
 
 // ---- Ember Cultist: a red hood and robe, bare scarred arms; he slaps the floor and fire crawls along it to you
 const hood = (Rm, o = {}) => (x, y, S) => { if (inPoly(x, y, [[-5.4, -1], [-6, -8], [-3, -12.6], [2.6, -12.8], [5.8, -9], [6.4, -3], [4.4, -1.6], [4.2, -7.6], [0, -8.4], [-0.6, -1]])) return S(Rm, x, y, 0, -7, 6, 7, 0.05); if (o.dark && x > 0 && x < 4.2 && y > -8.4 && y < -1.6) return o.eyes && Math.abs(y + 5.6) < 0.6 && x > 2 && x < 3.4 ? o.eyes : VOID; return 0; };
-def('cultist', { coat: EMB, sleeve: SK, skin: SK, dress: robe(EMB), belt: FG.black, head: head({ skin: SK, over: hood(EMB, { dark: 1, eyes: EMB[5] }) }), hand: 'open' }, () => {
+// (his cloth sits one step down the ember ramp and stops short of its orange: deep crimson, the face lost in the hood)
+const CRIM = [EMB[0], EMB[0], EMB[1], EMB[2], EMB[3], EMB[3]];
+def('cultist', { coat: CRIM, sleeve: SK, skin: SK, dress: robe(CRIM), belt: FG.black, head: head({ skin: SK, over: hood(CRIM, { dark: 1, eyes: EMB[3] }) }), hand: 'open' }, () => {
   const base = { ...B0, lean: 8, curl: 6 };
   const slap = { loop: false, frames: [
     f(6, { ...base, an: [150, 20], af: [140, 20], lean: -2, fx: [charge(EMB, 2), chargeF(EMB, 2)] }), f(16, { ...base, an: [170, 10], af: [165, 10], lean: -8, curl: -4, ht: -10, fx: [charge(EMB, 3), chargeF(EMB, 3)] }),
