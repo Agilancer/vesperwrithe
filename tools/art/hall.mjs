@@ -216,7 +216,7 @@ export function paintHall(room) {
   // the game turns it on its hinge at x = 38 (src/doors.js)
   { const dT = 22 * TILE, N = E.sky;
     for (let y = dT; y < FL; y++) for (let x = 0; x < 38; x++) back.px(x, y, idx(E.stone, y > FL - 8 ? 2 : x < 10 ? 0 : 1));                    // the gate passage beyond: night-dark
-    recessWall(back, 0, 38, dT, FL - 8, E.stone);                                                                                                // the passage's far wall, where the open leaf lies
+    recessWall(back, 0, 38, dT, FL - 8, E.stone);                                                                                                // the passage's far wall
     for (let x = 0; x < 44; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : x % 18 === 17 ? 3 : 5)); // the lintel
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(37 - i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                           // the haunch of its arch
     for (let y = dT; y < FL; y++) for (let i = 0; i < 5; i++) back.px(38 + i, y, idx(Hh, i === 0 ? 2 : i === 4 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0))); // the hanging jamb
@@ -226,7 +226,7 @@ export function paintHall(room) {
   // candle-warm dark beyond instead of the night
   { const dT = 12 * TILE, Wd = E.wood;
     for (let y = dT; y < GAL; y++) for (let x = W - 38; x < W; x++) back.px(x, y, idx(Hh, y > GAL - 8 ? 2 : x > W - 10 ? 0 : 1));        // the passage beyond
-    recessWall(back, W - 38, W, dT, GAL - 8, Hh);                                                                                     // its far wall, where the open leaf lies
+    recessWall(back, W - 38, W, dT, GAL - 8, Hh);                                                                                     // the passage's far wall
     for (let x = W - 44; x < W; x++) for (let j = 0; j < 9; j++) back.px(x, dT - 9 + j, idx(Hh, j === 0 ? 6 : j === 8 ? 2 : x % 18 === 17 ? 3 : 5)); // the lintel
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7 - j; i++) back.px(W - 38 + i, dT + j, idx(Hh, i === 6 - j ? 2 : 4));                  // the haunch of its arch
     for (let y = dT; y < GAL; y++) for (let i = 0; i < 5; i++) back.px(W - 43 + i, y, idx(Hh, i === 4 ? 2 : i === 0 ? 6 : 4 - ((y - dT) % 14 === 13 ? 1 : 0)));

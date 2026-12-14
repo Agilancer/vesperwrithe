@@ -42,7 +42,7 @@ export const SMITHY = {
   r.treads = 0;                                 // painted as 8 px treads (tools/art/bellmourn.mjs)
   r.ent('candle', 2, 12); r.ent('candle', 11, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
   r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
-  r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2, out: true, frame: 'timber' } });
+  r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2, frame: 'timber' } });
 }
 // ---------------------------------------------------------------- the market street
 {
@@ -89,13 +89,13 @@ export const SMITHY = {
   r.ent('folk', 60, F, { who: 'jory' });
   r.solid(19, 21, 20, 22); r.plat(19, 25, 17);  // hay bales by the stable, and the stable's roof over them
   r.solid(66, 0, 79, 15);                       // the gatehouse over the passage
-  r.door(79, 16, 1, 7, 'bellmourn_gate', 1, F, { leaf: { hinge: 80 * TILE - 30, top: 16 * TILE + 2, kind: 'gate', out: true, frame: 'stone' } });
+  r.door(79, 16, 1, 7, 'bellmourn_gate', 1, F, { leaf: { hinge: 80 * TILE - 30, top: 16 * TILE + 2, kind: 'gate', frame: 'stone' } });
 }
 // ---------------------------------------------------------------- outside the walls
 {
   const r = town('bellmourn_gate', 'The Long Road', 40, 25, 9, 1, 1, 1, { start: [3 * TILE, F * TILE] });
   r.solid(0, 0, 5, 15);                         // the gatehouse's outer arch
-  r.door(0, 16, 1, 7, 'bellmourn_inn', 78, F, { leaf: { hinge: 30, top: 16 * TILE + 2, out: true, frame: 'stone' } });   // the same door the Long Road sees from its other side
+  r.door(0, 16, 1, 7, 'bellmourn_inn', 78, F, { leaf: { hinge: 30, top: 16 * TILE + 2, frame: 'stone' } });   // the same door the Long Road sees from its other side
   r.door(39, 16, 1, 7, 'woods_0', 1, F);        // on into the woods (another land; until it is built the way is not open)
   r.ent('sign', 16, F, { text: 'THE LONG ROAD EAST. THE WOODS, THEN PHOBOS, THEN THE CASTLE.' });
 }
