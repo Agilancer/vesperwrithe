@@ -113,7 +113,7 @@ function lampQuay() { const W = 188, H = 118, img = new Img(W, H), WL = 104;
   // the water beyond the kerb: banded, the lamp's light broken into warm bands on it, the punt moored at the far end
   for (let y = WL; y < H; y++) for (let x = 114; x < W; x++) img.px(x, y, DP[1]);
   water(img, 114, W - 1, WL, H - WL, 6); for (let x = 114; x < W; x++) if (x % 13 < 4) img.px(x, WL - 1, IC[3]);
-  for (let j = 0; j < 14; j += 3) { const w = 10 - j / 2 | 0; for (let i = 0; i < w; i++) img.px(lx - Math.floor(w / 2) + i + (j % 2), WL + 2 + j, FL[j < 4 ? 2 : 1]); }
+  for (let j = 0; j < 14; j += 3) { const w = 10 - j / 2 | 0; for (let i = 0; i < w; i++) img.px(lx - Math.floor(w / 2) + i + (j % 2), WL + 2 + j, j < 4 ? HR[5] : HR[4]); }
   const pun = new Shape(W, H); pun.poly([[132, 92], [190, 92], [188, 104], [136, 104], [128, 98]], 1); render(img, pun, { 1: cH(WD, 2) });
   for (let y = 92; y < 104; y++) for (let x = 128; x < 188; x++) if (pun.get(x, y) && (y - 92) % 4 === 3) img.px(x, y, WD[0]); for (let x = 130; x < 188; x++) { img.px(x, 91, WD[5]); } rod(img, 129, 98, 114, 100, GB, 2, 1);
   img.rect(150, 88, 3, 4, I[4]); for (let x = 158; x < 182; x++) if (x % 3 < 2) img.px(x, 92, IC[3]); for (let y = 92; y < 104; y++) if (y % 4 < 2) img.px(131, y, GR[2]);
@@ -137,9 +137,9 @@ function eelWeir() { const W = 190, H = 88, img = new Img(W, H), WL = 52;
     for (let x = 1; x < 28; x++) for (const dy of [-0.2, 0.25]) if (x % 3) img.px(x0 + x, Math.round(40 + dy * (26 - x * 0.6)), BK[2]);
     for (let i = 0; i < 6; i++) { img.px(x0 + 29 + i, 40 - (i > 3 ? 1 : 0), GB[2 + (i % 2)]); img.px(x0 + 29 + i, 41, GB[1]); } for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(x0 + 36 + i, 38 + j, WD[j === 0 ? 4 : 2]); }
   // water over the lower stakes, banded, with foam round each post and weed along the fence foot
-  for (let y = WL; y < H; y++) for (let x = 0; x < W; x++) if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 2));
   const bands = new Img(W, H); water(bands, 0, W - 1, WL, H - WL, 4);
-  for (let y = WL; y < H; y++) for (let x = 0; x < W; x++) { const c = bands.get(x, y); if (c && (!img.a(x, y) || (x + y * 3) % 5 < 3 || y < WL + 2 || y > H - 5)) img.px(x, y, (img.a(x, y) && y >= WL + 2 && y <= H - 5) ? (hash(x >> 1, y, 3) > 0.5 ? c : dn(img.get(x, y), 1)) : c); }
+  for (let y = WL; y < H; y++) for (let x = 0; x < W; x++) { const o = img.a(x, y) ? img.get(x, y) : 0, c = bands.get(x, y); img.px(x, y, o ? (y < WL + 5 ? dn(o, 2) : y < WL + 14 ? WA[3] : WA[2]) : c); }
+  for (let x = 9; x < W - 12; x += 11) for (let k = 0; k < 5; k++) { img.px(x + k, WL + 4 + (x % 3) * 2, IC[3]); img.px(x + 1 + k, WL + 13, IC[2]); }
   for (let x = 6; x < W - 6; x += 11) for (let k = 0; k < 7; k++) { img.px(x - 1 + (k % 6), WL + 1, IC[5]); } for (let x = 0; x < W; x++) if (x % 15 < 5 && !img.a(x, WL - 1)) img.px(x, WL - 1, IC[3]);
   for (let x = 12; x < W - 6; x += 23) for (let j = 0; j < 8; j++) img.px(x + Math.round(Math.sin(j) * 1.2), WL - 6 + j, GR[2 + (j % 2)]);
   moss(img, 0, W - 1, 12, 18, 1, 6, 0.35); lime(img, 4, 30, 30, 44, 8); rust(img, 40, 17, 2, 4, 2);
