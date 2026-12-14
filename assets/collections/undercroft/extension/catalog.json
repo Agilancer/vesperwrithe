@@ -1,0 +1,3522 @@
+{
+ "area": "undercroft",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 40,
+  "wall": 26,
+  "ceiling": 24,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "cask-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "cask-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "cask-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "cask-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "cask-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "cask-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "cask-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "cask-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-dentil-l",
+    "m": "cask-dentil-m",
+    "c": "cask-dentil-c",
+    "a": "cask-dentil-a",
+    "r": "cask-dentil-r",
+    "s": "cask-dentil-s",
+    "l2": "cask-dentil-l2",
+    "r2": "cask-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-truss-l",
+    "m": "cask-truss-m",
+    "c": "cask-truss-c",
+    "a": "cask-truss-a",
+    "r": "cask-truss-r",
+    "s": "cask-truss-s",
+    "l2": "cask-truss-l2",
+    "r2": "cask-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-keystone-l",
+    "m": "cask-keystone-m",
+    "c": "cask-keystone-c",
+    "a": "cask-keystone-a",
+    "r": "cask-keystone-r",
+    "s": "cask-keystone-s",
+    "l2": "cask-keystone-l2",
+    "r2": "cask-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-slatted-l",
+    "m": "cask-slatted-m",
+    "c": "cask-slatted-c",
+    "a": "cask-slatted-a",
+    "r": "cask-slatted-r",
+    "s": "cask-slatted-s",
+    "l2": "cask-slatted-l2",
+    "r2": "cask-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-footbridge-l",
+    "m": "cask-footbridge-m",
+    "c": "cask-footbridge-c",
+    "a": "cask-footbridge-a",
+    "r": "cask-footbridge-r",
+    "s": "cask-footbridge-s",
+    "l2": "cask-footbridge-l2",
+    "r2": "cask-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-scallop-l",
+    "m": "cask-scallop-m",
+    "c": "cask-scallop-c",
+    "a": "cask-scallop-a",
+    "r": "cask-scallop-r",
+    "s": "cask-scallop-s",
+    "l2": "cask-scallop-l2",
+    "r2": "cask-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-staple-l",
+    "m": "cask-staple-m",
+    "c": "cask-staple-c",
+    "a": "cask-staple-a",
+    "r": "cask-staple-r",
+    "s": "cask-staple-s",
+    "l2": "cask-staple-l2",
+    "r2": "cask-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-architrave-l",
+    "m": "cask-architrave-m",
+    "c": "cask-architrave-c",
+    "a": "cask-architrave-a",
+    "r": "cask-architrave-r",
+    "s": "cask-architrave-s",
+    "l2": "cask-architrave-l2",
+    "r2": "cask-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-rail-l",
+    "m": "cask-rail-m",
+    "c": "cask-rail-c",
+    "a": "cask-rail-a",
+    "r": "cask-rail-r",
+    "s": "cask-rail-s",
+    "l2": "cask-rail-l2",
+    "r2": "cask-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-toothless-l",
+    "m": "cask-toothless-m",
+    "c": "cask-toothless-c",
+    "a": "cask-toothless-a",
+    "r": "cask-toothless-r",
+    "s": "cask-toothless-s",
+    "l2": "cask-toothless-l2",
+    "r2": "cask-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-corbel-l",
+    "m": "cask-corbel-m",
+    "c": "cask-corbel-c",
+    "a": "cask-corbel-a",
+    "r": "cask-corbel-r",
+    "s": "cask-corbel-s",
+    "l2": "cask-corbel-l2",
+    "r2": "cask-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "cask-vent-l",
+    "m": "cask-vent-m",
+    "c": "cask-vent-c",
+    "a": "cask-vent-a",
+    "r": "cask-vent-r",
+    "s": "cask-vent-s",
+    "l2": "cask-vent-l2",
+    "r2": "cask-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "cask-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-quarterfoil-l",
+    "m": "cask-quarterfoil-m",
+    "c": "cask-quarterfoil-c",
+    "a": "cask-quarterfoil-a",
+    "r": "cask-quarterfoil-r",
+    "s": "cask-quarterfoil-s",
+    "l2": "cask-quarterfoil-l2",
+    "r2": "cask-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cask-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-dovetail-l",
+    "m": "cask-dovetail-m",
+    "c": "cask-dovetail-c",
+    "a": "cask-dovetail-a",
+    "r": "cask-dovetail-r",
+    "s": "cask-dovetail-s",
+    "l2": "cask-dovetail-l2",
+    "r2": "cask-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cask-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-pendant-l",
+    "m": "cask-pendant-m",
+    "c": "cask-pendant-c",
+    "a": "cask-pendant-a",
+    "r": "cask-pendant-r",
+    "s": "cask-pendant-s",
+    "l2": "cask-pendant-l2",
+    "r2": "cask-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cask-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-coffer-l",
+    "m": "cask-coffer-m",
+    "c": "cask-coffer-c",
+    "a": "cask-coffer-a",
+    "r": "cask-coffer-r",
+    "s": "cask-coffer-s",
+    "l2": "cask-coffer-l2",
+    "r2": "cask-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cask-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-knot-l",
+    "m": "cask-knot-m",
+    "c": "cask-knot-c",
+    "a": "cask-knot-a",
+    "r": "cask-knot-r",
+    "s": "cask-knot-s",
+    "l2": "cask-knot-l2",
+    "r2": "cask-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cask-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-beam-l",
+    "m": "cask-beam-m",
+    "c": "cask-beam-c",
+    "a": "cask-beam-a",
+    "r": "cask-beam-r",
+    "s": "cask-beam-s",
+    "l2": "cask-beam-l2",
+    "r2": "cask-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cask-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-plinth-l",
+    "m": "cask-plinth-m",
+    "c": "cask-plinth-c",
+    "a": "cask-plinth-a",
+    "r": "cask-plinth-r",
+    "s": "cask-plinth-s",
+    "l2": "cask-plinth-l2",
+    "r2": "cask-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "ledge",
+   "key": "cask-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "cask-collar-l",
+    "m": "cask-collar-m",
+    "c": "cask-collar-c",
+    "a": "cask-collar-a",
+    "r": "cask-collar-r",
+    "s": "cask-collar-s",
+    "l2": "cask-collar-l2",
+    "r2": "cask-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "cask-link"
+  },
+  {
+   "group": "background",
+   "key": "cask-belfry",
+   "at": "floor",
+   "w": 218,
+   "h": 286,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cask-stepped-bays",
+   "at": "floor",
+   "w": 304,
+   "h": 282,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cask-triple-court",
+   "at": "floor",
+   "w": 338,
+   "h": 278,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cask-service-gallery",
+   "at": "floor",
+   "w": 272,
+   "h": 266,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "cask-high-seal",
+   "at": "floor",
+   "w": 254,
+   "h": 262,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "cask-pier",
+   "at": "floor",
+   "w": 114,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-swag",
+   "at": "floor",
+   "w": 102,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-steps",
+   "at": "floor",
+   "w": 100,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-sapling",
+   "at": "floor",
+   "w": 78,
+   "h": 89,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-rag",
+   "at": "ceiling",
+   "w": 54,
+   "h": 84,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-rubble",
+   "at": "floor",
+   "w": 108,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-braces",
+   "at": "floor",
+   "w": 69,
+   "h": 61,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-forks",
+   "at": "floor",
+   "w": 89,
+   "h": 91,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "cask-freight",
+   "at": "floor",
+   "w": 78,
+   "h": 41,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-1",
+   "at": "wall",
+   "w": 17,
+   "h": 38
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-2",
+   "at": "wall",
+   "w": 32,
+   "h": 45
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-3",
+   "at": "wall",
+   "w": 35,
+   "h": 50
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-4",
+   "at": "wall",
+   "w": 38,
+   "h": 63
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-5",
+   "at": "wall",
+   "w": 37,
+   "h": 17
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-6",
+   "at": "wall",
+   "w": 37,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-7",
+   "at": "wall",
+   "w": 33,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-8",
+   "at": "wall",
+   "w": 33,
+   "h": 34
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-9",
+   "at": "wall",
+   "w": 20,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-10",
+   "at": "wall",
+   "w": 22,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-11",
+   "at": "wall",
+   "w": 25,
+   "h": 26
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-12",
+   "at": "wall",
+   "w": 34,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-13",
+   "at": "wall",
+   "w": 38,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-14",
+   "at": "wall",
+   "w": 40,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-15",
+   "at": "wall",
+   "w": 39,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-16",
+   "at": "wall",
+   "w": 28,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-17",
+   "at": "wall",
+   "w": 31,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-18",
+   "at": "wall",
+   "w": 39,
+   "h": 24
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-19",
+   "at": "wall",
+   "w": 39,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-20",
+   "at": "wall",
+   "w": 34,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-21",
+   "at": "wall",
+   "w": 15,
+   "h": 13
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-22",
+   "at": "wall",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "cask-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "cask-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "cask-column-1",
+   "at": "floor",
+   "w": 36,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "cask-column-2",
+   "at": "floor",
+   "w": 38,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "cask-column-3",
+   "at": "floor",
+   "w": 40,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "cask-column-4",
+   "at": "floor",
+   "w": 46,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "cask-column-5",
+   "at": "floor",
+   "w": 48,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "cask-column-6",
+   "at": "floor",
+   "w": 48,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "cask-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 62
+  },
+  {
+   "group": "light",
+   "key": "cask-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "cask-light-3",
+   "at": "wall",
+   "w": 58,
+   "h": 66
+  },
+  {
+   "group": "light",
+   "key": "cask-light-4",
+   "at": "ceiling",
+   "w": 57,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "cask-light-5",
+   "at": "wall",
+   "w": 71,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "cask-light-6",
+   "at": "ceiling",
+   "w": 71,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "cask-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "cask-underpass-near": {
+    "x": 1391,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-ridge-near": {
+    "x": 0,
+    "y": 287,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-colonnade-near": {
+    "x": 513,
+    "y": 287,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-upperworks-near": {
+    "x": 1026,
+    "y": 287,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-spans-near": {
+    "x": 0,
+    "y": 512,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-clerestory-near": {
+    "x": 513,
+    "y": 512,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rampart-near": {
+    "x": 1026,
+    "y": 512,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-orchard-near": {
+    "x": 0,
+    "y": 737,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-overhang-near": {
+    "x": 513,
+    "y": 737,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-procession-near": {
+    "x": 1026,
+    "y": 737,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-skyline-ruin-near": {
+    "x": 0,
+    "y": 962,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-basket-bond": {
+    "x": 773,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-broken-course": {
+    "x": 902,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-check-inlay": {
+    "x": 1031,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarry-split": {
+    "x": 1160,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-tongue-groove": {
+    "x": 1289,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-hooked-slate": {
+    "x": 1418,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-fan-brick": {
+    "x": 1547,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-square-coffer": {
+    "x": 1676,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-fishbone": {
+    "x": 1805,
+    "y": 962,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rib-vault": {
+    "x": 0,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-tesserae": {
+    "x": 129,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-boss-plate": {
+    "x": 258,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rope-lath": {
+    "x": 387,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-fluted-facing": {
+    "x": 516,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-chip-bed": {
+    "x": 645,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-seal-course": {
+    "x": 774,
+    "y": 1187,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-link": {
+    "x": 97,
+    "y": 1385,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-l": {
+    "x": 535,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-m": {
+    "x": 552,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-c": {
+    "x": 569,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-a": {
+    "x": 586,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-r": {
+    "x": 603,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-s": {
+    "x": 620,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-l2": {
+    "x": 637,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dentil-r2": {
+    "x": 654,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-l": {
+    "x": 671,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-m": {
+    "x": 688,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-c": {
+    "x": 705,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-a": {
+    "x": 722,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-r": {
+    "x": 739,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-s": {
+    "x": 756,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-l2": {
+    "x": 773,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-truss-r2": {
+    "x": 790,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-l": {
+    "x": 807,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-m": {
+    "x": 824,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-c": {
+    "x": 841,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-a": {
+    "x": 858,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-r": {
+    "x": 875,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-s": {
+    "x": 892,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-l2": {
+    "x": 909,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-keystone-r2": {
+    "x": 926,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-l": {
+    "x": 943,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-m": {
+    "x": 960,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-c": {
+    "x": 977,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-a": {
+    "x": 994,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-r": {
+    "x": 1011,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-s": {
+    "x": 1028,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-l2": {
+    "x": 1045,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-slatted-r2": {
+    "x": 1062,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-l": {
+    "x": 1079,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-m": {
+    "x": 1096,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-c": {
+    "x": 1113,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-a": {
+    "x": 1130,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-r": {
+    "x": 1147,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-s": {
+    "x": 1164,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-l2": {
+    "x": 1181,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-footbridge-r2": {
+    "x": 1198,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-l": {
+    "x": 1215,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-m": {
+    "x": 1232,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-c": {
+    "x": 1249,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-a": {
+    "x": 1266,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-r": {
+    "x": 1283,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-s": {
+    "x": 1300,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-l2": {
+    "x": 1317,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-scallop-r2": {
+    "x": 1334,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-l": {
+    "x": 1351,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-m": {
+    "x": 1368,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-c": {
+    "x": 1385,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-a": {
+    "x": 1402,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-r": {
+    "x": 1419,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-s": {
+    "x": 1436,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-l2": {
+    "x": 1453,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-staple-r2": {
+    "x": 1470,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-l": {
+    "x": 1487,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-m": {
+    "x": 1504,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-c": {
+    "x": 1521,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-a": {
+    "x": 1538,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-r": {
+    "x": 1555,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-s": {
+    "x": 1572,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-l2": {
+    "x": 1589,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-architrave-r2": {
+    "x": 1606,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-l": {
+    "x": 1623,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-m": {
+    "x": 1640,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-c": {
+    "x": 1657,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-a": {
+    "x": 1674,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-r": {
+    "x": 1691,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-s": {
+    "x": 1708,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-l2": {
+    "x": 1725,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-rail-r2": {
+    "x": 1742,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-l": {
+    "x": 1759,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-m": {
+    "x": 1776,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-c": {
+    "x": 1793,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-a": {
+    "x": 1810,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-r": {
+    "x": 1827,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-s": {
+    "x": 1844,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-l2": {
+    "x": 1861,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-toothless-r2": {
+    "x": 1878,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-l": {
+    "x": 1895,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-m": {
+    "x": 1912,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-c": {
+    "x": 1929,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-a": {
+    "x": 1946,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-r": {
+    "x": 1963,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-s": {
+    "x": 1980,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-l2": {
+    "x": 1997,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-corbel-r2": {
+    "x": 2014,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-l": {
+    "x": 2031,
+    "y": 1316,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-m": {
+    "x": 0,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-c": {
+    "x": 17,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-a": {
+    "x": 34,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-r": {
+    "x": 51,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-s": {
+    "x": 68,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-l2": {
+    "x": 85,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-vent-r2": {
+    "x": 102,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-l": {
+    "x": 119,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-m": {
+    "x": 136,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-c": {
+    "x": 153,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-a": {
+    "x": 170,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-r": {
+    "x": 187,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-s": {
+    "x": 204,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-l2": {
+    "x": 221,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-quarterfoil-r2": {
+    "x": 238,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-l": {
+    "x": 255,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-m": {
+    "x": 272,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-c": {
+    "x": 289,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-a": {
+    "x": 306,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-r": {
+    "x": 323,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-s": {
+    "x": 340,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-l2": {
+    "x": 357,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-dovetail-r2": {
+    "x": 374,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-l": {
+    "x": 391,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-m": {
+    "x": 408,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-c": {
+    "x": 425,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-a": {
+    "x": 442,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-r": {
+    "x": 459,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-s": {
+    "x": 476,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-l2": {
+    "x": 493,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-pendant-r2": {
+    "x": 510,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-l": {
+    "x": 527,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-m": {
+    "x": 544,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-c": {
+    "x": 561,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-a": {
+    "x": 578,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-r": {
+    "x": 595,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-s": {
+    "x": 612,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-l2": {
+    "x": 629,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-coffer-r2": {
+    "x": 646,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-l": {
+    "x": 663,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-m": {
+    "x": 680,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-c": {
+    "x": 697,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-a": {
+    "x": 714,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-r": {
+    "x": 731,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-s": {
+    "x": 748,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-l2": {
+    "x": 765,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-knot-r2": {
+    "x": 782,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-l": {
+    "x": 799,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-m": {
+    "x": 816,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-c": {
+    "x": 833,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-a": {
+    "x": 850,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-r": {
+    "x": 867,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-s": {
+    "x": 884,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-l2": {
+    "x": 901,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-beam-r2": {
+    "x": 918,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-l": {
+    "x": 935,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-m": {
+    "x": 952,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-c": {
+    "x": 969,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-a": {
+    "x": 986,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-r": {
+    "x": 1003,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-s": {
+    "x": 1020,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-l2": {
+    "x": 1037,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-plinth-r2": {
+    "x": 1054,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-l": {
+    "x": 1071,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-m": {
+    "x": 1088,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-c": {
+    "x": 1105,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-a": {
+    "x": 1122,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-r": {
+    "x": 1139,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-s": {
+    "x": 1156,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-l2": {
+    "x": 1173,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-collar-r2": {
+    "x": 1190,
+    "y": 1360,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "cask-belfry": {
+    "x": 0,
+    "y": 0,
+    "w": 218,
+    "h": 286,
+    "ox": 109,
+    "oy": 286
+   },
+   "cask-stepped-bays": {
+    "x": 219,
+    "y": 0,
+    "w": 304,
+    "h": 282,
+    "ox": 152,
+    "oy": 282
+   },
+   "cask-triple-court": {
+    "x": 524,
+    "y": 0,
+    "w": 338,
+    "h": 278,
+    "ox": 169,
+    "oy": 278
+   },
+   "cask-service-gallery": {
+    "x": 863,
+    "y": 0,
+    "w": 272,
+    "h": 266,
+    "ox": 136,
+    "oy": 266
+   },
+   "cask-high-seal": {
+    "x": 1136,
+    "y": 0,
+    "w": 254,
+    "h": 262,
+    "ox": 127,
+    "oy": 262
+   },
+   "cask-pier": {
+    "x": 611,
+    "y": 962,
+    "w": 114,
+    "h": 144,
+    "ox": 57,
+    "oy": 144
+   },
+   "cask-swag": {
+    "x": 1843,
+    "y": 1187,
+    "w": 102,
+    "h": 53,
+    "ox": 51,
+    "oy": 53
+   },
+   "cask-steps": {
+    "x": 0,
+    "y": 1316,
+    "w": 100,
+    "h": 43,
+    "ox": 50,
+    "oy": 43
+   },
+   "cask-sapling": {
+    "x": 1187,
+    "y": 1187,
+    "w": 78,
+    "h": 89,
+    "ox": 39,
+    "oy": 89
+   },
+   "cask-drops": {
+    "x": 983,
+    "y": 1187,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "cask-rag": {
+    "x": 1303,
+    "y": 1187,
+    "w": 54,
+    "h": 84,
+    "ox": 27,
+    "oy": 0
+   },
+   "cask-rubble": {
+    "x": 297,
+    "y": 1316,
+    "w": 108,
+    "h": 28,
+    "ox": 54,
+    "oy": 28
+   },
+   "cask-braces": {
+    "x": 1773,
+    "y": 1187,
+    "w": 69,
+    "h": 61,
+    "ox": 34,
+    "oy": 61
+   },
+   "cask-forks": {
+    "x": 1097,
+    "y": 1187,
+    "w": 89,
+    "h": 91,
+    "ox": 44,
+    "oy": 91
+   },
+   "cask-freight": {
+    "x": 101,
+    "y": 1316,
+    "w": 78,
+    "h": 41,
+    "ox": 39,
+    "oy": 41
+   },
+   "cask-decal-1": {
+    "x": 180,
+    "y": 1316,
+    "w": 17,
+    "h": 38,
+    "ox": 8,
+    "oy": 19
+   },
+   "cask-decal-2": {
+    "x": 1982,
+    "y": 1187,
+    "w": 32,
+    "h": 45,
+    "ox": 16,
+    "oy": 22
+   },
+   "cask-decal-3": {
+    "x": 1946,
+    "y": 1187,
+    "w": 35,
+    "h": 50,
+    "ox": 17,
+    "oy": 25
+   },
+   "cask-decal-4": {
+    "x": 1676,
+    "y": 1187,
+    "w": 38,
+    "h": 63,
+    "ox": 19,
+    "oy": 31
+   },
+   "cask-decal-5": {
+    "x": 1759,
+    "y": 1360,
+    "w": 37,
+    "h": 17,
+    "ox": 18,
+    "oy": 8
+   },
+   "cask-decal-6": {
+    "x": 1276,
+    "y": 1360,
+    "w": 37,
+    "h": 23,
+    "ox": 18,
+    "oy": 11
+   },
+   "cask-decal-7": {
+    "x": 263,
+    "y": 1316,
+    "w": 33,
+    "h": 29,
+    "ox": 16,
+    "oy": 14
+   },
+   "cask-decal-8": {
+    "x": 198,
+    "y": 1316,
+    "w": 33,
+    "h": 34,
+    "ox": 16,
+    "oy": 17
+   },
+   "cask-decal-9": {
+    "x": 1467,
+    "y": 1360,
+    "w": 20,
+    "h": 19,
+    "ox": 10,
+    "oy": 9
+   },
+   "cask-decal-10": {
+    "x": 1488,
+    "y": 1360,
+    "w": 22,
+    "h": 19,
+    "ox": 11,
+    "oy": 9
+   },
+   "cask-decal-11": {
+    "x": 474,
+    "y": 1316,
+    "w": 25,
+    "h": 26,
+    "ox": 12,
+    "oy": 13
+   },
+   "cask-decal-12": {
+    "x": 1511,
+    "y": 1360,
+    "w": 34,
+    "h": 19,
+    "ox": 17,
+    "oy": 9
+   },
+   "cask-decal-13": {
+    "x": 406,
+    "y": 1316,
+    "w": 38,
+    "h": 28,
+    "ox": 19,
+    "oy": 14
+   },
+   "cask-decal-14": {
+    "x": 1386,
+    "y": 1360,
+    "w": 40,
+    "h": 22,
+    "ox": 20,
+    "oy": 11
+   },
+   "cask-decal-15": {
+    "x": 1314,
+    "y": 1360,
+    "w": 39,
+    "h": 23,
+    "ox": 19,
+    "oy": 11
+   },
+   "cask-decal-16": {
+    "x": 1207,
+    "y": 1360,
+    "w": 28,
+    "h": 24,
+    "ox": 14,
+    "oy": 12
+   },
+   "cask-decal-17": {
+    "x": 1354,
+    "y": 1360,
+    "w": 31,
+    "h": 23,
+    "ox": 15,
+    "oy": 11
+   },
+   "cask-decal-18": {
+    "x": 1236,
+    "y": 1360,
+    "w": 39,
+    "h": 24,
+    "ox": 19,
+    "oy": 12
+   },
+   "cask-decal-19": {
+    "x": 1427,
+    "y": 1360,
+    "w": 39,
+    "h": 20,
+    "ox": 19,
+    "oy": 10
+   },
+   "cask-decal-20": {
+    "x": 500,
+    "y": 1316,
+    "w": 34,
+    "h": 25,
+    "ox": 17,
+    "oy": 12
+   },
+   "cask-decal-21": {
+    "x": 587,
+    "y": 1385,
+    "w": 15,
+    "h": 13,
+    "ox": 7,
+    "oy": 6
+   },
+   "cask-decal-22": {
+    "x": 1643,
+    "y": 1360,
+    "w": 18,
+    "h": 18,
+    "ox": 9,
+    "oy": 9
+   },
+   "cask-decal-23": {
+    "x": 445,
+    "y": 1316,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "cask-decal-24": {
+    "x": 232,
+    "y": 1316,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "cask-trim-1": {
+    "x": 700,
+    "y": 1385,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "cask-trim-2": {
+    "x": 603,
+    "y": 1385,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "cask-trim-3": {
+    "x": 296,
+    "y": 1385,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "cask-trim-4": {
+    "x": 1797,
+    "y": 1360,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "cask-trim-5": {
+    "x": 393,
+    "y": 1385,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "cask-trim-6": {
+    "x": 102,
+    "y": 1385,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "cask-trim-7": {
+    "x": 1894,
+    "y": 1360,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "cask-trim-8": {
+    "x": 1662,
+    "y": 1360,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "cask-trim-9": {
+    "x": 490,
+    "y": 1385,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "cask-trim-10": {
+    "x": 199,
+    "y": 1385,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "cask-trim-11": {
+    "x": 0,
+    "y": 1385,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "cask-trim-12": {
+    "x": 1546,
+    "y": 1360,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "cask-column-1": {
+    "x": 1266,
+    "y": 1187,
+    "w": 36,
+    "h": 86,
+    "ox": 18,
+    "oy": 86
+   },
+   "cask-column-2": {
+    "x": 944,
+    "y": 1187,
+    "w": 38,
+    "h": 101,
+    "ox": 19,
+    "oy": 101
+   },
+   "cask-column-3": {
+    "x": 903,
+    "y": 1187,
+    "w": 40,
+    "h": 116,
+    "ox": 20,
+    "oy": 116
+   },
+   "cask-column-4": {
+    "x": 726,
+    "y": 962,
+    "w": 46,
+    "h": 131,
+    "ox": 23,
+    "oy": 131
+   },
+   "cask-column-5": {
+    "x": 562,
+    "y": 962,
+    "w": 48,
+    "h": 146,
+    "ox": 24,
+    "oy": 146
+   },
+   "cask-column-6": {
+    "x": 513,
+    "y": 962,
+    "w": 48,
+    "h": 161,
+    "ox": 24,
+    "oy": 161
+   },
+   "cask-light-1": {
+    "x": 1715,
+    "y": 1187,
+    "w": 57,
+    "h": 62,
+    "ox": 28,
+    "oy": 31
+   },
+   "cask-light-2": {
+    "x": 1417,
+    "y": 1187,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "cask-light-3": {
+    "x": 1358,
+    "y": 1187,
+    "w": 58,
+    "h": 66,
+    "ox": 29,
+    "oy": 33
+   },
+   "cask-light-4": {
+    "x": 1474,
+    "y": 1187,
+    "w": 57,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "cask-light-5": {
+    "x": 1532,
+    "y": 1187,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 32
+   },
+   "cask-light-6": {
+    "x": 1604,
+    "y": 1187,
+    "w": 71,
+    "h": 64,
+    "ox": 35,
+    "oy": 0
+   }
+  }
+ ]
+}
