@@ -1,0 +1,3522 @@
+{
+ "area": "woods6",
+ "groups": {
+  "strip": 36,
+  "surface": 16,
+  "ledge": 20,
+  "background": 5,
+  "front": 10,
+  "decal": 24,
+  "trim": 12,
+  "column": 6,
+  "light": 6
+ },
+ "counts": {
+  "strips": 36,
+  "surfaces": 36,
+  "ledges": 40,
+  "chains": 10,
+  "background": 30,
+  "showpieces": 25,
+  "floor": 50,
+  "wall": 20,
+  "ceiling": 20,
+  "front": 10
+ },
+ "items": [
+  {
+   "group": "strip",
+   "key": "thorn-skyline-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-underpass-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-ridge-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-colonnade-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-upperworks-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-spans-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-clerestory-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-rampart-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-orchard-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-overhang-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-procession-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-skyline-ruin-far",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 160,
+   "depth": 0.24,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-skyline-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-underpass-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-ridge-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-colonnade-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-upperworks-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-spans-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-clerestory-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-rampart-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-orchard-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-overhang-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-procession-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-skyline-ruin-middle",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 192,
+   "depth": 0.46,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-skyline-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-underpass-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-ridge-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-colonnade-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-upperworks-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-spans-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-clerestory-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-rampart-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-orchard-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-overhang-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "ceiling"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-procession-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "strip",
+   "key": "thorn-skyline-ruin-near",
+   "at": "repeat-x",
+   "w": 512,
+   "h": 224,
+   "depth": 0.68,
+   "edge": "floor"
+  },
+  {
+   "group": "surface",
+   "key": "thorn-basket-bond",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-broken-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-check-inlay",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-quarry-split",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-tongue-groove",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-hooked-slate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-fan-brick",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-square-coffer",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-fishbone",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-rib-vault",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-tesserae",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-boss-plate",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-rope-lath",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-fluted-facing",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-chip-bed",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "surface",
+   "key": "thorn-seal-course",
+   "at": "repeat-xy",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-dentil",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-dentil-l",
+    "m": "thorn-dentil-m",
+    "c": "thorn-dentil-c",
+    "a": "thorn-dentil-a",
+    "r": "thorn-dentil-r",
+    "s": "thorn-dentil-s",
+    "l2": "thorn-dentil-l2",
+    "r2": "thorn-dentil-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-truss",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-truss-l",
+    "m": "thorn-truss-m",
+    "c": "thorn-truss-c",
+    "a": "thorn-truss-a",
+    "r": "thorn-truss-r",
+    "s": "thorn-truss-s",
+    "l2": "thorn-truss-l2",
+    "r2": "thorn-truss-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-keystone",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-keystone-l",
+    "m": "thorn-keystone-m",
+    "c": "thorn-keystone-c",
+    "a": "thorn-keystone-a",
+    "r": "thorn-keystone-r",
+    "s": "thorn-keystone-s",
+    "l2": "thorn-keystone-l2",
+    "r2": "thorn-keystone-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-slatted",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-slatted-l",
+    "m": "thorn-slatted-m",
+    "c": "thorn-slatted-c",
+    "a": "thorn-slatted-a",
+    "r": "thorn-slatted-r",
+    "s": "thorn-slatted-s",
+    "l2": "thorn-slatted-l2",
+    "r2": "thorn-slatted-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-footbridge",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-footbridge-l",
+    "m": "thorn-footbridge-m",
+    "c": "thorn-footbridge-c",
+    "a": "thorn-footbridge-a",
+    "r": "thorn-footbridge-r",
+    "s": "thorn-footbridge-s",
+    "l2": "thorn-footbridge-l2",
+    "r2": "thorn-footbridge-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-scallop",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-scallop-l",
+    "m": "thorn-scallop-m",
+    "c": "thorn-scallop-c",
+    "a": "thorn-scallop-a",
+    "r": "thorn-scallop-r",
+    "s": "thorn-scallop-s",
+    "l2": "thorn-scallop-l2",
+    "r2": "thorn-scallop-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-staple",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-staple-l",
+    "m": "thorn-staple-m",
+    "c": "thorn-staple-c",
+    "a": "thorn-staple-a",
+    "r": "thorn-staple-r",
+    "s": "thorn-staple-s",
+    "l2": "thorn-staple-l2",
+    "r2": "thorn-staple-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-architrave",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-architrave-l",
+    "m": "thorn-architrave-m",
+    "c": "thorn-architrave-c",
+    "a": "thorn-architrave-a",
+    "r": "thorn-architrave-r",
+    "s": "thorn-architrave-s",
+    "l2": "thorn-architrave-l2",
+    "r2": "thorn-architrave-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-rail",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-rail-l",
+    "m": "thorn-rail-m",
+    "c": "thorn-rail-c",
+    "a": "thorn-rail-a",
+    "r": "thorn-rail-r",
+    "s": "thorn-rail-s",
+    "l2": "thorn-rail-l2",
+    "r2": "thorn-rail-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-toothless",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-toothless-l",
+    "m": "thorn-toothless-m",
+    "c": "thorn-toothless-c",
+    "a": "thorn-toothless-a",
+    "r": "thorn-toothless-r",
+    "s": "thorn-toothless-s",
+    "l2": "thorn-toothless-l2",
+    "r2": "thorn-toothless-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-corbel",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-corbel-l",
+    "m": "thorn-corbel-m",
+    "c": "thorn-corbel-c",
+    "a": "thorn-corbel-a",
+    "r": "thorn-corbel-r",
+    "s": "thorn-corbel-s",
+    "l2": "thorn-corbel-l2",
+    "r2": "thorn-corbel-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-vent",
+   "at": "platform",
+   "w": 96,
+   "h": 24,
+   "chain": false,
+   "frames": {
+    "l": "thorn-vent-l",
+    "m": "thorn-vent-m",
+    "c": "thorn-vent-c",
+    "a": "thorn-vent-a",
+    "r": "thorn-vent-r",
+    "s": "thorn-vent-s",
+    "l2": "thorn-vent-l2",
+    "r2": "thorn-vent-r2"
+   },
+   "height": 24
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-quarterfoil",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-quarterfoil-l",
+    "m": "thorn-quarterfoil-m",
+    "c": "thorn-quarterfoil-c",
+    "a": "thorn-quarterfoil-a",
+    "r": "thorn-quarterfoil-r",
+    "s": "thorn-quarterfoil-s",
+    "l2": "thorn-quarterfoil-l2",
+    "r2": "thorn-quarterfoil-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-dovetail",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-dovetail-l",
+    "m": "thorn-dovetail-m",
+    "c": "thorn-dovetail-c",
+    "a": "thorn-dovetail-a",
+    "r": "thorn-dovetail-r",
+    "s": "thorn-dovetail-s",
+    "l2": "thorn-dovetail-l2",
+    "r2": "thorn-dovetail-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-pendant",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-pendant-l",
+    "m": "thorn-pendant-m",
+    "c": "thorn-pendant-c",
+    "a": "thorn-pendant-a",
+    "r": "thorn-pendant-r",
+    "s": "thorn-pendant-s",
+    "l2": "thorn-pendant-l2",
+    "r2": "thorn-pendant-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-coffer",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-coffer-l",
+    "m": "thorn-coffer-m",
+    "c": "thorn-coffer-c",
+    "a": "thorn-coffer-a",
+    "r": "thorn-coffer-r",
+    "s": "thorn-coffer-s",
+    "l2": "thorn-coffer-l2",
+    "r2": "thorn-coffer-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-knot",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-knot-l",
+    "m": "thorn-knot-m",
+    "c": "thorn-knot-c",
+    "a": "thorn-knot-a",
+    "r": "thorn-knot-r",
+    "s": "thorn-knot-s",
+    "l2": "thorn-knot-l2",
+    "r2": "thorn-knot-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-beam",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-beam-l",
+    "m": "thorn-beam-m",
+    "c": "thorn-beam-c",
+    "a": "thorn-beam-a",
+    "r": "thorn-beam-r",
+    "s": "thorn-beam-s",
+    "l2": "thorn-beam-l2",
+    "r2": "thorn-beam-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-plinth",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-plinth-l",
+    "m": "thorn-plinth-m",
+    "c": "thorn-plinth-c",
+    "a": "thorn-plinth-a",
+    "r": "thorn-plinth-r",
+    "s": "thorn-plinth-s",
+    "l2": "thorn-plinth-l2",
+    "r2": "thorn-plinth-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "ledge",
+   "key": "thorn-collar",
+   "at": "platform",
+   "w": 96,
+   "h": 56,
+   "chain": true,
+   "frames": {
+    "l": "thorn-collar-l",
+    "m": "thorn-collar-m",
+    "c": "thorn-collar-c",
+    "a": "thorn-collar-a",
+    "r": "thorn-collar-r",
+    "s": "thorn-collar-s",
+    "l2": "thorn-collar-l2",
+    "r2": "thorn-collar-r2"
+   },
+   "height": 24,
+   "chainFrame": "thorn-link"
+  },
+  {
+   "group": "background",
+   "key": "thorn-belfry",
+   "at": "floor",
+   "w": 306,
+   "h": 171,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "thorn-stepped-bays",
+   "at": "floor",
+   "w": 315,
+   "h": 271,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "thorn-triple-court",
+   "at": "floor",
+   "w": 306,
+   "h": 116,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "thorn-service-gallery",
+   "at": "floor",
+   "w": 306,
+   "h": 211,
+   "depth": 0.75
+  },
+  {
+   "group": "background",
+   "key": "thorn-high-seal",
+   "at": "floor",
+   "w": 306,
+   "h": 236,
+   "depth": 0.75
+  },
+  {
+   "group": "front",
+   "key": "thorn-pier",
+   "at": "floor",
+   "w": 113,
+   "h": 144,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-swag",
+   "at": "floor",
+   "w": 105,
+   "h": 53,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-steps",
+   "at": "floor",
+   "w": 97,
+   "h": 43,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-sapling",
+   "at": "floor",
+   "w": 83,
+   "h": 113,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-drops",
+   "at": "ceiling",
+   "w": 113,
+   "h": 92,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-rag",
+   "at": "ceiling",
+   "w": 42,
+   "h": 90,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-rubble",
+   "at": "floor",
+   "w": 109,
+   "h": 28,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-braces",
+   "at": "floor",
+   "w": 96,
+   "h": 66,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-forks",
+   "at": "floor",
+   "w": 88,
+   "h": 96,
+   "layer": "front"
+  },
+  {
+   "group": "front",
+   "key": "thorn-freight",
+   "at": "floor",
+   "w": 104,
+   "h": 37,
+   "layer": "front"
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-1",
+   "at": "wall",
+   "w": 20,
+   "h": 47
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-2",
+   "at": "wall",
+   "w": 27,
+   "h": 48
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-3",
+   "at": "wall",
+   "w": 24,
+   "h": 66
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-4",
+   "at": "wall",
+   "w": 53,
+   "h": 67
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-5",
+   "at": "wall",
+   "w": 40,
+   "h": 19
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-6",
+   "at": "wall",
+   "w": 38,
+   "h": 20
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-7",
+   "at": "wall",
+   "w": 35,
+   "h": 29
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-8",
+   "at": "wall",
+   "w": 33,
+   "h": 35
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-9",
+   "at": "wall",
+   "w": 30,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-10",
+   "at": "wall",
+   "w": 31,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-11",
+   "at": "wall",
+   "w": 31,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-12",
+   "at": "wall",
+   "w": 29,
+   "h": 22
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-13",
+   "at": "wall",
+   "w": 32,
+   "h": 21
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-14",
+   "at": "wall",
+   "w": 45,
+   "h": 27
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-15",
+   "at": "wall",
+   "w": 28,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-16",
+   "at": "wall",
+   "w": 38,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-17",
+   "at": "wall",
+   "w": 46,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-18",
+   "at": "wall",
+   "w": 35,
+   "h": 23
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-19",
+   "at": "wall",
+   "w": 46,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-20",
+   "at": "wall",
+   "w": 46,
+   "h": 25
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-21",
+   "at": "wall",
+   "w": 19,
+   "h": 14
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-22",
+   "at": "wall",
+   "w": 17,
+   "h": 18
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-23",
+   "at": "wall",
+   "w": 28,
+   "h": 28
+  },
+  {
+   "group": "decal",
+   "key": "thorn-decal-24",
+   "at": "wall",
+   "w": 30,
+   "h": 30
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-1",
+   "at": "wall",
+   "w": 96,
+   "h": 11
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-2",
+   "at": "wall",
+   "w": 96,
+   "h": 13
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-3",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-4",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-5",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-6",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-7",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-8",
+   "at": "wall",
+   "w": 96,
+   "h": 18
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-9",
+   "at": "wall",
+   "w": 96,
+   "h": 15
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-10",
+   "at": "wall",
+   "w": 96,
+   "h": 16
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-11",
+   "at": "wall",
+   "w": 96,
+   "h": 17
+  },
+  {
+   "group": "trim",
+   "key": "thorn-trim-12",
+   "at": "wall",
+   "w": 96,
+   "h": 19
+  },
+  {
+   "group": "column",
+   "key": "thorn-column-1",
+   "at": "floor",
+   "w": 34,
+   "h": 86
+  },
+  {
+   "group": "column",
+   "key": "thorn-column-2",
+   "at": "floor",
+   "w": 48,
+   "h": 101
+  },
+  {
+   "group": "column",
+   "key": "thorn-column-3",
+   "at": "floor",
+   "w": 38,
+   "h": 116
+  },
+  {
+   "group": "column",
+   "key": "thorn-column-4",
+   "at": "floor",
+   "w": 42,
+   "h": 131
+  },
+  {
+   "group": "column",
+   "key": "thorn-column-5",
+   "at": "floor",
+   "w": 44,
+   "h": 146
+  },
+  {
+   "group": "column",
+   "key": "thorn-column-6",
+   "at": "floor",
+   "w": 36,
+   "h": 161
+  },
+  {
+   "group": "light",
+   "key": "thorn-light-1",
+   "at": "wall",
+   "w": 57,
+   "h": 61
+  },
+  {
+   "group": "light",
+   "key": "thorn-light-2",
+   "at": "ceiling",
+   "w": 56,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "thorn-light-3",
+   "at": "wall",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "thorn-light-4",
+   "at": "ceiling",
+   "w": 67,
+   "h": 64
+  },
+  {
+   "group": "light",
+   "key": "thorn-light-5",
+   "at": "wall",
+   "w": 81,
+   "h": 65
+  },
+  {
+   "group": "light",
+   "key": "thorn-light-6",
+   "at": "ceiling",
+   "w": 81,
+   "h": 64
+  }
+ ],
+ "frames": [
+  {
+   "thorn-skyline-far": {
+    "x": 513,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-underpass-far": {
+    "x": 1026,
+    "y": 804,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-ridge-far": {
+    "x": 0,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-colonnade-far": {
+    "x": 513,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-upperworks-far": {
+    "x": 1026,
+    "y": 997,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-spans-far": {
+    "x": 0,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-clerestory-far": {
+    "x": 513,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rampart-far": {
+    "x": 1026,
+    "y": 1158,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-orchard-far": {
+    "x": 0,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-overhang-far": {
+    "x": 513,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-procession-far": {
+    "x": 1026,
+    "y": 1319,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-skyline-ruin-far": {
+    "x": 0,
+    "y": 1480,
+    "w": 512,
+    "h": 160,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-skyline-middle": {
+    "x": 513,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-underpass-middle": {
+    "x": 1026,
+    "y": 0,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-ridge-middle": {
+    "x": 0,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-colonnade-middle": {
+    "x": 513,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-upperworks-middle": {
+    "x": 1026,
+    "y": 225,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-spans-middle": {
+    "x": 0,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-clerestory-middle": {
+    "x": 513,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rampart-middle": {
+    "x": 1026,
+    "y": 418,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-orchard-middle": {
+    "x": 0,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-overhang-middle": {
+    "x": 513,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-procession-middle": {
+    "x": 1026,
+    "y": 611,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-skyline-ruin-middle": {
+    "x": 0,
+    "y": 804,
+    "w": 512,
+    "h": 192,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-skyline-near": {
+    "x": 0,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   }
+  },
+  {
+   "thorn-underpass-near": {
+    "x": 623,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-ridge-near": {
+    "x": 1136,
+    "y": 0,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-colonnade-near": {
+    "x": 0,
+    "y": 272,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-upperworks-near": {
+    "x": 513,
+    "y": 272,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-spans-near": {
+    "x": 1026,
+    "y": 272,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-clerestory-near": {
+    "x": 0,
+    "y": 497,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rampart-near": {
+    "x": 513,
+    "y": 497,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-orchard-near": {
+    "x": 1026,
+    "y": 497,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-overhang-near": {
+    "x": 0,
+    "y": 722,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-procession-near": {
+    "x": 513,
+    "y": 722,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-skyline-ruin-near": {
+    "x": 1026,
+    "y": 722,
+    "w": 512,
+    "h": 224,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-basket-bond": {
+    "x": 546,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-broken-course": {
+    "x": 675,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-check-inlay": {
+    "x": 804,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarry-split": {
+    "x": 933,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-tongue-groove": {
+    "x": 1062,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-hooked-slate": {
+    "x": 1191,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-fan-brick": {
+    "x": 1320,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-square-coffer": {
+    "x": 1449,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-fishbone": {
+    "x": 1578,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rib-vault": {
+    "x": 1707,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-tesserae": {
+    "x": 1836,
+    "y": 947,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-boss-plate": {
+    "x": 0,
+    "y": 1119,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rope-lath": {
+    "x": 129,
+    "y": 1119,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-fluted-facing": {
+    "x": 258,
+    "y": 1119,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-chip-bed": {
+    "x": 387,
+    "y": 1119,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-seal-course": {
+    "x": 516,
+    "y": 1119,
+    "w": 128,
+    "h": 128,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-link": {
+    "x": 291,
+    "y": 1327,
+    "w": 4,
+    "h": 16,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-l": {
+    "x": 777,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-m": {
+    "x": 794,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-c": {
+    "x": 811,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-a": {
+    "x": 828,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-r": {
+    "x": 845,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-s": {
+    "x": 862,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-l2": {
+    "x": 879,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dentil-r2": {
+    "x": 896,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-l": {
+    "x": 913,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-m": {
+    "x": 930,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-c": {
+    "x": 947,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-a": {
+    "x": 964,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-r": {
+    "x": 981,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-s": {
+    "x": 998,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-l2": {
+    "x": 1015,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-truss-r2": {
+    "x": 1032,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-l": {
+    "x": 1049,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-m": {
+    "x": 1066,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-c": {
+    "x": 1083,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-a": {
+    "x": 1100,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-r": {
+    "x": 1117,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-s": {
+    "x": 1134,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-l2": {
+    "x": 1151,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-keystone-r2": {
+    "x": 1168,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-l": {
+    "x": 1185,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-m": {
+    "x": 1202,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-c": {
+    "x": 1219,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-a": {
+    "x": 1236,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-r": {
+    "x": 1253,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-s": {
+    "x": 1270,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-l2": {
+    "x": 1287,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-slatted-r2": {
+    "x": 1304,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-l": {
+    "x": 1321,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-m": {
+    "x": 1338,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-c": {
+    "x": 1355,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-a": {
+    "x": 1372,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-r": {
+    "x": 1389,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-s": {
+    "x": 1406,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-l2": {
+    "x": 1423,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-footbridge-r2": {
+    "x": 1440,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-l": {
+    "x": 1457,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-m": {
+    "x": 1474,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-c": {
+    "x": 1491,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-a": {
+    "x": 1508,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-r": {
+    "x": 1525,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-s": {
+    "x": 1542,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-l2": {
+    "x": 1559,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-scallop-r2": {
+    "x": 1576,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-l": {
+    "x": 1593,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-m": {
+    "x": 1610,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-c": {
+    "x": 1627,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-a": {
+    "x": 1644,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-r": {
+    "x": 1661,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-s": {
+    "x": 1678,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-l2": {
+    "x": 1695,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-staple-r2": {
+    "x": 1712,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-l": {
+    "x": 1729,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-m": {
+    "x": 1746,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-c": {
+    "x": 1763,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-a": {
+    "x": 1780,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-r": {
+    "x": 1797,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-s": {
+    "x": 1814,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-l2": {
+    "x": 1831,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-architrave-r2": {
+    "x": 1848,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-l": {
+    "x": 1865,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-m": {
+    "x": 1882,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-c": {
+    "x": 1899,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-a": {
+    "x": 1916,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-r": {
+    "x": 1933,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-s": {
+    "x": 1950,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-l2": {
+    "x": 1967,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-rail-r2": {
+    "x": 1984,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-l": {
+    "x": 2001,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-m": {
+    "x": 2018,
+    "y": 1248,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-c": {
+    "x": 0,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-a": {
+    "x": 17,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-r": {
+    "x": 34,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-s": {
+    "x": 51,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-l2": {
+    "x": 68,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-toothless-r2": {
+    "x": 85,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-l": {
+    "x": 102,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-m": {
+    "x": 119,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-c": {
+    "x": 136,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-a": {
+    "x": 153,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-r": {
+    "x": 170,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-s": {
+    "x": 187,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-l2": {
+    "x": 204,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-corbel-r2": {
+    "x": 221,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-l": {
+    "x": 238,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-m": {
+    "x": 255,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-c": {
+    "x": 272,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-a": {
+    "x": 289,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-r": {
+    "x": 306,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-s": {
+    "x": 323,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-l2": {
+    "x": 340,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-vent-r2": {
+    "x": 357,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-l": {
+    "x": 374,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-m": {
+    "x": 391,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-c": {
+    "x": 408,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-a": {
+    "x": 425,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-r": {
+    "x": 442,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-s": {
+    "x": 459,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-l2": {
+    "x": 476,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-quarterfoil-r2": {
+    "x": 493,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-l": {
+    "x": 510,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-m": {
+    "x": 527,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-c": {
+    "x": 544,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-a": {
+    "x": 561,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-r": {
+    "x": 578,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-s": {
+    "x": 595,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-l2": {
+    "x": 612,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-dovetail-r2": {
+    "x": 629,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-l": {
+    "x": 646,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-m": {
+    "x": 663,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-c": {
+    "x": 680,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-a": {
+    "x": 697,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-r": {
+    "x": 714,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-s": {
+    "x": 731,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-l2": {
+    "x": 748,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-pendant-r2": {
+    "x": 765,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-l": {
+    "x": 782,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-m": {
+    "x": 799,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-c": {
+    "x": 816,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-a": {
+    "x": 833,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-r": {
+    "x": 850,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-s": {
+    "x": 867,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-l2": {
+    "x": 884,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-coffer-r2": {
+    "x": 901,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-l": {
+    "x": 918,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-m": {
+    "x": 935,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-c": {
+    "x": 952,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-a": {
+    "x": 969,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-r": {
+    "x": 986,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-s": {
+    "x": 1003,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-l2": {
+    "x": 1020,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-knot-r2": {
+    "x": 1037,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-l": {
+    "x": 1054,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-m": {
+    "x": 1071,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-c": {
+    "x": 1088,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-a": {
+    "x": 1105,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-r": {
+    "x": 1122,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-s": {
+    "x": 1139,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-l2": {
+    "x": 1156,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-beam-r2": {
+    "x": 1173,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-l": {
+    "x": 1190,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-m": {
+    "x": 1207,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-c": {
+    "x": 1224,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-a": {
+    "x": 1241,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-r": {
+    "x": 1258,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-s": {
+    "x": 1275,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-l2": {
+    "x": 1292,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-plinth-r2": {
+    "x": 1309,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-l": {
+    "x": 1326,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-m": {
+    "x": 1343,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-c": {
+    "x": 1360,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-a": {
+    "x": 1377,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-r": {
+    "x": 1394,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-s": {
+    "x": 1411,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-l2": {
+    "x": 1428,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-collar-r2": {
+    "x": 1445,
+    "y": 1302,
+    "w": 16,
+    "h": 24,
+    "ox": 0,
+    "oy": 0
+   },
+   "thorn-belfry": {
+    "x": 0,
+    "y": 947,
+    "w": 306,
+    "h": 171,
+    "ox": 153,
+    "oy": 171
+   },
+   "thorn-stepped-bays": {
+    "x": 0,
+    "y": 0,
+    "w": 315,
+    "h": 271,
+    "ox": 157,
+    "oy": 271
+   },
+   "thorn-triple-court": {
+    "x": 645,
+    "y": 1119,
+    "w": 306,
+    "h": 116,
+    "ox": 153,
+    "oy": 116
+   },
+   "thorn-service-gallery": {
+    "x": 1539,
+    "y": 722,
+    "w": 306,
+    "h": 211,
+    "ox": 153,
+    "oy": 211
+   },
+   "thorn-high-seal": {
+    "x": 316,
+    "y": 0,
+    "w": 306,
+    "h": 236,
+    "ox": 153,
+    "oy": 236
+   },
+   "thorn-pier": {
+    "x": 389,
+    "y": 947,
+    "w": 113,
+    "h": 144,
+    "ox": 56,
+    "oy": 144
+   },
+   "thorn-swag": {
+    "x": 0,
+    "y": 1248,
+    "w": 105,
+    "h": 53,
+    "ox": 52,
+    "oy": 53
+   },
+   "thorn-steps": {
+    "x": 155,
+    "y": 1248,
+    "w": 97,
+    "h": 43,
+    "ox": 48,
+    "oy": 43
+   },
+   "thorn-sapling": {
+    "x": 991,
+    "y": 1119,
+    "w": 83,
+    "h": 113,
+    "ox": 41,
+    "oy": 113
+   },
+   "thorn-drops": {
+    "x": 1213,
+    "y": 1119,
+    "w": 113,
+    "h": 92,
+    "ox": 56,
+    "oy": 0
+   },
+   "thorn-rag": {
+    "x": 1327,
+    "y": 1119,
+    "w": 42,
+    "h": 90,
+    "ox": 21,
+    "oy": 0
+   },
+   "thorn-rubble": {
+    "x": 459,
+    "y": 1248,
+    "w": 109,
+    "h": 28,
+    "ox": 54,
+    "oy": 28
+   },
+   "thorn-braces": {
+    "x": 1459,
+    "y": 1119,
+    "w": 96,
+    "h": 66,
+    "ox": 48,
+    "oy": 66
+   },
+   "thorn-forks": {
+    "x": 1124,
+    "y": 1119,
+    "w": 88,
+    "h": 96,
+    "ox": 44,
+    "oy": 96
+   },
+   "thorn-freight": {
+    "x": 253,
+    "y": 1248,
+    "w": 104,
+    "h": 37,
+    "ox": 52,
+    "oy": 37
+   },
+   "thorn-decal-1": {
+    "x": 134,
+    "y": 1248,
+    "w": 20,
+    "h": 47,
+    "ox": 10,
+    "oy": 23
+   },
+   "thorn-decal-2": {
+    "x": 106,
+    "y": 1248,
+    "w": 27,
+    "h": 48,
+    "ox": 13,
+    "oy": 24
+   },
+   "thorn-decal-3": {
+    "x": 1556,
+    "y": 1119,
+    "w": 24,
+    "h": 66,
+    "ox": 12,
+    "oy": 33
+   },
+   "thorn-decal-4": {
+    "x": 1405,
+    "y": 1119,
+    "w": 53,
+    "h": 67,
+    "ox": 26,
+    "oy": 33
+   },
+   "thorn-decal-5": {
+    "x": 1660,
+    "y": 1302,
+    "w": 40,
+    "h": 19,
+    "ox": 20,
+    "oy": 9
+   },
+   "thorn-decal-6": {
+    "x": 1621,
+    "y": 1302,
+    "w": 38,
+    "h": 20,
+    "ox": 19,
+    "oy": 10
+   },
+   "thorn-decal-7": {
+    "x": 423,
+    "y": 1248,
+    "w": 35,
+    "h": 29,
+    "ox": 17,
+    "oy": 14
+   },
+   "thorn-decal-8": {
+    "x": 358,
+    "y": 1248,
+    "w": 33,
+    "h": 35,
+    "ox": 16,
+    "oy": 17
+   },
+   "thorn-decal-9": {
+    "x": 1527,
+    "y": 1302,
+    "w": 30,
+    "h": 22,
+    "ox": 15,
+    "oy": 11
+   },
+   "thorn-decal-10": {
+    "x": 1798,
+    "y": 1302,
+    "w": 31,
+    "h": 18,
+    "ox": 15,
+    "oy": 9
+   },
+   "thorn-decal-11": {
+    "x": 1830,
+    "y": 1302,
+    "w": 31,
+    "h": 18,
+    "ox": 15,
+    "oy": 9
+   },
+   "thorn-decal-12": {
+    "x": 1558,
+    "y": 1302,
+    "w": 29,
+    "h": 22,
+    "ox": 14,
+    "oy": 11
+   },
+   "thorn-decal-13": {
+    "x": 1588,
+    "y": 1302,
+    "w": 32,
+    "h": 21,
+    "ox": 16,
+    "oy": 10
+   },
+   "thorn-decal-14": {
+    "x": 637,
+    "y": 1248,
+    "w": 45,
+    "h": 27,
+    "ox": 22,
+    "oy": 13
+   },
+   "thorn-decal-15": {
+    "x": 1462,
+    "y": 1302,
+    "w": 28,
+    "h": 23,
+    "ox": 14,
+    "oy": 11
+   },
+   "thorn-decal-16": {
+    "x": 569,
+    "y": 1248,
+    "w": 38,
+    "h": 28,
+    "ox": 19,
+    "oy": 14
+   },
+   "thorn-decal-17": {
+    "x": 1862,
+    "y": 1302,
+    "w": 46,
+    "h": 18,
+    "ox": 23,
+    "oy": 9
+   },
+   "thorn-decal-18": {
+    "x": 1491,
+    "y": 1302,
+    "w": 35,
+    "h": 23,
+    "ox": 17,
+    "oy": 11
+   },
+   "thorn-decal-19": {
+    "x": 683,
+    "y": 1248,
+    "w": 46,
+    "h": 25,
+    "ox": 23,
+    "oy": 12
+   },
+   "thorn-decal-20": {
+    "x": 730,
+    "y": 1248,
+    "w": 46,
+    "h": 25,
+    "ox": 23,
+    "oy": 12
+   },
+   "thorn-decal-21": {
+    "x": 781,
+    "y": 1327,
+    "w": 19,
+    "h": 14,
+    "ox": 9,
+    "oy": 7
+   },
+   "thorn-decal-22": {
+    "x": 1909,
+    "y": 1302,
+    "w": 17,
+    "h": 18,
+    "ox": 8,
+    "oy": 9
+   },
+   "thorn-decal-23": {
+    "x": 608,
+    "y": 1248,
+    "w": 28,
+    "h": 28,
+    "ox": 14,
+    "oy": 14
+   },
+   "thorn-decal-24": {
+    "x": 392,
+    "y": 1248,
+    "w": 30,
+    "h": 30,
+    "ox": 15,
+    "oy": 15
+   },
+   "thorn-trim-1": {
+    "x": 898,
+    "y": 1327,
+    "w": 96,
+    "h": 11,
+    "ox": 48,
+    "oy": 5
+   },
+   "thorn-trim-2": {
+    "x": 801,
+    "y": 1327,
+    "w": 96,
+    "h": 13,
+    "ox": 48,
+    "oy": 6
+   },
+   "thorn-trim-3": {
+    "x": 490,
+    "y": 1327,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "thorn-trim-4": {
+    "x": 0,
+    "y": 1327,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "thorn-trim-5": {
+    "x": 587,
+    "y": 1327,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "thorn-trim-6": {
+    "x": 296,
+    "y": 1327,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "thorn-trim-7": {
+    "x": 97,
+    "y": 1327,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "thorn-trim-8": {
+    "x": 1927,
+    "y": 1302,
+    "w": 96,
+    "h": 18,
+    "ox": 48,
+    "oy": 9
+   },
+   "thorn-trim-9": {
+    "x": 684,
+    "y": 1327,
+    "w": 96,
+    "h": 15,
+    "ox": 48,
+    "oy": 7
+   },
+   "thorn-trim-10": {
+    "x": 393,
+    "y": 1327,
+    "w": 96,
+    "h": 16,
+    "ox": 48,
+    "oy": 8
+   },
+   "thorn-trim-11": {
+    "x": 194,
+    "y": 1327,
+    "w": 96,
+    "h": 17,
+    "ox": 48,
+    "oy": 8
+   },
+   "thorn-trim-12": {
+    "x": 1701,
+    "y": 1302,
+    "w": 96,
+    "h": 19,
+    "ox": 48,
+    "oy": 9
+   },
+   "thorn-column-1": {
+    "x": 1370,
+    "y": 1119,
+    "w": 34,
+    "h": 86,
+    "ox": 17,
+    "oy": 86
+   },
+   "thorn-column-2": {
+    "x": 1075,
+    "y": 1119,
+    "w": 48,
+    "h": 101,
+    "ox": 24,
+    "oy": 101
+   },
+   "thorn-column-3": {
+    "x": 952,
+    "y": 1119,
+    "w": 38,
+    "h": 116,
+    "ox": 19,
+    "oy": 116
+   },
+   "thorn-column-4": {
+    "x": 503,
+    "y": 947,
+    "w": 42,
+    "h": 131,
+    "ox": 21,
+    "oy": 131
+   },
+   "thorn-column-5": {
+    "x": 344,
+    "y": 947,
+    "w": 44,
+    "h": 146,
+    "ox": 22,
+    "oy": 146
+   },
+   "thorn-column-6": {
+    "x": 307,
+    "y": 947,
+    "w": 36,
+    "h": 161,
+    "ox": 18,
+    "oy": 161
+   },
+   "thorn-light-1": {
+    "x": 1938,
+    "y": 1119,
+    "w": 57,
+    "h": 61,
+    "ox": 28,
+    "oy": 30
+   },
+   "thorn-light-2": {
+    "x": 1663,
+    "y": 1119,
+    "w": 56,
+    "h": 64,
+    "ox": 28,
+    "oy": 0
+   },
+   "thorn-light-3": {
+    "x": 1720,
+    "y": 1119,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 32
+   },
+   "thorn-light-4": {
+    "x": 1788,
+    "y": 1119,
+    "w": 67,
+    "h": 64,
+    "ox": 33,
+    "oy": 0
+   },
+   "thorn-light-5": {
+    "x": 1581,
+    "y": 1119,
+    "w": 81,
+    "h": 65,
+    "ox": 40,
+    "oy": 32
+   },
+   "thorn-light-6": {
+    "x": 1856,
+    "y": 1119,
+    "w": 81,
+    "h": 64,
+    "ox": 40,
+    "oy": 0
+   }
+  }
+ ]
+}
