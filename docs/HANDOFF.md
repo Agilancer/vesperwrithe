@@ -5,6 +5,26 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### 0.A The level rebuild, area by area (14 December 2026): engine in, the Marble Cloister done
+
+The owner's order: the areas were "a couple of platforms and a ladder of staggered ledges"; rebuild each area that has a
+finished Claude art library by hand, in the order he meets them, two critics (a 30-year pixel-art veteran, a young
+hit-making designer), at most two rounds, then a PR and a merge, then the next. **Rules: `docs/LEVEL_DESIGN.md`.**
+
+* **Engine (all areas).** Foes stand in fixed places (`makeSlots` / `updateSlots` in `src/enemies.js`): held still off
+  screen (`sleeping` in `src/world.js`), back only on re-entry or after 30 s with their place off screen; zones still say
+  what lives where, a designed room names each place (`K.foe`). Scenarios (`src/scenario.js`): `ambush`, `vigil`,
+  `snuff`; first visit and 1 in 15 after; doors and hatches lock and glow red; a notice (`G.note`) says what to do.
+  Generated rooms get a seeded ambush about one in seven (not yet played area by area).
+* **Designed rooms.** `src/areas/index.js` registers an area's builder; `src/areakit.js` has `kit(r)` (the layout
+  tools), `composeKit` (paints a room from `assets/<area>/` pieces, loaded as rooms want them) and `drawKitSky` (the
+  parallax). `cutLinks` in `src/castle.js` cuts the plan's doorways and hatches. Open stairs are slope tiles with
+  nothing under them. `node tools/overview.mjs <room> <out.png>` shows a whole room with its foes' places.
+* **The Marble Cloister** (`src/areas/cloister.js`): 17 rooms by hand, the font / wayring / relic / secret rooms and the
+  Warden's arena re-skinned (`DRESS`). Scenarios: the Great Garth (ambush), the Tomb Walk (ward of candles), the
+  Chapter House (vigil), the Sunken Garden (the Walking Yew, before the Slide).
+* **Next, in order:** Undercroft, Chapel, Stacks (Long Library), Lab, Aqueduct, Armoury, Oubliette, Keep.
+
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches
 listed below.
