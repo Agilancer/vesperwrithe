@@ -39,11 +39,14 @@ export const sCrane = () => silTx(240, (S, T, H) => { const bx = 300; S.seg(bx -
 // 7: a row of beacon braziers: six iron cresset baskets on poles of differing height 70 to 130, a dull flame each (the flame is the only warm thing)
 export const sBeaconRow = () => silTx(192, (S, T, H) => { S.rect(0, H - 8, W, H); const hs = [96, 124, 88, 132, 104, 114];
   hs.forEach((h, i) => { const x = 30 + i * 84; S.rect(x - 2, H - h, x + 3, H - 8); S.rect(x - 12, H - 8 - 14, x + 13, H - 8); S.rect(x - 4, H - 8 - 40, x + 5, H - 8 - 26); S.poly([[x - 14, H - h - 20], [x + 15, H - h - 20], [x + 8, H - h], [x - 7, H - h]]); for (let k = -12; k <= 12; k += 6) S.rect(x + k, H - h - 22, x + k + 2, H - h - 20, 1); });
-  return (T) => hs.forEach((h, i) => { const x = 30 + i * 84; for (let j = 0; j < 12; j++) { const hw = Math.max(0, 5 - Math.floor(j * 0.45)); for (let k = -hw; k <= hw; k++) T.px(x + k, H - h - 22 - j, at(Fl, j < 3 ? 2 : j < 7 ? 3 : 4)); } T.px(x, H - h - 35, at(Fl, 4.6)); T.px(x, H - h - 36, at(Fl, 4.6)); }); }, sk());
+  return (T) => hs.forEach((h, i) => { const x = 30 + i * 84; for (let j = 0; j < 4; j++) { const hw = j < 2 ? 3 : 2; for (let k = -hw; k <= hw; k++) T.px(x + k, H - h - 22 - j, at(Fl, j < 2 ? 0.5 : 1.3)); } T.px(x, H - h - 26, at(Fl, 2)); T.px(x + 1, H - h - 26, at(Fl, 2)); }); }, sk());
 
-// 8: a banner row hanging on a long wall: a wall band with a gallery rail, hanging banners 26 wide, 70 tall with swallow tails, dark red (cloth) against the stone
-export const sBannerRow = () => silTx(224, (S, T, H) => { S.rect(0, H - 70, W, H); S.merlons(0, W, H - 70, 22, 12, 14, 3); for (let x = 0; x < W; x += 64) { const bx = x + 16; S.rect(bx - 2, H - 148, bx + 30, H - 144, 1); S.rect(bx + 2, H - 144, bx + 4, H - 70, 0); S.poly([[bx, H - 144], [bx + 28, H - 144], [bx + 28, H - 78], [bx + 14, H - 90], [bx, H - 78]], 2); S.rect(bx - 2, H - 156, bx + 30, H - 148, 1); }
-  S.rect(0, H - 70, W, H - 66, 1); }, sk({ base2: Cp[1] }));
+// 8: a banner row hanging on a long wall: banners of differing width (18 to 32), length (50 to 92) and cut (swallow tail, point, square), red and slate blue, a gap or two, some paired
+export const sBannerRow = () => silTx(224, (S, T, H) => { S.rect(0, H - 70, W, H); S.merlons(0, W, H - 70, 22, 12, 14, 3); let x = 6, i = 0;
+  while (x < W - 30) { const r = (n) => hash(i, n, 33), w = 18 + Math.floor(r(1) * 15), len = 50 + Math.floor(r(2) * 43), cut = Math.floor(r(3) * 3), col = r(4) < 0.35 ? 3 : 2, top = H - 140 - Math.floor(r(5) * 10), pair = r(6) > 0.8;
+    const one = (bx) => { S.rect(bx - 2, top - 8, bx + w + 2, top - 4, 1); S.rect(bx + 2, top - 4, bx + 4, top, 1); const bot = top + len; const pts = cut === 0 ? [[bx, top], [bx + w, top], [bx + w, bot], [bx + w / 2, bot - 12], [bx, bot]] : cut === 1 ? [[bx, top], [bx + w, top], [bx + w, bot - 8], [bx + w / 2, bot + 2], [bx, bot - 8]] : [[bx, top], [bx + w, top], [bx + w, bot], [bx, bot]]; S.poly(pts, col); };
+    one(x); if (pair) { one(x + w + 5); x += w + 5; } x += w + 14 + Math.floor(r(7) * 40); i++; }
+  S.rect(0, H - 70, W, H - 66, 1); }, sk({ base2: Cp[1], base3: Sk[2] }));
 
 // 9: the murder-hole corbel line: a wall with a corbelled parapet (corbels 10 wide at 24, the recessed gaps a step lighter), the parapet band and merlons
 export const sCorbelLine = () => silTx(176, (S, T, H) => { const yc = H - 100; S.rect(0, yc + 10, W, H); S.rect(0, yc - 3, W, yc + 10, 2); for (let x = 0; x < W; x += 24) { S.rect(x + 3, yc, x + 13, yc + 3, 1); S.rect(x + 4, yc + 3, x + 12, yc + 6, 1); S.rect(x + 5, yc + 6, x + 11, yc + 10, 1); S.rect(x + 14, yc + 1, x + 24, yc + 6, 2); }
@@ -57,7 +60,7 @@ export const sStormTowers = () => silTx(224, (S, T, H) => { S.rect(0, H - 40, W,
 // 11: the watch-tower beacon on its stack: a tall stone stack 38 wide to 210 with a corbelled platform, a rail, an iron cresset and a ladder up its side
 export const sWatchBeacon = () => silTx(256, (S, T, H) => { const cx = 330; S.poly([[cx - 26, H], [cx - 19, H - 90], [cx - 18, H - 204], [cx + 18, H - 204], [cx + 19, H - 90], [cx + 26, H]]); S.rect(cx - 30, H - 214, cx + 30, H - 204); for (let k = -26; k <= 24; k += 10) S.rect(cx + k, H - 224, cx + k + 6, H - 214); S.rect(cx - 2, H - 236, cx + 3, H - 224);
   S.poly([[cx - 18, H - 252], [cx + 18, H - 252], [cx + 10, H - 232], [cx - 10, H - 232]]); for (let y = H - 200; y < H - 6; y += 12) S.rect(cx + 20, y, cx + 29, y + 3, 1); S.rect(0, H - 6, W, H);
-  return (T) => { for (let j = 0; j < 14; j++) { const hw = Math.max(0, 7 - Math.floor(j * 0.5)); for (let k = -hw; k <= hw; k++) T.px(cx + k, H - 252 - j, at(Fl, j < 4 ? 2 : j < 9 ? 3 : 4)); } T.px(cx, H - 267, at(Fl, 4.6)); }; }, sk());
+  return (T) => { for (let j = 0; j < 5; j++) { const hw = j < 2 ? 5 : 3; for (let k = -hw; k <= hw; k++) T.px(cx + k, H - 252 - j, at(Fl, j < 2 ? 0.5 : 1.3)); } T.px(cx, H - 258, at(Fl, 2)); T.px(cx + 1, H - 258, at(Fl, 2)); }; }, sk());
 
 // 12: iron-banded gate doors in a far wall: a wall band with two double-leaf gates 80 wide x 104 tall (round head), leaves a step lighter with three iron straps cut darker
 export const sGateDoors = () => silTx(208, (S, T, H) => { S.rect(0, H - 150, W, H); S.merlons(0, W, H - 150, 22, 12, 14, 5);

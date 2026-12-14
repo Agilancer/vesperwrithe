@@ -64,6 +64,7 @@ export function merlons(T, x0, x1, y, o = {}) { const mw = o.mw ?? 22, cw = o.cw
 export function corbels(T, x0, x1, y, o = {}) { const R = o.R ?? St, b = o.base ?? 3, ph = o.ph ?? 9, pitch = o.pitch ?? 24, cw = o.cw ?? 10, off = o.off ?? 3;
   for (let x = x0; x < x1; x++) for (let j = 0; j < ph; j++) { const px = (x - x0 + pitch - off) % pitch, inC = (px >= 0 && px < cw), tier = j < 3 ? 0 : j < 6 ? 1 : 2, shrink = tier, inCor = px >= shrink && px < cw - shrink;
     let c; if (inCor) { const lx = px - shrink, hw = cw - 2 * shrink; c = at(R, b + (lx >= hw - 2 ? 0.9 : lx === 0 ? -0.9 : 0.1) + (j % 3 === 0 ? 0.5 : j % 3 === 2 ? -0.7 : 0)); }
+    else if (o.infill) { c = at(R, b - 0.7 + (j === ph - 1 ? -0.8 : 0) + (j === 0 ? 0.3 : 0) + (x >= x1 - 3 ? 0.4 : 0)); }
     else { c = at(R, b - 2.1 + (x >= x1 - 3 ? 0.4 : 0)); if (j < 3 && !inC) c = at(R, b - 2.6); }
     if (!inCor && o.holes && j < 6 && px >= cw + 1 && px < pitch - 1 && Math.abs(px - (cw + pitch) / 2) < 6) c = Dp[0]; T.px(x, y + j, c); } }
 // a murder-hole machicolated head: string course, corbels, then parapet band, then merlons. Returns the top y of the merlons.
@@ -102,7 +103,7 @@ export function doorway(T, cx, yb, o = {}) { const R = o.R ?? St, b = o.base ?? 
   if (hd !== 'flat') { // voussoir ring lines
     const rr = w / 2, cy = top + (hd === 'round' ? rr : 6); for (let a = 0; a <= 12; a++) { const th = Math.PI * a / 12, dx = Math.cos(th), dy = Math.sin(th); for (let r = rr; r < rr + j + 3; r++) T.px(Math.round(cx + dx * r), Math.round(cy - dy * r * (hd === 'round' ? 1 : 0.28)), at(R, b - 1.9)); } }
   string(T, x0 - j - 3, x1 + j + 3, top - ringT - (ext ? 0 : 0) - 3, 4, { R, base: b + 0.4 });
-  if (o.stoop !== false) for (let k = 0; k < 2; k++) { for (let x = x0 - j - 6 + k * 3; x < x1 + j + 6 - k * 3; x++) for (let y = yb - 4 * (k + 1); y < yb - 4 * k; y++) T.px(x, y, at(R, b + 0.2 - (y === yb - 4 * (k + 1) ? -1.1 : 0) - (y === yb - 4 * k - 1 ? 1.6 : 0) + (x >= x1 + j + 4 - k * 3 ? 0.5 : 0))); } }
+  if (o.stoop !== false) for (let k = 0; k < 2; k++) { for (let x = x0 - j - 6 + k * 3; x < x1 + j + 6 - k * 3; x++) if (x < x0 || x >= x1) for (let y = yb - 4 * (k + 1); y < yb - 4 * k; y++) T.px(x, y, at(R, b + 0.2 - (y === yb - 4 * (k + 1) ? -1.1 : 0) - (y === yb - 4 * k - 1 ? 1.6 : 0) + (x >= x1 + j + 4 - k * 3 ? 0.5 : 0))); } }
 // a pointed or round vaulted passage arch, opening hw wide each side, straight to the spring then curved; the shadowed vault inside; ring of voussoirs
 export function passage(T, cx, yb, w, h, o = {}) { const R = o.R ?? St, b = o.base ?? 3, hw = w / 2, spring = h - hw, ring = o.ring ?? 10;
   const edge = (y) => { if (y >= yb - spring) return hw; const dy = yb - spring - y; return dy >= hw ? -1 : Math.sqrt(hw * hw - dy * dy); };

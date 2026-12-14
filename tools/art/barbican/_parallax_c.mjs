@@ -1,5 +1,5 @@
 // Barbican parallax, part C: ladder racks, a hoarded bastion, barracks roofs in smoke, the cinder pall, rain-streaked granite, fog in a passage, turret tops, the far crag.
-import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit, drum, farPennant, pane, mist, foot, smoke, slitRows, tn, fb, St, Dp, Ir, Wd, Bk, Ea, Fl, Gd, Cp, Sk, Cl, Mo, Mi, at, lit, hash, bayer, corbels, farColor } from './_parallax_kit.mjs';
+import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit, drum, farPennant, pane, mist, foot, smoke, slitRows, tn, fb, St, Dp, Ir, Wd, Bk, Ea, Fl, Gd, Cp, Sk, Cl, Mo, Mi, at, lit, hash, bayer, corbels, farColor, soot } from './_parallax_kit.mjs';
 const dusk = (T, H, o = {}) => { sky(T, H, { top: o.top ?? 0.8, bot: o.bot ?? 6.0, pow: o.pow ?? 1.0, y1: o.y1 ?? H * 0.6 }); if (o.cloud) cloudBand(T, o.cloud, 22, { seed: o.cs ?? 3, base: 2 }); };
 const walkLine = (T, y, R = Dp, b = 3.6) => { for (let x = 0; x < W; x++) { T.px(x, y, at(R, b + 1.3)); T.px(x, y + 1, at(R, b + 0.4)); T.px(x, y + 2, at(R, b - 1.4)); } };
 
@@ -43,8 +43,7 @@ export const cinderPall = () => { const H = 224, T = new Tx(H); sky(T, H, { top:
 // 21: a rain-streaked granite flank: a great wall face to the top, vertical wet streaks 2 px wide that run 14 to 30 down from each course, dark wet patches, a merlon row, slits
 export const rainGranite = () => { const H = 232, T = new Tx(H); dusk(T, H, { y1: H * 0.3, cloud: 30, cs: 53 }); const y0 = 46;
   farWall(T, 0, W, y0, H, { R: Dp, base: 3.2, seed: 141, ch: 13, bw: 32, vary: 1.4 }); farMerlons(T, 0, W, y0 - 1, { base: 3.3, mw: 22, cw: 12 }); walkLine(T, y0 + 3, Dp, 3.2);
-  for (let x = 0; x < W; x += 2) { const n = hash(x >> 1, 1, 77); if (n < 0.55) continue; const len = 14 + Math.floor(hash(x >> 1, 2, 77) * 20), sy = y0 + 8 + Math.floor(hash(x >> 1, 3, 77) * (H - y0 - 40)); const wet = n < 0.8; for (let j = 0; j < len; j++) { const c = T.get(x, sy + j); if (c >>> 24) { T.px(x, sy + j, lit(c, wet ? -1 : 1)); T.px(x + 1, sy + j, lit(T.get(x + 1, sy + j), wet ? -1 : 1)); } } }
-  for (let k = 0; k < 8; k++) { const cx = Math.floor(hash(k, 5, 7) * W), cy = y0 + 30 + Math.floor(hash(k, 6, 7) * (H - y0 - 70)); for (let j = -9; j < 10; j++) for (let i = -22; i < 22; i++) if ((i / 22) ** 2 + (j / 9) ** 2 < 1) { const c = T.get(cx + i, cy + j); if (c >>> 24) T.px(cx + i, cy + j, lit(c, -1)); } }
+  for (let k = 0; k < 16; k++) { const x = Math.floor(hash(k, 1, 77) * W); soot(T, x, y0 + 12 + Math.floor(hash(k, 2, 77) * 60), 9 + Math.floor(hash(k, 3, 77) * 6), 50 + Math.floor(hash(k, 4, 77) * 90), 0.45); }
   slitRows(T, [60, 188, 316, 444], [y0 + 74, y0 + 150], 26, {}); mist(T, y0 - 6, y0 + 16, { k: 1.2 }); foot(T, 6); return T; };
 
 // 22: fog drifting in a passage: three vault ribs and piers in near-black, a lit far mouth, bands of fog lifting the piers' feet

@@ -58,7 +58,7 @@ export const beaconStack = () => mk(140, 260, (T, W, H) => { const cx = 70, yb =
 export const keeperLodge = () => mk(190, 250, (T, W, H) => { const cx = 95, yb = H - 6, w = 130, x0 = cx - w / 2, x1 = cx + w / 2, s1 = yb - 90, eave = s1 - 84, rise = 48;
   ash(T, x0, eave - 6, x1, yb, { yb, seed: 171, base: 2.9, soot: [[x0 + 18, eave + 4, 8, 40], [x1 - 22, eave + 4, 8, 36]] }); plinth(T, x0 - 3, x1 + 3, yb, 8); string(T, x0 - 3, x1 + 3, s1 - 3, 5);
   gable(T, cx, eave, w / 2 + 3, rise, (x, y) => ashColor(x, y, { yb: eave, seed: 172, base: 3.0, x0, x1 }), { base: 2.7 }); chimney(T, x1 - 30, eave - rise + 10, eave - 24, 16);
-  doorway(T, x0 + 36, yb, { w: 40, h: 72, head: 'flat', jamb: 7 }); win(T, x1 - 44, yb - 72, 22, 32, { bars: true }); win(T, cx - 11, eave + 20, 22, 30, { lit: true, bars: true }); win(T, x1 - 36, eave + 20, 14, 24, { bars: true });
+  doorway(T, x0 + 36, yb, { w: 42, h: 72, head: 'flat', jamb: 7 }); win(T, x1 - 44, yb - 72, 22, 32, { bars: true }); win(T, cx - 11, eave + 20, 22, 30, { lit: true, bars: true }); win(T, x1 - 36, eave + 20, 14, 24, { bars: true });
   // a notice board by the door: a plank panel with tiny strips of writing
   for (let y = yb - 62; y < yb - 30; y++) for (let x = x0 - 24 + 0; x < x0 - 4; x++) T.px(x, y, at(Wd, 2.8 + (y === yb - 62 ? 1 : 0) + (x > x0 - 8 ? 0.6 : 0))); for (let k = 0; k < 4; k++) for (let x = x0 - 22; x < x0 - 7; x += 1) if (hash(x, k, 3) > 0.15) T.px(x, yb - 58 + k * 7, at(Wx, 3.4)); });
 
@@ -74,12 +74,12 @@ export const cartShed = () => mk(300, 190, (T, W, H) => { const cx = 150, yb = H
 export const chainWinch = () => mk(300, 260, (T, W, H) => { const cx = 150, yb = H - 6, w = 250, x0 = cx - w / 2, x1 = cx + w / 2, top = yb - 170;
   ash(T, x0, top, x1, yb, { yb, seed: 181, base: 2.8, soot: [[x0 + 28, top + 4, 12, 60], [x1 - 40, top + 4, 12, 50]] }); plinth(T, x0 - 3, x1 + 3, yb, 9); string(T, x0 - 3, x1 + 3, top - 1, 5, { base: 3.7 }); string(T, x0 - 3, x1 + 3, yb - 56, 4);
   for (const sx of [cx - 62, cx + 62]) for (let y = top + 6; y < top + 34; y++) for (let x = sx - 6; x < sx + 6; x++) T.px(x, y, x < sx - 3 ? Dp[1] : Dp[0]);
-  const rx = cx - 14, ry = yb - 88, R = 50; for (let y = -R - 6; y <= R + 6; y++) for (let x = -R - 6; x <= R + 6; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d <= R) T.px(rx + x, ry + y, at(Dp, 0.8 + (d / R) * 0.6 + (x > 20 ? 0.4 : 0))); else if (d <= R + 6) { const ang = Math.atan2(y, x), seam = Math.abs(ang * 10 / Math.PI - Math.round(ang * 10 / Math.PI)) < 0.06; T.px(rx + x, ry + y, at(St, 3.2 + (seam ? -1.8 : 0) + (x - y > 22 ? 0.8 : 0) + (d < R + 1.5 ? -1.2 : 0))); } }
-  wheel(T, rx, ry, 38, { spokes: 8, tyre: 5, iron: true, hub: 9, rot: 0.15, sw: 2 }); for (let k = 0; k < 14; k++) { const a = k * Math.PI * 2 / 14; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) T.px(Math.round(rx + Math.cos(a) * 34) + i, Math.round(ry + Math.sin(a) * 34) + j, at(Ir, 3.7)); }
-  ratchet(T, rx, ry, 16, 12); pawl(T, rx + 30, ry - 38, rx + 14, ry - 12);
-  // chain runs: one from the drum's rim up through the left slot, one down the right to the weight
-  chain(T, cx - 62, top + 22, ry - 36); chain(T, cx + 62, top + 22, yb - 70); for (let j = 0; j < 30; j++) for (let i = 0; i < 24; i++) T.px(cx + 50 + i, yb - 70 + j + 0, at(Ir, j === 0 ? 3.6 : j > 27 ? 0.8 : 2 + (i > 20 ? 1 : i < 3 ? -0.8 : 0))); rust(T, cx + 54, yb - 60, 24, 3);
-  band(T, cx + 56, yb - 74, cx + 68, yb - 70, { rivets: 6 }); doorway(T, x0 + 34, yb, { w: 40, h: 72, head: 'flat', jamb: 7 }); });
+  const rx = cx - 14, ry = yb - 84, R = 42; for (let y = -R - 6; y <= R + 6; y++) for (let x = -R - 6; x <= R + 6; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d <= R) T.px(rx + x, ry + y, at(Dp, 0.8 + (d / R) * 0.6 + (x > 18 ? 0.4 : 0))); else if (d <= R + 6) { const ang = Math.atan2(y, x), seam = Math.abs(ang * 10 / Math.PI - Math.round(ang * 10 / Math.PI)) < 0.06; T.px(rx + x, ry + y, at(St, 3.2 + (seam ? -1.8 : 0) + (x - y > 22 ? 0.8 : 0) + (d < R + 1.5 ? -1.2 : 0))); } }
+  // the drum seen end-on: an iron flange 52 across with spokes and bolts, a ratchet ring on its axle, and the pawl dropping onto the teeth
+  wheel(T, rx, ry, 26, { spokes: 6, tyre: 4, iron: true, hub: 5, rot: 0.15, sw: 1.6 }); for (let k = 0; k < 12; k++) { const a = k * Math.PI * 2 / 12 + 0.2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) T.px(Math.round(rx + Math.cos(a) * 23) + i, Math.round(ry + Math.sin(a) * 23) + j, at(Ir, 3.7)); }
+  ratchet(T, rx, ry, 14, 12); pawl(T, rx + 26, ry - 34, rx + 8, ry - 17);
+  chain(T, cx - 62, top + 22, ry - 30); chain(T, cx + 62, top + 22, yb - 70); for (let j = 0; j < 30; j++) for (let i = 0; i < 24; i++) T.px(cx + 50 + i, yb - 70 + j + 0, at(Ir, j === 0 ? 3.6 : j > 27 ? 0.8 : 2 + (i > 20 ? 1 : i < 3 ? -0.8 : 0))); rust(T, cx + 54, yb - 60, 24, 3);
+  band(T, cx + 56, yb - 74, cx + 68, yb - 70, { rivets: 6 }); doorway(T, x0 + 34, yb, { w: 42, h: 72, head: 'flat', jamb: 7 }); });
 
 // 25: the portcullis chamber, cut away: the passage arch below, the chamber over it open like a cut model with the raised grid (79 x 104, teeth at its foot) hung on two chains to a beam and pulleys
 export const portChamber = () => mk(300, 330, (T, W, H) => { const cx = 150, yb = H - 6, w = 230, x0 = cx - w / 2, x1 = cx + w / 2, PH = 108, floorY = yb - PH - 12, cutTop = floorY - 150, top = cutTop - 14;
@@ -89,6 +89,8 @@ export const portChamber = () => mk(300, 330, (T, W, H) => { const cx = 150, yb 
   const cx0 = cx - 60, cx1 = cx + 60; for (let y = cutTop; y < floorY - 2; y++) for (let x = cx0; x < cx1; x++) T.px(x, y, at(Dp, 1.2 - (y - cutTop) / 150 * 0.3 + (x < cx0 + 4 ? -0.8 : 0) + (x >= cx1 - 3 ? 0.5 : 0) + (vnoiseF(x, y))));
   for (let y = cutTop - 2; y < floorY; y++) { T.px(cx0 - 1, y, at(St, 1.6)); T.px(cx1, y, at(St, 4.6)); } for (let x = cx0 - 1; x <= cx1; x++) { T.px(x, cutTop - 2, at(St, 4.8)); T.px(x, cutTop - 1, at(St, 1.4)); }
   for (let y = floorY - 8; y < floorY - 2; y++) for (let x = cx - 8; x < cx + 8; x++) T.px(x, y, Dp[0]);
+  // the grooves: stone jamb strips and 5 wide dark slots either side of the grid, floor to head
+  for (const sd of [-1, 1]) for (let y = cutTop; y < floorY - 2; y++) { const gx = sd < 0 ? cx - 40 - 6 : cx + 39 + 1; for (let i = 0; i < 5; i++) T.px(gx + i, y, i === 0 ? Dp[1] : Dp[0]); const jx = sd < 0 ? gx - 4 : gx + 5; for (let i = 0; i < 4; i++) T.px(jx + i, y, at(St, 2.6 + (i === 3 ? 0.9 : i === 0 ? -0.8 : 0))); }
   // the grid, 79 wide, raised; its teeth end 8 over the floor slot
   portcullis(T, cx - 40, floorY - 8 - 104, 79, 104, { rust: true, dark: true });
   // beam, two pulleys and the winch drum end on the right

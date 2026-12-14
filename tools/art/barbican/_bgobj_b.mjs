@@ -14,7 +14,7 @@ export const barracks = () => mk(380, 270, (T, W, H) => { const cx = 190, yb = H
 // 9: the sally-port: a wall with a round-headed postern (72 x 44), a long iron tie-bar over it on star plates, murder-hole slot, parapet above
 export const sallyPort = () => mk(260, 220, (T, W, H) => { const cx = 130, yb = H - 6, w = 210, x0 = cx - w / 2, x1 = cx + w / 2, top = yb - 126;
   ash(T, x0, top + 9, x1, yb, { yb, seed: 41, base: 2.9, soot: [[cx - 70, top + 12, 10, 50], [cx + 62, top + 12, 10, 40]] }); plinth(T, x0 - 3, x1 + 3, yb, 8); machHead(T, x0 + 2, x1 - 2, top, { off: 8, moff: 3 });
-  doorway(T, cx, yb, { w: 44, h: 72, head: 'round', jamb: 8, stoop: true });
+  doorway(T, cx, yb, { w: 42, h: 72, head: 'round', jamb: 7, stoop: true });
   // the tie-bar: an iron bar 150 long at 12 px under the corbels, with a star plate at each end
   const by = yb - 108; band(T, cx - 70, by, cx + 70, by + 5, { rivets: 10 }); for (const sx of [cx - 76, cx + 76]) { for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const d = Math.abs(i) + Math.abs(j) < 9 && (Math.abs(i) < 3 || Math.abs(j) < 3 || Math.abs(i) + Math.abs(j) < 6 + 0); if (d) T.px(sx + i, by + 2 + j, at(Ir, 2 + (i - j > 3 ? 1.4 : i - j < -3 ? -0.8 : 0.4))); } rust(T, sx - 1, by + 8, 14, 2); }
   for (let y = yb - 96; y < yb - 90; y++) for (let x = cx - 6; x < cx + 6; x++) T.px(x, y, Dp[0]); soot(T, cx, yb - 90, 10, 20, 1);

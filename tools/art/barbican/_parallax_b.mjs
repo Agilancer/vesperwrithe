@@ -28,8 +28,8 @@ export const moatWall = () => { const H = 208, T = new Tx(H); dusk(T, H, { cloud
 export const innerBraziers = () => { const H = 224, T = new Tx(H); dusk(T, H, { cloud: 50, cs: 18 }); const y0 = H - 118;
   farWall(T, 0, W, y0, H, { R: Dp, base: 3.1, seed: 41, ch: 12, bw: 32 }); farMerlons(T, 0, W, y0 - 1, { base: 3.2 }); walkLine(T, y0 + 3, Dp, 3);
   for (const bx of [70, 210, 358, 470]) { for (let y = y0 - 12; y < y0 - 1; y++) for (let i = 0; i < 2; i++) T.px(bx + i, y, at(Ir, 1.4 + i)); for (let j = 0; j < 7; j++) for (let i = -6 + (j >> 1); i <= 6 - (j >> 1) + 1; i++) T.px(bx + i, y0 - 19 + j, at(Ir, j === 0 ? 3.4 : 1.6 + (i > 2 ? 0.8 : 0)));
-    for (let j = 0; j < 10; j++) { const hw = Math.max(0, 4 - Math.floor(j * 0.45)); for (let i = -hw; i <= hw; i++) T.px(bx + i + 0, y0 - 20 - j, at(Fl, j < 3 ? 2.2 : j < 6 ? 3 : 4 - (j - 6) * 0.2 + 0)); }
-    T.px(bx, y0 - 30, at(Fl, 4.5)); T.px(bx, y0 - 31, at(Fl, 4.5));
+    for (let j = 0; j < 5; j++) { const hw = Math.max(0, 3 - Math.floor(j * 0.7)); for (let i = -hw; i <= hw; i++) T.px(bx + i, y0 - 20 - j, at(Fl, j < 2 ? 0.6 : 1.4)); }
+    T.px(bx, y0 - 25, at(Fl, 2)); T.px(bx + 1, y0 - 25, at(Fl, 2));
     for (let y = y0 - 40; y < y0 + 46; y++) for (let x = bx - 28; x <= bx + 28; x++) { const d = Math.hypot((x - bx) / 28, (y - (y0 - 14)) / 46); if (d < 1 && (y > y0 - 18)) { const c = T.get(x, y); if (c >>> 24 && !(y < y0 + 1 && Math.abs(x - bx) < 8 && y > y0 - 20)) { const k = Math.floor((1 - d) * 2.2 + (bayer(x, y) - 0.5) * 0.8); if (k > 0) T.px(x, y, lit(c, k)); } } } }
   slitRows(T, [30, 140, 280, 420], [y0 + 60], 22, {}); mist(T, y0 - 10, y0 + 24, { k: 1.3 }); foot(T, 6); return T; };
 
@@ -68,17 +68,17 @@ export const moonBattlement = () => { const H = 200, T = new Tx(H); sky(T, H, { 
   for (let x = 0; x < W; x++) T.px(x, H - 44, at(Dp, 3.4)); foot(T, 4); return T; };
 
 // 16: dark gate-passage mouths in a long wall: three arches 56 wide x 82 tall, two black and one lit warm from within, wall-walk and merlons over
-export const gateMouths = () => { const H = 232, T = new Tx(H); dusk(T, H, { cloud: 48, cs: 28, y1: H * 0.5 }); const y0 = H - 124;
-  farWall(T, 0, W, y0, H, { R: Dp, base: 3.3, seed: 91, ch: 12, bw: 32 }); farMerlons(T, 0, W, y0 - 1, { base: 3.4, mw: 20, cw: 12 }); walkLine(T, y0 + 3, Dp, 3.2); for (let x = 0; x < W; x++) for (let j = 0; j < 4; j++) T.px(x, y0 + 40 + j, at(Dp, j === 0 ? 4.2 : 2.4));
+export const gateMouths = () => { const H = 248, T = new Tx(H); dusk(T, H, { cloud: 48, cs: 28, y1: H * 0.5 }); const y0 = H - 138;
+  farWall(T, 0, W, y0, H, { R: Dp, base: 3.3, seed: 91, ch: 12, bw: 32 }); farMerlons(T, 0, W, y0 - 1, { base: 3.4, mw: 20, cw: 12 }); walkLine(T, y0 + 3, Dp, 3.2); 
   [60, 256, 452].forEach((cx, i) => { 
-    archOpen(T, cx, H - 1, 56, 84, { fill: (x, y) => { const q = (y - (H - 84)) / 84, dx = Math.abs(x - cx); if (i === 1) { return at(Gd, 0.5 + q * 1.2 - (dx > 22 ? 0.7 : 0)); } return at(Dp, 0.2 + q * 0.6); } });
+    archOpen(T, cx, H - 1, 79, 108, { fill: (x, y) => { const q = (y - (H - 108)) / 108, dx = Math.abs(x - cx); if (i === 1) { return at(Gd, 0.5 + q * 1.2 - (dx > 22 ? 0.7 : 0)); } return at(Dp, 0.2 + q * 0.6); } });
   });
   mist(T, y0 - 8, y0 + 18, { k: 1.2 }); foot(T, 6); return T; };
 
 export const B = [
   { k: 'par_tower_stack', title: 'Tower stack with arrow slits in rows, two ranks', paint: towerStack },
   { k: 'par_moat_wall', title: 'The moat wall across a dark water band with lamp glints', paint: moatWall },
-  { k: 'par_inner_braziers', title: 'The inner wall at dusk with a few small brazier glows', paint: innerBraziers },
+  { k: 'par_inner_braziers', title: 'The inner wall at dusk with a few dim brazier embers', paint: innerBraziers },
   { k: 'par_winch_gable', title: 'A winch-house gable with its great drum window', paint: winchGable },
   { k: 'par_guard_arcade', title: "The yard's far arcade of guard posts", paint: guardArcadeFar },
   { k: 'par_stair_wall', title: 'Stair-and-wall-walk steps climbing a far wall', paint: stairWall },

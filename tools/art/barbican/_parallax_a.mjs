@@ -3,6 +3,8 @@ import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit,
 const dusk = (T, H, o = {}) => { sky(T, H, { top: o.top ?? 0.8, bot: o.bot ?? 6.0, pow: o.pow ?? 1.0, y1: o.y1 ?? H * 0.6 }); if (o.cloud) cloudBand(T, o.cloud, 22, { seed: o.cs ?? 3, base: 2 }); };
 // the walk-gutter line under the merlons and a lit string course
 const walkLine = (T, y, R = Dp, b = 3.6) => { for (let x = 0; x < W; x++) { T.px(x, y, at(R, b + 1.3)); T.px(x, y + 1, at(R, b + 0.4)); T.px(x, y + 2, at(R, b - 1.4)); } };
+const archOpen = (T, cx, yb, w, h, o = {}) => { const hw = w / 2, spring = yb - h + hw; for (let y = yb - h - 7; y < yb; y++) for (let x = Math.floor(cx - hw - 7); x < cx + hw + 7; x++) { const dx = x + 0.5 - cx, dy = spring - (y + 0.5), r = dy > 0 ? Math.hypot(dx, dy) : Math.abs(dx);
+    if (r <= hw) T.px(x, y, o.fill(x, y)); else if (r <= hw + 7) { if (dy <= 0) { T.px(x, y, at(Dp, 3.4 + (dx > 0 ? 0.8 : -0.4))); continue; } const ang = Math.atan2(dy, dx), seam = Math.abs(ang * 9 / Math.PI - Math.round(ang * 9 / Math.PI)) < 0.07; T.px(x, y, at(Dp, 3.7 + (seam ? -1.6 : 0) + (r < hw + 1.5 ? -1 : 0) + (dx > 0 ? 0.5 : 0))); } } };
 const buttress = (T, x, w, y0, yb, R = Dp, b = 3.9) => { farWall(T, x, x + w, y0, yb, { R, base: b, seed: 9 }); };
 
 // 1: the far curtain wall, a continuous wall-walk with merlons under dusk haze
@@ -26,11 +28,10 @@ export const drumMarch = () => { const H = 224, T = new Tx(H); dusk(T, H, { clou
 // 4: the gatehouse across the yard: twin slab towers with twin lit slits at their heads, a passage mouth 68 wide x 82 tall under a flat head, wall running off both sides
 export const gatehouseFar = () => { const H = 248, T = new Tx(H); dusk(T, H, { cloud: 54, cs: 2 }); const y0 = H - 96, cx = 256;
   farWall(T, 0, W, y0, H, { R: Dp, base: 3.8, seed: 7, ch: 12, bw: 26 }); farMerlons(T, 0, W, y0 - 1, { base: 3.9 }); walkLine(T, y0 + 3, Dp, 3.6); mist(T, y0 - 10, y0 + 20, { k: 1.4 });
-  for (const s of [-1, 1]) { const x0 = s < 0 ? cx - 100 : cx + 40; slab(T, x0, x0 + 60, H - 200, H, { R: Dp, base: 3.0, slits: [[x0 + 16, H - 130, 24], [x0 + 44, H - 130, 24], [x0 + 30, H - 70, 24]] });
-    farSlit(T, x0 + 18, H - 172, 20, { lit: true }); farSlit(T, x0 + 42, H - 172, 20, { lit: true }); }
-  farWall(T, cx - 40, cx + 40, H - 150, H, { R: Dp, base: 3.2, seed: 11 }); for (let x = cx - 42; x < cx + 42; x++) for (let j = 0; j < 4; j++) T.px(x, H - 152 + j, at(Dp, j === 0 ? 4.6 : j === 3 ? 2 : 3.4)); farMerlons(T, cx - 41, cx + 41, H - 151, { base: 3.2, mw: 14, cw: 9, mh: 10, off: 3 });
-  for (let y = H - 84; y < H; y++) for (let x = cx - 34; x < cx + 34; x++) T.px(x, y, at(Dp, 0.5 + (y - H + 84) / 84 * 0.4 + (x > cx + 30 ? 0.5 : 0)));
-  for (let x = cx - 40; x < cx + 40; x++) for (let j = 0; j < 4; j++) T.px(x, H - 90 + j, at(Dp, j === 0 ? 4.6 : 2.0)); for (const bx of [cx - 40, cx + 34]) for (let y = H - 90; y < H; y++) for (let i = 0; i < 6; i++) T.px(bx + i, y, at(Dp, 3.2 + (i > 3 ? 0.9 : -0.2)));
+  for (const s of [-1, 1]) { const x0 = s < 0 ? cx - 118 : cx + 58; slab(T, x0, x0 + 60, H - 206, H, { R: Dp, base: 3.0, slits: [[x0 + 16, H - 140, 24], [x0 + 44, H - 140, 24], [x0 + 30, H - 80, 24]] });
+    farSlit(T, x0 + 18, H - 178, 20, { lit: true }); farSlit(T, x0 + 42, H - 178, 20, { lit: true }); }
+  farWall(T, cx - 60, cx + 60, H - 160, H, { R: Dp, base: 3.2, seed: 11 }); for (let x = cx - 62; x < cx + 62; x++) for (let j = 0; j < 4; j++) T.px(x, H - 162 + j, at(Dp, j === 0 ? 4.6 : j === 3 ? 2 : 3.4)); farMerlons(T, cx - 61, cx + 61, H - 161, { base: 3.2, mw: 14, cw: 9, mh: 10, off: 3 });
+  archOpen(T, cx, H - 1, 79, 108, { fill: (x, y) => at(Dp, 0.4 + (H - y) / 108 * 0.6 + (x > cx + 34 ? 0.5 : 0)) });
   foot(T, 8); return T; };
 
 // 5: the far barbican roofline: hip and flat roofs, chimneys, one lit pane, nothing taller than the guard towers
@@ -44,24 +45,22 @@ export const roofline = () => { const H = 200, T = new Tx(H); dusk(T, H, { cloud
     for (const wx of [x0 + 12, x0 + w - 22]) { for (let y = H - 62; y < H - 40; y++) for (let x = wx; x < wx + 9; x++) T.px(x, y, at(Dp, 0.8)); for (let x = wx - 1; x < wx + 10; x++) T.px(x, H - 63, at(Dp, 4.2)); } });
   pane(T, 134, H - 60, 9, 20, { t: 3 }); pane(T, 352, H - 36 - 22, 9, 18, { t: 2.2 }); mist(T, H - 60, H, { k: 1.5 }); foot(T, 6); return T; };
 
-// 6: raised portcullis grids standing in a row of four gate pylons: a tall slot with the grid's bars and teeth, an arch mouth 68 x 80 below
-export const slotRow = () => { const H = 248, T = new Tx(H); dusk(T, H, { cloud: 40, cs: 4 }); const y0 = H - 86;
+// 6: raised portcullis grids standing in a row of four gate pylons: each a gate passage 79 x 108 below and a tall slot above holding the raised grid's bars and teeth
+export const slotRow = () => { const H = 256, T = new Tx(H); dusk(T, H, { cloud: 40, cs: 4 }); const y0 = H - 86;
   farWall(T, 0, W, y0, H, { R: Dp, base: 3.7, seed: 9, ch: 12, bw: 26 }); farMerlons(T, 0, W, y0 - 1, { base: 3.8 }); walkLine(T, y0 + 3, Dp, 3.5);
-  for (let k = 0; k < 4; k++) { const cx = 64 + k * 128, x0 = cx - 34, x1 = cx + 34;
-    farWall(T, x0, x1, H - 190, H, { R: Dp, base: 3.1, seed: 30 + k, ch: 12, bw: 22 }); for (let x = x0 - 2; x < x1 + 2; x++) for (let j = 0; j < 5; j++) T.px(x, H - 190 + j, at(Dp, j === 0 ? 4.4 : j === 4 ? 1.8 : 3.2 + (x > x1 - 3 ? 0.6 : 0)));
-    // the arch mouth 68 wide x 82 tall (round head), dark
-    for (let y = H - 82; y < H; y++) for (let x = cx - 24; x < cx + 24; x++) { const dy = (H - 82 + 24) - y, dx = x + 0.5 - cx; if (dy > 0 && dx * dx + dy * dy > 24 * 24) continue; T.px(x, y, at(Dp, 0.4 + (H - y) / 82 * 0.6 + (x > cx + 20 ? 0.4 : 0))); }
-    for (let a = 0; a <= 14; a++) { const th = Math.PI * a / 14; for (let r = 24; r < 30; r++) T.px(Math.round(cx + Math.cos(th) * r), Math.round(H - 82 + 24 - Math.sin(th) * r), at(Dp, 4 - (a === 7 ? 1.4 : 0) - (r === 24 ? 0.8 : 0))); }
-    // the slot above, 12 wide, with the raised grid inside: vertical bars, cross-bars, teeth pointing down
-    const sy0 = H - 176, sy1 = H - 116; for (let y = sy0; y < sy1; y++) for (let x = cx - 6; x < cx + 6; x++) T.px(x, y, at(Dp, 0.3));
+  for (let k = 0; k < 4; k++) { const cx = 64 + k * 128, x0 = cx - 54, x1 = cx + 54, top = H - 206;
+    farWall(T, x0, x1, top, H, { R: Dp, base: 3.1, seed: 30 + k, ch: 12, bw: 22 }); for (let x = x0 - 2; x < x1 + 2; x++) for (let j = 0; j < 5; j++) T.px(x, top + j, at(Dp, j === 0 ? 4.4 : j === 4 ? 1.8 : 3.2 + (x > x1 - 3 ? 0.6 : 0)));
+    farMerlons(T, x0 - 1, x1 + 1, top, { base: 3.2, mw: 14, cw: 9, mh: 10, off: 2 });
+    archOpen(T, cx, H - 1, 79, 108, { fill: (x, y) => at(Dp, 0.4 + (H - y) / 108 * 0.7 + (x > cx + 34 ? 0.4 : 0)) });
+    const sy0 = H - 190, sy1 = H - 130; for (let y = sy0; y < sy1; y++) for (let x = cx - 6; x < cx + 6; x++) T.px(x, y, at(Dp, 0.3));
     for (const bx of [cx - 4, cx - 1, cx + 2]) for (let y = sy0 + 2; y < sy1 + 6; y++) T.px(bx, y, at(Ir, y > sy1 ? 2.8 - (y - sy1) * 0.2 : 2 + (bx > cx ? 0.8 : 0)));
-    for (let y = sy0 + 10; y < sy1; y += 14) for (let x = cx - 5; x < cx + 5; x++) T.px(x, y, at(Ir, 2.6)); for (let x = cx - 7; x < cx + 7; x++) { T.px(x, sy0 - 1, at(Dp, 4.6)); }
-    farPennant(T, cx + 20, H - 190 - 30, 12, 6, { ph: k, R: k % 2 ? Sk : Cp, base: k % 2 ? 3.4 : 1.8 }); }
+    for (let y = sy0 + 10; y < sy1; y += 14) for (let x = cx - 5; x < cx + 5; x++) T.px(x, y, at(Ir, 2.6)); for (let x = cx - 7; x < cx + 7; x++) T.px(x, sy0 - 1, at(Dp, 4.6));
+    farPennant(T, x1 - 12, top - 30, 12, 6, { ph: k, R: k % 2 ? Sk : Cp, base: k % 2 ? 3.4 : 1.8 }); }
   mist(T, y0 - 10, y0 + 20, { k: 1.4 }); foot(T, 8); return T; };
 
 // 7: a machicolated parapet: the corbel course across the strip, a lamp pane under every fourth corbel gap, merlons above, the wall in shadow below
 export const machParapet = () => { const H = 208, T = new Tx(H); dusk(T, H, { cloud: 50, cs: 6 }); const yc = H - 112;
-  farWall(T, 0, W, yc + 9, H, { R: Dp, base: 3.2, seed: 13, ch: 12, bw: 26, line: 0.8 }); corbels(T, 0, W, yc, { R: Dp, base: 3.4, holes: true, pitch: 32, cw: 12, off: 4 });
+  farWall(T, 0, W, yc + 9, H, { R: Dp, base: 3.2, seed: 13, ch: 12, bw: 26, line: 0.8 }); corbels(T, 0, W, yc, { R: Dp, base: 4.3, infill: true, pitch: 32, cw: 10, off: 4 });
   for (let x = 0; x < W; x++) for (let j = 0; j < 4; j++) T.px(x, yc - 3 + j, at(Dp, j === 0 ? 4.6 : j === 3 ? 1.6 : 3.6)); for (let x = 0; x < W; x++) for (let y = yc - 17; y < yc - 3; y++) T.px(x, y, at(Dp, 3.5 + (y % 6 === 0 ? -0.7 : 0) + (x % 32 === 0 ? -0.5 : 0)));
   farMerlons(T, 0, W, yc - 17, { base: 3.6, mw: 20, cw: 12, mh: 14, off: 6 });
   for (let x = 20; x < W; x += 64) { for (let y = yc + 24; y < yc + 30; y++) for (let i = 0; i < 3; i++) T.px(x + i, y, at(Ir, 2)); pane(T, x - 2, yc + 30, 7, 9, { t: 2.4 }); for (let j = 0; j < 40; j++) { const c = T.get(x + 1, yc + 40 + j); if (c >>> 24) T.px(x + 1, yc + 40 + j, lit(c, -0.6)); } }
