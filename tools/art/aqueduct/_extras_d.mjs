@@ -67,7 +67,7 @@ function postPipes() {
   sh.rect(1, 98, 32, 10, 5); sh.rect(2, 0, 30, 3, 6);
   sh.rect(2, 3, 12, 95, 1); sh.rect(14, 3, 6, 95, 2); sh.rect(20, 3, 9, 95, 3); sh.rect(29, 3, 4, 95, 4);
   const pipe = (R, b, tone) => ({ R, b, mode: 'cyl', tone });
-  render(img, sh, { 1: pipe(MB, 2, (x, y) => (y % 31 === 0 ? 1 : 0)), 2: pipe(BZ, 1, () => 0), 3: pipe(MB, 2, (x, y) => (y % 27 === 4 ? 1 : 0)), 4: pipe(IR, 2, () => 0), 5: bx(ST, 3, { hi: 2 }), 6: bx(IR, 3, { hi: 2 }) });
+  render(img, sh, { 1: pipe(IR, 2, (x, y) => (y % 31 === 0 ? 1 : 0)), 2: pipe(BZ, 1, () => 0), 3: pipe(IR, 2, (x, y) => (y % 27 === 4 ? 1 : 0)), 4: pipe(IR, 1, () => 0), 5: bx(ST, 3, { hi: 2 }), 6: bx(IR, 3, { hi: 2 }) });
   for (let y = 12; y < 98; y += 13) { img.px(14, y, VG[2]); img.px(15, y, VG[2]); img.px(14, y + 1, VG[1]); }
   for (let y = 3; y < 98; y++) { if (y % 7 < 4 && img.a(15, y)) img.px(15, y, y % 2 ? VG[1] : VG[2]); }
   for (const y of [14, 48, 82]) { for (let x = 1; x < 33; x++) { img.px(x, y, IR[5]); img.px(x, y + 1, IR[4]); img.px(x, y + 2, IR[3]); img.px(x, y + 3, IR[1]); }
@@ -78,6 +78,9 @@ function postPipes() {
   for (let x = 1; x < 33; x++) { img.px(x, 98 + 0, ST[5]); img.px(x, 99, ST[4]); } for (let x = 1; x < 33; x++) if (hash(x >> 1, 4, 4) > 0.6) img.px(x, 105, ST[2]);
   for (const x of [8, 22]) for (let y = 99; y < 108; y++) img.px(x, y, ST[2]);
   for (let x = 2; x < 32; x++) if (hash(x >> 1, 8, 2) > 0.5) { img.px(x, 97, GR[2]); img.px(x, 96, GR[3]); }
+  for (const y of [31, 65]) for (const x of [3, 9, 22, 26]) { img.px(x, y, RS[1]); img.px(x + 1, y, RS[0]); img.px(x, y + 1, RS[0]); }
+  for (const [x0, x1, y] of [[2, 12, 11], [20, 31, 45]]) for (let x = x0; x < x1; x++) { if (hash(x, y, 3) > 0.7) continue; img.px(x, y - 1, GR[3]); img.px(x, y - 2, GR[2]); }
+  for (let x = 2; x < 14; x++) if (x % 3) { img.px(x, 83 - 1, GR[3]); img.px(x, 83 - 2, GR[2]); }
   img.px(26, 70, MB[4]); img.px(27, 70, MB[5]); img.px(27, 71, MB[3]); img.px(26, 71, MB[4]);
   return done(img); }
 

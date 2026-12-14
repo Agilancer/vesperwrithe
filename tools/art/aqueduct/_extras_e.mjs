@@ -75,7 +75,7 @@ const vv = () => {};
 
 function torchBracket() {
   const W = 18, H = 36, img = new Img(W, H), sh = new Shape(W, H);
-  sh.rect(9, 14, 3, 20, 1); sh.ell(10.5, 8, 4.2, 5.5, 2);
+  sh.rect(9, 9, 3, 25, 1); sh.ell(10.5, 8, 4.2, 5.5, 2);
   render(img, sh, { 1: cy(WD, 2), 2: ba(EA, 3) });
   // wrap bands of cord and a drip of pitch on the head
   for (const y of [5, 8, 11]) for (let x = 7; x < 15; x++) if (img.a(x, y)) img.px(x, y, (x + y) % 2 ? BK[1] : BK[2]);
@@ -86,13 +86,13 @@ function torchBracket() {
   for (let y = 12; y < 34; y++) { img.px(0, y, IR[2]); img.px(1, y, IR[3]); img.px(2, y, IR[4]); img.px(3, y, IR[5]); }
   for (let x = 0; x < 4; x++) { img.px(x, 11, IR[4]); img.px(x, 34, IR[1]); }
   for (const y of [15, 29]) { img.px(1, y, IR[5]); img.px(2, y, IR[3]); img.px(1, y + 1, IR[1]); }
-  for (let x = 4; x < 9; x++) { img.px(x, 26, IR[5]); img.px(x, 27, IR[4]); img.px(x, 28, IR[2]); }
-  for (let y = 21; y < 29; y++) { img.px(8, y, y === 21 ? IR[5] : IR[2]); img.px(12, y, IR[5]); }
-  for (let x = 8; x < 13; x++) { img.px(x, 29, IR[4]); }
-  img.px(8, 21, IR[3]); img.px(12, 20, IR[5]);
-  lineC(img, 3, 32, 8, 29, IR[3], IR[2]);
-  for (const y of [28, 29]) img.px(13, y, IR[3]); 
-  img.px(12, 27, IR[3]); img.px(12, 26, IR[4]);
+  // the arm runs from the plate into a clamp ring that closes round the shaft, with a bolt through it
+  for (let x = 4; x < 9; x++) { img.px(x, 22, IR[5]); img.px(x, 23, IR[4]); img.px(x, 24, IR[2]); }
+  for (let y = 21; y < 27; y++) { img.px(8, y, y === 21 ? IR[5] : IR[3]); img.px(12, y, y === 21 ? IR[5] : IR[4]); }
+  for (let x = 8; x < 13; x++) { img.px(x, 21, IR[5]); img.px(x, 26, IR[2]); }
+  for (let x = 9; x < 12; x++) { img.px(x, 22, IR[4]); img.px(x, 25, IR[3]); }
+  img.px(13, 23, IR[5]); img.px(13, 24, IR[3]); img.px(10, 23, IR[5]); img.px(11, 23, IR[1]);
+  lineC(img, 3, 31, 9, 27, IR[3], IR[2]); for (let x = 4; x < 9; x++) img.px(x, 27, IR[1]);
   return { img: done(img), flames: [[10, 3]] }; }
 
 function glowWeed() {
