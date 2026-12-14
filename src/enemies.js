@@ -203,7 +203,8 @@ function makeSlots() {
       }
     }
   }
-  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y, sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
 // one foe, of the risen dead or of any family, standing at a point. o: what its family reads, and scen (a fight's own)

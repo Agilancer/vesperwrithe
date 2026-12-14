@@ -128,7 +128,13 @@ export function composeKit(r, canvasFor) {
 // the view when the camera is at the bottom of the room, and sinks as he climbs, by p of the climb.
 export function drawKitSky(ctx, cx, cy) {
   const r = G.room, S = ART.sky, N = S.woods_night || S.night;   // the night with no moon in it: the room hangs its own, once
-  if (!r.par || !r.par.length) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); return; }
+  if (!r.par || !r.par.length || r.fog) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); }
+  if (!r.par || !r.par.length) return;
+  if (r.fog) {   // under ground: no night, only the far vaults sliding behind the room
+    const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640;
+    for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (!im) continue; const w = im.width, y = Math.round(G.wh - L.y - im.height + lift * (L.p || 0)); let x = Math.round(-gx * (L.p || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(im, x, y); }
+    return;
+  }
   for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
   if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
   const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640, t = G.tick;
@@ -161,6 +167,7 @@ export function kit(r) {
     foe: (kind, x, y, o = {}) => (r.spawns.push({ kind, x: Math.round(x * TILE) + 8, y: y * TILE, ...o }), K),
     sentry: (kind, x, y, opt) => (r.ents.push({ type: 'foe', kind, x: Math.round(x * TILE) + 8, y: y * TILE, opt }), K),
     ent: (type, x, y, o) => (r.ent(type, x, y, o), K),
+    fog: (c = '#0d0a14') => { r.fog = c; return K; },
     pole: (x, y0, y1) => ((r.poles = r.poles || []).push({ x: x * TILE + 6, y0: y0 * TILE, y1: y1 * TILE }), K),
     candles: (y, ...xs) => { for (const x of xs) r.ent('candle', x, y); return K; },
   };
