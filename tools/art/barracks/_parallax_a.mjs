@@ -39,7 +39,7 @@ export const curtainGate = strip(214, { top: 0.9, bot: 4.1, moon: [430, 34, 8], 
 // 6: the mess hall front: long panes under one eave (three of them dim-lit), a double door, a cookhouse annex with a tall brick stack, a second lower hall to the left
 export const messFront = strip(210, { top: 1.0, bot: 4.2, moon: [86, 40, 8], stars: 28, clouds: [[100, 16, 3]] }, { t: 0.4 }, (B, H) => { const yb = H - 6;
   bl(B, 2, 112, yb, { st: [80], seed: 41, mat: 'ash', stacks: [[40, 14, 20]], doors: [[84, 'lintel', 38, true]], wins: [[34, 0, 'bars']] });
-  bl(B, 118, 400, yb, { st: [88], seed: 42, mat: 'ash', base: 3.9, doors: [[260, 'lintel', 64, true]] }); for (const [cx, lt] of [[150, 0], [194, 1], [326, 1], [372, 0]]) { K.win(B, cx, yb - 74, { w: 38, h: 32, kind: 'wide' }); if (lt) glow(B, cx - 17, yb - 74 + 20); }
+  bl(B, 118, 400, yb, { st: [88], seed: 42, mat: 'ash', base: 3.9, doors: [[260, 'lintel', 64, true]] }); for (const [cx, lt] of [[132, 0], [160, 1], [196, 0], [330, 0], [358, 1], [386, 0]]) { K.win(B, cx, yb - 74, { w: 24, h: 32, kind: 'pane' }); if (lt) glow(B, cx - 6, yb - 74 + 20); }
   bl(B, 404, 500, yb, { st: [84], seed: 43, mat: 'brick', stacks: [[462, 26, 100]], doors: [[430, 'timber', 40]], wins: [[480, 0, 'bars']] }); ground(B, 6, { seed: 8 }); });
 
 // 7: the cookhouse: a brick range with a tall banded stack and a short one, smoke leaning off to the right, a coal hatch, sacks; a stone wash-house gable beside it

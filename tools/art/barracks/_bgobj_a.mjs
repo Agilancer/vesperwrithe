@@ -29,7 +29,7 @@ export const barrackLong = item('bk_barrack_long', 'long low barrack front', 404
 // 4: the mess hall: wide dim panes (one with an ember), a double door with a bench beside it, a brick cookhouse annex at the right end with its tall stack
 export const messHall = item('bk_mess_hall', 'mess hall with cookhouse stack', 404, 232, (T, W, H) => { const yb = H, yt = yb - 96;
   ashlar(T, 8, yt, 322, yb, { seed: 11, ref: yb, base: 3.8 }); coping(T, 4, 326, yt - 5, 5); course(T, 6, 324, yt + 12, 2);
-  K.win(T, 62, yb - 80, { kind: 'wide', w: 54 }); K.win(T, 126, yb - 80, { kind: 'wide', w: 54, lit: true, lx: 5 }); door2(T, 214, yb, { kind: 'lintel', stoop: { h: 6, d: 12 } }); K.win(T, 286, yb - 80, { kind: 'wide', w: 40 }); bench(T, 150, yb, 36);
+  for (const [cx, kind, lt] of [[40, 'pane'], [72, 'pane', 1], [124, 'pane'], [276, 'pane'], [308, 'pane']]) K.win(T, cx, yb - 80, { kind, lit: !!lt, lx: 4 }); door2(T, 214, yb, { kind: 'lintel', stoop: { h: 6, d: 12 } }); bench(T, 150, yb, 36);
   const ya = yb - 90; brickw(T, 322, ya, 398, yb, { seed: 5, ref: yb }); coping(T, 320, 400, ya - 5, 5); stack(T, 358, ya - 5, 34, 118, { seed: 12 }); K.win(T, 346, yb - 74, { kind: 'bars', w: 24, h: 30 }); crate(T, 366, yb, 28, 28); footing(T, 8, 396, yb); });
 
 // 5: the cookhouse: a brick front, a banded stack, a plank coal hatch on a stone sill (closed), a door with a relieving arch, two barred panes

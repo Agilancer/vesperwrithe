@@ -60,9 +60,9 @@ export const silSentryWall = silTx(170, (S, T, H) => {
 // 31: the regimental colours: nine poles along a wall, each with a cross-tree and a dull banner hung straight (a swallow-tail notch), poles of unequal height, tails over 90 above the ground
 export const silColours = silTx(212, (S, T, H) => {
   S.rect(0, H - 34, W, 34); S.rect(-2, H - 38, W + 4, 5); let x = 28; let i = 0;
-  while (x < W - 24) { const ph = 150 + Math.round(hash(i, 1, 4) * 40), top = H - 34 - ph; S.rect(x, top, 4, ph); S.rect(x - 10, top + 8, 24, 3); S.rect(x - 2, top - 4, 8, 4);
-    const bl = 38 + Math.round(hash(i, 2, 4) * 18), side = i % 2 ? -1 : 1, bx = side > 0 ? x + 4 : x - 22; for (let j = 0; j < bl; j++) { const notch = j > bl - 8 ? (j - (bl - 8)) : 0; for (let k = 0; k < 18; k++) { if (notch && Math.abs(k - 8.5) < notch * 0.6) continue; S.set(bx + k, top + 11 + j, 3); } }
-    x += 46 + Math.round(hash(i, 3, 4) * 24); i++; } }, { base3: Cd[0] });
+  while (x < W - 24) { const ph = 150 + Math.round(hash(i, 1, 4) * 40), top = H - 34 - ph; S.rect(x, top, 4, ph);
+    const bl = 38 + Math.round(hash(i, 2, 4) * 18), side = i % 2 ? -1 : 1, bx = side > 0 ? x + 4 : x - 18; for (let j = 0; j < bl; j++) { const notch = j > bl - 8 ? (j - (bl - 8)) : 0; for (let k = 0; k < 18; k++) { if (notch && Math.abs(k - 8.5) < notch * 0.6) continue; S.set(bx + k, top + 3 + j, 3); } }
+    x += 46 + Math.round(hash(i, 3, 4) * 24); i++; } }, { base: Dp[3], base3: Cd[0] });
 
 // 32: the quintain yard: pells (padded posts with ropes), a quintain post with its swinging arm, shield board and sandbag hung high, a weapon rack of staves, a rail fence, a bench, a bell on a post
 export const silQuintain = silTx(190, (S, T, H) => {
@@ -80,9 +80,9 @@ export const silStacks = silTx(184, (S, T, H) => { let x = 4, i = 0;
 
 // 34: flagstaffs: four masts of unequal height with cross-trees and halyards, colours hung from two, a low post with a rope taut to a mast head, a stone socket on each
 export const silFlagstaffs = silTx(240, (S, T, H) => {
-  for (const [x, hh, bn] of [[60, 200, true], [190, 168, false], [330, 214, true], [450, 150, false]]) { S.rect(x - 9, H - 18, 22, 18); S.rect(x, H - hh, 5, hh - 18); S.rect(x - 11, H - hh + 22, 27, 3); S.ell(x + 2, H - hh - 2, 3, 3);
-    if (bn) for (let j = 0; j < 50; j++) { const notch = j > 42 ? j - 42 : 0; for (let k = 0; k < 17; k++) { if (notch && Math.abs(k - 8) < notch * 0.7) continue; S.set(x + 6 + k, H - hh + 27 + j, 3); } } S.seg(x + 3, H - hh, x + 8, H - 38, 1); S.rect(x + 6, H - 40, 6, 3); }
-  S.seg(193, H - 168 + 2, 262, H - 40, 1); S.rect(260, H - 60, 6, 60); S.seg(333, H - 214, 395, H - 70, 1); S.rect(392, H - 74, 6, 74); }, { base3: Cd[0] });
+  for (const [x, hh, bn] of [[60, 200, true], [190, 168, false], [330, 214, true], [450, 150, false]]) { S.rect(x - 9, H - 18, 22, 18); S.rect(x, H - hh, 5, hh - 18); S.ell(x + 2, H - hh - 2, 3, 3);
+    if (bn) for (let j = 0; j < 50; j++) { const notch = j > 42 ? j - 42 : 0; for (let k = 0; k < 17; k++) { if (notch && Math.abs(k - 8) < notch * 0.7) continue; S.set(x + 5 + k, H - hh + 4 + j, 3); } } S.seg(x + 3, H - hh, x + 8, H - 38, 1); S.rect(x + 6, H - 40, 6, 3); }
+  S.seg(193, H - 168 + 2, 262, H - 40, 1); S.rect(260, H - 60, 6, 60); S.seg(333, H - 214, 395, H - 70, 1); S.rect(392, H - 74, 6, 74); }, { base: Dp[3], base3: Cd[0] });
 
 // 35: a far fort curtain with towers: a long wall with stepped blocks and round-headed slits, four towers of unequal height with cone and flat roofs, machicolation corbels, flags, a gate arch
 export const silFort = silTx(196, (S, T, H) => {

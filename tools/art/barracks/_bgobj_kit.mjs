@@ -145,7 +145,7 @@ export function door(T, cx, yb, o = {}) {
 export const door2 = (T, cx, yb, o = {}) => door(T, cx, yb, { w: 70, ...o });
 
 // ---- windows: 26 x 34 outside, opening 22 x 30. kinds: shut | half | bars | pane | slit | wide ------------------------------------------------------------------
-export function ember(T, x, y, dim = 0) { T.rect(x, y, 2, 1, dim ? Ru[2] : Fl[1]); T.rect(x, y + 1, 2, 1, dim ? Ru[1] : Fl[0]); }
+export function ember(T, x, y, dim = 0) { T.rect(x, y, 2, 1, dim ? E.gold[1] : E.gold[2]); T.rect(x, y + 1, 2, 1, dim ? E.gold[0] : E.gold[1]); }
 export function win(T, cx, y0, o = {}) {
   const w = o.w ?? 26, h = o.h ?? 34, kind = o.kind ?? 'pane', x0 = Math.round(cx - w / 2), F = o.fam ?? St, fw = 2, ox = x0 + fw, oy = y0 + fw, ow = w - 2 * fw, oh = h - 2 * fw;
   T.rect(x0, y0, w, h, (x, y) => y === y0 ? at(F, 5) : x === x0 + w - 1 ? at(F, 4.7) : (x === x0 || y === y0 + h - 1) ? at(F, 2.6) : at(F, 3.6));

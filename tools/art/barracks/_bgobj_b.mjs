@@ -13,7 +13,7 @@ function shade(T, x0, y0, x1, y1, d) { K.shade(T, x0, y0, x1, y1, d); }
 export const paradeGate = item('bk_parade_gate', 'parade gate with guard-room window', 404, 176, (T, W, H) => { const yb = H, yt = yb - 150;
   gateblocks(T, 10, yt, 394, yb, { seed: 41, ref: yb }); coping(T, 6, 398, yt - 6, 6);
   for (const [a, b] of [[10, 44], [360, 394]]) { gateblocks(T, a, yt - 14, b, yt, { seed: 43, ref: yt }); coping(T, a - 3, b + 3, yt - 20, 6); }
-  door(T, 202, yb, { kind: 'arch', w: 108, h: 79, jw: 14, rise: 12, ringT: 12 }); K.win(T, 202, yb - 140, { kind: 'pane', w: 30, h: 34, lit: true }); K.win(T, 90, yb - 132, { kind: 'slit', h: 30 }); K.win(T, 314, yb - 132, { kind: 'slit', h: 30 });
+  door(T, 202, yb, { kind: 'arch', w: 108, h: 79, jw: 14, rise: 12, ringT: 12 }); K.win(T, 202, yb - 140, { kind: 'pane', lit: true }); K.win(T, 90, yb - 132, { kind: 'slit', h: 30 }); K.win(T, 314, yb - 132, { kind: 'slit', h: 30 });
   K.footing(T, 10, 394, yb); T.rect(48, yb - 108, 9, 3, Ir[3]); T.vline(56, yb - 106, yb - 110, Ir[3]); lantern(T, 52, yb - 92, true); });
 
 // 13: the flagstaff: a stone socket, a mast tapering from 8 to 5, a cross-tree, dull red and slate colours hung from it (lowest edge over 150), a halyard to a cleat at 40
