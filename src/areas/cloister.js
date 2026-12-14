@@ -77,10 +77,10 @@ const ROOM = {
   // where the well shaft's trap is. Under the gallery runs the way to the tomb walk.
   cloister_3(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
-    K.air(1, 2, 78, 22).solid(1, 10, 30, 11).down(31, 10, 13).solid(66, 2, 78, 12);
+    K.air(1, 2, 78, 22).solid(1, 10, 30, 11).down(31, 10, 11).plat(42, 43, 21, 'ringed_threshold').solid(66, 2, 78, 12);
     turret(K, 17, 10); K.plat(21, 23, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 57);
     K.wall('carrara_ashlar', 0, 0, 79, 24, 0.72).wall('mossy_weeps', 1, 12, 30, 24, 0.74).band('niche_statues', 1, 30, 10, { dim: 0.4 }).band('lily_frieze', 31, 78, 23, { dim: 0.46 });
-    K.prop('extras/newel', 31, 10).prop('extras/newel', 44.5, 23).prop('extras/col_cluster', 30, 23).prop('extras/col_cluster', 14, 23).prop('large/niche_statue', 72, 23)
+    K.prop('extras/newel', 31, 10).prop('extras/col_cluster', 30, 23).prop('extras/col_cluster', 14, 23).prop('large/niche_statue', 72, 23)
       .prop('garden_bench', 50, 23).prop('sleeping_hound', 8, 10).prop('urn_pedestal', 26, 10).prop('extras/torch_pitch', 6, 19).prop('extras/torch_pitch', 22, 19).prop('extras/skirting', 54, 23);
     K.hang('hang_lantern', 40, 2).hang('hang_lantern', 60, 2);
     K.candles(23, 48, 64); K.candles(10, 4);
@@ -91,7 +91,7 @@ const ROOM = {
   cloister_4(r, K) {
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
     K.air(1, 2, 38, 47).solid(1, 23, 23, 24).solid(29, 23, 38, 24);
-    K.solid(1, 36, 11, 37).down(12, 36, 12).plat(13, 17, 32, 'mason_scaffold').plat(20, 24, 29, 'mason_scaffold').plat(26, 28, 26, 'mason_scaffold').pole(26, 26, 48).pole(28, 26, 48).pole(20, 29, 48).pole(24, 29, 48);
+    K.solid(1, 36, 11, 37).down(12, 36, 10).plat(22, 23, 46, 'ringed_threshold').plat(13, 17, 32, 'mason_scaffold').plat(20, 24, 29, 'mason_scaffold').plat(26, 28, 26, 'mason_scaffold').pole(26, 26, 48).pole(28, 26, 48).pole(20, 29, 48).pole(24, 29, 48);
     K.down(29, 14, 9).plat(25, 28, 14, 'beam_ends_lilies').plat(23, 26, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).band('ivy_arcade', 1, 38, 23, { dim: 0.44 }).band('romanesque_walk', 1, 38, 48, { dim: 0.44 });
     K.prop('large/windlass_well', 30, 48).prop('cistern', 36, 48).prop('barrow', 20, 48).prop('pruning_ladder', 13, 36).prop('lawn_roller', 6, 36)
@@ -115,11 +115,11 @@ const ROOM = {
   cloister_6(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 38, 72);
-    K.solid(1, 61, 12, 62).down(13, 61, 12).up(3, 60, 13).solid(16, 48, 38, 49);
-    K.up(18, 47, 12).solid(30, 36, 38, 37).down(25, 23, 13).solid(1, 23, 24, 24);
+    K.solid(1, 61, 12, 62).down(13, 61, 10).plat(23, 24, 71, 'ringed_threshold').up(3, 60, 13).solid(16, 48, 38, 49);
+    K.up(20, 45, 10).plat(18, 19, 46, 'ringed_threshold').solid(30, 36, 38, 37).down(25, 23, 13).solid(1, 23, 24, 24);
     K.up(3, 22, 13).solid(16, 10, 24, 11).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 23, { dim: 0.42 }).band('traceried_lights', 1, 38, 48, { dim: 0.4 }).band('sundial_wall', 1, 38, 73, { dim: 0.44 });
-    K.prop('bgobj/great_urn', 34, 73, { dim: 0.1 }).prop('extras/newel', 25, 73).prop('extras/newel', 2, 61).prop('extras/newel', 17, 48).prop('extras/newel', 37, 36).prop('extras/newel', 2, 23)
+    K.prop('bgobj/great_urn', 34, 73, { dim: 0.1 }).prop('extras/newel', 2, 61).prop('extras/newel', 17, 48).prop('extras/newel', 37, 36).prop('extras/newel', 2, 23)
       .prop('bell_pull', 34, 41).prop('extras/torch_pitch', 6, 68).prop('extras/torch_pitch', 33, 31).prop('extras/torch_pitch', 6, 18);
     K.hang('hung_handbell', 30, 2).hang('hung_handbell', 34, 2).hang('wind_chimes', 10, 25);
     K.candles(73, 31); K.candles(48, 30); K.candles(23, 12);
@@ -132,7 +132,7 @@ const ROOM = {
     K.air(1, 6, 29, 22).air(30, 0, 119, 22).air(120, 2, 158, 22);
     K.up(47, 22, 3, 22).solid(50, 20, 90, 22).down(91, 20, 3, 22);
     K.plat(74, 78, 16, 'wisteria_trunk').plat(82, 86, 12, 'wisteria_trunk').plat(73, 77, 9, 'wisteria_trunk');   // the yew's boughs
-    K.up(112, 22, 8).solid(120, 15, 134, 16); vice(K, 137, 23); trap(r, 97);
+    K.up(114, 20, 6).plat(112, 113, 21, 'ringed_threshold').solid(120, 15, 134, 16); vice(K, 137, 23); trap(r, 97);
     night(K, { far: 'cupola_domes' }); K.par('terrace_balusters', 0.45, 20, { dim: 0.42, ground: '#0d0b18' });
     K.wall('carrara_ashlar', 0, 0, 29, 24).wall('carrara_ashlar', 120, 0, 159, 24).band('romanesque_walk', 1, 29, 23).band('ivy_arcade', 120, 158, 23, { dim: 0.4 });
     K.prop('bgobj/ancient_yew', 80, 20, { dim: 0.12 }).prop('large/tiered_fountain', 62, 20).prop('bgobj/cypress_grove', 104, 23, { dim: 0.2 }).prop('rose_arch', 44, 23).prop('garden_bench', 36, 23)
@@ -230,7 +230,7 @@ const ROOM = {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'star_lozenge_vault', 1);
     K.air(1, 2, 78, 47);
     K.solid(1, 36, 8, 47).solid(9, 40, 14, 47).solid(15, 44, 20, 47);
-    K.up(46, 47, 12).solid(58, 36, 78, 37).solid(1, 24, 20, 25).plat(22, 26, 32, 'acanthus_corbels').plat(22, 26, 28, 'acanthus_corbels');
+    K.up(48, 45, 10).plat(46, 47, 46, 'ringed_threshold').solid(58, 36, 78, 37).solid(1, 24, 20, 25).plat(22, 26, 32, 'acanthus_corbels').plat(22, 26, 28, 'acanthus_corbels');
     K.plat(30, 34, 22, 'bronze_lily_plate').plat(40, 44, 20, 'bronze_lily_plate').plat(50, 54, 22, 'bronze_lily_plate').solid(60, 24, 78, 25);
     trap(r, 57);
     K.wall('carrara_ashlar', 0, 0, 79, 49, 0.72).wall('serpentine_net', 1, 38, 78, 49, 0.62).band('chapter_front', 21, 57, 48, { dim: 0.4 }).band('traceried_lights', 1, 78, 24, { dim: 0.4 });
@@ -251,7 +251,7 @@ const ROOM = {
     K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);
     const B = 'beam_ends_lilies';
     K.down(26, 36, 12).plat(21, 25, 36, B).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair, the bell-frame gallery, the upper flight
-    K.up(2, 22, 17).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
+    K.up(4, 20, 15).plat(2, 3, 21, 'ringed_threshold').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 38, 73, { dim: 0.44 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
     K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 37.5, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
       .prop('extras/torch_pitch', 8, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
