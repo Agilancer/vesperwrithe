@@ -14,30 +14,31 @@ const BK = FG.black, HD = FG.hide, WN = FG.wine, ST = FG.steel, AP = FG.apron, S
 // edge is AP[3], the glint AP[4]; the far limbs a step darker
 const LEA = [BK[0], BK[1], AP[0], AP[1], AP[2], AP[3], AP[4]];
 
-// ---- the hood: one wine-black mass (n) over the whole head; its face a flat plane the light falls on (o), the two
-// holes cut into it (k the dark round them, e E c the oath-light); the only bright wool a small knot at the crown (p)
+// ---- the hood: one wine-black mass (n) over the whole head, the back and the lower half; the light falls on the top
+// of the crown toward the front (o), brightest in a small knot at the crest (p), and on the flat plane of the face
+// (o), framed in the dark mass and with the two holes cut into it (k the dark round them, e E c the oath-light)
 const HOOD = { at: [7, 15], shear: 0.16, pal: { m: BK[0], n: WN[0], o: WN[1], p: WN[2] }, g: [
-  '.....nnnnnn.....',
-  '...nnnnnnppnn...',
-  '..nnnnnnnnnpoo..',
-  '.nnnnnnnnnnnooo.',
-  '.nnnnnnnnnnnoooo',
-  'nnnnnnnnnnnnoooo',
+  '.....nnoooo.....',
+  '...nnnooppooo...',
+  '..nnnnoooopooo..',
+  '.nnnnnnoooooooo.',
+  '.nnnnnnnooooooon',
+  'nnnnnnnnnnnnnnnn',
   'nnnnnnnnnnnnoooo',
   'nnnnnnnnnnnkkkok',
   'nnnnnnnnnnnkeEoE',
   'nnnnnnnnnnnkckoc',
   'nnnnnnnnnnnnoooo',
   'nnnnnnnnnnnnoooo',
-  '.nnnnnnnnnnnooo.',
-  '.nnnnnnnnnnnoo..',
+  '.nnnnnnnnnnnnnn.',
+  '.nnnnnnnnnnnnn..',
   '..nnnnnnnnnnn...',
   '...nnnnnnnnn....'] };
-// heavy boots, dark, a thick sole, lit along the shaft's front and over the toe
+// heavy boots, dark, a thick sole, a mid leather down the shaft's front and a crest of tan over the toe
 const BOOTS = {
-  flat: { at: [2, 1], g: ['.2335.....', '.2333556..', '.23333556.', '.011111110'] },
-  tip: { at: [2, 1], g: ['.235.....', '.2335....', '.23335...', '.123356..', '..012356.', '....0111.'] },
-  heel: { at: [2, 1], g: ['.235...56', '.2333356.', '.233335..', '.01111...'] },
+  flat: { at: [2, 1], g: ['.2344.....', '.2334455..', '.23333445.', '.011111110'] },
+  tip: { at: [2, 1], g: ['.244.....', '.2344....', '.23345...', '.123345..', '..01234..', '....0111.'] },
+  heel: { at: [2, 1], g: ['.244...45', '.2333345.', '.233334..', '.01111...'] },
 };
 
 // ---- the heading axe, in its own space from the near fist: a along the haft (+ toward the head), b across it (+ the
@@ -114,7 +115,7 @@ function flatAxe(L, h, u, W, S, K) {
 
 // the axe torn out of the floor: no blow, so no fan. Three hair-thin lines across the width of the head, following
 // the path it took from where it bit (a) to where it is (b), turning about the fist (c): each starts broken and
-// thickens to solid toward the head, the inner ones later. And chips of the floor thrown up where it came out
+// thickens to solid toward the head, the inner ones later. And clods of the floor thrown up where it came out
 function drawTrail(L, tr, T) {
   const c = tr.c, qa = sub(tr.a, c), qb = sub(tr.b, c), ra = len(qa), rb = len(qb), a0 = Math.atan2(qa[1], qa[0]);
   let a1 = Math.atan2(qb[1], qb[0]); while (a1 > a0) a1 -= Math.PI * 2;
@@ -124,14 +125,38 @@ function drawTrail(L, tr, T) {
       const t = i / n; if (t < t0 || t > 0.9) continue;
       const r = lerp(ra, rb, t) + off, an = lerp(a0, a1, t), q = T(add(c, [Math.cos(an) * r, Math.sin(an) * r]));
       const x = Math.floor(q[0]), y = Math.floor(q[1]), k = (t - t0) / (0.9 - t0);
-      if (k < 0.5 && Math.floor(i / 2.5) % (k < 0.25 ? 3 : 2) !== 0) continue;                // the broken start: dashes
+      if (k < 0.5 && Math.floor(i / 5) % (k < 0.25 ? 3 : 2) !== 0) continue;                  // the broken start: dashes
       L.px(x, y, SM[k > 0.55 ? col : Math.max(1, col - 1)]);
     }
   }
-  for (const [dx, h, v] of [[-4, 7, 0], [2, 11, 1], [6, 5, 0]]) {                  // chips of the floor
+  for (const [dx, h] of [[-4, 7], [3, 11], [7, 4]]) {                              // clods of the floor, 2 x 2
     const q = T([tr.a[0] + dx, tr.a[1] - h - 3.5]), x = Math.round(q[0]), y = Math.round(q[1]);
-    L.px(x, y, SN[5]); L.px(x + (v ? 0 : 1), y + (v ? 1 : 0), SN[3]);
+    L.px(x, y, SN[5]); L.px(x + 1, y, SN[4]); L.px(x, y + 1, SN[3]); L.px(x + 1, y + 1, SN[3]);
   }
+}
+
+// the near leg painted again over the rig's (same bones, same plates' outline), so it stands off the near-black far
+// leg and a dark room: a mid leather down the front of the thigh and the shin, tan only as a one-pixel crest down the
+// shin, a leather cop at the knee, and the boot laid back over the shin's foot
+const limbFront = (a, m, b, fb) => { const d = unit(a, b), off = sub(m, add(a, d, dot2(sub(m, a), d))); return len(off) < 0.4 ? fb : unit([0, 0], off); };
+const BOOTIM = {};
+function nearLeg(L, T, lg) {
+  const wd = WIDE, hip = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fr = limbFront(lg.root, lg.knee, lg.ankle, [1, 0]);
+  const body = (dl, dd) => (dd < 1 ? 1 : dd < 2.1 ? 2 : 3);
+  RIG.piece(L, hip, kn, fr, (t) => [lerp(3.1, 2.4, t) * wd, (-lerp(3.5, 2.5, t) - Math.sin(t * Math.PI) * 0.5) * wd], { a0: -1.5,
+    extra: (a, b, t, dl, dd, l) => (a > l - 2.4 && a < l - 1.4 ? (dl < 1 ? 4 : 1) : dl < 2 ? 4 : body(dl, dd)) });
+  RIG.piece(L, kn, an, fr, (t) => [lerp(2.7, 1.9, t) * wd, -(lerp(2.5, 1.9, t) + Math.sin(clamp(t / 0.78) * Math.PI) * 1.6) * wd], { a1: 0.9,
+    extra: (a, b, t, dl, dd, l) => (a < 1.2 ? (dl < 1.5 ? 4 : 1) : a > l - 0.4 ? 1 : dl < 1 ? 5 : dl < 2.6 ? 4 : body(dl, dd)) });
+  { // the cop over the knee: dark leather, its crown in the mid step, one glint of tan
+    const ut = unit(hip, kn), us = unit(kn, an), ax = unit([0, 0], add(ut, us)), n0 = perp(ax), n = dot2(n0, fr) >= 0 ? n0 : [-n0[0], -n0[1]], lf = dot2(n, L2) > -0.2 ? 1 : -1;
+    local(L, add(kn, n, 0.9 * wd), ax, n, 5, (a, b) => {
+      const e = (a / (2.8 * wd)) ** 2 + (b / (2.1 * wd)) ** 2; if (e > 1) return 0;
+      const v = -a / (2.8 * wd) * 0.7 + (b / (2.1 * wd)) * lf * 0.7;
+      return LEA[v > 0.45 && e < 0.3 ? 5 : v > 0 ? 4 : v > -0.6 ? 3 : 1];
+    });
+  }
+  const key = lg.pitch > 14 ? 'tip' : lg.pitch < -10 ? 'heel' : 'flat', B = BOOTS[key]; BOOTIM[key] ||= RIG.G(B.g);
+  L.blit(BOOTIM[key], Math.round(an[0] - B.at[0]), Math.round(an[1] - B.at[1]));
 }
 
 // the torso's own coordinates at a screen pixel (u up the spine, 0 to 18; v forward, in plate widths), as the rig has them
@@ -146,18 +171,29 @@ const frontOf = (u) => (u < 4 ? 4.4 : u < 7.5 ? lerp(4.4, 4.6, (u - 4) / 3.5) : 
 const K0 = 1.06, WIDE = 1.16, CHEST = 1.34, BELT = [4.2, 7], HIP = 31.5;
 let RIG;
 // the cape on the hood: a short bell of the same wine-black wool, flaring out over the shoulders past the jerkin (he
-// is the broadest of them across the top), lit along the top and the front
+// is the broadest of them across the top). The light runs along its top edge and down its front, and catches the
+// crown of the near shoulder, so the broad line of the shoulders carries against a dark room
 function cape(L, { F, g, p }, near) {
   const BT = RIG.B.T, wv = WIDE * CHEST, T0 = [F.ox, F.oy], sh = add(g.shN, T0);
-  const c0 = add(g.neck, T0), ext = 17;
-  for (let y = Math.floor(c0[1] - ext); y <= Math.ceil(c0[1] + ext); y++) for (let x = Math.floor(c0[0] - ext); x <= Math.ceil(c0[0] + ext); x++) {
-    const q = [x + 0.5, y + 0.5];
-    if (near && len(sub(q, sh)) > 3) continue;
-    const [u, v] = torsoUV(g, q, T0, BT, wv), hem = 12.6 - v * 0.1 + Math.max(0, v - 2) * 0.3, fl = p.slack ? 0 : Math.max(0, 17.4 - u);
+  const c0 = add(g.neck, T0), ext = 17, x0 = Math.floor(c0[0] - ext), y0 = Math.floor(c0[1] - ext), n = 2 * ext + 2;
+  const uv = (x, y) => torsoUV(g, [x + 0.5, y + 0.5], T0, BT, wv);
+  const inside = (x, y) => {
+    const [u, v] = uv(x, y), hem = 12.6 - v * 0.1 + Math.max(0, v - 2) * 0.3, fl = p.slack ? 0 : Math.max(0, 17.4 - u);
     const bk = backOf(Math.min(u, 18)) - (p.prone ? 0.5 : 1.8 + fl * 0.62) + Math.max(0, u - 16.5) * (p.prone ? 1.2 : 0.5), fr = frontOf(Math.min(u, 18)) + 1 + fl * 0.42 - Math.max(0, u - 17) * 0.6;
-    if (u < hem || u > 19.2 || v < bk || v > fr) continue;
-    const df = (fr - v) * wv, top = u > 16.4 && v > -3;
-    L.px(x, y, df < 1.4 || top ? WN[1] : WN[0]);
+    return u >= hem && u <= 19.2 && v >= bk && v <= fr ? (fr - v) * wv : -1;
+  };
+  const M = new Float32Array(n * n).fill(-1);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) M[j * n + i] = inside(x0 + i, y0 + j);
+  const at = (i, j) => (i >= 0 && j >= 0 && i < n && j < n ? M[j * n + i] : -1);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const df = M[j * n + i]; if (df < 0) continue;
+    const x = x0 + i, y = y0 + j; if (near && len(sub([x + 0.5, y + 0.5], sh)) > 3) continue;
+    const top1 = at(i, j - 1) < 0, top2 = !top1 && at(i, j - 2) < 0, v = uv(x, y)[1];
+    let c = WN[0];
+    if (df < 1.4) c = WN[1];                                                        // down the front
+    if (top1 || (top2 && v > -1)) c = WN[1];                                        // along the top
+    if (!p.slack && (top1 || top2) && v > 1.2 && v < 4.4) c = WN[2];               // the crown of the near shoulder
+    L.px(x, y, c);
   }
 }
 
@@ -194,6 +230,7 @@ const R = RIG = plateRig({
   // under the jerkin: the mail shirt's hem in rows of links, and over it the jerkin's skirts to mid-thigh, split at
   // the front, swinging a beat behind the hips
   skirt: (L, { T, g, p }) => {
+    nearLeg(L, T, g.legN);
     // it hangs straight down, or lies along his thighs when he is down on his face
     const dn = p.prone ? unit([0, 0], add(sub(g.legN.knee, g.legN.root), sub(g.legF.knee, g.legF.root))) : [0, 1];
     const sw = clamp(p.sk || 0, -6, 9), a = g.at(BELT[0] * RIG.B.T / 18 + 0.4, 0.2), ln = 15.5, jk = 7, b = add(a, [-sw * 0.6 + dn[0] * ln, dn[1] * ln]), m = add(a, [-sw * 0.2 + dn[0] * ln * 0.55, dn[1] * ln * 0.55]);
