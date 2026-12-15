@@ -21,7 +21,7 @@ const MID = CW / 2, HX = MID - 3;           // the middle column of a cell; wher
 export const rng = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // a shuffle that comes out the same on every engine (a sort with a random comparator does not: the browsers and node each
 // laid the font, wayring and secret rooms out differently, so the checker walked a castle nobody played)
-const shuffled = (list, R) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const shuffled = (list, R) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 export const DX = { E: 1, W: -1, N: 0, S: 0 }, DY = { E: 0, W: 0, N: -1, S: 1 }, OPP = { E: 'W', W: 'E', N: 'S', S: 'N' };
 
@@ -141,6 +141,21 @@ export function link(a, ax, ay, b, bx, by, o = {}) {
   const dir = bx > ax ? 'E' : bx < ax ? 'W' : by > ay ? 'S' : 'N';
   a.links.push({ dir, i: ax - a.mapX, j: ay - a.mapY, to: b.id, ti: bx - b.mapX, tj: by - b.mapY, f: o.fa ?? FL, tf: o.fb ?? FL, hx: o.hx ?? HX, gate: o.gateA });
   b.links.push({ dir: OPP[dir], i: bx - b.mapX, j: by - b.mapY, to: a.id, ti: ax - a.mapX, tj: ay - a.mapY, f: o.fb ?? FL, tf: o.fa ?? FL, hx: o.hx ?? HX, gate: o.gateB });
+}
+// A hand's change to the plan, made by a designed area once the plan has grown (its `plan` in src/areas/): the way
+// between rooms a and b gets its own floor row on each side (fa in a, fb in b: a door may stand at any height) or its
+// hatch its own column (hx); `n` picks one of several ways between the same two rooms.
+export function relink(a, b, o = {}) {
+  const A = ROOMS[a], B = ROOMS[b], la = A.links.filter((l) => l.to === b)[o.n || 0], lb = la && B.links.find((l) => l.to === a && l.i === la.ti && l.j === la.tj && l.dir === OPP[la.dir]);
+  if (!la || !lb) throw new Error(`no way between ${a} and ${b}`);
+  if (o.fa != null) { la.f = o.fa; lb.tf = o.fa; } if (o.fb != null) { lb.f = o.fb; la.tf = o.fb; } if (o.hx != null) { la.hx = o.hx; lb.hx = o.hx; }
+}
+// a new way between two rooms that touch on the map (a loop, a short cut): cells are map cells, as for link()
+// o.drop: a way only ever fallen through (no way up is built under it); o.more: a second way between the same two cells
+export function join(a, ax, ay, b, bx, by, o = {}) {
+  const A = ROOMS[a], B = ROOMS[b]; if (!o.more && A.links.some((l) => l.to === b && l.i === ax - A.mapX && l.j === ay - A.mapY)) return;
+  link(A, ax, ay, B, bx, by, o); if (o.drop) { A.links[A.links.length - 1].drop = true; B.links[B.links.length - 1].drop = true; }
+  if (o.apartA) A.links[A.links.length - 1].apart = true; if (o.apartB) B.links[B.links.length - 1].apart = true;   // a way into a part of the room that is not joined to the rest of it (a battlement seen from the yard)
 }
 // a cell of room r that may take a new link in direction dir
 export function canLink(r, i, j, dir) {
@@ -470,7 +485,7 @@ export function buildRoom(r) {
       r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE });
     } else if (l.dir === 'N') {
       const x0 = X(l.i, l.hx); air(x0, 0, x0 + 5, 1);
-      if (shaft) { /* the centre ledges stand under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) ladder(x0, 2, Y(l.j, FL));
+      if (shaft || l.drop) { /* the centre ledges stand under it; a way only fallen through has nothing under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) ladder(x0, 2, Y(l.j, FL));
     } else {
       const x0 = X(l.i, l.hx), y = H - 2; for (let x = x0; x <= x0 + 5; x++) { set(x, y, T.PLAT); set(x, y + 1, T.AIR); }   // a trap flush with the floor: walked over, dropped through
     }

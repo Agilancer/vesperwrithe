@@ -199,7 +199,9 @@ B.flailknight = {
     if (adx > reach(e, F, 'lash') - 12) { F.face(e); if (stepBy(e, F, e.face * 0.8)) e.wt += 2; }
     if (adx < reach(e, F, 'lash') - 6 || e.wt > 110) { F.face(e); play(e, F, 'lash'); e.cd = F.irnd(70, 110); }
   },
-  ev(e, F, n, x, y) { if (n === 'slam') slam(F, x, y, 3); },
+  // the ball lands at the far end of the lash's last blow box, on the floor he stands on (the event point is
+  // up at the chain, off the floor search)
+  ev(e, F, n) { if (n === 'slam') slam(F, e.x + e.face * 46, e.y, 3); },
 };
 // Arbalest Knight: a crossbow spanned with a lever. He aims level, low-high or high (to the angle you are at), looses,
 // and spans again. Too close and he walks off to make room.
