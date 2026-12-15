@@ -264,7 +264,8 @@ B.executioner = {
   },
   chop(e, F) { if (F.done(e)) play(e, F, 'wrench'); },
   wrench(e, F) { if (F.done(e)) rest(e, F, F.irnd(30, 50)); },
-  ev(e, F, n, x, y) { if (n === 'bite') { slam(F, x, y, 6); F.freeze(3); } else if (n === 'free') F.sfx('swing'); },
+  // the bite's point is up the haft, above the floor search: the dust goes up from the floor under it
+  ev(e, F, n, x) { if (n === 'bite') { slam(F, x, e.y, 6); F.freeze(3); } else if (n === 'free') F.sfx('swing'); },
 };
 // Banner Knight: the garrison's colours on a belled pole. He keeps behind the line and rallies it (knights near him fight
 // harder and recover sooner for a while); alone, he jabs with the pole's spike.

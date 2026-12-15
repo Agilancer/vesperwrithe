@@ -380,3 +380,56 @@ node tools/check_enemy_art.mjs 7b68fef lancer flailknight crossbowman
 
 The check covers 22 clips, 148 timeline entries and 485 unchanged frame keys. Next set: Hollow Champion, Executioner
 Knight, Banner Knight.
+
+## The garrison on the plate rig · set 3 · Hollow Champion, Executioner Knight, Banner Knight · 15 December 2026
+
+`_hollowchamp.mjs`, `_executioner.mjs`, `_bannerknight.mjs`. The old winged helm, hood, coronet, estoc, heading axe
+and banner painters are gone from `knights.mjs`. The knights' atlas grew toward 2048 px tall, so it packs 2048 wide
+(`new Atlas(2048)` in `knights.mjs`, about 2048 x 1020).
+
+- Hollow Champion: a duellist in black steel, a low helm with one swept fin, a torn wine cloak, an estoc; the
+  oath-light at the joints. The lunge is a flèche (push off, air, land, the rear foot stepping up). Cut down the
+  first time he comes apart into a heap of plate; the light in the fallen helm's slit pulses while the heap can be
+  struck (death f6-f9, the runtime's box `[x-20, y-26, 40, 26]`), goes out on f10 (where `die()` jumps when it is
+  struck) and lights again as reform draws the pieces back up on threads of light.
+- Executioner Knight: the broadest of the line, a hood of oxblood-black wool with the light in its eye holes, a hide
+  jerkin over black mail, near-black breeches, a bearded heading axe as long as he is. The axe head stays on the same
+  pixels in the floor from the bite (chop f3) to the end of the wrench; only the haft and the body move. He kneels
+  to die and the hood caves in on nothing. He opts out of the polish pass's lift (it climbed the hood to raspberry)
+  from his own `extra` hook.
+- Banner Knight: a herald's tabard with sleeve flaps and the bell on the chest, a taller helm with a crown band, a
+  plume spray, a 22 x 26 banner on a crossbar. In death the pole comes down forward over him with the banner still
+  on it, a shroud over his back.
+
+What the reviews taught, beyond sets 1 and 2:
+
+- Two thin strokes off a helm read as ears or antennae at 1x; a crest or wing is one shape, low, lit on its edge.
+- A light next to the helm on a hunched pauldron reads as a second face.
+- A lunge that travels must leave the floor or step: a planted foot carried 26 px by root motion skates.
+- A long telegraph frame must be a different pose from idle (chamber the weapon), or the warning cannot be seen.
+- A weapon stuck in the floor keeps its pixels while the body hauls on it.
+- A strikeable heap needs a visible signal (the light) and must lie inside its box.
+- Livery and stance make a knight distinct as much as the helm: the first Banner Knight read as the Axe Knight's coat
+  in the Lancer's stance.
+- The polish pass lifts the top tone of every ramp; a kind with a deliberately dark material opts out.
+
+Reviews: three rounds. Round 1 both critics asked for revisions on all three. Round 2 the animation critic approved
+all three and the art critic the Hollow Champion and the Banner Knight; the Executioner's hood was darker than the night
+sky behind it and his breeches vanished into the wainscot. Round 3 the art critic approved him with a lit hood crown,
+a mantle edge and a leather front to the near leg. Changed after the last review and checked by eye only: the Banner
+Knight's bell hangs upright in the cloth under the level pole.
+
+Known open items: the Hollow Champion's cape snaps from lunge f6 to idle, reform f7 to f8 moves a sabaton 1 px, and
+his folded cloak and fallen estoc reach a few px past the heap's strike box. The Executioner is dark at 1x by design:
+the back of the hood has the night sky's value and reads by its lit crown, and his legs rest on the near leg's 2 px
+front plane (widen it to 3 if a room's base is darker); the raised sleeve crosses the hood in chop f2. The Banner
+Knight's jab stamps its front foot 7 px from f1 to f2 and drags the rear toe 4 px on the recovery; the rally's spark
+(a contract point) lands on the helm, not the finial. Live review was by frozen frames in real rooms and a short fight
+in the cloister, desktop and phone size.
+
+```sh
+node tools/check_enemy_art.mjs efb4a68 hollowchamp executioner bannerknight
+```
+
+The check covers 20 clips, 141 timeline entries and 507 unchanged frame keys. Next set: Bell Warden, Squire, Hammer
+Knight (painted in parallel, waiting in their worktrees).

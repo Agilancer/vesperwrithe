@@ -13,6 +13,9 @@ import { kind as greatknight } from './_greatknight.mjs';
 import { kind as lancer } from './_lancer.mjs';
 import { kind as flailknight } from './_flailknight.mjs';
 import { kind as arbalest } from './_arbalest.mjs';
+import { kind as bannerknight } from './_bannerknight.mjs';
+import { kind as hollowchamp } from './_hollowchamp.mjs';
+import { kind as executioner } from './_executioner.mjs';
 
 const O = FG.oath, GD = ENV.gold, LE = HERO.leather, WD = ENV.wood;
 const mt = (M, v) => M[clamp(Math.floor(clamp(v) * (M.length - 0.6)), 0, M.length - 1)];
@@ -73,20 +76,6 @@ function knight(cfg) {
 // specular stripe from the one light, the visor slit black, the oath-light one glint in it.
 const eye = (x, y, ex, ey) => Math.abs(x - ex) < 0.9 && Math.abs(y - ey) < 0.6;
 const HELM = {
-  // the champion's winged helm: black steel, two swept wings, the oath-light streaming out of the slit
-  winged: (M) => (x, y, S) => {
-    if (inPoly(x, y, [[4.8, -7.2], [11, -8.6], [12, -7.6], [5.2, -5.8]])) return y < -7.6 ? O[4] : x > 9 ? O[1] : O[3];
-    if (inPoly(x, y, [[-3, -10], [-10.6, -17.6], [-9, -13.4], [-11, -12.8], [-6.8, -9.4], [-8.4, -8], [-3.4, -7.4]])) return tone(M, 0.3 + (y + 18) * 0.05 + ((Math.floor(x - y * 0.6) % 3) === 0 ? -0.15 : 0.1));
-    if (inE(x, y, 0.4, -6.4, 5.2, 6.4)) { if (y > -7.6 && y < -6 && x > 0.8) return O[2]; return S(M, x, y, 0.4, -7, 5.2, 6.4, 0.02, true); }
-    return 0;
-  },
-  // the headsman's hood: black wool to the shoulders, two eye holes and the oath-light in them
-  hood: (Hd) => (x, y, S) => {
-    if (inE(x, y, 3.4, -6.4, 0.9, 0.7)) return O[3];
-    if (inE(x, y, 2.8, -6.4, 1.6, 1.2)) return VOID;
-    if (inPoly(x, y, [[-4, -13], [3.4, -12.6], [5.6, -8], [5.4, -1.8], [6.6, 1.4], [-6.8, 1.8], [-5.8, -6]])) { const f = ((x * 0.9 - y * 0.3) % 3.2 + 3.2) % 3.2; return f < 0.8 && y > -9 ? Hd[0] : S(Hd, x, y, 0, -6, 6, 7, 0.05); }
-    return 0;
-  },
   // the bell helm: cast like the castle's own bell, lip flared, a cross slit where the clapper would hang
   bell: (M) => (x, y, S) => {
     if (eye(x, y, 3.6, -6.8)) return O[4];
@@ -128,15 +117,6 @@ const HELM = {
     return 0;
   },
 };
-// the circlet for the banner knight: a round close helm with a gilt crown band
-HELM.coronet = (M, P) => (x, y, S) => {
-  if (eye(x, y, 3.6, -6.2)) return O[4];
-  if (inPoly(x, y, [[-4, -11.6], [-3.6, -15], [-2.4, -12.6], [-0.6, -15.4], [0.8, -12.6], [2.6, -15], [3.6, -11.6]]) && y > -15.6) return GD[y < -13 ? 4 : 3];
-  if (inPoly(x, y, [[-4.4, -12], [-7.6, -15.6], [-8.6, -14], [-5.6, -10.6]])) return tone(P, 0.5 + (x + 6) * 0.06);
-  if (inE(x, y, 0.2, -6.4, 5.2, 6)) { if (y > -7 && y < -5.6 && x > 1.2) return VOID; if (y > -11.8 && y < -10.6) return GD[x > 0 ? 3 : 2]; return S(M, x, y, 0.2, -7, 5.2, 6, 0, true); }
-  return 0;
-};
-
 // ------------------------------------------------------------------------------------------------ shields
 // a buckler: a small round shield with a boss
 const buckler = (L, h, M) => { const c = add(h, [2, -1]); L.ellipse(c[0], c[1], 4.6, 5, (x, y, a, b) => (a * a + b * b > 0.62 ? M[a - b > 0 ? 4 : 2] : M[clamp(3 + Math.round(a - b), 1, 5)])); L.rect(R(c[0]) - 1, R(c[1]) - 1, 2, 2, M[5]); };
@@ -145,22 +125,6 @@ const buckler = (L, h, M) => { const c = add(h, [2, -1]); L.ellipse(c[0], c[1], 
 // h, u, n in pixel space (u along the weapon to its business end, n the edge side: forward when it is raised)
 const S = FG.steel, BK = FG.black;
 const W = {
-  estoc(F, h, u, n) { F.part((L) => sword(L, h, u, n, { len: 32, w: 2.4, guard: 5.5, grip: 4, R: BK.slice(1), guardR: FG.oath, tip: 7 })); },
-  headaxe(F, h, u, n) { F.part((L) => { haft(L, h, u, 14, 30, 2.8, WD, { i: 3, cap: BK[3] }); axeHead(L, add(h, u, 29), u, n, { size: 1.55, beard: true, R: BK }); }); },
-  banner(F, h, u, n, p) {
-    F.part((L) => {
-      haft(L, h, u, 14, 40, 2.2, WD, { i: 4 }); const top = add(h, u, 40);
-      ribbon(L, [top, add(top, u, 5)], [3, 0.6], (s) => GD[s > 0 ? 4 : 3], { flat: true });
-      const ph = p.flag || 0, Wf = 17, Hf = 15, o = add(top, u, -3);
-      for (let fx = 0; fx <= Wf; fx += 0.5) for (let fy = 0; fy <= Hf; fy += 0.5) {
-        if (fy > Hf - 4 && Math.abs(fx - Wf * 0.5) < (fy - (Hf - 4)) * 1.6) continue;           // the swallowtail
-        const wv = Math.sin(fx * 0.42 - ph * 1.57) * 1.6 * (fx / Wf), q = [o[0] - fx, o[1] + fy + wv], sl = Math.cos(fx * 0.42 - ph * 1.57);
-        const bell = Math.abs(fx - 8) < 2.6 - Math.max(0, 6 - fy) * 0.25 && fy > 3.6 && fy < 9.4 || (Math.abs(fx - 8) < 3.4 && fy > 8.6 && fy < 9.8);
-        L.px(R(q[0]), R(q[1]), fy > Hf - 1.2 - (fy > Hf - 4 ? 3 : 0) && fx < 1 ? GD[3] : bell ? GD[sl > 0 ? 4 : 3] : FG.wine[clamp(2 + Math.round(sl * 1.2), 1, 4)]);
-      }
-      for (let fx = 0; fx <= Wf; fx += 1) { const q = [o[0] - fx, o[1] + Hf + Math.sin(fx * 0.42 - ph * 1.57) * 1.6 * (fx / Wf)]; if (Math.abs(fx - Wf * 0.5) > 6.4) L.px(R(q[0]), R(q[1]), GD[3]); }
-    });
-  },
   bellmaul(F, h, u, n) {
     F.part((L) => {
       haft(L, h, u, 6, 22, 2.4, WD, { i: 3 }); const c = add(h, u, 23), B2 = ENV.bronze;
@@ -182,7 +146,7 @@ const W = {
   },
   javelin(F, h, u, n) { F.part((L) => { haft(L, h, u, 10, 17, 1.6, WD, { i: 4 }); const t = add(h, u, 17); L.poly([add(t, n, 1.6), add(t, u, 6), add(t, n, -1.6), add(t, u, -1)], (x, y) => S[(x + y) % 3 ? 5 : 3]); }); },
 };
-const REACH = { taxe: 15, halberd: 38, greatsword: 38, estoc: 34, headaxe: 36, banner: 44, bellmaul: 26, shortsword: 14, warhammer: 34, javelin: 22 };
+const REACH = { taxe: 15, halberd: 38, greatsword: 38, bellmaul: 26, shortsword: 14, warhammer: 34, javelin: 22 };
 
 // ------------------------------------------------------------------------------------------------ poses shared by the garrison
 const STAND = { hip: [0, 28], lean: 3, curl: 2, an: [14, 34], af: [-6, 30], fn: [4, 0, 0], ff: [-4, 0, 0], w: 120 };
@@ -260,82 +224,17 @@ KINDS.flailknight = flailknight();
 // with the goat's-foot lever; painted on the plate rig (tools/art/foes/_arbalest.mjs)
 KINDS.crossbowman = arbalest();
 
-// ---- the Hollow Champion: black steel winged helm, a torn wine cloak, an estoc; the oath-light pours from every joint.
-// He duels: steps back out of reach, then lunges the length of a room; leaps on a man above him; and the first time
-// he falls, the plates drag themselves back together
-const cloak = (L, g, T, p) => { const a = g.at(17, -4), sw = p.sway || 0, n = 6, pts = [a]; let q = a; for (let i = 0; i < n; i++) { q = add(q, dir(-(8 + i * (3 + sw * 1.6) + sw * 4)), 5.4); pts.push([q[0], Math.min(q[1], -1)]); } ribbon(L, pts.map(T), [6, 9, 11, 12, 13, 13, 12], (s, u, x, y) => { if (u > 26 && hash(x >> 1, 13) * 8 > 34 - u) return 0; if (hash(x >> 2, y >> 2, 4) > 0.86 && u > 10) return 0; return s < -0.45 ? FG.wine[0] : FG.wine[clamp(1 + Math.round(Math.sin(u * 0.35 + s * 3 + sw) * 0.9 + 0.5), 0, 3)]; }, { flat: true }); };
-def('hollowchamp', { M: BK, L: FG.wine, tabard: null, glow: true, helm: HELM.winged(BK), pauldron: 'tall', wN: 'estoc', cape: cloak }, (lk) => {
-  const base = { ...STAND, hip: [0, 27], lean: 6, an: [40, 40], w: 104, af: [-30, 60], fn: [7, 0, 0], ff: [-7, 0, 0] };
-  const wk = walk({ ...base, lean: 8 }, { n: 8, stride: 18, lift: 3, bob: 0.8, dur: 6, fx: (ph) => ({ w: 104 + syc(ph) * 4, sway: syc(ph) * 2 + 1 }) });
-  const back = { loop: false, frames: [f(4, { ...base, hip: [-2, 25], lean: 2, fn: [6, 0, 0], ff: [-8, 0, 20], sway: 2 }), f(6, { ...base, hip: [-4, 32], lean: -4, fn: [4, 6, 20], ff: [-6, 4, 20], sway: 5, air: 1 }, { adv: -6 }), f(6, { ...base, hip: [-4, 31], lean: -2, fn: [3, 4, 10], ff: [-7, 2, 20], sway: 4, air: 1 }, { adv: -6 }), f(6, { ...base, hip: [-1, 24], lean: 10, fn: [7, 0, 0], ff: [-8, 0, 0], sway: -1 }, { adv: -2, ev: 'land' })] };
-  // the lunge: sinks back over the far leg, the point drawn back by the ear, then the whole length of him behind it
-  const lunge = { loop: false, frames: [
-    f(6, { ...base, hip: [-3, 25], lean: -2, an: [100, 90], w: 96, af: [-60, 40], fn: [7, 0, 0], ff: [-9, 0, 20], sway: 2 }),
-    f(14, { ...base, hip: [-5, 23], lean: -6, curl: -4, an: [110, 110], w: 94, af: [-80, 20], fn: [7, 0, 0], ff: [-11, 0, 20], ht: -6, sway: 3 }),
-    f(3, { ...base, hip: [6, 23], lean: 24, curl: 4, an: [86, 4], w: 90, af: [-110, 0], fn: [18, 0, 0], ff: [-8, 0, 30], sway: -4 }, { adv: 14, hit: true, sm: 5 }),
-    f(3, { ...base, hip: [10, 21], lean: 30, curl: 4, an: [88, 0], w: 90, af: [-120, 0], fn: [20, 0, 0], ff: [-10, 0, 40], sway: -5 }, { adv: 12, hit: true, sm: 4 }),
-    f(10, { ...base, hip: [10, 21], lean: 30, curl: 4, an: [88, 0], w: 90, af: [-120, 0], fn: [20, 0, 0], ff: [-10, 0, 40], sway: -3 }, { hit: true }),
-    f(10, { ...base, hip: [4, 24], lean: 14, an: [60, 30], w: 96, af: [-40, 50], fn: [12, 0, 0], ff: [-6, 0, 0], sway: -1 }, { adv: 4 }),
-    f(8, { ...base }),
-  ] };
-  // the leap: a crouch, up, the estoc brought over in the air, and down
-  const leap = { loop: false, frames: [
-    f(8, { ...base, hip: [-1, 20], lean: 16, curl: 8, an: [150, 40], w: 200, fn: [8, 0, 0], ff: [-8, 0, 0], sway: 2 }),
-    f(5, { ...base, hip: [0, 34], lean: 2, an: [176, 20], w: 220, fn: [6, 2, 20], ff: [-6, 6, 30], sway: 4, air: 1 }, { ev: 'jump' }),
-    f(30, { ...base, hip: [0, 32], lean: -6, curl: -6, an: [178, 30], w: 236, fn: [7, 10, 10], ff: [-4, 6, 30], sway: 5, ht: -8, air: 1 }, { ev: 'air' }),
-    f(3, { ...base, hip: [2, 32], lean: 16, an: [120, -10], w: 130, fn: [8, 8, 0], ff: [-6, 4, 20], sway: -3, air: 1 }, { sm: 6, hit: true }),
-    f(30, { ...base, hip: [3, 30], lean: 24, curl: 6, an: [70, -6], w: 60, fn: [9, 6, 0], ff: [-6, 4, 20], sway: -4, air: 1 }, { hit: true, ev: 'fall' }),
-    f(12, { ...base, hip: [3, 18], lean: 26, curl: 10, an: [60, 0], w: 50, fn: [10, 0, 0], ff: [-8, 0, 0, 1], sway: -2 }, { ev: 'land' }),
-    f(8, base),
-  ] };
-  const death = collapse({ ...base, an: [40, 30] }, { heap: { w: 94, sway: 0 } });
-  const reform = { loop: false, frames: [...death.frames.slice(3, 11).reverse().map((fr) => ({ ...fr, dur: Math.max(4, Math.round(fr.dur * 0.6)), ev: undefined })), f(10, { ...base, ht: -10, sway: 3 }), f(6, base)] };
-  reform.frames[0] = { ...reform.frames[0], dur: 20 };
-  return { idle: idleOf(base, { d: 12 }), walk: wk, back, lunge, leap, hurt: hurt(base), death, reform };
-});
+// ---- the Hollow Champion: a duellist in black steel with an estoc, who comes apart and pulls himself together again;
+// painted on the plate rig (tools/art/foes/_hollowchamp.mjs)
+KINDS.hollowchamp = hollowchamp();
 
-// ---- the Headsman: a black hood with the oath-light in its eye holes, leather over black mail, the great bearded axe.
-// One chop, from high over his head, so hard it bites into the floor and he must wrench it free
-const leather = (B, M) => (t, s, v) => { if (t < 2) return FG.hide[1]; const belt = B.T * 0.62; if (t > belt && t < belt + 2.4) return s > 0.3 && s < 0.6 ? GD[3] : LE[s < -0.3 ? 1 : 3]; if (Math.abs(s - 0.05 - t * 0.02) < 0.14 && t < belt) return LE[2]; if (t > belt + 2.4) return tone(BK, v * 0.8 + 0.05); return tone(FG.hide, v * 0.85 + 0.1); };
-def('executioner', { M: BK, helm: HELM.hood(FG.black), tabard: null, pauldron: 'none', wN: 'headaxe', B: { tw: [12.4, 11.6, 14.4, 14.6] }, torso: leather,
-  arm: (B, M) => ({ upper: metal(BK, { bias: -1 }), fore: flat(FG.hide, 3), upperF: metal(BK, { bias: -2 }), foreF: flat(FG.hide, 2), hand: ['mitt', FG.hide] }),
-  leg: (B, M) => ({ thigh: flat(FG.hide, 2), shin: flat(LE, 3), thighF: flat(FG.hide, 1), shinF: flat(LE, 2), foot: ['boot', LE, LE.slice(0, -1)] }),
-  skirt: (L, g, T, p) => { const a = g.at(3, 1), b = add(a, [-(p.sway || 0) * 0.7, 12]); ribbon(L, [T(a), T(b)], [13, 14.6], (s, u, x) => (u > 10.5 && hash(x >> 1, 3) > 0.5 ? 0 : s < -0.5 ? FG.hide[0] : tone(FG.hide, 0.45 + s * 0.25)), { flat: true }); } }, (lk) => {
-  const base = { ...STAND, hip: [0, 28], an: [150, -60], w: 214, both: 10, lean: 4 };
-  const wk = walk({ ...base, lean: 6 }, { n: 8, stride: 16, lift: 3, bob: 1.2, dur: 8, fx: (ph) => ({ w: 214 + syc(ph) * 3, sway: syc(ph) * 2 }) });
-  const chop = { loop: false, frames: [
-    f(8, { ...base, an: [170, -10], w: 190, both: -12, hip: [-1, 28.5], lean: -2 }),
-    f(20, { ...base, hip: [-3, 28], lean: -12, curl: -8, an: [176, 4], w: 214, both: -12, fn: [6, 0, 0], ff: [-7, 0, 16], ht: -14, sway: 3 }),
-    f(3, { ...base, hip: [2, 26], lean: 12, an: [150, -30], w: 150, both: -12, fn: [9, 0, 0], ff: [-6, 0, 20], sway: -1 }, { sm: 7, hit: true }),
-    f(3, { ...base, hip: [4, 21], lean: 30, curl: 12, an: [80, -10], w: 70, both: -12, fn: [11, 0, 0], ff: [-8, 0, 22], sway: -3, ht: 10 }, { sm: 7, hit: true, ev: 'bite' }),
-  ] };
-  const stuck = { hip: [4, 21], lean: 30, curl: 12, an: [80, -10], w: 70, both: -12, fn: [11, 0, 0], ff: [-8, 0, 22] };
-  const wrench = { loop: false, frames: [
-    f(16, { ...base, ...stuck, ht: 14 }), f(10, { ...base, ...stuck, hip: [0, 23], lean: 6, curl: 2, an: [100, 10], w: 64, ht: -6, sway: 2 }), f(8, { ...base, ...stuck, hip: [-1, 23.5], lean: 0, curl: -2, an: [104, 14], w: 62, ht: -10, sway: 3 }),
-    f(10, { ...base, ...stuck, hip: [0, 23], lean: 6, curl: 2, an: [100, 10], w: 64, ht: -6, sway: 2 }), f(4, { ...base, hip: [-2, 27], lean: -8, an: [150, 0], w: 160, both: -12, fn: [8, 0, 0], ff: [-6, 0, 0], sway: 4 }, { ev: 'free' }), f(12, { ...base, hip: [-1, 27.5] }),
-  ] };
-  return { idle: idleOf(base, { d: 16 }), walk: wk, chop, wrench, hurt: hurt(base), death: collapse({ ...base, both: undefined, an: [50, 20], w: 96 }, { heap: { w: 92 } }) };
-});
+// ---- the Headsman: a hood of oxblood-black wool, a hide jerkin over black mail, the great bearded heading axe; painted on
+// the plate rig (tools/art/foes/_executioner.mjs)
+KINDS.executioner = executioner();
 
-// ---- Banner Knight: a gilt circlet on his helm and the castle's bell on his banner; while it flies over the garrison,
-// every knight near him strikes harder. Raises it to rally them; jabs with its finial
-def('bannerknight', { M: S, L: FG.wine, tabard: 'full', device: true, helm: HELM.coronet(S, FG.plume), pauldron: 'round', wN: 'banner', wF: null }, (lk) => {
-  const base = { ...STAND, an: [10, 70], w: 184, lean: 2, flag: 0 };
-  const wk = walk({ ...base, lean: 4 }, { n: 8, stride: 16, lift: 4, bob: 1, dur: 7, fx: (ph) => ({ w: 184 - syc(ph) * 3, flag: ph * 4, sway: syc(ph) * 2 }) });
-  const idle = { loop: true, frames: [0, 1, 2, 3, 4, 5].map((i) => f(9, { ...base, hip: [0, 28 - (i % 3 === 1 ? 0.4 : 0)], flag: i * (4 / 6), sway: i % 2 ? 1 : 0 })) };
-  const rally = { loop: false, frames: [
-    f(8, { ...base, an: [90, 40], w: 176, flag: 1 }), f(6, { ...base, hip: [0, 29], lean: -6, curl: -4, an: [164, -10], w: 180, flag: 2, ht: -10 }),
-    ...[3, 4, 5, 6, 7, 8].map((i) => f(6, { ...base, hip: [0, 29], lean: -6, curl: -4, an: [166 + (i % 2) * 6, -8], w: 180 + (i % 2 ? 14 : -14), flag: i, ht: -12 }, i === 4 ? { ev: 'rally' } : {})),
-    f(10, { ...base, flag: 9 }),
-  ] };
-  const jab = { loop: false, frames: [
-    f(8, { ...base, an: [30, 80], w: 110, hip: [-2, 27], flag: 1 }), f(8, { ...base, an: [0, 100], w: 104, hip: [-4, 26], lean: -4, ff: [-7, 0, 16], flag: 2 }),
-    f(3, { ...base, hip: [3, 26], lean: 14, an: [80, 0], w: 94, fn: [10, 0, 0], ff: [-5, 0, 20], flag: 3 }, { adv: 3, hit: true, sm: 4 }),
-    f(10, { ...base, hip: [3, 26], lean: 14, an: [84, 0], w: 94, fn: [10, 0, 0], ff: [-5, 0, 20], flag: 4 }, { hit: true }),
-    f(10, { ...base, flag: 5 }),
-  ] };
-  return { idle, walk: wk, rally, jab, hurt: hurt(base), death: collapse({ ...base, an: [30, 30], w: 120 }, { heap: { w: 96 } }) };
-});
+// ---- the Banner Knight: a herald's wine tabard, a circlet helm, the standard taller than he is; rallies the line and
+// jabs with the spike; painted on the plate rig (tools/art/foes/_bannerknight.mjs)
+KINDS.bannerknight = bannerknight();
 
 // ---- Bell Warden: armour cast in bell-bronze, a helm like the castle's bell, a maul whose head is a little bell.
 // Strikes the floor with it and the toll goes out along the ground in rings
@@ -415,7 +314,7 @@ const quake = frames(6, (L, c, i) => { const h = [3, 7, 10, 8, 5, 2][i]; for (le
 const toll = frames(5, (L, c, i) => { const r = 6 + i * 7; for (let a = 0; a < 360; a += 2) { const rr = (a * Math.PI) / 180, x = c[0] + Math.cos(rr) * r, y = c[1] + Math.sin(rr) * r * 0.62; if (y > c[1] + 2) continue; if (i > 2 && hash(a >> 3, i) < (i - 2) * 0.3) continue; L.rect(R(x), R(y), 2, 1, i < 2 ? ENV.bronze[6] : ENV.bronze[5]); } }, 80, { oy: 60, outline: true });
 
 export function bake() {
-  const r = bakeFamily('kn', KINDS, new Atlas(1024), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
+  const r = bakeFamily('kn', KINDS, new Atlas(2048), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
   r.meta.kinds.shieldknight._polish = { lift: 0, glint: false, spread: false };   // his clusters are placed by hand: only the speck clean-up
   return r;
 }
