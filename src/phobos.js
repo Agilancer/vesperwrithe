@@ -13,9 +13,9 @@
 // a seal or a lever that opens the next; the Castle Gate answers when seven of the eleven lords are dead. Secrets
 // behind the castle's relics pay off on the way back. tools/check_phobos.mjs walks it all.
 import { Room, ROOMS, TILE, T } from './rooms.js';
-import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, CW, CH, FL, DX, DY, OPP } from './castle.js';
+import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
-import { DESIGNED } from './areas/index.js';
+import { DESIGNED, PLANS } from './areas/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 
 export const LAND = 'City State of Phobos';
@@ -269,6 +269,7 @@ function layout() {
     }
     for (const r of A.rooms) if (r.kind === 'room' && R() < 0.22) r.chest = R() < 0.3 ? 'arms' : 'gold';
   }
+  for (const D of DISTRICTS) if (PLANS[D.id]) PLANS[D.id]({ relink, join });   // a designed district's own changes to the plan: door heights, hatch columns, loops
   // the Vesper Road's west end walks into the Castle Gate (an open way off the road's edge, not a painted door)
   const cg = AREA.approach.castlegate, road = ROOMS.road;
   if (road && !road.doors.some((d) => d.to === cg.id)) road.door(0, 12, 1, 4, cg.id, CW - 3, FL);

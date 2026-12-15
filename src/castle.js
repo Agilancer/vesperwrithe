@@ -142,6 +142,16 @@ export function link(a, ax, ay, b, bx, by, o = {}) {
   a.links.push({ dir, i: ax - a.mapX, j: ay - a.mapY, to: b.id, ti: bx - b.mapX, tj: by - b.mapY, f: o.fa ?? FL, tf: o.fb ?? FL, hx: o.hx ?? HX, gate: o.gateA });
   b.links.push({ dir: OPP[dir], i: bx - b.mapX, j: by - b.mapY, to: a.id, ti: ax - a.mapX, tj: ay - a.mapY, f: o.fb ?? FL, tf: o.fa ?? FL, hx: o.hx ?? HX, gate: o.gateB });
 }
+// A hand's change to the plan, made by a designed area once the plan has grown (its `plan` in src/areas/): the way
+// between rooms a and b gets its own floor row on each side (fa in a, fb in b: a door may stand at any height) or its
+// hatch its own column (hx); `n` picks one of several ways between the same two rooms.
+export function relink(a, b, o = {}) {
+  const A = ROOMS[a], B = ROOMS[b], la = A.links.filter((l) => l.to === b)[o.n || 0], lb = la && B.links.find((l) => l.to === a && l.i === la.ti && l.j === la.tj && l.dir === OPP[la.dir]);
+  if (!la || !lb) throw new Error(`no way between ${a} and ${b}`);
+  if (o.fa != null) { la.f = o.fa; lb.tf = o.fa; } if (o.fb != null) { lb.f = o.fb; la.tf = o.fb; } if (o.hx != null) { la.hx = o.hx; lb.hx = o.hx; }
+}
+// a new way between two rooms that touch on the map (a loop, a short cut): cells are map cells, as for link()
+export function join(a, ax, ay, b, bx, by, o) { if (ROOMS[a].links.some((l) => l.to === b && l.i === ax - ROOMS[a].mapX && l.j === ay - ROOMS[a].mapY)) return; link(ROOMS[a], ax, ay, ROOMS[b], bx, by, o); }
 // a cell of room r that may take a new link in direction dir
 export function canLink(r, i, j, dir) {
   if (r.fixed || hasLink(r, i, j, dir)) return false;
