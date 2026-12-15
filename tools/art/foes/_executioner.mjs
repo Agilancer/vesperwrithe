@@ -1,40 +1,43 @@
 // The Executioner Knight (kind `executioner`, atlas foe_knights) on the plate rig (tools/art/foes/_plate.mjs). The
-// headsman: the broadest of the garrison, heavy in the shoulder and thick at the waist. A hood of oxblood-black wool
-// over the whole head, two holes cut for the oath-light, its point fallen back and a short cape over the shoulders; a
-// jerkin of buff hide belted broad with iron over a shirt of black mail that shows at the arms and below the hem;
-// leather bracers and heavy boots. He carries the heading axe on his shoulder: a dark haft as long as he is tall and a
-// broad crescent head with a long beard and a burnished edge. One chop from high over his head, so hard it bites into
-// the floor, and a long wrench to free it. Timing, boxes and events are the old clips' to the tick (src/foes/knights.js).
-import { plateRig, fanOf, drawFan, FG, ENV, GD, WD, O, VOID, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, px, on, blend, snapU, litSide, unit, dot2 } from './_plate.mjs';
+// headsman: the broadest of the garrison, heavy in the shoulder and thick at the waist. A hood of wine-black wool
+// over the whole head, its face a flat plane with two holes cut for the oath-light, a short cape flaring over the
+// shoulders; a jerkin of buff hide belted broad with iron over a shirt of black mail that shows at the arms and below
+// the hem; near-black breeches, gloves and boots. He rests the heading axe's head on the floor before him: a dark
+// haft as long as he is tall and a broad crescent head with a long beard and a burnished edge. One chop from high
+// over his head, so hard it bites into the floor, and a long wrench to free it. Timing, boxes and events are the
+// old clips' to the tick (src/foes/knights.js).
+import { plateRig, fanOf, drawFan, FG, ENV, GD, WD, O, SM, L2, VOID, bayer, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, px, on, blend, snapU, litSide, unit, dot2 } from './_plate.mjs';
 
-const BK = FG.black, HD = FG.hide, WN = FG.wine, ST = FG.steel, AP = FG.apron;
-// boot and bracer leather: the apron's black-brown, darker and colder than the jerkin's hide
-const BOOT = [AP[0], AP[1], AP[1], AP[2], AP[3], AP[3], AP[4]];
+const BK = FG.black, HD = FG.hide, WN = FG.wine, ST = FG.steel, AP = FG.apron, SN = ENV.stone;
+// breeches, bracers, gloves and boots: near-black leather (the apron's darkest browns over the steel's blacks), lit
+// tan only along the edge the light finds (the shins, the boot fronts, the bracers' tops, the knuckles). rim 5: the lit
+// edge is AP[3], the glint AP[4]; the far limbs a step darker
+const LEA = [BK[0], BK[1], AP[0], AP[1], AP[2], AP[3], AP[4]];
 
-// ---- the hood: k the dark round the eye holes, e E c the oath-light, m n o p the oxblood wool (shadow, body, lit,
-// the rim the light catches); its point falls back over the cape
-const HOOD = { at: [8, 15], mt: [2, 3], shear: 0.16, pal: { m: WN[0], n: WN[1], o: WN[2], p: WN[3] }, g: [
-  '.....mmnnnoo.....',
-  '...mmnnnnnnooo...',
-  '..mnnnnnnnnnnoop.',
-  '.mnnnnnnnnnnnnoop',
-  '.mmnnnnnnnnnnnnoo',
-  '..mnnnnnnnnnnnnoo',
-  '..mnnnnnnnnnnnnno',
-  '..mnnnnnnnnkkkknk',
-  '..mnnnnnnnnkeEkkE',
-  '..mmnnnnnnnnkcknc',
-  '..mmnnnnnnnnnnnno',
-  '...mmnnnnnnnnnnno',
-  '...mmmnnnnnnnnnn.',
-  '....mmmnnnnnnnnn.',
-  '.....mmmnnnnnnn..',
-  '......mmmnnnn....'] };
-// heavy boots: a thick dark sole, a round toe
+// ---- the hood: one wine-black mass (n) over the whole head; its face a flat plane the light falls on (o), the two
+// holes cut into it (k the dark round them, e E c the oath-light); the only bright wool a small knot at the crown (p)
+const HOOD = { at: [7, 15], shear: 0.16, pal: { m: BK[0], n: WN[0], o: WN[1], p: WN[2] }, g: [
+  '.....nnnnnn.....',
+  '...nnnnnnppnn...',
+  '..nnnnnnnnnpoo..',
+  '.nnnnnnnnnnnooo.',
+  '.nnnnnnnnnnnoooo',
+  'nnnnnnnnnnnnoooo',
+  'nnnnnnnnnnnnoooo',
+  'nnnnnnnnnnnkkkok',
+  'nnnnnnnnnnnkeEoE',
+  'nnnnnnnnnnnkckoc',
+  'nnnnnnnnnnnnoooo',
+  'nnnnnnnnnnnnoooo',
+  '.nnnnnnnnnnnooo.',
+  '.nnnnnnnnnnnoo..',
+  '..nnnnnnnnnnn...',
+  '...nnnnnnnnn....'] };
+// heavy boots, dark, a thick sole, lit along the shaft's front and over the toe
 const BOOTS = {
-  flat: { at: [2, 1], g: ['.3443.....', '.2444453..', '.23444554.', '.011111110'] },
-  tip: { at: [2, 1], g: ['.343.....', '.24453...', '.234454..', '.1234455.', '..012344.', '....0111.'] },
-  heel: { at: [2, 1], g: ['.343...45', '.2444345.', '.234445..', '.01111...'] },
+  flat: { at: [2, 1], g: ['.2335.....', '.2333556..', '.23333556.', '.011111110'] },
+  tip: { at: [2, 1], g: ['.235.....', '.2335....', '.23335...', '.123356..', '..012356.', '....0111.'] },
+  heel: { at: [2, 1], g: ['.235...56', '.2333356.', '.233335..', '.01111...'] },
 };
 
 // ---- the heading axe, in its own space from the near fist: a along the haft (+ toward the head), b across it (+ the
@@ -50,14 +53,16 @@ function axe(L, h, u, p = {}) {
   const n = p.lying && !p.upright ? [u[1], -u[0]] : perp(u), lit = litSide(n), dm = p.far ? 1 : 0;
   const W = (i) => WD[clamp(i - dm, 0, 5)], S = (i) => ST[clamp(i - dm, 0, 6)], K = (i) => BK[clamp(i - dm, 0, 6)];
   if (p.lying && p.flatAxe) return flatAxe(L, h, u, W, S, K);
-  // the haft: two pixels, the lit side and the dark one; the iron shoe at the butt; the langets under the head
-  bar(L, h, u, -BUTT, HEAD + TOPA, 0.95, (t, s) => {
+  // the haft: two pixels, the lit side and the dark one; the iron shoe at the butt; the langets under the head. A head
+  // bitten into the floor keeps its own angle (headW) while he levers the haft about it, so it stays on its pixels
+  const stuck = p.headW !== undefined;
+  bar(L, h, u, -BUTT, stuck ? HEAD - 2.5 : HEAD + TOPA, 0.95, (t, s) => {
     if (t < -BUTT + 2) return K(s > 0 ? 4 : 2);
     if (t > HEAD - 9 && t < HEAD + TOPA - 0.5) return K(s > 0 ? 4 : 2);
     return s > 0 ? W(3) : W(1);
   });
-  const c = add(h, u, HEAD);
-  local(L, c, u, n, 22, (a, b0) => {
+  const c = add(h, u, HEAD), uh = stuck ? snapU(dir(p.headW)) : u, nh = stuck ? perp(uh) : n;
+  local(L, c, uh, nh, 22, (a, b0) => {
     const b = b0 * (p.lying ? 1 : 1);
     if (b < -3.4 || b > 13) return 0;
     if (b < -1.4) return Math.abs(a) < 1.8 ? K(b < -2.6 ? 2 : 3) : 0;              // the poll behind the eye
@@ -68,12 +73,30 @@ function axe(L, h, u, p = {}) {
     if (de < 1) return S(6);                                                       // the burnished edge
     if (de < 2.2) return S(5);
     if ((Math.abs(a - 0.8) < 0.7 || Math.abs(a + 1.4) < 0.7) && b > 2.4 && b < 3.4) return Math.abs(a - 0.8) < 0.7 ? S(5) : S(1);   // two rivets
-    const up = a * lit;                                                            // the flat: lit toward the light
+    const up = a * (stuck ? litSide(nh) : lit);                                     // the flat: lit toward the light
     if (b < 3) return S(2);
     if (tp - a < 1) return lit > 0 ? S(4) : S(2);
     if (a - bt < 1) return lit > 0 ? S(2) : S(4);
     return S(up > 1.5 ? 4 : up < -4 ? 2 : 3);
   });
+}
+
+// his near fist, a heavy glove closed round the haft (4 x 4, the haft passing through it): knuckles lit on top and
+// toward the front, the heel of the hand in shadow
+const FIST = ['.456', '3455', '2344', '.233'];
+// face down, his boots stand on their toes at the end of him, heels up, the thick soles turned to you
+const SOLE = ['.44345.', '42233455', '442334.', '422335.', '44234..', '4223...', '.11....'];
+let FISTIM, SOLEIM;
+function soles(L, T, g) {
+  SOLEIM ||= RIG.G(SOLE);
+  for (const lg of [g.legF, g.legN]) { const q = T(lg.ankle); L.blit(SOLEIM, Math.round(q[0] - 4), Math.round(q[1] - 4)); }
+}
+function fist(L, h) { FISTIM ||= RIG.G(FIST); L.blit(FISTIM, Math.round(h[0] - 2), Math.round(h[1] - 2)); }
+// the mail sleeve carried on down the forearm to the glove: rows of links across it, lit along its upper edge
+function sleeve(L, T, a, short) {
+  const el = T(a.el), hd = T(a.hand), wr = add(hd, unit(el, hd), -short), u = unit(el, wr), n0 = perp(u), fr = dot2(n0, L2) >= 0 ? n0 : [-n0[0], -n0[1]], w0 = 4.4 * WIDE * 1.04, w1 = 3.9 * WIDE * 1.04;
+  RIG.piece(L, el, wr, fr, (t) => [lerp(w0, w1, t) / 2, -lerp(w0, w1, t) / 2], { ramp: BK, a0: -0.4, a1: 0.4,
+    extra: (aa, b, t, dl, dd) => (Math.floor(aa / 1.5) % 2 ? (dd < 1 ? 1 : 2) : dl < 1.2 ? 5 : dl < 2.2 ? 4 : dd < 1 ? 1 : 3) });
 }
 
 // the axe lying on its flat on the floor, seen edge on: the haft, the eye standing up round it, the blade a thin bar of
@@ -89,6 +112,28 @@ function flatAxe(L, h, u, W, S, K) {
   });
 }
 
+// the axe torn out of the floor: no blow, so no fan. Three hair-thin lines across the width of the head, following
+// the path it took from where it bit (a) to where it is (b), turning about the fist (c): each starts broken and
+// thickens to solid toward the head, the inner ones later. And chips of the floor thrown up where it came out
+function drawTrail(L, tr, T) {
+  const c = tr.c, qa = sub(tr.a, c), qb = sub(tr.b, c), ra = len(qa), rb = len(qb), a0 = Math.atan2(qa[1], qa[0]);
+  let a1 = Math.atan2(qb[1], qb[0]); while (a1 > a0) a1 -= Math.PI * 2;
+  for (const [off, t0, col] of [[3, 0.12, 3], [-3, 0.26, 2], [-9, 0.44, 1]]) {
+    const n = Math.ceil(Math.abs(a1 - a0) * (rb + off) * 1.6);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n; if (t < t0 || t > 0.9) continue;
+      const r = lerp(ra, rb, t) + off, an = lerp(a0, a1, t), q = T(add(c, [Math.cos(an) * r, Math.sin(an) * r]));
+      const x = Math.floor(q[0]), y = Math.floor(q[1]), k = (t - t0) / (0.9 - t0);
+      if (k < 0.5 && Math.floor(i / 2.5) % (k < 0.25 ? 3 : 2) !== 0) continue;                // the broken start: dashes
+      L.px(x, y, SM[k > 0.55 ? col : Math.max(1, col - 1)]);
+    }
+  }
+  for (const [dx, h, v] of [[-4, 7, 0], [2, 11, 1], [6, 5, 0]]) {                  // chips of the floor
+    const q = T([tr.a[0] + dx, tr.a[1] - h - 3.5]), x = Math.round(q[0]), y = Math.round(q[1]);
+    L.px(x, y, SN[5]); L.px(x + (v ? 0 : 1), y + (v ? 1 : 0), SN[3]);
+  }
+}
+
 // the torso's own coordinates at a screen pixel (u up the spine, 0 to 18; v forward, in plate widths), as the rig has them
 function torsoUV(g, q, T0, BT, wv) {
   const d0 = sub(q, add(g.hip, T0)); let u = dot2(d0, g.u1), v = dot2(d0, g.f1);
@@ -100,35 +145,35 @@ const frontOf = (u) => (u < 4 ? 4.4 : u < 7.5 ? lerp(4.4, 4.6, (u - 4) / 3.5) : 
 
 const K0 = 1.06, WIDE = 1.16, CHEST = 1.34, BELT = [4.2, 7], HIP = 31.5;
 let RIG;
-// the cape on the hood: a short bell of the same wool over the shoulders, its hem dark, lit along the top and the front
+// the cape on the hood: a short bell of the same wine-black wool, flaring out over the shoulders past the jerkin (he
+// is the broadest of them across the top), lit along the top and the front
 function cape(L, { F, g, p }, near) {
   const BT = RIG.B.T, wv = WIDE * CHEST, T0 = [F.ox, F.oy], sh = add(g.shN, T0);
-  const c0 = add(g.neck, T0), ext = 14;
+  const c0 = add(g.neck, T0), ext = 17;
   for (let y = Math.floor(c0[1] - ext); y <= Math.ceil(c0[1] + ext); y++) for (let x = Math.floor(c0[0] - ext); x <= Math.ceil(c0[0] + ext); x++) {
     const q = [x + 0.5, y + 0.5];
-    if (near && len(sub(q, sh)) > 4.2) continue;
-    const [u, v] = torsoUV(g, q, T0, BT, wv), hem = 13.2 - v * 0.12 + Math.max(0, v - 2) * 0.3;
-    const bk = backOf(Math.min(u, 18)) - (p.prone ? 0.5 : 1.8) + Math.max(0, u - 16.5) * (p.prone ? 1.2 : 0.5), fr = frontOf(Math.min(u, 18)) + 1 - Math.max(0, u - 17) * 0.6;
+    if (near && len(sub(q, sh)) > 3) continue;
+    const [u, v] = torsoUV(g, q, T0, BT, wv), hem = 12.6 - v * 0.1 + Math.max(0, v - 2) * 0.3, fl = p.slack ? 0 : Math.max(0, 17.4 - u);
+    const bk = backOf(Math.min(u, 18)) - (p.prone ? 0.5 : 1.8 + fl * 0.62) + Math.max(0, u - 16.5) * (p.prone ? 1.2 : 0.5), fr = frontOf(Math.min(u, 18)) + 1 + fl * 0.42 - Math.max(0, u - 17) * 0.6;
     if (u < hem || u > 19.2 || v < bk || v > fr) continue;
-    const df = fr - v, db = v - bk;
-    const c = u - hem < 1 ? WN[0] : db < 1 ? WN[0] : df < 1.2 ? WN[2] : u > 16.6 && v > -2 ? WN[2] : v < -2.2 ? WN[0] : WN[1];
-    L.px(x, y, c);
+    const df = (fr - v) * wv, top = u > 16.4 && v > -3;
+    L.px(x, y, df < 1.4 || top ? WN[1] : WN[0]);
   }
 }
 
-function point(L, T, q0, cs) {
-  const sw = clamp(cs, -6, 6), pts = [q0]; let q = q0; const n = 4, ln = 11;
-  for (let i = 0; i < n; i++) { q = add(q, dir(-clamp(64 - i * 16 + sw * (1 + i * 0.6), 2, 176)), ln / n); pts.push(q); }
-  ribbon(L, pts.map(T), [4, 3.4, 2.6, 1.8, 1], (s, u) => (s > 0.5 ? WN[0] : s < -0.4 && u < 6 ? WN[2] : WN[1]));
-}
 const R = RIG = plateRig({
-  M: BOOT, k: K0, B: { T: 20, TH: 14.6, SH: 14.2 }, wide: WIDE, chest: CHEST, armW: 1.04, mail: BK, pauldron: 0, helm: HOOD, sab: BOOTS, neck: 0.4, rim: 4,
-  stand: { hip: [0, HIP], lean: 3, curl: 2, anT: [11.7, 37.3], w: 45, both: -9, fn: [8, 0, 0], ff: [-7, 0, 0] },
+  M: LEA, k: K0, B: { T: 20, TH: 14.6, SH: 14.2 }, wide: WIDE, chest: CHEST, armW: 1.04, mail: BK, pauldron: 0, helm: HOOD, sab: BOOTS, neck: 0.4, rim: 5,
+  stand: { hip: [0, HIP], lean: 3, curl: 2, anT: [11.7, 37.3], w: 45, both: -9, fn: [8, 0, 0], ff: [-7, 0, 0], hn: 'none' },
   wlen: HEAD,
-  springs: { sk: ['hip', 0.08, 0.2, 1.4, 0.6], cs: ['neck', 0.1, 0.24, 1.0, 0.5] },
+  springs: { sk: ['hip', 0.08, 0.2, 1.4, 0.6] },
   weapon: (L, h, u, p) => axe(L, h, u, p),
   // the smear of a stroke goes behind him and his axe, so the head is never lost in it
-  back: (L, { T, p }) => { if (p.fanB) drawFan(L, p.fanB, T); },
+  // (where the head bites the floor the fan is cut away round it, so the steel stands on the dark and not on the white)
+  back: (L, { T, p }) => {
+    if (p.fanB) drawFan(L, p.fanB, T);
+    if (p.fanB && p.headGap) { const c = T(p.headGap); for (let y = Math.floor(c[1] - 9); y <= c[1] + 9; y++) for (let x = Math.floor(c[0] - 9); x <= c[0] + 9; x++) if (Math.hypot(x + 0.5 - c[0], y + 0.5 - c[1]) < 8.5) L.px(x, y, 0); }
+    if (p.trail) drawTrail(L, p.trail, T);
+  },
   // the jerkin: buff hide in three broad bands, lit down the front, a seam under the arm; the broad belt at the waist
   // with its iron buckle; under the belt the jerkin's skirts (the skirt hook)
   torso: ({ u, v, df, db }) => {
@@ -149,9 +194,18 @@ const R = RIG = plateRig({
   // under the jerkin: the mail shirt's hem in rows of links, and over it the jerkin's skirts to mid-thigh, split at
   // the front, swinging a beat behind the hips
   skirt: (L, { T, g, p }) => {
-    const sw = clamp(p.sk || 0, -6, 9), a = g.at(BELT[0] * RIG.B.T / 18 + 0.4, 0.2), ln = 15.5, jk = 7, b = add(a, [-sw * 0.6, ln]), m = add(a, [-sw * 0.2, ln * 0.55]);
-    ribbon(L, [T(a), T(m), T(b)], [15, 17, 18.6], (s, uu, x, y) => {
-      if (uu > jk) { if (uu > ln - 0.8) return (x % 3) ? BK[1] : 0; if (y & 1) return BK[s > 0.5 ? 0 : 1]; return (x + 2 * ((y >> 1) & 1)) % 3 === 2 ? BK[1] : BK[s > 0.5 ? 2 : s < -0.3 ? 5 : 4]; }   // the mail below the hem: rows of links
+    // it hangs straight down, or lies along his thighs when he is down on his face
+    const dn = p.prone ? unit([0, 0], add(sub(g.legN.knee, g.legN.root), sub(g.legF.knee, g.legF.root))) : [0, 1];
+    const sw = clamp(p.sk || 0, -6, 9), a = g.at(BELT[0] * RIG.B.T / 18 + 0.4, 0.2), ln = 15.5, jk = 7, b = add(a, [-sw * 0.6 + dn[0] * ln, dn[1] * ln]), m = add(a, [-sw * 0.2 + dn[0] * ln * 0.55, dn[1] * ln * 0.55]);
+    ribbon(L, [T(a), T(m), T(b)], [15, 17.4, 21], (s, uu, x, y) => {
+      // the mail below the hem, flaring out: rows of links that dip a pixel across the middle of his side as they go
+      // round him, lit toward the front and going dark toward the back
+      if (uu > jk) {
+        if (uu > ln - 0.8) return (x % 3) ? BK[1] : 0;
+        const yy = y + (Math.abs(s + 0.1) < 0.42 ? 1 : 0), bk = s > 0.6 ? 2 : s > 0.2 ? 1 : 0;
+        if (yy & 1) return BK[bk ? 0 : 1];
+        return (x + 2 * ((yy >> 1) & 1)) % 3 === 2 ? BK[bk > 1 ? 0 : 1] : BK[[s < -0.35 ? 5 : 4, 3, 2][bk]];
+      }
       if (uu > jk - 1) return HD[1];
       if (Math.abs(s - 0.3) < 0.1 && uu > 2) return HD[1];                          // the split
       if (s > 0.62) return HD[1];
@@ -161,11 +215,14 @@ const R = RIG = plateRig({
   },
   skirtSep: HD[0],
   over: (L, ctx) => cape(L, ctx, false),
-  // the hood's point: a tail of the wool from the crown, fallen back and hanging, a beat behind the head
-  crest: (L, { head, T, p }) => { if (head.mt) point(L, T, head.mt, p.cs || 0); },
-  crestSep: WN[0],
   overSep: WN[0],
-  front: (L, ctx) => { if (ctx.p.flap !== 0) cape(L, ctx, true); },
+  // over the near arm: the cape's edge on the point of the shoulder, and the fist on the haft
+  front: (L, ctx) => {
+    if (ctx.p.flap !== 0) cape(L, ctx, true);
+    if (ctx.p.prone && ctx.p.lean > 70) soles(L, ctx.T, ctx.g);
+    sleeve(L, ctx.T, ctx.g.armN, ctx.p.hn === 'none' ? 1.2 : 2.4);
+    if (ctx.p.hn === 'none' && ctx.p.wn !== null) fist(L, ctx.T(ctx.g.armN.hand));
+  },
 });
 const { P, solve, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -176,62 +233,67 @@ const fan = (a, b, d = 1, sweep = 1.6) => fanOf(solve(b).armN.hand, tipE(a), tip
 const gripFor = (q, w) => { const u = snapU(dir(w)); return [+(q[0] - u[0] * HEAD).toFixed(2), +(q[1] + u[1] * HEAD).toFixed(2)]; };
 
 function anims() {
-  // rest: the axe's head on the floor in front of him, on its edge, both fists stacked on the end of the haft; he
-  // leans on it and breathes, and the light in the holes flares
-  const REST = [40, 9], rest = (dh = 0, o = {}) => P({ anT: gripFor([REST[0], REST[1] + dh], 45), w: 45, ...o });
-  const idle = { loop: true, frames: [f(16, rest()), f(16, rest(0, { hy: -1, eye: 1, hip: [0, 31.1] })), f(16, rest(0, { hy: -1, eye: 1, hip: [0, 31.1], lean: 2 })), f(16, rest(0, { lean: 2 }))] };
+  // rest: the axe's head on the floor in front of him, on its edge, the haft in his near fist at the hip, the arm
+  // hanging straight from the shoulder in its mail; the far arm hangs behind him. He breathes, and the light in the
+  // holes flares
+  const REST = [40.5, 10], rest = (dh = 0, o = {}) => P({ hip: [0, 31], lean: 7, curl: 0, anT: gripFor([REST[0], REST[1] + dh], 53), w: 53, both: undefined, af: [-4, 14], ...o });
+  const idle = { loop: true, frames: [f(16, rest()), f(16, rest(0, { hy: -1, eye: 1 })), f(16, rest(0, { hy: -1, eye: 1, lean: 8 })), f(16, rest(0, { lean: 8 }))] };
   // walk: a heavy tread, each foot planted half the cycle; the head of the axe carried a hand off the floor ahead of
   // him, rising and dipping with his step, the skirts and the cape a beat behind
   const W = { adv: 2, x0: 7, lift: [2, 3.6, 1.8] };
   const plant = (i) => { const j = ((i % 8) + 8) % 8, q = stepFoot(j, W); return j < 4 ? [W.x0 - Math.round(W.adv * j), q[1], q[2]] : j === 4 ? [q[0] + 2, q[1], q[2]] : q; };
   const bob = [-1, -1, 0, 0, -1, -1, 0, 0], roll = [0.3, 0.4, 0.2, -0.1, -0.3, -0.4, -0.2, 0.1];
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(8, P({
-    hip: [0, HIP - 0.3 + bob[i]], lean: 6, curl: 2, tw: roll[i], fn: plant(i), ff: plant(i + 4),
-    anT: gripFor([REST[0] - 2 + roll[i] * 2, REST[1] + 6 + bob[(i + 7) % 8]], 45), w: 45, ht: bob[i] ? 2 : 0,
+    hip: [0, HIP - 0.3 + bob[i]], lean: 9, curl: 0, tw: roll[i], fn: plant(i), ff: plant(i + 4), both: undefined, af: [-6 - roll[i] * 20, 14],
+    anT: gripFor([REST[0] - 1 + roll[i] * 2, REST[1] + 3 + bob[(i + 7) % 8]], 53), w: 53, ht: bob[i] ? 2 : 0,
   }), { adv: 2 })) };
   // the chop: the axe heaved up off the floor; hung back over his hood, his weight on the rear leg and the front foot
   // light (the long hold); over the top in one stroke as he steps in, and down into the floor in front of him, the
-  // head buried to the eye
+  // edge bitten in and the poll and the top of the blade standing out of it (BITE: where it stays until it tears free).
+  // The haft comes in low, under his hood
   const c0 = P({ hip: [-1, 31.5], lean: 2, curl: -2, anT: [9, 50], w: 140, both: -9, ht: -4 });
   const c1 = P({ hip: [-3, 30.5], lean: -12, curl: -8, tw: -0.4, anT: [-4, 67], w: 238, both: -9, fn: [8, 2, -12], ff: [-8, 0, 0], ht: -10, eye: 1, flap: 0 });
   const c2 = P({ hip: [2, 29.5], lean: 10, curl: 2, tw: 0.4, anT: [10, 62], w: 150, both: -9, fn: [10, 0, 0], ff: [-8, 0, 14], ht: -2 });
-  const BITE = [44, -3];
-  const c3 = P({ hip: [4, 19.5], lean: 30, curl: 12, tw: 0.8, anT: gripFor(BITE, 45), w: 45, both: -9, fn: [12, 0, 0], ff: [-9, 0, 24], ht: 10 });
+  const BITE = [47, 3.5];
+  const c3 = P({ hip: [2, 18], lean: 24, curl: 8, tw: 0.8, anT: gripFor(BITE, 63), w: 63, headW: 45, both: -9, fn: [12, 0, 0], ff: [-10, 0, 24], ht: 8 });
   const chop = { loop: false, frames: [
     f(8, c0), f(20, c1),
     f(3, { ...c2, fanB: fan(c1, c2, 1, 1.5) }, { hit: [-22, -98, 64, 56] }),
-    f(3, { ...c3, fanB: fan(c2, c3, 1, 1.6) }, { hit: [17, -74, 51, 65], ev: 'bite', pt: [30, -30] }),
+    f(3, { ...c3, fanB: fanOf(solve(c3).shN, tipE(c2), tipE(c3), 1, 2.4, 0.52), headGap: [BITE[0], -BITE[1]] }, { hit: [17, -74, 51, 65], ev: 'bite', pt: [30, -30] }),
   ] };
-  // the wrench: the head stays where it bit; he sits back and hauls on the haft, hauls again lower, rocks in over it
-  // to lever it, and it tears free and swings up, and comes down to rest on the floor again
-  const stuck = (w, o) => P({ ...o, w, both: -9, anT: gripFor(BITE, w), fn: [12, 0, 0] });
-  const w0 = stuck(45, { hip: [4, 19.5], lean: 30, curl: 12, tw: 0.8, ff: [-9, 0, 24], ht: 14 });
-  const w1 = stuck(56, { hip: [-3, 19.5], lean: 0, curl: -4, ff: [-12, 0, 0], ht: -6 });
-  const w2 = stuck(64, { hip: [-5, 17.5], lean: -8, curl: -8, ff: [-13, 0, 0], ht: -10, eye: 1 });
-  const w3 = stuck(40, { hip: [3, 24.5], lean: 20, curl: 8, ff: [-9, 0, 10], ht: 4 });
+  // the wrench: the head stays where it bit, on the same pixels (only the haft's angle and his body change); he sits
+  // back and hauls on the haft, hauls again lower, rocks in over it to lever it, and it tears free and swings up (a
+  // trail, no fan: it is no blow), and comes down to rest on the floor again
+  const stuck = (w, o) => P({ ...o, w, headW: 45, both: -9, anT: gripFor(BITE, w), fn: [12, 0, 0] });
+  const w0 = stuck(63, { hip: [2, 18], lean: 24, curl: 8, tw: 0.8, ff: [-10, 0, 24], ht: 12 });
+  const w1 = stuck(56, { hip: [1, 21], lean: 10, curl: -2, ff: [-12, 0, 0], ht: -6 });
+  const w2 = stuck(72, { hip: [-1, 15], lean: 8, curl: -4, ff: [-13, 0, 0], ht: -10, eye: 1 });
+  const w3 = stuck(53, { hip: [3, 22], lean: 22, curl: 8, ff: [-9, 0, 10], ht: 4 });
   const w4 = P({ hip: [-2, 28.5], lean: -6, curl: -4, anT: [8, 52], w: 160, both: -9, fn: [11, 0, 0], ff: [-8, 0, 0], ht: -8, flap: 0 });
-  const w5 = rest(0, { hip: [-1, 31] });
-  const wrench = { loop: false, frames: [f(16, w0), f(10, w1), f(8, w2), f(10, w3), f(4, { ...w4, fanB: fan(w3, w4, -1, 1.3) }, { ev: 'free', pt: [4, -59] }), f(12, w5)] };
-  // hurt: rocked back on his heels, the hood snapped up, the axe's head jerked off the floor; a step to find his feet
-  const u0 = P({ hip: [-3, 31.5], lean: -10, curl: -6, anT: [8, 40], w: 72, both: -9, ht: -12, fn: [8, 2, -14], ff: [-7, 0, 0] });
-  const u1 = P({ hip: [-3, 30.5], lean: -3, curl: -2, anT: [9, 38], w: 56, both: -9, ht: -4, fn: [5, 0, 0], ff: [-8, 2, 16] });
-  const hurt = { loop: false, frames: [f(3, u0), f(6, u1), f(6, rest(0, { hip: [-1, 31.5], fn: [7, 0, 0], ff: [-7, 0, 0], ht: -2 }))] };
-  // death: the blow rocks him and the axe's head jerks up; it comes down again as his knees give and he goes down onto
-  // both of them, as a man kneels at the block, his hands slack on the haft. The hood sags in on nothing and the axe
-  // slides flat to the floor (the clang); the light climbs out of the holes; he pitches forward full length over it and
-  // lies with the empty hood flat in front of him
+  const w5 = rest(0, { lean: 8 });
+  const wrench = { loop: false, frames: [f(16, w0), f(10, w1), f(8, w2), f(10, w3), f(4, { ...w4, trail: { c: solve(w4).armN.hand, a: [BITE[0], -BITE[1]], b: add(solve(w4).armN.hand, snapU(dir(w4.w)), HEAD) } }, { ev: 'free', pt: [4, -59] }), f(12, w5)] };
+  // hurt: rocked back on his heels, the hood snapped up, the axe's head dragged back along the floor a beat behind; a
+  // step to find his feet
+  const u0 = P({ hip: [-3, 31.5], lean: -10, curl: -6, anT: gripFor([35, 12], 53), w: 53, both: undefined, af: [-14, 20], ht: -12, fn: [8, 2, -14], ff: [-7, 0, 0] });
+  const u1 = P({ hip: [-2, 30.5], lean: 2, curl: 0, anT: gripFor([37.5, 10.5], 53), w: 53, both: undefined, af: [-8, 16], ht: -4, fn: [5, 0, 0], ff: [-8, 2, 16] });
+  const hurt = { loop: false, frames: [f(3, u0), f(6, u1), f(6, rest(0, { lean: 8, fn: [7, 0, 0], ff: [-7, 0, 0], ht: -2 }))] };
+  // death: the blow rocks him back, the axe's head lagging low; his knees give and he goes down onto both of them, as
+  // a man kneels at the block, his hands slack on the haft. The hood sags in on nothing and the axe falls flat to the
+  // floor in front of his knees (the clang); the light climbs out of the holes; he pitches forward full length and lies
+  // face down, the soles of his boots at one end, the mail along his thighs, the empty hood a fold at the other
   const open = { hn: 'open', hf: 'open' };
   const KN = { fn: [-11, 0.2, 72], ff: [-13, 0.2, 72] };
-  const lean = (dh, o) => P({ ...open, ...o, anT: gripFor([30, 9 + dh], 40), w: 40, both: -6 });
+  const lean = (dh, o) => P({ ...open, ...o, anT: gripFor([39, 11 + dh], 63), w: 63, both: -6 });
   const kneel = lean(0, { ...KN, hip: [-1, 16], lean: 4, curl: 8, ht: 18, eye: 2 });
-  const flat = { wn: null, ...open, floorW: [-14, 1.6, 90], floorBack: 1, flatAxe: 1 };
+  const flat = { wn: null, ...open, floorW: [20, 1.6, 90], floorBack: 1, flatAxe: 1, slack: 1 };
   const s0 = P({ ...flat, ...KN, hip: [-1, 15.5], lean: 10, curl: 10, an: [10, 6], af: [18, 6], ht: 14, helm: 'slump', eye: 3 });
   const s1 = P({ ...flat, prone: 1, hip: [6, 12], lean: 52, curl: 8, an: [60, 6], af: [64, 6], fn: [-12, 0.2, 76], ff: [-14, 0.2, 76], helm: 'slump', eye: 4 });
   const heap = P({ ...flat, prone: 1, hip: [15, 5.5], lean: 86, curl: 2, an: [-84, 0], af: [-80, 0], fn: [-12, 0.6, 84], ff: [-15, 0.6, 84], helm: 'flat', eye: 4 });
-  const wisp = (t) => ({ wisp: { at: [7 + Math.round(t * 3), -Math.round(36 + t * 26)], t } });
+  // the light climbs out of the holes and rises; it thins as it goes but never breaks into a dotted line
+  const wisp = (k) => ({ wisp: { at: [6 + Math.round(k * 3), -Math.round(44 + k * 22)], t: Math.min(0.44, k * 0.5) } });
   const death = { loop: false, frames: [
-    f(4, P({ hip: [-3, 31.5], lean: -13, curl: -8, anT: [8, 41], w: 76, both: -9, ht: -14, fn: [8, 2.5, -16], ff: [-7, 0, 0] })),
-    f(7, P({ hip: [-2, 29], lean: 2, curl: 4, anT: gripFor([36, 10], 45), w: 45, both: -9, ht: 8, fn: [7, 0, 0], ff: [-9, 0, 0], eye: 2 })),
+    f(4, P({ hip: [-3, 31.5], lean: -13, curl: -8, anT: gripFor([34, 12.5], 53), w: 53, both: undefined, af: [-16, 22], ht: -14, fn: [8, 2.5, -16], ff: [-7, 0, 0] })),
+    f(7, P({ hip: [-2, 29], lean: 2, curl: 4, anT: gripFor([38, 10], 53), w: 53, both: undefined, af: [-2, 12], ht: 8, fn: [7, 0, 0], ff: [-9, 0, 0], eye: 2 })),
     f(5, lean(3, { hip: [-1, 22], lean: 2, curl: 6, fn: [4, 0, 0], ff: [-12, 1, 60], ht: 12, eye: 2 })),
     f(10, kneel),
     f(4, { ...s0, ...wisp(0) }, { ev: 'clang', pt: [14, -14] }),
@@ -245,27 +307,26 @@ function anims() {
   ] };
   return { idle, walk, chop, wrench, hurt, death };
 }
-// the hood with nothing in it: caved in onto the collar, its holes gone dark; and lying flat on the floor, its point
-// trailing (drawn from the neck forward, as he lies)
-R.HELMS.slump = { at: [8, 11], mt: [3, 3], g: [
-  '.......mmnoo......',
-  '....mmmnnnnoo.....',
-  '..mmnnnnnnnnnoo...',
-  '.mmnnnnnnnnnnnoo..',
-  'mmnnnnnnnnnkkkno..',
-  'mnnnnnnnnnkkckkn..',
-  '.mmnnnnnnnnnnnnnn.',
-  '..mmmnnnnnnnnnnnno',
-  '....mmmmnnnnnnnnn.',
-  '......mmmmnnnnn...',
-  '.........mmmm.....'] };
-R.HELMS.flat = { at: [4, 2], g: [
-  '.....mnnnoo....',
-  '...mnnnnnnnnoo.',
-  '.kknnnnnnnnnnno',
-  'kkknnnnnmnnnnno',
-  'kkmnnnnnnmnnnnn',
-  '.mmnnnnnnnmnnnm',
-  '..mmmmmnnnnmmm.'] };
-export const kind = () => R.kindOf(anims);
+// the hood with nothing in it: caved in onto the collar to half its height, creased (m), its holes sagging dark; and
+// lying on the floor in front of him, a deflated fold with the dark holes still cut in its top
+R.HELMS.slump = { at: [6, 7], g: [
+  '....nnnn......',
+  '..nnnnnnnoo...',
+  '.nnnnnnnnnnoo.',
+  'nnnnnnnmmnnooo',
+  'nnnnnnnnnmkkoo',
+  'nnnnnnnnnnnkko',
+  '.nnnnnnnnnnnoo',
+  '.nnnnnnmnnnno.',
+  '..nnnnnnmmnn..',
+  '...nnnnnnnn...'] };
+R.HELMS.flat = { at: [4, 0], g: [
+  '....nnnooo.....',
+  '..nnnnoooooo...',
+  '.nnnmmookkooo..',
+  'nnnnnnmnkknnoo.',
+  '.nnnnnnnmmnnnn.'] };
+// the finishing pass (tools/art/foes/_polish.mjs) keeps his tones as painted: its spread would climb the hood's lit
+// plane to the bright wine and read raspberry, and he is lit enough not to want the dark-kind lift
+export const kind = () => ({ ...R.kindOf(anims), extra: (atlas, meta) => { meta.kinds.executioner._polish = { lift: 0, spread: false }; } });
 export const rig = R;
