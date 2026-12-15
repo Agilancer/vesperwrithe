@@ -353,6 +353,11 @@ export const W = {
     seg(L, add(h, u, -4), add(h, u, ln - 4), 2, 2, metal(m, { base: 2 }));
     const c = add(h, u, ln - 3);
     for (let k = -1; k <= 1; k++) ribbon(L, [add(add(c, u, -3), n, k * 1.8), add(add(c, u, 0), n, k * 3.4), add(add(c, u, 3), n, k * 1.8)], [1.6, 2.4, 1.4], solid(m[k > 0 ? 4 : k < 0 ? 2 : 3]));
+    if (o.bright) {   // a polished head: a lit steel ball under the flanges, a glint on the side the light strikes
+      const b = o.bright; L.ellipse(...c, 3.6, 3.6, (x, y, a, d) => b[d - a * 0.5 < -0.35 ? 4 : d - a * 0.5 < 0.45 ? 3 : 2]);
+      for (const k of [-1, 1]) seg(L, add(add(c, u, -1.5), n, k * 4.4), add(add(c, u, 1.5), n, k * 4.4), 1.6, 1.6, solid(b[k > 0 ? 4 : 2]));
+      seg(L, add(c, u, 3.6), add(c, u, 5.2), 1.6, 1.6, solid(b[3]));
+      return; }
     L.px(...add(c, u, 4).map(R), m[3]); } }),
   axe: (o = {}) => ({ reach: o.len ?? 40, grip2: o.grip2 ?? 12, smearW: 8, head: true, draw(L, h, u) {
     const ln = o.len ?? 40, wd = o.wood || ENV.wood, s = o.steel || PH.black, n = nrm(u), b0 = add(h, u, ln - 3);
@@ -423,7 +428,13 @@ export const W = {
   pot: (o = {}) => ({ reach: 4, draw(L, h, u, w, p) { const c = add(h, [0, -2.5]); ball(L, c, 3.2, o.R || ENV.earth.slice(2), {}); L.hline(R(c[0] - 1), R(c[0] + 1), R(c[1] - 3.5), PH.rag[1]); L.px(R(c[0]), R(c[1] - 4.5), ENV.flame[3]); L.px(R(c[0] + 1), R(c[1] - 5.5), ENV.flame[4]); } }),
   purse: () => ({ reach: 3, draw(L, h) { const c = add(h, [0, 4]); ball(L, c, 2.8, PH.leather.slice(1), {}); L.px(R(c[0]), R(c[1] - 3), ENV.gold[3]); L.px(R(c[0] - 1), R(c[1] - 3), ENV.gold[4]); } }),
   bone: (o = {}) => ({ reach: o.len ?? 18, smearW: 5, draw(L, h, u) { const ln = o.len ?? 18, n = nrm(u); seg(L, add(h, u, -3), add(h, u, ln - 2), 2.6, 2.2, band(PH.bone, 3)); ball(L, add(add(h, u, ln - 1), n, 1.4), 2, PH.bone, { min: 2 }); ball(L, add(add(h, u, ln - 1), n, -1.4), 2, PH.bone, { min: 1 }); } }),
-  knife: (o = {}) => ({ reach: 9, smearW: 2, draw(L, h, u) { const s = HERO.steel; seg(L, add(h, u, -2), add(h, u, 1.5), 1.6, 1.6, solid(PH.leather[3])); ribbon(L, [add(h, u, 1.8), add(h, u, 9)], [2, 0.5], (sx) => (sx > 0 ? s[4] : s[2])); } }),
+  knife: (o = {}) => (o.len ? { reach: 9, smearW: 2, draw(L, h, u) {   // the long knife in the hand (drawn longer; reach stays 9 so its hit box is the old one): a guard, a broad blade, a white glint on its lit edge
+    const s = HERO.steel, n = nrm(u), bl = o.len;
+    seg(L, add(h, u, -2.5), add(h, u, 1.5), 1.8, 1.8, solid(PH.leather[3]));
+    seg(L, add(add(h, u, 2.2), n, -2.2), add(add(h, u, 2.2), n, 2.2), 1.4, 1.4, solid(ENV.gold[2]));
+    ribbon(L, [add(h, u, 2.8), add(h, u, bl - 4), add(h, u, bl)], [3.2, 2.8, 0.8], (sx) => (sx > 0.2 ? s[4] : sx > -0.35 ? s[3] : s[1]));
+    seg(L, add(add(h, u, bl * 0.5), n, 1), add(add(h, u, bl * 0.5 + 3), n, 1), 1.2, 1.2, solid(HERO.smear[3]));
+  } } : { reach: 9, smearW: 2, draw(L, h, u) { const s = HERO.steel; seg(L, add(h, u, -2), add(h, u, 1.5), 1.6, 1.6, solid(PH.leather[3])); ribbon(L, [add(h, u, 1.8), add(h, u, 9)], [2, 0.5], (sx) => (sx > 0 ? s[4] : s[2])); } }),
   hook: (o = {}) => ({ reach: 14, smearW: 4, draw(L, h, u) { const s = ENV.iron, n = nrm(u); seg(L, add(h, u, -3), add(h, u, 2), 2.6, 2.6, solid(ENV.wood[3])); seg(L, add(h, u, 2), add(h, u, 10), 1.8, 1.8, metal(s, { base: 3 })); ribbon(L, [add(h, u, 10), add(add(h, u, 13), n, -2), add(add(h, u, 11.5), n, -5), add(add(h, u, 9), n, -5.5)], [1.8, 1.8, 1.4, 0.8], solid(s[4])); } }),
 };
 

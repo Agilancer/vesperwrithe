@@ -33,8 +33,8 @@ export const DEFS = (() => {
         [5, { ...st, hip: [st.hip[0] + 6, st.hip[1] + 3], lean: 26, fn: [14, 0], ff: [-4, 0, 'tip'], hn: [14, 8], hand: 'claw', hf: [-6, 10] }, { hit: [4, -34, 22, 26] }],
         [6, { ...withPurse, hip: [st.hip[0] + 3, st.hip[1] + 2], lean: 6, hn: [6, 10], fn: [9, 0] }],
       ] }, hurt: M.hurt(st), death: M.death(b, st) } }; }
-  // ---- the knife-thrower: a bandolier of knives, thrown overarm
-  { const L = thief({ head: 'bare', hair: [Z.hair[0], Z.hair[1], HERO.hair[1]], jerkin: PH.leather, sleeve: PH.ochre, sash: PH.ochre, bandolier: PH.leather, wpn: W.knife() }), b = L.b;
+  // ---- the knife-thrower: hooded, a blood-red scarf over the nose, a bandolier of knives, thrown overarm
+  { const L = thief({ head: 'hood', hood: PH.rag, mask: PH.blood, jerkin: PH.leather, sleeve: PH.ochre, sash: PH.ochre, bandolier: PH.leather, wpn: W.knife({ len: 15 }) }), b = L.b;
     const st = stand(b, { p: { hn: [5, 11], w: 30, hf: [3, 12] } });
     D.knifeman = { look: L, anims: { idle: M.idle(st), walk: M.walk(b, st, { stride: 14 }), attack: M.throwArm(st, { hold: 12 }), stab: M.thrust({ ...st, hn: [6, 10], w: 6 }, { hold: 7, reach: 0.7 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the roof-runner: masked, light, down off the roofs feet first, a short blade over the shoulder

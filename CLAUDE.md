@@ -34,7 +34,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   at the back of the crown, buzzed undercut, dark-brown hair, stubble, a man's build (square shoulders, a flat chest,
   a coat that falls straight), a slim purple scarf at the neck. Keep him that way.
 - **Areas are being rebuilt by hand, in the order he meets them** (`docs/LEVEL_DESIGN.md` has the rules; the Marble
-  Cloister, `src/areas/cloister.js`, is the worked example). A designed area registers in `src/areas/index.js`; its rooms
+  Cloister, `src/areas/cloister.js`, is the worked example). The city's districts are rebuilt the same way (the Barbican, `src/areas/barbican.js`; `node tools/check_phobos.mjs` must report 0 too). A designed area registers in `src/areas/index.js`; its rooms
   are laid out with `kit(r)` and painted from the area's own library (`assets/<area>/`, `src/areakit.js`), parallax
   behind. Look at a whole room with `node tools/overview.mjs <room id> <out.png>`; `node tools/check_castle.mjs` must
   report 0 rooms with a way he cannot reach.
