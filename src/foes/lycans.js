@@ -51,7 +51,7 @@ export default family('lycans', 'The Lycans', {
     },
   },
   moonhowler: {
-    name: 'Moonhowler', areas: ['woods'], hp: 70, atk: 13, def: 2, xp: 40, gold: [6, 14], w: 14, h: 74, spawn: 'edge', touch: 0.6, weak: ['holy', 'fire'], resist: ['dark', 'crush'], rare: 0.5, reel: 2,
+    name: 'Moonhowler', areas: ['woods'], hp: 70, atk: 13, def: 2, xp: 40, gold: [6, 14], w: 14, h: 74, spawn: 'edge', touch: 0.6, weak: ['holy', 'fire'], resist: ['dark', 'crush'], rare: 0.5, reel: 2, bits: ['#161837', '#2d355f', '#5e748e', '#c9cbc4'],
     think(e, F) {
       if (swipe(e, F) || spring(e, F, 5.2, 3.6)) return;
       // the howl calls the wolves: two at most at a time, out of the trees on either side of him
