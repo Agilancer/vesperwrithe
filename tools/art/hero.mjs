@@ -492,7 +492,7 @@ export function buildAnims() {
   // pelvis are keyed per stance and act under every one of them. smear = the one frame where a crescent replaces the blade.
   const LG = {
     stand: (hips, feet) => (k, i) => ({ hip: hips[i], ...(feet[i] || {}) }),
-    crouch: () => (k) => ({ hip: [-1 + (k.lean - 10) * 0.18, 16.8 - Math.max(0, k.lean - 10) * 0.05], lean: Math.max(22, k.lean + 9), hd: (k.hd || 0) - 8, fn: [8, ANK, 0], ff: [-15.5, 6.9, 62] }),   // every crouched blow is struck from the same fold
+    crouch: () => (k) => ({ hip: [-1 + (k.lean - 10) * 0.18, 16.8 - Math.max(0, k.lean - 10) * 0.05], lean: Math.max(22, k.lean + 9), hd: (k.hd || 0) - 8, fn: [8, ANK, 0], ff: [-15.5, 6.9, 62], coatA: [10, 36, 72, 88, 90] }),   // every crouched blow is struck from the same fold
     air: (feet) => (k, i) => ({ hip: [0, ST], air: true, cw: k.cw + 40, ...feet[i] }),
   };
   const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ handN: 'grip', ...k, ...legs(k, i), face: i < U.length - 2 ? 'atk' : 'n', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { rip: 1.5, lag: 0.7 } });
