@@ -141,7 +141,7 @@ export function composeRoom(r) {
         if (q) { const n = q.x1 - q.x0 + 1, i = x - q.x0, k = 'q' + q.k;
           draw(t, at, k + (n === 1 ? 's' : i === 0 ? 'l' : i === n - 1 ? 'r' : n % 2 && i === (n - 1) / 2 ? 'c' : i % 2 ? 'm' : 'a'), X, Y);
           if (q.chain && (i === 0 || i === n - 1)) for (const cx of n === 1 ? [2, 10] : [i ? 10 : 2]) for (let yy = y - 1; yy >= q.chain; yy--) draw(t, at, 'qchain', X + cx, yy * TILE); }
-        else if (has('pm')) draw(t, at, V(l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1'), X, Y); else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }
+        else if (has('pm')) { let k = V(l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1'); if (l && rr && has(k + 'v1')) k += 'v' + (x % 3); draw(t, at, k, X, Y); }   // woods: a bough's middle rounds in turn (tools/art/woods.mjs boughs) else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }
       } else if (g === T.UP || g === T.DOWN) {
         if (has('up')) { r.treads = 4; draw(t, at, V(g === T.UP ? 'up' : 'dn'), X, Y); } else for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }
       }

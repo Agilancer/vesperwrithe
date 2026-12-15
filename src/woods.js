@@ -108,7 +108,7 @@ function seam(r, to, west, f) {
 // first solid row under column x; slope[x] says whether its walking surface is a slope.
 function kit(r) {
   const W = r.w, H = r.h, Rn = rng(hashStr(r.id + ':woods')), cave = r.theme === 'woodsc', own = 'tiles_woods' + (r.st || '');
-  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.boughs = []; r.canopies = []; r.trunks = []; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
+  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.boughs = []; r.canopies = []; r.trunks = []; r.plant = []; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
   const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const set = (x, y, t) => r.set(x, y, t), mark = (x, y, v) => { if (inb(x, y)) r.bm[y * W + x] = v; };
   const solid = (x0, y0, x1, y1) => r.solid(x0, y0, x1, y1), air = (x0, y0, x1, y1) => r.air(x0, y0, x1, y1);
@@ -163,12 +163,18 @@ function kit(r) {
     // a tree he can climb: its trunk from the ground at column x up out of the top of the room (or to o.top, where it
     // is broken off), a crown over it unless o.crown is false. Every bough must spring from one (tools/check_woods.mjs).
     tree(x, o = {}) {
-      const g = o.foot ?? r.surf[x], cx = x * TILE + 8, v = o.v ?? (x % 3), top = o.top !== undefined ? o.top * TILE : -40;
-      r.trunks.push([x, o.top ?? 0, g]);
+      const g = o.foot ?? r.surf[x], cx = x * TILE + 8, v = o.v ?? (x % 3), cy = (o.crownY ?? (H <= CH ? 2 : 4)) * TILE;
+      r.trunks.push([x, o.top ?? 0, g]); (r.plant || (r.plant = [])).push({ x, g, cx, v, cy, o });   // planted once the boughs are laid (plantNow)
+    },
+    // A tree's pictures: its foot, rounds stacked up from it, and its crown. A tree whose crown is in the room ends in that
+    // crown (its last round hidden in the leaves), never a pole run on up through it, unless a bough higher up wants it.
+    plantNow({ x, g, cx, v, cy, o }) {
+      let top = o.top !== undefined ? o.top * TILE : -40;
+      if (o.top === undefined && o.crown !== false) { const hi = Math.min(1e9, ...r.boughs.filter(([a, b]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y * TILE)) - 40; top = hi >= cy + 20 ? cy + 20 : hi >= cy + 8 ? hi : -40; }
       feat('tkB' + v, cx, g * TILE, { z: 2 });
-      let y = g * TILE - 44, n = 0; for (; y - 32 > top; y -= 32, n++) feat('tkM' + ((n + x) % 3), cx, y, { z: 2 });
+      let y = g * TILE - 44, n = 0; for (; y - 32 > top; y -= 32, n++) feat('tkM' + ((n + v) % 3), cx, y, { z: 2 });   // the round over the foot is the foot's own number: the bark runs on unbroken (tools/art/woods_trees.mjs)
       if (o.top !== undefined) feat('tkT', cx, y, { z: 2 });
-      else if (o.crown !== false) feat('crown' + (hashStr(r.id + x) % 6), cx, (o.crownY ?? (H <= CH ? 2 : 4)) * TILE, { z: 3 });
+      else if (o.crown !== false) feat('crown' + (hashStr(r.id + x) % 6), cx, cy, { z: 3 });
     },
     // the canopy along the top of the room (the deep oakwood): leaf masses, light coming down between them. A mass's
     // belly stays six rows over anything he can stand on under it.
@@ -510,6 +516,7 @@ function build(r) {
   k.bar = (x, y0, y1) => r.bars.push({ kind: 'grate', x0: x, y0, x1: x, y1, ...GATES.grate });
   r.air(0, 0, W - 1, H - 1);
   (BUILD[r.id] || ((kk) => kk.ground([['f', W]], 20)))(k);
+  for (const t of r.plant || []) k.plantNow(t); r.plant = null;
   // a bough that stands well clear of the ground shows the limb that carries it, from its trunk out to its underside
   if (S && r.st !== 4 && r.st !== 6) for (const [a, b, y] of r.boughs) { const t = r.trunks.find(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g - 6 && y >= top); if (!t) continue; const cx = t[0] * TILE + 8;
     if (b - t[0] >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9 }); if (t[0] - a >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9, flip: true }); }

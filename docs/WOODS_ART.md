@@ -18,3 +18,23 @@ Both critics APPROVED it after three rounds, judging scale to Straker (64 px) fi
 ## Leftover critic notes (none blocks)
 `river_stone_mill_wall` and `lichen_boulder_face` are the weakest surfaces; `pine_needles` is busy; `stair_root_steps` and `stair_mud_board_steps` are dark; `hung_game` lacks ears; `split_elm` is 363 px (at the limit); `giant_stump_lookout` and `wolf_den_boulder` keys are not renamed;
 canopy leaf masses are still a little blobby; far silhouettes (hut, mill, heron) are low-contrast; the mill waterfall is a few pixels; barrow opening measured ~46 x 69 by one critic (builder: 42 x 72); dark barrow variants not reviewed.
+
+## The trees the game stands (reworked 15 December 2026)
+The trees in the rooms (`tools/art/woods_trees.mjs`, baked into `tiles_woods1..6`; the boughs and leaf sprays in `tools/art/woods.mjs`)
+are painted with the tree kit **`tools/art/woods_flora.mjs`**: `limb` (a spline, every pixel lit by the limb's own turning surface,
+grain along it, moss on top, torn pale ends, twigs), `bole` (a cylinder in four bands with a bark per species: oak plates and
+cross-checks, alder fissures, willow braids, yew flutes and flakes, birch lenticels over a black foot, char alligator checks;
+furrows flow round burrs), `rootFlare` (toes that arch into the ground, `ext` and `fall` as before) and `leafMass` (lobes shaded
+as one form first, then bunch by bunch: each bunch takes its band from where its heart sits, so band edges follow bunch
+outlines; a lit crescent, a dark lip hung over the bunch below, separation lines between lobes, no lone pixels, tips hung under).
+* Each species is its own design: the open-grown oak (limbs crooked out low, ivy up the shaded side; the oldest stag-headed with
+  dead antler limbs, a hollow and brackets; the wood-edge oak lopsided towards the field), coppiced hazel, laid hawthorn hedge,
+  two-stemmed alder, weeping willow (a dome, curtains of withies), pollard, wind-shorn thorn, the dead hanging tree (bark gone in
+  sheets, a lightning scar, no birds: crows are foes here), silver birch, ancient many-stemmed yew, burnt pine (snapped,
+  splintered, a fire scar), the blight's dead willow.
+* **Climbing trunks** repeat their bark every 96 px: round v covers rows 32v.. of the cycle, and `src/woods.js` stacks round
+  `(n + foot) % 3`, so no seam shows. A tree whose crown is in the room ends in that crown (its last round hidden in the
+  leaves) unless a bough above wants the trunk (`plantNow`). The lookout's crowns (`free`) have no trunk of their own.
+* **Boughs**: three middle rounds (`pmv0..2`, `src/world.js` takes them in turn), moss and moon on the walking row.
+* Not touched: the root plate of the fallen giant, the far trees in the sky layers (`woods_sky.mjs`), the library under
+  `tools/art/woods/`.
