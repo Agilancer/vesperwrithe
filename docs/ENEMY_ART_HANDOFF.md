@@ -222,7 +222,7 @@ Resume in cloister_4 after the Rainspout Grotesque at x=88. Check the Belfry Fli
 
 The Grey Wolf, Walking Yew, Vampire Bat, Lycan Whelp, Blood-red Shield-bearer, Knife-thrower, Burnt Walker and Fire Adept now use their reviewed painters in the game. These are the eight exclusions in the numbered route. They apply to existing spawns everywhere. No encounter placement was added or removed.
 
-Use `_grey_wolf.mjs` through the beasts registry, `_woodland.mjs` for the three forest painters, and `_gateward.mjs` for the four Phobos costumes. Keep these assignments after kind construction and before baking. Do not copy the original preview family files wholesale. They predate the numbered batches. Preserve the Vampire Bat's unclipped downstroke and the Whelp's smear. On the Knife-thrower, keep the current long knife and grip from the live kit when applying the new look.
+Use `_grey_wolf.mjs` through the beasts registry, `_woodland.mjs` for the two forest painters that remain there (the Whelp moved back on to the lycan rig, see the last section), and `_gateward.mjs` for the four Phobos costumes. Keep these assignments after kind construction and before baking. Do not copy the original preview family files wholesale. They predate the numbered batches. Preserve the Vampire Bat's unclipped downstroke and the Whelp's smear. On the Knife-thrower, keep the current long knife and grip from the live kit when applying the new look.
 
 Seven kinds matched the archived previews by cropped pixels and origins on every timeline entry. The Knife-thrower retains the newer equipment drawing, so 28 entries differ from that preview. The fresh bake preserved timing and events across 51 clips and 267 timeline entries, with 2,349 unaffected frame keys verified. Run from the root against the baseline below.
 
@@ -274,3 +274,25 @@ node tools/check_enemy_art.mjs e002542 shieldknight
 ```
 
 The check covers 7 clips, 41 timeline entries and 577 unchanged frame keys.
+
+## Lycans repaint · 15 December 2026
+
+`lycan`, `moonhowler` and `lycanwhelp` are all drawn by `tools/art/foes/_lycan_rig.mjs` again (the Whelp's separate painter in `_woodland.mjs` is gone). The skeleton, pose words, clip order, durations, hit frames and boxes are unchanged; the body painter, the coats, several poses and the heads are new.
+
+- **Three coats per kind**, set in `lycans.mjs`: `R`/`si` the flank, `SD`/`sdi` the saddle and mane, `BL`/`bi` the breast. The Lycan is wolf-grey under a slate saddle; the Moonhowler near-black plum (`NIGHT`) with a `SILVER` mane; the Whelp the Lycan's colours on a lean build with its own small paws (`PUPHANDS`, `PUPFEET`).
+- **The coats' values are set by hand.** `bake()` passes `_polish = { lift: 0, spread: false }`, so the finishing pass only cleans and glints. Without it the pass lifts every tone a step and the shadows go.
+- **Fur is locks, not triangles**: `lock()` is a tapered tongue with a lit and a dark edge; each mane lock is its own part so it gets a separation line. Band edges are cut on the slant in the bone's own space, so they ride with the limb.
+- **The root sits on whole pixels** (`solve`), and `py` lifts the body by whole pixels. The idle holds its trunk angle so nothing boils; only the chest, arms, claws, ears and tail change.
+- **Tells**: `gl: 'n' | 'f' | 'b' | 'e'` puts a hard spark on the claws or in the eye on the last held frame of a tell. `dust: 1` throws the burst at the Moonhowler's fists. Smears are solid three-tone tapers (`smear()` here, not the kit's dithered one) and must end on the blow: the bites' at the jaws.
+- A round chest shows as a plate when the arms are thrown back. In the howl the chest is drawn narrower, unlit, and broken by the three ruff locks.
+- Deaths break up in 3 px chunks (`melt`), not the kit's checker.
+
+Reviews: two critics, two rounds. Round 1 both asked for revisions (mane, coat value, howl plate, manacle, whelp forelegs; smear placement, bite and hurt silhouettes, walk bob, chain). Round 2 both approved all three kinds. Their last notes (the Moonhowler's tail curve and broken rim, mane spines, shorter bite smears, the scar across the blind eye, the howl chest) are applied unreviewed.
+
+Open, knowingly: the body leaves its collision box during the bite, the smash and the Whelp's snap (the entity does not move in a blow); the Moonhowler's smash box is taller than his collapsed body on its second active frame (the burst marks the impact; the box is unchanged); the up and down heads are still sheared from the level head rather than drawn.
+
+Planted pads drift at most 0.83 px against the clips' ground speed (rounding). The check covers 31 clips and 156 timeline entries:
+
+```sh
+node tools/check_enemy_art.mjs 407411d lycan moonhowler lycanwhelp
+```

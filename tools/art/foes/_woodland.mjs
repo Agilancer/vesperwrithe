@@ -1,7 +1,6 @@
 // Gallowswood. All measurements are in game pixels and all colours come from the game's ramps.
 import {FOES_BEASTS as B, PHOBOS as P, HERO as H, INK} from '../palette.mjs';
 import {tube, ball, stamp, add, mid, dv} from './_wild.mjs';
-import {solve,LEN} from './_lycan_rig.mjs';
 const round=Math.round, A=(q,x,y)=>[q[0]+x,q[1]+y], poly=(L,c,...pts)=>L.poly(pts,()=>c);
 const flame=B.ember, ivory=B.tusk, moss=B.leaf, wood=B.bark;
 const face=(L,q,rows,ax,ay,R,more={})=>stamp(L,rows.join('\n'),{...R,...more},[ax,ay],q);
@@ -106,51 +105,7 @@ function vampire(F,p){
  face(L,A(q,2,-3),rows,6,8,B.batFur,{a:R[3],b:R[5],e:p.eye?flame[3]:INK,g:p.eye?flame[5]:INK,w:ivory[3]});
  },{sep:INK});
 }
-function whelp(k,p){
- const F=k.F,g=solve({z:.66,L:{...LEN,ua:19.8,fa:19.8,shN:-4.3,shF:3.7}},p),R=[INK,P.black[1],P.rag[2],B.feather[3],B.feather[4],B.feather[5],B.wolf[6]],sep=R[0];
- const skin=(L,a,w,d=0)=>tube(L,a.map(q=>F.P(q)),w,R,{bias:d,pat:(s,u)=>s>.52?1:0});
- const tail=p.tl||[110,0],tip=A(g.hip,-15,(tail[0]-150)*.08+4);
- F.part((L,T)=>skin(L,[g.hip,A(g.hip,-7,-3),tip,A(tip,-6,-4)],[4,6,4,1],-.1));
- function limb(a,far,leg){
-  const end=leg?a.pad:a.hand, q=A(end,0,-1.5);
-  F.part((L,T)=>{
-   if(leg)skin(L,[a.root,a.knee,a.hock,q],[9,6,3,3],far?-.24:0);
-   else skin(L,[a.sh,a.el,mid(a.el,q,.4),q],[7,4,5,3],far?-.2:-.16);
-   const t=T(q);
-   ball(L,t,leg?3:4,2.3,far?R.slice(0,4):R);
-   for(let i=0;i<3;i++)tube(L,[A(t,i*2-1,-.5),A(t,i*2+1,1),A(t,i*2+2,1.5)],[2,1,.8],far?P.rag:ivory);
-   if(!leg)for(let i=0;i<2;i++)poly(L,R[far?1:3],T(A(a.el,-1,5+i*2)),T(A(a.el,-6,-3+i*3)),T(A(a.el,2,i*3)));
-  },{sep});
- }
- limb(g.legF,true,true);limb(g.armF,true,false);
- F.part((L,T)=>{
- skin(L,[g.hip,g.waist,g.neck,g.headAt],[10,10,15+p.br,9]);
- for(let i=0;i<5;i++){
-  const b=T(mid(g.waist,g.neck,i/5)),l=(p.hack||0)*2;
-  poly(L,R[3+i%2],A(b,-2,-3),A(b,-7,-6-l),A(b,4,-4));
- }
- tube(L,[T(g.waist),T(A(g.neck,0,4)),T(g.headAt)],[3,8,6],B.wolf);
- });
- limb(g.legN,false,true);
- F.part((L,T)=>{
- const up=p.head==='up',back=p.ears==='flat',q=T(A(g.headAt,2,up?-3:0));
- const rows=[...(back?['...............','...............','22334....23....','12233454433....']:['..4.......3....','..34.....34....','..234...234....','..213445433....']),
- '.12333334454...','..23321123345..','.23334554323450','123345410eg055660','.1234532114566665','..234443456655.',...(p.jaw?['.12343210w0000w..','..1233210abbaa...','...12123455556...']:['.123432100000w...','..123321445555...','...12123.......'])];
- if(up)rows.splice(0,rows.length,'............10','...........450','..........4651..5','.........4560..54','..32...34560..54','..234534560a.54','..12345410ab54','.122334456a54','..1233456654','.1223344554','..12233454','...122234','....1223');
- face(L,q,rows,6,7,R,{w:ivory[3],a:B.vamp[3],b:B.vamp[5],e:flame[3],g:flame[5]});
- },{sep});
- limb(g.armN,false,false);
- if(p.sm)k.part(()=>{
-  const s=p.sm,points=[],widths=[];
-  for(let j=0;j<=9;j++){
-   const a=(s.a[0]+(s.a[1]-s.a[0])*j/9)*Math.PI/180;
-   points.push([.66*(s.c[0]+s.r*Math.cos(a)),.66*(-s.c[1]+s.r*(s.ky??1)*Math.sin(a))]);
-   widths.push(.5+j*.26);
-  }
-  k.smear(points,widths);
- });
-}
 export function forest(k,id){
  if(id==='vampbat'){ k.size=[112,104,56,70]; k.clip=false; }
- k.draw={treant:yew,vampbat:vampire,lycanwhelp:whelp}[id];
+ k.draw={treant:yew,vampbat:vampire}[id];
 }
