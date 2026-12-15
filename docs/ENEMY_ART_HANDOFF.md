@@ -299,6 +299,13 @@ node tools/check_enemy_art.mjs 407411d lycan moonhowler lycanwhelp
 
 ## The garrison on the plate rig · set 1 · Axe Knight, Halberdier, Great Knight · 15 December 2026
 
+The order of the whole repaint, as the owner set it: every knight and humanoid first, three at a time, each set
+reviewed by the two critics (`docs/CRITICS.md`, at most three rounds), then a PR and a merge before the next set
+(the garrison, then the lords, the knights of other families, then the humanoid families: soldiery, gaol, rogues,
+cutpurses, magi, casters, the servants who are people, the city dead). After that, every other enemy, area by area in
+the order he meets them, still three at a time.
+
+
 Every knight and humanoid is being repainted in sets of three, each set reviewed, merged and followed by the next.
 The old models of a set are deleted from `knights.mjs` as it lands (helm and weapon painters included).
 
