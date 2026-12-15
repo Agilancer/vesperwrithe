@@ -75,6 +75,23 @@ Per area (verdicts and what is left):
   chest stands 2 tiles from a stair head; the lofts have no upper line but the gantry. The watchman at the Low Road Gate
   calls a second by his cry: that is his kind's own behaviour, not a second fixed place. Nobody has played it by hand.
 
+- **Barracks Ward** (`src/areas/barracks.js`; its whole plan is laid by hand in `layBarracks`; merged after the pass
+  above, on its own branch `claude/barracks-ward-*` because the first branch had merged; world critic APPROVE in round 2,
+  gameplay critic APPROVE in round 3 with one last line applied). The Drill Yard (hub; ambush; the first Iron Ward
+  swordsman), the Long Barrack Room and the Mess Hall (the first standard-bearer) over it, the Curtain Walk (vigil) and
+  the Bell Tower up to the Charnel Postern, the Stables (the first Iron Ward halberd) to the Parade Gate, the General's
+  Stair to his door and the parade ground, the Quartermaster's Stores (snuff; the first knight-captain) and the Powder
+  Cellar behind a grille Varkoth's seal opens. Four loops and the post-seal return. The Chainmarket's tally gallery now
+  comes in on a landing of the curfew gatehouse (row 11 both sides). Left: the bell tower's door to secret l is at row
+  17 on the tower's side and row 23 inside l; the gatehouse's 21-row ladder stands free in the roadway (a pier or frame
+  behind it); the mess hall has one foe and an empty east half; the tower's lower east chamber is bare but for a chest;
+  the stable bays' painted ladders look climbable; the masons' scaffold on the Curtain Walk leads to nothing; the yard's
+  west 40 tiles are flat; a guardroom on free cell (-11,2) would close an eastern loop; secret m hangs over the Curtain
+  Walk's open sky; the hanged man is not placed here (he needs a low ceiling). Nobody has played it by hand.
+- **Next: the Bone Yards have no revised Claude art library; the owner said to stop there.** After that order is
+  lifted: the six remaining Phobos districts need libraries first; the castle's five hand-built areas need their
+  directive once-over.
+
 ### Straker's overhaul · 15 December 2026 (branch `claude/nifty-thompson-6fesvn`)
 
 The hero was repainted, re-keyed and his controller tightened. Both of this task's critics approved (the animation critic
