@@ -245,7 +245,7 @@ function layout() {
   for (const D of DISTRICTS) {
     const A = AREA[D.id], R = rng(7000 + hashStr(D.id) % 997);
     // a district whose whole plan is laid by hand (src/areas/) is not grown: it sets its own rooms down, its lord's too
-    if (HANDS[D.id]) { HANDS[D.id]({ A, room: (x, y, w, h, kind = 'room', o) => Object.assign(put(A, x, y, w, h, kind), o || {}), join }); A.cells = A.rooms.reduce((n, q) => n + q.cw * q.ch, 0); continue; }
+    if (HANDS[D.id]) { HANDS[D.id]({ A, room: (x, y, w, h, kind = 'room', o) => Object.assign(put(A, x, y, w, h, kind), o || {}), join, relink }); A.cells = A.rooms.reduce((n, q) => n + q.cw * q.ch, 0); continue; }
     grow(A, R, D.shapes); stitch(A, R); if (D.id !== 'approach') lordRooms(A, R);
   }
   // loops, places to rest, warp stones, secrets and chests

@@ -96,7 +96,7 @@ const P3 = {
   // the ruined mill (about 210 tall): rubble walls two storeys high where the gable stands, broken down toward the land,
   // a doorway 72 high, window holes, the roof's last rafters, ivy over the corner
   mill() { const W = 260, H = 216, img = new Img(W, H), top = (x) => (x < 70 ? 14 + Math.abs(x - 40) * 0.9 : x < 150 ? 60 + Math.floor((x - 70) / 26) * 14 + hash(x >> 3, 1, 4) * 6 : 108 + Math.floor((x - 150) / 30) * 22 + hash(x >> 3, 2, 4) * 8);
-    drystone(img, 10, 0, 236, H, 14, { b: 3, mask: (x, y) => y >= top(x) && y < H });
+    drystone(img, 10, 0, 236, H, 14, { b: 3, foot: 22, mask: (x, y) => y >= top(x) && y < H });
     for (let x = 10; x < 246; x++) { const t = Math.round(top(x)); img.px(x, t, ST[6]); img.px(x, t + 1, ST[5]); }
     const hole = (x, y, w, h, arch) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const dx = Math.abs(i + 0.5 - w / 2), inA = !arch || j > w / 2 || Math.hypot(dx, w / 2 - j) < w / 2; if (inA) img.px(x + i, y + j, i > w - 4 ? ST[1] : EA[0]); } for (let i = -3; i < w + 3; i++) { img.px(x + i, y + h, ST[6]); } for (let j = 0; j < h; j++) { img.px(x - 1, y + j, ST[2]); img.px(x + w, y + j, ST[5]); } };
     hole(112, H - 73, 38, 72, true); hole(34, 64, 20, 30, true); hole(40, 136, 18, 26, false); hole(184, 150, 18, 24, false);

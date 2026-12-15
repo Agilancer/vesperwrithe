@@ -4,87 +4,26 @@
 //   tiles_woods1..6 a stretch's trees and authored set pieces (lazy: loaded when he nears a room that wants them)
 //   tiles_woodsc    the sett, the barrow's chamber
 //   sky/woods_*     the country behind, in three planes a stretch (tools/art/woods_sky.mjs)
-// Painters: woods_kit.mjs (bark, limbs, leaves, stone, timber, warm light), woods_trees.mjs (the species),
+// Painters: woods_ground.mjs (the earths, the lips and slopes), woods_kit.mjs (bark, limbs, leaves, stone, timber, warm
+// light), woods_trees.mjs (the species),
 // woods_props.mjs (the set pieces). Rules (docs/ART_BIBLE.md): master ramps only, one light (the moon, upper right),
 // hard bands, clusters, nothing rotated or scaled, no blending. Warm light only at a fire or a lantern, and close to it.
-import { Img, Atlas, hash, rng, clamp, lerp, fbm, bayer } from './px.mjs';
-import { mod, idx, cylTone, trunk, knot, branch, leaves, fringe, hang, boulder, drystone, logSide, logEnd, outline, veilImg,
-  EA, GR, ST, WD, IR, BK, LF, RT, MO, CL, MN, FOL, OLV, BIR, YEW, CHAR, ASH, GRAVE, AUT, ROPE, GROT, BONE, RAG, DIRT, FLAME, HEATH, OL, NW, E, Z } from './woods_kit.mjs';
+import { Img, Atlas, hash, rng, clamp, fbm, bayer } from './px.mjs';
+import { idx, cylTone, trunk, knot, branch, leaves, fringe, hang, boulder, drystone, logSide, logEnd, outline, veilImg,
+  EA, GR, ST, WD, IR, BK, LF, RT, MO, CL, MN, FOL, OLV, BIR, YEW, CHAR, ASH, GRAVE, AUT, ROPE, GROT, BONE, RAG, FLAME, HEATH, OL, NW, E, Z } from './woods_kit.mjs';
 import * as T from './woods_trees.mjs';
 import { PROPS } from './woods_props.mjs';
+import { earth, lipTile, slopeTile, LIPN, boughSet, dimmed, burrowFloor } from './woods_ground.mjs';
 export { bakeWoodsSky } from './woods_sky.mjs';
 
 // ================================================================ the ground
-// earth under the lip: soil in hard bands and clods, 256 x 128, seamless. kind: 0..2 plain earths; 'rock' the hill's
-// (slabs of grey stone bedded in it); 'char' the blight's (black, lenses of ash); 'pave' packed hardcore under the setts
-// value noise on a lattice that wraps (nx by ny cells of cw by ch px): the same grain all the way across, so a fill
-// tiles with no seam and no flat band down its join
-const pnoise = (x, y, cw, ch, nx, ny, sd) => { const fx = x / cw, fy = y / ch, i = Math.floor(fx), j = Math.floor(fy), sm = (t) => t * t * (3 - 2 * t), u = sm(fx - i), v = sm(fy - j), h = (a, b) => hash(mod(a, nx), mod(b, ny), sd);
-  return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); };
-const soil = (x, y, W, H, sd) => pnoise(x, y, 32, 16, W / 32, H / 16, sd) * 0.58 + pnoise(x, y, 16, 8, W / 16, H / 8, sd + 1) * 0.3 + pnoise(x, y, 8, 4, W / 8, H / 4, sd + 2) * 0.12;
-function fill(kind = 0) {
-  const W = 256, H = 128, img = new Img(W, H), v = typeof kind === 'number' ? kind : kind === 'rock' ? 3 : kind === 'char' ? 4 : 5, sd = 7 + v * 13, B = kind === 'char' ? CHAR : EA;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = soil(x, y, W, H, sd); img.px(x, y, idx(B, n > 0.6 ? 2 : n > 0.44 ? 1 : 0)); }
-  const r = rng(77 + v * 31), P = (x, y, c) => img.px(mod(x, W), mod(y, H), c);
-  const n = kind === 'rock' ? 22 : (4 + v) * 3, C = kind === 'rock' ? GROT : kind === 'char' ? ASH : EA, cb = kind === 'rock' ? 1 : kind === 'char' ? 1 : 2;
-  for (let i = 0; i < n; i++) { const sx = Math.floor(r() * W), sy = Math.floor(r() * H), w = 6 + Math.floor(r() * 8), h = 3 + Math.floor(r() * 3);
-    if (kind === 'rock') { const ww = 16 + Math.floor(r() * 22), hh = 5 + Math.floor(r() * 6), sk = (r() - 0.5) * 0.5;   // great slabs, each its own size, bedded at a slant
-      for (let j = 0; j < hh; j++) for (let k = Math.round(j * 0.7); k < ww - Math.round((hh - j) * 0.5); k++) P(sx + k, sy + j + Math.round(k * sk), idx(GROT, j === 0 ? 2 : j === hh - 1 ? 0 : k > ww - 6 ? 1 : 0)); continue; }
-    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; P(sx + k, sy + j, idx(C, cb + (q < -0.3 && u > -0.2 ? 1 : 0) - (q > 0.5 ? 1 : 0))); } }
-  return img;
-}
-// The lip of each stretch: lip(X, d) is the colour at depth d under the walking line (d < 0 stands over it) at column X
-// (0..63: four variants of the tile, so no lip repeats every 16 px), or 0 for the earth beneath.
-const H2 = (x, y, s) => hash(x, y, s);
-const LIP = {
-  // the Long Road at the wood's edge: a rutted earth track, turf along it in broken lengths, bare pale earth where the
-  // wheels run, the edge of the turf ragged (never a made kerb)
-  a(X, d) { const bare = H2(Math.floor((X + 3) / 11), 2, 5) > 0.62, up = bare ? 0 : [1, 3, 2, 0, 1, 4, 2, 1, 0, 2, 3, 1, 0, 1, 2, 0][(X * 3 + (X >> 4)) & 15], dep = 6 + Math.floor(H2(X >> 2, 4, 5) * 3);
-    if (d < 0) return -d <= up ? GR[d === -up ? 5 : 4] : 0;
-    if (bare) { if (d === 0) return EA[H2(X >> 1, 0, 5) > 0.5 ? 5 : 4]; if (d < 3) return EA[H2(X >> 2, d, 6) > 0.6 ? 4 : 3]; return d < dep ? EA[d < 5 ? 2 : 1] : 0; }
-    if (d === 0) return GR[up ? 4 : 5]; if (d === 1) return GR[4]; if (d === 2) return GR[H2(X >> 1, 2, 5) > 0.4 ? 3 : 2]; if (d === 3) return H2(X >> 1, 3, 5) > 0.5 ? GR[2] : EA[3];
-    return d < dep ? EA[d < 5 ? 2 : 1] : 0; },
-  // the oakwood's floor: leaf litter and moss, a fern frond or an acorn cup standing out of it
-  b(X, d) { const up = [1, 0, 2, 1, 0, 0, 1, 3, 2, 0, 1, 0, 0, 2, 1, 0][(X + (X >> 4)) & 15], moss = H2(X >> 3, 1, 7) > 0.55;
-    if (d < 0) return -d <= up ? (moss ? MO[d === -up ? 5 : 4] : RT[d === -up ? 4 : 3]) : 0; if (d === 0) return moss ? MO[5] : RT[H2(X >> 1, 0, 7) > 0.5 ? 5 : 4]; if (d === 1) return moss ? MO[4] : RT[3];
-    if (d < 4) return moss ? MO[3 - (d > 2 ? 1 : 0)] : RT[H2(X >> 2, d, 7) > 0.6 ? 3 : 2]; if (d === 4) return RT[1]; return d < 6 + (H2(X >> 1, 4, 7) > 0.5 ? 2 : 1) ? EA[d === 5 ? 0 : 1] : 0; },
-  // the river's bank: deep wet grass, mud under it
-  c(X, d) { const up = [2, 4, 6, 3, 1, 0, 3, 5, 7, 4, 2, 1, 0, 2, 5, 3][(X * 3 + (X >> 4)) & 15];
-    if (d < 0) return -d <= up ? GR[d === -up ? 5 : -d > up - 3 ? 4 : 3] : 0; if (d === 0) return GR[up ? 4 : 5]; if (d === 1) return GR[4]; if (d < 5) return GR[3]; if (d === 5) return GR[2];
-    return d < 9 ? DIRT[d === 6 ? 2 : H2(X >> 2, d, 9) > 0.6 ? 2 : 1] : d === 9 ? EA[0] : 0; },
-  // Gallows Hill: thin dry turf over stony earth, its underside ragged; one stone of the hill bedded in it in every fourth tile
-  d(X, d) { const up = [0, 1, 2, 1, 0, 0, 1, 3, 2, 0, 1, 0, 0, 2, 1, 0][(X + (X >> 3)) & 15], st = Math.floor(X / 12) === 3, i = X % 12, dep = 5 + Math.floor(H2(X >> 2, 4, 11) * 3);
-    if (d < 0) return -d <= up ? OLV[d === -up ? 5 : 4] : 0; if (d === 0) return OLV[up ? 4 : 5]; if (d === 1) return OLV[H2(X >> 2, 1, 11) > 0.5 ? 4 : 3]; if (d === 2) return OLV[H2(X >> 1, 2, 11) > 0.45 ? 3 : 2];
-    if (st && i > 1 && i < 11 && d >= 3 + (i < 4 || i > 8 ? 1 : 0) && d <= 7 - (i < 3 || i > 9 ? 1 : 0)) return GROT[d <= 4 ? 4 : d >= 7 ? 1 : i > 7 ? 3 : 2];
-    if (d === 3) return H2(X >> 1, 3, 11) > 0.5 ? OLV[2] : EA[3]; return d < dep ? EA[d < 5 ? 2 : 1] : 0; },
-  // the barrows: pale frosted turf, flecks of chalk in the soil under it
-  e(X, d) { const up = [1, 3, 2, 0, 1, 4, 2, 1, 0, 2, 3, 1, 0, 1, 2, 0][(X * 5 + (X >> 4)) & 15];
-    if (d < 0) return -d <= up ? GRAVE[d === -up ? 5 : 4] : 0; if (d === 0) return GRAVE[5]; if (d === 1) return GRAVE[4]; if (d < 4) return GRAVE[3]; if (d === 4) return GRAVE[2];
-    if (d < 8) return H2(X >> 2, d >> 1, 13) > 0.8 ? BONE[1] : EA[d === 5 ? 0 : 1]; return 0; },
-  // the blight: a crust of ash over charred soil, burnt stubble
-  f(X, d) { const up = [0, 2, 0, 0, 3, 0, 1, 0][(X >> 1) & 7] * (H2(X >> 3, 1, 15) > 0.6 ? 1 : 0);
-    if (d < 0) return -d <= up ? CHAR[d === -up ? 3 : 2] : 0; if (d === 0) return ASH[H2(X >> 2, 0, 15) > 0.7 ? 5 : 4]; if (d === 1) return ASH[3]; if (d === 2) return H2(X >> 2, 2, 15) > 0.5 ? ASH[2] : CHAR[3];
-    if (d < 6) return CHAR[H2(X >> 2, d, 15) > 0.6 ? 2 : 1]; return d < 8 ? CHAR[0] : 0; },
-  // the road paved again before Phobos: setts in two courses, grass in a joint here and there
-  g(X, d) { const j1 = X % 9 === 0, j2 = (X + 4) % 9 === 0;
-    if (d < 0) return d >= -2 && (X % 9 < 2) && H2(Math.floor(X / 9), 1, 17) > 0.66 ? GR[d === -2 ? 5 : 4] : 0; if (d === 0) return j1 ? ST[4] : ST[7 - (H2(Math.floor(X / 9), 0, 17) > 0.6 ? 1 : 0)]; if (d < 5) return j1 ? ST[2] : ST[H2(Math.floor(X / 9), 1, 17) > 0.5 ? 5 : 4]; if (d === 5) return ST[2];
-    if (d < 11) return j2 ? ST[1] : ST[H2(Math.floor((X + 4) / 9), 2, 17) > 0.5 ? 4 : 3]; if (d === 11) return ST[1]; return d < 13 ? EA[0] : 0; },
-};
-const FILLOF = { a: 0, b: 1, c: 2, d: 'rock', e: 0, f: 'char', g: 2 };
-function lipTile(s, n) { const img = new Img(16, 24); for (let x = 0; x < 16; x++) for (let d = -8; d < 16; d++) { const c = LIP[s](n * 16 + x, d); if (c) img.px(x, d + 8, c); } return img; }
-function slopeTile(s, rise, fillImg) { const img = new Img(16, 24); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let d = -8; top + d < 16; d++) { const c = LIP[s]((rise ? 64 : 80) + x, d) || (d >= 0 ? fillImg.get(x, top + d) : 0); if (c) img.px(x, top + d + 8, c); } } return img; }
-function caveFill() {
-  const W = 128, H = 128, img = new Img(W, H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = soil(x, y, W, H, 21); img.px(x, y, idx(EA, n > 0.6 ? 2 : n > 0.44 ? 1 : 0)); }
-  // stones in the earth: few, each its own size and place, the soil's own colour (two of them paler)
-  const r = rng(5); for (let i = 0; i < 9; i++) { const sx = Math.floor(r() * W), sy = Math.floor(r() * H), w = 5 + Math.floor(r() * (i < 2 ? 12 : 8)), h = 3 + Math.floor(r() * (i < 2 ? 5 : 3)), R = EA, b = i < 2 ? 3 : 2; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1; if (u * u + v * v > 1) continue; img.px(mod(sx + k, W), mod(sy + j, H), idx(R, b + (v < -0.3 && u > -0.2 ? 1 : 0) - (v > 0.5 ? 1 : 0))); } }
-  return img;
-}
-function caveBack() {
-  const W = 128, H = 128, img = new Img(W, H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = lerp(fbm(x / 20, y / 20, 33, 3), fbm((x + 128) / 20, y / 20, 33, 3), x / W); img.px(x, y, idx(EA, n > 0.58 ? 1 : 0)); }
-  return img;   // (plain earth: the roots that come down through the sett are pictures hung from its roof, rootHang, never a pattern in the wall)
-}
+// The earths, the lips and the slopes of the open wood are painted in woods_ground.mjs. Here: the sett's and the
+// barrow's earth, and the edges every stretch shares.
+const STRETCHES = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+// the sett's and the barrow's earth: the oakwood's humus (woods_ground.mjs), and behind him in the burrow the same
+// earth two steps down (the roots that come down through the sett are pictures hung from its roof, rootHang, never a
+// pattern in the wall)
+const caveFill = () => earth(1), caveBack = () => dimmed(earth(1), 2);
 // the barrow chamber's wall (128 x 128, laid from the top of the room: the chamber's eight rows take its lower half
 // first): great uprights shoulder to shoulder, dry-stone corbelling over them, all two steps under the floor
 function chamberBack() { const W = 128, H = 128, img = new Img(W, H); img.rect(0, 0, W, H, EA[0]);
@@ -97,7 +36,7 @@ function chamberBack() { const W = 128, H = 128, img = new Img(W, H); img.rect(0
 function edges(cave) {
   let eN = new Img(16, 16); const eS = new Img(16, 16), eW = new Img(16, 16), eE = new Img(16, 16);
   if (!cave) eN = lipTile('c', 0);
-  else for (let x = 0; x < 16; x++) { const d = 3 + (hash(x >> 2, 0, 5) > 0.5 ? 1 : 0); for (let y = 0; y < d; y++) eN.px(x, y, y === 0 ? ST[4] : y === 1 ? ST[3] : ST[2]); eN.px(x, d, EA[3]); }
+  else eN = burrowFloor();
   for (let x = 0; x < 16; x++) { eS.px(x, 15, EA[0]); eS.px(x, 14, EA[1]); }
   if (cave) for (const [x, h] of [[3, 3], [4, 2], [10, 4], [11, 2]]) for (let j = 0; j < h; j++) eS.px(x, 13 - j + h, RT[1]);   // (out of doors the roots under an overhang are pictures of their own: rootHang)
   for (let y = 0; y < 16; y++) { eW.px(0, y, EA[0]); eW.px(1, y, EA[1]); eE.px(15, y, EA[4]); eE.px(14, y, EA[3]); }
@@ -106,24 +45,6 @@ function edges(cave) {
   for (let x = 0; x < 3; x++) { cSW.px(x, 15, EA[0]); cSE.px(15 - x, 15, EA[0]); }
   return { eN, eS, eW, eE, cNW, cNE, cSW, cSE };
 }
-// a bough: a branch he stands on, its top lit by the moon, a dark underside (16 x 24, the walk on the top row); a free
-// end tapers. leafy: leaves hung along it. The hill's are bare, the blight's burnt.
-function boughs(R = BK, leafy = true, LR = FOL) {
-  const mk = (l, r, seed) => { const img = new Img(16, 24);
-    // the leaves first, hung under the limb and round its free end; the limb goes over them, so its top is never hidden
-    if (leafy) { leaves(img, 4 + (seed % 3), 11, 4, 2.6, seed + 3, { n: 3, size: 2.6, b: 1, R: LR }); if (!l || !r) leaves(img, 12 - (seed % 2), 12, 3.6, 2.4, seed + 5, { n: 3, size: 2.4, b: 1, R: LR });
-      if (l) { leaves(img, 2, 8, 4, 4, seed + 7, { n: 5, size: 3, b: 1, R: LR }); fringe(img, 2, 9, 4, 4, seed + 8, { n: 3, R: LR, b: 1, top: false }); }
-      if (r) { leaves(img, 13, 8, 4, 4, seed + 9, { n: 5, size: 3, b: 1, R: LR }); fringe(img, 13, 9, 4, 4, seed + 10, { n: 3, R: LR, b: 1, top: false }); }
-      for (let x = 0; x < 16; x++) for (let y = 0; y < 3; y++) img.px(x, y, 0); }
-    for (let x = 0; x < 16; x++) { const th = l && x < 5 ? 3 + Math.floor(x / 2) : r && x > 10 ? 3 + Math.floor((15 - x) / 2) : 6;
-      for (let j = 0; j < th; j++) img.px(x, j, j === 0 ? (leafy ? CL[hash(x >> 2, 0, seed) > 0.5 ? 4 : 3] : idx(R, hash(x >> 1, 0, seed) > 0.55 ? 6 : 5)) : j === 1 ? idx(R, leafy ? 5 : 4) : j === th - 1 ? idx(R, 1) : j === th - 2 ? idx(R, 2) : idx(R, 3));
-      img.px(x, th, R[0]); }
-    for (let x = 2; x < 14; x++) if (hash(x >> 2, 1, seed) > 0.55 && !(l && x < 5) && !(r && x > 10)) img.px(x, 3, idx(R, 2));
-    if (!leafy && l) for (let k = 0; k < 5; k++) img.px(k, 1 + (k >> 2), idx(R, 3));
-    return img; };
-  return { pl: mk(true, false, 21), pm: mk(false, false, 22), pr: mk(false, true, 23), p1: mk(true, true, 24) };
-}
-
 // ================================================================ what the rooms stand, common to every stretch
 const F = {};
 // a shaft of moonlight down through a gap in the leaves: a dithered veil (transparency only)
@@ -175,19 +96,32 @@ for (let v = 0; v < 3; v++) F['lt' + v] = () => { const w = 22 + v * 9, a = 3 + 
     for (let j = 0; j < th + 3; j++) { const yy = y + j; if (yy > a + 7) break; img.px(i + 2, yy, j === 0 ? RT[4] : j === 1 ? RT[3] : j < th ? RT[2] : RT[1]); } }
   outline(img, RT[0]); return [img, (w >> 1) + 2, a + 6]; };
 // stones bedded in the earth below the lip, in clusters; small ones; a root running through
-for (let v = 0; v < 4; v++) F['ec' + v] = () => { const img = new Img(48, 22), r = rng(800 + v), n = 2 + (v % 3);
+// (each also in the blight's char, suffix k: cool near-black lumps lit in the ash's greys, no warm brown in that ground)
+const CRK = [CHAR[0], CHAR[1], ASH[0], ASH[1], ASH[2], ASH[3]];
+for (const sfx of ['', 'k']) {
+for (let v = 0; v < 4; v++) F['ec' + v + sfx] = () => { const img = new Img(48, 22), r = rng(800 + v), n = 2 + (v % 3), RR = sfx ? CRK : v & 1 ? EA : ST, b0 = sfx ? 2 : v & 1 ? 4 : 2, sh = sfx ? CHAR[0] : EA[0];
   for (let i = 0; i < n; i++) { const w = 6 + Math.floor(r() * (i ? 7 : 12)), h = 4 + Math.floor(r() * (i ? 3 : 6)), sx = 4 + Math.floor(r() * (40 - w)), sy = 3 + Math.floor(r() * (17 - h));
-    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; img.px(sx + k, sy + j, idx(v & 1 ? EA : ST, (v & 1 ? 4 : 2) + (q < -0.35 && u > -0.3 ? 1 : 0) - (q > 0.4 || u < -0.6 ? 1 : 0))); }
-    for (let k = 1; k < w - 1; k++) if (!img.a(sx + k, sy + h)) img.px(sx + k, sy + h, EA[0]); }
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; img.px(sx + k, sy + j, idx(RR, b0 + (q < -0.35 && u > -0.3 ? 1 : 0) - (q > 0.4 || u < -0.6 ? 1 : 0))); }
+    for (let k = 1; k < w - 1; k++) if (!img.a(sx + k, sy + h)) img.px(sx + k, sy + h, sh); }
   return [img, 24, 0]; };
-for (let v = 0; v < 6; v++) F['es' + v] = () => { const img = new Img(24, 12), r = rng(900 + v), n = 1 + (v % 2);
+for (let v = 0; v < 6; v++) F['es' + v + sfx] = () => { const img = new Img(24, 12), r = rng(900 + v), n = 1 + (v % 2), RR = sfx ? CRK : v > 3 ? EA : ST, b0 = sfx ? 2 : v > 3 ? 4 : 2, sh = sfx ? CHAR[0] : EA[0];
   for (let i = 0; i < n; i++) { const w = 4 + Math.floor(r() * (i ? 4 : 8)), h = 3 + Math.floor(r() * (i ? 2 : 3)), sx = 2 + i * 9 + Math.floor(r() * 3), sy = 2 + Math.floor(r() * (8 - h));
-    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; img.px(sx + k, sy + j, idx(v > 3 ? EA : ST, (v > 3 ? 4 : 2) + (q < -0.35 && u > -0.3 ? 1 : 0) - (q > 0.45 || u < -0.6 ? 1 : 0))); }
-    for (let k = 1; k < w - 1; k++) if (!img.a(sx + k, sy + h)) img.px(sx + k, sy + h, EA[0]); }
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w * 2 - 1, q = (j + 0.5) / h * 2 - 1; if (u * u + q * q > 1) continue; img.px(sx + k, sy + j, idx(RR, b0 + (q < -0.35 && u > -0.3 ? 1 : 0) - (q > 0.45 || u < -0.6 ? 1 : 0))); }
+    for (let k = 1; k < w - 1; k++) if (!img.a(sx + k, sy + h)) img.px(sx + k, sy + h, sh); }
   return [img, 12, 0]; };
-for (let v = 0; v < 3; v++) F['er' + v] = () => { const w = 36 + v * 14, img = new Img(w, 18); let y = 6;
-  for (let x = 0; x < w; x++) { if (hash(x >> 3, v, 61) > 0.62) y += hash(x, v, 62) > 0.5 ? 1 : -1; y = clamp(y, 3, 11); const th = x < 4 || x > w - 6 ? 2 : 3; for (let j = 0; j < th; j++) img.px(x, y + j, j === 0 ? RT[3] : j === th - 1 ? RT[0] : RT[1]); }
-  let fx = 10 + v * 6, fy = 9; for (let k = 0; k < 10; k++) { fx++; fy += k % 2; img.px(fx, fy, RT[2]); img.px(fx, fy + 1, RT[0]); }
+}
+// a root lying in the bank: one long easy curve (no zigzag: a root bends, it does not step), thick in its middle and
+// thinning to each end, its top catching the moon a step above its body, a shadow line under it; a rootlet leaves it
+// in a curl that thins to a thread. Kept a step or two above the earth, never brighter than the turf over it.
+for (let v = 0; v < 3; v++) F['er' + v] = () => { const w = 36 + v * 14, img = new Img(w, 18), ph = hash(v, 1, 63) * 6.28, amp = 1.6 + v * 0.6;
+  const yAt = (x) => 8 + amp * Math.sin((x / w) * Math.PI * (1.2 + v * 0.3) + ph), thAt = (x) => { const u = x / (w - 1); return 1 + 2.2 * Math.sin(Math.PI * u) ** 0.6; };
+  for (let x = 0; x < w; x++) { const y = Math.round(yAt(x)), th = Math.round(thAt(x));
+    for (let j = 0; j < th; j++) img.px(x, y + j, j === 0 ? RT[th > 2 ? 3 : 2] : j === th - 1 && th > 1 ? RT[0] : RT[1]);
+    if (th > 1 && !img.a(x, y + th)) img.px(x, y + th, EA[0]); }
+  // the rootlet: off the root's underside a third of the way along, curling down and back, thinning
+  const x0 = Math.round(w * (0.3 + v * 0.15)), dir = v === 1 ? -1 : 1; let px = -1, py = -1;
+  for (let k = 0; k <= 14; k++) { const t = k / 14, a = 0.35 + t * 1.5, x = Math.round(x0 + dir * Math.sin(a) * 7 * t * 1.4), y = Math.round(yAt(x0) + 2 + (1 - Math.cos(a)) * 4 + t * 2);
+    if (x === px && y === py) continue; px = x; py = y; if (img.a(x, y)) continue; img.px(x, y, t < 0.6 ? RT[1] : RT[0]); if (t < 0.35 && !img.a(x, y + 1)) img.px(x, y + 1, RT[0]); }
   return [img, w >> 1, 0]; };
 // a spray of leaves along a bough
 for (let v = 0; v < 4; v++) F['bl' + v] = () => { const w = 22 + v * 6, img = new Img(w + 8, 18);
@@ -242,7 +176,7 @@ export const FACES = { tf: [[2, 3, 4, 5, 6], 3], t: [[2, 3, 4, 5, 6], 2], '': [[
 for (const kind of ['bank', 'cf']) for (const d of ['E', 'W']) for (const [tf, [rowsL, nv]] of Object.entries(FACES)) for (const rows of rowsL) for (let v = 0; v < nv; v++)
   F[`${kind}${d}${rows}${tf}_${v}`] = () => bankFace(kind, d === 'W', rows, v + 1, tf.includes('t'), tf.includes('f'));
 // mist lying on the ford (laid in FRONT of him, a dither a few rows deep: his boots are in it)
-F.mistf = () => { const W = 224, H = 36, img = new Img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2), d = (1 - u * u) * (0.95 - Math.abs(y - 20) / 20) + Math.sin(x / 17 + y / 9) * 0.1; if (d > 0 && bayer(x, y) < d) img.px(x, y, y > 22 ? E.mist[1] : y > 10 ? E.mist[2] : CL[4]); } return [img, 0, H]; };
+F.mistf = () => { const W = 224, H = 36, img = new Img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2), d = ((1 - u * u) * (0.95 - Math.abs(y - 20) / 20) + Math.sin(x / 17 + y / 9) * 0.1) * (y >= 24 ? 0.3 : 0.62); if (d > 0 && bayer(x, y) < d) img.px(x, y, y > 22 ? E.mist[0] : y > 10 ? E.mist[1] : E.mist[2]); } return [img, 0, H]; };   // (thin at the walking line, row 28, and a step down: the ford's edge and his boots must read through it)
 // fallen trunks: lg (two rows, lying on the ground), lp (one row, a way across a gap), fg (the fallen giant: one row to
 // walk, 40 deep): pieces L / M0..2 / R
 const LOGP = (d, end, mid, o = {}) => { const img = new Img(18, d + 2); logSide(img, end === 'R' ? 0 : end === 'L' ? 2 : 1, end === 'L' ? 18 : end === 'R' ? 17 : 17, 1, d, { moss: true, seed: o.seed });
@@ -256,9 +190,16 @@ for (let m = 0; m < 3; m++) { F['lgM' + m] = () => [midLog(30, m), 0, 32]; F['lp
 // planks (16 wide, the deck on the top row): the lookout's boards; the lodge's porch roof (eave: shingles on a fascia)
 const plank = (v, eave) => { const img = new Img(16, 16);
   if (eave) { for (let x = 0; x < 16; x++) for (let j = 0; j < 9; j++) img.px(x, j, j === 0 ? NW[5] : j < 3 ? NW[(x + v * 3) % 8 === 0 ? 2 : 4] : j === 3 ? NW[1] : j < 8 ? NW[(x + v * 5 + 4) % 8 === 0 ? 1 : 3] : NW[1]); return img; }
-  for (let x = 0; x < 16; x++) { if (x === 7 + v || (v === 2 && x === 2)) continue; for (let j = 0; j < 5; j++) img.px(x, j, j === 0 ? NW[5] : j === 4 ? NW[1] : NW[3 - (j > 2 ? 1 : 0)]); }
-  for (let j = 5; j < 9; j++) { img.px(3, j, NW[1]); img.px(12, j, NW[1]); }
-  for (let x = 0; x < 16; x++) img.px(x, 5, x % 3 === 0 ? ROPE[3] : ROPE[2]);
+  // a deck of split boards on a round bearer, seen a little from above: the boards' tops in the moon, their sawn
+  // fronts three pixels deep with the joints between them, the shadow under them, then the bearer, lashed. The bearer
+  // and the deck's edges run on unbroken from tile to tile; the joints and each board's tone are the tile's own.
+  const J = [[5, 11], [3, 9, 14], [7, 12]][v], board = (x) => J.filter((j) => j <= x).length, tone = (x) => (hash(board(x), v, 77) > 0.5 ? 1 : 0);
+  for (let x = 0; x < 16; x++) { const jt = J.includes(x), t = tone(x);
+    img.px(x, 0, jt ? NW[2] : NW[4 + t]); img.px(x, 1, jt ? NW[1] : NW[3 + t]);
+    for (let j = 2; j < 5; j++) img.px(x, j, jt ? NW[0] : j === 4 ? NW[1] : NW[2 + (j === 2 ? t : 0)]);
+    img.px(x, 5, NW[0]);
+    for (let j = 6; j < 10; j++) img.px(x, j, idx(BK, [4, 3, 2, 1][j - 6] + (j === 6 && hash(x >> 2, 3, v) > 0.6 ? 1 : 0))); }
+  const lx = [4, 10, 7][v]; for (let j = 4; j < 10; j++) { img.px(lx + ((j & 1) ? 1 : 0), j, ROPE[j < 6 ? 3 : 2]); img.px(lx + ((j & 1) ? 0 : 1), j, ROPE[1]); }   // the lashing round deck and bearer
   return img; };
 for (let v = 0; v < 3; v++) { F['pk' + v] = () => { const i = plank(v); outline(i); return [i, 0, 16]; }; F['eave' + v] = () => [plank(v, true), 0, 16]; }
 // a ledge of stone jutting from a rock face (the way up out of the ravine): L / M / R
@@ -287,18 +228,20 @@ const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v
 const put = (a, name, img, ox = 0, oy = 0) => { a.items.push({ name, img, ox, oy, meta: {} }); };
 const blank = () => new Img(1, 1);
 function baseSet(a, cave) {
-  const fi = cave ? caveFill() : fill(0); put(a, 'fill', fi); put(a, 'back', cave ? caveBack() : new Img(16, 16));
+  const fi = cave ? caveFill() : earth(0); put(a, 'fill', fi); put(a, 'back', cave ? caveBack() : new Img(16, 16));
   const e = edges(cave); for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, e[k], 0, k === 'eN' && !cave ? 8 : 0);
-  const b = boughs(); for (const k of ['pl', 'pm', 'pr', 'p1']) put(a, k, b[k]);
+  const b = boughSet({ leafy: true }); for (const [k, im] of Object.entries(b)) put(a, k, im);   // the boughs (woods_ground.mjs): pm in three variants
   if (cave) { put(a, 'backS', chamberBack()); put(a, 'eNs', lipTile('g', 0), 0, 8);
+    for (let k = 0; k < LIPN; k++) { put(a, 'eN' + k, burrowFloor(k)); put(a, 'eNs' + k, lipTile('g', k), 0, 8); }   // the floors in variants (world.js lays them in no order)
     const mk = (rise) => { const img = new Img(16, 16); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let y = top; y < 16; y++) img.px(x, y, y - top < 2 ? ST[3] : fi.get(x, y)); } return img; }; put(a, 'up', mk(true)); put(a, 'dn', mk(false)); return; }
-  // each stretch's earth, lip (four variants), slopes and boughs
-  const fills = {}; for (const k of [1, 2, 'rock', 'char']) { fills[k] = fill(k); put(a, 'fill' + k, fills[k]); } fills[0] = fi;
-  put(a, 'up', slopeTile('c', true, fi), 0, 8); put(a, 'dn', slopeTile('c', false, fi), 0, 8);
-  for (const s of Object.keys(LIP)) { const f = fills[FILLOF[s]];
-    for (let n = 0; n < 4; n++) put(a, 'eN' + s + n, lipTile(s, n), 0, 8); put(a, 'eN' + s, lipTile(s, 0), 0, 8);
-    put(a, 'up' + s, slopeTile(s, true, f), 0, 8); put(a, 'dn' + s, slopeTile(s, false, f), 0, 8); put(a, 'cNW' + s, blank()); put(a, 'cNE' + s, blank()); }
-  for (const [s, R, leafy, LR] of [['d', BK, false], ['f', CHAR, false], ['e', BK, true, [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]]]]) { const bb = boughs(R, leafy, LR); for (const k of ['pl', 'pm', 'pr', 'p1']) put(a, k + s, bb[k]); }
+  // each stretch's earth, lip (LIPN variants: src/woods.js r.lipN), slopes (the earth under them is the room's fill,
+  // laid by src/world.js) and boughs
+  for (const k of [1, 2, 'rock', 'char']) put(a, 'fill' + k, earth(k));
+  put(a, 'up', slopeTile('c', true), 0, 8); put(a, 'dn', slopeTile('c', false), 0, 8);
+  for (const s of STRETCHES) {
+    for (let n = 0; n < LIPN; n++) put(a, 'eN' + s + n, lipTile(s, n), 0, 8); put(a, 'eN' + s, lipTile(s, 0), 0, 8);
+    put(a, 'up' + s, slopeTile(s, true), 0, 8); put(a, 'dn' + s, slopeTile(s, false), 0, 8); put(a, 'cNW' + s, blank()); put(a, 'cNE' + s, blank()); }
+  for (const [s, R, leafy, LR] of [['d', BK, false], ['f', CHAR, false], ['e', BK, true, [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]]]]) { const bb = boughSet({ R, leafy, LR }); for (const k of ['pl', 'pr', 'p1']) put(a, k + s, bb[k]); for (const v of ['', 1, 2]) put(a, 'pm' + s + v, bb['pm' + v]); }
 }
 const addAll = (a, pics) => { for (const [k, f] of Object.entries(pics)) { const r = typeof f === 'function' ? f() : f; a.add(k, r[0], { ox: r[1], oy: r[2] }); } };
 // the cave's own pictures: the sett's bones and root curtain, the barrow chamber's tomb
@@ -337,7 +280,7 @@ const STRETCH = {
   3: () => ({ ...T.trunkSet('alder', { w: 30, wb: 44 }), ...crowns(FOL), ...many('rooth', 6, (v) => rootHang(v)), oakA: () => T.oak(3, { ext: [999, 44], fall: [{ s: 1, at: 44, run: 36 }], deep: 40 }), alder0: () => T.alder(4), alder1: () => T.alder(5, { ext: [22, 999] }), alderF: () => T.alder(4, { ext: [999, 16], fall: [{ s: 1, at: 16, run: 24 }], deep: 28 }), ...many('willow', 2, (v) => T.willow(2 + v * 5)), ...many('pollard', 2, (v) => T.pollard(3 + v * 4)),
     mill: PROPS[3].mill, millwheel: PROPS[3].millwheel, abut: PROPS[3].abut, abutE: () => { const [im, ox, oy] = PROPS[3].abut(); return [im.flipX(), im.w - ox, oy]; }, parapet: PROPS[3].parapet, parapetE: () => { const [im, ox, oy] = PROPS[3].parapet(); return [im.flipX(), im.w - ox, oy]; },
     pier: PROPS[3].pier, weir: PROPS[3].weir, punt: PROPS[3].punt, ...many('rush', 3, (v) => PROPS[3].rush(v)) }),
-  4: () => ({ ...T.trunkSet('oak', { w: 36, wb: 52 }), tkT: T.trunkSet('oak', { w: 36 }).tkT, hangTree: T.hangTree, ...many('thorn', 2, (v) => T.thorn(2 + v * 3)), ...LOOK, ...crowns(FOL),
+  4: () => ({ ...T.trunkSet('oak', { w: 36, wb: 52 }), tkT: T.trunkSet('oak', { w: 36, wb: 52 }).tkT, hangTree: T.hangTree, ...many('thorn', 2, (v) => T.thorn(2 + v * 3)), ...LOOK, ...crowns(FOL),
     barrels: () => { const img = new Img(34, 34); for (const [x, y] of [[1, 3], [17, 5]]) for (let j = 0; j < 31 - y + 2; j++) for (let i = 0; i < 15; i++) { const u = (i + 0.5) / 15; img.px(x + i, y + j, j === 4 || j === 22 ? IR[2 + (u > 0.6 ? 2 : 0)] : j === 0 ? NW[5] : idx(NW, 2 + cylTone(u) - (i % 4 === 0 ? 1 : 0))); } outline(img); return [img, 1, 33]; },
     crook: PROPS[6].crook,
     gibbet: PROPS[4].gibbet, gallows: PROPS[4].gallows, lodge: PROPS[4].lodge, porchpost: PROPS[4].porchpost, trophy: PROPS[4].trophy, shrine: PROPS[4].shrine, plinth: PROPS[4].plinth, cairn: PROPS[4].cairn, peltrack: PROPS[4].peltrack }),
@@ -352,7 +295,7 @@ export function bakeWoods() {
   for (const [id, cave] of [['woods', false], ['woodsc', true]]) {
     const a = new Atlas(1024); baseSet(a, cave);
     if (!cave) addAll(a, F); else addAll(a, CF);
-    out[id] = { atlas: a, meta: { outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
+    out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
   for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); addAll(a, f()); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }
   return out;

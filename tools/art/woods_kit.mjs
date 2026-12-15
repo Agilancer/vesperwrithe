@@ -41,7 +41,8 @@ export function veilImg(img, c, fn) { for (let y = 0; y < img.h; y++) for (let x
 // ---------------------------------------------------------------- bark
 // A trunk from y0 down to y1 centred on cx: w wide at the top, wb at the foot (o.wf(v) may shape it instead), o.lean(v)
 // bends it. o.style: 'oak' deep furrows in long runs; 'pine' plates; 'birch' white with black lenticels and a dark
-// foot; 'yew' fluted; 'alder' dark with moss on the moon side; 'char' burnt black, cracked. The moon rims the east edge.
+// foot; 'yew' fluted (its flutes one skeleton in every piece, as bark()'s fissures); 'alder' dark with moss on the moon
+// side; 'char' burnt black, cracked. The moon rims the east edge. o.phase: where in the bark's 32-row skeleton y0 falls.
 export function trunk(img, cx, y0, y1, w, o = {}) {
   const st = o.style || 'oak', seed = o.seed || 1, wb = o.wb ?? w;
   const R = o.R || { oak: BK, pine: WD, birch: BIR, yew: RT, alder: BK, char: CHAR }[st], b = o.b ?? { oak: 2, pine: 2, birch: 3, yew: 2, alder: 1, char: 1 }[st];
@@ -49,20 +50,44 @@ export function trunk(img, cx, y0, y1, w, o = {}) {
     const v = (y - y0) / Math.max(1, y1 - y0 - 1), ww = o.wf ? o.wf(v) : lerp(w, wb, Math.pow(v, 3)), lean = o.lean ? o.lean(v) : 0, x0 = Math.round(cx - ww / 2 + lean), x1 = Math.round(cx + ww / 2 + lean);
     for (let x = x0; x < x1; x++) {
       const u = (x - x0 + 0.5) / (x1 - x0), k = x - x0; let t = b + cylTone(u), c = 0;
-      if (st === 'oak' || st === 'alder') { const col = Math.floor(k / 3), run = hash(col + Math.round(lean), Math.floor((y + hash(col, 2, seed) * 40) / 9), seed);
-        if (u > 0.08 && u < 0.86 && run < 0.24) t -= 1; if (u > 0.3 && u < 0.8 && run > 0.92) t += 1;
-        if (st === 'alder' && u > 0.5 && hash(k >> 2, (y + (k >> 2) * 5) >> 3, seed + 3) > 0.74) c = idx(MO, 2 + (u > 0.7 ? 1 : 0)); }
-      else if (st === 'pine') { const col = Math.floor(k / 5), row = Math.floor((y + (col & 1) * 5) / 10), e = (k % 5 === 0) || ((y + (col & 1) * 5) % 10 === 0); if (e && u > 0.06) t -= 1; else if (hash(col, row, seed) > 0.7 && u > 0.35) t += 1; }
+      if (st === 'oak' || st === 'alder' || st === 'pine' || st === 'char') { const q = bark(st, k, y + (o.phase ?? 0), x1 - x0, seed); t += q.t; if (q.c === 'moss' && u > 0.45) c = idx(MO, 2 + (u > 0.7 ? 1 : 0)); }
       else if (st === 'birch') { if (v > 0.86) { t = 1 + (u > 0.6 ? 1 : 0) - (hash(k >> 1, y >> 2, seed) < 0.35 ? 1 : 0); } else { const band = Math.floor(y / 5), h = hash(band, 1, seed), s0 = Math.floor(hash(band, 2, seed) * (x1 - x0 - 3)), len = 3 + Math.floor(h * 5);
           if (h > 0.45 && y % 5 < (h > 0.85 ? 2 : 1) && k >= s0 && k < s0 + len) t = 0; else if (h < 0.12 && y % 5 === 2 && u > 0.2 && u < 0.7) t -= 1; } }
-      else if (st === 'yew') { const fl = (u * (2.4 + (seed % 3) * 0.4) + Math.sin(y / 31 + seed) * 0.12) % 1; t = b + (fl < 0.14 ? -2 : fl < 0.34 ? -1 : fl < 0.7 ? 0 : fl < 0.9 ? 1 : -1) + (u > 0.7 ? 1 : u < 0.15 ? -1 : 0); if (hash(k >> 1, y >> 3, seed) > 0.9) t -= 1; }
-      else if (st === 'char') { const col = Math.floor(k / 4), run = hash(col, Math.floor((y + hash(col, 2, seed) * 30) / 7), seed); if (run < 0.3) t -= 1; if (run > 0.9 && u > 0.4) t += 1; }
+      else if (st === 'yew') { const ph = (((y + (o.phase ?? 0)) % 32) + 32) % 32, fl = (((u * 2.8 + Math.sin((ph / 32) * 6.283) * 0.025 + Math.sin((Math.PI * ph) / 32) * (hash(seed, 1, 5) - 0.5) * 0.4 + Math.sin((Math.PI * ph) / 16) * (hash(seed, 2, 5) - 0.5) * 0.12) % 1) + 1) % 1; t = b + (fl < 0.14 ? -2 : fl < 0.34 ? -1 : fl < 0.7 ? 0 : fl < 0.9 ? 1 : -1) + (u > 0.7 ? 1 : u < 0.15 ? -1 : 0); if (hash(k >> 1, y >> 3, seed) > 0.9) t -= 1; }
       c = c || idx(R, t);
       if (x === x1 - 1 && o.rim !== false) c = st === 'birch' ? BIR[5] : (y + seed) % 7 < 5 ? CL[3] : CL[2];
       if (x === x0) c = idx(R, st === 'birch' && v <= 0.86 ? 1 : b - 2);
       img.px(x, y, c);
     }
   }
+}
+// Bark as it grows: ridges split by fissures that run up the bole, wander and now and then meet. The fissures are a
+// skeleton shared by every piece of one kind of trunk (the room stacks tkM pieces in any order, tkB under them, tkT
+// over): each fissure keeps to the same place every 32 rows, and a piece's own wander (sin of pi y / 32) is nothing at
+// the rows where pieces meet. A fissure is the darkest; the ridge's west flank beside it sits in shadow, its east flank
+// takes the moon; a ridge is broken across into plates (a dark crack, the top of the plate under it lit), the pine's
+// into many, the oak's into long ones, the alder's hardly at all. Returns the step to add, and 'moss' where it grows.
+const BARK = { oak: { n: 5.5, wob: 0.5, env: 6, core: 1.1, br: 0.5, brk: 14 }, alder: { n: 8, wob: 0.4, env: 4, core: 0.6, br: 0.18, brk: 20, moss: true }, pine: { n: 7, wob: 0.4, env: 3, core: 0.6, br: 0.9, brk: 9 }, char: { n: 4.5, wob: 0.5, env: 5, core: 0.8, br: 0.85, brk: 8 } };
+export function bark(st, k, y, W, seed) {
+  const B = BARK[st], n = Math.max(2, Math.round(W / B.n)), ph = ((y % 32) + 32) % 32, sk = st.length * 17 + 3, env = Math.sin((Math.PI * ph) / 32);
+  let best = 1e9, bi = 0, side = 0;
+  for (let i = -1; i <= n; i++) { const fx = ((i + 0.5 + (hash(i, 1, sk) - 0.5) * 0.5) / n) * W + Math.sin((ph / 32) * 6.283 + hash(i, 2, sk) * 6.283) * B.wob + env * (hash(i, 3, seed) - 0.5) * B.env + Math.sin((Math.PI * ph) / 16) * env * (hash(i, 7, seed) - 0.5) * 2, d = k - fx;
+    if (Math.abs(d) < Math.abs(best)) { best = d; bi = i; } }
+  const ad = Math.abs(best); let t = 0;
+  const core = B.core * (k > W * 0.2 && k < W * 0.85 ? 1 : 0.6); if (ad < core) t = -2; else if (ad < core + 1) t = best > 0 ? -1 : 1;   // the fissure; the shadowed west flank of the ridge east of it, the lit east flank of the ridge west of it
+  // the ridge this pixel is on: between fissure bi and the next one on its side
+  const ridge = best > 0 ? bi : bi - 1;
+  if (ad >= core) { const cyc = B.brk + Math.floor(hash(ridge, 4, seed) * B.brk), off = Math.floor(hash(ridge, 5, seed) * cyc), yy = ph + off, ry = ((yy % cyc) + cyc) % cyc;
+    const breaks = hash(ridge, Math.floor(yy / cyc), seed + 9) < B.br && ph > 1 && ph < 30;
+    if (breaks && ry === 0) t = -1; else if (breaks && ry === 1 && t < 1) t += 1;
+    if (st === 'pine' && hash(ridge, Math.floor(yy / cyc), seed + 4) > 0.75 && t === 0) t = -1; }
+  // moss in patches of no shape (a value noise on cells three pixels by four, wrapping every 32 rows), heavier on the
+  // west side away from the moon; where pieces meet every piece has the same patches (sk), between them its own (seed)
+  if (!B.moss || ad <= core + 0.6) return { t, c: 0 };
+  const mn = (sd) => { const fx = k / 4, fy = ph / 5.333, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, s = (q) => q * q * (3 - 2 * q), h = (a, b) => hash(a, ((b % 6) + 6) % 6, sd);
+    return (h(i, j) * (1 - s(u)) + h(i + 1, j) * s(u)) * (1 - s(v)) + (h(i, j + 1) * (1 - s(u)) + h(i + 1, j + 1) * s(u)) * s(v); };
+  const m = mn(sk + 6) * (1 - env) + mn(seed + 6) * env + (0.5 - k / W) * 0.35;
+  return { t, c: m > 0.6 ? "moss" : 0 };
 }
 // a knot: a dark eye, its lower lip lit
 export function knot(img, x, y, R = BK, b = 2) { for (const [i, j, t] of [[0, 0, -2], [1, 0, -2], [0, 1, -1], [1, 1, -2], [-1, 0, 0], [2, 0, 1], [0, 2, 1], [1, 2, 1], [0, -1, 0], [1, -1, 0]]) img.px(x + i, y + j, idx(R, b + t)); }
@@ -168,13 +193,21 @@ export function menhir(img, cx, yb, w, h, seed, o = {}) {
   // the top edge takes the moon
   for (let k = Math.round(cx - w); k < cx + w; k++) for (let y = yb - h - 4; y < yb; y++) if (img.a(k, y)) { img.px(k, y, idx(R, b + 2)); if (img.a(k, y + 1)) img.px(k, y + 1, idx(R, b + 1)); break; }
 }
-// dry-stone walling: flat stones in rough courses, some gaps dark, lit tops
+// Dry-stone walling: courses of their own heights, stones of their own lengths, no two joints over each other. Each stone
+// is lit along its top and down its east end (the moon), sits a step down along its foot, has its corners worn off into
+// the joints, and its own tone a step either way; pitting in pairs, and lichen on a few. o.foot: the last rows go a
+// step darker (damp, and the shadow of what grows at a wall's foot). o.mask(x, y): only where it says.
 export function drystone(img, x0, y0, w, h, seed, o = {}) {
-  const R = o.R || ST, b = o.b ?? 3, mask = o.mask;
-  for (let y = y0, row = 0; y < y0 + h; row++) { const ch = 5 + Math.floor(hash(row, 0, seed) * 3); let x = x0 - Math.floor(hash(row, 1, seed) * 8);
-    while (x < x0 + w) { const sw = 7 + Math.floor(hash(x, row, seed) * 9), t = b + Math.floor(hash(x, row, seed + 1) * 3) - 1;
+  const R = o.R || ST, b = o.b ?? 3, mask = o.mask, foot = o.foot ?? 0;
+  for (let y = y0, row = 0; y < y0 + h; row++) { const ch = 5 + Math.floor(hash(row, 0, seed) * 4); let x = x0 - Math.floor(hash(row, 1, seed) * 10);
+    while (x < x0 + w) { const sw = 6 + Math.floor(hash(x, row, seed) * hash(x, row, seed + 3) * 16) + 2, hv = hash(x, row, seed + 1), t = b + (hv < 0.3 ? -1 : hv > 0.88 ? 1 : 0), lich = hash(x, row, seed + 2) > 0.86;
       for (let j = 0; j < ch && y + j < y0 + h; j++) for (let i = 0; i < sw; i++) { const X = x + i, Y = y + j; if (X < x0 || X >= x0 + w || (mask && !mask(X, Y))) continue;
-        img.px(X, Y, i === sw - 1 || j === ch - 1 ? idx(R, b - 2) : j === 0 ? idx(R, t + 1) : idx(R, t)); }
+        const jt = i === sw - 1 || j === ch - 1, corner = (i === 0 || i === sw - 2) && (j === 0 || j === ch - 2);
+        let c; if (jt || corner) c = idx(R, b - 2);
+        else { let tt = t + (j === 0 ? 1 : 0) + (i === sw - 2 && j < ch - 2 ? 1 : 0) - (j === ch - 2 ? 1 : 0) - (i === 0 && j > 0 ? 1 : 0) - (Y >= y0 + h - foot ? 1 : 0);
+          if (j > 0 && j < ch - 2 && i > 0 && i < sw - 2 && hash(X >> 1, Y, seed + 5) > 0.93) tt -= 1;
+          c = idx(R, tt); if (lich && j > 0 && j < ch - 2 && i > 1 && i < sw - 3 && hash(X >> 1, Y >> 1, seed + 6) > 0.55) c = (j === 1 ? LICH[3] : LICH[2]); }
+        img.px(X, Y, c); }
       x += sw; }
     y += ch; }
 }
