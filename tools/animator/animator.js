@@ -2,7 +2,7 @@
 // skeleton, with that skeleton laid over it to be pulled about frame by frame, and the weapon of the attack in his hand.
 // Edits stay in the page (and in localStorage) until Save, which downloads them as one .json; that file is applied to the
 // repo with `node tools/anim_import.mjs <file>` and a bake (docs/ANIMATOR.md).
-import { buildAnims, RAW, ORIG, prepAnim, drawHero, solve, ANGLES, floorSafe, floorPad, lashCells, ATTACK, TR, HIP_K } from '../art/hero.mjs';
+import { buildAnims, RAW, ORIG, prepAnim, drawHero, solve, ANGLES, floorSafe, floorPad, lashCells, lashStreak, ATTACK, TR, HIP_K } from '../art/hero.mjs';
 import { weaponFrame } from '../art/packs/arms.mjs';
 import { bowShape, lashLine } from '../art/arms_parts.mjs';
 import { Frame, add, ang } from '../art/rig.mjs';
@@ -95,11 +95,11 @@ function weaponSprites(w, pose, F) {
     out.push({ ...cached(`b|${w.id}|${pose.wi}|${pose.bow}|${pull}`, () => { const G = new Frame(176, 176, 88, 88), u = ANGLES[pose.wi].u, n = [u[1], -u[0]], h = [G.ox + 0.5, G.oy + 0.5]; G.part((L) => { bowShape(L, w, h, u, n, 1, pull && [G.ox + 0.5 + pull[0], G.oy + 0.5 + pull[1]], pose.bow === 'draw' || pose.bow === 'nock'); glove(L, h, u, n); }); G.finish({ selout: false }); return G; }), at: hd });
     return { out, ai: pose.wi };
   }
-  const ai = floorSafe(pose, hand, bucket(w), floorPad(S.name));
+  const ai = floorSafe(pose, hand, bucket(w), floorPad(S.name, w.type));
   out.push({ ...cached(`w|${w.id}|${ai}`, () => weaponFrame(w.id, ai)), at: hd });
   if (w.cls === 'whip' && pose.lash) {
     const img = new Img(480, 320), O = [240, 260];
-    lashLine(img, lashCells([O[0] + hd[0] + 0.5, O[1] + hd[1] + 0.5], pose, w.lash, O[1] - 2), w, INK, pose.crack, TR);
+    const lc = lashCells([O[0] + hd[0] + 0.5, O[1] + hd[1] + 0.5], pose, w.lash, O[1] - 2); lashLine(img, lc, w, INK, pose.crack, TR); if (pose.streak) lashStreak(img, lc);
     out.unshift({ canvas: toCanvas(img), ox: O[0], oy: O[1], at: [0, 0] });
   }
   return { out, ai };
@@ -157,7 +157,7 @@ function rigGeom(pose, F, w) {
   const g = solve(pose), toe = (lg) => { const a = (lg.pitch * Math.PI) / 180; return add(lg.ankle, [Math.cos(a), Math.sin(a)], 6.4); };
   const head = add(add(g.neck, g.up, 3.3), g.fr, 0.6), grip = F.anchors.hand, wo = pose.wo || [0, 0], fist = [grip[0] - wo[0], grip[1] - wo[1]];
   const G = { g, toeN: toe(g.legN), toeF: toe(g.legF), head, grip, fist };
-  if (w) { const ai = w.anim === 'bow' ? pose.wi : floorSafe(pose, grip, bucket(w), floorPad(S.name)), u = ANGLES[ai].u, len = w.cls === 'whip' ? 8 : w.anim === 'bow' ? 16 : w.cls === 'throw' || w.cls === 'shoot' ? 12 : w.reach; G.ai = ai; G.tip = add(grip, u, len); G.len = len; const k = (pose.w * Math.PI) / 180; G.key = add(grip, [Math.cos(k), -Math.sin(k)], len); }
+  if (w) { const ai = w.anim === 'bow' ? pose.wi : floorSafe(pose, grip, bucket(w), floorPad(S.name, w.type)), u = ANGLES[ai].u, len = w.cls === 'whip' ? 8 : w.anim === 'bow' ? 16 : w.cls === 'throw' || w.cls === 'shoot' ? 12 : w.reach; G.ai = ai; G.tip = add(grip, u, len); G.len = len; const k = (pose.w * Math.PI) / 180; G.key = add(grip, [Math.cos(k), -Math.sin(k)], len); }
   return G;
 }
 function drawRig(pose, F, w) {

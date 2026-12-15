@@ -1,7 +1,8 @@
 // The hero: movement in the old castle manner (held jumps, a backdash hop, attacks that plant the feet on the ground and
 // ride the jump in the air), the simulated scarf, dithered afterimages, and the RPG sheet.
 // Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (near shoulder),
-// hd (striking-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear), ey (eye pixel for the blink, or null) } and
+// hd (striking-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear; the heavy swings also carry
+// wh, the angles a great axe or great hammer is held at so its head clears the floor), ey (eye pixel for the blink, or null) } and
 // tsets[set] = { trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet } (the smears shared by every weapon swung
 // alike, src/arms.js tsetOf); the weapons themselves are in the arms packs (frames w_<id>_<angle>, see packOf below).
 // His hands are empty until he strikes: the weapon is drawn only for the length of an attack.
@@ -26,7 +27,7 @@ import { plungeLand } from './enemies.js';
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
 const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
-const CANCEL = { slash: 14, crush: 17, heavy: 19, thrust: 13, stab: 7, whip: 13, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short
+const CANCEL = { slash: 14, crush: 17, heavy: 26, thrust: 16, stab: 7, whip: 15, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short (never before its last striking frame is over: a heavy blow keeps its weight)
 const BUF = 6;                                                               // ticks an early press of strike, dodge or cast is remembered (jump keeps its own seven)
 const DASH_TAIL = 12, DASH_CD = 18;                                          // from this tick of a backdash he may crouch, jump or strike out of its skid; ticks before the next one
 const TURN = 5, SKID = 5;                                                    // the pivot at a run and the brake: short, and never a step backwards
@@ -61,7 +62,7 @@ const kick = (p, vx, vy) => { for (const tail of [p.scarf, p.scarf2]) for (let i
 // he has turned round: the tails are not put behind him, they are thrown there. For a few ticks they may cross his
 // shoulders (chain() lets them through while swingT runs), and an impulse that grows towards the tips whips them over.
 const SWING = 18;
-const turnScarf = (p, lift = -0.7) => { p.swingT = SWING; kick(p, -p.face * 3.8, lift); };
+const turnScarf = (p, lift = -0.3) => { p.swingT = SWING; kick(p, -p.face * 3.8, lift); };
 
 export function gainXp(n) {
   const s = G.save; s.xp += n;
@@ -110,13 +111,15 @@ export function attackBox(p) {
 }
 
 // one scarf tail: verlet nodes on a fixed-length chain, blown by the wind, kept behind the line of the spine and below the bun
+// (no node outruns 4 px a tick: it is cloth, not a lash)
 function chain(nodes, p, ax, ay, sx, wind, t, phase) {
-  const n = nodes.length, sw = p.swingT > 0 ? 40 * (p.swingT / SWING) : 0; nodes[0].x = ax; nodes[0].y = ay;
-  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n, vx = (q.x - q.px) * 0.88, vy = (q.y - q.py) * 0.88; q.px = q.x; q.py = q.y; q.x += vx + wind[0] * (0.06 + 0.03 * k) + Math.sin(t * 0.07 - i * 0.55 + phase) * 0.045 * (0.4 + k); q.y += vy + 0.12 + wind[1] * 0.08 + Math.cos(t * 0.07 - i * 0.55 + phase) * 0.03 * (0.4 + k); }
+  const n = nodes.length, sw = p.swingT > 0 ? 40 * (p.swingT / SWING) : 0, dmp = p.swingT > 0 ? 0.8 : 0.88; nodes[0].x = ax; nodes[0].y = ay;   // (thrown over on a turn it is heavier in the air, so it lands and stays)
+  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n; let vx = (q.x - q.px) * dmp, vy = (q.y - q.py) * dmp; const sp = Math.hypot(vx, vy); if (sp > 4) { vx *= 4 / sp; vy *= 4 / sp; } q.px = q.x; q.py = q.y; q.x += vx + wind[0] * (0.06 + 0.03 * k) + Math.sin(t * 0.07 - i * 0.55 + phase) * 0.045 * (0.4 + k); q.y += vy + 0.17 + wind[1] * 0.08 + Math.cos(t * 0.07 - i * 0.55 + phase) * 0.03 * (0.4 + k); }
   for (let it = 0; it < 4; it++) for (let i = 1; i < n; i++) {
     const a = nodes[i - 1], b = nodes[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, f = (d - SEG) / d; b.x -= dx * f; b.y -= dy * f;
     const lx = (b.x - p.x) * p.face, lim = sx - Math.min(i, 3) * 0.7 + sw; if (lx > lim) b.x = p.x + lim * p.face;   // never across the face or chest (but over the shoulder as he turns)
     if (b.y < ay - 1 && (b.x - p.x) * p.face > sx - 11) b.y = ay - 1;                                                // never up over the bun
+    if (p.swingT > 0 && b.y < ay - 5) b.y = ay - 5;                                                                  // and as it goes over on a turn, never higher than his ear: it crosses his shoulders, it does not stand up
     const fl = p.onGround ? p.y - 1 : p.y + 14; if (b.y > fl) b.y = fl;
   }
 }
@@ -188,7 +191,7 @@ export function updatePlayer() {
     const steer = !(p.kickT > 0 || p.flingT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'grapple');
     if (!p.atk && p.state !== 'dash' && steer) {
       if (p.onGround && mv === p.face && Math.abs(p.vx) > 1) p.runT = (p.runT || 0) + 1; else if (p.onGround || mv !== p.face) p.runT = 0;
-      if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnScarf(p, -0.8); } }
+      if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnScarf(p, 0); } }
       else {
         const running = p.onGround && (p.anim === 'run' || p.anim === 'landRun'); if (!p.onGround) p.turnT = 0;
         if (mv && mv !== p.face) { p.face = mv; turnScarf(p); if (running) { p.turnT = TURN; spawnFx('dust', p.x - mv * 8, p.y, { front: false }); } else if (p.onGround) p.pivot = true; }
@@ -300,13 +303,16 @@ export function updatePlayer() {
   if (--p.blink < -4) p.blink = irnd(150, 320);
 
   // ---- afterimages and scarf
-  const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && Math.abs(p.vy) > 2.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
+  const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && p.vy > 3.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
   const lastG = p.trail[p.trail.length - 1]; if (fast && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) >= GAP)) { ghost(p); if (p.trail.length > GHOSTS) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four
-  for (const t of p.trail) { t.t++; if (t.t === FADE[0]) tone(t.c, 1); else if (t.t === FADE[1]) tone(t.c, 2); }
-  while (p.trail.length && p.trail[0].t >= FADE[2]) pool.push(p.trail.shift().c);
-  const an = A[shownName(p)], [fi] = animAt(an, shownT(p)), sc = an.sc[fi], ax = p.x + sc[0] * p.face, ay = p.y + sc[1];
+  for (const t of p.trail) { t.t++; if (t.t === FADE[0]) tone(t.c, 1); }
+  while (p.trail.length && p.trail[0].t >= FADE[1]) pool.push(p.trail.shift().c);
+  // the knot is painted on the back of his neck; when he turns it does not jump the 14 px to the other side, it is carried round behind his neck in six ticks
+  const an = A[shownName(p)], [fi] = animAt(an, shownT(p)), sc = an.sc[fi], kt = sc[0] * p.face; p.kx = p.kx === undefined || Math.abs(kt - p.kx) <= 3 ? kt : p.kx + clamp(kt - p.kx, -2.5, 2.5);
+  if (p.state === 'dash') p.swingT = SWING;   // going back, the tails are left in front of him: they may cross his shoulders for as long as he does, and are let fall behind again after
+  const ax = p.x + p.kx, ay = p.y + sc[1];
   const gust = 0.9 + 0.5 * Math.sin(G.tick * 0.013) + 0.3 * Math.sin(G.tick * 0.031 + 1), wind = [-p.face * gust - p.vx * 1.3, -p.vy * 0.5];
-  if (p.fresh || Math.abs(p.scarf[1].x - ax) + Math.abs(p.scarf[1].y - ay) > 24) { settleScarf(p, ax, ay, sc[0]); p.fresh = false; }   // a new room, or he was put somewhere else
+  if (p.fresh || Math.abs(p.scarf[1].x - ax) + Math.abs(p.scarf[1].y - ay) > 24) { p.kx = kt; settleScarf(p, p.x + kt, ay, sc[0]); p.fresh = false; }   // a new room, or he was put somewhere else
   chain(p.scarf, p, ax, ay, sc[0], wind, G.tick, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sc[0] - 1, wind, G.tick, 2.1);
 }
 
@@ -322,7 +328,7 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
   const w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
   if (!bare) { if (w.cls === 'whip') draw(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip); else { const ts = H.tsets[w.tset], tk = ts && ts.trails[a.name] && ts.trails[a.name][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip); } }
   if (w.anim === 'bow') { draw(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); return; }
-  const wa = (w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];          // longer blades are held at angles that keep the point off the floor
+  const wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];   // longer blades, and heads, are held at angles that keep them off the floor
   if (wa >= 0) draw(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
 }
 // ---- the scarf he wears (src/kit.js): its dye, the colour its pattern is worked in, and how the cloth reads. The tails
@@ -405,11 +411,13 @@ const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(); drawScarf(ctx, p.
 
 // afterimages: each is a snapshot of the figure and his weapon (not the scarf: its purple must stay his alone) flattened to
 // a two-tone silhouette that reads against dark stone: a moonlit rim along its upper-left edge over an indigo body. It
-// then thins out by dither, never by transparency: whole, then half its pixels with the rim gone cold, then a quarter.
-// There are never more than four, one is dropped for every GAP pixels he covers, and none is shown until he is clear of it.
-const GW = 200, GH = 150, GOX = 100, GOY = 116, GAP = 22, GHOSTS = 4, FADE = [5, 10, 15], pool = []; let mask = null;
-// [rim, body, how many of sixteen pixels are cut away]: the glass ramp's blues, cool and well apart from the scarf's purple
-const GHOST = [['#c2e2ff', '#3d6cc0', 0], ['#74a8e8', '#24408c', 8], ['#3d6cc0', '#24408c', 12]];
+// is never whole (a solid one is a blue twin standing on him): half its pixels from the first, by dither and never by
+// transparency, then the same half gone cold and dark, then nothing.
+// There are never more than four, one is dropped for every GAP pixels he covers, and none is shown until he has begun to leave it.
+const GW = 200, GH = 150, GOX = 100, GOY = 116, GAP = 22, GHOSTS = 4, FADE = [9, 14], CLEAR = 12, pool = []; let mask = null;
+// [rim, body, how many of sixteen pixels are cut away]: the glass ramp's blues. The body is an indigo darker than he is (a
+// shadow of him, not a second hero), the rim two steps up it so the shape is read on dark stone; then half of it, then gone.
+const GHOST = [['#74a8e8', '#24408c', 8], ['#24408c', '#16215a', 8]];
 function tone(c, stage) {
   const x = c.getContext('2d'), m = mask.getContext('2d'), [rim, body, cut] = GHOST[stage];
   m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, GW, GH); m.drawImage(c, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = body; m.fillRect(0, 0, GW, GH);
@@ -421,7 +429,7 @@ function tone(c, stage) {
 function ghost(p) {
   mask = mask || canvasOf(GW, GH); const c = pool.pop() || canvasOf(GW, GH), x = c.getContext('2d');
   x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, GW, GH); paint(x, p, GOX, GOY, null, true);
-  tone(c, 0); p.trail.push({ c, x: Math.round(p.x), y: Math.round(p.y), t: 0 });
+  tone(c, 0); p.trail.push({ c, x: Math.round(p.x / 4) * 4, y: Math.round(p.y / 4) * 4, t: 0 });   // on a 4 px lattice, so two that overlap are dithered on the same pixels and never thicken into a veil
 }
 
 // is there masonry over him where a standing man's head and shoulders would be? (a slide cannot end under it)
@@ -433,8 +441,8 @@ export function drawPlayer(ctx, cx, cy) {
   if (p.gr) { const ga = ART.atlases.hero.anims.grapple, gh = p.anim === 'grapple' && ga && ga.hf ? ga.hf[curIndex(p)] : [8, -40], hx = p.x + p.face * gh[0] - cx, hy = p.y + gh[1] - cy, gx = p.gr.x - cx, gy = p.gr.y + 10 - cy, n = Math.max(1, Math.round(Math.hypot(gx - hx, gy - hy) / 3)); for (let i = 0; i <= n; i++) { ctx.fillStyle = i % 3 ? '#1f523a' : '#62984a'; ctx.fillRect(Math.round(hx + ((gx - hx) * i) / n), Math.round(hy + ((gy - hy) * i) / n), 2, 2); } }
   // as mist through a grate: a drift of cloud where he is
   const b = hbox(p); if (G.ents.some((e) => e.type === 'bar' && e.kind === 'grate' && e.open && b[0] < (e.x1 + 1) * TILE + 4 && b[0] + b[2] > e.x0 * TILE - 4)) { for (let i = 0; i < 7; i++) { const a = G.tick * 0.2 + i; ctx.fillStyle = i & 1 ? '#c2e2ff' : '#74a8e8'; ctx.fillRect(Math.round(p.x - cx + Math.sin(a) * 6 - 4), Math.round(p.y - cy - 8 - i * 6), 8, 4); } return; }
-  for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= GAP - 4) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has left it behind
-  if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch') return;
+  for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= CLEAR) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has begun to leave it behind (it is drawn under him)
+  if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch' && p.state !== 'dash') return;   // (a Shade Step is told by its afterimages: he is not blinked out from in front of them)
   if (p.gone) return;   // carried off by a Wayring (src/shrines.js)
   // on a stair he glides along the ramp while he moves and settles onto the painted tread when he stops (no bobbing from tread to tread)
   p.td = (p.td || 0) + ((p.onGround && Math.abs(p.vx) < 0.2 ? treadDy(p.x, p.y) : 0) - (p.td || 0)) * 0.25;

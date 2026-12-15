@@ -12,7 +12,7 @@
 import { Img, Atlas, sheet, C } from '../px.mjs';
 import { Frame, add } from '../rig.mjs';
 import { HERO, INK } from '../palette.mjs';
-import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, boxOf, TR } from '../hero.mjs';
+import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, lashStreak, boxOf, TR, HEADED } from '../hero.mjs';
 import { WEAPONS, TYPE_IDS, iconKey } from '../../../src/arms.js';
 import { drawArm, lashLine, flyFrame, bowShape, shotShape } from '../arms_parts.mjs';
 
@@ -38,8 +38,8 @@ export function iconImg(id, cell = 18) {
 }
 // which angles each weapon is held at: the hero's attack frames for its animation and length of reach
 function anglesFor(w, AF) {
-  const b = w.reach > 45 ? 2 : w.reach > 34 ? 1 : 0, set = new Set();
-  for (const st of STANCES) for (const f of AF[`${w.anim}_${st}`] || []) if (f.ang[b] >= 0) set.add(f.ang[b]);
+  const b = w.reach > 45 ? 2 : w.reach > 34 ? 1 : 0, set = new Set(), of = (f) => (HEADED.has(w.type) && f.angH !== undefined ? f.angH : f.ang[b]);   // a great axe or hammer is held clear of the floor by its head
+  for (const st of STANCES) for (const f of AF[`${w.anim}_${st}`] || []) if (of(f) >= 0) set.add(of(f));
   return [...set].sort((a, b) => a - b);
 }
 // everything one weapon puts in its pack
@@ -57,7 +57,7 @@ function weaponSprites(id, AF) {
     hit[id] = {};
     for (const st of STANCES) { const name = `whip_${st}`; hit[id][name] = {}; (AF[name] || []).forEach((f, i) => {
       if (!f.pose.lash) return; const img = new Img(f.F.w + 160, f.F.h + 30), q = T(f.F, [Math.floor(f.hand[0]) + 0.5, Math.floor(f.hand[1]) + 0.5]);
-      lashLine(img, lashCells([q[0] + 80, q[1] + 30], f.pose, w.lash, f.F.oy + 30 - 2), w, INK, f.pose.crack, TR);
+      const cells = lashCells([q[0] + 80, q[1] + 30], f.pose, w.lash, f.F.oy + 30 - 2); lashLine(img, cells, w, INK, f.pose.crack, TR); if (f.pose.streak) lashStreak(img, cells);
       const o = { ox: f.F.ox + 80, oy: f.F.oy + 30 }; out.push([`t_${id}_${st}_${i}`, img, o.ox, o.oy]);
       if (f.pose.hit) hit[id][name][i] = boxOf(img, o, 2);
     }); }

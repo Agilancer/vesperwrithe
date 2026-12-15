@@ -33,16 +33,17 @@ async function load(root) {
     const w = arms.WEAPONS[id], an = baked.anims[name], st = name.split('_')[1], f = AF[name][i], list = []; let hit = null;
     if (w.cls === 'whip') {
       if (f.pose.lash) { const img = new Img(f.F.w + 160, f.F.h + 30), q = [Math.floor(f.hand[0]) + 0.5 + f.F.ox + 80, Math.floor(f.hand[1]) + 0.5 + f.F.oy + 30];
-        parts.lashLine(img, hero.lashCells(q, f.pose, w.lash, f.F.oy + 30 - 2), w, pal.INK, f.pose.crack, hero.TR); const o = { ox: f.F.ox + 80, oy: f.F.oy + 30 };
+        const lc = hero.lashCells(q, f.pose, w.lash, f.F.oy + 30 - 2); parts.lashLine(img, lc, w, pal.INK, f.pose.crack, hero.TR); if (f.pose.streak && hero.lashStreak) hero.lashStreak(img, lc); const o = { ox: f.F.ox + 80, oy: f.F.oy + 30 };
         list.push({ img, ...o, at: [0, 0] }); if (f.pose.hit) hit = hero.boxOf(img, o, 2); }
     } else { const ts = baked.tsets[w.tset], tk = ts && ts.trails[name] && ts.trails[name][i]; if (tk) list.push({ ...sprite(tk), at: [0, 0] }); hit = (ts && ts.hit[name] && ts.hit[name][i]) || null; }
+    const loose = w.cls === 'throw' || w.cls === 'shoot'; if (loose) hit = null;   // a thrown or fired arm strikes nothing itself (attackBox is null): its frame only says when it leaves him
     if (w.anim === 'bow') {
       const F = new rig.Frame(176, 176, 88, 88), u = hero.ANGLES[f.pose.wi].u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5];
       const pull = f.pose.bow === 'draw' ? [F.ox + 0.5 + Math.floor(f.handF[0]) - Math.floor(f.hand[0]), F.oy + 0.5 + Math.floor(f.handF[1]) - Math.floor(f.hand[1])] : null;
       F.part((L) => parts.bowShape(L, w, h, u, n, 1, pull, f.pose.bow === 'draw' || f.pose.bow === 'nock')); F.finish({ selout: false });
       list.push({ img: F.img, ox: F.ox, oy: F.oy, at: an.hd[i] });
-    } else { const wa = (w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i]; if (wa >= 0) { const F = pack.weaponFrame(id, wa); list.push({ img: F.img, ox: F.ox, oy: F.oy, at: an.hd[i], wa }); } }
-    return { list, hit, stance: st };
+    } else { const wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i]; if (wa >= 0) { const F = pack.weaponFrame(id, wa); list.push({ img: F.img, ox: F.ox, oy: F.oy, at: an.hd[i], wa }); } }
+    return { list, hit, stance: st, loose: loose && !!f.pose.hit };
   };
   return { root, hero, arms, baked, frames, over };
 }
@@ -97,7 +98,7 @@ function cell(R, id, name, i, CW, CH, OX, FY, bg) {
   const img = bg.crop(0, 0, CW, CH), an = R.baked.anims[name], f = R.frames[name][i], o = R.over(id, name, i);
   put(img, f, OX, FY); for (const s of o.list) put(img, s, OX + s.at[0], FY + s.at[1]);
   box(img, OX, FY, hbox(an, i, o.stance, false, R === cur ? 20 : 14), GREEN); box(img, OX, FY, o.hit, RED);
-  text(img, `${i}${f.pose.smear ? ' SMEAR' : f.pose.hit ? ' HIT' : ''}`, 2, CH - 8, f.pose.hit ? C('#ffb0c0') : DIM);
+  text(img, `${i}${o.loose ? ' LOOSED HERE' : f.pose.smear ? ' SMEAR' : f.pose.hit ? ' HIT' : ''}`, 2, CH - 8, f.pose.hit ? C('#ffb0c0') : DIM);
   return img;
 }
 {
@@ -155,7 +156,7 @@ function cell(R, id, name, i, CW, CH, OX, FY, bg) {
   console.log(`flip: ${n} frames mirror about the feet` + (bad.length ? `, ${bad.length} do not` : ', none drifts'));
   // the weapon: its grip is drawn on the striking-hand pixel, and no blade goes below the floor on a frame with his feet on it
   let low = 0, frames = 0;
-  for (const [anim, type] of PICK) for (const id of Object.keys(R.arms.WEAPONS).filter((k) => R.arms.WEAPONS[k].anim === anim && R.arms.WEAPONS[k].type === type).filter((_, k, a) => k === 0 || k === a.length - 1)) for (const st of STANCES) {
+  for (const [anim, type] of [...PICK, ['heavy', 'greataxe'], ['heavy', 'greathammer'], ['crush', 'hammer'], ['crush', 'axe'], ['crush', 'morningstar'], ['thrust', 'halberd'], ['thrust', 'spear'], ['slash', 'katana']]) for (const id of Object.keys(R.arms.WEAPONS).filter((k) => R.arms.WEAPONS[k].anim === anim && R.arms.WEAPONS[k].type === type).filter((_, k, a) => k === 0 || k === a.length - 1)) for (const st of STANCES) {
     const name = `${anim}_${st}`; R.frames[name].forEach((f, i) => { const o = R.over(id, name, i); for (const s of o.list) { if (s.wa === undefined) continue; frames++; const b = s.img.bounds(), bottom = b.y + b.h - 1 - s.oy + s.at[1]; if (!f.pose.air && bottom > -1) { low++; bad.push(`${name} ${i} ${id}: blade ${bottom + 1} px into the floor`); } } });
   }
   console.log(`weapons: ${frames} weapon frames checked, ${low} below the floor`);
