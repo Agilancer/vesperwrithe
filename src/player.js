@@ -49,7 +49,7 @@ export function makePlayer(x, y) {
 export const hbox = (p) => {
   const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT;
   let dx = 0; const an = p.atk && ART.atlases.hero && ART.atlases.hero.anims[p.atk.name];
-  if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; if (lean > 6) dx = Math.min(20, lean - 4) * p.face; }
+  if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
   return [p.x - HW + dx, p.y - h, HW * 2, h];
 };
 export const atkPower = () => WEAPONS[G.save.equip].atk + gift('atk') + Math.floor(stat('str') * 0.6);
@@ -175,7 +175,9 @@ export function updatePlayer() {
       const [i] = animAt(an, a.t);
       const hb = !a.swung && hitOf(a, i);
       if (hb && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; loose(p, a); }
-      if (!a.swung && hb) { a.swung = true; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.cls === 'heavy' && a.stance === 'stand') spawnFx('dust', p.x + p.face * 12, p.y, { front: false }); }
+      if (!a.swung && hb) { a.swung = true; a.hitI = i; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); }
+      // a great weapon comes down on the stone on the frame after its smear: the dust, the thud and a small shake are there, at its point
+      if (a.cls === 'heavy' && a.stance !== 'air' && a.swung && !a.thud && i > a.hitI) { a.thud = true; const w = WEAPONS[a.id]; for (const k of [0.55, 0.95]) spawnFx('dust', p.x + p.face * (10 + w.reach * k), p.y, { front: false }); sfx('land'); G.shake = Math.max(G.shake, 3); }
       if (a.stance !== 'air') { p.vx *= 0.8; mv = 0; }
       if (a.t >= animLen(an) || (a.stance === 'air' && p.onGround)) { p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall'; }
       else if (p.atkBuf > 0 && a.t >= (CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p);
@@ -304,7 +306,7 @@ export function updatePlayer() {
 
   // ---- afterimages and scarf
   const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && p.vy > 3.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
-  const lastG = p.trail[p.trail.length - 1]; if (fast && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) >= GAP)) { ghost(p); if (p.trail.length > GHOSTS) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four
+  const lastG = p.trail[p.trail.length - 1]; if (fast && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) * 0.45 >= GAP)) { ghost(p); if (p.trail.length > GHOSTS) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four
   for (const t of p.trail) { t.t++; if (t.t === FADE[0]) tone(t.c, 1); }
   while (p.trail.length && p.trail[0].t >= FADE[1]) pool.push(p.trail.shift().c);
   // the knot is painted on the back of his neck; when he turns it does not jump the 14 px to the other side, it is carried round behind his neck in six ticks

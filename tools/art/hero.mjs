@@ -404,7 +404,7 @@ export function buildAnims() {
 
   // crouch: the back knee to the stone, the toe tucked on the floor (never under it)
   // (he is folded down over the front knee, the chin kept up: about 44 px, so little of him stands over the 34 px he can be struck in)
-  const CR = (b = 0) => ({ hip: [-2.6, 15.8], lean: 32 - b * 0.6, hd: -18, sy: b > 0.3 ? 1 : 0, br: (b + 1) / 2, fn: [8, ANK, 0], ff: [-15.5, 6.9, 62], an: [10, 60], af: [20, 52], cw: 22, w: 14 });
+  const CR = (b = 0) => ({ hip: [-2.6, 15.8], lean: 32 - b * 0.6, hd: -18, sy: b > 0.3 ? 1 : 0, br: (b + 1) / 2, fn: [8, ANK, 0], ff: [-15.5, 6.9, 62], an: [10, 60], af: [20, 52], cw: 22, coatA: [10, 36, 72, 88, 90], w: 14 });   // (the back skirt runs out along the stone behind him: a pool of hem, not a curtain)
   def('crouchIn', [{ d: 2, hip: [-1, 24.4], lean: 16, fn: [7, ANK, 0], ff: peel(-10, 30), an: [6, 44], af: [18, 30], cw: -8, w: 20 }, { d: 3, ...CR(), cw: 30 }], { coat: { rip: 1 } });
   def('crouch', Array.from({ length: 6 }, (_, i) => ({ d: 14, ...CR(Math.sin((i / 6) * Math.PI * 2)), cw: 22 + Math.sin((i / 6 - 0.2) * Math.PI * 2) * 2 })), { loop: true, coat: { rip: 0.6 } });
   def('crouchOut', [{ d: 2, hip: [-1, 22.4], lean: 18, fn: [7.5, ANK, 0], ff: peel(-11, 34), an: [8, 46], af: [20, 32], cw: 26, w: 18 }, { d: 2, hip: [-0.5, 29.5], lean: 4, fn: [6.5, ANK, 0], ff: peel(-6.5, 8), an: [-2, 38], af: [10, 18], cw: -6, w: 22 }]);
@@ -492,7 +492,7 @@ export function buildAnims() {
   // pelvis are keyed per stance and act under every one of them. smear = the one frame where a crescent replaces the blade.
   const LG = {
     stand: (hips, feet) => (k, i) => ({ hip: hips[i], ...(feet[i] || {}) }),
-    crouch: () => (k) => ({ hip: [-1 + (k.lean - 10) * 0.18, 16.8 - Math.max(0, k.lean - 10) * 0.05], lean: k.lean + 9, hd: (k.hd || 0) - 8, fn: [8, ANK, 0], ff: [-15.5, 6.9, 62] }),   // every crouched blow is struck from the same fold
+    crouch: () => (k) => ({ hip: [-1 + (k.lean - 10) * 0.18, 16.8 - Math.max(0, k.lean - 10) * 0.05], lean: Math.max(22, k.lean + 9), hd: (k.hd || 0) - 8, fn: [8, ANK, 0], ff: [-15.5, 6.9, 62] }),   // every crouched blow is struck from the same fold
     air: (feet) => (k, i) => ({ hip: [0, ST], air: true, cw: k.cw + 40, ...feet[i] }),
   };
   const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ handN: 'grip', ...k, ...legs(k, i), face: i < U.length - 2 ? 'atk' : 'n', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { rip: 1.5, lag: 0.7 } });
@@ -551,8 +551,8 @@ export function buildAnims() {
     { d: 4, hn: [-2, 3], w: 142, lean: -3, tw: 0.4, cw: -6 },                                                           // both hands haul it up off the hip
     { d: 6, hn: [-6.5, -8.5], w: 162, lean: -15, tw: 0.9, open: 0.8, hd: 6, cw: -18 },                                   // COILED: the hilt by his rear ear, the blade laid back behind the shoulder, the weight on the back foot
     { d: 2, hn: [12.5, -1.5], w: -26, lean: 14, tw: 0, open: 1.3, hd: 10, cw: 4, smear: [162, -26], hit: 1 },              // over the top: the whole half circle in one frame
-    { d: 3, hn: [13.5, 7.5], w: -56, lean: 34, tw: -0.6, open: 0.5, hd: -8, cw: 44, hit: 1, rem: 1 },                    // it LANDS, the point down at the stone: the trunk drops after it, the coat is thrown up behind
-    { d: 5, hn: [13, 6], w: -42, lean: 31, tw: -0.6, hd: -10, cw: 64, hit: 1 },                                         // and rebounds off it a hand's breadth, where he holds it                                                   // HELD, bowed over the blade
+    { d: 3, hn: [13.5, 10], w: -56, lean: 35, tw: -0.6, open: 0.5, hd: -8, cw: 44, hit: 1, rem: 1 },                    // it LANDS, the point down at the stone: the trunk drops after it, the coat is thrown up behind
+    { d: 5, hn: [13, 6.5], w: -38, lean: 31, tw: -0.6, hd: -10, cw: 64, hit: 1 },                                         // and rebounds off it a hand's breadth, where he holds it                                                   // HELD, bowed over the blade
     { d: 5, hn: [11.5, 8.5], w: -46, lean: 22, tw: -0.5, cw: 30 },                                                       // the weight of it: he is slow to come off it
     { d: 4, hn: [7.5, 9], w: -14, lean: 11, tw: -0.2, cw: 14 },
     { d: 3, hn: [4.5, 9], w: 18, lean: 4, tw: 0.2, cw: 4 },
@@ -589,8 +589,8 @@ export function buildAnims() {
     { d: 2, hn: [11, 8], w: 0, lean: 18, tw: -0.5, af: [-10, 50], cw: 20, smear: 1, hit: 1 },
     { d: 5, hn: [15.6, 7], w: 0, lean: 27, tw: -1, af: [-92, 10], handF: 'open', cw: 30, hit: 1, rem: 1 },
     { d: 3, hn: [15.4, 7.4], w: 0, lean: 26, tw: -1, af: [-88, 12], handF: 'open', cw: 26, hit: 1 },
-    { d: 3, hn: [10, 8.6], w: 4, lean: 16, tw: -0.2, af: [-10, 46], cw: 20 },
-    { d: 3, hn: [8.6, 10], w: 12, lean: 11, tw: 0, af: [16, 44], cw: 17 },
+    { d: 4, hn: [10, 8.6], w: 4, lean: 16, tw: -0.2, af: [-10, 46], cw: 20 },
+    { d: 4, hn: [8.6, 10], w: 12, lean: 11, tw: 0, af: [16, 44], cw: 17 },
   ], LG.crouch());
 
   // stab: no wind-up to speak of (one tick), the shoulder driven in behind the fist, the other hand kept up at the jaw; 11 ticks
