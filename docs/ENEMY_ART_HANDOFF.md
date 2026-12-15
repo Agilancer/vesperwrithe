@@ -413,7 +413,19 @@ What the reviews taught, beyond sets 1 and 2:
   in the Lancer's stance.
 - The polish pass lifts the top tone of every ramp; a kind with a deliberately dark material opts out.
 
-REVIEW_LINE
+Reviews: three rounds. Round 1 both critics asked for revisions on all three. Round 2 the animation critic approved
+all three and the art critic the Hollow Champion and the Banner Knight; the Executioner's hood was darker than the night
+sky behind it and his breeches vanished into the wainscot. Round 3 the art critic approved him with a lit hood crown,
+a mantle edge and a leather front to the near leg. Changed after the last review and checked by eye only: the Banner
+Knight's bell hangs upright in the cloth under the level pole.
+
+Known open items: the Hollow Champion's cape snaps from lunge f6 to idle, reform f7 to f8 moves a sabaton 1 px, and
+his folded cloak and fallen estoc reach a few px past the heap's strike box. The Executioner is dark at 1x by design:
+the back of the hood has the night sky's value and reads by its lit crown, and his legs rest on the near leg's 2 px
+front plane (widen it to 3 if a room's base is darker); the raised sleeve crosses the hood in chop f2. The Banner
+Knight's jab stamps its front foot 7 px from f1 to f2 and drags the rear toe 4 px on the recovery; the rally's spark
+(a contract point) lands on the helm, not the finial. Live review was by frozen frames in real rooms and a short fight
+in the cloister, desktop and phone size.
 
 ```sh
 node tools/check_enemy_art.mjs efb4a68 hollowchamp executioner bannerknight
