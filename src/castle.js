@@ -21,7 +21,7 @@ const MID = CW / 2, HX = MID - 3;           // the middle column of a cell; wher
 export const rng = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // a shuffle that comes out the same on every engine (a sort with a random comparator does not: the browsers and node each
 // laid the font, wayring and secret rooms out differently, so the checker walked a castle nobody played)
-const shuffled = (list, R) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const shuffled = (list, R) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 export const DX = { E: 1, W: -1, N: 0, S: 0 }, DY = { E: 0, W: 0, N: -1, S: 1 }, OPP = { E: 'W', W: 'E', N: 'S', S: 'N' };
 

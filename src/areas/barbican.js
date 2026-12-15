@@ -33,7 +33,7 @@ const prize = (r, K, x, y) => (r.prize === 'arms' ? K.ent('chest', x, y, { item:
 // way only ever fallen down: from the Bull's door to the yard in three drops.
 export function planBarbican({ relink, join }) {
   relink('barbican_5', 'barbican_8', { hx: 6 }); relink('barbican_8', 'barbican_7', { hx: 28 }); relink('barbican_7', 'barbican_6', { hx: 6 });
-  relink('barbican_6', 'barbican_3', { fa: 8 });
+  relink('barbican_6', 'barbican_3', { fa: 8 }); relink('barbican_4', 'barbican_9', { fa: 21 }); relink('barbican_4', 'barbican_g', { fa: 21 });
   relink('barbican_b', 'barbican_a', { hx: 6 }); relink('barbican_a', 'barbican_9', { hx: 33 });
   join('barbican_1', -30, 1, 'barbican_5', -29, 1, { fa: 8, fb: 8, more: true, apartA: true });
   join('barbican_f', -28, 0, 'barbican_2', -28, 1, { hx: 30 });
@@ -66,14 +66,15 @@ const ROOM = {
     K.foe('redspear', 34, 23).foe('wallarcher', 72, 16);
     r.scen = { type: 'ambush', title: 'THE WARD TURNS OUT', text: 'THE GATES ARE BARRED. CUT DOWN THE GATE WARD.', waves: [[at('redspear', 40, 23), at('redspear', 124, 23)], [at('redsword', 30, 23), at('redspear', 108, 23), at('redsword', 134, 23)], [at('sergeant', 108, 23, { elite: true }), at('redspear', 36, 23)]] };
   },
-  // The Toll House: where the Chainmarket's carts paid. The counter under the ledger loft, the loft's stair, and over
-  // the loft the ladder to the keepers' font. The toll-keepers' knives.
+  // The Toll House: where the Chainmarket's carts paid. The counter, the tally rack over it and up its shelves the
+  // ledger loft, and over the loft the ladder to the keepers' font. The toll-keepers' knives.
   barbican_2(r, K) {
-    G(K, 'bb_toll_cinders'); K.air(1, 2, 38, 22).up(13, 22, 12).solid(25, 11, 38, 12).solid(27, 21, 33, 22); ladder(K, 30, 11);
+    G(K, 'bb_toll_cinders'); K.air(1, 2, 38, 22).solid(25, 11, 38, 12).solid(15, 20, 23, 22).solid(28, 21, 33, 22); ladder(K, 30, 11);
+    K.pole(17.75, 11, 20, RAIL).pole(24.2, 11, 20, RAIL).plat(18, 23, 17, 'bbp_rack_top').plat(20, 24, 14, 'bbp_rack_top');   // the tally rack over the counter: its shelves are the way to the loft
     back(K, 'bb_brick_tallies', 'par_ladder_racks');
-    K.prop('toll_chest', 32, 21).prop('weighing_scale', 28.5, 21).prop('tally_board', 8, 17).prop('tally_stand', 36, 11).prop('sack_heap', 27, 11).prop('barrels_two', 5, 23).prop('notice_board', 20, 17).prop('order_notice', 36, 18).prop('extras/timber_post', 25.5, 23).hang('hanging_lantern', 10, 2).prop('extras/lead_tokens', 22, 23);
+    K.prop('toll_chest', 31, 21).prop('weighing_scale', 16.5, 20).prop('tally_board', 8, 17).prop('tally_stand', 36, 11).prop('sack_heap', 27, 11).prop('barrels_two', 5, 23).prop('extras/timber_post', 26, 23).hang('hanging_lantern', 10, 2).prop('extras/lead_tokens', 12, 23).prop('toll_chest', 21, 17).prop('crate', 22, 14);
     K.candles(23, 3, 37);
-    K.foe('knifeman', 30, 21);
+    K.foe('knifeman', 21, 20);
     r.scen = { type: 'vigil', title: 'THE TOLL', text: 'THE DOORS ARE BARRED. OUTLAST THE TOLL-KEEPERS.', time: 1500, pool: ['knifeman', 'redspear'], points: [P(8, 23), P(36, 23), P(34, 11)], max: 3, every: 90 };
   },
   // The Wall-Walk: open to the night on the city wall, one turret over it with the ladder to the Cinder Ward, and east
@@ -86,14 +87,15 @@ const ROOM = {
     K.prop('extras/merlon_caps', 5, 23, { layer: 'back' }).prop('extras/merlon_caps', 33, 23, { layer: 'back' }).prop('sandbags_low', 11, 23).prop('cresset_stake', 27, 23).prop('cresset_stake', 4, 23).prop('arrow_barrel', 15, 23).prop('alarm_bell', 23, 12).prop('extras/chalk_arrow', 32.5, 20);
     K.ent('save', 8, 23, { id: r.id });
   },
-  // The Rookeries Postern: the sally port's trap in the floor of a low vault at the foot of the south stair. The first
-  // shield-bearer, alone, with nowhere to get round him but over.
+  // The Rookeries Postern: the sally port's trap in a sunk pit between two kerbs, under a low vault at the foot of the
+  // south stair. The first shield-bearer, alone, on the east kerb over the pit.
   barbican_4(r, K) {
-    G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(1, 2, 38, 9).solid(27, 22, 32, 22); trap(r, 17);
+    G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(1, 2, 38, 7).solid(1, 21, 11, 22).solid(12, 22, 13, 22).solid(26, 22, 27, 22).solid(28, 21, 38, 22); trap(r, 17);
     back(K, 'bb_slate_rubble', 'par_fog_passage');
-    K.prop('spear_bundle', 6, 23).prop('fire_buckets', 24, 23).prop('wall_torch', 8, 17).prop('wall_torch', 24, 17).prop('sandbags_low', 29.5, 22).prop('arrow_slit_lit', 35, 16).prop('ring_chain', 14, 16);
-    K.candles(23, 36);
-    K.foe('redshield', 12, 23);
+    K.prop('spear_bundle', 6, 23).prop('fire_buckets', 24, 23).prop('wall_torch', 8, 15).prop('wall_torch', 31, 15).prop('extras/sally_arch', 19.5, 23, { dim: 0.25 }).prop('arrow_slit_lit', 35, 14).prop('ring_chain', 24, 14).prop('extras/chalk_arrow', 23.5, 19);
+    K.candles(21, 36);
+    K.ent('sign', 9, 21, { text: 'THE ROOKERIES POSTERN. SEALED BY ORDER OF THE WARD UNTIL THE WINCH IS MANNED.' });
+    K.foe('redshield', 30, 21);
   },
   // The Inner Gate Passage: under the raised grid. The guard gallery over its west half (its door out onto the
   // gatehouse battlement, its ladder up to the guardroom), one flight down from it. A halberd holds the passage.
@@ -121,7 +123,7 @@ const ROOM = {
     back(K, 'bb_iron_banded', 'par_slot_grids');
     K.prop('murder_grille', 22, 23).prop('shot_pile', 36, 23).prop('powder_kegs', 33, 23).prop('bolt_rack', 4, 14).prop('arrow_slit_pair', 30, 10).prop('fire_buckets', 25, 23).hang('hood_lamp', 20, 2).prop('extras/lintel_murder_slot', 22, 21.5);
     K.candles(23, 2, 37);
-    K.foe('redbow', 9, 14);
+    K.foe('redbow', 11, 14);
   },
   // The Guardroom: the sleeping loft on its posts over the east half, the stair to it, dice under it. The font is
   // through the east door, under the loft; a lantern watchman has the night's duty.
@@ -139,14 +141,14 @@ const ROOM = {
     G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(28, 8, 38, 9).up(18, 17, 10).solid(11, 18, 17, 18).up(6, 22, 5);
     ladder(K, 33, 8);
     back(K, 'bb_slate_rubble', 'par_rain_granite');
-    K.prop('straw_heap', 24, 23).prop('barrel', 36, 23).prop('rope_heap', 14, 18).prop('wall_torch', 30, 17).prop('drain_spout', 8, 12).prop('wall_torch', 30, 5);
+    K.prop('straw_heap', 26, 23).prop('barrel', 36, 23).prop('rope_heap', 14, 18).prop('wall_torch', 30, 17).prop('drain_spout', 8, 12).prop('wall_torch', 30, 5);
     K.candles(23, 20);
-    K.foe('knifeman', 30, 23);
+    K.foe('knifeman', 23, 23);
   },
   // The Cistern: the garrison's water under the yard. The well house on its kerb, and west of it the kerb stair: a block,
   // two landings on their piers, the gallery under the sally stair's trap. A ward burns on the watch lights.
   barbican_a(r, K) {
-    G(K, 'bb_winch_slate_trough', 'bb_barrel_vault_ashlar'); K.air(1, 2, 38, 22).solid(1, 11, 11, 12).solid(12, 14, 15, 15).solid(16, 17, 19, 18).solid(22, 20, 25, 22).solid(26, 21, 32, 22); ladder(K, 6, 11); trap(r, 33);
+    G(K, 'bb_winch_slate_trough', 'bb_barrel_vault_ashlar'); K.air(1, 2, 38, 22).solid(1, 11, 11, 12).solid(12, 14, 15, 15).solid(16, 17, 19, 18).solid(21, 20, 25, 22).solid(26, 21, 32, 22); ladder(K, 6, 11); trap(r, 33);
     back(K, 'bb_granite_chipped', 'par_moat_wall');
     K.prop('bgobj/well_house', 29.5, 21, { dim: 0.1 }).prop('water_butt', 8, 23).prop('fire_buckets', 16, 23).prop('extras/stone_pier', 13.5, 23).prop('extras/stone_pier', 17.5, 23, { dy: 54 }).prop('drain_spout', 36, 12);
     K.candles(23, 3, 18, 24); K.candles(21, 26, 32); K.candles(11, 2);

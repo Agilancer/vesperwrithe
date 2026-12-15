@@ -13,9 +13,9 @@
 // a seal or a lever that opens the next; the Castle Gate answers when seven of the eleven lords are dead. Secrets
 // behind the castle's relics pay off on the way back. tools/check_phobos.mjs walks it all.
 import { Room, ROOMS, TILE, T } from './rooms.js';
-import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, CW, CH, FL, DX, DY, OPP } from './castle.js';
+import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
-import { DESIGNED, PLANS } from './areas/index.js';
+import { DESIGNED, PLANS, SIDES } from './areas/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 
 export const LAND = 'City State of Phobos';
@@ -256,16 +256,22 @@ function layout() {
       const i = cx - r.mapX, j = cy - r.mapY, ti = cx + DX[dir] - t.mapX, tj = cy + DY[dir] - t.mapY;
       if (canLink(r, i, j, dir) && canLink(t, ti, tj, OPP[dir])) link(r, cx, cy, t, cx + DX[dir], cy + DY[dir]);
     }
-    const deep = Math.max(...A.rooms.map((r) => D0.get(r.id) || 0)), at = (lo, hi) => A.rooms.filter((r) => r.kind === 'room' && (D0.get(r.id) ?? 99) >= lo && (D0.get(r.id) ?? 99) <= hi).sort(() => R() - 0.5);
+    const deep = Math.max(...A.rooms.map((r) => D0.get(r.id) || 0)), at = (lo, hi) => shuffled(A.rooms.filter((r) => r.kind === 'room' && (D0.get(r.id) ?? 99) >= lo && (D0.get(r.id) ?? 99) <= hi), R);   // the same on every engine (a sort with a random comparator is not: the checker walked a city nobody played)
     const one = (kind, list, o = ok) => { for (const r of list) { const w = annex(A, r, kind, o, R); if (w) return w; } return null; };
+    if (SIDES[D.id]) {
+      // a district laid out by hand names its own side rooms (src/areas/): [kind, map x, map y, the room it opens off, gate, prize]
+      for (const [kind, x, y, from, gate, prz] of SIDES[D.id]) { const f = ROOMS[from], dir = cellsOf(f).some(([cx, cy]) => cx === x + 1 && cy === y) ? 'W' : 'E', s = put(A, x, y, 1, 1, kind);
+        link(f, x - DX[dir], y, s, x, y); s.side = OPP[dir]; if (kind === 'warp' && !A.warp) A.warp = s; if (kind === 'secret') { s.gate = gate; s.prize = prz; } }
+    } else {
     // by the way in: a place to rest and a warp stone; a stone deep in; a place to rest at the lord's door
-    A.warp = one('warp', at(0, 2)) || one('warp', at(0, 4)); one('save', at(0, 2)) || one('save', at(0, 4)); one('warp', at(Math.ceil(deep * 0.55), deep));
-    if (A.approach) { const n = A.approach; if (!annex(A, n, 'save', (x, y) => inBox(A, x, y, 2), R)) one('save', at(Math.ceil(deep * 0.6), deep), (x, y) => inBox(A, x, y, 2)); }
-    // secrets: behind the castle's relics, found on the way back
-    for (let s = 0, n = 0; s < 60 && n < 3; s++) {
-      const r = A.rooms[Math.floor(R() * A.rooms.length)]; if (r.kind !== 'room') continue;
-      const sec = annex(A, r, 'secret', ok, R); if (!sec) continue;
-      sec.gate = SECRETS[(n * 3 + hashStr(D.id)) % SECRETS.length]; sec.prize = n === 2 ? 'arms' : (hashStr(D.id) + n) % 2 ? 'life' : 'mana'; n++;
+      A.warp = one('warp', at(0, 2)) || one('warp', at(0, 4)); one('save', at(0, 2)) || one('save', at(0, 4)); one('warp', at(Math.ceil(deep * 0.55), deep));
+      if (A.approach) { const n = A.approach; if (!annex(A, n, 'save', (x, y) => inBox(A, x, y, 2), R)) one('save', at(Math.ceil(deep * 0.6), deep), (x, y) => inBox(A, x, y, 2)); }
+      // secrets: behind the castle's relics, found on the way back
+      for (let s = 0, n = 0; s < 60 && n < 3; s++) {
+        const r = A.rooms[Math.floor(R() * A.rooms.length)]; if (r.kind !== 'room') continue;
+        const sec = annex(A, r, 'secret', ok, R); if (!sec) continue;
+        sec.gate = SECRETS[(n * 3 + hashStr(D.id)) % SECRETS.length]; sec.prize = n === 2 ? 'arms' : (hashStr(D.id) + n) % 2 ? 'life' : 'mana'; n++;
+      }
     }
     for (const r of A.rooms) if (r.kind === 'room' && R() < 0.22) r.chest = R() < 0.3 ? 'arms' : 'gold';
   }
