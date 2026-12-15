@@ -245,3 +245,32 @@ For future enemies compare the baked idle, anticipation, contact, recovery and d
 `node tools/check_enemy_art.mjs 207e85ecfec4f09291c2f478835e8f58d8445d7a flitter gargoyle thornvine rollingbust bellhead`
 
 The isolated three-family check covered 34 clips, 136 timeline entries and 890 unchanged entries.
+
+## Bulwark Knight repaint · 15 December 2026
+
+`shieldknight` now has its own painter, `tools/art/foes/_bulwark.mjs`, registered as `KINDS.shieldknight` in `knights.mjs`. The other thirteen knights are untouched.
+
+Its skeleton copies the hero's torso, thigh and shin from `tools/art/hero.mjs`, so the belt, hip and knee fall on the hero's lines. The great helm, shield, gauntlets and sabatons are hand-pixelled grids. The plates are drawn as contours in the space of the bone they ride on. The mantling and scabbard hang on springs driven by the clip's real head and hip motion.
+
+Lessons for the next rig:
+
+- Root motion is taken as a frame is left. A foot planted through an advance must be drawn `adv` pixels further back in every later frame.
+- Put the hip and the shield on whole pixels, and hold angles constant in idle and walk. Otherwise parts that only ride along re-rasterise and boil.
+- A raised heel pivots on the ball of the foot: lift the ankle 2 px and keep the toe row on the floor.
+- Draw separation lines on the shadow side only. All-round rings made a dark hole in the chest.
+
+Reviews:
+
+- Round 1: both critics asked for revisions.
+- Round 2, animation: everything was approved except the heel pivot, the bash recovery's sword, the cut's step-out and some foot polish. Those are fixed in `81fe8e7` but have not been re-reviewed.
+- Round 2, pixel art: the review was not completed.
+
+Known open item: the shield is drawn face-on, a three-quarter cheat kept from the old knight. Foreshortening it to 40–50% of its width, as far as the breastplate is turned, would match the body.
+
+Timing, root motion, hit boxes and death events are unchanged:
+
+```sh
+node tools/check_enemy_art.mjs e002542 shieldknight
+```
+
+The check covers 7 clips, 41 timeline entries and 577 unchanged frame keys.
