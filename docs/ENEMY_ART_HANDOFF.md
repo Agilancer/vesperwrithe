@@ -31,7 +31,7 @@ Use the first possible encounter with each distinct kind. Combine authored foe e
 
 ## Carry the earlier studies forward
 
-The Grey Wolf and the seven follow-ups were separate previews excluded from this change. The seven were Walking Yew, Vampire Bat, Lycan Whelp, Blood-red Shield-bearer, Knife-thrower, Burnt Walker and Fire Adept. Do not count an adult Lycan as the Whelp or substitute a Screech Bat for the Vampire Bat.
+The Grey Wolf and seven follow-ups were separate previews excluded from the opening twenty. All eight are now integrated as described below. The seven were Walking Yew, Vampire Bat, Lycan Whelp, Blood-red Shield-bearer, Knife-thrower, Burnt Walker and Fire Adept. Do not count an adult Lycan as the Whelp or substitute a Screech Bat for the Vampire Bat.
 
 Start a new design with the character brief, the hero at gameplay size, the biome references and `docs/ART_BIBLE.md`. Reserve the old rendering for comparison. Recover the skeleton, anchors, pose names and event timings from code. The wolf study used hand-drawn pixel clusters for folded ears and throat, then moved the paws farther apart in the stride. Keep the stock pose solver and check the bite against hit index 2 across the seven clips and 45 timeline entries. Apply that thinking to a Yew's planted roots during a slam, a Whelp's muzzle during a swipe or a bat's wing tip at the clip boundary. On humanoids, check the bracer against the torso at release. A good idle can hide a missing hand during the attack.
 
@@ -217,3 +217,15 @@ node tools/check_enemy_art.mjs d6b7f8fd5fb3d43f91a6e3adf3420880236f01da stormmag
 ```
 
 Resume in cloister_4 after the Rainspout Grotesque at x=88. Check the Belfry Flitter before leaving the room.
+
+## Shipping the original eight studies
+
+The Grey Wolf, Walking Yew, Vampire Bat, Lycan Whelp, Blood-red Shield-bearer, Knife-thrower, Burnt Walker and Fire Adept now use their reviewed painters in the game. These are the eight exclusions in the numbered route. They apply to existing spawns everywhere. No encounter placement was added or removed.
+
+Use `_grey_wolf.mjs` through the beasts registry, `_woodland.mjs` for the three forest painters, and `_gateward.mjs` for the four Phobos costumes. Keep these assignments after kind construction and before baking. Do not copy the original preview family files wholesale. They predate the numbered batches. Preserve the Vampire Bat's unclipped downstroke and the Whelp's smear. On the Knife-thrower, keep the current long knife and grip from the live kit when applying the new look.
+
+Seven kinds matched the archived previews by cropped pixels and origins on every timeline entry. The Knife-thrower retains the newer equipment drawing, so 28 entries differ from that preview. The fresh bake preserved timing and events across 51 clips and 267 timeline entries, with 2,349 unaffected frame keys verified. Run from the root against the baseline below.
+
+```sh
+node tools/check_enemy_art.mjs 29fa5b4028e446182d21e6ef773b142d83c59b47 wolf treant vampbat lycanwhelp redshield knifeman burnt emberadept
+```
