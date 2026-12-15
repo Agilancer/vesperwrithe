@@ -62,7 +62,18 @@ Per area (verdicts and what is left):
   lock-in scenarios on one spine (8, e, 6); cinder_4 is two screens of empty vault; cinder_g's furnace mouth sits inside
   the bank; the yard's floor x1-20 is bare. **Keep true: nothing that reads as a way up under x18-23 in cinder_7** (the
   slide secret drops in there), nor under any `drop` link.
-- **The Rookeries**: see the verdict lines below this list.
+- **The Rookeries** (`src/areas/rookeries.js`; its whole plan is laid by hand in `layRookeries`; three rounds, both
+  APPROVE). The Washing Galleries (hub, roofs), the Well Court (2 x 2: two tenements round a light-well; vigil), the
+  Rope Walks (ambush) over Mud Lane (snuff) joined by a stair tower and two hatches, the Dovecote Tower (1 x 3: lofts,
+  doors at lane, roofs and ridge), the Roof King on the ridge with a drop from his strongroom to the Low Road Gate,
+  the Pigeon Lofts, two cellars (a font; a hide he can win at once), three hides and a perch for later abilities. The
+  bruiser debuts alone in the court. Left: open sky is painted under the gatehouse, font and arena (rope walks x40-158,
+  lofts x1-79: only the spans under the hub and the strongroom are capped); the hub's rope ladder and the court's door
+  arrive on the same landing of the rope walks; the rope walks' third yard repeats the second; the tower's roofs floor
+  (row 37) is a corridor between two facing doors, its west half-floor and loft 28 are empty; cellars d, f, h share one
+  template and c's arch is a walk-through dip; the vigil has no point in the attic (add `P(8,23)`); the court's top
+  chest stands 2 tiles from a stair head; the lofts have no upper line but the gantry. The watchman at the Low Road Gate
+  calls a second by his cry: that is his kind's own behaviour, not a second fixed place. Nobody has played it by hand.
 
 ### Straker's overhaul · 15 December 2026 (branch `claude/nifty-thompson-6fesvn`)
 
