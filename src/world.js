@@ -224,9 +224,17 @@ function placeDeco(r, dm, S) {
 }
 // clear part of a room's painted masonry (a cracked floor broken by a plunge)
 export function eraseTiles(x0, y0, x1, y1) { const a = G.art; if (!a || !a.gen) return; for (let i = 0; i < a.img.tiles.length; i++) { const c = a.img.tiles[i].getContext('2d'); c.clearRect(x0 * TILE - i * 1024, y0 * TILE, (x1 - x0 + 1) * TILE, (y1 - y0 + 1) * TILE); } }
+const LOOK_DEAD = 20, PEEK = 56, PEEK_AFTER = 24;
 export function camera(snap = false) {
-  const p = G.player, b = G.boss, tx = clamp(p.x + p.face * 26 - G.ww / 2, 0, Math.max(0, G.rw - G.ww));
-  let ty = p.y - G.wh * 0.66;
+  // The view leads him by 26 px the way he faces, but a turn does not swing it at once: it stays looking the old way
+  // until he has gone 20 px the new one (so trading places with a foe, or a backdash and a cut, never whips the screen).
+  const p = G.player, b = G.boss, c = G.cam;
+  if (snap || c.dir === undefined) { c.dir = p.face; c.turnX = null; c.peek = 0; }
+  if (p.face === c.dir) c.turnX = null; else { if (c.turnX === null) c.turnX = p.x; if ((p.x - c.turnX) * p.face >= LOOK_DEAD) { c.dir = p.face; c.turnX = null; } }
+  const tx = clamp(p.x + c.dir * 26 - G.ww / 2, 0, Math.max(0, G.rw - G.ww));
+  // held on one knee for a moment, the view eases down to show what is under him (p.peekT, src/player.js), and back when he rises
+  c.peek += ((p.peekT > PEEK_AFTER ? PEEK : 0) - c.peek) * 0.09; if (Math.abs(c.peek) < 0.3 && p.peekT <= PEEK_AFTER) c.peek = 0;
+  let ty = p.y - G.wh * 0.66 + (snap ? 0 : Math.round(c.peek));
   // core: a boss may ask the view to hold a point of his with the hero (b.camX, world px: the Capstan Bull while he paws), as far as the hero stays 70 px inside it
   let bx = tx; if (b && b.camX != null && !b.asleep && !b.dead) bx = clamp(clamp((p.x + b.camX) / 2 - G.ww / 2, p.x + 70 - G.ww, p.x - 70), 0, Math.max(0, G.rw - G.ww));
   // a boss awake: lift the view to take in its crown, as far as he stays in it (a short phone view is the one that needs it)

@@ -224,7 +224,7 @@ function ring(ctx, x, y, rx, ry, w, style, keep = null) { ctx.fillStyle = style;
 
 // ---------------------------------------------------------------- the casts
 G.casts = G.casts || [];
-const handOf = (p) => (p.anim === 'cast' ? [p.x + 27 * p.face, p.y - 43] : p.state === 'crouch' ? [p.x + 20 * p.face, p.y - 24] : [p.x + 16 * p.face, p.y - 38]);
+const handOf = (p) => (p.over && p.over !== 'castCrouch' ? [p.x + 27 * p.face, p.y - 43] : p.state === 'crouch' ? [p.x + 20 * p.face, p.y - 24] : [p.x + 16 * p.face, p.y - 38]);
 const S = {};   // the spells' scripts: w (wind-up ticks), go(c) at release, tick(c) after it, draw / under(c, ctx), end(c) when done
 
 export function castSpell(p, id, dmg) {
