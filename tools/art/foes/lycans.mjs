@@ -1,3 +1,4 @@
+import { forest } from './_woodland.mjs';
 // The lycans of the Gallowswood (atlas foe_lycans): men who go on four feet when the moon is up. Nothing
 // is left of the man: fur from the loins to the hock. They prowl upright, hunched, jaws open, and drop on to their hands to gallop; they sink
 // back on their haunches with one claw drawn behind the shoulder and rake it across him; they crouch and spring; they
@@ -211,5 +212,7 @@ export const KINDS = {
   // a young wolf-thing that has not stood up yet: lean, leggy, all ears and paws, the tail carried low, its hackles up
   lycanwhelp: { name: 'Lycan Whelp', cell: [160, 112, 72, 96], base: PUP_BASE, draw: draw(PUP), anims: () => anims({ base: PUP_BASE, quad: true, z: 0.66, nr: 6, walk: 0.3, run: 2.2, rakeBox: [8, -24, 30, 24], biteBox: [8, -24, 30, 24], airBox: [-1, -26, 22, 22] }) },
 };
+
+forest(KINDS.lycanwhelp, 'lycanwhelp');
 
 export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }

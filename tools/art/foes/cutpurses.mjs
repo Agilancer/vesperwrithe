@@ -1,3 +1,4 @@
+import { dress } from './_gateward.mjs';
 import {dressWharf} from './_wharf.mjs';
 import { dressMarket } from './_market.mjs';
 // The thieves of Phobos (atlas foe_cutpurses; behaviour src/foes/cutpurses.js): the gutter-born of the Rookeries and
@@ -103,6 +104,8 @@ export const DEFS = (() => {
 
 import { Img } from '../px.mjs';
 import { ball, glow } from './_phobos.mjs';
+dress(DEFS.knifeman, 'knifeman');
+
 export function bake() {
   return bakeFamily('cp', DEFS, (atlas, meta) => {
     const shots = {};
