@@ -14,6 +14,7 @@ import { kind as lancer } from './_lancer.mjs';
 import { kind as flailknight } from './_flailknight.mjs';
 import { kind as arbalest } from './_arbalest.mjs';
 import { kind as bannerknight } from './_bannerknight.mjs';
+import { kind as hollowchamp } from './_hollowchamp.mjs';
 
 const O = FG.oath, GD = ENV.gold, LE = HERO.leather, WD = ENV.wood;
 const mt = (M, v) => M[clamp(Math.floor(clamp(v) * (M.length - 0.6)), 0, M.length - 1)];
@@ -74,13 +75,6 @@ function knight(cfg) {
 // specular stripe from the one light, the visor slit black, the oath-light one glint in it.
 const eye = (x, y, ex, ey) => Math.abs(x - ex) < 0.9 && Math.abs(y - ey) < 0.6;
 const HELM = {
-  // the champion's winged helm: black steel, two swept wings, the oath-light streaming out of the slit
-  winged: (M) => (x, y, S) => {
-    if (inPoly(x, y, [[4.8, -7.2], [11, -8.6], [12, -7.6], [5.2, -5.8]])) return y < -7.6 ? O[4] : x > 9 ? O[1] : O[3];
-    if (inPoly(x, y, [[-3, -10], [-10.6, -17.6], [-9, -13.4], [-11, -12.8], [-6.8, -9.4], [-8.4, -8], [-3.4, -7.4]])) return tone(M, 0.3 + (y + 18) * 0.05 + ((Math.floor(x - y * 0.6) % 3) === 0 ? -0.15 : 0.1));
-    if (inE(x, y, 0.4, -6.4, 5.2, 6.4)) { if (y > -7.6 && y < -6 && x > 0.8) return O[2]; return S(M, x, y, 0.4, -7, 5.2, 6.4, 0.02, true); }
-    return 0;
-  },
   // the headsman's hood: black wool to the shoulders, two eye holes and the oath-light in them
   hood: (Hd) => (x, y, S) => {
     if (inE(x, y, 3.4, -6.4, 0.9, 0.7)) return O[3];
@@ -238,39 +232,9 @@ KINDS.flailknight = flailknight();
 // with the goat's-foot lever; painted on the plate rig (tools/art/foes/_arbalest.mjs)
 KINDS.crossbowman = arbalest();
 
-// ---- the Hollow Champion: black steel winged helm, a torn wine cloak, an estoc; the oath-light pours from every joint.
-// He duels: steps back out of reach, then lunges the length of a room; leaps on a man above him; and the first time
-// he falls, the plates drag themselves back together
-const cloak = (L, g, T, p) => { const a = g.at(17, -4), sw = p.sway || 0, n = 6, pts = [a]; let q = a; for (let i = 0; i < n; i++) { q = add(q, dir(-(8 + i * (3 + sw * 1.6) + sw * 4)), 5.4); pts.push([q[0], Math.min(q[1], -1)]); } ribbon(L, pts.map(T), [6, 9, 11, 12, 13, 13, 12], (s, u, x, y) => { if (u > 26 && hash(x >> 1, 13) * 8 > 34 - u) return 0; if (hash(x >> 2, y >> 2, 4) > 0.86 && u > 10) return 0; return s < -0.45 ? FG.wine[0] : FG.wine[clamp(1 + Math.round(Math.sin(u * 0.35 + s * 3 + sw) * 0.9 + 0.5), 0, 3)]; }, { flat: true }); };
-def('hollowchamp', { M: BK, L: FG.wine, tabard: null, glow: true, helm: HELM.winged(BK), pauldron: 'tall', wN: 'estoc', cape: cloak }, (lk) => {
-  const base = { ...STAND, hip: [0, 27], lean: 6, an: [40, 40], w: 104, af: [-30, 60], fn: [7, 0, 0], ff: [-7, 0, 0] };
-  const wk = walk({ ...base, lean: 8 }, { n: 8, stride: 18, lift: 3, bob: 0.8, dur: 6, fx: (ph) => ({ w: 104 + syc(ph) * 4, sway: syc(ph) * 2 + 1 }) });
-  const back = { loop: false, frames: [f(4, { ...base, hip: [-2, 25], lean: 2, fn: [6, 0, 0], ff: [-8, 0, 20], sway: 2 }), f(6, { ...base, hip: [-4, 32], lean: -4, fn: [4, 6, 20], ff: [-6, 4, 20], sway: 5, air: 1 }, { adv: -6 }), f(6, { ...base, hip: [-4, 31], lean: -2, fn: [3, 4, 10], ff: [-7, 2, 20], sway: 4, air: 1 }, { adv: -6 }), f(6, { ...base, hip: [-1, 24], lean: 10, fn: [7, 0, 0], ff: [-8, 0, 0], sway: -1 }, { adv: -2, ev: 'land' })] };
-  // the lunge: sinks back over the far leg, the point drawn back by the ear, then the whole length of him behind it
-  const lunge = { loop: false, frames: [
-    f(6, { ...base, hip: [-3, 25], lean: -2, an: [100, 90], w: 96, af: [-60, 40], fn: [7, 0, 0], ff: [-9, 0, 20], sway: 2 }),
-    f(14, { ...base, hip: [-5, 23], lean: -6, curl: -4, an: [110, 110], w: 94, af: [-80, 20], fn: [7, 0, 0], ff: [-11, 0, 20], ht: -6, sway: 3 }),
-    f(3, { ...base, hip: [6, 23], lean: 24, curl: 4, an: [86, 4], w: 90, af: [-110, 0], fn: [18, 0, 0], ff: [-8, 0, 30], sway: -4 }, { adv: 14, hit: true, sm: 5 }),
-    f(3, { ...base, hip: [10, 21], lean: 30, curl: 4, an: [88, 0], w: 90, af: [-120, 0], fn: [20, 0, 0], ff: [-10, 0, 40], sway: -5 }, { adv: 12, hit: true, sm: 4 }),
-    f(10, { ...base, hip: [10, 21], lean: 30, curl: 4, an: [88, 0], w: 90, af: [-120, 0], fn: [20, 0, 0], ff: [-10, 0, 40], sway: -3 }, { hit: true }),
-    f(10, { ...base, hip: [4, 24], lean: 14, an: [60, 30], w: 96, af: [-40, 50], fn: [12, 0, 0], ff: [-6, 0, 0], sway: -1 }, { adv: 4 }),
-    f(8, { ...base }),
-  ] };
-  // the leap: a crouch, up, the estoc brought over in the air, and down
-  const leap = { loop: false, frames: [
-    f(8, { ...base, hip: [-1, 20], lean: 16, curl: 8, an: [150, 40], w: 200, fn: [8, 0, 0], ff: [-8, 0, 0], sway: 2 }),
-    f(5, { ...base, hip: [0, 34], lean: 2, an: [176, 20], w: 220, fn: [6, 2, 20], ff: [-6, 6, 30], sway: 4, air: 1 }, { ev: 'jump' }),
-    f(30, { ...base, hip: [0, 32], lean: -6, curl: -6, an: [178, 30], w: 236, fn: [7, 10, 10], ff: [-4, 6, 30], sway: 5, ht: -8, air: 1 }, { ev: 'air' }),
-    f(3, { ...base, hip: [2, 32], lean: 16, an: [120, -10], w: 130, fn: [8, 8, 0], ff: [-6, 4, 20], sway: -3, air: 1 }, { sm: 6, hit: true }),
-    f(30, { ...base, hip: [3, 30], lean: 24, curl: 6, an: [70, -6], w: 60, fn: [9, 6, 0], ff: [-6, 4, 20], sway: -4, air: 1 }, { hit: true, ev: 'fall' }),
-    f(12, { ...base, hip: [3, 18], lean: 26, curl: 10, an: [60, 0], w: 50, fn: [10, 0, 0], ff: [-8, 0, 0, 1], sway: -2 }, { ev: 'land' }),
-    f(8, base),
-  ] };
-  const death = collapse({ ...base, an: [40, 30] }, { heap: { w: 94, sway: 0 } });
-  const reform = { loop: false, frames: [...death.frames.slice(3, 11).reverse().map((fr) => ({ ...fr, dur: Math.max(4, Math.round(fr.dur * 0.6)), ev: undefined })), f(10, { ...base, ht: -10, sway: 3 }), f(6, base)] };
-  reform.frames[0] = { ...reform.frames[0], dur: 20 };
-  return { idle: idleOf(base, { d: 12 }), walk: wk, back, lunge, leap, hurt: hurt(base), death, reform };
-});
+// ---- the Hollow Champion: a duellist in black steel with an estoc, who comes apart and pulls himself together again;
+// painted on the plate rig (tools/art/foes/_hollowchamp.mjs)
+KINDS.hollowchamp = hollowchamp();
 
 // ---- the Headsman: a black hood with the oath-light in its eye holes, leather over black mail, the great bearded axe.
 // One chop, from high over his head, so hard it bites into the floor and he must wrench it free
