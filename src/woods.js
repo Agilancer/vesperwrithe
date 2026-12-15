@@ -477,7 +477,7 @@ const WSKY = {
 const OVER = { tf: [6, 18], fn: [6, 50], rd: [6, 24], ht: [6, 32], dg: [6, 24], cs: [6, 24], og: [6, 24], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34], es: [6, 24] };   // variants, widest px
 function dress(k) {
   const r = k.r, W = k.W, H = k.H, R = rng(hashStr(r.id + ':dress')), out = (r.over = []), S = ST[r.st], paved = r.edgeF === 'g';
-  const pick = (t) => t + Math.floor(R() * OVER[t][0]), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
+  const pick = (t) => t + Math.floor(R() * OVER[t][0]) + (r.fillF === 'fillchar' && (t === 'es' || t === 'ec') ? 'k' : ''), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
   const earth = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.at(x, y) === T.SOLID && !r.bm[y * W + x];
   const wet = (x) => r.liquids.some((l) => x >= l.x0 - 1 && x <= l.x1 + 1);
   const door = (x) => x < 3 || x > W - 4;
@@ -528,12 +528,13 @@ function build(r) {
     r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: (l.tj * CH + l.tf) * TILE, ...(S ? { bare: true } : {}) });
   }
   if (S) {
-    r.edgeF = r.id === 'woods_end' ? 'g' : r.id === 'woods_rest' || r.id === 'woods_warp' ? 'e' : r.id === 'woods_8' ? 'e' : S.e; r.lipN = 4;
+    r.edgeF = r.id === 'woods_end' ? 'g' : r.id === 'woods_rest' || r.id === 'woods_warp' ? 'e' : r.id === 'woods_8' ? 'e' : S.e; r.lipN = 6;
     r.fillF = r.id === 'woods_8' ? 'fillrock' : r.id === 'woods_end' ? 'fill2' : S.fill; r.atl = ['tiles_woods' + r.st];
     r.wsky = { L: (WSKY[r.id] || (() => sky(r.st)))(), up: r.id === 'woods_lookout' ? 420 : 0 }; r.wfore = S.fore || null;
     r.feats.sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
     dress(k);
   }
+  if (r.theme === 'woodsc') r.lipN = 6;   // the burrows' floors too, in six variants laid in no order
   if (r.id === 'woods_crypt') { r.backF = 'backS'; r.edgeF = 's'; }   // the barrow's chamber: orthostats and corbelling behind, flags underfoot
   if (r.id === 'woods_0') seam(r, WEST, true, 20);
   if (r.id === 'woods_end') seam(r, EAST, false, 20);

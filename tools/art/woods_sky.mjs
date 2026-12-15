@@ -72,8 +72,9 @@ function stand(L, seed, kinds, hill, o) { const r = rng(seed); const items = [];
 
 // ---------------------------------------------------------------- 1. the wood's edge: the last fields
 function s1Far() { const L = layer(512, 120, SKY, 4), hill = hillOf(512, 40, [[14, 1, 0.4], [6, 3, 1.7]]);
-  // fields in strips under the hedge lines, each strip one flat tone; the hedges a tone darker
-  for (let x = 0; x < 512; x++) { const y0 = Math.round(hill(x)); for (let y = y0; y < 120; y++) { const d = y - y0, f = Math.floor((x + d * 2.6 + Math.sin(d / 9) * 6) / 58), e = mod(Math.round(x + d * 2.6 + Math.sin(d / 9) * 6), 58) < 2; L.px(x, y, e || d === 0 ? -2 : (f % 3 === 0 ? 1 : f % 3 === 1 ? 0 : -1)); } }
+  // fields in strips under the hedge lines, each strip one flat tone; the hedges a tone darker (nine strips to the
+  // layer, so they wrap)
+  for (let x = 0; x < 512; x++) { const y0 = Math.round(hill(x)); for (let y = y0; y < 120; y++) { const d = y - y0, FW = 512 / 9, u = mod(Math.round(x + d * 2.6 + Math.sin(d / 9) * 6), 512), f = Math.floor(u / FW), e = mod(u, FW) < 2; L.px(x, y, e || d === 0 ? -2 : (f % 3 === 0 ? 1 : f % 3 === 1 ? 0 : -1)); } }
   // a windmill on the rise, a church tower in the fold, a few hedgerow trees
   const mx = 372, my = hill(372); L.stem(mx, my + 2, mx, my - 20, 9, 5, -1); for (const [dx, dy] of [[1, -1.1], [-1, 1.1], [1.1, 1], [-1.1, -1]]) for (let i = 2; i < 17; i++) { L.px(mx + dx * i, my - 20 + dy * i, -1); if (i > 5) L.px(mx + dx * i + (dy > 0 ? 1 : -1), my - 20 + dy * i - (dx > 0 ? 1 : -1), 0); }
   const cx = 118, cy = hill(118); L.stem(cx, cy + 2, cx, cy - 15, 7, 7, -1); for (let j = 0; j < 9; j++) for (let i = -Math.floor((9 - j) / 3); i <= Math.floor((9 - j) / 3); i++) L.px(cx + i, cy - 15 - j, -1); for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) L.px(cx + 4 + i, cy - j + 1, j === 7 - Math.min(3, Math.abs(i - 8) >> 1) ? 0 : -1);
@@ -98,9 +99,10 @@ function s1Near() { const R = [BK[0], BK[0], BK[1], LF[1], LF[2], LF[3]], L = la
   L.ground(base, -1); return L.img; }
 // ---------------------------------------------------------------- 2. the old oakwood
 function s2Far() { const L = layer(512, 250, SKY, 3), hill = hillOf(512, 214, [[4, 2, 0]]);
-  stand(L, 3, ['oak'], hill, { gap: 34, hMin: 110, hVar: 90, opt: { wide: 0.5 } }); L.ground(hill, -1); L.mist(46); return L.img; }
-function s2Mid() { const R = [LF[0], LF[0], LF[1], LF[2], SKY[4], SKY[5]], L = layer(512, 290, R, 2), hill = hillOf(512, 262, [[3, 3, 2]]);
-  stand(L, 7, ['oak'], hill, { gap: 70, hMin: 170, hVar: 80, opt: { wide: 0.42 } }); L.ground(hill, -1); L.mist(30); return L.img; }
+  stand(L, 3, ['oak'], hill, { gap: 34, hMin: 110, hVar: 90, opt: { wide: 0.5 } }); L.ground(hill, -1); L.mist(46, SKY[3], SKY[4]); return L.img; }   // (under the oaks the mist is in shadow: two steps down, under the ground he walks)
+function s2Mid() { const R = [SKY[1], SKY[1], LF[0], LF[1], SKY[3], SKY[4]], L = layer(512, 290, R, 2),   // (two steps under the boughs he climbs, and cooler: they must stand clear of it)
+  hill = hillOf(512, 262, [[3, 3, 2]]);
+  stand(L, 7, ['oak'], hill, { gap: 70, hMin: 170, hVar: 80, opt: { wide: 0.42 } }); L.ground(hill, -1); L.mist(30, SKY[3], SKY[4]); return L.img; }
 // near boles (every wooded stretch has its own): great trunks up out of the top of the band, their feet flared, bark in
 // long streaks, the moon along their east edges; o.crown: a roof of dark leaves across the top
 function bole(img, cx, tw, y0, y1, seed, o = {}) {
@@ -148,7 +150,7 @@ function s3Near() { const R = [BK[0], BK[0], BK[1], MO[1], MO[2], MO[3]], L = la
   for (let x = -20; x < 532; x += 50) { const zone = Math.sin((x / 512) * TAU * 2 + 0.6); if (zone > -0.2) L.lobe(x, 8 + r() * 12, 40, 16, 70 + x, { cs: 0.25, t: 0 }); }
   return L.img; }
 // ---------------------------------------------------------------- 4. Gallows Hill
-function s4Far() { const L = layer(512, 150, SKY, 4), hill = (x) => 96 - 40 * Math.pow(Math.max(0, Math.sin(((x - 150) / 512) * Math.PI)), 3) - 10 * Math.sin((x / 512) * TAU * 2 + 2) - 4 * Math.sin((x / 512) * TAU * 5);
+function s4Far() { const L = layer(512, 150, SKY, 4), hill = (x) => 96 - 40 * Math.pow(Math.abs(Math.sin(((x - 150) / 512) * Math.PI)), 3) - 10 * Math.sin((x / 512) * TAU * 2 + 2) - 4 * Math.sin((x / 512) * TAU * 5);
   L.ground(hill, -1, 0);
   // the bare hill: screes in bands down its flank, a tor of piled blocks, the far gallows and one dead tree against the sky
   for (let x = 0; x < 512; x++) for (let y = Math.round(hill(x)) + 2; y < 150; y++) { const d = y - hill(x); if (hash(Math.floor((x - d * 1.4) / 14), Math.floor(d / 5), 8) > 0.72 && d < 46) L.px(x, y, d % 5 < 2 ? 0 : -1); }
@@ -170,7 +172,7 @@ function s5Far() { const L = layer(512, 130, SKY, 4), hill = (x) => { let y = 92
   // the long barrows on the skyline, stones set on their crowns and round their feet
   for (const [x, hh, w] of [[224, 13, 4], [236, 17, 5], [250, 11, 4], [84, 10, 3], [98, 8, 3], [396, 9, 3], [146, 7, 3], [322, 9, 4], [338, 6, 3]]) { const b = hill(x); for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) L.px(x + i + Math.round(j * 0.08), b - j + 1, i === w - 1 ? 0 : -1); }
   S.yew(L, 300, hill(300), 22, 4, { rim: false, t: -1 }); S.birch(L, 180, hill(180), 26, 6, { W: [SKY[3], SKY[5], SKY[6]], rim: false, lt: 0 }); S.birch(L, 444, hill(444), 22, 8, { W: [SKY[3], SKY[5], SKY[6]], rim: false, lt: 0 });
-  L.mist(44, MIST[1], MIST[2]); return L.img; }
+  L.mist(44, MIST[0], MIST[1]); return L.img; }   // (a step down: the mist must sit under the birches' white, not glare with it)
 function s5Mid() { const R = [LF[0], LF[0], LF[1], AUT[2], AUT[3], AUT[4]], L = layer(512, 230, R, 2), hill = hillOf(512, 196, [[5, 2, 0.5]]);
   stand(L, 23, ['birch'], hill, { gap: 30, hMin: 110, hVar: 70, opt: { W: [SKY[4], BIR[2], BIR[3]], lt: 1 } });
   L.ground(hill, -1); L.mist(60, MIST[0], MIST[1]); return L.img; }
