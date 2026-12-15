@@ -61,7 +61,7 @@ function anims(o) {
   const bite = { hit: [2, 3], box: o.biteBox, frames: [
     fr(6, { hip: [-2, H - 2], lean: 8, curl: 20, nk: 30, jaw: 1, ears: 'back', hack: 1.2, an: [10, 70], af: [30, 70], tl: [120, 6, 3] }),
     fr(14, { ...drawn, gl: 'e' }),
-    fr(3, { ...snap, hip: [9, H - 12], lean: 74, curl: 6, nk: 78, hx: 0, jaw: 1, an: [-40, 40], af: [-20, 44], fn: [-4, 0, 22], ff: [-14, 0, 40], sm: o.biteSm || { c: [24, 26], r: 30, a: [190, 350], ky: 0.12, w: 4 } }),
+    fr(3, { ...snap, hip: [9, H - 12], lean: 74, curl: 6, nk: 78, hx: 0, jaw: 1, an: [-40, 40], af: [-20, 44], fn: [-4, 0, 22], ff: [-14, 0, 40], sm: { c: [38, 25], r: 16, a: [200, 352], ky: 0.25, w: 4 } }),
     fr(7, snap),
     fr(10, { hip: [8, H - 10], lean: 62, curl: 16, nk: 76, jaw: 1, ears: 'back', hack: 1, an: [10, 30], af: [30, 34], fn: [10, 0, 0], ff: [-9, 0, 14], tl: [150, 2] }),
     fr(8, { hip: [2, H - 3], lean: 30, fn: [8, 0, 0], ff: [-7, 0, 0], tl: [116, 8] }),
@@ -112,7 +112,7 @@ function anims(o) {
       idle: { loop: true, frames: [fr(12, four), fr(10, { ...four, hip: [-6, 26.6], br: 0.6, tl: [117, 7, 3.2] }), fr(12, { ...four, hip: [-6, 26.3], br: 1, jaw: 1, ears: 'back', nk: 68, tl: [119, 7, 3.4] }), fr(10, { ...four, hip: [-6, 26.7], br: 0.5, jaw: 1, tl: [117, 7, 3.1] })] },
       move: lope, run,
       // the snap, low and fast: flat on its hocks, muzzle down (held), the jaws open, in along the ground, shut
-      attack: { hit: [2, 3], box: o.rakeBox, frames: [fr(8, low), fr(4, { ...low, hip: [-10, H - 14], jaw: 1, nk: 96 }), fr(3, { ...bite.frames[2].p, sm: { c: [24, 21], r: 26, a: [192, 352], ky: 0.14, w: 3.4 } }), fr(5, snap), fr(8, { ...four, hip: [-4, 24], jaw: 1, ears: 'back' })] },
+      attack: { hit: [2, 3], box: o.rakeBox, frames: [fr(8, low), fr(4, { ...low, hip: [-10, H - 14], jaw: 1, nk: 96 }), fr(3, { ...bite.frames[2].p, sm: { c: [30, 20], r: 11, a: [200, 352], ky: 0.3, w: 3.4 } }), fr(5, snap), fr(8, { ...four, hip: [-4, 24], jaw: 1, ears: 'back' })] },
       howl: { hit: 3, frames: [fr(6, { ...four, hip: [-10, 21], lean: 70 }), fr(6, { ...sit, head: 'up', nk: 30, jaw: 0, hip: [-9, 17], lean: 54 }), fr(6, { ...sit, jaw: 0 }), fr(10, sit), fr(10, { ...sit, hy: -1, br: 1, tl: [132, 17, 6] }), fr(10, sit), fr(10, { ...sit, hy: -1, br: 1, tl: [132, 17, 6] }), fr(10, { ...four, hip: [-10, 22], lean: 74, jaw: 1 })] },
       hurt: { frames: [fr(3, { ...four, hip: [-14, 24], lean: 76, curl: -4, nk: 20, head: 'up', jaw: 1, ears: 'flat', hack: 2, anT: [10, 5, 1], afT: [15, 3, 1], hn: 'splay', hf: 'splay', tl: [110, -6, 0] }), fr(8, { ...four, hip: [-13, 20], lean: 66, curl: 10, nk: 14, head: 'up', jaw: 1, ears: 'flat', tl: [78, -8, 0] }), fr(5, four)] },
       death: { frames: [fr(5, { ...four, hip: [-14, 26], lean: 70, curl: -6, nk: 10, head: 'up', jaw: 1, ears: 'flat', hack: 2, anT: [8, 8, 1], afT: [13, 6, 1], hn: 'splay', hf: 'splay', tl: [110, -6, 0] }), fr(7, { ...four, hip: [-12, 17], lean: 86, nk: 76, jaw: 1, ears: 'flat', tl: [150, 2, 0] }), fr(6, { ...flat, hip: [-12, 9] }), fr(30, flat), ...melt(fr(5, flat))] },
@@ -237,13 +237,13 @@ const SILVER = [BE.crow[1], BE.crow[3], BE.crow[4], BE.feather[5], BE.feather[6]
 const elderBrow=[
  '......smmlllmm......',
  '...smmllmmmmssmmm...',
- '..asmmmmmmmxsssmmm..',
- '.asmmmmmmssxmmmllmm.',
- 'assmmmmmssxoooosmmmm',
+ '..asmmmmmmmsxssmmm..',
+ '.asmmmmmmssmxmmllmm.',
+ 'assmmmmmssooxoosmmmm',
  'assmmmmmmsoyyokksmlllllllnnn',
- 'aasmmmmmmxoyyoksmmmllllllmnn',
- '.asmmmmmxsmmmmmmmmmmmmmmmmmn.',
- '..asmmmmxmmmmmsssaaaaoooooao.',
+ 'aasmmmmmmsoyyoksmmmllllllmnn',
+ '.asmmmmmmsmxmmmmmmmmmmmmmmmn.',
+ '..asmmmmmmmxmmsssaaaaoooooao.',
  '..oasmmmssooTTokkoookkooTTo.'];
 // a grid a step down its coat (his night coat keeps its lights to the planes that face the moon)
 const dim=(rows)=>rows.map((r)=>r.replace(/[HLlms]/g,(c)=>({H:'l',L:'l',l:'m',m:'s',s:'a'}[c])));
@@ -253,8 +253,8 @@ const tipElder=(rows,s)=>rows.map((r,i)=>r.padEnd(29,'.')).reduce((out,r,y)=>{
 const elderHead=s=>({pivot:[6,14-Math.round(s*5)],earN:[5,5],earF:[10,5],
  shut:tipElder([...elderBrow,...dim(['..smlLlmssooTokkkkkkkooto','..smllmsmmlLLHHHHHHLLlo','..ammmsammmlllmmma','..asa..asmmssaa'])],s),
  open:tipElder([...elderBrow,...dim(['..smlLlmsqooTokkkkkkkkTo','..smllmsqoqqkkkkkko','..ammmsaoqppqqkkoo','..asmmsoqppppppppppTTo','...asmmmllLLLHHHHHHllo','.....aassmmllllmma'])],s)});
-const OLD = kind('mh', NIGHT, { z: 1.3, si: 3, SD: NIGHT, sdi: 2, BL: SILVER, bi: 3, rim: BE.crow[5], rimLum: 60, wide: 1.12, bibS: 0.56, aw: 1.18, neckW: 17, tailK: 1.12, tlAdd: [30, -3, -1.5], MN: SILVER, mi: 4, mane: 1.5, cuff: ENV.iron,
-  heads:{level:elderHead(0),up:elderHead(-.28),down:elderHead(.24),howl:{...BIG.howl,shut:dim(BIG.howl.shut),open:dim(BIG.howl.open)}}, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[2], lift: 0 } });
+const OLD = kind('mh', NIGHT, { z: 1.3, si: 3, SD: NIGHT, sdi: 2, BL: SILVER, bi: 3, rim: BE.crow[5], rimLum: 60, wide: 1.12, bibS: 0.56, aw: 1.18, neckW: 17, tailK: 1.12, tlAdd: [50, -14, 1], MN: SILVER, mi: 4, mane: 1.5, cuff: ENV.iron,
+  heads:{level:elderHead(0),up:elderHead(-.28),down:elderHead(.24),howl:{...BIG.howl,shut:dim(BIG.howl.shut),open:dim(BIG.howl.open)}}, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[3], lift: 0 } });
 export const KINDS = {
   lycan: { name: 'Gallowswood Lycan', cell: [224, 176, 96, 152], base: BASE, draw: draw(GREY), anims: () => anims({ base: BASE, z: 1.09, walk: 0.417, run: 2.6, rakeBox: [6, -70, 46, 67], biteBox: [20, -46, 52, 33], airBox: [-3, -58, 49, 49] }) },
   // the old one, black, half again the lycan's weight and a head taller: a silver mane, a torn ear, a scar across an

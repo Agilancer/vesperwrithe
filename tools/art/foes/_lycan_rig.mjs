@@ -127,19 +127,19 @@ function arm(k, K, a, far, p, g) {
 }
 // the trunk: rump and loins to the narrow waist; over them the deep chest; over that the hump of the shoulders.
 // Three coats on it: the dark saddle down the back, the flank, the pale breast and belly.
-function spine(K, g, p) { const z = K.z, w = K.wide || 1, br = (p.br || 0) * 1.5;
+function spine(K, g, p) { const z = K.z, w = (K.wide || 1) * (p.head === 'howl' ? 0.84 : 1), br = (p.br || 0) * 1.5;
   return { pts: [add(g.hip, g.u1, -4 * z), g.hip, add(g.waist, g.f1, 0.2 * z), add(add(g.waist, g.u2, 8 * z), g.f2, (2 + br * 0.5) * z), add(g.neck, g.f2, 0.5 * z)], ws: [10 * z, 12.6 * z, (K.waist ?? 8.6) * z, (21 + br) * z * w, 16.5 * z * w] }; }
 function torso(k, K, g, p) {
   const z = K.z, R = K.R, BL = K.BL || R, SD = K.SD || R, si = K.si, sdi = K.sdi ?? si - 1, bi = K.bi ?? si, S = spine(K, g, p), sep = R[0], w = K.wide || 1, tri = (v) => Math.abs(frac(v) - 0.5) * 2;
-  const fl = tone(R, si), fs = tone(SD, sdi, { max: 1 }), fb = tone(BL, bi, { b: 0.06 }), fu = tone(BL, bi - 2, { b: -0.1, max: 1 }), fa = tone(R, si, { b: -0.16, max: 1 });
+  const howl = p.head === 'howl', fl = tone(R, si, howl ? { max: 0 } : {}), fs = tone(SD, sdi, { max: 1 }), fb = tone(BL, bi, { b: 0.06 }), fu = tone(BL, bi - 2, { b: -0.1, max: 1 }), fa = tone(R, si, { b: -0.16, max: 1 });
   // the loins: in the shadow of the chest, the belly drawn up
   k.part(() => k.tube([S.pts[0], S.pts[1], S.pts[2], add(S.pts[2], g.u2, 4 * z)], [S.ws[0], S.ws[1], S.ws[2], S.ws[2] + 1.5 * z], R, { fn: (s, u, t) => (s < -0.3 + tri(u / (4 * z)) * 0.24 + Math.max(0, 7 * z - u) * 0.09 / z ? fs(s, u, t) : s > 0.62 && u > 9 * z ? fu(s, u, t) : fa(s, u, t)) }), { sep });
   // the chest: the saddle over the withers, the breast's pale fur with its edge in locks
   const c0 = add(S.pts[2], g.u2, 1.5 * z);
   k.part(() => { const c = add(add(g.neck, g.u2, -4 * z), g.f2, -4.4 * z * w), a = Math.atan2(g.u2[1], g.u2[0]) * (180 / Math.PI);
-    if (!K.pup) k.ball(c, 8.4 * z * w, 6.4 * z, SD, { a, fn: (uu, v, t) => fs(0, uu * 8 * z, t) });
+    if (!K.pup && !howl) k.ball(c, 8.4 * z * w, 6.4 * z, SD, { a, fn: (uu, v, t) => fs(0, uu * 8 * z, t) });
     k.tube([c0, S.pts[3], S.pts[4]], [S.ws[2] + 1 * z, S.ws[3], S.ws[4]], R, { fn: (s, u, t) => (s < -0.22 + tri(u / (4.4 * z)) * 0.26 ? fs(s, u, t) : s > (p.head === 'howl' ? 9 : K.bibS ?? 0.4) + tri(u / (3.8 * z)) * 0.34 + Math.max(0, 6.5 * z - u) * 0.2 / z + Math.max(0, u - 12 * z) * 0.12 / z ? fb(s, u, t) : fl(s, u, t)) }); }, { sep });  // the ruff of the breast: three ragged locks down the front of the chest, so its lit round never shows as a plate
-  if (!K.pup) [[13.5, 5.4, 0], [9.5, 6.6, -1], [5.5, 5, 0]].forEach(([u, l, di], j) => { const q = add(add(c0, g.u2, u * z), g.f2, (j === 1 ? 7.6 : 6.2) * z * w); k.part(() => lock(k, q, norm(add(add(g.f2, g.u2, -1.5), [0, 0.5])), l * z, 5.6 * z, BL, bi + di - (K.MN ? 0 : 1), { sag: 0.1 }), { sep: BL[Math.max(0, bi - 3)] }); });
+  if (!K.pup) [[13.5, 5.4, 0], [9.5, 6.6, -1], [5.5, 5, 0]].forEach(([u, l, di], j) => { const q = add(add(c0, g.u2, u * z), g.f2, (j === 1 ? 7.6 : 6.2) * z * w * (howl ? 1.25 : 1)); k.part(() => lock(k, q, norm(add(add(g.f2, g.u2, -1.5), [0, 0.5])), l * z, 5.6 * z, BL, bi + di - (K.MN ? 0 : 1), { sag: 0.1 }), { sep: BL[Math.max(0, bi - 3)] }); });
 }
 // the hackles: locks standing off the loins, the withers and the nape; they rise with p.hack
 function hackles(k, K, g, p) {
@@ -170,7 +170,7 @@ function mane(k, K, g, p) {
     k.part(() => lock(k, add(q, o2, -inn * z), norm(add(tg, o2, out + hk * 0.5)), (l + hk * 1.8) * z * ml * (0.7 + 0.6 * tri2(j)), wd * z, M, mi + di, { sag: (ml > 1.2 ? -0.06 : 0.12) - hk * 0.06 }), { sep }); } };
   const long = ml > 1.2, soft = M[Math.max(0, mi - 2)];
   if (K.pup) { row(3, 0.2, 0.9, 5.4, 5, 0, 0.4, 0.9, soft); return; }
-  row(long ? 5 : 6, long ? 0.16 : 0.06, 1, long ? 6 : 6.4, long ? 7 : 5.6, long ? -1 : 0, 0.6, long ? 1.05 : 0.85, soft);
+  row(long ? 5 : 6, long ? 0.16 : 0.06, long ? 0.84 : 1, long ? 6 : 6.4, long ? 7.4 : 5.6, long ? -1 : 0, long ? 2 : 0.6, long ? 1.05 : 0.85, soft);
   k.part(() => k.tube([add(poll, bN, -2.6 * z), add(nape, bN, -3 * z), add(wth, g.f2, 3.4 * z), add(back, g.f2, 4 * z)], [(long ? 4 : 5.5) * z, 7.5 * z, 8 * z, 5 * z], M, { fn: tone(M, mi, { max: 1 }) }), { sep: soft });
   row(3, long ? 0.3 : 0.2, long ? 0.9 : 0.8, long ? 4.4 : 5, long ? 6 : 4.6, 1, long ? 2.4 : 3.4, long ? 0.8 : 0.5, M[Math.max(0, mi - 1)]);
   // the ruff: off the angle of the jaw and down the throat
@@ -210,7 +210,7 @@ function burst(k, K, g) { const F = GORE.flash, z = K.z; for (const a of [g.armN
 
 // the moon on him: where his back and crown end against the night, the topmost pixel of a dark coat takes the cold rim
 function rim(k, K) { const im = k.F.img, c = K.rim, w = im.w, h = im.h, src = Img.from(im), lum = (v) => (v & 255) * 0.3 + ((v >> 8) & 255) * 0.59 + ((v >> 16) & 255) * 0.11;
-  for (let y = 1; y < h; y++) for (let x = 1; x < w; x++) { const v = src.get(x, y); if (!(v >>> 24) || src.a(x, y - 1) || src.a(x - 1, y - 1) || lum(v) > (K.rimLum ?? 70)) continue; if (src.a(x - 1, y) && !src.a(x - 2, y) ) { im.px(x, y, c); continue; } if (src.a(x - 1, y) || src.a(x + 1, y)) im.px(x, y, c); } }
+  for (let y = 1; y < h; y++) for (let x = 1; x < w; x++) { const v = src.get(x, y); if (!(v >>> 24) || src.a(x, y - 1) || src.a(x - 1, y - 1) || lum(v) > (K.rimLum ?? 70) || ((x + (y >> 1)) % 9) > 5) continue; if (src.a(x - 1, y) && !src.a(x - 2, y) ) { im.px(x, y, c); continue; } if (src.a(x - 1, y) || src.a(x + 1, y)) im.px(x, y, c); } }
 // the tell's glint: a hard four-pointed spark on the claws about to fall ('n' near hand, 'f' far, 'b' both) or in the eye ('e')
 const SPARK = ['..w..', '..w..', 'wwWww', '..w..', '..w..'], SPARKS = ['.w.', 'wWw', '.w.'], SPAL = { w: GORE.flash[2], W: GORE.flash[3] };
 function glint(k, K, g, p) {
