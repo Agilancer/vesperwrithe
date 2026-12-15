@@ -69,6 +69,21 @@ function crumpled(L, h, u, aH) {
   const sx = Math.sign(u[0]) || 1, x0 = Math.round(h[0] + u[0] * aH - 0.5), yb = Math.round(h[1]);
   CRUMPLE.forEach((n, r) => { for (let j = 0; j < n; j++) px(L, x0 - sx * r, yb - j, j === n - 1 ? WN[(r % 3) ? 3 : 2] : j === 0 ? WN[1] : WN[2]); });
 }
+// the vamplate: a steel cone round the shaft, va up it from the fist, its rolled lip toward the fist; mid steel, a dark
+// lower edge, one glint. Cut on the shaft's snapped angle, about the shaft's own centre line, so it is the same cone
+// at every angle it is drawn at
+function vamplate(L, h, u, va) {
+  const n = perp(u), lit = litSide(n);
+  local(L, add(h, u, va), u, n, 8, (a, b) => {
+    if (a < -0.3 || a > 6.5) return 0; const r = lerp(4, 1.4, clamp(a / 6.5)); if (Math.abs(b) > r) return 0;
+    const q = (b * lit) / r;
+    if (a < 0.9) return S[q > 0.3 ? 4 : q > -0.6 ? 2 : 1];
+    if (q > 0.7 && a < 2.4) return S[6];
+    if (q > 0.25) return S[4];
+    if (q > -0.45) return S[3];
+    return S[q > -0.75 ? 2 : 1];
+  });
+}
 function lance(L, h0, u, p) {
   const h = [Math.round(h0[0]), Math.round(h0[1])], n = p.lying ? [u[1], -u[0]] : perp(u), lit = litSide(n), gr = p.gr ?? COUCH;
   const a0 = -gr, a1 = TOT - gr, va = VAMP - gr, thin = a1 - 9;
@@ -86,23 +101,15 @@ function lance(L, h0, u, p) {
     const w = a < 4.6 ? lerp(1.1, 1.9, (a - 2.4) / 2.2) : (1.9 * (9 - a)) / 4.4; if (Math.abs(b) > w) return 0;
     return S[q > 0.25 ? 6 : q > -0.6 ? 5 : 3];
   });
-  // the vamplate: a steel cone, its rolled lip toward the fist; mid steel, a dark lower edge, one glint
-  local(L, add(h, u, va), u, n, 8, (a, b) => {
-    if (a < -0.3 || a > 6.5) return 0; const r = lerp(4, 1.4, clamp(a / 6.5)); if (Math.abs(b) > r) return 0;
-    const q = (b * lit) / r;
-    if (a < 0.9) return S[q > 0.3 ? 4 : q > -0.6 ? 2 : 1];
-    if (q > 0.7 && a < 2.4) return S[6];
-    if (q > 0.25) return S[4];
-    if (q > -0.45) return S[3];
-    return S[q > -0.75 ? 2 : 1];
-  });
+  // the vamplate is drawn over the fist (the front hook); lying, it is drawn with the rest
+  if (p.lying) vamplate(L, h, u, va);
   if (p.lying) crumpled(L, h, u, a1 - 10);
 }
 
 const R = plateRig({
   shN: -1.2, shF: 1, pauldron: 0.95, farPauldron: 0.9, chest: 1.2, neck: 0.4,
   M: S, helm: STECH,
-  stand: { hip: [0, 32], lean: 2, curl: 0, hx: -1, anT: [13, 33], w: 180, gr: 33, afT: [-3, 31], afB: 1, fn: [4, 0, 0], ff: [-7, 0, 0], pd: 30, pw: 0 },
+  stand: { hip: [0, 32], lean: 2, curl: 0, hx: -1, anT: [11, 35], w: 180, gr: 35, afT: [-3, 31], afB: 1, fn: [4, 0, 0], ff: [-7, 0, 0], pd: 30, pw: 0 },
   wlen: TIP,
   springs: { tb: ['hip', 0.08, 0.2, 1.5, 0.7] },
   weapon: lance,
@@ -144,10 +151,13 @@ const R = plateRig({
     }, { flat: true });
   },
   skirtSep: NB[0],
-  // the near gauntlet, a step darker than the vamplate it sits behind
-  front: (L, { T, g, p, R }) => {
+  // the near gauntlet, a step darker than the vamplate it sits behind,
+  // and the vamplate over it, ringed dark wherever it lies over him, so it reads on the plate at every angle
+  front: (L, { F, T, g, p, R }) => {
     if (p.wn === null || p.floorW) return;
-    const hd = T(g.armN.hand); R.stampHand(L, hd, unit(T(g.armN.el), hd), p.hn || 'fist', true);
+    const hd = T(g.armN.hand), h = [Math.round(hd[0]), Math.round(hd[1])];
+    F.part((L1) => R.stampHand(L1, hd, unit(T(g.armN.el), hd), p.hn || 'fist', true));
+    F.part((L2) => vamplate(L2, h, g.wu, VAMP - (p.gr ?? COUCH)), { sep: VOID, sepAll: true });
   },
 });
 const { P, stepFoot } = R;
@@ -165,13 +175,16 @@ function anims() {
   // walk: a heavy march, knees apart, the lance carried upright a hand off the flags and riding a beat behind his step;
   // he drops a pixel as each foot comes down
   const bob = [-1, 0, 0, 0, -1, 0, 0, 0], W = { adv: 2.25, x0: 8, n: 8, pl: 6, lift: [4, 3] };
-  const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(6, P({ hip: [0, 32 + bob[i]], lean: 4, tw: [0.2, 0.3, 0.2, 0, -0.2, -0.3, -0.2, 0][i], fn: stepFoot(i, W), ff: stepFoot(i + 4, W), anT: [14, 35 + bob[(i + 7) % 8]], w: 180, gr: 33, pd: 26 + bob[i] * 6, pw: i * 0.9 }), { adv: 2.25 })) };
+  // a planted foot stays on the same pixel of the floor: the distance carried is placed rounded, so it is set back by
+  // that, and on the heel-off frame it is set forward so the heel lifts about the toe
+  const plant = (i) => { const j = ((i % 8) + 8) % 8, q = stepFoot(j, W), x = W.x0 - Math.round(W.adv * j); return j < W.pl - 1 ? [x, q[1], q[2]] : j === W.pl - 1 ? [x + 2, q[1], q[2]] : q; };
+  const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(6, P({ hip: [0, 31 + bob[i]], lean: 4, tw: [0.2, 0.3, 0.2, 0, -0.2, -0.3, -0.2, 0][i], fn: plant(i), ff: plant(i + 4), anT: [14, 35 + bob[(i + 7) % 8]], w: 180, gr: 33, pd: 26 + bob[i] * 6, pw: i * 0.9 }), { adv: 2.25 })) };
   // ready: the point comes down past his helm and his fist slides down to the vamplate as the butt swings up under his
   // arm onto the rest; he settles into the couch, lifts his front foot, plants it forward and scrapes it back
   const couch = (o) => P({ hip: [-2, 29], lean: 8, curl: 2, tw: 0.4, anT: [13, 36], w: 90, gr: COUCH, afT: [8, 33], fn: [9, 0, 0], ff: [-9, 0, 0], ht: -6, pd: -24, ...o });
   const ready = { loop: false, frames: [
-    f(6, P({ hip: [-1, 32], lean: -2, curl: -2, anT: [11, 36], w: 144, gr: 31, afT: [2, 34], ht: -4, pd: -1, pw: 1 })),
-    f(6, P({ hip: [-2, 30], lean: 4, curl: 2, tw: 0.2, anT: [13, 37], w: 108, gr: 24, afT: [6, 34], fn: [8, 0, 0], ff: [-8, 0, 0], ht: -4, pd: -32, pw: 2.2 })),
+    f(6, P({ hip: [-1, 32], lean: -2, curl: -2, anT: [11, 36], w: 144, gr: 35, afT: [2, 34], ht: -4, pd: -1, pw: 1 })),
+    f(6, P({ hip: [-2, 30], lean: 4, curl: 2, tw: 0.2, anT: [13, 37], w: 108, gr: COUCH, afT: [6, 34], fn: [8, 0, 0], ff: [-8, 0, 0], ht: -4, pd: -32, pw: 2.2 })),
     f(10, couch({ fn: [10, 3.2, -14], pw: 3.4, pd: -30, eye: 1 })),
     f(6, couch({ hip: [-2, 28.5], fn: [13, 0, 0], pw: 4.6, eye: 1 })),
     f(6, couch({ hip: [-3, 28.5], fn: [8, 1.2, 24], pw: 5.8 })),
@@ -190,28 +203,28 @@ function anims() {
   // grounds it
   const skid = { loop: false, frames: [
     f(6, P({ hip: [-3, 27], lean: -6, curl: -2, anT: [13, 37], w: 104, gr: COUCH, afT: [6, 34], fn: [11, 0, -18], ff: [-7, 0, 0], ht: -2, pd: 44, pw: 2, tb: 6 }), { adv: 3 }),
-    f(8, P({ hip: [-4, 27.5], lean: -12, curl: -4, anT: [13, 38], w: 122, gr: 24, afT: [4, 35], fn: [11, 0, -16], ff: [-6, 0, 0], ht: -8, pd: 30, pw: 3.6, tb: 4 }), { adv: 2 }),
-    f(14, P({ hip: [-2, 31], lean: -3, anT: [11, 34], w: 166, gr: 30, afT: [0, 32], fn: [6, 0, 0], ff: [-6, 0, 0], ht: -2, pd: 18, pw: 5 })),
+    f(8, P({ hip: [-4, 27.5], lean: -12, curl: -4, anT: [13, 38], w: 122, gr: COUCH, afT: [4, 35], fn: [11, 0, -16], ff: [-6, 0, 0], ht: -8, pd: 30, pw: 3.6, tb: 4 }), { adv: 2 }),
+    f(14, P({ hip: [-2, 31], lean: -3, anT: [11, 34], w: 166, gr: 35, afT: [0, 32], fn: [6, 0, 0], ff: [-6, 0, 0], ht: -2, pd: 18, pw: 5 })),
     f(8, P({ pw: 6 })),
   ] };
   // hurt: knocked upright and back, the lance jolted out from him, the pennon on its far side; a step to find his feet,
   // and the lance back upright as it stands at the order
-  const u0 = P({ hip: [-3, 32], lean: -10, curl: -6, anT: [10, 32], w: 166, gr: 32, afT: [6, 38], ht: -10, fn: [6, 2, -16], ff: [-6, 0, 0], pd: 16 });
-  const u1 = P({ hip: [-3, 31], lean: -3, curl: -2, anT: [10, 32], w: 166, gr: 32, ht: -4, fn: [2, 0, 0], ff: [-8, 2, 18], pd: 18, pw: 2 });
-  const hurt = { loop: false, frames: [f(3, u0), f(6, u1), f(6, { ...mix(u1, GUARD, 0.6), w: 180, gr: 33, pd: 30, pw: 4, fn: [4, 0, 0], ff: [-6, 0, 0] })] };
+  const u0 = P({ hip: [-1, 32], lean: -8, curl: -5, anT: [9, 35], w: 166, gr: 35, afT: [6, 38], ht: -10, fn: [6, 2, -16], ff: [-6, 0, 0], pd: 16 });
+  const u1 = P({ hip: [-1, 31], lean: -3, curl: -2, anT: [9, 35], w: 166, gr: 35, ht: -4, fn: [2, 0, 0], ff: [-8, 2, 18], pd: 18, pw: 2 });
+  const hurt = { loop: false, frames: [f(3, u0), f(6, u1), f(6, { ...mix(u1, GUARD, 0.6), w: 180, gr: 35, pd: 30, pw: 4, fn: [4, 0, 0], ff: [-6, 0, 0] })] };
   // death: he pitches forward onto the lance; its butt jams on the flags and holds him a moment, slanted, on his knees;
   // then it skids out from under him, clattering flat, and he goes down prone along it, the helm rolling off ahead of
   // him and the light climbing out
   const open = { wn: null, hn: 'open', hf: 'open' };
   const down = { ...open, floorW: [-6, 1.5, 90], floorBack: 1, gr: 20 };
-  const kneel = P({ hip: [-3, 17], lean: 45, curl: 10, anT: [18, 22], w: 135, gr: 31, afT: [15, 21], fn: [9, 0, 0], ff: [-6, 0.2, 76], ht: 14, eye: 3, pd: 5, pw: 3 });
+  const kneel = P({ hip: [2, 17], lean: 45, curl: 10, anT: [27, 24], w: 135, gr: 33, afT: [23, 23], fn: [10, 0, 0], ff: [-6, 0.2, 76], ht: 14, eye: 3, pd: 5, pw: 3 });
   const s0 = P({ ...down, hip: [-5, 11], lean: 66, curl: 8, an: [70, 20], af: [60, 20], fn: [4, 0.2, 60], ff: [-10, 0.2, 80] });
   const s1 = P({ ...down, hip: [-7, 7], lean: 80, curl: 4, an: [86, 8], af: [76, 10], fn: [-14, 0.2, 80], ff: [-18, 0.2, 84] });
-  const heap = P({ ...down, hip: [-9, 5], lean: 88, curl: 2, an: [94, 2], af: [40, 60], fn: [-30, 0.2, 86], ff: [-24, 0.4, 66], eye: 4 });
+  const heap = P({ ...down, hip: [-9, 5], lean: 88, curl: 2, an: [70, 20], af: [40, 60], fn: [-30, 0.2, 86], ff: [-24, 0.4, 66], eye: 4 });
   const death = collapse({
     reel: { ...u0, lean: -13, curl: -8, ht: -12, fn: [6, 2.5, -16] },
-    stagger: P({ hip: [-2, 30], lean: 16, curl: 6, anT: [14, 32], w: 166, gr: 33, afT: [10, 30], ht: 8, fn: [6, 0, 0], ff: [-8, 0, 0], eye: 2, pd: 26, pw: 1 }),
-    buckle: P({ hip: [-2, 24], lean: 30, curl: 8, anT: [17, 28], w: 153, gr: 31, afT: [14, 26], fn: [8, 0, 0], ff: [-6, 1.5, 40], ht: 10, eye: 2, pd: 13, pw: 2 }),
+    stagger: P({ hip: [-2, 30], lean: 16, curl: 6, anT: [14, 33], w: 166, gr: 34, afT: [10, 30], ht: 8, fn: [6, 0, 0], ff: [-8, 0, 0], eye: 2, pd: 26, pw: 1 }),
+    buckle: P({ hip: [-2, 24], lean: 30, curl: 8, anT: [18, 30], w: 153, gr: 33, afT: [15, 28], fn: [8, 0, 0], ff: [-6, 1.5, 40], ht: 10, eye: 2, pd: 13, pw: 2 }),
     kneel, sink: [s0, s1], heap,
     helm: [[12, 18, 'nod'], [18, 10, 'air'], [21, 0, 'rest'], [22, 1, 'rest'], [22, 0, 'rest']], wisp: [9, 14], pts: [[14, -14], [30, -11]],
   });

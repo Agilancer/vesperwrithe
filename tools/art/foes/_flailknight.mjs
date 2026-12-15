@@ -84,16 +84,16 @@ const R = plateRig({
   // plackart's one edge under it, two fauld lames, the plain leather belt with its iron buckle
   torso: ({ u, v, df, db, bl }) => {
     if (u > bl - 0.8 && u < bl + 0.9) { if (v > 1.6 && v < 3.2) return BK[u > bl ? 6 : 3]; return LE[db < 1 ? 1 : u > bl + 0.2 ? 3 : 2]; }
-    const side = db < 1 ? 1 : df < 1 ? 4 : 0;
+    // no lit rims or edge ticks anywhere on it: seen square-on as the arm goes up, those break the plate into noise
+    const side = db < 1 ? 1 : 0;
     if (u < bl - 0.8) return M[side || (u > bl - 1.7 ? 1 : 2)];                       // the lower fauld, in the belt's shadow
     if (u < 5.6) return M[u > 4.7 ? 1 : side || 3];                                   // the upper fauld, its top edge dark
     const pk = 7.6 + Math.max(0, v) * 0.3;
-    if (u < pk) return M[u > pk - 0.9 ? (df < 3 ? 5 : 4) : side || 3];                // the plackart, its one lit edge
+    if (u < pk) return M[u > pk - 0.9 ? 4 : side || 3];                               // the plackart, its one lit edge
     if (u < pk + 0.8) return M[1];
     if (u > 16.2) return M[1];                                                        // under the gorget
     if (db < 1) return M[1];
-    if (df < 1) return M[4];
-    if (df < 3.2 && u > 10.4 && u < 15) return M[5];                                  // the band of light on the globe
+    if (df < 3.4 && u > 10.2 && u < 15.2) return M[5];                                // the one band of light on the globe
     return M[v < -1.2 ? 2 : 3];
   },
   // behind him: the back of the arming skirt, past the legs
@@ -145,7 +145,9 @@ function couter(L, T, a, far) {
 // the pauldron on the flail shoulder: one dome, carried half by the arm and half by the chest, lit on its upper front
 // with its own glint, a dark lip round its rim; three spikes rooted on its back, each two pixels at the root
 function pauldron(L, T, g, p) {
-  const a = g.armN, z = p.pz || 1, sh = T(a.sh), ua = unit(a.sh, a.el), ax = unit([0, 0], add(ua, [-g.u2[0] * 0.9, -g.u2[1] * 0.9])), n0 = perp(ax), n = dot2(n0, [0.48, -0.62]) >= 0 ? n0 : neg(n0);
+  // the arm carries it only as far as it hangs: raised, the arm turns under it and the plate stays on the shoulder
+  const a = g.armN, z = p.pz || 1, sh = T(a.sh), ua = unit(a.sh, a.el), hang = clamp(-dot2(ua, g.u2), 0, 1);
+  const ax = unit([0, 0], add([ua[0] * hang, ua[1] * hang], [-g.u2[0] * 0.9, -g.u2[1] * 0.9])), n0 = perp(ax), n = dot2(n0, [0.48, -0.62]) >= 0 ? n0 : neg(n0);
   const c = add(sh, ax, 0.4), RA = 4.6 * z, RB = 4.2 * z;
   const inside = (X, Y) => { const dx = X + 0.5 - c[0], dy = Y + 0.5 - c[1], aa = dx * ax[0] + dy * ax[1], b = dx * n[0] + dy * n[1]; return aa < 2.4 * z && (Math.min(aa, 0) / RA) ** 2 + (b / RB) ** 2 <= 1; };
   for (const [deg, l] of [[-52, 4.4], [-8, 5.2], [34, 4.2]]) {   // from straight back (−n) toward the top of the dome (−ax)
@@ -312,13 +314,15 @@ function anims() {
   const stagger = P({ hip: [0, 31], lean: 8, curl: 2, tw: 0.6, anT: [12, 50], w: 140, cv: [6, 15.9], taut: 1, spin: 1, af: [-10, 30], fn: [9, 0, 0], ff: [-8, 1.5, 20], ht: -2, eye: 2 });
   const buckle = P({ hip: [-3, 24], lean: -4, curl: 8, tw: -1.6, anT: [-8, 55], w: 220, cv: [-14, -9.6], taut: 1, wBack: 1, af: [40, 20], fn: [8, 0, 0], ff: [-8, 2, 24], ht: 6, eye: 2 });
   const kneel = P({ hip: [-2, 15], lean: 6, curl: 8, tw: -1.2, anT: [-11, 22], w: 255, cv: [-9, -14], taut: 1, spin: 1, wBack: 1, af: [30, 30], fn: [-11, 0, -80], ff: [-13, 0, -80], ht: 10, eye: 3 });
-  const s0 = P({ hip: [-4, 12], lean: 40, curl: 10, tw: -0.6, anT: [-12, 20], w: 245, cv: [-8, 15], taut: 1, wBack: 1, af: [50, 20], fn: [-9, 0, -80], ff: [-12, 0, -80], ht: 14, eye: 3 });
-  const s1 = P({ hip: [-5, 9], lean: 66, curl: 12, tw: -0.2, anT: [-9, 13], w: 250, cv: [-4, 16.5], taut: 1, spin: 1, wBack: 1, af: [76, 10], fn: [-6, 0, -80], ff: [-9, 0, -80], eye: 4 });
-  const heap = P({ hip: [-5, 8], lean: 82, curl: 12, anT: [-7, 9], w: 272, drop: -7, af: [88, 6], fn: [-5, 0, -80], ff: [-8, 0, -80], eye: 4 });
+  const s0 = P({ hip: [-4, 12], lean: 40, curl: 10, tw: -0.6, anT: [-12, 20], w: 285, hang: [-36, 10.7], lag: [-5, 6], wBack: 1, af: [50, 20], fn: [-9, 0, -80], ff: [-12, 0, -80], ht: 14, eye: 3 });
+  const s1 = P({ hip: [-5, 9], lean: 66, curl: 12, tw: -0.2, anT: [-9, 13], w: 288, drop: -8.6, wBack: 1, af: [76, 10], fn: [-6, 0, -80], ff: [-9, 0, -80], eye: 4 });
+  const heap = P({ hip: [-5, 8], lean: 82, curl: 12, anT: [-7, 9], w: 272, drop: -13, af: [88, 6], fn: [-5, 0, -80], ff: [-8, 0, -80], eye: 4 });
   const death = collapse({
     reel, stagger, buckle, kneel, sink: [s0, s1], heap,
     helm: [[10, 22, 'nod'], [22, 12, 'air'], [34, 2, 'rest'], [37, 3, 'rest'], [38, 2, 'rest']], wisp: [-3, 24], pts: [[14, -14], [30, -11]],
   });
+  // on HEAP the ball, down on the flags a frame before, rolls on out to the chain's slack and turns over; then lies
+  death.frames[6].p = { ...death.frames[6].p, drop: -11, spin: 1 };
   return { idle, walk, windup, whirl, lash, hurt, death };
 }
 export const kind = () => R.kindOf(anims);

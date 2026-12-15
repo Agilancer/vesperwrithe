@@ -9,11 +9,12 @@ import { plateRig, collapse, FG, GD, LE, WD, O, VOID, f, add, sub, len, dir, per
 
 const S = FG.steel, HD = FG.hide, LN = FG.linen;
 // ---- the morion, no wider than his shoulders and a little: 0-6 steel, g G the brass edging of the comb, k the
-// shadow under the brim, e E the oath-light. The brim is one 2 px crescent, lit along its top and dark under, its
-// blunt points rising to half the crown.
-const MORION = { at: [9, 12], mt: [7, 0], shear: 0.16, g: [
+// shadow under the brim, e E the oath-light. The comb stands up as a ridge; the brim is one 2 px crescent, lit along
+// its top and dark under, its blunt points rising to half the crown.
+const MORION = { at: [9, 13], mt: [7, 0], shear: 0.16, g: [
   '......gGGg......',
-  '.....g4556G.....',
+  '.....g3456G.....',
+  '.....234566.....',
   '....12344556....',
   '...1223344556...',
   '45.1223344556.56',
@@ -44,7 +45,7 @@ function crossbow(L, h, u, p, R, ctx) {
       if (a > NUT && a < HEAD - 3 && Math.abs(b - BOLTB) < 0.62) return a < NUT + 2.2 ? LN[2] : Wd(5);
     }
     // the prod: one 2 px arc, its face lit and its back dark
-    if (Math.abs(b) < PW) { const d = a - pa(b); if (d > -1.05 && d < 0.95) return St(d > 0 ? (s > -0.5 ? 6 : 5) : Math.abs(b) > 4 ? 2 : 3); }
+    if (Math.abs(b) < PW) { const d = a - pa(b); if (d > -1.05 && d < 0.95) return b > 1.2 ? St(d > 0 ? 3 : 2) : St(d > 0 ? (s > -0.5 ? 6 : 5) : Math.abs(b) > 4 ? 2 : 3); }   // the lower arm in shade
     // its bridle, binding it to the tiller
     if (a > PROD - 2 && a < PROD - 0.6 && Math.abs(b) < 1.7) return HD[s > 0.4 ? 3 : 1];
     // the stirrup under the nose: a short solid loop; on the floor, long enough to take his foot
@@ -96,8 +97,8 @@ function looseBolt(L, h, u) {
 function lever(L, a, u, ln) {
   const n = perp(u), lit = litSide(n);
   local(L, a, u, n, ln + 5, (t, b) => {
-    if (t > -0.5 && t < ln && Math.abs(b) < 0.95) return t < 2.6 ? LE[b * lit > 0 ? 4 : 2] : S[b * lit > 0 ? 3 : 1];
-    const k = t - ln; if (k > -0.6 && k < 3 && Math.abs(Math.abs(b) - (0.6 + k * 0.55)) < 0.55) return S[b * lit > 0 ? 4 : 2];   // the claws
+    if (t > -0.5 && t < ln && Math.abs(b) < 0.95) return t < 2.6 ? LE[b * lit > 0 ? 3 : 1] : S[b * lit > 0 ? 2 : 1];
+    const k = t - ln; if (k > -0.6 && k < 3 && Math.abs(Math.abs(b) - (0.6 + k * 0.55)) < 0.55) return S[b * lit > 0 ? 3 : 1];   // the claws
     return 0;
   });
 }
@@ -181,8 +182,10 @@ function anims() {
   const idle = { loop: true, frames: [f(15, ready()), f(13, ready({ hy: -1, eye: 1 })), f(15, ready({ hy: -1, eye: 1, anT: [7, 29] })), f(13, ready({ anT: [7, 29] }))] };
   // walk: a low, measured stalk, a pixel of bob; the bow rides a beat behind it, the case, skirt and lever a beat behind that
   const bob = [0, 1, 1, 0, 0, 1, 1, 0], W = { adv: 2.25, x0: 5, lift: [1.6, 3, 1.4] }, lag = (i, k) => bob[(i + 8 - k) % 8];
+  // a planted foot stays on the same pixel of the floor: the distance carried is placed rounded, so it is set back by that
+  const plant = (i) => { const j = i % 8, q = stepFoot(j, W); return j < 4 ? [W.x0 - Math.round(W.adv * j), q[1], q[2]] : j === 4 ? [q[0] + 2, q[1], q[2]] : q; };   // and the heel lifts about the toe
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(6, ready({
-    hip: [0, 29 + bob[i]], lean: 8, curl: 2, tw: [0.2, 0.3, 0.2, 0, -0.2, -0.3, -0.2, 0][i], fn: stepFoot(i, W), ff: stepFoot(i + 4, W),
+    hip: [0, 29 + bob[i]], lean: 8, curl: 2, tw: [0.2, 0.3, 0.2, 0, -0.2, -0.3, -0.2, 0][i], fn: plant(i), ff: plant(i + 4),
     anT: [8, 28 + lag(i, 1)], dq: [[0, 0.6, 0.6, 0, 0, -0.6, -0.6, 0][i], bob[i] - lag(i, 1)],
   }), { adv: 2.25 })) };
   // the shot: down onto the rear knee, the bow brought up and its butt set in his shoulder, his cheek on the tiller;
@@ -208,16 +211,16 @@ function anims() {
   // (elbows past his ribs, his weight rocked back), a fresh grip, the second haul to the nut; then the bow up and a
   // bolt laid in
   const bowDown = [13, 20, 20], bu = snapU(dir(bowDown[2])), bn = perp(bu);
-  const onTop = (a) => { const q = add(add([bowDown[0], -bowDown[1]], bu, a), bn, 1.6); return q; };    // the string's line on the tiller's top (y down)
+  const onTop = (a) => add(add([bowDown[0], -bowDown[1]], bu, a), bn, -1.6);    // the string's line on the tiller's top (y down)
   const leverTo = (a, ang, ln = 12) => {
     const q = onTop(a), e = add(q, dir(ang), ln), g2 = add(q, dir(ang), ln - 2.4);
     return { leverAt: [[q[0], -q[1]], [e[0], -e[1]]], anT: [e[0], -e[1]], afT: [g2[0], -g2[1]], strAt: a };
   };
   const held = { wn: null, floorW: bowDown, lever: 'hand', ff: [17, 1, 0], fn: [-4, 0, 0], case: 1 };       // the far foot in the stirrup
-  const sp0 = P({ ...held, ...leverTo(9, 160), hip: [1, 23], lean: 40, curl: 12, drawn: 0, strAt: undefined, bolt: 0, ht: 12 });
-  const sp1 = P({ ...held, ...leverTo(5.5, 195), hip: [-1, 24], lean: 28, curl: 8, bolt: 0, ht: 8 });
+  const sp0 = P({ ...held, ...leverTo(9, 165), hip: [1, 23], lean: 40, curl: 12, drawn: 0, strAt: undefined, bolt: 0, ht: 12 });
+  const sp1 = P({ ...held, ...leverTo(5.5, 225), hip: [-1, 24], lean: 24, curl: 6, bolt: 0, ht: 8 });
   const sp2 = P({ ...held, ...leverTo(5.5, 165), hip: [1, 23], lean: 40, curl: 12, bolt: 0, ht: 12 });
-  const sp3 = P({ ...held, ...leverTo(NUT, 215), hip: [-1, 24], lean: 24, curl: 6, drawn: 1, bolt: 0, ht: 6 });
+  const sp3 = P({ ...held, ...leverTo(NUT, 240), hip: [-1, 24], lean: 20, curl: 4, drawn: 1, bolt: 0, ht: 6 });
   const sp4 = P({ hip: [0, 29], lean: 10, curl: 3, anT: [7, 27], w: 96, afT: [8, 33], boltIn: 98, drawn: 1, bolt: 0, fn: [7, 0, 0], ff: [-6, 0, 0], ht: 6 });
   const span = { loop: false, frames: [f(8, sp0), f(10, sp1), f(10, sp2), f(8, sp3), f(10, sp4)] };
   // hurt: rocked back on his heels, the head snapped back and the brim tipped up, the bow thrown up; then a step to find
@@ -225,11 +228,12 @@ function anims() {
   const u0 = P({ hip: [-3, 31], lean: -10, curl: -8, anT: [6, 35], w: 150, afT: [4, 30], ht: -16, hx: -2, fn: [6, 2, -16], ff: [-6, 0, 0] });
   const u1 = P({ hip: [-3, 30], lean: -3, curl: -2, anT: [6, 32], w: 124, afT: fore([6, 32], 124), ht: -6, hx: -1, fn: [2, 0, 0], ff: [-8, 2, 18] });
   const hurt = { loop: false, frames: [f(3, u0), f(6, u1), f(6, { ...mix(u1, GUARD, 0.6), w: 110, afT: fore([7, 30], 110), fn: [4, 0, 0], ff: [-6, 0, 0], knuckle: 1 })] };
-  // death: he staggers back and the bow goes out of his hands; his legs give and he sits down hard; the helm drops off
-  // and rocks on its brim while he slumps over sideways, his knees still up, and lies curled, the light gone out of him
+  // death: he staggers back and the bow goes out of his hands; his legs give and he sits down hard, the jolt tipping the
+  // helm forward off his brow; it lands and rocks on its brim while he slumps over sideways, his knees still up, and
+  // lies curled, the light gone out of him
   const open = { wn: null, hn: 'open', hf: 'open', case: 1 };
   const down = { ...open, floorW: [16, 2, 90] };
-  const sit = P({ ...down, hip: [-7, 5], lean: -6, curl: 8, an: [4, 8], af: [14, 8], fn: [7, 0, -20], ff: [4, 0, -10], ht: 10, eye: 3 });
+  const sit = P({ ...down, hip: [-7, 5], lean: -6, curl: 8, an: [4, 8], af: [14, 8], fn: [7, 0, -20], ff: [4, 0, -10], helmOff: { x: -3.5, h: 18, k: 'nod', eye: 3 } });   // the jolt tips the helm off his brow
   const s0 = P({ ...down, hip: [-7, 5], lean: -22, curl: 18, an: [-6, 20], af: [6, 10], fn: [7, 0, -20], ff: [4, 0, -10] });
   const s1 = P({ ...down, hip: [-7, 5], lean: -46, curl: 22, an: [-30, 30], af: [-14, 20], fn: [6, 0, -30], ff: [3, 0, -20] });
   const heap = P({ ...down, hip: [-7, 4], lean: -70, curl: 26, an: [-50, 40], af: [-40, 30], fn: [4, 1, -40], ff: [1, 0.2, -30], eye: 4 });
