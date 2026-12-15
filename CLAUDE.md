@@ -38,6 +38,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - The hero is Straker ("Lord Straker" where it reads naturally; Jamie is a townsman of Bellmourn): a small man bun
   at the back of the crown, buzzed undercut, dark-brown hair, stubble, a man's build (square shoulders, a flat chest,
   a coat that falls straight), a slim purple scarf at the neck. Keep him that way.
+- **Level work follows `docs/WORLD_DIRECTIVE.md`** (the owner's standing brief: one interconnected world, loops and short
+  ways back, architecture as the way through, its own two critics, three rounds at most). See an area whole with
+  `node tools/areamap.mjs <area> <out dir>`. A designed district may change the plan (`PLANS`, `SIDES`, `HANDS` in
+  `src/areas/index.js`).
 - **Areas are being rebuilt by hand, in the order he meets them** (`docs/LEVEL_DESIGN.md` has the rules; the Marble
   Cloister, `src/areas/cloister.js`, is the worked example). The city's districts are rebuilt the same way (the Barbican, `src/areas/barbican.js`; `node tools/check_phobos.mjs` must report 0 too). "The critics" means the two review-only reviewers in `docs/CRITICS.md`
   (a 30-year pixel-art veteran and a young hit-making designer): two rounds at most, then PR and merge the area. A designed area registers in `src/areas/index.js`; its rooms

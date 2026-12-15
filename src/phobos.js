@@ -13,9 +13,9 @@
 // a seal or a lever that opens the next; the Castle Gate answers when seven of the eleven lords are dead. Secrets
 // behind the castle's relics pay off on the way back. tools/check_phobos.mjs walks it all.
 import { Room, ROOMS, TILE, T } from './rooms.js';
-import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, CW, CH, FL, DX, DY, OPP } from './castle.js';
+import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
-import { DESIGNED } from './areas/index.js';
+import { DESIGNED, PLANS, SIDES, HANDS } from './areas/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 
 export const LAND = 'City State of Phobos';
@@ -244,31 +244,40 @@ function layout() {
   for (const [a, b, g, stub, dir, ext] of PASSES) gatehouse(AREA[a], AREA[b], g, stub, dir, ext, 1, true);
   for (const D of DISTRICTS) {
     const A = AREA[D.id], R = rng(7000 + hashStr(D.id) % 997);
+    // a district whose whole plan is laid by hand (src/areas/) is not grown: it sets its own rooms down, its lord's too
+    if (HANDS[D.id]) { HANDS[D.id]({ A, room: (x, y, w, h, kind = 'room', o) => Object.assign(put(A, x, y, w, h, kind), o || {}), join }); A.cells = A.rooms.reduce((n, q) => n + q.cw * q.ch, 0); continue; }
     grow(A, R, D.shapes); stitch(A, R); if (D.id !== 'approach') lordRooms(A, R);
   }
   // loops, places to rest, warp stones, secrets and chests
   const SECRETS = ['slide', 'seal', 'fake', 'grate', 'spirit', 'dark', 'gaol', 'high', 'high', 'slide'];
   for (const D of DISTRICTS) {
     const A = AREA[D.id], R = rng(7200 + hashStr(D.id) % 997), ok = (x, y) => inBox(A, x, y), D0 = depths(A);
-    for (const r of [...A.rooms]) if (r.kind === 'room') for (const [cx, cy] of cellsOf(r)) for (const dir of 'EWNS') {
+    if (!HANDS[D.id]) for (const r of [...A.rooms]) if (r.kind === 'room') for (const [cx, cy] of cellsOf(r)) for (const dir of 'EWNS') {
       const t = ROOMS[occ.get(K(cx + DX[dir], cy + DY[dir]))]; if (!t || t === r || t.area !== A.id || t.kind !== 'room') continue;
       if (r.links.some((l) => l.to === t.id) || R() > 0.18) continue;
       const i = cx - r.mapX, j = cy - r.mapY, ti = cx + DX[dir] - t.mapX, tj = cy + DY[dir] - t.mapY;
       if (canLink(r, i, j, dir) && canLink(t, ti, tj, OPP[dir])) link(r, cx, cy, t, cx + DX[dir], cy + DY[dir]);
     }
-    const deep = Math.max(...A.rooms.map((r) => D0.get(r.id) || 0)), at = (lo, hi) => A.rooms.filter((r) => r.kind === 'room' && (D0.get(r.id) ?? 99) >= lo && (D0.get(r.id) ?? 99) <= hi).sort(() => R() - 0.5);
+    const deep = Math.max(...A.rooms.map((r) => D0.get(r.id) || 0)), at = (lo, hi) => shuffled(A.rooms.filter((r) => r.kind === 'room' && (D0.get(r.id) ?? 99) >= lo && (D0.get(r.id) ?? 99) <= hi), R);   // the same on every engine (a sort with a random comparator is not: the checker walked a city nobody played)
     const one = (kind, list, o = ok) => { for (const r of list) { const w = annex(A, r, kind, o, R); if (w) return w; } return null; };
+    if (SIDES[D.id]) {
+      // a district laid out by hand names its own side rooms (src/areas/): [kind, map x, map y, the room it opens off, gate, prize]
+      for (const [kind, x, y, from, gate, prz] of SIDES[D.id]) { const f = ROOMS[from], dir = cellsOf(f).some(([cx, cy]) => cx === x + 1 && cy === y) ? 'W' : 'E', s = put(A, x, y, 1, 1, kind);
+        link(f, x - DX[dir], y, s, x, y); s.side = OPP[dir]; if (kind === 'warp' && !A.warp) A.warp = s; if (kind === 'secret') { s.gate = gate; s.prize = prz; } }
+    } else {
     // by the way in: a place to rest and a warp stone; a stone deep in; a place to rest at the lord's door
-    A.warp = one('warp', at(0, 2)) || one('warp', at(0, 4)); one('save', at(0, 2)) || one('save', at(0, 4)); one('warp', at(Math.ceil(deep * 0.55), deep));
-    if (A.approach) { const n = A.approach; if (!annex(A, n, 'save', (x, y) => inBox(A, x, y, 2), R)) one('save', at(Math.ceil(deep * 0.6), deep), (x, y) => inBox(A, x, y, 2)); }
-    // secrets: behind the castle's relics, found on the way back
-    for (let s = 0, n = 0; s < 60 && n < 3; s++) {
-      const r = A.rooms[Math.floor(R() * A.rooms.length)]; if (r.kind !== 'room') continue;
-      const sec = annex(A, r, 'secret', ok, R); if (!sec) continue;
-      sec.gate = SECRETS[(n * 3 + hashStr(D.id)) % SECRETS.length]; sec.prize = n === 2 ? 'arms' : (hashStr(D.id) + n) % 2 ? 'life' : 'mana'; n++;
+      A.warp = one('warp', at(0, 2)) || one('warp', at(0, 4)); one('save', at(0, 2)) || one('save', at(0, 4)); one('warp', at(Math.ceil(deep * 0.55), deep));
+      if (A.approach) { const n = A.approach; if (!annex(A, n, 'save', (x, y) => inBox(A, x, y, 2), R)) one('save', at(Math.ceil(deep * 0.6), deep), (x, y) => inBox(A, x, y, 2)); }
+      // secrets: behind the castle's relics, found on the way back
+      for (let s = 0, n = 0; s < 60 && n < 3; s++) {
+        const r = A.rooms[Math.floor(R() * A.rooms.length)]; if (r.kind !== 'room') continue;
+        const sec = annex(A, r, 'secret', ok, R); if (!sec) continue;
+        sec.gate = SECRETS[(n * 3 + hashStr(D.id)) % SECRETS.length]; sec.prize = n === 2 ? 'arms' : (hashStr(D.id) + n) % 2 ? 'life' : 'mana'; n++;
+      }
     }
     for (const r of A.rooms) if (r.kind === 'room' && R() < 0.22) r.chest = R() < 0.3 ? 'arms' : 'gold';
   }
+  for (const D of DISTRICTS) if (PLANS[D.id]) PLANS[D.id]({ relink, join });   // a designed district's own changes to the plan: door heights, hatch columns, loops
   // the Vesper Road's west end walks into the Castle Gate (an open way off the road's edge, not a painted door)
   const cg = AREA.approach.castlegate, road = ROOMS.road;
   if (road && !road.doors.some((d) => d.to === cg.id)) road.door(0, 12, 1, 4, cg.id, CW - 3, FL);
@@ -331,7 +340,7 @@ function ways(r, wall) {
       r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? (t ? t.w : CW) * TILE - 24 : 24, ty: ty * TILE, bare });
     } else if (l.dir === 'N') {
       const x0 = l.i * CW + l.hx;
-      for (let y = 2, s = 0; y <= FL - 2; y += 3, s ^= 1) { if (y === 2) r.plat(x0 + 3, x0 + 7, y); else if (s) r.plat(x0 - 2, x0 + 2, y); else r.plat(x0 + 3, x0 + 7, y); }   // a scaffold of ledges up to it
+      if (!l.drop) for (let y = 2, s = 0; y <= FL - 2; y += 3, s ^= 1) { if (y === 2) r.plat(x0 + 3, x0 + 7, y); else if (s) r.plat(x0 - 2, x0 + 2, y); else r.plat(x0 + 3, x0 + 7, y); }   // a scaffold of ledges up to it
     } else { const x0 = l.i * CW + l.hx; for (let x = x0; x <= x0 + 5; x++) { r.set(x, H - 2, T.PLAT); r.set(x, H - 1, T.AIR); } }
   }
 }
