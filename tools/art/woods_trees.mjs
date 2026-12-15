@@ -15,18 +15,23 @@ function shelves(img, x, y, n, s = 1) { for (let k = 0; k < n; k++) { const w = 
 // ---------------------------------------------------------------- climbing trunks (a tree he goes up by its boughs)
 // the foot with its roots (anchor on the ground), and 32 px rounds stacked to the top of the room
 export function trunkSet(style, o = {}) {
-  const F = {}, w = o.w ?? 34, wb = o.wb ?? 50;
+  const F = {}, w = o.w ?? 34, wb = o.wb ?? 50, vs = (w * 7 + wb) % 3;   // vs: which of its kind's looks this set takes (three oakwoods use the oak: no two alike)
   // tkB3: a foot that keeps its toes close (a trunk at the head of a slope: the room asks for it with v: 3)
   for (let v = 0; v < 4; v++) F['tkB' + v] = () => { const img = new Img(wb + 70, 48);
-    trunk(img, img.w / 2, 0, 44, w, { wb, seed: 10 + v, style, b: o.b }); roots(img, img.w / 2, 44, wb, { seed: 10 + v, R: o.R, b: o.b, n: style === 'birch' ? 1 : 2, len: style === 'pine' || style === 'char' ? 14 : 24, ...(v === 3 ? { ext: [wb / 2 + 12, wb / 2 + 12] } : {}) });
+    trunk(img, img.w / 2, 0, 44, w, { wb, seed: 10 + v, style, b: o.b }); roots(img, img.w / 2, 44, wb, { seed: 10 + v + vs * 41 + w, R: o.R, b: o.b, n: style === 'birch' ? 1 : vs === 1 ? 3 : 2, rise: [22, 16, 27][vs], len: style === 'pine' || style === 'char' ? 14 : [24, 30, 19][vs], ...(v === 3 ? { ext: [wb / 2 + 12, wb / 2 + 12] } : {}) });
     if (style === 'oak') knot(img, img.w / 2 - 6 + v * 3, 16 + v * 4); outline(img, o.ol ?? OL); return [img, img.w >> 1, 44]; };
   for (let v = 0; v < 3; v++) F['tkM' + v] = () => { const img = new Img(w + 26, 32), cx = img.w >> 1; trunk(img, cx, 0, 32, w, { seed: 20 + v, style, b: o.b });
     if (v === 1 && style === 'oak') knot(img, cx - 4, 12);
-    if (v === 2 && style !== 'birch') branch(img, [[cx + w / 2 - 2, 18], [cx + w / 2 + 8, 12]], 6, 3, { R: o.R, b: o.b });   // a broken stub
-    if (style === 'char' && v === 0) branch(img, [[cx - w / 2 + 2, 20], [cx - w / 2 - 9, 16]], 5, 2, { R: CHAR, b: 1 });
+    // stubs, by kind: the oak's one heavy limb sawn back; the alder's thin twigs, either side; the pine's in whorls, short
+    // and level; the char's burnt to points; the yew none (its flutes run unbroken), the birch none
+    const ST_ = { oak: [[[2, 1, 18, 8, 6, 6, 3]], [[0, -1, 12, 9, 5, 6, 3]], [[1, 1, 24, 6, 3, 5, 2], [2, -1, 9, 7, 6, 4, 2]]][vs], alder: [[1, -1, 10, 7, 4, 3, 2], [2, 1, 22, 6, 5, 3, 2]], pine: [[0, -1, 8, 8, 1, 3, 2], [0, 1, 9, 7, 1, 3, 2], [2, 1, 24, 6, 1, 3, 2]], char: [[0, -1, 20, 11, 4, 5, 2], [2, 1, 12, 7, 6, 4, 2]] }[style] || [];
+    for (const [vv, sd_, y, L, rise, t0, t1] of ST_) if (v === vv) branch(img, [[cx + sd_ * (w / 2 - 2), y], [cx + sd_ * (w / 2 - 2 + L), y - rise]], t0, t1, { R: o.R || (style === 'char' ? CHAR : undefined), b: o.b ?? (style === 'char' ? 1 : undefined) });
     const x0 = cx - Math.round(w / 2) - 1, x1 = cx + Math.round(w / 2); for (let y = 0; y < 32; y++) { if (!img.a(x0, y)) img.px(x0, y, o.ol ?? OL); if (!img.a(x1, y)) img.px(x1, y, o.ol ?? OL); } return [img, cx, 32]; };
-  // a broken top, for a dead trunk that ends in the room
-  F.tkT = () => { const img = new Img(w + 26, 40), cx = img.w >> 1; trunk(img, cx, 14, 40, w, { seed: 33, style, b: o.b }); for (let i = 0; i < w; i++) { const hh = Math.floor(hash(i >> 2, 3, 5) * 14); for (let j = 0; j < hh; j++) img.px(cx - Math.round(w / 2) + i, 13 - j, idx(o.R || BK, (o.b ?? 2) + (i > w * 0.6 ? 1 : -1))); } outline(img, o.ol ?? OL); return [img, cx, 40]; };
+  // a broken top, for a dead trunk that ends in the room (its foot meets a tkM's head: phase keeps the bark in step)
+  F.tkT = () => { const img = new Img(w + 26, 40), cx = img.w >> 1; trunk(img, cx, 14, 40, w, { seed: 33, style, b: o.b, phase: -8 }); const sp = ({ oak: [[[0.2, 9], [0.55, 14], [0.8, 6]], [[0.3, 16], [0.7, 8]], [[0.15, 6], [0.45, 10], [0.62, 5], [0.85, 12]]][vs], alder: [[0.78, 13], [0.35, 5]], pine: [[0.45, 19]], char: [[0.12, 7], [0.36, 11], [0.6, 6], [0.86, 12]], yew: [[0.3, 7], [0.7, 9]], birch: [[0.5, 5]] }[style] || [[0.5, 9]]).map(([f, h]) => [w * f, h]);   // splinters, by kind (the oak's crown of three, the alder's slant, the pine's one spear, the char's teeth), each tapering to its point, the break between them ragged
+    for (let i = 0; i < w; i++) { let hh = 1 + Math.floor(hash(i, 3, 5) * 2); for (const [sx, sh] of sp) hh = Math.max(hh, Math.round(sh - Math.abs(i - sx) * (sh / (w * 0.16)) + (hash(i, 4, 5) - 0.5) * 2));
+      for (let j = 0; j < hh; j++) img.px(cx - Math.round(w / 2) + i, 13 - j, idx(o.R || BK, (o.b ?? 2) + (i > w * 0.6 ? 1 : i < w * 0.25 ? -1 : 0) + (j === hh - 1 ? 1 : 0) - (hash(i, j >> 1, 6) > 0.8 ? 1 : 0))); }
+    outline(img, o.ol ?? OL); return [img, cx, 40]; };
   // the limb that carries a bough: out of the bole and up to the bough's underside, 50 px out (the room lays it under a
   // bough that stands well clear of the ground, mirrored for a bough to the west: src/woods.js)
   F.br = () => { const img = new Img(56, 36); branch(img, [[2, 30], [22, 22], [38, 9], [51, 5]], 9, 5, { R: o.R, b: o.b }); outline(img, o.ol ?? OL); return [img, 0, 0]; };
