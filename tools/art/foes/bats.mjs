@@ -152,9 +152,24 @@ duskbat.anims = {
 };
 
 // the Belfry Flitter: small, grey as the bell rope, its wings worn into holes
+// Pale, long-eared belfry bats fold their ears on the dart.
+function belfryFace(L,h,p){
+  const R=P.feather,D=P.crow;
+  for(const side of [-1,1]){
+    const root=add(h,[side*2,-1]),tip=add(h,[side*(p.fold>.6?6:4),p.fold>.6?-4:-8]);
+    tube(L,[root,mid(root,tip),tip],[3.4,2.6,1],D);
+    line(L,root,mid(root,tip),P.pink[3]);
+    seg(L,add(h,[side,1]),add(h,[side*5,4]),3,1,R);
+  }
+  const pal={...R,k:D[0],d:D[2],g:p.eye?P.ember[5]:D[1],p:P.pink[3],w:P.claw[3]};
+  const rows=['..34554..','.3443443.','23dk2kd32','2dkgkgkd2','.23ppp32.',
+    ...(p.mouth?['..wkkkw..','..dpppd..']:['..2wkw2..']),'...232...'];
+  rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.')L.px(Math.round(h[0])+x-4,Math.round(h[1])+y-3,pal[v]);}));
+}
 const flitter = batKind({
-  size: [56, 48, 28, 32], cy: 8, hh: 14, rx: 3, ry: 3.5, head: 2.9, ear: [4.4, 1.6, 26], hum: 5, fore: 6.5, fing: [8, 9.5, 7], gape: 1.4, armW: 1.6, leg: 2.6, scallop: 2.6, fan: 32,
-  fur: P.wolf, mem: P.feather, skin: P.feather, eye: EYE_PALE, ragged: true, memBias: 0.04,
+  face:belfryFace, clip:false,
+  size: [72, 68, 36, 40], cy: 8, hh: 14, rx: 3.6, ry: 4, head: 2.9, ear: [4.4, 1.6, 26], hum: 5, fore: 6.5, fing: [8, 9.5, 7], gape: 1.4, armW: 1.6, leg: 2.6, scallop: 2.6, fan: 32,
+  fur: P.feather, mem: P.crow, bone: P.feather, skin: P.feather, eye: EYE_PALE, ragged: true, memBias: 0.18,
   base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.6, eye: 1, ears: 0, tilt: 0 },
 });
 flitter.draw = (F, p, k) => (p.splat ? drawSplat(F, p, k) : drawBat(F, p, k));
@@ -298,6 +313,13 @@ function stoneWing(L, S, p, bias, R) {
 }
 function stoneHead(L, h, p, R, k) {
   const nod = p.nod || 0, f = dv(90 + nod), u = dv(180 + nod), jaw = p.jaw || 0;
+  // Swept horns and a row of carved fins frame the moving jaw.
+  const at=(x,y)=>add(add(h,f,x),u,y);
+  for(let j=0;j<3;j++){
+    const a=at(-2,2-j*2),b=at(-8-j,4-j*3);
+    tube(L,[a,b,at(-9-j,7-j*4)],[4,2.6,1],R,{bias:.08-j*.08});
+    line(L,a,b,R[5]);
+  }
   // horns sweep back from the brow; ears flat behind them
   tube(L, [add(h, u, 2.6), add(add(h, u, 5.5), f, -3), add(add(h, u, 5), f, -7.5)], [2.6, 1.8, 0.8], R, { bias: 0.05 });
   plate(L, [add(h, f, -2), add(add(h, f, -7), u, 1.5), add(h, u, -1)], R, { bias: -0.12 });
@@ -307,6 +329,11 @@ function stoneHead(L, h, p, R, k) {
   const jw = [add(add(h, f, 1), u, -2.5), add(add(sn, f, 2.4), u, -1.6 - jaw * 3), add(add(sn, f, -1), u, -2.4 - jaw * 3.4), add(add(h, f, -1.5), u, -3.2)];
   plate(L, jw, R, { bias: -0.1 });
   if (jaw > 0.3) { const m0 = add(add(sn, f, 1.6), u, -1.6), m1 = add(add(h, f, 1.6), u, -2.6); line(L, m0, m1, VOID, 2); L.px(Math.round(m0[0]), Math.round(m0[1]) + 1, FANG); }
+  tube(L,[at(0,3),at(-3,8),at(-8,10),at(-7,7)],[4,3,2,1],R,{bias:.13});
+  line(L,at(1,3),at(-3,8),R[6]);
+  line(L,at(0,1),at(5,0),R[1],2);
+  line(L,at(4,-1),at(7,-1),R[2]);
+  line(L,at(4,-2),at(4,-3-jaw),FANG);
   // the brow ridge and the eye under it
   line(L, add(add(h, f, 0.5), u, 2.2), add(add(h, f, 3.6), u, 1.2), R[6]);
   const e = add(add(h, f, 2.4), u, 0.4);
@@ -325,13 +352,18 @@ function drawGargoyle(F, p, k) {
   F.part((L, T) => { const t0 = add(H, fw, -3), t1 = along(t0, -110 + (p.tail || 0), 7), t2 = along(t1, -60 + (p.tail || 0) * 1.4, 7); tube(L, [T(t0), T(t1), T(t2)], [3.6, 2.4, 1.4], R, { bias: -0.05 }); const b = T(t2); plate(L, [[b[0] - 2, b[1] - 1], [b[0] + 2, b[1] - 3], [b[0] + 1, b[1] + 2]], R, { bias: 0.05 }); }, { sep: R[0] });
   // body: haunch, belly, the chest pushed forward
   F.part((L, T) => { ball(L, T(add(H, fw, -0.5)), 6, 5.4, R, { pat: stonePat(1) }); tube(L, [T(H), T(mid(H, C0)), T(C0)], [10, 9, 9.6], R, { pat: (s, u, x, y, kk) => (s > 0.55 ? 1 : 0) }); ball(L, T(add(C0, fw, 1)), 5.4, 5, R, { pat: stonePat(2) });
+    for(let j=0;j<3;j++){
+      const at=(x,y)=>T(add(add(C0,fw,x),up,y-j*2.5));
+      tube(L,[at(-4,2),at(1,0),at(5,1)],[3,2,1],R,{bias:.16});
+      line(L,at(-3,1),at(0,0),R[6]);
+    }
     // ribs carved down the belly
     for (let i = 0; i < 3; i++) { const q = T(add(add(H, up, 4 + i * 2.6), fw, 3.4)); L.rect(Math.round(q[0]) - 1, Math.round(q[1]), 3, 1, R[2]); } }, { sep: R[0] });
-  // near leg, near wing, head, near arm
+  // near leg, near wing, near arm, head
   F.part((L, T) => { const [a, b, c] = lim(add(H, fw, 1.5), p.ff, 8.5, 8.5, -1); tube(L, [T(a), T(b), T(c)], [6, 4, 3], R, { bias: 0.02, pat: (s) => (s > 0.4 ? 1 : 0) }); clawFoot(L, T(c), 0, 1); }, { sep: R[0], sepAll: true });
-  F.part((L, T) => stoneWing(L, T(add(C0, fw, -1.5)), p, 0.02, R), { sep: R[0] });
-  F.part((L, T) => { seg(L, T(add(C0, up, 2)), T(N), 5, 4, R); stoneHead(L, T(add(N, fw, 2)), p, R, k); }, { sep: R[0], sepAll: true });
+  F.part((L, T) => stoneWing(L, T(add(C0, fw, -1.5)), p, 0.02, R), { sepAll: true, sep: VOID });
   F.part((L, T) => { const [a, b, c] = lim(add(C0, fw, 2), p.fh, 7, 7.5, 1); tube(L, [T(a), T(b), T(c)], [4.2, 3.4, 2.8], R, { bias: 0.04 }); clawFoot(L, T(c), 0.04, 1); }, { sep: R[0], sepAll: true });
+  F.part((L, T) => { seg(L, T(add(C0, up, 2)), T(N), 5, 4, R); stoneHead(L, T(add(add(N, fw, 2), [1, -0.5], Math.min(3, p.wing * 1.6))), p, R, k); }, { sep: VOID, sepAll: true });
   // stone flaking off as it wakes; a cloud of grit when it lands
   if (p.crack) F.part((L, T) => { for (let i = 0; i < 5; i++) { const q = T([H[0] + (hash(i, 3) - 0.5) * 18, H[1] - 6 - hash(i, 4) * 16 + p.crack * 14 * (0.5 + hash(i, 5))]); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2, R[4 + (i & 1)]); L.px(Math.round(q[0]), Math.round(q[1]) + 1, R[2]); } });
   if (p.dust) F.part((L, T) => { for (let i = -3; i <= 3; i++) { const q = T([i * 5 * p.dust + (i > 0 ? 6 : -6), -2 - Math.abs(i) * 0.8]); ball(L, q, 2.6 - Math.abs(i) * 0.25, 2, R, { bias: 0.2 }); } });

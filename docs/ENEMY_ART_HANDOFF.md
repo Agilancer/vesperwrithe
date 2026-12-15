@@ -229,3 +229,19 @@ Seven kinds matched the archived previews by cropped pixels and origins on every
 ```sh
 node tools/check_enemy_art.mjs 29fa5b4028e446182d21e6ef773b142d83c59b47 wolf treant vampbat lycanwhelp redshield knifeman burnt emberadept
 ```
+
+## Marble Cloister 71–75 | Claude Fable / Opus handoff
+
+Continue after Bell-Head in cloister_e. These are first appearances by room order, excluding bosses and previously rebuilt kinds. Edit the painters under tools/art/foes, then regenerate the family atlas and its assets/art.json entry together. Preserve the existing pose keys, origins, durations, hit events and spawn logic.
+
+- cloister_4 / flitter / Belfry Flitter (bats). Use a compact face grid with pitched ears, ember eyes and blue-black crow membrane. Leave room for the ear tips on the upstroke. Check both wing extremes and keep the eye shut in the hurt pose.
+- cloister_6 / gargoyle / Gargoyle (bats). Build swept horns, fins and fangs in the nodding head frame and carve overlapping chest plates along the spine. Round one lost the eye against the wing and foreclaw. In round two draw the head last, separate with a dark contour and advance it progressively with wing extension. Check the attack hit frame against both dive frames at native size before adding finer chips.
+- cloister_9 / thornvine / Thorn Lash (plants). Sample the moving stem and use its local perpendicular for the winding strand, alternating ivory barbs and berry clusters. Check the split tip against the background at full reach. Adjust spacing along the curve if the barbs merge on recoil.
+- cloister_a / rollingbust / Marble Bust (heads). Map curls, gilded laurel, folds and brooch through the sculpture pivot P. Compare upright and quarter turns for slipping jewelry. Simplify the smallest folds first if the marble planes blur.
+- cloister_e / bellhead / Bell-Head (heads). Project crown handles, gilded flutes and a verdigris rim through at(t,s) so accents follow the bell swing. Preserve the dark opening around the clapper. Check both toll extremes before increasing patina.
+
+For future enemies compare the baked idle, anticipation, contact, recovery and death at equal scale. Ask separate art and motion reviewers about silhouette separation and attachment drift. Both approved this batch after the Gargoyle revision. Verify all clips and compare unrelated atlas pixels against the base with a fetched parent commit available.
+
+`node tools/check_enemy_art.mjs 207e85ecfec4f09291c2f478835e8f58d8445d7a flitter gargoyle thornvine rollingbust bellhead`
+
+The isolated three-family check covered 34 clips, 136 timeline entries and 890 unchanged entries.

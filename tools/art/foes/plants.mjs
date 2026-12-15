@@ -102,9 +102,29 @@ function drawThorn(F, p) {
       const lash = k === 1, len = lash ? lerp(36, 80, ls) : 22, a0 = lash ? lerp(176 + rr * 30, 98, ls) : 160, bend = lash ? lerp(-130 - rr * 70, -10, ls) : -110;
       const pts = stemPts([k ? 2 : -3, -2], a0, len, bend, 9, lash ? lerp(0.12, 0.02, ls) : 0.1, (p.ph || 0) + k);
       tube(L, pts.map(T), pts.map((_, i) => lerp(lash ? 6 : 4.4, 1.8, i / pts.length)), S, { bias: k ? 0.02 : -0.15 });
-      thorns(L, T, pts, R, 1, 2.4);
+      // A pair of interlaced stems. Attach every barb to the current curve.
+      const side=(i)=>perp(unit(pts[Math.max(0,i-1)],pts[Math.min(i+1,pts.length-1)]));
+      const strand=pts.map((q,i)=>T(add(q,side(i),Math.sin(i*1.65)*2)));
+      tube(L,strand,strand.map((_,i)=>2.5-i*.13),R,{bias:.16});
+      for(let i=2;i<pts.length;i+=2){
+        const v=side(i),d=unit(pts[i-1],pts[i]),q=pts[i];
+        for(const s of [-1,1]){
+          const a=T(add(q,v,s*1.2)),b=T(add(add(q,v,s*(lash?5:4)),d,-2));
+          plate(L,[a,b,T(add(q,d,2))],R,{bias:.14});
+          line(L,a,b,P.tusk[2]);
+        }
+        if(lash&&i<7){
+          const a=T(add(q,v,i===4?-3:3));
+          ball(L,a,2.4,2.6,P.vamp,{bias:.13});
+          line(L,add(a,[-1,-1]),add(a,[0,-1]),P.pink[4]);
+        }
+      }
+      if(lash){
+        const end=pts.at(-1),d=unit(pts.at(-2),end);
+        for(const s of [-1,1])tube(L,[T(add(end,d,-4)),T(add(end,perp(d),s*3)),T(add(end,d,3))],[3,2,1],P.tusk);
+      }
     }
-    for (let i = 0; i < 3; i++) leaf(L, T, [(i - 1) * 4, -3], 180 + (i - 1) * 50, 7, 2, P.leaf, -0.1);
+    for (let i = -2; i <= 2; i++) leaf(L, T, [i*3, -3], 180+i*35, 10-(i&1)*3, 2.6, P.leaf, -.08);
   }, { sep: S[0] });
 }
 const thornvine = { size: [130, 80, 30, 66], base: { lash: 0, rear: 0, ph: 0 }, draw: (F, p) => drawThorn(F, p) };
