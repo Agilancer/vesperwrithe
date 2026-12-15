@@ -7,7 +7,7 @@ import { shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
 
 const RUNG = 'cmp_scaffold_plank', STONE = ['#a8a698', '#74746c', '#4a4c4e', '#2a2c32', '#16171c'];
-const RAIL = ['#16171c', '#6a5238', '#a08860', '#6a5238', '#3c3024', '#16171c'], CHAIN = ['#74746c', '#16171c'];
+const RAIL = ['#16171c', '#6a5238', '#a08860', '#6a5238', '#3c3024', '#16171c'], CHAIN = ['#2a2c32', '#a8a698', '#2a2c32'];
 const M = (K, floor = 'cm_counting_planks', ceil = 'cm_counting_beams', fill = 'cm_drafted_marked') => K.skin(fill, floor, ceil, 2, 0.26).fog('#0c0d12').tone(0.72, STONE, true);
 const night = (K) => K.par('par_far_square', 0.16, 56, { ground: '#0c0d12' });
 const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); };
@@ -93,7 +93,7 @@ const ROOM = {
     M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'); K.air(1, 2, 38, 22);
     K.up(24, 22, 8).solid(32, 15, 38, 16).down(24, 6, 9).solid(14, 6, 23, 7).solid(18, 5, 21, 5); lip(K, 17);
     back(K, 'cm_plinth_damp', 'par_bonded_wall');
-    K.prop('sc_barrel_tap', 6, 23).prop('sc_barrels_two', 10, 23).prop('sc_cloth_bale', 36, 15).prop('sc_sack_heap', 34, 23).prop('sc_w_ring_chain', 12, 17).hang('sc_c_cobweb', 4, 2);
+    K.prop('sc_barrel_tap', 6, 23).prop('sc_barrels_two', 10, 23).prop('sc_f_sack_pair', 36, 15).prop('sc_sack_heap', 34, 23).prop('sc_w_ring_chain', 12, 17).hang('sc_c_cobweb', 4, 2);
     K.candles(23, 14, 36);
     K.foe('watchman', 10, 23);
   },
@@ -132,9 +132,9 @@ const ROOM = {
   },
   // The Clock Room: the works of the tower clock, its weights the way up. A crossbow at the far wall.
   chainmarket_b(r, K) {
-    M(K, 'cm_counting_planks', 'cm_hoist_joists'); K.air(1, 2, 38, 22);
+    M(K, 'cm_loading_plate', 'cm_hoist_joists', 'cm_strongroom_plate'); K.air(1, 2, 38, 22);
     // the clock's five weights on their chains, each wound a little higher than the last: the way up
-    K.solid(35, 20, 38, 22); [[30, 17], [26, 14], [22, 11], [18, 8]].forEach(([x, y]) => K.solid(x, y, x + 3, y + 1).pole(x + 1.6, 2, y, CHAIN)); K.pole(36.6, 2, 20, CHAIN);
+    K.solid(35, 20, 38, 22); [[30, 17], [25, 15], [20, 12], [16, 8]].forEach(([x, y]) => K.solid(x, y, x + 3, y + 1).pole(x + 1.6, 2, y, CHAIN)); K.pole(36.6, 2, 20, CHAIN);
     head(K, 18, 20); lip(K, 17); trap(r, 17);
     back(K, 'cm_oak_panelled', 'par_clock_tower');
     K.prop('sc_w_clock', 8, 23).prop('sc_chain_rack', 12, 23).prop('sc_f_weights_pair', 4, 23).hang('sc_c_beam_pulley', 8, 2);
@@ -165,7 +165,7 @@ const DRESS = {
   relic: (K) => back(M(K, 'cm_guild_floorcloth', 'cm_chain_eye_beams'), 'cm_strongroom_plate', 'par_strongroom_wall', 0.7).prop('extras/chain_post', 8, 23).prop('extras/chain_post', 31, 23),
   secret: (K) => back(M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'), 'cm_plinth_damp', 'par_bonded_wall').prop('extras/cobweb_corner', 3, 6).prop('sc_f_crate_corner', 30, 23),
   vest: (K) => back(M(K, 'cm_setts_stretcher', 'cm_arcade_soffit'), 'cm_chain_eyes_stone', 'par_gated_lane', undefined, K.W, K.H).prop('large/lg_chain_gate', K.W / 2, K.H - 2, { dim: 0.1 }).prop('sc_guild_standard', 10, K.H - 2).prop('sc_guild_standard', K.W - 10, K.H - 2)
-    .prop('sc_chain_rack', 18, K.H - 2).prop('sc_w_ring_chain', 26, 16).prop('sc_w_ring_chain', K.W - 26, 16).hang('sc_c_strung_lanterns', 14, 2).hang('sc_c_strung_lanterns', K.W - 14, 2).hang('sc_c_chain_hook', 24, 2),
+    .prop('sc_chain_rack', 18, K.H - 2).prop('sc_w_ring_chain', 26, 16).prop('sc_w_ring_chain', K.W - 26, 16).hang('sc_c_strung_lanterns', 14, 2).hang('sc_c_strung_lanterns', K.W - 14, 2).hang('sc_c_chain_hook', 24, 2).prop('sc_w_ring_chain', 14, 9).prop('sc_w_ring_chain', K.W - 14, 9).prop('sc_w_guild_sign', 32, 12).prop('sc_w_guild_sign', K.W - 32, 12),
   boss: (K) => back(M(K, 'cm_flags_studded', 'cm_chain_eye_beams').platKind('cmp_scaffold_plank'), 'cm_chain_eyes_stone', 'par_strongroom_wall', 0.7, K.W, K.H)
     .prop('extras/chain_post', 5, K.H - 2).prop('extras/chain_post', K.W - 5, K.H - 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_festoon_scrap', K.W - 20, 2).hang('sc_c_scale_pair', K.W / 2, 2),
 };
