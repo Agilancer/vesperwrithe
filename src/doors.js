@@ -30,6 +30,8 @@ const DCAM = 200;                                   // the eye's distance from t
 const NEAR = 20, LEAD = 7;                          // a door opens to a man walking INTO it: within NEAR px, plus LEAD px for every px/tick of his speed
 const PASS = 55;                                    // degrees: open enough to walk through
 const CLEAR = 14;                                   // px past the hinge before the door he came out of may shut
+const AWAY = 48;                                    // px he must walk back from a door he opened before it swings shut again
+const LEAVE = 24;                                   // ticks off its level (a jump, a fall) before a door he opened gives him up
 let THREE = null, failed = false, loading = null, gl = null, scene = null, cam = null, size = [0, 0];
 const pics = new Map(), tex = new Map();
 
@@ -69,7 +71,7 @@ export function spawnDoors() {
   G.leaves = []; const A = ART.atlases.door; if (!A) return;
   for (const d of G.room.doors) { const m = leafOf(G.room, d); if (!m) continue; const key = leafKey(m);
     if (!A.frames[key + '_face_2']) { console.warn('no door baked for', key, '(run node tools/bake.mjs)'); continue; }
-    G.leaves.push({ ...m, d, key, K: KINDS[m.kind], bot: m.top + m.H, a: 0, v: 0, want: false, hold: 0, behind: false, pivot: null }); }
+    G.leaves.push({ ...m, d, key, K: KINDS[m.kind], bot: m.top + m.H, a: 0, v: 0, want: false, hold: 0, behind: false, held: false, from: 0, off: 0, pivot: null }); }
 }
 // he has just come out of a door: it stands open behind him and shuts once he is clear of it
 export function arrive(x, y) {
@@ -92,7 +94,16 @@ export function updateDoors() {
     const push = to && p.face === to && ((to > 0 ? held.right : held.left) || p.vx * to > 0.3);
     // (a few ticks of it: a flick of the stick beside a door, turning in a fight, does not throw it open)
     l.push = !(l.arena && barred) && !G.lock && at && !p.dead && push && dist < NEAR + LEAD * Math.abs(p.vx) ? (l.push || 0) + 1 : 0;
-    const wanted = l.behind || going || l.push >= 3 || (l.want && l.push > 0);
+    // Once he has opened it, it stands open while he stays by it (standing still, turning, fighting at it): it
+    // swings shut only when he walks back away from it, or once he has gone through and is clear of it.
+    if (l.held) {
+      l.off = at ? 0 : (l.off || 0) + 1;
+      const passed = rel * l.from < 0 && dist > CLEAR + l.T;
+      if ((l.arena && barred) || G.lock || p.dead || dist > AWAY || l.off > LEAVE || passed) { l.held = false; l.hold = 0; }
+    }
+    const opening = l.push >= 3 || (l.want && l.push > 0);
+    if (opening && !l.held) { l.held = true; l.from = Math.sign(rel) || -l.side; l.off = 0; }
+    const wanted = l.behind || going || opening || l.held;
     if (wanted) { if (!l.want && l.a < 1) sfx(K.open); l.want = true; l.hold = 10; }
     else if (l.want && --l.hold <= 0) l.want = false;
     // the leaf is heavy: it gathers speed, strikes its stop and rebounds a little
