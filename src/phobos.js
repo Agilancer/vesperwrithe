@@ -15,6 +15,7 @@
 import { Room, ROOMS, TILE, T } from './rooms.js';
 import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
+import { DESIGNED } from './areas/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 
 export const LAND = 'City State of Phobos';
@@ -290,7 +291,8 @@ function summit(A) {
 const RAISERS = ['necromancer', 'lich', 'bonewitch'];
 const placeable = (k, area) => !!(KINDS[k] && (KINDS[k].areas || []).includes(area));
 function buildPhobos(r) {
-  if (r.style === 'street') buildStreet(r); else if (r.style === 'castlegate') buildCastleGate(r); else buildInside(r);
+  if (DESIGNED[r.area]) DESIGNED[r.area](r, buildInside);   // a district rebuilt by hand (src/areas/)
+  else if (r.style === 'street') buildStreet(r); else if (r.style === 'castlegate') buildCastleGate(r); else buildInside(r);
   // the hanged man hangs from a ceiling low enough that his feet are over a man's head: only in the gibbet rooms
   for (const z of r.zones) { if (!r.gibbet) z.kinds = z.kinds.filter((k) => k !== 'hanged'); if (z.from === 'edge') z.kinds = z.kinds.filter((k) => !RAISERS.includes(k) && !(KINDS[k] && KINDS[k].spawn === 'earth')); }
   r.zones = r.zones.filter((z) => z.kinds.length);
