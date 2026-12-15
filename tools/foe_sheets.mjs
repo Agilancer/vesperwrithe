@@ -13,6 +13,7 @@
 //                   origin (gold), the body box w x h (green), the blow's box (red) and an event's point (cyan)
 //   <kind>_clips    (2x) every clip frame by frame, original over revised, each frame moved on by the root motion
 //                   the clip has carried it (adv), over a ruler: a planted foot must not creep along it
+// and with more than one kind, group_lineup: Straker and every kind's revised idle on one ground line, over the hall
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -139,4 +140,11 @@ for (const kind of kinds) {
     }
     save(img, `${kind}_clips`, S);
   }
+}
+// ---- the group: every kind beside Straker, over the hall's dark stone (1x and 4x)
+if (kinds.length > 1) {
+  const list = [['HERO', HERO], ...kinds.map((k) => { const c = kindOf(NOW, k, false); return c && [k, c.clips.idle.fr[0]]; }).filter(Boolean)];
+  const stp = (s) => Math.max(s.img.w, 42) + 8, W = list.reduce((a, [, s]) => a + stp(s), 20), up = Math.max(...list.map(([, s]) => s.oy)) + 10, H = up + 16, img = backdrop('hall', W, H, up);
+  let x = 10; for (const [t, s] of list) { put(img, s, x + s.ox, up); label(img, x, up + 5, t.slice(0, 10), TXT); x += stp(s); }
+  save(img, 'group_lineup'); save(img, 'group_lineup_4x', 4);
 }
