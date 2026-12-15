@@ -5,23 +5,15 @@
 // grids), so trim never slides off its plate. The clips keep the old timing, root motion, blows and events exactly
 // (src/foes/knights.js reads them); only the drawing and the poses are new.
 import { FG, ENV, HERO, C, clamp, lerp, hash, bayer, grid, Img, Frame, ribbon, dir, add, sub, len, ikp, blend, LIGHT, R, unit, perp, mid, dissolve, paintHead, inE, inPoly, f } from './_garrison.mjs';
+import { dot2, neg, local, frontOf, snapU } from './_rigkit.mjs';
 
 const S = FG.steel, NB = FG.nightblue, O = FG.oath, GD = ENV.gold, LE = HERO.leather, WN = FG.wine, WD = ENV.wood, SM = HERO.smear;
 const VOID = C('#0e0814'), INKD = C('#140d1f');
 const L2 = [LIGHT[0], LIGHT[1]], LZ = LIGHT[2];
-const dot2 = (a, b) => a[0] * b[0] + a[1] * b[1];
 const px = (L, x, y, c) => L.px(Math.floor(x), Math.floor(y), c);
 const on = (L, q, c) => { const x = Math.floor(q[0]), y = Math.floor(q[1]); if (L.a(x, y)) L.px(x, y, c); };
 
 // ------------------------------------------------------------------------------------------------ painting helpers
-// every pixel whose centre lies within ext of q0, in the frame (u along, n across): fn(a, b, x, y) -> colour or 0
-function local(L, q0, u, n, ext, fn) {
-  const x0 = Math.floor(q0[0] - ext), x1 = Math.ceil(q0[0] + ext), y0 = Math.floor(q0[1] - ext), y1 = Math.ceil(q0[1] + ext);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const dx = x + 0.5 - q0[0], dy = y + 0.5 - q0[1], c = fn(dx * u[0] + dy * u[1], dx * n[0] + dy * n[1], x, y);
-    if (c) L.px(x, y, c);
-  }
-}
 // polished plate across a rounded piece: s -1 (away from the light) .. 1 (towards it), the light's own slant k = n.L.
 // Hard bands: the reflected rim on the shadow edge, a dark reflection core, the mid plane, the lit plane, a glint.
 function plate(s, k, o = {}) {
@@ -60,13 +52,6 @@ export function solve(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ legs
-// which way a limb's front lies: away from the line through its ends, on the side its middle joint stands out
-function frontOf(a, m, b, fallback) {
-  const d = unit(a, b), off = sub(m, add(a, d, dot2(sub(m, a), d)));
-  if (len(off) < 0.4) return fallback;
-  return unit([0, 0], off);
-}
-const neg = (v) => [-v[0], -v[1]];
 // a plate along a bone: prof(t, a) -> [front edge, back edge] across it (front +). Tones go by pixel distance from the
 // lit edge and from the shadowed one, so the bands run clean and parallel the way they would be laid by hand: the lit
 // edge, a glint one pixel in, the body, the shadow, the dark edge. extra(a, b, t, dl, dd) may set a tone (or 0).
@@ -297,9 +282,6 @@ const SHIELDS = Object.fromEntries(Object.entries({ up: SHIELD, fwd: shearG(SHIE
 // ------------------------------------------------------------------------------------------------ the sword
 // an arming sword at angles where a line steps evenly across the grid: wheel pommel, leather grip, gilt cross, a
 // fullered blade with one lit edge
-const RATIOS = [[1, 0], [4, 1], [3, 1], [2, 1], [3, 2], [1, 1], [2, 3], [1, 2], [1, 3], [1, 4]];
-const ANG = []; for (let q = 0; q < 4; q++) for (const [x, y] of RATIOS) { const v = [[x, y], [-y, x], [-x, -y], [y, -x]][q], l = Math.hypot(v[0], v[1]); ANG.push([v[0] / l, v[1] / l]); }
-const snapU = (u) => { let b = ANG[0], bd = -2; for (const a of ANG) { const d = a[0] * u[0] + a[1] * u[1]; if (d > bd) { bd = d; b = a; } } return b; };
 function drawSword(L, h, w, o = {}) {
   const u = snapU(dir(w)), n = perp(u), lit = dot2(n, L2) >= 0 ? 1 : -1, bl = o.len ?? 24;
   // grip and pommel behind the fist

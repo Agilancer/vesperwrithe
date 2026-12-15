@@ -1,7 +1,7 @@
 import { dress } from './_gateward.mjs';
 import {dressCourt} from './_court.mjs';
 import {dressWharf} from './_wharf.mjs';
-import { dressMarket } from './_market.mjs';
+import { kind as blinker } from './_blinker.mjs';
 // The magi of Phobos (atlas foe_magi; behaviour src/foes/magi.js): the robed casters of Mages' Rise, the burnt
 // streets and the Bone Yards. Every spell is told before it lands: the light gathers in the hands or at the staff head
 // and is held there (the tell), and a spell that falls on him first marks the ground where it will fall. Fire-adepts
@@ -66,21 +66,9 @@ export const DEFS = (() => {
   { const L = mage({ robe: PH.grey, hood: PH.storm, head: 'cowl', front: PH.spark[1], sleeve: PH.storm, eye: PH.spark[4], eye2: PH.spark[3], hem: PH.spark[2], rope: ENV.iron, wpn: W.staff({ len: 26, back: 24, wood: ENV.wood, top: TOP.fork }) }), b = L.b;
     const st = stand(b, { p: { hn: [7, 9], w: 92, hf: [3, 12] } });
     D.stormmagus = { look: L, anims: { idle: M.idle(st, { extra: (k) => ({ fx: k > 0.6 ? [glw('tip', 2, PH.spark, [0, -4])] : [] }) }), walk: robeWalk(b, st), attack: staffCast(st, { R: PH.spark, high: true, hold: 18, ev: { mark: 1 } }), hurt: M.hurt(st), death: M.death(b, st) } }; }
-  // ---- the blinker: a slight thing in violet; it is gone in a fold of light and stands behind him with a knife
-  // Its robe is the violet ramp with the lit half taken one step up (the shadow half as it was), so it stands off the
-  // dark panelling of the Chainmarket; its knife is a broad leaf of steel with a glint down the lit edge.
-  { const VL = [PH.violet[0], PH.violet[1], PH.violet[3], PH.violet[4], PH.violet[5], PH.violet[5]];
-    const knife = { reach: 12, smearW: 3, draw(L, h, u) { const s = HERO.steel, n = [u[1], -u[0]];
-      seg(L, add(h, u, -2.5), add(h, u, 1.5), 1.8, 1.8, solid(PH.leather[3]));
-      seg(L, add(add(h, u, 2.2), n, -2.5), add(add(h, u, 2.2), n, 2.5), 1.3, 1.3, solid(ENV.iron[4]));
-      ribbon(L, [add(h, u, 2.8), add(h, u, 6), add(h, u, 12)], [3.6, 4, 1.2], (sx) => (sx > 0.35 ? s[4] : sx > -0.3 ? s[3] : s[2])); } };
-    const L = mage({ build: 'small', robe: VL, head: 'hood', hood: PH.violet, mask: PH.black, hem: PH.violet[5], belt: PH.leather, buckle: ENV.gold[3], wpn: knife }), b = L.b;
-    const st = stand(b, { lean: 10, bend: 0.9, p: { hn: [7, 9], w: 10, hf: [4, 10], handF: 'open' } });
-    const vg = (r) => [glw('chest', r, PH.violet)];
-    D.blinker = { look: L, anims: { idle: M.idle(st, { d: 8, d2: 6 }), walk: robeWalk(b, st, { stride: 13, dur: 4 }),
-      out: { frames: [[4, P(st, { lean: 2, hn: [3, 2], hf: [2, 1], hand: 'open', w: 80, fx: vg(6) }), { tell: 1 }], [3, P(st, { lean: 2, hn: [3, 2], hf: [2, 1], w: 80, dissolve: 0.35, fx: vg(10) })], [3, P(st, { dissolve: 0.7, fx: vg(13) })], [3, P(st, { dissolve: 0.96, fx: vg(9) })]] },
-      in: { frames: [[3, P(st, { dissolve: 0.96, fx: vg(9) })], [3, P(st, { dissolve: 0.6, fx: vg(12) })], [3, P(st, { dissolve: 0.3, fx: vg(8) })], [4, P(st, { fx: vg(4) })]] },
-      attack: M.thrust(st, { hold: 6, reach: 1.1 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
+  // ---- the blinker: a slight cutpurse-mage in violet, gone in a fold of light and standing behind him with a knife;
+  // repainted on its own rig (tools/art/foes/_blinker.mjs)
+  D.blinker = blinker();
   // ---- the ward-weaver of Mages' Rise: a grey robe banded with runes; it raises a ring of them round itself
   { const L = mage({ robe: PH.bone, head: 'circlet', hair: [Z.hair[0], HERO.hair[1], HERO.hair[2]], trim: ENV.gold, hem: PH.rune[2], hem2: PH.rune[1], front: PH.rune[1], collar: PH.rune, sleeve: PH.bone }), b = L.b;
     const st = stand(b, { p: { hn: [5, 11], hf: [3, 12], hand: 'open', handF: 'open' } }), h = st.hip;
@@ -109,7 +97,6 @@ export const DEFS = (() => {
   { const L = mage({ robe: PH.blood, hood: PH.black, head: 'cowl', eye: PH.blood[5], eye2: PH.blood[4], hem: PH.black[3], rope: PH.black, sleeve: PH.blood, wpn: W.dagger({ len: 11 }) }), b = L.b;
     const st = stand(b, { lean: 6, p: { hn: [6, 10], w: -70, hf: [5, 9], handF: 'open' } });
     D.bloodacolyte = { look: L, anims: { idle: M.idle(st), walk: robeWalk(b, st), attack: M.cast({ ...st, w: -70 }, { R: PH.blood, hold: 10 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
-  for (const id of ["blinker"]) dressMarket(D[id].look, id);
   for (const id of ["rimemagus","bloodacolyte","blindaugur","wardweaver"]) dressWharf(D[id].look,id);
   for(const id of ['stormmagus']) dressCourt(D[id].look,id);
   return D;
@@ -126,6 +113,7 @@ dress(DEFS.emberadept, 'emberadept');
 
 export function bake() {
   return bakeFamily('mg', DEFS, (atlas, meta) => {
+    meta.kinds.blinker._polish = { lift: 0, glint: false, spread: false };   // his clusters are placed by hand: only the speck clean-up
     const shots = {}, add2 = (name, L, ox, oy) => { atlas.add('mg_' + name, L, { ox, oy }); return 'mg_' + name; };
     const ballShot = (name, Rm, r, n = 4) => { shots[name] = []; for (let i = 0; i < n; i++) { const L = new Img(28, 20); glow(L, [17, 10], r + (i & 1) * 0.8, Rm, { k: 1.25 });
       for (let k = 0; k < 3; k++) glow(L, [11 - k * 3.5, 10 + ((i + k) % 3) - 1], r * (0.55 - k * 0.13), Rm, { min: 1 }); shots[name].push(add2(`${name}_${i}`, L, 17, 10)); } };
