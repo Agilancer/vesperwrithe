@@ -109,7 +109,7 @@ const ROOM = {
     K.prop('trestle_dice', 8, 23).prop('bench', 12, 23).prop('cloak_rail', 6, 23).prop('arms_rack', 15, 23).prop('dice_barrel', 4, 23).prop('bucket_mop', 21, 23).hang('hanging_lantern', 10, 2);
     K.candles(23, 2, 16);
     K.ent('chest', 31, 11, { item: 'gold', id: r.id });
-    K.foe('watchman', 10, 23);
+    K.foe('watchman', 5, 23);
   },
   // The Postern Passage: the bottom of the sally stair, one long flight up to it. A knife-thrower keeps the far end.
   barbican_9(r, K) {
