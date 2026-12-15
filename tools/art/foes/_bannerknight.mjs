@@ -111,7 +111,7 @@ function banner(L, Q, R, H, o = {}) {
     L.px(x, y, c);
   }
   const cb = add(add(Q, H, FH * 0.4 + dr * (FW / 2)), R, FW / 2 + sw * FH * 0.4);
-  device(L, cb, [-H[0], -H[1]], true);
+  device(L, cb, [0, -1], true);   // the bell hangs upright in the cloth whichever way the pole lies
   if (o.bar !== false) {   // the crossbar: dark wood lit on its top, a gilt cap at its end
     for (let t = -0.5; t <= FW + 1.2; t += 0.4) { const q = add(Q, R, t); px(L, q[0], q[1], t > FW ? GD[4] : WD[4]); const q2 = add(q, H, 0.9); if (t <= FW) px(L, q2[0], q2[1], WD[2]); }
   }
