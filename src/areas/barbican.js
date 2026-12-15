@@ -75,7 +75,7 @@ const ROOM = {
     G(K, 'bb_gate_flags_ruts', 'bb_passage_vault_slot'); K.air(1, 2, 38, 22).solid(1, 10, 12, 11).down(13, 10, 13);
     hung(K, 15, 18, 6, RUNG); lip(K, 17);
     K.wall('bb_passage_scraped').band('par_gate_mouths', 1, 38, 23, { dim: 0.52 });
-    K.prop('large/portcullis_raised', 31, 23, { dim: 0.1 }).prop('murder_corbels', 20, 4).prop('wall_torch', 26, 17).prop('wall_torch', 36, 17).prop('halberd_lean', 4, 10).prop('chain_coil', 6, 23).prop('extras/wheel_ruts', 14, 23).prop('extras/newel', 26, 23);
+    K.prop('large/portcullis_raised', 31, 23, { dim: 0.1 }).prop('murder_corbels', 20, 4).prop('wall_torch', 26, 17).prop('wall_torch', 36, 17).prop('halberd_lean', 4, 10).prop('chain_coil', 6, 23).prop('extras/wheel_ruts', 14, 23).prop('extras/stone_pier', 26, 23);
     K.candles(23, 4);
     K.foe('redhalberd', 33, 23);
   },
