@@ -151,7 +151,12 @@ export function relink(a, b, o = {}) {
   if (o.fa != null) { la.f = o.fa; lb.tf = o.fa; } if (o.fb != null) { lb.f = o.fb; la.tf = o.fb; } if (o.hx != null) { la.hx = o.hx; lb.hx = o.hx; }
 }
 // a new way between two rooms that touch on the map (a loop, a short cut): cells are map cells, as for link()
-export function join(a, ax, ay, b, bx, by, o) { if (ROOMS[a].links.some((l) => l.to === b && l.i === ax - ROOMS[a].mapX && l.j === ay - ROOMS[a].mapY)) return; link(ROOMS[a], ax, ay, ROOMS[b], bx, by, o); }
+// o.drop: a way only ever fallen through (no way up is built under it); o.more: a second way between the same two cells
+export function join(a, ax, ay, b, bx, by, o = {}) {
+  const A = ROOMS[a], B = ROOMS[b]; if (!o.more && A.links.some((l) => l.to === b && l.i === ax - A.mapX && l.j === ay - A.mapY)) return;
+  link(A, ax, ay, B, bx, by, o); if (o.drop) { A.links[A.links.length - 1].drop = true; B.links[B.links.length - 1].drop = true; }
+  if (o.apartA) A.links[A.links.length - 1].apart = true; if (o.apartB) B.links[B.links.length - 1].apart = true;   // a way into a part of the room that is not joined to the rest of it (a battlement seen from the yard)
+}
 // a cell of room r that may take a new link in direction dir
 export function canLink(r, i, j, dir) {
   if (r.fixed || hasLink(r, i, j, dir)) return false;
