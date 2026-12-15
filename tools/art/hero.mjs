@@ -251,23 +251,25 @@ function drawWrap(L, F, g, nk, kn) {
 export function drawHero(p, o = {}) {
   const F = new Frame(208, 172, 96, 140), g = solve(p), T = (q) => F.P(q), tw = g.tw, br = p.br || 0, op = p.open || 0;
   const coatA = p.coatA || [3, 4, 5, 5, 5], panA = p.panA || [1, 2, 2, 2, 2];
-  // cwid: a pose may gather the skirts (the wind draws them out into a streamer): six factors, hip to hem, on their widths
-  const cwid = (ws) => (p.cwid ? ws.map((w, i) => Math.max(2.2, w * p.cwid[i])) : ws);
-  const tail = chain(add(add(g.hip, g.fr, -2), g.up, 2.5), coatA, COAT), pan = chain(add(add(g.hip, g.fr, 0.3), g.up, 2.2), panA, COAT), panF = chain(add(add(g.hip, g.fr, 3.4), g.up, 2), p.panFA || panA.map((a) => a * 0.7 - 2), COAT);
+  // cwid: a pose may gather the skirts (the wind draws them out into a streamer): six factors, hip to hem, on their widths,
+  // either one list for all three panels or a list each for [back skirt, near skirt, far skirt]. clen: how much of each
+  // of those three is paid out (a skirt blown up against him is seen foreshortened; one streaming free is at full stretch).
+  const each = Array.isArray(p.cwid && p.cwid[0]), cwid = (ws, k) => (p.cwid ? ws.map((w, i) => Math.max(2.2, w * (each ? p.cwid[k] : p.cwid)[i])) : ws), clen = (k) => COAT * (p.clen ? p.clen[k] : 1);
+  const tail = chain(add(add(g.hip, g.fr, -2), g.up, 2.5), coatA, clen(0)), pan = chain(add(add(g.hip, g.fr, 0.3), g.up, 2.2), panA, clen(1)), panF = chain(add(add(g.hip, g.fr, 3.4), g.up, 2), p.panFA || panA.map((a) => a * 0.7 - 2), clen(2));
   const farArm = (L) => drawArm(L, T, g.armF, true, p.handF || 'open');
   if (!p.afFront) F.part(farArm);
-  F.part((L) => panel(L, T, panF, cwid([3, 3.6, 4.2, 4.8, 5.4, 5.8]), { base: 1, back: -0.2, far: true }));
+  F.part((L) => panel(L, T, panF, cwid([3, 3.6, 4.2, 4.8, 5.4, 5.8], 2), { base: 1, back: -0.2, far: true }));
   // the scabbard rides the far hip under the coat; its chape shows below the hem and swings a beat behind the cloth
   // The scabbard is strapped under the back skirt and goes where it goes: it lies along the line from the hip to the
   // skirt's hem, so the cloth covers it and only its chape shows, just past the hem, in every pose (never a bare pole).
   // (Where the wind draws the skirts out into streamers, `cwid`, only its throat is drawn: the rest is behind his hip.)
   F.part((L) => { const a0 = add(add(g.hip, g.fr, -2.5), g.up, 3), e = tail[p.cwid ? 2 : tail.length - 1], cd = sub(e, a0), cl = len(cd) || 1, sd = [cd[0] / cl, cd[1] / cl], a1r = add(a0, sd, p.cwid ? 13 : Math.min(31, cl + 2.5)), a1 = p.air ? a1r : [a1r[0], Math.min(a1r[1], -2)]; rb(L, [T(a0), T(a1)], [3, 2.4], band(P.leather, 3, { hi: 0.3, lo: 0.4 }), { flat: true }); for (let k = 0; k < 3; k++) { const t = T(add(a1, sd, -k)); dot(L, t, P.gold[3 - k]); dot(L, [t[0] + 1, t[1]], P.gold[2 - (k > 0 ? 1 : 0)]); } }, { sep: P.leather[0] });
   // the skirts: close at the hip, opening all the way down to a wide hem (the back vent carries most of the flare)
-  F.part((L) => panel(L, T, tail, cwid([7, 7.6, 8.6, 9.8, 11, 11.8]), { base: 1, back: [-0.8, -0.42], wedges: [[14, 28, 0.5, 0.62, 0.1, 0.5, -1], [17, 28, -0.2, -0.28, 0.08, 0.34, -1]], lining: true }), { sep: CO[0] });
+  F.part((L) => panel(L, T, tail, cwid([7, 7.6, 8.6, 9.8, 11, 11.8], 0), { base: 1, back: [-0.8, -0.42], wedges: [[14, 28, 0.5, 0.62, 0.1, 0.5, -1], [17, 28, -0.2, -0.28, 0.08, 0.34, -1]], lining: true }), { sep: CO[0] });
   F.part((L) => drawLeg(L, T, g.legF, true), { sep: P.trouser[0] });
   F.part((L) => drawLeg(L, T, g.legN, false), { sep: P.trouser[0] });
   F.part((L) => drawTorso(L, F, g, p), { sep: CO[0] });
-  F.part((L) => panel(L, T, pan, cwid([7.2, 7.4, 8, 8.8, 9.6, 10]), { base: 1, back: [-0.86, -0.52], lit: [0.1, 0.5], rim: 0.5, rimTo: 15, wedges: [[1.5, 9, 0.8, 0.0, 0.36, 0.1, -1], [17, 26.4, -0.52, -0.62, 0.1, 0.42, 0]] }), { sep: CO[0] });
+  F.part((L) => panel(L, T, pan, cwid([7.2, 7.4, 8, 8.8, 9.6, 10], 1), { base: 1, back: [-0.86, -0.52], lit: [0.1, 0.5], rim: 0.5, rimTo: 15, wedges: [[1.5, 9, 0.8, 0.0, 0.36, 0.1, -1], [17, 26.4, -0.52, -0.62, 0.1, 0.42, 0]] }), { sep: CO[0] });
   if (p.afFront) F.part(farArm, { sep: CO[0], sepAll: true });
   // head: one of the five hand-pixelled angles; the bun can ride a pixel behind the skull
   const hk = p.headK || headFor(p.ha ?? p.lean * 0.6 + (p.hd || 0)), HM = HEADS[hk], him = HEAD[hk][p.face || 'n'], hb = T(add(add(g.neck, g.up, 3.3), g.fr, 0.6)), hx = rnd(hb[0] - HM.pivot[0]), hy = rnd(hb[1] - HM.pivot[1] + (p.hy || 0));
@@ -429,8 +431,13 @@ export function buildAnims() {
   ], { coat: { rip: 3, freq: 2, lag: 0.5 } });
   // dive: the plunge. A tuck, then he drives straight down with his boots together and leading, toes pointed, both arms
   // swept back behind him, and the coat streaming straight up past his head like a flame.
-  const DV = (b) => ({ air: true, hip: [0, ST], lean: 11, hd: 12, fn: [2.5, -3, 68], ff: [0.5, -1.5, 72], an: [-56 + b * 4, 12], af: [-38 - b * 4, 16], handN: 'open', handF: 'open', face: 'atk', cw: 170,
-    coatA: [118, 160, 177, 184, 176].map((a, k) => a + b * k * 2.5), panA: [98, 148, 171, 179, 172].map((a, k) => a - b * k * 2.5), panFA: [104, 150, 168, 174, 180], cwid: [1, 0.92, 0.76, 0.58, 0.42, 0.3] });   // the skirts drawn out into two tapering tongues of cloth straight up past his head
+  // The whole coat is still on him, as three tongues of one flame rooted at his belt: the back skirt, as wide there as
+  // his back, stands up behind the trunk and is drawn out to a point well over his head (clen: the wind has it at full
+  // stretch and more), the far skirt a second tail beside it, the near skirt a shorter one against his back to the
+  // shoulder. The boots are staggered so both legs are read.
+  const DV = (b) => ({ air: true, hip: [0, ST], lean: 11, hd: 12, fn: [4.5, -3, 66], ff: [-4.5, 5.5, 48], an: [-56 + b * 4, 12], af: [-38 - b * 4, 16], handN: 'open', handF: 'open', face: 'atk', cw: 170,
+    coatA: [100, 142, 174, 192, 168].map((a, k) => a + b * k * 3.5), panA: [114, 150, 171, 181, 172].map((a, k) => a - b * k * 2), panFA: [90, 122, 150, 166, 186].map((a, k) => a - b * k * 3.5),
+    cwid: [[1.5, 1.42, 1.16, 0.8, 0.46, 0.18], [1, 1, 0.9, 0.7, 0.48, 0.26], [1.9, 1.8, 1.4, 0.95, 0.6, 0.36]], clen: [1.46, 0.92, 1.1] });
   def('dive', [
     { d: 3, air: true, hip: [0, ST + 1], lean: 14, hd: 10, fn: [6, 12, 30], ff: [0, 13, 60], an: [-60, 70], af: [-30, 80], handN: 'fist', handF: 'fist', face: 'atk', cw: 100 },
     { d: 3, ...DV(0) }, { d: 3, ...DV(1) }, { d: 3, ...DV(0) }, { d: 99, ...DV(-1) },
