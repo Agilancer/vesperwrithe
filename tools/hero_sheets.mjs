@@ -9,6 +9,8 @@
 //               the fist (at `hd`), the smear over it, his hurt box (green) and the blow's box (red: attackBox)
 //   stances_*   the striking frame of every swing crouched and in the air
 //   flip_*      right and left facings about the line of his feet, the scarf knot marked
+//   frames_*    (working tree) every frame of a swing, standing, crouched and in the air, with its length in ticks
+//   motion_*    (working tree) the movement set frame by frame
 // It also prints the checks a reviewer would otherwise make by eye: the hilt against the fist, the blade against the floor.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -124,6 +126,25 @@ function cell(R, id, name, i, CW, CH, OX, FY, bg) {
       text(row, name, k * CW + 2, CH - 8); });
     text(row, `${label}: RIGHT AND LEFT ABOUT THE FEET (RED: SCARF KNOT)`, 2, 2, GOLD); all.blit(row, 0, s * CH); });
   save(all, 'flip_1x'); save4(all.crop(0, 0, CW * 3, all.h), 'flip_4x_a'); save4(all.crop(CW * 3, 0, CW * 3, all.h), 'flip_4x_b');
+}
+
+// ---- 4. frame by frame (working tree only): every frame of every swing in each stance with its ticks, and the movement set
+{
+  const CW = 150, CH = 112, OX = 50, FY = 96, bg = backdrop('hall', CW, CH, FY);
+  for (const [anim, type, reach] of PICK) {
+    const id = weaponOf(cur, anim, type, reach), n = Math.max(...STANCES.map((st) => cur.frames[`${anim}_${st}`].length)), img = new Img(CW * n, CH * 3);
+    STANCES.forEach((st, r) => { const name = `${anim}_${st}`; cur.frames[name].forEach((f, i) => { const c = cell(cur, id, name, i, CW, CH, OX, st === 'air' ? FY - 14 : FY, bg); text(c, `${st} ${i}  ${f.pose.d} TICKS`, 2, 2, GOLD); img.blit(c, i * CW, r * CH); }); });
+    img.scale(2).save(path.join(out, `frames_${anim}.png`)); console.log('wrote', `frames_${anim}.png`, img.w * 2, 'x', img.h * 2);
+  }
+  const SETS = { a: [['idle', 0, 3, 6, 9], ['run', 0, 2, 4, 6], ['run', 8, 10, 12, 14], ['runStart', 0, 1], ['turn', 0, 1, 2], ['stop', 0, 1, 2, 3]], b: [['jump', 0, 1, 2], ['apex', 0, 1, 2, 3], ['fall', 0, 1, 2, 3], ['preland', 0], ['land', 0, 1, 2, 3], ['crouchIn', 0, 1], ['crouch', 0]],
+    c: [['dash', 0, 1, 2, 3, 4], ['slide', 0, 1, 2, 3], ['dive', 0, 1, 2, 4], ['grapple', 0, 1], ['hurt', 0, 1, 2], ['flinch', 0, 1, 2]], d: [['cast', 0, 1], ['castCrouch', 0, 1], ['castAir', 0, 1], ['castRun', 0, 4, 8, 12], ['deathAir', 0, 2, 5], ['deathLand', 2, 6]] };
+  const AIR = /^(jump|apex|fall|preland|dive|grapple|hurt|castAir|deathAir)$/;
+  for (const [k, list] of Object.entries(SETS)) {
+    const MW = 96, MH = 104, MY = 88, cells = list.flatMap(([name, ...is]) => is.map((i) => [name, i])), cols = 8, rows = Math.ceil(cells.length / cols), img = new Img(MW * cols, MH * rows), strip = backdrop('hall', MW * cols, MH, MY);
+    for (let r = 0; r < rows; r++) img.blit(strip, 0, r * MH);
+    cells.forEach(([name, i], c) => { const f = cur.frames[name][i], x = (c % cols) * MW, y = Math.floor(c / cols) * MH; put(img, f, x + 44, y + MY - (AIR.test(name) ? 12 : 0)); text(img, `${name} ${i}  ${f.pose.d > 90 ? 'HELD' : f.pose.d}`, x + 2, y + MH - 8); });
+    img.scale(3).save(path.join(out, `motion_${k}.png`)); console.log('wrote', `motion_${k}.png`, img.w * 3, 'x', img.h * 3);
+  }
 }
 
 // ---- the checks, in numbers (working tree)
