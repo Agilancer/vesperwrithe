@@ -47,7 +47,7 @@ export function grant(id, quiet = false) {
 // put something on (or, with null, take it off); a ring cannot sit on both hands
 export function equip(slot, id) {
   const s = G.save;
-  if (slot === 'weapon') { if (id) s.equip = id; return; }
+  if (slot === 'weapon') { if (id) { s.equip = id; need(packOf(id)); } return; }   // (its pack is asked for at once, not at the first swing)
   if (id && (slot === 'ring1' || slot === 'ring2')) { const other = slot === 'ring1' ? 'ring2' : 'ring1'; if (s.eq[other] === id) s.eq[other] = s.eq[slot]; }
   s.eq[slot] = id || null; if (slot === 'fam') G.fam = null;
 }
@@ -89,7 +89,9 @@ export const packOf = (id) => { if (!PACK) { PACK = {}; for (const n of lazyName
 // crossblades and discs fly out and come home; knives fly straight and stick; axes and stars arc over and fall; a pistol
 // fires a ball, a crossbow a bolt, a bow an arrow. Each carries the weapon's special.
 export function loose(p, a) {
-  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.2 : 0.5)), y = p.y - (a.stance === 'crouch' ? 26 : 40), f = p.face;
+  // it leaves at the height of the hand that looses it on this frame (the hero atlas' `hd`), so a ball is never seen to start below its barrel
+  const H = ART.atlases.hero, an = H && H.anims[a.name], hd = an && an.hd[animAt(an, a.t)[0]];
+  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.2 : 0.5)), y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
   const sp = { el: w.el, slow: w.slow || (w.el === 'ice' ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) + (w.el === 'storm' ? 12 : 0) ? 40 : 0, push: w.knock || (w.el === 'wind' ? 3 : 0), leech: w.drain || 0, face: f, dmg };
   if (a.cls === 'throw') {
     const kind = (w.parts && w.parts.kind) || 'boomerang', old = ART.atlases.gear && ART.atlases.gear.frames[`boom_${a.id}_0`], n = (atlasMeta(pk) && atlasMeta(pk).fly && atlasMeta(pk).fly[a.id]) || 4, art = old ? ['gear', `boom_${a.id}_`, 4, 3] : [pk, `fly_${a.id}_`, n, 3];

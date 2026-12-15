@@ -5,6 +5,42 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Straker's overhaul · 15 December 2026 (branch `claude/nifty-thompson-6fesvn`)
+
+The hero was repainted, re-keyed and his controller tightened. Both of this task's critics approved (the animation critic
+in its second round, the art critic in its third and last). What a later session needs to know:
+
+- **The figure.** Still 64 px (a doorway clears exactly that) and the original head. A pixel went from the trunk to the
+  legs; poses are still keyed in the old numbers (`HIP_K` in `tools/art/hero.mjs`). The coat is longer, open below the
+  belt and flared; per-pose fields `cwid`, `clen`, `panFA` gather, stretch and steer its three skirts (fall, dive,
+  backdash use them). The scabbard lies along the back skirt in every pose.
+- **Animations.** New: `slide`, `dive`, `grapple` (its `hf` is the hand on the briar), `castCrouch`, `castAir`, `castRun`
+  (the run cycle with the casting arms; the game lays a cast over whatever his legs do: `p.over` in `src/player.js`).
+  Re-keyed in code: heavy, thrust, stab, whip (eight frames, a `streak` frame at the snap), throw, shoot, bow (`bowFar`: the
+  bow in the lead hand). **Slash and crush are still the owner's animator saves** (`tools/art/hero_poses.mjs`), untouched.
+- **Smears and boxes.** A blow lands only where its smear is whole. Heads keep clear of the floor (`floorPad`, and `wh`:
+  the angles great axes and great hammers are held at). Shots leave at the height of the hand (`src/magic.js` `loose`),
+  about 6 px higher than before when standing.
+- **Controller** (`src/player.js`, numbers at its head): air drag 0.88, a 5-tick pivot with no step back, backdash out of
+  a delivered ground blow, crouch / jump / strike out of the backdash from tick 12, cooldown 18, six-tick buffers for
+  strike / dodge / cast, a hit under 22% of his life only staggers him, a pit sets him back on his feet, the Spire Leap
+  is DOWN then UP with the jump, cancel windows heavy 26 / thrust 16 / whip 15. Camera: a 20 px deadzone before the
+  look-ahead flips, and a crouch held 24 ticks eases the view 56 px down (`src/world.js`).
+- **The foes keep their old swings**: `tools/art/humanoid_anims.json` is a snapshot of his attack keys from before this
+  work, read by `tools/art/humanoid.mjs`. Hand them his new ones only with a review of every pack that borrows them.
+- **Checking him**: `node tools/hero_sheets.mjs <out> [<checkout of an older revision>]`.
+
+Open, from the critics' last notes (none blocks):
+- The scarf's tails are as thick as his forearm and 40 px long (both critics); on the backdash they cross his chest and
+  on the slide they lie behind him like a third leg. Width and length are the owner's design and were left alone.
+- Slash and crush (the owner's keys): crush in the air still strikes on f5-f6 while the mace is lifting; slash crouched
+  and in the air have a third hit frame the standing one lacks.
+- The crouch's hurt box is 34 px under a 44 px figure (his head is outside it); kept because rooms are built round it.
+- The dive's coat is mostly the two darkest tones (it is carried by its gold tip on a dark wall); the crouch's pooled hem
+  ends in a square gold bar; two plunge afterimages still overlap into one cloud; the shooting trunk is three-quarter,
+  not full profile; on the heavy blow the point stops a few pixels over the stone (angles are quantised).
+- Not tried on a physical gamepad (it feeds the same actions as keys and touch).
+
 ### Gallowswood enemy art · 14 December 2026
 
 [Enemy art handoff for Claude Fable and Opus](ENEMY_ART_HANDOFF.md) records the 20 kind IDs in route order, the eight excluded studies, painter locations, critique history and a reproducible regression command. The new drawings use existing pose tracks and combat events. Review a family at its packed origin after polish. Check the shared boss painter before committing. Both critics approved on pass three. The comparison reel uses baked clips, with live room testing still outstanding.

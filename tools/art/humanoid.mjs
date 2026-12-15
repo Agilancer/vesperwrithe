@@ -8,11 +8,16 @@
 // fall, land, crouch, dash, hurt, flinch, deathLand, slash_* (one-handed sword), crush_* (one-handed mace), heavy_*
 // (two-handed), thrust_*, stab_*, throw_*, shoot_*, bow_*, cast, each attack as _stand / _air / _crouch.
 // A foe is slower than the hero: scale d (slow) and hold the wind-up longer so the player can read it.
-import { buildAnims, A, ANGLES } from './hero.mjs';
+//
+// The swings are the ones the foes were drawn and reviewed with: a snapshot of the hero's keys (humanoid_anims.json,
+// taken before his own animations were re-keyed), so re-keying Straker never moves a soldier's blade or its timing.
+// To hand the foes his current swings instead, write the file again from buildAnims() and review every pack that
+// borrows them (docs/ENEMY_ART_HANDOFF.md).
+import fs from 'node:fs';
+import { ANGLES } from './hero.mjs';
 
-let built = false;
+const A = JSON.parse(fs.readFileSync(new URL('./humanoid_anims.json', import.meta.url), 'utf8'));
 export function heroAnim(name, o = {}) {
-  if (!built) { buildAnims(); built = true; }
   const a = A[name]; if (!a) throw new Error('no hero animation ' + name);
   const slow = o.slow || 1, tell = o.tell || 0;   // tell: extra ticks held on the first (wind-up) frame
   return a.frames.map((f, i) => {
