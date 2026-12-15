@@ -146,7 +146,7 @@ const DRESS = {
   warp: (K) => back(G(K, 'bb_wallwalk_flags_gutter', 'bb_barrel_vault_ashlar'), 'bb_granite_chipped', 'par_turret_tops'),
   relic: (K) => back(G(K, 'bb_winch_slate_trough', 'bb_beams_chain_eyes'), 'bb_winch_timber', 'par_winch_gable').prop('extras/winch_post', 8, 23).prop('extras/winch_post', 31, 23),
   secret: (K) => back(G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'), 'bb_slate_rubble', 'par_fog_passage').prop('extras/cobweb_corner', 3, 6).prop('broken_crate', 30, 23),
-  boss: (K) => G(K, 'bb_carriageway_setts', 'bb_portcullis_roof_slots').platKind('bbp_hoarding_gallery') && back(K, 'bb_ashlar_rack', 'par_slot_grids', 0.7, K.W, K.H)
+  boss: (K) => G(K, 'bb_carriageway_setts', 'bb_portcullis_roof_slots').platKind('bbp_scaffold_plank') && back(K, 'bb_ashlar_rack', 'par_slot_grids', 0.7, K.W, K.H)
     .prop('extras/winch_post', 5, K.H - 2).prop('extras/winch_post', K.W - 5, K.H - 2).prop('chain_spill', 12, K.H - 2).prop('chain_spill', K.W - 12, K.H - 2),
 };
 
