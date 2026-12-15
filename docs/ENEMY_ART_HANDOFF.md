@@ -274,3 +274,44 @@ node tools/check_enemy_art.mjs e002542 shieldknight
 ```
 
 The check covers 7 clips, 41 timeline entries and 577 unchanged frame keys.
+
+## The garrison on the plate rig · set 1 · Axe Knight, Halberdier, Great Knight · 15 December 2026
+
+Every knight and humanoid is being repainted in sets of three, each set reviewed, merged and followed by the next.
+The old models of a set are deleted from `knights.mjs` as it lands (helm and weapon painters included).
+
+`tools/art/foes/_plate.mjs` is the Bulwark Knight's rig opened up: `plateRig(cfg)` takes a metal ramp, a build
+(`k` grows the bones, `wide` / `chest` / `armW` the plates, never the pixels), a hand-pixelled helm grid, hooks for
+cloth (`back`, `skirt`, `over`, `crest`, `front`), a weapon painter and springs, and returns `solve`, `figure`, `P`,
+`stepFoot` and `kindOf`. `collapse()` is the garrison's 14-frame death on its fixed clock. Each kind is one file:
+`_axeknight.mjs`, `_halberdier.mjs`, `_greatknight.mjs`, registered in `knights.mjs` as `KINDS.<id> = kind()`.
+
+What the reviews taught:
+
+- The oath-light is three pixels (cyan, white core, cyan) with a dimmer one under it, and it needs dark steel all
+  round it. Next to a specular it reads as part of the highlight.
+- One helm profile per knight. A strong shear between the level and nodding grids reads as two different helms.
+- A sword's smear is the sector its edge swept about the fists (`fanOf` / `drawFan`), not a crescent hung off the
+  point. Keep it mostly dither; a solid sector reads as an axe head.
+- A carried weapon must be continuous from idle to walk to wind-up. The Great Knight rests his point on the floor,
+  walks with it a hand off the floor, and heaves it up from there.
+- Hit boxes are a contract (the checker compares them), so the pose is fitted to the box: put the point where the
+  box ends on the frames that hurt, and keep the pelvis over the body box in a lunge.
+- A thrown axe is spawned by the runtime at y -22 for the low skim whatever `pt` says, so the hand opens there.
+- Give each kind its own death: the Axe Knight goes over backwards, the Halberdier folds forward over his pole, the
+  Great Knight falls full length. The loose helm stays in profile (`nod`, `air`, `rest` grids).
+
+Reviews: three rounds. The animation critic approved all three in round 2, the art critic approved all three in
+round 3. Changed after the last review and not re-reviewed: the fan smear thinned to mostly dither, the same fan
+given to the halberd's sweep, the low throw's streak removed.
+
+Known open items: the Great Knight's shins are slim under his torso and his walk's upper body moves little; the
+Halberdier's rivets drift off their grid when the torso turns; a one-pixel heel tick on the trailing sabaton in a
+few frames. Live review was by frozen frames in real rooms (armoury, keep, cloister), not by play.
+
+```sh
+node tools/check_enemy_art.mjs 16c29b6 axeknight halberdier greatknight
+```
+
+The check covers 19 clips, 131 timeline entries and 494 unchanged frame keys. Next set: Lancer, Flail Knight,
+Arbalest Knight (first passes of `_lancer.mjs` and `_flailknight.mjs` exist on the working branch, unwired).
