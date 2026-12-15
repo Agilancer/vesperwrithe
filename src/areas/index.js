@@ -5,4 +5,5 @@ import { buildChapel } from './chapel.js';
 import { buildStacks } from './stacks.js';
 import { buildLab } from './lab.js';
 import { buildBarbican } from './barbican.js';
-export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, barbican: buildBarbican };
+import { buildChainmarket } from './chainmarket.js';
+export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, barbican: buildBarbican, chainmarket: buildChainmarket };
