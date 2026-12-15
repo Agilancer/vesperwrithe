@@ -20,7 +20,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   canvas (`src/title.js`).
 - Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
   `tools/art/door.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D slab (three.js)
-  only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it shuts behind him.
+  only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it then stands open while he stays by it, and shuts when he walks back away from it or once he is through.
   It hangs on the room-side face of its post, hinged on the wall at the BACK of the doorway, and opens into the room
   toward him (its free edge swings out at him), never covering its own jamb; no door swings away into its passage. Generated rooms
   get their doors by themselves (kind by theme, the dread door before a boss); give a hand-made doorway a
