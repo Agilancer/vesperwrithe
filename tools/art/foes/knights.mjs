@@ -6,6 +6,7 @@ import {
   seg, dot, dotOn, ball, smear, arcSmear, haft, sword, axeHead, f, walk, steps, figure, paintHead, inE, inCap, inPoly, bakeFamily, angles, frames, contact, zoom, dissolve,
 } from './_garrison.mjs';
 import { Atlas } from '../px.mjs';
+import { kind as bulwark } from './_bulwark.mjs';
 
 const O = FG.oath, GD = ENV.gold, LE = HERO.leather, WD = ENV.wood;
 const mt = (M, v) => M[clamp(Math.floor(clamp(v) * (M.length - 0.6)), 0, M.length - 1)];
@@ -82,18 +83,6 @@ const HELM = {
     if (snout) { if (y < -6 && y > -7.2 && x > 1.6) return VOID; if (inE(x, y, 5.2, -3.8, 0.7, 0.7) || inE(x, y, 3.6, -3, 0.7, 0.7)) return M[0]; return S(M, x, y, 3, -5, 5, 4, 0.04, true); }
     if (inPoly(x, y, [[-4.4, -4], [-3.6, -9.5], [-1.6, -13.2], [2.2, -10.4], [3, -6], [0, -3]])) return S(M, x, y, -1, -8.6, 4, 5, 0, true);
     if (inE(x, y, -1, -1.2, 5.4, 3.2) && y > -4.4) return Math.floor(y + 20) % 2 ? M[2] : M[(Math.floor((x + 20) / 2) % 2) + 3];
-    return 0;
-  },
-  // the great helm: a flat-topped drum, a cross of gilt down the face, the sight slit and breaths
-  great: (M) => (x, y, S) => {
-    if (eye(x, y, 3.2, -6.2)) return O[4];
-    if (x > -4.6 && x < 4.6 && y > -12.4 && y < -1.4) {
-      if (y < -11.4) return S(M, x, y, 0, -12, 4.6, 1.2, 0.1);
-      if (x > 0.4 && x < 4.6 && y > -6.9 && y < -5.6) return VOID;
-      if (x > 2.6 && x < 3.8 && y > -11.4) return GD[y < -9 ? 4 : 3];
-      if (x > 1.5 && y > -3.6 && y < -2 && ((x * 2) | 0) % 2 === 0) return VOID;
-      return S(M, x, y, 0, -7, 4.8, 9, 0, true);
-    }
     return 0;
   },
   // the armet: close and round, a visor with a sharp ridge, a tall crest of plume
@@ -196,17 +185,6 @@ HELM.coronet = (M, P) => (x, y, S) => {
 };
 
 // ------------------------------------------------------------------------------------------------ shields
-// heater on the far arm: face-on to us, the castle's bell on it in gilt, the rim lit along the top and front
-function heater(L, h, raise, M, Lv, k = 1) {
-  const c = add(h, [3 * k, -2 - raise]), Wd = 5.6 * k, Hh = 10 * k, pts = [[-Wd, -Hh], [Wd, -Hh], [Wd, Hh * 0.2], [0, Hh * 1.05], [-Wd, Hh * 0.2]].map((q) => add(c, q));
-  L.poly(pts, (x, y) => {
-    const lx = (x + 0.5 - c[0]) / Wd, ly = (y + 0.5 - c[1]) / Hh, edge = Math.abs(lx) > 0.8 || ly < -0.84 || (ly > 0.15 && Math.abs(lx) > 0.8 - (ly - 0.15) * 0.95);
-    if (edge) return ly < -0.84 ? M[5] : lx > 0 ? M[4] : M[2];
-    const bell = (Math.abs(lx) < 0.3 - Math.max(0, -ly - 0.1) * 0.35 && ly > -0.5 && ly < 0.22) || (Math.abs(lx) < 0.44 && ly > 0.14 && ly < 0.3) || (Math.abs(lx) < 0.1 && ly < -0.46 && ly > -0.62);
-    if (bell) return GD[lx < 0 ? 3 : 4];
-    return Lv[clamp(Math.round(2.6 - ly * 0.6 + lx * 0.7), 1, Lv.length - 1)];
-  });
-}
 // a buckler: a small round shield with a boss
 const buckler = (L, h, M) => { const c = add(h, [2, -1]); L.ellipse(c[0], c[1], 4.6, 5, (x, y, a, b) => (a * a + b * b > 0.62 ? M[a - b > 0 ? 4 : 2] : M[clamp(3 + Math.round(a - b), 1, 5)])); L.rect(R(c[0]) - 1, R(c[1]) - 1, 2, 2, M[5]); };
 
@@ -224,8 +202,6 @@ const W = {
       for (let i = 0; i < 6; i += 2) { const q = add(top, u, -4 - i); dot(L, add(q, n, 1.3), S[4]); }
     });
   },
-  arming(F, h, u, n) { F.part((L) => sword(L, h, u, n, { len: 21, w: 3, guard: 3.5 })); },
-  heater(F, h, u, n, p) { F.part((L) => heater(L, h, p.raise || 0, S, FG.nightblue)); },
   greatsword(F, h, u, n) { F.part((L) => sword(L, h, u, n, { len: 36, w: 4.6, guard: 6, grip: 7, R: S, tip: 6 })); },
   lance(F, h, u, n, p) {
     F.part((L) => {
@@ -289,7 +265,7 @@ const W = {
   },
   javelin(F, h, u, n) { F.part((L) => { haft(L, h, u, 10, 17, 1.6, WD, { i: 4 }); const t = add(h, u, 17); L.poly([add(t, n, 1.6), add(t, u, 6), add(t, n, -1.6), add(t, u, -1)], (x, y) => S[(x + y) % 3 ? 5 : 3]); }); },
 };
-const REACH = { taxe: 15, halberd: 38, arming: 22, greatsword: 38, lance: 54, flail: 14, crossbow: 16, estoc: 34, headaxe: 36, banner: 44, bellmaul: 26, shortsword: 14, warhammer: 34, javelin: 22 };
+const REACH = { taxe: 15, halberd: 38, greatsword: 38, lance: 54, flail: 14, crossbow: 16, estoc: 34, headaxe: 36, banner: 44, bellmaul: 26, shortsword: 14, warhammer: 34, javelin: 22 };
 
 // ------------------------------------------------------------------------------------------------ poses shared by the garrison
 const STAND = { hip: [0, 28], lean: 3, curl: 2, an: [14, 34], af: [-6, 30], fn: [4, 0, 0], ff: [-4, 0, 0], w: 120 };
@@ -369,28 +345,9 @@ def('axeknight', { M: S, L: FG.wine, tabard: 'full', device: true, helm: HELM.sa
   return { idle: idleOf(base), walk: wk, throwHi: hi, throwLo: lo, catch: cat, hurt: hurt(base), death: collapse({ ...base, wn: null }) };
 });
 
-// ---- Bulwark Knight: great helm, heater with the bell, an arming sword; nothing gets past the shield from the front
-def('shieldknight', { M: S, L: FG.nightblue, tabard: 'skirt', helm: HELM.great(S), pauldron: 'round', wN: 'arming', wF: 'heater' }, (lk) => {
-  const base = { ...STAND, an: [20, 50], w: 150, af: [40, 50], wfFront: 1, lean: 5 };
-  const wk = walk({ ...base, lean: 8 }, { n: 8, stride: 16, lift: 3, bob: 0.8, dur: 7, fx: (ph) => ({ an: [20 - cyc(ph) * 6, 50], w: 150 - cyc(ph) * 6, sway: syc(ph) * 2 }) });
-  // the classic cut: the sword up over the shoulder behind the helm, whipped over, held level at full stretch
-  const cut = { loop: false, frames: [
-    f(5, { ...base, hip: [-1, 28], an: [150, 60], w: 210, af: [44, 50] }),
-    f(10, { ...base, hip: [-2, 27.5], lean: -2, curl: -4, an: [176, 60], w: 236, af: [44, 50], ff: [-5, 0, 16], ht: -6, sway: 2 }),
-    f(2, { ...base, hip: [2, 27], lean: 8, an: [140, -30], w: 150, af: [36, 50], fn: [8, 0, 0], ff: [-4, 0, 20], sway: -1 }, { adv: 3, sm: 5, hit: true }),
-    f(8, { ...base, hip: [3, 26], lean: 12, curl: 4, an: [90, 0], w: 90, af: [30, 50], fn: [9, 0, 0], ff: [-6, 0, 20], sway: -2 }, { hit: true, sm: 4 }),
-    f(8, { ...base, hip: [2, 26.5], lean: 10, an: [80, 10], w: 96, af: [34, 50], fn: [8, 0, 0], ff: [-5, 0, 0], sway: -1 }),
-    f(8, { ...base, fn: [5, 0, 0], ff: [-4, 0, 0] }),
-  ] };
-  const bash = { loop: false, frames: [
-    f(7, { ...base, hip: [-2, 27], lean: -2, af: [10, 60], raise: 1, an: [10, 40] }),
-    f(3, { ...base, hip: [3, 26], lean: 14, af: [80, 0], raise: 4, an: [-10, 40], fn: [9, 0, 0], ff: [-5, 0, 22] }, { adv: 4, hit: [8, -46, 16, 36] }),
-    f(10, { ...base, hip: [2, 26.5], lean: 10, af: [70, 10], raise: 3, fn: [8, 0, 0], ff: [-5, 0, 0] }),
-    f(8, base),
-  ] };
-  const block = { loop: false, frames: [f(3, { ...base, hip: [-2, 27.5], lean: 0, af: [60, 30], raise: 2, ht: -4 }), f(8, { ...base, hip: [-1, 27.6], af: [52, 36], raise: 1 })] };
-  return { idle: idleOf(base), walk: wk, cut, bash, block, hurt: hurt(base), death: collapse({ ...base, wfFront: 0 }, { heap: { af: [80, 10] } }) };
-});
+// ---- Bulwark Knight: great helm with the gilt cross, the cracked bell on his heater; painted on its own rig
+// (tools/art/foes/_bulwark.mjs), with the clips' timing, blows and events kept to the tick
+KINDS.shieldknight = bulwark();
 
 // ---- Halberdier: bascinet and aventail, brigandine; a long thrust, or the blade swept down in a great arc
 def('halberdier', { M: S, brig: FG.moss, tabard: null, mailSkirt: S, helm: HELM.bascinet(S), pauldron: 'none', wN: 'halberd' }, (lk) => {
@@ -661,7 +618,9 @@ const quake = frames(6, (L, c, i) => { const h = [3, 7, 10, 8, 5, 2][i]; for (le
 const toll = frames(5, (L, c, i) => { const r = 6 + i * 7; for (let a = 0; a < 360; a += 2) { const rr = (a * Math.PI) / 180, x = c[0] + Math.cos(rr) * r, y = c[1] + Math.sin(rr) * r * 0.62; if (y > c[1] + 2) continue; if (i > 2 && hash(a >> 3, i) < (i - 2) * 0.3) continue; L.rect(R(x), R(y), 2, 1, i < 2 ? ENV.bronze[6] : ENV.bronze[5]); } }, 80, { oy: 60, outline: true });
 
 export function bake() {
-  return bakeFamily('kn', KINDS, new Atlas(1024), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
+  const r = bakeFamily('kn', KINDS, new Atlas(1024), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
+  r.meta.kinds.shieldknight._polish = { lift: 0, glint: false, spread: false };   // his clusters are placed by hand: only the speck clean-up
+  return r;
 }
 if (process.argv[1] && process.argv[1].endsWith('knights.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_garrison/', only = process.argv[2];
