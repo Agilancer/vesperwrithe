@@ -40,7 +40,8 @@ export function layRookeries({ A, room, join }) {
   J(rope, -29, 6, tower, -28, 6, { fa: 12, fb: 12 }); J(lane, -29, 7, tower, -28, 7);
   J(save2, -29, 5, tower, -28, 5, { fb: 22 }); J(tower, -28, 5, arena, -27, 5, { fa: 22 }); J(tower, -28, 6, lofts, -27, 6, { fa: 12, fb: 12 }); J(tower, -28, 7, warp2, -27, 7);
   J(arena, -26, 5, relic, -25, 5); J(relic, -25, 5, lofts, -25, 6, { hx: 6, drop: true });   // the short way on from the Roof King: down into the lofts by the Low Road Gate
-  J(lofts, -26, 6, s1, -26, 7, { hx: 17 }); J(warp2, -27, 7, s1, -26, 7, { fa: 14, fb: 14 });   // the tower's foot, the wayring, the hide's near half, the lofts' first yard: a loop under the lofts J(lofts, -25, 6, s3, -25, 7, { hx: 20 }); J(lofts, -25, 6, stub, -24, 6);
+  J(lofts, -26, 6, s1, -26, 7, { hx: 17 }); J(warp2, -27, 7, s1, -26, 7, { fa: 14, fb: 14 });   // the tower's foot, the wayring, the hide's near half, the lofts' first yard: a loop under the lofts
+  J(lofts, -25, 6, s3, -25, 7, { hx: 20 }); J(lofts, -25, 6, stub, -24, 6);
   J(stub, -24, 6, s2, -24, 5, { hx: 17, apartA: true });
 }
 
@@ -94,7 +95,7 @@ const ROOM = {
       .prop('sc_w_shutter_open', 6, 36).prop('sc_w_window_rush', 26, 28).prop('sc_w_window_rag', 10, 28).prop('sc_w_shutter_lit_slit', 72, 27).prop('sc_w_window_rush', 60, 28).prop('sc_w_pigeon_coop', 72, 9).prop('sc_w_washing_hook', 29, 36).prop('sc_w_washing_hook', 53, 27).prop('sc_w_downpipe', 31, 44).prop('sc_w_window_rag', 24, 8)
       .prop('sc_f_stool', 12, 40).prop('sc_f_pots_ledge', 20, 32).prop('sc_f_herb_tub', 74, 32).prop('sc_f_cradle', 10, 23).prop('sc_f_tub_stool', 66, 14).prop('extras/ex_bridge_anchor_post', 31.5, 32).prop('extras/ex_bridge_anchor_post', 50, 32).prop('extras/ex_lantern_on_post', 34, 48).prop('sc_f_straw_pallet', 22, 11);
     K.candles(48, 28, 49); K.candles(32, 28); K.candles(40, 76);
-    K.ent('chest', 74, 14, { item: 'gold', id: r.id }).ent('chest', 4, 23, { item: 'gold', id: r.id + ':garret' });
+    K.ent('chest', 61, 14, { item: 'gold', id: r.id }).ent('chest', 76, 40, { item: 'gold', id: r.id + ':low' });
     K.foe('bruiser', 58, 48);
     r.scen = { type: 'vigil', title: 'THE COURT TURNS OUT', text: 'EVERY DOOR ON THE GALLERIES IS SHUT ON YOU. OUTLAST THE COURT.', time: 1500, pool: ['snatcher', 'roofrunner', 'snatcher'], points: [P(40, 32), P(12, 40), P(70, 32), P(30, 48)], max: 3, every: 90 };
   },
@@ -124,16 +125,16 @@ const ROOM = {
     roofs(r, K, 'rk_lane_mud', 'rk_rubble_sill'); K.air(1, 2, 158, 22);
     K.up(47, 22, 7).solid(54, 16, 60, 16).down(47, 8, 8).solid(40, 8, 46, 8); ladder(K, 41, 8); trap(r, 62, 'rkp_cistern_lid');   // the stair tower: two flights, the ladder to the rope walks' first yard
     // the eaves: pent roofs and lean-tos along the house fronts, off the stair tower's landing; the ladder to the second yard off one of them
-    K.plat(62, 66, 16, 'rkp_lean_to_roof').plat(68, 76, 14, 'rkp_eave_ledge').plat(80, 88, 16, 'rkp_shack_tin').plat(93, 101, 17, 'rkp_lean_to_roof').plat(106, 114, 16, 'rkp_eave_ledge').plat(119, 127, 17, 'rkp_stoop_roof').plat(132, 140, 16, 'rkp_lean_to_roof'); ladder(K, 69, 14);
-    K.plat(10, 12, 21, 'rkp_crate_stack').plat(103, 105, 21, 'rkp_crate_stack').plat(107, 111, 19, 'rkp_stoop_roof').plat(128, 130, 21, 'rkp_crate_stack');
+    K.plat(62, 66, 16, 'rkp_lean_to_roof').plat(68, 76, 14, 'rkp_eave_ledge').plat(80, 90, 16, 'rkp_shack_tin').plat(94, 99, 18, 'rkp_lean_to_roof').plat(112, 116, 16, 'rkp_eave_ledge').plat(120, 129, 16, 'rkp_shack_tin').plat(133, 139, 13, 'rkp_lean_to_roof'); ladder(K, 69, 14);
+    K.plat(10, 12, 21, 'rkp_crate_stack').plat(101, 103, 21, 'rkp_crate_stack').plat(104, 110, 19, 'rkp_stoop_roof').plat(144, 146, 21, 'rkp_crate_stack');
     K.wall('rk_weatherboard', 0, 0, 159, 24, 0.66).band('par_lane_fronts', 1, 158, 23, { dim: 0.45 }).wall('rk_scaffold_wall', 38, 2, 62, 24, 0.7, 1);
     K.prop('large/lg_barrow_market', 22, 23, { dim: 0.1 }).prop('bgobj/rk_tenement_stoop', 84, 23, { dim: 0.3 }).prop('bgobj/rk_lean_scullery', 110, 23, { dim: 0.3 }).prop('bgobj/rk_hatch_front', 136, 23, { dim: 0.3 }).prop('large/lg_cooking_yard', 147, 23)
       .prop('extras/ex_timber_post', 54.5, 23).prop('extras/ex_timber_post', 60, 23).prop('extras/ex_timber_post', 40.5, 23).prop('extras/ex_timber_post', 40.5, 16).prop('extras/ex_timber_post', 45.5, 23).prop('extras/ex_timber_post', 45.5, 16)
       .prop('sc_f_rag_barrow', 34, 23).prop('sc_f_standpipe_pail', 78, 23).prop('sc_f_bench', 96, 23).prop('sc_f_firewood', 124, 23).prop('sc_f_rain_butt', 152, 23).prop('sc_f_chamber_bucket', 6, 23).prop('extras/ex_plank_puddle', 72, 23).prop('extras/ex_gutter_mud_run', 116, 23).prop('extras/ex_chalk_hopscotch', 90, 23).prop('extras/ex_mud_wall_foot', 28, 23)
-      .prop('extras/ex_lamp_post', 66.5, 23).prop('extras/ex_lamp_post', 113, 23).prop('extras/ex_lamp_post', 156, 23).prop('sc_f_pots_ledge', 84, 16).prop('sc_f_herb_tub', 123, 17);
-    K.candles(23, 6, 26, 94, 122, 154); K.candles(16, 57, 110, 134);
-    K.ent('chest', 138, 16, { item: 'gold', id: r.id });
-    K.foe('watchman', 24, 23).foe('bravo', 118, 23).foe('knifeman', 97, 17).foe('snatcher', 142, 23);
+      .prop('extras/ex_lamp_post', 66.5, 23).prop('extras/ex_lamp_post', 113, 23).prop('extras/ex_lamp_post', 156, 23).prop('sc_f_pots_ledge', 82, 16).prop('sc_f_herb_tub', 127, 16);
+    K.candles(23, 6, 26, 92, 122, 154); K.candles(16, 57, 126); K.candles(19, 107);
+    K.ent('chest', 137, 13, { item: 'gold', id: r.id });
+    K.foe('watchman', 24, 23).foe('bravo', 118, 23).foe('knifeman', 86, 16).foe('snatcher', 142, 23);
     r.scen = { type: 'snuff', title: 'THE RUSH LIGHTS', text: 'A WARD BURNS ON THE LANE\'S RUSH LIGHTS. PUT OUT EVERY ONE.', pool: ['snatcher', 'knifeman'], points: [P(18, 23), P(90, 23), P(144, 23)], max: 3, every: 110 };
   },
   // The Dovecote Tower: six lofts one over another, a hatch and a short ladder through each floor, now at one side and
@@ -163,7 +164,7 @@ const ROOM = {
     night(K, 'par_sil_lofts', 'par_sil_walkways');
     K.wall('rk_board_batten', 0, 0, 5, 24).wall('rk_board_batten', 114, 0, 119, 24).wall('rk_tar_lap', 80, 0, 113, 10, 0.7);
     K.prop('large/lg_pigeon_loft', 14, 12, { dim: 0.3 }).prop('bgobj/rk_loft_front', 24, 12, { dim: 0.3 }).prop('bgobj/rk_coop_yard', 42, 17, { dim: 0.25 }).prop('bgobj/rk_roof_shack', 80, 20, { dim: 0.3 })
-      .prop('sc_f_pigeon_crate', 8, 12).prop('sc_f_pigeon_crate', 40, 17).prop('sc_f_chimney_pots', 70, 20).prop('sc_f_tar_pot', 93, 20).prop('extras/ex_rooftop_lamp', 28, 12).prop('extras/ex_rooftop_lamp', 68, 20).prop('sc_f_rain_butt', 116, 23).prop('extras/ex_feather_scatter', 20, 12).prop('extras/ex_feather_scatter', 76, 20).prop('extras/ex_bird_lime', 46, 17).prop('sc_f_rubbish_heap', 64, 23);
+      .prop('sc_f_pigeon_crate', 8, 12).prop('sc_f_pigeon_crate', 40, 17).prop('sc_f_chimney_pots', 70, 20).prop('sc_f_tar_pot', 93, 20).prop('extras/ex_rooftop_lamp', 28, 12).prop('extras/ex_rooftop_lamp', 68, 20).prop('sc_f_rain_butt', 97, 23).prop('extras/ex_feather_scatter', 20, 12).prop('extras/ex_feather_scatter', 76, 20).prop('extras/ex_bird_lime', 46, 17).prop('sc_f_rubbish_heap', 64, 23);
     K.ent('chest', 110, 14, { item: 'gold', id: r.id });
     K.foe('roofrunner', 22, 12).foe('knifeman', 44, 17).foe('bravo', 74, 20);
   },

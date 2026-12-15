@@ -59,6 +59,11 @@ for (const r of rooms) {
   r.at(0, 0); n++; const bad = check(r);
   if (bad.length) { fails++; if (fails <= 25) console.log(r.id, r.kind, r.style, r.cw + 'x' + r.ch, bad.slice(0, 4).join(' | ')); }
 }
+// every district is one piece: from its first room every other room of it is reached through the district's own rooms
+// (a hand-laid plan can drop a link: the Rookeries once lost its way to the Low Road Gate to a stray comment)
+for (const D of DISTRICTS) { const rs = AREA[D.id].rooms, ids = new Set(rs.map((r) => r.id)), hub = rs.find((r) => r.hub) || rs[0], seen = new Set([hub.id]), q = [hub];
+  while (q.length) for (const l of q.pop().links) if (ids.has(l.to) && !seen.has(l.to)) { seen.add(l.to); q.push(ROOMS[l.to]); }
+  const cut = rs.filter((r) => !seen.has(r.id)); if (cut.length) { fails++; console.log(D.id, 'rooms cut off from the rest of the district:', cut.map((r) => r.id).join(' ')); } }
 console.log(n, 'rooms of the city checked,', fails, 'with a way he cannot reach');
 
 // ---- the order of play
