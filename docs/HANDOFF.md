@@ -87,7 +87,8 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   hung ledges in the Iron Tiers, the boss hall and the orrery's arms want visible brackets or arms; the hub's winders
   still read as rungs (curve the treads); the seal vestibule is two screens for one seal; rooms 20 and 25 share a
   skeleton. Chair, phantom scribe, lamplighter and folio were redrawn (viewed as first frames only).
-* **Next, in order:** Lab, Aqueduct, Armoury, Oubliette, Keep.
+* **The Alchemist's Laboratory** (`src/areas/lab.js`): 19 designed rooms; ways up are oven banks (`ovens`), loft ladders (`hatch`), open flights and chained pans (`hung`); vigil in the Great Work (2g), ambush in the Vat Hall (2h), snuff in the glass shop (2m); each foe debuts alone (gremlin 2c, jelly 2d, alchemist 2e, imp 2f, coil 2l, retort imp 2n, bubbler 2o, golem 2r). Both critics approved in round 2. Left over: the designer critic wants a moving lift (no engine for it; the owner's call); the gallery's splat tile was swapped for lead sheet unreviewed. Nobody has played it by hand.
+* **Next, in order:** the Barbican (the owner's order), then Aqueduct, Armoury, Oubliette, Keep.
 
 Updated 13 December 2026. This section is the running log for the expansion now being built by a team of agents.
 If you are picking up from another account, everything you need is here, in `docs/briefs/`, and on the branches

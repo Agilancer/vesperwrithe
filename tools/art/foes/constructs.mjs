@@ -63,7 +63,29 @@ const runeHead = (M, G, o = {}) => (x, y, S) => {
 };
 
 // ---- Clay Golem: a man of river clay, thumbed into shape, a rune of fire on its brow. Both fists brought down together.
-gdef('claygolem', { k: 1.45, M: CL, head: big(runeHead(CL, EM, { rune: 1 }), 1.4), chest: (L, g, T) => { const q = T(g.at(20, 2)); L.rect(R(q[0]) - 1, R(q[1]) - 3, 2, 5, EM[4]); L.rect(R(q[0]) - 3, R(q[1]) - 1, 6, 2, EM[4]); } }, () => {
+// The clay is dry: cracks run through it (strokes two pixels wide, in the body's own space so they move with it), every
+// joint is a darker groove, the eye is a coal in a thumbed-in socket and the maker's seal is pressed into the brow.
+const nearLine = (x, y, pts, r) => { for (let i = 0; i + 1 < pts.length; i++) { const [ax, ay] = pts[i], dx = pts[i + 1][0] - ax, dy = pts[i + 1][1] - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)); if (Math.hypot(x - ax - dx * t, y - ay - dy * t) < r) return true; } return false; };
+const clayDark = (v) => tone(CL, Math.max(0.2, v - 0.36));
+// a limb of clay: n px long, hw half as wide; o.j0 / o.j1 the grooves at its ends (px), o.crack a polyline in [across px, along px]
+const clayLimb = (n, hw, o = {}) => (s, u, x, y, nx, ny) => {
+  const v = lit(s, nx, ny) + (o.bias || 0);
+  if (u < (o.j0 || 0) || u > n - (o.j1 || 0)) return clayDark(v);
+  if (o.crack && nearLine(s * hw, u, o.crack, 1)) return CL[1];
+  return tone(CL, v);
+};
+const CLAY_CRACKS = [[[-8.5, 4], [-4, 8], [-5.5, 12], [-1, 15.5]], [[9, 14.5], [4.5, 17.5], [5, 21], [1.5, 23.5]], [[9, 2.5], [6, 5.5], [7.5, 8.5], [4.5, 11.5]], [[-3, 19], [-6, 21.5], [-9, 21]]];
+const clayTorso = (t, s, v) => (t > 24.2 ? clayDark(v) : CLAY_CRACKS.some((c) => nearLine(s * 9, t, c, 1)) ? CL[1] : tone(CL, v * 0.95 + 0.04));
+const clayHead = (x, y, S) => {
+  if (Math.abs(x - 3.5) < 1.1 && Math.abs(y + 5.1) < 0.72) return EM[EM.length - 1];             // the coal
+  if (inE(x, y, 3.1, -5.1, 2.5, 1.6)) return CL[y < -5.6 ? 0 : 1];                             // its socket
+  const d = Math.hypot(x - 1.5, y + 8.5);
+  if (d < 0.8) return EM[EM.length - 2]; if (d < 1.75) return CL[1];                             // the seal on the brow
+  if (x > 1.8 && x < 4.8 && Math.abs(y + 2.5) < 0.72) return CL[1];                              // a gash of a mouth
+  if (x > -4.6 && x < 4.8 && y > -10.4 && y < -0.6) return nearLine(x, y, [[-4.6, -7.6], [-1.8, -5.6], [-2.6, -3], [-0.6, -0.6]], 0.72) ? CL[1] : S(CL, x, y, 0.4, -6, 5, 6, 0.05);
+  return 0;
+};
+gdef('claygolem', { k: 1.45, M: CL, torso: clayTorso, head: big(clayHead, 1.4), chest: (L, g, T) => { const q = T(g.at(20, 2)); L.rect(R(q[0]) - 1, R(q[1]) - 3, 2, 5, EM[4]); L.rect(R(q[0]) - 3, R(q[1]) - 1, 6, 2, EM[4]); } }, () => {
   const k = 1.45, base = gs(k);
   const slam = { loop: false, frames: [
     f(8, { ...base, an: [140, 30], af: [130, 30], lean: -2, curl: -2 }),
@@ -75,6 +97,11 @@ gdef('claygolem', { k: 1.45, M: CL, head: big(runeHead(CL, EM, { rune: 1 }), 1.4
   ] };
   return { idle: idleOf(base, { d: 18 }), walk: gwalk(base, k, { dur: 10 }), slam, hurt: hurtOf(base), death: gdeath(base, k) };
 });
+{ const B = KINDS.claygolem.look.B, a = KINDS.claygolem.look.arm, l = KINDS.claygolem.look.leg;
+  a.upper = clayLimb(B.UA, 4.4, { j1: 2.5 }); a.fore = clayLimb(B.FA, 4.6, { j0: 1.5, j1: 2, crack: [[-4, 3], [-0.5, 6], [-1.5, 9]] });
+  a.upperF = clayLimb(B.UA, 4.4, { j1: 2.5, bias: -0.15 }); a.foreF = clayLimb(B.FA, 4.6, { j0: 1.5, j1: 2, bias: -0.15 });
+  l.thigh = clayLimb(B.TH, 5.5, { j1: 2.5, crack: [[5, 2], [1.5, 5], [3, 8], [0, 10.5]] }); l.shin = clayLimb(B.SH, 5.4, { j0: 1.5, j1: 2, crack: [[-5, 3.5], [-1.5, 6], [-3, 9], [0, 11.5]] });
+  l.thighF = clayLimb(B.TH, 5.5, { j1: 2.5, bias: -0.15 }); l.shinF = clayLimb(B.SH, 5.4, { j0: 1.5, j1: 2, bias: -0.15 }); }
 
 // ---- Brass Golem: a boiler in a man's shape, rivets and a stack on its back; it punches, and vents scalding steam
 gdef('brassgolem', { k: 1.3, M: BR, seams: 1, head: big(runeHead(BR, EM, { horn: 1 }), 1.3), back: (F, c) => F.part((L) => { const a = c.T(c.g.at(c.B.T * 0.9, -6)), b = add(a, [-2, -12]); bar(L, a, b, 4.4, CU, 3); L.rect(R(b[0]) - 3, R(b[1]) - 1, 6, 2, CU[1]); }) }, () => {
