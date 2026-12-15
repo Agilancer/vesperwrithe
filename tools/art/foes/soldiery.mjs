@@ -64,8 +64,8 @@ export const DEFS = (() => {
   { const L = soldier({ head: 'sallet', wpn: sword(), wpnF: W.shield({ kind: 'tower', R: PH.blood, rim: ENV.iron, device: 'v', devR: LIVERY.blood.devR }), build: 'big', greave: true }), st = ST.shield(L.b);
     D.redshield = kit(L, st, shieldBash(st), { block: { frames: [[6, { ...st, hf: [12, 4], lean: 8, hip: [1, st.hip[1] + 2], fn: [8, 0], ff: [-8, 0] }]], loop: true } }); }
   { const L = soldier({ head: 'kettle', wpn: sword(), greave: false }), st = ST.sword(L.b); D.redsword = kit(L, st, M.swing(st, { hold: 10 })); }
-  { const L = soldier({ head: 'morion', wpn: W.mace({ len: 24 }), wpnF: kite('blood'), build: 'big', greave: true }), st = ST.shield(L.b);
-    D.sergeant = kit(L, st, M.swing(st, { hold: 10, heavy: true }), { call: whistle(st) }); }
+  { const L = soldier({ head: 'morion', wpn: W.mace({ len: 24, bright: HERO.steel }), wpnF: kite('blood'), build: 'big', greave: true }), st = { ...ST.shield(L.b), hn: [-7, 5], w: 126 };   // the mace carried up and back at the shoulder, its head clear of helm and shield
+    D.sergeant = kit(L, st, M.swing(st, { hold: 10, heavy: true }), { call: whistle(st), hurt: M.hurt(st, { a: { hn: [-10, 2], w: 142 }, b: { hn: [-9, 4], w: 134 } }) }); }
   { const L = soldier({ head: 'kettle', wpn: W.bow(), wpnF: null, mailArms: false, arm: PH.hose, pauldron: false, tab: 8 }), st = ST.bow(L.b);
     L.wpnF = L.wpn; L.wpn = null; const rest = { ...st, hf: [7, 10], wf: 8 }; D.wallarcher = kit(L, rest, M.bow(st, { up: 22, hold: 20 })); }
   // ---- the Lantern Watch: curfew men, a lantern held high and a bill
@@ -104,8 +104,8 @@ function shieldBash(st) {
 }
 // the sergeant: two fingers to his lips, the whistle that brings more of them
 function whistle(st) {
-  const h = st.hip, wh = { ...st, hn: [5, -9], hand: 'fist', w: -70, lean: (st.lean || 0) - 6, hip: [h[0] - 1, h[1] - 0.5] };
-  return { frames: [[6, { ...st, hn: [5, 0], w: -40 }], [8, wh, { tell: 1 }], [24, { ...wh, nod: -1, fx: [{ k: 'ring', at: 'head', off: [7, 1], r: 4, R: PH.bone }] }, { call: 1 }], [8, { ...wh, fx: [{ k: 'ring', at: 'head', off: [9, 0], r: 6, R: PH.bone }] }], [6, st]] };
+  const h = st.hip, wh = { ...st, hn: [5, -9], hand: 'fist', w: 78, lean: (st.lean || 0) - 6, hip: [h[0] - 1, h[1] - 0.5] };
+  return { frames: [[6, { ...st, hn: [5, -3], w: 84 }], [8, wh, { tell: 1 }], [24, { ...wh, nod: -1, fx: [{ k: 'ring', at: 'head', off: [7, 1], r: 4, R: PH.bone }] }, { call: 1 }], [8, { ...wh, fx: [{ k: 'ring', at: 'head', off: [9, 0], r: 6, R: PH.bone }] }], [6, st]] };
 }
 // the watchman lifts his lantern high and cries the alarm
 function alarm(st) {
