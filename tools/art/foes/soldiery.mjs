@@ -1,3 +1,4 @@
+import { dress } from './_gateward.mjs';
 import {dressWharf} from './_wharf.mjs';
 import {ward} from './_ward.mjs';
 import { dressMarket } from './_market.mjs';
@@ -114,6 +115,8 @@ function alarm(st) {
 }
 
 // the soldiers' missiles: the bolt, the arrow (frames at eight angles, never turned as a bitmap)
+dress(DEFS.redshield, 'redshield');
+
 export function bake() {
   return bakeFamily('so', DEFS, (atlas, meta) => { meta.shots = missiles(atlas); });
 }

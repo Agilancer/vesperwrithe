@@ -1,3 +1,4 @@
+import { forest } from './_woodland.mjs';
 import {raven,cloud,siren,shriek} from './_nightwings.mjs';
 // The Wing: everything that flies or perches on the castle's heights. Bats in four bodies (the dusk bat that roosts in
 // the vault, the belfry flitter, the brood mother, the vampire bat, the screech bat, the ember bat and the bat cloud),
@@ -625,6 +626,8 @@ function bakeShots(atlas, meta, preview) {
 }
 
 // ------------------------------------------------------------------------------------------------ bake
+forest(KINDS.vampbat, 'vampbat');
+
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'b_');
   bakeShots(atlas, meta, preview);

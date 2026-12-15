@@ -1,3 +1,4 @@
+import { dress } from './_gateward.mjs';
 import {dressWharf} from './_wharf.mjs';
 import {ward,graveMask} from './_ward.mjs';
 import { dressMarket } from './_market.mjs';
@@ -166,6 +167,8 @@ function hound() {
       [5, P(lie, { dissolve: 0.3 })], [5, P(lie, { dissolve: 0.56 })], [5, P(lie, { dissolve: 0.8 })]] },
   } };
 }
+
+dress(DEFS.burnt, 'burnt');
 
 export function bake() {
   return bakeFamily('cd', DEFS, (atlas, meta) => {

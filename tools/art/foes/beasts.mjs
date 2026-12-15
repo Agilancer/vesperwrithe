@@ -1,3 +1,4 @@
+import { wolf } from './_grey_wolf.mjs';
 // The Pack: the castle's and the wood's beasts. A larder rat and the rat king, the gaunt hound, the grey wolf, the tusk
 // boar, the cave bear, the menagerie leopard, the twin-headed dog, the cage ape, the barrow mole, the chained mastiff and
 // the quill hog. All stand on one skeleton (tools/art/foes/_beast_quad.mjs: spine, shoulder blade, elbow, wrist, the hind
@@ -10,7 +11,7 @@ import * as BIG from './_beast_big.mjs';
 import * as SMALL from './_beast_small.mjs';
 
 const QUILL = P.quill;
-export const KINDS = { rat: SMALL.rat, ratking: SMALL.ratking, hound: DOGS.hound, wolf: DOGS.wolf, boar: BIG.boar, bear: BIG.bear, cat: BIG.cat, twinhound: DOGS.twin, ape: SMALL.ape, mole: SMALL.mole, mastiff: DOGS.mastiff, quillhog: SMALL.quillhog };
+export const KINDS = { rat: SMALL.rat, ratking: SMALL.ratking, hound: DOGS.hound, wolf, boar: BIG.boar, bear: BIG.bear, cat: BIG.cat, twinhound: DOGS.twin, ape: SMALL.ape, mole: SMALL.mole, mastiff: DOGS.mastiff, quillhog: SMALL.quillhog };
 
 // ------------------------------------------------------------------------------------------------ missiles
 function bakeShots(atlas, meta, preview) {

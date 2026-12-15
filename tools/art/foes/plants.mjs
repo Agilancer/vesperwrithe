@@ -1,3 +1,4 @@
+import { forest } from './_woodland.mjs';
 import {drawThistle,drawPuff,drawBramble} from './_seedpods.mjs';
 // The Overgrowth: what grows in the castle and will not stay put. The mandrake, the snapjaw lily, the thorn lash, the
 // walking yew, the puffball, the pitcher plant, the tumble bramble, the seed gourd, the iron flytrap, the strangler
@@ -312,6 +313,8 @@ function bakeShots(atlas, meta, preview) {
   // spores from the shambling cap
   bakeShot(atlas, meta, preview, 'spore', 3, 14, (L, i, T) => { const c = T([0, 0]); L.ellipse(c[0], c[1], 2.4 + i, 2 + i, (x, y) => (veilAt(x, y, 0.8 - i * 0.2) ? P.spore[4] : 0)); }, { outline: false });
 }
+
+forest(KINDS.treant, 'treant');
 
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'v_');

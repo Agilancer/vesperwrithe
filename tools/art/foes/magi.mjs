@@ -1,3 +1,4 @@
+import { dress } from './_gateward.mjs';
 import {dressCourt} from './_court.mjs';
 import {dressWharf} from './_wharf.mjs';
 import { dressMarket } from './_market.mjs';
@@ -121,6 +122,8 @@ function bolt(L, x0, y0, x1, y1, seed, Rm) {
   for (let i = 1; i <= n; i++) { const t = i / n, x = R(x0 + (x1 - x0) * t + (i < n ? (hash(i, seed, 7) - 0.5) * 8 : 0)), y = R(y0 + (y1 - y0) * t);
     L.line(R(px), R(py), x, y, Rm[4]); L.line(R(px) + 1, R(py), x + 1, y, Rm[3]); px = x; py = y; }
 }
+dress(DEFS.emberadept, 'emberadept');
+
 export function bake() {
   return bakeFamily('mg', DEFS, (atlas, meta) => {
     const shots = {}, add2 = (name, L, ox, oy) => { atlas.add('mg_' + name, L, { ox, oy }); return 'mg_' + name; };
