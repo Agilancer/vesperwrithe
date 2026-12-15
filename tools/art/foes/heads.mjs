@@ -131,10 +131,29 @@ function bell(p) {
       const v = lit(sv, n[0], n[1]) * 0.95 + 0.05, g = hash(rnd(sv * 9), 4) > 0.72 && t > 0.15 && t < 0.2 + hash(rnd(sv * 9), 5) * 0.6;
       return g ? VG[clamp(Math.floor(v * 4), 1, 4)] : tone(BR, v, Math.abs(t - 0.62) < 0.035 || Math.abs(t - 0.88) < 0.03 ? 1 : 0); });
     L.ellipse(...T(at(1, 0)), 10.6, 1.6, () => BR[0]);                                                        // the mouth of the bell
+    // The bronze crown, pierced arcade and chased rim use the bell's swinging frame.
+    for(const s of [-1,1]){
+      bar(L,T(at(.26,s*4)),T(at(-.03,s*7)),2.8,BR,3);
+      bar(L,T(at(-.03,s*7)),T(at(.14,s*8)),1.6,VG,3);
+      for(let j=0;j<3;j++){
+        const a=T(at(.2+j*.11,s*5.6));
+        dot(L,a,GO[4],1,2);
+      }
+    }
+    for(let i=-3;i<=3;i++){
+      const a=T(at(.91,i*2.5));
+      bar(L,a,T(at(.82,i*2.15)),1.6,VG,2);
+      dot(L,a,GO[4],2,1);
+    }
+    bar(L,T(at(.27,-5)),T(at(.27,5)),1.6,GO,3);
     // the face, cast on the side toward the way it faces
-    const fx = 2.4, E = (t, s) => T(at(t, s + fx));
+    const fx = 1.1, E = (t, s) => T(at(t, s + fx));
     const br = E(0.38, -2.4), br2 = E(0.38, 2.4); L.line(rnd(br[0] - 2), rnd(br[1]), rnd(br2[0] + 2), rnd(br2[1]), BR[6]);
     for (const s of [-2.4, 2.6]) { const e = E(0.46, s); if (p.lit0) { dot(L, [e[0] - 1, e[1]], FL[3], 3, 2); dot(L, e, FL[5]); } else { L.rect(rnd(e[0] - 1), rnd(e[1]), 3, 2, BR[0]); dot(L, [e[0] - 1, e[1] - 1], BR[6], 3, 1); } }
+    for(const s of [-1,1]){
+      bar(L,E(.36,0),E(.29,s*4),1.6,GO,4);
+      bar(L,E(.54,s*4),E(.64,s*2),1.6,BR,1);
+    }
     const ns = E(0.52, 0.2), ne = E(0.62, 0.6); L.line(rnd(ns[0]), rnd(ns[1]), rnd(ne[0]), rnd(ne[1]), BR[5]);
     const m = E(0.72, 0.2); if (p.toll) L.ellipse(m[0], m[1], 2.2, 1.2 + p.toll, () => INK); else L.rect(rnd(m[0] - 2), rnd(m[1]), 5, 1, BR[0]);
   }, { sep: INK, sepAll: true });
@@ -309,7 +328,25 @@ function bust(p) {
     const e = P([4.4, -24]); dot(L, [e[0] - 0.5, e[1] - 1.2], M[3], 3, 1); if (p.glare) { dot(L, e, GZ[4], 2, 1); dot(L, [e[0] + 1, e[1]], GZ[5]); } else dot(L, e, M[1], 2, 1);
     ribbon(L, [P([-4.6, -21]), P([-4, -27]), P([0.4, -29.2]), P([4.6, -27.6])], [3.4, 4, 3.4, 2], (s, u, x, y, nx, ny) => tone(M, lit(s, nx, ny) * 0.7 + 0.15, ((u | 0) % 3 === 2) ? -1 : 0));   // the cap of curls
     for (const [x, y] of [[-4.6, -25], [-1.6, -28.4], [-4.4, -21.4]]) dot(L, P([x, y]), M[6], 1, 1);
-    dot(L, P([-1.6, -22.6]), M[3], 2, 2);
+    // A broken laurel, ringlets and a brooch revolve about the original pivot.
+    for(let i=0;i<5;i++){
+      const x=-5+i*2,y=-26-Math.sin(i*.8)*2;
+      bar(L,P([x,y]),P([x-1,y-3]),2.1,GO,3);
+      dot(L,P([x-1,y-3]),GO[4]);
+    }
+    for(const [x,y] of [[-5,-24],[-6,-21],[-5,-18],[-3,-20]]){
+      ball(L,...P([x,y]),2.3,2.4,M,{lo:2});
+      dot(L,P([x,y]),M[2],2,1);
+    }
+    bar(L,P([1,-25]),P([6,-26]),1.4,M,3);
+    bar(L,P([2,-22]),P([4,-21]),1.3,M,3);
+    for(let i=0;i<3;i++){
+      const q=[P([-9+i,-13+i*2]),P([-2,-9+i]),P([7,-14+i*2])];
+      ribbon(L,q,[2,2,1],s=>M[s<0?5:2]);
+    }
+    ball(L,...P([-6,-11]),2.7,2.7,GO);
+    dot(L,P([-6,-11]),GZ[4],2,2);
+    bar(L,P([-5,-3]),P([5,-3]),1.6,M,2);
   }, { sep: INK, sepAll: true });
   done(F); if (p.cr) cracks(F, ...P([0, -16]), 5, 6 + p.cr * 5, M[1], 19); if (p.split) shatter(F, ...P([0, -14]), 6, p.split, p.split * 1.4, 19);
   return F;
