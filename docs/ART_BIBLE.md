@@ -73,10 +73,22 @@ are original designs.
    wall stays two or three steps darker than anything you can touch.
 7. **Animation.** Feet that are planted track the ground exactly (no skating). Cloth lags the body and
    settles after it. Attacks: 2 to 5 ticks of wind-up, the cut inside 4 to 6, a settle you can cancel.
+   Every swing is driven from the feet: a step, the hips, the trunk, then the arm, with the free hand and the coat
+   answering it. A smear is four hard tones (a white rim where the point went, a pale band, the blue body, a dithered
+   inside edge) and its first third is only a broken tail. **A blow lands only where its smear is whole**: the hit box
+   on a smear frame is the bounds of that part and the blade, never the tail or the empty air behind him. A weapon with
+   a head (mace, hammer, axe, great axe) is held 6 px clear of the floor; a shot leaves at the height of the hand.
 8. **Straker** has a small man bun riding at the back of the crown over a buzzed undercut, dark-brown hair scraped
    back, a heavy brow, a square stubbled jaw and a thick neck; a man's build (square shoulders, a flat chest, a coat
    buttoned to the breastbone that falls straight, no pinched waist); a long dark coat
    (deep petrol, teal only on lit crests) with a gold hem, oxblood boots and a long purple scarf.
+   He is 64 px tall, the height a doorway clears, with the hip at 32.5: long legs under a short square trunk. The coat
+   is closed to the belt and open below it, so the lead boot is seen to the knee, and its skirts widen all the way to a
+   hem at the top of the boot. The moon is a hard rim along the top of the near shoulder, the edge of the lapel and the
+   front of the near shin: clusters of the ramp's two lightest steps, never single pixels.
+   **The coat is never still and never a bell.** It breathes at idle, streams behind the run, opens wide under him as he
+   leaves the ground, billows up over the top of a jump, stands up behind his shoulders on the fall and straight over
+   his head in the plunge, and is left in front of him on the backdash.
 9. **The castle's device is a bell.** It is on the banners, in the glass, on the far tower and hangs cracked in
    the Grand Entrance. New areas should carry it somewhere.
 

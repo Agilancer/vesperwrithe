@@ -1,6 +1,6 @@
 # The hero animator
 
-A browser tool for re-keying Jamie's animations by hand: every animation (movement, jumping, crouching, hurt, death,
+A browser tool for re-keying Straker's animations by hand: every animation (movement, jumping, crouching, hurt, death,
 casting, and every attack in its standing, crouching and jumping versions) with its skeleton drawn over the sprite.
 Drag the joints, scrub frame by frame, play on repeat, copy and paste poses, and save the result as one `.json`
 that a Claude session with this repo applies with one command.
@@ -88,7 +88,7 @@ Units are pixels, feet on y = 0, facing right; angles in degrees. Fields left ou
 | field | meaning |
 |---|---|
 | `d` | ticks the frame shows for (60 a second); 99 holds it until the game moves on |
-| `hip` | `[x, height]` of the pelvis |
+| `hip` | `[x, height]` of the pelvis, in the figure's keying numbers: a standing hip is 31.5, and the painter lifts every height by `HIP_K` (his legs are a pixel longer than these numbers say). The animator does this for you when you drag |
 | `lean` | spine tilt, + forward |
 | `tw`, `open` | chest twist towards the camera; chest swung square to the camera (0..1.5) |
 | `sy`, `br` | shoulder lift; breath (0..1) |
@@ -108,4 +108,9 @@ Units are pixels, feet on y = 0, facing right; angles in degrees. Fields left ou
 | `smear` | the frame the blade moves too fast to draw: `[from°, to°]` for a swing, `1` for a thrust or stab |
 | `rem` | the fading remnant of the smear (on the frame after a smear) |
 | `gone`, `crack`, `bow`, `lash` | a thrown weapon has left the hand; the whip cracks; the bow's state (`nock draw rest`); the whip lash `[[x, y], ...]` in lash lengths from the hand |
+| `bowFar` | the bow is held in the far (lead) hand and the near hand is on the string: the bow is then drawn at the far hand |
+| `hfOut` | also write the far hand's place to the atlas (`hf`): the hand that holds the briar in `grapple` |
+
+`castRun` is not keyed: it is the run cycle frame for frame with the casting arms laid over it, so re-keying `run`
+re-keys it too. `slide`, `dive`, `grapple`, `cast`, `castCrouch` and `castAir` are keyed like any other animation.
 | `cw`, `pk`, `scab`, `coatA`, `panA` | coat sweep (+ streams behind); coat front kick; scabbard swing; explicit coat tail / front panel angles (normally worked out from `cw`) |

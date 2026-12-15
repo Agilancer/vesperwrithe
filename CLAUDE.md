@@ -14,6 +14,11 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
+- Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
+  (poses over real rooms, every swing with its weapon, smear, hurt box and blow box, both facings; it also reports any
+  blade below the floor). His poses are keyed in the old figure's numbers (a standing hip is 31.5; `HIP_K` in
+  `tools/art/hero.mjs` lifts them). The foes that borrow his swings use a snapshot of them
+  (`tools/art/humanoid_anims.json`), so re-keying him does not move theirs.
 - Test with `node tools/shot.mjs "<query>" <out> "<script>"` (serve first: `python tools/serve.py 8410`).
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
 - Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
