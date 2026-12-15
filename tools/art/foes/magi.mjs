@@ -7,9 +7,10 @@ import { dressMarket } from './_market.mjs';
 // throw fire; rime-magi call ice up out of the stones under him; storm-magi call the lightning down; the blinker steps
 // out of the air and back into it; ward-weavers raise a ring of runes; necromancers call the dead up out of the earth;
 // the bone-witch curses and clubs; the augur, blind, foretells where he will stand and burns it.
-import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, ball, glow, R, VOID, clamp, hash, bayer } from './_phobos.mjs';
+import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, ball, glow, R, VOID, clamp, hash, bayer, seg, solid } from './_phobos.mjs';
 import * as M from './_moves.mjs';
 import { Img } from '../px.mjs';
+import { ribbon } from '../rig.mjs';
 
 const GOLD = ENV.gold;
 const P = (st, d) => ({ ...st, ...d });
@@ -65,7 +66,14 @@ export const DEFS = (() => {
     const st = stand(b, { p: { hn: [7, 9], w: 92, hf: [3, 12] } });
     D.stormmagus = { look: L, anims: { idle: M.idle(st, { extra: (k) => ({ fx: k > 0.6 ? [glw('tip', 2, PH.spark, [0, -4])] : [] }) }), walk: robeWalk(b, st), attack: staffCast(st, { R: PH.spark, high: true, hold: 18, ev: { mark: 1 } }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the blinker: a slight thing in violet; it is gone in a fold of light and stands behind him with a knife
-  { const L = mage({ build: 'small', robe: PH.violet, head: 'hood', hood: PH.violet, mask: PH.black, hem: PH.violet[4], belt: PH.leather, buckle: ENV.gold[3], wpn: W.dagger({ len: 12 }) }), b = L.b;
+  // Its robe is the violet ramp with the lit half taken one step up (the shadow half as it was), so it stands off the
+  // dark panelling of the Chainmarket; its knife is a broad leaf of steel with a glint down the lit edge.
+  { const VL = [PH.violet[0], PH.violet[1], PH.violet[3], PH.violet[4], PH.violet[5], PH.violet[5]];
+    const knife = { reach: 12, smearW: 3, draw(L, h, u) { const s = HERO.steel, n = [u[1], -u[0]];
+      seg(L, add(h, u, -2.5), add(h, u, 1.5), 1.8, 1.8, solid(PH.leather[3]));
+      seg(L, add(add(h, u, 2.2), n, -2.5), add(add(h, u, 2.2), n, 2.5), 1.3, 1.3, solid(ENV.iron[4]));
+      ribbon(L, [add(h, u, 2.8), add(h, u, 6), add(h, u, 12)], [3.6, 4, 1.2], (sx) => (sx > 0.35 ? s[4] : sx > -0.3 ? s[3] : s[2])); } };
+    const L = mage({ build: 'small', robe: VL, head: 'hood', hood: PH.violet, mask: PH.black, hem: PH.violet[5], belt: PH.leather, buckle: ENV.gold[3], wpn: knife }), b = L.b;
     const st = stand(b, { lean: 10, bend: 0.9, p: { hn: [7, 9], w: 10, hf: [4, 10], handF: 'open' } });
     const vg = (r) => [glw('chest', r, PH.violet)];
     D.blinker = { look: L, anims: { idle: M.idle(st, { d: 8, d2: 6 }), walk: robeWalk(b, st, { stride: 13, dur: 4 }),
