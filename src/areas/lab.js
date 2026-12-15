@@ -23,7 +23,7 @@ const hung = (K, x0, x1, y, kind, top = 2) => K.pole(x0 + 0.1, top, y, CHAIN).po
 function ovens(K, hx, d) {
   const a = d > 0 ? hx + 7 : hx - 2, X = (i, j) => (d > 0 ? [a + i, a + j] : [a - j, a - i]);
   [[0, 20], [4, 17], [8, 14]].forEach(([i, top]) => { const [x0, x1] = X(i, 14); K.solid(x0, top, x1, 22); });
-  const [s0, s1] = X(2, 6); K.plat(s0, s1, 10, 'flue_ledge').plat(hx + 2, hx + 4, 6, RUNG).plat(hx, hx + 1, 2, LIP);
+  const [s0, s1] = X(2, 6); hung(K, s0, s1, 10, 'flue_ledge'); hung(K, hx + 2, hx + 4, 6, RUNG); K.plat(hx, hx + 1, 2, LIP);
 }
 function hatch(K, hx, from) { ladder(K, hx, 6, from - (((from - 6) % 4) || 4) + 4); K.plat(hx, hx + 1, 2, LIP); }
 
@@ -91,7 +91,7 @@ const ROOM = {
     A(K, 'burnt_flags_runnel', 'hanging_pipe_ceiling'); K.air(1, 2, 158, 22);
     // three vats, no two alike: a low one with a step either side, the tall one that is the way to the hatch, a wide shallow one
     K.solid(24, 19, 32, 22).solid(21, 21, 23, 22).solid(33, 21, 35, 22);
-    K.solid(64, 14, 72, 22).solid(61, 17, 63, 22).solid(58, 20, 60, 22).solid(73, 17, 75, 22).solid(76, 20, 78, 22).plat(57, 62, 10, 'vat_gangway').plat(59, 60, 6, RUNG).plat(57, 58, 2, LIP);
+    K.solid(64, 14, 72, 22).solid(61, 17, 63, 22).solid(58, 20, 60, 22).solid(73, 17, 75, 22).solid(76, 20, 78, 22); hung(K, 57, 62, 10, 'vat_gangway'); hung(K, 59, 60, 6, RUNG); K.plat(57, 58, 2, LIP);
     K.solid(112, 21, 128, 22); hung(K, 115, 121, 17, 'vat_gangway'); trap(r, 97);
     K.wall('copper_plate_patina', 0, 0, 159, 24, 0.78).band('vat_hall', 1, 158, 23, { dim: 0.45 });
     K.prop('large/vat_paddle', 46, 23, { dim: 0.1 }).prop('large/steam_boiler', 142, 23, { dim: 0.1 }).prop('large/cauldron_crane', 90, 23, { dim: 0.1 }).prop('mop_bucket', 10, 23).prop('water_butt', 84, 23).prop('salt_sack', 150, 23)
@@ -182,7 +182,7 @@ const ROOM = {
     K.wall('copper_plate_patina', 0, 0, 39, 74, 0.8).band('sil_worm_coils', 1, 38, 73, { dim: 0.3 }).band('retort_racks', 1, 38, 73, { dim: 0.5 }).band('copper_wall', 1, 15, 48, { dim: 0.5 }).band('alembic_wall', 28, 38, 36, { dim: 0.5 });
     K.prop('bgobj/coil_jar', 8, 73, { dim: 0.15 }).prop('still_small', 6, 48).prop('demijohn', 34, 36).prop('water_butt', 34, 61).prop('pipe_elbow', 30, 28).prop('pipe_elbow', 8, 42);
     K.candles(73, 32); K.candles(48, 4); K.candles(23, 6);
-    K.foe('acidjelly', 24, 30).foe('bubbler', 8, 73);
+    K.foe('acidjelly', 24, 30).foe('bubbler', 25, 73);
   },
   // The Boiler Stair: brick ovens stepped up to the homunculi's door. A clay golem stands at the top of them.
   lab_2r(r, K) {
@@ -201,7 +201,7 @@ const ROOM = {
     A(K, 'copper_grating_drain', 'glass_lantern_roof'); K.air(1, 2, 78, 47).solid(1, 23, 30, 23).solid(46, 23, 78, 23).plat(31, 35, 23, 'glass_end_catwalk').plat(41, 45, 23, 'glass_end_catwalk');
     // the specimen tanks, stacked: the stair between the cracked floor below and the well in the catwalk
     [[60, 64, 45], [55, 59, 41], [50, 54, 37], [45, 49, 33], [40, 44, 29], [36, 39, 26]].forEach(([x0, x1, top]) => K.solid(x0, top, x1, 47));
-    K.wall('splash_tile_white', 0, 0, 79, 49, 0.5).band('specimen_cellar', 1, 78, 48, { dim: 0.45 }).band('croc_vault', 1, 78, 23, { dim: 0.5 });
+    K.wall('lead_wiped_seams', 0, 0, 79, 49, 0.78).band('specimen_cellar', 1, 78, 48, { dim: 0.45 }).band('croc_vault', 1, 78, 23, { dim: 0.5 });
     K.prop('large/homunculus_tank', 70, 48).prop('bgobj/specimen_tank', 14, 48, { dim: 0.15 }).prop('bgobj/specimen_tank', 26, 48, { dim: 0.15 }).prop('bgobj/dissecting_table', 16, 23, { dim: 0.25 }).prop('specimen_case', 52, 23).prop('extras/violet_stain', 32, 48);
     for (const x of [16, 62]) K.hang('extras/chandelier_flasks', x, 2);
     K.candles(48, 8, 74); K.candles(23, 8, 50, 74);
