@@ -6,10 +6,10 @@ import { buildStacks } from './stacks.js';
 import { buildLab } from './lab.js';
 import { buildBarbican, planBarbican } from './barbican.js';
 import { buildChainmarket, planChainmarket } from './chainmarket.js';
-import { buildCinder } from './cinder.js';
+import { buildCinder, planCinder } from './cinder.js';
 export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, barbican: buildBarbican, chainmarket: buildChainmarket, cinder: buildCinder };
 // an area's own changes to the plan the generator grew (door heights, hatch columns, extra ways): called once, after it
-export const PLANS = { barbican: planBarbican, chainmarket: planChainmarket };
+export const PLANS = { barbican: planBarbican, chainmarket: planChainmarket, cinder: planCinder };
 // The side rooms of a district laid out by hand, set down where its design wants them (src/phobos.js makes them in this
 // order, so their names do not move): [kind, map x, map y, the room it opens off, gate, prize].
 export const SIDES = {

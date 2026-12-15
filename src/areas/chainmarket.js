@@ -60,7 +60,7 @@ const ROOM = {
     night(K); K.par('par_stall_fringe', 0.45, 20, { dim: 0.42, ground: '#0c0d12' });
     K.wall('cm_crowstep_stone', 12, 0, 30, 24, 0.7).wall('cm_drafted_marked', 0, 0, 5, 24).wall('cm_drafted_marked', 156, 0, 159, 24);
     K.prop('bgobj/cm_moneychanger', 41, 23, { dim: 0.25, dy: 5 }).prop('bgobj/cm_pawnbroker', 56.5, 23, { dim: 0.25, dy: 7 }).prop('bgobj/cm_guildhall', 71, 23, { dim: 0.3 }).prop('bgobj/cm_weigh_house', 126, 23, { dim: 0.25 }).prop('bgobj/cm_arcade_shops', 151.5, 20, { dim: 0.2 })
-      .prop('sc_stall_cloth', 86, 21).prop('sc_stall_spice', 110.5, 21).prop('large/lg_well_fountain', 98, 21).prop('large/lg_weigh_crane', 135, 23, { dim: 0.1 })
+      .prop('sc_crate_stack', 88.5, 20, { dy: 16 }).prop('sc_crate_stack', 107.5, 20, { dy: 16 }).prop('sc_stall_cloth', 86, 21).prop('sc_stall_spice', 110.5, 21).prop('large/lg_well_fountain', 98, 21).prop('large/lg_weigh_crane', 135, 23, { dim: 0.1 })
       .prop('sc_lamp_standard', 49, 23).prop('sc_lamp_standard', 104.5, 23).prop('sc_notice_board', 63, 23).prop('sc_barrels_two', 81, 23).prop('sc_sack_heap', 118, 23).prop('sc_hitching_rail', 122, 23).prop('sc_hand_cart', 114.5, 23).prop('sc_guild_standard', 144, 20)
       .prop('extras/cart_ruts', 96, 23).prop('extras/spilled_grain', 78, 23).prop('extras/fruit_rinds', 91, 23).prop('extras/belltower_lamp', 31, 6);
     K.ent('sign', 80, 23, { text: 'THE CHAINMARKET SQUARE' }).ent('brazier', 51, 23).ent('brazier', 115, 23);
@@ -73,7 +73,7 @@ const ROOM = {
   chainmarket_3(r, K) {
     M(K, 'cm_weigh_sett_rail', 'cm_chain_eye_beams'); K.air(1, 2, 38, 22).solid(6, 20, 10, 22).solid(25, 11, 38, 12); trap(r, 30);
     // the great scale, out of true: the loaded pan low, the empty one high, the beam they hang from; bales to step up by
-    K.solid(12, 6, 23, 6).pole(17.4, 2, 6, CHAIN).pole(13.6, 7, 17, CHAIN).pole(21.6, 7, 14, CHAIN).plat(12, 15, 17, 'cmp_chain_bale_scale_pan').plat(20, 23, 14, 'cmp_chain_bale_scale_pan');
+    K.solid(12, 6, 23, 6).pole(17.4, 2, 6, CHAIN).pole(14.1, 7, 17, CHAIN).pole(21.1, 7, 14, CHAIN).plat(12, 16, 17, 'cmp_chain_bale_scale_pan').plat(19, 23, 14, 'cmp_chain_bale_scale_pan');
     back(K, 'cm_standard_rule_wall', 'par_s_scales');
     K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 3, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 34, 8).prop('sc_w_weights_rack', 4, 16);
     K.candles(23, 2, 22); K.candles(11, 37);
@@ -83,10 +83,10 @@ const ROOM = {
   // gate, the foot of the hoist well on its own deck, shut off behind a curfew grille that wants the Duke's pass.
   chainmarket_4(r, K) {
     M(K, 'cm_flags_studded', 'cm_cellar_vault_ribs'); K.air(1, 2, 38, 22).solid(1, 11, 14, 12).solid(12, 2, 12, 5); ladder(K, 4, 11); trap(r, 17);
-    K.pole(15.75, 11, 23, RAIL).pole(18.4, 11, 23, RAIL); for (const y of [20, 17, 14]) K.plat(16, 18, y, RUNG);
+    K.pole(14.75, 11, 23, RAIL).pole(16.4, 11, 23, RAIL); for (const y of [20, 17, 14]) K.plat(15, 16, y, RUNG);
     r.bars.push({ kind: 'phobos', look: 'gCurfew', needs: 'ph_curfew', text: 'A CURFEW GRILLE ACROSS THE HOIST DECK. IT WANTS THE CHAIN DUKE\'S PASS.', x0: 12, y0: 6, x1: 12, y1: 10 }); for (let y = 6; y <= 10; y++) r.bm[y * r.w + 12] = 1;
     back(K, 'cm_chain_eyes_stone', 'par_duke_gable');
-    K.prop('large/lg_duke_gate', 6, 23, { dim: 0.1 }).prop('sc_guild_standard', 14, 23).prop('sc_chain_rack', 24, 23).prop('extras/iron_cresset', 36, 23).prop('bgobj/cm_gibbet_lite', 30, 23, { dim: 0.2 }).prop('sc_w_guild_sign', 8, 8).prop('sc_w_plaque', 24, 16).hang('sc_c_chain_hook', 28, 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_birdcage', 34, 2);
+    K.prop('large/lg_duke_gate', 6, 23, { dim: 0.1 }).prop('sc_guild_standard', 14, 23).prop('sc_chain_rack', 24, 23).prop('extras/iron_cresset', 28, 23).prop('bgobj/cm_gibbet_lite', 34, 23, { dim: 0.2 }).prop('sc_w_guild_sign', 8, 8).prop('sc_w_plaque', 24, 16).hang('sc_c_chain_hook', 28, 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_birdcage', 34, 2);
     K.candles(23, 24, 37);
   },
   // The Roofs: the top of the bell tower's gable, open to the night, the crow-steps the way up to the Cinder Quarter's

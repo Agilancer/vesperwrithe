@@ -95,7 +95,7 @@ const ROOM = {
     K.prop('spear_bundle', 6, 23).prop('fire_buckets', 24, 23).prop('wall_torch', 8, 15).prop('wall_torch', 31, 15).prop('extras/sally_arch', 19.5, 23, { dim: 0.25 }).prop('arrow_slit_lit', 35, 14).prop('ring_chain', 24, 14).prop('extras/chalk_arrow', 23.5, 19);
     K.candles(21, 36);
     K.ent('sign', 9, 21, { text: 'THE ROOKERIES POSTERN. SEALED BY ORDER OF THE WARD UNTIL THE WINCH IS MANNED.' });
-    K.foe('redshield', 30, 21);
+    K.foe('redshield', 8, 21);
   },
   // The Inner Gate Passage: under the raised grid. The guard gallery over its west half (its door out onto the
   // gatehouse battlement, its ladder up to the guardroom), one flight down from it. A halberd holds the passage.
