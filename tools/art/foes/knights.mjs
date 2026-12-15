@@ -13,6 +13,7 @@ import { kind as greatknight } from './_greatknight.mjs';
 import { kind as lancer } from './_lancer.mjs';
 import { kind as flailknight } from './_flailknight.mjs';
 import { kind as arbalest } from './_arbalest.mjs';
+import { kind as bannerknight } from './_bannerknight.mjs';
 
 const O = FG.oath, GD = ENV.gold, LE = HERO.leather, WD = ENV.wood;
 const mt = (M, v) => M[clamp(Math.floor(clamp(v) * (M.length - 0.6)), 0, M.length - 1)];
@@ -128,15 +129,6 @@ const HELM = {
     return 0;
   },
 };
-// the circlet for the banner knight: a round close helm with a gilt crown band
-HELM.coronet = (M, P) => (x, y, S) => {
-  if (eye(x, y, 3.6, -6.2)) return O[4];
-  if (inPoly(x, y, [[-4, -11.6], [-3.6, -15], [-2.4, -12.6], [-0.6, -15.4], [0.8, -12.6], [2.6, -15], [3.6, -11.6]]) && y > -15.6) return GD[y < -13 ? 4 : 3];
-  if (inPoly(x, y, [[-4.4, -12], [-7.6, -15.6], [-8.6, -14], [-5.6, -10.6]])) return tone(P, 0.5 + (x + 6) * 0.06);
-  if (inE(x, y, 0.2, -6.4, 5.2, 6)) { if (y > -7 && y < -5.6 && x > 1.2) return VOID; if (y > -11.8 && y < -10.6) return GD[x > 0 ? 3 : 2]; return S(M, x, y, 0.2, -7, 5.2, 6, 0, true); }
-  return 0;
-};
-
 // ------------------------------------------------------------------------------------------------ shields
 // a buckler: a small round shield with a boss
 const buckler = (L, h, M) => { const c = add(h, [2, -1]); L.ellipse(c[0], c[1], 4.6, 5, (x, y, a, b) => (a * a + b * b > 0.62 ? M[a - b > 0 ? 4 : 2] : M[clamp(3 + Math.round(a - b), 1, 5)])); L.rect(R(c[0]) - 1, R(c[1]) - 1, 2, 2, M[5]); };
@@ -147,20 +139,6 @@ const S = FG.steel, BK = FG.black;
 const W = {
   estoc(F, h, u, n) { F.part((L) => sword(L, h, u, n, { len: 32, w: 2.4, guard: 5.5, grip: 4, R: BK.slice(1), guardR: FG.oath, tip: 7 })); },
   headaxe(F, h, u, n) { F.part((L) => { haft(L, h, u, 14, 30, 2.8, WD, { i: 3, cap: BK[3] }); axeHead(L, add(h, u, 29), u, n, { size: 1.55, beard: true, R: BK }); }); },
-  banner(F, h, u, n, p) {
-    F.part((L) => {
-      haft(L, h, u, 14, 40, 2.2, WD, { i: 4 }); const top = add(h, u, 40);
-      ribbon(L, [top, add(top, u, 5)], [3, 0.6], (s) => GD[s > 0 ? 4 : 3], { flat: true });
-      const ph = p.flag || 0, Wf = 17, Hf = 15, o = add(top, u, -3);
-      for (let fx = 0; fx <= Wf; fx += 0.5) for (let fy = 0; fy <= Hf; fy += 0.5) {
-        if (fy > Hf - 4 && Math.abs(fx - Wf * 0.5) < (fy - (Hf - 4)) * 1.6) continue;           // the swallowtail
-        const wv = Math.sin(fx * 0.42 - ph * 1.57) * 1.6 * (fx / Wf), q = [o[0] - fx, o[1] + fy + wv], sl = Math.cos(fx * 0.42 - ph * 1.57);
-        const bell = Math.abs(fx - 8) < 2.6 - Math.max(0, 6 - fy) * 0.25 && fy > 3.6 && fy < 9.4 || (Math.abs(fx - 8) < 3.4 && fy > 8.6 && fy < 9.8);
-        L.px(R(q[0]), R(q[1]), fy > Hf - 1.2 - (fy > Hf - 4 ? 3 : 0) && fx < 1 ? GD[3] : bell ? GD[sl > 0 ? 4 : 3] : FG.wine[clamp(2 + Math.round(sl * 1.2), 1, 4)]);
-      }
-      for (let fx = 0; fx <= Wf; fx += 1) { const q = [o[0] - fx, o[1] + Hf + Math.sin(fx * 0.42 - ph * 1.57) * 1.6 * (fx / Wf)]; if (Math.abs(fx - Wf * 0.5) > 6.4) L.px(R(q[0]), R(q[1]), GD[3]); }
-    });
-  },
   bellmaul(F, h, u, n) {
     F.part((L) => {
       haft(L, h, u, 6, 22, 2.4, WD, { i: 3 }); const c = add(h, u, 23), B2 = ENV.bronze;
@@ -182,7 +160,7 @@ const W = {
   },
   javelin(F, h, u, n) { F.part((L) => { haft(L, h, u, 10, 17, 1.6, WD, { i: 4 }); const t = add(h, u, 17); L.poly([add(t, n, 1.6), add(t, u, 6), add(t, n, -1.6), add(t, u, -1)], (x, y) => S[(x + y) % 3 ? 5 : 3]); }); },
 };
-const REACH = { taxe: 15, halberd: 38, greatsword: 38, estoc: 34, headaxe: 36, banner: 44, bellmaul: 26, shortsword: 14, warhammer: 34, javelin: 22 };
+const REACH = { taxe: 15, halberd: 38, greatsword: 38, estoc: 34, headaxe: 36, bellmaul: 26, shortsword: 14, warhammer: 34, javelin: 22 };
 
 // ------------------------------------------------------------------------------------------------ poses shared by the garrison
 const STAND = { hip: [0, 28], lean: 3, curl: 2, an: [14, 34], af: [-6, 30], fn: [4, 0, 0], ff: [-4, 0, 0], w: 120 };
@@ -317,25 +295,9 @@ def('executioner', { M: BK, helm: HELM.hood(FG.black), tabard: null, pauldron: '
   return { idle: idleOf(base, { d: 16 }), walk: wk, chop, wrench, hurt: hurt(base), death: collapse({ ...base, both: undefined, an: [50, 20], w: 96 }, { heap: { w: 92 } }) };
 });
 
-// ---- Banner Knight: a gilt circlet on his helm and the castle's bell on his banner; while it flies over the garrison,
-// every knight near him strikes harder. Raises it to rally them; jabs with its finial
-def('bannerknight', { M: S, L: FG.wine, tabard: 'full', device: true, helm: HELM.coronet(S, FG.plume), pauldron: 'round', wN: 'banner', wF: null }, (lk) => {
-  const base = { ...STAND, an: [10, 70], w: 184, lean: 2, flag: 0 };
-  const wk = walk({ ...base, lean: 4 }, { n: 8, stride: 16, lift: 4, bob: 1, dur: 7, fx: (ph) => ({ w: 184 - syc(ph) * 3, flag: ph * 4, sway: syc(ph) * 2 }) });
-  const idle = { loop: true, frames: [0, 1, 2, 3, 4, 5].map((i) => f(9, { ...base, hip: [0, 28 - (i % 3 === 1 ? 0.4 : 0)], flag: i * (4 / 6), sway: i % 2 ? 1 : 0 })) };
-  const rally = { loop: false, frames: [
-    f(8, { ...base, an: [90, 40], w: 176, flag: 1 }), f(6, { ...base, hip: [0, 29], lean: -6, curl: -4, an: [164, -10], w: 180, flag: 2, ht: -10 }),
-    ...[3, 4, 5, 6, 7, 8].map((i) => f(6, { ...base, hip: [0, 29], lean: -6, curl: -4, an: [166 + (i % 2) * 6, -8], w: 180 + (i % 2 ? 14 : -14), flag: i, ht: -12 }, i === 4 ? { ev: 'rally' } : {})),
-    f(10, { ...base, flag: 9 }),
-  ] };
-  const jab = { loop: false, frames: [
-    f(8, { ...base, an: [30, 80], w: 110, hip: [-2, 27], flag: 1 }), f(8, { ...base, an: [0, 100], w: 104, hip: [-4, 26], lean: -4, ff: [-7, 0, 16], flag: 2 }),
-    f(3, { ...base, hip: [3, 26], lean: 14, an: [80, 0], w: 94, fn: [10, 0, 0], ff: [-5, 0, 20], flag: 3 }, { adv: 3, hit: true, sm: 4 }),
-    f(10, { ...base, hip: [3, 26], lean: 14, an: [84, 0], w: 94, fn: [10, 0, 0], ff: [-5, 0, 20], flag: 4 }, { hit: true }),
-    f(10, { ...base, flag: 5 }),
-  ] };
-  return { idle, walk: wk, rally, jab, hurt: hurt(base), death: collapse({ ...base, an: [30, 30], w: 120 }, { heap: { w: 96 } }) };
-});
+// ---- the Banner Knight: a herald's wine tabard, a circlet helm, the standard taller than he is; rallies the line and
+// jabs with the spike; painted on the plate rig (tools/art/foes/_bannerknight.mjs)
+KINDS.bannerknight = bannerknight();
 
 // ---- Bell Warden: armour cast in bell-bronze, a helm like the castle's bell, a maul whose head is a little bell.
 // Strikes the floor with it and the toll goes out along the ground in rings
@@ -415,7 +377,7 @@ const quake = frames(6, (L, c, i) => { const h = [3, 7, 10, 8, 5, 2][i]; for (le
 const toll = frames(5, (L, c, i) => { const r = 6 + i * 7; for (let a = 0; a < 360; a += 2) { const rr = (a * Math.PI) / 180, x = c[0] + Math.cos(rr) * r, y = c[1] + Math.sin(rr) * r * 0.62; if (y > c[1] + 2) continue; if (i > 2 && hash(a >> 3, i) < (i - 2) * 0.3) continue; L.rect(R(x), R(y), 2, 1, i < 2 ? ENV.bronze[6] : ENV.bronze[5]); } }, 80, { oy: 60, outline: true });
 
 export function bake() {
-  const r = bakeFamily('kn', KINDS, new Atlas(1024), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
+  const r = bakeFamily('kn', KINDS, new Atlas(2048), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
   r.meta.kinds.shieldknight._polish = { lift: 0, glint: false, spread: false };   // his clusters are placed by hand: only the speck clean-up
   return r;
 }
