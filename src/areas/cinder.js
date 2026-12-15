@@ -55,7 +55,7 @@ const ROOM = {
       .prop('extras/ex_boot_prints_ash', 30, 23).prop('extras/ex_wheel_ruts_ash', 60, 23).prop('extras/ex_broken_brick_scatter', 72, 23).prop('sc_w_sign_bell', 92, 23).prop('extras/ex_timber_post', 56.5, 23, { dy: 0 }).prop('extras/ex_timber_post', 65, 23).prop('sc_w_cage_lamp', 68, 12).prop('extras/ex_charred_board_ends', 66, 17);
     K.ent('sign', 79, 23, { text: 'THE BURNT CHANDLERY' }).ent('brazier', 38, 23);
     K.ent('chest', 27, 11, { item: 'gold', id: r.id });
-    K.candles(14, 67);
+    K.candles(14, 67); K.candles(17, 42);
     K.foe('burnt', 62, 23).foe('ashrisen', 32, 23);
   },
   // The Slag Tip: under the Slag Ridge's trap, a hill of tipped slag filling the room, the ladder off its crest. The way
@@ -115,16 +115,16 @@ const ROOM = {
     C(K, 'ci_scorched_planks', 'ci_ceil_hoist_joists', 'ci_firebrick_lining'); K.air(1, 2, 38, 22).solid(1, 20, 9, 22).solid(30, 20, 38, 22);
     hung(K, 12, 17, 17, 'cip_chain_slag_pan'); hung(K, 22, 27, 16, 'cip_chain_slag_pan'); trap(r, 24, 'cip_chain_grating');
     back(K, 'ci_firebrick_lining', 'par_casting_shed');
-    K.prop('large/lg_casting_floor', 17, 23, { dim: 0.4 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 20, 9).prop('sc_x_cut_tub_ladle', 27, 23).hang('sc_c_hoist_block', 20, 2);
+    K.prop('large/lg_casting_floor', 17, 23, { dim: 0.55 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 20, 9).prop('sc_x_cut_tub_ladle', 27, 23).hang('sc_c_hoist_block', 20, 2);
     K.candles(20, 3, 37);
     K.foe('emberadept', 19, 23);
-    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(12, 23), P(28, 23), P(20, 23)], max: 3, every: 90 };
+    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(12, 23), P(17, 23), P(22, 23)], max: 3, every: 90 };
   },
   // The Smithy: two cold anvils on their stumps, and at the east end the forge on its raised hearth floor, three
   // steps up: the lane begins to climb. Two burnt walkers still at their work.
   cinder_9(r, K) {
     C(K, 'ci_coke_breeze', 'ci_ceil_charred_beams'); K.air(1, 2, 38, 22).solid(10, 22, 12, 22).solid(17, 21, 19, 22).up(23, 22, 3, 22).solid(26, 20, 38, 22);
-    hung(K, 20, 23, 18, 'cip_chain_hoist'); hung(K, 21, 24, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof');   // the smith's hoist, and by it the roof of his forge
+    hung(K, 20, 22, 18, 'cip_chain_hoist'); hung(K, 21, 23, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof');   // the smith's hoist, and by it the roof of his forge
     back(K, 'ci_soot_fans', 'par_bellows_houses');
     K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 14, 17).prop('sc_f_foot_bellows', 36, 20).hang('sc_c_tongs_hang', 16, 2).hang('sc_c_hang_lamp', 8, 2);
     K.candles(23, 3); K.candles(20, 37);
@@ -202,7 +202,7 @@ const ROOM = {
     back(K, 'ci_firebrick_lining', 'par_smelter_row');
     K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 3, 23).prop('sc_w_furnace_mouth', 34, 20).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36, 11);
     K.candles(23, 19); K.candles(20, 22); K.candles(11, 37);
-    K.foe('burnt', 17, 23);
+    K.foe('burnt', 19, 23);
   },
   // The Tenement Wayring: the top floor of the burnt tenement, the ring where its hearth stood, the trap down into the
   // shell.
@@ -217,8 +217,8 @@ const ROOM = {
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };
 const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 const DRESS = {
-  save: (K, r) => { lowVault(r, K, 9); back(C(K, 'ci_brick_on_edge', 'ci_ceil_brick_barrel'), 'ci_rubble_quoins', 'par_lane_leantos').prop('sc_f_standpipe', 8, 23).prop('sc_f_burnt_chair_table', 30, 23).hang('sc_c_hang_lamp', 12, 10); },
-  warp: (K, r) => { lowVault(r, K, 7); back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_slag_blocks', 'par_stack_stumps', 0.55).prop('sc_w_louvre_vent', 8, 15).prop('sc_f_tar_barrel', 34, 23); },
+  save: (K, r) => { lowVault(r, K, 9); back(C(K, 'ci_brick_on_edge', 'ci_ceil_brick_barrel'), 'ci_rubble_quoins', 'par_lane_leantos').prop('sc_f_standpipe', 6, 23).prop('sc_f_burnt_chair_table', 25, 23).hang('sc_c_hang_lamp', 22, 10); },
+  warp: (K, r) => { lowVault(r, K, 7); back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_slag_blocks', 'par_stack_stumps', 0.55).prop('sc_w_louvre_vent', 8, 15).prop('sc_f_tar_barrel', 25, 23); },
   relic: (K, r) => { lowVault(r, K, 8); steps(r, K); back(C(K, 'ci_brick_on_edge', 'ci_ceil_flue_ribs'), 'ci_firebrick_lining', 'par_kiln_stacks', 0.55).prop('extras/ex_cast_iron_column', 16, 23).prop('extras/ex_cast_iron_column', 31, 23).prop('sc_f_ash_sacks', 34, 23).prop('extras/ex_pennyless_mark', 3, 18); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, r.gate === 'slide' ? 13 : 10); back(C(K, 'ci_clinker_bed', 'ci_ceil_charred_beams', 'ci_charred_planks'), r.gate === 'spirit' ? 'ci_sheet_iron' : 'ci_halfbrick_slits', r.gate === 'high' ? 'par_hoist_chains' : 'par_rafter_ruins').prop('extras/ex_cobweb_corner', 3, r.gate === 'high' ? 6 : 15).prop(r.gate === 'slide' ? 'sc_f_coal_sacks' : 'sc_f_rubble_heap', 34, 23); },
   vest: (K, r) => (lowVault(r, K, 9), steps(r, K), back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_arch_springers', 'par_pennyless_arch', undefined, K.W, K.H)).prop('sc_f_lamp_post', 14, K.H - 2).prop('sc_f_lamp_post', K.W - 10, K.H - 2)

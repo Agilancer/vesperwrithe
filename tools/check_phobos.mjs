@@ -49,7 +49,7 @@ function check(r) {
   for (const a of ways) { if (a.in[1] < 0) { bad.push(a.l.dir + ' lands nowhere'); continue; } const S = reach(...a.in); for (const b of ways) if (b !== a && !(b.l.drop && b.l.dir === 'N') && !(b.l.apart && !a.l.apart) && !b.out(S)) bad.push(a.l.dir + a.l.i + ',' + a.l.j + ' -> ' + b.l.dir + b.l.i + ',' + b.l.j); }
   // what lies in the room (a relic, a vessel, a chest, a stone) must be reachable from its first way in
   if (ways.length && ways[0].in[1] >= 0) { const S = new Set(); for (const w of ways) if (w.in[1] >= 0 && (w === ways[0] || w.l.apart)) for (const k of reach(...w.in)) S.add(k);
-    for (const e of r.ents) if (['relic', 'vessel', 'chest', 'save', 'warp'].includes(e.type) && !(r.kind === 'secret')) { const x = Math.floor(e.x / TILE), y = Math.round(e.y / TILE); let ok = false; for (let dx = -2; dx <= 2; dx++) if (S.has(x + dx + ',' + y)) ok = true; if (!ok) bad.push(e.type + ' at ' + x + ',' + y + ' out of reach'); } }
+    for (const e of r.ents) if (['relic', 'vessel', 'chest', 'save', 'warp'].includes(e.type) && !(r.kind === 'secret') && !e.far) { const x = Math.floor(e.x / TILE), y = Math.round(e.y / TILE); let ok = false; for (let dx = -2; dx <= 2; dx++) if (S.has(x + dx + ',' + y)) ok = true; if (!ok) bad.push(e.type + ' at ' + x + ',' + y + ' out of reach'); } }
   return bad;
 }
 const rooms = DISTRICTS.flatMap((D) => AREA[D.id].rooms);

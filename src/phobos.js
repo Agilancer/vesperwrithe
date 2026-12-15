@@ -15,7 +15,7 @@
 import { Room, ROOMS, TILE, T } from './rooms.js';
 import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
-import { DESIGNED, PLANS, SIDES } from './areas/index.js';
+import { DESIGNED, PLANS, SIDES, HANDS } from './areas/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 
 export const LAND = 'City State of Phobos';
@@ -244,13 +244,15 @@ function layout() {
   for (const [a, b, g, stub, dir, ext] of PASSES) gatehouse(AREA[a], AREA[b], g, stub, dir, ext, 1, true);
   for (const D of DISTRICTS) {
     const A = AREA[D.id], R = rng(7000 + hashStr(D.id) % 997);
+    // a district whose whole plan is laid by hand (src/areas/) is not grown: it sets its own rooms down, its lord's too
+    if (HANDS[D.id]) { HANDS[D.id]({ A, room: (x, y, w, h, kind = 'room', o) => Object.assign(put(A, x, y, w, h, kind), o || {}), join }); A.cells = A.rooms.reduce((n, q) => n + q.cw * q.ch, 0); continue; }
     grow(A, R, D.shapes); stitch(A, R); if (D.id !== 'approach') lordRooms(A, R);
   }
   // loops, places to rest, warp stones, secrets and chests
   const SECRETS = ['slide', 'seal', 'fake', 'grate', 'spirit', 'dark', 'gaol', 'high', 'high', 'slide'];
   for (const D of DISTRICTS) {
     const A = AREA[D.id], R = rng(7200 + hashStr(D.id) % 997), ok = (x, y) => inBox(A, x, y), D0 = depths(A);
-    for (const r of [...A.rooms]) if (r.kind === 'room') for (const [cx, cy] of cellsOf(r)) for (const dir of 'EWNS') {
+    if (!HANDS[D.id]) for (const r of [...A.rooms]) if (r.kind === 'room') for (const [cx, cy] of cellsOf(r)) for (const dir of 'EWNS') {
       const t = ROOMS[occ.get(K(cx + DX[dir], cy + DY[dir]))]; if (!t || t === r || t.area !== A.id || t.kind !== 'room') continue;
       if (r.links.some((l) => l.to === t.id) || R() > 0.18) continue;
       const i = cx - r.mapX, j = cy - r.mapY, ti = cx + DX[dir] - t.mapX, tj = cy + DY[dir] - t.mapY;
@@ -338,7 +340,7 @@ function ways(r, wall) {
       r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? (t ? t.w : CW) * TILE - 24 : 24, ty: ty * TILE, bare });
     } else if (l.dir === 'N') {
       const x0 = l.i * CW + l.hx;
-      for (let y = 2, s = 0; y <= FL - 2; y += 3, s ^= 1) { if (y === 2) r.plat(x0 + 3, x0 + 7, y); else if (s) r.plat(x0 - 2, x0 + 2, y); else r.plat(x0 + 3, x0 + 7, y); }   // a scaffold of ledges up to it
+      if (!l.drop) for (let y = 2, s = 0; y <= FL - 2; y += 3, s ^= 1) { if (y === 2) r.plat(x0 + 3, x0 + 7, y); else if (s) r.plat(x0 - 2, x0 + 2, y); else r.plat(x0 + 3, x0 + 7, y); }   // a scaffold of ledges up to it
     } else { const x0 = l.i * CW + l.hx; for (let x = x0; x <= x0 + 5; x++) { r.set(x, H - 2, T.PLAT); r.set(x, H - 1, T.AIR); } }
   }
 }
