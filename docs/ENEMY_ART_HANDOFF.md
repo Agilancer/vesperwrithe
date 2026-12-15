@@ -366,10 +366,11 @@ What the reviews taught, beyond set 1:
   at the far end of the lash's last blow box (`B.flailknight.ev`).
 
 Reviews: three rounds. Round 1 both critics asked for revisions on all three; round 2 the art critic approved the
-Lancer and the Arbalest Knight, the animation critic the Flail Knight and the Arbalest Knight; round 3 confirmed the
-last fixes (below).
+Lancer and the Arbalest Knight, the animation critic the Flail Knight and the Arbalest Knight; in round 3 both
+approved all three.
 
-Known open items: the Lancer's helm is large for his frame; aim1 snaps its bolt to 18.4°, not the runtime's 22°; the
+Known open items: the Flail Knight's windup f0 keeps two or three short light ticks on the chest; on diagonal frames
+the Lancer's vamplate is told from his thigh plate only by its dark ring; the Lancer's helm is large for his frame; aim1 snaps its bolt to 18.4°, not the runtime's 22°; the
 span lever is faint at 1x; the Arbalest Knight's kneeling body box (runtime, 54 px) stands above his kneeling head.
 Live review was by frozen frames in real rooms and a short fight in the cloister, desktop and phone size.
 
