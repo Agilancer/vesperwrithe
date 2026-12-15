@@ -5,6 +5,65 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The world directive pass · 15 December 2026 (branch `claude/friendly-einstein-ntzuos`)
+
+The owner's new standing brief for level work is **`docs/WORLD_DIRECTIVE.md`** (one interconnected place, architecture as
+traversal, loops and short ways back, doors at height, measured movement, two concurrent critics, three rounds). It sits
+over `docs/LEVEL_DESIGN.md`. The owner's order was: a once-over of the areas already rebuilt by hand, then a full
+overhaul, in play order, of the rest; **stop at the first area without a revised Claude art library (the Bone Yards)**.
+Done this session, in play order: the Gallowswood (once-over), the Barbican, the Chainmarket, the Cinder Quarter, the
+Rookeries. **Not started: Barracks Ward (it has its library: it is next), then the Bone Yards wait for art.** The castle's
+hand-built areas (Cloister, Undercroft, Chapel, Long Library, Laboratory) have NOT had their directive once-over yet.
+
+What a later session needs to know:
+
+- **Tools.** `node tools/areamap.mjs <area | room,room> <dir> [scale]` writes every room's overview and `_map.png`, the
+  rooms stitched where they stand on the map (run it AFTER the last code change: a stale map misled both critics once).
+  The critics' shared brief is in `docs/WORLD_DIRECTIVE.md`; each is a `general-purpose` subagent given the map, every
+  overview, play shots and the links list, and answers `VERDICT` plus numbered items. Keep one pair per area and send
+  rounds 2 and 3 to the same agents.
+- **The plan can be changed by hand** (`src/areas/index.js`): `PLANS[area]({ relink, join })` runs once the city has grown
+  (`relink(a, b, { fa, fb, hx })`: a door's floor row on each side, a hatch's column; `join(a, ax, ay, b, bx, by, o)`: a
+  new way between touching rooms, `o.drop` a way only fallen through, `o.apartA/B` a way into a part of a room not joined
+  to the rest, `o.more` a second way between the same cells). `SIDES[area]` pins a designed district's save, warp and
+  secret rooms to cells. `HANDS[area]` lays a district's whole plan by hand instead of growing it (the Rookeries).
+  `tools/check_phobos.mjs` knows `drop`, `apart` and an entity marked `far` (a perch for a later ability).
+- **A real bug fixed: Phobos differed between node and the browser.** Its side rooms were placed through a sort with a
+  random comparator; the checker walked a city nobody played, and overviews showed doors on the wrong walls. It is the
+  seeded shuffle now (`shuffled` in `src/castle.js`): **the side rooms of the districts not yet designed moved** (old
+  saves standing in one fall back to the room's door). `src/arms.js` still has two such sorts (weapon specials): the
+  same class of bug, not touched.
+- **Key-gated short ways back** use the lords' own keys as `phobos` bars inside a room: the Chainmarket's hoist well
+  (arcade, two vaults, the Duke's gate) behind a curfew grille; the Cinder's strongroom into the coal loft behind a
+  cellar grille. Generated rooms entered by a door above their floor get a landing and stair (`steps` in cinder.js).
+- **Rules the critics enforced** (apply before review): no chimney of hatches in one column; every climb in 3-row steps;
+  he needs 4 clear rows to stand or walk (a slab's underside 5 rows over a floor); no hatch under a stair flight; no foe
+  within 8 tiles of a door, a hatch or a ladder foot; props that read as ground are dimmed to 0.4 or more; do not repeat
+  "one flight to a slab with a three-rung ladder" (it stands in barbican 5, 6, 9, b and chainmarket 6, 7: add no more);
+  neighbouring rooms' door rows should meet.
+
+Per area (verdicts and what is left):
+
+- **The Gallowswood** (one round, both REVISE, fixes applied, not re-reviewed: a once-over). A high road through the
+  crowns of the Barrows over the ford; climbs in threes; the Sallowrun's stones varied; rewards at the head of every
+  climb; the Heartfont in a dell and the Wayring on a knoll; an ambush at the last toll bar. Left: the mill at woods_5 is
+  still backdrop (ledges on its broken wall); woods_7 is one flat screen; the sett and the crypt are one flat box each;
+  Bellmourn's roofs could join into one run; woods_4 and woods_8 share a silhouette.
+- **The Barbican** (three rounds, both APPROVE). Left: `barbican_d` to `cinder_2` back way and `chainmarket_g` to the
+  gatehouse hatch (check the seals first); barbican_i's gaol shaft is seven staggered planks; the h to i hatch lets Mist
+  alone take both prizes (intended, confirm); the sally arch behind the postern pit is an arch on a wall; door rows that
+  do not meet their neighbour (6/3, 4/9, 4/g).
+- **The Chainmarket** (three rounds, both APPROVE). Left: g, i, j are thin; 8 and the hoist well are both timber tiers;
+  door rows that do not meet (2/6 upper, 3/barracks_1, 7/j): give the Barracks gatehouse a landing when it is built.
+- **The Cinder Quarter** (three rounds, both APPROVE). Left: the hub's two ways up arrive within 15 tiles of each other
+  in cinder_a (moving the hatch means rebuilding the chandlery stair); cinder_b is a flat floor with one block, cinder_a
+  one bank and one foe (hang a second level on the pithead frame and the flue hood); cinder_n's shelf floats nine rows
+  up unsupported (it is the generator's `high` secret); cinder_6's ridge could take an upper line over the sheds; three
+  lock-in scenarios on one spine (8, e, 6); cinder_4 is two screens of empty vault; cinder_g's furnace mouth sits inside
+  the bank; the yard's floor x1-20 is bare. **Keep true: nothing that reads as a way up under x18-23 in cinder_7** (the
+  slide secret drops in there), nor under any `drop` link.
+- **The Rookeries**: see the verdict lines below this list.
+
 ### Straker's overhaul · 15 December 2026 (branch `claude/nifty-thompson-6fesvn`)
 
 The hero was repainted, re-keyed and his controller tightened. Both of this task's critics approved (the animation critic

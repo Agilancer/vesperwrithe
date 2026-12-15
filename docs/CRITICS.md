@@ -1,5 +1,9 @@
 # The critics
 
+**For level and world work the two critics are now those of `docs/WORLD_DIRECTIVE.md`** (a Metroidvania world and level
+designer; a gameplay and environmental composition specialist; three rounds at most). The two below remain the critics for
+art, foes and everything else.
+
 When the owner says "the critics", "a critic pass" or "let the critics look at it", this is what is meant: two review-only
 reviewers, each run as its own subagent (`general-purpose`), who look at pictures of the work and answer with a verdict.
 Neither edits a file or runs the game. They were used for every area rebuilt by hand (see `docs/HANDOFF.md` §0.A).
