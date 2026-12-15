@@ -335,5 +335,48 @@ few frames. Live review was by frozen frames in real rooms (armoury, keep, clois
 node tools/check_enemy_art.mjs 16c29b6 axeknight halberdier greatknight
 ```
 
-The check covers 19 clips, 131 timeline entries and 494 unchanged frame keys. Next set: Lancer, Flail Knight,
-Arbalest Knight (first passes of `_lancer.mjs` and `_flailknight.mjs` exist on the working branch, unwired).
+The check covers 19 clips, 131 timeline entries and 494 unchanged frame keys.
+
+## The garrison on the plate rig · set 2 · Lancer, Flail Knight, Arbalest Knight · 15 December 2026
+
+`_lancer.mjs`, `_flailknight.mjs`, `_arbalest.mjs` (the `crossbowman` kind). Their old helms (frog, barbute, morion)
+and weapons (lance, flail, crossbow) are gone from `knights.mjs`. Review sheets for any foe kinds beside Straker come
+from `node tools/foe_sheets.mjs <out dir> <base revision> <kind> ...` (lineup old against new in both facings, two
+rooms, boxes and anchors, clips with root motion carried, and a group lineup), baked live from the painters.
+
+- Lancer: a tilting helm, a wine jupon, a lance with a vamplate lit on top and dark under. He couches it level to
+  run, skids, and dies prone along it with the butt jammed in the floor. The vamplate is its own layer with a dark
+  ring, cut about the shaft at each snapped angle, so it is the same cone on every frame.
+- Flail Knight: a T-visored helm, a spiked pauldron, a ball on a chain of constant length. The pauldron follows the
+  arm only while it hangs; raised, it stays upright on the shoulder (turned with the arm it laid its spikes across
+  the chest as noise). In death he is dragged down by the ball and folds over his knees; the ball lands last.
+- Arbalest Knight: a combed morion, a padded jack, a goat's-foot lever drawn in dark steel at an angle to the tiller
+  (parallel to it, the two read as one doubled stick). He kneels to aim level, low-high or high, and sits and slumps
+  in death, the morion tipping off his brow before it rings on the floor.
+
+What the reviews taught, beyond set 1:
+
+- A walk's planted foot swims when the ankle sits at fractional x: the foot is floored while the sheet (and the game)
+  carries the root rounded. Put planted ankles at `x0 - round(adv * i)` and lift the heel about the toe on heel-off
+  (`plant()` in `_arbalest.mjs`). `stepFoot` in `_plate.mjs` is left alone so other kinds keep their pixels.
+- Anything fixed to a weapon (a vamplate, a lever) has to be drawn at every angle the weapon takes, not only the
+  level and upright ones.
+- Loose things keep falling: a ball on a chain cannot rise again while the body collapses.
+- The flail's `slam` event point is up at the chain, outside `slam()`'s floor search; the runtime now raises the dust
+  at the far end of the lash's last blow box (`B.flailknight.ev`).
+
+Reviews: three rounds. Round 1 both critics asked for revisions on all three; round 2 the art critic approved the
+Lancer and the Arbalest Knight, the animation critic the Flail Knight and the Arbalest Knight; in round 3 both
+approved all three.
+
+Known open items: the Flail Knight's windup f0 keeps two or three short light ticks on the chest; on diagonal frames
+the Lancer's vamplate is told from his thigh plate only by its dark ring; the Lancer's helm is large for his frame; aim1 snaps its bolt to 18.4°, not the runtime's 22°; the
+span lever is faint at 1x; the Arbalest Knight's kneeling body box (runtime, 54 px) stands above his kneeling head.
+Live review was by frozen frames in real rooms and a short fight in the cloister, desktop and phone size.
+
+```sh
+node tools/check_enemy_art.mjs 7b68fef lancer flailknight crossbowman
+```
+
+The check covers 22 clips, 148 timeline entries and 485 unchanged frame keys. Next set: Hollow Champion, Executioner
+Knight, Banner Knight.
