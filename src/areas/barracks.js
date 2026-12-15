@@ -141,7 +141,7 @@ const ROOM = {
       .prop('extras/ex_timber_post', 2, 48, { dy: 0 }).prop('extras/ex_timber_post', 2, 43, { dy: 0 }).prop('extras/ex_timber_post', 21, 23).prop('extras/ex_gate_pier', 20, 48).prop('extras/ex_gate_pier', 20, 41).prop('extras/ex_gate_pier', 20, 34).prop('extras/ex_gate_pier', 20, 30);
     K.candles(48, 37); K.candles(23, 37);
     K.ent('chest', 34, 48, { item: 'gold', id: r.id });
-    K.foe('redbow', 20, 17);
+    K.foe('redbow', 12, 17);
   },
   // The Stables: the stalls, the hay loft over them up its loading ramp, the font's ladder off the loft, the General's
   // stair through a trap at the east end. The first halberd of the Iron Ward keeps the horses.
@@ -193,7 +193,7 @@ const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir ===
 const DRESS = {
   save: (K, r) => { lowVault(r, K, 9); plain(r, K); back(B(K, 'bk_bunk_boards', 'bk_ceil_joists'), r.id.endsWith('h') ? 'bk_mess_dado' : 'bk_officers_chipped', r.id.endsWith('h') ? 'par_cook_stack' : 'par_chapel_gable', 0.6).prop('sc_f_mess_bench', 8, 23).prop('sc_w_rush_bracket', 12, 17).hang('sc_c_oil_lamp', 14, 10); },
   warp: (K, r) => { lowVault(r, K, 8); back(B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_rubble_through'), 'bk_rubble_through', r.id.endsWith('g') ? 'par_guard_row' : 'par_lane_boards', 0.6).prop('sc_f_cresset', 13, 23).prop('sc_f_kitbag_pair', 24, 23); },
-  relic: (K, r) => { plain(r, K); back(B(K, 'bk_mess_planks', 'bk_ceil_vault', 'bk_officers_chipped'), 'bk_officers_chipped', 'par_officers_row', 0.6).prop('sc_f_flag_chest', 6, 23).prop('sc_w_banner_bracket', 12, 16).prop('sc_f_map_table', 33, 23).prop('sc_w_banner_bracket', 26, 16); },
+  relic: (K, r) => { plain(r, K); back(B(K, 'bk_mess_planks', 'bk_ceil_vault', 'bk_officers_chipped'), 'bk_officers_chipped', 'par_officers_row', 0.6).prop('sc_f_flag_chest', 6, 23).prop('sc_w_banner_bracket', 12, 16).prop('sc_f_map_table', 22, 23).prop('sc_w_banner_bracket', 26, 16); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, 11); back(B(K, 'bk_guard_slabs', 'bk_ceil_rafters', 'bk_rubble_through'), r.gate === 'fake' ? 'bk_guard_planks' : 'bk_shutter_wall', r.gate === 'high' ? 'par_sil_bell_tower' : 'par_dark_alley', 0.6).prop('extras/ex_cobweb_corner', 3, r.gate === 'high' ? 6 : 14).prop('sc_x_broken_crate', 34, 23); },
   vest: (K, r) => (lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'bk_gate_ruts', 'bk_ceil_gate', 'bk_gate_rusticated'), 'bk_gate_rusticated', 'par_curtain_gate', undefined, K.W, K.H).prop('sc_f_sentry_box', 22, K.H - 2).prop('sc_f_sentry_box', K.W - 12, K.H - 2)
     .prop('sc_w_banner_bracket', 30, 16).prop('sc_w_banner_bracket', K.W - 24, 16).prop('sc_f_cresset', 18, K.H - 2).prop('sc_w_timetable', K.W - 18, 17)),
