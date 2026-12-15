@@ -485,7 +485,7 @@ export function buildRoom(r) {
       r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE });
     } else if (l.dir === 'N') {
       const x0 = X(l.i, l.hx); air(x0, 0, x0 + 5, 1);
-      if (shaft) { /* the centre ledges stand under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) ladder(x0, 2, Y(l.j, FL));
+      if (shaft || l.drop) { /* the centre ledges stand under it; a way only fallen through has nothing under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) ladder(x0, 2, Y(l.j, FL));
     } else {
       const x0 = X(l.i, l.hx), y = H - 2; for (let x = x0; x <= x0 + 5; x++) { set(x, y, T.PLAT); set(x, y + 1, T.AIR); }   // a trap flush with the floor: walked over, dropped through
     }

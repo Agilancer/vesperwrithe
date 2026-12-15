@@ -33,7 +33,9 @@ export function planCinder({ relink, join }) {
   relink('cinder_5', 'cinder_g', { hx: 6 }); relink('cinder_g', 'cinder_f', { hx: 30 }); relink('cinder_f', 'cinder_e', { hx: 6 }); relink('cinder_e', 'cinder_d', { hx: 20 });
   relink('cinder_d', 'cinder_c', { hx: 6 }); relink('cinder_c', 'cinder_b', { hx: 6 });
   join('cinder_j', -33, -4, 'cinder_2', -33, -3, { hx: 30 });
-  join('cinder_c', -28, -9, 'cinder_i', -27, -9, { fa: 14 });
+  join('cinder_c', -28, -9, 'cinder_i', -27, -9, { fa: 14, fb: 14 }); relink('cinder_5', 'cinder_4', { fb: 17 });
+  // ways only ever fallen through: the casting pit's drain into the gatehouse under it, the spirit-barred loft into the font, the font into the wayring, the low vault into the quench trough
+  join('cinder_8', -30, -4, 'cinder_1', -30, -3, { hx: 24, drop: true }); join('cinder_m', -29, -10, 'cinder_l', -29, -9, { hx: 12, drop: true }); join('cinder_l', -29, -9, 'cinder_k', -29, -8, { hx: 30, drop: true }); join('cinder_o', -29, -5, 'cinder_7', -29, -4, { hx: 18, drop: true });
 }
 
 const ROOM = {
@@ -44,25 +46,27 @@ const ROOM = {
     K.skin('ci_clinker_signature', 'ci_ash_drift', 'ci_ceil_charred_beams', 2, 0.26).tone(0.72, IRON, true); r.outdoor = true;
     K.air(1, 0, 87, 22).air(88, 2, 110, 22).air(111, 0, 118, 22);
     K.up(82, 22, 15).solid(97, 8, 108, 9).solid(109, 2, 110, 18); head(K, 98, 100); lip(K, 97);
-    K.solid(20, 21, 27, 22).solid(44, 20, 52, 22).solid(41, 22, 43, 22).up(53, 19, 3).solid(56, 17, 65, 18).plat(66, 69, 14, RUNG).solid(70, 11, 78, 12); ladder(K, 70, 11);
+    K.solid(20, 21, 27, 22).solid(44, 20, 52, 22).solid(41, 22, 43, 22).up(53, 19, 3).solid(56, 17, 65, 18).plat(66, 69, 14, RUNG).solid(70, 11, 75, 12); ladder(K, 70, 11);
+    K.plat(40, 43, 17, RUNG).plat(39, 41, 14, 'cip_eave_board').plat(24, 38, 11, 'cip_brick_coping');   // off the ash mound, up the cold hearth's gable end onto its roof
     night(K); K.par('par_pennyless_roofs', 0.45, 20, { dim: 0.42, ground: '#0d0a10' });
     K.wall('ci_charred_planks', 88, 0, 110, 24, 0.7).wall('ci_clinker_signature', 0, 0, 5, 24).wall('ci_clinker_signature', 114, 0, 119, 24);
     K.prop('bgobj/ci_cold_hearth', 32, 23, { dim: 0.25 }).prop('bgobj/ci_gutted_tenement', 67, 23, { dim: 0.3 }).prop('large/lg_chandlery_door', 100, 23, { dim: 0.15 })
       .prop('sc_f_coal_cart', 23, 21).prop('large/lg_ash_yard', 48, 20, { dim: 0.1 }).prop('sc_f_rubble_heap', 75, 23).prop('sc_f_burnt_chair_table', 61, 17).prop('sc_f_ash_barrow', 36, 23).prop('sc_f_lamp_post', 80, 23).prop('sc_f_ash_sacks', 12, 23)
-      .prop('extras/ex_boot_prints_ash', 30, 23).prop('extras/ex_wheel_ruts_ash', 60, 23).prop('extras/ex_broken_brick_scatter', 72, 23).prop('sc_w_sign_bell', 92, 23).prop('extras/ex_timber_post', 56.5, 23, { dy: 0 }).prop('extras/ex_timber_post', 65, 23).prop('extras/ex_slag_pier', 77.5, 23).prop('extras/ex_charred_board_ends', 66, 17);
-    K.ent('sign', 84, 23, { text: 'THE BURNT CHANDLERY' }).ent('brazier', 38, 23);
-    K.ent('chest', 77, 11, { item: 'gold', id: r.id });
+      .prop('extras/ex_boot_prints_ash', 30, 23).prop('extras/ex_wheel_ruts_ash', 60, 23).prop('extras/ex_broken_brick_scatter', 72, 23).prop('sc_w_sign_bell', 92, 23).prop('extras/ex_timber_post', 56.5, 23, { dy: 0 }).prop('extras/ex_timber_post', 65, 23).prop('sc_w_cage_lamp', 68, 12).prop('extras/ex_charred_board_ends', 66, 17);
+    K.ent('sign', 79, 23, { text: 'THE BURNT CHANDLERY' }).ent('brazier', 38, 23);
+    K.ent('chest', 27, 11, { item: 'gold', id: r.id });
+    K.candles(14, 67);
     K.foe('burnt', 62, 23).foe('ashrisen', 32, 23);
   },
   // The Slag Tip: under the Slag Ridge's trap, a hill of tipped slag filling the room, the ladder off its crest. The way
   // to the Bone Yards east and the Chandler's door west. Quiet: a font on the crest.
   cinder_3(r, K) {
     C(K, 'ci_clinker_bed', 'ci_ceil_brick_barrel', 'ci_slag_blocks'); K.air(1, 2, 38, 22);
-    K.up(7, 22, 11, 22).solid(18, 12, 26, 22).down(27, 12, 11, 22); ladder(K, 17, 12);
+    K.solid(5, 20, 7, 22).solid(8, 17, 10, 22).solid(11, 14, 13, 22).solid(14, 11, 22, 22).down(23, 11, 12, 22); ladder(K, 17, 11);   // benched where the trucks tipped, a long slope where the slag ran
     back(K, 'ci_slag_blocks', 'par_flue_bridge');
-    K.prop('sc_f_standpipe', 4, 23).prop('sc_f_barrels_two', 36, 23).prop('sc_w_mark_plaque', 12, 8).prop('sc_w_cage_lamp', 30, 8).prop('sc_f_slag_heap', 24, 12).prop('extras/ex_slag_spatter', 11, 19, { dy: 0 });
+    K.prop('sc_f_standpipe', 3, 23).prop('sc_f_barrels_two', 36.5, 23).prop('sc_w_mark_plaque', 9, 8).prop('sc_w_cage_lamp', 30, 8).prop('extras/ex_slag_spatter', 28, 16);
     K.candles(23, 3, 37);
-    K.ent('save', 23.5, 12, { id: r.id });
+    K.ent('save', 15.5, 11, { id: r.id });
   },
   // The Stack Foot: the top of Stove Lane, under the Great Stack. The lane's floor stands six rows up here; an iron
   // landing on the west wall, one flight down from it, the furnace room's ladder over the landing. A roof-runner has
@@ -90,39 +94,42 @@ const ROOM = {
       .prop('sc_f_rail_truck', 88, 17).prop('sc_f_ore_barrow', 98, 17).prop('large/lg_rail_tip', 110, 23, { dim: 0.1 }).prop('sc_f_slag_heap', 120, 21).prop('sc_f_clinker_heap', 40, 23).prop('sc_f_lamp_post', 68, 23).prop('sc_f_lamp_post', 150, 23).prop('sc_f_hoist_post', 134, 23)
       .prop('extras/ex_clinker_scatter', 64, 23).prop('extras/ex_slag_spatter', 112, 23).prop('extras/ex_gantry_post', 84, 23, { layer: 'back' }).prop('extras/ex_gantry_post', 98, 23, { layer: 'back' });
     K.ent('sign', 12, 23, { text: 'THE SLAG RIDGE' }).ent('brazier', 42, 23).ent('brazier', 128, 23);
-    K.ent('chest', 102, 17, { item: 'gold', id: r.id });
+    K.ent('chest', 153, 23, { item: 'gold', id: r.id }).ent('sign', 100, 17, { text: 'THE CHANDLER\'S ROOF IS UNDER THIS RAIL. HE HEARS WHO WALKS IT.' });
     K.foe('pitchlobber', 53, 17).foe('burnt', 90, 23).foe('emberadept', 120, 21);
     r.scen = { type: 'ambush', title: 'THE PENNYLESS', text: 'EVERY SHED DOOR IS BARRED BEHIND THEM. CUT DOWN THE PENNYLESS.', waves: [[at('burnt', 40, 23), at('burnt', 110, 23)], [at('pitchlobber', 53, 17), at('snatcher', 66, 23), at('pitchlobber', 92, 17)], [at('emberadept', 100, 23, { elite: true }), at('burnt', 36, 23), at('roofrunner', 126, 23)]] };
   },
   // The Quench House: the lane comes in on the troughs' kerb, drops into the long trough the hot iron went into, and
   // climbs out of it up the wet steps to the stack. The burnt lie in the trough.
   cinder_7(r, K) {
-    C(K, 'ci_brick_on_edge', 'ci_ceil_iron_purlins', 'ci_quench_wet'); K.air(1, 2, 38, 22).solid(1, 20, 11, 22).up(23, 22, 6, 22).solid(29, 17, 38, 22).solid(15, 2, 17, 11);
+    C(K, 'ci_brick_on_edge', 'ci_ceil_iron_purlins', 'ci_quench_wet'); K.air(1, 2, 38, 22).solid(1, 20, 11, 22).up(23, 22, 6, 22).solid(29, 17, 38, 22).plat(10, 25, 14, 'cip_rib_walkway').pole(10.2, 2, 14, RAIL).pole(25.3, 2, 14, RAIL);   // the pipe walk over the troughs: seen from the west door, reached from the east bank
     back(K, 'ci_quench_wet', 'par_tank_pipes');
-    K.prop('large/lg_trough_set', 17, 23, { dim: 0.1 }).prop('sc_f_quench_tub', 34, 17).prop('sc_f_hand_pump', 8, 20).prop('sc_x_bucket_tongs', 21, 23).prop('sc_w_drain_spout', 12, 14).hang('sc_c_tongs_hang', 24, 2).hang('sc_c_ladle_rail', 8, 2).prop('extras/ex_quench_puddle', 19, 23);
+    K.prop('large/lg_trough_set', 17, 23, { dim: 0.4 }).prop('sc_f_quench_tub', 34, 17).prop('sc_f_hand_pump', 8, 20).prop('sc_x_bucket_tongs', 21, 23).prop('sc_w_drain_spout', 12, 14).hang('sc_c_tongs_hang', 24, 2).hang('sc_c_ladle_rail', 8, 2).prop('extras/ex_quench_puddle', 19, 23);
     K.candles(20, 3); K.candles(17, 36);
-    K.foe('burnt', 14, 23).foe('burnt', 20, 23);
+    K.ent('chest', 12, 14, { item: 'gold', id: r.id });
+    K.foe('burnt', 14, 23).foe('burnt', 21, 23);
   },
   // The Casting Floor: the pit of moulds between the two banks of the lane, the slag pans hung over it on their
   // chains, the furnace cold behind. Through the pit or over the pans; the first time across, the Fire Adept in the
   // pit lights the furnace again.
   cinder_8(r, K) {
     C(K, 'ci_scorched_planks', 'ci_ceil_hoist_joists', 'ci_firebrick_lining'); K.air(1, 2, 38, 22).solid(1, 20, 9, 22).solid(30, 20, 38, 22);
-    hung(K, 12, 17, 17, 'cip_chain_slag_pan'); hung(K, 22, 27, 17, 'cip_chain_slag_pan');
+    hung(K, 12, 17, 17, 'cip_chain_slag_pan'); hung(K, 22, 27, 16, 'cip_chain_slag_pan'); trap(r, 24, 'cip_chain_grating');
     back(K, 'ci_firebrick_lining', 'par_casting_shed');
-    K.prop('large/lg_casting_floor', 20, 23, { dim: 0.1 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 20, 14).prop('sc_x_cut_tub_ladle', 27, 23).hang('sc_c_hoist_block', 20, 2);
+    K.prop('large/lg_casting_floor', 17, 23, { dim: 0.4 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 20, 9).prop('sc_x_cut_tub_ladle', 27, 23).hang('sc_c_hoist_block', 20, 2);
     K.candles(20, 3, 37);
-    K.foe('emberadept', 20, 23);
-    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(5, 20), P(34, 20), P(20, 23)], max: 3, every: 90 };
+    K.foe('emberadept', 19, 23);
+    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(12, 23), P(28, 23), P(20, 23)], max: 3, every: 90 };
   },
   // The Smithy: two cold anvils on their stumps, and at the east end the forge on its raised hearth floor, three
   // steps up: the lane begins to climb. Two burnt walkers still at their work.
   cinder_9(r, K) {
     C(K, 'ci_coke_breeze', 'ci_ceil_charred_beams'); K.air(1, 2, 38, 22).solid(10, 22, 12, 22).solid(17, 21, 19, 22).up(23, 22, 3, 22).solid(26, 20, 38, 22);
+    hung(K, 20, 23, 18, 'cip_chain_hoist'); hung(K, 21, 24, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof');   // the smith's hoist, and by it the roof of his forge
     back(K, 'ci_soot_fans', 'par_bellows_houses');
-    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_grindstone', 21, 23).prop('sc_f_vice_bench', 5, 23).prop('sc_w_wall_bellows', 14, 17).prop('sc_f_foot_bellows', 36, 20).hang('sc_c_tongs_hang', 16, 2).hang('sc_c_hang_lamp', 8, 2);
+    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 14, 17).prop('sc_f_foot_bellows', 36, 20).hang('sc_c_tongs_hang', 16, 2).hang('sc_c_hang_lamp', 8, 2);
     K.candles(23, 3); K.candles(20, 37);
-    K.foe('burnt', 15, 23).foe('burnt', 29, 20);
+    K.ent('chest', 32, 12, { item: 'gold', id: r.id });
+    K.foe('burnt', 14, 23).foe('burnt', 30, 20);
   },
   // The Pithead: the west end of Stove Lane, the coal chute down to the ash yard. The first pitch-thrower, alone, behind
   // his coal.
@@ -156,45 +163,46 @@ const ROOM = {
   // upper from the east; round their ends is the way up. A wayring west, a bricked door east.
   cinder_d(r, K) {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs', 'ci_ribbed_plate'); K.air(1, 2, 38, 22);
-    K.solid(1, 17, 26, 18).solid(13, 11, 38, 12).solid(28, 20, 33, 22).solid(1, 14, 9, 16); ladder(K, 6, 11); trap(r, 20);
+    K.solid(1, 17, 26, 18).solid(13, 11, 38, 12).solid(28, 20, 33, 22).solid(1, 14, 9, 16); ladder(K, 6, 14); trap(r, 20);
     back(K, 'ci_sheet_iron', 'par_hoist_chains');
     K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 36, 23).prop('sc_x_slag_blocks', 31, 20).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
     K.candles(23, 4, 12); K.candles(11, 36);
     K.ent('chest', 36, 11, { item: 'gold', id: r.id });
+    K.foe('burnt', 28, 11);
   },
   // The Gutted Floors: a tenement the stack was built through, two burnt floors with holes in them and the rubble under
   // the holes. A ward burns on the last of the chandler's candles.
   cinder_e(r, K) {
     C(K, 'ci_scorched_planks', 'ci_ceil_charred_beams', 'ci_charred_planks'); K.air(1, 2, 38, 22);
-    K.solid(1, 16, 27, 17).solid(34, 16, 38, 17).solid(29, 20, 36, 22).solid(11, 9, 38, 10).solid(1, 9, 4, 10).solid(6, 13, 9, 15); head(K, 21, 23); lip(K, 21); trap(r, 6);
+    K.solid(1, 17, 27, 18).solid(34, 17, 38, 18).solid(29, 20, 33, 22).solid(11, 11, 38, 12).solid(1, 11, 4, 12).solid(6, 14, 9, 16); ladder(K, 20, 11); trap(r, 6);
     back(K, 'ci_spalled_render', 'par_gutted_tenement');
-    K.prop('sc_f_rubble_heap', 32, 20).prop('sc_f_burnt_chair_table', 22, 16).prop('sc_x_brick_pile', 8, 13).prop('sc_f_barrel', 36, 16).prop('sc_w_window_bricked', 30, 9).hang('sc_c_rafter_end', 8, 2).hang('sc_c_soot_web', 34, 2);
-    K.candles(23, 14, 24); K.candles(16, 3, 20); K.candles(9, 14, 36);
-    K.ent('chest', 36, 9, { item: 'gold', id: r.id });
-    K.foe('burnt', 16, 16).foe('pitchlobber', 30, 9);
-    r.scen = { type: 'snuff', title: 'THE CHANDLER\'S CANDLES', text: 'A WARD BURNS ON THE LAST OF HIS CANDLES. PUT OUT EVERY ONE.', pool: ['burnt', 'snatcher'], points: [P(18, 23), P(24, 16), P(32, 9)], max: 3, every: 110 };
+    K.prop('sc_f_rubble_heap', 31, 20).prop('sc_f_burnt_chair_table', 22, 17).prop('sc_x_brick_pile', 8, 14).prop('sc_f_barrel', 36, 17).prop('sc_w_window_bricked', 30, 9).hang('sc_c_rafter_end', 8, 2).hang('sc_c_soot_web', 34, 2);
+    K.candles(23, 14, 24); K.candles(17, 3, 20); K.candles(11, 14, 30);
+    K.ent('chest', 37, 11, { item: 'gold', id: r.id });
+    K.foe('burnt', 16, 17).foe('pitchlobber', 34, 11);
+    r.scen = { type: 'snuff', title: 'THE CHANDLER\'S CANDLES', text: 'A WARD BURNS ON THE LAST OF HIS CANDLES. PUT OUT EVERY ONE.', pool: ['burnt', 'snatcher'], points: [P(18, 23), P(24, 17), P(30, 11)], max: 3, every: 110 };
   },
-  // The Skip Shaft: the stack's hoist, its chain ladder up the west side of the shaft, the skip hung off it with what
-  // was left in it. A knife-thrower on the ore truck in the middle of the floor.
+  // The Skip Shaft: the stack's hoist is the way up: off the ore truck onto the skip, a slag pan, a quench tray, and the
+  // last rungs of the chain ladder. A knife-thrower on the ore truck in the middle of the floor.
   cinder_f(r, K) {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_hoist_joists', 'ci_ribbed_plate'); K.air(1, 2, 38, 22).solid(17, 20, 23, 22); trap(r, 30);
-    K.pole(6.75, 2, 23, CHAIN).pole(10, 2, 23, CHAIN); for (let y = 20; y >= 5; y -= 3) K.plat(7, 9, y, 'cip_chain_ladder'); lip(K, 7);
-    hung(K, 12, 16, 14, 'cip_chain_skip');
+    K.pole(6.75, 2, 9, CHAIN).pole(10, 2, 9, CHAIN); for (const y of [8, 5]) K.plat(7, 9, y, 'cip_chain_ladder'); lip(K, 7);
+    hung(K, 12, 16, 17, 'cip_chain_skip'); hung(K, 19, 23, 14, 'cip_chain_slag_pan'); hung(K, 12, 16, 11, 'cip_chain_quench_tray');   // off the ore truck: the skip, a pan, a tray, the last rungs of the chain ladder
     back(K, 'ci_ribbed_plate', 'par_derrick_skip');
     K.prop('sc_f_rail_truck', 20, 20).prop('sc_f_ore_barrow', 27, 23).prop('sc_w_ring_chain', 34, 16).hang('sc_c_hoist_block', 28, 2);
     K.candles(23, 3, 37);
-    K.ent('chest', 14, 14, { item: 'arms', id: r.id });
+    K.ent('chest', 22, 14, { item: 'arms', id: r.id });
     K.foe('knifeman', 20, 20);
   },
   // The Furnace Room: the foot of the Great Stack, its furnace banked against the east wall in four steps of firebrick,
   // the skip shaft's ladder off the top of the bank.
   cinder_g(r, K) {
     C(K, 'ci_brick_on_edge', 'ci_ceil_brick_barrel', 'ci_firebrick_lining'); K.air(1, 2, 38, 22);
-    [[26, 20], [29, 17], [32, 14], [35, 11]].forEach(([x, top]) => K.solid(x, top, 38, 22)); ladder(K, 30, 11); trap(r, 6);
+    [[21, 20], [24, 17], [27, 14], [30, 11]].forEach(([x, top]) => K.solid(x, top, 38, 22)); ladder(K, 30, 11); trap(r, 6);
     back(K, 'ci_firebrick_lining', 'par_smelter_row');
-    K.prop('large/lg_smelter_furnace', 17, 23, { dim: 0.15 }).prop('sc_f_tuyere_stand', 24, 23).prop('sc_f_clay_bin', 3, 23).prop('sc_w_furnace_mouth', 31, 17).hang('sc_c_ladle_rail', 14, 2);
-    K.candles(23, 12, 22);
-    K.foe('burnt', 20, 23);
+    K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 3, 23).prop('sc_w_furnace_mouth', 34, 20).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36, 11);
+    K.candles(23, 19); K.candles(20, 22); K.candles(11, 37);
+    K.foe('burnt', 17, 23);
   },
   // The Tenement Wayring: the top floor of the burnt tenement, the ring where its hearth stood, the trap down into the
   // shell.
@@ -205,14 +213,16 @@ const ROOM = {
     K.ent('warp', 10.5, 22, { id: r.id });
   },
 };
+// a generated room entered by a door above its floor: a landing under the door and a brick stair down from it
+const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };
 const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 const DRESS = {
   save: (K, r) => { lowVault(r, K, 9); back(C(K, 'ci_brick_on_edge', 'ci_ceil_brick_barrel'), 'ci_rubble_quoins', 'par_lane_leantos').prop('sc_f_standpipe', 8, 23).prop('sc_f_burnt_chair_table', 30, 23).hang('sc_c_hang_lamp', 12, 10); },
-  warp: (K, r) => { lowVault(r, K, 7); back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_slag_blocks', 'par_stack_stumps').prop('sc_w_louvre_vent', 8, 15).prop('sc_f_tar_barrel', 34, 23); },
-  relic: (K, r) => { lowVault(r, K, 8); back(C(K, 'ci_brick_on_edge', 'ci_ceil_flue_ribs'), 'ci_firebrick_lining', 'par_kiln_stacks').prop('extras/ex_cast_iron_column', 8, 23).prop('extras/ex_cast_iron_column', 31, 23).prop('sc_f_ash_sacks', 4, 23).prop('extras/ex_pennyless_mark', 3, 18); },
+  warp: (K, r) => { lowVault(r, K, 7); back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_slag_blocks', 'par_stack_stumps', 0.55).prop('sc_w_louvre_vent', 8, 15).prop('sc_f_tar_barrel', 34, 23); },
+  relic: (K, r) => { lowVault(r, K, 8); steps(r, K); back(C(K, 'ci_brick_on_edge', 'ci_ceil_flue_ribs'), 'ci_firebrick_lining', 'par_kiln_stacks', 0.55).prop('extras/ex_cast_iron_column', 16, 23).prop('extras/ex_cast_iron_column', 31, 23).prop('sc_f_ash_sacks', 34, 23).prop('extras/ex_pennyless_mark', 3, 18); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, r.gate === 'slide' ? 13 : 10); back(C(K, 'ci_clinker_bed', 'ci_ceil_charred_beams', 'ci_charred_planks'), r.gate === 'spirit' ? 'ci_sheet_iron' : 'ci_halfbrick_slits', r.gate === 'high' ? 'par_hoist_chains' : 'par_rafter_ruins').prop('extras/ex_cobweb_corner', 3, r.gate === 'high' ? 6 : 15).prop(r.gate === 'slide' ? 'sc_f_coal_sacks' : 'sc_f_rubble_heap', 34, 23); },
-  vest: (K, r) => (lowVault(r, K, 9), back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_arch_springers', 'par_pennyless_arch', undefined, K.W, K.H)).prop('sc_f_lamp_post', 10, K.H - 2).prop('sc_f_lamp_post', K.W - 10, K.H - 2)
-    .prop('sc_w_mark_plaque', 20, 12).prop('sc_w_ring_chain', K.W - 20, 12).prop('sc_f_tar_barrel', 16, K.H - 2).hang('sc_c_hang_lamp', 26, 10).hang('sc_c_chain_hook', K.W - 26, 10),
+  vest: (K, r) => (lowVault(r, K, 9), steps(r, K), back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_arch_springers', 'par_pennyless_arch', undefined, K.W, K.H)).prop('sc_f_lamp_post', 14, K.H - 2).prop('sc_f_lamp_post', K.W - 10, K.H - 2)
+    .prop('sc_w_mark_plaque', 20, 12).prop('sc_w_ring_chain', K.W - 20, 12).prop('sc_f_tar_barrel', 18, K.H - 2).hang('sc_c_hang_lamp', 26, 10).hang('sc_c_chain_hook', K.W - 26, 10),
   boss: (K) => back(C(K, 'ci_scorched_planks', 'ci_ceil_charred_beams').platKind('cip_charred_beam'), 'ci_charred_planks', 'par_chandlery_gable', 0.7, K.W, K.H)
     .prop('extras/ex_timber_post', 5, K.H - 2).prop('extras/ex_timber_post', K.W - 5, K.H - 2).hang('sc_c_rafter_end', 20, 2).hang('sc_c_rafter_end', K.W - 20, 2),
 };
