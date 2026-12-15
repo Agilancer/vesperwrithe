@@ -41,7 +41,8 @@ const G = (rows, extra = {}, far = 0) => grid(rows, { ...steelMap(far), ...extra
 // 0 down, 90 forward, 180 up) or anT [x, h] a hand target, w the sword's angle, sd [x, h] the shield's centre and st its
 // lean (deg, + top forward), fn / ff near and far foot [x, ankle h, pitch], ht the helm's nod, sway (cloth), ml (the
 // mantling's lag), scab (the scabbard's swing).
-const B = { T: 18, UA: 9, FA: 8.4, TH: 13.6, SH: 13.4, ANK: 3 };
+// a man's frame measured off the hero's (tools/art/hero.mjs: torso 17, thigh 15, shin 14.5, ankle 3); the plate adds bulk, not length
+const B = { T: 17, UA: 8.6, FA: 7.8, TH: 15, SH: 14.5, ANK: 3 };
 export function solve(p) {
   const hip = [Math.round(p.hip[0]), -Math.round(p.hip[1])], u1 = dir(180 - p.lean), u2 = dir(180 - p.lean - (p.curl || 0)), f1 = perp(u1), f2 = perp(u2), tw = p.tw || 0;
   const mdl = add(hip, u1, B.T / 2), neck = add(mdl, u2, B.T / 2);
@@ -113,7 +114,7 @@ function drawLeg(L, T, g, lg, far) {
 // sabatons: lames over the instep, a pointed toe. Drawn with the ankle at `at`
 const SAB = {
   flat: { at: [2, 1], g: ['.343......', '.24451....', '.2345155..', '0011111223'] },
-  tip: { at: [2, 1], g: ['.343...', '.24451.', '..23455', '...0123'] },
+  tip: { at: [2, 1], g: ['.343.....', '.24451...', '.2345155.', '.01123455', '...011234', '......012'] },
   heel: { at: [2, 1], g: ['.343..45', '.244515.', '.23445..', '.0012...'] },
 };
 const SABATON = Object.fromEntries(Object.entries(SAB).map(([k, v]) => [k, [0, 1].map((far) => ({ im: G(v.g, {}, far), at: v.at }))]));
@@ -130,7 +131,7 @@ export function drawTorso(L, T, g, p) {
     // lower frame (hip -> waist), upper frame (waist -> neck): the curl bends the chest over
     const d0 = sub(q, g.hip); let u = dot2(d0, g.u1), v = dot2(d0, g.f1);
     if (u > B.T / 2) { const d1 = sub(q, g.mdl); u = B.T / 2 + (d1[0] * g.u2[0] + d1[1] * g.u2[1]); v = d1[0] * g.f2[0] + d1[1] * g.f2[1]; }
-    if (u < -0.6 || u > B.T + 0.4) return 0;
+    if (u < -0.6 || u > B.T + 0.4) return 0; u *= 18 / B.T;   // the plates are laid out on an 18-step spine
     const bk = back(u), fr = front(u); if (v < bk || v > fr) return 0;
     const s = (v - (bk + fr) / 2) / ((fr - bk) / 2);   // -1 back .. 1 front
     const df = fr - v, db = v - bk;
@@ -216,23 +217,21 @@ function handImg(shape, u, far) {
 // the gilt cross down it and along the brow, the sight slit with the oath-light in it, breaths below.
 // 0-6 steel, g G gilt (shadow, lit), e E the oath-light (glow, core), k the dark of the slit. `at` = the top of the neck.
 const HELMS = {
-  level: { at: [6, 15], g: [
-    '.....12344....',
-    '...1123455543.',
-    '..112234556654',
-    '.1112234556654',
-    '.1112234556G54',
-    '.1112234556G55',
-    '.ggggggGGGGGG5',
-    '.11123kkEEkGkk',
-    '.1112234eekG54',
-    '.1112234455G54',
-    '.111223kk55G54',
-    '.1112234455G54',
-    '.111223kk55G54',
-    '.1112234455G54',
-    '01112233445G55',
-    '.0011112233334'] },
+  level: { at: [5, 13], g: [
+    '....12344....',
+    '..1123455543.',
+    '..12234556654',
+    '.112234556G54',
+    '.112234556G55',
+    '.gggggGGGGGG5',
+    '.1123kkEEkGkk',
+    '.112234eekG54',
+    '.11223kk55G54',
+    '.112234455G54',
+    '.11223kk55G54',
+    '.112234455G54',
+    '0112233445G55',
+    '.011112233334'] },
 };
 // the helm nodding and thrown back: the same rows, each slid along so the crown leads (no pixel is resampled)
 // mt: where the mantling hangs from (the back of the crown)
@@ -302,7 +301,7 @@ const RATIOS = [[1, 0], [4, 1], [3, 1], [2, 1], [3, 2], [1, 1], [2, 3], [1, 2], 
 const ANG = []; for (let q = 0; q < 4; q++) for (const [x, y] of RATIOS) { const v = [[x, y], [-y, x], [-x, -y], [y, -x]][q], l = Math.hypot(v[0], v[1]); ANG.push([v[0] / l, v[1] / l]); }
 const snapU = (u) => { let b = ANG[0], bd = -2; for (const a of ANG) { const d = a[0] * u[0] + a[1] * u[1]; if (d > bd) { bd = d; b = a; } } return b; };
 function drawSword(L, h, w, o = {}) {
-  const u = snapU(dir(w)), n = perp(u), lit = dot2(n, L2) >= 0 ? 1 : -1, bl = o.len ?? 19;
+  const u = snapU(dir(w)), n = perp(u), lit = dot2(n, L2) >= 0 ? 1 : -1, bl = o.len ?? 24;
   // grip and pommel behind the fist
   for (let t = -4; t <= 1.5; t += 0.5) { const q = add(h, u, t); px(L, q[0], q[1], LE[t > -1 ? 3 : 2]); }
   const pm = add(h, u, -4.6); L.rect(Math.floor(pm[0]) - 1, Math.floor(pm[1]) - 1, 2, 2, GD[2]); px(L, pm[0], pm[1] - 1, GD[4]);
@@ -385,7 +384,7 @@ const HELMC = new Map();
 const helmImg = (k, eye = 0) => { const key = k + eye; if (!HELMC.has(key)) HELMC.set(key, G(HELMS[k].g, { ...HELM_EXTRA, ...EYES[eye] })); return HELMC.get(key); };
 export function figure(p, o = {}) {
   const F = new Frame(220, 170, 100, 140), g = solve(p), T = (q) => F.P(q), skip = o.skip || '';
-  const hq = add(add(g.neck, g.u2, 1.4), [p.hx || 0, -(p.hy || 0)]), hdeg = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0));
+  const hq = add(add(g.neck, g.u2, 0.6), [p.hx || 0, -(p.hy || 0)]), hdeg = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0));
   const hk = p.helm || helmFor(hdeg), H = HELMS[hk], him = helmImg(hk, p.eye || 0), head = !p.helmOff;
   const hpx = T(hq), hx = Math.round(hpx[0] - H.at[0]), hy = Math.round(hpx[1] - H.at[1]);
   const SH = SHIELDS[p.st || 'up'];
@@ -420,7 +419,7 @@ export function figure(p, o = {}) {
   return F;
 }
 // where the sword's point is in a pose
-export const tipOf = (p) => { const g = solve(p); return add(g.armN.hand, snapU(dir(p.w)), 21.5); };
+export const tipOf = (p) => { const g = solve(p); return add(g.armN.hand, snapU(dir(p.w)), 26.6); };
 
 // ------------------------------------------------------------------------------------------------ secondary motion
 // The mantling and the scabbard hang on springs driven by how the head and the hip actually move, tick by tick, through
@@ -448,11 +447,11 @@ function secondary(frames, loop) {
 // the poses are new. He is a wall that walks: low, the shield square and the point over its rim, every step planted.
 // Root motion is taken as a frame is left, so a foot that stays planted through an advance is drawn that much further
 // back in the frames after it. Hip and shield sit on whole pixels, so what only rides along is never redrawn.
-export const GUARD = { hip: [0, 27], lean: 6, curl: 2, an: [-14, 104], w: 153, sd: [14, 33], fn: [5, 0, 0], ff: [-5, 0, 0] };
+export const GUARD = { hip: [0, 29], lean: 6, curl: 2, an: [-18, 106], w: 153, sd: [14, 33], fn: [5, 0, 0], ff: [-5, 0, 0] };
 const P = (o) => ({ ...GUARD, ...o });
 const mix = (a, b, t) => blend(a, b, t);
 // the sword cocked back over the shoulder, clear of the shield: the fist by the shield's top corner, the blade behind
-const COCK = { an: [40, 110], w: 250, wBack: 1 };
+const COCK = { an: [40, 110], w: 230, wBack: 1 };
 // a crescent from the point's angle in pose a to its angle in pose b, about b's sword shoulder
 const smearOf = (a, b, w = 5, from = 0.4) => {
   const c = solve(b).shN, ta = tipOf(a), tb = tipOf(b), ra = len(sub(ta, c)), rb = len(sub(tb, c));
@@ -473,20 +472,20 @@ export function anims() {
   // change of weight. The body bobs in whole pixels (down as the weight lands, up over the passing leg), the shield a
   // frame behind it, the mantling and the scabbard a frame behind that.
   const PL = 5, A = 2, X0 = 6, bob = [0, -1, 0, 1, 0, -1, 0, 1];
-  const foot = (k) => { k = ((k % 8) + 8) % 8; if (k < PL) return [X0 - A * k, 0, k === PL - 1 ? 16 : 0]; const t = (k - (PL - 1)) / (8 - PL + 1); return [lerp(X0 - A * (PL - 1), X0, t), [2.6, 4.4, 2.4][k - PL], [20, 4, -12][k - PL]]; };
+  const foot = (k) => { k = ((k % 8) + 8) % 8; if (k < PL) return k === PL - 1 ? [X0 - A * k, 2, 16] : [X0 - A * k, 0, 0]; const t = (k - (PL - 1)) / (8 - PL + 1); return [lerp(X0 - A * (PL - 1), X0, t), [2.6, 4.4, 2.4][k - PL], [20, 4, -12][k - PL]]; };
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, k) => {
     const b = bob[k], b1 = bob[(k + 7) % 8], b2 = bob[(k + 6) % 8];
-    return f(7, P({ hip: [0, 27 + b], lean: 8, fn: foot(k), ff: foot(k + 4), sd: [14, 33 + b1], ml: 4 - 3 * b2, scab: 4 - 5 * b2 }), { adv: 2 });
+    return f(7, P({ hip: [0, 29 + b], lean: 8, fn: foot(k), ff: foot(k + 4), sd: [14, 33 + b1], ml: 4 - 3 * b2, scab: 4 - 5 * b2 }), { adv: 2 });
   }) };
   // the cut: he steps the back foot out and sits on it as the blade goes up behind the helm; the front foot lifts as the
   // blade whips over in one smear and lands in a long lunge for the held extreme, arm at full stretch, blade level at the
   // chest, the shield swung wide; then the back foot drags up and the front steps back into guard
-  const c0 = P({ hip: [-1, 27], lean: 2, curl: 0, an: [110, 70], w: 208, wBack: 1, sd: [12, 35], ht: -2, fn: [5, 0, 0], ff: [-8, 1.5, 10] });
-  const c1 = P({ hip: [-2, 26], lean: -5, curl: -5, tw: -0.8, an: [168, 58], w: 236, wBack: 1, sd: [16, 36], ht: -6, fn: [5, 0.6, -8], ff: [-10, 0, 0] });
-  const c2 = P({ hip: [1, 26], lean: 9, curl: 3, tw: 0.6, an: [150, -6], w: 146, sd: [10, 33], fn: [9, 2, -6], ff: [-10, 0, 12] });
-  const c3 = P({ hip: [2, 25], lean: 15, curl: 5, tw: 1, an: [92, -2], w: 92, sd: [6, 30], fn: [11, 0, 0], ff: [-13, 2, 26], ht: 2 });
-  const c4 = P({ hip: [2, 25], lean: 16, curl: 6, tw: 1, an: [84, -6], w: 80, sd: [7, 31], fn: [11, 0, 0], ff: [-10, 1.5, 34], ht: 4 });
-  const c5 = { ...mix(c4, GUARD, 0.75), w: 130, sd: [13, 33], fn: [7, 1, 0], ff: [-6, 0, 0] };
+  const c0 = P({ hip: [-1, 29], lean: 2, curl: 0, an: [110, 70], w: 208, wBack: 1, sd: [12, 35], ht: -2, fn: [5, 0, 0], ff: [-11, 4, 20] });
+  const c1 = P({ hip: [-2, 28], lean: -5, curl: -5, tw: -0.8, an: [168, 58], w: 236, wBack: 1, sd: [16, 36], ht: -6, fn: [5, 0.6, -8], ff: [-10, 0, 0] });
+  const c2 = P({ hip: [1, 28], lean: 9, curl: 3, tw: 0.6, an: [150, -6], w: 146, sd: [10, 33], fn: [9, 2, -6], ff: [-10, 0, 12] });
+  const c3 = P({ hip: [2, 27], lean: 15, curl: 5, tw: 1, an: [92, -2], w: 92, sd: [6, 30], fn: [11, 0, 0], ff: [-13, 2, 26], ht: 2 });
+  const c4 = P({ hip: [2, 27], lean: 16, curl: 6, tw: 1, an: [84, -6], w: 80, sd: [7, 31], fn: [11, 0, 0], ff: [-10, 2, 34], ht: 4 });
+  const c5 = { ...mix(c4, GUARD, 0.75), w: 130, sd: [13, 33], fn: [6, 1.5, -8], ff: [-6, 0, 0] };
   const cut = { loop: false, frames: [
     f(5, c0), f(10, c1),
     f(2, { ...c2, smear: smearOf(c1, c2, 13, 0.42) }, { adv: 3, hit: [-20, -84, 50, 35] }),
@@ -496,39 +495,39 @@ export function anims() {
   // the bash: he drops, pulls the shield flat to his chest with its top tipped at you, tucks the helm behind the rim so
   // only the gilt brow and the flaring slit show, the sword cocked back; then stamps the front foot and drives off the
   // straight back leg, the whole wall of the shield going in tipped forward
-  const b0 = P({ ...COCK, hip: [-2, 25], lean: 2, curl: -2, tw: 0.8, sd: [10, 32], st: 'fwd', ht: 12, hy: -1, eye: 1, fn: [5, 0, 0], ff: [-10, 0, 0] });
-  const b1 = P({ ...COCK, hip: [3, 24], lean: 16, curl: 3, tw: -0.8, drive: 2, sd: [19, 31], st: 'fwd', ht: 8, fn: [8, 1, 0], ff: [-10, 2, 22] });
-  const b2 = P({ ...COCK, hip: [0, 24], lean: 14, curl: 3, tw: -0.6, drive: 1.6, sd: [15, 31], st: 'fwd', ht: 6, fn: [4, 0, 0], ff: [-14, 2, 22] });
-  const b3 = { ...mix(b2, GUARD, 0.65), st: 'up', fn: [4, 0, 0], ff: [-6, 0.6, 16] };
+  const b0 = P({ ...COCK, hip: [-2, 27], lean: 2, curl: -2, tw: 0.8, sd: [10, 32], st: 'fwd', ht: 12, hy: -1, eye: 1, fn: [5, 0, 0], ff: [-10, 0, 0] });
+  const b1 = P({ ...COCK, hip: [3, 26], lean: 16, curl: 3, tw: -0.8, drive: 2, sd: [19, 31], st: 'fwd', ht: 8, fn: [8, 1, 0], ff: [-10, 2, 22] });
+  const b2 = P({ ...COCK, hip: [0, 26], lean: 14, curl: 3, tw: -0.6, drive: 1.6, sd: [15, 31], st: 'fwd', ht: 6, fn: [4, 0, 0], ff: [-14, 2, 22] });
+  const b3 = { ...mix(b2, GUARD, 0.65), st: 'up', wBack: 0, w: 125, fn: [4, 0, 0], ff: [-6, 2, 16] };
   const bash = { loop: false, frames: [f(7, b0), f(3, b1, { adv: 4, hit: [8, -46, 16, 36] }), f(10, b2), f(8, b3)] };
   // the block: the blow rings off the shield, which is knocked back to him with its top tipped back; the helm follows a
   // beat late; he braces on a straight back leg for the slide the blow gives him
   const BL = { an: [20, 120], w: 175 };
   const block = { loop: false, frames: [
-    f(3, P({ ...BL, hip: [-1, 27], lean: 4, sd: [11, 33], st: 'back', hx: -1, fn: [5, 1, 16], ff: [-8, 0, 0], sparks: { at: [20, -40], k: 0 } })),
-    f(8, P({ ...BL, hip: [-1, 27], lean: 5, sd: [12, 33], hx: -2, fn: [5, 0, 0], ff: [-8, 0, 0], sparks: { at: [21, -40], k: 1 } })),
+    f(3, P({ ...BL, hip: [-1, 29], lean: 4, sd: [11, 33], st: 'back', hx: -1, sparks: { at: [20, -40], k: 0 } })),
+    f(8, P({ ...BL, w: 165, hip: [0, 29], lean: 5, sd: [12, 33], hx: -2, sparks: { at: [21, -40], k: 1 } })),
   ] };
   // hurt: the guard broken open (helm snapped back, shield knocked high, sword arm flung behind), the front foot torn off
   // the floor; it comes down a stumbling step back with the back heel dragging
-  const h0 = P({ hip: [-3, 27], lean: -9, curl: -6, tw: -0.4, an: [-70, 40], w: 250, wBack: 1, sd: [8, 42], st: 'back', ht: -10, fn: [6, 2, -16], ff: [-6, 0, 0] });
-  const h1 = P({ hip: [-3, 26], lean: -3, curl: -2, an: [-40, 70], w: 200, sd: [10, 37], ht: -4, fn: [2, 0, 0], ff: [-8, 0.6, 18] });
+  const h0 = P({ hip: [-3, 29], lean: -9, curl: -6, tw: -0.4, an: [-70, 40], w: 250, wBack: 1, sd: [8, 42], st: 'back', ht: -10, fn: [6, 2, -16], ff: [-6, 0, 0] });
+  const h1 = P({ hip: [-3, 28], lean: -3, curl: -2, an: [-40, 70], w: 200, sd: [10, 37], ht: -4, fn: [2, 0, 0], ff: [-8, 2, 18] });
   const hurt = { loop: false, frames: [f(3, h0), f(6, h1), f(6, { ...mix(h1, GUARD, 0.6), fn: [4, 0, 0], ff: [-6, 0, 0] })] };
   // death: the oath lets go. He reels, staggers back, his knees go and he drives the shield's point into the floor and
   // slumps behind it as the sword falls; the helm topples off the empty gorget and rings off the shield's face, hits the
   // floor, bounds and rocks still; the light climbs out of him; the plate falls in behind the shield, left leaning on it
-  const d0 = { ...h0, hip: [-3, 27], lean: -12, curl: -8, ht: -12, fn: [6, 2.5, -16] };
-  const d1 = P({ hip: [-4, 25], lean: -4, curl: 2, an: [-10, 20], w: 30, sd: [11, 27], ht: -6, fn: [3, 0, 0], ff: [-9, 0, 0], eye: 2 });
+  const d0 = { ...h0, hip: [-3, 29], lean: -12, curl: -8, ht: -12, fn: [6, 2.5, -16] };
+  const d1 = P({ hip: [-4, 27], lean: -4, curl: 2, an: [-10, 20], w: 30, sd: [11, 27], ht: -6, fn: [3, 0, 0], ff: [-9, 0, 0], eye: 2 });
   const kneel = { an: [8, 20], hn: 'open', noSword: 1, armBehind: 1, sd: [15, 12], fn: [8, 0, 0], ff: [-10, 0.2, 60], eye: 3 };
-  const d2 = P({ ...kneel, hip: [-1, 20], lean: 14, curl: 10, an: [10, 30], floorSword: [3, 19.5, -30], ff: [-9, 0, 24], ht: 10, eye: 2 });
+  const d2 = P({ ...kneel, hip: [-1, 22], lean: 14, curl: 10, an: [10, 30], floorSword: [3, 19.5, -30], ff: [-9, 2, 24], ht: 10, eye: 2 });
   const lying = { floorSword: [9, 1.5, 270] };
-  const d3 = P({ ...kneel, ...lying, hip: [-2, 15], lean: 26, curl: 14, ht: 16 });
+  const d3 = P({ ...kneel, ...lying, hip: [-2, 17], lean: 26, curl: 14, ht: 16 });
   const helmAt = (x, h, d, eye = 0) => ({ helmOff: { x, h, d, eye } }), wis = (t) => ({ wisp: { at: [6 + Math.round(t * 3), -Math.round(36 + t * 26)], t } });
-  const heap = P({ ...kneel, ...lying, hip: [-4, 8], lean: 44, curl: 22, an: [20, 10], st: 'lean', ff: [-15, 0.4, 70], fn: [-11, 0.6, 70], eye: 4 });
+  const heap = P({ ...kneel, ...lying, hip: [-4, 10], lean: 44, curl: 22, an: [20, 10], st: 'lean', ff: [-15, 2, 70], fn: [-11, 2, 70], eye: 4 });
   const rest = helmAt(30, 7, 172, 0);
   const death = { loop: false, frames: [
     f(4, d0), f(7, d1), f(5, d2), f(10, d3),
-    f(4, { ...P({ ...kneel, ...lying, hip: [-2, 14], lean: 30, curl: 16 }), ...helmAt(15, 18, 40, 1), ...wis(0) }, { ev: 'clang', pt: [14, -14] }),
-    f(4, { ...P({ ...kneel, ...lying, hip: [-2, 11], lean: 38, curl: 18 }), ...helmAt(22, 7, 100, 1), ...wis(0.18) }),
+    f(4, { ...P({ ...kneel, ...lying, hip: [-2, 16], lean: 30, curl: 16 }), ...helmAt(15, 18, 40, 1), ...wis(0) }, { ev: 'clang', pt: [14, -14] }),
+    f(4, { ...P({ ...kneel, ...lying, hip: [-2, 13], lean: 38, curl: 18 }), ...helmAt(22, 7, 100, 1), ...wis(0.18) }),
     f(4, { ...heap, ...helmAt(27, 9, 150, 2), ...wis(0.36) }, { ev: 'heap', pt: [30, -11] }),
     f(5, { ...heap, ...rest, ...wis(0.55) }),
     f(6, { ...heap, ...helmAt(30, 7, 180, 0), ...wis(0.74) }),
