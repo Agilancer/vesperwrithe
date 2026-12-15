@@ -9,7 +9,7 @@ import { atkPower } from './player.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, kindOf, ALL_IDS } from './gear.js';
 import { TYPES, TYPE_IDS, typeOf } from './arms.js';
 import { SETS } from './kit.js';
-import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount } from './magic.js';
+import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount, packOf } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
 import { AREA } from './castle.js';
 import { forSale, toSell, buy, sell, buyPrice, sellPrice, worn as isWorn, MAX_DRAUGHTS } from './shop.js';
@@ -385,6 +385,7 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
   if (!it) { text(ctx, 'NOTHING', px, py, GOLD[4]); text(ctx, 'LEAVE THIS PLACE EMPTY.', px, py + 12, DIM); return; }
   text(ctx, fit(it.name, pw), px, py, it.rare ? GOLD[5] : GOLD[4]); R(ctx, it.rare ? GOLD[3] : GOLD[1], px, py + 9, pw, 1);
   if (kind === 'weapon') {
+    need(packOf(id));   // its pictures are fetched while he reads about it, so the first swing after he takes it up is never an empty hand
     const T = TYPES[it.type]; words([T ? T.label : it.cls.toUpperCase(), 'ATTACK ' + it.atk], PURPLE[4]);
     if (id !== worn) { const d = it.atk - WEAPONS[s.equip].atk, t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
     words(['REACH ' + reachWord(it), 'SPEED ' + speedWord(it), it.rare ? 'RELIC' : 'DEPTH ' + (it.tier || 0)], DIM);

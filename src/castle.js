@@ -39,7 +39,7 @@ export const ABILITIES = {
   wolf: { name: "Wolf's Stride", text: 'RUN ON AND YOU RUN LIKE THE WOLF.' },
   shade: { name: 'Shade Step', text: 'DODGE THROUGH SPIRIT GATES.' },
   ward: { name: 'Ember Ward', text: 'WADE THROUGH MOLTEN METAL UNHARMED.' },
-  leap: { name: 'Spire Leap', text: 'DOWN AND JUMP: A GREAT LEAP.' },
+  leap: { name: 'Spire Leap', text: 'DOWN, THEN UP AND JUMP: A GREAT LEAP.' },
   wing: { name: 'Bat Wing', text: 'JUMP AGAIN AND AGAIN IN THE AIR: FLY.' },
   gaolkey: { name: "The Gaoler's Key", text: 'IT OPENS THE GATE OF THE OUBLIETTE.' },
   lantern: { name: 'Soul Lantern', text: 'IT LIGHTS THE DARK AND PARTS THE BLACK VEIL.' },
