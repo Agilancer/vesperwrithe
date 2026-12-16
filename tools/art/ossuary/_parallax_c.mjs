@@ -44,9 +44,9 @@ const shoredGallery = room(224, (c, H) => { const yf = H - 8;
 });
 // 13: the deep end's wall: knuckle-end courses between bands of long bones laid side-on, skull bands, an arched recess of bone in every bay, each holding its own dead
 const boneRows = room(208, (c, H) => { const yf = H - 8;
-  c.layer(0, (B) => { K.boneCourses(B, 0, 0, W, yf - 18, { seed: 71, ref: yf - 18, period: W, soot: 0.25, v: -0.3, bands: [] }); K.boneStack(B, 0, yf - 18, W, yf, { th: 6, bl: 18, v: -0.6, R: BW });
+  c.layer(0, (B) => { K.boneCourses(B, 0, 0, W, yf - 18, { seed: 71, ref: yf - 18, period: W, soot: 0.25, v: -0.9, bands: [] }); K.boneStack(B, 0, yf - 18, W, yf, { th: 6, bl: 18, v: -0.6, R: BW });
     K.skullBand(B, 0, W, 152, { s: 'm', seed: 73, period: W, R: BW }); K.boneStack(B, 0, 162, W, 168, { th: 6, bl: 22, v: 0.2, R: BW });
-    [64, 192, 320, 448].forEach((x, i) => { K.cut(B, K.archHole(x, 84, 22, 150), x - 23, 60, x + 23, 150, { R: BW, b: 4, fill: (xx, y, e) => e === 'soffit' ? BW[0] : at(BW, e === 'reveal' ? 2 : 1) }); K.boneArch(B, x, 84, 22, 8, { key: true, R: BW, v: 0.8 });
+    [64, 192, 320, 448].forEach((x, i) => { K.cut(B, K.archHole(x, 84, 22, 150), x - 23, 60, x + 23, 150, { R: BW, b: 4, fill: (xx, y, e) => e === 'soffit' ? BW[0] : at(BW, e === 'reveal' ? 2 : 1) }); K.boneArch(B, x, 84, 22, 8, { key: true, R: BW, v: 0.2 });
       if (i === 0) { for (let r = 0; r < 4; r++) for (let k = 0; k < 4 - r; k++) K.skull(B, x - 16 + r * 4 + k * 8, 148 - (r + 1) * 9, 'm', { v: -0.8, R: BW }); }
       else if (i === 1) { for (let r = 0; r < 7; r++) K.longBone(B, x - 17, 146 - r * 5, x + 17, 146 - r * 5, { v: -0.7 - (r % 2) * 0.4, R: BW }); K.skull(B, x - 4, 102, 'm', { v: -0.6, R: BW }); }
       else if (i === 2) { K.longBone(B, x, 146, x, 92, { v: -0.5, R: BW }); K.longBone(B, x - 13, 106, x + 13, 106, { v: -0.5, R: BW }); }

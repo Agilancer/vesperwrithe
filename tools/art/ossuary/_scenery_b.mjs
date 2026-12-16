@@ -141,22 +141,23 @@ const tufaFall = () => mk(66, 31, (img) => {
   for (const [x, w] of [[1, 5], [6, 3], [36, 4], [56, 5]]) for (let i = 0; i < w; i++) { img.px(x + i, yb, TU[i === w - 1 ? 3 : 2]); if (i > 0 && i < w - 1) img.px(x + i, yb - 1, TU[3]); }
   return []; });
 
-// 15 a tufa block on rollers: a squared block on three oak rollers (seen end-on), an iron bar under its end, two wedges
+// 15 a tufa block on rollers: a squared block resting on two peeled oak rollers lying side-on under it (it is being rolled out toward the
+//    gallery), their sawn ends showing past it, an iron bar under its end, a spare roller and two wedges on the floor
 const blockRollers = () => mk(56, 25, (img) => {
   const yb = 24;
-  // the rollers: round billets end-on, a lit rim on the upper right, a split check across each (no growth rings)
-  for (const [rx, sd] of [[13, 1], [25, 2], [37, 3]]) { const r = 3.6, ry = yb - r + 0.5;
-    for (let y = Math.floor(ry - r); y <= Math.ceil(ry + r); y++) for (let x = Math.floor(rx - r); x <= Math.ceil(rx + r); x++) { const u = (x + 0.5 - rx) / r, v = (y + 0.5 - ry) / r, d = Math.hypot(u, v); if (d > 1) continue; const lit = u * 0.6 - v * 0.8;
-      img.px(x, y, d > 0.72 ? idx(WD, 2 + (lit > 0.3 ? 2 : lit > -0.3 ? 1 : 0)) : idx(WD, 2 + (lit > 0.4 ? 1 : 0))); }
-    for (let k = -1; k <= 1; k++) img.px(Math.round(rx + k * (sd % 2 ? 1 : -1)), Math.round(ry + k), WD[0]); }
-  // the block, pick-dressed square, resting on them
-  tufa(img, 6, 4, 38, 14, { seed: 13, band: 4 });
+  // a roller lying along: a round log side-on, lit along its upper third, a dark underside; its sawn end an oval of end grain with a check
+  const roller = (x, y, w, h) => { for (let j = 0; j < h; j++) { const v = (j + 0.5) / h, t = 2 + (v < 0.2 ? 1 : v < 0.45 ? 2 : v < 0.75 ? 0 : -1); for (let i = 0; i < w; i++) img.px(x + i, y + j, idx(WD, t - (i === 0 ? 1 : 0))); }
+    for (let j = 0; j < h; j++) { const e = j === 0 || j === h - 1 ? 1 : 2; for (let i = 0; i < e; i++) img.px(x + w + i, y + j, idx(WD, j < h / 2 ? 4 : 3)); } img.px(x + w, y + Math.floor(h / 2), WD[1]); img.px(x + w + 1, y + Math.floor(h / 2) - 1, WD[1]);
+    for (let i = 4; i < w - 6; i += 9) for (let k = 0; k < 5; k++) img.px(x + i + k, y + 3, WD[2]); };
+  // the block, pick-dressed square, resting on the roller
+  tufa(img, 9, 4, 28, 15, { seed: 13, band: 4 });
   // the iron bar levered under its right end over a fulcrum stone, its foot on the floor
-  pole(img, 40, 15, 54, 21, I, 3, 2); tufa(img, 47, yb - 4, 6, 5, { pick: false, pores: false, seed: 5 });
-  // wedges: two oak wedges on the floor at the left
-  img.poly([[1, 24], [7, 24], [7, 20]], (x, y) => idx(WD, 3 + (y === 21 ? 1 : 0))); img.poly([[1, 20], [5, 20], [5, 17]], (x, y) => idx(WD, 2 + (x > 3 ? 1 : 0)));
+  pole(img, 33, 16, 54, 22, I, 3, 2); tufa(img, 47, yb - 4, 6, 5, { pick: false, pores: false, seed: 5 });
+  roller(7, yb - 5, 33, 6);
+  // a spare roller and two oak wedges on the floor at the left
+  img.poly([[0, 24], [5, 24], [5, 20]], (x, y) => idx(WD, 3 + (y === 21 ? 1 : 0)));
   // a crack down the block from the corner the bar bites
-  for (const [x, y] of [[41, 6], [40, 7], [40, 8], [39, 9], [39, 10]]) img.px(x, y, DT[1]);
+  for (const [x, y] of [[34, 6], [33, 7], [33, 8], [32, 9], [32, 10]]) img.px(x, y, DT[1]);
   return []; });
 
 // 16 a stone kneeler: a tufa kneeling step worn into two knee hollows, a thick sloped book desk with a book-stop lip on a stepped pedestal
@@ -200,7 +201,7 @@ export const ITEMS = [
   item('sf_column_drum', 'A fallen column: the stump of a fluted grey marble column on its moulded base (plinth, torus, fillet), broken jagged above at 30, and the next drum fallen beside it on its side, its flutes running along it, an astragal ring round its end, its far end broken; soil in the lowest flutes', columnDrum),
   item('sf_loculus_slabs', 'Closing slabs: a limestone loculus slab laid on its long edge (46 x 18), cut with a dove and an anchor between rows of worn letter-ghosts (no legible letters), its corner broken, damp creeping up it; a cracked slab of two mortared tiles leant against its end', loculusSlabs),
   item('sf_tufa_fall', 'A fall of tufa: pick-marked blocks fallen from a vault onto a heap of rubble, the biggest canted and carrying the cut edge of a loculus, a squared block upright beside it, a slab broken off a face, grit fanned at the foot', tufaFall),
-  item('sf_block_rollers', 'A tufa block on rollers: a squared, pick-dressed block on three oak rollers seen end-on (split checks, no rings), an iron bar levered under its end over a fulcrum stone, two oak wedges on the floor, a crack from the corner the bar bites', blockRollers),
+  item('sf_block_rollers', 'A tufa block on rollers: a squared, pick-dressed block resting on a peeled oak roller lying side-on under it (its sawn end and check showing past it), an iron bar levered under its end over a fulcrum stone, an oak wedge on the floor, a crack from the corner the bar bites', blockRollers),
   item('sf_prie_dieu', "A stone kneeler: a long tufa kneeling step worn into two polished knee hollows, a thick sloped book desk (high edge 30) with a book-stop lip on a stepped pedestal with a sunk cross panel, pilgrims' crosses scratched round it", prieDieu),
   item('sf_votive_table', 'A votive table: a limestone mensa (top 34) on a tufa pier with offerings: a cold grey-ware lamp, a little dull bronze bowl on its foot, a terracotta ex-voto foot, a little jug and a second lamp', votiveTable),
 ];

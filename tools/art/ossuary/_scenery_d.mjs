@@ -160,15 +160,17 @@ const chassePillar = () => mk(34, 58, (img) => {
   // the box: two feet, a body of bone plaques (box-lit) with three blind arches sunk in it, colonnettes between, bronze sill and corners
   for (const x of [X + 2, X + W - 4]) { img.px(x, 20, BZ[2]); img.px(x + 1, 20, BZ[3]); }
   for (let j = 10; j < 20; j++) for (let i = X; i < X + W; i++) img.px(i, j, i === X ? BZ[2] : i === X + W - 1 ? BZ[3] : j === 19 ? BZ[2] : idx(OB, 2 + (i > X + W - 4 ? 1 : 0)));
-  for (let k = 0; k < 3; k++) { const a = X + 3 + k * 8, mx = a + 3; for (let j = 12; j < 19; j++) for (let i = a; i < a + 6; i++) { if (j === 12 && (i === a || i === a + 5)) continue; img.px(i, j, j === 12 || (j === 13 && (i === a || i === a + 5)) ? OB[0] : i === a ? OB[0] : OB[1]); }
-    img.px(a, 13, OB[1]); img.px(a + 5, 13, OB[3]); for (let i = a + 1; i < a + 5; i++) img.px(i, 11, i >= mx ? OB[3] : OB[2]);
-    for (let j = 13; j < 19; j++) { img.px(a - 1, j, OB[1]); img.px(a + 6, j, OB[3]); } }
+  for (let k = 0; k < 3; k++) { const a = X + 3 + k * 8, cut = [2, 1, 0, 0, 0, 0, 0];
+    for (let j = 12; j < 19; j++) { const c = cut[j - 12]; for (let i = a + c; i < a + 6 - c; i++) img.px(i, j, j < 14 || i === a ? OB[0] : OB[1]); }
+    for (const [i, j] of [[a + 1, 12], [a, 13], [a - 1, 14], [a + 2, 11], [a + 3, 11]]) img.px(i, j, i < a + 3 ? OB[2] : OB[3]); for (const [i, j] of [[a + 4, 12], [a + 5, 13], [a + 6, 14]]) img.px(i, j, OB[3]);
+    for (let j = 15; j < 19; j++) { img.px(a - 1, j, OB[1]); img.px(a + 6, j, OB[3]); } }
   for (let i = X + 1; i < X + W - 1; i++) img.px(i, 10, BZ[i > X + W - 8 ? 3 : 2]);
-  // the roof: one sloped band (its eave forward and low, its ridge back and high), scale-cut plaques in rows, bronze along the eave
-  for (let j = 0; j < 5; j++) { const y = 9 - j, l = X - 1 + Math.round(j * 0.6), r = X + W + 1 - Math.round(j * 0.6);
-    for (let i = l; i < r; i++) img.px(i, y, j === 0 ? BZ[i > r - 8 ? 3 : 2] : ((i + j * 2) % 4 === 0 ? OB[1] : idx(OB, 2 + (j === 4 ? 1 : 0) + (i > r - 6 ? 1 : 0)))); }
-  // the crest along the ridge: knuckle ends in a row, each lit on its right
-  for (let i = X + 2; i < X + W - 3; i += 3) { img.px(i, 3, OB[2]); img.px(i + 1, 3, OB[3]); img.px(i + 1, 2, OB[4]); img.px(i, 2, OB[2]); }
+  // the roof: one sloped band (its eave forward and low, its ridge back and high), two courses of scale-cut plaques (each course a lit
+  // row over a row of round-ended plaques with dark joints between), bronze along the eave
+  for (let j = 0; j < 5; j++) { const y = 9 - j, l = X - 1 + Math.round(j * 0.6), r = X + W + 1 - Math.round(j * 0.6), c = (j - 1) >> 1, lo = ((j - 1) & 1) === 0;
+    for (let i = l; i < r; i++) img.px(i, y, j === 0 ? BZ[i > r - 8 ? 3 : 2] : lo && (i + c * 2) % 4 === 0 ? OB[0] : idx(OB, 2 + (lo ? 0 : 1) - (i < l + 2 ? 1 : 0))); }
+  // the crest along the ridge: knuckle ends in a row, each rounded and lit on its upper right, a dark gap between
+  for (let i = X + 2; i < X + W - 4; i += 4) grid(img, i, 2, ['.lc', 'sbl'], { s: OB[1], b: OB[2], l: OB[3], c: OB[4] });
   // the bell finial at the ridge's right end: a loop, a body, a flared lip
   const bx_ = X + W - 2; img.px(bx_, 0, BZ[3]); img.px(bx_ + 1, 0, BZ[3]); img.px(bx_, 1, BZ[2]); img.px(bx_ + 1, 1, BZ[4]); for (let i = -1; i <= 2; i++) img.px(bx_ + i, 2, BZ[i > 0 ? 3 : 2]); for (let i = -1; i <= 2; i++) img.px(bx_ + i, 3, BZ[i > 0 ? 4 : 2]);
   // soot from pilgrims' lamps on the pillar's capital

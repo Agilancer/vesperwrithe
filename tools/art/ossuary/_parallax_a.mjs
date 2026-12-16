@@ -49,25 +49,25 @@ const pool = (B, cx, yf, w) => { for (let x = Math.floor(cx - w / 2); x < cx + w
 // 3: the bone chapel's nave: an arcade of bone-clad piers and arches of radial long bones, a chandelier hung in every bay; beyond, the aisle wall opens into SIDE
 // CHAPELS (46 wide): an altar with its cross of bones, a skull pyramid, a blind recess with an ossuary, an altar with its lamp. One skull frieze under the vault.
 const boneNave = room(256, (c, H) => { const yf = H - 8, cap = 132, r = 48, inArch = (x, y) => { const dx = Math.abs((((x % 128) + 128) % 128) + 0.5 - 64); return dx < r && (y >= cap || dx * dx + (cap - y) ** 2 < r * r) && y < yf; };
-  c.layer(0.62, (B) => { K.boneCourses(B, 0, 0, W, H, { seed: 51, ref: yf, period: W, v: -0.4 });
+  c.layer(0.62, (B) => { K.boneCourses(B, 0, 0, W, H, { seed: 51, ref: yf, period: W, v: -1 });
     [64, 192, 320, 448].forEach((x, i) => { const ys = 142, hw = 23; K.cut(B, K.archHole(x, ys, hw, yf - 6), x - hw - 1, ys - hw - 1, x + hw + 1, yf - 6, { R: BW, b: 4, fill: (xx, y) => at(BW, y > yf - 12 ? 2 : 1) });
       K.boneStack(B, x - hw - 2, yf - 9, x + hw + 2, yf - 4, { th: 5, bl: 12, R: BW, v: -0.6 });
       if (i === 0 || i === 3) { for (let y = yf - 30; y < yf - 9; y++) for (let xx = x - 14; xx < x + 14; xx++) B.px(xx, y, at(K.OS, 2.6 + (y === yf - 30 ? 1 : 0) + (xx === x + 13 ? 0.6 : 0) - (xx === x - 14 ? 0.8 : 0)));
         if (i === 0) { K.longBone(B, x, yf - 62, x, yf - 33, { R: BW, v: -0.4 }); K.longBone(B, x - 9, yf - 54, x + 9, yf - 54, { R: BW, v: -0.4 }); } else { K.lamp(B, x - 6, yf - 30, { dim: true }); K.skull(B, x + 2, yf - 39, 'm', { R: BW, v: -0.8 }); } }
       else if (i === 1) { for (let rr = 0; rr < 5; rr++) for (let k = 0; k < 5 - rr; k++) K.skull(B, x - 18 + rr * 4 + k * 8, yf - 9 - (rr + 1) * 7, 's', { R: BW, v: -0.6 - (rr % 2) * 0.3 }); }
       else { K.boneCourses(B, x - hw + 4, ys - hw + 4, x + hw - 4, yf - 9, { seed: 57, ref: yf - 9, v: -1.2, mask: K.archHole(x, ys, hw - 4, yf - 9) }); K.ossuary(B, x - 10, yf - 9, 20, 15, { v: -0.6 }); } }); });
-  c.layer(0, (B) => { B.clip((x, y) => !inArch(x, y), () => { K.boneCourses(B, 0, 22, W, yf, { seed: 61, ref: yf, period: W, phase: 1 }); for (let i = 0; i < 4; i++) K.bonePier(B, i * 128 - 14, i * 128 + 14, cap - 10, yf, { seed: 70 + i, cap: cap - 10, courses: true, R: BW, v: -1 }); });
-    for (let i = 0; i < 4; i++) K.boneArch(B, i * 128 + 64, cap, r, 11, { v: 0.8, R: BW });
+  c.layer(0, (B) => { B.clip((x, y) => !inArch(x, y), () => { K.boneCourses(B, 0, 22, W, yf, { seed: 61, ref: yf, period: W, phase: 1, v: -0.7 }); for (let i = 0; i < 4; i++) K.bonePier(B, i * 128 - 14, i * 128 + 14, cap - 10, yf, { seed: 70 + i, cap: cap - 10, courses: true, R: BW, v: -1.7 }); });
+    for (let i = 0; i < 4; i++) K.boneArch(B, i * 128 + 64, cap, r, 11, { v: 0.3, R: BW });
     K.skullBand(B, 0, W, 6, { s: 'm', seed: 91, period: W, R: BW }); K.boneStack(B, 0, 16, W, 22, { th: 5, bl: 16, v: 0.2, R: BW }); for (let x = 0; x < W; x++) { B.px(x, 0, BW[1]); for (let y = 1; y < 6; y++) B.px(x, y, at(BW, 2)); }
     for (let i = 0; i < 4; i++) { const cx = i * 128 + 64; K.chandelier(B, cx, cap - r - 8, cap + 2, 0.8, { lit: true }); }
     for (let x = 0; x < W; x++) for (let y = yf; y < H; y++) B.px(x, y, at(TU, y === yf ? 3 : 2 - (y > yf + 3 ? 1 : 0))); });
 });
 // 4: the skull-and-bone wall with the castle's arms laid in bone, the BELL at its heart; bone pilasters, vertebra swags, a dado of stacked long bones
 const armsWall = room(240, (c, H) => { const yf = H - 8;
-  c.layer(0, (B) => { K.boneCourses(B, 0, 0, W, yf - 22, { seed: 81, ref: yf - 22, period: W, soot: 0.3, v: -0.3 }); K.boneStack(B, 0, yf - 22, W, yf, { th: 5, bl: 16, v: -0.6, R: BW });
-    K.cut(B, K.archHole(256, 66, 46, 138), 209, 18, 303, 138, { R: BW, b: 4, fill: (x, y, e) => e === 'soffit' ? BW[0] : at(BW, e === 'reveal' ? 2 : e === 'sill' ? 4 : 1) }); K.boneArch(B, 256, 66, 46, 10, { key: true, R: BW, v: 0.8 });
+  c.layer(0, (B) => { K.boneCourses(B, 0, 0, W, yf - 22, { seed: 81, ref: yf - 22, period: W, soot: 0.3, v: -0.9 }); K.boneStack(B, 0, yf - 22, W, yf, { th: 5, bl: 16, v: -0.6, R: BW });
+    K.cut(B, K.archHole(256, 66, 46, 138), 209, 18, 303, 138, { R: BW, b: 4, fill: (x, y, e) => e === 'soffit' ? BW[0] : at(BW, e === 'reveal' ? 2 : e === 'sill' ? 4 : 1) }); K.boneArch(B, 256, 66, 46, 10, { key: true, R: BW, v: 0.2 });
     K.boneArms(B, 256, 60, 54, {}); K.boneStack(B, 204, 138, 308, 145, { th: 7, bl: 12, v: 0.4, R: BW }); K.skullBand(B, 214, 298, 146, { s: 'm', seed: 5, R: BW });
-    for (const x of [128, 384]) K.bonePier(B, x - 10, x + 10, 30, yf - 22, { seed: x, base: 4, cap: 40, courses: true, R: BW, v: -1 });
+    for (const x of [128, 384]) K.bonePier(B, x - 10, x + 10, 30, yf - 22, { seed: x, base: 4, cap: 40, courses: true, R: BW, v: -1.9 });
     for (const [xa, xb] of [[312, 372], [396, 500], [12, 116], [140, 200]]) { K.garland(B, xa, 62, xb, 62, 14, { pend: 7 }); K.boneEnd(B, xa - 2, 58, 5, 5, { kind: 'knob' }); K.boneEnd(B, xb - 2, 58, 5, 5, { kind: 'knob' }); }
     for (let x = 0; x < W; x++) for (let y = yf; y < H; y++) B.px(x, y, at(TU, y === yf ? 3 : 2 - (y > yf + 3 ? 1 : 0))); });
 });

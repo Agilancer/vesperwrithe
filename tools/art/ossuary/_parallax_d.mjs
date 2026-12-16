@@ -6,7 +6,10 @@ const { K, W, Sil, silStrip, airShaft, silSkulls, at, hash, hx, pn, bayer, TU, B
 const rank = (S, fn) => { const T = new Sil(S.h); fn(T); for (let i = 0; i < T.m.length; i++) if (T.m[i]) S.m[i] = T.m[i]; };
 const ragged = (S, y0, amp, v, sd) => { for (let x = 0; x < W; x++) { const b = Math.round(y0 + amp * pn(x, 0, 32, 1, sd) + 3 * pn(x, 0, 8, 1, sd + 1)); for (let y = 0; y < b; y++) S.set(x, y, v); } };
 // rubble MOUNDS (never hills): heaps of fallen blocks along the floor, each a lumpy cone of block-sized steps, [cx, half-width, height]
-const mounds = (S, list, v, sd) => { for (const [cx, hw, h] of list) for (let x = Math.floor(cx - hw); x <= cx + hw; x++) { const u = Math.abs(x + 0.5 - cx) / hw, blk = Math.floor((x - cx + 512) / 5), top = Math.round(S.h - h * Math.pow(Math.max(0, 1 - u * u), 0.7) - 3 * (hash(blk, 1, sd) - 0.5)); for (let y = top; y < S.h; y++) S.set(x, y, v); } };
+const mounds = (S, list, v, sd) => { for (const [cx, hw, h] of list) { for (let x = Math.floor(cx - hw); x <= cx + hw; x++) { const u = Math.abs(x + 0.5 - cx) / hw, blk = Math.floor((x - cx + 512) / 6), top = S.h - Math.round((h * (1 - u) + 4 * (hash(blk, 1, sd) - 0.5) * (1 - u * 0.5)) / 3) * 3; for (let y = top; y < S.h; y++) S.set(x, y, v); }
+  // a few squared blocks lying on the heap, tilted a step, their joints hollow
+  for (let k = 0; k < Math.max(1, Math.round(hw / 14)); k++) { const bx = Math.round(cx - hw * 0.6 + hash(k, 2, sd) * hw * 1.2), bw = 8 + Math.floor(hash(k, 3, sd) * 6), u = Math.abs(bx + bw / 2 - cx) / hw, by = Math.round(S.h - h * (1 - u)) - 5; if (by > S.h - 6) continue;
+    for (let i = 0; i < bw; i++) { const dy = Math.round(i * (hash(k, 4, sd) - 0.5) * 0.4); for (let j = 0; j < 6; j++) S.set(bx + i, by + j + dy, v); S.set(bx + i, by + 6 + dy, 4); } } } };
 const wick = (S, x, y) => S.lights.push((T) => { T.px(x, y, Fl[1]); T.px(x, y - 1, Fl[0]); });
 
 // 15: a lucernarium shaft: the vault's ragged underside with the shaft's mouth cut up through it, cold light falling in thin bands with dust, rock spurs either side
@@ -63,8 +66,9 @@ const silCrypt = silStrip(256, (S, T, H) => {
   // a low crypt: SQUAT columns (shaft 2..3 diameters tall) with CUSHION capitals (a block rounded off underneath) and a slab abacus, low round arches between them,
   // and over every bay the two DIAGONAL RIBS of the groin vault crossing at its crown (hollow lines in the vault mass)
   const crypt = (R, pitch, off, spring, cw, top, v) => { const r = pitch / 2 - cw / 2 - 4; R.rect(0, 0, W, spring + 2, v);
-    for (let x = off + pitch / 2; x < W + pitch * 2; x += pitch) { R.arch(x, spring, r, H, 0); const x0 = x - pitch / 2, x1 = x + pitch / 2;
-      for (let t = 0; t <= 1; t += 0.01) { const ya = spring - 6 - Math.sin(t * Math.PI * 0.5) * (spring - 6 - top) * 1, xa = x0 + (x1 - x0) * t, xb = x1 - (x1 - x0) * t, yy = Math.round(spring - 8 - (spring - 8 - top) * Math.sin(t * Math.PI)); if (yy < spring - r - 4) { R.set(Math.round(xa), yy, 4); R.set(Math.round(xb), yy, 4); } } }
+    for (let x = off + pitch / 2; x < W + pitch * 2; x += pitch) R.arch(x, spring, r, H, 0);
+    // the diagonal ribs: each springs from a capital and lands two capitals on, so neighbours cross over every bay's crown (a 2 px hollow line in the vault)
+    for (let x = off - pitch * 2; x < W + pitch * 2; x += pitch) for (let t = 0; t <= 1; t += 0.004) { const xx = Math.round(x + t * pitch * 2), yy = Math.round(spring - 6 - (spring - 6 - top) * Math.sin(t * Math.PI)); if (yy < spring - 6 && !(Math.abs(((xx - off) % pitch + pitch) % pitch - pitch / 2) <= r + 1 && yy > spring - r - 3)) { R.set(xx, yy, 4); R.set(xx, yy + 1, 4); } }
     for (let x = off; x < W + pitch; x += pitch) { R.rect(x - cw / 2, spring + 8, x + cw / 2, H - 8, v); for (let j = 0; j < 10; j++) { const hw = cw / 2 + 6 - Math.max(0, j - 4) * 1.1; R.rect(x - hw, spring - 2 + j, x + hw, spring - 1 + j, v); } R.rect(x - cw / 2 - 8, spring - 5, x + cw / 2 + 8, spring - 2, v);
       R.rect(x - cw / 2 - 4, H - 8, x + cw / 2 + 4, H, v); R.rect(x - cw / 2 - 2, H - 11, x + cw / 2 + 2, H - 8, v); } };
   rank(S, (R) => crypt(R, 64, 32, H - 92, 12, 70, 2));

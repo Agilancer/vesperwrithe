@@ -18,25 +18,26 @@
 //                                                              bronze crook stand in a tufa socket, its sprinkler leant in it
 //  a  sf_drip_basin     a basin under a seep        42 x 22  a trough cut from one tufa block on two chocks, the water lying level, lime crust
 //                                                              grown on its lip and down its face where the drip falls, a bronze cup on the rim
-//  b  sf_ossuary_box    a stone ossuary on a bench  46 x 30  a limestone bone-box with a gabled lid and corner acroteria, two chip-carved
-//                                                              rosettes in a zigzag frame, on a tufa bench; a worn scratched mark (no letters)
-//  b  sf_sarc_lid       a broken sarcophagus lid    66 x 22  a marble roof-lid with carved roof tiles and corner acroteria, snapped through,
-//                                                              lying on two tufa blocks
-//  b  sf_lion_foot      a sarcophagus lion foot     26 x 20  a lion's-paw foot broken off a sarcophagus with a wedge of its plinth
-//  b  sf_column_drum    a fallen column drum        62 x 24  a fluted marble drum lying on its side, its broken end jagged, and the square
-//                                                              abacus of its capital fallen beside it
+//  b  sf_ossuary_box    a stone ossuary on a bench  38 x 28  a limestone bone-box (30 x 20 with its lid) with a gabled lid and corner
+//                                                              acroteria, two raised lozenges under a zigzag band, on a tufa bench; a worn scratched mark (no letters)
+//  b  sf_sarc_front     a broken sarcophagus front  52 x 28  a columnar marble front: three round-arched bays on twisted colonnettes, broken
+//                                                              off jagged at the right, propped on a tufa block, its shard on the floor
+//  b  sf_lion_foot      a sarcophagus lion foot     22 x 28  a square socket broken flat on top, a shank swelling into a paw of four round
+//                                                              toes on a 3 px plinth, locks of fur down its back
+//  b  sf_column_drum    a fallen column             58 x 31  the fluted stump of a marble column on its moulded base, broken above, and the
+//                                                              next drum fallen beside it on its side, an astragal round its end
 //  b  sf_loculus_slabs  closing slabs              40 x 36  a marble closing slab cut with a dove and an anchor and worn letter-ghosts, a
 //                                                              broken slab of two mortared tiles leant against it
 //  b  sf_tufa_fall      a fall of tufa              66 x 30  pick-marked tufa blocks fallen from a vault, one carrying the edge of a loculus,
 //                                                              rubble and grit fanned at the foot
-//  b  sf_block_rollers  a tufa block on rollers     54 x 24  a squared tufa block on three oak rollers, an iron bar under its end, two wedges
+//  b  sf_block_rollers  a tufa block on rollers     54 x 24  a squared tufa block on an oak roller lying side-on, an iron bar under its end
 //  b  sf_prie_dieu      a stone kneeler             30 x 38  a tufa kneeling step worn into two knee hollows and a sloped book desk (36)
 //  b  sf_votive_table   a votive table              38 x 38  a tufa mensa (top 35) on a pier with offerings: cold lamps, a bronze bowl,
 //                                                              a clay ex-voto foot, a little jug
 //  c  sf_bone_bench     a bench on bone piers       58 x 20  a tufa slab seat (17) on two piers of long bones laid crosswise, ends showing
-//  c  sf_bone_chair     the abbot's bone chair      30 x 58  a chair (seat 22) framed in long bones, a crest of vertebrae, an oak seat
-//  c  sf_garland_stand  a vertebra garland on posts 62 x 36  two tufa posts with bone-knuckle caps and a garland of vertebrae swagged
-//                                                              between them: the rail before a bone chapel
+//  c  sf_bone_chair     the abbot's bone chair      30 x 58  a chair (seat 18) framed in long bones, a crest of vertebrae, an oak seat
+//  c  sf_garland_stand  a vertebra garland on posts 60 x 36  two tufa posts with bone-knuckle caps and a garland of vertebrae swagged
+//                                                              between them (low point 16, the pendant 10 clear of the floor): the rail before a bone chapel
 //  c  sf_bone_cabinet   the ossuary press           40 x 74  a tall oak press with open shelves of sorted bones (femur ends, humerus ends,
 //                                                              tied bundles of ribs, vertebrae in a basket)
 //  c  sf_bone_bin       a bin of long bones         30 x 34  a withy bin of long bones stood on end, knuckles up
@@ -44,17 +45,17 @@
 //  c  sf_sorting_bench  the sorting bench           60 x 40  an oak trestle table (34) with three trays of sorted bones (ribs, vertebrae,
 //                                                              small bones), a basket of long bones under it
 //  c  sf_bell_frame     a bell in a bone frame      30 x 38  a bronze handbell hung in a low frame of two long-bone uprights and a lashed bar
-//  d  sf_register_lectern the register of the dead  28 x 48  an oak lectern (desk at 38) on a cross foot with a closed book chained to it
+//  d  sf_register_lectern the register of the dead  28 x 48  an oak lectern (desk at 17 degrees, a stop lip) with the book open on it
 //  d  sf_pick_basket    a fossor's pick and basket  40 x 34  a double-headed digging pick leant head-up on a two-handled withy basket of spoil
-//  d  sf_tile_stack     sealing tiles              48 x 23  great square tiles for closing loculi stacked flat, three leant edge-on on it
+//  d  sf_tile_stack     sealing tiles              48 x 29  square tiles stacked flat (mortar crust, dark core), two leant face-on, chipped
 //  d  sf_mortar_tub     a mortar trough            54 x 29  an oak trough of lime mortar on skids, a trowel in it, a shovel leant on it
 //  d  sf_painter_trestle the fresco painter's stool  52 x 40 a low trestle with pots of ochre, green earth and madder, brushes in a jar,
 //                                                              a lime bucket under it
 //  d  sf_step_ladder    the loculi ladder           36 x 86  a tall oak step-ladder (platform at 78) for the upper tiers of niches, a tool tray
 //  d  sf_pilgrim_rest   a pilgrim's rest            36 x 60  a tufa seat block (18) with a pilgrim's staff and gourd leant on it, a scrip bag
 //                                                              and a broad hat with a shell
-//  d  sf_chasse_pillar  a reliquary on a pillar     24 x 56  a house-shaped reliquary of bone plaques in dull bronze strips on a short tufa
-//                                                              pillar (its ridge at 56)
+//  d  sf_chasse_pillar  a reliquary on a pillar     30 x 58  a house-shaped reliquary along its long side (three blind arches, one sloped
+//                                                              roof band, a knuckle crest, a bell finial at one end) in dull bronze strips on a short tufa pillar
 import { mk, item, shape, cy, cH, bx, tufa, longBone, clayLamp, wick, stamp, post, beam, pole, cord, lash, stone, water, soot, stain, down, on, run, grid,
   H, cl, idx, TU, OB, CL, DP, BZ, VG, WD, BK, I, HL, RU, BT, RB, RG, LM, CRM, MB, DT, TF, LS, FL } from './_scenery_kit.mjs';
 
