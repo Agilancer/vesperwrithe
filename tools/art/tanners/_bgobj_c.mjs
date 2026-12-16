@@ -61,7 +61,7 @@ const stepsGate = () => mk(390, 320, (T, W, H) => { const yb = H - 1, xa = 12, x
   rim(T, 0, 0, W, H);
   for (let x = pL1; x < pR0; x++) if (tread(x) - intra(x) < 86) throw new Error(`steps gate: only ${(tread(x) - intra(x)).toFixed(0)} clear at ${x}`); });
 
-// the culvert outfall: the terrace wall (weeping, a wet tide under the mouth) with the arched mouth at its foot pouring madder liquor in strands onto the apron
+// the culvert outfall: the terrace wall (weeping, a wet tide under the mouth) with the arched mouth at its foot pouring woad liquor in strands onto the apron
 // and into the kerbed channel; the flight up beside it to the coping, an iron rail along the top; one design with the par_culvert strip
 const culvertOutfall = () => mk(372, 230, (T, W, H) => { const yb = H - 1, wt = yb - 112, cx = 116, aw = 58, ah = 52, inv = yb - 30;
   terrace(T, 0, 262, wt, yb, { seed: 61, wstep: 52, wo: 26, wq: 0.42, dyes: ['madder', 'woad', 'weld', 'murrey'] });
@@ -69,10 +69,10 @@ const culvertOutfall = () => mk(372, 230, (T, W, H) => { const yb = H - 1, wt = 
   for (let y = inv - ah - 12; y < inv; y++) for (let x = Math.round(cx - hw - 12); x < cx + hw + 12; x++) { const dx = x + 0.5 - cx, dy = sp - y, r = Math.hypot(dx, dy), inA = dy > 0 ? r <= hw : Math.abs(dx) <= hw, ringA = dy > 0 ? r <= hw + 11 : Math.abs(dx) <= hw + 7;
     if (inA) T.px(x, y, at(Dp, 0.1 + (y - (inv - ah)) / ah * 0.6)); else if (ringA) { const ang = Math.atan2(dx, dy), k = Math.round(ang * (hw + 5) / 7), seam = Math.abs(ang * (hw + 5) / 7 - k) < 0.11 || r > hw + 10; T.px(x, y, seam ? Ls[1] : at(Ls, 3.1 + (k & 1 ? 0.5 : -0.2) + (dx > hw * 0.4 ? 0.5 : 0) + (r < hw + 1.5 ? 0.6 : 0))); } }
   T.rect(Math.round(cx - hw - 6), inv, aw + 12, 4, (x, y) => (y === inv ? Ls[5] : y === inv + 1 ? Ls[4] : Ls[2]));
-  fall(T, Math.round(cx - hw * 0.62), Math.round(cx + hw * 0.62), inv - 3, yb - 9, DYE.madder, { seed: 5 });
+  fall(T, Math.round(cx - hw * 0.42), Math.round(cx + hw * 0.42), inv - 3, yb - 9, DYE.woad, { seed: 5, taper: 9 });
   // the channel kerb at the foot, liquor in it, a scum of 2..3 px clusters where the fall strikes
-  for (let x = cx - 74; x < cx + 80; x++) for (let y = yb - 9; y < yb; y++) { const j = y - (yb - 9); T.px(x, y, j === 0 ? DYE.madder[1] : j === 1 ? DYE.madder[0] : j === 2 ? Ls[5] : j === 3 ? Ls[4] : (x - cx + 74) % 20 === 0 ? Ls[1] : at(Ls, 2.6 + (x > cx + 76 ? 0.6 : 0))); }
-  for (let k = 0; k < 9; k++) { const sx = cx - 22 + Math.floor(hash(k, 1, 7) * 44), sy = yb - 11 - Math.floor(hash(k, 2, 7) * 3); T.rect(sx, sy, 3, 2, DYE.madder[2]); T.px(sx + 1, sy - 1, DYE.undyed[1]); }
+  for (let x = cx - 74; x < cx + 80; x++) for (let y = yb - 9; y < yb; y++) { const j = y - (yb - 9); T.px(x, y, j === 0 ? DYE.woad[1] : j === 1 ? DYE.woad[0] : j === 2 ? Ls[5] : j === 3 ? Ls[4] : (x - cx + 74) % 20 === 0 ? Ls[1] : at(Ls, 2.6 + (x > cx + 76 ? 0.6 : 0))); }
+  for (let k = 0; k < 9; k++) { const sx = cx - 16 + Math.floor(hash(k, 1, 7) * 32), sy = yb - 11 - Math.floor(hash(k, 2, 7) * 3); T.rect(sx, sy, 3, 2, DYE.woad[2]); T.px(sx + 1, sy - 1, DYE.undyed[1]); }
   // the flight up beside it to the coping, and the iron rail along the top of the wall
   flight(T, 366, yb, 262, wt, { rise: 16, rh: 36, every: 2, seed: 9 });
   for (let x = 2; x < 262; x += 12) { T.vline(x, wt - 34, wt - 1, Ir[2]); T.px(x + 1, wt - 34, Ir[4]); } T.hline(0, 262, wt - 35, Ir[3]); T.hline(0, 262, wt - 34, Ir[1]); T.hline(0, 262, wt - 18, Ir[2]);
@@ -81,5 +81,5 @@ const culvertOutfall = () => mk(372, 230, (T, W, H) => { const yb = H - 1, wt = 
 export const ITEMS = [
   { k: 'tnb_cistern_tower', title: 'The cistern tower: a rubble tower carrying a corbelled stone cistern, a lead pipe to a launder on trestles pouring into the vats', paint: cisternTower },
   { k: 'tnb_steps_gate', title: "The Steps' gate: a rampant arch over a flight of seven climbing through it, 88 clear over every tread, wing walls and a Watch lantern", paint: stepsGate },
-  { k: 'tnb_culvert_outfall', title: 'The dye-waste culvert outfall: an arched mouth in the weeping terrace wall pouring madder liquor into its kerbed channel, a stair up beside it', paint: culvertOutfall },
+  { k: 'tnb_culvert_outfall', title: 'The dye-waste culvert outfall: an arched mouth in the weeping terrace wall pouring spent woad into its kerbed channel, a stair up beside it', paint: culvertOutfall },
 ];
