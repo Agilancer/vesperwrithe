@@ -15,6 +15,7 @@ import { kind as ironsword } from './_ironsword.mjs';
 import { kind as redspear } from './_redspear.mjs';
 import { kind as wallarcher } from './_wallarcher.mjs';
 import { redshield } from './_redshield.mjs';
+import { kind as redhalberd } from './_redhalberd.mjs';
 import { kind as redsword } from './_redsword.mjs';
 import { kind as redbow } from './_redbow.mjs';
 
@@ -132,6 +133,7 @@ PLATE.ironsword = ironsword();
 PLATE.redspear = redspear();
 PLATE.wallarcher = wallarcher();
 PLATE.redshield = redshield();
+PLATE.redhalberd = redhalberd();
 PLATE.redsword = redsword();
 PLATE.redbow = redbow();
 
