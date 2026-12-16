@@ -19,12 +19,12 @@
 //   tn_duckboards       128 floor duckboards on cross battens over a mud gutter with a level skin of liquor
 //   tn_dye_setts        128 floor setts of the dye yard, their joints stained dull, the stain soaking down into the sand bed
 //   tn_salt_flags       128 floor the hide-floor: flags under a skin of wet salt, brine-dark where it pools
-//  D ceilings (the soffit seen side-on; the engine shows the BOTTOM rows, the mock the top: every one repeats on 32 rows)
-//   tn_ceil_loft_hides  128 ceil  drying-loft rafters with hides folded over the poles
-//   tn_ceil_skein_poles 128 ceil  roof boards and purlins, skein poles on hangers with short hanks looped over them
-//   tn_ceil_louvre_roof 128 ceil  the louvred ridge from below: slanting slats with night sky between, on rafters
-//   tn_ceil_steam_vault 128 ceil  a dye cellar's stone vault, damp-dark, streaked pale where the boiler steam condenses
-//   tn_ceil_watch_beams 128 ceil  Watch-house joists (ends seen in a row) under boards, chamfers painted oxblood, lantern hooks
+//  D ceilings (the soffit seen side-on; the engine shows the BOTTOM 32 rows: each subject is whole there, the roof goes on above it)
+//   tn_ceil_loft_hides  128 ceil  three drying poles on hangers, three whole hides (28..32, shanks and neck) over each, offset
+//   tn_ceil_skein_poles 128 ceil  roof boards and a purlin, two skein poles on hangers, hanks 28..31 long in bunches of one dye
+//   tn_ceil_louvre_roof 128 ceil  the louvred ridge from inside: 4 px slats rising 1 in 2, night between; uneven purlins, rafters
+//   tn_ceil_steam_vault 128 ceil  a dye cellar's rubble barrel vault, courses closing to the crown, steam billowing there
+//   tn_ceil_watch_beams 128 ceil  Watch-house joist ends at 21 px on the summer beam, oxblood chamfers, 2 px lantern hooks
 import { weep, bloom, oldStain, settle, P, G, idx, hash, lift, soak, mkI, rect, line, fit, field, rubbleMap, paintCells, cellMap, cid, cset, pit, dyeRun, blot, box, stud, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, DT, RB, CP, GL, MADDER, WOAD, WELD, LIQUOR, MADDER_P, MADDER_O, WOAD_O, WELD_O, LIQUOR_O, CU, VG } from './_surfaces_kit.mjs';
 
 export const ITEMS = [

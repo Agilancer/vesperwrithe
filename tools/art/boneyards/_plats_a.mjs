@@ -8,7 +8,7 @@
 //   a  byp_flushwork_offset  set-off: freestone weathering, a flint-and-freestone chequer, roll moulding, ballflower corbels
 //   a  byp_pyre_grate        riveted iron pyre grate, ash and charcoal on its bars, solid cast brackets on wall plates
 //   b  byp_tile_creasing     clunch coping, two courses of tile creasing, a round-arched clunch corbel table
-//   b  byp_thatch_hood       reed thatch hood over a vault door: sedge ridge with hazel liggers, cut eave, oak spurs
+//   b  byp_interlace_lintel  a reused cross-shaft as a lintel: a sharp two-strand interlace, chamfered corbels
 //   b  byp_bone_frieze       limewashed ossuary shelf, skulls and crossed bones set in its frieze, bone-end corbels
 //   b  byp_cast_balcony      Gothic cast-iron catacomb gallery: pierced quatrefoil fascia, openwork scroll brackets
 //   b  byp_flint_corbelling  worn freestone capping over three oversailing courses of knapped flint

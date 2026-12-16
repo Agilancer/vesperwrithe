@@ -1,0 +1,350 @@
+// Dukes' Row painter kit (PAR builder), shared by the background objects (`_bgobj_*.mjs`) and the parallax strips (`_parallax_kit.mjs` re-exports it), so a
+// landmark is drawn ONE way wherever it stands (a mansion front, a pleached lime, a clipped hound, the dovecote, the belvedere).
+// Everything is a FLAT stage flat seen square at Straker's scale (64 px): doorways 72 x 42 inside the jambs (parallax 56+), mansion storeys 96..110, windows
+// 22..28 x 30..44, balustrades 34..38, hung things clear 88. The district is OSTENTATION gone a little to seed: honey-ochre STUCCO (lampstone) with PAINTED quoins
+// (flat paint, flaking, no relief) and gilt fillets at the string courses; VERMICULATED rustication on the ground storeys (worm-tracked block faces between deep
+// V-joints); creamH dressings (architraves, cornices, keystones); grey-and-gold livery; gilded wrought iron with spear finials UP; clipped yew and box (dark green,
+// the clipping marks in short paired dashes, the moon on the upper-right crown); pleached limes (bare stems, a boxed hedge on stilts); warm narrow garden brick.
+// Light: the MOON, upper right, cold (a cool rim on what meets the sky, picked per material); warmth only in a few dim lit panes (glassG 0..1) behind plum curtains.
+// Master ramps only (ENV, ZOMBIE). Outline ink: ENV.hall[0].
+import { Img, hash as H0, vnoise, bayer, mix } from '../px.mjs';
+import { ENV as E, ZOMBIE as Z } from '../palette.mjs';
+import { outline } from '../deco/_brush.mjs';
+export { Img, bayer, vnoise, mix };
+export const cl = (v, a, b) => (v < a ? a : v > b ? b : v);
+export const at = (R, i) => R[cl(Math.round(i), 0, R.length - 1)];
+export const hash = (x, y = 0, s = 0) => H0(Math.floor(x), Math.floor(y), s);
+export const Ls = E.lampstone, Cr = E.creamH, Lm = E.limeH, St = E.stone, Gd = E.gold, Ir = E.iron, Lf = E.leaf, Gr = E.grass, Bk = E.bark, Wd = E.wood;
+export const Fs = E.firestone, Pl = E.carpetPool, Gv = E.glassV, GG = E.glassG, Sk = E.sky, Cd = E.cloud, Dp = E.deep, Mo = E.moon, Hl = E.hall, Wt = E.water;
+export const Mi = E.mist, Ea = E.earth, Fc = Z.fleshC, Bn = Z.bone, Dt = Z.dirt, Hr = Z.hair;
+// clipped yew (night): the leaf ramp under two grass steps; box is the grass ramp itself
+export const YEW = [Lf[0], Lf[1], Lf[2], Lf[3], Gr[3], Gr[4]], BOX = [Lf[1], Gr[1], Gr[2], Gr[3], Gr[4], Gr[5]];
+const WH = new Map(); for (const R of [Ls, Cr, Lm, St, Gd, Ir, YEW, BOX, Lf, Gr, Bk, Wd, Fs, Pl, Gv, GG, Sk, Cd, Dp, Mo, Hl, Wt, Mi, Ea, Fc, Bn, Dt, Hr]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
+// step a colour up (+) or down (-) its own ramp
+export const lit = (c, d) => { const w = WH.get(c); return w ? at(w[0], w[1] + d) : c; };
+export const OL = Hl[0];
+
+// periodic value noise over the 512 wrap of a strip (scale must divide 512); harmless on a plain canvas
+export const PW = 512;
+export const pn = (x, scale, seed = 0, y = 0) => { const n = PW / scale, xi = Math.floor(x / scale), f = x / scale - xi, s = f * f * (3 - 2 * f), a = H0(((xi % n) + n) % n, y, seed), b = H0((((xi + 1) % n) + n) % n, y, seed); return a + (b - a) * s; };
+// periodic 2D value noise (x wraps at 512, y free)
+export const pn2 = (x, y, sx, sy, seed = 0) => { const y0 = Math.floor(y / sy), fy = y / sy - y0, s = fy * fy * (3 - 2 * fy); return pn(x, sx, seed, y0) * (1 - s) + pn(x, sx, seed, y0 + 1) * s; };
+
+// a canvas whose writes may wrap left-right (strips); `flames` collects burning-flame points, `L` late passes (lit panes painted after the fog)
+export class Cv extends Img {
+  constructor(w, h, wrap = false) { super(w, h); this.wrap = wrap; this.flames = []; this.L = []; }
+  px(x, y, c) { x = Math.floor(x); y = Math.floor(y); if (this.wrap) x = ((x % this.w) + this.w) % this.w; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c; return this; }
+  get(x, y) { x = Math.floor(x); y = Math.floor(y); if (this.wrap) x = ((x % this.w) + this.w) % this.w; return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.d[y * this.w + x] : 0; }
+  a(x, y) { return this.get(x, y) >>> 24; }
+  rect(x, y, w, h, c) { const f = typeof c === 'function'; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, f ? c(x + i, y + j) : c); return this; }
+  hline(x0, x1, y, c) { if (x1 < x0) [x0, x1] = [x1, x0]; for (let x = x0; x <= x1; x++) this.px(x, y, c); return this; }
+  vline(x, y0, y1, c) { if (y1 < y0) [y0, y1] = [y1, y0]; for (let y = y0; y <= y1; y++) this.px(x, y, c); return this; }
+  poly(pts, c) { let y0 = 1e9, y1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } const f = typeof c === 'function';
+    for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) { const yc = y + 0.5, xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc)) xs.push(a[0] + ((yc - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); }
+      xs.sort((p, q) => p - q); for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) this.px(x, y, f ? c(x, y) : c); } return this; }
+  map(x0, y0, x1, y1, fn) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = this.get(x, y); if (c >>> 24) { const r = fn(c, x, y); if (r) this.px(x, y, r); } } }
+}
+export const shade = (T, x0, y0, x1, y1, d = 1) => T.map(x0, y0, x1, y1, (c) => lit(c, -d));
+
+// ---- masks (for clipped shapes, domes, statues) -----------------------------------------------------------------------------------------------------------------------
+export class Mask {
+  constructor(w, h, wrap = false) { this.w = w; this.h = h; this.wrap = wrap; this.m = new Uint8Array(w * h); }
+  _i(x, y) { x = Math.floor(x); y = Math.floor(y); if (this.wrap) x = ((x % this.w) + this.w) % this.w; return x >= 0 && y >= 0 && x < this.w && y < this.h ? y * this.w + x : -1; }
+  set(x, y, v = 1) { const i = this._i(x, y); if (i >= 0) this.m[i] = v; }
+  get(x, y) { const i = this._i(x, y); return i >= 0 ? this.m[i] : 0; }
+  rect(x0, y0, x1, y1, v = 1) { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) this.set(x, y, v); return this; }
+  ell(cx, cy, rx, ry, v = 1) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry; if (u * u + w * w <= 1) this.set(x, y, v); } return this; }
+  poly(pts, v = 1) { let y0 = 1e9, y1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) { const yc = y + 0.5, xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc)) xs.push(a[0] + ((yc - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); } xs.sort((p, q) => p - q); for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) this.set(x, y, v); } return this; }
+  seg(x0, y0, x1, y1, w = 2, v = 1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; for (let j = 0; j < w; j++) for (let k = 0; k < w; k++) this.set(Math.round(x - w / 2 + j), Math.round(y - w / 2 + k), v); } return this; }
+  ring(cx, cy, r0, r1, v = 1, a0 = -Math.PI, a1 = Math.PI) { for (let y = Math.floor(cy - r1); y <= Math.ceil(cy + r1); y++) for (let x = Math.floor(cx - r1); x <= Math.ceil(cx + r1); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), a = Math.atan2(y + 0.5 - cy, x + 0.5 - cx); if (d >= r0 && d < r1 && a >= a0 && a <= a1) this.set(x, y, v); } return this; }
+  line(x0, y0, x1, y1, v = 1) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))) + 1; for (let i = 0; i <= n; i++) { const t = i / n; this.set(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), v); } return this; }
+  cat(x0, y0, x1, y1, sag, v = 1, w = 1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5); for (let i = 0; i <= n; i++) { const t = i / n; for (let j = 0; j < w; j++) this.set(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t + 4 * sag * t * (1 - t)) + j, v); } return this; }
+}
+
+// ---- CLIPPED GREENERY: one shader for every yew, box, hound, peacock, cone and hedge --------------------------------------------------------------------------------------
+// Paints the mask's value `v` cells with a clipped-leaf surface: the moon (upper right) on the crown and right flank (2 and 1 steps up), the under-left in shadow,
+// the clipping marks as short paired dashes on a staggered 4 x 3 lattice (a lit dash over a dark one: a clipped tuft), never single specks; o.rough lets a few
+// unclipped sprigs stand out of the top edge (neglect). R = YEW (default) or BOX.
+export function clipped(T, M, x0, y0, x1, y1, o = {}) { const R = o.R ?? YEW, b = o.b ?? 2.6, v = o.v ?? 1, sd = o.seed ?? 3, ins = (x, y) => M.get(x, y) === v;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!ins(x, y)) continue;
+    let ul = 0; for (let k = 1; k <= 4; k++) { if (!ins(x + k, y - k)) break; ul = k; } let sh = 0; for (let k = 1; k <= 3; k++) { if (!ins(x - k, y + k)) break; sh = k; }
+    let t = b + (ul === 0 ? 2.1 : ul === 1 ? 1.2 : ul <= 3 ? 0.5 : 0) - (sh === 0 ? 1.2 : sh === 1 ? 0.6 : 0);
+    if (!ins(x, y - 1)) t = Math.max(t, b + 1.4);
+    const gy = Math.floor(y / 3), gx = Math.floor((x + (gy & 1) * 2) / 4), lx = (x + (gy & 1) * 2) - gx * 4, ly = y - gy * 3, h = hash(gx, gy, sd);
+    if (ul > 1 && sh > 0 && h > 0.45 && lx < 2) { if (ly === 0) t += 0.7; else if (ly === 1) t -= 0.8; }
+    T.px(x, y, at(R, t)); }
+  if (o.rough) for (let x = x0; x < x1; x++) { let top = -1; for (let y = y0; y < y1; y++) if (ins(x, y)) { top = y; break; } if (top < 0 || hash(x >> 1, 7, sd) > o.rough) continue; const hgt = 2 + Math.floor(hash(x, 8, sd) * 3); for (let j = 1; j <= hgt; j++) T.px(x + (j > 2 ? 1 : 0), top - j, at(R, b + (j === hgt ? 1 : 0))); } }
+// shapes (into a mask): a cone on its base line, a ball, a three-tier spiral, a squat drum, a sitting hound, a peacock; each returns nothing
+export const shapes = {
+  cone(M, cx, yb, w, h, v = 1) { M.poly([[cx - w / 2, yb], [cx - w * 0.14, yb - h + w * 0.1], [cx, yb - h], [cx + w * 0.14, yb - h + w * 0.1], [cx + w / 2, yb]], v); M.ell(cx, yb - 2, w / 2, 3, v); },
+  ball(M, cx, cy, r, v = 1) { M.ell(cx, cy, r, r * 0.94, v); },
+  // a spiral: a cone cut by a helical groove into a corkscrew of `turns` bands; the groove is open (cut to the stem)
+  spiral(M, cx, yb, w, h, turns = 4, v = 1) { for (let y = Math.floor(yb - h); y < yb; y++) { const q = (yb - y) / h, hw = (w / 2) * (1 - q * 0.86) + 1; for (let x = Math.floor(cx - hw); x <= cx + hw; x++) { const u = (x + 0.5 - cx) / hw; if (Math.abs(u) > 1) continue; const ph = q * turns + Math.asin(cl(u, -1, 1)) / Math.PI * 0.5; if (((ph % 1) + 1) % 1 < 0.17 && q > 0.04 && q < 0.95) continue; M.set(x, y, v); } } },
+  // a hound sejant (sitting, head up, facing right) clipped in yew, s = its height in px over yb
+  hound(M, cx, yb, s, v = 1, dir = 1) { const k = s / 60, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v);
+    M.ell(X(-8), Y(14), 15 * k, 14 * k, v); P([[-20, 2], [-2, 2], [6, 30], [14, 44], [4, 46], [-10, 28]]); M.ell(X(6), Y(33), 9 * k, 13 * k, v);
+    P([[2, 40], [12, 40], [16, 52], [8, 54]]); M.ell(X(12), Y(53), 7 * k, 6 * k, v); P([[14, 56], [26, 52], [27, 48], [16, 47]]); P([[6, 58], [10, 62], [11, 54]]);
+    P([[6, 0], [12, 0], [12, 30], [6, 30]]); P([[14, 0], [19, 0], [17, 28], [12, 28]]); P([[-22, 4], [-30, 6], [-33, 14], [-29, 12], [-24, 8]]); M.rect(X(-21), Y(2), X(20) + dir, Y(0), v); },
+  // a peacock on a ball: the body an egg, a slim neck and head with a three-tuft crest, the train falling behind to the ball in a long clipped sweep
+  peacock(M, cx, yb, s, v = 1, dir = 1) { const k = s / 60, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v);
+    M.ell(X(0), Y(9), 11 * k, 9 * k, v); M.ell(X(2), Y(27), 10 * k, 8 * k, v); P([[4, 30], [10, 30], [12, 46], [8, 47], [5, 36]]); M.ell(X(10), Y(48), 3.6 * k, 3.4 * k, v); P([[12, 47], [17, 46], [12, 45]]);
+    for (const [a, b] of [[8, 54], [10, 56], [12, 55]]) M.seg(X(10), Y(50), X(a), Y(b), Math.max(1, k * 1.4), v);
+    P([[-6, 30], [-24, 24], [-34, 14], [-36, 6], [-30, 10], [-20, 16], [-4, 20]]); },
+};
+// a hedge in a mask: a flat-clipped box, optionally an arched niche cut into its face (v2 = the niche's value) or a scalloped top
+export function hedgeMask(M, x0, x1, yb, h, o = {}) { const v = o.v ?? 1; M.rect(x0, yb - h, x1, yb, v); if (o.niche) { const [cx, w, nh] = o.niche; for (let y = yb - nh; y < yb; y++) for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const r = w / 2, dy = (yb - nh + r) - y; if (dy > 0 && Math.hypot(x + 0.5 - cx, dy) > r) continue; M.set(x, y, o.v2 ?? 2); } } }
+
+// ---- STUCCO and its dressings --------------------------------------------------------------------------------------------------------------------------------------------
+// honey render: flat, with broad hard-edged weathering (a darker blotch where water sat, a cleaner patch where it was made good), sparse 2..3 px grime pairs low down,
+// damp rising from the foot in a ragged tide (o.damp px), and rain streaks under whatever is passed in o.drips [[x0, x1, y]] (the sills and cornices)
+export function stucco(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, b = o.b ?? 3, R = o.R ?? Ls, ox = o.ox ?? 0, damp = o.damp ?? 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = b; const n = pn2(x + ox, y, 32, 18, sd), m = pn2(x + ox, y, 16, 10, sd + 5);
+    if (n > 0.7 && m > 0.45) t -= 0.6; else if (n < 0.22 && m < 0.5) t += 0.45;
+    if (damp && y > y1 - damp - Math.round(pn(x + ox, 16, sd + 2) * damp * 0.6)) t -= y > y1 - 3 ? 1.4 : 0.8;
+    if ((y - y0) > (y1 - y0) * 0.55 && hash((x + ox) >> 1, y, sd + 9) > 0.985) { T.px(x, y, at(R, t - 1)); T.px(x + 1, y, at(R, t - 1)); continue; }
+    T.px(x, y, at(R, t)); }
+  for (const [a, c, y] of o.drips ?? []) streaks(T, a, c, y, Math.min(y1, y + (o.dripLen ?? 26)), { R, b, seed: sd + a }); }
+// rain streaks down a wall from a line: a few 2-px wide stains a step darker, tapering and broken
+export function streaks(T, x0, x1, y0, y1, o = {}) { const sd = o.seed ?? 4, R = o.R ?? Ls; for (let x = x0; x < x1; x += 2) { if (hash(x >> 1, 1, sd) > (o.dens ?? 0.3)) continue; const len = Math.round((y1 - y0) * (0.35 + 0.65 * hash(x, 2, sd)));
+    for (let y = y0; y < y0 + len; y++) { if (y > y0 + len * 0.6 && (y & 1)) continue; for (const xx of [x, x + 1]) { const c = T.get(xx, y); if (c >>> 24 && WH.get(c)?.[0] === R) T.px(xx, y, lit(c, -1)); } } } }
+// painted quoins at a corner: long and short blocks laid alternately from the corner (side +1: the corner is at x and they run right; -1: run left), FLAT paint
+// (creamH) with a painted joint line in the stucco's own dark, faded and flaking off in clusters where the render shows through; no relief, no moon rim
+export function quoins(T, x, y0, y1, o = {}) { const s = o.side ?? 1, qh = o.qh ?? 11, L = o.long ?? 18, S = o.short ?? 11, sd = o.seed ?? 6, ref = o.ref ?? y1, R = o.R ?? Cr, b = o.b ?? 0.6;
+  for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / qh), ry = qh - 1 - (d - row * qh), len = row & 1 ? S : L;
+    for (let i = 0; i < len; i++) { const xx = x + s * i; if (ry === qh - 1) { T.px(xx, y, lit(T.get(xx, y), -1)); continue; } if (i === len - 1) { T.px(xx, y, lit(T.get(xx, y), -1)); continue; }
+      const fl = vnoise((xx + row * 13) / 3, y / 2.5, sd) > (o.flake ?? 0.74); if (fl) continue; T.px(xx, y, at(R, b + (ry === 0 ? 0.6 : 0))); } } }
+// VERMICULATED rustication: blocks `ch` tall and o.bl long breaking joint, deep V-joints (the upper chamfer lit, the lower dark, the groove the darkest), the faces
+// worm-tracked: the contour lines of a slow noise cut 1 px grooves that meander and close round raised islands (a worm-eaten look, not a pattern)
+export function vermic(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 16, bl = o.bl ?? 34, sd = o.seed ?? 2, ref = o.ref ?? y1, R = o.R ?? Ls, b = o.b ?? 3, ox = o.ox ?? 0, K = o.k ?? 3.3, plain = o.plain;
+  for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / ch), ry = ch - 1 - (d - row * ch), off = (row & 1) * Math.round(bl / 2) + (o.boff ?? 0);
+    for (let x = x0; x < x1; x++) { const u = x - x0 + off + ox, k = Math.floor(u / bl), lu = u - k * bl, hv = hash(k, row, sd); let t = b + (hv < 0.25 ? -0.35 : hv > 0.8 ? 0.3 : 0);
+      if (ry === ch - 1 || lu === bl - 1) t = b - 2.2; else if (ry === 0) t = b + 1.2; else if (ry === ch - 2) t = b - 1.1; else if (lu === bl - 2) t = b + 0.9; else if (lu === 0) t = b - 1;
+      else if (!plain && ry > 1 && ry < ch - 3 && lu > 1 && lu < bl - 3) { const f = (xx, yy) => Math.floor(vnoise((xx + k * 41 + ox) / K, (yy + row * 17) / (K * 0.85), sd + 3) * 4.2); const n0 = f(u, y); if (n0 !== f(u + 1, y) || n0 !== f(u, y + 1)) t -= 1.05; }
+      T.px(x, y, at(R, t)); } } }
+// a moulded band (string course, cornice) between x0 and x1 at top y: profile = rows from the top, each { t (tone over b), g (gilt fillet), d (modillions/dentils:
+// [pitch, width]) }; the band projects `ov` px past both ends; returns the y under it
+export const PROFILES = {
+  string: [{ t: 1.4 }, { t: 0.6 }, { t: 0.3 }, { g: 1 }, { t: -1.6 }],
+  cornice: [{ t: 1.6 }, { t: 1 }, { t: 0.4 }, { t: 0.4 }, { g: 1 }, { t: -1.8 }, { d: [9, 4], t: 0.2 }, { d: [9, 4], t: 0 }, { d: [9, 4], t: -0.2 }, { t: -1 }, { t: -0.4 }],
+  dentil: [{ t: 1.5 }, { t: 0.7 }, { t: 0.3 }, { g: 1 }, { t: -1.7 }, { d: [4, 2], t: 0.2 }, { d: [4, 2], t: 0 }, { t: -0.9 }],
+  plain: [{ t: 1.4 }, { t: 0.5 }, { t: 0.1 }, { t: -1.4 }],
+  sill: [{ t: 1.4 }, { t: 0.3 }, { t: -1.3 }],
+};
+export function band(T, x0, x1, y, prof = 'string', o = {}) { const P = typeof prof === 'string' ? PROFILES[prof] : prof, R = o.R ?? Cr, b = o.b ?? 1, ov = o.ov ?? 2, sd = o.seed ?? 8;
+  P.forEach((r, j) => { const yy = y + j, xa = x0 - ov, xb = x1 + ov; for (let x = xa; x < xb; x++) { let c;
+      if (r.g) c = o.gilt === false ? at(R, b - 0.6) : vnoise(x / 5, yy, sd) > 0.78 ? Gd[1] : (x % 11 === 3 ? Gd[3] : Gd[2]);
+      else if (r.d) { const [p, w] = r.d, lx = (((x - xa) % p) + p) % p; c = lx < w ? at(R, b + r.t + (lx === w - 1 ? 0.8 : lx === 0 ? -0.6 : 0)) : at(R, b - 2); }
+      else c = at(R, b + r.t + (x >= xb - 1 ? 0.6 : x === xa ? -0.6 : 0));
+      T.px(x, yy, c); } }); return y + P.length; }
+
+// ---- openings ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// a glazed sash: o.lit (a dim lamp somewhere inside: glassG 0..1, the plum curtains drawn to the sides, a gilt tie-back) or dark (night glass with the sky's
+// reflection in the upper panes and the moon's glint in one); glazing bars in a 3-wide grid with a heavier meeting rail
+export function glass(T, x0, y0, w, h, o = {}) { const nx = o.nx ?? 3, ny = o.ny ?? (h > 30 ? 4 : 3), sd = o.seed ?? 1, bar = o.bar ?? (o.lit ? Ls[1] : Cr[0]);
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const q = (y - y0) / h, u = (x - x0) / w; let c;
+    if (o.lit) { const core = 1 - Math.abs(u - 0.55) * 1.6 - Math.abs(q - 0.7) * 0.9; c = core > 0.55 ? GG[1] : core > 0.15 ? GG[0] : Hl[1]; if (o.dim) c = core > 0.6 ? GG[0] : Hl[1]; }
+    else c = q < 0.35 ? (u > 0.5 ? Sk[3] : Sk[2]) : q < 0.5 && hash(x >> 2, 3, sd) > 0.6 ? Sk[2] : Dp[1];
+    T.px(x, y, c); }
+  if (o.lit && o.curtains !== false) { const cw = Math.max(2, Math.round(w * 0.2)); for (const [cx0, dir] of [[x0, 1], [x0 + w - cw, -1]]) for (let y = y0; y < y0 + h; y++) { const q = (y - y0) / h, ww = Math.round(cw * (q > 0.55 ? 1 + (q - 0.55) * 0.9 : 1)); for (let i = 0; i < ww; i++) { const xx = dir > 0 ? cx0 + i : x0 + w - 1 - i, f = (i + (y >> 3)) % 3; T.px(xx, y, at(Pl, f === 0 ? 0.6 : f === 1 ? 1.5 : 1)); } if (Math.abs(q - 0.58) < 0.03) T.px(dir > 0 ? cx0 + ww - 1 : x0 + w - ww, y, Gd[2]); } }
+  for (let i = 1; i < nx; i++) T.vline(x0 + Math.round(i * w / nx) - (i === 1 && w % nx ? 0 : 0), y0, y0 + h - 1, bar);
+  for (let j = 1; j < ny; j++) { const yy = y0 + Math.round(j * h / ny); T.hline(x0, x0 + w - 1, yy, bar); if (j === ny >> 1 && ny > 2) T.hline(x0, x0 + w - 1, yy + 1, lit(bar, -1)); }
+  if (!o.lit) { const gx = x0 + Math.round(w * 2 / 3) + 1, gy = y0 + 2; T.rect(gx, gy, 2, 2, Cd[3]); T.px(gx + 2, gy, Cd[2]); } }
+// a window: architrave of creamH round the glazing, a sill on two blocky consoles, a head: 'key' (keystone), 'tri' (a small pediment on consoles), 'seg' (a
+// segmental hood), 'hood' (a flat cornice), 'arch' (a round head with voussoirs and a keystone); o.balc = a gilt-collared iron balconette over the lower third
+export function sash(T, cx, y0, w = 24, h = 36, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y1 = y0 + h, R = o.R ?? Cr, b = o.b ?? 0.8, A = o.arch ?? 3, head = o.head ?? 'key';
+  if (head === 'arch') { const r = w / 2 + A, yc = y0 + w / 2; for (let y = Math.floor(yc - r - 1); y < yc; y++) for (let x = x0 - A; x < x1 + A; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - yc); if (dd > r || dd < w / 2) continue; const a = Math.atan2(yc - y - 0.5, x + 0.5 - cx), vk = Math.floor((a / Math.PI) * 9); let t = b + (x > cx ? 0.5 : 0) + (dd > r - 1 ? 0.6 : 0); if (Math.abs(((a / Math.PI) * 9) - Math.round((a / Math.PI) * 9)) < 0.12) t = b - 1.4; if (vk === 4) t += 0.5; T.px(x, y, at(R, t)); } }
+  for (let y = (head === 'arch' ? y0 + Math.round(w / 2) : y0 - A); y < y1; y++) for (let x = x0 - A; x < x1 + A; x++) { if (x >= x0 && x < x1 && y >= y0) continue; T.px(x, y, at(R, b + (x >= x1 ? 0.7 : x === x0 - A ? -0.6 : 0) + (y === y0 - A ? 0.8 : 0))); }
+  if (head === 'arch') { glass(T, x0, y0 + Math.round(w / 2), w, h - Math.round(w / 2), o); const r = w / 2, yc = y0 + r; for (let y = y0; y < yc; y++) for (let x = x0; x < x1; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - yc) < r) T.px(x, y, o.lit ? (Math.abs(x + 0.5 - cx) < 3 ? GG[0] : Hl[1]) : Sk[2]); for (let i = -2; i <= 2; i++) { const a = Math.PI * (0.5 + i * 0.2); T.px(cx + Math.cos(a) * r * 0.6 - 0.5, yc - Math.sin(a) * r * 0.6, o.lit ? Ls[1] : Cr[0]); } }
+  else glass(T, x0, y0, w, h, o);
+  // sill and consoles
+  for (let y = y1; y < y1 + 3; y++) for (let x = x0 - A - 2; x < x1 + A + 2; x++) T.px(x, y, at(R, b + (y === y1 ? 1.2 : y === y1 + 2 ? -1.2 : 0.2) + (x >= x1 + A + 1 ? 0.5 : 0)));
+  for (const kx of [x0 - A, x1 + A - 4]) for (let y = y1 + 3; y < y1 + 7; y++) for (let x = kx; x < kx + 4 - (y - y1 - 3 > 1 ? 1 : 0); x++) T.px(x + (y - y1 - 3 > 1 && x === kx ? 1 : 0), y, at(R, b + (x === kx + 3 ? 0.6 : -0.3) - (y === y1 + 6 ? 0.8 : 0)));
+  if (head === 'key' || head === 'arch') { const ky = head === 'arch' ? y0 - A - 2 : y0 - A - 2, kh = head === 'arch' ? 7 : 6; T.poly([[cx - 4, ky], [cx + 4, ky], [cx + 3, ky + kh], [cx - 3, ky + kh]], (x, y) => at(R, b + (x >= cx + 1 ? 0.9 : 0.2) + (y === ky ? 0.6 : 0))); if (o.gilt) T.rect(cx - 1, ky + 2, 2, 2, Gd[2]); }
+  else if (head === 'tri') { const yb = y0 - A, rise = Math.round((w + 2 * A + 6) * 0.22); band(T, x0 - A, x1 + A, yb - 3, 'sill', { R, b, ov: 2 }); pedimentTri(T, x0 - A - 2, x1 + A + 2, yb - 3, rise, { R, b, lean: true }); }
+  else if (head === 'seg') { const yb = y0 - A, ww = w + 2 * A + 4, r = (ww * ww / 4 + 64) / 16; band(T, x0 - A, x1 + A, yb - 3, 'sill', { R, b, ov: 2 }); for (let y = yb - 12; y < yb - 3; y++) for (let x = x0 - A - 2; x < x1 + A + 2; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - (yb - 3 - 8 + r)); if (dd > r || y >= yb - 3) continue; T.px(x, y, at(R, b + (dd > r - 1.5 ? 1.1 : dd > r - 3 ? 0.3 : -0.8) + (x > cx + ww * 0.3 ? 0.3 : 0))); } }
+  else if (head === 'hood') band(T, x0 - A, x1 + A, y0 - A - 5, 'plain', { R, b, ov: 3 });
+  if (o.balc) railing(T, x0 - A - 2, x1 + A + 2, y1 + 1, 12, { pitch: 4, finial: false, top: true, collars: true });
+  return { x0, x1, y0, y1 }; }
+// a doorway FRAME round a dark opening exactly w x h (default 42 x 72) inside its jambs; never a leaf. kind 'aedicule' (pilasters with gilt capitals, an
+// entablature and a pediment over a fanlight), 'gibbs' (a rusticated block surround with a great keystone), 'arch' (a round head with radiating voussoirs over a
+// fanlight), 'plain' (architrave and hood). The fanlight is glazed above a transom; the opening goes down to yb. Returns { x0, x1, top }.
+export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h, R = o.R ?? Cr, b = o.b ?? 0.8, kind = o.kind ?? 'aedicule', fan = o.fan ?? (kind === 'arch' || kind === 'aedicule' ? Math.round(w / 2) : 0);
+  for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const q = (y - top) / h; T.px(x, y, at(Dp, (q < 0.12 ? 0 : q > 0.9 ? 1.6 : 1) + (x < x0 + 4 ? -0.6 : 0))); }
+  if (o.dimLit) for (let y = top + Math.round(h * 0.45); y < yb - 1; y++) for (let x = x0 + Math.round(w * 0.45); x < x1 - 4; x++) if (((x + y) & 1) === 0 || y > yb - 12) T.px(x, y, Hl[1]);
+  T.rect(x0, top - 2, w, 2, at(R, b - 0.4));
+  if (fan) { const r = w / 2, yc = top - 2; for (let y = yc - r; y < yc; y++) for (let x = x0; x < x1; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - yc); if (dd >= r) continue; const a = Math.atan2(yc - y - 0.5, x + 0.5 - cx); let c = dd < 4 ? Gd[1] : o.fanLit ? (dd < r * 0.6 ? GG[0] : Hl[1]) : (dd < r * 0.5 ? Sk[2] : Dp[1]); if (Math.abs(((a / Math.PI) * 8) - Math.round((a / Math.PI) * 8)) * dd < 0.6 && dd > 3) c = Gd[1]; if (Math.abs(dd - r * 0.62) < 0.5) c = Gd[1]; T.px(x, y, c); } }
+  const J = o.j ?? 5, fy = top - 2 - fan;
+  if (kind === 'gibbs') { for (let y = fy - 2; y < yb; y++) { const d = yb - 1 - y, row = Math.floor(d / 9), long = row & 1; for (const [xa, s] of [[x0 - 1, -1], [x1, 1]]) { const len = long ? 11 : 7; for (let i = 0; i < len; i++) { const xx = xa + s * i, ry = d - row * 9; T.px(xx, y, at(R, b + (ry === 8 ? 1 : ry === 0 ? -1.4 : 0) + (s > 0 && i === len - 1 ? 0.5 : s < 0 && i === len - 1 ? -0.6 : 0))); } } }
+    if (fan) for (let y = fy - 9; y < top - 2; y++) for (let x = x0 - 8; x < x1 + 8; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - (top - 2)); if (dd < w / 2 || dd > w / 2 + 8) continue; const a = Math.atan2(top - 2 - y - 0.5, x + 0.5 - cx), s = (a / Math.PI) * 7; let t = b + (dd > w / 2 + 7 ? 0.8 : 0) + (x > cx ? 0.4 : 0); if (Math.abs(s - Math.round(s)) < 0.1) t = b - 1.4; T.px(x, y, at(R, t)); }
+    T.poly([[cx - 6, fy - 12], [cx + 6, fy - 12], [cx + 4, fy + 4], [cx - 4, fy + 4]], (x, y) => at(R, b + (x >= cx + 1 ? 1 : 0.3) + (y === fy - 12 ? 0.6 : 0))); T.rect(cx - 1, fy - 6, 3, 3, Gd[2]); }
+  else { for (const [xa, s] of [[x0 - J, 0], [x1, 1]]) for (let y = fy; y < yb; y++) for (let i = 0; i < J; i++) T.px(xa + i, y, at(R, b + (i === J - 1 ? 0.8 : i === 0 ? -0.7 : 0.1)));
+    if (fan) for (let y = fy - 4; y < top - 2; y++) for (let x = x0 - J; x < x1 + J; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - (top - 2)); if (dd < w / 2 || dd > w / 2 + J) continue; T.px(x, y, at(R, b + (dd > w / 2 + J - 1 ? 0.9 : 0.1) + (x > cx ? 0.4 : 0))); } }
+  if (kind === 'aedicule') { const P = 7, px0 = x0 - J - P - 1, px1 = x1 + J + 1, ty = fy - (fan ? 8 : 4);
+    for (const xa of [px0, px1]) { for (let y = ty; y < yb; y++) for (let i = 0; i < P; i++) T.px(xa + i, y, at(R, b - 0.2 + (i === P - 1 ? 0.9 : i === 0 ? -0.8 : i === 2 || i === 4 ? -0.5 : 0.2))); T.rect(xa - 1, yb - 5, P + 2, 5, at(R, b)); T.hline(xa - 1, xa + P, yb - 5, at(R, b + 1)); T.rect(xa - 1, ty, P + 2, 3, Gd[1]); T.hline(xa - 1, xa + P, ty, Gd[2]); T.px(xa + P, ty + 1, Gd[2]); }
+    const ey = band(T, px0 - 1, px1 + P + 1, ty - 9, 'dentil', { R, b, ov: 2 }); pedimentTri(T, px0 - 4, px1 + P + 4, ty - 9, Math.round((px1 + P - px0 + 8) * 0.2), { R, b, cart: o.cart ?? true }); void ey; }
+  else if (kind === 'plain') band(T, x0 - J - 2, x1 + J + 2, fy - 6, 'string', { R, b, ov: 2 });
+  else if (kind === 'arch') { T.poly([[cx - 4, fy - 7], [cx + 4, fy - 7], [cx + 3, fy + 2], [cx - 3, fy + 2]], (x, y) => at(R, b + (x >= cx + 1 ? 1 : 0.3))); }
+  if (o.steps) for (let k = 0; k < o.steps; k++) for (const s of [-1, 1]) { const sx = s < 0 ? x0 - J - 9 - (kind === 'aedicule' ? 8 : 0) - k * 7 : x1 + J + (kind === 'aedicule' ? 8 : 0) + k * 7, sy = yb - (o.steps - k) * 5; for (let y = sy; y < yb; y++) for (let x = sx; x < sx + 9; x++) T.px(x, y, at(R, b + (y === sy ? 1 : y === sy + 4 ? -0.8 : 0) + (s > 0 && x === sx + 8 ? 0.4 : 0))); }
+  return { x0, x1, top: fy }; }
+// a triangular pediment with its raking cornices (lit along the slope), the tympanum a step under the wall, an optional gilt cartouche (an oval shield in scrolls)
+// or an oeil-de-boeuf (a round dark window in a moulded ring)
+export function pedimentTri(T, x0, x1, yb, rise, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.8, cx = (x0 + x1) / 2, hw = (x1 - x0) / 2, th = o.th ?? Math.max(3, Math.round(rise * 0.18)) + 1;
+  for (let y = Math.floor(yb - rise); y < yb; y++) for (let x = x0; x < x1; x++) { const top = yb - rise * (1 - Math.abs(x + 0.5 - cx) / hw); if (y + 0.5 < top) continue; const d = y + 0.5 - top; let c;
+    if (d < 1.2) c = at(R, b + (x > cx ? 1.6 : 1.1)); else if (d < th - 1) c = at(R, b + (x > cx ? 0.6 : 0.1)); else if (d < th) c = at(R, b - 1.6); else c = at(o.TR ?? Ls, (o.tb ?? 2.4) + (x > cx + hw * 0.5 ? 0.3 : 0)); T.px(x, y, c); }
+  T.hline(x0 + 2, x1 - 3, yb - 1, at(R, b - 1));
+  const my = Math.round(yb - rise * 0.42);
+  if (o.oeil) { const r = Math.max(3, Math.round(rise * 0.24)); for (let y = my - r - 2; y <= my + r + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - my); if (dd < r) T.px(x, y, o.lit ? (dd < r * 0.5 ? GG[0] : Hl[1]) : (y < my - 1 ? Sk[2] : Dp[1])); else if (dd < r + 2) T.px(x, y, at(R, b + (x > cx ? 0.8 : -0.2) + (dd > r + 1 ? 0.3 : 0))); } }
+  else if (o.cart && rise >= 14) cartouche(T, cx, my, Math.max(4, Math.round(rise * 0.26))); }
+// a gilt cartouche: an oval shield with a dull plum field, scroll ears, a little crest; dulled gilt with one glint
+export function cartouche(T, cx, cy, r) { const rx = Math.round(r * 0.8), ry = r; for (let y = -ry - 1; y <= ry + 1; y++) for (let x = -rx - 1; x <= rx + 1; x++) { const q = (x + 0.5) * (x + 0.5) / ((rx + 1) * (rx + 1)) + (y + 0.5) * (y + 0.5) / ((ry + 1) * (ry + 1)); if (q > 1) continue; const inner = (x + 0.5) * (x + 0.5) / (rx * rx * 0.5) + (y + 0.5) * (y + 0.5) / (ry * ry * 0.55) < 1; T.px(cx + x, cy + y, inner ? at(Pl, 1.4 + (x > 0 ? 0.4 : 0)) : x > 0 && y < 0 ? Gd[3] : Gd[2]); }
+  for (const s of [-1, 1]) { T.rect(cx + s * (rx + 2) - (s < 0 ? 1 : 0), cy - 1, 2, 3, Gd[s > 0 ? 2 : 1]); T.px(cx + s * (rx + 3), cy + 2, Gd[1]); } T.rect(cx - 1, cy - ry - 3, 3, 2, Gd[2]); T.px(cx + 1, cy - ry - 3, Gd[3]); }
+
+// ---- iron and stone furniture -------------------------------------------------------------------------------------------------------------------------------------------------
+// gilded wrought iron: square bars on `pitch`, top and bottom rails, SPEAR FINIALS pointing UP with gilt tips, gilt collars on the bars at mid height, standards
+// every o.std with a scroll stay; foot at yb, h tall (finials included); o.top = a flat rail cap instead of spears (a balconette)
+export function railing(T, x0, x1, yb, h, o = {}) { const p = o.pitch ?? 5, rt = yb - h + (o.finial === false ? 1 : 5), rb = yb - 3, R = Ir;
+  for (let x = x0; x < x1; x += p) { for (let y = rt; y < yb; y++) { T.px(x, y, R[2]); if (o.thick) T.px(x + 1, y, R[1]); }
+    if (o.finial !== false) { T.rect(x - 1, rt - 2, 3, 2, Gd[1]); T.px(x, rt - 3, Gd[2]); T.px(x, rt - 4, Gd[2]); T.px(x + 1, rt - 2, Gd[2]); }
+    if (o.collars !== false) { const cy = Math.round((rt + rb) / 2) + 1; T.rect(x - 1, cy, 3, 2, Gd[1]); T.px(x + 1, cy, Gd[2]); } }
+  for (const yy of [rt + (o.finial === false ? 0 : 1), rb]) { T.hline(x0 - 1, x1, yy, R[3]); T.hline(x0 - 1, x1, yy + 1, R[1]); }
+  if (o.std) for (let x = x0 + o.std; x < x1 - 4; x += o.std) { for (let y = rt - 4; y < yb; y++) { T.px(x, y, R[2]); T.px(x + 1, y, R[3]); } T.rect(x - 1, rt - 7, 4, 3, Gd[2]); T.px(x + 1, rt - 8, Gd[3]); for (let k = 0; k < 7; k++) { T.px(x - 2 - k, rt + 2 + Math.round(k * 0.9), R[2]); } } }
+// a balustrade (h 34..38 at life size): plinth, vase balusters turned (banded across, dark left, lit right), a moulded rail; dies every `n` balusters that may
+// carry o.urns ('urn' | 'ball' | 'pine'); returns the die centres
+export function balustrade(T, x0, x1, yb, o = {}) { const h = o.h ?? 36, R = o.R ?? Cr, b = o.b ?? 0.8, pitch = o.pitch ?? 8, bw = o.bw ?? 6, n = o.n ?? 6, dw = o.dw ?? 12, ph = Math.round(h * 0.16), rh = Math.round(h * 0.18), sd = o.seed ?? 5;
+  const by0 = yb - h + rh, by1 = yb - ph, bh = by1 - by0, dies = [];
+  for (let y = yb - ph; y < yb; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(R, b + (y === yb - ph ? 1.1 : y === yb - 1 ? -0.8 : 0) + (pn(x, 32, sd) > 0.72 ? -0.4 : 0)));
+  const prof = (q) => q < 0.1 ? 0.55 : q < 0.2 ? 0.34 : q < 0.32 ? 0.42 : q < 0.6 ? 0.42 + (q - 0.32) * 1.9 : q < 0.82 ? 0.95 - (q - 0.6) * 0.5 : q < 0.9 ? 0.6 : 0.85;
+  let x = x0 + 3, i = 0; for (; x + dw <= x1 - 3; i++) { if (i % (n + 1) === 0) { dies.push(x + dw / 2); for (let y = yb - h; y < yb; y++) for (let k = 0; k < dw; k++) T.px(x + k, y, at(R, b + (k === dw - 1 ? 0.8 : k === 0 ? -0.8 : 0.1))); x += dw + 2; continue; }
+    const cx = x + bw / 2; for (let y = by0; y < by1; y++) { const q = (y - by0) / bh, hw = (bw / 2) * prof(q); for (let xx = Math.floor(cx - hw); xx < Math.ceil(cx + hw); xx++) { const u = (xx + 0.5 - cx) / hw; T.px(xx, y, at(R, b + (u > 0.45 ? 0.9 : u > -0.1 ? 0.1 : -0.9))); } } x += pitch; }
+  for (let y = yb - h; y < by0; y++) for (let x2 = x0 - 2; x2 < x1 + 2; x2++) { const j = y - (yb - h); T.px(x2, y, at(R, b + (j === 0 ? 1.5 : j === 1 ? 0.7 : j === rh - 1 ? -1.4 : 0.2) + (x2 >= x1 + 1 ? 0.5 : 0))); }
+  for (const dx of dies) { const k = o.urns; if (!k) continue; if (k === 'urn') urn(T, dx, yb - h, o.uh ?? 18, { R, b }); else if (k === 'ball') ballFinial(T, dx, yb - h, o.uh ?? 8, { R, b }); else if (k === 'pine') pineapple(T, dx, yb - h, o.uh ?? 14, { R, b }); }
+  return dies; }
+// a stone ball finial on a short neck (or gilt with o.gilt)
+export function ballFinial(T, cx, yb, h = 8, o = {}) { const R = o.gilt ? Gd : o.R ?? Cr, b = o.gilt ? 1.6 : o.b ?? 0.8, r = Math.round(h * 0.42); T.rect(cx - r, yb - 2, 2 * r, 2, at(R, b - 0.5)); T.rect(cx - 1, yb - 4, 3, 2, at(R, b));
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const dd = Math.hypot(x + 0.5, y + 0.5); if (dd > r) continue; const l = ((x + 0.5) - (y + 0.5)) / r; T.px(cx + x, yb - 4 - r + y, at(R, b + (l > 0.7 ? 1.4 : l > 0.1 ? 0.6 : l < -0.8 ? -1 : 0))); } }
+// a stone pineapple finial: an egg of lozenge scales (the joints a step dark on both diagonals), a crown of leaves (stiff blades) on top, a moulded foot
+export function pineapple(T, cx, yb, h = 14, o = {}) { const R = o.gilt ? Gd : o.R ?? Cr, b = o.gilt ? 1.5 : o.b ?? 0.8, bh = Math.round(h * 0.58), r = Math.max(3, Math.round(h * 0.26)), y1 = yb - 3, y0 = y1 - bh;
+  T.rect(cx - r - 1, yb - 3, 2 * r + 2, 3, at(R, b - 0.4)); T.hline(cx - r - 1, cx + r, yb - 3, at(R, b + 0.6));
+  for (let y = y0; y < y1; y++) { const q = (y - y0) / bh, hw = r * Math.sin(Math.PI * (0.12 + q * 0.8)) + 0.5; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / hw, sc = ((x - cx) + (y - y0) * 1.0) & 3, sc2 = ((cx - x) + (y - y0) * 1.0) & 3; let t = b + (u > 0.4 ? 0.8 : u < -0.4 ? -0.7 : 0.1); if (sc === 0 || sc2 === 0) t -= 0.9; T.px(x, y, at(R, t)); } }
+  const lh = h - bh - 3; for (const [dx, hh] of [[0, lh], [-2, lh - 2], [2, lh - 1], [-3, lh - 4], [3, lh - 3]]) for (let j = 0; j < hh; j++) T.px(cx + dx + (j > hh * 0.6 ? Math.sign(dx) : 0), y0 - 1 - j, at(o.gilt ? Gd : o.leafR ?? R, b + (dx > 0 ? 0.6 : -0.2))); }
+// a stone urn (campana): a moulded foot and stem, the bowl flaring to a lipped rim with a gadrooned lower body, two scrolled handles; banded across (left dark,
+// right lit); o.plant = a clipped box ball or trailing ivy-free greenery standing in it
+export function urn(T, cx, yb, h = 18, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.8, w = Math.round(h * 0.78);
+  const prof = (q) => q > 0.9 ? 0.42 : q > 0.8 ? 0.26 : q > 0.72 ? 0.18 : q > 0.66 ? 0.34 : q > 0.42 ? 0.34 + (0.66 - q) * 0.9 : q > 0.12 ? 0.56 + (0.42 - q) * 1.05 : q > 0.06 ? 0.9 : 1;
+  for (let y = yb - h; y < yb; y++) { const q = (yb - y) / h, hw = (w / 2) * prof(1 - (yb - y - 0.5) / h); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw, qq = (y - (yb - h)) / h; let t = b + (u > 0.5 ? 1 : u > 0 ? 0.3 : u < -0.6 ? -0.9 : -0.2); if (qq < 0.07) t += 0.5; else if (qq > 0.36 && qq < 0.56 && (((x - cx) & 1) === 0)) t -= 0.6; T.px(x, y, at(R, t)); } void q; }
+  for (const s of [-1, 1]) { const hx = cx + s * (w / 2 + 1), hy = yb - h + Math.round(h * 0.18); T.px(hx, hy, at(R, b + (s > 0 ? 0.8 : -0.4))); T.px(hx, hy + 1, at(R, b + (s > 0 ? 0.4 : -0.6))); T.px(hx - s, hy + 3, at(R, b - 0.3)); T.px(hx, hy + 2, at(R, b - 0.2)); }
+  if (o.plant) { const pr = Math.round(w * 0.42), M = new Mask(T.w, T.h, T.wrap); M.ell(cx, yb - h - pr + 2, pr + 1, pr, 1); clipped(T, M, Math.floor(cx - pr - 2), yb - h - 2 * pr - 2, Math.ceil(cx + pr + 3), yb - h + 2, { R: BOX, b: 1.6, seed: cx }); } }
+// a Versailles box: a square planter of boards between corner posts with ball finials, painted livery grey with gilt bands, on four short feet; returns its top y
+export function tub(T, cx, yb, w = 22, h = 20, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y0 = yb - h, R = o.R ?? St, b = o.b ?? 3.3;
+  for (let y = y0; y < yb - 2; y++) for (let x = x0; x < x1; x++) { const lx = x - x0, post = lx < 3 || lx >= w - 3; let t = b + (post ? (lx === w - 1 || lx === 2 ? 0.6 : lx === 0 ? -0.8 : 0.3) : ((lx - 3) % 4 === 0 ? -0.8 : 0)) + (y === y0 ? 1 : 0); T.px(x, y, at(R, t)); }
+  for (const gy of [y0 + 3, yb - 6]) for (let x = x0 + 3; x < x1 - 3; x++) T.px(x, gy, x % 5 === 0 ? Gd[2] : Gd[1]);
+  for (const fx of [x0, x1 - 3]) { T.rect(fx, yb - 2, 3, 2, at(R, b - 1)); T.rect(fx, y0 - 3, 3, 2, Gd[1]); T.px(fx + 2, y0 - 3, Gd[2]); T.px(fx + 1, y0 - 4, Gd[2]); }
+  for (let x = x0 + 3; x < x1 - 3; x++) T.px(x, y0 - 1, Ea[1]); return y0 - 1; }
+
+// ---- garden brick and espaliers -----------------------------------------------------------------------------------------------------------------------------------------
+// warm narrow garden brick (thin bricks 10 x 3 in English garden-wall bond, lime joints a step dark, a sun-warmed bloom on some): o.R = Fc (default) or Fs
+export function brick(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? Fc, b = o.b ?? 1.6, sd = o.seed ?? 3, ref = o.ref ?? y1, ox = o.ox ?? 0, bh = 4, bl = 11;
+  for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / bh), ry = d - row * bh, hdr = row % 4 === 3, len = hdr ? 6 : bl, off = hdr ? 2 : (row & 1) * 5;
+    for (let x = x0; x < x1; x++) { const u = x + ox + off, k = Math.floor(u / len), lu = u - k * len, hv = hash(k, row, sd); let t = b + (hv < 0.2 ? -0.5 : hv > 0.82 ? 0.5 : 0);
+      if (ry === 0 || lu === len - 1) t = b - 1.3; else if (ry === bh - 1) t += 0.4; T.px(x, y, at(R, t)); } } }
+// a coping on a garden wall: a weathered stone roll over a drip course; the roll lit by the moon
+export function coping(T, x0, x1, y, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.7; for (let j = 0; j < 6; j++) for (let x = x0 - 2; x < x1 + 2; x++) T.px(x, y + j, at(R, b + (j === 0 ? 1.4 : j === 1 ? 0.8 : j === 4 ? -0.6 : j === 5 ? -1.4 : 0.1) + (x >= x1 + 1 ? 0.5 : 0))); return y + 6; }
+// an ESPALIER pear trained as a candelabrum: a stem to the first tier, then o.tiers horizontal arms each turned up into an upright (a U-candelabrum), nailed to the wall
+// with little lead tabs; sparse small leaves along the wood in pairs, a few small pears (a dull green-cream, never gold)
+export function espalier(T, cx, yb, h, w, o = {}) { const sd = o.seed ?? 3, tiers = o.tiers ?? 3, y0 = yb - h, t0 = yb - Math.round(h * 0.28), arm = (x0, y0_, x1, y1_) => { for (let y = Math.min(y0_, y1_); y <= Math.max(y0_, y1_); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) { T.px(x, y, at(Bk, 3 + (y === Math.min(y0_, y1_) ? 0.6 : 0))); } };
+  for (let y = t0; y < yb; y++) { T.px(cx, y, Bk[3]); T.px(cx + 1, y, Bk[4]); T.px(cx - 1, y, Bk[2]); }
+  for (let i = 0; i < tiers; i++) { const ty = t0 - Math.round(i * (t0 - y0 - 8) / tiers), reach = Math.round((w / 2) * (1 - i * 0.12)); arm(cx - reach, ty, cx + reach, ty + 1); for (const s of [-1, 1]) { const ux = cx + s * reach; arm(ux, y0 + 4, ux + (s > 0 ? 1 : 0), ty); } }
+  for (let y = y0 + 4; y < t0; y++) { T.px(cx, y, Bk[3]); T.px(cx + 1, y, Bk[4]); }
+  // leaves in pairs and a few pears, placed along the wood
+  for (let y = y0; y < yb; y += 3) for (let x = cx - w / 2 - 2; x <= cx + w / 2 + 2; x += 3) { const c = T.get(x, y); if (!(c === Bk[3] || c === Bk[4])) continue; const hh = hash(x, y, sd); if (hh > 0.62) continue; const s = hh > 0.31 ? 1 : -1; T.px(x + s, y - 1, Gr[2]); T.px(x + 2 * s, y - 1, Gr[3]); T.px(x + s, y, Gr[1]);
+    if (hh < 0.07) { T.px(x - s, y + 1, Gr[4]); T.px(x - s, y + 2, Cr[1]); T.px(x - s - 1, y + 2, Gr[3]); T.px(x - s, y + 3, Gr[2]); } } }
+
+// ---- trees -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// a PLEACHED LIME: a clean grey-brown stem to the stilt height, the trained branches running out flat at the canopy's foot, and the canopy a flat-clipped box
+// (`ch` tall) that joins its neighbours into one hedge on stilts; call limeStem for each tree, then limeBox for the run
+export function limeStem(T, cx, yb, top, o = {}) { const w = o.w ?? 5; for (let y = top; y < yb; y++) { const flare = y > yb - 5 ? (yb - y < 2 ? 2 : 1) : 0; for (let x = Math.round(cx - w / 2) - flare; x < Math.round(cx + w / 2) + flare; x++) { const u = (x + 0.5 - cx) / (w / 2 + flare); T.px(x, y, at(Bk, 2.4 + (u > 0.35 ? 1.2 : u < -0.4 ? -0.8 : 0.2) + (((y + (x * 3)) % 13) < 2 && u > -0.3 && u < 0.3 ? -0.8 : 0))); } }
+  for (const s of [-1, 1]) for (let i = 0; i < (o.reach ?? 20); i++) { const yy = top + (i > 8 ? 0 : Math.round(3 - i * 0.35)); T.px(cx + s * (w / 2 + i), yy, Bk[2 + (i & 1)]); T.px(cx + s * (w / 2 + i), yy + 1, Bk[1]); } }
+export function limeBox(T, x0, x1, ytop, ch, o = {}) { const M = new Mask(T.w, T.h, T.wrap), sd = o.seed ?? 9; for (let x = x0; x < x1; x++) { const lip = Math.round(pn(x, 8, sd) * 2), top = ytop + (hash(x >> 3, 1, sd) > 0.9 ? 1 : 0); M.rect(x, top, x + 1, ytop + ch - lip, 1); }
+  clipped(T, M, x0 - 1, ytop - 4, x1 + 1, ytop + ch + 2, { R: o.R ?? BOX, b: o.b ?? 1.8, seed: sd, rough: o.rough ?? 0.06 }); }
+// a free lime or chestnut crown (unclipped, for far rows): a cloud of rounded lobes over a short trunk, lit upper right; returns the mask
+export function crown(T, cx, yb, h, w, o = {}) { const M = new Mask(T.w, T.h, T.wrap), sd = o.seed ?? 4, top = yb - h, tr = Math.round(h * 0.3);
+  for (let i = 0; i < 9; i++) { const a = hash(i, 1, sd), b2 = hash(i, 2, sd), rx = w * (0.18 + 0.12 * hash(i, 3, sd)); M.ell(cx + (a - 0.5) * w * 0.7, top + rx + b2 * (h - tr - 2 * rx), rx, rx * 0.9, 1); }
+  M.ell(cx, top + (h - tr) * 0.55, w * 0.38, (h - tr) * 0.42, 1);
+  for (let y = yb - tr - 4; y < yb; y++) for (let x = cx - 2; x < cx + 2; x++) T.px(x, y, at(Bk, 2 + (x === cx + 1 ? 1 : x === cx - 2 ? -1 : 0)));
+  clipped(T, M, Math.floor(cx - w), top - 2, Math.ceil(cx + w), yb, { R: o.R ?? YEW, b: o.b ?? 2.2, seed: sd }); return M; }
+
+// ---- water --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// still water lying level in a basin between x0..x1 at yW: one cool sheen row, darker under; a falling sheet or thread from (x, y0) to y1: two cool tones in
+// vertical strands, the lit strand on the right, broken with gaps, a little white water where it meets the surface
+export function waterLevel(T, x0, x1, yW, depth = 3) { for (let x = x0; x < x1; x++) { T.px(x, yW, pn(x, 8, 3) > 0.45 ? Mi[2] : Mi[1]); for (let j = 1; j < depth; j++) T.px(x, yW + j, j === 1 ? Wt[3] : Wt[2]); } }
+export function fall(T, x0, w, y0, y1, o = {}) { const sd = o.seed ?? 2; for (let x = x0; x < x0 + w; x++) { const u = (x - x0) / Math.max(1, w - 1), on = w <= 2 || hash(x, 1, sd) > 0.25; if (!on) continue;
+    for (let y = y0; y < y1; y++) { if (hash(x, Math.floor((y + x * 7) / 5), sd) > 0.86) continue; T.px(x, y, u > 0.6 ? Mi[2] : (x + (y >> 2)) % 3 === 0 ? Mi[1] : Wt[3]); } }
+  for (let x = x0 - 2; x < x0 + w + 2; x++) { T.px(x, y1 - 1, Mi[2]); if (hash(x, 4, sd) > 0.5) T.px(x, y1 - 2, Mi[1]); } }
+
+// ---- composition -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+// the moon's rim on what meets the sky (tops and right faces of the silhouette in a box), picked per material (honey -> lime grey, yew -> lit green, iron -> steel...)
+const RIM = new Map(); for (const c of [...Ls, ...Cr, ...Lm]) RIM.set(c, [Lm[1], Lm[0]]); for (const c of [...YEW, ...BOX]) RIM.set(c, [Gr[4], Gr[3]]); for (const c of Ir) RIM.set(c, [Ir[4], Ir[3]]); for (const c of Gd) RIM.set(c, [Gd[3], Gd[2]]); for (const c of St) RIM.set(c, [St[5], St[4]]); for (const c of [...Fc, ...Fs]) RIM.set(c, [Fc[3], Fc[2]]); for (const c of [...Bk, ...Wd]) RIM.set(c, [Wd[3], Wd[2]]);
+export function sheen(T, x0, y0, x1, y1, o = {}) { const out = []; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const r = RIM.get(c); if (!r) continue;
+    if (!T.a(x, y - 1) && T.a(x, y + 1)) out.push([x, y, r[0]]); else if (!T.a(x + 1, y) && T.a(x - 1, y) && T.a(x, y - 1)) out.push([x, y, o.right === false ? c : r[1]]); } for (const [x, y, c] of out) T.px(x, y, c); }
+// make a background object: paint on a W x H canvas, rim it, crop, outline in hall[0], keep it at least 100 x 100 with the foot at the bottom centre
+export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); if (o.sheen !== false) sheen(T, 0, 0, W, H); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
+  let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, 100), mh = Math.max(c.h, 100);
+  if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
+  return f.length ? { img: out, flames: f } : out; }
+
+// ---- THE MANSION FRONT: one construction for Duke Ormolu's house (drb_ormolu_mansion), the bay front (drb_bay_window) and the strips' rows ----------------------------------
+// A stage flat: a vermiculated (or bossaged) ground storey with round-headed windows and a gibbs doorway, a string course with its gilt fillet, a stucco piano
+// nobile (pedimented windows, balconettes, painted quoins, optional giant pilasters with gilt capitals), an optional attic, the modillion cornice, a balustrade with
+// urns on its dies, a pediment over the centre bays, chimney stacks standing behind. o = { x0, w, yb, bays, st: [ground, nobile, attic?], door: bay | -1, lit: ['b,s'],
+// heads: per nobile bay, order: true, ped: [from, to], crown: 'balustrade' | 'cornice', chim: [dx...], win: [w, h], dw, dh, seed, b (stucco tone), rust: 'vermic' | 'boss' }
+export function pilaster(T, x, y0, y1, w = 8, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.7;
+  for (let y = y0; y < y1; y++) for (let i = 0; i < w; i++) T.px(x + i, y, at(R, b + (i === w - 1 ? 0.9 : i === 0 ? -0.8 : (i === 2 || i === w - 3) && y > y0 + 6 && y < y1 - 6 ? -0.6 : 0.1)));
+  for (let y = y1 - 5; y < y1; y++) for (let i = -1; i < w + 1; i++) T.px(x + i, y, at(R, b + (y === y1 - 5 ? 1 : y === y1 - 1 ? -0.8 : 0.2) + (i === w ? 0.5 : 0)));
+  // the gilt capital: a necking ring, two rows of acanthus clusters, the volutes curling out at the top corners, the abacus
+  for (let i = -1; i < w + 1; i++) { T.px(x + i, y0, at(R, b + 1)); T.px(x + i, y0 + 1, at(R, b - 0.6)); }
+  for (let j = 2; j < 8; j++) for (let i = 0; i < w; i++) { const lf = ((i + (j > 4 ? 1 : 0)) % 3), c = j === 7 ? Gd[1] : lf === 0 ? Gd[1] : lf === 1 ? Gd[2] : i >= w - 2 ? Gd[3] : Gd[2]; T.px(x + i, y0 + j, j > 4 && (i === 0 || i === w - 1) ? Gd[1] : c); }
+  for (const s of [-1, 1]) { const vx = s < 0 ? x - 1 : x + w; T.px(vx, y0 + 2, Gd[s > 0 ? 3 : 2]); T.px(vx, y0 + 3, Gd[1]); }
+  T.hline(x - 1, x + w, y0 + 8, at(R, b - 1)); }
+export function chimney(T, cx, yb, w = 14, h = 30, o = {}) { const x0 = Math.round(cx - w / 2), R = o.R ?? Ls, b = o.b ?? 2.8; stucco(T, x0, yb - h, x0 + w, yb, { R, b, seed: cx, ox: cx * 7 }); for (let y = yb - h; y < yb; y++) { T.px(x0 + w - 1, y, at(R, b + 0.8)); T.px(x0, y, at(R, b - 0.8)); }
+  band(T, x0, x0 + w, yb - h - 4, [{ t: 1.3 }, { t: 0.4 }, { t: 0 }, { t: -1.3 }], { R: Cr, b: 0.6, ov: 2 });
+  const n = Math.max(1, Math.round(w / 7)); for (let i = 0; i < n; i++) { const px = x0 + Math.round((i + 0.5) * w / n), ph = 6 + (i & 1) * 2; for (let y = yb - h - 4 - ph; y < yb - h - 4; y++) for (let x = px - 2; x < px + 2; x++) T.px(x, y, at(Fc, 1.6 + (x === px + 1 ? 1 : x === px - 2 ? -0.8 : 0) + (y === yb - h - 4 - ph ? 0.6 : 0))); } }
+export function mansion(T, o) { const { x0, w, yb } = o, x1 = x0 + w, nb = o.bays ?? 5, bw = w / nb, st = o.st ?? [96, 104, 56], sd = o.seed ?? 1, b = o.b ?? 3, rust = o.rust ?? 'vermic';
+  const bx = (i) => Math.round(x0 + bw * (i + 0.5)), door = o.door ?? (nb >> 1), lit = new Set(o.lit ?? []), [ww, wh] = o.win ?? [24, 36], dw = o.dw ?? 42, dh = o.dh ?? 72;
+  const yG = yb - st[0], yN = yG - 5 - st[1], yA = st[2] ? yN - 5 - st[2] : yN, drips = [];
+  // ground storey: rustication, round-headed windows let into it, the doorway
+  if (rust === 'vermic') vermic(T, x0, yG, x1, yb, { ch: o.ch ?? 16, bl: o.bl ?? 34, seed: sd, b: b - 0.2, ox: o.ox ?? 0 }); else vermic(T, x0, yG, x1, yb, { ch: o.ch ?? 12, bl: o.bl ?? 40, seed: sd, b: b - 0.2, plain: true, ox: o.ox ?? 0 });
+  for (let i = 0; i < nb; i++) { if (i === door) continue; if ((o.blind ?? []).includes(i)) continue; const y0 = yb - Math.round(st[0] * 0.44) - wh; sash(T, bx(i), y0, ww, wh, { head: 'arch', lit: lit.has(`${i},0`), seed: sd + i, gilt: true }); }
+  if (door >= 0) doorway(T, bx(door), yb, { kind: o.doorKind ?? 'gibbs', w: dw, h: dh, fan: 0, steps: o.steps ?? 0, dimLit: o.doorLit });
+  // string course, piano nobile
+  band(T, x0, x1, yG - 5, 'string', { ov: 2, seed: sd });
+  stucco(T, x0, yN, x1, yG - 5, { b, seed: sd + 1, ox: o.ox ?? 0, drips: [] });
+  if (o.quoins !== false) { quoins(T, x0, yA, yG - 5, { side: 1, seed: sd + 2 }); quoins(T, x1 - 1, yA, yG - 5, { side: -1, seed: sd + 3 }); }
+  if (o.order) for (let i = 0; i <= nb; i++) { if (i === 0 || i === nb) continue; if (o.order === 'centre' && !(i === (o.ped?.[0] ?? 1) || i === (o.ped?.[1] ?? nb - 1) + 1)) continue; pilaster(T, Math.round(x0 + bw * i) - 4, yA + (st[2] ? 0 : 2), yG - 5, 8, { b: 0.6 }); }
+  const heads = o.heads ?? ['tri', 'seg', 'tri', 'seg', 'tri', 'seg', 'tri'];
+  for (let i = 0; i < nb; i++) { const sill = yG - 5 - Math.round(st[1] * 0.38), y0 = sill - (o.nh ?? wh + 4); const r = sash(T, bx(i), y0, ww, o.nh ?? wh + 4, { head: heads[i % heads.length], lit: lit.has(`${i},1`), balc: (o.balc ?? []).includes(i), seed: sd + 10 + i }); drips.push([r.x0 - 2, r.x1 + 2, r.y1 + 7]); }
+  if (st[2]) { band(T, x0, x1, yN - 5, 'string', { ov: 1, gilt: false, seed: sd + 4 }); stucco(T, x0, yA, x1, yN - 5, { b: b - 0.15, seed: sd + 5, ox: o.ox ?? 0 }); if (o.quoins !== false) { quoins(T, x0, yA, yN - 5, { side: 1, seed: sd + 6, ref: yG - 5 }); quoins(T, x1 - 1, yA, yN - 5, { side: -1, seed: sd + 7, ref: yG - 5 }); }
+    for (let i = 0; i < nb; i++) { const ah = Math.min(22, st[2] - 18), y0 = yA + Math.round((st[2] - ah) / 2) - 2; sash(T, bx(i), y0, ww - 4, ah, { head: 'none', lit: lit.has(`${i},2`), nx: 2, ny: 2, seed: sd + 20 + i, arch: 2 }); }
+    if (o.order) for (let i = 1; i < nb; i++) { if (o.order === 'centre' && !(i === (o.ped?.[0] ?? 1) || i === (o.ped?.[1] ?? nb - 1) + 1)) continue; pilaster(T, Math.round(x0 + bw * i) - 4, yA, yN - 5, 8, { b: 0.6 }); } }
+  for (const [a, c, y] of drips) streaks(T, a, c, y, Math.min(yG - 6, y + 22), { seed: sd + a, dens: 0.35 });
+  // cornice and crown
+  const yC = band(T, x0, x1, yA - 11, 'cornice', { ov: 4, seed: sd + 8 });
+  let top = yA - 11; void yC;
+  if (o.chim) for (const [dx, ch, cw] of o.chim) chimney(T, x0 + dx, top - (o.crown === 'balustrade' ? 2 : 0), cw ?? 16, ch ?? 40, { b: b - 0.4 });
+  if (o.crown !== 'cornice') { balustrade(T, x0 - 2, x1 + 2, top, { h: o.bh ?? 30, n: o.bn ?? 5, urns: o.urns ?? 'urn', uh: o.uh ?? 16, seed: sd }); top -= (o.bh ?? 30) + (o.uh ?? 16); }
+  if (o.ped) { const [a, c] = o.ped, px0 = Math.round(x0 + bw * a) - 6, px1 = Math.round(x0 + bw * (c + 1)) + 6, rise = Math.round((px1 - px0) * 0.2), pb = yA - 11;
+    for (let y = pb - (o.crown !== 'cornice' ? (o.bh ?? 30) : 0); y < pb; y++) for (let x = px0; x < px1; x++) T.px(x, y, at(Ls, b - 0.3));
+    const pyb = pb - (o.crown !== 'cornice' ? (o.bh ?? 30) - 4 : 0); band(T, px0, px1, pyb - 11, 'cornice', { ov: 4, seed: sd + 9 }); pedimentTri(T, px0 - 6, px1 + 6, pyb - 11, rise, { oeil: o.oeil, cart: !o.oeil, lit: o.oeilLit });
+    if (o.akroter !== false) { urn(T, Math.round((px0 + px1) / 2), pyb - 11 - rise + 2, 14, {}); ballFinial(T, px0 - 4, pyb - 11, 9, {}); ballFinial(T, px1 + 4, pyb - 11, 9, {}); } }
+  return { yG, yN, yA, top, bx }; }
+// a BOW front (a full-height curved bay): drawn as a drum seen square, its value banded across the width (lit right of centre, dark at the left edge), the
+// windows and the rustication joints narrowing toward both edges; o = { cx, r (half width), yb, st: [g, n], lit, balc }
+export function bow(T, o) { const { cx, r, yb } = o, st = o.st ?? [96, 104], yG = yb - st[0], yN = yG - 5 - st[1], sd = o.seed ?? 3, b = o.b ?? 3;
+  const tone = (x) => { const u = (x + 0.5 - cx) / r; return u > 0.62 ? 0.2 : u > 0.12 ? 0.6 : u > -0.4 ? 0 : u > -0.78 ? -0.5 : -0.9; };
+  // ground: bossaged courses whose vertical joints sit at equal angles (so they crowd toward the edges)
+  for (let y = yG; y < yb; y++) { const d = yb - 1 - y, row = Math.floor(d / 12), ry = 11 - (d - row * 12); for (let x = cx - r; x < cx + r; x++) { const u = (x + 0.5 - cx) / r, a = Math.asin(cl(u, -1, 1)), k = (a / Math.PI) * 10 + (row & 1) * 0.5, lk = k - Math.floor(k); let t = b - 0.2 + tone(x); if (ry === 11) t = b - 2.2; else if (ry === 0) t += 1.1; else if (ry === 10) t -= 1; else if (lk < 0.09) t = b - 2; T.px(x, y, at(Ls, t)); } }
+  band(T, cx - r, cx + r, yG - 5, 'string', { ov: 2, seed: sd }); stucco(T, cx - r, yN, cx + r, yG - 5, { b, seed: sd + 1 }); T.map(cx - r, yN, cx + r, yG - 5, (c, x) => { const tt = tone(x); return tt >= 0.5 ? lit(c, 1) : tt <= -0.5 ? lit(c, -1) : c; });
+  for (const a of o.angles ?? [-0.75, 0, 0.75]) { const wx = cx + Math.sin(a) * (r - 8), sc = Math.cos(a), ww = Math.max(10, Math.round(24 * sc)), wh = o.wh ?? 40;
+    sash(T, wx, yG - 5 - 40 - wh, ww, wh, { head: a === 0 ? 'tri' : 'hood', lit: (o.lit ?? []).includes(a), nx: sc > 0.8 ? 3 : 2, balc: false, seed: sd + Math.round(a * 10) });
+    sash(T, wx, yb - 42 - 34, ww, 34, { head: 'key', lit: (o.litG ?? []).includes(a), nx: sc > 0.8 ? 3 : 2, seed: sd + 5 + Math.round(a * 10) }); }
+  if (o.balc) { const by = yG - 5; for (let y = by - 2; y < by + 4; y++) for (let x = cx - r - 4; x < cx + r + 4; x++) T.px(x, y, at(Cr, 0.9 + (y === by - 2 ? 1 : y === by + 3 ? -1.2 : 0))); for (const kx of [cx - r + 6, cx - 10, cx + 8, cx + r - 10]) for (let y = by + 4; y < by + 14; y++) for (let x = kx; x < kx + 5 - Math.floor((y - by - 4) / 3); x++) T.px(x, y, at(Cr, 0.7 + (x === kx ? -0.6 : 0.3))); railing(T, cx - r - 4, cx + r + 4, by - 2, 20, { pitch: 4, finial: false, collars: true, std: 24 }); }
+  band(T, cx - r, cx + r, yN - 11, 'cornice', { ov: 4, seed: sd + 2 }); return { yG, yN, top: yN - 11 }; }

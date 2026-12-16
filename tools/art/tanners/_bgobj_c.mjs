@@ -8,10 +8,10 @@ function vat(T, x0, x1, yb, h, D, sd) { for (let y = yb - h; y < yb; y++) for (l
   T.hline(x0 + 3, x1 - 4, yb - h - 1, D[1]); T.hline(x0 + 5, x1 - 6, yb - h - 2, D[0]);
   for (let k = 0; k < 3; k++) { const dx = x0 + 6 + Math.floor(hash(k, 1, sd) * (x1 - x0 - 12)), l = 5 + Math.floor(hash(k, 2, sd) * 10); for (let j = 3; j < 3 + l; j++) { T.px(dx, yb - h + j, j < 3 + l * 0.6 ? D[1] : D[0]); if (j < 3 + l * 0.4) T.px(dx + 1, yb - h + j, D[0]); } } }
 
-// the cistern tower: a rubble tower with quoins, an arched door and two slits, three corbel courses carrying the stone cistern (rough blocks, a lead-capped
+// the cistern tower: a tower dark with old lime-wash, an arched door and two slits, three corbel courses carrying the stone cistern (rough blocks, a lead-capped
 // coping and an overflow weeping down the tower); a lead pipe out to the launder head, the launder (planked trough, iron straps) on two trestles, pouring into a vat
 const cisternTower = () => mk(320, 350, (T, W, H) => { const yb = H - 1, t0 = 34, t1 = 120, tt = yb - 232, c0 = t0 - 14, c1 = t1 + 14, cb = tt - 10, ct = cb - 54;
-  rubble(T, t0, tt, t1, yb, { ref: yb, seed: 41, base: 2.2 }); quoins(T, t0, tt, yb, 1); quoins(T, t1 - 1, tt, yb, -1);
+  rubble(T, t0, tt, t1, yb, { ref: yb, seed: 41, base: 2.2 }); K.wash(T, t0, tt, t1, yb, { seed: 41 });
   door(T, (t0 + t1) >> 1, yb, { kind: 'arch', stoop: { h: 4, d: 9 } });
   for (const sy of [yb - 152, yb - 204]) { const sx = ((t0 + t1) >> 1) - 3; T.rect(sx - 3, sy - 3, 12, 26, (x, y) => at(Ls, y === sy - 3 ? 4.4 : x > sx + 6 ? 3.6 : 3)); T.rect(sx, sy, 6, 20, (x, y) => at(Dp, 0.2 + (y - sy) / 40)); }
   // three corbel courses, each a row of blocks stepping out
@@ -33,33 +33,36 @@ const cisternTower = () => mk(320, 350, (T, W, H) => { const yb = H - 1, t0 = 34
   fall(T, lx1 - 2, lx1 + 3, Math.round(ly(lx1)) - 3, yb - 42, [Wt[1], Wt[2], Wt[3]], { seed: 3 }); for (let k = 0; k < 4; k++) T.rect(lx1 - 6 + k * 3, yb - 44 - (k & 1), 3, 2, at(Wt, 3));
   rim(T, 0, 0, W, H); });
 
-// the Steps' gate: a flight of seven (rise 16) climbing left to right through a rampant arch between two piers; voussoirs radial to the curve, a raking
-// parapet over the spandrel, pier caps; at least 88 clear over every tread under the arch; wing walls stepping with the flight; a Watch lantern on its crook
+// the Steps' gate: a flight of seven (rise 16) climbing left to right, running CLEAR under a rampant arch of grey gritstone; the arch's piers stop at their
+// imposts (a moulded band on a two-course corbel) 92 over the highest tread beneath and are carried on the set-back wing walls of the gate passage, two steps
+// darker, which run on either side as the flight's parapets; voussoirs radial to the curve, a raking parapet over the spandrel, pier caps; a Watch lantern on its crook
 const stepsGate = () => mk(390, 320, (T, W, H) => { const yb = H - 1, xa = 12, xb = 380, n = 7, go = (xb - xa) / n, tread = (x) => yb - 16 * (Math.min(n - 1, Math.max(0, Math.floor((x - xa) / go))) + 1);
-  const pL0 = 116, pL1 = 146, pR0 = 240, pR1 = 270, yL = tread(pL1) - 98, yR = tread(pR0 - 1) - 98, rise = 16, ring = 13;
-  // wing walls behind the flight (a parapet each side, coping stepped with the treads)
-  const G = new Cv(W, H); rubble(G, 0, 0, W, yb + 1, { ref: yb, seed: 51, base: 2.1 });
-  for (let x = xa + 8; x < pL0; x++) { const t = tread(x); for (let y = t - 44; y < t; y++) T.px(x, y, G.get(x, y)); coping(T, x, x + 1, t - 49, 5, { base: 3 }); }
-  for (let x = pR1; x < xb - 6; x++) { const t = tread(x); for (let y = t - 44; y < t; y++) T.px(x, y, G.get(x, y)); coping(T, x, x + 1, t - 49, 5, { base: 3 }); }
-  flight(T, xa, yb, xb, yb - 16 * n, { rise: 16, rail: false, seed: 6 });
-  // the gate block: piers and spandrel in rubble, the opening cut under the intrados
+  const pL0 = 116, pL1 = 146, pR0 = 240, pR1 = 270, hi = (a, b) => { let m = 1e9; for (let x = a; x < b; x++) m = Math.min(m, tread(x)); return m; }, impL = hi(pL0 - 3, pL1 + 3) - 92, impR = hi(pR0 - 3, pR1 + 3) - 92;
+  const yL = impL - 13, yR = impR - 13, rise = 16, ring = 13, G = new Cv(W, H); rubble(G, 0, 0, W, yb + 1, { ref: yb, seed: 51, base: 2.9, R: St, R2: Ls, cool: 0.15 });
   const P = (t) => [pL1 + (pR0 - pL1) * t, yL + (yR - yL) * t - rise * Math.sin(Math.PI * t)], pts = []; for (let i = 0; i <= 240; i++) pts.push(P(i / 240));
   const intra = (x) => { const t = (x - pL1) / (pR0 - pL1); return P(Math.max(0, Math.min(1, t)))[1]; }, par = (x) => yL - 44 + (yR - yL) * (x - pL0) / (pR1 - pL0);
-  for (let x = pL0; x < pR1; x++) { const inOpen = x >= pL1 && x < pR0; for (let y = Math.round(par(x)); y < tread(x); y++) { if (inOpen && y >= intra(x)) continue; T.px(x, y, G.get(x, y)); } }
-  quoins(T, pL0, Math.round(par(pL0)), tread(pL0), 1); quoins(T, pR1 - 1, Math.round(par(pR1 - 1)), tread(pR1 - 1), -1);
-  for (const [x0, x1] of [[pL1 - 4, pL1], [pR0, pR0 + 4]]) for (let x = x0; x < x1; x++) for (let y = Math.round(intra(x)); y < tread(x); y++) T.px(x, y, at(Ls, x0 < pL1 ? 2 : 3.6));
+  // the set-back walls: the flight's parapets outside the gate (44 over the treads, coped), and inside it the passage wall up to the vault, two steps down
+  for (let x = xa + 8; x < xb - 6; x++) { const t = tread(x), inG = x >= pL0 - 6 && x < pR1 + 6, top = inG ? Math.round(x < pL1 ? impL - 6 : x >= pR0 ? impR - 6 : intra(x)) : t - 44;
+    for (let y = top; y < t; y++) T.px(x, y, K.lit(G.get(x, y), inG && y < top + 5 ? -3 : -2)); if (!inG) coping(T, x, x + 1, t - 48, 4, { base: 1.6, R: St }); }
+  flight(T, xa, yb, xb, yb - 16 * n, { rise: 16, rail: false, seed: 6 });
+  // the gate's face above the imposts: piers, spandrel and the opening under the intrados
+  for (let x = pL0; x < pR1; x++) { const bot = x < pL1 ? impL - 13 : x >= pR0 ? impR - 13 : Math.ceil(intra(x)); for (let y = Math.round(par(x)); y < bot; y++) T.px(x, y, G.get(x, y)); }
+  quoins(T, pL0, Math.round(par(pL0)), impL - 13, 1, { R: St, base: 3.4 }); quoins(T, pR1 - 1, Math.round(par(pR1 - 1)), impR - 13, -1, { R: St, base: 3.4 });
+  // the imposts: a moulded band (lit top, face, drip shadow) over a two-course corbel stepping back into the wall: the piers END here
+  for (const [x0, x1, im] of [[pL0, pL1, impL], [pR0, pR1, impR]]) { for (let y = im - 13; y < im - 8; y++) for (let x = x0 - 2; x < x1 + 2; x++) T.px(x, y, y === im - 13 ? St[5] : y === im - 9 ? St[1] : at(St, 3.3 + (x >= x1 ? 0.7 : 0)));
+    for (let c = 0; c < 2; c++) for (let y = im - 8 + c * 4; y < im - 4 + c * 4; y++) for (let x = x0 + 3 + c * 4; x < x1 - 3 - c * 4; x++) T.px(x, y, y === im - 5 + c * 4 ? St[1] : at(St, 2.8 + (x >= x1 - 5 - c * 4 ? 0.6 : 0) + (y === im - 8 + c * 4 ? 0.5 : 0))); }
   // the voussoirs: every pixel above the intrados within the ring takes the block of its nearest curve point; radial joints; lit where the ring faces the moon
   const nv = 13; for (let x = pL1 - ring - 2; x < pR0 + ring + 2; x++) for (let y = Math.round(Math.min(yL, yR) - rise - ring - 2); y < Math.max(yL, yR) + 2; y++) { let best = 1e9, bt = 0; for (let i = 0; i < pts.length; i++) { const d = (pts[i][0] - x - 0.5) ** 2 + (pts[i][1] - y - 0.5) ** 2; if (d < best) { best = d; bt = i / 240; } }
-    const d = Math.sqrt(best), [px, py] = P(bt); if (y + 0.5 > py || d > ring) continue; if (bt <= 0 && x < pL1 - 0.5) continue; if (bt >= 1 && x >= pR0) continue;
+    const d = Math.sqrt(best), py = P(bt)[1]; if (y + 0.5 > py || d > ring) continue; if (bt <= 0 && x < pL1 - 0.5) continue; if (bt >= 1 && x >= pR0) continue;
     const k = bt * nv, seam = Math.abs(k - Math.round(k)) < 0.09 * (ring / Math.max(1, d + 2)) || d > ring - 1, key = Math.floor(k) === Math.floor(nv / 2);
-    T.px(x, y, seam ? Ls[1] : at(Ls, 3.3 + (Math.floor(k) & 1 ? 0.4 : -0.1) + (key ? 0.6 : 0) + (d < 1.5 ? 0.9 : 0) + (bt > 0.55 ? 0.3 : 0))); void px; }
+    T.px(x, y, seam ? St[1] : at(St, 3.4 + (Math.floor(k) & 1 ? 0.4 : -0.1) + (key ? 0.6 : 0) + (d < 1.5 ? 0.9 : 0) + (bt > 0.55 ? 0.3 : 0))); }
   // parapet coping and the pier caps
-  for (let x = pL0 - 3; x < pR1 + 3; x++) coping(T, x, x + 1, Math.round(par(Math.max(pL0, Math.min(pR1 - 1, x)))) - 5, 5, { base: 3.1 });
-  for (const [x0, x1] of [[pL0 - 3, pL1 + 3], [pR0 - 3, pR1 + 3]]) { const yt = Math.round(par((x0 + x1) / 2)) - 14; for (let y = yt; y < yt + 10; y++) for (let x = x0; x < x1; x++) T.px(x, y, y === yt ? Ls[5] : y === yt + 9 ? Ls[1] : at(Ls, 3.1 + (x > x1 - 3 ? 0.7 : 0) + (y < yt + 3 ? 0.4 : 0)));
-    T.poly([[x0 + 2, yt], [(x0 + x1) / 2, yt - 9], [x1 - 2, yt]], (x) => at(Ls, x > (x0 + x1) / 2 ? 4 : 3)); }
-  crookLantern(T, pR1, tread(pR1 + 30) - 92, { side: 1, reach: 18 });
+  for (let x = pL0 - 3; x < pR1 + 3; x++) coping(T, x, x + 1, Math.round(par(Math.max(pL0, Math.min(pR1 - 1, x)))) - 5, 5, { base: 3, R: St });
+  for (const [x0, x1] of [[pL0 - 3, pL1 + 3], [pR0 - 3, pR1 + 3]]) { const yt = Math.round(par((x0 + x1) / 2)) - 14; for (let y = yt; y < yt + 10; y++) for (let x = x0; x < x1; x++) T.px(x, y, y === yt ? St[5] : y === yt + 9 ? St[1] : at(St, 3.3 + (x > x1 - 3 ? 0.7 : 0) + (y < yt + 3 ? 0.4 : 0)));
+    T.poly([[x0 + 2, yt], [(x0 + x1) / 2, yt - 9], [x1 - 2, yt]], (x) => at(St, x > (x0 + x1) / 2 ? 4.4 : 3.2)); }
+  const ylb = tread(pR1 + 30) - 92; if (ylb - 22 > impR - 13) throw new Error('steps gate: the crook would hang below the impost'); crookLantern(T, pR1, ylb, { side: 1, reach: 18 });
   rim(T, 0, 0, W, H);
-  for (let x = pL1; x < pR0; x++) if (tread(x) - intra(x) < 86) throw new Error(`steps gate: only ${(tread(x) - intra(x)).toFixed(0)} clear at ${x}`); });
+  for (let x = pL0 - 3; x < pR1 + 3; x++) { const top = x < pL1 + 2 ? impL : x >= pR0 - 2 ? impR : intra(x); if (tread(x) - top < 86) throw new Error(`steps gate: only ${(tread(x) - top).toFixed(0)} clear at ${x}`); } });
 
 // the culvert outfall: the terrace wall (weeping, a wet tide under the mouth) with the arched mouth at its foot pouring spent murrey liquor in hard bands onto the apron
 // and into the kerbed channel; the flight up beside it to the coping, an iron rail along the top; one design with the par_culvert strip

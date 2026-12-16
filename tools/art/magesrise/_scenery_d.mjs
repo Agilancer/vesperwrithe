@@ -135,21 +135,32 @@ const plumbTripod = () => mk(40, 62, (img) => {
   block(img, hx - 7, 58, 15, 3, PL, 3, { hi: 1, bevel: false }); for (let x = hx - 5; x <= hx + 5; x++) if (x !== hx) img.px(x, 59, GV[2]); img.px(hx, 58, GV[3]); img.px(hx, 59, GV[3]);
 });
 
-// ---------------------------------------------------------------- 31 tray of mosaic offcuts
-// the tumbling-block floor's own pattern, as a mason's sample: three rhombs to a block, pale top, mid east face, dark west face
-const BLOCK = ['....PP....', '..PPPPPP..', 'PPPPPPPPPP', 'DDPPPPPPMM', 'DDDDPPMMMM', 'DDDDDMMMMM', 'DDDDDMMMMM', 'DDDDDMMMMM', '..DDDMMM..', '....DM....'];
-const tesseraTray = () => mk(54, 22, (img) => {
-  // offcuts packed on edge in the tray, faces to us: rhombs in the three stones
-  const DIA = ['...XX...', '.XXXXXX.', 'XXXXXXXX', '.XXXXXX.', '...XX...'];
-  const T = [[PL, 5], [VB, 2], [PL, 3], [PL, 5], [VB, 2], [PL, 3]];
-  for (let k = 0; k < 6; k++) { const [R, b] = T[k], x = 3 + k * 4, y = 9 - (k % 2) - (k === 2 ? 1 : 0);
-    DIA.forEach((row, j) => { for (let i = 0; i < 8; i++) if (row[i] === 'X') img.px(x + i, y + j, idx(R, b + (j === 0 ? 1 : 0) + (i >= 6 && j < 3 ? 1 : 0) - (i === 0 ? 1 : 0))); }); }
-  // the shallow oak tray on two cleats
-  timber(img, 2, 13, 30, 6, OAK, 3, { seed: 5 }); for (let x = 3; x < 31; x++) img.px(x, 13, OAK[5]);
-  for (let x = 3; x < 31; x++) img.px(x, 19, OAK[1]); for (const x of [4, 27]) block(img, x, 19, 4, 3, OAK, 2, { hi: 0, bevel: false });
-  // the sample board stood on its edge by the tray: a slate panel framed in oak, two tumbling blocks set in it
-  block(img, 32, 6, 21, 16, OAK, 3, { hi: 1, bevel: false }); block(img, 33, 7, 19, 14, SLT, 1, { hi: 1, bevel: false });
-  for (const bx of [33, 42]) BLOCK.forEach((row, j) => { for (let i = 0; i < 10; i++) { const ch = row[i]; if (ch === '.') continue; img.px(bx + i, 9 + j, ch === 'P' ? PL[6] : ch === 'M' ? PL[4] : VB[2]); } });
+// ---------------------------------------------------------------- 31 mosaic offcut stack
+// the mosaic-cutter's stock: three slabs of the three stones (pale ward-stone, violet-black, black) stacked on chocks, a few cut rhombs
+// lying by them, and the sample panel of the tumbling-block floor stood on its edge against the stack (true rhombille: every block
+// a pale top, a violet east face, a black west face, nothing between them)
+const tumbling = (img, x0, y0, w, h, ox = 0, oy = 0) => {
+  const A = 4, S = 4, PW = 2 * A, PH = 2 * (2 + S);          // a block 8 wide; rows every 6, every other row stepped half a block
+  const inQ = (px, py, q) => { let s0 = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = q[i], [bx, by] = q[(i + 1) % 4], c = (bx - ax) * (py - ay) - (by - ay) * (px - ax); if (c === 0) continue; if (s0 === 0) s0 = Math.sign(c); else if (Math.sign(c) !== s0) return false; } return true; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const px = x + 0.5 + ox, py = y + 0.5 + oy; let face = -1;
+    for (let r = Math.floor(py / (PH / 2)) - 2; r <= Math.floor(py / (PH / 2)) + 1 && face < 0; r++) for (let c = Math.floor(px / PW) - 1; c <= Math.floor(px / PW) + 1 && face < 0; c++) {
+      const hx = c * PW + (r & 1 ? A : 0), hy = r * (PH / 2);
+      const q = A / 2, top = [[hx + A, hy], [hx + 2 * A, hy + q], [hx + A, hy + 2 * q], [hx, hy + q]], west = [[hx, hy + q], [hx + A, hy + 2 * q], [hx + A, hy + 2 * q + S], [hx, hy + q + S]], east = [[hx + A, hy + 2 * q], [hx + 2 * A, hy + q], [hx + 2 * A, hy + q + S], [hx + A, hy + 2 * q + S]];
+      if (inQ(px, py, top)) face = 0; else if (inQ(px, py, east)) face = 1; else if (inQ(px, py, west)) face = 2; }
+    img.px(x0 + x, y0 + y, face === 0 ? PL[6] : face === 1 ? VB[4] : face === 2 ? DP[2] : PL[3]); } };
+const tesseraTray = () => mk(48, 30, (img) => {
+  // the stock, west: three sawn slabs of the three stones on two chocks, each a little longer or shorter than the next
+  for (const x of [4, 20]) block(img, x, 26, 4, 3, OAK, 2, { hi: 1, bevel: false });
+  block(img, 2, 22, 27, 4, IR, 1, { hi: 1, bevel: false });                       // black
+  block(img, 4, 18, 24, 4, VB, 3, { hi: 1, bevel: false });                       // violet-black
+  block(img, 3, 14, 25, 4, PL, 3, { hi: 2, bevel: false, seed: 4 });             // pale ward-stone
+  for (const [x, y] of [[9, 21], [10, 21], [19, 25], [20, 25], [14, 17], [15, 17]]) img.px(x, y, DP[1]);    // saw-marks at the slabs' ends
+  // cut rhombs lying at the foot, flat: three, one of each stone
+  for (const [x, R, b] of [[5, PL, 4], [11, VB, 3], [30, IR, 2]]) { for (let i = 0; i < 6; i++) img.px(x + i, 29, idx(R, b - (i === 0 ? 1 : 0))); for (let i = 1; i < 5; i++) img.px(x + i + 1, 28, idx(R, b + 1)); }
+  // the sample panel, stood on its edge on the floor against the stack's east end, framed in oak
+  block(img, 24, 4, 21, 25, OAK, 3, { hi: 1, bevel: false });
+  tumbling(img, 26, 6, 17, 21, 3, 1);
+  for (let y = 6; y < 27; y++) img.px(43, y, OAK[4]);
 });
 
 // ---------------------------------------------------------------- 32 slater's stack
@@ -198,7 +209,7 @@ export const ITEMS = [
   item('sf_sigil_post', 'sigil signpost', sigilPost),
   item('sf_blue_standard', "the Rise's royal-blue standard", blueStandard),
   item('sf_plumb_tripod', "ward-setter's plumb tripod", plumbTripod),
-  item('sf_tessera_tray', 'tray of mosaic offcuts', tesseraTray),
+  item('sf_tessera_tray', 'mosaic offcut stack', tesseraTray),
   item('sf_slate_rack', "slater's rack", slateRack),
   item('sf_seal_press', 'ward-seal press', sealPress),
 ];

@@ -35,13 +35,17 @@ export const ITEMS = [
   // 12. spent tanbark thrown down as a walk: packed chips, every one a 2..4 px cluster lying flat (lit on its top, a dark gap under it),
   //     tan inner bark, grey outer bark and old black bark mixed; the crust at the top looser and lit, the pack closer and darker below
   { k: 'tn_tanbark_mulch', title: 'Spent tanbark: packed chips, loose and lit at the crust', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, EA, 0.6);
+    const S = 128, im = mkI(S, BK, 1);
     for (let x = 0; x < S; x++) for (let j = 0; j < 2; j++) P(im, x, j, idx(WD, 2.6 - j * 0.6));
-    const chips = []; for (let n = 0; n < 2600; n++) chips.push([Math.floor(hash(n, 1, 61) * S), Math.floor(hash(n, 2, 61) * S), n]);
-    chips.sort((p, q) => q[1] - p[1]);
-    for (const [x, y, n] of chips) { const q = hash(n, 3, 61), w = 2 + Math.floor(hash(n, 4, 61) * 3), h = hash(n, 5, 61) < 0.35 ? 2 : 1, deep = Math.min(1, y / 96);
-      const [R, b] = q < 0.42 ? [WD, 2.6] : q < 0.72 ? [BK, 3] : q < 0.9 ? [EA, 3] : [LM, 0.6];
-      for (let i = 0; i < w; i++) { for (let j = 0; j < h; j++) P(im, x + i, y + j, idx(R, b - deep * 0.9 + (j === 0 ? 0.7 : -0.3) + (i === w - 1 ? 0.3 : 0) + (y < 3 ? 0.5 : 0))); P(im, x + i, y + h, idx(EA, 0.4)); } }
+    // the chips lie in clumps of one kind (fresh tan, old brown bark, wet and dark, now and then a greyed one): each clump four to seven
+    // chips 2..4 wide and 2..3 deep, packed overlapping, every chip lit along its top and east end with a shadow row under it
+    const cl = []; for (let n = 0; n < 430; n++) cl.push([Math.floor(hash(n, 1, 61) * S), Math.floor(hash(n, 2, 61) * S), n]);
+    cl.sort((p, q) => q[1] - p[1]);
+    for (const [cx, cy, n] of cl) { const q = hash(n, 3, 61), [R, b] = q < 0.38 ? [WD, 2.4] : q < 0.7 ? [BK, 2.4] : q < 0.94 ? [WD, 1.4] : [LM, 0.8], m = 4 + Math.floor(hash(n, 4, 61) * 4);
+      const ch = []; for (let c = 0; c < m; c++) ch.push([cx + Math.round((hash(n, c, 62) - 0.5) * 10), cy + Math.round((hash(n, c, 63) - 0.5) * 6), c]);
+      ch.sort((p, q) => q[1] - p[1]);
+      for (const [x, y, c] of ch) { const w = 2 + Math.floor(hash(n, c, 64) * 3), h = hash(n, c, 65) < 0.3 ? 3 : 2, d = Math.min(1, (((y % S) + S) % S) / 110) * 0.6, tb = b + (hash(n, c, 66) - 0.5) * 0.5;
+        for (let i = 0; i < w; i++) { for (let j = 0; j < h; j++) P(im, x + i, y + j, idx(R, tb - d + (j === 0 ? 0.6 : 0) + (i === w - 1 && j > 0 ? 0.3 : 0) + (j === h - 1 && h === 3 ? -0.3 : 0) + (y < 3 ? 0.4 : 0))); P(im, x + i, y + h, idx(EA, 0.3)); } } }
     for (let x = 0; x < S; x++) lift(im, x, 0, 0.6);
     return topArris(settleX(im));
   } },

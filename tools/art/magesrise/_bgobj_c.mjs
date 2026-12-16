@@ -50,7 +50,7 @@ export const blastedTower = () => mk(240, 330, (T) => { const cx = 110, yb = 315
   // both edges follow the masonry: they step along whole blocks (about 9 px wide) and whole courses, the way dressed stone breaks
   const qx = (x) => Math.floor((x - cx + 200) / 9) * 9 + 4.5 + cx - 200, qy = (y) => { const C = K.courseAt(yb - 14 - y, K.ABLAQ.chs); return y + C.ry - C.ch + 1; };
   const be0 = (x) => yb - 266 + pn(x * 4, 64, 5) * 30 + pn(x * 4, 16, 6) * 10 + (x - cx) * 0.25, be = (x) => qy(Math.round(be0(qx(x))));
-  const fe = (x) => { const u = (qx(x) - cx) / r; if (Math.abs(u) >= 1) return be(x); const dep = Math.sqrt(1 - u * u) * (40 + 46 * Math.exp(-(((u - 0.22) / 0.42) ** 2))) + pn(x * 4, 16, 4) * 10; return Math.max(be(x), qy(Math.round(be0(qx(x)) + dep))); };
+  const fe = (x) => { const u = (qx(x) - cx) / r; if (Math.abs(u) >= 1) return be(x); const dep = Math.sqrt(1 - u * u) * (40 + 46 * Math.exp(-(((u - 0.22) / 0.42) ** 2))) + pn(x * 4, 32, 4) * 5; return Math.max(be(x), qy(Math.round(be0(qx(x)) + dep))); };
   for (let y = 0; y < yb; y++) for (let x = 0; x < T.w; x++) { if (Math.abs(x + 0.5 - cx) > r + 14) { if (y < yb - 120) T.px(x, y, 0); continue; } const bk = be(x), f = fe(x);
     if (y < bk) T.px(x, y, 0); else if (y < f && Math.abs(x + 0.5 - cx) < r) { const u = (x + 0.5 - cx) / r, C = K.courseAt(yb - 14 - y, K.ABLAQ.chs), pale = (C.row & 1) === 0; T.px(x, y, C.ry === 0 ? Dp[0] : at(pale ? Pl : Dp, (pale ? 1.1 : 1.3) - u * 0.6 + (y === bk ? 1 : 0) - (f - y < 8 ? 0.8 : 0))); } }
   // the fused lip along the front break: two rows of dark glass, glinting where the torn edge faces the moon

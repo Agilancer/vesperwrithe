@@ -80,19 +80,19 @@ export const ITEMS = [
   //    over a bay set back in shadow, a footing course of long blocks under it with a weep hole draining the bay
   { k: 'ap_revetment_arches', title: 'Herringbone basalt revetment with a relieving arch and weep holes', kind: 'wall', paint() {
     const S = 128, T = new Tx(S, BAS, 2.6), SP = 64, FOOT = 116;
-    const plan = []; for (let g = 0; g < 4; g++) plan.push(['L', 5], ['H', 12, g % 2 ? 1 : -1], ['H', 12, g % 2 ? -1 : 1]);
+    const plan = []; for (let g = 0; g < 3; g++) plan.push(['L', g === 1 ? 6 : 7], ['H', 16, g % 2 ? 1 : -1], ['H', 16, g % 2 ? -1 : 1]);
     let y0 = 0;
     plan.forEach(([kind, h, s], c) => {
-      if (kind === 'L') { const ls = fit(S, (k, q) => 14 + Math.floor(q * 24), 300 + c, 8); let x = Math.floor(hash(c, 1, 301) * 20);   // the levelling course
+      if (kind === 'L') { const ls = fit(S, (k, q) => 18 + Math.floor(q * 26), 300 + c, 10); let x = Math.floor(hash(c, 1, 301) * 20);   // the levelling course
         ls.forEach((w, n) => { const b = [2.3, 2.7, 3.1][Math.floor(hash(n, c, 302) * 3)];
           for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === h - 1 || i === 0) t = 0.7; else if (j === 0) t = b + 1.2; else if (i === w - 1) t += 0.6; else if (j === h - 2) t -= 0.4; T.set(x + i, y0 + j, BAS, t); }
           x += w; });
       } else {   // slabs on edge along u = x + s * j: a joint, the slab's low side (shaded when it faces down-left), its body, its high side
-        const ws = fit(S, (k, q) => 4 + Math.floor(q * 3), 310 + c, 3), off = Math.floor(hash(c, 2, 311) * S), at = new Int16Array(S), pos = new Int16Array(S); let u = 0;
+        const ws = fit(S, (k, q) => 6 + Math.floor(q * 4), 310 + c, 5), off = Math.floor(hash(c, 2, 311) * S), at = new Int16Array(S), pos = new Int16Array(S); let u = 0;
         ws.forEach((w, k) => { for (let p = 0; p < w; p++) { at[u + p] = k; pos[u + p] = p; } u += w; });
         const dl = s < 0 ? 1 : 0.35;   // a '\\' slab faces the moon on one side and away on the other; a '/' slab only a little
-        for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) { const uu = wrap(x + s * j + off, S), k = at[uu], p = pos[uu], w = ws[k], b = [2.2, 2.6, 3.0, 2.8][Math.floor(hash(k, c, 312) * 4)];
-          let t = b; if (p === 0) t = 0.8; else if (p === 1) t -= 0.7 * dl; else if (p === w - 1) t += 1.1 * dl;
+        for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) { const uu = wrap(x + s * j + off, S), k = at[uu], p = pos[uu], w = ws[k], b = [2.0, 2.4, 2.8, 3.2][Math.floor(hash(k, c, 312) * 4)];
+          let t = b; if (p === 0) t = 0.7; else if (p === 1) t -= 0.8 * dl; else if (p === w - 1) t += 1.2 * dl; else if (p === w - 2 && w > 7) t += 0.4 * dl;
           if (j === 0) t = p === 0 ? 0.6 : t + 0.9; else if (j === h - 1) t = Math.min(t, 1.2);
           T.set(x, y0 + j, BAS, t); }
       }
@@ -119,35 +119,48 @@ export const ITEMS = [
     return T.img();
   } },
 
-  // 4. the quarry face of the crag: benches cut flat and split into plates along drilled lines; every split edge keeps its row of half
-  //    drill-holes; the faces broke in a few flat planes with rough hackle at their toes; one row was split only part way and the
-  //    plug-and-feather irons are still in it
-  { k: 'ap_quarry_face', title: 'Quarry face: split benches with half drill-holes and iron wedges', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 4.2), Y0 = 18;
-    // the planes each plate broke in: a coarse power diagram over the whole face, read only as small tone steps
-    const PV = pvor(S, scatter(S, 22, 20, 63)), FC = facets(PV, 1, 0, 1);
-    [[0, 44], [44, 40], [84, 44]].forEach(([yb, h], bi) => { const y0 = yb + Y0;
-      const cuts = fit(S, (k, q) => 28 + Math.floor(q * 30), bi * 7 + 1, 14); let x = Math.floor(hash(bi, 2, 61) * 30);
-      cuts.forEach((w, n) => { const b = [3.8, 4.3, 4.7][Math.floor(hash(n, bi, 62) * 3)], back = hash(n, bi, 63) < 0.3;
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const xx = x + i, yy = y0 + j, k = (((yy % S) + S) % S) * S + (((xx % S) + S) % S), pl = PV.id[k], pd = PV.d[k];
-          let t = b + [-0.35, 0, 0.4][pl % 3]; if (pd < 1.6 && PV.nx[k] * L[0] + PV.ny[k] * L[1] > 0.3) t += 0.4;   // plane edges: a soft step, lit toward the moon
-          if (j > h - 7) { const r = hash(Math.floor((xx + 50) / 3), Math.floor(yy / 2), 71); t += r < 0.3 ? -0.9 : r > 0.75 ? 0.6 : 0; }               // the rough toe where the plate snapped
-          if (back) { t -= 1.1; if (j < 3) t = b - 2.2; if (i >= w - 3) t -= 0.9; }
-          if (j === 0) t = 0.8; else if (j === 1 && !back) t = b + 1.5; else if (j === h - 1) t -= 0.6;
-          if (i === 0) t = 0.9; else if (i === 1) t += 0.8;
-          T.set(xx, yy, BAS, t); }
-        for (let gx = 4 + (n % 2) * 3; gx < w - 5; gx += 9) { const gl = 8 + Math.floor(hash(gx, n, bi + 64) * 5);   // half drill-holes from the split edge down, a hand's breadth apart
-          for (let j = 2; j < 2 + gl; j++) { const end = j === 1 + gl; T.set(x + gx, y0 + j, BAS, back ? 1.2 : 1.8); T.set(x + gx + 1, y0 + j, BAS, (back ? 2.2 : 3.0) + (end ? 0.6 : 0)); T.set(x + gx + 2, y0 + j, BAS, (back ? 3.4 : 5.4) - (end ? 1.2 : 0)); } }
-        x += w; });
+  // 4. the quarry face of the crag: three benches, each stepped back from the one under it (a tread 8..12 deep between, its lip lit,
+  //    spalls lying on it, the inside corner dark); every bench face split off whole along its drill line, so its half-round drill
+  //    grooves run down the full face (lit on their west wall, dark on the east), the face broken into a few flat planes; open split
+  //    lines wander down from the treads, gaping at the top; one bench still holds its plug-and-feather irons in a half-made split
+  { k: 'ap_quarry_face', title: 'Quarry face: stepped benches, drill grooves down the split faces, open splits, iron wedges', kind: 'wall', paint() {
+    const S = 128, T = new Tx(S, BAS, 3.0), F = field(61, S, 4, 3);
+    const benches = [[8, 32, 2.9], [10, 34, 3.2], [12, 32, 2.7]]; let y0 = 0;
+    benches.forEach(([d, fh, b], bi) => {
+      const yf = y0 + d, slope = (hash(bi, 1, 62) - 0.5) * 0.3, planes = fit(S, (k, q) => 22 + Math.floor(q * 26), 63 + bi, 12), pt = [], ps = [];
+      let u = Math.floor(hash(bi, 2, 62) * 20); planes.forEach((w, k) => { ps.push(u); pt.push([-0.35, 0, 0.35, 0.15][Math.floor(hash(k, bi, 64) * 4)]); u += w; });
+      const planeT = (x, j) => { const uu = wrap(x - slope * j - ps[0], S); let acc = 0; for (let k = 0; k < planes.length; k++) { if (uu < acc + planes[k]) return [pt[k], uu - acc]; acc += planes[k]; } return [0, 9]; };
+      // the tread: the inside corner, the top seen from a little above (lighter toward its lip), spalls, the lip wandering and lit
+      for (let x = 0; x < S; x++) { const lip = d - 1 + (F(x, bi * 40) > 0.45 ? -1 : 0);
+        for (let j = 0; j < d; j++) { let t = j === 0 ? 0.8 : j === 1 ? 2.0 : 3.0 + Math.floor((j / d) * 3) * 0.5;
+          if (j === lip) t = 5.4; else if (j > lip) t = b - 0.6;
+          T.set(x, y0 + j, BAS, t); } }
+      for (let k = 0; k < 4; k++) { const sx = Math.floor(hash(k, bi, 65) * S), sy = y0 + d - 5 - Math.floor(hash(k, bi, 66) * (d - 7)), w = 4 + Math.floor(hash(k, bi, 67) * 4);   // spalls lying on the tread
+        for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1; if (!e) T.set(sx + i, sy - 1, BAS, i > w / 2 ? 5.0 : 4.4); T.set(sx + i, sy, BAS, e ? 3.0 : i > w / 2 ? 4.2 : 3.6); T.set(sx + i, sy + 1, BAS, i < 2 ? 1.4 : 2.4); } }
+      // the face
+      for (let j = 0; j < fh; j++) for (let x = 0; x < S; x++) { const [o, p] = planeT(x, j); let t = b + o; if (p === 0) t += 0.6;
+        if (j === 0) t = b + 1.0; if (j > fh - 4) { const r = hash(Math.floor((x + 50) / 3), Math.floor((yf + j) / 2), 71); t += r < 0.3 ? -0.9 : r > 0.75 ? 0.5 : 0; }   // the rough toe
+        if (j === fh - 1) t = Math.min(t, b - 0.8);
+        T.set(x, yf + j, BAS, t); }
+      // the drill grooves, the full height of the face (a few broken off short where the rock spalled)
+      let gx = Math.floor(hash(bi, 3, 62) * 8); while (gx < S - 6) { const end = hash(gx, bi, 68) < 0.3 ? fh - 6 - Math.floor(hash(gx, bi, 69) * 10) : fh - 3;
+        for (let j = 1; j < end; j++) { const x = gx + Math.round(slope * j); T.add(x, yf + j, 1.2); T.add(x + 1, yf + j, -0.6); T.add(x + 2, yf + j, -1.6); }
+        if (end < fh - 3) { const x = gx + Math.round(slope * end); T.add(x, yf + end, -0.6); T.add(x + 1, yf + end, -0.9); }
+        gx += 10 + Math.floor(hash(gx, bi, 70) * 6); }
+      // open split lines: from the tread's lip down the face, gaping at the top and closing to a hairline, the west lip lit
+      for (let k = 0; k < 2; k++) { let x = Math.floor(hash(k, bi, 72) * S); const len = Math.round(fh * (0.55 + hash(k, bi, 73) * 0.45));
+        for (let j = -d + 2; j < len; j++) { if (j % 3 === 0) x += hash(j, k + bi * 5, 74) < 0.5 ? -1 : 1; const gap = j < len * 0.3 ? 2 : 1, y = yf + j;
+          for (let g = 0; g < gap; g++) T.set(x + g, y, BAS, j < 0 ? 1.0 : 0.4); if (j >= 0) T.add(x - 1, y, 0.9); } }
+      y0 += d + fh;
     });
-    // the half-made split: a hairline crack, three holes with their plugs (wedges) between pairs of feathers still driven in, rust under them
-    const CY = 44 + Y0 + 20;
+    // the half-made split in the middle bench: a hairline crack, three plugs (wedges) between their feathers still driven in, rust under them
+    const CY = 8 + 32 + 10 + 18;
     for (let i = 0; i < 38; i++) { const yy = CY + (i > 24 ? 1 : 0) - (i < 6 ? 1 : 0); T.set(64 + i, yy, BAS, 0.9); T.add(64 + i, yy + 1, 0.8); }
-    for (const wx of [70, 82, 94]) { T.rect(wx - 1, CY - 5, 5, 2, IR, (i, j) => 2.6 + (j === 0 ? 1.6 : 0) + (i === 4 ? 0.6 : 0) - (i === 0 ? 0.6 : 0));   // the wedge's struck head
-      T.rect(wx, CY - 3, 3, 3, IR, (i, j) => (i === 1 ? 3.6 : 1.6) - j * 0.3);                                                                // the wedge between its feathers
+    for (const wx of [70, 82, 94]) { T.rect(wx - 1, CY - 5, 5, 2, IR, (i, j) => 2.6 + (j === 0 ? 1.6 : 0) + (i === 4 ? 0.6 : 0) - (i === 0 ? 0.6 : 0));
+      T.rect(wx, CY - 3, 3, 3, IR, (i, j) => (i === 1 ? 3.6 : 1.6) - j * 0.3);
       T.rect(wx - 1, CY - 3, 1, 3, IR, 2.2); T.rect(wx + 3, CY - 3, 1, 3, IR, 4.0);
       T.rect(wx, CY + 2, 2, 4, RU, (i, j) => 1.3 - j * 0.3 + (i ? 0.3 : 0)); }
-    stain(T, 20, 64, 26, 4, -0.8, 3); stain(T, 112, 106, 22, 3, -0.8, 9);
+    stain(T, 20, 20, 18, 4, -0.7, 3); stain(T, 112, 96, 20, 3, -0.7, 9);
     return T.img();
   } },
 

@@ -33,34 +33,19 @@ export const ITEMS = [
     for (let y = 15; y < 22; y++) { if (img.get(0, y)) P(img, 0, y, BN, 0.9); if (img.get(W - 1, y)) P(img, W - 1, y, BN, 1.8); }   // the returns at the ends
   }),
 
-  // 9 -- the thatched hood over a vault door: a block-cut sedge ridge pinned with hazel liggers, a weathered reed coat, a rounded cut
-  // eave, carried on oak spurs
-  mk('byp_thatch_hood', 'reed thatch hood: block-cut sedge ridge with hazel liggers, rounded cut eave, oak spurs', 27, OL, (img, n, W, T) => {
-    for (let x = 0; x < W; x++) { const i = x & 15, end = x === 0 ? -0.7 : 0, sc = Math.abs(((x + 4) & 7) - 3.5);
-      for (let y = 0; y < 20; y++) { let R = BZ, t;
-        if (y === 0) t = 4.1; else if (y < 7) t = [0, 3.3, 2.8, 2.9, 2.7, 2.5, 2.3][y];                        // the ridge: sedge, darker than the coat
-        else if (y === 7 || y === 8) t = y - 6 > (3.5 - sc) * 0.9 ? 1.4 : 2.2;                                    // the ridge's scalloped foot casts onto the coat
-        else if (y < 17) { R = DT; t = 3.3 - (y > 14 ? 0.3 : 0) + (y === 9 ? -0.6 : 0); }                                   // the coat, weathered grey
-        else { R = DT; t = [3.4, 2.4, 1.4][y - 17]; }
-        if (y >= 10 && y < 17 && hash(i, y >> 2, 83) < 0.14) { R = BZ; t = 3.2; }                                   // newer straw showing through
-        P(img, x, y, R, t + end); } }
-    T((x0, r, t) => { const v = variant(t, n);
-      for (let i = 0; i < 16; i++) { P(img, x0 + i, 2, BZ, 4.6); P(img, x0 + i, 3, BZ, 2); P(img, x0 + i, 5, BZ, 4.4); }   // two liggers
-      for (const s of [3, 11]) { P(img, x0 + s, 4, BZ, 4.4); P(img, x0 + s + 1, 4, BZ, 1.8); }                       // spar heads between them
-      // the coat: stems drawn down in uneven runs, a dark east-side shadow on each so they read as strands, not a hatch
-      for (let k = 0; k < 7; k++) { const sx = x0 + 1 + Math.floor(hash(k, t + v * 5, 31) * 13), sy = 9 + Math.floor(hash(k, t, 32) * 4), len = 3 + Math.floor(hash(k, t, 33) * 4);
-        for (let j = 0; j < len && sy + j < 17; j++) { P(img, sx, sy + j, DT, 4); P(img, sx + 1, sy + j, DT, 2.3); } }
-      for (let i = 0; i < 16; i += 2 + (i % 3 === 0 ? 1 : 0)) { P(img, x0 + i, 17, DT, 2.2); P(img, x0 + i + 1, 17, DT, 3.8); }                     // butt ends in the cut eave
-      if (v === 1 || r === 'c') { const mx = x0 + 3 + Math.floor(hash(t, 2, 35) * 7); gl(img, mx, 12, '.hh..|bbbbh|.sbs.', { h: idx(GR, 3), b: idx(GR, 2), s: idx(GR, 1) }); }
-      // the eave is rounded off at the ends
-      if (r === 'w' || r === 's') for (const [i, y] of [[0, 19], [1, 19], [0, 18]]) img.px(x0 + i, y, 0);
-      if (r === 'e' || r === 's') for (const [i, y] of [[15, 19], [14, 19], [15, 18]]) img.px(x0 + i, y, 0);
-      // the oak spurs: a pegged wall piece and a solid curved web under the eave
-      const spur = (x, dir) => { for (let j = 0; j < 7; j++) { P(img, x, 20 + j, WD, 1.8); P(img, x + dir, 20 + j, WD, dir > 0 ? 3 : 1.5); }
-        for (let j = 0; j < 6; j++) for (let k = 2; k < 8; k++) { const e = 1 - (k - 1) / 7 - (j / 6) ** 1.6; if (e < 0) continue; P(img, x + dir * k, 20 + j, WD, j === 0 ? 1.4 : e < 0.15 ? (dir > 0 ? 3.2 : 2.6) : 2.3); }
-        P(img, x, 22, WD, 4); P(img, x, 25, WD, 4); };
-      if (r === 'w') spur(x0 + 2, 1); if (r === 'e') spur(x0 + 13, -1); if (r === 'c' || r === 's') spur(x0 + 5, 1);
-    });
+  // 9 -- a fragment of an old cross-shaft, its plait of interlace still sharp, built into the yard wall as a lintel on chamfered corbels
+  mk('byp_interlace_lintel', 'reused cross-shaft lintel with a two-strand interlace, on chamfered corbels', 21, OL, (img, n, W, T) => {
+    for (let x = 0; x < W; x++) { const i = x & 15, end = x === 0 ? -0.6 : x === W - 1 ? 0.5 : 0;
+      [2, 1.6, 0.6].forEach((t, y) => P(img, x, y, BN, t + (y ? end : 0)));
+      [0.6, 1.4, 0.4].forEach((t, j) => P(img, x, 13 + j, BN, t + end));
+      for (let y = 3; y < 13; y++) P(img, x, y, BN, 0.45 + (y === 3 ? -0.2 : 0));                                   // the sunk ground of the panel
+      // two strands that swap over and under at every crossing; each 2 px, lit on its upper edge
+      const s1 = 7.5 + 3 * Math.sin((i / 16) * 6.283), s2 = 7.5 - 3 * Math.sin((i / 16) * 6.283), over1 = i < 4 || i >= 12;
+      for (const [sy, first] of [[s1, true], [s2, false]]) { const near = Math.abs(i - 8) < 2.5 || i < 2 || i > 13, under = near && (first ? !over1 : over1);
+        if (under) continue; const y0 = Math.round(sy - 1); P(img, x, y0, BN, 1.9 + end); P(img, x, y0 + 1, BN, 1.3 + end); P(img, x, y0 + 2, BN, 0.5); }
+      if (x === 0 || x === W - 1) for (let y = 3; y < 13; y++) P(img, x, y, BN, x ? 1.6 : 0.8); }
+    T((x0, r) => { if (r === 'm' || r === 'a') return; const cx = r === 'w' ? x0 + 6 : r === 'e' ? x0 + 9 : x0 + 8;
+      for (let j = 0; j < 5; j++) { const cut = j >= 2 ? j - 1 : 0; for (let i = cut; i < 10 - cut; i++) P(img, cx - 5 + i, 16 + j, BN, j === 0 ? 0.5 : i === 9 - cut ? 1.8 : i === cut ? 0.8 : j >= 2 ? 1 : 1.3); } });
   }),
 
   // 10 -- the ossuary chapel's shelf: limewashed, its frieze set with skulls and crossed long bones, carried on corbels of bone ends

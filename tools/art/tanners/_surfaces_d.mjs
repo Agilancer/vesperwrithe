@@ -74,10 +74,10 @@ export const ITEMS = [
     // three rows of face, a shadow under, then the night through the gap
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = (((y + (x >> 1)) % 8) + 8) % 8;
       P(im, x, y, u === 0 ? idx(WD, 3.4) : u < 4 ? idx(WD, [0, 2.6, 2.3, 1.9][u]) : u === 4 ? idx(WD, 1) : u === 5 ? idx(EA, 0.5) : idx(SK, u === 6 ? 1.2 : 1.8)); }
-    // two rafters behind the purlins, not evenly set
-    for (const [x0, w] of [[15, 6], [83, 8]]) for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) P(im, x0 + i, y, idx(WD, (i === w - 1 ? 3 : i === 0 ? 1 : i === 1 ? 1.6 : 2.2) + (y % 41 === 7 && i > 0 && i < w - 1 ? -0.8 : 0)));
+    // two rafters behind the purlins, 61 and 67 apart
+    for (const [x0, w] of [[37, 7], [98, 5]]) for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) P(im, x0 + i, y, idx(WD, (i === w - 1 ? 3 : i === 0 ? 1 : i === 1 ? 1.6 : 2.2) + (y % 41 === 7 && i > 0 && i < w - 1 ? -0.8 : 0)));
     // purlins across, nearer than the rafters, at uneven heights and of uneven size, each casting a shadow row on the slats under it
-    for (const [y0, h, sc] of [[19, 5, 61], [58, 7, 104], [104, 6, 30]]) { for (let x = 0; x < S; x++) { for (let j = 0; j < h; j++) P(im, x, y0 + j, idx(WD, j === 0 ? 3.2 : j === h - 1 ? 0.8 : j === h - 2 ? 1.6 : 2.4 - (j === 1 ? 0 : 0.2)));
+    for (const [y0, h, sc] of [[9, 4, 70], [50, 7, 14], [104, 6, 62]]) { for (let x = 0; x < S; x++) { for (let j = 0; j < h; j++) P(im, x, y0 + j, idx(WD, j === 0 ? 3.2 : j === h - 1 ? 0.8 : j === h - 2 ? 1.6 : 2.4 - (j === 1 ? 0 : 0.2)));
         lift(im, x, y0 + h, -1); }
       for (let j = 1; j < h - 1; j++) { P(im, sc, y0 + j, idx(WD, 0.8)); P(im, sc + 1, y0 + j, idx(WD, 3)); }      // a butt joint
       for (const bx of [sc - 4, sc + 4]) { P(im, bx, y0 + 2, idx(IR, 3)); P(im, bx + 1, y0 + 2, idx(IR, 4)); P(im, bx, y0 + 3, idx(IR, 2)); P(im, bx + 1, y0 + 3, idx(IR, 3)); } }

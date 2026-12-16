@@ -10,7 +10,7 @@
 //  _large_a lg_scrying_basin   86x104  a scrying basin: a broad stone bowl (rim 36) with a glyph frieze and a brass lip, water level 1 px under
 //                                       it, on a banded baluster and a two-step round plinth; a wrought-iron crook over it lets a crystal
 //                                       plumb down on a fine chain; a brass ewer on the step
-//  _large_a lg_chained_grimoire 76x100 a stone lectern (desk slope 35..41) with a closed grimoire on it, chained to the lectern by its own
+//  _large_a lg_chained_grimoire 76x100 a stone lectern seen from the front with a closed grimoire on its slope, chained to the stem by its own
 //                                       iron chain and sealed by the Duke's ochre chain and padlock; a brass lamp standard with a ward-lamp (flame 78)
 //  _large_a lg_crystal_pylon   64x160  a crystal pylon: one violet hexagonal prism, bound by three brass ward-collars, gripped at its foot by
 //                                       four brass claws in a carved ablaq plinth with a glyph panel; younger crystals breaking from its foot
@@ -180,21 +180,24 @@ const chainedGrimoire = () => mk(80, 104, (img) => { const F = 102, cx = 30;
   block(img, cx - 13, F - 5, 26, 6, PL, 3); block(img, cx - 10, F - 9, 20, 4, PL, 4);
   courses(img, cx - 6, F - 30, 12, 21, [DARK(4, 2, 12), PALE(5, 4, 12)], { seed: 5 });
   block(img, cx - 9, F - 33, 18, 3, PL, 4); hl(img, cx - 8, F - 30, 16, PL[1]);
-  // the desk: a slab 4 thick, its low west end turned up into a ledge; a corbel under it to the cap
-  const dY = (x) => F - 35 - (x - (cx - 18)) * 6 / 36;
-  for (let x = cx - 18; x <= cx + 18; x++) { const y = Math.round(dY(x)); for (let j = 0; j < 4; j++) img.px(x, y + j, idx(PL, j === 0 ? 6 : j === 3 ? 2 : x > cx + 8 ? 5 : 4)); }
-  for (let j = 0; j < 4; j++) { img.px(cx - 19, F - 38 + j, PL[j === 0 ? 6 : 4]); img.px(cx - 18, F - 38 + j, PL[j === 0 ? 6 : 5]); }
-  img.poly([[cx - 9, F - 33], [cx - 12, F - 34], [cx + 12, F - 37], [cx + 9, F - 33]], PL[3]); hl(img, cx - 8, F - 34, 18, PL[2]);
-  // the grimoire, lying on the slope from the ledge: back board, page block, front board (thickness 7), bosses at its corners
-  for (let x = cx - 17; x <= cx + 12; x++) { const y = Math.round(dY(x)) - 1, end = x === cx - 17 || x === cx + 12, inner = x > cx - 17 && x < cx + 12;
-    // the back board (on the desk), five leaves' edges of the page block (pale, in fine lines), the front board with its lit edge
-    img.px(x, y, LE[1]); for (let j = 1; j <= 5; j++) img.px(x, y - j, end ? LE[2] : j % 2 ? BN[1] : BN[0]); img.px(x, y - 6, LE[2]); img.px(x, y - 7, end ? LE[3] : LE[4]); }
-  for (const x of [cx - 17, cx + 10]) { const y = Math.round(dY(x)) - 1; rc(img, x, y - 8, 3, 2, GD[2]); img.px(x + 2, y - 8, GD[3]); img.px(x, y - 1, GD[1]); img.px(x + 1, y - 1, GD[1]); }
-  // its own iron chain from a hasp on the back board, down to a ring on the stem
-  { const hx = cx - 12, hy = Math.round(dY(hx)) - 1; img.px(hx, hy, IR[4]); chain(img, [[hx, hy + 1], [hx - 2, F - 28], [cx - 7, F - 20]], { p: 2.5 }); rc(img, cx - 8, F - 21, 2, 3, IR[4]); img.px(cx - 8, F - 19, IR[2]); }
-  // the Duke's chain: two turns round the book, the ends locked together under the desk
-  for (const x of [cx - 8, cx + 3]) { const y = Math.round(dY(x)) - 1; for (let j = -1; j <= 9; j++) { img.px(x, y - j + 1, j % 3 === 0 ? OC[4] : OC[2]); img.px(x + 1, y - j + 1, j % 3 === 1 ? OC[3] : OC[1]); } }
-  dukeChain(img, [[cx - 7, F - 33], [cx - 4, F - 29], [cx - 1, F - 27]]); dukeChain(img, [[cx + 4, F - 35], [cx + 2, F - 30], [cx, F - 27]]); padlock(img, cx - 3, F - 27, 1);
+  // the desk, seen from the front: a stone box flaring up from the cap (its face carved with a rune band), a lip along its top that the
+  // book rests on, and the slope above it, tilted toward us
+  for (let y = F - 44; y < F - 33; y++) { const v = (y - (F - 44)) / 11, hw = 16 - v * 6; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); img.px(x, y, PL[y === F - 34 ? 2 : u > 0.82 ? 5 : u < 0.1 ? 3 : 4]); } }
+  glyphRow(img, cx - 9, F - 42, 4, { small: true, glow: 2, gap: 2, seed: 11, R: PL, hotP: 0 });
+  for (let x = cx - 17; x < cx + 17; x++) { img.px(x, F - 46, PL[x > cx + 12 ? 6 : 5]); img.px(x, F - 45, PL[2]); }
+  for (let y = F - 50; y < F - 46; y++) for (let x = cx - 16; x < cx + 16; x++) img.px(x, y, PL[y === F - 50 ? 5 : 3]);
+  // the grimoire, closed, lying on the slope: its spine to the west (raised bands), the fore-edge of its pages to the east, the board's
+  // face toward us in violet-black leather with brass corners and a brass boss bearing a glyph
+  const bx0 = cx - 14, bx1 = cx + 13, by0 = F - 61, by1 = F - 47;
+  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { let c = DP[2]; if (y === by0) c = DP[4]; else if (x >= bx1 - 2) c = y === by0 + 1 ? BN[3] : (y & 1 ? BN[1] : BN[2]); else if (x <= bx0 + 2) c = x === bx0 ? DP[1] : DP[3]; else if (y >= by1) c = BN[1]; else if (x === bx1 - 3) c = DP[3]; else if (y === by1 - 1) c = DP[1]; img.px(x, y, c); }
+  for (const y of [by0 + 3, by0 + 7, by0 + 11]) { img.px(bx0, y, DP[3]); img.px(bx0 + 1, y, DP[4]); img.px(bx0 + 2, y, DP[2]); }
+  for (const [x, y, sx, sy] of [[bx0 + 3, by0 + 1, 1, 1], [bx1 - 4, by0 + 1, -1, 1], [bx0 + 3, by1 - 1, 1, -1], [bx1 - 4, by1 - 1, -1, -1]]) { img.px(x, y, GD[2]); img.px(x + sx, y, GD[sx < 0 ? 3 : 2]); img.px(x, y + sy, GD[1]); img.px(x + sx * 2, y, GD[1]); img.px(x, y + sy * 2, GD[1]); }
+  { const mx = cx - 1, my = by0 + 7; for (let j = -4; j <= 4; j++) { const hw = 4 - Math.abs(j); for (let i = -hw; i <= hw; i++) img.px(mx + i, my + j, GD[Math.abs(i) === hw || Math.abs(j) === 4 ? (i > 0 || j < 0 ? 3 : 1) : 1]); }
+    img.px(mx, my - 2, GV[3]); img.px(mx, my - 1, GV[4]); img.px(mx, my, GV[3]); img.px(mx - 1, my + 1, GV[2]); img.px(mx + 1, my + 1, GV[2]); img.px(mx, my + 2, GV[2]); }
+  // the Duke's chain: two turns down over the boards, drawn together under the lip to his padlock hanging on the desk's face
+  dukeChain(img, [[cx - 9, by0 - 1], [cx - 9, by1 + 2], [cx - 3, F - 41]]); dukeChain(img, [[cx + 7, by0 - 1], [cx + 7, by1 + 2], [cx + 1, F - 41]]); padlock(img, cx - 4, F - 42, 1);
+  // its own iron library chain: from a hasp on the spine, looping down to a ring on the stem
+  { const hx = bx0 - 1, hy = by0 + 9; img.px(hx, hy, IR[4]); img.px(hx, hy + 1, IR[2]); chain(img, [[hx - 1, hy + 2], [hx - 3, F - 40], [cx - 10, F - 28], [cx - 7, F - 22]], { p: 2.5 }); rc(img, cx - 8, F - 23, 2, 3, IR[4]); img.px(cx - 8, F - 21, IR[2]); }
   // the lamp standard: a brass rod on its own turned foot, a stay to the stem, a swan neck and a hung ward-lamp (the flame at 78)
   const lx = cx + 26; rc(img, cx + 6, F - 24, 2, 3, BZ[3]); img.px(cx + 7, F - 24, BZ[5]); hl(img, cx + 8, F - 23, lx - cx - 8, BZ[3]); hl(img, cx + 8, F - 22, lx - cx - 8, BZ[1]);
   for (let y = F - 88; y < F - 3; y++) { img.px(lx, y, BZ[4]); img.px(lx + 1, y, BZ[2]); } for (const y of [F - 60, F - 30]) { hl(img, lx - 1, y, 4, BZ[5]); hl(img, lx - 1, y + 1, 4, BZ[2]); }
@@ -230,6 +233,6 @@ export const ITEMS = [
   lg('lg_glyph_circle', 'The glyph circle: a round two-step dais of ward-stone with brass rings let into both nosings and a faint violet glyph band on its riser; four ward-stones round it seen side-on (a slant-topped menhir, a squat stone with a crystal in a brass socket bound by the Duke\'s padlocked chain, a needle with a brass pyramidion set back a step darker, a holed stone); nail constellations; crystal at its foot', 'floor', glyphCircle),
   lg('lg_ward_bell_frame', 'A ward-bell frame: oak posts on ablaq footings, an iron-strapped head beam under a flat gable of lozenge slates, three tuned bronze bells (26, 20, 15) dead-hung by crown staples, each struck by a bell-crank hammer pivoted on a hanger; the ropes run down through a chiming rail to royal-blue sallies', 'floor', wardBellFrame),
   lg('lg_scrying_basin', 'A scrying basin: a broad shallow ward-stone bowl (rim 36) with a glowing glyph frieze and a brass lip, its water level 1 px under the lip, on a banded baluster over a two-step round plinth; a wrought-iron crook lets a crystal plumb down on a fine chain over the water; a brass ewer on the step; crystal at the foot', 'floor', scryingBasin),
-  lg('lg_chained_grimoire', 'A chained grimoire: a stone lectern (desk sloping 35 to 41) with a thick closed grimoire, chained to the lectern by its own iron chain and sealed by the Duke\'s ochre chain and padlock; a brass lamp standard beside it with a hung ward-lamp (cold flame at 78)', 'floor', chainedGrimoire),
+  lg('lg_chained_grimoire', 'A chained grimoire: a stone lectern seen from the front (a flared desk with a rune band, a lip, the slope tilted toward us), a closed grimoire on it in violet-black leather with brass corners and a glyph boss, chained to the stem by its own iron chain and bound shut by two turns of the Duke\'s ochre chain locked under the lip; a brass lamp standard beside it with a hung ward-lamp (cold flame at 78)', 'floor', chainedGrimoire),
   lg('lg_crystal_pylon', 'A crystal pylon: one long violet hexagonal prism with a pointed termination, bound by three nailed brass ward-collars and gripped at its foot by four brass claws, on a carved ablaq plinth with a sunk glyph panel; younger crystals breaking from its foot', 'floor', crystalPylon),
 ];

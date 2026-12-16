@@ -106,8 +106,9 @@ export const ITEMS = [
       for (const w0 of ws) { const w = w0 - 1 - Math.floor(hash(x, r, 74) * 2), th = ch - 4, k = x * 31 + r, grey = hash(k, 1, 75) < 0.78;
         for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, lift2 = Math.round(Math.pow(Math.abs(2 * u - 1), 3) * 3), top = y0 + 3 - lift2, east = i >= w - 2, west = i === 0;
           for (let j = 0; j < th + lift2 - (lift2 > 1 ? 1 : 0); j++) { const y = top + j; let c;
-            const inner = j === 0 || (lift2 >= 2 && j === 1);
-            if (inner) c = idx(hash(k, 2, 75) < 0.5 ? WD : CU, (hash(k, 2, 75) < 0.5 ? 3.4 : 1.6) + (east ? 0.6 : 0) + (j === 0 && lift2 >= 2 ? 0.4 : 0));
+            const inner = lift2 >= 1 && j <= lift2;                             // the inner face shows only where the slab curls up
+            if (inner) c = idx(hash(k, 2, 75) < 0.5 ? WD : CU, (hash(k, 2, 75) < 0.5 ? 3 : 1.2) + (j === 0 ? 0.5 : 0) + (east ? 0.4 : 0));
+            else if (j === 0) c = grey ? idx(LM, 1.4 + (east ? 0.4 : 0)) : idx(BK, 3.6);
             else if (grey) { const fis = (j === 2 || j === th - 2) && hash((x + i) >> 2, j + k, 76) < 0.6; c = fis ? idx(BK, 1.2) : idx(j === th + lift2 - 2 ? BK : LM, j === th + lift2 - 2 ? 1.6 : 0.6 + (east ? 0.5 : west ? -0.4 : 0) + (hash((x + i) >> 3, j, k) < 0.2 ? -0.4 : 0)); }
             else c = idx(BK, (j === th + lift2 - 2 ? 1.4 : 3) + (east ? 0.6 : 0) - ((j === 2 && hash((x + i) >> 2, k, 77) < 0.5) ? 1.2 : 0));
             P(im, x + i, y, c); }
