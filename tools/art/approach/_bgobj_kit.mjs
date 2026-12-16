@@ -119,7 +119,7 @@ export function gable(T, x0, x1, ye, h, o = {}) { const R = o.R ?? CY, v0 = o.t 
 // a DRUM seen square: courses alternating 12 and 20 of black rock-faced blocks whose joints fall at equal angles round the drum (so the blocks narrow toward both
 // edges), the value banded across the width (shadow left, the lit band right of centre, a falloff at the right limb)
 export const drumBand = (s) => (s < -0.78 ? -1.5 : s < -0.42 ? -0.9 : s < -0.05 ? -0.3 : s < 0.38 ? 0.3 : s < 0.74 ? 0.9 : 0.4);
-export function drumWall(T, cx, w, y0, y1, o = {}) { const sd = o.seed ?? 3, R = o.R ?? GS, t0 = o.t ?? 2, hw = w / 2, dA = o.dA ?? 0.32; let y = y1, r = 0;
+export function drumWall(T, cx, w, y0, y1, o = {}) { const sd = o.seed ?? 3, R = o.R ?? GS, t0 = o.t ?? 2, hw = w / 2, dA = o.dA ?? 0.5; let y = y1, r = 0;
   while (y > y0) { const ch = r & 1 ? 12 : 20, ya = Math.max(y0, y - ch), ph = (r & 1) * dA * 0.5 + hash(r, 1, sd) * 0.1;
     for (let yy = ya; yy < y; yy++) for (let x = Math.ceil(cx - hw); x < cx + hw; x++) { const sx = (x + 0.5 - cx) / hw; if (Math.abs(sx) >= 1) continue; const th = Math.asin(sx), k = Math.floor((th + Math.PI / 2 + ph) / dA), kt = (th + Math.PI / 2 + ph) / dA - k, ly = yy - ya;
       const thN = Math.asin(Math.min(1, (x + 1.5 - cx) / hw)), kN = Math.floor((thN + Math.PI / 2 + ph) / dA); let v = t0 + drumBand(sx) + (hash(r, k, sd) - 0.5) * 0.4;

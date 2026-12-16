@@ -40,7 +40,7 @@ export const castleGate = obj(420, 360, (T, W, H) => { const yb = H - 6, gx = 21
     coping(T, dir < 0 ? a + 30 : a, dir < 0 ? b : b - 30, yb - 124, 6, { R: CY, seed: 42 + sd, bw: 24 }); spikes(T, dir < 0 ? a + 30 : a, dir < 0 ? b : b - 30, yb - 124, { pitch: 7, h: 7, dull: true });
     scree(T, a - 6, b + 6, yb, (x) => yb - 4 - Math.round(10 * Math.max(0, 1 - Math.abs(x - (dir < 0 ? a + 10 : b - 10)) / 30)), { seed: 9 + sd }); brazier(T, dir < 0 ? b - 20 : a + 20, yb - 124, 26); }
   gateBlock(T, gx, yb, yb - 180);
-  for (const [cx, sd] of [[gx - 106, 1], [gx + 106, 2]]) drumTower(T, cx, yb, top, sd);
+  for (const [cx, sd] of [[gx - 106, 1], [gx + 106, 2]]) drumTower(T, cx, yb, top, sd, { t: 3.1, ct: 3.0 });   // a step lighter: obj() darkens one
   for (let x = 4; x < W - 4; x++) for (let y = yb; y < H; y++) T.px(x, y, at(CY, y === yb ? 3.4 : 2 - (y - yb) * 0.2 + ((x % 9) < 2 ? -0.6 : 0)));
 });
 

@@ -4,8 +4,8 @@
 // ward-bells, crystal breaking out of the rock, and the Duke's dull ochre padlocked chains. Everything wraps both ways (P() writes
 // modulo S). Floors keep row 0 as the lit walking crust and their last row a lit arris (the vertical wrap falls inside a lit line);
 // ceilings keep their soffit on the last rows (the game shows a floor's top 32 rows and a ceiling's bottom 32 rows).
-import { P, G, rect, line, lift, field, mkI, wrap, hash, idx, E, Z, HP, Img, tone, disc, ring, blot } from '../lab/_surfaces_kit.mjs';
-export { P, G, rect, line, lift, field, mkI, wrap, hash, idx, E, Z, HP, Img, tone, disc, ring, blot };
+import { P, G, rect, line, lift, field, mkI, wrap, hash, idx, E, Z, HP, Img, tone, disc, ring, blot, settle } from '../lab/_surfaces_kit.mjs';
+export { P, G, rect, line, lift, field, mkI, wrap, hash, idx, E, Z, HP, Img, tone, disc, ring, blot, settle };
 
 // the Rise's ramps (docs/briefs/art-magesrise.md: Palette)
 export const PL = E.pool, ST = E.stone, DP = E.deep, IR = E.iron, AU = E.gold, BZ = E.bronze, GV = E.glassV, GB = E.glass, IC = E.ice,
@@ -81,17 +81,30 @@ function link(im, x, y, k, s, R, b) {
     else glyph(im, x, y - 1, 'a|b|c', q);
   }
 }
+// a heavy link (the Duke's gate chain): flat, an open oval 6 x 4; edge-on, a bar 4 x 2; tipped to the chain's run
+function heavy(im, x, y, k, s, R, b) {
+  const pal = { a: idx(R, b + 0.6), b: idx(R, b + 1.3), c: idx(R, b + 0.4), d: idx(R, b - 0.6), e: idx(R, b + 0.8), f: idx(R, b - 1.2), g: idx(R, b - 0.2) };
+  if (k % 2 === 0) {
+    if (Math.abs(s) < 0.5) glyph(im, x - 3, y - 2, '.abbc.|d....e|d....e|.ffff.', pal);
+    else if (Math.abs(s) < 2) glyph(im, x - 3, y - 3, s > 0 ? '.ab...|d..c..|.d..e.|..d..e|...ff.' : '...bc.|..c..e|.a..e.|d..e..|.ff...', pal);
+    else glyph(im, x - 2, y - 3, '.bc.|d..e|d..e|d..e|.ff.', pal);
+  } else {
+    if (Math.abs(s) < 0.5) glyph(im, x - 2, y - 1, 'abbc|gffg', pal);
+    else if (Math.abs(s) < 2) glyph(im, x - 2, y - 2, s > 0 ? 'ab..|gbc.|.gfc|..gf' : '..bc|.bcf|abf.|gf..', pal);
+    else glyph(im, x - 1, y - 2, 'bc|bc|gf|gf', pal);
+  }
+}
 // a chain hung in a swag from (x0, y0) to (x1, y1), sagging `sag` px at its middle (a parabola: a short chain is close to one)
 export function swag(im, x0, y0, x1, y1, sag, o = {}) {
-  const R = o.R || OC, b = o.b ?? 2, pitch = o.pitch ?? 3.2, yAt = (x) => { const u = (x - x0) / (x1 - x0); return y0 + (y1 - y0) * u + 4 * sag * u * (1 - u); };
+  const R = o.R || OC, b = o.b ?? 2, pitch = o.pitch ?? (o.heavy ? 4.6 : 3.2), L = o.heavy ? heavy : link, yAt = (x) => { const u = (x - x0) / (x1 - x0); return y0 + (y1 - y0) * u + 4 * sag * u * (1 - u); };
   let k = 0, x = x0; const pts = [];
   while (x <= x1) { const y = yAt(x), s = (yAt(x + 0.5) - yAt(x - 0.5)); pts.push([Math.round(x), Math.round(y), k, s]); x += Math.max(0.6, pitch / Math.sqrt(1 + s * s)); k++; }
-  for (const [px, py, kk, s] of pts) if (kk % 2) link(im, px, py, kk, s, R, b);
-  for (const [px, py, kk, s] of pts) if (!(kk % 2)) link(im, px, py, kk, s, R, b);
+  for (const [px, py, kk, s] of pts) if (kk % 2) L(im, px, py, kk, s, R, b);
+  for (const [px, py, kk, s] of pts) if (!(kk % 2)) L(im, px, py, kk, s, R, b);
   return pts;
 }
 // a chain hanging straight down from (x, y) for len px (a loose end)
-export function chainDown(im, x, y, len, o = {}) { const R = o.R || OC, b = o.b ?? 2; for (let j = 0, k = 0; j < len; j += 3, k++) link(im, x, y + j, k, 99, R, b); }
+export function chainDown(im, x, y, len, o = {}) { const R = o.R || OC, b = o.b ?? 2; for (let j = 0, k = 0; j < len; j += o.heavy ? 4 : 3, k++) (o.heavy ? heavy : link)(im, x, y + j, k, 99, R, b); }
 // the Duke's padlock: a dull ochre-brass body 6 x 6 under an iron shackle, a dark keyhole, lit upper right
 export function padlock(im, x, y, o = {}) {
   glyph(im, x + 1, y, '.ab.|c..d|c..d', { a: idx(IR, 3), b: idx(IR, 4), c: idx(IR, 2), d: idx(IR, 3.6) });

@@ -46,17 +46,17 @@ export const ITEMS = [
     }
     return settle(im);
   } },
-  // 2. lime render, grey in the moon and a step darker where the damp has got in; two old repairs in a darker mix, their edges
-  //    trowelled straight; the splash band where the vats stand: an old dull tide of madder soaked in, ragged along its top, the
+  // 2. lime render gone mauve-grey with soot and damp (a step darker where the damp gets in, in clusters); two hairline cracks; the
+  //    splash band where the vats stand: an old dull tide of madder soaked in, ragged along its top, the
   //    spatter of fresh dye thrown up out of it in 2..4 px clusters just under and over that edge, a few tongues run down; drip
   //    curtains let down from the terrace above
   { k: 'tn_dye_render', title: 'Dye-splashed lime render: splash band at vat height, drip curtains', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LM, 1), F = field(31, S, 4, 2), F2 = field(38, S, 5, 4);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = F(x, y), u = F2(x, y); if (v < -0.15 || u < -0.5) P(im, x, y, idx(LM, 0.4)); }      // damp, one step down
-    // repairs: two patches of a darker, browner mix, straight trowelled edges, a lit top edge and a shadow line under
-    for (const [x0, y0, w, h] of [[84, 18, 26, 17], [14, 60, 20, 13]]) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const ed = j === 0 ? 0.8 : j === h - 1 ? -0.6 : i === w - 1 ? 0.4 : 0; P(im, x0 + i, y0 + j, idx(DT, 2.6 + ed + (hash((x0 + i) >> 2, (y0 + j) >> 1, 39) < 0.12 ? -0.5 : 0))); } for (let i = 0; i < w; i++) P(im, x0 + i, y0 + h, idx(LM, 0)); }
-    // hairline cracks from the repairs' corners, wandering
-    for (const [x0, y0, n] of [[110, 35, 18], [34, 73, 12]]) { let x = x0, y = y0; for (let k = 0; k < n; k++) { P(im, x, y, idx(LM, 0)); y++; if (hash(k, x0, 3) < 0.4) { x += hash(k, x0, 4) < 0.6 ? 1 : -1; P(im, x, y - 1, idx(LM, 0)); } } }
+    const S = 128, im = mkI(S, GM, 1), F = field(31, S, 4, 2);
+    // damp in the render: clusters of 2..5 px a step down, thicker under the terrace's lip and just over the splash band
+    for (let n = 0; n < 16; n++) { const top = n < 7, cx = Math.floor(hash(n, 2, 32) * S), cy = top ? 4 + Math.floor(hash(n, 3, 32) * 18) : 84 - Math.floor(hash(n, 3, 32) * 14), rx = 5 + hash(n, 4, 32) * 7, ry = 2 + hash(n, 5, 32) * 3;
+      blot(cx, cy, rx, ry, n + 5, (x, y) => P(im, x, y, BN[0]), 0.3); }
+    // hairline cracks, wandering
+    for (const [x0, y0, n] of [[110, 35, 18], [34, 73, 12]]) { let x = x0, y = y0; for (let k = 0; k < n; k++) { P(im, x, y, idx(GM, 0)); y++; if (hash(k, x0, 3) < 0.4) { x += hash(k, x0, 4) < 0.6 ? 1 : -1; P(im, x, y - 1, idx(LM, 0)); } } }
     // the splash band: an old madder tide soaked in, its top ragged in steps of 2..4 px, a dark foot line
     const topAt = (x) => 98 + Math.round(F(x * 3, 5) * 3) + Math.floor(hash(x >> 2, 3, 36) * 4) - 1;
     for (let x = 0; x < S; x++) { for (let y = topAt(x); y < 118; y++) soak(im, x, y, MADDER_O, y > 113 ? -1 : 0); if (hash(x >> 1, 9, 37) < 0.8) soak(im, x, 118, MADDER_O, -1); }

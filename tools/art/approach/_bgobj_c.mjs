@@ -1,7 +1,7 @@
 // The Castle Approach background objects, part C (roster in part A): the fallen colossal head, the flame-horn banner pylon, the cliff-edge hoist crane.
 import * as K from './_bgobj_kit.mjs';
 import { obj, cage } from './_bgobj_a.mjs';
-const { basalt, cyclo, mono, scree, pole, banner, streamer, horns, lantern, at, hash, vnoise, Dp, St, Ir, Bk, Wd, Cp, BS, CY } = K;
+const { basalt, cyclo, mono, scree, pole, banner, streamer, horns, lantern, at, hash, vnoise, Dp, St, Ir, Bk, Wd, Cp, Br, BS, CY } = K;
 
 const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
 const g2 = (x, y, cx, cy, s) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * s * s));
@@ -43,7 +43,7 @@ export const fallenHead = obj(360, 260, (T, W, H) => { const yb = H - 2, ox = 15
   const prof = (x) => yb - 10 - Math.round(52 * Math.max(0, 1 - Math.abs(x - 96) / 110) ** 1.3 + 14 * Math.max(0, 1 - Math.abs(x - 262) / 70) + 4 * Math.sin(x / 9));
   scree(T, 4, 356, yb, prof, { seed: 13, sz: 10, szy: 7, t: 2 });
   for (const [bx, by, rx, ry] of [[34, yb - 26, 18, 12], [318, yb - 20, 22, 13], [246, yb - 14, 12, 8]]) for (let y = by - ry; y <= by + ry; y++) for (let x = bx - rx; x <= bx + rx; x++) { const u = (x + 0.5 - bx) / rx, w = (y + 0.5 - by) / ry, d = u * u + w * w; if (d > 1) continue; const l = u * 0.6 - w * 0.8; T.px(x, y, at(BS, 2 + (l > 0.45 && d > 0.4 ? 1.6 : l > 0.1 ? 0.6 : l < -0.5 ? -1 : 0) + (vnoise(x / 5, y / 4, bx) > 0.7 ? -0.6 : 0))); }
-  T.poly([[266, yb - 28], [278, yb - 38], [296, yb - 44], [292, yb - 36], [282, yb - 24]], (x, y) => at(CY, y < yb - 36 ? 3.4 : 2)); });
+  T.poly([[302, yb - 29], [309, yb - 39], [326, yb - 45], [335, yb - 37], [331, yb - 29]], (x, y) => at(CY, y < yb - 38 ? 3.4 : 2)); T.hline(303, 330, yb - 29, Dp[0]); });   // a chip of the crown resting on the boulder
 
 // 9: the flame-horn banner pylon: two tall poles with iron bands and horn finials, a crossbar, a long blood-red banner hung from it with the great horns on it in
 // black, a fringe at its foot, a pennant streaming from each pole top; guy ropes to anchor stones with iron rings
@@ -51,20 +51,37 @@ const bigHorns = (T, cx, y, w, h, c) => { for (const sg of [-1, 1]) { const pts 
     for (const [x, yy, r] of pts) for (let py = Math.floor(yy - r / 2); py <= yy + r / 2; py++) for (let px = Math.floor(x - r / 2); px <= x + r / 2; px++) T.px(px, py, c);
     const [tx, ty] = pts[40]; for (let k = 0; k < 6; k++) { T.px(tx - sg * k * 0.5, ty - k, c); T.px(tx + sg * (2 + k * 0.4), ty - k * 0.7 + 1, c); } }
   for (let py = y + h - 4; py < y + h + 6; py++) for (let px = cx - 7 + (py - y - h + 4) * 0.6; px <= cx + 7 - (py - y - h + 4) * 0.6; px++) T.px(px, py, c); };
+// a long banner HUNG from rings under a crossbar: the hoist edge straight under the bar, the fly bellying in the wind down its length in S-curves (both edges
+// bending together, the light and shade turning with them), its pleats converging up into the ties (two or three to each ring, shallow sags between),
+// a hem that waves, a fringe. Returns the belly S(q) so a device can follow it.
+const hangBanner = (T, x0, y0, w, h, ties, o = {}) => { const R = o.R ?? Cp, d = o.dull ?? 0, amp = o.amp ?? 6, drift = o.drift ?? -8, nS = o.waves ?? 1.3;
+  const S = (q) => amp * Math.pow(q, 1.1) * Math.sin(q * nS * Math.PI * 2) + drift * q * q, dS = (q) => (S(q + 0.004) - S(q - 0.004)) / 0.008 / h;
+  const top = [], bot = []; ties.forEach((tx, i) => { const k = i === 0 || i === ties.length - 1 ? 1 : 2; for (let m = 0; m < k; m++) top.push(tx); }); top.forEach((_, j) => bot.push(x0 + (j + 0.5) * w / top.length));
+  const ease = (q) => { const t = Math.min(1, q / 0.55); return t * t * (3 - 2 * t); }, hem = (i) => h - 4 + Math.round(2.4 * Math.sin(i / w * Math.PI * 3 + 0.7));
+  for (let j = 0; j < h + 6; j++) { const q = j / h, off = S(q), e = ease(q), L = [x0, ...top.map((t, k) => t + (bot[k] - t) * e), x0 + w], bl = 0;
+    for (let i = 0; i < w; i++) { const x = x0 + i, hy = hem(i); if (j > hy + 5) continue;
+      if (j > hy) { if (i % 2 === 0 && j <= hy + 3 + ((i >> 1) % 3 === 0 ? 2 : 0)) T.px(Math.round(x + off + (j - hy) * 0.3), y0 + j, at(Br, j === hy + 1 ? 3 : 2)); continue; }
+      let k = 0; while (k < L.length - 2 && x >= L[k + 1]) k++; const wd = L[k + 1] - L[k], t = wd < 1 ? 0.5 : (x + 0.5 - L[k]) / wd;
+      const qs = dS(q + 0.035 * (t - 0.5) + 0.02 * Math.sin(k * 2.1)), bb = qs > 0.05 ? -1 : qs < -0.05 ? 1 : 0, tube = t < 0.09 || wd < 3 ? -1 : t < 0.46 ? 0 : t < 0.84 ? 1 : 0;
+      let v = 2 - Math.round(d) + tube + bb;   // the FINAL step wanted (obj() darkens one step above the bottom two; pre-lifted below)
+      if (j < 14 && wd > 14) { const sag = 2 + Math.round(5 * Math.sin(Math.PI * t)); if (j === sag || j === sag + 1) v -= 1; }   // the shallow sag between two ties
+      if (i === 0 || j >= hy - 1) v -= 1; if (i === w - 1 || j === 0) v += 1; v = Math.max(0, Math.min(3, v)); T.px(Math.round(x + off), y0 + j, at(R, v <= 1 ? v : v + 1)); } }
+  return S; };
 export const bannerPylon = obj(300, 356, (T, W, H) => { const yb = H - 4, cx = 150, top = yb - 300, pl = cx - 56, pr = cx + 52;
   for (const [ax, sd] of [[16, 1], [278, 2]]) { mono(T, ax - 10, yb - 14, ax + 10, yb, { R: CY, t: 2.2, seed: sd }); T.rect(ax - 2, yb - 18, 4, 4, Ir[2]); T.px(ax + 1, yb - 18, Ir[4]); }
   for (const [px, ax] of [[pl, 16], [pr + 4, 278]]) { T.seg(px, top + 14, ax, yb - 17, 1, Bk[2]); T.seg(px, top + 60, ax + (ax < cx ? 14 : -14), yb - 15, 1, Bk[1]); }
   for (const px of [pl, pr]) { mono(T, px - 8, yb - 12, px + 12, yb, { R: CY, t: 2.4, seed: px }); pole(T, px, top, yb - 12, { w: 5, band: 30, finial: 'horns' }); }
   // the crossbar and its iron straps; the banner on rings below it
   for (let x = pl - 10; x < pr + 15; x++) for (let j = 0; j < 5; j++) T.px(x, top + 22 + j, at(Bk, j === 0 ? 3.2 : j === 4 ? 0.8 : 2)); for (const px of [pl - 1, pr - 1]) T.rect(px, top + 21, 7, 7, Ir[2]);
-  const bx0 = pl + 12, bw = pr - pl - 18; for (let x = bx0 + 2; x < bx0 + bw; x += 9) T.rect(x, top + 27, 2, 4, Ir[3]);
-  banner(T, bx0, top + 31, bw, 218, { tail: 'fringe', dull: 0.2, seed: 6, folds: 4, sway: -10, device: false, rod: false });
-  bigHorns(T, bx0 + bw / 2 - 3, top + 60, 46, 46, Dp[0]);
+  const bx0 = pl + 12, bw = pr - pl - 18, by = top + 31, ties = [bx0 + 1, bx0 + Math.round(bw / 3), bx0 + Math.round(bw * 2 / 3), bx0 + bw - 2];
+  for (const tx of ties) { T.rect(tx - 1, top + 26, 3, 6, Ir[2]); T.px(tx + 1, top + 27, Ir[3]); T.px(tx, top + 28, Dp[0]); }
+  const S = hangBanner(T, bx0, by, bw, 214, ties, { dull: 0.2, amp: 10, drift: -8 });
+  bigHorns(T, bx0 + bw / 2 - 3 + Math.round(S(0.3)), top + 60, 46, 46, Dp[0]);
   streamer(T, pl + 2, top - 4, 64, 10, { dir: -1, dull: 0.6, seed: 2, amp: 3 }); streamer(T, pr + 2, top - 4, 54, 10, { dir: -1, dull: 0.8, seed: 5, amp: 3 }); });
 
 // 10: a cliff-edge hoist crane (a great swape): a timber post braced on the basalt edge, a long beam pivoted on its head, the short end weighted with a box of
 // stones, the long end out over the drop with the rope and an EMPTY iron cage hanging in the void; the hauling line down to a cleat; a lantern on the post
-export const hoistCrane = obj(340, 330, (T, W, H) => { const yb = H - 2, ct = yb - 150, px = 120, ph = 120, pivY = ct - ph;
+export const hoistCrane = obj(370, 330, (T, W, H) => { const yb = H - 2, ct = yb - 150, px = 120, ph = 120, pivY = ct - ph;
   basalt(T, 2, ct - 6, 196, yb, { seed: 91, wmin: 12, wmax: 18, jmin: 14, jmax: 30, mask: (x, y) => x < 190 - Math.round(10 * Math.abs(Math.sin((y - ct) / 23))), top: (i, x) => ct + (x > 150 ? Math.round((x - 150) * 1.3) : x < 34 ? Math.round((34 - x) * 0.9) : 0) + Math.floor(hash(i, 2, 91) * 7), vol: (x) => (x > 160 ? 1 : x < 30 ? -0.8 : 0) });
   // the post and its two raking braces, the pivot block
   for (let y = pivY; y < ct; y++) for (let i = 0; i < 7; i++) T.px(px + i, y, at(Wd, i === 0 ? 1 : i >= 5 ? 3 : 2)); for (let y = pivY + 20; y < ct - 8; y += 30) { T.hline(px - 1, px + 7, y, Ir[2]); T.hline(px - 1, px + 7, y + 1, Ir[1]); }
@@ -81,7 +98,7 @@ export const hoistCrane = obj(340, 330, (T, W, H) => { const yb = H - 2, ct = yb
   T.seg(Math.round(cwx) + 2, ky - 8, kx + 1, ky + 6, 1, Bk[3]); T.seg(Math.round(cwx) + 2, ky - 8, kx + 24, ky + 6, 1, Bk[3]);
   // the long end: a sheave, the rope down into the void, the empty cage; the hauling line back to a cleat at the post's foot
   const [ex, ey] = beam(0.97), hx = Math.round(ex); for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if (i * i + j * j <= 17) T.px(hx + i, Math.round(ey) + 6 + j, i * i + j * j < 4 ? Ir[1] : i > 0 ? Ir[3] : Ir[2]);
-  for (let y = Math.round(ey) + 10; y < ct + 30; y++) T.px(hx + 4, y, (y & 3) ? Bk[3] : Bk[2]); cage(T, hx + 4, ct + 33, 26, 48);
+  for (let y = Math.round(ey) + 10; y < ct + 30; y++) T.px(hx + 4, y, (y & 3) ? Bk[3] : Bk[2]); cage(T, hx + 4, ct + 33, 40, 76);
   T.seg(hx - 4, Math.round(ey) + 8, px + 10, ct - 14, 1, Bk[2]); T.rect(px + 8, ct - 16, 6, 3, Ir[2]);
   lantern(T, px + 15, pivY + 40, { w: 7, h: 11, lit: 2.4, flames: T.flames }); for (let i = 0; i < 9; i++) T.px(px + 7 + i, pivY + 39, Ir[3]); T.L.push((T2) => T2.rect(px + 14, pivY + 45, 2, 4, Wd[3])); });
 

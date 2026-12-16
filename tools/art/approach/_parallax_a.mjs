@@ -44,9 +44,11 @@ export const velscourStorm = strip(256, { top: 0.3, bot: 3.6, moon: [456, 36, 11
     farRoad(B, [[-60, 252], [150, 236], [72, 218], [214, 202], [170, 188], [238, 176]], { poles: 26 }); });
   const lights = []; ctx.layer(0.3, (B) => lights.push(...castle(B, cx, yb, 0.76, { seed: 4, litP: 0.8, crag: false })));
   castleLights(T, lights); for (const [x, y] of [[150, 236], [72, 218], [214, 202], [170, 188]]) coals(T, x, y - 3);
-  // the storm's floor: a sea of cloud round the crag's foot (over the city)
-  clouds(T, { y: H, h: 24, seed: 21, base: 0.8, step: 11, under: false, env: (x) => 0.45 + 0.55 * Math.min(1, Math.abs(wrapd(x, cx)) / 150) });
-  mist(T, 228, H, { k: 0.9, seed: 6 }); });
+  // the storm's floor: a FLAT sea of cloud round the crag's foot (over the city): a long low swell, its faces toward the moon with a lit lip, values stepping down,
+  // a few long flat wisps lying on it (never a row of puffs)
+  const sf = (x) => 3 * pn(x, 128, 21) + 2 * pn(x, 32, 22); for (let x = 0; x < W; x++) { const tp = 238 + Math.round(sf(x)), sl = sf(x + 2) - sf(x - 2);
+    for (let y = tp; y < H; y++) { const d = y - tp; T.px(x, y, at(Cd, d === 0 ? (sl > 0.15 ? 2.7 : 2.1) : d < 3 ? 1.6 : d < 9 ? 1.1 : 0.7)); } }
+  for (let i = 0; i < 7; i++) { const x0 = Math.floor(hash(i, 1, 23) * W), len = 26 + Math.floor(hash(i, 2, 23) * 50), y = 246 + Math.floor(hash(i, 3, 23) * 7); for (let x = x0; x < x0 + len; x++) { T.px(x, y, at(Cd, 1.9)); if (x > x0 + 4 && x < x0 + len - 4) T.px(x, y + 1, at(Cd, 0.4)); } } });
 
 // 2: the crag face near: a colonnade of broad prisms under an entablature of thin crooked ones, a FAN of prisms curving out from a heart (as basalt cools), the road
 // ledge cut across with its cyclopean parapet and banner poles, thorn rooted in the cracks; the castle small and far over the crag top

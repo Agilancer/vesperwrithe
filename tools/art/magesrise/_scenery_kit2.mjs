@@ -176,3 +176,7 @@ export function links(img, pts, o = {}) { const sp = o.sp ?? 4.5, R = o.R || I, 
   for (const [x, y, d, tx, ty] of P) { if (d < next) continue; next += sp; const ax = Math.abs(tx), ay = Math.abs(ty), dir = ay < 0.38 ? 'h' : ax < 0.38 ? 'v' : (tx * ty > 0 ? 'd' : 'u');
     const put = o.worn ? (X, Y, c, l) => img.px(X, Y, o.worn(X, Y) ? idx(I, 3 + (l > 0.35 ? 1 : l < -0.35 ? -1 : 0)) : c) : undefined; linkAt(img, x, y, dir, k++ % 2 === 0, R, b, put); }
   return P; }
+// a fan of n broad folds across a hanging cloth: u -1..1 across, v 0..1 down; +1 on the east-facing flank of each fold, -1 on the west-facing one,
+// -1 more deep in a valley; shallow where the cloth is gathered (v near 0). Unequal folds: a slow wobble shifts each one.
+export function fanTone(u, v, n = 3, ph = 0) { const a = (u * n + ph + 0.18 * Math.sin(u * 5.3 + 1.1)) * Math.PI, s = Math.sin(a), z = Math.cos(a), k = v < 0.12 ? 0.5 : 1;
+  return (s > 0.5 / k ? 1 : s < -0.6 / k ? -1 : 0) + (z < -0.75 && v > 0.2 ? -1 : 0); }

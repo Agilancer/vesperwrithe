@@ -213,10 +213,10 @@ export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w 
   shade(T, x0 - 3, top - 10, x1 + 3, top + Math.round(h * 0.35), -1); rim(T, x0 - 3, top - 11, x1 + 3, yb, { top: 1, rt: 1 }); return top - 10; }
 // a plume of pale pyre smoke (ash with a violet cast, NOT the Cinder's coal smoke): puffs that swell and lean with the wind, lit on their upper right, haze dither at the edge
 export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? 0.5, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As, b = o.b ?? 1.8, pts = [], M = new Map(), key = (a, c) => a * 4099 + c;
-  for (let d = 0; d < h;) { const t = d / h, r = r0 + (r1 - r0) * Math.pow(t, 0.8); pts.push([x + d * dr * (0.3 + t * 1.4) + Math.sin(d * 0.07 + sd) * 2 * t, y - d * (1 - t * 0.35), r * (0.65 + 0.7 * hash(pts.length, 1, sd)), t]); d += Math.max(2, r * 0.7); }
+  for (let d = 0; d < h;) { const t = d / h, r = (r0 + (r1 - r0) * Math.pow(t, 0.8)) * (0.75 + 0.5 * hash(pts.length, 1, sd)) * (t > 0.35 ? 1 - (t - 0.35) * 1.3 : 1); pts.push([x + d * dr * (0.3 + t * 1.4) + Math.sin(d * 0.07 + sd) * 2 * t, y - d * (1 - t * 0.35), r, t]); d += Math.max(0.5, r * 0.45 / Math.hypot(dr * (0.3 + t * 1.4), 1 - t * 0.35)); } // puffs spaced along the PATH, so a leaning plume stays one body
   // the plume as ONE billowing body: the union of its puffs, each pixel keeping its youngest t; darker and torn as it ages
-  for (const [px, py, r, t] of pts) for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r; if (u * u + v * v > 1) continue; const k = key(xx, yy), cur = M.get(k); if (cur === undefined || t < cur) M.set(k, t); }
-  const In = (a, c) => { const t = M.get(key(a, c)); return t !== undefined && t <= 0.72 + (vnoise(a / 5, c / 4, sd) - 0.5) * 0.4; }; // it thins out in a ragged edge, never a dither
+  for (const [px, py, r, t] of pts) if (t <= 0.72 + hash(sd, 2, 7) * 0.1) for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r; if (u * u + v * v > 1) continue; const k = key(xx, yy), cur = M.get(k); if (cur === undefined || t < cur) M.set(k, t); }
+  const In = (a, c) => { const t = M.get(key(a, c)); return t !== undefined; }; // it thins out in a ragged edge, never a dither
   for (const [k, t] of M) { const xx = Math.floor(k / 4099), yy = k - xx * 4099; if (!In(xx, yy)) continue; const crest = !In(xx + 1, yy - 2) || !In(xx + 2, yy - 1), under = !In(xx - 1, yy + 2);
     T.px(xx, yy, at(R, b - t * 0.9 + (crest ? 1 : under ? -0.6 : 0))); } }
 
@@ -359,8 +359,8 @@ export function pyreHouse(T, x0, yb, o = {}) { const w = o.w ?? 230, h = o.h ?? 
   const arches = o.arches ?? [[x0 + 50, 34, 40, true], [x0 + 104, 34, 40, false]];
   for (const [ax, aw, ah, lt] of arches) { const hw = aw / 2, ys = yb - ah + hw * 0.55, tf = archTop('round', ax, hw, ys, { rise: Math.round(hw * 0.55) });
     soot(T, ax, tf(ax) - 4, aw * 1.15, 44, ax); // the soot lick over the mouth
-    for (let y = tf(ax) - 5; y < yb; y++) for (let x = Math.round(ax - hw - 5); x < ax + hw + 5; x++) { const r = Math.hypot(x + 0.5 - ax, Math.max(0, ys - y) * hw / (hw * 0.55)); if (y < ys && r > hw + 5) continue; if (y >= ys && Math.abs(x + 0.5 - ax) > hw + 5) continue; const inA = y >= tf(x) && Math.abs(x + 0.5 - ax) < hw; if (inA) continue;
-      const ang = Math.atan2(ys - y, x + 0.5 - ax), seam = y < ys && Math.abs(ang * 6 / Math.PI - Math.round(ang * 6 / Math.PI)) < 0.08; T.px(x, y, seam ? Dp[1] : at(Hl, 2.4 + (x > ax + hw ? 0.6 : 0))); }
+    for (const s2 of [-1, 1]) brick(T, s2 < 0 ? Math.round(ax - hw) - 6 : Math.round(ax + hw), ys, s2 < 0 ? Math.round(ax - hw) : Math.round(ax + hw) + 6, yb, { ref: yb, b: 2.3 + (s2 > 0 ? 0.4 : 0) }); // the brick jambs
+    voussoirs(T, ax, ys, hw, { rise: Math.round(hw * 0.55), vw: 6, R: Hl, b: 2.4, sw: 5, seed: ax }); // a segmental arch of brick voussoirs on brick imposts
     for (let y = tf(ax); y < yb; y++) for (let x = Math.round(ax - hw); x < ax + hw; x++) { if (y < tf(x)) continue; const q = (yb - y) / ah; T.px(x, y, q > 0.3 && q < 0.48 && lt ? at(Hl, 1.8 - (q - 0.3) * 5) : at(Dp, q > 0.6 ? 0 : 0.6)); }
     brick(T, Math.round(ax - hw) - 2, yb - 14, Math.round(ax + hw) + 2, yb, { ref: yb, b: 2.2 }); T.hline(Math.round(ax - hw) - 2, Math.round(ax + hw) + 1, yb - 14, Hl[4]); // the raised hearth sill
     T.rect(Math.round(ax - hw), yb - 18, aw, 2, Ir[2]); for (let x = Math.round(ax - hw) + 2; x < ax + hw - 1; x += 4) T.rect(x, yb - 16, 2, 2, Ir[1]); // the grate bars on the sill
@@ -468,7 +468,7 @@ export function bellTower(T, cx, yb, o = {}) { const w = o.w ?? 78, h = o.h ?? 2
   flint(T, x0, top, x1, yb, { seed: sd, ref: yb }); for (const y of [s1, s2]) band(T, x0 - 2, x1 + 2, y, 4, { b: 1.5 });
   buttress(T, x0 + 2, top + 40, yb, { w: 12, stages: 3, seed: sd + 1 }); buttress(T, x1 - 2, top + 40, yb, { w: 12, stages: 3, seed: sd + 2 });
   doorway(T, cx, yb, { kind: 'tudor' }); lancet(T, cx, s2 + 46, 12, 40, {});
-  const bo = 26, bys = top + 26, bh = 44, tf = archTop('pointed', cx, bo / 2, bys + 16, { k: 0.8 }); for (let y = bys - 4; y < bys + bh + 3; y++) for (let x = Math.round(cx - bo / 2) - 4; x < cx + bo / 2 + 4; x++) { if (y < tf(x) - 4) continue; T.px(x, y, at(Lm, 1.4 + (x > cx + bo / 2 ? 0.6 : 0) + (y === tf(x) - 4 ? 1 : 0))); }
+  const bo = 26, bys = top + 26, bh = 44; for (const s2 of [-1, 1]) ashlar(T, s2 < 0 ? Math.round(cx - bo / 2) - 5 : Math.round(cx + bo / 2), bys + 16, s2 < 0 ? Math.round(cx - bo / 2) : Math.round(cx + bo / 2) + 5, bys + bh, { ch: 7, bw: 5, b: 1.3 + (s2 > 0 ? 0.4 : 0) }); const tf = voussoirs(T, cx, bys + 16, bo / 2, { kind: 'pointed', k: 0.8, vw: 5, b: 1.4, sw: 6 }); // the belfry opening: pointed voussoirs on imposts
   darkIn(T, Math.round(cx - bo / 2), bys, Math.round(cx + bo / 2), bys + bh, tf); T.rect(Math.round(cx - bo / 2), bys + 14, bo, 3, at(Wd, 1.4)); T.hline(Math.round(cx - bo / 2), Math.round(cx + bo / 2) - 1, bys + 14, Wd[2]);
   for (let a = 0; a < 44; a++) { const t = a / 44 * Math.PI * 2; T.px(Math.round(cx + 7 + Math.cos(t) * 7), Math.round(bys + 15 + Math.sin(t) * 7), at(Wd, Math.cos(t) - Math.sin(t) > 0 ? 2 : 1)); } bell(T, cx, bys + 18, 16); T.rect(Math.round(cx - bo / 2) - 4, bys + bh, bo + 8, 3, Lm[2]);
   flush(T, x0 - 2, top - 14, x1 + 2, top, { sz: 7, ref: top }); for (let x = x0 + 4; x < x1 - 8; x += 14) T.rect(x, top - 14, 7, 7, 0); band(T, x0 - 3, x1 + 3, top - 2, 3, { b: 1.5 });

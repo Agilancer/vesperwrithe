@@ -1,25 +1,25 @@
 // Bone Yards parallax, part A. ROSTER of the group (22: 14 opaque strips, 8 silhouettes; all 512 wide and seamless; far doorways 60..72, never under 56):
 //  OPAQUE (sky or vault opaque, bottom row opaque: usable as r.par far layers and r.bands back walls)
-//   par_grave_tiers      224  rows on rows of graves climbing three terraced flint kerbs, ground mist lying in each hollow, the moon over the top tier
+//   par_grave_tiers      224  rows on rows of graves climbing three terraced flint kerbs, ground mist lying in each hollow, the moon over the top tier (moon: here and city_wall only)
 //   par_charnel_fronts   256  two charnel houses end-on (undercroft doors, two-light windows, crosses) and the long bone-range between them, its grated lights
 //   par_ash_yard         256  the Ashwardens' yard: two pyre houses of smoke-black flint, their square chimneys trailing pale ash smoke, bone-pale ash heaps
 //   par_yew_walk         240  the yew walk: great spreading yews and upright Irish yews over a gravel path kerbed in flint, the chapel's bell-cote far behind
 //   par_mausoleum_terrace 240 the terrace of the rich: temple, dome, pyramid and Egyptian mausolea with bronze door frames on a flint terrace wall, obelisks
-//   par_city_wall        256  the city wall beyond the yards, long dark courses, round towers and slit lights, over the yards' own coped flint boundary
+//   par_city_wall        256  the city wall beyond the yards: flint laced with freestone, drum towers banded and wrapped, a gate on voussoirs, over the yards' coped boundary
 //   par_mortuary_chapel  256  the flint mortuary chapel (the bgobj's build) among table tombs and graves, a yew behind its chancel
 //   par_columbarium      240  the columbarium gallery: an open round-arched gallery over a storey of urn niches, eight bays round the wrap
 //   par_digger_sheds     224  the grave-diggers' sheds of reused kerbs, clay spoil tips, an open grave shored with planks, ladders
 //   par_watch_row        240  the Watch's row: round watch towers and square flint watch-lodges, crook lanterns at 96, a coped wall
 //   par_dead_house       224  the dead-house and the bier-house side by side behind a yard wall with a cart arch
-//   par_lychgate_wall    224  the flushwork boundary wall with the lych-gate end-on in it (a dark passage 60 x 44), yews over the coping
-//   par_pyre_interior    256  inside a pyre house: soot-black flint, brick-arched hearths on raised sills (dim embers), urn shelves, iron rakes, ash on the floor
-//   par_charnel_shelves  256  inside the charnel: lime-washed flint gone smoky, oak racks of coffins three high, segmental relieving arches, a Watch lantern
+//   par_lychgate_wall    224  the flint boundary wall with a flushwork frieze, the lych-gate end-on in it (a dark passage between oak posts), yews over the coping
+//   par_pyre_interior    256  inside a pyre house: soot-black flint, Flemish-bond hearth breasts and flues, arches on imposts, raised sills (dim embers), louvres, urns, rakes
+//   par_charnel_shelves  256  inside the charnel: squared knapped flint, freestone piers and arches on imposts, oak racks of long bones and skull rows, a Watch lantern
 //  SILHOUETTES (alpha sky above an opaque foot)
 //   par_sil_yews         224  great yew domes and Irish yew columns against the moon, rimmed cold
 //   par_sil_pyre_smoke   256  the pyre stacks and their pale smoke leaning on the wind over the yard roofs
 //   par_sil_headboards   192  a ridge of crooked grave boards, leaning stones and iron crosses, a dead thorn
 //   par_sil_lanterns     192  a far grave row at night: the Watch's crook lanterns, dim and warm, strung along it, a watch lodge with a lit slit
-//   par_sil_castle       256  Castle Velscour on its crag over the yards, its belfry open on its bell; the chapel gable and yews below
+//   par_sil_castle       256  Castle Velscour (the city's one emblem, env.mjs farCastle) over the yards; the chapel's west gable, bell-cote and yews before it
 //   par_sil_ruined_gable 240  a ruined chapel: the broken gable with an empty Y-traceried window, a stump of arcade, a yew grown in the nave
 //   par_sil_elms         256  a stand of tall bare elms with the rooks' nests in their crowns over the boundary wall
 //   par_sil_obelisks     224  the city of the dead: mausoleum roofs, domes, pyramids, obelisks, urns on pedestals, crosses
@@ -55,8 +55,8 @@ export const charnelFronts = strip(256, { top: 0.6, bot: 4.0, stars: 36, wisps: 
 // 3: the ash yard: two pyre houses, their chimneys smoking pale ash, heaps of bone-pale ash before them
 export const ashYard = strip(256, { top: 0.6, bot: 3.8, stars: 26, wisps: [[40, 120, 60, 4]] }, (c, H) => { const yb = H - 6;
   c.layer(0.32, (B) => {
-    const a = pyreHouse(B, 14, yb, { w: 200, h: 86, ch: 196, cw: 22, stack: 'l', seed: 41, arches: [[96, 32, 38, false], [146, 32, 38, false]], door: 186 }); smoke(B, a.cxs, a.cy, 70, { drift: 0.7, r0: 5, r1: 16, seed: 2, b: 1.8 });
-    const b = pyreHouse(B, 278, yb, { w: 190, h: 80, ch: 150, cw: 20, stack: 'r', seed: 51, arches: [[310, 30, 36, false], [356, 30, 36, false]], door: 410 }); smoke(B, b.cxs, b.cy, 60, { drift: 0.6, r0: 4, r1: 14, seed: 7, b: 1.7 });
+    const a = pyreHouse(B, 14, yb, { w: 200, h: 86, ch: 196, cw: 22, stack: 'l', seed: 41, arches: [[96, 32, 38, false], [146, 32, 38, false]], door: 186 }); smoke(B, a.cxs, a.cy, 110, { drift: 1.3, r0: 4, r1: 14, seed: 2, b: 1.8 });
+    const b = pyreHouse(B, 278, yb, { w: 190, h: 80, ch: 150, cw: 20, stack: 'r', seed: 51, arches: [[310, 30, 36, false], [356, 30, 36, false]], door: 410 }); smoke(B, b.cxs, b.cy, 120, { drift: 1.4, r0: 4, r1: 13, seed: 7, b: 1.7 });
     turf(B, 0, W, yb, H, { flat: true });
     for (const [x, w, h] of [[230, 44, 14], [256, 26, 9], [494, 30, 10], [480, 18, 6]]) ashHeap(B, x, yb, w, h, { seed: x, b: 2.4 });
     for (const ax of [96, 146, 310, 356]) B.L.push((T) => { T.rect(ax - 5, yb - 20, 3, 2, Hl[3]); T.rect(ax + 1, yb - 21, 3, 2, Fl[0]); }); });

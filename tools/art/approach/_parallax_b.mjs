@@ -21,10 +21,10 @@ export function bracketLamp(B, x, yb, side = 1) { const ya = yb - 20; for (let i
 // coping, a tall cone of slab courses with the flame horns in iron on its finial, a lit window, two slits and a long banner down its face. sd 1 the left tower, 2 the right.
 export function drumTower(B, cx, yb, top, sd, o = {}) { const w = o.w ?? 76, x0 = cx - w / 2, yB = o.yB ?? yb - 54, side = sd === 1 ? 1 : -1;
   P.cyclo(B, x0 - 10, yB, x0 + w + 10, yb, { sz: 24, szy: 16, seed: 50 + sd, base: 2.2, mask: (x, y) => Math.abs(x + 0.5 - cx) < w / 2 + (y - yB) / (yb - yB) * 10, vol: (x) => { const u = (x - x0 + 10) / (w + 20); return u < 0.2 ? -1 : u > 0.78 ? 1.1 : u > 0.55 ? 0.4 : 0; } });
-  P.drumWall(B, cx, w, top, yB - 4, { seed: 60 + sd, t: 2.1 });   // black rock-faced gate-stone round the drum, its blocks narrowing to both edges
+  P.drumWall(B, cx, w, top, yB - 4, { seed: 60 + sd, t: o.t ?? 2.1 });   // black rock-faced gate-stone round the drum, its blocks narrowing to both edges
   for (let x = x0 - 2; x < x0 + w + 2; x++) for (let y = yB - 4; y < yB + 1; y++) B.px(x, y, y === yB - 4 ? at(CY, 3.6) : y === yB ? Dp[0] : at(CY, 2.4 + P.drumBand((x + 0.5 - cx) / (w / 2 + 2)) * 0.8 - (y - yB + 4) * 0.2));
   P.coping(B, x0 - 5, x0 + w + 5, top - 7, 7, { R: CY, seed: 70 + sd, bw: 16 }); P.spikes(B, x0 - 4, x0 + w + 4, top - 7, { pitch: 6, h: 8, dull: true });
-  P.cone(B, cx, top - 15, w / 2 + 3, 47, { t: 2.6 }); for (let x = x0 - 3; x < x0 + w + 3; x++) B.px(x, top - 15, Dp[0]);
+  P.cone(B, cx, top - 15, w / 2 + 3, 47, { t: o.ct ?? 2.6 }); for (let x = x0 - 3; x < x0 + w + 3; x++) B.px(x, top - 15, Dp[0]);
   B.rect(cx - 1, top - 72, 2, 10, Ir[2]); P.horns(B, cx, top - 80, 0, Ir[2], Ir[4]);
   lwin(B, cx + side * 12, top + 46, 14, 22, sd === 2); for (const sy of [top + 22, yB - 50]) B.rect(cx - 2 - side * 18, sy, 4, 16, Dp[0]);
   const bx = sd === 1 ? x0 + w - 30 : x0 + 6; B.rect(bx - 3, top + 2, 3, 3, Ir[2]); B.rect(bx + 24, top + 2, 3, 3, Ir[3]); banner(B, bx, top + 6, 24, o.bl ?? 104, { tail: 'swallow', dull: 0.8, seed: sd + 4, folds: 3 }); }

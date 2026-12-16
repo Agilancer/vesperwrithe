@@ -32,7 +32,7 @@ const swingle = (T, x, y) => { T.vline(x, y, y + 6, Ir[2]); T.rect(x - 9, y + 6,
 // the horse bark-mill: the bark store (rubble back, bark laid in rows, a roof on posts) and the open mill shed: tie beam and braces, the king post, the runner
 // stone on its iron hub rolling its kerbed bed, crushed bark heaped either side, the sweep socketed in the post and run out left (at a horse's back) for the traces
 const barkMill = () => mk(410, 240, (T, W, H) => { const yb = H - 1, s0 = 10, s1 = 140, m0 = 150, m1 = 384, mc = 270;
-  rubble(T, s0, yb - 118, s1, yb, { ref: yb, seed: 5, base: 1.9 }); quoins(T, s0, yb - 118, yb, 1); barkStack(T, s0 + 6, yb - 90, s1 - 8, yb, { seed: 2 });
+  K.boards(T, s0, yb - 118, s1, yb - 10, { seed: 5, b: 1.4 }); rubble(T, s0, yb - 10, s1, yb, { ref: yb, seed: 5, base: 1.9, R: St, R2: Ls }); coping(T, s0, s1, yb - 12, 3, { base: 2.4, R: St }); barkStack(T, s0 + 6, yb - 90, s1 - 8, yb, { seed: 2 });
   for (const px of [s0, s1 - 6]) post(T, px, yb - 118, px + 6, yb, { b: 1.6, seed: px }); beam(T, s0 - 4, yb - 124, s1 + 4, yb - 118, { b: 1.8 }); eave(T, s0 - 8, s1 + 8, yb - 130, 6);
   for (const px of [m0, m1 - 6]) post(T, px, yb - 146, px + 6, yb, { b: 1.6, seed: px }); beam(T, m0 - 4, yb - 152, m1 + 4, yb - 146, { b: 1.8 }); eave(T, m0 - 10, m1 + 10, yb - 159, 7);
   for (const [a, c] of [[m0 + 6, m0 + 30], [m1 - 6, m1 - 30]]) brace(T, a, yb - 118, c, yb - 146); brace(T, mc - 4, yb - 128, mc - 26, yb - 146); brace(T, mc + 4, yb - 128, mc + 26, yb - 146);
@@ -41,18 +41,18 @@ const barkMill = () => mk(410, 240, (T, W, H) => { const yb = H - 1, s0 = 10, s1
   beam(T, m0 - 70, yb - 58, mc - 4, yb - 52, { b: 2 }); swingle(T, m0 - 62, yb - 52);
   runner(T, mc + 10, yb - 14 - 36, 36); heap(T, mc + 10, yb - 14, 88, 6, { R: Bk, b: 2.6, seed: 9 });
   heap(T, s1 + 4, yb, 30, 10, { R: Bk, b: 2, seed: 5 });
-  rim(T, 0, 0, W, H); });
+  rim(T, 0, 0, W, H); }, { cap: 88 });
 
 // three houses stepping up the hill: the first on the lane, a flight of three (16 rise) up its terrace wall to the second, the third a terrace higher;
-// each house its own: plain rubble with an eave and stack, a rendered front splashed with woad at vat height, a gable end with a shuttered upper window
+// each house its own: brown rubble with an eave and stack, a dark lime-washed front with dye run down it, a grey gritstone gable end with a shuttered window
 const steppedTerrace = () => mk(418, 320, (T, W, H) => { const yb = H - 1, y2 = yb - 48, y3 = yb - 80;
   terrace(T, 300, 412, y3, y2, { seed: 9, wstep: 40, wo: 18, wq: 0.3, dyes: ['murrey', 'weld'] });
   terrace(T, 122, 412, y2, yb, { seed: 4, wstep: 44, wo: 74, wq: 0.35, dyes: ['madder', 'woad', 'weld'] });
-  house(T, { x0: 6, w: 112, yb, g: 90, u: 82, door: [36, 'lintel', true], wins: [[88, 'dark'], [32, 'shutter', false, 1], [86, 'dark', true, 1]], roof: 'eave', stack: [92, 30, 14], seed: 11 });
+  house(T, { x0: 6, w: 112, yb, g: 90, u: 82, door: [36, 'lintel', true], wins: [[88, 'dark'], [32, 'shutter', false, 1], [86, 'dark', true, 1]], roof: 'eave', stack: [92, 30, 14], seed: 11, base: 2 });
   flight(T, 128, yb, 188, y2, { rise: 16, rh: 36, every: 1, seed: 4 });
-  house(T, { x0: 192, w: 102, yb: y2, g: 90, u: 82, door: [32, 'lintel', true], wins: [[78, 'dark'], [52, 'shutter', false, 1]], render: [2, 100, 'woad'], rise: 32, seed: 12 });
-  house(T, { x0: 300, w: 110, yb: y3, g: 88, u: 80, door: [70, 'arch', true], wins: [[26, 'dark'], [30, 'dark', false, 1], [80, 'shutter', false, 1]], rise: 34, stack: [20, 22, 12], seed: 13 });
-  rim(T, 0, 0, W, H); });
+  house(T, { x0: 192, w: 102, yb: y2, g: 90, u: 82, door: [32, 'lintel', true], wins: [[78, 'dark'], [52, 'shutter', false, 1]], wash: [2, 100, [[18, y2 - 60, 40, 'woad'], [60, y2 - 64, 46, 'woad'], [88, y2 - 58, 34, 'madder']]], rise: 32, seed: 12 });
+  house(T, { x0: 300, w: 110, yb: y3, g: 88, u: 80, door: [70, 'arch', true], wins: [[26, 'dark'], [30, 'dark', false, 1], [80, 'shutter', false, 1]], rise: 34, stack: [20, 22, 12], seed: 13, R: St, R2: Ls, base: 2.9 });
+  rim(T, 0, 0, W, H); }, { cap: 88 });
 
 export const ITEMS = [
   { k: 'tnb_boiler_house', title: 'The Dye Works boiler house: three coppers in a Flemish-brick arcade (two fired), louvred clerestory, steaming ridge vent, square stack', paint: boilerHouse },

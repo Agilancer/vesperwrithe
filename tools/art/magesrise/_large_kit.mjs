@@ -18,7 +18,7 @@ export const OC = [RB[0], GD[0], RB[1], GD[1], RB[3]];
 export const OK = [BK[0], WD[0], WD[1], WD[2], WD[3], WD[4]];
 
 // a prop: fn(img) paints (keep 1 px free on every side for the outline) and may return a list of flame points
-export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
+export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); for (const f of img._post || []) f(); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
 export const lg = (k, title, at, paint, extra = {}) => ({ k, title, at, ...extra, paint });
 
 // ---------------------------------------------------------------- small strokes
@@ -158,15 +158,22 @@ export function padlock(img, x, y, s = 1) { const w = s > 1 ? 10 : 7, bh = s > 1
   for (let j = 0; j < bh; j++) for (let i = 0; i < w; i++) { if ((j === bh - 1) && (i === 0 || i === w - 1)) continue; let t = 2; if (j === 0) t = 4; else if (i === w - 1) t = 3; else if (i === 0 || j === bh - 1) t = 1; img.px(x + i, y + sh + j, OC[t]); }
   const kx = x + (w >> 1) - (s > 1 ? 1 : 0), ky = y + sh + (s > 1 ? 2 : 1); img.px(kx, ky, DP[0]); img.px(kx, ky + 1, DP[0]); if (s > 1) { img.px(kx, ky + 2, DP[0]); img.px(kx + 1, ky + 1, RB[3]); } }
 
-// ---------------------------------------------------------------- cold blue fire (kept dim): separate tongues of the glass ramp's low steps
-// over a bed of fuel, each a tapering teardrop with a lean; only a 1..2 px core touches the ice ramp. Returns the hot core [x, y].
+// ---------------------------------------------------------------- cold blue fire (kept dim): separate licking tongues of the glass ramp's low
+// steps over a bed of fuel, each swelling at the root, wavering and drawn out to a curled point; only a 2 px core touches the ice ramp. Fire
+// carries no outline: it is painted after the outline (img._post), so it reads as light, not as a cut crystal. Returns the hot core [x, y].
 // The fire's own body only: nothing round it is lit by it.
 export function blueFire(img, cx, yb, h, w, o = {}) { const seed = o.seed ?? 1, n = o.tongues ?? 4, mid = Math.floor((n - 1) / 2);
-  const T = []; for (let k = 0; k < n; k++) { const f = n === 1 ? 0 : k / (n - 1) - 0.5, tall = k === mid ? 1 : 0.42 + 0.4 * H(k, seed, 2); T.push([cx + f * w + (H(k, seed, 5) - 0.5) * 2, Math.max(3, Math.round(h * tall)), k === mid ? 2.6 : 1.6 + H(k, seed, 3), (H(k, seed, 4) - 0.5) * 2.4]); }
-  T.sort((p, q) => q[1] - p[1]);                                                 // tall tongues behind, short ones in front
-  for (const [tx, th, tw, lean] of T) for (let j = 0; j < th; j++) { const v = j / th, hw = tw * (v < 0.25 ? 0.8 + v * 0.8 : Math.pow((1 - v) / 0.75, 0.9)), ox = lean * v * v;
-    for (let x = Math.round(tx + ox - hw); x <= Math.round(tx + ox + hw - 0.01); x++) { const u = Math.abs(x + 0.5 - tx - ox) / Math.max(0.5, hw); const c = u > 0.62 || v > 0.72 ? GL[1] : u > 0.25 || v > 0.42 ? GL[2] : v < 0.22 ? GL[3] : GL[2]; img.px(x, yb - j, c); } }
-  img.px(Math.round(cx), yb, IC[4]); img.px(Math.round(cx) - 1, yb, GL[3]); img.px(Math.round(cx) + 1, yb, GL[3]); img.px(Math.round(cx), yb - 1, GL[3]);
+  const T = []; for (let k = 0; k < n; k++) { const f = n === 1 ? 0 : k / (n - 1) - 0.5, tall = k === mid ? 1 : 0.45 + 0.35 * H(k, seed, 2);
+    T.push({ x: cx + f * w * 0.86 + (H(k, seed, 5) - 0.5) * 1.5, th: Math.max(4, Math.round(h * tall)), tw: k === mid ? 2.8 : 1.7 + H(k, seed, 3) * 0.9,
+      lean: f * 2.2 + (H(k, seed, 4) - 0.5) * 1.6, ph: H(k, seed, 6) * 6.28, main: k === mid }); }
+  T.sort((p, q) => q.th - p.th);                                                 // tall tongues behind, short ones in front
+  const paint = () => { for (const t of T) for (let j = 0; j < t.th; j++) { const v = j / t.th, hw = t.tw * (v < 0.28 ? 0.8 + v * 0.7 : Math.pow((1 - v) / 0.72, 1.15)),
+      ox = t.lean * v * v + Math.sin(v * 5 + t.ph) * 0.9 * v;
+    for (let x = Math.round(t.x + ox - hw); x <= Math.round(t.x + ox + hw - 0.01); x++) { const u = Math.abs(x + 0.5 - t.x - ox) / Math.max(0.5, hw);
+      const c = u > 0.66 || v > 0.7 ? GL[1] : (u < 0.34 && v < 0.5 && t.main) || (u < 0.3 && v < 0.3) ? GL[3] : GL[2]; img.px(x, yb - j, c); } }
+    for (const t of T.slice(0, 2)) { const x = Math.round(t.x + t.lean + Math.sin(5 + t.ph) * 0.9), y = yb - t.th - 2 - Math.round(H(t.th, seed, 7) * 2); img.px(x, y, GL[1]); img.px(x, y - 1, GL[1]); }
+    const c0 = Math.round(cx); img.px(c0, yb, IC[4]); img.px(c0, yb - 1, IC[4]); img.px(c0 - 1, yb, GL[3]); img.px(c0 + 1, yb, GL[3]); };
+  (img._post ||= []).push(paint);
   return [Math.round(cx), yb - Math.round(h * 0.3)]; }
 // a bed of fuel: lumps of dark coal and spent crystal with violet embers in 2 px clusters
 export function embers(img, x, yb, w, h, o = {}) { const seed = o.seed ?? 1; for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, th = Math.max(1, Math.round(h * Math.pow(Math.sin(u * Math.PI), 0.5))); for (let j = 0; j < th; j++) { const Y = yb - j, lump = H(i >> 1, Y >> 1, seed); img.px(x + i, Y, j === th - 1 ? (lump > 0.5 ? DP[3] : DP[2]) : lump > 0.7 ? DP[2] : DP[1]); } }

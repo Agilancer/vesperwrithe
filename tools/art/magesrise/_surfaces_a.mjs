@@ -171,20 +171,24 @@ function scorched() {
         for (let jj = 3; jj < h - 2; jj++) if (jj % 9 === 4) { T(im, x + 2, y + jj, PL, b - 0.6); T(im, x + 2, y + jj + 1, PL, b - 0.6); } }   // the slab's bed line, a tool step down its west margin
       x += w; done += w; n++; }
     y += h; });
-  // a strike: a broad scar, not a spot. Where it struck the slabs' faces fused to a glossy violet-black glaze (their joints still
-  // show through it; flow ridges stand in the glaze on the lit side, a moon sheen on the ridge tops); round that the stone is sooted
-  // black, then sooted lighter in a ragged rim that runs higher above the strike, where the heat rose; a crack or two runs off it
-  const blast = (cx, cy, r, seed, o = {}) => {
-    const F = field(seed, S, 5, 6), zone = (x, y) => { const dx = x - cx, dy = (y - cy) * (y < cy ? 0.62 : 1.15), a = Math.atan2(dy, dx); return Math.hypot(dx, dy) / r * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.1 * Math.sin(a * 7 + seed * 2)) + F(x, y) * 0.12; };
-    for (let y = Math.round(cy - r * 1.7); y <= Math.round(cy + r * 0.9); y++) for (let x = Math.round(cx - r * 1.2); x <= Math.round(cx + r * 1.2); x++) {
-      const e = zone(x, y), c = G(im, x, y), jt = c === idx(DP, 0); if (e > 1) continue;
-      if (e < 0.42) { if (jt) continue; const rr = Math.hypot(x - cx, y - cy), lit = (x - cx) * 0.6 - (y - cy) * 0.8, ridge = Math.round(rr) % 5 === 0 && rr > 3 && lit > 0;
-        P(im, x, y, ridge ? idx(IC, rr < r * 0.25 ? 4 : 3) : Math.round(rr) % 5 === 1 && lit > 0 ? idx(GV, 1) : idx(DP, e < 0.2 ? 1 : 2)); }
-      else lift(im, x, y, e < 0.66 ? -2 : -1); }
-    for (let k = 0; k < (o.cracks || 0); k++) { let a = [5.4, 0.4, 3.4][k] + h3(k, seed, 63) * 0.3, x = cx + Math.cos(a) * r * 0.4, y = cy + Math.sin(a) * r * 0.4; const len = r * (0.5 + 0.4 * h3(k, seed, 64));
+  // a strike: the spell scooped a shallow crater out of the slab and fused it. Concave, so its upper-east inner wall is in shade and
+  // its lower-west inner wall takes the moon (glints of glass there), a raised lip lit on its upper-east shoulder; one ridge of
+  // the shock ring stands inside it. Soot licks up from it in tongues (the heat rose), a little falls below it.
+  const blast = (cx, cy, rc, seed, o = {}) => {
+    const up = rc * (o.plume ?? 4), tongue = (x) => { const dx = (x - cx) / (rc * 2.4); if (Math.abs(dx) >= 1) return 0; const f = 1 - dx * dx, k = Math.floor((x - cx) / 3 + 40); return up * f * (0.45 + 0.55 * h3(k, seed, 70)); };
+    for (let x = Math.round(cx - rc * 2.4); x <= Math.round(cx + rc * 2.4); x++) { const hgt = tongue(x), lo = rc * 1.3 * (1 - ((x - cx) / (rc * 2.4)) ** 2);
+      for (let y = Math.round(cy - hgt); y <= Math.round(cy + lo); y++) { const v = y < cy ? (cy - y) / Math.max(1, hgt) : (y - cy) / Math.max(1, lo); lift(im, x, y, v < 0.55 ? -2 : -1); } }
+    for (let y = -rc - 2; y <= rc + 2; y++) for (let x = -rc - 2; x <= rc + 2; x++) { const d = Math.hypot(x + 0.5, (y + 0.5) * 1.15), an = Math.atan2(y + 0.5, x + 0.5), u = d / (rc * (1 + 0.14 * Math.sin(an * 3 + seed) + 0.09 * Math.sin(an * 5 + seed * 2))); if (u > 1.18) continue;
+      const nx = -(x + 0.5) / Math.max(1, d), ny = -(y + 0.5) / Math.max(1, d), lit = nx * 0.6 + ny * -0.8; let c;
+      if (u > 1) continue; if (u > 0.9) c = (x - y) > 3 ? idx(PL, 3.4) : (x - y) > -3 ? idx(PL, 1.4) : idx(DP, 0);        // the lip: its upper-east shoulder lit, the rest a dark edge
+      else c = lit > 0.55 && u > 0.45 ? idx(GV, 1) : lit > 0.1 ? idx(DP, 2) : lit > -0.45 ? idx(DP, 1) : idx(DP, 0);
+      P(im, cx + x, cy + y, c); }
+    glyph(im, cx - Math.round(rc * 0.55), cy + Math.round(rc * 0.45), 'ab|.c', { a: idx(IC, 3), b: idx(IC, 5), c: idx(IC, 4) });   // the moon in the glass
+    if (rc > 8) glyph(im, cx - Math.round(rc * 0.2), cy + Math.round(rc * 0.72), 'ab', { a: idx(IC, 4), b: idx(IC, 3) });
+    for (let k = 0; k < (o.cracks || 0); k++) { let a = [5.6, 0.3, 3.3][k] + h3(k, seed, 63) * 0.3, x = cx + Math.cos(a) * rc * 1.1, y = cy + Math.sin(a) * rc; const len = rc * (1.4 + 1.2 * h3(k, seed, 64));
       for (let s = 0; s < len; s++) { a += (h3(k, s, seed) - 0.5) * 0.3; x += Math.cos(a); y += Math.sin(a); P(im, Math.round(x), Math.round(y), idx(DP, 0)); lift(im, Math.round(x), Math.round(y) + 1, 1); } }
   };
-  blast(42, 74, 34, 7, { cracks: 2 }); blast(104, 18, 14, 19, { cracks: 1 });
+  blast(40, 82, 11, 7, { cracks: 2 }); blast(102, 30, 6, 19, { cracks: 1, plume: 4.5 });
   return roll(im, 0, 20);
 }
 

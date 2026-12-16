@@ -192,8 +192,8 @@ export function coursed(B, y0, y1, o = {}) { const sd = o.seed ?? 5, R = o.R ?? 
     for (const [a, b, kk] of cuts) { const tv = (hash(r, kk + 40, sd) - 0.5) * 0.9, pin = hash(r, kk + 60, sd) > 0.6;
       for (let yy = ya; yy < y; yy++) for (let xx = a; xx < b; xx++) { const lx = xx - a, ly = yy - ya, X = xx + ph; let v = t0 + tv;
         if (o.mask && !o.mask(((X % W) + W) % W, yy)) continue; if (lx === 0 || ly === 0) { B.px(X, yy, Dp[0]); continue; } if (pin && lx < 4 && ly > 2 && ly < 5) { B.px(X, yy, at(R, t0 + (ly === 3 ? 1 : -0.5))); continue; }
-        if (o.boss) { const m = 2; if (ly <= m || lx <= m || lx >= b - a - m || ly >= ch - m) v -= 0.5; else { const n = vnoise(X / 6, yy / 5, sd + r); v += 0.3 + (n > 0.64 ? 0.7 : n < 0.3 ? -0.7 : 0); if (ly - m - 1 < 2) v += 1.2; else if (y - 1 - yy - m < 2) v -= 1.2; } }
-        else { if (ly === 1) v += 1.5; else if (lx >= b - a - 2) v += 0.7; else if (yy === y - 1) v -= 0.8; if (vnoise(X / 7, yy / 4, sd + 5) > 0.76) v -= 0.6; }
+        if (o.boss) { const m = 2; if (ly <= m || lx <= m || lx >= b - a - m || ly >= ch - m) v -= 0.5; else { v += 0.3 + ((lx - m) / (b - a - 2 * m) - (ly - m) / (ch - 2 * m) > hash(r, kk + 70, sd) * 0.4 - 0.2 ? 0.5 : -0.2); if (ly - m - 1 < 2) v += 1.2; else if (y - 1 - yy - m < 2) v -= 1.2; } }
+        else { if (ly === 1) v += 1.5; else if (lx >= b - a - 2) v += 0.7; else if (yy === y - 1) v -= 0.8; }
         B.px(X, yy, at(R, v)); } }
     y = ya; r++; } }
 // a STEPPED FOOTING: n courses of great long slabs, each course standing proud of the one above (a lit lip along its top, the shadow of the course above on it)
@@ -202,7 +202,7 @@ export function footing(B, ys, yb, o = {}) { const n = o.n ?? 3, sd = o.seed ?? 
     while (x < W) { let bw = 46 + Math.floor(hash(i, k + 2, sd) * 50); if (W - (x + bw) < 30) bw = W - x; cuts.push([x, x + bw, k]); x += bw; k++; }
     for (const [a, b, kk] of cuts) for (let yy = ya; yy < yz; yy++) for (let xx = a; xx < b; xx++) { const X = xx + ph, ly = yy - ya, lx = xx - a; let v = (o.t ?? 2.2) + 0.25 * i + (hash(i, kk + 30, sd) - 0.5) * 0.7;
       if (lx === 0) { B.px(X, yy, Dp[0]); continue; } if (ly === 0) { B.px(X, yy, St[4]); continue; } if (ly === 1) v += 1.2; else if (ly < 4 && i > 0) v += 0; if (ly >= yz - ya - 1) { B.px(X, yy, Dp[0]); continue; }
-      if (lx >= b - a - 2) v += 0.6; if (vnoise(X / 8, yy / 3, sd + i) > 0.74) v -= 0.7; B.px(X, yy, at(R, v)); } } }
+      if (lx >= b - a - 2) v += 0.6; if (i === n - 1 && ly >= yz - ya - 4) v -= 0.7; B.px(X, yy, at(R, v)); } } }   // damp only along the foot
 // a RETAINING KERB at the foot of a talus: long low kerb stones on the road's back edge, lit along the top, a dark foot
 export function kerb(B, y, h = 10, o = {}) { const sd = o.seed ?? 9; let x = Math.floor(hash(1, 1, sd) * 20), k = 0; const x0 = x;
   while (x < x0 + W) { let bw = 28 + Math.floor(hash(k, 2, sd) * 26); if (x0 + W - (x + bw) < 20) bw = x0 + W - x; for (let yy = y - h; yy < y; yy++) for (let xx = x; xx < x + bw; xx++) { const lx = xx - x, ly = yy - (y - h);

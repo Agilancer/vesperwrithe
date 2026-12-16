@@ -116,8 +116,8 @@ export function corbels(T, x0, x1, y, o = {}) { const p = o.p ?? 8, h = o.h ?? 7
 // ---- stains with a cause ---------------------------------------------------------------------------------------------------------------------------------------------
 // rain run-off from under an overhang at y (a coping, a sill, a string course): streaks a step darker, 1..2 px wide, tapering, longest under the drips
 export function streaks(T, x0, x1, y, len = 18, o = {}) { const sd = o.seed ?? 5, dens = o.dens ?? 0.3;
-  for (let x = x0; x < x1; x++) { const v = pn(x, 8, sd), L = Math.round(len * (0.3 + 0.7 * pn(x, 32, sd + 1)) * (v > 1 - dens ? 1 : 0)); if (L < 3) continue;
-    for (let j = 0; j < L; j++) { if (j > L * 0.6 && ((x + j) & 1)) continue; const c = T.get(x, y + j); if (c >>> 24) T.px(x, y + j, lit(c, j < L * 0.7 ? -1 : -0.6)); } } }
+  for (let x = x0; x < x1; x++) { const v = pn(x, 8, sd), L = Math.round(len * (0.3 + 0.7 * pn(x, 32, sd + 1)) * (0.55 + 0.45 * hash(x, 0, sd)) * (v > 1 - dens ? 1 : 0)); if (L < 3) continue;
+    for (let j = 0; j < L; j++) { const c = T.get(x, y + j); if (c >>> 24) T.px(x, y + j, lit(c, -1)); } } }
 // rising damp at the foot of a wall: a band a step darker with a ragged, tide-like top
 export function damp(T, x0, x1, yb, h = 10, o = {}) { const sd = o.seed ?? 7; for (let x = x0; x < x1; x++) { const top = yb - Math.round(h * (0.5 + 0.5 * pn(x, 16, sd))); for (let y = top; y < yb; y++) { const c = T.get(x, y); if (c >>> 24) T.px(x, y, lit(c, y === top ? -0.6 : -1)); } } }
 // a ward-burn: where a ward was struck, the stone round a glyph is seared a step darker in a ragged ring, the glyph itself still holding its glow
@@ -179,11 +179,17 @@ export function lancet(T, cx, y0, w = 24, h = 34, o = {}) { const ys = y0 + Math
   const inn = (x, y) => y < yb && (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw));
   const fill = (TT) => { for (let y = Math.floor(A.apex); y < yb; y++) for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { if (!inn(x, y)) continue; const q = (y - A.apex) / (yb - A.apex);
       TT.px(x, y, o.lit ? at(Gl, (o.litB ?? 2.3) - q * 1.2 - (o.dim ?? 0)) : at(Dp, q < 0.2 ? 0.2 : 1)); }
-    if (o.grille !== false) lattice(TT, Math.floor(cx - w / 2), Math.floor(A.apex), Math.ceil(cx + w / 2), yb, inn, { p: o.p ?? 12, R: o.gR ?? Mb, b: o.lit ? 2.2 : 2.8, ox: Math.round(cx) - 6, oy: yb - 2 });
+    if (o.grille !== false) lattice(TT, Math.floor(cx - w / 2), Math.floor(A.apex), Math.ceil(cx + w / 2), yb, inn, { p: o.p ?? 12, R: o.gR ?? Mb, b: o.lit ? 2.2 : (o.gB ?? 2.2), ox: Math.round(cx) - 6, oy: yb - 2 });
     else for (let y = Math.floor(A.apex) + 2; y < yb; y++) { TT.px(Math.round(cx) - 1, y, St[2]); TT.px(Math.round(cx), y, St[3]); } };
   if (o.lit && T.L && o.late !== false) T.L.push(fill); else fill(T);
   for (let x = Math.round(cx - w / 2 - 3); x < cx + w / 2 + 3; x++) { T.px(x, yb, St[5]); T.px(x, yb + 1, St[3]); T.px(x, yb + 2, St[1]); }
   return A; }
+
+// an arrow-slit / stair light: a narrow dark slot with a pointed head in a dressed surround (pale stone, its right reveal lit), a sloped sill under it
+export function slit(T, cx, y0, w = 4, h = 16, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, R = o.R ?? Mb, b = o.b ?? 2.6;
+  for (let y = y0 - 2; y < y0 + h + 2; y++) for (let x = x0 - 2; x < x1 + 2; x++) { const head = y < y0 + w / 2 + 1 ? Math.abs(x + 0.5 - cx) > (y - y0 + 2) + 1 : false; if (head) continue; T.px(x, y, at(R, b + (x >= x1 ? 0.7 : x < x0 ? -0.5 : 0) + (y === y0 - 2 ? 0.6 : 0))); }
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x1; x++) { if (y < y0 + w / 2 && Math.abs(x + 0.5 - cx) > (y - y0) + 0.5) continue; T.px(x, y, x === x1 - 1 && w > 3 ? Dp[1] : Dp[0]); }
+  for (let x = x0 - 3; x < x1 + 3; x++) { T.px(x, y0 + h + 2, at(R, b + 1.1)); T.px(x, y0 + h + 3, at(R, b - 1)); } }
 
 // ---- the ward-lattice: a pierced stone screen (a jali) of eight-point stars (a square and a diamond laid over each other), each star's outline a stone strap
 // joined to the next star's at the diamond tips; the star holes and the cross holes between them dark (or lamp-lit). p = the cell (12 or 16 best)
@@ -253,7 +259,7 @@ export function cluster(T, cx, yb, size, o = {}) { const n = o.n ?? 5, sd = o.se
 
 // ---- bedrock of the Rise: dark beds stepping back, split by joints, each bed's top lit, cracks in 2..3 px clusters (top may be a function of x) ------------------------
 export function bedrock(T, x0, x1, top, yb, o = {}) { const sd = o.seed ?? 3, R = o.R ?? St, b = o.b ?? 1.7, bed = o.bed ?? 11;
-  for (let x = x0; x < x1; x++) { const t0 = Math.floor(typeof top === 'function' ? top(x) : top); for (let y = t0; y < yb; y++) { const by = y + Math.round((pn(x, 64, sd) - 0.5) * 6), row = Math.floor(by / bed), ry = by - row * bed, jo = pn(x + row * 47, 16, sd + row) > 0.86;
+  for (let x = x0; x < x1; x++) { const t0 = Math.floor(typeof top === 'function' ? top(x) : top); for (let y = t0; y < yb; y++) { const by = y - (o.ref ?? 0) + Math.round((pn(x, 64, sd) - 0.5) * 6 + (x - x0) * (o.dip ?? 0)), row = Math.floor(by / bed), ry = by - row * bed, jo = pn(x + row * 47, 16, sd + row) > 0.86;
       let t = b + (hash(row, 1, sd) - 0.5) * 0.7 + (ry === 0 ? 1 : ry === 1 ? 0.35 : ry >= bed - 2 ? -0.7 : 0) + (y === t0 ? 1.4 : y === t0 + 1 ? 0.6 : 0);
       if (jo && ry > 0) t -= 1.1; if (vnoise(x / 6, y / 4, sd + 9) > 0.8) t -= 0.6; T.px(x, y, at(R, t)); } } }
 
@@ -358,7 +364,7 @@ export function colonnette(T, cx, top, yb, o = {}) { const sw = o.sw ?? 5, pair 
 // The arcade's depth: the loggia behind is dark with its back wall in blue-washed ward-plaster stencilled with a glyph border. bays [x centres], bw = the opening
 export function loggia(T, x0, x1, yb, o = {}) { const bw = o.bw ?? 44, hJ = o.hJ ?? 74, top = o.top ?? yb - 150, sd = o.seed ?? 4, bays = o.bays, ys = yb - hJ;
   // the back wall of the loggia (seen through the arches): ward-plaster in a dim blue wash, a stencilled border of glyph lozenges at dado height, a bench
-  for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const q = (y - top) / (yb - top); T.px(x, y, q < 0.45 ? Dp[0] : at(Gl, 0.4 + (q > 0.7 ? 0.4 : 0) + (vnoise(x / 9, y / 7, sd) > 0.72 ? -0.5 : 0))); }
+  for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const q = (y - top) / (yb - top); T.px(x, y, q < 0.45 ? Dp[0] : q < 0.6 ? Dp[1] : Pl[1]); }
   for (let x = x0; x < x1; x++) { const dy = yb - 34, k = pmod(x, 10); for (let j = 0; j < 7; j++) { const dd = Math.abs(k - 4.5) + Math.abs(j - 3); if (dd < 2.6 || j === 0 || j === 6) T.px(x, dy + j, Gl[1]); } }
   for (let x = x0; x < x1; x++) for (let y = yb - 12; y < yb; y++) T.px(x, y, at(Mb, y === yb - 12 ? 1.6 : 0.8));
   // the front wall: ablaq over the whole run, then the arches cut through it
@@ -397,6 +403,18 @@ export function bellFrame(T, x0, x1, yb, h, o = {}) { const sd = o.seed ?? 2, po
   for (const px of posts) { const X = Math.round(px); T.rect(X - 7, yb - 6, 15, 6, at(Mb, 2.4)); T.hline(X - 7, X + 7, yb - 6, Mb[3]); timber(T, X - 4, yb - h, X + 4, yb - 6, { R: Bk, b: 2.6, seed: X }); }
   for (const ry of rows) timber(T, Math.round(x0) - 8, ry, Math.round(x1) + 9, ry + 7, { R: Bk, b: 2.8, end: true, seed: ry });
   for (let i = 0; i + 1 < posts.length; i++) { const a = Math.round(posts[i]), b = Math.round(posts[i + 1]); brace(T, a + 4, rows[0] + 7 + 18, a + 22, rows[0] + 7, 5, { R: Bk, b: 2.6 }); brace(T, b - 4, rows[0] + 7 + 18, b - 22, rows[0] + 7, 5, { R: Bk, b: 2.6 }); }
-  for (const [bx, bs, ri] of o.bells ?? []) { const ry = rows[ri] + 7, X = Math.round(bx); T.rect(X - 1, ry, 3, 3, Ir[2]); T.px(X + 1, ry, Ir[4]); bell(T, X, ry + 5, bs, { runes: bs >= 16 });
+  for (const [bx, bs, ri] of o.bells ?? []) { const ry = rows[ri] + 7, X = Math.round(bx); T.rect(X - 1, ry, 3, 3, Ir[2]); T.px(X + 1, ry, Ir[4]); bell(T, X, ry + 5, bs, { runes: bs >= 16, b: o.bb });
     if (bs >= 18 && o.ropes !== false) { const rx = X + Math.round(bs * 0.3); for (let y = ry + 5 + bs; y < yb - 30; y++) T.px(rx, y, at(Rg, 2.2 + ((y >> 1) & 1) * 0.6)); T.rect(rx - 1, yb - 30, 3, 4, Rg[1]); } }
   return rows; }
+
+// a POINTED DOME of dressed ward-stone (the reading halls): its profile two arcs of radius k*R struck from either side of the axis so it rises to a point,
+// banded across its width like the drums, meridian ribs spaced by equal angle (crowding toward the limbs), each rib lit on its moon side; a rune band at its foot
+export function dome(T, cx, yb, R0, o = {}) { const k = o.k ?? 1.3, rho = k * R0, off = rho - R0, H = Math.sqrt(rho * rho - off * off), R = o.R ?? Pl, b = o.b ?? 2.4, nr = o.ribs ?? 12;
+  const hw = (y) => { const d = yb - y; return d > H ? 0 : Math.sqrt(Math.max(0, rho * rho - d * d)) - off; };
+  for (let y = Math.floor(yb - H); y < yb; y++) { const h = hw(y + 0.5); if (h < 0.5) continue; for (let x = Math.floor(cx - h); x < Math.ceil(cx + h); x++) { const u = (x + 0.5 - cx) / h; if (Math.abs(u) > 1) continue;
+      const v = (yb - y) / H; T.px(x, y, at(R, b + drumShade(u) + (v > 0.7 ? (u > 0 ? 0.4 : -0.2) : 0) + (y === Math.floor(yb - H) ? 0.5 : 0))); } }
+  for (let i = 0; i < nr; i++) { const phi = -Math.PI / 2 + (i + 0.5) * Math.PI / nr, s = Math.sin(phi); if (Math.abs(s) > 0.94) continue;
+    for (let y = Math.floor(yb - H) + 2; y < yb; y++) { const h = hw(y + 0.5), x = Math.round(cx + h * s); if (h < 1.5) continue; const c = T.get(x, y); if (!(c >>> 24)) continue; T.px(x, y, at(R, b + drumShade(s) + 1.1)); if (s > -0.5) T.px(x - 1, y, at(R, b + drumShade(s) - 0.7)); } }
+  for (let x = Math.round(cx - R0 - 2); x < cx + R0 + 2; x++) { const u = (x + 0.5 - cx) / (R0 + 2), sh = drumShade(u); for (let j = 0; j < 7; j++) T.px(x, yb + j, at(Mb, 2.6 + sh + (j === 0 ? 1.2 : j === 6 ? -1.3 : 0))); }
+  if (o.runes !== false) for (let x = Math.round(cx - R0) + 4, q = 0; x + 3 < cx + R0 - 3; x += 7, q++) { const sh = drumShade((x + 1.5 - cx) / R0); if (sh > -0.8) rune(T, x, yb + 1, q + 3, { small: true, c: sh < -0.3 ? Gv[1] : Gv[2], core: Gv[3] }); }
+  return { apex: yb - H }; }

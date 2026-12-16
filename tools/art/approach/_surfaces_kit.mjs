@@ -264,3 +264,17 @@ export function netPaint(T, N, id, R, base, o = {}) { const S = N.S, jw = o.jw ?
     const dl = N.nx[k] * L[0] + N.ny[k] * L[1]; let v = base(id[k], x, y);
     if (N.d[k] < (o.bev ?? 1.8)) v += dl > 0.3 ? (o.lit ?? 1.1) : dl < -0.3 ? -(o.shade ?? 0.8) : 0;
     if (o.f) v += o.f(x, y, id[k], N.d[k]); T.set(x, y, R, v); } }
+// flat planes for the stones of a labelled net: each stone cut by one straight line near its middle (two for a big one), the side
+// whose plane faces the moon a step lighter, the other a step darker: hard steps, never a gradient. f(x, y, id) -> tone offset
+export function stoneFacets(id, S, sd, amp = 0.5) {
+  let n = 0; for (let k = 0; k < S * S; k++) if (id[k] >= n) n = id[k] + 1;
+  const rx = new Int32Array(n).fill(-1), ry = new Int32Array(n), sx = new Float32Array(n), sy = new Float32Array(n), c = new Float32Array(n);
+  for (let k = 0; k < S * S; k++) { const i = id[k]; if (i < 0) continue; const x = k % S, y = (k / S) | 0; if (rx[i] < 0) { rx[i] = x; ry[i] = y; } sx[i] += wd(x - rx[i], S); sy[i] += wd(y - ry[i], S); c[i]++; }
+  const F = []; for (let i = 0; i < n; i++) { const cx = rx[i] + sx[i] / (c[i] || 1), cy = ry[i] + sy[i] / (c[i] || 1), r = Math.sqrt(c[i] / 3.14), cuts = [];
+    for (let q = 0; q < (c[i] > 900 ? 2 : 1); q++) { const a = hash(i, 1 + q, sd) * Math.PI * 2, nx = Math.cos(a), ny = Math.sin(a), lit = nx * L[0] + ny * L[1];
+      cuts.push([nx, ny, (hash(i, 5 + q, sd) - 0.5) * r * 0.7, lit > 0.2 ? amp : lit < -0.2 ? -amp : amp * 0.5]); }
+    F.push([cx, cy, cuts]); }
+  return (x, y, i) => { if (i < 0 || !F[i]) return 0; const [cx, cy, cuts] = F[i], dx = wd(x - cx, S), dy = wd(y - cy, S); let t = 0; for (const [nx, ny, o, a] of cuts) if (dx * nx + dy * ny > o) t += a; return t; };
+}
+// composite a scratch buffer (cells left null are empty) onto T; f(R, v, x, y) may change each pixel ([R, v])
+export function stamp(T, P, f) { const S = T.S; for (let k = 0; k < S * S; k++) { if (P.R[k] === null) continue; let r = [P.R[k], P.v[k]]; if (f) r = f(r[0], r[1], k % S, (k / S) | 0) || r; T.R[k] = r[0]; T.v[k] = r[1]; } }

@@ -46,7 +46,7 @@ export function mist(T, y, h, o = {}) { const k = o.k ?? 0.55, sd = o.seed ?? 4,
     const c = T.get(x, yy); if (!(c >>> 24)) continue; const key = c * 7 + Math.round(lv * 3); let r = cache.get(key); if (r === undefined) { r = nearest(mix(c, tone, lv) | 0xff000000); cache.set(key, r); } T.px(x, yy, r); } } }
 // a strip: the sky, then ctx.layer(t, fn) paints fn(B, H) on a clear layer, fogs it by t toward the sky's tone, rims it, lays it over what is there and paints its lights (B.L)
 export const strip = (H, so, fn) => () => { const T = new Cv(W, H, true); sky(T, H, so); const tone = so.fogTo ?? skyTone(H * 0.72, H, so);
-  const ctx = { H, T, so, tone, layer(t, f, o = {}) { const B = new Cv(W, H, true); f(B, H); if (t > 0 && !globalThis.__NOFOG) fog(B, t, o.tone ?? tone); if (o.rim !== false) rimL(B, t, o.tone ?? tone); comp(T, B); for (const l of B.L) l(T); return B; }, mist: (y, h, o) => mist(T, y, h, o) };
+  const ctx = { H, T, so, tone, layer(t, f, o = {}) { const B = new Cv(W, H, true); f(B, H); if (o.night) for (let i = 0; i < B.d.length; i++) B.d[i] = K.night(B.d[i]); if (t > 0 && !globalThis.__NOFOG) fog(B, t, o.tone ?? tone); if (o.rim !== false) rimL(B, t, o.tone ?? tone); comp(T, B); for (const l of B.L) l(T); return B; }, mist: (y, h, o) => mist(T, y, h, o) };
   fn(ctx, H, T); if (so.foot !== false) foot(T, so.ft ?? 6); return T; };
 // an interior strip (no sky): fn(B, H) paints the whole band, then an optional fog toward a smoke tone
 export const room = (H, o, fn) => () => { const T = new Cv(W, H, true); fn(T, H); if (o.t && !globalThis.__NOFOG) fog(T, o.t, o.tone ?? Dp[2]); if (o.foot !== false) foot(T, o.ft ?? 5); return T; };

@@ -92,19 +92,19 @@ const wardCage = () => mk(32, 46, (img) => {
 // ---------------------------------------------------------------- 13 sealed ward-coffer
 const chainedCoffer = () => mk(38, 36, (img) => {
   const x0 = 4, w = 30, yb = 31, yt = 15;
-  // feet, footing rail, the iron-bound slate-dark body seen end-on under a low gable with brass bargeboards
-  for (const x of [x0 + 1, x0 + w - 4]) block(img, x, 33, 3, 3, BZ, 2, { hi: 1, bevel: false });
+  // iron feet, a ward-stone footing rail, the slate-dark body seen end-on under a low slate gable: iron-bound, not a gilt box
+  for (const x of [x0 + 1, x0 + w - 4]) block(img, x, 33, 3, 3, IR, 2, { hi: 1, bevel: false });
   block(img, x0 - 1, yb, w + 2, 2, PL, 3, { hi: 1, bevel: false });
   timber(img, x0, yt, w, yb - yt, SLT, 2, { vert: true, seed: 5, run: 4 });
   const gab = new Shape(38, 36); gab.poly([[x0 - 1.5, yt + 0.5], [x0 + w / 2, 5.5], [x0 + w + 1.5, yt + 0.5]], 1); gab.poly([[x0, yt], [x0 + w / 2, 7], [x0 + w, yt]], 2);
-  render(img, gab, { 1: { R: BZ, b: 2, mode: 'flat', tone: (x, y) => (x > x0 + w / 2 ? 2 : 0) }, 2: { R: SLT, b: 2, mode: 'flat', tone: (x, y) => (y === yt - 1 ? -1 : 0) } });
-  for (let k = 0; k < 7; k++) img.px(x0 + w / 2 + k * 2 + 1, 6 + k, BZ[5]);
-  block(img, x0 - 1, yt, w + 2, 2, BZ, 2, { hi: 1, bevel: false });                                  // the lid's brass lip
-  // brass corner straps and studs, a brass glyph roundel in the gable
-  for (const x of [x0, x0 + w - 2]) for (let y = yt + 2; y < yb; y++) { img.px(x, y, BZ[x === x0 ? 1 : 3]); img.px(x + 1, y, BZ[x === x0 ? 2 : 4]); }
+  render(img, gab, { 1: { R: IR, b: 3, mode: 'flat', tone: (x, y) => (x > x0 + w / 2 ? 1 : -1) }, 2: { R: SLT, b: 2, mode: 'flat', tone: (x, y) => (y === yt - 1 ? -1 : 0) } });
+  for (let k = 0; k < 7; k++) img.px(x0 + w / 2 + k * 2 + 1, 6 + k, IR[5]);
+  block(img, x0 - 1, yt, w + 2, 2, IR, 3, { hi: 1, bevel: false });                                  // the lid's iron lip
+  // iron corner straps riveted, four small brass ward-nails, a ward-stone roundel in the gable with its glyph faintly lit
+  for (const x of [x0, x0 + w - 2]) for (let y = yt + 2; y < yb; y++) { img.px(x, y, IR[x === x0 ? 1 : 3]); img.px(x + 1, y, IR[x === x0 ? 2 : 4]); if ((y - yt) % 5 === 3) img.px(x + 1, y, IR[5]); }
   for (const y of [yt + 3, yt + 13]) for (const x of [x0 + 4, x0 + w - 6]) nail(img, x, y, 2);
-  for (let y = 8; y < 15; y++) for (let x = x0 + 11; x < x0 + 19; x++) { const d = Math.hypot(x + 0.5 - (x0 + 15), y + 0.5 - 11.5); if (d < 3.4) img.px(x, y, d > 2.4 ? BZ[(x >= x0 + 15) ? 4 : 2] : BZ[2]); }
-  img.px(x0 + 14, 11, GV[3]); img.px(x0 + 15, 11, GV[2]); img.px(x0 + 14, 12, GV[2]);
+  for (let y = 8; y < 15; y++) for (let x = x0 + 11; x < x0 + 19; x++) { const d = Math.hypot(x + 0.5 - (x0 + 15), y + 0.5 - 11.5); if (d < 3.4) img.px(x, y, d > 2.4 ? PL[(x >= x0 + 15) ? 4 : 2] : PL[3]); }
+  for (const [x, y] of [[14, 10], [16, 10], [15, 12], [15, 13]]) img.px(x0 + x, y, GV[2]); img.px(x0 + 15, 11, GV[3]);   // a forked rune cut in it, not a stone set in it
   // the Duke's chain: twice round the body, padlocked where the turns meet on the east
   chain(img, [[x0 - 1, yt + 5], [x0 + w + 1, yt + 5]], OC, 2);
   chain(img, [[x0 - 1, yt + 11], [x0 + w + 1, yt + 11]], OC, 2, { phase: 1 });

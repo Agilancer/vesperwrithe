@@ -1,6 +1,8 @@
 // The Castle Approach parallax, part D: the six SILHOUETTES over alpha sky (13..18 of the roster in part A). Each is a wrapping depth mask (4 farthest, 2 far, 1 middle,
 // 3 near) with a cold moon rim on tops and right edges; the only colour laid after is dim warm panes, the red throne window, brazier coals and dull red cloth.
 import * as P from './_parallax_kit.mjs';
+import { ZOMBIE } from '../palette.mjs';
+const TB = ZOMBIE.tabard;
 const { W, Cv, Sil, silStrip, castleSil, castle, castleLights, pane, coals, streamer, pn, fb, wrapd, hash, at, lit, bayer, Dp, St, Cp, Wd, Fl, Ir, Cd } = P;
 
 // the stepped skyline of a basalt edge: prisms 7..12 wide, each flat-topped, their heads stepping (the crag's own silhouette, never a smooth hill)
@@ -57,7 +59,9 @@ export const silBannerPoles = silStrip(224, (S, T, H) => { const yb = H - 22, cl
     S.rect(x + 1, top + 12, x + 4, top + 14, 1); cloth.push([x, top + 9, len, 17, 1.1, sd, 1]); cloth.push([x, top + 52, Math.round(len * 0.6), 11, 1.3, sd + 3, 1]); }
   // the parapet along the road: a coping with joints, its top lit by the moon
   for (let x = 0; x < W; x++) S.rect(x, yb, x + 1, H, 3); for (let x = 0; x < W; x += 22 + (x % 3) * 4) S.rect(x, yb - 4, x + 18, yb, 3);
-  return (T2) => { for (const [x, y, len, h, d, sd] of cloth) streamer(T2, x, y, len, h, { dir: -1, dull: d, seed: sd, amp: 3 + h / 5, wl: 26 + h, fall: 0.08 }); }; }, { rimT3: St[2], rimR3: Dp[3] });
+  // the cloth drawn apart, then DESATURATED: each carpet red moved onto the duller wine of the tabard ramp a step down (a red seen by moonlight through the gale)
+  return (T2) => { const C = new Cv(W, H, true); for (const [x, y, len, h, d, sd] of cloth) streamer(C, x, y, len, h, { dir: -1, dull: d, seed: sd, amp: 3 + h / 5, wl: 26 + h, fall: 0.08 });
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = C.get(x, y); if (c >>> 24) { const i = Cp.indexOf(c); T2.px(x, y, i < 0 ? c : TB[Math.max(0, Math.min(3, i - 1))]); } } }; }, { rimT3: St[2], rimR3: Dp[3] });
 
 // 17: the switchbacks above in mist: a mountain far off scored by zigzag walls, a nearer spur with its own zigzag, mist banks between, poles and brazier coals on the turns
 export const silSwitchbacks = silStrip(240, (S, T, H) => { const coalsAt = [];
@@ -70,11 +74,39 @@ export const silSwitchbacks = silStrip(240, (S, T, H) => { const coalsAt = [];
   return (T2) => { for (const [y0, y1, k] of [[152, 172, 0.7], [198, 218, 0.6], [106, 120, 0.45]]) for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T2.get(x, y); if (!(c >>> 24)) continue; const n = Math.floor(q * k * (0.6 + fb(x, 6, y >> 3) * 0.8) * 2 + bayer(x, y) * 0.9); if (n > 0) T2.px(x, y, lit(c, Math.min(2, n))); } }
     for (const [x, y] of coalsAt) coals(T2, x, y); }; }, { base4: Dp[3], rimT2: St[3], rimR2: Dp[3] });
 
-// 18: towering storm heads with moonlit rims rising from a flat sea of cloud (a sky layer for the open road): alpha above, the cloud sea opaque to the foot
-export const silStormHeads = () => { const H = 256, T = new Cv(W, H, true);
-  P.stormHead(T, 120, 214, 190, 150, { seed: 41, base: 0.9, shear: -56 }); P.stormHead(T, 330, 218, 132, 108, { seed: 43, base: 0.7, shear: -34 }); P.stormHead(T, 452, 222, 86, 76, { seed: 47, base: 0.6, shear: -20, anvil: false });
-  P.shelf(T, 200, 330, 150, 6, { seed: 49, base: 0.6, lit: 0.8 });
-  P.clouds(T, { y: 236, h: 30, seed: 51, base: 1.2, step: 13, under: false }); for (let y = 228; y < H; y++) for (let x = 0; x < W; x++) if (!(T.get(x, y) >>> 24) || y >= 236) T.px(x, y, at(Cd, 0.9 - (y - 236) / 30 + (bayer(x, y) < 0.3 && y < 240 ? 0.5 : 0)));
+// 18: towering storm heads over a flat sea of cloud (a sky layer for the open road). Each head a tower of cauliflower lobes rising from a FLAT dark base, its top
+// spread into the ANVIL (a flat plate at the very top, sheared downwind to the left, its underside curving back into the tower); rain shafts hang slanting under
+// the bases; the moon (upper right) cuts two or three HARD bands along the upper-right edges of every mass, the lobes inside rimmed more weakly.
+// The cloud sea at the foot is flat: a long low swell, a lit lip, values stepping down (never a row of puffs).
+const towerHead = (T, cx, base, top, wb, wt, o = {}) => { const sd = o.seed ?? 1, BW = o.bw ?? [2, 5, 9], lobes = [], sh = o.shear ?? -0.25;
+  // the tower: lobes up both flanks and across the crown; the right flank (toward the moon) in front, and in each flank the lower turrets in front of the higher
+  const wAt = (y) => wb + (wt - wb) * Math.pow((base - y) / (base - top), 0.8), xc = (y) => cx + (base - y) * sh * 0.3;
+  for (let y = base - wb * 0.16, i = 0; y > top + wt * 0.15; y -= wt * 0.3 + 5, i++) { const w = wAt(y), r = w * (0.22 + hash(i, 1, sd) * 0.08);
+    for (const [u, z] of [[-0.3, 0], [0.02, 1], [0.33, 2]]) lobes.push({ x: xc(y) + u * w + (hash(i, z + 2, sd) - 0.5) * r * 0.6, y: y + (hash(i, z + 5, sd) - 0.5) * r * 0.5, r: r * (z === 1 ? 1.15 : 1), z: z - i * 0.01 }); }
+  const M = new Map(), key = (x, y) => (T.X(x)) + y * T.w;
+  // the anvil first (behind all): a flat-topped wedge at the very top, thin at its tip far downwind (left), thickest over the tower, a short rounded overhang upwind
+  if (o.anvil) { const { x0, x1, th } = o.anvil, ya = top - 5, xm = xc(top) + wt * 0.15;
+    for (let x = Math.round(x0); x < x1; x++) { const tv = ya + Math.round(1.4 * pn(x, 16, sd) - (x < x0 + 14 ? (x0 + 14 - x) * 0.2 : 0)), r = x > xm ? (x - xm) / Math.max(1, x1 - xm) : 0,
+        bv = x < xm ? ya + 3 + (th - 3) * Math.pow((x - x0) / (xm - x0), 0.85) : ya + th * Math.sqrt(Math.max(0, 1 - r * r));
+      for (let y = tv; y < bv; y++) M.set(key(x, y), 0); } }
+  lobes.sort((a, b2) => a.z - b2.z).forEach((p, n) => { for (let y = Math.floor(p.y - p.r); y <= Math.min(base - 1, p.y + p.r); y++) for (let x = Math.floor(p.x - p.r); x <= p.x + p.r; x++) if ((x + 0.5 - p.x) ** 2 + (y + 0.5 - p.y) ** 2 <= p.r * p.r) M.set(key(x, y), n + 2); });
+  for (let y = Math.round(top + wt * 0.3); y < base; y++) { const w = wAt(y) * 0.42; for (let x = Math.round(xc(y) - w); x < xc(y) + w; x++) if (!M.has(key(x, y))) M.set(key(x, y), 1); }   // the core
+  const A = (x, y) => M.get(key(x, y));
+  for (const [kk, id] of M) { const x = kk % T.w, y = Math.floor(kk / T.w); let d = 99; for (let s2 = 1; s2 <= BW[2]; s2++) if (A(x + s2, y - s2) === undefined || (s2 <= 3 && A(x + s2, y) === undefined) || (s2 <= 4 && A(x, y - s2) === undefined)) { d = s2; break; }
+    let v = d <= BW[0] ? 4 : d <= BW[1] ? 3 : d <= BW[2] ? 2 : 1;   // the moon's hard bands along the upper-right edges of the mass
+    if (v === 1 && id > 1) { const u2 = A(x + 2, y - 2), u1 = A(x + 1, y - 1); if ((u1 !== undefined && u1 < id) || (u2 !== undefined && u2 < id && u2 !== 1)) v = 2; }   // a turret's own lit top over the one behind
+    let dn = 0; for (let s2 = 1; s2 <= 3; s2++) if (A(x, y + s2) === undefined) { dn = s2; break; } if (dn && v < 3) v = dn <= 1 ? 0 : v - 1;   // the dark undersides, the flat base
+    T.px(x, y, Cd[Math.max(0, v - (o.dim ?? 0))]); }
+  // rain shafts under the flat base: streaks slanting downwind, thinning to nothing over the cloud sea
+  for (const [u, sw] of o.rain ?? []) { const rx = cx + u * wb; for (let y = base; y < o.sea; y++) { const q = (y - base) / (o.sea - base), ox = Math.round((y - base) * -0.35); for (let x = Math.round(rx - sw / 2); x < rx + sw / 2; x++) { const e = 1 - Math.abs((x + 0.5 - rx) / (sw / 2));
+      if (((x + Math.floor(y / 2)) % 3 === 0) && bayer(x, y) < e * (1 - q * 0.8) * 1.6) T.px(x + ox, y, Cd[2]); } } } };
+export const silStormHeads = () => { const H = 256, T = new Cv(W, H, true), sea = 226;
+  towerHead(T, 362, 208, 92, 96, 58, { seed: 43, bw: [1, 3, 6], anvil: { x0: 232, x1: 410, th: 22 }, rain: [[-0.2, 18], [0.18, 12]], sea });
+  towerHead(T, 128, 202, 42, 120, 74, { seed: 41, anvil: { x0: -50, x1: 192, th: 30 }, rain: [[-0.28, 22], [0.04, 16], [0.3, 12]], sea });
+  towerHead(T, 470, 214, 146, 62, 40, { seed: 47, bw: [1, 3, 6], rain: [[0, 14]], sea });
+  // the flat cloud sea: a long low swell, a lit lip on the moon side of each swell, values stepping down to the foot
+  for (let x = 0; x < W; x++) { const tp = sea + Math.round(3 * pn(x, 128, 51) + 2 * pn(x, 32, 52)), sl = (3 * pn(x + 1, 128, 51) + 2 * pn(x + 1, 32, 52)) - (3 * pn(x, 128, 51) + 2 * pn(x, 32, 52));
+    for (let y = tp; y < H; y++) { const d = y - tp; T.px(x, y, at(Cd, d === 0 ? (sl > 0 ? 2.6 : 2.1) : d < 3 ? 1.6 : d < 10 ? 1.1 + (bayer(x, y) < 0.25 && d < 5 ? 0.5 : 0) : d < 20 ? 0.6 : 0.2)); } }
   return T; };
 
 export const ITEMS = [
@@ -83,5 +115,5 @@ export const ITEMS = [
   { k: 'par_sil_thorn_ridge', title: 'A ridge of wind-bent black thorn streaming downwind, a cairn with a bell and an empty gibbet on the crest', paint: silThornRidge },
   { k: 'par_sil_banner_poles', title: 'Tall banner poles in a gale: long swallow-tailed streamers in dull blood red cracking out downwind, guy ropes to anchor stones', paint: silBannerPoles },
   { k: 'par_sil_switchbacks', title: 'The switchbacks above in mist: zigzag walls up a far mountain and a nearer spur, mist banks between, poles and brazier coals at the turns', paint: silSwitchbacks },
-  { k: 'par_sil_storm_heads', title: 'Towering storm heads with moonlit rims rising from a flat sea of cloud (a sky layer)', paint: silStormHeads },
+  { k: 'par_sil_storm_heads', title: 'Towering storm heads with their anvils at the top, rain shafts under flat bases, hard moonlit bands on the upper right, over a flat sea of cloud (a sky layer)', paint: silStormHeads },
 ];

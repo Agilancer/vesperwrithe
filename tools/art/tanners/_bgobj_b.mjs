@@ -35,14 +35,14 @@ const limeKiln = () => mk(300, 260, (T, W, H) => { const yb = H - 1, x0 = 36, x1
 // the fleshing beam: a sloped half-round beam on two splayed legs, a scraped hide hung over its high end (a single tail)
 const fleshBeam = (T, x, yb) => { T.seg(x, yb - 24, x + 66, yb - 42, (j) => at(Wd, j === 0 ? 3 : j < 3 ? 2.2 : 1.4), 6); for (const [lx, h] of [[x + 6, 26], [x + 54, 40]]) { T.seg(lx, yb - h + 4, lx - 4, yb, (j) => at(Wd, j ? 1.4 : 2.2), 3); T.seg(lx + 2, yb - h + 4, lx + 7, yb, (j) => at(Wd, j ? 1.6 : 2.4), 3); }
   K.hideHung(T, x + 44, yb - 44, 18, 22, { seed: 31, R: Fc, b: 2.2 }); };
-// the hide yard: a rubble yard wall with its coping and a weep, three tall stretching frames (96..108) with hides laced in by thongs, a pit kerb, the fleshing beam
+// the hide yard: a grey gritstone yard wall with its slate coping and a weep, three tall stretching frames (96..108) with hides laced in by thongs, a pit kerb, the fleshing beam
 const hideYard = () => mk(400, 160, (T, W, H) => { const yb = H - 1;
-  rubble(T, 4, yb - 74, 396, yb, { ref: yb, seed: 33, base: 2 }); coping(T, 2, 398, yb - 79, 5, { base: 2.9 }); quoins(T, 4, yb - 74, yb, 1); quoins(T, 395, yb - 74, yb, -1);
+  rubble(T, 4, yb - 74, 396, yb, { ref: yb, seed: 33, base: 2.9, R: St, R2: Ls, cool: 0.16 }); coping(T, 2, 398, yb - 78, 4, { base: 2.4, R: St }); quoins(T, 4, yb - 74, yb, 1, { R: St, base: 3.4 }); quoins(T, 395, yb - 74, yb, -1, { R: St, base: 3.4 });
   weep(T, 196, yb - 46, 30, DYE.murrey, { seed: 5 }); weep(T, 358, yb - 40, 26, DYE.weld, { seed: 9 });
-  hideFrame(T, 14, 104, yb - 104, yb, { seed: 3, b: 2.1 }); hideFrame(T, 120, 222, yb - 110, yb, { seed: 7, b: 1.8, R: K.Lt });
-  hideFrame(T, 236, 318, yb - 96, yb, { seed: 11, b: 2.3 });
+  hideFrame(T, 14, 104, yb - 104, yb, { seed: 3, b: 1.1 }); hideFrame(T, 120, 222, yb - 110, yb, { seed: 7, b: 1.8, R: K.Lt });
+  hideFrame(T, 236, 318, yb - 96, yb, { seed: 11, b: 1.2 });
   pitKerb(T, 330, 398, yb, 14); fleshBeam(T, 326, yb - 14);
-  rim(T, 0, 0, W, H); });
+  rim(T, 0, 0, W, H); }, { cap: 96 });
 
 export const ITEMS = [
   { k: 'tnb_watch_house', title: "The Lantern Watch house: tarred upright planking, oxblood frames, a lantern tower on the ridge, the great lantern on its crook over the door", paint: watchHouseP },

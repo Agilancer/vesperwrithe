@@ -1,107 +1,132 @@
-// Tanners' Steps surfaces, part D: ceilings, the soffit seen side-on (roster in _surfaces_a.mjs). The engine shows the BOTTOM rows of
-// a ceiling under the masonry, the mock its top: so each is a 128 x 32 band repeated four times down the torus (identical bands),
-// its foot (rows 24..31) the edge that faces the room.
+// Tanners' Steps surfaces, part D: ceilings, the soffit seen side-on (roster in _surfaces_a.mjs). The engine shows only the BOTTOM 32
+// rows of a ceiling (rows 96..127) under the masonry, so each one's subject is drawn whole in that band, its foot facing the room;
+// the rows over it go on up into the roof (boards, purlins, more of the same at other offsets), never one stamp repeated.
 //  tn_ceil_loft_hides | tn_ceil_skein_poles | tn_ceil_louvre_roof | tn_ceil_steam_vault | tn_ceil_watch_beams
-import { Img, P, G, idx, hash, lift, soak, mkI, rect, line, fit, cellMap, cid, cset, paintCells, rubbleMap, stud, skein, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, SK, DP, MI } from './_surfaces_kit.mjs';
+import { P, G, idx, hash, lift, soak, mkI, rect, fit, rubbleMap, paintCells, cid, skein, blot, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, SK, DP } from './_surfaces_kit.mjs';
 
-const W = 128, B = 32;
-// paint one band with f(band) and stack it four times
-function bands(f, roll = 0) { const b = new Img(W, B); f(b); const im = new Img(W, W); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) im.d[y * W + x] = b.d[(((y - roll) % B + B) % B) * W + x]; return im; }
-// band helpers: wrap x only, clip y to the band
-const Pb = (b, x, y, c) => { if (y >= 0 && y < B) b.px(((Math.round(x) % W) + W) % W, y, c); };
-const Gb = (b, x, y) => b.get(((Math.round(x) % W) + W) % W, y);
-// step a pixel along a given ramp if it is on that ramp (lighter +, darker -)
-const stepR = (b, R, x, y, d) => { if (y < 0 || y >= B) return; const c = Gb(b, x, y), i = R.indexOf(c); if (i >= 0) Pb(b, x, y, R[Math.max(0, Math.min(R.length - 1, i + d))]); };
+const S = 128;
+// a round pole along the whole width at row y (3 rows: lit, body, shade), iron hangers up to the boards at the given xs
+function poleRow(im, y, hx, top = 0) {
+  for (let x = 0; x < S; x++) [3.2, 2.4, 1.2].forEach((t, j) => P(im, x, y + j, idx(WD, t)));
+  for (const x of hx) for (let yy = top; yy < y; yy++) { P(im, x, yy, idx(IR, 1.4)); P(im, x + 1, yy, idx(IR, 2.8)); }
+}
+// a hide thrown over a pole, hair side out, its top rolled over the pole (a lit roll, a shadow under it); it widens a little as it falls
+// and ends in a skin's outline: hung by the back (neck true) a blunt shank at each corner and the neck between, the belly edges riding up
+// a few rows between them; hung by the flank, a fore shank and a hind shank at the corners and the belly sagging between; two folds wander
+// down it (a dark crease, a lit ridge beside it); lit on its east edge, darker on its west and at its foot
+function hide(im, x0, y0, w, len, R, b, sd, neck) {
+  const W = w + 4, cn = Math.floor(W / 2) + Math.round((hash(sd, 3, 5) - 0.5) * 6), dl = hash(sd, 4, 5) < 0.5 ? 0 : 2, dr = hash(sd, 5, 5) < 0.5 ? 1 : 3;
+  const tip = [2, 1, 0, 0, 1];
+  const foot = (k) => {                                                  // the hide's length in column k (0..W-1 of its widest row)
+    if (k < 5) return len - dl - tip[k];
+    if (k >= W - 5) return len - dr - tip[W - 1 - k];
+    if (neck) { if (Math.abs(k - cn) <= 4) return len - 1 - [3, 1, 1, 0, 0, 0, 1, 1, 3][k - cn + 4];
+      const [g0, g1] = k < cn ? [5, cn - 5] : [cn + 5, W - 6], t = (k - g0 + 0.5) / (g1 - g0 + 1); return len - 5 - Math.round(Math.sin(t * Math.PI) * 2); }
+    const t = (k - 4.5) / (W - 10); return len - 3 - dl - Math.round(Math.sin(t * Math.PI) * 3 + 1);
+  };
+  const f1 = Math.round(W * 0.3), f2 = Math.round(W * 0.68);
+  for (let j = 0; j < len; j++) { const lo = 2 - Math.min(2, Math.floor(j / 8)), hi = W - 3 + Math.min(2, Math.floor(j / 9));
+    for (let k = lo; k <= hi; k++) { const L = foot(k); if (j >= L) continue;
+      const wan = (j > 12 ? 1 : 0) - (j > 21 ? 1 : 0);
+      let t = b;
+      if (j === 0) t += 1.2; else if (j === 1) t += 0.6; else if (j === 3) t -= 0.7;
+      else if (j > 3) { if (k === f1 + wan || k === f2 - wan) t -= 0.8; else if (k === f1 + wan + 1 || k === f2 - wan + 1) t += 0.5; }
+      if (k === hi || foot(k + 1) <= j) t += 0.5; else if (k === lo || foot(k - 1) <= j) t -= 0.7;
+      if (j === L - 1) t -= 0.9;
+      P(im, x0 - 2 + k, y0 + j, idx(R, t)); } }
+}
 
 export const ITEMS = [
-  // 18. a drying loft's underside: the floor boards of the loft over, a pole carried under them on iron straps, and the hides thrown
-  //     over the pole to dry, folded double and hanging, hair side out, each its own length, the lower edges soft and ragged
-  { k: 'tn_ceil_loft_hides', title: 'Drying-loft poles under the boards, hides folded over them', kind: 'ceiling', paint() {
-    return bands((b) => {
-      for (let y = 0; y < B; y++) for (let x = 0; x < W; x++) Pb(b, x, y, idx(EA, y < 6 ? 1 : 0.4));
-      for (let x = 0; x < W; x++) for (let j = 0; j < 6; j++) Pb(b, x, j, x % 21 === 0 && j < 5 ? idx(WD, 0.6) : idx(WD, [1.6, 2, 2, 1.8, 1.4, 0.8][j]));     // the loft's boards, end-on in a row
-      for (let x = 0; x < W; x++) for (let j = 0; j < 4; j++) Pb(b, x, 8 + j, idx(WD, [3.2, 2.6, 2, 1.2][j]));                                    // the pole
-      for (const sx of [14, 78]) { for (let j = 5; j < 12; j++) { Pb(b, sx, j, idx(IR, 1.4)); Pb(b, sx + 1, j, idx(IR, 2.6)); } }
-      // the hides: x, width, length, ramp, base
-      for (const [x0, w, len, R, t] of [[2, 20, 21, 'FC', 1.6], [24, 16, 17, 'LT', 2.2], [44, 22, 22, 'FC', 2.2], [70, 14, 16, 'GM', 1.4], [88, 22, 20, 'FC', 1.2], [112, 14, 18, 'LT', 1.8]]) {
-        const RR = { FC, LT, GM }[R];
-        // folded double over the pole, its hem is the skin's own outline: the legs hang lower as rounded lobes at the corners, the
-        // belly between them rides up in a curve; the sides flare a little as they fall; hair lies in short downward strokes
-        for (let i = -2; i < w + 2; i++) { const u = (i + 0.5) / w, lobe = Math.floor(hash(Math.floor((i + x0) / 3), 3, x0) * 2.4), belly = 0;
-          const L = Math.round(len - 3 + lobe - belly);
-          for (let j = 0; j < L; j++) { const flare = Math.floor(j / 7); if (i < -flare || i >= w + flare) continue; const y = 7 + j; let tt = t;
-            if (j === 0) tt += 1; else if (j === 1) tt += 0.5; if (i >= w - 1 + flare - 0 && j > 1) tt += 0.6; else if (i <= -flare && j > 1) tt -= 0.6; if (j === L - 1) tt -= 0.8;
-            if (j > 3 && j < L - 2 && hash(Math.floor((i + 40) / 2), Math.floor(j / 3), x0) < 0.12) tt -= 0.6;
-            Pb(b, x0 + i, y, idx(RR, tt)); } }
-        for (let i = 0; i < w; i++) Pb(b, x0 + i, 12, idx(RR, t - 0.8));                                                    // the fold's lip under the pole
-      }
-    }, 3);
+  // 18. a drying loft seen from under its floor: the boards, and three poles let down on iron hangers, each with three or four whole
+  //     hides thrown over it to dry, hair side out: every skin its own size and drop (28..32 long), its neck and shanks hanging lower
+  //     than its belly edges, folded where it hangs; each pole's hides at their own places
+  { k: 'tn_ceil_loft_hides', title: 'Drying-loft poles, whole hides thrown over them', kind: 'ceiling', paint() {
+    const im = mkI(S, EA, 0.4);
+    const ROWS = [[10, [[4, 21, 30, FC, 1.6, 1], [46, 23, 31, LT, 2.4, 0], [88, 20, 28, GM, 1.2, 1]], [35, 78, 119]],
+                  [53, [[24, 22, 31, GM, 1.4, 0], [66, 20, 29, FC, 2.2, 1], [106, 21, 32, LT, 2.2, 1]], [56, 96, 12]],
+                  [97, [[10, 20, 31, LT, 2.6, 1], [52, 22, 30, FC, 2.2, 0], [92, 21, 31, GM, 1.2, 1]], [41, 83, 122]]];
+    ROWS.forEach(([py, , hx], r) => { for (const x of hx) for (let yy = r === 0 ? 0 : ROWS[r - 1][0] + 3; yy < py; yy++) { P(im, x, yy, idx(IR, 1.4)); P(im, x + 1, yy, idx(IR, 2.8)); } });
+    ROWS.forEach(([py, H], r) => { poleRow(im, py, []); H.forEach(([x, w, len, R, b, nk], k) => hide(im, x, py - 1, w, len, R, b, r * 7 + k, nk)); });
+    return im;
   } },
-  // 19. under a dye-house roof: the boards and a purlin, iron hangers let down from it to a skein pole, the hanks looped over it in
-  //     bunches (shorter than the wall racks, one dye to a bunch), a gap between bunches where a pole's bare
-  { k: 'tn_ceil_skein_poles', title: 'Skein poles hung from the purlins of a dye-house roof', kind: 'ceiling', paint() {
-    return bands((b) => {
-      for (let y = 0; y < B; y++) for (let x = 0; x < W; x++) Pb(b, x, y, idx(EA, 0.6));
-      for (let x = 0; x < W; x++) for (let j = 0; j < 4; j++) Pb(b, x, j, idx(BK, [2, 2.6, 2.2, 1.2][j] + (x % 16 === 0 ? -1 : 0)));             // roof boards
-      for (let x = 0; x < W; x++) for (let j = 0; j < 7; j++) Pb(b, x, 4 + j, idx(WD, [3, 2.6, 2.4, 2.2, 2, 1.6, 1][j] + (hash(Math.floor(x / 9), j, 3) < 0.15 && j > 0 && j < 6 ? -0.6 : 0)));   // the purlin
-      for (const hx of [10, 74]) { for (let j = 11; j < 17; j++) { Pb(b, hx, j, idx(IR, 1.6)); Pb(b, hx + 1, j, idx(IR, 2.8)); } Pb(b, hx - 1, 11, idx(IR, 2)); Pb(b, hx + 2, 11, idx(IR, 2)); }
-      for (let x = 0; x < W; x++) for (let j = 0; j < 3; j++) Pb(b, x, 16 + j, idx(WD, [3, 2.2, 1.2][j]));                                      // the pole
-      const D = [[CPP[1], CPP[2], CPP[3]], [GL[0], GL[1], PO[3]], [GD[0], RB[2], RB[3]], [GM[0], GM[1], GM[2]], [HL[2], HL[3], HL[4]]];
-      let x = 14, bi = 0;
-      while (x < W - 8) { const n = 4 + Math.floor(hash(x, 1, 4) * 3), d = D[bi % D.length];
-        for (let k = 0; k < n && x < W - 6; k++) { if (x >= 70 && x <= 76) { x = 78; } const w = 5, len = 11 + Math.floor(hash(x, 2, 4) * 4);
-          for (let j = 0; j < len; j++) for (let i = 0; i < w; i++) { const dxc = i - 2; if (j >= len - 2 && Math.abs(dxc) > (j === len - 1 ? 1 : 1.5)) continue; const band = (i + j + k) % 4; let kk = band === 0 ? 0 : band < 3 ? 1 : 2; if (i === w - 1) kk = Math.min(2, kk + 1); if (i === 0) kk = 0; if (j === len - 1) kk = 0; Pb(b, x + i, 15 + j, d[kk]); }
-          x += w + 1; }
-        x += 5 + Math.floor(hash(x, 3, 4) * 6); bi++; }
-    });
+  // 19. under a dye-house roof: boards and purlins, and skein poles hung from them on iron hangers; over each pole the hanks are
+  //     looped in bunches of one dye (madder, woad, weld, undyed), each hank twisted and hanging 28..32, the bunches set differently
+  //     on every pole; the lowest pole's hanks fill the soffit
+  { k: 'tn_ceil_skein_poles', title: 'Skein poles under a dye-house roof, long hanks in bunches', kind: 'ceiling', paint() {
+    const im = mkI(S, EA, 0.5);
+    for (let x = 0; x < S; x++) for (let j = 0; j < 4; j++) P(im, x, j, idx(BK, [2, 2.6, 2.2, 1.2][j] + (x % 19 === 0 ? -1 : 0)));
+    for (let x = 0; x < S; x++) for (let j = 0; j < 6; j++) P(im, x, 50 + j, idx(WD, [2.8, 2.4, 2.2, 2, 1.6, 1][j] + (hash(x >> 3, j, 3) < 0.15 && j > 0 && j < 5 ? -0.6 : 0)));   // a purlin
+    const D = [[CPP[1], CPP[2], CPP[3]], [GL[0], GL[1], PO[3]], [GD[0], RB[2], RB[3]], [EA[2], GM[0], GM[1]], [HL[2], HL[3], HL[4]]];
+    for (const [py, sd, hx] of [[12, 3, [20, 84]], [96, 7, [40, 104]]]) {
+      poleRow(im, py, hx, py === 12 ? 4 : 56);
+      let x = 2 + sd, bi = sd; while (x < S - 8) { const n = 3 + Math.floor(hash(x, sd, 4) * 3), d = D[bi % D.length];
+        for (let k = 0; k < n && x < S - 7; k++) { if (hx.some((h) => x + 6 > h - 1 && x < h + 3)) { x += 3; continue; } const len = (py > 90 ? 27 : 28) + Math.floor(hash(x, sd, 5) * 4); skein(im, x, py + 1, 6, len, d, { twist: 5, flip: k % 2 === 1, seed: x + sd }); x += 7; }
+        x += 4 + Math.floor(hash(x, sd, 6) * 6); bi += 1 + Math.floor(hash(x, sd, 7) * 2); }
+      poleRow(im, py, []);
+    }
+    return im;
   } },
-  // 20. the louvred ridge of a drying loft seen from below and side-on: a top rail and a sill, between them slats set slanting (so
-  //     the rain runs out and the air in), the night between them; a rafter every 32 carries it
-  { k: 'tn_ceil_louvre_roof', title: 'Louvred roof from below: slanting slats, night sky between', kind: 'ceiling', paint() {
-    return bands((b) => {
-      for (let y = 0; y < B; y++) for (let x = 0; x < W; x++) Pb(b, x, y, idx(SK, 1 + (y > 10 && y < 22 ? 0.6 : 0)));
-      // slats: 45 degree bars 3 thick every 7 px, lit on their upper edge
-      for (let y = 4; y < 27; y++) for (let x = 0; x < W; x++) { const u = ((x + y) % 7 + 7) % 7; if (u < 3) Pb(b, x, y, idx(WD, [2.4, 2, 1.4][u])); else if (u === 3) Pb(b, x, y, idx(EA, 1)); }
-      for (let x = 0; x < W; x++) { for (let j = 0; j < 4; j++) Pb(b, x, j, idx(WD, [1.4, 2.4, 2, 1][j])); for (let j = 0; j < 5; j++) Pb(b, x, 27 + j, idx(WD, [3.2, 2.6, 2.2, 1.8, 0.8][j])); }
-      for (let r = 0; r < W / 32; r++) { const x0 = r * 32 + 12; for (let y = 0; y < 27; y++) for (let i = 0; i < 6; i++) Pb(b, x0 + i, y, idx(WD, [1, 1.8, 2.2, 2.4, 2.8, 2][i])); }
-    });
+  // 20. the louvred ridge of a drying loft seen from inside: slats 4..5 px set slanting (a lit edge, the slat, its shadow, the night
+  //     through a dark gap), running unbroken over the tile's edges; purlins across at uneven spacings and rafters down at uneven ones
+  { k: 'tn_ceil_louvre_roof', title: 'Louvred roof from inside: slanting slats, purlins and rafters', kind: 'ceiling', paint() {
+    const im = mkI(S, SK, 1);
+    // slats rising one in two to the east, 8 rows apart (128 / 8 and 64 / 8 whole, so they run on over both edges): a lit edge,
+    // three rows of face, a shadow under, then the night through the gap
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = (((y + (x >> 1)) % 8) + 8) % 8;
+      P(im, x, y, u === 0 ? idx(WD, 3.4) : u < 4 ? idx(WD, [0, 2.6, 2.3, 1.9][u]) : u === 4 ? idx(WD, 1) : u === 5 ? idx(EA, 0.5) : idx(SK, u === 6 ? 1.2 : 1.8)); }
+    // two rafters behind the purlins, not evenly set
+    for (const [x0, w] of [[15, 6], [83, 8]]) for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) P(im, x0 + i, y, idx(WD, (i === w - 1 ? 3 : i === 0 ? 1 : i === 1 ? 1.6 : 2.2) + (y % 41 === 7 && i > 0 && i < w - 1 ? -0.8 : 0)));
+    // purlins across, nearer than the rafters, at uneven heights and of uneven size, each casting a shadow row on the slats under it
+    for (const [y0, h, sc] of [[19, 5, 61], [58, 7, 104], [104, 6, 30]]) { for (let x = 0; x < S; x++) { for (let j = 0; j < h; j++) P(im, x, y0 + j, idx(WD, j === 0 ? 3.2 : j === h - 1 ? 0.8 : j === h - 2 ? 1.6 : 2.4 - (j === 1 ? 0 : 0.2)));
+        lift(im, x, y0 + h, -1); }
+      for (let j = 1; j < h - 1; j++) { P(im, sc, y0 + j, idx(WD, 0.8)); P(im, sc + 1, y0 + j, idx(WD, 3)); }      // a butt joint
+      for (const bx of [sc - 4, sc + 4]) { P(im, bx, y0 + 2, idx(IR, 3)); P(im, bx + 1, y0 + 2, idx(IR, 4)); P(im, bx, y0 + 3, idx(IR, 2)); P(im, bx + 1, y0 + 3, idx(IR, 3)); } }
+    return im;
   } },
-  // 21. a dye cellar's vault, damp-dark stone in thin long courses; where the boilers' steam meets it it condenses: pale mineral
-  //     streaks run down the stones from the joints, wet dark patches spread round them, and a bead hangs at each streak's foot
-  { k: 'tn_ceil_steam_vault', title: "Dye cellar's vault streaked pale by boiler steam", kind: 'ceiling', paint() {
-    return bands((b) => {
-      const S = 32, M = new Int32Array(W * B).fill(-1); let k = 0;
-      for (const [y0, h, sd] of [[0, 10, 1], [10, 11, 2], [21, 11, 3]]) { const ws = fit(W, (n, q) => 10 + Math.floor(q * 16), sd); let x = -Math.floor(hash(sd, 1, 6) * 10); for (const w of ws) { for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const X = ((x + i) % W + W) % W; M[(y0 + j) * W + X] = k; } k++; x += w; } }
-      const id = (x, y) => (y < 0 || y >= B ? -2 : M[y * W + (((x % W) + W) % W)]);
-      for (let y = 0; y < B; y++) for (let x = 0; x < W; x++) { const c = id(x, y); if (c < 0) { Pb(b, x, y, idx(DP, 0.6)); continue; } const up = id(x, y - 1) !== c, dn = id(x, y + 1) !== c, rt = id(x + 1, y) !== c; Pb(b, x, y, idx(ST, [1.6, 2, 1.8][c % 3] + (up ? 0.8 : dn ? -0.8 : 0) + (rt && !up ? 0.5 : 0))); }
-      // damp: dark patches round the streaks; the streaks: pale mineral runs 1..2 wide from a joint down over the next stone
-      for (const [x0, y0, len, w0] of [[8, 0, 16, 6], [30, 10, 14, 5], [47, 0, 24, 7], [66, 21, 10, 4], [83, 10, 18, 6], [101, 0, 12, 5], [118, 21, 9, 4]]) {
-        // the wet: a dark tongue wider than the streak, narrowing as it runs
-        for (let j = 0; j < len + 2; j++) { const y = y0 + j; if (y >= B) break; const hw = (w0 / 2 + 1.5) * (1 - j / (len + 4)); for (let i = -Math.ceil(hw) - 1; i <= Math.ceil(hw) + 1; i++) if (Math.abs(i + 0.5) <= hw && j > len * 0.5 && hash(x0 + i, y >> 1, 4) < 0.5) stepR(b, ST, x0 + i, y, 0); }
-        // the mineral film: the stone paled where it runs (a ramp step, not a new colour), ragged-edged, fading as it goes, and the
-        // joint it comes from crusted white along a short length
-        for (let j = 0; j < len; j++) { const y = y0 + j; if (y >= B) break; const hw = j < len * 0.6 ? 1 : 0.5; const l = Math.round(-hw), r = Math.round(hw) - 1;
-          for (let i = l; i <= r; i++) stepR(b, ST, x0 + i, y, 1 + (i === r && j < len * 0.6 ? 1 : 0)); }
-        { const y = y0 === 0 ? 0 : y0 - 1; Pb(b, x0, y, idx(LM, 0.6)); Pb(b, x0 + 1, y, idx(LM, 1)); }
-      }
-    }, 5);
+  // 21. a dye cellar's barrel vault of rubble, lampstone and a few cold stones in rough rings; damp-dark; where the boilers' steam
+  //     meets it, it blooms in pale clusters from the crown and rolls along the soffit, lime streaks dried under it
+  { k: 'tn_ceil_steam_vault', title: "Dye cellar's rubble barrel vault, steam blooming from the crown", kind: 'ceiling', paint() {
+    const im = mkI(S, EA, 0.6);
+    // the courses close up toward the crown (row 99) as the vault turns away overhead, and open again below it toward the springing
+    const hs = [7, 10, 11, 10, 11, 10, 9, 8, 7, 6, 5, 4, 4, 5, 7, 14];
+    const { M } = rubbleMap(S, { hs, seed: 53, pin: 0.35, pinW: 22, drop: 0.45, round2: 0.45, wob: 0.4, w: (n, q, r) => (hs[r] < 6 ? 12 : 6) + Math.floor(q * (hs[r] < 6 ? 18 : 20)) });
+    const ys = []; hs.reduce((y, h) => { ys.push([y, h]); return y + h; }, 0);
+    const course = (y) => ys.find(([y0, h]) => y >= y0 && y < y0 + h) || ys[0];
+    paintCells(im, M, (k) => { const q = hash(k, 1, 54), cool = hash(k, 2, 54) < 0.16; return { R: cool ? ST : LS, t: (cool ? [1.8, 2.2, 2.5] : [2, 2.4, 2.8])[q < 0.34 ? 0 : q < 0.7 ? 1 : 2] }; }, { J: [EA, 0.5], hi: 0.8, lo: 0.9, e: 0.4 });
+    for (let y = 0; y < S; y++) { const h = course(y)[1]; if (h < 8) for (let x = 0; x < S; x++) lift(im, x, y, -(8 - h) * 0.16); }   // the turned-away courses darker
+    // steam: five blooms heaped along the crown, each a cauliflower of rounds 3..5 px in radius, the lower ones first and the upper over
+    // them: every round lit on its upper east, shadowed on its lower west, so the bloom reads as billows rolling out of the crown
+    const round = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = x * x + y * y; if (d > r * r + r * 0.6) continue;
+      const a = (x - y) / (r * 1.4), t = d > (r - 1) * (r - 1) + 0.5 && a < -0.2 ? 1.1 : a > 0.45 ? 2.3 : a < -0.35 ? 1.4 : 1.8; P(im, cx + x, cy + y, idx(LM, t)); } };
+    for (const [cx, hw, sd] of [[9, 10, 1], [37, 13, 2], [64, 8, 3], [91, 12, 4], [117, 9, 5]]) {
+      const n = Math.round(hw / 3); for (let q = 0; q < n; q++) round(cx - hw + 4 + Math.round(q * (2 * hw - 8) / Math.max(1, n - 1)), 103 + Math.floor(hash(q, sd, 57) * 2), 3 + Math.floor(hash(q, sd, 58) * 2));
+      for (let q = 0; q < n - 1; q++) round(cx - hw + 7 + Math.round(q * (2 * hw - 14) / Math.max(1, n - 2)) + Math.floor(hash(q, sd, 59) * 3), 99 - Math.floor(hash(q, sd, 60) * 2), 3 + Math.floor(hash(q, sd, 61) * 3));
+      round(cx + Math.round((hash(sd, 1, 62) - 0.5) * 4), 96, 3); }
+    return im;
   } },
-  // 22. the Lantern Watch house's ceiling: tarred boards, joists running into the room (their ends in a row, chamfered, the chamfers
-  //     painted oxblood), a summer beam under them across the room, and the iron hooks the lanterns hang from
-  { k: 'tn_ceil_watch_beams', title: 'Watch-house joists and summer beam, oxblood chamfers, lantern hooks', kind: 'ceiling', paint() {
-    return bands((b) => {
-      for (let y = 0; y < B; y++) for (let x = 0; x < W; x++) Pb(b, x, y, idx(IR, 0.6));
-      for (let x = 0; x < W; x++) for (let j = 0; j < 5; j++) Pb(b, x, j, idx(IR, [1.6, 2, 1.8, 1.4, 0.8][j] + (x % 12 === 0 && j < 4 ? -0.8 : 0)));   // tarred boards
-      // joist ends: 10 wide, 14 high, every 16, standing on the summer beam; end grain with a dark check; the lower arrises chamfered
-      // and the chamfer painted oxblood (a stripe each side, stopped short of the beam)
-      for (let k = 0; k < W / 16; k++) { const x0 = k * 16 + 3;
-        for (let j = 0; j < 14; j++) for (let i = 0; i < 10; i++) Pb(b, x0 + i, 5 + j, idx(IR, 1.8 + (i === 9 ? 0.8 : i === 0 ? -0.6 : 0) + (j === 0 ? -0.8 : 0) + (i === 4 && j > 3 && j < 9 ? -0.6 : 0)));
-        for (let j = 2; j < 12; j++) { Pb(b, x0 + 1, 5 + j, idx(CP, 0)); Pb(b, x0 + 8, 5 + j, idx(CP, 1)); } }
-      // the summer beam: across, 8 high, tarred, its lower arrises chamfered oxblood, studs where it was strapped
-      for (let x = 0; x < W; x++) for (let j = 0; j < 8; j++) Pb(b, x, 19 + j, j === 7 ? idx(CP, 0) : j === 6 ? idx(CP, 1) : idx(IR, [2.6, 2.2, 2, 1.8, 1.6, 1.4][j]));
-      for (let x = 7; x < W; x += 32) { Pb(b, x, 21, idx(IR, 3.4)); Pb(b, x + 1, 21, idx(IR, 4.2)); Pb(b, x, 22, idx(IR, 1.2)); Pb(b, x + 1, 22, idx(IR, 2)); }
-      // lantern hooks under the beam: a ring plate and an open hook, the point turned up
-      for (const hx of [22, 86]) { Pb(b, hx - 1, 27, idx(IR, 2)); Pb(b, hx, 27, idx(IR, 3.6)); Pb(b, hx + 1, 27, idx(IR, 2.4)); Pb(b, hx, 28, idx(IR, 3)); Pb(b, hx, 29, idx(IR, 3)); Pb(b, hx, 30, idx(IR, 2.6)); Pb(b, hx + 1, 31, idx(IR, 2.6)); Pb(b, hx + 2, 31, idx(IR, 3)); Pb(b, hx + 3, 30, idx(IR, 3.4)); Pb(b, hx - 1, 31, idx(IR, 1.6)); }
-    });
+  // 22. the Lantern Watch house's ceiling: tarred boarding above, joists running into the room (their sawn ends in a row at 21..22 px
+  //     centres, the lower arrises chamfered and the chamfers painted oxblood), sitting on the summer beam that runs across under
+  //     them; iron lantern hooks under the beam, each a 2 px bar turned up at its foot
+  { k: 'tn_ceil_watch_beams', title: 'Watch-house joists on the summer beam, oxblood chamfers, lantern hooks', kind: 'ceiling', paint() {
+    const im = mkI(S, IR, 0.6);
+    // the tarred boarding of the floor above: boards 8 high, their butts staggered, a little lighter where the lanterns' smoke is not
+    for (let y = 11; y < 100; y++) { const bd = Math.floor((y - 11) / 8), j = (y - 11) % 8, bt = Math.floor(hash(bd, 1, 31) * 64);
+      for (let x = 0; x < S; x++) { const u = (x - bt + 128) % 64; P(im, x, y, j === 7 ? IR[0] : u === 0 && j > 0 ? IR[0] : u === 1 && j > 0 ? IR[2] : idx(IR, j === 0 ? 1.8 : 1.2)); } }
+    // the floor's edge board over the joists, lit
+    for (let x = 0; x < S; x++) [2.6, 2, 1.6, 1].forEach((t, j) => P(im, x, 96 + j, idx(IR, t)));
+    // joist ends at 21..22 px centres, 10 wide: sawn ends lit on top and east, the two lower arrises chamfered and painted oxblood
+    for (const x0 of [3, 24, 46, 67, 88, 110]) for (let j = 0; j < 11; j++) for (let i = 0; i < 10; i++) {
+      const cl = j - 9 - i, cr = j - 9 - (9 - i);                       // the chamfers: 2 px at 45 degrees off each lower corner
+      if (cl > 0 || cr > 0) continue;
+      P(im, x0 + i, 100 + j, cl === 0 ? CP[1] : cr === 0 ? CP[1] : idx(IR, 2 + (j === 0 ? 0.8 : 0) + (i === 9 ? 0.6 : i === 0 ? -0.6 : 0) + (j > 0 && i > 2 && i < 6 && j % 4 === 2 ? -0.3 : 0))); }
+    // the summer beam under them, 9 high: a lit top, its lower arrises chamfered oxblood; iron straps with two bolts
+    for (let x = 0; x < S; x++) for (let j = 0; j < 9; j++) P(im, x, 111 + j, j === 8 ? CP[0] : j === 7 ? CP[1] : idx(IR, [3, 2.5, 2.2, 2, 1.8, 1.6, 1.3][j]));
+    for (const x0 of [14, 78]) { for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) P(im, x0 + i, 111 + j, idx(IR, 3 + (i === 3 ? 0.6 : 0))); for (const by of [113, 116]) { P(im, x0 + 1, by, idx(IR, 4)); P(im, x0 + 2, by, idx(IR, 5)); } }
+    // lantern hooks under the beam: a 2 px bar 7 long from a small plate, its foot turned up 3 px
+    for (const hx of [36, 99]) { for (let j = 0; j < 3; j++) for (let i = -1; i < 3; i++) P(im, hx + i, 117 + j, idx(IR, j === 0 ? 4 : i === 2 ? 3.4 : 2.6));
+      P(im, hx, 120, idx(IR, 2.2)); P(im, hx + 1, 120, idx(IR, 3.6));
+      for (let j = 0; j < 6; j++) { P(im, hx, 121 + j, idx(IR, 2.2)); P(im, hx + 1, 121 + j, idx(IR, 3.6)); }
+      for (let i = 2; i < 4; i++) { P(im, hx + i, 125, idx(IR, 3.4)); P(im, hx + i, 126, idx(IR, 2.2)); } for (const yy of [123, 124]) { P(im, hx + 3, yy, idx(IR, 3.4)); P(im, hx + 4, yy, idx(IR, 2.6)); } }
+    return im;
   } },
 ];

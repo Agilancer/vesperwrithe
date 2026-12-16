@@ -49,7 +49,7 @@ export const terraces = strip(256, { moon: [446, 30, 9], clouds: [[58, 12, 4, 1.
 
 // 2: the Dye Works yard: three square stacks under a bank of steam far off; a row of dye houses with splashed render and skein poles between them; two boiler
 // houses near, open arcades each holding a copper in its brick setting (one firebox lit), louvred clerestories and ridge vents breathing steam, a gate between
-export const dyeworks = strip(224, { moon: [96, 34, 8], clouds: [[70, 12, 6, 1.1]], stars: 26, starsY: 40 }, (ctx, H) => { const yb = H - 1;
+export const dyeworks = strip(224, { clouds: [[70, 12, 6, 1.1]], stars: 26, starsY: 40 }, (ctx, H) => { const yb = H - 1;
   ctx.layer(0.74, (B) => { for (const [x, h, sd] of [[44, 150, 1], [238, 186, 2], [404, 160, 3]]) { stack(B, x, yb - 60, 20, h, { seed: sd, band: 34 }); steam(B, x + 2, yb - 60 - h - 6, 80, { seed: sd, drift: 0.6, r0: 7, r1: 22, base: 3.4 }); }
     for (const [x0, w, h] of [[0, 90, 70], [96, 120, 56], [270, 110, 76], [400, 112, 62]]) { rubble(B, x0, yb - h, x0 + w, yb, { ref: yb, seed: x0 }); eave(B, x0 - 3, x0 + w + 3, yb - h - 4, 4); } });
   ctx.layer(0.5, (B) => { for (const [x0, w, sd, dy] of [[-30, 120, 1, 'madder'], [150, 96, 2, 'woad'], [300, 130, 3, 'murrey']]) { house(B, { x0, w, yb, g: 80, u: 64, far: 1, wins: [[24, 'dark'], [w - 26, 'dark', sd === 2, 1]], door: [w >> 1, 'lintel'], roof: 'eave', render: [2, w - 2, dy], seed: sd + 20 }); }
@@ -61,7 +61,7 @@ export const dyeworks = strip(224, { moon: [96, 34, 8], clouds: [[70, 12, 6, 1.1
 
 // 3: a row of tall louvred drying lofts: four of unequal width and height over rubble ground storeys, two with hoists over loading hatches, one with an outside
 // flight to its loft door, hides glimpsed behind the slats; far lofts and ridge vents in the haze behind
-export const loftRow = strip(256, { shift: 40, moon: [300, 26, 9], clouds: [[52, 10, 3, 1.2]], stars: 30, starsY: 36 }, (ctx, H) => { const yb = H - 1;
+export const loftRow = strip(256, { shift: 40, clouds: [[52, 10, 3, 1.2]], stars: 30, starsY: 36 }, (ctx, H) => { const yb = H - 1;
   ctx.layer(0.76, (B) => { for (const [x0, w, n, sd] of [[30, 80, 2, 1], [150, 100, 3, 2], [320, 70, 2, 3], [420, 96, 3, 4]]) tannery(B, { x0, w, yb: yb - 40, g: 50, lofts: Array(n).fill(40), far: 2, roof: sd & 1 ? 'vent' : 'gable', rise: 20, seed: sd + 40 }); });
   ctx.layer(0.42, (B) => { tannery(B, { x0: 0, w: 92, yb, g: 90, lofts: [56, 50], door: [30, 'lintel', 1], wins: [[72, 'shutter']], hatch: 46, hoist: -1, roof: 'gable', rise: 24, seed: 1 });
     tannery(B, { x0: 108, w: 132, yb, g: 90, lofts: [54, 50, 46], door: [94, 'arch'], wins: [[30, 'dark', 1]], roof: 'vent', seed: 2 });
@@ -72,7 +72,7 @@ export const loftRow = strip(256, { shift: 40, moon: [300, 26, 9], clouds: [[52,
 
 // 4: the Lantern Watch house: two storeys of tarred black planking with oxblood frames and studded rails, a lantern tower on the roof with its great lantern lit
 // in the cage, the crook lantern over the door; rubble houses each side, a flight up to the terrace behind; far off, another Watch tower's lantern
-export const watchRow = strip(240, { moon: [470, 32, 9], clouds: [[60, 12, 7, 1.1]], stars: 30, starsY: 40 }, (ctx, H) => { const yb = H - 1, yT = 150;
+export const watchRow = strip(240, { clouds: [[60, 12, 7, 1.1]], stars: 30, starsY: 40 }, (ctx, H) => { const yb = H - 1, yT = 150;
   ctx.layer(0.74, (B) => { terrace(B, 0, W, yT, H, { seed: 3, wstep: 52 }); for (const [x0, w, sd] of [[10, 70, 1], [100, 84, 2], [330, 60, 3], [420, 76, 4]]) house(B, { x0, w, yb: yT, g: 60, u: 0, far: 2, wins: [[w >> 1, 'dark', sd === 2]], roof: 'gable', rise: 18, seed: sd + 60 });
     watchHouse(B, { x0: 214, w: 70, yb: yT, g: 62, u: 0, far: 1, tower: [18, 34, 48], roof: 'eave', seed: 8 }); });
   ctx.layer(0.46, (B) => { house(B, { x0: -20, w: 120, yb, g: 92, u: 80, wins: [[30, 'dark'], [90, 'shutter'], [60, 'dark', 0, 1]], door: [64, 'arch', 1], roof: 'gable', rise: 26, stack: [100, 30], seed: 21 });
@@ -84,7 +84,7 @@ export const watchRow = strip(240, { moon: [470, 32, 9], clouds: [[60, 12, 7, 1.
 
 // 5: the bark store and the mill: a long open shed on oak posts holding walls of stacked oak bark under its eave; the horse-mill shed with its runner stone in the
 // stone trough ring, the upright shaft to the roof beam and the sweep arm out to the left; spent tan heaped by the wall; drying lofts in the haze behind
-export const barkMill = strip(200, { shift: 50, moon: [140, 30, 8], clouds: [[56, 10, 5, 1.1]], stars: 24, starsY: 36 }, (ctx, H) => { const yb = H - 1;
+export const barkMill = strip(200, { shift: 50, clouds: [[56, 10, 5, 1.1]], stars: 24, starsY: 36 }, (ctx, H) => { const yb = H - 1;
   ctx.layer(0.76, (B) => { for (const [x0, w, n, sd] of [[0, 96, 1, 1], [120, 70, 2, 2], [250, 110, 1, 3], [400, 90, 2, 4]]) tannery(B, { x0, w, yb: yb - 30, g: 46, lofts: Array(n).fill(38), far: 2, roof: sd & 1 ? 'gable' : 'vent', rise: 18, seed: sd + 70 }); });
   ctx.layer(0.42, (B) => { const x0 = 4, x1 = 276; rubble(B, x0, yb - 96, x1, yb, { ref: yb, seed: 5, base: 1.3 }); for (const [a, b, sd] of [[x0 + 8, 86, 1], [96, 178, 2], [190, 268, 3]]) barkStack(B, a, yb - 70 + sd * 5, b, yb, { seed: sd });
     for (const px of [x0, 90, 182, x1 - 6]) post(B, px, yb - 96, px + 6, yb, { b: 1.6, seed: px }); beam(B, x0 - 4, yb - 102, x1 + 4, yb - 96, { b: 1.8 }); eave(B, x0 - 8, x1 + 8, yb - 108, 6); });
@@ -97,18 +97,21 @@ export const barkMill = strip(200, { shift: 50, moon: [140, 30, 8], clouds: [[56
 const K_cart = (B, x, yb) => { beam(B, x, yb - 30, x + 64, yb - 24, { b: 1.8 }); barkStack(B, x + 2, yb - 48, x + 62, yb - 30, { seed: 9 }); for (const px of [x, x + 60]) post(B, px, yb - 44, px + 3, yb - 24, { b: 1.8 }); beam(B, x + 64, yb - 28, x + 96, yb - 25, { b: 1.6 }); const cx = x + 30, cy = yb - 13; for (let yy = -13; yy <= 13; yy++) for (let xx = -13; xx <= 13; xx++) { const d = Math.hypot(xx, yy); if (d > 13) continue; const c = ( d > 11.5 ? Ir[xx - yy > 4 ? 3 : 2] : d > 9.5 ? at(Wd, 1.6 + (xx - yy > 4 ? 0.8 : 0)) : d < 2.5 ? Ir[2] : (Math.abs(xx) < 1 || Math.abs(yy) < 1 || Math.abs(xx - yy) < 1 || Math.abs(xx + yy) < 1) ? at(Wd, 1.8) : 0); if (c) B.px(cx + xx, cy + yy, c); } B.px(cx, cy, Dp[0]); };
 const T_swingle = (B, x, y) => { B.vline(x, y, y + 10, Ir[2]); B.rect(x - 6, y + 10, 13, 3, at(Wd, 1.8)); B.hline(x - 6, x + 6, y + 10, Wd[3]); B.vline(x - 6, y + 13, y + 20, Ir[2]); B.vline(x + 6, y + 13, y + 22, Ir[2]); };
 
-// 6: the skein lane: dye houses of splashed render and rubble down a lane, iron brackets carrying poles across the gaps and along the fronts at 100..150, every
+// 6: the skein lane: dye houses of dark lime-wash and rubble down a lane, the dye run down their fronts from the skeins, iron brackets carrying poles across the gaps and along the fronts at 100..150, every
 // pole loaded with a batch of hanks (madder, woad, weld, murrey, undyed: dull); far poles and roofs in the haze
-export const skeinLane = strip(224, { shift: 60, moon: [380, 28, 8], clouds: [[64, 12, 2, 1.1]], stars: 28, starsY: 40 }, (ctx, H) => { const yb = H - 1;
+export const skeinLane = strip(224, { shift: 60, clouds: [[64, 12, 2, 1.1]], stars: 28, starsY: 40 }, (ctx, H) => { const yb = H - 1;
   ctx.layer(0.74, (B) => { for (const [x0, w, sd] of [[0, 110, 1], [130, 90, 2], [240, 130, 3], [390, 110, 4]]) { house(B, { x0, w, yb: yb - 20, g: 70, u: 50, far: 2, roof: sd & 1 ? 'eave' : 'gable', rise: 22, seed: sd + 80 }); }
     for (const [a, b, y, d] of [[100, 140, 110, ['madder']], [210, 250, 104, ['woad']], [360, 400, 112, ['weld']]]) skeinRun(B, a, b, y, { dyes: d, len: 18, seed: a }); });
-  ctx.layer(0.44, (B) => { house(B, { x0: 0, w: 136, yb, g: 92, u: 82, wins: [[28, 'dark'], [108, 'dark'], [28, 'shutter', 0, 1], [108, 'dark', 0, 1]], door: [68, 'lintel', 1], roof: 'eave', render: [0, 136, 'madder'], seed: 31 });
+  // the dye runs down the fronts under the upper poles: each skein drips its own colour down the wash (or the rubble) for 30..70 px
+  const UP = [[10, 126, yb - 186, ['weld']], [190, 286, yb - 182, ['madder', 'woad']], [352, 476, yb - 186, ['woad', 'undyed']]], runs = (a, b, y, d, x0, k0) => { const R = []; for (let x = a + 6, k = k0; x < b - 6; x += 9 + Math.floor(hash(k, 1, 77) * 10), k++) if (hash(k, 2, 77) > 0.3) R.push([x - x0, y + 26, 30 + Math.floor(hash(k, 3, 77) * 40), d[k % d.length]]); return R; };
+  ctx.layer(0.2, (B) => { house(B, { x0: 0, w: 136, yb, g: 92, u: 82, wins: [[28, 'dark'], [108, 'dark'], [28, 'shutter', 0, 1], [108, 'dark', 0, 1]], door: [68, 'lintel', 1], roof: 'eave', wash: [0, 136, runs(...UP[0], 0, 1)], seed: 31 });
     house(B, { x0: 176, w: 120, yb, g: 92, u: 80, wins: [[24, 'dark'], [24, 'dark', 1, 1], [96, 'shutter', 0, 1]], door: [84, 'arch'], roof: 'gable', rise: 28, stack: [20, 30], seed: 32 });
-    house(B, { x0: 340, w: 150, yb, g: 92, u: 82, wins: [[120, 'dark'], [30, 'dark', 0, 1], [76, 'dark', 1, 1], [122, 'shutter', 0, 1]], door: [36, 'lintel'], roof: 'eave', render: [0, 150, 'woad'], seed: 33 }); });
-  ctx.layer(0.32, (B) => { skeinRun(B, 134, 178, yb - 108, { dyes: ['madder', 'murrey'], seed: 1, len: 24 }); skeinRun(B, 134, 178, yb - 146, { dyes: ['undyed'], seed: 5, len: 22 });
+    for (const [rx, , l, d] of runs(...UP[1], 0, 20)) K.drip(B, rx, UP[1][2] + 26, l, d, 32);
+    house(B, { x0: 340, w: 150, yb, g: 92, u: 82, wins: [[120, 'dark'], [30, 'dark', 0, 1], [76, 'dark', 1, 1], [122, 'shutter', 0, 1]], door: [36, 'lintel'], roof: 'eave', wash: [0, 150, runs(...UP[2], 340, 40)], seed: 33 }); });
+  ctx.layer(0.14, (B) => { skeinRun(B, 134, 178, yb - 108, { dyes: ['madder', 'murrey'], seed: 1, len: 24 }); skeinRun(B, 134, 178, yb - 146, { dyes: ['undyed'], seed: 5, len: 22 });
     skeinRun(B, 294, 342, yb - 112, { dyes: ['woad'], seed: 2, len: 26 }); skeinRun(B, 294, 342, yb - 150, { dyes: ['weld', 'undyed'], seed: 6, len: 20 });
     skeinRun(B, 488, 512 + 2, yb - 110, { dyes: ['murrey', 'madder'], seed: 3, len: 24 });
-    for (const [a, b, y, d] of [[10, 126, yb - 186, ['weld']], [190, 286, yb - 182, ['madder', 'woad']], [352, 476, yb - 186, ['woad', 'undyed']]]) skeinRun(B, a, b, y, { dyes: d, seed: a, len: 20 }); });
+    for (const [a, b, y, d] of UP) skeinRun(B, a, b, y, { dyes: d, seed: a, len: 20 }); });
   lane(ctx.T, 5, { seed: 8, dye: P.Gl[1] }); });
 
 export const ITEMS = [

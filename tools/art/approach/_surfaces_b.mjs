@@ -1,20 +1,24 @@
 // The Castle Approach, surfaces part B: walls 6..10 (banners, gate-stone, thorn, talus, pavises). Roster: _surfaces_a.mjs.
-import { roll, chisel, prisms, Tx, BAS, CYC, RED, IR, RU, THORN, TURF, RIME, OAK, LF, field, band3, fit, pvor, scatter, blocks, facets, stain, rime, chip, horns, banner, rod, hash, wd, wrap, L, clamp } from './_surfaces_kit.mjs';
+import { roll, chisel, prisms, Tx, BAS, CYC, RED, IR, RU, THORN, TURF, RIME, OAK, LF, field, band3, fit, pvor, scatter, blocks, facets, stain, rime, chip, horns, banner, rod, hash, wd, wrap, L, clamp, tnet, label, polyNet, netPaint, stoneFacets, stamp, line, E } from './_surfaces_kit.mjs';
 
 export const ITEMS = [
-  // 6. Velscour's livery hung on the road's cyclopean revetment: two blood-red banners on iron rods with wall brackets, each falling in
-  //    its own folds to a swallowtail, the flame horns painted black on it; each throws its shadow down and left on the stone
-  { k: 'ap_banner_wall', title: 'Blood-red livery banners with the flame horns on the cyclopean revetment', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, CYC, 4.0);
-    const V = pvor(S, scatter(S, 13, 30, 93, (k, q) => (q < 0.2 ? -120 : q > 0.7 ? 420 : 120))), FC = facets(V, 3, 0.5, 94, 0.75);
-    blocks(T, V, CYC, (i) => [3.4, 3.9, 4.4][Math.floor(hash(i, 1, 95) * 3)], { jw: 0.6, jt: 0.5, lit: 1.4, shade: 0.9, bev: 2.0, f: (x, y, i) => FC(x, y, i) });
-    for (const [cx, len, ph, tail] of [[32, 88, 0.1, 'swallow'], [96, 74, 0.55, 'swallow']]) {
-      const w = 30, x = cx - 15, y = 12;
-      const r = banner({ set() {}, add() {} }, x, y, w, len, { tail, phase: ph });   // probe the foot line for the shadow
-      for (let i = 0; i < w; i++) { const fh = r.foot(i); for (let j = 3; j < fh + 3; j++) T.add(x + i - 3, y + j + 2, -1.2); }   // the cloth's shadow on the stone
-      banner(T, x, y, w, len, { tail, phase: ph, folds: 3, base: 3.6, device: 'm', devY: 12 });
+  // 6. Velscour's livery on the road's revetment of coursed polygonal basalt (many-sided stones in wandering courses, each face split
+  //    in flat planes, dark): ONE row of banners to the 256 tile, two designs staggered (one hung at the top, the other 64 lower and
+  //    128 along): a long red swallowtail with the great flame horns in black, a shorter square black banner with a red border and
+  //    the horns in red; each on its rod and brackets, its shadow thrown down and left on the stone
+  { k: 'ap_banner_wall', title: 'Two livery banners, staggered, on the coursed polygonal basalt revetment', kind: 'wall', paint() {
+    const S = 256, T = new Tx(S, BAS, 2.4);
+    const N = tnet(S, polyNet(S, 9, 93, { kinks: 7, wander: 0.6, heads: [5, 4, 6, 5, 4, 5, 6, 4, 5] }), 4), id = label(N, 0.7), FC = stoneFacets(id, S, 94, 0.45);
+    netPaint(T, N, id, BAS, (i, x, y) => [1.9, 2.3, 2.7][Math.floor(hash(i, 1, 95) * 3)] + FC(x, y, i), { jt: 0.4, lit: 1.2, shade: 0.7, bev: 1.6 });
+    const hang = (x, y, w, len, o, pale) => {
+      const P = new Tx(S, null, 0), r = banner(P, x, y, w, len, o), mid = x + (w >> 1);
+      for (let i = 0; i < w; i++) { const fh = r.foot(i); for (let j = 4; j < fh + 3; j++) T.add(x + i - 3, y + j + 2, -0.9); }   // its shadow on the stone
+      stamp(T, P, (R, v, px, py) => { const i = wd(px - x, S), j = py - y; if (!pale || i < 2 || i >= w - 2 || j < 4) return null;   // the black banner: a red border and heading,
+        return R === RED ? [BAS, Math.max(1.0, v - 0.6)] : R === BAS ? [RED, v > 1.5 ? 4.6 : 3.6] : null; });                         // the horns red on its black field
       rod(T, x - 3, y, w + 6);
-    }
+    };
+    hang(30, 10, 30, 104, { tail: 'swallow', phase: 0.1, folds: 3, base: 3.6, device: 'l', devY: 14 });
+    hang(160, 74, 26, 76, { tail: 'square', phase: 0.6, folds: 2, base: 3.6, device: 'l', devY: 12 }, true);
     return T.img();
   } },
 
@@ -84,38 +88,44 @@ export const ITEMS = [
     return T.img();
   } },
 
-  // 10. the crossbow gallery: blood-red pavises planted side by side on the gallery boards, painted three ways (red with the black
-  //     horns, black with red horns, parted red and black), their keels lit; over them the wall plate on its posts, the crag behind
-  { k: 'ap_pavise_wall', title: 'A gallery of planted blood-red pavises under a timber wall plate', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 2.6), PT = 66, PB = 116;
-    // the crag behind, dim: rough planes
-    const V = pvor(S, scatter(S, 10, 34, 131, () => 60)), FC = facets(V, 3, 0.5, 132, 0.8);
-    blocks(T, V, BAS, (i) => [2.0, 2.4, 2.8][Math.floor(hash(i, 1, 133) * 3)], { jw: 0.8, jt: 0.3, lit: 1.0, shade: 0.7, bev: 2, f: (x, y, i) => FC(x, y, i) });
-    // posts every 64, the wall plate over them (grain along), its shadow under
-    for (const px of [10, 74]) { for (let y = 0; y < PB; y++) T.rect(px, y, 6, 1, OAK, (i) => 2.6 + (i === 5 ? 1 : i === 0 ? -0.8 : 0) + ((y + i * 7) % 19 === 0 ? -0.6 : 0)); }
-    for (let x = 0; x < S; x++) { [4.0, 3.2, 3.0, 3.0, 2.8, 2.8, 2.4, 1.4].forEach((t, j) => T.set(x, 42 + j, OAK, t + ((x * 3 + j * 17) % 29 < 2 && j > 1 && j < 6 ? -0.8 : 0))); T.add(x, 50, -1.2); T.add(x, 51, -0.6); }
-    for (const bx of [30, 50, 94, 114]) T.rect(bx, 43, 2, 2, IR, (i) => (i ? 4.4 : 2.8));
-    // the gallery boards: plank ends and edges in section, a dark gap where each butts
-    for (let y = PB; y < S; y++) for (let x = 0; x < S; x++) { const j = y - PB; let t = [4.0, 3.4, 2.8, 2.8, 2.6, 2.6, 2.4, 2.4, 2.2, 1.6, 1.0, 1.4][j] ?? 2.2; if ((x + (j > 5 ? 20 : 0)) % 40 === 0 && j > 0) t = 0.8; T.set(x, y, OAK, t); }
-    // the pavises: 24 wide, 48 tall, the top a shallow arch, a keel down the middle, painted over the oak; the paint knocked off at the edges
-    const kinds = ['red', 'black', 'red', 'red', 'black'];
-    for (let p = 0; p < 5; p++) { const x0 = Math.round(p * 25.6) + 1, w = 24, top = PT + Math.round(hash(p, 1, 134) * 3), lean = p === 3 ? 1 : 0, kind = kinds[p];
-      for (let y = top; y < PB + 1; y++) { const sh = lean ? Math.round((PB - y) / 22) : 0; for (let i = 0; i < w; i++) { const u = Math.abs(i - (w - 1) / 2) / ((w - 1) / 2), archTop = top + Math.round(u * u * 3); if (y < archTop) continue;
-        const j = y - archTop, keel = i >= 10 && i <= 13; let R = RED, t;
-        const red = kind === 'red' ? true : kind === 'black' ? false : i < 12;
-        if (red) t = 3.8; else { R = BAS; t = 1.8; }
-        if (keel) t += i <= 11 ? -0.7 : 1.0;                                                    // the keel: its west face in shade, east lit
-        else if (i < 10) t += i < 2 ? -0.8 : 0; else t += i >= w - 2 ? 0.6 : 0.3;
-        if (j === 0) t += 1.0; if (y >= PB - 2) t -= 0.8;
-        if (i === 0 || i === w - 1 || j === 0) { R = red ? RED : BAS; t = red ? 1.6 : 0.6; if (i === w - 1 || j === 0) t += 1.0; }
-        if ((i === 1 || i === w - 2 || j === 1) && hash(i >> 1, y >> 1, 135 + p) < 0.22) { R = OAK; t = 3.2; }   // paint off at the edge, the wood under
-        T.set(x0 + i + sh, y, R, t); } }
-      const rc = !(kind === 'black'), dx = x0 + 12;
-      horns(T, dx, top + 9, 'm', (hx, hy, lit) => { const onRed = kind === 'red' || (kind === 'pale' && hx - x0 >= 12); const keel = hx - x0 >= 10 && hx - x0 <= 13;
-        return onRed ? [BAS, 1.0 + (keel && hx - x0 > 11 ? 1.0 : 0) + (lit ? 0.6 : 0)] : [RED, 3.4 + (keel && hx - x0 > 11 ? 1.0 : 0) + (lit ? 0.8 : 0)]; });
-      for (let i = 0; i < 3; i++) T.set(x0 + 11 + i + lean, PB + 1, IR, 3 + i * 0.5);              // the iron foot driven into the board
-      for (let y = top + 2; y < PB; y++) T.add(x0 - 1, y, -1.0);                                    // the dark gap where it stands off its neighbour
-    }
-    return roll(T, 0, -20).img();
+  // 10. the crossbow gallery's hoarding from inside: upright oak boards (10..16 wide, butted, each with its own grain running the
+  //     length, a butt joint where one length meets the next) and on it ONE row to the 256 tile, two pavises staggered (one hung at
+  //     the top, the other 64 lower and 128 along) and painted two ways: red with the great flame horns in black, and black with the
+  //     horns in red over a red foot band; each hangs by a leather strap from an iron hook, its ridge lit on the right, rounded
+  //     shoulders, an iron rim and shoe, its shadow thrown down and left on the boards
+  { k: 'ap_pavise_wall', title: 'Two pavises, staggered, hung on the oak boards of the crossbow hoarding', kind: 'wall', paint() {
+    const S = 256, T = new Tx(S, OAK, 2);
+    const ws = fit(S, (k, q) => 10 + Math.floor(q * 7), 131, 8); let bx = 0;
+    ws.forEach((w, n) => { const b = [1.6, 1.9, 2.2][Math.floor(hash(n, 1, 132) * 3)], cut = Math.floor(hash(n, 2, 132) * S), g = [hash(n, 3, 132), hash(n, 4, 132)];
+      for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) { let t = b; const j = wrap(y - cut, S);
+        for (let q = 0; q < 2; q++) { const gx = 2 + Math.round(g[q] * (w - 5) + 1.3 * Math.sin((y * 6.2832 * (1 + q)) / S + g[q] * 9)); if (i === gx) t -= q ? 0.4 : 0.6; }   // the grain, long and wandering
+        if (i === 0) t = 0.5; else if (i === 1) t -= 0.4; else if (i === w - 1) t += 0.6;
+        if (j === 0) t = 0.6; else if (j === 1) t += 0.7;                                                                   // the butt joint: a dark line, the end below it lit
+        T.set(bx + i, y, OAK, t); }
+      if (hash(n, 5, 132) < 0.4) { const kx = bx + 3 + Math.floor(hash(n, 6, 132) * (w - 7)), ky = Math.floor(hash(n, 7, 132) * S);   // a knot: a dark eye, its lit rim to the upper right
+        for (const [dx, dy, t] of [[0, 0, -0.9], [1, 0, -0.9], [0, 1, -0.9], [1, 1, -0.6], [2, 0, 0.6], [1, -1, 0.6], [0, -1, 0.3], [2, 1, 0.3]]) T.add(kx + dx, ky + dy, t); }
+      bx += w; });
+    const pavise = (x0, top, kind) => {
+      const w = 26, h = 58, rc = 12;   // the ridge between columns 12 (its west face) and 13 (east, lit)
+      const sh = (i) => { const e = Math.min(i, w - 1 - i); return e >= 5 ? 0 : 5 - Math.round(Math.sqrt(25 - (5 - e) ** 2)); };   // the rounded shoulders
+      for (let i = 0; i < w; i++) for (let j = sh(i) + 3; j < h + 3; j++) T.add(x0 + i - 3, top + j, -0.9);                       // its shadow on the boards
+      for (let i = 0; i < w; i++) for (let j = sh(i); j < h; j++) {
+        const x = x0 + i, y = top + j, east = i > rc, rim = i === 0 || i === w - 1 || j === sh(i) || (j === sh(i) + 1 && sh(i) > 0 && i < 5), shoe = j >= h - 3;
+        let R, t;
+        if (rim || shoe) { R = IR; t = shoe ? (j === h - 3 ? 3.4 : j === h - 1 ? 1.4 : 2.4) + (i >= w - 2 ? 0.8 : 0) : i === w - 1 || (j === sh(i) && i > w / 2) ? 3.8 : 2.2; }
+        else { const red = kind === 'red' || j >= h - 11; R = red ? RED : BAS; t = red ? 3.5 : 1.7;
+          t += i === rc ? -1.3 : i === rc + 1 ? 1.9 : east ? 0.5 : -0.5;                                                             // two planes either side of the ridge
+          if (j === sh(i) + 1) t += 0.6; if (i === 1) t -= 0.4; if (i === w - 2) t += 0.4;
+          if (kind === 'black' && j === h - 12) { R = IR; t = 2.6 + (east ? 0.8 : 0); } }                                       // the iron band over the red foot
+        T.set(x, y, R, t); }
+      const ink = kind === 'red' ? (lit, east) => [BAS, 0.9 + (east && lit ? 0.9 : 0)] : (lit, east) => [RED, 3.4 + (east ? 0.6 : 0) + (lit ? 0.8 : 0)];
+      horns(T, x0 + rc + 1, top + 12, 'l', (hx, hy, lit) => ink(lit, hx - x0 > rc));
+      const hx = x0 + rc + 1, hy = top - 9;   // the hook in the board, the strap down to the rim either side
+      T.rect(hx - 1, hy - 1, 3, 3, IR, (i, j) => 2.2 + (i === 2 ? 1.2 : 0) + (j === 0 ? 0.8 : 0)); T.set(hx, hy, IR, 4.4);
+      for (const ex of [x0 + 5, x0 + w - 6]) { line(T, hx + (ex > hx ? 1 : -1), hy + 1, ex, top + sh(ex - x0) - 1, E.bark, ex > hx ? 4 : 3); line(T, hx + (ex > hx ? 1 : -1), hy + 2, ex, top + sh(ex - x0), E.bark, 1); }
+    };
+    pavise(20, 16, 'red');
+    pavise(148, 80, 'black');
+    return T.img();
   } },
 ];
