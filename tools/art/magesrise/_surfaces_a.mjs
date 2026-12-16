@@ -37,12 +37,12 @@
 //                                                     iron grate, ward water lying level in it with one cool sheen row and a faint glow
 //   mr_crystal_gravel   Crystal-and-slate gravel (64) flat slate flakes lapping each other in dark grit, a few crystal shards lying flat
 //  ceilings (D, E)  (the soffit is the last rows; the game shows the bottom 32 rows)
-//   mr_ceil_coffers     Coffered ceiling (64)         beads on a beam grid, coffers sunk in two frames, blue panels, a ward quatrefoil each
+//   mr_ceil_coffers     Coffered ceiling (64)         dim beads on a beam grid, coffers sunk in two frames, a carved ward ring and rune each
 //   mr_ceil_ribs        Loggia rib vault (64)         the vault in section: slightly pointed cells, voussoir ribs on impost and corbel,
 //                                                     a boss with a lit ward cross at each apex, thin-tile spandrels
-//   mr_ceil_cone        Tower cone of rafters         the inside of a turret's cone: principals to an iron hub, short rafters to a ring-band,
-//                                                     boarding in rings, an iron collar, the wall plate on the cornice at the soffit
-//   mr_ceil_orb_vault   Lantern vault with an orb     a shallow dome in rings rising to an oculus, one ward-orb hung from a bar across it
+//   mr_ceil_cone        Tower ring-beam (64)          the oak curb round a tower's top, rafter heels seated in it with iron dogs,
+//                                                     boarding in rings behind, the stone cornice under it at the soffit
+//   mr_ceil_orb_vault   Lantern vault with an orb     a shallow plastered dome rising to an oculus, one ward-orb hung from a bar across it
 //   mr_ceil_star        Pierced-star soffit (64)      a stone slab pierced in star-and-cross, dark behind, one cross plugged, soot over two
 //   mr_ceil_beam_ends   Interlace beam ends (64)      oak joists' ends under the boarding, each with a sunk panel carved in a two-strand plait
 import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field, RUNES, RUNES_S, cut, wardCut, deadCut, etch, stud, courses, block, chip, drumT,
@@ -200,8 +200,8 @@ function scorched() {
     for (let k = 0; k < (o.cracks || 0); k++) { let a = [5.6, 0.3, 3.3][k] + h3(k, seed, 63) * 0.3, x = cx + Math.cos(a) * rc * 1.1, y = cy + Math.sin(a) * rc; const len = rc * (1.4 + 1.2 * h3(k, seed, 64));
       for (let s = 0; s < len; s++) { a += (h3(k, s, seed) - 0.5) * 0.3; x += Math.cos(a); y += Math.sin(a); P(im, Math.round(x), Math.round(y), idx(DP, 0)); lift(im, Math.round(x), Math.round(y) + 1, 1); } }
   };
-  blast(150, 150, 15, 7, { cracks: 3, ring: 27, plume: 3 });
-  return im;
+  blast(150, 130, 15, 7, { cracks: 3, ring: 27, plume: 3 });
+  return roll(im, 0, 20);                                                                            // the seam inside a slab tier
 }
 
 export const ITEMS = [

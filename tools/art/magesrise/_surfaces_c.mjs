@@ -50,7 +50,7 @@ function tumbling() {
   for (let y = B1 + 2; y < S; y++) for (let x = 0; x < S; x++) { const j = y - B1 - 2, xx = wrap(x + (j > 15 ? 21 : 5), S); let t = 1.6;
     if (j === 0 || j === 16) t = 3; else if (j === 1 || j === 17) t = 2.2; else if (j === 15) t = 0.6; if (xx % 32 === 0 && j !== 0 && j !== 16) t = 0.4; else if (xx % 32 === 31 && j !== 0 && j !== 16) t = 2.2; T(im, x, y, DP, t); }
   for (let x = 0; x < S; x++) T(im, x, S - 1, MB, 5);
-  return im;
+  return roll(im, 6, 0);                                                                             // the seam inside the faces
 }
 
 // 13. ward-circle inlay (128): a ward circle let into the floor, seen edge-on from the side: its brass ring lies flush in the walking
@@ -65,9 +65,9 @@ function wardCircle() {
   glyph(im, 63, 0, 'ab', { a: idx(GV, 1), b: idx(GV, 2) });
   // the dowels: where the ring turns down into the stone, a bronze pin's end in a dark leaded socket just under the crust
   for (const x of [X0, X1 - 2]) { glyph(im, x - 1, 1, 'abcd|aefd|.dd.', { a: idx(DP, 0.6), b: idx(BZ, 2), c: idx(BZ, 3), d: idx(DP, 0.6), e: idx(BZ, 2), f: idx(BZ, 2.6) }); }
-  for (let y = 34; y < S; y++) for (let x = 0; x < S; x++) { const j = y - 34, crs = j < 44 ? 0 : 1, jj = crs ? j - 44 : j, off = crs ? 30 : 0, w = crs ? 64 : 32, kx = wrap(x + off, S) % w; let t = 1.8 + (h3(Math.floor(wrap(x + off, S) / w), crs, 122) < 0.4 ? -0.4 : 0.2);
+  for (let y = 34; y < S; y++) for (let x = 0; x < S; x++) { const j = y - 34, crs = j < 44 ? 0 : 1, jj = crs ? j - 44 : j, off = crs ? 30 : 8, w = crs ? 64 : 32, kx = wrap(x + off, S) % w; let t = 1.8 + (h3(Math.floor(wrap(x + off, S) / w), crs, 122) < 0.4 ? -0.4 : 0.2);
     if (jj === 0) t = 0.4; else if (jj === 1) t += 1; if (kx === 0) t = 0.4; else if (kx === w - 1) t += 0.6; T(im, x, y, PL, t); }
-  for (let x = 0; x < S; x++) T(im, x, S - 1, PL, 5);
+  for (let x = 0; x < S; x++) P(im, x, S - 1, G(im, x, 0));                                         // the last row repeats the crust, ring and all, so the wrap is clean
   return im;
 }
 
