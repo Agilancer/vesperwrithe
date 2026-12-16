@@ -459,9 +459,10 @@ export function tween(keys, at) { const out = []; for (let i = 0; i < at.length;
 function sampleKeys(keys, t) { if (t <= keys[0][0]) return keys[0][1]; for (let i = 0; i + 1 < keys.length; i++) { const [ta, a] = keys[i], [tb, b] = keys[i + 1]; if (t >= ta && t <= tb) { const k = (t - ta) / (tb - ta || 1), e = k * k * (3 - 2 * k); return blend(a, b, e); } } return keys[keys.length - 1][1]; }
 
 // Bake a family: defs = { kindId: { look, anims: { name: { frames: [[dur, pose, ev?], ...], loop } } } }
+// (width: the atlas's widest row; it grows downward)
 // -> { atlas, meta: { kinds: { kind: { anim: { frames, dur, loop, speed, hit: {i: box}, rel: {i: [x, y]}, ev } } }, shots } }
-export function bakeFamily(prefix, defs, extra) {
-  const atlas = new Atlas(2048), meta = { kinds: {} };
+export function bakeFamily(prefix, defs, extra, width = 2048) {
+  const atlas = new Atlas(width), meta = { kinds: {} };
   for (const [kind, K] of Object.entries(defs)) {
     meta.kinds[kind] = {}; const seen = new Map();
     for (const [name, A] of Object.entries(K.anims)) {
