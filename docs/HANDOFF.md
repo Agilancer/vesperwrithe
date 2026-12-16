@@ -5,6 +5,44 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Level art to the environmental directive · 15-16 December 2026
+
+The owner's brief for this pass was a 2D environmental art directive: paint in passes (silhouette, structure, light,
+material, age, detail); seamless fills with variants and overlays against repetition; platforms whose walking surface
+is their collision; one light logic per area; check at 1x and 4x, tiled, and beside Straker; and two concurrent critics
+(an art director and an environmental technical artist), up to three rounds, kept alive between rounds. Done, in play
+order:
+
+- **The Gallowswood** (PR #247, both critics APPROVED in round 3). `tools/art/woods_ground.mjs`: the earths as 512x128
+  wrapping fills, lips in six variants, slopes, burrow floors, boughs; trunks on a skeleton. Leftovers: the oakwood
+  litter is faintly regular; bough middles alternate A-B; a fill repeats when one body is tiled alone; the birch rings
+  and the pine's lit half are as they were; leaves sparse; the original compositions were kept (woods_6's moon,
+  woods_3's moon through the canopy, woods_7's gibbet reading as a T, s5/s6 dithering); after a warp the lazy tileset
+  can show blank ground for a frame; the setts' kerb is square at slopes; the crypt's backS wraps at x 128; an oak fork
+  crosses woods_lookout's moon.
+- **Bellmourn** (both critics APPROVED in round 3; the art director's one condition, no pool under the floor line, applied). New `tools/art/bm_mat.mjs`, the town's materials, on only while `paintTown` runs
+  (`MODE.town`, so the props other areas borrow are untouched): modelled coursed and dressed stone (clustered steps,
+  fresh blocks, worn corners, spalls; each stone's middle and colour kept in `MODE.cen`, so lamps light whole stones
+  and nothing treats a painted-over pixel as stone), limewash modelled panel by panel (`panels()`: recess, relime,
+  splash only on the lowest storey, soot indoors via `P.indoor`/`P.soot`, tannin, flakes, cracks), setts over a bedding
+  course and packed made ground, slates and clay tiles, rain streaks, weathering where the building makes it
+  (`weather()`), rising damp. Three light keys in `bm_kit.mjs`: the moon (`moonRim`, `castShade` queued and laid off
+  the decks, reveals), lamps (`ENV.lampstone`; pools judged per stone, warm and capped) and fire (`ENV.firestone`,
+  `ENV.fireplaster`; stone by a fire stays stone). New ramps in palette.mjs (lampstone, firestone, fireplaster, and the
+  half-step limewash limeH, creamH); `node tools/check_town_palette.mjs` proves every baked town pixel (strips, sky,
+  light-atlas frames) is on the palette. The gate's perspective curtain is gone (a far tower and a stepped ruin; the
+  drum tower rebuilt round). `tools/bake.mjs` now deletes a strip's file when the strip comes out empty.
+  Leftovers (none blocks): the props' stone (the well, the trough, the bell monument) is as it was; lamp cores read
+  khaki, push them toward amber (caA's right lamp, the inn's curtain wall); the window spill repeats as a pale stamp
+  under every sill at 1x (keep only the sill and 2-3 px under it); the lodge's arch ring reads ivory (warm its inner
+  edge toward orange-gold) and a faint warm arc sits under its mantel shelf; the cathedral's clustered value steps read
+  a little patchwork at 1x (its tower face); clay tiles a touch brick-like; the made ground leans coursed; the gate's
+  far square tower is flat; the forge does not light the smith's sprite; no hand wear by the lodge stair. Older
+  collision faults found on the way, not from this pass: the cart bed's goods stand 8 px over its collision line; a
+  few street columns' top row is 1 px off the line in the lodge and the inn; the smithy's log pile is 1-2 px high.
+  `weather()` and the streaks judge bare stone when called: a room that paints over a wall after them should move them
+  into `finish()`. The town paints in about 0.9 s (0.3 s before); strip sizes, so GPU memory, unchanged.
+
 ### The world directive pass · 15 December 2026 (branch `claude/friendly-einstein-ntzuos`)
 
 The owner's new standing brief for level work is **`docs/WORLD_DIRECTIVE.md`** (one interconnected place, architecture as
@@ -318,9 +356,7 @@ three iterations have passed, then a PR and a merge, then the next group. The ow
   yoke's boss reads as a cog.
 - His atlas is 2048 x 1733 px, exactly on the limit: trim frames or split the fury layer before adding anything.
 
-#### Next iteration: Bellmourn (the critics' leftover notes)
-- Lamp pools on the darkest stone (the gate wall) are close to reading as a rust stain: brighten the core a step or
-  thin the outer ring by a course. The battlement brazier's pool is a brown block on one merlon: shrink it to the cap.
+#### Next iteration: Bellmourn (the critics' leftover notes; the level art's own are under "Level art to the environmental directive" at the top)
 - The Wayring stands in front of the tower door and reads as a trough at rest in town: move it a few tiles, keep its
   runes faintly lit, thin its rim. A small door lantern throws warm light across it; only cold light should live there.
 - The town Heartfont is cramped between the wagon lamp and the cross: give it a tile of air. The red shutters behind
@@ -332,8 +368,7 @@ three iterations have passed, then a PR and a merge, then the next group. The ow
 - Lily is the stiffest figure (one more step of knee break, a silver line at hem and cuff against her dark stall).
   Malakor's gesture is the smallest in the cast (have him lift the hung lantern or a ware).
 - The belfry bell is barely hero-height for the town's namesake (about 1.5x, which means rebuilding its frame). The
-  cathedral's lowest scaffold plank is at chest height: raise it or drop it to a step. The curtain wall outside the
-  gate is the only perspective-drawn structure in a side-on town.
+  cathedral's lowest scaffold plank is at chest height: raise it or drop it to a step.
 
 #### Next iteration: the Gallowswood (the critics' leftover notes)
 - Lycans: lengthen the muzzle, enlarge the ears, add a brow shadow (the head reads bear or cat); the grey lycan 15%

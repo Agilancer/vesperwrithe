@@ -3,8 +3,8 @@
 // nothing hangs lower than 84 px. Each is drawn by hand from rules, lit from the upper right, in the master ramps.
 import { Img, clamp, hash, vnoise, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
-import { coursed, idx, cylTone } from './env.mjs';
-import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, h2, rect, box, line, planks, beam, post, brace, sag, ICON, glow } from './bm_kit.mjs';
+import { idx, cylTone } from './env.mjs';
+import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, h2, coursed, rect, box, line, planks, beam, post, brace, sag, ICON, glow } from './bm_kit.mjs';
 
 // ---------------------------------------------------------------- light
 // an iron lamp post: a stepped foot, a slim shaft with a collar and a ladder bar, a glazed lantern under a cap

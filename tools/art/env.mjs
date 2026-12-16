@@ -55,8 +55,9 @@ export function soot(lm, cx, yBottom, scale = 1) { for (let j = 0; j < SOOT.leng
 // ---------------------------------------------------------------- masonry
 // Stone widths follow a fixed rhythm that is rotated from course to course, so joints never stack and never
 // look hashed. `regular` gives dressed running bond instead.
+// (exported for the town's own stone, tools/art/bm_mat.mjs, so its walls keep this rhythm)
 const WID = [22, 14, 18, 26, 12, 20, 16, 24], LAY = new Map();
-function layout(bw, regular) {
+export function layout(bw, regular) {
   const key = bw + (regular ? 'r' : 'c'); if (LAY.has(key)) return LAY.get(key);
   const W = regular ? [bw, bw] : WID.map((v) => Math.max(6, Math.round((v * bw) / 19))), K = W.length, rows = [], n = regular ? 2 : 8;
   for (let r = 0; r < n; r++) { const ws = W.map((_, i) => W[(i + r * 3) % K]), P = ws.reduce((a, b) => a + b, 0), cell = new Int16Array(P), lx = new Int16Array(P), sw = new Int16Array(P); let p = 0; ws.forEach((wv, k) => { for (let i = 0; i < wv; i++, p++) { cell[p] = k; lx[p] = i; sw[p] = wv; } }); rows.push({ cell, lx, sw, P, K, off: regular ? (r ? bw >> 1 : 0) : (r * 31) % P }); }

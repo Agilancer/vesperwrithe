@@ -55,7 +55,7 @@ const layers = (id, painted) => {
   (painted.pools || []).forEach((p, n) => { const o = { at: [candles[n].x, candles[n].y], x: p.x, y: p.y };
     for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
     r.pools.push(o); });
-  for (const k of ['back', 'tiles', 'front']) { r.layers[k] = []; for (let x = 0; x < painted[k].w; x += STRIP) { const w = Math.min(STRIP, painted[k].w - x), im = painted[k].crop(x, 0, w, painted[k].h); if (!im.bounds()) { r.layers[k].push(null); continue; } const f = `rooms/${id}_${k}_${x / STRIP}.png`; im.save(`${out}/${f}`); r.layers[k].push(f); } }
+  for (const k of ['back', 'tiles', 'front']) { r.layers[k] = []; for (let x = 0; x < painted[k].w; x += STRIP) { const w = Math.min(STRIP, painted[k].w - x), im = painted[k].crop(x, 0, w, painted[k].h); const f = `rooms/${id}_${k}_${x / STRIP}.png`; if (!im.bounds()) { fs.rmSync(`${out}/${f}`, { force: true }); r.layers[k].push(null); continue; } im.save(`${out}/${f}`); r.layers[k].push(f); } }
   data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h);
 };
 layers('road', paintRoad(ROOMS.road));
