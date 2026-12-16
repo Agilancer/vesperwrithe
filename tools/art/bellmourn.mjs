@@ -416,8 +416,9 @@ function paintInn(room) {
 }
 
 // ================================================================ where he wakes: the Tolling Bell's great chamber
-// A gentleman's rooms. The bedchamber on the gallery, the stair down to his study: oak wainscot under damask, the
-// carved chimneypiece, his books, his desk. The furniture is in tools/art/bm_chamber.mjs.
+// A gentleman's rooms. The bedchamber on the gallery, the stair down to his study: damask over a bog-oak wainscot
+// between wall posts and arch braces, stone windows on the town, the chimney breast and its chimneypiece, his books,
+// his writing table. The pieces are in tools/art/bm_chamber.mjs; they are set out, lit and shaded here.
 function paintLodge(room) {
   const P = frame(room), y0 = P.FLY, b = P.back, t = P.tiles, f = P.front, gy = 12 * TILE, Wd = P.W, IN = F.indigo, BZ = E.bronze, CR = A.crimson;
   const shade = (x0, ya, x1, yb, d = -1) => P.lm.region(x0, ya, x1, yb, () => d);
@@ -440,7 +441,7 @@ function paintLodge(room) {
   const moon = () => { const L = P.lm; L.keep ||= new Uint8Array(L.w * L.h);
     const bar = (xa, xb, ya, yb, sill) => { for (let y = ya; y <= yb; y++) { const sh = Math.round((y - sill) * 0.5); for (let x = xa - sh; x < xb - sh; x++) { if (x < 17) continue; L.add(x, y, y === gy || y === y0 || y === gy + 1 || y === y0 + 1 ? 2 : 1); L.keep[y * L.w + x] = 1; } } };
     for (const [xa, xb] of [[198, 220], [224, 246]]) bar(xa, xb, 160, gy + 2, 150);
-    for (const [xa, xb] of [[511, 527], [531, 547], [551, 567]]) { bar(xa, xb, 250, 296, 236); bar(xa, xb, 302, y0 + 2, 236); } };
+    for (const [xa, xb] of [[511, 527], [531, 547], [551, 567]]) bar(xa, xb, 250, y0 + 2, 236); };
   // ---- the wall posts and their braces (proud of everything hung on the wall between them)
   for (const px of POSTS.slice(0, 2)) wallPost(b, px, 46, 10, y0 - 46, { caps: [BR.y] });
   wallPost(b, 614, 46, 10, 18 * TILE - 60, { caps: [BR.y], noplinth: 1 }); cobweb(b, 613, 47, -1);
@@ -505,7 +506,7 @@ function paintLodge(room) {
   shade(126, gy + 14, 265, gy + 40);
   for (let x = 276; x < 448; x++) shade(x, gy + (x - 272) + 22, x, Math.min(y0 - 1, gy + (x - 272) + 31));
   for (const px of POSTS) shade(px - 5, 64, px - 1, px === 614 ? 18 * TILE - 20 : y0 - 13);
-  shade(324, 118, 327, 172); shade(390, gy + 28, 393, gy + 64); shade(285, y0 - 78, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1); shade(144, y0 - 46, 148, y0 - 1);
+  shade(324, 118, 327, 172); shade(390, gy + 28, 393, gy + 64); shade(285, y0 - 78, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1); for (let x = 144; x < 149; x++) shade(x, y0 - 28 - (x - 144) * 5, x, y0 - 1);
   for (const [x0, x1] of [[146, 208], [288, 312], [334, 364], [372, 412], [478, 570]]) shade(x0, y0, x1, y0);
   // ---- candles are the game's; their pools are patches, by the same rule as every other flame's
   const candles = room.ents.filter((e) => e.type === 'candle');

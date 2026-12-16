@@ -1,10 +1,13 @@
-// The Tolling Bell's great chamber, where Lord Straker wakes: a gentleman's rooms. Oak wainscot under damask, books, a
-// carved chimneypiece, a tester bed, pictures in gilt, drapes. Everything is measured against a 62 px man and lit from
-// the upper right, in hard bands (tools/art/bm_kit.mjs). Set out by hand in paintLodge (tools/art/bellmourn.mjs).
+// The Tolling Bell's great chamber, where Lord Straker wakes: a gentleman's rooms in an old gothic house. Wall posts
+// and arch braces, damask hangings over a bog-oak wainscot with a linenfold dado, windows in dressed stone with
+// intersecting tracery (both look out on one town), a stone chimney breast and its chimneypiece, a tester bed,
+// books, a brass corona, his writing table. Everything is measured against a 64 px man and lit from the upper right
+// in hard bands (tools/art/bm_kit.mjs); it is set out by hand in paintLodge (tools/art/bellmourn.mjs). Painted to
+// the owner's environmental art directive; two critics approved it (docs/HANDOFF.md).
 import { Img, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
-import { idx, archD, soot } from './env.mjs';
-import { S, W, PL, CL, GL, IR, SKY, h2, rect, line, glow, dressed } from './bm_kit.mjs';
+import { idx, archD } from './env.mjs';
+import { S, W, PL, CL, GL, IR, SKY, h2, rect, line, dressed } from './bm_kit.mjs';
 
 const BZ = E.bronze, IN = F.indigo, CR = A.crimson, LE = H.leather;
 // cloth hangs in fixed folds: a tone for each column
@@ -184,6 +187,7 @@ export function townView(o) {
   const lay = (arr, east, seed, wmin, wvar, hmin, hvar) => { for (let gx = -10; gx < N;) { const gw = wmin + Math.floor(h2(gx, 1, seed) * wvar), gh = hmin + h2(gx, 2, seed) * hvar; for (let k = 0; k < gw; k++) { const x = gx + k; if (x < 0 || x >= N) continue; const u = (k + 0.5) / gw, hh = gh * (1 - Math.abs(u * 2 - 1)); if (hh > arr[x]) { arr[x] = hh; east[x] = u > 0.5 ? 1 : 0; } } gx += gw - 3 - Math.floor(h2(gx, 3, seed) * 5); } };
   lay(near, ne, 41, 22, 14, 7, 7); lay(far, fe, 57, 16, 12, 5, 6);
   const tx = o.tower, sky = o.sky;
+  if (tx !== undefined) for (let x = tx - 9; x < tx + 19; x++) { near[x] = 9; ne[x] = 0; }   // the roof its tower stands behind: a level ridge
   return (x, y) => {
     const ny = sky - near[x];
     if (y >= ny) { const lw = (o.lit || []).find(([lx, ly]) => x >= lx && x < lx + 5 && y >= ly && y < ly + 7); if (lw) return x === lw[0] + 2 || y === lw[1] + 3 ? SKY[0] : GL[y - lw[1] < 3 ? 3 : 2];
@@ -271,8 +275,6 @@ export function portrait(img, x, y, w, h) {
   rect(img, mx - 1, sy + 3, 2, 2, BZ[5]);
   img.blit(grid(FACE, { h: H.hair[1], H: H.hair[3], a: H.hair[2], b: SK[0], c: SK[1], d: SK[2], D: SK[3], e: H.hair[0], t: H.hair[1], T: H.hair[2], n: SK[0] }), mx - 6, top);
 }
-const BELL2 = ['.......xx.......', '......xXXx......', '.....xxxXXx.....', '....xxxxxXXx....', '....xxxxxXXx....', '....xxxxxXXx....', '....xxxxxXXx....', '...xxxxxxXXXx...', '...xxxxxxXXXx...', '..xxxxxxxxXXXx..', '.xxxxxxxxxxXXXx.', 'xxxxxxxxxxxxXXXx', '................', '......xxXX......', '......xxXX......'];   // the town's bell
-
 // ---------------------------------------------------------------- furniture
 // The tester bed, seen along its side. Four turned posts carry the tester: a moulded cornice with a ball at each
 // corner, a valance cut in points with a gilt edge and a tassel at each point. The curtain along its far side is the
@@ -471,7 +473,7 @@ export function corona(P, cx, yTop, drop = 30, img = P.back) {
   for (const dx of [-12, 12]) img.blit(grid(['.x.', 'xXx', '.X.', 'xXx'], { x: BZ[4], X: BZ[6] }), cx + dx - 1, ry);
   candle(cx - 24, ry - 1, false); candle(cx, ry + 3, false); candle(cx + 23, ry - 1, false);
   rect(img, cx, ry + 6, 1, 4, BZ[3]); rect(img, cx - 1, ry + 10, 3, 3, BZ[5]); rect(img, cx - 1, ry + 12, 3, 1, BZ[3]); img.px(cx, ry + 13, BZ[4]);
-  lampPool(P, cx, ry - 6, 34);
+  lampPool(P, cx, ry - 6, 34, P.lm, false);
 }
 // a fender before the fire and the two firedogs behind it, on the layer the flames are drawn under
 export function fender(img, cx, y0, hw = 31, dog = 19) {
@@ -504,9 +506,9 @@ export function chimneypiece(P, cx0, cw, y0) {
     rect(b, sx - 1, spr + 8, 7, 3, S[4]); rect(b, sx - 1, spr + 8, 7, 1, S[5]); rect(b, sx - 1, spr + 10, 7, 1, S[2]);
     rect(b, sx - 2, y0 - 7, 9, 7, S[4]); rect(b, sx - 2, y0 - 7, 9, 1, S[5]); rect(b, sx + 6, y0 - 6, 1, 6, S[5]); rect(b, sx - 2, y0 - 6, 1, 6, S[2]); }
   // the shelf: a slab on a cove, its nosing chamfered, never as light as a floor
-  for (const [dx, yy, c] of [[6, y0 - 58, 5], [7, y0 - 57, 4], [7, y0 - 56, 4], [6, y0 - 55, 3], [4, y0 - 54, 4], [3, y0 - 53, 3], [2, y0 - 52, 2], [1, y0 - 51, 1]]) rect(b, cx0 - dx, yy, cw + dx * 2, 1, S[c]);
+  for (const [dx, yy, c] of [[6, y0 - 58, 4], [7, y0 - 57, 4], [7, y0 - 56, 3], [6, y0 - 55, 3], [4, y0 - 54, 4], [3, y0 - 53, 3], [2, y0 - 52, 2], [1, y0 - 51, 1]]) rect(b, cx0 - dx, yy, cw + dx * 2, 1, S[c]);
   for (let x = cx0 - 6; x < cx0 + cw + 6; x += 26) rect(b, x + 25, y0 - 58, 1, 3, S[3]);
-  // a chipped arris or two, and the soot the fire has left over the crown
+  // a chipped arris or two
   rect(b, cx0 + 2, y0 - 24, 2, 3, S[2]); rect(b, hx + 29, y0 - 3, 3, 3, S[2]);
   // The iron basket on its feet; three split logs in it (round in section, bark outside, the pale end grain to the
   // east, embers along the top). The live fire is drawn by src/hearths.js, under the fender and the firedogs.
@@ -542,14 +544,14 @@ export function cobweb(img, x, y, sx = -1) {
 }
 // Candle light, one rule for every flame in the room: an octagon of light a step up, warm, with a small heart two
 // steps up round the flame; straight edges and 45 degree corners (a cut shape, never a compass line), falling on
-// whatever is there. On the damask it is judged medallion by medallion (each lozenge of the weave is in the light or
-// out of it), so its edge runs along the pattern. r: 22 for one candle, more for several together. Fire keeps its
+// whatever is there. On the damask it is judged by the quarter lozenge of the weave (each is in the light or out of
+// it), so its edge runs along the pattern's own diagonals. r: 22 for one candle, more for several together. Fire keeps its
 // own key where the two meet.
-export function lampPool(P, cx, cy, r, L = P.lm) {
+export function lampPool(P, cx, cy, r, L = P.lm, heart = true) {
   for (let y = Math.floor(cy - r - 12); y <= cy + r + 12; y++) for (let x = Math.floor(cx - r - 12); x <= cx + r + 12; x++) { if (x < 0 || x >= L.w || y < 32 || y >= P.FLY) continue;
     let px = x + 0.5, py = y + 0.5; const bay = (P.dmk || []).find((q) => x >= q.x0 && x < q.x1 && y >= q.y0 && y < q.y1 && q.set.has((P.raw || P).back.get(x, y)) && !((P.raw || P).tiles.get(x, y) >>> 24));
-    if (bay) { const a = Math.round((x - bay.cx + (y - bay.cy)) / 24) * 24, c = Math.round((x - bay.cx - (y - bay.cy)) / 24) * 24; px = bay.cx + (a + c) / 2; py = bay.cy + (a - c) / 2; }
+    if (bay) { const a = Math.round((x - bay.cx + (y - bay.cy)) / 12) * 12, c = Math.round((x - bay.cx - (y - bay.cy)) / 12) * 12; px = bay.cx + (a + c) / 2; py = bay.cy + (a - c) / 2; }
     const dx = Math.abs(px - cx), dy = Math.abs(py - cy) * 1.15, d = Math.max(dx, dy, (dx + dy) * 0.72); if (d > r) continue;
     const hx = Math.abs(x + 0.5 - cx), hy = Math.abs(y + 0.5 - cy);
-    L.add(x, y, Math.max(hx, hy, (hx + hy) * 0.72) <= Math.min(7, r * 0.3) ? 2 : 1); const i = y * L.w + x; if (L.tint[i] !== 2) L.tint[i] = 1; }
+    L.add(x, y, heart && Math.max(hx, hy, (hx + hy) * 0.72) <= Math.min(7, r * 0.3) ? 2 : 1); const i = y * L.w + x; if (L.tint[i] !== 2) L.tint[i] = 1; }
 }
