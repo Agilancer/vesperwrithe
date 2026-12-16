@@ -48,7 +48,7 @@ function kindOf(atlases, kind, old) {
     // the elements' form (frost, deep, demons): `hit` a frame or a list of them with one `box`, `at` their points
     if (typeof m.hit === 'number' || Array.isArray(m.hit)) {
       const hs = [].concat(m.hit), ats = m.at && (Array.isArray(m.at[0]) ? m.at : [m.at]);
-      clips[an].hit = Object.fromEntries(hs.map((i) => [i, m.box])); delete clips[an].at;
+      clips[an].hit = Object.fromEntries(hs.map((i) => [i, m.box || null]));   // a blow with no box of its own (a missile's frame) marks the frame only delete clips[an].at;
       if (ats) clips[an].pt = Object.fromEntries(hs.map((i, j) => [i, ats[Math.min(j, ats.length - 1)]]));
     }
   }
@@ -113,7 +113,7 @@ for (const kind of kinds) {
   {
     const S = 3, rows = [];
     for (const an of Object.keys(now.clips)) { if (!striking(now.clips[an]) && an !== 'idle') continue; if (old && old.clips[an]) rows.push(['ORIG ' + an, old.clips[an]]); rows.push(['NEW ' + an, now.clips[an]]); }
-    const lay = rows.map(([t, c]) => { const lw = Math.max(...c.fr.map((f) => f.ox), st.w + 2, ...Object.values(c.hit || {}).map((b) => -b[0])), rw = Math.max(...c.fr.map((f) => f.img.w - f.ox), st.w + 2, ...Object.values(c.hit || {}).map((b) => b[0] + b[2])), up = Math.max(...c.fr.map((f) => f.oy), st.h, ...Object.values(c.hit || {}).map((b) => -b[1])), dn = Math.max(4, ...c.fr.map((f) => f.img.h - f.oy)); return { t, c, lw, cw: lw + rw + 8, up, h: up + dn + 14 }; });
+    const lay = rows.map(([t, c]) => { const lw = Math.max(...c.fr.map((f) => f.ox), st.w + 2, ...Object.values(c.hit || {}).filter(Boolean).map((b) => -b[0])), rw = Math.max(...c.fr.map((f) => f.img.w - f.ox), st.w + 2, ...Object.values(c.hit || {}).filter(Boolean).map((b) => b[0] + b[2])), up = Math.max(...c.fr.map((f) => f.oy), st.h, ...Object.values(c.hit || {}).filter(Boolean).map((b) => -b[1])), dn = Math.max(4, ...c.fr.map((f) => f.img.h - f.oy)); return { t, c, lw, cw: lw + rw + 8, up, h: up + dn + 14 }; });
     const W = Math.max(...lay.map((l) => l.c.fr.length * l.cw + 8)), H = lay.reduce((a, l) => a + l.h, 0);
     const img = new Img(W, H); img.rect(0, 0, W, H, C('#2b2840')); let y = 0;
     const marks = [];
