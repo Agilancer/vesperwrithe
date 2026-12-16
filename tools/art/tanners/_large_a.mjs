@@ -107,8 +107,9 @@ const tanningPits = () => mk(230, 74, (img) => {
   for (const px of piers) { box(img, px, rim, 8, near - rim, ST, 3, { hi: 2 }); vl(img, px + 7, rim + 1, near - rim - 1, ST[4]); vl(img, px, near, 4, ST[1]); }
   for (const [x, R] of [[24, LM], [92, WD], [118, WD], [164, EA]]) soak(img, x, near + 7, 7, 2.5, R, 0, x, 0.45);
   crust(img, 34, F - 2, 11, 2, 5, LM, 1);
-  // hides soaking in the handler pit: their folds break the surface, wet and dark, lit along the top
-  for (const [x, w, R, b] of [[80, 9, BT, 2], [91, 12, LE, 3], [106, 8, BT, 3], [117, 10, LE, 2]]) for (let i = 0; i < w; i++) { const h = Math.round(1 + 2 * Math.sin(Math.PI * (i + 0.5) / w)); for (let j = 0; j < h; j++) img.px(x + i, liq - j, T(R, b + (j === h - 1 ? 1 : 0) + (i === w - 1 ? 1 : 0))); img.px(x + i, liq + 1, T(R, b - 1)); img.px(x + i, liq + 2, WD[0]); }
+  // hides soaking in the handler pit: two long, low, uneven edges of tan hide breaking the surface, wet and dark below, lit along the top
+  for (const [x0, w, b, s] of [[79, 27, 2, 1], [110, 17, 3, 2]]) for (let i = 0; i < w; i++) { const h = Math.max(0, Math.min(2, Math.round(0.6 + 1.4 * Math.sin(Math.PI * (i + 0.5) / w) + (H(i >> 2, s, 6) - 0.5) * 1.4)));
+    for (let j = 0; j < h; j++) img.px(x0 + i, liq - j, T(FC, b + (j === h - 1 ? 1 : 0))); img.px(x0 + i, liq + 1, T(FC, b - 1)); img.px(x0 + i, liq + 2, WD[0]); }
   const f2 = layer(img);
   // the cleated plank across the lime pit, from the end partition to the next, with a limed pelt folded on it
   timber(f2, 5, rim - 3, 70, 3, WD, 3, { seed: 4, end: true }); for (const x of [10, 64]) box(f2, x, rim, 3, 2, WD, 2, { hi: 1 });

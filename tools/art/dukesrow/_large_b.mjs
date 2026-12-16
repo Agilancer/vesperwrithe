@@ -6,22 +6,21 @@ import { mk, lg, Img, Shape, render, H, cl, idx, lerp, cylTone, LS, CR, GD, GILT
 const peacock = () => mk(76, 112, (img) => { const F = 111, cx = 38;
   // the caisse: oak boards in an iron frame, gilt acorn finials, iron corner plates; soil just over the rim
   const { top } = caisse(img, cx, F, { w: 34, h: 27, post: 5, feet: 3, panel: 'boards', R: WD, b: 2, PR: IR, pb: 2, fin: 'acorn', FR: GILT, fb: 1 });
-  // a bare stem out of the soil, then the clipped box: a drum tier, the peacock on it (body, a curved neck, a small head with a beak, a crest
-  // of three shoots each clipped to a bead), and his long clipped train laid back over the drum
-  rod(img, cx - 1, top, cx - 1, top - 9, 3, BK, 2);
-  const s = new Shape(76, 112), dT = top - 8;
-  s.rect(cx - 15, dT - 14, 30, 14, 1);
-  s.ell(cx + 2, dT - 21, 10, 7, 2); s.rect(cx - 6, dT - 16, 16, 3, 2);
-  s.poly([[cx + 6, dT - 25], [cx + 9, dT - 32], [cx + 9, dT - 38], [cx + 12, dT - 41], [cx + 15, dT - 38], [cx + 14, dT - 31], [cx + 11, dT - 22]], 3);
-  s.poly([[cx + 9, dT - 41], [cx + 12, dT - 45], [cx + 16, dT - 44], [cx + 20, dT - 41], [cx + 15, dT - 39], [cx + 11, dT - 38]], 4);
-  s.poly([[cx - 6, dT - 26], [cx - 16, dT - 25], [cx - 27, dT - 22], [cx - 33, dT - 18], [cx - 34, dT - 14], [cx - 28, dT - 14], [cx - 18, dT - 16], [cx - 6, dT - 16]], 5);
-  topiary(img, s, { 1: { rad: 4 }, 5: { rad: 3 }, 2: { rad: 6 }, 3: { rad: 3 }, 4: { rad: 2 } }, BOX, { seed: 11, sprigs: [[cx - 14, dT - 1, -1, 0.5, 3]] });
-  // the train's feathering: a few clipped eyes cut into its face (darker hollows with a lit lip), the crest of three shoots with beads
-  for (const [x, y] of [[cx - 26, dT - 19], [cx - 19, dT - 21], [cx - 12, dT - 22]]) { rc(img, x, y, 3, 2, BOX[1]); hl(img, x, y + 2, 3, BOX[4]); }
-  for (const [dx, h] of [[-1, 6], [1, 7], [3, 5]]) { const x = cx + 13 + dx; for (let j = 1; j < h; j++) img.px(x + (j > 3 ? Math.sign(dx) : 0), dT - 44 - j, BK[3]); const bx = x + (h > 3 ? Math.sign(dx) : 0), by = dT - 44 - h; rc(img, bx - 1, by - 1, 3, 2, BOX[3]); img.px(bx + 1, by - 1, BOX[4]); }
-  img.px(cx + 16, dT - 42, BOX[0]);                                                         // the eye, a deep cut
+  // a bare stem out of the soil, then the clipped box: a cushion tier, the peacock on it (an egg of a body, a short curved neck, a small head
+  // with a beak and a crest of three shoots clipped to beads) and his long clipped train sweeping back and down over the cushion's edge
+  rod(img, cx - 1, top, cx - 1, top - 12, 3, BK, 2); hl(img, cx - 3, top - 6, 5, BK[1]);
+  const s = new Shape(76, 112), dT = top - 10;
+  s.ell(cx, dT - 7, 16, 7.5, 1);
+  s.ell(cx + 3, dT - 19, 8.5, 6.5, 2);
+  s.poly([[cx + 6, dT - 21], [cx + 8, dT - 27], [cx + 8, dT - 31], [cx + 10, dT - 34], [cx + 13, dT - 33], [cx + 12, dT - 29], [cx + 12, dT - 23]], 3);
+  s.ell(cx + 11.5, dT - 35, 3.2, 2.6, 4); s.poly([[cx + 14, dT - 36.5], [cx + 18, dT - 35], [cx + 14, dT - 33.5]], 4);
+  s.poly([[cx - 1, dT - 25], [cx - 11, dT - 24], [cx - 21, dT - 20], [cx - 28, dT - 14], [cx - 31, dT - 8], [cx - 28, dT - 5], [cx - 22, dT - 10], [cx - 12, dT - 14], [cx - 2, dT - 14]], 5);
+  topiary(img, s, { 1: { rad: 5 }, 5: { rad: 3 }, 2: { rad: 6 }, 3: { rad: 2.5 }, 4: { rad: 2 } }, BOX, { seed: 11, sprigs: [[cx - 15, dT - 3, -1, 0.6, 3]] });
+  for (const [x, y] of [[cx - 24, dT - 14], [cx - 15, dT - 18]]) { hl(img, x, y, 3, BOX[1]); hl(img, x, y + 1, 3, BOX[4]); }
+  for (const [dx, h] of [[-2, 5], [0, 7], [2, 5]]) { const x = cx + 11 + dx; for (let j = 1; j < h; j++) img.px(x + (j > 3 ? Math.sign(dx) : 0), dT - 37 - j, BK[3]); const bx = x + (h > 3 ? Math.sign(dx) : 0), by = dT - 37 - h; rc(img, bx - 1, by - 1, 3, 2, BOX[3]); img.px(bx + 1, by - 1, BOX[4]); }
+  img.px(cx + 13, dT - 36, BOX[0]);                                                         // the eye, a deep cut
   // the drum's base: fresh stubs where the gardener cut it last; clippings caught on the rim
-  cuts(img, [[cx + 8, dT - 9], [cx - 10, dT - 4]]);
+  cuts(img, [[cx + 9, dT - 11], [cx - 8, dT - 4]]);
 });
 
 // ---------------------------------------------------------------- the sundial on a baluster

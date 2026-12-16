@@ -85,8 +85,9 @@ const greenBanner = () => mk(46, 58, (img) => {
 // ------------------------------------------------------------ sw_waste_spout
 // a salt-glazed stoneware waste pipe: out of a lime-pointed hole in the wall, down in two socketed lengths held by iron holdfasts, into a shoe
 // that kicks the dye-waste clear of the wall; leaks at the sockets stain the glaze, lime has bearded the lip; under the shoe the wall is
-// stained a dull plum where the madder waste splashes back, and at the foot of the wall a dark wet patch with a lime tide-line (nothing
-// falls: no drops, nothing red near the walking line)
+// the shoe's glaze is stained a flat dull plum by the madder waste, and at the foot of the wall a dark wet patch with a lime tide-line
+// (nothing falls: no drops, nothing red near the walking line)
+const LOOK_LS = [...LS];
 const wasteSpout = () => mk(26, 72, (img) => {
   const cx = 9, wd = 7;
   // the wall hole: a dressed stone surround pointed with lime, the dark of the hole showing round the pipe
@@ -105,12 +106,10 @@ const wasteSpout = () => mk(26, 72, (img) => {
   for (let k = 0; k < 6; k++) { const X = cx + 9 + Math.round(k * 0.55) - 2, Y = 49 + k - 3; img.px(X, Y, LS[1]); img.px(X + 1, Y, LS[0]); }
   crust(img, cx + 3, 50, 9, 4, 7, 0.55, LM); crust(img, cx + 9, 48, 4, 4, 3, 0.6, LM);
   return []; }, (img) => {
-  // painted after the outline, so they lie ON the wall as stains, not as objects: the splash-back under the shoe, a dull plum fan, freshest
-  // at the lip, its foot ragged in broad steps (no drip legs), stopping well clear of the floor (its lowest row is 13 px over it)
-  const cx = 9, sx = cx + 10, st = (x, y) => { const dx = x + 0.5 - sx - (y - 52) * 0.25, j = y - 52; if (j < 0 || j > 6) return false; const hw = 3 + j * 0.4; if (Math.abs(dx) > hw) return false;
-    const q = dx / hw; return j <= 2 + Math.round((1 - q * q) * 3.4 + H(Math.floor((x - sx + 8) / 2), 4, 9) * 1.2); };
-  for (let y = 52; y <= 58; y++) for (let x = sx - 6; x <= sx + 8; x++) { if (!st(x, y) || img.a(x, y)) continue; const e = !st(x - 1, y) || !st(x + 1, y) || !st(x, y + 1);
-    img.px(x, y, CPP[e ? 0 : y < 55 && x > sx ? 2 : 1]); }
+  // painted after the outline: the madder waste has stained the shoe's glaze a dull plum along its underside up to the lip, flat on the
+  // stoneware (nothing hangs or falls from it)
+  const cx = 9; for (let y = 46; y <= 54; y++) for (let x = cx + 2; x <= cx + 12; x++) { const c = img.get(x, y), e = LOOK_LS.indexOf(c); if (e < 0) continue;
+    if (y < 50 - (x - cx - 6) * 0.5 + 2.5) continue; img.px(x, y, CPP[e >= 4 ? 2 : 1]); }
   // the wet patch at the wall's foot: dark earth, low and wide, its top ragged, a pale lime tide-line where it dried back
   const wp = (x, y) => { if (y > 71 || x < 4 || x > 25) return false; const top = 67 - Math.round(Math.sin((x - 4) * Math.PI / 21) * 2.5 + (H(x >> 1, 6, 4) - 0.5) * 2); return y >= top; };
   for (let y = 60; y <= 71; y++) for (let x = 4; x <= 25; x++) { if (!wp(x, y) || img.a(x, y)) continue; const tl = !wp(x, y - 1), ed = !wp(x - 1, y) || !wp(x + 1, y);
@@ -148,6 +147,6 @@ export const ITEMS = [
   lift(item('sw_watch_board', 'The Lantern Watch\'s call-board: a round-headed oxblood board in a tarred black frame, the Watch\'s great-lantern device painted on it in flaking lime white; the watchman\'s rattle (slats, clapper, cog, handle) hung by its thong from a nail beside its foot', 'wall', watchBoard), 44),
   lift(item('sw_tally_slate', 'A square of roof slate reused as the pit-tally, hung on a nail through a hole at its top (an old empty peg hole beside it), one corner broken off and cracked: three pit marks and five-bar tallies of hides in dim rubbed chalk, one rubbed out, a stub of chalk on a string', 'wall', tallySlate), 50),
   lift(item('sw_green_banner', 'The Steps\' guard banner: forest-green wool sleeved over a turned crossbar, hung on two cords from a forged arm with a scrolled brace, its foot in three tongues; the tanner\'s two-handled fleshing knife over a pegged-out hide in undyed wool', 'wall', greenBanner), 72),
-  lift(item('sw_waste_spout', 'A salt-glazed stoneware waste pipe out of a lime-pointed wall hole, two socketed lengths in iron holdfasts, a shoe kicking the waste clear; leak stains at the socket, lime bearding the lip, the wall under the shoe stained a dull plum by the madder waste, a dark wet patch with a lime tide-line at its foot', 'wall', wasteSpout), 0),
+  lift(item('sw_waste_spout', 'A salt-glazed stoneware waste pipe out of a lime-pointed wall hole, two socketed lengths in iron holdfasts, a shoe kicking the waste clear; leak stains at the socket, lime bearding the lip, the shoe\'s glaze stained a dull plum by the madder waste, a dark wet patch with a lime tide-line at its foot', 'wall', wasteSpout), 0),
   lift(item('sw_pit_tools', 'The handlers\' tools racked on two forked wall hooks: the pit-hook (an ash pole with a forged spike and back-hook) and the plunger (a pierced oak head on a pole, limed), with the wooden hide tongs hung jaws-down from a nail between', 'wall', pitTools), 50),
 ];

@@ -30,13 +30,13 @@ const limeLump = () => mk(34, 14, (img) => {
   // the scoop's handle, behind the big lump
   pole(img, 12, foot - 3, 6, 1, 2, WD, 3); img.px(6, 1, WD[4]);
   for (const [cx, h, rx] of lumps) for (let y = foot - h; y <= foot; y++) for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) { const u = (x + 0.5 - cx) / (rx + 0.6), v = (foot - y + 0.5) / (h + 0.5); if (u * u + v * v > 1) continue;
-    const l = u * 0.6 + v * 0.8; let t = 2 + (l > 0.6 ? 1 : l < 0.05 ? -1 : 0); if (y >= foot - 1 && H(x, 2, cx) > 0.35) t = 1; if (H(x >> 1, y >> 1, cx) > 0.84 && t > 1) t -= 1; img.px(x, y, LM[cl(t, 0, 3)]); }
+    const l = u * 0.6 + v * 0.8; let t = 2 + (l > 0.6 ? 1 : l < 0.05 ? -1 : 0); if (y >= foot - 1 && H(x, 2, cx) > 0.35) t = 1; if (H(x >> 1, y >> 1, cx) > 0.84 && t > 1) t -= 1; img.px(x, y, LM[cl(t - 1, 0, 2)]); }                       // a step down: lime, not a highlight at his feet
   // cracks across the big lump, a lit crumb or two, grit at the feet
   for (const [x, y] of [[7, foot - 4], [8, foot - 3], [9, foot - 3], [10, foot - 2], [20, foot - 6], [20, foot - 5], [21, foot - 4]]) over(img, x, y, LM[0]);
-  for (const [x, y] of [[12, foot - 6], [23, foot - 6]]) { over(img, x, y, LM[3]); over(img, x + 1, y, LM[3]); over(img, x + 1, y + 1, LM[2]); }
-  for (const x of [15, 16, 23, 29, 33]) { img.px(x, foot, LM[1]); if (x % 2) img.px(x + 1, foot, LM[2]); }
+  for (const [x, y] of [[12, foot - 6], [23, foot - 6]]) { over(img, x, y, LM[2]); over(img, x + 1, y, LM[2]); over(img, x + 1, y + 1, LM[1]); }
+  for (const x of [15, 16, 23, 29, 33]) { img.px(x, foot, LM[0]); if (x % 2) img.px(x + 1, foot, LM[1]); }
   // the scoop's head: a split oak blade sticking out of the lump, limed
-  block(img, 11, foot - 9, 4, 3, WD, 2, { hi: 1 }); over(img, 11, foot - 7, LM[2]); over(img, 12, foot - 7, LM[2]);
+  block(img, 11, foot - 9, 4, 3, WD, 2, { hi: 1 }); over(img, 11, foot - 7, LM[1]); over(img, 12, foot - 7, LM[1]);
   return []; });
 
 // ------------------------------------------------------------ sx_dye_dish

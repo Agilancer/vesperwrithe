@@ -107,12 +107,15 @@ const currierBench = () => mk(200, 76, (img) => {
   pole(img, 8, F - 19, 52, F - 19, 3, WD, 2, { cap: true }); for (const x of [14, 46]) { rope(img, x, F - 18, x, F - 4, WE, 2); box(img, x - 2, F - 5, 5, 5, ST, 2, { hi: 1 }); }
   // the moon knife on a peg on the near post: a round blade, a hole, a crossbar grip through it
   nail(img, 6, F - 44); for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d > 5.2 || d < 2) continue; img.px(7 + x, F - 37 + y, d > 4.4 ? I[x - y > 2 ? 5 : 3] : I[x - y > 1 ? 4 : 2]); } pole(img, 3, F - 37, 11, F - 37, 2, WD, 3, { cap: true });
-  // the currying table: a slate slab (top 36) on an oak frame, a shelf of rolled leather between its stretchers
+  // the currying table: a slate slab (top 36) on an oak frame, a shelf of folded sides lying flat between its stretchers
   const tx0 = 66, tx1 = 136, tt = F - 36;
   for (const x of [tx0 + 2, tx1 - 7]) timber(img, x, tt + 8, 5, F - tt - 8, WD, 2, { vert: true, seed: x, wet: 3 });
   timber(img, tx0 + 2, tt + 4, tx1 - tx0 - 4, 4, WD, 2, { seed: 11 }); timber(img, tx0 + 7, F - 12, tx1 - tx0 - 14, 3, WD, 1, { seed: 13 });
   box(img, tx0, tt, tx1 - tx0, 4, ST, 1, { hi: 2 }); hl(img, tx0 + 4, tt, 20, ST[4]);
-  roll(img, 82, F - 17, 5, LE, 3, { flesh: FC }); roll(img, 93, F - 17, 5, BT, 3, { flesh: FC }); roll(img, 104, F - 17, 5, FC, 2, { flesh: GB }); roll(img, 88, F - 26, 4.5, LE, 4, { flesh: FC }); roll(img, 99, F - 26, 4.5, BT, 2, { flesh: FC });
+  [[BT, 3, 34, 0], [LE, 3, 31, 2], [FC, 2, 29, 1]].forEach(([R, b, w, s], k) => { const y0 = F - 16 - k * 4, x0 = 80 + k * 2 + s;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < w; i++) { const fold = i > w - 4, rag = i < 2 && H(k, j, 9 + i) > 0.5; if (rag || (fold && (j === 0 || j === 3) && i === w - 1)) continue;
+      img.px(x0 + i, y0 + j, T(R, b + (j === 0 ? 1 : j === 3 ? -1 : 0) + (fold && j < 2 ? 1 : 0))); }
+    hl(img, x0 + 2, y0 + 2, w - 6, T(R, b - 1)); });
   // a hide set out on the slab, its edge falling over the front in a fold; the slicker on it; a dubbin pot with its brush
   const sp = [[tx0 + 4, tt - 2], [tx1 - 16, tt - 2], [tx1 - 12, tt - 1], [tx1 - 14, tt + 1], [tx0 + 30, tt + 1], [tx0 + 26, tt + 7], [tx0 + 20, tt + 9], [tx0 + 15, tt + 7], [tx0 + 12, tt + 2], [tx0 + 4, tt + 1]];
   hide(img, sp, BT, 3, { seed: 6, mottle: false, tone: (x, y) => (y < tt - 1 ? 1 : 0) + (y > tt + 2 ? -1 : 0) });
@@ -137,5 +140,5 @@ const currierBench = () => mk(200, 76, (img) => {
 export const ITEMS = [
   lg('lg_skein_gantry', 'A skein-dipping gantry: oak sheerlegs at each end carrying a top beam over a stone vat of woad (coping 22); on the near legs a reel at 60 (a spoked wheel with an iron-bound hub and the rope drum behind it, an iron crank with its grip); the rope runs over two sheaves to a ring and bridle that lift a bar of six wet skeins dipped in the woad, dripping; dry madder, weld and undyed skeins on a pole hung under the beam', 'floor', skeinGantry),
   lg('lg_watch_post', 'The Lantern Watch post: a sentry box (gable 100 over the floor) of tarred black boards with oxblood corner posts, bargeboards and door frame studded with iron, a 26 x 74 opening onto a dark bench; the alarm bell in a little cote on the gable, its rope down to a cleat; beside it an iron crook in a stone socket, strapped to the box, with the Watch\'s great lantern (horn panes lit dull amber) hung from its tip, its lowest edge 92 over the floor (flames)', 'floor', watchPost),
-  lg('lg_currier_bench', 'A currier\'s shop: a perch (oak posts, the pole at 64) with a hide hung over it for shaving, clamped at the foot by a weighted bar, and the moon knife on its post; a slate-topped currying table (top 36) with a hide set out on it, the slicker and a dubbin pot with its brush, rolled leather on the shelf below; a staking post with a blunt half-moon iron and a piece of leather drawn over it; finished sides folded and stacked on a pallet', 'floor', currierBench),
+  lg('lg_currier_bench', 'A currier\'s shop: a perch (oak posts, the pole at 64) with a hide hung over it for shaving, clamped at the foot by a weighted bar, and the moon knife on its post; a slate-topped currying table (top 36) with a hide set out on it, the slicker and a dubbin pot with its brush, folded sides lying flat on the shelf below; a staking post with a blunt half-moon iron and a piece of leather drawn over it; finished sides folded and stacked on a pallet', 'floor', currierBench),
 ];

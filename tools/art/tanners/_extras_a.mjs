@@ -52,9 +52,9 @@ const madder = (img) => {
 // ---- 2. woad from a stoneware pipe mouth
 const woad = (img) => {
   for (let y = 0; y < 9; y++) for (let x = 6; x < 16; x++) { const d = Math.hypot((x + 0.5 - 11) / 4.6, (y + 0.5 - 4.5) / 4.2); if (d > 1) continue; const l = (x - 11) * 0.6 - (y - 4.5) * 0.8;
-    img.px(x, y, d < 0.5 ? (d < 0.3 ? DP[0] : DP[1]) : d < 0.72 ? (l > 1.5 ? ST[4] : ST[3]) : T(LM, l > 2 ? 2 : l > -1.5 ? 1 : 0)); }
+    img.px(x, y, d < 0.5 ? (d < 0.3 ? DP[0] : DP[1]) : d < 0.72 ? (l > 1.5 ? ST[4] : ST[3]) : T(BN, l > 2 ? 2 : l > -1.5 ? 1 : 0)); }
   wedge(img, 11, 8, 46, 4, 15, [PO[2], PO[3], WO[1]], 5);
-  hl(img, 10, 7, 3, WO[1]); img.px(11, 6, WO[1]); };
+  hl(img, 10, 7, 3, WO[1]); };
 
 // ---- 3. a band of dye splashes at vat height: rounded blots 3 to 5 px (madder, woad, weld), each with a short run straight down off one
 // side of its foot, thinning out; a speck or two beside some
@@ -72,7 +72,7 @@ const bloom = (img) => {
   for (let x = 0; x < 40; x++) { const u = (x + 0.5 - 18) / 20, edge = 1 - u * u * (u > 0 ? 1.3 : 1); if (edge <= 0.08) continue;
     const top = 7 - Math.round(edge * 2.5 + (H(x >> 1, 1, 5) - 0.5) * 2 + Math.sin(x * 0.4) * 0.8), bot = 8 + Math.round(edge * 2 + H(x >> 2, 2, 5) * 1.5);
     for (let y = top; y <= bot; y++) { const n = H(x >> 1, y >> 1, 9), r = (y - top) / Math.max(1, bot - top); if (n < 0.2 + r * 0.3 + (1 - edge) * 0.3) continue;
-      img.px(x, y, y <= top + 1 && n > 0.6 && edge > 0.5 ? LM[3] : r > 0.65 ? LM[1] : LM[2]); }
+      img.px(x, y, y <= top + 1 && n > 0.6 && edge > 0.5 ? LM[2] : r > 0.65 ? LM[1] : LM[2]); }
     for (let y = top - 2; y < top; y++) if (H(x >> 1, y >> 1, 11) > 0.7 && edge > 0.5) img.px(x, y, LM[1]);
     if (H(x >> 1, 4, 12) > 0.78 && edge > 0.35 && x % 2 === 0) { const L = 3 + Math.floor(H(x >> 1, 5, 13) * 9 * edge); for (let j = 1; j <= L; j++) img.px(x, bot + j, j > L - 3 ? LM[0] : j > 2 ? LM[0] : LM[1]); } } };
 

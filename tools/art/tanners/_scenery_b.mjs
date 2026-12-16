@@ -7,16 +7,19 @@ const SL = HP.steel;
 
 // a bundle of salted hides, side-on: the hides folded into a soft packet, so both ends are rounded folds (an inner fold line
 // following each end), hair side out with its patches, the packet bulging between the cords that pinch it
-function pack(img, x0, x1, top, bot, R, b, cords, patches, seed) { const r = (bot - top) / 2, ys = [];
+function pack(img, x0, x1, top, bot, R, b, cords, patches, seed, rag = false) { const r = (bot - top) / 2, ys = [];
   for (let x = x0; x <= x1; x++) { const dl = x - x0 + 0.5, dr = x1 - x + 0.5, e = Math.min(dl, dr), ins = e < r ? r - Math.sqrt(Math.max(0, r * r - (r - e) * (r - e))) : 0;
     let pin = 0; for (const c of cords) { const d = Math.abs(x - c); pin = Math.max(pin, d === 0 ? 2 : d === 1 ? 1 : 0); }
-    const yt = Math.round(top + ins) + pin, yb = Math.round(bot - ins * 0.8) - (pin > 1 ? 1 : 0); ys.push([x, yt, yb]);
-    for (let y = yt; y <= yb; y++) { const v = (y - yt) / Math.max(1, yb - yt); let t = b + (v < 0.18 ? 2 : v < 0.4 ? 1 : v > 0.8 ? -1 : 0); if (dl < r) t -= 1; else if (dr < r && v < 0.6) t += 1; img.px(x, y, idx(R, t)); } }
+    let yt = Math.round(top + ins) + pin, yb = Math.round(bot - ins * 0.8) - (pin > 1 ? 1 : 0);
+    // a ragged end: the hides' own uneven edges, not a fold; cut in steps of 2 px, a shank hanging lower near the bottom
+    if (rag && dr < 6) { yt = top + 1 + [0, 2, 1, 3, 2, 4][Math.floor(dr)] + (x1 - x > 3 ? 0 : 1); yb = bot - [0, 0, 1, 0, 2, 0][Math.floor(dr)]; }
+    ys.push([x, yt, yb]);
+    for (let y = yt; y <= yb; y++) { const v = (y - yt) / Math.max(1, yb - yt); let t = b + (v < 0.18 ? 2 : v < 0.4 ? 1 : v > 0.8 ? -1 : 0); if (dl < r) t -= 1; else if (dr < r && v < 0.6 && !rag) t += 1; else if (rag && dr < 6 && v < 0.5) t += 1; img.px(x, y, idx(R, t)); } }
   // the patches: big, hard-edged blobs in the paler coat, keeping each pixel's step
   for (const [cx, cy, rx, ry, P] of patches) for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
     const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry; if (u * u + v * v + 0.22 * Math.sin(x * 1.3 + y * 2.1 + seed) > 1 || !img.a(x, y)) continue; const k = R.indexOf(img.get(x, y)); if (k >= 0) img.px(x, y, idx(P, k)); }
   // the fold lines just inside each rounded end
-  for (const [x, yt, yb] of ys) { const dl = x - x0, dr = x1 - x; if (dl === 2 || dr === 2) for (let y = yt + 2; y <= yb - 2; y++) if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); if (dr === 3) for (let y = yt + 2; y <= yb - 3; y++) if (img.a(x, y)) img.px(x, y, up(img.get(x, y), 1)); }
+  for (const [x, yt, yb] of ys) { const dl = x - x0, dr = x1 - x; if (dl === 2 || (dr === 2 && !rag)) for (let y = yt + 2; y <= yb - 2; y++) if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); if (dr === 3 && !rag) for (let y = yt + 2; y <= yb - 3; y++) if (img.a(x, y)) img.px(x, y, up(img.get(x, y), 1)); }
   // the cords round it, knotted on the top front
   for (const c of cords) { const [, yt, yb] = ys[c - x0]; for (let y = yt - 1; y <= yb + 1; y++) img.px(c, y, RB[(y >> 1) % 2 ? 3 : 2]); img.px(c - 1, yt - 1, RB[2]); img.px(c + 1, yt - 1, RB[3]); img.px(c + 1, yt, RB[2]); img.px(c + 2, yt + 1, RB[2]); }
   return ys; }
@@ -27,7 +30,9 @@ const hideBundles = () => mk(60, 27, (img) => {
   for (const x of [8, 42]) { for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) img.px(x + i, 24 + j, WD[j === 0 ? 3 : i === 6 ? 2 : 1]); }
   // a long bundle of brown hides with cream patches below, a shorter one of black hides with white patches laid on it
   const CRm = [FC[1], FC[2], FC[3], FC[3], FC[3]], WH = [GB[1], GB[2], GB[2], GB[3], GB[3]];
-  pack(img, 2, 57, 11, 24, RG, 2, [18, 41], [[10, 18, 4, 3.5, CRm], [30, 15, 5, 3, CRm], [51, 20, 3.5, 3, CRm]], 1);
+  pack(img, 2, 57, 11, 24, RG, 2, [18, 41], [[10, 18, 4, 3.5, CRm], [30, 15, 5, 3, CRm], [50, 20, 3.5, 3, CRm]], 1, true);
+  // the ragged end shows the pale flesh side of the inner layers in two thin lines
+  for (const y of [16, 20]) for (let x = 53; x < 57; x++) if (img.a(x, y)) img.px(x, y, FC[2]);
   pack(img, 10, 47, 2, 13, EA, 2, [22, 36], [[15, 6, 3, 3, WH], [30, 9, 4.5, 3, WH], [43, 5, 2.5, 2.5, WH]], 2);
   // wet salt caught on the tops between the cords
   for (const [x, y, w] of [[26, 3, 4], [40, 4, 3], [12, 5, 2], [8, 13, 4], [47, 12, 5], [26, 14, 3]]) for (let i = 0; i < w; i++) if (img.a(x + i, y)) { img.px(x + i, y, LM[i === w - 1 ? 3 : 2]); if (i > 0 && i < w - 1 && img.a(x + i, y + 1)) img.px(x + i, y + 1, LM[1]); }
@@ -133,7 +138,7 @@ const pegBin = () => mk(40, 32, (img) => {
   return []; });
 
 export const ITEMS = [
-  item('sf_hide_bundles', 'Two bundles of salted hides on skids (24 high): each a soft folded packet with rounded fold ends, hair side out, bulging between the two cords that pinch it; a long brown one with cream patches, a shorter black one with white patches on it; wet salt on the tops', hideBundles),
+  item('sf_hide_bundles', 'Two bundles of salted hides on skids (24 high): each a soft folded packet, rounded folds at one end (the long one ragged at the other, the flesh side showing), hair side out, bulging between the two cords that pinch it; a long brown one with cream patches, a shorter black one with white patches on it; wet salt on the tops', hideBundles),
   item('sf_leather_rolls', 'Four rolls of curried leather stood on end together (21 to 30 tall): brown, black, oxblood and natural buff, the outer lap\'s edge wandering down each, the hide\'s ragged edge curling buff at the top, thongs tied round them', leatherRolls),
   item('sf_hide_horse', 'A hide horse: a long straight beam (top 31) on an A-pair of splayed legs at each end, braced, with a stretcher; a tanned russet hide thrown over its middle, the beam bare past it at both ends, its sides falling straight, an uneven hem with two short shank ends and the pale flesh side curling along it', hideHorse),
   item('sf_knife_rack', "The beamsman's knife rack: a boarded stand on T feet (46) with a keen bowed fleshing knife, a blunt unhairing knife and a straight scudding knife hung level on pegs, a whetstone in an oil trough on the shelf", knifeRack),

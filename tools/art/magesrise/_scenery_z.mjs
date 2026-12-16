@@ -144,26 +144,26 @@ const priedInlay = () => mk(48, 17, (img) => {
 });
 
 // ------------------------------------------------------------ sx_slipped_slates
-// a run of the tower's slate skin come down whole: a broken oak lath fallen aslant on a heap of slate bits, with three lozenge slates still
-// nailed to it by their top points, each hanging down the slope over the next (their lower points snapped off one), a bent nail by them
-const slippedSlates = () => mk(48, 18, (img) => {
-  const foot = 17;
-  rubble(img, 12, 46, foot, 4, I, 1, 21, { peak: 0.6, chips: 6 });
-  // the lath: from the ground at the west up over the heap, snapped at its east end
-  const L0 = [2, foot - 1], L1 = [38, foot - 13], ly = (x) => lerp(L0[1], L1[1], (x - L0[0]) / (L1[0] - L0[0]));
-  // the slates: lozenges hung by their top points from the lath, lying down its slope (their long axis along it), lit along their upper edges
-  const slate = (px, snap) => { const ax = 0.94, ay = 0.33, nx = -ay, ny = ax, Lg = 13, hw = 4.2, cx0 = px + ax * Lg / 2, cy0 = ly(px) + 2 + ay * Lg / 2;
-    for (let y = 0; y <= foot; y++) for (let x = 0; x < 48; x++) { const dx = x + 0.5 - cx0, dy = y + 0.5 - cy0, a = (dx * -ax + dy * -ay) / (Lg / 2), b = (dx * nx + dy * ny) / hw;
-      if (Math.abs(a) + Math.abs(b) > 1) continue; if (snap && a < -0.45 + 0.2 * Math.sin(b * 4)) continue; const e = Math.abs(a) + Math.abs(b) > 0.78;
-      img.px(x, y, I[e ? (b < 0 ? 4 : 1) : b < -0.1 ? 3 : 2]); } };
-  slate(4, false); slate(13, false); slate(22, true);
-  for (let x = L0[0]; x <= L1[0]; x++) { const y = Math.round(ly(x)); img.px(x, y, WD[x > 28 ? 4 : 3]); img.px(x, y + 1, WD[1]); }
-  for (const [x, y, c] of [[39, foot - 14, WD[4]], [39, foot - 13, WD[2]], [40, foot - 15, WD[3]]]) img.px(x, y, c);
-  // the nail heads at their top points
-  for (const px of [5, 14, 23]) { const x = px + 2, y = Math.round(ly(x)); img.px(x, y, I[5]); img.px(x + 1, y, I[4]); }
-  // a snapped slate point and a bent nail on the flags
-  for (const [x, y, c] of [[42, foot, I[2]], [43, foot, I[3]], [44, foot, I[3]], [43, foot - 1, I[4]], [44, foot - 1, I[3]]]) img.px(x, y, c);
-  for (const [x, y, c] of [[8, foot, I[4]], [9, foot, I[4]], [10, foot, I[3]], [10, foot - 1, I[3]]]) img.px(x, y, c);
+// slates slipped from the tower's skin and fallen in a heap: lozenge slates lying one over another (seen low, as squashed diamonds, their far
+// edges lit, a nail hole at each far point), one snapped, one stood on its point against the pile; the snapped lath they hung on, a bent nail
+const slippedSlates = () => mk(48, 16, (img) => {
+  const foot = 15;
+  rubble(img, 6, 44, foot, 3, I, 1, 21, { peak: 0.5, chips: 5 });
+  // a lozenge slate lying flat, seen low from the side: a squashed diamond hw wide and hh high about (cx, cy), its far upper edges lit, its
+  // near lower edges dark, a nail hole at its far point; snap cuts its west point off
+  const loz = (cx, cy, hw, hh, snap, hole) => { for (let y = Math.floor(cy - hh); y <= Math.ceil(cy + hh); y++) for (let x = Math.floor(cx - hw); x <= Math.ceil(cx + hw); x++) {
+      const u = (x + 0.5 - cx) / hw, v = (y + 0.5 - cy) / hh, m = Math.abs(u) + Math.abs(v); if (m > 1) continue; if (snap && u < -0.4 + 0.25 * Math.sin(v * 5)) continue;
+      img.px(x, y, I[v < 0 && m > 0.62 ? (u > 0 ? 5 : 4) : v > 0 && m > 0.7 ? 1 : u > 0.15 ? 3 : 2]); }
+    if (hole) { img.px(Math.round(cx + hw * 0.55) - 1, Math.round(cy), DP[1]); img.px(Math.round(cx + hw * 0.55), Math.round(cy), DP[1]); } };
+  // the pile: lozenges fallen one over another, the nearest last
+  loz(30.5, foot - 6, 7.5, 2.6, false, true); loz(19.5, foot - 5, 8, 2.8, false, true); loz(37.5, foot - 3, 7, 2.4, true, false); loz(11.5, foot - 2.5, 7.5, 2.4, false, true); loz(26.5, foot - 2, 8, 2.6, false, true);
+  // one more standing on its point against the pile
+  for (let y = foot - 13; y <= foot - 4; y++) for (let x = 36; x < 47; x++) { const sk = (foot - 4 - y) * -0.45, u = (x + 0.5 - 41.5 - sk) / 3.8, v = (y + 0.5 - (foot - 8.5)) / 5, m = Math.abs(u) + Math.abs(v); if (m > 1) continue;
+    img.px(x, y, I[m > 0.7 ? (u > 0 && v < 0.3 ? 5 : u < 0 ? 1 : 2) : u > 0 ? 3 : 2]); }
+  // the snapped lath they were hung on, and a bent nail
+  for (let x = 2; x <= 16; x++) { const y = Math.round(foot - 1 - (x - 2) * 0.42); img.px(x, y, WD[x > 12 ? 4 : 3]); img.px(x, y + 1, WD[1]); }
+  for (const [x, y, c] of [[17, foot - 7, WD[4]], [17, foot - 6, WD[2]], [16, foot - 8, WD[3]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[3, foot - 3, I[4]], [4, foot - 3, I[4]], [5, foot - 3, I[3]], [5, foot - 4, I[3]]]) img.px(x, y, c);
   return [];
 });
 
@@ -200,6 +200,6 @@ export const ITEMS = [
   front('sx_fallen_orb', 'A fallen orb-lamp: the frosted orb smashed to its lower half-shell, still in its iron equator band with brass plates, ragged teeth of glass over the band, the last links of its chain trailing, sherds', fallenOrb),
   front('sx_sunk_bollard', 'A squat octagonal ward-bollard with a ball finial, sunk and leaning in heaved rubble: a riveted iron collar, a sunk band with two glyphs cut in it, dead now', sunkBollard),
   front('sx_pried_inlay', 'The ward circle\'s inlay pried up: a broken flag lifted aslant, the bronze strip peeled out of its groove in a curl with its nails bent, the crowbar dropped across the grit', priedInlay),
-  front('sx_slipped_slates', 'A run of a tower\'s slate skin come down: a broken oak lath fallen aslant on slate bits with three lozenge slates still nailed to it by their points, one snapped, a bent nail', slippedSlates),
+  front('sx_slipped_slates', 'Slates slipped from a tower\'s skin: lozenge slates fallen one over another with their nail holes, one snapped, one stood on its point against the pile, the snapped lath they hung on', slippedSlates),
   front('sx_torn_colours', 'The guard\'s colours torn down: the royal-blue banner trodden into a heap with its pale border through the folds and a swallow-tail point thrown out, its staff snapped across it', tornColours),
 ];
