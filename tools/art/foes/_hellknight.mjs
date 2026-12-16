@@ -1,60 +1,60 @@
 // The Hell Knight (kind `hellknight`, atlas foe_demons) on the plate rig (tools/art/foes/_plate.mjs). What the keep let
 // in: black plate forged in the pit, and in it no man but a body of coals that shows through every joint and seam. A
-// flat-topped great helm with a sight like a furnace door and a ram's horn curled low at each side of it, great
-// pauldrons, and a greatsword of black iron whose edge is kept red-hot. Too heavy to stagger: a blow only makes the
+// flat-topped great helm with a sight like a furnace door and a ram's horn curled low at each side of it, domed
+// spaulders, and a greatsword of black iron whose edge is kept red-hot. The black reads by its edges (a cool lit edge on
+// every plane turned to the light, ink where one plate lies over another) and by the coals in the joints. Too heavy to stagger: a blow only makes the
 // coals flare. He heaves the sword up behind the helm, brings it over the top in a full arc and bites the floor with it
 // (where the runtime lets the fire run on along the stone: the wave is the family's own, tools/art/foes/demons.mjs).
 // Dying, the coals gutter and the plate falls in on itself as the fire goes out, into a heap of cooling ash and smoke.
 // Bones are the hero's grown by a twelfth. Clips are the old ones' to the tick, in the elements' own form (`meta`
 // beside the frames; src/foes/demons.js reads them).
-import { plateRig, f, add, sub, len, perp, unit, lerp, clamp, local, blend, litSide, bayer, L2, LE } from './_plate.mjs';
+import { plateRig, f, add, sub, len, perp, unit, lerp, clamp, local, blend, litSide, bayer, dot2, L2, LE } from './_plate.mjs';
 import { FOES_ELEMENTS, ARMS, PHOBOS } from '../palette.mjs';
 
-const HL = PHOBOS.black, HF = FOES_ELEMENTS.hellfire, HN = ARMS.horn, ASH = PHOBOS.ash, K = 1.08, WIDE = 1.34;
+const HL = [...PHOBOS.black, PHOBOS.plate[4]], HF = FOES_ELEMENTS.hellfire, HN = ARMS.horn, ASH = PHOBOS.ash, K = 1.08, WIDE = 1.34;
 
 // ---- the coals. A seam's tone by how deep in the fire it lies (lvl 0 its lip, 1 its middle, 2 its heart) and how the
 // fire burns (heat 0 as he stands; +1 and +2 the flare of a blow or a wind-up; -1, -2 guttering; -9 out). A seam never
 // passes HF[3]; only the sight reaches HF[4], and only in a flare, so he never outshines the hero
 const coal = (lvl, heat = 0, cap = 3) => { const i = lvl + heat; return i < 0 ? null : HF[Math.min(i, cap)]; };
 
-// ---- the furnace helm: 0-6 black iron, flat-topped, its face lit; three louvred slits across the face like a furnace
-// door, the coals behind them (u v V, hotter toward the front; the eyes' slit the longest), and the gap at the throat
-// (n); a ram's horn coiled low on each side (w x y z Z, black horn ridged with dull brown)
+// ---- the furnace helm: 0-6 black iron, flat-topped. Its crown's edge and the face catch the light (the cool glint
+// at the front corner), the side stands in its own shade; three louvred slits across the face like a furnace door, the
+// coals behind them (u v V, hotter toward the front; the eyes' slit the longest), and under it all the gap at the
+// gorget, ink with the coals showing at the throat (n)
 const BODY = [
-  '.......2344455....',
-  '.....12333444455..',
-  '....112233344455..',
-  '...1112233344455.',
-  '...11222333444556',
-  '...1122233uuvvVV.',
-  '...11222333444556',
-  '...112223333uvVV.',
-  '...11222333344455',
-  '...1122223333uvV.',
-  '...111222333344455',
-  '....11122233334445',
-  '.....1112223333n4.',
-  '......011122nnn..',
-  '........0011nn...'];
-// the ram's horn, pixelled from its spiral: a band rooted at the temple (up front) that goes back over the top, down the
-// back, forward under and curls up into its own middle, thinning as it goes; lit along its outer edge where that faces
-// the light, a dark groove along its inner one, ridged across
-function coil(W, H, cx, cy, o) {
-  const rows = Array.from({ length: H }, () => Array(W).fill('.'));
-  const P = (s) => { const th = ((o.t0 - s * o.turn) * Math.PI) / 180, r = o.r0 - s * (o.r0 - o.r1); return [cx + r * Math.cos(th), cy + r * Math.sin(th), th]; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let best = 1e9, bs = 0, bo = 0;
-    for (let s = 0; s <= 1; s += 0.004) { const [qx, qy, th] = P(s), dx = x + 0.5 - qx, dy = y + 0.5 - qy, d = Math.hypot(dx, dy); if (d < best) { best = d; bs = s; bo = dx * Math.cos(th) + dy * Math.sin(th); } }
-    const w = o.w0 - bs * (o.w0 - o.w1); if (best > w / 2) continue;
-    const th = P(bs)[2], lit = Math.cos(th) * L2[0] + Math.sin(th) * L2[1];
-    const arc = ((bs * o.turn * Math.PI) / 180) * ((o.r0 + o.r1) / 2), ridge = arc % o.rib < 0.9 && bs > 0.08 && bs < 0.85;
-    rows[y][x] = bs > 0.9 ? 'z' : bo > w / 2 - 1 ? (lit > 0.25 ? 'Z' : lit > -0.4 ? 'z' : 'x') : bo < -w / 2 + 1 ? 'w' : ridge ? 'x' : lit > 0.3 ? 'z' : 'y';
-  }
-  return rows;
-}
+  '......2345555556..',
+  '....12333333334566',
+  '...122333333333456',
+  '...122333333334456',
+  '...1223333333334456',
+  '...12233333uuuvvVV5',
+  '...1223333333334456',
+  '...122333333uuvvVV5',
+  '...1223333333334455',
+  '...1222333333uuvVV5',
+  '...122233333333445',
+  '...112223333333445',
+  '....11222223333445',
+  '.....1111223334444',
+  '......000000nNn00'];
+// the ram's horn, pixelled by hand: a ribbed spiral of a turn and a half (w its groove, x its ribs and the shade, y the
+// horn, z Z its outer curve where the light finds it), the tip curling out forward and down under the slits
+const HORN = [
+  '..xyzZz...',
+  '.xyxyxyzZ.',
+  'xxwwwwwxyZ',
+  'xxyxyzywyz',
+  'xwxwwwywyz',
+  'xwxwxzywxz',
+  'xxwyxyywyz',
+  '.xxwwwwyz.',
+  '..xxyxyyz.',
+  '......xyz.',
+  '.......xz.'];
 const FURNACE = (() => {
-  const G = BODY.map((r) => r.padEnd(18, '.').split(''));
-  coil(10, 10, 4.6, 5, { t0: -40, turn: 400, r0: 4.2, r1: 1, w0: 3.4, w1: 1.6, rib: 2.2 }).forEach((row, y) => row.forEach((c, x) => { if (c !== '.') G[y + 5][x] = c; }));
+  const G = BODY.map((r) => r.padEnd(19, '.').split(''));
+  HORN.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') G[y + 4][x + 0] = c; }));
   return { at: [10, 14], shear: 0.16, g: G.map((r) => r.join('').replace(/\.+$/, '')) };
 })();
 // the sight and the breaths at each heat; out, they are dark holes
@@ -62,7 +62,7 @@ const TONE = { p: HF[0], q: HF[1], r: HF[2], s: HF[3], t: HF[4], w: HN[0], x: HN
 const CH = ['p', 'q', 'r', 's', 't'];
 const heatRows = (rows, h) => {
   const at = (lvl, cap, dead) => { const i = lvl + h; return i < 0 ? dead : CH[Math.min(i, cap)]; };
-  const m = { u: at(1, 4, 'k'), v: at(2, 4, 'k'), V: at(3, 4, 'k'), m: at(0, 3, 'k'), n: at(0, 2, '1') };
+  const m = { u: at(1, 4, 'k'), v: at(2, 4, 'k'), V: at(3, 4, 'k'), n: at(2, 3, '1'), N: at(3, 3, '1') };
   return rows.map((row) => [...row].map((c) => m[c] ?? c).join(''));
 };
 // sabatons cut for his foot
@@ -96,36 +96,58 @@ function greatsword(L, h, u, p) {
   });
 }
 
-// ---- coals in a limb's own joints, on the limb's own layer: the dark of a lame line across a bone (a0..a1 along
-// p0 -> p1) takes the fire's tones, the middle of it hotter than where it runs out to the limb's edges; and the crook
-// of the joint, the dark along its inside within r of it. The outline's own dark stays, and a coal with no other
-// beside it is left dark (no lone pixels): each limb gathers its coals in `acc` and lays them with settle()
-const darkOf = (far) => (far ? [HL[0]] : [HL[0], HL[1]]);
+// ---- the coals in a joint: where two plates part, a few pixels of the fire (its heart orange, going red and then
+// crimson to its edge; a flare swells it, a guttering dims it), laid only inside the limb (never on its outline) and never one alone
 const inner = (L, x, y) => L.a(x - 1, y) && L.a(x + 1, y) && L.a(x, y - 1) && L.a(x, y + 1);
-function seamBand(acc, L, p0, p1, a0, a1, heat, far, lv = 1) {
+function ember(L, q, heat, far, r = 1.15) {
   if (heat <= -9) return;
-  const u = unit(p0, p1), n = perp(u), dark = darkOf(far), c = add(p0, u, (a0 + a1) / 2);
-  local(L, c, u, n, 8, (a, b, x, y) => {
-    const aa = a + (a0 + a1) / 2; if (aa < a0 || aa > a1 || !dark.includes(L.get(x, y)) || !inner(L, x, y)) return 0;
-    const c2 = coal(Math.abs(b) > 2.2 ? lv - 1 : lv, heat - (far ? 1 : 0)); if (c2) acc.set(x + ',' + y, c2); return 0;
+  const rr = r + Math.max(0, heat) * 0.35, got = [];
+  for (let y = Math.floor(q[1] - rr); y <= Math.ceil(q[1] + rr); y++) for (let x = Math.floor(q[0] - rr); x <= Math.ceil(q[0] + rr); x++) {
+    const d = Math.hypot(x + 0.5 - q[0], y + 0.5 - q[1]); if (d > rr || !inner(L, x, y)) continue;
+    const c = coal(d < rr * 0.5 ? 3 : d < rr * 0.85 ? 2 : 1, Math.min(0, heat) - (far ? 2 : 0)); if (c) got.push([x, y, c]);
+  }
+  if (got.length > 1) for (const [x, y, c] of got) L.px(x, y, c);
+}
+// the inside of a joint: the crook of a bent limb, or behind its middle when it stands straight
+const crookOf = (a, m, b, d, back) => { const v = add(sub(a, m), sub(b, m)), l = len(v); return l < 1.2 ? add(m, back, d) : add(m, [v[0] / l, v[1] / l], d); };
+
+// ---- his spaulders: a domed cop and one lame under it, carried half by the arm and half by the chest. The cop's
+// rim catches the light where it turns to the upper front (the cool glint at its crown), the rest of it stands in its
+// own shade; the lame tucks under it in a dark line and shows its edge only at the front, where the light finds it
+function spaulder(L, T, a, g, far, pz = 1) {
+  const z = WIDE * 0.92 * pz * (far ? 0.88 : 1), sh = T(a.sh), ua = unit(a.sh, a.el), ax = unit([0, 0], add(ua, [-g.u2[0] * 0.9, -g.u2[1] * 0.9])), n0 = perp(ax), n = dot2(n0, L2) >= 0 ? n0 : [-n0[0], -n0[1]];
+  const c = add(sh, ax, -0.4 * z), S = (i) => HL[clamp(i - (far ? 1 : 0), 0, far ? 4 : 6)];
+  local(L, c, ax, n, 8 * z + 2, (A0, B0, X, Y) => {
+    const aa = A0 / z, b = B0 / z, e = (aa / 3.8) ** 2 + (b / 4.5) ** 2;
+    const cop = e <= 1 && aa < 0.9, lame = aa >= 0.9 && aa < 3.4 && Math.abs(b) < 4.3 - (aa - 0.9) * 0.3;
+    if (!cop && !lame) return 0;
+    if (cop) {
+      const dx = X + 0.5 - c[0], dy = Y + 0.5 - c[1], dl = Math.hypot(dx, dy) || 1, up = (dx * L2[0] + dy * L2[1]) / dl;
+      if (aa > 0.9 - 1 / z) return S(far ? 0 : 1);                                                   // its lower lip
+      if (e > 0.6 && up > 0.3) return S(up > 0.72 && e > 0.78 ? 6 : 5);                               // the lit rim
+      return S(up > 0.3 ? 4 : up > -0.45 ? 3 : 2);
+    }
+    const s = b / 4.3;
+    if (aa > 3.4 - 0.9 / z) return S(far ? 0 : 1);                                                  // its lower lip
+    if (aa < 0.9 + 0.9 / z) return S(s > 0.4 ? 5 : s > 0 ? 4 : 2);                                  // its edge, lit at the front
+    return S(s > 0.45 ? 4 : s > -0.45 ? 3 : 2);
   });
 }
-function crook(acc, L, q, r, heat, far) {
-  if (heat <= -9) return;
-  const dark = darkOf(far);
-  for (let y = Math.floor(q[1] - r); y <= Math.ceil(q[1] + r); y++) for (let x = Math.floor(q[0] - r); x <= Math.ceil(q[0] + r); x++) {
-    const d = Math.hypot(x + 0.5 - q[0], y + 0.5 - q[1]); if (d > r || !dark.includes(L.get(x, y)) || !inner(L, x, y)) continue;
-    const c2 = coal(d < r * 0.5 ? 1 : 0, heat - (far ? 1 : 0)); if (c2) acc.set(x + ',' + y, c2);
+// his arm: the rig's, under his own spaulder, the coals in the crook of the elbow
+function arm(L, T, a, g, far, o) {
+  R.limbs.arm(L, T, a, g, far, o);
+  const sh = T(a.sh), el = T(a.el), hd = T(a.hand), out = unit([0, 0], sub(unit(sh, el), unit(el, hd)));
+  ember(L, crookOf(sh, el, hd, 1.4, len(out) > 0.1 ? out : perp(unit(sh, el))), o.p.heat ?? 0, far, 1.05);
+  spaulder(L, T, a, g, far, far ? 1 : o.p.pz ?? 1);
+}
+// an ink seam all round the near arm where it lies over him (the rig's own runs only behind and under it)
+function seam(L, ctx) {
+  const { F, T, g, p } = ctx, M = F.layer(); arm(M, T, g.armN, g, false, { hand: p.hn, p });
+  for (let y = 1; y < F.h - 1; y++) for (let x = 1; x < F.w - 1; x++) {
+    if (M.a(x, y) || !F.img.a(x, y)) continue;
+    if (M.a(x - 1, y) || M.a(x, y + 1)) L.px(x, y, HL[0]);
   }
 }
-function settle(L, acc) {
-  for (const [key, c] of acc) {
-    const [x, y] = key.split(',').map(Number); let nb = 0;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && acc.has(x + dx + ',' + (y + dy))) nb++;
-    if (nb) L.px(x, y, c);
-  }
-}
-const inside = (a, m, b, d) => { const v = add(sub(a, m), sub(b, m)), l = len(v); return l < 0.3 ? m : add(m, [v[0] / l, v[1] / l], d); };
 
 // ---- the heap he falls into: a low mound of ash `wf` forward and `wb` back of c and `hh` high, lumpy along its top
 // (in runs, never a lone pixel), lit from the upper front; a few coals still dying in it
@@ -146,25 +168,24 @@ function heap(L, T, o) {
   // the last coals: two-pixel embers in the ash, dimming as it cools
   for (const [dx, dy] of o.embers || []) { const c2 = coal(0, o.heat ?? -1, 2); if (!c2) continue; const x = Math.round(cx + dx), y = fy - dy; if (Math.round(top(x)) > dy && Math.round(top(x + 1)) > dy) { L.px(x, y, c2); L.px(x + 1, y, c2); } }
 }
-// ---- smoke: a column of soft puffs swelling as they climb and drift back, lit on the side the light falls on and
-// dark on the other; it thins only at the top. Drawn after the outline
+// ---- smoke: a thin wisp off the coals, wavering as it climbs and drifting back, widening and thinning as it goes,
+// all of it dither (thickest at its root and down its middle), darker than the stone behind; drawn after the outline,
+// never over him
 function smoke(L, q, t, o = {}, under) {
-  const h = lerp(o.h0 ?? 8, o.h1 ?? 20, clamp(t)), seen = new Set(), sw = o.drift ?? -3;
-  for (let i = 0; i * 2.2 < h; i++) {
-    const k = (i * 2.2) / h, cx = q[0] + k * sw + Math.sin(i * 1.3 + t * 3 + (o.seed || 0)) * 0.9 * k, cy = q[1] - 1 - i * 2.2, r = (o.r ?? 1.4) + k * 2;
-    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > r || seen.has(x + ',' + y) || L.a(x, y) || (under && under.a(x, y))) continue;
-      if (k > 0.65 && bayer(x, y) < (k - 0.65) * 2.6) continue;
-      seen.add(x + ',' + y);
-      const lt = (dx * L2[0] + dy * L2[1]) / r;
-      L.px(x, y, lt > 0.5 ? ASH[4] : lt > -0.3 ? ASH[3] : ASH[2]);
+  const h = Math.round(lerp(o.h0 ?? 10, o.h1 ?? 22, clamp(t))), sd = o.seed || 0, w0 = o.r ?? 1.2;
+  for (let j = 0; j < h; j++) {
+    const k = j / h, w = 0.7 + w0 * k * 2.4, cx = q[0] + k * (o.drift ?? -3) + Math.sin(j * 0.42 + sd * 1.9 + t * 3.5) * (0.35 + k * 1.5), y = Math.round(q[1]) - 1 - j;
+    for (let x = Math.floor(cx - w - 1); x <= Math.ceil(cx + w + 1); x++) {
+      const dx = (x + 0.5 - cx) / w; if (Math.abs(dx) > 1 || L.a(x, y) || (under && under.a(x, y))) continue;
+      const dens = (1 - k * 0.82) * (1 - dx * dx * 0.75) * 0.82 * (o.fade ?? 1);
+      if (dens < 0.26 || bayer(x, y) >= dens) continue;
+      L.px(x, y, ASH[k < 0.3 && dx > -0.3 ? 3 : k < 0.7 ? 2 : 1]);
     }
   }
 }
-
-// ---- the blow's smear: the sector the blade swept about his fists, from where it was to where it is, in the blade's
-// own black iron and all of it dither: broken over the first third out from the fists, densest (never solid) where
-// the blade went, its rim the path of the red-hot edge: iron with a sparse run of fire over its last half
+// ---- the blow's smear: the sector the blade swept about his fists, from where it was to where it is, in the fire of
+// its edge and all of it dither: broken over the first third out from the fists, thickening toward the point's path
+// and toward the blade, gone to nothing at its tail; its rim the path of the red-hot edge, orange where it is newest
 const fanOf = (c, ta, tb, sweep) => {
   const r1 = len(sub(tb, c)), s0 = Math.atan2(ta[1] - c[1], ta[0] - c[0]); let a1 = Math.atan2(tb[1] - c[1], tb[0] - c[0]);
   while (a1 < s0) a1 += Math.PI * 2;
@@ -174,48 +195,47 @@ function drawFan(L, fn, T, under, floorY) {
   const c = T(fn.c), R1 = fn.r1;
   for (let y = Math.floor(c[1] - R1); y <= Math.ceil(c[1] + R1); y++) for (let x = Math.floor(c[0] - R1); x <= Math.ceil(c[0] + R1); x++) {
     if (y >= floorY || under.a(x, y)) continue;
-    const dx = x + 0.5 - c[0], dy = y + 0.5 - c[1], r = Math.hypot(dx, dy); if (r > R1 || r < 3) continue;
+    const dx = x + 0.5 - c[0], dy = y + 0.5 - c[1], r = Math.hypot(dx, dy), k = r / R1; if (r > R1 || k < 0.12) continue;
     let an = Math.atan2(dy, dx); while (an < fn.a0) an += Math.PI * 2; while (an > fn.a0 + Math.PI * 2) an -= Math.PI * 2;
     const t = (an - fn.a0) / (fn.a1 - fn.a0); if (t < 0 || t > 1) continue;
-    const k = r / R1, rim = R1 - r < 1.5 && t > 0.3;
-    const d = rim ? 0.6 + t * 0.35 : k < 0.34 ? 0.16 * (k / 0.34) * t : k < 0.6 ? (0.1 + 0.26 * k) * t ** 1.2 : (0.26 + 0.44 * k) * t ** 1.1;
-    const bv = bayer(x, y); if (bv >= d) continue;
-    L.px(x, y, rim ? (t > 0.55 && bv < 0.34 ? HF[t > 0.85 ? 3 : 2] : HL[5]) : d > 0.4 ? HL[5] : HL[4]);
+    const tt = t ** 1.5, rim = R1 - r < 1.3;
+    const kr = k < 0.34 ? 0.3 * ((k - 0.12) / 0.22) ** 1.5 : 0.3 + 0.7 * ((k - 0.34) / 0.66) ** 1.2;
+    const d = rim ? Math.min(0.94, tt * 1.3 + 0.04) : kr * tt * 0.88;
+    if (bayer(x, y) >= d) continue;
+    L.px(x, y, rim ? HF[t > 0.7 ? 3 : t > 0.38 ? 2 : 1] : HF[d > 0.5 ? 2 : d > 0.22 ? 1 : 0]);
   }
 }
 
+
 const R = plateRig({
-  M: HL, k: K, wide: WIDE, rim: 5, armW: 0.92, pauldron: 1.24, farPauldron: 0.9, neck: 0.3,
-  helm: { ...FURNACE, pal: { ...TONE, u: HF[1], v: HF[2], V: HF[3], m: HF[0], n: HF[0] } }, sab: SAB,
+  M: HL, k: K, wide: WIDE, rim: 5, armW: 0.92, pauldron: 0, neck: 1.3,
+  helm: { ...FURNACE, pal: { ...TONE, u: HF[1], v: HF[2], V: HF[3], n: HF[2], N: HF[3] } }, sab: SAB,
   stand: { hip: [0, 33], lean: 4, curl: 1, anT: [10, 35], w: 45, both: -4.5, hf: 'fist', fn: [7, 0, 0], ff: [-7, 0, 0] },
   wlen: WLEN,
   weapon: greatsword,
-  // his limbs are the rig's, with the coals showing at the knee and the elbow
+  // his limbs are the rig's, the coals showing behind the knee and in the crook of the elbow
   leg: (L, T, g, lg, far, p) => {
-    R.limbs.leg(L, T, g, lg, far, p); const h = p.heat ?? 0, hp = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), l = len(sub(kn, hp));
-    const acc = new Map(); seamBand(acc, L, hp, kn, l - 2.4, l - 1.4, h, far); seamBand(acc, L, kn, an, -0.3, 1.2, h, far); crook(acc, L, inside(hp, kn, an, 2), 2.4, h, far); settle(L, acc);
+    R.limbs.leg(L, T, g, lg, far, p); const hp = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fw = unit([0, 0], [g.f1[0], g.f1[1]]);
+    ember(L, crookOf(hp, kn, an, 1.6, [-fw[0], -fw[1]]), p.heat ?? 0, far, 1.2);
   },
-  arm: (L, T, a, g, far, o) => {
-    R.limbs.arm(L, T, a, g, far, o); const h = o.p.heat ?? 0, sh = T(a.sh), el = T(a.el);
-    const acc = new Map(); seamBand(acc, L, sh, el, 3.4 * K - 0.5, 3.4 * K + 0.5, h, far, 0); crook(acc, L, inside(sh, el, T(a.hand), 1.6), 2.2, h, far); settle(L, acc);
-  },
-  // the faulds: two lames and no belt, the coals in the gap under each; the waist, where the breastplate stands off
-  // the plackart; the throat, between the breastplate and the gorget
+  arm,
+  // dark gaps, each with the fire showing at its front: between the two lames of the faulds (no belt), at the waist
+  // where the breastplate stands off the plackart, and at the throat between the breastplate and the gorget; the lit
+  // runs only at the front, where the light finds them
   torso: ({ u, v, df, db, p }) => {
-    const S = HL, h = p.heat ?? 0;
+    const S = HL, h = p.heat ?? 0, gap = (hot) => (df >= 1 && df < (hot ? 4 : 3) ? coal(df < 2.2 ? (hot ? 3 : 2) : hot ? 2 : 1, h) ?? S[0] : S[0]);
     if (u < 5.2) {
       if (u < 0.95) return S[db < 1 ? 0 : df < 1.5 ? 2 : 1];
-      const fl = ((5.2 - u) / 2.6) % 1;
-      if (fl < 0.34) return db < 1 ? S[0] : coal(df < 1.4 || db < 2.2 ? 0 : 1, h) ?? S[db < 1 ? 0 : 1];
-      if (fl > 0.7 && df < 5) return S[df < 1 ? 2 : 3]; return S[db < 1 ? 1 : 2];
+      if (u > 2.1 && u < 3) return gap(false);
+      if (u > 4.3 || (u > 1.2 && u < 2.1)) return S[df < 1 ? 5 : df < 3 ? 4 : db < 1.5 ? 1 : 2]; return S[db < 1 ? 1 : df < 1 ? 4 : 2];
     }
     const pk = 7.2 + Math.max(0, v) * 0.32;
-    if (u >= pk - 0.9 && u < pk) return S[df < 2.5 ? 4 : 3];
-    if (u >= pk && u < pk + 0.8) return db < 1 ? S[0] : coal(df < 1.4 || db < 2.2 ? 0 : 1, h) ?? S[1];
-    if (u > 15.9 && u < 16.7) return db < 1 ? S[0] : coal(df < 1.4 ? 0 : 1, h) ?? S[1];
+    if (u >= pk - 0.9 && u < pk) return S[df < 2 ? 5 : df < 4 ? 4 : db < 1.5 ? 2 : 3];
+    if (u >= pk && u < pk + 0.8) return gap(true);
+    if (u > 15.9 && u < 16.9) return gap(true);
     return undefined;
   },
-  front: (L, { T, p }) => { if (p.ash) heap(L, T, p.ash); },
+  front: (L, ctx) => { seam(L, ctx); if (ctx.p.ash) heap(L, ctx.T, ctx.p.ash); },
   glow: (L, { F, T, p, g }) => {
     if (p.fan) drawFan(L, p.fan, T, F.img, F.oy);
     for (const s of p.smokes || []) smoke(L, T(s.at === 'neck' ? add(g.neck, g.u2, 1) : s.at), s.t, s, F.img);
@@ -256,7 +276,7 @@ function anims() {
   const attack = { loop: false, meta: { hit: [5, 6], box: [4, -64, 46, 64] }, frames: [
     f(8, a0), f(10, a1), f(8, a2), f(4, a3),
     f(3, { ...a4, fan: fan(a3, a4, 1.6) }),
-    f(3, { ...a5, fan: fan(a4, a5, 1.4) }),
+    f(3, { ...a5, fan: fan(a4, a5, 2.2) }),
     f(16, a6), f(10, a7), f(8, a8),
   ] };
   // hurt: he does not give ground; the blow rings on the plate and the coals flare in every seam, the helm rocked
@@ -275,9 +295,9 @@ function anims() {
   const d2 = P({ ...flat(17), hip: [0, 21], lean: 6, curl: 12, an: [10, 6], af: [-2, 8], ht: 12, hy: -3, fn: [5, -12, 0], ff: [-5, -12, 0], heat: -2,
     ash: { x: 0, h: 6, wf: 11, wb: 10, embers: [[2, 2]], heat: 0 }, smokes: [{ at: 'neck', t: 0.35, seed: 0 }] });
   const d3 = P({ ...flat(17), hip: [0, 10], lean: 26, curl: 16, an: [20, 10], af: [10, 10], pz: 0.8, fn: [5, -20, 0], ff: [-5, -20, 0], heat: -3,
-    helmOff: { x: 25, h: 13, k: 'airh-9' }, ash: { x: 0, h: 9, wf: 14, wb: 13, embers: [[3, 3], [-5, 2]], heat: -1 }, smokes: [{ at: 'neck', t: 0.6, seed: 1, r: 1.8 }] });
+    helmOff: { x: 29, h: 4, k: 'airh-9' }, ash: { x: 0, h: 9, wf: 14, wb: 13, embers: [[3, 3], [-5, 2]], heat: -1 }, smokes: [{ at: 'neck', t: 0.6, seed: 1, r: 1.8 }] });
   const heapP = P({ ...flat(17), hip: [-4, 1], lean: 44, curl: 18, an: [62, 24], af: [40, 20], pz: 0.9, fn: [8, -20, 0], ff: [0, -20, 0], heat: -9,
-    helmOff: { x: 19, h: 0, k: 'resth-9' }, ash: { x: 0, h: 11, wf: 15, wb: 15, embers: [[4, 4], [-6, 2], [9, 1]], heat: -1 } });
+    helmOff: { x: 28, h: 0, k: 'resth-9' }, ash: { x: 0, h: 11, wf: 15, wb: 15, embers: [[4, 4], [-6, 2], [9, 1]], heat: -1 } });
   const death = { loop: false, frames: [
     f(5, d0), f(8, d1), f(8, d2), f(5, d3),
     f(36, { ...heapP, smokes: [{ at: [-2, -10], t: 0.8, seed: 1, r: 1.8 }, { at: [6, -7], t: 0.45, seed: 2, h1: 14 }] }),
@@ -285,5 +305,8 @@ function anims() {
   ] };
   return withHeat({ idle, move, attack, hurt, death });
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => ({ ...R.kindOf(anims), extra: (atlas, meta) => { meta.kinds.hellknight._polish = polish; } });
 export const rig = R;
+// how the finishing pass (tools/art/foes/_polish.mjs) takes him: not lifted a step, which would pull his body up into
+// his lit edges and his seams out of the ink (his kind's `extra` sets it on his meta)
+export const polish = { lift: 0 };

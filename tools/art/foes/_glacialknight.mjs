@@ -360,5 +360,7 @@ function anims() {
   ] };
   return { idle, move, attack, charge, brace, hurt, death };
 }
-export const kind = () => ({ ...R.kindOf(anims), draw: (p, o) => RIGS[p.rig || 'ice'].figure(p, o) });
+// his plate is painted a step short of white so the whitest ice is left to his rime and his lance's glint: the
+// finishing pass (tools/art/foes/_polish.mjs) must not spread his lightest tone back up a step
+export const kind = () => ({ ...R.kindOf(anims), draw: (p, o) => RIGS[p.rig || 'ice'].figure(p, o), extra: (atlas, meta) => { meta.kinds.glacialknight._polish = { lift: 0, spread: false }; } });
 export const rig = R;
