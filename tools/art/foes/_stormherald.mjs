@@ -30,17 +30,17 @@ const HEAD = { at: [4, 12], shear: 0.12, g: [
   '..233445555..',
   '.2334455565..',
   '.233445kkk5..',
-  '2334455kbcc..',
-  '2334455kaecb.',
-  '233445kabccb.',
-  '233445kabcb..',
-  '123345kabbd..',
-  '12234ksabb...',
-  '.12234kssb...',
+  '2334455kddc..',
+  '2334455kWebc.',
+  '233445kacccL.',
+  '233445kabuv..',
+  '123345kuvcd..',
+  '12234ksuuv...',
+  '.12234kssu...',
   '.1223344k....',
   '..1122334....',
   '...111222....'] };
-const HPAL = { a: SK[1], b: SK[2], c: SK[3], d: SK[0], e: VOID, s: WO[2], k: VOID, h: WO[3], H: WO[4] };
+const HPAL = { a: SK[1], b: SK[2], c: SK[3], d: SK[0], e: VOID, W: HERO.shirt[3], L: SK[4], u: HERO.stubble[0], v: HERO.stubble[2], s: WO[2], k: VOID, h: WO[3], H: WO[4] };
 // shouting the storm on: the mouth open
 const SHOUT = (r, i) => (i === 9 ? '123345kabkd..' : i === 10 ? '12234ksabd...' : r);
 const headOf = (mods) => ({ ...HEAD, g: HEAD.g.map((r, i) => mods.reduce((s, m) => m(s, i), r)) });

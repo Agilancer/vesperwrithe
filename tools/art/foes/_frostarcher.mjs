@@ -34,14 +34,14 @@ const HEAD = { at: [5, 11], shear: 0.2, g: [
   '...bbcccd..',
   '..abbcccdd.',
   '.aabbccdFFF',
-  'aabbccdFpqs',
-  'aabbccoFqkq',
+  'aabbccdFzzs',
+  'aabbccoFWks',
   'aabbcofgGGu',
   '.aabbofgGGG',
   '..aabbogGg.',
   '...aoffFF..',
   '....offf...'] };
-const HEADPAL = { a: CL[0], b: CL[1], c: CL[2], d: CL[3], o: FU[2], f: FU[3], F: FU[4], p: SK[1], q: SK[2], s: SK[3], k: VOID, g: SC[0], G: SC[1], u: SC[2] };
+const HEADPAL = { a: CL[0], b: CL[1], c: CL[2], d: CL[3], o: FU[2], f: FU[3], F: FU[4], p: SK[1], q: SK[2], s: SK[3], k: VOID, z: HERO.hair[0], W: HERO.shirt[3], g: SC[0], G: SC[1], u: SC[2] };
 // face down on the floor, seen from the side: the hood a low dome lit along its top, the fur pressed into the floor
 // where his face is, a corner of the scarf
 const DOWN = { at: [0, 7], g: [

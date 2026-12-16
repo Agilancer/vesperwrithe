@@ -32,16 +32,16 @@ const HEAD = { at: [5, 12], shear: 0.2, g: [
   '..ohHHHjjjjJ.',
   '.ohHHHHjjjjJJ',
   'ohHHHHHjjjJJJ',
-  'ohHHHHoozbbcJ',
-  'ohHHHHoaeebc.',
-  'ohHHHHoabbccc',
-  'ohHHHHoaabcc.',
-  'ohHHHHoaadmc.',
-  '.hHHHHoaddd..',
+  'ohHHHHoozzzcJ',
+  'ohHHHHoaWecC.',
+  'ohHHHHoabcCCc',
+  'ohHHHHozabca.',
+  'ohHHHHozdbmc.',
+  '.hHHHHozddD..',
   '.ohHHHhoddD..',
   '..ohHHhodD...',
   '...ohhhoo....'] };
-const HPAL = { o: KL[0], h: KL[1], H: KL[2], j: KL[3], J: KL[4], z: SK[0], a: SK[1], b: SK[2], c: SK[3], C: SK[4], e: VOID, d: BD[2], D: BD[4], m: SK[0] };
+const HPAL = { o: KL[0], h: KL[1], H: KL[2], j: KL[3], J: KL[4], z: SK[0], a: SK[1], b: SK[2], c: SK[3], C: SK[4], e: VOID, W: CN[4], d: BD[2], D: BD[4], m: SK[0] };
 
 // ---- hands, pale and thin, pixelled at eight angles as the rig's gauntlets are: the knuckles catching the light
 const HANDS = {

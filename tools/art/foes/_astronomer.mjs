@@ -22,36 +22,34 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const col = (Rm, i, far) => Rm[clamp(i - (far ? 1 : 0), 0, Rm.length - 1)];
 const lit = (n) => (dot2(n, L2) >= 0 ? n : neg(n));
 
-// ---- the head, facing forward (right): the bald crown lit along its front, the white fringe round the back of the
-// skull from ear to nape (cool grey in its shade, its edge ragged, two wisps standing back off it), a brass band round
-// the head, the loupe screwed into the eye (a short brass barrel, its glass catching the light), a
-// beak of a nose, the brow a white thatch, the beard long, in strands, forked and frosted at its ends.
+// Swept white locks flare behind the brass band. A heavy brow over the loupe,
+// a sunken cheek, a hooked nose and two uneven, frost-tipped beard points.
 // a b c skin (shadow to lit), d its darkest; h H the hair's grey shade, w W T its white; X frost; o g G y brass; L the loupe's glass; k the dark
 const HEAD = { at: [6, 12], mt: [6, 0], shear: 0.16, g: [
-  '......aabbb.....',
-  '....aaabbbbcc...',
-  '...aaabbbbbccc..',
-  '...oggggggGGGGy.',
-  '...aaabbbbbcccc.',
-  '.w.wTabbbbbcccc.',
-  '..wWwHbbbwWWWg..',
-  'w.HwHbabbkoGGy..',
-  '.hwWHadbbkogLL..',
-  '..hHwHabbbbccc..',
-  '...hHwabbbbcccb.',
-  '....hHbbbwWcba..',
-  '.....hwwWWWWW...',
-  '.....hHwWwWWw...',
-  '.....hHwWwWWww..',
-  '......hHwWwWw...',
-  '......hHwWwWw...',
-  '.......hHwWw....',
-  '.......hHwWw....',
-  '........hwXw....',
+  '..T..W..abbb....',
+  '...TWWwabccc....',
+  '..WTWwHabbbcc...',
+  '..woggggggGGGGy.',
+  '...HwwHdabccbc..',
+  '.WTwHhacwTWWcc..',
+  '.HwHhccahHWTTg..',
+  '..HWwbcadkoGGy..',
+  '.WwHhaabhkogLL..',
+  'wH.hHhabadabc...',
+  '..wHhHhbcaccbcb.',
+  '.H..hwHWwWTabc..',
+  '...HhHWTWwHWWTw.',
+  '....wHwwhahmdW..',
+  '.....hWHwHwwWH..',
+  '....HwHhWwHWW...',
+  '......hHWwH.W...',
+  '......wHwWw.W...',
+  '.....H.hWw.X....',
+  '.......HwW.X....',
   '........hX.X....'] };
 const HPAL = { d: SK[0], a: SK[1], b: SK[2], c: SK[3], h: WO[2], H: WO[3], w: SN[3], W: SN[4], T: SN[5], X: GL[5], o: GO[1], g: GO[2], G: GO[3], y: GO[4], l: GL[2], L: GL[4], k: VOID, m: SK[0] };
 // muttering: the mouth open in the beard; shouting at the sky: wide
-const MOUTH = { '': (r) => r, o: (r, i) => (i === 13 ? '.....hHwWwkWw...' : r), O: (r, i) => (i === 13 ? '.....hHwWkkkw...' : i === 14 ? '.....hHwWkkWww..' : r) };
+const MOUTH = { '': (r) => r, o: (r, i) => (i === 13 ? '....wHwwhkkkdW..' : r), O: (r, i) => (i === 13 ? '....wHwwkkkkwW..' : i === 14 ? '.....hWHwkkkWH..' : r) };
 const headOf = (m) => ({ ...HEAD, g: HEAD.g.map((r, i) => MOUTH[m](r, i)) });
 
 // ---- an old man's hands, pixelled as grids at eight angles (as the rig's gauntlets are): long bony fingers, the
@@ -195,19 +193,19 @@ for (const m of ['', 'o', 'O']) {
 // the skull and the white fringe under it go into shadow against the flags
 R.HELMS.lie = { at: [12, 9], g: [
   '.....................',
-  '...ycc....c..........',
-  '..cGccgyLccc..w......',
-  '.ccGccWGLccbWwwww....',
-  '.cbGbbWGgbbbWWWWWwwwX',
-  'bbbGbbWoobbWWkWwwWWX.',
-  'abbgbbwkkbbwWwwWWwwwX',
-  'abbgbbbbbbbbWWWwwHHhh',
-  'aabgbbbbbbbawwwHHhh..',
-  'daagbbbadaaawHHhh....',
-  '.dagaaHbaHHHhhh......',
-  '.ddgdhHHwHHh.........',
-  '..dodHwHHh...........',
-  '......hHh............'] };
+  '...y......b..........',
+  '..cGcbgyLccab.W......',
+  '..bGbcTGLabcWTWwX....',
+  '..aGbcWGgdbWwHWw.....',
+  '..bGawHooacWhkkWw....',
+  '..agbWwkkabWHwHwwH...',
+  'W.aGaahadbwWwHWwWwwX.',
+  '.WHghccabhwHwHhhHww..',
+  'WWwgHbcahHWHh..w..X..',
+  '.hHgwHhHWwhHh........',
+  'wWwghHwHhh..h........',
+  '..Hohwhh.H...........',
+  '...h..h..............'] };
 const hk = (m, tilt) => (m || '') + tilt;
 
 // ---- the staff: ash, shod in brass at its foot, a brass collar under the sphere; the armillary sphere on it: a
