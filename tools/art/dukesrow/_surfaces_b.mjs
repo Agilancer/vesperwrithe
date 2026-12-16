@@ -120,23 +120,26 @@ function railingScreen() {
 // shade; the bevels meet in mitres); faces plain but for the stone's own bedding (a long faint vein or two) and the weather: grime
 // washed down from the bed joints in tapering runs, a chipped arris, a little moss in a channel
 function bossage() {
-  const S = 128, im = mkI(S, LM, 2), ch = 32, bv = 4, bs = 3;
+  // the stone in the night: a warm buff (fleshC) face at step 1, the upper and east bevels a step or two up, the lower and west bevels down
+  // into the joint's shadow (lampstone dark); kept under the hero's value
+  const S = 128, B = FC, im = mkI(S, B, 1), ch = 32, bv = 4, bs = 3, mott = fbm(S, 141, 3, 3, 0.5);
   for (let r = 0; r < S / ch; r++) { const ws = fit(S, (k, q) => [64, 56, 72, 48, 80][Math.floor(q * 5)], r * 7 + 5); let x = [0, 37, 14, 51][r];
-    ws.forEach((w, k) => { const tint = h3(r, k, 9) < 0.3 ? -0.35 : h3(r, k, 9) > 0.75 ? 0.3 : 0;
+    ws.forEach((w, k) => { const grey = h3(r, k, 9) < 0.3;                                         // a greyer bed of the stone: a cooler face
       for (let j = 0; j < ch; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = r * ch + j, dt = j, db = ch - 1 - j, dl = i * (bv / bs), dr = (w - 1 - i) * (bv / bs), m = Math.min(dt, db, dl, dr);
-        let t = 2 + tint;
-        if (m < bv) { if (m === dt) t = [3.7, 3.4, 3.1, 2.8][j]; else if (m === db) t = [0, 0.6, 1, 1.3][db]; else if (m === dl) t = [0.4, 0.9, 1.3][i] ?? 1.3; else t = [3.3, 3, 2.7][w - 1 - i] ?? 2.7; }
-        T(im, X, Y, LM, t); }
+        let R = B, t = 1;
+        if (m < bv) { if (m === dt) t = [3, 2, 2, 2][j]; else if (m === db) { R = LS; t = [0, 1, 1, 2][db]; } else if (m === dl) { R = LS; t = [1, 2, 2][i] ?? 2; } else t = [2, 2, 1][w - 1 - i] ?? 1; }
+        else if (grey && mott(X, Y) > -0.45) { R = LM; t = 0; }
+        T(im, X, Y, R, t); }
       // the bedding: a long faint vein across part of the face
       if (h3(r, k, 16) < 0.55) { const vy = r * ch + 9 + Math.floor(h3(r, k, 17) * 14), v0 = x + 6 + Math.floor(h3(r, k, 18) * 10), v1 = x + w - 6 - Math.floor(h3(r, k, 19) * 14);
-        for (let X = v0; X < v1; X++) { const yy = vy + (((X - v0) / 13) | 0) % 2 * (h3(r, k, 20) < 0.5 ? 1 : 0); if (h3(X, r * 5 + k, 21) < 0.03 && X > v0 + 6) { X += 3; continue; } T(im, X, yy, LM, 1.4 + tint); } }
+        for (let X = v0; X < v1; X++) { const yy = vy + (((X - v0) / 13) | 0) % 2 * (h3(r, k, 20) < 0.5 ? 1 : 0); if (h3(X, r * 5 + k, 21) < 0.03 && X > v0 + 6) { X += 3; continue; } T(im, X, yy, LS, 2); } }
       // a chipped arris: a bite out of the upper bevel, shaded
-      if (h3(r, k, 10) < 0.35) { const cx = x + w - 10 - Math.floor(h3(r, k, 11) * 14); glyph(im, cx, r * ch, 'abbbba|.bccb.|..cc..', { a: LM[2], b: LM[1], c: LM[0] }); }
+      if (h3(r, k, 10) < 0.35) { const cx = x + w - 10 - Math.floor(h3(r, k, 11) * 14); glyph(im, cx, r * ch, 'abbbba|.bccb.|..cc..', { a: B[1], b: LS[2], c: LS[1] }); }
       // grime washed out of the bed joint above, in tapering runs down the face
       if (h3(r, k, 12) < 0.6) { const sx = x + 6 + Math.floor(h3(r, k, 13) * (w - 16)), sw = 2 + Math.floor(h3(r, k, 14) * 2), L = 8 + Math.floor(h3(r, k, 15) * 10);
-        for (let i = 0; i < sw; i++) { const LL = L - Math.abs(i - (sw - 1) / 2) * 6; for (let j = bv; j < bv + LL; j++) T(im, sx + i, r * ch + j, LM, 1); } }
-      // lichen: a few pale crusts on the faces
-      if (h3(r, k, 22) < 0.3) { const lx = x + 8 + Math.floor(h3(r, k, 23) * (w - 20)), ly = r * ch + 12 + Math.floor(h3(r, k, 24) * 10); glyph(im, lx, ly, '.aab.|aabbb|.bb..', { a: CR[3], b: CR[2] }); }
+        for (let i = 0; i < sw; i++) { const LL = L - Math.abs(i - (sw - 1) / 2) * 6; for (let j = bv; j < bv + LL; j++) T(im, sx + i, r * ch + j, LS, 2); } }
+      // lichen: a few dull crusts on the faces, lit on top
+      if (h3(r, k, 22) < 0.3) { const lx = x + 8 + Math.floor(h3(r, k, 23) * (w - 20)), ly = r * ch + 12 + Math.floor(h3(r, k, 24) * 10); glyph(im, lx, ly, '.aab.|aabbb|.bb..', { a: GM[1], b: GM[0] }); }
       x += w; }); }
   for (const [x, y, w] of [[22, 31, 4], [90, 95, 5]]) moss(im, x, y, w, x * 3 + y);
   return roll(im, 20, 14);

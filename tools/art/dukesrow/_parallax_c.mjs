@@ -64,10 +64,17 @@ const grotto = strip(224, { nStars: 18, starY: 40, seed: 35 }, [
     for (let i = 0; i < 4; i++) { const cx = 64 + i * 128, r = 22, nt = top + 22, nb = g - tr - 2, inN = (x, y) => y >= nt && y < nb && x >= cx - r && x < cx + r && (y >= nt + r || Math.hypot(x + 0.5 - cx, y + 0.5 - (nt + r)) <= r);
       K.tufa(B, cx - r, nt, cx + r, nb, inN, sd + i, { b: 0.9 }); for (let y = nt; y < nb; y++) for (let x = cx - r; x < cx + r; x++) if (inN(x, y) && (x < cx - r + 4 || (y < nt + r && Math.hypot(x + 0.5 - cx, y + 0.5 - (nt + r)) > r - 4))) B.px(x, y, K.lit(B.get(x, y), -1));
       for (let k = 0; k <= 12; k++) { const a = Math.PI + k * Math.PI / 12; for (let rr = r; rr < r + 9; rr++) for (let s2 = -0.12; s2 < 0.13; s2 += 0.02) { const x = Math.round(cx + Math.cos(a + s2) * rr), y = Math.round(nt + r + Math.sin(a + s2) * rr); if (y > nt + r) continue; B.px(x, y, Math.abs(s2) > 0.1 ? at(DR, 1.2) : at(DR, 2.6 + (rr === r + 8 ? 0.8 : rr === r ? -0.8 : 0) + (Math.cos(a) > 0.3 ? 0.4 : 0))); } }
-      K.lionMask(B, cx, nt + 26, 8, {}); const my = nt + 31; for (let y = my; y < g - tr + 3; y++) { const c = (y - my) % 6 < 4 ? Mi[2] : Mi[1]; B.px(cx, y, c); if (y > g - tr - 4) B.px(cx - 1, y, Mi[1]); } }
+      // two masks by turns, the lion and the river god, in a dulled gilt (gold 1..3); each spouts into its own scallop basin on a baluster stem, which spills
+      // into the trough
+      const god = i & 1, [, my] = god ? K.godMask(B, cx, nt + 23, 9, { b: 1.7 }) : K.lionMask(B, cx, nt + 26, 8, { b: 1.7 });
+      B.map(cx - 14, nt + 10, cx + 14, nt + 46, (c) => (c === Gd[0] ? Gd[1] : c === Gd[4] || c === Gd[5] ? Gd[3] : c));
+      const by = g - tr - 30; for (let y = by + 8; y < g - tr - 1; y++) { const q = (y - by - 8) / (g - tr - 9 - by), hw = 3 + (q < 0.15 ? 1 : q > 0.8 ? 2 : Math.sin(q * Math.PI) * 1.5); for (let x = Math.round(cx - hw); x < cx + hw; x++) B.px(x, y, at(DR, 2.5 + (x > cx + hw * 0.3 ? 0.8 : x < cx - hw * 0.5 ? -0.8 : 0))); }
+      K.basin(B, cx, by, god ? 30 : 26, 9, { b: 2.6 });
+      K.stream(B, cx, my, by + 1, god ? 3 : 2, { seed: sd + i * 7, splash: false });
+      for (const [sx, w] of god ? [[1, 2], [-1, 1]] : [[1, 2]]) { const lx = cx + sx * ((god ? 15 : 13) - 1); K.stream(B, lx, by + 4, g - tr - 1, w, { seed: sd + i * 11 + sx, spread: sx * 3 }); } }
     // the trough: its front a long stone slab with a lit lip; water a pixel under the lip, one cool sheen row, ripples where each thread falls
     for (let y = g - tr; y < g; y++) for (let x = 0; x < W; x++) { const j = y - (g - tr); B.px(x, y, at(DR, 2.5 + (j === 0 ? 1.4 : j === 1 ? 0.6 : j === tr - 1 ? -1 : 0) + ((x % 128) === 0 && j > 2 ? -1 : 0))); }
-    for (let x = 0; x < W; x++) { B.px(x, g - tr - 1, at(Wt, 2 + ((x % 128 > 58 && x % 128 < 70) ? 1 : 0))); B.px(x, g - tr - 2, DR[3]); }
+    for (let x = 0; x < W; x++) { B.px(x, g - tr - 1, at(Wt, 2 + (Math.abs((x % 128) - 64) > 12 && Math.abs((x % 128) - 64) < 20 ? 1 : 0))); B.px(x, g - tr - 2, DR[3]); }
     for (let x = 0; x < W; x += 3) if (hash(x >> 1, 1, sd) < 0.4) { const l = 2 + Math.floor(hash(x, 2, sd) * 6); for (let j = 0; j < l; j++) B.px(x, g - tr + 2 + j, j < 2 ? Gr[1] : K.Lf[2]); }
     // the cornice with frost-work icicles hanging from it (stone drips in clumps), the terrace coping and balustrade
     K.band(B, -4, W + 4, top - 10, 'cornice', { ov: 3, seed: sd }); for (let x = 0; x < W; x++) { const n = pn(x, 8, sd + 3), l = n > 0.55 ? Math.round((n - 0.55) * 22) : 0; for (let j = 0; j < l; j++) B.px(x, top + 1 + j, at(DR, 2.4 + (j === l - 1 ? -0.8 : 0) + (x % 3 === 2 ? 0.6 : 0))); }

@@ -6,6 +6,7 @@
 // where knees and hands wore), never single-pixel noise. Bone and tufa are held DOWN (Straker: mean 57, p90 97; a body here keeps its
 // mean <= 80 and p90 <= 130): the ivory step only on lit crowns. Master ramps only (ENV, ZOMBIE, HERO).
 import { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp } from '../deco/_brush.mjs';
+import { vnoise } from '../px.mjs';
 export { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp };
 
 export const DP = E.deep, ST = E.stone, I = E.iron, WD = E.wood, BK = E.bark, BZ = E.bronze, VG = E.verdigris, LS = E.lampstone, LM = E.limeH,
@@ -40,19 +41,22 @@ export const run = (img, x, y, n, c, vert = false) => { for (let k = 0; k < n; k
 export const grid = (img, x, y, rows, pal) => rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = pal[r[i]]; if (c !== undefined) img.px(x + i, y + j, c); } });
 
 // ---------------------------------------------------------------- tufa
-// a block of pick-tooled tufa: soft eased arrises (top corners cut, the top a soft +1 and the next row +1 over the lit two thirds),
-// diagonal pick strokes in bands (3 px runs falling to the left, the pick swung from the upper right, each with a lit far wall), and a
-// few 2 x 1 pores. o.R / o.b the ramp and body; o.band the stroke band pitch; o.pick false for a smoothed face
+// a block of pick-tooled tufa: soft eased arrises (top corners cut, the top a soft +1 and the next row +1 over the lit two thirds), the
+// porous rock mottled in big soft patches (6..10 px, a step up or down), the pick's gouges in bands (each gouge a dark groove 4..5 long
+// with its lit far wall beside it, all of a band falling the same way, the next band the other way: the fossor swung from both sides),
+// and a few pores (a 2 px pit with a lit lip). o.R / o.b the ramp and body; o.band the band pitch; o.pick false for a smoothed face
 export function tufa(img, x, y, w, h, o = {}) { const R = o.R || TU, b = o.b ?? 2, seed = o.seed ?? 1, ease = o.round !== false;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     if (ease && j === 0 && (i === 0 || i === w - 1) && w > 3) continue;
-    let t = b; if (j === 0) t += o.hi ?? 1; else if (j === 1 && h > 4 && i > w * 0.3) t += 1;
-    if (i === w - 1 && j > 0) t += 1; else if (i === 0 && j > 0) t -= 1; if (j === h - 1 && h > 2) t -= 1;
+    const m = vnoise((x + i) / 7 + seed * 3.1, (y + j) / 4.5, seed + 9);
+    let t = b + (m > 0.72 ? 1 : m < 0.26 ? -1 : 0) * (o.mottle === false ? 0 : 1); if (j === 0) t = b + (o.hi ?? 1); else if (j === 1 && h > 4 && i > w * 0.3) t = Math.max(t, b + 1);
+    if (i === w - 1 && j > 0) t += 1; else if (i === 0 && j > 0) t -= 1; if (j === h - 1 && h > 2) t = Math.min(t, b) - 1;
     img.px(x + i, y + j, idx(R, t)); }
-  if (o.pick !== false && h > 5 && w > 6) for (let j = 2; j < h - 3; j += o.band ?? 4) { let i = 2 + Math.floor(H(j, seed, 3) * 4);
-    while (i < w - 4) { if (H(i, j, seed + 1) > 0.3) for (let k = 0; k < 3; k++) { const X = x + i + 2 - k, Y = y + j + k; img.px(X, Y, idx(R, b - 1)); if (k < 2) img.px(X + 1, Y, idx(R, b + (j + k === 1 ? 1 : 0))); }
-      i += 5 + Math.floor(H(i, j, seed + 2) * 4); } }
-  if (o.pores !== false) for (let k = 0; k < Math.floor(w * h / 70); k++) { const px = x + 2 + Math.floor(H(k, 1, seed + 5) * (w - 5)), py = y + 2 + Math.floor(H(k, 2, seed + 5) * (h - 4)); if (img.a(px, py) && img.a(px + 1, py)) { img.px(px, py, idx(R, b - 2)); img.px(px + 1, py, idx(R, b - 1)); } }
+  const band = o.band ?? 6;
+  if (o.pick !== false && h > 6 && w > 6) for (let j0 = 2, k = 0; j0 < h - 3; j0 += band, k++) { const dir = (k + seed) % 2 ? 1 : -1; let i = 1 + Math.floor(H(j0, seed, 3) * 3);
+    while (i < w - 3) { const len = 3 + Math.floor(H(i, j0, seed + 2) * 3); if (H(i, j0, seed + 1) > 0.22) for (let s = 0; s < len; s++) { const X = x + i + (dir > 0 ? s : len - 1 - s) * 1, Y = y + j0 + s; if (Y >= y + h - 1 || X >= x + w - 1 || X <= x) continue; if (!img.a(X, Y)) continue; img.px(X, Y, idx(R, b - 1)); if (img.a(X + 1, Y) && X + 1 < x + w - 1) img.px(X + 1, Y, idx(R, b + (s === 0 ? 1 : 0))); }
+      i += 3 + Math.floor(H(i, j0, seed + 4) * 3); } }
+  if (o.pores !== false) for (let k = 0; k < Math.floor(w * h / 160); k++) { const px = x + 2 + Math.floor(H(k, 1, seed + 5) * (w - 5)), py = y + 2 + Math.floor(H(k, 2, seed + 5) * (h - 5)); if (img.a(px, py) && img.a(px + 1, py)) { img.px(px, py, idx(R, b - 2)); img.px(px + 1, py, idx(R, b - 1)); img.px(px + 1, py + 1, idx(R, b + 1)); } }
   return img; }
 
 // a heap of lumps (Voronoi cells cs across) on a foot yb: prof(u) -> 0..1 height; R / b its ramp and tone
@@ -132,11 +136,16 @@ export function pole(img, x0, y0, x1, y1, R, b, w = 2) { const n = Math.ceil(Mat
 export function cord(img, x0, y0, x1, y1, R, b = 2, sag = 0) { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5)); for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(lerp(x0, x1, t)), y = Math.round(lerp(y0, y1, t) + Math.sin(t * Math.PI) * sag); img.px(x, y, idx(R, b + ((Math.floor(i / 3)) % 2))); } return img; }
 // a lashing: three turns of cord round a joint at (x, y), w wide, lit on the right
 export function lash(img, x, y, w, R = RB, b = 2) { for (let k = 0; k < 3; k++) for (let i = 0; i < w; i++) img.px(x + i, y + k, idx(R, b + (i >= w - 2 ? 1 : 0) - (k === 2 ? 1 : 0))); }
-// withy weave: upright stakes every `sp` px, weavers in 2-row courses passing over and under them (a 3 x 2 cluster lit where it
-// passes over, a dark tuck where it goes under), banded round across the width. R / b the withy
-export function withy(img, x, y, w, h, R, b, o = {}) { const sp = o.sp ?? 4, prof = o.prof || (() => 0);
-  for (let j = 0; j < h; j++) { const inset = Math.round(prof(j / Math.max(1, h - 1))), x0 = x + inset, ww = w - inset * 2; for (let i = 0; i < ww; i++) { const u = (i + 0.5) / ww, course = j >> 1, seg = Math.floor((i + (course % 2) * (sp >> 1)) / sp), over = (seg + course) % 2 === 0, p = (i + (course % 2) * (sp >> 1)) % sp;
-      let t = b + Math.round(cylTone(u) * 0.7) + (over ? 0 : -1); if (p === 0) t -= 1; if (j % 2 === 0 && over) t += 1; if (j === 0 && o.rim !== false) t = b + 1 + (u > 0.6 ? 1 : 0); img.px(x0 + i, y + j, idx(R, t)); } }
+// withy weave: courses 2 rows tall of short rounded beads (each where a weaver passes over a stake: a dark tuck, a lit back, a shaded
+// belly), the beads of the next course offset half a pitch; banded round across the width. R / b the withy; o.prof(v) -> inset in px
+// down the height (a tapering basket); o.rim false for no lit rim rod
+const WEAVE = ['dllb', 'dbss'], WT_ = { d: -2, s: -1, b: 0, l: 1 };
+export function withy(img, x, y, w, h, R, b, o = {}) { const prof = o.prof || (() => 0), rim = o.rim !== false ? 2 : 0;
+  for (let j = 0; j < h; j++) { const inset = Math.round(prof(j / Math.max(1, h - 1))), x0 = x + inset, ww = w - inset * 2, c = (j - rim) >> 1, r = (j - rim) & 1;
+    for (let i = 0; i < ww; i++) { const u = (i + 0.5) / ww, p = ((i + (c % 2) * 2) % 4 + 4) % 4;
+      let t = b + Math.round(cylTone(u) * 0.7) + WT_[WEAVE[r][p]];
+      if (j < rim) t = b + (j === 0 ? 1 : 0) + (u > 0.6 ? 1 : u < 0.2 ? -1 : 0); if (j === h - 1) t = b - 2;
+      img.px(x0 + i, y + j, idx(R, t)); } }
   return img; }
 
 // ---------------------------------------------------------------- stone and water

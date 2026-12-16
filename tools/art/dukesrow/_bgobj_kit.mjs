@@ -300,7 +300,23 @@ export function espalier(T, cx, yb, h, w, o = {}) { const sd = o.seed ?? 3, tier
 export function limeStem(T, cx, yb, top, o = {}) { const w = o.w ?? 5; for (let y = top; y < yb; y++) { const flare = y > yb - 5 ? (yb - y < 2 ? 2 : 1) : 0; for (let x = Math.round(cx - w / 2) - flare; x < Math.round(cx + w / 2) + flare; x++) { const u = (x + 0.5 - cx) / (w / 2 + flare); T.px(x, y, at(Bk, 2.4 + (u > 0.35 ? 1.2 : u < -0.4 ? -0.8 : 0.2) + (((y + (x * 3)) % 13) < 2 && u > -0.3 && u < 0.3 ? -0.8 : 0))); } }
   for (const s of [-1, 1]) for (let i = 0; i < (o.reach ?? 20); i++) { const yy = top + (i > 8 ? 0 : Math.round(3 - i * 0.35)); T.px(cx + s * (w / 2 + i), yy, Bk[2 + (i & 1)]); T.px(cx + s * (w / 2 + i), yy + 1, Bk[1]); } }
 export function limeBox(T, x0, x1, ytop, ch, o = {}) { const M = new Mask(T.w, T.h, T.wrap), sd = o.seed ?? 9; for (let x = x0; x < x1; x++) { const lip = Math.round(pn(x, 8, sd) * 2), top = ytop + (hash(x >> 3, 1, sd) > 0.9 ? 1 : 0); M.rect(x, top, x + 1, ytop + ch - lip, 1); }
+  if (o.clusters) return leafClusters(T, M, x0 - 1, ytop - 3, x1 + 1, ytop + ch + 2, { R: o.R ?? BOX, b: o.b ?? 1.8, seed: sd, cell: o.cell, tiers: o.tiers });
   clipped(T, M, x0 - 1, ytop - 4, x1 + 1, ytop + ch + 2, { R: o.R ?? BOX, b: o.b ?? 1.8, seed: sd, rough: o.rough ?? 0.06 }); }
+// LEAF CLUSTERS over a mask (a pleached lime's box seen near): a dark ground of leaf-shade with the trained branches showing in it every o.tiers px, then clumps of
+// leaves 4..5 px wide and 3..4 tall laid on a jittered grid from the bottom up, each lit on its upper right and casting a 1 px shadow under-left onto the clumps
+// below; the top row lifts a step (the moon on the crown), the bottom row sinks one; clumps on the edge break the outline by a pixel or two
+export function leafClusters(T, M, x0, y0, x1, y1, o = {}) { const R = o.R ?? BOX, b = o.b ?? 1.8, sd = o.seed ?? 9, cw = o.cell?.[0] ?? 5, chh = o.cell?.[1] ?? 4, tiers = o.tiers ?? 14;
+  let mt = 1e9, mb = -1; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (M.get(x, y)) { mt = Math.min(mt, y); mb = Math.max(mb, y); }
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!M.get(x, y)) continue; const fromB = mb - y; T.px(x, y, fromB > 2 && fromB % tiers === 0 ? Bk[2] : fromB > 2 && fromB % tiers === tiers - 1 ? Bk[1] : at(R, b - 1.2)); }
+  const C = []; for (let gy = Math.floor(y0 / chh) - 1; gy <= Math.ceil(y1 / chh); gy++) for (let gx = Math.floor(x0 / cw) - 1; gx <= Math.ceil(x1 / cw); gx++) { const off = (gy & 1) * Math.floor(cw / 2), x = gx * cw + off + Math.floor(hash(gx, gy, sd) * (cw - 1)), y = gy * chh + Math.floor(hash(gx, gy, sd + 1) * (chh - 1));
+    if (!M.get(x, y) || hash(gx, gy, sd + 2) < 0.08) continue; C.push([x, y, 2 + (hash(gx, gy, sd + 3) > 0.5 ? 0.5 : 0), 1.5 + (hash(gx, gy, sd + 4) > 0.6 ? 0.5 : 0)]); }
+  C.sort((p, q) => q[1] - p[1]);
+  const inE = (x, y, c, dx = 0, dy = 0) => { const u = (x + 0.5 - c[0] - 0.5 - dx) / c[2], v = (y + 0.5 - c[1] - 0.5 - dy) / c[3]; return u * u + v * v <= 1; };
+  const near = (x, y) => M.get(x, y) || M.get(x - 1, y) || M.get(x + 1, y) || M.get(x, y + 1) || (M.get(x, y + 2) && y >= mt - 1);
+  for (const c of C) { const X0 = Math.floor(c[0] - c[2] - 2), X1 = Math.ceil(c[0] + c[2] + 2), Y0 = Math.floor(c[1] - c[3] - 2), Y1 = Math.ceil(c[1] + c[3] + 2), row = (c[1] - mt) / Math.max(1, mb - mt);
+    const base = b + (c[1] - mt < chh ? 0.9 : row > 0.82 ? -0.7 : 0) + (pn2(c[0], c[1], 32, 16, sd + 7) > 0.62 ? 0.4 : 0);
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!near(x, y)) continue; if (!inE(x, y, c) && inE(x, y, c, -1, 1) && M.get(x, y)) T.px(x, y, at(R, b - 1.4)); }
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!near(x, y) || !inE(x, y, c)) continue; const u = (x + 0.5 - c[0] - 0.5) / c[2], v = (y + 0.5 - c[1] - 0.5) / c[3]; T.px(x, y, at(R, base + (u - v > 0.7 ? 1 : u - v < -0.6 ? -0.7 : 0.1))); } } }
 // a free lime or chestnut crown (unclipped, for far rows): a cloud of rounded lobes over a short trunk, lit upper right; returns the mask
 export function crown(T, cx, yb, h, w, o = {}) { const M = new Mask(T.w, T.h, T.wrap), sd = o.seed ?? 4, top = yb - h, tr = Math.round(h * 0.3);
   const ln = (o.lean ?? 1) * WIND * w * 0.16; for (let i = 0; i < 9; i++) { const a = hash(i, 1, sd), b2 = hash(i, 2, sd), rx = w * (0.18 + 0.12 * hash(i, 3, sd)), cy = top + rx + b2 * (h - tr - 2 * rx); M.ell(cx + (a - 0.5) * w * 0.7 + ln * (1 - (cy - top) / (h - tr)), cy, rx, rx * 0.9, 1); }
@@ -441,6 +457,23 @@ export function lionMask(T, cx, cy, s = 10, o = {}) { const R = o.R ?? Gd, b = o
   const ey = Math.round(cy - s * 0.22); for (const ex of [Math.round(cx - s * 0.26) - 1, Math.round(cx + s * 0.26)]) { T.rect(ex, ey, 2, 2, at(R, b - 1.4)); T.px(ex, ey - 1, at(R, b + 0.8)); T.px(ex + 1, ey - 1, at(R, b + 0.8)); }
   T.hline(Math.round(cx - s * 0.4), Math.round(cx + s * 0.4), ey - 2, at(R, b + 1)); T.rect(Math.round(cx - s * 0.12), Math.round(cy + s * 0.05), Math.max(2, Math.round(s * 0.26)), 2, at(R, b - 0.6));
   const my = Math.round(cy + s * 0.38), mw = Math.max(2, Math.round(s * 0.3)); T.rect(Math.round(cx - mw / 2), my, mw, 3, Dp[0]); T.hline(Math.round(cx - mw / 2) - 1, Math.round(cx + mw / 2), my - 1, at(R, b + 0.6)); T.rect(cx - 1, my + 1, 2, 2, Ir[2]);
+  return [cx, my + 3]; }
+// a RIVER-GOD mask (the lion's partner on a grotto wall): an oval face under a wreath of swept-back locks, a heavy brow, a long beard of three wavy locks and a
+// drooping moustache round the open mouth the water comes from; returns [x, y] under the mouth
+export function godMask(T, cx, cy, s = 10, o = {}) { const R = o.R ?? Gd, b = o.b ?? 1.6, M = new Mask(T.w, T.h, T.wrap);
+  for (let k = 0; k < 9; k++) { const a = Math.PI * (1.05 + k * 0.11), rr = s * 0.78; M.ell(cx + Math.cos(a) * rr, cy - s * 0.1 + Math.sin(a) * rr * 0.9, s * 0.26, s * 0.34, 1); }
+  for (const sx of [-1, 1]) M.ell(cx + sx * s * 0.62, cy + s * 0.25, s * 0.22, s * 0.5, 1);
+  for (const [dx, l] of [[-0.3, 1.25], [0, 1.55], [0.3, 1.25]]) M.ell(cx + dx * s, cy + s * 0.55 + l * s * 0.4, s * 0.2, l * s * 0.48, 1);
+  M.ell(cx, cy, s * 0.5, s * 0.6, 2); M.ell(cx, cy + s * 0.48, s * 0.42, s * 0.16, 1);
+  const x0 = Math.floor(cx - s * 1.2), x1 = Math.ceil(cx + s * 1.2), y0 = Math.floor(cy - s * 1.4), y1 = Math.ceil(cy + s * 1.9);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = M.get(x, y); if (!v) continue; const u = (x + 0.5 - cx) / s, w = (y + 0.5 - cy) / s;
+    let t = b + (u > 0.25 ? 0.7 : u < -0.3 ? -0.6 : 0.1);
+    if (v === 1) { const groove = (Math.floor((x - cx + Math.sin(y * 0.55) * 1.6 + 60) / 3) % 2 === 0) && w > 0.5; if (groove) t -= 0.6; if (!M.get(x + 1, y - 1)) t += 0.6; if (!M.get(x - 1, y + 1)) t -= 0.6; }
+    T.px(x, y, at(R, t)); }
+  const ey = Math.round(cy - s * 0.15); T.hline(Math.round(cx - s * 0.42), Math.round(cx + s * 0.42), ey - 2, at(R, b + 1)); T.hline(Math.round(cx - s * 0.42), Math.round(cx + s * 0.42), ey - 1, at(R, b - 0.8));
+  for (const ex of [Math.round(cx - s * 0.24) - 1, Math.round(cx + s * 0.24)]) T.rect(ex, ey, 2, 2, at(R, b - 1.4));
+  T.rect(cx, ey + 1, 2, Math.max(3, Math.round(s * 0.3)), at(R, b + 0.8)); T.px(cx - 1, ey + Math.round(s * 0.3), at(R, b - 0.8));
+  const my = Math.round(cy + s * 0.36); T.rect(cx - 1, my, 3, 3, Dp[0]); T.hline(cx - 2, cx + 2, my - 1, at(R, b + 0.8)); T.rect(cx, my + 1, 1, 2, Ir[2]);
   return [cx, my + 3]; }
 // a dome (lead, or stone) seen square: a half ellipse banded across its width (lit right of centre), ribs that crowd to both edges, a moonlit crown
 export function dome(T, cx, yb, r, h, o = {}) { const R = o.R ?? Ir, b = o.b ?? 2.2, ribs = o.ribs ?? 8, RR = o.ribR ?? Gd;
