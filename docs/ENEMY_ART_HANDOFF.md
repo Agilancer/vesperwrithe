@@ -766,7 +766,19 @@ What the reviews taught, beyond set 9:
 - A bow draw has a half draw before the hold, or the tell has nothing to build from; the next arrow comes from the
   quiver, not out of the air.
 
-Reviews: two rounds. ROUND_RESULTS
+Reviews: two rounds and a third set of fixes. Round 1 the art critic approved all three with should-fixes (the V
+under the Spearman's arm, a flat grey coif, the Archer's draw with no half draw); the animation critic asked for a
+revision of the Shield-bearer (his shove box was 4 px of air, his dropped sword sank into the floor). Round 2 the art
+critic approved all three with one must-fix on the Archer (the hood's opening read as an empty face) that was fixed
+without a third look; the animation critic approved the Archer and the Shield-bearer with should-fixes (the kneeling
+toes, the hip at 35) and asked once more for the Spearman's pelvis to stay over the body box on the lunge. Those three
+fixes were made and checked by measurement, not by a third review.
+
+Known open items: on the Spearman's lunge the pelvis is inside the body box, but his chest still leans past it; the
+Archer's dead head reads as a hooded head only by its seam and one jaw pixel, and his death spreads from about x -45
+to x 84; the Shield-bearer's shield is drawn in front of his legs when he lies dead, and the gentler walk bob that
+came with his hip fix was not reviewed. Live review was each spawned next to the hero in the Barbican on desktop and
+phone size; the roster reports soldiery 13 moved, 3 shoot, 0 bad.
 
 ```sh
 node tools/check_enemy_art.mjs de2d9f7b redspear wallarcher redshield
