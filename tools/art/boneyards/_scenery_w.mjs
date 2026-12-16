@@ -42,13 +42,13 @@
 //  sc_ember_pot     The Ashwarden's fire-pot  28x70     a cauldron-bellied iron pot on a bail from an S-hook and chain, its pierced domed lid glowing with
 //                                                         embers kept for the pyres (flames), ash on its belly, a thread of smoke
 // front (sx_, at 'floor', layer 'front', drawn over him: at most 40 tall)
-//  sx_toppled_board Toppled grave board       56x22     a turf tussock and a weathered oak bed-head board fallen from its snapped post, grass through it
+//  sx_toppled_board Toppled grave board       56x26     a weathered oak bed-head board still nailed to one post, its other end fallen into a turf tussock
 //  sx_clods         Grave clods               46x14     spade-cut clods of grave clay, one turf-topped with roots out of its cut face, a flint nodule
 //  sx_broken_urn    Broken ash urn            40x18     a glazed ash urn on its side, a shard out of it, its lid rolled off, bone-pale ash spilled with charcoal
-//  sx_spade_cut     Spade in the turf cut     44x40     a grave spade driven slantwise into the cut edge of the turf, a lifted turf rolled beside it
-//  sx_half_skull    Half-buried skull         24x12     one old skull sunk to the eye in clay, dull, a root through the orbit, moss on the crown (the only one)
+//  sx_spade_cut     Spade in the turf cut     44x38     a D-grip grave spade driven slantwise in at the foot of a cut turf bank, lifted turves stacked by it
+//  sx_turned_bones  Turned-up bones           40x14     a heap of turned grave clay with a dull old thigh bone and a rib lying on it (the only bones in the set)
 //  sx_flint_rubble  Fallen flint and lime     46x14     knapped flints with black glassy faces, a white-rinded nodule, lumps of lime mortar, a broken quoin
-//  sx_rail_fallen   Fallen grave rail         58x16     a run of cast-iron grave rail snapped from its kerb stone and fallen aslant into the grass, ball finials
+//  sx_rail_fallen   Fallen grave rail         58x24     a run of cast-iron grave rail snapped from its kerb stone and fallen aslant into the grass, ball finials
 import { mk, item, lift, over, Shape, render, block, bar, bolt, rustRun, rustSpot, ring, hook, nail, path, rope, twine, pole, board, freestone, flint, letters,
   yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
 const LE = HP.leather;

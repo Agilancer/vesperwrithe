@@ -34,7 +34,7 @@ const stringCourse = (img) => {
   for (let x = 0; x < 72; x++) for (const [y, t] of prof) img.px(x, y, LM[cl(t + (y === 0 && x % 24 > 6 ? 1 : 0) + (y === 3 && x % 24 > 16 ? 1 : 0), 0, 4)]);
   for (const x of [0, 24, 48]) { vl(img, x, 1, 8, LM[0]); }
   for (const fx of [11, 59]) { for (const [i, j, t] of [[0, -2, 3], [1, -2, 4], [-2, 0, 2], [-1, 0, 3], [2, 0, 4], [3, 0, 3], [0, 2, 1], [1, 2, 2], [0, 0, 0], [1, 0, 1], [0, -1, 2], [1, -1, 3], [0, 1, 1], [1, 1, 1]]) img.px(fx + i, 5 + j, LM[t]); }
-  for (const [x, l] of [[30, 2], [53, 3]]) for (let j = 0; j < l; j++) img.px(x, 10 + j, LM[1]); };
+  };
 
 // ---- the end of a wall's coping against a gate pier: the wall's flint courses and its coping run into the pier's side; the pier's quoined
 // head, a projecting cap stone and a ball finial on a turned neck

@@ -64,7 +64,7 @@ function runs(x0, len, sd, wmin, wmax, gap, per) { const out = []; let x = x0, g
 // o.dk shifts the flint darker (smoke, distance); o.mort the mortar tone on limeH; o.period: close every course exactly on that width (a wall round the whole wrap)
 export function flint(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 7, sd = o.seed ?? 1, ref = o.ref ?? y1, gal = !!o.gal, mt = o.mort ?? 1, gap = gal ? 2 : 1;
   T.clip((x, y) => x >= (T.wrap ? -1e9 : x0) && y >= y0 && y < y1 && (T.wrap || x < x1) && (!o.mask || o.mask(x, y)), () => {
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(Lm, mt - (hash(x >> 3, y >> 2, sd + 3) > 0.84 || (o.damp !== false && y > ref - (o.damp ?? 12) + (hash(x >> 2, 5, sd) * 4 | 0)) ? 1 : 0)));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(Lm, mt - (vnoise(x / 5, y / 3, sd + 3) < 0.42 || (o.damp !== false && y > ref - (o.damp ?? 14) + (hash(x >> 2, 5, sd) * 4 | 0)) ? 1 : 0)));
     for (let r = 0; ; r++) { const cb = ref - r * ch, ct = cb - ch; if (cb <= y0) break; if (ct >= y1) continue; const sx = x0 - Math.floor(hash(r, 1, sd) * 6);
       for (const [x, w] of runs(sx, (x1 - x0) + 8, sd * 131 + r, o.wmin ?? 3, o.wmax ?? 9, gap, o.period)) { const big = hash(x, r, sd + 2), jy = big > 0.6 ? 0 : 1, h = ch - 1 - jy - (gal ? 1 : 0) - (w <= 4 && big < 0.4 ? 1 : 0);
         nodule(T, x, ct + jy, w, h, { seed: sd, dk: o.dk, gleam: o.gleam, rind: o.rind });
@@ -88,7 +88,7 @@ export function ashlar(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 9, bw = o
 export function band(T, x0, x1, y, h = 3, o = {}) { const R = o.R ?? Lm, b = o.b ?? 1.7; for (let j = 0; j < h; j++) for (let x = x0; x < x1; x++) T.px(x, y + j, at(R, j === 0 ? b + 1.2 : j === h - 1 ? b - 0.9 : b + (x >= x1 - 2 ? 0.5 : 0) + (hash(x >> 3, j, 77) > 0.85 ? -0.5 : 0)));
   if (o.drop !== false) for (let x = x0 + 1; x < x1 - 1; x++) { const c = T.get(x, y + h); if (c >>> 24) T.px(x, y + h, lit(c, -1)); } }
 // freestone quoins up a corner (long 12 / short 7 alternating, 8 tall); side 'l' grows right from x, 'r' grows left from x
-export function quoins(T, x, y0, yb, side = 'l', o = {}) { const ch = o.ch ?? 8, lw = o.lw ?? 12, sw = o.sw ?? 7, b = o.b ?? 1.6, R = o.R ?? Lm;
+export function quoins(T, x, y0, yb, side = 'l', o = {}) { const ch = o.ch ?? 8, lw = o.lw ?? 12, sw = o.sw ?? 7, b = o.b ?? 1.3, R = o.R ?? Lm;
   for (let r = 0, y = yb; y > y0; r++, y -= ch) { const w = r & 1 ? sw : lw, top = Math.max(y0, y - ch); for (let yy = top; yy < y; yy++) for (let i = 0; i < w; i++) { const X = side === 'l' ? x + i : x - 1 - i; let t = b; if (yy === top) t += 1; if (yy === y - 1) t = b - 1.1; if (side === 'r' && i === 0) t += 0.8; if (side === 'l' && i === 0) t -= 0.5; if ((side === 'l' && i === w - 1) || (side === 'r' && i === w - 1)) t = b - 1.1; T.px(X, yy, at(R, t)); } } }
 // soot-dark brick dressings (the pyre house): courses 4, bricks 9, hall ramp
 export function brick(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 4, bw = o.bw ?? 9, sd = o.seed ?? 9, ref = o.ref ?? y1, b = o.b ?? 2.4, ox = o.ox ?? x0;
@@ -148,7 +148,7 @@ export function lancet(T, cx, y0, w, h, o = {}) { const hw = w / 2, rise = Math.
     let t = b + (x >= x1 ? 0.5 : 0); if (y === of(x)) t += 1.1; if (x === x0 - 1 && y > ys) t = b + 1.2; if (x === x1 && y > ys) t = b - 1.1; T.px(x, y, at(R, t)); }
   if (o.hood !== false) { const hf = archTop('pointed', cx, hw + sw + 2, ys, { k: o.k ?? 1 }); for (let x = x0 - sw - 2; x < x1 + sw + 2; x++) { const y = hf(x); T.px(x, y, at(R, b + 1.4)); T.px(x, y + 1, at(R, b - 0.8)); } T.rect(x0 - sw - 3, ys, 2, 4, at(R, b)); T.rect(x1 + sw + 1, ys, 2, 4, at(R, b + 0.6)); }
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (y < tf(x)) continue; const p = o.pitch ?? 5, ld = ((x - x0 + y) % p === 0) || ((x - x0 - y + 400) % p === 0);
-    T.px(x, y, o.lit ? (ld ? at(Wd, 1) : at(Wd, (y - y0) / h > 0.6 ? 3 : 2.3 + (o.dim ? -1 : 0))) : ld ? Dp[0] : at(St, (x > x0 + w * 0.55 && (y - y0) < h * 0.4) ? 2 : 1)); }
+    T.px(x, y, o.lit ? (ld ? at(Wd, 0.6) : at(Wd, ((y - y0) / h > 0.6 ? 2.6 : 2) - (o.dim ? 0.7 : 0))) : ld ? Dp[0] : at(St, (x > x0 + w * 0.55 && (y - y0) < h * 0.4) ? 2 : 1)); }
   if (o.bars) for (let x = x0 + 3; x < x1 - 1; x += 5) for (let y = tf(x); y < y1; y++) T.px(x, y, at(Ir, 2.2));
   return { x0, x1, y0, y1, ys }; }
 // a square-headed window: freestone lintel and sill, an iron-barred dark light (or a dim warm pane), chamfered reveals
@@ -163,11 +163,11 @@ export function ember(T, x, y, w = 4, h = 6, o = {}) { const dim = o.dim ?? 0.5;
 
 // ---- MASSES -------------------------------------------------------------------------------------------------------------------------------------------------------
 // a buttress seen square (it projects toward us): flint face between freestone quoined edges, `stages` set-offs with sloped weatherings, a gableted cap
-export function buttress(T, cx, yTop, yb, o = {}) { const w = o.w ?? 16, x0 = Math.round(cx - w / 2), x1 = x0 + w, n = o.stages ?? 2, sd = o.seed ?? cx;
-  for (let y = yTop + 3; y < yb; y++) for (let k = 1; k <= 3; k++) { const c = T.get(x0 - k, y); if (c >>> 24) T.px(x0 - k, y, lit(c, k === 3 ? -1 : -2)); } // its shadow on the wall to the left: it stands out toward us
-  flint(T, x0, yTop, x1, yb, { seed: sd, ref: yb, ch: o.ch ?? 7, dk: (o.dk ?? 0) + 0.3, mort: 1, damp: 8 }); quoins(T, x0, yTop, yb, 'l', { lw: 4, sw: 2, b: (o.b ?? 1.3) - 0.3 }); quoins(T, x1, yTop, yb, 'r', { lw: 4, sw: 2, b: (o.b ?? 1.3) + 0.4 });
-  for (let k = 1; k <= n; k++) { const y = Math.round(yb - (yb - yTop) * k / (n + 1)); for (let j = 0; j < 6; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, y + j, j === 5 ? Dp[1] : at(Lm, j === 0 ? 2.7 : 2.1 - j * 0.3 + (x >= x1 - 1 ? 0.6 : 0))); }
-  T.poly([[x0 - 1, yTop + 3], [x1 + 1, yTop + 3], [x1 + 1, yTop], [cx + 1, yTop - 3 - w * 0.6], [x0 - 1, yTop]], (x, y) => at(Lm, x > cx ? 2.2 : 1.5)); T.hline(x0 - 1, x1, yTop + 3, Dp[1]); }
+export function buttress(T, cx, yTop, yb, o = {}) { const w = o.w ?? 14, x0 = Math.round(cx - w / 2), x1 = x0 + w, n = o.stages ?? 2, b = o.b ?? 1.05;
+  for (let y = yTop + 3; y < yb; y++) for (let k = 1; k <= 3; k++) { const c = T.get(x0 - k, y); if (c >>> 24) T.px(x0 - k, y, lit(c, k === 3 && (y & 1) ? 0 : -1)); } // its shadow on the wall to the left: it stands out toward us
+  ashlar(T, x0, yTop, x1, yb, { ch: 8, bw: w, b, seed: o.seed ?? cx, ox: x0 + (o.ox ?? 3), lit: 0.4 }); for (let y = yTop; y < yb; y++) { T.px(x0, y, at(Lm, b - 0.8)); T.px(x1 - 1, y, at(Lm, b + 0.9)); }
+  for (let k = 1; k <= n; k++) { const y = Math.round(yb - (yb - yTop) * k / (n + 1)); for (let j = 0; j < 5; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, y + j, j === 4 ? Dp[1] : at(Lm, j === 0 ? b + 1.5 : b + 1 - j * 0.3 + (x >= x1 - 1 ? 0.5 : 0))); }
+  T.poly([[x0 - 1, yTop + 3], [x1 + 1, yTop + 3], [x1 + 1, yTop], [cx + 1, yTop - 3 - w * 0.6], [x0 - 1, yTop]], (x, y) => at(Lm, x > cx ? b + 1 : b + 0.3)); T.hline(x0 - 1, x1, yTop + 3, Dp[1]); }
 // a bell hung side-on: crown, shoulder, waist, flared sound-bow and lip, canons on top; bronze lit on the right, verdigris weeping from the shoulder
 export function bell(T, cx, y0, h = 12, o = {}) { const w = Math.round(h * (o.wr ?? 0.95)), R = o.R ?? Bz, b = o.b ?? 2.2;
   const prof = (t) => t < 0.12 ? 0.42 : t < 0.55 ? 0.45 + (t - 0.12) * 0.12 : t < 0.8 ? 0.5 + (t - 0.55) * 0.75 : 0.69 + (t - 0.8) * 1.55;
@@ -188,10 +188,10 @@ export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w 
   for (let k = 0; k < 3; k++) brick(T, x0 - 1 - k, top - 3 * (k + 1), x1 + 1 + k, top - 3 * k, { ref: top - 3 * k, bw: 6, ch: 3, b: 2.2 }); T.hline(x0 - 3, x1 + 2, top - 9, Hl[4]); T.hline(x0 - 3, x1 + 2, top - 10, Dp[1]);
   shade(T, x0 - 3, top - 10, x1 + 3, top + Math.round(h * 0.35), -1); rim(T, x0 - 3, top - 11, x1 + 3, yb, { top: 1, rt: 1 }); return top - 10; }
 // a plume of pale pyre smoke (ash with a violet cast, NOT the Cinder's coal smoke): puffs that swell and lean with the wind, lit on their upper right, haze dither at the edge
-export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? 0.5, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As;
-  for (let j = 0; j < h; j++) { const t = j / h, cy = y - j, cx = x + j * dr * (0.6 + t) + Math.sin(j * 0.13 + sd) * 2.5 * t, r = r0 + (r1 - r0) * Math.pow(t, 0.7) + Math.sin(j * 0.5 + sd * 3) * 0.8 * t;
-    for (let dx = -Math.ceil(r); dx <= Math.ceil(r); dx++) { const q = Math.abs(dx) / r; if (q > 1) continue; const fade = t * 0.75 + q * 0.45; if (fade > 0.82 + (bayer(Math.round(cx + dx), cy) - 0.5) * 0.45) continue;
-      T.px(Math.round(cx + dx), cy, at(R, (o.b ?? 1.6) - t * 0.9 + (dx > r * 0.25 ? 0.9 : dx < -r * 0.45 ? -0.5 : 0) + (Math.sin(j * 0.31 + sd) > 0.6 ? 0.3 : 0))); } } }
+export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? 0.5, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As, b = o.b ?? 1.8, pts = [];
+  for (let d = 0; d < h;) { const t = d / h, r = r0 + (r1 - r0) * Math.pow(t, 0.8); pts.push([x + d * dr * (0.4 + t) + Math.sin(d * 0.09 + sd) * 3 * t, y - d, r * (0.8 + 0.35 * hash(pts.length, 1, sd)), t]); d += Math.max(2, r * 0.7); }
+  for (let i = pts.length - 1; i >= 0; i--) { const [px, py, r, t] = pts[i]; for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r, q = u * u + v * v; if (q > 1) continue;
+    const fade = t * 0.8 + (q > 0.6 ? 0.25 : 0); if (fade > 0.62 + (bayer(xx, yy) - 0.5) * 0.5) continue; const l = u * 0.7 - v * 0.7; T.px(xx, yy, at(R, b - t * 0.9 + (l > 0.35 ? 1 : l < -0.4 ? -0.8 : 0))); } } }
 
 // ---- YEW ----------------------------------------------------------------------------------------------------------------------------------------------------------
 // one needle spray: a flattened dome lit on its upper right, its lower edge broken into drooping needle tufts (2..4 px), dark between sprays
@@ -205,27 +205,27 @@ export const YB = [Dp[0], Bk[2], Hl[2], Hl[3], Ru[1], Hl[4], Ru[2]]; // yew bark
 export function yew(T, cx, yb, o = {}) { const h = o.h ?? 180, w = o.w ?? 200, tw = o.tw ?? Math.round(w * 0.24), th = o.th ?? Math.round(h * 0.28), sd = o.seed ?? 7, cy0 = yb - th;
   const limbs = o.limbs ?? [[-0.5, 0.5, 8], [0.46, 0.56, 8], [-0.22, 0.9, 7], [0.18, 0.86, 7], [0.02, 1.0, 6]];
   const env = (u) => Math.pow(Math.max(0, 1 - u * u), 0.5) * (0.84 + 0.16 * Math.sin(u * 4.3 + sd));
-  const top = yb - h, crownBot = cy0 - 2;
+  const top = yb - h, crownBot = cy0 - 2, props = [];
   // the dark heart of the crown (so the sprays read as one dense evergreen mass, not plates)
-  for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const u = (x + 0.5 - cx) / (w / 2), yt = top + (1 - env(u)) * h * 0.62 + 6, yz = crownBot - 4 + Math.round(Math.sin(u * 9 + sd) * 3) - (Math.abs(u) > 0.8 ? (Math.abs(u) - 0.8) * 60 : 0);
-    for (let y = Math.round(yt); y < yz; y++) T.px(x, y, at(Lf, 0.4 + (hash(x >> 3, y >> 3, sd) > 0.6 ? 0.6 : 0))); }
-  // limbs reaching out of the heart (seen where the crown parts) and the propped low ones
-  for (const [ex, ey, lw] of limbs) { const x1 = cx + ex * w * 0.5, y1 = yb - ey * h * 0.72, x0 = cx + ex * tw * 0.35, y0 = cy0 + 8; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
-    for (let i = 0; i <= n; i++) { const t = i / n, xx = x0 + (x1 - x0) * t, yy = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 5, ww = lw * (1 - t * 0.5); for (let k = -ww / 2; k < ww / 2; k++) T.px(Math.round(xx), Math.round(yy + k), at(YB, 3 + (k < -ww / 2 + 1.5 ? 1.5 : 0) - (k > ww / 2 - 1.5 ? 1.5 : 0))); } }
-  // sprays in three layers, back to front; the front layer brightest on the moon side
-  for (const [layer, n, b] of [[0, o.n0 ?? 46, 0.8], [1, o.n1 ?? 40, 1.4], [2, o.n2 ?? 30, 2.0]]) for (let i = 0; i < n; i++) { const u = (hash(i, layer, sd) * 2 - 1) * (layer === 2 ? 0.82 : 0.97), ytop = top + (1 - env(u)) * h * 0.62, ybot = crownBot - (layer === 2 ? 14 : 4);
-    const sx = cx + u * w * 0.5, sy = ytop + 5 + hash(i, layer + 4, sd) * Math.max(4, ybot - ytop - 5), rw = 6 + hash(i, layer + 7, sd) * (layer === 0 ? 10 : 8), rh = 4 + hash(i, layer + 9, sd) * 4;
+  for (let x = Math.floor(cx - w / 2 + 6); x < cx + w / 2 - 6; x++) { const u = (x + 0.5 - cx) / (w / 2), yt = top + (1 - env(u)) * h * 0.62 + 12, yz = crownBot - 4 + Math.round(Math.sin(u * 9 + sd) * 3) - (Math.abs(u) > 0.78 ? (Math.abs(u) - 0.78) * 70 : 0);
+    for (let y = Math.round(yt); y < yz; y++) T.px(x, y, vnoise(x / 9, y / 7, sd) > 0.62 ? Lf[1] : Lf[0]); }
+  // limbs reaching out of the heart (seen where the crown parts); the low ones run out near level and are propped
+  for (const [ex, ey, lw, prop] of limbs) { if (ey > 0.75) continue; const x1 = cx + ex * w * 0.5, y1 = yb - ey * h * 0.72, x0 = cx + ex * tw * 0.35, y0 = cy0 + 10; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) * 2, L = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 9 + Math.sin(t * 11 + sd) * 1.2, lw * (1.5 - t * 0.9)];
+    for (let i = 0; i <= n; i++) { const [xx, yy, ww] = L(i / n); for (let k = -ww / 2; k < ww / 2; k++) { const e = (k + ww / 2) / ww; T.px(Math.round(xx), Math.round(yy + k), at(YB, 2.6 + (e < 0.22 ? 1.4 : e > 0.75 ? -1.4 : Math.sin(i * 0.21 + k) > 0.7 ? -0.8 : 0) + (hash(Math.round(xx) >> 2, Math.round(k) >> 1, sd) > 0.86 ? -0.8 : 0))); } }
+    if (prop) { const [px, py, pw] = L(prop); props.push([Math.round(px) - 3, Math.round(py + pw / 2)]); } }
+  // sprays in three layers, back to front; the front layer brightest on the moon side; extra sprays ride the envelope so they make the outline
+  for (const [layer, n, b] of [[0, o.n0 ?? 46, 0.8], [1, o.n1 ?? 40, 1.4], [2, o.n2 ?? 30, 2.0], [3, o.n3 ?? 26, 1.5]]) for (let i = 0; i < n; i++) { const u = (hash(i, layer, sd) * 2 - 1) * (layer === 2 ? 0.82 : 0.97), ytop = top + (1 - env(u)) * h * 0.62, ybot = crownBot - (layer === 2 ? 14 : 4);
+    const sx = cx + u * w * 0.5, sy = layer === 3 ? ytop + 6 + hash(i, 5, sd) * 8 : ytop + 5 + hash(i, layer + 4, sd) * Math.max(4, ybot - ytop - 5), rw = 6 + hash(i, layer + 7, sd) * (layer === 0 ? 10 : 8), rh = 4 + hash(i, layer + 9, sd) * 4;
     if (o.gap && Math.abs(sx - cx - o.gap[0]) < o.gap[1] && sy > o.gap[2]) continue; spray(T, sx, sy, rw, rh, { seed: sd + i * 7 + layer, b: b + (u > 0.3 ? 0.45 : u < -0.4 ? -0.35 : 0) - (sy > crownBot - 20 ? 0.3 : 0) }); }
   // the bole: fused flutes flaring to the roots, knobbly burrs on its edge, bark in long plates
   const tx0 = cx - tw / 2; for (let y = cy0 - 10; y < yb; y++) { const q = Math.max(0, (y - cy0) / th), fl0 = Math.pow(q, 2.5) * tw * 0.3, bur = (hash(y >> 2, 1, sd) > 0.75 ? 2 : 0); const xa = Math.round(tx0 - fl0 - bur), xb = Math.round(tx0 + tw + fl0 + (hash(y >> 2, 2, sd) > 0.75 ? 2 : 0));
-    for (let x = xa; x < xb; x++) { const u = (x - xa) / Math.max(1, xb - xa), fl = Math.sin(u * Math.PI * (o.flutes ?? 6) + sd + y * 0.02); let t = 3 + fl * 1.3 + (u > 0.78 ? 0.9 : u < 0.18 ? -0.9 : 0); if (hash(x >> 1, y >> 3, sd + 3) > 0.84) t -= 1; T.px(x, y, at(YB, t)); } }
+    for (let x = xa; x < xb; x++) { const u = (x - xa) / Math.max(1, xb - xa), fl = Math.sin(u * Math.PI * (o.flutes ?? 7) + sd + y * 0.02 + Math.sin(y * 0.05) * 0.6); let t = 2.6 + fl * 1.3 + (u > 0.8 ? 1 : u < 0.18 ? -0.9 : 0); if (hash(x >> 1, y >> 3, sd + 3) > 0.84) t -= 1; T.px(x, y, at(YB, t)); } }
   if (o.hollow) { const hx = cx + (o.hollow.dx ?? -tw * 0.06), hw = o.hollow.w ?? tw * 0.4, hh = o.hollow.h ?? th * 1.05; for (let y = Math.round(yb - hh); y < yb; y++) { const q = (y - (yb - hh)) / hh, hwy = hw / 2 * Math.sqrt(Math.min(1, q * 1.4)) * (0.85 + 0.15 * Math.sin(y * 0.37)); for (let x = Math.round(hx - hwy); x < hx + hwy; x++) T.px(x, y, x >= Math.round(hx + hwy) - 2 ? at(YB, 1.4) : x < hx - hwy + 2 ? at(YB, 2.2) : Dp[q > 0.88 ? 1 : 0]); } }
-  for (const c of o.crutches ?? []) crutch(T, c[0], yb, c[1], { seed: c[0], w: c[2] ?? 5 }); }
-
+  for (const [px, py] of props) crutch(T, px, yb, py, { w: 6 }); for (const c of o.crutches ?? []) crutch(T, c[0], yb, c[1], { seed: c[0], w: c[2] ?? 5 }); }
 // an oak crutch under a limb: a squared post with a forked head cradling the limb, an iron strap, a stone pad at its foot
-export function crutch(T, x, yb, yTop, o = {}) { const w = o.w ?? 5; for (let y = yTop + 5; y < yb - 4; y++) for (let i = 0; i < w; i++) T.px(x + i, y, at(Gb, 1 + (i === w - 1 ? 1 : i === 0 ? -0.5 : 0.3) - (hash(x, y >> 4, 3) > 0.7 && i === 2 ? 1 : 0)));
-  for (const s of [-1, 1]) for (let j = 0; j < 7; j++) { const xx = x + (s < 0 ? -Math.floor(j / 2) : w - 1 + Math.floor(j / 2)); T.px(xx, yTop + 5 - j, at(Gb, 1.5 + (s > 0 ? 0.6 : 0))); T.px(xx + (s < 0 ? 1 : -1), yTop + 5 - j, at(Gb, 1)); }
-  T.rect(x - 1, yTop + 12, w + 2, 3, Ir[2]); T.hline(x - 1, x + w, yTop + 12, Ir[3]); ashlar(T, x - 3, yb - 4, x + w + 3, yb, { ch: 4, bw: w + 6, b: 1.4 }); T.hline(x - 3, x + w + 2, yb - 4, Lm[2]); }
+export function crutch(T, x, yb, yTop, o = {}) { const w = o.w ?? 5; for (let y = yTop + 4; y < yb - 4; y++) for (let i = 0; i < w; i++) T.px(x + i, y, at(Wd, 1.8 + (i === w - 1 ? 1 : i === 0 ? -0.8 : 0) - (hash(x, y >> 3, 3) > 0.7 && i === 2 ? 0.8 : 0)));
+  for (const s2 of [-1, 1]) for (let j = 0; j < 6; j++) { const xx = s2 < 0 ? x - Math.floor(j / 2) : x + w - 1 + Math.floor(j / 2); T.px(xx, yTop + 5 - j, at(Wd, 2.2 + (s2 > 0 ? 0.8 : 0))); T.px(xx + (s2 < 0 ? 1 : -1), yTop + 5 - j, at(Wd, 1.4)); }
+  T.rect(x - 1, yTop + 14, w + 2, 3, Ir[2]); T.hline(x - 1, x + w, yTop + 14, Ir[3]); ashlar(T, x - 3, yb - 4, x + w + 3, yb, { ch: 4, bw: w + 6, b: 1.2 }); T.hline(x - 3, x + w + 2, yb - 4, Lm[2]); }
 
 // ---- GROUND AND GRAVES ----------------------------------------------------------------------------------------------------------------------------------------
 // a turf skin over grave clay from x0 to x1 with its top at yTop (a lit fringe, clay going darker down)
@@ -277,7 +277,7 @@ export function railing(T, x0, x1, yb, h = 22, o = {}) { const p = o.pitch ?? 4;
   for (const yy of [yb - h + 3, yb - 4]) { T.hline(x0 - 1, x1 - p + 1, yy, Ir[2]); T.hline(x0 - 1, x1 - p + 1, yy + 1, Ir[0]); } }
 
 // ---- an object: paint on a canvas, crop to its bounds, add the tinted outline, pad to at least 100 x 100 (the foot stays bottom centre) ---------------------------
-export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
+export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); if (o.rim !== false) rim(T, 0, 0, W, H); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
@@ -285,6 +285,9 @@ export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); cons
 // =================================================================================================================================================================
 // THE YARDS' LANDMARKS: one builder each, used by the bgobj pieces AND the parallax strips (one landmark, one design). (x0 | cx, yb) = where it stands; returns its parts.
 // =================================================================================================================================================================
+// a soot lick: smoke-stain darkening the wall above a mouth, widest at its foot, rising in 2 px streaks of uneven length (it stains what is there: no new colour)
+export function soot(T, cx, yBase, w, h, sd = 1) { for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const u = Math.abs(x + 0.5 - cx) / (w / 2), len = h * (1 - u * u) * (0.55 + 0.45 * hash(x >> 1, 1, sd));
+  for (let j = 0; j < len; j++) { const y = Math.round(yBase - j), c = T.get(x, y); if (!(c >>> 24)) continue; T.px(x, y, lit(c, j < len * 0.45 ? -2 : -1)); } } }
 // the flint MORTUARY CHAPEL seen from the south: a nave of `n` bays (buttresses, a lancet in each), a stone-slate roof band, the west gable's BELL-COTE at the left end of
 // the ridge, a gabled south porch (flushwork in its gable, a tudor doorway 72 x 42) before bay `porch`, a lower chancel to the east, a flushwork plinth all along
 export function chapel(T, x0, yb, o = {}) { const n = o.n ?? 3, bw = o.bw ?? 46, nh = o.nh ?? 100, rr = o.rr ?? 30, cw = o.cw ?? 72, chh = o.chh ?? 82, sd = o.seed ?? 21, x1 = x0 + n * bw + 10, xc1 = x1 + cw;
@@ -320,7 +323,7 @@ export function pyreHouse(T, x0, yb, o = {}) { const w = o.w ?? 230, h = o.h ?? 
   const lx = (x0 + x1) / 2 + (o.stack === 'l' ? 26 : -26); ashlar(T, lx - 14, yE - rr - 12, lx + 14, yE - rr, { ch: 4, bw: 4, b: 0.8, seed: 3 }); for (let x = lx - 14; x < lx + 14; x += 4) T.rect(x, yE - rr - 10, 2, 8, Dp[0]); slates(T, lx - 18, lx + 18, yE - rr - 18, yE - rr - 12, { ridge: true, hip: 4, seed: 5, b: 2 });
   const arches = o.arches ?? [[x0 + 50, 34, 40, true], [x0 + 104, 34, 40, false]];
   for (const [ax, aw, ah, lt] of arches) { const hw = aw / 2, ys = yb - ah + hw * 0.55, tf = archTop('round', ax, hw, ys, { rise: Math.round(hw * 0.55) });
-    for (let y = Math.round(yb - ah - 30); y < yb - ah; y++) { const sp = Math.round((yb - ah - y) * 0.25); for (let x = Math.round(ax - hw + 4 - sp); x < ax + hw - 4 + sp; x++) if (hash(x >> 1, y >> 2, 5) > 0.2) { const c = T.get(x, y); if (c >>> 24) T.px(x, y, Dp[hash(x >> 2, y >> 3, 6) > 0.5 ? 1 : 0]); } } // the soot lick over the mouth
+    soot(T, ax, tf(ax) - 4, aw * 1.15, 44, ax); // the soot lick over the mouth
     for (let y = tf(ax) - 5; y < yb; y++) for (let x = Math.round(ax - hw - 5); x < ax + hw + 5; x++) { const r = Math.hypot(x + 0.5 - ax, Math.max(0, ys - y) * hw / (hw * 0.55)); if (y < ys && r > hw + 5) continue; if (y >= ys && Math.abs(x + 0.5 - ax) > hw + 5) continue; const inA = y >= tf(x) && Math.abs(x + 0.5 - ax) < hw; if (inA) continue;
       const ang = Math.atan2(ys - y, x + 0.5 - ax), seam = y < ys && Math.abs(ang * 6 / Math.PI - Math.round(ang * 6 / Math.PI)) < 0.08; T.px(x, y, seam ? Dp[1] : at(Hl, 2.4 + (x > ax + hw ? 0.6 : 0))); }
     for (let y = tf(ax); y < yb; y++) for (let x = Math.round(ax - hw); x < ax + hw; x++) { if (y < tf(x)) continue; const q = (yb - y) / ah; T.px(x, y, q < 0.22 && lt ? at(Hl, 1.6 - q * 3) : at(Dp, q > 0.6 ? 0 : 0.6)); }
@@ -370,11 +373,12 @@ export function columbarium(T, x0, x1, yb, o = {}) { const tiers = o.tiers ?? 4,
 // a MAUSOLEUM of the rich: kind 'temple' (podium, two columns in antis, pediment with acroteria), 'dome' (drum and a stone dome), 'pyramid', 'egypt' (battered walls, cavetto
 // cornice); a BRONZE door FRAME round a dark opening (w x h), weather streaks from the cornice; a flushwork podium (the yards' own)
 export function mausoleum(T, cx, yb, o = {}) { const kind = o.kind ?? 'temple', w = o.w ?? 96, hgt = o.h ?? 112, dh = o.dh ?? 72, dw = o.dw ?? 42, x0 = Math.round(cx - w / 2), x1 = x0 + w, sd = o.seed ?? 81, pod = 8;
-  const top = yb - hgt; flush(T, x0 - 4, yb - pod, x1 + 4, yb, { sz: 4, ref: yb }); band(T, x0 - 5, x1 + 5, yb - pod - 2, 2, { b: 1.5 });
+  const top = yb - hgt, b0 = o.b ?? 1.1; flush(T, x0 - 4, yb - pod, x1 + 4, yb, { sz: 4, ref: yb }); band(T, x0 - 5, x1 + 5, yb - pod - 2, 2, { b: 1.3 });
   const wy0 = yb - pod - 2, bat = kind === 'egypt' ? 6 : 0;
-  ashlar(T, x0, top, x1, wy0, { ch: 9, bw: 24, b: 1.3, seed: sd, mask: (x, y) => x >= x0 + bat * (wy0 - y) / (wy0 - top) && x < x1 - bat * (wy0 - y) / (wy0 - top) });
+  ashlar(T, x0, top, x1, wy0, { ch: 9, bw: 24, b: b0, seed: sd, mask: (x, y) => x >= x0 + bat * (wy0 - y) / (wy0 - top) && x < x1 - bat * (wy0 - y) / (wy0 - top) });
   for (let k = 0; k < 7; k++) { const sx = x0 + 6 + Math.floor(hash(k, 1, sd) * (w - 12)), len = 14 + Math.floor(hash(k, 2, sd) * 30); for (let j = 0; j < len; j++) for (let i = 0; i < 2; i++) { const c = T.get(sx + i, top + 2 + j); if (c >>> 24 && WH.get(c)?.[0] === Lm) T.px(sx + i, top + 2 + j, lit(c, j < len * 0.6 ? -1 : (j & 1) ? -1 : 0)); } } // black weather streaks from the cornice
-  if (kind === 'temple') { for (const s of [-1, 1]) { const ccx = cx + s * (dw / 2 + 14); for (let y = top + 6; y < wy0 - 4; y++) for (let x = Math.round(ccx - 5); x < ccx + 5; x++) { const u = (x + 0.5 - ccx) / 5; T.px(x, y, at(Lm, 1.6 + u * 1.1 + ((x - Math.round(ccx - 5)) % 3 === 0 ? -0.4 : 0))); } ashlar(T, Math.round(ccx - 7), wy0 - 4, Math.round(ccx + 7), wy0, { ch: 4, bw: 14, b: 1.6 }); ashlar(T, Math.round(ccx - 7), top + 3, Math.round(ccx + 7), top + 7, { ch: 4, bw: 14, b: 1.8 }); }
+  if (kind === 'temple') { const rx0 = Math.round(cx - dw / 2 - 24), rx1 = Math.round(cx + dw / 2 + 24); shade(T, rx0, top + 6, rx1, wy0, -1); for (let y = top + 6; y < wy0; y++) for (let k = 0; k < 3; k++) T.px(rx1 - 1 - k, y, lit(T.get(rx1 - 1 - k, y), k === 0 ? -1 : 0)); // the porch recess between the antae, in shadow
+    for (const s of [-1, 1]) { const ccx = cx + s * (dw / 2 + 14); for (let y = top + 6; y < wy0 - 4; y++) for (let x = Math.round(ccx - 5); x < ccx + 5; x++) { const u = (x + 0.5 - ccx) / 5; T.px(x, y, at(Lm, 1.6 + u * 1.1 + ((x - Math.round(ccx - 5)) % 3 === 0 ? -0.4 : 0))); } ashlar(T, Math.round(ccx - 7), wy0 - 4, Math.round(ccx + 7), wy0, { ch: 4, bw: 14, b: 1.6 }); ashlar(T, Math.round(ccx - 7), top + 3, Math.round(ccx + 7), top + 7, { ch: 4, bw: 14, b: 1.8 }); }
     band(T, x0 - 4, x1 + 4, top - 2, 5, { b: 1.6 }); T.poly([[x0 - 6, top - 2], [cx, top - 30], [x1 + 6, top - 2]], (x, y) => at(Lm, y >= top - 5 ? 0.6 : x > cx ? 1.8 : 1.4)); T.poly([[x0 + 6, top - 5], [cx, top - 24], [x1 - 6, top - 5]], (x, y) => at(Lm, 0.9 + (x > cx ? 0.4 : 0)));
     for (const [ax, ay] of [[x0 - 4, top - 2], [cx, top - 30], [x1 + 4, top - 2]]) { T.rect(Math.round(ax) - 3, ay - 7, 6, 7, at(Lm, 1.6)); T.rect(Math.round(ax) - 2, ay - 11, 4, 4, at(Lm, 2)); T.px(Math.round(ax) + 1, ay - 11, Lm[3]); }
     urn(T, cx, top - 12, 1); }
@@ -383,9 +387,9 @@ export function mausoleum(T, cx, yb, o = {}) { const kind = o.kind ?? 'temple', 
   else if (kind === 'pyramid') { band(T, x0 - 4, x1 + 4, top - 4, 4, { b: 1.6 }); const ph = Math.round(w * 0.7); for (let y = top - 4 - ph; y < top - 4; y++) { const q = (y - (top - 4 - ph)) / ph, hw = (w / 2 + 2) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const lip = (top - 4 - y) % 7 === 0; T.px(x, y, at(Lm, lip ? 0.6 : 1.4 + (x > cx ? 0.5 : 0) + (x > cx + hw - 2 ? 0.6 : 0))); } } }
   else { band(T, x0 - 2, x1 + 2, top - 3, 3, { b: 1.7 }); for (let j = 0; j < 8; j++) { const ex = Math.round(j * j * 0.18); for (let x = x0 + bat - 2 - ex; x < x1 - bat + 2 + ex; x++) T.px(x, top - 4 - j, at(Lm, j === 7 ? 2.6 : 1.2 + j * 0.12 + (x >= x1 - bat + ex ? 0.5 : 0))); } T.rect(Math.round(cx) - 10, top - 8, 20, 3, Lm[1]); }
   // the bronze door frame: architrave, its lit right side, a lettered bronze tablet over it; the opening dark
-  const ox0 = Math.round(cx - dw / 2), ox1 = ox0 + dw, oy = wy0 - dh; for (let y = oy - 5; y < wy0; y++) for (let x = ox0 - 5; x < ox1 + 5; x++) { if (x >= ox0 && x < ox1 && y >= oy) continue; const e = x < ox0 ? x - ox0 + 5 : x >= ox1 ? ox1 + 4 - x : y - oy + 5; T.px(x, y, at(Bz, 2 + (e === 0 ? -1 : e === 1 ? 1.2 : e === 4 ? -0.6 : 0.3) + (x >= ox1 ? 0.5 : 0))); }
+  const ox0 = Math.round(cx - dw / 2), ox1 = ox0 + dw, oy = wy0 - dh; for (let y = oy - 5; y < wy0; y++) for (let x = ox0 - 5; x < ox1 + 5; x++) { if (x >= ox0 && x < ox1 && y >= oy) continue; const e = x < ox0 ? x - ox0 + 5 : x >= ox1 ? ox1 + 4 - x : y - oy + 5; T.px(x, y, (e === 2 || e === 3) && hash(x >> 1, y >> 2, 7) > 0.72 ? at(Vg, 1 + (x >= ox1 ? 1 : 0)) : at(Bz, 1.4 + (e === 0 ? -1 : e === 1 ? 1.2 : e === 4 ? -0.6 : 0.3) + (x >= ox1 ? 0.5 : 0))); }
   darkIn(T, ox0, oy, ox1, wy0); T.doors.push({ cx, yb: wy0, w: dw, h: dh, x0: ox0, x1: ox1, y0: oy });
-  if (hgt - dh > 24 && kind !== 'egypt') { for (let y = oy - 13; y < oy - 7; y++) for (let x = ox0 + 6; x < ox1 - 6; x++) T.px(x, y, at(Bz, 2.2 + (y === oy - 13 ? 1 : 0) + ((y - oy) % 2 === 0 && x > ox0 + 8 && x < ox1 - 8 && hash(x >> 1, y, 4) > 0.3 ? -1 : 0))); }
+  if (hgt - dh > 24 && kind !== 'egypt') { for (let y = oy - 13; y < oy - 7; y++) for (let x = ox0 + 6; x < ox1 - 6; x++) T.px(x, y, at(Bz, 1.5 + (y === oy - 13 ? 1 : 0) + ((y - oy) % 2 === 0 && x > ox0 + 8 && x < ox1 - 8 && hash(x >> 1, y, 4) > 0.3 ? -1 : 0))); }
   return { top, x0, x1 }; }
 
 // the DEAD-HOUSE (where the dead wait for the ground): a long low flint range under stone slates, a wide doorway 72 x 42 under a flat freestone lintel with a relieving arch

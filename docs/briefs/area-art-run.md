@@ -105,6 +105,16 @@ Cinder Quarter's or the Cloister's must not look lesser: if it does, redo it bef
 * **Shared stamps**: a base block reused under many pieces reads as one stamp; vary it per piece.
 * **No platformer clichés**: grass-topped dirt with hanging roots, a round end-grain disc on every beam, a pale light column from nothing.
 
+## And on the second (Tanners' Steps, round 1)
+* **`ENV.carpet` 0..2 is almost the blood ramp.** Dyes, stains, cloth and runs in it read as blood or raw meat, above all a crimson
+  streak out of a dark hole (a wound) or red drops near the floor. Use `ENV.carpetPool` 1..3 for madder and wine; nothing red within
+  12 px of the walking line.
+* **Liquid lies level**: a surface 1..2 px under the rim with one cool sheen row; never lobes hanging over a lip, never a peaked line.
+* **Shapes that read as something else**: a round-headed slab with writing is a headstone; a hide over a beam with a hump and an
+  overhang is a standing animal; a pale pelt hung by a point with splayed limbs is a hanged figure; a cog with teeth is a saw blade.
+* **A piece never carries its own patch of wall** behind it: it is pasted onto whatever wall the room has.
+* **A ledge is held at the wall or on chains**: posts that stop in the air, louvres with no brackets and joist ends drawn as legs fail.
+
 ## Final report (under 350 words)
 Files you wrote; key list per group; weakest keys, honestly; deliberate scale exceptions; the last `check.mjs` line per group.
 
