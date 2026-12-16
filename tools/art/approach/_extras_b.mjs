@@ -3,27 +3,27 @@
 import { ex, cells, Img, idx, E, Z, ST, DP, I, WD, BK, CP, LF, FB, BAS, CYC, IC, H, cl, hl, vl, rc, over, flameHorns, incise, stone, prism, cyclo, rod, rivet, scree } from './_extras_kit.mjs';
 const LI = Z.flesh, RU = Z.rust;
 
-// ---------------------------------------------------------------- gate_passage_frame (66 x 86): the opening 44 x 72 after the outline
+// ---------------------------------------------------------------- gate_passage_frame (66 x 86): the opening 42 x 72 after the outline, head at 83
 // A round arch of rock-faced basalt voussoirs, long and short so the extrados steps, a wide keystone with the horns cut in it, springing
 // from cyclopean imposts on two jambs that are single basalt prisms stood on end. Cart hubs have scored the inner arrises at axle height;
-// rime on the ring's back, lichen at the jamb feet. Raw opening: columns 10..55, crown row 13, springing row 36 (the outline takes one a side).
-const gateFrame = (img) => { const CX = 33, YS = 36, R0 = 23, KW = 0.2, N = 5, step = (Math.PI / 2 - KW) / N;
+// rime on the ring's back, lichen at the jamb feet. Raw opening: columns 11..54, crown row 13, springing row 35 (the outline takes one a side).
+const gateFrame = (img) => { const CX = 33, YS = 35, R0 = 22, KW = 0.2, N = 5, step = (Math.PI / 2 - KW) / N;
   const bnd = []; for (let k = 0; k <= 11; k++) bnd.push(k <= 5 ? k * step : Math.PI / 2 + KW + (k - 6) * step); bnd[5] = Math.PI / 2 - KW; bnd[11] = Math.PI;
   const rOut = (k) => (k === 5 ? 33.4 : k % 2 ? 31.6 : 28.6);
   const vid = (x, y) => { const dx = x + 0.5 - CX, dy = y + 0.5 - YS; if (dy >= 0) return null; const r = Math.hypot(dx, dy); if (r < R0) return null; const th = Math.atan2(-dy, dx);
     let k = 0; while (k < 10 && th >= bnd[k + 1]) k++; if (r > rOut(k)) return null;
     for (const [b, nb] of [[bnd[k], k - 1], [bnd[k + 1], k + 1]]) if (nb >= 0 && nb <= 10 && Math.abs(th - b) * r < 0.62 && r <= Math.min(rOut(k), rOut(nb)) + 0.3) return -1;
     return k; };
-  cells(img, 0, 0, 66, 37, vid, BAS, 4, { seed: 4, tone: (k) => (k === 5 ? 0 : H(k, 2, 9) < 0.3 ? -1 : 0) });
+  cells(img, 0, 0, 66, 36, vid, BAS, 4, { seed: 4, tone: (k) => (k === 5 ? 0 : H(k, 2, 9) < 0.3 ? -1 : 0) });
   // the wide keystone: the horns cut into its face
   const dev = flameHorns(new Img(66, 40), CX, 10, 7, () => {}); incise(img, (x, y) => !!dev.get(x, y) && vid(x, y) === 5, BAS, 4);
   // imposts (cyclopean, lit on top) and the monolith jambs (basalt prisms on end)
-  for (const x of [1, 56]) { cells(img, x, 36, 9, 4, () => 0, BAS, 4, { seed: x }); hl(img, x, 39, 9, DP[1]); }
-  prism(img, 2, 40, 8, 46, { seed: 3, b: 3, joints: [14, 31], chips: 1 }); prism(img, 56, 40, 8, 46, { seed: 8, b: 3, joints: [21, 36], chips: 1 });
+  for (const x of [1, 55]) { cells(img, x, 35, 10, 4, () => 0, BAS, 4, { seed: x }); hl(img, x, 38, 10, DP[1]); }
+  prism(img, 2, 39, 9, 47, { seed: 3, b: 3, joints: [15, 32], chips: 1 }); prism(img, 55, 39, 9, 47, { seed: 8, b: 3, joints: [22, 37], chips: 1 });
   // hub scores on the inner arrises at axle height (the left jamb's lit reveal, the right's shaded one)
-  for (const [x, y, c] of [[5, 65, 6], [6, 65, 6], [7, 66, 6], [8, 66, 6], [9, 66, 7], [5, 66, 1], [6, 66, 1], [7, 67, 1], [8, 67, 1], [56, 67, 4], [57, 67, 4], [58, 68, 4], [56, 68, 0], [57, 68, 0], [58, 69, 0]]) img.px(x, y, BAS[c]);
+  for (const [x, y, c] of [[6, 65, 6], [7, 65, 6], [8, 66, 6], [9, 66, 6], [10, 66, 7], [6, 66, 1], [7, 66, 1], [8, 67, 1], [9, 67, 1], [55, 67, 4], [56, 67, 4], [57, 68, 4], [55, 68, 0], [56, 68, 0], [57, 69, 0]]) img.px(x, y, BAS[c]);
   // rime caught on the ring's back (on the windward right more), lichen in the jamb feet
-  for (const [x, w] of [[50, 3], [45, 2]]) for (let i = 0; i < w; i++) { let y = 0; while (y < 37 && !img.a(x + i, y)) y++; if (y < 37) img.px(x + i, y, i === 1 ? IC[6] : IC[5]); }
+  for (const [x, w] of [[50, 3], [45, 2]]) for (let i = 0; i < w; i++) { let y = 0; while (y < 36 && !img.a(x + i, y)) y++; if (y < 36) img.px(x + i, y, i === 1 ? IC[6] : IC[5]); }
   for (const [x, y] of [[3, 82], [6, 84], [58, 83]]) { img.px(x, y, LI[2]); img.px(x + 1, y, LI[3]); img.px(x, y + 1, LI[1]); } };
 
 // ---------------------------------------------------------------- cyclopean_coping_end (46 x 20)
@@ -77,7 +77,7 @@ const rodBracket = (img) => { rc(img, 1, 3, 5, 18, I[2]); vl(img, 5, 3, 18, I[3]
   for (const [x, y, c] of [[33, 8, 3], [34, 7, 4], [35, 6, 4], [35, 5, 5], [35, 4, 4], [34, 3, 3], [33, 3, 2], [33, 4, 2]]) img.px(x, y, I[c]); img.px(36, 6, I[3]); img.px(36, 5, I[4]); };
 
 export const ITEMS = [
-  ex('ex_gate_passage_frame', 'A gate passage frame: a round arch of long-and-short rock-faced basalt voussoirs with the horns cut in its keystone, on cyclopean imposts and monolith prism jambs scored by cart hubs (opening 44 x 72)', 'floor', 66, 86, gateFrame),
+  ex('ex_gate_passage_frame', 'A gate passage frame: a round arch of long-and-short rock-faced basalt voussoirs with the horns cut in its keystone, on cyclopean imposts and monolith prism jambs scored by cart hubs (opening 42 x 72)', 'floor', 66, 86, gateFrame),
   ex('ex_cyclopean_coping_end', 'The end of a cyclopean wall\'s coping: two saddleback capstones ending in a sloped kneeler, an iron cramp leaded across their joint', 'wall', 46, 20, copingEnd),
   ex('ex_spiked_coping', 'Spiked coping: basalt saddleback coping set with forged spikes in lead collars, every other one forked into the horns, rust run down', 'wall', 64, 22, spikedCoping),
   ex('ex_kerb_bollard', 'Kerb and guard-stone at a turn: long cyclopean kerb stones and a domed basalt guard-stone hooped in iron, scored by wheel hubs', 'floor', 52, 24, kerbBollard),

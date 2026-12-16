@@ -115,7 +115,7 @@ function pileRow() {
       for (let i = 0; i < w; i++) { const u = i / w, band = u < 0.3 ? -0.9 : u < 0.68 ? 0 : 0.8, rim = i === w - 1 ? -0.5 : 0; T(im, x + i, y, WD, tone + band + rim); } }
     // splits and knots down the pile, slime coming in patches, a dog spike
     for (let g = 0; g < 4; g++) { const gy = Math.floor(h3(p, g, 1) * S), len = 8 + Math.floor(h3(p, g, 2) * 18), gi = 3 + Math.floor(h3(p, g, 3) * (w - 6)); for (let j = 0; j < len; j++) T(im, x + gi + (j > len * 0.6 ? 1 : 0), gy + j, WD, tone - 0.9); }
-    const sl = field(70 + p, S, 3, 2); for (let y = 0; y < S; y++) for (let i = 1; i < w - 1; i++) if (sl(x + i, y) > 0.35) { const u = i / w; T(im, x + i, y, SL, (u < 0.3 ? 0.6 : u < 0.68 ? 1.1 : 1.7)); }
+    for (let g = 0; g < 5; g++) { const gy = Math.floor(h3(p, g, 41) * S), len = 6 + Math.floor(h3(p, g, 42) * 12), gi = 2 + Math.floor(h3(p, g, 43) * (w - 5)); for (let j = 0; j < len; j++) { const u = gi / w; T(im, x + gi, gy + j, SL, u < 0.3 ? 0.6 : u < 0.68 ? 1 : 1.6); if (j < len - 3) T(im, x + gi + 1, gy + j, SL, u < 0.3 ? 0.8 : u < 0.68 ? 1.3 : 1.9); } }
     // barnacles: white crusts in clusters, 2 to 4 px each
     for (let c = 0; c < 2; c++) { const cy = Math.floor(h3(p, c, 5) * S), n = 3 + Math.floor(h3(p, c, 6) * 4);
       for (let q = 0; q < n; q++) { const bx = x + 2 + Math.floor(h3(q, p * 2 + c, 7) * (w - 5)), by = cy + Math.floor(h3(q, p * 2 + c, 8) * 9), s = h3(q, c, 9) < 0.5 ? 'ab|cd' : 'abb|cdd';
@@ -145,12 +145,10 @@ function logCrib() {
     const bx = (c * 40 + 30) % S; for (let j = 1; j < 12; j++) { T(im, bx, y0 + j, TAR, 0.2); T(im, bx + 1, y0 + j, TAR, 2.8); }
     // the tie ends: square-hewn faces 12 x 12, chamfered arrises, checked from the heart, no rings; a drift-bolt down through each
     for (let k = 0; k < 4; k++) { const tx = off + k * 32, ty = y0 + 16, sd = c * 4 + k;
-      for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { const ch = (i + j < 2) || (11 - i + j < 2) || (i + 11 - j < 2) || (22 - i - j < 2); if (ch) continue;
-        T(im, tx + i, ty + j, TAR, j === 0 || (j === 1 && i > 0) ? 2.9 : i === 11 ? 2.6 : i === 0 ? 1.2 : j === 11 ? 0.8 : 1.9 + ((i * 3 + j * 5 + sd) % 7 === 0 ? -0.3 : 0)); }
+      for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) T(im, tx + i, ty + j, WD, j === 0 ? 2.2 : i === 11 ? 1.8 : i === 0 ? 0.6 : j === 11 ? 0.5 : 1.3 + (((i >> 2) + j * 3 + sd) % 5 === 0 ? -0.3 : 0));
       for (let j = 0; j < 12; j++) lift(im, tx - 1, ty + j, -1);
-      const hx = 5 + (sd % 3), hy = 5 + ((sd >> 1) % 3); for (const [dx, dy, n] of [[1, -1, 4], [-1, 1, 3], [1, 1, 3]]) for (let s = 1; s <= n; s++) T(im, tx + hx + dx * s, ty + hy + Math.round(dy * s * 0.7), TAR, 0.5);
-      glyph(im, tx + 4, y0 + 8, 'abc|dee', { a: IR[2], b: IR[4], c: IR[3], d: IR[1], e: IR[2] });                     // the drift-bolt's head in the stretcher
-      for (let j = 0; j < 5; j++) T(im, tx + 6, y0 + 10 + j, RU, j < 3 ? 1.4 : 0.8); }
+      const hx = 5 + (sd % 3), hy = 5 + ((sd >> 1) % 3); for (const [dx, dy, n] of [[1, -1, 4], [-1, 1, 3], [1, 1, 3]]) for (let s = 1; s <= n; s++) T(im, tx + hx + dx * s, ty + hy + Math.round(dy * s * 0.7), WD, 0.2);
+      glyph(im, tx + 5, y0 + 5, 'ab|cd', { a: IR[3], b: IR[4], c: IR[1], d: IR[2] }); }                                // the drift-bolt's head in the stretcher over the tie
   }
   return roll(im, 0, -5);
 }

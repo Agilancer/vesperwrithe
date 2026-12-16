@@ -73,14 +73,14 @@ export const bellShrine = obj(220, 250, (T, W, H) => { const yb = H - 2, pf = yb
 
 const stone = (T, cx, cy, rx, ry, t = 2.3) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry, d = u * u + w * w; if (d > 1) continue; const l = u * 0.6 - w * 0.8;
     T.px(x, y, at(CY, t + (l > 0.45 && d > 0.45 ? 1.4 : l > 0.1 ? 0.5 : l < -0.5 ? -1 : 0) + (vnoise(x / 4, y / 3, cx) > 0.72 ? -0.6 : 0))); } };
-export const gibbetThorn = obj(340, 320, (T, W, H) => { const yb = H - 4, x = 150;
-  thorn(T, x, yb - 4, { len: 104, w: 17, seed: 7, depth: 4, limbs: 5, wind: -1, lean: 0.9 });
+export const gibbetThorn = obj(360, 340, (T, W, H) => { const yb = H - 4, x = 170;
+  thorn(T, x, yb - 4, { len: 136, w: 20, seed: 7, depth: 4, limbs: 5, wind: -1, lean: 0.9 });
   // the long limb the cage hangs from: out of the trunk at 128 up, reaching downwind-of-nothing to the right (the one limb the gale could not turn), a chain and the cage
   // where the trunk is at 70% of its length (the thorn painter's own trunk walk)
-  let tx = x, ty = yb - 4, ang = Math.PI / 2 + 0.22 * 0.9; const st = Math.ceil(104 * 1.4); for (let i = 0; i < st * 0.62; i++) { ang += 0.42 * 0.9 / st; tx += Math.cos(ang) * 104 / st; ty -= Math.sin(ang) * 104 / st; }
+  let tx = x, ty = yb - 4, ang = Math.PI / 2 + 0.22 * 0.9; const st = Math.ceil(136 * 1.4); for (let i = 0; i < st * 0.8; i++) { ang += 0.42 * 0.9 / st; tx += Math.cos(ang) * 136 / st; ty -= Math.sin(ang) * 136 / st; }
   const lx = Math.round(tx), ly = Math.round(ty); limb(T, [[lx, ly + 2], [lx + 36, ly - 4], [lx + 76, ly - 6], [lx + 112, ly]], 11, 4);
   limb(T, [[lx + 76, ly - 6], [lx + 88, ly - 24], [lx + 86, ly - 36]], 4, 2); limb(T, [[lx + 40, ly - 4], [lx + 50, ly - 22]], 4, 2);
-  const hx = lx + 98; for (let y = ly + 4; y < ly + 30; y += 3) { T.rect(hx - 1, y, 2, 2, Ir[2]); T.px(hx, y + 2, Ir[1]); } T.rect(hx - 3, ly + 1, 6, 3, Ir[2]); cage(T, hx, ly + 33, 22, 46);
+  const hx = lx + 98; for (let y = ly + 4; y < ly + 16; y += 3) { T.rect(hx - 1, y, 2, 2, Ir[2]); T.px(hx, y + 2, Ir[1]); } T.rect(hx - 3, ly + 1, 6, 3, Ir[2]); cage(T, hx, ly + 19, 22, 46);
   // a cairn of rounded stones at the foot, roots gripping the rock
   for (let i = 0; i < 14; i++) { const r = 6 + hash(i, 1, 9) * 5, lv = Math.floor(i / 5), cx2 = x + 40 + (hash(i, 2, 9) - 0.5) * (46 - lv * 14), cy2 = yb - r * 0.6 - lv * 9; stone(T, cx2, cy2, r, r * 0.66, 2 + hash(i, 3, 9) * 0.7); }
   scree(T, x - 70, x + 120, yb, (xx) => yb - 6 + Math.round(5 * Math.abs(Math.sin(xx / 13))), { seed: 11 });

@@ -33,10 +33,10 @@ const paint = (img) => { const m = new Img(30, 26), ON = 0xffffffff;
     img.px(x, y, d ? (top || rt ? DP[2] : DP[0]) : top || rt ? CP[3] : bot ? CP[0] : (y % 4 === 2 && H(x >> 2, y, 8) > 0.5) ? CP[1] : CP[2]); } };
 
 // cart ruts worn into bedrock: two grooves (a lit far lip, the dark trough, a grit floor) tapering out at either end, grit in the bottoms,
-// rain standing in one with the moon in it
+// rain standing dark in one with a dull gleam
 const ruts = (img) => { for (const [y0, sd, a, b] of [[0, 1, 1, 58], [4, 2, 3, 59]]) for (let x = a; x < b; x++) { const e = Math.min(x - a, b - 1 - x), y = y0 + (H((x + sd * 7) >> 4, sd, 3) > 0.7 ? 1 : 0), grit = H(x >> 1, sd, 5) > 0.72;
     if (e < 2) { img.px(x, y + 1, DP[1]); continue; } img.px(x, y, e < 5 ? DP[3] : BAS[4]); img.px(x, y + 1, DP[0]); img.px(x, y + 2, grit ? BAS[3] : DP[1]); }
-  for (let x = 36; x < 44; x++) { img.px(x, 6, x === 36 || x === 43 ? DP[0] : IC[1]); } hl(img, 39, 6, 2, ST[5]); img.px(41, 6, IC[3]); };
+  for (let x = 36; x < 44; x++) { img.px(x, 6, x === 36 || x === 43 ? DP[0] : DP[2]); } hl(img, 39, 6, 2, ST[4]); };
 
 // a quarryman's drill-hole row on a split face: under the block's lit top arris, half-round channels left by plug-and-feather (the inner wall
 // facing the moon lit, the far one dark, the round of the drill tip at each foot), one iron plug still driven between its feathers, its head
