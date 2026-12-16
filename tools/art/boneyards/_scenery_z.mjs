@@ -29,8 +29,8 @@ const toppledBoard = () => mk(56, 22, (img) => {
 const clods = () => mk(46, 14, (img) => {
   clod(img, 11, 12, 8, 5, 11, { R: DT, b: 2 });
   for (let y = 8; y <= 12; y++) { img.px(18, y, DT[4]); img.px(17, y, DT[3]); }
-  flint(img, 21, 10.5, 2.6, 2.2, 5, { whole: true });
   clod(img, 28, 12, 5.5, 4.5, 12, { R: DT, b: 2, turf: true });
+  flint(img, 21, 10.5, 2.6, 2.2, 5, { whole: true });
   twine(img, [[32, 9], [34, 10.5], [33.5, 12.5]], RB, 2); twine(img, [[31.5, 11], [33, 13]], RB, 1);
   clod(img, 38, 12, 3.6, 2.6, 13, { R: DT, b: 2 }); clod(img, 43, 12, 2, 1.6, 14, { R: DT, b: 1 }); clod(img, 3, 12, 2, 1.6, 15, { R: DT, b: 1 });
   return []; });
