@@ -112,32 +112,32 @@ function ceilStar() {
   return im;
 }
 
-// 25. interlace-carved beam ends (64): oak joists run back into the ceiling, their ends cut square and carved each with a knot of
-// a ring and a lozenge interlaced (the over-and-under kept, the grooves dark, the lips lit, a brass ward-nail at the heart); the boarding's
+// 25. interlace-carved beam ends (64): oak joists run back into the ceiling, their ends cut square and carved each in a sunk panel with
+// a two-strand plait (the over-and-under kept, the grooves dark, the lips lit, a brass ward-nail in a top corner); the boarding's
 // edge runs over them; between them you look up into the joist bays, the boards' undersides in shade; the floor above is dark stone
 function ceilBeamEnds() {
-  const S = 64, im = mkI(S, DP, 1), BT = 36, BW = 14, BH = 16;
-  for (let y = 0, j = 0; y < BT - 6; y += 10, j++) for (let x = Math.floor(h3(j, 1, 251) * S), n = 0, done = 0; done < S; n++) { let w = 22 + Math.floor(h3(n, j, 252) * 22); if (done + w > S - 10) w = S - done;
-    const b = 1 + h3(n, j, 253) * 0.6; for (let jj = 0; jj < Math.min(10, BT - 6 - y); jj++) for (let i = 0; i < w; i++) T(im, x + i, y + jj, DP, i === 0 || jj === 0 ? 0.3 : jj === 1 ? b + 0.6 : b); x += w; done += w; }
+  const S = 64, im = mkI(S, DP, 1), BT = 34, BW = 18, BY = BT + 4;
+  for (let y = 0, j = 0; y < BT - 4; y += 10, j++) for (let x = Math.floor(h3(j, 1, 251) * S), n = 0, done = 0; done < S; n++) { let w = 22 + Math.floor(h3(n, j, 252) * 22); if (done + w > S - 10) w = S - done;
+    const b = 1 + h3(n, j, 253) * 0.6; for (let jj = 0; jj < Math.min(10, BT - 4 - y); jj++) for (let i = 0; i < w; i++) T(im, x + i, y + jj, DP, i === 0 || jj === 0 ? 0.3 : jj === 1 ? b + 0.6 : b); x += w; done += w; }
   // the floor above's flags in section, then the boarding's edge
-  for (let x = 0; x < S; x++) { T(im, x, BT - 6, PL, 3.2); T(im, x, BT - 5, PL, 2.4); T(im, x, BT - 4, PL, 2.4); T(im, x, BT - 3, PL, 1.4);
-    T(im, x, BT - 2, BK, 3.4); T(im, x, BT - 1, BK, 2.6); T(im, x, BT, BK, 2.6); T(im, x, BT + 1, BK, 1.6); }
-  for (const x of [11, 50]) for (let y = BT - 2; y < BT + 2; y++) T(im, x, y, BK, 0.8);
-  for (const x of [27, 59]) for (let y = BT - 6; y < BT - 2; y++) T(im, x, y, PL, 1);
+  for (let x = 0; x < S; x++) { T(im, x, BT - 4, PL, 3.2); T(im, x, BT - 3, PL, 2.4); T(im, x, BT - 2, PL, 2.4); T(im, x, BT - 1, PL, 1.4);
+    T(im, x, BT, BK, 3.4); T(im, x, BT + 1, BK, 2.6); T(im, x, BT + 2, BK, 2.6); T(im, x, BT + 3, BK, 1.6); }
+  for (const x of [5, 47]) for (let y = BT; y < BT + 4; y++) T(im, x, y, BK, 0.8);
+  for (const x of [27, 59]) for (let y = BT - 4; y < BT; y++) T(im, x, y, PL, 1);
   // the joist bays: the boards' undersides going back, in shade
-  for (let y = BT + 2; y < S; y++) for (let x = 0; x < S; x++) { const d = y - BT - 2; T(im, x, y, BK, d % 5 === 4 ? 0.6 : 1.4 - d * 0.02); }
-  // the beam ends, one every 32; their knots cross the other way about on the second, never stamped
-  for (const [bx, flip] of [[9, 0], [41, 1]]) {
-    for (let j = 0; j < BH + 2; j++) for (let i = 0; i < BW; i++) { const y = BT + 2 + j; let t = 2.8; if (i === 0) t = 1.6; else if (i === BW - 1) t = 4; else if (j === BH + 1) t = 1.6; else if (j === BH) t = 2.2; T(im, bx + i, y, BK, t); }
-    T(im, bx - 1, BT + 2, BK, 0.4); for (let j = 0; j < BH + 2; j++) T(im, bx - 1, BT + 2 + j, BK, 0.6);
-    // the knot: a ring and a lozenge interlaced, crossing eight times, over and under in turn (the second end begins under)
-    const kx = bx + 7, ky = BT + 10, onR = (x, y) => Math.abs(Math.hypot(x + 0.5 - kx, y + 0.5 - ky) - 4) < 0.62, onL = (x, y) => Math.abs(Math.abs(x + 0.5 - kx) + Math.abs(y + 0.5 - ky) - 6) < 0.75;
-    for (let y = ky - 7; y <= ky + 7; y++) for (let x = kx - 7; x <= kx + 7; x++) { const r = onR(x, y), l = onL(x, y); if (!r && !l) continue;
-      let top = r ? 'r' : 'l'; if (r && l) { const q = (Math.atan2(y + 0.5 - ky, x + 0.5 - kx) + Math.PI) / (Math.PI / 4); top = (Math.floor(q) % 2 === 0) !== !!flip ? 'r' : 'l'; }
-      if (r && l && top === 'l' && onL(x, y)) { T(im, x, y, BK, 0.8); } else T(im, x, y, BK, 0.8);
-      const on = top === 'r' ? onR : onL; if (!on(x, y + 1) && !(r && l)) T(im, x, y + 1, BK, 3.8); }
-    stud(im, kx - 1, ky - 1, 2, 1); }
-  for (let x = 0; x < S; x++) T(im, x, S - 1, BK, (x >= 9 && x < 23) || (x >= 41 && x < 55) ? 1.6 : 0.6);
+  for (let y = BY; y < S; y++) for (let x = 0; x < S; x++) { const d = y - BY; T(im, x, y, BK, d % 6 === 5 ? 0.6 : 1.4 - d * 0.02); }
+  // the beam ends, one every 32, each with a sunk panel carved with a two-strand plait; the second plait crosses the other way about
+  for (const [bx, flip] of [[7, 0], [39, 1]]) {
+    for (let y = BY; y < S; y++) for (let i = 0; i < BW; i++) { let t = 2.8; if (i === 0) t = 1.8; else if (i === BW - 1) t = 4; else if (i === BW - 2) t = 3.4; else if (y === BY) t = 2.2; if (y === S - 1) t = 1.6; T(im, bx + i, y, BK, t); }
+    for (let y = BY; y < S; y++) T(im, bx - 1, y, BK, 0.5);
+    const px0 = bx + 3, px1 = bx + BW - 3, py0 = BY + 3, py1 = S - 3, cx = (px0 + px1) / 2, A = 2.6, PER = 10;
+    for (let y = py0 - 1; y <= py1; y++) for (let x = px0 - 1; x <= px1; x++) { if (y === py0 - 1 || x === px0 - 1) { T(im, x, y, BK, 1.2); continue; } if (y === py1 || x === px1) { T(im, x, y, BK, 3.6); continue; } T(im, x, y, BK, 1); }
+    for (let y = py0; y < py1; y++) { const ph = (2 * Math.PI * (y - py0 + 0.5)) / PER, x1 = cx + A * Math.sin(ph), x2 = cx - A * Math.sin(ph), cross = Math.round((y - py0 + 0.5) / (PER / 2)), oneTop = (cross + flip) % 2 === 0;
+      for (let x = px0; x < px1; x++) { const d1 = x + 0.5 - x1, d2 = x + 0.5 - x2, on1 = Math.abs(d1) < 1.45, on2 = Math.abs(d2) < 1.45; if (!on1 && !on2) continue;
+        const top = on1 && on2 ? (oneTop ? 1 : 2) : on1 ? 1 : 2, d = top === 1 ? d1 : d2, other = top === 1 ? d2 : d1;
+        let t = d < -0.5 ? 2.2 : d > 0.5 ? 4 : 3.2; if (!(on1 && on2) && Math.abs(other) < 2.4 && ((top === 1) !== oneTop)) t = 0.6;   // the under strand dips into its groove beside the over one
+        T(im, x, y, BK, t); } }
+    stud(im, bx + BW - 5, BY + 1, 2, 1); }
   return im;
 }
 

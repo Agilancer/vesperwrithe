@@ -43,10 +43,10 @@ export const loggia = () => mk(410, 230, (T) => { const yb = 229, x0 = 10, x1 = 
 // 3: a college front with its lantern tower
 export const college = () => mk(370, 360, (T) => { const cx = 185, yb = 359, x0 = 10, x1 = 360, g = 96, u = 88, ey = yb - g - u - 12;
   K.ablaq(T, x0, ey, x1, yb, { ref: yb, seed: 21 });
-  K.stringCourse(T, x0, x1, yb - g - 9, { h: 9, seed: 5 }); K.streaks(T, x0, x1, yb - g, 14, { seed: 3, dens: 0.3 });
+  K.stringCourse(T, x0, x1, yb - g - 9, { h: 9, seed: 5, span: 104, off: 30 }); K.streaks(T, x0, x1, yb - g, 14, { seed: 3, dens: 0.3 });
   K.doorway(T, cx, yb, { stoop: 2, seed: 11 });
-  for (const dx of [-130, -78, 78, 130]) K.lancet(T, cx + dx, yb - 42 - 34, 24, 34, { lit: dx === 78 });
-  for (const dx of [-140, -84, -28, 28, 84, 140]) K.lancet(T, cx + dx, yb - g - 42 - 36, 24, 36, { lit: dx === -84 || dx === 28 });
+  for (const dx of [-130, -78, 78, 130]) K.lancet(T, cx + dx, yb - 42 - 34, 24, 34, { lit: dx === 78, grille: dx === 78 });
+  for (const dx of [-140, -84, -28, 28, 84, 140]) K.lancet(T, cx + dx, yb - g - 42 - 36, 24, 36, { lit: dx === -84, grille: dx === -84 || dx === 28 || dx === 140 });
   K.damp(T, x0, x1, yb, 10, { seed: 4 });
   // the cornice: a corbel table under an iron-slated eave
   K.corbels(T, x0, x1, ey + 12, { p: 9, h: 8, R: Mb, b: 2.6 }); for (let x = x0; x < x1; x++) for (let j = 0; j < 12; j++) T.px(x, ey + j, at(Mb, 2.6 + (j === 0 ? 1 : j === 11 ? -1.2 : 0)));

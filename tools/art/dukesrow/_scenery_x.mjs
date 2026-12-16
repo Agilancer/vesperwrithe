@@ -2,7 +2,7 @@
 import { mk, item, lift, over, block, bar, bolt, bead, shade, shift, path, spiral, line1, tube, blade, turned, ball, ring, flameS, candleCup,
   gScroll, beadRow, acanthus, acanthusL, rubbed, mossy, soot, H, idx, cl, OL, G, BZ, I, ST, LS, CR, LM, CP, GV, LF, GR, BK, WD, FS, GG, FL, CL, MO, MS, WT, PL, VG, HL,
   DP, WX, BN, RG, RB, RU, DT, FC } from './_scenery_kit2.mjs';
-import { E } from './_scenery_kit2.mjs';
+import { E, lerp } from './_scenery_kit2.mjs';
 const IC = E.ice;
 
 // ------------------------------------------------------------ sw_cartel_clock
@@ -35,11 +35,11 @@ const cartelClock = () => mk(30, 50, (img) => { const cx = 15, dy = 18, r = 7;
   return []; });
 
 // ------------------------------------------------------------ sw_bust_console
-// an ancestor in grey stone on a gilt console: a full-bottomed periwig in rows of tight curls framing a heavy face (blank eyes, the nose chipped),
-// a lace jabot at the throat, a cloak knotted on one shoulder, a turned socle; the console a gilt scrolled bracket with an acanthus down its face,
-// volutes at its shoulders and a curl at its foot. Dull stone, mid values: not a figure, a thing.
+// an ancestor in grey stone on a gilt console: a full-bottomed periwig in rows of tight carved curls framing a heavy face (blank eyes under a
+// strong brow, the nose chipped, a set mouth), a lace jabot at the throat, a cloak knotted on one shoulder, a turned socle; the console a gilt
+// scrolled bracket with an acanthus down its face, volutes at its shoulders and a curl at its foot. Dull stone, mid values: not a figure, a thing.
 const bustConsole = () => mk(26, 50, (img) => { const cx = 13;
-  const S = (t) => LM[cl(t, 0, 2)], Sd = (t) => (t <= 0 ? ST[2] : t === 1 ? LM[0] : S(t - 1));    // stone tones: 0 deep .. 3 lit
+  const T = [ST[2], LM[0], E.limeH[1], LM[2]];  const S = (t) => T[cl(t, 0, 3)];            // stone tones: 0 deep .. 3 lit (never the pale top of the ramp)
   // the console: a shelf with a gilt bead, the bracket tapering under it with its volutes and leaf
   for (let x = cx - 10; x <= cx + 10; x++) { img.px(x, 31, G[x > cx + 5 ? 3 : 2]); img.px(x, 32, G[1]); img.px(x, 33, G[x > cx + 6 ? 2 : 1]); img.px(x, 34, G[0]); }
   beadRow(img, cx - 9, cx + 9, 35, 3);
@@ -48,79 +48,83 @@ const bustConsole = () => mk(26, 50, (img) => { const cx = 13;
   acanthusL(img, [[cx, 37], [cx + 0.5, 41], [cx, 45]], 2.4, { lobes: 2, base: true });
   tube(img, spiral(cx + 0.5, 47.5, 1.6, -Math.PI, 0.8, -1, 0.4), { R: G, b: 2, w0: 2, w1: 1 });
   // the socle
-  turned(img, cx, [[27, 3.5], [28, 2.5], [29, 3], [30, 5]], LM, 1);
-  // the shoulders and the cloak: broad, falling in folds, knotted on the east shoulder
-  for (let y = 18; y < 27; y++) { const hw = 7 + (y - 18) * 0.35 - (y > 24 ? (y - 24) * 1.4 : 0); for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw), fold = Math.sin((x - cx) * 0.9 + (y - 18) * 0.5);
-      let t = 1 + (u > 0.7 ? 1 : u < 0.2 ? -1 : 0) + (fold > 0.75 && y > 20 ? 1 : fold < -0.75 && y > 20 ? -1 : 0); if (y === 18) t += 1; img.px(x, y, Sd(t)); } }
-  for (const [x, y] of [[cx + 5, 19], [cx + 6, 19], [cx + 5, 20], [cx + 6, 20]]) img.px(x, y, S(2)); img.px(cx + 4, 20, LM[0]); img.px(cx + 5, 21, LM[0]);
-  // the jabot: a little cascade of lace at the throat
-  for (let y = 16; y < 22; y++) { const hw = 1 + (y - 16) * 0.4; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) img.px(x, y, S((x + y) % 2 ? 2 : 1)); }
-  // the periwig: a mass of tight curls in rows, parted on the crown, falling to the shoulders on both sides
-  for (let y = 2; y < 21; y++) { const top = y < 5 ? 6 - (5 - y) * 1.7 : 8.5, hw = y > 16 ? 8.5 - (y - 16) * 0.3 : top; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) {
-      const inFace = y >= 5 && y <= 15 && Math.abs(x + 0.5 - cx) <= 4.2 - (y > 13 ? (y - 13) * 0.6 : 0); if (inFace) continue; const cxl = ((x + (y >> 1)) % 3 + 3) % 3, cyl = y % 2;
-      let t = (cxl === 0 ? 1 : cxl === 1 ? 2 : 0) + (x > cx + 3 ? 1 : x < cx - 4 ? -1 : 0) - (cyl ? 0 : 0); if (y === 2) t += 1; if (x === cx && y < 6) t = 0; img.px(x, y, Sd(t)); } }
-  // the face: heavy brow, shaded west side, a lit east cheek, the nose (its tip chipped away), blank eyes, a set mouth, a double chin
-  for (let y = 5; y <= 15; y++) for (let x = cx - 4; x <= cx + 4; x++) { if (Math.abs(x + 0.5 - cx) > 4.2 - (y > 13 ? (y - 13) * 0.6 : 0)) continue; const u = (x + 0.5 - cx) / 4.2;
-    let t = 2 + (u > 0.45 ? 1 : u < -0.4 ? -1 : 0); if (y === 8) t -= 1; if (y === 14) t -= 1; img.px(x, y, Sd(t)); }
-  for (const x of [cx - 3, cx - 2, cx + 1, cx + 2]) img.px(x, 9, Sd(1)); img.px(cx + 2, 9, Sd(2));
-  for (let y = 9; y < 13; y++) { img.px(cx, y, Sd(3)); img.px(cx - 1, y, Sd(1)); } img.px(cx, 12, ST[3]); img.px(cx + 1, 12, Sd(2));
-  img.px(cx - 1, 13, Sd(0)); img.px(cx, 13, Sd(1)); img.px(cx + 1, 13, Sd(1));
+  turned(img, cx, [[27, 3.5], [28, 2.5], [29, 3], [30, 5]], [ST[2], LM[0], LM[1], LM[2], LM[2]], 1);
+  // the shoulders under the cloak: broad, its folds running down from the knot on the east shoulder
+  for (let y = 19; y < 27; y++) { const hw = 9.4 + (y - 19) * 0.35 - (y > 23 ? (y - 23) * (y - 23) * 0.9 : 0); for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw), fold = ((x - cx - (y - 19) * 0.6) % 4 + 4) % 4;
+      let t = 1 + (u > 0.72 ? 1 : u < 0.18 ? -1 : 0) + (fold < 1 && y > 20 ? -1 : 0); if (y === 19) t += 1; img.px(x, y, S(t)); } }
+  bead(img, cx + 5, 19); img.px(cx + 4, 21, S(0)); img.px(cx + 6, 21, S(0));
+  // the periwig: a crown of rolled curls on top, then long ringlets falling to the shoulders on both sides (each ringlet a 2 px twist, lit on its
+  // east edge, notched every two rows), the whole mass darker on the west and deeper where it meets the face
+  const inFace = (x, y) => y >= 6 && y <= 16 && Math.abs(x + 0.5 - cx) <= 4.3 - (y > 13 ? (y - 13) * 0.7 : 0);
+  for (let y = 2; y < 22; y++) { const hw = y < 6 ? 8.6 - (6 - y) * 1.5 : y > 17 ? 8.8 - (y - 17) * 0.5 : 8.8; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) { if (inFace(x, y)) continue;
+      const side = x < cx ? -1 : 1, l = (x - cx) / 8.8 * 0.6 - (y - 9) / 11 * 0.8; let t = l > 0.3 ? 2 : l < -0.35 ? 0 : 1;
+      if (y < 6) { const k = ((x + (y % 2 ? 1 : 0)) % 3 + 3) % 3; t += k === 2 ? 1 : k === 0 ? -1 : 0; }
+      else { const k = ((x - cx + 20) % 2), notch = (y + (((x - cx + 20) >> 1) % 2)) % 3 === 0; t += k === (side > 0 ? 1 : 0) ? 1 : 0; if (notch && k !== (side > 0 ? 1 : 0)) t -= 1; }
+      if (Math.abs(x + 0.5 - cx) <= 5.2 && y >= 6 && y <= 16) t = Math.min(t, 1); if (x === cx && y < 6) t = 0; img.px(x, y, S(t)); } }
+  // the face: forehead, brow, blank eyes, the nose (its tip chipped away), a set mouth, a heavy chin; lit on its east
+  for (let y = 6; y <= 16; y++) for (let x = cx - 5; x <= cx + 5; x++) { if (!inFace(x, y)) continue; const u = (x + 0.5 - cx) / 4.3; img.px(x, y, S(2 + (u > 0.4 ? 1 : u < -0.45 ? -1 : 0))); }
+  for (let x = cx - 3; x <= cx + 3; x++) img.px(x, 9, S(x === cx ? 2 : 1)); img.px(cx - 2, 10, S(0)); img.px(cx + 2, 10, S(1));
+  for (let y = 10; y < 13; y++) { img.px(cx, y, S(3)); img.px(cx - 1, y, S(1)); } img.px(cx, 13, S(1)); img.px(cx - 1, 13, S(0));
+  img.px(cx - 1, 14, S(0)); img.px(cx, 14, S(0)); img.px(cx + 1, 14, S(1)); img.px(cx - 1, 16, S(1)); img.px(cx, 16, S(1));
+  // the jabot: lace falling in two tiers at the throat
+  for (let y = 17; y < 22; y++) { const hw = 1 + (y - 17) * 0.45; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) img.px(x, y, S(y === 19 ? 1 : x > cx ? 3 : 2)); }
   // moss on the west shoulder, a lichen stain on the wig
-  mossy(img, cx - 7, 18, 4, 2); over(img, cx - 6, 6, VG[1]); over(img, cx - 5, 6, VG[2]); over(img, cx - 6, 7, VG[1]);
+  mossy(img, cx - 7, 19, 4, 2); over(img, cx - 6, 5, VG[1]); over(img, cx - 5, 5, VG[2]); over(img, cx - 6, 6, VG[1]);
   return []; });
 
 // ------------------------------------------------------------ sw_dolphin_spout
-// a garden wall fountain: a lead dolphin, head down (a bulging brow, a round eye, an open mouth), its scaled body arching up and over into a curled
-// tail, gilt left on its fins; a thin thread of water falls from its mouth into a stone scallop basin on a corbel, the water lying level at the rim
-// with one cold sheen row; green weed where it overflows the lip
-const dolphinSpout = () => mk(36, 60, (img) => {
-  // the basin: a scallop shell seen from the front, its ribs fanning from the hinge to a scalloped lip, the water level at its rim
-  const bx = 17, by0 = 43, bw = 13, bh = 11;
-  for (let y = by0; y <= by0 + bh; y++) { const v = (y - by0) / bh, hw = bw * Math.sqrt(Math.max(0, 1 - v * v * 0.95)); for (let x = Math.round(bx - hw); x <= Math.round(bx + hw); x++) {
-      const a = Math.atan2(x + 0.5 - bx, by0 + bh + 2 - y), rib = Math.cos(a * 11), u = (x + 0.5 - bx) / (hw + 0.5); let t = 4 + (rib > 0.55 ? 1 : rib < -0.55 ? -1 : 0) + (u > 0.55 ? 1 : u < -0.6 ? -1 : 0) - (v > 0.8 ? 1 : 0); img.px(x, y, LS[cl(t, 2, 6)]); } }
-  for (let x = bx - bw; x <= bx + bw; x++) { const k = Math.cos((x - bx) * 11 / bw * 0.75); img.px(x, by0, LS[k > 0.3 ? 6 : 5]); }
-  for (let x = bx - bw + 1; x <= bx + bw - 1; x++) img.px(x, by0 - 1, x % 5 === 2 || x % 5 === 3 ? IC[3] : WT[3]);                                         // the water at the rim, level
-  // weed and a green stain where it overflows the lip on the west, and drips
-  for (let y = by0 + 1; y < by0 + 8; y++) { over(img, bx - 9, y, y % 3 ? GR[2] : LF[3]); over(img, bx - 8, y, y < by0 + 5 ? GR[3] : GR[2]); } over(img, bx - 10, by0 + 1, GR[2]);
-  // the corbel under the hinge
-  for (let y = by0 + bh + 1; y < by0 + bh + 5; y++) { const hw = 4 - (y - by0 - bh - 1); for (let x = bx - hw; x <= bx + hw; x++) img.px(x, y, LS[x >= bx + hw ? 5 : x === bx - hw ? 2 : 4]); }
-  // the dolphin: body from behind the head arching up and over to the tail, tapering, lit along its upper right
-  const body = [[12, 28], [12, 21], [14, 14], [19, 9], [25, 8], [28, 11], [27, 15], [24, 15]];
-  tube(img, body, { R: I, b: 2, w0: 8, w1: 2 });
-  // scales: little arcs in a darker tone along the body's middle
-  const P = path(body, 1); P.forEach(([x, y, s, tx, ty], i) => { if (i % 3 || i < 3 || i > P.length - 6) return; const nx = -ty, ny = tx; over(img, Math.round(x + nx), Math.round(y + ny), I[1]); over(img, Math.round(x + nx + tx), Math.round(y + ny + ty), I[1]); });
-  // the tail fin: two gilt lobes spreading at the end of the curl
-  acanthusL(img, [[24, 15], [21, 13], [18, 14]], 2, { lobes: 2.5 }); acanthusL(img, [[24, 15], [22, 18], [19, 20]], 1.8, { lobes: 2.5 });
-  // the head: a big rounded brow, an open mouth at the bottom facing down and east, a round eye under a heavy brow, gill fin
-  for (let y = 25; y < 38; y++) for (let x = 6; x < 22; x++) { const u = (x + 0.5 - 13) / 7, v = (y + 0.5 - 31) / 6.5; if (u * u + v * v > 1) continue; const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.6 - v * 0.8 + nz * 0.5;
-    img.px(x, y, I[l > 0.85 ? 4 : l > 0.45 ? 3 : l > 0 ? 2 : 1]); }
-  for (let y = 35; y < 39; y++) for (let x = 12; x < 19; x++) { const d = Math.hypot((x + 0.5 - 15.5) / 3.2, (y + 0.5 - 37) / 2); if (d < 1) img.px(x, y, d < 0.6 ? HL[0] : I[1]); }       // the mouth
-  for (let x = 12; x <= 19; x++) img.px(x, 35, x > 16 ? I[4] : I[3]); img.px(19, 36, I[3]); img.px(19, 37, I[2]); img.px(12, 37, I[1]);
-  img.px(15, 30, HL[0]); img.px(16, 30, HL[0]); img.px(15, 29, I[1]); img.px(16, 29, I[4]); img.px(17, 29, I[3]); for (const x of [14, 15, 16, 17, 18]) img.px(x, 28, I[x > 15 ? 4 : 3]);     // the eye and its brow
-  acanthusL(img, [[10, 32], [6, 34], [4, 37]], 1.8, { lobes: 2 });                                                                                          // the gill fin, gilt
-  // lead bloom: pale oxide in patches where the rain sits
-  for (const [x, y] of [[13, 19], [20, 10], [9, 27]]) { over(img, x, y, LM[2]); over(img, x + 1, y, LM[1]); over(img, x, y + 1, LM[1]); }
+// a garden wall fountain: a lead dolphin seen side-on, head down (a bulging brow, an eye under a heavy lid, the beak open in a gape), its scaled
+// body arching up and over its back into a tail fluke; gilt left on its fins. A thread of water falls from its mouth into a half-round lead cistern
+// cast with a gilt swag and the year, the water lying level at the rim with one cold sheen row; green weed where it overflows the lip
+const dolphinSpout = () => mk(34, 58, (img) => { const sh = new Map(), put = (x, y, p) => sh.set(x + ',' + y, p), has = (x, y) => sh.has(x + ',' + y);
+  // the body: a tapering tube from the back of the head up, over and down into the fluke
+  const body = [[20, 29], [23, 23], [22, 16], [18, 11], [13, 9], [9, 11], [8, 15]];
+  { const P = path(body, 0.3), L = P[P.length - 1][2]; for (const [x, y, s, tx, ty] of P) { const w = lerp(4.6, 1.2, s / L); for (let k = -w; k <= w; k += 0.5) put(Math.round(x - ty * k), Math.round(y + tx * k), 1); } }
+  // the head in profile, facing west: brow, beak, the jaws open
+  const head = [[17, 24], [22, 25], [25, 30], [24, 35], [20, 39], [15, 40], [11, 40], [8, 38], [8, 36], [11, 33], [13, 28]];
+  { let y0 = 23, y1 = 41; for (let y = y0; y <= y1; y++) { const xs = []; for (let i = 0; i < head.length; i++) { const a = head[i], b = head[(i + 1) % head.length]; if ((a[1] <= y + 0.5 && b[1] > y + 0.5) || (b[1] <= y + 0.5 && a[1] > y + 0.5)) xs.push(a[0] + (y + 0.5 - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); } xs.sort((a, b) => a - b); for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) put(x, y, 1); } }
+  // shade the lead: bevel lit where the upper right is open, dark where the lower left is open; scales in arcs along the body
+  for (const key of sh.keys()) { const [x, y] = key.split(',').map(Number); let t = 3; if (!has(x + 1, y - 1) || !has(x, y - 1)) t = 4; else if (!has(x + 1, y)) t = 4; if (!has(x - 1, y + 1) || !has(x, y + 1)) t = 2; else if (!has(x - 1, y)) t = 2;
+    if (!has(x - 2, y + 2) && t === 3) t = 2; if (y < 24 && t === 3 && ((x * 2 + y) % 5 === 0)) t = 2; img.px(x, y, I[t]); }
+  // the gape: the lower jaw dropped, the mouth dark, the lip rolled and lit
+  for (const [x, y] of [[9, 37], [10, 37], [11, 37], [12, 37], [13, 36], [10, 38], [11, 38], [12, 38], [13, 37], [14, 37]]) img.px(x, y, HL[0]);
+  for (const [x, y] of [[9, 36], [10, 36], [11, 36], [12, 35], [13, 35]]) img.px(x, y, I[4]);
+  // the eye under a heavy lid, the brow ridge
+  img.px(17, 30, HL[0]); img.px(18, 30, HL[0]); img.px(17, 31, HL[0]); img.px(18, 31, I[1]); img.px(19, 30, I[4]); for (const x of [16, 17, 18, 19]) img.px(x, 29, I[x > 17 ? 5 : 4]); img.px(16, 31, I[2]);
+  // gilt fins: the pectoral fin off the throat, the dorsal fin on the arch, the fluke spreading at the tail's end
+  acanthusL(img, [[22, 35], [25, 38], [27, 41]], 1.8, { lobes: 2 }); acanthusL(img, [[22, 15], [26, 13], [28, 15]], 1.6, { lobes: 2 });
+  acanthusL(img, [[8, 15], [5, 13], [3, 10]], 1.8, { lobes: 2 }); acanthusL(img, [[8, 15], [5, 17], [3, 20]], 1.8, { lobes: 2 });
+  for (const [x, y] of [[16, 26], [20, 19], [12, 11]]) { over(img, x, y, LM[1]); over(img, x + 1, y, LM[2]); over(img, x, y + 1, LM[0]); }                 // lead bloom
+  // the cistern: a half-round lead tank, a rolled rim, a gilt swag between two gilt rosettes, the year in raised figures
+  const cy0 = 45, cw = 12, cx = 17;
+  for (let y = cy0; y < cy0 + 11; y++) { const v = (y - cy0) / 11, hw = y < cy0 + 3 ? cw : cw * Math.sqrt(Math.max(0, 1 - ((y - cy0 - 3) / 8.5) ** 2)); for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) { const u = (x + 0.5 - cx) / (hw + 0.5);
+      img.px(x, y, I[y === cy0 ? 4 : y < cy0 + 3 ? (y === cy0 + 2 ? 1 : 3) : 2 + (u > 0.55 ? 1 : u < -0.6 ? -1 : 0)]); } }
+  for (let x = cx - 6; x <= cx + 6; x++) { const y = cy0 + 5 + Math.round(Math.sin((x - cx + 6) / 12 * Math.PI) * 2); img.px(x, y, G[x > cx ? 2 : 1]); img.px(x, y + 1, G[0]); }
+  bead(img, cx - 8, cy0 + 4, true); bead(img, cx + 6, cy0 + 4, true);
+  for (const x of [cx - 3, cx - 1, cx + 1, cx + 3]) { img.px(x, cy0 + 8, I[3]); img.px(x, cy0 + 9, I[1]); }
+  for (let x = cx - cw + 1; x <= cx + cw - 1; x++) img.px(x, cy0 - 1, x % 6 === 1 || x % 6 === 2 ? IC[3] : WT[3]);                                   // the water at the rim, level
+  for (let y = cy0 + 1; y < cy0 + 7; y++) { over(img, cx - cw + 1, y, y % 3 ? GR[2] : LF[3]); over(img, cx - cw + 2, y, y < cy0 + 4 ? GR[3] : GR[2]); }       // weed where it spills
   return []; }, (img) => {
-  // the thread of water from the mouth to the basin: two px, falling in a slight arc, a splash ring at the rim
-  for (let y = 38; y < 42; y++) { const x = 16 + Math.round((y - 38) * 0.3); img.px(x, y, IC[3]); img.px(x + 1, y, IC[5]); }
-  for (const [x, y, c] of [[15, 41, IC[4]], [19, 41, IC[4]], [14, 42, IC[3]], [20, 42, IC[3]]]) img.px(x, y, c);
+  for (let y = 40; y < 44; y++) { img.px(10, y, IC[3]); img.px(11, y, IC[5]); } img.px(9, 43, IC[4]); img.px(12, 43, IC[4]);
   });
 
 // ------------------------------------------------------------ sw_fire_mark
-// a fire-insurance mark: the cast-lead plaque an insurer nails high on a house it covers, so its own firemen know it. An oval, its rolled rim gilt and
-// worn to the lead, the field painted black, a raised gilt sun in splendour, the policy number below; two nails, rust weeping from the lower one
-const fireMark = () => mk(18, 24, (img) => { const cx = 9, cy = 11.5, rx = 7.5, ry = 10;
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 18; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.sqrt(u * u + v * v); if (d > 1) continue; const l = u * 0.6 - v * 0.8;
-    let c; if (d > 0.8) { const worn = H(x >> 1, y >> 1, 7) > 0.55; c = worn ? I[l > 0.2 ? 4 : l < -0.3 ? 2 : 3] : G[l > 0.35 ? 3 : l < -0.3 ? 1 : 2]; if (d > 0.93) c = l > 0.2 ? (worn ? I[3] : G[2]) : I[1]; }
+// a fire-insurance mark: the cast-lead plaque an insurer nails high on a house it covers, so its own firemen know it. An upright oval, its rolled
+// rim gilt and worn to the lead, the field painted black, a raised gilt sun in splendour, the policy number in raised figures on a panel below;
+// two nails, rust weeping from the lower one
+const fireMark = () => mk(18, 25, (img) => { const cx = 9, cy = 12, rx = 7.6, ry = 10.6;
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 18; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.sqrt(u * u + v * v); if (d > 1) continue; const l = u * 0.6 - v * 0.8;
+    let c; if (d > 0.82) { const worn = H(x >> 1, y >> 1, 7) > 0.6; c = worn ? I[l > 0.2 ? 4 : l < -0.3 ? 2 : 3] : G[l > 0.35 ? 3 : l < -0.3 ? 1 : 2]; if (d > 0.94) c = l > 0.2 ? (worn ? I[3] : G[2]) : I[1]; }
     else c = BK[l > 0.3 ? 2 : 1]; img.px(x, y, c); }
-  // the sun: a raised disc with eight rays, straight and wavy by turns
-  for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * Math.PI, len = k % 2 ? 4.2 : 5.2; line1(img, [[cx - 0.5 + Math.cos(a) * 2.5, 8.5 + Math.sin(a) * 2.5], [cx - 0.5 + Math.cos(a) * len, 8.5 + Math.sin(a) * len]], () => G[Math.cos(a) * 0.6 - Math.sin(a) * 0.8 > 0.2 ? 3 : 2]); }
-  ball(img, cx - 0.5, 8.5, 2.4, G, 1);
-  // the number plate: a raised strip with three raised figures
-  for (let x = cx - 4; x <= cx + 3; x++) { img.px(x, 15, G[x > cx ? 3 : 2]); img.px(x, 18, G[0]); } for (let y = 16; y < 18; y++) { img.px(cx - 4, y, G[1]); img.px(cx + 3, y, G[2]); }
-  for (const x of [cx - 2, cx, cx + 2]) { img.px(x - 1, 16, G[3]); img.px(x - 1, 17, G[2]); } img.px(cx, 16, G[2]);
-  bolt(img, cx - 1, 1, I, 2); bolt(img, cx - 1, 20, I, 2);
-  return []; }, (img) => { for (let y = 22; y < 24; y++) img.px(9, y, RU[1]); });
+  // the sun: a raised disc with twelve rays, long and short by turns
+  for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * Math.PI, len = k % 2 ? 4.4 : 5.6; line1(img, [[cx - 0.5 + Math.cos(a) * 2.6, 8.5 + Math.sin(a) * 2.6], [cx - 0.5 + Math.cos(a) * len, 8.5 + Math.sin(a) * len]], () => G[Math.cos(a) * 0.6 - Math.sin(a) * 0.8 > 0.2 ? 3 : 2]); }
+  for (let y = 6; y < 12; y++) for (let x = cx - 3; x < cx + 3; x++) { const d = Math.hypot(x + 0.5 - cx + 0.5, y + 0.5 - 8.5); if (d > 2.7) continue; const l = (x + 0.5 - cx) * 0.6 - (y - 8) * 0.8; img.px(x, y, G[l > 0.8 ? 3 : l < -0.8 ? 1 : 2]); }
+  // the number panel and its figures: 1 7 4
+  for (let x = cx - 6; x <= cx + 5; x++) { img.px(x, 15, I[2]); img.px(x, 21, I[1]); } for (let y = 15; y <= 21; y++) { img.px(cx - 6, y, I[1]); img.px(cx + 5, y, I[3]); }
+  const fig = { 1: ['.1', '11', '.1', '.1'], 7: ['111', '..1', '.1.', '.1.'], 4: ['1.1', '1.1', '111', '..1'] }; let fx = cx - 5;
+  for (const n of [1, 7, 4]) { fig[n].forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '1') img.px(fx + i, 16 + j, G[i === r.length - 1 ? 3 : 2]); }); fx += fig[n][0].length + 1; }
+  bolt(img, cx - 1, 1, I, 2); bolt(img, cx - 1, 22, I, 2);
+  return []; }, (img) => { img.px(9, 24, RU[1]); img.px(9, 25, RU[0]); });
 
 // ------------------------------------------------------------ sw_link_snuffer
 // a link extinguisher by a mansion door: a wrought-iron trumpet, mouth up, on a scrolled bracket, where the link-boys who lit the dukes home pushed

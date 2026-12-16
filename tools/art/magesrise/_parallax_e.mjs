@@ -9,13 +9,16 @@ function prismSil(S, x, yb, len, ang, w, v) { const dx = Math.sin(ang), dy = -Ma
 
 // E1: crags of the Rise with dim crystal prisms rising out of them like spires, far and near (the crystals rimmed in dim violet, never lit)
 export const silCrystalSpires = silTx(240, (S, T, H) => {
-  // each spire a single thick hexagonal prism standing near upright out of the crag, now and then a shorter one leaning on it from its own socket
-  const spire = (x, yb, len, ang, v, o = {}) => { prismSil(S, x, yb + 6, len, ang, Math.max(7, len * 0.2), v); if (o.mate) prismSil(S, x + o.mate * len * 0.22, yb + 8, len * 0.5, ang + o.mate * 0.32, Math.max(6, len * 0.17), v); };
+  // each spire a cluster as quartz grows: a tall hexagonal prism with one or two shorter ones grown against its flank, near parallel, each with its facet edge
+  // catching a dim violet line on its lit side (so they read as crystal, never as stones or fingers)
+  const F = []; const spire = (x, yb, len, ang, v, k = 2) => { const w = Math.max(8, len * 0.2); for (let i = 0; i < k; i++) { const s2 = i === 0 ? 0 : i === 1 ? 1 : -1, L = len * (i === 0 ? 1 : i === 1 ? 0.62 : 0.45), ww = w * (i === 0 ? 1 : 0.8), a = ang + s2 * 0.1, xx = x + s2 * (w * 0.5 + ww * 0.5 - 1);
+      prismSil(S, xx, yb + 6, L, a, ww, v); F.push([xx, yb + 6, L, a, ww]); } };
   const far = (x) => H - 70 - pn(x, 128, 2) * 60 - pn(x, 32, 3) * 16; S.fn(0, W, far, H, 3);
-  for (const [x, len, ang, mate] of [[50, 96, -0.06, 1], [176, 60, 0.12, 0], [262, 78, 0.04, -1], [404, 120, -0.03, 1], [468, 54, 0.15, 0]]) spire(x, Math.round(far(x)), len, ang, 11, { mate });
+  for (const [x, len, ang, k] of [[50, 96, -0.06, 3], [176, 60, 0.1, 1], [262, 78, 0.04, 2], [404, 120, -0.03, 3], [468, 54, 0.12, 1]]) spire(x, Math.round(far(x)), len, ang, 11, k);
   const near = (x) => H - 30 - pn(x, 128, 6) * 50 - pn(x, 16, 7) * 8; S.fn(0, W, near, H, 1);
-  for (const [x, len, ang, mate] of [[126, 74, 0.08, -1], [330, 90, -0.05, 1], [492, 44, 0.12, 0]]) spire(x, Math.round(near(x)), len, ang, 10, { mate });
-  rockSil(S, (x) => H - 14 + pn(x, 32, 9) * 6, H, 1); });
+  for (const [x, len, ang, k] of [[126, 74, 0.08, 2], [330, 90, -0.05, 3], [492, 44, 0.1, 1]]) spire(x, Math.round(near(x)), len, ang, 10, k);
+  const post = (T2) => { for (const [x, yb, L, a, w] of F) { const dx = Math.sin(a), dy = -Math.cos(a), nx = Math.cos(a), ny = Math.sin(a); for (let t = 3; t < L - w * 0.9; t++) { const px = Math.round(x + dx * t + nx * w * 0.18), py = Math.round(yb + dy * t + ny * w * 0.18); const v = S.get(px, py); if (v === 10 || v === 11) T2.px(px, py, v === 10 ? Gv[0] : Gv[0]); } } };
+  rockSil(S, (x) => H - 14 + pn(x, 32, 9) * 6, H, 1); return post; });
 
 // E2: the reading halls' pointed domes on their drums in two depths (one design: the dome mask), their lanterns, the halls' ranges under them
 export const silDomes = silTx(208, (S, T, H) => {

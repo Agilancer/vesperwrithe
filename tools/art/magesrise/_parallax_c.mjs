@@ -75,10 +75,10 @@ export const ablaqHall = strip(224, { interior: true }, [
 // C5: the end of a hall: a great jali screen of eight-point stars set in three pointed arches, the night and the far towers showing through, a dais before it
 export const latticeScreen = strip(192, { stars: [120, 20] }, [
   { t: 0.62, fn: (B) => { for (const [x, h] of [[40, 10], [150, 0], [300, 30], [420, 8]]) K.wardTower(B, x, 210 + h, { w: 56, h: 190, cap: 64, storeys: [96], wins: [], door: false, seed: x, ring: 8, ringW: 9 }); } },
-  { t: 0.1, fn: (B, H) => { const gy = H - 22, front = new K.Cv(W, H, true); K.ablaq(front, 0, 0, W, gy, { ref: gy, seed: 41 }); const cs = [85, 256, 427], aw = 118, ys = 70;
-      for (const cx of cs) { const A = K.archShape(cx, ys, aw, { hs: 10, inset: 5, r: aw * 0.86 }); for (let y = Math.floor(A.apex); y < gy; y++) for (let x = cx - aw / 2 - 2; x < cx + aw / 2 + 2; x++) if (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw)) front.px(x, y, 0); }
+  { t: 0.1, fn: (B, H) => { const gy = H - 22, front = new K.Cv(W, H, true); K.ablaq(front, 0, 0, W, gy, { ref: gy, seed: 41 }); const cs = [85, 256, 427], aw = 118, ys = 96;
+      for (const cx of cs) { const A = K.archShape(cx, ys, aw, { hs: 10, inset: 5, r: aw * 0.7 }); for (let y = Math.floor(A.apex); y < gy; y++) for (let x = cx - aw / 2 - 2; x < cx + aw / 2 + 2; x++) if (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw)) front.px(x, y, 0); }
       for (let i = 0; i < front.d.length; i++) if (front.d[i] >>> 24) B.d[i] = front.d[i];
-      for (const cx of cs) { const A = K.voussoirs(B, cx, ys, aw, { t: 12, n: 23, hs: 10, inset: 5, r: aw * 0.86, keyRune: 5 }), inn = (x, y) => y < gy && (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw));
+      for (const cx of cs) { const A = K.voussoirs(B, cx, ys, aw, { t: 12, n: 23, hs: 10, inset: 5, r: aw * 0.7, keyRune: 5 }), inn = (x, y) => y < gy && (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw));
         K.lattice(B, cx - aw / 2 - 2, Math.floor(A.apex), cx + aw / 2 + 2, gy, inn, { p: 32, ox: cx - 16, oy: gy, b: 2.6 }); for (let x = cx - aw / 2; x < cx + aw / 2; x++) { B.px(x, gy - 1, Mb[2]); } } } },
   { t: 0.02, fn: (B, H) => { const gy = H - 22; for (const [y0, b] of [[gy, 2.6], [gy + 7, 2.3], [gy + 14, 2]]) for (let y = y0; y < y0 + 7; y++) for (let x = 0; x < W; x++) B.px(x, y, at(Mb, b + (y === y0 ? 1.2 : 0) - (K.pmod(x + y0 * 3, 48) === 0 ? 1.2 : 0))); } },
 ]);

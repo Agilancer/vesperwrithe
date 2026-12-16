@@ -22,7 +22,7 @@
 //  c  sf_coach_wheel     spare coach wheel                 52 x 56  a carriage wheel leant on a chock: grey-painted spokes lined in gold, iron tyre, gilt hub cap
 //  c  sf_sedan_poles     sedan chair poles in a rack       24 x 108 the two long carrying poles of a sedan chair stood in an oak rack, leather loops, gilt ferrules
 //  c  sf_cut_frame       empty gilt frame                  36 x 52  a carved gilt picture frame leant on its blocks, the canvas cut out of it (the wall shows)
-//  c  sf_noon_cannon     noon-gun sundial                  26 x 46  a bronze noon cannon on a dial plate with its burning-glass on an arc, on a stone pedestal
+//  c  sf_ormolu_jar      lidded jar with ormolu mounts     26 x 48  a tall covered jar glazed plum-black, gilt-bronze collar, lid knob and foot, on a carved gilt stand
 //  d  sf_fauteuil        gilt armchair                     30 x 42  a carved gilt fauteuil seen square, plum velvet back and seat, cabriole legs, worn velvet
 //  d  sf_tabouret        velvet footstool                  26 x 18  a tufted plum velvet tabouret on four little gilt cabriole legs, a bullion fringe
 //  d  sf_porter_chair    porter's hooded chair             36 x 66  a hall porter's hooded chair in plum leather, gilt nails, an oak base, a drawer for coals

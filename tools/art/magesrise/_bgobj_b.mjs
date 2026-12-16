@@ -13,7 +13,7 @@ export const crystalShrine = () => mk(310, 240, (T) => { const yb = 239, x0 = 6,
   K.bedrock(T, x0, x1, top, yb, { seed: 7, b: 1.6, bed: 11, dip: 0.14 });
   // the seam in the tor's right shoulder the crystals grew out of: a dark split running down and in
   const seam = [[150, yb - 150], [146, yb - 136], [149, yb - 118], [144, yb - 100], [146, yb - 84]]; for (let i = 0; i + 1 < seam.length; i++) { const [xa, ya] = seam[i], [xb, yb2] = seam[i + 1]; for (let y = ya; y <= yb2; y++) { const x = Math.round(xa + (xb - xa) * (y - ya) / (yb2 - ya)); T.px(x, y, Dp[0]); T.px(x + 1, y, Dp[1]); T.px(x - 1, y, at(St, 0.6)); } }
-  K.cluster(T, 150, yb - 140, 70, { n: 6, seed: 3, spread: 1.1, lean: 0.35, R: Gv, mix: true, R2: Ic, b: 1.0, wk: 0.16 });
+  K.cluster(T, 150, yb - 140, 70, { n: 6, seed: 3, spread: 1.1, lean: 0.35, R: Gv, b: 1.0, wk: 0.16 });
   K.cluster(T, 146, yb - 98, 40, { n: 4, seed: 9, spread: 0.9, lean: 0.7, R: Gv, b: 1.0, wk: 0.18 });
   for (const [x, y, len, ang, w] of [[52, yb - 36, 22, -0.75, 6], [24, yb - 30, 14, -0.5, 5], [296, yb - 44, 16, 0.6, 5]]) K.prism(T, x, y, len, ang, w, { R: Gv, b: 1.0, inner: w >= 6 });
   // the shrine niche in the right flank: an aedicule of ablaq on two colonnettes, the niche dark, a capped ward-stone inside it

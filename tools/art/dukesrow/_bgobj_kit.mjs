@@ -411,3 +411,11 @@ export function basin(T, cx, y, w, h, o = {}) { const R = o.R ?? DR, b = o.b ?? 
   for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const k = ((x - cx + 600) % 6); if (k === 1 || k === 2 || k === 3) T.px(x, y + 3, at(R, b - 0.4)); }
   if (o.water !== false) for (let x = Math.floor(cx - hw + 3); x < cx + hw - 3; x++) { T.px(x, y + 1, pn(x, 8, 3) > 0.45 ? Mi[2] : Mi[1]); T.px(x, y + 2, Wt[3]); }
   return y; }
+// CARVED stone (a statue, a mask): paints mask cells by part value with its own { R, b }: the moon on upper-right edges (+1.4), lower-left edges in shadow (-1),
+// and a separation line in the part's darkest step where it meets a different part on its shadow (lower-left) side only
+export function carve(T, M, x0, y0, x1, y1, parts) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const v = M.get(x, y); if (!v) continue; const P = parts[v] ?? parts[1]; if (!P) continue;
+    let ul = 0; for (let k = 1; k <= 3; k++) { if (M.get(x + k, y - k) === 0) break; ul = k; } let sh = 0; for (let k = 1; k <= 2; k++) { if (M.get(x - k, y + k) === 0) break; sh = k; }
+    let t = P.b + (ul === 0 ? 1.4 : ul === 1 ? 0.6 : 0) - (sh === 0 ? 1 : 0); if (!M.get(x, y - 1)) t = Math.max(t, P.b + 1);
+    const nb = M.get(x - 1, y), nd = M.get(x, y + 1); if ((nb && nb !== v && (parts[nb]?.z ?? 0) > (P.z ?? 0)) || (nd && nd !== v && (parts[nd]?.z ?? 0) > (P.z ?? 0))) t = P.b - 1.6;
+    if (P.fold && (x * 7 + y * 3) % P.fold === 0 && ul > 1 && sh > 0) t -= 0.7;
+    T.px(x, y, at(P.R, t)); } }

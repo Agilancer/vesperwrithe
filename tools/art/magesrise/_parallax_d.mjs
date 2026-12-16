@@ -27,9 +27,9 @@ export const silRise = silTx(240, (S, T, H) => {
 // D3: high pointed-arch bridges leaping between ward-towers, a walk along each top behind a parapet, the roofs of the lower Rise under them
 export const silBridges = silTx(224, (S, T, H) => {
   for (const [x, k, h] of [[70, 0.6, 220], [330, 0.6, 236]]) towerSil(S, x, H, { k, h, cap: 70, v: 3 });
-  // each bridge a viaduct from tower to tower: a deck on round-headed spans springing low, so the spans are tall and the piers slender
-  const deck = 92, arch = (cx, w) => { const r = w * 0.55, ys = deck + 104, A = K.archShape(cx, ys, w, { r, hs: 2, inset: 1 }); for (let y = Math.floor(A.apex); y < H; y++) for (let x = Math.floor(cx - w / 2 - 1); x <= cx + w / 2 + 1; x++) if (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw)) S.set(x, y, 0); };
-  for (const [xa, xb] of [[120, 300], [300, 632]]) { S.rect(xa, deck - 10, xb, H, 2); const n = xb - xa > 250 ? 2 : 1, sw = (xb - xa) / n; for (let i = 0; i < n; i++) arch(xa + sw * (i + 0.5), sw - 34); }
+  // each bridge a viaduct from tower to tower: a deck carried on tall pointed spans between slender piers that run down behind the roofs
+  const deck = 92, arch = (cx, w) => { const A = K.archShape(cx, deck + 60, w, { r: w * 0.6, hs: 2, inset: 1 }); for (let y = Math.floor(A.apex); y < H; y++) for (let x = Math.floor(cx - w / 2 - 1); x <= cx + w / 2 + 1; x++) if (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw)) S.set(x, y, 0); };
+  for (const [xa, xb] of [[120, 300], [300, 632]]) { S.rect(xa, deck - 10, xb, H, 2); const n = Math.round((xb - xa) / 88), sw = (xb - xa) / n; for (let i = 0; i < n; i++) arch(xa + sw * (i + 0.5), sw - 16); }
   for (let x = 0; x < W; x += 8) S.rect(x, deck - 13, x + 5, deck - 10, 2);
   for (const x of [120, 300]) towerSil(S, x, H, { w: 56, h: 170, cap: 66, v: 2 });
   S.rect(0, H - 62, W, H, 1); for (const [x0, x1, h, g] of [[10, 70, 22, 1], [90, 160, 30, 0], [200, 250, 18, 1], [270, 340, 26, 0], [380, 440, 34, 1], [460, 510, 20, 0]]) block(S, x0, x1, H - 62 - h, H, 1, { gable: !!g, lantern: g ? undefined : (x0 + x1) / 2 });
