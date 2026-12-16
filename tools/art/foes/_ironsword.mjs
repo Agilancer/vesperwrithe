@@ -5,16 +5,16 @@
 // the jaw; a kite shield of the Ward, grey with Velscour's gilt V and an iron rim, carried square before him on the far
 // arm; an arming sword with a gilt cross and pommel, its point kept up over the shield's rim at the guard. He cocks the
 // sword back over his shoulder behind the shield (the tell) and cuts over the rim at your head; he guards with the
-// shield up to the brim of his morion and the sword drawn back low to answer. He dies sitting down: the blow puts him on
-// his back foot, the sword drops from his hand, his legs go and he sits down hard, then lies back with a knee up; the
-// morion comes off and rocks on its brim behind him. Timing, boxes and events are the old clips' to the tick
+// shield up to the brim of his morion and the sword drawn back low to answer. He dies on his face: the blow flings the
+// sword arm up and out, the blade drops behind him, he goes to his knees and pitches forward onto his shield, the rim
+// showing under his chest; the morion flies off ahead and rocks on its brim. Timing, boxes and events are the old clips' to the tick
 // (src/foes/soldiery.js reads them; soldiery.mjs puts them in the family's form).
 import { plateRig, ENV, HERO, f, ribbon, add, sub, len, perp, unit, clamp, local, bar, blend, shear, quarter, bayer, VOID, GD, LE } from './_plate.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
 
 const GR = PH.grey, BK = PH.black, SK = HERO.skin, IR = ENV.iron, ST = PH.plate, K = 1.0;
-// the plate: gunmetal grey, its one glint cold
-const M = [GR[0], GR[2], GR[3], GR[4], GR[5], GR[5], ST[5]];
+// the plate: gunmetal grey on the Halberdier's ramp (one company), the palest grey only its lit edge, the one glint cold
+const M = [...GR, ST[6]];
 
 // ---- the head, facing forward (right). A comb morion: the crest standing up off the bowl with its rim gilt, the brim a
 // crescent swept up to points fore and aft, its lip gilt; his face under it, the brow in the brim's shadow, a short
@@ -36,7 +36,7 @@ const HELM = { at: [10, 17], mt: [8, 0], shear: 0.2, g: [
   '.....hqqqrrrrrq..',
   '......qqqrrrrpr..',
   '......pqqrrrrrq..',
-  '.......plmmmlp...',
+  '.......llllllll..',
   '........pqqp.....'] };
 // his head bare, the morion gone (and its strap with it): cropped black hair over the crown
 const BARE = { at: HELM.at, shear: HELM.shear, g: [
@@ -80,11 +80,11 @@ function shieldRows() {
   return rows;
 }
 const SH0 = { g: shieldRows(), at: [7, 9] };
-const SHIELDS = { up: SH0, fwd: shear(SH0, 0.2), back: shear(SH0, -0.2), flat: { at: [11, 3], g: [
-  '..oiiiiiiiiiiiiiiIIi...',
-  '.obbbcccccccccccdddIIi.',
-  'oo1oooooooooooooooooooo',
-  '.ooo..............ooo..'.replace(/o/g, 'o')] } };
+const SHIELDS = { up: SH0, fwd: shear(SH0, 0.2), back: shear(SH0, -0.2), flat: { at: [12, 3], g: [
+  '...oiiiiiiiiiiiiiiiiIIi..',
+  '..obbbccccccaggGccddddIi.',
+  '.oIIIIIIIIIIIIIIIIIIIIIIo',
+  '.o1111111111111111111111o'] } };
 const SHPAL = { b: GR[1], c: GR[2], d: GR[3], i: IR[2], I: IR[4], o: IR[1], 1: IR[0], a: GD[1], g: GD[2], G: GD[3] };
 
 // ---- the arming sword: a gilt wheel pommel, the grip bound in dark leather, a straight gilt cross, a blade of bright
@@ -160,7 +160,9 @@ const LIMG = Object.fromEntries(Object.entries(LOOSES).map(([k, v]) => [k, R.G(v
 // the bare head at the angles it is seen, and lying on its back (a quarter turn, face up, the crown toward the floor's
 // left); `at` the neck
 R.HELMS.bare = BARE; R.HELMS.bareNod = shear(BARE, 0.2); R.HELMS.bareBack = shear(BARE, -0.2);
-{ const q = quarter(BARE.g); R.HELMS.bareLie = { g: q, at: [BARE.at[1], 8] }; }   // the back of the head on the floor
+// and face down (the other quarter turn: the crown forward, the face to the floor)
+{ const H = BARE.g.length, w = Math.max(...BARE.g.map((r) => r.length)), cw = Array.from({ length: w }, (_, r) => BARE.g.map((row) => row[r] || '.').reverse().join(''));
+  R.HELMS.bareDown = { g: cw, at: [H - BARE.at[1], BARE.at[0]] }; }
 const HIMG = new Map(), headImg = (H) => { if (!HIMG.has(H)) HIMG.set(H, R.G(H.g, HEADPAL)); return HIMG.get(H); };
 
 function ribbonSkirt(L, T, a, m, b, ln) {
@@ -246,7 +248,7 @@ function anims() {
 
   // block: the shield up to the brim of his morion, its top tipped at you so its face reads; the head down behind its
   // rim; the sword drawn back low at his hip for the answer; the feet set wide
-  const block = { loop: true, frames: [f(6, P({ hip: [-1, 30], lean: 10, curl: 3, tw: -0.3, anT: [3, 30], w: 110, afT: [13, 42], sv: 'fwd', sd: [1, 1], shFront: 1, fn: [9, 0, 0], ff: [-10, 1.5, 18], ht: 8, hy: -1 }))] };
+  const block = { loop: true, frames: [f(6, P({ hip: [-1, 30], lean: 10, curl: 3, tw: -0.3, anT: [3, 30], w: 110, afT: [13, 42], sv: 'fwd', sd: [1, 1], shFront: 1, fn: [7, 0, 0], ff: [-8, 1, 14], ht: 8, hy: -1 }))] };
 
   // hurt: the blow gets past the shield: rocked back on his heels, the head snapped back under the brim, the shield
   // knocked out wide and the sword arm thrown up; then he settles back behind the shield
@@ -255,18 +257,20 @@ function anims() {
     f(8, P({ hip: [-2, 32], lean: -2, curl: -2, anT: [7, 36], w: 125, afT: [15, 35], ht: -4 })),
   ] };
 
-  // death: the blow puts him back on his heels; his sword hand opens and the blade drops; his legs go and he sits
-  // down hard, the shield's point on the floor beside him; he lies back with a knee up, and the morion, shaken off,
-  // lands behind him on its brim and rocks there
-  const bare = (H) => ({ helm: H }), open = { hn: 'open' }, down = { wn: null, floorW: [14, 1.5, 90] };
-  const lie = { ...open, ...down, ...bare('bareLie'), hip: [-10, 4], lean: -86, curl: -2, an: [100, 8], af: [250, 20], hf: 'open', shAt: [12, 9, 'back'], shBack: 1, sv: null };
-  const rest = P({ ...lie, mo: [-52, 0, 'up'], fn: [12, 1, -80], ff: [-1, 0, 0] });
+  // death: the blow rocks him back on his heels and flings the sword arm up and out; the hand opens and the blade
+  // drops behind him; his legs go and he drops to his knees, the shield's point on the floor; he pitches forward, the
+  // morion flying off ahead, and falls on his face, the shield flat under his chest with its rim showing; the morion
+  // rolls on ahead of him and rocks on its brim
+  const open = { hn: 'open' }, dropped = { wn: null, floorW: [-10, 1.5, 270], floorBack: 1 };
+  const knees = { fn: [-10, 1, 70], ff: [-13, 0.5, 72] };
+  const prone = { ...open, ...dropped, helm: 'bareDown', hip: [12, 8], lean: 86, curl: 2, anT: [8, 2], hf: 'open', afT: [24, 3], shAt: [17, 1, 'flat'], shFront: 1, sv: null, hy: -3, fn: [-16, 4, 80], ff: [-18, 3, 85] };
+  const rest = P({ ...prone, mo: [54, 0, 'up'] });
   const death = { loop: false, frames: [
-    f(5, P({ hip: [-3, 32], lean: -12, curl: -8, anT: [-3, 44], w: 235, afT: [18, 40], sv: 'back', ht: -14, fn: [7, 3, -18] })),
-    f(6, P({ ...open, wn: null, floorW: [13, 20, 60], hip: [-6, 28], lean: -8, curl: -4, anT: [6, 30], afT: [10, 28], sv: 'up', ht: -6, fn: [5, 0, 0], ff: [-9, 0, 0] })),
-    f(7, P({ ...open, ...down, hip: [-7, 8], lean: -14, curl: -6, anT: [4, 14], afT: [4, 12], shAt: [7, 11, 'up'], sv: null, ht: 6, fn: [8, 0, 0], ff: [3, 0, -6] })),
-    f(5, P({ ...open, ...down, ...bare('bareBack'), mo: [-32, 30, 'air'], hip: [-9, 5], lean: -55, curl: -8, an: [-40, 30], af: [-20, 20], shAt: [9, 6, 'back'], sv: null, fn: [9, 0, 0], ff: [2, 0, -10] })),
-    f(3, P({ ...lie, mo: [-50, 0, 'back'], fn: [6, 0, 0], ff: [-1, 0, 0] })),
+    f(5, P({ hip: [-4, 32], lean: -12, curl: -8, anT: [15, 58], anB: -1, w: 145, afT: [20, 33], sv: 'back', ht: -14, fn: [7, 0, 0], ff: [-8, 0, 0] })),
+    f(6, P({ ...open, wn: null, floorW: [-13, 36, 345], floorBack: 1, hip: [-2, 26], lean: 6, curl: 6, anT: [4, 30], afT: [12, 26], sv: 'up', ht: 10, fn: [7, 0, 0], ff: [-8, 0.5, 20] })),
+    f(7, P({ ...open, ...dropped, ...knees, hip: [1, 16], lean: 10, curl: 10, anT: [6, 10], afT: [12, 12], shAt: [14, 12, 'fwd'], sv: null, ht: 14 })),
+    f(5, P({ ...open, ...dropped, ...knees, helm: 'bareNod', mo: [38, 30, 'air'], hip: [5, 13], lean: 50, curl: 8, anT: [26, 8], afT: [22, 8], shAt: [22, 6, 'fwd'], sv: null })),
+    f(3, P({ ...prone, mo: [50, 3, 'fwd'] })),
     f(18, rest),
     ...[0.3, 0.55, 0.8].map((d) => f(5, rest, { o: { dissolve: d } })),
   ] };

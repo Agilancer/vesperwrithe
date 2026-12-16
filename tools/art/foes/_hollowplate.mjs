@@ -1,11 +1,13 @@
 // The Hollow Harness (kind `hollowplate`, atlas foe_spectres) on the plate rig (tools/art/foes/_plate.mjs). A harness
 // out of the armoury with no man in it: old steel gone grey and dull in the racks, and in the sight of its armet one
 // cold grave-light, dimmer than he is. Nothing joins the pieces: each hangs a pixel or two off the next, the dark
-// showing between them, the waist an empty gap and the armet riding over an open gorget. The pieces drift apart as it
+// showing between them, the waist an empty gap the room shows through, broad pauldrons standing out past a small
+// beaked armet that rides over an open gorget. The pieces drift apart as it
 // steps and settle as each foot comes down, and fly apart when it is struck. It lays its sword back behind the armet
 // and hurls it end over end (the `sword` missile: this same blade at its eight headings, swordFx below), waits with its
 // hand out, and takes it back as it comes home. Struck down, whatever held it lets go: the pieces burst apart, each
-// falls on its own and they lie scattered on the floor, the armet rolled clear, the light out. Clips are the old
+// falls on its own and they lie scattered on the floor, the armet rolled clear onto its back with its open neck
+// gaping (a helm, not a head), the light out. Clips are the old
 // ones' to the tick, in the spectres' own form (`meta` beside the frames: fire, at, blink, adv; src/foes/spectres.js
 // reads them).
 import { plateRig, FG, ENV, LE, VOID, f, add, sub, len, dir, perp, lerp, clamp, local, px, unit, dot2, L2, neg } from './_plate.mjs';
@@ -15,26 +17,27 @@ import { FOES_DEAD } from '../palette.mjs';
 // the harness: old steel gone grey and dull in the racks (the marble's cold greys, its warm white only as a glint)
 const MB = ENV.marble, M = MB.slice(0, 7), RU = FG.burnish, SO = FOES_DEAD.soul, ST = FG.steel;
 
-// ---- the armet: a round skull, its brow overhanging the sight (k the dark of it, e E the grave-light deep inside), the
-// visor under it standing out in a blunt beak, hung on a rivet at the temple, the bevor closing under the chin; open
-// beneath, where there is no neck
-const ARMET = { at: [5, 12], mt: [5, 0], shear: 0.2, g: [
-  '....23345.....',
-  '..12334456....',
-  '.112334455566..',
-  '.1122334455566.',
-  '11222333445566.',
-  '112223331211111',
-  '1122235211kkkeE',
-  '11222331211111.',
-  '1122233214455666',
-  '.11222332444555.',
-  '.1122233312221..',
-  '..112223332.....',
-  '...0111122......'] };
+// ---- the armet: smaller than a head would make it, an egg taller than it is wide, its crown rising toward the back
+// with one lit ridge running over it front to back; the brow over the sight (k the dark of it, e E the grave-light deep
+// inside), the visor under it pushed out to a point at the mouth (the beak), hung on a rivet at the temple, the bevor
+// closing under the chin; open beneath, where there is no neck. `at` is two rows under its last, so it rides clear of
+// the open gorget
+const ARMET = { at: [4, 13], mt: [2, 0], shear: 0.2, g: [
+  '.4556',
+  '433336',
+  '2344436',
+  '12344536',
+  '123445536',
+  '1233kkkeE',
+  '1223145556',
+  '12233344556',
+  '.122332233',
+  '..112222',
+  '...0111'] };
 
 // ---- the sword: a wheel pommel and a short leather grip behind the fist, a straight burnished cross, a blade two
-// pixels thick (lit along the side the light falls on) to a sharp point. Fist to point WLEN
+// pixels thick to a sharp point, the edge the light falls on near white its whole length so it shows in flight. Fist
+// to point WLEN
 const WLEN = 24, BLADE0 = 2.6;
 // two pixels along whatever even step u is drawn at, from t0 to t1 out of h: tone(t, side), side +1 the lit one
 function line2(L, h, u, t0, t1, tone) {
@@ -58,7 +61,7 @@ export function sword(L, h, u) {
   local(L, add(h, u, -5), u, n, 3, (a, b) => { const r = Math.hypot(a, b); if (r > 1.6) return 0; return RU[(a * L2[0] + b * L2[1]) > 0.2 ? 5 : r > 1.1 ? 2 : 4]; });   // the wheel pommel
   seg(L, add(h, u, -3.6), add(h, u, 0.4), LE[3]);                                                          // the grip
   seg(L, add(add(h, u, 1.4), n, -3), add(add(h, u, 1.4), n, 3), RU[5]);                                   // the cross
-  line2(L, h, u, BLADE0, WLEN, (t, side) => (t > WLEN - 3 ? (side > 0 ? ST[6] : 0) : side > 0 ? ST[5] : ST[3]));   // the blade
+  line2(L, h, u, BLADE0, WLEN, (t, side) => (side > 0 ? ST[6] : t > WLEN - 3 ? 0 : ST[4]));   // the blade: its lit edge near white, end to end
 }
 // the missile: the same sword turning end over end, one frame at each of eight headings, drawn at that heading
 export function swordFx() {
@@ -81,15 +84,19 @@ function cop(L, c, r, far) {
     return M[clamp((d > r - 0.45 ? 1 : v > 0.4 ? 5 : v > -0.2 ? 4 : 3) - (far ? 1 : 0), 0, 6)];
   });
 }
-// the spaulder: a domed cop and a lame under it over the shoulder, riding clear of the arm
+// the pauldron: a broad domed cop over the shoulder and a lame under it, hanging mostly upright whatever the arm does
+// (tipped a little its way), broad enough that the shoulders stand out past the armet before and behind
 function spaulder(L, c, ua, far) {
-  const ax = unit([0, 0], add(ua, [0, -1.6])), m = perp(ax), ml = dot2(m, L2) >= 0 ? 1 : -1;
-  local(L, c, ax, m, 7, (a, b) => {
-    const r = Math.hypot(a / 1.05, b / 1.2); if (a < -2 || r > 3.4 || (a > 1.8 && Math.abs(b) > 2.8)) return 0;
-    if (a > 0.8 && a < 1.5) return M[far ? 0 : 1];                                         // the lame line under the dome
-    if (r > 2.9) return M[far ? 1 : 2];
-    const v = (b * ml) / 3.4 - a * 0.12;
-    return M[clamp((v > 0.5 ? 5 : v > 0.1 ? 4 : v > -0.4 ? 3 : 2) - (far ? 1 : 0), 0, 6)];
+  const ax = unit([0, 0], add([ua[0] * 0.35, ua[1] * 0.35], [0, 1])), m0 = perp(ax), m = dot2(m0, L2) >= 0 ? m0 : neg(m0);
+  local(L, c, ax, m, 9, (a, b) => {
+    const e = Math.hypot(Math.min(a, 0) / 2.7, b / 5.4); if (a < -2.7 || e > 1) return 0;
+    if (a > 2.3 || (a > 1.3 && Math.abs(b) > 4.6 - (a - 1.3) * 0.8)) return 0;
+    if (a > 0.7 && a <= 1.3) return M[far ? 0 : 1];                                         // the line under the dome
+    if (a > 1.3) return M[clamp((b > 2.4 ? 4 : b > -1.8 ? 3 : 2) - (far ? 1 : 0), 0, 6)];   // the lame
+    const n = add([ax[0] * (Math.min(a, 0) / 2.7), ax[1] * (Math.min(a, 0) / 2.7)], [m[0] * (b / 5.4), m[1] * (b / 5.4)]);
+    const v = dot2(n, L2) + 0.28 * Math.sqrt(Math.max(0, 1 - e * e)) - (a > 0 ? 0.12 : 0);
+    if (e > 0.86 && v < 0.2) return M[far ? 0 : 1];                                         // its dark rim, back and under
+    return M[clamp((v > 0.5 ? 5 : v > 0.24 ? 4 : v > -0.08 ? 3 : 2) - (far ? 1 : 0), 0, 6)];
   });
 }
 
@@ -102,7 +109,7 @@ function arm(L, T, a, g, far, o) {
   if (lf > 3) R.piece(L, add(el, uf, ge), add(hd, uf, -1.4 - gw), litN(uf), (t) => [lerp(2.3, 1.8, t), -lerp(2.3, 1.8, t)], { far, ramp: M, extra: ends({ a: 0.6, b: 0.8 }) });   // the vambrace
   cop(L, add(el, unit(uf, ua), 1.4), 1.2, far);                                              // the couter, adrift off the point of the elbow
   if (o.hand !== 'none') R.stampHand(L, add(hd, uf, gw * 0.4), uf, o.hand, far);           // the gauntlet, adrift off the wrist
-  spaulder(L, add(sh, [0, 0.8 - gp * 0.7]), ua, far);
+  spaulder(L, add(sh, [far ? 2.8 : -1.2, -0.4 - gp * 0.7]), ua, far);
 }
 // ---- the leg: cuisse, poleyn, greave and sabaton, each its own
 function leg(L, T, g, lg, far, p) {
@@ -162,13 +169,13 @@ function drawFan(L, fn, T, under) {
 const R = plateRig({
   M, k: 1, wide: 0.94, chest: 0.96, armW: 0.96, rim: 5, neck: 0.4, pauldron: 0, shN: -1.2, shF: 1.6,
   helm: { ...ARMET, pal: { k: VOID, e: SO[2], E: SO[3], c: SO[1] } }, sab: SAB,
-  stand: { hip: [0, 31.5], lean: 4, curl: 1, anT: [15, 42], w: 102, hn: 'fist', afT: [4, 41], hf: 'open', fn: [6, 0, 0], ff: [-6, 0, 0], hy: 4, gap: 1 },
+  stand: { hip: [0, 31.5], lean: 4, curl: 1, anT: [15, 44.5], w: 102, hn: 'fist', af: [50, 80], hf: 'open', fn: [6, 0, 0], ff: [-6, 0, 0], hy: 4, gap: 1 },
   wlen: WLEN,
   weapon: (L, h, u) => sword(L, h, u),
   arm, leg, hand: (L, at, u, shape, far) => R.stampHand(L, at, u, shape, far),
   torso: ({ u, v, df, db, p }) => {
-    const gw = 3.4 + (p.gap ?? 1) * 1.1, w0 = 4.6;
-    if (u < w0) { const fl = ((w0 - u) / 2.4) % 1; if (fl < 0.34) return M[db < 1 ? 1 : 2]; if (fl > 0.7 && df < 5) return M[df < 1 ? 4 : 5]; return M[db < 1 ? 2 : df < 2 ? 4 : 3]; }
+    const gw = 5.8 + (p.gap ?? 1) * 0.6, w0 = 2.6;
+    if (u < w0) { const fl = ((w0 - u) / 1.3) % 1; if (fl < 0.34) return M[db < 1 ? 1 : 2]; if (fl > 0.7 && df < 5) return M[df < 1 ? 4 : 5]; return M[db < 1 ? 2 : df < 2 ? 4 : 3]; }
     if (u < w0 + gw) return 0;                                                                     // the empty waist: nothing there
     if (u > 17.1) return df < 1.2 || db < 1.2 ? M[2] : u > 17.7 ? 0 : VOID;                        // the gorget, open at its top
     return undefined;
@@ -179,6 +186,19 @@ const { P, solve, tipOf, stepFoot } = R;
 // the armet at each light (0 steady, 1 low, 2 out), at each angle the rig picks
 const helmKey = (p) => { const d = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0)); return d > 9 ? 'nod' : d < -9 ? 'back' : 'level'; };
 for (const key of ['level', 'nod', 'back']) [0, 1, 2].forEach((i) => { R.HELMS[key + 'L' + i] = { ...R.HELMS[key], g: R.HELMS[key].g.map((row) => row.replace(/[eE]/g, (c) => (i === 2 ? 'k' : i === 1 ? (c === 'E' ? 'e' : 'c') : c))) }; });
+// the armet fallen on its back, its sight turned up and its beak in the air, the open neck of it gaping at the end: an
+// empty helm, not a head
+R.HELMS.lie = { g: [
+  '.......56...',
+  '...4566665..',
+  '.3455555544.',
+  '34444444kk43',
+  '2344443kkk43',
+  '2333333kkk32',
+  '12223332kk2.',
+  '.1222222221.',
+  '..11111111..',
+  '............'] };
 const withLight = (A) => { for (const an of Object.values(A)) for (const fr of an.frames) if (!fr.p.helm && !fr.p.helmOff) fr.p.helm = helmKey(fr.p) + 'L' + (fr.p.light ?? 0); return A; };
 
 // ---- the pieces let go: each is flung out from the middle of him (`kick`, and up) and comes down to where it lands
@@ -227,12 +247,13 @@ function fallen(p, t) {
 }
 
 function anims() {
-  // idle: en garde with the point up at you, the pieces adrift, settling and drifting; the light low and back
+  // idle: en garde with the point up at you, the far hand out open beside the guard, both elbows held up clear of the
+  // empty waist; the pieces adrift, settling and drifting; the light low and back
   const idle = { loop: true, frames: [
     f(14, P({})),
-    f(12, P({ hy: 5, gap: 1.5, anT: [15, 42.5], w: 101, afT: [4, 41.5] })),
-    f(14, P({ hy: 4.5, gap: 1.3, anT: [15.5, 42], w: 100 })),
-    f(12, P({ hy: 3.5, gap: 0.8, anT: [15, 41.5], afT: [4, 40.5], light: 1 })),
+    f(12, P({ hy: 5, gap: 1.5, anT: [15, 45], w: 101, af: [50, 77] })),
+    f(14, P({ hy: 4.5, gap: 1.3, anT: [15.5, 44.5], w: 100 })),
+    f(12, P({ hy: 3.5, gap: 0.8, anT: [15, 44], af: [52, 82], light: 1 })),
   ] };
   // walk: three px a frame; a foot comes down on f0 and f4 and the pieces settle onto it, then drift apart as the
   // other swings through
@@ -240,16 +261,17 @@ function anims() {
   const bob = [0, -1, -0.5, 0.5, 0, -1, -0.5, 0.5], gaps = [0.6, 0.3, 0.9, 1.5, 0.6, 0.3, 0.9, 1.5], hys = [3.6, 3, 4, 5, 3.6, 3, 4, 5];
   const walk = { loop: true, meta: { adv: [3, 3, 3, 3, 3, 3, 3, 3], speed: 0.4286 }, frames: Array.from({ length: 8 }, (_, i) => {
     const s = Math.sin((i / 8) * Math.PI * 2);
-    return f(7, P({ hip: [0, 31.5 + bob[i]], lean: 5, anT: [15, 42 + bob[i] * 0.5], w: 101, afT: [4 + s * 1.5, 41 + bob[i] * 0.5], fn: plant(i), ff: plant(i + 4), gap: gaps[i], hy: hys[i] }), { adv: 3 });
+    return f(7, P({ hip: [0, 31.5 + bob[i]], lean: 5, anT: [15, 44.5 + bob[i] * 0.5], w: 101, af: [50 + s * 6, 80], fn: plant(i), ff: plant(i + 4), gap: gaps[i], hy: hys[i] }), { adv: 3 });
   }) };
   // the throw: the sword drawn up and laid back behind the helm, the arm behind it so the sight stays clear, the far
-  // hand put out at you (the tell, f1); the arm comes over (f2) and lets go at the top of its arc at (12, -50) (f3), the
-  // sword a missile from there; the arm follows through, and the front foot lifts to come back under him
-  const t0 = P({ hip: [-1, 31.5], lean: -2, anT: [3, 45], w: 235, wBack: 1, af: [40, 30], fn: [7, 0, 0], gap: 0.8, hy: 3.6 });
-  const t1 = P({ hip: [-2, 31], lean: -8, curl: -4, anT: [-9, 52], w: 225, armBehind: 1, wBack: 1, afT: [14, 42], hf: 'open', fn: [9, 0, 0], ff: [-8, 0, 0], gap: 0.4, hy: 3.2 });
-  const t2 = P({ hip: [0, 31], lean: 2, curl: 2, anT: [1, 58], w: 175, afT: [8, 36], fn: [9, 0, 0], ff: [-8, 0, 0], gap: 0.6, hy: 3.6 });
-  const t3 = P({ hip: [2, 30.5], lean: 10, curl: 4, anT: [12, 50], wn: null, hn: 'open', af: [-10, 20], fn: [9, 0, 0], ff: [-8, 1.5, 20], gap: 1.2, hy: 4.4 });
-  const t4 = P({ hip: [2, 30.5], lean: 12, curl: 3, anT: [15, 33], wn: null, hn: 'open', af: [-14, 16], fn: [8, 2.6, -8], ff: [-7, 0, 0], gap: 1.4, hy: 4.6 });
+  // hand put out at you (the tell, f1); the front foot is lifted on f0 and set down a step on in f1, the rear one never
+  // moves; the arm comes over (f2) and lets go at the top of its arc at (12, -50) (f3), the sword a missile from there;
+  // the arm follows through, and the front foot lifts to come back under him
+  const t0 = P({ hip: [-1, 31.5], lean: -2, anT: [3, 45], w: 235, wBack: 1, af: [40, 30], fn: [7.5, 1.6, -4], ff: [-6, 0, 0], gap: 0.8, hy: 3.6 });
+  const t1 = P({ hip: [-2, 31], lean: -8, curl: -4, anT: [-9, 52], w: 225, armBehind: 1, wBack: 1, afT: [14, 42], hf: 'open', fn: [9, 0, 0], ff: [-6, 0, 0], gap: 0.4, hy: 3.2 });
+  const t2 = P({ hip: [0, 31], lean: 2, curl: 2, anT: [1, 58], w: 175, afT: [8, 36], fn: [9, 0, 0], ff: [-6, 0, 0], gap: 0.6, hy: 3.6 });
+  const t3 = P({ hip: [2, 30.5], lean: 10, curl: 4, anT: [12, 50], wn: null, hn: 'open', af: [-10, 20], fn: [9, 0, 0], ff: [-6, 1.5, 20], gap: 1.2, hy: 4.4 });
+  const t4 = P({ hip: [2, 30.5], lean: 12, curl: 3, anT: [15, 33], wn: null, hn: 'open', af: [-14, 16], fn: [8, 2.6, -8], ff: [-6, 0, 0], gap: 1.4, hy: 4.6 });
   const g2 = solve(t2), g3 = solve(t3);
   const throwA = { loop: false, meta: { fire: 3, at: [12, -50] }, frames: [
     f(6, t0), f(12, t1),
@@ -258,13 +280,13 @@ function anims() {
     f(8, t4),
   ] };
   // wait: the hand held out open for the sword, the pieces slack and drifting
-  const wt = { wn: null, hn: 'open', anT: [11, 40], afT: [3, 40] };
-  const wait = { loop: true, frames: [f(10, P({ ...wt, hy: 4.6, gap: 1.6, light: 1 })), f(10, P({ ...wt, anT: [11, 40.5], afT: [3, 40.5], hy: 5.4, gap: 1.9 }))] };
+  const wt = { wn: null, hn: 'open', anT: [12, 44], af: [44, 76] };
+  const wait = { loop: true, frames: [f(10, P({ ...wt, hy: 4.6, gap: 1.6, light: 1 })), f(10, P({ ...wt, anT: [12, 44.5], af: [44, 72], hy: 5.4, gap: 1.9 }))] };
   // catch: the sword comes home into the fist held up before him, point up and out, and jars the pieces apart; it is
   // brought down to the guard
   const caught = { loop: false, frames: [
     f(3, P({ hip: [-1, 31.5], lean: -3, anT: [12, 45], w: 140, gap: 2.4, hy: 5.6 })),
-    f(8, P({ anT: [13, 43], w: 125, gap: 1.4, hy: 4.4 })),
+    f(8, P({ anT: [14, 45], w: 125, gap: 1.4, hy: 4.4 })),
     f(4, P({})),
   ] };
   // hurt: struck, the pieces fly apart from each other and the helm jumps; they draw back together
@@ -288,8 +310,8 @@ function anims() {
     f(4, burst),
     f(5, down(0.36, { helmOff: { x: -5, h: 60, k: 'air', eye: 4 }, floorW: [11, 30, 125] })),
     f(4, down(0.7, { helmOff: { x: -13, h: 46, k: 'air', eye: 4 }, floorW: [8, 9, 105] })),
-    f(4, down(1, { helmOff: { x: -25, h: 4, k: 'air', eye: 4 }, floorW: [4, 1.5, 90], floorBack: 1 })),
-    f(52, down(1, { helmOff: { x: -33, h: 0, k: 'rest', eye: 4 }, floorW: [4, 1.5, 90], floorBack: 1 })),
+    f(4, down(1, { helmOff: { x: -27, h: 3, k: 'lie', eye: 4 }, floorW: [4, 1.5, 90], floorBack: 1 })),
+    f(52, down(1, { helmOff: { x: -33, h: 0, k: 'lie', eye: 4 }, floorW: [4, 1.5, 90], floorBack: 1 })),
   ] };
   return withLight({ idle, walk, throw: throwA, wait, catch: caught, hurt, death });
 }
