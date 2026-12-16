@@ -42,7 +42,7 @@
 //   dr_ceil_porch       Gilt-ribbed porch soffit      a porch's arcade of segmental arch heads in grey stone, gilt-ribbed intrados, keystones
 //   dr_ceil_canopy      Velvet canopy, tassels        a plum velvet canopy gathered to a gilt valance rail, swags with gilt fringe and tassels
 import { P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
-  barV, barH, cyl, pebble, lift, roll, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
+  barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
 
 // 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a worm-tracked face
 function vermiculated() {
@@ -80,34 +80,41 @@ function vermiculated() {
   return roll(im, 0, 12);
 }
 
-// 2. honey stucco (256): a smooth honey render, one moulded string course with a gilt fillet, painted long-and-short quoins flaking,
-// water streaks under the course where its drip has failed, patched render, one settlement crack
+// 2. honey stucco (256): a smooth honey colourwash on lime render, one moulded string course with a gilt fillet, painted long-and-short
+// quoins flaking, rain-washed streaks under the course (pale where the wash is gone, dirt at their edges), damp low down, one crack
 function stuccoQuoins() {
-  const S = 256, im = mkI(S, LS, 5), sc = 36, qx = 198;          // the string course's top row; the quoin strip's west edge (long stones)
-  // the render under the course is a shade darker for a hand's breadth (the course's cast shadow, then the damp it keeps)
-  for (let x = 0; x < S; x++) for (let j = 0; j < 3; j++) T(im, x, sc + 13 + j, LS, 4);
-  // patches where the render was made good: a slightly cooler lime, its edges straight where the plasterer cut back to sound work
-  for (const [px, py, pw, ph] of [[26, 150, 30, 18], [120, 214, 22, 26], [150, 84, 16, 12]]) {
-    for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) { const e = (i === 0 && j % 5 < 2) || (j === ph - 1 && i % 7 === 3); if (e) continue; T(im, px + i, py + j, CR, j === 0 ? 2.6 : 2); }
-    for (let i = 1; i < pw; i++) T(im, px + i, py + ph, LS, 4); for (let j = 1; j < ph; j++) T(im, px - 1, py + j, LS, 4); }
-  // the painted quoins: long and short stones alternating, painted flat in a greyer stone with painted bevels, a bare joint between
-  const qrows = fit(S - 16, [22, 20, 22, 20, 22, 21], 3); let y = sc + 14;
+  const S = 256, im = mkI(S, LS, 5), sc = 36, qx = 198, wash = fbm(S, 41, 2, 5, 0.55), damp = fbm(S, 57, 3, 4, 0.5);
+  // the colourwash: plain honey; under the course the water it sheds has stained it in long vertical runs that fade downward,
+  // and here and there the wash has weathered thin to the cool lime render (small, at the run feet)
+  const rag = fbm(S, 47, 8, 3, 0.6); let rx = 3;
+  for (let k = 0; rx < S - 6; k++) { const w = 3 + Math.floor(h3(k, 1, 43) * 6), L = 14 + Math.floor(h3(k, 2, 43) ** 1.6 * 70);
+    for (let i = 0; i < w; i++) { const LL = L + Math.round((h3(k, i, 44) - 0.5) * 6) - (i === 0 || i === w - 1 ? 4 : 0);
+      for (let j = 0; j < LL + 5; j++) { const y = sc + 13 + j; if (j > LL - 6 && rag(rx + i, y) + (j - LL) / 6 > 0.15) continue; T(im, rx + i, y, LS, 4); } }
+    rx += w + 6 + Math.floor(h3(k, 3, 43) * 22); }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (wash(x, y) > 0.62 && damp(x, y) > 0.2 && G(im, x, y) === LS[5]) T(im, x, y, CR, 2);
+  // rain off the course where its drip has failed: the colour washed off (pale) between dirt edges, tapering
+  for (const [x, len, w] of [[75, 84, 4]]) {
+    for (let j = 0; j < len; j++) { const ww = Math.max(1, Math.round(w * (1 - (j / len) ** 2 * 0.7))), off = Math.round(Math.sin(j * 0.11 + x) * 0.8);
+      for (let i = -1; i <= ww; i++) { const edge = i === -1 || i === ww; if (j > len - 8 && h3(i, j, x) < (j - len + 8) / 8) continue; T(im, x + i + off, sc + 13 + j, edge ? LS : CR, edge ? 4 : 2.4); } } }
+  // the shadow the course casts, and under it the damp it keeps
+  for (let x = 0; x < S; x++) for (let j = 0; j < 2; j++) T(im, x, sc + 12 + j, LS, j ? 4 : 3);
+  // the painted quoins: long and short stones alternating, painted flat in a grey stone with a painted light band on top and a painted
+  // shadow on the foot and west side (the painter's trick); a bare joint of render between them
+  const qrows = fit(S - 16, [22, 20, 22, 20, 22, 21], 3), flake = fbm(S, 71, 6, 3, 0.6); let y = sc + 14;
   qrows.forEach((h, k) => {
     const long = k % 2 === 0, x0 = long ? qx : qx + 14, w = long ? 44 : 30;
-    for (let j = 0; j < h - 2; j++) for (let i = 0; i < w; i++) { let t = 1.8; if (j === 0) t = 2.4; else if (j === h - 3) t = 1.1; else if (i === 0) t = 1.2; else if (i === w - 1) t = 2.4;
-      T(im, x0 + i, y + j, LM, t); }
-    // the paint flaking: flakes lifted back to the render, a dark curl on the lower-left of each
-    for (let f = 0; f < 2; f++) { if (h3(k, f, 77) < 0.4) continue; const fx = x0 + 3 + Math.floor(h3(k, f, 78) * (w - 12)), fy = y + 3 + Math.floor(h3(k, f, 79) * (h - 10)), fw = 4 + Math.floor(h3(k, f, 80) * 6), fh = 2 + Math.floor(h3(k, f, 81) * 3);
-      for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) { if ((i === 0 || i === fw - 1) && (j === 0 || j === fh - 1)) continue; T(im, fx + i, fy + j, LS, 5); }
-      for (let i = 1; i < fw - 1; i++) T(im, fx + i, fy + fh, LM, 0); T(im, fx - 1, fy + 1, LM, 0); }
+    for (let j = 0; j < h - 2; j++) for (let i = 0; i < w; i++) { let R = LM, t = 2; if (j < 2) t = 3; else if (j >= h - 5) t = 1; else if (i < 2) t = 1;
+      if (flake(x0 + i, y + j) > 0.46 + (j > h - 8 ? -0.12 : 0.08)) { R = LS; t = 5; }                       // flaked to the honey render (most at the foot)
+      T(im, x0 + i, y + j, R, t); }
     y += h;
   });
+  // a dark curl under each flake's edge (the paint lifting)
+  for (let yy = sc + 14; yy < S + sc; yy++) for (let x = qx; x < qx + 46; x++) { const c = G(im, x, yy), u = G(im, x, yy - 1); if (c === LS[5] && (u === LM[2] || u === LM[3] || u === LM[1])) T(im, x, yy, LM, 0); }
   // the string course: weathered top, ovolo, gilt fillet, fascia, bead, soffit; the gilt worn off in places, a glint or two
   mould(im, 0, S, sc - 2, [[LM, 2], [LM, 3], [LS, 6], [LS, 6], [LS, 5], [AU, 2], [HL, 2], [LS, 5], [LS, 5], [LS, 5], [LS, 6], [LS, 3], [LS, 2], [LS, 3]]);
   for (let x = 0; x < S; x++) { if (x % 53 === 7 || x % 53 === 8) T(im, x, sc + 3, AU, 3); if (h3(x >> 3, 1, 5) < 0.2) T(im, x, sc + 3, LS, 4); }
-  // water off the course: dark tapering streaks where the drip has failed (2..5 wide, long and short, never even)
-  for (const [x, len, w] of [[14, 40, 3], [61, 18, 2], [73, 66, 4], [131, 30, 3], [176, 54, 3], [240, 22, 2]]) {
-    for (let i = 0; i < w; i++) { const L = Math.round(len * (0.6 + 0.4 * Math.sin((i + 1) / (w + 1) * Math.PI))); for (let j = 0; j < L; j++) T(im, x + i, sc + 13 + j, LS, j < L - 4 ? 4 : (i + j) % 2 ? 4 : 5); } }
+  // where the course's drip is broken (a chip out of its bead and soffit), the run of washed render under it
+  for (let i = 0; i < 9; i++) for (let j = 7; j < 13; j++) { if (j < 9 && (i === 0 || i === 8)) continue; T(im, 73 + i, sc - 2 + j, LS, j === 7 ? 6 : i === 8 ? 5 : 4); }
   // a settlement crack from the course down to the west
   crack(im, 96, sc + 14, 72, 12, LS, 5, { dir: 0.32, fork: true });
   return im;

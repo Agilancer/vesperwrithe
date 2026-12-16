@@ -60,8 +60,8 @@ export const collegeFront = strip(256, { stars: [60, 14] }, [
   { t: 0.14, fn: (B, H) => { const yb = H - 6, g = 96, u = 88, ey = yb - g - u - 12;
       K.ablaq(B, 0, ey, W, yb, { ref: yb, seed: 21 }); K.stringCourse(B, 0, W, yb - g - 9, { h: 9, seed: 5 }); K.streaks(B, 0, W, yb - g, 14, { seed: 3, dens: 0.25 });
       for (const cx of [128, 384]) K.doorway(B, cx, yb, { stoop: 2, seed: cx, relieve: true });
-      for (const dx of [40, 76, 180, 216, 296, 332, 436, 472]) K.lancet(B, dx, yb - 42 - 34, 24, 34, {});
-      for (const dx of [40, 92, 164, 216, 296, 348, 420, 472]) K.lancet(B, dx, yb - g - 42 - 36, 24, 36, { lit: dx === 92 || dx === 420 });
+      for (const dx of [52, 200, 308, 456]) K.lancet(B, dx, yb - 42 - 34, 24, 34, { grille: false });
+      for (const dx of [52, 128, 200, 308, 384, 456]) K.lancet(B, dx, yb - g - 42 - 36, 24, 36, { lit: dx === 128, grille: dx === 128 || dx === 384 });
       K.corbels(B, 0, W, ey + 12, { p: 8, h: 8, R: Mb, b: 2.6 }); for (let x = 0; x < W; x++) for (let j = 0; j < 12; j++) B.px(x, ey + j, at(Mb, 2.6 + (j === 0 ? 1 : j === 11 ? -1.2 : 0)));
       for (let x = 0; x < W; x++) for (let j = 0; j < 7; j++) B.px(x, ey - 7 + j, at(Ir, 2 + (j === 0 ? 1.5 : j === 6 ? -1.4 : 0) + (K.pmod(x, 16) === 0 && j > 0 ? -0.8 : 0)));
       K.damp(B, 0, W, yb, 10, { seed: 4 }); paving(B, yb, H); } },

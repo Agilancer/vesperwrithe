@@ -1,0 +1,242 @@
+// Dukes' Row scenery: WALL pieces (this part and _scenery_x), CEILING pieces (_scenery_y) and FRONT-layer pieces (_scenery_z). Kit: _scenery_kit2.mjs.
+// ROSTER (key, title, size w x h px, [foot = lowest edge over the floor, as anchored], what and why)
+// wall (sw_, mounted on the back wall; no side over 72; every wall light hangs with its lowest edge at 88 or more and carries `flames`)
+//  sw_coach_lamp     Coach lamp on a wall bracket   26x40 [88] a gilt box coach lamp (bevelled glass, silvered reflector, domed vented cap, candle tube, acorn) socketed on an iron arm with a scroll brace
+//  sw_lantern_arm    Lantern on a swan-neck arm     34x40 [88] a tapered square street lantern with a C-scroll crown, hung by its bail from a gilt-collared wrought arm with a scrolled brace
+//  sw_girandole      Gilt mirror sconce             46x56 [88] a rococo girandole: an oval looking-glass, foxed, in a carved gilt frame with a rocaille crest, two scrolled arms with candles in cups
+//  sw_hatchment      Hatchment                      42x48 [90] a funeral lozenge in a black frame: the duke's arms (grey, a chevron and a key in gold) under a ducal coronet, grey-and-gold mantling, motto scroll
+//  sw_livery_banner  Livery banner                  30x66 [48] the grey-and-gold livery: grey silk in soft folds on a gilt rod hung by cords, gold border, the Gilded Key under a coronet, scalloped foot with bullion fringe
+//  sw_cartouche      Gilt cartouche                 50x42 [60] an asymmetric rococo cartouche in gilt stucco: C- and S-scrolls, a rocaille shell, acanthus sprays, a grey field with the duke's cipher; moss in the crevices
+//  sw_bell_board     Servants' bell board           60x30 [84] five brass bells of different sizes on coiled springs under a mahogany board, painted room labels; one still swinging
+//  sw_cartel_clock   Cartel clock                   26x46 [64] a gilt-bronze rococo cartel clock: an asymmetric case of scrolls and acanthus, an enamel dial with its hands stopped, a pendulum window
+//  sw_bust_console   Bust on a console              24x46 [50] a grey stone bust of a periwigged ancestor (blank eyes, chipped nose, moss on a shoulder) on a gilt scrolled console bracket
+//  sw_dolphin_spout  Dolphin wall fountain          34x58 [16] a lead dolphin with gilt fins spouting a thin thread into a stone scallop basin on a corbel; water level, green stain under the spout
+//  sw_fire_mark      Fire-insurance mark            16x22 [84] a cast-lead oval plaque nailed high on a house: a raised gilt sun in splendour, the policy number below, a rust run from a nail
+//  sw_link_snuffer   Link extinguisher              18x30 [48] a wrought-iron trumpet cone on a scrolled bracket by a door, where the link-boys snuffed their torches: sooted mouth, gilt rim
+//  sw_lit_window     Lit sash window                38x54 [36] a mansion sash window (24 x 34 opening) in a stucco architrave with a gilt fillet and cornice, dim lit panes, a plum curtain half drawn, a gilt balconette
+// ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them)
+//  sc_hall_lantern   Hall lantern on a pulley        40x84  a hexagonal gilt hall lantern with its smoke bell, its line over a ceiling pulley to a gilt acorn counterweight (flames)
+//  sc_chandelier     Gilt chandelier                 62x64  a turned gilt baluster stem on a chain, two tiers of scrolled arms, candles in cups with drip pans (flames), acorn drops
+//  sc_pagoda_cage    Pagoda bird cage                30x70  an empty chinoiserie cage in gilt wire under a two-tier pagoda roof with bells at the eaves, its door open, a feather on the tray
+//  sc_velvet_swag    Velvet swag                     70x40  a plum velvet swag between two gilt rosette hooks, folds in three tones, bullion fringe, a cascading tail and tassel at each end
+//  sc_hang_basket    Hanging basket                  40x66  a gilt wirework bowl on three chains, moss lining behind the wires, ivy-leaf pelargoniums trailing in tresses, one tress dead
+//  sc_orange_net     Oranges in a net                22x60  hoarded oranges from the orangery in a knotted net bag, whipped at the neck, on a cord from an iron hook; one gone mouldy
+//  sc_corona         Corona of estate                48x80  a gilt ducal coronet hung on a chain, plum velvet curtains falling from inside it and looped back to tasselled tails
+// front (sx_, at 'floor', layer 'front', drawn over him: all well under 40 px)
+//  sx_box_clippings  Box clippings                   32x10  a heap of fresh box clippings, small leaves in sprigs, a few cut stems
+//  sx_box_edging     Box edging                      58x14  a length of clipped dwarf box parterre edging: a firm flat clipped crest, stems at its foot, two unclipped sprigs
+//  sx_camellia_fall  Fallen camellias                34x10  whole camellia heads dropped as camellias do, plum and rose, with glossy dark leaves
+//  sx_gravel_kerb    Gravel kerb                     60x10  a bullnosed honey-stone kerb, chipped, raked gravel heaped against it and spilled over at one end
+//  sx_pineapple_down Fallen pineapple finial         30x16  a stone pineapple finial knocked off its pier, lying on its side: scale-cut body, leaf crown with gilt traces, broken dowel
+//  sx_smashed_lamp   Smashed coach lamp              30x14  a coach lamp fallen on its side, cap dented, glass broken out in shards round it, unlit
+//  sx_pot_stack      Stacked pots                    28x24  orangery pots stacked upside down in a leaning column, one rolled off, a shard
+import { mk, item, lift, over, block, bar, bolt, bead, shade, shift, path, spiral, line1, tube, blade, turned, ball, ring, link, chain, flameS, candleCup,
+  gScroll, beadRow, acanthus, rubbed, mossy, soot, H, idx, cl, OL, G, BZ, I, ST, LS, CR, LM, CP, GV, LF, GR, BK, WD, FS, GG, FL, CL, MO, MS, WT, PL, VG, HL, DP, WX,
+  BN, RG, RB, RU, DT, FC } from './_scenery_kit2.mjs';
+
+// ------------------------------------------------------------ sw_coach_lamp
+// a coach lamp taken off its carriage and socketed on a wall arm: a box body with a bevelled front glass and a silvered reflector behind the candle,
+// a domed cap with vent slots, a chimney and ball finial; the spring candle tube under it tapering to an acorn. The arm comes off a gilt-edged
+// backplate, a scroll brace under it.
+const coachLamp = () => mk(28, 42, (img) => { const cx = 19;
+  // the backplate and its gilt fillet, two nails
+  block(img, 1, 11, 4, 20, I, 1, { hi: 1 }); for (let y = 12; y < 30; y++) img.px(4, y, G[y === 12 ? 3 : 1 + (y % 6 === 2 ? 1 : 0)]); bolt(img, 1, 13, I, 2); bolt(img, 1, 26, I, 2);
+  // the scroll brace under the arm (a curl at its foot against the plate), then the arm with a gilt collar
+  gScroll(img, [[5, 27], [7, 24], [9, 21], [12, 19.5]], { R: I, b: 2, w: 2, v0: [2.2, 1] });
+  bar(img, 5, 16, 8, 3, 2); img.px(8, 16, G[3]); img.px(9, 16, G[3]); img.px(8, 17, G[2]); img.px(9, 17, G[2]); img.px(8, 18, G[1]); img.px(9, 18, G[1]);
+  // the cap: chimney, ball finial, domed cap with vents
+  ball(img, cx, 2.5, 1.9, G, 2); turned(img, cx, [[4, 1.6], [7, 1.6], [8, 2.6]], BZ, 4);
+  turned(img, cx, [[8, 3], [9, 4.5], [10, 5.5], [11, 6.5], [12, 7.2], [13, 7.5]], G, 2);
+  for (const x of [cx - 4, cx - 1, cx + 2]) { img.px(x, 10, BZ[1]); img.px(x + 1, 10, BZ[2]); }
+  // the frame bands and the corner posts
+  for (let x = cx - 7; x <= cx + 7; x++) { img.px(x, 14, G[x > cx + 3 ? 4 : 3]); img.px(x, 15, G[x > cx + 4 ? 2 : 1]); img.px(x, 27, G[x > cx + 3 ? 3 : 2]); img.px(x, 28, G[0]); }
+  for (let y = 16; y < 27; y++) { img.px(cx - 7, y, G[1]); img.px(cx - 6, y, G[2]); img.px(cx + 6, y, G[2]); img.px(cx + 7, y, G[3]); }
+  // the glass: the silvered reflector glowing round the candle flame, dimmer to the corners; the bevel takes a cold moon glint top right
+  for (let y = 16; y < 27; y++) for (let x = cx - 5; x <= cx + 5; x++) { const d = Math.hypot((x - cx) * 0.8, (y - 21) * 0.9); img.px(x, y, d < 2.2 ? GG[2] : d < 4.6 ? GG[1] : d < 6.4 ? BZ[3] : BZ[2]); }
+  for (let x = cx - 5; x <= cx + 5; x++) img.px(x, 16, x > cx + 1 ? CL[4] : BZ[1]); for (let y = 17; y < 22; y++) img.px(cx + 5, y, CL[3]); img.px(cx + 4, 17, CL[4]); img.px(cx + 3, 17, CL[3]);
+  // the candle's spring cup and flame
+  img.px(cx - 1, 25, G[1]); img.px(cx, 25, G[2]); img.px(cx + 1, 25, G[2]); for (let y = 23; y < 25; y++) { img.px(cx - 1, y, WX[0]); img.px(cx, y, WX[1]); } img.px(cx, 22, I[1]);
+  const f = flameS(img, cx, 22, 4);
+  // the candle tube under the body: a turned tube with a collar, tapering into an acorn finial
+  turned(img, cx, [[29, 3.2], [30, 2.6], [32, 2.2], [33, 3], [34, 2], [36, 1.6]], G, 2);
+  turned(img, cx, [[36, 2], [37, 2.6], [38, 2.4], [39, 1.6], [40, 0.6]], BZ, 4);
+  rubbed(img, cx - 6, 9, 10, 4, 3, 2); soot(img, cx, 7, 3, 4, 2);
+  return [f]; });
+
+// ------------------------------------------------------------ sw_lantern_arm
+// a swan-neck wall arm of black iron with gilt collars and a gilt leaf at its elbow, a scrolled brace under it; from a ring at its end hangs a
+// tapered square lantern (wider at the top, as Georgian street lanterns are): a crown of four gilt C-scrolls round a ball, glass, a burner, a cone foot
+const lanternArm = () => mk(36, 42, (img) => { const cx = 26;
+  block(img, 1, 2, 4, 24, I, 1, { hi: 1 }); bolt(img, 1, 4, I, 2); bolt(img, 1, 21, I, 2); for (let y = 3; y < 25; y++) img.px(4, y, G[y === 3 ? 3 : y % 7 === 3 ? 2 : 1]);
+  // the arm: up out of the plate in a swan's neck, then level out to the ring, its end rolled down in a curl
+  tube(img, [[5, 12], [8, 10], [10, 6], [13, 4], [17, 3.5], [24, 3.5], [29, 3.5], [31, 4.5]], { R: I, b: 2, w: 2 });
+  tube(img, spiral(30.5, 6.5, 2.2, -Math.PI / 2, 0.9, 1, 0.35), { R: I, b: 2, w0: 2, w1: 1 });
+  // the brace: from low on the plate a C-scroll up into the arm, its foot curled; a gilt bud at its top
+  gScroll(img, [[5, 22], [9, 19], [13, 14], [16, 9], [18, 5]], { R: I, b: 2, w: 2, v0: [2.4, -1] });
+  for (const x of [11, 21]) { img.px(x, 2, G[3]); img.px(x + 1, 2, G[4]); img.px(x, 3, G[2]); img.px(x + 1, 3, G[3]); img.px(x, 4, G[1]); img.px(x + 1, 4, G[2]); img.px(x, 5, G[0]); img.px(x + 1, 5, G[1]); }
+  blade(img, [[14, 9], [16, 7], [19, 7], [21, 8.5]], 1.6, G, 2, { lobes: 2 });
+  // the ring and the bail
+  ring(img, cx, 6.5, 0.9, 2.3, G, 2); img.px(cx - 4, 9, G[1]); img.px(cx + 4, 9, G[2]); img.px(cx - 3, 8, G[1]); img.px(cx + 3, 8, G[2]); img.px(cx - 2, 8, G[1]); img.px(cx + 2, 8, G[2]);
+  // the crown: four little C-scrolls round a ball
+  ball(img, cx, 10.5, 1.6, G, 2);
+  for (const [x, d] of [[cx - 5, -1], [cx + 5, 1]]) { tube(img, spiral(x, 11.5, 1.7, d < 0 ? 0 : Math.PI, 0.8, d, 0.4), { R: G, b: 2, w: 1 }); }
+  for (let x = cx - 7; x <= cx + 7; x++) { img.px(x, 13, G[x > cx + 3 ? 4 : 3]); img.px(x, 14, G[x > cx + 4 ? 2 : 1]); }
+  // the tapered glass body: posts slanting in from 14 wide to 10, the burner and flame, cool glint on the upper right pane
+  for (let y = 15; y < 29; y++) { const t = (y - 15) / 13, hw = Math.round(6.5 - t * 2.2); for (let x = cx - hw; x <= cx + hw; x++) { const edge = x === cx - hw || x === cx + hw, d = Math.hypot((x - cx) * 0.9, y - 22.5);
+      img.px(x, y, edge ? (x < cx ? I[1] : I[3]) : x === cx - hw + 1 ? G[1] : x === cx + hw - 1 ? G[2] : d < 2.4 ? GG[2] : d < 5 ? GG[1] : BZ[2]); } }
+  for (let y = 16; y < 21; y++) img.px(cx + 4, y, CL[3]); img.px(cx + 3, 16, CL[4]); img.px(cx + 2, 16, CL[3]);
+  img.px(cx - 1, 26, G[1]); img.px(cx, 26, G[2]); img.px(cx + 1, 26, G[3]); img.px(cx, 25, BZ[3]);
+  const f = flameS(img, cx, 25, 5);
+  for (let x = cx - 5; x <= cx + 5; x++) { img.px(x, 29, G[x > cx + 2 ? 3 : 2]); img.px(x, 30, G[x > cx + 3 ? 2 : 0]); }
+  turned(img, cx, [[31, 4.5], [33, 3], [35, 1.6], [36, 1.2]], I, 2); ball(img, cx, 37.5, 1.7, G, 2);
+  return [f]; });
+
+// ------------------------------------------------------------ sw_girandole
+// a girandole: an oval looking-glass in a carved gilt frame (a bead moulding round the glass, C-scrolls breaking out of the oval, a rocaille shell crest
+// with acanthus, a scrolled apron) and two scrolled candle arms out of the apron, a candle in a cup on each; the glass is foxed at its edges and
+// gives back the cold moon on its upper right and the two candles low down
+const girandole = () => mk(48, 58, (img) => { const cx = 24, cy = 25, rx = 9, ry = 12;
+  // the glass
+  for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = u * u + v * v; if (d > 1) continue;
+    const band = (x - cx) - (y - cy) * 0.8; let c = PL[1]; if (band > 2 && band < 5) c = PL[3]; else if (band > 6 && band < 7.5) c = PL[2]; else if (band < -9) c = PL[0];
+    if (d > 0.72 && H(x >> 1, y >> 1, 5) > 0.55) c = RB[1]; img.px(x, y, c); }
+  for (const [x, y] of [[cx - 5, cy + 8], [cx + 3, cy + 8]]) { img.px(x, y, GG[1]); img.px(x + 1, y, GG[2]); img.px(x, y - 1, GG[0]); }
+  // the frame: a gilt oval band, beaded on its inner edge
+  for (let y = cy - ry - 3; y <= cy + ry + 3; y++) for (let x = cx - rx - 3; x <= cx + rx + 3; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.sqrt(u * u + v * v), U = (x + 0.5 - cx) / (rx + 3), V = (y + 0.5 - cy) / (ry + 3), D = Math.sqrt(U * U + V * V);
+    if (d <= 1 || D > 1) continue; const lit = U * 0.6 - V * 0.8, k = (d - 1) / ((rx + 3) / rx - 1); let t = 2 + (lit > 0.35 ? 1 : lit < -0.4 ? -1 : 0); if (k < 0.34) t = (Math.round(Math.atan2(V, U) * 9) % 2) ? t : t - 1; if (D > 0.93) t -= 1; img.px(x, y, G[cl(t, 0, 4)]); }
+  // the C-scrolls breaking out of the oval at the sides, and acanthus where they meet it
+  gScroll(img, [[cx - 11, cy - 9], [cx - 14, cy - 4], [cx - 14, cy + 3], [cx - 11, cy + 8]], { b: 2, w: 2, v0: [2, 1], v1: [2.2, -1] });
+  gScroll(img, [[cx + 11, cy - 7], [cx + 14, cy - 2], [cx + 13, cy + 5], [cx + 10, cy + 10]], { b: 2, w: 2, v0: [2, -1], v1: [1.8, 1] });
+  acanthus(img, [[cx - 12, cy - 11], [cx - 16, cy - 15], [cx - 19, cy - 14]]); acanthus(img, [[cx + 12, cy - 10], [cx + 17, cy - 12], [cx + 19, cy - 9]]);
+  // the crest: a rocaille shell, its ribs fanning up from the frame's top, a curled lip, an acanthus spray behind it
+  for (let k = -4; k <= 4; k++) { const a = -Math.PI / 2 + k * 0.28, len = 9 - Math.abs(k) * 0.6; tube(img, [[cx + Math.cos(a) * 2, cy - ry - 2 + Math.sin(a) * 2], [cx + Math.cos(a) * len, cy - ry - 2 + Math.sin(a) * len]], { R: G, b: k > 0 ? 2 : 1, w: 1 }); }
+  for (let k = -4; k <= 4; k++) { const a = -Math.PI / 2 + k * 0.28, len = 9 - Math.abs(k) * 0.6, x = Math.round(cx + Math.cos(a) * len), y = Math.round(cy - ry - 2 + Math.sin(a) * len); img.px(x, y, G[k > 0 ? 4 : 3]); img.px(x, y + 1, G[2]); }
+  // the apron: a scrolled cartouche under the frame, ending in an acanthus drop
+  gScroll(img, [[cx - 7, cy + ry + 1], [cx - 4, cy + ry + 4], [cx, cy + ry + 5], [cx + 4, cy + ry + 4], [cx + 7, cy + ry + 1]], { b: 2, w: 2, v0: [1.6, -1], v1: [1.6, 1] });
+  acanthus(img, [[cx, cy + ry + 5], [cx + 1, cy + ry + 9], [cx - 1, cy + ry + 13]], 2.2);
+  // the candle arms: out of the apron, down and out in an S, up to the cups
+  const yc = cy + ry + 9; gScroll(img, [[cx - 3, cy + ry + 5], [cx - 9, cy + ry + 9], [cx - 14, yc + 2], [cx - 18, yc], [cx - 19, yc - 3]], { b: 2, w: 2, v0: [1.4, 1] });
+  gScroll(img, [[cx + 3, cy + ry + 5], [cx + 9, cy + ry + 9], [cx + 14, yc + 2], [cx + 18, yc], [cx + 19, yc - 3]], { b: 2, w: 2, v0: [1.4, -1] });
+  const f1 = candleCup(img, cx - 19, yc - 4, 5), f2 = candleCup(img, cx + 19, yc - 4, 5);
+  rubbed(img, cx - 12, cy - 8, 24, 16, 7, 3); mossy(img, cx + 9, cy + ry + 2, 3, 2);
+  return [f1, f2]; });
+
+// ------------------------------------------------------------ sw_hatchment
+// a hatchment: the lozenge board hung over a mansion door when its lord dies. A black moulded frame with a gilt bead; the field black on the dexter
+// half (his) and slate on the sinister (the duchess lives); the arms: grey, a chevron and a key in gold, under a ducal coronet of strawberry leaves,
+// grey-and-gold mantling scrolling to the sides, the motto ribbon below. It hangs from a cord over a gilt nail.
+const hatchment = () => mk(44, 50, (img) => { const cx = 22, cy = 27, R = 20;
+  const D = (x, y) => Math.abs(x + 0.5 - cx - 0.5) + Math.abs(y + 0.5 - cy);
+  for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { const d = D(x, y); if (d > R) continue; let c;
+    if (d > R - 3) { const lit = (x > cx && y < cy) ? 2 : (x <= cx && y >= cy) ? 0 : 1; c = d > R - 1 ? BK[lit + (y < cy ? 1 : 0)] : BK[lit]; if (d > R - 1 && x > cx && y < cy) c = BK[3]; }
+    else if (d > R - 4) c = G[x > cx && y < cy ? 3 : x <= cx && y >= cy ? 1 : 2];
+    else c = x <= cx ? (H(x >> 1, y >> 1, 3) > 0.9 ? BK[2] : BK[1]) : ST[2]; img.px(x, y, c); }
+  // the cord and the nail
+  line1(img, [[cx - 4, 9], [cx, 3], [cx + 5, 9]], (i) => (i % 2 ? RG[2] : RG[3])); bead(img, cx, 1, true);
+  // mantling: grey scrolling leaves lined with gold, out from the helm to both sides
+  const mant = (d) => { blade(img, [[cx, 14], [cx + d * 6, 14], [cx + d * 10, 18], [cx + d * 10, 24], [cx + d * 8, 28]], 2.2, ST, 4, { lobes: 3 });
+    blade(img, [[cx + d * 8, 22], [cx + d * 12, 26], [cx + d * 11, 32], [cx + d * 8, 34]], 1.8, ST, 3, { lobes: 2.5 });
+    line1(img, [[cx + d * 3, 15], [cx + d * 8, 16], [cx + d * 10, 21], [cx + d * 9, 26]], () => G[d > 0 ? 3 : 2]); };
+  mant(-1); mant(1);
+  // the shield: grey, a gold chevron, a gold key upright in base
+  const sx0 = cx - 6, sy0 = 18, sw = 13, sh = 15;
+  for (let j = 0; j < sh; j++) { const inset = j < 8 ? 0 : Math.round(Math.pow((j - 7) / (sh - 7), 1.6) * 6); for (let i = inset; i < sw - inset; i++) { const x = sx0 + i, y = sy0 + j; img.px(x, y, ST[i === sw - inset - 1 ? 5 : i === inset ? 3 : j === 0 ? 5 : 4]); } }
+  for (let i = 0; i < sw; i++) { const x = sx0 + i, yy = sy0 + 9 - Math.round(Math.abs(i - 6) * -0.9) - 5; const y = sy0 + 4 + Math.round(Math.abs(i - 6) * 0.95); if (img.get(x, y) && img.get(x, y + 1)) { img.px(x, y, G[i > 6 ? 3 : 2]); img.px(x, y + 1, G[i > 6 ? 2 : 1]); } }
+  { const kx = cx; img.px(kx - 1, sy0 + 9, G[2]); img.px(kx + 1, sy0 + 9, G[3]); img.px(kx, sy0 + 8, G[3]); img.px(kx, sy0 + 10, G[1]); for (let y = sy0 + 10; y < sy0 + 14; y++) img.px(kx, y, G[2]); img.px(kx + 1, sy0 + 12, G[2]); img.px(kx + 1, sy0 + 13, G[3]); }
+  // the ducal coronet: a jewelled band, three strawberry leaves, the band's lit top
+  for (let x = cx - 5; x <= cx + 5; x++) { img.px(x, 15, G[x > cx + 1 ? 3 : 2]); img.px(x, 16, G[x > cx + 2 ? 2 : 1]); }
+  for (const x of [cx - 4, cx, cx + 4]) { img.px(x, 14, G[x > cx ? 3 : 2]); img.px(x - 1, 14, G[1]); img.px(x, 13, G[x >= cx ? 4 : 3]); }
+  img.px(cx - 2, 15, ST[5]); img.px(cx + 2, 15, ST[5]);
+  // the motto ribbon under the shield: a gilt scroll with worn letters
+  tube(img, [[cx - 10, 37], [cx - 6, 36], [cx, 36.5], [cx + 6, 36], [cx + 10, 37]], { R: G, b: 2, w: 3 });
+  for (let x = cx - 7; x <= cx + 7; x += 2) if (H(x, 4) > 0.25) img.px(x, 36, BK[1]);
+  img.px(cx - 11, 38, G[1]); img.px(cx + 11, 38, G[2]);
+  // weather: the black flaking at the foot corner to grey wood
+  for (const [x, y] of [[cx - 1, cy + R - 2], [cx, cy + R - 2], [cx + 1, cy + R - 3], [cx - 2, cy + R - 3]]) img.px(x, y, RB[1]);
+  return []; });
+
+// ------------------------------------------------------------ sw_livery_banner
+// the duke's livery banner: grey silk hung from a gilt rod with pineapple finials, the rod slung by a cord over a gilt nail; a gold border band,
+// the Gilded Key under a coronet in the field, soft vertical folds in three tones (lit on their east slopes), a scalloped foot with a bullion
+// fringe and a tassel at each corner; a damp tide at the foot
+const liveryBanner = () => mk(32, 70, (img) => { const x0 = 4, x1 = 27, y0 = 10, yF = 58;
+  const fold = (x) => Math.sin((x - x0) * 2 * Math.PI / 7.5 + 0.9), slope = (x) => Math.cos((x - x0) * 2 * Math.PI / 7.5 + 0.9);
+  const foot = (x) => { const k = (x - x0) / ((x1 - x0 + 1) / 3), f = k - Math.floor(k); return yF + Math.round(Math.sin(f * Math.PI) * 4); };
+  for (let x = x0; x <= x1; x++) { const yb = foot(x); for (let y = y0; y <= yb; y++) { const s = slope(x), border = x - x0 < 3 || x1 - x < 3 || yb - y < 3; const inb = border && !(x - x0 === 0 || x1 - x === 0 || yb - y === 0);
+      let t = s > 0.45 ? 5 : s < -0.45 ? 3 : 4; if (y < y0 + 2) t = 4; let c = idx(ST, t);
+      if (inb) c = G[s > 0.45 ? 3 : s < -0.45 ? 1 : 2];
+      if (yb - y < 9 && yb - y >= 3 && !border) c = idx(ST, t - 1);
+      img.px(x, y, c); } }
+  // the sleeve over the rod
+  for (let x = x0; x <= x1; x++) { img.px(x, y0, G[slope(x) > 0 ? 3 : 2]); img.px(x, y0 + 1, G[1]); }
+  // the device: the Gilded Key upright (bow, collar, shank, bit) under a little coronet, painted on the silk, so it takes the folds
+  const kx = 16, put = (x, y, t) => img.px(x, y, G[cl(t + (slope(x) > 0.45 ? 1 : slope(x) < -0.45 ? -1 : 0), 0, 4)]);
+  for (let x = kx - 3; x <= kx + 3; x++) put(x, 22, 2); for (const x of [kx - 3, kx, kx + 3]) put(x, 21, 3); put(kx - 2, 22, 1);
+  for (let y = 25; y <= 31; y++) for (let x = kx - 3; x <= kx + 3; x++) { const d = Math.hypot(x - kx, (y - 28) * 1.1); if (d < 2.9 && d > 1.4) put(x, y, d > 2.4 ? 2 : 3); }
+  for (let x = kx - 2; x <= kx + 2; x++) put(x, 32, 2); for (let y = 33; y <= 45; y++) { put(kx, y, 2); put(kx + 1, y, 3); }
+  for (let y = 41; y <= 45; y++) for (let x = kx + 2; x <= kx + 4; x++) if (!(y === 43 && x === kx + 3)) put(x, y, y === 41 ? 3 : 2);
+  // the rod with its pineapple finials, the cord and nail
+  for (let x = 1; x <= 30; x++) { img.px(x, 8, G[x > 24 ? 4 : 3]); img.px(x, 9, G[1]); }
+  for (const x of [1, 29]) { img.px(x, 7, G[2]); img.px(x + 1, 7, G[3]); img.px(x, 6, GR[2]); img.px(x + 1, 5, GR[3]); }
+  line1(img, [[5, 7], [11, 4], [16, 1.5]], (i) => (i % 2 ? RG[2] : RG[3])); line1(img, [[16, 1.5], [21, 4], [26, 7]], (i) => (i % 2 ? RG[2] : RG[3])); bead(img, 15, 0);
+  // the fringe under the scallops and the corner tassels
+  for (let x = x0; x <= x1; x++) { const yb = foot(x); for (let j = 1; j <= 3; j++) img.px(x, yb + j, (x + j) % 2 ? G[1] : G[2]); }
+  for (const x of [x0 - 1, x1]) { const yb = foot(x === x0 - 1 ? x0 : x1); ball(img, x + 0.5, yb + 2.5, 1.6, G, 2); for (let j = 4; j < 9; j++) { img.px(x, yb + j, G[1]); img.px(x + 1, yb + j, G[2]); } img.px(x, yb + 9, G[0]); }
+  return []; });
+
+// ------------------------------------------------------------ sw_cartouche
+// an asymmetric rococo cartouche in gilt stucco, the kind framed over a mansion door: a grey-painted field with the duke's cipher (a crowned O),
+// a big C-scroll down its west side, an S-scroll down its east, a rocaille shell at the top, acanthus spraying out to both sides (longer to the
+// west), dripping rocaille at its foot; moss has got into the crevices and the gilt is rubbed to the bole on the high points
+const cartouche = () => mk(52, 44, (img) => { const cx = 26, cy = 22;
+  // the field: an irregular cartouche shape, grey, darker to the west
+  for (let y = cy - 11; y <= cy + 11; y++) for (let x = cx - 10; x <= cx + 10; x++) { const u = (x + 0.5 - cx) / (9 + (y < cy ? 1 : 0)), v = (y + 0.5 - cy) / 11, d = u * u + v * v + 0.18 * Math.sin(Math.atan2(v, u) * 3);
+    if (d > 0.9) continue; img.px(x, y, ST[u > 0.45 && v < 0.2 ? 5 : u < -0.5 ? 3 : 4]); }
+  // the cipher: a crowned O in gold
+  ring(img, cx, cy + 1.5, 2.2, 4.4, G, 2); for (const x of [cx - 2, cx, cx + 2]) { img.px(x, cy - 5, G[x > cx ? 3 : 2]); } for (let x = cx - 3; x <= cx + 3; x++) img.px(x, cy - 4, G[x > cx ? 2 : 1]);
+  // the frame scrolls
+  gScroll(img, [[cx - 7, cy - 11], [cx - 11, cy - 7], [cx - 12, cy], [cx - 11, cy + 7], [cx - 7, cy + 11]], { b: 2, w: 3, v0: [2.6, 1], v1: [2.4, -1] });
+  gScroll(img, [[cx + 6, cy - 12], [cx + 10, cy - 8], [cx + 9, cy - 2], [cx + 12, cy + 4], [cx + 9, cy + 10]], { b: 2, w: 2, v0: [2, -1], v1: [2.2, 1] });
+  // the rocaille shell on the crown: ribs fanning up, a scalloped lip
+  for (let k = -5; k <= 5; k++) { const a = -Math.PI / 2 + k * 0.24 + 0.15, len = 8 - Math.abs(k) * 0.45; tube(img, [[cx + 1 + Math.cos(a), cy - 11 + Math.sin(a)], [cx + 1 + Math.cos(a) * len, cy - 11 + Math.sin(a) * len]], { R: G, b: k > 1 ? 2 : 1, w: 1 }); }
+  for (let k = -5; k <= 5; k++) { const a = -Math.PI / 2 + k * 0.24 + 0.15, len = 8 - Math.abs(k) * 0.45; const x = Math.round(cx + 1 + Math.cos(a) * len), y = Math.round(cy - 11 + Math.sin(a) * len); img.px(x, y, G[k > 0 ? 4 : 3]); }
+  // acanthus sprays: two leaves out to the west, one to the east, curling over at their tips
+  acanthus(img, [[cx - 12, cy - 2], [cx - 17, cy - 5], [cx - 21, cy - 4], [cx - 23, cy - 1]], 2.6);
+  acanthus(img, [[cx - 11, cy + 6], [cx - 16, cy + 9], [cx - 20, cy + 9]], 2.2);
+  acanthus(img, [[cx + 11, cy + 1], [cx + 16, cy - 2], [cx + 20, cy - 1], [cx + 21, cy + 2]], 2.4);
+  tube(img, spiral(cx - 23.5, cy + 1.2, 1.6, -Math.PI / 2, 0.75, -1, 0.4), { R: G, b: 2, w: 1 }); tube(img, spiral(cx + 21, cy + 3.4, 1.5, -Math.PI / 2, 0.75, 1, 0.4), { R: G, b: 2, w: 1 });
+  // the foot: dripping rocaille, three tongues of different lengths
+  for (const [dx, len] of [[-3, 5], [0, 8], [3, 4]]) tube(img, [[cx + dx, cy + 10], [cx + dx + (dx > 0 ? 1 : 0), cy + 10 + len]], { R: G, b: 2, w0: 3, w1: 1 });
+  rubbed(img, cx - 13, cy - 8, 26, 18, 11, 4); mossy(img, cx - 11, cy + 8, 4, 3); mossy(img, cx + 9, cy - 9, 2, 4); mossy(img, cx - 2, cy + 13, 3, 5);
+  return []; });
+
+// ------------------------------------------------------------ sw_bell_board
+// the servants' bell board: five brass bells of different sizes (so the hall can tell which room rings) on coiled steel springs under a mahogany
+// board with a gilt bead, a painted label strip under them; the middle bell is still swinging and nobody comes
+const bellBoard = () => mk(62, 32, (img) => {
+  for (let y = 1; y < 7; y++) for (let x = 1; x < 61; x++) { let t = y === 1 ? 4 : y === 6 ? 2 : 3; if (y > 1 && y < 6 && H(Math.floor((x + y * 7) / 6), y, 3) > 0.72) t -= 1; if (x === 60) t += 1; if (x === 1) t -= 1; img.px(x, y, idx(WD, t)); }
+  beadRow(img, 2, 59, 7, 3);
+  const bells = [[8, 6, 0], [20, 7, 0], [31, 8, 2], [43, 7, 0], [54, 5, 0]];
+  bells.forEach(([x, w, sw], k) => { const by = 18 + (w > 6 ? 0 : 1), bx = x + sw;
+    img.px(x, 9, BZ[4]); img.px(x + 1, 9, BZ[5]); img.px(x, 10, BZ[3]); img.px(x + 1, 10, BZ[4]);
+    // the coiled spring: a C down from the mount to the bell's crown, its coils alternately lit and dark
+    line1(img, [[x, 10], [x - 3, 12.5], [x - 3, 15], [bx, by - 2]], (i) => (i % 2 ? I[2] : I[4]));
+    // the bell: crown, shoulder, waist, flared lip, the clapper under the mouth
+    const rows = w + 0; for (let j = 0; j < rows; j++) { const v = j / (rows - 1), hw = j === 0 ? 1 : 1.6 + v * (w / 2 - 1.6) + (j === rows - 1 ? 0.8 : 0);
+      for (let i = Math.round(bx - hw); i <= Math.round(bx + hw); i++) { const u = (i + 0.5 - (bx - hw)) / (2 * hw + 1); img.px(i + 1, by - 1 + j, BZ[cl(4 + (u > 0.66 ? 1 : u < 0.28 ? -1 : 0) + (j === 0 ? 1 : 0) - (j === rows - 1 ? 1 : 0), 1, 6)]); } }
+    img.px(bx + 1, by + rows - 1, BZ[1]); img.px(bx + 1 + (sw ? -1 : 0), by + rows, I[2]); img.px(bx + 2 + (sw ? -1 : 0), by + rows, I[3]); });
+  // the label strip and its labels, the names worn to marks
+  for (let x = 2; x < 60; x++) { img.px(x, 27, CR[x > 50 ? 2 : 1]); img.px(x, 28, CR[1]); img.px(x, 29, CR[0]); }
+  bells.forEach(([x], k) => { for (let i = -3; i <= 4; i++) { if (H(i, k, 9) > 0.35 && i % 2 === 0) { img.px(x + i, 28, HL[2]); img.px(x + i + 1, 28, HL[3]); } } });
+  bolt(img, 3, 3, G, 2); bolt(img, 57, 3, G, 2);
+  return []; });
+
+export const ITEMS = [
+  lift(item('sw_coach_lamp', 'A coach lamp off a carriage socketed on a wall arm: gilt box body, bevelled front glass with a cold glint, silvered reflector round the candle, domed vented cap and chimney, candle tube to an acorn; an iron arm and scroll brace on a gilt-edged plate (flames)', 'wall', coachLamp), 88),
+  lift(item('sw_lantern_arm', 'A tapered square lantern with a crown of gilt C-scrolls hung by its bail from a swan-neck wrought-iron arm with gilt collars, a gilt leaf and a scrolled brace (flames)', 'wall', lanternArm), 88),
+  lift(item('sw_girandole', 'A rococo girandole: an oval looking-glass, foxed at its rim, giving back the moon and the candles, in a carved gilt frame with C-scrolls, a rocaille shell crest and an acanthus apron; two scrolled arms with candles in cups (flames)', 'wall', girandole), 88),
+  lift(item('sw_hatchment', 'A hatchment hung by a cord over the door: a black lozenge frame with a gilt bead, the field black and slate, the duke\'s arms (grey, a gold chevron and key) under a ducal coronet with grey-and-gold mantling and a worn motto ribbon', 'wall', hatchment), 90),
+  lift(item('sw_livery_banner', 'The duke\'s grey-and-gold livery banner: grey silk in soft folds on a gilt rod with pineapple finials hung by a cord, a gold border, the Gilded Key under a coronet, a scalloped foot with bullion fringe and corner tassels', 'wall', liveryBanner), 48),
+  lift(item('sw_cartouche', 'An asymmetric rococo cartouche in gilt stucco: C- and S-scrolls, a rocaille shell, acanthus sprays and dripping rocaille round a grey field with the duke\'s crowned cipher; moss in the crevices, gilt rubbed to the bole', 'wall', cartouche), 60),
+  lift(item('sw_bell_board', 'A servants\' bell board: five brass bells of different sizes on coiled steel springs under a mahogany board with a gilt bead, a painted label strip; the middle bell still swinging', 'wall', bellBoard), 84),
+];

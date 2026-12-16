@@ -215,3 +215,27 @@ export function rod(img, x0, y0, x1, y1, w, R, b, o = {}) { const L = Math.hypot
   for (let y = Math.floor(Math.min(y0, y1) - w); y <= Math.ceil(Math.max(y0, y1) + w); y++) for (let x = Math.floor(Math.min(x0, x1) - w); x <= Math.ceil(Math.max(x0, x1) + w); x++) {
     const px = x + 0.5 - x0, py = y + 0.5 - y0, al = px * dx + py * dy, ac = (px * nx + py * ny) * up; if (al < -0.2 || al > L + 0.2 || Math.abs(ac) > w / 2) continue;
     const v = (ac + w / 2) / w; let t = b + (v > 0.7 ? 1 : v < 0.3 ? -1 : 0); if (o.tone) t += o.tone(al, v) || 0; img.px(x, y, idx(R, t)); } }
+
+// ---------------------------------------------------------------- planting and carving
+// a trailing runner through pts: a 1 px stem (shade) with leaf pairs every 2..3 px, alternating sides; leaves 2 px with a lit upper pixel and a
+// shade pixel under, smaller toward the tip; o.R leaf ramp [shade, body, lit], o.fl flower points along it (index into the sampled stem)
+export function trail(img, pts, o = {}) { const R = o.R ?? [LF[3], GR[3], GR[4]], seed = o.seed ?? 1, sh = new Shape(img.w, img.h); sh.curve(pts, 1, 1, 50);
+  const st = []; for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (sh.get(x, y)) st.push([x, y]);
+  st.sort((a, b) => a[1] - b[1] || a[0] - b[0]); for (const [x, y] of st) img.px(x, y, o.stem ?? GR[2]);
+  const n = st.length; for (let k = 1; k < n; k += 3) { const [x, y] = st[k], side = (k / 3) % 2 < 1 ? -1 : 1, big = k < n * 0.7; const lx = x + side;
+    img.px(lx, y, R[1]); img.px(lx + side, y, R[2]); if (big) { img.px(lx, y - 1, R[2]); img.px(lx + side, y + 1, R[0]); } else img.px(lx, y + 1, R[0]); }
+  for (const k of o.fl || []) { const [x, y] = st[Math.min(n - 1, k)]; img.px(x + 1, y, SH[3]); img.px(x + 2, y, SH[2]); img.px(x + 1, y + 1, SH[1]); }
+  return st; }
+// smooth bossage: courses of drafted, cushioned blocks with deep V joints (lit lower lip of each joint, dark upper)
+export function bossage(img, x, y, w, h, R, b, o = {}) { const ch = o.ch ?? 10, seed = o.seed ?? 1;
+  for (let j = 0; j < h; j++) { const c = Math.floor(j / ch), jy = j % ch, last = Math.min(ch, h - c * ch) - 1, long = (c + (o.ph || 0)) % 2 === 0, bw = o.bw ?? w, off = long ? 0 : Math.floor(bw / 2);
+    for (let i = 0; i < w; i++) { const u = (i + off) % bw, jx = u, lastx = bw - 1; let t = b + (H(Math.floor((i + off) / bw), c, seed) > 0.62 ? 1 : 0);
+      if (jy === 0) t = b - 2; else if (jy === 1) t = b + 2; else if (jy === last) t = b - 3; else if (jy === last - 1) t = b - 1;
+      if (o.bw && (jx === 0)) t = b - 3; else if (o.bw && jx === 1 && jy > 0 && jy < last) t = Math.min(t, b - 1); else if (o.bw && jx === lastx && jy > 1 && jy < last) t = b + 1;
+      if (i === w - 1 && jy > 1 && jy < last - 1) t = b + 1; else if (i === 0 && jy > 1 && jy < last) t = b - 1;
+      img.px(x + i, y + j, idx(R, t)); } } }
+// a scallop shell (gilt or stone), seen face on: a fan of ribs from a hinge, two ears; w wide, h tall, foot centre (cx, yb)
+export function shell(img, cx, yb, w, h, R = GILT, b = 1) { const n = 7, sh = new Shape(img.w, img.h);
+  for (let y = yb - h; y < yb; y++) for (let x = Math.floor(cx - w / 2); x <= cx + w / 2; x++) { const u = (x + 0.5 - cx) / (w / 2), v = (yb - y - 0.5) / h; if (v < 0) continue; const r = Math.hypot(u * 1.0, v); if (r > 1 || v < 0.16 - Math.abs(u) * 0.05) continue;
+    const a = Math.atan2(v, u), k = Math.floor((a / Math.PI) * n), f = ((a / Math.PI) * n) % 1; let t = b + (f > 0.65 ? -1 : f < 0.3 ? 1 : 0) + (u > 0.2 ? 1 : 0) + (r > 0.85 ? 1 : 0); if (r > 0.88 && f > 0.4 && f < 0.6) continue; img.px(x, y, idx(R, t)); }
+  for (const s of [-1, 1]) { rc(img, Math.round(cx + s * 2.5) - 1, yb - 2, 3, 2, idx(R, b + (s > 0 ? 1 : 0))); } }

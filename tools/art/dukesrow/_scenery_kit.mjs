@@ -53,7 +53,7 @@ export const solid = (R, b, tone) => (x, y, l, u, v) => idx(R, b + band(l) + (to
 const vor = (x, y, cs, seed) => { const gx = Math.floor(x / cs), gy = Math.floor(y / cs); let d1 = 9, d2 = 9, bx = 0, by = 0, bh = 0;
   for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const cx = gx + a, cy = gy + c, ox = (cx + 0.15 + 0.7 * H(cx, cy, seed)) * cs, oy = (cy + 0.15 + 0.7 * H(cx, cy, seed + 1)) * cs, d = Math.hypot(x - ox, y - oy) / cs;
     if (d < d1) { d2 = d1; d1 = d; bx = ox; by = oy; bh = H(cx, cy, seed + 2); } else if (d < d2) d2 = d; } return { d1, d2, bx, by, bh }; };
-export function leafTone(x, y, l, seed = 1, o = {}) { const cs = o.cs ?? 3.4, k = o.k ?? 1, v = vor(x + 0.5, y + 0.5, cs, seed), dx = (x + 0.5 - v.bx) / cs, dy = (y + 0.5 - v.by) / cs;
+export function leafTone(x, y, l, seed = 1, o = {}) { const cs = o.cs ?? 3.1, k = (o.k ?? 1) * 0.72, v = vor(x + 0.5, y + 0.5, cs, seed), dx = (x + 0.5 - v.bx) / cs, dy = (y + 0.5 - v.by) / cs;
   let L = l - 0.06 + (dx * 0.48 - dy * 0.62) * 0.55 * k + (v.bh - 0.5) * 0.18 * k; let t = band(L);
   if (v.d2 - v.d1 < 0.16 && l < 0.75 && v.bh > 0.35) t -= 1;
   if (o.shear && (y % o.shear) === 0 && l > -0.1 && H(x >> 2, y, seed + 3) > 0.45) t -= 1;
@@ -64,6 +64,10 @@ export function rimLit(img, x0, y0, x1, y1, R, d = 1, o = {}) { const S = new Se
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = src[y * img.w + x]; if (!(c >>> 24) || !S.has(c)) continue;
     const open = !A(x, y - 1) || !A(x + 1, y) || (o.diag !== false && !A(x + 1, y - 1)); if (!open) continue; if (o.right !== undefined && x < o.right) continue;
     const i = R.indexOf(c); img.px(x, y, R[Math.min(R.length - 1, i + d)]); } }
+// a season's overgrowth on a clipped ball: leafy lumps standing out of the silhouette between angles a0..a1 (radians, 0 = east, y down)
+// and a few long shoots, all in the shade tones of R; (cx, cy, r) the ball
+export function shag(img, cx, cy, r, a0, a1, R, b, seed = 1, n = 9) { for (let k = 0; k < n; k++) { const a = lerp(a0, a1, (k + 0.5 + (H(k, seed, 1) - 0.5) * 0.6) / n), out = 1.2 + H(k, seed, 2) * 2.2, br = 1.4 + H(k, seed, 3) * 1.4, bx = cx + Math.cos(a) * (r + out - br * 0.6), by = cy + Math.sin(a) * (r + out - br * 0.6);
+    for (let y = Math.floor(by - br); y <= Math.ceil(by + br); y++) for (let x = Math.floor(bx - br); x <= Math.ceil(bx + br); x++) { const dx = x + 0.5 - bx, dy = y + 0.5 - by; if (dx * dx + dy * dy > br * br) continue; const l = (dx * 0.48 - dy * 0.62) / br * 0.6 + 0.05; img.px(x, y, idx(R, b + band(l) - 1)); } } }
 // an unclipped shoot: a 1 px stem from (x, y) along (dx, dy) for len px, a 2 px leaf tuft at its tip and one pair midway
 export function sprig(img, x, y, dx, dy, len, R = BOX, b = 3) { let X = x, Y = y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
   for (let s = 0; s < len; s++) { X = x + dx * s; Y = y + dy * s; img.px(Math.round(X), Math.round(Y), idx(R, b - 1 + (s === len - 1 ? 1 : 0))); if (s === (len >> 1) && len > 3) img.px(Math.round(X) + (dx > 0 ? -1 : 1), Math.round(Y), idx(R, b)); }

@@ -21,8 +21,9 @@ export const Mi = E.mist, Ea = E.earth, Fc = Z.fleshC, Bn = Z.bone, Dt = Z.dirt,
 // dressings (cornices, architraves, balusters, urns): creamH over a shadowed cream and the honey darks; STUCCO: honey with earth half-steps for weathering
 export const DR = [E.lampstone[1], E.lampstone[2], E.bark[4], E.creamH[0], E.creamH[1], E.creamH[2]], STU = [E.lampstone[1], E.lampstone[2], E.earth[4], E.lampstone[3], E.earth[5], E.lampstone[4], E.lampstone[5]];
 export const YEW = [Lf[0], Lf[1], Lf[2], Lf[3], Gr[3], Gr[4]], BOX = [Lf[1], Gr[1], Gr[2], Gr[3], Gr[4], Gr[5]];
-const WH = new Map(); for (const R of [STU, DR, Ls, Cr, Lm, St, Gd, Ir, YEW, BOX, Lf, Gr, Bk, Wd, Fs, Pl, Gv, GG, Sk, Cd, Dp, Mo, Hl, Wt, Mi, Ea, Fc, Bn, Dt, Hr]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
+const WH = new Map(); // (filled below)
 // step a colour up (+) or down (-) its own ramp
+for (const R of [STU, DR, Ls, Cr, Lm, St, Gd, Ir, YEW, BOX, Lf, Gr, Bk, Wd, Fs, Pl, Gv, GG, Sk, Cd, Dp, Mo, Hl, Wt, Mi, Ea, Fc, Bn, Dt, Hr]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
 export const lit = (c, d) => { const w = WH.get(c); return w ? at(w[0], w[1] + d) : c; };
 export const OL = Hl[0];
 
@@ -47,6 +48,10 @@ export class Cv extends Img {
   map(x0, y0, x1, y1, fn) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = this.get(x, y); if (c >>> 24) { const r = fn(c, x, y); if (r) this.px(x, y, r); } } }
 }
 export const shade = (T, x0, y0, x1, y1, d = 1) => T.map(x0, y0, x1, y1, (c) => lit(c, -d));
+// the shadow a projecting member (cornice, string course, sill, hood) casts on the wall under it: the moon is upper right, so it falls down and to the LEFT;
+// a band h deep from x0 - h to x1 - 2, darkening wall and dressing a step (never glass or gilt)
+const NOSH = new Set(); export const noShadow = (R) => R.forEach((c) => NOSH.add(c));
+export function castShadow(T, x0, x1, y, h = 3) { for (let j = 0; j < h; j++) for (let x = x0 - h + j; x < x1 - 2 - j; x++) { const c = T.get(x, y + j); if (c >>> 24 && !NOSH.has(c)) T.px(x, y + j, lit(c, -1)); } }
 
 // ---- masks (for clipped shapes, domes, statues) -----------------------------------------------------------------------------------------------------------------------
 export class Mask {
@@ -99,16 +104,17 @@ export function hedgeMask(M, x0, x1, yb, h, o = {}) { const v = o.v ?? 1; M.rect
 // ---- STUCCO and its dressings --------------------------------------------------------------------------------------------------------------------------------------------
 // honey render: flat, with broad hard-edged weathering (a darker blotch where water sat, a cleaner patch where it was made good), sparse 2..3 px grime pairs low down,
 // damp rising from the foot in a ragged tide (o.damp px), and rain streaks under whatever is passed in o.drips [[x0, x1, y]] (the sills and cornices)
-export function stucco(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, b = o.b ?? 3, R = o.R ?? Ls, ox = o.ox ?? 0, damp = o.damp ?? 0;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = b; const n = pn2(x + ox, y, 32, 18, sd), m = pn2(x + ox, y, 16, 10, sd + 5);
-    if (n > 0.7 && m > 0.45) t -= 0.6; else if (n < 0.22 && m < 0.5) t += 0.45;
-    if (damp && y > y1 - damp - Math.round(pn(x + ox, 16, sd + 2) * damp * 0.6)) t -= y > y1 - 3 ? 1.4 : 0.8;
-    if ((y - y0) > (y1 - y0) * 0.55 && hash((x + ox) >> 1, y, sd + 9) > 0.985) { T.px(x, y, at(R, t - 1)); T.px(x + 1, y, at(R, t - 1)); continue; }
+export function stucco(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, b = o.b ?? 3, R = o.R ?? STU, ox = o.ox ?? 0, damp = o.damp ?? 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = b; const n = pn2(x + ox, y, 64, 24, sd), m = pn2(x + ox, y, 16, 8, sd + 5);
+    if (n > 0.74 && m > 0.5) t -= 1; else if (n < 0.2 && m < 0.45) t += 1;
+    if (damp && y > y1 - damp - Math.round(pn(x + ox, 16, sd + 2) * damp * 0.6)) t -= y > y1 - 3 ? 2 : 1;
+    if ((y - y0) > (y1 - y0) * 0.6 && hash((x + ox) >> 1, y >> 1, sd + 9) > 0.992 && (x & 1) === 0 && (y & 1) === 0) { for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) T.px(x + i, y + j, at(R, t - 1)); continue; }
     T.px(x, y, at(R, t)); }
   for (const [a, c, y] of o.drips ?? []) streaks(T, a, c, y, Math.min(y1, y + (o.dripLen ?? 26)), { R, b, seed: sd + a }); }
 // rain streaks down a wall from a line: a few 2-px wide stains a step darker, tapering and broken
-export function streaks(T, x0, x1, y0, y1, o = {}) { const sd = o.seed ?? 4, R = o.R ?? Ls; for (let x = x0; x < x1; x += 2) { if (hash(x >> 1, 1, sd) > (o.dens ?? 0.3)) continue; const len = Math.round((y1 - y0) * (0.35 + 0.65 * hash(x, 2, sd)));
-    for (let y = y0; y < y0 + len; y++) { if (y > y0 + len * 0.6 && (y & 1)) continue; for (const xx of [x, x + 1]) { const c = T.get(xx, y); if (c >>> 24 && WH.get(c)?.[0] === R) T.px(xx, y, lit(c, -1)); } } } }
+export function streaks(T, x0, x1, y0, y1, o = {}) { const sd = o.seed ?? 4, L = y1 - y0, fam = (c) => { const w = WH.get(c); return w && (w[0] === STU || w[0] === Ls); };
+  const runs = [[x0 + 1, 0.9 + 0.1 * hash(x0, 1, sd)], [x1 - 3, 0.55 + 0.4 * hash(x1, 2, sd)]]; if (hash(x0, 3, sd) > 0.45) runs.push([Math.round((x0 + x1) / 2 + (hash(x0, 4, sd) - 0.5) * (x1 - x0) * 0.5), 0.35 + 0.3 * hash(x0, 5, sd)]);
+  for (const [x, q] of runs) { const len = Math.round(L * q); for (let y = y0; y < y0 + len; y++) { const w = y < y0 + len * 0.5 ? 2 : 1; for (let i = 0; i < w; i++) { const c = T.get(x + i, y); if (c >>> 24 && fam(c)) T.px(x + i, y, lit(c, -1)); } } } }
 // painted quoins at a corner: long and short blocks laid alternately from the corner (side +1: the corner is at x and they run right; -1: run left), FLAT paint
 // (creamH) with a painted joint line in the stucco's own dark, faded and flaking off in clusters where the render shows through; no relief, no moon rim
 export function quoins(T, x, y0, y1, o = {}) { const s = o.side ?? 1, qh = o.qh ?? 11, L = o.long ?? 18, S = o.short ?? 11, sd = o.seed ?? 6, ref = o.ref ?? y1, R = o.R ?? Cr, b = o.b ?? 0.2;
@@ -156,7 +162,7 @@ export function glass(T, x0, y0, w, h, o = {}) { const nx = o.nx ?? 3, ny = o.ny
 export function sash(T, cx, y0, w = 24, h = 36, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y1 = y0 + h, R = o.R ?? DR, b = o.b ?? 3, A = o.arch ?? 3, head = o.head ?? 'key';
   if (head === 'arch') { const r = w / 2 + A, yc = y0 + w / 2; for (let y = Math.floor(yc - r - 1); y < yc; y++) for (let x = x0 - A; x < x1 + A; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - yc); if (dd > r || dd < w / 2) continue; const a = Math.atan2(yc - y - 0.5, x + 0.5 - cx), vk = Math.floor((a / Math.PI) * 9); let t = b + (x > cx ? 0.5 : 0) + (dd > r - 1 ? 0.6 : 0); if (Math.abs(((a / Math.PI) * 9) - Math.round((a / Math.PI) * 9)) < 0.12) t = b - 1.4; if (vk === 4) t += 0.5; T.px(x, y, at(R, t)); } }
   for (let y = (head === 'arch' ? y0 + Math.round(w / 2) : y0 - A); y < y1; y++) for (let x = x0 - A; x < x1 + A; x++) { if (x >= x0 && x < x1 && y >= y0) continue; T.px(x, y, at(R, b + (x >= x1 ? 0.7 : x === x0 - A ? -0.6 : 0) + (y === y0 - A ? 0.8 : 0))); }
-  if (head === 'arch') { glass(T, x0, y0 + Math.round(w / 2), w, h - Math.round(w / 2), o); const r = w / 2, yc = y0 + r; for (let y = y0; y < yc; y++) for (let x = x0; x < x1; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - yc) < r) T.px(x, y, o.lit ? (Math.abs(x + 0.5 - cx) < 3 ? GG[0] : Hl[1]) : Sk[2]); for (let i = -2; i <= 2; i++) { const a = Math.PI * (0.5 + i * 0.2); T.px(cx + Math.cos(a) * r * 0.6 - 0.5, yc - Math.sin(a) * r * 0.6, o.lit ? Ls[1] : Cr[0]); } }
+  if (head === 'arch') { glass(T, x0, y0 + Math.round(w / 2), w, h - Math.round(w / 2), o); const r = w / 2, yc = y0 + r; for (let y = y0; y < yc; y++) for (let x = x0; x < x1; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - yc) < r) T.px(x, y, o.lit ? (Math.abs(x + 0.5 - cx) < 3 ? GG[0] : Hl[1]) : Sk[2]); for (let i = -2; i <= 2; i++) { const a = Math.PI * (0.5 + i * 0.2); T.px(cx + Math.cos(a) * r * 0.6 - 0.5, yc - Math.sin(a) * r * 0.6, o.lit ? Ls[1] : DR[2]); } }
   else glass(T, x0, y0, w, h, o);
   // sill and consoles
   for (let y = y1; y < y1 + 3; y++) for (let x = x0 - A - 2; x < x1 + A + 2; x++) T.px(x, y, at(R, b + (y === y1 ? 1.2 : y === y1 + 2 ? -1.2 : 0.2) + (x >= x1 + A + 1 ? 0.5 : 0)));
@@ -285,7 +291,7 @@ export function fall(T, x0, w, y0, y1, o = {}) { const sd = o.seed ?? 2; for (le
 
 // ---- composition -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 // the moon's rim on what meets the sky (tops and right faces of the silhouette in a box), picked per material (honey -> lime grey, yew -> lit green, iron -> steel...)
-const RIM = new Map(); for (const c of [...Ls, ...Cr, ...Lm]) RIM.set(c, [Lm[1], Lm[0]]); for (const c of [...YEW, ...BOX]) RIM.set(c, [Gr[4], Gr[3]]); for (const c of Ir) RIM.set(c, [Ir[4], Ir[3]]); for (const c of Gd) RIM.set(c, [Gd[3], Gd[2]]); for (const c of St) RIM.set(c, [St[5], St[4]]); for (const c of [...Fc, ...Fs]) RIM.set(c, [Fc[3], Fc[2]]); for (const c of [...Bk, ...Wd]) RIM.set(c, [Wd[3], Wd[2]]);
+const RIM = new Map(); for (const c of [...Ls, ...Cr, ...Lm]) RIM.set(c, [Lm[1], Lm[0]]); for (const c of [...YEW, ...BOX]) RIM.set(c, [Gr[4], Gr[3]]); for (const c of Ir) RIM.set(c, [Ir[4], Ir[3]]); for (const c of Gd) RIM.set(c, [Gd[3], Gd[2]]); for (const c of St) RIM.set(c, [St[5], St[4]]); for (const c of [...Fc, ...Fs]) RIM.set(c, [Fc[3], Fc[2]]); for (const c of [...Bk, ...Wd]) RIM.set(c, [Wd[3], Wd[2]]); for (const c of [...DR, ...STU]) RIM.set(c, [Lm[1], Lm[0]]);
 export function sheen(T, x0, y0, x1, y1, o = {}) { const out = []; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const r = RIM.get(c); if (!r) continue;
     if (!T.a(x, y - 1) && T.a(x, y + 1)) out.push([x, y, r[0]]); else if (!T.a(x + 1, y) && T.a(x - 1, y) && T.a(x, y - 1)) out.push([x, y, o.right === false ? c : r[1]]); } for (const [x, y, c] of out) T.px(x, y, c); }
 // make a background object: paint on a W x H canvas, rim it, crop, outline in hall[0], keep it at least 100 x 100 with the foot at the bottom centre
@@ -308,7 +314,7 @@ export function pilaster(T, x, y0, y1, w = 8, o = {}) { const R = o.R ?? DR, b =
   for (const s of [-1, 1]) { const vx = s < 0 ? x - 1 : x + w; T.px(vx, y0 + 2, Gd[s > 0 ? 3 : 2]); T.px(vx, y0 + 3, Gd[1]); }
   T.hline(x - 1, x + w, y0 + 8, at(R, b - 1)); }
 export function chimney(T, cx, yb, w = 14, h = 30, o = {}) { const x0 = Math.round(cx - w / 2), R = o.R ?? Ls, b = o.b ?? 2.8; stucco(T, x0, yb - h, x0 + w, yb, { R, b, seed: cx, ox: cx * 7 }); for (let y = yb - h; y < yb; y++) { T.px(x0 + w - 1, y, at(R, b + 0.8)); T.px(x0, y, at(R, b - 0.8)); }
-  band(T, x0, x0 + w, yb - h - 4, [{ t: 1.3 }, { t: 0.4 }, { t: 0 }, { t: -1.3 }], { R: Cr, b: 0.6, ov: 2 });
+  band(T, x0, x0 + w, yb - h - 4, [{ t: 1.3 }, { t: 0.4 }, { t: 0 }, { t: -1.3 }], { R: DR, b: 2.9, ov: 2 });
   const n = Math.max(1, Math.round(w / 7)); for (let i = 0; i < n; i++) { const px = x0 + Math.round((i + 0.5) * w / n), ph = 6 + (i & 1) * 2; for (let y = yb - h - 4 - ph; y < yb - h - 4; y++) for (let x = px - 2; x < px + 2; x++) T.px(x, y, at(Fc, 1.6 + (x === px + 1 ? 1 : x === px - 2 ? -0.8 : 0) + (y === yb - h - 4 - ph ? 0.6 : 0))); } }
 export function mansion(T, o) { const { x0, w, yb } = o, x1 = x0 + w, nb = o.bays ?? 5, bw = w / nb, st = o.st ?? [96, 104, 56], sd = o.seed ?? 1, b = o.b ?? 3, rust = o.rust ?? 'vermic';
   const bx = (i) => Math.round(x0 + bw * (i + 0.5)), door = o.door ?? (nb >> 1), lit = new Set(o.lit ?? []), [ww, wh] = o.win ?? [24, 36], dw = o.dw ?? 42, dh = o.dh ?? 72;
@@ -321,12 +327,12 @@ export function mansion(T, o) { const { x0, w, yb } = o, x1 = x0 + w, nb = o.bay
   band(T, x0, x1, yG - 5, 'string', { ov: 2, seed: sd });
   stucco(T, x0, yN, x1, yG - 5, { b, seed: sd + 1, ox: o.ox ?? 0, drips: [] });
   if (o.quoins !== false) { quoins(T, x0, yA, yG - 5, { side: 1, seed: sd + 2 }); quoins(T, x1 - 1, yA, yG - 5, { side: -1, seed: sd + 3 }); }
-  if (o.order) for (let i = 0; i <= nb; i++) { if (i === 0 || i === nb) continue; if (o.order === 'centre' && !(i === (o.ped?.[0] ?? 1) || i === (o.ped?.[1] ?? nb - 1) + 1)) continue; pilaster(T, Math.round(x0 + bw * i) - 4, yA + (st[2] ? 0 : 2), yG - 5, 8, { b: 0.6 }); }
+  if (o.order) for (let i = 0; i <= nb; i++) { if (i === 0 || i === nb) continue; if (o.order === 'centre' && !(i === (o.ped?.[0] ?? 1) || i === (o.ped?.[1] ?? nb - 1) + 1)) continue; pilaster(T, Math.round(x0 + bw * i) - 4, yA + (st[2] ? 0 : 2), yG - 5, 8, { b: 2.8 }); }
   const heads = o.heads ?? ['tri', 'seg', 'tri', 'seg', 'tri', 'seg', 'tri'];
   for (let i = 0; i < nb; i++) { const sill = yG - 5 - Math.round(st[1] * 0.38), y0 = sill - (o.nh ?? wh + 4); const r = sash(T, bx(i), y0, ww, o.nh ?? wh + 4, { head: heads[i % heads.length], lit: lit.has(`${i},1`), balc: (o.balc ?? []).includes(i), seed: sd + 10 + i }); drips.push([r.x0 - 2, r.x1 + 2, r.y1 + 7]); }
   if (st[2]) { band(T, x0, x1, yN - 5, 'string', { ov: 1, gilt: false, seed: sd + 4 }); stucco(T, x0, yA, x1, yN - 5, { b: b - 0.15, seed: sd + 5, ox: o.ox ?? 0 }); if (o.quoins !== false) { quoins(T, x0, yA, yN - 5, { side: 1, seed: sd + 6, ref: yG - 5 }); quoins(T, x1 - 1, yA, yN - 5, { side: -1, seed: sd + 7, ref: yG - 5 }); }
     for (let i = 0; i < nb; i++) { const ah = Math.min(22, st[2] - 18), y0 = yA + Math.round((st[2] - ah) / 2) - 2; sash(T, bx(i), y0, ww - 4, ah, { head: 'none', lit: lit.has(`${i},2`), nx: 2, ny: 2, seed: sd + 20 + i, arch: 2 }); }
-    if (o.order) for (let i = 1; i < nb; i++) { if (o.order === 'centre' && !(i === (o.ped?.[0] ?? 1) || i === (o.ped?.[1] ?? nb - 1) + 1)) continue; pilaster(T, Math.round(x0 + bw * i) - 4, yA, yN - 5, 8, { b: 0.6 }); } }
+    if (o.order) for (let i = 1; i < nb; i++) { if (o.order === 'centre' && !(i === (o.ped?.[0] ?? 1) || i === (o.ped?.[1] ?? nb - 1) + 1)) continue; pilaster(T, Math.round(x0 + bw * i) - 4, yA, yN - 5, 8, { b: 2.8 }); } }
   for (const [a, c, y] of drips) streaks(T, a, c, y, Math.min(yG - 6, y + 22), { seed: sd + a, dens: 0.35 });
   // cornice and crown
   const yC = band(T, x0, x1, yA - 11, 'cornice', { ov: 4, seed: sd + 8 });
@@ -348,5 +354,5 @@ export function bow(T, o) { const { cx, r, yb } = o, st = o.st ?? [96, 104], yG 
   for (const a of o.angles ?? [-0.75, 0, 0.75]) { const wx = cx + Math.sin(a) * (r - 8), sc = Math.cos(a), ww = Math.max(10, Math.round(24 * sc)), wh = o.wh ?? 40;
     sash(T, wx, yG - 5 - 40 - wh, ww, wh, { head: a === 0 ? 'tri' : 'hood', lit: (o.lit ?? []).includes(a), nx: sc > 0.8 ? 3 : 2, balc: false, seed: sd + Math.round(a * 10) });
     sash(T, wx, yb - 42 - 34, ww, 34, { head: 'key', lit: (o.litG ?? []).includes(a), nx: sc > 0.8 ? 3 : 2, seed: sd + 5 + Math.round(a * 10) }); }
-  if (o.balc) { const by = yG - 5; for (let y = by - 2; y < by + 4; y++) for (let x = cx - r - 4; x < cx + r + 4; x++) T.px(x, y, at(Cr, 0.9 + (y === by - 2 ? 1 : y === by + 3 ? -1.2 : 0))); for (const kx of [cx - r + 6, cx - 10, cx + 8, cx + r - 10]) for (let y = by + 4; y < by + 14; y++) for (let x = kx; x < kx + 5 - Math.floor((y - by - 4) / 3); x++) T.px(x, y, at(Cr, 0.7 + (x === kx ? -0.6 : 0.3))); railing(T, cx - r - 4, cx + r + 4, by - 2, 20, { pitch: 4, finial: false, collars: true, std: 24 }); }
+  if (o.balc) { const by = yG - 5; for (let y = by - 2; y < by + 4; y++) for (let x = cx - r - 4; x < cx + r + 4; x++) T.px(x, y, at(DR, 3.1 + (y === by - 2 ? 1 : y === by + 3 ? -1.2 : 0))); for (const kx of [cx - r + 6, cx - 10, cx + 8, cx + r - 10]) for (let y = by + 4; y < by + 14; y++) for (let x = kx; x < kx + 5 - Math.floor((y - by - 4) / 3); x++) T.px(x, y, at(DR, 2.9 + (x === kx ? -0.6 : 0.3))); railing(T, cx - r - 4, cx + r + 4, by - 2, 20, { pitch: 4, finial: false, collars: true, std: 24 }); }
   band(T, cx - r, cx + r, yN - 11, 'cornice', { ov: 4, seed: sd + 2 }); return { yG, yN, top: yN - 11 }; }

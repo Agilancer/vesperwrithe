@@ -34,9 +34,9 @@
 //  d  sf_bird_cage       bird cage on a stand              26 x 86  an empty domed cage of gilt wire on a turned stand, its little door open
 //  d  sf_folding_screen  painted folding screen            60 x 62  three leaves of grey-and-gold painted canvas, topiary painted on them, one leaf torn
 // Light: the moon, upper right. Outline: ENV.hall[0]. Gilt dull (gold 1..3) and never on the walking row.
-import { mk, item, Shape, render, box, cyl, cylH, flat, lathe, solid, foliage, leafTone, rimLit, sprig, block, moulding, moss, streak, crack, pebbles, bed,
+import { mk, item, Shape, render, box, cyl, cylH, flat, lathe, solid, foliage, leafTone, rimLit, sprig, shag, block, moulding, moss, streak, crack, pebbles, bed,
   giltLine, bead, giltV, giltBall, limb, arcBar, stroke, wire, bar, lit, band, up, dn, idx, cylTone, H, cl, lerp, tp,
-  LS, CR, LM, GD, IR, CP, ST, LF, GR, BK, WD, FS, DT, FC, BN, DP, YEW, BOX, GILT, BOLE, LEAD, EA } from './_scenery_kit.mjs';
+  LS, CR, LM, GD, IR, CP, ST, LF, GR, BK, WD, FS, DT, FC, BN, DP, VG, YEW, BOX, GILT, BOLE, LEAD, EA } from './_scenery_kit.mjs';
 
 export const TERRA = [FS[1], FS[2], FS[3], FS[4], FS[5]];
 // lime bloom on old terracotta or lead: pale 2..3 px patches over painted pixels in a rect
@@ -50,7 +50,7 @@ function caisse(img, x, y, w, yb, o = {}) { const [PR, pb] = o.paint || [ST, 4],
   for (let j = top; j <= foot; j++) for (let i = x + 3; i < x + w - 3; i++) { let t = pb; const bi = (i - x - 3) % 5; if (bi === 4) t -= 1; else if (bi === 0) t += 0;
     if (j === top) t += 2; else if (j === top + 1) t += 1; if (j === foot) t -= 2; else if (j === foot - 1) t -= 1; if (i === x + w - 4) t += 1;
     let c = idx(PR, t); if (o.peel && j > foot - 8 && H(i >> 1, j >> 1, seed + 4) < o.peel * ((j - (foot - 8)) / 8)) c = idx(WD, 2 + (j === top ? 1 : 0) + (bi === 4 ? -1 : 0)); img.px(i, j, c); }
-  if (o.line !== false) { const lx0 = x + 6, lx1 = x + w - 7, ly0 = top + 4, ly1 = foot - 3; for (let i = lx0; i <= lx1; i++) { img.px(i, ly0, GILT[i > (lx0 + lx1) / 2 ? 3 : 2]); img.px(i, ly1, GILT[1]); } for (let j = ly0 + 1; j < ly1; j++) { img.px(lx0, j, GILT[1]); img.px(lx1, j, GILT[2]); } }
+  if (o.line !== false) { const lx0 = x + 6, lx1 = x + w - 7, ly0 = top + 4, ly1 = foot - 3; for (let i = lx0; i <= lx1; i++) { img.px(i, ly0, GILT[2]); img.px(i, ly1, GILT[1]); } for (let j = ly0 + 1; j < ly1; j++) { img.px(lx0, j, GILT[1]); img.px(lx1, j, GILT[2]); } }
   // the iron corner posts: square bar, studded, standing on block feet, a gilt knob on each
   for (const px of [x, x + w - 3]) { for (let j = y; j < yb + 1; j++) for (let i = 0; i < 3; i++) img.px(px + i, j, IR[(i === 2 ? 4 : i === 1 ? 3 : 2) - (j > yb - 2 ? 1 : 0)]);
     for (let i = -1; i < 4; i++) { img.px(px + i, yb - 1, IR[i >= 2 ? 3 : 2]); img.px(px + i, yb, IR[1]); }
@@ -80,19 +80,24 @@ const spiralCaisse = () => mk(30, 96, (img) => {
 });
 
 // ---------------------------------------------------------------- 2 three-tier box in a lead tub
-// a cast-lead tub: a rolled lip, a raised frame, a swag of laurel between two roundels in relief, oxide washed down from the lip
-function leadTub(img, x, y, w, yb, seed = 1) { const h = yb - y + 1;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j < 3) t = j === 0 ? 4 : j === 1 ? 3 : 1; else if (j === h - 1) t = 1; else if (j >= h - 3) t = 2; if (i === w - 1 && j > 2) t += 1; if (i === 0 && j > 2) t -= 1; img.px(x + i, y + j, idx(LEAD, t)); }
-  // the frame in relief: a raised bead lit on its upper and east edges, shadowed under and west
-  const fx0 = x + 2, fx1 = x + w - 3, fy0 = y + 5, fy1 = yb - 3; for (let i = fx0; i <= fx1; i++) { img.px(i, fy0, LEAD[4]); img.px(i, fy0 + 1, LEAD[1]); img.px(i, fy1, LEAD[3]); img.px(i, fy1 + 1, LEAD[0]); }
-  for (let j = fy0; j <= fy1; j++) { img.px(fx0, j, LEAD[3]); img.px(fx0 - 0, j, j === fy0 ? LEAD[4] : LEAD[3]); img.px(fx1, j, LEAD[4]); img.px(fx1 + 1, j, LEAD[1]); }
-  // two roundels and the swag of laurel hung between them
-  const cy = fy0 + 4, ra = 2.4; for (const rx of [fx0 + 5, fx1 - 4]) for (let jj = -3; jj <= 3; jj++) for (let ii = -3; ii <= 3; ii++) { const d = Math.hypot(ii + 0.5, jj + 0.5); if (d > ra + 0.6) continue; const l = (ii - jj) > 1 ? 4 : (ii - jj) < -2 ? 1 : 3; img.px(rx + ii, cy + jj, LEAD[d < 1.2 ? 2 : l]); }
-  const sx0 = fx0 + 8, sx1 = fx1 - 7, sag = Math.min(5, fy1 - cy - 2); for (let i = sx0; i <= sx1; i++) { const t = (i - sx0) / (sx1 - sx0), yy = Math.round(cy + Math.sin(t * Math.PI) * sag); img.px(i, yy, LEAD[i % 3 === 0 ? 4 : 3]); img.px(i, yy + 1, LEAD[i % 3 === 0 ? 3 : 1]); if (i % 3 === 1) img.px(i, yy - 1, LEAD[3]); }
-  // the pale oxide: on the lit lip and run down the face in two washes; dark damp at the foot
-  for (let i = 1; i < w - 1; i++) if (H(i >> 1, seed, 3) > 0.45) img.px(x + i, y, LM[2]);
-  for (const [sx, L] of [[x + 6, 6], [x + w - 9, 9]]) for (let j = 2; j < 2 + L; j++) for (let a = 0; a < 2; a++) if (H(sx + a, j >> 1, seed) > 0.3 && img.a(sx + a, y + j)) img.px(sx + a + (j > 6 ? 1 : 0), y + j, j < 2 + L - 2 ? LM[1] : LEAD[3]);
-  for (let i = 0; i < w; i++) if (H(i >> 1, seed, 8) > 0.4) img.px(x + i, yb - 1, LEAD[1]); }
+// a cast-lead tub: a heavy rolled lip, a raised border, the front parted into three panels by reeded pilasters, a sunflower roundel in the
+// middle and a hanging husk-drop in each side panel, all in relief; a pale oxide on the lip, damp at the foot
+function leadTub(img, x, y, w, yb, seed = 1) { const h = yb - y + 1, T = (X, Y, t) => img.px(X, Y, idx(LEAD, t));
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j < 4) t = [4, 3, 2, 0][j]; else if (j === h - 1) t = 1; if (i === w - 1 && j > 3) t += 1; if (i === 0 && j > 3) t -= 1; T(x + i, y + j, t); }
+  for (let i = -1; i <= w; i++) { T(x + i, y, i >= w - 2 ? 4 : 3); T(x + i, y + 1, i >= w - 3 ? 4 : 3); T(x + i, y + 2, 2); }                 // the lip stands proud
+  const fy0 = y + 5, fy1 = yb - 2; const relief = (X, Y, lit) => { T(X, Y, lit ? 4 : 3); };
+  for (let i = x + 1; i < x + w - 1; i++) { T(i, fy0, 3); T(i, fy1, 3); T(i, fy1 + 1, 1); }
+  const pil = [x + Math.round(w / 3) - 1, x + Math.round(2 * w / 3) - 1]; for (const px of pil) for (let j = fy0; j <= fy1; j++) { T(px, j, 1); T(px + 1, j, 4); T(px + 2, j, 3); }
+  // the middle roundel: a ring with petals, a boss in its heart
+  const mx = (pil[0] + pil[1]) / 2 + 1.5, my = (fy0 + fy1) / 2 + 0.5;
+  for (let jj = -4; jj <= 4; jj++) for (let ii = -4; ii <= 4; ii++) { const X = Math.floor(mx + ii), Y = Math.floor(my + jj), dx = X + 0.5 - mx, dy = Y + 0.5 - my, d = Math.hypot(dx, dy); if (d > 3.6) continue;
+    const a = Math.atan2(dy, dx), side = dx * 0.6 - dy * 0.8; if (d > 2.6) T(X, Y, side > 0 ? 4 : 1); else if (d > 1.4) T(X, Y, (Math.round((a + Math.PI) / (Math.PI / 4)) & 1) ? 3 : 1); else T(X, Y, side > 0 ? 4 : 3); }
+  // husk drops: three graded beads hung from a bow under each panel's top
+  for (const cx of [(x + pil[0]) / 2 + 1, (pil[1] + 2 + x + w) / 2 - 1]) { const X = Math.round(cx); T(X - 1, fy0 + 2, 3); T(X + 1, fy0 + 2, 3); T(X, fy0 + 2, 4); [[3, 2], [6, 2], [8, 1]].forEach(([dy, r]) => { for (let ii = -r + 1; ii < r; ii++) { T(X + ii, fy0 + dy, ii >= 0 ? 4 : 3); T(X + ii, fy0 + dy + 1, ii > 0 ? 3 : 1); } }); }
+  // pale oxide in clusters on the lit lip, one wash down the right panel; the foot dark with damp
+  for (let i = 1; i < w - 1; i += 2) if (H(i >> 1, seed, 3) > 0.5) { img.px(x + i, y, LM[2]); img.px(x + i + 1, y, LM[1]); }
+  for (let j = 3; j < 9; j++) { const X = x + w - 6 + (j > 6 ? 1 : 0); if (img.a(X, y + j)) img.px(X, y + j, j < 7 ? LM[1] : LEAD[3]); }
+  for (let i = 0; i < w; i += 2) if (H(i >> 1, seed, 8) > 0.35) { img.px(x + i, yb - 1, LEAD[1]); img.px(x + i + 1, yb - 1, LEAD[1]); } }
 const tierLead = () => mk(40, 70, (img) => {
   const cx = 20, yb = 69;
   // the stem, a bare grey-brown trunk with its bark lit east
@@ -133,12 +138,12 @@ const pompomPot = () => mk(30, 60, (img) => {
 const coneVase = () => mk(28, 60, (img) => {
   const cx = 14, yb = 59;
   // the socle: a square block with a lit cap and a damp foot, moss in its joint
-  block(img, 6, 52, 16, 8, LS, 3, { seed: 4, damp: 2 }); moulding(img, 5, 50, 18, [2, 0], LS, 3); moss(img, 6, 52, 16, 2, 0.35, 5);
+  block(img, 6, 52, 16, 8, LS, 4, { seed: 4, damp: 2 }); moulding(img, 5, 50, 18, [2, 0], LS, 4); moss(img, 6, 52, 16, 2, 0.35, 5);
   // the vase: foot, stem, a gadrooned belly flaring to an egg-and-dart rim (honey stone, turned)
-  lathe(img, cx, 47, 49, () => 5.5, solid(LS, 3));
-  lathe(img, cx, 44, 46, () => 3.2, solid(LS, 2));
-  lathe(img, cx, 33, 43, (yy) => lerp(9.6, 4.2, Math.pow((yy - 33) / 10, 0.8)), (x, y, l, u) => { const g = Math.floor((u + 1) * 4.5 + 0.0); return idx(LS, 3 + band(l) + (y > 37 && g % 2 === 1 ? -1 : 0)); });
-  lathe(img, cx, 30, 32, () => 10.6, (x, y, l) => idx(LS, 3 + band(l) + (y === 30 ? 1 : y === 32 ? -1 : 0) + (y === 31 && (x & 1) ? -1 : 0)));
+  lathe(img, cx, 47, 49, () => 5.5, solid(LS, 4));
+  lathe(img, cx, 44, 46, () => 3.2, solid(LS, 3));
+  lathe(img, cx, 33, 43, (yy) => lerp(9.6, 4.2, Math.pow((yy - 33) / 10, 0.8)), (x, y, l, u) => { const g = Math.floor((u + 1) * 4.5 + 0.0); return idx(LS, 4 + band(l) + (y > 37 && g % 2 === 1 ? -1 : 0)); });
+  lathe(img, cx, 30, 32, () => 10.6, (x, y, l) => idx(LS, 4 + band(l) + (y === 30 ? 1 : y === 32 ? -1 : 0) + (y === 31 && (x & 1) ? -1 : 0)));
   // the cone, clipped to a crisp point; earth showing at the lip
   lathe(img, cx, 3, 30, (yy) => (yy - 3) / 27 * 9.2 + 0.4, foliage(BOX, 3, 8, { k: 0.9 }));
   rimLit(img, 0, 0, 27, 30, BOX, 1, { right: cx });
@@ -148,15 +153,22 @@ const coneVase = () => mk(28, 60, (img) => {
 });
 
 // ---------------------------------------------------------------- 5 a box ball gone shaggy in a low plum caisse
-const ballShaggy = () => mk(40, 46, (img) => {
-  const cx = 20, yb = 45, R = 15.2, cy = 16.5;
-  lathe(img, cx, Math.round(cy - R), Math.round(cy + R), (yy) => Math.sqrt(Math.max(0, R * R - (yy - cy) * (yy - cy))), foliage(BOX, 3, 12, { k: 1.2 }));
-  rimLit(img, 0, 0, 39, 32, BOX, 1, { right: cx + 2 });
-  // a summer without clipping: shoots stand out of the shade side and the crown, a step darker, tufted at the tips
-  for (const [x, y, dx, dy, l] of [[9, 7, -1, -1.2, 5], [6, 12, -1.3, -0.6, 5], [5, 18, -1.4, -0.1, 4], [13, 3, -0.4, -1.4, 5], [18, 1.6, 0.1, -1.5, 4], [7, 24, -1.3, 0.5, 4], [11, 5, -1, -1.3, 3], [23, 2.2, 0.6, -1.3, 3]]) sprig(img, x, y, dx, dy, l, BOX, 3);
-  bed(img, 8, 32, 24, 2, 8);
-  // the low caisse: plum-painted boards between iron corner posts, the paint gone to grey oak in sheets
-  caisse(img, 4, 31, 32, yb, { paint: [CP, 2], seed: 9, peel: 0.55, line: true });
+// a coopered tub painted plum: tapered staves, two gilded iron hoops worn to the iron, drop-ring handles, the paint flaked to grey oak
+function plumTub(img, cx, y, yb, rTop, rFoot, seed = 1) { const h = yb - y;
+  for (let j = 0; j <= h; j++) { const v = j / h, r = lerp(rTop, rFoot, v), x0 = Math.round(cx - r), x1 = Math.round(cx + r);
+    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - r)) / (2 * r), st = Math.floor((x - cx + 60) / 4); let t = 2 + cylTone(u); if ((x - cx + 60) % 4 === 0 && x > x0 + 1 && x < x1 - 1) t -= 1; if (j === 0) t += 1; if (j >= h - 1) t -= 1;
+      const flake = H(st, (j + st * 5) >> 2, seed) < 0.28 && j > 2 && j < h - 2 && H((x >> 1), j >> 1, seed + 3) < 0.75; img.px(x, y + j, flake ? idx(RB, 2 + (u > 0.6 ? 1 : 0) - (j === h - 2 ? 1 : 0)) : idx(CP, t)); } }
+  for (const [hy, wear] of [[2, 0.2], [h - 5, 0.45]]) for (let j = 0; j < 2; j++) { const r = lerp(rTop, rFoot, (hy + j) / h) + 0.4; for (let x = Math.round(cx - r); x < Math.round(cx + r); x++) { const u = (x + 0.5 - (cx - r)) / (2 * r), t = 2 + Math.round(cylTone(u) * 0.8) + (j === 0 ? 0 : -1); img.px(x, y + hy + j, H(x >> 1, hy, seed + 5) < wear ? IR[2 + (j === 0 ? 1 : 0)] : idx(GILT, t)); } }
+  for (const [sx, d] of [[Math.round(cx - rTop) - 1, -1], [Math.round(cx + rTop), 1]]) { img.px(sx, y + 5, IR[3]); for (let k = 0; k < 5; k++) { const a = (k / 4) * Math.PI, X = sx + d * Math.round(Math.sin(a) * 1.6), Y = y + 6 + Math.round((1 - Math.cos(a)) * 2); img.px(X, Y, IR[d > 0 ? 4 : 2]); } } }
+const ballShaggy = () => mk(44, 50, (img) => {
+  const cx = 22, yb = 49, R = 14.6, cy = 19;
+  // a season without the shears: leafy lumps stand out of the shade side and over the crown, long shoots out of them
+  shag(img, cx, cy, R, Math.PI * 0.82, Math.PI * 1.66, BOX, 3, 13, 12);
+  lathe(img, cx, Math.round(cy - R), Math.round(cy + R), (yy) => Math.sqrt(Math.max(0, R * R - (yy - cy) * (yy - cy))), foliage(BOX, 3, 12, { k: 1 }));
+  rimLit(img, 0, 0, 43, 34, BOX, 1, { right: cx + 3 });
+  for (const [x, y, dx, dy, l] of [[7, 11, -1, -1.1, 5], [13, 4, -0.5, -1.4, 5], [21, 2, 0.2, -1.5, 4], [5, 19, -1.4, -0.2, 4]]) sprig(img, x, y, dx, dy, l, BOX, 3);
+  bed(img, 10, 35, 24, 2, 8);
+  plumTub(img, cx, 34, yb, 14, 11.5, 9);
 });
 
 // ---------------------------------------------------------------- 6 a yew clipped as a finial, planted in the ground behind box edging

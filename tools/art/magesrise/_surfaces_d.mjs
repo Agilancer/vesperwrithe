@@ -1,29 +1,35 @@
-// Mages' Rise surfaces, part D: floors 16..19 (crystal-shot bedrock, loggia pavement, grated ward channel, crystal-and-slate gravel)
+// Mages' Rise surfaces, part D: floors 16..19 (quarried bedrock, loggia pavement, grated ward channel, crystal-and-slate gravel)
 // and ceiling 20 (coffers). Roster: _surfaces_a.mjs. Floors: the top 32 rows are what the game shows; ceilings: the bottom 32 rows.
 import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field, RUNES, RUNES_S, cut, wardCut, deadCut, stud,
   prism, cluster, chip, settle, PL, ST, DP, IR, AU, BZ, GV, GB, IC, OC, MB, WD, E } from './_surfaces_kit.mjs';
 
-// 16. crystal-shot bedrock (128): the Rise's rock cut through by the floor: massive dark rock broken along a few curved fractures,
-// cut geodes in it (an agate rind in bands, crystal teeth pointing in, the hollow in shade on its upper-east wall and taking the
-// moon on its lower-west), thin crystal veins between them
+// 16. quarried bedrock (128): the floor hewn out of the Rise's own dark rock in lifts, each lift a little set back from the one above
+// (a dark shadow line, then its lit top), its face dressed with pick strokes that curve the way the pick swung (one lift smooth,
+// one heavily tooled, each its own spacing); three geodes the quarrymen cut through, each a rind in bands (dark skin, pale
+// chalcedony, violet, blue) round a hollow lined with crystal teeth, the hollow in shade upper-east and taking light lower-west;
+// a crystal vein along one lift line in short lit runs
 function crystalBedrock() {
-  const S = 128, im = mkI(S, DP, 2), F = field(31, S, 4, 4);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = F(x, y); T(im, x, y, DP, y === 0 ? 5 : y === 1 ? 4 : y === 2 ? 3.4 : f > 0.4 ? 2.6 : f < -0.45 ? 1.6 : 2.1); }
-  // fractures: shallow curved breaks, lit on their upper lip, dark under
-  for (const [x0, y0, len, bend, sd] of [[6, 30, 40, 0.02, 1], [70, 40, 50, -0.015, 2], [30, 74, 60, 0.012, 3], [86, 98, 36, 0.03, 4], [10, 116, 46, -0.02, 5]])
-    for (let i = 0; i < len; i++) { const y = y0 + Math.round(bend * i * (len - i) * 0.5 + (h3(i >> 3, sd, 151) < 0.3 ? 1 : 0)); lift(im, x0 + i, y - 1, 1); P(im, x0 + i, y, idx(DP, 0.6)); lift(im, x0 + i, y + 1, -1); }
+  const S = 128, im = mkI(S, DP, 2), LIFTS = [0, 14, 27, 41, 55, 66, 80, 93, 105, 117, 128];
+  const lineY = (k, x) => LIFTS[k] + (k > 0 && k < LIFTS.length - 1 && h3(x >> 4, k, 160) < 0.35 ? 1 : 0);
+  for (let k = 0; k < LIFTS.length - 1; k++) { const b = [2.1, 1.8, 2.3, 1.9, 2.2, 1.7, 2.0, 2.3, 1.8, 2.1][k], tooled = [0.5, 1, 0, 1, 0.4, 1, 0, 0.7, 1, 0.3][k];
+    for (let x = 0; x < S; x++) { const y0 = lineY(k, x), y1 = lineY(k + 1, x); for (let y = y0; y < y1; y++) T(im, x, y, DP, y === y0 ? b + 1.2 : y === y0 + 1 ? b + 0.5 : y === y1 - 1 ? b - 0.6 : b); if (k > 0) T(im, x, y0 - 1, DP, 0.6); }
+    // the pick strokes: curved, 2 px (a groove and its lit east lip), spaced 6..12 apart, broken where the pick skipped
+    const h = LIFTS[k + 1] - LIFTS[k], dir = k % 2 ? 1 : -1;
+    for (let x = Math.floor(h3(k, 1, 161) * 8), n = 0; x < S; x += 6 + Math.floor(h3(n, k, 162) * 7), n++) { if (h3(n, k, 163) > tooled) continue;
+      const len = h - 4 - Math.floor(h3(n, k, 164) * 3), top = LIFTS[k] + 2 + Math.floor(h3(n, k, 165) * 2);
+      for (let j = 0; j < len; j++) { const v = j / len, xx = x + Math.round(dir * (v * v * 3 + v)); T(im, xx, top + j, DP, b - 0.9); T(im, xx + 1, top + j, DP, b + 0.7); } } }
+  for (let x = 0; x < S; x++) { T(im, x, 0, DP, 5); T(im, x, 1, DP, 4); T(im, x, 2, DP, 3.2); T(im, x, S - 2, DP, 3.6); T(im, x, S - 1, DP, 5); }
   const geode = (cx, cy, rx, ry, sd) => {
     for (let y = -ry - 1; y <= ry + 1; y++) for (let x = -rx - 1; x <= rx + 1; x++) { const u = (x + 0.5) / rx, v = (y + 0.5) / ry, e = Math.hypot(u, v) * (1 + 0.08 * Math.sin(Math.atan2(v, u) * 3 + sd)); if (e > 1.06) continue;
       const lit = -u * 0.6 + v * 0.8; let c;
-      if (e > 0.94) c = idx(DP, 0.6); else if (e > 0.84) c = idx(MB, 3); else if (e > 0.76) c = idx(PL, 2); else if (e > 0.68) c = idx(IC, 2);   // the rind: dark skin, pale chalcedony, a violet band, a blue
-      else c = lit > 0.35 ? idx(GV, 1) : lit > -0.2 ? idx(DP, 1) : idx(DP, 0);                                                               // the hollow: concave, lit low-west
+      if (e > 0.94) c = idx(DP, 0.6); else if (e > 0.84) c = idx(MB, 3); else if (e > 0.76) c = idx(PL, 2); else if (e > 0.68) c = idx(IC, 2);
+      else c = lit > 0.35 ? idx(GV, 1) : lit > -0.2 ? idx(DP, 1) : idx(DP, 0);
       P(im, cx + x, cy + y, c); }
-    // the teeth: small prisms standing in from the rind, pointing at the hollow's heart
     const n = Math.round((rx + ry) * 0.9); for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + h3(k, sd, 152) * 0.3, bx = cx + Math.cos(a) * rx * 0.7, by = cy + Math.sin(a) * ry * 0.7, ang = Math.atan2(cx - bx, -(cy - by));
       prism(im, Math.round(bx), Math.round(by), 2.5 + h3(k, sd, 153) * Math.min(rx, ry) * 0.45, 2.2, ang, [GV, IC, GB][k % 3], k % 3 === 1 ? 3 : 2.4, { tip: 1 }); } };
-  geode(40, 17, 13, 9, 1); geode(101, 14, 7, 6, 2); geode(78, 64, 10, 7, 3); geode(18, 96, 8, 6, 4); geode(108, 108, 12, 8, 5);
-  // veins: thin crystal threads along joints, in short lit runs (never single grains)
-  for (const [x0, y0, len, dy, sd] of [[54, 8, 24, 0.3, 6], [2, 24, 16, -0.2, 7], [88, 30, 30, 0.15, 8], [56, 86, 26, -0.25, 9]]) for (let i = 0; i < len; i++) { const y = Math.round(y0 + dy * i); if (h3(i >> 2, sd, 154) < 0.25) continue; T(im, x0 + i, y, GV, i % 5 === 2 ? 3 : 2); T(im, x0 + i, y + 1, DP, 0.6); }
+  geode(36, 17, 12, 9, 1); geode(99, 72, 8, 6, 3); geode(22, 100, 6, 5, 4);
+  // the vein: along the lift line at 41, in runs of 4..9 lit crystal, a dark seam under it
+  for (let x = 58, n = 0; x < 124; n++) { const run = 4 + Math.floor(h3(n, 2, 166) * 6); for (let i = 0; i < run; i++) { const y = lineY(3, x + i) - 1; T(im, x + i, y, GV, i === run - 1 ? 3 : 2); } x += run + 3 + Math.floor(h3(n, 3, 166) * 8); }
   return im;
 }
 
@@ -45,68 +51,74 @@ function loggiaPaving() {
   return im;
 }
 
-// 18. grated ward channel (64): a channel cut in the floor every 64, lined with dressed stone, an iron grate laid flush over it (its
-// flat top bar runs on as the walking line, its cross-bars seen end-on under it); ward water lies level in the channel with one cool
-// sheen row, a faint violet glow on the lining just over it; the floor's ward-stone courses round and under the channel
+// 18. grated ward channel (64): a long kerb of ward-stone, two stones to the bay, cut across every 64 by a channel 16 wide; an
+// iron grate bar laid flush over the channel carries the walking line on; down in the channel the ward water lies level, its
+// surface one cool sheen row, a faint violet glow on the lining just above it; under the kerb a roll moulding and the dark footing
 function wardChannel() {
-  const S = 64, im = mkI(S, DP, 1), C0 = 20, C1 = 44, W0 = 18, BOT = 24;
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const inC = x >= C0 && x < C1 && y < BOT; if (inC) continue;
-    const crs = y < 12 ? 0 : y < 28 ? 1 : y < 46 ? 2 : 3, y0 = [0, 12, 28, 46][crs], jj = y - y0, h = [12, 16, 18, 18][crs], off = [0, 10, 26, 4][crs], w = [C0, 22, 32, 26][crs];
-    let kx, bound; if (crs === 0) { kx = x < C0 ? x : x - C1; bound = x < C0 ? C0 : S - C1; } else { kx = wrap(x + off, S) % w; bound = w; }
-    let t = 2.6 + (h3(Math.floor(wrap(x + off, S) / w), crs, 171) < 0.4 ? -0.4 : 0.2);
-    if (jj === 0) t = crs === 0 ? 5 : 0.4; else if (jj === 1) t = crs === 0 ? 4 : t + 1; else if (jj === h - 1) t -= 0.8;
-    if (crs > 0 && kx === 0) t = 0.4; else if (crs > 0 && kx === w - 1 && jj > 0) t += 0.6;
-    if (crs === 0 && x === C0 - 1 && jj > 1) t = 1; if (crs === 0 && x === C1 && jj > 1) t = 3.6;          // the lining's faces: the east-facing one lit, the west-facing one in shade
+  const S = 64, im = mkI(S, DP, 1), C0 = 24, C1 = 40, W0 = 15, BOT = 21, KB = 25;
+  for (let y = 0; y < KB; y++) for (let x = 0; x < S; x++) { const kx = wrap(x - C1, S), stone = kx < 12 ? 0 : 1, sx = stone ? kx - 12 : kx, sw = stone ? 36 : 12;
+    let t = 2.6 + (stone ? 0 : -0.3); if (y === 0) t = 5; else if (y === 1) t = 4; else if (y === 2) t = 3.2; else if (y === KB - 1) t = 1.6;
+    if (sx === 0 && y > 1) t = 0.6; else if (sx === sw - 1 && y > 1) t += 0.7;
     T(im, x, y, PL, t); }
-  // the channel: dark, the lining's inner faces, the water level with one sheen row, the glow on the lining just above it
+  for (let x = 0; x < S; x++) { T(im, x, KB, PL, 4); T(im, x, KB + 1, PL, 3); T(im, x, KB + 2, PL, 1.6); T(im, x, KB + 3, DP, 0.4); }
+  // the footing: big dark blocks laid at random
+  for (let y = KB + 4, j = 0; y < S - 1; j++) { const h = 9 + Math.floor(h3(j, 1, 172) * 6), hh = Math.min(h, S - 1 - y);
+    for (let x = Math.floor(h3(j, 2, 172) * S), n = 0, done = 0; done < S; n++) { let w = 14 + Math.floor(h3(n, j, 173) * 16); if (done + w > S - 8) w = S - done;
+      const b = 1.2 + h3(n, j, 174) * 0.8; for (let jj = 0; jj < hh; jj++) for (let i = 0; i < w; i++) T(im, x + i, y + jj, DP, i === 0 || jj === 0 ? 0.3 : jj === 1 ? b + 0.8 : i === w - 1 ? b + 0.5 : jj === hh - 1 ? b - 0.4 : b);
+      x += w; done += w; }
+    y += hh; }
+  for (let x = 0; x < S; x++) T(im, x, S - 1, x >= C0 - 2 && x <= C1 + 1 ? IR : PL, x >= C0 - 2 && x <= C1 + 1 ? 4.4 : 5);
+  // the channel
   for (let y = 0; y < BOT; y++) for (let x = C0; x < C1; x++) { let c = idx(DP, 0);
-    if (y > W0) c = idx(DP, 1); if (y === W0) c = (x - C0) % 9 < 6 ? idx(IC, 4) : idx(IC, 3); if (y === W0 + 1) c = idx(GV, 1); if (y > W0 + 1 && (x + y) % 2 === 0 && y < W0 + 4) c = idx(GV, 0);
-    if (y < W0 && y > W0 - 4 && (x === C0 || x === C1 - 1)) c = idx(GV, 1);
+    if (y === W0) c = (x - C0) % 11 < 8 ? idx(IC, 4) : idx(IC, 3); else if (y === W0 + 1) c = idx(GV, 1); else if (y > W0 + 1) c = idx(DP, 0.6);
+    if (y < W0 && y >= W0 - 3 && (x === C0 || x === C1 - 1)) c = idx(GV, y === W0 - 1 ? 2 : 1);
+    if (x === C1 - 1 && y < W0 - 3 && y > 2) c = idx(DP, 1);
     P(im, x, y, c); }
-  // the grate: a flat iron bar laid flush with the floor (the walking line), cross-bars end-on beneath it every 4 px, resting on rebates
-  for (let x = C0 - 1; x <= C1; x++) { T(im, x, 0, IR, 4.4); T(im, x, 1, IR, 3); T(im, x, 2, IR, 1.4); }
-  for (let x = C0 + 1; x < C1 - 1; x += 4) glyph(im, x, 3, 'ab|cd|ef', { a: idx(IR, 3), b: idx(IR, 4), c: idx(IR, 2), d: idx(IR, 3), e: idx(IR, 1), f: idx(IR, 2) });
-  for (const x of [C0 - 2, C1]) glyph(im, x, 2, 'ab|ab', { a: idx(IR, 2), b: idx(IR, 3) });
-  for (let x = 0; x < S; x++) T(im, x, S - 1, PL, 5);
+  for (let x = C0; x < C1; x++) T(im, x, BOT, PL, 1.4);
+  // the grate bar, resting on rebates cut in the kerb ends
+  for (let x = C0 - 2; x <= C1 + 1; x++) { T(im, x, 0, IR, 4.4); T(im, x, 1, IR, 3.2); T(im, x, 2, IR, 1.6); }
+  for (const x of [C0 - 2, C1]) { T(im, x, 3, IR, 1); T(im, x + 1, 3, IR, 1); }
   return im;
 }
 
-// 19. crystal-and-slate gravel (64): angular slate flakes lying flat and lapping each other (lit on their top edges), crushed crystal
-// shards gathered in a few seams where the gravel sorted itself, all in a dark grit
+// 19. crystal-and-slate gravel (64): a bed of flat slate flakes lapping each other the way water left them (all dipping the same
+// way), lit on their upper edges and east ends, with a few crushed crystal shards lying flat among them, in a dark grit
 function crystalGravel() {
-  const S = 64, im = mkI(S, DP, 0.6), flakes = [];
-  for (let k = 0; k < 120; k++) { const layer = Math.floor(h3(k, 9, 181) * 4), fine = layer === 2; flakes.push({ x: Math.floor(h3(k, 1, 181) * S), y: 1 + Math.floor(h3(k, 2, 181) * (S - 2)), w: fine ? 4 + Math.floor(h3(k, 3, 181) * 4) : 6 + Math.floor(h3(k, 3, 181) * 8), h: fine ? 2 : 2 + Math.floor(h3(k, 4, 181) * 2), tilt: h3(k, 5, 181) < 0.3 ? 1 : h3(k, 5, 181) > 0.8 ? -1 : 0, b: 1.4 + h3(k, 6, 181) * 1.8 }); }
-  flakes.sort((a, b) => a.y - b.y);
-  for (const f of flakes) for (let i = 0; i < f.w; i++) { const sh = f.tilt ? Math.round((f.tilt * (i - f.w / 2)) / f.w) : 0, ends = i === 0 || i === f.w - 1;
-    for (let j = ends ? 1 : 0; j < f.h; j++) { let t = f.b; if (j === 0) t += 1.4; else if (j === f.h - 1 && f.h > 2) t -= 0.8; if (i === f.w - 1) t += 0.6; T(im, f.x + i, f.y + j + sh, IR, t); }
-    T(im, f.x + i, f.y + f.h + sh, DP, 0); }
-  // the crystal seams: shards in two lenses, each shard 3 to 5 px with a bright facet
-  for (const [y0, x0, n, sd] of [[14, 6, 7, 1], [40, 30, 9, 2]]) for (let k = 0; k < n; k++) { const x = x0 + Math.floor(h3(k, 1, 182 + sd) * 30), y = y0 + Math.floor(h3(k, 2, 182 + sd) * 6), R = [GV, GB, IC][k % 3], b = R === IC ? 3 : 2.2;
-    glyph(im, x, y, k % 2 ? '.ab|cde' : 'ab.|cde|.f.', { a: idx(R, b + 1), b: idx(R, b + 2), c: idx(R, b - 1), d: idx(R, b), e: idx(R, b + 1), f: idx(R, b - 1) }); }
-  for (let x = 0; x < S; x++) { const top = h3(x >> 2, 1, 183) < 0.5; T(im, x, 0, top ? IR : DP, top ? 4.6 : 4); T(im, x, 1, IR, 3); T(im, x, S - 1, IR, 4.6); }
+  const S = 64, im = mkI(S, DP, 0.8), F = field(57, S, 3, 3), taken = new Uint8Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x, y) > 0.35 && ((x >> 1) + (y >> 1) * 3) % 5 === 0) { T(im, x, y, IR, 1); }
+  let placed = 0;
+  for (let k = 0; k < 400 && placed < 26; k++) { const w = 7 + Math.floor(h3(k, 3, 181) * 10), h = 2 + Math.floor(h3(k, 4, 181) * 2.6), x0 = Math.floor(h3(k, 1, 181) * S), y0 = 3 + Math.floor(h3(k, 2, 181) * (S - 6)), dip = h3(k, 5, 181) < 0.75 ? 1 : 0;
+    let ok = true; for (let j = -1; j <= h + dip; j++) for (let i = -1; i <= w; i++) if (taken[wrap(y0 + j, S) * S + wrap(x0 + i, S)]) ok = false; if (!ok) continue;
+    placed++; const b = 1.6 + h3(k, 6, 181) * 1.2;
+    for (let i = 0; i < w; i++) { const sh = dip ? -Math.round((i / (w - 1)) * 1) : 0, end = i === 0 || i === w - 1;
+      for (let j = end ? 1 : 0; j < h; j++) { let t = b; if (j === 0) t += 1.3; else if (j === h - 1 && h > 2) t -= 0.7; if (i >= w - 2) t += 0.6; T(im, x0 + i, y0 + j + sh + dip, IR, t); taken[wrap(y0 + j + sh + dip, S) * S + wrap(x0 + i, S)] = 1; }
+      T(im, x0 + i, y0 + h + sh + dip, DP, 0); taken[wrap(y0 + h + sh + dip, S) * S + wrap(x0 + i, S)] = 1; } }
+  // crushed crystal: four shards lying nearly flat, one in each quarter
+  for (const [x, y, ang, R, b] of [[12, 9, 1.25, GV, 2.2], [44, 22, -1.3, IC, 3], [30, 40, 1.35, GB, 2.4], [54, 52, -1.2, GV, 2.2]]) prism(im, x, y, 6, 3, ang, R, b, { tip: 0.8 });
+  for (let x = 0; x < S; x++) { T(im, x, 0, IR, 4.2); T(im, x, 1, IR, (x >> 2) % 3 === 1 ? 2.2 : 3); T(im, x, S - 1, IR, 4); }
   return im;
 }
 
-// 20. coffered ceiling (64): stone beams in a square grid, each coffer sunk in two stepped frames (lit on the faces turned up and
-// east, in shade on those turned down and west), its back panel painted royal blue with a ward-sigil rosette: six stone petals
-// round a violet boss. The soffit is the bottom row of beams.
+// 20. coffered ceiling (64): stone beams in a square grid, each with a rounded bead down its middle catching the light; each coffer
+// sunk in two stepped frames (lit on the faces turned up and east, in shade on those turned down and west), its back panel
+// painted royal blue with a ward quatrefoil carved in it: four stone lobes round a violet boss. Beams fall on the tile's edges,
+// so the soffit's bead runs along its last rows.
 function ceilCoffers() {
-  const S = 64, im = mkI(S, PL, 3), BW = 6;
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const cy = wrap(y + BW, 32), cx = wrap(x + BW, 32);
-    if (cx < BW || cy < BW) { let t = 3; const by = cy < BW ? cy : -1, bx = cx < BW ? cx : -1;
-      if (by >= 0) t = by === 0 ? 2 : by === BW - 1 ? 4.6 : by === BW - 2 ? 3.6 : 3; if (bx >= 0 && by < 0) t = bx === 0 ? 2.2 : bx === BW - 1 ? 3.8 : 3;
-      T(im, x, y, PL, t); continue; }
+  const S = 64, im = mkI(S, PL, 3), BW = 6, PROF = [2.2, 3.4, 4.6, 4.6, 3.4, 2.6];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const cy = wrap(y + 3, 32), cx = wrap(x + 3, 32);
+    if (cx < BW || cy < BW) { const t = cy < BW && cx < BW ? Math.max(PROF[cy], PROF[cx]) : cy < BW ? PROF[cy] : PROF[cx] - 0.2; T(im, x, y, PL, t); continue; }
     const i = cx - BW, j = cy - BW, n = 32 - BW, d = Math.min(i, j, n - 1 - i, n - 1 - j), side = d === j ? 'T' : d === n - 1 - j ? 'B' : d === i ? 'L' : 'R';
-    if (d < 4) { const step = d < 2 ? 0 : 1; let t = side === 'T' ? 1 : side === 'B' ? 3.8 : side === 'L' ? 3.2 : 1.6; t -= step * 0.6; if (d === 1 || d === 3) t -= 0.3; T(im, x, y, PL, t); }
+    if (d < 4) { let t = side === 'T' ? 1 : side === 'B' ? 3.8 : side === 'L' ? 3.2 : 1.6; if (d >= 2) t -= 0.6; if (d === 1 || d === 3) t -= 0.3; T(im, x, y, PL, t); }
     else T(im, x, y, GB, 1 + (j < 7 ? -0.6 : 0)); }
-  for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) { const cx = gx * 32 + 32 - BW + 1 - 13, cy = gy * 32 + 32 - BW - 13;
-    for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3 - Math.PI / 2; for (let s = 2; s <= 5; s++) { const w = s < 4 ? 1 : 0; for (let q = -w; q <= w; q++) { const x = Math.round(cx + Math.cos(a) * s - Math.sin(a) * q), y = Math.round(cy + Math.sin(a) * s + Math.cos(a) * q); T(im, x, y, MB, Math.cos(a) * 0.6 - Math.sin(a) * 0.8 > 0 ? 4.4 : 3); } } }
-    glyph(im, cx - 1, cy - 1, 'ab|cd', { a: idx(GV, 3), b: idx(GV, 4), c: idx(GV, 1), d: idx(GV, 2) }); }
+  for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) { const cx = gx * 32 + 16, cy = gy * 32 + 16;
+    for (const [ox, oy] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const r = Math.hypot(x, y); if (r > 3.2) continue;
+      const t = r > 2.2 ? ((x - y) > 0 ? 4.4 : 2.6) : 3.4; T(im, cx - 1 + ox + x, cy - 1 + oy + y, MB, t); }
+    glyph(im, cx - 2, cy - 2, '.ab.|cdef|ghij|.kl.', { a: idx(GV, 2), b: idx(GV, 3), c: idx(GV, 1), d: idx(GV, 3), e: idx(GV, 4), f: idx(GV, 3), g: idx(GV, 1), h: idx(GV, 2), i: idx(GV, 3), j: idx(GV, 2), k: idx(GV, 1), l: idx(GV, 1) }); }
   return im;
 }
 
 export const ITEMS = [
-  { k: 'mr_crystal_bedrock', title: 'Crystal-shot bedrock with cut geodes', kind: 'floor', paint: crystalBedrock },
+  { k: 'mr_crystal_bedrock', title: 'Quarried bedrock in lifts, cut geodes', kind: 'floor', paint: crystalBedrock },
   { k: 'mr_loggia_paving', title: 'Loggia pavement of banded onyx slabs', kind: 'floor', paint: loggiaPaving },
   { k: 'mr_ward_channel', title: 'Grated ward channel with level ward water', kind: 'floor', paint: wardChannel },
   { k: 'mr_crystal_gravel', title: 'Gravel of crushed crystal and slate flakes', kind: 'floor', paint: crystalGravel },

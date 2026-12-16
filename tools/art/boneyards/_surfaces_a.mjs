@@ -78,8 +78,8 @@ export const ITEMS = [
   } },
   // 3. galleting: flints islanded in wide lime joints, the joints pressed full of small dark flint chips
   { k: 'by_flint_galleted', title: 'Galleted field flint: whole cobbles laid uncoursed, the wide joints pressed full of flint chips', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LM, 2);
-    limeGround(im, 1.8, 21);
+    const S = 128, im = mkI(S, LM, 1.4);
+    limeGround(im, 1.4, 21);
     // field flints picked off the plough, laid whole and uncoursed: rounded cobbles in their grey-white skins, a knapped scar on some
     rubble(im, { seed: 9, joint: 3, tries: 1600, w: (f, q) => Math.round((f < 0.3 ? 11 : 8) + q * 5), h: (f, q) => Math.round((f < 0.3 ? 8 : 6) + q * 4),
       draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 9)), seed: 900 + k, whole: hash(k, 6, 9) < 0.55, cortex: 0.35 }) });

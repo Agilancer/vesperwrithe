@@ -123,3 +123,16 @@ export function pebble(im, cx, cy, rx, ry, R, b, o = {}) {
 // roll a finished torus picture by (dx, dy)
 export function roll(im, dx, dy) { const S = im.w, o = new Img(S, S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) o.d[y * S + x] = im.d[wrap(y - dy, S) * S + wrap(x - dx, S)]; return o; }
 // the floor's last row: the next tile's section continues; this blends nothing, it only keeps the wrap honest (see the parts)
+// a fractal (several octaves of band noise) on the S torus: organic edges for weathering zones, about [-1, 1]
+export function fbm(S, seed, k0 = 2, oct = 4, gain = 0.5) {
+  const fs = []; let k = k0, a = 1, tot = 0; for (let o = 0; o < oct; o++) { fs.push([bandNoise(S, seed + o * 31, k, k * 1.6, 10), a]); tot += a; k *= 2; a *= gain; }
+  return (x, y) => { let s = 0; for (const [f, w] of fs) s += f(x, y) * w; return s / tot; };
+}
+// an anisotropic periodic noise: waves with |fx| in [kx0, kx1] and |fy| <= ky (upright streaks when ky is small), about [-1, 1]
+export function streakNoise(S, seed, kx0, kx1, ky, n = 12) {
+  const W = []; let tries = 0;
+  while (W.length < n && tries < 4000) { tries++; const fx = Math.round(kx0 + hash(tries, 1, seed) * (kx1 - kx0)) * (hash(tries, 4, seed) < 0.5 ? -1 : 1), fy = Math.round((hash(tries, 2, seed) * 2 - 1) * ky);
+    if (W.some((w) => w[0] === fx && w[1] === fy)) continue; W.push([fx, fy, hash(tries, 3, seed) * 6.2832]); }
+  const nn = Math.sqrt(W.length / 2);
+  return (x, y) => { let s = 0; for (const [fx, fy, ph] of W) s += Math.cos((6.2832 * (fx * x + fy * y)) / S + ph); return s / nn / 1.4; };
+}

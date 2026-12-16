@@ -106,7 +106,7 @@ export function stringCourse(T, x0, x1, y, o = {}) { const h = o.h ?? 9, R = o.R
   for (let x = x0; x < x1; x++) for (let j = 0; j < 2; j++) { const c = T.get(x, y + h + j); if (c >>> 24) T.px(x, y + h + j, lit(c, j ? -0.5 : -1)); }
   for (let x = x0; x < x1; x++) { const sh = cx !== undefined ? drumShade((x + 0.5 - cx) / r) : 0; for (let j = 0; j < h; j++) { let t = b + sh + (j === 0 ? 1.6 : j === 1 ? 0.6 : j === h - 1 ? -1.5 : j === h - 2 ? -0.5 : 0); if (x === x1 - 1) t += 0.5; T.px(x, y + j, at(R, t)); } }
   if (o.runes !== false) { const small = o.small ?? h < 10, rw = small ? 3 : 5, rh = small ? 5 : 7, ry = y + Math.round((h - rh) / 2), g = o.gap ?? 3, grp = o.grp ?? 3, panel = grp * (rw + g) + 9; let k = 0;
-    for (let x = x0 + 4; x + panel < x1 - 2; x += panel) { for (let i = 0; i < grp; i++) { const xx = x + i * (rw + g), sh = cx !== undefined ? drumShade((xx + rw / 2 - cx) / r) : 0; if (sh < -0.8) continue; rune(T, xx, ry, (k++) * 3 + (o.seed ?? 0), { small, c: sh < -0.4 ? Gv[1] : Gv[2], core: sh < -0.4 ? Gv[2] : Gv[3] }); }
+    for (let x = x0 + (o.off ?? 4); x + panel < x1 - 2; x += o.span ?? panel) { for (let i = 0; i < grp; i++) { const xx = x + i * (rw + g), sh = cx !== undefined ? drumShade((xx + rw / 2 - cx) / r) : 0; if (sh < -0.8) continue; rune(T, xx, ry, (k++) * 3 + (o.seed ?? 0), { small, c: sh < -0.4 ? Gv[1] : Gv[2], core: sh < -0.4 ? Gv[2] : Gv[3] }); }
       const nx = x + grp * (rw + g) + 2, sh = cx !== undefined ? drumShade((nx - cx) / r) : 0; if (sh > -0.8) { const ny = y + Math.round(h / 2) - 1; nail(T, nx, ny); T.px(nx - 1, ny, at(R, b - 1)); } } } }
 // a corbel table: stepped corbels every `p` px under a band, the shadow between them
 export function corbels(T, x0, x1, y, o = {}) { const p = o.p ?? 8, h = o.h ?? 7, R = o.R ?? St, b = o.b ?? 3.2, cx = o.cx, r = o.r;
@@ -170,7 +170,8 @@ export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72,
   { const small = LH < 10, rw = small ? 3 : 5; for (let x = x0 - J + 1, k = 0; x + rw <= x1 + J - 1; x += rw + 4, k++) rune(T, x, top - LH + Math.round((LH - (small ? 5 : 7)) / 2), k * 3 + sd, { small, c: Gv[2], core: Gv[3] }); }
   let A = null; if (o.relieve !== false) { const ys = top - LH, aw = w + 2 * J - 2; A = voussoirs(T, cx, ys, aw, { t: o.vt ?? 7, n: 13, hs: 0, inset: 0, r: aw * 0.8, pale, dark, keyRune: 1 + pmod(sd, 5) });
     for (let y = Math.floor(A.apex); y < ys; y++) for (let x = Math.floor(cx - aw / 2); x < cx + aw / 2; x++) if (A.inside(x, y)) T.px(x, y, at(pale[0], pale[1] - 0.9 + (y === ys - 1 ? -0.6 : 0)));
-    nails(T, Math.round(cx - aw * 0.26), Math.round(A.apex + 5), Math.round(cx + aw * 0.26), ys - 2, { n: 4, seed: sd }); }
+    if (o.tymp === 'nails') nails(T, Math.round(cx - aw * 0.26), Math.round(A.apex + 5), Math.round(cx + aw * 0.26), ys - 2, { n: 4, seed: sd });
+    else { const ty = Math.round((A.apex + ys) / 2) - 3; for (let y = ty - 2; y < ty + 9; y++) for (let x = Math.round(cx) - 5; x < cx + 5; x++) { const e = Math.abs(x + 0.5 - cx) / 5 + Math.max(0, (ty + 1 - y) / 4); if (e > 1) continue; T.px(x, y, at(pale[0], pale[1] - (e > 0.78 ? 1.8 : 1.2))); } rune(T, Math.round(cx) - 2, ty, 4 + pmod(sd, 7), { c: Gv[2], core: Gv[3] }); } }
   if (o.stoop) for (let k = 0; k < o.stoop; k++) for (const s of [-1, 1]) { const sx = s < 0 ? x0 - J - 3 - 10 - k * 7 : x1 + J + 3 + k * 7, sy = yb - (o.stoop - k) * 5; for (let y = sy; y < yb; y++) for (let x = sx; x < sx + 10; x++) T.px(x, y, at(St, 3.2 + (y === sy ? 1.2 : 0) + (x === sx + 9 ? 0.4 : 0))); }
   return { x0, x1, top, lx0, lx1, A }; }
 // a LANCET window: a pointed opening w x h (its sill at y0 + h), a hood of alternating voussoirs, a pale sill; dark inside with an interlace grille, or lit by a blue
@@ -375,7 +376,7 @@ export function loggia(T, x0, x1, yb, o = {}) { const bw = o.bw ?? 44, hJ = o.hJ
   // the colonnettes stand in front of the piers between bays and carry the imposts
   for (let i = 0; i <= bays.length; i++) { const px = i === 0 ? bays[0] - (bays[1] - bays[0]) / 2 : i === bays.length ? bays[i - 1] + (bays[i - 1] - bays[i - 2]) / 2 : (bays[i - 1] + bays[i]) / 2; colonnette(T, px, ys + Math.round(bw * 0.12), yb, { pair: o.pair ?? true, sw: 4 }); }
   // the frieze: a band of runes under a lit cornice
-  const fy = Math.round(ys - bw * 0.82 - 16); stringCourse(T, x0, x1, fy, { h: 10, seed: sd + 3 }); streaks(T, x0, x1, fy + 11, 16, { seed: sd, dens: 0.25 });
+  const fy = Math.round(ys - bw * 0.82 - 16); stringCourse(T, x0, x1, fy, { h: 10, seed: sd + 3, span: bays.length > 1 ? bays[1] - bays[0] : undefined, off: bays.length > 1 ? Math.round(bays[0] + (bays[1] - bays[0]) / 2 - x0 - 12) : 4 }); streaks(T, x0, x1, fy + 11, 16, { seed: sd, dens: 0.25 });
   if (o.upper) { const uy = fy - 4, uh = o.upper; ablaq(T, x0, uy - uh, x1, uy, { ref: uy, seed: sd + 5, pat: [1, 0] });
     bays.forEach((cx, i) => { const lt = o.litUp && i === (o.litBay ?? 1); lancet(T, cx - 9, uy - 54, 14, 32, { t: 3, lit: lt, p: 12 }); lancet(T, cx + 9, uy - 54, 14, 32, { t: 3, lit: lt, p: 12 }); });
     const by = uy - 12; for (let x = x0; x < x1; x++) for (let y = by; y < uy; y++) T.px(x, y, Dp[1]); lattice(T, x0, by + 1, x1, uy - 1, null, { p: o.latP ?? 12, ox: 0, oy: by - 1, b: 2.8 }); for (let x = x0; x < x1; x++) { T.px(x, by, Mb[4]); T.px(x, by + 1, Mb[2]); T.px(x, uy - 1, Mb[1]); }

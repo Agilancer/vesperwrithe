@@ -1,6 +1,6 @@
 // The Bone Yards surfaces, part B: five more walls (roster in _surfaces_a.mjs).
 //  by_yew_mass | by_lychgate_frame | by_memento_frieze | by_pyre_wall | by_kerb_terrace
-import { settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, pebble, spray, mass, board, post,
+import { shade, rubble, herring, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, pebble, spray, mass, board, post,
   tagSet, tagAt, blot, ST, DP, LM, BN, EA, DT, GR, LF, RU, WD, AS, IR, BK, HL, E } from './_surfaces_kit.mjs';
 import { Shape } from '../deco/_brush.mjs';
 
@@ -46,20 +46,20 @@ export const ITEMS = [
   // 8. lych-gate framing: oak posts on a sill, a cambered tie-beam, carved arch-braces meeting under it, a flint dwarf wall
   // between the posts, and the shingled pent over the beam
   { k: 'by_lychgate_frame', title: 'Lych-gate framing: oak posts, arch-braces, shingled pent', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, DP, 0.6);
+    const S = 256, im = mkI(S, DP, 0.6);
     // the open bays behind the frame: deep shade, a little of the yard's night showing low down
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DP, y > 40 && y < 84 && hash(x >> 3, y >> 3, 3) < 0.2 ? 1 : 0.6));
-    // the flint dwarf wall, y 86..117, and its oak sill rail on top
-    const dw = mkI(S, LM, 0.9); limeGround(dw, 0.9, 41); dw.T = null; flintCourses(dw, { rows: [8, 8, 8, 8], seed: 17, gap: 1, w: (k, q) => 5 + Math.floor(q * 5), cortex: 0.25 }); jointShade(dw, -1);
-    for (let y = 86; y < 118; y++) for (let x = 0; x < S; x++) P(im, x, y, G(dw, x, y - 86));
-    for (let x = 0; x < S; x++) { [2.6, 2, 1.6, 1.2, 0.6].forEach((t, j) => P(im, x, 81 + j, idx(WD, t))); lift(im, x, 86, -1); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DP, y > 40 && y < 206 && hash(x >> 3, y >> 3, 3) < 0.2 ? 1 : 0.6));
+    // the flint dwarf wall, y 214..245 (field cobbles, uncoursed), and its oak sill rail on top
+    const dw = mkI(S, LM, 0.9); limeGround(dw, 0.9, 41); dw.T = null; rubble(dw, { seed: 17, tries: 2600, w: (f, q) => 5 + Math.floor(q * 5), h: (f, q) => 4 + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(dw, x, y, w, h, { ...flintTone(hash(k, 5, 17)), seed: 1700 + k, whole: hash(k, 6, 17) < 0.5, cortex: 0.25 }) }); jointShade(dw, -1);
+    for (let y = 214; y < 246; y++) for (let x = 0; x < S; x++) P(im, x, y, G(dw, x, y - 214));
+    for (let x = 0; x < S; x++) { [2.6, 2, 1.6, 1.2, 0.6].forEach((t, j) => P(im, x, 209 + j, idx(WD, t))); lift(im, x, 214, -1); }
     // the ground sill under it all: a squared oak sill on a freestone plinth
-    for (let x = 0; x < S; x++) { [2.2, 1.6, 1.4, 1, 0.6].forEach((t, j) => P(im, x, 118 + j, idx(WD, t))); [2.4, 1.8, 1.4, 1.2, 0.6].forEach((t, j) => P(im, x, 123 + j, idx(LM, t + (x % 32 === 0 ? -1 : 0)))); }
+    for (let x = 0; x < S; x++) { [2.2, 1.6, 1.4, 1, 0.6].forEach((t, j) => P(im, x, 246 + j, idx(WD, t))); [2.4, 1.8, 1.4, 1.2, 0.6].forEach((t, j) => P(im, x, 251 + j, idx(LM, t + (x % 32 === 0 ? -1 : 0)))); }
     // the tie-beam (cambered: deeper at mid-span), chamfered on its soffit with run-out stops
     for (let x = 0; x < S; x++) { const u = (x % 64) / 64, cam = Math.round(Math.sin(u * Math.PI) * 2);
       for (let j = 0; j < 8 + cam; j++) P(im, x, 20 + j, idx(WD, j === 0 ? 2.8 : j === 1 ? 2.2 : j === 7 + cam ? 0.8 : j === 6 + cam ? 1.2 : 1.8 - (hash(x >> 3, j, 5) < 0.15 ? 0.8 : 0))); }
     // the arch-braces: each bay a four-centred arch, two curved braces springing from the posts to meet under the beam
-    for (const bx of [0, 64]) {
+    for (const bx of [0, 64, 128, 192]) {
       const sh = new Shape(64, 70);
       for (let t = 0; t <= 60; t++) { const a = (t / 60) * (Math.PI / 2); const lx = 8 + (1 - Math.cos(a)) * 24, ly = 66 - Math.sin(a) * 38; sh.rect(Math.round(lx), Math.round(ly), 5, 4, 1); const rx = 56 - (1 - Math.cos(a)) * 24; sh.rect(Math.round(rx) - 5, Math.round(ly), 5, 4, 1); }
       sh.rect(26, 26, 12, 4, 1);
@@ -70,9 +70,9 @@ export const ITEMS = [
       for (const [i, j, t] of [[30, 34, 2.8], [31, 34, 2.4], [32, 34, 2.8], [33, 34, 2.4], [31, 35, 1.4], [32, 35, 2], [31, 36, 1], [32, 36, 1.4]]) P(im, bx + i, j, idx(WD, t));
     }
     // the posts, 8 wide, jowled at the head where they take the beam
-    for (const px of [0, 64]) { for (let y = 28; y < 118; y++) for (let i = 0; i < 8; i++) P(im, px + i - 4, y, idx(WD, 1.8 + (i === 0 ? -1 : i === 7 ? 1 : i === 6 ? 0.4 : 0) - (hash(i, (y + px) >> 3, 7) < 0.12 && i > 0 && i < 7 ? 0.8 : 0)));
+    for (const px of [0, 64, 128, 192]) { for (let y = 28; y < 246; y++) for (let i = 0; i < 8; i++) P(im, px + i - 4, y, idx(WD, 1.8 + (i === 0 ? -1 : i === 7 ? 1 : i === 6 ? 0.4 : 0) - (hash(i, (y + px) >> 3, 7) < 0.12 && i > 0 && i < 7 ? 0.8 : 0)));
       for (let y = 28; y < 34; y++) for (let i = -2; i < 10; i++) P(im, px + i - 4, y, idx(WD, 2 + (y === 28 ? 0.8 : 0) + (i === 9 ? 0.8 : i === -2 ? -1 : 0) - (y === 33 ? 1 : 0)));
-      for (const yy of [40, 100]) { P(im, px - 1, yy, idx(WD, 0.6)); P(im, px, yy, idx(WD, 3)); P(im, px - 1, yy + 1, idx(WD, 0.8)); P(im, px, yy + 1, idx(WD, 1.4)); } }   // oak pegs
+      for (const yy of [40, 150, 226]) { P(im, px - 1, yy, idx(WD, 0.6)); P(im, px, yy, idx(WD, 3)); P(im, px - 1, yy + 1, idx(WD, 0.8)); P(im, px, yy + 1, idx(WD, 1.4)); } }   // oak pegs
     // the shingled pent over the beam: three courses of riven oak shingles, butts lit, joints staggered, y 0..19
     for (let c = 0; c < 4; c++) { const y0 = c * 5, off = (c % 2) * 3;
       for (let x = 0; x < S; x++) { const k = Math.floor((x + off) / 6), q = hash(k, c, 61), xi = (x + off) % 6;
@@ -83,13 +83,13 @@ export const ITEMS = [
   // 9. memento mori frieze: a carved freestone band (winged hourglass, crossed spade and mattock, a bell, crossed bones) between
   // mouldings, over a lime-rendered flint wall whose render has fallen away in places
   { k: 'by_memento_frieze', title: 'Memento mori frieze over rendered flint', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LM, 1.6), F = field(9, S, 5, 5), Hf = field(4, S, 4, 3);
+    const S = 256, im = mkI(S, LM, 1.6), F = field(9, S, 5, 5), Hf = field(4, S, 4, 3);
     // the flint under the render
-    limeGround(im, 1, 51); flintCourses(im, { rows: fit(S, [9, 8, 10], 7), seed: 23, gap: 1, w: (k, q) => 6 + Math.floor(q * 5) }); jointShade(im, -1);
+    limeGround(im, 1, 51); rubble(im, { seed: 23, tries: 4000, w: (f, q) => 6 + Math.floor(q * 5), h: (f, q) => 5 + Math.floor(q * 4), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 23)), seed: 2300 + k }) }); jointShade(im, -1);
     // the lime render over it: rough-cast in small 2 x 2 clusters, fallen away in three ragged patches that show the flint
-    const holes = [[26, 30, 16, 9, 3], [90, 52, 12, 7, 5], [58, 118, 18, 8, 8]], bare = (x, y) => holes.some(([hx, hy, rx, ry, sd]) => { const dx = ((x - hx + 192) % S) - 64, dy = ((y - hy + 192) % S) - 64, a = Math.atan2(dy / ry, dx / rx); return Math.hypot(dx / rx, dy / ry) * (1 + 0.22 * Math.sin(a * 3 + sd) + 0.14 * Math.sin(a * 5 + sd * 2)) < 1; });
+    const holes = [[26, 30, 16, 9, 3], [150, 52, 12, 7, 5], [58, 180, 18, 8, 8], [200, 222, 14, 8, 6]], bare = (x, y) => holes.some(([hx, hy, rx, ry, sd]) => { const dx = ((((x - hx) % S) + S + S / 2) % S) - S / 2, dy = ((((y - hy) % S) + S + S / 2) % S) - S / 2, a = Math.atan2(dy / ry, dx / rx); return Math.hypot(dx / rx, dy / ry) * (1 + 0.22 * Math.sin(a * 3 + sd) + 0.14 * Math.sin(a * 5 + sd * 2)) < 1; });
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (bare(x, y)) { if (!bare(x, y - 1)) P(im, x, y, idx(LM, 0.4)); else if (!bare(x - 1, y)) P(im, x, y, idx(LM, 0.7)); continue; }
-      const q = hash(Math.floor(x / 3), y >> 1, 57); let t = 1.7 + (q < 0.05 ? -0.6 : q > 0.96 ? 0.5 : 0) + (F(x, y) < -0.5 ? -0.4 : 0); if (bare(x, y + 1) || bare(x + 1, y)) t = 2.8; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
+      const q = hash(Math.floor(x / 3), y >> 1, 57); let t = 1.25 + (q < 0.05 ? -0.6 : q > 0.96 ? 0.5 : 0) + (F(x, y) < -0.5 ? -0.4 : 0); if (bare(x, y + 1) || bare(x + 1, y)) t = 2.8; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
     // the frieze, y 78..106: cornice, sunk field, astragal
     const fy = 78;
     for (let x = 0; x < S; x++) { [3, 2.4, 1.6, 1].forEach((t, j) => P(im, x, fy + j, idx(LM, t))); for (let j = 4; j < 25; j++) P(im, x, fy + j, idx(LM, j === 4 ? 0.6 : 1.3 + (hash(x >> 2, j >> 2, 3) < 0.1 ? -0.5 : 0))); [2.6, 2, 1, 0.4].forEach((t, j) => P(im, x, fy + 25 + j, idx(LM, t))); lift(im, x, fy + 29, -1); lift(im, x - 1, fy + 30, -1); }
@@ -97,36 +97,40 @@ export const ITEMS = [
     const hg = new Shape(27, 17); hg.rect(9, 0, 9, 2, 1); hg.rect(9, 15, 9, 2, 1); hg.poly([[10, 2], [17, 2], [14, 8], [13, 8]], 1); hg.poly([[13, 9], [14, 9], [17, 15], [10, 15]], 1);
     hg.rect(9, 2, 1, 13, 1); hg.rect(17, 2, 1, 13, 1); hg.poly([[12, 13], [15, 13], [16, 15], [11, 15]], 2);
     for (const [tx, ty] of [[0, 4], [0, 8], [3, 11]]) { hg.line(8, 8, tx, ty, 1, 2); hg.line(18, 8, 26 - tx, ty, 1, 2); }
-    relief(im, hg, 2, fy + 8, LM, 2.2);
+    for (const ox of [0, 128]) relief(im, hg, ox + 2, fy + 8, LM, 2.2);
     // 2. crossed spade and mattock
     const sp = new Shape(24, 20); sp.line(4, 18, 18, 3, 1, 2); sp.ring(19.5, 2, 1, 2.6, 1); sp.poly([[0, 15], [4, 11], [8, 15], [4, 19]], 1);
     sp.line(20, 18, 6, 3, 1, 2); sp.line(1, 6, 10, 0, 1, 2); sp.poly([[1, 6], [3, 5], [2, 9]], 1); sp.poly([[9, 0], [12, 0], [10, 2]], 1);
-    relief(im, sp, 36, fy + 7, LM, 2.2);
+    for (const ox of [0, 128]) relief(im, sp, ox + 36, fy + 7, LM, 2.2);
     // 3. a bell with its clapper
     const bl = new Shape(15, 18); bl.rect(6, 0, 3, 2, 1); bl.poly([[4, 2], [11, 2], [11, 5], [11.5, 10], [14, 13], [14, 14], [1, 14], [1, 13], [3.5, 10], [4, 5]], 1); bl.rect(1, 12, 13, 1, 2); bl.ell(7.5, 16, 1.6, 1.6, 1);
-    relief(im, bl, 72, fy + 7, LM, 2.2);
+    for (const ox of [0, 128]) relief(im, bl, ox + 72, fy + 7, LM, 2.2);
     // 4. crossed bones
     const bn = new Shape(22, 16); bn.line(3, 2, 18, 13, 1, 2); bn.line(18, 2, 3, 13, 1, 2);
     for (const [ex, ey] of [[3, 2], [18, 2], [3, 13], [18, 13]]) { bn.ell(ex + (ex < 10 ? -1 : 1), ey - 1, 1.5, 1.5, 1); bn.ell(ex + (ex < 10 ? 0 : 0), ey + (ey < 8 ? 1 : 1), 1.5, 1.5, 1); }
-    relief(im, bn, 101, fy + 9, LM, 2.2);
+    for (const ox of [0, 128]) relief(im, bn, ox + 101, fy + 9, LM, 2.2);
     // the field between the motifs: a sunk roundel of four petals marks each joint of the frieze stones
-    for (const rx of [30, 62, 94, 126]) { const r = new Shape(5, 5); r.rect(1, 0, 3, 5, 1); r.rect(0, 1, 5, 3, 1); relief(im, r, rx - 2, fy + 14, LM, 1.8); for (let j = 4; j < 25; j++) if (j < 12 || j > 20) P(im, rx + 2, fy + j, idx(LM, 0.6)); }
-    return settle(im);
+    for (const rx of [30, 62, 94, 126, 158, 190, 222, 254]) { const r = new Shape(5, 5); r.rect(1, 0, 3, 5, 1); r.rect(0, 1, 5, 3, 1); relief(im, r, rx - 2, fy + 14, LM, 1.8); for (let j = 4; j < 25; j++) if (j < 12 || j > 20) P(im, rx + 2, fy + j, idx(LM, 0.6)); }
+    return settle(shade(im, -1));
   } },
   // 10. the pyre-house wall: big flints laced with bands of brick and brick quoin piers, all of it blackened by the smoke, the
   // worst in rising tongues; low down the ash rakes have scored the soot back to the stone, four tines at a time
-  { k: 'by_pyre_wall', title: 'Pyre-house flint and brick, smoke-blackened, rake-scored', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LM, 0.8);
-    limeGround(im, 0.9, 61); flintCourses(im, { rows: fit(S, [10, 9, 11], 3), seed: 31, gap: 1, w: (k, q) => 7 + Math.floor(q * 6), cortex: 0.2, gl: 0.8 });
-    const brick = (x, y, w, h, q) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 2.4 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.5 : 0); if (i === w - 1 || j === h - 1) { P(im, x + i, y + j, idx(LM, 0.6)); tagSet(im, x + i, y + j, 0); continue; } if (j === 0) t += 0.8; if (i === w - 2) t += 0.4; P(im, x + i, y + j, idx(HL, t)); tagSet(im, x + i, y + j, 2); } };
-    for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) { const y = b * 32 + c * 3; for (let x = -((c % 2) * 5), k = 0; x < S; x += 10, k++) brick(x, y, 10, 3, hash(k, b * 4 + c, 63)); }
-    for (const px of [22, 86]) for (let y = 12; y < S; y += 4) { const r = Math.floor(y / 4), long = r % 2; if ((y % 32) < 12 || (y % 32) > 28) continue; brick(px - (long ? 7 : 4), y, long ? 15 : 9, 4, hash(px, r, 64)); }
+  { k: 'by_pyre_wall', title: 'Pyre-house wall: herringbone flint between bands of tile lacing, smoke-blackened, rake-scored', kind: 'wall', paint() {
+    const S = 256, im = mkI(S, LM, 0.8);
+    limeGround(im, 0.9, 61);
+    // three bands of tile lacing at uneven heights (three courses of thin tile each), herringbone flint between, each course leaning the other way
+    const lace = [20, 106, 190], LH = 9; let lean = 1;
+    for (let b = 0; b < 3; b++) { let y = lace[b] + LH; const end = (b < 2 ? lace[b + 1] : lace[0] + S);
+      while (y < end) { const h = Math.min(end - y, 10 + Math.floor(hash(y, b, 62) * 3)); if (h >= 6) herring(im, y % S, h, lean, 31 + b); lean = -lean; y += h; } }
+    const tile = (x, y, w, q) => { for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { if (i === w - 1 || j === 2) { P(im, x + i, y + j, idx(LM, 0.6)); tagSet(im, x + i, y + j, 0); continue; }
+      P(im, x + i, y + j, idx(HL, 2.6 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.4 : 0) + (j === 0 ? 0.7 : 0) + (i === w - 2 ? 0.3 : 0))); tagSet(im, x + i, y + j, 2); } };
+    for (const ly of lace) for (let c = 0; c < 3; c++) for (let x = -((c % 2) * 7), k = 0; x < S; x += 14, k++) tile(x, ly + c * 3, 14, hash(k, ly + c, 63));
     jointShade(im, -1);
-    // the smoke: everything one step down, and in rising tongues one more (hard bands)
+    // the smoke: in rising tongues one step down, the worst two (hard bands)
     const T = field(66, S, 6, 4);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = T(x * 2, y * 0.3); if (f > 0.02) lift(im, x, y, f > 0.24 ? -2 : -1); }
     // rake scores: four tines dragged down and across, scraping the soot back by a step
-    for (const [x, y, n, dx] of [[30, 104, 12, 1], [98, 100, 10, -1]]) for (let tn = 0; tn < 4; tn++) for (let k = 0; k < n; k++) { const xx = x + tn * 3 + Math.round(k * 0.7 * dx), yy = y + k; lift(im, xx, yy, 1); if (k < 2) lift(im, xx, yy, 1); }
+    for (const [x, y, n, dx] of [[40, 226, 12, 1], [170, 220, 10, -1]]) for (let tn = 0; tn < 4; tn++) for (let k = 0; k < n; k++) { const xx = x + tn * 3 + Math.round(k * 0.7 * dx), yy = y + k; lift(im, xx, yy, 1); if (k < 2) lift(im, xx, yy, 1); }
     return settle(im);
   } },
   // 11. the terrace wall rebuilt of old grave kerbs and broken headstones laid as walling: moulded kerbs as stretchers, headstones on
@@ -160,6 +164,6 @@ export const ITEMS = [
     // grass and a little moss lodged in the earth joints
     for (let k = 0; k < 18; k++) { const x = Math.floor(hash(k, 1, 79) * S), yy = Math.floor(hash(k, 2, 79) * S); if (tagAt(im, x, yy) || tagAt(im, x + 2, yy)) continue;
       for (const [i, j, t] of [[0, 0, 2], [1, -1, 3], [2, 0, 2.4], [1, 0, 1.4], [3, -1, 2], [2, -2, 3.4]]) if (!tagAt(im, x + i, yy + j)) P(im, x + i, yy + j, idx(GR, t)); }
-    return settle(im);
+    return settle(shade(im, -1));
   } },
 ];
