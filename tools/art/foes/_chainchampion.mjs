@@ -7,6 +7,7 @@
 // wound round his forearm), swings as he walks, is whirled over his head and brought down over the top onto whatever is
 // in front of him, and lands on the flags in a burst of grit. He dies a man: falls on his face, his head on his arm. Timing, boxes and events are the old
 // clips' to the tick (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, ENV, HERO, SM, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, blend, unit, bayer, dot2, neg, L2, VOID } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
@@ -417,5 +418,5 @@ function anims() {
   return { idle, walk, attack, hurt, death };
 }
 const prone = { hip: [-11, 5.5], lean: 86, curl: 2, an: [62, 30], af: [-84, 4], hn: 'open', hf: 'open', fn: [-40, 2, -90], ff: [-38, 1, -90], helm: 'down', hy: 4, armUnder: 1, ball: [38, BR], taut: 0, hat: { x: 54, h: 0, k: 'rest' } };
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.6 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

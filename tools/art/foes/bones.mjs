@@ -320,6 +320,26 @@ function collapse(k, H, o = {}) {
   ] };
 }
 
+// jump (3 frames: [0] the crouch before it goes, [1] rising, legs tucked, [2] falling, feet reaching for the floor) and
+// land (2: the squash as it lands, the recovery) on the skeleton rig. The core plays them for every hop, ledge, gap,
+// drop, vault and backstep (src/foes.js manoeuvre). The feet stay on the origin as in idle; a tucked foot is drawn up
+// off it. x: t (how far the feet leave the floor in the drawing; a heavy frame barely leaves it), arms: false keeps the
+// kind's own arms (a weapon held), and per-frame extras c, r, f (jump) and s, e (land), merged last
+function leap(k, H, x = {}) {
+  const L0 = k.base.lean || 0, C0 = k.base.curl || 0, t = x.t ?? 1, arm = (an, af) => (x.arms === false ? {} : { an, af });
+  return {
+    jump: { frames: [
+      kf(6, { hip: [-1.5, H * 0.76], lean: L0 + 14, curl: C0 + 6, head: 'down', jaw: 1, fn: [5, 0, 0], ff: [-6, 0, 0], ...arm([-34, 30], [-24, 34]), ...x.c }),
+      kf(6, { hip: [1, H + 0.5], lean: L0 - 4, curl: C0 - 4, head: 'up', jaw: 2, fn: [6, H * 0.36 * t, -10], ff: [-3, H * 0.24 * t, 40], ...arm([140, 30], [118, 34]), ...x.r }),
+      kf(6, { hip: [0, H], lean: L0 + 4, curl: C0, head: 'level', jaw: 3, fn: [5, H * 0.08 * t, -14], ff: [-4, H * 0.14 * t, 16], ...arm([96, 14], [66, 30]), ...x.f }),
+    ] },
+    land: { frames: [
+      kf(4, { hip: [0, H * 0.7], lean: L0 + 18, curl: C0 + 10, head: 'down', jaw: 3, fn: [6, 0, 0], ff: [-6, 0, 0], ...arm([24, 40], [12, 40]), ...x.s }),
+      kf(6, { hip: [0, H * 0.92], lean: L0 + 6, curl: C0 + 3, jaw: 1, fn: [5, 0, 0], ff: [-5, 0, 0], ...x.e }),
+    ] },
+  };
+}
+
 // ------------------------------------------------------------------------------------------------ the kinds
 // Every kind: { name, kit, anims(k) -> { anim: { frames: [{dur, p | F, adv?}], loop, hit, box, fire, at, ... } } }
 const KINDS = {};
@@ -356,6 +376,7 @@ KINDS.bonelobber = {
     ] };
     A.hurt = { frames: [kf(3, { hip: [-2, H + 0.5], lean: -4, curl: -10, head: 'up', jaw: 2, an: [60, 40], af: [100, 20] }), kf(6, { hip: [-3, H], lean: 4, curl: 2, head: 'up', jaw: 1, an: [30, 30], af: [40, 30] }), kf(6, { lean: 10, curl: 14 })] };
     A.death = collapse(k, H);
+    Object.assign(A, leap(k, H));
     return A;
   },
 };
@@ -424,6 +445,7 @@ KINDS.knitbones = {
     ] };
     // the heap struck while it lies: it flies apart for good
     A.death = { blink: 30, frames: [{ dur: 3, F: pile(1, { wide: 1.4 }) }, { dur: 4, F: pile(1, { wide: 1.9, roll: 3 }) }, { dur: 5, F: pile(1, { wide: 2.2, roll: 6 }) }, { dur: 46, F: pile(1, { wide: 2.3, roll: 7 }) }] };
+    Object.assign(A, leap(k, H, { r: { hn: 'open', hf: 'open' }, f: { hn: 'open', hf: 'open' } }));
     return A;
   },
 };
@@ -456,6 +478,16 @@ KINDS.bonespear = {
       kf(7, { hip: [8, H - 3], lean: 26, curl: 8, anT: [26, 26], two: sp(94), fn: [15, 0, 0], ff: [-7, 0, 0], jaw: 1 }),
       kf(8, { hip: [4, H - 1], lean: 12, anT: [14, 24], two: sp(95), fn: [10, 0, 0], ff: [-6, 0, 0] }), kf(6, { fn: [6, 0, 0], ff: [-6, 0, 0] }),
     ] };
+    // the lunge after the poke: drawn right back to the hip, coiled on the rear leg (the glint holds frame 2), then the
+    // whole skeleton thrown in behind the point: front knee deep, rear leg straight, pike at full length
+    const coil = { hip: [-5, H - 2], lean: -12, curl: -6, anT: [-7, 22], two: sp(93), fn: [8, 0, 0], ff: [-11, 0, 0], jaw: 1, head: 'level' };
+    A.lunge = { hit: [3, 5], box: [12, -32, 60, 12], frames: [
+      kf(4, { hip: [-2, H - 0.5], lean: -2, anT: [2, 22], two: sp(95), fn: [7, 0, 0], ff: [-8, 0, 0] }), kf(6, coil), kf(4, { ...coil, hx: -1, hip: [-5.5, H - 2.2], anT: [-8, 22.4] }),
+      kf(2, { hip: [7, H - 4], lean: 26, curl: 8, anT: [22, 24], two: sp(93), fn: [16, 2, -10], ff: [-9, 0, 20], jaw: 2, smear: [{ h0: [-7, 22], a0: 93, h1: [22, 24], a1: 93, r: 27, w: 3 }] }),
+      kf(3, { hip: [11, H - 6], lean: 36, curl: 10, anT: [31, 25], two: sp(92), fn: [20, 0, 0], ff: [-8, 0, 40], jaw: 3, head: 'level' }),
+      kf(8, { hip: [11, H - 6], lean: 36, curl: 10, anT: [31, 25], two: sp(93), fn: [20, 0, 0], ff: [-8, 0, 40], jaw: 1 }),
+      kf(9, { hip: [7, H - 3], lean: 20, anT: [18, 24], two: sp(96), fn: [15, 0, 0], ff: [-6, 0, 0] }), kf(6, { fn: [7, 0, 0], ff: [-6, 0, 0] }),
+    ] };
     // the point raised at a jumper: a short hitch and a drive up and forward
     const crouch = { hip: [-2, H - 2], lean: -4, curl: -6, anT: [4, 18], two: { a: 140, back: 8 }, head: 'up', fn: [6, 0, 0], ff: [-7, 0, 0], jaw: 1 };
     A.thrustUp = { hit: [2, 4], box: [0, -96, 36, 60], frames: [
@@ -468,6 +500,7 @@ KINDS.bonespear = {
     A.hurt = { frames: [kf(3, { hip: [-2, H + 0.5], lean: -8, curl: -8, head: 'up', jaw: 2, anT: [4, 26], two: sp(110) }), kf(6, { hip: [-3, H], lean: -2, head: 'up', jaw: 1, anT: [6, 23], two: sp(102) }), kf(6, {})] };
     // the pike goes down with it: it lies in front of the heap
     A.death = collapse(k, H, { lean: { two: null, anT: null, an: [40, 30] }, helmOff: 1, p: { extra: (L, F) => { const a = F.P([-26, -1]), u = [1, -0.04]; bar(L, a, add(a, u, 40), 2, WD, 3); spearhead(L, add(a, u, 40), u, 7); const h = HELM.sallet; stamp(L, spr(h.g, HPAL, 'sallet'), h.at, F.P([-14, 4])); } } });
+    Object.assign(A, leap(k, H, { arms: false, c: { anT: [3, 16], two: sp(100) }, r: { anT: [10, 26], two: sp(112) }, f: { anT: [9, 22], two: sp(100) }, s: { anT: [6, 14], two: sp(98) }, e: { anT: [8, 19], two: sp(96) } }));
     return A;
   },
 };
@@ -510,6 +543,7 @@ KINDS.bonearcher = {
     A.lob = shot(132, 16);
     A.hurt = { frames: [kf(3, { hip: [-2, H + 0.5], lean: -8, curl: -8, head: 'up', jaw: 2, aim: 60 }), kf(6, { hip: [-3, H], lean: -2, head: 'up', jaw: 1, aim: 40 }), kf(6, {})] };
     A.death = collapse(k, H, { helmOff: 1, lean: { aim: null, af: [60, 10] }, p: { extra: (L, F) => bow(L, F.P([-16, -2]), [0, -1], null) } });
+    Object.assign(A, leap(k, H, { arms: false, c: { aim: 40 }, r: { aim: 70 }, f: { aim: 60 }, s: { aim: 36 }, e: { aim: 50 } }));
     return A;
   },
 };
@@ -546,6 +580,16 @@ KINDS.boneshield = {
       kf(6, { hip: [6, H - 2], lean: 26, af: [88, 4], pavX: 6, fn: [13, 0, 0], ff: [-6, 0, 0], jaw: 2 }),
       kf(8, { hip: [3, H - 1], lean: 14, af: [70, 20], pavX: 4, fn: [10, 0, 0], ff: [-5, 0, 0] }), kf(6, { fn: [5, 0, 0] }),
     ] };
+    // the guard-break: it turns its shoulder into the pavise and coils low behind it, the rear leg loaded (the crimson
+    // tell holds frame 1), then drives the whole frame through it in one long step; it overreaches and must gather
+    A.gbreak = { hit: [2, 3], box: [6, -46, 26, 46], frames: [
+      kf(8, { hip: [-4, H - 3], lean: 12, curl: 14, head: 'down', jaw: 1, af: [24, 66], pavX: -2, pav: 1, an: [120, -10], sw: 170, fn: [7, 0, 0], ff: [-10, 0, 0] }),
+      kf(6, { hip: [-5.5, H - 5], lean: 20, curl: 18, head: 'down', jaw: 2, af: [22, 70], pavX: -3, pav: 2, an: [110, 0], sw: 176, fn: [7, 0, 0], ff: [-13, 0, 0] }),
+      kf(2, { hip: [5, H - 5], lean: 42, curl: 8, head: 'down', jaw: 3, af: [82, 10], pavX: 6, pav: -2, an: [150, -50], sw: 196, fn: [16, 2, -10], ff: [-9, 0, 30] }),
+      kf(6, { hip: [7, H - 5.5], lean: 46, curl: 8, head: 'down', jaw: 3, af: [86, 6], pavX: 7, pav: -2, an: [150, -50], sw: 198, fn: [17, 0, 0], ff: [-7, 0.5, 30] }),
+      kf(10, { hip: [6, H - 4], lean: 36, curl: 10, head: 'level', jaw: 1, af: [72, 16], pavX: 5, pav: -1, an: [146, -50], sw: 180, fn: [16, 0, 0], ff: [-4, 0, 0] }),
+      kf(6, { hip: [3, H - 1.5], lean: 16, af: [64, 26], pavX: 3, fn: [11, 0, 0], ff: [-4, 0, 0] }),
+    ] };
     // the falchion raised high behind the head, then chopped down over the pavise's rim
     A.chop = { hit: [3, 4], box: [10, -60, 30, 44], frames: [
       kf(6, { an: [170, -30], sw: 190, head: 'up', jaw: 1 }), kf(9, { an: [196, -40], sw: 220, head: 'up', hip: [-1, H + 0.5], lean: 0 }), kf(3, { an: [198, -44], sw: 224, head: 'up', hx: -1 }),
@@ -555,6 +599,7 @@ KINDS.boneshield = {
     ] };
     A.hurt = { frames: [kf(3, { hip: [-2, H + 0.5], lean: -10, curl: -6, head: 'up', jaw: 2, af: [30, 50], pavX: -2, pav: 2 }), kf(7, { hip: [-3, H], lean: -2, head: 'up', jaw: 1, af: [46, 40], pavX: 0, pav: 1 }), kf(6, {})] };
     A.death = collapse(k, H, { helmOff: 1, lean: { pav: null, sw: null }, p: { extra: (L, F) => { const q = F.P([-6, -3]); L.poly([[q[0] - 13, q[1] - 2], [q[0] + 14, q[1] - 4], [q[0] + 15, q[1] + 3], [q[0] - 13, q[1] + 3]], (x, y) => (y < q[1] - 2 ? IR[4] : y > q[1] + 1 ? IR[2] : WD[3])); L.rect(q[0], q[1] - 2, 3, 2, ENV.bronze[4]); } } });
+    Object.assign(A, leap(k, H, { t: 0.7, arms: false, c: { af: [40, 50], pavX: 0, head: 'down' }, r: { af: [70, 20], pav: -1, an: [160, -60] }, f: { af: [60, 30], pav: 1 }, s: { af: [40, 48], pavX: 1, pav: 1 }, e: {} }));
     return A;
   },
 };
@@ -594,6 +639,7 @@ KINDS.bonegiant = {
     ] };
     A.hurt = { frames: [kf(4, { hip: [-2, H + 0.5], lean: 6, curl: 4, jaw: 2, hx: -1 }), kf(8, { hip: [-1, H], lean: 12, jaw: 1 })] };
     A.death = collapse(k, H, { lean: { club: 60, head: 'level' }, p: {} });
+    Object.assign(A, leap(k, H, { t: 0.35, arms: false, c: { hip: [-2, H * 0.84], an: [60, 100], club: 196, jaw: 2 }, r: { hip: [1, H + 0.5], lean: 10, an: [90, 80], af: [70, 30], club: 150 }, f: { an: [70, 90], af: [40, 30], club: 170 }, s: { hip: [1, H * 0.8], an: [40, 110], af: [30, 20], club: 206 }, e: { hip: [0, H * 0.94] } }));
     return A;
   },
 };
@@ -633,6 +679,13 @@ KINDS.bonecrawler = {
     ] };
     A.hurt = { frames: [kf(3, { hip: [-7, 7], lean: 50, head: 'up', jaw: 2, anT: [10, 6, 1] }), kf(6, { hip: [-7, 6], lean: 64, head: 'up', jaw: 1 }), kf(5, {})] };
     const pile = pileOf(k);
+    // it has no legs to jump on: it bunches on its arms and flings itself off them, claws first, and lands on its hands
+    A.jump = { frames: [
+      kf(6, { hip: [-7, 7], lean: 62, curl: 10, head: 'down', jaw: 1, anT: [10, 0, 1], afT: [5, 0, 1], tail: 1 }),
+      kf(6, { hip: [-4, 11], lean: 66, curl: -4, head: 'up', jaw: 3, anT: [22, 12, 1], afT: [18, 9, 1], hn: 'open', hf: 'open', tail: 2 }),
+      kf(6, { hip: [-5, 9], lean: 80, curl: 4, head: 'level', jaw: 2, anT: [17, 1, 1], afT: [12, 2, 1], hn: 'open', hf: 'open', tail: 3 }),
+    ] };
+    A.land = { frames: [kf(4, { hip: [-5, 3.5], lean: 86, curl: 8, head: 'down', jaw: 3, anT: [16, 0, 1], afT: [9, 0, 1] }), kf(6, { hip: [-6, 4.5], lean: 78, jaw: 1 })] };
     A.death = { blink: 30, frames: [kf(4, { hip: [-7, 7], lean: 48, head: 'up', jaw: 3, anT: [14, 10, 1] }), kf(4, { hip: [-6, 3], lean: 84, head: 'down', jaw: 2 }), { dur: 4, F: pile(0.7) }, { dur: 5, F: pile(1) }, { dur: 4, F: pile(1, { jit: 1 }) }, { dur: 46, F: pile(1) }] };
     return A;
   },
@@ -646,7 +699,7 @@ KINDS.bonecantor = {
     d: { ...STD, T: 17 }, bone: BA, eye: SOUL, fw: 104, fh: 100, fox: 48, foy: 88,
     base: { hip: [0, H0], lean: 4, curl: 4, head: 'level', anT: [10, 22, 1], af: [20, 30], hn: 'grip', staff: 176, fn: [3, 0, 0], ff: [-3, 0, 0] },
     front: (F, g, p, T) => F.part((L) => {
-      const CP = ENV.carpet, a = g.at(16.8, -0.5), w0 = g.at(6, 0), sw = p.sway || 0, hem = [w0[0] - 2.5 - sw, -1.4], knee = [w0[0] - 1 - sw * 0.4, w0[1] * 0.5];
+      const CP = ENV.carpet, a = g.at(16.8, -0.5), w0 = g.at(6, 0), sw = p.sway || 0, hem = [w0[0] - 2.5 - sw, -1.4 - (p.hemUp || 0)], knee = [w0[0] - 1 - sw * 0.4, w0[1] * 0.5];
       ribbon(L, [T(a), T(g.at(10, 0)), T(knee), T(hem)], [8, 10, 13, 17], (s, u, x, y, nx, ny) => { const v = lit(s, nx, ny) + Math.sin(s * 2.4 * Math.PI + u * 0.15 + sw * 0.4) * 0.18; if (Math.abs(s - 0.1) < 0.14) return GD[v > 0.5 ? 3 : 2]; return tone(CP, v * 0.85, ((u * 0.9 + s * 2.6) % 9 + 9) % 9 < 1 ? -1 : 0); }, { flat: true });
       for (let x = 0; x < L.w; x++) { let y = L.h - 1; while (y > 0 && !L.a(x, y)) y--; if (y && hash(x >> 1, 41) > 0.6) L.px(x, y, 0); }
     }, { sep: ENV.carpet[0] }),
@@ -679,6 +732,7 @@ KINDS.bonecantor = {
       clipFloor(F); F.finish(); return F;
     };
     A.death = { blink: 30, frames: [kf(4, { hip: [-1, H + 0.5], lean: -6, curl: -12, head: 'up', jaw: 3, staff: 210 }), kf(5, { hip: [-2, H * 0.7], lean: 10, curl: 20, head: 'down', jaw: 2, staff: 120 }), { dur: 4, F: heap(0.4) }, { dur: 5, F: heap(0.8) }, { dur: 5, F: heap(1, 1) }, { dur: 48, F: heap(1) }] };
+    Object.assign(A, leap(k, H, { t: 0.8, arms: false, c: { anT: [8, 16, 1], af: [-20, 30], sway: 2 }, r: { anT: [10, 26, 1], af: [120, 30], sway: -3, hemUp: 7 }, f: { anT: [10, 22, 1], af: [80, 30], sway: -2, hemUp: 3 }, s: { anT: [9, 15, 1], af: [20, 40], sway: 3 }, e: { anT: [10, 20, 1], sway: 1 } }));
     return A;
   },
 };
@@ -731,6 +785,7 @@ KINDS.bonesabre = {
     A.parry = { frames: [kf(3, { an: [130, -30], sab: 160, lean: -4, jaw: 1 }), kf(4, { an: [136, -40], sab: 166, lean: -6, hip: [-1, H], jaw: 2, smear: [{ h0: [8, 40], a0: 130, h1: [8, 42], a1: 166, r: 20, w: 3 }] }), kf(10, { an: [134, -36], sab: 162, lean: -4 })] };
     A.hurt = { frames: [kf(3, { hip: [-2, H + 0.5], lean: -8, curl: -8, head: 'up', jaw: 2, sab: 140, an: [100, 30] }), kf(6, { hip: [-3, H], lean: -2, head: 'up', jaw: 1, sab: 120 }), kf(6, {})] };
     A.death = collapse(k, H, { helmOff: 1, lean: { sab: null }, p: { extra: (L, F) => { const q = F.P([-22, -1]), u = [1, 0]; blade(L, q, u, 3, 24, 2.2, HERO.steel, 2, 0.3); hilt(L, q, u, GD, 2.2); const h = HELM.cavalier; stamp(L, spr(h.g, CAVAL, 'caval'), h.at, F.P([20, 6])); } } });
+    Object.assign(A, leap(k, H, { arms: false, c: { an: [70, 40], sab: 100 }, r: { an: [90, 20], af: [170, 40], sab: 120 }, f: { an: [80, 30], af: [150, 60], sab: 108 }, s: { an: [60, 40], sab: 96 }, e: {} }));
     return A;
   },
 };
@@ -784,6 +839,14 @@ KINDS.bonehound = {
       kf(4, { hh: 14, sh: 14, arch: 5, hf: [-6, 0], hn: [-3, 0], ff: [9, 0], fn: [13, 0], ha: 84, neck: 104, jaw: 0, tail: 210 }), kf(8, { ha: 104, neck: 126 }),
     ] };
     A.hurt = { frames: [kf(3, { hx: -12, hh: 16, sx: 8, sh: 20, arch: 5, ha: 140, neck: 160, jaw: 2, tail: 180 }), kf(7, { ha: 120, neck: 140, jaw: 1 })] };
+    // jump: bunched on all fours, stretched out rising, fore paws reaching down; land: the forequarters take it
+    A.jump = { frames: [
+      kf(6, { hx: -9, hh: 13, sx: 9, sh: 12, arch: 6, hf: [-5, 0], hn: [-3, 0], ff: [5, 0], fn: [7, 0], ha: 90, neck: 110, jaw: 1, tail: 200 }),
+      kf(6, { hx: -11, hh: 19, sx: 11, sh: 23, arch: -2, hf: [-21, 7], hn: [-19, 5], ff: [15, 14], fn: [18, 12], ha: 104, neck: 124, jaw: 2, tail: 242 }),
+      kf(6, { hx: -10, hh: 21, sx: 10, sh: 19, arch: 1, hf: [-7, 9], hn: [-5, 8], ff: [12, 3], fn: [15, 2], ha: 94, neck: 114, jaw: 1, tail: 230 }),
+    ] };
+    A.land = { frames: [kf(4, { hx: -11, hh: 14, sx: 10, sh: 11, arch: 5, hf: [-9, 0], hn: [-7, 0], ff: [11, 0], fn: [13, 0], ha: 84, neck: 102, jaw: 2, tail: 214 }), kf(6, { hh: 16, sh: 16, ha: 100, neck: 122, tail: 222 })] };
+
     const pile = pileOf(k);
     A.death = { blink: 30, frames: [kf(3, { hx: -12, hh: 16, sx: 8, sh: 20, arch: 5, ha: 150, neck: 170, jaw: 3, tail: 180 }), kf(4, { hh: 8, sh: 8, arch: 2, hf: [-14, 0], hn: [-10, 0], ff: [18, 0], fn: [22, 0], ha: 80, neck: 90, jaw: 2 }), { dur: 4, F: pile(0.6) }, { dur: 5, F: pile(1) }, { dur: 50, F: pile(1) }] };
     return A;
@@ -874,6 +937,7 @@ export function bake(only = null) {
   pack.fx('spit', [0, 1, 2, 3].map((i) => puff(24, (L, c) => { ribbon(L, [[c[0] - 9, c[1]], [c[0] - 4, c[1] + (i & 1 ? 1 : -1)], [c[0] + 3, c[1]]], [1, 4, 6.5], (s, u) => FL[clamp(Math.round(5 - Math.abs(s) * 2.4 - (u < 5 ? 2 : 0)), 0, 5)]); ball(L, c[0] + 3, c[1], 3.2, 3, [FL[3], FL[4], FL[5], WHITE]); }, { outline: 1 })), { dur: 3 });
   pack.fx('soul', [0, 1, 2, 3].map((i) => puff(20, (L, c) => { ball(L, c[0], c[1], 3.6, 3.6, [SO[1], SO[2], SO[3], SO[4], SO[5]]); for (let j = 0; j < 3; j++) dot(L, add(c, dir(i * 30 + j * 120), 5.4), SO[3]); }, { outline: 1 })), { dur: 4 });
   pack.fx('quake', [0, 1, 2].map((i) => puff(32, (L, c) => { for (let j = 0; j < 5; j++) { const x = c[0] - 8 + j * 4, h = [3, 6, 9, 6, 3][j] - (i === 1 ? 1 : 0) + (j === 2 && i === 2 ? 2 : 0); L.rect(x, c[1] + 8 - h, 3, h, ENV.earth[j === 2 ? 5 : 4]); dot(L, [x, c[1] + 8 - h], BO[4], 2, 1); } }, { oy: 22, outline: 1 })), { dur: 3 });
+  pack.keepTones({ boneshield: ['gbreak'], bonespear: ['lunge'] });
   return { ...pack.bake(), pack };
 }
 

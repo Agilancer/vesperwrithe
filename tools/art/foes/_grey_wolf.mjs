@@ -90,10 +90,13 @@ const flight=[
  {bn:[-17,-8,.7],bf:[-7,-5,.4]},
  {fn:[8,-4,.42],ff:[15,-10,.7],bn:[-11,-10,.65],bf:[-5,-6,.24]}];
 wolf.anims={
+    jump: S.jump, land: S.land,
  idle:{loop:true,frames:[[12,{}],[9,{br:.7,nk:17,sw:.7}],[12,{br:1,nk:20,hd:0,sw:1.6,tl:5}],[9,{br:.6,nk:18,sw:2.4,tl:3}],[10,{nk:11,sw:3.2}],[14,{nk:7,hd:-10,sw:4.2,tl:-4}],[8,{nk:9,sw:5.3,ear:1}]]},
  walk:S.walk({hd:-5}),run:S.run({pitch:.72,arch:.77,farX:-6,hd:0,pose:(t,i)=>({farD:0,...flight[i]})}),
  howl:clip([[5,{sp:-4,nk:4,ear:1}],[5,{sp:5,nk:39,hd:23,jaw:.6}],[14,{sp:9,nk:69,call:true,br:1,tl:13}],[12,{sp:8,nk:63,call:true,tl:6}],[6,{nk:32,hd:16}]]),
  attack:clip([[4,{sp:-6,nk:5,ear:1}],[11,{hip:[-17,-21],sp:-10,nk:8,ear:1,jaw:.65,tl:33,arch:3}],[3,{hip:[-10,-22],sp:-3,nk:8,nkl:1.12,ear:1,hd:0,jaw:1,tl:50,arch:-2,fn:[28,-1],ff:[12,-6,.5],bn:[-31,-8,.6],bf:[-16,-4,.3],farD:1}],[8,{hip:[-12,-20],sp:-9,nk:-5,hd:-5,ear:1,fn:[19,0],tl:34}],[5,{sp:-7,nk:-4,fn:[16,-4,.4],jaw:.45,tl:22}],[5,{nk:6,tl:9}]]),
+ // the feint: a short stiff-legged rush, the head dropped low, a snap at the air short of him (no blow), then it rocks back
+ feint:clip([[4,{sp:-6,nk:5,ear:1}],[5,{hip:[-14,-21],sp:-8,nk:10,ear:1,jaw:.7,tl:36,arch:2,fn:[22,-3,.3],ff:[13,-6,.5]}],[9,{hip:[-15,-19],sp:-12,nk:-2,hd:-10,ear:1,jaw:1,tl:44,arch:3,fn:[25,0],ff:[19,0]}],[6,{hip:[-11,-20],sp:-7,nk:2,hd:-6,ear:1,jaw:.2,tl:26,fn:[22,0],ff:[16,0]}]]),
  hurt:S.hurt,death:S.death};
 
 // Combat starts on the extended bite.

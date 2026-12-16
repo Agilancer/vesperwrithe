@@ -313,7 +313,28 @@ function anims() {
     f(4, down(1, { helmOff: { x: -27, h: 3, k: 'lie', eye: 4 }, floorW: [4, 1.5, 90], floorBack: 1 })),
     f(52, down(1, { helmOff: { x: -33, h: 0, k: 'lie', eye: 4 }, floorW: [4, 1.5, 90], floorBack: 1 })),
   ] };
-  return withLight({ idle, walk, throw: throwA, wait, catch: caught, hurt, death });
+  // jump (the core's hops, ledges, drops and backsteps): down into its knees with the pieces pressed together, up with
+  // them drifting apart (legs tucked, the guard held), dropping with the sabatons reaching for the floor; land: every
+  // piece slams together on the impact, then settles back to its gaps
+  const jump = { loop: false, frames: [
+    f(6, P({ hip: [-1, 25], lean: 14, curl: 4, anT: [14, 37], w: 100, af: [20, 60], fn: [6, 0, 0], ff: [-7, 0, 0], gap: 0.4, hy: 3 })),
+    f(6, P({ hip: [1, 32], lean: 0, anT: [15, 47], w: 110, af: [90, 60], fn: [7, 10, -10], ff: [-3, 6, 40], gap: 2.2, hy: 6, light: 1 })),
+    f(6, P({ hip: [0, 31.5], lean: 6, anT: [15, 45], w: 104, af: [60, 70], fn: [6, 2, -14], ff: [-5, 4, 16], gap: 1.6, hy: 5 })),
+  ] };
+  const land = { loop: false, frames: [
+    f(4, P({ hip: [0, 24], lean: 18, curl: 6, anT: [15, 35], w: 96, af: [30, 50], fn: [7, 0, 0], ff: [-7, 0, 0], gap: 0.1, hy: 2.4 })),
+    f(6, P({ hip: [0, 29.5], lean: 8, anT: [15, 42], gap: 0.8, hy: 3.6 })),
+  ] };
+  // the shoulder-check, its sword away: brace (held through the crimson tell) turns the near pauldron in and sinks on the
+  // loaded rear leg, the pieces drawn in tight, the light up; check (the lunge the core flies, 14 ticks) drives the
+  // pauldron through at his chest, the front foot stamped far out; checkEnd: overbalanced, the pieces jarred loose (his
+  // to punish)
+  const bc = { wn: null, hip: [-2, 29], lean: 18, curl: 14, an: [10, 120], hn: 'fist', af: [-50, 20], fn: [9, 0, 0], ff: [-11, 0, 0], gap: 0.3, hy: 2.2, ht: 12, hx: -1.5, light: 1 };
+  const brace = { loop: true, frames: [f(8, P(bc)), f(6, P({ ...bc, hip: [-2.5, 28.6], hx: -2, gap: 0.2 }))] };
+  const ck = { wn: null, hip: [5, 29], lean: 26, curl: 16, an: [0, 130], hn: 'fist', af: [-70, 30], fn: [16, 1.5, -10], ff: [-8, 0.5, 30], gap: 0.2, hy: 2, ht: 14, hx: -2, light: 1 };
+  const check = { loop: false, frames: [f(4, P(ck)), f(10, P({ ...ck, lean: 24, fn: [16, 0, 0], ff: [-8, 0, 20], gap: 0.4 }))] };
+  const checkEnd = { loop: false, frames: [f(10, P({ wn: null, hip: [5, 28], lean: 26, curl: 4, anT: [16, 38], hn: 'open', af: [10, 40], fn: [15, 0, 0], ff: [-6, 0, 0], gap: 2.2, hy: 5.2 })), f(14, P({ ...wt, hip: [2, 30.5], fn: [10, 0, 0], ff: [-6, 0, 0], gap: 1.6, hy: 4.6 }))] };
+  return withLight({ idle, walk, throw: throwA, wait, catch: caught, hurt, death, jump, land, brace, check, checkEnd });
 }
 export const kind = () => R.kindOf(anims);
 export const rig = R;

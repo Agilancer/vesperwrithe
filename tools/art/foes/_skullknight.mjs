@@ -9,6 +9,7 @@
 // the sword still in his hand; his shield lands point down and stands at his feet like a headstone; and last of all he
 // lays the sword on his breast like the effigy on a tomb, the helm in profile on its back, the toes up. Timing, boxes and
 // events are the old clips' to the tick (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, ENV, f, add, sub, len, perp, unit, clamp, local, bar, blend, shear, bayer, VOID } from './_plate.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
 
@@ -288,5 +289,5 @@ function anims() {
   ] };
   return { idle, walk, attack, block, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.7 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

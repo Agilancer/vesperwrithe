@@ -12,7 +12,7 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww, h = G.wh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
 
 // ------------------------------------------------------------------------------------------ the drill every kind shares
-function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return; e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return false; e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; return true; }
 const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
 // a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
 function stepBy(e, F, dx) { return F.step(e, dx); }   // the footing every family shares (src/foes.js)
@@ -117,6 +117,22 @@ function callAt(e, F, x, y, k) { const f = F.floorAt(x, y - 30, y + 160); if (f 
 function aimAt(x, y, F, sp, dy = -30) { const p = F.p, a = Math.atan2(p.y + dy - y, p.x - x); return [Math.cos(a) * sp, Math.sin(a) * sp]; }
 
 const B = {};
+// The coven keeps a beat: each caster has its own cadence (CAD: how long it lets a spell rest, and where in the beat it
+// starts), no two let go in the same breath (a spell from one holds the others a moment), and between spells they
+// shift: a few steps to the middle of the band, or the hop-back cast (castBack: down, thrown back off both feet and the
+// spell let go in the air) that gives ground and casts in one
+const CAD = { cultist: 0.9, hexer: 1.05, alchemist: 1, astrologer: 0.8, lichpriest: 1.1, rimescholar: 0.95, scribe: 0.85, stormcaller: 0.75, haemomancer: 1, illusionist: 1, apprentice: 0.8, augur: 0.9 };
+const BACK = { cultist: 1, hexer: 1, alchemist: 1, astrologer: 1, lichpriest: 1, rimescholar: 1, scribe: 1, stormcaller: 1, haemomancer: 1, illusionist: 1, apprentice: 1, augur: 1 };
+const cadCd = (e, F, o) => Math.round(F.irnd(o.cd0 ?? 80, o.cd1 ?? 120) * (CAD[e.kind] || 1));
+// floor and no wall a hop behind it
+const roomBehind = (e, F, d = 30) => { const x = e.x - e.face * d; return F.floorAt(x, e.y - 20, e.y + 24) !== null && !F.wallAt(x, e.y, 6, 36, 20); };
+// the spell (or the hop-back cast) begun: true if it began
+function letGo(e, F, anim, o) {
+  const G = F.G, now = G.tick || 0;
+  if (now - (G.covenAt ?? -999) < 22 && G.covenBy !== e) return false;   // another of the coven just cast: wait a breath
+  if (!play(e, F, anim)) return false;
+  G.covenAt = now; G.covenBy = e; e.cd = cadCd(e, F, o); return true;
+}
 // keep him in a band: too close, a hop back and a parting spell (now and then); too far, come on; in the band, cast,
 // and between spells it shifts to its own distance rather than stand
 function band(e, F, near, far, cast = 'cast', o = {}) {
@@ -124,22 +140,29 @@ function band(e, F, near, far, cast = 'cast', o = {}) {
   if (e.drT > 0) { drift(e, F, near, far); return; }
   if (adx < near && !(e.dg > 0)) { escape(e, F, cast, o); return; }
   if (adx > far) { close(e, F, far - 30); return; } e.want = 0; if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
-  if (e.cd <= 0 && level(e, F, o.up ?? 90, o.down ?? 60)) { play(e, F, cast); e.cd = F.irnd(o.cd0 ?? 80, o.cd1 ?? 120); }
+  if (e.cd <= 0 && level(e, F, o.up ?? 90, o.down ?? 60)) {
+    // the inner half of the band, room behind, and the last spell was cast standing: give ground with this one
+    const back = BACK[e.kind] && !e.wasBack && adx < (near + far) / 2 + 10 && roomBehind(e, F);
+    if (letGo(e, F, back ? 'castBack' : cast, o)) { e.wasBack = back; return; }
+    e.cd = F.irnd(10, 24); e.drCd = 0; drift(e, F, near, far);   // no turn yet (the tokens, the beat): shift, and try again soon
+  }
   else if (e.cd > 0) drift(e, F, near, far);
 }
-// crowded: a hop back from him and, landed, a spell at once (a ward bursts off him when there is no room behind; a walk
-// off when not even that). On a fair cooldown, so rushing him down works once the hop is baited
+// crowded: a hop back from him casting as it goes (castBack), or a hop back and, landed, a spell at once (a ward bursts
+// off him when there is no room behind; a walk off when not even that). On a fair cooldown, so rushing him down works
+// once the hop is baited
 function escape(e, F, cast, o) {
   e.dg = o.fleeCd ?? 150;
-  if (F.disengage(e, true)) { if (e.mv && e.mv.k !== 'ward') e.mv.after = (q) => { F.face(q); q.cd = 0; if (level(q, F, o.up ?? 90, o.down ?? 60)) { play(q, F, cast); q.cd = F.irnd(o.cd0 ?? 80, o.cd1 ?? 120); } }; return; }
+  if (BACK[e.kind] && level(e, F, o.up ?? 90, o.down ?? 60) && roomBehind(e, F, 40)) { F.face(e); if (letGo(e, F, 'castBack', o)) { e.wasBack = true; F.trail(e, 10); return; } }
+  if (F.disengage(e, true)) { if (e.mv && e.mv.k !== 'ward') e.mv.after = (q) => { F.face(q); q.cd = 0; if (level(q, F, o.up ?? 90, o.down ?? 60)) letGo(q, F, cast, o); }; return; }
   flee(e, F, o.flee ?? 36);
 }
 // between spells: a few steps to the middle of its band (or a turn about the floor there), then it faces him again
 function drift(e, F, near, far) {
-  if (e.drT > 0) { if (--e.drT <= 0 || e.bump) { e.drT = 0; e.bump = 0; F.face(e); play(e, F, 'idle'); e.drCd = F.irnd(24, 48); } return; }
-  if (e.drCd > 0) { e.drCd--; return; } if (e.cd < 30) return;
+  if (e.drT > 0) { if (--e.drT <= 0 || e.bump) { e.drT = 0; e.bump = 0; F.face(e); play(e, F, 'idle'); e.drCd = F.irnd(16, 36); } return; }
+  if (e.drCd > 0) { e.drCd--; return; } if (e.cd < 24) return;
   const adx = Math.abs(F.dx(e)), mid = (near + far) / 2, s = sgn(F.dx(e));
-  e.face = adx < mid - 20 ? -s : adx > mid + 30 ? s : Math.random() < 0.5 ? s : -s; play(e, F, 'walk'); e.drT = F.irnd(28, 44);
+  e.face = adx < mid - 20 ? -s : adx > mid + 30 ? s : Math.random() < 0.5 ? s : -s; play(e, F, 'walk'); e.drT = F.irnd(24, 40);
 }
 B.witch = { poise: 0.2, fly: true,
   free(e, F) { if (e.state !== 'walk') play(e, F, 'walk'); if (!aware(e, F)) { e.vx *= 0.95; e.vy *= 0.95; F.move(e); return; } const p = F.p, side = e.x < p.x ? -1 : 1;
@@ -240,7 +263,7 @@ const kinds = {
 const IDLE = { idle: 1, walk: 1 };
 export default {
   id: 'casters', name: 'The Coven', kinds,
-  init(e, F) { play(e, F, 'idle'); e.cd = F.irnd(30, 70); e.cd2 = e.decoy ? 9999 : 0; e.kb = 0; e.pz = 0; e.wait = 0; },
+  init(e, F) { play(e, F, 'idle'); e.cd = Math.round(F.irnd(24, 96) * (CAD[e.kind] || 1)); e.cd2 = e.decoy ? 9999 : 0; e.kb = 0; e.pz = 0; e.wait = 0; },
   think(e, F) {
     if (!F.an(e)) return; const b = B[e.kind];
     if (e.decoy && (e.t > 480 || F.p.dead)) { F.spawnFx('burst', e.x, e.y - 26); F.gone(e); return; }

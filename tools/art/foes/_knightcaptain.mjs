@@ -5,6 +5,7 @@
 // two-handed sword held up before him. A living man, not a sworn armour: the sight of his helm is dark, and he dies
 // with his helm on, kneeling to his sword before he falls. Timing, boxes and events are the old clip's
 // to the tick (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, GD, LE, f, add, sub, len, dir, perp, clamp, ribbon, local, bar, blend, litSide, bayer } from './_plate.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
 
@@ -216,5 +217,5 @@ function anims() {
   ] };
   return { idle, walk, attack, charge, brace, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.6 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

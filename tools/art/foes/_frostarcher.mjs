@@ -15,6 +15,7 @@
 // the old ones (src/foes/frost.js reads them); each clip's `meta` carries them in the frost family's form
 // (tools/art/foes/_plated.mjs bakePlatedAs). The arrow he looses is the family's own missile, unchanged.
 import { plateRig, snapU, f, add, sub, len, lerp, clamp, local, ribbon, unit, perp, dot2, neg, L2, VOID, litSide, shear, bayer } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { grid } from '../px.mjs';
 import { FOES_ELEMENTS as E, PHOBOS as PH, ENV, HERO } from '../palette.mjs';
 
@@ -397,7 +398,7 @@ function anims() {
     f(30, rest),
     ...[0.3, 0.55, 0.8].map((d) => f(5, rest, { o: { dissolve: d } })),
   ] };
-  return { idle, move, attack, hurt, death };
+  return { idle, move, attack, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 1 }) };
 }
 // the finishing pass (tools/art/foes/_polish.mjs) keeps his tones as painted: its spread would climb the fur and the
 // hood's lit tones toward white, and the hero must stay the brightest thing on screen

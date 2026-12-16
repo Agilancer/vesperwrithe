@@ -3,7 +3,7 @@
 // lamplighter, a courtier bowling his own head, a chorister, a soul in chains, a ballroom shade, a winding sheet that
 // drops from the ceiling, a phantom scribe, and corpse-candles. A family module (contract: top of src/foes.js); art:
 // tools/art/foes/spectres.mjs -> foe_spectres. A blade passes half through them; holy light undoes them.
-import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, pace, walkOn, family, glow, drawBlink } from './_dead.js';
+import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, pace, walkOn, family, glow, drawBlink, hasAnim } from './_dead.js';
 
 const GHOST = ['#222c56', '#3a5482', '#628aaa', '#9fc4d0'], VIOL = ['#311e4c', '#573a78', '#896ea8', '#c2b0d6'], IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88'];
 const SPEC = { bloodless: true, bits: GHOST, weak: ['holy'], resist: ['slash', 'dark'] };
@@ -75,7 +75,7 @@ AI.hollowplate = (e, F) => {
     if (F.done(e)) { e.state = 'wait'; play(e, F, 'wait'); F.releaseToken(e); } return;
   }
   if (e.state === 'wait' || e.state === 'stalk') return void unarmed(e, F);
-  if (e.state === 'brace') { if (!F.lunge(e, 3.4, 14, { box: [0, -46, 18, 44], dmg: Math.ceil(F.st(e).atk * 0.9), dec: 0.88, tint: 'ghostR' })) { e.state = 'wait'; return; } F.sfx('dash'); e.mv.after = (q) => { q.state = 'open'; q.rt = 30; play(q, F, 'wait'); F.releaseToken(q); }; return; }
+  if (e.state === 'brace') { if (!F.lunge(e, 3.4, 14, { box: [0, -46, 18, 44], dmg: Math.ceil(F.st(e).atk * 0.9), dec: 0.88, tint: 'ghostR' })) { e.state = 'wait'; return; } F.sfx('dash'); if (hasAnim(e, F, 'check')) { play(e, F, 'check', true); e.mv.a0 = 'check'; } e.mv.after = (q) => { q.state = 'open'; q.rt = 30; play(q, F, hasAnim(q, F, 'checkEnd') ? 'checkEnd' : 'wait'); F.releaseToken(q); }; return; }
   if (e.state === 'open') { if (--e.rt <= 0) { e.state = 'wait'; } return; }   // the recovery: his to punish
   if (e.state === 'catch') return void done(e, F, 60, 100);
   if (e.sword && !e.sword.dead) { e.state = 'wait'; return; }   // a hop or a sweep set it down with its sword still out
@@ -92,7 +92,7 @@ function unarmed(e, F) {
   F.face(e); const ad = Math.abs(F.dx(e));
   if (s.back && Math.abs(s.x - e.x) < 50) { e.state = 'wait'; play(e, F, 'wait'); return; }
   if (ad < 46 && Math.abs(F.dy(e)) < 30 && !(e.chk > F.G.tick) && F.claimToken(e, 1, 90, 'melee')) {
-    e.chk = F.G.tick + 120; e.state = 'brace'; play(e, F, 'walk', true); F.telegraph(e, 'heavy', 28, { tip: [-2, -46, 8, 10] }); return;
+    e.chk = F.G.tick + 120; e.state = 'brace'; play(e, F, hasAnim(e, F, 'brace') ? 'brace' : 'walk', true); F.telegraph(e, 'heavy', 28, { tip: [-2, -46, 8, 10] }); return;
   }
   if (ad > (e.state === 'stalk' ? 24 : 40) && !(e.stF > F.G.tick)) { e.state = 'stalk'; walkOn(e, F); if (stride(e, F)) return; e.stF = F.G.tick + 40; }
   e.state = 'wait'; play(e, F, 'wait');

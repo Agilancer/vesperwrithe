@@ -10,6 +10,7 @@ import { dressMarket } from './_market.mjs';
 // the bone-witch curses and clubs; the augur, blind, foretells where he will stand and burns it.
 import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, ball, glow, R, VOID, clamp, hash, bayer, seg, solid } from './_phobos.mjs';
 import * as M from './_moves.mjs';
+import { keepTone } from './_plated.mjs';
 import { Img } from '../px.mjs';
 import { ribbon } from '../rig.mjs';
 
@@ -112,6 +113,8 @@ export const DEFS = (() => {
   for (const id of ["blinker"]) dressMarket(D[id].look, id);
   for (const id of ["rimemagus","bloodacolyte","blindaugur","wardweaver"]) dressWharf(D[id].look,id);
   for(const id of ['stormmagus']) dressCourt(D[id].look,id);
+  // robed, they gather their skirts and hop; the light ones spring
+  M.traverse(D, [], { blinker: { k: 1.2 }, bonewitch: { k: 0.8 } });
   return D;
 })();
 
@@ -151,6 +154,6 @@ export function bake() {
       shots.ward.push(add2('ward_' + i, L, 28, 76)); }
     // the blinker's fold of light where it went and where it comes
     shots.blink = []; for (let i = 0; i < 4; i++) { const L = new Img(30, 60); glow(L, [15, 32], [6, 12, 10, 5][i], PH.violet, { sy: 2.2 }); shots.blink.push(add2('blink_' + i, L, 15, 56)); }
-    meta.shots = shots;
+    meta.shots = shots; keepTone(meta);   // new clips do not retone the old frames (_plated.mjs)
   });
 }

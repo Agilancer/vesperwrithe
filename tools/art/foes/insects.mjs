@@ -16,7 +16,10 @@ function knee(a, b, l1, l2, high = true) {
   return [high ? (k1[1] < k2[1] ? k1 : k2) : (k1[1] > k2[1] ? k1 : k2), end];
 }
 // a jointed leg, thin, dark when far
-function leg(L, T, root, foot, l1, l2, R, far, o = {}) { const [k, e] = knee(root, foot, l1, l2, o.low !== true); tube(L, [T(root), T(k), T(e)], o.w || [2, 1.6, 1.1], R, { bias: far ? -0.3 : -0.05 }); return e; }
+// in a jump (JP set while one of its frames is drawn): tuck draws each foot in under its root, splay sets it wider
+let JP = null;
+const jfoot = (root, foot) => { const t = JP.tuck || 0, s = JP.splay || 0; return [lerp(foot[0], root[0], t * 0.6) + (foot[0] - root[0]) * s, lerp(foot[1], root[1] + 2, t)]; };
+function leg(L, T, root, foot, l1, l2, R, far, o = {}) { if (JP) foot = jfoot(root, foot); const [k, e] = knee(root, foot, l1, l2, o.low !== true); tube(L, [T(root), T(k), T(e)], o.w || [2, 1.6, 1.1], R, { bias: far ? -0.3 : -0.05 }); return e; }
 // a wing of glass: a long oval veiled into a dither, veins on it
 function glassWing(L, T, root, a, len, wid, far) {
   const tip = along(root, a, len), m = mid(root, tip, 0.55), n = perp(unit(root, tip)), pts = [];
@@ -412,7 +415,23 @@ function centiLink(L, c, i, ph) { const a = 90 - i * 22.5, f = dv(a), n = perp(f
 function centiHead(L, c, i, jaw) { const a = 90 - i * 22.5, f = dv(a), n = perp(f), up = n[1] < 0 ? n : [-n[0], -n[1]]; for (const s of [-1, 1]) { const r = add(c, f, 3), t = add(add(r, f, 3), dv(a + s * (14 + (jaw || 0) * 30)), 2.6); tube(L, [r, add(r, f, 2), t], [1.8, 1.4, 1], P.scorp.slice(2), { bias: s > 0 ? 0 : -0.2 }); } tube(L, [add(c, f, -2.6), add(c, f, 3)], [6.6, 5.6], P.centi, { bias: 0.08 }); const e = add(add(c, f, 2), up, 1.4); L.px(Math.round(e[0]), Math.round(e[1]), P.ember[4]); for (const s of [0, 1]) line(L, add(add(c, f, 2), up, 2), add(add(add(c, f, 6), up, 6 - s * 2), f, s * 2), P.centi[3 + s]); }
 function centiTail(L, c, i) { const a = 90 - i * 22.5, f = dv(a); tube(L, [add(c, f, 3), add(c, f, -3)], [5.6, 3], P.centi, { bias: 0.02 }); for (const s of [-1, 1]) line(L, add(c, f, -3), add(add(c, f, -8), perp(f), s * 2.4), P.centi[2]); }
 
-const KINDS = { spider, roller, moth, wasp, mantis, scorpion, centipede, bombardier, locust, tick, grub, blowfly, stag };
+export const KINDS = { spider, roller, moth, wasp, mantis, scorpion, centipede, bombardier, locust, tick, grub, blowfly, stag };
+// jump (crouch, rising, falling) and land for the ground kinds: legs splay under the weight, tuck in the air, reach for
+// the floor; the body is hoisted a few pixels while it rises. Feet stay at the anchor.
+const leap = (k, crouch, rise, fall, land, settle) => {
+  const draw = k.draw; k.draw = (F, p, kk, o) => { JP = p.tuck || p.splay ? p : null; try { return draw(F, p, kk, o); } finally { JP = null; } };
+  Object.assign(k.anims, { jump: { loop: false, frames: [[6, { splay: 0.25, ...crouch }], [6, { tuck: 0.55, hoist: 4, ...rise }], [6, { splay: -0.1, hoist: 1, ...fall }]] },
+    land: { loop: false, frames: [[4, { splay: 0.3, ...land }], [6, { splay: 0.1, ...settle }]] } });
+};
+leap(spider, { ...G0, cy: 7, tilt: 10, fang: 0.4 }, { ...G0, cy: 10, tilt: -6, fang: 0.8 }, { ...G0, cy: 9, tilt: 8, fang: 0.5 }, { ...G0, cy: 6.4, tilt: 6 }, { ...G0, cy: 8.4 });
+leap(roller, { lift: -1, curl: 0.15 }, { lift: 1, curl: 0.35 }, { lift: 0, curl: 0.1 }, { lift: -1, curl: 0.2 }, {});
+leap(mantis, { lean: 36, arm: 30, fold: 160, sway: 2 }, { lean: 14, arm: 70, fold: 130, sway: -2, head: -8 }, { lean: 28, arm: 50, fold: 150, head: 6 }, { lean: 40, arm: 24, fold: 160, sway: 3 }, { lean: 28 });
+leap(scorpion, { lift: -2, ta: 196, tc: 30, pinch: 0.3 }, { lift: 1, ta: 212, tc: 22, reach: 0.4, pinch: 0.6 }, { ta: 206, tc: 24, reach: 0.6 }, { lift: -2, ta: 192, tc: 32, pinch: 0.5 }, { lift: -1 });
+leap(bombardier, { cock: -0.15 }, { cock: 0.2 }, { cock: 0.05 }, { cock: -0.2 }, {});
+leap(tick, { walk: 0.5 }, { hop: 1 }, { hop: 1 }, { walk: 0.25 }, {});
+leap(stag, { rear: -6, jaw: 0.3 }, { rear: 10, jaw: 0.6 }, { rear: -4, jaw: 0.4 }, { rear: -8, jaw: 0.2 }, { rear: -2 });
+leap(grub, { inch: 0.5, rear: 0 }, { inch: 0.25, rear: 0.5, gape: 0.4 }, { inch: 0.1, rear: 0.2 }, { inch: 0.5 }, { inch: 0.2 });
+centipede.anims.jump = { loop: false, frames: [[6, { jaw: 0 }], [6, { jaw: 1 }], [6, { jaw: 1 }]] }; centipede.anims.land = { loop: false, frames: [[4, {}], [6, { jaw: 1 }]] };
 
 // ------------------------------------------------------------------------------------------------ missiles and links
 function bakeShots(atlas, meta, preview) {

@@ -5,6 +5,7 @@
 // torn black cloak lined blood-red; and a great axe as tall as he is, a broad bearded crescent of black steel with a
 // honed edge on a long haft shod in gilt. Bones are the hero's grown by a tenth. Timing, boxes and events are the old
 // clips' to the tick (src/foes/lords.js reads them); the walk's and the charge's root motion only plants the feet.
+import { traversal } from './_plated.mjs';
 import { plateRig, FG, GD, WD, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, blend, snapU, litSide, dot2, L2, LZ } from './_plate.mjs';
 import { bayer, VOID } from './_garrison.mjs';
 import { FOES_ELEMENTS } from '../palette.mjs';
@@ -300,5 +301,5 @@ function anims() {
   ] };
   return withEmber({ idle, walk, attack, charge, brace, hurt, death });
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.55 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

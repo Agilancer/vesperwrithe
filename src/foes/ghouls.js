@@ -15,7 +15,7 @@ function rising(e, F) {
 function rake(e, F) { if (e.state !== 'attack') return false; blow(e, F); if (once(e, F) === 0) F.sfx('swing'); done(e, F, 45); return true; }
 function spring(e, F, vy, vmax) {
   if (e.state === 'crouch') { if (F.done(e)) { F.face(e); F.jump(e, vy, e.face * Math.min(vmax, Math.abs(F.dx(e)) / 30 + 0.8)); go(e, F, 'air'); F.sfx('jump'); } return true; }
-  if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land'); F.sfx('land'); } return true; }
+  if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); F.sfx('land'); } return true; }
   if (e.state === 'land') { done(e, F, 40); return true; }
   return false;
 }

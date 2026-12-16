@@ -11,6 +11,7 @@
 // clips' own fields (hit, box, at, speed) are the old ones (src/foes/frost.js reads them); each clip's `meta` carries
 // them in the frost family's form (tools/art/foes/_plated.mjs bakePlatedAs).
 import { plateRig, FG, ENV, SM, f, add, sub, perp, lerp, clamp, ribbon, local, px, blend, litSide, unit, len, bayer, grid } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { FOES_ELEMENTS as E } from '../palette.mjs';
 
 const IC = ENV.ice, RC = E.rimecloth, SN = E.snow, CR = E.crys, IRON = FG.steel;
@@ -358,7 +359,7 @@ function anims() {
     f(5, froze), f(7, burst), f(6, going), f(30, down),
     ...[0.3, 0.55, 0.8].map((d) => f(5, down, { o: { dissolve: d } })),
   ] };
-  return { idle, move, attack, charge, brace, hurt, death };
+  return { idle, move, attack, charge, brace, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 0.5 }) };
 }
 // his plate is painted a step short of white so the whitest ice is left to his rime and his lance's glint: the
 // finishing pass (tools/art/foes/_polish.mjs) must not spread his lightest tone back up a step

@@ -119,7 +119,11 @@ AI.chatterskull = (e, F) => {
   if (e.cd > 0 && Math.abs(F.dx(e)) < 30 && !(e.away > 0)) e.away = F.irnd(20, 32);
   if (e.away > 0) { e.away--; e.face = -(Math.sign(F.dx(e)) || e.face); }   // a skip or two back off him between pounces
   const edge = e.x < 18 ? 1 : e.x > F.G.rw - 18 ? -1 : 0; if (edge) { e.face = edge; e.away = 0; }   // pressed to the room's end: out again
-  else if (!clear(e, F, e.x + e.face * 22)) { if (e.away > 0) e.away = 0; F.face(e); if (!clear(e, F, e.x + e.face * 22)) e.face = -e.face; }
+  else if (!clear(e, F, e.x + e.face * 22)) {
+    const lip = !(e.away > 0) && Math.sign(F.dx(e)) === e.face && F.dy(e) < -6 && !F.wallAt(e.x + e.face * 22, e.y - 34, 6, 14, 4);   // a lip up to two tiles, toward him: a big spring up onto it
+    if (lip) { if (e.ground && !e.hopped) { e.hopped = true; F.jump(e, 4.6, e.face * 1.1); F.sfx('tick'); } return; }
+    if (e.away > 0) e.away = 0; F.face(e); if (!clear(e, F, e.x + e.face * 22)) e.face = -e.face;
+  }
   const i = fr(e, F); if (i === 3) e.hopped = false; if (e.ground && i === 1 && !e.hopped) { e.hopped = true; F.jump(e, 2.2, e.face * 1.3); F.sfx('tick'); }
 };
 const NIP = [-2, -16, 14, 16];

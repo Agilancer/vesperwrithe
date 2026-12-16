@@ -86,6 +86,32 @@ function fall(k, H, x = {}, o = {}) {
 }
 const hurt = (k, H, x = {}) => ({ frames: [kf(3, { hip: [-2, H + 0.4], lean: -8, curl: -10, head: 'up', mouth: 2, ...x }), kf(6, { hip: [-3, H], lean: 0, curl: -2, head: 'up', mouth: 1, ...x }), kf(6, {})] });
 
+// jump (3 frames: [0] the crouch before it goes, [1] rising, legs tucked, [2] falling, feet reaching for the floor) and
+// land (2: the squash, the recovery) on the two-legged rig; the core plays them for every hop, ledge, gap, drop and
+// backstep (src/foes.js manoeuvre). Feet stay on the origin as in idle; a tucked foot is drawn up off it. x: t (how far
+// the feet leave the floor in the drawing), arms: false keeps the kind's own arms; hands held at a reach target (a
+// haft, a crossbow, a pillory) go with the shoulders; per-frame extras c, r, f (jump), s, e (land) are merged last
+function leap(k, H, x = {}) {
+  const L0 = k.base.lean || 0, C0 = k.base.curl || 0, t = x.t ?? 1, arm = (an, af) => (x.arms === false ? {} : { an, af }), dl = x.dl ?? 1;
+  const sh0 = body(k.d, k.base), keep = (p) => { // a hand at a target rides with its shoulder
+    if (x.arms !== false) return p; const g = body(k.d, { ...k.base, ...p }), o = {};
+    for (const [n, a] of [['anT', 'armN'], ['afT', 'armF']]) { const q = k.base[n]; if (!q || (x.keep && !x.keep.includes(n))) continue; const d0 = sh0[a].sh, d1 = g[a].sh; o[n] = [q[0] + d1[0] - d0[0], q[1] - (d1[1] - d0[1]), q[2] ?? 1]; }
+    return { ...o, ...p };
+  };
+  const f = (dur, p, e) => kf(dur, keep({ ...p, ...e }));
+  return {
+    jump: { frames: [
+      f(6, { hip: [-1.5, H * 0.76], lean: L0 + 14 * dl, curl: C0 + 6 * dl, head: 'down', mouth: 1, fn: [5, 0, 0], ff: [-6, 0, 0], ...arm([-34, 30], [-24, 34]) }, x.c),
+      f(6, { hip: [1, H + 0.5], lean: L0 - 4 * dl, curl: C0 - 4 * dl, head: 'up', mouth: 2, fn: [6, H * 0.36 * t, -10], ff: [-3, H * 0.24 * t, 40], ...arm([140, 30], [118, 34]) }, x.r),
+      f(6, { hip: [0, H], lean: L0 + 4 * dl, curl: C0, head: 'level', mouth: 2, fn: [5, H * 0.08 * t, -14], ff: [-4, H * 0.14 * t, 16], ...arm([96, 14], [66, 30]) }, x.f),
+    ] },
+    land: { frames: [
+      f(4, { hip: [0, H * 0.72], lean: L0 + 18 * dl, curl: C0 + 10 * dl, head: 'down', mouth: 2, fn: [6, 0, 0], ff: [-6, 0, 0], ...arm([24, 40], [12, 40]) }, x.s),
+      f(6, { hip: [0, H * 0.92], lean: L0 + 6 * dl, curl: C0 + 3 * dl, mouth: 1, fn: [5, 0, 0], ff: [-5, 0, 0] }, x.e),
+    ] },
+  };
+}
+
 // ------------------------------------------------------------------------------------------------ hair and caps
 const stubble = (R) => (L, c, p, s) => { for (let x = -3; x <= 1; x++) dot(L, [c[0] + x * s, c[1] - 3.6 * s + Math.abs(x + 1) * 0.3], R[x < -1 ? 0 : 1]); dot(L, [c[0] - 3 * s, c[1] - 2 * s], R[0]); dot(L, [c[0] - 3.2 * s, c[1] - 0.6 * s], R[1]); };
 const lank = (R, n = 10) => (L, c, p, s) => { ribbon(L, [[c[0] - 1, c[1] - 4 * s], [c[0] - 3.6 * s, c[1] - 1], [c[0] - 4 * s - (p.sway || 0), c[1] + n * 0.6], [c[0] - 3.4 * s - (p.sway || 0) * 1.4, c[1] + n]], [6, 4, 3.4, 2], (ss, u, x) => (((x >> 1) + (u | 0)) % 3 === 0 ? R[0] : ss > 0.2 ? R[2] : R[1])); ribbon(L, [[c[0] - 2, c[1] - 4 * s], [c[0] + 2.6 * s, c[1] - 3.2 * s]], [2.6, 1.6], () => R[1]); };
@@ -167,6 +193,7 @@ KINDS.convict = {
     ] };
     A.hurt = hurt(k, H);
     A.death = fall(k, H, { ball: [22, 3.6], sag: 4 }, { lie: { ball: [24, 3.6] } });
+    Object.assign(A, leap(k, H, { r: { ball: [8, 14], sag: 3 }, f: { ball: [12, 9], sag: 4 }, s: { ball: [18, 3.6] } }));
     return A;
   },
 };
@@ -199,6 +226,7 @@ KINDS.headsman = {
     ] };
     A.hurt = hurt(k, H, { anT: [8, 44, 1], two: ax(206) });
     A.death = fall(k, H, { two: null, anT: null }, { lie: { held: 0 } });
+    Object.assign(A, leap(k, H, { t: 0.6, arms: false, dl: 0.7 }));
     return A;
   },
 };
@@ -232,6 +260,7 @@ KINDS.brander = {
     ] };
     A.hurt = hurt(k, H, { iron: 140 });
     A.death = fall(k, H, { iron: null });
+    Object.assign(A, leap(k, H, { arms: false, c: { af: [-30, 30], an: [60, 40], iron: 90 }, r: { af: [120, 30], an: [100, 10], iron: 110 }, f: { af: [70, 30], an: [80, 30], iron: 100 }, s: { af: [10, 40], an: [50, 40], iron: 86 } }));
     return A;
   },
 };
@@ -261,6 +290,7 @@ KINDS.turnkey = {
     ] };
     A.hurt = hurt(k, H, { pole: 120 });
     A.death = fall(k, H, { pole: 150 }, { lie: { lamp: 0, pole: 90 } });
+    Object.assign(A, leap(k, H, { arms: false, keep: ['anT'], c: { af: [-30, 30] }, r: { af: [120, 30], pole: 110 }, f: { af: [70, 30], pole: 104 }, s: { af: [10, 40], pole: 96 } }));
     return A;
   },
 };
@@ -284,6 +314,7 @@ KINDS.pillory = {
     A.stagger = { frames: [kf(4, { hip: [-3, H - 1], lean: 40, curl: -6, head: 'up', mouth: 2, fn: [6, 0, 0], ff: [-8, 0, 0] }), kf(8, { hip: [-2, H - 2], lean: 50, fn: [6, 0, 0], ff: [-7, 0, 0], mouth: 1 }), kf(8, {})] };
     A.hurt = hurt(k, H, { lean: 46 });
     A.death = fall(k, H, {}, { lie: { lean: 84, anT: [26, 6, 1], afT: [24, 6, 1] } });
+    Object.assign(A, leap(k, H, { arms: false, dl: 0.4, t: 0.8 }));
     return A;
   },
 };
@@ -312,6 +343,7 @@ KINDS.hangman = {
     ] };
     A.hurt = hurt(k, H);
     A.death = fall(k, H, {}, { lie: { noose: [20, 2] } });
+    Object.assign(A, leap(k, H, { arms: false, c: { noose: [8, 20], af: [-30, 30] }, r: { noose: [7, 28], af: [120, 30] }, f: { noose: [8, 27], af: [70, 30] }, s: { noose: [8, 19], af: [10, 40] }, e: { noose: [8, 24] } }));
     return A;
   },
 };
@@ -339,6 +371,7 @@ KINDS.flagellant = {
     ] };
     A.hurt = hurt(k, H, { cat: 'hang', an: [60, 40] });
     A.death = fall(k, H, { cat: 'hang', an: [60, 40] }, { lie: { cat: null } });
+    Object.assign(A, leap(k, H, { arms: false, c: { af: [-30, 30] }, r: { af: [120, 30] }, f: { af: [70, 30] }, s: { af: [10, 40] } }));
     return A;
   },
 };
@@ -371,6 +404,7 @@ KINDS.brute = {
     A.charge = { loop: true, frames: gait({ n: 6, D: 42, dur: 3, H: H - 2, bob: 2.4, lift: 6, duty: 0.4, base: { ...k.base, lean: 36, curl: 14, an: [10, 60], af: [0, 60] }, pose: (ph) => ({ mouth: 2 }) }) };
     A.hurt = hurt(k, H);
     A.death = fall(k, H);
+    Object.assign(A, leap(k, H, { t: 0.5, dl: 0.8 }));
     return A;
   },
 };
@@ -400,6 +434,7 @@ KINDS.inquisitor = {
     ] };
     A.hurt = hurt(k, H, { cen: [10, 24] });
     A.death = fall(k, H, { cen: [12, 18] }, { lie: { cen: [30, 2] } });
+    Object.assign(A, leap(k, H, { arms: false, c: { cen: [16, 15] }, r: { cen: [11, 27], af: [110, 60] }, f: { cen: [14, 23] }, s: { cen: [17, 13] }, e: { cen: [16, 20] } }));
     return A;
   },
 };
@@ -427,6 +462,13 @@ KINDS.starveling = {
       kf(10, { hip: [0, 20], lean: 60, curl: 0, head: 'level', anT: [28, 22, 1], afT: [24, 20, 1], fn: [-12, 6, 30], ff: [-18, 8, 30], mouth: 2 }),
       kf(4, { hip: [2, 10], lean: 78, anT: [22, 0, 1], afT: [20, 0, 1], fn: [0, 0, 20], ff: [-5, 0, 20], mouth: 1 }), kf(8, {}),
     ] };
+    // jump: down on its haunches, flung up and out with the hands reaching, the hands reaching down for the floor; land
+    A.jump = { frames: [
+      kf(6, { hip: [-6, 11], lean: 72, curl: 10, anT: [11, 0, 1], afT: [9, 0, 1], fn: [-1, 0, 30], ff: [-6, 0, 30], mouth: 1 }),
+      kf(6, { hip: [-2, 19], lean: 52, curl: -4, head: 'up', anT: [20, 28, 1], afT: [17, 26, 1], fn: [-14, 8, 40], ff: [-17, 10, 40], mouth: 2 }),
+      kf(6, { hip: [-2, 18], lean: 66, curl: 6, head: 'level', anT: [20, 6, 1], afT: [17, 7, 1], fn: [-7, 5, 30], ff: [-11, 6, 30], mouth: 2 }),
+    ] };
+    A.land = { frames: [kf(4, { hip: [-3, 10], lean: 78, curl: 12, anT: [18, 0, 1], afT: [15, 0, 1], fn: [-1, 0, 30], ff: [-5, 0, 30], mouth: 2 }), kf(6, { hip: [-4, 13.5], mouth: 1 })] };
     A.hurt = { frames: [kf(3, { hip: [-6, 17], lean: 40, head: 'up', mouth: 2, anT: [12, 10, 1] }), kf(6, { hip: [-5, 15], lean: 56, mouth: 1 }), kf(5, {})] };
     A.death = { blink: 30, frames: [kf(4, { hip: [-6, 18], lean: 30, curl: -10, head: 'up', mouth: 2, anT: [10, 18, 1], afT: [6, 16, 1] }), kf(4, { hip: [-2, 9], lean: 70, head: 'down', anT: [16, 0, 1], afT: [12, 0, 1] }), kf(5, { hip: [2, 4], lean: 86, head: 'down', anT: [22, 1, 1], afT: [18, 0, 1], fn: [-14, 0, 0], ff: [-17, 1, 0], noEye: 1 }), kf(50, { hip: [2, 3.4], lean: 88, head: 'down', anT: [22, 1, 1], afT: [18, 0, 1], fn: [-15, 0, 0], ff: [-18, 1, 0], noEye: 1 })] };
     return A;
@@ -455,6 +497,7 @@ KINDS.boltwarden = {
     A.reload = { frames: [kf(6, { loaded: 0, drawn: 0, xb: 40, lean: 10 }), ...[0, 1, 2, 3, 4, 5, 6, 7].map(wind), kf(6, { xb: 80, loaded: 1, lean: 8 }), kf(4, {})] };
     A.hurt = hurt(k, H, { xb: 150, loaded: 0, drawn: 0 });
     A.death = fall(k, H, { xb: null });
+    Object.assign(A, leap(k, H, { arms: false }));
     return A;
   },
 };
@@ -492,6 +535,9 @@ KINDS.ironwidow = {
     // the door swings wide on its spikes and holds there (the tell), the lunge, and it slams
     A.clamp = { hit: [4, 5], box: [0, -48, 26, 48], frames: [kf(4, { open: 0.3 }), kf(4, { open: 0.65 }), kf(14, { open: 1 }), kf(4, { open: 1, y: 3 }), kf(2, { open: 0.4, y: 2 }), kf(4, { open: 0, sq: 2 }), kf(12, { sq: 1 }), kf(6, {})] };
     A.hurt = { frames: [kf(3, { open: 0.2, sq: 1 }), kf(6, { open: 0.05 })] };
+    // jump: squats into its springs, the case off the floor and rising, dropping; land: a boom and a jolt
+    A.jump = { frames: [kf(6, { sq: 2 }), kf(6, { y: 4 }), kf(6, { y: 2 })] };
+    A.land = { frames: [kf(4, { sq: 2 }), kf(6, { sq: 1 })] };
     A.death = { blink: 30, frames: [kf(4, { open: 0.6 }), kf(4, { open: 1, down: 0.25 }), kf(3, { open: 1, down: 0.6 }), kf(4, { open: 1, down: 1, sq: 1 }), kf(50, { open: 1, down: 1 })] };
     return A;
   },
@@ -515,6 +561,7 @@ export function bake(only = null) {
   pack.fx('bolt', headings(16, 22, (L, u, n, c) => { bar(L, add(c, u, -7), add(c, u, 5), 1.4, WD, 4); L.poly([add(c, u, 4.4), add(add(c, u, 5), n, 1.6), add(c, u, 8.4), add(add(c, u, 5), n, -1.6)], () => IR[4]); dot(L, add(c, u, 7), IR[5]); for (const s of [-1, 1]) { const a = add(c, u, -6.4), b = add(add(c, u, -4.4), n, s * 1.4); L.line(Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), s > 0 ? PA[4] : PA[2]); } }), { angles: 16 });
   pack.fx('smoke', [0, 1, 2, 3, 4, 5].map((i) => puff(32, (L, c) => { const r = 5 + i * 1.3, k = i > 3 ? (i - 3) * 0.3 : 0; for (const [dx, dy, s] of [[-5, 2, 1], [4, 1, 0.9], [0, -3, 1.1], [-2, 4, 0.7]]) L.ellipse(c[0] + dx * (1 + i * 0.15), c[1] + dy - i * 0.6, r * s * 0.6, r * s * 0.5, (x, y, u, v) => (hash(x >> 1, y >> 1, i) < k ? 0 : v < -0.3 ? FD.ghostV[3] : u > 0.2 ? FD.ghostV[2] : FD.ghostV[1])); }, { outline: 1 })), { dur: 8 });
   pack.fx('dust', [0, 1, 2, 3].map((i) => puff(28, (L, c) => { for (const [dx, dy, r] of [[-5, 0, 3], [4, -1, 3.4], [0, -3, 2.6], [8, 1, 2]]) { const rr = r * (1 + i * 0.3); if (i < 3) L.ellipse(c[0] + dx * (1 + i * 0.4), c[1] + dy - i * 1.4, rr, rr * 0.75, (x, y, u, v) => (v < -0.3 ? ENV.stone ? ENV.stone[4] : SA[4] : ENV.stone ? ENV.stone[3] : SA[3])); else L.ellipse(c[0] + dx * 2, c[1] + dy - 5, rr * 0.5, rr * 0.4, ENV.stone ? ENV.stone[2] : SA[2]); } }, { oy: 20 })), { dur: 4 });
+  pack.keepTones();
   return { ...pack.bake(), pack };
 }
 

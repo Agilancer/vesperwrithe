@@ -127,6 +127,7 @@ hound.draw = (F, p) => quadruped(F, p, hound);
   const flat = { hip: [-19, -15], sp: -4, arch: 2, nk: 6, hd: 4, ear: 1, jaw: 0.5, tl: -24, fn: [14, 0, 0], ff: [10, 0, 0], bn: [-15, 0, 0], bf: [-11, 0, 0] };
   const fly = { hip: [-8, -30], sp: 14, arch: -3, nk: 2, hd: -14, ear: 1, jaw: 1, tl: 44, fn: [30, -24, 0.1], ff: [27, -20, 0.2], bn: [-34, -12, 0.7], bf: [-30, -9, 0.6] };
   hound.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[7, { jaw: 0.5 }], [7, { jaw: 0.5, br: 1, nk: 9 }], [7, { jaw: 0.5, sw: 1 }], [7, { jaw: 0.5, br: 1, nk: 9, sw: 2 }], [12, { nk: 24, hd: 2, jaw: 0, sw: 3 }], [8, { nk: 0, hd: -20, jaw: 0.5, sw: 4 }]] },
     walk: S.walk({ nk: -2, hd: -18, pose: () => ({ jaw: 0.5 }) }),
     run: S.run(),
@@ -191,6 +192,7 @@ mastiff.draw = (F, p) => quadruped(F, p, mastiff);
   const coil = { hip: [-17, -21], sp: -8, arch: 2.5, nk: 8, hd: -2, jaw: 0.5, ear: 1, tl: -10, fn: [13, 0, 0], ff: [9, 0, 0], bn: [-16, 0, 0], bf: [-12, 0, 0] };
   const lunge = { hip: [-5, -24], sp: -6, arch: -2, nk: 6, hd: 0, jaw: 1, ear: 1, tl: 30, fn: [23, 0, 0], ff: [18, 0, 0], bn: [-17, 0, 0.5], bf: [-12, 0, 0.3] };
   mastiff.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[12, { ...sit }], [10, { ...sit, br: 1, nk: 45 }], [12, { ...sit, br: 1, hd: -8, jaw: 0.5 }], [10, { ...sit, hd: -6 }]] },
     walk: S.walk({ dur: 4, stride: 15, lift: [4, 3.4], nk: 12, hd: -10 }),
     strain: { loop: true, frames: [[4, { ...brace }], [8, { ...brace, hip: [-17, -21.5], sp: 13, nk: 40, hd: 14, fn: [17, -3, 0.3] }], [3, { ...brace, hip: [-15, -22], sp: 8, nk: 26, hd: -4, jaw: 0.5 }]] },
@@ -237,6 +239,7 @@ twin.draw = (F, p) => quadruped(F, p, twin);
   const low = { hip: [-8, -26], sp: -12, arch: -2, nk: -16, hd: -10, nk2: 44, hd2: 8, jaw: 1, jaw2: 1, ear: 1, tl: 30, fn: [24, 0, 0], ff: [19, 0, 0], bn: [-18, 0, 0.4], bf: [-13, 0, 0.3] };
   const high = { hip: [-6, -29], sp: 4, arch: -1, nk: -6, hd: -16, nk2: 22, hd2: 4, jaw: 0, jaw2: 1, ear: 1, tl: 34, fn: [26, 0, 0], ff: [21, 0, 0], bn: [-17, 0, 0.5], bf: [-12, 0, 0.3] };
   twin.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[8, {}], [7, { br: 1, nk2: 52, hd2: 14, jaw2: 1 }], [5, { br: 1, nk2: 48, hd2: 6, jaw2: 0 }], [7, { br: 0.5, nk: 6, hd: -20, jaw: 0.5, nk2: 46, hd2: 10 }], [6, { nk: 2, hd: -14, jaw: 1, nk2: 34, hd2: -10, jaw2: 0.5 }], [8, { br: 1, nk2: 30, hd2: -12, jaw2: 1, nk: 20, hd: 2, sw: 1 }], [7, { nk2: 40, hd2: -2, nk: 16, hd: -6, sw: 2 }]] },
     walk: S.walk({ nk: 10, hd: -12, pose: (t) => ({ nk2: 38 - Math.sin(t * TAU) * 5, hd2: 2 + Math.sin(t * TAU * 2) * 4, jaw2: 0.5 }) }),
     run: S.run({ stride: 15, nk: 2, hd: -8, pose: (t, i) => ({ nk2: 26 + (i & 1) * 4, hd2: 0, jaw2: 1 }) }),

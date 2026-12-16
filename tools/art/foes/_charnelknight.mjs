@@ -8,6 +8,7 @@
 // stands, the helm falls off it with the skull still in it and the light goes out, and ribs and the hand of bone fall out
 // of what is left. Timing, boxes and events are the old clips' to the tick (src/foes/citydead.js reads them; citydead.mjs
 // puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, f, add, sub, len, dir, perp, lerp, clamp, local, bar, blend, litSide, unit, ribbon, shear, snapU } from './_plate.mjs';
 import { bayer, VOID } from './_garrison.mjs';
 import { vnoise, grid, Img } from '../px.mjs';
@@ -388,5 +389,5 @@ function anims() {
   ] };
   return withLight({ rise, idle, walk, attack, hurt, death });
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.75 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

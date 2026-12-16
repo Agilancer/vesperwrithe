@@ -283,6 +283,68 @@ export function walk(base, o) {
   }
   return { loop: true, frames: fr };
 }
+// The air, for any walker keyed in these pose words (the plate rig, the garrison figure, the folk harness, his own
+// skeleton): `jump` [0] the crouch (knees bent, the weight low, the arms drawn back), [1] rising (the near knee driven
+// up, the far leg trailing, the arms thrown up), [2] falling (both legs reaching for the floor, the arms out); `land`
+// [0] the squash (lower than the crouch, the chest pitched over) and [1] the recovery. Given over a carry pose (the
+// weapon as it is carried), feet at the origin as in the idle. o: ank (a planted ankle's height in the pose's words:
+// 0, or 3 on his skeleton), tuck (how far the feet leave the floor: a heavy armour 0.4, a doll 1.2), sq (how deep the
+// squash), arms false (they keep the carry, moved only with the body), an / af / w (per-frame [crouch, rise, fall,
+// squash, recover] deltas for the arms' angles and the weapon), ride (more [x, h] fields that move with the body),
+// each(i, p) extra fields, dur (the jump's), ldur.
+export function airOf(base, o = {}) {
+  const H = base.hip[1], X = base.hip[0], s = H / 31.5, ank = o.ank ?? 0, tk = o.tuck ?? 1, sq = o.sq ?? 1;
+  const fnx = (base.fn || [5 * s])[0], ffx = (base.ff || [-6 * s])[0];
+  const AN = o.an || [[-26, 14], [34, -12], [50, -10], [14, 10], [4, 3]], AF = o.af || [[-30, 12], [44, -8], [62, -6], [12, 8], [4, 3]];
+  const Wd = o.w || [0, 0, 0, 0, 0];
+  const LEAN = [14, 4, -3, 18, 5], CURL = [4, 0, -2, 6, 2], HT = [8, -6, 2, 10, 3], SW = [2, -3, 3, 3, 1];
+  const DH = [-0.25 * sq, -0.05, 0, -0.3 * sq, -0.08 * sq], DX = [1, 1, 0, 1.5, 0.4];
+  const FEET = [
+    [[fnx + 1 * s, ank, 0], [ffx - 1 * s, ank + 2 * s, 18]],
+    [[fnx + 3 * s, ank + 0.3 * H * tk, -8], [ffx - 3 * s, ank + 0.14 * H * tk, 36]],
+    [[fnx + 2 * s, ank + 0.07 * H * tk, 22], [ffx - 1 * s, ank + 0.12 * H * tk, 14]],
+    [[fnx + 1.5 * s, ank, 0], [ffx - 1.5 * s, ank, 0]],
+    [[fnx, ank, 0], [ffx, ank, 0]],
+  ];
+  const pose = (i) => {
+    const dh = DH[i] * H, dx = DX[i] * s, q = { ...base, hip: [X + dx, H + dh], lean: (base.lean || 0) + LEAN[i], curl: (base.curl || 0) + CURL[i], ht: (base.ht || 0) + HT[i], sway: (base.sway || 0) + SW[i], fn: FEET[i][0], ff: FEET[i][1] };
+    if (i === 1 || i === 2) q.air = 1; else delete q.air;
+    for (const k of ['anT', 'afT', ...(o.ride || [])]) if (Array.isArray(base[k])) q[k] = [base[k][0] + dx, base[k][1] + dh, ...base[k].slice(2)];   // a hand target (or a shield) rides with the body
+    for (const k of ['hnA', 'hfA']) if (base[k]) q[k] = [base[k][0] + dx, base[k][1] - dh];       // (on his skeleton, y down)
+    if (o.arms !== false) {
+      if (base.an && !base.anT && !base.hnA) q.an = [base.an[0] + AN[i][0], base.an[1] + AN[i][1]];
+      if (base.af && !base.afT && !base.hfA && base.both === undefined) q.af = [base.af[0] + AF[i][0], base.af[1] + AF[i][1]];
+      if (base.anT && o.lift !== false) q.anT = [q.anT[0] + [-2, 2, 2, 1, 0][i] * s, q.anT[1] + [-1, 3, 6, -1, 0][i] * s];
+      if (base.afT && base.both === undefined && o.lift !== false) q.afT = [q.afT[0] + [-3, 3, 3, 1, 0][i] * s, q.afT[1] + [-1, 4, 7, -1, 0][i] * s];
+    }
+    if (base.w !== undefined && Wd[i]) q.w = base.w + Wd[i];
+    return { ...q, ...(o.each ? o.each(i, q) : {}) };
+  };
+  const d = o.dur || [6, 8, 8], ld = o.ldur || [4, 6];
+  return {
+    jump: { loop: false, frames: [0, 1, 2].map((i) => f(d[i], pose(i))) },
+    land: { loop: false, frames: [3, 4].map((i, j) => f(ld[j], pose(i))) },
+  };
+}
+// gives a kind (a bakeFamily def) jump and land over its carry pose, unless it draws its own. o as airOf, and carry(A)
+// -> the pose (default: the walk's first frame); o.strip names fields the rig fills in afterwards (cloth on springs),
+// o.after(anim) runs after (the plate rig's springs)
+export function withAir(kd, o = {}) {
+  const an = kd.anims;
+  return { ...kd, anims: () => {
+    const A = an(); if (A.jump && A.land) return A;
+    const c = { ...(o.carry ? o.carry(A) : (A.walk || A.idle).frames[0].p) }; for (const k of o.strip || []) delete c[k];
+    const r = airOf(c, o); for (const k of ['jump', 'land']) if (!A[k]) A[k] = o.after ? o.after(r[k]) : r[k];
+    return A;
+  } };
+}
+// the clips added after a family was first baked (the air, the kit poses) are polished with their kind but do not weigh
+// in on its tones (tools/art/foes/_polish.mjs o.skip), so its old frames stay as they were
+export const ADDED = ['jump', 'land', 'castBack', 'winded', 'bashBreak', 'thrustLong'];
+export function keepTones(r, clips = ADDED) {
+  for (const k of Object.values(r.meta.kinds)) { const skip = clips.filter((c) => k[c]); if (skip.length && k._polish !== false) k._polish = { ...(k._polish || {}), skip }; }
+  return r;
+}
 // smears that follow what moved: for every frame marked sm, the weapon's tip (look.reach[weapon] px from the fist, or
 // a point given by look.tip(g, p)) is traced from the pose before to this one through blended in-between poses
 export function autoSmear(look, frames, o = {}) {

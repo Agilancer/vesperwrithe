@@ -9,6 +9,7 @@
 // his hands, and he folds over his knees onto the floor.
 // Timing, boxes and events are the old clip's to the tick (src/foes/soldiery.js reads them; soldiery.mjs puts them in
 // the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, snapU, ENV, HERO, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, blend, litSide, bayer, unit, dot2, neg, L2, VOID } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
@@ -304,7 +305,7 @@ function anims() {
   ] };
   return { idle, walk, attack, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.85 }));   // jump and land: tools/art/foes/_plated.mjs
 export const redhalberd = kind;
 export const rig = R;
 export const HAFT = { BUTT, FORE, WLEN };

@@ -4,7 +4,7 @@
 // the air. A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/bones.mjs -> foe_bones.
 // Bone breaks under a mace and burns in holy light; a point slips between the ribs. Nothing here bleeds.
 import { play, stride, blow, loosed, fr, lob, missile, near, ahead, pbox, keepAt, family, drawBlink, glow } from './_dead.js';
-import { pace } from './_dead.js';
+import { pace, hasAnim } from './_dead.js';
 
 const BONE = ['#584456', '#8f7c7c', '#c5b59a', '#ebe1c2'], OLD = ['#47292b', '#764f36', '#a5804c', '#cfb376'], ASH = ['#30304a', '#585c7c', '#8e94ac', '#c8cedb'];
 const DEAD = { bloodless: true, bits: BONE, weak: ['crush', 'holy'], resist: ['thrust', 'stab', 'dark'] };
@@ -97,7 +97,7 @@ AI.bonespear = (e, F) => {
       if (i === 2 && !e.sp) { e.sp = -1; F.telegraph(e, 'glint', F.irnd(14, 24), { tip: [12, -32, 52, 12] }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
       if (i >= 3 && i <= 5) { if (e.sp <= 0) { e.sp = 3.2; F.trail(e, 12); F.sfx('dash'); } F.walk(e, e.sp); e.sp *= 0.88; }
     }
-    if (e.state === 'thrust' && i >= 5 && e.poke) { e.poke = false; F.face(e); if (ad < 100 && Math.abs(dy) < 30) { e.state = 'lunge'; play(e, F, 'thrust', true); e.sp = 0; return; } }
+    if (e.state === 'thrust' && i >= 5 && e.poke) { e.poke = false; F.face(e); if (ad < 100 && Math.abs(dy) < 30) { e.state = 'lunge'; play(e, F, hasAnim(e, F, 'lunge') ? 'lunge' : 'thrust', true); e.sp = 0; return; } }
     if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 80); F.releaseToken(e); } return;
   }
   F.face(e); e.cd--;
@@ -174,7 +174,7 @@ AI.boneshield = {
     if (front && guarded && !breaks) { play(e, F, 'block', true); e.state = 'block'; F.sfx('thud'); e.blocks = (e.blocks || 0) + 1; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false; }
   },
 };
-function guardBreak(e, F) { if (!F.claimToken(e)) return false; F.face(e); e.counter = false; e.state = 'gbreak'; play(e, F, 'bash', true); e.dl = 0; e.sp = 0; e.cd = F.irnd(70, 100); return true; }
+function guardBreak(e, F) { if (!F.claimToken(e)) return false; F.face(e); e.counter = false; e.state = 'gbreak'; play(e, F, hasAnim(e, F, 'gbreak') ? 'gbreak' : 'bash', true); e.dl = 0; e.sp = 0; e.cd = F.irnd(70, 100); return true; }
 
 // lumbers in shaking the floor; smashes its thighbone down on him close, stamps a shock along the floor from further
 AI.bonegiant = (e, F) => {

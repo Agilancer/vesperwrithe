@@ -250,6 +250,57 @@ export function walkQuad(base, d, o = {}) {
   });
   return { loop: true, frames, speed: +(st / ((n * dur) * (o.duty ?? 0.5))).toFixed(3) };
 }
+// The traversal leap every walking kind plays (the core runs it through a hop, a ledge, a gap, a drop, a vault or a
+// backstep): jump = [0] the takeoff crouch, weight low and the arms back; [1] rising, the knees tucked up and the arms
+// carried forward; [2] falling, the feet reaching down for the floor and the arms up for balance. land = an impact squash
+// (4 ticks) and the recovery (6). Feet stay on the frame's origin. A hand that holds something (anT / afT in the base)
+// keeps its grip and only rides with the body; a free arm swings. o: { k (how far it bends, 0.4 a heavy body that barely
+// leaves the floor .. 1.2 a spring), crouch / rise / fall / squash / settle (keys laid over each drawing) }
+export function leapBiped(base, o = {}) {
+  const k = o.k ?? 1, [hx, H] = base.hip, l0 = base.lean || 0, fn = base.fn || [3, 0, 0], ff = base.ff || [-3, 0, 0];
+  const arm = (dh, an, af) => ({ ...(base.anT ? { anT: [base.anT[0], base.anT[1] + dh, base.anT[2] ?? 1] } : { an }), ...(base.afT ? { afT: [base.afT[0], base.afT[1] + dh, base.afT[2] ?? 1] } : { af }) });
+  const dc = -H * 0.26 * k, dr = H * 0.06 * k;
+  const jump = { frames: [
+    fr(6, { hip: [hx - 1, H + dc], lean: l0 + 16 * k, curl: (base.curl || 0) + 6 * k, ...arm(dc, [-38 * k, 40], [-26 * k, 40]), fn: [fn[0] + 1, 0, -6], ff: [ff[0], 0, -6], ...(o.crouch || {}) }),
+    fr(6, { hip: [hx, H + dr], lean: l0 + 6 * k, ...arm(dr, [96, 24], [78, 32]), fn: [fn[0] + 3 * k, H * 0.42 * k, 40 * k], ff: [ff[0] - 2 * k, H * 0.3 * k, 60 * k], ...(o.rise || {}) }),
+    fr(6, { hip: [hx, H + dr * 0.5], lean: l0 - 4 * k, ...arm(dr * 0.5, [138, -18], [118, -10]), fn: [fn[0] + 2 * k, 1, -10 * k], ff: [ff[0] - 1, H * 0.14 * k, 12 * k], ...(o.fall || {}) })] };
+  const ds = -H * 0.3 * k;
+  const land = { frames: [
+    fr(4, { hip: [hx + 1, H + ds], lean: l0 + 22 * k, curl: (base.curl || 0) + 8 * k, ...arm(ds, [44, 34], [30, 34]), fn: [fn[0] + 1, 0, 0], ff: [ff[0], 0, 0], ...(o.squash || {}) }),
+    fr(6, { hip: [hx, H + ds * 0.3], lean: l0 + 6 * k, ...arm(ds * 0.3, base.an || [10, 20], base.af || [-6, 20]), ...(o.settle || {}) })] };
+  return { jump, land };
+}
+// the same for four feet (solveQuad's pose): the haunches sink and the hind feet come in under it; stretched out rising
+// with the forefeet folded up; nose down falling with the forefeet reaching for the floor; the forehand takes the landing
+export function leapQuad(base, o = {}) {
+  const k = o.k ?? 1, [hx, h] = base.hip, t0 = base.tilt || 0, ft = (n, d) => (base[n] || d);
+  const nb = ft('nb', [-2, 0]), fb = ft('fb', [-4, 0]), nf = ft('nf', [12, 0]), ff = ft('ff', [10, 0]);
+  const jump = { frames: [
+    fr(6, { hip: [hx - 1, h * (1 - 0.24 * k)], tilt: t0 + 6 * k, nb: [nb[0] + 3 * k, 0], fb: [fb[0] + 3 * k, 0], nf: [nf[0], 0], ff: [ff[0], 0], ...(o.crouch || {}) }),
+    fr(6, { hip: [hx, h + 3 * k], tilt: t0 + 10 * k, nf: [nf[0] + 4 * k, h * 0.9 * k], ff: [ff[0] + 3 * k, h * 0.78 * k], nb: [nb[0] - 6 * k, h * 0.5 * k], fb: [fb[0] - 7 * k, h * 0.58 * k], ...(o.rise || {}) }),
+    fr(6, { hip: [hx, h + 1 * k], tilt: t0 - 8 * k, nf: [nf[0] + 3 * k, 0.5], ff: [ff[0] + 2 * k, 1.5], nb: [nb[0] + 1, h * 0.42 * k], fb: [fb[0], h * 0.48 * k], ...(o.fall || {}) })] };
+  const land = { frames: [
+    fr(4, { hip: [hx + 1, h * (1 - 0.28 * k)], tilt: t0 - 6 * k, nf: [nf[0] + 1, 0], ff: [ff[0] + 1, 0], nb: [nb[0] + 2, 0], fb: [fb[0] + 2, 0], ...(o.squash || {}) }),
+    fr(6, { hip: [hx, h * (1 - 0.08 * k)], tilt: t0 - 2 * k, ...(o.settle || {}) })] };
+  return { jump, land };
+}
+
+// the same leap for a kind on the plate rig (tools/art/foes/_plate.mjs): stand is the rig's stance, P its pose maker, f
+// its frame maker. Hands that hold the weapon ride with the body (anT, afT); `both` keeps the off hand on the haft
+export function plateLeap(stand, P, f, o = {}) {
+  const k = o.k ?? 1, [hx, H] = stand.hip, l0 = stand.lean || 0, c0 = stand.curl || 0, fn = stand.fn || [5, 0, 0], ff = stand.ff || [-6, 0, 0];
+  const hands = (dy, dx = 0) => ({ ...(stand.anT ? { anT: [stand.anT[0] + dx, stand.anT[1] + dy] } : {}), ...(stand.afT && stand.both === undefined ? { afT: [stand.afT[0] + dx, stand.afT[1] + dy] } : {}) });
+  const dc = -H * 0.22 * k, dr = H * 0.05 * k, ds = -H * 0.26 * k;
+  const jump = { loop: false, frames: [
+    f(6, P({ hip: [hx - 1, H + dc], lean: l0 + 14 * k, curl: c0 + 4 * k, ...hands(dc * 1.1, 1), fn: [fn[0] + 1, 0, -6], ff: [ff[0], 0, -6], ...(o.crouch || {}) })),
+    f(6, P({ hip: [hx, H + dr], lean: l0 + 5 * k, ...hands(dr + 3 * k, 1), fn: [fn[0] + 3 * k, H * 0.4 * k, 36 * k], ff: [ff[0] - 2 * k, H * 0.28 * k, 56 * k], ...(o.rise || {}) })),
+    f(6, P({ hip: [hx, H + dr * 0.5], lean: l0 - 3 * k, ...hands(dr * 0.5 + 2 * k), fn: [fn[0] + 2 * k, 1, -10 * k], ff: [ff[0] - 1, H * 0.12 * k, 12 * k], ...(o.fall || {}) }))] };
+  const land = { loop: false, frames: [
+    f(4, P({ hip: [hx + 1, H + ds], lean: l0 + 18 * k, curl: c0 + 6 * k, ...hands(ds * 1.05, 2), fn: [fn[0] + 1, 0, 0], ff: [ff[0], 0, 0], ...(o.squash || {}) })),
+    f(6, P({ hip: [hx, H + ds * 0.3], lean: l0 + 5 * k, ...hands(ds * 0.3), ...(o.settle || {}) }))] };
+  return { jump, land };
+}
+
 // the closing frames of a death: what is left breaks up and is gone
 export const fade = (last, n = 3, dur = 5) => Array.from({ length: n }, (_, j) => ({ ...last, dur, o: { ...(last.o || {}), dissolve: (j + 1) / (n + 1) } }));
 
@@ -259,7 +310,7 @@ export const fade = (last, n = 3, dur = 5) => Array.from({ length: n }, (_, j) =
 export function bakeFamily(KINDS, o = {}) {
   const atlas = new Atlas(1024), meta = { kinds: {}, shots: {} }, preview = [];
   for (const [id, K] of Object.entries(KINDS)) {
-    const A = K.anims(), M = (meta.kinds[id] = {}), seen = new Map(); let n = 0;
+    const A0 = K.anims(), L = K.leap && !A0.jump ? K.leap(K.base, A0) : null, A = L ? { ...A0, jump: L.jump, ...(A0.land && A0.land.frames.length === 2 ? {} : { land: L.land, ...(A0.land ? { pland: A0.land } : {}) }) } : A0, M = (meta.kinds[id] = {}), seen = new Map(); let n = 0;
     for (const [an, spec] of Object.entries(A)) {
       const m = (M[an] = { frames: [], dur: [], loop: !!spec.loop });
       for (const key of ['hit', 'box', 'speed', 'hits', 'end', 'adv']) if (spec[key] !== undefined) m[key] = spec[key];

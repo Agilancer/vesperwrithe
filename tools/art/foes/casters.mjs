@@ -1,7 +1,7 @@
 // The Coven (atlas foe_casters): the castle's magicians, living and otherwise. Robes on the garrison's rig (the cloth
 // harness of tools/art/foes/_folk.mjs), each with its own hat, tool and way of casting; their spells are drawn here too,
 // a frame for each step of a burst and a frame for each angle a lance or a crow can fly at.
-import { FG, ENV, HERO, GORE, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, round, flat, seg, dot, ball, haft, f, walk, inE, inPoly, bakeFamily, angles, frames, contact, zoom } from './_garrison.mjs';
+import { FG, ENV, HERO, GORE, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, round, flat, seg, dot, ball, haft, f, walk, inE, inPoly, bakeFamily, angles, frames, contact, zoom, withAir, keepTones } from './_garrison.mjs';
 import { person, head, STANDF, idleOf, hurtOf, fallOf, drawWith, cyc, syc, sc } from './_folk.mjs';
 import { Atlas } from '../px.mjs';
 
@@ -38,6 +38,21 @@ function castOf(base, Rm, o = {}) {
     f(8, { ...base, ...(o.e || {}) }),
   ] };
 }
+// the hop-back cast: down on the knees gathering it, thrown back off both feet with the arm flung forward and the spell
+// let go in the air, the robe flying, a long fall with the arm still out, the landing low, and up. Its root motion
+// carries it back: `castBack` (src/foes/casters.js uses it to give ground and cast in one, between spells and when he
+// crowds in)
+function hopCastOf(base, Rm, o = {}) {
+  const ev = o.ev || 'cast', up = o.up ?? 0, H = base.hip[1], X = base.hip[0], wn = o.wn === undefined ? {} : { wn: o.wn };
+  const fx = (r) => [charge(Rm, r), ...(o.fx || [])], fl = o.both ? (a) => ({ af: [a + 10, 12] }) : () => ({ af: [-40, 40] });
+  return { loop: false, frames: [
+    f(12, { ...base, hip: [X + 1, H * 0.72], lean: base.lean + 14, curl: 5, an: [-30, 120], af: [10, 100], fn: [4, 0, 0], ff: [-5, 1.5, 18], ht: 8, sway: 2, ...(o.a || {}), fx: fx(2.2) }),
+    f(6, { ...base, hip: [X - 2, H * 0.97], lean: base.lean - 14, curl: -6, an: [84 + up, 12], ...fl(84 + up), fn: [5, 7, -10], ff: [-5, 4, 32], ht: -6, sway: 4, air: 1, ...(o.c || {}), fx: fx(3.4) }, { adv: -8, ev, pt: 'hand' }),
+    f(8, { ...base, hip: [X - 1, H], lean: base.lean - 9, curl: -3, an: [88 + up, 14], ...fl(88 + up), fn: [5, 3, 20], ff: [-5, 4.5, 24], ht: -2, sway: 3, air: 1, ...wn, ...(o.c || {}) }, { adv: -6 }),
+    f(5, { ...base, hip: [X, H * 0.7], lean: base.lean + 16, curl: 6, an: [40, 40], af: [-10, 30], fn: [6, 0, 0], ff: [-5, 0, 0], ht: 8, sway: -2, ...wn }, { adv: -2 }),
+    f(8, { ...base, hip: [X, H * 0.95], lean: base.lean + 3, ...wn, ...(o.e || {}) }),
+  ] };
+}
 // a robed walk: the hem sways, small steps
 const rwalk = (base, o = {}) => walk(base, { n: 8, stride: o.stride ?? 16, lift: 3, bob: 0.6, dur: o.dur ?? 7, fx: (ph) => ({ sway: syc(ph) * 2, an: [base.an[0] - cyc(ph) * 6, base.an[1]], af: [base.af[0] + cyc(ph) * 8, base.af[1]] }) });
 
@@ -71,14 +86,14 @@ def('cultist', { coat: CRIM, sleeve: SK, skin: SK, dress: robe(CRIM), belt: FG.b
     f(3, { ...base, hip: [2, 14], lean: 50, curl: 20, an: [40, 10], af: [30, 10], fn: [8, 0, 0], ff: [-8, 0.5, 0, 1] }, { ev: 'fire', pt: 'hand' }),
     f(20, { ...base, hip: [2, 13], lean: 54, curl: 22, an: [30, 10], af: [24, 10], fn: [8, 0, 0], ff: [-8, 0.5, 0, 1] }), f(10, base),
   ] };
-  return { idle: idleOf(base), walk: rwalk(base), cast: slap, hurt: hurtOf(base), death: fallOf(base) };
+  return { castBack: hopCastOf(base, EMB, { ev: 'fire' }), idle: idleOf(base), walk: rwalk(base), cast: slap, hurt: hurtOf(base), death: fallOf(base) };
 });
 
 // ---- Hexer: a sickly green robe and a veil to the chin; she marks the floor under you, and it opens a moment later
 const veil = (x, y, S) => { if (inE(x, y, 0.6, -6, 5.4, 6.4) && (x < 2.4 || y > -6.6)) { if (x > 1 && Math.abs(y + 5.4) < 0.5 && x < 4) return HX[5]; return S(HX.slice(0, 4), x, y, 0, -6, 5, 6, 0); } if (inPoly(x, y, [[-5, -10], [5, -10], [0, -15]])) return S(HX, x, y, 0, -12, 4, 3, 0.1); return 0; };
 def('hexer', { coat: HX, sleeve: HX, skin: SK, dress: robe(HX, { folds: 6 }), head: veil, hand: 'claw', glove: FG.black.slice(1) }, () => {
   const base = { ...B0 };
-  return { idle: idleOf(base), walk: rwalk(base), cast: castOf(base, HX, { ev: 'mark', up: -40, wind: 20 }), hurt: hurtOf(base), death: fallOf(base) };
+  return { castBack: hopCastOf(base, HX, { ev: 'mark', up: -40 }), idle: idleOf(base), walk: rwalk(base), cast: castOf(base, HX, { ev: 'mark', up: -40, wind: 20 }), hurt: hurtOf(base), death: fallOf(base) };
 });
 
 // ---- Alchemist: a leather apron, goggles up on the brow, a bandolier of flasks; he lobs one and it bursts
@@ -91,7 +106,7 @@ def('alchemist', { coat: FG.vest, sleeve: LN, apron: HERO.leather, apronFrom: 4,
     f(3, { ...base, an: [150, -10], lean: 8, curl: 4, fn: [6, 0, 0], ff: [-5, 0, 20] }, { sm: 4 }), f(4, { ...base, an: [160, -30], wn: null, lean: 10, fn: [6, 0, 0], ff: [-5, 0, 20] }, { ev: 'flask', pt: 'hand' }),
     f(14, { ...base, an: [100, 0], wn: null, lean: 6 }), f(8, base),
   ] };
-  return { idle: idleOf(base), walk: walk(base, { n: 8, stride: 18, lift: 4, bob: 0.8, dur: 6 }), cast: lob, hurt: hurtOf(base), death: fallOf({ ...base, wn: null }, { ev1: 'smash' }) };
+  return { castBack: hopCastOf(base, FG.moss, { ev: 'flask', up: 50, wn: null }), idle: idleOf(base), walk: walk(base, { n: 8, stride: 18, lift: 4, bob: 0.8, dur: 6 }), cast: lob, hurt: hurtOf(base), death: fallOf({ ...base, wn: null }, { ev1: 'smash' }) };
 });
 
 // ---- Astrologer: a star-strewn robe and a tall cone hat; an astrolabe in one hand; three stars thrown that bend to you
@@ -99,7 +114,7 @@ const cone = (x, y, S) => { if (inPoly(x, y, [[-5, -9.6], [5, -9.6], [-1, -24]])
 def('astrologer', { coat: FG.nightblue, sleeve: FG.nightblue, skin: SK, dress: robe(FG.nightblue, { folds: 3 }), torso: (t, s, v) => (((t * 5 + s * 13) | 0) % 11 === 0 ? SF[4] : tone(FG.nightblue, v * 0.9 + 0.1)),
   head: head({ skin: SK, hair: LN.slice(1), cut: 'long', over: cone }), wF: 'astrolabe', hand: 'open' }, () => {
   const base = { ...B0, af: [60, 40], wf: 90 };
-  return { idle: idleOf(base, { a: { spin: -0.4 }, b: { spin: 0 }, c: { spin: 0.4 } }), walk: rwalk(base), cast: castOf(base, SF, { ev: 'stars', up: 20 }), hurt: hurtOf(base), death: fallOf(base) };
+  return { castBack: hopCastOf(base, SF, { ev: 'stars', up: 20 }), idle: idleOf(base, { a: { spin: -0.4 }, b: { spin: 0 }, c: { spin: 0.4 } }), walk: rwalk(base), cast: castOf(base, SF, { ev: 'stars', up: 20 }), hurt: hurtOf(base), death: fallOf(base) };
 });
 
 // ---- Lich Priest: a mitre over a bare skull, a black cope, a bone crook; he sends wisps of souls and steps through
@@ -108,7 +123,7 @@ const skull = (x, y, S) => { if (inPoly(x, y, [[-4, -10], [4, -10], [3, -18], [0
 def('lichpriest', { k: 1.06, coat: FG.black, sleeve: FG.black, skin: PALE, glove: PALE, dress: robe(FG.black, { folds: 5, base: 3 }), torso: (t, s, v) => (Math.abs(s - 0.3) < 0.16 ? GD[t % 3 < 1 ? 4 : 3] : tone(FG.black, v * 0.8 + 0.2)), head: skull, wN: 'crook', hand: 'claw', neck: false }, () => {
   const base = sc({ ...B0, an: [40, 50], w: 160 }, 1.06);
   const fade = (d0) => [0.25, 0.5, 0.75, 0.95].map((d) => f(4, base, { o: { dissolve: d0 ? 1 - d : d } }));
-  return { idle: idleOf(base), walk: rwalk(base, { stride: 12, dur: 9 }), cast: castOf(base, HO, { ev: 'wisps', up: 10, wind: 20 }), vanish: { loop: false, frames: [f(6, { ...base, lean: -4, an: [150, 20] }), ...fade(0)] }, appear: { loop: false, frames: [...fade(1), f(8, base)] }, hurt: hurtOf(base), death: fallOf({ ...base, wn: null }, { ev1: 'wail' }) };
+  return { castBack: hopCastOf(base, HO, { ev: 'wisps', up: 10 }), idle: idleOf(base), walk: rwalk(base, { stride: 12, dur: 9 }), cast: castOf(base, HO, { ev: 'wisps', up: 10, wind: 20 }), vanish: { loop: false, frames: [f(6, { ...base, lean: -4, an: [150, 20] }), ...fade(0)] }, appear: { loop: false, frames: [...fade(1), f(8, base)] }, hurt: hurtOf(base), death: fallOf({ ...base, wn: null }, { ev1: 'wail' }) };
 });
 
 // ---- Rime Scholar: a fur-hooded robe of frost-blue; she draws a lance of ice out of the air and throws it straight
@@ -116,7 +131,7 @@ def('rimescholar', { coat: FR, sleeve: FR, skin: SK, dress: robe(FR, { base: 3 }
   const base = { ...B0 };
   const lance = (L, T, g) => { const a = T(g.armN.hand), u = [1, 0]; ribbon(L, [add(a, [-4, -4]), add(a, [12, -4])], [2.4, 0.4], (s) => FR[s > 0 ? 6 : 4], { flat: true }); };
   const c = castOf(base, FR, { ev: 'lance', up: 0, wind: 18 }); c.frames[1].p.fx = [lance]; c.frames[2].p.fx = [lance];
-  return { idle: idleOf(base), walk: rwalk(base), cast: c, hurt: hurtOf(base), death: fallOf(base) };
+  return { castBack: hopCastOf(base, FR, { ev: 'lance', fx: [lance] }), idle: idleOf(base), walk: rwalk(base), cast: c, hurt: hurtOf(base), death: fallOf(base) };
 });
 
 // ---- Glyph Scribe: ink-stained sleeves, a cap, a quill and an open book; he writes in the air and the letters fly
@@ -125,7 +140,7 @@ def('scribe', { coat: FG.vest, sleeve: LN, skin: SK, dress: robe(FG.vest, { fold
   const write = { loop: false, frames: [
     f(6, { ...base }), ...[0, 1, 2].flatMap((i) => [f(5, { ...base, an: [110, 10 + i * 10], w: 120, lean: 2 }, { ev: i ? undefined : 'ink', pt: 'hand' }), f(5, { ...base, an: [100, 30 - i * 6], w: 160, lean: 2 }, { ev: 'glyph', pt: 'hand' })]), f(14, base),
   ] };
-  return { idle: idleOf(base), walk: rwalk(base), cast: write, hurt: hurtOf(base), death: fallOf({ ...base, wn: null, wfn: null }) };
+  return { castBack: hopCastOf(base, GD, { ev: 'glyph', up: 10 }), idle: idleOf(base), walk: rwalk(base), cast: write, hurt: hurtOf(base), death: fallOf({ ...base, wn: null, wfn: null }) };
 });
 
 // ---- Thurifer: a white alb and a tonsure; a censer on its chain swung round like a flail, leaving its smoke behind
@@ -143,7 +158,7 @@ def('thurifer', { coat: LN, sleeve: LN, skin: SK, dress: robe(LN, { base: 3, fol
 // where you stand, and the bolt comes down on it
 def('stormcaller', { coat: STM, sleeve: STM, skin: SK, dress: robe(STM, { folds: 5 }), head: head({ skin: SK, hair: LN.slice(1), cut: 'wig', mouth: SK[1] }), wN: 'staff', hand: 'fist' }, () => {
   const base = { ...B0, an: [30, 30], w: 170, orb: STM };
-  return { idle: idleOf(base), walk: rwalk(base), cast: castOf({ ...base }, STM, { ev: 'call', up: 60, a: { w: 180 }, b: { w: 190 }, c: { w: 160 }, e: { w: 170 } }), hurt: hurtOf(base), death: fallOf({ ...base, wn: null }) };
+  return { castBack: hopCastOf(base, STM, { ev: 'call', up: 60, c: { w: 160 } }), idle: idleOf(base), walk: rwalk(base), cast: castOf({ ...base }, STM, { ev: 'call', up: 60, a: { w: 180 }, b: { w: 190 }, c: { w: 160 }, e: { w: 170 } }), hurt: hurtOf(base), death: fallOf({ ...base, wn: null }) };
 });
 
 // ---- Haemomancer: a blood-red cowl, a ritual knife; she cuts her palm and spikes of blood burst up along the floor
@@ -154,7 +169,7 @@ def('haemomancer', { coat: FG.wine, sleeve: FG.wine, skin: SK, dress: robe(FG.wi
     f(3, { ...base, hip: [2, 18], lean: 40, curl: 16, an: [30, 30], af: [20, 10], fn: [8, 0, 0], ff: [-8, 0.5, 0, 1] }, { ev: 'spikes', pt: 'handF' }),
     f(24, { ...base, hip: [2, 18], lean: 42, curl: 16, an: [30, 30], af: [16, 10], fn: [8, 0, 0], ff: [-8, 0.5, 0, 1] }), f(10, base),
   ] };
-  return { idle: idleOf(base), walk: rwalk(base), cast: cut, hurt: hurtOf(base), death: fallOf(base) };
+  return { castBack: hopCastOf(base, BL, { ev: 'spikes', up: -50 }), idle: idleOf(base), walk: rwalk(base), cast: cut, hurt: hurtOf(base), death: fallOf(base) };
 });
 
 // ---- Illusionist: a teal domino and a half-mask; he throws two of himself into the room (they burst like soap when
@@ -163,13 +178,13 @@ def('illusionist', { coat: FG.teal, sleeve: FG.teal, skin: SK, cape: (L, g, T, p
   legs: FG.black, foot: ['shoe', FG.black.slice(1, 5)], vest: FG.teal, buttons: 1, head: head({ skin: SK, hair: FG.black.slice(1), cut: 'crop', over: (x, y) => (y > -8.6 && y < -4.4 && x > 0.4 && x < 5.8 ? (Math.abs(y + 6.4) < 0.6 && x > 2.4 && x < 4 ? VOID : LN[4]) : 0) }), hand: 'open' }, () => {
   const base = { ...B0, an: [30, 60], af: [20, 70] };
   const split = castOf(base, FG.teal, { ev: 'split', up: 60 });
-  return { idle: idleOf(base), walk: rwalk(base, { stride: 18, dur: 6 }), cast: castOf(base, FG.teal, { ev: 'mote', up: 0 }), split, hurt: hurtOf(base), death: fallOf(base) };
+  return { castBack: hopCastOf(base, FG.teal, { ev: 'mote' }), idle: idleOf(base), walk: rwalk(base, { stride: 18, dur: 6 }), cast: castOf(base, FG.teal, { ev: 'mote', up: 0 }), split, hurt: hurtOf(base), death: fallOf(base) };
 });
 
 // ---- Apprentice: a moss-green robe too big for him, a short wand of a staff; a spark of a spell, and he runs
 def('apprentice', { k: 0.9, coat: FG.moss, sleeve: FG.moss, skin: SK, dress: robe(FG.moss, { base: 2 }), head: head({ k: 0.9, skin: SK, hair: FG.mustard, cut: 'bob' }), wN: 'staff', hand: 'fist' }, () => {
   const base = sc({ ...B0, an: [30, 30], w: 170, orb: FG.mustard }, 0.9);
-  return { idle: idleOf(base, { d: 10 }), walk: rwalk(base, { stride: 16, dur: 5 }), cast: castOf(base, FG.mustard, { ev: 'spark', up: 0, wind: 22 }), hurt: hurtOf(base), death: fallOf({ ...base, wn: null }) };
+  return { castBack: hopCastOf(base, FG.mustard, { ev: 'spark' }), idle: idleOf(base, { d: 10 }), walk: rwalk(base, { stride: 16, dur: 5 }), cast: castOf(base, FG.mustard, { ev: 'spark', up: 0, wind: 22 }), hurt: hurtOf(base), death: fallOf({ ...base, wn: null }) };
 });
 
 // ---- Crow Augur: a black feathered cloak and a beaked mask; she throws up her arms and crows come off her sleeves
@@ -181,8 +196,13 @@ def('augur', { coat: FG.black, sleeve: FG.black, skin: SK, glove: FG.black.slice
     f(8, { ...base, an: [10, 60], af: [0, 60], lean: 6, curl: 6 }), f(16, { ...base, an: [-10, 40], af: [-20, 40], lean: 14, curl: 12, ht: 10 }),
     f(3, { ...base, an: [160, 10], af: [170, 10], lean: -8, curl: -6, ht: -16 }, { ev: 'crows', pt: 'hand' }), f(16, { ...base, an: [150, 10], af: [165, 10], lean: -6, ht: -12 }), f(8, base),
   ] };
-  return { idle: idleOf(base), walk: rwalk(base), cast: call, hurt: hurtOf(base), death: fallOf(base, { ev1: 'feathers' }) };
+  return { castBack: hopCastOf(base, FG.black, { ev: 'crows', up: 70, both: 1 }), idle: idleOf(base), walk: rwalk(base), cast: call, hurt: hurtOf(base), death: fallOf(base, { ev1: 'feathers' }) };
 });
+
+// ------------------------------------------------------------------------------------------------ the air
+// every caster that walks jumps and lands (tools/art/foes/_garrison.mjs airOf), the robe hanging from the knees; the
+// witch flies and has none
+for (const id of Object.keys(KINDS)) if (id !== 'witch') KINDS[id] = withAir(KINDS[id], { tuck: id === 'apprentice' ? 1.15 : 0.9 });
 
 // ------------------------------------------------------------------------------------------------ the spells
 const orbShot = (Rm, r = 3.4) => frames(4, (L, c, i) => { orbAt(L, c, r + (i % 2) * 0.6, Rm); const t = add(c, [[-4, 0], [-3, 2], [-4, 0], [-3, -2]][i], 1); L.rect(R(t[0]) - 1, R(t[1]) - 1, 2, 2, Rm[Rm.length - 2]); }, 16);
@@ -204,7 +224,7 @@ const crow = angles(16, (L, c, u, i) => { const n = perp(u), flap = i % 2; L.ell
 const motes = orbShot(FG.teal), hexb = orbShot(HX), sparkb = orbShot(FG.mustard, 2.4);
 
 export function bake() {
-  return bakeFamily('cs', KINDS, new Atlas(1024), { shots: { hex: hexb, crawl, sigil, pillar, flask, splash, star, wisp, lance, glyph, smoke, mark, bolt, spike, crow, mote: motes, spark: sparkb } });
+  return keepTones(bakeFamily('cs', KINDS, new Atlas(1024), { shots: { hex: hexb, crawl, sigil, pillar, flask, splash, star, wisp, lance, glyph, smoke, mark, bolt, spike, crow, mote: motes, spark: sparkb } }));
 }
 if (process.argv[1] && process.argv[1].endsWith('casters.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_garrison/', only = process.argv[2];

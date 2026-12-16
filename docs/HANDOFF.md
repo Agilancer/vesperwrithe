@@ -5,6 +5,17 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Foes that move and fight with real rigs · 16 December 2026
+
+After the AI overhaul (PR #272): every walking kind (~200) got baked `jump` and `land`, the dead `climb` / `fall` / `brace`,
+and new drawn fight moves (hop-thrust, guard-breaks, the great knight's breather, hop-back cast, lycan dash and rising claw,
+wolf feint, hollow plate shoulder-check). Foes climb, jump gaps, drop and use one-way floors to reach him
+(`tools/check_foe_nav.mjs`: 13 of 210 kinds stop on some course, all by design). Critics, round 2: veteran APPROVE,
+designer REVISE. Their notes were applied except: clumping is still ~10-20% in woods_0 and ossuary_3m (target < 5%; a
+waiting ring for foes without a turn was tried and made it worse); the dead's damage was left (the 25% cap fired because a
+fresh level-1 save was set in an ossuary room). Long robes still reach the floor in their air frames. The saw cart barely
+changes shape when it jumps. Telemetry varies a lot from run to run: compare several runs, never one.
+
 ### Level art to the environmental directive · 15-16 December 2026
 
 The owner's brief for this pass was a 2D environmental art directive: paint in passes (silhouette, structure, light,

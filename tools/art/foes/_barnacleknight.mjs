@@ -8,6 +8,7 @@
 // down into the pool it spills and he sinks under it, and only barnacles and weed are left floating.
 // Clip timing, boxes and points are the old clips' to the tick, in the deep family's form (`meta`; see bakePlatedAs).
 import { plateRig, f, add, sub, len, perp, unit, lerp, clamp, ribbon, dot2, L2, FG } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { bayer, VOID, grid } from './_garrison.mjs';
 import { FOES_ELEMENTS as E, ZOMBIE, PHOBOS, FOES_DEAD, ARMS, ENV, HERO } from '../palette.mjs';
 
@@ -375,7 +376,7 @@ function anims() {
     f(36, { ...gone, remains: 1 }),
     ...[0.3, 0.55, 0.8].map((d) => f(5, { ...gone, remains: 1 }, { o: { dissolve: d } })),
   ] };
-  return withEye({ idle, move, attack, hurt, death });
+  return withEye({ idle, move, attack, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 0.5 }) });
 }
 export const kind = () => R.kindOf(anims);
 export const rig = R;

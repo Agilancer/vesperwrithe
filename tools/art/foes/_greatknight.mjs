@@ -130,6 +130,15 @@ function anims() {
     f(3, { ...r3, smear: fan(r2, r3, -1, 0.85) }, { hit: [-3, -119, 56, 49] }),
     f(14, r4), f(12, r5), f(8, r6),
   ] };
+  // winded: after a blow he leans on the sword, its point planted a pace in front of him, and the plate heaves: the
+  // shoulders rise on a breath and settle, the helm nods; then the point is lifted off the flags, slowly, to the carry
+  // (the drill plays it after the cleave and the rising cut: open, and alive, not a statue)
+  const k0 = P({ hip: [1, 34], lean: 14, curl: 6, anT: [18, 48], w: 20, both: -6, fn: [8, 0, 0], ff: [-7, 0, 0], ht: 8 });
+  const k1 = P({ hip: [1, 35], lean: 10, curl: 2, tw: -0.2, anT: [18, 50], w: 20, both: -6, fn: [8, 0, 0], ff: [-7, 0, 0], ht: 2, hy: 1, eye: 1 });
+  const k2 = P({ hip: [1, 34], lean: 15, curl: 7, anT: [18, 47], w: 20, both: -6, fn: [8, 0, 0], ff: [-7, 0, 0], ht: 10 });
+  const k3 = P({ hip: [0, 35], lean: 9, curl: 3, anT: [15, 44], w: 45, both: -6, fn: [8, 0, 0], ff: [-7, 0, 0], ht: 2 });
+  const k4 = P({ hip: [0, 36], lean: 6, curl: 1, anT: [11, 37], w: 56, both: -6, fn: [7, 0, 0], ff: [-6, 0, 0], ht: 0, eye: 1 });
+  const winded = { loop: false, frames: [f(12, k0), f(10, k1), f(10, k2), f(9, k1), f(10, k3), f(8, k4)] };
   // hurt: the blow rocks him: chest driven back, the helm snapped up, the point scraping a pace along the floor
   const hurt = { loop: false, frames: [
     f(4, P({ hip: [-3, 36], lean: -10, curl: -6, anT: [8, 54], w: 14, ht: -14, fn: [7, 2, -12] })),
@@ -150,7 +159,7 @@ function anims() {
     kneel, sink: [s0, s1], heap,
     helm: [[26, 26, 'nod'], [36, 12, 'air'], [44, 4, 'rest'], [47, 5, 'rest'], [48, 4, 'rest']], wisp: [12, 30], pts: [[19, -18], [40, -14]],
   });
-  return { idle, walk, cleave, rise, hurt, death };
+  return { idle, walk, cleave, rise, winded, hurt, death };
 }
 export const kind = () => R.kindOf(anims);
 export const rig = R;

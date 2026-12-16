@@ -1,7 +1,7 @@
 // The Works (atlas foe_constructs): what the castle's makers built and left running. Golems of clay, brass and iron on
 // the garrison's rig; everything else (spiders of gears, a walking furnace, turrets, a saw on wheels, a clockwork owl,
 // a bell that hops) is drawn here from its own parts, each part shaded from the one light, every frame drawn anew.
-import { FG, ENV, HERO, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, lit, metal, flat, round, seg, dot, ball, haft, f, walk, figure, inE, inPoly, bakeFamily, angles, frames, contact, zoom, dissolve } from './_garrison.mjs';
+import { FG, ENV, HERO, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, lit, metal, flat, round, seg, dot, ball, haft, f, walk, figure, inE, inPoly, bakeFamily, angles, frames, contact, zoom, dissolve, withAir, keepTones } from './_garrison.mjs';
 import { person, head, STANDF, idleOf, hurtOf, drawWith, cyc, syc, sc } from './_folk.mjs';
 import { Atlas } from '../px.mjs';
 
@@ -246,10 +246,12 @@ KINDS.bombard = { draw: machine(100, 80, 50, 64, [
 }) };
 
 // ---- Pendulum Walker: a long-legged clock case striding on stilts, its pendulum a blade swinging under it
+// (dip: the body let down on its stilts, the knees bowing out, the feet where they stand)
+const dipT = (T0, p) => (q) => { const d = p.dip || 0, y = q[1]; if (!d || y > -8) return T0(q); const k = y < -40 ? 1 : 0.5; return T0([q[0] + (k < 1 ? Math.sign(q[0]) * Math.max(0, d) * 0.35 : 0), y + d * k]); };
 KINDS.pendulum = { draw: machine(130, 150, 65, 132, [
-  (L, T, p) => { const st = p.step || 0; for (const s of [-1, 1]) { const lift = s * st > 0 ? 4 : 0, a = T([s * 5, -56]), k = T([s * 9 + s * st * 4, -30 - lift]), e = T([s * 6 + s * st * 8, -lift]); bar(L, a, k, 2.6, WD, s > 0 ? 3 : 2); bar(L, k, e, 2.2, IR, s > 0 ? 3 : 2); } },
-  (L, T, p) => { const a = rad(p.sw || 0), piv = T([0, -58]), u = [Math.sin(a), Math.cos(a)], end = add(piv, u, 40); L.line(R(piv[0]), R(piv[1]), R(end[0]), R(end[1]), BR[4]); bar(L, piv, add(piv, u, 36), 1.4, BR, 4); const n = [u[1], -u[0]]; L.poly([add(add(end, n, -10), u, -4), add(add(end, n, 10), u, -4), add(end, u, 4)], (x, y) => ST[(y - end[1]) > 1 ? 6 : 4]); },
-  (L, T, p) => { plate(L, [T([-9, -60]), T([9, -60]), T([9, -90]), T([-9, -90])], WD, 0); const fc = T([2, -78]); L.ellipse(fc[0], fc[1], 6, 6, (x, y, a, b) => (a * a + b * b > 0.75 ? BR[4] : FG.linen[4])); const h = rad((p.t || 0) * 30); L.line(R(fc[0]), R(fc[1]), R(fc[0] + Math.cos(h) * 4), R(fc[1] + Math.sin(h) * 4), VOID); plate(L, [T([-11, -90]), T([11, -90]), T([0, -98])], WD, 0.1); },
+  (L, T0, p) => { const T = dipT(T0, p), st = p.step || 0; for (const s of [-1, 1]) { const lift = s * st > 0 ? 4 : 0, a = T([s * 5, -56]), k = T([s * 9 + s * st * 4, -30 - lift]), e = T([s * 6 + s * st * 8, -lift]); bar(L, a, k, 2.6, WD, s > 0 ? 3 : 2); bar(L, k, e, 2.2, IR, s > 0 ? 3 : 2); } },
+  (L, T0, p) => { const T = dipT(T0, p), a = rad(p.sw || 0), piv = T([0, -58]), u = [Math.sin(a), Math.cos(a)], end = add(piv, u, 40); L.line(R(piv[0]), R(piv[1]), R(end[0]), R(end[1]), BR[4]); bar(L, piv, add(piv, u, 36), 1.4, BR, 4); const n = [u[1], -u[0]]; L.poly([add(add(end, n, -10), u, -4), add(add(end, n, 10), u, -4), add(end, u, 4)], (x, y) => ST[(y - end[1]) > 1 ? 6 : 4]); },
+  (L, T0, p) => { const T = dipT(T0, p); plate(L, [T([-9, -60]), T([9, -60]), T([9, -90]), T([-9, -90])], WD, 0); const fc = T([2, -78]); L.ellipse(fc[0], fc[1], 6, 6, (x, y, a, b) => (a * a + b * b > 0.75 ? BR[4] : FG.linen[4])); const h = rad((p.t || 0) * 30); L.line(R(fc[0]), R(fc[1]), R(fc[0] + Math.cos(h) * 4), R(fc[1] + Math.sin(h) * 4), VOID); plate(L, [T([-11, -90]), T([11, -90]), T([0, -98])], WD, 0.1); },
 ]), anims: () => ({
   idle: { loop: true, frames: [-20, -10, 0, 10, 20, 10, 0, -10].map((s, i) => f(5, { sw: s, t: i })) },
   walk: { loop: true, frames: [-20, -10, 0, 10, 20, 10, 0, -10].map((s, i) => f(5, { sw: s, t: i, step: [1, 1, 0, -1, -1, -1, 0, 1][i] }, { adv: 2 })) },
@@ -260,8 +262,8 @@ KINDS.pendulum = { draw: machine(130, 150, 65, 132, [
 
 // ---- Saw Cart: a low iron cart with a spinning saw at its prow; it runs at you, and turns at the wall
 KINDS.sawcart = { draw: machine(80, 60, 40, 48, [
-  (L, T, p) => { const r = p.r || 0; gear(L, T([14, -11]), 9, 14, r * 3, ST, { open: 1, hub: 2 }); },
-  (L, T, p) => { plate(L, [T([-14, -14]), T([8, -14]), T([10, -6]), T([-14, -6])], IR, 0); const s = T([-12, -14]); bar(L, s, add(s, [-2, -8]), 2, IR, 2); for (const x of [-9, 4]) gear(L, T([x, -4]), 3.6, 6, (p.r || 0) * 2, BK.slice(1)); glow(L, T([4, -11]), 1.2, EM); },
+  (L, T, p) => { const r = p.r || 0; gear(L, T([14, -11 + (p.sq || 0) - (p.nose || 0)]), 9, 14, r * 3, ST, { open: 1, hub: 2 }); },
+  (L, T0, p) => { const T = (q) => T0([q[0], q[1] + (q[1] < -5 ? (p.sq || 0) - (p.nose || 0) * Math.max(0, q[0] + 14) / 24 : 0)]); plate(L, [T([-14, -14]), T([8, -14]), T([10, -6]), T([-14, -6])], IR, 0); const s = T([-12, -14]); bar(L, s, add(s, [-2, -8]), 2, IR, 2); for (const x of [-9, 4]) gear(L, T([x, -4]), 3.6, 6, (p.r || 0) * 2, BK.slice(1)); glow(L, T([4, -11]), 1.2, EM); },
 ]), anims: () => ({
   idle: { loop: true, frames: [0, 1, 2].map((i) => f(4, { r: i * 20 })) },
   walk: { loop: true, frames: [0, 1, 2, 3].map((i) => f(2, { r: i * 30 })) },
@@ -286,8 +288,8 @@ KINDS.clockowl = { draw: machine(90, 80, 45, 50, [
 // along the floor
 const arcs = (L, a, b, s, Rm) => { let q = a; const n = 6; for (let i = 1; i <= n; i++) { const t = i / n, nx = lerp(a[0], b[0], t) + (i < n ? (hash(i, s) - 0.5) * 8 : 0), ny = lerp(a[1], b[1], t); L.line(R(q[0]), R(q[1]), R(nx), R(ny), Rm[4]); L.line(R(q[0]) + 1, R(q[1]), R(nx) + 1, R(ny), Rm[3]); q = [nx, ny]; } };
 KINDS.coil = { draw: machine(100, 110, 50, 94, [
-  (L, T, p) => { const st = p.step || 0; for (const s of [-1, 0, 1]) { const a = T([s * 4, -18]), e = T([s * 10 + (s === st ? 3 : 0), -(s === st ? 3 : 0)]); bar(L, a, e, s ? 2 : 1.6, IR, s > 0 ? 3 : 2); } },
-  (L, T, p) => { plate(L, [T([-7, -18]), T([7, -18]), T([5, -24]), T([-5, -24])], IR, 0); for (let i = 0; i < 9; i++) { const y = -26 - i * 3; plate(L, [T([-5, y]), T([5, y]), T([5, y - 2]), T([-5, y - 2])], CU, 0.05); } orb(L, T([0, -56]), 6, 6, CU, 0.1);
+  (L, T0, p) => { const T = dipT(T0, p), st = p.step || 0; for (const s of [-1, 0, 1]) { const a = T([s * 4, -18]), e = T([s * 10 + (s === st ? 3 : 0), -(s === st ? 3 : 0)]); bar(L, a, e, s ? 2 : 1.6, IR, s > 0 ? 3 : 2); } },
+  (L, T0, p) => { const T = (q) => T0([q[0], q[1] + (p.dip || 0)]); plate(L, [T([-7, -18]), T([7, -18]), T([5, -24]), T([-5, -24])], IR, 0); for (let i = 0; i < 9; i++) { const y = -26 - i * 3; plate(L, [T([-5, y]), T([5, y]), T([5, y - 2]), T([-5, y - 2])], CU, 0.05); } orb(L, T([0, -56]), 6, 6, CU, 0.1);
     const c = p.charge || 0; if (c > 0) for (let i = 0; i < c; i++) arcs(L, T([-5 + i * 3, -26 - i * 8]), T([0, -56]), i + (p.s || 0) * 7, SR);
     if (p.zap) arcs(L, T([4, -56]), T([28, 0]), (p.s || 0) + 3, SR); glow(L, T([0, -56]), 2.2, SR); },
 ]), anims: () => ({
@@ -297,6 +299,26 @@ KINDS.coil = { draw: machine(100, 110, 50, 94, [
   hurt: { loop: false, frames: [f(3, { charge: 1, s: 9 }), f(8, {})] },
   death: { loop: false, frames: [f(4, { zap: 1, s: 7 }, { ev: 'burst', pt: [0, -50] }), f(6, { charge: 3, s: 8 }), f(30, { step: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { step: 1 }, { o: { dissolve: d } }))] },
 }) };
+
+// ------------------------------------------------------------------------------------------------ the air
+// Every walker of the works jumps and lands. The golems and the tin soldier on their rigs (tools/art/foes/_garrison.mjs
+// airOf: a golem barely leaves the floor and lands like a dropped anvil); the machines on their own parts: the spider
+// bunches its legs and flings them wide, the stove sinks on its legs and its door bangs open as it lands, the bell
+// squats on its tripod, the mortar's crab legs fold and kick, the stilt-walker lets its body down and its pendulum
+// swings over, the cart's springs give and its saw lifts, the coil sinks on its tripod. The turret and the owl have none.
+const GAIR = { tuck: 0.4, sq: 0.75, an: [[-20, 10], [30, -6], [40, -4], [10, 8], [3, 2]], af: [[-24, 10], [36, -6], [46, -4], [10, 8], [3, 2]] };
+for (const id of ['claygolem', 'brassgolem', 'irongolem', 'anvilhead']) KINDS[id] = withAir(KINDS[id], GAIR);
+KINDS.clocksoldier = withAir(KINDS.clocksoldier, { tuck: 0.7, sq: 0.8, each: (i) => ({ key: [1, 3, 5, 6, 7][i] }) });
+const MAIR = {
+  gearspider: [[{ h: 6, spread: 3, g: 0 }, { h: 14, spread: -4, g: 40, run: 1 }, { h: 12, spread: 4, g: 60, run: 1 }], [{ h: 6, spread: 4, g: 80 }, { h: 10 }]],
+  furnace: [[{ bob: -3, arm: 10 }, { bob: 2, arm: 130, smoke: 1 }, { bob: 1, arm: 80, step: 1 }], [{ bob: -4, door: 1, arm: 20 }, { bob: -1, arm: 40, smoke: 1 }]],
+  bellauto: [[{ h: 7, splay: 3 }, { h: 22, splay: -2, sw: -1 }, { h: 18, splay: 1, sw: 1, clap: 1 }], [{ h: 7, splay: 3, clap: 1.4 }, { h: 11, splay: 1, clap: -0.6 }]],
+  bombard: [[{ h: 5, tilt: 30, step: 0 }, { h: 13, tilt: 20, step: 1 }, { h: 12, tilt: 36, step: -1 }], [{ h: 4, tilt: 44 }, { h: 9, tilt: 36 }]],
+  pendulum: [[{ dip: 10, sw: -20, t: 1 }, { dip: -2, sw: 30, t: 2, step: 1 }, { dip: 0, sw: -24, t: 3, step: -1 }], [{ dip: 12, sw: 40, t: 4 }, { dip: 3, sw: -14, t: 5 }]],
+  sawcart: [[{ sq: 2, r: 0 }, { sq: -2, nose: 4, r: 30 }, { sq: -1, nose: -2, r: 60 }], [{ sq: 3, r: 90 }, { sq: 1, r: 100 }]],
+  coil: [[{ dip: 5, charge: 1, s: 1 }, { dip: -3, charge: 1, s: 3 }, { dip: -1, step: 1, s: 4 }], [{ dip: 6, charge: 2, s: 5 }, { dip: 2, s: 6 }]],
+};
+for (const [id, [j, l]] of Object.entries(MAIR)) { const an = KINDS[id].anims; KINDS[id] = { ...KINDS[id], anims: () => ({ ...an(), jump: { loop: false, frames: j.map((p, i) => f([6, 8, 8][i], p)) }, land: { loop: false, frames: l.map((p, i) => f([4, 6][i], p)) } }) }; }
 
 // ------------------------------------------------------------------------------------------------ the missiles
 const fist = angles(2, (L, c, u) => { const b = add(c, u, -6); for (let i = 0; i < 3; i++) L.rect(R(b[0] - u[0] * (4 + i * 3)) - 1, R(b[1]) - 1 + (i & 1), 3, 2, FL[5 - i]); L.ellipse(c[0], c[1], 6, 5, (x, y, a, b2) => tone(IR, 0.55 + a * 0.2 * u[0] - b2 * 0.4)); for (let i = -1; i <= 1; i++) L.rect(R(c[0] + u[0] * 4), R(c[1]) + i * 2 - 1, 2, 1, IR[1]); }, 36);
@@ -309,7 +331,7 @@ const wave = frames(4, (L, c, i) => { for (let j = 0; j < 2; j++) { const r = 8 
 const spark = frames(4, (L, c, i) => { for (let j = 0; j < 3; j++) { const x = c[0] - 6 + j * 5, h = [8, 12, 6, 10][(i + j) % 4]; arcs(L, [x, c[1]], [x + 2, c[1] - h], i * 3 + j, SR); } }, 32, { oy: 30 });
 
 export function bake() {
-  return bakeFamily('cn', KINDS, new Atlas(1024), { shots: { fist, coal, ball: ball2, bullet, bolt, steam, wave, spark } });
+  return keepTones(bakeFamily('cn', KINDS, new Atlas(1024), { shots: { fist, coal, ball: ball2, bullet, bolt, steam, wave, spark } }));
 }
 if (process.argv[1] && process.argv[1].endsWith('constructs.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_garrison/', only = process.argv[2];

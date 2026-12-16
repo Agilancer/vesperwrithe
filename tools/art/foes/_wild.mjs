@@ -157,6 +157,8 @@ export function bakeKinds(KINDS, prefix, atlas = new Atlas(1024)) {
 // one pose of a kind on its own frame, outlined
 export function paint(k, p, o = {}) {
   const [w, h, ox, oy] = k.size, F = new Frame(w, h, ox, oy);
+  // hoist: a jump's rising frame lifts the whole body a few pixels off the line of its feet (the anchor stays there)
+  if (p.hoist) { const up = Math.round(p.hoist); F.P = (q) => [q[0] + F.ox, q[1] + F.oy - up]; }
   k.draw(F, p, k, o);
   if (o.clip !== false && k.clip !== false) for (let y = F.oy + (k.clipAt || 0); y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
   F.finish(k.finish || {});

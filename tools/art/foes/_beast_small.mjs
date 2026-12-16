@@ -49,7 +49,9 @@ const ratUp = { hip: [-4, -5], sp: 52, arch: 1.6, nk: 40, hd: 10, fn: [3, -7.5, 
 {
   const B = rat.base, K = rat;
   const scurry = (t) => ({ hip: [-4, -5.4 - 0.5 * Math.abs(Math.sin(t * TAU))], arch: 1.2 + 0.8 * Math.sin(t * TAU), sp: 1.5 * Math.sin(t * TAU), nk: 0, hd: -6, sw: t * TAU, tl: 10, ear: 1 });
+  const SJ = stock(K, { z: 0.35 });
   rat.anims = {
+    jump: SJ.jump, land: SJ.land,
     idle: { loop: true, frames: [[8, {}], [4, { nk: 12, hd: 10 }], [5, { ...ratUp, sp: 30, nk: 30, hd: 16, fn: [4, -4, 0.6], ff: [3, -3, 0.6] }], [6, { ...ratUp }], [5, { ...ratUp, nk: 46, hd: 22, jaw: 0.5 }], [6, { ...ratUp, hd: 0 }], [6, { sw: 2, tl: 8 }]] },
     walk: gaitCycle(K, { n: 4, dur: 3, stride: 9, duty: 0.5, ph: [0, 0.5, 0.5, 0], lift: [2, 2], foldF: 0.6, foldH: 0.5, push: 0.6, pushF: 0.3, body: scurry }),
     // it sits back on its haunches, forepaws up and teeth bared (held), then darts in teeth first
@@ -93,6 +95,9 @@ function drawRatKing(F, p) {
 }
 export const ratking = { size: [110, 84, 55, 68], clip: true, base: { heave: 0, roll: 0, open: 0, crown: 1 }, draw: (F, p) => drawRatKing(F, p) };
 ratking.anims = {
+  // the knot hops as one: it squats, every rim rat flung out as it rises, and comes down in a heap that bulges out
+  jump: { loop: false, frames: [[6, { heave: -0.8, roll: 0.1, open: 0.4 }], [6, { heave: 2.4, roll: 0.25, open: 1, go: 1 }], [6, { heave: 1.4, roll: 0.35, open: 1, lunge: 0.5 }]] },
+  land: { loop: false, frames: [[4, { heave: -1, roll: 0.45, open: 1, lunge: 0.3 }], [6, { heave: 0.2, roll: 0.55, open: 0.4 }]] },
   idle: { loop: true, frames: cycle(6, 6, (t) => ({ roll: t, heave: 0.3 + Math.sin(t * TAU) * 0.3, open: t > 0.6 ? 0.6 : 0 })) },
   // the rim rats run, each on its own beat, and drag the rest
   walk: { loop: true, frames: cycle(8, 3, (t) => ({ roll: t, go: 1, heave: Math.abs(Math.sin(t * TAU)) * 0.5 })), speed: 0.45 },
@@ -144,6 +149,7 @@ quillhog.draw = (F, p) => quadruped(F, p, quillhog);
   const K = quillhog, S = stock(K, { z: 0.36 });
   const plant = { hip: [-7, -8], sp: -4, arch: 1.6, nk: -16, hd: -14, ear: 1, fn: [8, 0, 0], ff: [6, 0, 0], bn: [-10, 0, 0], bf: [-8, 0, 0] };
   quillhog.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[12, {}], [8, { br: 0.6, fluff: 0.1 }], [6, { nk: -14, hd: -20, jaw: 0.5 }], [6, { nk: -12, hd: -16 }], [10, { fluff: 0.2, br: 0.6 }]] },
     walk: S.walk({ dur: 4, stride: 10, lift: [2, 1.6], nk: -8, hd: -12, bob: 0.5, rock: 2, pose: (t) => ({ fluff: 0.1, shake: Math.sin(t * TAU * 2) * 0.4 }) }),
     // it plants itself, the quills rattle up rank by rank (held, shuddering), and they fly
@@ -186,6 +192,7 @@ mole.draw = (F, p) => { if (p.mound !== undefined) return mound(F, p); quadruped
   // it comes up out of the ground on end, the shovels flung high
   const burst = (y, r) => ({ hip: [-2, y], sp: 82, arch: 0.6, nk: 60, hd: 20, jaw: 1, fn: [8, y - 26 - r, 0.2], ff: [2, y - 28 - r, 0.3], bn: [-4, y + 8, 0], bf: [-1, y + 8, 0], soil: 1, soilX: -8, heap: 0.4 });
   mole.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[8, {}], [6, { nk: 6, hd: 8, br: 0.6 }], [5, { nk: 12, hd: 18, jaw: 0.5 }], [5, { nk: 14, hd: 22 }], [5, { nk: 10, hd: 12, br: 0.6 }], [10, { nk: -8, hd: -12 }]] },
     walk: S.walk({ dur: 5, stride: 10, lift: [3, 1.6], nk: -4, hd: -6, bob: 0.4, rock: 2.4 }),
     // down into the earth: the shovels throw the soil back between its legs and it sinks out of sight
@@ -246,6 +253,7 @@ ape.draw = (F, p) => quadruped(F, p, ape);
   // the knuckle-walk: an arm and the opposite leg go together; the arms plant like crutches and the hips swing through
   const kw = (t) => ({ hip: [-14 + 1.5 * Math.sin(TAU * t * 2), -22 - 2 * Math.abs(Math.sin(TAU * t))], sp: 40 + 4 * Math.cos(TAU * t * 2), nk: 8 + 3 * Math.cos(TAU * t * 2), hd: -8, sw: t * TAU, scn: 3 * Math.max(0, Math.cos(TAU * (t - 0.3))), scf: 3 * Math.max(0, Math.cos(TAU * (t - 0.8))) });
   ape.anims = {
+    jump: S.jump, land: S.land,
     // it rocks on its knuckles; now and then it rises and beats its chest twice
     idle: { loop: true, frames: [[12, {}], [9, { br: 1, nk: 12, sw: 1 }], [7, { hip: [-12, -22], sp: 58, nk: 34, hd: 0, fn: [18, -26, 0.8], jaw: 0.5 }], [4, { hip: [-12, -22], sp: 60, nk: 36, hd: 2, fn: [10, -38, 0.9], ff: [16, -24, 0.8], jaw: 1 }], [4, { hip: [-12, -22], sp: 60, nk: 36, hd: 2, fn: [17, -26, 0.8], ff: [8, -36, 0.9], jaw: 1 }], [9, { br: 0.5, sp: 44, nk: 14, sw: 2 }]] },
     walk: gaitCycle(K, { n: 8, dur: 5, stride: 15, duty: 5 / 8, ph: [0, 0.5, 0.5, 0], lift: [8, 3], foldF: 0.3, body: kw }),

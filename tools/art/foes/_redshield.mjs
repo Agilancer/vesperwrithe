@@ -8,6 +8,7 @@
 // he guards with it grounded before him and his shoulder in it. Struck down, his shield arm goes and the shield slams
 // flat on its face before him; he stumbles after it and pitches down across it, the sallet's tail up. Timing, boxes and
 // events are the old clips' to the tick (src/foes/soldiery.js reads them; soldiery.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, ENV, f, ribbon, add, sub, len, perp, unit, dir, clamp, lerp, local, bar, blend, shear, dot2, VOID, GD } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
@@ -262,8 +263,23 @@ function anims() {
     f(5, d0), f(6, d1), f(7, d2), f(5, d3), f(3, d4), f(18, rest),
     ...[0.3, 0.55, 0.8].map((d) => f(5, rest, { o: { dissolve: d } })),
   ] };
-  return { idle, walk, attack, hurt, death, block };
+  // the guard-break: he turns side-on and drops his far shoulder in behind the shield, tucked to it, the sword drawn
+  // back out of the way, the back foot set far behind him and the helm down (held: the crimson tell); then the back
+  // leg drives straight and he hurls his whole weight through the shoulder into you, the shield square and low before
+  // him, carried on a step; he comes up off it, the front foot lifting, and settles behind it again
+  const g0 = P({ hip: [-2, 33], lean: 8, curl: 2, tw: -0.4, anT: [6, 45], w: 104, afT: [8, 34], fn: [6, 0, 0], ff: [-8, 0, 0], ht: 2 });
+  const g1 = P({ hip: [-6, 27], lean: 26, curl: 6, tw: -1.3, anT: [-9, 30], anB: 1, w: 300, wBack: 1, afT: [6, 30], sv: 'fwd', fn: [6, 0, 0], ff: [-15, 0, 18], ht: 7 });
+  const g2 = P({ hip: [7, 26], lean: 36, curl: 6, tw: -1.5, anT: [-5, 30], anB: 1, w: 300, wBack: 1, afT: [21, 29], sv: 'fwd', sd: [3, 0], fn: [18, 0, 0], ff: [-9, 1.5, 30], ht: 9 });
+  const g3 = P({ hip: [9, 26], lean: 38, curl: 6, tw: -1.5, anT: [-3, 30], anB: 1, w: 300, wBack: 1, afT: [23, 29], sv: 'fwd', sd: [3, 0], fn: [19, 0, 0], ff: [-6, 2, 30], ht: 9 });
+  const g4 = P({ hip: [4, 31], lean: 16, curl: 3, tw: -0.4, anT: [6, 43], w: 112, afT: [15, 33], fn: [14, 3, -8], ff: [-6, 0, 0], ht: 2 });
+  const gbreak = { loop: false, frames: [
+    f(5, g0), f(14, g1, { ev: { tell: 1 } }),
+    f(3, { ...g2, dust: [[[-14, 0], 5, 2]] }, { hit: [8, -44, 28, 42] }),
+    f(8, g3, { hit: [10, -44, 28, 42] }),
+    f(8, g4), f(6, { ...mix(g4, GUARD, 0.6), w: 98, fn: [6, 0, 0], ff: [-7, 0, 0] }),
+  ] };
+  return { idle, walk, attack, hurt, death, block, gbreak };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.75 }));   // jump and land: tools/art/foes/_plated.mjs
 export const redshield = kind;
 export const rig = R;

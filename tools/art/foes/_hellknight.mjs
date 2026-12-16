@@ -9,6 +9,7 @@
 // Bones are the hero's grown by a twelfth. Clips are the old ones' to the tick, in the elements' own form (`meta`
 // beside the frames; src/foes/demons.js reads them).
 import { plateRig, f, add, sub, len, perp, unit, lerp, clamp, local, blend, litSide, bayer, dot2, L2, LE } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { FOES_ELEMENTS, ARMS, PHOBOS } from '../palette.mjs';
 
 const HL = [...PHOBOS.black, PHOBOS.plate[4]], HF = FOES_ELEMENTS.hellfire, HN = ARMS.horn, ASH = PHOBOS.ash, K = 1.08, WIDE = 1.34;
@@ -303,7 +304,7 @@ function anims() {
     f(36, { ...heapP, smokes: [{ at: [-2, -10], t: 0.8, seed: 1, r: 1.8 }, { at: [6, -7], t: 0.45, seed: 2, h1: 14 }] }),
     ...[0.3, 0.55, 0.8].map((d) => f(5, { ...heapP, smokes: [{ at: [-2, -10], t: 1, seed: 1, r: 1.8 }] }, { o: { dissolve: d } })),
   ] };
-  return withHeat({ idle, move, attack, hurt, death });
+  return withHeat({ idle, move, attack, hurt, death, ...plateLeap(GUARD, P, f, { k: 0.5 }) });
 }
 export const kind = () => ({ ...R.kindOf(anims), extra: (atlas, meta) => { meta.kinds.hellknight._polish = polish; } });
 export const rig = R;

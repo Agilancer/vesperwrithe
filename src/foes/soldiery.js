@@ -162,11 +162,11 @@ function force(e, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state
 function tell(e, F, k, n, tip) { F.telegraph(e, k, n, { tip }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
 // Spearman: a quick poke, then a held breath and the long lunge; a hop and a thrust at a man in the air; too close, he
 // gives ground and the point comes at once
-const SPEAR = [34, -44, 33, 9];
+const SPEAR = [34, -44, 33, 9], SPEAR_UP = [25, -89, 21, 21];   // the point at his breast; up at a man in the air
 B.redspear = { poise: 0.15,
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), dy = F.dy(e), r = reach(e, F, 'attack');
-    if (!F.p.onGround && dy < -20 && dy > -90 && adx < r + 10 && e.t >= (e.aaT || 0)) { F.face(e); if (play(e, F, 'attack', 'aa')) { e.at = 5; e.hopd = 0; e.dl = 0; e.aaT = e.t + 80; e.cd = Math.max(e.cd, 40); } return; }
+    if (!F.p.onGround && dy < -20 && dy > -90 && adx < r + 10 && e.t >= (e.aaT || 0)) { F.face(e); if (play(e, F, 'hopthrust', 'aa')) { e.hopd = 0; e.dl = 0; e.aaT = e.t + 80; e.cd = Math.max(e.cd, 40); } return; }
     if (adx < 24 && level(e, F, 40) && e.t >= (e.brT || 0)) { e.brT = e.t + 70; if (F.hopBack(e, 0.85)) { e.mv.after = (q) => { q.cd = Math.min(q.cd, 4); }; return; } }
     if (close(e, F, r - 6)) return; F.face(e);
     if (e.cd <= 0 && level(e, F, 36) && adx < r + 4 && play(e, F, 'attack', 'poke')) { e.at = 9; e.cd = F.irnd(55, 85); }
@@ -178,12 +178,13 @@ B.redspear = { poise: 0.15,
     if (i >= 3 && i <= 4) { if (e.sp <= 0) { e.sp = 3.4; F.trail(e, 12); F.sfx('dash'); } stepBy(e, F, e.face * e.sp); e.sp *= 0.88; }
     if (F.done(e)) rest(e, F, Math.max(e.cd, F.irnd(40, 65)));
   },
-  // the hop thrust: the point held back (its tell on the ground), then up off his feet into the thrust
+  // the hop thrust (its own clip): sunk low with the point cocked up at him (its tell on the ground), then up off his
+  // feet and the spear driven up through his fists; he comes down point level, holding the last frame till he lands
   aa(e, F) {
     const i = F.frame(e);
-    if (i === 1 && !e.dl) { e.dl = 1; tell(e, F, 'glint', 8, SPEAR); }
+    if (i === 1 && !e.dl) { e.dl = 1; tell(e, F, 'glint', 10, SPEAR_UP); }
     if (i === 2 && e.ground && !e.hopd) { e.hopd = 1; F.jump(e, 4.8, e.face * 0.7); F.sfx('jump'); }
-    if (F.done(e) && e.ground) { e.hopd = 0; rest(e, F); } else if (F.done(e)) e.at--;
+    if (F.done(e) && e.ground) { e.hopd = 0; play(e, F, 'land', 'aaland'); F.spawnFx('dust', e.x, e.y); } else if (F.done(e)) e.at--;
   },
 };
 B.redhalberd = { poise: 0.2, heavy: true, free: line([70, 100]) };
@@ -206,13 +207,13 @@ B.redshield = { poise: 0.3,
     play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false;
   },
   block(e, F) { if (e.at > 14) { if (e.counter && Math.abs(F.dx(e)) < 48) bulwark(e, F); else rest(e, F); } },
-  gbreak(e, F) { if (F.frame(e) === 1 && !e.tgk) { e.tgk = 1; tell(e, F, 'heavy', 22, [4, -46, 26, 44]); } shove(e, F, 2.6); if (F.done(e)) { force(e, 'attack', 'drive'); e.sp = 0; } },
+  gbreak(e, F) { if (F.frame(e) === 1 && !e.tgk) { e.tgk = 1; tell(e, F, 'heavy', 22, [8, -44, 28, 42]); } shove(e, F, 2.6); if (F.done(e)) { force(e, 'attack', 'drive'); e.sp = 0; } },
   drive(e, F) { shove(e, F, 3); if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
   recover(e, F) { if (sgn(F.dx(e)) !== e.face) { if (++e.behind >= 26) { e.face = -e.face; e.behind = 0; } } else e.behind = 0; if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); },
 };
 // the shield driven in with his whole weight: a slide on the shove's live frames
 function shove(e, F, v) { const i = F.frame(e); if (i >= 2 && i <= 3) { if (!e.sp) { e.sp = v; F.trail(e, 10); } stepBy(e, F, e.face * e.sp); e.sp *= 0.85; } }
-function bulwark(e, F) { F.face(e); if (!play(e, F, 'attack', 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.tgk = 0; e.sp = 0; e.cd = F.irnd(70, 100); }
+function bulwark(e, F) { F.face(e); if (!play(e, F, 'gbreak', 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.tgk = 0; e.sp = 0; e.cd = F.irnd(70, 100); }
 B.redsword = { poise: 0.15, free: line([45, 75]) };
 // Sergeant: two fingers to his lips: the whistle brings two more of the line.
 B.sergeant = { poise: 0.25, heavy: true,
