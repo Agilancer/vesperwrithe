@@ -78,3 +78,24 @@ export function glow(e, F, x, y, on = true, big = false) {
   let l = e.glow; if (!l) { l = e.glow = { x, y, a: 0.45, big, ent: { get broken() { return e.dead || e.dying || !e.glowOn; } } }; F.G.lights.push(l); }
   l.x = x; l.y = y; e.glowOn = on; return l;
 }
+// a ground foe waiting on its cooldown in a band [lo, hi] off him: it closes or gives ground, and in the band it paces
+// short measures to and fro rather than stand. A way shut behind it (a wall, a drop) is remembered a while and it stands
+// its ground facing him, instead of treading on the spot. 'walk' it moved, 'rest' it stands a breath, 'pinned' nowhere
+// to give ground, 'blocked' the way on is shut. State 'pace' while it walks, 'idle' while it stands
+export function pace(e, F, lo, hi, o = {}) {
+  const ad = Math.abs(F.dx(e)); F.face(e); if (e.pin > 0) e.pin--; if (e.pinF > 0) e.pinF--;
+  let want = ad > hi ? 1 : ad < lo ? -1 : 0;
+  if (!want) {   // in the band: a measure in, a measure out, now and then a breath
+    if (!(e.pcT > 0)) { e.pcT = F.irnd(o.tLo || 26, o.tHi || 46); e.pcD = Math.random() < (o.rest ?? 0.15) ? 0 : e.pcD > 0 ? -1 : 1; }
+    e.pcT--; if ((ad > hi - 10 && e.pcD < 0) || (ad < lo + 10 && e.pcD > 0)) e.pcD = -e.pcD;   // a measure that would leave the band turns about
+    want = e.pcD;
+  }
+  if (want < 0 && e.pin > 0) { e.state = 'idle'; play(e, F, 'idle'); return 'pinned'; }
+  if (want > 0 && e.pinF > 0) { e.state = 'idle'; play(e, F, 'idle'); return 'blocked'; }
+  if (!want) { e.state = 'idle'; play(e, F, 'idle'); return 'rest'; }
+  e.state = 'pace'; walkOn(e, F);
+  if (want > 0 ? stride(e, F) : backstep(e, F)) return 'walk';
+  e.pcT = 0; e.state = 'idle'; play(e, F, 'idle'); if (want < 0) { e.pin = F.irnd(50, 80); return 'pinned'; } e.pinF = F.irnd(30, 50); return 'blocked';
+}
+// into the walk with the first step taken at once (root motion otherwise waits out the first frame standing)
+export function walkOn(e, F, name = 'walk') { if (e.anim === name) return; play(e, F, name); const a = F.an(e); if (a && a.adv) e.fi = a.frames.length - 1; }

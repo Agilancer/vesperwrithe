@@ -11,7 +11,7 @@
 const sgn = (v) => (v < 0 ? -1 : 1);
 const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam; return x > c.x - m && x < c.x + G.ww + m && y > c.y - m && y < c.y + G.wh + m; };
 const names = (pre, n) => Array.from({ length: n }, (_, i) => `${pre}_${i}`);
-function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return false; e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; return true; }
 const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
 // a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
 function stepBy(e, F, dx) { return F.step(e, dx); }   // the footing every family shares (src/foes.js)
@@ -52,8 +52,9 @@ function aware(e, F) {
 // walk toward him until `want` px off; true while walking
 function close(e, F, want) {
   const adx = Math.abs(F.dx(e));
-  if (e.bump && e.state === 'walk') { play(e, F, 'idle'); e.wait = 40; }
-  if (e.wait > 0) { e.wait--; return false; }
+  e.want = want;   // the choreography layer (src/foes.js): a ledge is hopped, a gap jumped, a drop taken; stopped, it works its footsies
+  if (e.bump && e.state === 'walk') { if (F.navStep(e, e.face * 2) === 0) { e.bump = 0; return true; } play(e, F, 'idle'); e.wait = 12; }
+  if (e.wait > 0) { e.wait--; F.weave(e, want - 18, want + 8); return false; }
   if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') play(e, F, 'walk'); return true; }
   if (e.state === 'walk') play(e, F, 'idle'); return false;
 }
@@ -64,7 +65,7 @@ function keep(e, F, lo, hi) {
   if (adx > hi) return close(e, F, hi - 10);
   if (e.state === 'walk') play(e, F, 'idle'); F.face(e); return false;
 }
-function flee(e, F, t, st = 'flee', anim = 'walk') { e.face = -sgn(F.dx(e)); play(e, F, anim, st); e.fleeT = t; }
+function flee(e, F, t, st = 'flee', anim = 'walk') { if (F.disengage(e, false)) return; e.face = -sgn(F.dx(e)); play(e, F, anim, st); e.fleeT = t; }
 function fleeing(e, F) { if (e.bump || --e.fleeT <= 0) { if (e.bump) e.cornered = 60; F.face(e); rest(e, F, Math.min(e.cd, 12)); } }
 const level = (e, F, up = 40, down = 24) => { const dy = F.dy(e); return dy > -up && dy < down; };
 // a missile's velocity at his chest from (x, y)
@@ -94,7 +95,7 @@ function drill(B, o = {}) {
       run(e, F, b);
       const s = e.state;
       if (s === 'walk' || s === 'flee' || s === 'back') { const r = pace(e, F, s === 'back' ? 0.8 : 1); if (r) e.bump = r; }
-      if (IDLE[s]) { if (F.p.dead) { if (s === 'walk') rest(e, F); return; } b.free(e, F); }
+      if (IDLE[s]) { if (F.p.dead) { if (s === 'walk') rest(e, F); return; } b.free(e, F); if (IDLE[e.state] && e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8); }
       else if (b[s]) b[s](e, F);
       else if (s === 'flee' || s === 'back') fleeing(e, F);
       else if (F.done(e)) rest(e, F);
@@ -154,10 +155,64 @@ function callUp(e, F, kinds) {
   for (const sd of [side, -side]) { const x = sd > 0 ? G.cam.x + G.ww + 20 : G.cam.x - 20, f = floorBelow(F, x, e.y - 30, 90); if (f === null || x < 20 || x > G.rw - 20 || F.wallAt(x, f, 8, 40)) continue;
     const m = F.spawn(kinds[F.irnd(0, kinds.length - 1)], x, f, { lv: e.lv }); if (m) { m.aw = true; e.called.push(m); } return; }
 }
-B.redspear = { poise: 0.15, free: line([50, 80]) };
+// ---- the spear and the tower shield (this module's own kits)
+// an animation begun without the drill's gate (the token is already held)
+function force(e, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+// a tell that stands in for the automatic one on this frame (src/foes.js holds a marked windup by itself: not twice)
+function tell(e, F, k, n, tip) { F.telegraph(e, k, n, { tip }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
+// Spearman: a quick poke, then a held breath and the long lunge; a hop and a thrust at a man in the air; too close, he
+// gives ground and the point comes at once
+const SPEAR = [34, -44, 33, 9];
+B.redspear = { poise: 0.15,
+  free(e, F) {
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), dy = F.dy(e), r = reach(e, F, 'attack');
+    if (!F.p.onGround && dy < -20 && dy > -90 && adx < r + 10 && e.t >= (e.aaT || 0)) { F.face(e); if (play(e, F, 'attack', 'aa')) { e.at = 5; e.hopd = 0; e.dl = 0; e.aaT = e.t + 80; e.cd = Math.max(e.cd, 40); } return; }
+    if (adx < 24 && level(e, F, 40) && e.t >= (e.brT || 0)) { e.brT = e.t + 70; if (F.hopBack(e, 0.85)) { e.mv.after = (q) => { q.cd = Math.min(q.cd, 4); }; return; } }
+    if (close(e, F, r - 6)) return; F.face(e);
+    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4 && play(e, F, 'attack', 'poke')) { e.at = 9; e.cd = F.irnd(55, 85); }
+  },
+  poke(e, F) { if (F.frame(e) < 5) return; F.face(e); if (level(e, F, 36) && Math.abs(F.dx(e)) < reach(e, F, 'attack') + 30) { force(e, 'attack', 'lunge'); e.sp = 0; } else rest(e, F); },
+  lunge(e, F) {
+    const i = F.frame(e);
+    if (i === 2 && !e.sp && !e.tg) { tell(e, F, 'glint', F.irnd(14, 24), SPEAR); e.sp = -1; }
+    if (i >= 3 && i <= 4) { if (e.sp <= 0) { e.sp = 3.4; F.trail(e, 12); F.sfx('dash'); } stepBy(e, F, e.face * e.sp); e.sp *= 0.88; }
+    if (F.done(e)) rest(e, F, Math.max(e.cd, F.irnd(40, 65)));
+  },
+  // the hop thrust: the point held back (its tell on the ground), then up off his feet into the thrust
+  aa(e, F) {
+    const i = F.frame(e);
+    if (i === 1 && !e.dl) { e.dl = 1; tell(e, F, 'glint', 8, SPEAR); }
+    if (i === 2 && e.ground && !e.hopd) { e.hopd = 1; F.jump(e, 4.8, e.face * 0.7); F.sfx('jump'); }
+    if (F.done(e) && e.ground) { e.hopd = 0; rest(e, F); } else if (F.done(e)) e.at--;
+  },
+};
 B.redhalberd = { poise: 0.2, heavy: true, free: line([70, 100]) };
 B.redbow = { poise: 0.1, free: shooter(80, 230, [90, 130]), rel: loose(BOLT, 5.2, 0) };
-B.redshield = { poise: 0.3, free: line([60, 90]), guard: shield(1), block: blockEnd };
+// Shield-bearer: he marches in behind the tower shield while he waits; two blows rung off it and he answers with a
+// guard-break shove after a long crimson tell, then drives in behind it again; after that he is slow to come round
+B.redshield = { poise: 0.3,
+  free(e, F) {
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
+    if (e.counter && e.cd <= 0 && adx < 48 && level(e, F, 40)) { bulwark(e, F); return; }
+    const march = e.cd > 0 && adx > 28 && adx < 170 && level(e, F, 50);
+    if (close(e, F, march ? 28 : r - 6)) { if (march) e.want = 0; return; } F.face(e);
+    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4) { play(e, F, 'attack'); e.cd = F.irnd(40, 65); }
+  },
+  guard(e, dmg, a, F) {
+    const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'block';
+    if (!front || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true;
+    if (e.state === 'gbreak' && F.frame(e) < 2) return false;   // the shield is up in the counter's tell too: get clear of it
+    if (!up) return true;
+    play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false;
+  },
+  block(e, F) { if (e.at > 14) { if (e.counter && Math.abs(F.dx(e)) < 48) bulwark(e, F); else rest(e, F); } },
+  gbreak(e, F) { if (F.frame(e) === 1 && !e.tgk) { e.tgk = 1; tell(e, F, 'heavy', 22, [4, -46, 26, 44]); } shove(e, F, 2.6); if (F.done(e)) { force(e, 'attack', 'drive'); e.sp = 0; } },
+  drive(e, F) { shove(e, F, 3); if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
+  recover(e, F) { if (sgn(F.dx(e)) !== e.face) { if (++e.behind >= 26) { e.face = -e.face; e.behind = 0; } } else e.behind = 0; if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); },
+};
+// the shield driven in with his whole weight: a slide on the shove's live frames
+function shove(e, F, v) { const i = F.frame(e); if (i >= 2 && i <= 3) { if (!e.sp) { e.sp = v; F.trail(e, 10); } stepBy(e, F, e.face * e.sp); e.sp *= 0.85; } }
+function bulwark(e, F) { F.face(e); if (!play(e, F, 'attack', 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.tgk = 0; e.sp = 0; e.cd = F.irnd(70, 100); }
 B.redsword = { poise: 0.15, free: line([45, 75]) };
 // Sergeant: two fingers to his lips: the whistle brings two more of the line.
 B.sergeant = { poise: 0.25, heavy: true,

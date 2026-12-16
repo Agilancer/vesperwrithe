@@ -3,7 +3,7 @@
 // lamplighter, a courtier bowling his own head, a chorister, a soul in chains, a ballroom shade, a winding sheet that
 // drops from the ceiling, a phantom scribe, and corpse-candles. A family module (contract: top of src/foes.js); art:
 // tools/art/foes/spectres.mjs -> foe_spectres. A blade passes half through them; holy light undoes them.
-import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, family, glow, drawBlink } from './_dead.js';
+import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, pace, walkOn, family, glow, drawBlink } from './_dead.js';
 
 const GHOST = ['#222c56', '#3a5482', '#628aaa', '#9fc4d0'], VIOL = ['#311e4c', '#573a78', '#896ea8', '#c2b0d6'], IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88'];
 const SPEC = { bloodless: true, bits: GHOST, weak: ['holy'], resist: ['slash', 'dark'] };
@@ -64,25 +64,46 @@ AI.wraith = {
   },
 };
 
-// walks in; draws its sword back over its shoulder and throws it end over end; the sword comes back to its hand
+// walks in; draws its sword back over its shoulder and throws it end over end; the sword comes back to its hand. While
+// the sword is out it does not stand and wait: it comes on at a slow march, empty-handed, and if he closes it drops its
+// shoulder (the crimson tell) and drives into him, then stands a moment open. As the sword turns for home a dotted line
+// runs from it to the hand, the way it will come back
 AI.hollowplate = (e, F) => {
   if (e.state === 'throw') {
     const q = loosed(e, F);
     if (q) { const s = missile(e, F, 'sword', { x: q[0], y: q[1], vx: e.face * 3.8, vy: 0, r: 7, ghost: true, life: 400, parry: false, pierce: true }); s.owner = e; s.dir = e.face; s.think = swordBack; e.sword = s; F.sfx('swing'); }
-    if (F.done(e)) { e.state = 'wait'; play(e, F, 'wait'); } return;
+    if (F.done(e)) { e.state = 'wait'; play(e, F, 'wait'); F.releaseToken(e); } return;
   }
-  if (e.state === 'wait') { const s = e.sword; if (!s || s.dead) { e.sword = null; e.state = 'catch'; play(e, F, 'catch'); F.sfx('ok'); } return; }
+  if (e.state === 'wait' || e.state === 'stalk') return void unarmed(e, F);
+  if (e.state === 'brace') { if (!F.lunge(e, 3.4, 14, { box: [0, -46, 18, 44], dmg: Math.ceil(F.st(e).atk * 0.9), dec: 0.88, tint: 'ghostR' })) { e.state = 'wait'; return; } F.sfx('dash'); e.mv.after = (q) => { q.state = 'open'; q.rt = 30; play(q, F, 'wait'); F.releaseToken(q); }; return; }
+  if (e.state === 'open') { if (--e.rt <= 0) { e.state = 'wait'; } return; }   // the recovery: his to punish
   if (e.state === 'catch') return void done(e, F, 60, 100);
+  if (e.sword && !e.sword.dead) { e.state = 'wait'; return; }   // a hop or a sweep set it down with its sword still out
   F.face(e); e.cd--;
-  if (e.cd <= 0 && Math.abs(F.dx(e)) < 170 && Math.abs(F.dy(e)) < 40 && F.seen(e, 4)) { e.state = 'throw'; play(e, F, 'throw'); return; }
-  keepAt(e, F, 60, 110);
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 170 && Math.abs(F.dy(e)) < 40 && F.seen(e, 4)) {
+    if (F.claimToken(e, 1, 200, 'ranged')) { e.state = 'throw'; play(e, F, 'throw'); return; }
+    e.cd = F.irnd(14, 26);
+  }
+  pace(e, F, 60, 110, { rest: 0.1 });
 };
-// out, slowing, and home again to the hand that threw it
+// the sword out: a slow march at him; close enough, a shoulder-check; when the sword is near home it stands to take it
+function unarmed(e, F) {
+  const s = e.sword; if (!s || s.dead) { e.sword = null; e.state = 'catch'; play(e, F, 'catch'); F.sfx('ok'); return; }
+  F.face(e); const ad = Math.abs(F.dx(e));
+  if (s.back && Math.abs(s.x - e.x) < 50) { e.state = 'wait'; play(e, F, 'wait'); return; }
+  if (ad < 46 && Math.abs(F.dy(e)) < 30 && !(e.chk > F.G.tick) && F.claimToken(e, 1, 90, 'melee')) {
+    e.chk = F.G.tick + 120; e.state = 'brace'; play(e, F, 'walk', true); F.telegraph(e, 'heavy', 28, { tip: [-2, -46, 8, 10] }); return;
+  }
+  if (ad > (e.state === 'stalk' ? 24 : 40) && !(e.stF > F.G.tick)) { e.state = 'stalk'; walkOn(e, F); if (stride(e, F)) return; e.stF = F.G.tick + 40; }
+  e.state = 'wait'; play(e, F, 'wait');
+}
+// out, slowing, and home again to the hand that threw it (a dotted line shows the way home as it turns)
 function swordBack(s, F) {
   const e = s.owner; if (!e || e.dead || e.dying) { s.dead = true; return; }
   if (s.t % 8 === 0) F.sfx('swing');
+  if (s.t === 22) F.rune(s.x, s.y, 30, { to: [e.x + e.face * 10, e.y - 44] });
   if (s.t < 40) { s.vx -= s.dir * 0.05; return; }
-  const hx = e.x + e.face * 10, hy = e.y - 44, d = Math.hypot(hx - s.x, hy - s.y) || 1, sp = Math.min(4.2, 1 + s.t * 0.04); s.vx = ((hx - s.x) / d) * sp; s.vy = ((hy - s.y) / d) * sp;
+  s.back = true; const hx = e.x + e.face * 10, hy = e.y - 44, d = Math.hypot(hx - s.x, hy - s.y) || 1, sp = Math.min(4.2, 1 + s.t * 0.04); s.vx = ((hx - s.x) / d) * sp; s.vy = ((hy - s.y) / d) * sp;
   if (d < 8) s.dead = true;
 }
 

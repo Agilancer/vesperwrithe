@@ -13,7 +13,7 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww, h = G.wh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
 
 // ------------------------------------------------------------------------------------------ the drill every kind shares
-function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return false; e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; return true; }
 const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
 // a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
 function stepBy(e, F, dx) { return F.step(e, dx); }   // the footing every family shares (src/foes.js)
@@ -56,13 +56,14 @@ function aware(e, F) {
 // walk toward him until `want` px off (with a little slack so he does not dither); true while walking
 function close(e, F, want) {
   const adx = Math.abs(F.dx(e));
-  if (e.bump && e.state === 'walk') { play(e, F, 'idle'); e.wait = 40; }
-  if (e.wait > 0) { e.wait--; return false; }
+  e.want = want;   // the choreography layer (src/foes.js): a ledge is hopped, a gap jumped, a drop taken; stopped, it works its footsies
+  if (e.bump && e.state === 'walk') { if (F.navStep(e, e.face * 2) === 0) { e.bump = 0; return true; } play(e, F, 'idle'); e.wait = 12; }
+  if (e.wait > 0) { e.wait--; F.weave(e, want - 18, want + 8); return false; }
   if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') play(e, F, 'walk'); return true; }
   if (e.state === 'walk') play(e, F, 'idle'); return false;
 }
 // turn away and walk a while (the crossbowman, the bannerman): back to idle at a wall, a drop or the end of it
-function flee(e, F, t) { e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = t; }
+function flee(e, F, t) { if (F.disengage(e, false)) return; e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = t; }
 function fleeing(e, F) { if (e.bump || --e.fleeT <= 0) { F.face(e); rest(e, F, Math.min(e.cd, 12)); } }
 const level = (e, F, up = 40, down = 24) => { const dy = F.dy(e); return dy > -up && dy < down; };
 // dust where something heavy meets the floor
@@ -70,6 +71,15 @@ function slam(F, x, y, n = 4) { const f = F.floorAt(x, y - 16, y + 24) ?? y; F.s
 // an angle-drawn missile: the frame painted at the angle it flies (kept when it sticks); s.set is its frame names
 function drawAngled(ctx, s, sx, sy, F) { if (!s.stuck) s.ai = angIx(s.vx, s.vy, s.set.length); F.drawFrame(ctx, s, s.set[s.ai], sx, sy, false, null); }
 // ==== end drill
+// ---- the kits' own helpers (this module only)
+// an animation begun without the drill's gate (the token is already held, or claimed by hand)
+function force(e, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+// a tell that stands in for the automatic one on this frame (src/foes.js holds a marked windup by itself: not twice)
+function tell(e, F, k, n, tip) { F.telegraph(e, k, n, { tip }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
+// a slow turn: in a recovery he answers a man behind him only after n ticks of it; true while he still has his back to him
+function slowTurn(e, F, n) { if (sgn(F.dx(e)) === e.face) { e.behind = 0; return false; } if (++e.behind < n) return true; e.face = -e.face; e.behind = 0; return false; }
+// the floor shock a heavy blow sends on from where it lands (it runs along the floor and stops where the floor does)
+function shock(e, F, x, y, k = 0.6, life = 56) { const f = F.floorAt(x, y - 20, y + 30); if (f !== null) F.shoot(e, { x, y: f, vx: e.face * 2.4, r: 7, frames: QUAKE, dur: 4, flip: e.face < 0, think: quakeRun, ghost: true, life, dmg: dmgOf(e, F, k) }); }
 
 // ------------------------------------------------------------------------------------------ missiles
 const AXE = names('kn', 'axe', 8), BOLT = names('kn', 'bolt', 16), JAV = names('kn', 'jav', 16), QUAKE = names('kn', 'quake', 6), TOLL = names('kn', 'toll', 5);
@@ -111,15 +121,33 @@ B.axeknight = {
   free(e, F) {
     if (!aware(e, F)) return; const dx = F.dx(e), adx = Math.abs(dx), dy = F.dy(e);
     if (e.axe && e.axe.dead) e.axe = null;
+    // in at arm's length: the axe in his hand comes back across at him, haft and pommel first
+    if (adx < 36 && level(e, F, 40) && e.t >= (e.swT || 0) && F.claimToken(e, 1, 90)) { F.face(e); force(e, 'throwLo', 'pommel'); e.at = 3; e.dl = 0; e.swT = e.t + 80; return; }
     if (adx > 230 || (e.axe && adx > 120)) { close(e, F, e.axe ? 110 : 200); return; }
     if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
-    if (e.cd > 0 || adx < 30) return;
+    if (e.cd > 0 || adx < 36) return;
+    // the scissors: one high, end over end, and the low one under it before it lands (jump the one, then the other)
+    if (!e.axe && dy > -30 && adx > 70 && adx < 170 && Math.random() < 0.45) { if (play(e, F, 'throwHi', 'scissors')) tell(e, F, 'heavy', 16, [6, -70, 10, 10]); return; }
     if (!e.axe && dy > -30 && adx < 170 && Math.random() < 0.6) play(e, F, 'throwLo'); else play(e, F, 'throwHi');
+  },
+  // the high throw let go, the low one follows at once
+  scissors(e, F) { if (F.frame(e) >= 6) { if (!e.axe) force(e, 'throwLo', 'scis2'); else rest(e, F); } },
+  // the back-swing: a short arc at his chest on the throw's own swing (nothing leaves the hand), then a step off to throw
+  pommel(e, F) {
+    const i = F.frame(e);
+    if (i === 1 && !e.dl) { e.dl = 1; tell(e, F, 'glint', 6, [4, -50, 30, 30]); }
+    if (i >= 3 && i <= 4 && !e.hd && F.strike(e, [2, -52, 36, 36], dmgOf(e, F))) e.hd = true;
+    if (F.done(e)) { rest(e, F, Math.min(e.cd, 24)); if (F.hopBack(e, 0.9)) e.mv.after = (q) => { q.cd = Math.min(q.cd, 16); }; }
   },
   ev(e, F, n, x, y) {
     const dx = F.dx(e), adx = Math.abs(dx);
-    if (n === 'throwHi') { const vy = -4.6, T = 56, vx = e.face * F.clamp(adx / T, 1.4, 3.8); F.shoot(e, { x, y, vx, vy, g: 0.165, r: 6, stick: 110, parry: true, face: e.face, draw: drawAxe, think: axeLob, life: 260 }); F.sfx('swingHeavy'); e.cd = F.irnd(50, 90); }
-    else if (n === 'throwLo') { e.axe = F.shoot(e, { x, y: Math.max(y, e.y - 22), vx: e.face * 4.6, vy: 0, r: 6, parry: true, face: e.face, draw: drawAxe, think: axeBoom, life: 220 }); F.sfx('swingHeavy'); e.cd = F.irnd(60, 100); }
+    if (e.state === 'pommel') { if (n === 'throwLo') F.sfx('swingHeavy'); return; }
+    if (n === 'throwHi') {   // a scissors lob hangs longer, so it comes down after the low one has gone under him
+      const g = 0.165, T = e.state === 'scissors' ? 64 : 56, vx = e.face * F.clamp(adx / T, 1.4, 3.8), vy = -0.5 * g * T;
+      F.shoot(e, { x, y, vx, vy, g, r: 6, stick: 110, parry: true, face: e.face, draw: drawAxe, think: axeLob, life: 260 }); F.sfx('swingHeavy'); e.cd = F.irnd(50, 90);
+      const lx = x + vx * T, f = F.floorAt(lx, e.y - 60, e.y + 80); if (f !== null) F.rune(lx, f, T, { w: 20 });
+    }
+    else if (n === 'throwLo') { e.axe = F.shoot(e, { x, y: Math.max(y, e.y - 22), vx: e.face * 4.6, vy: 0, r: 6, parry: true, face: e.face, draw: drawAxe, think: axeBoom, life: 220 }); F.sfx('swingHeavy'); e.cd = F.irnd(e.state === 'scis2' ? 80 : 60, e.state === 'scis2' ? 120 : 100); }
   },
 };
 // Bulwark Knight: a heater shield he keeps square to you. Blows from the front ring off it (only a heavy blow, a crushing
@@ -128,29 +156,57 @@ B.shieldknight = {
   poise: 0.22,
   guard(e, dmg, a, F) {
     const front = sgn(F.p.x - e.x) === e.face, up = e.state === 'idle' || e.state === 'walk' || e.state === 'block';
-    if (!front || !up || a.cls === 'heavy' || a.el || a.kind === 'crush') return true;
-    play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 3) { e.cd = 0; e.bashNext = true; } return false;
+    if (!front || a.cls === 'heavy' || a.el || a.kind === 'crush') return true;
+    if (e.state === 'gbreak' && F.frame(e) < 1) return false;   // the shield is up in the counter's tell too: get clear of it
+    if (!up) return true;
+    play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false;
   },
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
-    if (close(e, F, reach(e, F, 'cut') - 4)) return; F.face(e);
+    if (e.counter && e.cd <= 0 && adx < 48 && level(e, F, 50)) { counter(e, F, 'bash'); return; }
+    // on his cooldown he does not stand: he marches in behind the shield, square to you, until he is on you
+    const march = e.cd > 0 && adx > 30 && adx < 170 && level(e, F, 50);
+    if (close(e, F, march ? 30 : reach(e, F, 'cut') - 4)) { if (march) { e.want = 0; if (e.t % 16 === 0 && F.seen(e, 0)) F.sfx('step'); } return; } F.face(e);
     if (e.cd > 0 || !level(e, F, 50)) return;
     if (e.bashNext || adx < 26) { e.bashNext = false; e.blocks = 0; play(e, F, 'bash'); e.cd = F.irnd(40, 70); }
     else { play(e, F, 'cut'); e.cd = F.irnd(50, 80); }
   },
-  block(e, F) { if (F.done(e)) rest(e, F, Math.min(e.cd, 20)); },
+  block(e, F) { if (F.done(e)) { if (e.counter && Math.abs(F.dx(e)) < 48) counter(e, F, 'bash'); else rest(e, F, Math.min(e.cd, 20)); } },
+  // the guard-break: the shield driven into him after a long crimson tell, then the blade over the rim, then he is slow
+  // to come round (get behind him)
+  gbreak(e, F) { const i = F.frame(e); if (i >= 1 && i <= 2) { if (!e.sp) { e.sp = 3; F.trail(e, 10); } stepBy(e, F, e.face * e.sp); e.sp *= 0.85; } if (F.done(e)) force(e, 'cut', 'chop'); },
+  chop(e, F) { if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
+  recover,
 };
+// the shield's answer after two blows rung off it: a guard-break bash with a long tell
+function counter(e, F, anim) { F.face(e); if (!play(e, F, anim, 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.sp = 0; tell(e, F, 'heavy', 28, [8, -46, 16, 36]); e.cd = F.irnd(70, 100); }
+// after the counter: he stands open, and turns to a man behind him only slowly
+function recover(e, F) { slowTurn(e, F, 26); if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); }
 // Halberdier: a long thrust at the man in front, a high sweep for the man in the air. He keeps his distance.
 B.halberdier = {
   poise: 0.18,
   free(e, F) {
-    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), dy = F.dy(e), th = reach(e, F, 'thrust');
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), dy = F.dy(e), th = reach(e, F, 'thrust'), sw = reach(e, F, 'sweep');
+    // the man in the air: the high sweep, on its own short wait so a jump at him is always answered
+    if (!F.p.onGround && dy < -20 && dy > -120 && adx < sw + 16 && e.t >= (e.aaT || 0)) { F.face(e); if (play(e, F, 'sweep')) { e.aaT = e.t + 80; e.cd = Math.max(e.cd, 40); } return; }
+    // inside the pole's length: he gives ground, braced, and the point comes at once
+    if (adx < 24 && level(e, F, 40) && e.t >= (e.brT || 0)) { e.brT = e.t + 70; if (F.hopBack(e, 0.85)) { e.mv.after = (q) => { q.cd = Math.min(q.cd, 4); }; return; } F.face(e); if (play(e, F, 'sweep')) e.cd = F.irnd(50, 80); return; }
     if (close(e, F, th - 8)) return; F.face(e);
     if (e.cd > 0) return;
-    if (dy < -36 && adx < reach(e, F, 'sweep') + 10) { play(e, F, 'sweep'); e.cd = F.irnd(50, 80); }
-    else if (adx < th + 2 && dy > -36 && dy < 24) { play(e, F, adx < 30 ? 'sweep' : 'thrust'); e.cd = F.irnd(45, 75); }
+    if (dy < -36 && adx < sw + 10) { play(e, F, 'sweep'); e.cd = F.irnd(50, 80); }
+    else if (adx < th + 12 && dy > -36 && dy < 24) { if (adx < 30) play(e, F, 'sweep'); else if (play(e, F, 'thrust', 'poke')) e.at = 9; e.cd = F.irnd(55, 85); }
   },
+  // the thrust as two: a quick poke, drawn back, then a held breath and the long lunge
+  poke(e, F) { if (F.frame(e) < 4) return; F.face(e); if (level(e, F, 40) && Math.abs(F.dx(e)) < reach(e, F, 'thrust') + 30) { force(e, 'thrust', 'lunge'); e.sp = 0; } else rest(e, F); },
+  lunge(e, F) { lunging(e, F, 1, 2, 4, [-1, -44, 59, 15]); },
 };
+// a lunge on a thrust's frames: the tell on the windup frame `w` (a held breath of its own length), a slide on the live ones
+function lunging(e, F, w, h0, h1, tip) {
+  const i = F.frame(e);
+  if (i === w && !e.sp && !e.tg) { tell(e, F, 'glint', F.irnd(14, 24), tip); e.sp = -1; }
+  if (i >= h0 && i <= h1) { if (e.sp <= 0) { e.sp = 3.4; F.trail(e, 12); F.sfx('dash'); } stepBy(e, F, e.face * e.sp); e.sp *= 0.88; }
+  if (F.done(e)) rest(e, F, Math.max(e.cd, F.irnd(40, 65)));   // the long recovery is his to punish
+}
 // Great Knight: a greatsword in both hands and the plate to carry it. Nothing short of a heavy blow stops a swing.
 B.greatknight = {
   poise: 0.3, firm: true, heavy: true,
@@ -159,9 +215,12 @@ B.greatknight = {
     if (close(e, F, reach(e, F, 'cleave') - 10)) return; F.face(e);
     if (e.cd > 0) return;
     if (dy < -30 && adx < reach(e, F, 'rise')) { play(e, F, 'rise'); e.cd = F.irnd(60, 90); }
-    else if (dy > -40 && dy < 30) { play(e, F, 'cleave'); e.cd = F.irnd(70, 100); }
+    else if (dy > -40 && dy < 30) { if (play(e, F, 'cleave')) e.dl = 0; e.cd = F.irnd(70, 100); }
   },
-  ev(e, F, n, x, y) { if (n === 'thud') slam(F, x, y, 5); },
+  // the sword up over his head, held a while you cannot count (a glint at the blade), then the crimson tell and down
+  cleave(e, F) { if (F.frame(e) === 1 && !e.dl) { e.dl = 1; if (Math.random() < 0.65) F.telegraph(e, 'glint', F.irnd(8, 30), { tip: [-40, -117, 69, 53] }); } if (F.done(e)) rest(e, F); },
+  // the blade bites the floor and the shock runs on from it
+  ev(e, F, n, x, y) { if (n === 'thud') { slam(F, x, y, 5); if (e.anim === 'cleave') shock(e, F, x, y); } },
 };
 // Lancer: he levels the lance, runs, and does not stop until he is past you or the wall stops him (which stuns him).
 B.lancer = {
@@ -170,19 +229,29 @@ B.lancer = {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
     if (adx > 300 || !level(e, F, 30, 20)) { close(e, F, 200); return; }
     if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
-    if (e.cd <= 0 && adx > 50) { play(e, F, 'ready'); F.sfx('step'); }
+    if (e.cd <= 0 && adx > 50) { if (!F.claimToken(e, 1, 260)) { e.cd = F.irnd(14, 26); return; } play(e, F, 'ready'); F.sfx('step'); e.second = false; e.over = false; }
+    else if (e.cd <= 0 && e.t < (e.cornT || 0) && F.claimToken(e, 1, 260)) { play(e, F, 'ready'); e.second = false; e.over = false; }   // his back to a wall: he charges through
     else if (e.cd <= 0) { e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = 36; }
   },
-  flee: fleeing,
+  flee(e, F) { if (e.bump) e.cornT = e.t + 60; fleeing(e, F); },
   ready(e, F) { if (F.done(e)) { play(e, F, 'run'); e.sp = 1.2; e.runT = 0; F.sfx('dash'); } },
   run(e, F) {
     e.sp = Math.min(3.6, e.sp + 0.14); e.runT++;
+    if (!F.p.onGround && Math.abs(F.dx(e)) < 48) e.over = true;   // he went over the lance
     const r = stepBy(e, F, e.face * e.sp);
-    if (r === 1) { play(e, F, 'skid'); e.stun = 60; F.shake(5); F.sfx('thud'); F.spawnFx('burst', e.x + e.face * 30, e.y - 40, { flip: e.face < 0 }); e.cd = 70; return; }
-    if (r === 2 || e.runT > 150 || (F.p.x - e.x) * e.face < -60) { play(e, F, 'skid'); F.spawnFx('dust', e.x, e.y); e.cd = F.irnd(60, 90); }
+    if (r === 1) {   // into the wall: he reels, dazed, open to anything (the blows bite deeper while it lasts)
+      force(e, 'hurt', 'daze'); e.stun = 48; stepBy(e, F, -e.face * 4); F.shake(5); F.sfx('thud'); F.spawnFx('burst', e.x + e.face * 30, e.y - 40, { flip: e.face < 0 }); F.spawnFx('spark', e.x, e.y - F.st(e).h - 6); e.cd = 70; return;
+    }
+    const past = (F.p.x - e.x) * e.face < -60;
+    if (past && e.over && !e.second) { force(e, 'skid', 'brake'); F.spawnFx('dust', e.x, e.y); F.sfx('land'); return; }   // jumped: he brakes to come back
+    if (r === 2 || e.runT > (e.second ? 80 : 150) || past) { play(e, F, 'skid'); F.spawnFx('dust', e.x, e.y); e.cd = F.irnd(60, 90); }
     if (e.runT % 8 === 0 && F.seen(e, 0)) F.sfx('step');
   },
   skid(e, F) { if (F.done(e)) { F.face(e); rest(e, F); } },
+  // the turn on his heel: the lance levelled again (a glint at its point), and a second, shorter run back at him
+  brake(e, F) { if (F.done(e)) { F.face(e); force(e, 'ready', 'turn'); seek(e, F, 2); tell(e, F, 'glint', 12, [11, -43, 64, 17]); } },
+  turn(e, F) { if (F.done(e)) { force(e, 'run'); e.sp = 2; e.runT = 0; e.second = true; F.sfx('dash'); F.trail(e, 18); } },
+  daze(e, F) { if ((e.t & 15) === 0) F.spawnFx('spark', e.x + F.rnd(-6, 6), e.y - F.st(e).h - 4); if (F.done(e)) rest(e, F, F.irnd(40, 60)); },
 };
 // Flail Knight: the ball goes round his head, faster, and he walks in under it; then it comes over and down.
 B.flailknight = {
@@ -190,18 +259,20 @@ B.flailknight = {
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
     if (close(e, F, 110)) return; F.face(e);
-    if (e.cd <= 0 && adx < 150 && level(e, F, 60)) { play(e, F, 'windup'); e.wt = 0; }
+    if (e.cd <= 0 && adx < 150 && level(e, F, 60)) { if (F.claimToken(e, 1, 240)) { play(e, F, 'windup'); e.wt = 0; } else e.cd = F.irnd(14, 26); }
   },
   windup(e, F) { if (F.done(e)) play(e, F, 'whirl'); },
   whirl(e, F) {
     const adx = Math.abs(F.dx(e)); e.wt++; if (e.at % 12 === 1 && F.seen(e, 0)) F.sfx('swing');
     F.strike(e, [-26, -100, 52, 30], dmgOf(e, F, 0.8));   // the ball going round overhead
     if (adx > reach(e, F, 'lash') - 12) { F.face(e); if (stepBy(e, F, e.face * 0.8)) e.wt += 2; }
-    if (adx < reach(e, F, 'lash') - 6 || e.wt > 110) { F.face(e); play(e, F, 'lash'); e.cd = F.irnd(70, 110); }
+    if (adx < reach(e, F, 'lash') - 6 || e.wt > 110) {   // the ball hung over his head a while you cannot count, then the crimson tell and down
+      F.face(e); play(e, F, 'lash'); e.cd = F.irnd(70, 110); if (Math.random() < 0.6) F.telegraph(e, 'glint', F.irnd(8, 28), { tip: [-4, -96, 30, 30] });
+    }
   },
   // the ball lands at the far end of the lash's last blow box, on the floor he stands on (the event point is
-  // up at the chain, off the floor search)
-  ev(e, F, n) { if (n === 'slam') slam(F, e.x + e.face * 46, e.y, 3); },
+  // up at the chain, off the floor search); the shock runs on from it
+  ev(e, F, n) { if (n === 'slam') { slam(F, e.x + e.face * 46, e.y, 3); shock(e, F, e.x + e.face * 52, e.y, 0.5, 44); } },
 };
 // Arbalest Knight: a crossbow spanned with a lever. He aims level, low-high or high (to the angle you are at), looses,
 // and spans again. Too close and he walks off to make room.
@@ -373,7 +444,7 @@ export default {
     if (e.rally > 0) { e.rally--; if ((e.t & 31) === 0) F.spawnFx('spark', e.x + F.rnd(-6, 6), e.y - F.st(e).h - 2); }
     run(e, F, b);
     const s = e.state;
-    if (IDLE[s]) { if (F.p.dead) { if (s === 'walk') rest(e, F); return; } b.free(e, F); }
+    if (IDLE[s]) { if (F.p.dead) { if (s === 'walk') rest(e, F); return; } b.free(e, F); if (IDLE[e.state] && e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8); }
     else if (b[s]) b[s](e, F);
     else if (F.done(e)) rest(e, F);
   },
@@ -385,6 +456,7 @@ export default {
     }
     if (e.state === 'down' || e.state === 'reform') return false;
     if (b.guard && !b.guard(e, dmg, a, F)) return false;
+    if (e.state === 'daze') { e.hp -= Math.min(Math.ceil(dmg * 0.5), Math.max(0, e.hp - dmg - 1)); F.spawnFx('spark', e.x, e.y - 40); return true; }   // the lancer stunned at the wall: open
     if (e.kind === 'hollowchamp' && !e.reformed && e.hp - dmg <= 0) {   // he comes apart, the first time
       e.reformed = true; e.hp = dmg + 1; play(e, F, 'death', 'down'); e.box = [e.x - 20, e.y - 26, 40, 26]; e.harmless = true; e.vx = 0; return true;
     }

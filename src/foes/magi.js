@@ -8,7 +8,7 @@
 const sgn = (v) => (v < 0 ? -1 : 1);
 const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam; return x > c.x - m && x < c.x + G.ww + m && y > c.y - m && y < c.y + G.wh + m; };
 const names = (pre, n) => Array.from({ length: n }, (_, i) => `${pre}_${i}`);
-function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return; e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
 const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
 // a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
 function stepBy(e, F, dx) { return F.step(e, dx); }   // the footing every family shares (src/foes.js)
@@ -49,17 +49,32 @@ function aware(e, F) {
 // walk toward him until `want` px off; true while walking
 function close(e, F, want) {
   const adx = Math.abs(F.dx(e));
-  if (e.bump && e.state === 'walk') { play(e, F, 'idle'); e.wait = 40; }
-  if (e.wait > 0) { e.wait--; return false; }
+  e.want = want;   // the choreography layer (src/foes.js): a ledge is hopped, a gap jumped, a drop taken; stopped, it works its footsies
+  if (e.bump && e.state === 'walk') { if (F.navStep(e, e.face * 2) === 0) { e.bump = 0; return true; } play(e, F, 'idle'); e.wait = 12; }
+  if (e.wait > 0) { e.wait--; F.weave(e, want - 18, want + 8); return false; }
   if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') play(e, F, 'walk'); return true; }
   if (e.state === 'walk') play(e, F, 'idle'); return false;
 }
-// a caster or a bowman keeps between lo and hi px off: in when far, back (turned away, walking) when near
-function keep(e, F, lo, hi) {
+// a caster or a bowman keeps between lo and hi px off: in when far; crowded, a hop back (on a fair cooldown, so a rush
+// gets through once it is baited) and, given a spell `c` ({ anim, cd }), that spell as it lands; between spells it
+// shifts to the middle of its band rather than stand
+function keep(e, F, lo, hi, c) {
   const adx = Math.abs(F.dx(e));
-  if (adx < lo && !e.cornered) { flee(e, F, F.irnd(28, 50), 'back'); return true; }
+  if (e.drT > 0) { drift(e, F, lo, hi); return true; }
+  if (adx < lo && !e.cornered && !(e.dg > 0)) { escape(e, F, c); return true; }
   if (adx > hi) return close(e, F, hi - 10);
-  if (e.state === 'walk') play(e, F, 'idle'); F.face(e); return false;
+  e.want = 0; if (e.state === 'walk') play(e, F, 'idle'); F.face(e); return false;
+}
+function escape(e, F, c) {
+  e.dg = F.irnd(130, 170);
+  if (F.disengage(e, true)) { if (c && e.mv && e.mv.k !== 'ward') e.mv.after = (q) => { F.face(q); q.cd = 0; if (level(q, F, 90, 60)) { play(q, F, c.anim); q.cd = F.irnd(c.cd[0], c.cd[1]); } }; return; }
+  flee(e, F, F.irnd(28, 50), 'back');
+}
+function drift(e, F, lo, hi) {
+  if (e.drT > 0) { if (--e.drT <= 0 || e.bump) { e.drT = 0; e.bump = 0; F.face(e); play(e, F, 'idle'); e.drCd = F.irnd(24, 48); } return; }
+  if (e.drCd > 0) { e.drCd--; return; } if (e.cd < 30) return;
+  const adx = Math.abs(F.dx(e)), mid = (lo + hi) / 2, s = sgn(F.dx(e));
+  e.face = adx < mid - 20 ? -s : adx > mid + 30 ? s : Math.random() < 0.5 ? s : -s; play(e, F, 'walk'); e.drT = F.irnd(28, 44);
 }
 function flee(e, F, t, st = 'flee', anim = 'walk') { e.face = -sgn(F.dx(e)); play(e, F, anim, st); e.fleeT = t; }
 function fleeing(e, F) { if (e.bump || --e.fleeT <= 0) { if (e.bump) e.cornered = 60; F.face(e); rest(e, F, Math.min(e.cd, 12)); } }
@@ -85,13 +100,13 @@ function drill(B, o = {}) {
       if (!F.an(e)) return;   // the atlas is still on its way
       const b = B[e.kind];
       if (e.kb) { stepBy(e, F, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
-      if (e.cd > 0) e.cd -= e.rally > 0 ? 2 : 1; if (e.cd2 > 0) e.cd2--; if (e.rally > 0) e.rally--; if (e.cornered > 0) e.cornered--;
+      if (e.cd > 0) e.cd -= e.rally > 0 ? 2 : 1; if (e.cd2 > 0) e.cd2--; if (e.dg > 0) e.dg--; if (e.rally > 0) e.rally--; if (e.cornered > 0) e.cornered--;
       if (e.ward > 0 && --e.ward <= 0) e.wardN = 0;
       if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
       run(e, F, b);
       const s = e.state;
       if (s === 'walk' || s === 'flee' || s === 'back') { const r = pace(e, F, s === 'back' ? 0.8 : 1); if (r) e.bump = r; }
-      if (IDLE[s]) { if (F.p.dead) { if (s === 'walk') rest(e, F); return; } b.free(e, F); }
+      if (IDLE[s]) { if (F.p.dead) { if (s === 'walk') rest(e, F); return; } b.free(e, F); if (IDLE[e.state] && e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8); }
       else if (b[s]) b[s](e, F);
       else if (s === 'flee' || s === 'back') fleeing(e, F);
       else if (F.done(e)) rest(e, F);
@@ -122,7 +137,8 @@ const S = (k, n) => names('mg_' + k, n);
 const FIRE = S('fire', 4), RUNE = S('rune', 4), NECRO = S('necro', 4), BLOOD = S('blood', 4), SKULL = S('skull', 4);
 const MARK = { frost: S('markfrost', 2), storm: S('markstorm', 2), eye: S('markeye', 2), necro: S('marknecro', 2) };
 const ICE = S('ice', 5), BOLT = S('bolt', 3), BEAM = S('beam', 4), WARD = S('ward', 4), BLINK = S('blink', 4);
-const bolt = (e, F, x, y, set, v, o = {}) => { const [vx, vy] = aim(F, x, y, v); return F.shoot(e, { x, y, vx, vy, r: 5, set, dur: 4, draw: drawSet, life: 160, dmg: dmgOf(e, F, o.k || 1), parry: o.parry ?? false, home: o.home || 0, ghost: false, ...o }); };
+// a bolt at him; every other straight one is thrown where he is going, not where he is
+const bolt = (e, F, x, y, set, v, o = {}) => { const [vx, vy] = !o.home && (e.lead = !e.lead) ? F.leadAim(x, y, v, 0.5) : aim(F, x, y, v); return F.shoot(e, { x, y, vx, vy, r: 5, set, dur: 4, draw: drawSet, life: 160, dmg: dmgOf(e, F, o.k || 1), parry: o.parry ?? false, home: o.home || 0, ghost: false, ...o }); };
 // the mark on the ground where a spell will fall (it follows him while `track`), then the spell itself
 function lay(e, F, kind) { const p = F.p, f = floorBelow(F, p.x, p.y - 4, 60) ?? p.y; if (e.mark) e.mark.dead = true; e.mark = F.shoot(e, { x: p.x, y: f, r: -999, ghost: true, set: MARK[kind], dur: 8, draw: drawSet, life: 200, think: markThink, track: true }); }
 function markThink(s, F) { s.vx = s.vy = 0; const e = s.from; if (!e || e.dead || e.dying || (e.state !== 'attack' && !s.fall)) { s.dead = true; return; }
@@ -137,8 +153,9 @@ function fall(e, F, set, o = {}) {
 const B = {};
 const caster = (lo, hi, cd, o = {}) => (e, F) => {
   if (!aware(e, F)) return; if (o.near && o.near(e, F)) return;
-  if (keep(e, F, lo, hi)) return;
+  if (keep(e, F, lo, hi, { anim: o.anim || 'attack', cd })) return;
   if (e.cd <= 0 && level(e, F, o.up ?? 90, o.down ?? 60)) { play(e, F, o.anim || 'attack'); e.cd = F.irnd(cd[0], cd[1]); }
+  else if (e.cd > 0) drift(e, F, lo, hi);
 };
 // Fire-adept: a ball of fire from the bare hands, straight at him.
 B.emberadept = { poise: 0.1, free: caster(80, 200, [80, 120]), rel(e, F, x, y) { bolt(e, F, x, y, FIRE, 3.4, { r: 6 }); F.sfx('cast'); } };

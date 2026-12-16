@@ -122,18 +122,47 @@ export default {
     }
   },
 
-  // ---- the pall moth: drifts above him and, wings held high, beats down once to let fall a cloud of choking scale
+  // ---- the pall moth: drifts above him in slow eights, crossing over him now and then. Wings held high, it beats down
+  // three times and each beat lets fall more scale, spread wider (one cloud on where he is running to, a pair, a wide
+  // pair); or it stoops low beside him and its beat rolls a cloud along the floor that he must jump
   moth(e, F, p, st, dx) {
-    if (e.state === 'hover') {
-      if (e.t % 200 === 0) e.side = -e.side;
-      F.fly(e, p.x + e.side * 46 + Math.sin(e.t * 0.03) * 20, p.y - 92 + Math.sin(e.t * 0.05) * 10, 0.05, 1); F.anim(e, 'idle');
-      if (--e.cd <= 0 && Math.abs(dx) < 90 && F.seen(e, -10)) go(e, 'beat', F, 'attack');
+    const s = e.state;
+    if (s === 'hover') {
+      if (e.tm > (e.pass ?? (e.pass = F.irnd(160, 240)))) { e.side = -(Math.sign(e.x - p.x) || 1); e.pass = F.irnd(160, 240); e.tm = 0; }
+      const far = Math.abs(e.x - (p.x + e.side * 46)) > 50, u = e.t * 0.03 + (e.ph8 ?? (e.ph8 = F.rnd(0, 6)));
+      if (far) F.fly(e, p.x + e.side * 46, p.y - 120, 0.07, 1.5); else F.fly(e, p.x + e.side * 46 + Math.sin(u) * 30, p.y - 92 + Math.sin(u * 2) * 12, 0.05, 1);
+      F.anim(e, 'idle');
+      if (--e.cd <= 0 && !far && Math.abs(dx) < 90 && F.seen(e, -10)) {
+        if (!F.claimToken(e, 1, 140, 'ranged')) { e.cd = F.irnd(16, 30); return; }
+        e.feint = !e.feint && Math.random() < 0.35; e.n = 0;
+        if (e.feint) { go(e, 'stoop', F, 'idle'); F.telegraph(e, 'glint', 16, { hold: false }); F.trail(e, 24); }
+        else go(e, 'beat', F, 'attack');
+      }
       return;
     }
-    if (e.state === 'beat') {
-      e.vx *= 0.9; e.vy *= 0.9; F.move(e);
-      if (on(e, F) && !e.fired) { e.fired = true; e.vy = -1.2; for (let i = 0; i < 3; i++) F.shoot(e, { x: e.x + (i - 1) * 12, y: e.y - 6, vx: (i - 1) * 0.35, vy: 0.55, frames: SCALE, dur: 16, r: 8, life: 64, ghost: true, dmg: st.atk }); F.sfx('cast'); }
-      if (F.done(e)) { e.fired = false; e.cd = F.irnd(80, 140); go(e, 'hover', F, 'idle'); }
+    if (s === 'stoop') {   // down beside him at his shins
+      const sd = Math.sign(e.x - p.x) || e.side, foot = F.floorAt(p.x, p.y - 4, p.y + 200) ?? p.y, ty = foot - 4; F.fly(e, p.x + sd * 56, ty, 0.22, 2.4); F.anim(e, 'idle');
+      if ((Math.abs(e.y - ty) < 10 && e.tm > 14) || e.tm > 44) { e.face = -sd; go(e, 'roll', F, 'attack'); e.fired = false; }
+      return;
+    }
+    e.vx *= 0.9; e.vy *= 0.9; F.move(e);
+    if (s === 'roll') {
+      if (on(e, F) && !e.fired) { e.fired = true; const foot = F.floorAt(p.x, p.y - 4, p.y + 200) ?? p.y; F.shoot(e, { x: e.x + e.face * 10, y: foot - 10, vx: e.face * 1.5, vy: 0, frames: SCALE, dur: 16, r: 8, life: 90, ghost: true, dmg: st.atk }); F.sfx('cast'); }
+      if (F.done(e)) { F.releaseToken(e); e.fired = false; e.vy = -2.2; e.cd = F.irnd(90, 140); go(e, 'hover', F, 'idle'); }
+      return;
+    }
+    if (s === 'beat') {
+      if (on(e, F) && !e.fired) {
+        e.fired = true; e.vy = -1.2; const k = e.n, x = e.x, y = e.y - 6;
+        const [lx] = F.leadAim(x, y, 0.8, 0.7, 0), xs = k === 0 ? [F.clamp(lx * 0.6, -0.5, 0.5)] : k === 1 ? [-0.3, 0.3] : [-0.75, 0.75];
+        for (const vx of xs) F.shoot(e, { x: x + vx * 16, y, vx, vy: 0.55, frames: SCALE, dur: 16, r: 8, life: 64, ghost: true, dmg: st.atk });
+        F.sfx('cast');
+      }
+      if (F.done(e)) {
+        e.fired = false;
+        if (++e.n < 3) go(e, 'beat', F, 'attack');   // the next wingbeat
+        else { F.releaseToken(e); e.cd = F.irnd(100, 150); go(e, 'hover', F, 'idle'); }
+      }
     }
   },
 
@@ -252,25 +281,31 @@ export default {
     }
   },
 
-  // ---- the blood tick: creeps up, hops onto him and holds on, drinking and swelling, until it drops off fat
+  // ---- the blood tick: creeps up, hops onto him and holds on, drinking and swelling, until it drops off fat. It finds
+  // its way over kerbs, gaps and slopes, and a way it cannot creep it hops at him
   tick(e, F, p, st, dx) {
     const ad = Math.abs(dx);
     switch (e.state) {
-      case 'walk':
-        F.face(e); F.anim(e, 'walk'); stride(e, F, spd(e, F, 0.6), 2);
-        if (--e.cd <= 0 && e.ground && ad < 70 && ad > 8) go(e, 'crouch', F, 'attack');
+      case 'walk': case 'idle': case 'wait':   // (the stuck-walker watchdog parks it as idle: still a creeping tick)
+        if (!e.ground) { e.state = 'walk'; return; }
+        if (e.cd > 0 && ad < 64 && F.weave(e, 22, 60)) { e.state = 'walk'; e.cd--; return; }   // waiting on its leap: scuttles in and out
+        F.face(e); F.anim(e, 'walk');
+        if (ad > 6) { const r = F.navStep(e, e.face * spd(e, F, 0.6)); e.state = 'walk'; if (r > 0) e.blk = (e.blk || 0) + 1; else e.blk = 0; }
+        if (e.blk > 20 && ad < 160) { e.blk = 0; if (F.claimToken(e, 1, 60)) go(e, 'crouch', F, 'attack'); else { F.jump(e, 3.4, -e.face * 1.2); e.cd = F.irnd(20, 40); } return; }   // walled off: leap for him, or hop back
+        if (--e.cd <= 0 && ad < 70 && ad > 8) { if (F.claimToken(e, 1, 90)) go(e, 'crouch', F, 'attack'); else e.cd = F.irnd(14, 26); }
         return;
-      case 'crouch': if (F.done(e) && e.ground) { F.jump(e, 4, F.clamp(dx / 26, -3, 3)); go(e, 'hop', F, 'hop'); } return;
+      case 'crouch': if (F.done(e) && e.ground) { F.jump(e, 4, F.clamp(dx / 26, -3, 3)); go(e, 'hop', F, 'hop'); } else if (e.tm > 90) go(e, 'walk', F, 'walk'); return;
       case 'hop':
         if (touches(p, e.x, e.y - 4, 4, 2)) { e.hang = true; e.harmless = true; e.vx = e.vy = 0; e.sw = 0; e.side = Math.sign(e.x - p.x) || 1; go(e, 'latch', F, 'latch'); F.sfx('squelch'); return; }
-        if (e.ground && e.tm > 3) { e.cd = F.irnd(30, 60); go(e, 'walk', F, 'walk'); }
+        if ((e.ground && e.tm > 3) || e.tm > 120) { F.releaseToken(e); e.cd = F.irnd(30, 60); go(e, 'walk', F, 'walk'); }
         return;
       case 'latch':
         e.x = p.x + e.side * 5; e.y = p.y - 26; e.face = -e.side;
         if (e.tm % 50 === 49) { F.hurt(2, e.x); e.sw++; F.anim(e, e.sw >= 2 ? 'latch3' : 'latch2'); F.blood(e.x, e.y - 4, 2, 0, 1); }
-        if (e.sw >= 3 || p.dead) { e.hang = false; e.harmless = false; F.jump(e, 2, e.side * 1.2); go(e, 'fat', F, 'fat'); }
+        if (e.sw >= 3 || p.dead) { F.releaseToken(e); e.hang = false; e.harmless = false; F.jump(e, 2, e.side * 1.2); go(e, 'fat', F, 'fat'); }
         return;
-      case 'fat': F.face(e); F.anim(e, 'fat'); if (e.ground) F.walk(e, -0.3); if (e.tm > 600) go(e, 'walk', F, 'walk');
+      case 'fat': F.face(e); F.anim(e, 'fat'); if (e.ground) F.step(e, -e.face * 0.3); if (e.tm > 600) go(e, 'walk', F, 'walk'); return;
+      default: go(e, 'walk', F, 'walk');
     }
   },
 

@@ -3,6 +3,7 @@
 // script steps, space separated: wait:N (ticks) down:Action up:Action tap:Action shot eval:<js>   (actions: left right up down jump attack dash menu)
 // real fingers (with touch=1 in the query): tdown:Button tup:Button ttap:Button (jump attack dash menu), stick:dx,dy (CSS px from where the
 // thumb lands) stick:off, tapat:x,y (logical pixels, for the pause book). Several fingers can be down at once.
+// spawn:kind@dx,kind@dx sets foes (any family, or the risen dead) on his floor dx px from him, awake; their art is waited for.
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 // Playwright and Chrome are looked for where Claude's cloud workspaces keep them, then wherever `playwright` resolves.
@@ -33,6 +34,11 @@ for (const st of script.split(/\s+/).filter(Boolean)) {
   else if (cmd === 'stick') { if (arg === 'off') { await lift('stick'); stick0 = null; } else { const [dx, dy] = arg.split(',').map(Number); if (!stick0) { stick0 = await centre('.tzone'); await put('stick', stick0[0], stick0[1]); } await put('stick', stick0[0] + dx, stick0[1] + dy); } }
   else if (cmd === 'tapat') { const [lx, ly] = arg.split(',').map(Number), v = await page.evaluate(() => window.__game.G.view); await page.touchscreen.tap(v.left + lx * v.css, v.top + ly * v.css); }
   else if (cmd === 'eval') await page.evaluate(arg);
+  else if (cmd === 'spawn') await page.evaluate(async (list) => {
+    const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need } = await import('/src/assets.js'), { KINDS } = await import('/src/foes.js'), G = window.__game.G, p = G.player;
+    for (const it of list.split(',')) { const [k, d] = it.split('@'), x = p.x + +(d || 100), y = floorAt(x, p.y - 40, p.y + 40, false) ?? p.y, K = KINDS[k]; if (K) need('foe_' + K.family); spawnAt(k, x, K && K.fly ? y - 60 : y, 1, { awake: true }); }
+    await new Promise((r) => setTimeout(r, 1200));
+  }, arg);
   else if (cmd === 'pause') await page.waitForTimeout(+arg);   // real time, for art that loads as the room wants it
   else if (cmd === 'shot') await page.screenshot({ path: `${out}${n++}.png` });
 }

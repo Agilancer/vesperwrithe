@@ -4,6 +4,7 @@
 // the air. A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/bones.mjs -> foe_bones.
 // Bone breaks under a mace and burns in holy light; a point slips between the ribs. Nothing here bleeds.
 import { play, stride, blow, loosed, fr, lob, missile, near, ahead, pbox, keepAt, family, drawBlink, glow } from './_dead.js';
+import { pace } from './_dead.js';
 
 const BONE = ['#584456', '#8f7c7c', '#c5b59a', '#ebe1c2'], OLD = ['#47292b', '#764f36', '#a5804c', '#cfb376'], ASH = ['#30304a', '#585c7c', '#8e94ac', '#c8cedb'];
 const DEAD = { bloodless: true, bits: BONE, weak: ['crush', 'holy'], resist: ['thrust', 'stab', 'dark'] };
@@ -25,17 +26,45 @@ const K = {
 // ---------------------------------------------------------------- the kinds' minds
 const AI = {};
 
-// keeps a throw's length off, sidling; pulls a bone from its sack and lobs it end over end where he stands
+// keeps a throw's length off, pacing; pulls a bone from its sack and lobs it end over end where he stands. Every other
+// throw is a pair (a glint as it cocks its arm): one high and slow at him, one low and quick a beat after, where he is
+// running to. Rushed, it hops back and pitches two flat as it lands; cornered, it pitches them where it stands
 AI.bonelobber = (e, F) => {
   const ad = Math.abs(F.dx(e));
   if (e.state === 'throw') {
-    const q = loosed(e, F); if (q) { const p = F.p, t = F.clamp(ad * 0.32 + 30, 34, 64), g = 0.17, [vx, vy] = lob(q[0], q[1], p.x + F.rnd(-10, 10), p.y - 24, t, g); missile(e, F, 'bone', { x: q[0], y: q[1], vx: F.clamp(vx, -3.4, 3.4), vy, g, r: 4, parry: true, life: 220 }); F.sfx('swing'); }
-    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(70, 130); } return;
+    if (e.pair && !e.quick && fr(e, F) === 3 && !e.tgd) { e.tgd = 1; F.telegraph(e, 'glint', 14, { tip: [0, -58, 6, 6] }); }
+    const q = loosed(e, F); if (q) { pitch(e, F, q, e.quick ? 'flat' : 'high'); if (e.pair) e.q2 = 8; }
+    if (e.q2 > 0 && --e.q2 === 0) pitch(e, F, mouth(e, F), e.quick ? 'lead' : 'low');
+    if (F.done(e) && !(e.q2 > 0)) { e.state = 'idle'; e.cd = e.pair ? F.irnd(90, 140) : F.irnd(60, 110); e.pair = e.quick = false; F.releaseToken(e); } return;
   }
-  F.face(e); e.cd--;
-  if (e.cd <= 0 && ad < 230 && F.seen(e, 8)) { e.state = 'throw'; play(e, F, 'throw'); return; }
-  if (!keepAt(e, F, 80, 150)) e.cd = Math.min(e.cd, 20);
+  F.face(e); e.cd--; e.hbCd = (e.hbCd || 0) - 1;
+  if (ad < 52 && Math.abs(F.dy(e)) < 40 && e.hbCd <= 0 && rushed(e, F, 'throw', 11)) return;
+  if (e.cd <= 0 && ad < 230 && F.seen(e, 8)) {
+    if (F.claimToken(e, 1, 140, 'ranged')) { e.alt = e.alt ? 0 : 1; volley(e, F, 'throw', 0, !!e.alt && ad > 70, false); return; }
+    e.cd = F.irnd(14, 26);   // the volleys are full: it paces and waits its turn
+  }
+  if (pace(e, F, 80, 150) === 'pinned' && ad < 80) e.cd = Math.min(e.cd, 20);
 };
+// one bone: high (a long slow arc to where he stands), low (a short quick one to where he is running), flat (a quick
+// low pitch), lead (the same, ahead of his run)
+function pitch(e, F, q, how) {
+  const p = F.p, ad = Math.abs(p.x - q[0]), g = 0.17, pair = e.pair;
+  const t = how === 'high' ? F.clamp(ad * 0.32 + 30, 34, 64) + (pair ? 8 : 0) : how === 'low' ? F.clamp(ad * 0.2 + 20, 22, 44) : F.clamp(ad * 0.16 + 16, 18, 34);
+  const tx = how === 'high' ? p.x + F.rnd(-10, 10) : how === 'flat' ? p.x : p.x + F.clamp((p.vx || 0) * t * 0.5, -60, 60);
+  const [vx, vy] = lob(q[0], q[1], tx, p.y - (how === 'high' ? 24 : 16), t, g);
+  missile(e, F, 'bone', { x: q[0], y: q[1], vx: F.clamp(vx, -3.6, 3.6), vy, g, r: 4, parry: true, life: 220, dmg: Math.ceil(F.st(e).atk * (pair ? 0.75 : 1)) }); F.sfx('swing');
+}
+// where its missile leaves the hand (the animation's mouth)
+const mouth = (e, F) => { const a = F.an(e), o = (a && a.at) || [8, -40]; return [e.x + e.face * o[0], e.y + o[1]]; };
+// begin a throw or a shot (skip: ticks of the windup cut short for a quick one); pair: a second follows it
+function volley(e, F, anim, skip, pair, quick) { e.state = anim; play(e, F, anim, true); e.at = skip; e.pair = pair; e.quick = quick; e.q2 = 0; e.tgd = 0; }
+// rushed: a hop back from him and a quick pair loosed as it lands; with no room behind, the pair from where it stands
+// after the whole windup
+function rushed(e, F, anim, skip) {
+  if (!F.claimToken(e, 1, 120, 'ranged')) return false; e.hbCd = F.irnd(150, 220);
+  if (F.hopBack(e, 1.1)) { e.mv.after = (q) => volley(q, F, anim, skip, true, true); return true; }
+  volley(e, F, anim, 0, true, true); return true;
+}
 
 // shambles in and rakes with both hands. Felled, it drops to a heap that twitches and, unless the heap is struck,
 // knits itself back together and stands
@@ -58,52 +87,94 @@ AI.knitbones = {
 };
 const heapBox = (e) => { const b = e.hb || (e.hb = [0, 0, 0, 0]); b[0] = e.x - 13; b[1] = e.y - 16; b[2] = 26; b[3] = 16; e.box = b; };
 
-// holds its distance at a pike's length; sets, draws back and lunges; drives the point up at a jumper
+// holds its distance at a pike's length: a quick poke, then a held breath and the long lunge; drives the point up at a
+// jumper; too close, it skips back out of the pike's way
 AI.bonespear = (e, F) => {
-  const ad = Math.abs(F.dx(e)), dy = F.dy(e);
-  if (e.state === 'thrust' || e.state === 'thrustUp') { blow(e, F); if (fr(e, F) === 3 && e.fi !== 3) { e.fi = 3; F.sfx('stab'); } if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 80); } return; }
+  const ad = Math.abs(F.dx(e)), dy = F.dy(e), i = fr(e, F);
+  if (e.state === 'thrust' || e.state === 'thrustUp' || e.state === 'lunge') {
+    blow(e, F); if (i === 3 && e.fi !== 3) { e.fi = 3; F.sfx('stab'); }
+    if (e.state === 'lunge') {   // its own tell on the windup (it stands in for the automatic one), a slide on the live frames
+      if (i === 2 && !e.sp) { e.sp = -1; F.telegraph(e, 'glint', F.irnd(14, 24), { tip: [12, -32, 52, 12] }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
+      if (i >= 3 && i <= 5) { if (e.sp <= 0) { e.sp = 3.2; F.trail(e, 12); F.sfx('dash'); } F.walk(e, e.sp); e.sp *= 0.88; }
+    }
+    if (e.state === 'thrust' && i >= 5 && e.poke) { e.poke = false; F.face(e); if (ad < 100 && Math.abs(dy) < 30) { e.state = 'lunge'; play(e, F, 'thrust', true); e.sp = 0; return; } }
+    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 80); F.releaseToken(e); } return;
+  }
   F.face(e); e.cd--;
-  if (e.cd <= 0 && ad < 46 && dy < -36 && dy > -110) { e.state = 'thrustUp'; play(e, F, 'thrustUp'); return; }
-  if (e.cd <= 0 && ad > 24 && ad < 76 && Math.abs(dy) < 30) { e.state = 'thrust'; play(e, F, 'thrust'); return; }
-  keepAt(e, F, 40, 62);
+  if (!F.p.onGround && ad < 56 && dy < -24 && dy > -110 && e.t >= (e.aaT || 0) && F.claimToken(e)) { e.aaT = e.t + 80; e.state = 'thrustUp'; play(e, F, 'thrustUp'); return; }
+  if (ad < 24 && e.t >= (e.brT || 0)) { e.brT = e.t + 70; if (F.hopBack(e, 0.85)) { e.mv.after = (q) => { q.cd = Math.min(q.cd, 4); }; return; } }
+  if (e.cd <= 0 && ad < 46 && dy < -36 && dy > -110 && F.claimToken(e)) { e.state = 'thrustUp'; play(e, F, 'thrustUp'); return; }
+  if (e.cd <= 0 && ad > 24 && ad < 76 && Math.abs(dy) < 30) { if (F.claimToken(e)) { e.state = 'thrust'; play(e, F, 'thrust'); e.at = 9; e.poke = true; } else e.cd = F.irnd(14, 26); return; }
+  if (!keepAt(e, F, 40, 62) && e.cd > 0) F.weave(e, 38, 66);   // at its pike's length: footsies until the next thrust
 };
 
-// keeps well off; draws to the cheek and holds, then looses flat when he is level, high over obstacles when not
+// keeps well off, pacing; draws to the cheek and holds, then looses flat when he is level, high over obstacles when
+// not. Every other draw (when he is level and far) is a pair: one high over, one low and flat at his knees a beat after.
+// Rushed, it hops back and looses two flat as it lands (the second ahead of his run); cornered, from where it stands
 AI.bonearcher = (e, F) => {
   const ad = Math.abs(F.dx(e)), dy = F.dy(e);
   if (e.state === 'shoot' || e.state === 'lob') {
-    const q = loosed(e, F);
-    if (q) {
-      const p = F.p; let vx, vy, g = 0;
-      if (e.state === 'shoot') { vx = e.face * 4.2; vy = F.clamp((p.y - 30 - q[1]) / Math.max(20, ad / 4.2), -0.8, 0.8); }
-      else { g = 0.12; const t = F.clamp(ad / 2.6, 30, 70); [vx, vy] = lob(q[0], q[1], p.x, p.y - 26, t, g); vx = F.clamp(vx, -3.6, 3.6); }
-      missile(e, F, 'arrow', { x: q[0], y: q[1], vx, vy, g, r: 3, parry: true, stick: 50, life: 240 }); F.sfx('shot');
-    }
-    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(60, 110); } return;
+    const q = loosed(e, F); if (q) { loose(e, F, q, e.quick ? 'aim' : e.pair ? 'high' : e.state === 'shoot' ? 'flat' : 'arc'); if (e.pair) e.q2 = e.quick ? 6 : 8; }
+    if (e.q2 > 0 && --e.q2 === 0) loose(e, F, mouth(e, F), e.quick ? 'lead' : 'skim');
+    if (F.done(e) && !(e.q2 > 0)) { e.state = 'idle'; e.cd = e.pair ? F.irnd(80, 130) : F.irnd(60, 110); e.pair = e.quick = false; F.releaseToken(e); } return;
   }
-  F.face(e); e.cd--;
-  if (e.cd <= 0 && ad < 260 && F.seen(e, 4)) { e.state = Math.abs(dy) < 24 && ad > 60 ? 'shoot' : 'lob'; play(e, F, e.state); return; }
-  keepAt(e, F, 110, 190);
+  F.face(e); e.cd--; e.hbCd = (e.hbCd || 0) - 1;
+  if (ad < 60 && Math.abs(dy) < 40 && e.hbCd <= 0 && rushed(e, F, 'shoot', 10)) return;
+  if (e.cd <= 0 && ad < 260 && F.seen(e, 4)) {
+    if (F.claimToken(e, 1, 140, 'ranged')) { const level = Math.abs(dy) < 24 && ad > 60; e.alt = e.alt ? 0 : 1; const pair = level && !!e.alt && ad > 90; volley(e, F, level && !pair ? 'shoot' : 'lob', 0, pair, false); return; }
+    e.cd = F.irnd(14, 26);
+  }
+  if (pace(e, F, 110, 190) === 'pinned' && ad < 110) e.cd = Math.min(e.cd, 20);
 };
+// one arrow: flat (level at his chest), arc (lobbed over what is between), high (the pair's lob, a little long), skim
+// (flat at his knees), aim (straight at his chest), lead (ahead of his run)
+function loose(e, F, q, how) {
+  const p = F.p, ad = Math.abs(p.x - q[0]); let vx, vy, g = 0;
+  if (how === 'flat') { vx = e.face * 4.2; vy = F.clamp((p.y - 30 - q[1]) / Math.max(20, ad / 4.2), -0.8, 0.8); }
+  else if (how === 'skim') { vx = e.face * 4; vy = F.clamp((p.y - 10 - q[1]) / Math.max(20, ad / 4), -0.6, 0.9); }
+  else if (how === 'aim' || how === 'lead') [vx, vy] = F.leadAim(q[0], q[1], 4, how === 'lead' ? 0.6 : 0, 30);
+  else { g = 0.12; const t = F.clamp(ad / 2.6, 30, 70) + (how === 'high' ? 6 : 0); [vx, vy] = lob(q[0], q[1], p.x, p.y - 26, t, g); vx = F.clamp(vx, -3.6, 3.6); }
+  missile(e, F, 'arrow', { x: q[0], y: q[1], vx, vy, g, r: 3, parry: true, stick: 50, life: 240, dmg: Math.ceil(F.st(e).atk * (e.pair ? 0.75 : 1)) }); F.sfx('shot');
+}
 
-// advances behind its pavise; blows from the front ring off unless they are heavy, crushing or charged with power;
-// shoves when he is close and chops over the rim
+// marches in behind its pavise; blows from the front ring off unless they are heavy, crushing or charged with power;
+// shoves when he is close and chops over the rim. Two blows rung off it and it answers: a guard-break shove after a
+// long crimson tell, the chop after it, and then it is slow to come round to a man behind it
 AI.boneshield = {
   think(e, F) {
     const ad = Math.abs(F.dx(e));
-    if (e.state === 'bash' || e.state === 'chop') { blow(e, F); if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 70); } return; }
-    if (e.state === 'block') { if (F.done(e)) { e.state = 'idle'; e.cd = Math.min(e.cd, 12); } return; }
+    if (e.state === 'bash' || e.state === 'chop' || e.state === 'gbreak') {
+      blow(e, F); const i = fr(e, F);
+      if ((e.state === 'gbreak' && i >= 2 && i <= 3) || (e.ctr && i >= 3 && i <= 4)) { if (!e.sp) e.sp = 3; F.walk(e, e.sp); e.sp *= 0.85; }   // the counter put in with its weight
+      if (e.state === 'gbreak' && i === 1 && !e.dl) { e.dl = 1; F.telegraph(e, 'heavy', 28, { tip: [6, -46, 24, 46] }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
+      if (F.done(e)) {
+        if (e.state === 'gbreak') { e.state = 'chop'; e.ctr = true; e.sp = 0; play(e, F, 'chop', true); return; }
+        if (e.ctr) { e.ctr = false; e.state = 'recover'; play(e, F, 'idle'); e.rt = 0; e.behind = 0; return; }
+        e.state = 'idle'; e.cd = F.irnd(40, 70); F.releaseToken(e);
+      }
+      return;
+    }
+    if (e.state === 'recover') {   // open, and turning to a man behind it only slowly
+      if (Math.sign(F.dx(e)) !== e.face) { if (++e.behind >= 26) { e.face = -e.face; e.behind = 0; } } else e.behind = 0;
+      if (++e.rt > 36) { e.state = 'idle'; e.cd = Math.max(e.cd, 20); F.releaseToken(e); } return;
+    }
+    if (e.state === 'block') { if (F.done(e)) { e.state = 'idle'; if (!(e.counter && near(e, F, 48, 40) && guardBreak(e, F))) e.cd = Math.min(e.cd, 12); } return; }
     F.face(e); e.cd--;
-    if (e.cd <= 0 && near(e, F, 30, 40)) { e.state = 'bash'; play(e, F, 'bash'); return; }
-    if (e.cd <= 0 && near(e, F, 46, 50)) { e.state = 'chop'; play(e, F, 'chop'); return; }
-    play(e, F, 'walk'); if (ad > 26 && !stride(e, F)) play(e, F, 'idle');
+    if (e.counter && e.cd <= 0 && near(e, F, 48, 40) && guardBreak(e, F)) return;
+    if (e.cd <= 0 && near(e, F, 30, 40)) { if (F.claimToken(e)) { e.state = 'bash'; play(e, F, 'bash'); } else e.cd = F.irnd(14, 26); return; }
+    if (e.cd <= 0 && near(e, F, 46, 50)) { if (F.claimToken(e)) { e.state = 'chop'; play(e, F, 'chop'); } else e.cd = F.irnd(14, 26); return; }
+    if (e.cd > 24 && ad < 34) { e.state = keepAt(e, F, 46, 400) ? 'walk' : 'idle'; return; }   // between blows it gives ground behind the pavise, then marches in again
+    e.state = 'idle';   // the march: shield up all the way in (a kerb too tall for its feet is hopped)
+    if (ad > 26) { play(e, F, 'walk'); e.state = 'walk'; if (!stride(e, F) && F.navStep(e, e.face * 2) !== 0) { play(e, F, 'idle'); e.state = 'idle'; } } else play(e, F, 'idle');
   },
   hit(e, dmg, a, F) {
-    const front = Math.sign(F.p.x - e.x) === e.face, guarded = e.state === 'idle' || e.state === 'block' || (e.state === 'chop' && fr(e, F) > 4);
+    const front = Math.sign(F.p.x - e.x) === e.face, guarded = e.state === 'idle' || e.state === 'walk' || e.state === 'block' || (e.state === 'chop' && fr(e, F) > 4);
     const breaks = a.cls === 'heavy' || a.kind === 'crush' || a.id === 'mace' || a.el;   // a great blade, a mace, or power
-    if (front && guarded && !breaks) { play(e, F, 'block', true); e.state = 'block'; F.sfx('thud'); return false; }
+    if (front && !breaks && e.state === 'gbreak' && fr(e, F) < 2) { F.sfx('thud'); return false; }   // the pavise is up in the counter's tell too
+    if (front && guarded && !breaks) { play(e, F, 'block', true); e.state = 'block'; F.sfx('thud'); e.blocks = (e.blocks || 0) + 1; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false; }
   },
 };
+function guardBreak(e, F) { if (!F.claimToken(e)) return false; F.face(e); e.counter = false; e.state = 'gbreak'; play(e, F, 'bash', true); e.dl = 0; e.sp = 0; e.cd = F.irnd(70, 100); return true; }
 
 // lumbers in shaking the floor; smashes its thighbone down on him close, stamps a shock along the floor from further
 AI.bonegiant = (e, F) => {

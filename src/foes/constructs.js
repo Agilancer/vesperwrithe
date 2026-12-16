@@ -11,7 +11,7 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww, h = G.wh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
 
 // ------------------------------------------------------------------------------------------ the drill every kind shares
-function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return; e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
 const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
 // a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
 function stepBy(e, F, dx) { return F.step(e, dx); }   // the footing every family shares (src/foes.js)
@@ -54,13 +54,14 @@ function aware(e, F) {
 // walk toward him until `want` px off (with a little slack so he does not dither); true while walking
 function close(e, F, want) {
   const adx = Math.abs(F.dx(e));
-  if (e.bump && e.state === 'walk') { play(e, F, 'idle'); e.wait = 40; }
-  if (e.wait > 0) { e.wait--; return false; }
+  e.want = want;   // the choreography layer (src/foes.js): a ledge is hopped, a gap jumped, a drop taken; stopped, it works its footsies
+  if (e.bump && e.state === 'walk') { if (F.navStep(e, e.face * 2) === 0) { e.bump = 0; return true; } play(e, F, 'idle'); e.wait = 12; }
+  if (e.wait > 0) { e.wait--; F.weave(e, want - 18, want + 8); return false; }
   if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') play(e, F, 'walk'); return true; }
   if (e.state === 'walk') play(e, F, 'idle'); return false;
 }
 // turn away and walk a while (the crossbowman, the bannerman): back to idle at a wall, a drop or the end of it
-function flee(e, F, t) { e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = t; }
+function flee(e, F, t) { if (F.disengage(e, false)) return; e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = t; }
 function fleeing(e, F) { if (e.bump || --e.fleeT <= 0) { F.face(e); rest(e, F, Math.min(e.cd, 12)); } }
 const level = (e, F, up = 40, down = 24) => { const dy = F.dy(e); return dy > -up && dy < down; };
 // dust where something heavy meets the floor
@@ -225,7 +226,7 @@ export default {
     if (e.cd > 0) e.cd--; if (e.cd2 > 0) e.cd2--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
     run(e, F, b);
     const s = e.state;
-    if (IDLE[s]) { if (F.p.dead && !b.fly && e.kind !== 'sawcart') { if (s === 'walk') rest(e, F); return; } b.free(e, F); }
+    if (IDLE[s]) { if (F.p.dead && !b.fly && e.kind !== 'sawcart') { if (s === 'walk') rest(e, F); return; } b.free(e, F); if (IDLE[e.state] && e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8); }
     else if (b[s]) b[s](e, F);
     else if (F.done(e)) rest(e, F);
     if (b.fly && s === 'hurt') { e.vx *= 0.9; e.vy *= 0.9; F.move(e); }

@@ -11,7 +11,7 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 const onScreen = (F, x, y, m = 0) => { const G = F.G, c = G.cam, w = G.ww, h = G.wh; return x > c.x - m && x < c.x + w + m && y > c.y - m && y < c.y + h + m; };
 
 // ------------------------------------------------------------------------------------------ the drill every kind shares
-function play(e, F, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return; e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
 const rest = (e, F, cd) => { play(e, F, 'idle'); if (cd !== undefined) e.cd = cd; };
 // a step along the floor: 0 it moved, 1 a wall (or the room's end), 2 the floor ends
 function stepBy(e, F, dx) { return F.step(e, dx); }   // the footing every family shares (src/foes.js)
@@ -54,13 +54,14 @@ function aware(e, F) {
 // walk toward him until `want` px off (with a little slack so he does not dither); true while walking
 function close(e, F, want) {
   const adx = Math.abs(F.dx(e));
-  if (e.bump && e.state === 'walk') { play(e, F, 'idle'); e.wait = 40; }
-  if (e.wait > 0) { e.wait--; return false; }
+  e.want = want;   // the choreography layer (src/foes.js): a ledge is hopped, a gap jumped, a drop taken; stopped, it works its footsies
+  if (e.bump && e.state === 'walk') { if (F.navStep(e, e.face * 2) === 0) { e.bump = 0; return true; } play(e, F, 'idle'); e.wait = 12; }
+  if (e.wait > 0) { e.wait--; F.weave(e, want - 18, want + 8); return false; }
   if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') play(e, F, 'walk'); return true; }
   if (e.state === 'walk') play(e, F, 'idle'); return false;
 }
 // turn away and walk a while (the crossbowman, the bannerman): back to idle at a wall, a drop or the end of it
-function flee(e, F, t) { e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = t; }
+function flee(e, F, t) { if (F.disengage(e, false)) return; e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = t; }
 function fleeing(e, F) { if (e.bump || --e.fleeT <= 0) { F.face(e); rest(e, F, Math.min(e.cd, 12)); } }
 const level = (e, F, up = 40, down = 24) => { const dy = F.dy(e); return dy > -up && dy < down; };
 // dust where something heavy meets the floor
@@ -71,28 +72,36 @@ function drawAngled(ctx, s, sx, sy, F) { if (!s.stuck) s.ai = angIx(s.vx, s.vy, 
 const S = (n, k) => names('rg', n, k);
 const KNIFE = S('knife', 16), BOLT = S('bolt', 16);
 function aimAt(x, y, F, sp, dy = -30) { const p = F.p, a = Math.atan2(p.y + dy - y, p.x - x); return [Math.cos(a) * sp, Math.sin(a) * sp]; }
-// keep him in a band: too close, `away` (a hop, a walk off); too far, come on; in the band, shoot
+// keep him in a band: too close, `away` (a hop, a walk off); too far, come on; in the band, shoot, and between shots a
+// few steps to his own distance
 function band(e, F, near, far, away, o = {}) {
   if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
   if (adx < near && e.cd2 <= 0) { away(e, F); e.cd2 = o.awayCd ?? 120; return; }
-  if (adx > far) { close(e, F, far - 30); return; } if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
+  if (e.drT > 0) { if (--e.drT <= 0 || e.bump) { e.drT = 0; e.bump = 0; F.face(e); play(e, F, 'idle'); e.drCd = F.irnd(24, 48); } return; }
+  if (adx > far) { close(e, F, far - 30); return; } e.want = 0; if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
   if (e.cd <= 0 && level(e, F, o.up ?? 80, o.down ?? 50)) { play(e, F, 'attack'); e.cd = F.irnd(o.cd0 ?? 70, o.cd1 ?? 110); }
+  else if (e.cd > 30 && !(e.drCd-- > 0)) { const s = sgn(F.dx(e)), mid = (near + far) / 2; e.face = adx < mid - 20 ? -s : adx > mid + 30 ? s : Math.random() < 0.5 ? s : -s; play(e, F, 'walk'); e.drT = F.irnd(24, 40); }
 }
 // how much the cutpurse takes: a tenth of the purse, at least a little, at most a fair haul
 const haul = (gold) => Math.min(gold, Math.max(8, Math.min(120, Math.round(gold * 0.1))));
 
 const B = {};
 // the footpad: walks up with the cudgel on his shoulder, raises it high behind his head (a long tell) and brings it
-// down in front of him; the blow knocks dust out of the road
+// down in front of him; the blow knocks dust out of the road. Near enough still, a second blow follows the first (raised
+// again from the shoulder, its own tell); then a backstep hop out of reach, and he stalks in again
 B.footpad = { poise: 0.35, heavy: true,
-  free(e, F) { if (!aware(e, F)) return; if (close(e, F, reach(e, F, 'attack') - 4)) return; F.face(e); if (e.cd <= 0 && level(e, F, 36)) { play(e, F, 'attack'); e.cd = F.irnd(50, 80); } },
+  free(e, F) { if (!aware(e, F)) return; if (close(e, F, reach(e, F, 'attack') - 4)) return; F.face(e); if (e.cd <= 0 && level(e, F, 36)) { play(e, F, 'attack'); e.n2 = 0; e.cd = F.irnd(50, 80); } },
+  attack(e, F) { if (!F.done(e)) return; F.face(e);
+    if (!e.n2 && Math.abs(F.dx(e)) < reach(e, F, 'attack') + 10 && level(e, F, 36) && Math.random() < 0.6) { e.n2 = 1; play(e, F, 'attack'); seek(e, F, 1); return; }
+    rest(e, F); if (F.hopBack(e)) e.mv.after = (q) => { q.cd = Math.max(q.cd, 30); }; },
   ev(e, F, n, x, y) { if (n === 'thud') { const f = F.floorAt(x, y - 20, y + 30); if (f !== null) { F.spawnFx('dust', x, f); F.shake(2); } F.sfx('thud'); } },
 };
-// the hedge-knife: keeps his distance (a hop back when you crowd him) and throws overhand from behind his head
+// the hedge-knife: keeps his distance (a hop back when you crowd him, and a knife thrown as he lands, at where you are
+// going) and throws overhand from behind his head
 B.hedgeknife = { poise: 0.25,
   free: (e, F) => band(e, F, 70, 190, (e2, F2) => { F2.face(e2); play(e2, F2, 'hop'); F2.jump(e2, 3.2, -e2.face * 2.2); }),
-  hop(e, F) { if (F.frame(e) >= 2 && !e.ground) hold(e, F, 2); if (e.ground && F.frame(e) >= 1 && e.vy >= 0) { e.vx = 0; if (F.done(e)) rest(e, F, Math.min(e.cd, 20)); } },
-  ev(e, F, n, x, y) { if (n === 'knife') { const [vx, vy] = aimAt(x, y, F, 4.4, -26); F.shoot(e, { x, y, vx, vy: vy - 0.6, g: 0.05, r: 4, stick: 40, parry: true, set: KNIFE, draw: drawAngled, life: 120 }); F.sfx('swing'); } },
+  hop(e, F) { if (F.frame(e) >= 2 && !e.ground) hold(e, F, 2); if (e.ground && F.frame(e) >= 1 && e.vy >= 0) { e.vx = 0; if (F.done(e)) { F.face(e); rest(e, F, 0); e.part = 1; play(e, F, 'attack'); e.cd = F.irnd(70, 110); } } },
+  ev(e, F, n, x, y) { if (n === 'knife') { const [vx, vy] = e.part ? F.leadAim(x, y, 4.4, 0.45, 26) : aimAt(x, y, F, 4.4, -26); e.part = 0; F.shoot(e, { x, y, vx, vy: vy - 0.6, g: 0.05, r: 4, stick: 40, parry: true, set: KNIFE, draw: drawAngled, life: 120 }); F.sfx('swing'); } },
 };
 // the cutpurse: runs at you bent low with his hand out; if the hand finds you he has your purse and is off with it
 B.waylayer = { poise: 0.15,
@@ -115,8 +124,9 @@ B.waylayer = { poise: 0.15,
   },
 };
 // the poacher: kneels to shoot (the stock comes to his cheek and he holds it there), stands to span the bow again
+// crowded, he hops back and kneels to loose a parting bolt as he lands (no room behind: he walks off)
 B.poacher = { poise: 0.25,
-  free: (e, F) => band(e, F, 60, 230, (e2, F2) => flee(e2, F2, 40), { up: 70, down: 60, cd0: 90, cd1: 140 }), flee: fleeing,
+  free: (e, F) => band(e, F, 60, 230, (e2, F2) => { if (F2.hopBack(e2, 1.1)) e2.mv.after = (q) => { F2.face(q); play(q, F2, 'attack'); q.cd = F2.irnd(90, 140); }; else flee(e2, F2, 40); }, { up: 70, down: 60, cd0: 90, cd1: 140, awayCd: 160 }), flee: fleeing,
   attack(e, F) { if (F.done(e)) play(e, F, 'reload'); },
   ev(e, F, n, x, y) { if (n === 'bolt') { const [vx, vy] = aimAt(x, y, F, 6, -24); F.shoot(e, { x, y, vx, vy, g: 0.02, r: 3, stick: 50, parry: true, set: BOLT, draw: drawAngled, life: 120 }); F.sfx('shot'); } },
 };
@@ -140,7 +150,7 @@ export default {
     if (e.cd > 0) e.cd--; if (e.cd2 > 0) e.cd2--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
     run(e, F, b);
     const s = e.state;
-    if (IDLE[s]) { if (F.p.dead && !e.loot) { if (s === 'walk') rest(e, F); return; } b.free(e, F); }
+    if (IDLE[s]) { if (F.p.dead && !e.loot) { if (s === 'walk') rest(e, F); return; } b.free(e, F); if (IDLE[e.state] && e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8); }
     else if (b[s]) b[s](e, F);
     else if (F.done(e)) { if (e.loot) play(e, F, 'flee', 'flee'); else rest(e, F); }
   },
