@@ -165,7 +165,7 @@ function sailcloth() {
   for (let tr = 0; tr < 4; tr++) { const sy = tr * 32 + 22; for (let x = 0; x < S; x++) for (let j = 0; j < 6; j++) T(im, x, sy + j, WD, 1.5 + cylH(j, 6)); grainH(im, 0, sy + 1, S, 3, WD, 1.6, sy, { n: 3 }); }
   // the cloth: dark in the shadow of the festoon above, the belly catching the light a few rows above its hem, the hem rolled under
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const tr = y >> 5, v = y & 31, e = hem(tr, x); if (v >= e) continue; const d = e - 1 - v;
-    if (v === 0) T(im, x, y, TAR, 1.2); else if (d === 0) T(im, x, y, TAR, 2.6); else if (d === 1) T(im, x, y, GM, 0.3); else if (d < 6) T(im, x, y, GM, 1.2); else if (v < 7) T(im, x, y, GM, 0.2); else T(im, x, y, GM, 0.7); }
+    if (v === 0) T(im, x, y, TAR, 1.2); else if (d === 0) T(im, x, y, TAR, 2.6); else if (d === 1) T(im, x, y, GM, 0.3); else if (d < 5) T(im, x, y, GM, 1); else if (v < 7) T(im, x, y, TAR, 3.6); else T(im, x, y, GM, 0.4); }
   // the seams, solid: a dark line and the lit fold of the overlap beside it, down to the hem
   for (const q of SX) for (let y = 0; y < S; y++) { const e = hem(y >> 5, q); if ((y & 31) >= e - 1) continue; T(im, q, y, TAR, 0.6); T(im, q + 1, y, GM, (y & 31) < 7 ? 0.9 : 1.2); }
   // patches sewn on with a stitch line just inside their edge; one tarred
@@ -174,7 +174,7 @@ function sailcloth() {
   patch(26, 6, 16, 11, RG, 1.3); patch(84, 68, 18, 12, RG, 1.2); patch(12, 99, 13, 10, TAR, 1.6);
   // at each lashing the cloth is gathered: two folds run up and out from the tie, and the rope binds cloth and spar together
   for (let tr = 0; tr < 4; tr++) { const sy = tr * 32 + 22;
-    for (const lx of LX) { for (let k = 1; k < 9; k++) { const o = Math.round(k * 0.6); T(im, lx - 1 - o, sy - k, TAR, 2.4); T(im, lx - o, sy - k, GM, 1.3); T(im, lx + 1 + o, sy - k, TAR, 2.4); T(im, lx + 2 + o, sy - k, GM, 1.4); }
+    for (const lx of LX) { for (let k = 1; k < 7; k++) { const o = Math.round(k * 0.45); T(im, lx - 1 - o, sy - k, TAR, 3); T(im, lx + 2 + o, sy - k, TAR, 3); }
       for (let t = 0; t < 3; t++) for (let j = -3; j < 6; j++) { const x = lx - 3 + t * 2 + Math.round((j + 3) * 0.3); T(im, x, sy + j, RG, j < 0 ? 2.4 : 1.8); T(im, x + 1, sy + j, RG, 0.9); } } }
   return im;
 }

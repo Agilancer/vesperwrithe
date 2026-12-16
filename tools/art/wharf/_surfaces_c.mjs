@@ -84,13 +84,14 @@ function oysterMidden() {
     // pockets of bare silt the shells never filled
     const pk = []; for (let k = 0; k < 3; k++) pk.push([Math.floor(h3(k, n, 7) * S), a + 2 + Math.floor(h3(k, n, 8) * Math.max(1, b - a - 4)), 4 + Math.floor(h3(k, n, 9) * 6), 2 + Math.floor(h3(k, n, 10) * 2)]);
     const inPk = (x, y) => pk.some(([px, py, rx, ry]) => { let dx = Math.abs(x - px); dx = Math.min(dx, S - dx); return (dx / rx) ** 2 + ((y - py) / ry) ** 2 < 1; });
-    const sh = [], N = Math.floor(((b - a) * S) / 13);
+    const sh = [], N = Math.floor(((b - a) * S) / 17);
     for (let k = 0; k < N; k++) { const x = Math.floor(h3(k, n, 1) * S), y = a + 1 + Math.floor(h3(k, n, 2) * Math.max(1, b - a - 3)); if (inPk(x + 2, y)) continue;
       sh.push([x, y, 3 + Math.floor(h3(k, n, 3) * 4), TILT[Math.floor(h3(k, n, 4) * 6)], h3(k, n, 5) < 0.5 ? 1 : -1, 0.3 + h3(k, n, 6) * 0.8]); }
     sh.sort((p, q) => p[1] - q[1]);
     // a shell: a lit top edge and a dark underside, its ends lifted if it lies cupped up, its middle if cupped down, the whole tilted
-    for (const [x, y, w, tl, cup, bb] of sh) for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, dy = Math.round((i - (w - 1) / 2) * tl) + (e ? (cup > 0 ? -1 : 0) : (cup > 0 ? 0 : -1));
-      T(im, x + i, y + dy, BN, bb + (i === w - 1 ? 0.5 : 0)); T(im, x + i, y + dy + 1, BN, bb - 1.1); if (w > 4 && !e) T(im, x + i, y + dy + 2, DT, 0.3); }
+    // (a big shell is three rows thick in the middle: lit lip, the grey of its back, the dark underside)
+    for (const [x, y, w, tl, cup, bb] of sh) { const th = w > 4 ? 3 : 2; for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, dy = Math.round((i - (w - 1) / 2) * tl) + (e ? (cup > 0 ? -1 : 0) : (cup > 0 ? 0 : -1)), tk = e ? 2 : th;
+      for (let j = 0; j < tk; j++) T(im, x + i, y + dy + j, BN, j === 0 ? bb + 0.6 + (i === w - 1 ? 0.4 : 0) : j === tk - 1 ? bb - 1.1 : bb - 0.3); T(im, x + i, y + dy + tk, DT, 0.3); } }
   });
   for (let x = 0; x < S; x++) { T(im, x, 0, BN, 1.6); T(im, x, 1, BN, 0.8); T(im, x, 2, DT, 1.2); T(im, x, 3, DT, 0.6); }
   crust(im, 0);
@@ -171,8 +172,8 @@ function eelgrass() {
     let nx = 4 + Math.floor(h3(r, 7, 21) * 6);
     for (let i = 0; i < len; i++) { const x = x0 + i, y = y0 + Math.round(amp * Math.sin((2 * Math.PI * i) / per + ph)), node = i === nx, end = i < 3 || i > len - 4;
       if (node) nx += 9 + Math.floor(h3(r, i, 22) * 5);
-      T(im, x, y, GM, node ? 0.4 : end ? 1.1 : 1.5); T(im, x, y + 1, GM, node ? 0.3 : 0.7);
-      if (node) for (let j = 2; j < 4 + (i % 2); j++) T(im, x + (j > 2 ? 1 : 0), y + j, GM, 0.6); } }
+      T(im, x, y, GM, node ? 0.3 : end ? 0.8 : 1.2); T(im, x, y + 1, GM, 0.3);
+      if (node) for (let j = 2; j < 4 + (i % 2); j++) T(im, x + (j > 2 ? 1 : 0), y + j, GM, 0.3); } }
   // the blades: flat ribbons 1 to 2 px wide, 10 to 20 long, all combed one way along the top; back ones dark, front ones lit
   for (let l = 0; l < 3; l++) for (let k = 0; k < 22; k++) { const x0 = Math.floor(h3(k, l, 23) * S), y0 = 1 + Math.floor(h3(k, l, 24) * 4) + l, len = 10 + Math.floor(h3(k, l, 25) * 11), sl = 0.08 + h3(k, l, 26) * 0.15, wd = h3(k, l, 27) < 0.5 ? 2 : 1, b = [1.6, 2.2, 3][l];
     for (let i = 0; i < len; i++) { const y = y0 + Math.round(i * sl); for (let q = 0; q < wd; q++) T(im, x0 + i, y + q, GR, b - (q === 1 ? 0.8 : 0) + (i === len - 1 ? -0.6 : 0)); } }
