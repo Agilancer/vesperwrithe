@@ -482,3 +482,48 @@ node tools/check_enemy_art.mjs 0a109acf bellwarden squire hammerknight
 The check covers 16 clips, 106 timeline entries and 549 unchanged frame keys. Next set: the Javelineer (the last of
 the garrison), the Knight-Captain and the Black Knight (the first lords on the plate rig, through `PLATE` in
 `lords.mjs`).
+
+## The garrison and the first lords on the plate rig · set 5 · Javelineer, Knight-Captain, Black Knight · 16 December 2026
+
+`_javelineer.mjs` closes the garrison. `_knightcaptain.mjs` and `_blackknight.mjs` are the first lords on the plate rig:
+`PLATE.<id> = kind()` in `lords.mjs` bakes them into the lords' sheet through the garrison's `bakeFamily` and puts
+their clips in the Phobos form (object events, `rel` for a missile's point, `speed` for the walk; `adv` only plants the
+feet and is not kept). The old knight harness is gone from `knights.mjs` (only the missiles are painted there now), and
+the lords' old Phobos defs for these two are gone. Both sheets are packed 1536 wide so they stay under 2048 on a side.
+
+- Javelineer: a kettle hat over a face void with the oath-light's one cyan glint, a moss tabard, a quiver of javelins.
+  He holds the javelin low and angled up so it reads as a short spear; the javelin is 23 px because the thrown `jav`
+  frames must stay pixel-identical. The throw releases from the fist on the event, and he draws the next from the
+  quiver. To die his hat flies off a hollow gorget and the javelins spill from the quiver.
+- Knight-Captain: a living officer in plate, a great helm crested red with a gilt cross, a red tabard with his host's
+  chevron, a two-handed sword. He drives the sword into the floor and kneels, topples back, and the sword is left
+  standing.
+- Black Knight: black plate edged in gilt, a horned helm (the horns rooted at the temples in horn, not plate), an
+  ember for an eye, a broad bearded axe brought over the top. To die he collapses forward over the axe, smoke rising
+  from the sight.
+
+What the reviews taught:
+
+- A smear reads as motion when it is a dither sector with its apex at the hands, broken over the first third. A solid
+  shape hung off the point reads as part of the weapon (a pennant, a sail, a scythe); a cloth-coloured smear reads as
+  a flag. Paint it in the blade's own steel ramp.
+- A streak behind a thrust is one tapered 1 px line on the shaft's axis; lines above and below it make a trident.
+- A raised arm on a tell must not cover the helm's sight: the sight is what the player watches on that frame.
+- Lords die in different ways. Four now kneel and fall; the next should crumple, topple stiff or be blown back.
+- A recovery steps the front foot back with a lifted frame; a flat foot moved between frames skates.
+
+Reviews: two rounds. Round 1 both critics asked for revisions on all three; round 2 both approved all three.
+
+Known open items: the Javelineer's three spilled javelins on death f3 fly parallel (they could tumble), and his poke
+and throw settle 2 px back to idle; the Knight-Captain's f2 dither has a flat top edge, and his gilt pommel touches the
+chevron in idle; the Black Knight's far horn tip is a 2 px nub on the dome, his fallen axe head reads a little like a
+second helm, his gauntlets merge into the crown on the attack tell, and his death smoke is faint over bookshelves.
+Live review was by frozen frames in real rooms and a short fight, desktop and phone size; the roster reports knights
+14 moved and lords 7 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs a4b183d9 javelineer knightcaptain blackknight
+```
+
+The check covers 20 clips, 120 timeline entries and 774 unchanged frame keys. Next set: the Skull Knight, the Chain
+Duke's Champion and the Iron Ward Standard-bearer, the rest of the plate lords.

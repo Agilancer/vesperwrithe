@@ -125,7 +125,7 @@ for (const kind of kinds) {
   {
     const S = 2, rows = [];
     for (const an of Object.keys(now.clips)) { if (old && old.clips[an]) rows.push(['ORIG ' + an, old.clips[an]]); rows.push(['NEW ' + an, now.clips[an]]); }
-    const lay = rows.map(([t, c]) => { let go = 0; const at = c.fr.map((_, i) => { const g = go; go += c.adv ? c.adv[i] || 0 : (c.speed || 0) * (c.dur[i] || 0); return g; }); const lw = Math.max(...c.fr.map((f) => f.ox)), rw = Math.max(...c.fr.map((f, i) => f.img.w - f.ox + at[i])), up = Math.max(...c.fr.map((f) => f.oy)), dn = Math.max(4, ...c.fr.map((f) => f.img.h - f.oy)); return { t, c, at, lw, cw: lw + rw + 6, up, h: up + dn + 16 }; });
+    const lay = rows.map(([t, c]) => { let go = 0; const at = c.fr.map((_, i) => { const g = Math.round(go); go += c.adv ? c.adv[i] || 0 : (c.speed || 0) * (c.dur[i] || 0); return g; }); const lw = Math.max(...c.fr.map((f) => f.ox)), rw = Math.max(...c.fr.map((f, i) => f.img.w - f.ox + at[i])), up = Math.max(...c.fr.map((f) => f.oy)), dn = Math.max(4, ...c.fr.map((f) => f.img.h - f.oy)); return { t, c, at, lw, cw: lw + rw + 6, up, h: up + dn + 16 }; });
     const perRow = (l) => Math.max(1, Math.min(l.c.fr.length, Math.floor(1100 / l.cw)));
     const W = Math.max(...lay.map((l) => perRow(l) * l.cw + 8)), H = lay.reduce((a, l) => a + l.h * Math.ceil(l.c.fr.length / perRow(l)), 0);
     const img = new Img(W, H); img.rect(0, 0, W, H, C('#2b2840')); let y = 0;
