@@ -477,7 +477,7 @@ const r = (k) => k.r;
 // each room's own night (the moon in its own place; the lookout far above the ground; the city at the trek's end)
 const WSKY = {
   woods_0: () => sky(1), woods_1: () => sky(1, { moon: { fx: 0.4, y: 96 }, drop: ['woods_s1near'], add: [{ s: 'woods_s2mid', p: 0.24, y: 360, after: 'woods_s1mid' }] }),
-  woods_2: () => sky(2), woods_3: () => sky(2, { moon: { fx: 0.7, y: 40 } }),
+  woods_2: () => sky(2), woods_3: () => sky(2, { drop: ['woods_moon'] }),   // the canopy closes over the camp: no moon, only its light coming down through the leaves
   woods_4: () => sky(3, { moon: { fx: 0.72, y: 120 } }), woods_5: () => sky(3),
   woods_6: () => sky(4), woods_lookout: () => sky(4, { moon: { fx: 0.5, y: 120 } }), woods_7: () => sky(4, { moon: { fx: 0.82, y: 84 } }),
   woods_8: () => sky(5), woods_9: () => sky(6, { glow: 1, moon: { fx: 0.56, y: 58 } }), woods_rest: () => sky(6, { moon: { fx: 0.74, y: 50 } }), woods_warp: () => sky(6, { moon: { fx: 0.64, y: 60 } }),

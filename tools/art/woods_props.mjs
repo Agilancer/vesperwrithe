@@ -49,6 +49,22 @@ function logFace(img, cx, cy, rx, ry, seed, o = {}) {
       c = idx(R, t); }
     img.px(x, y, c); }
 }
+// Logs stacked end on from x0 to x1 above yb, rows of them rowH apart: sawn ends of their own sizes (rad0 to
+// rad0 + rspan), some split in two, packed as they came, the dark deep between them; gaps (0..1) of the top row left
+// out; ash and dust on the top logs. Every log's rim is in reach of the top of its row.
+function logStack(img, x0, x1, yb, rows, rad0, rspan, rowH, seed, gaps = 0) { const r = rng(seed), logs = [];
+  for (let row = 0; row < rows; row++) { let x = x0 + (row & 1) * 4 + r() * 3; const y0 = yb - row * rowH;
+    for (;;) { const rad = rad0 + r() * rspan; if (x + rad * 2 > x1) break; if (row === rows - 1 && r() < gaps) { x += rad * 2 + 1; continue; } logs.push([x + rad, y0 - rad + (r() - 0.5) * 1.4, rad]); x += rad * 2 - 0.5 + r() * 0.9; } }
+  for (const [x, y, rad] of logs) img.ellipse(x, y + 0.5, rad + 1.4, rad + 1.6, BK[0]);
+  for (const [i, [x, y, rad]] of logs.entries()) { const q = 0.94 + hash(i, 6, seed) * 0.1, sd = seed * 13 + i * 3;
+    if (hash(i, 5, seed) > 0.8) { const s = hash(i, 7, seed) * 6.28; for (const h of [0, 1]) { const a = s + h * Math.PI; logFace(img, x + Math.cos(a + 1.5708) * 0.7, y + Math.sin(a + 1.5708) * 0.7, rad * q, rad, sd + h, { sector: [a, a + Math.PI] }); } }
+    else logFace(img, x, y, rad * q, rad, sd); }
+  for (let x = x0 - 2; x < x1 + 2; x++) { let y = 0; while (y < img.h && !img.a(x, y)) y++; if (y >= img.h - 4) continue; if (hash(x, 1, seed) > 0.35) img.px(x, y, ASH[x > (x0 + x1) / 2 ? 4 : 3]); if (hash(x, 2, seed) > 0.7) img.px(x, y + 1, ASH[2]); } }
+// The woodpile in the poachers' camp, a block he climbs (src/woods.js lays it 80 by 48): sawn and split billets four
+// rows high between two stakes, the top row full, so its logs' tops stand at the block's top.
+export function woodpile() { const W = 82, H = 50, img = new Img(W, H); logStack(img, 4, W - 3, H - 1, 4, 5.4, 1.1, 11.6, 55);
+  for (const [x, sd] of [[1, 6], [W - 2, 7]]) trunk(img, x, 4, H, 3, { wb: 4, seed: sd, style: 'oak' });
+  outline(img, OL); return [img, 1, H - 1]; }
 // a billet seen side on from (x0, y0) to (x1, y1), d thick: bark, round across its thickness and lit on its upper side;
 // o.burn: the end at (x1, y1) charred and alight
 function billet(img, x0, y0, x1, y1, d, seed, o = {}) { const R = o.R || BK, L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux;
@@ -491,14 +507,7 @@ const P6 = {
     outline(img, OL); return [img, cx, H - 1]; },
   // Cordwood stacked for the clamps between two stakes: rows of sawn ends of their own sizes, some split in two, packed
   // as they came, the dark deep between them; ash and charcoal dust settled on the top logs.
-  cord() { const W = 120, H = 50, img = new Img(W, H), r = rng(77), logs = [];
-    for (let row = 0; row < 4; row++) { let x = 6 + (row & 1) * 4 + r() * 3; const yb = H - 1 - row * 10.6;
-      for (;;) { const rad = 4.7 + r() * 1.7; if (x + rad * 2 > W - 5) break; if (row === 3 && r() < 0.28) { x += rad * 2 + 1; continue; } logs.push([x + rad, yb - rad + (r() - 0.5) * 1.4, rad]); x += rad * 2 - 0.5 + r() * 0.9; } }
-    for (const [x, y, rad] of logs) img.ellipse(x, y + 0.5, rad + 1.4, rad + 1.6, BK[0]);
-    for (const [i, [x, y, rad]] of logs.entries()) { const q = 0.94 + hash(i, 6, 77) * 0.1;
-      if (hash(i, 5, 77) > 0.8) { const s = hash(i, 7, 77) * 6.28; for (const h of [0, 1]) { const a = s + h * Math.PI; logFace(img, x + Math.cos(a + 1.5708) * 0.7, y + Math.sin(a + 1.5708) * 0.7, rad * q, rad, 900 + i * 3 + h, { sector: [a, a + Math.PI] }); } }
-      else logFace(img, x, y, rad * q, rad, 900 + i * 3); }
-    for (let x = 0; x < W; x++) { let y = 0; while (y < H && !img.a(x, y)) y++; if (y >= H - 4) continue; if (hash(x, 1, 78) > 0.35) img.px(x, y, ASH[x > 60 ? 4 : 3]); if (hash(x, 2, 78) > 0.7) img.px(x, y + 1, ASH[2]); }
+  cord() { const W = 120, H = 50, img = new Img(W, H); logStack(img, 6, W - 5, H - 1, 4, 4.7, 1.7, 10.6, 77, 0.28);
     for (const [x, sd] of [[2, 3], [W - 3, 4]]) trunk(img, x, 2, H, 4, { wb: 5, seed: sd, style: 'oak' });
     outline(img, OL); return [img, 0, H - 1]; },
   // Sacks of charcoal, filled and tied: each sags on its bottom and bulges, its neck gathered and tied, the mouth standing
@@ -537,9 +546,17 @@ const P6 = {
   // the ring of old stones round the font: low, rounded, sunk, mossed (three of them)
   ringst(v) { const hh = [44, 58, 36][v], w = [30, 26, 38][v], img = new Img(w + 8, hh + 4); boulder(img, 4, 2, w, hh + 2, 500 + v, { b: 3, k: 0.9, MR: GRAVE }); for (let k = 0; k < 2; k++) R(img, 10 + k * 8, 16 + k * 9, 6, 2, ST[1]); outline(img, ST[0]); return [img, (w + 8) >> 1, hh + 3]; },
   // a boundary pier of Phobos on the paved road: dressed stone, the bell cut in its face, a lamp on an iron bracket
-  pier6() { const W = 50, H = 116, img = new Img(W, H); for (let k = 0; k < 9; k++) block(img, 8, H - 12 * (k + 1), 26, 12, 3 + (k % 2 ? 0 : 0)); block(img, 4, H - 8, 34, 8, 3); block(img, 5, H - 116, 32, 8, 4); bellDevice(img, 21, H - 70, ST, 5); bellDevice(img, 21, H - 70, ST, 1);
+  pier6() { const W = 50, H = 116, img = new Img(W, H);
+    for (let y = H - 8, k = 0; y > 8; k++) { const ch = 11 + (hash(k, 1, 120) > 0.6 ? 2 : 0), y0 = y - ch, jx = [0, 15, 9, 0, 18, 11][k % 6];   // courses of dressed stone, no joint over another
+      for (let yy = Math.max(8, y0); yy < y; yy++) for (let x = 8; x < 34; x++) { const j = yy - y0, seg = jx && x >= 8 + jx ? 1 : 0, sx0 = seg ? 8 + jx : 8;
+        let c = stoneAt(x, yy, (x - 8) / 26, 120 + k * 3 + seg, { b: 3, lichen: k < 3 });
+        if (j === ch - 1 || (jx && x === 7 + jx)) c = ST[1]; else if (j === 0 || x === 33) c = ST[5]; else if (x === 8) c = ST[2]; else if (seg && x === sx0) c = ST[4];
+        img.px(x, yy, c); }
+      y = y0; }
+    slab(img, 4, H - 8, 34, 8, 131, { wob: 0, rag: 1, face: 2 }); slab(img, 5, 0, 32, 9, 132, { wob: 0, rag: 1, face: 2 });   // its plinth and its cap
+    bellDevice(img, 21, H - 70, ST, 5); bellDevice(img, 21, H - 70, ST, 1);
     bellDevice(img, 21, H - 70, [ST[1], ST[1], ST[1], ST[1], ST[6], ST[6]], 3);
-    R(img, 34, H - 96, 10, 2, IR[3]); R(img, 42, H - 96, 2, 6, IR[3]); lantern(img, 43, H - 90); warm(img, 43, H - 83, 30, { core: 0.5 }); outline(img, ST[0]); return [img, 21, H - 1]; },
+    R(img, 34, H - 96, 10, 2, IR[3]); R(img, 42, H - 96, 2, 6, IR[3]); lantern(img, 43, H - 90); warm(img, 43, H - 83, 18, { core: 0.4 }); outline(img, ST[0]); return [img, 21, H - 1]; },
   // the last milestone: PHOBOS, a mile; the bell over the numeral. Weathered stone (stoneAt), its round head and east
   // edge in the moon, the grass and earth at its foot
   milestone() { const W = 34, H = 50, img = new Img(W, H), hwA = (j) => (j < 0 ? -1 : j < 12 ? Math.round(Math.sqrt(144 - (12 - j) * (12 - j))) : 12), inS = (i, j) => j >= 0 && j < 46 && i >= -hwA(j) && i < hwA(j);
@@ -549,7 +566,7 @@ const P6 = {
     bellDevice(img, 17, 12, [ST[1], ST[1], ST[1], ST[1], ST[2], ST[2]], 3); R(img, 16, 30, 2, 10, ST[1]); R(img, 12, 30, 2, 3, ST[1]); for (let y = 30; y < 40; y++) img.px(18, y, ST[5]);
     slab(img, 3, H - 5, 28, 5, 21, { wob: 0, rag: 1, face: 1 }); outline(img, ST[0]); return [img, 17, H - 1]; },
   // a carter's wain abandoned on the road, a wheel gone, its load of charcoal spilled
-  cart() { const W = 150, H = 66, img = new Img(W, H); bmCart(img, 30, H - 1, { w: 76, r: 18, load: (im, x, bed, w) => { for (let k = 0; k < 5; k++) im.ellipse(x + 10 + k * 13, bed - 5 - (k % 2) * 3, 8, 7, (xx, yy, u, v) => idx(SACK, 2 + (u > 0.2 ? 1 : 0) - (v > 0.4 ? 1 : 0))); } });
+  cart() { const W = 150, H = 66, img = new Img(W, H); bmCart(img, 30, H - 1, { w: 76, r: 18, load: (im, x, bed, w) => { for (let k = 0; k < 5; k++) { const cx = x + 10 + k * 13, cy = bed - 5 - (k % 2) * 3; im.ellipse(cx, cy, 8, 7, (xx, yy, u, v) => { const cr = Math.sin(u * 5 + fbm(xx, yy, 6, 140 + k) * 4); let c = idx(SACK, 1 + band(moonOn(u, v, Math.sqrt(Math.max(0, 1 - u * u - v * v)))) + (cr > 0.8 ? 1 : 0)); if (fbm(xx, yy, 5, 141) < 0.3) c = CHAR[2]; return c; }); im.px(cx - 1, cy - 7, ROPE[3]); im.px(cx, cy - 7, ROPE[2]); im.px(cx, cy - 8, SACK[3]); im.px(cx + 1, cy - 8, SACK[4]); } } });
     bmWheel(img, 18, H - 9, 18); for (let y = H - 7; y < H; y++) for (let x = 0; x < 40; x++) if (img.a(x, y) && y > H - 4) img.px(x, y, 0); R(img, 100, H - 4, 30, 4, CHAR[1]); R(img, 106, H - 6, 16, 2, CHAR[2]);
     outline(img, OL); return [img, 75, H - 1]; },
   // the toll bar across the road, raised and left so: a squared post, checked down its grain; the bar a round pole, its

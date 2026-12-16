@@ -215,7 +215,7 @@ export function alder(seed, o = {}) { const W = 200, H = 330, img = new Img(W, H
   lobe(img, cx + lean(0), 22, 28, 14, seed * 7 + 9, { R: FOL, b: 2, size: 4 });
   outline(img, LF[0]); return [img, cx, H - 2]; }
 // a weeping willow (about 250 tall, 280 wide): a thick leaning bole, limbs arching out, the withies hung to the ground
-export function willow(seed, o = {}) { const W = 290, H = 256, img = new Img(W, H), cx = 130, r = rng(seed);
+export function willow(seed, o = {}) { const W = 290, H = 256, img = new Img(W, H), cx = 130, r = rng(seed), strands = [];
   const arcs = [[-1, 110, 70], [1, 130, 60], [-1, 60, 96], [1, 76, 100], [1, 30, 116]];
   for (const [s, dx, up] of arcs) branch(img, [[cx + 10, 120], [cx + 10 + s * dx * 0.45, 120 - up * 0.8], [cx + 10 + s * dx, 120 - up * 0.72]], 10, 3, { b: 2 });
   trunk(img, cx, 110, H - 2, 26, { wb: 40, seed, style: 'alder', lean: (v) => (1 - v) * 12 }); roots(img, cx, H - 2, 40, { seed, n: 2, len: 20, rise: 16 });
@@ -223,8 +223,15 @@ export function willow(seed, o = {}) { const W = 290, H = 256, img = new Img(W, 
   const top = (x) => { const u = (x - 12) / (W - 24); return Math.round(26 + Math.pow(Math.abs(u - 0.5) * 2, 2) * 34 + Math.sin(x / 13) * 5); };
   if (!o.dead) { for (let x = 16; x < W - 16; x += 30) lobe(img, x + r() * 10, top(x) + 6, 24, 12, seed + x, { R: WIL, b: 2, size: 4 });
     withies(img, 14, W - 14, (x) => top(x) + 8, (x) => { const u = Math.abs((x - W / 2) / (W / 2)); return 120 + u * 70; }, seed, { R: WIL, b: 2, gap: 0.14 }); }
-  else withies(img, 30, W - 30, (x) => top(x) + 14, () => 70, seed, { R: [BK[1], BK[1], BK[2], BK[3], BK[3]], b: 2, gap: 0.5 });
-  outline(img, LF[0]); return [img, cx, H - 2]; }
+  else for (const [s, dx, up] of arcs) {   // dead: twigs weep off each limb's outer half, the dead withies hang from the limb in strands of their own lengths, swaying
+    const P = [[cx + 10, 120], [cx + 10 + s * dx * 0.45, 120 - up * 0.8], [cx + 10 + s * dx, 120 - up * 0.72]], at = (t) => { const k = t < 0.5 ? 0 : 1, f = t < 0.5 ? t * 2 : t * 2 - 1; return [P[k][0] + (P[k + 1][0] - P[k][0]) * f, P[k][1] + (P[k + 1][1] - P[k][1]) * f]; };
+    const [ex, ey] = P[2]; branch(img, [[ex, ey], [ex + s * dx * 0.12, ey + 4], [ex + s * dx * 0.2, ey + 16]], 3, 1, { b: 1 });   // the limb's end, bowed down
+    for (let t = 0.45; t < 1; t += 0.11) { const [x, y] = at(t), L = 10 + r() * 14; branch(img, [[x, y], [x + s * L * 0.5, y - 4], [x + s * L * 0.8, y + L * 0.4]], 2, 1, { b: 1 }); }
+    for (let t = 0.3; t <= 1; t += 0.035) { if (r() < 0.35) continue; const [x0, y0] = at(t); strands.push([x0, y0 + 1, 18 + r() * 60 * t, r() * 6, s]); } }
+  outline(img, LF[0]);
+  for (const [x0, y0, L, ph, s] of strands) for (let j = 0; j < L; j++) { const x = Math.round(x0 + Math.sin(j / 11 + ph) * 1.6 + s * j * 0.04), y = Math.round(y0 + j); if (y >= H) break;   // a strand one pixel wide, laid after the outline
+    img.px(x, y, idx(BK, 1 + (j % 9 === 0 ? 1 : 0) + (j < L * 0.3 ? 1 : 0))); if (j % 13 === 5 && hash(x, y, 3) < 0.5) img.px(x + 1, y, BK[3]); }
+  return [img, cx, H - 2]; }
 // a pollard willow on the bank (about 130 tall): a fat stub, a head of knuckles, shoots straight up
 export function pollard(seed) { const W = 120, H = 140, img = new Img(W, H), cx = 60;
   for (let k = 0; k < 15; k++) { const a = -Math.PI * (0.16 + (k / 14) * 0.68), len = 62 + hash(seed, k) * 34, ex = cx + Math.cos(a) * len * 0.8, ey = 70 + Math.sin(a) * len; branch(img, [[cx + Math.cos(a) * 12, 72], [ex, ey]], 3, 1, { R: WIL, b: 2 + (k % 3 ? 0 : 1) });

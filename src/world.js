@@ -48,6 +48,10 @@ export function wallAt(x, y, hw, h, step = 14) {
   return solid(x - hw, y - step) || solid(x + hw, y - step);
 }
 
+// a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
+// ground isn't bare for a frame when he arrives
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }
+
 export function enterRoom(id) {
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
