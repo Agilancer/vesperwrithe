@@ -30,20 +30,23 @@ export function farRoad(B, pts, o = {}) { for (let i = 0; i + 1 < pts.length; i+
       B.px(x, y - 1, St[4]); B.px(x, y, at(CY, 2.6)); B.px(x, y + 1, Dp[0]); B.px(x, y + 2, Dp[0]); B.px(x, y + 3, Dp[1]); if (o.poles && k % (o.poles) === 12) { B.vline(x, y - 8, y - 2, Bk[1]); B.rect(x - 3, y - 8, 3, 3, Cp[1]); } } } }
 
 // 1: CASTLE VELSCOUR on its crag against the storm
-export const velscourStorm = strip(256, { top: 0.3, bot: 3.6, moon: [452, 38, 11], stars: 18, starsY: 40,
-  clouds: [{ y: 74, h: 26, seed: 9, base: 0.5, step: 10, env: (x) => Math.max(0, 1 - Math.abs(wrapd(x, 120)) / 150), lit: 0.8 },
-    { y: 176, h: 104, seed: 3, base: 0.7, step: 15, env: (x) => 0.35 + 0.65 * Math.max(0, 1 - Math.abs(wrapd(x, 250)) / 250) }] }, (ctx, H, T) => {
-  const cx = 256, yb = 160, prof = (x) => { const d = Math.abs(wrapd(x, cx)); return Math.round(yb + 2 + Math.max(0, d - 186) * 0.62 + 4 * pn(x, 16, 5) - 2); };
-  ctx.layer(0.5, (B) => {
-    // the entablature (thin crooked prisms) over the colonnade (broad straight prisms), both fanning outward from the crag's heart
-    basalt(B, 0, 120, W, 214, { period: W, seed: 7, wmin: 5, wmax: 8, t: -0.3, jmin: 6, jmax: 16, top: (i, x, c) => prof(c.x + c.w / 2), lean: (x, y) => wrapd(x, cx) * (214 - y) / 214 * 0.12 });
-    basalt(B, 0, 200, W, H, { period: W, seed: 8, wmin: 8, wmax: 12, t: -0.1, jmin: 12, jmax: 30, top: (i, x, c) => Math.max(prof(c.x + c.w / 2), 204 + Math.round(4 * pn(c.x, 32, 2))), lean: (x, y) => wrapd(x, cx) * (H - y) / H * 0.08 });
-    farRoad(B, [[2, 248], [150, 232], [74, 214], [214, 198], [160, 184], [232, 172]], { poles: 26 }); farRoad(B, [[510, 250], [386, 236], [440, 220], [330, 204]], { poles: 30 }); });
-  const lights = []; ctx.layer(0.34, (B) => lights.push(...castle(B, cx, yb, 0.7, { seed: 4, litP: 0.8 })));
-  castleLights(T, lights); for (const [x, y] of [[150, 231], [74, 213], [214, 197], [160, 183], [386, 235], [440, 219]]) coals(T, x, y - 2);
+export const velscourStorm = strip(256, { top: 0.3, bot: 3.6, moon: [456, 36, 11], stars: 18, starsY: 40 }, (ctx, H, T) => { const cx = 256, yb = 164;
+  // the storm behind: two towering heads with anvils sheared downwind (left), their moon sides lit; a thin wrack under the moon
+  P.stormHead(T, 196, 176, 158, 132, { seed: 3, base: 0.6, shear: -46 }); P.stormHead(T, 372, 176, 116, 96, { seed: 5, base: 0.4, shear: -30 }); P.stormHead(T, 40, 186, 84, 80, { seed: 8, base: 0.2, shear: -20, anvil: false });
+  clouds(T, { y: 58, h: 12, seed: 9, base: 0.4, step: 8, x0: 380, x1: 530, lit: 0.7 });
+  const J = (x, a, sd) => Math.round(a * (pn(x, 16, sd) - 0.5) + (a * 0.6) * (pn(x, 8, sd + 1) - 0.5));
+  ctx.layer(0.5, (B) => { P.cragMasses(B, [
+      { x0: 60, x1: 460, top: (x) => yb - 2 + J(x, 6, 1), t: -0.4, step: 6, cleft: false },
+      { x0: 440, x1: 650, top: (x) => 196 + Math.round(Math.abs(wrapd(x, 30)) * 0.12) + J(x, 10, 2), step: 10 },
+      { x0: 330, x1: 470, top: (x) => yb + 10 + Math.round(Math.max(0, x - 400) * 0.5) + J(x, 8, 3), step: 8 },
+      { x0: 30, x1: 190, top: (x) => yb + 14 + Math.round(Math.max(0, 110 - x) * 0.45) + J(x, 8, 4), step: 9 },
+      { x0: 170, x1: 350, top: (x) => yb + 30 + J(x, 10, 5), step: 10, t: 0.2 }], H, { seed: 3, w: [4, 7] });
+    farRoad(B, [[2, 250], [148, 236], [70, 220], [210, 206], [166, 194], [236, 184]], { poles: 26 }); farRoad(B, [[508, 248], [388, 238], [446, 222], [336, 210], [300, 196]], { poles: 30 }); });
+  const lights = []; ctx.layer(0.3, (B) => lights.push(...castle(B, cx, yb, 0.76, { seed: 4, litP: 0.8 })));
+  castleLights(T, lights); for (const [x, y] of [[148, 235], [70, 219], [210, 205], [166, 193], [388, 237], [446, 221], [336, 209]]) coals(T, x, y - 2);
   // the storm's floor: a sea of cloud round the crag's foot (over the city)
-  clouds(T, { y: H, h: 26, seed: 21, base: 0.8, step: 11, under: false, env: (x) => 0.5 + 0.5 * Math.min(1, Math.abs(wrapd(x, cx)) / 140) });
-  mist(T, 222, H, { k: 1.0, seed: 6 }); });
+  clouds(T, { y: H, h: 24, seed: 21, base: 0.8, step: 11, under: false, env: (x) => 0.45 + 0.55 * Math.min(1, Math.abs(wrapd(x, cx)) / 150) });
+  mist(T, 228, H, { k: 0.9, seed: 6 }); });
 
 export const ITEMS = [
   { k: 'par_velscour_storm', title: 'Castle Velscour on its basalt crag against the storm: spire, bell tower and keep, the switchback scratched up the crag, a sea of cloud below', paint: velscourStorm },
