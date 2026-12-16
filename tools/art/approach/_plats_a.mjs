@@ -101,7 +101,7 @@ export const ITEMS = [
   }),
 
   // 5. a guard post's platform: a plank floor on squared joists (their sawn ends in a row, no rings), a wall plate, and the pier head
-  // under it: a capstone, then three courses of basalt drums stepping in to the pier, iron anchor straps let into the cap
+  // under it: a capstone, then three courses of polygonal basalt stepping in to the pier, iron anchor straps let into the cap
   kind('app_guard_pier', 'Guard-post platform on a corbelled stone pier', 40, (T, n, W, each) => {
     oak(T, 0, W, 0, [4.4, 3.4, 3.2, 1.6], 7); wetTop(T, W); each((x0, role) => { if (role === 'm') butt(T, x0 + 5, 2, 3); if (role === 'c') butt(T, x0 + 12, 2, 3); });
     each((x0, role) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 5; j++) { const u = i % 8, inJ = u >= 1 && u <= 5, q = rh(role, i >> 3, 8);
@@ -109,16 +109,23 @@ export const ITEMS = [
     oak(T, 0, W, 9, [3.4, 3.0, 2.8, 1.2], 9);
     const ins = n === 1 ? [0, 1, 2, 4] : [0, 2, 5, 8];
     courses(T, W, [[13, 5, ins[0]]], (x, y, j, hh, i, w) => [BAS, [6.0, 5.0, 4.8, 4.6, 2.6][j] + (i === w - 1 ? 0.8 : i === 0 ? -0.8 : 0)]);
-    // three courses of basalt drums set on end, each stepping in toward the pier: every drum lit on its top, its faces as the shelf's prisms
-    // (seen on a corner, or square), the joints of each course broken against the next; the middle course's drums are the same in every tile
-    const DJ = [{ w: [7], m: [6], a: [9], c: [5, 11], e: [8], s: [8] }, null, { w: [9], m: [10], a: [6], c: [8], e: [7], s: [8] }];
-    each((x0, role) => [[18, 7, ins[1]], [25, 7, ins[2]], [32, 8, ins[3]]].forEach(([y0, hh, s], c) => {
-      const cuts = c === 1 ? [-4, 4, 12, 20] : [0, ...DJ[c][role], 16];
-      for (let k = 0; k + 1 < cuts.length; k++) { const a = cuts[k], b = cuts[k + 1], w = b - a, corner = c === 1 ? k % 2 === 0 : rh(role, k + c * 5, 14) < 0.5, cc = Math.round(w * 0.45);
-        for (let i = Math.max(a, 0); i < Math.min(b, 16); i++) { const u = i - a, x = x0 + i; if (x < s || x >= W - s) continue;
-          let f = corner ? (u < cc ? 3.0 : u === cc ? 5.0 : 4.2) : (u === 0 ? 2.6 : u === w - 1 ? 4.8 : 3.8); if (x === s) f -= 0.8; if (x === W - s - 1) f += 0.8;
-          for (let j = 0; j < hh; j++) { let t = j === 0 ? f + 1.4 : j === hh - 1 ? f - 1.5 : f; if (u === 0 && x > s) t = 1.2; T.set(x, y0 + j, BAS, t); } } }
-    }));
+    // three courses of the road's polygonal basalt stepping in toward the pier: the bed joints kink between the tile lines (crossing
+    // them level at rows 25 and 32), slanting head joints meet them at the kinks, so every stone is many-sided; each course's underside
+    // where it oversails the one below is in shadow
+    const NET = {
+      m: [[[-1, 25], [4, 25], [8, 22], [12, 26], [17, 25]], [[-1, 32], [5, 34], [9, 31], [13, 32], [17, 32]], [[9, 17], [8, 22]], [[12, 26], [9, 31]], [[5, 34], [6, 41]]],
+      a: [[[-1, 25], [5, 27], [10, 23], [17, 25]], [[-1, 32], [4, 30], [11, 34], [17, 32]], [[11, 17], [10, 23]], [[5, 27], [4, 30]], [[11, 34], [9, 41]]],
+      c: [[[-1, 25], [3, 25], [7, 22], [11, 24], [17, 25]], [[-1, 32], [6, 31], [13, 33], [17, 32]], [[7, 17], [7, 22]], [[11, 24], [12, 29], [13, 33]], [[6, 31], [4, 41]]],
+      w: [[[-1, 25], [6, 26], [11, 23], [17, 25]], [[-1, 32], [7, 33], [12, 30], [17, 32]], [[9, 17], [11, 23]], [[6, 26], [7, 33]], [[10, 31.2], [12, 41]]],
+      e: [[[-1, 25], [4, 23], [9, 26], [17, 25]], [[-1, 32], [6, 30], [10, 33], [17, 32]], [[6, 17], [4, 23]], [[9, 26], [10, 33]], [[6, 30], [5, 41]]],
+      s: [[[-1, 25], [5, 24], [10, 27], [17, 25]], [[-1, 32], [4, 33], [11, 30], [17, 32]], [[8, 17], [5, 24]], [[10, 27], [11, 30]], [[4, 33], [6, 41]]],
+    };
+    const band = (y) => (y < 25 ? 1 : y < 32 ? 2 : 3), F = face(BAS, { jt: 1.2, lit: 1.1, sh: 0.9, base: 3.8 });
+    each((x0, role) => jnet(T, x0, 18, 40, NET[role], (x, y, d, nx, ny) => { const b = band(y), s = ins[b]; if (x < s || x >= W - s) return null;
+      const r = F(x, y, {}, d, nx, ny, false); let v = r[1] - (b === 3 ? 0.3 : 0);
+      if (x === s) v -= 0.8; if (x === W - s - 1) v += 0.8; if (y === 18) v -= 0.8;
+      if ((y === 24 || y === 31) && (x < ins[b + 1] || x >= W - ins[b + 1])) v = 1.4;   // the underside where it oversails the course below
+      if (y === 39) v -= 1.0; return [r[0], v]; }));
     each((x0, role) => { if (role === 'w' || role === 'e' || role === 'c' || role === 's') { const sx = x0 + (role === 'w' ? 10 : role === 'e' ? 4 : 7);
       T.rect(sx, 9, 2, 9, IR, (i, j) => 1.8 + (i ? 1.0 : 0) + (j === 0 ? 0.8 : 0)); bolt(T, sx, 10); bolt(T, sx, 15); } });
   }),

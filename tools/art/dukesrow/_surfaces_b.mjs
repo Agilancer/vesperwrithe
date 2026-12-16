@@ -205,11 +205,12 @@ function grotto() {
     let t = (R === CR ? 1.7 : 1.9) + (l > 0.35 ? 1.2 : l > 0 ? 0.5 : l > -0.35 ? -0.2 : -0.8);
     if (id(x - 1, y + 1) < 0 || id(x, y + 1) < 0) t -= 0.8; else if (id(x + 1, y - 1) < 0 || id(x, y - 1) < 0) t += 0.8;
     T(im, x, y, R, t); }
-  // the tufa's holes: two or three to a lump, 3 x 2 dark mouths with a lit lower-east lip, clear of the joints
-  const clear = (x, y, k) => { for (let j = -2; j <= 3; j++) for (let i = -2; i <= 4; i++) if (id(x + i, y + j) !== k) return false; return true; };
-  seeds.forEach((s, k) => { if (!s.tufa) return; let made = 0;
-    for (let q = 0; q < 30 && made < 3; q++) { const x = Math.round(s.x + (h3(k, q, 181) - 0.5) * 20), y = Math.round(s.y + (h3(q, k, 182) - 0.5) * 18); if (!clear(x, y, k)) continue;
-      glyph(im, x, y, 'abb.|bbbc|.ccc', { a: DP[1], b: DP[0], c: CR[3] }); made++; } });
+  // the tufa's cavities: one to a lump on some lumps, an irregular dark mouth deepening inward, its upper lip in shade and its
+  // lower-east lip caught by the light, clear of the joints
+  const clear = (x, y, k) => { for (let j = -2; j <= 5; j++) for (let i = -2; i <= 7; i++) if (id(x + i, y + j) !== k) return false; return true; };
+  seeds.forEach((s, k) => { if (!s.tufa || h3(k, 1, 183) < 0.35) return;
+    for (let q = 0; q < 40; q++) { const x = Math.round(s.x + (h3(k, q, 181) - 0.5) * 22), y = Math.round(s.y + (h3(q, k, 182) - 0.5) * 18); if (!clear(x, y, k)) continue;
+      glyph(im, x, y, h3(k, q, 184) < 0.5 ? '.ddd.|daaad|aaaaab|.aaabb|..ccc' : 'dddd.|daaab|daaaab|.cabb|..cc', { a: DP[0], b: DP[1], c: CR[3], d: CR[0] }); break; } });
   // damp out of three joints, an algae edge
   for (const [x, y, L] of [[30, 16, 18], [92, 50, 22], [60, 98, 14]]) { let xx = x; for (let q = 0; q < 12 && id(xx, y) >= 0; q++) xx++; if (id(xx, y) >= 0) continue;
     for (let j = 0; j < L; j++) { if (id(xx + 1, y + j) < 0 && id(xx + 2, y + j) < 0) continue; const w = j < L - 4 ? 2 : 1, ox = xx + 1; for (let i = 0; i < w; i++) T(im, ox + i, y + j, LF, i ? 1 : 2); T(im, ox + w, y + j, GR, 1); } }
@@ -217,9 +218,10 @@ function grotto() {
   const cockle = (x, y) => glyph(im, x, y, '.ab.|abbc|.cc.', { a: BN[2], b: BN[1], c: BN[0] });
   for (let y = 2; y < S; y += 3) for (let x = 1; x < S; x += 3) { let ok = true; for (let j = -1; j <= 3 && ok; j++) for (let i = -1; i <= 4; i++) if (id(x + i, y + j) >= 0) { ok = false; break; } if (ok && h3(x, y, 191) < 0.7) cockle(x, y); }
   // the shellwork in two hollows: a scallop ringed with cockles; a star of five small scallops round a knot of spar
-  const bed = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const e = (x / rx) ** 2 + (y / ry) ** 2; if (e <= 1) T(im, cx + x, cy + y, DP, e > 0.72 ? 0 : 1); } };
-  { const cx = 40, cy = 46; bed(cx, cy - 2, 15, 12); for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.2; cockle(Math.round(cx - 2 + Math.cos(a) * 11), Math.round(cy - 3 + Math.sin(a) * 8)); } shell(im, cx, cy + 1, 6, 6, BN); }
-  { const cx = 98, cy = 100; bed(cx, cy, 12, 11); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2, sx = Math.round(cx + Math.cos(a) * 6), sy = Math.round(cy + Math.sin(a) * 6) + 2; shell(im, sx, sy, 3, 3, BN); } glyph(im, cx - 1, cy, 'ab|bc', { a: BN[3], b: BN[2], c: BN[1] }); }
+  const bed = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const e = (x / rx) ** 2 + (y / ry) ** 2; if (e > 1) continue;
+    const edge = e > 0.74, ne = x / rx - y / ry > 0; T(im, cx + x, cy + y, edge ? (ne ? CR : DP) : LM, edge ? (ne ? 3 : 0) : 0.6 + (y / ry) * -0.5); } };
+  { const cx = 40, cy = 46; bed(cx, cy - 3, 16, 13); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + 0.3; cockle(Math.round(cx - 2 + Math.cos(a) * 12), Math.round(cy - 4 + Math.sin(a) * 9)); } shell(im, cx, cy + 2, 8, 7, BN); }
+  { const cx = 98, cy = 100; bed(cx, cy, 13, 12); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2, sx = Math.round(cx + Math.cos(a) * 7), sy = Math.round(cy + Math.sin(a) * 7) + 2; shell(im, sx, sy, 4, 4, BN); } glyph(im, cx - 1, cy, '.a.|abc|.c.', { a: BN[3], b: BN[2], c: BN[1] }); }
   return im;
 }
 
