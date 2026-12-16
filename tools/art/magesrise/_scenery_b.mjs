@@ -175,7 +175,7 @@ const crackedBell = () => mk(46, 36, (img) => {
 
 export const ITEMS = [
   item('sf_crystal_outcrop', 'crystal breaking out of rock', crystalOutcrop),
-  item('sf_crystal_sledge', 'quarried crystal spar on a sledge', crystalSledge),
+  item('sf_crystal_sledge', 'quarried crystal on a sledge', crystalSledge),
   item('sf_geode_half', 'split geode on chocks', geodeHalf),
   item('sf_ward_cage', 'crystal in a ward-cage', wardCage),
   item('sf_chained_coffer', 'sealed ward-coffer', chainedCoffer),

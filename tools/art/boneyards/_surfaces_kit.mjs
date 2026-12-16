@@ -185,3 +185,32 @@ export function sootUp(im, y, h, d = -2, seed = 4) {
   const S = im.w, F = field(seed, S, 4, 3);
   for (let x = 0; x < S; x++) { const e = Math.round(F(x, 0) * 4); for (let j = 0; j < h + e; j++) { const f = j / (h + e); lift(im, x, y - j, f < 0.4 ? d : f < 0.75 ? Math.round(d / 2) : 0); } }
 }
+
+// every pixel moved d steps along its own master ramp (d a number or fn(x, y) -> steps), rows y0..y1: a whole wall set back in value
+// without leaving the ramps (a back wall's mean stays under the floors' lit tops)
+const RMAP = new Map(); for (const T of [E, Z]) for (const R of Object.values(T)) if (Array.isArray(R)) R.forEach((c, i) => { if (!RMAP.has(c)) RMAP.set(c, [R, i]); });
+export function shade(im, d, y0 = 0, y1 = im.h) {
+  for (let y = y0; y < y1; y++) for (let x = 0; x < im.w; x++) { const k = y * im.w + x, e = RMAP.get(im.d[k]); if (!e) continue; const dd = typeof d === 'function' ? d(x, y) : d; if (!dd) continue;
+    im.d[k] = e[0][Math.max(0, Math.min(e[0].length - 1, e[1] + dd))]; }
+  return im;
+}
+// uncoursed rubble: stones tried at random places on the torus, biggest first, each laid only where it clears the stones already laid by
+// a joint; draw(x, y, w, h, k) paints one. Not courses: no two keys share this with flintCourses.
+export function rubble(im, o) {
+  const S = im.w, sd = o.seed ?? 1, occ = new Uint8Array(S * im.h), n = o.tries ?? 1400, J = o.joint ?? 1;
+  for (let k = 0; k < n; k++) { const f = k / n, w = o.w(f, hash(k, 1, sd)), h = o.h(f, hash(k, 2, sd)), x = Math.floor(hash(k, 3, sd) * S), y = Math.floor(hash(k, 4, sd) * im.h);
+    let ok = w >= 3 && h >= 3; for (let j = -J; j < h + J && ok; j++) for (let i = -J; i < w + J; i++) if (occ[wrap(y + j, im.h) * S + wrap(x + i, S)]) { ok = false; break; }
+    if (!ok) continue; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ[wrap(y + j, im.h) * S + wrap(x + i, S)] = 1;
+    o.draw(x, y, w, h, k); }
+}
+// herringbone: long flints split and set aslant, a course leaning one way, the next the other; stones 2..4 px thick with lime between,
+// lit along the upper edge that faces the light, the odd one short or broken. A course from y0, h tall, lean +1 ( / ) or -1 ( \ ).
+export function herring(im, y0, h, lean, seed) {
+  const S = im.w; let x = Math.floor(hash(y0, 1, seed) * 5), k = 0;
+  while (x < S) { const th = 2 + Math.floor(hash(k, y0, seed) * 2.4), q = hash(k, y0, seed + 1), ft = flintTone(q), cut = hash(k, y0, seed + 2) < 0.18 ? 2 + Math.floor(hash(k, y0, seed + 3) * 3) : 0;
+    for (let j = 1; j < h - 1 - cut; j++) { const sx = x + (lean > 0 ? h - 2 - j : j - 1);
+      for (let t = 0; t < th; t++) { const edgeLit = lean > 0 ? t === th - 1 : t === 0, edgeDk = lean > 0 ? t === 0 : t === th - 1;
+        let v = ft.b + (edgeLit ? 1 : edgeDk ? -1 : 0) + (j === 1 ? 0.5 : 0) + (j > h * 0.6 ? -0.4 : 0);
+        const R = (t === th - 1 || t === 0) && hash(k, j, seed + 4) < 0.12 ? BN : ft.R; P(im, sx + t, y0 + j, idx(R, R === BN ? 1.6 : v)); tagSet(im, sx + t, y0 + j, 1); } }
+    x += th + 1 + (hash(k, y0, seed + 5) < 0.3 ? 1 : 0); k++; }
+}

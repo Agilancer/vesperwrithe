@@ -1,65 +1,68 @@
 // Mages' Rise, FLOOR scenery (33 pieces, all at: 'floor', back layer; parts _scenery_a.._d.mjs, kit _scenery_kit.mjs; key prefix sf_).
-// ROSTER (key, title, size w x h, what and why). Heights against Straker (64; 1 m is about 37 px; belt 34..40, seat 22..28).
-//  a  sf_ward_menhir     standing ward-stone           24 x 66  a tall tapering dressed stone in a socket slab, a column of four cut glyphs holding
-//                                                                a faint violet, a constellation of brass ward-nails under them, rain streaks (66 = 1.8 m)
-//  a  sf_holed_stone     sighting stone                30 x 38  a chamfered slab bored through near the top, a brass sight-ring in the bore and four
-//                                                                cut sight-lines; the room shows through the hole (for laying out ward lines; no lens)
-//  a  sf_ward_broken     broken ward-stone             56 x 26  the stump in its socket, live glyph and nails, violet crystal teeth growing in the
-//                                                                break; the head lies beside it on its side, its glyphs gone dead and grey
-//  a  sf_brass_marker    brass ward-marker             16 x 28  a knee-high octagonal stone bollard capped and banded in dull brass, one glyph:
-//                                                                where a ward line crosses a lane (chalk-free: the line is in the stone)
-//  a  sf_nail_block      nail-ward blank on bearers    44 x 28  a fresh-cut ward-stone being studded: brass nails driven in a constellation, the
-//                                                                finished lines lit violet, two nails still proud; the nail-maul leant on it, a nail bag
-//  a  sf_interlace_panel interlace screen panel        40 x 45  a loose pierced-stone knotwork panel stood on a skid, wedged, a lewis ring in its top
-//                                                                to lift it: the room shows through the piercing (not a patch of wall: a stone in transit)
-//  a  sf_chain_pier      gate-pier with the Duke's chain 44 x 42 a squat ablaq gate-pier (pale and violet-black courses) under a slate cap; the
-//                                                                Duke's ochre chain padlocked to its ring and dropped in a swag, its glyph gone dead
-//  a  sf_tuning_forks    ward-bell tuning forks        36 x 44  three iron forks of graded pitch stood on an oak sounding box, a felt striker on the
-//                                                                lid, a brass note-plate: how the ward-bells are tuned (prongs up)
-//  b  sf_crystal_outcrop crystal breaking out of rock  50 x 40  a boss of dark Rise rock split by violet and blue prisms, rooted, muted, lit on the
-//                                                                sunward facets only (a growth, never a gem)
-//  b  sf_crystal_sledge  quarried spar on a sledge     68 x 22  one long six-sided crystal spar cut from the outcrop, lashed on an oak sledge with
-//                                                                its hauling rope coiled at the nose
-//  b  sf_geode_half      split geode on chocks         36 x 34  the cut half of a great geode stood on its rim on oak chocks, face out: banded agate
-//                                                                rings round a hollow of violet crystal teeth
-//  b  sf_ward_cage       crystal in a ward-cage        30 x 44  a stray crystal grown through the paving, caged in iron hoops and bars on a stone
+// ROSTER (key, title, bounds w x h, what and why). Heights against Straker (64; 1 m is about 37 px; belt 34..40, seat 22..28).
+//  a  sf_ward_menhir     standing ward-stone           26 x 69  a tall tapering dressed stone in a violet-black socket slab, a column of four cut
+//                                                                glyphs holding a faint violet, a constellation of brass ward-nails, rain streaks (1.85 m)
+//  a  sf_holed_stone     sighting stone                32 x 39  a ring-stone (a disc bored through) in a slotted socket, a brass sight-ring in the
+//                                                                bore, a cut groove round it and twelve sight-lines: for laying out ward lines (no lens)
+//  a  sf_ward_broken     broken ward-stone             57 x 33  the stump in its socket with a live glyph, ice-blue crystal teeth grown in the break,
+//                                                                a violet seep; the head lies beside it cracked, its nails cold
+//  a  sf_brass_marker    brass ward-marker             18 x 30  a knee-high octagonal stone bollard with a pyramid head, a brass neck band and a
+//                                                                brass glyph plate: where a ward line crosses a lane (chalk-free)
+//  a  sf_nail_block      nail-ward blank on bearers    43 x 29  a fresh-cut ward-stone being studded on two oak bearers: brass nails in a
+//                                                                constellation, the finished lines lit, two nails still proud; the nail-maul leant on it
+//  a  sf_interlace_panel interlace screen panel        40 x 44  a loose pierced-stone panel of interlocking rings stood on a skid and wedged: the
+//                                                                room shows through the piercing (a stone in transit, not a patch of wall)
+//  a  sf_chain_pier      gate-pier with the Duke's chain 43 x 43 a squat ablaq gate-pier under a slate cap, its glyph dead; the Duke's ochre chain
+//                                                                padlocked to its iron ring and dropped in a swag
+//  a  sf_tuning_forks    ward-bell tuning forks        36 x 45  three graded iron forks (great-bell pitch, so oversized) in brass sockets on an
+//                                                                oak sounding box, a felt striker: how the ward-bells are tuned (prongs up)
+//  b  sf_crystal_outcrop crystal breaking out of rock  49 x 36  a boss of dark Rise rock split down its shoulder, violet and blue prisms breaking out
+//                                                                of the split and flanks, rooted, lit on the moonward facets (a growth, never a gem)
+//  b  sf_crystal_sledge  quarried crystal on a sledge  70 x 34  a hewn block of the outcrop (punch-marks) with its druse still on it, lashed on a
+//                                                                curl-nosed oak sledge, the hauling rope coiled at the nose
+//  b  sf_geode_half      split geode on chocks         33 x 36  the cut half of a great geode stood on its rim on oak chocks: rind, agate bands, a
+//                                                                hollow packed with violet druse lit on its lower wall
+//  b  sf_ward_cage       crystal in a ward-cage        30 x 43  a stray crystal grown through the paving, caged in iron bars and hoops on a stone
 //                                                                collar to stop it spreading; the cage door padlocked with the Duke's lock
-//  b  sf_chained_coffer  sealed ward-coffer            34 x 36  a gabled reliquary coffer on a stone footing, its brass-studded sides glyph-cut;
-//                                                                the Duke's ochre chain wrapped round it twice and padlocked at its side
-//  b  sf_orb_stand       ward-orb on a stand           20 x 46  a muted crystal orb (12) held in four brass claws on a slender turned iron stand
-//                                                                on a three-toed foot, its glow a step's lift inside it
-//  b  sf_lamp_pillar     ward-lamp pillar (unlit)      22 x 84  a slim stone pillar carrying a pierced lamp-head of knotwork with a crystal in it, a
-//                                                                slate cap; candle-less, no flame: a faint violet in the crystal
-//  b  sf_cracked_bell    cracked ward-bell             40 x 34  a bronze ward-bell taken down and stood mouth-down on oak chocks, a crack up from
-//                                                                its lip, its glyph band green with age; the clapper laid beside it
-//  c  sf_tracer_desk     glyph-tracer's desk and stool 54 x 44  a slant-topped oak desk (slope 34..40) with a glyph rubbing pinned to it, an ink
-//                                                                horn and a brass straight-edge; a three-legged stool (seat 20)
-//  c  sf_college_bench   college bench                 60 x 26  an oak seat (22) on two stone ends pierced with knotwork, a royal-blue mantle
+//  b  sf_chained_coffer  sealed ward-coffer            35 x 31  an iron-bound, slate-dark coffer under a low slate gable (a rune cut in its stone
+//                                                                roundel), wrapped twice in the Duke's ochre chain and padlocked at the side: strapped,
+//                                                                not the game's chest
+//  b  sf_orb_stand       ward-orb on a stand           20 x 47  a muted ice orb (12) in brass claws on a turned iron tripod stand, its violet a
+//                                                                crescent low on the west, never a pupil
+//  b  sf_lamp_pillar     ward-lamp pillar (unlit)      18 x 86  a slim banded stone pillar carrying a lamp-head with one lancet showing a violet
+//                                                                crystal, a slate cap; candle-less, no flame (the lamp sits 70+ up)
+//  b  sf_cracked_bell    cracked ward-bell             45 x 36  a bronze ward-bell taken down and stood on oak chocks, a crack up from its lip, its
+//                                                                glyph band dead, a little verdigris; the clapper laid beside it
+//  c  sf_tracer_desk     glyph-tracer's desk and stool 54 x 51  an oak desk (top 34..40) with a charcoal glyph rubbing hung over its apron, an
+//                                                                ink-horn and quill, a brass straight-edge; a stool (seat 20)
+//  c  sf_college_bench   college bench                 60 x 26  an oak seat (22) on two stone ends pierced lozenge-in-lozenge, a royal-blue mantle
 //                                                                folded over one end
-//  c  sf_scroll_urn      urn of rolled ward-charts     26 x 40  a ridged stoneware urn (30) packed with rolled charts tied in blue and ochre cord
-//  c  sf_grimoire_weight grimoires under a ward-weight 34 x 26  three strapped grimoires lying flat, pressed shut by a domed glyph-stone weight
-//                                                                with an iron lifting ring
-//  c  sf_glyph_crate     crate of ward-blanks          42 x 30  a slatted crate branded with a ward-glyph in blue, its lid leant against it, slate
-//                                                                and stone blanks packed in straw inside
-//  c  sf_glyph_banker    glyph-cutter's banker         44 x 36  a mason's banker (a stone slab on a stout oak stand at 30) with a half-cut glyph
-//                                                                tile, a claw chisel, a round mallet, chips at its foot
-//  c  sf_herb_trough     planter of ward-herbs         46 x 32  an ablaq stone trough of violet-flowering herbs (lavender spikes, grey sage)
-//  c  sf_ward_jar        ward-water jar                24 x 42  a lidded blue-glazed stoneware jar on an iron ring-stand, its glyph band, a dipper
-//  d  sf_staff_tub       staves in a stand             26 x 74  five mages' staves (60..70) of different heads in an iron-hooped stone tub
-//  d  sf_halberd_rest    guard halberds at rest        32 x 82  three blue-guard halberds (2 m = 76) blades UP in a drilled stone block, held by
-//                                                                an iron collar, royal-blue pennons under the heads
-//  d  sf_censer_stand    censer on a crook stand       32 x 76  a wrought-iron crook stand on a tripod foot, a pierced brass censer on three chains
-//                                                                (its foot at 44), a thin thread of mist
-//  d  sf_sigil_post      sigil signpost                44 x 94  a stone post with two iron arms carrying glyph boards (lowest edge at 70), a tiny
-//                                                                ward-bell on the top arm
-//  d  sf_blue_standard   the Rise's royal-blue standard 34 x 108 a pole (3 m) in a weighted stone base with a royal-blue standard on a crossbar,
-//                                                                a slate-grey ward-key on it, a swallowtail hem (cloth: the livery colour)
-//  d  sf_plumb_tripod    ward-setter's plumb tripod     38 x 60 an oak surveying tripod with a brass head from which a crystal plumb-bob hangs on a
-//                                                                cord over a brass floor-plate: how a ward-stone is sited
-//  d  sf_tessera_tray    tray of mosaic offcuts        38 x 18  a shallow tray of rhomb-tile offcuts for the tumbling-block floors, a stack beside
-//  d  sf_slate_rack      slater's rack                 42 x 28  lozenge-cut slates stood on edge in an oak rack, a slater's hammer hung on its end
-//  d  sf_seal_press      ward-seal press               40 x 46  a small iron screw press on a stone block, its tommy-bar across the top, a brass
-//                                                                ward-plate on the bed under the platen
+//  c  sf_scroll_urn      urn of rolled ward-charts     24 x 44  a ribbed slate-glazed urn packed with rolled charts tied in blue and ochre cord
+//  c  sf_grimoire_weight grimoires under a ward-weight 32 x 31  three grimoires lying flat, fore-edges to us, strapped and buckled, pressed by a
+//                                                                tapered glyph-stone weight with an iron ring
+//  c  sf_glyph_crate     crate of ward-blanks          45 x 35  a slatted crate stencilled with blue ward-glyphs, stone blanks stood up in straw in
+//                                                                it, rope handles, its lid leant against it
+//  c  sf_glyph_banker    glyph-cutter's banker         40 x 40  a mason's banker (a stone slab on a stout oak stand, top 34) with a rough blank and a
+//                                                                half-cut glyph, a chisel, the mallet lying, chips at its foot
+//  c  sf_herb_trough     planter of ward-herbs         44 x 33  a ward-stone trough with a violet-black inlay course, lavender spikes and grey sage
+//  c  sf_ward_jar        ward-water jar                24 x 43  a lidded blue-glazed jar on an iron ring-stand, its glyph band, a brass dipper
+//  d  sf_staff_tub       staves in a stand             25 x 76  five mages' staves (60..70; crook, crystal tip, fork, ring, knob) in a hooped stone tub
+//  d  sf_halberd_rest    guard halberds at rest        30 x 83  three blue-guard halberds (2 m) blades UP in a drilled stone block, held by an iron
+//                                                                collar, royal-blue pennons under the heads
+//  d  sf_censer_stand    censer on a crook stand       29 x 75  a wrought-iron crook stand on a tripod foot, a pierced bronze censer on three thin
+//                                                                chains (foot at 44), a thread of mist; cold, no flame
+//  d  sf_sigil_post      sigil signpost                47 x 109 a stone post with two iron arms carrying slate glyph boards (lowest edges 88 and 94
+//                                                                over the floor, clear of his head), a tiny ward-bell
+//  d  sf_blue_standard   the Rise's royal-blue standard 30 x 110 a yew pole (3 m) in a hooped stone drum, a royal-blue swallowtail standard on a
+//                                                                crossbar with a slate-grey ward-key, an iron ring finial
+//  d  sf_plumb_tripod    ward-setter's plumb tripod    35 x 59  an oak surveying tripod with a brass head, a crystal plumb-bob on a cord over a
+//                                                                setting-out stone cut with a cross: how a ward-stone is sited
+//  d  sf_tessera_tray    mosaic offcut stack           47 x 30  sawn slabs of the three stones (pale, violet-black, black) stacked on chocks, cut
+//                                                                rhombs by them, the tumbling-block sample panel stood on its edge against the stack
+//  d  sf_slate_rack      slater's stack                46 x 25  dark slates stacked in courses on an oak pallet, tied with cord, a lozenge slate
+//                                                                leant face-out at its end, the slater's hammer on top and his ripper leant by it
+//  d  sf_seal_press      ward-seal press               44 x 48  a small iron screw press on a stone block: arch frame, screw, platen, a fly-bar
+//                                                                with two balls, a brass ward-plate on the bed
 // Light: the moon, upper right. Outline: ENV.deep[0].
 import { mk, item, Shape, render, box, cyl, flat, block, chips, stoneSh, streaks, footGrime, glyph, etch, nail, prism, rock, limb, strap, post, timber, turned,
   chain, padlock, idx, cylTone, up, dn, H, cl, lerp, tp, PL, ST, DP, IR, BZ, GV, GL, IC, WD, BK, EA, GR, LF, VB, OC, ROY, CRV, CRB, OAK, SLT, RB, RG } from './_scenery_kit.mjs';

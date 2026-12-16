@@ -72,7 +72,7 @@ export function mould(img, x, y, w, rows, R, b, o = {}) { for (let j = 0; j < ro
 // VERMICULATION: the block's face carved into worm tracks. A labyrinth (the zero set of a few cosines of one wavelength in random directions,
 // warped): sunk channels about 2 px wide between raised worms; each channel's lower lip takes the moon (its floor faces up), the worm over
 // it is shaded; a plain drafted margin (m px) round the face. Lone pixels are cleaned away (no single-pixel noise).
-export function vermic(img, x, y, w, h, R, b, seed = 1, o = {}) { const m = o.m ?? 2, lam = o.lam ?? 5, N = 5, k = (2 * Math.PI) / lam, th = o.th ?? -0.15;
+export function vermic(img, x, y, w, h, R, b, seed = 1, o = {}) { const m = o.m ?? 2, lam = o.lam ?? 4, N = 5, k = (2 * Math.PI) / lam, th = o.th ?? -0.15;
   const ws = []; for (let q = 0; q < N; q++) ws.push([Math.cos(H(q, seed, 1) * Math.PI), Math.sin(H(q, seed, 1) * Math.PI), H(q, seed, 2) * 6.28]);
   const f = (i, j) => { const wx = i + 1.6 * Math.sin(j * 0.45 + seed), wy = j + 1.6 * Math.sin(i * 0.4 + seed * 2); let v = 0; for (const [a, c, p] of ws) v += Math.cos(k * (wx * a + wy * c) + p); return v / N; };
   const iw = w - 2 * m, ih = h - 2 * m, ch = new Uint8Array(Math.max(0, iw * ih));
@@ -103,6 +103,16 @@ export function mossAt(img, x, y, w, o = {}) { for (let i = 0; i < w; i++) { con
 // a stroke of gilt (or any ramp) through points, w px thick, rendered as a lit bead: tops and east edges take the light
 export function giltStroke(img, pts, w = 2, R = GILT, b = 2, o = {}) { const sh = new Shape(img.w, img.h); sh.curve(pts, 1, w, o.n ?? 30);
   render(img, sh, { 1: { R, b, mode: 'box', hi: 1, rt: 1, lo: 1, lf: 1 } }); return sh; }
+// a spiral (a scroll's curl) of `turns` from radius r0 at angle a0 inward to r0 * k, turning dir (+1 clockwise on screen)
+export function spiral(cx, cy, r0, a0, turns = 1, dir = 1, k = 0.25, n = 24) { const p = []; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + dir * t * turns * 2 * Math.PI, r = r0 * (1 - (1 - k) * t); p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; }
+// curl the end of a polyline: a spiral of `turns` continuing the way the line was turning (or `sense`), radius cr, tightening to k * cr
+export function curlEnd(pts, cr = 2.5, turns = 0.9, k = 0.3, sense = 0) { const n = pts.length - 1, [ax, ay] = pts[n - 2] || pts[0], [bx, by] = pts[n - 1], [qx, qy] = pts[n];
+  const d1x = bx - ax, d1y = by - ay, d2x = qx - bx, d2y = qy - by, L = Math.hypot(d2x, d2y) || 1, cr0 = d1x * d2y - d1y * d2x, s = sense || Math.sign(cr0) || 1;
+  const cx = qx + s * (-d2y / L) * cr, cy = qy + s * (d2x / L) * cr; return [...pts, ...spiral(cx, cy, cr, Math.atan2(qy - cy, qx - cx), turns, s, k, 14).slice(1)]; }
+// a C-scroll from p0 to p1 bulging by `bulge` px to one side, both ends curled into the hollow of the C
+export function cscroll(p0, p1, bulge, cr = 2.5, n = 16) { const [x0, y0] = p0, [x1, y1] = p1, L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+  let mid = []; for (let i = 0; i <= n; i++) { const t = i / n, b = 4 * bulge * t * (1 - t); mid.push([lerp(x0, x1, t) + nx * b, lerp(y0, y1, t) + ny * b]); }
+  mid = curlEnd(mid, cr); mid = curlEnd(mid.reverse(), cr).reverse(); return mid; }
 // a C-scroll: an arc from angle a0 to a1 round (cx, cy), radius r, ending in a curl of radius rc at its end
 export function scrollPts(cx, cy, r, a0, a1, curl = 0.45, n = 14) { const p = []; for (let i = 0; i <= n; i++) { const t = i / n, a = lerp(a0, a1, t), rr = r * (1 - curl * Math.max(0, (t - 0.55) / 0.45) ** 1.3); p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return p; }
 

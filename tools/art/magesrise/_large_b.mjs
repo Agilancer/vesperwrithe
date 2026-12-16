@@ -63,7 +63,10 @@ const mageBench = () => mk(160, 96, (img) => { const F = 94, T = F - 36, x0 = 18
   oak(img, x0, T, x1 - x0, 5, 3, { seed: 2, checks: 6 });
   // the leg vice at the west end: chop, screw, tommy bar, parallel guide with its pin; the crystal gripped between chop and bench
   oak(img, x0 - 6, T - 6, 7, F - T + 2, 3, { vert: true, seed: 11, checks: 3 }); hl(img, x0 - 6, T - 6, 7, OK[5]);
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= 5) img.px(x0 - 3 + i, T + 11 + j, OK[i + j > 0 ? 4 : i + j < -1 ? 2 : 3]); line(img, x0 - 12, T + 15, x0 + 6, T + 7, OK[4]); line(img, x0 - 12, T + 16, x0 + 6, T + 8, OK[2]); rc(img, x0 - 13, T + 15, 2, 2, OK[3]); rc(img, x0 + 6, T + 6, 2, 2, OK[5]);
+    // the screw's round hub on the chop face (a dark ring round it), and the tommy bar dropped through it, hanging straight at rest
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = i * i + j * j, lit = i - j; if (d <= 18) img.px(x0 - 3 + i, T + 11 + j, d > 11 ? (lit > 1 ? OK[3] : OK[1]) : d > 5 ? OK[lit > 2 ? 5 : lit < -2 ? 2 : 4] : OK[lit > 0 ? 3 : 2]); }
+    for (let y = T + 4; y <= T + 21; y++) { img.px(x0 - 3, y, OK[y < T + 8 ? 4 : 3]); img.px(x0 - 2, y, OK[5]); img.px(x0 - 4, y, img.get(x0 - 4, y) ? OK[1] : 0); }
+    rc(img, x0 - 4, T + 2, 3, 2, OK[4]); img.px(x0 - 2, T + 2, OK[5]); rc(img, x0 - 4, T + 22, 3, 2, OK[3]); img.px(x0 - 4, T + 23, OK[2]);
   oak(img, x0 - 4, F - 9, 12, 3, 3, { seed: 12 }); for (let i = 0; i < 4; i++) img.px(x0 + 1 + i * 2, F - 8, OK[0]); vl(img, x0 + 3, F - 11, 2, IR[4]);
   crystal(img, x0 - 2, T - 6, 0.12, 15, 6, { b: 2, tl: 6, seed: 5 }); crystal(img, x0 + 1, T - 6, 0.45, 8, 4, { b: 2, tl: 4, seed: 6, phantom: false });
   // on the top: a mallet lying, wands standing in a holed block, a ward-stone half-cut on a leather pad, offcuts

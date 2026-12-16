@@ -178,8 +178,8 @@ export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72,
 export function lancet(T, cx, y0, w = 24, h = 34, o = {}) { const ys = y0 + Math.round(w * 0.62), yb = y0 + h, A = voussoirs(T, cx, ys, w, { t: o.t ?? 4, n: 9, hs: Math.round(w * 0.1), inset: 1, r: w * 0.85, keyRune: false, pale: o.pale, dark: o.dark });
   const inn = (x, y) => y < yb && (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw));
   const fill = (TT) => { for (let y = Math.floor(A.apex); y < yb; y++) for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { if (!inn(x, y)) continue; const q = (y - A.apex) / (yb - A.apex);
-      TT.px(x, y, o.lit ? at(Gl, (o.litB ?? 2.3) - q * 1.2 - (o.dim ?? 0)) : at(Dp, q < 0.2 ? 0.2 : 1)); }
-    if (o.grille !== false) lattice(TT, Math.floor(cx - w / 2), Math.floor(A.apex), Math.ceil(cx + w / 2), yb, inn, { p: o.p ?? 12, R: o.gR ?? Mb, b: o.lit ? 2.2 : (o.gB ?? 2.2), ox: Math.round(cx) - 6, oy: yb - 2 });
+      TT.px(x, y, o.lit ? at(Gl, (o.litB ?? 2.3) - q * 1.2 - (o.dim ?? T.dim ?? 0)) : at(Dp, q < 0.2 ? 0.2 : 1)); }
+    if (o.grille !== false) lattice(TT, Math.floor(cx - w / 2), Math.floor(A.apex), Math.ceil(cx + w / 2), yb, inn, { p: o.p ?? 12, R: o.gR ?? Mb, b: o.lit ? 2.2 - (o.dim ?? T.dim ?? 0) * 0.6 : (o.gB ?? 2.2), ox: Math.round(cx) - 6, oy: yb - 2 });
     else for (let y = Math.floor(A.apex) + 2; y < yb; y++) { TT.px(Math.round(cx) - 1, y, St[2]); TT.px(Math.round(cx), y, St[3]); } };
   if (o.lit && T.L && o.late !== false) T.L.push(fill); else fill(T);
   for (let x = Math.round(cx - w / 2 - 3); x < cx + w / 2 + 3; x++) { T.px(x, yb, St[5]); T.px(x, yb + 1, St[3]); T.px(x, yb + 2, St[1]); }
@@ -378,7 +378,7 @@ export function loggia(T, x0, x1, yb, o = {}) { const bw = o.bw ?? 44, hJ = o.hJ
   const fy = Math.round(ys - bw * 0.82 - 16); stringCourse(T, x0, x1, fy, { h: 10, seed: sd + 3 }); streaks(T, x0, x1, fy + 11, 16, { seed: sd, dens: 0.25 });
   if (o.upper) { const uy = fy - 4, uh = o.upper; ablaq(T, x0, uy - uh, x1, uy, { ref: uy, seed: sd + 5, pat: [1, 0] });
     bays.forEach((cx, i) => { const lt = o.litUp && i === (o.litBay ?? 1); lancet(T, cx - 9, uy - 54, 14, 32, { t: 3, lit: lt, p: 12 }); lancet(T, cx + 9, uy - 54, 14, 32, { t: 3, lit: lt, p: 12 }); });
-    const by = uy - 12; for (let x = x0; x < x1; x++) for (let y = by; y < uy; y++) T.px(x, y, Dp[1]); lattice(T, x0, by + 1, x1, uy - 1, null, { p: 12, ox: 0, oy: by - 1, b: 2.8 }); for (let x = x0; x < x1; x++) { T.px(x, by, Mb[4]); T.px(x, by + 1, Mb[2]); T.px(x, uy - 1, Mb[1]); }
+    const by = uy - 12; for (let x = x0; x < x1; x++) for (let y = by; y < uy; y++) T.px(x, y, Dp[1]); lattice(T, x0, by + 1, x1, uy - 1, null, { p: o.latP ?? 12, ox: 0, oy: by - 1, b: 2.8 }); for (let x = x0; x < x1; x++) { T.px(x, by, Mb[4]); T.px(x, by + 1, Mb[2]); T.px(x, uy - 1, Mb[1]); }
     for (let x = x0 - 4; x < x1 + 4; x++) for (let j = 0; j < 6; j++) T.px(x, uy - uh - 6 + j, at(Ir, 2 + (j === 0 ? 1.4 : j === 5 ? -1.4 : 0) + (pmod(x, 12) === 0 ? -0.8 : 0))); }
   return { fy, ys }; }
 

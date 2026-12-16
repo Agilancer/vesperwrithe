@@ -147,7 +147,7 @@ const tumbling = (img, x0, y0, w, h, ox = 0, oy = 0) => {
       const hx = c * PW + (r & 1 ? A : 0), hy = r * (PH / 2);
       const q = A / 2, top = [[hx + A, hy], [hx + 2 * A, hy + q], [hx + A, hy + 2 * q], [hx, hy + q]], west = [[hx, hy + q], [hx + A, hy + 2 * q], [hx + A, hy + 2 * q + S], [hx, hy + q + S]], east = [[hx + A, hy + 2 * q], [hx + 2 * A, hy + q], [hx + 2 * A, hy + q + S], [hx + A, hy + 2 * q + S]];
       if (inQ(px, py, top)) face = 0; else if (inQ(px, py, east)) face = 1; else if (inQ(px, py, west)) face = 2; }
-    img.px(x0 + x, y0 + y, face === 0 ? PL[6] : face === 1 ? VB[4] : face === 2 ? DP[2] : PL[3]); } };
+    img.px(x0 + x, y0 + y, face === 0 ? PL[5] : face === 1 ? VB[4] : face === 2 ? DP[1] : PL[3]); } };
 const tesseraTray = () => mk(48, 30, (img) => {
   // the stock, west: three sawn slabs of the three stones on two chocks, each a little longer or shorter than the next
   for (const x of [4, 20]) block(img, x, 26, 4, 3, OAK, 2, { hi: 1, bevel: false });
@@ -169,11 +169,19 @@ const tesseraTray = () => mk(48, 30, (img) => {
 const slateRack = () => mk(46, 32, (img) => {
   timber(img, 4, 28, 34, 4, OAK, 3, { seed: 4 });
   for (const x of [6, 19, 32]) block(img, x, 26, 4, 2, OAK, 2, { hi: 1, bevel: false });
-  for (let k = 0; k < 7; k++) { const a = Math.round((H(k, 1, 7) - 0.5) * 5), b = Math.round((H(k, 2, 7) - 0.5) * 5); for (let r = 0; r < 2; r++) { const y = 25 - k * 2 - r; for (let x = 5 + a; x < 36 + b; x++) { let c = r === 1 ? SLT[3] : SLT[2]; if (x >= 35 + b) c = r === 1 ? SLT[5] : SLT[4]; if (k === 6 && r === 1) c = x > 28 + b ? SLT[5] : SLT[4]; if (x === 5 + a) c = SLT[1]; img.px(x, y, c); } } }
-  for (const [x, y] of [[12, 17], [13, 17], [24, 21], [25, 21], [26, 21]]) img.px(x, y, SLT[1]);
+  // the stack in bundles: slates of a size laid in courses, each course's ends ragged where the slates lie unevenly, a dark bed line
+  // under each course; two bundles tied with cord round them; its top course lit by the moon
+  let y = 25;
+  for (let k = 0; k < 6; k++) { const th = k === 2 || k === 4 ? 3 : 2, a = Math.round((H(k, 1, 7) - 0.5) * 7), b = Math.round((H(k, 2, 7) - 0.5) * 7);
+    for (let r = 0; r < th; r++, y--) for (let x = 5 + a; x < 36 + b; x++) { const jag = H(x >> 1, k, 9); let c = r === 0 ? SLT[1] : r === th - 1 ? SLT[3] : SLT[2];
+      if ((x < 7 + a || x > 33 + b) && jag > 0.55 && r < th - 1) continue;
+      if (x >= 34 + b && r > 0) c = SLT[4]; if (k === 5 && r === th - 1) c = x > 26 + b ? SLT[5] : SLT[4]; if (x === 5 + a && r > 0) c = SLT[2]; img.px(x, y, c); } }
+  // the cord ties, over the top and down both faces
+  for (const x of [13, 27]) for (let yy = y + 1; yy < 26; yy++) if (img.a(x, yy)) { img.px(x, yy, (yy + x) % 3 === 0 ? RB[1] : RB[2]); }
   // one lozenge slate stood face-out against the west end: a long diamond with its nail hole
-  const lz = new Shape(46, 32); lz.poly([[1.5, 30], [7, 8], [10.5, 14], [5, 31]], 1); render(img, lz, { 1: { R: SLT, b: 3, mode: 'box', hi: 2 } });
-  img.px(7, 13, DP[0]); img.px(7, 14, SLT[1]);
+  const lz = new Shape(46, 32); lz.poly([[6, 9], [11, 19], [6.5, 31], [1, 20]], 1); render(img, lz, { 1: { R: SLT, b: 3, mode: 'box', hi: 1 } });
+  for (let y = 11; y < 29; y++) { const xs = []; for (let x = 0; x < 13; x++) if (lz.get ? lz.get(x, y) === 1 : false) xs.push(x); if (xs.length > 2) img.px(xs[xs.length - 1], y, SLT[5]); }
+  img.px(6, 14, DP[0]); img.px(6, 15, SLT[1]);
   // the hammer lying on the stack (claw west, pick east, the haft toward us) and the ripper leant on the east end
   for (let i = 0; i < 9; i++) img.px(17 + i, 10, IR[i > 5 ? 4 : 3]); img.px(17, 9, IR[3]); img.px(16, 9, IR[2]); img.px(25, 11, IR[3]);
   limb(img, 21, 11, 21.5, 11, 2, 2, ASH, 3); limb(img, 21, 11, 30, 10.5, 2, 2, ASH, 3);
@@ -210,6 +218,6 @@ export const ITEMS = [
   item('sf_blue_standard', "the Rise's royal-blue standard", blueStandard),
   item('sf_plumb_tripod', "ward-setter's plumb tripod", plumbTripod),
   item('sf_tessera_tray', 'mosaic offcut stack', tesseraTray),
-  item('sf_slate_rack', "slater's rack", slateRack),
+  item('sf_slate_rack', "slater's stack", slateRack),
   item('sf_seal_press', 'ward-seal press', sealPress),
 ];

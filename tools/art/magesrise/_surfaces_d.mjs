@@ -19,8 +19,8 @@ function crystalBedrock() {
       else c = lit > 0.35 ? idx(GV, 1) : lit > -0.2 ? idx(DP, 1) : idx(DP, 0);                                                               // the hollow: concave, lit low-west
       P(im, cx + x, cy + y, c); }
     // the teeth: small prisms standing in from the rind, pointing at the hollow's heart
-    const n = Math.round((rx + ry) * 0.9); for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + h3(k, sd, 152) * 0.3, bx = cx + Math.cos(a) * rx * 0.7, by = cy + Math.sin(a) * ry * 0.7, ang = Math.atan2(-(cx - bx), -(cy - by)) + Math.PI;
-      prism(im, Math.round(bx), Math.round(by), 2.5 + h3(k, sd, 153) * Math.min(rx, ry) * 0.45, 2.2, -Math.atan2(cx - bx, cy - by) + Math.PI, [GV, IC, GB][k % 3], k % 3 === 1 ? 3 : 2.4, { tip: 1 }); } };
+    const n = Math.round((rx + ry) * 0.9); for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + h3(k, sd, 152) * 0.3, bx = cx + Math.cos(a) * rx * 0.7, by = cy + Math.sin(a) * ry * 0.7, ang = Math.atan2(cx - bx, -(cy - by));
+      prism(im, Math.round(bx), Math.round(by), 2.5 + h3(k, sd, 153) * Math.min(rx, ry) * 0.45, 2.2, ang, [GV, IC, GB][k % 3], k % 3 === 1 ? 3 : 2.4, { tip: 1 }); } };
   geode(40, 17, 13, 9, 1); geode(101, 14, 7, 6, 2); geode(78, 64, 10, 7, 3); geode(18, 96, 8, 6, 4); geode(108, 108, 12, 8, 5);
   // veins: thin crystal threads along joints, in short lit runs (never single grains)
   for (const [x0, y0, len, dy, sd] of [[54, 8, 24, 0.3, 6], [2, 24, 16, -0.2, 7], [88, 30, 30, 0.15, 8], [56, 86, 26, -0.25, 9]]) for (let i = 0; i < len; i++) { const y = Math.round(y0 + dy * i); if (h3(i >> 2, sd, 154) < 0.25) continue; T(im, x0 + i, y, GV, i % 5 === 2 ? 3 : 2); T(im, x0 + i, y + 1, DP, 0.6); }

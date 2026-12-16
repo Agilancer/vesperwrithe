@@ -65,10 +65,10 @@ export const ITEMS = [
         px += Math.cos(a); py += Math.sin(a);
         stems.push([M(px), py, -Math.cos(a), Math.sin(a), Math.max(1, Math.round(w * (1 - k * 0.7)))]);
         if (depth < 2 && s > 6 && s % (depth ? 9 : 10) === 0) { const side = (s / 10) % 2 < 1 ? -1 : 1; grow(px, py, a + side * 0.7 - 0.25, Math.round(len * 0.45 * (0.6 + hash(s, sd, 115) * 0.5)), Math.max(1, w - 1), depth + 1, sd * 3 + s); }
-        if (s % 4 === 2 && s > 2) { const n = s % 8 < 4 ? 1 : -1, tx = -Math.sin(a) * n, ty = Math.cos(a) * n; bits.push([M(px + tx * 1.8), py + ty * 1.8, 3.0]); bits.push([M(px + tx * 2.8 + Math.cos(a)), py + ty * 2.8 + Math.sin(a), 4.2]); }   // thorns, raked downwind
+        if (depth < 2 && s % 6 === 3 && s > 2) { const n = s % 12 < 6 ? 1 : -1, tx = -Math.sin(a) * n, ty = Math.cos(a) * n; bits.push([M(px + tx * 1.8), py + ty * 1.8, 3.0]); bits.push([M(px + tx * 2.8 + Math.cos(a)), py + ty * 2.8 + Math.sin(a), 4.2]); }   // thorns, raked downwind
       }
-      if (depth > 0 && hash(Math.round(px), Math.round(py), 116) < 0.45) { const lx = Math.round(M(px)), ly = Math.round(py), dry = hash(lx, ly, 117) < 0.4;
-        for (const [dx, dy, t] of [[0, 0, 0], [-1, 0, 1], [-1, 1, 0], [0, 1, -1], [-2, 1, 0]]) bits.push([lx + dx, ly + dy, (dry ? 5.4 : 3.6) + t * 0.8, TURF]); }
+      if (depth > 0 && hash(Math.round(px), Math.round(py), 116) < 0.3) { const lx = Math.round(M(px)), ly = Math.round(py), dry = hash(lx, ly, 117) < 0.75;
+        for (const [dx, dy, t] of [[0, 0, 0], [-1, 0, 1], [-1, 1, 0], [0, 1, -1], [-2, 1, 0]]) bits.push([lx + dx, ly + dy, (dry ? 3.6 : 2.8) + t * 0.8, E.earth]); }
     };
     for (let k = 0; k < 6; k++) grow(((k * 21.3 + hash(k, 1, 118) * 10) % S), ((k * 47 + hash(k, 2, 118) * 20) % S), -1.9 - hash(k, 3, 118) * 0.15, 62 + hash(k, 4, 118) * 30, 3, 0, k + 1);
     // the side of a stem that faces the moon: the perpendicular nearer the light, snapped to a pixel step
@@ -77,8 +77,8 @@ export const ITEMS = [
     for (const [x, y, dx, dy, w] of stems) { const [lx, ly] = litSide(dx, dy); shade(Math.round(x), Math.round(y)); if (w >= 2) shade(Math.round(x) + lx, Math.round(y) + ly); }
     for (const [x, y] of bits) shade(Math.round(x), Math.round(y));
     for (const [x, y, dx, dy, w] of stems) { const [lx, ly] = litSide(dx, dy), X = Math.round(x), Y = Math.round(y);   // the rims first, then the cores over them
-      if (w >= 2) T.set(X + lx, Y + ly, THORN, 4.4); if (w >= 3) T.set(X - lx, Y - ly, THORN, 2.4); }
-    for (const [x, y, dx, dy, w] of stems) T.set(Math.round(x), Math.round(y), THORN, w >= 2 ? 1.4 : 2.8);
+      if (w >= 2) T.set(X + lx, Y + ly, THORN, 5); if (w >= 3) T.set(X - lx, Y - ly, THORN, 2.6); }
+    for (const [x, y, dx, dy, w] of stems) T.set(Math.round(x), Math.round(y), THORN, w >= 2 ? 1.4 : 3.2);
     for (const [x, y, t, R] of bits) T.set(Math.round(x), Math.round(y), R || THORN, t);
     return T.img();
   } },
