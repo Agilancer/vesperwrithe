@@ -6,6 +6,7 @@ import { Pen, E, ENV, HERO, INK, WHITE, biped, quad, ikp, chain, wing, fr, cycle
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as glacialknight } from './_glacialknight.mjs';
 import { kind as astronomer } from './_astronomer.mjs';
+import { kind as frostarcher } from './_frostarcher.mjs';
 
 const RC = E.rimecloth, SN = E.snow, CR = E.crys, ST = E.star, WO = E.wolf, AU = E.aurora, MO = E.moth, AS = E.astro, GOLD = E.gold, WOOD = ENV.wood;
 const arcLen = (pts) => { let t = 0; for (let j = 0; j + 1 < pts.length; j++) t += len(sub(pts[j + 1], pts[j])); return t; };
@@ -76,26 +77,7 @@ const GOLEM = {
 const golBase = { hip: [0, 19], lean: 6, curl: 4, an: [20, 20], af: [-10, 20], fn: [6, 0, 0], ff: [-6, 0, 0] };
 
 // ------------------------------------------------------------------------------------------------ Rime Archer
-// A hooded archer in a frost-stiff cloak, the face gone pale as snow; a bow of blue ice. It keeps its distance, nocks,
-// draws to the cheek and looses.
-const ARCH = {
-  d: { T: 15, UA: 8, FA: 8, TH: 11, SH: 11.5, ANK: 2, NK: 2.5, shD: 2.5, shN: -0.5, shF: 1.6 },
-  tw: [7, 6.5, 8.5], aw: [2.8, 2.4, 2], lw: [3.8, 3.2, 2.6], R: { body: RC, arm: RC, leg: WO, skin: SN }, sep: RC[0],
-  back: (k, g, p) => { const s = g.at(14, -3); k.tube([add(s, [-2, -4]), add(s, [-4, 8])], [4, 4], HERO.leather, { i: 2 }); for (const x of [-3.5, -1.5]) spike(k, add(s, [x, -4]), -100, 4, 2, SN, 4);
-    const sw = p.sw || 0; k.poly([g.at(15, -4), g.at(15, 3), add(g.at(0, -3), [-3 + sw, 12]), add(g.at(0, -3), [-8 + sw, 11])], RC, { i: 2 }); },
-  lower: (k, g, p) => { const f = g.at(1, 0), sw = p.sw || 0; k.poly([add(f, [-4.5, -1]), add(f, [4.5, -1]), add(f, [3.5 + sw, 10]), add(f, [-5 + sw, 10])], RC, { i: 2 }); k.line(add(f, [-4.5, 0]), add(f, [4.5, 0]), WO[3]); },
-  head: (k, g, p) => { const L = loc(g.head, (p.ha || 0) + (p.lean || 0) * 0.3); k.ball(L(0.5, -1), 4.4, 4.8, RC, { i: 3, hi: true }); k.poly([L(1.5, -2), L(4.6, -1.5), L(4.6, 2.6), L(1.5, 3)], SN, { i: 3 });
-    k.dot(L(3.4, -0.4), AS[0], 2, 1); k.px(L(4, -0.4), SN[5]); k.line(L(-1, -4.6), L(4.5, -3.2), RC[4]); },
-  hand: (k, el, h, far) => k.ball(h, 1.4, 1.3, SN, { i: far ? 2 : 3 }),
-  near: (k, g, p) => {
-    const h = g.armN.hand, s = g.armF.hand, bd = p.dr ? 2.5 : 0, top = add(h, [-3 - bd, -13]), bot = add(h, [-3 - bd, 13]);
-    k.tube(bez(top, add(h, [4, 0]), bot, 8), [1.6, 2, 2.4, 2.6, 2.6, 2.4, 2, 1.6, 1.4], CR, { i: 3 });
-    if (p.dr) { k.line(top, s, SN[4]); k.line(s, bot, SN[4]); } else k.line(top, bot, SN[3]);
-    if (p.ar) { const t = p.dr ? add(h, [7, 0]) : add(s, [14, 0]); k.line(s, t, WOOD[3]); spike(k, t, 0, 4, 2.6, CR, 4); }
-    k.mark('fire', add(h, [5, 0]));
-  },
-};
-const arBase = { hip: [0, 23.5], lean: 4, an: [30, 10], af: [-10, 20], fn: [4, 0, 0], ff: [-4, 0, 0] };
+// on the plate rig (tools/art/foes/_frostarcher.mjs, PLATE.frostarcher); only his arrow is baked here, below
 
 // ------------------------------------------------------------------------------------------------ Crystal Spider
 // A spider the size of a dog with a body of violet crystal; it hangs from the vault on a thread and lets itself down
@@ -286,19 +268,9 @@ export const KINDS = {
     },
     shots: { snowball: { n: 2, dur: 4, cell: [20, 20, 10, 10], draw: ballShot } },
   },
+  // painted on the plate rig (PLATE.frostarcher); his arrow is the family's own missile and bakes here as it always has
   frostarcher: {
-    name: 'Rime Archer', cell: [112, 96, 48, 84], base: arBase, draw: (k, p) => biped(k, ARCH, p),
-    anims() {
-      const b = arBase, H = b.hip[1];
-      return {
-        idle: { loop: true, frames: [fr(16, {}), fr(14, { hip: [0, H - 0.4], sw: 0.5 }), fr(16, { hip: [0, H - 0.5], sw: 1 }), fr(14, { sw: 0.4 })] },
-        move: walkBiped(b, { stride: 9, lift: 3, bob: 1, swing: 16, n: 8, dur: 6, extra: (t) => ({ sw: S(t) * 1.5 }) }),
-        attack: { hit: 3, frames: [fr(10, { an: [60, 10], afT: [6, 36], ar: 1 }), fr(8, { an: [86, 0], afT: [9, 41], ar: 1, lean: 0 }), fr(18, { an: [90, 0], afT: [0, 43], ar: 1, dr: 1, lean: -2, fn: [7, 0, 0], ff: [-6, 0, 0] }),
-          fr(3, { an: [92, 0], afT: [-4, 43], lean: -3, fn: [7, 0, 0], ff: [-6, 0, 0] }), fr(14, { an: [90, 0], afT: [-5, 41], lean: -2, fn: [7, 0, 0], ff: [-6, 0, 0] }), fr(10, { an: [50, 10] })] },
-        hurt: { frames: [fr(3, { lean: -10, ha: -10, an: [60, 30], hip: [-1, H] }), fr(8, { lean: -2 })] },
-        death: { frames: bipedDeath(H, down({ hip: [2, 4.5], fn: [-14, 0.5, 0], ff: [-16, 0.5, 0] })) },
-      };
-    },
+    name: 'Rime Archer', anims: () => ({}),
     shots: { arrow: { angles: HALF, n: 1, cell: [32, 32, 16, 16], draw: arrowShot } },
   },
   crystalspider: {
@@ -407,4 +379,5 @@ export const KINDS = {
 export const PLATE = {};
 PLATE.glacialknight = glacialknight();
 PLATE.astronomer = astronomer();
+PLATE.frostarcher = frostarcher();
 export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta); return { atlas, meta }; }

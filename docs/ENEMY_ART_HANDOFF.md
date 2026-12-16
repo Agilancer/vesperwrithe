@@ -886,3 +886,55 @@ node tools/check_enemy_art.mjs 2300ac23 bosun tidepriest astronomer
 
 The check covers 15 clips, 91 timeline entries and 742 unchanged frame keys. Next set: the Rime Archer, the Kite
 Rider and the Sky Lancer.
+
+## The scattered people, the ramparts · set 13 · Rime Archer, Kite Rider, Sky Lancer · 16 December 2026
+
+`_frostarcher.mjs` (frost) and `_kiterider.mjs` and `_skylancer.mjs` (sky) repaint three more of the scattered people:
+an archer of the observatory and two fliers of the ramparts, the sky family's first plate-rig kinds (`PLATE` through
+`bakePlatedAs('sk', ...)`). The arrow, the firepot and the blaze still bake from the old defs and are untouched.
+
+- Rime Archer: a ranger in warm grey wool, an 11 px hood with a short liripipe over a white fur ruff, a teal scarf over
+  the lower face, a quilted blue-grey jerkin, fur-wrapped shins, a short horn recurve with hoar. A half draw, an
+  18-tick hold at the jaw from a braced bent-knee stance, the loose with the string hand thrown back, the next arrow
+  pulled up out of the quiver and laid on the string. To die he is jolted, bows over and pitches face-down over his
+  feet; the cloak lies over him and the bow rests tipped on his glove.
+- Kite Rider: the owner's goblin under a blood-red war-kite with a painted roundel and a tail of bows, a leather cap
+  with goggles pushed up, a mustard scarf streaming, a strap harness, a bag of firepots. He hangs from a bridle toggle,
+  the body a quarter beat behind the kite and the legs a quarter behind the body. He lights a pot at his shoulder and
+  lets it drop from his open hand at the release point. To die the spar snaps and the kite tears, he tumbles under the
+  rag and lands on his back in the wreck just as the runtime brings him to the floor.
+- Sky Lancer: a soldier of the sky-guard in a sallet, a breastplate and mail on strapped brown-and-cream hawk wings,
+  with a pennoned lance. He rears back with the wings thrown up and the lance coming level, folds them and jousts past
+  at his own height with one streak off the shaft. To die he falls face-down with one wing draped over him and his
+  hand on the lance.
+
+What the reviews taught, beyond set 12:
+
+- A hood as wide as the shoulders is a bobble-head: keep it to 11 px with a neck of fur under it.
+- A missile leaves where the hand opens: if `at` is fixed, the art goes to it, or the pot hops back at the release.
+- A dead flier falls under the runtime's gravity: time the last tumble frame and the heap to the landing.
+- A dead wing needs uneven, tapering bands; a checker or even stripes read as noise or a log.
+- A hand at the front of a face-down helm with wings beside it is a dead bird's beak.
+- A limb standing straight up out of a heap is a cartoon death.
+- A bow lying dead level with both tips up is a sled; tip it onto something.
+
+Reviews: two rounds. Round 1 the art critic asked for a revision of the Rime Archer (his hood made him a hooded
+child) and approved the Kite Rider and the Sky Lancer with should-fixes (a weak tell, cords like antennae, a dead
+hawk's beak, a checkered wing); the animation critic asked for a revision of the Kite Rider (his pot jumped back on
+release) and approved the other two with should-fixes (a fall that pivoted about the head, a heap that fell through
+the air). Round 2 both approved all three, and a few last cheap should-fixes followed (the bow tipped onto his glove,
+a lit edge on the cloak, the boots standing whole, the dead goblin's arm laid down, the kite's eye shrunk to a
+roundel, the dead wing's bands staggered).
+
+Known open items: the arrow laid on the string at the end of the Archer's attack is gone in the idle that follows;
+the Archer stands 53 px against the Wall Archer's 66; the goblin's open hand on the release is green on green; the
+Kite Rider is 56–58 px tall with the kite against a 52 px body; a little fine texture is left where the Lancer's far
+wing shows under the dead one. Live review was each spawned next to the hero in the Barbican (the fliers above him)
+on desktop and phone size; the roster reports frost and sky 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs dd72e5a7 frostarcher kiterider skylancer
+```
+
+The check covers 16 clips, 68 timeline entries and 586 unchanged frame keys. Next set: the Storm Herald, the last of
+the seven scattered people.
