@@ -371,10 +371,11 @@ function updateZombies() {
       const an = A.walk, rate = st.speed / an.speed, [i0] = animAt(an, z.at); z.at += rate; const [i1] = animAt(an, z.at);
       if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else { setState(z, 'idle'); z.block = 30; } }
       if (Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12)) setState(z, 'idle'); // never walks through its prey
+      else if (F.queued(z)) { setState(z, 'idle'); z.block = irnd(14, 30); }   // another of the dead is in front: it waits its turn, a pace back
       if (Math.random() < 0.002) sfx('groan');
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
-    if (z.state === 'idle' || z.state === 'walk') F.separate(z, 22);   // a horde fans out rather than stacking on one pixel
+    if (z.state !== 'rise' && z.state !== 'attack') F.separate(z, 24);   // a horde fans out rather than stacking on one pixel
     // touching the dead hurts, but less than being struck
     if (z.state !== 'rise' && z.state !== 'hurt' && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
   }

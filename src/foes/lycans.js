@@ -48,9 +48,10 @@ function rally(e, F) {
 }
 // on its cooldown, near him: it prowls to and fro at a length off, facing him, never stood still in his reach
 function stalk(e, F, hold) {
-  if (F.G.enemies.some((o) => o !== e && !o.dead && !o.dying && o.ground !== false && Math.abs(o.y - e.y) < 20 && Math.abs(o.x - e.x) < 20)) e.wide = F.G.tick + 40;   // a body at its shoulder: a stride wider
-  if (e.wide > F.G.tick) hold += 30;
-  const p = F.p, sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 14, d = p.x + (Math.sign(e.x - p.x) || 1) * (hold + sway) - e.x;
+  const p = F.p, o = F.G.enemies.find((o) => o !== e && !o.dead && !o.dying && o.ground !== false && Math.abs(o.y - e.y) < 20 && Math.abs(o.x - e.x) < 20);
+  if (o) { e.wide = F.G.tick + 40; e.wideS = Math.abs(o.x - p.x) > Math.abs(e.x - p.x) ? -1 : 1; }   // a body at its shoulder: it keeps a stride inside or outside it
+  if (e.wide > F.G.tick) hold = Math.max(40, hold + e.wideS * 28);
+  const sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 14, d = p.x + (Math.sign(e.x - p.x) || 1) * (hold + sway) - e.x;
   if (Math.abs(d) > 3) { e.face = Math.sign(d); const m = F.walk(e, speedOf(e, F)); F.face(e); if (m) { if (e.state !== 'move' || e.anim !== 'move') go(e, F, 'move'); return; } }
   F.face(e); if (e.state !== 'idle') go(e, F, 'idle');
 }

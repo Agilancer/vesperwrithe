@@ -148,7 +148,13 @@ export const F = {
       const ady = Math.abs(o.y - e.y); if (ady > 20) continue; const d = e.x - o.x, ad = Math.abs(d); if (ad >= min) continue;
       const s = d ? Math.sign(d) : (e.sid ?? (e.sid = Math.random() < 0.5 ? -1 : 1)); push += (s * (min - ad)) / min;
     }
-    if (!push) return 0; const k = e.fam && fst(e).armour ? 0.7 : 1.6, v = clamp(push * k, -2.2, 2.2); return F.nudge(e, v) ? v : 0;
+    if (!push) return 0; const k = e.fam && fst(e).armour ? 0.9 : 2.2, v = clamp(push * k, -2.6, 2.6); return F.nudge(e, v) ? v : 0;
+  },
+  // another body just ahead of it on its floor, between it and him: it waits its turn rather than walk into a back
+  queued(e, gap = 26) {
+    const s = Math.sign(G.player.x - e.x) || e.face;
+    for (const o of G.enemies) { if (o === e || o.dead || o.dying || o.asleep || o.boss || (o.fam && (o.ground === false || fst(o).fly))) continue; const d = (o.x - e.x) * s; if (d > 0 && d < gap && Math.abs(o.y - e.y) < 20) return true; }
+    return false;
   },
   // which side of him it should fight from: its own, unless a pack-mate already holds that side and the far one is empty
   flankSide(e) {
@@ -337,7 +343,7 @@ function autoTell(e, st) {
   if (e.anim !== e.tgA || e.at < (e.tgAt ?? 0)) { e.tgA = e.anim; e.tgDone = false; } e.tgAt = e.at;
   if (e.tgDone || e.tg) return; const f = firstHit(an); if (!f || f[0] < 1) return;
   if (animAt(an, e.at)[0] !== f[0] - 1) return; e.tgDone = true;
-  const heavy = st.armour || st.h >= 60 || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim);
+  const heavy = st.armour || (st.h >= 60 && !F.agile(e)) || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim);
   F.telegraph(e, heavy ? 'heavy' : 'glint', heavy ? 12 : 6, { tip: f[1] });
 }
 // every tick, for every foe of a family: spacing, a stuck walker set free, the pack's flanker sent over
@@ -345,7 +351,7 @@ function choreo(e, st) {
   if (e.trail > 0) { e.trail--; if (e.trail % 3 === 0) F.afterimage(e, e.trailTint || 'ghost', 12); }
   if (e.hyper > 0) e.hyper--;
   if (e.mv || st.fly || e.boss) return;
-  F.separate(e, 22);
+  F.separate(e, 24);
   // stuck: walking 18 ticks for under a pixel of way
   const h = e.sh || (e.sh = []);
   if (!e.ground || !(WALK_RE.test(e.state || '') || WALK_RE.test(e.anim || ''))) { h.length = 0; return; }
@@ -371,8 +377,7 @@ function flank() {
 // the layer's marks: afterimages behind the foes, tells in front
 function drawGhosts(ctx, cx, cy) {
   const L = G.ghosts; if (!L || !L.length) return;
-  for (const g of L) { g.t++; if (g.t > g.life / 2 && (G.tick + g.t) & 1) continue; if (!ART.atlases[g.atlas]) continue; tints(g.atlas); draw(ctx, g.atlas, g.frame, g.x - cx, g.y - cy, g.flip, g.tint); }
-  G.ghosts = L.filter((g) => g.t < g.life);
+  for (const g of L) { if (g.t > g.life / 2 && (G.tick + g.t) & 1) continue; if (!ART.atlases[g.atlas]) continue; tints(g.atlas); draw(ctx, g.atlas, g.frame, g.x - cx, g.y - cy, g.flip, g.tint); }
 }
 function tints(atlas) { twoTone(atlas, 'ghost', '#a894bc', '#4c3a6a', 60); twoTone(atlas, 'ghostR', '#d42a2a', '#5e0818', 60); twoTone(atlas, 'ghostG', '#f7d868', '#a8721c', 60); twoTone(atlas, 'tell', '#ffd84a', '#ff7a6a', 60); }
 const px = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -499,6 +504,7 @@ export function updateFoes(onDown) {
     if (e.y > G.rh + 80) { e.dead = true; if (e.zone) e.zone.alive--; }
   }
   flank(); updateShots(p, ab, pb);
+  if (G.ghosts) G.ghosts = G.ghosts.filter((g) => ++g.t < g.life);   // afterimages age with the game, not the frame rate
 }
 // gravity and the floor, for everything that does not fly
 function fall(e, st) {
